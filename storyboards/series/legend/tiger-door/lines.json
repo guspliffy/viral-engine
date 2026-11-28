@@ -12,7 +12,9 @@
   "T": {
    "ref": "engine/voice/targets/legend-woman-ref.wav",
    "style": "a woman's voice that is wrong: low, hoarse, too slow, breathy growl under the words",
-   "_note": "pitch down ~2 semitones + rasp after read; confirm by ear"
+   "_note": "pitch down ~2 semitones + rasp after read; confirm by ear",
+   "pitch": -2,
+   "af": "acompressor=threshold=-20dB:ratio=3,equalizer=f=180:t=q:w=1:g=3"
   },
   "K": {
    "ref": "engine/voice/targets/legend-kid-ref.wav",
@@ -204,5 +206,37 @@
    "So I asked to see her hand.",
    "calm, last line, cut right after"
   ]
- ]
+ ],
+ "captions": {
+  "L01": "That's not|your mom's hand.",
+  "L02": "If she knocks tonight...|don't open.",
+  "L03": "In Korea, they call it|the tiger|in mother's clothes.",
+  "L04": "It starts with a mother|who worked until dark.",
+  "L05": "Don't open the door|for anyone.|Not even if|it sounds like me.",
+  "L06": "Walking home|with a basket of rice cakes,|something stepped|onto her path.",
+  "L07": "Give me one rice cake...|and I won't eat you.",
+  "L08": "So she did.|Hill after hill.",
+  "L09": "Then the basket|was empty.",
+  "L10": "The tiger|put on her clothes.|And walked to her house.",
+  "L11": "Korean grandmothers still say:|if she says it's her,|ask to see her hand.",
+  "L12": "Open up.|It's Mom.",
+  "L13": "Your voice|sounds weird.",
+  "L14": "The cold wind|took it.",
+  "L15": "Then show me|your hand.",
+  "L16": "He poked a hole|in the paper door.|The hand was hairy|and striped.",
+  "L17": "He was right|the first time.",
+  "L18": "The footsteps|went away.|His little sister|breathed out.",
+  "L19": "Until the knock|came back.",
+  "L20": "Look.|It's me.",
+  "L21": "This time the hand|was white|as rice flour.",
+  "L22": "I knew Mom's hands|were never that soft.|I opened anyway.|I just wanted my mom.",
+  "L23": "They ran up the tree|by the well.|The tiger saw them|in the water.|And climbed.",
+  "L24": "Please.|If you want us to live,|send us a rope!",
+  "L25": "A rope came down|from the sky.|They climbed it,|and became|the sun and the moon.",
+  "L26": "The tiger begged|for a rope too.|It got a rotten one.",
+  "L27": "My grandmother told me|that every night.",
+  "L28": "Tonight, someone|knocked on my door.",
+  "L29": "Open up.|It's me.",
+  "L30": "So I asked|to see her hand."
+ }
 }
