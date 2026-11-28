@@ -128,8 +128,9 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **Attention anchor right after the hook** (Jonny 28 Nov 2026, ON TRIAL on the next new videos; a rule only once
   their retention proves it): the line after the hook's command turns it into a danger aimed at the viewer and points
   at the ending, so the viewer has a reason to stay to the last second. Where (Jonny: "around 5-6 seconds, that is
-  where we currently lose most of our viewers"): it starts by about 5 s and is said by about 7 s of the posted,
-  sped-up video. Evidence (28 Nov, project files analytics/2026-11-28-mystery-retention/): on our 7 legend posts the
+  where we currently lose most of our viewers"): it starts at about 4 s and is fully said by 6 s of the posted,
+  sped-up video, so it is already running when the 5-7 s leavers decide (niche hits start their turn at 3.8-4.7 s).
+  The 0-3 s loss (half our viewers) is the hook's and frame 0's job, not the anchor's. Evidence (28 Nov, project files analytics/2026-11-28-mystery-retention/): on our 7 legend posts the
   curves split at 4-8 s and are flat after it. The top four (9-18 % finish) kept 63-74 % of their 4 s viewers at 8 s,
   the bottom three (Monkey's Paw, Cried Wolf, Hansel; 1-4 %) only 37-50 %. At 5-8 s the top four half-answered the
   kid's question with the threat's name and what it does to you, with the threat big in the picture; the bottom three
@@ -139,7 +140,7 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   quieter it gets, the closer it is; if it sounds far away, it is right behind you; it is waiting for you to fall
   asleep); their flops at 5-9 s start a backstory, describe a body or give a fact.
   The anchor: one line, about 10 words at most, true to the story and paid off by the last shot (the outline lists
-  the anchor next to its payoff). Picture: from 4 to 8 s the threat (or its trace) is on screen, medium or close, and
+  the anchor next to its payoff). Picture: from 3 to 8 s the threat (or its trace) is on screen, medium or close, and
   does something new; no cut to a new place or time and no wide shot with small figures. Never at 5-8 s: a backstory
   or time jump, an author or date fact, a description of how the creature looks, a second unrelated question, "watch
   till the end" (no call to action, section 3), a vague "you won't believe what happens". Backstory starts after the
