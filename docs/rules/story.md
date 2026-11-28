@@ -125,6 +125,51 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   ("He found the perfect crime." / caption "Did he really find the perfect crime?"), with the video already in the
   action; (2) the ending that releases that gap clearly (Court Day: three characters lined up, the last one reveals);
   (3) only then the beats between, each keeping the gap open. Court Day: 51 % finish, 58 % at 0:05.
+- **The first second: one strong, slightly weird image you can read on a phone** (Jonny 28 Nov 2026: "open the
+  video with a strong a bit weird image (which opens a question itself)... winners start with a strong image as
+  impression which is close to never a fast forward"; the size and readability part ON TRIAL, merged the same night
+  from our curves, the saves study and the Tiger at the Door build): by 1 s the phone shows ONE big, readable thing
+  that raises a question, either the odd figure or its tell (a striped paw under a mom's hem), or a person physically
+  stopping the viewer's stand-in (a hand over the phone), or the viewer's own bed, door or roof with the tell in it.
+  It is held with a slow push or is one action between two big characters; never a fast-forward of the ending. The
+  subject fills at least a quarter of the frame height (Tiger: 55 %, 75 % after the 2.4 s cut). Darkness is fine
+  when one bright thing reads at once; a near-black frame, a small figure in dark wilderness, an empty POV, or a
+  title card in the first 3 s is not. The first words name what the picture shows and say the command on a power
+  word ("Never", "Not", "Don't"), or the trigger + command about home or body tonight, by about 3 s; a short place
+  tag may follow. Evidence (project files analytics/2026-11-28-mystery-retention/): our best three posts lost 40-47 %
+  by 3 s and opened on grandma stopping the kid, big in frame, command from 0.0; the worst three lost 56-75 % and
+  opened on a tiny house in the dark, a near-black frame with two tiny eyes (Cried Wolf, 75 %), and a kid holding an
+  object with no threat in sight. Niche hits show a big odd figure or your own bed by 1 s; flops show small things in
+  the dark, black POV frames or title cards. Trial read: share of viewers gone by 3 s; pass = 45 % or less on 2 of 3.
+- **Attention anchor right after the hook** (Jonny 28 Nov 2026, ON TRIAL on the next new videos; a rule only once
+  their retention proves it): the line after the hook's command turns it into a danger aimed at the viewer and points
+  at the ending, so the viewer has a reason to stay to the last second. Where (Jonny: "around 5-6 seconds, that is
+  where we currently lose most of our viewers"): it starts at about 4 s and is fully said by 6 s of the posted,
+  sped-up video, so it is already running when the 5-7 s leavers decide (niche hits start their turn at 3.8-4.7 s).
+  The 0-3 s loss (half our viewers) is the hook's and frame 0's job, not the anchor's. Evidence (28 Nov, project files analytics/2026-11-28-mystery-retention/): on our 7 legend posts the
+  curves split at 4-8 s and are flat after it. The top four (9-18 % finish) kept 63-74 % of their 4 s viewers at 8 s,
+  the bottom three (Monkey's Paw, Cried Wolf, Hansel; 1-4 %) only 37-50 %. At 5-8 s the top four half-answered the
+  kid's question with the threat's name and what it does to you, with the threat big in the picture; the bottom three
+  dropped the question and cut away to a backstory or author fact ("Nine o'clock that night...", "In 1902, the
+  English writer...") with small figures in a new place. The niche hits (25 saves + top and bottom videos of 5 legend
+  channels) put the same TURN at 5-9 s: the reason behind the command, aimed at you, often an upside-down sign (the
+  quieter it gets, the closer it is; if it sounds far away, it is right behind you; it is waiting for you to fall
+  asleep); their flops at 5-9 s start a backstory, describe a body or give a fact.
+  The anchor: one line, about 10 words at most, true to the story and paid off by the last shot (the outline lists
+  the anchor next to its payoff). Picture: from 3 to 8 s the threat (or its trace) is on screen, medium or close, and
+  does something new; no cut to a new place or time and no wide shot with small figures. Never at 5-8 s: a backstory
+  or time jump, an author or date fact, a description of how the creature looks, a second unrelated question, "watch
+  till the end" (no call to action, section 3), a vague "you won't believe what happens". Backstory starts after the
+  name, at 8 s or later. The outline gives 3-4 anchor options, one starred, from these patterns: (A, default) **The
+  turn**: why the command exists, aimed at you, best as an upside-down sign ("Don't open your eyes." / "It only
+  takes children who are still awake."); (B) **Name it and what it does to you**: real name, place, what it does to
+  people like the viewer, the outcome held back ("In Japan, they call her Kuchisake-onna. She asks every child the
+  same question."); (C) **Someone broke it**: the cost held back ("My cousin opened his. Once." · Dad: "Touch that
+  jar and Christmas is cancelled." / "Tato touched it. By dinner, Dad was wearing the jar."); (D) **Spoil the end,
+  hide the how** (suspense beats surprise; RWJ): "Tonight, Dad sleeps in the dog bed. Here's how." Each video names
+  its anchor and pattern in the outline, the ledger row and the delivery. Trial read: the share of 4 s viewers still
+  there at 8 s (Studio retention curve); pass = 65 % or more on 2 of 3 trial videos, with finish rate not below the
+  series median.
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
   fries in ten seconds." / "You wake up mid plane crash. Ninety seconds to live."). Stake by relation ("he", "you",
   best friend, family), never a name, never the payoff, always true to the story. On screen: 2-4 words with the same
