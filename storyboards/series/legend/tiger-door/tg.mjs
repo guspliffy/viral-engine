@@ -56,7 +56,7 @@ const SCENE = new Set(["L04", "L06", "L11", "L23", "L27"]);
 const GAP = Object.fromEntries(ORDER.map((id) => [id, SCENE.has(id) ? 0.4 : 0.18]));
 GAP.L02 = 0.25; GAP.L19 = 0.55; GAP.L29 = 0.3; GAP.L30 = 0.3;   // the footsteps leave before "Until"; the modern knock before the voice
 { let prev = null; for (const id of ORDER) { const ln = LINE[id]; ln.at = prev ? prev.end + GAP[id] : 0.35; ln.end = ln.at + ln.len; prev = ln; } }   // L01 after the first knock
-export const DUR = +(LINE.L30.at + LINE.L30.len + 0.2).toFixed(2);   // hard end: the last sound + 0.2 s
+export const DUR = +(LINE.L30.at + LINE.L30.len + 0.75).toFixed(2);   // hard end: the striped hand lands after the last word (Sol r2), then cut
 export const TL_LINES = ORDER.map((id) => LINE[id]);
 const prevEnd = (id) => { const i = ORDER.indexOf(id); return i ? LINE[ORDER[i - 1]].end : 0; };
 
@@ -118,10 +118,10 @@ shot("6b", "L08", () => WD("L08", "hill") - 0.05, (u) => { KOR.mood(1.7); const 
   return s.back + M_(c, { X: -0.75, Z: 7, dir: 1, basket: 1, cakes: 1, give: 1, worry: 1, scarf: 1 }, u) + T_(c, { X: 0.95, Z: 7, pose: "stand4", dir: -1, grin: 1, reach: 0.7 }, u) + s.front; });
 // 7 L09 the empty basket and her scarf on the path
 shot("7", "L09", () => T("L09") - 0.1, (u) => { KOR.mood("night"); const c = push(HI.cam.ground, u, 0.07), s = KOR.hills(c, u, { hill: 2, moon: [760, 300, 110], lights: 1 });
-  return s.back + KOR.basketProp(c, { ...HI.basket }) + s.front; });
+  return s.back + KOR.basketProp(c, { ...HI.basket, scarf: 0 }) + s.front; });
 // 8 L10 pulling on her jacket against the moon; then down toward the house lights
 shot("8", "L10", () => T("L10") - 0.05, (u) => { KOR.mood("night"); const c = push(HI.cam.moon, u, 0.04), s = KOR.hills(c, u, { hill: 3, moon: [540, 800, 350] });
-  return s.back + KOR.sil(KOR.tiger(c, { X: 0.3, Z: 7, pose: "upright", back: 0, dress: lerp(0.3, 1, ease(clamp(u / 2))), turn: 0, tail: 1, dir: 1, ears: 0.5 }, u).svg) + s.front; });
+  return s.back + KOR.sil(KOR.tiger(c, { X: 0.3, Z: 7, pose: "upright", back: 0, dress: lerp(0, 1, ease(clamp((u - 0.2) / 1.8))), turn: 0, tail: 1, dir: 1, ears: 0.5 }, u).svg) + s.front; });
 shot("8b", "L10", () => WD("L10", "walked") - 0.1, (u) => { KOR.mood("night"); const c = HO.cam.outsideWide, s = KOR.house(c, u, { glow: 1 });
   return s.back + T_(c, { ...HO.stand, Z: HO.stand.Z - 1.4 + u * 0.5, back: 1, dress: 1, tail: 1, rim: 0.6, ears: 0.5 }, u) + s.front; });
 // 9 L11 inside: the kids by the lamp, the rule
@@ -149,6 +149,7 @@ shot("13", "L15", () => T("L15") - 0.05, (u, x) => { KOR.mood("inside"); const c
 // 14 L16 through the hole: hairy, striped, clawed
 shot("14", "L16", () => WD("L16", "the", 1) - 0.1, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideHole, u, 0.04), s = KOR.house(c, u, { hole: 1, tear: 1, shadow: { kind: "tiger", x: 0.25, knock: 0 } });
   const a = ease(clamp(u / 0.45));
+  face({ x: s.hole.x, y: s.hole.y - s.hole.r * 1.1, r: s.hole.r * 1.5 }, 0);
   return s.back + KOR.paw(s.hole.x, s.hole.y, s.hole.r / 15, { rot: -8, root: 1, arm: 9 * a, claws: a, spread: 0.8 * a }) + s.front; });
 // 15 L17 he pulls back from the door, shocked
 shot("15", "L17", () => T("L17") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(DOORC, u, -0.05), s = KOR.house(c, u, { hole: 1, tear: 1, shadow: { kind: "tiger", x: 0.25, knock: 0 } });
@@ -157,7 +158,7 @@ shot("15", "L17", () => T("L17") - 0.05, (u, x) => { KOR.mood("inside"); const c
 shot("16", "L18", () => T("L18") - 0.05, (u) => { KOR.mood("inside"); const c = HO.cam.insideDoor, gone = ease(clamp(u / 1.4));
   const s = KOR.house(c, u, { hole: 1, tear: 1, shadow: gone < 1 ? { kind: "woman", x: 0.25 + gone * 1.6, knock: 0 } : null });
   return s.back + s.front; });
-shot("16b", "L18", () => WD("L18", "his") - 0.1, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideRoom, u, 0.04), s = KOR.house(c, u, { flicker: 0.3 });
+shot("16b", "L18", () => WD("L18", "his") - 0.1, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideRoom, u, 0.04), s = KOR.house(c, u, { flicker: 0.3, hole: 1, tear: 1 });
   return s.back + S_(c, { ...HO.in.sister, dir: 1, sit: 1, worry: 0.3, smile: 0.3, blink: bl(u, 0.3) }, u) + B_(c, { ...HO.in.boy, dir: 1, sit: 1, look: 0.4, blink: bl(u) }, u).svg + s.front; });
 // 17 L19 + L20 "Until the knock came back": the shadow is back, a hard knock; then outside, the sweet voice
 const K2 = () => [T("L19") - 0.08];
@@ -168,11 +169,12 @@ shot("17b", "L20", () => T("L20") - 0.05, (u, x) => { KOR.mood("night"); const c
 // 18 L21 through the hole: the paw again, white as rice flour, dust falling
 shot("18", "L21", () => T("L21") - 0.05, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideHole, u, 0.04), s = KOR.house(c, u, { hole: 1, tear: 1, shadow: { kind: "woman", x: 0.25, knock: 0 } });
   const a = ease(clamp(u / 0.5));
+  face({ x: s.hole.x, y: s.hole.y - s.hole.r * 1.1, r: s.hole.r * 1.5 }, 0);
   return s.back + KOR.paw(s.hole.x, s.hole.y, s.hole.r / 15, { rot: 6, root: 1, arm: 9 * a, flour: 1, claws: 0, spread: 0.2 * a, t: u }) + s.front; });
 // 19 L22 the honest aside: close on the boy, his hand goes to the latch; it slides at "opened"
 shot("19", "L22", () => T("L22") - 0.05, (u, x) => { KOR.mood("inside"); const c = { ...HO.cam.insideDoor, x: HO.cam.insideDoor.x - 0.3, z: HO.cam.insideDoor.z + 0.25 + u * 0.03 };
   const l = ease(clamp((x.lu - wordAt(x.ln, "opened") + 0.3) / 0.6)), op = ease(clamp((x.lu - wordAt(x.ln, "anyway")) / 0.9)) * 0.55;
-  const s = KOR.house(c, u, { hole: 1, tear: 1, latch: l, open: op, shadow: op < 0.05 ? { kind: "woman", x: 0.2, knock: 0 } : null });
+  const s = KOR.house(c, u, { hole: 1, tear: 1, latch: l, open: op, shadow: { kind: "woman", x: 0.2, knock: 0 } });
   return s.back + atDoor(c, u, { sus: 0, latch: Math.max(0.3, l), reachTo: s.latch }, x) + s.front; });
 // 20 L23 back door, run to the well tree; the well water; it climbs
 shot("20", "L23", () => T("L23") - 0.1, (u) => { KOR.mood("night"); const c = { ...WE.cam.wide, z: WE.cam.wide.z + 1.6 }, s = KOR.well(c, u, { door: 1 }), r = ease(clamp(u / 1.0));
@@ -202,8 +204,8 @@ shot("25", "L28", () => T("L28") - 0.05, (u, x) => { KOR.mood("modern"); const c
 // 26 L29 the voice through the door (same door, closer)
 // (26 merged into 25: one continuous push, Sol r1 A18)
 // 27 L30 the mail slot lifts and a striped hand slides through; hard cut on the last word
-shot("27", "L30", () => T("L30") - 0.05, (u, x) => { KOR.mood("modern"); const c = KOR.HALL.cam.slot, h0 = wordAt(x.ln, "hand") - 0.1;
-  const sl = ease(clamp((x.lu - h0 + 0.35) / 0.3)), s = KOR.hallway(c, u, { slot: sl, feet: 1 }), a = ease(clamp((x.lu - h0) / 0.5));
+shot("27", "L30", () => T("L30") - 0.05, (u, x) => { KOR.mood("modern"); const c = KOR.HALL.cam.slot, h0 = wordAt(x.ln, "hand") + 0.25;
+  const sl = ease(clamp((x.lu - h0 + 0.3) / 0.25)), s = KOR.hallway(c, u, { slot: sl, feet: 1 }), a = ease(clamp((x.lu - h0) / 0.35));
   return s.back + (a > 0 ? KOR.paw(s.slot.x, s.slot.y, s.slot.k * 1.15, { rot: 172, root: 1, arm: 13 * a, claws: a, spread: 0.7 * a }) : "") + s.front; });
 
 // ---------------------------------------------------------------- timeline

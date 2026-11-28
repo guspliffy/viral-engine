@@ -47,7 +47,7 @@ add(pick(SFX, "sfx", "latch-slide"), w("L22", "opened") + 0.1, 0.9);
 add(pick(SFX, "sfx", "running-dirt"), at("L23") - 0.05, 0.6, `atrim=0:${(w("L23", "the", 1) - at("L23")).toFixed(2)},`);
 add(pick(SFX, "sfx", "bark-scratch"), w("L23", "and") + 0.1, 0.7, "atrim=0:1.5,afade=t=out:st=1.1:d=0.4,");
 add(pick(SFX, "sfx", "rope-snap"), SNAP, 1.0, "atrim=0:0.8,");
-add(pick(SFX, "sfx", "mailslot-flap"), w("L30", "her") - 0.5, 0.9, "atrim=0:1.0,");
+add(pick(SFX, "sfx", "mailslot-flap"), w("L30", "hand") - 0.05, 0.9, "atrim=0:1.0,");
 const k = ins.length / 2;
 execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,atrim=0:${DUR.toFixed(2)},loudnorm=I=-14:TP=-1.5[out]`, "-map", "[out]", "-ar", "44100", "-ac", "2", mixPath]);
 console.log("mix", mixPath, "inputs", k, "basket", BASKET.toFixed(2), "step", STEP.toFixed(2), "snap", SNAP.toFixed(2), missing.length ? "MISSING: " + missing.join(",") : "all sounds present");
