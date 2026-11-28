@@ -10,7 +10,8 @@ Claude can't hear audio, so the picking is measured, not listened to:
     to the closest distractor (other sounds, music, speech, noise); above 0 it sounds most like its label; the best
     cuts across seeds win,
   - music beds are cut on their own detected beats (first beat to the beat 4*bars later; the asked BPM is only a
-    hint, the model drifts) and the audio after the cut is crossfaded into the head, so the loop seam is continuous.
+    hint, the model drifts) and the audio after the cut is crossfaded into the head, so the loop seam is continuous;
+    a bed marked "free": true (free-time cue, no pulse) skips the cut and keeps whole takes like a beatless cue.
 Jonny judges the result by ear from the test sheet.
 """
 import argparse, json, os, subprocess, tempfile
@@ -231,7 +232,11 @@ def music(rec, raw, outdir, clap, report):
         rid, bpm, bars = r["id"], r["bpm"], r["bars"]
         m = int(0.25 * SR)  # crossfade length
         files, rows = [], []
-        for pi, prompt in enumerate(r["prompts"]):
+        # a free-time cue (recipe "free": true: a held dissonance, a rubato solo line) has no pulse to cut a loop on;
+        # the beat tracker would still find a grid and cut it into a short false loop, so keep whole takes instead
+        if r.get("free"):
+            print(f"{rid}: free-time cue, keeping whole takes (no beat-grid loop cut)")
+        for pi, prompt in enumerate([] if r.get("free") else r["prompts"]):
             for seed in r["seeds"]:
                 f = os.path.join(raw, rid, f"p{pi}-s{seed}.wav")
                 if not os.path.exists(f):
