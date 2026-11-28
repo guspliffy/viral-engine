@@ -3388,6 +3388,584 @@
     }
    ],
    "used_in": "storyboards/series/legend/cried-wolf"
+  },
+  {
+   "id": "sm-open",
+   "kind": "music",
+   "files": [
+    "sm-open/sm-open-01.ogg",
+    "sm-open/sm-open-02.ogg",
+    "sm-open/sm-open-03.ogg",
+    "sm-open/sm-open-04.ogg",
+    "sm-open/sm-open-05.ogg",
+    "sm-open/sm-open-06.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 72.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 12.266,
+   "prompt": [
+    "72 BPM, D minor. A dry mechanical antique music box (Spieluhr) playing a slow broken lullaby fragment, a few isolated tinkling notes with long gaps, eerie nursery, very sparse. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D minor. Old wind-up music box, slow, single notes of a cradle song that stop and start, cold and lonely, lots of silence. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seed": [
+    5101,
+    5102,
+    5103,
+    5101,
+    5102,
+    5103
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sm-open/sm-open-01.ogg",
+     "seed": 5101,
+     "durationSec": 13.351,
+     "bars": 4,
+     "bpm": 71.9,
+     "beatSpread": 0.026,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "sm-open/sm-open-02.ogg",
+     "seed": 5102,
+     "durationSec": 13.328,
+     "bars": 4,
+     "bpm": 72.0,
+     "beatSpread": 0.005,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-open/sm-open-03.ogg",
+     "seed": 5103,
+     "durationSec": 13.34,
+     "bars": 4,
+     "bpm": 72.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.003,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-open/sm-open-04.ogg",
+     "seed": 5101,
+     "durationSec": 11.204,
+     "bars": 4,
+     "bpm": 85.7,
+     "beatSpread": 0.105,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-open/sm-open-05.ogg",
+     "seed": 5102,
+     "durationSec": 11.099,
+     "bars": 4,
+     "bpm": 86.5,
+     "beatSpread": 0.106,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-open/sm-open-06.ogg",
+     "seed": 5103,
+     "durationSec": 9.741,
+     "bars": 2,
+     "bpm": 49.3,
+     "beatSpread": 0.168,
+     "steadyBeat": false,
+     "clap": -0.08,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sm-lore",
+   "kind": "music",
+   "files": [
+    "sm-lore/sm-lore-01.ogg",
+    "sm-lore/sm-lore-02.ogg",
+    "sm-lore/sm-lore-03.ogg",
+    "sm-lore/sm-lore-04.ogg",
+    "sm-lore/sm-lore-05.ogg",
+    "sm-lore/sm-lore-06.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 72.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 10.646,
+   "prompt": [
+    "72 BPM, D minor. Celesta and a soft breathy wooden recorder playing a slow fairy-tale lullaby phrase, quiet bowed low strings on D and A underneath, dark storybook, sparse. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D minor. Gentle celesta lullaby with a wooden flute answer, quiet sustained cellos, old German bedtime story, uneasy and dreamy. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seed": [
+    5111,
+    5112,
+    5113,
+    5111,
+    5112,
+    5113
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sm-lore/sm-lore-01.ogg",
+     "seed": 5111,
+     "durationSec": 9.102,
+     "bars": 2,
+     "bpm": 52.7,
+     "beatSpread": 0.085,
+     "steadyBeat": false,
+     "clap": -0.095,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-lore/sm-lore-02.ogg",
+     "seed": 5112,
+     "durationSec": 13.247,
+     "bars": 4,
+     "bpm": 72.5,
+     "beatSpread": 0.03,
+     "steadyBeat": true,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-lore/sm-lore-03.ogg",
+     "seed": 5113,
+     "durationSec": 13.328,
+     "bars": 4,
+     "bpm": 72.0,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": -0.057,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-lore/sm-lore-04.ogg",
+     "seed": 5111,
+     "durationSec": 6.664,
+     "bars": 2,
+     "bpm": 72.0,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": -0.112,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-lore/sm-lore-05.ogg",
+     "seed": 5112,
+     "durationSec": 6.571,
+     "bars": 2,
+     "bpm": 73.0,
+     "beatSpread": 0.037,
+     "steadyBeat": true,
+     "clap": -0.115,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-lore/sm-lore-06.ogg",
+     "seed": 5113,
+     "durationSec": 12.19,
+     "bars": 4,
+     "bpm": 78.8,
+     "beatSpread": 0.045,
+     "steadyBeat": true,
+     "clap": -0.006,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sm-oma",
+   "kind": "music",
+   "files": [
+    "sm-oma/sm-oma-01.ogg",
+    "sm-oma/sm-oma-02.ogg",
+    "sm-oma/sm-oma-03.ogg",
+    "sm-oma/sm-oma-04.ogg",
+    "sm-oma/sm-oma-05.ogg",
+    "sm-oma/sm-oma-06.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 72.3,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 7.035,
+   "prompt": [
+    "72 BPM, D major. Finger-plucked Alpine zither playing a warm slow cradle song, a low wooden flute answers once, cosy snowy cottage at night, intimate. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D major. Solo zither, warm and soft, slow lullaby, a fireplace evening in an old farmhouse, gentle and simple. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seed": [
+    5121,
+    5122,
+    5123,
+    5121,
+    5122,
+    5123
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sm-oma/sm-oma-01.ogg",
+     "seed": 5121,
+     "durationSec": 4.934,
+     "bars": 2,
+     "bpm": 97.3,
+     "beatSpread": 0.055,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-oma/sm-oma-02.ogg",
+     "seed": 5122,
+     "durationSec": 6.455,
+     "bars": 2,
+     "bpm": 74.4,
+     "beatSpread": 0.074,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-oma/sm-oma-03.ogg",
+     "seed": 5123,
+     "durationSec": 7.326,
+     "bars": 2,
+     "bpm": 65.5,
+     "beatSpread": 0.076,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-oma/sm-oma-04.ogg",
+     "seed": 5121,
+     "durationSec": 6.745,
+     "bars": 2,
+     "bpm": 71.2,
+     "beatSpread": 0.027,
+     "steadyBeat": true,
+     "clap": -0.029,
+     "loudnessLUFS": -17.6
+    },
+    {
+     "file": "sm-oma/sm-oma-05.ogg",
+     "seed": 5122,
+     "durationSec": 13.305,
+     "bars": 4,
+     "bpm": 72.2,
+     "beatSpread": 0.021,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-oma/sm-oma-06.ogg",
+     "seed": 5123,
+     "durationSec": 13.247,
+     "bars": 4,
+     "bpm": 72.5,
+     "beatSpread": 0.022,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.9
+    }
+   ]
+  },
+  {
+   "id": "sm-dread",
+   "kind": "music",
+   "files": [
+    "sm-dread/sm-dread-01.ogg",
+    "sm-dread/sm-dread-02.ogg",
+    "sm-dread/sm-dread-03.ogg",
+    "sm-dread/sm-dread-04.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.005,
+   "prompt": [
+    "60 BPM, D minor. Muted cellos holding a low D, a faint viola on F, slow tense creeping orchestral strings, horror suspense, very quiet, real orchestra. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "60 BPM, D minor. Quiet sustained muted low strings, suspense, something on the stairs, slow and dark, recorded orchestra. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seed": [
+    5133,
+    5131,
+    5132,
+    5133
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sm-dread/sm-dread-01.ogg",
+     "seed": 5133,
+     "durationSec": 10.983,
+     "bars": 4,
+     "bpm": 87.4,
+     "beatSpread": 0.066,
+     "steadyBeat": false,
+     "clap": -0.08,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-dread/sm-dread-02.ogg",
+     "seed": 5131,
+     "durationSec": 16.01,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.005,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-dread/sm-dread-03.ogg",
+     "seed": 5132,
+     "durationSec": 16.01,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.016,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "sm-dread/sm-dread-04.ogg",
+     "seed": 5133,
+     "durationSec": 15.999,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.012,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sm-until",
+   "kind": "music",
+   "files": [
+    "sm-until/sm-until-01.ogg",
+    "sm-until/sm-until-02.ogg",
+    "sm-until/sm-until-03.ogg",
+    "sm-until/sm-until-04.ogg",
+    "sm-until/sm-until-05.ogg",
+    "sm-until/sm-until-06.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 68.1,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 13.938,
+   "prompt": [
+    "60 BPM, D minor. Low cello D pedal with a thin sul ponticello violin on E flat, scratchy and glassy, slow pulse, terror, real orchestra horror strings. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "60 BPM, D minor. Horror strings: cello drone and a thin trembling high violin dissonance, cold and close, dread, recorded orchestra. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seed": [
+    5141,
+    5142,
+    5143,
+    5141,
+    5142,
+    5143
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sm-until/sm-until-01.ogg",
+     "seed": 5141,
+     "durationSec": 14.211,
+     "bars": 4,
+     "bpm": 67.6,
+     "beatSpread": 0.045,
+     "steadyBeat": true,
+     "clap": -0.013,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-until/sm-until-02.ogg",
+     "seed": 5142,
+     "durationSec": 14.002,
+     "bars": 4,
+     "bpm": 68.6,
+     "beatSpread": 0.097,
+     "steadyBeat": false,
+     "clap": -0.06,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-until/sm-until-03.ogg",
+     "seed": 5143,
+     "durationSec": 14.35,
+     "bars": 4,
+     "bpm": 66.9,
+     "beatSpread": 0.059,
+     "steadyBeat": true,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-until/sm-until-04.ogg",
+     "seed": 5141,
+     "durationSec": 11.517,
+     "bars": 4,
+     "bpm": 83.4,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-until/sm-until-05.ogg",
+     "seed": 5142,
+     "durationSec": 3.866,
+     "bars": 1,
+     "bpm": 62.1,
+     "beatSpread": 0.068,
+     "steadyBeat": false,
+     "clap": -0.034,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-until/sm-until-06.ogg",
+     "seed": 5143,
+     "durationSec": 13.874,
+     "bars": 4,
+     "bpm": 69.2,
+     "beatSpread": 0.059,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sm-morning",
+   "kind": "music",
+   "files": [
+    "sm-morning/sm-morning-01.ogg",
+    "sm-morning/sm-morning-02.ogg",
+    "sm-morning/sm-morning-03.ogg",
+    "sm-morning/sm-morning-04.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 72.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": true,
+   "durationSec": 6.67,
+   "prompt": [
+    "72 BPM, D major with a minor shadow. Sparse finger-plucked zither notes D and A ringing out, cold winter dawn, uneasy calm, very quiet. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D. A few soft zither notes and one music box note, quiet dawn, something is not right, sparse. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seed": [
+    5151,
+    5152,
+    5151,
+    5152
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sm-morning/sm-morning-01.ogg",
+     "seed": 5151,
+     "durationSec": 6.664,
+     "bars": 2,
+     "bpm": 72.0,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-morning/sm-morning-02.ogg",
+     "seed": 5152,
+     "durationSec": 6.676,
+     "bars": 2,
+     "bpm": 71.9,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": -0.03,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sm-morning/sm-morning-03.ogg",
+     "seed": 5151,
+     "durationSec": 8.104,
+     "bars": 2,
+     "bpm": 59.2,
+     "beatSpread": 0.022,
+     "steadyBeat": true,
+     "clap": -0.058,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "sm-morning/sm-morning-04.ogg",
+     "seed": 5152,
+     "durationSec": 6.641,
+     "bars": 2,
+     "bpm": 72.3,
+     "beatSpread": 0.047,
+     "steadyBeat": true,
+     "clap": -0.077,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }

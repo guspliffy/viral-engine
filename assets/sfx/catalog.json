@@ -3984,7 +3984,7 @@
   },
   "ai/church-bell-far": {
    "family": "unsorted",
-   "says": "a church bell ringing far away (soundgen label, not yet measured)",
+   "says": "a single distant church bell strike (soundgen label, not yet measured)",
    "source": "ai",
    "files": [],
    "gain": 0.25,
@@ -4183,6 +4183,286 @@
     "pearls",
     "jewels",
     "rattle"
+   ]
+  },
+  "ai/wolf-howl": {
+   "family": "unsorted",
+   "says": "a single lone wolf howling at night far up on a rocky hill, long rising and falling howl, eerie, natural recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wolf-howl/wolf-howl-01.wav",
+    "ai/wolf-howl/wolf-howl-02.wav",
+    "ai/wolf-howl/wolf-howl-03.wav",
+    "ai/wolf-howl/wolf-howl-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wolf",
+    "howl",
+    "night"
+   ]
+  },
+  "ai/wolf-snarl": {
+   "family": "unsorted",
+   "says": "a wolf snarling and growling close up, bared teeth, aggressive low growl, natural animal recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wolf-snarl/wolf-snarl-01.wav",
+    "ai/wolf-snarl/wolf-snarl-02.wav",
+    "ai/wolf-snarl/wolf-snarl-03.wav",
+    "ai/wolf-snarl/wolf-snarl-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wolf",
+    "growl",
+    "snarl"
+   ]
+  },
+  "ai/sheep-bleat": {
+   "family": "unsorted",
+   "says": "a few sheep bleating close up, single baa calls, natural farm recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sheep-bleat/sheep-bleat-01.wav",
+    "ai/sheep-bleat/sheep-bleat-02.wav",
+    "ai/sheep-bleat/sheep-bleat-03.wav",
+    "ai/sheep-bleat/sheep-bleat-04.wav",
+    "ai/sheep-bleat/sheep-bleat-05.wav",
+    "ai/sheep-bleat/sheep-bleat-06.wav",
+    "ai/sheep-bleat/sheep-bleat-07.wav",
+    "ai/sheep-bleat/sheep-bleat-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "sheep",
+    "bleat",
+    "baa"
+   ]
+  },
+  "ai/sheep-bells": {
+   "family": "unsorted",
+   "says": "a flock of sheep running with many small metal neck bells clanking, hooves on dry stony ground, Greek mountain, field recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sheep-bells/sheep-bells-01.wav",
+    "ai/sheep-bells/sheep-bells-02.wav",
+    "ai/sheep-bells/sheep-bells-03.wav",
+    "ai/sheep-bells/sheep-bells-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "sheep",
+    "bells",
+    "flock",
+    "herd"
+   ]
+  },
+  "ai/chapel-bell": {
+   "family": "unsorted",
+   "says": "a small village chapel bell rung fast by hand with a rope, bright bronze clang, outdoor night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/chapel-bell/chapel-bell-01.wav",
+    "ai/chapel-bell/chapel-bell-02.wav",
+    "ai/chapel-bell/chapel-bell-03.wav",
+    "ai/chapel-bell/chapel-bell-04.wav",
+    "ai/chapel-bell/chapel-bell-05.wav",
+    "ai/chapel-bell/chapel-bell-06.wav",
+    "ai/chapel-bell/chapel-bell-07.wav",
+    "ai/chapel-bell/chapel-bell-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "bell",
+    "chapel",
+    "alarm"
+   ]
+  },
+  "ai/village-rush": {
+   "family": "unsorted",
+   "says": "a group of village men running up a stony hill path at night, footsteps, heavy breathing, wooden sticks knocking, no words (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/village-rush/village-rush-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "crowd",
+    "run",
+    "village"
+   ]
+  },
+  "ai/wooden-gate": {
+   "family": "unsorted",
+   "says": "an old wooden sheep pen gate creaking open on rusty hinges, outdoor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wooden-gate/wooden-gate-01.wav",
+    "ai/wooden-gate/wooden-gate-02.wav",
+    "ai/wooden-gate/wooden-gate-03.wav",
+    "ai/wooden-gate/wooden-gate-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "gate",
+    "creak",
+    "wood"
+   ]
+  },
+  "ai/cicadas-night": {
+   "family": "unsorted",
+   "says": "night crickets and cicadas in olive trees on a warm Greek hillside, steady soft ambience, no wind (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cicadas-night/cicadas-night-01.wav"
+   ],
+   "gain": 0.06,
+   "tags": [
+    "night",
+    "crickets",
+    "ambience"
+   ]
+  },
+  "ai/sand-hiss": {
+   "family": "unsorted",
+   "says": "fine sand trickling with a soft hiss (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sand-hiss/sand-hiss-01.wav",
+    "ai/sand-hiss/sand-hiss-02.wav",
+    "ai/sand-hiss/sand-hiss-03.wav",
+    "ai/sand-hiss/sand-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "hiss",
+    "trickle"
+   ]
+  },
+  "ai/clock-strike": {
+   "family": "unsorted",
+   "says": "a single strike of an old wall clock gong (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/clock-strike/clock-strike-01.wav",
+    "ai/clock-strike/clock-strike-02.wav",
+    "ai/clock-strike/clock-strike-03.wav",
+    "ai/clock-strike/clock-strike-04.wav",
+    "ai/clock-strike/clock-strike-05.wav",
+    "ai/clock-strike/clock-strike-06.wav",
+    "ai/clock-strike/clock-strike-07.wav",
+    "ai/clock-strike/clock-strike-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "chime",
+    "strike"
+   ]
+  },
+  "ai/clock-tick": {
+   "family": "unsorted",
+   "says": "a pendulum clock ticking slowly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/clock-tick/clock-tick-01.wav",
+    "ai/clock-tick/clock-tick-02.wav",
+    "ai/clock-tick/clock-tick-03.wav",
+    "ai/clock-tick/clock-tick-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ]
+  },
+  "ai/heavy-stair": {
+   "family": "unsorted",
+   "says": "one heavy boot step on a creaking wooden stair (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/heavy-stair/heavy-stair-01.wav",
+    "ai/heavy-stair/heavy-stair-02.wav",
+    "ai/heavy-stair/heavy-stair-03.wav",
+    "ai/heavy-stair/heavy-stair-04.wav",
+    "ai/heavy-stair/heavy-stair-05.wav",
+    "ai/heavy-stair/heavy-stair-06.wav",
+    "ai/heavy-stair/heavy-stair-07.wav",
+    "ai/heavy-stair/heavy-stair-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "footstep",
+    "stairs",
+    "heavy",
+    "wood"
+   ]
+  },
+  "ai/sack-bulge": {
+   "family": "unsorted",
+   "says": "a cloth sack rustling as something moves inside (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sack-bulge/sack-bulge-01.wav",
+    "ai/sack-bulge/sack-bulge-02.wav",
+    "ai/sack-bulge/sack-bulge-03.wav",
+    "ai/sack-bulge/sack-bulge-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "cloth",
+    "rustle"
+   ]
+  },
+  "ai/sack-thump": {
+   "family": "unsorted",
+   "says": "a heavy sack dropped on a wooden floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sack-thump/sack-thump-01.wav",
+    "ai/sack-thump/sack-thump-02.wav",
+    "ai/sack-thump/sack-thump-03.wav",
+    "ai/sack-thump/sack-thump-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "thump",
+    "floor"
+   ]
+  },
+  "ai/sand-throw": {
+   "family": "unsorted",
+   "says": "a handful of sand thrown with a soft whoosh (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sand-throw/sand-throw-01.wav",
+    "ai/sand-throw/sand-throw-02.wav",
+    "ai/sand-throw/sand-throw-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "whoosh",
+    "throw"
+   ]
+  },
+  "ai/winter-wind": {
+   "family": "unsorted",
+   "says": "soft winter wind outside a cottage (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/winter-wind/winter-wind-01.wav",
+    "ai/winter-wind/winter-wind-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "wind",
+    "winter",
+    "night"
    ]
   },
   "ai-package/cardboard-rustle": {
