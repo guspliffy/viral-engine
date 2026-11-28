@@ -72,6 +72,8 @@ const frame = (inner, vig = 0.8) => `<svg xmlns="http://www.w3.org/2000/svg" wid
 const zoom = (k, cx, cy, inner) => `<g transform="translate(${cx},${cy}) scale(${n(k * 1000) / 1000}) translate(${-cx},${-cy})">${inner}</g>`;
 const dark = (a) => `<rect width="${W}" height="${H}" fill="#02030a" opacity="${n(clamp(a))}"/>`;
 const EYES = () => face(540, 1090, 300);
+// face centre that puts the face-local point (lx, ly) at screen (tx, ty) for scale s, rotation rot (deg), sx = -1 mirrored
+const fc = (lx, ly, tx, ty, s, rot, sx = 1) => { const a = rot * Math.PI / 180; return { x: tx - s * (lx * sx * Math.cos(a) - ly * Math.sin(a)), y: ty - s * (lx * sx * Math.sin(a) + ly * Math.cos(a)) }; };
 
 // ---------------------------------------------------------------- the shots
 const SHOTS = [];
@@ -85,28 +87,28 @@ const kidInBed = (c, t, o = {}) => K_(c, { ...R.kid, fx: 0.7, hop: -12, blink: b
 // 1 L01 FRAME 0: pillowClose, flow 1 (keyhole + ribbon + heaps), slow push-in
 shot("1", "L01", () => 0, (u, x) => { const k = clamp(u / 7); EYES(); return SM.pillowClose(u, { flow: 1, lash: 0.2 * k, push: k * 0.9 }); });
 // 2 L02 close the closed eyelids, grains landing, one lid twitches ("takes")
-shot("2", "L02", () => LN("L02").at, (u, x) => { const e = SM.eyesClose(u, { sand: 0.2 + 0.7 * clamp(u / 1.6), squeeze: 0.05, twitch: tr([[0, 0], [1.5, 0], [1.7, 1], [2.0, 0], [9, 0]], u) }); EYES(); return zoom(lerp(1, 1.1, clamp(u / 4)), 540, 1090, e.svg + e.light); });
+shot("2", "L02", () => LN("L02").at, (u, x) => { const q = fc(24, -2, 600, 1030, 36, -14), e = SM.eyesClose(u, { x: q.x, y: q.y, s: 36, rot: -14, sand: 0.2 + 0.7 * clamp(u / 1.6), squeeze: 0.05, twitch: tr([[0, 0], [1.5, 0], [1.7, 1], [2.0, 0], [9, 0]], u) }); face(540, 1060, 300); return zoom(lerp(1, 1.1, clamp(u / 4)), 560, 1030, e.svg + e.light); });
 // 3 L03 "der Sandmann": silhouette at the top of the stairs
 shot("3", "L03", () => LN("L03").at, (u, x) => { const st = SM.stairs(u, { shadow: 1 }), sm = SM.sandman(null, { p: st.top, dir: -1, silhouette: 1, rim: 1, rimSide: 1, eye: 1, spill: 0.6 }, u); if (sm.head) face(sm.head.x, sm.head.y, 70); return zoom(lerp(1, 1.12, clamp(u / 3)), 540, 1400, st.back + st.light + sm.svg + sm.light); });
 // 4 "...on the stairs": his big boot on a wooden step
-shot("4", "L03", () => WD("L03", "hear") - 0.05, (u, x) => { const b = SM.boot(u, { press: ease(clamp(u / 1.2)), spill: clamp(u / 0.8) }); return zoom(lerp(1, 1.08, clamp(u / 3)), 540, 1300, b.svg + b.light); });
+shot("4", "L03", () => WD("L03", "hear") - 0.05, (u, x) => { const b = SM.boot(u, { press: ease(clamp(u / 1.2)), spill: clamp(u / 0.8) }); return zoom(lerp(1, 1.04, clamp(u / 3)), 540, 1100, b.svg + b.light); });
 // 5 L04 lore a: the handful of sand, the marbles fly into the sack
-shot("5", "L04", () => LN("L04").at, (u, x) => SM.tale(u, { scene: "a", u: clamp(u / (x.dur - 0.3)) }));
+shot("5", "L04", () => LN("L04").at, (u, x) => zoom(lerp(1, 1.13, clamp(u / x.dur)), 520, 1250, SM.tale(u, { scene: "a", u: clamp(u / (x.dur - 0.3)) })));
 // 6 L05 lore b: moonlight ladder, the nest on the moon
-shot("6", "L05", () => LN("L05").at, (u, x) => SM.tale(u, { scene: "b", u: clamp(u / (x.dur - 0.2)) }));
+shot("6", "L05", () => LN("L05").at, (u, x) => zoom(lerp(1, 1.13, clamp(u / x.dur)), 640, 1050, SM.tale(u, { scene: "b", u: clamp(u / (x.dur - 0.2)) })));
 // 7 L06 lore c: the nanny with the candle
-shot("7", "L06", () => LN("L06").at, (u, x) => zoom(lerp(1, 1.08, clamp(u / x.dur)), 700, 1050, SM.tale(u, { scene: "c", u: clamp(u / 2) })));
+shot("7", "L06", () => LN("L06").at, (u, x) => zoom(lerp(1, 1.14, clamp(u / x.dur)), 700, 1150, SM.tale(u, { scene: "c", u: clamp(u / 2) })));
 // 8 L07 close: child squeezes the eyes shut, sand pours over the face, then stops
-shot("8", "L07", () => LN("L07").at, (u, x) => { const pour = tr([[0, 0.2], [1.0, 1], [x.dur - 1.2, 1], [x.dur - 0.2, 0]], u); const e = SM.eyesClose(u, { squeeze: 1, pour, sand: 0.6 * pour, tear: 0.2 }); EYES(); return zoom(lerp(1, 1.06, clamp(u / x.dur)), 540, 1090, e.svg + e.light); });
+shot("8", "L07", () => LN("L07").at, (u, x) => { const pour = tr([[0, 0.2], [1.0, 1], [x.dur - 1.2, 1], [x.dur - 0.2, 0]], u); const e = SM.eyesClose(u, { x: 470, y: 1040, s: 10, rot: -9, back: SM.pillowBack({ x: 470, y: 1120, rot: -9 }), after: SM.duvetEdge(1640), squeeze: 1, pour, sand: 0.6 * pour, tear: 0.2 }); face(470, 1040, 380); return zoom(lerp(1, 1.06, clamp(u / x.dur)), 470, 1040, e.svg + e.light); });
 // 9 L08 Oma's cottage in the snow, then inside: the kid in bed, wide awake, grinning
 shot("9a", "L08", () => LN("L08").at, (u, x) => { const o = SM.cottageOutside(u, { glow: 1 }); return zoom(lerp(1, 1.08, clamp(u / 3)), 540, 1000, typeof o === "string" ? o : o.svg + (o.light || "")); });
 shot("9b", "L08", () => WD("L08", "wanted") - 0.1, (u, x) => { const c = bedCam(-1.0, 1.1, 2.7, 2.3, u, 3), r = SM.cottage(c, u, { lamp: 1, tuck: 1 }), kd = kidInBed(c, u, { grin: 1 }); return r.back + r.mid + kd.svg + r.front + r.light; });
 // 10 L09 kid sits up, curious
 shot("10", "L09", () => LN("L09").at - 0.05, (u, x) => { const c = bedCam(-1.35, 1.0, 3.0, 2.7, u, 3), r = SM.cottage(c, u, { lamp: 1 }), kd = K_(c, { ...R.kid, fx: 0.7, blink: bl(u), talk: TALK(x, "K"), worry: 0.2 }, u); return r.back + r.mid + kd.svg + r.front + r.light; });
 // 11 L10 Oma at the bed, stern, candle jar
-shot("11", "L10", () => LN("L10").at - 0.05, (u, x) => { const c = bedCam(-1.1, 1.3, 2.3, 2.0, u, 4), r = SM.cottage(c, u, { lamp: 1, tuck: 1 }), kd = kidInBed(c, u), om = G_(c, { ...R.oma, X: -0.75, Z: 4.0, fx: -0.7, stern: 1, talk: TALK(x, "G"), blink: bl(u, 0.3) }, u); return r.back + r.mid + kd.svg + r.front + om.svg + r.light; });
+shot("11", "L10", () => LN("L10").at - 0.05, (u, x) => { const c = bedCam(-1.15, 1.2, 2.5, 2.7, u, 4), r = SM.cottage(c, u, { lamp: 1, tuck: 0.5 }), kd = kidInBed(c, u, { hop: -5 }), om = G_(c, { ...R.oma, X: -0.85, Z: 4.0, fx: -0.7, stern: 1, talk: TALK(x, "G"), blink: bl(u, 0.3) }, u); return r.back + r.mid + kd.svg + r.front + om.svg + r.light; });
 // 12 L11 lamp out, the kid alone in the dark, eyes open, peeking at the door
-shot("12", "L11", () => LN("L11").at - 0.05, (u, x) => { const c = bedCam(-1.2, 1.4, 2.3, 2.0, u, 3), lamp = 1 - ease(clamp(u / 0.5)), r = SM.cottage(c, u, { lamp, dark: 0.6 * (1 - lamp), tuck: 1 }), kd = kidInBed(c, u, { blink: 0 }); return r.back + r.mid + kd.svg + r.front + r.light; });
+shot("12", "L11", () => LN("L11").at - 0.05, (u, x) => { const c = bedCam(-1.2, 1.4, 2.3, 2.0, u, 3), lamp = 1 - ease(clamp(u / 0.5)), r = SM.cottage(c, u, { lamp, dark: 0.6 * (1 - lamp), tuck: 0.5 }), kd = kidInBed(c, u, { blink: 0, hop: -5 }); return r.back + r.mid + kd.svg + r.front + r.light; });
 // 13 L12 the clock strikes nine (pulse per strike), then the door with the light line and the shadow of feet
 const STRIKE_T0 = () => WD("L12", "nine") - 0.1;
 const strikeAmt = (t) => { const k = (t - STRIKE_T0()) / 0.6; if (k < 0 || k >= 9) return 0; const f = k % 1; return Math.exp(-f * 5) * (k < 3 ? 1 : 0.7); };
@@ -115,7 +117,7 @@ shot("13b", "L12", () => WD("L12", "steps") - 0.05, (u, x) => { const st = strik
 // 14 L13 low close: the sand hisses in under the door, curling across the boards toward the bed
 shot("14", "L13", () => LN("L13").at - 0.05, (u, x) => { const c = { x: 0.7, y: 0.55, z: lerp(2.5, 2.0, clamp(u / x.dur)), h0: 900 }, r = SM.cottage(c, u, { lamp: 0, dark: 0.8, gap: 1 }), sf = SM.sandFlow(c, u, { from: { X: R.door.X, Z: R.back }, to: { X: -0.3, Z: 3.6 }, reach: ease(clamp(u / 2.2)) }); return r.back + r.mid + r.front + r.light + sf.light; });
 // 15 L14 close: one eye opens a crack
-shot("15", "L14", () => LN("L14").at - 0.05, (u, x) => { const e = SM.eyesClose(u, { crack: ease(clamp((u - 0.2) / 1.0)), sand: 0.2, dark: 0.85 }); EYES(); return zoom(lerp(1, 1.1, clamp(u / x.dur)), 540, 1090, e.svg + e.light); });
+shot("15", "L14", () => LN("L14").at - 0.05, (u, x) => { const e = SM.eyesClose(u, { x: 560, y: 1000, s: 7, rot: 82, sx: -1, back: SM.pillowBack({ x: 540, y: 1060 }), after: SM.duvetEdge(1700, { sx: 3 }), crack: ease(clamp((u - 0.2) / 1.0)), look: 1, sand: 0.2, dark: 0.85 }); face(560, 1000, 340); return zoom(lerp(1, 1.08, clamp(u / x.dur)), 560, 1000, e.svg + e.light); });
 // 16 L15 POV through the lashes: the doorway, the tall grey shape, the sack bulges
 shot("16", "L15", () => LN("L15").at - 0.05, (u, x) => {
   const c = { x: 0.9, y: 1.1, z: lerp(2.0, 1.7, clamp(u / x.dur)) }, r = SM.cottage(c, u, { lamp: 0, dark: 0.75, door: 0.9, hall: 0.7 });
@@ -124,29 +126,29 @@ shot("16", "L15", () => LN("L15").at - 0.05, (u, x) => {
   const lashes = `<path d="M-20,-20 L1100,-20 L1100,230 Q700,330 540,300 Q300,270 -20,200 Z" fill="#02030a" opacity="0.92"/><path d="M-20,1940 L1100,1940 L1100,1720 Q700,1650 540,1680 Q300,1700 -20,1740 Z" fill="#02030a" opacity="0.92"/>`;
   return r.back + r.mid + r.front + r.light + r.inDoor(sm.svg + sm.light, 0.8) + lashes; });
 // 17 L16 close: frozen stiff, eyes squeezed shut
-shot("17", "L16", () => LN("L16").at - 0.05, (u, x) => { const e = SM.eyesClose(u, { squeeze: 1, tear: 0.3, sand: 0.1, twitch: 0.3 * Math.sin(u * 30) ** 2 }); EYES(); return zoom(lerp(1.05, 1.0, clamp(u / x.dur)), 540, 1090, e.svg + e.light); });
+shot("17", "L16", () => LN("L16").at - 0.05, (u, x) => { const e = SM.eyesClose(u, { x: 540, y: 1000, s: 8, rot: 3, back: SM.pillowBack({ x: 540, y: 1060, rot: 3 }), after: SM.duvetEdge(1520, { sx: 7 }), squeeze: 1, tear: 0.3, sand: 0.1, dark: 1, dark2: 0.45, twitch: 0.3 * Math.sin(u * 30) ** 2 }); face(540, 1000, 380); return zoom(lerp(1.05, 1.0, clamp(u / x.dur)), 540, 1000, e.svg + e.light); });
 // 18 L17 black-ish frame with the closed eyes; then the empty doorway, the door closing
 shot("18a", "L17", () => LN("L17").at - 0.05, (u, x) => { const e = SM.eyesClose(u, { squeeze: 1, dark: 1 }); EYES(); return zoom(1.0 + 0.04 * clamp(u / 2), 540, 1090, e.svg + e.light) + dark(0.55); });
 shot("18b", "L17", () => WD("L17", "steps") - 0.05, (u, x) => { const c = { x: 0.9, y: 1.1, z: 1.9 }, r = SM.cottage(c, u, { lamp: 0, dark: 0.8, door: 0.9 * (1 - ease(clamp((u - 0.5) / 1.4))), hall: 0.5 * (1 - clamp(u / 1.8)), gap: ease(clamp((u - 1.4) / 0.5)) * 0.6 }); return r.back + r.mid + r.front + r.light; });
 // 19 L18 the face relaxes, a breath out, moon on the duvet
-shot("19", "L18", () => LN("L18").at - 0.05, (u, x) => { const c = bedCam(-1.4, 1.35, 2.4, 2.1, u, 3), r = SM.cottage(c, u, { lamp: 0, dark: 0.45, tuck: 1 }), kd = kidInBed(c, u, { blink: 1 }); return r.back + r.mid + kd.svg + r.front + r.light; });
+shot("19", "L18", () => LN("L18").at - 0.05, (u, x) => { const c = bedCam(-1.4, 1.35, 2.4, 2.1, u, 3), r = SM.cottage(c, u, { lamp: 0, dark: 0.45, tuck: 0.5 }), kd = kidInBed(c, u, { blink: 1, hop: -5 }); return r.back + r.mid + kd.svg + r.front + r.light; });
 // 20 L19 "Until": the sack thumps down beside the bed
-shot("20", "L19", () => LN("L19").at, (u, x) => { const tl = WD("L19", "thumped") - x.s.at, d = SM.sackDrop(u, { u: clamp(u / Math.max(0.5, tl + 0.1)), puff: clamp((u - tl) / 0.6) * (1 - clamp((u - tl - 0.6) / 1.5)) * 0.5, bulge: clamp((u - tl - 0.3) / 1) }); return d.svg + d.light; });
+shot("20", "L19", () => LN("L19").at, (u, x) => { const tl = WD("L19", "thumped") - x.s.at; face(300, 300, 170); const d = SM.sackDrop(u, { view: "beside", u: clamp(u / Math.max(0.5, tl + 0.1)), puff: clamp((u - tl) / 0.6) * (1 - clamp((u - tl - 0.6) / 1.5)) * 0.8, bulge: clamp((u - tl - 0.3) / 1) }); return d.svg + d.light; });
 // 21 L20 extreme close: sand on the lids, the long cold thumb comes in and presses a lid
 shot("21", "L20", () => WD("L20", "sand") - 0.1, (u, x) => { const e = SM.eyesClose(u, { squeeze: 0.9, sand: 0.8, tear: 0.2 }), tc = WD("L20", "thumb") - x.s.at, k = ease(clamp((u - (tc - 1.5)) / 1.5)), th = SM.thumb({ x: lerp(1500, e.lidR.x - 40, k), y: lerp(e.lidR.y + 300, e.lidR.y + 40, k), rot: 58, press: clamp((u - tc) / 0.6) }); EYES(); return zoom(lerp(1, 1.12, clamp(u / x.dur)), 540, 1090, e.svg + th.svg + e.light); });
 // 22 L21 his face at the ear (dark, short, slow push)
 shot("22", "L21", () => LN("L21").at - 0.1, (u, x) => { face(690, 1150, 230); return zoom(lerp(1, 1.1, clamp(u / x.dur)), 600, 1150, SM.whisperFace(u, { talk: TALK(x, "S") })); });
 // 23 L22 Oma bursts in at the far door, the lamp floods up
-shot("23", "L22", () => LN("L22").at - 0.1, (u, x) => { const c = { x: -0.5, y: 1.15, z: 1.3 }, lamp = ease(clamp(u / 0.4)), r = SM.cottage(c, u, { lamp, dark: 0.6 * (1 - lamp), door: 1, hall: 1, tuck: 1 }), kd = kidInBed(c, u, { blink: 1 }), om = G_(c, { X: lerp(0.6, 0.35, ease(clamp(u / 1.4))), Z: lerp(5.0, 4.2, ease(clamp(u / 1.4))), fx: -0.7, stern: 1, talk: TALK(x, "G"), run: u * 2 % 1 }, u); return r.back + r.mid + kd.svg + r.front + om.svg + r.light; });
+shot("23", "L22", () => LN("L22").at - 0.1, (u, x) => { const c = { x: -1.1, y: 1.2, z: 2.5 }, lamp = ease(clamp(u / 0.4)), r = SM.cottage(c, u, { lamp, dark: 0.6 * (1 - lamp), door: 1, hall: 1, tuck: 0.5 }), kd = kidInBed(c, u, { blink: 1, hop: -5 }), om = G_(c, { X: lerp(-0.4, -0.8, ease(clamp(u / 1.4))), Z: lerp(4.7, 4.2, ease(clamp(u / 1.4))), fx: -0.7, stern: 1, talk: TALK(x, "G"), run: u * 2 % 1 }, u); return r.back + r.mid + kd.svg + r.front + om.svg + r.light; });
 // 24 L23 eyes squeezed shut, grit; the thumb pulls away into the dark
-shot("24", "L23", () => LN("L23").at - 0.05, (u, x) => { const e = SM.eyesClose(u, { squeeze: 1, sand: 0.7, tear: 0.8 }), k = ease(clamp((u - 0.4) / 1.4)), th = SM.thumb({ x: lerp(e.lidR.x - 40, 1500, k), y: lerp(e.lidR.y + 40, e.lidR.y + 300, k), rot: 58, press: 1 - k }); EYES(); return e.svg + th.svg + e.light + dark(0.5 * k); });
+shot("24", "L23", () => LN("L23").at - 0.05, (u, x) => { const q = fc(24, -2, 500, 1040, 22, 10), e = SM.eyesClose(u, { x: q.x, y: q.y, s: 22, rot: 10, squeeze: 1, sand: 0.8, tear: 0.9 }), k = ease(clamp((u - 0.4) / 1.4)), th = SM.thumb({ x: lerp(e.lidR.x - 40, 1500, k), y: lerp(e.lidR.y + 40, e.lidR.y + 400, k), rot: 58, press: 1 - k }); face(500, 1040, 260); return e.svg + th.svg + e.light + dark(0.75 * k); });
 // 25 L24 morning: the pillow with a ring of sand, then the two knee dents on the blanket by the bed
 shot("25a", "L24", () => LN("L24").at - 0.05, (u, x) => zoom(lerp(1, 1.06, clamp(u / 3)), 540, 1100, SM.morning(u, { view: "pillow" })));
 shot("25b", "L24", () => WD("L24", "two") - 0.1, (u, x) => {
   // low oblique view: the dents are squashed and skewed (they must not read as two eyes), the bed edge stays in frame
   const m = SM.morning(u, { view: "dents" }), k = lerp(0.46, 0.52, clamp(u / x.dur));
   const bed = `<path d="M-20,-20 L1100,-20 L1100,700 Q900,760 700,720 Q420,690 200,740 Q60,770 -20,730 Z" fill="#eef1f8" stroke="#14182c" stroke-width="5"/><path d="M-20,640 Q200,650 420,640 Q700,670 1100,630 L1100,700 Q900,760 700,720 Q420,690 200,740 Q60,770 -20,730 Z" fill="#cdd5e6"/><path d="M-20,730 Q60,770 200,740 Q420,690 700,720 Q900,760 1100,700 L1100,800 Q700,830 420,800 Q150,830 -20,820 Z" fill="#4a2f1c" stroke="#14182c" stroke-width="5"/>`;
-  return `<rect width="1080" height="1920" fill="#7d5434"/><g transform="translate(560,1380) scale(1,${k + 0.2}) rotate(-72) scale(0.9) translate(-540,-1400)">${m}</g>${bed}`; });
+  return `<rect width="1080" height="1920" fill="#7d5434"/><g transform="translate(540,1330) scale(1,${k + 0.3}) rotate(-34) scale(1.12) translate(-540,-1400)">${m}</g>${bed}`; });
 // 26 L25 grown up: rubs sand from the eye, looks at the grains on the fingertip
 shot("26", "L25", () => LN("L25").at - 0.05, (u, x) => { const g = SM.grownUp(u, { rub: ease(clamp(u / 1.2)) * (1 - ease(clamp((u - 2.8) / 0.6))), show: ease(clamp((u - 3.4) / 1.0)), blink: bl(u) }); face(540, 900, 300); return g; });
 // 27 L26 night, his own flat: the door, the line of light, a grain rolls in on the last word
