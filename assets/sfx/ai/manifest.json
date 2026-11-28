@@ -7821,6 +7821,687 @@
    "takes": [],
    "note": "raw take (pick.py cut nothing), first take as used in the mix",
    "used_in": "storyboards/series/legend/cried-wolf"
+  },
+  {
+   "id": "sand-hiss",
+   "kind": "sfx",
+   "files": [
+    "sand-hiss/sand-hiss-01.wav",
+    "sand-hiss/sand-hiss-02.wav",
+    "sand-hiss/sand-hiss-03.wav",
+    "sand-hiss/sand-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "hiss",
+    "trickle"
+   ],
+   "durationSec": 5.864,
+   "prompt": [
+    "fine dry sand trickling and hissing softly onto cloth, close, quiet room at night, realistic, no music",
+    "a thin stream of fine sand pouring and sliding over wooden floorboards, soft hiss, close, realistic, no music"
+   ],
+   "seed": [
+    5202,
+    5201,
+    5201,
+    5203
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sand-hiss/sand-hiss-01.wav",
+     "take": "p1-s5202",
+     "prompt": "a thin stream of fine sand pouring and sliding over wooden floorboards, soft hiss, close, realistic, no music",
+     "seed": 5202,
+     "startSec": 0.426,
+     "durationSec": 7.614,
+     "clap": 0.066,
+     "snrDb": 44.5,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "sand-hiss/sand-hiss-02.wav",
+     "take": "p1-s5201",
+     "prompt": "a thin stream of fine sand pouring and sliding over wooden floorboards, soft hiss, close, realistic, no music",
+     "seed": 5201,
+     "startSec": 0.384,
+     "durationSec": 7.447,
+     "clap": 0.05,
+     "snrDb": 43.2,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "sand-hiss/sand-hiss-03.wav",
+     "take": "p0-s5201",
+     "prompt": "fine dry sand trickling and hissing softly onto cloth, close, quiet room at night, realistic, no music",
+     "seed": 5201,
+     "startSec": 0.187,
+     "durationSec": 4.28,
+     "clap": 0.029,
+     "snrDb": 51.1,
+     "loudnessLUFS": -12.7
+    },
+    {
+     "file": "sand-hiss/sand-hiss-04.wav",
+     "take": "p0-s5203",
+     "prompt": "fine dry sand trickling and hissing softly onto cloth, close, quiet room at night, realistic, no music",
+     "seed": 5203,
+     "startSec": 0.175,
+     "durationSec": 3.273,
+     "clap": 0.029,
+     "snrDb": 58.0,
+     "loudnessLUFS": -12.9
+    }
+   ]
+  },
+  {
+   "id": "clock-strike",
+   "kind": "sfx",
+   "files": [
+    "clock-strike/clock-strike-01.wav",
+    "clock-strike/clock-strike-02.wav",
+    "clock-strike/clock-strike-03.wav",
+    "clock-strike/clock-strike-04.wav",
+    "clock-strike/clock-strike-05.wav",
+    "clock-strike/clock-strike-06.wav",
+    "clock-strike/clock-strike-07.wav",
+    "clock-strike/clock-strike-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "chime",
+    "strike"
+   ],
+   "durationSec": 0.958,
+   "prompt": [
+    "an old wooden wall clock striking the hour, single deep gong chime strikes with ringing decay, indoors, realistic, no music",
+    "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music"
+   ],
+   "seed": [
+    5213,
+    5211,
+    5211,
+    5213,
+    5211,
+    5213,
+    5213,
+    5212
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "clock-strike/clock-strike-01.wav",
+     "take": "p0-s5213",
+     "prompt": "an old wooden wall clock striking the hour, single deep gong chime strikes with ringing decay, indoors, realistic, no music",
+     "seed": 5213,
+     "startSec": 3.251,
+     "durationSec": 1.489,
+     "clap": 0.105,
+     "snrDb": 34.1,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "clock-strike/clock-strike-02.wav",
+     "take": "p1-s5211",
+     "prompt": "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music",
+     "seed": 5211,
+     "startSec": 7.161,
+     "durationSec": 0.948,
+     "clap": 0.099,
+     "snrDb": 42.3,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "clock-strike/clock-strike-03.wav",
+     "take": "p1-s5211",
+     "prompt": "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music",
+     "seed": 5211,
+     "startSec": 0.37,
+     "durationSec": 0.658,
+     "clap": 0.098,
+     "snrDb": 41.5,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "clock-strike/clock-strike-04.wav",
+     "take": "p0-s5213",
+     "prompt": "an old wooden wall clock striking the hour, single deep gong chime strikes with ringing decay, indoors, realistic, no music",
+     "seed": 5213,
+     "startSec": 0.055,
+     "durationSec": 0.969,
+     "clap": 0.094,
+     "snrDb": 34.4,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "clock-strike/clock-strike-05.wav",
+     "take": "p1-s5211",
+     "prompt": "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music",
+     "seed": 5211,
+     "startSec": 4.952,
+     "durationSec": 0.978,
+     "clap": 0.075,
+     "snrDb": 42.5,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "clock-strike/clock-strike-06.wav",
+     "take": "p1-s5213",
+     "prompt": "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music",
+     "seed": 5213,
+     "startSec": 1.019,
+     "durationSec": 0.772,
+     "clap": 0.036,
+     "snrDb": 32.7,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "clock-strike/clock-strike-07.wav",
+     "take": "p1-s5213",
+     "prompt": "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music",
+     "seed": 5213,
+     "startSec": 5.509,
+     "durationSec": 0.723,
+     "clap": 0.018,
+     "snrDb": 33.8,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "clock-strike/clock-strike-08.wav",
+     "take": "p1-s5212",
+     "prompt": "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music",
+     "seed": 5212,
+     "startSec": 0.996,
+     "durationSec": 1.387,
+     "clap": -0.014,
+     "snrDb": 26.9,
+     "loudnessLUFS": -24.1
+    }
+   ]
+  },
+  {
+   "id": "clock-tick",
+   "kind": "sfx",
+   "files": [
+    "clock-tick/clock-tick-01.wav",
+    "clock-tick/clock-tick-02.wav",
+    "clock-tick/clock-tick-03.wav",
+    "clock-tick/clock-tick-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "an old pendulum wall clock ticking slowly in a silent room at night, close, realistic, no music",
+    "slow wooden clock tick tock, quiet bedroom, realistic, no music"
+   ],
+   "seed": [
+    5221,
+    5222,
+    5222,
+    5221
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "clock-tick/clock-tick-01.wav",
+     "take": "p1-s5221",
+     "prompt": "slow wooden clock tick tock, quiet bedroom, realistic, no music",
+     "seed": 5221,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.263,
+     "snrDb": 0.0,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "clock-tick/clock-tick-02.wav",
+     "take": "p1-s5222",
+     "prompt": "slow wooden clock tick tock, quiet bedroom, realistic, no music",
+     "seed": 5222,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.247,
+     "snrDb": 0.0,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "clock-tick/clock-tick-03.wav",
+     "take": "p0-s5222",
+     "prompt": "an old pendulum wall clock ticking slowly in a silent room at night, close, realistic, no music",
+     "seed": 5222,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.231,
+     "snrDb": 0.0,
+     "loudnessLUFS": -27.2
+    },
+    {
+     "file": "clock-tick/clock-tick-04.wav",
+     "take": "p0-s5221",
+     "prompt": "an old pendulum wall clock ticking slowly in a silent room at night, close, realistic, no music",
+     "seed": 5221,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.217,
+     "snrDb": 0.0,
+     "loudnessLUFS": -26.7
+    }
+   ]
+  },
+  {
+   "id": "heavy-stair",
+   "kind": "sfx",
+   "files": [
+    "heavy-stair/heavy-stair-01.wav",
+    "heavy-stair/heavy-stair-02.wav",
+    "heavy-stair/heavy-stair-03.wav",
+    "heavy-stair/heavy-stair-04.wav",
+    "heavy-stair/heavy-stair-05.wav",
+    "heavy-stair/heavy-stair-06.wav",
+    "heavy-stair/heavy-stair-07.wav",
+    "heavy-stair/heavy-stair-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "footstep",
+    "stairs",
+    "heavy",
+    "wood"
+   ],
+   "durationSec": 0.429,
+   "prompt": [
+    "slow heavy boot footsteps climbing old creaking wooden stairs, one step at a time, indoors, realistic, no music",
+    "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music"
+   ],
+   "seed": [
+    5232,
+    5233,
+    5232,
+    5233,
+    5231,
+    5231,
+    5232,
+    5233
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "heavy-stair/heavy-stair-01.wav",
+     "take": "p1-s5232",
+     "prompt": "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music",
+     "seed": 5232,
+     "startSec": 4.337,
+     "durationSec": 0.51,
+     "clap": -0.028,
+     "snrDb": 44.2,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "heavy-stair/heavy-stair-02.wav",
+     "take": "p1-s5233",
+     "prompt": "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music",
+     "seed": 5233,
+     "startSec": 5.226,
+     "durationSec": 0.425,
+     "clap": -0.028,
+     "snrDb": 58.7,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "heavy-stair/heavy-stair-03.wav",
+     "take": "p0-s5232",
+     "prompt": "slow heavy boot footsteps climbing old creaking wooden stairs, one step at a time, indoors, realistic, no music",
+     "seed": 5232,
+     "startSec": 7.957,
+     "durationSec": 0.417,
+     "clap": -0.029,
+     "snrDb": 57.0,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "heavy-stair/heavy-stair-04.wav",
+     "take": "p0-s5233",
+     "prompt": "slow heavy boot footsteps climbing old creaking wooden stairs, one step at a time, indoors, realistic, no music",
+     "seed": 5233,
+     "startSec": 7.939,
+     "durationSec": 0.429,
+     "clap": -0.03,
+     "snrDb": 59.0,
+     "loudnessLUFS": -23.1
+    },
+    {
+     "file": "heavy-stair/heavy-stair-05.wav",
+     "take": "p1-s5231",
+     "prompt": "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music",
+     "seed": 5231,
+     "startSec": 8.266,
+     "durationSec": 0.401,
+     "clap": -0.035,
+     "snrDb": 50.1,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "heavy-stair/heavy-stair-06.wav",
+     "take": "p1-s5231",
+     "prompt": "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music",
+     "seed": 5231,
+     "startSec": 7.589,
+     "durationSec": 0.43,
+     "clap": -0.038,
+     "snrDb": 54.3,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "heavy-stair/heavy-stair-07.wav",
+     "take": "p1-s5232",
+     "prompt": "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music",
+     "seed": 5232,
+     "startSec": 7.979,
+     "durationSec": 0.432,
+     "clap": -0.048,
+     "snrDb": 44.0,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "heavy-stair/heavy-stair-08.wav",
+     "take": "p1-s5233",
+     "prompt": "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music",
+     "seed": 5233,
+     "startSec": 7.898,
+     "durationSec": 0.455,
+     "clap": -0.049,
+     "snrDb": 55.7,
+     "loudnessLUFS": -19.9
+    }
+   ]
+  },
+  {
+   "id": "sack-bulge",
+   "kind": "sfx",
+   "files": [
+    "sack-bulge/sack-bulge-01.wav",
+    "sack-bulge/sack-bulge-02.wav",
+    "sack-bulge/sack-bulge-03.wav",
+    "sack-bulge/sack-bulge-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "cloth",
+    "rustle"
+   ],
+   "durationSec": 2.481,
+   "prompt": [
+    "a heavy cloth sack shifting and rustling as something moves inside it, muffled, close, realistic, no music",
+    "burlap sack rustle and squirm, something alive inside, quiet, realistic, no music"
+   ],
+   "seed": [
+    5241,
+    5242,
+    5241,
+    5242
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sack-bulge/sack-bulge-01.wav",
+     "take": "p0-s5241",
+     "prompt": "a heavy cloth sack shifting and rustling as something moves inside it, muffled, close, realistic, no music",
+     "seed": 5241,
+     "startSec": 0.837,
+     "durationSec": 2.42,
+     "clap": 0.133,
+     "snrDb": 49.7,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "sack-bulge/sack-bulge-02.wav",
+     "take": "p0-s5242",
+     "prompt": "a heavy cloth sack shifting and rustling as something moves inside it, muffled, close, realistic, no music",
+     "seed": 5242,
+     "startSec": 0.992,
+     "durationSec": 1.942,
+     "clap": 0.09,
+     "snrDb": 44.2,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "sack-bulge/sack-bulge-03.wav",
+     "take": "p0-s5241",
+     "prompt": "a heavy cloth sack shifting and rustling as something moves inside it, muffled, close, realistic, no music",
+     "seed": 5241,
+     "startSec": 5.716,
+     "durationSec": 2.541,
+     "clap": 0.087,
+     "snrDb": 59.7,
+     "loudnessLUFS": -29.1
+    },
+    {
+     "file": "sack-bulge/sack-bulge-04.wav",
+     "take": "p1-s5242",
+     "prompt": "burlap sack rustle and squirm, something alive inside, quiet, realistic, no music",
+     "seed": 5242,
+     "startSec": 3.458,
+     "durationSec": 4.0,
+     "clap": 0.037,
+     "snrDb": 52.9,
+     "loudnessLUFS": -20.7
+    }
+   ]
+  },
+  {
+   "id": "sack-thump",
+   "kind": "sfx",
+   "files": [
+    "sack-thump/sack-thump-01.wav",
+    "sack-thump/sack-thump-02.wav",
+    "sack-thump/sack-thump-03.wav",
+    "sack-thump/sack-thump-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "thump",
+    "floor"
+   ],
+   "durationSec": 0.722,
+   "prompt": [
+    "a heavy full sack dropped onto a wooden floor, dull thump with a puff of sand, close, realistic, no music",
+    "heavy sack thumping down on floorboards next to a bed, realistic, no music"
+   ],
+   "seed": [
+    5251,
+    5253,
+    5252,
+    5251
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sack-thump/sack-thump-01.wav",
+     "take": "p1-s5251",
+     "prompt": "heavy sack thumping down on floorboards next to a bed, realistic, no music",
+     "seed": 5251,
+     "startSec": 1.187,
+     "durationSec": 0.842,
+     "clap": -0.022,
+     "snrDb": 61.1,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "sack-thump/sack-thump-02.wav",
+     "take": "p1-s5253",
+     "prompt": "heavy sack thumping down on floorboards next to a bed, realistic, no music",
+     "seed": 5253,
+     "startSec": 3.486,
+     "durationSec": 0.618,
+     "clap": -0.046,
+     "snrDb": 72.4,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "sack-thump/sack-thump-03.wav",
+     "take": "p1-s5252",
+     "prompt": "heavy sack thumping down on floorboards next to a bed, realistic, no music",
+     "seed": 5252,
+     "startSec": 3.815,
+     "durationSec": 0.591,
+     "clap": -0.06,
+     "snrDb": 66.2,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "sack-thump/sack-thump-04.wav",
+     "take": "p1-s5251",
+     "prompt": "heavy sack thumping down on floorboards next to a bed, realistic, no music",
+     "seed": 5251,
+     "startSec": 3.61,
+     "durationSec": 0.827,
+     "clap": -0.065,
+     "snrDb": 66.6,
+     "loudnessLUFS": -18.3
+    }
+   ]
+  },
+  {
+   "id": "sand-throw",
+   "kind": "sfx",
+   "files": [
+    "sand-throw/sand-throw-01.wav",
+    "sand-throw/sand-throw-02.wav",
+    "sand-throw/sand-throw-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "whoosh",
+    "throw"
+   ],
+   "durationSec": 1.209,
+   "prompt": [
+    "a handful of dry sand thrown through the air, soft whoosh and scatter, close, realistic, no music",
+    "sand flung and scattering onto a blanket, short whoosh, realistic, no music"
+   ],
+   "seed": [
+    5262,
+    5261,
+    5261
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sand-throw/sand-throw-01.wav",
+     "take": "p1-s5262",
+     "prompt": "sand flung and scattering onto a blanket, short whoosh, realistic, no music",
+     "seed": 5262,
+     "startSec": 7.071,
+     "durationSec": 1.209,
+     "clap": -0.03,
+     "snrDb": 79.0,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "sand-throw/sand-throw-02.wav",
+     "take": "p1-s5261",
+     "prompt": "sand flung and scattering onto a blanket, short whoosh, realistic, no music",
+     "seed": 5261,
+     "startSec": 6.56,
+     "durationSec": 0.906,
+     "clap": -0.094,
+     "snrDb": 75.2,
+     "loudnessLUFS": -18.5
+    },
+    {
+     "file": "sand-throw/sand-throw-03.wav",
+     "take": "p1-s5261",
+     "prompt": "sand flung and scattering onto a blanket, short whoosh, realistic, no music",
+     "seed": 5261,
+     "startSec": 0.742,
+     "durationSec": 1.449,
+     "clap": -0.101,
+     "snrDb": 92.8,
+     "loudnessLUFS": -18.1
+    }
+   ]
+  },
+  {
+   "id": "winter-wind",
+   "kind": "sfx",
+   "files": [
+    "winter-wind/winter-wind-01.wav",
+    "winter-wind/winter-wind-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "wind",
+    "winter",
+    "night"
+   ],
+   "durationSec": 8.825,
+   "prompt": [
+    "soft winter wind outside an old cottage window at night, quiet, snow, realistic, no music",
+    "gentle cold wind around a farmhouse at night, faint, realistic, no music"
+   ],
+   "seed": [
+    5272,
+    5271
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "winter-wind/winter-wind-01.wav",
+     "take": "p1-s5272",
+     "prompt": "gentle cold wind around a farmhouse at night, faint, realistic, no music",
+     "seed": 5272,
+     "startSec": 0.66,
+     "durationSec": 8.866,
+     "clap": -0.1,
+     "snrDb": 49.7,
+     "loudnessLUFS": -14.7
+    },
+    {
+     "file": "winter-wind/winter-wind-02.wav",
+     "take": "p1-s5271",
+     "prompt": "gentle cold wind around a farmhouse at night, faint, realistic, no music",
+     "seed": 5271,
+     "startSec": 0.556,
+     "durationSec": 8.784,
+     "clap": -0.108,
+     "snrDb": 57.3,
+     "loudnessLUFS": -15.0
+    }
+   ]
   }
  ]
 }
