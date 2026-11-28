@@ -33,12 +33,12 @@
 //           turn 0..1 (head to camera: back view 0 = back of the scarf .. 1 = profile over the shoulder; front view 0 = profile .. 1 = full face),
 //           grin, talk, blink, look, tail 0..1 (how much shows under the hem), flour 0..1 (paws white), knock 0..1 (paw raised to the door),
 //           reach 0..1 (paw held out), walk phase (stand4), climbPh phase, torn 0..1 (ragged hem), rot deg, warm 0..1 (door light on it),
-//           rim 0..1 (warm edge light), ears 0..1 (ear bumps under the scarf), glint 0..1 (eye glow), tilt deg (head) }
+//           rim 0..1 (warm edge light), ears 0..1 (ear bumps pushing the head cloth up; the cloth is cream with a plum hem, dark hair at the nape, the bun wrapped in its knot), glint 0..1 (eye glow), tilt deg (head) }
 //   paw(x, y, k, { flour 0..1, claws 0..1, rot deg, arm cm (forearm behind the wrist), spread 0..1, t (flour dust falls),
 //               root 0|1 (origin = where the forearm starts: a hole, the mail slot) })   k px per cm, origin = the wrist, toes up
 //   mother(c, st, t) -> { svg, p, face, mouth, hand, k }
 //     st: { X, Y, Z, dir, talk, blink, look, point 0..1 (finger raised: the rule), basket 0..1 (basket on the head), hip 0..1 (basket on the hip),
-//           cakes 0..5, give 0..1 (holds a cake out), walk phase, scarf 0|1 (white head cloth), smile, worry, skirt "#hex" }
+//           cakes 0..5, give 0..1 (holds a cake out), walk phase, scarf 0|1 (cream head cloth, plum hem), smile, worry, skirt "#hex" (default: the same white as the dress the tiger wears) }
 //   boy(c, st, t), sister(c, st, t) -> { svg, p, face, mouth, hand, tip (fingertip), sleeve, k }
 //     st: { X, Y, Z, dir, talk, blink, look, shock, sus 0..1 (suspicious), worry, smile, nod deg, poke 0..1 (0..0.35 finger to the lips, then out to the paper),
 //           latch 0..1 (hand on the latch), hold 0..1 (hand out, low: a sleeve), reachTo {x, y} px (near hand goes there), climb 0..1 (on the rope),
@@ -366,10 +366,10 @@ function houseIn(c, t, o) {
 // ---------------------------------------------------------------- the tiger (minhwa roots: bold stripes, round yellow eyes, a grin that is a little too wide)
 // Local units: cm, feet at 0, up = -y. The canonical drawing faces / knocks toward +x; dir flips it.
 const TG = { coat: "#f08c2c", coatS: "#c9641c", cream: "#f8e9c8", creamP: "#f2c4a8", stripe: "#1c1420", nose: "#e27c88", mouth: "#7a1a26", tongue: "#f0788a", tooth: "#fff8e6", eye: "#ffd53a", eyeS: "#d8961a", claw: "#f6eedc",
-  white: "#f6f3ec", whiteS: "#cdd0dc", pin: "#3a2a24", jade: "#7fc0a4", jaju: "#8a2c58" };
+  white: "#f6f3ec", whiteS: "#cdd0dc", pin: "#3a2a24", jade: "#7fc0a4", jaju: "#8a2c58", scarf: "#ead7aa", scarfS: "#c6b07c", hair: "#1a1522" };
 function tigerPal(st = {}) {
   const C = {}; for (const k in TG) C[k] = T_(TG[k], st.warm ?? 0);
-  C.eye = mix(C.eye, TG.eye, 0.8); C.stripe = mix(C.stripe, TG.stripe, 0.5); C.tooth = mix(C.tooth, TG.tooth, 0.4); C.white = W_(TG.white, st.warm ?? 0); C.whiteS = W_(TG.whiteS, st.warm ?? 0);
+  C.eye = mix(C.eye, TG.eye, 0.8); C.stripe = mix(C.stripe, TG.stripe, 0.5); C.tooth = mix(C.tooth, TG.tooth, 0.4); C.white = W_(TG.white, st.warm ?? 0); C.whiteS = W_(TG.whiteS, st.warm ?? 0); C.scarf = W_(TG.scarf, st.warm ?? 0); C.scarfS = W_(TG.scarfS, st.warm ?? 0); C.jaju = mix(C.jaju, TG.jaju, 0.35);
   return C;
 }
 // wedge stripes across a limb (a polyline J, width w), alternating sides
@@ -413,8 +413,8 @@ function tEye(C, o, ex, ey, r) {
 function tHeadFront(C, o) {
   const ik = `stroke="${INK}" stroke-width="${o.lw}" stroke-linejoin="round"`, gr = clamp(o.grin || 0), tk = clamp(o.talk || 0), e = o.ears, sc = o.scarf;
   let s = "";
-  if (sc) s += `<path d="M-14.4,-4 Q-17.6,4 -15,12 L-11.4,11 Q-13,3 -11.6,-3 Z M14.4,-4 Q17.6,4 15,12 L11.4,11 Q13,3 11.6,-3 Z" fill="${C.whiteS}" ${ik}/>`;
-  [-1, 1].forEach((g) => { s += sc ? `<circle cx="${g * 9.4}" cy="${n(-12.8 - e * 1.6)}" r="${n(4.4 + e * 1.4)}" fill="${C.white}" ${ik}/>` : `<circle cx="${g * 10.6}" cy="-11.8" r="5.3" fill="${C.coat}" ${ik}/><circle cx="${g * 10.4}" cy="-11.2" r="3" fill="${C.creamP}" stroke="none"/>`; });
+  if (sc) s += `<path d="M-14.4,-4 Q-17.6,4 -15,12 L-11.4,11 Q-13,3 -11.6,-3 Z M14.4,-4 Q17.6,4 15,12 L11.4,11 Q13,3 11.6,-3 Z" fill="${C.scarfS}" ${ik}/>`;
+  [-1, 1].forEach((g) => { s += sc ? `<circle cx="${g * 9.4}" cy="${n(-12.8 - e * 1.6)}" r="${n(4.4 + e * 1.4)}" fill="${C.scarf}" ${ik}/>` : `<circle cx="${g * 10.6}" cy="-11.8" r="5.3" fill="${C.coat}" ${ik}/><circle cx="${g * 10.4}" cy="-11.2" r="3" fill="${C.creamP}" stroke="none"/>`; });
   s += `<path d="${spline([[0, -14.6], [8, -13.4], [13.4, -7.4], [15.2, 0.6], [17.6, 6.4], [13, 9.6], [9, 13.2], [0, 15.2], [-9, 13.2], [-13, 9.6], [-17.6, 6.4], [-15.2, 0.6], [-13.4, -7.4], [-8, -13.4]])}" fill="${C.coat}" ${ik}/>`;
   s += `<g stroke="none" fill="${C.cream}"><ellipse cx="-12.4" cy="6.2" rx="4" ry="3.2"/><ellipse cx="12.4" cy="6.2" rx="4" ry="3.2"/><ellipse cx="-6.4" cy="-7.4" rx="4.3" ry="2.4" transform="rotate(-14 -6.4 -7.4)"/><ellipse cx="6.4" cy="-7.4" rx="4.3" ry="2.4" transform="rotate(14 6.4 -7.4)"/></g>`;
   s += `<g stroke="none" fill="${C.stripe}">` + (sc ? "" : `<path d="M-4.2,-12.9 Q0,-11.5 4.2,-12.9 L4,-11.5 Q0,-9.9 -4,-11.5 Z M-5.6,-9.9 Q0,-8.3 5.6,-9.9 L5.2,-8.6 Q0,-6.8 -5.2,-8.6 Z M-0.8,-13.6 L0.8,-13.6 L0.6,-6.6 L-0.6,-6.6 Z"/>`) +
@@ -427,12 +427,12 @@ function tHeadFront(C, o) {
   else if (tk > 0.08) { const d = 2 + tk * 6; s += `<path d="M-8.4,6.9 Q-4.2,9.6 0,7.8 Q4.2,9.6 8.4,6.9 Q7.4,${n(8 + d)} 0,${n(8.6 + d)} Q-7.4,${n(8 + d)} -8.4,6.9 Z" fill="${C.mouth}" ${ik}/><ellipse cx="0" cy="${n(7.8 + d * 0.8)}" rx="3.2" ry="${n(0.6 + tk * 1.6)}" fill="${C.tongue}" stroke="none"/><path d="M-5.6,8.3 L-4.6,${n(10.6 + tk)} L-3.6,8.9 Z M5.6,8.3 L4.6,${n(10.6 + tk)} L3.6,8.9 Z M-1.8,8.5 L-1.2,9.7 L-0.6,8.3 Z M1.8,8.5 L1.2,9.7 L0.6,8.3 Z" fill="${C.tooth}" stroke="none"/>`; }
   else s += `<path d="M-7.8,7 Q-4,${n(10.4 + gr)} 0,7.9 Q4,${n(10.4 + gr)} 7.8,7" stroke="${INK}" stroke-width="0.8" fill="none" stroke-linecap="round"/><path d="M-4.6,9.2 L-3.8,11.3 L-3,9.4 Z M4.6,9.2 L3.8,11.3 L3,9.4 Z" fill="${C.tooth}" ${ik}/>`;
   s += `<path d="M-2.7,2.3 L2.7,2.3 Q2.5,4.7 0,5.7 Q-2.5,4.7 -2.7,2.3 Z" fill="${C.nose}" ${ik}/><path d="M0,5.7 L0,7.8" stroke="${INK}" stroke-width="0.6" fill="none"/>`;
-  if (sc) s += `<path d="M-15,-0.6 C-16.4,-12 -10,-17.6 0,-17.3 C10,-17.6 16.4,-12 15,-0.6 Q13,-5.4 8,-7.9 Q0,-10.1 -8,-7.9 Q-13,-5.4 -15,-0.6 Z" fill="${C.white}" ${ik}/><path d="M6,-16.6 C12,-15.6 16.2,-11 15,-0.6 Q13.4,-5 10,-7 Q11,-11 6,-16.6 Z" fill="${C.whiteS}" stroke="none"/><path d="M-9,-15 Q-11,-10 -11.6,-6 M2,-17 Q3,-13 2.4,-9.8" stroke="${C.whiteS}" stroke-width="0.6" fill="none"/>`;
+  if (sc) s += `<path d="M-15,-0.6 C-16.4,-12 -10,-17.6 0,-17.3 C10,-17.6 16.4,-12 15,-0.6 Q13,-5.4 8,-7.9 Q0,-10.1 -8,-7.9 Q-13,-5.4 -15,-0.6 Z" fill="${C.scarf}" ${ik}/><path d="M6,-16.6 C12,-15.6 16.2,-11 15,-0.6 Q13.4,-5 10,-7 Q11,-11 6,-16.6 Z" fill="${C.scarfS}" stroke="none"/><path d="M-9,-15 Q-11,-10 -11.6,-6 M2,-17 Q3,-13 2.4,-9.8" stroke="${C.scarfS}" stroke-width="0.6" fill="none"/><path d="M-12.6,-12 Q0,-16.4 12.6,-12" stroke="${C.scarfS}" stroke-width="0.5" fill="none" stroke-dasharray="0.9 1.5"/><path d="M-14,-2.8 Q-12.4,-6.2 -8,-8.8 Q0,-11.1 8,-8.8 Q12.4,-6.2 14,-2.8" stroke="${C.jaju}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
   return { svg: s, eye: [6.3, -1.4], nose: [0, 4] };
 }
 function tHeadSide(C, o) {
   const ik = `stroke="${INK}" stroke-width="${o.lw}" stroke-linejoin="round"`, gr = clamp(o.grin || 0), tk = clamp(o.talk || 0), e = o.ears, sc = o.scarf;
-  let s = sc ? `<circle cx="-4.6" cy="${n(-13.4 - e * 1.6)}" r="${n(4.6 + e * 1.2)}" fill="${C.white}" ${ik}/>` : `<circle cx="4.4" cy="-13" r="4.6" fill="${C.coatS}" ${ik}/>`;
+  let s = sc ? `<circle cx="-4.6" cy="${n(-13.4 - e * 1.6)}" r="${n(4.6 + e * 1.2)}" fill="${C.scarf}" ${ik}/>` : `<circle cx="4.4" cy="-13" r="4.6" fill="${C.coatS}" ${ik}/>`;
   s += `<path d="${spline([[-13, -2], [-11.6, -10], [-4, -14.6], [4, -13.8], [9.6, -10], [13.4, -5.4], [18.2, -2], [20.6, 1.2], [20, 4.8], [17.2, 8], [13.6, 11.6], [6, 12.8], [0, 11.6], [-6.4, 13], [-10.6, 8.6], [-13.6, 4]])}" fill="${C.coat}" ${ik}/>`;
   if (!sc) s += `<circle cx="-4.6" cy="-12.6" r="5.2" fill="${C.coat}" ${ik}/><circle cx="-4.2" cy="-12.2" r="3" fill="${C.creamP}" stroke="none"/>`;
   s += `<g stroke="none" fill="${C.cream}"><ellipse cx="-5.4" cy="8.6" rx="5.2" ry="3.3"/><ellipse cx="7" cy="-8.2" rx="4" ry="2.1" transform="rotate(-16 7 -8.2)"/></g><path d="${spline([[10.6, 1.8], [16.4, 0.4], [20, 2.4], [19.6, 5.2], [16.8, 8.4], [13.2, 11.4], [7.6, 12], [5.6, 8], [7.4, 3.8]])}" fill="${C.cream}" stroke="${C.coatS}" stroke-width="0.4"/>`;
@@ -443,8 +443,8 @@ function tHeadSide(C, o) {
   else if (tk > 0.08) { const d = tk * 3.6; s += `<path d="M19.2,6.5 Q13,8.6 6.6,4.8 Q7.6,${n(8 + d)} 15.4,${n(9 + d * 0.8)} Q18,${n(8.2 + d * 0.5)} 19.2,6.5 Z" fill="${C.mouth}" ${ik}/><ellipse cx="13" cy="${n(8 + d * 0.7)}" rx="3" ry="${n(0.5 + tk * 1.2)}" fill="${C.tongue}" stroke="none"/><path d="M15.2,7.8 L15.8,${n(10 + tk)} L16.9,7.4 Z M10,7 L10.4,8.6 L11.4,7.4 Z" fill="${C.tooth}" stroke="none"/>`; }
   else s += `<path d="M19.2,6.6 Q13,${n(9.4 + gr)} ${n(6.6 - gr * 2.4)},${n(5.4 - gr * 2.2)}" stroke="${INK}" stroke-width="0.8" fill="none" stroke-linecap="round"/><path d="M15.2,8.1 L15.8,10.6 L16.8,7.9 Z" fill="${C.tooth}" ${ik}/>`;
   s += `<path d="M17.9,-1.4 Q21.6,-0.6 20.9,2.4 Q19,3.2 17.6,1.6 Z" fill="${C.nose}" ${ik}/>`;
-  if (sc) s += `<path d="M10.8,-9.6 Q4,-17.8 -5,-16.8 Q-15.4,-14.8 -15.6,-3 Q-15.4,4.4 -11.6,8.8 Q-8,5.2 -6.4,-0.4 Q-3,-7.6 4.6,-8.4 Q8.2,-8.6 10.8,-9.6 Z" fill="${C.white}" ${ik}/><path d="M-9,-15.4 Q-15.2,-13 -15.6,-3 Q-15.4,4.4 -11.6,8.8 Q-9.6,6.6 -8.6,3.6 Q-12,-4 -9,-15.4 Z" fill="${C.whiteS}" stroke="none"/><path d="M2,-16.6 Q-4,-10 -7.4,1.6" stroke="${C.whiteS}" stroke-width="0.6" fill="none"/>` +
-    `<path d="M-16.2,10.6 Q-19.4,16 -17.6,21 L-14.6,20 Q-15.6,15.6 -13.6,12 Z M-12.6,11.6 Q-12.8,16 -10.6,19.6 L-8.4,18 Q-10,15 -9.8,11 Z" fill="${C.white}" ${ik}/><circle cx="-13.6" cy="8" r="4.4" fill="${C.white}" ${ik}/><path d="M-15.6,6.4 Q-13,5 -11.4,7.4" stroke="${C.whiteS}" stroke-width="0.7" fill="none"/><path d="M-20.4,5.4 L-7.4,10" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M-20.4,5.4 L-7.4,10" stroke="${C.pin}" stroke-width="1.1" stroke-linecap="round"/><circle cx="-20.8" cy="5.3" r="1.3" fill="${C.jade}" ${ik}/>`;
+  if (sc) s += `<path d="M-15.3,-1 Q-16,6.4 -11,11 Q-6.6,9.4 -5.6,3 Q-6.6,-1.6 -9.4,-3.4 Z" fill="${C.hair}" ${ik}/><path d="M10.8,-9.6 Q4,-17.8 -5,-16.8 Q-15.4,-14.8 -15.6,-3 Q-15.7,1.4 -14.4,4.4 Q-9.2,2.6 -6.2,-1.8 Q-3,-7.6 4.6,-8.4 Q8.2,-8.6 10.8,-9.6 Z" fill="${C.scarf}" ${ik}/><path d="M-9,-15.4 Q-15.2,-13 -15.6,-3 Q-15.7,1.4 -14.4,4.4 Q-11.8,3.4 -10.2,2 Q-12,-4 -9,-15.4 Z" fill="${C.scarfS}" stroke="none"/><path d="M2,-16.6 Q-4,-10 -7.4,-0.6" stroke="${C.scarfS}" stroke-width="0.6" fill="none"/><path d="M-13.4,-6.4 Q-6,-12.6 5.6,-12.8" stroke="${C.scarfS}" stroke-width="0.5" fill="none" stroke-dasharray="0.9 1.5"/><path d="M-13.6,3.2 Q-9.2,1.4 -6.6,-2.4 Q-3,-6.9 4.6,-7.5 Q8,-7.7 10,-8.5" stroke="${C.jaju}" stroke-width="0.9" fill="none" stroke-linecap="round"/>` +
+    `<path d="M-16.2,10.6 Q-19.4,16 -17.6,21 L-14.6,20 Q-15.6,15.6 -13.6,12 Z M-12.6,11.6 Q-12.8,16 -10.6,19.6 L-8.4,18 Q-10,15 -9.8,11 Z" fill="${C.scarf}" ${ik}/><circle cx="-13.6" cy="8" r="4.4" fill="${C.scarf}" ${ik}/><path d="M-15.6,6.4 Q-13,5 -11.4,7.4" stroke="${C.scarfS}" stroke-width="0.7" fill="none"/><path d="M-20.4,5.4 L-7.4,10" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M-20.4,5.4 L-7.4,10" stroke="${C.pin}" stroke-width="1.1" stroke-linecap="round"/><circle cx="-20.8" cy="5.3" r="1.3" fill="${C.jade}" ${ik}/>`;
   return { svg: s, eye: [7.8, -2.6], nose: [19.6, 1] };
 }
 function tHeadBack(C, o) {
@@ -456,11 +456,12 @@ function tHeadBack(C, o) {
       `<path d="M-0.9,-13.8 L0.9,-13.8 L0,-5 Z ${[-1, 1].map((g) => `M${g * 14},-5 L${g * 6},-4.4 L${g * 14.4},-2.4 Z M${g * 15.2},0.6 L${g * 7},1.6 L${g * 15.6},3.2 Z M${g * 13.4},6.6 L${g * 6},6 L${g * 12},9.2 Z`).join(" ")}" fill="${C.stripe}" stroke="none"/>`;
     return { svg: s, eye: [0, -2], nose: [0, 2] };
   }
-  if (e > 0.05) [-1, 1].forEach((g) => { s += `<circle cx="${g * 8.4}" cy="${n(-11 - e * 3.5)}" r="${n(3 + e * 2.6)}" fill="${C.white}" ${ik}/>`; });
-  s += `<path d="M-13.8,2 C-15.6,-9 -9.6,-16.8 0,-16.8 C9.6,-16.8 15.6,-9 13.8,2 Q12.6,8.2 8.6,10.6 Q0,13.2 -8.6,10.6 Q-12.6,8.2 -13.8,2 Z" fill="${C.white}" ${ik}/><path d="M6,-15.8 C12,-13.6 15.4,-8 13.8,2 Q12.6,8.2 8.6,10.6 Q6,11.4 3.6,11.9 Q9.6,2 6,-15.8 Z" fill="${C.whiteS}" stroke="none"/>` +
-    `<path d="M-10.6,-7 Q-5,2 -1.8,7.2 M0,-14.6 Q0.6,-4 0,6.4 M10.6,-7 Q5,2 1.8,7.2" stroke="${C.whiteS}" stroke-width="0.6" fill="none"/>`;
-  s += `<g transform="translate(${n(kx)},0)"><path d="M-2.6,15 Q-5.6,19.8 -4.8,24.6 L-1.4,24 Q-1.8,19.6 -0.4,15.6 Z M1.4,15.4 Q2.2,19.2 4.8,22 L6.6,19.4 Q4.2,17.6 3.6,14.6 Z" fill="${C.white}" ${ik}/><circle cx="0" cy="10.8" r="5" fill="${C.white}" ${ik}/><path d="M2,6.4 A5,5 0 0 1 2.4,15.2 A6.4,6.4 0 0 0 2,6.4 Z" fill="${C.whiteS}" stroke="none"/><path d="M-2.8,9.2 Q0,7.4 2.6,9.6 Q0.8,12.8 -1.6,12.2" stroke="${C.whiteS}" stroke-width="0.7" fill="none"/>` +
-    `<path d="M-9,9.3 L9,12.3" stroke="${INK}" stroke-width="2.1" stroke-linecap="round"/><path d="M-9,9.3 L9,12.3" stroke="${C.pin}" stroke-width="1.2" stroke-linecap="round"/><circle cx="0" cy="10.8" r="3.3" fill="${C.white}" stroke="none"/><path d="M-3.2,10.2 Q0,8.6 3.2,11.2" stroke="${C.whiteS}" stroke-width="0.7" fill="none"/><circle cx="-9.5" cy="9.2" r="1.4" fill="${C.jade}" ${ik}/></g>`;
+  s += `<path d="M-14.2,-4 Q-14.4,7.6 -9.2,11.2 Q0,14.4 9.2,11.2 Q14.4,7.6 14.2,-4 Z" fill="${C.hair}" ${ik}/>` +
+    `<path d="M-14.6,-0.6 C-16,-9 -9.8,-16.8 0,-16.8 C9.8,-16.8 16,-9 14.6,-0.6 Q8.8,1 4.8,5 Q0,6.8 -4.8,5 Q-8.8,1 -14.6,-0.6 Z" fill="${C.scarf}" ${ik}/><path d="M6.2,-15.8 C12.2,-13.6 16,-8 14.6,-0.6 Q11,0.3 8.2,2.2 Q10.4,-5 6.2,-15.8 Z" fill="${C.scarfS}" stroke="none"/>` +
+    `<path d="M-10.6,-8 Q-5.6,-2 -2.4,4.4 M0,-14.6 Q0.6,-5 0,5.2 M10.6,-8 Q5.6,-2 2.4,4.4" stroke="${C.scarfS}" stroke-width="0.6" fill="none"/><path d="M-13,-5 Q0,-9.4 13,-5 M-10.4,-11 Q0,-15 10.4,-11" stroke="${C.scarfS}" stroke-width="0.5" fill="none" stroke-dasharray="0.9 1.5"/><path d="M-13.6,-1.9 Q-8.6,-0.3 -4.8,3.6 Q0,5.3 4.8,3.6 Q8.6,-0.3 13.6,-1.9" stroke="${C.jaju}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
+  if (e > 0.05) [-1, 1].forEach((g) => { const cx = g * 8, cy = -12.5 - e * 3.2, r = 2.5 + e * 2.3; s += `<circle cx="${cx}" cy="${n(cy)}" r="${n(r)}" fill="${g > 0 ? C.scarfS : C.scarf}" stroke="none"/><path d="M${n(cx - g * r * 0.73)},${n(cy - r * 0.68)} A${n(r)},${n(r)} 0 0 ${g > 0 ? 1 : 0} ${n(cx + g * r * 0.88)},${n(cy + r * 0.47)}" fill="none" ${ik}/>`; });
+  s += `<g transform="translate(${n(kx)},0)"><path d="M-2.6,15 Q-5.6,19.8 -4.8,24.6 L-1.4,24 Q-1.8,19.6 -0.4,15.6 Z M1.4,15.4 Q2.2,19.2 4.8,22 L6.6,19.4 Q4.2,17.6 3.6,14.6 Z" fill="${C.scarf}" ${ik}/><circle cx="0" cy="10.8" r="5.2" fill="${C.scarf}" ${ik}/><path d="M2,6.2 A5.2,5.2 0 0 1 2.4,15.4 A6.6,6.6 0 0 0 2,6.2 Z" fill="${C.scarfS}" stroke="none"/><path d="M-2.8,9.2 Q0,7.4 2.6,9.6 Q0.8,12.8 -1.6,12.2" stroke="${C.scarfS}" stroke-width="0.7" fill="none"/>` +
+    `<path d="M-9,9.3 L9,12.3" stroke="${INK}" stroke-width="2.1" stroke-linecap="round"/><path d="M-9,9.3 L9,12.3" stroke="${C.pin}" stroke-width="1.2" stroke-linecap="round"/><circle cx="0" cy="10.8" r="3.3" fill="${C.scarf}" stroke="none"/><path d="M-3.2,10.2 Q0,8.6 3.2,11.2" stroke="${C.scarfS}" stroke-width="0.7" fill="none"/><circle cx="-9.5" cy="9.2" r="1.4" fill="${C.jade}" ${ik}/></g>`;
   return { svg: s, eye: [0, -2], nose: [0, 2] };
 }
 function tigerHead(C, o) {
@@ -489,7 +490,7 @@ function chima(col, colS, o = {}) {
 }
 function jeogori(col, colS, o = {}) {
   let s = `<path d="M-16.5,-139 Q-20,-126 -17.5,-111 Q0,-107.5 17.5,-111 Q20,-126 16.5,-139 Q8,-143.5 0,-143.5 Q-8,-143.5 -16.5,-139 Z" fill="${col}"/><path d="M9,-142.6 Q14,-141.4 16.5,-139 Q20,-126 17.5,-111 Q13,-109.6 9.6,-109.2 Q12,-126 9,-142.6 Z" fill="${colS}" stroke="none" opacity="0.8"/>`;
-  if (o.back) s += `<path d="M0,-142 L0,-109.6" stroke="${colS}" stroke-width="0.6" fill="none"/><path d="M-6.6,-142.4 Q0,-138.6 6.6,-142.4 L6,-146 Q0,-142.8 -6,-146 Z" fill="${col}"/>`;
+  if (o.back) s += `<path d="M0,-142 L0,-109.6" stroke="${colS}" stroke-width="0.6" fill="none"/><path d="M-6.6,-142.4 Q0,-138.6 6.6,-142.4 L6,-146 Q0,-142.8 -6,-146 Z" fill="${col}"/>` + (o.tie ? `<path d="M16.4,-125 Q23.4,-117 21.6,-101 L18.4,-100.6 Q19.8,-115 15.4,-121.6 Z" fill="${o.tie}"/><path d="M16.2,-123 Q18.4,-113 16.2,-104.6 L13.6,-105.2 Q15.4,-113.6 14.4,-121.4 Z" fill="${o.tie}"/>` : "");
   else s += `<path d="M-3.6,-146 L0,-136.4 L3.6,-146 Z" fill="${o.neck || col}"/><path d="M7,-144 L-1.2,-126 L-4.6,-128.6 L3.6,-146 Z" fill="${col}"/><path d="M-7,-144 L3,-121.4 L6.8,-124 L-3.6,-146 Z" fill="${col}"/>` +
     `<path d="M4.6,-123 Q8.6,-108 5.4,-91 L9,-90.4 Q12.4,-108 7.8,-123.4 Z" fill="${o.tie}"/><path d="M4.2,-123 Q3.8,-110 1.2,-99 L4.4,-98.4 Q7.2,-110 7.2,-123 Z" fill="${o.tie}"/><path d="M5,-123.6 Q-3.6,-127.4 -4.6,-121.6 Q-0.6,-118 5,-123.6 Z" fill="${o.tie}"/>`;
   return s;
@@ -532,7 +533,7 @@ function tigerUp(C, st, t) {
   if (rim > 0 && skirtOn) s += ln(`M-33,-9 C-28,-50 -21,-92 -15.4,-116 M33,-9 C28,-50 21,-92 15.4,-116`, WARM, 1.6, `opacity="${n(0.3 * rim)}"`) + (jackOn ? ln(`M-17,-136 Q-19.6,-126 -17.6,-113 M17,-136 Q19.6,-126 17.6,-113`, WARM, 1.4, `opacity="${n(0.28 * rim)}"`) : "");
   // head
   const turn = clamp(st.turn ?? 0), yaw = back ? turn : 1 + turn, hx = back ? turn * 2.5 : (1 - turn) * 2.5, hy = -154, tilt = (st.tilt || 0) + (pose === "climb" ? -30 : 0), hk = (st.headK ?? 1) * (back && d > 0.85 ? lerp(0.86, 1, turn) : 1);
-  const hdr = tigerHead(C, { yaw, scarf: scarfOn, ears: st.ears ?? (back && turn < 0.3 ? 0 : 0.35), grin: st.grin, talk: st.talk, blink: st.blink, look: st.look, glint: st.glint ?? 0, lw: 0.6 });
+  const hdr = tigerHead(C, { yaw, scarf: scarfOn, ears: st.ears ?? 0.32, grin: st.grin, talk: st.talk, blink: st.blink, look: st.look, glint: st.glint ?? 0, lw: 0.6 });
   const head = `<g transform="translate(${n(hx)},${hy}) rotate(${n(tilt)}) scale(${hk})">${hdr.svg}${rim > 0 && scarfOn && yaw < 0.4 ? ln(`M-13.4,-2 C-15,-9 -9.6,-16 0,-16.2 C9.6,-16 15,-9 13.4,-2`, WARM, 1, `opacity="${n(0.7 * rim)}"`) : ""}</g>`;
   s += head + (pull > 0 ? arm(aL, true) : "") + arm(aR, false);
   const a = tilt * Math.PI / 180, hl = (q) => [hx + (q[0] * Math.cos(a) - q[1] * Math.sin(a)) * hk, hy + (q[0] * Math.sin(a) + q[1] * Math.cos(a)) * hk];
@@ -576,7 +577,7 @@ export function tiger(c, st = {}, t = 0) {
 // ---------------------------------------------------------------- the family (grown-up proportions, long limbs, almond eyes; Joseon commoners' hanbok)
 // One rig in adult cm; the children are the same rig scaled, with a bigger head. dir 1 looks right, -1 left (a 3/4 face).
 const HU = {
-  mother: { S: 0.97, HS: 1, LS: 1, skin: "#f3d3b6", skinS: "#dcae90", hair: "#1a1522", top: "#f6f3ec", topS: "#cdd0dc", tie: "#8a2c58", skirt: "#2f3f74", skirtS: "#1f2a54", iris: "#3a2418", ew: 2.8, eh: 2.5, aw: 11.5 },
+  mother: { S: 0.97, HS: 1, LS: 1, skin: "#f3d3b6", skinS: "#dcae90", hair: "#1a1522", top: "#f6f3ec", topS: "#cdd0dc", tie: "#8a2c58", skirt: "#f6f3ec", skirtS: "#cdd0dc", iris: "#3a2418", ew: 2.8, eh: 2.5, aw: 11.5 },
   boy: { S: 0.83, HS: 1.36, LS: 0.78, skin: "#f1cba8", skinS: "#d6a684", hair: "#1c1622", top: "#6a8fc0", topS: "#4f709c", tie: "#ece5d2", legs: "#e8dec6", legsS: "#c6b99c", iris: "#2e1e16", ew: 3, eh: 3, aw: 9.6 },
   sister: { S: 0.68, HS: 1.56, LS: 0.72, skin: "#f6d5b8", skinS: "#e0b294", hair: "#1c1622", top: "#e8ba4c", topS: "#c4962e", tie: "#c2403c", skirt: "#c84c56", skirtS: "#9c343e", iris: "#2e1e16", ew: 3.1, eh: 3.3, aw: 9.2 },
 };
@@ -592,7 +593,7 @@ const basketPal = (warm = 0) => ({ w: T_("#cfa560", warm), wS: T_("#96703a", war
 function person(kind, c, st = {}, t = 0) {
   const Z = st.Z ?? 5; if (!vis(c, Z)) return { svg: "", p: null };
   const V = HU[kind], C = {}; for (const k in V) if (typeof V[k] === "string") C[k] = T_(V[k], st.warm ?? 0);
-  if (kind === "mother") { C.top = W_(V.top, st.warm ?? 0); C.topS = W_(V.topS, st.warm ?? 0); }
+  if (kind === "mother") { C.top = W_(V.top, st.warm ?? 0); C.topS = W_(V.topS, st.warm ?? 0); C.skirt = W_(V.skirt, st.warm ?? 0); C.skirtS = W_(V.skirtS, st.warm ?? 0); C.tie = mix(C.tie, V.tie, 0.35); }
   if (st.skirt && kind === "mother") { C.skirt = T_(st.skirt, st.warm ?? 0); C.skirtS = mix(C.skirt, "#000000", 0.25); }
   const kid = kind !== "mother", fem = kind !== "boy", p = P(c, st.X ?? 0, st.Y ?? 0, Z), S = V.S * (st.size ?? 1), HS = V.HS, LS = V.LS, d = (st.dir ?? 1) < 0 ? -1 : 1, fx = d * 0.7, ik = `stroke="${INK}" stroke-width="0.6" stroke-linejoin="round"`;
   const shock = st.shock || 0, sus = st.sus || 0, worry = Math.max(st.worry || 0, (st.shout || 0) * 0.8), shout = clamp(st.shout || 0), talk = st.talk || 0, sit = st.sit || 0, climb = clamp(st.climb || 0);
@@ -655,7 +656,7 @@ function person(kind, c, st = {}, t = 0) {
   if (kind === "mother") {
     hairBack = `<path d="M${n(hx - d * 18)},${n(hy + 5.2)} L${n(hx - d * 4)},${n(hy + 9.8)}" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M${n(hx - d * 18)},${n(hy + 5.2)} L${n(hx - d * 4)},${n(hy + 9.8)}" stroke="${T_(TG.pin)}" stroke-width="1.1" stroke-linecap="round"/><circle cx="${n(hx - d * 18.4)}" cy="${n(hy + 5.1)}" r="1.3" fill="${T_(TG.jade)}" ${ik}/><circle cx="${n(hx - d * 10.6)}" cy="${n(hy + 7.6)}" r="5.4" fill="${C.hair}"/>`;
     hairFront = cap(10.5) + `<path d="M${n(hx + fx * 4.5)},${n(hy - 13.4)} Q${n(hx + fx * 3)},${n(hy - 16)} ${n(hx + fx * 1.5)},${n(hy - 18)}" stroke="${mix(C.hair, "#8890b0", 0.45)}" stroke-width="0.6" fill="none"/>`;
-    if (st.scarf) hairFront += `<path d="M${n(hx - 11.6)},${n(hy - 3)} Q${n(hx - 13.6)},${n(hy - 17)} ${n(hx - 2)},${n(hy - 18.8)} Q${n(hx + 10)},${n(hy - 20)} ${n(hx + 12)},${n(hy - 5)} Q${n(hx + fx * 4)},${n(hy - 13.5)} ${n(hx - 11.6)},${n(hy - 3)} Z" fill="${C.top}" ${ik}/><circle cx="${n(hx - d * 11.6)}" cy="${n(hy + 5)}" r="4.4" fill="${C.top}" ${ik}/>`;
+    if (st.scarf) hairFront += `<path d="M${n(hx - 11.6)},${n(hy - 3)} Q${n(hx - 13.6)},${n(hy - 17)} ${n(hx - 2)},${n(hy - 18.8)} Q${n(hx + 10)},${n(hy - 20)} ${n(hx + 12)},${n(hy - 5)} Q${n(hx + fx * 4)},${n(hy - 13.5)} ${n(hx - 11.6)},${n(hy - 3)} Z" fill="${W_(TG.scarf, st.warm ?? 0)}" ${ik}/><circle cx="${n(hx - d * 11.6)}" cy="${n(hy + 5)}" r="4.4" fill="${W_(TG.scarf, st.warm ?? 0)}" ${ik}/><path d="M${n(hx + 11.2)},${n(hy - 6.4)} Q${n(hx + fx * 4)},${n(hy - 14.7)} ${n(hx - 10.8)},${n(hy - 4.4)}" stroke="${C.tie}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
   } else if (kind === "boy") {
     hairFront = cap(7.4) + [-7, -3.4, 0.4, 4.2].map((x, i) => `<path d="M${n(hx + x + fx * 3)},${n(hy - 9.4)} l${n(1.5)},${n(3.6 + (i % 2) * 1.4)} l1.9,-3.9 Z" fill="${C.hair}" stroke="none"/>`).join("") + `<path d="M${n(hx - 1)},${n(hy - 17.6)} q0.8,-3.4 3.4,-3.6 q-1.6,1.6 -1,3.4 Z" fill="${C.hair}"/>`;
     hairBack = `<path d="M${n(hx - d * 10.6)},${n(hy - 3)} Q${n(hx - d * 13.4)},${n(hy + 5)} ${n(hx - d * 9.6)},${n(hy + 10)} L${n(hx - d * 5)},${n(hy + 8)} Z" fill="${C.hair}"/>`;
@@ -696,7 +697,7 @@ export function basketProp(c, o = {}) {
   else s += `<g transform="rotate(${n((1 - tp) * -30)})"><path d="M7,-45 Q-17,-43 -19,-22.5 Q-17,-2 7,0 Z" fill="${Cb.w}" ${ik}/><path d="M-6,-42 Q-13,-22 -6,-3 M-14,-34 Q-19,-22 -14,-10 M-18.6,-22.5 L7,-22.5 M-16,-33 L7,-33 M-16,-12 L7,-12" stroke="${Cb.wS}" stroke-width="0.6" fill="none"/>` +
     `<ellipse cx="7" cy="-22.5" rx="12.5" ry="22.5" fill="${Cb.wS}" ${ik}/><ellipse cx="7.6" cy="-22.5" rx="9.6" ry="19" fill="${mix(Cb.wS, "#0a0610", 0.55)}" stroke="none"/><path d="M4,-6 Q16,-3 30,2 Q22,6 8,4 Q0,2 4,-6 Z" fill="${Cb.cloth}" ${ik}/></g>` +
     `<g stroke="none" fill="${Cb.cake}"><circle cx="27" cy="-1" r="0.9"/><circle cx="33" cy="1.4" r="0.7"/><circle cx="21" cy="3" r="0.6"/></g>`;
-  if (o.scarf ?? 1) s += `<g transform="translate(46,0)"><path d="${spline([[0, -3], [10, -8], [22, -5], [34, -9], [46, -3], [52, 1], [40, 4], [26, 2], [12, 5], [2, 3]])}" fill="${W_("#f6f3ec", o.warm ?? 0)}" ${ik}/><path d="M8,-5 Q18,0 30,-6 M24,2 Q34,-2 44,0" stroke="${W_("#cdd0dc", o.warm ?? 0)}" stroke-width="0.7" fill="none"/></g>`;
+  if (o.scarf ?? 1) s += `<g transform="translate(46,0)"><path d="${spline([[0, -3], [10, -8], [22, -5], [34, -9], [46, -3], [52, 1], [40, 4], [26, 2], [12, 5], [2, 3]])}" fill="${W_(TG.scarf, o.warm ?? 0)}" ${ik}/><path d="M3,2.6 Q12,5.4 26,2.4 Q34,1.6 43,3.6" stroke="${mix(T_(TG.jaju), TG.jaju, 0.35)}" stroke-width="0.9" fill="none"/><path d="M8,-5 Q18,0 30,-6 M24,2 Q34,-2 44,0" stroke="${W_(TG.scarfS, o.warm ?? 0)}" stroke-width="0.7" fill="none"/></g>`;
   return s + `</g>`;
 }
 

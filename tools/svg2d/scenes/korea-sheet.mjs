@@ -26,7 +26,7 @@ export function draw(t) {
     KOR.mood("dawn"); const c = { x: 0.1, y: 1.15, z: 2.9, h0: 1100 }, kids = { inside: true, x: c.x, y: c.y, z: c.z, h0: c.h0 };
     const inner = KOR.boy(c, { X: 0.18, Y: HO.base, Z: 7.5, dir: -1, nod: 4 }, t).svg + KOR.sister(c, { X: 0.5, Y: HO.base, Z: 7.6, dir: -1, hold: 1, worry: 0.5 }, t).svg;
     const s = KOR.house(c, t, { open: 1, glow: 0.35, inside: inner });
-    body = s.back + KOR.mother(c, { X: -0.75, Z: 5.9, dir: 1, point: 1, talk: 0.5, hip: 1, cakes: 0 }, t).svg + s.front;
+    body = s.back + KOR.mother(c, { X: -0.75, Z: 5.9, dir: 1, point: 1, talk: 0.5, hip: 1, cakes: 0, scarf: 1 }, t).svg + s.front;
   } else if (k === 3) {     // dusk: she is small on the ridge path, a striped shape steps out ahead
     KOR.mood("dusk"); const c = HI.cam.wide, s = KOR.hills(c, t, {});
     body = s.back + KOR.mother(c, { ...HI.mother, dir: 1, basket: 1, cakes: 5, walk: 0.2, scarf: 1 }, t).svg + KOR.tiger(c, { ...HI.tiger, pose: "stand4", dir: -1, walk: 0.1 }, t).svg + s.front;
