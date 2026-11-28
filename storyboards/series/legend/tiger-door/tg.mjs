@@ -90,8 +90,8 @@ shot("1", "L01", () => 0, (u) => { KOR.mood("night"); const c = { ...HO.cam.outs
 shot("1b", "L02", () => T("L02") + 0.6, (u, x) => { KOR.mood("night"); const c = push(HO.cam.outsideClose, u, 0.06), s = KOR.house(c, x.t, {});
   return s.back + T_(c, { ...HO.stand, back: 1, dress: 1, knock: knockAt(x.t, K0), tail: 1, rim: 1, warm: 0.3, ears: 0.5, turn: 0.1 }, x.t) + s.front; });
 // 2 L03 the head turns: whiskers, one yellow eye under the scarf
-shot("2", "L03", () => T("L03") - 0.05, (u, x) => { KOR.mood("night"); const c = push(HO.cam.outsideClose, u, 0.08), s = KOR.house(c, u, {});
-  return s.back + T_(c, { ...HO.stand, back: 1, dress: 1, knock: 0.6, tail: 1, turn: ease(clamp(u / 1.1)), grin: 0.4 * ease(clamp((u - 0.8) / 0.6)), rim: 1, warm: 0.3, glint: 1, ears: 0.5 }, u) + s.front; });
+shot("2", "L03", () => T("L03") - 0.05, (u, x) => { KOR.mood("night"); const c = push(HO.cam.outsideClose, u, 0.035), s = KOR.house(c, u, {});
+  return s.back + T_(c, { ...HO.stand, back: 1, dress: 1, knock: 0.6, tail: 1, turn: ease(clamp((u - 0.3) / 1.6)), grin: 0.4 * ease(clamp((u - 0.8) / 0.6)), rim: 1, warm: 0.3, glint: 1, ears: 0.5 }, u) + s.front; });
 // 3 L04 dawn: the real mother at the open door, basket on her hip, the kids inside
 const dawnCam = { x: 0.1, y: 1.15, z: 2.9, h0: 1100 };
 function dawn(c, u, o) {
@@ -100,14 +100,14 @@ function dawn(c, u, o) {
   const s = KOR.house(c, u, { open: 1, glow: 0.35, inside: inner });
   return s.back + M_(c, { X: -0.75, Z: 5.9, dir: 1, point: o.point ?? 0, talk: o.talk ?? 0, hip: 1, cakes: 5, blink: bl(u, 0.2), smile: o.smile ?? 0.3 }, u) + s.front;
 }
-shot("3", "L04", () => T("L04") - 0.1, (u) => { KOR.mood("dawn"); return dawn(push(dawnCam, u, 0.05), u, {}); });
+shot("3", "L04", () => T("L04") - 0.1, (u) => { KOR.mood("dawn"); return dawn(push({ ...dawnCam, x: -0.2 }, u, 0.05), u, {}); });
 // 3b L05 the rule: she points; push in on her
-shot("3b", "L05", () => T("L05") - 0.05, (u, x) => { KOR.mood("dawn"); const c = { ...dawnCam, x: -0.25, z: 3.7 + u * 0.06 };
+shot("3b", "L05", () => T("L05") - 0.05, (u, x) => { KOR.mood("dawn"); const c = { ...dawnCam, x: -0.45, z: 3.5 + u * 0.06 };
   return dawn(c, u, { point: ease(clamp(u / 0.4)), talk: talkAt(x.ln, x.lu), smile: 0, nod: x.lu > 2.4 ? 6 : 0 }); });
 // 4 L06 dusk hills, she is small on the ridge path; a striped shape steps out ahead
-shot("4", "L06", () => T("L06") - 0.1, (u) => { KOR.mood("dusk"); const c = push(HI.cam.wide, u, 0.04), s = KOR.hills(c, u, {});
-  const step = ease(clamp((u - 2.2) / 1.2));
-  return s.back + M_(c, { ...HI.mother, dir: 1, basket: 1, cakes: 5, walk: (u * 0.6) % 1, scarf: 1 }, u) + T_(c, { ...HI.tiger, X: HI.tiger.X + 0.8 * (1 - step), pose: "stand4", dir: -1, walk: step < 1 ? (u * 0.7) % 1 : null }, u) + s.front; });
+shot("4", "L06", () => T("L06") - 0.1, (u, x) => { KOR.mood("dusk"); const c = push(HI.cam.wide, u, 0.04), s = KOR.hills(c, u, {});
+  const st0 = WD("L06", "something") - x.ln.at - u + u, step = ease(clamp((x.lu - (WD("L06", "something") - x.ln.at) + 0.2) / 1.1)), mw = ease(clamp(u / 2.6));
+  return s.back + M_(c, { ...HI.mother, X: HI.mother.X - 0.6 * (1 - mw), dir: 1, basket: 1, cakes: 5, walk: mw < 1 ? (u * 0.9) % 1 : null, scarf: 1 }, u) + (step > 0 ? T_(c, { ...HI.tiger, X: HI.tiger.X + 2.4 * (1 - step), pose: "stand4", dir: -1, walk: step < 1 ? (u * 1.1) % 1 : null }, u) : "") + s.front; });
 // 5 L07 the tiger's face, close, polite and hungry, paw held out
 shot("5", "L07", () => T("L07") - 0.05, (u, x) => { KOR.mood("dusk"); const c = push(HI.cam.face, u, 0.07), s = KOR.hills(c, u, { hill: 1, sun: false });
   return s.back + T_(c, { ...HI.tiger, pose: "stand4", dir: 1, turn: 1, grin: 0.7, talk: talkAt(x.ln, x.lu), reach: ease(clamp((u - 1.5) / 0.6)) * 0.9, glint: 0.6, blink: bl(u) }, u) + s.front; });
@@ -125,6 +125,8 @@ shot("8", "L10", () => T("L10") - 0.05, (u) => { KOR.mood("night"); const c = pu
 shot("8b", "L10", () => WD("L10", "walked") - 0.1, (u) => { KOR.mood("night"); const c = HO.cam.outsideWide, s = KOR.house(c, u, { glow: 1 });
   return s.back + T_(c, { ...HO.stand, Z: HO.stand.Z - 1.4 + u * 0.5, back: 1, dress: 1, tail: 1, rim: 0.6, ears: 0.5 }, u) + s.front; });
 // 9 L11 inside: the kids by the lamp, the rule
+shot("9b", "L11", () => WD("L11", "if") - 0.1, (u) => { KOR.mood("inside"); const c = push({ ...HO.cam.insideRoom, z: HO.cam.insideRoom.z + 1.1 }, u, 0.06), s = KOR.house(c, u, { flicker: 1 });
+  return s.back + S_(c, { ...HO.in.sister, dir: 1, sit: 1, worry: 0.8, look: 0.6, blink: bl(u, 0.3) }, u) + B_(c, { ...HO.in.boy, dir: 1, sit: 1, look: 0.7, sus: 0.6, blink: bl(u) }, u).svg + s.front; });
 shot("9", "L11", () => T("L11") - 0.1, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideRoom, u, 0.05), s = KOR.house(c, u, { flicker: 1 });
   return s.back + S_(c, { ...HO.in.sister, dir: 1, sit: 1, worry: 0.6, blink: bl(u, 0.3) }, u) + B_(c, { ...HO.in.boy, dir: 1, sit: 1, look: 0.4, blink: bl(u) }, u).svg + s.front; });
 // 10 L12 the paper door from inside: a woman's shadow, knocking
@@ -132,70 +134,76 @@ const K1 = () => [T("L12") - 0.55, T("L12") - 0.25];
 shot("10", "L12", () => T("L12") - 0.8, (u, x) => { KOR.mood("inside"); const c = push(HO.cam.insideDoor, u, 0.05), s = KOR.house(c, u, { shadow: { kind: "woman", x: 0, knock: knockAt(x.t, K1()) } });
   return s.back + s.front; });
 // 11 L13 the boy at the door, suspicious
+const DOORC = { ...HO.cam.insideDoor, x: HO.cam.insideDoor.x - 0.18 };
 const atDoor = (c, u, o, x) => { const b = B_(c, { ...HO.in.atDoor, dir: 1, sus: o.sus ?? 1, shock: o.shock ?? 0, poke: o.poke ?? 0, latch: o.latch ?? 0, talk: x && x.ln.who === "K" ? talkAt(x.ln, x.lu) : 0, blink: bl(u), reachTo: o.reachTo }, u); return b.svg; };
-shot("11", "L13", () => T("L13") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(HO.cam.insideDoor, u, 0.06), s = KOR.house(c, u, { shadow: { kind: "woman", x: 0.1, knock: 0 } });
+shot("11", "L13", () => T("L13") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(DOORC, u, 0.06), s = KOR.house(c, u, { shadow: { kind: "woman", x: 0.1, knock: 0 } });
   return s.back + atDoor(c, u, {}, x) + s.front; });
 // 12 L14 outside, close: the tiger in the scarf, sweet
 shot("12", "L14", () => T("L14") - 0.05, (u, x) => { KOR.mood("night"); const c = push(HO.cam.outsideClose, u, 0.07), s = KOR.house(c, u, {});
   return s.back + T_(c, { ...HO.stand, back: 1, dress: 1, knock: 0.3, tail: 1, turn: 1, grin: 0.5, talk: talkAt(x.ln, x.lu), rim: 1, warm: 0.4, glint: 0.5, ears: 0.5 }, u) + s.front; });
 // 13 L15 he wets a finger and pokes a hole in the paper
-shot("13", "L15", () => T("L15") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(HO.cam.insideDoor, u, 0.05), p = ease(clamp((u - 0.3) / 1.0));
-  const s = KOR.house(c, u, { shadow: { kind: "woman", x: 0.1, knock: 0 }, hole: clamp((p - 0.6) / 0.4) * 0.6 });
-  return s.back + atDoor(c, u, { poke: p, reachTo: s.hole }, x) + s.front; });
+shot("13", "L15", () => T("L15") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(DOORC, u, 0.05), tp = WD("L16", "poked"), th = WD("L16", "hole"), t = x.t;
+  const p = t < tp - 0.2 ? 0.35 * ease(clamp((u - 0.2) / 0.6)) : lerp(0.35, 1, ease(clamp((t - tp + 0.2) / 0.5)));
+  const s = KOR.house(c, u, { shadow: { kind: "woman", x: 0.1, knock: 0 }, hole: ease(clamp((t - th + 0.1) / 0.25)), tear: ease(clamp((t - th - 0.1) / 0.3)) });
+  return s.back + atDoor(c, u, { poke: p, reachTo: p > 0.4 ? s.hole : undefined }, x) + s.front; });
 // 14 L16 through the hole: hairy, striped, clawed
 shot("14", "L16", () => WD("L16", "the", 1) - 0.1, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideHole, u, 0.04), s = KOR.house(c, u, { hole: 1, tear: 1, shadow: { kind: "tiger", x: 0.25, knock: 0 } });
-  const up = ease(clamp(u / 0.25));
-  return s.back + KOR.paw(s.hole.x, s.hole.y + s.hole.r * (0.25 + (1 - up) * 1.2), s.hole.r / 15, { rot: -8, claws: 1, spread: 0.8 }) + s.front; });
+  const a = ease(clamp(u / 0.45));
+  return s.back + KOR.paw(s.hole.x, s.hole.y, s.hole.r / 15, { rot: -8, root: 1, arm: 9 * a, claws: a, spread: 0.8 * a }) + s.front; });
 // 15 L17 he pulls back from the door, shocked
-shot("15", "L17", () => T("L17") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(HO.cam.insideDoor, u, -0.05), s = KOR.house(c, u, { hole: 0.6, shadow: { kind: "tiger", x: 0.25, knock: 0 } });
+shot("15", "L17", () => T("L17") - 0.05, (u, x) => { KOR.mood("inside"); const c = push(DOORC, u, -0.05), s = KOR.house(c, u, { hole: 1, tear: 1, shadow: { kind: "tiger", x: 0.25, knock: 0 } });
   return s.back + atDoor(c, u, { shock: 1, sus: 0 }, x) + s.front; });
 // 16 L18 the shadow leaves; the kids by the lamp breathe out
 shot("16", "L18", () => T("L18") - 0.05, (u) => { KOR.mood("inside"); const c = HO.cam.insideDoor, gone = ease(clamp(u / 1.4));
-  const s = KOR.house(c, u, { hole: 0.6, shadow: gone < 1 ? { kind: "woman", x: 0.25 + gone * 1.6, knock: 0 } : null });
+  const s = KOR.house(c, u, { hole: 1, tear: 1, shadow: gone < 1 ? { kind: "woman", x: 0.25 + gone * 1.6, knock: 0 } : null });
   return s.back + s.front; });
 shot("16b", "L18", () => WD("L18", "his") - 0.1, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideRoom, u, 0.04), s = KOR.house(c, u, { flicker: 0.3 });
   return s.back + S_(c, { ...HO.in.sister, dir: 1, sit: 1, worry: 0.3, smile: 0.3, blink: bl(u, 0.3) }, u) + B_(c, { ...HO.in.boy, dir: 1, sit: 1, look: 0.4, blink: bl(u) }, u).svg + s.front; });
 // 17 L19 + L20 "Until the knock came back": the shadow is back, a hard knock; then outside, the sweet voice
-const K2 = () => [T("L19") - 0.35];
-shot("17", "L19", () => T("L19") - 0.45, (u, x) => { KOR.mood("inside"); const c = push(HO.cam.insideDoor, u, 0.1), s = KOR.house(c, u, { hole: 0.6, flicker: 1, shadow: { kind: "woman", x: 0.15, knock: knockAt(x.t, K2()) } });
+const K2 = () => [T("L19") - 0.08];
+shot("17", "L19", () => T("L19") - 0.45, (u, x) => { KOR.mood("inside"); const c = push(HO.cam.insideDoor, u, 0.1), back = ease(clamp((u - 0.05) / 0.3)), s = KOR.house(c, u, { hole: 1, tear: 1, flicker: 1, shadow: back > 0 ? { kind: "woman", x: 0.15 + 1.6 * (1 - back), knock: knockAt(x.t, K2()) } : null });
   return s.back + s.front; });
 shot("17b", "L20", () => T("L20") - 0.05, (u, x) => { KOR.mood("night"); const c = push(HO.cam.outsideClose, u, 0.05), s = KOR.house(c, u, { hole: 0.6 });
   return s.back + T_(c, { ...HO.stand, back: 1, dress: 1, knock: 0.3, tail: 1, turn: 1, grin: 0.3, talk: talkAt(x.ln, x.lu), flour: 1, rim: 1, warm: 0.4, ears: 0.5 }, u) + s.front; });
 // 18 L21 through the hole: the paw again, white as rice flour, dust falling
 shot("18", "L21", () => T("L21") - 0.05, (u) => { KOR.mood("inside"); const c = push(HO.cam.insideHole, u, 0.04), s = KOR.house(c, u, { hole: 1, tear: 1, shadow: { kind: "woman", x: 0.25, knock: 0 } });
-  return s.back + KOR.paw(s.hole.x, s.hole.y + s.hole.r * 0.25, s.hole.r / 15, { rot: 6, flour: 1, claws: 0, spread: 0.2, t: u }) + s.front; });
+  const a = ease(clamp(u / 0.5));
+  return s.back + KOR.paw(s.hole.x, s.hole.y, s.hole.r / 15, { rot: 6, root: 1, arm: 9 * a, flour: 1, claws: 0, spread: 0.2 * a, t: u }) + s.front; });
 // 19 L22 the honest aside: close on the boy, his hand goes to the latch; it slides at "opened"
-shot("19", "L22", () => T("L22") - 0.05, (u, x) => { KOR.mood("inside"); const c = { ...HO.cam.insideDoor, x: HO.cam.insideDoor.x - 0.35, z: HO.cam.insideDoor.z + 0.45 + u * 0.05 };
-  const l = ease(clamp((x.lu - wordAt(x.ln, "opened") + 0.3) / 0.6)), s = KOR.house(c, u, { hole: 0.6, latch: l, shadow: { kind: "woman", x: 0.2, knock: 0 } });
+shot("19", "L22", () => T("L22") - 0.05, (u, x) => { KOR.mood("inside"); const c = { ...HO.cam.insideDoor, x: HO.cam.insideDoor.x - 0.3, z: HO.cam.insideDoor.z + 0.25 + u * 0.03 };
+  const l = ease(clamp((x.lu - wordAt(x.ln, "opened") + 0.3) / 0.6)), op = ease(clamp((x.lu - wordAt(x.ln, "anyway")) / 0.9)) * 0.55;
+  const s = KOR.house(c, u, { hole: 1, tear: 1, latch: l, open: op, shadow: op < 0.05 ? { kind: "woman", x: 0.2, knock: 0 } : null });
   return s.back + atDoor(c, u, { sus: 0, latch: Math.max(0.3, l), reachTo: s.latch }, x) + s.front; });
 // 20 L23 back door, run to the well tree; the well water; it climbs
-shot("20", "L23", () => T("L23") - 0.1, (u) => { KOR.mood("night"); const c = WE.cam.wide, s = KOR.well(c, u, { door: 1 }), r = ease(clamp(u / 1.6));
+shot("20", "L23", () => T("L23") - 0.1, (u) => { KOR.mood("night"); const c = { ...WE.cam.wide, z: WE.cam.wide.z + 1.6 }, s = KOR.well(c, u, { door: 1 }), r = ease(clamp(u / 1.0));
   return s.back + S_(c, { X: lerp(-2.4, -1.2, r), Z: 9.6, dir: 1, run: (u * 1.6) % 1, shock: 1 }, u) + B_(c, { X: lerp(-1.6, -0.4, r), Z: 9.0, dir: 1, run: (u * 1.6 + 0.4) % 1, shock: 0.6 }, u).svg + s.front; });
 shot("20b", "L23", () => WD("L23", "the", 1) - 0.1, (u) => { KOR.mood("night");
+  face({ x: 540, y: 1010, r: 560 }, 0);   // the whole well mirror (reflected kids + the tiger): captions go above it (Sol r1 A13)
   return KOR.well(WE.cam.down, u, { reflect: ["moon", "branch", { kind: "kids", shock: 1 }, { kind: "tiger", a: ease(clamp((u - 0.3) / 0.8)), grin: 1 }] }).back; });
 shot("20c", "L23", () => WD("L23", "and") - 0.1, (u) => { KOR.mood("night"); const c = push(WE.cam.trunk, u, 0, 0.12), s = KOR.well(c, u, {});
-  return s.back + T_(c, { ...WE.climb, Y: (WE.climb.Y ?? 0) + u * 0.35, pose: "climb", climbPh: (u * 1.2) % 1, dress: 1, torn: 1, turn: 1, grin: 1, glint: 1, tail: 1 }, u) + s.front; });
+  return s.back + T_(c, { ...WE.climb, Y: (WE.climb.Y ?? 0) + u * 0.8, pose: "climb", climbPh: (u * 1.8) % 1, dress: 1, torn: 0, flour: 0.6, turn: 1, grin: 1, glint: 1, tail: 1 }, u) + s.front; });
 // 21 L24 the top branch: he shouts at the sky
 shot("21", "L24", () => T("L24") - 0.05, (u, x) => { KOR.mood("night"); const c = push(WE.cam.top, u, 0.05), s = KOR.well(c, u, { moon: [800, 420, 170] });
   return s.back + B_(c, { ...WE.branch[0], dir: 1, sit: 2, shout: 1, talk: talkAt(x.ln, x.lu) }, u).svg + S_(c, { ...WE.branch[1], dir: 1, sit: 2, shock: 0.6, hold: 1 }, u) + s.front; });
 // 22 L25 the rope from the sky; they climb; a sun and a moon
 shot("22", "L25", () => T("L25") - 0.05, (u) => { KOR.mood(2.4); const c = push(KOR.SKY.cam.rope, u, 0, 0.3), s = KOR.sky(c, u, { rope: ease(clamp(u / 0.9)), to: 6.6 }), cl = clamp((u - 1.0) / 2);
-  return s.back + (u > 0.9 ? S_(c, { X: 0.04, Y: 8.6 + cl * 1.5, Z: 7.6, dir: 1, climb: 1 }, u) + B_(c, { X: 0.04, Y: 7.3 + cl * 1.5, Z: 7.6, dir: 1, climb: 1 }, u).svg : "") + s.front; });
+  const c2 = clamp((u - 1.3) / 2);
+  return s.back + (u > 0.9 ? S_(c, { X: 0.04, Y: 5.6 + cl * 4.0, Z: 7.6, dir: 1, climb: 1 }, u) + B_(c, { X: 0.04, Y: 4.0 + c2 * 4.3, Z: 7.6, dir: 1, climb: 1 }, u).svg : "") + s.front; });
 shot("22b", "L25", () => WD("L25", "became") - 0.15, (u) => { KOR.mood("sky"); const c = push(KOR.SKY.cam.wide, u, 0.04), s = KOR.sky(c, u, { sunmoon: ease(clamp(u / 0.8)) }); return s.back + s.front; });
 // 23 L26 the tiger's rope: rotten; the snap; the red sorghum
-shot("23", "L26", () => T("L26") - 0.05, (u, x) => { KOR.mood("night"); const c = KOR.SORGHUM.cam.wide, sn = WD("L26", "rotten") - x.ln.at + 0.35;
-  const snap = clamp((x.lu - sn) / 0.25), fall = ease(clamp((x.lu - sn) / 0.8)), s = KOR.sorghum(c, u, { red: 0.75 * fall, hit: 0.6 * fall, moon: [230, 240, 100] });
-  return s.back + KOR.rope(600, -40, 590, 1010, 4.4, { rotten: 1, snap, at: 0.42, t: u }) + T_(c, { X: 0.25, Y: lerp(5.2, 3.2, fall), Z: 6, pose: "fall", dress: 1, torn: 1, turn: 1, talk: 1, rot: lerp(20, 150, fall), tail: 1 }, u) + s.front; });
+shot("23", "L26", () => T("L26") - 0.05, (u, x) => { KOR.mood("night"); const c = KOR.SORGHUM.cam.wide, sn = WD("L26", "rotten") - x.ln.at + 0.05;
+  const snap = clamp((x.lu - sn) / 0.2), fall = clamp((x.lu - sn) / 0.55) ** 2, land = clamp((x.lu - sn - 0.55) / 0.3), s = KOR.sorghum(c, u, { red: 0.8 * land, hit: 0.7 * land, moon: [230, 240, 100] });
+  return s.back + KOR.rope(600, -40, 590, 1010, 4.4, { rotten: 1, snap, at: 0.42, sway: 1 - snap, t: u }) + (land < 1 ? T_(c, { X: 0.25, Y: lerp(5.2, 0.6, fall), Z: 6, pose: "fall", dress: 1, torn: 1, turn: 1, talk: 1, rot: lerp(20, 150, fall), tail: 1, flour: 0.4 }, u) : "") + s.front; });
 // 24 L27 today: the narrator's own door, the phone on the shelf
 shot("24", "L27", () => T("L27") - 0.15, (u) => { KOR.mood("modern"); const c = push(KOR.HALL.cam.wide, u, 0.05), s = KOR.hallway(c, u, { phone: 1, lamp: 1 }); return s.back + s.front; });
 // 25 L28 the knock: two shadows of feet in the light under the door
 const K3 = () => [WD("L28", "knocked") + 0.05, WD("L28", "knocked") + 0.35, WD("L28", "knocked") + 0.65];
-shot("25", "L28", () => T("L28") - 0.05, (u, x) => { KOR.mood("modern"); const c = push(KOR.HALL.cam.door, u, 0.07), s = KOR.hallway(c, u, { lamp: 1, feet: ease(clamp((x.t - K3()[0] + 0.3) / 0.4)) }); return s.back + s.front; });
+shot("25", "L28", () => T("L28") - 0.05, (u, x) => { KOR.mood("modern"); const c = push(KOR.HALL.cam.door, u, 0.12), s = KOR.hallway(c, u, { lamp: 1, feet: ease(clamp((x.t - K3()[0] + 0.3) / 0.4)) }); return s.back + s.front; });
 // 26 L29 the voice through the door (same door, closer)
-shot("26", "L29", () => T("L29") - 0.05, (u) => { KOR.mood("modern"); const c = push({ ...KOR.HALL.cam.door, z: KOR.HALL.cam.door.z + 0.5 }, u, 0.08), s = KOR.hallway(c, u, { lamp: 1, feet: 1 }); return s.back + s.front; });
+// (26 merged into 25: one continuous push, Sol r1 A18)
 // 27 L30 the mail slot lifts and a striped hand slides through; hard cut on the last word
-shot("27", "L30", () => T("L30") - 0.05, (u, x) => { KOR.mood("modern"); const c = KOR.HALL.cam.slot, h0 = wordAt(x.ln, "her") - 0.2;
-  const sl = ease(clamp((x.lu - h0 + 0.5) / 0.4)), s = KOR.hallway(c, u, { slot: sl, feet: 1 }), a = ease(clamp((x.lu - h0) / 0.5));
+shot("27", "L30", () => T("L30") - 0.05, (u, x) => { KOR.mood("modern"); const c = KOR.HALL.cam.slot, h0 = wordAt(x.ln, "hand") - 0.1;
+  const sl = ease(clamp((x.lu - h0 + 0.35) / 0.3)), s = KOR.hallway(c, u, { slot: sl, feet: 1 }), a = ease(clamp((x.lu - h0) / 0.5));
   return s.back + (a > 0 ? KOR.paw(s.slot.x, s.slot.y, s.slot.k * 1.15, { rot: 172, root: 1, arm: 13 * a, claws: a, spread: 0.7 * a }) : "") + s.front; });
 
 // ---------------------------------------------------------------- timeline
@@ -208,7 +216,7 @@ export const TIMELINE = SHOTS;
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.02 : 1e9, LINE[ORDER[i]].end + 0.3);
 const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 // ---------------------------------------------------------------- captions: upper third, centre ~540, off every face and the kelpie's eye
-const CAPY = [540, 500, 580, 460, 620, 660, 700, 740, 780];
+const CAPY = [540, 500, 580, 460, 620, 660, 700, 740, 780, 380, 340];
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true };
 function capBox(ph, y) {
   const ws = ph.ws.map((q) => q[0]), len = (a) => a.join(" ").length;

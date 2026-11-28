@@ -23,7 +23,7 @@ for (const ln of Object.values(LINE)) {
   for (const [a, b] of segs) { add(fl, ln.at + out, g, `atrim=${pos}${a < 1e8 ? ":" + a : ""},asetpts=PTS-STARTPTS,`); out += (a < 1e8 ? a : 0) - pos; pos = b; }
 }
 // cue times
-const BASKET = w("L09", "empty"), STEP = at("L18") + 0.1, SNAP = w("L26", "rotten") + 0.35, MODERN_KNOCK = KNOCKS[KNOCKS.length - 3];
+const BASKET = w("L09", "empty"), STEP = at("L18") + 0.1, SNAP = w("L26", "rotten") + 0.05, MODERN_KNOCK = KNOCKS[KNOCKS.length - 3];
 const M = (file, a, b, g, fi, fo) => loop(file, a, b, g, fi, fo);
 M(raw("door-dread"), 0, at("L04") - 0.15, 0.5, 0.6, 0.4);                       // held door: one quiet viola dissonance
 M(pick(MUS, "music", "mother-lullaby"), at("L04") - 0.1, at("L06") - 0.1, 0.55, 0.3, 0.5);
