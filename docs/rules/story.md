@@ -126,31 +126,33 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   action; (2) the ending that releases that gap clearly (Court Day: three characters lined up, the last one reveals);
   (3) only then the beats between, each keeping the gap open. Court Day: 51 % finish, 58 % at 0:05.
 - **Attention anchor right after the hook** (Jonny 28 Nov 2026, ON TRIAL on the next new videos; a rule only once
-  their retention proves it): the line after the hook (and its rule) points at the ENDING and makes the hook's gap
-  bigger, so the viewer has a concrete reason to stay to the last second. Where (Jonny: "around 5-6 seconds, that is
-  where we currently lose most of our viewers"): it starts by about 5 s and is said by about 6.5 s of the posted,
-  sped-up video. Data, our 7 legend posts with a curve (28 Nov, Studio per-second retention, project files analytics/2026-11-28-mystery-retention/): after
-  the 0-3 s swipes, the curves split at 4-8 s. The top four (16-18 % finish) kept 63-74 % of their 4 s viewers at 8 s;
-  the bottom three (1-4 % finish) kept only 37-50 %. After 8 s every curve is flat. What was said at 5-7 s: the top
-  four named the real threat, its place and what it does to you ("In Japan, they call her Kuchisake-onna... she asks
-  every child the same question"; "Not for five hundred years. Because of what happened here, in 1284."); the
-  bottom three jumped back in time to start the backstory ("Six hours earlier...", "Nine o'clock that night...").
-  So never open the backstory or a time jump at 5-7 s. Length: one line, about 10 words at most; when time is tight,
-  the rule and the anchor share one line. Content: one specific picture or outcome the viewer cannot get without
-  staying, true to the story, paid off exactly by the last shot (the outline lists the anchor next to its payoff).
-  It is the hook pattern's "tease the answer" step moved up front, not a new subject: never a second unrelated
-  question, never "watch till the end" (no call to action, section 3), never a vague "you won't believe what
-  happens", never a trivia payoff. The outline gives 3-4 anchor options, one starred, from these patterns:
-  (A, default) **Name it and what it does to you**: the real name, the place and what it does to people like the
-  viewer, with the outcome held back ("In Japan, they call her Kuchisake-onna. She asks every child the same
-  question."); (B) **Someone broke it**: the rule was broken once, the cost held back ("My cousin opened his. Once."
-  · Dad: "Touch that jar and Christmas is cancelled." / "Tato touched it. By dinner, Dad was wearing the jar.");
-  (C) **Spoil the end, hide the how** (suspense beats surprise; RWJ, history.patch): "Tonight, Dad sleeps in the dog
-  bed. Here's how."; (D) **Glimpse**: about 1 s of the last shot, half hidden (a hand, a shadow, the jar), with
-  "Remember this." It reads with no English; it is never frame 0, which stays the held weird image. Each video
-  names its anchor and pattern in the outline, the ledger row and the delivery. Trial read: the share of 4 s
-  viewers still there at 8 s (Studio retention curve); pass = 65 % or more on 2 of 3 trial videos, with finish rate
-  not below the series median.
+  their retention proves it): the line after the hook's command turns it into a danger aimed at the viewer and points
+  at the ending, so the viewer has a reason to stay to the last second. Where (Jonny: "around 5-6 seconds, that is
+  where we currently lose most of our viewers"): it starts by about 5 s and is said by about 7 s of the posted,
+  sped-up video. Evidence (28 Nov, project files analytics/2026-11-28-mystery-retention/): on our 7 legend posts the
+  curves split at 4-8 s and are flat after it. The top four (9-18 % finish) kept 63-74 % of their 4 s viewers at 8 s,
+  the bottom three (Monkey's Paw, Cried Wolf, Hansel; 1-4 %) only 37-50 %. At 5-8 s the top four half-answered the
+  kid's question with the threat's name and what it does to you, with the threat big in the picture; the bottom three
+  dropped the question and cut away to a backstory or author fact ("Nine o'clock that night...", "In 1902, the
+  English writer...") with small figures in a new place. The niche hits (25 saves + top and bottom videos of 5 legend
+  channels) put the same TURN at 5-9 s: the reason behind the command, aimed at you, often an upside-down sign (the
+  quieter it gets, the closer it is; if it sounds far away, it is right behind you; it is waiting for you to fall
+  asleep); their flops at 5-9 s start a backstory, describe a body or give a fact.
+  The anchor: one line, about 10 words at most, true to the story and paid off by the last shot (the outline lists
+  the anchor next to its payoff). Picture: from 4 to 8 s the threat (or its trace) is on screen, medium or close, and
+  does something new; no cut to a new place or time and no wide shot with small figures. Never at 5-8 s: a backstory
+  or time jump, an author or date fact, a description of how the creature looks, a second unrelated question, "watch
+  till the end" (no call to action, section 3), a vague "you won't believe what happens". Backstory starts after the
+  name, at 8 s or later. The outline gives 3-4 anchor options, one starred, from these patterns: (A, default) **The
+  turn**: why the command exists, aimed at you, best as an upside-down sign ("Don't open your eyes." / "It only
+  takes children who are still awake."); (B) **Name it and what it does to you**: real name, place, what it does to
+  people like the viewer, the outcome held back ("In Japan, they call her Kuchisake-onna. She asks every child the
+  same question."); (C) **Someone broke it**: the cost held back ("My cousin opened his. Once." · Dad: "Touch that
+  jar and Christmas is cancelled." / "Tato touched it. By dinner, Dad was wearing the jar."); (D) **Spoil the end,
+  hide the how** (suspense beats surprise; RWJ): "Tonight, Dad sleeps in the dog bed. Here's how." Each video names
+  its anchor and pattern in the outline, the ledger row and the delivery. Trial read: the share of 4 s viewers still
+  there at 8 s (Studio retention curve); pass = 65 % or more on 2 of 3 trial videos, with finish rate not below the
+  series median.
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
   fries in ten seconds." / "You wake up mid plane crash. Ninety seconds to live."). Stake by relation ("he", "you",
   best friend, family), never a name, never the payoff, always true to the story. On screen: 2-4 words with the same
