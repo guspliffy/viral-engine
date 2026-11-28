@@ -125,6 +125,24 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   ("He found the perfect crime." / caption "Did he really find the perfect crime?"), with the video already in the
   action; (2) the ending that releases that gap clearly (Court Day: three characters lined up, the last one reveals);
   (3) only then the beats between, each keeping the gap open. Court Day: 51 % finish, 58 % at 0:05.
+- **Attention anchor right after the hook** (Jonny 28 Nov 2026, ON TRIAL on the next new videos; a rule only once
+  their retention proves it): the first line after the hook (and its rule) points at the ENDING and makes the hook's
+  gap bigger, so the viewer has a concrete reason to stay to the last second. Where: it lands by about 8 s, never after
+  10 s (our viewers leave between 1 and 5 s; median 61 % at 0:05). Length: one line, about 10 words at most; when the
+  time is tight, the rule and the anchor share one line. Content: one specific picture or outcome the viewer cannot
+  get without staying, true to the story, paid off exactly by the last shot (the outline lists the anchor next to its
+  payoff). It is the hook pattern's "tease the answer" step moved up front, not a new subject: never a second
+  unrelated question, never "watch till the end" (no call to action, section 3), never a vague "you won't believe
+  what happens", never a trivia payoff. The outline gives 3-4 anchor options, one starred, from these patterns:
+  (A, default) **Someone broke it**: the rule was broken once, and what it cost is held back ("Don't open your eyes."
+  / "My cousin opened his. Once." · Dad: "Touch that jar and Christmas is cancelled." / "Tato touched it. By dinner,
+  Dad was wearing the jar."); (B) **Spoil the end, hide the how** (suspense beats surprise; RWJ, history.patch):
+  "Tonight, Dad sleeps in the dog bed. Here's how." (C) **The ending as a judgment question**, only when the hook
+  is a statement or command, not a question (RWJ): "So was it a demon... or my grandmother?" (D) **Glimpse**: about
+  1 s of the last shot, half hidden (a hand, a shadow, the jar), with "Remember this." It reads with no English; it is
+  never frame 0, which stays the held weird image. Each video names its anchor and pattern in the outline, the
+  ledger row and the delivery; the trial reads 0:10 hold and finish rate against the median of the last 3 posts in
+  the same series (pass: both better on 2 of 3 trial videos).
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
   fries in ten seconds." / "You wake up mid plane crash. Ninety seconds to live."). Stake by relation ("he", "you",
   best friend, family), never a name, never the payoff, always true to the story. On screen: 2-4 words with the same
