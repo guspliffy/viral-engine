@@ -1,0 +1,292 @@
+{
+ "_note": "The Sandman legend (28 Nov 2026): beds follow Sol's brief (project files videos/folklore-legend/sandman/sol-music/answer.md): Spieluhr, celesta, wooden flute, zither, real horror strings, D minor/major, 72 then 60 BPM. Library reused: step-wood, wood-door-creak, owl-hoot, golem-attic-thud, birds-peck.",
+ "sfx": [
+  {
+   "id": "sand-hiss",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "sand",
+    "hiss",
+    "trickle"
+   ],
+   "prompts": [
+    "fine dry sand trickling and hissing softly onto cloth, close, quiet room at night, realistic, no music",
+    "a thin stream of fine sand pouring and sliding over wooden floorboards, soft hiss, close, realistic, no music"
+   ],
+   "seeds": [
+    5201,
+    5202,
+    5203
+   ],
+   "gain": 0.5,
+   "label": "fine sand trickling with a soft hiss"
+  },
+  {
+   "id": "clock-strike",
+   "kind": "split",
+   "len": [
+    0.5,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "clock",
+    "chime",
+    "strike"
+   ],
+   "prompts": [
+    "an old wooden wall clock striking the hour, single deep gong chime strikes with ringing decay, indoors, realistic, no music",
+    "antique pendulum wall clock gong striking several times, slow, ringing metal tone, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    5211,
+    5212,
+    5213
+   ],
+   "gain": 0.5,
+   "label": "a single strike of an old wall clock gong"
+  },
+  {
+   "id": "clock-tick",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "clock",
+    "tick"
+   ],
+   "prompts": [
+    "an old pendulum wall clock ticking slowly in a silent room at night, close, realistic, no music",
+    "slow wooden clock tick tock, quiet bedroom, realistic, no music"
+   ],
+   "seeds": [
+    5221,
+    5222
+   ],
+   "gain": 0.5,
+   "label": "a pendulum clock ticking slowly"
+  },
+  {
+   "id": "heavy-stair",
+   "kind": "split",
+   "len": [
+    0.4,
+    1.2
+   ],
+   "duration": 10,
+   "tags": [
+    "footstep",
+    "stairs",
+    "heavy",
+    "wood"
+   ],
+   "prompts": [
+    "slow heavy boot footsteps climbing old creaking wooden stairs, one step at a time, indoors, realistic, no music",
+    "heavy slow footsteps on a creaky wooden staircase in an old house at night, realistic, no music"
+   ],
+   "seeds": [
+    5231,
+    5232,
+    5233
+   ],
+   "gain": 0.5,
+   "label": "one heavy boot step on a creaking wooden stair"
+  },
+  {
+   "id": "sack-bulge",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "sack",
+    "cloth",
+    "rustle"
+   ],
+   "prompts": [
+    "a heavy cloth sack shifting and rustling as something moves inside it, muffled, close, realistic, no music",
+    "burlap sack rustle and squirm, something alive inside, quiet, realistic, no music"
+   ],
+   "seeds": [
+    5241,
+    5242
+   ],
+   "gain": 0.5,
+   "label": "a cloth sack rustling as something moves inside"
+  },
+  {
+   "id": "sack-thump",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "sack",
+    "thump",
+    "floor"
+   ],
+   "prompts": [
+    "a heavy full sack dropped onto a wooden floor, dull thump with a puff of sand, close, realistic, no music",
+    "heavy sack thumping down on floorboards next to a bed, realistic, no music"
+   ],
+   "seeds": [
+    5251,
+    5252,
+    5253
+   ],
+   "gain": 0.5,
+   "label": "a heavy sack dropped on a wooden floor"
+  },
+  {
+   "id": "sand-throw",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "sand",
+    "whoosh",
+    "throw"
+   ],
+   "prompts": [
+    "a handful of dry sand thrown through the air, soft whoosh and scatter, close, realistic, no music",
+    "sand flung and scattering onto a blanket, short whoosh, realistic, no music"
+   ],
+   "seeds": [
+    5261,
+    5262
+   ],
+   "gain": 0.5,
+   "label": "a handful of sand thrown with a soft whoosh"
+  },
+  {
+   "id": "winter-wind",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "wind",
+    "winter",
+    "night"
+   ],
+   "prompts": [
+    "soft winter wind outside an old cottage window at night, quiet, snow, realistic, no music",
+    "gentle cold wind around a farmhouse at night, faint, realistic, no music"
+   ],
+   "seeds": [
+    5271,
+    5272
+   ],
+   "gain": 0.3,
+   "label": "soft winter wind outside a cottage"
+  }
+ ],
+ "music": [
+  {
+   "id": "sm-open",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "72 BPM, D minor. A dry mechanical antique music box (Spieluhr) playing a slow broken lullaby fragment, a few isolated tinkling notes with long gaps, eerie nursery, very sparse. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D minor. Old wind-up music box, slow, single notes of a cradle song that stop and start, cold and lonely, lots of silence. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seeds": [
+    5101,
+    5102,
+    5103
+   ]
+  },
+  {
+   "id": "sm-lore",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "72 BPM, D minor. Celesta and a soft breathy wooden recorder playing a slow fairy-tale lullaby phrase, quiet bowed low strings on D and A underneath, dark storybook, sparse. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D minor. Gentle celesta lullaby with a wooden flute answer, quiet sustained cellos, old German bedtime story, uneasy and dreamy. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seeds": [
+    5111,
+    5112,
+    5113
+   ]
+  },
+  {
+   "id": "sm-oma",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "72 BPM, D major. Finger-plucked Alpine zither playing a warm slow cradle song, a low wooden flute answers once, cosy snowy cottage at night, intimate. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D major. Solo zither, warm and soft, slow lullaby, a fireplace evening in an old farmhouse, gentle and simple. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seeds": [
+    5121,
+    5122,
+    5123
+   ]
+  },
+  {
+   "id": "sm-dread",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D minor. Muted cellos holding a low D, a faint viola on F, slow tense creeping orchestral strings, horror suspense, very quiet, real orchestra. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "60 BPM, D minor. Quiet sustained muted low strings, suspense, something on the stairs, slow and dark, recorded orchestra. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seeds": [
+    5131,
+    5132,
+    5133
+   ]
+  },
+  {
+   "id": "sm-until",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D minor. Low cello D pedal with a thin sul ponticello violin on E flat, scratchy and glassy, slow pulse, terror, real orchestra horror strings. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "60 BPM, D minor. Horror strings: cello drone and a thin trembling high violin dissonance, cold and close, dread, recorded orchestra. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seeds": [
+    5141,
+    5142,
+    5143
+   ]
+  },
+  {
+   "id": "sm-morning",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "72 BPM, D major with a minor shadow. Sparse finger-plucked zither notes D and A ringing out, cold winter dawn, uneasy calm, very quiet. No synth, no vocals, no percussion kit. Close-recorded, small dry room.",
+    "72 BPM, D. A few soft zither notes and one music box note, quiet dawn, something is not right, sparse. No synth, no vocals, no percussion kit. Close-recorded, small dry room."
+   ],
+   "seeds": [
+    5151,
+    5152
+   ]
+  }
+ ]
+}
