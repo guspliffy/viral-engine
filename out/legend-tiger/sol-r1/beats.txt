@@ -1,0 +1,70 @@
+DUR 85.31
+LINES
+0.35-1.79  N  That's not your mom's hand.
+2.04-3.86  N  If she knocks tonight... don't open.
+4.04-7.17  N  In Korea, they call it the tiger in mother's clothes.
+7.57-10.49  N  It starts with a mother who worked until dark.
+10.67-13.97  M  Don't open the door for anyone. Not even if it sounds like me.
+14.37-18.20  N  Walking home with a basket of rice cakes, something stepped onto her path.
+18.38-21.81  T  Give me one rice cake... and I won't eat you.
+21.99-23.99  N  So she did. Hill after hill.
+24.17-25.42  N  Then the basket was empty.
+25.60-28.63  N  The tiger put on her clothes. And walked to her house.
+29.03-33.33  N  Korean grandmothers still say: if she says it's her, ask to see her hand.
+33.51-35.71  T  Open up. It's Mom.
+35.89-37.16  K  Your voice sounds weird.
+37.34-39.08  T  The cold wind took it.
+39.26-40.42  K  Then show me your hand.
+40.60-44.52  N  He poked a hole in the paper door. The hand was hairy and striped.
+44.70-47.03  N  He was right the first time.
+47.21-50.91  N  The footsteps went away. His little sister breathed out.
+51.46-52.63  N  Until the knock came back.
+52.81-54.71  T  Look. It's me.
+54.89-57.19  N  This time the hand was white as rice flour.
+57.37-62.07  K  I knew Mom's hands were never that soft. I opened anyway. I just wanted my mom.
+62.47-66.23  N  They ran up the tree by the well. The tiger saw them in the water. And climbed.
+66.41-68.78  K  Please. If you want us to live, send us a rope!
+68.96-73.29  N  A rope came down from the sky. They climbed it, and became the sun and the moon.
+73.47-76.21  N  The tiger begged for a rope too. It got a rotten one.
+76.61-79.06  N  My grandmother told me that every night.
+79.24-81.21  N  Tonight, someone knocked on my door.
+81.51-83.04  T  Open up. It's me.
+83.34-85.11  N  So I asked to see her hand.
+
+SHOTS
+0.00-2.64  1  L01
+2.64-3.99  1b  L02
+3.99-7.47  2  L03
+7.47-10.62  3  L04
+10.62-14.27  3b  L05
+14.27-18.33  4  L06
+18.33-21.94  5  L07
+21.94-22.90  6  L08
+22.90-24.07  6b  L08
+24.07-25.55  7  L09
+25.55-27.43  8  L10
+27.43-28.93  8b  L10
+28.93-33.33  9  L11
+33.33-35.84  10  L12
+35.84-37.29  11  L13
+37.29-39.21  12  L14
+39.21-42.54  13  L15
+42.54-44.65  14  L16
+44.65-47.16  15  L17
+47.16-49.01  16  L18
+49.01-51.01  16b  L18
+51.01-52.76  17  L19
+52.76-54.84  17b  L20
+54.84-57.32  18  L21
+57.32-62.37  19  L22
+62.37-63.38  20  L23
+63.38-65.69  20b  L23
+65.69-66.36  20c  L23
+66.36-68.91  21  L24
+68.91-71.82  22  L25
+71.82-73.42  22b  L25
+73.42-76.46  23  L26
+76.46-79.19  24  L27
+79.19-81.46  25  L28
+81.46-83.29  26  L29
+83.29-85.31  27  L30
