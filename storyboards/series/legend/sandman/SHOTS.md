@@ -45,3 +45,10 @@ No foreground grass/branch overlay. One export, with subtitles. Add probe(t) for
 | 25 | L24 | MORNING (cold dawn, hesse room mood up): pillow with a ring of sand; then the blanket beside the bed with two knee dents | birds, calm uneasy |
 | 26 | L25 | NOW: a grown man's bathroom/bedroom mirror, he rubs sand from the corner of his eye, looks at the grains on his fingertip (SM.grownUp) | morning hush |
 | 27 | L26 | Night, his own modern flat: his bedroom door, a line of light under it; on the last word one glowing grain rolls in under the door. HARD CUT +0.4 s | one heavy step after the last word, then cut |
+
+## Draft 3 (Sol check r1, 19 items)
+
+Shot ids are now: 1 2 3 4 5 6a 6b 6c 7 8 9a 9b 10 11a 11b 12 13a 13b 14 15 16 17 18a 18b 19 20 21 22 23 24 25a 25b 26 27 (34 shots).
+6a = the sack on the ladder (marbles glowing in its lip), 6b = rung-by-rung climb, 6c = push into the nest on "his children" (crooked beaks);
+11a = Oma with the lit candle jar in frame, 11b = tighter on "eyes shut"; 13a = the clock close-up (hands at nine, hatch + bird), 13b = back to the door.
+Lines, voices, timing, music and subtitle text are unchanged; the hard end is the last sound of L26 + 0.40 s (DUR).
