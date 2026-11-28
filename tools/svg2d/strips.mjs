@@ -1,0 +1,31 @@
+// svg2d contact sheet + per-shot strips from a finished render (replaces qa/contact.mjs, which needs three.js).
+// node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
+// Board exports TIMELINE = [{id, at, end}] (seconds, normal-speed render). Writes shot-<id>.jpg (frames at --fps, time label) + sheet.jpg.
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+const a = process.argv.slice(2), pos = [], o = { fps: 12, cols: 8, w: 180, shots: "" };
+for (let i = 0; i < a.length; i++) a[i].startsWith("--") ? (o[a[i].slice(2)] = a[++i]) : pos.push(a[i]);
+const [board, video, out] = pos;
+if (!out) { console.error("usage: strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]"); process.exit(2); }
+const { TIMELINE } = await import(pathToFileURL(resolve(board)).href);
+if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
+const fps = +o.fps, cols = +o.cols, w = +o.w, want = o.shots ? String(o.shots).split(",") : null;
+for (const id of want || []) if (!TIMELINE.some((s) => String(s.id) === id)) throw new Error("no shot " + id);
+const ff = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args]);
+const lab = (text) => `drawtext=text='${text}':fontcolor=white:fontsize=${Math.max(10, w / 11 | 0)}:box=1:boxcolor=black@0.6:boxborderw=2:x=3:y=3`;
+mkdirSync(out, { recursive: true });
+const tmp = mkdtempSync(resolve(out, ".tmp-")), picked = TIMELINE.filter((s) => !want || want.includes(String(s.id))), made = [];
+// per-shot strip: frames over [at,end) at fps, each labelled with its time in the render
+for (const s of picked) {
+  const f = `${out}/shot-${s.id}.jpg`;
+  ff("-ss", s.at, "-to", s.end, "-i", video, "-vf", `fps=${fps},scale=${w}:-2,${lab(`%{pts\\:flt\\:${s.at}}`)},tile=${cols}x${Math.ceil(Math.round((s.end - s.at) * fps) / cols)}`, "-frames:v", 1, "-q:v", 3, f);
+  console.log(f, `${s.at.toFixed(2)}-${s.end.toFixed(2)}s`); made.push(f);
+}
+// sheet: one still per shot (middle), labelled with the shot id
+picked.forEach((s, i) => ff("-ss", (s.at + s.end) / 2, "-i", video, "-frames:v", 1, "-vf", `scale=${w}:-2,${lab("shot " + s.id)}`, `${tmp}/${String(i).padStart(3, "0")}.png`));
+ff("-framerate", 1, "-i", `${tmp}/%03d.png`, "-vf", `tile=${cols}x${Math.ceil(picked.length / cols)}`, "-frames:v", 1, "-q:v", 3, `${out}/sheet.jpg`);
+rmSync(tmp, { recursive: true, force: true });
+console.log(`${out}/sheet.jpg`, picked.length, "shots");
+console.log(`done: ${made.length} strips + sheet.jpg in ${out}`);
