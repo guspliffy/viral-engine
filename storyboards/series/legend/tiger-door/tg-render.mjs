@@ -16,7 +16,7 @@ const shot = async (svg) => { await page.evaluate((s) => { document.getElementBy
 if (opt("--stills")) {
   const dir = opt("--dir", "out/legend-tiger/stills"); mkdirSync(dir, { recursive: true });
   const ts = opt("--stills") === "shots" ? S.TIMELINE.map((s) => +((s.at + s.end) / 2).toFixed(2)) : opt("--stills").split(",").map(Number);
-  for (const t of ts) { const p = S.parts(t); writeFileSync(`${dir}/${t.toFixed(2).padStart(6, "0")}.png`, await shot(p.pic + p.cap + "</svg>")); }
+  for (const t of ts) { const p = S.parts(t); writeFileSync(`${dir}/${t.toFixed(2).padStart(6, "0")}.png`, await shot(p.pic + (rest.includes("--nocap") ? "" : p.cap) + "</svg>")); }
   console.log("stills", ts.length, dir); await browser.close(); process.exit(0);
 }
 const f0 = Math.round(+opt("--from", 0) * S.FPS), f1 = Math.min(Math.round(S.DUR * S.FPS), Math.round(+opt("--to", 1e9) * S.FPS));
