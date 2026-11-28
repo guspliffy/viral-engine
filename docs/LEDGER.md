@@ -197,6 +197,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   with a printed line naming the id. Should keep pick.py crashes on a new recipe at 0. Proof: the Kelpie recipe
   without labels: before, KeyError 'loch-lap'; after, 11 labels from the prompts; built-in ids keep their LABELS
   entry; no change for recipes that carry labels.
+- svg2d strips tool (28 Nov, from Legend The Sandman; Jonny's "add them" 28 Nov 23:51 Berlin): `qa/contact.mjs` needs three.js, so
+  every svg2d builder hand-made sheets and 12 fps strips (sm-sheets.mjs + sm-strip.mjs + montage), and Sol round 2 found
+  12 of round 1's 19 "fixed" items still open because no strip was checked per item. `tools/svg2d/strips.mjs <board>
+  <video> <dir> [--shots ids]` writes time-labelled strips and the one-still-per-shot sheet from the render. Should lower
+  Sol round-2 "not fixed" items (Sandman: 12 of 19). Proof: Sandman, 34 shots: before 4+ separate steps (sm-sheets.mjs,
+  a grab per time, montage, sm-strip.mjs re-drawing every frame in Chromium) and 2 kept scripts; after 1 command, 23 s
+  for 34 strips + sheet.jpg (looked at shot-13a and sheet.jpg); before time not measured.
 
 ## Rows
 

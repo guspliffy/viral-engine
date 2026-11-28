@@ -365,8 +365,9 @@ has passed it. The order:
    every visible glitch (pops, flicker, a hand or body through a prop, a prop in the air, a face lost) and every logic
    issue (an effect before its cause, a prop that jumps place, a reaction to something not shown), each with its time,
    and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
-4. **Fix every item it lists**, then draft and cut the strips again. A logic fix that would change the story Jonny
-   approved goes to him as a question with a default instead.
+4. **Fix every item it lists**, then draft and re-cut the strips of the named shots (svg2d: `node tools/svg2d/strips.mjs
+   <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed. A logic fix that
+   would change the story Jonny approved goes to him as a question with a default instead.
 5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
    it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
    should be enough for future videos. i feel the 3rd round is often too much and fixes glitches or bugs i dont even
