@@ -1,6 +1,6 @@
 # Contact sheet for bus-sheet.mjs: the stills (out/bus-sheet/bus-sheet-<i>.00.png) get the old-cel finish (ffmpeg, the
-# FINISH chain of tools/svg2d/oldcel-finish.mjs) and go into one labelled JPG, 8 x 3 (labels in the margin only).
-#   node tools/svg2d/render.mjs storyboards/series/crime/bus/bus-sheet.mjs out/bus-sheet.mp4 --stills 0,1,...,23 --dir out/bus-sheet
+# FINISH chain of tools/svg2d/oldcel-finish.mjs) and go into one labelled JPG, 8 columns, rows as needed (labels in the margin only).
+#   node tools/svg2d/render.mjs storyboards/series/crime/bus/bus-sheet.mjs out/bus-sheet.mp4 --stills 0,1,...,29 --dir out/bus-sheet
 #   python3 storyboards/series/crime/bus/bus-sheet.py [out.jpg] [frame0.png]
 import re, sys, subprocess, textwrap
 from PIL import Image, ImageDraw, ImageFont
