@@ -1,9 +1,9 @@
 // Legend "Hachishakusama" design sheet: one still per design (t = index + 0.5), no sound, no story.
 //   node tools/svg2d/render.mjs tools/svg2d/scenes/hachi-sheet.mjs out/hachi/sheet.mp4 --stills 0.5,1.5,... --dir out/hachi/sheet
-// Order: frame 0, the day sets, the night room, THE MOMENT, the salt, dawn, the van, the Jizo, the ending (E4),
+// Order (v2): frame 0, the day sets, the night room, THE MOMENT, the salt, dawn, the van, the Jizo, the ending (E4),
 // then the cast rows, heads, her hat + hands + shadow, and the scale lineup (2 m hedge, 1.8 m lintel, her 2.4 m).
 import * as HS from "../lib/legend-hachi.mjs";
-export const W = 1080, H = 1920, FPS = 30, DUR = 32;
+export const W = 1080, H = 1920, FPS = 30, DUR = 34;
 const svg = (b, vig = 0.75) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${HS.defs()}${b}${HS.vignette(vig)}${HS.grade()}</svg>`;
 const bg = (c) => `<rect width="${W}" height="${H}" fill="${c}"/>`;
 const floor = (y, c = "#9c9a88") => `<rect x="0" y="${y}" width="${W}" height="${H - y}" fill="${c}"/><path d="M0,${y} L${W},${y}" stroke="#4a4840" stroke-width="3"/>`;
@@ -25,6 +25,7 @@ const shots = [
   (t) => HS.engawa(t, { fall: 1, grandpa: { mood: "pale" } }).svg,
   // 8 the stairs: "Grandpa" coming down, the hand on the bad knee
   (t) => HS.stairs(t, { creak: 1 }).svg,
+  (t) => HS.stairs(t, { creak: 1, cam: "knee" }).svg,
   // 9-12 the upstairs room at night
   (t) => HS.room(t, { tap: 1 }).svg,
   (t) => HS.room(t, { cam: "door", shadow: 1, bend: 1 }).svg,
@@ -32,10 +33,11 @@ const shots = [
   (t) => HS.room(t, { cam: "bowl", black: [0, 0, 1, 0] }).svg,
   // 13-14 THE MOMENT: her bent shadow on the shoji
   (t) => HS.shojiShadow(t, { bend: 1, lean: 0.4 }).svg,
-  (t) => HS.shojiShadow(t, { bend: 0.5, lean: 0.8, push: 1 }).svg,
+  (t) => HS.shojiShadow(t, { bend: 1, lean: 0.5, push: 1 }).svg,
+  (t) => HS.shojiShadow(t, { bend: 0, lean: 0.2 }).svg,
   // 15-16 Kenta holding his breath
-  (t) => HS.kentaClose(t, { breath: 1, tear: 0.6 }).svg,
-  (t) => HS.kentaClose(t, { breath: 1, hand: 1, eyes: 1, tear: 1 }).svg,
+  (t) => HS.kentaClose(t, { breath: 1, tear: 0.6, shadow: 0.3 }).svg,
+  (t) => HS.kentaClose(t, { breath: 1, hand: 1, eyes: 1, tear: 1, shadow: 0.7 }).svg,
   // 17-18 the salt line, then it blackens from the gap
   (t) => HS.saltLine(t, { pour: 0.6 }).svg,
   (t) => HS.saltLine(t, { pour: 1, black: 0.75, feet: 1 }).svg,
@@ -43,7 +45,7 @@ const shots = [
   (t) => HS.morning(t, {}).svg,
   // 20-22 the kei van
   (t) => HS.van(t, {}).svg,
-  (t) => HS.van(t, { cam: "window", chin: 1 }).svg,
+  (t) => HS.van(t, { cam: "window" }).svg,
   (t) => HS.van(t, { cam: "hands" }).svg,
   // 23-24 the Jizo at the village edge, whole (the van passes) and broken in the rain
   (t) => HS.jizo(t, { pass: 0.55 }).svg,
@@ -71,7 +73,7 @@ const shots = [
   // 30 her: the hat (from below, from above), the long hands (open, curled, pressed flat), the shadow bending
   (t) => bg("#8e9aa6") + HS.hat(330, 330, 280, { pitch: 0.4, t }) + HS.hat(790, 380, 240, { pitch: -0.5, t, shade: 1 }) +
     HS.hachiHand(150, 720, 16, { rot: 90, curl: 0.15, spread: 0.6 }) + HS.hachiHand(470, 720, 16, { rot: 90, curl: 0.8, spread: 0.3 }) + HS.hachiHand(790, 720, 16, { rot: 90, curl: 0.03, spread: 0.8, press: 1 }) +
-    [0, 0.5, 1].map((b, i) => `<rect x="${60 + i * 340}" y="1120" width="300" height="700" fill="#f2c27a"/><g transform="translate(${210 + i * 340},1800) scale(2.8)">${HS.hachiShadow({ bend: b, lean: 0.3, t }).svg}</g><rect x="${60 + i * 340}" y="1120" width="300" height="26" fill="#3a2616"/>`).join(""),
+    [0, 0.5, 1].map((b, i) => `<clipPath id="sp${i}"><rect x="${60 + i * 340}" y="1296" width="300" height="504"/></clipPath><rect x="${60 + i * 340}" y="1296" width="300" height="504" fill="#f2c27a"/><g clip-path="url(#sp${i})"><g transform="translate(${190 + i * 340},1800) scale(2.8)">${HS.hachiShadow({ bend: b, lean: 0.3, t }).svg}</g></g><rect x="${50 + i * 340}" y="1270" width="320" height="28" fill="#3a2616"/>`).join(""),
   // 31 scale: the 2 m hedge (her hat above it), a 1.8 m lintel (Grandpa fits, she would have to bend), her 2.4 m, Kenta
   (t) => {
     const g = 1800, k = 3.4;
