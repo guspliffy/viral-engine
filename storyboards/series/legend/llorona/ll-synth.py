@@ -138,3 +138,12 @@ def monitor(x):
 ref = np.concatenate([load("engine/voice/targets/llorona-cry-1-clean.wav"), np.zeros(int(0.6 * SR)), load("engine/voice/targets/llorona-cry-2-clean.wav")])
 save("ll-cry-bed", monitor(ref), 0.8)       # intermittent sobs under the monitor
 save("ll-cry-take", monitor(load("out/legend-llorona/vo/L33.wav")), 0.8)   # L33 "Ay... mis hijos..." through the speaker
+# ---- draft 3 (SHOTS v6): the scream in the room (the same voice as the monitor: sharp attack, thin distant tail, midrange only), the door swish, the crib creak, the water through the sash, a far splash
+seg = ref[: int(2.2 * SR)]; h = int(0.45 * SR); e2 = np.convolve(seg ** 2, np.ones(h), "valid"); i0 = int(np.argmax(e2)); sc = monitor(seg[i0:i0 + h]) * np.hanning(2 * h)[h:].clip(0.02, 1) ** 0.5
+sc = sc * np.minimum(1, np.arange(len(sc)) / (0.003 * SR)); buf = np.zeros(int(0.9 * SR)); at(buf, sc, 0.0)
+for dly, g in [(0.13, 0.25), (0.24, 0.14), (0.38, 0.08)]: at(buf, fil(sc, 500, 1500) * g, dly)
+save("ll-scream", buf, 0.8)
+t = tt(0.5); save("ll-swish", nz(len(t), 400, 4000) * np.sin(np.pi * t / 0.5) ** 2, 0.5)
+t = tt(0.5); save("ll-creak", (np.sin(2 * np.pi * np.interp(t, [0, 0.5], [170, 240]) * t) + 0.5 * np.sin(2 * np.pi * np.interp(t, [0, 0.5], [340, 480]) * t)) * np.sin(np.pi * t / 0.5) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 22 * t)), 0.25)
+t = tt(0.9); save("ll-rush", nz(len(t), 150, 1800) * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 2 * (1 - 0.4 * t / 0.9), 0.5)
+t = tt(0.7); save("ll-splash", nz(len(t), 300, 3500) * np.exp(-t / 0.12) + 0.3 * np.sin(2 * np.pi * np.interp(t, [0, 0.3], [500, 1300]) * t) * np.exp(-t / 0.08), 0.5)

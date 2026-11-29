@@ -1,6 +1,6 @@
 // Sharded silent frame render of one cut (captions burned in). The mix (ll-mix.mjs) adds the sound.
 //   node storyboards/series/legend/llorona/ll-render.mjs long|short <out.mp4> [--shards 4] [--from f --to f]
-// Gate: the long cut runs framecheck on probe(T) first (FAIL stops). The short cut is the same pictures: frame i plays long time longT(i).
+// Gate: framecheck on probe(T) of the cut first (FAIL stops). Each cut has its own timeline (ll.mjs draw(T, short)); frame f is time f / 30.
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
@@ -9,7 +9,7 @@ const require = createRequire(resolve("tools/svg2d/render.mjs"));
 const S = await import("./ll.mjs");
 const a = process.argv.slice(2), cut = a[0], out = a[1], opt = (k, d) => { const i = a.indexOf(k); return i >= 0 ? +a[i + 1] : d; };
 const SHORT = cut === "short", NF = SHORT ? S.SHORT_FRAMES : Math.round(S.DUR * S.FPS);
-const Tof = (f) => (SHORT ? S.longT(f) : f / S.FPS);
+const Tof = (f) => f / S.FPS;
 if (a.includes("--child")) {
   const { chromium } = require("playwright"), f0 = opt("--from", 0), f1 = opt("--to", NF);
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: S.W, height: S.H } });
@@ -23,8 +23,8 @@ if (a.includes("--child")) {
   }
   ff.stdin.end(); await new Promise((r) => ff.on("close", r)); await browser.close(); process.exit(0);
 }
-if (!SHORT) {
-  const { checkScene, report } = await import("../../../../tools/svg2d/framecheck.mjs"), r = report(checkScene(S), "ll.mjs");
+if (!a.includes("--nogate")) {
+  const { checkScene, report } = await import("../../../../tools/svg2d/framecheck.mjs"), r = report(checkScene(SHORT ? { probe: (t) => S.probe(t, true), DUR: S.SHORT_DUR, LINES: S.LINES_S } : S), "ll.mjs " + cut);
   console.log(r.text); if (r.fail) { console.log("render: STOP, framecheck FAIL"); process.exit(1); }
 }
 const N = opt("--shards", 4), t0 = Date.now(), dir = out.replace(/\.mp4$/, "") + "-parts"; mkdirSync(dir, { recursive: true });
