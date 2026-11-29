@@ -180,7 +180,7 @@ shot("21", "L22", () => T("L22") - 0.05, (u, x) => { TW.mood("inside"); const c 
   const hd = ease(clamp((x.lu - at(x, "see") + 0.2) / 0.8)), b = B_(c, { ...HO.mid, view: 0, fires: F2, head: hd, lean: [0, 0, -20 * hd], jade: [0, 0, hd] }, x.t), pl = POOL(b);
   return s.back + b.svg + s.front + DARK(pl.x, pl.y, pl.r, 0.3 * hd); });
 // 21b ...and she is right there, her hair parted, one eye; his right fire goes out (hard cut on "was")
-shot("21b", "L22", () => WD("L22", "who") - 0.05, (u, x) => { TW.mood("inside"); const c = { x: -0.15, y: 1.5, z: 2.85 + u * 0.05, h0: 960 }, s = TW.home(c, x.t, { lamps: 0 }), g = G_(c, { X: -0.15, Z: 3.95, dir: -1, lift: ease(clamp((u - 0.3) / 0.8)), glow: 1, hover: 2 }, x.t);
+shot("21b", "L22", () => WD("L22", "who") - 0.05, (u, x) => { TW.mood("inside"); const c = { x: -0.15, y: 1.5, z: 2.85 + u * 0.05, h0: 960 }, s = TW.home(c, x.t, { lamps: 0 }), g = G_(c, { X: -0.15, Z: 3.95, dir: -1, lift: ease(clamp((u - 0.3) / 0.8)), mouth: 1, glow: 1, hover: 2 }, x.t);
   const die = ease(clamp((x.lu - at(x, "was") + 0.1) / 0.4));
   return s.back + g.svg + s.front + DARK(g.face.x, g.face.y + 40, lerp(520, 320, die), die); });
 // 22 L23 dawn: Ah-ma finds him, one fire left (his left)
