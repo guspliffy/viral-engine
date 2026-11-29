@@ -236,7 +236,7 @@ export function anniHead(st = {}, C = ANNI) {
   s += `<ellipse cx="${n(ex - 6)}" cy="${n(4.8)}" rx="2.3" ry="1.5" fill="${C.blush}" opacity="${op(0.35 + (st.flush || 0) * 0.3)}"/><ellipse cx="${n(ex + 6)}" cy="${n(4.8)}" rx="2.3" ry="1.5" fill="${C.blush}" opacity="${op(0.35 + (st.flush || 0) * 0.3)}"/>`;
   const mk = st.mouth || (shock > 0.5 ? "o" : worry > 0.5 ? "worry" : "smile");
   s += mouth(ex, 7.4, 2.4, (st.talk || 0) > 0.1 ? "talk" : mk, { open: (st.talk || 0) > 0.1 ? st.talk : st.mouthOpen ?? 0.5, t, amt: st.tremble ?? 1, lip: C.lip || "#b06a68", inner: "#7a3a42" });
-  if (st.tear) { const v = clamp(st.tear); s += `<path d="M${n(ex - 6.4)},${n(2.4)} q-0.6,${n(2 + v * 4)} ${n(-0.2)},${n(3 + v * 6)}" stroke="#d8ecff" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.85"/><circle cx="${n(ex - 6.6)}" cy="${n(5.4 + v * 6)}" r="0.75" fill="#e8f4ff" opacity="${op(v)}"/>`; }
+  if (st.tear) { const v = clamp(st.tear); s += `<path d="M${n(ex - 6.4)},${n(2.4 + v * 4)} q-0.3,1.2 ${n(-0.2)},2.4" stroke="#d8ecff" stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.6"/><circle cx="${n(ex - 6.6)}" cy="${n(5 + v * 4)}" r="0.75" fill="#e8f4ff" opacity="0.9"/>`; }
   return s;
 }
 // standing / sitting Anni. Body in cm: feet 0, hips -58, shoulders -92, head centre -110 (big cartoon head x1.25)
@@ -374,8 +374,8 @@ export function brandlHead(st = {}, C = BRANDL) {
   s += brow(ex - 4.4, -3.2, 2.6, smile * 0.6, 0, -1, C.hairS, 1) + brow(ex + 4.4, -3.2, 2.6, smile * 0.6, 0, 1, C.hairS, 1);
   s += `<path d="M${n(ex + 0.4)},${n(2.6)} q${n(1.6 + fx)},2.2 ${n(-0.2)},3 q-1,0.3 -1.8,-0.2" stroke="${C.skinS}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
   s += `<ellipse cx="${n(ex - 6.6)}" cy="5.6" rx="2.8" ry="1.9" fill="${C.blush}" opacity="${op(0.5 * (1 - pale))}"/><ellipse cx="${n(ex + 6.6)}" cy="5.6" rx="2.8" ry="1.9" fill="${C.blush}" opacity="${op(0.5 * (1 - pale))}"/>`;
-  s += `<circle cx="${n(ex + 6.8)}" cy="${n(7.6)}" r="0.45" fill="#6a4030"/>`;   // a little mole: she is someone real
-  if (st.hair === "loose") s += `<path d="M1.6,-12 C4,-6 5,-1 4.4,6 C4.2,9 5,12 6,14" stroke="${C.hair}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="${n(ex + 6.4)}" cy="${n(7.8)}" r="0.75" fill="#4a2a20"/>`;   // a little mole: she is someone real
+  if (st.hair === "loose") s += `<path d="M1.2,-12 C1.6,-6 0.6,-2 0.8,3 C1,8 2.2,12 3,14" stroke="${C.hair}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
   s += mouth(ex, 8, stare > 0.5 ? 2.1 : 3, (st.talk || 0) > 0.1 ? "talk" : stare > 0.5 ? "smile" : smile > 0.5 ? "grin" : "flat", { open: st.talk, lip: stare > 0.5 ? "#7a4a4c" : "#9a3a40", t });
   return s;
 }
@@ -534,11 +534,11 @@ export function chest(t = 0, o = {}) {
   s += `<path d="${qe(qy)} L1140,${n(qy + 80)} Q540,${n(qy + 40 + br)} -60,${n(qy + 80)} Z" fill="${L.quilt}" ${ik(3)}/><path d="M-60,${n(qy + 62)} Q540,${n(qy + 24 + br)} 1140,${n(qy + 62)}" stroke="${L.pillowS}" stroke-width="3" fill="none" stroke-dasharray="10 8"/>`;
   const HL = { x: 375, y: 1175 + sink * 10 }, HR = { x: 712, y: 1150 + sink * 10 };
   s += [[60, 1600], [220, 1800], [-40, 1350], [960, 1650], [1100, 1400], [600, 1900], [480, 1500]].map(([fx, fy], i) => { const h = i < 3 || i === 6 ? HL : HR; return `<path d="M${fx},${fy} Q${n(lerp(fx, h.x, 0.5) + 40)},${n(lerp(fy, h.y, 0.5) + 30)} ${n(h.x + jit(i, 20))},${n(h.y + 70)}" stroke="#000" stroke-width="7" fill="none" opacity="${op(0.3 * hands * sink)}" stroke-linecap="round"/>`; }).join("");
-  // her small hands grip the quilt hem, knuckles up, white
-  [[430, -1], [650, 1]].forEach(([hx, g]) => { s += `<g transform="translate(${hx},${n(qy + 6)}) scale(${g * 10},10)">` + [-2.4, -0.8, 0.8, 2.4].map((fx) => `<path d="M${fx},-1.6 Q${fx * 1.08},1.6 ${fx * 1.04},3.6" stroke="${INK}" stroke-width="2.1" stroke-linecap="round" fill="none"/><path d="M${fx},-1.6 Q${fx * 1.08},1.6 ${fx * 1.04},3.6" stroke="${AH.skin}" stroke-width="1.5" stroke-linecap="round" fill="none"/><ellipse cx="${fx * 1.03}" cy="-0.6" rx="0.5" ry="0.3" fill="#fff" opacity="0.8"/>`).join("") + `<path d="M-3.6,-3.2 Q0,-5.2 3.6,-3.2 L3.3,-0.6 Q0,0.4 -3.3,-0.6 Z" fill="${AH.skin}" ${ik(0.4)}/><path d="M-3.8,-3.6 Q-5.2,-2 -4,0.4 L-3,0" fill="${AH.skin}" ${ik(0.35)}/></g>`; });
+  // her hands stay under the quilt: two small bumps where they grip it from below
+  s += [[440, -1], [640, 1]].map(([hx]) => `<ellipse cx="${hx}" cy="${n(qy + 70)}" rx="62" ry="26" fill="${L.quilt}" opacity="0.5"/><path d="M${hx - 50},${n(qy + 86)} Q${hx},${n(qy + 60)} ${hx + 50},${n(qy + 86)}" stroke="${L.pillowS}" stroke-width="4" fill="none" opacity="0.8"/>`).join("");
   // the head on the pillow: eyes wide on the thing above, the face the brightest, warmest thing; a blue shadow on one side
   const eyes = clamp(o.eyes ?? 1), hid = uid("hc");
-  s += `<g transform="translate(540,${n(768 + br * 0.3)}) scale(12.4)">${anniHead({ lying: 1, eyes: lerp(0.35, 1, eyes), shock: eyes, lookY: -1, look: 0.15, mouth: "tremble", tremble: 0.5, worry: 1, tear: o.tear ?? 0.4, t }, AH)}` +
+  s += `<g transform="translate(540,${n(768 + br * 0.3)}) scale(12.4)">${anniHead({ lying: 1, eyes: o.shut ? 0 : lerp(0.35, 1, eyes), squeeze: o.shut ? 0.4 : 0, shock: o.shut ? 0 : eyes, lookY: -1, look: 0.15, mouth: "tremble", tremble: 0.5, worry: 1, tear: o.tear ?? 0.4, t }, AH)}` +
     `<clipPath id="${hid}"><path d="${headPath(0, 0, 10, 11.2, 0, 1)}"/></clipPath><g clip-path="url(#${hid})"><ellipse cx="-12" cy="2" rx="9" ry="16" fill="#2c3a78" opacity="0.38" filter="url(#dblur2)" ${MUL}/></g></g>`;
   // the moon shaft: soft edges, the window cross in it
   s += `<g ${SCR} filter="url(#dblur)"><path d="M1180,360 L1180,1760 L420,1900 L300,700 Z" fill="url(#dbeam)" opacity="0.32"/></g><g ${MUL} opacity="0.5" filter="url(#dblur)"><path d="M760,520 L860,1820" stroke="#05070d" stroke-width="34"/><path d="M320,1180 L1180,1060" stroke="#05070d" stroke-width="30"/></g>`;
@@ -546,12 +546,12 @@ export function chest(t = 0, o = {}) {
   if (hands > 0.01) {
     const fl = clamp(o.flex ?? 0.35) + Math.max(0, Math.sin(t * 1.7)) * 0.08, off = 1 - hands;
     const arm = (sh, el, hp, rot, g) => {
-      const E = { x: el.x + g * off * 120, y: el.y - off * 700 }, Hh = { x: hp.x + g * off * 140, y: hp.y - off * 900 }, Sx = T(D, 0.1);
+      const E = { x: el.x + g * off * 160, y: el.y - off * 1100 }, Hh = { x: hp.x + g * off * 200, y: hp.y - off * 1500 }, Sx = T(D, 0.1);
       return tube(sh, E, 40, 32, Sx.sleeve, 3) + Array.from({ length: 5 }, (_, i) => { const u = 0.25 + i * 0.15, x = lerp(sh.x, E.x, u), y = lerp(sh.y, E.y, u); return `<path d="M${n(x - 30)},${n(y + g * 6)} q30,${n(16)} 60,${n(-4)}" stroke="${Sx.sleeveS}" stroke-width="4" fill="none"/>`; }).join("") +
         `<path d="M${n(sh.x + g * 34)},${n(sh.y)} L${n(E.x + g * 30)},${n(E.y)}" stroke="${D.moon}" stroke-width="3" opacity="0.4"/>` +
-        drudeHand(Hh.x, Hh.y, 8.8, { rot, arm: E, flex: fl, press: sink, sleeve: 0.34, bow: g * 3, rim: -g, spread: 1.15 });
+        drudeHand(Hh.x, Hh.y, 8.8, { rot, arm: E, flex: fl, press: sink * clamp((hands - 0.75) / 0.25), sleeve: 0.34, bow: g * 3, rim: -g, spread: 1.15 });
     };
-    s += `<g opacity="${op(Math.min(1, hands * 1.5))}">` + arm({ x: 380, y: -160 }, { x: 150, y: 700 }, HL, 22, -1) + arm({ x: 700, y: -160 }, { x: 930, y: 680 }, HR, -20, 1) + `</g>`;
+    s += `<g>` + arm({ x: 380, y: -160 }, { x: 150, y: 700 }, HL, 22, -1) + arm({ x: 700, y: -160 }, { x: 930, y: 680 }, HR, -20, 1) + `</g>`;
   }
   // her hair: one heavy dark curtain over the top, breaking into strands at its hem; one strand slides onto Anni's cheek
   if (hair > 0.01) {
@@ -582,7 +582,7 @@ export function face(t = 0, o = {}) {
   const talk = (o.whisper || 0) > 0.05 ? (0.25 + 0.35 * Math.abs(Math.sin(t * 9))) * o.whisper : 0;
   s += `<g transform="translate(540,${n(960 + br * 0.2)}) scale(30)">${anniHead({ lying: 1, eyes: eyes < 0.1 ? 0 : lerp(0.3, 1, eyes), squeeze: eyes < 0.1 ? 1 : 0, shock: eyes * (1 - calm), look: o.look ?? 0.1, lookY: o.lookY ?? -1, mouth: mk, talk, tremble: o.tremble ?? 0.6, worry: 1 - calm, tear: o.tear ?? 0, t }, AH)}</g>`;
   if ((o.strand || 0) > 0) s += locks({ x0: 600, x1: 600, y0: -60, len: 700, cnt: 1, seed: 8, t, sway: 0.2, col: HAIR_D, colL: "#5c5866", w0: 40, w1: 4, wave: 0.6, ink: 1, slide: { i: 0, u: clamp(o.strand), x: 330, y: 1080 } });
-  if ((o.hairOn || 0) > 0) { const v = clamp(o.hairOn); s += [[700, -60, 640, 560, 420, 900, 300, 1240], [760, -60, 720, 600, 520, 980, 380, 1320], [620, -60, 560, 500, 360, 760, 200, 1080], [820, -60, 820, 640, 640, 1060, 560, 1420], [560, -60, 480, 460, 300, 700, 120, 960], [880, -60, 900, 700, 760, 1120, 700, 1500]].map(([x0, y0, a, b, c, d, x1, y1], i) => { const e = { x: lerp(x0, x1, v), y: lerp(y0, y1, v) }; return `<path d="M${x0},${y0} C${n(lerp(x0, a, v))},${n(lerp(y0, b, v))} ${n(lerp(x0, c, v))},${n(lerp(y0, d, v))} ${pt(e)}" stroke="#000" stroke-width="${10 + i % 3 * 4}" fill="none" opacity="0.3" transform="translate(8,10)" filter="url(#dblur2)"/><path d="M${x0},${y0} C${n(lerp(x0, a, v))},${n(lerp(y0, b, v))} ${n(lerp(x0, c, v))},${n(lerp(y0, d, v))} ${pt(e)}" stroke="${i % 3 ? HAIR_D : "#3a3644"}" stroke-width="${8 + i % 3 * 4}" fill="none" stroke-linecap="round"/>`; }).join(""); }
+  if ((o.hairOn || 0) > 0) { const v = clamp(o.hairOn); s += [[620, -60, 600, 500, 530, 860, 560, 1320], [700, -60, 660, 520, 560, 900, 500, 1260], [460, -60, 380, 500, 270, 860, 240, 1180], [820, -60, 860, 600, 830, 980, 860, 1420], [400, -60, 320, 460, 230, 760, 160, 1060], [900, -60, 930, 700, 860, 1100, 820, 1500]].map(([x0, y0, a, b, c, d, x1, y1], i) => { const e = { x: lerp(x0, x1, v), y: lerp(y0, y1, v) }; return `<path d="M${x0},${y0} C${n(lerp(x0, a, v))},${n(lerp(y0, b, v))} ${n(lerp(x0, c, v))},${n(lerp(y0, d, v))} ${pt(e)}" stroke="#000" stroke-width="${10 + i % 3 * 4}" fill="none" opacity="0.3" transform="translate(8,10)" filter="url(#dblur2)"/><path d="M${x0},${y0} C${n(lerp(x0, a, v))},${n(lerp(y0, b, v))} ${n(lerp(x0, c, v))},${n(lerp(y0, d, v))} ${pt(e)}" stroke="${i % 3 ? HAIR_D : "#3a3644"}" stroke-width="${8 + i % 3 * 4}" fill="none" stroke-linecap="round"/>`; }).join(""); }
   if (shadow > 0) s += `<path d="M-100,-100 L1180,-100 L1180,${n(lerp(-100, 700, shadow))} Q540,${n(lerp(-100, 960, shadow))} -100,${n(lerp(-100, 700, shadow))} Z" fill="#05050a" opacity="${op(0.82 * shadow)}" filter="url(#dblur)"/>`;
   if ((o.breath || 0) > 0) s += `<g ${SCR}>${[0, 1, 2].map((i) => cut(540 + jit(i, 30), 1240 - i * 50 - ((t * 60) % 50), 60 + i * 30, 30 + i * 12, 300 + i, "#c8d8ff", `opacity="${op(0.12 * o.breath)}"`)).join("")}</g>`;
   s += `<g ${SCR}><path d="M1200,-100 L1200,2100 L400,2100 L-100,600 L200,-100 Z" fill="url(#dbeam)" opacity="${op(0.45 * (night > 0.3 ? 1 : 0))}"/></g>`;
@@ -592,7 +592,7 @@ export function face(t = 0, o = {}) {
 
 // ---------------------------------------------------------------- CLOSE: what Anni sees above her
 export function eyesAbove(t = 0, o = {}) {
-  const near = clamp(o.near ?? 0.5), push = clamp(o.push ?? 0), cam = { x: 540, y: 880, z: 1 + push * 0.14 }, k = lerp(16, 26, near), blink = clamp(o.blink || 0);
+  const near = clamp(o.near ?? 0.5), push = clamp(o.push ?? 0), cam = { x: 540, y: 880, z: 1 + push * 0.14 }, k = lerp(19, 33, near), blink = clamp(o.blink || 0);
   let s = full("#07080e");
   s += Array.from({ length: 12 }, (_, i) => `<path d="M${-200 + i * 130},-200 L${-120 + i * 130},2200" stroke="#0e1220" stroke-width="4"/>`).join("") + `<path d="M-200,240 L1300,300 L1300,400 L-200,340 Z" fill="#0c0f1a"/>`;
   const hx = 540, hy = 880;
@@ -624,12 +624,12 @@ export function eyesAbove(t = 0, o = {}) {
     s += `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#c4c8be"/><g clip-path="url(#${id})"><circle cx="${n(ex)}" cy="${n(ey)}" r="${n(r * 0.66)}" fill="#b9a878"/><circle cx="${n(ex)}" cy="${n(ey)}" r="${n(r * 0.66)}" fill="none" stroke="#3a3020" stroke-width="${n(r * 0.12)}"/>` +
       Array.from({ length: 12 }, (_, j) => { const a = j / 12 * TAU; return `<path d="M${n(ex + Math.cos(a) * r * 0.12)},${n(ey + Math.sin(a) * r * 0.12)} L${n(ex + Math.cos(a) * r * 0.56)},${n(ey + Math.sin(a) * r * 0.56)}" stroke="#8a7a50" stroke-width="${n(r * 0.04)}"/>`; }).join("") +
       `<circle cx="${n(ex)}" cy="${n(ey)}" r="${n(r * 0.09)}" fill="#000"/><circle cx="${n(ex + r * 0.22)}" cy="${n(ey - r * 0.24)}" r="${n(r * 0.06)}" fill="#fff"/><path d="M${n(ex - r)},${n(ey - h * 0.6)} Q${n(ex)},${n(ey - h * 1.3)} ${n(ex + r)},${n(ey - h * 0.6)}" stroke="#000" stroke-width="${n(h * 0.5)}" fill="none" opacity="0.5"/></g>` +
-      `<path d="M${n(ex - r)},${n(ey)} C${n(ex - r * 0.6)},${n(ey - h * 1.2)} ${n(ex + r * 0.6)},${n(ey - h * 1.2)} ${n(ex + r)},${n(ey)}" stroke="#000" stroke-width="${n(k * 0.35)}" fill="none"/>`;
+      `<path d="M${n(ex - r)},${n(ey)} C${n(ex - r * 0.6)},${n(ey - h * 1.2)} ${n(ex + r * 0.6)},${n(ey - h * 1.2)} ${n(ex + r)},${n(ey)}" stroke="#000" stroke-width="${n(k * 0.35)}" fill="none"/>` + `<path d="M${n(ex - r * 0.8)},${n(ey - h * 0.95)} C${n(ex - r * 0.4)},${n(ey - h * 1.35)} ${n(ex + r * 0.5)},${n(ey - h * 1.35)} ${n(ex + r * 0.95)},${n(ey - h * 0.7)}" stroke="#9aa6c0" stroke-width="${n(k * 0.22)}" fill="none" opacity="0.7" stroke-linecap="round"/>`;
   });
   // two curtains of hair over the sides of the face, a few strands across the brow
-  s += locks({ x0: hx - k * 12.4, x1: hx - k * 7.4, y0: hy - k * 16, len: k * 36, cnt: 8, seed: 81, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: 0.02, wave: 0.35 });
-  s += locks({ x0: hx + k * 7.8, x1: hx + k * 12.4, y0: hy - k * 16, len: k * 36, cnt: 8, seed: 87, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: -0.02, wave: 0.35 });
-  s += strands({ x0: hx - k * 5, x1: hx + k * 3, y0: hy - k * 15, len: k * 13, cnt: 8, seed: 71, t, sway: 0.2, col: "#08070c", w: k * 0.35 });
+  s += locks({ x0: hx - k * 14.2, x1: hx - k * 10, y0: hy - k * 16, len: k * 36, cnt: 8, seed: 81, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: 0.02, wave: 0.35 });
+  s += locks({ x0: hx + k * 10, x1: hx + k * 14.2, y0: hy - k * 16, len: k * 36, cnt: 8, seed: 87, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: -0.02, wave: 0.35 });
+  s += strands({ x0: hx - k * 3, x1: hx + k * 3, y0: hy - k * 15, len: k * 10.5, cnt: 8, seed: 71, t, sway: 0.2, col: "#08070c", w: k * 0.35 });
   return { svg: frame(cam, s), faces: [camPt(cam, { x: hx, y: hy, r: k * 12 })] };
 }
 
@@ -765,18 +765,18 @@ function doorPanel(x, y, w, h, night, t, o = {}) {
 }
 // pale blue-white paint brushed over the star in rows (paint 0..1 = rows done); the grooves still show a little
 function paintPatch(x, y, r, paint, night, t) {
-  const cols = 7, c = tone(D.paint, night), cS = tone(D.paintS, night), cw = 2 * r / cols, id = uid("pp");
-  let s = "", reach = x - r;
+  const cols = 7, c = mix(tone(D.paint, night), "#3e4660", 0.5 * night), cS = tone(D.paintS, night), cw = 2 * r / cols, id = uid("pp");
+  let s = "", clip = "";
   for (let i = 0; i < cols; i++) {
     const u = clamp(paint * cols - i); if (u <= 0) break;
-    const xx = x - r + (i + 0.5) * cw, y0 = y - r + jit(i * 3, cw * 0.3), y1 = lerp(y0, y + r + jit(i * 5, cw * 0.4), u);
-    reach = xx + cw / 2;
+    const up = i % 2 === 1, yt = y - r + jit(i * 3, cw * 0.3), yb = y + r + jit(i * 5, cw * 0.4), xx = x - r + (i + 0.5) * cw, y0 = up ? yb : yt, y1 = lerp(y0, up ? yt : yb, u);
+    clip += `<rect x="${n(xx - cw * 0.65)}" y="${n(Math.min(y0, y1) - cw * 0.3)}" width="${n(cw * 1.3)}" height="${n(Math.abs(y1 - y0) + cw * 0.6)}"/>`;
     s += `<path d="M${n(xx)},${n(y0)} L${n(xx + jit(i, 3))},${n(y1)}" stroke="${c}" stroke-width="${n(cw * 1.2)}" stroke-linecap="round" opacity="0.95"/>`;
     s += [0.25, 0.5, 0.78].map((v, j) => `<path d="M${n(xx + (v - 0.5) * cw)},${n(y0 + 8)} L${n(xx + (v - 0.5) * cw + jit(i * 7 + j, 2))},${n(y1 - 8)}" stroke="${cS}" stroke-width="1.6" opacity="0.5"/>`).join("");
     if (hash(i * 13) > 0.4) { const ty = lerp(y0, y1, 0.3 + hash(i * 17) * 0.4); s += `<path d="M${n(xx - cw * 0.3)},${n(ty)} l${n(cw * 0.5)},${n(cw * 0.6)}" stroke="${tone("#9a6234", night)}" stroke-width="${n(cw * 0.18)}" opacity="0.45" stroke-linecap="round"/>`; }
-    if (u >= 1 && hash(i * 19) > 0.35) { const dl = cw * (0.6 + hash(i * 23) * 1.4); s += `<path d="M${n(xx + jit(i * 29, cw * 0.3))},${n(y1)} l0,${n(dl)}" stroke="${c}" stroke-width="${n(cw * 0.14)}" stroke-linecap="round"/><circle cx="${n(xx + jit(i * 29, cw * 0.3))}" cy="${n(y1 + dl)}" r="${n(cw * 0.12)}" fill="${c}"/>`; }
+    if (u >= 1 && hash(i * 19) > 0.35) { const dl = cw * (0.6 + hash(i * 23) * 1.4), y1 = yb; s += `<path d="M${n(xx + jit(i * 29, cw * 0.3))},${n(y1)} l0,${n(dl)}" stroke="${c}" stroke-width="${n(cw * 0.14)}" stroke-linecap="round"/><circle cx="${n(xx + jit(i * 29, cw * 0.3))}" cy="${n(y1 + dl)}" r="${n(cw * 0.12)}" fill="${c}"/>`; }
   }
-  if (paint > 0.15) s += `<clipPath id="${id}"><rect x="${n(x - r - cw)}" y="${n(y - r - cw)}" width="${n(reach - x + r + cw)}" height="${n(2 * r + 2 * cw)}"/></clipPath><path d="${starPath(x, y, r / 1.35)}" fill="none" stroke="${cS}" stroke-width="${n(r * 0.07)}" opacity="0.38" clip-path="url(#${id})"/><path d="${starPath(x, y, r / 1.35)}" fill="none" stroke="#fff" stroke-width="${n(r * 0.02)}" opacity="0.4" transform="translate(3,3)" clip-path="url(#${id})"/>`;
+  if (clip) s += `<clipPath id="${id}">${clip}</clipPath><path d="${starPath(x, y, r / 1.35)}" fill="none" stroke="${cS}" stroke-width="${n(r * 0.07)}" opacity="${op(0.38 * (1 - 0.6 * night))}" clip-path="url(#${id})"/><path d="${starPath(x, y, r / 1.35)}" fill="none" stroke="#fff" stroke-width="${n(r * 0.02)}" opacity="0.4" transform="translate(3,3)" clip-path="url(#${id})"/>`;
   return s;
 }
 // ---------------------------------------------------------------- CLOSE SET: the door (star, paint, keyhole)
@@ -801,16 +801,16 @@ export function door(t = 0, o = {}) {
   if (sm > 0) {
     let sk = "";
     for (let i = 0; i < 18; i++) {
-      const x0 = lx + jit(i, 6), y0 = ly + 60 + jit(i * 3, 10), reach = (180 + hash(i * 3) * 520) * sm, drop = (200 + hash(i * 7) * 900) * sm * sm;
+      const x0 = lx + jit(i, 6), y0 = ly + 60 + jit(i * 3, 10), reach = (180 + hash(i * 3) * 520) * sm, drop = (120 + hash(i * 7) * 520) * sm * sm;
       const x3 = x0 - reach * (0.4 + hash(i * 5) * 0.8) + Math.sin(t * 0.9 + i) * 20, y3 = y0 + drop, cl = (hash(i * 11) > 0.5 ? 1 : -1) * (18 + hash(i) * 22);
       const dpath = `M${n(x0)},${n(y0)} C${n(x0 - reach * 0.35)},${n(y0 - 30 + Math.sin(t + i) * 12)} ${n(x3 + reach * 0.2)},${n(lerp(y0, y3, 0.35))} ${n(x3)},${n(y3)} q${n(cl)},${n(cl * 0.4)} ${n(cl * 0.2)},${n(Math.abs(cl))}`;
-      sk += `<path d="${dpath}" stroke="${i % 4 ? "#060509" : "#16141c"}" stroke-width="${n(lerp(5, 2, hash(i * 5)))}" fill="none" stroke-linecap="round" opacity="${op(0.95 - (i % 5) * 0.06)}"/>`;
+      sk += `<path d="${dpath}" stroke="#1c1a26" stroke-width="${n(lerp(9, 4, hash(i * 5)))}" fill="none" stroke-linecap="round" opacity="${op(0.5 - (i % 5) * 0.05)}" filter="url(#dblur2)"/><path d="${dpath}" stroke="${i % 4 ? "#0a090e" : "#2a2834"}" stroke-width="${n(lerp(3, 1.2, hash(i * 5)))}" fill="none" stroke-linecap="round" stroke-dasharray="${n(reach * 1.2)} 4000" opacity="0.85"/><path d="${dpath}" stroke="#8a96b8" stroke-width="1" fill="none" stroke-dasharray="${n(reach * 0.7)} 4000" opacity="0.45" transform="translate(-2,-2)"/>`;
     }
     dd += sk + `<circle cx="${n(lx + 4)}" cy="${n(ly + 48)}" r="5" fill="#e8b860"/><circle cx="${n(lx + 4)}" cy="${n(ly + 48)}" r="2" fill="#2a1a08"/>`;
   }
   // Anni's hand with the brush (painting)
   if ((o.brush || 0) > 0) {
-    const col = Math.min(6, Math.floor(paint * 7)), u = clamp(paint * 7 - col), R = r * 1.35, bx = sx - R + (col + 0.5) * (2 * R / 7), yy = lerp(sy - R, sy + R, u), AC = T(ANNI, night);
+    const col = Math.min(6, Math.floor(paint * 7)), u = clamp(paint * 7 - col), R = r * 1.35, bx = sx - R + (col + 0.5) * (2 * R / 7), yy = col % 2 ? lerp(sy + R, sy - R, u) : lerp(sy - R, sy + R, u), AC = T(ANNI, night);
     dd += `<g transform="translate(${n(bx)},${n(yy)}) rotate(-35)"><rect x="-9" y="-6" width="18" height="70" rx="3" fill="#bdbdb5" ${ik(2)}/><path d="M-12,-6 L-14,-40 Q0,-48 14,-40 L12,-6 Z" fill="${D.paint}" ${ik(2)}/><rect x="-7" y="64" width="14" height="130" rx="6" fill="#a86a32" ${ik(2)}/>` +
       `<path d="M-40,120 Q-46,90 -22,78 Q10,70 30,90 Q44,110 30,140 L60,320 L-30,320 L-40,150 Z" fill="${AC.skin}" ${ik(2.4)}/>` + [0, 1, 2].map((i) => `<path d="M${-22 + i * 16},86 q4,-24 12,-26" stroke="${INK}" stroke-width="2" fill="none"/>`).join("") + `<path d="M-46,260 L70,250 L80,360 L-50,370 Z" fill="${AC.cardi}" ${ik(2.4)}/>` + Array.from({ length: 6 }, (_, i) => `<path d="M${-40 + i * 20},265 l2,90" stroke="${AC.cardiS}" stroke-width="3"/>`).join("") + `</g>`;
   }
@@ -932,13 +932,38 @@ export function kitchen(t = 0, o = {}) {
   s += `<path d="M260,1300 Q330,1240 400,1300 Q330,1330 260,1300 Z" fill="#c88a42" ${ik(2)}/>` + [0, 1, 2].map((i) => `<path d="M${290 + i * 30},1290 l14,-16" stroke="#8a5a20" stroke-width="3"/>`).join("");
   s += `<path d="M470,1250 q-30,-50 20,-60 q30,-6 40,30 q10,-36 40,-30 q50,10 20,60 q-30,30 -60,8 q-30,22 -60,-8 Z" fill="none" stroke="#a8642a" stroke-width="16" stroke-linecap="round"/>` + Array.from({ length: 8 }, (_, i) => `<circle cx="${480 + hash(i) * 120}" cy="${1200 + hash(i * 3) * 50}" r="3" fill="#f4f0e6"/>`).join("");
   s += `<path d="M640,1180 L700,1180 L706,1290 L634,1290 Z" fill="#f2b84a" opacity="0.9" ${ik(2)}/><rect x="632" y="1166" width="76" height="20" rx="4" fill="#e8dcc0" ${ik(2)}/><path d="M690,1150 L700,1236" stroke="#a86a32" stroke-width="8"/><path d="M646,1200 l0,60" stroke="#fff6d0" stroke-width="5" opacity="0.6"/>`;
-  s += `<path d="M770,1160 Q760,1100 800,1090 L860,1090 Q900,1100 890,1160 L880,1290 L780,1290 Z" fill="#3e6a96" ${ik(2)}/>` + Array.from({ length: 12 }, (_, i) => `<circle cx="${790 + hash(i * 3) * 80}" cy="${1120 + hash(i * 7) * 150}" r="5" fill="#f4f0e6"/>`).join("") + `<path d="M890,1140 q40,10 30,70 q-6,20 -30,30" stroke="#3e6a96" stroke-width="14" fill="none"/><path d="M772,1150 l-40,-30" stroke="#3e6a96" stroke-width="14" stroke-linecap="round"/>`;
   const st = clamp(o.steam ?? 1);
   s += [180, 940].map((cx, i) => `<path d="M${cx - 34},1290 L${cx + 34},1290 L${cx + 28},1350 Q${cx},1360 ${cx - 28},1350 Z" fill="#f1ece2" ${ik(2)}/><path d="M${cx - 32},1302 L${cx + 32},1302" stroke="${D.check}" stroke-width="5"/>` + [0, 1].map((j) => `<path d="M${cx - 10 + j * 18},1280 q${n(10 * Math.sin(t * 1.3 + j + i))},-30 0,-60 q${n(-10 * Math.sin(t * 1.3 + j + i))},-30 0,-60" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="${op(0.4 * st)}"/>`).join("")).join("");
   s += `<g ${SCR}>${lightBlobs(570, 1100, [520, 320], "#fff0c8", [0.07, 0.08], 41)}</g>`;
   return { svg: frame(cam, s), faces };
 }
 
+// ---------------------------------------------------------------- INSERT: Grandma's hand settles over Anni's hand on the breakfast cloth
+// cover 0..1 (0 = Grandma's hand above, out of frame; 1 = resting on Anni's), t for the breath of the light
+export function handsInsert(t = 0, o = {}) {
+  const cv = clamp(o.cover ?? 1), cam = { x: 540, y: 960, z: 1 + cv * 0.06 }, AC = ANNI, OC = OMA;
+  const gb = uid("gb");
+  let s = `<defs><pattern id="${gb}" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)"><rect width="120" height="120" fill="#f4f0e6"/><rect width="60" height="120" fill="#3f6c9c" opacity="0.5"/><rect width="120" height="60" fill="#3f6c9c" opacity="0.5"/></pattern></defs>` + full("#f4f0e6") + `<rect x="-300" y="-300" width="1700" height="2600" fill="url(#${gb})"/>`;
+  s += Array.from({ length: 7 }, (_, i) => `<path d="M${-100 + i * 200},-100 q${n(jit(i, 60))},1000 ${n(jit(i * 3, 80))},2200" stroke="#2c5078" stroke-width="5" fill="none" opacity="0.18"/>`).join("");
+  // the bread board edge and a cup at the top, out of focus
+  s += `<g filter="url(#dblur)" opacity="0.85"><path d="M-60,140 L520,90 L560,300 L-60,360 Z" fill="#b07a44"/><ellipse cx="840" cy="230" rx="120" ry="46" fill="#f1ece2"/><path d="M720,230 L740,400 Q840,440 940,400 L960,230 Z" fill="#f1ece2"/><path d="M724,280 L956,280" stroke="${D.check}" stroke-width="14"/></g>`;
+  // Anni's small hand flat on the cloth, a yellow cardigan cuff from the bottom right
+  const ah = (x, y) => `<g transform="translate(${x},${y}) rotate(-28) scale(9)">` + `<path d="M-9,140 L-7,8 Q-8,0 0,-1 Q8,0 7,8 L9,140 Z" fill="${AC.cardi}" ${ik(0.5)}/>` + Array.from({ length: 5 }, (_, i) => `<path d="M${n(-6.4 + i * 3.1)},${n(8 + (i % 4 ? 0 : 1))} l${n(-0.4 + i * 0.2)},-1.6" stroke="${AC.cardiS}" stroke-width="0.5"/>`).join("") +
+    `<path d="M-6,-1 Q-7.4,-9 -6.6,-15 Q-6,-17.6 -4.6,-15 L-4.2,-11 Q-3,-21 -1.4,-21 Q0.2,-21 0,-12 Q1.2,-22 3,-21.6 Q4.6,-21 3.6,-11.4 Q5.6,-18 7,-16.6 Q8,-15 6.6,-9 Q9.6,-12 10.6,-10.4 Q11,-8.6 7.4,-4 Q6,0 2,0.4 Q-3,1 -6,-1 Z" fill="${AC.skin}" ${ik(0.45)}/>` +
+    `<path d="M-4.2,-11 l0.2,5 M0,-12 l0,6 M3.6,-11.4 l-0.4,5.6" stroke="${AC.skinS}" stroke-width="0.4" fill="none"/>` + [[-5.6, -15.6], [-1.4, -20], [2.6, -20.4], [6.4, -15.8]].map(([nx, ny]) => `<ellipse cx="${nx}" cy="${ny}" rx="0.7" ry="0.9" fill="#fbe8dc"/>`).join("") + `</g>`;
+  s += `<ellipse cx="560" cy="1130" rx="220" ry="70" fill="#000" opacity="0.12" filter="url(#dblur)"/>` + ah(600, 1240);
+  // Grandma's old hand comes down over it from the top left: green Janker sleeve with the red trim, veins, a thin gold ring
+  const ec = cv * cv * (3 - 2 * cv), off = 1 - ec, ox = -260 * off, oy = -900 * off;
+  s += `<ellipse cx="${n(540 + ox * 0.4)}" cy="${n(1080 + oy * 0.2)}" rx="${n(150 + off * 120)}" ry="${n(60 + off * 30)}" fill="#000" opacity="${op(0.22 * ec)}" filter="url(#dblur)"/>`;
+  s += `<g transform="translate(${n(458 + ox)},${n(1123 + oy)}) rotate(135) scale(10.5)">` +
+    `<path d="M-10,140 L-8,10 Q-9,1 0,0 Q9,1 8,10 L10,140 Z" fill="${OC.jank}" ${ik(0.5)}/><path d="M-8.4,12 Q0,9 8.4,12" stroke="${OC.trim}" stroke-width="1.4" fill="none"/><path d="M-8.6,15 Q0,12 8.6,15" stroke="${OC.jankS}" stroke-width="0.7" fill="none"/>` +
+    `<path d="M-6.8,1 Q-8.4,-8 -7.6,-15 Q-7,-18.4 -5.2,-15.6 L-4.8,-12 Q-3.6,-23 -1.6,-23 Q0.4,-23 0.2,-13 Q1.4,-24 3.4,-23.6 Q5.4,-23 4.2,-12.6 Q6.4,-19.6 8,-18 Q9.2,-16.4 7.6,-10 Q11,-13 12.2,-11.2 Q12.6,-9.2 8.4,-4.2 Q6.8,0.6 2.4,1.2 Q-3.6,1.8 -6.8,1 Z" fill="${OC.skin}" ${ik(0.45)}/>` +
+    `<path d="M-2,-4 q1,-4 -0.4,-8 M2,-4 q0.8,-4 1.6,-7.6 M-4.6,-3 q-0.6,-3 -0.2,-6" stroke="#9aa0c8" stroke-width="0.45" fill="none" opacity="0.7"/>` +
+    [[-4.8, -12], [-1.4, -14.6], [2.6, -14.4], [6.4, -11]].map(([kx, ky]) => `<path d="M${kx - 1},${ky} q1,-0.8 2,0 M${kx - 0.8},${ky + 1.2} q0.8,-0.5 1.6,0" stroke="${OC.skinS}" stroke-width="0.35" fill="none"/>`).join("") +
+    `<path d="M-0.6,-16.4 L2.2,-16.6" stroke="#d8b860" stroke-width="1.1" stroke-linecap="round"/>` + [[-6.2, -15.4], [-1.6, -21.8], [3, -22.2], [7.2, -16.4]].map(([nx, ny]) => `<ellipse cx="${nx}" cy="${ny}" rx="0.8" ry="1" fill="#f6e4d6"/>`).join("") + `</g>`;
+  s += `<g ${SCR}>${lightBlobs(620, 900, [520, 360], "#fff0c8", [0.07, 0.09], 61)}</g>`;
+  return { svg: frame(cam, s), faces: [] };
+}
 // ---------------------------------------------------------------- INSIDE: the hall and the front door
 export function frontDoor(t = 0, o = {}) {
   const cam = o.cam || { x: 540, y: 1000, z: 1 }, kn = clamp(o.knock || 0), open = clamp(o.open || 0);
@@ -958,10 +983,10 @@ export function frontDoor(t = 0, o = {}) {
   const w = (dx1 - dx0) * (1 - open * 0.82), sk = open * 40;
   let dd = `<path d="M${dx0},${dy0} L${dx0 + w},${dy0 - sk} L${dx0 + w},${dy1 + sk} L${dx0},${dy1} Z" fill="#8a5a30" ${ik(3)}/>`;
   const idd = uid("dd"); dd = `<clipPath id="${idd}"><path d="M${dx0},${dy0} L${dx0 + w},${dy0 - sk} L${dx0 + w},${dy1 + sk} L${dx0},${dy1} Z"/></clipPath>` + dd + `<g clip-path="url(#${idd})">` + Array.from({ length: 22 }, (_, i) => `<path d="M${dx0 - 400},${dy0 + i * 80} L${dx0 + 600},${dy0 + i * 80 - 500}" stroke="#6e4220" stroke-width="6"/><path d="M${dx0 + 600},${dy0 + i * 80 - 400} L${dx0 - 400},${dy0 + i * 80 - 900}" stroke="#a46a3a" stroke-width="3" opacity="0.5"/>`).join("") + `</g>`;
-  if (open < 0.5) {
+  {
     dd += rect(dx0 + w * 0.3, dy0 + 120, w * 0.4, 200, "#fff0c8", ik(2.4)) + [0.43, 0.57].map((u) => `<path d="M${n(dx0 + w * u)},${dy0 + 120} l0,200" stroke="#2a2a2e" stroke-width="8"/>`).join("") + `<path d="M${n(dx0 + w * 0.3)},${dy0 + 220} l${n(w * 0.4)},0" stroke="#2a2a2e" stroke-width="8"/>`;
     dd += `<path d="M${dx0},${dy0 + 200} l${n(w * 0.45)},0 M${dx0},${dy1 - 200} l${n(w * 0.45)},0" stroke="#2a2a2e" stroke-width="22" stroke-linecap="round"/>` + [0.1, 0.25, 0.4].map((u) => `<circle cx="${n(dx0 + w * u)}" cy="${dy0 + 200}" r="6" fill="#5a5a60"/><circle cx="${n(dx0 + w * u)}" cy="${dy1 - 200}" r="6" fill="#5a5a60"/>`).join("");
-    dd += `<rect x="${n(dx0 + w * 0.84)}" y="1040" width="34" height="120" rx="6" fill="#2a2a2e" ${ik(2)}/><path d="M${n(dx0 + w * 0.86)},1070 l-60,8" stroke="#2a2a2e" stroke-width="16" stroke-linecap="round"/>`;
+    dd += `<rect x="${n(dx0 + w * 0.84)}" y="1040" width="${n(34 * w / (dx1 - dx0))}" height="120" rx="6" fill="#2a2a2e" ${ik(2)}/><path d="M${n(dx0 + w * 0.86)},1070 l-60,8" stroke="#2a2a2e" stroke-width="16" stroke-linecap="round"/>`;
   }
   s += `<g transform="translate(${n(shake)},0)">${dd}</g>`;
   // holy water font (left), coat hooks with a jacket + a hat with a feather (right), boots, umbrella
@@ -1002,7 +1027,7 @@ export function modern(t = 0, o = {}) {
       `<rect x="694" y="930" width="34" height="140" rx="8" fill="#a8a8ae" ${ik(2)}/><path d="M711,970 l-80,0" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M711,970 l-80,0" stroke="#b8b8be" stroke-width="14" stroke-linecap="round"/><circle cx="711" cy="1036" r="9" fill="#1a1a20"/>` +
       `<path d="M711,1036 l0,30 l-10,10 l20,0 Z" fill="#d8b860" ${ik(1)}/><circle cx="711" cy="1092" r="14" fill="none" stroke="#c8c8d0" stroke-width="4"/><path d="M700,1100 l-30,40 l10,6 l26,-34 Z" fill="#9aa0a8" ${ik(1)}/>` +
       `<rect x="690" y="760" width="40" height="22" rx="4" fill="#9a9aa0" ${ik(1.4)}/><path d="M690,772 ${Array.from({ length: 7 }, (_, i) => `a8,6 0 1 ${i % 2} -16,${i % 2 ? 4 : -2}`).join(" ")}" stroke="#a8a8ae" stroke-width="4" fill="none"/>` + `</g>`;
-    s += `<path d="M280,1636 L800,1636 L800,1652 L280,1652 Z" fill="#ffb860" opacity="${op(0.7 + dawn * 0.3)}"/><g ${SCR}>${lightBlobs(540, 1680, [380, 200], "#ffb060", [0.08, 0.12], 81, 0.25)}</g>` + (o.feet ? `<path d="M420,1636 l64,0 l0,16 l-64,0 Z M574,1636 l64,0 l0,16 l-64,0 Z" fill="#050508"/><path d="M440,1652 L380,2400 L520,2400 L470,1652 Z M594,1652 L620,2400 L760,2400 L624,1652 Z" fill="#000" opacity="0.25"/>` : "");
+    s += `<path d="M280,1636 L800,1636 L800,1652 L280,1652 Z" fill="#ffb860" opacity="${op(0.7 + dawn * 0.3)}"/><g ${SCR}>${lightBlobs(540, 1680, [380, 200], "#ffb060", [0.08, 0.12], 81, 0.25)}</g>` + (o.feet ? `<path d="M414,1652 Q420,1630 452,1630 Q484,1630 490,1652 Z M570,1652 Q576,1632 606,1632 Q638,1632 644,1652 Z" fill="#050508"/><path d="M440,1652 L380,2400 L520,2400 L470,1652 Z M594,1652 L620,2400 L760,2400 L624,1652 Z" fill="#000" opacity="0.25"/>` : "");
     s += `<path d="M300,1720 L780,1720 L800,1800 L280,1800 Z" fill="${mix("#2a2a30", "#8a7a6a", dawn)}" ${ik(2)}/><path d="M360,1760 q40,-30 80,0 l-6,22 l-74,0 Z M480,1770 q40,-30 80,0 l-6,22 l-74,0 Z" fill="${mix("#1a1a22", "#3a5a8a", dawn)}" ${ik(1.4)}/><path d="M600,1756 q40,-26 76,0 l-4,20 l-72,0 Z" fill="${mix("#2a1a1a", "#a84a3a", dawn)}" ${ik(1.4)}/>`;
     s += rect(880, 760, 190, 22, mix("#3a2e24", "#8a6a4a", dawn), ik(2)) + [920, 1000, 1060].map((hx) => `<circle cx="${hx}" cy="790" r="9" fill="#1a1a20"/>`).join("");
     s += `<path d="M905,795 Q880,900 890,1220 L990,1230 Q1010,900 935,795 Z" fill="${mix("#1e2434", "#4a5a7a", dawn)}" ${ik(2)}/><path d="M985,795 Q1000,840 1040,1000 L1080,990 Q1050,860 1015,795 Z" fill="${mix("#3a2418", "#a8643a", dawn)}" ${ik(2)}/><path d="M1000,800 l20,90" stroke="${mix("#2a1a10", "#7a4a2a", dawn)}" stroke-width="4"/>`;

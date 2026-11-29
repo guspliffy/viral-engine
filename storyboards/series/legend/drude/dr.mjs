@@ -75,15 +75,17 @@ const SHOTS = [];
 const shot = (id, line, off, vig, fn, capPref) => SHOTS.push({ id, line, off, vig, fn, capPref });
 const NIGHT = 0.85, DAY = 0.4;
 const bgBlur = `<rect width="${W}" height="${H}" fill="#e8d4b4"/><g filter="url(#dblur)" opacity="0.7"><ellipse cx="200" cy="500" rx="260" ry="320" fill="#f2e4c8"/><ellipse cx="900" cy="1300" rx="300" ry="360" fill="#d8bc90"/><ellipse cx="880" cy="300" rx="200" ry="240" fill="#efdcb8"/></g>`;
+// a cold breath drifting in from above her cheek (screen blend, soft)
+const puff = (t, t0) => { const u = clamp((t - t0) / 1.3); if (u <= 0 || u >= 1) return ""; const a = Math.sin(u * Math.PI); return `<g style="mix-blend-mode:screen" filter="url(#dblur)">${[0, 1, 2].map((i) => `<ellipse cx="${n(lerp(900, 640, u) + i * 40)}" cy="${n(lerp(330, 800, u) + i * 30)}" rx="${n(90 + i * 40 + u * 60)}" ry="${n(40 + i * 16)}" fill="#c8d8ff" opacity="${(a * (0.22 - i * 0.05)).toFixed(3)}"/>`).join("")}</g>`; };
 const CAP_FACE = [300, 230, 380], CAP_CHEST = [400, 330, 260], CAP_DEF = [560, 480, 400, 330, 260];
 
 // 1 L01 FRAME 0
 shot("1", "L01", () => 0, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: lerp(0, 0.45, ease(k)), strand: clamp((x.t - 0.4) / 1.0), flex: 0.375 + 0.075 * Math.sin(Math.PI * 2 * 0.6 * x.t), eyes: 1, tear: lerp(0.2, 0.6, k) }); }, CAP_CHEST);
 // 2 L02 "In Bavaria ... Drude"
-shot("2", "L02", () => LN("L02").at, NIGHT, (u, x) => { const k = clamp(u / x.dur), b = tri(x.t, WD("L02", "drude") + 0.125, 0.125); return DR.eyesAbove(x.t, { near: lerp(0.3, 0.55, k), push: lerp(0, 0.3, k), blink: b }); });
+shot("2", "L02", () => LN("L02").at, NIGHT, (u, x) => { const k = clamp(u / x.dur), b = tri(x.t, WD("L02", "drude") + 0.125, 0.125); return DR.eyesAbove(x.t, { near: lerp(0.3, 0.55, k), push: lerp(0, 0.3, k), blink: b }); }, [250, 320, 180]);
 // 3 L02 "By day..." the neighbour from the nose down: honey cake, dirndl, the smile and the mole; her eyes stay in shadow (never her eyes before the gate)
 shot("3", "L02", () => WD("L02", "by") - 0.05, DAY, (u, x) => {
-  const k = clamp(u / x.dur), sm = lerp(1, 0.4, ease(clamp((x.t - (WD("L02", "know") - 0.1)) / 0.5))), kk = lerp(15, 16.5, ease(k)), hy = lerp(330, 300, ease(k));
+  const k = clamp(u / x.dur), sm = 1, kk = lerp(15, 16.5, ease(k)), hy = lerp(330, 300, ease(k));
   const b = DR.brandl(540, hy + 142 * kk, kk, { cake: 1, smile: sm, t: x.t, steam: 0.8, tilt: lerp(0, 3, ease(k)) });
   // the shade of the porch roof falls across her face just above the nose (soft diagonal edge); at "know" two pale glints show in it
   const ey = hy + 0.8 * 1.14 * kk, edge = hy + 5.2 * kk, gl = ease(clamp((x.t - WD("L02", "know")) / 0.4));
@@ -92,7 +94,7 @@ shot("3", "L02", () => WD("L02", "by") - 0.05, DAY, (u, x) => {
   return { svg: bgBlur + b.svg + shade + glints, faces: [{ x: 540, y: hy + 200, r: 170 }] };
 }, [1500, 1580, 1660]);
 // 4 L03
-shot("4", "L03", () => LN("L03").at, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, lookY: -1, tremble: 0.7, breath: 0.6, push: lerp(0, 0.5, clamp(u / x.dur)) }), CAP_FACE);
+shot("4", "L03", () => LN("L03").at, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, lookY: -1, tremble: 0.7, breath: 0.6 + 2.2 * tri(u, 2.4, 0.6), push: lerp(0, 0.5, clamp(u / x.dur)) }), CAP_FACE);
 // 5 L04 day farmhouse
 shot("5", "L04", () => LN("L04").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.farmhouse(x.t, { cam: { x: 540, y: lerp(1100, 1000, k), z: lerp(1.18, 1.0, k) }, anni: { pillow: 1, mouth: "smile", look: 0.4, lookY: -0.8, x: 330, y: 1840, k: 6.6, breathe: x.t * 0.25 }, oma: { dir: 1, smile: 1, reach: tr([[0, 0], [x.dur * 0.5, 0.6], [x.dur, 0.3]], u) } }); });
 // 6 L05 day bedroom, push to the door
@@ -100,7 +102,7 @@ shot("6", "L05", () => LN("L05").at, DAY, (u, x) => { const k = ease(clamp(u / x
 // 7 L05 "strange star"
 shot("7", "L05", () => WD("L05", "strange") - 0.05, DAY, (u, x) => DR.door(x.t, { night: 0, paint: 0, star: 1, look: 0, cam: { x: 540, y: 620, z: lerp(1.05, 1.2, ease(clamp(u / x.dur))) } }));
 // 8 L06 she paints it over
-shot("8", "L06", () => LN("L06").at, DAY, (u, x) => DR.door(x.t, { night: 0, paint: clamp((x.t - LN("L06").at) / LN("L06").len), brush: 1, cam: { x: 540, y: 640, z: 1.0 } }));
+shot("8", "L06", () => LN("L06").at, DAY, (u, x) => DR.door(x.t, { night: 0, paint: clamp((x.t - WD("L06", "so")) / Math.max(0.5, LN("L06").end - WD("L06", "so"))), brush: 1, cam: { x: 540, y: 640, z: 1.0 } }));
 // 9 L07 gate
 shot("9", "L07", () => LN("L07").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.gate(x.t, { brandl: { smile: 1, cake: 1, breathe: x.t * 0.25, steam: 0.8 }, anni: { mouth: "smile", look: -0.6 }, cam: { x: 540, y: lerp(1000, 1080, k), z: lerp(1.0, 1.12, k) } }); });
 // 10 L08 close Brandl
@@ -108,13 +110,13 @@ shot("10", "L08", () => LN("L08").at - 0.05, DAY, (u, x) => { const k = clamp(u 
 // 11 L09 night door, the click
 shot("11", "L09", () => LN("L09").at - 0.05, NIGHT, (u, x) => { const tc = WD("L09", "clicked"), ts = WD("L09", "keyhole"); return DR.door(x.t, { night: 1, paint: 1, smoke: clamp((x.t - ts) / Math.max(0.5, x.s.end - ts)) * 0.8, click: pulse(x.t, tc, 0.2), cam: { x: 760, y: 1150, z: 1.25 } }); });
 // 12 L10 half asleep, eyes open at "Not hers"
-shot("12", "L10", () => LN("L10").at - 0.05, NIGHT, (u, x) => { const tn = WD("L10", "not"); return DR.face(x.t, { eyes: lerp(0.15, 1, ease(clamp((x.t - tn) / 0.15))), shadow: lerp(0, 0.8, clamp((x.t - LN("L10").at) / LN("L10").len)), breath: 0, look: 0.6 }); }, CAP_FACE);
+shot("12", "L10", () => LN("L10").at - 0.05, NIGHT, (u, x) => { const tn = WD("L10", "not"), r = DR.face(x.t, { eyes: lerp(0.15, 1, ease(clamp((x.t - tn) / 0.15))), shadow: lerp(0, 0.8, clamp((x.t - LN("L10").at) / LN("L10").len)), breath: 0, look: 0.6 }); return { ...r, svg: r.svg + puff(x.t, WD("L10", "breath") - 0.1) }; }, CAP_FACE);
 // 13 L11 "Then the weight."
 shot("13", "L11", () => LN("L11").at - 0.05, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: 0.2, strand: 1, sink: ease(clamp(u / Math.max(0.5, x.dur))), hands: clamp(u / 0.6), hair: 0.8, flex: lerp(0.3, 0.6, k) }); }, CAP_CHEST);
 // 14 L11 "She couldn't move..."
 shot("14", "L11", () => WD("L11", "she") - 0.05, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.face(x.t, { eyes: 1, tremble: 1, tear: k, hairOn: 0.4, push: lerp(0, 0.4, k) }); }, CAP_FACE);
 // 15 L12 breakfast
-shot("15", "L12", () => LN("L12").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.kitchen(x.t, { oma: { cup: 1, stern: 0.5 }, anni: { worry: 1, mouth: "worry", look: -0.3, lookY: 0.6 }, steam: 1, cam: { x: 540, y: lerp(1150, 1200, k), z: lerp(0.95, 1.05, k) } }); });
+shot("15", "L12", () => LN("L12").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.kitchen(x.t, { oma: { stern: 0.5, look: 0.9 * ease(clamp((u - x.dur + 0.7) / 0.4)) }, anni: { worry: 1, mouth: "worry", look: -0.3, lookY: 0.6 }, steam: 1, cam: { x: 540, y: lerp(1150, 1200, k), z: lerp(0.95, 1.05, k) } }); });
 // 16 L12 "Grandma just looked at the door."
 shot("16", "L12", () => WD("L12", "grandma") - 0.05, DAY, (u, x) => DR.door(x.t, { night: 0, paint: 1, look: clamp(u / Math.max(0.5, x.dur - 0.2)), cam: { x: 540, y: 640, z: 1.05 } }));
 // 17 L13 close Grandma
@@ -122,29 +124,31 @@ shot("17", "L13", () => LN("L13").at, DAY, (u, x) => DR.kitchen(x.t, { oma: { st
 // 18 L14 two-shot, the reach
 shot("18", "L14", () => LN("L14").at, DAY, (u, x) => { const k = clamp(u / x.dur); return DR.kitchen(x.t, { oma: { reach: ease(k), talk: x.ln.who === "G" ? talkAt(x.ln, x.lu) : 0, stern: 0.6 }, anni: { worry: 1, mouth: "worry", look: -0.5 }, cam: { x: 560, y: 1050, z: lerp(1.35, 1.45, k) } }); });
 // 19 L15 the front door, empty
+// 18b L14 "Say you'll lend her something." insert: Grandma's hand settles over Anni's on the cloth
+shot("18b", "L14", () => WD("L14", "say") - 0.05, DAY, (u, x) => DR.handsInsert(x.t, { cover: clamp(u / 1.0) }));
 shot("19", "L15", () => LN("L15").at, DAY, (u, x) => DR.frontDoor(x.t, { knock: 0, open: 0, cam: { x: 540, y: 1100, z: lerp(1.0, 1.12, clamp(u / x.dur)) } }));
 // 20 L16 second night
-shot("20", "L16", () => LN("L16").at, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: lerp(0.3, 0.5, k), strand: 0.6, sink: 1, hands: 1, hair: 1, eyes: 0.2, flex: 0.375 + 0.075 * Math.sin(Math.PI * 2 * 0.6 * x.t) }); }, CAP_CHEST);
+shot("20", "L16", () => LN("L16").at - 0.12, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: lerp(0.3, 0.5, k), strand: 0.6, sink: 1, hands: 1, hair: 1, eyes: 0, shut: 1, tear: 0, flex: 0.375 + 0.075 * Math.sin(Math.PI * 2 * 0.6 * x.t) }); }, CAP_CHEST);
 // 21 L16 "And this time, Anni opened her eyes."
 shot("21", "L16", () => WD("L16", "and") - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: ease(clamp((x.t - WD("L16", "opened")) / 0.12)), shadow: 0.6, hairOn: 0.3, push: lerp(0, 0.3, clamp(u / x.dur)) }), CAP_FACE);
 // 22 L17
-shot("22", "L17", () => LN("L17").at, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.eyesAbove(x.t, { near: lerp(0.6, 0.95, k), push: lerp(0.2, 0.5, k) }); });
+shot("22", "L17", () => LN("L17").at, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.eyesAbove(x.t, { near: lerp(0.6, 0.95, k), push: lerp(0.2, 0.5, k) }); }, [250, 320, 180]);
 // 23 L18 hair on her face, tight on the lips
 shot("23", "L18", () => LN("L18").at, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, hairOn: 0.9, tremble: 1, push: lerp(0.6, 0.8, clamp(u / x.dur)) }), CAP_FACE);
 // 24 L19 Anni's whisper
-shot("24", "L19", () => LN("L19").at - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, whisper: x.ln.who === "A" && talkAt(x.ln, x.lu) > 0.08 ? 1 : 0, hairOn: 0.9, breath: 0.8, push: 0.8 }), CAP_FACE);
+shot("24", "L19", () => LN("L19").at - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, whisper: x.ln.who === "A" ? clamp(talkAt(x.ln, x.lu) * 2.5) : 0, hairOn: 0.9, breath: 0.8, push: 0.8 }), CAP_FACE);
 // 25 after L19: one slow blink
 shot("25", "L20", () => LN("L19").end + 0.1, NIGHT, (u, x) => DR.eyesAbove(x.t, { near: 0.95, push: 0.5, blink: tri(u, 0.5, 0.175) }));
 // 26 L20 "The weight was gone."
-shot("26", "L20", () => LN("L20").at - 0.05, NIGHT, (u, x) => DR.chest(x.t, { hands: 1 - ease(clamp(u / 0.5)), sink: 1 - ease(clamp(u / 1.0)), hair: 1 - ease(clamp(u / 0.8)), strand: 0, eyes: 1, push: 0.2 }), CAP_CHEST);
+shot("26", "L20", () => LN("L20").at - 0.05, NIGHT, (u, x) => DR.chest(x.t, { hands: 1 - ease(clamp(u / 0.5)), sink: 1 - ease(clamp(u / 1.0)), hair: 1 - ease(clamp(u / 0.8)), strand: 0, eyes: 1, tear: 0, push: 0.2 }), CAP_CHEST);
 // 27 L21 morning, three knocks after "knocked"
 shot("27", "L21", () => LN("L21").at - 0.05, DAY, (u, x) => { const kn = Math.max(...KNOCK3().map((q) => pulse(x.t, q))); return DR.frontDoor(x.t, { knock: kn, cam: { x: 540, y: 1000, z: lerp(1.0, 1.08, clamp(u / x.dur)) } }); });
 // 28 L22 the door opens on her
-shot("28", "L22", () => LN("L22").at - 0.05, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.frontDoor(x.t, { open: ease(clamp((x.t - LN("L22").at) / 0.8)), brandl: { cake: 1, hair: "loose", pale: 0.7, stare: 1, smile: 0.2 }, cam: { x: 540, y: lerp(1150, 1000, k), z: lerp(1.0, 1.25, k) } }); });
+shot("28", "L22", () => LN("L22").at - 0.05, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.frontDoor(x.t, { open: ease(clamp((x.t - LN("L22").at) / 0.8)), brandl: { cake: 1, hair: "loose", pale: 0.7, stare: 1, smile: 0.2 }, cam: { x: 540, y: 1000, z: lerp(1.08, 1.25, k) } }); });
 // 29 L23 close Brandl
-shot("29", "L23", () => LN("L23").at - 0.05, DAY, (u, x) => DR.frontDoor(x.t, { open: 1, brandl: { hair: "loose", pale: 0.8, stare: 1, cake: 1, tilt: -4, talk: x.ln.who === "B" ? talkAt(x.ln, x.lu) : 0 }, cam: { x: 540, y: 820, z: lerp(2.6, 2.8, clamp(u / x.dur)) } }));
+shot("29", "L23", () => LN("L23").at - 0.05, DAY, (u, x) => DR.frontDoor(x.t, { open: 1, brandl: { hair: "loose", pale: 0.8, stare: 1, cake: 1, tilt: -4, talk: x.ln.who === "B" ? Math.max(talkAt(x.ln, x.lu), x.t < LN("L23").end - 0.05 ? 0.15 : 0) : 0 }, cam: { x: 540, y: 820, z: lerp(2.6, 2.8, clamp(u / x.dur)) } }));
 // 30 L24 today, ceiling
-shot("30", "L24", () => LN("L24").at, NIGHT, (u, x) => DR.modern(x.t, { view: "ceiling", dawn: 0.15, push: lerp(0, 0.5, clamp(u / x.dur)) }));
+shot("30", "L24", () => LN("L24").at - 0.12, NIGHT, (u, x) => DR.modern(x.t, { view: "ceiling", dawn: 0.15, push: lerp(0, 0.5, clamp(u / x.dur)) }));
 // 31 L25 today, door
 shot("31", "L25", () => LN("L25").at, DAY, (u, x) => DR.modern(x.t, { view: "door", dawn: 0.75, knock: pulse(x.t, KNOCK1()), feet: 1, push: lerp(0, 0.4, clamp(u / x.dur)) }));
 
