@@ -6074,6 +6074,748 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "cl-hit",
+   "kind": "music",
+   "files": [
+    "cl-hit/cl-hit-01.ogg",
+    "cl-hit/cl-hit-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "Low dissonant string cluster, double basses and cellos swelling in with a deep dark hit and a slow decay, ominous. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A heavy sustained dissonant chord on low bowed strings, a sudden dark impact that fades slowly, quiet domestic dread. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9701,
+    9701
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-hit/cl-hit-01.ogg",
+     "seed": 9701,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-hit/cl-hit-02.ogg",
+     "seed": 9701,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.096,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-high",
+   "kind": "music",
+   "files": [
+    "cl-high/cl-high-01.ogg",
+    "cl-high/cl-high-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "A thin high violin harmonic and a very quiet icy string tremolo creeping in, unsettling, glassy. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "Solo violin high harmonics trembling, thin and cold, slowly creeping louder, uneasy. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9711,
+    9711
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-high/cl-high-01.ogg",
+     "seed": 9711,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.01,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-high/cl-high-02.ogg",
+     "seed": 9711,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.001,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-drone",
+   "kind": "music",
+   "files": [
+    "cl-drone/cl-drone-01.ogg",
+    "cl-drone/cl-drone-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 50.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": false,
+   "durationSec": 20.4,
+   "prompt": [
+    "A low dark bowed cello drone, almost still, one slow cello note falling downward, uneasy, very quiet. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "Low sustained double bass and cello drone at 100 to 300 Hz, slowly breathing, a single long falling cello note, patient dread. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9721,
+    9721
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-drone/cl-drone-01.ogg",
+     "seed": 9721,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.117,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-drone/cl-drone-02.ogg",
+     "seed": 9721,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.028,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-koto",
+   "kind": "music",
+   "files": [
+    "cl-koto/cl-koto-01.ogg",
+    "cl-koto/cl-koto-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 59.9,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 11.773,
+   "prompt": [
+    "66 BPM, D minor pentatonic. A few warm plucked koto notes, Japanese, sparse and gentle with long silences between them, calm morning. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "66 BPM. A solo koto playing a quiet simple slow phrase, warm, peaceful, Japanese home, very sparse. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9731,
+    9731
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-koto/cl-koto-01.ogg",
+     "seed": 9731,
+     "durationSec": 8.812,
+     "bars": 2,
+     "bpm": 54.5,
+     "beatSpread": 0.097,
+     "steadyBeat": false,
+     "clap": -0.181,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-koto/cl-koto-02.ogg",
+     "seed": 9731,
+     "durationSec": 14.733,
+     "bars": 4,
+     "bpm": 65.2,
+     "beatSpread": 0.023,
+     "steadyBeat": true,
+     "clap": 0.15,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-bend",
+   "kind": "music",
+   "files": [
+    "cl-bend/cl-bend-01.ogg",
+    "cl-bend/cl-bend-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A single koto string plucked and bent down in pitch slowly, a sad droop, then silence. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "One plucked Japanese koto note that sags downward in pitch, dry, quiet, alone. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9741,
+    9741
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-bend/cl-bend-01.ogg",
+     "seed": 9741,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.175,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "cl-bend/cl-bend-02.ogg",
+     "seed": 9741,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.014,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-pulse",
+   "kind": "music",
+   "files": [
+    "cl-pulse/cl-pulse-01.ogg",
+    "cl-pulse/cl-pulse-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 76.1,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": true,
+   "durationSec": 12.829,
+   "prompt": [
+    "66 BPM. A soft low taiko drum heartbeat, dull muffled regular thumps, no melody, tension building. No vocals. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "66 BPM. A single large Japanese drum struck softly and regularly like a heartbeat, deep and muffled, suspense. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9751,
+    9751
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-pulse/cl-pulse-01.ogg",
+     "seed": 9751,
+     "durationSec": 14.466,
+     "bars": 4,
+     "bpm": 66.4,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": 0.09,
+     "loudnessLUFS": -17.0
+    },
+    {
+     "file": "cl-pulse/cl-pulse-02.ogg",
+     "seed": 9751,
+     "durationSec": 11.192,
+     "bars": 4,
+     "bpm": 85.8,
+     "beatSpread": 0.014,
+     "steadyBeat": true,
+     "clap": -0.02,
+     "loudnessLUFS": -21.2
+    }
+   ]
+  },
+  {
+   "id": "cl-strings",
+   "kind": "music",
+   "files": [
+    "cl-strings/cl-strings-01.ogg",
+    "cl-strings/cl-strings-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 97.2,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 96,
+   "loopable": true,
+   "durationSec": 9.886,
+   "prompt": [
+    "96 BPM, D minor. A tense string ostinato, repeated low staccato cello and viola eighth notes, urgent, an investigation, rising. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "96 BPM, D minor. Driving short bowed cello notes repeating, taut and nervous, a siren-less chase of dread. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9761,
+    9761
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-strings/cl-strings-01.ogg",
+     "seed": 9761,
+     "durationSec": 10.031,
+     "bars": 4,
+     "bpm": 95.7,
+     "beatSpread": 0.019,
+     "steadyBeat": true,
+     "clap": -0.226,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-strings/cl-strings-02.ogg",
+     "seed": 9761,
+     "durationSec": 9.741,
+     "bars": 4,
+     "bpm": 98.6,
+     "beatSpread": 0.056,
+     "steadyBeat": true,
+     "clap": -0.336,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-turn",
+   "kind": "music",
+   "files": [
+    "cl-turn/cl-turn-01.ogg",
+    "cl-turn/cl-turn-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 50.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": false,
+   "durationSec": 20.4,
+   "prompt": [
+    "A deep sub boom hit then a low sustained string drone, everything drops away, dark, the turn of the story. No melody. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A single deep low impact then a long dark cello and bass drone, hollow, ominous silence around it. No melody. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9771,
+    9771
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-turn/cl-turn-01.ogg",
+     "seed": 9771,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.038,
+     "loudnessLUFS": -16.7
+    },
+    {
+     "file": "cl-turn/cl-turn-02.ogg",
+     "seed": 9771,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.136,
+     "loudnessLUFS": -16.2
+    }
+   ]
+  },
+  {
+   "id": "cl-ticks",
+   "kind": "music",
+   "files": [
+    "cl-ticks/cl-ticks-01.ogg",
+    "cl-ticks/cl-ticks-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 84.0,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 84,
+   "loopable": true,
+   "durationSec": 11.424,
+   "prompt": [
+    "84 BPM. A ticking pulse, dry muted pizzicato strings and light wooden clicks, searching, suspense. No percussion kit. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "84 BPM. Quiet ticking wood block and plucked bass notes, a careful search, tense and sparse. No vocals. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9781,
+    9781
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-ticks/cl-ticks-01.ogg",
+     "seed": 9781,
+     "durationSec": 11.424,
+     "bars": 4,
+     "bpm": 84.0,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": -0.129,
+     "loudnessLUFS": -22.4
+    },
+    {
+     "file": "cl-ticks/cl-ticks-02.ogg",
+     "seed": 9781,
+     "durationSec": 11.424,
+     "bars": 4,
+     "bpm": 84.0,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": 0.102,
+     "loudnessLUFS": -17.3
+    }
+   ]
+  },
+  {
+   "id": "cl-relief",
+   "kind": "music",
+   "files": [
+    "cl-relief/cl-relief-01.ogg",
+    "cl-relief/cl-relief-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A soft warm major chord on strings and felt piano, a brief gentle relief that fades away, hopeful for a moment. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A short tender major chord from warm strings, a breath of relief, then slow fade. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9791,
+    9791
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-relief/cl-relief-01.ogg",
+     "seed": 9791,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.017,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-relief/cl-relief-02.ogg",
+     "seed": 9791,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.002,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-rise",
+   "kind": "music",
+   "files": [
+    "cl-rise/cl-rise-01.ogg",
+    "cl-rise/cl-rise-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "A barely audible rising string harmonic, one glassy note climbing very slowly, extremely quiet, held breath. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A faint thin violin harmonic gliding slowly upward in the dark, almost silent, tension. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9801,
+    9801
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-rise/cl-rise-01.ogg",
+     "seed": 9801,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.041,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-rise/cl-rise-02.ogg",
+     "seed": 9801,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.258,
+     "loudnessLUFS": -16.1
+    }
+   ]
+  },
+  {
+   "id": "cl-hard",
+   "kind": "music",
+   "files": [
+    "cl-hard/cl-hard-01.ogg",
+    "cl-hard/cl-hard-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A sudden hard string cluster stab with a deep low timpani hit, shock, then a short decay. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A violent loud orchestral shock stab, screeching strings and a low drum hit, one single moment, then decay. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9811,
+    9811
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-hard/cl-hard-01.ogg",
+     "seed": 9811,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.102,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-hard/cl-hard-02.ogg",
+     "seed": 9811,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.096,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-cello",
+   "kind": "music",
+   "files": [
+    "cl-cello/cl-cello-01.ogg",
+    "cl-cello/cl-cello-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "A low sad solo cello, slow and mournful, tender, pity, with one soft koto note far behind. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A slow gentle solo cello melody in D minor, quiet, sorrowful and kind, a single plucked koto note now and then. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9821,
+    9821
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-cello/cl-cello-01.ogg",
+     "seed": 9821,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.036,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-cello/cl-cello-02.ogg",
+     "seed": 9821,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.015,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cl-swell",
+   "kind": "music",
+   "files": [
+    "cl-swell/cl-swell-01.ogg",
+    "cl-swell/cl-swell-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 50.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": false,
+   "durationSec": 25.2,
+   "prompt": [
+    "A low string drone that swells slowly and steadily louder, cellos and basses rising, dread building, no release. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A deep dark drone growing louder and louder in one long crescendo on low strings, ominous. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9831,
+    9831
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cl-swell/cl-swell-01.ogg",
+     "seed": 9831,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.056,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cl-swell/cl-swell-02.ogg",
+     "seed": 9831,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.126,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
