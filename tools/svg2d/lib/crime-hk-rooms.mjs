@@ -164,13 +164,13 @@ export function mesh3(K, Ls, nu, nv, F, colAt, o = {}) {
 }
 // plaster dust falling from a gap at src (deterministic particles from t). amt 0..1
 export function dustFall(K, t, src, o = {}) {
-  const { amt = 1, len = 1.5, N = 18, seed = 1, rate = 0.55, spread = 0.05, col = "#f6ebd2" } = o; if (amt <= 0.01) return "";
+  const { amt = 1, len = 1.5, N = 18, seed = 1, rate = 0.55, spread = 0.05, col = "#f6ebd2", thick = 1 } = o; if (amt <= 0.01) return "";
   let s = ""; const a = proj(K, src), bEnd = vadd(src, [0.01, -len * 0.45, 0]), b = proj(K, bEnd);
-  if (a && b && toCam(K, src)[2] > 0.3) s += ink([a, [(a[0] + b[0]) / 2 + 1.5, (a[1] + b[1]) / 2], b], { w: clamp(0.016 * K.f3 / toCam(K, src)[2], 2.5, 12), col, op: n(0.5 * amt), taper: 0.45, wob: 1.2 });
+  if (a && b && toCam(K, src)[2] > 0.3) s += ink([a, [(a[0] + b[0]) / 2 + 1.5, (a[1] + b[1]) / 2], b], { w: clamp(0.016 * thick * K.f3 / toCam(K, src)[2], 2.5, 12 * thick), col, op: n(Math.min(1, (0.5 + 0.3 * (thick - 1)) * amt)), taper: 0.45, wob: 1.2 });
   let d = "";
   for (let j = 0; j < N; j++) {
     const ph = (t * rate + j / N + 0.11 * h2(seed, j)) % 1, p = [src[0] + spread * Math.sin(j * 2.3 + t * 1.7) * ph + 0.02 * (h2(seed, j, 2) - 0.5), src[1] - len * ph, src[2] + spread * Math.cos(j * 1.7) * ph * 0.6];
-    const c = toCam(K, p); if (c[2] < 0.3) continue; const q = proj(K, p), r = clamp((0.005 + 0.006 * h2(seed, j, 3)) * K.f3 / c[2], 1.2, 9) * (1 + ph * 0.6);
+    const c = toCam(K, p); if (c[2] < 0.3) continue; const q = proj(K, p), r = clamp((0.005 + 0.006 * h2(seed, j, 3)) * Math.sqrt(thick) * K.f3 / c[2], 1.2, 9 * thick) * (1 + ph * 0.6);
     d += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(r)}" fill="${col}" opacity="${n(amt * (0.95 - 0.7 * ph))}"/>`;
   }
   for (let j = 0; j < 5; j++) { const p = vadd(src, [0.03 * (h2(seed, j, 7) - 0.5), -0.015 * h2(seed, j, 8), 0.03 * (h2(seed, j, 9) - 0.5)]), c = toCam(K, p); if (c[2] > 0.3) { const q = proj(K, p); d += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(clamp(0.009 * K.f3 / c[2], 1.5, 10))}" fill="${col}" opacity="${n(0.8 * amt)}"/>`; } }
@@ -528,14 +528,14 @@ export function stube3(K, t, o = {}) {
   { const a_ = St.seats.andreas; S.add([a_[0] + 0.12, 0.5, a_[2]], [[0, -0.2], [0.36, -0.2], [0, 0.16], [0.36, 0.16]].map(([dx, dz], k) => boxL(K, Ls, [a_[0] - 0.12 + dx, 0, a_[2] + dz], [a_[0] - 0.08 + dx, 0.48, a_[2] + dz + 0.04], HK.timberD, 9860 + k)).join("") + boxL(K, Ls, [a_[0] - 0.14, 0.48, a_[2] - 0.22], [a_[0] + 0.3, 0.52, a_[2] + 0.22], HK.plank, 9865) + boxL(K, Ls, [a_[0] + 0.24, 0.52, a_[2] - 0.2], [a_[0] + 0.29, 1.05, a_[2] + 0.2], HK.plank, 9866, { grain: "left" }), 0.25); }
   // the family (sitting cards: the bench / table hide everything under the seat)
   const fam = seats || (family ? [
-    { pos: St.seats.andreas, build: () => HKD.andreas({ arms: ["hold", "hold"], noHat: true, e: { look: [-0.6, 0.1], mouth: "tight", ...(e.andreas || {}) } }), hip: 260 },
-    { pos: St.seats.wife, build: () => HKD.wife({ arms: ["hold", "hold"], e: { look: [0.3, 0.2], ...(e.wife || {}) } }), hip: 190 },
-    { pos: St.seats.viktoria, build: () => HKD.viktoria({ arms: ["hold", "hold"], e: { look: [0.2, 0.3], ...(e.viktoria || {}) } }), hip: 230 },
-    { pos: St.seats.girl, build: () => HKD.girl({ e: { look: [-0.3, 0.2], mouth: "line", ...(e.girl || {}) } }), hip: 120 },
-    { pos: [hc[0], 0.66, hc[2]], build: () => HKD.josef({ e: { look: [0.4, -0.2], ...(e.boy || {}) } }), hip: 70 },
+    { pos: St.seats.andreas, build: () => HKD.andreas({ arms: ["down", "down"], noHat: true, e: { look: [-0.6, 0.1], mouth: "tight", ...(e.andreas || {}) } }), hip: 260 },
+    { pos: St.seats.wife, build: () => HKD.wife({ arms: ["down", "down"], e: { look: [0.3, 0.2], ...(e.wife || {}) } }), hip: 190 },
+    { pos: St.seats.viktoria, build: () => HKD.viktoria({ arms: ["down", "down"], e: { look: [0.2, 0.3], ...(e.viktoria || {}) } }), hip: 230 },
+    { pos: St.seats.girl, build: () => HKD.girl({ arms: ["down", "down"], e: { look: [-0.3, 0.2], mouth: "line", ...(e.girl || {}) } }), hip: 120 },
+    { pos: [hc[0], 0.66, hc[2]], build: () => HKD.josef({ arms: ["down", "down"], e: { look: [0.4, -0.2], ...(e.boy || {}) } }), hip: 70 },
   ] : []);
   for (const f of fam) S.card(seated(K, f.pos, f.mpp || 0.0023, f.build, f.hip, { below: 4 }), f.bias ?? 0.02);
-  if (dust > 0) S.add([St.dustSrc[0], 1.6, St.dustSrc[2]], dustFall(K, t, [St.dustSrc[0], Y - 0.005, St.dustSrc[2]], { amt: dust, len: Y - St.bowl[1] - 0.04, seed: 61, N: 26, spread: 0.008, rate: 0.4 }), -0.2);
+  if (dust > 0) S.add([St.dustSrc[0], 1.6, St.dustSrc[2]], dustFall(K, t, [St.dustSrc[0], Y - 0.005, St.dustSrc[2]], { amt: dust, len: Y - St.bowl[1] - 0.04, seed: 61, N: 34, spread: 0.01, rate: 0.4, thick: 2.6, col: "#fffaf0" }), -0.2);
   for (const x of extra) S.card(card(K, x.pos, x.mpp || 0.0021, x.build, x.o || {}), x.bias || 0);
   s += S.out();
   if (K.C[0] > St.x1 + 0.01) s += outsideWall(K, [St.x1, 0, St.z0 - 1], [0, 0, 1], St.z1 - St.z0 + 2, 3.2, [1, 0, 0], [St.window.z[0], St.window.y[0], St.window.z[1], St.window.y[1]], 9690 + 3);
@@ -734,6 +734,7 @@ export function shed3(K, t, o = {}) {
   CID = 0;
   const Sh = SHED, { mechanic = {}, extra = [], loftHollow = 0, grade = true } = o, L = Sh.loft;
   const Ls = [light([-3.7, 1.3, -1.0], { R: 3.1, k: 1.45, hot: "#fff0d6", glow: 0.7, gr: 650 }), light([0.5, 3.2, 3.5], { R: 1, k: 0.04, glow: 0 })];
+  if (o.lamp) Ls.push(light(o.lamp.pos, { R: 3.4, k: o.lamp.k ?? 1.3, hot: "#ffcf7a", gr: 700 }));   // a lantern in the loft (the gendarme's)
   const S = bin(K); let s = `<rect width="1080" height="1920" fill="#241c22"/>`;
   s += litPlane(K, Ls, [[Sh.x0, 0, Sh.z0], [Sh.x1, 0, Sh.z0], [Sh.x1, 0, Sh.z1], [Sh.x0, 0, Sh.z1]], [0, 1, 0], "#8e7a64", 10300, { line: false });
   s += plaster3(K, [Sh.x0, 0.003, Sh.z0], [1, 0, 0], [0, 0, 1], 6, 7, 10301, { cracks: 4, stains: 5, specks: 120, col: "#8e7a64" });
@@ -754,7 +755,9 @@ export function shed3(K, t, o = {}) {
   for (const x of [-2.2, -0.9, 0.4, 1.7]) S.add([x, L.y - 0.08, 3.2], boxL(K, Ls, [x - 0.07, L.y - 0.18, L.z0], [x + 0.07, L.y, Sh.z1], HK.timber, 10350 + x * 10), 0.3);
   S.add([0, L.y, L.z0], boxL(K, Ls, [Sh.x0, L.y - 0.22, L.z0 - 0.1], [Sh.x1, L.top, L.z0 + 0.04], HK.timber, 10360, { grain: "front" }), -0.1);
   if (K.C[1] > L.top - 0.6) S.add([0, L.top + 0.2, 3.2], strawSurface(K, Ls, { x0: Sh.x0, x1: Sh.x1, z0: L.z0, z1: Sh.z1, y0: L.top, cell: 0.22, mounds: [[-1.6, 3.4, 0.5, 1.0], [1.4, 4.2, 0.6, 1.1]], hollows: [{ x: 0.6, z: 3.0, a: 0.15, d: 0.28 }], hk: loftHollow, seed: 10370, dark: 0.35 }), 0.6);
-  { let q = ""; for (let i = 0; i < 70; i++) { const x = Sh.x0 + 0.1 + h2(i, 1, 9) * 5.8, len = 0.12 + 0.45 * h2(i, 2, 9) ** 2, z0_ = L.z0 - 0.1; q += ink3(K, [[x, L.top + 0.06, z0_ + 0.06], [x + 0.02, L.top - 0.02, z0_ - 0.03], [x + 0.05 * (h2(i, 3, 9) - 0.5), L.top - len * 0.6, z0_ - 0.06], [x + 0.08 * (h2(i, 4, 9) - 0.5), L.top - len, z0_ - 0.05]], { w: 2.6 + 2 * h2(i, 5, 9), col: h2(i, 6, 9) < 0.4 ? HK.hay : h2(i, 6, 9) < 0.7 ? HK.hayS : "#fbe39a", taper: 0.3 }); } S.add([0, L.top - 0.15, L.z0 - 0.12], q, -0.15); }
+  // the dark above the loft edge: the open gable air under the roof, a black-plum wall the straw hangs against (reads big and dark from below)
+  if (K.C[1] < L.top - 0.4) S.add([0, 3.4, 2.6], faceL(K, Ls, [[Sh.x0, L.top, 2.4], [Sh.x1, L.top, 2.4], [Sh.x1, Y, 2.4], [Sh.x0, Y, 2.4]], [0, 0, -1], "#1d131b", 10365, { flat: true, w: 2 }), 0.2);
+  { let q = ""; for (let i = 0; i < 110; i++) { const x = Sh.x0 + 0.1 + h2(i, 1, 9) * 5.8, len = 0.2 + 0.7 * h2(i, 2, 9) ** 1.5, z0_ = L.z0 - 0.1; q += ink3(K, [[x, L.top + 0.06, z0_ + 0.06], [x + 0.02, L.top - 0.02, z0_ - 0.03], [x + 0.08 * (h2(i, 3, 9) - 0.5), L.top - len * 0.6, z0_ - 0.07], [x + 0.14 * (h2(i, 4, 9) - 0.5), L.top - len, z0_ - 0.06]], { w: 6 + 6 * h2(i, 5, 9), col: h2(i, 6, 9) < 0.45 ? "#5a3e1a" : h2(i, 6, 9) < 0.8 ? HK.hayD : HK.hayS, taper: 0.3 }); } S.add([0, L.top - 0.15, L.z0 - 0.12], q, -0.15); }
   // ladder
   { const A = Sh.ladder.foot, B = Sh.ladder.top; let q = ""; for (const dx of [-0.22, 0.22]) q += beam3(K, Ls, vadd(A, [dx, 0, 0]), vadd(B, [dx, 0, 0]), 0.06, 0.08, HK.timber, 10380 + dx * 10); for (let k = 1; k < 10; k++) { const p = vadd(A, vsub(B, A), k / 10); q += beam3(K, Ls, vadd(p, [-0.22, 0, 0]), vadd(p, [0.22, 0, 0]), 0.035, 0.035, HK.plank, 10390 + k); } S.add(vadd(A, vsub(B, A), 0.5), q, 0); }
   // the bench, the motor, pulley + belt, tools on the wall, cans on a shelf
@@ -850,20 +853,32 @@ const firCard = (seed) => { let q = ""; for (let k = 0; k < 4; k++) { const y0 =
 // slit (1 = the slit fills the frame); o.look = yard point to look at; o.night / o.prints / o.extra go to setFarm.
 export function tileGapView(t, o = {}) {
   CID = 0;
-  const { push = 0, look = [1.5, 0, -12], night = 0, prints = 1, extra = [], drift = 0 } = o, E = vadd(FARM.tileGap, [0, 0.25, -0.18]);
-  const Kf = mkCam([E[0] + 0.3 * drift, E[1], E[2]], look, 850);
+  // READ: from the real slit the eave hides the wall foot and the door, so the pseudo-eye sits a little out and higher: the yard is
+  // big and readable (gate posts, wheel ruts, the threshold slab, the front tree line), the dark eave edge closes the frame below.
+  const { push = 0, look = [3.5, 0, -9], night = 0, prints = 1, extra = [], drift = 0, dusk = 0 } = o, E = [FARM.tileGap[0] - 1.0 + 0.5 * drift, 5.7, -1.5];
+  const Kf = mkCam(E, look, 760);
   const trees = o.trees === false ? [] : [[-14, -24], [-9, -27], [-3, -23], [4, -26], [9, -22], [15, -25], [21, -23], [-18, -20]].map(([x, z], i) => ({ pos: [x, 0, z], mpp: 0.012 + 0.004 * h2(i, 3), build: () => firCard(10740 + i) }));
-  const fence = o.fence === false ? [] : Array.from({ length: 12 }, (_, i) => ({ pos: [-10 + i * 2.2, 0, -14], mpp: 0.0025, build: () => tube(pp(0, 0, 2, -420), [40, 34], HK.timberD, { seed: 10790 + i, w: 3 }) + (i < 11 ? tube(pp(0, -300, 880, -310), [24, 24], HK.timber, { seed: 10800 + i, w: 2.6 }) : "") + shape(ell(0, -424, 26, 12, 8), "#f6f6fc", { seed: 10810 + i, w: 2 }) }));
-  const farm = setFarm(Kf, t, { night, prints, extra: [...trees, ...fence, ...extra], smoke: night ? 1 : 0, tileGap: false });
-  const k = 1 + push * push * 5, cx = 540, cy = 960, w = 330 * k, h = 115 * k;
+  const post = (i, x, z, hgt) => ({ pos: [x, 0, z], mpp: 0.0030, build: () => tube(pp(0, 0, 2, -hgt), [60, 50], HK.timberD, { seed: 10790 + i, w: 3.4 }) + shape(ell(0, -hgt - 4, 38, 16, 8), "#f6f6fc", { seed: 10810 + i, w: 2 }) });
+  const fence = o.fence === false ? [] : [post(1, -2.4, -9, 480), post(2, 2.4, -9, 480), post(3, -6.5, -9, 420), post(4, 6.5, -9, 420), post(5, 10.5, -9, 420)];
+  const yard = (K) => {   // wheel ruts + the threshold slab + a gate rail, in the snow
+    let q = "";
+    for (const sd of [-1, 1]) for (let i = 0; i < 16; i++) { const z0 = -2.6 - i * 0.95, z1 = z0 - 0.95, bx = (z) => 3.6 + sd * 0.55 + 0.9 * Math.sin(z * 0.18), dx = 0.09; q += face3(K, [[bx(z0) - dx, 0.005, z0], [bx(z0) + dx, 0.005, z0], [bx(z1) + dx, 0.005, z1], [bx(z1) - dx, 0.005, z1]], i % 2 ? "#a9a6c8" : "#9a97ba", { seed: 10830 + i * 3 + (sd > 0 ? 1 : 0), w: 2.4 }); }
+    q += face3(K, [[2.2, 0.01, -2.9], [5.2, 0.01, -2.9], [5.2, 0.14, -2.5], [2.2, 0.14, -2.5]], "#8c8aa4", { seed: 10860, w: 3.4 }) + face3(K, [[2.2, 0.14, -2.5], [5.2, 0.14, -2.5], [5.2, 0.16, -3.0], [2.2, 0.16, -3.0]], "#b4b2cc", { seed: 10861, w: 3.4 });
+    q += line3(K, [-2.4, 0.9, -9], [2.4, 0.9, -9], { seed: 10862, w: 12, col: HK.timber }) + line3(K, [-2.4, 0.5, -9], [2.4, 0.5, -9], { seed: 10863, w: 10, col: HK.timber });
+    return q;
+  };
+  const farm = setFarm(Kf, t, { night, prints: 0, extra: [...trees, ...fence, ...extra], smoke: night ? 1 : 0, tileGap: false }) + yard(Kf) + (o.over ? o.over(Kf) : "");
+  const k = 1 + push * push * 4, cx = 540, cy = 960, w = 400 * k, h = 190 * k;
   const slit = pp(cx - w, cy - h * 0.7, cx - w * 0.05, cy - h, cx + w * 0.05, cy - h * 1.35, cx + w, cy - h * 1.2, cx + w * 1.02, cy + h * 0.9, cx + w * 0.04, cy + h * 1.05, cx - w * 0.04, cy + h * 0.7, cx - w * 1.03, cy + h);
-  const id = uid("tg"); let s = `<rect width="1080" height="1920" fill="#1c1416"/>`;
-  // tile undersides around the slit (rows, slightly fanned), battens across
-  for (let r = -9; r < 10; r++) for (let c = -6; c < 7; c++) { const y0 = cy + r * 120 * k * 0.6, x0 = cx + c * 200 * k * 0.6 + (r % 2) * 100 * k * 0.6, ww = 96 * k * 0.6, hh = 150 * k * 0.6; s += shape(pp(x0 - ww, y0 - hh * 0.6, x0 + ww, y0 - hh * 0.6, x0 + ww, y0 + hh * 0.2, x0 + ww * 0.7, y0 + hh * 0.5, x0, y0 + hh * 0.62, x0 - ww * 0.7, y0 + hh * 0.5, x0 - ww, y0 + hh * 0.2), mix("#5e3428", "#432420", h2(r, c, 4)), { seed: 10700 + r * 31 + c, w: 3 }) + fine(pp(x0 - ww * 0.6, y0 + hh * 0.3, x0, y0 + hh * 0.42, x0 + ww * 0.6, y0 + hh * 0.3), { seed: 10760 + r * 31 + c, w: 2, op: 0.6 }); }
-  for (let r = -4; r < 5; r++) { const y = cy + r * 300 * k * 0.6 + 130 * k * 0.6; s += poly(pp(-50, y - 16 * k, 1130, y - 18 * k, 1130, y + 16 * k, -50, y + 18 * k), HK.timberD, { seed: 10720 + r, w: 3.4 }); }
+  const slitBig = slit.map((p) => [cx + (p[0] - cx) * 1.07, cy + (p[1] - cy) * 1.12]);
+  const id = uid("tg"); let s = `<rect width="1080" height="1920" fill="#120a0c"/>`;
+  // tile undersides: DARK (the attic side of the roof), rows slightly fanned, battens across
+  for (let r = -9; r < 10; r++) for (let c = -6; c < 7; c++) { const y0 = cy + r * 120 * k * 0.6, x0 = cx + c * 200 * k * 0.6 + (r % 2) * 100 * k * 0.6, ww = 96 * k * 0.6, hh = 150 * k * 0.6; s += shape(pp(x0 - ww, y0 - hh * 0.6, x0 + ww, y0 - hh * 0.6, x0 + ww, y0 + hh * 0.2, x0 + ww * 0.7, y0 + hh * 0.5, x0, y0 + hh * 0.62, x0 - ww * 0.7, y0 + hh * 0.5, x0 - ww, y0 + hh * 0.2), mix("#3e2218", "#2a1612", h2(r, c, 4)), { seed: 10700 + r * 31 + c, w: 3 }) + fine(pp(x0 - ww * 0.6, y0 + hh * 0.3, x0, y0 + hh * 0.42, x0 + ww * 0.6, y0 + hh * 0.3), { seed: 10760 + r * 31 + c, w: 2, op: 0.6 }); }
+  for (let r = -4; r < 5; r++) { const y = cy + r * 300 * k * 0.6 + 130 * k * 0.6; s += poly(pp(-50, y - 16 * k, 1130, y - 18 * k, 1130, y + 16 * k, -50, y + 18 * k), "#2a1810", { seed: 10720 + r, w: 3.4 }); }
+  s += shape(slitBig, "#0e0809", { seed: 10735, w: 7 });   // the dark pushed-aside tiles all round the slit
   s += `<clipPath id="${id}"><path d="M${slit.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${farm}</g>`;
-  s += shape(slit, "none", { seed: 10730, w: 6 }) + ink(slit.slice(0, 4), { seed: 10731, w: 5 * Math.sqrt(k), col: "#d8c8b4", op: 0.8 }) + ticks(cx - w, cy - h * 1.5, 2 * w, h * 0.6, 14, { seed: 10732, len: 22 * Math.sqrt(k), ang: 1.2, col: "#e0c09a", op: 0.9 });
-  return s + nightGrade([{ x: cx, y: cy, r: 900 * Math.sqrt(k), k: 1 }], 0.35, uid("ngt"));
+  s += shape(slit, "none", { seed: 10730, w: 7 }) + ink(slit.slice(0, 4), { seed: 10731, w: 5 * Math.sqrt(k), col: "#d8c8b4", op: 0.8 }) + ticks(cx - w, cy - h * 1.5, 2 * w, h * 0.6, 14, { seed: 10732, len: 22 * Math.sqrt(k), ang: 1.2, col: "#e0c09a", op: 0.9 });
+  return s + nightGrade([{ x: cx, y: cy, r: 1000 * Math.sqrt(k), k: 1 }], night ? 0.45 : dusk ? 0.4 : 0.25, uid("ngt"));
 }
 
 // ================================================================ SET 6: THE STAIR CEILING (stairs3), demolition 1923
