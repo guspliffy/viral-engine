@@ -545,10 +545,15 @@ export function parentUnit(x, y, k, o = {}) {
     if (o.sleeve !== 0) handB += `<path d="M-8.9,11.7 Q-5.4,11.2 -1.3,11.9 L-0.9,17 L-9.6,17 Z" fill="${hood}" ${ik_(0.14)}/>` + ln(`M-8.8,12.5 Q-5.4,12.1 -1.2,12.7 M-8.9,13.3 Q-5.4,12.9 -1.1,13.5`, hoodS, 0.12, `opacity="0.7"`);
     // the index finger round the left edge (a knuckle, the pad, no nail: it comes from behind)
     hand += `<path d="${ribbon([[-7.2, 4.6], [-6.4, 3.1], [-5.3, 2.7]], [1.5, 1.35, 1.1])}" fill="${skin}" ${ik_(0.12)}/>` + ln(`M-6.9,3.5 q0.35,0.5 0.2,1.1`, skinS, 0.1);
+    // v6f: a visible side rocker (volume) on the left edge; o.thumbPress 0..1 = the thumb rolls onto it and presses it in
+    const tp = clamp(o.thumbPress || 0);
+    hand += `<path d="M${n(-8.3 + 0.25 * tp)},5.0 L-7.2,5.0 L-7.2,8.6 L${n(-8.3 + 0.25 * tp)},8.6 Z" fill="${plasticS}" ${ik_(0.12)}/>` + ln(`M${n(-8.1 + 0.25 * tp)},6.8 L-7.4,6.8`, plasticL, 0.1);
+    const thS = hand.length;
     // the thumb: proximal segment, a joint crease, the distal segment with its nail
     hand += `<path d="${ribbon([[-7.4, 11.2], [-6.9, 8.8], [-6.2, 6.6]], [1.9, 1.75, 1.55])}" fill="${skin}" ${ik_(0.13)}/>` + `<path d="${ribbon([[-6.25, 6.8], [-5.75, 5.2], [-5.2, 3.9]], [1.5, 1.38, 1.15])}" fill="${skin}" ${ik_(0.13)}/>` +
       ln(`M-6.95,6.9 Q-6.3,6.5 -5.55,6.9`, skinS, 0.12) + ln(`M-7.1,8.4 Q-6.9,7.9 -6.6,7.7`, skinS, 0.08, `opacity="0.6"`) +
       `<path d="M-5.95,4.9 Q-5.85,4.1 -5.3,3.95 Q-4.75,4.05 -4.75,4.75 Q-4.95,5.25 -5.45,5.25 Q-5.9,5.2 -5.95,4.9 Z" fill="${nail}" stroke="${skinS}" stroke-width="0.06"/>` + ln(`M-6.6,9.8 Q-6.3,8.4 -6.1,7.6`, skinL, 0.14, `opacity="0.55"`);
+    hand = hand.slice(0, thS) + `<g transform="translate(${n(-0.5 * tp)},${n(-0.9 * tp)}) rotate(${n(-10 * tp)} -6.5 8)">` + hand.slice(thS) + `</g>`;
     // fingertips round the right edge (pads + a crease)
     [[-0.6, 0.9], [1.6, 1.0], [3.8, 0.95], [5.8, 0.85]].forEach(([fy, w], i) => { hand += `<path d="M5.4,${n(fy - w)} Q6.9,${n(fy - w * 1.05)} 7.0,${n(fy)} Q6.9,${n(fy + w * 1.05)} 5.4,${n(fy + w)} Z" fill="${i % 2 ? skin : mix(skin, skinS, 0.2)}" ${ik_(0.12)}/>` + ln(`M6.2,${n(fy - w * 0.55)} Q6.6,${n(fy)} 6.2,${n(fy + w * 0.55)}`, skinL, 0.12); });
   }
@@ -602,7 +607,7 @@ export function nvScreen(t, o = {}) {
   // o.open / wet / blow / puddle / prints override the state's room (v3: on the "empty" screen the curtain stirs and the
   // first print appears at the window while I am not looking: { state: "empty", blow: 0.25, prints: 1 / 6 })
   const E = st === "empty", prints = o.prints ?? (E ? 0 : 1);
-  const room = nursery(c, t, { open: o.open ?? (E ? 0.15 : 0.9), wet: o.wet ?? (E ? 0 : 0.8), blow: o.blow ?? (E ? 0 : 0.5), rain: 1, prints, puddle: o.puddle ?? (E ? 0 : 0.7), baby: 1, babyK: o.babyK ?? (st === "reach" ? 1.5 : o.oldFeed ? 1 : 1.45), nv: 1, heater: 0.25, rosary: 1, rosaryK: 1.5, lurk: o.lurk, lurkEdge: o.lurkEdge });
+  const room = nursery(c, t, { open: o.open ?? (E ? 0.15 : 0.9), wet: o.wet ?? (E ? 0 : 0.8), blow: o.blow ?? (E ? 0 : 0.5), rain: 1, prints, puddle: o.puddle ?? (E ? 0 : 0.7), baby: 1, babyK: o.babyK ?? (st === "reach" ? 1.5 : o.oldFeed ? 1 : 1.45), nv: 1, heater: 0.25, rosary: o.rosary ?? 1, rosaryK: 1.5, lurk: o.lurk, lurkEdge: o.lurkEdge });
   let her = "";
   // step (Sol R1 #2): a full shoulder enters at the window side of the fixed feed and walks to the crib end
   if (st === "step") { const X = lerp(K.window.x0 + 0.05, -0.3, u); her = llorona(c, { X, Z: lerp(4.18, 3.98, u), dir: 1, pose: "walk", walk: X - K.window.x0 - 0.05, nv: 1, glow: 1, drip: 1 }, t).svg; }
@@ -610,7 +615,7 @@ export function nvScreen(t, o = {}) {
   if (st === "close") {
     // pushed in on her: head and shoulders fill the screen, the head turned toward the lens; the room soft behind
     const kc = 15 + 1.2 * u, cx = NV_W * 0.5, cy = NV_H * 0.38;
-    her = lloronaClose(cx, cy, kc, { nv: 1, t, turn: lerp(4, 14, u), gap: clamp((u - 0.4) / 0.35) });
+    her = lloronaClose(cx, cy, kc, { nv: 1, t, turn: lerp(4, 14, u), yaw: clamp(u / 0.8), gap: clamp((u - 0.4) / 0.35) });
     fx = `<g filter="url(#nvbloom)" opacity="0.6" style="mix-blend-mode:screen">${her}</g>`;
   }
   if (st === "hand") {
@@ -625,7 +630,7 @@ export function nvScreen(t, o = {}) {
     // v6 hook (frame 0): the tight feed on the crib; she is bent over it and her white arm comes OVER the rail (u 0..1:
     // the hand leaves the rail at 0, is over his chest at 1, never touching); drops from the ropes onto the blanket
     const H2 = lloronaCrib(c, t, { nv: 1, reach: u, grip: o.grip ?? 1, drip: o.drip ?? 1, babyK: 1.5 });
-    her = H2.back; arm = H2.front;
+    her = H2.back; arm = `<g transform="translate(0,${n(-34 * (1 - u * 0.5))})">${H2.front}</g>`;   // v6f (Sol r2 #1): the elbow and wrist ride above the top rail
     fx = `<g filter="url(#nvbloom)" opacity="0.8" style="mix-blend-mode:screen">${her}${arm}</g>`;
   }
   if (st === "bend" || st === "tilt") {
@@ -655,7 +660,7 @@ export function nvScreen(t, o = {}) {
     ln(`M40,40 l0,40 M40,40 l40,0 M${NV_W - 40},40 l0,40 M${NV_W - 40},40 l-40,0 M40,${NV_H - 40} l0,-40 M40,${NV_H - 40} l40,0 M${NV_W - 40},${NV_H - 40} l0,-40 M${NV_W - 40},${NV_H - 40} l-40,0`, "#c8ffd0", 4, `opacity="0.55"`);
   // v6: o.meter 0..5 = the on-screen sound meter (five small bars, bottom left of the picture, shapes only): the plant
   // and the last shot show it, the last shot drops it to zero while the picture stays live
-  if (o.meter != null) { const mv = Math.max(0, Math.min(5, o.meter)); for (let i = 0; i < 5; i++) { const on = clamp(mv - i); s += `<rect x="${78 + i * 22}" y="${n(NV_H - 76 - i * 9)}" width="14" height="${12 + i * 9}" fill="#c8ffd0" opacity="${n(0.18 + 0.6 * on)}"/>`; } }
+  if (o.meter != null) { const mv = Math.max(0, Math.min(5, o.meter)); for (let i = 0; i < 5; i++) { const on = clamp(mv - i); s += `<rect x="${70 + i * 36}" y="${n(NV_H - 96 - i * 16)}" width="26" height="${24 + i * 16}" fill="#eaffea" stroke="#eaffea" stroke-width="2" fill-opacity="${n(0.05 + 0.95 * on)}" stroke-opacity="${n(0.35 + 0.65 * on)}"/>`; } }   // v6f: bigger and brighter, empty bars stay outlined so the drop to zero reads
   // feed 0..1 (Sol R1 #3): the picture dims to black (the unit's power light is the parentUnit's, it stays)
   if (o.feed != null && o.feed < 1) s += `<rect width="${NV_W}" height="${NV_H}" fill="#000" opacity="${n(1 - clamp(o.feed))}"/>`;
   for (const k in keep) M[k] = keep[k];
@@ -1357,7 +1362,10 @@ export function lloronaClose(x, y, k, o = {}) {
     flat(`M8,18 Q20,22 26,32 Q30,44 30,70 L18,70 Q20,40 8,18 Z`, dressS, `opacity="0.6"`) + flat(`M-20,30 Q-16,44 -18,60 L-24,62 Q-26,44 -20,30 Z M2,34 Q6,48 3,66 L8,66 Q11,48 6,34 Z`, wet, `opacity="0.45"`) +
     ln(`M-7,17 Q0,21 7,17`, dressS, 0.4) + [[-14, 34], [-2, 40], [12, 36]].map(([fx, fy]) => ln(`M${fx},${fy} q1.4,10 0,20`, dressS, 0.3, `opacity="0.7"`)).join("");
   // the head, turned (only hair is ever seen)
-  s += `<g transform="rotate(${n(turn)})">`;
+  // v6f (Sol r2 #8): o.yaw 0..1: 0 = bowed, turned three-quarter toward the baby (right, down), 1 = square to the lens; the head
+  // turns on a FIXED neck pivot (0, 11): a horizontal squash + a bow, never a sideways tilt of the hair
+  const yw = o.yaw, ysm = yw == null ? null : yw * yw * (3 - 2 * yw);
+  s += yw == null ? `<g transform="rotate(${n(turn)})">` : `<g transform="translate(0,11) rotate(${n(lerp(16, 0, ysm))}) scale(${n(lerp(0.66, 1, ysm))},1) translate(${n(lerp(3, 0, ysm))},-11)">`;
   s += ell(0, -1, 10.6, 13.6, hair);
   // the ropes: from the crown down over the face and the shoulders, each its own length; a gap at eye height
   const ropes = [[-12.5, 64, 3.6], [-9.4, 80, 3.8], [-6.2, 58, 3.6], [-3, 90, 3.4], [3.6, 84, 3.4], [6.6, 62, 3.8], [9.6, 76, 3.6], [12.6, 54, 3.4]];
@@ -1371,7 +1379,7 @@ export function lloronaClose(x, y, k, o = {}) {
   // o.gap 0..1 (Sol R1 #2): the ropes part DURING the turn and the glint shows only once they have (gap > 0.5)
   const gp = clamp(o.gap ?? 1) * (1 - sc), gw = 0.15 + 0.85 * gp, ga = clamp((gp - 0.5) * 2);
   s += `<path d="M0.2,-6.2 Q${n(0.2 + 1.4 * gw)},-1 0.4,4.8 Q${n(0.2 - 1.0 * gw)},-1 0.2,-6.2 Z" fill="#000000"/>` + ln(`M${n(0.2 - 0.8 * gw)},-6 Q${n(0.2 - 1.4 * gw)},-1 ${n(0.2 - 0.6 * gw)},4.6`, sheen, 0.22, `opacity="0.8"`) + ln(`M${n(0.2 + 0.8 * gw)},-6 Q${n(0.2 + 2 * gw)},-1 ${n(0.2 + gw)},4.6`, sheen, 0.22, `opacity="0.8"`) +
-    `<circle cx="0.55" cy="-1.4" r="0.55" fill="#ffffff" opacity="${n(ga)}"/>` + `<circle cx="0.55" cy="-1.4" r="1.6" fill="#ffffff" opacity="${n(0.18 * ga)}"/>`;
+    `<ellipse cx="0.55" cy="-1.4" rx="0.28" ry="1.15" fill="#ffffff" opacity="${n(ga)}"/>` + `<ellipse cx="0.55" cy="-1.4" rx="0.9" ry="2.2" fill="#ffffff" opacity="${n(0.14 * ga)}"/>`;
   if (sc > 0.02) {
     // the mouth: a tall black tear in the hair between the middle ropes, from just under the eye gap to the chin line
     const mh = 4 + 16 * sc, mw = 2 + 5.5 * sc, my0 = 4.5, my1 = my0 + mh, wob2 = 0.6 * Math.sin(t * 31);
@@ -1444,22 +1452,23 @@ export function lloronaCrib(c, t = 0, o = {}) {
 // into the wash band with a splash glint. o { open (the sash, as the nursery), nv } -> svg (draw after the room's
 // back: the curtains are in the back, so she passes in front of them; the room's front stays in front of her)
 export function lloronaExit(c, t, u, o = {}) {
-  // v6d (fix round 1): she is a clear figure the whole way: from the crib end to the window (back to us), then she goes OUT
-  // through the open sash away from us (head first: the figure shrinks into the dark about the middle of the opening, seen
-  // only through the opening, the hem last), then a splash ring far below.
+  // v6f: she walks to the window (back to us), then goes OUT through the LOWER opening (the gap between the sill and the raised sash)
+  // head first: the figure is clipped to that opening, so only the slice of her that is passing through shows (head, shoulders, the
+  // dress, the hem last); the sill and the sash occlude what is not through yet / has already gone. A splash ring far below.
   const K = NURSERY, Wn = K.window, b = board(c, 0, 0, K.z), mid = (Wn.y0 + Wn.y1) / 2, lift = clamp(o.open ?? 0.15) * (mid - Wn.y0 - 0.02);
   const wu = clamp(u / 0.35), pu = clamp((u - 0.35) / 0.5), ou = clamp((u - 0.85) / 0.15), id = "lx" + (UID++);
   const X = lerp(K.her.X - 0.22, (Wn.x0 + Wn.x1) / 2 + 0.05, wu), Z = lerp(K.her.Z + 0.06, K.z - 0.22, wu);
-  const wx0 = b.x(Wn.x0), wx1 = b.x(Wn.x1), wy0 = b.y(Wn.y1), wy1 = b.y(Wn.y0 + lift);
+  const ox0 = b.x(Wn.x0), ox1 = b.x(Wn.x1), oy0 = b.y(Wn.y0 + lift), oy1 = b.y(Wn.y0), oc = [(ox0 + ox1) / 2, (oy0 + oy1) / 2];
   let s = "";
   if (pu < 1) {
     const fig = llorona(c, { X, Z, dir: -1, pose: "walk", walk: Math.hypot(X - K.her.X, Z - K.her.Z), nv: o.nv ? 1 : 0, glow: 0.9, drip: 1, groundY: 0 }, t);
-    const body = P(c, X, 0.8, Z), tx = (wx0 + wx1) / 2, ty = (wy0 + wy1) / 2 + 20, e1 = pu * pu * (3 - 2 * pu), sc = lerp(1, 0.16, e1), sx = lerp(1, 0.8, e1);
-    const q = clamp(pu * 2.2), cl = { x: lerp(0, wx0, q), y: lerp(0, wy0, q), w: lerp(W, wx1 - wx0, q), h: lerp(H, wy1 - wy0, q) };
+    const hp = P(c, X, 1.6, Z), fp = P(c, X, 0.05, Z), e1 = pu * pu * (3 - 2 * pu), m = clamp(pu / 0.3), m2 = m * m * (3 - 2 * m);
+    const A = [lerp(hp.x, fp.x, e1), lerp(hp.y, fp.y, e1)], T = [lerp(A[0], oc[0], m2), lerp(A[1], oc[1] - 6 * pu, m2)], sc = lerp(1, 0.55, m2) * lerp(1, 0.7, e1), sx = lerp(1, 0.8, m2);
+    const q = clamp(pu * 4), cl = { x: lerp(0, ox0, q), y: lerp(0, oy0, q), w: lerp(W, ox1 - ox0, q), h: lerp(H, oy1 - oy0, q) };
     s += `<clipPath id="${id}"><rect x="${n(cl.x)}" y="${n(cl.y)}" width="${n(cl.w)}" height="${n(cl.h)}"/></clipPath>`;
-    s += `<g clip-path="url(#${id})" opacity="${n(1 - 0.6 * clamp((pu - 0.7) / 0.3))}"><g transform="translate(${n(lerp(body.x, tx, e1))},${n(lerp(body.y, ty, e1))}) scale(${n(sx * sc)},${n(sc)}) translate(${n(-body.x)},${n(-body.y)})">${fig.svg}</g></g>`;
+    s += `<g clip-path="url(#${id})" opacity="${n(1 - 0.8 * clamp((pu - 0.85) / 0.15))}"><g transform="translate(${n(T[0])},${n(T[1])}) scale(${n(sx * sc)},${n(sc)}) translate(${n(-A[0])},${n(-A[1])})">${fig.svg}</g></g>`;
   }
-  if (ou > 0) { const hx = (wx0 + wx1) / 2, hy = wy0 + (wy1 - wy0) * 0.9; s += ell(hx, hy, b.k * (0.05 + 0.2 * ou), b.k * (0.012 + 0.04 * ou), "none", `stroke="#e6f1ff" stroke-width="${n(Math.max(1.5, b.k * 0.01))}" opacity="${n(0.8 * (1 - ou))}"`); }
+  if (ou > 0) { const hx = (ox0 + ox1) / 2, hy = oy1 + b.k * 0.05; s += ell(hx, hy, b.k * (0.05 + 0.2 * ou), b.k * (0.012 + 0.04 * ou), "none", `stroke="#e6f1ff" stroke-width="${n(Math.max(1.5, b.k * 0.01))}" opacity="${n(0.8 * (1 - ou))}"`); }
   return s;
 }
 
@@ -1528,13 +1537,15 @@ export function reachClose(t, o = {}) {
   // Mateo: asleep, head turned on the mattress, the blanket mound to the right
   s += baby(R0.baby[0], R0.baby[1] - br * 0.3, R0.babyK, { pose: "crib", t, fist: 0, headRot: -75 });
   // the wet spot on the blanket (right of his face), where her hair drips
-  if (sp > 0.01) { const [sx, sy] = R0.spot; s += ell(sx, sy - br * 0.5, 18 + 50 * sp, 8 + 18 * sp, "#2e3e58", `opacity="${n(0.6 * Math.min(1, sp * 3))}"`) + ell(sx - 12, sy - 8 - br * 0.5, 8 + 16 * sp, 3 + 4 * sp, "#e6f1ff", `opacity="${n(0.5 * sp)}"`); }
+  if (sp > 0.01) { const [sx, sy] = R0.spot; s += ell(sx, sy - br * 0.5, 30 + 90 * sp, 14 + 34 * sp, "#1a263e", `opacity="${n(0.78 * Math.min(1, sp * 3))}"`) + ell(sx - 20, sy - 12 - br * 0.5, 14 + 30 * sp, 4 + 7 * sp, "#e6f1ff", `opacity="${n(0.55 * sp)}"`); }
   // her hair: two clumped wet ropes hanging in from the top, over the blanket; they swing out left with the recoil
   const hx = lerp(R0.spot[0] - 40, -260, rc), ropes = [[hx, 0, hx + 40, 700, 30], [hx + 96, 0, hx + 120, 600, 22]];
   ropes.forEach(([x0, y0, x1, y1, w], i) => { const sw = Math.sin(t * 0.9 + i) * 8; s += `<path d="${ribbon([[x0, y0 - 40], [x0 + 8 + sw * 0.3, (y0 + y1) * 0.45], [x1 + sw, y1 - 40], [x1 + sw + 4, y1]], [w * 1.25, w * 1.05, w * 0.6, 3])}" fill="#07070b"/>` +
     ln(`M${n(x0 + 8)},${n(y0 + 40)} Q${n(x0 + 12 + sw * 0.3)},${n(y1 * 0.5)} ${n(x1 + sw - 4)},${n(y1 - 60)}`, "#9ab0d0", 2.2, `opacity="0.6"`);
-    if (i === 0 && o.drip != null) s += drop(x1 + sw + 4, y1, R0.spot[1] - 6 - br * 0.5, clamp(o.drip) * 1.35, 5, "#cfe2f4");
-    else { const ph = frac(t * 0.8 + i * 0.37); s += drop(x1 + sw + 4, y1, y1 + 140, ph * 1.3, 4.5, "#cfe2f4"); } });
+    if (i === 0 && o.drip != null) { const dd = clamp(o.drip), yy = R0.spot[1] - br * 0.5;
+      if (dd < 0.75) s += `<path d="M${n(x1 + sw + 4)},${n(lerp(y1, yy, dd / 0.75) - 18)} Q${n(x1 + sw + 12)},${n(lerp(y1, yy, dd / 0.75) + 4)} ${n(x1 + sw + 4)},${n(lerp(y1, yy, dd / 0.75) + 8)} Q${n(x1 + sw - 4)},${n(lerp(y1, yy, dd / 0.75) + 4)} ${n(x1 + sw + 4)},${n(lerp(y1, yy, dd / 0.75) - 18)} Z" fill="#cfe2f4" opacity="0.9"/>`;
+      else { const ag = clamp((dd - 0.75) / 0.25); s += ell(R0.spot[0] + 4, yy, 14 + 40 * ag, 4 + 9 * ag, "none", `stroke="#e6f1ff" stroke-width="3" opacity="${n(0.8 * (1 - ag))}"`); } }
+    else { const ph = frac(t * 0.8 + i * 0.37), yy = lerp(y1, y1 + 140, ph); s += `<path d="M${n(x1 + sw + 4)},${n(yy - 14)} Q${n(x1 + sw + 10)},${n(yy + 2)} ${n(x1 + sw + 4)},${n(yy + 6)} Q${n(x1 + sw - 2)},${n(yy + 2)} ${n(x1 + sw + 4)},${n(yy - 14)} Z" fill="#cfe2f4" opacity="${n(0.8 * (1 - ph))}"/>`; } });   // v6f: no ring in midair
   // her hand: down from the upper left; the creep stops at the bead (the strand holds it); recoil jerks it up and out
   const creep = 14 * Math.sin(Math.min(1, rch) * Math.PI * 0.5) * (1 - tt);
   const tip = [R0.tip[0] - 360 * (1 - rch) - 640 * rc, R0.tip[1] - 330 * (1 - rch) - 560 * rc - creep];
@@ -1542,15 +1553,17 @@ export function reachClose(t, o = {}) {
   // the strand: from the rail (out of frame, left) to my fist (right); slack it sags a little, taut it runs straight
   // and kinks under her fingertip where ONE bead catches
   let strand = "", mine = "";
-  if (pul > 0.01) { const mh = [lerp(1260, R0.hand[0], pul), lerp(1010, R0.hand[1], pul) - 14 * tt], A = R0.anchor, kp = [tip[0] + 4, tip[1] + 24];
+  if (pul > 0.01) { const mh = [lerp(1260, R0.hand[0], pul), lerp(1010, R0.hand[1], pul) - 14 * tt], A = R0.anchor, kp = [tip[0] + 3, tip[1] + 9];
     const sag = (1 - tt) * 70, mid = [(A[0] + mh[0]) / 2, (A[1] + mh[1]) / 2 + sag];
     const path = (u) => { if (tt > 0.5) { const L1 = Math.hypot(kp[0] - A[0], kp[1] - A[1]), L2 = Math.hypot(mh[0] - kp[0], mh[1] - kp[1]), d = u * (L1 + L2); return d < L1 ? [lerp(A[0], kp[0], d / L1), lerp(A[1], kp[1], d / L1)] : [lerp(kp[0], mh[0], (d - L1) / L2), lerp(kp[1], mh[1], (d - L1) / L2)]; }
       return [(1 - u) * (1 - u) * A[0] + 2 * u * (1 - u) * mid[0] + u * u * mh[0], (1 - u) * (1 - u) * A[1] + 2 * u * (1 - u) * mid[1] + u * u * mh[1]]; };
     const wood = S_("#a8682e"), woodL = mix(wood, "#f0c890", 0.5), woodD = mix(wood, "#1a0a04", 0.5), NB = 40;
-    strand += ln(Array.from({ length: 61 }, (_, i) => { const q = path(i / 60); return `${i ? "L" : "M"}${n(q[0])},${n(q[1])}`; }).join(" "), "#3a2a1a", 2.4);
+    const u0 = 1 - clamp(pul * 1.8);   // v6f: the strand comes in with the fist (revealed from the fist end), never before it
+    strand += ln(Array.from({ length: 61 }, (_, i) => { const q = path(lerp(u0, 1, i / 60)); return `${i ? "L" : "M"}${n(q[0])},${n(q[1])}`; }).join(" "), "#3a2a1a", 2.4);
     let caught = null;
-    for (let i = 0; i <= NB; i++) { const q = path(i / NB), big = i % 11 === 5, r = big ? 14 : 10; strand += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${r}" fill="${wood}" stroke="${woodD}" stroke-width="1.5"/><circle cx="${n(q[0] - r * 0.3)}" cy="${n(q[1] - r * 0.35)}" r="${n(r * 0.32)}" fill="${woodL}" opacity="0.85"/>`;
+    for (let i = 0; i <= NB; i++) { if (i / NB < u0) continue; const q = path(i / NB), big = i % 11 === 5, r = big ? 14 : 10; strand += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${r}" fill="${wood}" stroke="${woodD}" stroke-width="1.5"/><circle cx="${n(q[0] - r * 0.3)}" cy="${n(q[1] - r * 0.35)}" r="${n(r * 0.32)}" fill="${woodL}" opacity="0.85"/>`;
       if (tt > 0.5 && (!caught || Math.hypot(q[0] - kp[0], q[1] - kp[1]) < Math.hypot(caught[0] - kp[0], caught[1] - kp[1]))) caught = q; }
+    if (caught && tt > 0.5) strand += `<circle cx="${n(caught[0])}" cy="${n(caught[1])}" r="${n(16 + 4 * tt)}" fill="${wood}" stroke="${woodD}" stroke-width="2"/><circle cx="${n(caught[0] - 5)}" cy="${n(caught[1] - 6)}" r="5" fill="${woodL}"/>`;
     if (caught && ck > 0.01) strand += `<circle cx="${n(caught[0])}" cy="${n(caught[1])}" r="${n(18 + 34 * ck)}" fill="#ffd27a" opacity="${n(0.5 * ck)}" filter="url(#lblur)"/>` + `<circle cx="${n(caught[0])}" cy="${n(caught[1])}" r="12" fill="#fff2c0" opacity="${n(0.9 * ck)}"/>`;
     // the medal + cross hang from my fist, over the blanket
     const mq = [mh[0] + 6, mh[1] + 70 + 16 * (1 - tt)]; strand += ln(`M${n(mh[0] - 6)},${n(mh[1] + 16)} L${n(mq[0])},${n(mq[1] - 18)}`, "#3a2a1a", 2.2) + ell(mq[0], mq[1], 15, 19, "#c8a050", `stroke="${INK}" stroke-width="1.4"`) + `<path d="M${n(mq[0] - 3)},${n(mq[1] + 19)} l6,0 l0,16 l12,0 l0,7 l-12,0 l0,34 l-6,0 l0,-34 l-12,0 l0,-7 l12,0 Z" fill="${wood}" stroke="${INK}" stroke-width="1.2"/>`;
@@ -1605,9 +1618,9 @@ export function screamClose(t, o = {}) {
   hd += rimmed(`M-150,0 A150,170 0 1 1 150,0 A150,170 0 1 1 -150,0 Z`, hairC, 6);
   // behind the face hair: the pale stretched jaw (long, narrow, dim in the backlight) and the mouth (tall, irregular,
   // narrow at the top, far too long for a jaw); they only show through the gap
-  hd += `<path d="M-50,30 Q0,18 50,30 Q74,130 70,${n(220 + j2 * 0.5)} Q60,${n(340 + j2)} 0,${n(430 + j2)} Q-60,${n(340 + j2)} -70,${n(220 + j2 * 0.5)} Q-74,130 -50,30 Z" fill="${jawC}"/>` +
-    ln(`M44,40 Q62,130 54,${n(220 + j2 * 0.5)}`, "#dce8ff", 5, `opacity="0.7"`) + ln(`M-34,${n(390 + j2)} Q0,${n(432 + j2)} 34,${n(390 + j2)}`, jawS, 5, `opacity="0.7"`);
-  const mw = 10 + 52 * sc, mp = [[0, 80], [8, 104], [mw * 0.7, 160], [mw + 3 * Math.sin(t * 31), 220 + j2 * 0.35], [mw * 0.9, 270 + j2 * 0.7], [mw * 0.4, 310 + j2 * 0.95], [-mw * 0.3, 318 + j2 * 0.95], [-mw * 0.85, 280 + j2 * 0.7], [-mw * 1.05, 220 + j2 * 0.35], [-mw * 0.6, 150], [-8, 100]].map(([x, y], i) => [x - 10 + jit(i * 2.3, 3 * sc), lerp(150, y, 0.35 + 0.65 * sc)]);   // fills the jaw's width: pale shows only at the chin + one edge (no ring)
+  hd += `<path d="M-50,30 Q0,18 50,30 Q74,130 70,${n(220 + j2 * 0.5)} Q60,${n(340 + j2)} 0,${n(430 + j2)} Q-60,${n(340 + j2)} -70,${n(220 + j2 * 0.5)} Q-74,130 -50,30 Z" fill="${mix(jawC, "#000000", 0.45)}"/>` +
+    ln(`M-62,${n(300 + j2 * 0.8)} Q-40,${n(395 + j2)} 0,${n(432 + j2)} Q40,${n(395 + j2)} 66,${n(290 + j2 * 0.8)}`, "#dce8ff", 4, `opacity="0.85"`);   // v6f: a thin lower jaw edge only, no pale crescent
+  const mw = 8 + 46 * sc, kk = 12 * sc * Math.sin(t * 5), mp = [[0, 78], [4, 104], [mw * 0.3 + kk * 0.3, 150], [mw * 0.55 - 10 * sc, 196], [mw * 1.0 + kk, 238 + j2 * 0.4], [mw * 0.62, 292 + j2 * 0.75], [mw * 0.12, 338 + j2 * 0.95], [-mw * 0.25, 340 + j2 * 0.95], [-mw * 0.7, 290 + j2 * 0.75], [-mw * 0.9 - kk * 0.5, 232 + j2 * 0.4], [-mw * 0.3 + 14 * sc, 186], [-mw * 0.18, 140], [-5, 100]].map(([x, y], i) => [x - 10 + jit(i * 2.3, 2.5 * sc), lerp(150, y, 0.35 + 0.65 * sc)]);   // v6f: tapered to a point at the top, kinked, no oval/eye-socket
   hd += `<path d="${spline(mp, true)}" fill="#000000"/>`;
   // the wet clumps hanging over the face from the crown: the middle ones part as the head goes back (the gap)
   for (let i = 0; i < 9; i++) { const x = lerp(-130, 130, i / 8), sd = x === 0 ? (i % 2 ? 1 : -1) : Math.sign(x), mid = 1 - Math.min(1, Math.abs(x) / 110), wv = Math.sin(t * 2.3 + i * 1.7) * 6 * (1 + sw);
@@ -1627,7 +1640,7 @@ export function screamClose(t, o = {}) {
   // the crib rail across the bottom (dark against the light, cold rim on its top), the rosary loop over it
   for (let i = 0; i < 8; i++) { const x = 40 + i * 140; s += flat(`M${x},1600 L${x + 34},1598 L${x + 34},${H} L${x},${H} Z`, "#1a2236"); }
   s += flat(`M-10,1540 L${W + 10},1505 L${W + 10},1585 L-10,1620 Z`, "#1e2840") + ln(`M-10,1542 L${W + 10},1507`, rimC, 5, `opacity="0.8"`);
-  s += rosary(760, 1522, 9, { sway: 3 * Math.sin(t * 0.9), len: 26 });
+  { const ss = Math.max(0, o.since ?? 9); s += rosary(760, 1522, 9, { sway: 3 * Math.sin(t * 0.9) + 34 * Math.exp(-ss * 1.4) * Math.cos(ss * 8.5), len: 26 }); }   // the loop her pull released swings and settles
   return s;
 }
 
@@ -2246,7 +2259,7 @@ export function floodScene(t, o = {}) {
       g += ln(`M${cx - 50},-640 Q${cx - 20},-690 ${cx + 30},-690`, "#9ab4dc", 3, `opacity="0.55"`);
       return g + extra; };
     s += `<clipPath id="${id2}a"><rect x="0" y="0" width="${W}" height="${WLY}"/></clipPath><clipPath id="${id2}b"><rect x="0" y="${WLY}" width="${W}" height="${H}"/></clipPath>`;
-    s += `<g clip-path="url(#${id2}b)" opacity="0.3"><g transform="translate(${n(14 * Math.sin(t * 1.4))},${WLY + dy}) skewX(-10)">${dress("")}</g></g>`;
+    s += `<g clip-path="url(#${id2}b)" opacity="${n(0.3 * (1 - clamp(sink / 0.85)))}"><g transform="translate(${n(14 * Math.sin(t * 1.4))},${WLY + dy}) skewX(-10)">${dress("")}</g></g>`;
     s += `<g clip-path="url(#${id2}a)"><g transform="translate(0,${n(WLY + dy)})">${dress("")}</g></g>`;
     // the water closing round her: a bright broken rim, wake rings, a V wake streaming right
     const wr = 190 + 120 * sink;
@@ -2267,9 +2280,9 @@ export function floodScene(t, o = {}) {
 // the print), push 0..1 (the camera runs along the fingers toward the beads) }
 export function printClose(t, o = {}) {
   const rk = clamp(o.rake ?? 0), ps = clamp(o.push ?? 0), id = "pc" + (UID++), wall = mix(S_("#3a4878"), "#000000", 0.5), rail = T_("#c4d0ea", 0), railF = T_("#7d8fb8", 0), gold = "#e8b25a";
-  const cx = lerp(390, 660, ps), sc = lerp(1, 1.5, ps);
+  const cx = lerp(420, 780, ps), cy = lerp(900, 1250, ps), sc = lerp(1, 1.5, ps);
   let s = `<rect width="${W}" height="${H}" fill="${wall}"/>`;
-  s += `<g transform="translate(540,960) scale(${n(sc)}) translate(${n(-cx)},-960)">`;
+  s += `<g transform="translate(540,960) scale(${n(sc)}) translate(${n(-cx)},${n(-cy)})">`;
   // rail top face, the front face, the slats under it
   s += `<defs><linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(rail, "#000000", 0.25)}"/><stop offset="0.5" stop-color="${rail}"/><stop offset="1" stop-color="${mix(rail, "#000000", 0.1)}"/></linearGradient></defs>`;
   s += `<rect x="-600" y="560" width="2400" height="680" fill="url(#${id}r)"/>` + `<rect x="-600" y="1240" width="2400" height="110" fill="${railF}"/>` + ln(`M-600,1240 L1800,1240`, "#f2f6ff", 4, `opacity="0.5"`) + ln(`M-600,1352 L1800,1352`, "#10162a", 5);
@@ -2277,27 +2290,29 @@ export function printClose(t, o = {}) {
   for (let i = -4; i < 14; i++) s += `<rect x="${i * 150 + 10}" y="1352" width="48" height="700" fill="${T_("#8497bd")}"/><rect x="${i * 150 + 10}" y="1352" width="9" height="700" fill="#dfeaff" opacity="0.35"/>`;
   // grain/streaks on the painted rail
   for (let i = 0; i < 14; i++) s += ln(`M-600,${640 + i * 40 + 6 * hash(i)} L1800,${640 + i * 40 + 6 * hash(i) - 8}`, "#ffffff", 1.4, `opacity="0.08"`);
-  // the print: palm, 4 fingers, thumb; dark and wet
-  const fing = [[795, 805, 778, 62], [880, 880, 856, 64], [958, 950, 790, 60], [1030, 1015, 655, 48]];
-  const shapes = [`M122,815 Q106,910 142,1000 Q220,1085 335,1050 Q415,1000 420,925 L420,790 Q300,732 186,766 Z`,
-    ...fing.map(([y0, y1, tx, w]) => ribbon([[380, y0], [(380 + tx) / 2, (y0 + y1) / 2 - 4], [tx, y1 + 4]], [w, w - 2, w - 14])),
-    ribbon([[240, 790], [310, 716], [400, 660]], [74, 64, 48])];
+  // the print, derived from her grip (v6f): the palm lies on the TOP of the rail and the four long fingers wrap OVER the front
+  // edge and down its face, fanning toward the beads; the thumb lies back along the top. Dark and wet.
+  const tipX = [330, 520, 700, 880], baseX = [205, 295, 385, 475];
+  const shapes = [`M122,780 Q106,860 142,950 Q220,1030 335,1000 Q415,960 420,890 L420,760 Q300,700 186,730 Z`,
+    ...baseX.map((bx, i) => ribbon([[bx, 950], [lerp(bx, tipX[i], 0.5), 1130], [tipX[i], 1326]], [i === 3 ? 56 : 66, i === 3 ? 50 : 62, 44])),
+    ribbon([[240, 740], [300, 676], [380, 636]], [74, 64, 48])];
   const dark = "#070d1c", ldx = lerp(-300, 1500, rk);
   shapes.forEach((d) => { s += `<path d="${d}" fill="${dark}" opacity="0.94"/>`; });
-  // the glistening edge: a cold line along the top edge of every part, brighter where the light has swept
-  shapes.forEach((d, i) => { s += `<path d="${d}" fill="none" stroke="#cfe4ff" stroke-width="3.5" stroke-linejoin="round" opacity="${n(0.38 + 0.5 * Math.exp(-Math.pow((((i === 0 ? 270 : (i === 5 ? 330 : 560)) - ldx) / 260), 2)))}" transform="translate(-3,-4)"/>`; });
-  s += ln(`M150,800 Q200,770 300,776`, "#ffffff", 5, `opacity="0.35"`) + ln(`M470,818 L760,800`, "#ffffff", 3, `opacity="0.3"`) + ln(`M470,894 L836,862`, "#ffffff", 3, `opacity="0.3"`) + ln(`M470,970 L774,950`, "#ffffff", 3, `opacity="0.3"`);
-  for (let i = 0; i < 9; i++) s += ell(150 + 300 * hash(i * 3.3), 800 + 230 * hash(i * 5.1), 7 + 6 * hash(i), 4 + 3 * hash(i), "#e6f1ff", `opacity="0.25"`);
+  // the glistening edge: a cold line along every part, brighter where the light has swept
+  shapes.forEach((d, i) => { const cxp = i === 0 ? 270 : i === 5 ? 320 : 330 + 140 * i; s += `<path d="${d}" fill="none" stroke="#cfe4ff" stroke-width="3.5" stroke-linejoin="round" opacity="${n(0.4 + 0.5 * Math.exp(-Math.pow((cxp - ldx) / 260, 2)))}" transform="translate(-3,-4)"/>`; });
+  s += ln(`M150,760 Q200,730 300,736`, "#ffffff", 5, `opacity="0.35"`);
+  baseX.forEach((bx, i) => { s += ln(`M${bx - 8},990 Q${lerp(bx, tipX[i], 0.5) - 8},1150 ${tipX[i] - 8},1300`, "#ffffff", 3, `opacity="0.32"`); });
+  for (let i = 0; i < 9; i++) s += ell(150 + 300 * hash(i * 3.3), 760 + 230 * hash(i * 5.1), 7 + 6 * hash(i), 4 + 3 * hash(i), "#e6f1ff", `opacity="0.25"`);
   // the light sweeping across
   s += `<path d="M${n(ldx - 90)},560 L${n(ldx + 70)},560 L${n(ldx - 120)},1240 L${n(ldx - 280)},1240 Z" fill="#ffffff" opacity="${n(0.14 * Math.sin(Math.PI * clamp(rk * 1.05)))}" filter="url(#lblur8)"/>`;
-  // drips off the heel and the finger bases, over the front edge of the rail
-  [[170, 1060], [235, 1085], [300, 1070], [360, 1030], [420, 1010]].forEach(([x, y0], i) => {
-    const len = 190 + 150 * hash(i * 2.2), head = y0 + len * (0.55 + 0.45 * Math.sin(t * 0.4 + i)), fall = frac(t * 0.35 + hash(i));
+  // drips off the fingertips, running down the front of the rail
+  tipX.forEach((x, i) => {
+    const y0 = 1322, len = 150 + 140 * hash(i * 2.2), head = y0 + len * (0.55 + 0.45 * Math.sin(t * 0.4 + i)), fall = frac(t * 0.35 + hash(i));
     s += `<path d="M${x - 4},${y0} L${x + 4},${y0} L${x + 3},${n(head)} L${x - 3},${n(head)} Z" fill="${dark}" opacity="0.9"/>` + ln(`M${x - 4},${y0 + 8} L${x - 3},${n(head)}`, "#cfe4ff", 2, `opacity="0.5"`) + `<ellipse cx="${x}" cy="${n(head + 8)}" rx="6" ry="9" fill="${dark}"/>` + ell(x - 2, head + 6, 2, 3, "#ffffff", `opacity="0.7"`);
     if (i % 2 === 0) s += ell(x, n(head + 30 + 180 * fall), 4, 6, "#cfe4ff", `opacity="${n(0.7 * (1 - fall))}"`);
   });
   // Grandma's beads: a loose strand lying on the rail just beyond the fingertips, the loop dropping over the front edge to the cross
-  const pts = [[1180, 740], [1080, 770], [985, 830], [915, 890], [902, 960], [940, 1030], [1000, 1075], [1010, 1190], [1000, 1330], [1004, 1440]];
+  const pts = [[1180, 760], [1090, 800], [1030, 870], [1000, 960], [1010, 1060], [1020, 1160], [1000, 1250], [972, 1325], [962, 1400], [966, 1480]];
   const smp = (u) => { const k = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(k)), f = k - i, g = (j) => pts[Math.max(0, Math.min(pts.length - 1, j))]; const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); const ff = f * f, f3 = ff * f; return [0, 1].map((a) => 0.5 * ((2 * p1[a]) + (-p0[a] + p2[a]) * f + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * ff + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * f3)); };
   s += ln("M" + Array.from({ length: 40 }, (_, i) => smp(i / 39).map(n).join(",")).join(" L"), "#7a5420", 3, `opacity="0.8"`);
   for (let i = 0; i < 38; i++) { const [x, y] = smp(i / 37); s += ell(x + 3, y + 4, 17, 17, "#3a2808", `opacity="0.5"`) + ell(x, y, 16, 16, gold, ik_(1.6)) + ell(x - 5, y - 6, 5, 4, "#fff2c8", `opacity="0.85"`); }

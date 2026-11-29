@@ -80,9 +80,9 @@ const rect = (a, f = "#000") => `<rect width="${W}" height="${H}" fill="${f}" op
 const ring = (x, y, r, a, sq = 0.3, col = "#dfeaff") => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * sq)}" fill="none" stroke="${col}" stroke-width="3" opacity="${a.toFixed(3)}"/>`;
 const sob = (t) => 0.5 + 0.5 * Math.sin(t * 5.2);   // the sob pulse (picture clock)
 // UNIT: the parent unit in my hand (grip + bezel), the dark living room behind (frame 0 framing)
-function unit(t, k, scr, bars, rot) {
+function unit(t, k, scr, bars, rot, tp = 0) {
   LL.mood("night"); const c = LL.LIVTV.cam.pov, s = LL.livingTV(c, t, { tree: 1, hall: 1 });
-  return s.back + rect(0.45) + bokeh() + LL.parentUnit(552, 830, k, { screen: scr, on: 1, bars, rot, glow: 1, dim: 1, hand: 1 }).svg;
+  return s.back + rect(0.45) + bokeh() + LL.parentUnit(552, 830, k, { screen: scr, on: 1, bars, rot, glow: 1, dim: 1, hand: 1, thumbPress: tp }).svg;
 }
 // NVFULL: the night-vision picture alone, full width, black bar above for the caption; (fx, fy) = a point of the feed the push is centred on
 function nvFull(s, scr, fx = 0.5, fy = 0.5) {
@@ -140,11 +140,11 @@ shot("02", 6.43, 11.65, 6.33, 11.50, 330, (t, x) => {
   const a = x.a; LL.mood("day"); const c = { x: -0.5, y: 1.3, z: lerp(2.0, 2.2, x.E(t)), h0: 1000 }, s = LL.living(c, t, { tree: 1, day: 1, monitor: 0, monitorOnArm: 0 });
   const m = LL.me(c, { X: -0.6, Z: 3.9, dir: 1, hold: "baby", crouch: 0.06 + 0.05 * Math.sin(10 * t), hands: { near: [12, -112], far: [8, -124] }, smile: 0.7, look: 0.2, tilt: -5 + 3 * Math.sin(1.6 * t), blink: blinkAmt(t, [a(7.6, 7.5), a(9.7, 9.6)]) }, t);
   const turn = e(a(8.34, 8.23), a(8.74, 8.63), t), pt = e(a(10.69, 10.54), a(11.09, 10.94), t);
-  const mo = LL.mom(c, { X: -0.2, Z: 4.25, dir: -1, coat: 1, lean: 8 * (1 - turn) * e(a(7.2, 7.1), a(7.8, 7.7), t), look: lerp(0.6, -0.4, turn), worry: lerp(0.5, 0.8, pt), point: pt, hands: { near: [lerp(10, -40, pt), lerp(-98, -112, pt)], far: [14, -96] }, talk: x.talk("L05", t) }, t);
+  const mo = LL.mom(c, { X: -0.2, Z: 4.25, dir: -1, coat: 1, lean: 8 * (1 - turn) * e(a(7.2, 7.1), a(7.8, 7.7), t), look: lerp(0.6, -0.4, turn), worry: lerp(0.5, 0.8, pt), point: pt, hands: { near: [lerp(10, -56, pt), lerp(-98, -124, pt)], far: [14, -96] }, talk: x.talk("L05", t) }, t);
   x.faces.push(m.face, mo.face); return s.back + mo.svg + m.svg + s.front;
 });
 shot("03", 11.65, 16.19, 11.50, 13.45, 400, (t, x) => {
-  LL.mood("night"); const E = x.E(t), c = { ...NU.cam.hand, x: lerp(0.25, 0.30, E), z: lerp(3.0, 3.4, E) };
+  LL.mood("night"); const E = x.E(t), c = { ...NU.cam.hand, x: lerp(0.25, 0.30, E), y: lerp(1.36, 1.14, E), z: lerp(3.0, 3.22, E) };
   const s = LL.nursery(c, t, { open: 0, rain: 0, hand: 0, prints: 0, heater: 1, nightlight: (0.9 + 0.1 * Math.sin(5 * t)) * (1 - 0.85 * e(14.83, 16.14, t)) + 0.0, rosaryWarm: 1, rosaryK: 1.2 });
   return s.back + s.front;
 });
@@ -166,21 +166,21 @@ shot("07", 22.15, 25.27, 19.36, 22.44, 110, (t, x) => {
   const b0 = a(22.30, 19.51), b1 = a(24.05, 21.26), bars = (t >= b0 && t < b0 + 0.045) ? 3.5 : (t >= b1 && t < b1 + 0.15) ? 1.6 : 0.6 + 0.25 * Math.sin(9 * t);
   return s.back + rect(0.55) + LL.parentUnit(540, 700, lerp(84, 90, x.E(t)), { screen: LL.nvScreen(t, { state: "empty", cam: NU.cam.corner, meter: bars, lurk: 0.35 }), bars, rot: -3, hand: 0 }).svg;
 });
-shot("08", 25.27, 27.34, 22.44, 24.25, 150, (t, x) => nvFull(lerp(1.0, 1.03, x.E(t)), LL.nvScreen(t, { state: "empty", cam: NU.cam.corner, blow: 0.22, lurk: 0.35, meter: 1.2 + 0.6 * sob(t) })));
+shot("08", 25.27, 27.34, 22.44, 24.25, 150, (t, x) => nvFull(lerp(1.0, 1.03, x.E(t)), LL.nvScreen(t, { state: "empty", cam: NU.cam.corner, blow: 0.22, lurk: 0.35 * (1 - e(x.t1 - 0.5, x.t1 - 0.05, t)), meter: 1.2 + 0.6 * sob(t) })));
 shot("09", 27.34, 30.74, null, null, 200, (t, x) => {
   const press = e(28.24, 28.34, t), sink = e(29.79, 30.39, t), bars = lerp(1.2, 3.5, press) * (1 - sink) + 0.6 * sink * (1) + (sink > 0 ? (3.5 - 3.5) * 0 : 0);
   const b = sink > 0 ? lerp(3.5, 0.6, sink) : lerp(1.2, 3.5, press);
-  return unit(t, lerp(88, 94, x.E(t)), LL.nvScreen(t, { state: "empty", meter: b }), b, -3.5);
+  return unit(t, lerp(88, 94, x.E(t)), LL.nvScreen(t, { state: "empty", meter: b }), b, -3.5, e(28.12, 28.26, t) - e(28.46, 28.62, t) + e(29.66, 29.78, t) - e(30.0, 30.12, t));
 });
-shot("10", 30.74, 34.58, 24.25, 28.10, 150, (t, x) => { const a = x.a; return nvFull(lerp(1.0, 1.06, x.E(t)), LL.nvScreen(t, { state: "prints", prints: lerp(1 / 6, 1, e(a(32.38, 25.90), a(33.81, 27.33), t)), printFill: e(a(34.24, 27.76), a(34.64, 28.16), t) })); });
+shot("10", 30.74, 34.58, 24.25, 28.10, 150, (t, x) => { const a = x.a; return nvFull(lerp(1.0, 1.06, x.E(t)), LL.nvScreen(t, { state: "prints", prints: lerp(1 / 6, 1, e(a(32.38, 25.90), a(33.81, 27.33), t)), printFill: e(a(33.2, 26.7), a(36.2, 29.6), t) })); });
 shot("11", 34.58, 36.11, 28.10, 29.53, 150, (t, x) => {
-  const a = x.a, st = lin(a(35.91, 29.43), a(36.41, 29.83), t) * 0.35;
-  return nvFull(lerp(1.06, 1.12, x.E(t)), LL.nvScreen(t, st > 0 ? { state: "step", u: st, prints: 1, printFill: 1 } : { state: "prints", prints: 1, printFill: 1 }), 0.35, 0.78);
+  const a = x.a, st = lin(a(35.91, 29.43), a(36.41, 29.83), t) * 0.1, pf = e(a(33.2, 26.7), a(36.2, 29.6), t);
+  return nvFull(lerp(1.06, 1.12, x.E(t)), LL.nvScreen(t, st > 0 ? { state: "step", u: st, prints: 1, printFill: pf } : { state: "prints", prints: 1, printFill: pf }), 0.35, 0.78);
 });
 shot("12", 36.11, 37.33, 29.53, 30.75, 150, (t, x) => nvFull(lerp(1.0, 1.04, x.E(t)), LL.nvScreen(t, { state: "bend", tilt: 0, grip: e(x.a(36.77, 30.18), x.a(37.37, 30.78), t) })));
 shot("13", 37.33, 39.95, 30.75, 33.36, 150, (t, x) => nvFull(lerp(1.0, 1.12, x.E(t)), LL.nvScreen(t, { state: "close", u: e(x.a(38.31, 31.73), x.a(39.50, 32.91), t) })));
 shot("14", 39.95, 40.90, 33.36, 34.12, 400, (t, x) => {
-  LL.mood("night"); const c = LV.cam.couch, s = LL.living(c, t, { tree: 1, rain: 1, monitor: 0, monitorOnArm: 0 });
+  LL.mood("night"); const c = LV.cam.couch, s = LL.living(c, t, { tree: 1, rain: 1, monitor: 0, monitorOnArm: 0, conchas: 0 });
   const u = lin(x.t0 + 0.3, x.t1, t), X = lerp(LV.me.X, -0.55, u), st = { ...LV.me, X, dir: -1, sit: 1 - e(x.t0, x.t0 + 0.3, t), look: 0.5, hands: { near: [16, -96] } };
   if (u > 0) st.run = LV.me.X - X;
   const m = LL.me(c, st, t); x.faces.push(m.face);
@@ -199,7 +199,7 @@ shot("15", 40.90, 43.82, 34.12, 36.94, 400, (t, x) => {
   const a = x.a; LL.mood("night"); const c = hallCam(t, x, 1), s = LL.hall(c, t, { under: 1, water: 0.25 });
   const bars = t < a(41.27, 34.44) ? 4 : t < a(42.77, 35.94) ? 3 : t < a(43.34, 36.51) ? 2 : 1, ph = 2 * Math.PI * 2.5 * t, bob = 1 - e(x.t1 - 0.5, x.t1, t);
   const ux = 500 + 6 * bob * Math.sin(ph * 0.5), uy = 1700 + 14 * bob * Math.sin(ph + 0.4);
-  const unit = LL.parentUnit(ux, uy, 15, { screen: LL.nvScreen(t, { state: "empty", noise: 1.4 }), on: 1, bars, rot: 4, glow: lerp(1, 0.45, x.E(t)) }).svg;
+  const unit = LL.parentUnit(ux, uy, 15, { screen: LL.nvScreen(t, { state: "close", u: 1 }), on: 1, bars, rot: 4, glow: lerp(1, 0.45, x.E(t)) }).svg;
   const hand = LL.meHand(ux + 230, 1985 + 14 * bob * Math.sin(ph + 0.4), 8, 1.1, { curl: 0.9, thumb: 0.3 });
   return rollG(s.back + s.front, c.roll) + unit + hand;
 });
@@ -210,13 +210,16 @@ shot("16", 43.82, 47.09, 36.94, 40.06, 300, (t, x) => {
   const nb = LL.nursery ? crib(t, { x: 0, y: c.y, z: c.z - 6.0, h0: 930, f: 1500 }, { open: 1, wet: 1, blow: 1, rain: 1, puddle: 1, prints: 1, hallLight: hl, hallKey: 1, rim: 1, heater: 1, nightlight: 0.3, blanketWet: 0 }, { grip: 1, drip: 1 }) : "";
   const s = LL.hall(c, t, { under: 1, water: lerp(0.25, 0.6, x.E(t)), swing, beyond: swing > 0 ? nb : "" });
   const fl = L.P(c, 0.12, 0.02, 5.75), bars = lerp(1, 0, e(a(46.01, 39.13), a(46.16, 39.28), t)), kk = fl.s / 100;
-  const ux = lerp(500, fl.x, put), uy = lerp(1700, fl.y - 8 * kk, put), uk = lerp(15, kk, put);
-  const unit = LL.parentUnit(ux, uy, uk, { screen: LL.nvScreen(t, { state: "empty", noise: 1.4 }), on: 1, bars, rot: lerp(4, 0, put), glow: lerp(0.45, 1, put) }).svg;
-  const away = e(d1 + 0.1, d1 + 0.7, t), hp = e(a(45.4, 38.5), a(46.54, 39.66), t);
+  // v6f (Sol r2 #10): the unit travels from the held spot to the floor; my hand carries it, scaled with it, the wrist always at the
+  // bottom edge; on landing the base and its shadow sit on the boards, the fingers uncurl and the arm withdraws below the frame
+  const ux = lerp(500, fl.x, put), uy = lerp(1700, fl.y - 8 * kk, put), uk = lerp(15, kk, put), hs = uk / 15;
+  const shadow = put > 0.2 ? `<ellipse cx="${n(fl.x)}" cy="${n(fl.y + 3)}" rx="${n(9.5 * kk * e(0.2, 0.9, put))}" ry="${n(2.4 * kk * e(0.2, 0.9, put))}" fill="#000000" opacity="${n(0.6 * e(0.2, 0.9, put))}" filter="url(#lblur)"/>` + LL.pool(fl.x, fl.y, [kk * 18, kk * 10], LL.LIGHT.monitor, [0.07 * put, 0.09 * put], 4, 0.3) : "";
+  const unit = LL.parentUnit(ux, uy, uk, { screen: LL.nvScreen(t, { state: "close", u: 1 }), on: 1, bars, rot: lerp(4, 0, put), glow: lerp(0.5, 1, put) }).svg;
+  const away = e(d1 + 0.05, d1 + 0.7, t), hp = e(a(45.4, 38.5), a(46.54, 39.66), t);
   let hand = "";
-  if (t < d1 + 0.8) hand = LL.meHand(ux + lerp(230, 110, put), lerp(1985, 2060, put) + 600 * away, lerp(8, 4, put), lerp(1.1, 0.8, put), { curl: 0.9, thumb: 0.3 });
+  if (t < d1 + 0.8) hand = LL.meHand(ux + lerp(230, 215, put) * hs, 1985 - 20 * put * 0 + 640 * away, lerp(8, 4, put), lerp(1.1, 1.1, put) * lerp(1, 0.62, put) * lerp(1, 1.7, away), { curl: lerp(0.9, 0.9, e(0, 0.7, put)) * (1 - e(0.05, 0.7, away)), thumb: 0.3 });
   else hand = LL.meHand(lerp(790, 700, hp), lerp(2300, 1420, hp) + 700 * swing, lerp(-12, -4, hp), 0.85, { curl: 0.05, thumb: 0.8 });
-  return s.back + s.front + unit + hand;
+  return s.back + s.front + shadow + unit + hand;
 });
 shot("17", 47.09, 48.57, 40.06, 41.54, 300, (t, x) => {
   const a = x.a, c = { ...NU.cam.door, z: lerp(-0.6, -0.3, x.E(t)) };
@@ -228,11 +231,11 @@ shot("18", 48.57, 50.28, 41.54, 43.05, 300, (t, x) => {
 });
 shot("19", 50.28, 54.42, 43.05, 46.47, 300, (t, x) => {
   const a = x.a; LL.mood("night");
-  return LL.reachClose(t, { reach: e(a(50.28, 43.05), a(52.20, 44.40), t), drip: lin(a(51.28, 43.77), a(52.08, 44.57), t), spot: e(a(51.88, 44.37), a(52.60, 44.80), t), pull: e(a(52.64, 44.69), a(53.39, 45.43), t), taut: e(a(53.65, 45.69), a(54.25, 46.30), t), click: e(a(54.25, 46.30), a(54.29, 46.34), t) - e(a(54.47, 46.52), a(54.77, 46.82), t), t });
+  return LL.reachClose(t, { reach: e(a(50.28, 43.05), a(52.20, 44.40), t), drip: lin(a(51.28, 43.77), a(52.08, 44.57), t), spot: 0.7 + 0.3 * e(a(51.9, 44.4), a(53.0, 45.3), t), pull: e(a(52.64, 44.69), a(53.39, 45.43), t), taut: e(a(53.65, 45.69), a(54.25, 46.30), t), click: e(a(54.25, 46.30), a(54.29, 46.34), t) - e(a(54.47, 46.52), a(54.77, 46.82), t), t });
 });
-shot("20", 54.42, 56.99, 46.47, 48.98, 330, (t, x) => {
+shot("20", 54.42, 56.99, 46.47, 48.98, 110, (t, x) => {
   const a = x.a; LL.mood("night");
-  return zoomAbout(LL.screamClose(t, { jerk: e(a(54.42, 46.47), a(54.50, 46.55), t), scream: e(a(54.42, 46.47), a(54.57, 46.62), t) - 0.6 * e(a(56.34, 48.38), a(57.09, 49.13), t), recoil: e(a(56.03, 48.07), a(57.09, 49.13), t) }), lerp(1, 1.04, x.E(t)), 560, 800);
+  return zoomAbout(LL.screamClose(t, { jerk: e(a(54.42, 46.47), a(54.50, 46.55), t), scream: e(a(54.42, 46.47), a(54.57, 46.62), t) - 0.6 * e(a(56.34, 48.38), a(57.09, 49.13), t), recoil: e(a(56.03, 48.07), a(57.09, 49.13), t), since: t - x.t0 }), lerp(1, 1.04, x.E(t)), 560, 800);
 });
 shot("21", 56.99, 58.40, 48.98, 50.39, 300, (t, x) => {
   const a = x.a; LL.mood("night"); const c = { ...NU.cam.window, z: lerp(2.2, 2.5, x.E(t)) }, r = LL.nursery(c, t, { ...nuOpen, heater: 1, rim: 1, blanketWet: 1 });
@@ -250,7 +253,8 @@ shot("23", 59.86, 61.67, 51.55, 53.21, 400, (t, x) => {
   const baby = `<g transform="rotate(${n(rot)} ${n(bp.x)} ${n(bp.y)})">${LL.baby(bp.x, bp.y, k2, { pose: "crib", t, wet: 1 })}</g>`;
   const sp = L.P(c, lerp(-1.2, 0.2, e(x.t0, x.t0 + 0.6, t)), 0.003, 3.55);
   const shadow = `<ellipse cx="${n(sp.x)}" cy="${n(sp.y)}" rx="${n(sp.s * 0.9)}" ry="${n(sp.s * 0.5)}" fill="url(#softl)" opacity="${(0.9 * e(x.t0, x.t0 + 0.6, t)).toFixed(3)}"/>`;
-  return s.back + baby + shadow + s.front;
+  const patch = `<g transform="rotate(${n(rot)} ${n(bp.x)} ${n(bp.y)})"><ellipse cx="${n(bp.x + 3 * k2)}" cy="${n(bp.y + 1.2 * k2)}" rx="${n(8.5 * k2)}" ry="${n(3.6 * k2)}" fill="#18233c" opacity="0.62"/><ellipse cx="${n(bp.x + 1 * k2)}" cy="${n(bp.y + 0.4 * k2)}" rx="${n(3.2 * k2)}" ry="${n(1.0 * k2)}" fill="#cfe4ff" opacity="0.4"/></g>`;   // v6f (Sol r2 #11): the same wet patch beside his cheek, carried from 18/19
+  return s.back + baby + patch + shadow + s.front;
 });
 shot("24", 61.67, 65.39, 53.21, 56.93, 400, (t, x) => {
   const a = x.a; LL.mood("night");
@@ -258,9 +262,9 @@ shot("24", 61.67, 65.39, 53.21, 56.93, 400, (t, x) => {
 });
 shot("25", 65.39, 68.88, null, null, 300, (t, x) => {
   LL.mood("dawn"); const c = { x: 0.1, y: 1.1, z: lerp(1.6, 1.75, x.E(t)), h0: 900 }, s = LL.nursery(c, t, { open: 0.15, wet: 0.6, dawn: 1, prints: 0.3, puddle: 0.6, heater: 0, nightlight: 0, rosary: 0, baby: 0 });
-  const m = LL.me(c, { X: 0.16, Z: 3.5, dir: 1, floorSit: 1, hold: "cradle", hands: { near: [-4, -32], far: [30, -30] }, worry: 0.6, look: 0.5, lookY: 0.7, tilt: 14, blink: blinkAmt(t, [67.0, 68.4]), rosary: t >= 66.70 ? e(66.70, 68.43, t) : undefined }, t);
+  const m = LL.me(c, { X: 0.16, Z: 3.5, dir: 1, floorSit: 1, hold: "cradle", hands: { near: [-4, -32], far: [30, -30] }, worry: 0.6, look: 0.5, lookY: 0.7, tilt: 14, blink: blinkAmt(t, [67.0, 68.4]), rosary: t >= 66.45 ? e(66.70, 68.43, t) : undefined }, t);
   const u = lin(65.39, 66.69, t), MX = lerp(-0.9, -0.32, u), st = { X: MX, Z: 3.22, dir: 1 }, rest = [[30, -92], [36, -94]];
-  const w = m.rosaryGrip ? e(66.4, 66.7, t) : 0, gr = m.rosaryGrip ? [LL.localOf(c, st, m.rosaryGrip[0]), LL.localOf(c, st, m.rosaryGrip[1])] : rest;
+  const w = m.rosaryGrip ? e(66.1, 66.5, t) : 0, gr = m.rosaryGrip ? [LL.localOf(c, st, m.rosaryGrip[0]), LL.localOf(c, st, m.rosaryGrip[1])] : rest;
   const hh = [0, 1].map((i) => [lerp(rest[i][0], gr[i][0], w), lerp(rest[i][1], gr[i][1], w)]);
   const mo = LL.mom(c, { ...st, coat: 1, clutch: 0, rosary: 0, walk: u < 1 ? MX + 0.9 : undefined, lean: 8, hands: { near: hh[0], far: hh[1] }, worry: 0.9, look: 0.5, lookY: 0.6, tilt: 10 }, t);
   x.faces.push(m.face); if (mo.face.x >= 0.8 * mo.face.r) x.faces.push(mo.face); return s.back + s.front + m.svg + mo.svg;
@@ -278,7 +282,7 @@ shot("27", 71.29, 74.95, 56.93, 60.49, 330, (t, x) => {
 });
 shot("28", 74.95, 77.58, 60.49, 63.13, 150, (t, x) => {
   const a = x.a, m = e(a(76.05, 61.60), a(76.20, 61.75), t), l = e(a(76.05, 61.60), a(76.40, 61.95), t);
-  return nvFull(lerp(1.0, 1.03, x.E(t)), LL.nvScreen(t, { state: "empty", cam: NU.cam.corner, blow: 0.22, meter: lerp(1.0, 0, m), lurk: l * 0.85, lurkEdge: l }));
+  return nvFull(lerp(1.0, 1.03, x.E(t)), LL.nvScreen(t, { state: "empty", cam: NU.cam.corner, blow: 0.22, rosary: 0, meter: lerp(1.0, 0, m), lurk: l * 0.85, lurkEdge: l }));
 });
 const NOGRADE = ["08", "10", "11", "12", "13", "28"];
 // the shot on screen at time T of the cut (long: l0..l1, short: s0..s1)
