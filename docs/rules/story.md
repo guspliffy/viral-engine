@@ -112,6 +112,30 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   at rising scale with each number SHOWN as a picture (4 friends fail, 40 creep, 250 make it), it nearly works, fails
   at the last step, then the turn. Real numbers carry a source on screen, own estimates are marked "≈".
 
+- **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
+  Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
+  the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
+  - **T1 Question ladder:** the outline names the main question and 2-3 ladder questions with the second each opens
+    and closes; each answer raises the next question. At most 1 main + 1 small question open in 80 s, 1 main + 2 small
+    in 3 min. The main question is always paid off, at 70-90 % (an unresolved suspense story was liked about half as
+    much in Brewer and Lichtenstein's study). True crime answers as far as the facts allow and says plainly what is
+    unknown.
+  - **T2 Written but/therefore chain:** the connector word stands between every beat in the outline; an "and then"
+    joint is rewritten or cut. Every planted fact or object pays off later, or it is cut.
+  - **T3 Strangeness budget (legends):** at most 3 strange story elements (tales with 2-3 were remembered best and
+    were far more often famous, Norenzayan et al. 2006). Frame 0 may be strange, but by 10 s it is grounded in
+    something ordinary at home. People in the story fear the strange thing (legend mode), never take it as normal.
+  - **T4 Want before danger:** legends say the hero's want and why she must go by 10 s; true crime gives one victim
+    one small, plain want by 20 s. Suspense needs a person the viewer likes.
+  - **T5 Danger ladder by distance (true crime, scary legends):** 4-6 danger shots ordered far to near (tracks at the
+    forest edge, lock broken, keys gone, steps above the bed, hatch open). The threat is only traces or empty dark
+    space, never shown clearly; at least once the viewer sees a danger sign before the people do.
+  - **T6 Mixed rehooks:** each rehook device is used once per video, rotating question, false close, image and one
+    quiet beat before the worst moment.
+  - Trial read: Jonny's rough-draft story check (pass = no "random", "nothing at stake" or "you lost me" note) and the
+    24 h Studio curve (share of 8 s viewers still there at 30 s vs the channel's last 3 videos; pass = better on 2 of
+    3, finish not below the channel median). After the third video each rule is kept, changed or dropped.
+
 ## 2. The opening (first 3 seconds)
 
 - **No lettering burned into the video** (Jonny, 25 Nov 2026, every video): no 0 s label, hook statement, title or
