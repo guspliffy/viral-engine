@@ -1,9 +1,9 @@
 {
- "_about": "Legend: La Llorona, 'the baby monitor' (story-v2.md, 29 Nov). Goal 1M+ views; built to the million-view recipe (playbook). Speakers: N narrator = me (19, first person, deep storyteller; the 1M folklore hits use one low male voice, ~2.4 words/s, never silent > 0.7 s), M Mom (40s, Mexican-American, warm, worried), L La Llorona (only a faint sobbing 'Ay... mis hijos' heard through the baby monitor). Refs cleaned per the 29 Nov clean-voices rule (highpass + afftdn + agate). Read at the house tempo x1.15. Ids L32 (=story L10b, Mom's 'She isn't evil') and L33 (=story L14b, the sobbing) are numbered last because read-lines.py needs numeric ids; the list order is the story order. v3 (29 Nov 16:48 Berlin, Jonny: 'gets a bit boring after second 10'): setup cut (L04, L06, L07, L11, L13 dropped), window opened by ~20 s, crying by ~27 s, María's story told WHILE the crying plays (after L16), then Mom's rule L17. v4 (29 Nov 16:49 Berlin, Jonny: 'no rehooks and further curiosity gaps... I don't feel the tension'): rehooks L34 foreshadow (~22 s), L35 'It wasn't.' (honest aside after false relief), L36 she turns toward the camera (pairs with the NV head-turn close-up), L37 'Then it stopped.' + L22 'Silence meant she was right there.' (the rule's last step).",
+ "_about": "Legend: La Llorona, 'the baby monitor' (story-v2.md, 29 Nov). Goal 1M+ views; built to the million-view recipe (playbook). Speakers: N narrator = me (19, first person, deep storyteller; the 1M folklore hits use one low male voice, ~2.4 words/s, never silent > 0.7 s), M Mom (40s, Mexican-American, warm, worried), L La Llorona (only a faint sobbing 'Ay... mis hijos' heard through the baby monitor). Refs cleaned per the 29 Nov clean-voices rule (highpass + afftdn + agate). Read at the house tempo x1.15. Ids L32 (=story L10b, Mom's 'She isn't evil') and L33 (=story L14b, the sobbing) are numbered last because read-lines.py needs numeric ids; the list order is the story order. v3 (29 Nov 16:48 Berlin, Jonny: 'gets a bit boring after second 10'): setup cut (L04, L06, L07, L11, L13 dropped), window opened by ~20 s, crying by ~27 s, María's story told WHILE the crying plays (after L16), then Mom's rule L17. v4 (29 Nov 16:49 Berlin, Jonny: 'no rehooks and further curiosity gaps... I don't feel the tension'): rehooks L34 foreshadow (~22 s), L35 'It wasn't.' (honest aside after false relief), L36 she turns toward the camera (pairs with the NV head-turn close-up), L37 'Then it stopped.' + L22 'Silence meant she was right there.' (the rule's last step). v5 (29 Nov 17:32 Berlin, my viral review): the climax gets real contact + the rosary escape: L38-L42 after L23 (she is in the room, reaches, touches the rosary, screams 'miles away' = the rule paid in person, leaves through the window into the wash); L24 dropped. v6 (29 Nov ~17:50 Berlin): Sol xhigh viral review adopted (sol-viral/answer.md): flashback L08-L10/L16/L17 cut, L32 moved to Mom's warning, rule spoken first (L01 gradient), discoveries chain, brother pulls the beads between her fingers and the baby, scream 'miles away' while she is still over the crib, present-tense locked window ending; dropped L08 L09 L10 L16 L17 L19 L22 L23 L24 L30 L34 L35. Short cut = same takes minus L15 L27 L28 L32 L39.",
  "say": {
-  "L02": "In Mexico, they call her La Yoh-roh-nah. When she sounds far away... she's already in the room.",
+  "L02": "In Mexico, they call her La Yoh-roh-nah.",
   "L08": "Long ago, a woman named Mah-ree-ah loved a man who left her for someone younger.",
-  "L32": "She isn't evil, mee-ho. She's a mother who can't find her babies.",
+  "L32": "She's still looking for her boys, mee-ho.",
   "L33": "Ay... mees ee-hos..."
  },
  "voices": {
@@ -36,44 +36,44 @@
   [
    "L01",
    "N",
-   "If your baby monitor picks up crying far away... run.",
-   "low, close, urgent, the last word hard"
+   "The quieter the crying... the closer she is.",
+   "low, close, a warning, slow on 'closer'"
   ],
   [
    "L02",
    "N",
-   "In Mexico, they call her La Llorona. When she sounds far away... she's already in the room.",
-   "hushed, the last words land slowly"
+   "In Mexico, they call her La Llorona.",
+   "hushed, the name slow"
   ],
   [
    "L03",
    "N",
-   "Last Christmas, Mom left me alone with my baby brother for the first time. At the door, she said:",
-   "warm, a little proud, quick"
+   "Last Christmas, Mom left me alone with my baby brother.",
+   "quick, a little proud"
   ],
   [
    "L05",
    "M",
-   "Lock the back window. Keep Grandma's rosary on his crib. So she knows he's ours.",
+   "Lock his window. Keep Grandma's rosary on his crib.",
    "firm, worried, loving"
   ],
   [
-   "L34",
-   "N",
-   "I broke one of those rules. That's all it took.",
-   "quiet, ominous, a confession"
+   "L32",
+   "M",
+   "She's still looking for her boys, mijo.",
+   "soft, tender, a bedtime warning"
   ],
   [
    "L12",
    "N",
-   "But that night it poured. The wash behind our house turned into a river. And the heater was way too hot. So I opened his window. Just a crack.",
-   "casual, building, a small guilty pause before 'just a crack'"
+   "His room was roasting. So I cracked his window. The wash behind our house was already flooding.",
+   "casual, then uneasy on the last sentence"
   ],
   [
    "L14",
    "N",
-   "At midnight, the monitor crackled. A woman. Crying. Far away.",
-   "slow, each phrase separate, quiet"
+   "At midnight, a woman cried through the monitor.",
+   "slow, quiet"
   ],
   [
    "L33",
@@ -84,68 +84,20 @@
   [
    "L15",
    "N",
-   "Just a neighbor's TV.",
-   "a relieved whisper to himself"
-  ],
-  [
-   "L35",
-   "N",
-   "It wasn't.",
-   "flat, cold, short"
-  ],
-  [
-   "L16",
-   "N",
-   "Then I remembered the story Mom told me when I was little.",
-   "the relief draining away"
-  ],
-  [
-   "L08",
-   "N8",
-   "Long ago, a woman named María loved a man who left her for someone younger.",
-   "storyteller, sad"
-  ],
-  [
-   "L09",
-   "N",
-   "So she took their two boys to the river... and held them under. Then she walked in after them.",
-   "low, heavy, slow on 'held them under'"
-  ],
-  [
-   "L10",
-   "N",
-   "Now she walks the water, crying for them. And any child she finds alone... she takes.",
-   "ominous"
-  ],
-  [
-   "L32",
-   "M",
-   "She isn't evil, mijo. She's a mother who can't find her babies.",
-   "soft, tender, a bedtime voice"
-  ],
-  [
-   "L17",
-   "M",
-   "The quieter she cries... the closer she is.",
-   "a whisper, slow, ominous"
+   "I turned the volume up. The crying got quieter.",
+   "confused, then scared on 'quieter'"
   ],
   [
    "L18",
    "N",
-   "I looked at the screen. Wet footprints. Bare feet. From the window... to his crib.",
-   "tense, faster, the last words slow"
-  ],
-  [
-   "L19",
-   "N",
-   "Then something white stepped into the picture.",
-   "breathless, very quiet"
+   "Wet footprints. From the window to his crib. One was still filling with water.",
+   "tense, the last sentence slow"
   ],
   [
    "L36",
    "N",
-   "It bent over his crib. Then it turned its head... toward the camera. Toward me.",
-   "slow, terrified, the last two words a whisper"
+   "She was bent over him. Then she looked straight into the camera.",
+   "slow, terrified, the last words a whisper"
   ],
   [
    "L20",
@@ -156,73 +108,79 @@
   [
    "L21",
    "N",
-   "Down the hall, the crying got quieter. And quieter.",
-   "fast, scared"
+   "The closer I got, the fainter she sounded.",
+   "fast, scared, breathless"
   ],
   [
    "L37",
    "N",
-   "Then it stopped.",
+   "At his door, the crying stopped.",
    "sudden, hushed"
   ],
   [
-   "L22",
+   "L38",
    "N",
-   "Silence meant she was right there.",
-   "a frightened whisper"
+   "She was in the room. Water dripped onto his blanket.",
+   "a terrified whisper"
   ],
   [
-   "L23",
+   "L39",
    "N",
-   "I threw his door open.",
-   "hard, fast"
+   "Her fingers were inches from his face.",
+   "barely breathing"
   ],
   [
-   "L24",
+   "L40",
    "N",
-   "The window was wide open. The curtain was dripping. The room smelled like the river.",
-   "shaken, taking it in"
+   "I pulled Grandma's beads between them.",
+   "fast, desperate"
+  ],
+  [
+   "L41",
+   "N",
+   "Her scream sounded miles away.",
+   "shaken, slow on 'miles away'"
+  ],
+  [
+   "L42",
+   "N",
+   "She went out the window and into the flood.",
+   "fast, breathless"
   ],
   [
    "L25",
    "N",
-   "And he was asleep. Right where I left him.",
+   "He was still asleep.",
    "relief, almost crying"
   ],
   [
    "L26",
    "N",
-   "On the crib rail, a wet handprint. Long fingers. It stopped right at the rosary.",
+   "Her handprint was still on the rail. Right up to the beads.",
    "slow, chilled"
   ],
   [
    "L27",
    "N",
-   "I held him till Mom got home. She didn't yell. She just hung the rosary around my neck.",
+   "Mom put the rosary around my neck.",
    "quiet, heavy"
   ],
   [
    "L28",
    "M",
-   "You opened the window. Now she's seen you.",
+   "Now she knows who opened it.",
    "very quiet, grave, not angry"
   ],
   [
    "L29",
    "N",
-   "This Christmas, Mom and Dad went out again. I'm babysitting.",
+   "Tonight, I'm babysitting again. I locked the window.",
    "present tense, quiet, uneasy"
-  ],
-  [
-   "L30",
-   "N",
-   "It's raining. The wash is running.",
-   "very quiet"
   ],
   [
    "L31",
    "N",
-   "And the monitor just went completely quiet.",
+   "And the monitor just went quiet.",
    "a whisper, final"
   ]
  ]
