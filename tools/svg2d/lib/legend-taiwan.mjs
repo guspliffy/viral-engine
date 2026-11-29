@@ -429,17 +429,17 @@ function boyBody(C, st, t, front, d) {
     o += (front ? "" : `<path d="M${n(fx - 4.5)},${n(fy - 2.4)} L${n(fx + 4.5)},${n(fy - 2.4)} L${n(fx + 3.6)},${n(fy - 4)} L${n(fx - 3.6)},${n(fy - 4)} Z" fill="${C.strap}" ${ik(0.4)}/>`);
     return o;
   };
-  if (st.envGround && front) s += `<g transform="translate(${d * 31},-1) scale(1,0.38) translate(${-d * 31},1)">` + envelope(d * 31, -1, 0.62, { rot: d * -12, hair: 0.8, notes: 1 }) + `</g>`;
+  if (st.envGround && front) s += `<ellipse cx="${d * 31 + 1}" cy="0.4" rx="4.6" ry="1.3" fill="#000" opacity="0.45"/><g transform="translate(${d * 31},-1) scale(1,0.38) translate(${-d * 31},1)">` + envelope(d * 31, -1, 0.62, { rot: d * -12, hair: 0.8, notes: 1 }) + `</g>`;
   s += leg(front ? -d : -1, true) + leg(front ? d : 1, false);
   // torso (tee) leans from the hip when he picks something up
   const arm = (g, near) => {
     // arms swing forward/back too: the forward hand rises a little and comes in toward the body
     const sh = [g * 12.5, -106], sf = -Math.cos(ph + (g > 0 ? 0 : Math.PI)) * (mv ? 1 - clamp(st.stop || 0) : 0) * stride;
     let J = [sh, [g * (14.5 - Math.max(0, sf) * 1.2), -88 - Math.max(0, sf) * 2], [g * (13.5 - Math.max(0, sf) * 2.4), -70 - Math.max(0, sf) * 9 + Math.max(0, -sf) * 1.5]];
-    if (st.run != null) J = [sh, [g * 16, -90 + sf * 3], [g * (10 - Math.max(0, sf) * 3), -94 - sf * 9]];
+    if (st.run != null) J = [sh, [g * (16 + Math.max(0, -sf) * 2), -88 + sf * 6], [g * (10.5 - Math.max(0, sf) * 4), -92 - sf * 15]];
     if (st.armsUp && near) J = [sh, [g * 20, -96], [g * 15, -116]];
-    if (pk > 0.02 && near && front) J = [sh, [lerp(g * 14.5, d * 18, pk), lerp(-88, -78, pk)], [lerp(g * 13.5, d * 30, pk), lerp(-70, -56, pk)]];
     if (st.hold && near && front) J = [sh, [g * 16, -90], [g * 14 + d * 8, -80]];
+    if (pk > 0.02 && near && front) J = [sh, [lerp(J[1][0], d * 26, pk), lerp(J[1][1], -74, pk)], [lerp(J[2][0], d * 44, pk), lerp(J[2][1], -56, pk)]];
     const hand = J[2], col = near ? C.skin : C.skinS, ha = Math.atan2(hand[1] - J[1][1], hand[0] - J[1][0]) * 180 / Math.PI - 90, th = -g * (front ? -d : 1);
     return limb(J, 8, col) + `<g transform="translate(${n(hand[0])},${n(hand[1])}) rotate(${n(ha)}) scale(${th},1)"><path d="M-3.4,-1 Q-4,4.4 -1.6,6.4 Q0.6,7.4 2.6,6 Q4.2,4 3.6,-1 Z" fill="${col}" ${ik()}/><path d="M-3.2,0.6 Q-6,1.2 -5.6,3.6 Q-4.8,4.8 -2.8,3.4" fill="${col}" ${ik(0.5)}/><path d="M-0.2,3.4 L-0.3,6.2 M1.7,3.2 L1.8,5.8" stroke="${C.skinS}" stroke-width="0.5"/></g>` + limb([sh, [lerp(sh[0], J[1][0], 0.45), lerp(sh[1], J[1][1], 0.45)]], 10.5, near ? C.tee : C.teeS) +
       (st.hold && near && front ? envelope(hand[0] + d * 2, hand[1] - 4, 0.62, { rot: d * 8, hair: 0.6 }) : "") + (st.hold && !near && !front ? envelope(hand[0] - 1, hand[1] + 4, 0.5, { rot: 6, hair: 0 }) : "");
@@ -461,11 +461,12 @@ function boyHead(C, st, front, d, t) {
     // ears, the back of the head, spiky hair
     s += `<ellipse cx="-10.8" cy="-122" rx="2.4" ry="3.6" fill="${C.skinS}" ${ik()}/><ellipse cx="10.8" cy="-122" rx="2.4" ry="3.6" fill="${C.skinS}" ${ik()}/>`;
     s += `<path d="M-10.8,-121 C-12.4,-138 12.4,-138 10.8,-121 C10.4,-112 5,-108.5 0,-108.5 C-5,-108.5 -10.4,-112 -10.8,-121 Z" fill="${C.skin}" ${ik()}/>`;
+    const u = turn;
+    if (turn > 0.05) s += `<path d="M${n(2 + u * 2)},-128 Q${n(11 + u * 6)},${n(-130)} ${n(11 + u * 7.5)},-118 Q${n(10 + u * 5)},-111 ${n(3 + u)},-109.5 Q${n(-2)},-118 ${n(2 + u * 2)},-128 Z" fill="${C.skin}"/>` +
+      `<path d="M${n(9 + u * 5)},-129 Q${n(11 + u * 6)},${n(-129)} ${n(11 + u * 7.5)},-118 Q${n(10 + u * 5)},-111 ${n(4 + u)},-110" stroke="${INK}" stroke-width="0.6" fill="none"/>` + ell(8 + u * 5, -115.6, 1.8, 1, "#f08a96", `opacity="${n(0.45 * u)}"`);
     s += `<path d="M-11.4,-122 C-13,-140 13,-140 11.4,-122 Q9,-116 5,-114.6 L3.4,-117 L1.2,-114 L-1.2,-117 L-3.4,-114.2 L-5.2,-117 Q-9,-116.4 -11.4,-122 Z" fill="${C.hair}" ${ik()}/>` +
-      `<path d="M-2,-137.5 C-3.6,-143 2.4,-146.4 5.4,-142.6 C3.2,-143.8 0.6,-142.8 1.6,-137.6 Z" fill="${C.hair}" ${ik(0.5)}/>` + `<path d="M-1,-130 q2,2 1,5 M4,-131 q1,3 -1,6" stroke="#3a3448" stroke-width="0.6" fill="none"/>`;
-    if (turn > 0.05) {   // the head turns: cheek, the tip of the nose, one eye over the shoulder (toward screen right)
-      const u = turn;
-      s += `<path d="M${n(3 + u * 2)},-127 Q${n(11 + u * 6)},${n(-129)} ${n(11 + u * 7.5)},-118 Q${n(10 + u * 5)},-111 ${n(4 + u)},-110 Z" fill="${C.skin}" ${ik()}/>` + ell(8 + u * 5, -115.6, 1.8, 1, "#f08a96", `opacity="${n(0.45 * u)}"`);
+      `<path d="M-2.4,-134.6 C-3.6,-143 2.4,-146.4 5.4,-142.6 C3.2,-143.8 0.6,-142.8 2,-134.8 Z" fill="${C.hair}" ${ik(0.5)}/>` + `<path d="M-1,-130 q2,2 1,5 M4,-131 q1,3 -1,6" stroke="#3a3448" stroke-width="0.6" fill="none"/>`;
+    if (turn > 0.05) {   // the head turns: the cheek (drawn under the hair above), the tip of the nose, one eye over the shoulder
       if (u > 0.35) s += `<path d="M${n(12 + u * 5)},-121.5 l${n(2.6 * u)},2.4 l${n(-2.2 * u)},0.8" fill="${C.skin}" ${ik(0.5)}/>` + eye(9.6 + u * 3.6, -123, 2.1 * u + 0.4, 2.8, 0.8, open, 1, C.iris) + `<path d="M${n(7.6 + u * 3.4)},-128.2 q2.4,-1.1 4.6,0.2" stroke="${INK}" stroke-width="0.8" fill="none"/>`;
     }
     return s + `</g>`;
@@ -490,7 +491,7 @@ export function boy(c, st = {}, t = 0) {
   const Z = st.Z ?? 3; if (!vis(c, Z)) return { svg: "", face: null };
   const C = {}; for (const k in BOY) C[k] = T_(BOY[k], st.warm ?? 0.45);
   for (const k of ["tee", "teeS", "sole"]) C[k] = mix(C[k], BOY[k], 0.45);
-  const p = P(c, st.X ?? 0, st.Y ?? 0, Z), k = p.s / 100, S = st.size ?? 1, v = clamp(st.view ?? 1), front = v >= 0.5, d = (st.dir ?? 1) < 0 ? -1 : 1, sx = Math.max(0.45, Math.abs(Math.cos(v * Math.PI)));
+  const p = P(c, st.X ?? 0, st.Y ?? 0, Z), k = p.s / 100, S = st.size ?? 1, v = clamp(st.view ?? 1), front = v >= 0.5, d = (st.dir ?? 1) < 0 ? -1 : 1, sx = Math.max(0.62, Math.abs(Math.cos(v * Math.PI)));
   const bob = (st.run != null || st.walk != null) ? Math.abs(Math.cos((st.run ?? st.walk) * Math.PI * 2)) * (st.run != null ? 3 : 1.2) * (1 - clamp(st.stop || 0)) : 0;
   const body = boyBody(C, st, t, front, d), hd = boyHead(C, st, front, d, t), tilt = (st.tilt || 0) + body.lean * 0.6;
   const HS = st.headK ?? 1.28, HU = (st.hunch || 0) + (st.run != null ? 2.5 : 0), inner = body.svg + `<g transform="translate(0,${n(body.squat + HU)}) rotate(${n(tilt)} 0 -108) translate(0,-110) scale(${HS}) translate(0,110)">${hd}</g>`;
@@ -525,7 +526,7 @@ export function ahma(c, st = {}, t = 0) {
     let J = [[g * 14, -100], [g * 16, -82], [g * 13, -64]];
     if (near && rz > 0.01) J = [[g * 14, -100], [lerp(g * 16, g * 25, rz), lerp(-82, -90, rz)], [lerp(g * 13, g * 31, rz), lerp(-64, -104, rz)]];
     if (inc > 0.02) J = [[g * 14, -100], [lerp(g * 16, g * 9, inc), lerp(-82, -86, inc)], [lerp(g * 13, g * 2.5, inc), lerp(-64, -80, inc)]];
-    if (env > 0.02) J = [[g * 14, -100], [lerp(g * 16, g * 10, env), lerp(-82, -82, env)], [lerp(g * 13, g * 4, env), lerp(-64, -76, env)]];
+    if (env > 0.02) J = [[g * 14, -100], [lerp(g * 16, g * 12 + d * 8, env), lerp(-82, -86, env)], [lerp(g * 13, g * 3 + d * 15, env), lerp(-64, -88, env)]];   // both hands hold it OUT to her
     const h = J[2];
     let o = limb(J, 9, near ? C.top : C.topS) + `<circle cx="${n(h[0])}" cy="${n(h[1])}" r="3.3" fill="${near ? C.skin : C.skinS}" ${ik()}/>`;
     if (near && cnt > 0 && inc < 0.02) for (let i = 0; i < cnt; i++) { const a = (-0.5 + i * 0.32) * d, L = 5.4 * clamp(cntF - i) * rz; if (L < 0.3) continue; o += `<path d="M${n(h[0] + Math.sin(a) * 1.6)},${n(h[1] - 2)} l${n(Math.sin(a) * L)},${n(-Math.cos(a) * L)}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M${n(h[0] + Math.sin(a) * 1.6)},${n(h[1] - 2)} l${n(Math.sin(a) * L)},${n(-Math.cos(a) * L)}" stroke="${C.skin}" stroke-width="1.6" stroke-linecap="round"/>`; }
@@ -552,7 +553,7 @@ export function ahma(c, st = {}, t = 0) {
   hd += `<path d="M${n(ex - 3.4)},${n(hy + 10.4)} q3.4,1 6.8,0" stroke="${C.skinS}" stroke-width="0.6" fill="none"/>`;
   up += `<g transform="rotate(${n(d * 4 + (st.nod || 0))} 0 -100)">${hd}</g>`;
   if (inc > 0.02) up += incense(d * 2.5, -80, 1, { n: 3, len: 17 * inc, rot: d * 14, t });
-  if (env > 0.02) up += envelope(d * 4, -82, 0.7, { rot: 0, hair: 0.5 * env });
+  if (env > 0.02) up += envelope(d * 16 * env, lerp(-82, -89, env), 0.82, { rot: d * 6, hair: 0.5 * env });
   up += arm(d, true);
   body += `<g transform="rotate(${n(d * (5 + bow * 32))} 0 -60)">${up}</g>`;
   s += `<g class="ol" transform="${place(p)} scale(${sc})">${body}</g>`;
@@ -763,7 +764,7 @@ export function home(c, t = 0, o = {}) {
   const plate = (x, y, k, col) => ell(x, y - 1 * k, 12 * k, 3 * k, lit(S_("#e8e4dc"), 1.2, 1.1), ik(Math.max(0.5, 0.35 * k))) + [[-6, -4], [0, -5], [6, -4], [-3, -10], [3, -10]].map(([dx, dy]) => `<circle cx="${n(x + dx * k)}" cy="${n(y + dy * k)}" r="${n(4 * k)}" fill="${lit(S_(col), 1.2, 1.1, 0.3)}" ${ik(Math.max(0.5, 0.35 * k))}/>`).join("");
   s += on(0.62, A.z0 + 0.18, (x, y, k) => plate(x, y, k, "#f09a2a")) + on(1.78, A.z0 + 0.18, (x, y, k) => [-5, 5].map((dx) => shp(`M${n(x + dx * k - 3 * k)},${n(y - 5 * k)} L${n(x + dx * k - 2.4 * k)},${n(y)} L${n(x + dx * k + 2.4 * k)},${n(y)} L${n(x + dx * k + 3 * k)},${n(y - 5 * k)} Z`, lit(S_("#f2f0ea"), 1.7, 1.1), Math.max(0.5, 0.35 * k))).join(""));
   if (o.food) s += on(0.9, A.z0 + 0.06, (x, y, k) => ell(x, y - 2 * k, 9 * k, 3 * k, lit(S_("#f4f2ec"), 0.9, 1.1), ik(0.5)) + ell(x, y - 5 * k, 7 * k, 3.4 * k, lit(S_("#fbfaf4"), 0.9, 1.1))) + on(1.55, A.z0 + 0.06, (x, y, k) => plate(x, y, k, "#e0b84a"));
-  if (o.env) s += on(1.2, A.z0 + 0.08, (x, y, k) => `<g transform="translate(${n(x)},${n(y - 3 * k)}) scale(1,0.55) translate(${n(-x)},${n(-y + 3 * k)})">` + envelope(x, y - 3 * k, k * 1.0, { rot: 0, hair: 0.8 }) + `</g>`);
+  if (o.env) s += on(1.2, A.z0 + 0.08, (x, y, k) => ell(x + 1.5 * k, y - 2.2 * k, 7.6 * k, 2.2 * k, "#000", `opacity="0.4"`) + `<g transform="translate(${n(x)},${n(y - 3 * k)}) scale(1,0.3) translate(${n(-x)},${n(-y + 3 * k)})">` + envelope(x, y - 3 * k, k * 1.0, { rot: 0, hair: 0.8 }) + `</g>`);
   // red light pooling on the floor in front of the altar
   const fp = P(c, 1.2, 0, 4.6);
   // the floor: terrazzo with tile seams
