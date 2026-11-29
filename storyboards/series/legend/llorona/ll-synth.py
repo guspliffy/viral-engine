@@ -34,7 +34,7 @@ def fil(x, lo=None, hi=None, order=4):
 def nz(n, lo=None, hi=None): return fil(rng.normal(0, 1, n), lo, hi)
 def tt(d): return np.arange(int(d * SR)) / SR
 def at(buf, x, t):
-    i = int(t * SR)
+    i = max(0, int(t * SR))
     if i < len(buf): buf[i:i + len(x)] += x[: max(0, len(buf) - i)]
 def fade_end(x, d):
     n = int(d * SR); x = x.copy(); x[-n:] *= np.linspace(1, 0, n); return x
@@ -64,6 +64,15 @@ for nm, d in THEME:
 for nm, tb in [(("A2", "A3"), 0.75), (("D3", "D4"), 3.0), (("D3", "D4"), 5.25)]:
     for q in nm: at(buf, fade_end(pluck(HZ[q], 0.25, 0.9, 0.15, 0.9), 0.05) * 1.1, tb + jit())
 save("ll-theme-warm", buf)
+# draft 2 (SHOTS v4): ONE phrase (pickup, bar 1, bar 2: E4 E4 C4 E4 E4 E4 G4 F4) at 10.86, no repeat; the guitarron downbeats are their own hits
+buf = np.zeros(int(8 * SR)); t = 0.0
+for nm, d in THEME[:8]:
+    at(buf, pluck(HZ[nm], d * BEAT + 1.4, 1.3, 0.35, 1 + rng.uniform(-0.03, 0.03)) * 0.9, max(0, t + jit())); t += d * BEAT
+save("ll-requinto-phrase", buf)
+for nm, q2 in [("a", ("A2", "A3")), ("d", ("D3", "D4"))]:
+    buf = np.zeros(int(0.6 * SR))
+    for q in q2: at(buf, fade_end(pluck(HZ[q], 0.25, 0.9, 0.15, 0.9), 0.05) * 1.1, 0.0 + jit() + 0.01)
+    save("ll-guitarron-" + nm, buf)
 # reprise at 21.00: the pickup and C4 only
 buf = np.zeros(int(3 * SR))
 for nm, tb in [("E4", 0.0), ("E4", 0.375), ("C4", 0.75)]: at(buf, pluck(HZ[nm], 1.8, 1.3, 0.35, 0.95) * 0.9, tb + jit())
