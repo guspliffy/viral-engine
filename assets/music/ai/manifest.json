@@ -5338,6 +5338,164 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "dr-strings",
+   "kind": "music",
+   "files": [
+    "dr-strings/dr-strings-01.ogg",
+    "dr-strings/dr-strings-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 48.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 48,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "48 BPM, D Phrygian. Close small string section, two violins two violas two cellos, only one or two bows sounding at a time, slow creeping pressure, no vibrato, dry room, very sparse. No synth, no vocals, no percussion.",
+    "Bavarian night dread: low bowed strings, a sustained D3 cello and a high thin violin note, no vibrato, 48 BPM, close microphone, dry. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    6321,
+    6322
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "dr-strings/dr-strings-01.ogg",
+     "seed": 6321,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.014,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-strings/dr-strings-02.ogg",
+     "seed": 6322,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.007,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "dr-guitar",
+   "kind": "music",
+   "files": [
+    "dr-guitar/dr-guitar-01.ogg",
+    "dr-guitar/dr-guitar-02.ogg",
+    "dr-guitar/dr-guitar-03.ogg",
+    "dr-guitar/dr-guitar-04.ogg",
+    "dr-guitar/dr-guitar-05.ogg",
+    "dr-guitar/dr-guitar-06.ogg"
+   ],
+   "tags": [
+    "folk"
+   ],
+   "mood": "folk",
+   "bpm": 85.3,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 7.895,
+   "prompt": [
+    "80 BPM, 4/4, D major. Fingerpicked nylon-string guitar, one quiet open voicing per bar that rings and moves, very sparse, warm Bavarian Stubenmusik, close-recorded, small dry room. No synth, no vocals, no percussion.",
+    "80 BPM, D major. Solo nylon guitar, slow gentle fingerpicking, sparse, quiet, a farmhouse morning, free of dance accents, dry room. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    6331,
+    6332,
+    6333,
+    6331,
+    6332,
+    6333
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "dr-guitar/dr-guitar-01.ogg",
+     "seed": 6331,
+     "durationSec": 6.084,
+     "bars": 2,
+     "bpm": 78.9,
+     "beatSpread": 0.057,
+     "steadyBeat": true,
+     "clap": -0.112,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "dr-guitar/dr-guitar-02.ogg",
+     "seed": 6332,
+     "durationSec": 5.782,
+     "bars": 2,
+     "bpm": 83.0,
+     "beatSpread": 0.042,
+     "steadyBeat": true,
+     "clap": -0.036,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "dr-guitar/dr-guitar-03.ogg",
+     "seed": 6333,
+     "durationSec": 5.259,
+     "bars": 2,
+     "bpm": 91.3,
+     "beatSpread": 0.139,
+     "steadyBeat": false,
+     "clap": -0.114,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-guitar/dr-guitar-04.ogg",
+     "seed": 6331,
+     "durationSec": 9.706,
+     "bars": 4,
+     "bpm": 98.9,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-guitar/dr-guitar-05.ogg",
+     "seed": 6332,
+     "durationSec": 10.96,
+     "bars": 4,
+     "bpm": 87.6,
+     "beatSpread": 0.154,
+     "steadyBeat": false,
+     "clap": -0.062,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-guitar/dr-guitar-06.ogg",
+     "seed": 6333,
+     "durationSec": 12.318,
+     "bars": 4,
+     "bpm": 77.9,
+     "beatSpread": 0.094,
+     "steadyBeat": false,
+     "clap": -0.018,
+     "loudnessLUFS": -16.5
+    }
+   ]
   }
  ]
 }
