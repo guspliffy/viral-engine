@@ -1,0 +1,214 @@
+{
+ "_about": "Legend: Baba Yaga and Vasilisa (Russia, Afanasyev 'Vasilisa the Fair'). Jonny 29 Nov 07:44 Berlin picked H1 + F1 + A1 + E1 (options-v1.md). Design Opus (legend-russia.mjs), Fable reviews. Speakers: N narrator (first person only in the ending), Y Baba Yaga, V Vasilisa (12), S stepmother, D the doll, K the skull. Stepsisters have no lines.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious, slow storyteller"
+  },
+  "Y": {
+   "ref": "/mnt/project-files/audio/voice-test-legend-01/grandma-2-clean.wav",
+   "style": "a very old forest witch, low hoarse croak, slow, amused and hungry, savouring each word, no accent imitation",
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,equalizer=f=200:t=q:w=1:g=2,agate=threshold=0.012:ratio=5:attack=4:release=160",
+   "steps": 30,
+   "cfg": 2.6
+  },
+  "V": {
+   "ref": "/mnt/project-files/audio/voice-test-legend-01/kid-2-clean.wav",
+   "style": "a twelve-year-old girl from a film, natural child actress, clearly a girl, bright young voice, scared but polite, speaks clearly",
+   "steps": 30,
+   "cfg": 2.6,
+   "gain_db": 3.5,
+   "af": "highpass=f=100,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5:attack=4:release=160"
+  },
+  "S": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a cold stepmother, smooth, sharp and mocking, quiet"
+  },
+  "D": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a tiny doll's voice, soft, warm, a whisper close to the ear",
+   "pitch": 3
+  },
+  "K": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a skull speaking, dry hollow whisper, slow, no emotion",
+   "pitch": -2
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Kids who ask too many questions... get eaten.",
+   "low, a warning, a slow pause after 'questions'"
+  ],
+  [
+   "L02",
+   "N",
+   "She'll answer any question. Except one. That one, she eats.",
+   "quiet, certain, a little amused on 'eats'"
+  ],
+  [
+   "L03",
+   "N",
+   "In Russia, they call her Baba Yaga.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "Vasilisa's stepmother wanted her gone.",
+   "cold, matter of fact"
+  ],
+  [
+   "L05",
+   "N",
+   "So she put out every fire in the house.",
+   "dry, slow"
+  ],
+  [
+   "L06",
+   "S",
+   "No fire. Go get some from Baba Yaga.",
+   "sweet and cruel"
+  ],
+  [
+   "L07",
+   "N",
+   "Everyone knew what Baba Yaga eats.",
+   "hushed, ominous"
+  ],
+  [
+   "L08",
+   "N",
+   "All Vasilisa had was her dead mother's little doll.",
+   "soft"
+  ],
+  [
+   "L09",
+   "D",
+   "Don't be afraid. Go.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "Behind a fence of glowing skulls, the hut turned to face her.",
+   "hushed, slow"
+  ],
+  [
+   "L11",
+   "Y",
+   "Work for me, girl. Or I eat you.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "The work was impossible. So the doll did it while she slept.",
+   "quiet"
+  ],
+  [
+   "L13",
+   "Y",
+   "My servants. Take my oats.",
+   "calling into the dark"
+  ],
+  [
+   "L14",
+   "N",
+   "Three pairs of hands came out of the dark.",
+   "a whisper"
+  ],
+  [
+   "L15",
+   "N",
+   "Every night, they came a little closer.",
+   ""
+  ],
+  [
+   "L16",
+   "Y",
+   "Ask me something.",
+   "a test"
+  ],
+  [
+   "L17",
+   "V",
+   "Who were the riders in the forest?",
+   "small, polite, scared"
+  ],
+  [
+   "L18",
+   "Y",
+   "My day. My sun. My night. What else?",
+   "leaning in"
+  ],
+  [
+   "L19",
+   "N",
+   "She looked at the hands. And said nothing.",
+   "slow"
+  ],
+  [
+   "L20",
+   "Y",
+   "Good. I eat the curious ones.",
+   "pleased, almost a laugh"
+  ],
+  [
+   "L21",
+   "Y",
+   "How did you finish my work?",
+   "suspicious, sharp"
+  ],
+  [
+   "L22",
+   "V",
+   "My mother's blessing.",
+   "quiet, honest"
+  ],
+  [
+   "L23",
+   "Y",
+   "Blessed? Get out!",
+   "a furious shriek"
+  ],
+  [
+   "L24",
+   "N",
+   "She gave her the fire they wanted. A skull with burning eyes.",
+   "slow, heavy"
+  ],
+  [
+   "L25",
+   "K",
+   "Don't throw me away.",
+   ""
+  ],
+  [
+   "L26",
+   "N",
+   "At home, its eyes found the ones who sent her. In every corner.",
+   "slow, cold"
+  ],
+  [
+   "L27",
+   "N",
+   "By morning, they were ash.",
+   "flat"
+  ],
+  [
+   "L28",
+   "N",
+   "Tonight my power went out. Something is cleaning my kitchen.",
+   "first person, quiet, close to the mic"
+  ],
+  [
+   "L29",
+   "N",
+   "Three pairs of hands. I'm not asking.",
+   "a whisper, last words land hard"
+  ]
+ ]
+}

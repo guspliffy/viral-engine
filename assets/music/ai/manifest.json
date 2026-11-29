@@ -4808,6 +4808,536 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "by-open",
+   "kind": "music",
+   "files": [
+    "by-open/by-open-01.ogg",
+    "by-open/by-open-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "60 BPM, D Phrygian. A dry plucked bass domra low D, a viola sustained D that slides up to E flat, bow noise audible, and a very low Russian male choir drone far behind, two layers only, sparse, ominous Slavic folk horror. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Close-miked gusli single plucked low notes with long gaps, a sustained viola on D, a quiet basso drone hum, sparse Russian folklore dread. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7301,
+    7301
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-open/by-open-01.ogg",
+     "seed": 7301,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.046,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-open/by-open-02.ogg",
+     "seed": 7301,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.11,
+     "loudnessLUFS": -16.7
+    }
+   ]
+  },
+  {
+   "id": "by-lull",
+   "kind": "music",
+   "files": [
+    "by-lull/by-lull-01.ogg",
+    "by-lull/by-lull-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 19.333,
+   "prompt": [
+    "72 BPM, D major. A solo close-miked gusli playing a slow lullaby, D4 F sharp 4 E4 D4, over an open D and A fifth, warm, simple, lonely, Russian folk. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    " 72 BPM, D major. Solo Russian gusli, a gentle tender lullaby motif of three quarter notes and a half note, warm wooden resonance, very sparse, no other instruments. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7311,
+    7311
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-lull/by-lull-01.ogg",
+     "seed": 7311,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "by-lull/by-lull-02.ogg",
+     "seed": 7311,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-ride",
+   "kind": "music",
+   "files": [
+    "by-ride/by-ride-01.ogg",
+    "by-ride/by-ride-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 119.8,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": true,
+   "durationSec": 6.008,
+   "prompt": [
+    "120 BPM felt as 60, D pedal. A low cello pedal on D, a wooden pipe, a frame drum with a steady muffled pulse, spare gusli accents, a night ride, Slavic folk horror. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "120 BPM felt as 60, D pedal. Muffled frame drum riding a slow pulse, wooden pipe, deep cello D pedal, tense, sparse, acoustic. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7321,
+    7321
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-ride/by-ride-01.ogg",
+     "seed": 7321,
+     "durationSec": 4.005,
+     "bars": 2,
+     "bpm": 119.8,
+     "beatSpread": 0.014,
+     "steadyBeat": true,
+     "clap": 0.036,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "by-ride/by-ride-02.ogg",
+     "seed": 7321,
+     "durationSec": 8.011,
+     "bars": 4,
+     "bpm": 119.8,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": -0.013,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-hut",
+   "kind": "music",
+   "files": [
+    "by-hut/by-hut-01.ogg",
+    "by-hut/by-hut-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "60 BPM, D Phrygian. Low D hum from a basso choir, one string instrument cello dissonant D to E flat, a single muffled frame drum stroke, dread, two layers, sparse. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Very low cello and bass hum, long held tension, bow noise, quiet gusli D, sparse horror. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7331,
+    7331
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-hut/by-hut-01.ogg",
+     "seed": 7331,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-hut/by-hut-02.ogg",
+     "seed": 7331,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.003,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-work",
+   "kind": "music",
+   "files": [
+    "by-work/by-work-01.ogg",
+    "by-work/by-work-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "60 BPM, D Phrygian with a brief D major turn. Sparse gusli D and F sharp, quiet and patient, a dry domra, slow, intimate, Russian folk fairy tale, very few notes. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Single plucked gusli notes D F sharp with long silences, warm and uneasy, close, acoustic. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7341,
+    7341
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-work/by-work-01.ogg",
+     "seed": 7341,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-work/by-work-02.ogg",
+     "seed": 7341,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.055,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-hands",
+   "kind": "music",
+   "files": [
+    "by-hands/by-hands-01.ogg",
+    "by-hands/by-hands-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "60 BPM, D Phrygian. Three muted bass domra plucks D3 F3 E flat 3, evenly spaced, dry, creepy, repeated, nothing else. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM. Muted plucked bass domra figure low D then F then E flat, close, dry, ominous, minimal. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7351,
+    7351
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-hands/by-hands-01.ogg",
+     "seed": 7351,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.015,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-hands/by-hands-02.ogg",
+     "seed": 7351,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.046,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-ask",
+   "kind": "music",
+   "files": [
+    "by-ask/by-ask-01.ogg",
+    "by-ask/by-ask-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "60 BPM, D Phrygian. A bass domra E flat note into a long held viola E flat, thin and tense, one instrument at a time, sparse horror, Russian folk. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Single sustained viola on E flat with a bass domra pluck, bow noise, quiet, suspenseful, sparse. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7361,
+    7361
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-ask/by-ask-01.ogg",
+     "seed": 7361,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.061,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-ask/by-ask-02.ogg",
+     "seed": 7361,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.071,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-bless",
+   "kind": "music",
+   "files": [
+    "by-bless/by-bless-01.ogg",
+    "by-bless/by-bless-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 19.333,
+   "prompt": [
+    "72 BPM, D major to D Phrygian. A soft gusli D and F sharp, warm, tender, then a low cello D sliding to E flat, one or two instruments only, sparse. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "72 BPM, D major. Tender solo gusli notes D and F sharp, a low sustained cello D, quiet and gentle, Russian folk. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7371,
+    7371
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-bless/by-bless-01.ogg",
+     "seed": 7371,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-bless/by-bless-02.ogg",
+     "seed": 7371,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "by-skull",
+   "kind": "music",
+   "files": [
+    "by-skull/by-skull-01.ogg",
+    "by-skull/by-skull-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 48.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 48,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "48 BPM, D Phrygian. A viola playing a broken, hesitant D F E flat motif, a cello holding a low D against an E flat, three string layers, slow friction between neighbouring notes, dread, Penderecki-like, acoustic. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "48 BPM, D Phrygian. Slow dissonant string cluster of viola cello and double bass, neighbouring pitches rubbing, E flat against D, very quiet, building tension. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7381,
+    7381
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-skull/by-skull-01.ogg",
+     "seed": 7381,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.016,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-skull/by-skull-02.ogg",
+     "seed": 7381,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.038,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "by-kitchen",
+   "kind": "music",
+   "files": [
+    "by-kitchen/by-kitchen-01.ogg",
+    "by-kitchen/by-kitchen-02.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "60 BPM, D Phrygian. A muted bass domra figure played alone, a few low plucked notes, very dry, quiet, modern kitchen at night, eerie. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Solo muted plucked bass domra, sparse low D F E flat, dry, close, haunting. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seed": [
+    7391,
+    7391
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "by-kitchen/by-kitchen-01.ogg",
+     "seed": 7391,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.031,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "by-kitchen/by-kitchen-02.ogg",
+     "seed": 7391,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.047,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
