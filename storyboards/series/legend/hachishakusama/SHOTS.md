@@ -23,7 +23,7 @@ tools/svg2d/framecheck.mjs.
 |---|---|---|---|---|
 | 1 | L01 | FRAME 0 `HS.window` (grandma's hand over Kenta's eyes, hat gliding above the hedge, fingers on the leaves). Held, no cut | push 0 -> 0.5; hat glide STARTS at 0.4 s; grip tightens on "Don't" | viola near-bridge D4 from 0.0; first "po" at 0.25 s far, 2nd + 3rd around N's stresses |
 | 2 | L02 | `HS.hedge` camName "hat" (the hat close above the hedge, fingers curl) | push in; fingers curl tighter on "gone in days" | muted cello D under the name; viola thins to bow noise |
-| 3 | L03 (CALM 1) | `HS.paddies` day (0.8 s) -> `HS.hedge` lane, Kenta with net + cage, lazy | slow drift, cicadas, Kenta swings the net | cicadas + koto house motif D-F#-E-D; on "Then he heard it" the cicadas STOP dead |
+| 3 | L03 (CALM 1) | `HS.hedge` lane, Kenta big in frame with net + cage, bored; the white hat already small in the background gliding along the hedge top (viewer sees it first). NO calm wide opener (data 29 Nov: Drude lost viewers on a calm wide at 7-10 s) | slow drift, cicadas, Kenta swings the net | cicadas + koto house motif D-F#-E-D; on "Then he heard it" the cicadas STOP dead |
 | 4 | L04 | `HS.hedge` with Grandpa far for scale, then hat close; Kenta looks up (lookUp, shock) | hat glides, Kenta's head tilts up | soft viola E-flat at the hat |
 | 5 | L05 | `HS.engawa` cam cup: fall 0 -> 1 on "hit the floor" | the cup falls + breaks | cup break alone, no music |
 | 6 | L06 | `HS.engawa` cam grandpa, mood pale | push in | low string |
