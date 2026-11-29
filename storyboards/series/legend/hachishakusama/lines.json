@@ -1,0 +1,172 @@
+{
+ "_about": "Legend: Hachishakusama (Japan, 2008 2channel legend). Jonny 29 Nov 21:28 Berlin picked H1 + A1 + F1 + E4. Standard legend workflow, no La Llorona experiments; all La Llorona tension lessons apply (9 = cut boring parts). Speakers: N narrator (deep storyteller), P Grandpa, F the fake Grandpa voice (same voice, coaxing, very slightly wrong). Kenta never speaks.",
+ "say": {
+  "L02": "In Japan, they call her Hah-chee-shah-koo-sah-mah. Whoever she likes... is gone in days."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace, not slow"
+  },
+  "P": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old Japanese grandfather in his seventies, gruff and grave, low, frightened but firm",
+   "steps": 30,
+   "cfg": 2.6
+  },
+  "F": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old grandfather, very gentle and coaxing, too calm, smiling while he talks, soft",
+   "steps": 30,
+   "cfg": 2.6,
+   "pitch": -0.7,
+   "af": "lowpass=f=4200,aecho=0.8:0.6:28:0.18"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Don't look up when you hear 'po po po' tonight.",
+   "low, close, urgent, almost a whisper"
+  ],
+  [
+   "L02",
+   "N",
+   "In Japan, they call her Hachishakusama. Whoever she likes... is gone in days.",
+   "hushed, the last words land slowly"
+  ],
+  [
+   "L03",
+   "N",
+   "Kenta heard it on his first day at Grandpa's farm. He was bored. So he went to look.",
+   "warmer, a story begins"
+  ],
+  [
+   "L04",
+   "N",
+   "A white hat, gliding along the top of the hedge. And the hedge was taller than Grandpa.",
+   "quiet, uneasy"
+  ],
+  [
+   "L05",
+   "N",
+   "When he told Grandpa, the old man's tea hit the floor.",
+   "sudden, matter of fact"
+  ],
+  [
+   "L06",
+   "P",
+   "She saw you. She'll come tonight.",
+   "pale, shaken, low"
+  ],
+  [
+   "L07",
+   "N",
+   "So Grandpa salted every corner of the upstairs room. Charms on the window.",
+   "brisk, tense"
+  ],
+  [
+   "L08",
+   "P",
+   "Don't open this door till morning. Whoever calls you. Even if it's me.",
+   "stern, slow, every word a rule"
+  ],
+  [
+   "L09",
+   "N",
+   "Then he limped downstairs. His bad knee creaked on every step.",
+   "quiet"
+  ],
+  [
+   "L10",
+   "N",
+   "Midnight. Something tapped the window.",
+   "slower, low"
+  ],
+  [
+   "L11",
+   "N",
+   "Then Grandpa's voice. Right outside the door.",
+   "hushed"
+  ],
+  [
+   "L12",
+   "F",
+   "Kenta? It's over. You can come out now.",
+   "gentle, warm, coaxing"
+  ],
+  [
+   "L13",
+   "N",
+   "Kenta almost stood up. But no knee had creaked on the stairs.",
+   "tense, slowing on the last words"
+  ],
+  [
+   "L14",
+   "N",
+   "And the shadow on the door... had to bend to fit.",
+   "a whisper, very slow on the last words"
+  ],
+  [
+   "L15",
+   "N",
+   "So he poured the salt along the door. And watched it turn black.",
+   "urgent, low"
+  ],
+  [
+   "L16",
+   "N",
+   "At seven, the real Grandpa came. Every bowl was black.",
+   "relief, then grave"
+  ],
+  [
+   "L17",
+   "P",
+   "Eyes down. Whatever you hear.",
+   "urgent, low, firm"
+  ],
+  [
+   "L18",
+   "N",
+   "His uncles packed in around him, so she couldn't tell which one he was.",
+   "brisk"
+  ],
+  [
+   "L19",
+   "N",
+   "Then something kept pace beside the van.",
+   "low, tense"
+  ],
+  [
+   "L20",
+   "F",
+   "Kenta. Look at me.",
+   "gentle, coaxing, close"
+  ],
+  [
+   "L21",
+   "N",
+   "But Grandpa was sitting right next to him. So Kenta kept his eyes shut.",
+   "tense, steady"
+  ],
+  [
+   "L22",
+   "N",
+   "They passed the stone statue at the village edge. And the sound stopped.",
+   "relief, slower"
+  ],
+  [
+   "L23",
+   "N",
+   "Kenta never went back. But she still knows his grandpa's voice.",
+   "quiet, ominous"
+  ],
+  [
+   "L24",
+   "N",
+   "So if Grandpa calls you tonight... check his shadow first.",
+   "low, close, almost a whisper, slow on the last words"
+  ]
+ ]
+}
