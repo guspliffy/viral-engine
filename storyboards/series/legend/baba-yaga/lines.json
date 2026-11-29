@@ -6,19 +6,19 @@
    "style": "intrigued, mysterious, slow storyteller"
   },
   "Y": {
-   "ref": "/mnt/project-files/audio/voice-test-legend-01/grandma-2.wav",
+   "ref": "/mnt/project-files/audio/voice-test-legend-01/grandma-2-clean.wav",
    "style": "a very old forest witch, low hoarse croak, slow, amused and hungry, savouring each word, no accent imitation",
-   "pitch": -1,
-   "af": "acompressor=threshold=-20dB:ratio=3,equalizer=f=200:t=q:w=1:g=3",
-   "steps": 25,
-   "cfg": 3.0
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,equalizer=f=200:t=q:w=1:g=2,agate=threshold=0.012:ratio=5:attack=4:release=160",
+   "steps": 30,
+   "cfg": 2.6
   },
   "V": {
-   "ref": "/mnt/project-files/audio/voice-test-legend-01/kid-2.wav",
+   "ref": "/mnt/project-files/audio/voice-test-legend-01/kid-2-clean.wav",
    "style": "a twelve-year-old girl from a film, natural child actress, clearly a girl, bright young voice, scared but polite, speaks clearly",
-   "steps": 25,
-   "cfg": 3.0,
-   "gain_db": 3.5
+   "steps": 30,
+   "cfg": 2.6,
+   "gain_db": 3.5,
+   "af": "highpass=f=100,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5:attack=4:release=160"
   },
   "S": {
    "ref": "engine/voice/targets/legend-woman-ref.wav",
@@ -39,13 +39,13 @@
   [
    "L01",
    "N",
-   "If the fence has skulls with glowing eyes... don't ask about the hands.",
-   "low, a warning"
+   "Kids who ask too many questions... get eaten.",
+   "low, a warning, a slow pause after 'questions'"
   ],
   [
    "L02",
    "N",
-   "She'll answer any question. Except that one. That one, she eats.",
+   "She'll answer any question. Except one. That one, she eats.",
    "quiet, certain, a little amused on 'eats'"
   ],
   [
@@ -57,14 +57,14 @@
   [
    "L04",
    "N",
-   "Vasilisa's stepmother put out every fire. All but one candle.",
-   ""
+   "Vasilisa's stepmother wanted her gone.",
+   "cold, matter of fact"
   ],
   [
    "L05",
    "N",
-   "Her stepsister snuffed it. By accident.",
-   "dry, the accident is a lie"
+   "So she put out every fire in the house.",
+   "dry, slow"
   ],
   [
    "L06",
@@ -75,26 +75,26 @@
   [
    "L07",
    "N",
-   "All Vasilisa had was her mother's little doll.",
-   "soft"
+   "Everyone knew what Baba Yaga eats.",
+   "hushed, ominous"
   ],
   [
    "L08",
+   "N",
+   "All Vasilisa had was her dead mother's little doll.",
+   "soft"
+  ],
+  [
+   "L09",
    "D",
    "Don't be afraid. Go.",
    ""
   ],
   [
-   "L09",
-   "N",
-   "A white rider. Morning. A red rider. The sun. A black rider... night.",
-   "slow, each rider its own beat"
-  ],
-  [
    "L10",
    "N",
-   "The skulls lit up. The bolts were hands. The lock, a mouth.",
-   "hushed"
+   "Behind a fence of glowing skulls, the hut turned to face her.",
+   "hushed, slow"
   ],
   [
    "L11",
@@ -105,8 +105,8 @@
   [
    "L12",
    "N",
-   "Every night, a task. Her doll did it while she slept.",
-   ""
+   "The work was impossible. So the doll did it while she slept.",
+   "quiet"
   ],
   [
    "L13",
@@ -135,8 +135,8 @@
   [
    "L17",
    "V",
-   "Who were the riders?",
-   "careful"
+   "Who were the riders in the forest?",
+   "small, polite, scared"
   ],
   [
    "L18",
@@ -159,8 +159,8 @@
   [
    "L21",
    "Y",
-   "How did you do my work?",
-   "suspicious"
+   "How did you finish my work?",
+   "suspicious, sharp"
   ],
   [
    "L22",
@@ -171,14 +171,14 @@
   [
    "L23",
    "Y",
-   "Blessed? Out!",
-   "a shriek of disgust"
+   "Blessed? Get out!",
+   "a furious shriek"
   ],
   [
    "L24",
    "N",
-   "She gave her fire. A skull with burning eyes.",
-   ""
+   "She gave her the fire they wanted. A skull with burning eyes.",
+   "slow, heavy"
   ],
   [
    "L25",
@@ -189,7 +189,7 @@
   [
    "L26",
    "N",
-   "At home, its eyes followed her stepmother and sisters. Into every corner.",
+   "At home, its eyes found the ones who sent her. In every corner.",
    "slow, cold"
   ],
   [
