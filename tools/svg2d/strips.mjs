@@ -1,15 +1,18 @@
 // svg2d contact sheet + per-shot strips from a finished render (replaces qa/contact.mjs, which needs three.js).
 // node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
-// Board exports TIMELINE = [{id, at, end}] (seconds, normal-speed render). Writes shot-<id>.jpg (frames at --fps, time label) + sheet.jpg.
+// Board exports TIMELINE = [{id, at, end, line?}] (seconds, normal-speed render). Writes shot-<id>.jpg (frames at --fps, time label)
+// + sheet.jpg + beats.txt (the Sol package's third file: time range, spoken line, and the shot's own comment in the board as
+// "picture"; lines from TL_LINES = [{id, who, text}] when the board exports it). Ghost Month 29 Nov: a hand-made beats.txt
+// was left out of the round-2 package and the check on Jonny's PC stalled until it was pushed.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const a = process.argv.slice(2), pos = [], o = { fps: 12, cols: 8, w: 180, shots: "" };
 for (let i = 0; i < a.length; i++) a[i].startsWith("--") ? (o[a[i].slice(2)] = a[++i]) : pos.push(a[i]);
 const [board, video, out] = pos;
 if (!out) { console.error("usage: strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]"); process.exit(2); }
-const { TIMELINE } = await import(pathToFileURL(resolve(board)).href);
+const { TIMELINE, TL_LINES } = await import(pathToFileURL(resolve(board)).href);
 if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
 const fps = +o.fps, cols = +o.cols, w = +o.w, want = o.shots ? String(o.shots).split(",") : null;
 for (const id of want || []) if (!TIMELINE.some((s) => String(s.id) === id)) throw new Error("no shot " + id);
@@ -28,4 +31,15 @@ picked.forEach((s, i) => ff("-ss", (s.at + s.end) / 2, "-i", video, "-frames:v",
 ff("-framerate", 1, "-i", `${tmp}/%03d.png`, "-vf", `tile=${cols}x${Math.ceil(picked.length / cols)}`, "-frames:v", 1, "-q:v", 3, `${out}/sheet.jpg`);
 rmSync(tmp, { recursive: true, force: true });
 console.log(`${out}/sheet.jpg`, picked.length, "shots");
-console.log(`done: ${made.length} strips + sheet.jpg in ${out}`);
+// beats.txt: "// <id> text" comments above the shots in the board (continued by "//   text" lines), a leading line id dropped
+const notes = {}; let cur = null;
+for (const l of readFileSync(resolve(board), "utf8").split("\n")) {
+  let q = l.match(/^\/\/ (\d+[a-z]?) (.*)/); if (q) { cur = q[1]; notes[cur] = q[2].replace(/^L\d+ /, ""); continue; }
+  q = l.match(/^\/\/ {3}(.*)/); if (q && cur) { notes[cur] += " " + q[1]; continue; }
+  if (!l.startsWith("//")) cur = null;
+}
+const LN = Object.fromEntries((TL_LINES || []).map((l) => [l.id, l]));
+writeFileSync(`${out}/beats.txt`, picked.map((s) => { const ln = LN[s.line];
+  return `${s.at.toFixed(2)}-${s.end.toFixed(2)} | shot ${s.id} | ${ln ? `${ln.who}: "${ln.text}"` : "-"} | picture: ${notes[s.id] || "-"}`; }).join("\n") + "\n");
+console.log(`${out}/beats.txt`, picked.filter((s) => !notes[s.id]).length, "shots without a comment");
+console.log(`done: ${made.length} strips + sheet.jpg + beats.txt in ${out}`);
