@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -8500,6 +8500,391 @@
      "clap": -0.108,
      "snrDb": 57.3,
      "loudnessLUFS": -15.0
+    }
+   ]
+  },
+  {
+   "id": "hk-steps-above",
+   "kind": "sfx",
+   "files": [
+    "hk-steps-above/hk-steps-above-01.wav",
+    "hk-steps-above/hk-steps-above-02.wav",
+    "hk-steps-above/hk-steps-above-03.wav",
+    "hk-steps-above/hk-steps-above-04.wav",
+    "hk-steps-above/hk-steps-above-05.wav",
+    "hk-steps-above/hk-steps-above-06.wav",
+    "hk-steps-above/hk-steps-above-07.wav",
+    "hk-steps-above/hk-steps-above-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "steps",
+    "attic",
+    "ceiling"
+   ],
+   "durationSec": 0.517,
+   "prompt": [
+    "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+    "a person walking slowly across a creaky wooden loft above, heard from below, irregular weight shifts, muffled, realistic, no music"
+   ],
+   "seed": [
+    9202,
+    9203,
+    9201,
+    9201,
+    9201,
+    9201,
+    9201,
+    9202
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hk-steps-above/hk-steps-above-01.wav",
+     "take": "p0-s9202",
+     "prompt": "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+     "seed": 9202,
+     "startSec": 7.736,
+     "durationSec": 0.426,
+     "clap": 0.036,
+     "snrDb": 62.3,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-02.wav",
+     "take": "p1-s9203",
+     "prompt": "a person walking slowly across a creaky wooden loft above, heard from below, irregular weight shifts, muffled, realistic, no music",
+     "seed": 9203,
+     "startSec": 4.025,
+     "durationSec": 0.503,
+     "clap": 0.026,
+     "snrDb": 57.5,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-03.wav",
+     "take": "p0-s9201",
+     "prompt": "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+     "seed": 9201,
+     "startSec": 3.318,
+     "durationSec": 0.531,
+     "clap": 0.019,
+     "snrDb": 60.2,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-04.wav",
+     "take": "p0-s9201",
+     "prompt": "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+     "seed": 9201,
+     "startSec": 7.315,
+     "durationSec": 0.44,
+     "clap": 0.01,
+     "snrDb": 64.5,
+     "loudnessLUFS": -23.1
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-05.wav",
+     "take": "p0-s9201",
+     "prompt": "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+     "seed": 9201,
+     "startSec": 2.049,
+     "durationSec": 0.61,
+     "clap": -0.002,
+     "snrDb": 61.7,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-06.wav",
+     "take": "p1-s9201",
+     "prompt": "a person walking slowly across a creaky wooden loft above, heard from below, irregular weight shifts, muffled, realistic, no music",
+     "seed": 9201,
+     "startSec": 4.36,
+     "durationSec": 0.903,
+     "clap": 0.003,
+     "snrDb": 32.9,
+     "loudnessLUFS": -22.4
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-07.wav",
+     "take": "p1-s9201",
+     "prompt": "a person walking slowly across a creaky wooden loft above, heard from below, irregular weight shifts, muffled, realistic, no music",
+     "seed": 9201,
+     "startSec": 1.414,
+     "durationSec": 0.824,
+     "clap": -0.004,
+     "snrDb": 49.3,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "hk-steps-above/hk-steps-above-08.wav",
+     "take": "p0-s9202",
+     "prompt": "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+     "seed": 9202,
+     "startSec": 2.17,
+     "durationSec": 0.48,
+     "clap": -0.007,
+     "snrDb": 67.5,
+     "loudnessLUFS": -23.3
+    }
+   ]
+  },
+  {
+   "id": "hk-hatch",
+   "kind": "sfx",
+   "files": [
+    "hk-hatch/hk-hatch-01.wav",
+    "hk-hatch/hk-hatch-02.wav",
+    "hk-hatch/hk-hatch-03.wav",
+    "hk-hatch/hk-hatch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hatch",
+    "wood",
+    "scrape"
+   ],
+   "durationSec": 2.24,
+   "prompt": [
+    "an old wooden attic hatch being pushed open from below, sticky wood scraping, hinge groan, realistic, no music",
+    "a heavy wooden trapdoor scraping open, dry wood friction, close, realistic, no music"
+   ],
+   "seed": [
+    9213,
+    9212,
+    9212,
+    9211
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hk-hatch/hk-hatch-01.wav",
+     "take": "p1-s9213",
+     "prompt": "a heavy wooden trapdoor scraping open, dry wood friction, close, realistic, no music",
+     "seed": 9213,
+     "startSec": 5.753,
+     "durationSec": 2.942,
+     "clap": 0.19,
+     "snrDb": 69.5,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "hk-hatch/hk-hatch-02.wav",
+     "take": "p0-s9212",
+     "prompt": "an old wooden attic hatch being pushed open from below, sticky wood scraping, hinge groan, realistic, no music",
+     "seed": 9212,
+     "startSec": 0.348,
+     "durationSec": 3.0,
+     "clap": 0.143,
+     "snrDb": 63.2,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "hk-hatch/hk-hatch-03.wav",
+     "take": "p0-s9212",
+     "prompt": "an old wooden attic hatch being pushed open from below, sticky wood scraping, hinge groan, realistic, no music",
+     "seed": 9212,
+     "startSec": 5.478,
+     "durationSec": 1.537,
+     "clap": 0.139,
+     "snrDb": 56.3,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "hk-hatch/hk-hatch-04.wav",
+     "take": "p0-s9211",
+     "prompt": "an old wooden attic hatch being pushed open from below, sticky wood scraping, hinge groan, realistic, no music",
+     "seed": 9211,
+     "startSec": 2.274,
+     "durationSec": 1.197,
+     "clap": 0.124,
+     "snrDb": 52.5,
+     "loudnessLUFS": -13.5
+    }
+   ]
+  },
+  {
+   "id": "hk-cow",
+   "kind": "sfx",
+   "files": [
+    "hk-cow/hk-cow-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cow",
+    "barn",
+    "chewing"
+   ],
+   "durationSec": 4.127,
+   "prompt": [
+    "a cow chewing hay slowly in a quiet barn, soft breathing, close, realistic, no music",
+    "cattle breathing and chewing in a dark winter barn, calm, realistic, no music"
+   ],
+   "seed": [
+    9222
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hk-cow/hk-cow-01.wav",
+     "take": "p0-s9222",
+     "prompt": "a cow chewing hay slowly in a quiet barn, soft breathing, close, realistic, no music",
+     "seed": 9222,
+     "startSec": 4.957,
+     "durationSec": 4.127,
+     "clap": -0.117,
+     "snrDb": 43.5,
+     "loudnessLUFS": -28.0
+    }
+   ]
+  },
+  {
+   "id": "hk-barn-door",
+   "kind": "sfx",
+   "files": [
+    "hk-barn-door/hk-barn-door-01.wav",
+    "hk-barn-door/hk-barn-door-02.wav",
+    "hk-barn-door/hk-barn-door-03.wav",
+    "hk-barn-door/hk-barn-door-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "barn",
+    "door",
+    "hinge"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a heavy wooden barn door swinging open with a long low hinge groan, outdoors in winter, realistic, no music",
+    "an old barn door hinge groaning slowly, wood, cold night, realistic, no music"
+   ],
+   "seed": [
+    9232,
+    9231,
+    9231,
+    9232
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hk-barn-door/hk-barn-door-01.wav",
+     "take": "p1-s9232",
+     "prompt": "an old barn door hinge groaning slowly, wood, cold night, realistic, no music",
+     "seed": 9232,
+     "startSec": 3.644,
+     "durationSec": 4.0,
+     "clap": -0.013,
+     "snrDb": 46.4,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "hk-barn-door/hk-barn-door-02.wav",
+     "take": "p1-s9231",
+     "prompt": "an old barn door hinge groaning slowly, wood, cold night, realistic, no music",
+     "seed": 9231,
+     "startSec": 3.64,
+     "durationSec": 4.0,
+     "clap": -0.024,
+     "snrDb": 35.7,
+     "loudnessLUFS": -14.3
+    },
+    {
+     "file": "hk-barn-door/hk-barn-door-03.wav",
+     "take": "p0-s9231",
+     "prompt": "a heavy wooden barn door swinging open with a long low hinge groan, outdoors in winter, realistic, no music",
+     "seed": 9231,
+     "startSec": 0.232,
+     "durationSec": 4.0,
+     "clap": -0.028,
+     "snrDb": 36.6,
+     "loudnessLUFS": -13.5
+    },
+    {
+     "file": "hk-barn-door/hk-barn-door-04.wav",
+     "take": "p0-s9232",
+     "prompt": "a heavy wooden barn door swinging open with a long low hinge groan, outdoors in winter, realistic, no music",
+     "seed": 9232,
+     "startSec": 0.34,
+     "durationSec": 4.0,
+     "clap": -0.059,
+     "snrDb": 40.5,
+     "loudnessLUFS": -13.7
+    }
+   ]
+  },
+  {
+   "id": "hk-room",
+   "kind": "sfx",
+   "files": [
+    "hk-room/hk-room-01.wav",
+    "hk-room/hk-room-02.wav",
+    "hk-room/hk-room-03.wav"
+   ],
+   "gain": 0.25,
+   "tags": [
+    "room",
+    "tone",
+    "night"
+   ],
+   "durationSec": 6.911,
+   "prompt": [
+    "the quiet room tone of an old farmhouse at night, faint air, very soft, realistic, no music",
+    "near silence in a wooden attic at night, faint air and distant wind, realistic, no music"
+   ],
+   "seed": [
+    9242,
+    9241,
+    9242
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hk-room/hk-room-01.wav",
+     "take": "p1-s9242",
+     "prompt": "near silence in a wooden attic at night, faint air and distant wind, realistic, no music",
+     "seed": 9242,
+     "startSec": 0.412,
+     "durationSec": 5.492,
+     "clap": -0.167,
+     "snrDb": 33.0,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "hk-room/hk-room-02.wav",
+     "take": "p0-s9241",
+     "prompt": "the quiet room tone of an old farmhouse at night, faint air, very soft, realistic, no music",
+     "seed": 9241,
+     "startSec": 2.432,
+     "durationSec": 6.911,
+     "clap": -0.197,
+     "snrDb": 20.0,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "hk-room/hk-room-03.wav",
+     "take": "p0-s9242",
+     "prompt": "the quiet room tone of an old farmhouse at night, faint air, very soft, realistic, no music",
+     "seed": 9242,
+     "startSec": 0.459,
+     "durationSec": 8.966,
+     "clap": -0.239,
+     "snrDb": 45.0,
+     "loudnessLUFS": -23.2
     }
    ]
   },

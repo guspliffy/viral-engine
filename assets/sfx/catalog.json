@@ -4465,6 +4465,91 @@
     "night"
    ]
   },
+  "ai/hk-steps-above": {
+   "family": "unsorted",
+   "says": "a muffled footstep on attic boards heard from below (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hk-steps-above/hk-steps-above-01.wav",
+    "ai/hk-steps-above/hk-steps-above-02.wav",
+    "ai/hk-steps-above/hk-steps-above-03.wav",
+    "ai/hk-steps-above/hk-steps-above-04.wav",
+    "ai/hk-steps-above/hk-steps-above-05.wav",
+    "ai/hk-steps-above/hk-steps-above-06.wav",
+    "ai/hk-steps-above/hk-steps-above-07.wav",
+    "ai/hk-steps-above/hk-steps-above-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "steps",
+    "attic",
+    "ceiling"
+   ]
+  },
+  "ai/hk-hatch": {
+   "family": "unsorted",
+   "says": "a sticky wooden attic hatch scraping open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hk-hatch/hk-hatch-01.wav",
+    "ai/hk-hatch/hk-hatch-02.wav",
+    "ai/hk-hatch/hk-hatch-03.wav",
+    "ai/hk-hatch/hk-hatch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hatch",
+    "wood",
+    "scrape"
+   ]
+  },
+  "ai/hk-cow": {
+   "family": "unsorted",
+   "says": "a cow chewing hay in a quiet barn (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hk-cow/hk-cow-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cow",
+    "barn",
+    "chewing"
+   ]
+  },
+  "ai/hk-barn-door": {
+   "family": "unsorted",
+   "says": "a barn door opening with a hinge groan (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hk-barn-door/hk-barn-door-01.wav",
+    "ai/hk-barn-door/hk-barn-door-02.wav",
+    "ai/hk-barn-door/hk-barn-door-03.wav",
+    "ai/hk-barn-door/hk-barn-door-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "barn",
+    "door",
+    "hinge"
+   ]
+  },
+  "ai/hk-room": {
+   "family": "unsorted",
+   "says": "quiet farmhouse room tone at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hk-room/hk-room-01.wav",
+    "ai/hk-room/hk-room-02.wav",
+    "ai/hk-room/hk-room-03.wav"
+   ],
+   "gain": 0.25,
+   "tags": [
+    "room",
+    "tone",
+    "night"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
