@@ -3966,6 +3966,848 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "hk-eye",
+   "kind": "music",
+   "files": [
+    "hk-eye/hk-eye-01.ogg",
+    "hk-eye/hk-eye-02.ogg",
+    "hk-eye/hk-eye-03.ogg",
+    "hk-eye/hk-eye-04.ogg",
+    "hk-eye/hk-eye-05.ogg",
+    "hk-eye/hk-eye-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 52.7,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 54,
+   "loopable": false,
+   "durationSec": 13.282,
+   "prompt": [
+    "54 BPM, D Phrygian. A dry Bavarian concert zither plucking a slow four-note motif D4, E-flat4, A3, F4 with long rests, the first three notes damped, the last one left to ring, a soft guitar A underneath, cold and quiet No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "54 BPM, D Phrygian. Solo zither, sparse dry plucks on D and E-flat with long silences, one low guitar note, uneasy, intimate No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9101,
+    9102,
+    9103,
+    9101,
+    9102,
+    9103
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-eye/hk-eye-01.ogg",
+     "seed": 9101,
+     "durationSec": 8.951,
+     "bars": 2,
+     "bpm": 53.6,
+     "beatSpread": 0.043,
+     "steadyBeat": true,
+     "clap": -0.036,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-eye/hk-eye-02.ogg",
+     "seed": 9102,
+     "durationSec": 18.553,
+     "bars": 4,
+     "bpm": 51.7,
+     "beatSpread": 0.086,
+     "steadyBeat": false,
+     "clap": -0.011,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-eye/hk-eye-03.ogg",
+     "seed": 9103,
+     "durationSec": 14.176,
+     "bars": 4,
+     "bpm": 67.7,
+     "beatSpread": 0.063,
+     "steadyBeat": false,
+     "clap": 0.005,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-eye/hk-eye-04.ogg",
+     "seed": 9101,
+     "durationSec": 7.802,
+     "bars": 2,
+     "bpm": 61.5,
+     "beatSpread": 0.174,
+     "steadyBeat": false,
+     "clap": -0.083,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "hk-eye/hk-eye-05.ogg",
+     "seed": 9102,
+     "durationSec": 14.663,
+     "bars": 2,
+     "bpm": 32.7,
+     "beatSpread": 0.02,
+     "steadyBeat": true,
+     "clap": 0.018,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-eye/hk-eye-06.ogg",
+     "seed": 9103,
+     "durationSec": 12.388,
+     "bars": 2,
+     "bpm": 38.7,
+     "beatSpread": 0.131,
+     "steadyBeat": false,
+     "clap": 0.018,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "hk-family",
+   "kind": "music",
+   "files": [
+    "hk-family/hk-family-01.ogg",
+    "hk-family/hk-family-02.ogg",
+    "hk-family/hk-family-03.ogg",
+    "hk-family/hk-family-04.ogg",
+    "hk-family/hk-family-05.ogg",
+    "hk-family/hk-family-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 64.2,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 62,
+   "loopable": false,
+   "durationSec": 14.971,
+   "prompt": [
+    "62 BPM, D major. Bavarian Stubenmusik trio: a farmhouse fiddle and a zither in brief gentle thirds over a soft guitar D-A open fifth, no dance pulse, warm parlour at dusk, sparse and tender No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "62 BPM, D major. Quiet Alpine folk trio, fiddle and zither in thirds, soft guitar fifths, a warm old farmhouse, slow, no oom-pah No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9111,
+    9112,
+    9113,
+    9111,
+    9112,
+    9113
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-family/hk-family-01.ogg",
+     "seed": 9111,
+     "durationSec": 15.012,
+     "bars": 4,
+     "bpm": 64.0,
+     "beatSpread": 0.027,
+     "steadyBeat": true,
+     "clap": -0.081,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-family/hk-family-02.ogg",
+     "seed": 9112,
+     "durationSec": 15.302,
+     "bars": 4,
+     "bpm": 62.7,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": -0.205,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-family/hk-family-03.ogg",
+     "seed": 9113,
+     "durationSec": 15.732,
+     "bars": 4,
+     "bpm": 61.0,
+     "beatSpread": 0.062,
+     "steadyBeat": false,
+     "clap": -0.188,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-family/hk-family-04.ogg",
+     "seed": 9111,
+     "durationSec": 14.93,
+     "bars": 4,
+     "bpm": 64.3,
+     "beatSpread": 0.075,
+     "steadyBeat": false,
+     "clap": -0.156,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-family/hk-family-05.ogg",
+     "seed": 9112,
+     "durationSec": 10.159,
+     "bars": 4,
+     "bpm": 94.5,
+     "beatSpread": 0.053,
+     "steadyBeat": true,
+     "clap": -0.239,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-family/hk-family-06.ogg",
+     "seed": 9113,
+     "durationSec": 14.768,
+     "bars": 4,
+     "bpm": 65.0,
+     "beatSpread": 0.076,
+     "steadyBeat": false,
+     "clap": -0.271,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hk-prints",
+   "kind": "music",
+   "files": [
+    "hk-prints/hk-prints-01.ogg",
+    "hk-prints/hk-prints-02.ogg",
+    "hk-prints/hk-prints-03.ogg",
+    "hk-prints/hk-prints-04.ogg",
+    "hk-prints/hk-prints-05.ogg",
+    "hk-prints/hk-prints-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 50.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": true,
+   "durationSec": 19.185,
+   "prompt": [
+    "50 BPM, D minor. One soft hammered dulcimer (Hackbrett) note between long rests over one quiet muted viola holding D, cold winter morning, uneasy No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "50 BPM, D minor. Damped hammered dulcimer single notes, a muted viola sustain, sparse, snow, unease No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9121,
+    9122,
+    9123,
+    9121,
+    9122,
+    9123
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-prints/hk-prints-01.ogg",
+     "seed": 9121,
+     "durationSec": 19.215,
+     "bars": 4,
+     "bpm": 50.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.002,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-prints/hk-prints-02.ogg",
+     "seed": 9122,
+     "durationSec": 19.18,
+     "bars": 4,
+     "bpm": 50.1,
+     "beatSpread": 0.012,
+     "steadyBeat": true,
+     "clap": -0.005,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-prints/hk-prints-03.ogg",
+     "seed": 9123,
+     "durationSec": 19.238,
+     "bars": 4,
+     "bpm": 49.9,
+     "beatSpread": 0.02,
+     "steadyBeat": true,
+     "clap": -0.131,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "hk-prints/hk-prints-04.ogg",
+     "seed": 9121,
+     "durationSec": 13.607,
+     "bars": 2,
+     "bpm": 35.3,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": -0.032,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "hk-prints/hk-prints-05.ogg",
+     "seed": 9122,
+     "durationSec": 19.191,
+     "bars": 4,
+     "bpm": 50.0,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": -0.017,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "hk-prints/hk-prints-06.ogg",
+     "seed": 9123,
+     "durationSec": 9.613,
+     "bars": 2,
+     "bpm": 49.9,
+     "beatSpread": 0.039,
+     "steadyBeat": true,
+     "clap": -0.041,
+     "loudnessLUFS": -20.7
+    }
+   ]
+  },
+  {
+   "id": "hk-climb",
+   "kind": "music",
+   "files": [
+    "hk-climb/hk-climb-01.ogg",
+    "hk-climb/hk-climb-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 48.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 48,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "Free time. One muted cello, exposed bow pressure, a slow low line rising D2 to E-flat2, close and dry, a man climbing a ladder in the dark No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. Solo cello, slow and close, scraping bow, low D and E-flat, tense, very sparse No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9132,
+    9132
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-climb/hk-climb-01.ogg",
+     "seed": 9132,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.104,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-climb/hk-climb-02.ogg",
+     "seed": 9132,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.06,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hk-hay",
+   "kind": "music",
+   "files": [
+    "hk-hay/hk-hay-01.ogg",
+    "hk-hay/hk-hay-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 48.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 48,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "Free time. A detuned old farmhouse fiddle playing D4, E-flat4, A3, then F4 bent slightly sharp, over one thin high violin harmonic, empty attic, eerie No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. Slightly out-of-tune fiddle, four slow notes, the last bent sharp, a faint glassy violin harmonic above, cold and wrong No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9142,
+    9142
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-hay/hk-hay-01.ogg",
+     "seed": 9142,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.129,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-hay/hk-hay-02.ogg",
+     "seed": 9142,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.124,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hk-signs",
+   "kind": "music",
+   "files": [
+    "hk-signs/hk-signs-01.ogg",
+    "hk-signs/hk-signs-02.ogg",
+    "hk-signs/hk-signs-03.ogg",
+    "hk-signs/hk-signs-04.ogg",
+    "hk-signs/hk-signs-05.ogg",
+    "hk-signs/hk-signs-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 62.8,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 9.085,
+   "prompt": [
+    "60 BPM, D minor. Deadened zither plucks and a muted viola alternating, long rests between, clues piling up, restrained dread No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "60 BPM, D minor. Sparse muted zither and quiet viola, space between phrases, tense and patient No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9151,
+    9152,
+    9153,
+    9151,
+    9152,
+    9153
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-signs/hk-signs-01.ogg",
+     "seed": 9151,
+     "durationSec": 14.536,
+     "bars": 4,
+     "bpm": 66.0,
+     "beatSpread": 0.116,
+     "steadyBeat": false,
+     "clap": -0.002,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-signs/hk-signs-02.ogg",
+     "seed": 9152,
+     "durationSec": 7.906,
+     "bars": 2,
+     "bpm": 60.7,
+     "beatSpread": 0.08,
+     "steadyBeat": false,
+     "clap": -0.164,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-signs/hk-signs-03.ogg",
+     "seed": 9153,
+     "durationSec": 15.523,
+     "bars": 4,
+     "bpm": 61.8,
+     "beatSpread": 0.069,
+     "steadyBeat": false,
+     "clap": -0.009,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-signs/hk-signs-04.ogg",
+     "seed": 9151,
+     "durationSec": 6.885,
+     "bars": 2,
+     "bpm": 69.7,
+     "beatSpread": 0.119,
+     "steadyBeat": false,
+     "clap": -0.373,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-signs/hk-signs-05.ogg",
+     "seed": 9152,
+     "durationSec": 7.512,
+     "bars": 2,
+     "bpm": 63.9,
+     "beatSpread": 0.047,
+     "steadyBeat": true,
+     "clap": -0.213,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-signs/hk-signs-06.ogg",
+     "seed": 9153,
+     "durationSec": 10.263,
+     "bars": 2,
+     "bpm": 46.8,
+     "beatSpread": 0.098,
+     "steadyBeat": false,
+     "clap": -0.007,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "hk-smoke",
+   "kind": "music",
+   "files": [
+    "hk-smoke/hk-smoke-01.ogg",
+    "hk-smoke/hk-smoke-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 46.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 46,
+   "loopable": false,
+   "durationSec": 26.87,
+   "prompt": [
+    "Free time. A quiet harmonium holding a low open fifth D and A, then one soft B natural, chimney smoke on a still day, cold and wrong No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. Soft reed organ fifth on D and A, very quiet, one B natural enters, still and grave No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9163,
+    9162
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-smoke/hk-smoke-01.ogg",
+     "seed": 9163,
+     "durationSec": 26.87,
+     "bars": 0,
+     "bpm": 46.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.243,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-smoke/hk-smoke-02.ogg",
+     "seed": 9162,
+     "durationSec": 26.87,
+     "bars": 0,
+     "bpm": 46.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.186,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hk-search",
+   "kind": "music",
+   "files": [
+    "hk-search/hk-search-01.ogg",
+    "hk-search/hk-search-02.ogg",
+    "hk-search/hk-search-03.ogg",
+    "hk-search/hk-search-04.ogg",
+    "hk-search/hk-search-05.ogg",
+    "hk-search/hk-search-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 82.4,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 9.892,
+   "prompt": [
+    "56 BPM, D minor. Low cello and a muted viola under an investigation, slow sustained lines, grey and serious, no swell No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "56 BPM, D minor. Quiet low strings, cello and muted viola, sober, sustained, police questioning in winter No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9171,
+    9172,
+    9173,
+    9171,
+    9172,
+    9173
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-search/hk-search-01.ogg",
+     "seed": 9171,
+     "durationSec": 5.933,
+     "bars": 2,
+     "bpm": 80.9,
+     "beatSpread": 0.093,
+     "steadyBeat": false,
+     "clap": -0.392,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-search/hk-search-02.ogg",
+     "seed": 9172,
+     "durationSec": 2.856,
+     "bars": 1,
+     "bpm": 84.0,
+     "beatSpread": 0.111,
+     "steadyBeat": false,
+     "clap": -0.335,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-search/hk-search-03.ogg",
+     "seed": 9173,
+     "durationSec": 8.359,
+     "bars": 2,
+     "bpm": 57.4,
+     "beatSpread": 0.06,
+     "steadyBeat": true,
+     "clap": -0.342,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-search/hk-search-04.ogg",
+     "seed": 9171,
+     "durationSec": 11.447,
+     "bars": 4,
+     "bpm": 83.9,
+     "beatSpread": 0.07,
+     "steadyBeat": false,
+     "clap": -0.33,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-search/hk-search-05.ogg",
+     "seed": 9172,
+     "durationSec": 11.424,
+     "bars": 4,
+     "bpm": 84.0,
+     "beatSpread": 0.075,
+     "steadyBeat": false,
+     "clap": -0.281,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-search/hk-search-06.ogg",
+     "seed": 9173,
+     "durationSec": 18.309,
+     "bars": 4,
+     "bpm": 52.4,
+     "beatSpread": 0.111,
+     "steadyBeat": false,
+     "clap": -0.22,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hk-boards",
+   "kind": "music",
+   "files": [
+    "hk-boards/hk-boards-01.ogg",
+    "hk-boards/hk-boards-02.ogg",
+    "hk-boards/hk-boards-03.ogg",
+    "hk-boards/hk-boards-04.ogg",
+    "hk-boards/hk-boards-05.ogg",
+    "hk-boards/hk-boards-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 39.1,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 42,
+   "loopable": false,
+   "durationSec": 11.1,
+   "prompt": [
+    "42 BPM, D Phrygian. A damped hammered dulcimer playing D4, E-flat4, A3 slowly over a low cello D, then silence, dust and old wood No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "42 BPM, D Phrygian. Three slow damped dulcimer notes over a held low cello D, grave, sparse No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9181,
+    9182,
+    9183,
+    9181,
+    9182,
+    9183
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-boards/hk-boards-01.ogg",
+     "seed": 9181,
+     "durationSec": 7.953,
+     "bars": 1,
+     "bpm": 30.2,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.055,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-boards/hk-boards-02.ogg",
+     "seed": 9182,
+     "durationSec": 12.481,
+     "bars": 2,
+     "bpm": 38.5,
+     "beatSpread": 0.074,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-boards/hk-boards-03.ogg",
+     "seed": 9183,
+     "durationSec": 12.063,
+     "bars": 2,
+     "bpm": 39.8,
+     "beatSpread": 0.153,
+     "steadyBeat": false,
+     "clap": -0.094,
+     "loudnessLUFS": -17.8
+    },
+    {
+     "file": "hk-boards/hk-boards-04.ogg",
+     "seed": 9181,
+     "durationSec": 10.194,
+     "bars": 2,
+     "bpm": 47.1,
+     "beatSpread": 0.104,
+     "steadyBeat": false,
+     "clap": -0.023,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-boards/hk-boards-05.ogg",
+     "seed": 9182,
+     "durationSec": 12.005,
+     "bars": 2,
+     "bpm": 40.0,
+     "beatSpread": 0.034,
+     "steadyBeat": true,
+     "clap": -0.02,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "hk-boards/hk-boards-06.ogg",
+     "seed": 9183,
+     "durationSec": 6.861,
+     "bars": 1,
+     "bpm": 35.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.111,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hk-pedal",
+   "kind": "music",
+   "files": [
+    "hk-pedal/hk-pedal-01.ogg",
+    "hk-pedal/hk-pedal-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 54.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 54,
+   "loopable": false,
+   "durationSec": 23.778,
+   "prompt": [
+    "Free time. One muted viola holding a near-silent low D, barely moving, dark attic air No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. A very quiet muted viola sustain on D, no melody, airless No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seed": [
+    9191,
+    9191
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hk-pedal/hk-pedal-01.ogg",
+     "seed": 9191,
+     "durationSec": 23.778,
+     "bars": 0,
+     "bpm": 54.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.021,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hk-pedal/hk-pedal-02.ogg",
+     "seed": 9191,
+     "durationSec": 23.778,
+     "bars": 0,
+     "bpm": 54.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.031,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
