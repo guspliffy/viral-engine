@@ -9,10 +9,14 @@ const { chromium } = require("playwright");
 const S = await import("./wa.mjs");
 const [out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
-const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: S.W, height: S.H } });
-await page.setContent(`<html><head>${S.HEAD}</head><body style="margin:0;overflow:hidden;background:#000"><div id="r"></div></body></html>`);
-await page.evaluate(() => document.fonts.ready);
-const shot = async (svg) => { await page.evaluate((s) => { document.getElementById("r").innerHTML = s; }, svg); return page.screenshot({ type: "png", clip: { x: 0, y: 0, width: S.W, height: S.H } }); };
+// Frames are ~5-6 MB of SVG: the tab's memory grows until Chromium kills it ("Target crashed"). So a fresh page every
+// 150 frames, and a crashed frame is retried on a new browser (up to 3 times) instead of failing the shard.
+let browser = await chromium.launch(), page = null, used = 0;
+const newPage = async () => { if (page) await page.close().catch(() => {}); page = await browser.newPage({ viewport: { width: S.W, height: S.H } }); used = 0;
+  await page.setContent(`<html><head>${S.HEAD}</head><body style="margin:0;overflow:hidden;background:#000"><div id="r"></div></body></html>`); await page.evaluate(() => document.fonts.ready); };
+await newPage();
+const shot1 = async (svg) => { if (++used > 150) await newPage(); await page.evaluate((s) => { document.getElementById("r").innerHTML = s; }, svg); return page.screenshot({ type: "png", clip: { x: 0, y: 0, width: S.W, height: S.H } }); };
+const shot = async (svg) => { for (let k = 0; ; k++) { try { return await shot1(svg); } catch (e) { if (k >= 2) throw e; console.log("page crashed, new browser:", String(e).slice(0, 80)); await browser.close().catch(() => {}); browser = await chromium.launch(); page = null; await newPage(); } } };
 if (opt("--stills")) {
   const dir = opt("--dir", "out/wa-stills"); mkdirSync(dir, { recursive: true });
   const ts = opt("--stills") === "shots" ? S.TIMELINE.map((s) => +((s.at + s.end) / 2).toFixed(2)) : opt("--stills").split(",").map(Number);

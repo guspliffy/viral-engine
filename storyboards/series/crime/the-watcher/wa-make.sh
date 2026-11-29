@@ -14,7 +14,7 @@ shard() { for try in 1 2 3; do [ -f $D/$1.ok ] && return 0; if node $WA/wa-rende
 shard s0 0 $A & P0=$!
 shard s1 $A $B & P1=$!
 shard s2 $B $DUR & P2=$!
-wait $P0 && wait $P1 && wait $P2
+wait $P0; wait $P1; wait $P2   # each wait fails the script on its own (set -e)
 printf "file 's0.mp4'\nfile 's1.mp4'\nfile 's2.mp4'\n" > $D/list.txt
 ffmpeg -v error -y -f concat -safe 0 -i $D/list.txt -c copy $D/silent.mp4
 node tools/svg2d/oldcel-finish.mjs $D/silent.mp4 $D/finish.mp4

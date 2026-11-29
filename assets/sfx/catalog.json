@@ -4550,6 +4550,131 @@
     "night"
    ]
   },
+  "ai/wa-pen": {
+   "family": "unsorted",
+   "says": "a pen scratching slowly on paper close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-pen/wa-pen-01.wav",
+    "ai/wa-pen/wa-pen-02.wav",
+    "ai/wa-pen/wa-pen-03.wav",
+    "ai/wa-pen/wa-pen-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pen",
+    "writing",
+    "paper"
+   ]
+  },
+  "ai/wa-mailbox": {
+   "family": "unsorted",
+   "says": "a metal mailbox lid opening (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-mailbox/wa-mailbox-01.wav",
+    "ai/wa-mailbox/wa-mailbox-02.wav",
+    "ai/wa-mailbox/wa-mailbox-03.wav",
+    "ai/wa-mailbox/wa-mailbox-04.wav",
+    "ai/wa-mailbox/wa-mailbox-05.wav",
+    "ai/wa-mailbox/wa-mailbox-06.wav",
+    "ai/wa-mailbox/wa-mailbox-07.wav",
+    "ai/wa-mailbox/wa-mailbox-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "mailbox",
+    "metal",
+    "hinge"
+   ]
+  },
+  "ai/wa-night": {
+   "family": "unsorted",
+   "says": "crickets on a quiet suburban street at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-night/wa-night-01.wav",
+    "ai/wa-night/wa-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets",
+    "suburb"
+   ]
+  },
+  "ai/wa-day": {
+   "family": "unsorted",
+   "says": "birds and a far lawnmower on a sunny suburban street (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-day/wa-day-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "day",
+    "birds",
+    "suburb"
+   ]
+  },
+  "ai/wa-paper": {
+   "family": "unsorted",
+   "says": "a letter being unfolded (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-paper/wa-paper-01.wav",
+    "ai/wa-paper/wa-paper-02.wav",
+    "ai/wa-paper/wa-paper-03.wav",
+    "ai/wa-paper/wa-paper-04.wav",
+    "ai/wa-paper/wa-paper-05.wav",
+    "ai/wa-paper/wa-paper-06.wav",
+    "ai/wa-paper/wa-paper-07.wav",
+    "ai/wa-paper/wa-paper-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "letter",
+    "envelope"
+   ]
+  },
+  "ai/wa-chain": {
+   "family": "unsorted",
+   "says": "a basement bulb chain swinging with a faint hum (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-chain/wa-chain-01.wav",
+    "ai/wa-chain/wa-chain-02.wav",
+    "ai/wa-chain/wa-chain-03.wav",
+    "ai/wa-chain/wa-chain-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "basement",
+    "bulb",
+    "chain"
+   ]
+  },
+  "ai/wa-bin": {
+   "family": "unsorted",
+   "says": "a pedal bin lid slamming shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wa-bin/wa-bin-01.wav",
+    "ai/wa-bin/wa-bin-02.wav",
+    "ai/wa-bin/wa-bin-03.wav",
+    "ai/wa-bin/wa-bin-04.wav",
+    "ai/wa-bin/wa-bin-05.wav",
+    "ai/wa-bin/wa-bin-06.wav",
+    "ai/wa-bin/wa-bin-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bin",
+    "lid",
+    "kitchen"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
