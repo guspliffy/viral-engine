@@ -1,0 +1,293 @@
+{
+ "_note": "Hinterkaifeck (SomeOnesCrime ep 1, 29 Nov 2026): beds follow Sol's brief (project files videos/old-cartoon/hinterkaifeck/sol-music/answer.md): Stubenmusik trio for the family, zither motif D4-Eb4-A3-F4, detuned fiddle in the attic, Hackbrett, harmonium only for the smoke, NO music in the barn. Library reused for the rough draft: step-wood, step-snow, winter-wind, church-bell-far, wood-door-creak, clock-tick.",
+ "sfx": [
+  {
+   "id": "hk-steps-above",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.2
+   ],
+   "duration": 10,
+   "tags": [
+    "steps",
+    "attic",
+    "ceiling"
+   ],
+   "prompts": [
+    "heavy slow footsteps on old wooden attic floorboards heard from the room below, boards flexing and creaking with each step, muffled through the ceiling, realistic, no music",
+    "a person walking slowly across a creaky wooden loft above, heard from below, irregular weight shifts, muffled, realistic, no music"
+   ],
+   "seeds": [
+    9201,
+    9202,
+    9203
+   ],
+   "gain": 0.5,
+   "label": "a muffled footstep on attic boards heard from below"
+  },
+  {
+   "id": "hk-hatch",
+   "kind": "oneshot",
+   "len": [
+    1,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "hatch",
+    "wood",
+    "scrape"
+   ],
+   "prompts": [
+    "an old wooden attic hatch being pushed open from below, sticky wood scraping, hinge groan, realistic, no music",
+    "a heavy wooden trapdoor scraping open, dry wood friction, close, realistic, no music"
+   ],
+   "seeds": [
+    9211,
+    9212,
+    9213
+   ],
+   "gain": 0.5,
+   "label": "a sticky wooden attic hatch scraping open"
+  },
+  {
+   "id": "hk-cow",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "cow",
+    "barn",
+    "chewing"
+   ],
+   "prompts": [
+    "a cow chewing hay slowly in a quiet barn, soft breathing, close, realistic, no music",
+    "cattle breathing and chewing in a dark winter barn, calm, realistic, no music"
+   ],
+   "seeds": [
+    9221,
+    9222,
+    9223
+   ],
+   "gain": 0.5,
+   "label": "a cow chewing hay in a quiet barn"
+  },
+  {
+   "id": "hk-barn-door",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "barn",
+    "door",
+    "hinge"
+   ],
+   "prompts": [
+    "a heavy wooden barn door swinging open with a long low hinge groan, outdoors in winter, realistic, no music",
+    "an old barn door hinge groaning slowly, wood, cold night, realistic, no music"
+   ],
+   "seeds": [
+    9231,
+    9232
+   ],
+   "gain": 0.5,
+   "label": "a barn door opening with a hinge groan"
+  },
+  {
+   "id": "hk-room",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "room",
+    "tone",
+    "night"
+   ],
+   "prompts": [
+    "the quiet room tone of an old farmhouse at night, faint air, very soft, realistic, no music",
+    "near silence in a wooden attic at night, faint air and distant wind, realistic, no music"
+   ],
+   "seeds": [
+    9241,
+    9242
+   ],
+   "gain": 0.25,
+   "label": "quiet farmhouse room tone at night"
+  }
+ ],
+ "music": [
+  {
+   "id": "hk-eye",
+   "bpm": 54,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "54 BPM, D Phrygian. A dry Bavarian concert zither plucking a slow four-note motif D4, E-flat4, A3, F4 with long rests, the first three notes damped, the last one left to ring, a soft guitar A underneath, cold and quiet No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "54 BPM, D Phrygian. Solo zither, sparse dry plucks on D and E-flat with long silences, one low guitar note, uneasy, intimate No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9101,
+    9102,
+    9103
+   ],
+   "label": "a dry zither playing a slow uneasy four-note motif"
+  },
+  {
+   "id": "hk-family",
+   "bpm": 62,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "62 BPM, D major. Bavarian Stubenmusik trio: a farmhouse fiddle and a zither in brief gentle thirds over a soft guitar D-A open fifth, no dance pulse, warm parlour at dusk, sparse and tender No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "62 BPM, D major. Quiet Alpine folk trio, fiddle and zither in thirds, soft guitar fifths, a warm old farmhouse, slow, no oom-pah No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9111,
+    9112,
+    9113
+   ],
+   "label": "a quiet Bavarian fiddle, zither and guitar trio, warm"
+  },
+  {
+   "id": "hk-prints",
+   "bpm": 50,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "50 BPM, D minor. One soft hammered dulcimer (Hackbrett) note between long rests over one quiet muted viola holding D, cold winter morning, uneasy No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "50 BPM, D minor. Damped hammered dulcimer single notes, a muted viola sustain, sparse, snow, unease No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9121,
+    9122,
+    9123
+   ],
+   "label": "single hammered dulcimer notes over a muted viola"
+  },
+  {
+   "id": "hk-climb",
+   "bpm": 48,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. One muted cello, exposed bow pressure, a slow low line rising D2 to E-flat2, close and dry, a man climbing a ladder in the dark No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. Solo cello, slow and close, scraping bow, low D and E-flat, tense, very sparse No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9131,
+    9132,
+    9133
+   ],
+   "label": "a solo cello climbing slowly, tense",
+   "free": true
+  },
+  {
+   "id": "hk-hay",
+   "bpm": 48,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. A detuned old farmhouse fiddle playing D4, E-flat4, A3, then F4 bent slightly sharp, over one thin high violin harmonic, empty attic, eerie No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. Slightly out-of-tune fiddle, four slow notes, the last bent sharp, a faint glassy violin harmonic above, cold and wrong No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9141,
+    9142,
+    9143
+   ],
+   "label": "a detuned fiddle playing a slow bent motif over a violin harmonic",
+   "free": true
+  },
+  {
+   "id": "hk-signs",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. Deadened zither plucks and a muted viola alternating, long rests between, clues piling up, restrained dread No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "60 BPM, D minor. Sparse muted zither and quiet viola, space between phrases, tense and patient No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9151,
+    9152,
+    9153
+   ],
+   "label": "a deadened zither and a muted viola alternating, sparse"
+  },
+  {
+   "id": "hk-smoke",
+   "bpm": 46,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. A quiet harmonium holding a low open fifth D and A, then one soft B natural, chimney smoke on a still day, cold and wrong No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. Soft reed organ fifth on D and A, very quiet, one B natural enters, still and grave No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9161,
+    9162,
+    9163
+   ],
+   "label": "a quiet harmonium fifth D-A with a B natural",
+   "free": true
+  },
+  {
+   "id": "hk-search",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "56 BPM, D minor. Low cello and a muted viola under an investigation, slow sustained lines, grey and serious, no swell No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "56 BPM, D minor. Quiet low strings, cello and muted viola, sober, sustained, police questioning in winter No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9171,
+    9172,
+    9173
+   ],
+   "label": "a low cello and muted viola, sober and sustained"
+  },
+  {
+   "id": "hk-boards",
+   "bpm": 42,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "42 BPM, D Phrygian. A damped hammered dulcimer playing D4, E-flat4, A3 slowly over a low cello D, then silence, dust and old wood No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "42 BPM, D Phrygian. Three slow damped dulcimer notes over a held low cello D, grave, sparse No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9181,
+    9182,
+    9183
+   ],
+   "label": "three slow dulcimer notes over a low cello D"
+  },
+  {
+   "id": "hk-pedal",
+   "bpm": 54,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. One muted viola holding a near-silent low D, barely moving, dark attic air No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room.",
+    "Free time. A very quiet muted viola sustain on D, no melody, airless No percussion, no vocals, no synth. Close-recorded real acoustic instruments, small dry farmhouse room."
+   ],
+   "seeds": [
+    9191,
+    9192
+   ],
+   "label": "a near-silent muted viola D pedal",
+   "free": true
+  }
+ ]
+}
