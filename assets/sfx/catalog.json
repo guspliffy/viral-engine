@@ -4550,6 +4550,371 @@
     "night"
    ]
   },
+  "ai/hooves-gallop": {
+   "family": "unsorted",
+   "says": "one hoof strike of a galloping horse (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hooves-gallop/hooves-gallop-01.wav",
+    "ai/hooves-gallop/hooves-gallop-02.wav",
+    "ai/hooves-gallop/hooves-gallop-03.wav",
+    "ai/hooves-gallop/hooves-gallop-04.wav",
+    "ai/hooves-gallop/hooves-gallop-05.wav",
+    "ai/hooves-gallop/hooves-gallop-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "horse",
+    "hooves"
+   ]
+  },
+  "ai/teeth-snap": {
+   "family": "unsorted",
+   "says": "teeth snapping shut with a wet click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/teeth-snap/teeth-snap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "teeth",
+    "bite"
+   ]
+  },
+  "ai/hut-groan": {
+   "family": "unsorted",
+   "says": "big timber groaning and creaking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hut-groan/hut-groan-01.wav",
+    "ai/hut-groan/hut-groan-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "groan",
+    "hut"
+   ]
+  },
+  "ai/low-breath": {
+   "family": "unsorted",
+   "says": "a slow low breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/low-breath/low-breath-01.wav",
+    "ai/low-breath/low-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/mortar-thud": {
+   "family": "unsorted",
+   "says": "a wooden mortar landing with a thud (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mortar-thud/mortar-thud-01.wav",
+    "ai/mortar-thud/mortar-thud-02.wav",
+    "ai/mortar-thud/mortar-thud-03.wav",
+    "ai/mortar-thud/mortar-thud-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "wood"
+   ]
+  },
+  "ai/sieve-shush": {
+   "family": "unsorted",
+   "says": "oats shushing through a sieve (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sieve-shush/sieve-shush-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sieve",
+    "oats"
+   ]
+  },
+  "ai/bony-clap": {
+   "family": "unsorted",
+   "says": "a sharp dry clap (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bony-clap/bony-clap-01.wav",
+    "ai/bony-clap/bony-clap-02.wav",
+    "ai/bony-clap/bony-clap-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clap"
+   ]
+  },
+  "ai/dry-rustle": {
+   "family": "unsorted",
+   "says": "dry rustle of cloth and a sack sliding (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dry-rustle/dry-rustle-01.wav",
+    "ai/dry-rustle/dry-rustle-02.wav",
+    "ai/dry-rustle/dry-rustle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rustle",
+    "sack"
+   ]
+  },
+  "ai/witch-shriek": {
+   "family": "unsorted",
+   "says": "an old crone's short furious shriek (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/witch-shriek/witch-shriek-01.wav",
+    "ai/witch-shriek/witch-shriek-02.wav",
+    "ai/witch-shriek/witch-shriek-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "witch"
+   ]
+  },
+  "ai/door-slam": {
+   "family": "unsorted",
+   "says": "a heavy wooden door banging shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/door-slam/door-slam-01.wav",
+    "ai/door-slam/door-slam-02.wav",
+    "ai/door-slam/door-slam-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "slam"
+   ]
+  },
+  "ai/skull-hum": {
+   "family": "unsorted",
+   "says": "a low burning hum (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/skull-hum/skull-hum-01.wav",
+    "ai/skull-hum/skull-hum-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "hum",
+    "fire"
+   ]
+  },
+  "ai/fridge-hum": {
+   "family": "unsorted",
+   "says": "a fridge hum that dies (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/fridge-hum/fridge-hum-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fridge",
+    "hum"
+   ]
+  },
+  "ai/window-rain": {
+   "family": "unsorted",
+   "says": "rain on a window (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/window-rain/window-rain-01.wav",
+    "ai/window-rain/window-rain-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rain"
+   ]
+  },
+  "ai/broom-sweep": {
+   "family": "unsorted",
+   "says": "a broom sweeping a floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/broom-sweep/broom-sweep-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "broom",
+    "sweep"
+   ]
+  },
+  "ai/plates-clink": {
+   "family": "unsorted",
+   "says": "plates clinking softly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/plates-clink/plates-clink-01.wav",
+    "ai/plates-clink/plates-clink-02.wav",
+    "ai/plates-clink/plates-clink-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "plates",
+    "kitchen"
+   ]
+  },
+  "ai/dr-breath": {
+   "family": "unsorted",
+   "says": "a slow dry breath very close to the microphone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-breath/dr-breath-01.wav",
+    "ai/dr-breath/dr-breath-02.wav",
+    "ai/dr-breath/dr-breath-03.wav",
+    "ai/dr-breath/dr-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "close"
+   ]
+  },
+  "ai/dr-hair-hiss": {
+   "family": "unsorted",
+   "says": "silk thread dragged slowly across cotton (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-hair-hiss/dr-hair-hiss-01.wav",
+    "ai/dr-hair-hiss/dr-hair-hiss-02.wav",
+    "ai/dr-hair-hiss/dr-hair-hiss-03.wav",
+    "ai/dr-hair-hiss/dr-hair-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hair",
+    "silk",
+    "hiss"
+   ]
+  },
+  "ai/dr-mattress-creak": {
+   "family": "unsorted",
+   "says": "a mattress and quilt creaking under slow leaning weight (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-mattress-creak/dr-mattress-creak-01.wav",
+    "ai/dr-mattress-creak/dr-mattress-creak-02.wav",
+    "ai/dr-mattress-creak/dr-mattress-creak-03.wav",
+    "ai/dr-mattress-creak/dr-mattress-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "mattress",
+    "creak",
+    "cloth"
+   ]
+  },
+  "ai/dr-keyhole-click": {
+   "family": "unsorted",
+   "says": "a single dry metal click in an old keyhole (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-keyhole-click/dr-keyhole-click-01.wav",
+    "ai/dr-keyhole-click/dr-keyhole-click-02.wav",
+    "ai/dr-keyhole-click/dr-keyhole-click-03.wav",
+    "ai/dr-keyhole-click/dr-keyhole-click-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "key",
+    "metal"
+   ]
+  },
+  "ai/dr-knock": {
+   "family": "unsorted",
+   "says": "a single dry knock with a knuckle on a wooden door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-knock/dr-knock-01.wav",
+    "ai/dr-knock/dr-knock-02.wav",
+    "ai/dr-knock/dr-knock-03.wav",
+    "ai/dr-knock/dr-knock-04.wav",
+    "ai/dr-knock/dr-knock-05.wav",
+    "ai/dr-knock/dr-knock-06.wav",
+    "ai/dr-knock/dr-knock-07.wav",
+    "ai/dr-knock/dr-knock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "door",
+    "dry"
+   ]
+  },
+  "ai/dr-brush-scrape": {
+   "family": "unsorted",
+   "says": "a paintbrush scraping slowly over a wooden door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-brush-scrape/dr-brush-scrape-01.wav",
+    "ai/dr-brush-scrape/dr-brush-scrape-02.wav",
+    "ai/dr-brush-scrape/dr-brush-scrape-03.wav",
+    "ai/dr-brush-scrape/dr-brush-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brush",
+    "scrape"
+   ]
+  },
+  "ai/dr-gate-creak": {
+   "family": "unsorted",
+   "says": "a wooden garden gate creaking open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-gate-creak/dr-gate-creak-01.wav",
+    "ai/dr-gate-creak/dr-gate-creak-02.wav",
+    "ai/dr-gate-creak/dr-gate-creak-03.wav",
+    "ai/dr-gate-creak/dr-gate-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gate",
+    "creak"
+   ]
+  },
+  "ai/dr-wind": {
+   "family": "unsorted",
+   "says": "a light wind outdoors (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-wind/dr-wind-01.wav",
+    "ai/dr-wind/dr-wind-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wind",
+    "light"
+   ]
+  },
+  "ai/dr-cloth-rasp": {
+   "family": "unsorted",
+   "says": "a tiny dry cloth rasp (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/dr-cloth-rasp/dr-cloth-rasp-01.wav",
+    "ai/dr-cloth-rasp/dr-cloth-rasp-02.wav",
+    "ai/dr-cloth-rasp/dr-cloth-rasp-03.wav",
+    "ai/dr-cloth-rasp/dr-cloth-rasp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "rasp"
+   ]
+  },
   "ai/wa-pen": {
    "family": "unsorted",
    "says": "a pen scratching slowly on paper close up (soundgen label, not yet measured)",

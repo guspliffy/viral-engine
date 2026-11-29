@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -8885,6 +8885,1559 @@
      "clap": -0.239,
      "snrDb": 45.0,
      "loudnessLUFS": -23.2
+    }
+   ]
+  },
+  {
+   "id": "hooves-gallop",
+   "kind": "sfx",
+   "files": [
+    "hooves-gallop/hooves-gallop-01.wav",
+    "hooves-gallop/hooves-gallop-02.wav",
+    "hooves-gallop/hooves-gallop-03.wav",
+    "hooves-gallop/hooves-gallop-04.wav",
+    "hooves-gallop/hooves-gallop-05.wav",
+    "hooves-gallop/hooves-gallop-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "horse",
+    "hooves"
+   ],
+   "durationSec": 0.298,
+   "prompt": [
+    "a single horse gallop passing on a dirt forest path, hooves pounding, close, realistic, no music",
+    "galloping horse hooves on hard earth, rhythmic thudding, outdoors at night, realistic, no music"
+   ],
+   "seed": [
+    7100,
+    7100,
+    7100,
+    7100,
+    7100,
+    7100
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hooves-gallop/hooves-gallop-01.wav",
+     "take": "p1-s7100",
+     "prompt": "galloping horse hooves on hard earth, rhythmic thudding, outdoors at night, realistic, no music",
+     "seed": 7100,
+     "startSec": 0.137,
+     "durationSec": 0.319,
+     "clap": 0.048,
+     "snrDb": 64.3,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "hooves-gallop/hooves-gallop-02.wav",
+     "take": "p1-s7100",
+     "prompt": "galloping horse hooves on hard earth, rhythmic thudding, outdoors at night, realistic, no music",
+     "seed": 7100,
+     "startSec": 2.361,
+     "durationSec": 0.286,
+     "clap": -0.016,
+     "snrDb": 70.2,
+     "loudnessLUFS": -24.6
+    },
+    {
+     "file": "hooves-gallop/hooves-gallop-03.wav",
+     "take": "p1-s7100",
+     "prompt": "galloping horse hooves on hard earth, rhythmic thudding, outdoors at night, realistic, no music",
+     "seed": 7100,
+     "startSec": 0.516,
+     "durationSec": 0.311,
+     "clap": -0.017,
+     "snrDb": 66.7,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "hooves-gallop/hooves-gallop-04.wav",
+     "take": "p0-s7100",
+     "prompt": "a single horse gallop passing on a dirt forest path, hooves pounding, close, realistic, no music",
+     "seed": 7100,
+     "startSec": 3.878,
+     "durationSec": 0.212,
+     "clap": -0.072,
+     "snrDb": 26.3,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "hooves-gallop/hooves-gallop-05.wav",
+     "take": "p0-s7100",
+     "prompt": "a single horse gallop passing on a dirt forest path, hooves pounding, close, realistic, no music",
+     "seed": 7100,
+     "startSec": 5.32,
+     "durationSec": 0.319,
+     "clap": -0.1,
+     "snrDb": 30.2,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "hooves-gallop/hooves-gallop-06.wav",
+     "take": "p0-s7100",
+     "prompt": "a single horse gallop passing on a dirt forest path, hooves pounding, close, realistic, no music",
+     "seed": 7100,
+     "startSec": 1.727,
+     "durationSec": 0.273,
+     "clap": -0.102,
+     "snrDb": 18.6,
+     "loudnessLUFS": -29.0
+    }
+   ]
+  },
+  {
+   "id": "teeth-snap",
+   "kind": "sfx",
+   "files": [
+    "teeth-snap/teeth-snap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "teeth",
+    "bite"
+   ],
+   "durationSec": 0.397,
+   "prompt": [
+    "a wet click of big teeth snapping shut on wood, single bite, close, realistic, no music",
+    "jaws of wooden gate clacking shut, hard teeth clack, close, realistic, no music"
+   ],
+   "seed": [
+    7110
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "teeth-snap/teeth-snap-01.wav",
+     "take": "p1-s7110",
+     "prompt": "jaws of wooden gate clacking shut, hard teeth clack, close, realistic, no music",
+     "seed": 7110,
+     "startSec": 1.278,
+     "durationSec": 0.397,
+     "clap": -0.373,
+     "snrDb": 96.5,
+     "loudnessLUFS": -22.6
+    }
+   ]
+  },
+  {
+   "id": "hut-groan",
+   "kind": "sfx",
+   "files": [
+    "hut-groan/hut-groan-01.wav",
+    "hut-groan/hut-groan-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "groan",
+    "hut"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a huge old wooden hut creaking and groaning as it turns on stilts, timber strain, low, outdoors night, realistic, no music",
+    "heavy timber groan and wooden creak, slow, large old building shifting, realistic, no music"
+   ],
+   "seed": [
+    7130,
+    7130
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hut-groan/hut-groan-01.wav",
+     "take": "p1-s7130",
+     "prompt": "heavy timber groan and wooden creak, slow, large old building shifting, realistic, no music",
+     "seed": 7130,
+     "startSec": 0.006,
+     "durationSec": 4.0,
+     "clap": 0.128,
+     "snrDb": 43.7,
+     "loudnessLUFS": -14.9
+    },
+    {
+     "file": "hut-groan/hut-groan-02.wav",
+     "take": "p0-s7130",
+     "prompt": "a huge old wooden hut creaking and groaning as it turns on stilts, timber strain, low, outdoors night, realistic, no music",
+     "seed": 7130,
+     "startSec": 0.495,
+     "durationSec": 4.0,
+     "clap": -0.016,
+     "snrDb": 61.1,
+     "loudnessLUFS": -17.0
+    }
+   ]
+  },
+  {
+   "id": "low-breath",
+   "kind": "sfx",
+   "files": [
+    "low-breath/low-breath-01.wav",
+    "low-breath/low-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ],
+   "durationSec": 3.171,
+   "prompt": [
+    "a slow low breath out of something large in the dark, soft, close, eerie, realistic, no music",
+    "a long slow exhale, hollow and cold, close microphone, quiet, no music"
+   ],
+   "seed": [
+    7140,
+    7140
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "low-breath/low-breath-01.wav",
+     "take": "p1-s7140",
+     "prompt": "a long slow exhale, hollow and cold, close microphone, quiet, no music",
+     "seed": 7140,
+     "startSec": 2.271,
+     "durationSec": 2.341,
+     "clap": 0.024,
+     "snrDb": 64.5,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "low-breath/low-breath-02.wav",
+     "take": "p0-s7140",
+     "prompt": "a slow low breath out of something large in the dark, soft, close, eerie, realistic, no music",
+     "seed": 7140,
+     "startSec": 0.648,
+     "durationSec": 4.0,
+     "clap": -0.011,
+     "snrDb": 75.5,
+     "loudnessLUFS": -17.9
+    }
+   ]
+  },
+  {
+   "id": "mortar-thud",
+   "kind": "sfx",
+   "files": [
+    "mortar-thud/mortar-thud-01.wav",
+    "mortar-thud/mortar-thud-02.wav",
+    "mortar-thud/mortar-thud-03.wav",
+    "mortar-thud/mortar-thud-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "wood"
+   ],
+   "durationSec": 0.853,
+   "prompt": [
+    "a heavy wooden mortar landing hard on packed earth, dull thud and a creak, realistic, no music",
+    "heavy wooden barrel dropped onto dirt with a thud and rustle of straw, realistic, no music"
+   ],
+   "seed": [
+    7150,
+    7150,
+    7150,
+    7150
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mortar-thud/mortar-thud-01.wav",
+     "take": "p1-s7150",
+     "prompt": "heavy wooden barrel dropped onto dirt with a thud and rustle of straw, realistic, no music",
+     "seed": 7150,
+     "startSec": 0.377,
+     "durationSec": 1.196,
+     "clap": -0.005,
+     "snrDb": 86.5,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "mortar-thud/mortar-thud-02.wav",
+     "take": "p1-s7150",
+     "prompt": "heavy wooden barrel dropped onto dirt with a thud and rustle of straw, realistic, no music",
+     "seed": 7150,
+     "startSec": 2.136,
+     "durationSec": 0.862,
+     "clap": -0.042,
+     "snrDb": 81.3,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "mortar-thud/mortar-thud-03.wav",
+     "take": "p0-s7150",
+     "prompt": "a heavy wooden mortar landing hard on packed earth, dull thud and a creak, realistic, no music",
+     "seed": 7150,
+     "startSec": 2.087,
+     "durationSec": 0.845,
+     "clap": -0.046,
+     "snrDb": 86.0,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "mortar-thud/mortar-thud-04.wav",
+     "take": "p0-s7150",
+     "prompt": "a heavy wooden mortar landing hard on packed earth, dull thud and a creak, realistic, no music",
+     "seed": 7150,
+     "startSec": 3.678,
+     "durationSec": 0.516,
+     "clap": -0.085,
+     "snrDb": 84.5,
+     "loudnessLUFS": -20.9
+    }
+   ]
+  },
+  {
+   "id": "sieve-shush",
+   "kind": "sfx",
+   "files": [
+    "sieve-shush/sieve-shush-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sieve",
+    "oats"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "grain being sifted through a wooden sieve, soft shush and rattle of oats, close, quiet room, realistic, no music",
+    "oats sifting and trickling through a hand sieve, gentle rhythmic shushing, close, realistic, no music"
+   ],
+   "seed": [
+    7160
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sieve-shush/sieve-shush-01.wav",
+     "take": "p0-s7160",
+     "prompt": "grain being sifted through a wooden sieve, soft shush and rattle of oats, close, quiet room, realistic, no music",
+     "seed": 7160,
+     "startSec": 0.482,
+     "durationSec": 8.0,
+     "clap": -0.026,
+     "snrDb": 51.5,
+     "loudnessLUFS": -14.0
+    }
+   ]
+  },
+  {
+   "id": "bony-clap",
+   "kind": "sfx",
+   "files": [
+    "bony-clap/bony-clap-01.wav",
+    "bony-clap/bony-clap-02.wav",
+    "bony-clap/bony-clap-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clap"
+   ],
+   "durationSec": 0.298,
+   "prompt": [
+    "two dry bony hands clapping sharply twice in a quiet wooden room, echo, close, realistic, no music",
+    "a sharp dry hand clap in a stone-floored old room, single clap with short echo, realistic, no music"
+   ],
+   "seed": [
+    7170,
+    7170,
+    7170
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bony-clap/bony-clap-01.wav",
+     "take": "p1-s7170",
+     "prompt": "a sharp dry hand clap in a stone-floored old room, single clap with short echo, realistic, no music",
+     "seed": 7170,
+     "startSec": 0.672,
+     "durationSec": 0.483,
+     "clap": 0.125,
+     "snrDb": 84.2,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "bony-clap/bony-clap-02.wav",
+     "take": "p0-s7170",
+     "prompt": "two dry bony hands clapping sharply twice in a quiet wooden room, echo, close, realistic, no music",
+     "seed": 7170,
+     "startSec": 4.345,
+     "durationSec": 0.208,
+     "clap": 0.074,
+     "snrDb": 72.0,
+     "loudnessLUFS": -27.5
+    },
+    {
+     "file": "bony-clap/bony-clap-03.wav",
+     "take": "p0-s7170",
+     "prompt": "two dry bony hands clapping sharply twice in a quiet wooden room, echo, close, realistic, no music",
+     "seed": 7170,
+     "startSec": 2.425,
+     "durationSec": 0.298,
+     "clap": 0.053,
+     "snrDb": 65.9,
+     "loudnessLUFS": -25.3
+    }
+   ]
+  },
+  {
+   "id": "dry-rustle",
+   "kind": "sfx",
+   "files": [
+    "dry-rustle/dry-rustle-01.wav",
+    "dry-rustle/dry-rustle-02.wav",
+    "dry-rustle/dry-rustle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rustle",
+    "sack"
+   ],
+   "durationSec": 2.002,
+   "prompt": [
+    "many dry cloth and burlap rustles, fabric sliding on a wooden floor, a heavy sack being dragged slowly, close, eerie, realistic, no music",
+    "dry whispering rustle of linen and grain, something sliding across floorboards, quiet, realistic, no music"
+   ],
+   "seed": [
+    7180,
+    7180,
+    7180
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dry-rustle/dry-rustle-01.wav",
+     "take": "p1-s7180",
+     "prompt": "dry whispering rustle of linen and grain, something sliding across floorboards, quiet, realistic, no music",
+     "seed": 7180,
+     "startSec": 0.0,
+     "durationSec": 4.0,
+     "clap": -0.101,
+     "snrDb": 48.9,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "dry-rustle/dry-rustle-02.wav",
+     "take": "p0-s7180",
+     "prompt": "many dry cloth and burlap rustles, fabric sliding on a wooden floor, a heavy sack being dragged slowly, close, eerie, realistic, no music",
+     "seed": 7180,
+     "startSec": 0.796,
+     "durationSec": 1.79,
+     "clap": -0.128,
+     "snrDb": 44.6,
+     "loudnessLUFS": -28.3
+    },
+    {
+     "file": "dry-rustle/dry-rustle-03.wav",
+     "take": "p0-s7180",
+     "prompt": "many dry cloth and burlap rustles, fabric sliding on a wooden floor, a heavy sack being dragged slowly, close, eerie, realistic, no music",
+     "seed": 7180,
+     "startSec": 3.777,
+     "durationSec": 2.002,
+     "clap": -0.168,
+     "snrDb": 51.9,
+     "loudnessLUFS": -23.2
+    }
+   ]
+  },
+  {
+   "id": "witch-shriek",
+   "kind": "sfx",
+   "files": [
+    "witch-shriek/witch-shriek-01.wav",
+    "witch-shriek/witch-shriek-02.wav",
+    "witch-shriek/witch-shriek-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "witch"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "an old woman's furious shriek of disgust, short sharp scream, hoarse, close, realistic, no music",
+    "a hoarse crone screeching in rage, one raw shriek, realistic, no music"
+   ],
+   "seed": [
+    7190,
+    7190,
+    7190
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -9.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "witch-shriek/witch-shriek-01.wav",
+     "take": "p0-s7190",
+     "prompt": "an old woman's furious shriek of disgust, short sharp scream, hoarse, close, realistic, no music",
+     "seed": 7190,
+     "startSec": 0.471,
+     "durationSec": 2.5,
+     "clap": 0.097,
+     "snrDb": 84.9,
+     "loudnessLUFS": -14.6
+    },
+    {
+     "file": "witch-shriek/witch-shriek-02.wav",
+     "take": "p1-s7190",
+     "prompt": "a hoarse crone screeching in rage, one raw shriek, realistic, no music",
+     "seed": 7190,
+     "startSec": 0.47,
+     "durationSec": 2.5,
+     "clap": 0.077,
+     "snrDb": 77.8,
+     "loudnessLUFS": -9.9
+    },
+    {
+     "file": "witch-shriek/witch-shriek-03.wav",
+     "take": "p1-s7190",
+     "prompt": "a hoarse crone screeching in rage, one raw shriek, realistic, no music",
+     "seed": 7190,
+     "startSec": 4.125,
+     "durationSec": 0.763,
+     "clap": 0.029,
+     "snrDb": 60.3,
+     "loudnessLUFS": -9.7
+    }
+   ]
+  },
+  {
+   "id": "door-slam",
+   "kind": "sfx",
+   "files": [
+    "door-slam/door-slam-01.wav",
+    "door-slam/door-slam-02.wav",
+    "door-slam/door-slam-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "slam"
+   ],
+   "durationSec": 1.067,
+   "prompt": [
+    "a heavy wooden door slamming shut in a log hut, loud bang with rattle, realistic, no music",
+    "big old wooden door banged hard, thunderous bang, realistic, no music"
+   ],
+   "seed": [
+    7200,
+    7200,
+    7200
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "door-slam/door-slam-01.wav",
+     "take": "p1-s7200",
+     "prompt": "big old wooden door banged hard, thunderous bang, realistic, no music",
+     "seed": 7200,
+     "startSec": 0.692,
+     "durationSec": 1.067,
+     "clap": 0.114,
+     "snrDb": 98.5,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "door-slam/door-slam-02.wav",
+     "take": "p0-s7200",
+     "prompt": "a heavy wooden door slamming shut in a log hut, loud bang with rattle, realistic, no music",
+     "seed": 7200,
+     "startSec": 1.915,
+     "durationSec": 1.727,
+     "clap": 0.056,
+     "snrDb": 107.0,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "door-slam/door-slam-03.wav",
+     "take": "p1-s7200",
+     "prompt": "big old wooden door banged hard, thunderous bang, realistic, no music",
+     "seed": 7200,
+     "startSec": 1.944,
+     "durationSec": 0.741,
+     "clap": 0.052,
+     "snrDb": 99.8,
+     "loudnessLUFS": -18.8
+    }
+   ]
+  },
+  {
+   "id": "skull-hum",
+   "kind": "sfx",
+   "files": [
+    "skull-hum/skull-hum-01.wav",
+    "skull-hum/skull-hum-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "hum",
+    "fire"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a low steady unnatural hum like humming embers and a cold drone, eerie sustained, no melody, no music",
+    "low burning hum and soft crackle of green fire, eerie, sustained, realistic, no music"
+   ],
+   "seed": [
+    7210,
+    7210
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "skull-hum/skull-hum-01.wav",
+     "take": "p0-s7210",
+     "prompt": "a low steady unnatural hum like humming embers and a cold drone, eerie sustained, no melody, no music",
+     "seed": 7210,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.085,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.3
+    },
+    {
+     "file": "skull-hum/skull-hum-02.wav",
+     "take": "p1-s7210",
+     "prompt": "low burning hum and soft crackle of green fire, eerie, sustained, realistic, no music",
+     "seed": 7210,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.137,
+     "snrDb": 0.0,
+     "loudnessLUFS": -24.3
+    }
+   ]
+  },
+  {
+   "id": "fridge-hum",
+   "kind": "sfx",
+   "files": [
+    "fridge-hum/fridge-hum-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fridge",
+    "hum"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "a refrigerator humming steadily in a quiet kitchen at night, then the motor winds down and stops with a click, realistic, no music",
+    "kitchen fridge compressor hum fading out to silence, small click, realistic, no music"
+   ],
+   "seed": [
+    7230
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -30.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "fridge-hum/fridge-hum-01.wav",
+     "take": "p1-s7230",
+     "prompt": "kitchen fridge compressor hum fading out to silence, small click, realistic, no music",
+     "seed": 7230,
+     "startSec": 0.496,
+     "durationSec": 8.0,
+     "clap": 0.091,
+     "snrDb": 39.3,
+     "loudnessLUFS": -30.7
+    }
+   ]
+  },
+  {
+   "id": "window-rain",
+   "kind": "sfx",
+   "files": [
+    "window-rain/window-rain-01.wav",
+    "window-rain/window-rain-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rain"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "steady rain on a window pane at night, soft, indoors, realistic, no music",
+    "gentle rain against glass and distant drips, quiet apartment, realistic, no music"
+   ],
+   "seed": [
+    7240,
+    7240
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "window-rain/window-rain-01.wav",
+     "take": "p1-s7240",
+     "prompt": "gentle rain against glass and distant drips, quiet apartment, realistic, no music",
+     "seed": 7240,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.07,
+     "snrDb": 0.0,
+     "loudnessLUFS": -26.3
+    },
+    {
+     "file": "window-rain/window-rain-02.wav",
+     "take": "p0-s7240",
+     "prompt": "steady rain on a window pane at night, soft, indoors, realistic, no music",
+     "seed": 7240,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.093,
+     "snrDb": 0.0,
+     "loudnessLUFS": -30.2
+    }
+   ]
+  },
+  {
+   "id": "broom-sweep",
+   "kind": "sfx",
+   "files": [
+    "broom-sweep/broom-sweep-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "broom",
+    "sweep"
+   ],
+   "durationSec": 2.856,
+   "prompt": [
+    "a straw broom sweeping a wooden or tile floor, steady strokes, close, quiet, realistic, no music",
+    "sweeping a floor with a stiff broom, rhythmic brush strokes, realistic, no music"
+   ],
+   "seed": [
+    7250
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "broom-sweep/broom-sweep-01.wav",
+     "take": "p1-s7250",
+     "prompt": "sweeping a floor with a stiff broom, rhythmic brush strokes, realistic, no music",
+     "seed": 7250,
+     "startSec": 4.429,
+     "durationSec": 2.856,
+     "clap": -0.028,
+     "snrDb": 42.7,
+     "loudnessLUFS": -14.0
+    }
+   ]
+  },
+  {
+   "id": "plates-clink",
+   "kind": "sfx",
+   "files": [
+    "plates-clink/plates-clink-01.wav",
+    "plates-clink/plates-clink-02.wav",
+    "plates-clink/plates-clink-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "plates",
+    "kitchen"
+   ],
+   "durationSec": 1.134,
+   "prompt": [
+    "ceramic plates being stacked one by one and set down quietly in a kitchen, soft clinks, close, realistic, no music",
+    "a dish stack clinking quietly, water running into a sink in the background, realistic, no music"
+   ],
+   "seed": [
+    7260,
+    7260,
+    7260
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "plates-clink/plates-clink-01.wav",
+     "take": "p1-s7260",
+     "prompt": "a dish stack clinking quietly, water running into a sink in the background, realistic, no music",
+     "seed": 7260,
+     "startSec": 0.289,
+     "durationSec": 1.006,
+     "clap": -0.159,
+     "snrDb": 54.2,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "plates-clink/plates-clink-02.wav",
+     "take": "p1-s7260",
+     "prompt": "a dish stack clinking quietly, water running into a sink in the background, realistic, no music",
+     "seed": 7260,
+     "startSec": 5.915,
+     "durationSec": 1.829,
+     "clap": -0.171,
+     "snrDb": 60.2,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "plates-clink/plates-clink-03.wav",
+     "take": "p0-s7260",
+     "prompt": "ceramic plates being stacked one by one and set down quietly in a kitchen, soft clinks, close, realistic, no music",
+     "seed": 7260,
+     "startSec": 6.598,
+     "durationSec": 1.134,
+     "clap": -0.202,
+     "snrDb": 61.1,
+     "loudnessLUFS": -23.4
+    }
+   ]
+  },
+  {
+   "id": "dr-breath",
+   "kind": "sfx",
+   "files": [
+    "dr-breath/dr-breath-01.wav",
+    "dr-breath/dr-breath-02.wav",
+    "dr-breath/dr-breath-03.wav",
+    "dr-breath/dr-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "close"
+   ],
+   "durationSec": 4.592,
+   "prompt": [
+    "a slow dry human breath in and out, very close to the microphone, centred, quiet bedroom at night, realistic, no music, no voice",
+    "a person breathing slowly through the mouth, close microphone, long inhale and long exhale, dry, ominous, realistic, no music"
+   ],
+   "seed": [
+    6102,
+    6103,
+    6102,
+    6101
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-breath/dr-breath-01.wav",
+     "take": "p1-s6102",
+     "prompt": "a person breathing slowly through the mouth, close microphone, long inhale and long exhale, dry, ominous, realistic, no music",
+     "seed": 6102,
+     "startSec": 0.062,
+     "durationSec": 5.0,
+     "clap": 0.186,
+     "snrDb": 46.0,
+     "loudnessLUFS": -13.2
+    },
+    {
+     "file": "dr-breath/dr-breath-02.wav",
+     "take": "p1-s6103",
+     "prompt": "a person breathing slowly through the mouth, close microphone, long inhale and long exhale, dry, ominous, realistic, no music",
+     "seed": 6103,
+     "startSec": 1.193,
+     "durationSec": 5.0,
+     "clap": 0.156,
+     "snrDb": 42.9,
+     "loudnessLUFS": -12.7
+    },
+    {
+     "file": "dr-breath/dr-breath-03.wav",
+     "take": "p0-s6102",
+     "prompt": "a slow dry human breath in and out, very close to the microphone, centred, quiet bedroom at night, realistic, no music, no voice",
+     "seed": 6102,
+     "startSec": 1.06,
+     "durationSec": 2.24,
+     "clap": 0.109,
+     "snrDb": 53.4,
+     "loudnessLUFS": -12.8
+    },
+    {
+     "file": "dr-breath/dr-breath-04.wav",
+     "take": "p1-s6101",
+     "prompt": "a person breathing slowly through the mouth, close microphone, long inhale and long exhale, dry, ominous, realistic, no music",
+     "seed": 6101,
+     "startSec": 0.242,
+     "durationSec": 4.184,
+     "clap": 0.053,
+     "snrDb": 44.4,
+     "loudnessLUFS": -13.2
+    }
+   ]
+  },
+  {
+   "id": "dr-hair-hiss",
+   "kind": "sfx",
+   "files": [
+    "dr-hair-hiss/dr-hair-hiss-01.wav",
+    "dr-hair-hiss/dr-hair-hiss-02.wav",
+    "dr-hair-hiss/dr-hair-hiss-03.wav",
+    "dr-hair-hiss/dr-hair-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hair",
+    "silk",
+    "hiss"
+   ],
+   "durationSec": 1.293,
+   "prompt": [
+    "a bundle of silk thread dragged slowly across cotton fabric, soft dry hiss, close microphone, realistic, no music",
+    "fine silk threads sliding over a cotton bedsheet, one slow pass, quiet, close, realistic, no music"
+   ],
+   "seed": [
+    6112,
+    6113,
+    6112,
+    6113
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-hair-hiss/dr-hair-hiss-01.wav",
+     "take": "p0-s6112",
+     "prompt": "a bundle of silk thread dragged slowly across cotton fabric, soft dry hiss, close microphone, realistic, no music",
+     "seed": 6112,
+     "startSec": 5.724,
+     "durationSec": 1.364,
+     "clap": 0.059,
+     "snrDb": 34.6,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "dr-hair-hiss/dr-hair-hiss-02.wav",
+     "take": "p0-s6113",
+     "prompt": "a bundle of silk thread dragged slowly across cotton fabric, soft dry hiss, close microphone, realistic, no music",
+     "seed": 6113,
+     "startSec": 0.842,
+     "durationSec": 1.222,
+     "clap": 0.069,
+     "snrDb": 21.0,
+     "loudnessLUFS": -12.7
+    },
+    {
+     "file": "dr-hair-hiss/dr-hair-hiss-03.wav",
+     "take": "p0-s6112",
+     "prompt": "a bundle of silk thread dragged slowly across cotton fabric, soft dry hiss, close microphone, realistic, no music",
+     "seed": 6112,
+     "startSec": 1.088,
+     "durationSec": 4.0,
+     "clap": 0.033,
+     "snrDb": 36.1,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "dr-hair-hiss/dr-hair-hiss-04.wav",
+     "take": "p1-s6113",
+     "prompt": "fine silk threads sliding over a cotton bedsheet, one slow pass, quiet, close, realistic, no music",
+     "seed": 6113,
+     "startSec": 5.532,
+     "durationSec": 1.207,
+     "clap": 0.036,
+     "snrDb": 30.4,
+     "loudnessLUFS": -19.2
+    }
+   ]
+  },
+  {
+   "id": "dr-mattress-creak",
+   "kind": "sfx",
+   "files": [
+    "dr-mattress-creak/dr-mattress-creak-01.wav",
+    "dr-mattress-creak/dr-mattress-creak-02.wav",
+    "dr-mattress-creak/dr-mattress-creak-03.wav",
+    "dr-mattress-creak/dr-mattress-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "mattress",
+    "creak",
+    "cloth"
+   ],
+   "durationSec": 3.766,
+   "prompt": [
+    "someone slowly leaning their weight into an old mattress under a heavy quilt, wooden bed frame creak and cloth strain, close, realistic, no music",
+    "an old wooden bed creaking slowly as weight presses down on the quilt, soft cloth strain, quiet room, realistic, no music"
+   ],
+   "seed": [
+    6121,
+    6123,
+    6122,
+    6123
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-mattress-creak/dr-mattress-creak-01.wav",
+     "take": "p1-s6121",
+     "prompt": "an old wooden bed creaking slowly as weight presses down on the quilt, soft cloth strain, quiet room, realistic, no music",
+     "seed": 6121,
+     "startSec": 1.568,
+     "durationSec": 5.0,
+     "clap": 0.052,
+     "snrDb": 65.2,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "dr-mattress-creak/dr-mattress-creak-02.wav",
+     "take": "p1-s6123",
+     "prompt": "an old wooden bed creaking slowly as weight presses down on the quilt, soft cloth strain, quiet room, realistic, no music",
+     "seed": 6123,
+     "startSec": 6.345,
+     "durationSec": 2.011,
+     "clap": 0.053,
+     "snrDb": 32.1,
+     "loudnessLUFS": -23.4
+    },
+    {
+     "file": "dr-mattress-creak/dr-mattress-creak-03.wav",
+     "take": "p1-s6122",
+     "prompt": "an old wooden bed creaking slowly as weight presses down on the quilt, soft cloth strain, quiet room, realistic, no music",
+     "seed": 6122,
+     "startSec": 1.701,
+     "durationSec": 5.0,
+     "clap": 0.023,
+     "snrDb": 49.2,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "dr-mattress-creak/dr-mattress-creak-04.wav",
+     "take": "p1-s6123",
+     "prompt": "an old wooden bed creaking slowly as weight presses down on the quilt, soft cloth strain, quiet room, realistic, no music",
+     "seed": 6123,
+     "startSec": 3.625,
+     "durationSec": 2.531,
+     "clap": -0.045,
+     "snrDb": 39.2,
+     "loudnessLUFS": -21.6
+    }
+   ]
+  },
+  {
+   "id": "dr-keyhole-click",
+   "kind": "sfx",
+   "files": [
+    "dr-keyhole-click/dr-keyhole-click-01.wav",
+    "dr-keyhole-click/dr-keyhole-click-02.wav",
+    "dr-keyhole-click/dr-keyhole-click-03.wav",
+    "dr-keyhole-click/dr-keyhole-click-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "key",
+    "metal"
+   ],
+   "durationSec": 0.561,
+   "prompt": [
+    "a single small metal click of a lock mechanism turning in an old door keyhole, close, dry, quiet room, realistic, no music",
+    "one metallic key click in an old iron lock, dry and clear, silence around it, realistic, no music"
+   ],
+   "seed": [
+    6133,
+    6131,
+    6133,
+    6132
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-keyhole-click/dr-keyhole-click-01.wav",
+     "take": "p0-s6133",
+     "prompt": "a single small metal click of a lock mechanism turning in an old door keyhole, close, dry, quiet room, realistic, no music",
+     "seed": 6133,
+     "startSec": 7.367,
+     "durationSec": 0.487,
+     "clap": 0.236,
+     "snrDb": 76.7,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "dr-keyhole-click/dr-keyhole-click-02.wav",
+     "take": "p0-s6131",
+     "prompt": "a single small metal click of a lock mechanism turning in an old door keyhole, close, dry, quiet room, realistic, no music",
+     "seed": 6131,
+     "startSec": 3.687,
+     "durationSec": 0.672,
+     "clap": 0.204,
+     "snrDb": 81.4,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "dr-keyhole-click/dr-keyhole-click-03.wav",
+     "take": "p0-s6133",
+     "prompt": "a single small metal click of a lock mechanism turning in an old door keyhole, close, dry, quiet room, realistic, no music",
+     "seed": 6133,
+     "startSec": 3.401,
+     "durationSec": 0.488,
+     "clap": 0.2,
+     "snrDb": 77.5,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "dr-keyhole-click/dr-keyhole-click-04.wav",
+     "take": "p0-s6132",
+     "prompt": "a single small metal click of a lock mechanism turning in an old door keyhole, close, dry, quiet room, realistic, no music",
+     "seed": 6132,
+     "startSec": 0.661,
+     "durationSec": 0.634,
+     "clap": 0.169,
+     "snrDb": 79.1,
+     "loudnessLUFS": -22.2
+    }
+   ]
+  },
+  {
+   "id": "dr-knock",
+   "kind": "sfx",
+   "files": [
+    "dr-knock/dr-knock-01.wav",
+    "dr-knock/dr-knock-02.wav",
+    "dr-knock/dr-knock-03.wav",
+    "dr-knock/dr-knock-04.wav",
+    "dr-knock/dr-knock-05.wav",
+    "dr-knock/dr-knock-06.wav",
+    "dr-knock/dr-knock-07.wav",
+    "dr-knock/dr-knock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "door",
+    "dry"
+   ],
+   "durationSec": 0.344,
+   "prompt": [
+    "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+    "a single dry knock on an old wooden door, close, quiet hallway, realistic, no music"
+   ],
+   "seed": [
+    6141,
+    6143,
+    6143,
+    6142,
+    6143,
+    6141,
+    6141,
+    6142
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-knock/dr-knock-01.wav",
+     "take": "p0-s6141",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6141,
+     "startSec": 1.506,
+     "durationSec": 0.331,
+     "clap": 0.157,
+     "snrDb": 87.8,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "dr-knock/dr-knock-02.wav",
+     "take": "p0-s6143",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6143,
+     "startSec": 8.352,
+     "durationSec": 0.417,
+     "clap": 0.151,
+     "snrDb": 94.5,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "dr-knock/dr-knock-03.wav",
+     "take": "p0-s6143",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6143,
+     "startSec": 1.64,
+     "durationSec": 0.328,
+     "clap": 0.146,
+     "snrDb": 91.1,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "dr-knock/dr-knock-04.wav",
+     "take": "p0-s6142",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6142,
+     "startSec": 2.393,
+     "durationSec": 0.341,
+     "clap": 0.136,
+     "snrDb": 82.6,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "dr-knock/dr-knock-05.wav",
+     "take": "p0-s6143",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6143,
+     "startSec": 7.754,
+     "durationSec": 0.301,
+     "clap": 0.133,
+     "snrDb": 88.5,
+     "loudnessLUFS": -23.1
+    },
+    {
+     "file": "dr-knock/dr-knock-06.wav",
+     "take": "p0-s6141",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6141,
+     "startSec": 2.684,
+     "durationSec": 0.346,
+     "clap": 0.127,
+     "snrDb": 85.6,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "dr-knock/dr-knock-07.wav",
+     "take": "p0-s6141",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6141,
+     "startSec": 8.299,
+     "durationSec": 0.42,
+     "clap": 0.126,
+     "snrDb": 86.4,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "dr-knock/dr-knock-08.wav",
+     "take": "p0-s6142",
+     "prompt": "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+     "seed": 6142,
+     "startSec": 4.073,
+     "durationSec": 0.879,
+     "clap": 0.121,
+     "snrDb": 90.2,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "dr-brush-scrape",
+   "kind": "sfx",
+   "files": [
+    "dr-brush-scrape/dr-brush-scrape-01.wav",
+    "dr-brush-scrape/dr-brush-scrape-02.wav",
+    "dr-brush-scrape/dr-brush-scrape-03.wav",
+    "dr-brush-scrape/dr-brush-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brush",
+    "scrape"
+   ],
+   "durationSec": 3.117,
+   "prompt": [
+    "a paintbrush scraping and brushing slowly over rough wood, thick paint, close, realistic, no music",
+    "a wide house-paint brush dragged across a wooden door in long slow strokes, close microphone, realistic, no music"
+   ],
+   "seed": [
+    6151,
+    6153,
+    6153,
+    6152
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-brush-scrape/dr-brush-scrape-01.wav",
+     "take": "p1-s6151",
+     "prompt": "a wide house-paint brush dragged across a wooden door in long slow strokes, close microphone, realistic, no music",
+     "seed": 6151,
+     "startSec": 5.96,
+     "durationSec": 3.237,
+     "clap": 0.177,
+     "snrDb": 56.5,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "dr-brush-scrape/dr-brush-scrape-02.wav",
+     "take": "p1-s6153",
+     "prompt": "a wide house-paint brush dragged across a wooden door in long slow strokes, close microphone, realistic, no music",
+     "seed": 6153,
+     "startSec": 2.851,
+     "durationSec": 6.0,
+     "clap": 0.156,
+     "snrDb": 51.7,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "dr-brush-scrape/dr-brush-scrape-03.wav",
+     "take": "p1-s6153",
+     "prompt": "a wide house-paint brush dragged across a wooden door in long slow strokes, close microphone, realistic, no music",
+     "seed": 6153,
+     "startSec": 0.266,
+     "durationSec": 2.158,
+     "clap": 0.114,
+     "snrDb": 48.0,
+     "loudnessLUFS": -27.0
+    },
+    {
+     "file": "dr-brush-scrape/dr-brush-scrape-04.wav",
+     "take": "p1-s6152",
+     "prompt": "a wide house-paint brush dragged across a wooden door in long slow strokes, close microphone, realistic, no music",
+     "seed": 6152,
+     "startSec": 6.166,
+     "durationSec": 2.997,
+     "clap": 0.102,
+     "snrDb": 57.3,
+     "loudnessLUFS": -23.4
+    }
+   ]
+  },
+  {
+   "id": "dr-gate-creak",
+   "kind": "sfx",
+   "files": [
+    "dr-gate-creak/dr-gate-creak-01.wav",
+    "dr-gate-creak/dr-gate-creak-02.wav",
+    "dr-gate-creak/dr-gate-creak-03.wav",
+    "dr-gate-creak/dr-gate-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gate",
+    "creak"
+   ],
+   "durationSec": 2.182,
+   "prompt": [
+    "an old wooden garden gate creaking open on dry hinges, outdoors, quiet, realistic, no music",
+    "a single slow creak of a wooden picket gate hinge, close, realistic, no music"
+   ],
+   "seed": [
+    6163,
+    6161,
+    6162,
+    6162
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-gate-creak/dr-gate-creak-01.wav",
+     "take": "p1-s6163",
+     "prompt": "a single slow creak of a wooden picket gate hinge, close, realistic, no music",
+     "seed": 6163,
+     "startSec": 2.251,
+     "durationSec": 2.956,
+     "clap": 0.057,
+     "snrDb": 54.2,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-gate-creak/dr-gate-creak-02.wav",
+     "take": "p0-s6161",
+     "prompt": "an old wooden garden gate creaking open on dry hinges, outdoors, quiet, realistic, no music",
+     "seed": 6161,
+     "startSec": 0.819,
+     "durationSec": 3.0,
+     "clap": 0.021,
+     "snrDb": 60.8,
+     "loudnessLUFS": -14.4
+    },
+    {
+     "file": "dr-gate-creak/dr-gate-creak-03.wav",
+     "take": "p1-s6162",
+     "prompt": "a single slow creak of a wooden picket gate hinge, close, realistic, no music",
+     "seed": 6162,
+     "startSec": 0.066,
+     "durationSec": 1.066,
+     "clap": -0.0,
+     "snrDb": 69.1,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "dr-gate-creak/dr-gate-creak-04.wav",
+     "take": "p0-s6162",
+     "prompt": "an old wooden garden gate creaking open on dry hinges, outdoors, quiet, realistic, no music",
+     "seed": 6162,
+     "startSec": 1.814,
+     "durationSec": 1.408,
+     "clap": -0.031,
+     "snrDb": 32.0,
+     "loudnessLUFS": -10.7
+    }
+   ]
+  },
+  {
+   "id": "dr-wind",
+   "kind": "sfx",
+   "files": [
+    "dr-wind/dr-wind-01.wav",
+    "dr-wind/dr-wind-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wind",
+    "light"
+   ],
+   "durationSec": 6.393,
+   "prompt": [
+    "a light soft wind moving through grass and a farmhouse garden, gentle, realistic, no music",
+    "faint breeze outdoors in the mountains, quiet, realistic, no music"
+   ],
+   "seed": [
+    6192,
+    6191
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -11.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-wind/dr-wind-01.wav",
+     "take": "p1-s6192",
+     "prompt": "faint breeze outdoors in the mountains, quiet, realistic, no music",
+     "seed": 6192,
+     "startSec": 0.827,
+     "durationSec": 6.969,
+     "clap": -0.158,
+     "snrDb": 28.2,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "dr-wind/dr-wind-02.wav",
+     "take": "p1-s6191",
+     "prompt": "faint breeze outdoors in the mountains, quiet, realistic, no music",
+     "seed": 6191,
+     "startSec": 1.512,
+     "durationSec": 5.817,
+     "clap": -0.184,
+     "snrDb": 21.9,
+     "loudnessLUFS": -10.7
+    }
+   ]
+  },
+  {
+   "id": "dr-cloth-rasp",
+   "kind": "sfx",
+   "files": [
+    "dr-cloth-rasp/dr-cloth-rasp-01.wav",
+    "dr-cloth-rasp/dr-cloth-rasp-02.wav",
+    "dr-cloth-rasp/dr-cloth-rasp-03.wav",
+    "dr-cloth-rasp/dr-cloth-rasp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "rasp"
+   ],
+   "durationSec": 0.686,
+   "prompt": [
+    "a small dry rasp of a strand of hair drawn across a cotton pillowcase and skin, tiny, very close, realistic, no music",
+    "a faint dry cloth rasp, one short pass, close microphone, quiet, realistic, no music"
+   ],
+   "seed": [
+    6202,
+    6203,
+    6203,
+    6201
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "dr-cloth-rasp/dr-cloth-rasp-01.wav",
+     "take": "p0-s6202",
+     "prompt": "a small dry rasp of a strand of hair drawn across a cotton pillowcase and skin, tiny, very close, realistic, no music",
+     "seed": 6202,
+     "startSec": 0.101,
+     "durationSec": 0.689,
+     "clap": 0.04,
+     "snrDb": 61.0,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "dr-cloth-rasp/dr-cloth-rasp-02.wav",
+     "take": "p0-s6203",
+     "prompt": "a small dry rasp of a strand of hair drawn across a cotton pillowcase and skin, tiny, very close, realistic, no music",
+     "seed": 6203,
+     "startSec": 2.773,
+     "durationSec": 1.2,
+     "clap": 0.03,
+     "snrDb": 46.3,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "dr-cloth-rasp/dr-cloth-rasp-03.wav",
+     "take": "p0-s6203",
+     "prompt": "a small dry rasp of a strand of hair drawn across a cotton pillowcase and skin, tiny, very close, realistic, no music",
+     "seed": 6203,
+     "startSec": 2.046,
+     "durationSec": 0.499,
+     "clap": 0.018,
+     "snrDb": 46.0,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "dr-cloth-rasp/dr-cloth-rasp-04.wav",
+     "take": "p0-s6201",
+     "prompt": "a small dry rasp of a strand of hair drawn across a cotton pillowcase and skin, tiny, very close, realistic, no music",
+     "seed": 6201,
+     "startSec": 0.19,
+     "durationSec": 0.683,
+     "clap": -0.017,
+     "snrDb": 61.7,
+     "loudnessLUFS": -14.0
     }
    ]
   },

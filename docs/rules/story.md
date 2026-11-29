@@ -112,6 +112,30 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   at rising scale with each number SHOWN as a picture (4 friends fail, 40 creep, 250 make it), it nearly works, fails
   at the last step, then the turn. Real numbers carry a source on screen, own estimates are marked "≈".
 
+- **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
+  Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
+  the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
+  - **T1 Question ladder:** the outline names the main question and 2-3 ladder questions with the second each opens
+    and closes; each answer raises the next question. At most 1 main + 1 small question open in 80 s, 1 main + 2 small
+    in 3 min. The main question is always paid off, at 70-90 % (an unresolved suspense story was liked about half as
+    much in Brewer and Lichtenstein's study). True crime answers as far as the facts allow and says plainly what is
+    unknown.
+  - **T2 Written but/therefore chain:** the connector word stands between every beat in the outline; an "and then"
+    joint is rewritten or cut. Every planted fact or object pays off later, or it is cut.
+  - **T3 Strangeness budget (legends):** at most 3 strange story elements (tales with 2-3 were remembered best and
+    were far more often famous, Norenzayan et al. 2006). Frame 0 may be strange, but by 10 s it is grounded in
+    something ordinary at home. People in the story fear the strange thing (legend mode), never take it as normal.
+  - **T4 Want before danger:** legends say the hero's want and why she must go by 10 s; true crime gives one victim
+    one small, plain want by 20 s. Suspense needs a person the viewer likes.
+  - **T5 Danger ladder by distance (true crime, scary legends):** 4-6 danger shots ordered far to near (tracks at the
+    forest edge, lock broken, keys gone, steps above the bed, hatch open). The threat is only traces or empty dark
+    space, never shown clearly; at least once the viewer sees a danger sign before the people do.
+  - **T6 Mixed rehooks:** each rehook device is used once per video, rotating question, false close, image and one
+    quiet beat before the worst moment.
+  - Trial read: Jonny's rough-draft story check (pass = no "random", "nothing at stake" or "you lost me" note) and the
+    24 h Studio curve (share of 8 s viewers still there at 30 s vs the channel's last 3 videos; pass = better on 2 of
+    3, finish not below the channel median). After the third video each rule is kept, changed or dropped.
+
 ## 2. The opening (first 3 seconds)
 
 - **No lettering burned into the video** (Jonny, 25 Nov 2026, every video): no 0 s label, hook statement, title or
@@ -170,6 +194,39 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   its anchor and pattern in the outline, the ledger row and the delivery. Trial read: the share of 4 s viewers still
   there at 8 s (Studio retention curve); pass = 65 % or more on 2 of 3 trial videos, with finish rate not below the
   series median.
+- **From the hook straight to the name** (Jonny, Baba Yaga, 29 Nov): "the first 3 seconds are good but then I would
+  swipe away, skip right to the 'In Russia' part". A second line between the hook and the threat's name (draft 2's
+  anchor, "Except one question...") lost him; cutting it worked. When the hook already holds the rule, the anchor is
+  pattern B (the name and what it does to you), said right after it. Draft 1's opening was "too absurd, not
+  relatable": the hook names a thing every viewer has done (asking too many questions), on the strongest face we have.
+- **Every strange thing pays off or goes** (Jonny, Baba Yaga: "the story feels a bit random"): ten odd pictures with
+  no spoken cause read as random. Say the motive out loud ("Her stepmother wanted her gone."), link each odd thing to
+  the next with "so" or "but", and cut what nothing depends on (the three riders, 10 s). A question-and-answer
+  exchange between two characters stays at 3 lines or fewer ("the Baba Yaga dialog feels a bit long").
+- **Opening image, sound and line, four rules** (29 Nov, ON TRIAL on the next three new videos; study doc
+  https://claude.ai/artifact/FMhH1SAgFAnivf8QoHehk1). They sharpen "The first second" above and replace nothing.
+  - **O1 Show 60-80 % of the threat, one wrong thing:** a silhouette, eyes, a hand or a trace, with the face, full
+    body or purpose hidden (curiosity peaks at medium ambiguity, Jepma et al. 2012; a fully hidden threat makes no
+    question, a fully shown one ends it). Exactly one wrong thing in frame 0, and it is the story's question: remove
+    it and the story must change.
+  - **O2 One motion onset, toward the subject:** one thing starts moving at 0.3-0.8 s (dust falls, a door begins to
+    swing, eyes open), everything else still or barely breathing; in the first 2 s the camera only pushes in, never
+    pulls back. The subject's centre sits 35-55 % from the top (clear of the app buttons) and is the brightest area;
+    shrunk to 64 px wide it is still the first thing you see.
+  - **O3 An unseen sound in the first second:** a sound from the threat we don't see yet (steps above, a knock,
+    hoofbeats getting louder, dripping); it stays unseen through 3 s. Real silence a beat before any hit (a soft
+    sound right before it shrinks the startle). The low drone is built from 100-300 Hz so a phone plays it, and the
+    picture holds calm or slow during the hit.
+  - **O4 The line names the picture plus one hidden fact:** 6-9 words in the first 3 s, brisk and low (slow only on
+    the reveal word), each named thing spoken as it appears; the gap is the one fact the picture can't show ("She
+    has eleven minutes left.").
+  - Trial read: share of viewers gone by 3 s; pass = 45 % or less on 2 of 3, as for "The first second".
+- **No number in the first line, command before question** (Jonny 29 Nov, settles two conflicts in the playbook
+  https://claude.ai/artifact/SjtnaEFsVVorz9TmHcxoKM): the first spoken line has no number in it; a number (count,
+  date, money, the "Stake first" clock) goes on screen or into the second line ("You wake up mid plane crash. Ninety
+  seconds to live."). A hook question never opens the video: the command or the
+  statement comes first, and the question is left implied or follows it ("Don't look at your chest tonight. Can't
+  move? Then she's already there.", not "Can't move tonight? Don't look at your chest.").
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
   fries in ten seconds." / "You wake up mid plane crash. Ninety seconds to live."). Stake by relation ("he", "you",
   best friend, family), never a name, never the payoff, always true to the story. On screen: 2-4 words with the same
@@ -181,13 +238,15 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   countdown, a bet).
 - **Opener type A or B**, named in the outline and the delivery: A = the contest is already running at frame 0;
   B = cold open, the ~1.5 s most extreme moment, then a clean cut back to the start.
-- **An impossible fact or number opens best** (data, 15 Nov: "One number here should not exist." held 64 % at 0:03).
+- **An impossible fact or number opens best** (data, 15 Nov: "One number here should not exist." held 64 % at 0:03);
+  since 29 Nov the number itself is shown or said in line 2, see "No number in the first line".
   Most viewers read German, not English: the first 3 s must read with no English (a number, an icon, a face).
 - **Contrast in the hook** (18 Nov, ON TRIAL): the opening sets what the viewer expects (A) against what happens here
   (B), said or only shown ("Everything got 10,000x cheaper, except your money"; a sauna door that will not open at
   88 °C). A picture contrast reads with no English. Check the hook alone: can it be read two ways? Then rewrite.
-- **"Remember that number"** (18 Nov, ON TRIAL): one number in the first 5 s that the narrator tells the viewer to keep
-  ("$4,200. It's everything you have. Remember that number."), and that changes meaning by the end.
+- **"Remember that number"** (18 Nov, ON TRIAL): one number in the first 5 s, never in the first spoken line, that
+  the narrator tells the viewer to keep ("It's everything you have. $4,200. Remember that number."), and that changes
+  meaning by the end.
 - **A hook caption from frame 0** (29 Oct), at most ~6 words, raising a question without the twist.
 - **A video cut into short parts**: EVERY part opens on its own hook shot the long film does not have (14 Nov); a part
   that just continues the film loses viewers at the start.
