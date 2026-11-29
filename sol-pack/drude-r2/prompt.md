@@ -1,0 +1,6 @@
+You are checking a short vertical animated video (a 2D legend, "The Drude") for GLITCHES and LOGIC ISSUES before its one full render. This is ROUND 2. You cannot watch the video; judge only from the images in this folder. Read story.md first (story chain with times and the house rules), then previous-list.md (your round 1 list; all 15 items were worked on), then look at dr-draft3-sheet.jpg, design-sheet.jpg and EVERY strip in strips/ (shot-<id>.jpg, 12 fps grids; times are in each frame label).
+
+The story is approved by the producer: do not rewrite lines or the plot. Answer:
+A. For each round 1 item: fixed / partly / not fixed (one line each, with what is still wrong).
+B. Anything NEW: visible glitches (pops, flicker, shapes through each other, a prop jumping, a face or eye cropped, a subtitle over a face or eyes, unreadable pictures) and logic issues (picture vs line, effect before cause, continuity between shots), each with shot id, time and a concrete buildable fix (code-drawn SVG shapes, framing, timing).
+Keep it short and number the items in B. Write the answer to sol-answer.md in this folder, and end it with exactly one last line: `VERDICT: PASS` or `VERDICT: FIX <n>` (n = items in B plus round 1 items not fully fixed).
