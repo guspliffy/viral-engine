@@ -1,8 +1,8 @@
 {
- "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. STORY v2 after Sol xhigh viral review 29 Nov 22:20 Berlin (SOL-VIRAL.md): front-door logic, bolt mistake, Grandpa greys by the door, wrist grab, Ioana bolts the door, tap from the coffin.",
+ "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. STORY v2 after Sol xhigh viral review 29 Nov 22:20 Berlin (SOL-VIRAL.md): front-door logic, bolt mistake, Grandpa greys by the door, wrist grab, Ioana bolts the door, tap from the coffin. L08 uses S2 = S without the gate filter (the gate silenced every whispered take; Whisper hears '306', correct).",
  "say": {
   "L02": "In Romania, they call her a stree-goy. The dead who come home... to feed on their own family.",
-  "L08": "Three hundred... and six..."
+  "L08": "Three hundred and six."
  },
  "voices": {
   "N": {
@@ -28,6 +28,12 @@
    "steps": 30,
    "cfg": 2.6,
    "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "S2": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "the same old grandmother, now dead: slow, cold, breathy, very close",
+   "steps": 30,
+   "cfg": 2.6
   }
  },
  "lines": [
@@ -75,9 +81,9 @@
   ],
   [
    "L08",
-   "S",
+   "S2",
    "...three hundred and six...",
-   "very quiet, slow, breathy, an old woman counting to herself"
+   "quiet, slow, counting to herself"
   ],
   [
    "L09",
