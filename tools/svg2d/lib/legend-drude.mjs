@@ -279,7 +279,8 @@ export function anni(x, y, k, st = {}) {
   if (pil) s += `<g transform="translate(0,-70) rotate(${n(-d * 6)})"><path d="M-17,-11 Q0,-15 17,-11 Q20,0 17,11 Q0,15 -17,11 Q-20,0 -17,-11 Z" fill="${C.pillow}" ${ik(0.8)}/>${[-10, -4, 2, 8].map((px) => `<path d="M${px},-12 L${px},12" stroke="${D.check}" stroke-width="1.6" opacity="0.55"/>`).join("")}${[-6, 0, 6].map((py) => `<path d="M-17,${py} L17,${py}" stroke="${D.check}" stroke-width="1.6" opacity="0.55"/>`).join("")}<path d="M-16,8 Q0,12 16,8" stroke="${C.pillowS}" stroke-width="1.2" fill="none"/></g>`;
   s += arm(d);
   // neck + head (head scaled 1.25 about the neck)
-  s += `<path d="M-2.8,-95 L-2.6,-90 L2.6,-90 L2.8,-95 Z" fill="${C.skinS}" ${ik(0.5)}/><path d="M-3,-96 Q0,-93 3,-96 L3,-94 Q0,-91.6 -3,-94 Z" fill="#000" opacity="0.18"/>`;
+  // the neck reaches up inside the chin so the head never floats off it (ink on the sides only)
+  s += `<path d="M-3.1,-104 L-2.9,-90.4 Q0,-89.4 2.9,-90.4 L3.1,-104 Z" fill="${C.skinS}"/><path d="M-3.1,-99 L-2.9,-90.6 M3.1,-99 L2.9,-90.6" stroke="${INK}" stroke-width="0.5" fill="none" stroke-linecap="round"/>`;
   s += `<g transform="translate(${n(sw * 0.2)},${n(-111 + br)}) rotate(${n((st.tilt || 0) + sw * 0.6)}) scale(1.22)">${anniHead({ ...st, fx: st.fx ?? d * 0.35 }, C)}</g>`;
   const out = `<g transform="translate(${n(x)},${n(y)}) scale(${(k * (1 - sit * 0.12)).toFixed(4)})">${s}</g>`;
   return { svg: out, face: { x: x + sw * 0.2 * k, y: y + (-111 + br) * k, r: 15 * k } };
@@ -348,14 +349,12 @@ export function brandlHead(st = {}, C = BRANDL) {
   const fx = st.fx ?? 0, ex = fx * 2, pale = clamp(st.pale || 0), stare = clamp(st.stare || 0), t = st.t || 0;
   const skin = mix(C.skin, "#d6d2c8", pale * 0.75), open = (1 - (st.blink || 0)) * lerp(0.8, 1, stare);
   let s = "";
-  if (st.hair === "loose") s += `<ellipse cx="0" cy="-4" rx="13" ry="13" fill="${C.hair}" ${ik(0.6)}/>`;
   s += `<path d="${headPath(ex * 0.2, 0.4, 11.2, 11.6, fx * 0.35, 0.98)}" fill="${skin}" ${ik(0.6)}/>`;
   s += `<path d="M${n(-8 + ex)},${n(8)} Q${n(ex)},${n(13)} ${n(8 + ex)},${n(8)} Q${n(ex)},${n(10.8)} ${n(-8 + ex)},${n(8)} Z" fill="${C.skinS}" opacity="0.4"/>`;
   if (st.hair === "loose") {
-    // centre parting, the hair falls flat and straight down both sides of the face
-    s += `<path d="M-12,4 C-13,-12 -5,-16.4 0,-16 C5,-16.4 13,-12 12,4 L10.6,2 Q10,-8 2,-11.6 L0,-12.6 L-2,-11.6 Q-10,-8 -10.6,2 Z" fill="${C.hair}" ${ik(0.6)}/>`;
-    s += `<path d="M0,-16 L0,-12.4" stroke="${mix(skin, C.hair, 0.3)}" stroke-width="0.9"/><path d="M-1,-15.6 Q-7,-14 -10.4,-6 M1,-15.6 Q7,-14 10.4,-6" stroke="${C.grey}" stroke-width="0.7" fill="none" opacity="0.8"/>`;
-    s += locks({ x0: -13.6, x1: -10.8, y0: -4, len: 30, cnt: 5, seed: 11, t, sway: 0.02, col: C.hair, colL: C.grey, w0: 2.4, w1: 0.8, lean: -0.03, wave: 0.25 }) + locks({ x0: 10.8, x1: 13.6, y0: -4, len: 30, cnt: 5, seed: 19, t, sway: 0.02, col: C.hair, colL: C.grey, w0: 2.4, w1: 0.8, lean: 0.03, wave: 0.25 });
+    // centre parting: a smooth cap that frames the forehead and comes down over the temples; soft sheen on both sides
+    s += `<path d="M-12.6,6 C-13.8,-10 -6,-16.8 0,-16.6 C6,-16.8 13.8,-10 12.6,6 C11.6,0 10.8,-5.6 7.2,-9.4 Q3.4,-12.4 0,-12.8 Q-3.4,-12.4 -7.2,-9.4 C-10.8,-5.6 -11.6,0 -12.6,6 Z" fill="${C.hair}" ${ik(0.6)}/>`;
+    s += `<path d="M0,-16.4 L0,-12.9" stroke="${C.hairS}" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.6,-15.8 Q-8,-14.6 -10.8,-5 M1.6,-15.8 Q8,-14.6 10.8,-5" stroke="${C.grey}" stroke-width="0.8" fill="none" opacity="0.45" stroke-linecap="round"/><path d="M-3,-14.4 Q-7.6,-12.6 -9.4,-6.4 M3,-14.4 Q7.6,-12.6 9.4,-6.4" stroke="${C.hairS}" stroke-width="0.45" fill="none" opacity="0.7"/>`;
   } else {
     s += `<path d="M-11.6,1 C-12.6,-12 -5,-15 0.4,-14.8 C6,-15 12.6,-12 11.6,1 Q10,-6 5,-8.6 Q0,-7.6 -5,-8.6 Q-10,-6 -11.6,1 Z" fill="${C.hair}" ${ik(0.6)}/>`;
     s += `<path d="M-5,-8.6 Q-7,-11 -8.6,-6 M5,-8.6 Q7,-11 8.6,-6 M0,-14.6 L0,-8" stroke="${C.hairL}" stroke-width="0.6" fill="none"/><path d="M-9,-11 Q-3,-14.6 4,-13.6" stroke="${C.grey}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
@@ -363,7 +362,14 @@ export function brandlHead(st = {}, C = BRANDL) {
     s += braid([[-11.6, -2], [-10.6, -11], [-4, -16.4], [4, -16.4], [10.6, -11], [11.6, -2]], 3.8, C.hair, C.hairS, C.hairL, null);
     s += `<path d="M9.4,-12 l2.6,-3.4 M10.4,-11.4 l3,-3" stroke="#d8b860" stroke-width="0.6"/>`;
   }
-  s += `<path d="M${n(-10.8 + ex * 0.2)},2 q-2.2,-0.4 -2,2.4 q0.4,2.4 2.6,1.6 Z M${n(10.8 + ex * 0.2)},2 q2.2,-0.4 2,2.4 q-0.4,2.4 -2.6,1.6 Z" fill="${skin}" ${ik(0.5)}/><circle cx="${n(-11.4 + ex * 0.2)}" cy="7.4" r="0.9" fill="${C.bod}" ${ik(0.3)}/><circle cx="${n(11.4 + ex * 0.2)}" cy="7.4" r="0.9" fill="${C.bod}" ${ik(0.3)}/>`;
+  s += `<path d="M${n(-10.8 + ex * 0.2)},2 q-2.2,-0.4 -2,2.4 q0.4,2.4 2.6,1.6 Z M${n(10.8 + ex * 0.2)},2 q2.2,-0.4 2,2.4 q-0.4,2.4 -2.6,1.6 Z" fill="${skin}" ${ik(0.5)}/>${st.hair === "loose" ? "" : `<circle cx="${n(-11.4 + ex * 0.2)}" cy="7.4" r="0.9" fill="${C.bod}" ${ik(0.3)}/><circle cx="${n(11.4 + ex * 0.2)}" cy="7.4" r="0.9" fill="${C.bod}" ${ik(0.3)}/>`}`;
+  if (st.hair === "loose") {
+    // two long front sections over the ears and shoulders, framing the face; they sway a little, never cross it
+    const sw = Math.sin(t * 1.3) * 0.5;
+    const lock = (g, len) => `<path d="M${g * 9.8},-7 C${g * 13},-4 ${g * 14},2 ${g * 14.4},10 C${g * 14.8},${n(18 + len * 0.1)} ${n(g * 16.4 + sw)},${n(len * 0.6)} ${n(g * 14 + sw)},${n(len)} Q${n(g * 13 + sw)},${n(len - 1.4)} ${n(g * 12.4 + sw)},${n(len - 3.6)} C${g * 11.6},${n(len * 0.6)} ${g * 11.2},16 ${g * 11.3},9 C${g * 11.3},3 ${g * 11},-2 ${g * 9.8},-7 Z" fill="${C.hair}" ${ik(0.6)}/>` +
+      `<path d="M${g * 11.6},-2 C${g * 12.6},6 ${g * 12.8},16 ${n(g * 13.6 + sw)},${n(len - 4)}" stroke="${C.grey}" stroke-width="0.45" fill="none" opacity="0.55" stroke-linecap="round"/><path d="M${g * 13.2},4 C${g * 13.8},12 ${g * 14.6},20 ${n(g * 14.6 + sw)},${n(len * 0.8)}" stroke="${C.hairS}" stroke-width="0.4" fill="none" opacity="0.7" stroke-linecap="round"/>`;
+    s += lock(-1, 32) + lock(1, 27);
+  }
   const lk = st.look ?? 0, lky = st.lookY ?? 0, smile = clamp(st.smile ?? 0.8);
   // the friendly half-moon smile eyes by day; when she looks straight at you (stare) the pale iris shows
   if (smile > 0.6 && stare < 0.3 && !(st.talk > 0.1 && st.eyesOpen)) {
@@ -375,15 +381,18 @@ export function brandlHead(st = {}, C = BRANDL) {
   s += brow(ex - 4.4, -3.2, 2.6, smile * 0.6, 0, -1, C.hairS, 1) + brow(ex + 4.4, -3.2, 2.6, smile * 0.6, 0, 1, C.hairS, 1);
   s += `<path d="M${n(ex + 0.4)},${n(2.6)} q${n(1.6 + fx)},2.2 ${n(-0.2)},3 q-1,0.3 -1.8,-0.2" stroke="${C.skinS}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
   s += `<ellipse cx="${n(ex - 6.6)}" cy="5.6" rx="2.8" ry="1.9" fill="${C.blush}" opacity="${op(0.5 * (1 - pale))}"/><ellipse cx="${n(ex + 6.6)}" cy="5.6" rx="2.8" ry="1.9" fill="${C.blush}" opacity="${op(0.5 * (1 - pale))}"/>`;
-  s += `<circle cx="${n(ex + 6.4)}" cy="${n(7.8)}" r="0.75" fill="#4a2a20"/>`;   // a little mole: she is someone real
-  if (st.hair === "loose") s += `<path d="M1.2,-12 C1.6,-6 0.8,-2 0.6,1.5 C0.2,4.5 -5.4,6 -7.4,10" stroke="${C.hair}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="${n(ex + 6.6)}" cy="${n(6.9)}" r="0.5" fill="#5a3426" opacity="0.85"/>`;   // a little mole: she is someone real
   s += mouth(ex, 8, stare > 0.5 ? 2.1 : 3, (st.talk || 0) > 0.1 ? "talk" : stare > 0.5 ? "smile" : smile > 0.5 ? "grin" : "flat", { open: st.talk, lip: stare > 0.5 ? "#7a4a4c" : "#9a3a40", t });
   return s;
 }
 export function brandl(x, y, k, st = {}) {
   const C = T(BRANDL, st.night || 0), d = (st.dir ?? 1) < 0 ? -1 : 1, ck = clamp(st.cake ?? 0), br = Math.sin((st.breathe ?? 0) * TAU) * 0.5, t = st.t || 0;
   let s = `<ellipse cx="0" cy="0" rx="25" ry="4" fill="url(#dsoft)"/>`;
-  if (st.hair === "loose") s += `<path d="M-17,-150 Q-24,-110 -22,-66 Q0,-60 22,-66 Q24,-110 17,-150 Z" fill="${C.hair}"/>` + locks({ x0: -21, x1: 21, y0: -150, len: 82, cnt: 16, seed: 41, t, sway: 0.05, col: C.hair, colL: C.grey, w0: 6, w1: 1, wave: 0.5 });
+  if (st.hair === "loose") {   // long dark hair behind the head and shoulders, a soft uneven hem at the chest
+    const hw = Math.sin(t * 1.1) * 0.6;
+    s += `<path d="M0,-162 C-16,-162 -22,-150 -21,-134 C-20,-120 -23,-106 -25,-92 Q${n(-23 + hw)},-87 -20,-90 Q${n(-17 + hw)},-85 -14,-89 L14,-89 Q${n(17 + hw)},-85 20,-90 Q${n(23 + hw)},-87 25,-92 C23,-106 20,-120 21,-134 C22,-150 16,-162 0,-162 Z" fill="${C.hair}" ${ik(0.8)}/>`;
+    s += [[-18, -0.6], [-21, -0.3], [18, 0.6], [21, 0.3]].map(([hx, l]) => `<path d="M${hx},-132 C${hx + l * 2},-118 ${hx - l},-104 ${n(hx + l * 3 + hw)},-93" stroke="${C.grey}" stroke-width="0.6" fill="none" opacity="0.35" stroke-linecap="round"/>`).join("");
+  }
   s += [-1, 1].map((g) => `<path d="M${g * 4},-6 L${g * 4},-1 Q${g * 6 + d * 4},1 ${g * 9 + d * 4},-1 L${g * 9},-6 Z" fill="${C.shoe}" ${ik(0.6)}/>`).join("");
   s += `<path d="M-18,-80 Q-25,-40 -23,-5 Q0,-1 23,-5 Q25,-40 18,-80 Z" fill="${C.skirt}" ${ik(0.8)}/>`;
   s += `<path d="M-13,-80 Q-16,-42 -14,-9 Q0,-7 14,-9 Q16,-42 13,-80 Z" fill="${C.apron}" ${ik(0.7)}/>`;
@@ -414,7 +423,6 @@ export function brandl(x, y, k, st = {}) {
   if (ck > 0) s += `<g transform="translate(0,${n(lerp(-82, -101, ck))})">` + honeyCake(0, 0, 1, { t, steam: st.steam ?? 0.6, C }) + `</g>`;
   s += `<path d="M-3.6,-131 Q-3.1,-125.6 -4.4,-121.4 Q0,-120 4.4,-121.4 Q3.1,-125.6 3.6,-131 Z" fill="${mix(C.skin, "#d6d2c8", clamp(st.pale || 0) * 0.7)}"/><path d="M-3.6,-131 Q-3.1,-125.6 -4.4,-121.4 M3.6,-131 Q3.1,-125.6 4.4,-121.4" stroke="${INK}" stroke-width="0.5" fill="none"/><path d="M-3.4,-128 Q0,-124.6 3.4,-128" stroke="${C.skinS}" stroke-width="1.6" fill="none" opacity="0.5"/><path d="M-3.4,-129 Q0,-125.6 3.4,-129 L3.4,-127 Q0,-124 -3.4,-127 Z" fill="#000" opacity="0.18"/>`;
   s += `<g transform="translate(0,${n(-142 + br)}) rotate(${n((st.tilt || 0) + d * 2)}) scale(1.14)">${brandlHead({ ...st, fx: st.fx ?? d * 0.3 }, C)}</g>`;
-  if (st.hair === "loose") s += locks({ x0: -18, x1: -14, y0: -132, len: 62, cnt: 5, seed: 61, t, sway: 0.03, col: C.hair, colL: C.grey, w0: 4, w1: 0.8, lean: 0.02, wave: 0.25 }) + locks({ x0: 14, x1: 18, y0: -132, len: 62, cnt: 5, seed: 67, t, sway: 0.03, col: C.hair, colL: C.grey, w0: 4, w1: 0.8, lean: -0.02, wave: 0.25 });
   return { svg: `<g transform="translate(${n(x)},${n(y)}) scale(${k.toFixed(4)})">${s}</g>`, face: { x, y: y + (-142 + br) * k, r: 15.5 * k }, cake: { x, y: y + lerp(-82, -101, ck) * k } };
 }
 // the honey cake (Honigkuchen in a Gugelhupf ring): honey glaze running down, almonds, on a plate with a red checked cloth
@@ -453,7 +461,7 @@ function finger(x, y, ang, len, w, bend, C) {
 // the hand, back side up, fingers pressing into the quilt along local +y; arm = where the forearm comes from (same space)
 export function drudeHand(x, y, k, o = {}) {
   const C = T(D, (o.night ?? 1) * 0.25), rot = o.rot || 0, fl = clamp(o.flex ?? 0.3), pr = clamp(o.press ?? 1);
-  const ra = rot * Math.PI / 180, wr = { x: x - Math.sin(-ra) * 0 - Math.sin(ra) * 0 + Math.sin(ra) * 16 * k, y: y - Math.cos(ra) * 16 * k };
+  const ra = rot * Math.PI / 180, wr = { x: x + Math.sin(ra) * 10.5 * k, y: y - Math.cos(ra) * 10.5 * k };
   let s = "";
   if (o.arm) {   // the forearm: thin, a bony wrist with an ulna bump, moon rim on one side, dark underside; dark ragged sleeve
     const ax = o.arm.x, ay = o.arm.y, ang = Math.atan2(wr.y - ay, wr.x - ax), nx = -Math.sin(ang), ny = Math.cos(ang), L = Math.hypot(wr.x - ax, wr.y - ay);
@@ -476,14 +484,14 @@ export function drudeHand(x, y, k, o = {}) {
   h += Array.from({ length: 8 }, (_, i) => { const a = -Math.PI * 0.1 + i / 7 * Math.PI * 1.2 + jit(i * 3, 0.1), r0 = 20, r1 = 34 + hash(i * 7) * 14; return `<path d="M${n(Math.cos(a) * r0)},${n(10 + Math.sin(a) * r0 * 0.8)} Q${n(Math.cos(a + 0.15) * (r0 + r1) / 2)},${n(10 + Math.sin(a + 0.15) * (r0 + r1) / 2 * 0.8)} ${n(Math.cos(a) * r1)},${n(10 + Math.sin(a) * r1 * 0.8)}" stroke="#000" stroke-width="1.3" fill="none" opacity="${op(0.38 * pr)}" stroke-linecap="round"/><path d="M${n(Math.cos(a) * r0 + 1.2)},${n(10 + Math.sin(a) * r0 * 0.8 + 1)} Q${n(Math.cos(a + 0.15) * (r0 + r1) / 2 + 1.2)},${n(10 + Math.sin(a + 0.15) * (r0 + r1) / 2 * 0.8 + 1)} ${n(Math.cos(a) * r1 + 1.2)},${n(10 + Math.sin(a) * r1 * 0.8 + 1)}" stroke="#fff" stroke-width="0.7" fill="none" opacity="${op(0.18 * pr)}"/>`; }).join("");
   // back of the hand
   h += finger(-5.6, -5, 0.62, 10.6, 3, fl * 0.5, C);
-  h += `<path d="M-3.4,-17 C-3.8,-10 -7.8,-3 -7.6,5.4 Q-4,8.2 0,8.4 Q4,8.2 7.4,5.2 C7.8,-2 3.8,-10 3.4,-17 Z" fill="${C.skinD}" ${ik(0.7)}/><path d="M1.8,-16 C3.4,-8 6.6,-2 6.8,4.6 Q4.6,6.8 2.2,7.2 C4.2,0 3,-8 1.8,-16 Z" fill="${C.skinDS}" opacity="0.5"/>`;
+  h += `<path d="M-3.3,-11 C-3.8,-6 -7.6,-1 -7.6,5.4 Q-4,8.2 0,8.4 Q4,8.2 7.4,5.2 C7.6,-1 3.8,-6 3.3,-11 Z" fill="${C.skinD}" ${ik(0.7)}/><path d="M1.8,-10 C3.4,-5 6.6,-1 6.8,4.6 Q4.6,6.8 2.2,7.2 C4.2,0 3,-5 1.8,-10 Z" fill="${C.skinDS}" opacity="0.5"/>`;
 
-  h += `<path d="M-1.4,-12 q-2,5 -0.6,9" stroke="#8a9aa8" stroke-width="0.45" fill="none" opacity="0.45"/>`;
+  h += `<path d="M-1.4,-8 q-2,3.5 -0.6,6" stroke="#8a9aa8" stroke-width="0.45" fill="none" opacity="0.45"/>`;
   // the knuckles (bony), then four long fingers + thumb
   const sp = o.spread ?? 1, F = [[-5.4, 5, 0.34 * sp, 14.4, 2.7], [-1.8, 6.4, 0.11 * sp, 16.6, 2.9], [1.8, 6.4, -0.1 * sp, 16, 2.85], [5.2, 5.2, -0.3 * sp, 13.2, 2.5]];
   F.forEach(([fx, fy, a, L, w], i) => { h += finger(fx, fy, a + jit(i + 3, 0.04), L, w, fl * (1 + i * 0.1), C); });
   h += F.map(([fx, fy]) => `<ellipse cx="${n(fx)}" cy="${n(fy - 0.4)}" rx="1.5" ry="1" fill="${C.skinDL}" opacity="0.65"/>`).join("");
-  if (o.arm) { const wl = 2.9 * k * 1.1 / k; h += `<path d="M-3.6,-12 Q-3.9,-16 ${n(-wl)},-19.5 L${n(-wl)},-26 L${n(wl)},-26 L${n(wl)},-19.5 Q3.9,-16 3.6,-12 Z" fill="${C.skinD}"/><path d="M${n(wl)},-26 L${n(wl)},-19.5 Q3.9,-16 3.6,-12" stroke="${INK}" stroke-width="0.6" fill="none" opacity="0.6"/><path d="M${n(-wl)},-26 L${n(-wl)},-19.5 Q-3.9,-16 -3.6,-12" stroke="${INK}" stroke-width="0.6" fill="none" opacity="0.6"/>`; }
+  if (o.arm) { const wl = 2.9 * k * 1.1 / k; h += `<path d="M-3.4,-6.5 Q-3.6,-9.4 ${n(-wl)},-10.8 A${n(wl)},${n(wl)} 0 0 1 ${n(wl)},-10.8 Q3.6,-9.4 3.4,-6.5 Z" fill="${C.skinD}"/><path d="M${n(wl)},-11 Q3.6,-9.4 3.4,-6.5 M${n(-wl)},-11 Q-3.6,-9.4 -3.4,-6.5" stroke="${INK}" stroke-width="0.6" fill="none" opacity="0.6"/>`; }
   s += `<g transform="translate(${n(x)},${n(y)}) rotate(${n(rot)}) scale(${k.toFixed(4)})">${h}</g>`;
   return s;
 }
@@ -549,11 +557,11 @@ export function chest(t = 0, o = {}) {
     const fl = clamp(o.flex ?? 0.35) + Math.max(0, Math.sin(t * 1.7)) * 0.08, off = 1 - hands;
     const arm = (sh, el, hp, rot, g) => {
       const E = { x: el.x + g * off * 160, y: el.y - off * 1100 }, Hh = { x: hp.x + g * off * 200, y: hp.y - off * 1500 }, Sx = T(D, 0.1);
-      return tube(sh, E, 40, 32, Sx.sleeve, 3) + Array.from({ length: 5 }, (_, i) => { const u = 0.25 + i * 0.15, x = lerp(sh.x, E.x, u), y = lerp(sh.y, E.y, u); return `<path d="M${n(x - 30)},${n(y + g * 6)} q30,${n(16)} 60,${n(-4)}" stroke="${Sx.sleeveS}" stroke-width="4" fill="none"/>`; }).join("") +
-        `<path d="M${n(sh.x + g * 34)},${n(sh.y)} L${n(E.x + g * 30)},${n(E.y)}" stroke="${D.moon}" stroke-width="3" opacity="0.4"/>` +
-        drudeHand(Hh.x, Hh.y, 8.8, { rot, arm: E, flex: fl, press: sink * clamp((hands - 0.75) / 0.25), sleeve: 0.34, bow: g * 3, rim: -g, spread: 1.15 });
+      return tube(sh, E, 66, 62, Sx.sleeve, 3) + Array.from({ length: 5 }, (_, i) => { const u = 0.25 + i * 0.15, x = lerp(sh.x, E.x, u), y = lerp(sh.y, E.y, u); return `<path d="M${n(x - 52)},${n(y + g * 6)} q52,${n(22)} 104,${n(-6)}" stroke="${Sx.sleeveS}" stroke-width="4" fill="none"/>`; }).join("") +
+        `<path d="M${n(sh.x - g * 58)},${n(sh.y)} L${n(E.x - g * 54)},${n(E.y)}" stroke="${D.moon}" stroke-width="3" opacity="0.35"/>` +
+        drudeHand(Hh.x, Hh.y, 8.8, { rot, arm: E, flex: fl, press: sink * clamp((hands - 0.75) / 0.25), sleeve: 0.8, bow: g * 2, rim: -g, spread: 1.15 });
     };
-    s += `<g>` + arm({ x: 380, y: -160 }, { x: 150, y: 700 }, HL, 22, -1) + arm({ x: 700, y: -160 }, { x: 930, y: 680 }, HR, -20, 1) + `</g>`;
+    s += `<g>` + arm({ x: 330, y: -220 }, { x: 250, y: 380 }, HL, 22, -1) + arm({ x: 760, y: -220 }, { x: 840, y: 370 }, HR, -20, 1) + `</g>`;
   }
   // her hair: one heavy dark curtain over the top, breaking into strands at its hem; one strand slides onto Anni's cheek
   if (hair > 0.01) {
