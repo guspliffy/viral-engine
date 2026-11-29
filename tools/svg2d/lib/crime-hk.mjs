@@ -106,7 +106,7 @@ export function cow(o = {}) {   // side view, feet at 0,0, facing +x, ~ 900 x 56
   return s + g(h, { x: hx, y: hy }) + ticks(-360, -460, 700, 260, 14, { seed: seed + 16, len: 18, ang: PI / 2, angVar: 0.3 });
 }
 // the weapon as it was found: a long wooden handle wrapped in a dark rag, lying between joists. No blade shown.
-export function bundle(o = {}) { const { seed = 3900 } = o; return tube(pp(-300, 10, 0, 0, 300, -10), [34, 32, 32, 30], HK.plankD, { seed, w: 3.4 }) + grain(-280, -14, 560, 24, { seed: seed + 1 }) + shape(pp(150, -50, 330, -60, 370, 0, 330, 50, 160, 46, 120, 0), "#4a3c4c", { seed: seed + 2, jit: 4, w: 3.6 }) + ticks(150, -50, 200, 90, 10, { seed: seed + 3, len: 22, ang: 0.3, col: PAL.ink, op: 0.6 }); }
+export function bundle(o = {}) { const { seed = 3900 } = o; return tube(pp(-300, 10, 0, 0, 300, -10), [34, 32, 32, 30], HK.lampWood, { seed, w: 3.4 }) + grain(-280, -14, 560, 24, { seed: seed + 1 }) + shape(pp(150, -50, 330, -60, 370, 0, 330, 50, 160, 46, 120, 0), "#4a3c4c", { seed: seed + 2, jit: 4, w: 3.6 }) + ticks(150, -50, 200, 90, 10, { seed: seed + 3, len: 22, ang: 0.3, col: PAL.ink, op: 0.6 }); }
 
 // ================================================================ cast (flat cards, feet at 0,0, design px, adult ~ 760 px)
 // Shared rig. o: body = coat/dress colour, skirt (long to the boots), apron, legs (trousers colour), arms = [left, right]
@@ -134,16 +134,23 @@ export function person(o) {
   if (!back) {
     if (apron) s += shape(pp(-bw * 0.62, top + bh * 0.48, bw * 0.62, top + bh * 0.48, bw * 0.85, -legH * 0.3, bw * 0.7, -40, -bw * 0.7, -40, -bw * 0.85, -legH * 0.3), C(apron), { seed: seed + 40, jit: 2, w: 3.2 }) + ink(pp(-bw * 0.66, top + bh * 0.5, 0, top + bh * 0.53, bw * 0.66, top + bh * 0.5), { seed: seed + 41, w: 4, col: C(shade(apron, 0.4)) });
     if (collar) s += shape(pp(-bw * 0.42, top - 4 + hu, 0, top + 46 + hu, bw * 0.42, top - 4 + hu, bw * 0.3, top + 30 + hu, 0, top + 62 + hu, -bw * 0.3, top + 30 + hu), C(collar), { seed: seed + 42, w: 2.8 });
-    if (buttons && !skirt) for (let i = 0; i < 4; i++) s += shape(ell(4, top + 70 + i * 52 + hu, 7, 7, 6), C(PAL.cream), { seed: seed + 44 + i, w: 2 });
+    if (buttons && !skirt) for (let i = 0; i < 4; i++) s += shape(ell(4, top + 70 + i * 52 + hu, 8, 8, 7), C(o.btn || PAL.cream), { seed: seed + 44 + i, w: 2 }) + dots(0, top + 66 + i * 52 + hu, 8, 8, 2, { seed: seed + 90 + i, col: PAL.ink, r0: 1.4, op: 0.9 }) + ink(pp(-12, top + 76 + i * 52 + hu, -4, top + 72 + i * 52 + hu), { seed: seed + 95 + i, w: 1.6, col: PAL.red, op: 0.6 });   // buttons with two holes + a stitched buttonhole
     if (!skirt) s += ink(pp(0, top + 60 + hu, 4, -legH + 66), { seed: seed + 49, w: 3, col: PAL.red, op: 0.8 });
   }
   s += ticks(-bw * 0.6, top + 40, bw * 1.2, bh * 0.5, 7, { seed: seed + 50, len: 16, ang: PI / 2, angVar: 0.2 });
+  // v3 detail: stitched side seams + hem, cloth folds at the waist, knit rows (o.knit), elbow/knee patches (o.patch)
+  const stc = o.stitch || mix(C(body), "#ffffff", 0.35);
+  for (const sd of [-1, 1]) s += dashRow(pp(sd * sho * 0.82, top + 50 + hu, sd * bw * 0.66, top + bh * 0.5, sd * (skirt ? hip * 1.1 : hip * 0.98), skirt ? -legH * 0.45 : -legH + 60), { seed: seed + 100 + sd, gap: 13, len: 6, ang: 0.2, col: stc, op: 0.75, tw: 2.2 });
+  s += dashRow(skirt ? pp(-hip * 1.25, -22, 0, -16, hip * 1.25, -22) : pp(-hip * 0.98, -legH + 58, 0, -legH + 62, hip * 0.98, -legH + 58), { seed: seed + 103, gap: 12, len: 6, ang: 0.1, col: stc, op: 0.7, tw: 2.2 });
+  for (const sd of [-1, 1]) s += fine(pp(sd * bw * 0.2, top + bh * 0.55, sd * bw * 0.32, top + bh * 0.62, sd * bw * 0.28, top + bh * 0.7), { seed: seed + 105 + sd, w: 2.2 });
+  if (o.knit) for (let r = 0; r < 7; r++) s += dashRow(pp(-sho * 0.7, top + 40 + r * bh * 0.09 + hu, sho * 0.7, top + 40 + r * bh * 0.09 + hu), { seed: seed + 110 + r, gap: 11, len: 9, ang: r % 2 ? 0.6 : -0.6, col: PAL.red, op: 0.45, tw: 2.2 });
+  if (o.patch && !back) for (const [px, py] of (o.patch.at || [[-0.35, -legH * 0.5]])) { const X = px * bw, Y_ = py, pc = C(o.patch.col || shade(body, 0.2)); s += poly(pp(X - 22, Y_ - 24, X + 24, Y_ - 22, X + 22, Y_ + 24, X - 24, Y_ + 22), pc, { seed: seed + 120 + X, w: 2.4 }) + dashRow(pp(X - 22, Y_ - 24, X + 24, Y_ - 22, X + 22, Y_ + 24, X - 24, Y_ + 22, X - 22, Y_ - 24), { seed: seed + 121 + X, gap: 8, len: 6, col: PAL.cream, op: 0.8, tw: 2 }); }
   // arms (drawn after the body; in back view the arms go behind except "lampUp")
   [-1, 1].forEach((sd, i) => {
     const P = ARM[arms[i]] || ARM.down, shx = sd * sho * 0.92, shy = top + 34 + hu, L = bh * 0.95, swing = arms[i] === "down" ? -sd * sw * 0.2 : 0;
     const ex = shx + sd * P[0] * L * 0.55 + swing * L * 0.3, ey = shy + P[1] * L * 0.55, hx = shx + sd * P[2] * L * 0.55 + swing * L * 0.6, hy = shy + P[3] * L * 0.55 + (arms[i] === "down" ? L * 0.08 : 0);
     const mx = arms[i] === "mouth" ? -sd * bw * 0.05 : hx, my = arms[i] === "mouth" ? top - 40 + headY : hy;
-    const arm = tube(pp(shx, shy, ex, ey, mx, my), [bw * 0.4, bw * 0.36, bw * 0.3], C(body), { seed: seed + 60 + i, w: 3.4 }) + shape(ell(mx, my + 8, bw * 0.15, bw * 0.13, 7), C(PAL.skin), { seed: seed + 62 + i, w: 2.8, jit: 1.5 });
+    const hr = bw * 0.16, arm = tube(pp(shx, shy, ex, ey, mx, my), [bw * 0.4, bw * 0.36, bw * 0.3], C(body), { seed: seed + 60 + i, w: 3.4 }) + fine(pp(ex - bw * 0.12, ey - 6, ex, ey + 4, ex + bw * 0.12, ey - 4), { seed: seed + 64 + i, w: 2.2 }) + dashRow(pp(mx - bw * 0.15, my - 8, mx + bw * 0.15, my - 8), { seed: seed + 66 + i, gap: 7, len: 5, col: stc, op: 0.8, tw: 2 }) + shape(pp(mx - hr, my - 2, mx + hr, my - 2, mx + hr * 1.05, my + hr * 1.3, mx + hr * 0.5, my + hr * 1.75, mx - hr * 0.5, my + hr * 1.75, mx - hr * 1.05, my + hr * 1.3), C(PAL.skin), { seed: seed + 62 + i, w: 2.6, jit: 1 }) + tube(pp(mx - sd * hr * 0.9, my + hr * 0.2, mx - sd * hr * 1.5, my + hr * 0.8), [hr * 0.55, hr * 0.45], C(PAL.skin), { seed: seed + 68 + i, w: 2.4 }) + [-0.35, 0.05, 0.45].map((u, k) => fine(pp(mx + u * hr, my + hr * 1.1, mx + u * hr, my + hr * 1.7), { seed: seed + 70 + i * 3 + k, w: 1.8 })).join("");
     if (arms[i] === "lantern" || arms[i] === "lampUp") front += g(lantern({ lit: lampLit, flick, seed: seed + 70 }), { x: mx, y: my + 4, sx: 0.85, r: 3 * Math.sin(flick * 3) });
     if (arms[i] === "case") front += g(suitcase({ seed: seed + 80 }), { x: mx, y: my + 10, sx: 0.8, r: 2 });
     if (back && arms[i] !== "lampUp") s = arm + s; else front = arm + front;
@@ -167,6 +174,9 @@ const face = (seed, hw, hh, e, o = {}) => {
     h += ink(pp(sd * ex * 0.35, ey - er * 1.7 - br * sd * 0 + (br < 0 ? -er * 0.4 : er * 0.2), sd * ex, ey - er * 2.1 + (br > 0 ? er * 0.5 : 0), sd * ex * 1.7, ey - er * 1.6 + (br < 0 ? er * 0.6 : -er * 0.1)), { seed: seed + 6 + sd, w: browW, col: browCol, taper: 0.35 });
   }
   const ny = hh * 0.32 * nose; h += shape(pp(lk[0] * 6 - hw * 0.08, ey + er * 0.6, lk[0] * 9 - hw * 0.18 * nose, ny, lk[0] * 9, ny + hh * 0.08, lk[0] * 9 + hw * 0.16 * nose, ny, lk[0] * 6 + hw * 0.06, ey + er * 0.6), PAL.skinH, { seed: seed + 9, w: 2.8 });
+  if (bags >= 2) for (const sd of [-1, 1]) { h += fine(pp(sd * (ex + er * 1.25), ey - er * 0.1, sd * (ex + er * 1.6), ey - er * 0.35), { seed: seed + 80 + sd, w: 1.8 }) + fine(pp(sd * (ex + er * 1.25), ey + er * 0.25, sd * (ex + er * 1.6), ey + er * 0.4), { seed: seed + 82 + sd, w: 1.8 }); }   // crow's feet
+  if (bags >= 2) for (const sd of [-1, 1]) h += fine(pp(sd * hw * 0.2, hh * 0.3, sd * hw * 0.36, hh * 0.5, sd * hw * 0.34, hh * 0.66), { seed: seed + 84 + sd, w: 2 });   // nose-to-mouth folds
+  if (bags >= 3) h += fine(pp(-hw * 0.3, -hh * 0.42, 0, -hh * 0.46, hw * 0.3, -hh * 0.42), { seed: seed + 86, w: 1.8 });
   const my = hh * (0.5 + 0.1 * nose), m = e.mouth || "line";
   if (m === "o") h += shape(ell(lk[0] * 6, my + 6, hw * 0.13, hh * 0.12, 7), PAL.mouth, { seed: seed + 10, w: 2.6 });
   else if (m === "open") h += shape(pp(lk[0] * 6 - hw * 0.22, my, lk[0] * 6 + hw * 0.22, my, lk[0] * 6 + hw * 0.14, my + hh * 0.18, lk[0] * 6 - hw * 0.14, my + hh * 0.18), PAL.mouth, { seed: seed + 10, w: 2.6 }) + teeth(lk[0] * 6 - hw * 0.12, lk[0] * 6 + hw * 0.12, my + 1, 7, 3, { seed: seed + 11 });
@@ -185,8 +195,11 @@ export function andreasHead(e = {}) {
   const my = hh * 0.62; h += shape(pp(-hw * 0.12, my - 22, -hw * 0.5, my - 10, -hw * 0.78, my + 30, -hw * 0.6, my + 22, -hw * 0.3, my + 10, 0, my + 2, hw * 0.3, my + 10, hw * 0.6, my + 22, hw * 0.78, my + 30, hw * 0.5, my - 10, hw * 0.12, my - 22), "#d8d2c8", { seed: seed + 21, jit: 2, w: 3.2 }) + ticks(-hw * 0.6, my - 16, hw * 1.2, 34, 12, { seed: seed + 22, len: 12, ang: PI / 2, angVar: 0.4, col: "#8f8898" });
   h += shape(ell(-hw * 1.02, 0, hw * 0.18, hh * 0.26, 7), PAL.skin, { seed: seed + 23, w: 3 }) + shape(ell(hw * 1.02, 0, hw * 0.18, hh * 0.26, 7), SKS, { seed: seed + 24, w: 3 });
   for (let i = 0; i < 2; i++) h += fine(pp(-hw * 0.4, -hh * 0.52 - i * 14, 0, -hh * 0.56 - i * 14, hw * 0.4, -hh * 0.5 - i * 14), { seed: seed + 25 + i });
+  if (e.nightcap) h += andreasCap(seed);
   return h + (e.noHat ? "" : andreasHat(seed));
 }
+// his knitted night cap (in bed): off-white, ribbed brim, the tip flops to the side with a tassel
+const andreasCap = (seed) => shape(pp(-64, -40, -70, -92, -40, -128, 10, -136, 60, -120, 110, -96, 150, -40, 136, -14, 104, -64, 66, -70, 64, -40), "#ece6da", { seed: seed + 60, jit: 2, w: 3.4 }) + shape(pp(-68, -52, 66, -52, 68, -30, -70, -30), "#d9d0c2", { seed: seed + 61, w: 3 }) + dashRow(pp(-64, -41, 0, -40, 64, -41), { seed: seed + 62, gap: 9, len: 16, col: PAL.red, op: 0.6 }) + dashRow(pp(-40, -110, 40, -112, 110, -80), { seed: seed + 63, gap: 14, len: 8, ang: 0.6, col: PAL.red, op: 0.45 }) + shape(ell(146, -14, 16, 16, 8), PAL.rust, { seed: seed + 64, w: 2.4 }) + ticks(132, -30, 30, 34, 8, { seed: seed + 65, len: 10, ang: 1.4, col: PAL.red });
 const andreasHat = (seed) => shape(pp(-118, -48, -64, -62, -60, -150, -20, -162, 0, -140, 22, -164, 62, -150, 64, -62, 118, -48, 0, -30), "#3a3036", { seed: seed + 30, jit: 2, w: 3.6 }) + ink(pp(-62, -70, 0, -60, 62, -70), { seed: seed + 31, w: 8, col: "#1f1a22" }) + shape(pp(-60, -150, -20, -162, -10, -150, -50, -110), mix("#3a3036", "#fff", 0.15), { line: false });
 // CÄZILIA (72): small and round, black headscarf knotted under the chin, deep smile lines, small round glasses.
 export function wifeHead(e = {}) {
@@ -251,8 +264,8 @@ export function policeHead(e = {}, o = {}) {
   return h;
 }
 // presets: whole figures. Pass e (head expression) and pose overrides.
-export const andreas = (o = {}) => person({ seed: 4150, bw: 104, bh: 350, legH: 260, body: HK.wool, bodyS: HK.woolD, legs: "#4b4250", collar: PAL.cream, hunch: 0.35, head: andreasHead({ ...(o.e || {}), back: o.back, noHat: o.noHat }), ...o });
-export const wife = (o = {}) => person({ seed: 4250, bw: 112, bh: 250, legH: 190, body: HK.widow, bodyS: HK.widowS, skirt: true, apron: "#7d8ec8", hunch: 0.5, head: wifeHead(o.e || {}), ...o });
+export const andreas = (o = {}) => person({ seed: 4150, bw: 104, bh: 350, legH: 260, body: HK.wool, bodyS: HK.woolD, legs: "#4b4250", collar: PAL.cream, hunch: 0.35, patch: { col: HK.woolD, at: [[0.36, -130], [-0.5, -520]] }, btn: "#3a3036", head: andreasHead({ ...(o.e || {}), back: o.back, noHat: o.noHat }), ...o });
+export const wife = (o = {}) => person({ seed: 4250, bw: 112, bh: 250, legH: 190, body: HK.widow, bodyS: HK.widowS, skirt: true, apron: "#7d8ec8", hunch: 0.5, knit: true, head: wifeHead(o.e || {}), ...o });
 export const viktoria = (o = {}) => person({ seed: 4350, bw: 92, bh: 300, legH: 230, body: HK.widow, bodyS: HK.widowS, skirt: true, collar: PAL.cream, head: viktoriaHead({ ...(o.e || {}), back: o.back }), headY: -14, ...o });
 export const girl = (o = {}) => person({ seed: 4450, bw: 74, bh: 170, legH: 120, body: PAL.rust, skirt: true, apron: PAL.cream, arms: ["hold", "hold"], head: girlHead({ mouth: "line", ...(o.e || {}) }), ...o }) + (o.doll === false ? "" : g(ragDoll(), { x: 0, y: -170, sx: 0.8 }));
 export function ragDoll(o = {}) { const { seed = 4470 } = o; return shape(pp(-30, 0, -40, 60, -24, 110, 24, 110, 40, 60, 30, 0), "#c9b48a", { seed, w: 3 }) + shape(ell(0, -30, 30, 32, 9), PAL.cream, { seed: seed + 1, w: 3 }) + shape(ell(-10, -34, 4, 4, 6), PAL.ink, { line: false }) + shape(ell(10, -34, 4, 4, 6), PAL.ink, { line: false }) + ink(pp(-8, -18, 0, -14, 8, -18), { seed: seed + 2, w: 2.2 }) + dashRow(pp(-26, -54, 0, -64, 26, -54), { seed: seed + 3, gap: 8, len: 12, col: PAL.rust, op: 1, tw: 4 }); }
@@ -260,14 +273,14 @@ export function ragDoll(o = {}) { const { seed = 4470 } = o; return shape(pp(-30
 export function cradle(o = {}) { const { seed = 4480, rock = 0 } = o; let s = ""; s += poly(pp(-200, -60, 200, -60, 170, 80, -170, 80), HK.timber, { seed, w: 4 }) + grain(-190, -50, 380, 120, { seed: seed + 1 }); for (const sd of [-1, 1]) s += shape(pp(sd * 220, 120, sd * 40, 60, sd * 60, 90, sd * 200, 140), HK.timberD, { seed: seed + 2 + sd, w: 3.4 }); s += shape(pp(-150, -60, -120, -110, 110, -110, 150, -60), "#e9ecf8", { seed: seed + 5, w: 3.4, plaid: { id: "crd", a: "#c94a3a", b: "#ffffff", gap: 40, x0: -200, x1: 200, y0: -140, y1: 0, cx: 0, cy: -80 } }) + shape(ell(-80, -100, 40, 34, 9), PAL.skin, { seed: seed + 6, w: 3 }) + eye(-92, -104, 7, { blink: 1, seed: seed + 7, bags: 0 }) + eye(-68, -104, 7, { blink: 1, seed: seed + 8, bags: 0 }) + shape(pp(-122, -112, -110, -138, -80, -142, -50, -132, -42, -112), "#b8653a", { seed: seed + 9, w: 2.6 }); return g(s, { r: 3 * Math.sin(rock) }); }
 export const oldMaid = (o = {}) => person({ seed: 4550, bw: 82, bh: 300, legH: 220, body: "#6f6a8a", skirt: true, apron: "#d9d0c0", hunch: 0.4, arms: ["mouth", "down"], head: oldMaidHead(o.e || {}), ...o });
 export const newMaid = (o = {}) => person({ seed: 4650, bw: 112, bh: 300, legH: 220, body: "#8a5a4a", bodyS: "#6b4238", skirt: true, arms: ["down", "case"], head: newMaidHead(o.e || {}), ...o });
-export const neighbour = (o = {}) => person({ seed: 4750, bw: 126, bh: 320, legH: 240, body: "#6b5238", bodyS: "#54402b", legs: "#4b4250", head: neighbourHead(o.e || {}, o.ho || {}), ...o });
-export const gendarme = (o = {}) => { const f = person({ seed: 4850, bw: 112, bh: 340, legH: 250, body: "#3f5a45", bodyS: "#2f4535", legs: "#2a2a36", collar: PAL.rust, head: policeHead(o.e || {}), buttons: true, ...o }); return f + poly(pp(-84, -420, 84, -420, 86, -388, -86, -388), "#2a1f1a", { seed: 4890, w: 3 }) + poly(pp(-14, -424, 14, -424, 14, -384, -14, -384), PAL.gold, { seed: 4891, w: 2.4 }); };   // belt + buckle
+export const neighbour = (o = {}) => person({ seed: 4750, bw: 126, bh: 320, legH: 240, body: "#6b5238", bodyS: "#54402b", legs: "#4b4250", patch: { col: "#54402b", at: [[0.3, -110]] }, head: neighbourHead(o.e || {}, o.ho || {}), ...o });
+export const gendarme = (o = {}) => { const f = person({ seed: 4850, bw: 112, bh: 340, legH: 250, body: "#3f5a45", bodyS: "#2f4535", legs: "#2a2a36", collar: PAL.rust, head: policeHead(o.e || {}), buttons: true, btn: PAL.gold, ...o }); return f + poly(pp(-84, -420, 84, -420, 86, -388, -86, -388), "#2a1f1a", { seed: 4890, w: 3 }) + poly(pp(-14, -424, 14, -424, 14, -384, -14, -384), PAL.gold, { seed: 4891, w: 2.4 }); };   // belt + buckle
 
 // ================================================================ 3D sets
 // cel tone in the cold light (dawn/day: light from the low east, left of frame; night: the same, darker by the grade)
 const SUNL = vnorm([-0.5, 0.8, -0.35]);
 const T3 = (c, nr) => toneL(c, nr, SUNL);
-const planks3 = (K, x0, x1, z0, z1, y, wdt, o = {}) => {   // ceiling/floor boards along z, laid from x0 to x1
+export const planks3 = (K, x0, x1, z0, z1, y, wdt, o = {}) => {   // ceiling/floor boards along z, laid from x0 to x1
   const { col = HK.plank, colD = HK.plankD, seed = 5000, gapCol = HK.nightD, gap = 0.012, skip = () => false, nr = [0, y > 1.5 ? -1 : 1, 0] } = o; let s = "";
   for (let i = 0, x = x0; x < x1 - 0.01; i++, x += wdt) {
     if (skip(x, x + wdt)) continue;
@@ -277,7 +290,7 @@ const planks3 = (K, x0, x1, z0, z1, y, wdt, o = {}) => {   // ceiling/floor boar
   }
   return fillP(P3(K, [[x0, y + (nr[1] < 0 ? 0.01 : -0.01), z0], [x1, y + (nr[1] < 0 ? 0.01 : -0.01), z0], [x1, y + (nr[1] < 0 ? 0.01 : -0.01), z1], [x0, y + (nr[1] < 0 ? 0.01 : -0.01), z1]]), gapCol) + s;
 };
-const box3 = (K, a, b, col, seed, o = {}) => {   // axis-aligned beam/box from corner a to b, visible faces only, inked
+export const box3 = (K, a, b, col, seed, o = {}) => {   // axis-aligned beam/box from corner a to b, visible faces only, inked
   const [x0, y0, z0] = a, [x1, y1, z1] = b, F = [
     [[[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1]], [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1]],
     [[[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0]], [[[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], [1, 0, 0]],
@@ -300,7 +313,7 @@ export function camHatch(t, o = {}) {
 // the eye's act in S1: looking aside, pupil snaps to camera at 0.5 s, one blink at 0.9 s, then stares
 export const eyeAct = (t) => ({ look: t < 0.5 ? [0.7, 0.45] : [0.02, 0.12], blink: t > 0.9 && t < 1.02 ? 1 : 0 });
 const NRD = [0, -1, 0];
-const LAMPUP = vnorm([0.15, -1, -0.35]), LAMPIN = vnorm([0.3, 0.7, -0.7]);   // interiors: light from the lantern below / in front, not the sun
+export const LAMPUP = vnorm([0.15, -1, -0.35]), LAMPIN = vnorm([0.3, 0.7, -0.7]);   // interiors: light from the lantern below / in front, not the sun
 export function setHatch(K, t, o = {}) {
   const box3L = (K_, A, B, col, sd, o_ = {}) => box3(K_, A, B, col, sd, { ...o_, tone: T3 });
   const T3 = (c, nr) => toneL(c, nr, LAMPUP);
@@ -352,8 +365,8 @@ export const hatchLights = (K) => { const p = proj(K, vadd(HATCH.lantern, [0, -0
 // ---- SET B: the farm in the snow. World: the farm's long front faces -z (toward the field and the camera side); the
 // forest edge runs along z = 34..60. One long Einfirsthof under one roof: house (x 0..9, white plaster, 2 storeys) +
 // stable and barn (x 9..23, dark boards, big barn door). Boot prints run from the forest (x -8, z 34) to the house door.
-export const FARM = { door: [4.2, 0, -0.02], barnDoor: [16.5, 0, -0.02], prints0: [-7, 0, 21], chimney: [3.0, 0, 5.0], well: [-4, 0, -5], dung: [19, 0, -5] };
-const FL = { x0: 0, x1: 24, z0: 0, z1: 10, h: 3.3, rh: 5.6, xh: 9 };   // Fable MUST 7: low Einfirsthof, one storey under a steep roof with a big attic
+export const FARM = { door: [4.2, 0, -0.02], barnDoor: [16.5, 0, -0.02], prints0: [-7, 0, 21], chimney: [3.0, 0, 5.0], well: [-4, 0, -5], dung: [19, 0, -5], tileGap: [6.0, 6.03, 2.435] };   // tileGap: the two shifted tiles, front roof slope (u 0.55)
+export const FL = { x0: 0, x1: 24, z0: 0, z1: 10, h: 3.3, rh: 5.6, xh: 9 };   // Fable MUST 7: low Einfirsthof, one storey under a steep roof with a big attic
 export function forestCards(K, t, o = {}) {   // fir trees: flat inked cards in three rows, far rows paler; returns [{z,svg}]
   const { night = 0 } = o, out = [];
   for (let row = 0; row < 3; row++) for (let i = 0; i < 26; i++) {
@@ -403,6 +416,9 @@ export function setFarm(K, t, o = {}) {
     for (let k = 1; k < 7; k++) { const u = k / 7, A = [x0 + (x1 - x0) * h2(k, sg) * 0.8, lerp(P[0][1], P[3][1], u), lerp(P[0][2], P[3][2], u)]; s += line3(K, A, [A[0] + 3 + h2(k, sg) * 5, A[1], A[2]], { seed: 6610 + k + sg * 9, w: 2.2, col: HK.snowS, op: 0.8 }); }
     for (let k = 0; k < 18; k++) { const x = x0 - ov + (x1 - x0 + 2 * ov) * (k + 0.5) / 18, e = [x, P[0][1] - 0.25, P[0][2]]; s += line3(K, e, [x + 0.02, e[1] - 0.25 - h2(k, 9) * 0.5, e[2]], { seed: 6620 + k, w: 6, col: "#e9f0ff", taper: 0.6 }); }   // icicles
   }
+  // the two shifted roof tiles (o.tileGap, default on): a dark slit in the snow on the front slope, bare tiles round it
+  if (o.tileGap !== false) { const P = sl(-1), up = vnorm([0, zc - z0, -rh]), U = [1, 0, 0], V = vnorm(vsub(P[3], P[0])), G = FARM.tileGap, at = (a, b, d = 0.03) => vadd(vadd(vadd(G, U, a), V, b), up, d);
+    if (vdot(up, vsub(K.C, G)) > 0) { s += face3(K, [at(-0.55, -0.32), at(0.6, -0.3), at(0.62, 0.34), at(-0.5, 0.36)], "#8a4e3a", { seed: 6670, w: 3 }); for (let k = 0; k < 5; k++) s += line3(K, at(-0.55 + k * 0.24, -0.3, 0.035), at(-0.55 + k * 0.24, 0.34, 0.035), { seed: 6671 + k, w: 2.2, col: "#5a3028" }); s += face3(K, [at(-0.24, -0.12, 0.04), at(0.26, -0.1, 0.04), at(0.24, 0.02, 0.04), at(-0.25, 0.0, 0.04)], HK.nightD, { seed: 6677, w: 3.4 }) + face3(K, [at(-0.25, 0.0, 0.07), at(0.24, 0.02, 0.07), at(0.22, 0.2, 0.07), at(-0.27, 0.18, 0.07)], "#9c5c44", { seed: 6678, w: 3 }); } }
   // snow drift along the wall foot, a woodpile under the eaves, snow on the sills
   s += face3(K, [[x0 - 0.3, 0, z0 - 0.6], [x1 + 0.3, 0, z0 - 0.6], [x1 + 0.3, 0.35, z0 - 0.02], [x0 - 0.3, 0.35, z0 - 0.02]], T3(night ? "#d0d2f0" : HK.snow, [0, 0.8, -0.6]), { seed: 6630, w: 3 });
   for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) { const x = 6.0 + k * 0.28 + (r % 2) * 0.14, y = 0.2 + r * 0.26, cp = proj(K, [x, y, z0 - 0.45]); if (cp) { const rr = 0.13 * K.f3 / toCam(K, [x, y, z0 - 0.45])[2]; if (rr > 2) s += shape(ell(cp[0], cp[1], rr, rr, 9), mix(HK.plank, PAL.cream, 0.3), { seed: 6640 + r * 9 + k, w: 2.4, jit: rr * 0.06 }) + shape(ell(cp[0], cp[1], rr * 0.4, rr * 0.4, 7), "none", { seed: 6660 + r * 9 + k, w: 1.8, col: PAL.red }); } }
@@ -508,3 +524,55 @@ export function witness(o = {}) {
   return s + g(witnessBust({}), { x: 0, y: -520, sx: 0.5 });
 }
 export const g2 = (svg, x, y, sx = 0.9) => g(svg, { x, y, sx });
+
+// ================================================================ bed cards (the couple / the narrator lying on a pillow)
+// inBed: a head card lying on a pillow: the pillow dent shadow behind it, the head tilted. (0,0) = head centre.
+export const inBed = (head, o = {}) => { const { tilt = 0, dent = 1 } = o; return shape(ell(0, 40, 150, 105, 16), "#b9a89c", { line: false }).replace("/>", ` opacity="${n(0.55 * dent)}" style="mix-blend-mode:multiply"/>`) + g(head, { r: tilt }); };
+// two fists clutching the featherbed edge (k = 0..1 how hard: knuckles whiten, the cloth gathers). (0,0) = centre of the grip
+export function quiltGrip(o = {}) {
+  const { k = 1, seed = 4950, plain = false } = o; let s = "";
+  const cl = plain ? "#c9d3ea" : "#e9ecf8";
+  s += shape(pp(-260, 20, -200, -30 - 20 * k, -80, -10, 0, -40 - 26 * k, 90, -8, 200, -34 - 20 * k, 260, 20, 240, 70, -240, 70), cl, { seed, jit: 3, w: 3.6, plaid: plain ? undefined : { id: `qg${seed}`, a: HK.bedA, b: "#ffffff", gap: 56, ang: -6, x0: -300, x1: 300, y0: -120, y1: 120, cx: 0, cy: 0 } });
+  for (const x of [-150, 140]) for (let i = 0; i < 4; i++) { const fx = x - 54 + i * 36, sk = mix(PAL.skin, "#ffe6dc", 0.35 * k); s += shape(pp(fx - 18, 30, fx - 20, -14, fx - 8, -30, fx + 8, -30, fx + 20, -14, fx + 18, 30), sk, { seed: seed + 10 + i + x, w: 2.8 }) + fine(pp(fx - 10, -10, fx, -16, fx + 10, -10), { seed: seed + 20 + i + x, w: 2 }) + shape(ell(fx, -22, 6, 5, 6), mix(PAL.skinH, "#ffffff", 0.3), { line: false }); }
+  return s + ink(pp(-230, 40, -120, 30, 0, 44, 120, 30, 230, 44), { seed: seed + 40, w: 2.6, col: PAL.red, op: 0.6 });
+}
+// THE NARRATOR TODAY (only in the modern bedroom): 30s, short messy dark hair, light stubble, grey T-shirt collar
+export function sleeperHead(e = {}) {
+  const seed = 4960, hw = 56, hh = 70; const { h: b0, SKS } = headBase(seed, hw, hh, 1.0, e); let h = b0;
+  h += face(seed, hw, hh, e, { er: hw * 0.17, ex: hw * 0.31, nose: 1.0, bags: 2, SKS }) + dots(-hw * 0.75, hh * 0.35, hw * 1.5, hh * 0.6, 34, { seed: seed + 20, col: "#6a5a5a", r0: 1.2, op: 0.6 });
+  h += shape(pp(0, -hh * 1.1, -hw * 0.95, -hh * 0.8, -hw * 1.05, -hh * 0.1, -hw * 0.8, -hh * 0.35, -hw * 0.5, -hh * 0.62, -hw * 0.1, -hh * 0.5, hw * 0.3, -hh * 0.66, hw * 0.75, -hh * 0.42, hw * 1.05, -hh * 0.05, hw * 1.0, -hh * 0.78), "#3b2a26", { seed: seed + 30, jit: 3, w: 3.4 });
+  for (let i = 0; i < 6; i++) h += ink(pp(-hw * 0.7 + i * hw * 0.28, -hh * 0.95, -hw * 0.6 + i * hw * 0.28 + 6, -hh * 0.7), { seed: seed + 40 + i, w: 2.2, col: "#6b5048", op: 0.9 });
+  return h + shape(pp(-hw * 0.9, hh * 1.05, -hw * 0.3, hh * 1.25, hw * 0.3, hh * 1.25, hw * 0.9, hh * 1.05, hw * 1.1, hh * 1.4, -hw * 1.1, hh * 1.4), "#8f93a8", { seed: seed + 50, w: 3 });
+}
+// LITTLE JOSEF (2): round head, wisps of light hair, big eyes, rosy cheeks, a blue smock and bib. Only at the warm table.
+export function boyHead(e = {}) {
+  const seed = 4980, hw = 50, hh = 48; const { h: b0, SKS } = headBase(seed, hw, hh, 1.15, e); let h = b0;
+  h += face(seed, hw, hh, { mouth: "o", ...e }, { er: hw * 0.21, ex: hw * 0.32, nose: 0.5, bags: 0, SKS }) + shape(ell(-hw * 0.6, hh * 0.35, hw * 0.18, hh * 0.12, 7), "#f6a29b", { line: false }) + shape(ell(hw * 0.6, hh * 0.35, hw * 0.18, hh * 0.12, 7), "#f6a29b", { line: false });
+  for (let i = 0; i < 7; i++) h += ink(pp(-hw * 0.5 + i * hw * 0.16, -hh * 0.82, -hw * 0.45 + i * hw * 0.16 + 8 * Math.sin(i * 2), -hh * 1.12, -hw * 0.4 + i * hw * 0.16 + 14, -hh * 1.2), { seed: seed + 30 + i, w: 3, col: "#c08a4a" });
+  return h + shape(ell(hw * 1.0, -hh * 0.05, hw * 0.16, hh * 0.24, 7), PAL.skin, { seed: seed + 40, w: 2.6 }) + shape(ell(-hw * 1.0, -hh * 0.05, hw * 0.16, hh * 0.24, 7), PAL.skin, { seed: seed + 41, w: 2.6 });
+}
+export const josef = (o = {}) => person({ seed: 4990, bw: 62, bh: 120, legH: 70, body: "#8fa6d8", bodyS: "#6f86bc", legs: "#8fa6d8", skirt: false, apron: "#f4ead8", arms: ["hold", "reach"], buttons: false, head: boyHead(o.e || {}), hs: 1.25, ...o });
+
+// THE MECHANIC (Albert Hofner, 1922): wiry, oil-stained blue overalls over a collarless shirt, flat cap pushed back,
+// a pencil behind the ear, whistling. He fixes the motor in the shed, never looks up.
+export function mechanicHead(e = {}) {
+  const seed = 5010, hw = 56, hh = 72; const { h: b0, SKS } = headBase(seed, hw, hh, 1.0, e); let h = b0;
+  h += face(seed, hw, hh, { mouth: "o", ...e }, { er: hw * 0.15, ex: hw * 0.31, nose: 1.15, bags: 1, SKS }) + dots(-hw * 0.7, hh * 0.3, hw * 1.4, hh * 0.6, 30, { seed: seed + 20, col: "#7a6a6a", r0: 1.3, op: 0.7 }) + shape(ell(-hw * 0.45, hh * 0.5, hw * 0.16, hh * 0.08, 6), "#4a3a38", { line: false }).replace("/>", ' opacity="0.35"/>');
+  h += shape(pp(-hw * 1.08, -hh * 0.35, -hw * 1.0, -hh * 0.85, -hw * 0.3, -hh * 1.12, hw * 0.6, -hh * 1.05, hw * 1.15, -hh * 0.7, hw * 1.7, -hh * 0.5, hw * 1.1, -hh * 0.38, 0, -hh * 0.5), "#4b4a58", { seed: seed + 30, jit: 2, w: 3.4 }) + dashRow(pp(-hw * 0.9, -hh * 0.55, 0, -hh * 0.95, hw * 1.0, -hh * 0.7), { seed: seed + 31, gap: 11, len: 8 }) + ink(pp(-hw * 0.9, -hh * 0.42, hw * 1.0, -hh * 0.45), { seed: seed + 32, w: 3, col: PAL.red, op: 0.6 });
+  h += shape(pp(-hw * 1.05, -hh * 0.35, -hw * 1.12, hh * 0.1, -hw * 0.95, -hh * 0.05), "#6b4a3a", { seed: seed + 33, w: 2.4 }) + tube(pp(hw * 0.95, -hh * 0.55, hw * 1.25, -hh * 0.05), [9, 8], PAL.gold, { seed: seed + 34, w: 2 });
+  return h + shape(ell(-hw * 1.02, 0, hw * 0.17, hh * 0.24, 7), PAL.skin, { seed: seed + 35, w: 3 }) + shape(ell(hw * 1.02, 0, hw * 0.17, hh * 0.24, 7), SKS, { seed: seed + 36, w: 3 });
+}
+export const mechanic = (o = {}) => { const ov = "#4f6aa8"; const f = person({ seed: 5050, bw: 104, bh: 320, legH: 250, body: ov, bodyS: "#3c5288", legs: ov, boot: "#3a2a22", collar: "#d9d0c0", buttons: false, arms: ["reach", "hold"], head: mechanicHead({ ...(o.e || {}), back: o.back }), patch: { col: "#3c5288", at: [[0.25, -120]] }, stitch: PAL.cream, ...o }); return f + (o.back ? "" : poly(pp(-44, -500, 44, -500, 40, -420, -40, -420), ov, { seed: 5060, w: 2.6 }) + dashRow(pp(-44, -500, 44, -500, 40, -420, -40, -420, -44, -500), { seed: 5061, gap: 9, len: 6, col: PAL.cream, op: 0.9 }) + [-40, 40].map((x, k) => shape(ell(x, -560, 9, 9, 7), PAL.gold, { seed: 5062 + k, w: 2 })).join("") + shape(ell(30, -300, 40, 22, 9), "#2a2430", { line: false }).replace("/>", ' opacity="0.35"/>') + tube(pp(54, -470, 60, -400), [10, 8], "#c9c3b4", { seed: 5064, w: 2 })); };
+// FRANZISKA (Maria's younger sister, 30s): slim, quick, a knitted red-brown shawl crossed over her chest, hair in a
+// braided crown, kind eyes; she walks Maria to the farm and leaves again.
+export function franziskaHead(e = {}) {
+  const seed = 5110, hw = 52, hh = 68; const { h: b0, SKS } = headBase(seed, hw, hh, 0.95, e); let h = "";
+  const hair = "#7a4a30";
+  h += shape(ell(0, -hh * 0.2, hw * 1.12, hh * 1.0, 16), hair, { seed: seed + 1, w: 3.2 }) + b0;
+  h += face(seed, hw, hh, { mouth: "line", ...e }, { er: hw * 0.18, ex: hw * 0.3, nose: 0.85, bags: 1, SKS }) + shape(ell(-hw * 0.55, hh * 0.32, hw * 0.15, hh * 0.09, 7), "#f6a29b", { line: false }) + shape(ell(hw * 0.55, hh * 0.32, hw * 0.15, hh * 0.09, 7), "#f6a29b", { line: false });
+  h += shape(pp(0, -hh * 1.1, -hw * 1.02, -hh * 0.75, -hw * 1.05, -hh * 0.1, -hw * 0.8, -hh * 0.4, -hw * 0.3, -hh * 0.58, hw * 0.3, -hh * 0.58, hw * 0.8, -hh * 0.4, hw * 1.05, -hh * 0.1, hw * 1.02, -hh * 0.75), hair, { seed: seed + 2, jit: 2, w: 3.2 });
+  const crown = pp(-hw * 1.05, -hh * 0.75, -hw * 0.5, -hh * 1.12, hw * 0.5, -hh * 1.12, hw * 1.05, -hh * 0.75); h += tube(crown, [26, 30, 30, 26], mix(hair, "#a86a40", 0.4), { seed: seed + 3, w: 2.8 }) + dashRow(crown, { seed: seed + 4, gap: 12, len: 16, ang: 1.0, col: PAL.ink, op: 0.8 });
+  for (let i = 0; i < 4; i++) h += fine(pp(-hw * 0.6 + i * hw * 0.35, -hh * 0.62, -hw * 0.5 + i * hw * 0.35, -hh * 0.9), { seed: seed + 10 + i, col: "#4a2e20" });
+  return h;
+}
+export const franziska = (o = {}) => { const f = person({ seed: 5150, bw: 96, bh: 290, legH: 220, body: "#5f6f9a", bodyS: "#4a5880", skirt: true, apron: null, head: franziskaHead({ ...(o.e || {}) }), headY: -10, ...o }); if (o.back) return f; const top = -510, sh = "#a3523a"; return f + shape(pp(-70, top - 4, 0, top + 120, 70, top - 4, 92, top + 60, 60, top + 190, 0, top + 230, -60, top + 190, -92, top + 60), sh, { seed: 5160, jit: 2, w: 3.4 }) + Array.from({ length: 5 }, (_, i) => dashRow(pp(-80 + i * 6, top + 20 + i * 38, 0, top + 80 + i * 36, 80 - i * 6, top + 20 + i * 38), { seed: 5161 + i, gap: 12, len: 10, ang: 0.8, col: PAL.red, op: 0.7 })).join("") + [-40, -10, 20, 50].map((x, k) => ink(pp(x, top + 230, x + 4, top + 290), { seed: 5170 + k, w: 4, col: sh })).join(""); };
