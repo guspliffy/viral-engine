@@ -1,0 +1,55 @@
+{
+ "_about": "SomeOnesCrime ep 1: Hinterkaifeck (Bavaria 1922), true crime, old-cel look. Jonny 29 Nov picks: hook K1 + frame 0 attic hatch with one eye between the floorboards; rehooks ~every 25-30 s (R1-R4); ending E1 adapted to the attic (E1b footprints line kept as backup). Speakers: N narrator, M the old maid (one line), A Andreas the farmer (one whisper). The crime is never shown. Fact flags: 'some say' on the pressed hay; weapon found during the 1923 demolition (attic floor in most accounts).",
+ "say": {
+  "L05": "His farm was called Hinter-kye-feck. A lonely farm by the forest, north of Munich. Spring, nineteen twenty-two.",
+  "L33": "In nineteen twenty-three, they tore the farm down. And up in the attic, under the floorboards, they found the weapon."
+ },
+ "voices": {
+  "N": {"ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"},
+  "M": {"ref": "engine/voice/targets/legend-grandma-ref.wav", "style": "an old Bavarian farm maid in her sixties, frightened, quiet, certain"},
+  "A": {"ref": "engine/voice/targets/wizard-ref.wav", "style": "an old farmer in his sixties, whispering into the dark, tense, holding his breath"}
+ },
+ "lines": [
+  ["L01", "N", "If you hear footsteps in your attic at night... never go up there alone.", "low, certain, close to the mic, a warning"],
+  ["L02", "N", "Who's up there?", "a near whisper, a real question"],
+  ["L03", "N", "A farmer in Germany went up. He found nothing.", "matter of fact, then a small pause"],
+  ["L04", "N", "A week later, his whole family was dead.", "quiet, heavy, final"],
+  ["L05", "N", "His farm was called Hinterkaifeck. A lonely farm by the forest, north of Munich. Spring, 1922.", "storyteller, setting the scene"],
+  ["L06", "N", "Six people lived there. The old farmer, Andreas. His wife. Their widowed daughter, Viktoria. And her two little kids.", "warm, a little sad"],
+  ["L07", "N", "Their maid had already quit. She said the house was haunted.", "lowering the voice"],
+  ["L08", "M", "Someone walks up there at night.", "whispered, scared, looking up"],
+  ["L09", "N", "Then one morning, there was fresh snow. And footprints. Out of the forest, across the field, right up to the farm.", "slow build, curious"],
+  ["L10", "N", "Andreas looked for the prints leading away. There were none.", "the turn, quiet"],
+  ["L11", "N", "So maybe a neighbour left another way. That's what he told himself.", "R1 false close, almost relieved"],
+  ["L12", "N", "Until that night.", "R1 reopen, dark"],
+  ["L13", "N", "Lying in bed, he heard it. Footsteps. Right above him.", "hushed, tense"],
+  ["L14", "N", "He took the lantern and went up. Alone.", "slow, a warning"],
+  ["L15", "A", "Who's there?", "whispered into the dark attic"],
+  ["L16", "N", "Hay. Beams. Nothing. Some say the hay was pressed flat. Like someone had been sleeping in it.", "each word a look around, then a chill"],
+  ["L17", "N", "Over the next days, it got worse. A Munich newspaper lay in the yard. Nobody on the farm bought that paper.", "building, uneasy"],
+  ["L18", "N", "The house keys were gone. And someone had broken the lock on the machine shed.", "faster, uneasy"],
+  ["L19", "N", "He told the neighbours. They offered to help. He said no.", "flat, a bad sign"],
+  ["L20", "N", "Honestly? I would have left that night.", "R2 honest aside, close, dry"],
+  ["L21", "N", "On the last day of March, the new maid arrived, with one suitcase. It was her first night on the farm. It was also her last.", "R2 reopen, slow on the last sentence"],
+  ["L22", "N", "That evening, something was wrong in the barn. One by one, they went out to look.", "very quiet, slow"],
+  ["L23", "N", "None of them came back.", "almost a whisper, final"],
+  ["L24", "N", "And that should be the end of the story. But it isn't.", "R3 false close, then reopen"],
+  ["L25", "N", "For the next four days, the farm kept living. The cows were fed. Bread was taken from the kitchen.", "unsettled, building"],
+  ["L26", "N", "And on the weekend, people walking past saw smoke. Rising from the chimney.", "slow, chilling"],
+  ["L27", "N", "Someone was still in the house.", "quiet, certain"],
+  ["L28", "N", "On the fourth day, the neighbours broke in. They found all six. Four of them in the barn, hidden under the hay.", "grave, careful, no drama"],
+  ["L29", "N", "So who did it? Police questioned more than a hundred people.", "R4 question, curious"],
+  ["L30", "N", "A neighbour. A stranger from the forest. Even Viktoria's husband, who had died in the war.", "listing, each one a doubt"],
+  ["L31", "N", "Nobody could prove anything.", "flat"],
+  ["L32", "N", "Until they found something.", "R4 reopen, low"],
+  ["L33", "N", "In 1923, they tore the farm down. And up in the attic, under the floorboards, they found the weapon.", "slow, chilling"],
+  ["L34", "N", "Right where Andreas had heard the footsteps.", "quiet payoff"],
+  ["L35", "N", "Over a hundred years later, there's still no name. And nobody knows how long he'd been living up there.", "honest, heavy"],
+  ["L36", "N", "Last night, I heard footsteps in my attic. I didn't go up.", "E1 adapted, present, close, calm on the surface"],
+  ["L37", "N", "This morning... the hatch was open.", "a near whisper, then nothing"]
+ ],
+ "ending_backup": [
+  ["L36b", "N", "Last night it snowed at my house. This morning, I counted the footprints at my door.", "E1 original"],
+  ["L37b", "N", "I counted them twice.", "a near whisper"]
+ ]
+}
