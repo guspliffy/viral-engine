@@ -32,7 +32,7 @@ const SNUFF = w("L05", "out") + 0.3, FIRST_FINGERS = sh("16") + 0.15, GLANCE = s
 M("by-open", 0, en("L03") + 0.2, G, 0.02, 0.6);                                    // domra D3 on frame 0, viola D4 -> Eb under the lock, cello under "Baba Yaga"
 M("by-lull", at("L04") - 0.05, SNUFF, G * 0.9, 0.3, 0.05, 0);                      // gusli warmth, CUT at the candle snuff (one breath)
 M("by-lull", we("L09", "go") - 0.05, at("L10") + 2.6, G, 0.05, 1.4, 1);      // the lullaby once, just after "Go", ringing into the forest
-M("by-ride", sh("18c1") - 0.1, sh("18d") + 0.3, G * 0.8, 0.05, 0.2);              // pedal under the three rider inserts
+// riders cut (Jonny 29 Nov 11:03)              // pedal under the three rider inserts
 M("by-hut", at("L10") - 0.1, en("L11") + 0.2, G, 0.15, 0.4);                       // black rider's Eb held across the cut to the first lit skull, thin under the threat
 M("by-work", at("L12") - 0.05, FIRST_FINGERS - 0.1, G * 0.8, 0.3, 0.05);           // sparse gusli under the doll's work; the dry clap; killed before the first fingers
 M("by-hands", FIRST_FINGERS + 0.55, FIRST_FINGERS + 3.0, G * 0.9, 0.02, 0.3, 0);   // 0.5 s of nothing, then the hands' domra figure as they lift the sack
@@ -47,7 +47,7 @@ const one = (id, t, g = 0.8, len = 3, k = 0) => add(find(SFX, "sfx", id, k), t, 
 const lp = (id, a, b, g, fi = 0.4, fo = 0.4, k = 0) => loop(find(SFX, "sfx", id, k), a, b, g, fi, fo);
 // 1-3 the gate
 one("wood-door-creak", 0.25, 0.4, 1.6); one("low-breath", 1.3, 0.5, 2.0);
-one("teeth-snap", w("L02", "eats"), 0.9, 0.8);
+// teeth snap went with L02
 one("hut-groan", at("L03") - 0.1, 0.7, 2.6); one("wood-door-creak", w("L03", "baba") - 0.1, 0.45, 1.4, 1);
 // 4-6 the house
 one("snuff", w("L05", "fire") + 0.05, 0.45, 1.0);
@@ -55,7 +55,7 @@ one("snuff", SNUFF, 0.8, 1.2);
 // 8-10 the riders: hoof strikes per pass (loud in the middle of the pass), wind under the white one
 const pass = (a, b, g0) => { for (let t = a, i = 0; t < b; t += 0.23, i++) { const mid = 1 - Math.abs((t - a) / (b - a) - 0.5) * 1.4; one("hooves-gallop", t, g0 * Math.max(0.25, mid), 0.5, i); } };
 lp("winter-wind", at("L07") - 0.1, en("L07") + 0.3, 0.4, 0.3, 0.5);
-for (const id of ["18c1", "18c2", "18c3"]) { one("hooves-gallop", sh(id) + 0.15, 0.9, 0.5, 0); one("hooves-gallop", sh(id) + 0.4, 0.8, 0.5, 1); one("hooves-gallop", sh(id) + 0.7, 0.6, 0.5, 2); }
+if (false) for (const id of []) { one("hooves-gallop", sh(id) + 0.15, 0.9, 0.5, 0); one("hooves-gallop", sh(id) + 0.4, 0.8, 0.5, 1); one("hooves-gallop", sh(id) + 0.7, 0.6, 0.5, 2); }
 // 11-13 the yard wakes
 for (let i = 0; i < 6; i++) one("ignite", w("L10", "glowing") + i * 0.25, 0.35 - i * 0.02, 0.8, i);
 one("hut-groan", w("L10", "hut"), 0.7, 2.4, 1);

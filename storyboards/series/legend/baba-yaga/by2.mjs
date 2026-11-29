@@ -20,7 +20,9 @@ function readWav(p) {
 }
 export const DEV = process.env.BY_DEV === "1";
 const capText = (ln) => { if (SPEC.captions?.[ln.id]) return SPEC.captions[ln.id]; const ws = ln.text.split(/\s+/), tot = ln.text.length, k = Math.ceil(tot / 36); if (k < 2) return ln.text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) { out.push([]); } out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
-export const LINE = Object.fromEntries(SPEC.lines.map(([id, who, text]) => [id, { id, who, text }]));
+// Jonny 29 Nov 11:03 Berlin on draft 2: "skip right away to the In Russia part" (L02 out) + the Baba Yaga dialog "feels a bit long" (L17, L18 riders out)
+export const DROP = new Set(["L02", "L17", "L18"]);
+export const LINE = Object.fromEntries(SPEC.lines.filter(([id]) => !DROP.has(id)).map(([id, who, text]) => [id, { id, who, text }]));
 export const MISSING = [];
 for (const ln of Object.values(LINE)) {
   ln.cuts = [];
@@ -94,10 +96,6 @@ shot("1", "L01", () => 0, (u, x) => {
   const y = putY(c, 3.7, 505, 770, 17.06 * push, { dir: 1, grin: 0.7, look: lookx, glint: 0.6, underlit: 1, shh: 1, blink: Math.max(0, 1 - Math.abs(u - 1.8) / 0.06) }, x.t); keep(y.eye.x, y.eye.y, 100); if (y.mouth) keep(y.mouth.x, y.mouth.y, 100); keep(sk.x, sk.y - 3.6 * sk.k, 70);
   return iz.back + y.svg + RUS.skull(sk.x, sk.y, sk.k, { eyes: 1, rot: 15 }) + RUS.eyeLight(sk.x, sk.y - 3.6 * sk.k, 620, 1); });
 // 2 L02 same face a bit wider: the finger lowers (shh 1 -> 0), the grin opens; on "eats" the jaw snaps
-shot("2", "L02", AT("L02"), (u, x) => {
-  RUS.mood("yaga"); const c = R.cam.wide, iz = RUS.izba(c, x.t, { yaga: 1, stove: 0.5, window: 0.5 }), te = WD("L02", "eats") - x.s.at, open = ease(clamp((u - 0.5) / (te - 0.6))), snap = u > te + 0.1 ? 0 : 1, sk = { x: 150, y: 1650, k: 13 };
-  const grin = u < te ? lerp(0.7, 1, open) : 0.25, y = putY(c, 3.7, 520, 760, lerp(13.5, 11.5, clamp(u / x.dur)), { dir: 1, grin, look: 0, glint: 0.7, underlit: 1, shh: 1 - ease(clamp((u - 0.3) / 0.8)), talk: 0, blink: Math.max(0, 1 - Math.abs(u - 2.9) / 0.06) }, x.t); keep(y.eye.x, y.eye.y, 100); if (y.mouth) keep(y.mouth.x, y.mouth.y, 100);
-  return iz.back + y.svg + RUS.skull(sk.x, sk.y, sk.k, { eyes: 1, rot: 15 }) + RUS.eyeLight(sk.x, sk.y - 3.6 * sk.k, 600, 1); });
 // 3 L03 the yard wide: the hut on chicken legs turns toward us behind the lit fence, the moon
 shot("3", "L03", AT("L03"), (u, x) => {
   RUS.mood("yaga"); const c = { ...Y.cam.wide, z: lerp(0, 0.5, clamp(u / x.dur)) }, s = RUS.yard(c, x.t, { eyes: 1, turn: ease(clamp(u / 2.2)), walk: 0.5, step: u * 0.5, window: 0.6 }); skullsOf(s, 1.2);
@@ -217,17 +215,7 @@ const tableScene = (c, x, yo = {}, vo = {}) => {
 shot("18a", "L16", () => LN("L16").at - 0.1, (u, x) => {
   const c = { x: 0.3, y: 1.5, z: lerp(2.0, 2.3, clamp(u / x.dur)), h0: 1100 }, { s, y, v } = tableScene(c, x, { lean: 0.7, grin: 0.7, X: -0.3, Z: 4.2 }, { X: 1.9, Z: 3.9 });
   return s.back + y.svg + s.front + v.svg; });
-shot("18b", "L17", () => LN("L17").at - 0.1, (u, x) => {
-  RUS.mood("yaga"); const c = { x: 1.0, y: 1.1, z: lerp(2.2, 2.7, clamp(u / x.dur)), h0: 1050 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7, candle: 1, window: 0.6 });
-  const v = RUS.vasilisa(c, { X: 1.0, Z: 4.0, dir: 1, worry: 0.4, blink: bl(x.t), talk: TALK(x, "V") }, x.t); faceOf(v);
-  return s.back + s.front + v.svg; });
 const rid = (col, mo, opt, dir, d0) => (u, x) => { RUS.mood(mo); const f = RUS.forest(wcam, x.t, opt); return f.back + RUS.rider(wcam, { ...riderPass(u, 1.4, col, { dir, Z: 5.5, size: 1.6 }), glow: 1, ph: x.t * 2.4 }, x.t) + f.front; };
-shot("18c1", "L18", () => WD("L18", "day") - 0.08, rid("white", "dawn", { fog: 1.2, sun: [220, 980, 150] }, 1));
-shot("18c2", "L18", () => WD("L18", "sun") - 0.08, rid("red", "dusk", { fog: 1, sun: [540, 760, 300] }, -1));
-shot("18c3", "L18", () => WD("L18", "night") - 0.08, (u, x) => { RUS.mood("forest"); const f = RUS.forest(wcam, x.t, { fog: 1, moon: [540, 760, 340] }); return f.back + RUS.rider(wcam, { ...riderPass(u, 1.4, "black", { Z: 5.5, size: 1.6 }), ph: x.t * 2.4 }, x.t) + f.front; });
-shot("18d", "L18", () => WD("L18", "what") - 0.08, (u, x) => {
-  const c = { x: 0.3, y: 1.5, z: lerp(2.0, 1.6, clamp(u / x.dur)), h0: 1100 }, { s, y, v } = tableScene(c, x, { lean: lerp(0.7, 1, ease(clamp(u / 0.8))), grin: 0.9, glint: 1, X: -0.3, Z: 4.2 }, { X: 1.9, Z: 3.9, worry: 0.7 });
-  return s.back + y.svg + s.front + v.svg; });
 // 19 L19 "She looked at the hands. And said nothing." her eyes slide to the dark corner, the hands rest, waiting
 const lookV = (c, x, look, o = {}) => RUS.vasilisa(c, { X: 0.55, Z: 2.5, dir: 1, worry: 0.5, look, blink: bl(x.t), ...o }, x.t);
 shot("19a", "L19", AT("L19"), (u, x) => {
