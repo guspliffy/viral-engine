@@ -411,7 +411,7 @@ export function brandl(x, y, k, st = {}) {
   };
   s += arm(-d) + arm(d);
   if (ck > 0) s += `<g transform="translate(0,${n(lerp(-82, -101, ck))})">` + honeyCake(0, 0, 1, { t, steam: st.steam ?? 0.6, C }) + `</g>`;
-  s += `<path d="M-3.4,-128 L-3.4,-122 L3.4,-122 L3.4,-128 Z" fill="${C.skinS}" ${ik(0.5)}/><path d="M-3.4,-129 Q0,-125.6 3.4,-129 L3.4,-127 Q0,-124 -3.4,-127 Z" fill="#000" opacity="0.18"/>`;
+  s += `<path d="M-3.6,-131 Q-3.1,-125.6 -4.4,-121.4 Q0,-120 4.4,-121.4 Q3.1,-125.6 3.6,-131 Z" fill="${mix(C.skin, "#d6d2c8", clamp(st.pale || 0) * 0.7)}"/><path d="M-3.6,-131 Q-3.1,-125.6 -4.4,-121.4 M3.6,-131 Q3.1,-125.6 4.4,-121.4" stroke="${INK}" stroke-width="0.5" fill="none"/><path d="M-3.4,-128 Q0,-124.6 3.4,-128" stroke="${C.skinS}" stroke-width="1.6" fill="none" opacity="0.5"/><path d="M-3.4,-129 Q0,-125.6 3.4,-129 L3.4,-127 Q0,-124 -3.4,-127 Z" fill="#000" opacity="0.18"/>`;
   s += `<g transform="translate(0,${n(-142 + br)}) rotate(${n((st.tilt || 0) + d * 2)}) scale(1.14)">${brandlHead({ ...st, fx: st.fx ?? d * 0.3 }, C)}</g>`;
   if (st.hair === "loose") s += locks({ x0: -18, x1: -14, y0: -132, len: 62, cnt: 5, seed: 61, t, sway: 0.03, col: C.hair, colL: C.grey, w0: 4, w1: 0.8, lean: 0.02, wave: 0.25 }) + locks({ x0: 14, x1: 18, y0: -132, len: 62, cnt: 5, seed: 67, t, sway: 0.03, col: C.hair, colL: C.grey, w0: 4, w1: 0.8, lean: -0.02, wave: 0.25 });
   return { svg: `<g transform="translate(${n(x)},${n(y)}) scale(${k.toFixed(4)})">${s}</g>`, face: { x, y: y + (-142 + br) * k, r: 15.5 * k }, cake: { x, y: y + lerp(-82, -101, ck) * k } };
@@ -606,12 +606,13 @@ export function eyesAbove(t = 0, o = {}) {
     hr += `<path d="M${n(x0)},${n(y0)} C${pt(c1)} ${pt(c2)} ${n(x1)},${n(y1)}" stroke="${lit ? "#5a6078" : i % 3 ? "#0a090e" : "#14131c"}" stroke-width="${n(lerp(2, 7, hash(i * 1.7)) * lerp(1, 1.6, near))}" fill="none" stroke-linecap="round"/>`;
   }
   s += `<ellipse cx="${hx}" cy="${hy}" rx="${n(k * 14)}" ry="${n(k * 17)}" fill="#08070c"/>` + hr;
-  // a slice of a long face between two curtains of hair, almost a silhouette
-  const sk = "#4a4e4c", skL = "#7e8682", skD = "#121216";
-  s += `<path d="M${n(hx - k * 8.6)},${n(hy - k * 10)} C${n(hx - k * 10.4)},${n(hy + k * 3)} ${n(hx - k * 6)},${n(hy + k * 13)} ${n(hx)},${n(hy + k * 15.5)} C${n(hx + k * 6)},${n(hy + k * 13)} ${n(hx + k * 10.4)},${n(hy + k * 3)} ${n(hx + k * 8.6)},${n(hy - k * 10)} C${n(hx + k * 6)},${n(hy - k * 15)} ${n(hx - k * 6)},${n(hy - k * 15)} ${n(hx - k * 8.6)},${n(hy - k * 10)} Z" fill="${sk}"/>`;
-  s += `<path d="M${n(hx + k * 2)},${n(hy - k * 13.4)} C${n(hx + k * 8)},${n(hy - k * 10)} ${n(hx + k * 9)},${n(hy + k * 4)} ${n(hx + k * 3)},${n(hy + k * 13)} C${n(hx + k * 6)},${n(hy + k * 3)} ${n(hx + k * 5)},${n(hy - k * 8)} ${n(hx + k * 2)},${n(hy - k * 13.4)} Z" fill="${skL}" opacity="0.45"/>`;
+  // a long face that comes out of the dark: lit from one side by the moon, the edges sink into the hair (no hard mask edge)
+  const sk = "#4a4e4c", skL = "#7e8682", skD = "#121216", fg = uid("dfg"), fd = `M${n(hx - k * 8.6)},${n(hy - k * 10)} C${n(hx - k * 10.4)},${n(hy + k * 3)} ${n(hx - k * 6)},${n(hy + k * 13)} ${n(hx)},${n(hy + k * 15.5)} C${n(hx + k * 6)},${n(hy + k * 13)} ${n(hx + k * 10.4)},${n(hy + k * 3)} ${n(hx + k * 8.6)},${n(hy - k * 10)} C${n(hx + k * 6)},${n(hy - k * 15)} ${n(hx - k * 6)},${n(hy - k * 15)} ${n(hx - k * 8.6)},${n(hy - k * 10)} Z`;
+  s += `<radialGradient id="${fg}" gradientUnits="userSpaceOnUse" cx="${n(hx + k * 2.4)}" cy="${n(hy - k * 2)}" r="${n(k * 17)}"><stop offset="0" stop-color="${skL}"/><stop offset="0.38" stop-color="${sk}"/><stop offset="0.8" stop-color="#1a1c20"/><stop offset="1" stop-color="#08070c"/></radialGradient>`;
+  s += `<path d="${fd}" fill="#08070c" filter="url(#dblur)"/><path d="${fd}" fill="url(#${fg})" filter="url(#dblur2)"/>`;
+  s += `<g ${SCR} filter="url(#dblur)" opacity="0.35"><path d="M${n(hx + k * 6.6)},${n(hy + k * 1.6)} Q${n(hx + k * 8.4)},${n(hy + k * 6)} ${n(hx + k * 4)},${n(hy + k * 12)}" stroke="#9aa6c0" stroke-width="${n(k * 0.9)}" fill="none" stroke-linecap="round"/><path d="M${n(hx + k * 0.6)},${n(hy + k * 1.4)} L${n(hx + k * 0.9)},${n(hy + k * 6.2)}" stroke="#9aa6c0" stroke-width="${n(k * 0.7)}" stroke-linecap="round"/></g>`;
   // sunken sockets, hollow cheeks, a dark open mouth
-  s += [-1, 1].map((g) => `<ellipse cx="${n(hx + g * k * 6)}" cy="${n(hy - k * 0.6)}" rx="${n(k * 4.6)}" ry="${n(k * 3.8)}" fill="${skD}" opacity="0.9" filter="url(#dblur2)"/><path d="M${n(hx + g * k * 7.8)},${n(hy + k * 3)} Q${n(hx + g * k * 5.6)},${n(hy + k * 8)} ${n(hx + g * k * 2.6)},${n(hy + k * 9)}" stroke="${skD}" stroke-width="${n(k * 1.4)}" fill="none" opacity="0.55" stroke-linecap="round"/>`).join("");
+  s += [-1, 1].map((g) => `<ellipse cx="${n(hx + g * k * 6)}" cy="${n(hy - k * 0.6)}" rx="${n(k * 4.6)}" ry="${n(k * 3.8)}" fill="${skD}" opacity="0.75" filter="url(#dblur)"/><path d="M${n(hx + g * k * 7.8)},${n(hy + k * 3)} Q${n(hx + g * k * 5.6)},${n(hy + k * 8)} ${n(hx + g * k * 2.6)},${n(hy + k * 9)}" stroke="${skD}" stroke-width="${n(k * 1.4)}" fill="none" opacity="0.55" stroke-linecap="round"/>`).join("");
   const mo = 0.6 + (o.mouth ?? 0.4);
   s += `<path d="M${n(hx - k * 2.6)},${n(hy + k * 10.2)} Q${n(hx)},${n(hy + k * (9.6 - mo * 0.6))} ${n(hx + k * 2.6)},${n(hy + k * 10.1)} Q${n(hx)},${n(hy + k * (10.6 + mo * 1.4))} ${n(hx - k * 2.6)},${n(hy + k * 10.2)} Z" fill="#050406"/>`;
   // the eyes: too far apart, wide open, pale amber-grey, pinprick pupils, one pin of light; the only colour in the frame
@@ -626,8 +627,8 @@ export function eyesAbove(t = 0, o = {}) {
       `<path d="M${n(ex - r)},${n(ey)} C${n(ex - r * 0.6)},${n(ey - h * 1.2)} ${n(ex + r * 0.6)},${n(ey - h * 1.2)} ${n(ex + r)},${n(ey)}" stroke="#000" stroke-width="${n(k * 0.35)}" fill="none"/>`;
   });
   // two curtains of hair over the sides of the face, a few strands across the brow
-  s += locks({ x0: hx - k * 13, x1: hx - k * 9, y0: hy - k * 16, len: k * 36, cnt: 7, seed: 81, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: 0.02, wave: 0.35 });
-  s += locks({ x0: hx + k * 9, x1: hx + k * 13, y0: hy - k * 16, len: k * 36, cnt: 7, seed: 87, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: -0.02, wave: 0.35 });
+  s += locks({ x0: hx - k * 12.4, x1: hx - k * 7.4, y0: hy - k * 16, len: k * 36, cnt: 8, seed: 81, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: 0.02, wave: 0.35 });
+  s += locks({ x0: hx + k * 7.8, x1: hx + k * 12.4, y0: hy - k * 16, len: k * 36, cnt: 8, seed: 87, t, sway: 0.25, col: "#08070c", colL: "#2a2a36", w0: k * 2.6, w1: k * 1.6, lean: -0.02, wave: 0.35 });
   s += strands({ x0: hx - k * 5, x1: hx + k * 3, y0: hy - k * 15, len: k * 13, cnt: 8, seed: 71, t, sway: 0.2, col: "#08070c", w: k * 0.35 });
   return { svg: frame(cam, s), faces: [camPt(cam, { x: hx, y: hy, r: k * 12 })] };
 }

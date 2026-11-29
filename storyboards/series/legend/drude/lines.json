@@ -10,7 +10,7 @@
   "B": { "ref": "engine/voice/targets/drude-woman-3-clean.wav", "style": "a warm round friendly woman in her fifties, cosy and kind, smiling while she talks", "steps": 30, "cfg": 2.6, "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5" }
  },
  "lines": [
-  ["L01", "N", "Can't move tonight? Don't look at your chest.", "low, close, urgent, almost a whisper"],
+  ["L01", "N", "Don't look at your chest tonight. If you can't move... she's already there.", "low, close, urgent, almost a whisper"],
   ["L02", "N", "In Bavaria, they call her the Drude. By day... she's someone you know.", "hushed, the last words land slowly"],
   ["L03", "N", "Doctors call it sleep paralysis. One in thirteen people have felt it.", "matter of fact"],
   ["L04", "N", "Anni felt it the week her family moved into Grandma's old farmhouse.", "warmer, a story begins"],

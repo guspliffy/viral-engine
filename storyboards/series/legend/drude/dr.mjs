@@ -81,11 +81,16 @@ const CAP_FACE = [300, 230, 380], CAP_CHEST = [400, 330, 260], CAP_DEF = [560, 4
 shot("1", "L01", () => 0, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: lerp(0, 0.45, ease(k)), strand: clamp((x.t - 0.4) / 1.0), flex: 0.375 + 0.075 * Math.sin(Math.PI * 2 * 0.6 * x.t), eyes: 1, tear: lerp(0.2, 0.6, k) }); }, CAP_CHEST);
 // 2 L02 "In Bavaria ... Drude"
 shot("2", "L02", () => LN("L02").at, NIGHT, (u, x) => { const k = clamp(u / x.dur), b = tri(x.t, WD("L02", "drude") + 0.125, 0.125); return DR.eyesAbove(x.t, { near: lerp(0.3, 0.55, k), push: lerp(0, 0.3, k), blink: b }); });
-// 3 L02 "By day..." extreme close of a smiling mouth
+// 3 L02 "By day..." the neighbour from the nose down: honey cake, dirndl, the smile and the mole; her eyes stay in shadow (never her eyes before the gate)
 shot("3", "L02", () => WD("L02", "by") - 0.05, DAY, (u, x) => {
-  const k = clamp(u / x.dur), sm = lerp(1, 0.4, ease(clamp((x.t - (WD("L02", "know") - 0.1)) / 0.5)));
-  return { svg: bgBlur + `<g transform="translate(540,-120) scale(${n(lerp(70, 76, k))})">${DR.brandlHead({ smile: sm, t: x.t })}</g>`, faces: [{ x: 540, y: 470, r: 150 }] };   // the mouth counts as the face: the caption goes below it
-}, [720, 800, 880]);
+  const k = clamp(u / x.dur), sm = lerp(1, 0.4, ease(clamp((x.t - (WD("L02", "know") - 0.1)) / 0.5))), kk = lerp(15, 16.5, ease(k)), hy = lerp(330, 300, ease(k));
+  const b = DR.brandl(540, hy + 142 * kk, kk, { cake: 1, smile: sm, t: x.t, steam: 0.8, tilt: lerp(0, 3, ease(k)) });
+  // the shade of the porch roof falls across her face just above the nose (soft diagonal edge); at "know" two pale glints show in it
+  const ey = hy + 0.8 * 1.14 * kk, edge = hy + 5.2 * kk, gl = ease(clamp((x.t - WD("L02", "know")) / 0.4));
+  const shade = `<g filter="url(#dblur)"><path d="M-40,-40 L1120,-40 L1120,${n(edge - 70)} L-40,${n(edge + 40)} Z" fill="#1a1420" opacity="0.985"/></g>`;
+  const glints = [-1, 1].map((g) => `<circle cx="${n(540 + g * 4.4 * 1.14 * kk + 6)}" cy="${n(ey)}" r="${n(kk * 0.42)}" fill="#e8e4d2" opacity="${(gl * 0.85).toFixed(3)}"/>`).join("");
+  return { svg: bgBlur + b.svg + shade + glints, faces: [{ x: 540, y: hy + 200, r: 170 }] };
+}, [1500, 1580, 1660]);
 // 4 L03
 shot("4", "L03", () => LN("L03").at, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, lookY: -1, tremble: 0.7, breath: 0.6, push: lerp(0, 0.5, clamp(u / x.dur)) }), CAP_FACE);
 // 5 L04 day farmhouse
