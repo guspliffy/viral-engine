@@ -71,7 +71,7 @@ W("ll-cry-take", P(25.47, 22.59), null, -15, { dur: LN.L33.dur });
 // feet and cloth: contacts on the prints, the cloth drag, the creak, the wet ticks, breath
 for (const [a, b] of [[30.89, 24.40], [32.82, 26.33], [33.48, 27.00]]) W("ll-foot", P(a, b), null, -20, { dur: 0.9 });
 W("ll-wet-curtain", P(35.91, 29.43), null, -24, { dur: 0.8 });
-W("ll-swish", P(47.09, 40.06), null, -20, { dur: 0.5 }); W("ll-creak", P(48.67, 41.64), null, -26, { dur: 0.5 });
+W("ll-swish", P(46.94, 39.91), null, -20, { dur: 0.5 }); W("ll-creak", P(48.67, 41.64), null, -26, { dur: 0.5 });
 W("ll-drip", P(49.06, 42.02), null, -22, { dur: 0.4 }); W("ll-baby-exhale", P(49.3, 42.3), null, -32, { dur: 1.6 });
 // the reach (shot 19): only local sounds, then the bead CLICK (the loudest small sound), then the scream 0.6 s with no VO, no score
 W("ll-drip", P(51.5, 44.0), null, -24, { dur: 0.4 }); W("ll-baby-exhale", P(51.9, 44.4), null, -30, { dur: 1.6 });

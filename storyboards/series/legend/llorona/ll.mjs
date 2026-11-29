@@ -186,29 +186,41 @@ shot("14", 39.95, 40.90, 33.36, 34.12, 400, (t, x) => {
   const m = LL.me(c, st, t); x.faces.push(m.face);
   return s.back + m.svg + LL.parentUnit(m.hand.x, m.hand.y, 7, { screen: LL.nvScreen(t, { state: "close", u: 1 }), on: 1, bars: 3, rot: 0, glow: 0.6 }).svg + s.front;
 });
+// 15 + 16: ONE continuous first-person move (v6e, Jonny): the camera itself rushes down the hall, my hand holds the monitor low at the
+// bottom edge; at the door the camera stops close, the hand sets the monitor on the floor, rises from the bottom edge and pushes
+// the door, which swings open in perspective onto the nursery.
+const hallCam = (t, x, run) => {
+  const bob = run ? 1 - e(x.t1 - 0.5, x.t1, t) : 0, u = x.E(t), p = 1 - Math.pow(1 - u, 1.5);
+  const ph = 2 * Math.PI * 2.5 * t;
+  return { x: 0.012 * bob * Math.sin(ph * 0.5 + 1), y: 1.5 + 0.03 * bob * Math.sin(ph), z: lerp(0.2, 3.8, p), h0: 930 + 8 * bob * Math.sin(ph + 0.6), f: 1500, roll: 0.6 * bob * Math.sin(ph * 0.5) };
+};
+const rollG = (svg, deg) => `<g transform="rotate(${n(deg)} 540 960)">${svg}</g>`;
 shot("15", 40.90, 43.82, 34.12, 36.94, 400, (t, x) => {
-  const a = x.a; LL.mood("night"); const c = LL.HALL.cam.run, s = LL.hall(c, t, { under: 1, water: 0.25 }), Z = lerp(1.6, 3.4, x.E(t));
-  const bars = t < a(41.27, 34.44) ? 4 : t < a(42.77, 35.94) ? 3 : t < a(43.34, 36.51) ? 2 : 1;
-  const m = LL.me(c, { X: 0.05, Z, dir: 1, view: 0, away: 1, run: Z - 1.6, hold: "monitor", bars, hands: { near: [-27, -100 + 7 * Math.sin(Z / (LL.STRIDE.me * 1.55) * Math.PI * 2)] } }, t);
-  const gp = L.P(c, 0.05, 0.002, Z + 0.4);
-  return s.back + LL.pool(gp.x, gp.y, [gp.s * 0.8, gp.s * 0.5], LL.LIGHT.monitor, [0.06, 0.08], 4, 0.3) + m.svg + s.front;
+  const a = x.a; LL.mood("night"); const c = hallCam(t, x, 1), s = LL.hall(c, t, { under: 1, water: 0.25 });
+  const bars = t < a(41.27, 34.44) ? 4 : t < a(42.77, 35.94) ? 3 : t < a(43.34, 36.51) ? 2 : 1, ph = 2 * Math.PI * 2.5 * t, bob = 1 - e(x.t1 - 0.5, x.t1, t);
+  const ux = 500 + 6 * bob * Math.sin(ph * 0.5), uy = 1700 + 14 * bob * Math.sin(ph + 0.4);
+  const unit = LL.parentUnit(ux, uy, 15, { screen: LL.nvScreen(t, { state: "empty", noise: 1.4 }), on: 1, bars, rot: 4, glow: lerp(1, 0.45, x.E(t)) }).svg;
+  const hand = LL.meHand(ux + 230, 1985 + 14 * bob * Math.sin(ph + 0.4), 8, 1.1, { curl: 0.9, thumb: 0.3 });
+  return rollG(s.back + s.front, c.roll) + unit + hand;
 });
 shot("16", 43.82, 47.09, 36.94, 40.06, 300, (t, x) => {
-  const a = x.a; LL.mood("night"); const c = { ...LL.HALL.cam.door, f: lerp(1500, 1600, x.E(t)) }, s = LL.hall(c, t, { under: 1, water: lerp(0.15, 0.6, x.E(t)) });
-  const d0 = a(43.97, 37.09), d1 = a(44.72, 37.84), put = e(d0, d1, t), fl = L.P(c, 0.12, 0.02, 5.7), bars = lerp(1, 0, e(a(46.01, 39.13), a(46.16, 39.28), t));
-  const away = e(d1 + 0.1, d1 + 0.6, t), hp = e(a(45.4, 38.5), a(46.54, 39.66), t);
-  const ux = lerp(fl.x + 650, fl.x, put), uy = lerp(fl.y - 56 + 820, fl.y - 56, put);
-  const unitSvg = LL.parentUnit(ux, uy, 7, { screen: LL.nvScreen(t, { state: "empty", noise: 1.4 }), on: 1, bars, rot: 0, glow: 1 }).svg;
-  // my hand (maroon cuff, from the lower right): carries the unit in and sets it down, withdraws, then comes up to push the door
+  const a = x.a; LL.mood("night"); const cr = e(43.82, 44.7, t);
+  const c = { x: 0, y: lerp(1.5, 1.1, cr), z: lerp(3.8, 3.88, x.E(t)), h0: 930, f: 1500 };
+  const d0 = a(43.97, 37.09), d1 = a(44.72, 37.84), put = e(d0, d1, t), swing = e(a(46.84, 39.90), a(47.09, 40.06), t), hl = swing;
+  const nb = LL.nursery ? crib(t, { x: 0, y: c.y, z: c.z - 6.0, h0: 930, f: 1500 }, { open: 1, wet: 1, blow: 1, rain: 1, puddle: 1, prints: 1, hallLight: hl, hallKey: 1, rim: 1, heater: 1, nightlight: 0.3, blanketWet: 0 }, { grip: 1, drip: 1 }) : "";
+  const s = LL.hall(c, t, { under: 1, water: lerp(0.25, 0.6, x.E(t)), swing, beyond: swing > 0 ? nb : "" });
+  const fl = L.P(c, 0.12, 0.02, 5.75), bars = lerp(1, 0, e(a(46.01, 39.13), a(46.16, 39.28), t)), kk = fl.s / 100;
+  const ux = lerp(500, fl.x, put), uy = lerp(1700, fl.y - 8 * kk, put), uk = lerp(15, kk, put);
+  const unit = LL.parentUnit(ux, uy, uk, { screen: LL.nvScreen(t, { state: "empty", noise: 1.4 }), on: 1, bars, rot: lerp(4, 0, put), glow: lerp(0.45, 1, put) }).svg;
+  const away = e(d1 + 0.1, d1 + 0.7, t), hp = e(a(45.4, 38.5), a(46.54, 39.66), t);
   let hand = "";
-  if (t < d1 + 0.7) hand = LL.meHand(lerp(ux + 70, ux + 900, away) , lerp(uy + 120, uy + 1000, away), -38, 0.62, { curl: lerp(0.8, 0.1, away) });
-  else hand = LL.meHand(lerp(1010, 700, hp), lerp(1650, 560, hp), lerp(-30, -8, hp), lerp(0.6, 0.85, hp), { curl: 0.05, thumb: 0.8 });
-  return s.back + s.front + unitSvg + hand;
+  if (t < d1 + 0.8) hand = LL.meHand(ux + lerp(230, 110, put), lerp(1985, 2060, put) + 600 * away, lerp(8, 4, put), lerp(1.1, 0.8, put), { curl: 0.9, thumb: 0.3 });
+  else hand = LL.meHand(lerp(790, 700, hp), lerp(2300, 1420, hp) + 700 * swing, lerp(-12, -4, hp), 0.85, { curl: 0.05, thumb: 0.8 });
+  return s.back + s.front + unit + hand;
 });
 shot("17", 47.09, 48.57, 40.06, 41.54, 300, (t, x) => {
-  const a = x.a, sw = e(a(47.09, 40.06), a(47.29, 40.26), t), c = { ...NU.cam.door, z: lerp(-0.6, -0.3, x.E(t)) };
-  const body = crib(t, c, { hallLight: sw, blanketWet: e(a(48.67, 41.64), a(50.53, 43.50), t) }, { grip: 1, drip: 1 });
-  return body + (sw < 1 ? doorSlab(sw) : "");
+  const a = x.a, c = { ...NU.cam.door, z: lerp(-0.6, -0.3, x.E(t)) };
+  return crib(t, c, { hallLight: 1, hallKey: 1, blanketWet: e(a(48.67, 41.64), a(50.53, 43.50), t) }, { grip: 1, drip: 1 });
 });
 shot("18", 48.57, 50.28, 41.54, 43.05, 300, (t, x) => {
   const a = x.a, c = { x: 0.49, y: 1.3, z: lerp(2.6, 2.8, x.E(t)), h0: 900, f: 1400 };

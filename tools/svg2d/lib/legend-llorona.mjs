@@ -1968,10 +1968,21 @@ export function hall(c, t = 0, o = {}) {
   if (vis(c, 2.8)) { const nl = P(c, X1 - 0.01, 0.3, 2.8); s += ell(nl.x, nl.y, nl.s * 0.02, nl.s * 0.035, "#ffe0a0") + lightBlobs(nl.x, nl.y, [nl.s * 0.5, nl.s * 0.25], LIGHT.lamp, [0.08, 0.1].map((a) => a * M.dark), 71, 0.9); }
   // the nursery door: six panels, a felt star wreath on a hook, the knob
   const dx0 = -0.43, dx1 = 0.43, dy = 2.04, dcol = S_("#f0ece4");
-  s += shp(rect(b, dx0 - 0.06, 0, dx1 + 0.06, dy + 0.06), S_("#e0dcd2"), b.lw) + shp(rect(b, dx0, 0.012, dx1, dy), dcol, b.lw);
-  [[0.08, 0.95, 0.12, 0.62], [0.08, 0.95, 0.72, 1.35], [0.08, 0.95, 1.45, 1.95]].forEach(([u0, u1, y0, y1]) => { s += shp(rect(b, lerp(dx0, dx1, u0), y0, lerp(dx0, dx1, 0.47), y1), mix(dcol, "#000000", 0.06), b.lw * 0.6) + shp(rect(b, lerp(dx0, dx1, 0.53), y0, lerp(dx0, dx1, u1), y1), mix(dcol, "#000000", 0.06), b.lw * 0.6); });
-  s += ell(b.x(dx1 - 0.08), b.y(1.0), b.k * 0.03, b.k * 0.03, S_("#c8a060"), ik_(b.lw * 0.6));
-  { const q = [b.x(0), b.y(1.62)], r = b.k * 0.12; s += ln(`M${n(q[0])},${n(q[1] - r * 1.6)} L${n(q[0])},${n(q[1] - r)}`, S_("#c8202e"), Math.max(1, b.k * 0.006)) + ell(q[0], q[1], r, r, "none", `stroke="${S_("#d8d0c0")}" stroke-width="${n(b.k * 0.03)}"`) + Array.from({ length: 7 }, (_, i) => { const a = i / 7 * Math.PI * 2; return ell(q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, r * 0.22, r * 0.22, S_(["#f2d27a", "#a8c8e8", "#e8a8b8"][i % 3])); }).join(""); }
+  s += shp(rect(b, dx0 - 0.06, 0, dx1 + 0.06, dy + 0.06), S_("#e0dcd2"), b.lw);
+  const swing = clamp(o.swing || 0);
+  if (swing > 0) {   // v6e: the door swings open IN PERSPECTIVE (hinge on the left jamb, the far edge sweeping away from us), the room beyond (o.beyond, drawn with a camera that matches) shows in the doorway
+    const cid = "ds" + (UID++), Ld = dx1 - dx0, th = swing * 1.75, ca = Math.cos(th), sa = Math.sin(th);
+    s += `<clipPath id="${cid}"><path d="${rect(b, dx0, 0.012, dx1, dy)}"/></clipPath><g clip-path="url(#${cid})"><rect width="${W}" height="${H}" fill="#05070d"/>${o.beyond || ""}</g>`;
+    const Q = (u, y) => P(c, dx0 + u * Ld * ca, y, Zd + u * Ld * sa), shade = mix(dcol, "#000000", 0.45 * swing);
+    s += shp(`M${pt(Q(0, 0.012))} L${pt(Q(1, 0.012))} L${pt(Q(1, dy))} L${pt(Q(0, dy))} Z`, shade, b.lw);
+    [[0.08, 0.47], [0.53, 0.95]].forEach(([u0, u1]) => [[0.12, 0.62], [0.72, 1.35], [1.45, 1.95]].forEach(([y0, y1]) => { s += shp(`M${pt(Q(u0, y0))} L${pt(Q(u1, y0))} L${pt(Q(u1, y1))} L${pt(Q(u0, y1))} Z`, mix(shade, "#000000", 0.06), b.lw * 0.6); }));
+    const kq = Q(0.92, 1.0); s += ell(kq.x, kq.y, Math.max(2, b.k * 0.03 * ca), b.k * 0.03, S_("#c8a060"), ik_(b.lw * 0.6));
+  } else {
+  s += shp(rect(b, dx0, 0.012, dx1, dy), dcol, b.lw);
+    [[0.08, 0.95, 0.12, 0.62], [0.08, 0.95, 0.72, 1.35], [0.08, 0.95, 1.45, 1.95]].forEach(([u0, u1, y0, y1]) => { s += shp(rect(b, lerp(dx0, dx1, u0), y0, lerp(dx0, dx1, 0.47), y1), mix(dcol, "#000000", 0.06), b.lw * 0.6) + shp(rect(b, lerp(dx0, dx1, 0.53), y0, lerp(dx0, dx1, u1), y1), mix(dcol, "#000000", 0.06), b.lw * 0.6); });
+    s += ell(b.x(dx1 - 0.08), b.y(1.0), b.k * 0.03, b.k * 0.03, S_("#c8a060"), ik_(b.lw * 0.6));
+    { const q = [b.x(0), b.y(1.62)], r = b.k * 0.12; s += ln(`M${n(q[0])},${n(q[1] - r * 1.6)} L${n(q[0])},${n(q[1] - r)}`, S_("#c8202e"), Math.max(1, b.k * 0.006)) + ell(q[0], q[1], r, r, "none", `stroke="${S_("#d8d0c0")}" stroke-width="${n(b.k * 0.03)}"`) + Array.from({ length: 7 }, (_, i) => { const a = i / 7 * Math.PI * 2; return ell(q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, r * 0.22, r * 0.22, S_(["#f2d27a", "#a8c8e8", "#e8a8b8"][i % 3])); }).join(""); }
+  }
   // the gap under the door: a thin cold light line (flickering); the water coming out of it in rounded tongues that
   // creep toward us along the boards (dark, glossy, a pale rim catching the gap light), grit and a leaf carried in it,
   // two bare wet footprints inside the spill
