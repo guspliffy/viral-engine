@@ -10440,6 +10440,623 @@
      "loudnessLUFS": -14.0
     }
    ]
+  },
+  {
+   "id": "wa-pen",
+   "kind": "sfx",
+   "files": [
+    "wa-pen/wa-pen-01.wav",
+    "wa-pen/wa-pen-02.wav",
+    "wa-pen/wa-pen-03.wav",
+    "wa-pen/wa-pen-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pen",
+    "writing",
+    "paper"
+   ],
+   "durationSec": 4.744,
+   "prompt": [
+    "a fountain pen scratching slowly across thick paper, very close to the microphone, rough nib, quiet room, realistic, no music",
+    "slow handwriting with a ballpoint pen on an envelope, close, scratchy, deliberate strokes, realistic, no music"
+   ],
+   "seed": [
+    9503,
+    9503,
+    9502,
+    9501
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-pen/wa-pen-01.wav",
+     "take": "p0-s9503",
+     "prompt": "a fountain pen scratching slowly across thick paper, very close to the microphone, rough nib, quiet room, realistic, no music",
+     "seed": 9503,
+     "startSec": 0.25,
+     "durationSec": 5.186,
+     "clap": 0.292,
+     "snrDb": 44.7,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "wa-pen/wa-pen-02.wav",
+     "take": "p0-s9503",
+     "prompt": "a fountain pen scratching slowly across thick paper, very close to the microphone, rough nib, quiet room, realistic, no music",
+     "seed": 9503,
+     "startSec": 5.66,
+     "durationSec": 3.498,
+     "clap": 0.232,
+     "snrDb": 41.8,
+     "loudnessLUFS": -20.9
+    },
+    {
+     "file": "wa-pen/wa-pen-03.wav",
+     "take": "p0-s9502",
+     "prompt": "a fountain pen scratching slowly across thick paper, very close to the microphone, rough nib, quiet room, realistic, no music",
+     "seed": 9502,
+     "startSec": 0.221,
+     "durationSec": 4.301,
+     "clap": 0.166,
+     "snrDb": 39.5,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "wa-pen/wa-pen-04.wav",
+     "take": "p0-s9501",
+     "prompt": "a fountain pen scratching slowly across thick paper, very close to the microphone, rough nib, quiet room, realistic, no music",
+     "seed": 9501,
+     "startSec": 0.283,
+     "durationSec": 6.0,
+     "clap": 0.147,
+     "snrDb": 49.3,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "wa-mailbox",
+   "kind": "sfx",
+   "files": [
+    "wa-mailbox/wa-mailbox-01.wav",
+    "wa-mailbox/wa-mailbox-02.wav",
+    "wa-mailbox/wa-mailbox-03.wav",
+    "wa-mailbox/wa-mailbox-04.wav",
+    "wa-mailbox/wa-mailbox-05.wav",
+    "wa-mailbox/wa-mailbox-06.wav",
+    "wa-mailbox/wa-mailbox-07.wav",
+    "wa-mailbox/wa-mailbox-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "mailbox",
+    "metal",
+    "hinge"
+   ],
+   "durationSec": 0.566,
+   "prompt": [
+    "a metal curbside mailbox lid creaking open and shut, small metal hinge, outdoors, realistic, no music",
+    "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music"
+   ],
+   "seed": [
+    9513,
+    9513,
+    9513,
+    9512,
+    9511,
+    9511,
+    9512,
+    9512
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-mailbox/wa-mailbox-01.wav",
+     "take": "p1-s9513",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9513,
+     "startSec": 4.657,
+     "durationSec": 0.884,
+     "clap": 0.18,
+     "snrDb": 48.5,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-02.wav",
+     "take": "p1-s9513",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9513,
+     "startSec": 1.13,
+     "durationSec": 0.428,
+     "clap": 0.159,
+     "snrDb": 51.8,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-03.wav",
+     "take": "p1-s9513",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9513,
+     "startSec": 8.119,
+     "durationSec": 0.446,
+     "clap": 0.159,
+     "snrDb": 55.1,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-04.wav",
+     "take": "p1-s9512",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9512,
+     "startSec": 5.701,
+     "durationSec": 1.053,
+     "clap": 0.15,
+     "snrDb": 47.2,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-05.wav",
+     "take": "p1-s9511",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9511,
+     "startSec": 4.738,
+     "durationSec": 0.533,
+     "clap": 0.138,
+     "snrDb": 45.3,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-06.wav",
+     "take": "p0-s9511",
+     "prompt": "a metal curbside mailbox lid creaking open and shut, small metal hinge, outdoors, realistic, no music",
+     "seed": 9511,
+     "startSec": 7.712,
+     "durationSec": 0.598,
+     "clap": 0.136,
+     "snrDb": 68.2,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-07.wav",
+     "take": "p1-s9512",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9512,
+     "startSec": 0.121,
+     "durationSec": 0.756,
+     "clap": 0.132,
+     "snrDb": 48.4,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "wa-mailbox/wa-mailbox-08.wav",
+     "take": "p1-s9512",
+     "prompt": "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music",
+     "seed": 9512,
+     "startSec": 1.077,
+     "durationSec": 0.484,
+     "clap": 0.12,
+     "snrDb": 50.1,
+     "loudnessLUFS": -20.8
+    }
+   ]
+  },
+  {
+   "id": "wa-night",
+   "kind": "sfx",
+   "files": [
+    "wa-night/wa-night-01.wav",
+    "wa-night/wa-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets",
+    "suburb"
+   ],
+   "durationSec": 7.3,
+   "prompt": [
+    "a quiet American suburban street at night in summer, crickets, a far car passing, faint wind in big trees, realistic, no music",
+    "summer night ambience in a residential neighbourhood, crickets and katydids, very distant traffic, realistic, no music"
+   ],
+   "seed": [
+    9523,
+    9522
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-night/wa-night-01.wav",
+     "take": "p0-s9523",
+     "prompt": "a quiet American suburban street at night in summer, crickets, a far car passing, faint wind in big trees, realistic, no music",
+     "seed": 9523,
+     "startSec": 0.322,
+     "durationSec": 8.78,
+     "clap": -0.082,
+     "snrDb": 51.4,
+     "loudnessLUFS": -30.8
+    },
+    {
+     "file": "wa-night/wa-night-02.wav",
+     "take": "p0-s9522",
+     "prompt": "a quiet American suburban street at night in summer, crickets, a far car passing, faint wind in big trees, realistic, no music",
+     "seed": 9522,
+     "startSec": 0.0,
+     "durationSec": 5.82,
+     "clap": -0.2,
+     "snrDb": 33.2,
+     "loudnessLUFS": -21.5
+    }
+   ]
+  },
+  {
+   "id": "wa-day",
+   "kind": "sfx",
+   "files": [
+    "wa-day/wa-day-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "day",
+    "birds",
+    "suburb"
+   ],
+   "durationSec": 8.853,
+   "prompt": [
+    "a sunny suburban street in summer, birds singing, a lawnmower far away, light breeze in leaves, realistic, no music",
+    "summer morning in an American neighbourhood, songbirds, distant kids, far lawnmower, realistic, no music"
+   ],
+   "seed": [
+    9532
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -30.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-day/wa-day-01.wav",
+     "take": "p0-s9532",
+     "prompt": "a sunny suburban street in summer, birds singing, a lawnmower far away, light breeze in leaves, realistic, no music",
+     "seed": 9532,
+     "startSec": 0.215,
+     "durationSec": 8.853,
+     "clap": -0.084,
+     "snrDb": 53.5,
+     "loudnessLUFS": -30.7
+    }
+   ]
+  },
+  {
+   "id": "wa-paper",
+   "kind": "sfx",
+   "files": [
+    "wa-paper/wa-paper-01.wav",
+    "wa-paper/wa-paper-02.wav",
+    "wa-paper/wa-paper-03.wav",
+    "wa-paper/wa-paper-04.wav",
+    "wa-paper/wa-paper-05.wav",
+    "wa-paper/wa-paper-06.wav",
+    "wa-paper/wa-paper-07.wav",
+    "wa-paper/wa-paper-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "letter",
+    "envelope"
+   ],
+   "durationSec": 0.646,
+   "prompt": [
+    "unfolding a sheet of letter paper slowly, crisp paper crinkle, close, realistic, no music",
+    "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music"
+   ],
+   "seed": [
+    9542,
+    9541,
+    9541,
+    9543,
+    9542,
+    9541,
+    9542,
+    9543
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-paper/wa-paper-01.wav",
+     "take": "p0-s9542",
+     "prompt": "unfolding a sheet of letter paper slowly, crisp paper crinkle, close, realistic, no music",
+     "seed": 9542,
+     "startSec": 3.291,
+     "durationSec": 1.011,
+     "clap": 0.029,
+     "snrDb": 52.8,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "wa-paper/wa-paper-02.wav",
+     "take": "p1-s9541",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9541,
+     "startSec": 2.7,
+     "durationSec": 0.658,
+     "clap": -0.025,
+     "snrDb": 67.1,
+     "loudnessLUFS": -21.8
+    },
+    {
+     "file": "wa-paper/wa-paper-03.wav",
+     "take": "p1-s9541",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9541,
+     "startSec": 5.292,
+     "durationSec": 0.956,
+     "clap": -0.046,
+     "snrDb": 68.5,
+     "loudnessLUFS": -17.6
+    },
+    {
+     "file": "wa-paper/wa-paper-04.wav",
+     "take": "p1-s9543",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9543,
+     "startSec": 5.154,
+     "durationSec": 1.394,
+     "clap": -0.055,
+     "snrDb": 69.3,
+     "loudnessLUFS": -21.3
+    },
+    {
+     "file": "wa-paper/wa-paper-05.wav",
+     "take": "p1-s9542",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9542,
+     "startSec": 2.531,
+     "durationSec": 0.583,
+     "clap": -0.064,
+     "snrDb": 72.3,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "wa-paper/wa-paper-06.wav",
+     "take": "p1-s9541",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9541,
+     "startSec": 1.322,
+     "durationSec": 0.634,
+     "clap": -0.091,
+     "snrDb": 64.2,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "wa-paper/wa-paper-07.wav",
+     "take": "p1-s9542",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9542,
+     "startSec": 3.606,
+     "durationSec": 0.559,
+     "clap": -0.103,
+     "snrDb": 67.4,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "wa-paper/wa-paper-08.wav",
+     "take": "p1-s9543",
+     "prompt": "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music",
+     "seed": 9543,
+     "startSec": 3.746,
+     "durationSec": 0.634,
+     "clap": -0.147,
+     "snrDb": 68.7,
+     "loudnessLUFS": -20.1
+    }
+   ]
+  },
+  {
+   "id": "wa-chain",
+   "kind": "sfx",
+   "files": [
+    "wa-chain/wa-chain-01.wav",
+    "wa-chain/wa-chain-02.wav",
+    "wa-chain/wa-chain-03.wav",
+    "wa-chain/wa-chain-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "basement",
+    "bulb",
+    "chain"
+   ],
+   "durationSec": 1.688,
+   "prompt": [
+    "a bare light bulb pull chain swinging and ticking against a bulb in a basement, faint electrical hum, realistic, no music",
+    "a basement light switching on with a click and a faint buzz, metal chain tapping, realistic, no music"
+   ],
+   "seed": [
+    9551,
+    9551,
+    9552,
+    9552
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-chain/wa-chain-01.wav",
+     "take": "p0-s9551",
+     "prompt": "a bare light bulb pull chain swinging and ticking against a bulb in a basement, faint electrical hum, realistic, no music",
+     "seed": 9551,
+     "startSec": 8.382,
+     "durationSec": 1.564,
+     "clap": 0.103,
+     "snrDb": 24.6,
+     "loudnessLUFS": -29.1
+    },
+    {
+     "file": "wa-chain/wa-chain-02.wav",
+     "take": "p0-s9551",
+     "prompt": "a bare light bulb pull chain swinging and ticking against a bulb in a basement, faint electrical hum, realistic, no music",
+     "seed": 9551,
+     "startSec": 3.962,
+     "durationSec": 1.843,
+     "clap": 0.058,
+     "snrDb": 22.3,
+     "loudnessLUFS": -29.7
+    },
+    {
+     "file": "wa-chain/wa-chain-03.wav",
+     "take": "p0-s9552",
+     "prompt": "a bare light bulb pull chain swinging and ticking against a bulb in a basement, faint electrical hum, realistic, no music",
+     "seed": 9552,
+     "startSec": 0.012,
+     "durationSec": 1.811,
+     "clap": -0.004,
+     "snrDb": 29.6,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "wa-chain/wa-chain-04.wav",
+     "take": "p0-s9552",
+     "prompt": "a bare light bulb pull chain swinging and ticking against a bulb in a basement, faint electrical hum, realistic, no music",
+     "seed": 9552,
+     "startSec": 4.746,
+     "durationSec": 1.541,
+     "clap": -0.054,
+     "snrDb": 24.2,
+     "loudnessLUFS": -24.9
+    }
+   ]
+  },
+  {
+   "id": "wa-bin",
+   "kind": "sfx",
+   "files": [
+    "wa-bin/wa-bin-01.wav",
+    "wa-bin/wa-bin-02.wav",
+    "wa-bin/wa-bin-03.wav",
+    "wa-bin/wa-bin-04.wav",
+    "wa-bin/wa-bin-05.wav",
+    "wa-bin/wa-bin-06.wav",
+    "wa-bin/wa-bin-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bin",
+    "lid",
+    "kitchen"
+   ],
+   "durationSec": 0.86,
+   "prompt": [
+    "a kitchen pedal bin lid snapping shut, plastic and metal clack, realistic, no music",
+    "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music"
+   ],
+   "seed": [
+    9561,
+    9561,
+    9563,
+    9561,
+    9563,
+    9562,
+    9562
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wa-bin/wa-bin-01.wav",
+     "take": "p1-s9561",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9561,
+     "startSec": 3.684,
+     "durationSec": 0.623,
+     "clap": 0.003,
+     "snrDb": 76.2,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "wa-bin/wa-bin-02.wav",
+     "take": "p1-s9561",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9561,
+     "startSec": 7.228,
+     "durationSec": 0.588,
+     "clap": 0.002,
+     "snrDb": 74.5,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "wa-bin/wa-bin-03.wav",
+     "take": "p1-s9563",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9563,
+     "startSec": 1.941,
+     "durationSec": 0.86,
+     "clap": -0.044,
+     "snrDb": 68.1,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "wa-bin/wa-bin-04.wav",
+     "take": "p1-s9561",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9561,
+     "startSec": 5.509,
+     "durationSec": 0.592,
+     "clap": -0.051,
+     "snrDb": 65.8,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "wa-bin/wa-bin-05.wav",
+     "take": "p1-s9563",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9563,
+     "startSec": 3.976,
+     "durationSec": 1.106,
+     "clap": -0.061,
+     "snrDb": 67.9,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "wa-bin/wa-bin-06.wav",
+     "take": "p1-s9562",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9562,
+     "startSec": 6.634,
+     "durationSec": 1.119,
+     "clap": -0.075,
+     "snrDb": 65.1,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "wa-bin/wa-bin-07.wav",
+     "take": "p1-s9562",
+     "prompt": "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music",
+     "seed": 9562,
+     "startSec": 3.243,
+     "durationSec": 1.241,
+     "clap": -0.085,
+     "snrDb": 62.3,
+     "loudnessLUFS": -23.4
+    }
+   ]
   }
  ]
 }
