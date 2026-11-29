@@ -532,7 +532,7 @@ export function mailbox3(K, sh, S, o = {}) {
   }
   // the opening (dark) + the door, hinged at its bottom edge
   const th = clamp(open) * 1.8, dPt = (p) => [mx + p[0], my + p[1] * Math.cos(th), z0 - p[1] * Math.sin(th)];
-  if (!inside) { const oq = P3(K, prof.map((p) => at(p, z0 + 0.002))); if (oq && open > 0.01) { s += shape(oq, "#0c0b14", { line: false }); if (env) { const ep = P3(K, [at([-0.07, 0.015], z0 + 0.06), at([0.07, 0.015], z0 + 0.06), at([0.065, 0.025], z0 + 0.05), at([-0.065, 0.025], z0 + 0.05)]); if (ep) s += poly(ep, sh.f(WA.paper, [0, 0.3, -1], at([0, 0], z0)), { seed: seed + 50, w: 1.6 }); } } }
+  if (!inside) { const oq = P3(K, prof.map((p) => at(p, z0 + 0.002))); if (oq && open > 0.01) { s += shape(oq, "#0c0b14", { line: false }); if (env) { const ep = P3(K, [at([-0.072, 0.05], z0 + 0.004), at([0.072, 0.05], z0 + 0.004), at([0.068, 0.012], z0 + 0.2), at([-0.068, 0.012], z0 + 0.2)]); if (ep) s += poly(ep, mix(sh.f(WA.paper, [0, 0.3, -1], at([0, 0], z0)), "#fff3cc", 0.55), { seed: seed + 50, w: 1.8 }) + ink3(K, [at([-0.04, 0.045], z0 + 0.03), at([0.03, 0.04], z0 + 0.034)], { w: 1.8, col: "#5a4a6a", op: 0.8 }) + ink3(K, [at([-0.04, 0.04], z0 + 0.06), at([0.045, 0.034], z0 + 0.064)], { w: 1.8, col: "#5a4a6a", op: 0.8 }); } } }
   const dp = prof.map(dPt), dn = vnorm([0, Math.sin(th), -Math.cos(th)]);
   if (!inside || open > 0.05) { const vis = vdot(dn, vsub(K.C, cen(dp))) > 0; s += face3(K, dp, sh.f(vis ? blk : "#3a3846", vis ? dn : dn.map((v) => -v), cen(dp)), { seed: seed + 60, w: 2.4 }); const tab = P3(K, [dPt([-0.015, 0.2]), dPt([0.015, 0.2]), dPt([0.015, 0.24]), dPt([-0.015, 0.24])]); if (tab) s += poly(tab, sh.f("#6a6878", dn, cen(dp)), { seed: seed + 61, w: 1.4 }); }
   if (inside && env) { const e = R.decal(K, [mx, my + 0.003, z0 + 0.1], [-1, 0, 0], [0, 0, -1], 0.00024, () => envelope({ side: "front", seed: 8800, light: 0.6 }), { minZ: 0.03 }); if (e) s += e.svg; }
@@ -585,7 +585,7 @@ export function car3(K, sh, S, kind, pos, yaw, o = {}) {
   // are real drums (drawn from every side, their bottoms show under the bumper from behind); wheels turn with o.roll
   // (radians; default: distance along the heading, so a moving car's spokes turn by themselves)
   const belt = C_.win[0][1] - 0.03, hwAt = (v) => (v > belt ? hw * (C_.tumble ?? 0.86) : hw), roll = o.roll ?? (pos[0] * A[0] + pos[2] * A[2]) / wr;
-  for (const sd of [-1, 1]) for (const wu of C_.wheels) { const wc = L(wu, wr, sd * (hw - 0.13)), ci = P3(K, circ3(vadd(wc, Sd, -sd * 0.12), A, [0, 1, 0], wr, 18)), co = P3(K, circ3(vadd(wc, Sd, sd * 0.13), A, [0, 1, 0], wr, 18)); if (ci && co) items.push([toCam(K, wc)[2] + 0.4, poly(hull2(ci.concat(co)), "#17151e", { seed: seed + 90 + wu * 10 + sd, w: 2.2 })]); }
+  for (const sd of [-1, 1]) for (const wu of C_.wheels) { const wc = L(wu, wr, sd * (hw - 0.13)), ci = P3(K, circ3(vadd(wc, Sd, -sd * 0.12), A, [0, 1, 0], wr, 18)), co = P3(K, circ3(vadd(wc, Sd, sd * 0.13), A, [0, 1, 0], wr, 18)); if (ci && co) items.push([1e6, poly(hull2(ci.concat(co)), "#17151e", { seed: seed + 90 + wu * 10 + sd, w: 2.2 })]); }
   // ground shadow
   const sq = P3(K, [L(-0.1, 0.01, -hw - 0.15), L(len + 0.1, 0.01, -hw - 0.15), L(len + 0.1, 0.01, hw + 0.15), L(-0.1, 0.01, hw + 0.15)]); let shd = sq ? `<path d="${pth(sq)}Z" fill="#0a0a22" opacity="${sh.day ? 0.35 : 0.5}" style="mix-blend-mode:multiply"/>` : "";
   const pc = [len / 2, 0.9];
@@ -611,7 +611,7 @@ export function car3(K, sh, S, kind, pos, yaw, o = {}) {
     for (const wu of C_.wheels) { const ar = P3(K, circ3(L(wu, wr, so), A, [0, 1, 0], wr * 1.18, 18)); if (ar) f += shape(ar, "#141220", { line: false }); }
     const sw = sd * (hwAt(9) + 0.004), wq = P3(K, C_.win.map(([u, v]) => L(u, v, sw))); if (wq) { f += poly(wq, glassC, { seed: seed + 64, w: 2.2 }); if (sh.day) { const st = P3(K, [L(C_.win[0][0] + 0.4, C_.win[1][1] - 0.02, so), L(C_.win[0][0] + 0.75, C_.win[1][1] - 0.02, so), L(C_.win[0][0] + 0.45, C_.win[0][1] + 0.02, so), L(C_.win[0][0] + 0.1, C_.win[0][1] + 0.02, so)]); if (st) f += `<path d="${pth(st)}Z" fill="#ffffff" opacity="0.4"/>`; } }
     for (const pu of C_.pillars) f += ink3(K, [L(pu, C_.win[0][1], so), L(pu + 0.05, C_.win[1][1] + 0.02, so)], { w: clamp(px * 0.07, 2, 14), col: sh.f(kind === "old" ? col : "#24222c", nr, cen(P)) });
-    if (o.kids && kind === "suv") for (const [ku, kh] of [[0.75, 0.0], [1.6, 0.06], [2.4, -0.03]]) { const hc = L(ku, C_.win[0][1] + 0.26 + kh, sd * (hw - 0.45)), hq = proj(K, hc), c = toCam(K, hc); if (hq && c[2] > 0.5) { const r = 0.11 * K.f3 / c[2]; f += shape(ell(hq[0], hq[1], r, r * 1.1, 10), "#2a1b17", { seed: seed + ku * 10, w: 1.6 }); } }
+    if (o.kids && kind === "suv" && !(vdot(A, vsub(K.C, L(0, 1, 0))) < 0)) for (const [ku, kh] of [[0.75, 0.0], [1.6, 0.06], [2.4, -0.03]]) { const hc = L(ku, C_.win[0][1] + 0.26 + kh, sd * (hw - 0.45)), hq = proj(K, hc), c = toCam(K, hc); if (hq && c[2] > 0.5) { const r = 0.11 * K.f3 / c[2]; f += shape(ell(hq[0], hq[1], r, r * 1.1, 10), "#2a1b17", { seed: seed + ku * 10, w: 1.6 }); } }
     if (px > 20) { for (const du of (kind === "van" ? [3.95] : kind === "old" ? [2.3, 3.4] : [1.3, 2.25, 3.35])) f += ink3(K, [L(du, 0.5, so), L(du + 0.05, C_.win[0][1], so)], { w: 1.4, col: mix(sh.f(col, nr, cen(P)), "#000000", 0.4) }); f += ink3(K, [L(0.25, 0.98, so), L(len - 0.4, 0.98, so)], { w: 1.2, col: mix(sh.f(col, nr, cen(P)), "#ffffff", 0.3), op: 0.8 }); }
     for (const wu of C_.wheels) { const wc = L(wu, wr, sd * (hw + 0.03)), tq = P3(K, circ3(wc, A, [0, 1, 0], wr, 20)), hq = P3(K, circ3(vadd(wc, nr, 0.01), A, [0, 1, 0], wr * 0.55, 14)); if (tq) f += shape(tq, "#1b1922", { seed: seed + 70 + wu, w: 2.4 }); if (hq) f += shape(hq, sh.f(kind === "old" ? "#c9ccd8" : "#9a9cae", nr, wc), { seed: seed + 72 + wu, w: 1.8 });
       const sp = (a, r) => vadd(vadd(vadd(wc, nr, 0.015), A, Math.cos(a) * r), [0, Math.sin(a) * r, 0]);
@@ -634,12 +634,12 @@ export function ladder3(K, sh, S, foot, top, o = {}) {
 }
 // the yard sale sign: white post + arm, the red-white panel hanging from two hooks (NO text)
 export function sign3(K, sh, S, pos, o = {}) {
-  const [x, y, z] = pos; let s = box(K, sh, [x - 0.045, y, z - 0.045], [x + 0.045, y + 1.5, z + 0.045], "#f4f2ec", 8500, { w: 2.2 }) + box(K, sh, [x - 0.04, y + 1.38, z - 0.04], [x + 0.95, y + 1.46, z + 0.04], "#f4f2ec", 8501, { w: 2 });
-  const sw = 0.03 * Math.sin((o.t || 0) * 1.3), cx = x + 0.5;
-  for (const dx of [-0.3, 0.3]) s += line3(K, [cx + dx, y + 1.38, z], [cx + dx, y + 1.2, z + sw], { w: 1.6, col: "#4a4a56" });
-  const d = R.decal(K, [cx, y + 0.94, z - 0.01 + sw], [1, 0, 0], [0, -1, 0], 0.00092, () => saleSign({}), { nr: [0, 0, -1] }); if (d) s += d.svg;
-  const d2 = R.decal(K, [cx, y + 0.94, z + 0.01 + sw], [-1, 0, 0], [0, -1, 0], 0.00092, () => saleSign({ seed: 8090 }), { nr: [0, 0, 1] }); if (d2) s += d2.svg;
-  S.add([cx, y + 1, z], s, -0.05);
+  const sc = o.scale || 1, [x, y, z] = pos; let s = box(K, sh, [x - 0.045 * sc, y, z - 0.045 * sc], [x + 0.045 * sc, y + 1.5 * sc, z + 0.045 * sc], "#f4f2ec", 8500, { w: 2.2 }) + box(K, sh, [x - 0.04 * sc, y + 1.38 * sc, z - 0.04 * sc], [x + 0.95 * sc, y + 1.46 * sc, z + 0.04 * sc], "#f4f2ec", 8501, { w: 2 });   // o.scale (Sol r2 2): a bigger planted sign for far views
+  const sw = 0.03 * Math.sin((o.t || 0) * 1.3), cx = x + 0.5 * sc;
+  for (const dx of [-0.3, 0.3]) s += line3(K, [cx + dx * sc, y + 1.38 * sc, z], [cx + dx * sc, y + 1.2 * sc, z + sw], { w: 1.6, col: "#4a4a56" });
+  const d = R.decal(K, [cx, y + 0.94 * sc, z - 0.01 * sc + sw], [1, 0, 0], [0, -1, 0], 0.00092 * sc, () => saleSign({}), { nr: [0, 0, -1] }); if (d) s += d.svg;
+  const d2 = R.decal(K, [cx, y + 0.94 * sc, z + 0.01 * sc + sw], [-1, 0, 0], [0, -1, 0], 0.00092 * sc, () => saleSign({ seed: 8090 }), { nr: [0, 0, 1] }); if (d2) s += d2.svg;
+  S.add([cx, y + sc, z], s, -0.05);
 }
 // wheeled bins at the kerb (blue recycling, green trash); lid ajar
 function bins3(K, sh, S, pos) { const [x, y, z] = pos; for (const [dx, c, lc] of [[0, "#3c62b2", "#2d4c92"], [0.75, "#3f5e42", "#2f4a34"]]) { let s = box(K, sh, [x + dx - 0.3, y + 0.05, z - 0.36], [x + dx + 0.3, y + 1.0, z + 0.36], c, 8600 + dx * 10, { w: 2.4 }); s += obox(K, sh, [x + dx - 0.33, y + 1.0, z + 0.38], [0.66, 0, 0], [0, 0.05, 0], [0, 0.08, -0.8], lc, 8610 + dx * 10, { w: 2 }); for (const sd of [-0.22, 0.22]) { const q = P3(K, circ3([x + dx + sd, y + 0.1, z + 0.37], [0, 1, 0], [1, 0, 0], 0.1, 10)); if (q) s += shape(q, "#18161e", { line: false }); } S.add([x + dx, y + 0.5, z], s, 0); } }
@@ -883,7 +883,7 @@ export function street3(K, t, o = {}) {
   if (o.car2) car3(K, sh, S, "old", o.car2.pos, o.car2.yaw, { col: o.car2.col || "#3f6a5a", tail: o.car2.tail });
   car3(K, sh, S, "old", [21.5, 0, -2.4], 0, { col: "#4a5a7a" });   // a neighbour's car parked across
   car3(K, sh, S, "suv", [-20.5, 0, 2.35], PI, { col: "#9a9ca8" });
-  if (o.sign) sign3(K, sh, S, WST.sign, { t });
+  if (o.sign) sign3(K, sh, S, WST.sign, { t, scale: o.signScale });
   if (o.reno) {
     car3(K, sh, S, "van", WST.van, 0, {});
     ladder3(K, sh, S, [3.4, 0.76, 12.25], [3.4, 6.2, 12.93], { wallN: [0, 0, -1] }); ladder3(K, sh, S, [-5.6, 0.16, 7.0], [-4.86, 5.6, 7.3], { wallN: [-1, 0, 0], w: 0.44 });
@@ -895,7 +895,7 @@ export function street3(K, t, o = {}) {
     for (const [k, p] of [[3.0, 0.75, 11.9], [3.25, 0.75, 11.75], [-6.2, 0.16, 5.95], [-6.45, 0.16, 6.15], [1.1, 0.16, 7.2]].entries()) S.card(card(K, p, 0.0012, () => paintCan({ col: ["#7f9e8e", "#f4f1e8", "#5a6a8a", "#c9a46a", "#7f9e8e"][k], seed: 8050 + k * 7, lid: k % 2 })), -0.02);
     const dc = R.decal(K, [1.2, 0.756, 11.7], [1, 0, 0], [0, 0, -1], 0.004, () => shape(pp(-260, -150, 240, -170, 270, 140, -250, 160), sh.f("#e9e2d2", [0, 1, 0], [1, 1, 11.7]), { seed: 8090, jit: 14, w: 3 }) + dots(-240, -140, 480, 280, 30, { seed: 8091, col: "#7f9e8e", r0: 6 })); if (dc) S.add([1.2, 0.76, 11.7], dc.svg, 0.2);
   }
-  bins3(K, sh, S, WST.bins);
+  if (o.bins !== false) bins3(K, sh, S, WST.bins);
   if (o.bikes ?? (!woods && mode === "day")) { S.card(card(K, [-0.9, 0.16, 10.25], 0.0019, () => bikeCard({ col: "#d83a3a" })), 0); S.card(card(K, [-5.2, 0.16, 8.6], 0.0016, () => bikeCard({ col: "#3a7ad8", seed: 8065 }), { flip: -1 }), 0); }
   S.card(card(K, [-4.86, 0.16, 15.5], 0.0018, () => hoseReel({})), 0);
   if (!o.noHouse) { const hose = []; for (let k = 0; k <= 14; k++) { const u = k / 14; hose.push([lerp(-4.9, -4.1, u) + 0.35 * Math.sin(u * 9), 0.175, lerp(15.2, 9.5, u) + 0.2 * Math.cos(u * 7)]); } S.add([-4.5, 0.2, 11], ink3(K, hose, { w: clamp(pxAt(K, [-4.5, 0, 11]) * 0.035, 1.5, 9), col: sh.f("#3f8a4a", [0, 1, 0], [-4.5, 0, 11]), taper: 0.02 }), 0); }
@@ -989,7 +989,7 @@ export function envelope(o = {}) {
   s += shape(perf, "#f6f2ea", { seed: seed + 10, w: 2, jit: 1.4 });
   for (let k = 0; k < 6; k++) s += poly(pp(sx - 26, sy - 34 + k * 12, sx + 26, sy - 34 + k * 12, sx + 26, sy - 28 + k * 12, sx - 26, sy - 28 + k * 12), k % 2 ? "#f6f2ea" : "#c8302c", { seed: seed + 11 + k, w: 1, line: false });
   s += poly(pp(sx - 26, sy - 34, sx - 2, sy - 34, sx - 2, sy - 10, sx - 26, sy - 10), "#2f4a9a", { seed: seed + 18, w: 1.2 }) + dots(sx - 24, sy - 32, 20, 20, 6, { seed: seed + 19, col: "#ffffff", r0: 1.6, op: 1 });
-  s += shape(ell(sx - 70, sy + 6, 42, 42, 18), "none", { seed: seed + 20, w: 3, col: "#3a3a5a" }) + shape(ell(sx - 70, sy + 6, 28, 28, 14), "none", { seed: seed + 21, w: 2, col: "#3a3a5a" });
+  if (o.postmark !== false) s += shape(ell(sx - 70, sy + 6, 42, 42, 18), "none", { seed: seed + 20, w: 3, col: "#3a3a5a" }) + shape(ell(sx - 70, sy + 6, 28, 28, 14), "none", { seed: seed + 21, w: 2, col: "#3a3a5a" });
   for (let k = 0; k < 5; k++) { const y = sy - 20 + k * 11, pts = []; for (let x = sx - 30; x < sx + 60; x += 8) pts.push([x, y + 4 * Math.sin(x * 0.12 + k)]); s += ink(pts, { w: 2.2, col: "#3a3a5a", op: 0.8, seed: seed + 22 + k }); }
   // return address (small), then the address growing under the pen
   s += scribbleStrokes(-hw + 36, -hh + 46, 150, seed + 40, { size: 0.55 }).map((st, i) => ink(st, { w: 2, col: WA.inkW, seed: seed + 41 + i, taper: 0.15 })).join("") + scribbleStrokes(-hw + 36, -hh + 70, 120, seed + 50, { size: 0.55 }).map((st, i) => ink(st, { w: 2, col: WA.inkW, seed: seed + 51 + i, taper: 0.15 })).join("");
@@ -1158,7 +1158,7 @@ export function derekHand(o = {}) { if (o.grip) return derekGrip(o); const { cur
 // a blue nitrile-gloved hand (lab): o.swab = holding a swab, o.sleeve (px, long = the coat sleeve runs out of frame),
 // o.atTip (origin moved to the swab tip, so a card placed on a world point puts the tip exactly there)
 export function labHand(o = {}) {
-  const { seed = 9200, swab = true, curl = 0.35, thumb = 1, sleeve = 380 } = o; let s = tube(pp(0, 30, 6 + sleeve * 0.04, sleeve), [100, 118 + sleeve * 0.02], "#f4f4f8", { seed: seed + 1, w: 3.4 }) + ink(pp(-50, 60, 50, 60), { w: 3, col: "#c9c9d8" }) + (sleeve > 500 ? ink(pp(-56, 330, 0, 340, 62, 328), { w: 2.4, col: "#c9c9d8" }) : "");
+  const { seed = 9200, swab = true, curl = 0.35, thumb = 1, sleeve = 380 } = o; let s = tube(sleeve > 500 ? pp(0, 30, 16, 230, 70, 420, 150, 620) : pp(0, 30, 6 + sleeve * 0.04, sleeve), sleeve > 500 ? [96, 108, 128, 150] : [100, 118 + sleeve * 0.02], "#f4f4f8", { seed: seed + 1, w: 3.4 }) + ink(pp(-50, 60, 50, 60), { w: 3, col: "#c9c9d8" }) + (sleeve > 500 ? ink(pp(-56, 160, 0, 170, 62, 158), { w: 2.4, col: "#c9c9d8" }) : "");
   s += `<g style="filter:saturate(1)">${hand({ skin: "#3f7fd0", curl, seed, thumb })}</g>`.replace(new RegExp(PAL.red, "g"), "#2f5fa8") + ink(pp(-40 * thumb, -60, -10 * thumb, -150, 30 * thumb, -190), { w: 7, col: "#9fd0ff", op: 0.8, taper: 0.3 }) + ink(pp(-60, 20, 50, 16), { w: 4, col: "#9fd0ff", op: 0.6 });
   if (swab) s += tube(pp(-20 * thumb, -150, -140 * thumb, -430), [10, 8], "#f6f2e8", { seed: seed + 3, w: 2 }) + shape(ell(-150 * thumb, -458, 20, 34, 10), "#ffffff", { seed: seed + 4, w: 2.4 }) + ticks(-170 * thumb, -490, 40, 60, 8, { seed: seed + 5, len: 8, col: "#c9c9d8", op: 0.8 });
   if (o.atTip && swab) return `<g transform="translate(${n(150 * thumb)} 458)">${s}</g>`;   // (0,0) = the swab tip
@@ -1396,7 +1396,7 @@ export function bedroom3w(K, t = 0, o = {}) {
   { const c = R.decal(K, [0, B.Y - 0.004, 2.2], [1, 0, 0], [0, 0, -1], 0.0011, () => { let m = shape(ell(0, 0, 200, 200, 30), "#f0ebe0", { seed: 30450, w: 3 }); for (let k = 0; k < 16; k++) { const a = k / 16 * 2 * PI; m += shape(ell(Math.cos(a) * 150, Math.sin(a) * 150, 30, 18, 8), "#ddd6c6", { seed: 30451 + k, w: 1.4 }); } return m + shape(ell(0, 0, 80, 80, 16), "#e6e0d2", { seed: 30470, w: 2.4 }) + shape(ell(0, 0, 26, 26, 10), "#b98a3a", { seed: 30471, w: 2 }); }); if (c) s += c.svg; }
   s += ink3(K, [[0.15, B.Y - 0.003, 2.0], [0.4, B.Y - 0.003, 1.7], [0.45, B.Y - 0.003, 1.3], [0.8, B.Y - 0.003, 1.05]], { w: 2, col: PAL.red, op: 0.6 });
   // floor props: the letter in the moonlight, a folded drop cloth + paint can + stepladder in the corner, a putty knife
-  if (o.letter ?? !lit) { const c = R.decal(K, B.letter, [Math.cos(0.35), 0, Math.sin(0.35)], [Math.sin(0.35), 0, -Math.cos(0.35)], 0.0007, () => letterSheet({ seed: 8900, cold: dusk ? 0.25 : 0.35, fold: 0.25 })); if (c) S.add(B.letter, c.svg, 0.5); }
+  if (o.letter ?? !lit) { const c = R.decal(K, o.letterAt || B.letter, [Math.cos(0.35), 0, Math.sin(0.35)], [Math.sin(0.35), 0, -Math.cos(0.35)], 0.0007, () => letterSheet({ seed: 8900, cold: dusk ? 0.25 : 0.35, fold: 0.25 })); if (c) S.add(B.letter, c.svg, 0.5); }
   S.add([1.8, 0.1, 3.9], dropCloth(K, Ls, { x0: 1.45, x1: 2.3, z0: 3.55, z1: 4.25, y: 0.12, hang: 0.08, seed: 30500, col: "#e3dccb" }), 0);
   cardAt(S, K, [1.55, 0.005, 3.35], 0.0011, () => paintCan({ col: "#8fa89a", seed: 30510, lid: 1 }));
   cardAt(S, K, [2.05, 0.005, 3.1], 0.0011, () => paintCan({ col: "#f4f1e8", seed: 30520, lid: 0 }));
@@ -1497,7 +1497,7 @@ export function kitchen3(K, t = 0, o = {}) {
   { const c = R.decal(K, FL.P(0.35, 1.25, 0.004), FL.U, [0, -1, 0], 0.0004, () => switchPlate(31650), { nr: FL.n }); if (c) s += c.svg; const d = R.decal(K, FR.P(3.0, 1.1, 0.004), FR.U, [0, -1, 0], 0.00042, () => outletPlate(31660), { nr: FR.n }); if (d) s += d.svg; }
   s += doorInt(K, Ls, FF, 3.3, 0.85, 2.1, { seed: 31700, open: 0.7, beyond: "#100c18" });
   // Derek on the phone, from behind
-  if (o.derek) { const d = o.derek === true ? {} : o.derek; cardAt(S, K, d.pos || KT.derek, CAST_MPP, () => derek({ back: true, phone: d.phone ?? true }), -0.2); }
+  if (o.derek) { const d = o.derek === true ? {} : o.derek; cardAt(S, K, d.pos || KT.derek, CAST_MPP, () => derek({ back: true, phone: d.phone ?? true }), d.rot ?? -0.2); }
   // Sol r1 51: the police light comes in THROUGH the side window: each colour is the window's 4 panes projected from the
   // sweeping lightbar outside onto the right wall, back wall, floor and ceiling, drawn under the furniture + Derek so
   // the cabinets, table and his body break it. o.policeBands = the old flat wedges on top (kept for old boards)
@@ -1679,7 +1679,7 @@ export function woodsKitchen3(K, t = 0, o = {}) {
   S.add([tb[0], 1.8, tb[2]], tube3(K, [[tb[0], 2.6, tb[2]], [tb[0], 1.95, tb[2]]], [0.006, 0.006], "#3a2a20", { seed: 34450 }) + (card(K, [tb[0], 1.78, tb[2]], 0.0008, () => shape(pp(-240, 0, 240, 0, 140, -170, -140, -170), "#d9822e", { seed: 34451, w: 3.4 }) + [-120, -40, 40, 120].map((x, k) => ink(pp(x * 0.6, -170, x, 0), { w: 3, col: "#8a4a1a", seed: 34452 + k })).join("") + shape(ell(0, 0, 240, 26, 16), "#fff0b0", { seed: 34456, w: 2 }) + glint(0, 8, 60, "#ffffff"))?.svg || ""), -0.4);
   // the pedal bin: cream enamel, chrome pedal; the lid hinged at the back, opens to o.lid; o.letterIn drops the letter
   { const [bx, , bz] = WK.bin, r = 0.17, h = 0.48; let b = tube3(K, [[bx, 0, bz], [bx, h, bz]], [r, r * 1.02], R.tone(Ls, "#f2ead6", [bx - r, 0.3, bz - r], vnorm([-1, 0, -1])), { seed: 34500, w: 3 }); b += ink3(K, [[bx - r, h * 0.82, bz], [bx + r, h * 0.82, bz]].map((p, k) => p), { w: 1 }) ;
-    const pd = P3(K, [[bx - 0.08, 0.03, bz - r - 0.09], [bx + 0.08, 0.03, bz - r - 0.09], [bx + 0.08, 0.05, bz - r], [bx - 0.08, 0.05, bz - r]]); if (pd) b += poly(pd, "#c9ccd8", { w: 1.8 });
+    const pd = P3(K, [[bx - 0.08, 0.03, bz - r - 0.1], [bx + 0.08, 0.03, bz - r - 0.1], [bx + 0.08, 0.055, bz - r + 0.01], [bx - 0.08, 0.055, bz - r + 0.01]]); if (pd) b += poly(pd, "#c9ccd8", { w: 1.8 }) + tube3(K, [[bx, 0.16, bz - r + 0.005], [bx, 0.07, bz - r - 0.05]], [0.012, 0.012], "#b4b8c8", { seed: 34505 }) + ink3(K, [[bx - 0.09, 0.062, bz - r - 0.005], [bx + 0.09, 0.062, bz - r - 0.005]], { w: 3, col: "#8a8ea0" });
     const opened = lid > 0.02; if (opened) { const q = P3(K, circ3([bx, h, bz], [1, 0, 0], [0, 0, 1], r * 0.96, 16)); if (q) b += shape(q, "#1a1218", { w: 2 }); }
     // Sol r1 36: the lid is a thick enamel disc on a chrome hinge at the back rim; it turns about the hinge pin in one arc
     // (underside darker as it opens, its edge band always drawn, so it never thins out to nothing edge-on)
@@ -1691,7 +1691,7 @@ export function woodsKitchen3(K, t = 0, o = {}) {
       b += poly(hull(lq.concat(hq)), R.tone(Ls, "#d9cfb6", [bx, h, bz], vnorm([0, 0.3, -1])), { w: 2.4 });   // the edge band
       b += seeTop ? shape(hq, R.tone(Ls, "#f2ead6", [bx, h + 0.1, bz], upN), { w: 2.4 }) + (lid < 0.3 ? glint(...(proj(K, rot(bx - r * 0.4, h + 0.03, bz - r * 0.4)) || [-99, -99]), 12, "#ffffff") : "") : shape(lq, R.tone(Ls, "#a8a08a", [bx, h, bz], vscale(upN, -1)), { w: 2.4 }) + (lq.length ? "" : ""); }
     b += tube3(K, [[bx - 0.045, hinge[1], hinge[2]], [bx + 0.045, hinge[1], hinge[2]]], [0.008, 0.008], "#e0e2ea", { seed: 34506, w: 1.6 });   // the hinge pin
-    if (o.letterIn != null) { const u = clamp(o.letterIn), p = [bx + 0.02, h + 0.4 * (1 - u) - 0.1 * u, bz - 0.02], c = card(K, p, 0.00035, () => envelope({ seed: 8820, light: 0.4, write: 1 }), { r: 30 * (1 - u) }); if (c && u < 0.98) b += c.svg; }
+    if (o.letterIn != null) { const u = clamp(o.letterIn), p = [bx + 0.02, h + 0.4 * (1 - u) - 0.1 * u, bz - 0.02], c = card(K, p, 0.00035, () => envelope({ seed: 8820, light: 0.4, write: 1 }), { r: 30 * (1 - u) }); if (c && u < 0.8) b += c.svg; }
     S.add([bx, 0.3, bz], b, 0); }
   cardAt(S, K, [-0.6, 0.94, 4.2], 0.0006, () => shape(pp(-120, 0, 120, 0, 130, -60, -130, -60), "#e9e2d2", { seed: 34520, w: 2.4 }) + [-80, -20, 40, 100].map((x, k) => shape(ell(x, -80, 40, 40, 10), ["#d84a3a", "#e9a83e", "#7fa84a", "#d84a3a"][k], { seed: 34521 + k, w: 2 })).join(""), -0.05);
   s += S.out();
@@ -1916,7 +1916,7 @@ export function watcherPOV(K, t = 0, o = {}) {
   const seed = o.seed || 8800, press = o.press || 0, tear = o.tear || 0; let [nx, ny, lift] = nibAt({ write, seed });
   if (press > 0 || tear > 0) { const tp = tearAt(seed), e = ease(clamp(Math.max(press, tear) * 1.6)); nx = lerp(nx, tp[0], e); ny = lerp(ny, tp[1], e); lift = Math.max(lift, 0.45 * Math.sin(PI * e)); }
   const dent = clamp((press - 0.35) / 0.65) + (tear > 0 ? 1 : 0);
-  { const c = R.decal(K, P0, Ur, V, mpp, () => envelope({ write, light, blot: o.blot || 0, tear, press: clamp(dent), seed }), { minZ: 0.15 }); if (c) s += c.svg; }
+  { const c = R.decal(K, P0, Ur, V, mpp, () => envelope({ write, light, blot: o.blot || 0, tear, press: clamp(dent), seed, postmark: false }), { minZ: 0.15 }); if (c) s += c.svg; }
   const np = at(nx, ny, -90 * lift + 5 * clamp(dent));   // Nn points down into the table: lift = -d
   { const c = card(K, np, mpp * 0.95, () => glovePen({ light, press, lift, shadow: true, t }), { minZ: 0.15, r: -6 * lift }); if (c) s += c.svg; }
   return leave(s);
