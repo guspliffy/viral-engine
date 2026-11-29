@@ -493,13 +493,13 @@ export function boy(c, st = {}, t = 0) {
   for (const k of ["tee", "teeS", "sole"]) C[k] = mix(C[k], BOY[k], 0.45);
   const p = P(c, st.X ?? 0, st.Y ?? 0, Z), k = p.s / 100, S = st.size ?? 1, v = clamp(st.view ?? 1), front = v >= 0.5, d = (st.dir ?? 1) < 0 ? -1 : 1, sx = Math.max(0.62, Math.abs(Math.cos(v * Math.PI)));
   const bob = (st.run != null || st.walk != null) ? Math.abs(Math.cos((st.run ?? st.walk) * Math.PI * 2)) * (st.run != null ? 3 : 1.2) * (1 - clamp(st.stop || 0)) : 0;
-  const body = boyBody(C, st, t, front, d), hd = boyHead(C, st, front, d, t), tilt = (st.tilt || 0) + body.lean * 0.6;
-  const HS = st.headK ?? 1.28, HU = (st.hunch || 0) + (st.run != null ? 2.5 : 0), inner = body.svg + `<g transform="translate(0,${n(body.squat + HU)}) rotate(${n(tilt)} 0 -108) translate(0,-110) scale(${HS}) translate(0,110)">${hd}</g>`;
+  const body = boyBody(C, st, t, front, d), hd = boyHead(C, st, front, d, t), tilt = (st.tilt || 0) - body.lean * 0.35;   // the head rides on the bent torso and lifts a little to look ahead
+  const HS = st.headK ?? 1.28, HU = (st.hunch || 0) + (st.run != null ? 2.5 : 0), inner = body.svg + `<g transform="rotate(${n(body.lean)} 0 ${n(-64 + body.squat)}) translate(0,${n(body.squat)})"><g transform="translate(0,${n(HU)}) rotate(${n(tilt)} 0 -108) translate(0,-110) scale(${HS}) translate(0,110)">${hd}</g></g>`;
   let svg = (st.shadow === false ? "" : shadow(p, 0.26)) + `<g class="ol" transform="${place(p)} translate(0,${n(-bob * k)}) scale(${n(S * sx * 1000) / 1000},${n(S)})">${inner}</g>`;
   // where the three fires sit (screen px): top of the head, each shoulder (his left = screen left in the back view)
   const scr = (lx, ly) => ({ x: p.x + lx * k * S * sx, y: p.y + (ly - bob) * k * S });
-  const hr = (x, y) => { const a = tilt * Math.PI / 180; y = -110 + (y + 110) * HS + HU; x *= HS; const yy = y + 108, xx = x; return scr(xx * Math.cos(a) - yy * Math.sin(a), -108 + body.squat + xx * Math.sin(a) + yy * Math.cos(a)); };
   const bl = (x, y) => { const a = body.lean * Math.PI / 180, yy = y + 64; return scr(x * Math.cos(a) - yy * Math.sin(a), -64 + body.squat + x * Math.sin(a) + yy * Math.cos(a)); };
+  const hr = (x, y) => { const a = tilt * Math.PI / 180; y = -110 + (y + 110) * HS + HU; x *= HS; const yy = y + 108; return bl(x * Math.cos(a) - yy * Math.sin(a), -108 + x * Math.sin(a) + yy * Math.cos(a)); };
   const side = front ? -1 : 1, F = { head: hr(0, -141), l: bl(-13.5 * side, -110), r: bl(13.5 * side, -110) };
   const fires = st.fires || [1, 1, 1], outs = st.out || [0, 0, 0], fk = k * S * (st.fireK ?? 1.35);
   const rim = [[hr(-10.5, -134), hr(0, -141.5), hr(10.5, -134)], [bl(-4 * side, -110), bl(-12.5 * side, -112), bl(-16 * side, -103)], [bl(4 * side, -110), bl(12.5 * side, -112), bl(16 * side, -103)]];
@@ -564,7 +564,7 @@ export function ahma(c, st = {}, t = 0) {
 
 // the girl in red: a bride's red jacket and long skirt (gold trim, cloud hems), long straight black hair over her face,
 // pale cold hands. She hovers a little (no feet ever show), and she is sad, not monstrous.
-const GIRL = { skin: "#dfe8ea", skinS: "#b8c8cc", hair: "#08070c", hairL: "#24222e", red: "#b8141e", redS: "#7a0a12", redL: "#e0303a", gold: "#e8b84a", lip: "#6a1a22" };
+const GIRL = { skin: "#c9d6da", skinS: "#9fb0b6", hair: "#08070c", hairL: "#24222e", red: "#b8141e", redS: "#7a0a12", redL: "#e0303a", gold: "#e8b84a", lip: "#6a1a22" };
 export function girl(c, st = {}, t = 0) {
   const Z = st.Z ?? 4; if (!vis(c, Z)) return { svg: "", face: null };
   const C = {}; for (const k in GIRL) C[k] = mix(T_(GIRL[k]), GIRL[k], 0.35);   // she keeps more of her own colour: the red must burn in any light
@@ -577,14 +577,21 @@ export function girl(c, st = {}, t = 0) {
   g += [-14, -7, 0, 7, 14].map((x, i) => ln(`M${x * 0.62},-90 Q${n(x * 0.85 + sway * 0.3)},-50 ${n(x * 1.02 + sway)},${n(-hov - 2)}`, mix(C.redS, "#000000", 0.35), 0.7)).join("") +
     `<path d="M${n(-23 + sway)},${n(-hov - 9)} Q${n(sway)},${n(-hov - 6)} ${n(23 + sway)},${n(-hov - 9)} L${n(24 + sway)},${n(-hov - 1)} Q${n(sway)},${n(-hov + 2)} ${n(-24 + sway)},${n(-hov - 1)} Z" fill="${mix(C.redS, "#000000", 0.3)}"/>` +
     Array.from({ length: 11 }, (_, i) => { const x = lerp(-21, 21, i / 10) + sway; return `<path d="M${n(x - 1.8)},${n(-hov - 5)} q0.9,-1.8 1.8,0 q0.9,1.8 1.8,0" stroke="${C.gold}" stroke-width="0.55" fill="none"/>`; }).join("") +
-    `<path d="M${n(-23 + sway)},${n(-hov - 9)} Q${n(sway)},${n(-hov - 6)} ${n(23 + sway)},${n(-hov - 9)}" stroke="${C.gold}" stroke-width="0.9" fill="none"/>`;
+    `<path d="M${n(-23 + sway)},${n(-hov - 9)} Q${n(sway)},${n(-hov - 6)} ${n(23 + sway)},${n(-hov - 9)}" stroke="${C.gold}" stroke-width="0.9" fill="none"/>` +
+    // the front panel of the wedding skirt: gold border, three phoenix-tail plumes, a row of gold dots
+    `<path d="M-6.4,-88 L6.4,-88 L${n(8 + sway * 0.9)},${n(-hov - 9.5)} L${n(-8 + sway * 0.9)},${n(-hov - 9.5)} Z" fill="${C.red}" stroke="${C.gold}" stroke-width="0.8"/>` +
+    `<g fill="none" stroke="${C.gold}" stroke-width="0.6" stroke-linecap="round"><path d="M${n(sway * 0.7)},-46 C${n(-4 + sway * 0.7)},-38 ${n(-2 + sway * 0.8)},-28 ${n(-4.4 + sway * 0.8)},-20 M${n(sway * 0.7)},-46 C${n(sway * 0.7)},-36 ${n(1 + sway * 0.8)},-28 ${n(sway * 0.8)},-19 M${n(sway * 0.7)},-46 C${n(4 + sway * 0.7)},-38 ${n(2 + sway * 0.8)},-28 ${n(4.4 + sway * 0.8)},-20"/><path d="M${n(-2 + sway * 0.7)},-50 q2,-3 4,0 q-2,2 -4,0"/></g>` +
+    Array.from({ length: 6 }, (_, i) => `<circle cx="${n(sway * 0.5 + (i % 2 ? 3.4 : -3.4))}" cy="${-82 + i * 5}" r="0.55" fill="${C.gold}"/>`).join("") +
+    // two tassels on gold cords from the sash
+    [-1, 1].map((g2, i) => { const sw4 = Math.sin(t * 1.4 + i) * 1.4; return ln(`M${g2 * 10},-58 Q${n(g2 * 11 + sw4 * 0.5)},-48 ${n(g2 * 11.6 + sw4)},-40`, C.gold, 0.5) + `<circle cx="${n(g2 * 11.6 + sw4)}" cy="-40" r="1.1" fill="${C.gold}"/><path d="M${n(g2 * 11.6 + sw4 - 1.4)},-39.4 L${n(g2 * 11.6 + sw4 * 1.2 - 1.8)},-31 L${n(g2 * 11.6 + sw4 * 1.2 + 1.8)},-31 L${n(g2 * 11.6 + sw4 + 1.4)},-39.4 Z" fill="${mix(C.red, "#e8202a", 0.4)}" ${ik(0.3)}/>`; }).join("");
   const sleeve = (gg, near) => {
     let J = [[gg * 13, -128], [gg * 17, -104], [gg * 15, -82]];
     if (near && rc > 0.02) J = [[gg * 13, -128], [lerp(gg * 17, gg * 26 + d * 6, rc), lerp(-104, -122, rc)], [lerp(gg * 15, gg * 32 + d * 22, rc), lerp(-82, -128, rc)]];
     const h = J[2], e = J[1], ang = Math.atan2(h[1] - e[1], h[0] - e[0]);
     const cuff = `<path d="M${n(h[0] - Math.cos(ang) * 4 - Math.sin(ang) * 9)},${n(h[1] - Math.sin(ang) * 4 + Math.cos(ang) * 9)} L${n(h[0] - Math.cos(ang) * 4 + Math.sin(ang) * 9)},${n(h[1] - Math.sin(ang) * 4 - Math.cos(ang) * 9)} L${n(h[0] + Math.cos(ang) * 5 + Math.sin(ang) * 7)},${n(h[1] + Math.sin(ang) * 5 - Math.cos(ang) * 7)} L${n(h[0] + Math.cos(ang) * 5 - Math.sin(ang) * 7)},${n(h[1] + Math.sin(ang) * 5 + Math.cos(ang) * 7)} Z" fill="${near ? C.red : C.redS}" ${ik()}/>`;
-    const fingers = `<g transform="translate(${n(h[0] + Math.cos(ang) * 5)},${n(h[1] + Math.sin(ang) * 5)}) rotate(${n(ang * 180 / Math.PI)})"><path d="M0,-2.6 L10,-2.1 Q15,-1.7 17,-0.7 Q15,0.4 10,0.6 L6,2 Q2,3 0,2.6 Z" fill="${mix(C.skin, "#7a90a8", 0.3)}" ${ik(0.5)}/><path d="M16,-1.4 L20.5,-0.6 L16,0.1 Z M9.6,0.4 L12.4,1.6 L9.4,1.4 Z" fill="#14101a"/><path d="M5,-1.4 L12,-1 M5,0.4 L10,0.6 M2,-1.8 q1,1.2 0,2.6" stroke="${C.skinS}" stroke-width="0.5" fill="none"/></g>`;
-    return limb(J, 13, near ? C.red : C.redS) + fingers + cuff + `<path d="M${n(lerp(J[0][0], J[1][0], 0.5) - 5)},${n(lerp(J[0][1], J[1][1], 0.5))} q5,2 10,0" stroke="${C.gold}" stroke-width="0.7" fill="none"/>`;
+    const fingers = `<g transform="translate(${n(h[0] + Math.cos(ang) * 5)},${n(h[1] + Math.sin(ang) * 5)}) rotate(${n(ang * 180 / Math.PI)})"><path d="M0,-2.6 L10,-2.1 Q15,-1.7 17,-0.7 Q15,0.4 10,0.6 L6,2 Q2,3 0,2.6 Z" fill="${mix(C.skin, "#7a90a8", 0.3)}" ${ik(0.5)}/><path d="M16,-1.4 L23.5,-0.9 L16,0.1 Z M9.6,0.4 L14.6,2.2 L9.4,1.4 Z" fill="#14101a"/><path d="M5,-1.4 L12,-1 M5,0.4 L10,0.6 M2,-1.8 q1,1.2 0,2.6 M8,-2.3 q0.6,0.8 0,1.6 M12.2,-2 q0.5,0.7 0,1.4" stroke="${C.skinS}" stroke-width="0.5" fill="none"/></g>`;
+    const cb = [lerp(e[0], h[0], 0.78), lerp(e[1], h[1], 0.78)], cbn = [-Math.sin(ang) * 6.6, Math.cos(ang) * 6.6];
+    return limb(J, 13, near ? C.red : C.redS) + ln(`M${n(cb[0] - cbn[0])},${n(cb[1] - cbn[1])} L${n(cb[0] + cbn[0])},${n(cb[1] + cbn[1])}`, C.gold, 2.2) + ln(`M${n(cb[0] - cbn[0])},${n(cb[1] - cbn[1])} L${n(cb[0] + cbn[0])},${n(cb[1] + cbn[1])}`, mix(C.red, "#000000", 0.2), 0.6, `stroke-dasharray="0.8 0.8"`) + fingers + cuff + `<path d="M${n(lerp(J[0][0], J[1][0], 0.5) - 5)},${n(lerp(J[0][1], J[1][1], 0.5))} q5,2 10,0" stroke="${C.gold}" stroke-width="0.7" fill="none"/>`;
   };
   let up = sleeve(-d, false);
   up += `<path d="M-13,-130 Q-18,-110 -19,-74 Q-20,-62 -18,-56 Q0,-52 18,-56 Q20,-62 19,-74 Q18,-110 13,-130 Q6,-134 0,-134 Q-6,-134 -13,-130 Z" fill="${C.red}" ${ik()}/>`;
@@ -592,6 +599,9 @@ export function girl(c, st = {}, t = 0) {
   up += `<path d="M-18.6,-80 Q0,-76 18.6,-80 L18.8,-74 Q0,-70 -18.8,-74 Z" fill="${C.gold}" ${ik(0.5)}/><path d="M${d * 4},-78 l${d * 3},12 l${d * 2.6},-1 l${-d * 1.6},-11 Z" fill="${C.gold}" ${ik(0.4)}/>` +
     // the phoenix: a curled crest, a long S neck, a spread wing of five feathers, three trailing tail plumes
     `<g transform="translate(${-d * 6},-104) scale(${d},1)" fill="none" stroke="${C.gold}" stroke-width="0.75" stroke-linecap="round"><path d="M0,-12 q2,-3 4,-1 q-1,2 -3,1 M1,-11 C3,-6 -2,-4 0,0 C2,4 6,4 7,8"/><path d="M0,0 q-6,-3 -9,-9 M0,0 q-7,-1 -11,-5 M0,0 q-7,1 -11,-1 M0,0 q-6,3 -10,3"/><path d="M7,8 q2,6 -2,12 M7,8 q5,5 4,12 M7,8 q-3,6 -6,9"/><circle cx="2" cy="-10.6" r="0.5" fill="${C.gold}"/></g>`;
+  // the cloud collar (yunjian): four gold-edged lobes over the shoulders, beads on each point
+  up += `<path d="M-17,-122 Q-20,-129 -13,-130 Q-11,-137 -4,-134 Q0,-139 4,-134 Q11,-137 13,-130 Q20,-129 17,-122 Q14,-115 8,-118 Q5,-111 0,-115 Q-5,-111 -8,-118 Q-14,-115 -17,-122 Z" fill="${C.redS}" stroke="${C.gold}" stroke-width="0.9" stroke-linejoin="round"/>` +
+    `<path d="M-13,-124 Q-9,-127 -6,-124 M6,-124 Q9,-127 13,-124 M-3,-121 Q0,-124 3,-121" stroke="${C.gold}" stroke-width="0.5" fill="none"/>` + [[-17, -122], [-8, -118], [0, -115], [8, -118], [17, -122]].map(([x, y]) => `<circle cx="${x}" cy="${y + 1.6}" r="0.9" fill="#f4eee0"/>`).join("");
   // gold trim: the curved overlap, the hem, little cloud scrolls
   up += `<path d="M-3,-133 Q4,-120 ${d * 10},-112 L${d * 10},-56" stroke="${C.gold}" stroke-width="1.2" fill="none"/><path d="M-18,-58 Q0,-54 18,-58" stroke="${C.gold}" stroke-width="1.2" fill="none"/>` +
     [[-9, -66], [0, -63], [9, -66], [-6, -96], [5, -84]].map(([x, y]) => `<path d="M${x - 3},${y} q1.5,-2.6 3,0 q1.5,-2.6 3,0" stroke="${C.gold}" stroke-width="0.7" fill="none"/>`).join("");
@@ -601,9 +611,13 @@ export function girl(c, st = {}, t = 0) {
   hd += `<path d="M-13,-150 C-15,-170 15,-170 13,-150 L16,-74 Q0,-68 -16,-74 Z" fill="${C.hair}" ${ik()}/>`;
   hd += `<path d="${headPath(hx, hy, 9.6, 11.6, 0, 1.06)}" fill="${C.skin}" ${ik()}/>`;
   const veil = st.veil ?? 1, lift = clamp(st.lift || 0), sc0 = st.size ?? 1, L = Math.min(12, lift * 40 / Math.max(0.01, k * sc0));
+  if (veil > 0.5) { const fx3 = d * 1.4;
+    hd += [-1, 1].map((g2) => `<ellipse cx="${n(fx3 + g2 * 3.9)}" cy="${n(hy - 1.6)}" rx="2.7" ry="2.3" fill="#0a0408" filter="url(#gblur2)"/><ellipse cx="${n(fx3 + g2 * 3.9)}" cy="${n(hy - 1.6)}" rx="1.9" ry="1.6" fill="#050204"/><circle cx="${n(fx3 + g2 * 3.9 + d * 0.4)}" cy="${n(hy - 1.4)}" r="0.42" fill="#e8fff4"/>` +
+      `<path d="M${n(fx3 + g2 * 3.9 - 0.4)},${n(hy + 0.6)} Q${n(fx3 + g2 * 4.3)},${n(hy + 4)} ${n(fx3 + g2 * 4.6)},${n(hy + 8.6)}" stroke="#0a0408" stroke-width="0.55" fill="none" opacity="0.8"/>`).join("") +
+      `<ellipse cx="${n(fx3)}" cy="${n(hy + 7.6)}" rx="2.6" ry="1.5" fill="#12040a"/><path d="M${n(fx3 - 2.8)},${n(hy + 7.4)} Q${n(fx3)},${n(hy + 6.2)} ${n(fx3 + 2.8)},${n(hy + 7.4)}" stroke="#2a0a12" stroke-width="0.6" fill="none"/>`; }
   if (veil > 0.5 && lift > 0.02) hd += `<path d="M${n(hx - 2)},${n(hy + 8.4)} q2,0.6 4,0" stroke="${C.lip}" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${n(hx + 4)},${n(hy + 5)} q-1.2,2.3 0,3.2 q1.2,-0.9 0,-3.2 Z" fill="#eef8ff" stroke="${INK}" stroke-width="0.3" opacity="${n(lift)}"/>`;
   if (part > 0.05 && veil < 0.5) hd += `<g>${eye(hx + 3.8, hy - 0.6, 2.3, 2.1, -0.2, 1, 1, "#0a0a0a", 0.9)}<path d="M${n(hx + 1)},${n(hy - 4.4)} q3,-1.4 6,0" stroke="${C.skinS}" stroke-width="0.6" fill="none"/></g><path d="M${n(hx - 2)},${n(hy + 8.4)} q2,0.6 4,0" stroke="${C.lip}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
-  const gap = lerp(0.6, 6.4, Math.max(part, veil > 0.5 ? lift : 0));
+  const gap = veil > 0.5 ? 9 : lerp(0.6, 6.4, part);   // under the veil the hair is parted: the face shows through the cloth
   hd += `<path d="M${n(-gap * 0.3)},-160 C-8,-158 -12,-150 -12.6,-136 L-15,-76 Q-6,-74 -2,-78 C${n(-gap * 0.4)},-110 ${n(-gap * 0.8)},-140 ${n(-gap * 0.3)},-160 Z" fill="${C.hair}" ${ik()}/>` +
     `<path d="M${n(gap * 0.3 + gap)},-160 C8,-158 12,-150 12.6,-136 L15,-76 Q6,-74 2,-78 C${n(gap)},-110 ${n(gap * 1.4)},-140 ${n(gap * 0.3 + gap)},-160 Z" fill="${C.hair}" ${ik()}/>` +
     [[-9, -150, -12, -90], [-5, -154, -6, -82], [6, -154, 7, -84], [10, -148, 12, -92]].map(([a, b2, c2, d2]) => `<path d="M${a},${b2} Q${n((a + c2) / 2 + 1)},${n((b2 + d2) / 2)} ${c2},${d2}" stroke="${C.hairL}" stroke-width="0.7" fill="none"/>`).join("");
@@ -611,9 +625,11 @@ export function girl(c, st = {}, t = 0) {
   // a pale chin, one tear. Her hair falls below it to the hip.
   if (veil > 0.5) { const vb = -127 - L, sw2 = Math.sin(t * 0.8) * 0.8, vr = mix(T_("#a3161c"), "#a3161c", 0.45);
     const fxv = d * 1.4, hiV = mix(vr, "#ff8a7a", 0.3), loV = mix(vr, "#000000", 0.4);
-    hd += `<path d="M-11.6,-158 C-13,-171 13,-171 11.6,-158 C13.4,-150 15.6,-142 ${n(18.5 + sw2)},${n(vb)} Q0,${n(vb + 4)} ${n(-18.5 + sw2)},${n(vb)} C-15.6,-142 -13.4,-150 -11.6,-158 Z" fill="${vr}" ${ik()}/>` +
+    hd += `<path d="M-11.6,-158 C-13,-171 13,-171 11.6,-158 C13.4,-150 15.6,-142 ${n(18.5 + sw2)},${n(vb)} Q0,${n(vb + 4)} ${n(-18.5 + sw2)},${n(vb)} C-15.6,-142 -13.4,-150 -11.6,-158 Z" fill="${vr}" fill-opacity="0.66" ${ik()}/>` +
+      // wet strands of her hair lie over the cloth
+      `<path d="M-6,-165 C-9,-152 -4,-146 -8,-136 C-10,-131 -9,${n(vb + 2)} -11,${n(vb + 9)} M4,-166 C7,-156 2,-149 5,-141 C7,-136 6,${n(vb)} 8,${n(vb + 11)} M-1,-166 C-2,-158 1,-152 -1,-146" stroke="${C.hair}" stroke-width="0.6" fill="none" opacity="0.9"/>` +
       // the face under the cloth: a lit brow and cheek, the ridge of the nose, a hollow under it; the cloth pulls from the nose and chin
-      flat(`M${n(fxv - 7)},-152 Q${n(fxv)},-156 ${n(fxv + 7)},-152 Q${n(fxv + 8)},-144 ${n(fxv + 5)},-139 Q${n(fxv)},-136.5 ${n(fxv - 5)},-139 Q${n(fxv - 8)},-144 ${n(fxv - 7)},-152 Z`, hiV, `opacity="0.45"`) +
+      flat(`M${n(fxv - 7)},-152 Q${n(fxv)},-156 ${n(fxv + 7)},-152 Q${n(fxv + 8)},-144 ${n(fxv + 5)},-139 Q${n(fxv)},-136.5 ${n(fxv - 5)},-139 Q${n(fxv - 8)},-144 ${n(fxv - 7)},-152 Z`, hiV, `opacity="0.22"`) +
       ln(`M${n(fxv + 0.6)},-150 Q${n(fxv + 1.6)},-146 ${n(fxv + 0.4)},-143`, loV, 0.8) + flat(`M${n(fxv - 4)},-149.5 q2,-1.2 3.4,0 q-1.7,1 -3.4,0 Z M${n(fxv + 1.6)},-149.5 q2,-1.2 3.4,0 q-1.7,1 -3.4,0 Z`, loV, `opacity="0.55"`) +
       `<path d="M${n(fxv - 4)},-139 Q-9,-134 -11,${n(vb + 2)} M${n(fxv)},-137 Q${n(fxv + 1)},-133 ${n(fxv + 1.4)},${n(vb + 3.6)} M${n(fxv + 4)},-139 Q10,-134 12.6,${n(vb + 2)} M-8,-166 Q-12,-152 -15,${n(vb + 1)}" stroke="${loV}" stroke-width="0.7" fill="none"/>` +
       Array.from({ length: 9 }, (_, i) => { const u = i / 8, xx = lerp(-17, 17, u) + sw2; return `<circle cx="${n(xx)}" cy="${n(vb + 4 * Math.sin(u * Math.PI) + 1.4)}" r="0.9" fill="${C.gold}"/>`; }).join(""); }
@@ -624,10 +640,12 @@ export function girl(c, st = {}, t = 0) {
       [[-10, -171, 1.8], [-5, -174.4, 2.1], [0, -175.6, 2.3], [5, -174.4, 2.1], [10, -171, 1.8]].map(([x, y, r], i) => ln(`M${x * 0.8},-169.6 L${x},${y + r}`, C.gold, 0.35) + `<circle cx="${x + Math.sin(t * 1.3 + i) * 0.3}" cy="${y}" r="${r}" fill="${mix(C.red, "#e8202a", 0.5)}" ${ik(0.3)}/>`).join("") +
       `<path d="M${d * -1},-171 q${d * 2},-4 ${d * 4.4},-2.6 q${d * 1.2},1 ${d * 2.6},0.4 l${d * -1.6},1.6 q${d * -2},0.4 ${d * -2.4},2 Z" fill="${C.gold}" ${ik(0.35)}/>` +
       Array.from({ length: 9 }, (_, i) => { const x = lerp(-11, 11, i / 8), L2 = 6 + (i % 2) * 3 + Math.sin(i * 1.7) * 1.2, sw3 = Math.sin(t * 1.1 + i * 0.6) * 0.5; return ln(`M${n(x)},-164 L${n(x + sw3)},${n(-164 + L2)}`, C.gold, 0.3) + `<circle cx="${n(x + sw3)}" cy="${n(-164 + L2)}" r="0.8" fill="#f4eee0"/>`; }).join("");
+    // the eye hollows read THROUGH the cloth: dark, soft, with two pale pinpricks
+    { const fx3 = d * 1.4; hd += [-1, 1].map((g2) => `<ellipse cx="${n(fx3 + g2 * 3.9)}" cy="${n(hy - 1.4)}" rx="3.4" ry="3" fill="#0a0204" opacity="0.5" filter="url(#gblur2)"/><ellipse cx="${n(fx3 + g2 * 3.9)}" cy="${n(hy - 1.6)}" rx="2.5" ry="2.1" fill="#0a0204" opacity="0.82"/><circle cx="${n(fx3 + g2 * 3.9 + d * 0.4)}" cy="${n(hy - 1.4)}" r="0.5" fill="#f0fff8" opacity="0.9"/>`).join(""); }
     // the mouth pulls the cloth in: a wide dark hollow low on the face, soft-edged
     const mo = clamp(st.mouth ?? 0.35) * (1 - lift), mx2 = d * 1.4, my = -139.4; hd += `<ellipse cx="${n(mx2)}" cy="${n(my + mo * 1.2)}" rx="${n(3.6 + mo * 0.8)}" ry="${n(1.2 + mo * 2.2)}" fill="#1a0206" opacity="${n(0.2 + 0.5 * mo)}" filter="url(#gblur2)"/>`;
   }
-  up += `<g transform="rotate(${n(d * 3 + (st.tilt ?? 9) * -d + d * bow * 18)} 0 -130)">${hd}</g>` + sleeve(d, true);
+  up += `<g transform="rotate(${n(d * 3 + (st.tilt ?? 14) * -d + d * bow * 18)} 0 -130)">${hd}</g>` + sleeve(d, true);
   g += `<g transform="rotate(${n(d * bow * 26)} 0 -80)">${up}</g>`;
   const sc = st.size ?? 1;
   s += (gl > 0 ? glow(p.x, p.y - 90 * k * sc, 120 * k * sc, "jadeg", 0.35 * gl) : "") + `<g class="ol" transform="${place(p)} scale(${sc})">${g}</g></g>`;
