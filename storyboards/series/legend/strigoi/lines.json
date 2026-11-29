@@ -1,0 +1,184 @@
+{
+ "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. Line ids renumbered 1..25 in order (story table ids differ after L04).",
+ "say": {
+  "L02": "In Romania, they call her a stree-goy. The dead who come home."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace, not slow"
+  },
+  "P": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old Romanian village grandfather, low, tired and grave, quiet certainty",
+   "steps": 30,
+   "cfg": 2.6
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old grandmother in her seventies, soft, warm, a sleepy lullaby murmur, smiling",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "S": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "the same old grandmother, now dead: slow, cold, breathy, too sweet, a faint smile in the voice, very close",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Don't sweep up the seeds tonight. She has to count every one.",
+   "low, close, urgent, almost a whisper"
+  ],
+  [
+   "L02",
+   "N",
+   "In Romania, they call her a strigoi. The dead who come home.",
+   "hushed, the last words land slowly"
+  ],
+  [
+   "L03",
+   "N",
+   "Spill seeds at her door, and she can't come in... until she's counted every single one.",
+   "intrigued, revealing a secret"
+  ],
+  [
+   "L04",
+   "N",
+   "Ioana's grandma was buried on Sunday. Every night, Grandma used to count her to sleep.",
+   "warm, tender, a little sad"
+  ],
+  [
+   "L05",
+   "G",
+   "One... two... three...",
+   "soft lullaby murmur, smiling"
+  ],
+  [
+   "L06",
+   "N",
+   "Ioana still set out her bowl of funeral wheat.",
+   "tender, quiet"
+  ],
+  [
+   "L07",
+   "P",
+   "If she calls you, don't answer. And never let the seeds run out.",
+   "grave, low, certain"
+  ],
+  [
+   "L08",
+   "N",
+   "Midnight. Ioana woke up to a whisper.",
+   "hushed, tension"
+  ],
+  [
+   "L09",
+   "S",
+   "...three hundred and six...",
+   "a dry breathy whisper, counting, distant"
+  ],
+  [
+   "L10",
+   "N",
+   "She looked through the keyhole.",
+   "barely above a whisper"
+  ],
+  [
+   "L11",
+   "S",
+   "Ioana? My hands are so cold, sweetheart.",
+   "too sweet, cold, pleading"
+  ],
+  [
+   "L12",
+   "N",
+   "Then the counting stopped.",
+   "slow, a held breath"
+  ],
+  [
+   "L13",
+   "N",
+   "Under her door... a grey hand.",
+   "a tight whisper"
+  ],
+  [
+   "L14",
+   "N",
+   "She threw a pinch of millet. The hand froze.",
+   "quick, tense"
+  ],
+  [
+   "L15",
+   "S",
+   "...one... two... three...",
+   "dry whisper counting, close to the floor"
+  ],
+  [
+   "L16",
+   "N",
+   "Then Grandma's eye came to the keyhole.",
+   "very slow, almost silent"
+  ],
+  [
+   "L17",
+   "S",
+   "I can hear you breathing.",
+   "right at the ear, slow, smiling"
+  ],
+  [
+   "L18",
+   "N",
+   "The sack was empty. And Grandpa was cold, and wouldn't wake up.",
+   "urgent, rising"
+  ],
+  [
+   "L19",
+   "N",
+   "The counting got faster.",
+   "tense, fast"
+  ],
+  [
+   "L20",
+   "S",
+   "Come here, my girl.",
+   "sweet, very close, hungry"
+  ],
+  [
+   "L21",
+   "N",
+   "So Ioana grabbed Grandma's bowl... and threw the funeral wheat in her face.",
+   "fast, fierce, the hero acts"
+  ],
+  [
+   "L22",
+   "N",
+   "Thousands of grains. Grandma dropped to her knees, and counted.",
+   "driving, then slowing"
+  ],
+  [
+   "L23",
+   "N",
+   "When the rooster crowed, she was gone. And Grandpa took a breath.",
+   "relief, warm, breathing out"
+  ],
+  [
+   "L24",
+   "N",
+   "That morning, the village opened her grave.",
+   "low, a new chill"
+  ],
+  [
+   "L25",
+   "N",
+   "She was lying face down. With wheat under every fingernail.",
+   "slow, the last word lands cold"
+  ]
+ ]
+}
