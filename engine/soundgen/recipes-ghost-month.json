@@ -305,13 +305,11 @@
    "bars": 4,
    "mood": "horror",
    "prompts": [
-    "Free time, no pulse. One muted viola holding a quiet D4, then a second muted viola easing in on E-flat 4 a minor second above, rubbing, bowed near the bridge, airless, tense, no melody, no swell. Real orchestral strings. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Quiet live violas grinding softly on D and E-flat, sustained, sparse, unsettling, no crescendo, staggered bows. Real string section. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time, no pulse. One muted viola holding a quiet D4, then a second muted viola easing in on E-flat 4 a minor second above, rubbing, bowed near the bridge, airless, tense, no melody, no swell. Real orchestral strings. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8001,
-    8002,
-    8003
+    8002
    ],
    "label": "two muted violas rubbing on D and E-flat, quiet dread",
    "free": true
@@ -322,13 +320,11 @@
    "bars": 4,
    "mood": "eerie",
    "prompts": [
-    "64 BPM, D Dorian. Taiwanese nanguan pipa, sparse bare plucks on D and A with long space between them, an end-blown dongxiao flute ornamenting the same pitches softly, night, solemn, respectful, intimate. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Slow nanguan chamber music, solo pipa plucks and a breathy dongxiao flute, D Dorian, very sparse, quiet and grave, traditional Southern Chinese. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "64 BPM, D Dorian. Taiwanese nanguan pipa, sparse bare plucks on D and A with long space between them, an end-blown dongxiao flute ornamenting the same pitches softly, night, solemn, respectful, intimate. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8011,
-    8012,
-    8013
+    8012
    ],
    "label": "sparse nanguan pipa plucks with a breathy dongxiao flute"
   },
@@ -338,13 +334,11 @@
    "bars": 4,
    "mood": "warm",
    "prompts": [
-    "64 BPM, D Dorian. Solo pipa, softly plucked D and A with one warm F, gentle, domestic, sparse, close. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Solo Chinese pipa, soft slow plucks in D Dorian, warm and plain, lots of space, intimate room. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "64 BPM, D Dorian. Solo pipa, softly plucked D and A with one warm F, gentle, domestic, sparse, close. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8021,
-    8022,
-    8023
+    8022
    ],
    "label": "solo pipa soft warm plucks"
   },
@@ -354,13 +348,11 @@
    "bars": 4,
    "mood": "horror",
    "prompts": [
-    "Free time. Solo erhu, close-miked, a short four-note phrase D5 F5 E5 B4 where the E is bent down a quarter tone and the last B lands with heavy bow pressure, wrong and sad, silence around it. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Solo erhu playing a slow bent sliding phrase, eerie portamento, scraping bow pressure on the last note, dry, alone. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time. Solo erhu, close-miked, a short four-note phrase D5 F5 E5 B4 where the E is bent down a quarter tone and the last B lands with heavy bow pressure, wrong and sad, silence around it. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8031,
-    8032,
-    8033
+    8032
    ],
    "label": "solo erhu bent eerie four-note phrase",
    "free": true
@@ -371,13 +363,11 @@
    "bars": 4,
    "mood": "horror",
    "prompts": [
-    "Free time. Thin muted cello and viola sustaining D and E-flat very quietly, sul tasto, cold, barely moving, dread. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Very quiet sustained low strings, cello and viola, a minor second D against E-flat, muted, cold and still. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time. Thin muted cello and viola sustaining D and E-flat very quietly, sul tasto, cold, barely moving, dread. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8041,
-    8042,
-    8043
+    8042
    ],
    "label": "thin muted cello and viola on D and E-flat",
    "free": true
@@ -388,13 +378,11 @@
    "bars": 4,
    "mood": "wonder",
    "prompts": [
-    "Free time. A lone dongxiao flute holding and gently ornamenting the note A over still water at night, breathy, beautiful, lonely, lots of air. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Solo Chinese end-blown xiao flute, slow long tones on A, soft breath, night river, calm and beautiful but lonely. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time. A lone dongxiao flute holding and gently ornamenting the note A over still water at night, breathy, beautiful, lonely, lots of air. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8051,
-    8052,
-    8053
+    8052
    ],
    "label": "lone dongxiao flute long tones on A",
    "free": true
@@ -405,13 +393,11 @@
    "bars": 4,
    "mood": "horror",
    "prompts": [
-    "Free time. Two string voices bowed near the bridge on D and E-flat, pressure slowly increasing, scratchy, frightening, real violins and violas, no swell to a hit. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Tense near-bridge string tremolo on a minor second, growing bow pressure, real orchestral strings, panic rising. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time. Two string voices bowed near the bridge on D and E-flat, pressure slowly increasing, scratchy, frightening, real violins and violas, no swell to a hit. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8061,
-    8062,
-    8063
+    8062
    ],
    "label": "near-bridge strings on D and E-flat, pressure rising",
    "free": true
@@ -422,13 +408,11 @@
    "bars": 4,
    "mood": "horror",
    "prompts": [
-    "Free time. One soft cello playing an open fifth D and A, long, decaying, quiet, in a dark room. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "A single quiet cello double stop, open fifth on D and A, long decay, still, ominous. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time. One soft cello playing an open fifth D and A, long, decaying, quiet, in a dark room. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8071,
-    8072,
-    8073
+    8072
    ],
    "label": "one soft cello open fifth D and A",
    "free": true
@@ -439,13 +423,11 @@
    "bars": 4,
    "mood": "sad",
    "prompts": [
-    "52 BPM, D minor. Solo pipa plucking D and F softly, a dongxiao flute settling on a long D, sad, gentle, release, dawn, sparse. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Slow sad nanguan duet, pipa and dongxiao flute in D minor, a gentle farewell, very sparse, decaying. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "52 BPM, D minor. Solo pipa plucking D and F softly, a dongxiao flute settling on a long D, sad, gentle, release, dawn, sparse. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8081,
-    8082,
-    8083
+    8082
    ],
    "label": "pipa and dongxiao gentle farewell in D minor"
   },
@@ -455,13 +437,11 @@
    "bars": 4,
    "mood": "eerie",
    "prompts": [
-    "Free time. Solo erhu, light bow, almost under the breath, the four notes D5 F5 E5 B4 once, faint and far, a memory. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
-    "Very faint solo erhu playing a short four-note phrase softly, distant, nostalgic and eerie, dry. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+    "Free time. Solo erhu, light bow, almost under the breath, the four notes D5 F5 E5 B4 once, faint and far, a memory. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
    ],
    "seeds": [
     8091,
-    8092,
-    8093
+    8092
    ],
    "label": "faint solo erhu short phrase, a memory",
    "free": true

@@ -18,9 +18,10 @@ const w = (id, p, k = 0) => { let xs = LINE[id].words.filter((q) => nw(q[0]) ===
 // voices (silences longer than 0.5 s were shortened in gm.mjs: lay the take down in pieces)
 for (const ln of Object.values(LINE)) {
   const g = { K: 1.15, N: 1.0, G: 1.0, W: 1.3 }[ln.who], fl = `${OUT}/vo/${ln.id}.wav`;
-  if (!ln.cuts.length) { add(fl, ln.at, g); continue; }
+  const eq = ln.who === "K" ? "highshelf=f=3000:g=7," : "";   // L08 read muffled (voicebright 0.30 %): lift the kid's air
+  if (!ln.cuts.length) { add(fl, ln.at, g, eq); continue; }
   let pos = 0, out = 0; const segs = [...ln.cuts, [1e9, 1e9]];
-  for (const [a, b] of segs) { add(fl, ln.at + out, g, `atrim=${pos}${a < 1e8 ? ":" + a : ""},asetpts=PTS-STARTPTS,`); out += (a < 1e8 ? a : 0) - pos; pos = b; }
+  for (const [a, b] of segs) { add(fl, ln.at + out, g, `${eq}atrim=${pos}${a < 1e8 ? ":" + a : ""},asetpts=PTS-STARTPTS,`); out += (a < 1e8 ? a : 0) - pos; pos = b; }
 }
 // the whistle: a boy's breathy whistle, a little vibrato, each note with its own swell
 function whistle(path) {
