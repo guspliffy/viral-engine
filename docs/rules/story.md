@@ -221,6 +221,12 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
     the reveal word), each named thing spoken as it appears; the gap is the one fact the picture can't show ("She
     has eleven minutes left.").
   - Trial read: share of viewers gone by 3 s; pass = 45 % or less on 2 of 3, as for "The first second".
+- **No number in the first line, command before question** (Jonny 29 Nov, settles two conflicts in the playbook
+  https://claude.ai/artifact/SjtnaEFsVVorz9TmHcxoKM): the first spoken line has no number in it; a number (count,
+  date, money, the "Stake first" clock) goes on screen or into the second line ("You wake up mid plane crash. Ninety
+  seconds to live."). A hook question never opens the video: the command or the
+  statement comes first, and the question is left implied or follows it ("Don't look at your chest tonight. Can't
+  move? Then she's already there.", not "Can't move tonight? Don't look at your chest.").
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
   fries in ten seconds." / "You wake up mid plane crash. Ninety seconds to live."). Stake by relation ("he", "you",
   best friend, family), never a name, never the payoff, always true to the story. On screen: 2-4 words with the same
@@ -232,13 +238,15 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   countdown, a bet).
 - **Opener type A or B**, named in the outline and the delivery: A = the contest is already running at frame 0;
   B = cold open, the ~1.5 s most extreme moment, then a clean cut back to the start.
-- **An impossible fact or number opens best** (data, 15 Nov: "One number here should not exist." held 64 % at 0:03).
+- **An impossible fact or number opens best** (data, 15 Nov: "One number here should not exist." held 64 % at 0:03);
+  since 29 Nov the number itself is shown or said in line 2, see "No number in the first line".
   Most viewers read German, not English: the first 3 s must read with no English (a number, an icon, a face).
 - **Contrast in the hook** (18 Nov, ON TRIAL): the opening sets what the viewer expects (A) against what happens here
   (B), said or only shown ("Everything got 10,000x cheaper, except your money"; a sauna door that will not open at
   88 °C). A picture contrast reads with no English. Check the hook alone: can it be read two ways? Then rewrite.
-- **"Remember that number"** (18 Nov, ON TRIAL): one number in the first 5 s that the narrator tells the viewer to keep
-  ("$4,200. It's everything you have. Remember that number."), and that changes meaning by the end.
+- **"Remember that number"** (18 Nov, ON TRIAL): one number in the first 5 s, never in the first spoken line, that
+  the narrator tells the viewer to keep ("It's everything you have. $4,200. Remember that number."), and that changes
+  meaning by the end.
 - **A hook caption from frame 0** (29 Oct), at most ~6 words, raising a question without the twist.
 - **A video cut into short parts**: EVERY part opens on its own hook shot the long film does not have (14 Nov); a part
   that just continues the film loses viewers at the start.
