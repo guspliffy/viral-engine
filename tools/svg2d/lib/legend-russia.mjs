@@ -13,6 +13,7 @@
 //   yard(c, t, o) -> { back, fence, gate, skulls, hut, front } YARD.cam.{wide, gate (FRAME 0), fence, hut, sky}
 //   izba(c, t, o) ROOM.cam.{wide, table, stove, low}; kitchen(c, t, o) KITCHEN.cam.{wide, low, candle}
 //   yaga(c, st, t); vasilisa / stepmother / stepsister(c, st, t) (person rig from legend-korea: hold, reachTo, point, shock, sus, worry, walk, run, sit ...)
+//   agarics(c, { X, Z, n, size, seed }) fly agaric clump, nettles(c, X, Z, seed, size) (undergrowth); skull(x, y, k, { v: jawless | nest | mossy | eye }) variants;
 //   skull(x, y, k, o), lantern(x, y, k, o), eyeLight(x, y, r, a), hand(x, y, k, o), hands(c, o, t), doll(x, y, k, o), candle(x, y, k, o, t), mouthLock(x, y, k, o), ash(c, o, t), sack(c, o), heap(c, o)
 import { W, H, INK, n, lerp, clamp, ease, hash, mix, P, PAL, defs as baseDefs, place, toScreen, limb, eye, headPath, talkMouth } from "./legend.mjs";
 
@@ -42,10 +43,11 @@ const wline = (y, seed, amp = 14, step = 120) => Array.from({ length: Math.ceil(
 const band = (a, fill, extra = "") => `<path d="M-40,${H + 40} L${a.map(pt).join(" L")} L${W + 40},${H + 40} Z" fill="${fill}" ${extra}/>`;
 function lightBlobs(x, y, radii, col, alphas, seed, sq = 1) { return radii.map((r, j) => flat(ring(x, y, r, seed + j * 31, 0.08, 18, sq), col, `opacity="${n(alphas[j])}" style="mix-blend-mode:screen"`)).join(""); }
 // Catmull-Rom through [x, y] points
+const n2 = (v) => Math.round(v * 100) / 100;   // two decimals for the head's small shapes
 function spline(a, closed = true) {
   const N = a.length, g = (i) => closed ? a[(i + N) % N] : a[Math.max(0, Math.min(N - 1, i))];
-  let d = `M${n(a[0][0])},${n(a[0][1])}`;
-  for (let i = 0; i < (closed ? N : N - 1); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); d += ` C${n(p1[0] + (p2[0] - p0[0]) / 6)},${n(p1[1] + (p2[1] - p0[1]) / 6)} ${n(p2[0] - (p3[0] - p1[0]) / 6)},${n(p2[1] - (p3[1] - p1[1]) / 6)} ${n(p2[0])},${n(p2[1])}`; }
+  let d = `M${n2(a[0][0])},${n2(a[0][1])}`;
+  for (let i = 0; i < (closed ? N : N - 1); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); d += ` C${n2(p1[0] + (p2[0] - p0[0]) / 6)},${n2(p1[1] + (p2[1] - p0[1]) / 6)} ${n2(p2[0] - (p3[0] - p1[0]) / 6)},${n2(p2[1] - (p3[1] - p1[1]) / 6)} ${n2(p2[0])},${n2(p2[1])}`; }
   return d + (closed ? " Z" : "");
 }
 // a point on the open Catmull-Rom curve through a, u 0..1
@@ -192,15 +194,18 @@ export function forest(c, t = 0, o = {}) {
   // trees, far to near, kept off the path
   const trees = [];
   for (let i = 0; i < 34; i++) { const z = 4 + hash(i * 5.1) * 40, side = i % 2 ? 1 : -1, x = px(z) + side * (1.8 + hash(i * 2.7) * 5.5); trees.push({ z, x, kind: hash(i * 9.3) < 0.55 ? "b" : "s", i }); }
+  for (let i = 0; i < 7; i++) { const z = 4.5 + hash(i * 3.7 + 2) * 7, side = i % 2 ? 1 : -1; trees.push({ z, x: px(z) + side * (1.3 + hash(i * 5.3) * 2.6), kind: "m", i: i + 50 }); }   // fly agaric clumps by the path
   trees.sort((a, b) => b.z - a.z);
   const riders = (o.riders || []).slice().sort((a, b) => (b.Z ?? 7) - (a.Z ?? 7));
   let mid = "";
   for (const tr of trees) {
     while (riders.length && (riders[0].Z ?? 7) > tr.z) mid += rider(c, riders.shift(), t);
+    if (tr.kind === "m") { mid += agarics(c, { X: tr.x, Z: tr.z, seed: tr.i }); continue; }
     mid += tr.kind === "b" ? birch(c, { X: tr.x, Z: tr.z, h: 8 + hash(tr.i) * 5, w: 0.18 + hash(tr.i * 3) * 0.1, seed: tr.i }, t) : spruce(c, { X: tr.x, Z: tr.z, h: 10 + hash(tr.i) * 7, seed: tr.i });
   }
   while (riders.length) mid += rider(c, riders.shift(), t);
   let front = mistBand(H * 0.78, 0.06 * (o.fog ?? 1), 61);
+  front += agarics(c, { X: -1.05, Z: 3.4, seed: 71, n: 3, size: 1.05 }) + agarics(c, { X: 1.3, Z: 3.7, seed: 73, n: 2, size: 1.1 });   // two big clumps in the foreground corners
   for (let i = 0; i < 9; i++) { const x = hash(i * 4.4) * W, y = gY + (H - gY) * (0.3 + hash(i * 1.7) * 0.7); front += tuft(x, y, 30 + hash(i) * 40, i * 7, S_(GC.grassD)); }
   return { back: back + mid, front, hy };
 }
@@ -237,23 +242,25 @@ export function rider(c, o = {}, t = 0) {
 }
 
 // ---------------------------------------------------------------- skulls, the lantern, the hands, the doll, the candle, ash
-// skull(x, y, k, { eyes 0..1, jaw 0..1, rot deg, glow 0..1 (halo), look -1..1 (the eye lights slide) })  k px per cm, origin = the skull's centre
+// skull(x, y, k, { eyes 0..1, jaw 0..1, rot deg, glow 0..1 (halo), look -1..1 (the eye lights slide), v: "" | "jawless" | "nest" (a bird's nest on the crown) | "mossy" | "eye" (only the eye on side o.side = -1 | 1 is lit) })  k px per cm, origin = the skull's centre
 export function skull(x, y, k, o = {}) {
-  const e = clamp(o.eyes ?? 0), lw = n(Math.min(0.9, 2.4 / k)), ik = `stroke="${INK}" stroke-width="${lw}" stroke-linejoin="round"`, jaw = clamp(o.jaw ?? 0) * 3, lk = (o.look || 0) * 1.2;
+  const e = clamp(o.eyes ?? 0), V = o.v || "", lw = n(Math.min(0.9, 2.4 / k)), ik = `stroke="${INK}" stroke-width="${lw}" stroke-linejoin="round"`, jaw = clamp(o.jaw ?? 0) * 3, lk = (o.look || 0) * 1.2;
   const bone = T_(GC.bone), boneS = T_(GC.boneS), boneD = T_(GC.boneD);
   let s = `<path d="M-8.4,1 Q-10.2,-4 -9,-8.6 Q-6,-13.6 0,-13.8 Q6,-13.6 9,-8.6 Q10.2,-4 8.4,1 Q7.6,3.4 5.6,4 L5.2,6.4 L-5.2,6.4 L-5.6,4 Q-7.6,3.4 -8.4,1 Z" fill="${bone}" ${ik}/>`;
   s += `<path d="M5.6,-12 Q9.4,-8 8.8,-1 Q8,2.6 5.6,4 L5.2,6.4 L3.4,6.4 Q6.6,0 5.6,-12 Z" fill="${boneS}" stroke="none" opacity="0.8"/><path d="M-6.6,-10.6 Q-3,-12.6 1,-12.2" stroke="${mix(bone, "#ffffff", 0.5)}" stroke-width="${n(lw * 1.4)}" fill="none" stroke-linecap="round"/>`;
+  if (V === "mossy") s += [[-3.4, -11.6, 4.2, 2.2], [6.4, -4.6, 2.2, 3.4], [-7.2, -3, 1.8, 2.6], [1, -9.4, 2.2, 1.2]].map(([mx, my, rx, ry], i) => `<ellipse cx="${mx}" cy="${my}" rx="${rx}" ry="${ry}" fill="${T_(i % 2 ? "#55643c" : "#6a7a44")}" opacity="0.92"/>`).join("") + [[-5, -13], [-2.4, -13.6], [0.6, -13.9], [7.4, -7.6]].map(([mx, my], i) => `<path d="M${mx},${my + 1.2} l${i % 2 ? -0.5 : 0.5},-2.6 M${mx + 0.8},${my + 1.2} l0.4,-2.2" stroke="${T_("#55643c")}" stroke-width="0.7" fill="none" stroke-linecap="round"/>`).join("");
   // sockets
   const sock = (g) => `<path d="M${g * 1.2},-3.6 Q${g * 1.4},-6.6 ${g * 4.2},-6.8 Q${g * 7},-6.4 ${g * 6.8},-3.4 Q${g * 6.2},-0.6 ${g * 3.8},-0.6 Q${g * 1.6},-0.8 ${g * 1.2},-3.6 Z"`;
   s += `${sock(-1)} fill="${boneD}" ${ik}/>${sock(1)} fill="${boneD}" ${ik}/>`;
   s += `<path d="M-1.2,1.4 L0,-1.2 L1.2,1.4 Q0,2.2 -1.2,1.4 Z" fill="${boneD}" ${ik}/>`;
   // teeth + jaw
-  s += `<g transform="translate(0,${n(jaw)})"><path d="M-5.4,6.2 L5.4,6.2 L5,9.4 Q0,11 -5,9.4 Z" fill="${bone}" ${ik}/>${[-3.6, -1.2, 1.2, 3.6].map((xx) => `<path d="M${xx},6.4 L${xx},9.6" stroke="${boneD}" stroke-width="${n(lw * 0.8)}"/>`).join("")}</g>`;
+  if (V !== "jawless") s += `<g transform="translate(0,${n(jaw)})"><path d="M-5.4,6.2 L5.4,6.2 L5,9.4 Q0,11 -5,9.4 Z" fill="${bone}" ${ik}/>${[-3.6, -1.2, 1.2, 3.6].map((xx) => `<path d="M${xx},6.4 L${xx},9.6" stroke="${boneD}" stroke-width="${n(lw * 0.8)}"/>`).join("")}</g>`;
   s += `<path d="M-5,4.4 L5,4.4 L5,6.4 L-5,6.4 Z" fill="${mix(bone, "#ffffff", 0.2)}" ${ik}/>${[-2.5, 0, 2.5].map((xx) => `<path d="M${xx},4.4 L${xx},6.4" stroke="${boneD}" stroke-width="${n(lw * 0.8)}"/>`).join("")}`;
   if (e > 0.01) {
-    s += [-1, 1].map((g) => `<ellipse cx="${n(g * 4 + lk)}" cy="-3.6" rx="${n(2.3 * e)}" ry="${n(2 * e)}" fill="${EYE}" stroke="none"/><ellipse cx="${n(g * 4 + lk)}" cy="-3.8" rx="${n(1.1 * e)}" ry="${n(0.95 * e)}" fill="${EYEL}" stroke="none"/>`).join("");
-    s += lightBlobs(0, -3.6, [16, 9, 5.4], EYEG, [0.3 * e * (o.glow ?? 1), 0.4 * e * (o.glow ?? 1), 0.45 * e], 77, 0.7);
+    s += [-1, 1].filter((g) => V !== "eye" || g === (o.side ?? 1)).map((g) => `<ellipse cx="${n(g * 4 + lk)}" cy="-3.6" rx="${n(2.3 * e)}" ry="${n(2 * e)}" fill="${EYE}" stroke="none"/><ellipse cx="${n(g * 4 + lk)}" cy="-3.8" rx="${n(1.1 * e)}" ry="${n(0.95 * e)}" fill="${EYEL}" stroke="none"/>`).join("");
+    s += lightBlobs(V === "eye" ? (o.side ?? 1) * 4 : 0, -3.6, V === "eye" ? [12, 7, 4.4] : [16, 9, 5.4], EYEG, [0.3 * e * (o.glow ?? 1), 0.4 * e * (o.glow ?? 1), 0.45 * e], 77, 0.7);
   }
+  if (V === "nest") s += `<path d="M-6.6,-12.4 Q-7,-8 0,-7.6 Q7,-8 6.6,-12.4 Z" fill="${T_("#6e5230")}" stroke="${INK}" stroke-width="${lw}"/>` + [[-7.4, -12, -2, -16], [-4.4, -13.4, -5, -17.6], [2, -13.4, 4.6, -17.2], [6.8, -12.4, 9.6, -15.2], [-2, -12.6, 0.4, -16.4], [4.6, -12.2, 8, -13.2], [-8, -10.6, -10.8, -12.8]].map(([x1, y1, x2, y2]) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${T_("#8a6a3e")}" stroke-width="0.9" stroke-linecap="round"/>`).join("") + [[-2.2, -11.6], [0.6, -12], [3.2, -11.4]].map(([x1, y1]) => `<ellipse cx="${x1}" cy="${y1}" rx="1.4" ry="1.8" fill="${T_("#a8c8c4")}" stroke="${INK}" stroke-width="${lw * 0.8}"/>`).join("") + `<path d="M-6.4,-10.6 Q0,-8.2 6.4,-10.6" stroke="${T_("#4a3420")}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
   return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(o.rot || 0)}) scale(${k.toFixed(3)})">${s}</g>`;
 }
 // the skull lantern: a skull on a forked stick. lantern(x, y, k, { eyes, glow, rot, len cm (stick below the skull) }) origin = the hand on the stick
@@ -378,6 +385,39 @@ export function heap(c, o = {}) {
     Array.from({ length: 14 }, (_, i) => `<circle cx="${n(jit(i * 3.3, 26))}" cy="${n(-2 - hash(i) * 10)}" r="0.8" fill="${colS}"/>`).join("") + `</g>`;
 }
 
+// ---------------------------------------------------------------- undergrowth: fly agarics (the one red in the green) and nettles + roots at the fence foot
+//   agarics(c, { X, Z, n (2-4 caps), size, seed })  nettles(c, X, Z, seed, size)
+const CAPC = "#b8302c";
+export function agarics(c, o = {}) {
+  const Z = o.Z ?? 6; if (!vis(c, Z)) return "";
+  const b = board(c, o.X ?? 0, 0, Z, o.size ?? 1), sd = o.seed ?? 1, cnt = o.n ?? 2 + Math.floor(hash(sd * 1.3) * 3);
+  const cap = mix(S_(CAPC), CAPC, 0.55), capD = mix(cap, "#2a0a0a", 0.4), dotc = mix(S_("#efe6d4"), "#efe6d4", 0.5), stem = mix(S_("#e0d8c0"), "#e0d8c0", 0.3), stemD = mix(stem, "#4a4030", 0.4), lw = n(Math.max(0.8, b.lw * 0.7));
+  const ms = []; for (let i = 0; i < cnt; i++) ms.push({ x: (i - (cnt - 1) / 2) * 0.15 + jit(sd * 5 + i, 0.05), r: (0.055 + hash(sd * 3 + i * 1.7) * 0.05) * (i === 0 ? 1.35 : 1), h: 0.07 + hash(sd + i * 2.3) * 0.1, tilt: jit(sd * 7 + i, 0.3), i });
+  ms.sort((a2, b2) => a2.r - b2.r);
+  let s = "";
+  for (const m of ms) { const xt = m.x + m.tilt * m.h * 0.5, sw = m.r * 0.3, r = m.r, h = m.h;
+    s += `<path d="M${b.pt(m.x - sw, 0)} L${b.pt(xt - sw * 0.65, h)} L${b.pt(xt + sw * 0.65, h)} L${b.pt(m.x + sw, 0)} Z" fill="${stem}" stroke="${INK}" stroke-width="${lw}" stroke-linejoin="round"/><path d="M${b.pt(xt + sw * 0.15, h * 0.9)} L${b.pt(m.x + sw * 0.4, 0)} L${b.pt(m.x + sw, 0)} L${b.pt(xt + sw * 0.65, h)} Z" fill="${stemD}" opacity="0.6"/>`;
+    s += `<path d="M${b.pt(xt - sw * 1.1, h * 0.62)} Q${b.pt(xt, h * 0.5)} ${b.pt(xt + sw * 1.1, h * 0.62)}" stroke="${stemD}" stroke-width="${lw}" fill="none"/>`;
+    s += `<path d="M${b.pt(xt - r, h)} Q${b.pt(xt - r * 1.05, h + r * 1.05)} ${b.pt(xt, h + r)} Q${b.pt(xt + r * 1.05, h + r * 1.05)} ${b.pt(xt + r, h)} Q${b.pt(xt, h - r * 0.28)} ${b.pt(xt - r, h)} Z" fill="${cap}" stroke="${INK}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+    s += `<path d="M${b.pt(xt - r * 0.95, h + r * 0.1)} Q${b.pt(xt, h - r * 0.35)} ${b.pt(xt + r * 0.95, h + r * 0.1)} Q${b.pt(xt, h - r * 0.1)} ${b.pt(xt - r * 0.95, h + r * 0.1)} Z" fill="${capD}" opacity="0.7"/>`;
+    for (let j = 0; j < 5; j++) { const a = (-0.78 + j * 0.39 + jit(m.i * 9 + j, 0.12)) * 1, dx = Math.sin(a) * r * 0.74, dy = h + r * (0.28 + 0.6 * Math.cos(a * 1.1) * (0.55 + 0.45 * hash(m.i * 5 + j))), rr = r * (0.09 + hash(m.i * 3 + j * 2) * 0.07);
+      s += `<ellipse cx="${n(b.x(xt + dx))}" cy="${n(b.y(dy))}" rx="${n(Math.max(0.8, rr * b.k))}" ry="${n(Math.max(0.6, rr * b.k * 0.72))}" fill="${dotc}"/>`; } }
+  return s;
+}
+export function nettles(c, X, Z, seed = 1, sz = 1) {
+  if (!vis(c, Z)) return "";
+  const b = board(c, X, 0, Z, sz), dark = S_("#2e4a26"), lite = S_("#4d6e34"), root = S_("#3a281a"), lw = n(Math.max(0.7, b.lw * 0.5)); let s = "";
+  for (let i = 0; i < 2; i++) { const g = i ? 1 : -1, l = 0.16 + hash(seed + i) * 0.2; s += ln(`M${b.pt(g * 0.03, 0.03)} Q${b.pt(g * l * 0.5, 0.0 + jit(seed * 3 + i, 0.03))} ${b.pt(g * l, 0.0 + jit(seed + i * 5, 0.02))}`, root, Math.max(1.2, b.k * 0.02)); }
+  for (let i = 0; i < 3; i++) { const x0 = (i - 1) * 0.06, lean = (i - 1) * 0.1 + jit(seed * 2 + i, 0.05), h = 0.26 + hash(seed + i * 1.9) * 0.18;
+    s += ln(`M${b.pt(x0, 0)} Q${b.pt(x0 + lean * 0.4, h * 0.5)} ${b.pt(x0 + lean, h)}`, dark, Math.max(1.2, b.k * 0.012));
+    for (let j = 1; j <= 3; j++) { const u = j / 3.4, lx = x0 + lean * u * u, ly = h * u;
+      for (const g of [-1, 1]) { const L2 = 0.1 * (1.15 - u * 0.5) * sz, T = [lx + g * L2, ly + 0.035], pts = [[lx, ly]];
+        for (const f of [0.28, 0.52, 0.76]) pts.push([lerp(lx, T[0], f), lerp(ly, T[1], f) + 0.02 * (1 - f) + 0.007]);
+        pts.push(T); for (const f of [0.74, 0.5, 0.26]) pts.push([lerp(lx, T[0], f), lerp(ly, T[1], f) - 0.014]);
+        s += `<path d="M${pts.map(([x, y]) => b.pt(x, y)).join(" L")} Z" fill="${(i + j) % 2 ? dark : lite}" stroke="${INK}" stroke-width="${lw}" stroke-linejoin="round"/>`; } } }
+  return s;
+}
+
 // ---------------------------------------------------------------- Baba Yaga's yard: the bone fence with skulls on the stakes, the gate (posts = leg bones,
 // bolts = living hands, the lock = a mouth with teeth), the hut on chicken legs behind it
 export const YARD = { fenceZ: 9, gate: { X: 0, hw: 0.58, h: 1.95 }, hut: { X: 1.4, Z: 16.5, w: 3.4, d: 2.8, wall: 2.3, legH: 4.2 },
@@ -476,12 +516,16 @@ function hut(c, t, o) {
   const floorL = W3(-hw, Y0, 0), floorR = W3(hw, Y0, 0);
   return { svg: legs + body + roof, base: { x: (floorL.x + floorR.x) / 2, y: (floorL.y + floorR.y) / 2 }, k: k0 };
 }
+// no two fence skulls alike: by rank along the fence (0 = nearest the gate on the left, 1 = nearest on the right ...)
+const SKV = { 3: { v: "jawless" }, 4: { v: "eye", side: -1 }, 6: { v: "nest", rot: 16 }, 9: { v: "mossy" }, 12: { v: "jawless", rot: -9 }, 15: { v: "mossy", rot: 8 } };
+const YARD_CLUMPS = [[-3.2, 6.4, 3], [-2.1, 7.6, 7], [-1.0, 5.8, 11], [1.1, 6.6, 5], [2.3, 7.9, 9], [3.5, 6.2, 13], [0.35, 8.3, 17]];
 export function yard(c, t = 0, o = {}) {
   const sb = skyBack(c, t, { moon: o.moon }); let back = sb.svg;
   back += spruceWall(c, sb.hy + 30, 11, 300, M.hill[0], 0.05) + mistBand(sb.hy + 50, 0.12) + spruceWall(c, sb.hy + 100, 15, 460, M.hill[2], 0.1);
   const gY = P(c, 0, 0, 80).y;
   back += `<path d="M-40,${n(gY)} L${W + 40},${n(gY)} L${W + 40},${H + 40} L-40,${H + 40} Z" fill="${S_(GC.groundD)}"/>` + mistBand(P(c, 0, 0, 20).y, 0.08, 55);
   back += flat(ring(P(c, YARD.hut.X, 0, YARD.hut.Z).x, P(c, 0, 0, YARD.hut.Z).y, 2.6 * P(c, 0, 0, YARD.hut.Z).s, 3, 0.1, 18, 0.18), S_(GC.ground), `opacity="0.8"`);
+  for (const [X, Z, sd] of YARD_CLUMPS.slice().sort((a, b) => b[1] - a[1])) back += agarics(c, { X, Z, seed: sd });   // the one red in the green
   const h = o.hut === false ? null : hut(c, t, o);
   if (h) back += shadow({ x: P(c, YARD.hut.X, 0, YARD.hut.Z).x, y: P(c, YARD.hut.X, 0, YARD.hut.Z).y, s: P(c, 0, 0, YARD.hut.Z).s }, 2.2) + h.svg;
   // the fence: stakes outward from the gate, curving back
@@ -502,7 +546,8 @@ export function yard(c, t = 0, o = {}) {
     const A = P(c, q.x, 0, q.z), B = P(c, q.x, q.hgt, q.z), s3 = A.s;
     fence += `<path d="M${n(A.x - 0.06 * s3)},${n(A.y)} L${n(B.x - 0.035 * s3)},${n(B.y + 0.12 * s3)} L${n(B.x)},${n(B.y)} L${n(B.x + 0.035 * s3)},${n(B.y + 0.12 * s3)} L${n(A.x + 0.06 * s3)},${n(A.y)} Z" fill="${S_(GC.logD)}" stroke="${INK}" stroke-width="${LW(s3)}"/>`;
     const rank = q.i * 2 + (q.g > 0 ? 1 : 0), lit = clamp(ex * 23 - rank), empty = o.empty != null && o.empty === rank;
-    if (!empty) { const sp = P(c, q.x, q.hgt + 0.06, q.z); fence += skull(sp.x, sp.y, sp.s / 100 * 0.82, { eyes: lit * (o.flick ? 0.85 + 0.15 * Math.sin(t * 7 + rank) : 1), glow: o.glow ?? 1, jaw: o.jaw ? 0.3 + 0.3 * Math.sin(t * 5 + rank) : 0, look: o.look ?? 0, rot: jit(rank * 3.1, 7) }); skulls.push({ x: sp.x, y: sp.y, r: sp.s * 0.08, rank }); }
+    if (hash(q.i * 7 + q.g * 3 + 5) > 0.3) fence += nettles(c, q.x, q.z - 0.05, q.i * 7 + (q.g > 0 ? 3 : 0), 1);   // nettles + creeping roots at the foot
+    if (!empty) { const sp = P(c, q.x, q.hgt + 0.06, q.z), VAR = SKV[rank] || {}; fence += skull(sp.x, sp.y, sp.s / 100 * 0.82, { eyes: lit * (o.flick ? 0.85 + 0.15 * Math.sin(t * 7 + rank) : 1), glow: o.glow ?? 1, jaw: VAR.v === "jawless" ? 0 : o.jaw ? 0.3 + 0.3 * Math.sin(t * 5 + rank) : 0, look: o.look ?? 0, rot: VAR.rot ?? jit(rank * 3.1, 7), v: VAR.v, side: VAR.side }); skulls.push({ x: sp.x, y: sp.y, r: sp.s * 0.08, rank }); }
   }
   // the gate: two leg-bone posts with feet, two plank leaves, two hand bolts, the mouth lock
   let gate = "";
@@ -543,15 +588,23 @@ export function yard(c, t = 0, o = {}) {
 //   st: { X, Y, Z, dir 1 | -1, size, talk, grin 0..1 (iron teeth), blink, look, glint 0..1 (eyes glow), sniff 0..1 (nose up, eyes shut),
 //         point 0..1, clap 0..1, reach 0..1 (bony hand out at you), recoil 0..1, lean 0..1 (head pushed forward), give 0..1 (holds the lantern out),
 //         mortar 0..1 (rides in the mortar, pestle up, broom behind), broom 0..1 (broom in the far hand), sweep phase, wind 0..1 }
-const YG = { skin: "#cfc6a2", skinS: "#9c9270", nail: "#4a3e2e", hair: "#d8d6ce", hairS: "#9a9890", scarf: "#8e3422", scarfS: "#5e2016", scarfP: "#c8a040",
-  dress: "#3c4632", dressS: "#262e20", patch: "#6e4c2e", apron: "#7a7258", shawl: "#4e2a20", iris: "#e6d872", tooth: "#9aa6b2", toothL: "#eef4fa", wood: "#7a5634", woodD: "#4e3420", broom: "#9a8250" };
+//   head v3: ONE profile with a frontal eye; detail tiers by k (px per body unit): T1 always, T2 k >= 7, T3 k >= 14. Eye anchor (3.7,-5.6), mouth (8.4,12.4) in head units.
+//         underlit 0..1 (1 = lit from below by a skull: G1/G2 lit planes, dark top of the face; 0 = normal; candle scenes pass warm and 0), shh 0..1 (near hand under the chin,
+//         index across the lips, 12 deg; the wrist lands at body (33.6,-101.3), further than her arm reaches at rest, so check the arm in a full figure), glint is raised to 0.6 x underlit.
+const YG = { nail: "#4a3e2e", skin: "#dcbf9a", skinS: "#9a7c68", dress: "#3c4632", dressS: "#262e20", patch: "#6e4c2e", apron: "#7a7258", shawl: "#4e2a20", wood: "#7a5634", woodD: "#4e3420", broom: "#9a8250", hair: "#dcd8cc", hairS: "#8e8a82", scarf: "#a6301e", scarfS: "#6a1a14" };
+// the head's own colours (head v3): [own hex, share of the own colour kept; the rest is the mood light]. iris, eye highlight, tooth glint are never tinted.
+const HD = { skin: ["#dcbf9a", 0.75], skinL: ["#f0deb8", 0.75], skinS: ["#9a7c68", 0.6], skinD: ["#5e4444", 0.6], WR: ["#735a49", 0.6], lid: ["#9a6a5c", 0.6], rim: ["#9a4034", 0.6], blush: ["#b4563e", 0.6], lip: ["#6e3e44", 0.6], gum: ["#5a1a1a", 0.6], spot: ["#8a6a48", 0.6],
+  white: ["#e6dfba", 0.75], whiteS: ["#bdb48a", 0.75], iris: ["#f2d53a", 1], irisRing: ["#b88a14", 1], tooth: ["#8d99a6", 0.8], toothS: ["#4a5360", 0.8], toothL: ["#dfe8f0", 0.8], rust: ["#8a4a22", 0.7],
+  hair: ["#dcd8cc", 0.6], hairL: ["#f6f3ea", 0.6], hairS: ["#8e8a82", 0.6], hairY: ["#cbbf98", 0.6], hairFar: ["#b9b6ac", 0.6], scarf: ["#a6301e", 0.7], scarfS: ["#6a1a14", 0.7], scarfL: ["#c4482a", 0.7], band: ["#4a1512", 0.7],
+  bone: ["#eadfc4", 0.7], ochre: ["#d9a53a", 0.7], linen: ["#d9d0b8", 0.7], patch: ["#56666c", 0.7], copper: ["#c07a3c", 0.7], bag: ["#8a6266", 0.6], sock: ["#6e5254", 0.6], horn: ["#c9b06a", 0.7], nailT: ["#4a3e2e", 0.7] };
 export function yaga(c, st = {}, t = 0) {
   const Z = st.Z ?? 5; if (!vis(c, Z)) return { svg: "", p: null };
-  const C = {}; for (const k in YG) C[k] = T_(YG[k], st.warm ?? 0); C.skin = W_(YG.skin, st.warm ?? 0); C.skinS = W_(YG.skinS, st.warm ?? 0); C.hair = W_(YG.hair); C.iris = YG.iris;
+  const C = {}; for (const k in YG) C[k] = T_(YG[k], st.warm ?? 0); C.skin = mix(T_(YG.skin, st.warm ?? 0), YG.skin, 0.75); C.skinS = mix(T_(YG.skinS, st.warm ?? 0), YG.skinS, 0.6); C.hair = W_(YG.hair);
   const p = P(c, st.X ?? 0, st.Y ?? 0, Z), k = p.s / 100 * (st.size ?? 1), d = (st.dir ?? 1) < 0 ? -1 : 1, ik = `stroke="${INK}" stroke-width="${n(Math.max(0.7, 2 / k))}" stroke-linejoin="round"`;
   const pt2 = (x, y) => `${n(x * d)},${n(y)}`;
   const lean = clamp(st.lean || 0), rec = clamp(st.recoil || 0), md = clamp(st.mortar || 0), wind = st.wind ?? md;
   const hx = 18 + lean * 14 - rec * 12, hy = -154 + lean * 8 - rec * 6, HK = 1.7;   // head centre (hunched forward)
+  const shh = clamp(st.shh || 0);
   let s = "";
   // ---- lower body: a long ragged dress and bast shoes, or the mortar
   if (md < 0.5) {
@@ -559,7 +612,9 @@ export function yaga(c, st = {}, t = 0) {
     const hem = Array.from({ length: 13 }, (_, i) => `L${pt2(lerp(26, -24, i / 12), -4 - (i % 2 ? 5 : 0) - hash(i * 3.3) * 4)}`).join(" ");
     s += `<path d="M${pt2(15, -96)} C${pt2(22, -60)} ${pt2(27, -30)} ${pt2(26, -4)} ${hem} C${pt2(-27, -30)} ${pt2(-24, -64)} ${pt2(-15, -96)} Z" fill="${C.dress}" ${ik}/>`;
     s += `<path d="M${pt2(-10, -90)} Q${pt2(-17, -50)} ${pt2(-20, -8)} M${pt2(2, -92)} Q${pt2(4, -50)} ${pt2(5, -6)}" stroke="${C.dressS}" stroke-width="0.8" fill="none"/>`;
-    s += `<path d="M${pt2(4, -94)} L${pt2(19, -92)} Q${pt2(22, -55)} ${pt2(20, -30)} L${pt2(6, -32)} Q${pt2(8, -60)} ${pt2(4, -94)} Z" fill="${C.apron}" ${ik}/><path d="M${pt2(-16, -46)} l${n(9 * d)},-1 l1,9 l${n(-9 * d)},1 Z" fill="${C.patch}" ${ik}/><path d="M${pt2(-15, -45)} l${n(7 * d)},7" stroke="${INK}" stroke-width="0.5"/>`;
+    s += `<path d="M${pt2(4, -94)} L${pt2(19, -92)} Q${pt2(22, -55)} ${pt2(20, -30)} L${pt2(6, -32)} Q${pt2(8, -60)} ${pt2(4, -94)} Z" fill="${C.apron}" ${ik}/><path d="M${pt2(-16, -46)} l${n(9 * d)},-1 l1,9 l${n(-9 * d)},1 Z" fill="${C.patch}" ${ik}/><path d="M${pt2(-15, -45)} l${n(7 * d)},7" stroke="${INK}" stroke-width="0.5"/>` +
+      `<path d="M${pt2(6.4, -38)} L${pt2(20.4, -36)} L${pt2(20.2, -31)} L${pt2(6, -33)} Z" fill="${T_("#8a2a22")}" stroke="none"/>` + [0, 1, 2, 3].map((i) => `<path d="M${pt2(8.6 + i * 3.4, -35)} l${n(1.2 * d)},-1.4 l${n(1.2 * d)},1.4 l${n(-1.2 * d)},1.4 Z" fill="${T_("#c8a040")}"/>`).join("") +
+      [0, 1, 2, 3, 4].map((i) => ln(`M${pt2(-16.4 + i * 2.2, -46.6)} l${n(0.6 * d)},-1.2`, "#d8cca0", 0.4)).join("") + `<path d="M${pt2(-24, -70)} l${n(7 * d)},-1 l1,7 l${n(-7 * d)},1 Z" fill="${T_("#5a4a3a")}" ${ik}/>` + [0, 1, 2].map((i) => ln(`M${pt2(-23.6 + i * 2.4, -71.2)} l${n(0.5 * d)},-1.1`, "#d8cca0", 0.4)).join("");
   }
   // ---- arms (bony), computed first so the far arm sits behind the body
   const L3 = (a, b, u) => a.map((q, i) => [lerp(q[0], b[i][0], u), lerp(q[1], b[i][1], u)]);
@@ -572,8 +627,9 @@ export function yaga(c, st = {}, t = 0) {
   if (st.clap) { N = pose(N, [sh, [26, -112], [30, -132]], st.clap); F = pose(F, [shF, [14, -114], [26, -132]], st.clap); }
   if (rec) { N = pose(N, [sh, [26, -150], [24, -178]], rec); F = pose(F, [shF, [-10, -152], [-4, -180]], rec); }
   if (md > 0.5) { N = [sh, [30, -140], [40, -150]]; F = [shF, [-14, -116], [-30, -104]]; }
+  if (shh > 0.02 && md < 0.5) { const wt = [hx + 9.2 * HK, hy + 31 * HK]; N = pose(N, [sh, [wt[0] - 20, wt[1] + 4], wt], shh); }   // shh: the wrist under the chin (head space 9.2, 31)
   const armArt = (J, near) => { const J2 = J.map((q) => [q[0] * d, q[1]]), w = J2[2], e = J2[1], rot = Math.atan2(w[0] - e[0], -(w[1] - e[1])) * 180 / Math.PI;
-    return limb(J2, 6.4, near ? C.dress : C.dressS, near ? C.dressS : null) + limb([e, w], 4.2, near ? C.skin : C.skinS, null) + hand(w[0], w[1], 0.9, { rot: rot + (near ? 0 : 0), grip: near ? (st.point ? 0.15 : st.give ? 0.85 : st.clap ? 0.1 : md > 0.5 ? 0.9 : 0.45) : (st.broom || md > 0.5 ? 0.9 : 0.5), spread: st.reach || rec ? 0.9 : 0.3, fade: 0, flip: d < 0 }); };
+    return limb(J2, 6.4, near ? C.dress : C.dressS, near ? C.dressS : null) + limb([e, w], 4.2, near ? C.skin : C.skinS, null) + hand(w[0], w[1], 0.9, { rot: rot + (near ? 0 : 0), skin: YG.skin, grip: near ? (st.point ? 0.15 : st.give ? 0.85 : st.clap ? 0.1 : md > 0.5 ? 0.9 : 0.45) : (st.broom || md > 0.5 ? 0.9 : 0.5), spread: st.reach || rec ? 0.9 : 0.3, fade: 0, flip: d < 0 }); };
   // the broom (far hand) and the pestle (near hand, in the mortar)
   let behind = "", tools = "";
   if (st.broom || md > 0.5) { const w = F[2], sw = Math.sin((st.sweep ?? t * 1.6) * Math.PI * 2) * 6; const b0 = [w[0] - 20 + sw, w[1] + 70], b1 = [w[0] + 6, w[1] - 30];
@@ -586,67 +642,211 @@ export function yaga(c, st = {}, t = 0) {
   const fr = Array.from({ length: 9 }, (_, i) => `L${pt2(lerp(17, -18, i / 8), -110 - Math.abs(i - 4) * 3 - (i % 2) * 3)}`).join(" ");
   s += `<path d="M${pt2(10 + lean * 10, -144 + lean * 6)} Q${pt2(22 + lean * 8, -128)} ${pt2(17, -110)} ${fr} Q${pt2(-20, -128)} ${pt2(-6, -146)} Z" fill="${C.shawl}" ${ik}/>`;
   s += `<path d="M${pt2(-4, -144)} Q${pt2(2, -126)} ${pt2(0, -112)} M${pt2(-12, -134)} Q${pt2(-8, -122)} ${pt2(-10, -112)}" stroke="${mix(C.shawl, "#000000", 0.35)}" stroke-width="0.8" fill="none"/>`;
+  // a necklace of small bones, teeth and one red bead on a cord (over the shawl)
+  { const nk = (u) => [lerp(-8, 14 + lean * 8, u) , -140 + lean * 5 + Math.sin(u * Math.PI) * 9];
+    s += ln(Array.from({ length: 9 }, (_, i) => { const [x, y] = nk(i / 8); return `${i ? "L" : "M"}${pt2(x, y)}`; }).join(" "), "#2a1a10", 0.6);
+    s += Array.from({ length: 7 }, (_, i) => { const [x, y] = nk((i + 1) / 8); if (i === 3) return `<circle cx="${n(x * d)}" cy="${n(y + 1.6)}" r="1.6" fill="${T_("#a8202a")}" stroke="${INK}" stroke-width="0.4"/>`;
+      return i % 2 ? `<path d="M${pt2(x - 0.7, y)} L${pt2(x + 0.7, y)} L${pt2(x + 0.3, y + 3.2)} L${pt2(x - 0.3, y + 3.2)} Z" fill="${W_("#ece2c4")}" stroke="${INK}" stroke-width="0.35"/>` : `<path d="M${pt2(x, y)} L${pt2(x + 0.3, y + 3.6)}" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/><path d="M${pt2(x, y)} L${pt2(x + 0.3, y + 3.6)}" stroke="${W_("#e0d4b0")}" stroke-width="1.1" stroke-linecap="round"/>`; }).join(""); }
+  // shawl fringe + a woven band of faded roses
+  s += Array.from({ length: 16 }, (_, i) => { const u = i / 15, x = lerp(17, -18, u), y = -110 - Math.abs(u * 8 - 4) * 3 - (Math.round(u * 8) % 2) * 3; return ln(`M${pt2(x, y)} l${n(d * Math.sin(t * 3.2 + i * 1.7) * 0.5)},${n(3 + hash(i * 3) * 2.5)}`, mix(C.shawl, "#000000", 0.2), 0.6); }).join("");
+  s += [[-12, -128], [-4, -132], [6, -126], [-14, -118], [12, -118]].map(([x, y], i) => `<circle cx="${n(x * d)}" cy="${y}" r="1.7" fill="${mix(C.shawl, "#c86a5a", 0.45)}"/><circle cx="${n(x * d)}" cy="${y}" r="0.7" fill="${mix(C.shawl, "#e8a060", 0.5)}"/>` + `<path d="M${pt2(x + 1.4, y + 1)} q1.4,1 2.6,0.2" stroke="${mix(C.shawl, "#5a7a4a", 0.5)}" stroke-width="0.7" fill="none"/>`).join("");
   // ---- the mortar (in front of the legs)
   if (md > 0.5) s += `<path d="M${pt2(-34, -96)} L${pt2(34, -96)} Q${pt2(30, -50)} ${pt2(20, -26)} Q${pt2(0, -20)} ${pt2(-20, -26)} Q${pt2(-30, -50)} ${pt2(-34, -96)} Z" fill="${C.wood}" ${ik}/><ellipse cx="0" cy="-96" rx="34" ry="6.4" fill="${C.woodD}" ${ik}/>` +
     [-20, -7, 7, 20].map((x) => ln(`M${pt2(x, -91)} Q${pt2(x * 0.95, -60)} ${pt2(x * 0.6, -26)}`, C.woodD, 0.9)).join("") + [-84, -44].map((y) => `<path d="M${pt2(-33 + (y + 96) * 0.12, y)} Q${pt2(0, y + 5)} ${pt2(33 - (y + 96) * 0.12, y)}" stroke="${T_("#3a3a40")}" stroke-width="3" fill="none"/>`).join("") +
     [0, 1, 2].map((i) => ln(`M${pt2(-30 - i * 4, -40 + i * 14)} Q${pt2(-70 - i * 10, -30 + i * 18)} ${pt2(-120 - i * 16, -36 + i * 24)}`, mix(C.broom, "#ffffff", 0.3), 1.6, `opacity="${n(0.5 - i * 0.12)}"`)).join("");
     [-16, -4, 8, 20].map((x) => ln(`M${pt2(x, -95)} L${pt2(x * 0.75, -6)}`, C.woodD, 0.9)).join("") + [-78, -30].map((y) => `<path d="M${pt2(-30 + (y + 100) * 0.08, y)} Q${pt2(0, y + 4)} ${pt2(30 - (y + 100) * 0.08, y)}" stroke="${T_("#3a3a40")}" stroke-width="3" fill="none"/>`).join("");
-  // ---- head (3/4 to d): skull-thin face, long hooked nose, jutting chin, deep small eyes, iron teeth
-  const blink = clamp(st.blink || 0), grin = clamp(st.grin || 0), talk = clamp(st.talk || 0), sniff = clamp(st.sniff || 0), lk = st.look ?? 0.6, gl = clamp(st.glint ?? 0);
-  const hp = (x, y) => [(hx + x * HK) * d, hy + y * HK];
-  const hpt = (x, y) => { const q = hp(x, y); return `${n(q[0])},${n(q[1])}`; };
+  // ---- head v3 (the creative head's spec, 29 Nov 2026): ONE profile, one big frontal eye, the nose in the contour, three-tone cut-paper planes,
+  // iron teeth that read as metal, a bordered scarf over a linen cap, five hair hanks, the shh finger. Head space = hp(); stroke widths are body units.
+  const blink = clamp(st.blink || 0), grin = clamp(st.grin || 0), talk = clamp(st.talk || 0), sniff = clamp(st.sniff || 0), lk = st.look ?? 0.6, ul = clamp(st.underlit || 0);
+  const gl = Math.max(clamp(st.glint ?? 0), ul * 0.6), warm = st.warm ?? 0;
+  const T2 = k >= 7, T3 = k >= 14, tiny = k < 3, ow = clamp(lerp(0.7, 0.5, (k - 4) / 10), 0.5, 0.7);
+  const HC = {}; for (const kk in HD) HC[kk] = mix(T_(HD[kk][0], warm), HD[kk][0], HD[kk][1]);
+  const G1 = "#d2ec7a", G2 = "#a9bd6a", UC = (a, b, u = ul) => (u > 0 ? mix(a, b, u) : a);
+  // sniff: the nose tip turns up (tip points move 3.5 x sniff, the underside corner half)
+  const sw = (x, y) => (sniff && x >= 15.5 && y >= 8.3 && y <= 13.0) ? -3.5 * sniff : (sniff && Math.abs(x - 15) < 0.05 && Math.abs(y - 10.7) < 0.05) ? -1.75 * sniff : 0;
+  const hp = (x, y) => [(hx + x * HK) * d, hy + (y + sw(x, y)) * HK];
+  const hpt = (x, y) => { const q = hp(x, y); return `${n2(q[0])},${n2(q[1])}`; };
   const sway = (i) => Math.sin(t * 3.2 + i * 1.7) * 1.6 * (0.4 + wind);
   const SP = (a, cl = true) => spline(a.map(([x, y]) => hp(x, y)), cl);
-  let head = "";
-  // long stringy grey hair hanging from under the scarf, behind the face and down over the shoulders
-  head += Array.from({ length: 5 }, (_, i) => { const x0 = -12 + i * 0.8, y0 = -8 + i * 3, len = 14 + hash(i * 3.1) * 12, bx = -wind * 14 - 6 - hash(i) * 6;
-    return ln(SP([[x0, y0], [x0 - 4 + sway(i) * 0.6, y0 + len * 0.35], [x0 + bx * 0.6 + sway(i + 2), y0 + len * 0.7], [x0 + bx + sway(i + 4), y0 + len]], false), INK, 4.2) + ln(SP([[x0, y0], [x0 - 4 + sway(i) * 0.6, y0 + len * 0.35], [x0 + bx * 0.6 + sway(i + 2), y0 + len * 0.7], [x0 + bx + sway(i + 4), y0 + len]], false), i % 2 ? C.hair : C.hairS, 3); }).join("");
-  head += `<path d="${SP([[-5, 6], [-4, 18], [3, 20], [4, 9]])}" fill="${C.skinS}" ${ik}/>`;   // stringy neck
-  head += ln(SP([[-2, 10], [-1, 18]], false), mix(C.skinS, "#000000", 0.25), 0.7) + ln(SP([[1, 11], [2, 19]], false), mix(C.skinS, "#000000", 0.25), 0.7);
-  // the face: high bony brow, sunken cheek, a long jaw ending in a pointed chin that juts up
-  const face = [[-9, -13], [-2, -15.5], [5, -14], [8.5, -10], [9.6, -6.5], [7.6, -3.5], [8, 2], [7, 7], [8.5, 11.5], [12.5, 14.6], [16, 15.2], [17.2, 18.4], [13, 21.6], [5, 20], [-2, 15], [-7, 8], [-9.6, 0]];
-  head += `<path d="${SP(face)}" fill="${C.skin}" ${ik}/>`;
-  head += `<path d="${SP([[-2, 1], [3, 2.4], [5.6, 6], [4, 10], [-0.6, 9], [-3.4, 5]])}" fill="${C.skinS}" stroke="none" opacity="0.65"/>`;   // sunken cheek
-  head += `<path d="${SP([[-7.6, -11.4], [-2, -13.2], [4.6, -11.8], [5.6, -9.4], [-1.6, -10], [-7, -9]])}" fill="${mix(C.skin, "#ffffff", 0.18)}" stroke="none" opacity="0.6"/>`;   // brow light
-  head += [-10.6, -8.6].map((y, i) => ln(SP([[-6 + i, y], [-1, y - 1 - i * 0.4], [4 - i, y]], false), C.skinS, 0.6)).join("");   // forehead lines
-  // eyes: dark sockets, pale yellow irises with a pin pupil, heavy lids, bags under them
-  const eyeAt = (x, y, w2, far) => { const q = hp(x, y), ww = w2 * HK, hh = ww * (far ? 0.7 : 0.95) * (1 - blink) * (1 - sniff), id = `ye${UID++}`;
-    let e = (gl > 0.02 ? lightBlobs(q[0], q[1], [ww * 4.4, ww * 2.2], "#f0ff8a", [0.05 * gl, 0.08 * gl], far ? 3 : 4) : "") + `<ellipse cx="${n(q[0])}" cy="${n(q[1] + ww * 0.1)}" rx="${n(ww * 1.35)}" ry="${n(ww * 1.2)}" fill="${mix(C.skinS, "#1a1020", 0.3)}" opacity="0.75"/>`;
-    e += ln(SP([[x - w2 * 1.1, y + w2 * 1.1], [x, y + w2 * 1.6], [x + w2 * 1.1, y + w2 * 1.0]], false), C.skinS, 0.6) + ln(SP([[x - w2 * 0.9, y + w2 * 1.7], [x + w2 * 0.2, y + w2 * 2.2], [x + w2 * 1.1, y + w2 * 1.7]], false), C.skinS, 0.5);
-    if (hh < 0.35) return e + ln(`M${n(q[0] - ww)},${n(q[1])} Q${n(q[0])},${n(q[1] + 1)} ${n(q[0] + ww)},${n(q[1] - 0.2)}`, INK, 1);
-    const shape = `M${n(q[0] - ww)},${n(q[1])} Q${n(q[0] - ww * 0.1)},${n(q[1] - hh * 1.3)} ${n(q[0] + ww)},${n(q[1] - hh * 0.2)} Q${n(q[0])},${n(q[1] + hh * 0.9)} ${n(q[0] - ww)},${n(q[1])} Z`, ix = q[0] + lk * ww * 0.35 * d, ir = Math.min(hh * 0.9, ww * 0.42);
-    e += `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#e8dfb8"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(q[1] - hh * 0.15)}" r="${n(ir)}" fill="${C.iris}"/><circle cx="${n(ix)}" cy="${n(q[1] - hh * 0.15)}" r="${n(ir * 0.2)}" fill="#0c0806"/><circle cx="${n(ix + ir * 0.4)}" cy="${n(q[1] - hh * 0.15 - ir * 0.4)}" r="${n(ir * 0.25)}" fill="#ffffff"/></g>`;
-    e += `<path d="M${n(q[0] - ww * 1.15)},${n(q[1] + 0.2)} Q${n(q[0] - ww * 0.1)},${n(q[1] - hh * 1.45)} ${n(q[0] + ww * 1.15)},${n(q[1] - hh * 0.3)}" stroke="${INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
-    return e; };
-  head += eyeAt(-3.6, -6, 1.3, true) + eyeAt(3.4, -6.4, 3.0, false);
-  // bushy white brows angled down to the nose (menace), tufts
-  head += [[-7, -8.8, -3.6, -10.8, -1.2, -9], [0, -11.6, 3.6, -14.4, 7.2, -11.2]].map(([a, b, c2, e, f, g2], i) => `<path d="${SP([[a, b], [c2, e - 1.4], [f, g2], [c2 + 0.4, e + 0.8]])}" fill="${C.hair}" stroke="${INK}" stroke-width="0.5"/>` + [0, 1, 2].map((j) => ln(SP([[lerp(a, f, j / 2), lerp(b, g2, j / 2) - 0.6], [lerp(a, f, j / 2) + 0.8, lerp(b, g2, j / 2) - 2.6 - hash(i * 5 + j) * 1.4]], false), C.hair, 0.7)).join("")).join("");
-  // the nose: long, bony bridge, hooked tip hanging toward the chin, a wart
-  const nu = sniff * -3.5;
-  head += `<path d="${SP([[7, -6.5], [11, -6], [16, -2], [19.5, 4], [20, 9.6], [17.4, 13.4 + nu], [15.2, 11.8], [15.6, 8.6], [13, 8.2], [10.4, 9.2], [8.6, 6], [7.4, 0]])}" fill="${C.skin}" ${ik}/>`;
-  head += ln(SP([[9, -5], [14, -1.4], [17.6, 4.4]], false), mix(C.skin, "#ffffff", 0.3), 1, `opacity="0.7"`) + `<path d="${SP([[13.4, 8.8], [15, 8.4], [15.4, 9.8], [14, 10.2]])}" fill="#2a1a16" stroke="none"/>`;
-  head += `<circle cx="${n(hp(13.4, -2.2)[0])}" cy="${n(hp(13.4, -2.2)[1])}" r="${n(1.15 * HK)}" fill="${C.skinS}" stroke="${INK}" stroke-width="0.5"/>` + ln(SP([[9, 6], [7.4, 9.4], [6.4, 11.6]], false), C.skinS, 0.7);
-  // mouth: sunken lips; the grin shows a row of iron teeth
-  const m0 = hp(-1, 11.6), m1 = hp(12.6, 13.2), mo = Math.max(talk * 3, grin * 4.2), IRON = YG.tooth, IRONL = "#eef4fa";
-  if (mo > 0.4) { const mid = [(m0[0] + m1[0]) / 2, (m0[1] + m1[1]) / 2];
-    head += `<path d="M${n(m0[0])},${n(m0[1])} Q${n(mid[0])},${n(mid[1] - 1.6 - grin * 1.6)} ${n(m1[0])},${n(m1[1] - grin * 2)} Q${n(mid[0] + d * 1)},${n(mid[1] + mo * HK)} ${n(m0[0])},${n(m0[1])} Z" fill="#140606" ${ik}/>`;
-    const tooth = (u, top, j) => { const x = lerp(m0[0], m1[0], u), y0 = lerp(m0[1], m1[1] - grin * 2, u) + (top ? -0.4 - Math.sin(u * Math.PI) * 1.2 * grin : mo * HK * 0.55 * Math.sin(u * Math.PI)), h = (top ? 3.2 : 2.4) + (j % 2 ? 0.5 : -0.5), sg = top ? 1 : -1;
-      return `<path d="M${n(x - 1.05)},${n(y0)} L${n(x + 1.05)},${n(y0)} L${n(x + 0.8)},${n(y0 + sg * h)} L${n(x - 0.8)},${n(y0 + sg * h)} Z" fill="${IRON}" stroke="${INK}" stroke-width="0.4"/><path d="M${n(x - 0.5)},${n(y0 + sg * 0.3)} L${n(x - 0.4)},${n(y0 + sg * h * 0.8)}" stroke="${IRONL}" stroke-width="0.6"/>`; };
-    head += Array.from({ length: 6 }, (_, i) => tooth(0.18 + i * 0.13, true, i)).join("") + (grin > 0.3 ? Array.from({ length: 5 }, (_, i) => tooth(0.245 + i * 0.13, false, i + 1)).join("") : ""); }
-  else head += ln(`M${n(m0[0])},${n(m0[1])} Q${n((m0[0] + m1[0]) / 2)},${n(m0[1] + 0.9)} ${n(m1[0])},${n(m1[1] - 0.4)}`, INK, 1) + ln(SP([[1, 14], [6, 15.6], [11, 15]], false), C.skinS, 0.6);
-  head += `<circle cx="${n(hp(14.6, 18.4)[0])}" cy="${n(hp(14.6, 18.4)[1])}" r="${n(0.8 * HK)}" fill="${C.skinS}"/>` + ln(SP([[14.6, 18.4], [15.6, 20.6]], false), C.hair, 0.5) + ln(SP([[14.8, 18.4], [11, 17.8]], false), C.hair, 0.5);
-  // the headscarf: rust cloth wrapped over the crown, framing the face, folds, a small gold pattern; knotted at the nape, tails in the wind
-  head += `<path d="${SP([[-12, 6], [-16, -8], [-13, -21], [-4, -26], [3, -25.4], [9, -20.6], [11.4, -12.4], [8.4, -13.4], [4, -17.2], [0.4, -14.2], [-4, -13.8], [-8.4, -11.8], [-10.2, -5], [-9.8, 2]])}" fill="${C.scarf}" ${ik}/>`;
-  head += ln(SP([[-1, -22.6], [-5, -16], [-9, -8]], false), C.scarfS, 0.8) + ln(SP([[5, -20], [3, -16.4], [1, -14.4]], false), C.scarfS, 0.8) + ln(SP([[-11, -16], [-12.4, -6], [-11, 3]], false), C.scarfS, 0.8);
-  head += [[-6, -18], [0, -20.6], [-10, -11], [5, -17], [-3, -14.6], [-11.6, -2], [3, -15.6]].map(([x, y], i) => { const q = hp(x, y); return `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="0.9" fill="${C.scarfP}"/>` + (i % 2 ? `<circle cx="${n(q[0] + 1.2)}" cy="${n(q[1] + 0.8)}" r="0.45" fill="${C.scarfP}"/>` : ""); }).join("");
-  head += ln(SP([[-8.4, -11.4], [-2, -13.6], [7.4, -12.8]], false), mix(C.scarf, "#ffffff", 0.2), 1.2);
+  const HPATH = (str) => str.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (_, a, b) => hpt(+a, +b));
+  const poly = (a) => "M" + a.map(([x, y]) => hpt(x, y)).join(" L") + " Z";
+  const PL = (a, fill, extra = "") => `<path d="${poly(a)}" fill="${fill}" stroke="none" ${extra}/>`;
+  const LN = (a, col, w, extra = "") => ln(SP(a, false), col, w, extra);
+  const OUT = (w) => `stroke="${INK}" stroke-width="${n2(w)}" stroke-linejoin="round"`;
+  const RB = (cs, ws) => ribbon(cs.map(([x, y]) => hp(x, y)), ws.map((w) => w * HK));
+  const dot = (x, y, r, fill, extra = "") => { const q = hp(x, y); return `<circle cx="${n2(q[0])}" cy="${n2(q[1])}" r="${n2(r * HK)}" fill="${fill}" ${extra}/>`; };
+  const elp = (x, y, rx, ry, fill, extra = "") => { const q = hp(x, y); return `<ellipse cx="${n2(q[0])}" cy="${n2(q[1])}" rx="${n2(rx * HK)}" ry="${n2(ry * HK)}" fill="${fill}" ${extra}/>`; };
+  // an offset line along a ribbon (o = -1..1 of the half width)
+  const edgeLine = (cs, ws, o) => spline(cs.map(([x, y], i) => { const a = cs[Math.max(0, i - 1)], b = cs[Math.min(cs.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = ws[i] / 2 * o; return hp(x - dy / l * w, y + dx / l * w); }), false);
+  const FACE = "M -9.0,-13.0 L -2.0,-15.4 L 5.6,-14.4 L 8.4,-11.8 Q 10.3,-10.6 10.0,-8.9 L 8.5,-6.9 L 10.4,-5.6 L 12.9,-3.8 Q 14.2,-3.0 14.8,-1.2 L 16.2,4.0 Q 17.9,8.6 17.0,11.2 L 16.1,12.6 L 15.0,10.7 L 12.9,9.7 Q 11.5,9.5 11.2,10.7 L 11.8,12.2 L 10.9,12.9 L 11.6,13.9 Q 11.9,15.2 10.9,15.9 L 13.9,16.3 Q 16.8,15.2 18.2,16.6 Q 18.6,20.4 14.6,21.6 L 7.0,20.6 L 0.6,16.8 Q -4.9,13.3 -6.4,9.0 L -8.6,2.0 L -9.6,-4.0 Z";
+  const fcId = `yf${UID++}`, scId = `ys${UID++}`;
+  let head = `<clipPath id="${fcId}"><path d="${HPATH(FACE)}"/></clipPath>`;
+  const inFace = (inner) => `<g clip-path="url(#${fcId})">${inner}</g>`;
+  // upper mouth lines (needed by several layers)
+  const SHUT = [[1.6, 11.4], [4.6, 12.3], [8.0, 12.2], [10.9, 12.9]], GU = [[0.4, 10.2], [3.4, 10.6], [7.2, 11.1], [10.9, 12.9]], GL = [[0.4, 10.2], [2.0, 12.4], [5.2, 14.5], [8.8, 14.9], [10.9, 12.9]];
+  const bl2 = (A, B) => A.map((q, i) => [lerp(q[0], B[i][0], grin), lerp(q[1], B[i][1], grin)]);
+  const upper = bl2(SHUT, GU), lower = bl2([0, 0.25, 0.5, 0.75, 1].map((u) => crPt(SHUT, u)), GL).map((q, i) => [q[0], q[1] + talk * 1.6 * Math.sin(Math.PI * i / 4)]);
+  const yAt = (a, x) => { let b = null; for (let i = 0; i <= 40; i++) { const q = crPt(a, i / 40); if (!b || Math.abs(q[0] - x) < Math.abs(b[0] - x)) b = q; } return b[1]; };
+  const mOpen = Math.max(...[0.2, 0.5, 0.8].map((u) => crPt(lower, u)[1] - crPt(upper, u)[1])) > 0.3;
+  // --- far brow tuft, back hair hanks H3 H4, neck
+  head += `<path d="${poly([[9.6, -10.4], [12.6, -11.4], [11.4, -9.8], [13.0, -9.0], [11.2, -8.4], [9.8, -8.2]])}" fill="${HC.hairFar}" ${OUT(0.4)}/>`;
+  const hank = ({ cs, ws }, i, fill) => { const m = cs.length - 1, P2 = cs.map(([x, y], j) => { const u = j / m; return [x + sway(i + j * 0.5) * 0.75 * u - wind * 9 * u, y - wind * 8 * u]; });
+    let h = `<path d="${RB(P2, ws)}" fill="${fill}" ${OUT(ow * 0.8)}/>`;
+    const nl = T3 ? [-0.55, -0.15, 0.25] : [-0.4, 0.2];
+    h += nl.map((o) => ln(edgeLine(P2, ws, o), HC.hairS, 0.45, `opacity="0.8"`)).join("") + ln(edgeLine(P2, ws, 0.6), HC.hairL, 0.45, `opacity="0.85"`) + (T3 ? ln(edgeLine(P2, ws, 0.85), HC.hairL, 0.35, `opacity="0.7"`) : "");
+    return h; };
+  head += hank({ cs: [[-11.0, 4.0], [-13.4, 11.0], [-12.6, 19.0], [-15.4, 26.0], [-14.2, 31.0]], ws: [2.2, 4.0, 3.4, 2.2, 0.2] }, 3, HC.hairS) + hank({ cs: [[-9.6, 5.0], [-10.6, 13.0], [-9.0, 21.0], [-10.8, 28.5]], ws: [2.0, 3.2, 2.4, 0.2] }, 4, HC.hair);
+  // neck (skinS), two cord lines
+  head += `<path d="${poly([[-6.4, 8.0], [-5.6, 20.0], [3.0, 22.4], [6.2, 19.8], [2.0, 16.0]])}" fill="${HC.skinS}" ${OUT(ow)}/>`;
+  if (ul > 0.02) head += PL([[2.0, 16.0], [6.2, 19.8], [3.0, 22.4], [-1.0, 21.4], [0.6, 14.6]], G2, `opacity="${n2(ul)}"`);
+  head += LN([[-2.6, 11], [-1.8, 20]], HC.WR, 0.6) + LN([[1.0, 13], [2.2, 21]], HC.WR, 0.6);
+  // --- the face: base fill, then planes (clipped), then marks
+  head += `<path d="${HPATH(FACE)}" fill="${UC(HC.skin, "#806a58")}" ${OUT(ow)}/>`;
+  const c1 = (a, b) => UC(a, b);
+  let pl = "";
+  pl += PL([[-8.8, -10.6], [-3.6, -10.9], [-1.9, -8.3], [-3.4, -4.6], [-6.4, -3.2], [-9.4, -4.4]], c1(HC.skinS, "#4c3c3c"));                                     // S1 temple hollow
+  pl += PL([[6.6, 1.4], [2.2, 0.6], [-3.0, 0.2], [-6.8, 1.6], [-6.0, 6.4], [-2.6, 8.8], [1.8, 7.6], [4.8, 4.8]], c1(HC.skinS, G2));                            // S2 cheek hollow
+  pl += PL([[4.6, 2.0], [0.0, 1.4], [-4.0, 2.0], [-2.6, 5.6], [1.6, 5.2]], c1(HC.skinD, G1), `opacity="${n2(lerp(0.5, 1, ul))}"`);                            // S2c core
+  pl += PL([[8.7, -5.2], [10.2, -4.4], [12.4, -1.8], [13.6, 2.4], [14.6, 6.4], [13.6, 6.8], [11.8, 5.6], [10.0, 5.8], [9.2, 2.0], [8.5, -1.6]], c1(HC.skinS, "#5a4844"));   // S4 nose side
+  pl += PL([[16.1, 12.5], [15.0, 10.7], [12.9, 9.7], [12.4, 8.7], [14.2, 8.6], [15.8, 9.8], [16.9, 11.2]], c1(HC.skinD, G1));                                 // SU nose underside
+  pl += PL([[17.6, 18.6], [16.8, 20.6], [14.4, 21.4], [7.0, 20.4], [0.6, 16.6], [-4.6, 12.8], [-6.2, 9.2], [-4.4, 9.6], [0.2, 13.6], [6.6, 17.6], [13.6, 18.8]], c1(HC.skinS, G1));   // S5 jaw band
+  pl += PL([[10.4, -5.6], [12.9, -3.8], [14.8, -1.2], [16.2, 4.0], [17.3, 8.4], [16.4, 7.4], [15.2, 3.6], [13.9, -0.6], [12.2, -2.8], [10.0, -4.6]], c1(HC.skinL, "#4c3c3c"));   // L1 ridge
+  if (T2) pl += PL([[3.0, -13.2], [5.6, -14.0], [8.4, -11.8], [10.0, -10.4], [9.8, -9.4], [8.2, -10.2], [5.2, -11.8]], c1(HC.skinL, "#4c3c3c"));               // L2 forehead
+  pl += PL([[-2.0, -1.4], [2.6, -0.9], [6.8, -0.6], [7.8, 1.0], [6.6, 1.4], [2.2, 0.6], [-3.0, 0.2]], c1(HC.skinL, "#4c3c3c"));                               // L3 cheekbone top
+  pl += PL([[14.2, 16.4], [16.6, 15.6], [18.0, 16.6], [17.9, 18.2], [15.8, 17.7], [13.8, 17.3]], c1(HC.skinL, "#806a58"));                                    // L4 chin front
+  pl += PL([[16.0, 6.4], [17.6, 8.0], [17.2, 10.8], [16.1, 12.2], [15.2, 10.2], [15.0, 8.0]], HC.blush, `opacity="${n2(0.35 * (1 - ul))}"`);                  // ruddy tip
+  if (T2) { const hs = (x, y, dx, dy, w = 0.5) => LN([[x, y], [x + dx, y + dy]], HC.skinD, w, `opacity="0.6"`);
+    pl += [[3.8, 2.6], [2.0, 2.2], [0.2, 2.0], [-1.6, 2.2], [-3.4, 2.8]].map(([x, y]) => hs(x, y, -0.9, 1.5)).join("") + [[-4.4, -9.6], [-5.6, -9.2], [-6.8, -8.8], [-8.0, -8.4]].map(([x, y]) => hs(x, y, -0.7, 1.4)).join("");
+    const jl = [[14.4, 21.4], [7.0, 20.4], [0.6, 16.6], [-4.6, 12.8]]; for (let i = 0; i < 6; i++) { const u = 0.08 + i * 0.16, [x, y] = crPt(jl, u), [x2, y2] = crPt(jl, u + 0.02), l = Math.hypot(x2 - x, y2 - y) || 1; pl += hs(x, y, -(y2 - y) / l * 0.9, (x2 - x) / l * 0.9, 0.5); } }
+  head += inFace(pl);
+  // wrinkles, liver spots, warts
+  let mk = "";
+  const wr = (a, w, tier = 1) => (tier === 1 || (tier === 2 && T2) || (tier === 3 && T3)) ? LN(a, HC.WR, w) : "";
+  mk += wr([[0.2, 8.4], [-1.0, 10.4], [-0.2, 12.8]], 0.6) + wr([[-1.6, 8.0], [-2.8, 10.6], [-1.8, 13.6]], 0.6, 2);
+  mk += wr([[11.4, 16.4], [13.4, 17.2], [15.4, 16.8]], 0.5) + wr([[15.6, 18.0], [16.6, 19.4]], 0.45) + wr([[5.0, 17.4], [8.4, 19.0], [12.0, 19.2]], 0.5, 2);
+  mk += wr([[-6.0, -12.3], [-1.0, -12.9], [4.0, -12.6], [7.2, -11.6]], 0.5) + wr([[-5.0, -11.4], [-1.0, -11.9], [2.0, -11.8]], 0.5, 2);
+  mk += wr([[-0.4, -5.4], [-2.0, -6.6], [-3.2, -7.0]], 0.45) + wr([[-0.6, -4.8], [-2.4, -4.8], [-3.6, -4.4]], 0.45) + wr([[-0.4, -4.2], [-1.8, -3.2], [-2.6, -2.2]], 0.45) + wr([[0.9, -2.2], [3.9, -1.0], [6.9, -2.6]], 0.45);
+  mk += [[-4.6, -7.6, 0.9], [-6.6, -0.8, 0.7], [4.6, 9.0, 0.6], [-3.4, 14.0, 0.7], [12.6, 19.4, 0.5]].map(([x, y, r]) => elp(x, y, r, r * 0.75, HC.spot, `opacity="0.5"`)).join("");
+  head += inFace(mk);
+  head += dot(13.6, 3.6, 0.7, HC.skinS, OUT(0.4)) + LN([[13.6, 3.6], [14.2, 2.0]], INK, 0.35) + LN([[13.8, 3.4], [14.9, 2.6]], INK, 0.35);
+  // --- eye bag, upper-socket wedge S3, the ONE frontal eye, lid, near brow
+  const EU = [[0.2, -5.0], [1.6, -6.9], [3.6, -7.2], [5.4, -6.8], [6.5, -5.7]], EL = [[0.2, -5.0], [1.8, -4.0], [3.6, -3.7], [5.4, -4.2], [6.5, -5.7]];
+  const bk = Math.max(blink, sniff), cur = EU.map((q, i) => [q[0], lerp(q[1], EL[i][1], bk)]);
+  if (!tiny) head += inFace(PL([[0.4, -4.5], [1.8, -3.6], [3.6, -3.3], [5.4, -3.8], [6.6, -5.0], [7.1, -3.2], [4.2, -1.4], [0.8, -2.4]], UC(HC.bag, "#3e3034"), `opacity="${n2(lerp(0.75, 1, ul))}"`) +
+    PL([[-1.6, -6.6], [0.6, -8.6], [4.6, -9.0], [8.2, -7.0], [8.4, -4.8], [7.2, -4.4], [6.5, -5.7], [5.4, -6.8], [3.6, -7.2], [1.6, -6.9], [0.2, -5.0], [-1.0, -4.6]], UC(HC.sock, G2)));
+  const eyeId = `ye${UID++}`, eyeD = spline(cur.map(([x, y]) => hp(x, y)), false) + " " + spline(EL.slice().reverse().map(([x, y]) => hp(x, y)), false).replace(/^M[^C]*/, "") + " Z";
+  if (gl > 0.02) { const q = hp(3.7, -5.6), ww = 3.15 * HK; head += lightBlobs(q[0], q[1], [ww * 4.4, ww * 2.2], "#f0ff8a", [0.05 * gl, 0.08 * gl], 4); }
+  head += `<clipPath id="${eyeId}"><path d="${eyeD}"/></clipPath><path d="${eyeD}" fill="${UC(HC.white, "#d9e0a8")}" stroke="none"/>`;
+  if (bk < 0.95) { const ix = 3.7 + lk * 1.1, iy = -5.6;
+    let ey = T2 && !tiny ? PL([...EU, ...EU.slice().reverse().map(([x, y]) => [x, y + 0.5])], HC.whiteS) : "";
+    ey += dot(ix, iy, 1.75, HC.irisRing) + dot(ix, iy, 1.35, HC.iris) + dot(ix, iy, 0.45, "#0c0806") + dot(ix + 0.6, iy - 0.7, 0.3, "#ffffff");
+    if (T3) ey += Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return LN([[ix + Math.cos(a) * 0.6, iy + Math.sin(a) * 0.6], [ix + Math.cos(a) * 1.3, iy + Math.sin(a) * 1.3]], "#8a6410", 0.2); }).join("");
+    head += `<g clip-path="url(#${eyeId})">${ey}</g>`; }
+  if (!tiny) { head += PL([...cur, [6.9, -6.4], [5.6, -7.7], [3.6, -8.1], [1.4, -7.8], [-0.2, -6.2]], HC.lid, `opacity="0.55"`);
+    if (T2) head += LN([[0.0, -6.2], [1.6, -7.7], [3.4, -7.9]], HC.WR, 0.45);
+    head += LN(EL, INK, lerp(0.5, 1.2, bk)) + (bk < 0.9 ? LN(EL.map(([x, y]) => [x, y - 0.3]), HC.rim, 0.4, `opacity="${n2(1 - bk)}"`) : ""); }
+  head += LN([[-0.6, -4.5], ...cur], INK, tiny ? 1.0 : 1.4);
+  // near brow: white, jagged, slanting down to the nose; five inner strokes
+  const BROW = [[-2.6, -9.4], [-0.8, -10.8], [0.2, -10.1], [1.6, -11.5], [2.6, -10.5], [4.4, -11.7], [5.2, -10.3], [7.2, -11.0], [7.8, -9.6], [10.8, -9.9], [9.2, -8.6], [10.6, -7.3], [8.1, -7.3], [6.4, -7.9], [4.4, -8.2], [2.4, -8.7], [0.2, -8.8], [-1.2, -8.4]];
+  head += `<path d="${poly(BROW)}" fill="${HC.hair}" ${OUT(0.5)}/>` + [[8.1, -7.3], [6.4, -7.9], [4.4, -8.2], [2.4, -8.7], [0.2, -8.8]].map(([x, y]) => LN([[x, y], [x - 0.5, y - 1.2]], HC.hairS, 0.45)).join("");
+  // nostril wing (the only line on the cheek side) and the nostril
+  head += LN([[13.6, 6.8], [11.8, 5.6], [10.2, 6.4], [9.7, 8.0], [10.6, 9.3], [12.0, 9.6]], INK, 0.7, `opacity="0.8"`) + `<path d="${SP([[12.5, 8.7], [13.8, 8.2], [14.8, 9.2], [14.3, 10.0], [12.9, 9.6]])}" fill="#2a1410" stroke="none"/>`;
+  // --- mouth: shut line or open (upper edge, lower edge, gum, interior), lips, iron teeth
+  const lipLo = UC(HC.lip, G2);
+  const mouthIn = () => {
+    const A = upper.map(([x, y]) => hp(x, y)), B = lower.slice().reverse().map(([x, y]) => hp(x, y));
+    let m = `<path d="${spline(A, false)} ${spline(B, false).replace(/^M[^C]*/, "")} Z" fill="#140606" ${OUT(0.7)}/>`;
+    const band = (ed, dy, col, a) => { const top = [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => crPt(ed, u)); return PL([...top, ...top.slice().reverse().map(([x, y]) => [x, y + dy])], col, a || ""); };
+    m += band(upper, 0.45, HC.gum);
+    const lt = (u, s2, w, len, o = {}) => ({ u, s2, w, len, o });
+    const TU = [lt(0.14, "c", 1.0, 1.2), lt(0.25, "c", 1.2, 1.6, { rust: 1 }), lt(0.37, "s", 1.2, 2.2, { glint: 1 }), lt(0.49, "c", 1.3, 1.7, { rust: 1 }), lt(0.60, "b", 1.0, 0.6, { rust: 1 }), lt(0.71, "s", 1.3, 2.5, { glint: 1 }), lt(0.82, "c", 1.2, 1.8, { rust: 1 }), lt(0.93, "s", 0.9, 2.0, { glint: 1, lean: 10 })];
+    const TL = [lt(0.20, "s", 0.9, 1.1), lt(0.31, "s", 1.0, 1.4), lt(0.43, "c", 1.1, 1.2), lt(0.60, "s", 1.1, 2.3), lt(0.765, "c", 1.1, 1.3), lt(0.875, "s", 0.9, 1.5)];
+    const tooth = (ed, T, dirY, ls) => { const [x, y] = crPt(ed, T.u), len = T.len * ls, w = T.w, tw = (T.s2 === "c" ? 0.75 : T.s2 === "s" ? 0.15 : 0.55) * w, ln2 = (T.o.lean || 0) * Math.PI / 180, lx = Math.tan(ln2) * len, y1 = y + dirY * len;
+      const tipL = x + lx - tw / 2, tipR = x + lx + tw / 2, xs = (u) => lerp(x - w / 2, x + w / 2, u), ts = (u) => lerp(tipL, tipR, u);
+      let h = PL([[x - w / 2, y], [x + w / 2, y], [tipR, y1], [tipL, y1]], T.s2 === "b" ? HC.toothS : HC.tooth) + (T.s2 === "b" ? "" : PL([[x - w / 2, y], [xs(0.4), y], [ts(0.4), y1], [tipL, y1]], HC.toothS));
+      h += `<path d="${poly([[x - w / 2, y], [x + w / 2, y], [tipR, y1], [tipL, y1]])}" fill="none" ${OUT(0.4)}/>`;
+      if (T.s2 !== "b") h += LN([[x + w / 2, y], [tipR, y1]], UC(HC.toothL, "#eaffb0"), 0.35);
+      if (T.o.rust) h += PL([[x - w / 2, y], [x + w / 2, y], [x + w / 2, y + dirY * 0.3], [x - w / 2, y + dirY * 0.3]], HC.rust, `opacity="0.7"`);
+      if (T.o.glint) { const gx = x + w * 0.12 + lx * 0.3, gy = y + dirY * len * 0.3; h += PL([[gx, gy - 0.3], [gx + 0.175, gy], [gx, gy + 0.3], [gx - 0.175, gy]], "#ffffff"); }
+      if (T3 && T.s2 !== "b") h += LN([[xs(0.2), y + dirY * len * 0.45], [xs(0.8), y + dirY * len * 0.7]], HC.toothS, 0.3);
+      if (ul > 0.02 && dirY < 0) { const f = 0.35, yy = y1 - dirY * len * f; h += PL([[tipL, y1], [tipR, y1], [lerp(tipR, x + w / 2, f), yy], [lerp(tipL, x - w / 2, f), yy]], G1, `opacity="${n2(ul)}"`); }
+      return h; };
+    if (grin > 0.3) m += TL.map((T) => tooth(lower, T, -1, clamp((grin - 0.3) / 0.4) * 0.8 + 0.2)).join("");
+    m += TU.map((T) => tooth(upper, T, 1, 0.4 + 0.6 * grin)).join("");
+    m += band(upper.map(([x, y]) => [x, y - 0.55]), 0.55, HC.lip);
+    m += band(lower, 0.7, lipLo);
+    return m; };
+  if (mOpen) head += mouthIn();
+  else { head += LN(SHUT, INK, 1.0); const sb2 = [0.35, 0.55, 0.78, 1].map((u) => crPt(SHUT, u)); head += PL([...sb2, ...sb2.slice().reverse().map(([x, y]) => [x, y + 0.5])], HC.lip, `opacity="0.9"`); }
+  if (T2) head += [3.0, 5.0, 7.0, 8.8, 10.0].map((x) => { const yy = yAt(mOpen ? upper : SHUT, x); return wr([[x, yy - 0.5], [x + 0.25, yy - 1.8]], 0.45, 2); }).join("");
+  // chin wart + bristles, whiskers under the jaw
+  head += dot(15.4, 19.2, 0.8, HC.skinS, OUT(0.4)) + [[16.8, 21.8], [15.4, 22.2], [17.6, 20.8]].map(([x, y]) => LN([[15.4, 19.2], [x, y]], HC.hair, 0.4)).join("") + [[12.0, 21.2, 12.6, 23.2], [10.4, 21.0, 10.6, 22.8], [8.6, 20.8, 8.2, 22.4]].map(([a, b, c3, e]) => LN([[a, b], [c3, e]], HC.hair, 0.35)).join("");
+  // --- H2 (yellowed ear lock), the copper earring, H1 (temple lock), H5 (falls over the jaw corner)
+  head += hank({ cs: [[-9.4, -2.0], [-10.2, 5.0], [-9.0, 11.0], [-10.4, 17.5]], ws: [1.0, 1.8, 1.4, 0.2] }, 2, HC.hairY);
+  { const sa = 6 * Math.sin(t * 2.4 + 1) * Math.PI / 180, hx0 = -8.6, hy0 = 3.7, cx = hx0 + Math.sin(sa) * 1.5, cy = hy0 + Math.cos(sa) * 1.5, q = hp(cx, cy), r = 1.5 * HK;
+    head += `<circle cx="${n2(q[0])}" cy="${n2(q[1])}" r="${n2(r)}" fill="none" stroke="${INK}" stroke-width="1.5"/><circle cx="${n2(q[0])}" cy="${n2(q[1])}" r="${n2(r)}" fill="none" stroke="${HC.copper}" stroke-width="0.9"/>`;
+    if (T2) head += `<path d="${poly([[cx - 0.35, cy + 1.5], [cx + 0.35, cy + 1.5], [cx + 0.25, cy + 2.8], [cx - 0.25, cy + 2.8]])}" fill="${HC.bone}" ${OUT(0.3)}/>`; }
+  head += hank({ cs: [[-8.6, -9.0], [-7.4, -3.0], [-8.2, 3.0], [-6.6, 9.0], [-7.6, 14.6]], ws: [1.2, 2.4, 2.2, 1.6, 0.2] }, 1, HC.hair);
+  head += hank({ cs: [[-7.6, 6.0], [-5.8, 13.5], [-2.8, 20.0], [-1.6, 27.0], [0.6, 31.0]], ws: [1.6, 2.8, 2.4, 1.6, 0.2] }, 5, HC.hair);
+  // --- linen under-cap, then the scarf
+  const LIN = [[10.4, -12.0], [5.0, -12.9], [-1.0, -13.0], [-6.0, -11.6], [-8.3, -9.2], [-9.3, -4.0], [-9.7, 1.0], [-9.1, 4.6]];
+  head += `<path d="${RB(LIN, LIN.map(() => 0.8))}" fill="${HC.linen}" ${OUT(0.4)}/>`;
+  if (T2) head += ln(SP(LIN, false), HC.scarf, 0.3, `stroke-dasharray="0.5 0.4"`);
+  const SCARF = [[-11.4, 6.4], [-14.6, 0.0], [-15.8, -8.0], [-14.4, -16.0], [-10.4, -22.4], [-3.4, -26.2], [3.6, -25.2], [8.4, -21.0], [10.6, -16.4], [11.8, -13.0], [11.7, -12.8], [9.4, -12.3], [5.0, -13.4], [-1.0, -13.5], [-6.4, -12.0], [-8.8, -9.4], [-9.8, -4.0], [-10.2, 1.0], [-9.6, 5.0]];
+  head += `<clipPath id="${scId}"><path d="${SP(SCARF)}"/></clipPath><path d="${SP(SCARF)}" fill="${HC.scarf}" ${OUT(ow)}/>`;
+  let sc = PL([[-12.2, -19.6], [-9.6, -16.6], [-11.2, -8.0], [-12.4, 2.0], [-11.6, 6.0], [-14.6, 0.0], [-15.6, -8.0], [-14.4, -15.6]], HC.scarfS) + PL([[11.2, -13.6], [8.6, -17.6], [4.0, -21.6], [6.0, -18.4], [8.6, -15.2]], HC.scarfS) + PL([[-8.0, -23.0], [-3.2, -25.2], [3.2, -24.2], [-0.6, -23.2], [-5.6, -21.6]], HC.scarfL);
+  // border band: forehead run and temple run, 2.4 wide, an ochre line on both edges; 11 motifs (D diamond, F chicken-foot track), none alike
+  const RUN1 = [[10.2, -14.2], [5.2, -15.1], [-1.0, -15.2], [-6.8, -13.6]], RUN2 = [[-10.3, -9.8], [-11.5, -4.0], [-11.9, 1.0], [-11.2, 5.2]], BW = RUN1.map(() => 2.4);
+  for (const R of [RUN1, RUN2]) sc += `<path d="${RB(R, BW)}" fill="${HC.band}" stroke="none"/>` + [-1, 1].map((o) => ln(edgeLine(R, BW, o), HC.ochre, 0.4)).join("");
+  const motif = (R, u, kind, seed) => { const [cx, cy] = crPt(R, u), [ax, ay] = crPt(R, Math.min(1, u + 0.03)), [bx, by] = crPt(R, Math.max(0, u - 0.03)), tl = Math.hypot(ax - bx, ay - by) || 1, tx = (ax - bx) / tl, ty = (ay - by) / tl, ja = jit(seed, 6) * Math.PI / 180, cs = Math.cos(ja), sn = Math.sin(ja), sc2 = 0.92 + hash(seed * 1.7) * 0.16;
+    const X = (a, b) => { const a2 = (a * cs - b * sn) * sc2, b2 = (a * sn + b * cs) * sc2, nx = -ty, ny = tx; return [cx + a2 * tx + b2 * nx, cy + a2 * ty + b2 * ny]; };
+    if (kind === "D") { let m = PL([X(-0.85, 0), X(0, -0.95), X(0.85, 0), X(0, 0.95)], HC.bone); const c0 = X(0, 0); m += dot(c0[0], c0[1], 0.28, HC.scarf); if (T2) m += [[-0.85, -0.95], [0.85, -0.95], [0.85, 0.95], [-0.85, 0.95]].map(([a, b]) => { const q = X(a * 0.92, b * 0.92); return dot(q[0], q[1], 0.16, HC.ochre); }).join(""); return m; }
+    const sp = (a, b) => X(a, -b);   // spec y is down (toes point to -y): up = toward the crown
+    let m = [[0, -0.9], [-0.7, -0.6], [0.7, -0.6], [0, 1.1]].map(([a, b]) => LN([sp(0, 0.8), sp(a, b)], HC.ochre, 0.5)).join("");
+    if (T2) { const q = sp(0, 1.7); m += dot(q[0], q[1], 0.3, HC.ochre); } return m; };
+  [0.08, 0.25, 0.42, 0.58, 0.75, 0.92].forEach((u, i) => { sc += motif(RUN1, u, i % 2 ? "F" : "D", 31 + i); });
+  [0.1, 0.3, 0.5, 0.7, 0.9].forEach((u, i) => { sc += motif(RUN2, u, i % 2 ? "F" : "D", 61 + i); });
+  if (T2) { sc += [[-7.0, -19.4], [1.6, -21.2], [-12.6, -7.0]].map(([x, y]) => Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return LN([[x + Math.cos(a) * 0.6, y + Math.sin(a) * 0.6], [x + Math.cos(a) * 1.5, y + Math.sin(a) * 1.5]], HC.scarfS, 0.6); }).join("") + dot(x, y, 0.4, HC.ochre)).join("");
+    sc += PL([[-13.6, -17.8], [-10.8, -18.8], [-10.0, -16.2], [-12.8, -15.2]], HC.patch) + [[-13.6, -17.8, -12.8, -15.2], [-10.8, -18.8, -10.0, -16.2], [-12.2, -18.3, -11.4, -15.7], [-13.2, -16.5, -12.6, -17.0], [-11.4, -18.0, -10.9, -16.9]].map(([a, b, c3, e]) => LN([[a - 0.3, b - 0.3], [c3 + 0.3, e + 0.3]], HC.bone, 0.25)).join(""); }
+  if (T3) sc += `<path d="${poly([[3.7, -22.6], [4.6, -23.1], [5.5, -22.6], [4.6, -22.2]])}" fill="#1a0c0a" stroke="none"/>`;
+  sc += [[[-11.6, 4.0], [-12.8, -4.0], [-12.2, -12.0]], [[-10.8, 5.0], [-10.9, -2.0]], [[-2.0, -25.6], [-4.6, -20.0], [-7.4, -15.4]]].map((a) => LN(a, mix(HC.scarfS, "#000000", 0.3), 0.5)).join("");
+  if (ul > 0.02) sc += LN([[9.4, -12.3], [5.0, -13.4], [-1.0, -13.5], [-6.4, -12.0]], G2, 0.6, `opacity="${n2(ul)}"`);
+  head += `<g clip-path="url(#${scId})">${sc}</g>`;
+  // knot at the nape and two tails with frayed zigzag ends
   const kn = hp(-12.6, 2), tw = wind * 8;
-  head += `<path d="M${n(kn[0])},${n(kn[1])} q${n(-d * (8 + tw))},${n(4 - tw * 0.4)} ${n(-d * (17 + tw * 1.6))},${n(13 + sway(2) - tw)} l${n(d * 4)},2.4 q${n(d * 6)},-6 ${n(d * 13 + d * tw)},${n(-11 + tw * 0.3)} Z" fill="${C.scarf}" ${ik}/>` +
-    `<path d="M${n(kn[0])},${n(kn[1])} q${n(-d * (5 + tw))},${n(7 - tw * 0.3)} ${n(-d * (9 + tw * 1.3))},${n(17 + sway(5) - tw * 0.6)} l${n(d * 4)},1 q${n(d * 3)},-8 ${n(d * 5 + d * tw * 0.5)},${n(-17 + tw * 0.3)} Z" fill="${C.scarfS}" ${ik}/><circle cx="${n(kn[0])}" cy="${n(kn[1])}" r="2.6" fill="${C.scarfS}" ${ik}/>`;
-  // grey strands escaping at the brow, over the scarf edge
-  head += Array.from({ length: 6 }, (_, i) => ln(SP([[-7.6 + i * 1.6, -12.8], [-8.6 + i * 1.6 + sway(i) * 0.4, -10.6 + hash(i * 5)], [-9.8 + i * 1.4 + sway(i + 1) * 0.6, -8.6 + hash(i * 7) * 1.4]], false), C.hair, 0.8)).join("");
-  s += head + tools + armArt(N, true);
-  const scr = (x, y) => ({ x: p.x + x * k, y: p.y + y * k }), hc = hp(2, -2), em = hp(5.2, -4), mm = hp(7, 10);
+  const tail = (c0, e1, dE, c2, end, col) => { const ux = e1[0] - kn[0], uy = e1[1] - kn[1], ul2 = Math.hypot(ux, uy) || 1, e2 = [e1[0] + dE[0], e1[1] + dE[1]];
+    const zz = Array.from({ length: 11 }, (_, i) => { const u = i / 10, o = i % 2 ? 1.5 : 0; return `L${n2(lerp(e1[0], e2[0], u) + ux / ul2 * o)},${n2(lerp(e1[1], e2[1], u) + uy / ul2 * o)}`; }).join(" ");
+    return `<path d="M${n2(kn[0])},${n2(kn[1])} Q${n2(c0[0])},${n2(c0[1])} ${n2(e1[0])},${n2(e1[1])} ${zz} Q${n2(e2[0] + c2[0])},${n2(e2[1] + c2[1])} ${n2(e2[0] + end[0])},${n2(e2[1] + end[1])} Z" fill="${col}" ${OUT(ow)}/>`; };
+  head += tail([kn[0] - d * (8 + tw), kn[1] + 4 - tw * 0.4], [kn[0] - d * (17 + tw * 1.6), kn[1] + 13 + sway(2) - tw], [d * 4, 2.4], [d * 6, -6], [d * (13 + tw), -11 + tw * 0.3], HC.scarf) +
+    tail([kn[0] - d * (5 + tw), kn[1] + 7 - tw * 0.3], [kn[0] - d * (9 + tw * 1.3), kn[1] + 17 + sway(5) - tw * 0.6], [d * 4, 1], [d * 3, -8], [d * (5 + tw * 0.5), -17 + tw * 0.3], HC.scarfS) +
+    `<circle cx="${n2(kn[0])}" cy="${n2(kn[1])}" r="2.6" fill="${HC.scarfS}" ${OUT(ow)}/>`;
+  // flyaway wisps
+  head += [[[8.6, -12.6], [10.6, -14.6], [13.2, -14.8]], [[5.0, -13.2], [5.6, -11.6], [4.6, -10.4]], [[-3.0, -13.2], [-3.6, -11.0], [-2.4, -9.6]], [[-11.8, 5.0], [-14.6, 7.0], [-16.6, 6.0]]].map((a, i) => LN(a.map(([x, y], j) => [x + sway(i + 9) * 0.3 * (j / 2), y]), HC.hair, 0.5)).join("");
+  // --- the "shh" hand (O1): the near hand from the back under the chin, the index across the lips, tip tucked under the nose. Own angle: 12 deg clockwise.
+  let shhHand = "";
+  if (shh > 0.02) {
+    const w0 = N[2], ofx = (w0[0] - hx) / HK - 9.2, ofy = (w0[1] - hy) / HK - 31.0, hq = (x, y) => [x + ofx, y + ofy], A12 = 12 * Math.PI / 180, ex = [Math.cos(A12), Math.sin(A12)], upv = [Math.sin(A12), -Math.cos(A12)];
+    const H2 = (u, v) => hq(9.2 + u * ex[0] + v * upv[0], 31 + u * ex[1] + v * upv[1]), skH = UC(HC.skin, "#806a58"), skL = HC.skinL;
+    const bak = [[-1.9, -2.5], [-2.3, 0], [-3.3, 4.5], [-4.2, 9.4], [4.1, 9.4], [3.9, 4.5], [2.5, 0], [2.0, -2.5]].map(([u, v]) => H2(u, v));
+    let h = dot(...hq(6.5, 22.8), 0.9, skH, OUT(0.4)) + `<path d="${poly(bak)}" fill="${skH}" ${OUT(ow)}/>`;
+    h += [[-1.5, 1, -1.8, 8.4], [0.4, 1, 0.5, 8.6], [2.0, 1, 2.4, 8.2]].map(([a, b, c3, e]) => LN([H2(a, b), H2(c3, e)], HC.WR, 0.45)).join("");
+    h += [[10.1, 21.2], [12.2, 21.7], [14.2, 22.1]].map(([x, y]) => { const q = hq(x, y); return elp(q[0], q[1], 1.0, 0.8, skH, OUT(0.4)) + elp(q[0], q[1] - 0.28, 0.7, 0.34, UC(skL, G2), `opacity="0.9"`); }).join("");
+    const FP = [[8.1, 21.1], [9.1, 16.5], [9.75, 13.2], [10.3, 10.6], [10.8, 8.5]].map(([x, y]) => hq(x, y)), FW = [1.6, 1.5, 1.25, 1.0, 0.85];
+    h += `<path d="${RB(FP, FW)}" fill="${skH}" ${OUT(ow * 0.8)}/>` + ln(edgeLine(FP, FW, 0.6), skL, 0.35, `opacity="${n2(0.85 * (1 - ul))}"`) + (ul > 0.02 ? ln(edgeLine(FP, FW, -0.72), G1, 0.35, `opacity="${n2(ul)}"`) : "");
+    const tn = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+    const t1 = tn(FP[0], FP[1]), c1p = [lerp(FP[0][0], FP[1][0], 0.3), lerp(FP[0][1], FP[1][1], 0.3)], n1 = [-t1[1], t1[0]];
+    h += `<path d="${poly([[c1p[0] - t1[0] * 0.3 - n1[0] * 0.95, c1p[1] - t1[1] * 0.3 - n1[1] * 0.95], [c1p[0] - t1[0] * 0.3 + n1[0] * 0.95, c1p[1] - t1[1] * 0.3 + n1[1] * 0.95], [c1p[0] + t1[0] * 0.3 + n1[0] * 0.95, c1p[1] + t1[1] * 0.3 + n1[1] * 0.95], [c1p[0] + t1[0] * 0.3 - n1[0] * 0.95, c1p[1] + t1[1] * 0.3 - n1[1] * 0.95]])}" fill="${HC.tooth}" ${OUT(0.3)}/>` + LN([[c1p[0] + n1[0] * 0.5 - t1[0] * 0.25, c1p[1] + n1[1] * 0.5 - t1[1] * 0.25], [c1p[0] + n1[0] * 0.5 + t1[0] * 0.25, c1p[1] + n1[1] * 0.5 + t1[1] * 0.25]], UC(HC.toothL, "#eaffb0"), 0.3);
+    for (const j of [1, 2]) { const c3 = FP[j], tt = tn(FP[j - 1], FP[j + 1]), nn = [-tt[1], tt[0]], hw = FW[j] * 0.42;
+      h += dot(c3[0], c3[1], 0.55, HC.blush, `opacity="0.3"`) + [-0.35, 0, 0.35].map((o) => LN([[c3[0] + tt[0] * o - nn[0] * hw, c3[1] + tt[1] * o - nn[1] * hw], [c3[0] + tt[0] * o + nn[0] * hw, c3[1] + tt[1] * o + nn[1] * hw]], HC.WR, 0.45)).join(""); }
+    const tip = FP[4], t4 = tn(FP[3], FP[4]), n4 = [-t4[1], t4[0]], base = [tip[0] - t4[0] * 2.2, tip[1] - t4[1] * 2.2], mid = [tip[0] - t4[0] * 0.66, tip[1] - t4[1] * 0.66];
+    h += PL([[base[0] - n4[0] * 0.42, base[1] - n4[1] * 0.42], [base[0] + n4[0] * 0.42, base[1] + n4[1] * 0.42], [tip[0] + n4[0] * 0.38, tip[1] + n4[1] * 0.38], [tip[0] - n4[0] * 0.38, tip[1] - n4[1] * 0.38]], HC.horn) +
+      PL([[mid[0] - n4[0] * 0.39, mid[1] - n4[1] * 0.39], [mid[0] + n4[0] * 0.39, mid[1] + n4[1] * 0.39], [tip[0] + n4[0] * 0.38, tip[1] + n4[1] * 0.38], [tip[0] - n4[0] * 0.38, tip[1] - n4[1] * 0.38]], HC.nailT) +
+      `<path d="${poly([[base[0] - n4[0] * 0.42, base[1] - n4[1] * 0.42], [base[0] + n4[0] * 0.42, base[1] + n4[1] * 0.42], [tip[0] + n4[0] * 0.38, tip[1] + n4[1] * 0.38], [tip[0] - n4[0] * 0.38, tip[1] - n4[1] * 0.38]])}" fill="none" ${OUT(0.3)}/>` + LN([[base[0] + n4[0] * 0.1, base[1] + n4[1] * 0.1], [mid[0] + n4[0] * 0.1, mid[1] + n4[1] * 0.1]], "#8a7a48", 0.25);
+    shhHand = h; }
+  let nearArm = armArt(N, true);
+  if (shh > 0.02) { const J2 = N.map((q) => [q[0] * d, q[1]]); nearArm = limb([J2[0], J2[1]], 6.4, C.dress, C.dressS) + limb([J2[1], J2[2]], 5.6, ul > 0 ? mix(C.skin, "#806a58", ul) : C.skin, null); }
+  s += head + tools + nearArm + shhHand;
+  const scr = (x, y) => ({ x: p.x + x * k, y: p.y + y * k }), hc = hp(2, -2), em = hp(3.7, -5.6), mm = hp(8.4, 12.4);
   return { svg: `<g class="ol" transform="translate(${n(p.x)},${n(p.y)}) rotate(${md > 0.5 ? -18 * d : 0}) scale(${k.toFixed(4)})">${s}</g>`, p, k, face: { ...scr(hc[0], hc[1]), r: 22 * HK * k }, eye: scr(em[0], em[1]), mouth: scr(mm[0], mm[1]), hand: scr(N[2][0] * d, N[2][1]), hand2: scr(F[2][0] * d, F[2][1]) };
 }
 
@@ -677,31 +877,126 @@ export function izba(c, t = 0, o = {}) {
   back += `<path d="M${n(w0.x - 0.12 * k6)},${n(w0.y + 0.1 * k6)} L${n(w1.x + 0.12 * k6)},${n(w0.y + 0.1 * k6)} L${n(w1.x + 0.12 * k6)},${n(w1.y - 0.04 * k6)} L${n((w0.x + w1.x) / 2)},${n(w1.y - 0.3 * k6)} L${n(w0.x - 0.12 * k6)},${n(w1.y - 0.04 * k6)} Z" fill="${S_(GC.carve)}" ${ik}/>`;
   back += `<rect x="${n(w0.x)}" y="${n(w1.y)}" width="${n(w1.x - w0.x)}" height="${n(w0.y - w1.y)}" fill="${mix("#0a1426", "#3a5a8a", (o.window ?? 0.5) * 0.6)}" ${ik}/>` + (o.window ? `<circle cx="${n(w0.x + (w1.x - w0.x) * 0.7)}" cy="${n(w1.y + (w0.y - w1.y) * 0.3)}" r="${n(0.08 * k6)}" fill="${MOONC}" opacity="${n(o.window)}"/>` : "") +
     ln(`M${n((w0.x + w1.x) / 2)},${n(w1.y)} L${n((w0.x + w1.x) / 2)},${n(w0.y)} M${n(w0.x)},${n((w0.y + w1.y) / 2)} L${n(w1.x)},${n((w0.y + w1.y) / 2)}`, logD, Math.max(1.4, 0.035 * k6));
+  // the stepmother's house in pattern: the carved window frame (saw-tooth gable edge, red border with white diamonds, a sun in the gable, a scalloped apron)
+  if (!yg) { const fx0 = w0.x - 0.12 * k6, fx1 = w1.x + 0.12 * k6, fyb = w0.y + 0.1 * k6, fys = w1.y - 0.04 * k6, fya = w1.y - 0.3 * k6, cm = (fx0 + fx1) / 2, RED = S_(GC.red), CRV = S_(GC.carve), lwf = Math.max(1, 0.012 * k6);
+    for (const [A, B] of [[[fx0, fys], [cm, fya]], [[cm, fya], [fx1, fys]]]) { const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy), ox = dy / l, oy = -dx / l;
+      for (let j = 0; j < 7; j++) { const a = [lerp(A[0], B[0], j / 7), lerp(A[1], B[1], j / 7)], b = [lerp(A[0], B[0], (j + 1) / 7), lerp(A[1], B[1], (j + 1) / 7)], m2 = [(a[0] + b[0]) / 2 + ox * 0.045 * k6, (a[1] + b[1]) / 2 + oy * 0.045 * k6];
+        back += `<path d="M${n(a[0])},${n(a[1])} L${n(m2[0])},${n(m2[1])} L${n(b[0])},${n(b[1])} Z" fill="${CRV}" stroke="${INK}" stroke-width="${n(lwf)}" stroke-linejoin="round"/>`; } }
+    const px0 = w0.x - 0.025 * k6, px1 = w1.x + 0.025 * k6, py0 = w1.y - 0.025 * k6, py1 = w0.y + 0.025 * k6;
+    back += `<rect x="${n(px0)}" y="${n(py0)}" width="${n(px1 - px0)}" height="${n(py1 - py0)}" fill="none" stroke="${RED}" stroke-width="${n(0.04 * k6)}"/>`;
+    const dia = (x, y, r) => `<path d="M${n(x)},${n(y - r)} L${n(x + r * 0.8)},${n(y)} L${n(x)},${n(y + r)} L${n(x - r * 0.8)},${n(y)} Z" fill="${CRV}"/>`;
+    for (let x = px0 + 0.05 * k6; x < px1; x += 0.09 * k6) back += dia(x, py0, 0.022 * k6) + dia(x, py1, 0.022 * k6);
+    for (let y = py0 + 0.07 * k6; y < py1; y += 0.09 * k6) back += dia(px0, y, 0.022 * k6) + dia(px1, y, 0.022 * k6);
+    const sx = cm, sy = fya + 0.14 * k6; back += `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(0.045 * k6)}" fill="${S_(GC.gold)}" ${ik}/>` + Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return ln(`M${n(sx + Math.cos(a) * 0.06 * k6)},${n(sy + Math.sin(a) * 0.06 * k6)} L${n(sx + Math.cos(a) * 0.095 * k6)},${n(sy + Math.sin(a) * 0.095 * k6)}`, RED, Math.max(1.2, 0.012 * k6)); }).join("");
+    for (let j = 0; j < 7; j++) { const x0 = lerp(fx0, fx1, j / 7), x1 = lerp(fx0, fx1, (j + 1) / 7), r = (x1 - x0) / 2; back += `<path d="M${n(x0)},${n(fyb)} A${n(r)},${n(0.07 * k6)} 0 0 0 ${n(x1)},${n(fyb)} Z" fill="${j % 2 ? CRV : RED}" stroke="${INK}" stroke-width="${n(lwf)}"/>`; }
+    // the icon corner: a shelf, the icon (halo, red robe), a white towel with red cross-stitch ends draped over it, a small red lamp
+    const cx = 0.62, ip = Pw(cx, 1.95, R.z), iw = 0.26 * k6, ih = 0.34 * k6, WT = S_("#efe8d8"), lit = clamp(o.lamp ?? 0.7);
+    back += `<path d="${q([Pw(cx - 0.27, 1.76, R.z), Pw(cx + 0.27, 1.76, R.z), Pw(cx + 0.27, 1.73, R.z), Pw(cx - 0.27, 1.73, R.z)])}" fill="${S_(GC.plank)}" ${ik}/>` +
+      `<rect x="${n(ip.x - iw / 2)}" y="${n(ip.y - ih / 2)}" width="${n(iw)}" height="${n(ih)}" fill="${S_("#4a2e1c")}" ${ik}/><rect x="${n(ip.x - iw / 2 + 0.02 * k6)}" y="${n(ip.y - ih / 2 + 0.02 * k6)}" width="${n(iw - 0.04 * k6)}" height="${n(ih - 0.04 * k6)}" fill="none" stroke="${S_(GC.gold)}" stroke-width="${n(Math.max(1, 0.008 * k6))}"/>` +
+      `<path d="M${n(ip.x - 0.07 * k6)},${n(ip.y + ih / 2 - 0.02 * k6)} Q${n(ip.x - 0.06 * k6)},${n(ip.y - 0.02 * k6)} ${n(ip.x)},${n(ip.y - 0.03 * k6)} Q${n(ip.x + 0.06 * k6)},${n(ip.y - 0.02 * k6)} ${n(ip.x + 0.07 * k6)},${n(ip.y + ih / 2 - 0.02 * k6)} Z" fill="${S_("#7e1e1c")}"/><circle cx="${n(ip.x)}" cy="${n(ip.y - 0.075 * k6)}" r="${n(0.062 * k6)}" fill="${S_(GC.gold)}" opacity="0.85"/><circle cx="${n(ip.x)}" cy="${n(ip.y - 0.075 * k6)}" r="${n(0.034 * k6)}" fill="${S_("#d8b890")}" ${ik}/>`;
+    const tw0 = ip.x - iw / 2 - 0.1 * k6, tw1 = ip.x + iw / 2 + 0.01 * k6, tTop = ip.y - ih / 2 - 0.03 * k6, tBot = Pw(cx, 1.42, R.z).y, tws = 0.09 * k6;
+    back += `<path d="M${n(tw0)},${n(tTop + 0.02 * k6)} Q${n(ip.x)},${n(tTop - 0.08 * k6)} ${n(tw1 + tws)},${n(tTop + 0.02 * k6)} L${n(tw1 + tws)},${n(tTop + 0.07 * k6)} Q${n(ip.x)},${n(tTop - 0.02 * k6)} ${n(tw0)},${n(tTop + 0.07 * k6)} Z" fill="${WT}" ${ik}/>`;
+    for (const x0 of [tw0, tw1]) { back += `<path d="M${n(x0)},${n(tTop + 0.03 * k6)} L${n(x0 + tws)},${n(tTop + 0.03 * k6)} L${n(x0 + tws)},${n(tBot)} L${n(x0)},${n(tBot)} Z" fill="${WT}" ${ik}/>`;
+      const eb = tBot - 0.15 * k6; back += `<path d="M${n(x0)},${n(eb)} L${n(x0 + tws)},${n(eb)} L${n(x0 + tws)},${n(tBot - 0.02 * k6)} L${n(x0)},${n(tBot - 0.02 * k6)} Z" fill="${S_(GC.red)}"/>` +
+        Array.from({ length: 4 }, (_, j) => Array.from({ length: 2 }, (_, i2) => { const cx2 = x0 + tws * (0.28 + i2 * 0.44), cy2 = eb + 0.025 * k6 + j * 0.032 * k6, e = 0.009 * k6; return ln(`M${n(cx2 - e)},${n(cy2 - e)} L${n(cx2 + e)},${n(cy2 + e)} M${n(cx2 + e)},${n(cy2 - e)} L${n(cx2 - e)},${n(cy2 + e)}`, WT, Math.max(0.8, 0.005 * k6)); }).join("")).join("") +
+        ln(`M${n(x0)},${n(eb - 0.025 * k6)} L${n(x0 + tws)},${n(eb - 0.025 * k6)}`, S_(GC.red), Math.max(1, 0.008 * k6)) + Array.from({ length: 5 }, (_, i2) => ln(`M${n(x0 + tws * (0.1 + i2 * 0.2))},${n(tBot)} l0,${n(0.025 * k6)}`, WT, Math.max(0.8, 0.006 * k6))).join(""); }
+    const lp = { x: ip.x, y: ip.y + ih / 2 + 0.05 * k6 }, fl = 1 + Math.sin(t * 11 + 2) * 0.08;
+    back += ln(`M${n(lp.x)},${n(lp.y - 0.12 * k6)} L${n(lp.x)},${n(lp.y - 0.04 * k6)}`, INK, Math.max(1, 0.006 * k6)) + `<path d="M${n(lp.x - 0.035 * k6)},${n(lp.y - 0.04 * k6)} L${n(lp.x + 0.035 * k6)},${n(lp.y - 0.04 * k6)} L${n(lp.x + 0.025 * k6)},${n(lp.y + 0.03 * k6)} L${n(lp.x - 0.025 * k6)},${n(lp.y + 0.03 * k6)} Z" fill="${mix(S_(GC.red), "#ff5a3a", lit * 0.5)}" ${ik}/>`;
+    if (lit > 0.02) back += `<path d="M${n(lp.x)},${n(lp.y - 0.015 * k6 - 0.04 * k6 * fl)} Q${n(lp.x + 0.012 * k6)},${n(lp.y)} ${n(lp.x)},${n(lp.y + 0.01 * k6)} Q${n(lp.x - 0.012 * k6)},${n(lp.y)} ${n(lp.x)},${n(lp.y - 0.015 * k6 - 0.04 * k6 * fl)} Z" fill="${FIREL}" opacity="${n(lit)}"/>` + lightBlobs(lp.x, lp.y, [0.5 * k6, 0.22 * k6, 0.08 * k6], FIRE, [0.05 * lit, 0.1 * lit, 0.2 * lit], 29);
+    // a striped rag rug on the floor, fringed at both ends
+    if (Pw(0, 0, 2.9).s > 0 && 2.9 - c.z > 0.7) { const rx0 = -1.0, rx1 = 0.8, RC = ["#8e3a2e", "#e0d4b4", "#3a4a6a", "#b8923a", "#e0d4b4", "#8e3a2e", "#5a6a52", "#e0d4b4", "#3a4a6a", "#8e3a2e"], NS = RC.length;
+      for (let i = 0; i < NS; i++) { const za = 2.9 + i * (1.0 / NS), zb = 2.9 + (i + 1) * (1.0 / NS); back += `<path d="${q([Pw(rx0, 0, za), Pw(rx1, 0, za), Pw(rx1, 0, zb), Pw(rx0, 0, zb)])}" fill="${S_(RC[i])}" stroke="${mix(S_(RC[i]), "#000000", 0.35)}" stroke-width="0.8"/>`; }
+      for (const [xa, g] of [[rx0, -1], [rx1, 1]]) for (let i = 0; i < 18; i++) { const zz = 2.9 + (i + 0.5) / 18, a = Pw(xa, 0, zz), b = Pw(xa + g * 0.06, 0, zz + jit(i, 0.01)); back += ln(`M${pt(a)} L${pt(b)}`, S_("#e0d4b4"), Math.max(0.8, 0.006 * a.s)); } }
+  }
   // bench along the back wall
   back += flat(q([Pw(-1.2, R.bench.y, R.z - R.bench.d), Pw(R.x1, R.bench.y, R.z - R.bench.d), Pw(R.x1, R.bench.y, R.z), Pw(-1.2, R.bench.y, R.z)]), S_(GC.plank)) + ln(`M${pt(Pw(-1.2, R.bench.y, R.z - R.bench.d))} L${pt(Pw(R.x1, R.bench.y, R.z - R.bench.d))}`, INK, lw);
   // Baba Yaga's: bones and herb bundles on hooks, cobweb, the mortar in the corner
   if (yg) {
-    for (let i = 0; i < 7; i++) { const x = lerp(-1, 2.7, i / 6) + jit(i * 3, 0.1), top = Pw(x, R.ceil - 0.1, R.z - 0.05), len = (0.35 + hash(i) * 0.3) * k6;
-      back += ln(`M${n(top.x)},${n(top.y)} l0,${n(len * 0.4)}`, "#2a2018", 1.2) + (i % 2 ? `<path d="M${n(top.x - 0.06 * k6)},${n(top.y + len * 0.4)} L${n(top.x + 0.06 * k6)},${n(top.y + len * 0.4)} L${n(top.x + 0.02 * k6)},${n(top.y + len)} L${n(top.x - 0.02 * k6)},${n(top.y + len)} Z" fill="${S_("#5e6a3a")}" ${ik}/>`
-        : boneSeg({ x: top.x, y: top.y + len * 0.4 }, { x: top.x + jit(i, 3), y: top.y + len }, 0.035 * k6, S_(GC.bone), S_(GC.boneS), lw)); }
+    // the ceiling line: ten things of 0.4-0.7 m on the first two beams, swaying; dark-on-dark above y 640 (where the captions sit), full colour below
+    const bz = [1.6, 3.0].filter((zz) => zz - c.z > 0.9), BZ = bz.length ? bz : [4.5], bgc = mix(logC, "#000000", 0.45);
+    const HG = [[0, -0.48, "herb", 0.55], [0, -0.12, "mush", 0.62], [0, 0.25, "onion", 0.5], [0, 0.55, "herb", 0.5], [1, -1.55, "bone", 0.7], [1, -1.05, "mush", 0.55], [1, -0.55, "feet", 0.42], [1, -0.1, "bone", 0.66], [1, 0.4, "skull", 0.6], [1, 0.85, "onion", 0.5], [1, 1.3, "bone", 0.6]];
+    HG.forEach(([bi, hx0, kind, len], i) => {
+      const zz = BZ[Math.min(bi, BZ.length - 1)], top = Pw(hx0, R.ceil - 0.03, zz), sc = top.s / 100, L = len * 100, ymid = top.y + L * 0.5 * sc, fade = 0.82 * clamp((680 - ymid) / 320), dk = (cc) => mix(S_(cc), bgc, fade);
+      const cl = 8 + hash(i * 3.3) * 4, lwl = Math.max(0.4, 1.4 / sc), E = `stroke="${INK}" stroke-width="${n2(lwl)}" stroke-linejoin="round"`, rope = dk(GC.rope);
+      let g = `<path d="M0,0 L0,${n2(cl)}" stroke="${rope}" stroke-width="${n2(Math.max(0.6, 1.8 / sc))}"/>`;
+      if (kind === "herb") { const hc = ["#5e6a3a", "#6e6a3a", "#4a5a34", "#7a7040"][i % 4];
+        g += `<path d="M-2.2,${n2(cl)} Q-7.4,${n2(cl + (L - cl) * 0.3)} -8.4,${L} L-5.4,${L - 3} L-2.8,${L + 1} L-0.2,${L - 4} L2.6,${L + 1} L5.4,${L - 3} L8.4,${L} Q7.4,${n2(cl + (L - cl) * 0.3)} 2.2,${n2(cl)} Z" fill="${dk(hc)}" ${E}/>`;
+        g += [-5, -2.4, 0.2, 2.8, 5.2].map((x) => `<path d="M${n2(x * 0.3)},${n2(cl + 3)} L${x},${L - 4}" stroke="${dk(mix(hc, "#a8a060", 0.5))}" stroke-width="${n2(lwl * 0.7)}"/>`).join("") + `<rect x="-3" y="${n2(cl - 1)}" width="6" height="2.4" fill="${rope}" ${E}/>`;
+        if (i % 2) g += [-4.6, 0, 4.2].map((x, j) => `<circle cx="${x}" cy="${L - 3 - j}" r="1.5" fill="${dk("#d9a53a")}"/>`).join(""); }
+      else if (kind === "mush") { g += `<path d="M0,${n2(cl)} L0,${L}" stroke="${rope}" stroke-width="${n2(Math.max(0.6, 1.4 / sc))}"/>`;
+        for (let j = 0; j < 6; j++) { const y = cl + 4 + j * ((L - cl - 6) / 5.4), x = (j % 2 ? 1 : -1) * 0.8, r = 4.2 + hash(i * 7 + j) * 1.6;
+          g += `<path d="M${n2(x - r)},${n2(y + 1)} Q${n2(x - r)},${n2(y - r * 0.8)} ${n2(x)},${n2(y - r * 0.8)} Q${n2(x + r)},${n2(y - r * 0.8)} ${n2(x + r)},${n2(y + 1)} Q${n2(x)},${n2(y + 2.2)} ${n2(x - r)},${n2(y + 1)} Z" fill="${dk(j % 3 ? "#b89a6a" : "#8a6a44")}" ${E}/><path d="M${n2(x - r * 0.7)},${n2(y + 0.8)} Q${n2(x)},${n2(y + 2)} ${n2(x + r * 0.7)},${n2(y + 0.8)}" stroke="${dk("#5e4428")}" stroke-width="${n2(lwl * 0.8)}" fill="none"/>`; } }
+      else if (kind === "onion") { g += `<path d="M0,${n2(cl)} Q3,${n2(cl + 6)} -1,${n2(cl + 12)} Q-3,${n2(cl + 20)} 1,${L - 2}" stroke="${dk("#8a7a3a")}" stroke-width="${n2(Math.max(1, 2.6))}" fill="none" stroke-linecap="round"/>`;
+        for (let j = 0; j < 6; j++) { const y = cl + 8 + j * ((L - cl - 12) / 5), x = (j % 2 ? 1 : -1) * 4.2, r = 4.4 + hash(i * 5 + j) * 0.8;
+          g += `<path d="M${n2(x)},${n2(y - r * 1.5)} Q${n2(x + r * 1.2)},${n2(y - r * 0.4)} ${n2(x + r * 0.9)},${n2(y + r * 0.3)} Q${n2(x)},${n2(y + r * 1.2)} ${n2(x - r * 0.9)},${n2(y + r * 0.3)} Q${n2(x - r * 1.2)},${n2(y - r * 0.4)} ${n2(x)},${n2(y - r * 1.5)} Z" fill="${dk(j % 2 ? "#b8843a" : "#a8702e")}" ${E}/><path d="M${n2(x - r * 0.3)},${n2(y - r * 0.6)} Q${n2(x - r * 0.6)},${n2(y)} ${n2(x - r * 0.3)},${n2(y + r * 0.5)}" stroke="${dk("#e0b060")}" stroke-width="${n2(lwl * 0.7)}" fill="none"/>`; } }
+      else if (kind === "bone") { const r = 2.8, bw = 3.2; g += `<path d="M${-bw / 2},${n2(cl + r)} L${-bw / 2},${L - r} L${bw / 2},${L - r} L${bw / 2},${n2(cl + r)} Z" fill="${dk(GC.bone)}" ${E}/>` + [[-1.5, cl + 1.2], [1.5, cl + 1.2], [-1.5, L - 1.2], [1.5, L - 1.2]].map(([x, y]) => `<circle cx="${x}" cy="${n2(y + (y < L / 2 ? 0 : 0))}" r="${r * 0.78}" fill="${dk(GC.bone)}" ${E}/>`).join("") + `<path d="M0.7,${n2(cl + 4)} L0.7,${L - 4}" stroke="${dk(GC.boneS)}" stroke-width="${n2(lwl * 1.2)}" opacity="0.8"/>`; }
+      else if (kind === "skull") { const y0 = cl, y1 = L;
+        g += `<path d="M-8.4,${n2(y0 + 8)} Q-9.4,${n2(y0 - 1)} 0,${n2(y0 - 2)} Q9.4,${n2(y0 - 1)} 8.4,${n2(y0 + 8)} L6.2,${n2(y0 + (y1 - y0) * 0.5)} L5.2,${y1 - 5} Q5.2,${y1} 0,${y1} Q-5.2,${y1} -5.2,${y1 - 5} L-6.2,${n2(y0 + (y1 - y0) * 0.5)} Z" fill="${dk(GC.bone)}" ${E}/>` +
+          [-1, 1].map((q2) => `<ellipse cx="${q2 * 4.6}" cy="${n2(y0 + 9)}" rx="2.2" ry="2.6" fill="${dk(GC.boneD)}" ${E}/>`).join("") + `<path d="M-5,${y1 - 3.4} L5,${y1 - 3.4}" stroke="${dk(GC.boneD)}" stroke-width="${n2(lwl * 1.2)}"/>` + [-3, -1, 1, 3].map((x) => `<path d="M${x},${y1 - 3.4} L${x},${y1 - 0.4}" stroke="${dk(GC.boneD)}" stroke-width="${n2(lwl)}"/>`).join("") + [-1.4, 1.4].map((x) => `<ellipse cx="${x}" cy="${y1 - 8}" rx="0.9" ry="1.4" fill="${dk(GC.boneD)}"/>`).join("") + `<path d="M4.4,${n2(y0 + 12)} L3.4,${y1 - 8}" stroke="${dk(GC.boneS)}" stroke-width="${n2(lwl * 1.4)}" opacity="0.7"/>`; }
+      else if (kind === "feet") { g += `<rect x="-3" y="${n2(cl - 1)}" width="6" height="2.6" fill="${rope}" ${E}/>`;
+        for (let j = 0; j < 5; j++) { const a = (j - 2) * 11 * Math.PI / 180, x1 = Math.sin(a) * (L - cl) * 0.62, y1 = cl + Math.cos(a) * (L - cl) * 0.62, ux = Math.sin(a), uy = Math.cos(a);
+          g += `<path d="M0,${n2(cl)} L${n2(x1)},${n2(y1)}" stroke="${INK}" stroke-width="${n2(Math.max(1.6, 2.6 + lwl))}" stroke-linecap="round"/><path d="M0,${n2(cl)} L${n2(x1)},${n2(y1)}" stroke="${dk(GC.leg)}" stroke-width="${n2(Math.max(1, 2.6))}" stroke-linecap="round"/>` +
+            [-0.5, 0, 0.5].map((tt) => { const ta = a + tt * 0.9, tx = x1 + Math.sin(ta) * 7, ty = y1 + Math.cos(ta) * 7; return `<path d="M${n2(x1)},${n2(y1)} L${n2(tx)},${n2(ty)}" stroke="${dk(GC.legS)}" stroke-width="${n2(Math.max(0.9, 1.6))}" stroke-linecap="round"/><circle cx="${n2(tx)}" cy="${n2(ty)}" r="0.9" fill="${dk(GC.claw)}"/>`; }).join(""); } }
+      back += `<g transform="translate(${n(top.x)},${n(top.y)}) rotate(${n2(Math.sin(t * 1.3 + i * 1.7) * 2.4 + jit(i * 11, 2.5))}) scale(${sc.toFixed(4)})">${g}</g>`;
+    });
     const cw = Pw(R.x1, R.ceil, R.z); back += ln(`M${n(cw.x)},${n(cw.y + 0.5 * k6)} Q${n(cw.x - 0.25 * k6)},${n(cw.y + 0.25 * k6)} ${n(cw.x - 0.5 * k6)},${n(cw.y)} M${n(cw.x)},${n(cw.y + 0.3 * k6)} Q${n(cw.x - 0.14 * k6)},${n(cw.y + 0.15 * k6)} ${n(cw.x - 0.3 * k6)},${n(cw.y)} M${n(cw.x)},${n(cw.y)} L${n(cw.x - 0.42 * k6)},${n(cw.y + 0.42 * k6)}`, "#c8c8c0", 0.8, `opacity="0.5"`);
     const mo = Pw(2.55, 0, R.z - 0.5), mk = mo.s / 100; back += `<g transform="translate(${n(mo.x)},${n(mo.y)}) scale(${n(mk * 1000) / 1000})"><path d="M-26,-90 L26,-90 L19,-4 Q0,0 -19,-4 Z" fill="${S_("#6a4a2e")}" ${ik}/><ellipse cx="0" cy="-90" rx="26" ry="5" fill="${S_("#3e2a1a")}" ${ik}/><path d="M6,-90 L30,-150" stroke="${INK}" stroke-width="5.4"/><path d="M6,-90 L30,-150" stroke="${S_("#7a5634")}" stroke-width="4"/></g>`;
   }
-  // the stove: white-washed, its mouth facing us, a ledge on top
+  // the stove: a real Russian stove. Whitewashed body on a sooty plinth, an arched mouth with fire and a half-open iron door, a soot fan above it,
+  // a stepped chimney, the sleeping top under a patchwork blanket, an oven fork leaning on it and two pots (one in the hearth, one on the floor).
   const St = R.stove, sA = Pw(St.x0, 0, St.z0), sB = Pw(St.x1, 0, St.z0), sC = Pw(St.x1, St.top, St.z0), sD = Pw(St.x0, St.top, St.z0), sE = Pw(St.x1, St.top, R.z), sF = Pw(St.x1, 0, R.z);
-  const stc = yg ? mix(S_(GC.stove), "#6a6050", 0.45) : S_(GC.stove);
-  back += `<path d="M${pt(sB)} L${pt(sF)} L${pt(sE)} L${pt(sC)} Z" fill="${mix(stc, "#000000", 0.25)}" ${ik}/><path d="M${pt(sD)} L${pt(sC)} L${pt(sE)} L${pt(Pw(St.x0, St.top, R.z))} Z" fill="${mix(stc, "#ffffff", 0.08)}" ${ik}/><path d="M${pt(sA)} L${pt(sB)} L${pt(sC)} L${pt(sD)} Z" fill="${stc}" ${ik}/>`;
-  const chim = [Pw(St.x0 + 0.4, St.top, R.z - 0.4), Pw(St.x1 - 0.5, St.top, R.z - 0.4), Pw(St.x1 - 0.5, R.ceil, R.z - 0.4), Pw(St.x0 + 0.4, R.ceil, R.z - 0.4)];
-  back += `<path d="${q(chim)}" fill="${mix(stc, "#000000", 0.12)}" ${ik}/>`;
+  const stc = yg ? mix(S_(GC.stove), "#6a6050", 0.45) : S_(GC.stove), stcD = mix(stc, "#000000", 0.25), soot = mix(stc, "#14100c", yg ? 0.8 : 0.72), IRN = S_("#34363c");
+  const fp = (u, v) => ({ x: lerp(sA.x, sB.x, u), y: lerp(sA.y, sD.y, v) }), sdp = (u, v) => ({ x: lerp(lerp(sB.x, sF.x, u), lerp(sC.x, sE.x, u), v), y: lerp(lerp(sB.y, sF.y, u), lerp(sC.y, sE.y, u), v) });
+  for (const [y0, y1, inset] of [[St.top, 2.15, 0.3], [2.15, 2.42, 0.45], [2.42, R.ceil, 0.58]]) {   // stepped chimney: each step a box, front + right side
+    const xa = St.x0 + inset, xb = St.x1 - inset, zf = R.z - 0.95;
+    back += `<path d="${q([Pw(xb, y0, zf), Pw(xb, y0, R.z), Pw(xb, y1, R.z), Pw(xb, y1, zf)])}" fill="${mix(stc, "#000000", 0.34)}" ${ik}/><path d="${q([Pw(xa, y0, zf), Pw(xb, y0, zf), Pw(xb, y1, zf), Pw(xa, y1, zf)])}" fill="${mix(stc, "#000000", 0.12)}" ${ik}/>`; }
+  back += `<path d="M${pt(sB)} L${pt(sF)} L${pt(sE)} L${pt(sC)} Z" fill="${stcD}" ${ik}/><path d="M${pt(sD)} L${pt(sC)} L${pt(sE)} L${pt(Pw(St.x0, St.top, R.z))} Z" fill="${mix(stc, "#ffffff", 0.08)}" ${ik}/><path d="M${pt(sA)} L${pt(sB)} L${pt(sC)} L${pt(sD)} Z" fill="${stc}" ${ik}/>`;
+  back += `<path d="${q([sA, sB, fp(1, 0.1), fp(0, 0.1)])}" fill="${soot}" ${ik}/><path d="${q([sB, sF, sdp(1, 0.1), sdp(0, 0.1)])}" fill="${mix(soot, "#000000", 0.2)}" ${ik}/>`;
+  // whitewash streaks and cracks, the side with a little niche
+  back += [0.12, 0.31, 0.5, 0.74, 0.9].map((u, i) => ln(`M${pt(fp(u, 0.92 - hash(i) * 0.1))} L${pt(fp(u + jit(i, 0.02), 0.16 + hash(i * 3) * 0.1))}`, mix(stc, "#ffffff", 0.35), Math.max(1.2, 0.012 * k6), `opacity="0.5"`)).join("") +
+    [[0.82, 0.7, 0.9, 0.5], [0.16, 0.4, 0.1, 0.24], [0.62, 0.86, 0.7, 0.74]].map(([a, b, c3, e]) => ln(`M${pt(fp(a, b))} L${pt(fp((a + c3) / 2 + 0.03, (b + e) / 2))} L${pt(fp(c3, e))}`, stcD, Math.max(1, 0.01 * k6))).join("") +
+    [0.3, 0.55, 0.78].map((u, i) => ln(`M${pt(sdp(u, 0.9))} L${pt(sdp(u + 0.03, 0.16 + i * 0.1))}`, mix(stcD, "#ffffff", 0.15), Math.max(1.2, 0.012 * k6), `opacity="0.5"`)).join("") +
+    `<path d="M${pt(sdp(0.3, 0.3))} L${pt(sdp(0.3, 0.52))} Q${pt(sdp(0.42, 0.62))} ${pt(sdp(0.54, 0.52))} L${pt(sdp(0.54, 0.3))} Z" fill="${soot}" ${ik}/>`;
   const mx0 = lerp(sA.x, sB.x, 0.3), mx1 = lerp(sA.x, sB.x, 0.72), my0 = lerp(sA.y, sD.y, 0.3), my1 = lerp(sA.y, sD.y, 0.62), fire = clamp(o.stove ?? 0);
-  back += `<path d="M${n(mx0)},${n(my0)} L${n(mx0)},${n(my1 + (my0 - my1) * 0.3)} Q${n((mx0 + mx1) / 2)},${n(my1 - (my0 - my1) * 0.15)} ${n(mx1)},${n(my1 + (my0 - my1) * 0.3)} L${n(mx1)},${n(my0)} Z" fill="${mix("#0c0806", "#ff8a3a", fire * 0.7)}" ${ik}/>`;
-  if (fire > 0.02) back += lightBlobs((mx0 + mx1) / 2, my0 - (my0 - my1) * 0.3, [0.9 * k6, 0.4 * k6, 0.2 * k6], FIRE, [0.1 * fire, 0.18 * fire, 0.4 * fire], 17) + flat(ring((mx0 + mx1) / 2, my0 - (my0 - my1) * 0.25, (mx1 - mx0) * 0.25 * (1 + Math.sin(t * 9) * 0.08), 5, 0.2, 10), FIREL, `opacity="${n(fire)}"`);
+  const mw = mx1 - mx0, mh = my0 - my1, mcx = (mx0 + mx1) / 2, ys = my1 + mh * 0.3, fanTop = fp(0, 0.97).y;
+  for (const [hw, hh, a] of [[0.8, 1, 0.2], [0.58, 0.72, 0.26], [0.36, 0.45, 0.34]]) { const h = (my1 - mh * 0.1 - fanTop) * hh; back += `<path d="M${n(mcx - mw * 0.3)},${n(ys)} Q${n(mcx - mw * hw)},${n(my1 - h * 0.5)} ${n(mcx - mw * hw)},${n(my1 - h)} Q${n(mcx)},${n(my1 - h * 1.12)} ${n(mcx + mw * hw)},${n(my1 - h)} Q${n(mcx + mw * hw)},${n(my1 - h * 0.5)} ${n(mcx + mw * 0.3)},${n(ys)} Z" fill="${soot}" opacity="${a}"/>`; }   // soot fan
+  const arch = `M${n(mx0)},${n(my0)} L${n(mx0)},${n(ys)} Q${n(mcx)},${n(my1 - mh * 0.15)} ${n(mx1)},${n(ys)} L${n(mx1)},${n(my0)} Z`;
+  back += `<path d="${arch}" fill="none" stroke="${mix(stc, "#1a140e", 0.5)}" stroke-width="${n(Math.max(3, 0.05 * k6))}" stroke-linejoin="round"/><path d="${arch}" fill="${mix("#0c0806", "#ff8a3a", fire * 0.7)}" ${ik}/>`;
+  if (fire > 0.02) {
+    back += lightBlobs(mcx, my0 - mh * 0.3, [0.9 * k6, 0.4 * k6, 0.2 * k6], FIRE, [0.1 * fire, 0.18 * fire, 0.4 * fire], 17) + flat(ring(mcx, my0 - mh * 0.25, mw * 0.25 * (1 + Math.sin(t * 9) * 0.08), 5, 0.2, 10), FIREL, `opacity="${n(fire)}"`);
+    for (let i = 0; i < 3; i++) { const bx = mx0 + mw * (0.26 + i * 0.22), fh = mh * (0.4 + 0.16 * (i % 2 ? 1 : 0) + 0.12 * Math.sin(t * 8 + i * 2.1)) * fire, fw = mw * 0.1, sx = Math.sin(t * 6 + i * 1.7) * mw * 0.03;
+      back += `<path d="M${n(bx - fw)},${n(my0)} Q${n(bx - fw * 0.6)},${n(my0 - fh * 0.5)} ${n(bx + sx)},${n(my0 - fh)} Q${n(bx + fw * 0.7)},${n(my0 - fh * 0.4)} ${n(bx + fw)},${n(my0)} Z" fill="${FIRE}" opacity="${n(0.9 * fire)}"/><path d="M${n(bx - fw * 0.5)},${n(my0)} Q${n(bx)},${n(my0 - fh * 0.5)} ${n(bx + sx * 0.5)},${n(my0 - fh * 0.62)} Q${n(bx + fw * 0.4)},${n(my0 - fh * 0.2)} ${n(bx + fw * 0.5)},${n(my0)} Z" fill="${FIREL}" opacity="${n(fire)}"/>`; }
+    back += `<path d="${arch}" fill="none" stroke="${FIRE}" stroke-width="${n(Math.max(1.5, 0.014 * k6))}" opacity="${n(0.5 * fire)}"/>`; }
+  back += `<ellipse cx="${n(mx0 + mw * 0.3)}" cy="${n(my0 - mh * 0.17)}" rx="${n(mw * 0.19)}" ry="${n(mh * 0.17)}" fill="#14100e" ${ik}/><ellipse cx="${n(mx0 + mw * 0.3)}" cy="${n(my0 - mh * 0.31)}" rx="${n(mw * 0.15)}" ry="${n(mh * 0.04)}" fill="#0a0806" stroke="${fire > 0.05 ? FIRE : INK}" stroke-width="${n(Math.max(1, 0.01 * k6))}" opacity="${fire > 0.05 ? 1 : 0.9}"/>`;   // the pot in the hearth
+  { const dx0 = mx0 + mw * 0.6, dh = my0 - my1 - mh * 0.05;   // the iron door, half open on the right
+    back += `<path d="M${n(dx0)},${n(my0)} L${n(dx0 + 4)},${n(my1 + mh * 0.34)} Q${n(dx0 + mw * 0.24)},${n(my1 - mh * 0.1)} ${n(mx1)},${n(my1 + mh * 0.3)} L${n(mx1)},${n(my0)} Z" fill="${IRN}" ${ik}/>` +
+      [0.2, 0.5, 0.8].map((u) => `<circle cx="${n(lerp(dx0 + 5, mx1 - 4, u))}" cy="${n(my1 + mh * 0.44)}" r="${n(Math.max(1, 0.008 * k6))}" fill="${mix(IRN, "#9a9aa4", 0.5)}"/>`).join("") + `<circle cx="${n(dx0 + 10)}" cy="${n(my0 - dh * 0.4)}" r="${n(Math.max(2, 0.02 * k6))}" fill="none" stroke="${mix(IRN, "#9a9aa4", 0.4)}" stroke-width="${n(Math.max(1, 0.008 * k6))}"/>` + ln(`M${n(dx0 + 6)},${n(my0 - 3)} L${n(dx0 + 8)},${n(my1 + mh * 0.4)}`, mix(IRN, "#9a9aa4", 0.3), Math.max(1, 0.008 * k6)); }
+  // the sleeping top: a rolled patchwork blanket on the edge and a patchwork drape over the front and the side
+  const BLK = ["#b8923a", "#8e3a2e", "#3a4a6a", "#5a6a52", "#c8b890", "#6a4a30", "#7a5a7a"], dropV = 0.34 / St.top;
+  { const stitch = (a, b) => ln(`M${pt(a)} L${pt(b)}`, S_("#e8dcc0"), Math.max(0.8, 0.007 * k6), `stroke-dasharray="${n(0.02 * k6)} ${n(0.016 * k6)}" opacity="0.7"`);
+    for (let i = 0; i < 7; i++) { const u0 = i / 7, u1 = (i + 1) / 7, w0 = 0.04 * hash(i * 3 + 1), w1 = 0.05 * hash(i * 3 + 2), mid = 1 - dropV * 0.5;
+      back += `<path d="${q([fp(u0, 1.01), fp(u1, 1.01), fp(u1, mid), fp(u0, mid)])}" fill="${S_(BLK[(i * 3) % 7])}" ${ik}/><path d="${q([fp(u0, mid), fp(u1, mid), fp(u1, 1 - dropV - w1), fp((u0 + u1) / 2, 1 - dropV - 0.03 - w0), fp(u0, 1 - dropV - w0)])}" fill="${S_(BLK[(i * 3 + 4) % 7])}" ${ik}/>` + stitch(fp(u0 + 0.02, 1 - dropV * 0.25), fp(u1 - 0.02, 1 - dropV * 0.25)); }
+    for (let i = 0; i < 3; i++) { const u0 = i / 3, u1 = (i + 1) / 3, mid = 1 - dropV * 0.5;
+      back += `<path d="${q([sdp(u0, 1.01), sdp(u1, 1.01), sdp(u1, 1 - dropV - 0.03 * i), sdp(u0, 1 - dropV)])}" fill="${mix(S_(BLK[(i * 2 + 1) % 7]), "#000000", 0.25)}" ${ik}/>` + stitch(sdp(u0 + 0.03, mid), sdp(u1 - 0.03, mid)); }
+    const roll = [0, 1, 2, 3].map((i) => [fp(i / 4, 1.0), fp((i + 1) / 4, 1.0)]);
+    roll.forEach(([a, b], i) => { back += `<path d="M${pt(a)} Q${n(a.x + (b.x - a.x) * 0.5)},${n(a.y - 0.14 * k6)} ${pt(b)} Z" fill="${S_(BLK[(i * 2 + 2) % 7])}" ${ik}/>`; }); }
+  // an oven fork leaning on the front corner and a floor pot (iron, lid, two ears)
+  { const f0 = Pw(St.x1 + 0.1, 0, St.z0 + 0.3), f1 = Pw(St.x1 + 0.02, 1.62, St.z0 + 0.04), fw = Math.max(2.4, 0.026 * f0.s);
+    back += ln(`M${pt(f0)} L${pt(f1)}`, INK, fw + 1.6) + ln(`M${pt(f0)} L${pt(f1)}`, S_(GC.logL), fw);
+    const ux = (f1.x - f0.x), uy = (f1.y - f0.y), ul = Math.hypot(ux, uy), tx = ux / ul, ty = uy / ul, nx = -ty, ny = tx, hw = 0.075 * f1.s, tl = 0.2 * f1.s;
+    back += ln(`M${n(f1.x + nx * hw)},${n(f1.y + ny * hw)} L${n(f1.x - nx * hw)},${n(f1.y - ny * hw)} M${n(f1.x + nx * hw)},${n(f1.y + ny * hw)} L${n(f1.x + nx * hw + tx * tl)},${n(f1.y + ny * hw + ty * tl)} M${n(f1.x - nx * hw)},${n(f1.y - ny * hw)} L${n(f1.x - nx * hw + tx * tl)},${n(f1.y - ny * hw + ty * tl)}`, INK, fw * 0.9 + 1.6) +
+      ln(`M${n(f1.x + nx * hw)},${n(f1.y + ny * hw)} L${n(f1.x - nx * hw)},${n(f1.y - ny * hw)} M${n(f1.x + nx * hw)},${n(f1.y + ny * hw)} L${n(f1.x + nx * hw + tx * tl)},${n(f1.y + ny * hw + ty * tl)} M${n(f1.x - nx * hw)},${n(f1.y - ny * hw)} L${n(f1.x - nx * hw + tx * tl)},${n(f1.y - ny * hw + ty * tl)}`, IRN, fw * 0.9);
+    const pp = Pw(St.x1 + 0.34, 0, St.z0 + 0.62), pk = pp.s / 100, ic = S_("#2a2824");
+    back += `<g transform="translate(${n(pp.x)},${n(pp.y)}) scale(${pk.toFixed(4)})"><path d="M-15,-22 Q-19,-6 -10,0 L10,0 Q19,-6 15,-22 Z" fill="${ic}" ${ik}/><ellipse cx="0" cy="-22" rx="15" ry="3.2" fill="${mix(ic, "#000000", 0.4)}" ${ik}/><path d="M-12,-23.6 Q0,-33 12,-23.6 Z" fill="${mix(ic, "#5a5a60", 0.3)}" ${ik}/><circle cx="0" cy="-30" r="1.8" fill="${ic}" ${ik}/><path d="M-17,-18 q-5,0 -3,5 M17,-18 q5,0 3,5" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-12,-17 Q-14,-8 -8,-3" stroke="${mix(ic, "#9a9aa4", 0.4)}" stroke-width="1.2" fill="none"/></g>`; }
   // the table + the candle
   const T = R.table, tq = (x, z) => Pw(T.X + x, T.h, T.Z + z), tA = tq(-T.w / 2, -T.d / 2), tB = tq(T.w / 2, -T.d / 2), tC = tq(T.w / 2, T.d / 2), tD = tq(-T.w / 2, T.d / 2), kt = tA.s;
   let front = "";
   for (const [x, z] of [[-T.w / 2 + 0.08, -T.d / 2 + 0.06], [T.w / 2 - 0.08, -T.d / 2 + 0.06], [-T.w / 2 + 0.08, T.d / 2 - 0.06], [T.w / 2 - 0.08, T.d / 2 - 0.06]]) { const a = Pw(T.X + x, 0, T.Z + z), b = Pw(T.X + x, T.h, T.Z + z); front += ln(`M${pt(a)} L${pt(b)}`, INK, n(0.08 * a.s + 1.2)) + ln(`M${pt(a)} L${pt(b)}`, S_(GC.plank), n(0.08 * a.s)); }
   front += `<path d="${q([tD, tC, tB, tA])}" fill="${S_(yg ? "#4e3a28" : GC.logL)}" ${ik}/><path d="M${pt(tA)} L${pt(tB)} L${n(tB.x)},${n(tB.y + 0.05 * kt)} L${n(tA.x)},${n(tA.y + 0.05 * kt)} Z" fill="${S_(GC.plank)}" ${ik}/>`;
-  if (o.cloth && !yg) { const dr = 0.22 * kt; front += `<path d="M${pt(tA)} L${pt(tB)} L${n(tB.x + 0.02 * kt)},${n(tB.y + dr)} L${n(tA.x - 0.02 * kt)},${n(tA.y + dr)} Z" fill="${S_(GC.cloth)}" ${ik}/>` + `<path d="M${n(tA.x)},${n(tA.y + dr * 0.72)} L${n(tB.x)},${n(tB.y + dr * 0.72)}" stroke="${S_(GC.red)}" stroke-width="${n(0.035 * kt)}" stroke-dasharray="${n(0.04 * kt)} ${n(0.025 * kt)}"/>`; }
+  if (o.cloth && !yg) { const dr = 0.22 * kt, RDc = S_(GC.red), WTc = S_("#f2ead6"), yb0 = tA.y + dr * 0.5, yb1 = tA.y + dr * 0.88, NDI = 16;   // the border at the hem: a red band with a row of real diamonds
+    front += `<path d="M${pt(tA)} L${pt(tB)} L${n(tB.x + 0.02 * kt)},${n(tB.y + dr)} L${n(tA.x - 0.02 * kt)},${n(tA.y + dr)} Z" fill="${S_(GC.cloth)}" ${ik}/>` + `<path d="M${n(tA.x - 0.012 * kt)},${n(yb0)} L${n(tB.x + 0.012 * kt)},${n(yb0)} L${n(tB.x + 0.016 * kt)},${n(yb1)} L${n(tA.x - 0.016 * kt)},${n(yb1)} Z" fill="${RDc}"/>`;
+    for (let i = 0; i < NDI; i++) { const dx = lerp(tA.x, tB.x, (i + 0.5) / NDI), dy = (yb0 + yb1) / 2, hw = (tB.x - tA.x) / NDI * 0.38, hh = (yb1 - yb0) * 0.42; front += `<path d="M${n(dx)},${n(dy - hh)} L${n(dx + hw)},${n(dy)} L${n(dx)},${n(dy + hh)} L${n(dx - hw)},${n(dy)} Z" fill="${WTc}"/><circle cx="${n(dx)}" cy="${n(dy)}" r="${n(Math.max(0.8, hh * 0.22))}" fill="${RDc}"/>`; }
+    front += ln(`M${n(tA.x)},${n(yb0 - 0.018 * kt)} L${n(tB.x)},${n(yb0 - 0.018 * kt)}`, RDc, Math.max(1, 0.008 * kt)) + ln(`M${n(tA.x)},${n(tA.y + dr * 0.96)} L${n(tB.x)},${n(tA.y + dr * 0.96)}`, RDc, Math.max(1, 0.008 * kt), `stroke-dasharray="${n(0.03 * kt)} ${n(0.02 * kt)}"`); }
   const cp = Pw(T.X - 0.2, T.h, T.Z - 0.1), cand = o.candle == null ? "" : candle(cp.x, cp.y, cp.s / 100 * 0.9, { lit: o.candle, smoke: o.smoke, glow: 1.4 }, t);
   front += cand;
   const st2 = Pw((St.x0 + St.x1) / 2, St.top, (St.z0 + R.z) / 2);
@@ -769,17 +1064,24 @@ export function hands(c, o = {}, t = 0) {
 
 // ---------------------------------------------------------------- the people (person rig from legend-korea.mjs, Russian dress: white blouse, sarafan with gold trim)
 const HU = {   // mother = the stepmother, sister = Vasilisa, sis1/sis2 = the stepsisters
-  mother: { S: 1.0, HS: 1, LS: 1.04, skin: "#efd2bc", skinS: "#d2a88e", hair: "#2a1a1a", top: "#d6d0cc", topS: "#a8a2aa", tie: "#c89a3a", skirt: "#4a2440", skirtS: "#2e1428", iris: "#2a2a1a", ew: 2.6, eh: 2.0, aw: 11 },
-  sister: { S: 0.8, HS: 1.32, LS: 0.84, skin: "#f6dcc8", skinS: "#e0b49c", hair: "#e6c274", top: "#f6f2ea", topS: "#cfcad8", tie: "#e0b040", skirt: "#c0302c", skirtS: "#8a2020", iris: "#3a5a8a", ew: 3.0, eh: 3.1, aw: 9.4 },
-  sis1: { S: 0.9, HS: 1.18, LS: 0.94, skin: "#f0d0b8", skinS: "#d6a88e", hair: "#3a2418", top: "#e8e0d0", topS: "#bcb4a8", tie: "#2a2a2a", skirt: "#c89a2e", skirtS: "#8e6a1a", iris: "#2a2014", ew: 2.6, eh: 2.4, aw: 10 },
-  sis2: { S: 0.88, HS: 1.18, LS: 0.92, skin: "#f2d4be", skinS: "#d8ac92", hair: "#1e1414", top: "#e8e0d0", topS: "#bcb4a8", tie: "#c89a3a", skirt: "#2e6a6a", skirtS: "#1c4646", iris: "#2a2014", ew: 2.6, eh: 2.4, aw: 10 },
+  mother: { emb: "#2a1a2e", beads: "#1a1218", S: 1.0, HS: 1, LS: 1.04, skin: "#efd2bc", skinS: "#d2a88e", hair: "#2a1a1a", top: "#d6d0cc", topS: "#a8a2aa", tie: "#c89a3a", skirt: "#4a2440", skirtS: "#2e1428", iris: "#2a2a1a", ew: 2.6, eh: 2.0, aw: 11 },
+  sister: { emb: "#c8282a", beads: "#e0503c", S: 0.8, HS: 1.32, LS: 0.84, skin: "#f6dcc8", skinS: "#e0b49c", hair: "#e6c274", top: "#f6f2ea", topS: "#cfcad8", tie: "#e0b040", skirt: "#c0302c", skirtS: "#8a2020", iris: "#3a5a8a", ew: 3.0, eh: 3.1, aw: 9.4 },
+  sis1: { emb: "#8a2a20", beads: "#d89a2a", S: 0.9, HS: 1.18, LS: 0.94, skin: "#f0d0b8", skinS: "#d6a88e", hair: "#3a2418", top: "#e8e0d0", topS: "#bcb4a8", tie: "#2a2a2a", skirt: "#c89a2e", skirtS: "#8e6a1a", iris: "#2a2014", ew: 2.6, eh: 2.4, aw: 10 },
+  sis2: { emb: "#8a2a20", beads: "#d89a2a", S: 0.88, HS: 1.18, LS: 0.92, skin: "#f2d4be", skinS: "#d8ac92", hair: "#1e1414", top: "#e8e0d0", topS: "#bcb4a8", tie: "#c89a3a", skirt: "#2e6a6a", skirtS: "#1c4646", iris: "#2a2014", ew: 2.6, eh: 2.4, aw: 10 },
 };
 const TG = { pin: "#c89a3a", scarf: "#241824", jade: "#c89a3a" };
 function sarafanSkirt(col, colS, o = {}) {   // the long sarafan skirt: front trim band + hem border
   const hem = o.hem ?? -5, sw = o.sway || 0, xw = o.xw ?? 30;
   return `<path d="M-15,-118 C-21,-92 -27,-50 ${n(-xw + sw)},${hem} Q${n(sw)},${hem + 3} ${n(xw + sw)},${hem} C27,-50 21,-92 15,-118 Z" fill="${col}"/><path d="M15,-118 C21,-92 27,-50 ${n(xw + sw)},${hem} L${n(xw - 12 + sw)},${hem + 1} C16,-50 12,-92 9,-118 Z" fill="${colS}" stroke="none" opacity="0.8"/>` +
-    `<path d="M-2.4,-118 L2.4,-118 L${n(3.4 + sw)},${hem + 1.5} L${n(-3.4 + sw)},${hem + 1.5} Z" fill="${o.trim}" stroke="none"/>` + [-104, -88, -72, -56, -40, -24].map((y) => `<circle cx="${n(sw * (y + 118) / (hem + 118))}" cy="${y}" r="1" fill="${col}" stroke="none"/>`).join("") +
-    `<path d="M${n(-xw + 1 + sw)},${hem - 3} Q${n(sw)},${hem} ${n(xw - 1 + sw)},${hem - 3}" stroke="${o.trim}" stroke-width="2.2" fill="none"/>`;
+    `<path d="M-2.4,-118 L2.4,-118 L${n(3.4 + sw)},${hem + 1.5} L${n(-3.4 + sw)},${hem + 1.5} Z" fill="${o.trim}" stroke="none"/><g>` +
+    // little flower sprigs scattered over the cloth (hand-placed, seeded), in a lighter tone of the skirt + a trim-colour heart
+    Array.from({ length: 14 }, (_, i) => { const yy = -108 + hash(i * 4.7) * (hem + 100), half = (i % 2 ? 1 : -1), wAt = 15 + (yy + 118) / (hem + 118) * (xw - 15), xx = half * (6 + hash(i * 2.9) * (wAt - 10)) + sw * (yy + 118) / (hem + 118), lc = mix(col, "#ffffff", 0.28);
+      return [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${n(xx + Math.cos(a * Math.PI / 180) * 1.3)}" cy="${n(yy + Math.sin(a * Math.PI / 180) * 1.3)}" rx="0.9" ry="0.6" transform="rotate(${a} ${n(xx + Math.cos(a * Math.PI / 180) * 1.3)} ${n(yy + Math.sin(a * Math.PI / 180) * 1.3)})" fill="${lc}"/>`).join("") + `<circle cx="${n(xx)}" cy="${n(yy)}" r="0.55" fill="${o.trim}"/>`; }).join("") +
+    [-104, -88, -72, -56, -40, -24].map((y) => { const bx = sw * (y + 118) / (hem + 118); return `<circle cx="${n(bx)}" cy="${y}" r="1.25" fill="#f4dc8a" stroke="#6a4a10" stroke-width="0.3"/><circle cx="${n(bx - 0.35)}" cy="${y - 0.35}" r="0.4" fill="#fff6d8"/>`; }).join("") +
+    // the embroidered hem band: dark band, gold edges, red diamonds with a gold dot
+    `<path d="M${n(-xw + 0.5 + sw)},${hem - 9} Q${n(sw)},${hem - 6} ${n(xw - 0.5 + sw)},${hem - 9} L${n(xw + sw)},${hem - 1} Q${n(sw)},${hem + 2} ${n(-xw + sw)},${hem - 1} Z" fill="${mix(colS, "#000000", 0.25)}" stroke="none"/>` +
+    `<path d="M${n(-xw + 1 + sw)},${hem - 3} Q${n(sw)},${hem} ${n(xw - 1 + sw)},${hem - 3} M${n(-xw + 1 + sw)},${hem - 9} Q${n(sw)},${hem - 6} ${n(xw - 1 + sw)},${hem - 9}" stroke="${o.trim}" stroke-width="1.2" fill="none"/>` +
+    Array.from({ length: 11 }, (_, i) => { const u = (i + 0.5) / 11, xx = lerp(-xw + 3, xw - 3, u) + sw, yy = hem - 6 + Math.sin(u * Math.PI) * 2.6; return `<path d="M${n(xx)},${n(yy - 2.2)} L${n(xx + 2)},${n(yy)} L${n(xx)},${n(yy + 2.2)} L${n(xx - 2)},${n(yy)} Z" fill="${o.emb || "#c8282a"}"/><circle cx="${n(xx)}" cy="${n(yy)}" r="0.5" fill="${o.trim}"/>`; }).join("") + `</g>`;
 }
 function sarafanTop(col, colS, o = {}) {   // white blouse, sarafan bodice + straps, gold trim
   let s = `<path d="M-16.5,-139 Q-20,-126 -17.5,-111 Q0,-107.5 17.5,-111 Q20,-126 16.5,-139 Q8,-143.5 0,-143.5 Q-8,-143.5 -16.5,-139 Z" fill="${col}"/>`;
@@ -787,7 +1089,12 @@ function sarafanTop(col, colS, o = {}) {   // white blouse, sarafan bodice + str
   s += `<path d="M-15.8,-126 Q-17.8,-118 -17.5,-111 Q0,-107.5 17.5,-111 Q17.8,-118 15.8,-126 Q8,-123.6 0,-124 Q-8,-123.6 -15.8,-126 Z" fill="${o.saraf}"/>`;
   s += `<path d="M-12.6,-125 L-10.2,-141.6 L-6.8,-142.4 L-8.6,-124.4 Z M12.6,-125 L10.2,-141.6 L6.8,-142.4 L8.6,-124.4 Z" fill="${o.saraf}"/>`;
   if (!o.back) s += `<path d="M-2.2,-124 L2.2,-124 L2.4,-108.6 L-2.4,-108.6 Z" fill="${o.trim}" stroke="none"/><path d="M-15.8,-126 Q0,-122.4 15.8,-126" stroke="${o.trim}" stroke-width="1.2" fill="none"/>`;
-  return s;
+  // red cross-stitch bands over the blouse shoulders (Russian sorochka), a tiny zigzag in each
+  s += "<g>"; for (const g of [-1, 1]) s += `<path d="M${g * 11},-141.6 Q${g * 15.4},-140 ${g * 17.2},-135 L${g * 15.4},-134 Q${g * 14},-138 ${g * 10.4},-139.4 Z" fill="${o.emb || "#c8282a"}"/><path d="M${g * 11.6},-140.4 l${g * 1.2},1 l${g * 1.2},-1 l${g * 1.2},1 l${g * 1.2},-0.4 l${g * 1},1.4" stroke="${o.trim}" stroke-width="0.4" fill="none"/>`;
+  if (!o.back) { s += `<path d="M-9.4,-122.6 Q0,-120 9.4,-122.6" stroke="${mix(o.saraf, "#ffffff", 0.3)}" stroke-width="0.5" fill="none" stroke-dasharray="0.8 1"/>`;
+    // the necklace: a strand of beads under the collar (coral for Vasilisa, amber/jet for the others)
+    if (o.beads) s += Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4, x = u * 6.4, y = -142 + (1 - u * u) * 3.4; return `<circle cx="${n(x)}" cy="${n(y)}" r="${i === 4 ? 1.25 : 0.85}" fill="${o.beads}" stroke="${INK}" stroke-width="0.25"/><circle cx="${n(x - 0.3)}" cy="${n(y - 0.3)}" r="0.28" fill="#ffffff" opacity="0.7"/>`; }).join(""); }
+  return s + "</g>";
 }
 // a wicker basket in cm, origin = the middle of its base; cakes 0..5 white rice cakes heaped in it
 function basketArt(Cb, cakes = 0) {
@@ -831,7 +1138,11 @@ function person(kind, c, st = {}, t = 0) {
   }
   const hand = (J, fg, front) => { const w = J[2], e = J[1], l = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, ux = (w[0] - e[0]) / l, uy = (w[1] - e[1]) / l, cx = w[0] + ux * 2.6, cy = w[1] + uy * 2.6;
     return (fg ? `<path d="M${n(cx)},${n(cy)} L${n(cx + fg[0] * 6.4)},${n(cy + fg[1] * 6.4)}" stroke="${INK}" stroke-width="3.3" stroke-linecap="round" fill="none"/><path d="M${n(cx)},${n(cy)} L${n(cx + fg[0] * 6.4)},${n(cy + fg[1] * 6.4)}" stroke="${C.skin}" stroke-width="2.1" stroke-linecap="round" fill="none"/>` : "") + `<circle cx="${n(cx)}" cy="${n(cy)}" r="3.5" fill="${front ? C.skin : C.skinS}" ${ik}/>`; };
-  const arm = (J, front, fg) => hand(J, fg, front) + limb(J, V.aw, front ? C.top : C.topS, front ? C.topS : null) + (cakeHand && front ? `<ellipse cx="${n(J[2][0] + d * 5)}" cy="${n(J[2][1] - 2)}" rx="5.6" ry="3.4" fill="${basketPal().cake}" ${ik}/>` : "");
+  const cuffArt = (J) => { if (!V.emb) return ""; const a = J[1], b = J[2], u = 0.8, cx = lerp(a[0], b[0], u), cy = lerp(a[1], b[1], u), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, nx = -uy, ny = ux, hw = V.aw * 0.5, bw = 2.2;
+    const q = (s1, s2) => `${n(cx + nx * hw * s1 + ux * s2)},${n(cy + ny * hw * s1 + uy * s2)}`;
+    return `<g><path d="M${q(-1, -bw)} L${q(1, -bw)} L${q(1, bw)} L${q(-1, bw)} Z" fill="${T_(V.emb, st.warm ?? 0)}"/><path d="M${q(-1, -bw)} L${q(1, -bw)} M${q(-1, bw)} L${q(1, bw)}" stroke="${T_("#e8b84a", st.warm ?? 0)}" stroke-width="0.5"/>` +
+      [-0.55, 0, 0.55].map((s1) => `<path d="M${q(s1, -1.2)} L${q(s1 + 0.18, 0)} L${q(s1, 1.2)} L${q(s1 - 0.18, 0)} Z" fill="${T_("#e8b84a", st.warm ?? 0)}"/>`).join("") + `</g>`; };
+  const arm = (J, front, fg) => hand(J, fg, front) + limb(J, V.aw, front ? C.top : C.topS, front ? C.topS : null) + (fem ? cuffArt(J) : "") + (cakeHand && front ? `<ellipse cx="${n(J[2][0] + d * 5)}" cy="${n(J[2][1] - 2)}" rx="5.6" ry="3.4" fill="${basketPal().cake}" ${ik}/>` : "");
   // ---- legs / skirt (floor coordinates)
   let lower = "", lap = "";
   const shoe = (x, y, g) => `<path d="M${n(x - 4.6)},${n(y)} Q${n(x - 5)},${n(y - 5)} ${n(x)},${n(y - 5.6)} Q${n(x + g * 6)},${n(y - 5)} ${n(x + g * 8.5)},${n(y)} Z" fill="${T_("#d9c690")}" ${ik}/>`;
@@ -847,7 +1158,7 @@ function person(kind, c, st = {}, t = 0) {
   else { const lg = (g, col) => { const s2 = g * sw * stride, J = [[g * 5, -84], [g * 5.5 + s2 * 10, -46 - Math.max(0, -s2) * 4], [g * 5.5 + s2 * 16 - Math.max(0, -s2) * d * 6, -9 - Math.max(0, -s2) * 9]]; return limb(J, 12.5, col) + `<path d="M${n(J[2][0] - 5.6)},${n(J[2][1] - 2.5)} l11.2,0" stroke="${C.legsS}" stroke-width="1.4" fill="none"/>` + shoe(J[2][0], J[2][1] + 9, d); }; lower = lg(-d, C.legsS) + lg(d, C.legs); }
   // ---- torso
   const neck = `<path d="M-3.6,-147 L3.6,-147 L3.2,-139 L-3.2,-139 Z" fill="${C.skinS}" ${ik}/>`;
-  const torso = fem ? neck + sarafanTop(C.top, C.topS, { saraf: C.skirt, trim: C.tie, back: st.back })
+  const torso = fem ? neck + sarafanTop(C.top, C.topS, { saraf: C.skirt, trim: C.tie, back: st.back, emb: T_(V.emb, st.warm ?? 0), beads: T_(V.beads, st.warm ?? 0) })
     : neck + `<path d="M-15.5,-139 Q-18.6,-120 -16.4,-92 Q0,-88.4 16.4,-92 Q18.6,-120 15.5,-139 Q8,-143.5 0,-143.5 Q-8,-143.5 -15.5,-139 Z" fill="${C.top}"/><path d="M${n(d * 8)},-142.6 Q${n(d * 13)},-141.4 ${n(d * 15.5)},-139 Q${n(d * 18.6)},-120 ${n(d * 16.4)},-92 L${n(d * 9)},-90.4 Q${n(d * 11.6)},-120 ${n(d * 8)},-142.6 Z" fill="${C.topS}" stroke="none" opacity="0.85"/>` +
       `<path d="M-3.6,-146 L0,-136.4 L3.6,-146 Z" fill="${C.skin}"/><path d="M7,-144 L-1.2,-124 L-4.6,-126.6 L3.6,-146 Z" fill="${C.tie}"/><path d="M-7,-144 L3,-119.4 L6.8,-122 L-3.6,-146 Z" fill="${C.tie}"/><path d="M4.4,-121 Q7.6,-112 5.6,-103 L8.6,-102.6 Q10.8,-112 7.4,-121.4 Z" fill="${C.top}"/>`;
   // ---- head (head space: centre hx, hy; scaled HS about the collar)
@@ -874,6 +1185,28 @@ function person(kind, c, st = {}, t = 0) {
     const b0 = hp(hx - d * 9.4, hy + 7);
     behind = [0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${n(b0[0] - d * (1.5 + Math.sin(i * 0.8) * 1.6))}" cy="${n(b0[1] + 2 + i * 5.6)}" rx="3.4" ry="3.8" transform="rotate(${i % 2 ? 22 : -22} ${n(b0[0] - d * 1.5)} ${n(b0[1] + 2 + i * 5.6)})" fill="${C.hair}"/>`).join("") + `<path d="M${n(b0[0] - d * 1.5 - 4)},${n(b0[1] + 33)} l4,3 l4,-3 l-1.2,9 l-2.8,-3.4 l-2.8,3.4 Z" fill="${C.tie}"/>`;
     hairBack = `<circle cx="${n(hx - d * 9.4)}" cy="${n(hy + 5)}" r="4" fill="${C.hair}"/>`;
+  }
+  // ---- headdress + earrings (Russian folk dress): Vasilisa a red povyazka band with river pearls, the stepmother a tall dark kokoshnik
+  // with gold and pearls (vain, rich), the stepsisters a ribbon band with a bow; all wear small gold drop earrings
+  { const G = T_("#e8b84a", st.warm ?? 0), GD = T_("#8a5a14", st.warm ?? 0), PE = W_("#f4efe4", st.warm ?? 0), ear = [hx - fx * 10.2, hy + 4.2];
+    const band = (y0, w, col) => `<path d="M${n(hx - 11.2)},${n(hy + y0 + 3)} Q${n(hx - 9)},${n(hy + y0 - 3)} ${n(hx + fx * 3)},${n(hy + y0 - 3.6)} Q${n(hx + 9.6)},${n(hy + y0 - 3)} ${n(hx + 11.4)},${n(hy + y0 + 3)} L${n(hx + 11.2)},${n(hy + y0 + 3 + w)} Q${n(hx + 9.4)},${n(hy + y0 - 3 + w)} ${n(hx + fx * 3)},${n(hy + y0 - 3.6 + w)} Q${n(hx - 8.8)},${n(hy + y0 - 3 + w)} ${n(hx - 11)},${n(hy + y0 + 3 + w)} Z" fill="${col}" ${ik}/>`;
+    const bandX = (u, y0) => { const x = lerp(hx - 10.6, hx + 10.8, u), yy = hy + y0 + 3 - Math.sin(u * Math.PI) * 6.2 + (u - 0.5) * fx * 0.6; return [x, yy]; };
+    if (kind === "sister") {
+      hairFront += band(-14.6, 3, T_("#c8282a", st.warm ?? 0)) + Array.from({ length: 7 }, (_, i) => { const [x, y] = bandX(0.12 + i * 0.127, -14.6); return `<circle cx="${n(x)}" cy="${n(y + 1.5)}" r="0.5" fill="${G}" stroke="${GD}" stroke-width="0.15"/>` + (i % 2 ? "" : `<circle cx="${n(x)}" cy="${n(y + 3.9)}" r="0.5" fill="${PE}" stroke="${INK}" stroke-width="0.15"/>`); }).join("");
+      hairBack = `<path d="M${n(hx - d * 10.6)},${n(hy - 9)} q${n(-d * 4)},6 ${n(-d * 6.4)},16 l${n(d * 2)},0.6 q${n(d * 1)},-8 ${n(d * 5.6)},-15 Z M${n(hx - d * 10.6)},${n(hy - 9)} q${n(-d * 1.4)},8 ${n(-d * 2.2)},18 l${n(d * 2)},0 q${n(d * 0)},-9 ${n(d * 1.8)},-17 Z" fill="${T_("#a81e22", st.warm ?? 0)}"/>` + hairBack;
+    } else if (kind === "mother" && !st.scarf) {
+      const kok = `<path d="M${n(hx - 12)},${n(hy - 2)} Q${n(hx - 15.4)},${n(hy - 24)} ${n(hx + fx * 2)},${n(hy - 31)} Q${n(hx + 15.6)},${n(hy - 24)} ${n(hx + 12.2)},${n(hy - 2)} Q${n(hx)},${n(hy - 14)} ${n(hx - 12)},${n(hy - 2)} Z" fill="${T_("#3a1430", st.warm ?? 0)}" ${ik}/>` +
+        `<path d="M${n(hx - 11.4)},${n(hy - 4)} Q${n(hx - 14.2)},${n(hy - 23)} ${n(hx + fx * 2)},${n(hy - 29.4)} Q${n(hx + 14.4)},${n(hy - 23)} ${n(hx + 11.6)},${n(hy - 4)}" stroke="${G}" stroke-width="1.1" fill="none"/>` +
+        Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (0.08 + i * 0.07), x = hx + fx * 1 - Math.cos(a) * 12.4, y = hy - 8 - Math.sin(a) * 18.6; return `<circle cx="${n(x)}" cy="${n(y)}" r="0.75" fill="${PE}" stroke="${INK}" stroke-width="0.15"/>`; }).join("") +
+        [[-6, -19], [6.4, -19], [0, -23.6], [-3, -14.6], [3.4, -14.6]].map(([x, y], i) => `<path d="M${n(hx + fx * 1.5 + x)},${n(hy + y - 2)} l1.6,2 l-1.6,2 l-1.6,-2 Z" fill="${G}" stroke="${GD}" stroke-width="0.25"/>`).join("") +
+        `<ellipse cx="${n(hx + fx * 2)}" cy="${n(hy - 22)}" rx="1.9" ry="2.4" fill="${T_("#a81e3a", st.warm ?? 0)}" stroke="${G}" stroke-width="0.6"/><circle cx="${n(hx + fx * 2 - 0.6)}" cy="${n(hy - 22.8)}" r="0.5" fill="#ffffff" opacity="0.8"/>`;
+      hairBack = kok + hairBack;
+      hairFront += band(-12.6, 2.2, G) + Array.from({ length: 9 }, (_, i) => { const [x, y] = bandX(0.08 + i * 0.105, -12.6); return `<path d="M${n(x)},${n(y + 2)} l0,${n(1.6 + (i % 2) * 1.2)}" stroke="${PE}" stroke-width="0.4"/><circle cx="${n(x)}" cy="${n(y + 3.8 + (i % 2) * 1.2)}" r="0.55" fill="${PE}" stroke="${INK}" stroke-width="0.12"/>`; }).join("");
+    } else if (kind === "sis1" || kind === "sis2") {
+      const rc = T_(kind === "sis1" ? "#8a2a20" : "#d0a040", st.warm ?? 0);
+      hairFront += band(-13.4, 2, rc) + `<path d="M${n(hx - d * 10.4)},${n(hy - 8)} l${n(-d * 4.4)},-3 l0.4,5 Z M${n(hx - d * 10.4)},${n(hy - 8)} l${n(-d * 3)},4.6 l3,0.6 Z" fill="${rc}" ${ik}/>`;
+    }
+    if (kind !== "boy") hairFront += `<path d="M${n(ear[0])},${n(ear[1])} l0,1.6" stroke="${G}" stroke-width="0.35"/><path d="M${n(ear[0])},${n(ear[1] + 1.4)} q1,1.2 0,2.6 q-1,-1.4 0,-2.6 Z" fill="${G}" stroke="${GD}" stroke-width="0.2"/>`;
   }
   const tiltH = (st.nod || 0) * d - shout * 30 * d + (st.tilt || 0);
   const head = `<g transform="rotate(${n(tiltH)} 0 -143) translate(0,-143) scale(${HS}) translate(0,143)">${hairBack}
