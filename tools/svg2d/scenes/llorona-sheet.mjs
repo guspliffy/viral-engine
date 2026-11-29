@@ -88,9 +88,9 @@ export function draw(t) {
     LL.mood("night"); const c = NU.cam.hand, s = LL.nursery(c, t, { open: 1, wet: 1, rain: 1, hand: 1, puddle: 1, prints: 1, hallLight: 0.9, rosaryWarm: 1, rosaryK: 1.2, herHand: k === 15 ? { back: 0.04 + 0.05 * u } : null });
     body = s.back + s.front;
   } else if (k === 16) {    // L27 grey dawn: Mom lowers the rosary over my bowed head; I sit against the crib holding Mateo
-    LL.mood("dawn"); const c = { x: 0.1, y: 1.1, z: 1.6, h0: 900 }, s = LL.nursery(c, t, { open: 0, wet: 0.6, dawn: 1, prints: 0.3, puddle: 0.6, heater: 0, nightlight: 0, rosary: 0 });
-    const m = LL.me(c, { X: 0.42, Z: 3.45, dir: -1, floorSit: 1, hold: "cradle", hands: { near: [24, -24], far: [8, -40] }, worry: 0.6, look: 0.5, lookY: 0.7, tilt: 12, blink: 0.6 }, t);
-    const mo = LL.mom(c, { X: -0.12, Z: 3.25, dir: 1, coat: 1, rosary: 1, worry: 0.9, look: 0.5, lookY: 0.5, tilt: 8 }, t);
+    LL.mood("dawn"); const c = { x: 0.1, y: 1.1, z: 1.6, h0: 900 }, s = LL.nursery(c, t, { open: 0, wet: 0.6, dawn: 1, prints: 0.3, puddle: 0.6, heater: 0, nightlight: 0, rosary: 0, baby: 0 });
+    const m = LL.me(c, { X: 0.16, Z: 3.5, dir: 1, floorSit: 1, hold: "cradle", hands: { near: [24, -24], far: [8, -40] }, worry: 0.6, look: 0.5, lookY: 0.7, tilt: 14, blink: 0.6 }, t);
+    const mo = LL.mom(c, { X: -0.32, Z: 3.22, dir: 1, coat: 1, rosary: 1, lean: 8, hands: { near: [44, lerp(-112, -104, u)], far: [50, lerp(-114, -106, u)] }, worry: 0.9, look: 0.5, lookY: 0.6, tilt: 10 }, t);
     body = s.back + s.front + m.svg + mo.svg;
   } else if (k === 18) {    // La Llorona: stand / step / bend / walk
     LL.mood("night");

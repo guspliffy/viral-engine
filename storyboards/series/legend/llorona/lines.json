@@ -1,0 +1,235 @@
+{
+ "_about": "Legend: La Llorona, 'the baby monitor' (story-v2.md, 29 Nov). Goal 1M+ views; built to the million-view recipe (playbook). Speakers: N narrator = me (19, first person, deep storyteller; the 1M folklore hits use one low male voice, ~2.4 words/s, never silent > 0.7 s), M Mom (40s, Mexican-American, warm, worried), L La Llorona (only a faint sobbing 'Ay... mis hijos' heard through the baby monitor). Refs cleaned per the 29 Nov clean-voices rule (highpass + afftdn + agate). Read at the house tempo x1.15. Ids L32 (=story L10b, Mom's 'She isn't evil') and L33 (=story L14b, the sobbing) are numbered last because read-lines.py needs numeric ids; the list order is the story order.",
+ "say": {
+  "L02": "In Mexico, they call her La Yoh-roh-nah. When she sounds far away... she's already in the room.",
+  "L08": "Long ago, a woman named Mah-ree-ah loved a man who left her for someone younger.",
+  "L32": "She isn't evil, mee-ho. She's a mother who can't find her babies.",
+  "L33": "Ay... mees ee-hos..."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a young man telling a true scary story about his own family, low, close and steady, intrigued, not slow"
+  },
+  "M": {
+   "ref": "engine/voice/targets/llorona-mom-1-clean.wav",
+   "style": "warm, worried mother",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "L": {
+   "ref": "engine/voice/targets/llorona-cry-1-clean.wav",
+   "style": "sobbing, grieving, breathy, drawn out",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=300,lowpass=f=3400,afftdn=nr=12:nf=-40:tn=1,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4",
+   "post_note": "mixed as heard through a baby monitor speaker: band-limited, a little static, quiet"
+  },
+  "N8": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a young man telling a true scary story about his own family, low, close and steady, intrigued, not slow",
+   "af": "highpass=f=70,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If your baby monitor picks up crying far away... run.",
+   "low, close, urgent, the last word hard"
+  ],
+  [
+   "L02",
+   "N",
+   "In Mexico, they call her La Llorona. When she sounds far away... she's already in the room.",
+   "hushed, the last words land slowly"
+  ],
+  [
+   "L03",
+   "N",
+   "Last Christmas, I was home from college. Mom finally trusted me with my baby brother. One night.",
+   "warmer, a little proud, a story begins"
+  ],
+  [
+   "L04",
+   "N",
+   "At the door, she said it three times.",
+   "light, fond"
+  ],
+  [
+   "L05",
+   "M",
+   "Lock the back window. Keep Grandma's rosary on his crib. So she knows he's ours.",
+   "firm, worried, loving"
+  ],
+  [
+   "L06",
+   "N",
+   "The window faces the wash. A dry flood channel behind our house. When it rains, it's a river.",
+   "matter of fact, a hint of unease on the last words"
+  ],
+  [
+   "L07",
+   "N",
+   "When I was little, Mom told me why.",
+   "quieter, remembering"
+  ],
+  [
+   "L08",
+   "N8",
+   "Long ago, a woman named María loved a man who left her for someone younger.",
+   "storyteller, sad"
+  ],
+  [
+   "L09",
+   "N",
+   "So she took their two boys to the river... and held them under. Then she walked in after them.",
+   "low, heavy, slow on 'held them under'"
+  ],
+  [
+   "L10",
+   "N",
+   "Now she walks the water, crying for them. And any child she finds alone... she takes.",
+   "ominous"
+  ],
+  [
+   "L32",
+   "M",
+   "She isn't evil, mijo. She's a mother who can't find her babies.",
+   "soft, tender, a bedtime voice"
+  ],
+  [
+   "L11",
+   "N",
+   "I thought it was a story to keep kids inside.",
+   "wry, a little smug"
+  ],
+  [
+   "L12",
+   "N",
+   "That night, it rained. And the heater was way too hot. So I opened his window. Just a crack.",
+   "casual, then a small guilty pause before 'just a crack'"
+  ],
+  [
+   "L13",
+   "N",
+   "I put him down at nine, and took the monitor to the couch.",
+   "relaxed"
+  ],
+  [
+   "L14",
+   "N",
+   "At midnight, the monitor crackled. A woman. Crying. Far away.",
+   "slow, each phrase separate, quiet"
+  ],
+  [
+   "L33",
+   "L",
+   "Ay... mis hijos...",
+   "faint weeping, drawn out, far away"
+  ],
+  [
+   "L15",
+   "N",
+   "Just a neighbor's TV.",
+   "a relieved whisper to himself"
+  ],
+  [
+   "L16",
+   "N",
+   "Then I remembered how Mom always ended that story.",
+   "the relief draining away"
+  ],
+  [
+   "L17",
+   "M",
+   "The quieter she cries... the closer she is.",
+   "a whisper, slow, ominous"
+  ],
+  [
+   "L18",
+   "N",
+   "I looked at the screen. Wet footprints. Bare feet. From the window... to his crib.",
+   "tense, faster, the last words slow"
+  ],
+  [
+   "L19",
+   "N",
+   "Then something white stepped into the picture.",
+   "breathless, very quiet"
+  ],
+  [
+   "L20",
+   "N",
+   "I ran.",
+   "sharp"
+  ],
+  [
+   "L21",
+   "N",
+   "Down the hall, the crying got quieter. And quieter.",
+   "fast, scared"
+  ],
+  [
+   "L22",
+   "N",
+   "Which meant she was closer.",
+   "a frightened whisper"
+  ],
+  [
+   "L23",
+   "N",
+   "I threw his door open.",
+   "hard, fast"
+  ],
+  [
+   "L24",
+   "N",
+   "The window was wide open. The curtain was dripping. The room smelled like the river.",
+   "shaken, taking it in"
+  ],
+  [
+   "L25",
+   "N",
+   "And he was asleep. Right where I left him.",
+   "relief, almost crying"
+  ],
+  [
+   "L26",
+   "N",
+   "On the crib rail, a wet handprint. Long fingers. It stopped right at the rosary.",
+   "slow, chilled"
+  ],
+  [
+   "L27",
+   "N",
+   "I held him till Mom got home. She didn't yell. She just hung the rosary around my neck.",
+   "quiet, heavy"
+  ],
+  [
+   "L28",
+   "M",
+   "You opened the window. Now she's seen you.",
+   "very quiet, grave, not angry"
+  ],
+  [
+   "L29",
+   "N",
+   "This Christmas, Mom and Dad went out again. I'm babysitting.",
+   "present tense, quiet, uneasy"
+  ],
+  [
+   "L30",
+   "N",
+   "It's raining. The wash is running.",
+   "very quiet"
+  ],
+  [
+   "L31",
+   "N",
+   "And the monitor just went completely quiet.",
+   "a whisper, final"
+  ]
+ ]
+}

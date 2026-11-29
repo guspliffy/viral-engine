@@ -34,8 +34,8 @@
 //          herHand null | { back m } (her real hand on the rail, slid back from the print) })
 //     NURSERY = crib, window, rosary + cam.wide (the whole room), hand (the rail close: print, beads, Mateo's face),
 //               crib, monitor (the baby camera: frame 0 framing), window, bedside (memory)
-//   hall(c, t, { water 0..1 (dark glossy tongues creeping out under the nursery door: rim light, grit, a leaf, two
-//          wet footprints), under 0..1 (the cold light line in the gap, flickering), lamp 0..1 }) HALL cam.run,
+//   hall(c, t, { water 0..1 (one thin glossy irregular sheet spreading out under the nursery door, flat on the
+//          boards: bright rim, the gap light streaked in it, grit, a leaf, two rimmed wet footprints), under 0..1 (the cold light line in the gap, flickering), lamp 0..1 }) HALL cam.run,
 //          door (30 cm off the floor, the door bottom a third from the top)
 //   frontDoor(c, t, { open 0..1, car 0..1 (headlights at the curb) })  FRONT cam.door
 //   yard(c, t, { water 0..1 (the wash running), rain 0..1, night 0|1, windowLit 0..1 }) YARD cam.yard, wash (across
@@ -1455,20 +1455,25 @@ export function hall(c, t = 0, o = {}) {
   // creep toward us along the boards (dark, glossy, a pale rim catching the gap light), grit and a leaf carried in it,
   // two bare wet footprints inside the spill
   if (wat > 0.01) {
-    const tongues = [[-0.24, 0.2, 0.5, 0.0], [0.0, 0.28, 0.85, 0.0], [0.2, 0.2, 0.66, 0.03], [0.34, 0.12, 0.36, 0.02]];
-    let body = "", rim = "", refl = "";
-    const band = [P(c, dx0 - 0.02, 0.003, Zd), P(c, dx1 + 0.02, 0.003, Zd), P(c, dx1 - 0.02, 0.003, Zd - 0.2 * wat), P(c, 0.1, 0.003, Zd - 0.3 * wat), P(c, dx0 + 0.04, 0.003, Zd - 0.24 * wat)];
-    body += blob(band) + " ";
-    tongues.forEach(([X, w, L, dr], i) => { const reach = 0.12 + 2.3 * wat * L * (1 + 0.03 * Math.sin(t * 1.7 + i)), tip = Zd - reach;
-      const q = [P(c, X - w / 2, 0.003, Zd - 0.15), P(c, X - w * 0.42 + jit(i, 0.03), 0.003, lerp(Zd, tip, 0.6)), P(c, X - w * 0.36 + dr, 0.003, tip + 0.03), P(c, X + dr, 0.003, tip), P(c, X + w * 0.3 + dr, 0.003, tip + 0.05), P(c, X + w * 0.46 + jit(i + 4, 0.03), 0.003, lerp(Zd, tip, 0.5)), P(c, X + w / 2, 0.003, Zd - 0.15)];
-      const d = `M${pt(q[0])} C${pt(q[1])} ${pt(q[2])} ${pt(q[3])} C${pt(q[4])} ${pt(q[5])} ${pt(q[6])} Z`;
-      body += d + " "; rim += `M${pt(q[0])} C${pt(q[1])} ${pt(q[2])} ${pt(q[3])} C${pt(q[4])} ${pt(q[5])} ${pt(q[6])} `;
-      [-0.18, 0.1].forEach((f2) => { const r0 = P(c, X + w * f2, 0.003, Zd - 0.02), r1 = P(c, X + w * (f2 + 0.05), 0.003, Zd - 0.02), r2 = P(c, X + w * (f2 + 0.04) + dr * 0.5, 0.003, lerp(Zd, tip, 0.65)), r3 = P(c, X + w * f2 + dr * 0.5, 0.003, lerp(Zd, tip, 0.6)); refl += `M${pt(r0)} L${pt(r1)} L${pt(r2)} L${pt(r3)} Z `; }); });
-    s += `<path d="${body}" fill="#0e1830" opacity="0.92"/>` + flat(refl, "#9fc4e8", `opacity="${n(0.3 * under)}"`) + ln(rim, "#bcd6f0", Math.max(2, Math.min(3, 0.003 * P(c, 0, 0, Zd).s)), `opacity="0.85"`);
+    // one thin sheet, flat on the boards: an irregular edge (seeded lobes, a slow creep with t), wider than the door
+    // where it has spread, darker where it is deep, a bright rim along the edge, the gap light reflected as a streak
+    const R = 0.1 + 1.6 * wat, N = 30, edge = [], inner = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, a2 = lerp(-1, 1, u), lob = 0.62 + 0.22 * Math.sin(u * 11.3 + 1.7) + 0.12 * Math.sin(u * 29.1 + 0.4) + 0.06 * Math.sin(u * 53 + t * 0.6);
+      const reach = R * Math.pow(Math.max(0, 1 - a2 * a2), 0.55) * lob * (1 + 0.025 * Math.sin(t * 0.9 + i)), X = Math.max(X0 + 0.03, Math.min(X1 - 0.03, a2 * (dx1 + 0.08 + 0.3 * wat * Math.pow(Math.abs(a2), 2)) + jit(i * 3.3, 0.02)));
+      edge.push(P(c, X, 0.002, Zd - 0.01 - reach)); inner.push(P(c, X * 0.82, 0.003, Zd - 0.01 - reach * 0.55)); }
+    const close = [P(c, dx1 + 0.08, 0.002, Zd - 0.005), P(c, dx0 - 0.08, 0.002, Zd - 0.005)];
+    const sm = (pts) => `M${pt(pts[0])} ` + pts.slice(1).map((q, i) => { const p0 = pts[i]; return `Q${pt(p0)} ${n((p0.x + q.x) / 2)},${n((p0.y + q.y) / 2)}`; }).join(" ") + ` L${pt(pts[pts.length - 1])}`;
+    const sheet = sm(edge) + ` L${pt(close[0])} L${pt(close[1])} Z`, deep = sm(inner) + ` L${pt(close[0])} L${pt(close[1])} Z`, wid = "ws" + (UID++), gid = "wg" + (UID++);
+    const g0 = P(c, 0, 0.002, Zd), g1 = P(c, 0, 0.002, Zd - R * 0.9);
+    s += `<path d="${sheet}" fill="#0e1830" opacity="0.82"/>` + `<path d="${deep}" fill="#060c1c" opacity="0.5"/>`;
+    s += `<linearGradient id="${gid}" x1="0" y1="${n(g0.y)}" x2="0" y2="${n(g1.y)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9fc4e8" stop-opacity="${n(0.55 * under)}"/><stop offset="1" stop-color="#9fc4e8" stop-opacity="0"/></linearGradient>` +
+      `<clipPath id="${wid}"><path d="${sheet}"/></clipPath><g clip-path="url(#${wid})">` + `<path d="M${pt(P(c, dx0 + 0.04, 0.002, Zd))} L${pt(P(c, dx1 - 0.04, 0.002, Zd))} L${pt(P(c, (dx1 - 0.04) * 0.6, 0.002, Zd - R))} L${pt(P(c, (dx0 + 0.04) * 0.6, 0.002, Zd - R))} Z" fill="url(#${gid})"/>` +
+      [0.2, 0.42, 0.66].map((v, i) => { const Zr = Zd - R * v - 0.02 * Math.sin(t * 2 + i), q1 = P(c, -0.25 + 0.1 * i, 0.003, Zr), q2 = P(c, 0.1 + 0.08 * i, 0.003, Zr); return ln(`M${pt(q1)} L${pt(q2)}`, "#dfeaff", 1.4, `opacity="${n(0.4 * under)}"`); }).join("") + `</g>`;
+    s += ln(sm(edge), "#bcd6f0", 2.2, `opacity="0.85"`) + edge.filter((_, i) => i % 5 === 2).map((q) => ell(q.x, q.y - 1, 3.2, 1.2, "#f2f8ff", `opacity="0.8"`)).join("");
     // grit + a mesquite leaf riding the water, two bare wet footprints inside the spill
-    for (let i = 0; i < 9; i++) { const X = lerp(-0.32, 0.32, hash(i * 3.7)), Z = Zd - 0.05 - 1.0 * wat * hash(i * 1.9) * 0.6 - 0.02 * frac(t * 0.3 + hash(i)), q = P(c, X, 0.004, Z); s += ell(q.x, q.y, Math.max(1.2, q.s * 0.004), Math.max(0.8, q.s * 0.0025), "#3a2a1a", `opacity="0.8"`); }
-    { const q = P(c, 0.08, 0.005, Zd - 0.55 * wat - 0.03 * Math.sin(t)), r = q.s * 0.03; s += `<path d="M${n(q.x - r)},${n(q.y)} Q${n(q.x)},${n(q.y - r * 0.5)} ${n(q.x + r)},${n(q.y)} Q${n(q.x)},${n(q.y + r * 0.4)} ${n(q.x - r)},${n(q.y)} Z" fill="#5a6a3a" ${ik_(0.6)}/>`; }
-    if (wat > 0.3) s += footprint(c, -0.07, Zd - 0.34, { heading: -90, side: 1, a: 1, col: "#02040a", rim: "#9fc4e8" }) + footprint(c, 0.05, Zd - 0.78, { heading: -90, side: -1, a: clamp((wat - 0.4) * 3), col: "#02040a", rim: "#9fc4e8" });
+    for (let i = 0; i < 9; i++) { const X = lerp(-0.32, 0.32, hash(i * 3.7)), Z = Zd - 0.05 - R * 0.6 * hash(i * 1.9) - 0.02 * frac(t * 0.3 + hash(i)), q = P(c, X, 0.004, Z); s += ell(q.x, q.y, Math.max(1.2, q.s * 0.004), Math.max(0.8, q.s * 0.0025), "#3a2a1a", `opacity="0.8"`); }
+    { const q = P(c, 0.08, 0.005, Zd - R * 0.45 - 0.03 * Math.sin(t)), r = q.s * 0.03; s += `<path d="M${n(q.x - r)},${n(q.y)} Q${n(q.x)},${n(q.y - r * 0.5)} ${n(q.x + r)},${n(q.y)} Q${n(q.x)},${n(q.y + r * 0.4)} ${n(q.x - r)},${n(q.y)} Z" fill="#5a6a3a" ${ik_(0.6)}/>`; }
+    if (wat > 0.3) s += footprint(c, -0.07, Zd - 0.3, { heading: -90, side: 1, a: 1, col: "#02040a", rim: "#9fc4e8" }) + footprint(c, 0.06, Zd - 0.3 - R * 0.42, { heading: -90, side: -1, a: clamp((wat - 0.4) * 3), col: "#02040a", rim: "#9fc4e8" });
   }
   if (under > 0.02) { const fl = 0.75 + 0.25 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1), g0 = P(c, dx0, 0, Zd), g1 = P(c, dx1, 0, Zd), gh = Math.max(4, Math.min(9, 0.012 * g0.s));
     s += `<rect x="${n(g0.x)}" y="${n(g0.y - gh)}" width="${n(g1.x - g0.x)}" height="${n(gh)}" fill="#9fc4e8" opacity="${n(under * fl)}"/>` + lightBlobs((g0.x + g1.x) / 2, g0.y, [(g1.x - g0.x) * 0.75], "#9fc4e8", [0.16 * under * fl], 73, 0.16); }
