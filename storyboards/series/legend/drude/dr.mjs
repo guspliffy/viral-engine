@@ -82,59 +82,59 @@ const CAP_FACE = [300, 230, 380], CAP_CHEST = [400, 330, 260], CAP_DEF = [560, 4
 // 1 L01 FRAME 0
 shot("1", "L01", () => 0, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: lerp(0, 0.45, ease(k)), strand: clamp((x.t - 0.4) / 1.0), flex: 0.375 + 0.075 * Math.sin(Math.PI * 2 * 0.6 * x.t), eyes: 1, tear: lerp(0.2, 0.6, k) }); }, CAP_CHEST);
 // 2 L02 "In Bavaria ... Drude"
-shot("2", "L02", () => LN("L02").at, NIGHT, (u, x) => { const k = clamp(u / x.dur), b = tri(x.t, WD("L02", "drude") + 0.125, 0.125); return DR.eyesAbove(x.t, { near: lerp(0.3, 0.55, k), push: lerp(0, 0.3, k), blink: b }); }, [250, 320, 180]);
+shot("2", "L02", () => LN("L02").at - 0.12, NIGHT, (u, x) => { const k = clamp(u / x.dur), b = tri(x.t, WD("L02", "drude") + 0.125, 0.125); return DR.eyesAbove(x.t, { near: lerp(0.3, 0.55, k), push: lerp(0, 0.3, k), blink: b }); }, [250, 320, 180]);
 // 3 L02 "By day..." the neighbour from the nose down: honey cake, dirndl, the smile and the mole; her eyes stay in shadow (never her eyes before the gate)
 shot("3", "L02", () => WD("L02", "by") - 0.05, DAY, (u, x) => {
-  const k = clamp(u / x.dur), sm = 1, kk = lerp(15, 16.5, ease(k)), hy = lerp(330, 300, ease(k));
-  const b = DR.brandl(540, hy + 142 * kk, kk, { cake: 1, smile: sm, t: x.t, steam: 0.8, tilt: lerp(0, 3, ease(k)) });
+  const k = clamp(u / x.dur), sm = 1, mv = ease(clamp((x.t - WD("L02", "know")) / 0.3)), kk = lerp(15, 16.5, ease(k)), hy = lerp(330, 300, ease(k));
+  const bo = { cake: 1, t: x.t, steam: 0.8, tilt: lerp(0, 3, ease(k)) }, b = DR.brandl(540, hy + 142 * kk, kk, { ...bo, smile: sm }), b2 = mv > 0 ? DR.brandl(540, hy + 142 * kk, kk, { ...bo, smile: 0.4 }).svg : "";
   // the shade of the porch roof falls across her face just above the nose (soft diagonal edge); at "know" two pale glints show in it
   const ey = hy + 0.8 * 1.14 * kk, edge = hy + 5.2 * kk, gl = ease(clamp((x.t - WD("L02", "know")) / 0.4));
   const shade = `<g filter="url(#dblur)"><path d="M-40,-40 L1120,-40 L1120,${n(edge - 70)} L-40,${n(edge + 40)} Z" fill="#1a1420" opacity="0.985"/></g>`;
   const glints = [-1, 1].map((g) => `<circle cx="${n(540 + g * 4.4 * 1.14 * kk + 6)}" cy="${n(ey)}" r="${n(kk * 0.42)}" fill="#e8e4d2" opacity="${(gl * 0.85).toFixed(3)}"/>`).join("");
-  return { svg: bgBlur + b.svg + shade + glints, faces: [{ x: 540, y: hy + 200, r: 170 }] };
+  return { svg: bgBlur + b.svg + (mv > 0 ? `<g opacity="${mv.toFixed(3)}">${b2}</g>` : "") + shade + glints, faces: [{ x: 540, y: hy + 200, r: 170 }] };
 }, [1500, 1580, 1660]);
 // 4 L03
-shot("4", "L03", () => LN("L03").at, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, lookY: -1, tremble: 0.7, breath: 0.6 + 2.2 * tri(u, 2.4, 0.6), push: lerp(0, 0.5, clamp(u / x.dur)) }), CAP_FACE);
+shot("4", "L03", () => LN("L03").at - 0.12, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, lookY: -1, tremble: 0.7, breath: 0.6 + 2.2 * tri(u, 2.4, 0.6), push: lerp(0, 0.5, clamp(u / x.dur)) }), CAP_FACE);
 // 5 L04 day farmhouse
-shot("5", "L04", () => LN("L04").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.farmhouse(x.t, { cam: { x: 540, y: lerp(1100, 1000, k), z: lerp(1.18, 1.0, k) }, anni: { pillow: 1, mouth: "smile", look: 0.4, lookY: -0.8, x: 330, y: 1840, k: 6.6, breathe: x.t * 0.25 }, oma: { dir: 1, smile: 1, reach: tr([[0, 0], [x.dur * 0.5, 0.6], [x.dur, 0.3]], u) } }); });
+shot("5", "L04", () => LN("L04").at - 0.12, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.farmhouse(x.t, { cam: { x: 540, y: lerp(1100, 1000, k), z: lerp(1.18, 1.0, k) }, anni: { pillow: 1, mouth: "smile", look: 0.4, lookY: -0.8, x: 330, y: 1840, k: 6.6, breathe: x.t * 0.25 }, oma: { dir: 1, smile: 1, wave: tr([[0, 0], [0.5, 1], [x.dur - 0.6, 1], [x.dur, 0.6]], u) } }); });
 // 6 L05 day bedroom, push to the door
-shot("6", "L05", () => LN("L05").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.bedroom(x.t, { night: 0, boxes: 1, cam: { x: lerp(1000, 1510, k), y: lerp(1060, 900, k), z: lerp(0.82, 1.15, k) } }); });
+shot("6", "L05", () => LN("L05").at - 0.12, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.bedroom(x.t, { night: 0, boxes: 1, cam: { x: lerp(1000, 1510, k), y: lerp(1060, 900, k), z: lerp(0.82, 1.15, k) } }); });
 // 7 L05 "strange star"
-shot("7", "L05", () => WD("L05", "strange") - 0.05, DAY, (u, x) => DR.door(x.t, { night: 0, paint: 0, star: 1, look: 0, cam: { x: 540, y: 620, z: lerp(1.05, 1.2, ease(clamp(u / x.dur))) } }));
+shot("7", "L05", () => WD("L05", "strange") - 0.05, DAY, (u, x) => DR.door(x.t, { night: 0, paint: 0, star: 1, look: 0, cam: { x: 540, y: 620, z: lerp(1.05, 1.2, ease(clamp(u / x.dur))) } }), [260, 190]);
 // 8 L06 she paints it over
-shot("8", "L06", () => LN("L06").at, DAY, (u, x) => DR.door(x.t, { night: 0, paint: clamp((x.t - WD("L06", "so")) / Math.max(0.5, LN("L06").end - WD("L06", "so"))), brush: 1, cam: { x: 540, y: 640, z: 1.0 } }));
+shot("8", "L06", () => LN("L06").at - 0.12, DAY, (u, x) => DR.door(x.t, { night: 0, paint: clamp((x.t - WD("L06", "so")) / Math.max(0.5, LN("L06").end - WD("L06", "so"))), brush: 1, cam: { x: 540, y: 640, z: 1.0 } }), [260, 190]);
 // 9 L07 gate
-shot("9", "L07", () => LN("L07").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.gate(x.t, { brandl: { smile: 1, cake: 1, breathe: x.t * 0.25, steam: 0.8 }, anni: { mouth: "smile", look: -0.6 }, cam: { x: 540, y: lerp(1000, 1080, k), z: lerp(1.0, 1.12, k) } }); });
+shot("9", "L07", () => LN("L07").at - 0.12, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.gate(x.t, { brandl: { smile: 1, cake: 1, breathe: x.t * 0.25, steam: 0.8 }, anni: { mouth: "smile", look: -0.6 }, cam: { x: 540, y: lerp(1000, 1080, k), z: lerp(1.0, 1.12, k) } }); });
 // 10 L08 close Brandl
 shot("10", "L08", () => LN("L08").at - 0.05, DAY, (u, x) => { const k = clamp(u / x.dur), ss = ease(clamp((x.t - WD("L08", "sleep")) / 0.5)); return DR.gate(x.t, { brandl: { smile: 1, cake: lerp(0.85, 1, ss), tilt: 4 * ss, breathe: x.t * 0.25, talk: x.ln.who === "B" ? talkAt(x.ln, x.lu) : 0 }, cam: { x: 540, y: 820, z: lerp(2.2, 2.35, k) } }); });
 // 11 L09 night door, the click
 shot("11", "L09", () => LN("L09").at - 0.05, NIGHT, (u, x) => { const tc = WD("L09", "clicked"), ts = WD("L09", "keyhole"); return DR.door(x.t, { night: 1, paint: 1, smoke: clamp((x.t - ts) / Math.max(0.5, x.s.end - ts)) * 0.8, click: pulse(x.t, tc, 0.2), cam: { x: 760, y: 1150, z: 1.25 } }); });
 // 12 L10 half asleep, eyes open at "Not hers"
-shot("12", "L10", () => LN("L10").at - 0.05, NIGHT, (u, x) => { const tn = WD("L10", "not"), r = DR.face(x.t, { eyes: lerp(0.15, 1, ease(clamp((x.t - tn) / 0.15))), shadow: lerp(0, 0.8, clamp((x.t - LN("L10").at) / LN("L10").len)), breath: 0, look: 0.6 }); return { ...r, svg: r.svg + puff(x.t, WD("L10", "breath") - 0.1) }; }, CAP_FACE);
+shot("12", "L10", () => LN("L10").at - 0.05, NIGHT, (u, x) => { const tn = WD("L10", "not"), r = DR.face(x.t, { eyes: lerp(0.15, 1, ease(clamp((x.t - tn) / 0.15))), shadow: lerp(0, 0.8, clamp((x.t - LN("L10").at) / LN("L10").len)), breath: 0, look: 0.9, lookY: -0.25 }); return { ...r, svg: r.svg + puff(x.t, WD("L10", "breath") - 0.1) }; }, CAP_FACE);
 // 13 L11 "Then the weight."
 shot("13", "L11", () => LN("L11").at - 0.05, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: 0.2, strand: 1, sink: ease(clamp(u / Math.max(0.5, x.dur))), hands: clamp(u / 0.6), hair: 0.8, flex: lerp(0.3, 0.6, k) }); }, CAP_CHEST);
 // 14 L11 "She couldn't move..."
-shot("14", "L11", () => WD("L11", "she") - 0.05, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.face(x.t, { eyes: 1, tremble: 1, tear: k, hairOn: 0.4, push: lerp(0, 0.4, k) }); }, CAP_FACE);
+shot("14", "L11", () => WD("L11", "she") - 0.05, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.face(x.t, { eyes: 1, tremble: 1, tear: k, hairOn: 0.85, push: lerp(0, 0.4, k) }); }, CAP_FACE);
 // 15 L12 breakfast
-shot("15", "L12", () => LN("L12").at, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.kitchen(x.t, { oma: { stern: 0.5, look: 0.9 * ease(clamp((u - x.dur + 0.7) / 0.4)) }, anni: { worry: 1, mouth: "worry", look: -0.3, lookY: 0.6 }, steam: 1, cam: { x: 540, y: lerp(1150, 1200, k), z: lerp(0.95, 1.05, k) } }); });
+shot("15", "L12", () => LN("L12").at - 0.12, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.kitchen(x.t, { oma: { cup: 1, stern: 0.5, look: 0.9 * ease(clamp((u - x.dur + 0.7) / 0.4)) }, anni: { worry: 1, mouth: "worry", look: -0.3, lookY: 0.6 }, steam: 1, cam: { x: 540, y: lerp(1150, 1200, k), z: lerp(0.95, 1.05, k) } }); });
 // 16 L12 "Grandma just looked at the door."
 shot("16", "L12", () => WD("L12", "grandma") - 0.05, DAY, (u, x) => DR.door(x.t, { night: 0, paint: 1, look: clamp(u / Math.max(0.5, x.dur - 0.2)), cam: { x: 540, y: 640, z: 1.05 } }));
 // 17 L13 close Grandma
-shot("17", "L13", () => LN("L13").at, DAY, (u, x) => DR.kitchen(x.t, { oma: { stern: 0.8, look: 0.5, talk: x.ln.who === "G" ? talkAt(x.ln, x.lu) : 0 }, cam: { x: 300, y: 940, z: lerp(2.3, 2.45, clamp(u / x.dur)) } }));
+shot("17", "L13", () => LN("L13").at - 0.12, DAY, (u, x) => DR.kitchen(x.t, { oma: { cup: 1, stern: 0.8, look: 0.5, talk: x.ln.who === "G" && talkAt(x.ln, x.lu) > 0.12 ? talkAt(x.ln, x.lu) : 0 }, cam: { x: 300, y: 940, z: lerp(2.3, 2.45, clamp(u / x.dur)) } }));
 // 18 L14 two-shot, the reach
-shot("18", "L14", () => LN("L14").at, DAY, (u, x) => { const k = clamp(u / x.dur); return DR.kitchen(x.t, { oma: { reach: ease(k), talk: x.ln.who === "G" ? talkAt(x.ln, x.lu) : 0, stern: 0.6 }, anni: { worry: 1, mouth: "worry", look: -0.5 }, cam: { x: 560, y: 1050, z: lerp(1.35, 1.45, k) } }); });
+shot("18", "L14", () => LN("L14").at - 0.12, DAY, (u, x) => { const k = clamp(u / x.dur); return DR.kitchen(x.t, { oma: { reach: ease(k), talk: x.ln.who === "G" ? talkAt(x.ln, x.lu) : 0, stern: 0.6 }, anni: { worry: 1, mouth: "worry", look: -0.5 }, cam: { x: 560, y: 1050, z: lerp(1.35, 1.45, k) } }); });
 // 19 L15 the front door, empty
 // 18b L14 "Say you'll lend her something." insert: Grandma's hand settles over Anni's on the cloth
-shot("18b", "L14", () => WD("L14", "say") - 0.05, DAY, (u, x) => DR.handsInsert(x.t, { cover: clamp(u / 1.0) }));
-shot("19", "L15", () => LN("L15").at, DAY, (u, x) => DR.frontDoor(x.t, { knock: 0, open: 0, cam: { x: 540, y: 1100, z: lerp(1.0, 1.12, clamp(u / x.dur)) } }));
+shot("18b", "L14", () => WD("L14", "say") - 0.05, DAY, (u, x) => DR.handsInsert(x.t, { cover: clamp(u / 1.0) }), [1600, 1680]);
+shot("19", "L15", () => LN("L15").at - 0.12, DAY, (u, x) => DR.frontDoor(x.t, { knock: 0, open: 0, cam: { x: 540, y: 1100, z: lerp(1.0, 1.12, clamp(u / x.dur)) } }));
 // 20 L16 second night
 shot("20", "L16", () => LN("L16").at - 0.12, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.chest(x.t, { push: lerp(0.3, 0.5, k), strand: 0.6, sink: 1, hands: 1, hair: 1, eyes: 0, shut: 1, tear: 0, flex: 0.375 + 0.075 * Math.sin(Math.PI * 2 * 0.6 * x.t) }); }, CAP_CHEST);
 // 21 L16 "And this time, Anni opened her eyes."
-shot("21", "L16", () => WD("L16", "and") - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: ease(clamp((x.t - WD("L16", "opened")) / 0.12)), shadow: 0.6, hairOn: 0.3, push: lerp(0, 0.3, clamp(u / x.dur)) }), CAP_FACE);
+shot("21", "L16", () => WD("L16", "and") - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: ease(clamp((x.t - WD("L16", "opened")) / 0.12)), shadow: 0.6, hairOn: 0.6, look: 0, lookY: -1, push: lerp(0, 0.3, clamp(u / x.dur)) }), CAP_FACE);
 // 22 L17
-shot("22", "L17", () => LN("L17").at, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.eyesAbove(x.t, { near: lerp(0.6, 0.95, k), push: lerp(0.2, 0.5, k) }); }, [250, 320, 180]);
+shot("22", "L17", () => LN("L17").at - 0.12, NIGHT, (u, x) => { const k = clamp(u / x.dur); return DR.eyesAbove(x.t, { near: lerp(0.6, 0.95, k), push: lerp(0.2, 0.5, k) }); }, [250, 320, 180]);
 // 23 L18 hair on her face, tight on the lips
-shot("23", "L18", () => LN("L18").at, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, hairOn: 0.9, tremble: 1, push: lerp(0.6, 0.8, clamp(u / x.dur)) }), CAP_FACE);
+shot("23", "L18", () => WD("L17", "face") - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, hairOn: 0.9, tremble: 1, push: lerp(0.6, 0.8, clamp(u / x.dur)) }), CAP_FACE);
 // 24 L19 Anni's whisper
 shot("24", "L19", () => LN("L19").at - 0.05, NIGHT, (u, x) => DR.face(x.t, { eyes: 1, whisper: x.ln.who === "A" ? clamp(talkAt(x.ln, x.lu) * 2.5) : 0, hairOn: 0.9, breath: 0.8, push: 0.8 }), CAP_FACE);
 // 25 after L19: one slow blink
@@ -146,11 +146,11 @@ shot("27", "L21", () => LN("L21").at - 0.05, DAY, (u, x) => { const kn = Math.ma
 // 28 L22 the door opens on her
 shot("28", "L22", () => LN("L22").at - 0.05, DAY, (u, x) => { const k = ease(clamp(u / x.dur)); return DR.frontDoor(x.t, { open: ease(clamp((x.t - LN("L22").at) / 0.8)), brandl: { cake: 1, hair: "loose", pale: 0.7, stare: 1, smile: 0.2 }, cam: { x: 540, y: 1000, z: lerp(1.08, 1.25, k) } }); });
 // 29 L23 close Brandl
-shot("29", "L23", () => LN("L23").at - 0.05, DAY, (u, x) => DR.frontDoor(x.t, { open: 1, brandl: { hair: "loose", pale: 0.8, stare: 1, cake: 1, tilt: -4, talk: x.ln.who === "B" ? Math.max(talkAt(x.ln, x.lu), x.t < LN("L23").end - 0.05 ? 0.15 : 0) : 0 }, cam: { x: 540, y: 820, z: lerp(2.6, 2.8, clamp(u / x.dur)) } }));
+shot("29", "L23", () => LN("L23").at - 0.05, DAY, (u, x) => DR.frontDoor(x.t, { open: 1, brandl: { hair: "loose", pale: 0.8, stare: 1, cake: 1, tilt: -4, talk: x.ln.who === "B" ? Math.max(talkAt(x.ln, x.lu), x.t < LN("L23").end ? 0.3 : 0) : 0 }, cam: { x: 540, y: 820, z: lerp(2.6, 2.8, clamp(u / x.dur)) } }));
 // 30 L24 today, ceiling
 shot("30", "L24", () => LN("L24").at - 0.12, NIGHT, (u, x) => DR.modern(x.t, { view: "ceiling", dawn: 0.15, push: lerp(0, 0.5, clamp(u / x.dur)) }));
 // 31 L25 today, door
-shot("31", "L25", () => LN("L25").at, DAY, (u, x) => DR.modern(x.t, { view: "door", dawn: 0.75, knock: pulse(x.t, KNOCK1()), feet: 1, push: lerp(0, 0.4, clamp(u / x.dur)) }));
+shot("31", "L25", () => LN("L25").at - 0.12, DAY, (u, x) => DR.modern(x.t, { view: "door", dawn: 0.75, knock: pulse(x.t, KNOCK1()), feet: 1, push: lerp(0, 0.4, clamp(u / x.dur)) }));
 
 // ---------------------------------------------------------------- timeline
 for (const s of SHOTS) { const ln = LINE[s.line]; s.at = Math.max(0, Math.min(s.off(), 1e9)); if (s.id !== "25" && s.at < ln.at - 0.12) s.at = ln.at - 0.12; }
