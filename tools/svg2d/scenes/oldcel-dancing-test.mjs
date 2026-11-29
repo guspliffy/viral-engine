@@ -358,38 +358,86 @@ function camAt(t, wp = 0) {
   const C = L(a[1], b[1]), T = L(a[2], b[2]), sw = 0.02; C[0] += sw * Math.sin(t * 1.7); C[1] += sw * Math.sin(t * 2.3 + 1);
   const K = mkCam(C, T); if (wp) K.C = vadd(K.C, K.f, wp); return K;
 }
+// ---- houses as closed volumes (round 4): front + side walls, jettied upper floors, a gable roof prism with overhang and
+// undersides, a chimney, recessed windows and doors with reveals and sills. Every face gets one flat tone from the way it
+// faces the fixed sun; faces turned away from the camera are culled; faces are drawn in a fixed order per house and houses
+// far to near, so the draw order cannot flicker. Front = the plane through O along U; Nq points into the square.
+const LD = [0.42, 0, 0.26], SUN = vnorm([-LD[0], 1, -LD[2]]);   // LD: where the shadow of a point 1 m up lands
+const tone = (c, nr) => { const d = vdot(nr, SUN); return d > 0.6 ? mix(c, "#fff3dc", 0.25) : d > 0.22 ? c : d > -0.3 ? shade(c, 0.4) : shade(c, 0.62); };
+const cen = (P) => { const c = [0, 0, 0]; for (const q of P) { c[0] += q[0] / P.length; c[1] += q[1] / P.length; c[2] += q[2] / P.length; } return c; };
 const HOUSES = [
-  ...[[-8.5, 4.4, 13, 7.6, PAL.rust, PAL.lit], [-4.1, 4.2, 13.6, 9.2, PAL.blueD, PAL.cream], [0.1, 4.4, 13, 7.2, PAL.rust, PAL.cream], [4.5, 4.0, 13.6, 8.6, PAL.blueD, PAL.lit]].map(([x, w, z, h, roof, wall], i) => ({ O: [x, 0, z], U: [1, 0, 0], w, h, roof, wall, seed: 2000 + i * 50 })),
-  ...[[-10, 5, 7.4, PAL.rust, PAL.lit], [-5, 5, 8.8, PAL.blueD, PAL.cream], [0, 5, 7.0, PAL.rust, PAL.lit], [5, 4.5, 8.4, PAL.blueD, PAL.cream], [9.5, 3.5, 7.4, PAL.rust, PAL.lit]].map(([z, w, h, roof, wall], i) => ({ O: [-8.5, 0, z], U: [0, 0, 1], w, h, roof, wall, sh: true, seed: 2300 + i * 50 })),
-  ...[[-10, 6, 8.2, PAL.blueD, PAL.cream], [-4, 6, 7.2, PAL.rust, PAL.lit], [2, 5.5, 8.0, PAL.rust, PAL.cream, 1], [7.5, 5.5, 7.4, PAL.blueD, PAL.lit]].map(([z, w, h, roof, wall, bakery], i) => ({ O: [8.5, 0, z], U: [0, 0, 1], w, h, roof, wall, bakery, seed: 2600 + i * 50 })),
+  ...[[-8.5, 4.3, 13, 7.6, PAL.rust, PAL.lit, 0.4, 1], [-4.2, 4.2, 13.6, 9.2, PAL.blueD, PAL.cream, 0.5], [0, 4.0, 13, 7.2, PAL.rust, PAL.cream, 0.35], [5.2, 3.3, 13.4, 8.6, PAL.blueD, PAL.lit, 0.45], [1.0, 7, 21, 8.4, PAL.rust, PAL.lit, 0.4]].map(([x, w, z, h, roof, wall, jet, wsh], i) => ({ O: [x, 0, z], U: [1, 0, 0], Nq: [0, 0, -1], w, h, roof, wall, jet, wsh, seed: 2000 + i * 50 })),
+  ...[[-10, 5, 7.4, PAL.rust, PAL.lit, 0, 0.4], [-5, 5, 8.8, PAL.blueD, PAL.cream, -0.5, 0.5], [0, 5, 7.0, PAL.rust, PAL.lit, 0, 0.35], [5, 4.5, 8.4, PAL.blueD, PAL.cream, -0.4, 0.5], [9.5, 3.5, 7.4, PAL.rust, PAL.lit, 0, 0.4]].map(([z, w, h, roof, wall, off, jet], i) => ({ O: [-8.5 + off, 0, z], U: [0, 0, 1], Nq: [1, 0, 0], w, h, roof, wall, jet, seed: 2300 + i * 50 })),
+  ...[[-10, 6, 8.2, PAL.blueD, PAL.cream, 0, 0.45], [-4, 6, 7.2, PAL.rust, PAL.lit, 0.5, 0.4], [2, 5.5, 8.0, PAL.rust, PAL.cream, 0, 0, 1], [7.5, 5.5, 7.4, PAL.blueD, PAL.lit, 0, 0.45]].map(([z, w, h, roof, wall, off, jet, bakery], i) => ({ O: [8.5 + off, 0, z], U: [0, 0, 1], Nq: [-1, 0, 0], w, h, roof, wall, jet, bakery, seed: 2600 + i * 50 })),
 ];
-function house3(K, Hs, t) {
-  const { O, U, w, h, seed, sh = false, roof, wall, bakery } = Hs, pt = (u, v) => [O[0] + U[0] * u, v, O[2] + U[2] * u], Q = (u0, v0, u1, v1) => [pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)];
-  const wallS = P3(K, Q(0, 0, w, h)), roofS = P3(K, [pt(-0.3, h), pt(w / 2, h + w * 0.72), pt(w + 0.3, h)]);
-  if (!(wallS && onScr(wallS)) && !(roofS && onScr(roofS))) return "";
-  const cc = toCam(K, pt(w / 2, h / 2)), fd = clamp((Math.hypot(cc[0], cc[1], cc[2]) - 10) / 45) * 0.55, C = (c) => mix(sh ? shade(c, 0.5) : c, HAZE, fd), WD = C(PAL.wood);
-  const FI = (wp, fill, sd, lw = 3.2) => { const p = P3(K, wp); return p ? poly(p, fill, { seed: sd, w: lw, over: 2 }) : ""; };
+const hGeo = (Hs) => { const { O, U, Nq, w, h, jet } = Hs, Dp = 6, rh = w * 0.62, f = jet + 0.4; return { Dp, rh, f, fh: h / 3, X: (u, v, d = 0) => [O[0] + U[0] * u + Nq[0] * d, v, O[2] + U[2] * u + Nq[2] * d] }; };
+function hull(pts) { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of p.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function houseShadows(K) {   // every house's cast shadow on the ground, as one multiplied shape (gable peaks give the hard diagonal edges)
+  let d = "";
+  for (const Hs of HOUSES) { const { X, Dp, rh, f } = hGeo(Hs), { w, h } = Hs, P = [X(0, 0, f), X(w, 0, f), X(0, 0, -Dp), X(w, 0, -Dp)]; for (const q of [X(-0.3, h, f), X(w + 0.3, h, f), X(-0.3, h, -Dp), X(w + 0.3, h, -Dp), X(w / 2, h + rh, f), X(w / 2, h + rh, -Dp)]) P.push([q[0] + LD[0] * q[1], 0, q[2] + LD[2] * q[1]]); const sp = P3(K, hull(P.map((q) => [q[0], q[2]])).map((q) => [q[0], 0, q[1]])); if (sp) d += pth(sp) + "Z"; }
+  return d ? `<path d="${d}" fill="${PAL.shadow}" style="mix-blend-mode:multiply"/>` : "";
+}
+function house4(K, Hs, t) {
+  const { O, U, Nq, w, h, seed, roof, wall, bakery, jet, wsh } = Hs, { X, Dp, rh, f, fh } = hGeo(Hs), kk = rh / (w / 2), so = 0.3, Hc = X(w / 2, h / 2, -Dp / 2);
+  if ([X(0, 0, f), X(w, 0, f), X(0, h + rh, f), X(w, h + rh, f), X(0, 0, -Dp), X(w, 0, -Dp), X(w / 2, h + rh, -Dp)].every((q) => toCam(K, q)[2] < NEAR)) return "";
+  const cc = toCam(K, Hc), fd = clamp((Math.hypot(cc[0], cc[1], cc[2]) - 12) / 45) * 0.55, col = (c, nr) => mix(tone(c, nr), HAZE, fd);
+  const vis = (nr, P) => vdot(nr, vsub(K.C, cen(P))) > 0, nOut = (P) => { let nr = vnorm(vcross(vsub(P[1], P[0]), vsub(P[2], P[0]))); if (vdot(nr, vsub(cen(P), Hc)) < 0) nr = [-nr[0], -nr[1], -nr[2]]; return nr; };
+  const face = (P, c, sd, nr, lw = 3.6) => { nr = nr || nOut(P); if (!vis(nr, P)) return ""; const q = P3(K, P); return q && onScr(q, 200) ? poly(q, col(c, nr), { seed: sd, w: lw, over: 2 }) : ""; };
+  const Qd = (u0, v0, u1, v1, d) => [X(u0, v0, d), X(u1, v0, d), X(u1, v1, d), X(u0, v1, d)], nU = [-U[0], 0, -U[2]];
   const LN = (a, b, sd, o = {}) => { const l = L3(K, a, b); return l ? ink([l[0], [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2], l[1]], { seed: sd, taper: 0.1, w: 3, ...o }) : ""; };
-  const beam = (q, sd, vert) => fillP(P3(K, q), WD) + (vert ? LN(q[0], q[3], sd) + LN(q[1], q[2], sd + 1) : LN(q[0], q[1], sd) + LN(q[3], q[2], sd + 1));
+  const WD = col(PAL.wood, Nq), beam = (q, sd, vert) => fillP(P3(K, q), WD) + (vert ? LN(q[0], q[3], sd) + LN(q[1], q[2], sd + 1) : LN(q[0], q[1], sd) + LN(q[3], q[2], sd + 1));
+  const FI = (wp, fill, sd, lw = 3.2) => { const q = P3(K, wp); return q ? poly(q, fill, { seed: sd, w: lw, over: 2 }) : ""; };
   let tk = ""; const TK = (a, b) => { const l = L3(K, a, b); if (!l) return; const dx = l[1][0] - l[0][0], dy = l[1][1] - l[0][1], m = Math.hypot(dx, dy) || 1, px = -dy / m * 1.3, py = dx / m * 1.3; tk += `M${n(l[0][0])},${n(l[0][1])}L${n((l[0][0] + l[1][0]) / 2 + px)},${n((l[0][1] + l[1][1]) / 2 + py)}L${n(l[1][0])},${n(l[1][1])}L${n((l[0][0] + l[1][0]) / 2 - px)},${n((l[0][1] + l[1][1]) / 2 - py)}Z`; };
-  const r = rng(seed), fh = h / 3; let s = "";
-  if (roofS) { s += poly(roofS, C(roof), { seed, w: 3.8, over: 2 }); for (let j = 1; j < 6; j++) { const u = j / 6, yy = h + w * 0.72 * (1 - u), hw = (w / 2) * u; for (let x = w / 2 - hw + 0.2; x < w / 2 + hw - 0.1; x += 0.42) TK(pt(x, yy), pt(x + 0.03, yy - 0.2)); } s += FI(Q(w / 2 - 0.35, h + w * 0.2, w / 2 + 0.35, h + w * 0.2 + 0.8), C(PAL.blueD), seed + 1, 2.6); }
-  if (wallS) s += poly(wallS, C(wall), { seed: seed + 2, w: 3.8, over: 2 });
-  for (let f = 0; f < 3; f++) {
-    const y0 = f * fh, y1 = y0 + fh;
-    if (f === 0) {
-      for (let row = 1; row < 4; row++) { const yy = row * 0.5; let x = 0.2 + r() * 0.5; while (x < w - 0.6) { const l = 0.5 + r() * 1.1, e = Math.min(w - 0.2, x + l); if (!(bakery && yy > 0.9 && e > 0.9 && x < w - 0.9)) s += LN(pt(x, yy), pt(e, yy), seed + row * 20 + Math.round(x * 10), { col: PAL.red, op: 0.8, w: 2.6, taper: 0.3 }); x = e + 0.2 + r() * 0.6; } }
-      if (!bakery) s += FI(Q(w * 0.38, 0, w * 0.62, fh * 0.74), C(mix(PAL.wood, PAL.shadeTo, 0.35)), seed + 9) + LN(pt(w * 0.5, 0.1), pt(w * 0.5, fh * 0.7), seed + 10, { col: PAL.red, op: 0.8, w: 2.4 });
-    } else if (!(bakery && f === 1)) {
-      for (const u of [0.33, 0.66]) s += beam(Q(w * u - 0.09, y0, w * u + 0.09, y1), seed + 30 + f * 5 + u * 10, true);
-      s += beam([pt(0.2, y0 + 0.12), pt(w * 0.33 - 0.3, y1 - 0.14), pt(w * 0.33 - 0.12, y1 - 0.14), pt(0.38, y0 + 0.12)], seed + 40 + f, true) + beam([pt(w - 0.2, y0 + 0.12), pt(w * 0.66 + 0.3, y1 - 0.14), pt(w * 0.66 + 0.12, y1 - 0.14), pt(w - 0.38, y0 + 0.12)], seed + 45 + f, true);
-      s += FI(Q(w * 0.41, y0 + fh * 0.26, w * 0.59, y0 + fh * 0.74), C(PAL.blueD), seed + 50 + f, 2.8) + LN(pt(w * 0.5, y0 + fh * 0.26), pt(w * 0.5, y0 + fh * 0.74), seed + 55 + f, { col: C(PAL.cream), w: 2.4 }) + LN(pt(w * 0.41, y0 + fh * 0.5), pt(w * 0.59, y0 + fh * 0.5), seed + 56 + f, { col: C(PAL.cream), w: 2.4 });
-    }
-    for (let i = 0; i < 5; i++) { const x = 0.3 + r() * (w - 0.6), y = y0 + 0.2 + r() * (fh - 0.4); TK(pt(x, y), pt(x + 0.12 * (r() - 0.5), y + 0.14)); }
-    if (f) s += beam(Q(-0.1, y0 - 0.11, w + 0.1, y0 + 0.11), seed + 70 + f, false);
+  // opening set back into the wall: glass or door at the back, the reveals that face the camera, a sill that sticks out
+  const recess = (u0, v0, u1, v1, d, rc, fillc, sd, sill) => {
+    let q = fillP(P3(K, Qd(u0, v0, u1, v1, d)), fillc);
+    [[[X(u0, v0, d), X(u0, v1, d), X(u0, v1, d - rc), X(u0, v0, d - rc)], U], [[X(u1, v0, d), X(u1, v1, d), X(u1, v1, d - rc), X(u1, v0, d - rc)], nU], [[X(u0, v1, d), X(u1, v1, d), X(u1, v1, d - rc), X(u0, v1, d - rc)], [0, -1, 0]], [[X(u0, v0, d), X(u1, v0, d), X(u1, v0, d - rc), X(u0, v0, d - rc)], [0, 1, 0]]].forEach(([P, nr], i) => { if (vis(nr, P)) q += fillP(P3(K, P), col(wall, nr)) + LN(P[2], P[3], sd + 3 + i, { w: 2.4 }); });
+    q += FI(Qd(u0, v0, u1, v1, d), "none", sd, 3);
+    if (sill) { const T = [X(u0 - 0.12, v0, d), X(u1 + 0.12, v0, d), X(u1 + 0.12, v0, d + 0.16), X(u0 - 0.12, v0, d + 0.16)]; if (vis([0, 1, 0], T)) q += FI(T, col(PAL.cream, [0, 1, 0]), sd + 8, 2.4); q += FI(Qd(u0 - 0.12, v0 - 0.16, u1 + 0.12, v0, d + 0.16), col(PAL.cream, Nq), sd + 9, 2.4); }
+    return q;
+  };
+  const r = rng(seed); let s = "";
+  // chimney on the ridge, then the roof undersides, then the walls, then the roof tops
+  const cu = w / 2, cd = -Dp * 0.55, c0 = h + rh - 0.6, c1 = h + rh + 1.5, CB = (du, dd) => X(cu + du, 0, cd + dd), ch = [[-0.4, -0.4], [0.4, -0.4], [0.4, 0.4], [-0.4, 0.4]].map(([a, b]) => CB(a, b));
+  for (let i = 0; i < 4; i++) { const a = ch[i], b = ch[(i + 1) % 4], P = [[a[0], c0, a[2]], [b[0], c0, b[2]], [b[0], c1, b[2]], [a[0], c1, a[2]]], ce = cen(P), hc = [(ch[0][0] + ch[2][0]) / 2, ce[1], (ch[0][2] + ch[2][2]) / 2], nr = vnorm(vsub(ce, hc)); s += face(P, mix(wall, PAL.rust, 0.35), seed + 100 + i, nr, 3); }
+  const slope = (sg) => [X(sg < 0 ? -so : w + so, h - so * kk, f), X(w / 2, h + rh, f), X(w / 2, h + rh, -Dp), X(sg < 0 ? -so : w + so, h - so * kk, -Dp)];
+  const slopes = [-1, 1].map((sg) => { const P = slope(sg), nr = nOut(P); return { sg, P, nr, top: vis(nr, P), dist: Math.hypot(...vsub(cen(P), K.C)) }; }).sort((a, b) => b.dist - a.dist);
+  for (const sl of slopes) if (!sl.top) s += face(sl.P, mix(roof, PAL.wood, 0.5), seed + 110 + sl.sg, [-sl.nr[0], -sl.nr[1], -sl.nr[2]], 3.2);
+  for (const u of [0, w]) {   // side walls: L-shaped, so the jetty shows as a step at the corner
+    const P = [X(u, 0, 0), X(u, fh, 0), X(u, fh, jet), X(u, h, jet), X(u, h, -Dp), X(u, 0, -Dp)], nr = u ? U : nU;
+    if (vis(nr, P)) { s += face(P, wall, seed + 120 + u, nr) + LN(X(u, fh, 0), X(u, fh, -Dp), seed + 121 + u) + LN(X(u, 2 * fh, jet), X(u, 2 * fh, -Dp), seed + 122 + u) + FI([X(u, fh + fh * 0.3, -2.2), X(u, fh + fh * 0.3, -3.0), X(u, fh + fh * 0.72, -3.0), X(u, fh + fh * 0.72, -2.2)], col(PAL.blueD, nr), seed + 123 + u, 2.6); for (let i = 0; i < 8; i++) { const d = -0.4 - r() * (Dp - 0.8), y = 0.3 + r() * (h - 0.6); TK(X(u, y, d), X(u, y + 0.14, d + 0.05)); } }
   }
-  s += beam(Q(0, 0, 0.17, h), seed + 80, true) + beam(Q(w - 0.17, 0, w, h), seed + 82, true) + (tk ? `<path d="${tk}" fill="${PAL.red}" opacity="0.8"/>` : "");
-  if (bakery) {   // the shop window: a lit back wall with shelves inside, the baker behind the sill, a pretzel sign outside
+  const frontVis = vis(Nq, [X(w / 2, h / 2, jet)]);
+  if (frontVis) {
+    // ground floor: stone, a recessed door, the shadow of the jetty across the top
+    s += face(Qd(0, 0, w, fh, 0), wall, seed + 2, Nq, 3.8);
+    for (let row = 1; row < 4; row++) { const yy = row * 0.5; let x = 0.2 + r() * 0.5; while (x < w - 0.6) { const l = 0.5 + r() * 1.1, e = Math.min(w - 0.2, x + l); if (!(bakery && yy > 0.9 && e > 0.9 && x < w - 0.9) && !(!bakery && e > w * 0.36 && x < w * 0.64)) s += LN(X(x, yy), X(e, yy), seed + row * 20 + Math.round(x * 10), { col: PAL.red, op: 0.8, w: 2.6, taper: 0.3 }); x = e + 0.2 + r() * 0.6; } }
+    if (!bakery) s += recess(w * 0.38, 0, w * 0.62, fh * 0.76, 0, 0.28, col(mix(PAL.wood, PAL.shadeTo, 0.35), Nq), seed + 9, false) + LN(X(w * 0.5, 0.1, -0.28), X(w * 0.5, fh * 0.7, -0.28), seed + 10, { col: PAL.red, op: 0.8, w: 2.4 });
+    if (jet) { const q = P3(K, Qd(0, fh - 0.45, w, fh, 0)); if (q) s += shadowPoly(q); }
+    if (wsh) { const q1 = P3(K, [X(0, 0), X(3.2, 0), X(3.2 * (1 - fh / 7), fh), X(0, fh)]), q2 = P3(K, [X(0, fh, jet), X(3.2 * (1 - fh / 7), fh, jet), X(0, 7, jet)]); s += (q1 ? shadowPoly(q1) : ""); s += "\u0001" + (q2 ? shadowPoly(q2) : ""); }
+  }
+  if (jet) s += face(Qd(0, fh, w, fh, 0).slice(0, 2).concat([X(w, fh, jet), X(0, fh, jet)]), wall, seed + 130, [0, -1, 0], 3.2);
+  let late = ""; if (s.includes("\u0001")) { const k = s.indexOf("\u0001"); late = s.slice(k + 1); s = s.slice(0, k); const k2 = late.indexOf("</path>"); }   // the wall shadow on the upper storeys goes on after that wall
+  if (frontVis) {
+    s += face([X(0, fh, jet), X(w, fh, jet), X(w, h, jet), X(w / 2, h + rh, jet), X(0, h, jet)], wall, seed + 3, Nq, 3.8);
+    s += recess(w / 2 - 0.35, h + rh * 0.22, w / 2 + 0.35, h + rh * 0.22 + 0.8, jet, 0.18, col(PAL.blueD, Nq), seed + 1, true);
+    for (let fl = 1; fl < 3; fl++) {
+      const y0 = fl * fh, y1 = y0 + fh;
+      if (!(bakery && fl === 1)) {
+        for (const u of [0.33, 0.66]) s += beam(Qd(w * u - 0.09, y0, w * u + 0.09, y1, jet), seed + 30 + fl * 5 + u * 10, true);
+        s += beam([X(0.2, y0 + 0.12, jet), X(w * 0.33 - 0.3, y1 - 0.14, jet), X(w * 0.33 - 0.12, y1 - 0.14, jet), X(0.38, y0 + 0.12, jet)], seed + 40 + fl, true) + beam([X(w - 0.2, y0 + 0.12, jet), X(w * 0.66 + 0.3, y1 - 0.14, jet), X(w * 0.66 + 0.12, y1 - 0.14, jet), X(w - 0.38, y0 + 0.12, jet)], seed + 45 + fl, true);
+        s += recess(w * 0.41, y0 + fh * 0.26, w * 0.59, y0 + fh * 0.74, jet, 0.2, col(PAL.blueD, Nq), seed + 50 + fl * 12, true) + LN(X(w * 0.5, y0 + fh * 0.26, jet - 0.2), X(w * 0.5, y0 + fh * 0.74, jet - 0.2), seed + 55 + fl, { col: PAL.cream, w: 2.4 }) + LN(X(w * 0.41, y0 + fh * 0.5, jet - 0.2), X(w * 0.59, y0 + fh * 0.5, jet - 0.2), seed + 56 + fl, { col: PAL.cream, w: 2.4 });
+      }
+      for (let i = 0; i < 5; i++) { const x = 0.3 + r() * (w - 0.6), y = y0 + 0.2 + r() * (fh - 0.4); TK(X(x, y, jet), X(x + 0.12 * (r() - 0.5), y + 0.14, jet)); }
+      s += beam(Qd(-0.02, y0 - 0.11, w + 0.02, y0 + 0.11, jet), seed + 70 + fl, false);
+    }
+    s += beam(Qd(0, fh, 0.17, h, jet), seed + 80, true) + beam(Qd(w - 0.17, fh, w, h, jet), seed + 82, true);
+    // the eaves throw a band of shade down the gable
+    const e1 = P3(K, [X(0, h, jet), X(w / 2, h + rh, jet), X(w, h, jet), X(w, h - 0.5, jet), X(w / 2, h + rh - 0.62, jet), X(0, h - 0.5, jet)]); if (e1) s += shadowPoly(e1);
+    s += late;
+  }
+  const pt = (u, v) => X(u, v, 0), Q = (u0, v0, u1, v1) => Qd(u0, v0, u1, v1, 0);
+  if (bakery && frontVis) {   // the shop window: a lit back wall with shelves inside, the baker behind the sill, a pretzel sign outside
     const opW = Q(0.9, 0.95, w - 0.9, 2 * fh - 0.2), op = P3(K, opW), ipt = (u, v, d) => [O[0] + d, v, O[2] + u];
     if (op) {
       let inn = fillP(P3(K, [ipt(-2, -0.5, 2.6), ipt(w + 2, -0.5, 2.6), ipt(w + 2, 7, 2.6), ipt(-2, 7, 2.6)]), shade(PAL.lit, 0.3)) + fillP(P3(K, [ipt(-2, -0.5, 2.6), ipt(w + 2, -0.5, 2.6), ipt(w + 2, 1.2, 2.6), ipt(-2, 1.2, 2.6)]), shade(PAL.wood, 0.45));
@@ -403,7 +451,12 @@ function house3(K, Hs, t) {
     const b0 = [O[0], 2 * fh + 0.9, O[2] + 0.5], b1 = [O[0] - 1.3, 2 * fh + 0.9, O[2] + 0.5], bc2 = toCam(K, b1); s += LN(b0, b1, seed + 97, { w: 5, taper: 0.05 });
     if (bc2[2] > 0.5) { const S = scr(bc2), k = F3 / bc2[2] * 0.0042; setInk(clamp(1 / k, 0.3, 5)); s += g(ink(pp(0, 0, 0, 70), { seed: 920, w: 4 }) + tube(pp(-60, 150, -70, 90, -20, 76, 30, 110, 0, 170, -40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 921, w: 3 }) + tube(pp(60, 150, 70, 90, 20, 76, -30, 110, 0, 170, 40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 922, w: 3 }), { x: S[0], y: S[1], sx: k, r: 9 * Math.sin(t * 3.1) }); setInk(1); }
   }
-  return s;
+
+  for (const sl of slopes) if (sl.top) {
+    s += face(sl.P, roof, seed + sl.sg, sl.nr, 3.8);
+    for (let j = 1; j < 5; j++) { const a = j / 5, u = sl.sg < 0 ? lerp(-so, w / 2, a) : lerp(w + so, w / 2, a), v = lerp(h - so * kk, h + rh, a), du = sl.sg < 0 ? 0.1 : -0.1; for (let d = f - 0.3; d > -Dp + 0.2; d -= 0.6) TK(X(u, v, d), X(u + du, v + 0.1 * kk, d - 0.04)); }
+  }
+  return s + (tk ? `<path d="${tk}" fill="${PAL.red}" opacity="0.8"/>` : "");
 }
 function ground3(K) {
   const tones = [PAL.lit, "#f1c398", PAL.litH, "#eebb92"], D = ["", "", "", ""], cs = 0.3; let big = "";
@@ -416,14 +469,14 @@ function ground3(K) {
       const sx = 540 + F3 * c[0] / c[2], sy = 960 - F3 * c[1] / c[2]; if (sx < -size || sx > W + size || sy < -size || sy > H + size) continue;
       const gp = cs * 0.07, q = [[x0 + gp, 0, z0 + gp], [x0 + cs - gp, 0, z0 + gp], [x0 + cs - gp, 0, z0 + cs - gp], [x0 + gp, 0, z0 + cs - gp]].map((p) => toCam(K, p)); if (q.some((p) => p[2] < NEAR)) continue;
       const p = q.map(scr), tn = Math.floor(h2(i, j) * 4);
-      if (size > 42) {
+      if (size > 28) {
         const e = []; for (let a = 0; a < 4; a++) { const A = p[a], B = p[(a + 1) % 4]; e.push([lerp(A[0], B[0], 0.2), lerp(A[1], B[1], 0.2)], [lerp(A[0], B[0], 0.8), lerp(A[1], B[1], 0.8)]); }
-        big += shape(e, tones[tn], { seed: 5000 + i * 131 + j, jit: Math.min(7, size * 0.025), w: 2.8, wob: 0.6 });
-        if (h2(i, j, 3) < 0.4) big += fine([[lerp(p[3][0], p[2][0], 0.2), lerp(p[3][1], p[0][1], 0.72)], [lerp(p[3][0], p[2][0], 0.45), lerp(p[3][1], p[0][1], 0.8)]], { seed: 6000 + i * 131 + j, w: 2.2 });
+        big += shape(e, tones[tn], { seed: 5000 + i * 131 + j, jit: Math.min(7, size * 0.025), w: 2.8, wob: 0.6, op: n(clamp((size - 28) / 16)) });   // the ink fades out with distance
+        if (size > 44 && h2(i, j, 3) < 0.4) big += fine([[lerp(p[3][0], p[2][0], 0.2), lerp(p[3][1], p[0][1], 0.72)], [lerp(p[3][0], p[2][0], 0.45), lerp(p[3][1], p[0][1], 0.8)]], { seed: 6000 + i * 131 + j, w: 2.2 });
       } else D[tn] += pth(p) + "Z";
     }
   }
-  return s + D.map((d, i) => (d ? `<path d="${d}" fill="${tones[i]}"/>` : "")).join("") + big + (() => { const q = P3(K, [[-8.5, 0, -12], [-4.9, 0, -12], [-3.7, 0, 13], [-8.5, 0, 13]]); return q ? shadowPoly(q) : ""; })();
+  return s + D.map((d, i) => (d ? `<path d="${d}" fill="${tones[i]}"/>` : "")).join("") + big;
 }
 const CROWD3 = [   // x, z on the ground, then the townie's look
   { x: -3.3, z: -0.4, s: 1.02, seed: 500, col: PAL.rust, bw: 125, hw: 76, jowl: 1.4, hat: "brim", hatCol: PAL.blueD, beard: 1, nose: 1.2, hip: 1.25, sho: 0.9 },
@@ -439,7 +492,7 @@ const CROWD3 = [   // x, z on the ground, then the townie's look
   { x: 6.4, z: 1.5, s: 1.05, seed: 800, col: PAL.blue, bw: 118, bh: 235, hw: 76, jowl: 1.45, hat: "coif", nose: 1.1, mouth: "o", hip: 1.35, sho: 0.85, apron: true },
   { x: -3.0, z: -3.1, s: 1.0, seed: 770, col: PAL.gold, bw: 96, bh: 230, hw: 66, jowl: 1.2, hat: "tall", hatCol: PAL.blue, nose: 1.3, stub: true, ears: true },
 ];
-const LDIR = [0.75, 0, 0.3];   // where a 1 m high point's shadow lands (sun low on the left)
+const LDIR = [0.42, 0, 0.26];   // where a 1 m high point's shadow lands (sun low on the left)
 function scene3(t, wp = 0, o = {}) {
   LIVE = true; const K = o.K || camAt(t, wp);
   let s = `<rect width="${W}" height="${H}" fill="${PAL.sky}"/>`;
@@ -448,7 +501,8 @@ function scene3(t, wp = 0, o = {}) {
   const sp = P3(K, [[-3, 0, 55], [-3, 16, 55], [1, 16, 55], [1, 27, 55], [2.1, 27, 55], [3, 46, 55], [3.9, 27, 55], [5, 27, 55], [5, 20, 55], [11, 20, 55], [11, 0, 55]]);
   if (sp) s += poly(sp, "#a9b8ea", { seed: 200, w: 2.4, col: PAL.red, over: 1 });
   s += ground3(K);
-  HOUSES.map((Hs) => { const c = toCam(K, [Hs.O[0] + Hs.U[0] * Hs.w / 2, 3, Hs.O[2] + Hs.U[2] * Hs.w / 2]); return [Math.hypot(c[0], c[1], c[2]), Hs]; }).sort((a, b) => b[0] - a[0]).forEach(([, Hs]) => { s += house3(K, Hs, t); });
+  s += houseShadows(K);
+  HOUSES.map((Hs) => { const c = toCam(K, [Hs.O[0] + Hs.U[0] * Hs.w / 2 - Hs.Nq[0] * 3, 3, Hs.O[2] + Hs.U[2] * Hs.w / 2 - Hs.Nq[2] * 3]); return [Math.hypot(c[0], c[1], c[2]), Hs]; }).sort((a, b) => b[0] - a[0]).forEach(([, Hs]) => { s += house4(K, Hs, t); });
   // the cards
   const cards = [], dS = scr(toCam(K, [0, 1, 0]));
   if (t < 1.4) cards.push({ pos: [0, 0, 0], mpp: 0.0008, ax: 540, ay: 1420, build: () => legs(t), lead: true, noSh: true });
