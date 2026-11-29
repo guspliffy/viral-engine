@@ -16,6 +16,9 @@ Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands
   A full `tools/svg2d/render.mjs` run does this itself and stops on a FAIL or a scene with no probe(t), unless
   `--force "<reason>"` (Cried Wolf draft 1 had no probe, so captions over faces reached Jonny).
 - A reported glitch is DESCRIBED back first (timestamp, what moves wrong, why), then fixed.
+- A builder's "FIXED" is a claim, not a check: on Sandman (12 of 19) and Baba Yaga (11 of 12 partly) Sol's round 2
+  found most round-1 items still open, though the builder had strips. Each fix report names the strip frame time that
+  shows it, and the director opens those frames before Sol round 2; an item with no frame is "not fixed".
 - Look at a full-size crop of every hero prop (an empty glass passed two reviews at sheet size).
 - Draft 1 already carries the drama, the commentator and the real music: the producer judges the first video, not the
   plan. The peak moment gets body motion + a line + camera shake.
@@ -102,5 +105,8 @@ Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands
 - Renders cost no tokens; every step in a long thread does. Batch edits; keep title, post pack and merge short.
 - A segment's `ins()` insert points must fall before its pre-cut resets, or the reset fires inside the insert.
 - One Sol glitch round costs ~8 min and ~110k tokens (Egypt EP04: FIX 13, then FIX 10). Settle the topic before them.
+- Codex covers on the producer's PC: the PC's git has no GitHub login, so a Remote Control session cannot push them
+  (failed on Tiger, Ghost Month, Baba Yaga). Stop the session, wait until the folder tools are back (~10-25 min), then
+  `device_request_folder_access` on the cover folder and `device_stage_files` the PNGs.
 - Trimming a voice take (shorter pauses, dropped words, a shorter tail): end it at `qa/voicecut.py` `quiet_after()` and run
   `python3 qa/voicecut.py` on every trimmed take. Silence measured at -30 dB cut 4 Pied Piper tails mid-sound.
