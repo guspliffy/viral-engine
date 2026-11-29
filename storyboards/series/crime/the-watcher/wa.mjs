@@ -3,7 +3,7 @@
 // stop, parts(t) -> {pic, cap}, TIMELINE, DUR. Renderer: wa-render.mjs, mix: wa-mix.mjs, one command: wa-make.sh.
 // Builder only: framings, actions and cues come from SHOTS.md; where it was unclear the simplest reading is marked "READ:".
 import { readFileSync, existsSync } from "node:fs";
-import { DEPTH_DEFS, n, lerp, clamp, ink, poly, shape, pp, g, setInk } from "../../../../tools/svg2d/lib/oldcel.mjs";
+import { DEPTH_DEFS, PAL, n, lerp, clamp, ink, poly, shape, pp, g, setInk, tube, hand } from "../../../../tools/svg2d/lib/oldcel.mjs";
 import { mkCam, proj, card, h2 } from "../../../../tools/svg2d/lib/oldcel3d.mjs";
 import * as WA from "../../../../tools/svg2d/lib/crime-watcher.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
@@ -65,7 +65,8 @@ const fgLeaves = (u, o = {}) => {
 // the empty rocking chair: a decaying swing for ~1.2 s from u0
 const rockAt = (u, u0) => { const d = u - u0; return d < 0 || d > 1.2 ? 0 : 0.15 * Math.sin(d * 5) * Math.exp(-d * 1.6); };
 
-const carOut = (q) => { const a = glide(q), z = lerp(9.8, 2.3, Math.min(1, a * 1.6)), x = a > 0.55 ? lerp(-7.15, -24, ease((a - 0.55) / 0.45)) : -7.15, turn = ease((a - 0.5) / 0.2); return { pos: [x, 0.165, z], yaw: lerp(PI / 2, PI, turn) }; };   // READ: out of the drive, then left along the road
+const carOut = (q, y0 = PI / 2) => { const a = glide(q), z = lerp(9.8, 2.3, Math.min(1, a * 1.6)), x = a > 0.55 ? lerp(-7.15, -24, ease((a - 0.55) / 0.45)) : -7.15, turn = ease((a - 0.5) / 0.2); return { pos: [x, 0.165, z], yaw: lerp(y0, y0 < 0 ? -PI : PI, turn) }; };   // READ: out of the drive, then left along the road
+const woodsHand = (curl) => tube(pp(0, 40, 10, 420), [96, 110], "#c9b08a", { seed: 9151, w: 3.6 }) + hand({ skin: PAL.skin, curl, seed: 9150, thumb: 1 });   // READ: a beige cardigan sleeve, so it reads as one of the Woods
 // ---------------------------------------------------------------- shots. fn(c) -> svg body (c.t abs, c.u since shot, c.d shot length, c.p 0..1)
 const SHOTS = [];
 const shot = (id, first, fn, o = {}) => SHOTS.push({ id, first, fn, ...o });
@@ -114,22 +115,22 @@ shot("S7", "L07", (c) => {
 // S8 (L08): inside the mailbox looking out, slow pull back; the envelope in the foreground, Derek's hand reaches in and takes it
 shot("S8", "L08", (c) => {
   const p = c.u / c.d, K = camAB(ST.inBox, cam([-5.4, 1.27, 3.7], [-5.4, 1.2, 1.5], 900), p, c.t), e = glide(p);
-  const arr = ramp(p, 0.1, 0.5), carry = ease(ramp(p, 0.55, 1.0)), ex = 540 + 160 * carry, ey = lerp(1500, 1700, e) - 900 * carry;
-  const env = g(WA.envelope({ side: "front", write: 1, seed: 8800 }), { x: ex, y: ey, sx: 1.05, sy: 1.05, r: -3 + 10 * carry });
-  const hand = g(WA.derekHand({ curl: 0.6 }), { x: lerp(700, ex + 60, ease(arr)), y: lerp(2500, ey + 210, ease(arr)), sx: 1.5, sy: 1.5, r: -12 });   // READ: the forearm comes up through the mailbox mouth, pinches the edge, carries the envelope out
+  const arr = ramp(p, 0.1, 0.5), carry = ease(ramp(p, 0.55, 1.0)), ex = 540 + 160 * carry, ey = lerp(1500, 1700, e) - 900 * carry, hx = 320 + 700 * (1 - ease(arr));
+  const env = g(g(WA.derekHand({ grip: "back" }), { x: hx, y: 0 }) + WA.envelope({ side: "front", write: 1, seed: 8800 }) + g(WA.derekHand({ grip: "front" }), { x: hx, y: 0 }), { x: ex, y: ey, sx: 1.05, sy: 1.05, r: -3 + 10 * carry });   // READ: the grip hand drawn with the envelope's transform (back before, front after); it slides in from the right edge, grips, carries it out
+  const hand = "";
   const warm = `<rect width="1080" height="1920" fill="#e8a060" opacity="${n(0.32 * ramp(p, 0.55, 1))}" style="mix-blend-mode:soft-light"/>`;   // the day turns toward dusk before the S9 cut
   return WA.street3(K, c.t, { day: true, mailboxOpen: 1, reno: true, sign: true }) + env + hand + warm;
 }, { start: () => LINE.L08.at - 0.15 });
 // S9 (L09): dusk, slow push on the house from the kerb; the letter in Derek's hand trembles in the foreground
 shot("S9", "L09", (c) => {
   const p = c.u / c.d, K = camAB(cam([3.2, 1.25, -2.2], [-0.6, 4.4, 13], 950), cam([1.6, 1.4, 1.4], [-0.2, 4.6, 13], 950), p, c.t), tr = 7 * Math.sin(c.t * 19) * (0.5 + 0.5 * Math.sin(c.t * 2.3));
-  const sheet = g(WA.letterSheet({ seed: 8900 }), { x: 560 + tr * 0.4, y: 1500 + tr, sx: 1.05, sy: 1.05, r: 4 + tr * 0.1 }), hand = g(WA.derekHand({ curl: 0.7 }), { x: 780 + tr * 0.4, y: 1720 + tr, sx: 2.0, sy: 2.0, r: -8 });
+  const sheet = g(g(WA.derekHand({ grip: "back" }), { x: 270, y: 120 }) + WA.letterSheet({ seed: 8900 }) + g(WA.derekHand({ grip: "front" }), { x: 270, y: 120 }), { x: 480 + tr * 0.4, y: 1450 + tr, sx: 1.2, sy: 1.2, r: 3 + tr * 0.1 }), hand = "";
   return WA.street3(K, c.t, { mode: "dusk", sign: true }) + sheet + hand;
 });
 // S10 (L10): glide along the wall at 0.4 m, then pass INTO the wall: studs, lath, a dark cavity, an old nail
 shot("S10", "L10", (c) => {
   const p = c.u / c.d, K = camPath([WA.WALLCUT.cams.glide, WA.WALLCUT.cams.hole, WA.WALLCUT.cams.inside], p, c.t);
-  return WA.wallCut3(K, c.t, { dust: 1 });
+  return WA.wallCut3(K, c.t, { dust: 1, rake: ramp(p, 0.62, 1) });
 });
 // S11 (L11): out of the wall into the front bedroom at dusk, turn to the window: the dark porch opposite; the streetlamp flickers on
 shot("S11", "L11", (c) => {
@@ -156,9 +157,9 @@ shot("S14", "L14", (c) => {
 shot("S15", "L15", (c) => {
   const cut = wordT("L15", /^children/, 0) - 0.1;
   if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at), K = camAB(cam([-4.4, 1.7, 2.6], [-5.4, 1.2, 3.9], 1000), cam([-4.9, 1.55, 3.3], [-5.4, 1.1, 3.95], 1000), q, c.t); return WA.street3(K, c.t, { mailboxOpen: 1, mailEnv: true }); }   // a higher angle so the envelope's face + thickness show inside the box
-  const q = (c.t - cut) / (c.end - cut), K = camAB(cam([-2.6, 2.1, -7.3], [-1.0, 1.0, 9], 950), cam([-2.2, 2.15, -6.6], [-0.6, 0.9, 9], 950), q, c.t), e = glide(q);
+  const q = (c.t - cut) / (c.end - cut), K = camAB(cam([-2.6, 2.1, -7.3], [-1.0, 1.0, 9], 950), cam([-2.2, 2.15, -6.6], [-0.6, 0.9, 9], 950), q, c.t), e = glide(q), nk = wordT("L15", /^nicknames/, 0), bend = ramp(c.t, nk - 0.3, nk + 0.5);   // the opening widens on "nicknames"
   const kids = [0, 1, 2].map((i) => ({ pos: [-2.4 + 1.5 * i + 0.5 * Math.sin(c.t * 0.9 + i), 0.16 + (i === 1 ? 0.28 * Math.abs(Math.sin(c.t * 3.2)) : 0), 7.0 + 0.5 * Math.cos(c.t * 0.7 + i)], build: () => WA.kid(i, { walk: (c.t * 1.5 + i * 0.3) % 1 || 0.01, back: i % 2 === 0 }) }));
-  return WA.street3(K, c.t, { day: true, extra: kids }) + fgLeaves(1 - e * 0.5, { side: -1, seed: 9850, n: 3, y0: 800, reach: 200 }) + fgLeaves(e, { side: 1, seed: 9860, y0: 1000, n: 3, reach: 250 }) + g(WA.gloveReach({ light: 0.4 }), { x: lerp(1350, 800, ease(q * 1.6)), y: 1500, sx: 1.3, sy: 1.3, r: 62 });
+  return WA.street3(K, c.t, { day: true, extra: kids }) + fgLeaves(1 - 0.9 * bend, { side: -1, seed: 9850, n: 3, y0: 800, reach: 200 }) + fgLeaves(1 - 0.7 * bend, { side: 1, seed: 9860, y0: 1000, n: 3, reach: 250 }) + g(WA.gloveReach({ light: 0.4, grasp: ramp(q, 0.1, 0.5), branch: true, bend }), { x: lerp(1000, 760, ease(q * 1.6)), y: 1750, sx: 1.4, sy: 1.4, r: 8 });
 }, { start: () => LINE.L15.at - 0.15 });
 // S16 (L16): the basement: descend the stairs into the dark, the bare bulb swinging; on "scream" turn back up: the door far away, a sliver of light
 shot("S16", "L16", (c) => {
@@ -170,7 +171,7 @@ shot("S16", "L16", (c) => {
 // S17 (L17-L18): low behind the family car as it pulls out; the kids' heads in the rear window; the house stays behind, its upstairs windows watch
 shot("S17", "L17", (c) => {
   const p = c.u / c.d, K = p < 0.6 ? camAB(cam([-6.6, 0.8, 13.2], [-7.15, 1.0, 4], 950), cam([-6.0, 1.0, 11.0], [-7.15, 1.1, 4], 950), p / 0.6, c.t) : camAB(cam([-4.0, 1.0, 5.2], [-2.0, 3.6, 12], 950), cam([-2.5, 1.2, 3.8], [0, 5.2, 13], 950), (p - 0.6) / 0.4, c.t);
-  return WA.street3(K, c.t, { day: true, suv: carOut(Math.min(1, p / 0.6)), kidsInCar: true });   // READ: the car clears the drive and the road before the cut to the look back
+  return WA.street3(K, c.t, { day: true, suv: carOut(Math.min(1, p / 0.6), -PI / 2), kidsInCar: true });   // READ: the car clears the drive and the road before the cut to the look back
 });
 // S18 (L19): the kitchen at night, one lamp: slow push from behind Derek at the table into the spread papers
 shot("S18", "L19", (c) => {
@@ -180,7 +181,7 @@ shot("S18", "L19", (c) => {
 // S19 (L20): the Woods' kitchen (warm, faded): glide across the table, the envelope in the same hand by a coffee mug
 shot("S19", "L20", (c) => {
   const p = c.u / c.d, K = camPath([WA.WOODSK.cams.table, cam([0.6, 1.0, 1.2], [-0.1, 0.8, 2.15], 950), cam([0.55, 1.15, 1.1], [-0.1, 0.78, 2.05], 950)], p, c.t);
-  return WA.woodsKitchen3(K, c.t, {});
+  return WA.woodsKitchen3(K, c.t, { summer: true });
 });
 // S20 (L21): a hand carries the S19 letter over the bin, lets go on "threw", it tumbles in; the lid seats = the cut (to the porch POV)
 shot("S20", "L21", (c) => {
@@ -188,9 +189,9 @@ shot("S20", "L21", (c) => {
   const hv = ease(ramp(c.t, c.at, thr - 0.35)), hp = [lerp(0.3, bin[0] + 0.02, hv), lerp(1.0, h, hv), lerp(2.4, bin[2] - 0.02, hv)];
   const drop = ramp(c.t, thr, thr + 0.5), seat = ease(ramp(c.t, c.end - 0.6, c.end - 0.05));
   let ov = "";
-  if (c.t < thr) { const e = card(K, hp, 0.00035, () => WA.envelope({ seed: 8820, light: 0.4, write: 1 }), { r: 20 }), hd = card(K, [hp[0] + 0.05, hp[1] + 0.2, hp[2] - 0.02], 0.0007, () => g(WA.derekHand({ curl: 0.8 }), { r: 195 })); ov = (e ? e.svg : "") + (hd ? hd.svg : ""); }   // READ: the letter is held in the hand (derekHand card) until it lets go
-  else { const hd = card(K, [bin[0] + 0.05, h + 0.2 + 0.5 * ramp(c.t, thr, thr + 0.6), bin[2] - 0.02], 0.0007, () => g(WA.derekHand({ curl: 0.2 }), { r: 195 })); ov = hd ? hd.svg : ""; }
-  return WA.woodsKitchen3(K, c.t, { lid: 0.85 * (1 - seat), letterIn: c.t < thr ? undefined : drop * drop, envelope: false }) + ov + black(ramp(c.t, c.end - 0.1, c.end - 0.01));
+  if (c.t < thr) { const e = card(K, hp, 0.00035, () => WA.envelope({ seed: 8820, light: 0.4, write: 1 }), { r: 20 }), hd = card(K, [hp[0] + 0.05, hp[1] + 0.2, hp[2] - 0.02], 0.0007, () => g(woodsHand(0.8), { r: 195 })); ov = (e ? e.svg : "") + (hd ? hd.svg : ""); }   // READ: the letter is held in the hand (derekHand card) until it lets go
+  else { const hd = card(K, [bin[0] + 0.05, h + 0.2 + 0.5 * ramp(c.t, thr, thr + 0.6), bin[2] - 0.02], 0.0007, () => g(woodsHand(0.2), { r: 195 })); ov = hd ? hd.svg : ""; }
+  return WA.woodsKitchen3(K, c.t, { summer: true, lid: 0.85 * (1 - seat), letterIn: c.t < thr ? undefined : drop * drop, envelope: false }) + ov + black(ramp(c.t, c.end - 0.1, c.end - 0.01));
 });
 // S21 (L22): the porch POV again (as S1): the pen writes on, the house dark, the sale sign still on the lawn
 shot("S21", "L22", (c) => {
@@ -202,14 +203,14 @@ shot("S22", "L23", (c) => {
   const cut = wordT("L23", /^tested/, 0) - 0.2;
   if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at), x = lerp(9, -3, glide(q)); return WA.street3(mkCam([x, 1.4, -1.0], [x - 3, 3.4, -12], 950), c.t, { nbLit: 0.7 }); }
   const q = (c.t - cut) / (c.end - cut);
-  return WA.lab3(camAB(cam([0.1, 1.7, 2.3], [0.1, 1.0, 3.6], 1000), WA.LAB.cams.tray, q, c.t), c.t, { hands: ramp(q, 0.1, 0.8), box: 0 });
+  return WA.lab3(camAB(cam([0.1, 1.7, 2.3], [0.1, 1.0, 3.6], 1000), WA.LAB.cams.tray, q, c.t), c.t, { hands: ramp(q, 0.05, 0.6), handsFrom: "bottom", swab: ramp(q, 0.5, 0.95), box: 0 });
 });
 // S23 (L24): pull back from the light box (DNA bands), then out through the lab window onto a long row of night rooftops: anyone
 shot("S23", "L24", (c) => {
   const cut = wordT("L24", /^matched/, 0) - 0.15;
   if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at); return WA.lab3(camAB(WA.LAB.cams.box, cam([0.8, 1.5, 1.7], [-0.55, 1.5, 3.9], 950), q, c.t), c.t, { box: 1 }); }
   const q = (c.t - cut) / (c.end - cut);
-  return WA.street3(camAB(ST.rooftops, cam([-14, 11.5, -12], [10, 4, 10], 1000), q, c.t), c.t, { nbLit: 0.35, soft: 0 });
+  return WA.street3(camAB(ST.rooftopsRow, cam([-8, 13, 1.5], [18, 5.5, 14], 1000), q, c.t), c.t, { nbLit: 0.35, soft: 0, roofline: true });
 });
 // S24 (L25): low and slow from the kerb: the dark house; the family car drives away, red tail lights
 shot("S24", "L25", (c) => {
@@ -231,7 +232,7 @@ shot("S26", "L27", (c) => {
 // S27 (L28): the police archive: glide along the shelves into darkness; a file box slides onto a shelf among hundreds
 shot("S27", "L28", (c) => {
   const p = c.u / c.d, K = camPath([WA.ARCHIVE.cams.glide, WA.ARCHIVE.cams.lateral, WA.ARCHIVE.cams.slot], p, c.t);
-  return WA.archive3(K, c.t, { slide: ramp(p, 0.25, 0.8) });
+  return WA.archive3(K, c.t, { slide: ramp(p, 0.25, 0.8), slideFrom: 0.22 });
 });
 // S28 (L29): from across the street at night, slow push: the two upstairs front windows are LIT now, curtains closed (pays off L02)
 shot("S28", "L29", (c) => {
