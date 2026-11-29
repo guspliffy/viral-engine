@@ -1,5 +1,5 @@
 {
- "_about": "Legend: La Llorona, 'the baby monitor' (story-v2.md, 29 Nov). Goal 1M+ views; built to the million-view recipe (playbook). Speakers: N narrator = me (19, first person, deep storyteller; the 1M folklore hits use one low male voice, ~2.4 words/s, never silent > 0.7 s), M Mom (40s, Mexican-American, warm, worried), L La Llorona (only a faint sobbing 'Ay... mis hijos' heard through the baby monitor). Refs cleaned per the 29 Nov clean-voices rule (highpass + afftdn + agate). Read at the house tempo x1.15. Ids L32 (=story L10b, Mom's 'She isn't evil') and L33 (=story L14b, the sobbing) are numbered last because read-lines.py needs numeric ids; the list order is the story order.",
+ "_about": "Legend: La Llorona, 'the baby monitor' (story-v2.md, 29 Nov). Goal 1M+ views; built to the million-view recipe (playbook). Speakers: N narrator = me (19, first person, deep storyteller; the 1M folklore hits use one low male voice, ~2.4 words/s, never silent > 0.7 s), M Mom (40s, Mexican-American, warm, worried), L La Llorona (only a faint sobbing 'Ay... mis hijos' heard through the baby monitor). Refs cleaned per the 29 Nov clean-voices rule (highpass + afftdn + agate). Read at the house tempo x1.15. Ids L32 (=story L10b, Mom's 'She isn't evil') and L33 (=story L14b, the sobbing) are numbered last because read-lines.py needs numeric ids; the list order is the story order. v3 (29 Nov 16:48 Berlin, Jonny: 'gets a bit boring after second 10'): setup cut (L04, L06, L07, L11, L13 dropped), window opened by ~20 s, crying by ~27 s, María's story told WHILE the crying plays (after L16), then Mom's rule L17. v4 (29 Nov 16:49 Berlin, Jonny: 'no rehooks and further curiosity gaps... I don't feel the tension'): rehooks L34 foreshadow (~22 s), L35 'It wasn't.' (honest aside after false relief), L36 she turns toward the camera (pairs with the NV head-turn close-up), L37 'Then it stopped.' + L22 'Silence meant she was right there.' (the rule's last step).",
  "say": {
   "L02": "In Mexico, they call her La Yoh-roh-nah. When she sounds far away... she's already in the room.",
   "L08": "Long ago, a woman named Mah-ree-ah loved a man who left her for someone younger.",
@@ -48,14 +48,8 @@
   [
    "L03",
    "N",
-   "Last Christmas, I was home from college. Mom finally trusted me with my baby brother. One night.",
-   "warmer, a little proud, a story begins"
-  ],
-  [
-   "L04",
-   "N",
-   "At the door, she said it three times.",
-   "light, fond"
+   "Last Christmas, Mom left me alone with my baby brother for the first time. At the door, she said:",
+   "warm, a little proud, quick"
   ],
   [
    "L05",
@@ -64,16 +58,46 @@
    "firm, worried, loving"
   ],
   [
-   "L06",
+   "L34",
    "N",
-   "The window faces the wash. A dry flood channel behind our house. When it rains, it's a river.",
-   "matter of fact, a hint of unease on the last words"
+   "I broke one of those rules. That's all it took.",
+   "quiet, ominous, a confession"
   ],
   [
-   "L07",
+   "L12",
    "N",
-   "When I was little, Mom told me why.",
-   "quieter, remembering"
+   "But that night it poured. The wash behind our house turned into a river. And the heater was way too hot. So I opened his window. Just a crack.",
+   "casual, building, a small guilty pause before 'just a crack'"
+  ],
+  [
+   "L14",
+   "N",
+   "At midnight, the monitor crackled. A woman. Crying. Far away.",
+   "slow, each phrase separate, quiet"
+  ],
+  [
+   "L33",
+   "L",
+   "Ay... mis hijos...",
+   "faint weeping, drawn out, far away"
+  ],
+  [
+   "L15",
+   "N",
+   "Just a neighbor's TV.",
+   "a relieved whisper to himself"
+  ],
+  [
+   "L35",
+   "N",
+   "It wasn't.",
+   "flat, cold, short"
+  ],
+  [
+   "L16",
+   "N",
+   "Then I remembered the story Mom told me when I was little.",
+   "the relief draining away"
   ],
   [
    "L08",
@@ -100,48 +124,6 @@
    "soft, tender, a bedtime voice"
   ],
   [
-   "L11",
-   "N",
-   "I thought it was a story to keep kids inside.",
-   "wry, a little smug"
-  ],
-  [
-   "L12",
-   "N",
-   "That night, it rained. And the heater was way too hot. So I opened his window. Just a crack.",
-   "casual, then a small guilty pause before 'just a crack'"
-  ],
-  [
-   "L13",
-   "N",
-   "I put him down at nine, and took the monitor to the couch.",
-   "relaxed"
-  ],
-  [
-   "L14",
-   "N",
-   "At midnight, the monitor crackled. A woman. Crying. Far away.",
-   "slow, each phrase separate, quiet"
-  ],
-  [
-   "L33",
-   "L",
-   "Ay... mis hijos...",
-   "faint weeping, drawn out, far away"
-  ],
-  [
-   "L15",
-   "N",
-   "Just a neighbor's TV.",
-   "a relieved whisper to himself"
-  ],
-  [
-   "L16",
-   "N",
-   "Then I remembered how Mom always ended that story.",
-   "the relief draining away"
-  ],
-  [
    "L17",
    "M",
    "The quieter she cries... the closer she is.",
@@ -160,6 +142,12 @@
    "breathless, very quiet"
   ],
   [
+   "L36",
+   "N",
+   "It bent over his crib. Then it turned its head... toward the camera. Toward me.",
+   "slow, terrified, the last two words a whisper"
+  ],
+  [
    "L20",
    "N",
    "I ran.",
@@ -172,9 +160,15 @@
    "fast, scared"
   ],
   [
+   "L37",
+   "N",
+   "Then it stopped.",
+   "sudden, hushed"
+  ],
+  [
    "L22",
    "N",
-   "Which meant she was closer.",
+   "Silence meant she was right there.",
    "a frightened whisper"
   ],
   [
