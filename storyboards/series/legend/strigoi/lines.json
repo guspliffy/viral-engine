@@ -1,5 +1,5 @@
 {
- "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. Line ids renumbered 1..25 in order (story table ids differ after L04).",
+ "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. STORY v2 after Sol xhigh viral review 29 Nov 22:20 Berlin (SOL-VIRAL.md): front-door logic, bolt mistake, Grandpa greys by the door, wrist grab, Ioana bolts the door, tap from the coffin.",
  "say": {
   "L02": "In Romania, they call her a stree-goy. The dead who come home."
  },
@@ -39,13 +39,13 @@
   [
    "L02",
    "N",
-   "In Romania, they call her a strigoi. The dead who come home.",
+   "In Romania, they call her a strigoi. The dead who come home... to feed on their own family.",
    "hushed, the last words land slowly"
   ],
   [
    "L03",
    "N",
-   "Spill seeds at her door, and she can't come in... until she's counted every single one.",
+   "Spill grain at her door, and she can't come in... until she's counted every single one.",
    "intrigued, revealing a secret"
   ],
   [
@@ -58,7 +58,7 @@
    "L05",
    "G",
    "One... two... three...",
-   "soft lullaby murmur, smiling"
+   "soft lullaby murmur, smiling, slow"
   ],
   [
    "L06",
@@ -69,20 +69,20 @@
   [
    "L07",
    "P",
-   "If she calls you, don't answer. And never let the seeds run out.",
+   "If she calls you, don't answer. And never let the grain run out.",
    "grave, low, certain"
   ],
   [
    "L08",
-   "N",
-   "Midnight. Ioana woke up to a whisper.",
-   "hushed, tension"
+   "S",
+   "...three hundred and six...",
+   "a dry breathy whisper, counting, through a wooden door"
   ],
   [
    "L09",
-   "S",
-   "...three hundred and six...",
-   "a dry breathy whisper, counting, distant"
+   "N",
+   "Midnight. The whisper came from the front door. Grandpa had fallen asleep beside it.",
+   "hushed, tension"
   ],
   [
    "L10",
@@ -105,7 +105,7 @@
   [
    "L13",
    "N",
-   "Under her door... a grey hand.",
+   "Under the door... a grey hand.",
    "a tight whisper"
   ],
   [
@@ -135,14 +135,14 @@
   [
    "L18",
    "N",
-   "The sack was empty. And Grandpa was cold, and wouldn't wake up.",
+   "The sack was empty. And Grandpa had gone grey.",
    "urgent, rising"
   ],
   [
    "L19",
    "N",
-   "The counting got faster.",
-   "tense, fast"
+   "And the bolt... was open.",
+   "a sharp realisation, tense"
   ],
   [
    "L20",
@@ -153,7 +153,7 @@
   [
    "L21",
    "N",
-   "So Ioana grabbed Grandma's bowl... and threw the funeral wheat in her face.",
+   "So Ioana threw the funeral wheat in her face.",
    "fast, fierce, the hero acts"
   ],
   [
@@ -165,19 +165,25 @@
   [
    "L23",
    "N",
-   "When the rooster crowed, she was gone. And Grandpa took a breath.",
-   "relief, warm, breathing out"
+   "Ioana slammed the door, and bolted it.",
+   "fast, firm"
   ],
   [
    "L24",
+   "N",
+   "When the rooster crowed, the counting stopped. And Grandpa took a breath.",
+   "relief, warm, breathing out"
+  ],
+  [
+   "L25",
    "N",
    "That morning, the village opened her grave.",
    "low, a new chill"
   ],
   [
-   "L25",
+   "L26",
    "N",
-   "She was lying face down. With wheat under every fingernail.",
+   "They turned her face down. There was wheat under every fingernail.",
    "slow, the last word lands cold"
   ]
  ]
