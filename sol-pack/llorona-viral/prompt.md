@@ -28,3 +28,6 @@ Hits = low male narrator never silent >0.7 s, a spoken RULE in the first 10-13 s
 8. Short cut (55-60 s): which lines it must keep and which it should drop.
 
 Write your full answer to `answer.md` in this folder (also print it). English.
+
+## Extra question from the producer (answer it as section 9)
+9. The producer says: everyone who finds a video interesting, fascinating or scary enough shares it with friends, regardless of group. So the share lever is INTENSITY: which exact moment in this video makes someone think "you have to see this"? If there isn't one strong enough, design it: the single scariest moment and the single most fascinating idea, with exact shot, timing, sound and line changes that make each one hit as hard as possible on a phone.
