@@ -194,6 +194,15 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   its anchor and pattern in the outline, the ledger row and the delivery. Trial read: the share of 4 s viewers still
   there at 8 s (Studio retention curve); pass = 65 % or more on 2 of 3 trial videos, with finish rate not below the
   series median.
+- **From the hook straight to the name** (Jonny, Baba Yaga, 29 Nov): "the first 3 seconds are good but then I would
+  swipe away, skip right to the 'In Russia' part". A second line between the hook and the threat's name (draft 2's
+  anchor, "Except one question...") lost him; cutting it worked. When the hook already holds the rule, the anchor is
+  pattern B (the name and what it does to you), said right after it. Draft 1's opening was "too absurd, not
+  relatable": the hook names a thing every viewer has done (asking too many questions), on the strongest face we have.
+- **Every strange thing pays off or goes** (Jonny, Baba Yaga: "the story feels a bit random"): ten odd pictures with
+  no spoken cause read as random. Say the motive out loud ("Her stepmother wanted her gone."), link each odd thing to
+  the next with "so" or "but", and cut what nothing depends on (the three riders, 10 s). A question-and-answer
+  exchange between two characters stays at 3 lines or fewer ("the Baba Yaga dialog feels a bit long").
 - **Opening image, sound and line, four rules** (29 Nov, ON TRIAL on the next three new videos; study doc
   https://claude.ai/artifact/FMhH1SAgFAnivf8QoHehk1). They sharpen "The first second" above and replace nothing.
   - **O1 Show 60-80 % of the threat, one wrong thing:** a silhouette, eyes, a hand or a trace, with the face, full
