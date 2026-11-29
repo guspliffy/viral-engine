@@ -33,11 +33,14 @@ export const g = (s, { x = 0, y = 0, r = 0, sx = 1, sy = sx, px = 0, py = 0, ext
 // pose snap: 1 on the first frame, rings down to 0 (use as an overshoot amount)
 export const ring = (dt, k = 10, w = 30) => (dt < 0 ? 0 : Math.exp(-k * dt) * Math.cos(w * dt));
 
+// ink scale: a flat character card drawn at scale k calls setInk(1 / k) first, so its lines keep a constant width on screen
+let INK_K = 1;
+export const setInk = (k) => { INK_K = k; };
 export function smooth(p, closed = false, step = 14) {
   const N = p.length; if (N < 2) return p.slice();
   const out = [], at = (i) => (closed ? p[((i % N) + N) % N] : p[clamp(i, 0, N - 1)]), segs = closed ? N : N - 1;
   for (let i = 0; i < segs; i++) {
-    const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), k = clamp(Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / step), 1, 12);
+    const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), k = clamp(Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / (step * INK_K)), 1, 12);
     for (let j = 0; j < k; j++) {
       const t = j / k, t2 = t * t, t3 = t2 * t, f = (q) => 0.5 * (2 * b[q] + (-a[q] + c[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * t3);
       out.push([f(0), f(1)]);
@@ -59,7 +62,7 @@ export function ink(pts, o = {}) {
     const a = closed ? d[(i - 1 + N) % N] : d[Math.max(0, i - 1)], b = closed ? d[(i + 1) % N] : d[Math.min(N - 1, i + 1)];
     let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
     const u = L[i] / T, e = closed ? 1 : Math.sin(clamp(Math.min(u, 1 - u) / taper) * Math.PI / 2) ** 0.85;
-    const hw = Math.max(0.12, (w / 2) * (closed ? 0.78 + 0.38 * nw(u) : e * (0.86 + press * nw(u)))), off = wob * nb(u) * (closed ? 1 : e);
+    const hw = Math.max(0.12 * INK_K, (w * INK_K / 2) * (closed ? 0.78 + 0.38 * nw(u) : e * (0.86 + press * nw(u)))), off = wob * INK_K * nb(u) * (closed ? 1 : e);
     const cx = d[i][0] - ty * off, cy = d[i][1] + tx * off;
     A.push([cx - ty * hw, cy + tx * hw]); B.push([cx + ty * hw, cy - tx * hw]);
   }
@@ -108,7 +111,7 @@ export function along(axis, u) {
   const d = smooth(axis, false, 12), x = clamp(u) * (d.length - 1), i = Math.min(d.length - 2, Math.floor(x)), f = x - i, a = d[i], b = d[i + 1], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   return { x: lerp(a[0], b[0], f), y: lerp(a[1], b[1], f), tx: (b[0] - a[0]) / m, ty: (b[1] - a[1]) / m };
 }
-const tickPath = (x, y, a, len, w) => { const c = Math.cos(a) * len / 2, s = Math.sin(a) * len / 2, px = -Math.sin(a) * w / 2, py = Math.cos(a) * w / 2; return `M${n(x - c)},${n(y - s)}L${n(x + px)},${n(y + py)}L${n(x + c)},${n(y + s)}L${n(x - px)},${n(y - py)}Z`; };
+const tickPath = (x, y, a, len, w) => { const c = Math.cos(a) * len / 2, s = Math.sin(a) * len / 2, px = -Math.sin(a) * w * INK_K / 2, py = Math.cos(a) * w * INK_K / 2; return `M${n(x - c)},${n(y - s)}L${n(x + px)},${n(y + py)}L${n(x + c)},${n(y + s)}L${n(x - px)},${n(y - py)}Z`; };
 // short ticks scattered in a box (o.inside(x,y) can mask). One path for the lot.
 export function ticks(x, y, w, h, count, o = {}) {
   const { seed = 1, len = 12, ang = 0, angVar = 0.5, col = PAL.red, tw = 2.6, op = 0.8, inside } = o, r = rng(seed * 19 + 7); let d = "";

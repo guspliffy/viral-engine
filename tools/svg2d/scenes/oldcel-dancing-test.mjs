@@ -2,10 +2,11 @@
 // 4 shots joined by 6-frame zoom-whips, no voice, no captions, no lettering. Kit: tools/svg2d/lib/oldcel.mjs.
 //   node tools/svg2d/render.mjs tools/svg2d/scenes/oldcel-dancing-test.mjs out/oldcel-dancing-raw.mp4
 //   node tools/svg2d/oldcel-finish.mjs out/oldcel-dancing-raw.mp4 out/oldcel-dancing-test.mp4     (old-film pass)
-import { PAL, n, lerp, clamp, mix, shade, rng, pp, ell, mirror, g, ring, ink, fine, shape, poly, tube, along, ticks, dots, dashRow, crack, masonry, grain, cobbleField, eye, teeth, hand, glint, shadowPoly, layer, plane, pz, DEPTH_DEFS, haze, castShadow, shaft, motes } from "../lib/oldcel.mjs";
+import { PAL, n, lerp, clamp, mix, shade, rng, pp, ell, mirror, g, ring, ink, fine, shape, poly, tube, along, ticks, dots, dashRow, crack, masonry, grain, cobbleField, eye, teeth, hand, glint, shadowPoly, layer, plane, pz, DEPTH_DEFS, haze, castShadow, shaft, motes, setInk } from "../lib/oldcel.mjs";
 export const W = 1080, H = 1920, FPS = 30, DUR = 10;
 const CUTS = [0, 2.3, 5.0, 7.3, 10];
-const memo = {}, once = (k, f) => (memo[k] ??= f());
+const memo = {}; let LIVE = false;   // LIVE: inside the 3D scene nothing is cached, because the ink scale changes with distance
+const once = (k, f) => (LIVE ? f() : (memo[k] ??= f()));
 const stepAt = (t, per) => { const k = Math.max(0, Math.floor(t / per + 1e-6)); return { k, dt: t - k * per }; };
 const rect = (x, y, w, h) => pp(x, y, x + w, y, x + w, y + h, x, y + h);
 const PI = Math.PI;
@@ -58,7 +59,7 @@ function dancer(k, ov, face = 0, id = "dsk") {
 
 // ================================================================ extras: same line, fewer marks (feet at 0,0)
 function townie(o) {
-  const { seed, bw = 95, bh = 250, col = PAL.blue, hw = 62, hh = 72, jowl = 1.2, hat = "coif", hatCol = PAL.cream, beard = 0, nose = 1, look = 0, mouth = "line", sh = false, arm = 0, armSide = -1, blink = 0, hip = 1, sho = 1, apron = false, neck = 0, stub = false, ears = false } = o;
+  const { seed, bw = 95, bh = 250, col = PAL.blue, hw = 62, hh = 72, jowl = 1.2, hat = "coif", hatCol = PAL.cream, beard = 0, nose = 1, look = 0, mouth = "line", sh = false, arm = 0, armSide = -1, blink = 0, hip = 1, sho = 1, apron = false, neck = 0, stub = false, ears = false, back = false } = o;
   const C = (c) => (sh ? shade(c, 0.5) : c), SK = C(PAL.skin), SKS = sh ? shade(PAL.skinS, 0.55) : PAL.skinS; let s = "";
   s += shape(pp(-bw * 0.5 * sho, -bh, -bw * 0.96 * sho, -bh * 0.82, -bw * 1.05 * (1 + hip) / 2, -bh * 0.3, -bw * 0.9 * hip, 0, bw * 0.9 * hip, 0, bw * 1.05 * (1 + hip) / 2, -bh * 0.3, bw * 0.96 * sho, -bh * 0.82, bw * 0.5 * sho, -bh), C(col), { seed, jit: 4 });
   if (apron) s += shape(pp(-bw * 0.5, -bh * 0.4, bw * 0.5, -bh * 0.4, bw * 0.6 * hip, -6, -bw * 0.6 * hip, -6), C(PAL.cream), { seed: seed + 8, jit: 3, w: 3 });
@@ -87,7 +88,8 @@ function townie(o) {
   if (stub) h += dots(-hw * 0.8, hh * 0.35, hw * 1.6, hh * 0.6, 22, { seed: seed + 21, col: PAL.ink, r0: 1.5 });
   if (ears) h = shape(ell(-hw * 1.05, 0, hw * 0.2, hh * 0.3, 7), SK, { seed: seed + 22, w: 3 }) + shape(ell(hw * 1.05, 0, hw * 0.2, hh * 0.3, 7), SKS, { seed: seed + 23, w: 3 }) + h;
   if (hat === "tall") h += shape(pp(-hw * 0.9, -hh * 0.55, -hw * 0.7, -hh * 1.9, -hw * 0.1, -hh * 2.2, hw * 0.6, -hh * 1.8, hw * 0.9, -hh * 0.55, 0, -hh * 0.75), C(hatCol), { seed: seed + 18, jit: 3, w: 3.4 }) + dashRow(pp(-hw * 0.85, -hh * 0.75, 0, -hh * 0.93, hw * 0.85, -hh * 0.75), { seed: seed + 19, gap: 12, len: 9 });
-  return s + g(h, { x: 0, y: -bh - hh * 0.72 - neck, r: look * 4 });
+  if (back) h += shape(ell(0, hh * 0.12, hw * 1.02, hh * 0.92, 9), hat === "bald" ? SK : C(hat === "brim" || hat === "tall" ? mix(PAL.wood, PAL.ink, 0.4) : hatCol), { seed: seed + 30, jit: 3, w: 3.4 }) + ticks(-hw * 0.7, -hh * 0.4, hw * 1.4, hh * 1.1, 12, { seed: seed + 31, len: 16, ang: PI / 2, angVar: 0.3, col: PAL.ink });
+  return s + g(h, { x: 0, y: -bh - hh * 0.72 - neck, r: back ? 0 : look * 4 });
 }
 
 // ================================================================ SHOT 1: worn shoes, close
@@ -112,16 +114,9 @@ const S1P = [
   [{ x: 410, y: 1215, d: 6 }, { x: 660, y: 880, d: 38 }], [{ x: 400, y: 850, d: 40 }, { x: 670, y: 1225, d: 6 }],
   [{ x: 385, y: 1235, d: -4 }, { x: 760, y: 1010, d: -28 }], [{ x: 320, y: 990, d: -26 }, { x: 690, y: 1215, d: 4 }],
 ];
-function shot1(t, wp = 0) {
+function legs(t) {   // the close rig: stockings, worn shoes, hem. Design px, ground contact at (540, 1420)
   const { k, dt } = stepAt(t, 1 / 6), ov = ring(dt, 12, 34), P = S1P[k % 4], punch = t > 1.2 ? 0.1 * (1 - 0.6 * ring(t - 1.2, 9, 22)) : 0;
-  const c = { x: lerp(480, 600, t / 2.3) + 10 * Math.sin(t * 1.7), y: 1040 + 12 * Math.sin(t * 2.3 + 1), p: pz(1.02 + 0.045 * t + punch) + wp, r: 0.7 * Math.sin(t * 1.3) };
-  const ground = once("s1g", () => `<rect x="-300" y="-300" width="1700" height="2600" fill="${PAL.mortar}"/>` + cobbleField(-240, 1320, -140, 2120, { seed: 11, h0: 62, h1: 190 })
-    + crack(700, 1500, 240, 0.4, { seed: 12 }) + crack(180, 1680, 180, -0.5, { seed: 13 }) + ticks(-200, 400, 1500, 1600, 60, { seed: 14, len: 11, angVar: 1.5 })
-    + shadowPoly(pp(-400, -400, 1500, -400, 1500, 260, -400, 760)));
-  const boot = once("s1b", () => shoe({ col: mix(PAL.blueD, PAL.ink, 0.25), toes: false, seed: 40 }));
-  let bg = "";
-  [[60, 520, -1, 0], [190, 560, 1, 0], [930, 500, -1, 1], [1050, 545, 1, 0]].forEach(([x, y, sx, tap]) => { bg += tube(pp(x, y - 330, x, y - 10), [84, 70], shade(PAL.rust, 0.55), { seed: 41 + x, w: 3 }) + g(boot, { x, y, sx: 0.5 * sx, sy: 0.5, px: -5, py: -70, r: tap ? -sx * 14 * Math.max(0, Math.sin(t * 9)) : 0 }); });
-  let s = plane(ground, c, 1.05) + plane(bg, c, 1.7, { blur: 2 }), fg = "";
+  let fg = "";
   P.forEach((f, i) => {
     const sd = i ? 1 : -1, down = f.y > 1150, y = f.y + (down ? 20 * ov : -44 * ov) + 3 * Math.sin(t * 52 + i), x = f.x + 3 * Math.sin(t * 47 + i * 2), hx = 540 + sd * 100, hy = 330;
     fg += `<ellipse cx="${n(x + sd * 130)}" cy="1428" rx="${down ? 250 : 160}" ry="${down ? 40 : 26}" fill="${PAL.shadow}" style="mix-blend-mode:multiply"/>`;
@@ -140,11 +135,7 @@ function shot1(t, wp = 0) {
     for (const [a, b] of [[300, 240], [420, 400], [540, 500], [650, 640], [760, 830]]) h += ink(pp(a, -200, (a + b) / 2 - 10, 60, b, 330), { seed: 93 + a, w: 4 });
     return h + ticks(180, 300, 720, 90, 16, { seed: 94, len: 14, ang: PI / 2, angVar: 0.4, col: PAL.ink });
   });
-  s += plane(fg, c, 1) + plane(g(hem, { x: 540 + (k % 2 ? 22 : -22) * (1 + 0.5 * ov), y: -260, r: (k % 2 ? 2.4 : -2.4) * (1 + 0.6 * ov), px: 540, py: -260 }), c, 0.9);
-  s += plane(shaft(pp(300, -300, 900, -300, 1500, 2100, 500, 2100), 0.3) + motes(t, 3, 30), c, 0.7, { blur: 2 });
-  // foreground, out of focus: a cart wheel turning at the frame edge
-  const wheel = once("wheel", () => { const a = shade(PAL.wood, 0.45), b = shade(PAL.wood, 0.65); let w = ink(ell(0, 0, 330, 330, 16), { closed: true, w: 64, col: a, seed: 96, wob: 3 }); for (let i = 0; i < 6; i++) w += ink(pp(Math.cos(i * PI / 3) * 40, Math.sin(i * PI / 3) * 40, Math.cos(i * PI / 3) * 310, Math.sin(i * PI / 3) * 310), { w: 34, col: a, seed: 97 + i, taper: 0.02 }); return w + shape(ell(0, 0, 70, 70, 10), b, { seed: 98, w: 5 }); });
-  return s + plane(g(wheel, { x: 1130, y: 1720, r: t * 40 }), c, 0.5, { blur: 8 });
+  return fg + g(hem, { x: 540 + (k % 2 ? 22 : -22) * (1 + 0.5 * ov), y: -260, r: (k % 2 ? 2.4 : -2.4) * (1 + 0.6 * ov), px: 540, py: -260 });
 }
 
 // ================================================================ SHOT 2: the square, wide
@@ -170,59 +161,6 @@ function house(x, w, yTop, yBase, o = {}) {
 }
 const bird = (x, y, s, fl, seed) => ink(pp(x - 26 * s, y - 14 * s * fl, x - 10 * s, y - 4 * s * fl, x, y, x + 10 * s, y - 4 * s * fl, x + 26 * s, y - 14 * s * fl), { seed, w: 3.4 * Math.max(0.8, s), taper: 0.35 });
 function birds(t, y0, seedBase = 0) { let s = ""; for (let i = 0; i < 4; i++) s += bird(((200 + i * 330 + t * (120 + i * 25)) % 1500) - 200, y0 + i * 62 + 24 * Math.sin(t * 2 + i), 0.9 + 0.2 * (i % 2), Math.sin(t * 16 + i * 2), seedBase + 400 + i); return s; }
-const CROWD = [
-  { x: 55, y: 1425, s: 1.02, sh: true, seed: 500, col: PAL.rust, bw: 125, hw: 76, jowl: 1.4, hat: "brim", hatCol: PAL.blueD, beard: 1, nose: 1.2, hip: 1.25, sho: 0.9 },
-  { x: 205, y: 1385, s: 0.95, sh: true, seed: 530, col: PAL.blue, bw: 66, bh: 300, hw: 46, hh: 84, jowl: 0.85, hat: "tall", hatCol: PAL.rust, nose: 1.7, mouth: "o", neck: 26, hip: 0.8, ears: true },
-  { x: 290, y: 1440, s: 0.5, sh: true, seed: 545, col: PAL.gold, bw: 84, bh: 170, hw: 84, hh: 80, jowl: 1.1, hat: "bald", nose: 0.6, mouth: "o", ears: true },
-  { x: 352, y: 1350, s: 0.8, sh: true, seed: 560, col: PAL.cream, bw: 100, bh: 190, hw: 68, jowl: 1.45, hat: "hood", hatCol: PAL.rust, nose: 0.8, hip: 1.5, sho: 0.8, apron: true },
-  { x: 820, y: 1362, s: 0.86, seed: 590, col: PAL.cream, bw: 70, bh: 310, hw: 48, hh: 86, jowl: 0.85, hat: "bald", beard: 2, nose: 1.7, neck: 20, hip: 0.75, stub: true, ears: true },
-  { x: 945, y: 1398, s: 0.97, seed: 620, col: PAL.blue, bw: 135, bh: 215, hw: 80, jowl: 1.5, hat: "brim", hatCol: PAL.rust, nose: 1.1, armSide: -1, hip: 1.1, sho: 1.1, stub: true, apron: true },
-  { x: 1066, y: 1436, s: 1.04, seed: 650, col: PAL.rust, bw: 88, bh: 250, hw: 62, jowl: 1.25, hat: "coif", nose: 1, mouth: "o", hip: 1.45, sho: 0.75 },
-];
-function crowd(t) {
-  let s = "", sh = "";
-  CROWD.forEach((o, i) => {
-    const point = i === 5 ? (t > 1.0 ? 1 + 0.25 * ring(t - 1.0, 9, 28) : 0) : 0, gasp = i === 1 && t > 1.6, bl = Math.abs(((t + i * 0.37) % 1.3) - 1.2) < 0.05 ? 1 : 0;
-    const key = `c${i}-${point > 0 ? "p" : ""}${gasp ? "g" : ""}${bl}-${i === 5 ? n(point * 20) : 0}`;
-    const body = once(key, () => townie({ ...o, look: o.x < 540 ? 1 : -1, arm: point, blink: bl, mouth: i === 5 && point ? "o" : gasp ? "o" : o.mouth, armSide: o.armSide ?? (o.x < 540 ? 1 : -1) }));
-    if (!o.sh) sh += castShadow(body, o.x, o.y, o.s);
-    s += g(body, { x: o.x, y: o.y + (gasp ? -14 * ring(t - 1.6, 9, 26) : 0), sx: o.s, sy: o.s * (1 + 0.012 * Math.sin(t * 3 + i * 1.7)) });
-  });
-  return sh + s;
-}
-function shot2(t, wp = 0) {
-  const c = { x: lerp(455, 635, t / 2.7), y: lerp(1000, 1050, t / 2.7), p: 0.03 + 0.06 * t + wp, r: 0.5 * Math.sin(t * 0.9) };
-  const far = once("s2far", () => {
-    const B = "#9db0e8", B2 = "#b4c3ee"; let s = poly(pp(-300, 1130, -300, 700, -160, 640, -40, 720, 60, 620, 180, 700, 330, 690, 420, 600, 500, 700, 980, 690, 1080, 610, 1200, 700, 1400, 660, 1400, 1130), B2, { line: false });
-    s += poly(pp(520, 1130, 520, 640, 640, 640, 640, 380, 672, 380, 705, 110, 738, 380, 770, 380, 770, 560, 930, 560, 930, 1130), B, { seed: 200, w: 2.6, col: PAL.red });
-    s += shape(ell(850, 700, 46, 46, 10), B2, { seed: 201, w: 2.4, col: PAL.red }) + ticks(540, 400, 380, 700, 40, { seed: 202, len: 20, ang: PI / 2, angVar: 0.05 }) + dashRow(pp(640, 470, 770, 470), { seed: 203, gap: 14, len: 26 }) + dashRow(pp(524, 760, 930, 760), { seed: 204, gap: 22, len: 40 });
-    return s;
-  });
-  const mid = once("s2mid", () => house(-260, 280, 560, 1150, { seed: 210, sh: true }) + house(40, 300, 470, 1140, { seed: 230, sh: true, roof: PAL.blueD, wall: PAL.cream }) + house(1010, 320, 520, 1150, { seed: 250, wall: PAL.cream }) + house(740, 290, 600, 1140, { seed: 270, roof: PAL.blueD }));
-  const ground = once("s2g", () => {
-    let s = `<rect x="-400" y="1128" width="1900" height="1100" fill="${PAL.lit}"/>`;
-    for (let y = 1150, i = 0; y < 1500; y += 16 + i * 5, i++) s += dashRow(pp(-300, y, 540, y + 2, 1380, y), { seed: 280 + i, gap: 34 + i * 5, len: 22 + i * 3, ang: 0, jit: 0.06 }) + ticks(-300, y, 1680, 14, 16, { seed: 290 + i, len: 7 + i, ang: PI / 2, angVar: 0.2 });
-    s += cobbleField(-300, 1400, 1500, 2100, { seed: 21, h0: 50, h1: 96 });
-    // the well
-    s += poly(pp(700, 1160, 840, 1160, 850, 1250, 690, 1250), PAL.litH, { seed: 295, w: 3.4 }) + masonry(696, 1164, 148, 84, { seed: 296, course: 26, cracks: 0 }) + poly(rect(706, 1040, 12, 124), PAL.wood, { seed: 297, w: 2.6 }) + poly(rect(822, 1040, 12, 124), PAL.wood, { seed: 298, w: 2.6 }) + poly(pp(690, 1046, 770, 1000, 850, 1046), PAL.rust, { seed: 299, w: 3 });
-    return s + shadowPoly(pp(-500, 1128, 420, 1128, 330, 1330, 120, 1470, -500, 1640)) + shadowPoly(pp(850, 1250, 690, 1250, 600, 1290, 780, 1300));
-  });
-  const { k, dt } = stepAt(t, 0.2), ov = ring(dt, 11, 30), hop = k % 2 ? 0 : -26;
-  let s = `<rect width="${W}" height="${H}" fill="${PAL.sky}"/>`;
-  for (let i = 0; i < 3; i++) s += g(once("cloud" + i, () => shape(pp(-130, 0, -90, -34, -30, -30, 0, -62, 60, -52, 90, -20, 140, -6, 100, 16, -90, 18), "#eef0f4", { seed: 205 + i, jit: 8, w: 2.6, col: PAL.red, op: 0.7 })), { x: ((180 + i * 420 + t * 14) % 1500) - 200 - (c.x - 540) * 0.15, y: 250 + i * 110, sx: 1 + i * 0.25 });
-  s += plane(birds(t, 300) + far, c, 6, { blur: 2 }) + haze(0.6) + plane(mid, c, 2.3) + haze(0.22) + plane(ground, c, 1.2);
-  const dn = dancer(k, ov, k >> 1);
-  s += plane(castShadow(dn, 540, 1446, 0.84) + g(dn, { x: 540, y: 1440 + hop * (1 - 0.3 * ov), sx: 0.84 }), c, 1.2) + plane(crowd(t), c, 1.08);
-  s += plane(shaft(pp(-200, -200, 500, -200, 1300, 2000, 300, 2000), 0.26) + motes(t, 5, 26), c, 0.8, { blur: 2 });
-  const fgH = once("s2fg", () => {
-    const a = shade(PAL.rust, 0.62), b = shade(PAL.blue, 0.55); let f = shape(pp(-170, 2000, -150, 1760, -60, 1640, 70, 1610, 210, 1650, 290, 1780, 300, 2000), shade(PAL.skin, 0.6), { seed: 700, jit: 5 });
-    f += shape(pp(-260, 1700, -90, 1640, -40, 1500, 180, 1490, 240, 1640, 400, 1700, 70, 1750), a, { seed: 701, jit: 4 }) + ticks(-100, 1760, 380, 160, 22, { seed: 702, len: 16, ang: PI / 2, angVar: 0.3, col: PAL.ink });
-    f += shape(pp(800, 2000, 790, 1790, 850, 1660, 960, 1590, 1090, 1640, 1170, 1780, 1190, 2000), b, { seed: 703, jit: 5 }) + shape(pp(960, 1590, 1000, 1500, 1080, 1520, 1050, 1610), b, { seed: 704 }) + dashRow(pp(830, 1800, 980, 1760, 1150, 1810), { seed: 705, gap: 18, len: 12 }) + dashRow(pp(820, 1880, 980, 1840, 1170, 1890), { seed: 706, gap: 18, len: 12 });
-    return f;
-  });
-  return s + plane(g(fgH, { y: 8 * Math.sin(t * 2.4) - 40 }), c, 0.55, { blur: 8 });
-}
-
 // ================================================================ SHOT 3: the thin baker's body joins in; the bread goes up
 const loaf = (seed) => shape(pp(-70, 0, -52, -30, 0, -38, 52, -30, 70, 0, 50, 26, -50, 26), PAL.gold, { seed, jit: 3 }) + shape(pp(-66, 4, 0, 10, 66, 4, 50, 26, -50, 26), mix(PAL.gold, PAL.rust, 0.5), { line: false }) + [-34, -4, 26].map((x) => ink(pp(x - 8, -24, x + 6, -10, x + 12, 4), { seed: seed + x, w: 3 })).join("") + dots(-50, -26, 100, 30, 6, { seed });
 function bakerHead(f) {   // f: 0 neutral, 1 blink, 2 look down, 3 shock (down), 4 squeezed + teeth, 5 shock (side)
@@ -248,32 +186,11 @@ function bakerHead(f) {   // f: 0 neutral, 1 blink, 2 look down, 3 shock (down),
   return h;
 }
 const smooth_ = (p) => { const o = []; const N = p.length; for (let i = 0; i < N; i++) { const a = p[(i - 1 + N) % N], b = p[i], c = p[(i + 1) % N], d = p[(i + 2) % N]; for (let j = 0; j < 5; j++) { const t = j / 5, t2 = t * t, t3 = t2 * t, f = (q) => 0.5 * (2 * b[q] + (-a[q] + c[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * t3); o.push([f(0), f(1)]); } } return o; };
-function shot3(t, wp = 0) {
+function bakerRig(t) {   // waist-up rig in design px; the waist is at (560, 1500)
   const T0 = 0.7, go = t >= T0, m = go ? Math.floor((t - T0) / 0.2 + 1e-6) : -1, dt = go ? t - T0 - m * 0.2 : 0, ov = go ? ring(dt, 11, 30) : 0, A = m % 2 === 0;
-  const punch = go ? 0.1 * (1 - 0.7 * ring(t - T0, 8, 22)) : 0, c = { x: lerp(620, 480, t / 2.3) + 8 * Math.sin(t * 1.2), y: 930 + 30 * (t / 2.3), p: pz(1.02 + 0.03 * t + punch) + wp, r: 0.6 * Math.sin(t * 1.1 + 1) };
-  const bg = once("s3bg", () => {
-    let s = `<rect x="-300" y="-300" width="1700" height="2500" fill="${PAL.lit}"/>` + ticks(-200, -200, 1500, 1300, 50, { seed: 900, len: 10, angVar: 1.5 });
-    s += masonry(-260, 1180, 1100, 500, { seed: 901, course: 74, cracks: 2 }) + poly(rect(-300, 1150, 1700, 34), PAL.wood, { seed: 902, w: 3.4 }) + grain(-300, 1154, 1700, 26, { seed: 903 });
-    for (const x of [-40, 420, 760]) s += poly(rect(x, -300, 34, 1450), PAL.wood, { seed: 904 + x, w: 3.2 }) + grain(x + 2, -300, 30, 1450, { seed: 905 + x, ang: PI / 2 });
-    s += poly(pp(0, 1150, 400, 300, 440, 300, 40, 1150), PAL.wood, { seed: 906, w: 3 }) + poly(rect(-300, 250, 1700, 34), PAL.wood, { seed: 907, w: 3.2 }) + grain(-300, 254, 1700, 26, { seed: 908 });
-    // window + shutters
-    s += poly(rect(110, 420, 240, 330), PAL.blueD, { seed: 910, w: 3.6 }) + ink(pp(230, 420, 230, 750), { seed: 911, col: PAL.cream, w: 4 }) + ink(pp(110, 585, 350, 585), { seed: 912, col: PAL.cream, w: 4 }) + poly(rect(30, 420, 78, 330), PAL.rust, { seed: 913, w: 3.2 }) + grain(34, 424, 70, 322, { seed: 914, ang: PI / 2 }) + poly(rect(352, 420, 60, 330), PAL.rust, { seed: 915, w: 3.2 });
-    // door
-    s += poly(pp(820, 1690, 820, 800, 880, 700, 1010, 660, 1140, 700, 1200, 800, 1200, 1690), mix(PAL.blueD, PAL.shadeTo, 0.5), { seed: 916, w: 4 }) + dashRow(pp(806, 1680, 806, 800, 872, 688, 1010, 644, 1150, 688, 1214, 800), { seed: 917, gap: 40, len: 26, tw: 3 });
-    s += `<rect x="-300" y="1680" width="1700" height="500" fill="${PAL.mortar}"/>` + cobbleField(-300, 1400, 1684, 2150, { seed: 31, h0: 70, h1: 110 });
-    return s + shadowPoly(pp(-400, -400, 640, -400, 180, 400, -400, 980)) + shadowPoly(pp(-400, 1690, 300, 1690, 100, 2200, -400, 2200));
-  });
-  // pretzel sign on an iron bracket, swinging
-  const sign = once("s3sign", () => ink(pp(0, 0, 0, 70), { seed: 920, w: 4 }) + tube(pp(-60, 150, -70, 90, -20, 76, 30, 110, 0, 170, -40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 921, w: 3 }) + tube(pp(60, 150, 70, 90, 20, 76, -30, 110, 0, 170, 40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 922, w: 3 }) + dots(-60, 80, 120, 100, 12, { seed: 923, col: PAL.cream, op: 1, r0: 2.6 }));
-  let s = plane(bg, c, 1.9, { blur: 2 }) + haze(0.2);
-  const fgS = plane(g(ink(pp(-120, 6, 0, -8, 500, 4), { seed: 924, w: 11, taper: 0.03 }) + g(sign, { r: 9 * Math.sin(t * 3.1) }), { x: 1000, y: 110, sx: 1.7 }), c, 0.6, { blur: 4 }) + plane(g(once("s3sh", () => shape(pp(-200, 2100, -160, 1640, -40, 1500, 140, 1470, 300, 1560, 380, 1760, 400, 2100), shade(PAL.blue, 0.55), { seed: 926, jit: 5, w: 5 }) + shape(pp(0, 1500, 30, 1330, 150, 1260, 270, 1320, 290, 1480, 160, 1540), shade(PAL.skin, 0.6), { seed: 927, jit: 4, w: 5 })), { y: 10 * Math.sin(t * 2.2) }), c, 0.5, { blur: 8 });
-  const dk = stepAt(t + 0.07, 0.2);
-  const dn3 = dancer(dk.k + 1, ring(dk.dt, 11, 30), dk.k >> 1);
-  let mid = castShadow(dn3, 150, 1704, 0.66) + g(dn3, { x: 150, y: 1700 + (dk.k % 2 ? 0 : -20), sx: 0.66 });
-  mid += g(once("s3t" + (t > 1.1 ? 1 : 0), () => townie({ seed: 930, col: PAL.rust, bw: 130, bh: 240, hw: 80, jowl: 1.45, hat: "hood", hatCol: PAL.blue, look: -1, mouth: t > 1.1 ? "o" : "line", sh: true, nose: 1.2 })), { x: 1010, y: 1700, sx: 1.15, sy: 1.15 * (1 + 0.012 * Math.sin(t * 3)) });
-  s += plane(mid, c, 1.45);
+  const cx = 560;
   // ---- the baker
-  const tilt = go ? (A ? -6 : 6) * (1 + 0.5 * ov) : 1.5 * Math.sin(t * 9) * clamp((t - 0.4) / 0.3), hopY = go ? (A ? -22 : 0) - 16 * ov : 0, cx = 560;
+  const tilt = go ? (A ? -6 : 6) * (1 + 0.5 * ov) : 1.5 * Math.sin(t * 9) * clamp((t - 0.4) / 0.3), hopY = go ? (A ? -22 : 0) - 16 * ov : 0;
   const f = !go ? (t > 0.45 ? 2 : t > 0.24 && t < 0.34 ? 1 : 0) : [3, 3, 4, 5][(m >> 1) % 4 === 0 ? 0 : (m >> 1) % 4];
   let b = "";
   // far knee popping up into frame
@@ -319,8 +236,7 @@ function shot3(t, wp = 0) {
   LV.forEach(([vx, vy, sp], i) => { const x = cx - 90 + i * 60 + vx * tau, y = 1235 + vy * tau + 1700 * tau * tau; if (y < 2100) fly += g(once("loaf" + i, () => loaf(1000 + i * 10)), { x, y, r: i * 20 - 30 + sp * tau, sx: 0.95 }); });
   const by = 1330 - 1350 * tau + 1900 * tau * tau;
   const bk = by < 2300 ? g(basket, { x: cx + 60 * tau, y: by, r: 230 * tau }) : "";
-  s += plane(g(b, { x: cx, y: 1700 + hopY, r: tilt, px: cx, py: 1700 }) + (go ? bk + fly : fly + bk) + g(front, { x: cx, y: 1700, r: tilt, px: cx, py: 1700 }), c, 1);
-  return s + plane(shaft(pp(200, -300, 760, -300, 1400, 2100, 500, 2100), 0.3) + motes(t, 7, 28), c, 0.78, { blur: 2 }) + fgS;
+  return g(b, { x: cx, y: 1700 + hopY, r: tilt, px: cx, py: 1700 }) + (go ? bk + fly : fly + bk) + g(front, { x: cx, y: 1700, r: tilt, px: cx, py: 1700 });
 }
 
 // ================================================================ SHOT 4: the town official, jaw drop (head centre = 0,0)
@@ -399,10 +315,8 @@ function shot4(t, wp = 0) {
     look: sh ? (t > 2.3 ? [0.25, 0.5] : t > 1.5 ? [0.9, 0.3] : [-0.5, 0.4]) : t > 0.55 ? [-0.9, 0] : [0.2, 0.1], brow: !sh && t > 0.8 ? 1 : 0, wig: q, hat: sh ? 1 + 0.9 * ov : 0, tw: !sh && t > 0.8,
   };
   const punch = sh ? 0.085 * (1 - 0.7 * ring(dt, 8, 22)) : 0, c = { x: lerp(480, 600, t / 2.7), y: 960 - 22 * (t / 2.7), p: pz(1.0 + 0.03 * t + punch) + wp, r: 0.5 * Math.sin(t * 1.2) };
-  // set thrown out of focus, the dance going on behind
-  const bg = once("s4bg", () => `<rect x="-300" y="-300" width="1700" height="2500" fill="${PAL.sky}"/>` + house(-240, 560, 520, 1500, { seed: 1200, sh: true, door: false }) + house(700, 600, 640, 1500, { seed: 1220, wall: PAL.cream, door: false }) + `<rect x="-300" y="1500" width="1700" height="700" fill="${PAL.lit}"/>` + shadowPoly(pp(-400, 1500, 500, 1500, 100, 2200, -400, 2200)));
-  const dk = stepAt(t, 0.2);
-  let s = plane(bg + birds(t, 380, 50), c, 3.4, { blur: 8 }) + haze(0.3) + plane(g(dancer(dk.k, 0, 0, "da"), { x: 110, y: 1640 + (dk.k % 2 ? 0 : -30), sx: 0.8 }) + g(dancer(dk.k + 2, 0, 1, "db"), { x: 990, y: 1620 + (dk.k % 2 ? -30 : 0), sx: 0.75 }), c, 1.9, { blur: 4 });
+  const u4 = t / 2.7, K4 = mkCam([lerp(-4.2, -2.4, u4), 1.7, lerp(-2.8, -4.4, u4)], [2.5, 2.0, 5]);
+  let s = `<g filter="url(#dof8)">` + scene3(t + 7.3, 0, { K: K4 }) + `</g>` + haze(0.25);
   let o = official(e);
   // sweat drops fly at the shock; a hand slaps the cheek
   if (sh && dt < 0.5) for (const [vx, vy, i] of [[-520, -700, 0], [560, -640, 1], [-300, -900, 2]]) o += g(once("drop" + i, () => shape(pp(0, -26, -13, 4, 0, 18, 13, 4), PAL.lilac, { seed: 1240 + i, w: 3 })), { x: vx * dt + Math.sign(vx) * 300, y: -200 + vy * dt + 1800 * dt * dt, r: vx / 12 });
@@ -414,22 +328,166 @@ function shot4(t, wp = 0) {
   return s + plane(g(fg, { y: 12 * Math.sin(t * 2.1) }), c, 0.5, { blur: 14 });
 }
 
-// ================================================================ assemble: shots + zoom-whips
-const SHOTS = [shot1, shot2, shot3, shot4];
-const shotOf = (t) => { let i = 0; while (i < 3 && t >= CUTS[i + 1] - 1e-6) i++; return i; };
-export function draw(t) {
-  const f = Math.round(t * FPS), i = shotOf(f / FPS), f0 = Math.round(CUTS[i] * FPS), f1 = Math.round(CUTS[i + 1] * FPS), tl = (f - f0) / FPS;
-  // whips are depth moves: the camera dollies hard through the foreground planes (wp) under a streak blur
-  let wp = 0, b = 0;
-  if (i < 3 && f1 - f <= 3) { const j = 3 - (f1 - f); wp = [0.12, 0.3, 0.5][j]; b = [10, 30, 58][j]; }
-  if (i > 0 && f - f0 < 3) { wp = [0.46, 0.27, 0.09][f - f0]; b = [46, 22, 7][f - f0]; }
-  const body = SHOTS[i](tl, wp);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${DEPTH_DEFS}`
-    + (b ? `<filter id="whip" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="${b} ${n(b * 0.3)}"/></filter>` : "") + `</defs><rect width="${W}" height="${H}" fill="${PAL.lit}"/>`
-    + (b ? `<g filter="url(#whip)">${body}</g>` : body) + `</svg>`;
+// ================================================================ the square as real 3D: pinhole camera, world in metres
+// x right, y up, z into the square; the dancer stands at the origin. Geometry is projected point by point and inked in
+// screen space, so line weight never changes with distance. Characters are flat cards standing at 3D positions.
+const F3 = 1500, NEAR = 0.25, HAZE = "#cdd8f2";
+const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vnorm = (a) => { const m = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / m, a[1] / m, a[2] / m]; }, vadd = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+function mkCam(C, T) { const f = vnorm(vsub(T, C)), r = vnorm(vcross([0, 1, 0], f)), u = vcross(f, r); return { C, f, r, u }; }
+const toCam = (K, p) => { const d = vsub(p, K.C); return [vdot(d, K.r), vdot(d, K.u), vdot(d, K.f)]; };
+const scr = (q) => [540 + F3 * q[0] / q[2], 960 - F3 * q[1] / q[2]];
+function P3(K, pts) {   // world polygon -> screen polygon, clipped at the near plane
+  const c = pts.map((p) => toCam(K, p)), out = [];
+  for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length], ai = a[2] >= NEAR, bi = b[2] >= NEAR; if (ai) out.push(a); if (ai !== bi) { const u = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, NEAR]); } }
+  return out.length < 3 ? null : out.map(scr);
 }
-// framecheck: no captions; faces = the two close-up leads (screen px)
+function L3(K, a, b) { let p = toCam(K, a), q = toCam(K, b); if (p[2] < NEAR && q[2] < NEAR) return null; if (p[2] < NEAR) [p, q] = [q, p]; if (q[2] < NEAR) { const u = (NEAR - p[2]) / (q[2] - p[2]); q = [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, NEAR]; } return [scr(p), scr(q)]; }
+const onScr = (p, m = 60) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } return x1 > -m && x0 < W + m && y1 > -m && y0 < H + m; };
+const pth = (p) => "M" + p.map((q) => `${n(q[0])},${n(q[1])}`).join("L");
+const fillP = (p, fill) => (p ? `<path d="${pth(p)}Z" fill="${fill}"/>` : "");
+const h2 = (i, j, k = 0) => { const x = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x); };
+// one continuous camera path: shoes -> crane up to the roofs -> crane down -> fly past the crowd -> arc round her -> push into the bakery window
+const CAMK = [
+  [0.0, [0.42, 0.46, -1.3], [0, 0.36, 0]], [1.3, [0.12, 0.52, -1.12], [0, 0.38, 0]], [2.0, [-2.6, 9.8, -9.2], [0, 1.2, 2.5]], [3.0, [-2.3, 1.9, -7.0], [0, 1.3, 0]],
+  [4.0, [-0.6, 1.5, -3.1], [0, 1.15, 0]], [4.6, [1.9, 1.45, -2.6], [0, 1.15, 0.2]], [5.2, [3.1, 1.5, -1.0], [0.4, 1.2, 0.8]], [6.3, [6.5, 1.8, 4.3], [8.85, 1.75, 4.6]], [7.4, [6.85, 1.8, 4.42], [8.85, 1.75, 4.62]],
+];
+function camAt(t, wp = 0) {
+  let i = 0; while (i < CAMK.length - 2 && t >= CAMK[i + 1][0]) i++;
+  const a = CAMK[i], b = CAMK[i + 1], u0 = clamp((t - a[0]) / (b[0] - a[0])), u = lerp(u0, u0 * u0 * (3 - 2 * u0), 0.62), L = (p, q) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u), lerp(p[2], q[2], u)];
+  const C = L(a[1], b[1]), T = L(a[2], b[2]), sw = 0.02; C[0] += sw * Math.sin(t * 1.7); C[1] += sw * Math.sin(t * 2.3 + 1);
+  const K = mkCam(C, T); if (wp) K.C = vadd(K.C, K.f, wp); return K;
+}
+const HOUSES = [
+  ...[[-8.5, 4.4, 13, 7.6, PAL.rust, PAL.lit], [-4.1, 4.2, 13.6, 9.2, PAL.blueD, PAL.cream], [0.1, 4.4, 13, 7.2, PAL.rust, PAL.cream], [4.5, 4.0, 13.6, 8.6, PAL.blueD, PAL.lit]].map(([x, w, z, h, roof, wall], i) => ({ O: [x, 0, z], U: [1, 0, 0], w, h, roof, wall, seed: 2000 + i * 50 })),
+  ...[[-10, 5, 7.4, PAL.rust, PAL.lit], [-5, 5, 8.8, PAL.blueD, PAL.cream], [0, 5, 7.0, PAL.rust, PAL.lit], [5, 4.5, 8.4, PAL.blueD, PAL.cream], [9.5, 3.5, 7.4, PAL.rust, PAL.lit]].map(([z, w, h, roof, wall], i) => ({ O: [-8.5, 0, z], U: [0, 0, 1], w, h, roof, wall, sh: true, seed: 2300 + i * 50 })),
+  ...[[-10, 6, 8.2, PAL.blueD, PAL.cream], [-4, 6, 7.2, PAL.rust, PAL.lit], [2, 5.5, 8.0, PAL.rust, PAL.cream, 1], [7.5, 5.5, 7.4, PAL.blueD, PAL.lit]].map(([z, w, h, roof, wall, bakery], i) => ({ O: [8.5, 0, z], U: [0, 0, 1], w, h, roof, wall, bakery, seed: 2600 + i * 50 })),
+];
+function house3(K, Hs, t) {
+  const { O, U, w, h, seed, sh = false, roof, wall, bakery } = Hs, pt = (u, v) => [O[0] + U[0] * u, v, O[2] + U[2] * u], Q = (u0, v0, u1, v1) => [pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)];
+  const wallS = P3(K, Q(0, 0, w, h)), roofS = P3(K, [pt(-0.3, h), pt(w / 2, h + w * 0.72), pt(w + 0.3, h)]);
+  if (!(wallS && onScr(wallS)) && !(roofS && onScr(roofS))) return "";
+  const cc = toCam(K, pt(w / 2, h / 2)), fd = clamp((Math.hypot(cc[0], cc[1], cc[2]) - 10) / 45) * 0.55, C = (c) => mix(sh ? shade(c, 0.5) : c, HAZE, fd), WD = C(PAL.wood);
+  const FI = (wp, fill, sd, lw = 3.2) => { const p = P3(K, wp); return p ? poly(p, fill, { seed: sd, w: lw, over: 2 }) : ""; };
+  const LN = (a, b, sd, o = {}) => { const l = L3(K, a, b); return l ? ink([l[0], [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2], l[1]], { seed: sd, taper: 0.1, w: 3, ...o }) : ""; };
+  const beam = (q, sd, vert) => fillP(P3(K, q), WD) + (vert ? LN(q[0], q[3], sd) + LN(q[1], q[2], sd + 1) : LN(q[0], q[1], sd) + LN(q[3], q[2], sd + 1));
+  let tk = ""; const TK = (a, b) => { const l = L3(K, a, b); if (!l) return; const dx = l[1][0] - l[0][0], dy = l[1][1] - l[0][1], m = Math.hypot(dx, dy) || 1, px = -dy / m * 1.3, py = dx / m * 1.3; tk += `M${n(l[0][0])},${n(l[0][1])}L${n((l[0][0] + l[1][0]) / 2 + px)},${n((l[0][1] + l[1][1]) / 2 + py)}L${n(l[1][0])},${n(l[1][1])}L${n((l[0][0] + l[1][0]) / 2 - px)},${n((l[0][1] + l[1][1]) / 2 - py)}Z`; };
+  const r = rng(seed), fh = h / 3; let s = "";
+  if (roofS) { s += poly(roofS, C(roof), { seed, w: 3.8, over: 2 }); for (let j = 1; j < 6; j++) { const u = j / 6, yy = h + w * 0.72 * (1 - u), hw = (w / 2) * u; for (let x = w / 2 - hw + 0.2; x < w / 2 + hw - 0.1; x += 0.42) TK(pt(x, yy), pt(x + 0.03, yy - 0.2)); } s += FI(Q(w / 2 - 0.35, h + w * 0.2, w / 2 + 0.35, h + w * 0.2 + 0.8), C(PAL.blueD), seed + 1, 2.6); }
+  if (wallS) s += poly(wallS, C(wall), { seed: seed + 2, w: 3.8, over: 2 });
+  for (let f = 0; f < 3; f++) {
+    const y0 = f * fh, y1 = y0 + fh;
+    if (f === 0) {
+      for (let row = 1; row < 4; row++) { const yy = row * 0.5; let x = 0.2 + r() * 0.5; while (x < w - 0.6) { const l = 0.5 + r() * 1.1, e = Math.min(w - 0.2, x + l); if (!(bakery && yy > 0.9 && e > 0.9 && x < w - 0.9)) s += LN(pt(x, yy), pt(e, yy), seed + row * 20 + Math.round(x * 10), { col: PAL.red, op: 0.8, w: 2.6, taper: 0.3 }); x = e + 0.2 + r() * 0.6; } }
+      if (!bakery) s += FI(Q(w * 0.38, 0, w * 0.62, fh * 0.74), C(mix(PAL.wood, PAL.shadeTo, 0.35)), seed + 9) + LN(pt(w * 0.5, 0.1), pt(w * 0.5, fh * 0.7), seed + 10, { col: PAL.red, op: 0.8, w: 2.4 });
+    } else if (!(bakery && f === 1)) {
+      for (const u of [0.33, 0.66]) s += beam(Q(w * u - 0.09, y0, w * u + 0.09, y1), seed + 30 + f * 5 + u * 10, true);
+      s += beam([pt(0.2, y0 + 0.12), pt(w * 0.33 - 0.3, y1 - 0.14), pt(w * 0.33 - 0.12, y1 - 0.14), pt(0.38, y0 + 0.12)], seed + 40 + f, true) + beam([pt(w - 0.2, y0 + 0.12), pt(w * 0.66 + 0.3, y1 - 0.14), pt(w * 0.66 + 0.12, y1 - 0.14), pt(w - 0.38, y0 + 0.12)], seed + 45 + f, true);
+      s += FI(Q(w * 0.41, y0 + fh * 0.26, w * 0.59, y0 + fh * 0.74), C(PAL.blueD), seed + 50 + f, 2.8) + LN(pt(w * 0.5, y0 + fh * 0.26), pt(w * 0.5, y0 + fh * 0.74), seed + 55 + f, { col: C(PAL.cream), w: 2.4 }) + LN(pt(w * 0.41, y0 + fh * 0.5), pt(w * 0.59, y0 + fh * 0.5), seed + 56 + f, { col: C(PAL.cream), w: 2.4 });
+    }
+    for (let i = 0; i < 5; i++) { const x = 0.3 + r() * (w - 0.6), y = y0 + 0.2 + r() * (fh - 0.4); TK(pt(x, y), pt(x + 0.12 * (r() - 0.5), y + 0.14)); }
+    if (f) s += beam(Q(-0.1, y0 - 0.11, w + 0.1, y0 + 0.11), seed + 70 + f, false);
+  }
+  s += beam(Q(0, 0, 0.17, h), seed + 80, true) + beam(Q(w - 0.17, 0, w, h), seed + 82, true) + (tk ? `<path d="${tk}" fill="${PAL.red}" opacity="0.8"/>` : "");
+  if (bakery) {   // the shop window: a lit back wall with shelves inside, the baker behind the sill, a pretzel sign outside
+    const opW = Q(0.9, 0.95, w - 0.9, 2 * fh - 0.2), op = P3(K, opW), ipt = (u, v, d) => [O[0] + d, v, O[2] + u];
+    if (op) {
+      let inn = fillP(P3(K, [ipt(-2, -0.5, 2.6), ipt(w + 2, -0.5, 2.6), ipt(w + 2, 7, 2.6), ipt(-2, 7, 2.6)]), shade(PAL.lit, 0.3)) + fillP(P3(K, [ipt(-2, -0.5, 2.6), ipt(w + 2, -0.5, 2.6), ipt(w + 2, 1.2, 2.6), ipt(-2, 1.2, 2.6)]), shade(PAL.wood, 0.45));
+      inn += FI([ipt(0.6, 0, 2.58), ipt(2.2, 0, 2.58), ipt(2.2, 2.0, 2.58), ipt(1.4, 2.6, 2.58), ipt(0.6, 2.0, 2.58)], PAL.mouth, seed + 90, 3.4) + FI([ipt(0.95, 0.9, 2.56), ipt(1.85, 0.9, 2.56), ipt(1.85, 1.7, 2.56), ipt(1.4, 2.05, 2.56), ipt(0.95, 1.7, 2.56)], PAL.gold, seed + 91, 2.6);
+      for (const [sy, sd] of [[2.2, 0], [3.1, 1]]) { inn += fillP(P3(K, [ipt(2.7, sy - 0.07, 2.45), ipt(w + 1, sy - 0.07, 2.45), ipt(w + 1, sy + 0.05, 2.45), ipt(2.7, sy + 0.05, 2.45)]), shade(PAL.wood, 0.3)) + LN(ipt(2.7, sy + 0.05, 2.45), ipt(w + 1, sy + 0.05, 2.45), seed + 92 + sd); for (let i = 0; i < 5; i++) { const c = toCam(K, ipt(3.1 + i * 0.62 + sd * 0.2, sy + 0.17, 2.4)); if (c[2] > 0.5) { const S = scr(c), k = F3 / c[2] * 0.0036; setInk(clamp(1 / k, 0.3, 5)); inn += g(loaf(2700 + i + sd * 9), { x: S[0], y: S[1], sx: k }); setInk(1); } } }
+      const bc = toCam(K, ipt(w / 2, 0.95, 0.4));
+      if (bc[2] > 0.5) { const S = scr(bc), k = F3 / bc[2] * 0.0013; setInk(clamp(1 / k, 0.3, 5)); inn += g(bakerRig(t - 5.6), { x: S[0], y: S[1], sx: k, px: 560, py: 1500 }); setInk(1); }
+      s += poly(op, mix(PAL.blueD, PAL.shadeTo, 0.5), { seed: seed + 95, w: 4 }) + `<clipPath id="bkc"><path d="${pth(op)}Z"/></clipPath><g clip-path="url(#bkc)">${inn}</g>` + poly(op, "none", { seed: seed + 95, w: 4 });
+    }
+    s += beam(Q(0.7, 0.8, w - 0.7, 0.97), seed + 96, false);
+    const b0 = [O[0], 2 * fh + 0.9, O[2] + 0.5], b1 = [O[0] - 1.3, 2 * fh + 0.9, O[2] + 0.5], bc2 = toCam(K, b1); s += LN(b0, b1, seed + 97, { w: 5, taper: 0.05 });
+    if (bc2[2] > 0.5) { const S = scr(bc2), k = F3 / bc2[2] * 0.0042; setInk(clamp(1 / k, 0.3, 5)); s += g(ink(pp(0, 0, 0, 70), { seed: 920, w: 4 }) + tube(pp(-60, 150, -70, 90, -20, 76, 30, 110, 0, 170, -40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 921, w: 3 }) + tube(pp(60, 150, 70, 90, 20, 76, -30, 110, 0, 170, 40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 922, w: 3 }), { x: S[0], y: S[1], sx: k, r: 9 * Math.sin(t * 3.1) }); setInk(1); }
+  }
+  return s;
+}
+function ground3(K) {
+  const tones = [PAL.lit, "#f1c398", PAL.litH, "#eebb92"], D = ["", "", "", ""], cs = 0.3; let big = "";
+  let s = fillP(P3(K, [[-90, 0, -50], [90, 0, -50], [90, 0, 140], [-90, 0, 140]]), "#d3a07e");
+  for (let j = -34; j < 44; j++) {
+    const off = (h2(j, 7) - 0.5) * cs;
+    for (let i = -29; i < 29; i++) {
+      const x0 = i * cs + off, z0 = j * cs, c = toCam(K, [x0 + cs / 2, 0, z0 + cs / 2]); if (c[2] < 0.3) continue;
+      const size = F3 * cs / c[2]; if (size < 7) continue;
+      const sx = 540 + F3 * c[0] / c[2], sy = 960 - F3 * c[1] / c[2]; if (sx < -size || sx > W + size || sy < -size || sy > H + size) continue;
+      const gp = cs * 0.07, q = [[x0 + gp, 0, z0 + gp], [x0 + cs - gp, 0, z0 + gp], [x0 + cs - gp, 0, z0 + cs - gp], [x0 + gp, 0, z0 + cs - gp]].map((p) => toCam(K, p)); if (q.some((p) => p[2] < NEAR)) continue;
+      const p = q.map(scr), tn = Math.floor(h2(i, j) * 4);
+      if (size > 42) {
+        const e = []; for (let a = 0; a < 4; a++) { const A = p[a], B = p[(a + 1) % 4]; e.push([lerp(A[0], B[0], 0.2), lerp(A[1], B[1], 0.2)], [lerp(A[0], B[0], 0.8), lerp(A[1], B[1], 0.8)]); }
+        big += shape(e, tones[tn], { seed: 5000 + i * 131 + j, jit: Math.min(7, size * 0.025), w: 2.8, wob: 0.6 });
+        if (h2(i, j, 3) < 0.4) big += fine([[lerp(p[3][0], p[2][0], 0.2), lerp(p[3][1], p[0][1], 0.72)], [lerp(p[3][0], p[2][0], 0.45), lerp(p[3][1], p[0][1], 0.8)]], { seed: 6000 + i * 131 + j, w: 2.2 });
+      } else D[tn] += pth(p) + "Z";
+    }
+  }
+  return s + D.map((d, i) => (d ? `<path d="${d}" fill="${tones[i]}"/>` : "")).join("") + big + (() => { const q = P3(K, [[-8.5, 0, -12], [-4.9, 0, -12], [-3.7, 0, 13], [-8.5, 0, 13]]); return q ? shadowPoly(q) : ""; })();
+}
+const CROWD3 = [   // x, z on the ground, then the townie's look
+  { x: -3.3, z: -0.4, s: 1.02, seed: 500, col: PAL.rust, bw: 125, hw: 76, jowl: 1.4, hat: "brim", hatCol: PAL.blueD, beard: 1, nose: 1.2, hip: 1.25, sho: 0.9 },
+  { x: -4.3, z: 1.6, s: 1.0, seed: 530, col: PAL.blue, bw: 66, bh: 300, hw: 46, hh: 84, jowl: 0.85, hat: "tall", hatCol: PAL.rust, nose: 1.7, mouth: "o", neck: 26, hip: 0.8, ears: true },
+  { x: -2.7, z: 2.3, s: 0.52, seed: 545, col: PAL.gold, bw: 84, bh: 170, hw: 84, hh: 80, jowl: 1.1, hat: "bald", nose: 0.6, mouth: "o", ears: true },
+  { x: -3.2, z: 3.3, s: 0.85, seed: 560, col: PAL.cream, bw: 100, bh: 190, hw: 68, jowl: 1.45, hat: "hood", hatCol: PAL.rust, nose: 0.8, hip: 1.5, sho: 0.8, apron: true },
+  { x: 3.0, z: 3.0, s: 0.95, seed: 590, col: PAL.cream, bw: 70, bh: 310, hw: 48, hh: 86, jowl: 0.85, hat: "bald", beard: 2, nose: 1.7, neck: 20, hip: 0.75, stub: true, ears: true },
+  { x: 4.0, z: 1.9, s: 1.0, seed: 620, col: PAL.blue, bw: 135, bh: 215, hw: 80, jowl: 1.5, hat: "brim", hatCol: PAL.rust, nose: 1.1, hip: 1.1, sho: 1.1, stub: true, apron: true, pointer: true },
+  { x: 4.5, z: -1.7, s: 1.0, seed: 650, col: PAL.rust, bw: 88, bh: 250, hw: 62, jowl: 1.25, hat: "coif", nose: 1, mouth: "o", hip: 1.45, sho: 0.75 },
+  { x: -1.7, z: -4.2, s: 1.05, seed: 680, col: PAL.blue, bw: 110, bh: 240, hw: 70, jowl: 1.3, hat: "hood", hatCol: PAL.rust, nose: 1, hip: 1.2 },
+  { x: 1.5, z: -4.7, s: 1.08, seed: 710, col: PAL.rust, bw: 120, bh: 250, hw: 74, jowl: 1.4, hat: "brim", hatCol: PAL.blueD, nose: 1.2, sho: 1.1 },
+  { x: 2.8, z: -3.7, s: 0.95, seed: 740, col: PAL.cream, bw: 76, bh: 290, hw: 50, hh: 82, jowl: 0.9, hat: "coif", nose: 1.5, neck: 18, hip: 1.3, apron: true },
+  { x: 6.4, z: 1.5, s: 1.05, seed: 800, col: PAL.blue, bw: 118, bh: 235, hw: 76, jowl: 1.45, hat: "coif", nose: 1.1, mouth: "o", hip: 1.35, sho: 0.85, apron: true },
+  { x: -3.0, z: -3.1, s: 1.0, seed: 770, col: PAL.gold, bw: 96, bh: 230, hw: 66, jowl: 1.2, hat: "tall", hatCol: PAL.blue, nose: 1.3, stub: true, ears: true },
+];
+const LDIR = [0.75, 0, 0.3];   // where a 1 m high point's shadow lands (sun low on the left)
+function scene3(t, wp = 0, o = {}) {
+  LIVE = true; const K = o.K || camAt(t, wp);
+  let s = `<rect width="${W}" height="${H}" fill="${PAL.sky}"/>`;
+  for (let i = 0; i < 4; i++) { const c = toCam(K, [-70 + i * 48 + t * 1.5, 30 + i * 9, 150]); if (c[2] > 1) { const S = scr(c); setInk(1); s += g(shape(pp(-130, 0, -90, -34, -30, -30, 0, -62, 60, -52, 90, -20, 140, -6, 100, 16, -90, 18), "#eef0f4", { seed: 205 + i, jit: 8, w: 2.6, col: PAL.red, op: 0.7 }), { x: S[0], y: S[1], sx: 1 + i * 0.25 }); } }
+  for (let i = 0; i < 4; i++) { const c = toCam(K, [-16 + ((t * 3.5 + i * 9) % 34), 12.5 + i * 1.1 + 0.4 * Math.sin(t * 2 + i), 16 + i * 3]); if (c[2] > 2) { const S = scr(c); s += bird(S[0], S[1], clamp(22 / c[2], 0.5, 1.5), Math.sin(t * 16 + i * 2), 400 + i); } }
+  const sp = P3(K, [[-3, 0, 55], [-3, 16, 55], [1, 16, 55], [1, 27, 55], [2.1, 27, 55], [3, 46, 55], [3.9, 27, 55], [5, 27, 55], [5, 20, 55], [11, 20, 55], [11, 0, 55]]);
+  if (sp) s += poly(sp, "#a9b8ea", { seed: 200, w: 2.4, col: PAL.red, over: 1 });
+  s += ground3(K);
+  HOUSES.map((Hs) => { const c = toCam(K, [Hs.O[0] + Hs.U[0] * Hs.w / 2, 3, Hs.O[2] + Hs.U[2] * Hs.w / 2]); return [Math.hypot(c[0], c[1], c[2]), Hs]; }).sort((a, b) => b[0] - a[0]).forEach(([, Hs]) => { s += house3(K, Hs, t); });
+  // the cards
+  const cards = [], dS = scr(toCam(K, [0, 1, 0]));
+  if (t < 1.4) cards.push({ pos: [0, 0, 0], mpp: 0.0008, ax: 540, ay: 1420, build: () => legs(t), lead: true, noSh: true });
+  else { const { k, dt } = stepAt(t, 0.2), ov = ring(dt, 11, 30); const sw = clamp((t - 1.4) / 0.55), big = 1 + 1.2 * (1 - sw * sw * (3 - 2 * sw)); cards.push({ pos: [0, 0, 0], mpp: 0.0029 * big, ax: 0, ay: 0, build: () => dancer(k, ov, k >> 1), hop: (k % 2 ? 0 : -26) * (1 - 0.3 * ov), lead: true }); }
+  CROWD3.forEach((c, i) => {
+    const pos = [c.x, 0, c.z], back = c.x * (K.C[0] - c.x) + c.z * (K.C[2] - c.z) > 0, point = c.pointer && t > 3.3 ? 1 + 0.25 * ring(t - 3.3, 9, 28) : 0, gasp = (i === 1 || i === 6) && t > 3.8, bl = Math.abs(((t + i * 0.37) % 1.3) - 1.2) < 0.05 ? 1 : 0;
+    cards.push({ pos, mpp: 0.0038 * c.s, ax: 0, ay: 0, sh: c.x < -4.4, bob: 1 + 0.012 * Math.sin(t * 3 + i * 1.7), hop: gasp ? -14 * ring(t - 3.8, 9, 26) : 0,
+      build: (S) => { const lk = S[0] < dS[0] ? 1 : -1; return townie({ ...c, sh: c.x < -4.4, back, look: lk, arm: point, armSide: lk, blink: bl, mouth: point || gasp ? "o" : c.mouth }); } });
+  });
+  let shd = ""; const out = [];
+  for (const cd of cards) {
+    const c = toCam(K, cd.pos); if (c[2] < 0.45) continue;
+    const S = scr(c), k = F3 / c[2] * cd.mpp; if (S[0] < -700 * k - 100 || S[0] > W + 700 * k + 100) continue;
+    setInk(clamp(1 / k, 0.3, 5)); const inner = cd.build(S); setInk(1);
+    let v = g(inner, { x: S[0], y: S[1] + (cd.hop || 0) * k, sx: k, sy: k * (cd.bob || 1), px: cd.ax, py: cd.ay });
+    if (!cd.lead && c[2] < 2.8) v = `<g filter="url(#dof${c[2] < 1.25 ? 8 : c[2] < 2.0 ? 4 : 2})">${v}</g>`;
+    out.push([c[2], v]);
+    if (!cd.noSh && !cd.sh && c[2] > 1.2) { const a = toCam(K, vadd(cd.pos, K.r)), b = toCam(K, vadd(cd.pos, LDIR)); if (a[2] > NEAR && b[2] > NEAR) { const A = scr(a), B = scr(b), m = cd.mpp; shd += `<g transform="matrix(${(A[0] - S[0]) * m},${(A[1] - S[1]) * m},${-(B[0] - S[0]) * m},${-(B[1] - S[1]) * m},${n(S[0])},${n(S[1])}) translate(${-cd.ax} ${-cd.ay})" filter="url(#sil)" style="mix-blend-mode:multiply">${inner}</g>`; } }
+  }
+  out.sort((a, b) => b[0] - a[0]); LIVE = false;
+  return s + shd + out.map((v) => v[1]).join("");
+}
+
+// ================================================================ assemble: one travelling take (0 - 7.3 s), one whip, the official
+const CUT = 7.3;
+export function draw(t) {
+  const f = Math.round(t * FPS), fc = Math.round(CUT * FPS); t = f / FPS;
+  let wp = 0, bx = 0, by = 0;
+  if (f < fc && fc - f <= 3) { const j = 3 - (fc - f); wp = [0.25, 0.6, 1.1][j]; bx = [10, 30, 58][j]; by = bx * 0.3; }
+  if (f >= fc && f - fc < 3) { wp = [0.46, 0.27, 0.09][f - fc]; bx = [46, 22, 7][f - fc]; by = bx * 0.3; }
+  if (t > 1.3 && t < 1.96) { by = 22 * Math.sin(PI * (t - 1.3) / 0.66) + 52 * Math.max(0, 1 - Math.abs(t - 1.4) / 0.1); bx = by * 0.25; }   // motion blur on the fast crane-up (the close rig swaps for the wide one under it)
+  const body = f < fc ? scene3(t, wp) + motes(t, 5, 22) : shot4(t - CUT, wp);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${DEPTH_DEFS}`
+    + (bx ? `<filter id="whip" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="${n(bx)} ${n(by)}"/></filter>` : "") + `</defs><rect width="${W}" height="${H}" fill="${PAL.lit}"/>`
+    + (bx ? `<g filter="url(#whip)">${body}</g>` : body) + `</svg>`;
+}
+// framecheck: no captions; faces = the two close-up leads once they are framed (screen px)
 export function probe(t) {
-  const i = shotOf(t), faces = i === 3 ? [{ id: "official", x: 540, y: 900, r: 330 }] : i === 2 ? [{ id: "baker", x: 560, y: 640, r: 210 }] : i === 1 ? [{ id: "dancer", x: 540, y: 990, r: 75 }] : [];
-  return { shot: "s" + (i + 1), faces, props: [], caption: null, captionLine: null };
+  if (t >= CUT) return { shot: "s2", faces: [{ id: "official", x: 540, y: 900, r: 330 }], props: [], caption: null, captionLine: null };
+  const faces = []; if (t > 6.4) { const c = toCam(camAt(t), [8.9, 0.95 + 860 * 0.0013, 4.75]), S = scr(c); faces.push({ id: "baker", x: S[0], y: S[1], r: 210 * F3 / c[2] * 0.0013 }); }
+  return { shot: "s1", faces, props: [], caption: null, captionLine: null };
 }
