@@ -164,8 +164,8 @@ export function mesh3(K, Ls, nu, nv, F, colAt, o = {}) {
 }
 // plaster dust falling from a gap at src (deterministic particles from t). amt 0..1
 export function dustFall(K, t, src, o = {}) {
-  const { amt = 1, len = 1.5, N = 18, seed = 1, rate = 0.55, spread = 0.05, col = "#f6ebd2", thick = 1 } = o; if (amt <= 0.01) return "";
-  let s = ""; const a = proj(K, src), bEnd = vadd(src, [0.01, -len * 0.45, 0]), b = proj(K, bEnd);
+  const { amt = 1, len = 1.5, N = 18, seed = 1, rate = 0.55, spread = 0.05, col = "#f6ebd2", thick = 1, reach = 0.45 } = o; if (amt <= 0.01) return "";
+  let s = ""; const a = proj(K, src), bEnd = vadd(src, [0.01, -len * reach, 0]), b = proj(K, bEnd);
   if (a && b && toCam(K, src)[2] > 0.3) s += ink([a, [(a[0] + b[0]) / 2 + 1.5, (a[1] + b[1]) / 2], b], { w: clamp(0.016 * thick * K.f3 / toCam(K, src)[2], 2.5, 12 * thick), col, op: n(Math.min(1, (0.5 + 0.3 * (thick - 1)) * amt)), taper: 0.45, wob: 1.2 });
   let d = "";
   for (let j = 0; j < N; j++) {
@@ -450,7 +450,7 @@ const highChairTray = (seed = 8680) => poly(pp(-150, 0, 150, 0, 140, 22, -140, 2
 export const STUBE = {
   Y: 2.35, x0: -2.8, x1: 2.9, z0: -2.0, z1: 4.4, beams: [-0.6, 0.8, 2.2, 3.6], ofen: { x0: -2.8, x1: -1.55, z0: 2.7, z1: 4.4, h: 1.5 },
   ovenDoor: [-1.55, 0.72, 3.55], table: { x0: -0.1, x1: 2.0, z0: 2.4, z1: 3.4, y: 0.78 }, lamp: [0.95, 1.95, 2.95], flame: [0.95, 1.72, 2.95],
-  dustSrc: [0.6, 2.35, 3.08], bowl: [0.62, 0.785, 3.05], window: { x: 2.9, z: [1.75, 2.5], y: [1.0, 1.7] }, backWindow: { z: 4.4, x: [-1.05, -0.35], y: [1.05, 1.75] },
+  dustSrc: [1.7, 2.35, 3.2], bowl: [1.7, 0.785, 3.17], window: { x: 2.9, z: [1.75, 2.5], y: [1.0, 1.7] }, backWindow: { z: 4.4, x: [-1.05, -0.35], y: [1.05, 1.75] },
   seats: { andreas: [2.28, 0.52, 2.95], wife: [1.4, 0.52, 3.8], viktoria: [0.72, 0.52, 3.8], girl: [0.08, 0.56, 3.8], boy: [-0.48, 0.0, 2.95] },
   cams: { shot6: { C: [1.45, 1.12, 1.2], T: [1.6, 1.2, 3.8], f3: 850 }, shot7: { C: [0.35, 0.98, 1.75], T: [-0.3, 1.1, 3.6], f3: 900 }, shot7up: { C: [0.25, 1.05, 1.85], T: [0.6, 1.62, 3.1], f3: 850 }, window: { C: [4.3, 1.45, 1.6], T: [-1.55, 0.75, 3.55], f3: 900 }, wide: { C: [2.4, 1.5, -1.6], T: [-0.2, 1.0, 3.2], f3: 900 } },
 };
@@ -535,7 +535,8 @@ export function stube3(K, t, o = {}) {
     { pos: [hc[0], 0.66, hc[2]], build: () => HKD.josef({ arms: ["down", "down"], e: { look: [0.4, -0.2], ...(e.boy || {}) } }), hip: 70 },
   ] : []);
   for (const f of fam) S.card(seated(K, f.pos, f.mpp || 0.0023, f.build, f.hip, { below: 4 }), f.bias ?? 0.02);
-  if (dust > 0) S.add([St.dustSrc[0], 1.6, St.dustSrc[2]], dustFall(K, t, [St.dustSrc[0], Y - 0.005, St.dustSrc[2]], { amt: dust, len: Y - St.bowl[1] - 0.04, seed: 61, N: 34, spread: 0.01, rate: 0.4, thick: 2.6, col: "#fffaf0" }), -0.2);
+  if (dust > 0) S.add([St.dustSrc[0], 1.6, St.dustSrc[2]], dustFall(K, t, [St.dustSrc[0], Y - 0.005, St.dustSrc[2]], { amt: dust, len: Y - St.bowl[1] - 0.04, seed: 61, N: 34, spread: 0.01, rate: 0.4, thick: 3.6, col: "#fffaf0", reach: 1 }), -0.2);
+  if (dust > 0) { const bp = proj(K, St.bowl), cz = toCam(K, St.bowl)[2]; if (bp && cz > 0.4) { const rr = 0.07 * K.f3 / cz; S.add([St.bowl[0], St.bowl[1] + 0.02, St.bowl[2]], [0, 1, 2].map((i) => { const ph = (t * 0.9 + i / 3) % 1; return `<ellipse cx="${n(bp[0])}" cy="${n(bp[1])}" rx="${n(rr * (0.4 + ph))}" ry="${n(rr * 0.35 * (0.4 + ph))}" fill="none" stroke="#fffaf0" stroke-width="3" opacity="${n(dust * (1 - ph))}"/>`; }).join(""), -0.5); } }   // ripples where the dust lands on the soup
   for (const x of extra) S.card(card(K, x.pos, x.mpp || 0.0021, x.build, x.o || {}), x.bias || 0);
   s += S.out();
   if (K.C[0] > St.x1 + 0.01) s += outsideWall(K, [St.x1, 0, St.z0 - 1], [0, 0, 1], St.z1 - St.z0 + 2, 3.2, [1, 0, 0], [St.window.z[0], St.window.y[0], St.window.z[1], St.window.y[1]], 9690 + 3);
@@ -548,10 +549,10 @@ export function keyBoard(o = {}) {   // the key board by the door: (0,0) = board
   const { swing = 0, seed = 8700, empty = 2 } = o; let s = poly(pp(-310, -64, 310, -64, 310, 64, -310, 64), HK.timber, { seed, w: 3.4 }) + grain(-300, -56, 600, 112, { seed: seed + 1 }) + ink(pp(-300, -40, 300, -40), { seed: seed + 2, w: 2.2, col: PAL.red, op: 0.6 });
   for (const x of [-290, 290]) s += shape(ell(x, 0, 9, 9, 6), HK.iron, { seed: seed + 3 + x, w: 2 });
   for (let k = 0; k < 5; k++) {
-    const x = -220 + k * 110, hook = shape(ell(0, 0, 9, 9, 7), HK.iron, { seed: seed + 10 + k, w: 2.2 }) + ink(pp(0, 4, 6, 30, -8, 56, 4, 76, 14, 66), { seed: seed + 20 + k, w: 6, col: HK.iron });
-    if (k === empty) { s += shape(pp(x - 24, 70, x + 24, 70, x + 18, 210, x - 18, 210), mix(HK.timber, "#e8c9a0", 0.35), { line: false }) + shape(ell(x, 90, 26, 22, 10), mix(HK.timber, "#e8c9a0", 0.35), { line: false }); s += g(hook, { x, y: 0, r: swing }); continue; }   // the unfaded wood where the key hung + the swinging hook
-    const key = shape(ell(0, 96, 26, 22, 10), "none", { seed: seed + 30 + k, w: 7, col: k % 2 ? "#6a6470" : HK.iron }) + tube(pp(0, 118, 2, 220), [16, 14], k % 2 ? "#6a6470" : HK.iron, { seed: seed + 40 + k, w: 2.6 }) + poly(pp(2, 186, 30, 186, 30, 200, 18, 200, 18, 214, 2, 214), k % 2 ? "#6a6470" : HK.iron, { seed: seed + 50 + k, w: 2.4 }) + glint(-12, 90, 8);
-    s += g(hook + key, { x, y: 0, r: 4 * Math.sin(k * 2.3) });
+    const x = -220 + k * 110, sw = k === empty, hook = shape(ell(0, 0, 13, 13, 7), HK.iron, { seed: seed + 10 + k, w: 2.4 }) + ink(pp(0, 6, 12, 50, -14, 96, 8, 130, 28, 112), { seed: seed + 20 + k, w: sw ? 13 : 9, col: HK.iron });
+    // the pale ghost of a key on the wall below the hook: the keys that hung here are gone
+    s += shape(ell(x, 112, 30, 26, 10), "#e6d6b4", { line: false }).replace("/>", ' opacity="0.34"/>') + shape(pp(x - 8, 130, x + 8, 130, x + 6, 250, x - 6, 250), "#e6d6b4", { line: false }).replace("/>", ' opacity="0.34"/>') + shape(pp(x + 4, 214, x + 36, 214, x + 36, 232, x + 22, 232, x + 22, 250, x + 4, 250), "#e6d6b4", { line: false }).replace("/>", ' opacity="0.34"/>');
+    s += g(hook, { x, y: 0, r: sw ? swing : 0.5 * swing * Math.sin(k) });
   }
   return s;
 }
@@ -633,16 +634,16 @@ export const BARN = {
 };
 export function barn3(K, t, o = {}) {
   CID = 0;
-  const Bn = BARN, { door = 0, lantern: lp = null, fgHay = [], extra = [], grade = true } = o, Y = Bn.Y, D = Bn.door;
+  const Bn = BARN, { door = 0, lantern: lp = null, fgHay = [], extra = [], grade = true, day = 0 } = o, Y = Bn.Y, D = Bn.door, leak = clamp(1 - door / 0.3);   // leak: seam light grows as the leaves close
   const Ls = [light([0, 1.6, 11.5], { R: 3.0, k: 0.22 + 0.55 * door, hot: "#dfe6ff", glow: 0.25 + 0.5 * door, gr: 700 })];
   if (lp) Ls.unshift(light(vadd(lp, [0, 0.15, 0]), { R: 2.6, k: 1.2 }));
   else Ls.push(light([-1.2, 2.2, 2.2], { R: 1.6, k: 0.18, glow: 0 }));
   const S = bin(K); let s = "";
   // outside first: night sky, snow, forest, the lantern; the barn front wall leaves only the door hole open
-  s += `<linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HK.skyNight}"/><stop offset="1" stop-color="${HK.skyNightLo}"/></linearGradient><rect width="1080" height="1920" fill="url(#bsky)"/>`;
-  s += face3(K, [[-80, 0, 10], [80, 0, 10], [80, 0, 200], [-80, 0, 200]], "#c9cbef", { seed: 10100, line: false });
+  s += `<linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${day ? HK.skyDawn : HK.skyNight}"/><stop offset="1" stop-color="${day ? HK.skyDawnLo : HK.skyNightLo}"/></linearGradient><rect width="1080" height="1920" fill="url(#bsky)"/>`;
+  s += face3(K, [[-80, 0, 10], [80, 0, 10], [80, 0, 200], [-80, 0, 200]], day ? HK.snow : "#c9cbef", { seed: 10100, line: false });
   for (let i = 0; i < 30; i++) { const x = -6 + h2(i, 4) * 12, zz = 10.5 + h2(i, 5) * 20; s += line3(K, [x, 0, zz], [x + 0.8 + h2(i, 6), 0, zz + 0.05], { seed: 10110 + i, w: 2.2, col: HK.snowD, op: 0.7 }); }
-  const fc = HKD.forestCards(K, t, { night: 1 }).sort((a, b) => b.z - a.z); s += fc.map((c) => c.svg).join("");
+  const fc = HKD.forestCards(K, t, { night: day ? 0 : 1 }).sort((a, b) => b.z - a.z); s += fc.map((c) => c.svg).join("");
   for (let i = 0; i < 40; i++) { const p = [-4 + h2(i, 9) * 8, 3.5 - ((t * 0.5 + h2(i, 10) * 3.5) % 3.5), 10.6 + h2(i, 11) * 4], q = proj(K, p); if (q) s += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(clamp(0.02 * K.f3 / toCam(K, p)[2], 1.5, 6))}" fill="#ffffff" opacity="0.85"/>`; }
   if (lp && lp[2] > D.z) { const c = card(K, lp, 0.0011, () => lantern({ lit: 1, flick: t, seed: 10120 })); if (c) s += c.svg; }
   // floor: earth with straw
@@ -674,11 +675,11 @@ export function barn3(K, t, o = {}) {
     let nr = vnorm(vcross(vsub(P[1], P[0]), [0, 1, 0])); if (vdot(nr, vsub(K.C, cen(P))) < 0) nr = nr.map((v) => -v);
     let q = face3(K, P, tone(Ls, mix(HK.timber, PAL.rust, 0.2), P, nr), { seed: 10210 + sd, w: 3.6 });
     const at = (u, y) => [lerp(hx, fx, u), y, lerp(D.z - 0.02, fz, u) + nr[2] * 0.02];
-    for (let k = 1; k < 6; k++) q += door < 0.05 ? ink3(K, [at(k / 6, 0.05), at(k / 6, D.h - 0.05)], { w: 3.4, col: "#e8ecff", op: 0.85 }) : ink3(K, [at(k / 6, 0.05), at(k / 6, D.h - 0.05)], { w: 2.2, col: HK.timberD });
+    for (let k = 1; k < 6; k++) q += ink3(K, [at(k / 6, 0.05), at(k / 6, D.h - 0.05)], { w: 2.2, col: HK.timberD }) + (leak > 0.01 ? ink3(K, [at(k / 6, 0.05), at(k / 6, D.h - 0.05)], { w: 3.4 * leak + 0.6, col: "#e8ecff", op: 0.85 * leak }) : "");
     q += ink3(K, [at(0.05, 0.4), at(0.95, 0.4)], { w: 12, col: HK.timberD }) + ink3(K, [at(0.05, 2.6), at(0.95, 2.6)], { w: 12, col: HK.timberD }) + ink3(K, [at(0.08, 0.45), at(0.92, 2.55)], { w: 11, col: HK.timberD });
     S.add([lerp(hx, fx, 0.5), 1.5, lerp(D.z, fz, 0.5)], q, -0.1);
   }
-  if (door < 0.05) S.add([0, 0.01, D.z], ink3(K, [[-D.x, 0.015, D.z - 0.03], [D.x, 0.015, D.z - 0.03]], { w: 4, col: "#e8ecff", op: 0.9 }) + ink3(K, [[0, 0.05, D.z - 0.03], [0, D.h - 0.05, D.z - 0.03]], { w: 4, col: "#e8ecff", op: 0.9 }), -0.2);
+  if (leak > 0.01) S.add([0, 0.01, D.z], ink3(K, [[-D.x, 0.015, D.z - 0.03], [D.x, 0.015, D.z - 0.03]], { w: 4 * leak + 0.6, col: "#e8ecff", op: 0.9 * leak }) + ink3(K, [[0, 0.05, D.z - 0.03], [0, D.h - 0.05, D.z - 0.03]], { w: 4 * leak + 0.6, col: "#e8ecff", op: 0.9 * leak }), -0.2);
   if (lp && lp[2] <= D.z) S.card(card(K, lp, 0.0011, () => lantern({ lit: 1, flick: t, seed: 10120 })), -0.05);
   for (const [x, zz, sc] of fgHay) S.card(dimCard(card(K, [x, 0, zz], 0.0026 * (sc || 1), () => hayPile({ seed: 7600 + Math.round(x * 10) })), litK(Ls, [x, 0.8, zz])), 0);
   for (const e of extra) S.card(e.dark === false ? card(K, e.pos, e.mpp || 0.0021, e.build, e.o || {}) : dimCard(card(K, e.pos, e.mpp || 0.0021, e.build, e.o || {}), e.k ?? litK(Ls, vadd(e.pos, [0, 1, 0]))), e.bias || 0);
@@ -754,9 +755,9 @@ export function shed3(K, t, o = {}) {
   s += boards3(K, Ls, { x0: Sh.x0, x1: Sh.x1, z0: L.z0, z1: Sh.z1, y: L.y, w: 0.2, ax: "x", col: HK.plankD, colD: HK.timberD, seed: 10340, seg: 0.5, knots: false });
   for (const x of [-2.2, -0.9, 0.4, 1.7]) S.add([x, L.y - 0.08, 3.2], boxL(K, Ls, [x - 0.07, L.y - 0.18, L.z0], [x + 0.07, L.y, Sh.z1], HK.timber, 10350 + x * 10), 0.3);
   S.add([0, L.y, L.z0], boxL(K, Ls, [Sh.x0, L.y - 0.22, L.z0 - 0.1], [Sh.x1, L.top, L.z0 + 0.04], HK.timber, 10360, { grain: "front" }), -0.1);
-  if (K.C[1] > L.top - 0.6) S.add([0, L.top + 0.2, 3.2], strawSurface(K, Ls, { x0: Sh.x0, x1: Sh.x1, z0: L.z0, z1: Sh.z1, y0: L.top, cell: 0.22, mounds: [[-1.6, 3.4, 0.5, 1.0], [1.4, 4.2, 0.6, 1.1]], hollows: [{ x: 0.6, z: 3.0, a: 0.15, d: 0.28 }], hk: loftHollow, seed: 10370, dark: 0.35 }), 0.6);
+  if (K.C[1] > L.top - 1.5) S.add([0, L.top + 0.2, 3.2], strawSurface(K, Ls, { x0: Sh.x0, x1: Sh.x1, z0: L.z0, z1: Sh.z1, y0: L.top, cell: 0.22, mounds: [[-1.6, 3.4, 0.5, 1.0], [1.4, 4.2, 0.6, 1.1]], hollows: [{ x: 0.6, z: 3.0, a: 0.15, d: 0.28 }], hk: loftHollow, seed: 10370, dark: 0.35 }), 0.6);
   // the dark above the loft edge: the open gable air under the roof, a black-plum wall the straw hangs against (reads big and dark from below)
-  if (K.C[1] < L.top - 0.4) S.add([0, 3.4, 2.6], faceL(K, Ls, [[Sh.x0, L.top, 2.4], [Sh.x1, L.top, 2.4], [Sh.x1, Y, 2.4], [Sh.x0, Y, 2.4]], [0, 0, -1], "#1d131b", 10365, { flat: true, w: 2 }), 0.2);
+  { const fadeA = 1 - clamp((K.C[1] - 2.2) / 0.7); if (fadeA > 0.01) S.add([0, 3.4, 2.6], `<g opacity="${n(fadeA)}">` + faceL(K, Ls, [[Sh.x0, L.top, 2.4], [Sh.x1, L.top, 2.4], [Sh.x1, Y, 2.4], [Sh.x0, Y, 2.4]], [0, 0, -1], "#1d131b", 10365, { flat: true, w: 2 }) + "</g>", 0.2); }
   { let q = ""; for (let i = 0; i < 110; i++) { const x = Sh.x0 + 0.1 + h2(i, 1, 9) * 5.8, len = 0.2 + 0.7 * h2(i, 2, 9) ** 1.5, z0_ = L.z0 - 0.1; q += ink3(K, [[x, L.top + 0.06, z0_ + 0.06], [x + 0.02, L.top - 0.02, z0_ - 0.03], [x + 0.08 * (h2(i, 3, 9) - 0.5), L.top - len * 0.6, z0_ - 0.07], [x + 0.14 * (h2(i, 4, 9) - 0.5), L.top - len, z0_ - 0.06]], { w: 6 + 6 * h2(i, 5, 9), col: h2(i, 6, 9) < 0.45 ? "#5a3e1a" : h2(i, 6, 9) < 0.8 ? HK.hayD : HK.hayS, taper: 0.3 }); } S.add([0, L.top - 0.15, L.z0 - 0.12], q, -0.15); }
   // ladder
   { const A = Sh.ladder.foot, B = Sh.ladder.top; let q = ""; for (const dx of [-0.22, 0.22]) q += beam3(K, Ls, vadd(A, [dx, 0, 0]), vadd(B, [dx, 0, 0]), 0.06, 0.08, HK.timber, 10380 + dx * 10); for (let k = 1; k < 10; k++) { const p = vadd(A, vsub(B, A), k / 10); q += beam3(K, Ls, vadd(p, [-0.22, 0, 0]), vadd(p, [0.22, 0, 0]), 0.035, 0.035, HK.plank, 10390 + k); } S.add(vadd(A, vsub(B, A), 0.5), q, 0); }
@@ -767,7 +768,7 @@ export function shed3(K, t, o = {}) {
   S.add(vadd(M, [0, 0.2, 0]), (() => { let q = boxL(K, Ls, [M[0] - 0.3, M[1], M[2] - 0.3], [M[0] + 0.3, M[1] + 0.05, M[2] + 0.3], HK.iron, 10410) + boxL(K, Ls, [M[0] - 0.24, M[1] + 0.05, M[2] - 0.24], [M[0] + 0.24, M[1] + 0.4, M[2] + 0.24], "#5d7366", 10411) + boxL(K, Ls, [M[0] - 0.2, M[1] + 0.4, M[2] - 0.18], [M[0] + 0.2, M[1] + 0.46, M[2] + 0.18], "#4b5e54", 10412);
     const fd = decal(K, [M[0] - 0.243, M[1] + 0.23, M[2]], [0, 0, -1], [0, -1, 0], 0.0007, () => finsDecal(), { nr: [-1, 0, 0] }); if (fd) q += fd.svg;
     const pw = decal(K, [M[0] - 0.02, M[1] + 0.23, M[2] - 0.26], [-1, 0, 0], [0, -1, 0], 0.0006, () => wheelDecal(170, 6, 10413, "#3a3a44"), { minZ: 0.3 }); if (pw) q += pw.svg;
-    q += ink3(K, [[M[0] - 0.12, M[1] + 0.33, M[2] - 0.27], [M[0] - 0.6, M[1] + 0.1, M[2] - 0.35], [-0.2, 0.75, 2.3]], { w: 4, col: "#2a2226" }) + ink3(K, [[M[0] + 0.08, M[1] + 0.13, M[2] - 0.27], [M[0] - 0.5, M[1] - 0.2, M[2] - 0.33], [0.0, 0.35, 2.3]], { w: 4, col: "#2a2226" });
+    q += ink3(K, [[M[0] - 0.12, M[1] + 0.33, M[2] - 0.27], [M[0] - 0.2, M[1] + 0.05, M[2] - 0.3], [M[0] - 0.16, 0.1, M[2] - 0.28]], { w: 4, col: "#2a2226" }) + ink3(K, [[M[0] + 0.08, M[1] + 0.13, M[2] - 0.27], [M[0] + 0.1, M[1] - 0.25, M[2] - 0.3], [M[0] + 0.1, 0.1, M[2] - 0.28]], { w: 4, col: "#2a2226" });   // belts drop along the bench side to the floor, never across the room
     S.card(card(K, [Bc.x0 + 0.2, Bc.y, 0.4], 0.0008, () => canCard()), -0.02); S.card(card(K, [Bc.x0 + 0.35, Bc.y, -1.35], 0.0006, () => wrenchCard(), { r: 70 }), -0.02);
     return q; })(), 0);
   [[sawCard, [Sh.x1 - 0.01, 1.55, -1.2], 0.001], [wrenchCard, [Sh.x1 - 0.01, 1.6, -0.55], 0.0011], [coilCard, [Sh.x1 - 0.01, 1.7, 0.2], 0.0011], [scytheCard, [Sh.x0 + 0.01, 2.6, 2.0], 0.0012]].forEach(([f, p, m], k) => { const d = decal(K, p, p[0] > 0 ? [0, 0, -1] : [0, 0, 1], [0, -1, 0], m, () => f(), { nr: [p[0] > 0 ? -1 : 1, 0, 0] }); if (d) S.add(p, d.svg, 0.15); });
@@ -809,7 +810,12 @@ export function loft3(K, t, o = {}) {
   // floor boards (under the straw) + the hatch hole
   const hx = [0.4, 1.3, -0.4, 0.4];
   s += boards3(K, Ls, { x0: -3.6, x1: 3.6, z0: Lf.z0, z1: Lf.z1, y: 0, w: 0.3, ax: "z", up: true, col: HK.plankD, colD: HK.timberD, seed: 10500, seg: 0.6, knots: false });
-  if (hatch) { const q = P3(K, [[hx[0], 0.003, hx[2]], [hx[1], 0.003, hx[2]], [hx[1], 0.003, hx[3]], [hx[0], 0.003, hx[3]]]); if (q) s += poly(q, mix(HK.nightD, HK.lamp, 0.85 * hatchGlow), { seed: 10501, w: 4 }); }
+  if (hatch) {
+    const q = P3(K, [[hx[0], 0.003, hx[2]], [hx[1], 0.003, hx[2]], [hx[1], 0.003, hx[3]], [hx[0], 0.003, hx[3]]]); if (q) s += poly(q, mix("#150d12", HK.lamp, 0.1 * hatchGlow), { seed: 10501, w: 4 });
+    const q2 = P3(K, [[hx[0] + 0.05, 0.004, hx[2] + 0.04], [hx[1] - 0.05, 0.004, hx[2] + 0.04], [hx[1] - 0.05, 0.004, hx[2] + 0.34], [hx[0] + 0.05, 0.004, hx[2] + 0.34]]); if (q2) s += shape(q2, mix("#150d12", HK.lamp, 0.55 * hatchGlow), { line: false });   // lantern glow on the far shaft wall
+    const tb = HK.timber, FR = (a, b, sd, bias) => S.add([(a[0] + b[0]) / 2, 0.05, (a[2] + b[2]) / 2], boxL(K, Ls, a, b, tb, sd, { grain: true }), bias);
+    FR([hx[0] - 0.12, 0, hx[3]], [hx[1] + 0.12, 0.12, hx[3] + 0.12], 10502, 0); FR([hx[0] - 0.12, 0, hx[2] - 0.12], [hx[1] + 0.12, 0.12, hx[2]], 10503, 0); FR([hx[0] - 0.12, 0, hx[2]], [hx[0], 0.12, hx[3]], 10504, -0.06); FR([hx[1], 0, hx[2]], [hx[1] + 0.12, 0.12, hx[3]], 10505, -0.06);
+  }
   // gable walls (z ends): dark boards
   for (const [zz, nr] of [[Lf.z1, [0, 0, -1]], [Lf.z0, [0, 0, 1]]]) s += litPlane(K, Ls, [[-3.6, 0, zz], [3.6, 0, zz], [0, 3.3, zz]], nr, HK.timberD, 10502 + zz);
   // roof undersides: tile rows between battens, the gap
@@ -837,7 +843,7 @@ export function loft3(K, t, o = {}) {
   for (let z = Lf.z0 + 1.2; z < Lf.z1; z += 1.8) S.add([0, 2.1, z], beam3(K, Ls, [-1.45, 2.05, z], [1.45, 2.05, z], 0.12, 0.16, HK.timber, 10560 + Math.round(z * 10)), 0.3);
   for (const sd of [-1, 1]) for (let r = 1; r < 11; r += 2) { const u = r / 11; S.add(slopeP(sd, u, 3), beam3(K, Ls, vadd(slopeP(sd, u, Lf.z0), slopeN(sd), 0.02), vadd(slopeP(sd, u, Lf.z1), slopeN(sd), 0.02), 0.04, 0.03, HK.plankD, 10580 + r + sd * 20), 0.6); }
   // straw floor with the hollows
-  s += (strawSurface(K, Ls, { x0: -3.4, x1: 3.4, z0: Lf.z0 + 0.1, z1: Lf.z1 - 0.1, cell: 0.16, mounds: Lf.mounds, hollows: Lf.hollows.map((h) => ({ ...h, d: 0.32 })), hk: hollows, cap: (x) => RF.h * (1 - Math.abs(x) / RF.r) - 0.12, hole: hatch ? hx : null, seed: 10600 }));
+  s += (strawSurface(K, Ls, { x0: -3.4, x1: 3.4, z0: Lf.z0 + 0.1, z1: Lf.z1 - 0.1, cell: 0.16, mounds: Lf.mounds, hollows: Lf.hollows.map((h) => ({ ...h, d: 0.32 })), hk: hollows, cap: (x) => RF.h * (1 - Math.abs(x) / RF.r) - 0.12, hole: hatch ? [hx[0] - 0.3, hx[1] + 0.3, hx[2] - 0.3, hx[3] + 0.3] : null, seed: 10600 }));
   if (lamp && lamp.card !== false) S.card(card(K, lamp.pos, 0.0011, () => lantern({ lit: 1, flick: t, seed: 10610 }), { ax: 0, ay: 0 }), -0.05);
   // o.riser = { pos, mpp, build }: a person climbing up through the hatch, clipped to the hole + everything above its rim
   if (hatch && o.riser) { const c = card(K, o.riser.pos, o.riser.mpp || 0.0021, o.riser.build), hq = P3(K, [[hx[0], 0, hx[2]], [hx[1], 0, hx[2]], [hx[1], 0, hx[3]], [hx[0], 0, hx[3]]]); if (c && hq) { const id = uid("rs"), top = Math.max(...hq.map((q) => q[1])) - (Math.max(...hq.map((q) => q[1])) - Math.min(...hq.map((q) => q[1]))) * 0.5; S.add([0.85, 0.3, 0], `<clipPath id="${id}"><path d="${pth(hq)}Z"/><rect x="-2000" y="-4000" width="5080" height="${n(4000 + top)}"/></clipPath><g clip-path="url(#${id})">${c.svg}</g>`, -0.2); } }
@@ -867,7 +873,7 @@ export function tileGapView(t, o = {}) {
     q += line3(K, [-2.4, 0.9, -9], [2.4, 0.9, -9], { seed: 10862, w: 12, col: HK.timber }) + line3(K, [-2.4, 0.5, -9], [2.4, 0.5, -9], { seed: 10863, w: 10, col: HK.timber });
     return q;
   };
-  const farm = setFarm(Kf, t, { night, prints: 0, extra: [...trees, ...fence, ...extra], smoke: night ? 1 : 0, tileGap: false }) + yard(Kf) + (o.over ? o.over(Kf) : "");
+  const farm = setFarm(Kf, t, { night: night || dusk, prints: 0, extra: [...trees, ...fence, ...extra], smoke: night ? 1 : 0, tileGap: false }) + yard(Kf) + (o.over ? o.over(Kf) : "");
   const k = 1 + push * push * 4, cx = 540, cy = 960, w = 400 * k, h = 190 * k;
   const slit = pp(cx - w, cy - h * 0.7, cx - w * 0.05, cy - h, cx + w * 0.05, cy - h * 1.35, cx + w, cy - h * 1.2, cx + w * 1.02, cy + h * 0.9, cx + w * 0.04, cy + h * 1.05, cx - w * 0.04, cy + h * 0.7, cx - w * 1.03, cy + h);
   const slitBig = slit.map((p) => [cx + (p[0] - cx) * 1.07, cy + (p[1] - cy) * 1.12]);
@@ -878,7 +884,7 @@ export function tileGapView(t, o = {}) {
   s += shape(slitBig, "#0e0809", { seed: 10735, w: 7 });   // the dark pushed-aside tiles all round the slit
   s += `<clipPath id="${id}"><path d="M${slit.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${farm}</g>`;
   s += shape(slit, "none", { seed: 10730, w: 7 }) + ink(slit.slice(0, 4), { seed: 10731, w: 5 * Math.sqrt(k), col: "#d8c8b4", op: 0.8 }) + ticks(cx - w, cy - h * 1.5, 2 * w, h * 0.6, 14, { seed: 10732, len: 22 * Math.sqrt(k), ang: 1.2, col: "#e0c09a", op: 0.9 });
-  return s + nightGrade([{ x: cx, y: cy, r: 1000 * Math.sqrt(k), k: 1 }], night ? 0.45 : dusk ? 0.4 : 0.25, uid("ngt"));
+  return s + nightGrade([{ x: cx, y: cy, r: 1000 * Math.sqrt(k), k: 1 }], night ? 0.45 : dusk ? 0.3 : 0.25, uid("ngt"));
 }
 
 // ================================================================ SET 6: THE STAIR CEILING (stairs3), demolition 1923
@@ -887,6 +893,8 @@ export function tileGapView(t, o = {}) {
 // along x at y 2.55 (STAIRS.Y) from z -1.5 to 2.4; over the landing it is open to the attic, and the roof is half off:
 // daylight (the bright thing). Two boards at STAIRS.slot (z 1.0..1.44) are prised off by o.open 0..1 (a crowbar in
 // the gap); in the cavity above them lies the bundle: a long handle wrapped in a dark rag (STAIRS.bundle). Never the head.
+// only the cloth-wrapped grip of the weapon: a fat rag-bound cylinder running under the boards at both ends (the cavity clip hides the ends): never a shaft end, never the head
+const wrappedGrip = (seed = 11400) => { let q = tube(pp(-700, 4, 0, 0, 700, -4), [46, 54, 54, 46], "#6a5848", { seed, w: 3.6 }); for (let k = -5; k <= 5; k++) q += ink(pp(k * 110 - 18, -50, k * 110 + 16, 0, k * 110 - 10, 52), { seed: seed + 5 + k, w: 5, col: "#3a2e26", op: 0.85 }); q += ink(pp(-600, -24, 0, -30, 600, -24), { seed: seed + 30, w: 5, col: "#8c7a66", op: 0.8 }); return q; };
 export const STAIRS = {
   Y: 2.55, x0: -0.55, x1: 0.55, rise: 0.2, run: 0.26, n: 13, slot: { z0: 0.92, z1: 1.36 }, cavity: 0.26, bundle: [0.0, 2.6, 1.14],
   cams: { up: { C: [0.1, 1.25, -1.15], T: [0.0, 2.55, 1.3], f3: 900 }, push: { C: [0.25, 1.45, 0.2], T: [0.0, 2.6, 1.14], f3: 950 }, side: { C: [0.35, 1.5, -0.6], T: [-0.1, 1.9, 2.6], f3: 900 } },
@@ -918,7 +926,7 @@ export function stairs3(K, t, o = {}) {
     c += faceL(K, Ls, [[sx0, cy0, sl.z1 + 0.3], [sx1, cy0, sl.z1 + 0.3], [sx1, cy1, sl.z1 + 0.3], [sx0, cy1, sl.z1 + 0.3]], [0, 0, -1], "#8a6a4a", 10911) + faceL(K, Ls, [[sx1, cy0, sl.z0 - 0.3], [sx0, cy0, sl.z0 - 0.3], [sx0, cy1, sl.z0 - 0.3], [sx1, cy1, sl.z0 - 0.3]], [0, 0, 1], "#8a6a4a", 10912);
     c += faceL(K, Ls, [[sx0, cy0, sl.z0 - 0.3], [sx0, cy0, sl.z1 + 0.3], [sx0, cy1, sl.z1 + 0.3], [sx0, cy1, sl.z0 - 0.3]], [1, 0, 0], HK.timber, 10913) + faceL(K, Ls, [[sx1, cy0, sl.z1 + 0.3], [sx1, cy0, sl.z0 - 0.3], [sx1, cy1, sl.z0 - 0.3], [sx1, cy1, sl.z1 + 0.3]], [-1, 0, 0], HK.timber, 10914);
     c += ticks(0, 0, 1080, 1920, 0) + dots(oq[0][0], Math.min(...oq.map((q) => q[1])) - 10, Math.abs(oq[1][0] - oq[0][0]), 60, 30, { seed: 10915, col: "#c9a46a", op: 0.8, r0: 3 });
-    const b = decal(K, [St.bundle[0] + 0.02, Y + 0.035, St.bundle[2]], [1, 0, 0], [0, 0, 1], 0.0014, () => bundle({}), { minZ: 0.2 }); if (b) c += b.svg;
+    const b = decal(K, [St.bundle[0], Y + 0.035, St.bundle[2]], [1, 0, 0], [0, 0, 1], 0.0012, () => wrappedGrip(), { minZ: 0.2 }); if (b) c += b.svg;
     s += ""; S.add([0, Y + 0.1, (sl.z0 + sl.z1) / 2], `<clipPath id="${id}"><path d="${pth(oq)}Z"/></clipPath><g clip-path="url(#${id})">${c}</g>`, 1.5);
   }
   // the ceiling boards (the slot boards skipped while open), joists at the ends
@@ -929,7 +937,7 @@ export function stairs3(K, t, o = {}) {
     const hang = (zA, zB, piv, ang, sd) => { const L = sx1 - sx0, P = [[0, 0], [L, 0], [L, 1], [0, 1]].map(([u, v]) => { const d = sd > 0 ? u : L - u, x = piv + sd * d * Math.cos(ang), y = Y - d * Math.sin(ang) - 0.002; return [x, y, lerp(zA, zB, v)]; }); return faceL(K, Ls, P, vnorm([sd * Math.sin(ang), -Math.cos(ang), 0]), HK.plank, 10940 + sd, { w: 3.2 }) + faceL(K, Ls, [P[1], P[2], vadd(P[2], [0, -0.025, 0]), vadd(P[1], [0, -0.025, 0])], [sd, 0, 0], "#f2d6a6", 10943 + sd, { w: 2.4 }) + ink3(K, [P[1], vadd(P[1], [0, 0.06, 0.02])], { w: 3, col: HK.iron }) + ink3(K, [P[2], vadd(P[2], [0, 0.06, -0.02])], { w: 3, col: HK.iron }); };
     if (open < 0.95) S.add([0, Y - 0.2, sl.z0 + 0.1], hang(sl.z0 + 0.005, sl.z0 + 0.215, sx0, open * 0.9, 1), -0.2);
     if (open < 0.6) S.add([0, Y - 0.1, sl.z1 - 0.1], hang(sl.z0 + 0.225, sl.z1 - 0.005, sx1, open * 0.3, -1), -0.25);
-    S.add([0.3, Y - 0.3, sl.z1], beam3(K, Ls, [0.42, Y + 0.05, sl.z1 - 0.05], [0.15, Y - 0.75, sl.z1 - 0.35], 0.025, 0.025, "#3a3a46", 10950), -0.4);
+    if (o.crowbar !== false && open > 0.02 && o.bar !== 0) S.add([0.3, Y - 0.3, sl.z1], beam3(K, Ls, [0.42, Y + 0.05, sl.z1 - 0.05], [0.15, Y - 0.75, sl.z1 - 0.35], 0.025, 0.025, "#3a3a46", 10950), -0.4);
     const sp = proj(K, [sx0 + 0.05, Y, sl.z0]); if (sp) S.add([sx0, Y, sl.z0], ticks(sp[0] - 30, sp[1] - 20, 140, 40, 10, { seed: 10951, len: 18, col: "#f2d6a6", op: 1, tw: 4 }), -0.3);
   }
   // dust motes in the daylight
@@ -985,8 +993,8 @@ export function policeWall3(K, t, o = {}) {
   const Bd = P.board;
   S.add([0, 1.7, Wz], boxL(K, Ls, [Bd.x0, Bd.y0, Wz - 0.04], [Bd.x1, Bd.y1, Wz], "#9a7a54", 11110, { cols: { front: "#a8865c" } }) + beam3(K, Ls, [Bd.x0 - 0.03, Bd.y1 + 0.02, Wz - 0.05], [Bd.x1 + 0.03, Bd.y1 + 0.02, Wz - 0.05], 0.06, 0.05, HK.timberD, 11111) + beam3(K, Ls, [Bd.x0 - 0.03, Bd.y0 - 0.02, Wz - 0.05], [Bd.x1 + 0.03, Bd.y0 - 0.02, Wz - 0.05], 0.06, 0.05, HK.timberD, 11112), 0.3);
   const kinds = ["n", "n", "sil", "tramp", "n", "police", "sil", "n", "n", "sil", "n", "tramp", "n", "sil", "n", "n", "tramp", "sil", "n", "n", "sil"], cross = [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0];
-  kinds.forEach((k_, i) => { const col = i % 7, row = Math.floor(i / 7), x = Bd.x0 + 0.26 + col * 0.52 + (row % 2 ? 0.1 : 0) + 0.04 * (h2(i, 7) - 0.5), y = Bd.y1 - 0.06 - row * 0.44; const d = decal(K, [x, y, Wz - 0.045], [1, 0, 0], [0, -1, 0], 0.00105, () => portraitCard(k_, 11200 + i * 37, { cross: cross[i], pin: i % 3 ? PAL.rust : PAL.gold }), { nr: [0, 0, -1] }); if (d) S.add([x, y, Wz - 0.05], d.svg, 0.2); });
-  [[farmSketch, [2.15, 2.2, Wz - 0.01], 0.0011], [() => HKD.newspaper({}), [2.15, 1.55, Wz - 0.01], 0.0011]].forEach(([f, p, m]) => { const d = decal(K, p, [1, 0, 0], [0, -1, 0], m, () => f(), { nr: [0, 0, -1] }); if (d) S.add(p, d.svg, 0.2); });
+  kinds.forEach((k_, i) => { const col = i % 7, row = Math.floor(i / 7), x = Bd.x0 + 0.26 + col * 0.52 + (row % 2 ? 0.1 : 0) + 0.04 * (h2(i, 7) - 0.5), y = Bd.y1 - 0.06 - row * 0.44; const d = decal(K, [x, y, Wz - 0.045], [1, 0, 0], [0, -1, 0], 0.00105, () => portraitCard(k_, 11200 + i * 37, { cross: cross[i], pin: i % 3 ? PAL.rust : PAL.gold }), { nr: [0, 0, -1] }); if (d) S.add([x, y, Wz - 0.05], d.svg, -2.5); });
+  [[farmSketch, [2.15, 2.2, Wz - 0.01], 0.0011], [() => HKD.newspaper({}), [2.15, 1.55, Wz - 0.01], 0.0011]].forEach(([f, p, m]) => { const d = decal(K, p, [1, 0, 0], [0, -1, 0], m, () => f(), { nr: [0, 0, -1] }); if (d) S.add(p, d.svg, -2.5); });
   // the desk
   const D = P.desk;
   S.add([0.1, 0.4, 2.3], boxL(K, Ls, [D.x0, D.y - 0.05, D.z0], [D.x1, D.y, D.z1], HK.timber, 11300, { grain: "top" }) + boxL(K, Ls, [D.x0 + 0.03, 0, D.z0 + 0.05], [D.x0 + 0.5, D.y - 0.05, D.z1 - 0.02], HK.timberD, 11301) + boxL(K, Ls, [D.x1 - 0.5, 0, D.z0 + 0.05], [D.x1 - 0.03, D.y - 0.05, D.z1 - 0.02], HK.timberD, 11302) + [0, 1, 2].map((k) => (decal(K, [D.x0 + 0.265, D.y - 0.2 - k * 0.22, D.z0 + 0.045], [1, 0, 0], [0, -1, 0], 0.0007, () => poly(pp(-300, -120, 300, -120, 300, 120, -300, 120), HK.timber, { seed: 11303 + k, w: 2.4 }) + shape(ell(0, 0, 30, 14, 8), PAL.gold, { seed: 11306 + k, w: 2 }), { nr: [0, 0, -1] }) || { svg: "" }).svg).join(""), 0.1);

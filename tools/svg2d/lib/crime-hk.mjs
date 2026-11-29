@@ -430,7 +430,10 @@ export function setFarm(K, t, o = {}) {
   for (let i = 0; i < 40; i++) { const x = x0 + 0.3 + h2(i, 11) * (xh - 0.6), y = 0.8 + h2(i, 12) * (h - 1.2); s += line3(K, [x, y, z0 - 0.012], [x + 0.03, y + 0.18, z0 - 0.012], { seed: 6700 + i, w: 2.2, col: PAL.red, op: 0.6 }); }   // plaster marks
   // chimney + smoke
   const [cxx, , czz] = FARM.chimney; s += box3(K, [cxx - 0.35, h + rh - 1.0, czz - 0.35], [cxx + 0.35, h + rh + 1.0, czz + 0.35], mix(HK.plaster, PAL.rust, 0.3), 6650);
-  for (const z of [0.6]) s += face3(K, [[4.1, h + rh * 0.42, z0 - 0.01], [4.9, h + rh * 0.42, z0 - 0.01], [4.9, h + rh * 0.42 + 0.6, z0 - 0.01], [4.1, h + rh * 0.42 + 0.6, z0 - 0.01]], HK.nightD, { seed: 6655, w: 3 });
+  { // the attic vent: seated IN the front roof slope (it used to float at the wall plane above the eave), only when the slope faces the camera
+    const ov_ = 0.7, ye = h - ov_ * rh / (zc - z0), ze = z0 - ov_, upN = vnorm([0, zc - z0, -rh]), at = (x, u) => vadd([x, ye + (h + rh - ye) * u, ze + (zc - ze) * u], upN, 0.03);
+    if (vdot(upN, vsub(K.C, at(4.5, 0.43))) > 0) s += face3(K, [at(4.1, 0.38), at(4.9, 0.38), at(4.9, 0.47), at(4.1, 0.47)], HK.nightD, { seed: 6655, w: 3 }) + line3(K, at(4.1, 0.385), at(4.9, 0.385), { seed: 6656, w: 5, col: HK.snowS });
+  }
   if (smoke) { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, p = proj(K, [cxx - u * 3.2 + 0.6 * Math.sin(u * 5 + t * 0.8), h + rh + 1.3 + u * 7, czz]); if (p) pts.push(p); } if (pts.length > 3) { const sc = K.f3 / Math.max(1, toCam(K, [cxx, h + rh, czz])[2]); s += `<g opacity="${n(smoke)}">` + tube(pts, [0.6, 0.9, 1.2, 1.5, 1.8].map((v) => v * sc), mix("#e9e6f4", HK.wool, 0.3), { seed: 6660, w: 3.4 }) + dashRow(pts, { seed: 6661, gap: 22, len: 14, col: HK.wool, op: 0.8 }) + `</g>`; } }
   return s + frontC.map((c) => c.svg).join("");
 }
