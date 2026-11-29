@@ -212,6 +212,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   index.md as the tick list. Should lower Sol round-2 "not fixed" items (Hinterkaifeck: 12 of 25). Proof: Hinterkaifeck
   r2-answer.md on the final raw render: 24 items, 24 sheets, 1 command (looked at item-R1-6: the slat light through
   the shutting barn door, 69.18-69.83 s); before, 1 still per item by hand.
+- svg2d attached limbs (29 Nov, from La Llorona and The Drude; waits for Jonny's word): Jonny flagged a detached hand
+  twice on 29 Nov ("the hand isn't attached to the body" on the Llorona door, "arms glitchy, head detached" on the
+  Drude). `attachedArm()` in `tools/svg2d/lib/limbs.mjs` draws sleeve, forearm, wrist and hand as one tapered shape from
+  a frame edge or a shoulder point, and clamps the hand's size to the arm's length, so an svg2d hand cannot float or
+  be 3x the door. Should lower Jonny's "hand/arm not attached" notes (2 on 29 Nov: Drude and La Llorona) to 0 in the
+  next clip with hands. Proof: `node tools/svg2d/scenes/limbs-bench.mjs` draws `out/limbs-bench.png`, a 3x3 sheet
+  (bottom edge, left edge, shoulder point x open, grip, point) plus 16 root x pose checks and the scale clamp: PASS.
 
 ## Rows
 
