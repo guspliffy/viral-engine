@@ -204,6 +204,14 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   Sol round-2 "not fixed" items (Sandman: 12 of 19). Proof: Sandman, 34 shots: before 4+ separate steps (sm-sheets.mjs,
   a grab per time, montage, sm-strip.mjs re-drawing every frame in Chromium) and 2 kept scripts; after 1 command, 23 s
   for 34 strips + sheet.jpg (looked at shot-13a and sheet.jpg); before time not measured.
+- svg2d Sol burst sheets (29 Nov, from SomeOnesCrime Hinterkaifeck; waits for Jonny's "add them"): with the strips tool
+  on test, Sol round 2 still found 12 of round 1's 25 items open (48 %, Sandman 63 %): the builder checked each fix on
+  one still at Sol's time, and slat light, a translucent loft edge and a figure gone at a cut only show in motion.
+  `tools/svg2d/solcheck.mjs <answer.md> <video> <dir> [--w 270] [--step 0.1]` reads Sol's item lines (FIX n, R1-n,
+  "n S4 ...") and their times, and writes one sheet per item (7 frames from 2 steps before to 2 after each range) plus
+  index.md as the tick list. Should lower Sol round-2 "not fixed" items (Hinterkaifeck: 12 of 25). Proof: Hinterkaifeck
+  r2-answer.md on the final raw render: 24 items, 24 sheets, 1 command (looked at item-R1-6: the slat light through
+  the shutting barn door, 69.18-69.83 s); before, 1 still per item by hand.
 
 ## Rows
 
