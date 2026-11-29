@@ -1463,16 +1463,17 @@ export function lloronaExit(c, t, u, o = {}) {
 // HER HAND, CLOSE (v6b, screen space): long cold fingers that bend at two joints, wet highlights (no bone lines). The
 // group is placed so the INDEX FINGERTIP sits on (tx, ty); rot deg turns the whole hand (0 = the forearm runs in from
 // the left, the fingers point right and curl down). k px per cm. o { bend 0..1 (the index + middle hook at both joints),
-// curl 0..1 (ring + pinky fold in), point 0..1 (the middle folds in too: one reaching finger), spread (deg between fingers), t, sleeve (colour), drip 0..1 (a drop off the index) }
+// dark (v6c: backlit), curl 0..1 (ring + pinky fold in), point 0..1 (the middle folds in too: one reaching finger), spread (deg between fingers), t, sleeve (colour), drip 0..1 (a drop off the index) }
 export function clawHand(tx, ty, rot, k, o = {}) {
   const t = o.t || 0, bd = clamp(o.bend ?? 0.5), cl = clamp(o.curl ?? 0.7), spr = o.spread ?? 0, pnt = clamp(o.point ?? 0);   // point 1: only the index reaches (the middle folds in with the others)
-  const sk = "#d6e6f6", skS = "#8aa0bc", skD = "#6a7e98", nail = "#46505e", wetL = "#ffffff", slv = o.sleeve ?? "#e4eaf0", slvS = "#8a9cb4";
+  const dk = !!o.dark;   // v6c: backlit (a dark hand, the wet highlights become the cold rim)
+  const sk = dk ? "#1c2434" : "#d6e6f6", skS = dk ? "#0c1018" : "#8aa0bc", skD = dk ? "#0a0e16" : "#6a7e98", nail = dk ? "#04060a" : "#46505e", wetL = dk ? "#c4dcff" : "#ffffff", slv = o.sleeve ?? (dk ? "#161d2c" : "#e4eaf0"), slvS = dk ? "#0d121c" : "#8a9cb4";
   // [knuckle y, segment lengths, base angle, bend at joint 1, bend at joint 2, width]
   const F = [[3.5, [4.8, 3.4, 2.8], 10 + spr * 1.5, 38 + 52 * cl, 46 + 40 * cl, 1.3], [1.2, [6.4, 4.4, 3.4], 5 + spr * 0.5, 28 + 54 * cl, 34 + 46 * cl, 1.5],
     [-1.1, [7.2, 5.0, 3.8], 0 - spr * 0.5, lerp(12 + 34 * bd, 30 + 50 * cl, pnt), lerp(16 + 36 * bd, 40 + 44 * cl, pnt), 1.55], [-3.3, [6.8, 4.7, 3.7], -5 - spr * 1.5, 10 + 30 * bd, 14 + 34 * bd, 1.5]];
   const fk = ([y0, L, a0, b1, b2]) => { const pts = [[10, y0]], ang = [a0, a0 + b1, a0 + b1 + b2]; let p = pts[0];
     L.forEach((l, i) => { const a = ang[i] * Math.PI / 180; p = [p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l]; pts.push(p); }); return { pts, ang }; };
-  const fingers = F.map((f) => ({ ...fk(f), w: f[5] }));
+  const fingers = F.map((f) => ({ ...fk(f), w: f[5] * (dk ? 0.72 : 1) }));   // backlit: thinner, longer-looking
   const tip = fingers[3].pts[3];
   let s = `<g transform="translate(${n(tx)},${n(ty)}) rotate(${n(rot)}) scale(${n(k)}) translate(${n(-tip[0])},${n(-tip[1])})">`;
   // the soaked sleeve, out of frame to the left (she is never a detached hand)
@@ -1485,14 +1486,14 @@ export function clawHand(tx, ty, rot, k, o = {}) {
     g += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="1.05" ry="${n(f.w * 0.42)}" transform="rotate(${n(f.ang[2])} ${n(cx)} ${n(cy)})" fill="${nail}" opacity="0.9"/>`;
     // wet light along the back of each segment, broken at the joints (water, not bones)
     for (let i = 0; i < 3; i++) { const aa = f.ang[i] * Math.PI / 180, bx = Math.sin(aa) * f.w * 0.62, by = -Math.cos(aa) * f.w * 0.62, A = q[i], B = q[i + 1];
-      g += ln(`M${n(lerp(A[0], B[0], 0.18) + bx)},${n(lerp(A[1], B[1], 0.18) + by)} L${n(lerp(A[0], B[0], 0.78) + bx)},${n(lerp(A[1], B[1], 0.78) + by)}`, wetL, 0.3 + 0.1 * (2 - i), `opacity="${shade ? 0.45 : 0.85}"`); }
-    g += ell(lerp(q[1][0], q[2][0], 0.5), lerp(q[1][1], q[2][1], 0.5), 0.42, 0.42, wetL, `opacity="0.9"`);
+      g += ln(`M${n(lerp(A[0], B[0], dk ? 0 : 0.18) + bx)},${n(lerp(A[1], B[1], dk ? 0 : 0.18) + by)} L${n(lerp(A[0], B[0], dk ? 1 : 0.78) + bx)},${n(lerp(A[1], B[1], dk ? 1 : 0.78) + by)}`, wetL, dk ? 0.22 : 0.3 + 0.1 * (2 - i), `opacity="${dk ? 0.6 : shade ? 0.45 : 0.85}"`); }
+    if (!dk) g += ell(lerp(q[1][0], q[2][0], 0.5), lerp(q[1][1], q[2][1], 0.5), 0.42, 0.42, wetL, `opacity="0.9"`);
     return g; };
   s += finger(fingers[0], true) + finger(fingers[1], true);
   // the back of the hand: smooth, two soft tendon shadows, beads of water
   s += `<path d="M-1.6,-4.6 C2,-5.4 7,-5.4 10.6,-4.6 Q11.6,0 10.8,4.8 C7,5.6 2,5.4 -1.6,4.4 Q-2.6,0 -1.6,-4.6 Z" fill="${sk}" ${ik_(0.3)}/>` +
     ln(`M1,-2.2 Q5,-2.6 9.6,-3.2 M1,1 Q5,1.2 9.6,1.4`, skS, 0.5, `opacity="0.28"`) + ln(`M-0.6,-4.2 C3,-5 7,-5 10.2,-4.3`, wetL, 0.4, `opacity="0.75"`) +
-    [[2.4, -2.6], [5.8, 0.4], [8.4, -3], [3.6, 2.6]].map(([bx, by]) => ell(bx, by, 0.5, 0.44, wetL, `opacity="0.9"`)).join("");
+    (dk ? "" : [[2.4, -2.6], [5.8, 0.4], [8.4, -3], [3.6, 2.6]].map(([bx, by]) => ell(bx, by, 0.5, 0.44, wetL, `opacity="0.9"`)).join(""));
   s += finger(fingers[2], false) + finger(fingers[3], false);
   // the thumb, tucked under
   s += `<path d="${ribbon([[2, -4], [5, -7.2], [8.4, -8.6], [10.6, -8.6]], [2.6, 2.2, 1.8, 1.3])}" fill="${mix(sk, skD, 0.2)}" ${ik_(0.28)}/>` + ln(`M4,-6.6 Q6.6,-8.4 9.6,-8.8`, wetL, 0.3, `opacity="0.6"`);
@@ -1563,66 +1564,67 @@ export function reachClose(t, o = {}) {
   return s;
 }
 
-// THE SCREAM, CLOSE (v6b, shot 20): in the real room beside the crib, same axis. Her head and shoulders in three-quarter
-// profile facing right; o.jerk 0..1 snaps the head UP (bent over the crib -> thrown back), the wet ropes swing back off
-// the face; o.scream 0..1 opens a big BLACK OVAL mouth in a pale lower face (chin + jaw only: the hair covers her from
-// the nose up, no eyes, no lips, no teeth); one hand claws up beside her head. o.recoil 0..1 pulls her up and out of
-// frame left. The crib rail, the rosary loop and a piece of his blanket share the bottom of the frame.
+// THE SCREAM, CLOSE (v6c, shot 20): in the real room beside the crib, BACKLIT: the cold window is behind her, she is a
+// dark silhouette with a thin cold rim. o.jerk 0..1 snaps the head UP and back (neck stretched, shoulders rising), water
+// flies off the hair; the wet black clumps over her face part as the head goes back (o.scream 0..1 widens the gap) and
+// through the gap only a pale, stretched jaw and a TALL, irregular black mouth (narrow at the top, too long for a human
+// jaw). No eyes, no ring, no lips or teeth. One hand claws up beside her (dark, rim-lit). o.recoil 0..1 pulls her up and
+// out of frame left. The crib rail + the rosary loop run along the bottom.
 export function screamClose(t, o = {}) {
   const jk = clamp(o.jerk ?? 1), sc = clamp(o.scream ?? 1), rc = clamp(o.recoil || 0);
-  const wall = S_("#3a4878"), wallD = mix(wall, "#000000", 0.45), white = S_("#f4f2ec"), whiteS = mix(white, "#4a5a80", 0.45), hair = "#07070b", sheen = "#9ab0d0";
-  const skin = "#d8e6f4", skinS = "#8aa0bc", dress = "#eef0f2", dressS = "#9aa8bc", wet = "#6e8298";
-  let s = `<rect width="${W}" height="${H}" fill="${wallD}"/>`;
-  // the wall: soft dark blue, a few dim star decals; the window at the left edge with rain and the cold rim
-  s += [[820, 300, 18], [960, 520, 14], [700, 180, 12], [1000, 140, 16]].map(([x, y, r], i) => { const st = Array.from({ length: 10 }, (_, m) => { const a = -Math.PI / 2 + m * Math.PI / 5, rr = m % 2 ? r * 0.45 : r; return `${m ? "L" : "M"}${n(x + Math.cos(a) * rr)},${n(y + Math.sin(a) * rr)}`; }).join(" ") + " Z"; return flat(st, S_("#c8a050"), `opacity="0.35"`); }).join("");
-  s += flat(`M0,120 L190,120 L190,1500 L0,1500 Z`, "#0a1020") + rain(t, { n: 26, a: 0.7, x0: 0, x1: 190, y0: 120, y1: 1500, slant: -0.15, speed: 1700, w: 1.6, col: "#bcd0f0" }) +
-    flat(`M190,100 L230,100 L230,1520 L190,1520 Z`, mix(white, wallD, 0.55)) + ln(`M228,110 L228,1510`, "#a8c8ff", 5, `opacity="0.75"`) + `<rect x="150" y="100" width="160" height="1420" fill="#8ab0e8" opacity="0.10" filter="url(#lblur8)"/>`;
-  // her: the figure moves as one (jerk lifts the head + shoulders; recoil pulls it up-left out of frame)
-  const ox = lerp(80, 0, jk) - 640 * rc, oy = lerp(230, 0, jk) - 260 * rc, tilt = lerp(38, -36, jk) - 10 * rc, hc = [560 + ox, 700 + oy];
+  const rimC = "#c4dcff", dark = "#0d121c", darkB = "#161d2c", hairC = "#040406", sheen = "#7a90b4", jawC = "#8e9cb2", jawS = "#4a5870";
+  const rimmed = (d, fill, w = 7, op = 0.9) => `<path d="${d}" fill="none" stroke="${rimC}" stroke-width="${w}" stroke-linejoin="round" opacity="${op}"/><path d="${d}" fill="${fill}"/>`;
+  let s = `<rect width="${W}" height="${H}" fill="#05070d"/>`;
+  // the window BEHIND her: cold glass glowing, rain running, the cross bars; a bloom where her head cuts it
+  const wx0 = 200, wx1 = 940, wy0 = 150, wy1 = 1420;
+  s += `<rect x="${wx0}" y="${wy0}" width="${wx1 - wx0}" height="${wy1 - wy0}" fill="#3a5488"/>` + `<ellipse cx="560" cy="620" rx="420" ry="560" fill="#8eb2ec" opacity="0.55" filter="url(#lblur8)"/>` +
+    `<ellipse cx="560" cy="600" rx="240" ry="300" fill="#d4e6ff" opacity="0.35" filter="url(#lblur8)"/>` +
+    rain(t, { n: 60, a: 0.9, x0: wx0, x1: wx1, y0: wy0, y1: wy1, slant: -0.15, speed: 1800, w: 2, col: "#e6f0ff" });
+  for (let i = 0; i < 30; i++) { const x = wx0 + 20 + (wx1 - wx0 - 40) * hash(i * 1.9), y = wy0 + (wy1 - wy0) * frac(hash(i * 3.7) + t * (0.05 + 0.1 * hash(i))); s += ln(`M${n(x)},${n(y - 40)} L${n(x + 1)},${n(y)}`, "#eef4ff", 2, `opacity="0.5"`) + ell(x + 1, y + 4, 5, 6, "#f4f8ff", `opacity="0.6"`); }
+  s += flat(`M${wx0},${wy0} L${wx1},${wy0} L${wx1},${wy1} L${wx0},${wy1} Z M${wx0 + 26},${wy0 + 26} L${wx0 + 26},${wy1 - 26} L${wx1 - 26},${wy1 - 26} L${wx1 - 26},${wy0 + 26} Z`, "#0a0e18", `fill-rule="evenodd"`) +
+    flat(`M${wx0},770 L${wx1},770 L${wx1},810 L${wx0},810 Z M555,${wy0} L585,${wy0} L585,${wy1} L555,${wy1} Z`, "#0a0e18");
+  // her: the figure moves as one; the jerk throws the head back and lifts the shoulders, the recoil pulls her up-left
+  // out of frame. Almost frontal (a few degrees to the right), so the hair hangs IN FRONT of the face.
+  const ox = lerp(40, 0, jk) - 700 * rc, oy = lerp(170, 0, jk) - 300 * rc, sh = 60 * jk, hc = [540 + ox, 620 + oy], tilt = lerp(10, -9, jk) - 6 * rc;
+  const sw = jk * (1 - rc * 0.4), gap = sc * (1 - 0.3 * rc), j2 = 80 * sc;
   let her = "";
-  // shoulders + the high-necked wet gown (drawn in the body frame)
-  her += `<g transform="translate(${n(ox)},${n(oy)})">` + `<path d="M180,1500 Q170,1120 300,1040 Q400,980 480,960 L620,950 Q720,960 790,1040 Q860,1120 860,1500 Z" fill="${dress}" ${ik_(2.4)}/>` +
-    flat(`M640,980 Q760,1010 820,1120 Q850,1240 850,1500 L740,1500 Q760,1200 640,980 Z`, dressS, `opacity="0.55"`) + flat(`M330,1100 Q380,1240 350,1420 L300,1430 Q290,1240 330,1100 Z M520,1100 Q560,1260 540,1460 L590,1460 Q610,1260 520,1100 Z`, wet, `opacity="0.4"`) + `</g>`;
-  // the neck (pale, in shadow) up into the head
-  // the neck: from under the jaw (stretched as the head goes back) down into the collar
-  const HW = (x, y) => { const a = tilt * Math.PI / 180, X = x * 1.15, Y = y * 1.15; return [hc[0] + X * Math.cos(a) - Y * Math.sin(a), hc[1] + X * Math.sin(a) + Y * Math.cos(a)]; };
-  const n1 = HW(0, 120), n2 = HW(120, 228 + 70 * sc), c1 = [hc[0] - 70, hc[1] + 300], c2 = [hc[0] + 120, hc[1] + 290];
-  her += `<path d="M${n(n1[0])},${n(n1[1])} L${n(n2[0])},${n(n2[1])} Q${n(c2[0] + 10)},${n((n2[1] + c2[1]) / 2)} ${n(c2[0])},${n(c2[1])} L${n(c1[0])},${n(c1[1])} Q${n(c1[0] + 20)},${n((n1[1] + c1[1]) / 2)} ${n(n1[0])},${n(n1[1])} Z" fill="${mix(skin, skinS, 0.35)}" ${ik_(2.4)}/>` + ln(`M${n(lerp(n1[0], n2[0], 0.6))},${n(lerp(n1[1], n2[1], 0.6) + 10)} Q${n(c2[0] - 40)},${n(c2[1] - 80)} ${n(c2[0] - 30)},${n(c2[1] - 10)}`, skinS, 4, `opacity="0.6"`);
-  // the head, in its own frame (origin = the middle of the skull, +x = where her face points), turned by tilt
+  // shoulders + the gown, dark against the window, cold rim along the edge; they rise with the jerk
+  const by = 1030 + oy - sh, bx = ox;
+  her += rimmed(`M${n(bx + 40)},${H} Q${n(bx + 60)},${n(by + 220)} ${n(bx + 200)},${n(by + 70)} Q${n(bx + 320)},${n(by - 20)} ${n(bx + 440)},${n(by - 40)} L${n(bx + 640)},${n(by - 40)} Q${n(bx + 760)},${n(by - 20)} ${n(bx + 860)},${n(by + 70)} Q${n(bx + 1000)},${n(by + 220)} ${n(bx + 1020)},${H} Z`, darkB, 8);
+  // the back hair: long wet ropes behind the shoulders, flung out to both sides by the jerk
   let hd = "";
-  const jaw = 60 * sc, swing = jk * (1 - rc * 0.3);
-  // back hair: long ropes swinging back off the face (flung by the jerk) and down behind the shoulders
-  for (let i = 0; i < 7; i++) { const v = i / 6, r0 = [-40 - 110 * v, -120 + 60 * v], fl2 = 1 + 0.6 * swing, sw = Math.sin(t * 1.3 + i) * 10;
-    const pts = [r0, [r0[0] - 60 * fl2, r0[1] + 80], [r0[0] - 120 * fl2 + sw, r0[1] + 260 + 40 * hash(i)], [r0[0] - 160 * fl2 + sw * 1.5, r0[1] + 460 + 120 * hash(i * 3.1)]];
-    hd += `<path d="${ribbon(pts, [70, 62, 40, 6])}" fill="${hair}"/>`; if (i % 2) hd += ln(spline(pts.slice(0, 3).map(([x, y]) => [x + 8, y + 4]), false), sheen, 3, `opacity="0.5"`); }
+  for (let i = 0; i < 10; i++) { const side = i < 5 ? -1 : 1, v = (i % 5) / 4, r0 = [side * (60 + 80 * v), -110 + 50 * v], f2 = 1 + 0.45 * sw, wv = Math.sin(t * 1.3 + i) * 10;
+    const pts = [r0, [side * (130 + 60 * v) * (1 + 0.25 * sw), r0[1] + 140], [side * (170 + 70 * v) * f2 + wv, r0[1] + 380 + 50 * hash(i)], [side * (180 + 80 * v) * f2 + wv * 1.5, r0[1] + 640 + 140 * hash(i * 3.1)]];
+    hd += rimmed(ribbon(pts, [64, 58, 40, 5]), hairC, v > 0.9 ? 5 : 2.5, v > 0.9 ? 0.9 : 0.35); }
+  // the stretched throat under the jaw (dark, a rim on its right edge)
+  hd += `<path d="M-60,200 L60,200 Q70,${n(330 + j2)} 120,${n(470 + j2)} L-120,${n(470 + j2)} Q-70,${n(330 + j2)} -60,200 Z" fill="${dark}"/>`;
   // the skull (all hair)
-  hd += `<ellipse cx="0" cy="0" rx="150" ry="175" fill="${hair}"/>`;
-  // the pale lower face, three-quarter to the right: cheek, jaw and chin (the hair covers her from the nose up); the
-  // chin drops as the mouth opens. No lips, teeth or eyes: the mouth is one big black oval.
-  const j2 = 70 * sc;
-  hd += `<path d="M6,36 Q100,16 168,42 Q196,80 190,${n(130 + j2 * 0.4)} Q182,${n(206 + j2)} 132,${n(224 + j2)} Q62,${n(232 + j2)} 22,${n(176 + j2 * 0.6)} Q-6,110 6,36 Z" fill="${skin}" ${ik_(3)}/>` +
-    ln(`M40,${n(190 + j2 * 0.7)} Q90,${n(226 + j2)} 140,${n(218 + j2)}`, skinS, 5, `opacity="0.55"`) + ln(`M150,50 Q186,84 182,${n(120 + j2 * 0.4)}`, "#ffffff", 5, `opacity="0.55"`);
-  const mw = 32 + 24 * sc, mh2 = 40 + 140 * sc, wob2 = 3 * Math.sin(t * 37) * sc, mc = [118, 112 + j2 * 0.5];
-  hd += `<ellipse cx="${n(mc[0])}" cy="${n(mc[1])}" rx="${n(mw + wob2)}" ry="${n(mh2 / 2)}" transform="rotate(-10 ${n(mc[0])} ${n(mc[1])})" fill="#000000" stroke="${skinS}" stroke-width="4"/>`;
-  // the hair still over her face from the nose up: a heavy wet fringe down to just above the mouth, two strands across
-  // the cheek (never across the mouth)
-  hd += `<path d="M-150,-10 Q-120,-170 20,-178 Q150,-170 172,-40 Q178,20 168,50 Q140,40 120,${n(56 + jaw * 0.1)} Q90,46 60,44 Q30,40 10,60 Q-40,40 -150,-10 Z" fill="${hair}"/>`;
-  [[150, 40, 160, 120], [60, 46, 40, 150]].forEach(([x0, y0, x1, y1], i) => { const sw = Math.sin(t * 2.1 + i) * 4 * (1 + swing); hd += `<path d="${ribbon([[x0 - 6, y0 - 10], [lerp(x0, x1, 0.5) + sw, lerp(y0, y1, 0.5) + jaw * 0.2], [x1 + sw * 1.5, y1 + jaw * 0.4]], [22, 16, 4])}" fill="${hair}"/>`; });
-  hd += ln(`M-100,-120 Q0,-170 120,-120`, sheen, 5, `opacity="0.55"`) + ln(`M-60,-80 Q20,-110 100,-80`, sheen, 3, `opacity="0.4"`);
-  // spray off the ropes + her cold breath pouring out of the mouth
-  for (let i = 0; i < 16; i++) { const a = Math.PI * (-0.9 + 0.8 * hash(i * 2.3)), r0 = 180 + 40 * hash(i), r = r0 + 120 * swing * frac(t * 2.2 + hash(i * 7.1));
-    hd += ell(Math.cos(a) * r - 40, Math.sin(a) * r, 4, 5, "#e6f1ff", `opacity="${n(0.75 * swing * (1 - (r - r0) / 140))}"`); }
-  hd += `<ellipse cx="${n(mc[0] + 70)}" cy="${n(mc[1] - 10)}" rx="${n(30 + 60 * sc)}" ry="${n(20 + 40 * sc)}" fill="#cfe2f4" opacity="${n(0.2 * sc)}" filter="url(#lblur8)"/>`;
-  her += `<g transform="translate(${n(hc[0])},${n(hc[1])}) rotate(${n(tilt)}) scale(1.15)">${hd}</g>`;
-  // one hand clawed up beside her head (fingers hooked), the wet sleeve down to the shoulder
-  her += clawHand(hc[0] + 430, hc[1] + 260 + 80 * (1 - jk), -84, 19, { bend: 1, curl: 1, spread: 14, t, drip: 1 });
+  hd += rimmed(`M-150,0 A150,170 0 1 1 150,0 A150,170 0 1 1 -150,0 Z`, hairC, 6);
+  // behind the face hair: the pale stretched jaw (long, narrow, dim in the backlight) and the mouth (tall, irregular,
+  // narrow at the top, far too long for a jaw); they only show through the gap
+  hd += `<path d="M-50,30 Q0,18 50,30 Q74,130 70,${n(220 + j2 * 0.5)} Q60,${n(340 + j2)} 0,${n(430 + j2)} Q-60,${n(340 + j2)} -70,${n(220 + j2 * 0.5)} Q-74,130 -50,30 Z" fill="${jawC}"/>` +
+    ln(`M44,40 Q62,130 54,${n(220 + j2 * 0.5)}`, "#dce8ff", 5, `opacity="0.7"`) + ln(`M-34,${n(390 + j2)} Q0,${n(432 + j2)} 34,${n(390 + j2)}`, jawS, 5, `opacity="0.7"`);
+  const mw = 10 + 52 * sc, mp = [[0, 80], [8, 104], [mw * 0.7, 160], [mw + 3 * Math.sin(t * 31), 220 + j2 * 0.35], [mw * 0.9, 270 + j2 * 0.7], [mw * 0.4, 310 + j2 * 0.95], [-mw * 0.3, 318 + j2 * 0.95], [-mw * 0.85, 280 + j2 * 0.7], [-mw * 1.05, 220 + j2 * 0.35], [-mw * 0.6, 150], [-8, 100]].map(([x, y], i) => [x - 10 + jit(i * 2.3, 3 * sc), lerp(150, y, 0.35 + 0.65 * sc)]);   // fills the jaw's width: pale shows only at the chin + one edge (no ring)
+  hd += `<path d="${spline(mp, true)}" fill="#000000"/>`;
+  // the wet clumps hanging over the face from the crown: the middle ones part as the head goes back (the gap)
+  for (let i = 0; i < 9; i++) { const x = lerp(-130, 130, i / 8), sd = x === 0 ? (i % 2 ? 1 : -1) : Math.sign(x), mid = 1 - Math.min(1, Math.abs(x) / 110), wv = Math.sin(t * 2.3 + i * 1.7) * 6 * (1 + sw);
+    const part = sd * gap * (70 + 40 * mid) * (0.3 + 0.7 * mid) * (sd < 0 ? 0.62 : 1), L2 = 380 + 90 * hash(i * 5.3) + 40 * (1 - mid);
+    const pts = [[x * 0.7, -150 + 30 * Math.abs(x) / 130], [x * 0.95 + part * 0.25, -20], [x + part * 0.8 + wv * 0.5, 180], [x + part + wv, 330], [x + part * 1.1 + wv * 1.4, L2]], w = 44 + 14 * hash(i * 2.1);
+    hd += rimmed(ribbon(pts, [w * 0.9, w * 1.05, w, w * 0.75, 4]), hairC, 2.5, 0.35);
+    if (i % 3 === 1) hd += ln(spline(pts.slice(0, 4).map(([px, py]) => [px - w * 0.25, py]), false), sheen, 2.5, `opacity="0.45"`);
+    const ph = frac(t * 0.7 + hash(i * 3.3)); hd += drop(pts[4][0], pts[4][1], pts[4][1] + 1400, ph * 0.95, 4, "#dce8ff"); }   // they fall out of frame (no splash rings on her)
+  // water flying off the hair on the jerk: streaks thrown out to the sides and up, bright in the window light
+  for (let i = 0; i < 26; i++) { const side = i % 2 ? 1 : -1, a = -Math.PI / 2 + side * Math.PI * (0.2 + 0.4 * hash(i * 2.3)), r0 = 160 + 40 * hash(i), u = frac(t * 2.4 + hash(i * 7.1)), r = r0 + 300 * sw * u, L3 = 30 * sw;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8 + 80, op = 0.9 * sw * (1 - u);
+    hd += ln(`M${n(x)},${n(y)} L${n(x - Math.cos(a) * L3)},${n(y - Math.sin(a) * L3)}`, "#eef4ff", 4, `opacity="${n(op)}"`) + ell(x, y, 5, 5, "#f4f8ff", `opacity="${n(op)}"`); }
+  her += `<g transform="translate(${n(hc[0])},${n(hc[1])}) rotate(${n(tilt)}) scale(1.05)">${hd}</g>`;
+  // the clawed hand beside her, dark, rim-lit, fingers hooked
+  her += clawHand(bx + 930, by - 120 + 80 * (1 - jk), -84, 19, { bend: 1, curl: 1, spread: 14, t, drip: 1, dark: 1 });
   s += her;
-  // the crib rail across the bottom, the rosary loop over it, his blanket beyond the bars; the warm hall sliver
-  s += flat(`M0,1560 L${W},1530 L${W},${H} L0,${H} Z`, mix(S_("#f2ead8"), "#000000", 0.35));
-  for (let i = 0; i < 8; i++) { const x = 40 + i * 140; s += shp(`M${x},1600 L${x + 34},1598 L${x + 34},${H} L${x},${H} Z`, white, 2.4) + flat(`M${x + 22},1600 L${x + 34},1600 L${x + 34},${H} L${x + 22},${H} Z`, whiteS, `opacity="0.6"`); }
-  s += shp(`M-10,1540 L${W + 10},1505 L${W + 10},1585 L-10,1620 Z`, white, 3) + ln(`M-10,1546 L${W + 10},1511`, "#ffffff", 4, `opacity="0.6"`) + ln(`M-10,1560 L240,1552`, "#a8c8ff", 6, `opacity="0.7"`);
+  // the crib rail across the bottom (dark against the light, cold rim on its top), the rosary loop over it
+  for (let i = 0; i < 8; i++) { const x = 40 + i * 140; s += flat(`M${x},1600 L${x + 34},1598 L${x + 34},${H} L${x},${H} Z`, "#1a2236"); }
+  s += flat(`M-10,1540 L${W + 10},1505 L${W + 10},1585 L-10,1620 Z`, "#1e2840") + ln(`M-10,1542 L${W + 10},1507`, rimC, 5, `opacity="0.8"`);
   s += rosary(760, 1522, 9, { sway: 3 * Math.sin(t * 0.9), len: 26 });
-  s += `<path d="M420,${H} L820,${H} L1080,1100 L1080,900 Z" fill="${LIGHT.lamp}" opacity="0.14" style="mix-blend-mode:screen" filter="url(#lblur8)"/>`;
   return s;
 }
 
