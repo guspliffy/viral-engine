@@ -1,5 +1,5 @@
 # Contact sheet for wa-sheet.mjs: the stills (out/wa-sheet/wa-sheet-<i>.00.png) get the old-cel finish (ffmpeg, the
-# FINISH chain of tools/svg2d/oldcel-finish.mjs) and go into one labelled JPG, 9 x 2.
+# FINISH chain of tools/svg2d/oldcel-finish.mjs) and go into one labelled JPG, 10 x 2.
 #   python3 storyboards/series/crime/the-watcher/wa-sheet.py [out.jpg] [frame0.png]
 import re, sys, subprocess
 from PIL import Image, ImageDraw, ImageFont
@@ -11,7 +11,7 @@ def finish(i):
     raw, out = f"out/wa-sheet/wa-sheet-{i}.00.png", f"out/wa-sheet/fin-{i}.png"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-filter_complex", FINISH, "-map", "[v]", "-frames:v", "1", out], check=True)
     return out
-W, H, COLS, PAD, LAB = 450, 800, 9, 8, 34
+W, H, COLS, PAD, LAB = 450, 800, 10, 8, 34
 rows = (len(labels) + COLS - 1) // COLS
 sheet = Image.new("RGB", (COLS * (W + PAD) + PAD, rows * (H + LAB + PAD) + PAD), (26, 20, 24))
 d = ImageDraw.Draw(sheet)

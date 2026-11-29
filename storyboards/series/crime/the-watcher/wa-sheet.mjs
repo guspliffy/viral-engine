@@ -1,11 +1,11 @@
-// Design sheet v1 for The Watcher (SomeOnesCrime ep 2, Opus set design, 29 Nov 2026): the sets + props of
+// Design sheet v2 (after the Fable review) for The Watcher (SomeOnesCrime ep 2, Opus set design, 29 Nov 2026): the sets + props of
 // tools/svg2d/lib/crime-watcher.mjs at camera angles from SHOTS.md, cast in place (far / from behind only). One panel per
 // second; the same render path as the Hinterkaifeck sheet:
 //   node tools/svg2d/render.mjs storyboards/series/crime/the-watcher/wa-sheet.mjs out/wa-sheet.mp4 --stills 0,1,2,... --dir out/wa-sheet
 // then the old-cel finish per still + the contact sheet: python3 storyboards/series/crime/the-watcher/wa-sheet.py
 import { DEPTH_DEFS, setInk, g } from "../../../../tools/svg2d/lib/oldcel.mjs";
 import * as WA from "../../../../tools/svg2d/lib/crime-watcher.mjs";
-export const W = 1080, H = 1920, FPS = 30, DUR = 18;
+export const W = 1080, H = 1920, FPS = 30, DUR = 20;
 const wrap = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>${DEPTH_DEFS}</defs>${body}</svg>`;
 const cam = (c) => WA.mkCam(c.C, c.T, c.f3);
 const S = WA.WST.cams, PI = Math.PI;
@@ -15,13 +15,16 @@ export const PANELS = [
   // 1 S5 summer day: the sale sign, Derek + Maria small from behind, his arm around her
   ["S05 the house, day, sale sign", () => WA.street3(cam(S.houseDay), 5, { day: true, sign: true, extra: [{ pos: [0.9, 0.16, 6.0], build: () => WA.derek({ back: true, armAround: true }) }, { pos: [0.15, 0.16, 6.05], build: () => WA.maria({ back: true }) }] })],
   // 2 S4 night orbit: dozens of dark windows, the curtain opposite falling back, the cat on the porch roof
-  ["S04 orbit: windows, curtain, cat", () => WA.street3(cam(S.orbit), 4, { curtain: 0.45, cat: "porchRoofOpp", nbLit: 0.06 })],
+  ["S04 orbit end: curtain, cat", () => WA.street3(cam(S.orbitEnd), 4, { curtain: 0.6, cat: "porchRoofOpp", nbLit: 0.06 })],
   // 3 S3 front bedroom at night: the street through the pair, the letter in the moon shaft
   ["S03 front bedroom, night", () => WA.bedroom3w(cam(WA.BED.cams.out), 3, {})],
+  // S03/S11: through the left window, the empty rocking chair on the porch opposite still rocks
+  ["S03/S11 the empty chair rocks", () => WA.bedroom3w(cam(WA.BED.cams.chair), 3.2, { rock: 0.14 })],
   // 4 S6 front hall: the kids run up the stairs, sun through the front door
   ["S06 front hall + stairs, day", () => WA.hall3(cam(WA.HALL3.cams.glide), 6, {})],
   // 5 S7 renovation: low along the kerb, van, ladders, paint cans, two workers, the mailbox
   ["S07 renovation, kerb", () => WA.street3(cam(S.kerb), 7, { day: true, reno: true, sign: true, extra: [{ pos: [3.6, 0.16, 7.6], build: () => WA.worker(0, { back: true }) }, { pos: [7.2, 0.0, 3.3], build: () => WA.worker(1, { back: false }) }] })],
+  ["S07 end: the mailbox", () => WA.street3(cam(S.kerbEnd), 7.5, { day: true, reno: true, sign: true })],
   // 6 S10 the wall cutaway: studs, lath, the dark cavity, an old nail, dust
   ["S10 wall cutaway", () => WA.wallCut3(cam(WA.WALLCUT.cams.hole), 10, {})],
   // 7 S12 kitchen, night: Derek on the phone from behind, police red/blue across ceiling + cabinets
@@ -41,7 +44,7 @@ export const PANELS = [
   // 14 S27 the police archive, a file box slides in among hundreds
   ["S27 police archive", () => WA.archive3(cam(WA.ARCHIVE.cams.glide), 27, { slide: 0.6 })],
   // 15 S28 the payoff: the two upstairs windows lit, curtains closed
-  ["S28 the pair lit, from across", () => WA.street3(cam(S.lit), 28, { lit: true, sign: true })],
+  ["S28 push end: the pair lit", () => WA.street3(cam(S.litEnd), 28, { lit: true, sign: true })],
   // 16 props + cast (far / from behind only)
   ["props + cast", () => propsSheet()],
 ];

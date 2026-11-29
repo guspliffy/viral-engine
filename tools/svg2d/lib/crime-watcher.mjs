@@ -34,8 +34,8 @@ export const WA = {
   ground: { asphalt: "#6e6a78", asphaltD: "#5c5866", kerb: "#bfb9ae", walk: "#d8d1c3", gutter: "#a29d95", grass: "#76a648", grassL: "#97c25c", grassD: "#4f7e34", mulch: "#6c412b", drive: "#66626e" },
   oak: { L: "#93c65a", M: "#5f9a40", D: "#2f6537", bark: "#73594a", barkD: "#4b382f" },
   oakW: { L: "#f2b44c", M: "#d47c2f", D: "#8f4527", bark: "#73594a", barkD: "#4b382f" },
-  cast: { navy: "#24315f", navyS: "#19234a", khaki: "#b9a27a", hair: "#2a1b17", blouse: "#f4e7dc", blouseS: "#dcc6ba", jeans: "#34416c", shoe: "#4a3a30" },
-  paper: "#f4e8ca", paperS: "#dcc9a2", inkW: "#231a38", glove: "#18121c", gloveM: "#2d2433", gloveL: "#433848", gloveHi: "#f0a862",
+  cast: { navy: "#24427a", navyS: "#1a3260", khaki: "#b9a27a", hair: "#2a1b17", blouse: "#f4e7dc", blouseS: "#dcc6ba", jeans: "#34416c", shoe: "#4a3a30" },
+  paper: "#f4e8ca", paperS: "#dcc9a2", inkW: "#1c1c3a", glove: "#16141a", gloveM: "#2d2433", gloveL: "#433848", gloveHi: "#f0a862", gloveSheen: "#4b4759", gloveRim: "#f0a45a", gloveStitch: "#6a6478", sleeve: "#0d0b12",
 };
 const SUN = vnorm([-0.55, 0.72, -0.42]), SUNW = vnorm([0.62, 0.45, -0.64]), DUSKD = vnorm([0.82, 0.22, -0.52]), MOON = vnorm([0.4, 0.55, -0.73]);
 export const DIRS = { SUN, SUNW, DUSKD, MOON };
@@ -255,9 +255,9 @@ export function winExt(K, sh, Fr, u0, y0, w, h, o = {}) {
       const rf = P3(K, [Q(0, 0.55, -0.06), Q(1, 0.7, -0.06), Q(1, 1, -0.06), Q(0, 1, -0.06)]); if (rf) in_ += `<path d="${pth(rf)}Z" fill="${sh.night ? "#2b2f66" : "#5a5a96"}"/>`;
       if (sh.lamps.length && px > 70) { const [e] = sh.lampE(cpt, N_); if (e > 0.25) { const sp = proj(K, Q(0.3, 0.7, -0.06)); if (sp) in_ += glint(sp[0], sp[1], clamp(px * 0.12, 3, 22), "#ffc070"); } }
     }
-    if (fall > 0.001) {   // the curtain across the street: pulled aside by `fall` (1 = open), swaying back into place
-      const gap = 0.55 * fall, sway = 0.04 * Math.sin(t * 5.5) * fall, cp = P3(K, [Q(gap + sway, 0.03, -0.04), Q(1, 0.03, -0.04), Q(1, 0.97, -0.04), Q(gap + 0.06 + sway, 0.97, -0.04)]);
-      in_ += `<path d="${pth(gq)}Z" fill="#2a2440"/>`; if (cp) in_ += `<path d="${pth(cp)}Z" fill="${sh.night ? "#8d86b8" : "#e9e0cc"}"/>` + poly(cp, "none", { seed: seed + 77, w: 2 });
+    if (fall > 0.001) {   // the curtain across the street: pulled aside by `fall` (1 = open); it stays open down to 0.3 and drops fast below
+      const fe = clamp(fall / 0.3), gap = 0.55 * fe, sway = 0.04 * Math.sin(t * 5.5) * fall, cp = P3(K, [Q(gap + sway, 0.03, -0.04), Q(1, 0.03, -0.04), Q(1, 0.97, -0.04), Q(gap + 0.06 + sway, 0.97, -0.04)]);
+      in_ += `<path d="${pth(gq)}Z" fill="#2a2440"/>`; if (cp) in_ += `<path d="${pth(cp)}Z" fill="#cfc8d8"/>` + poly(cp, "none", { seed: seed + 77, w: 2 });
       for (let k = 1; k < 4; k++) { const u = lerp(gap + sway, 1, k / 4); in_ += ink3(K, [Q(u + 0.03, 0.96, -0.04), Q(u, 0.5, -0.04), Q(u + sway, 0.04, -0.04)], { w: clamp(px * 0.012, 1, 2.6), col: "#5a5480", op: 0.8 }); }
     } else if (state !== "lit" && o.curtains) { for (const sd of [0, 1]) { const a = sd ? 0.78 : 0, b = sd ? 1 : 0.22, cp = P3(K, [Q(a, 0.04, -0.04), Q(b, 0.04, -0.04), Q(b, 0.97, -0.04), Q(a, 0.97, -0.04)]); if (cp) in_ += `<path d="${pth(cp)}Z" fill="${T(o.curtains)}"/>`; } }
     // the head shadow on the glass
@@ -276,7 +276,8 @@ export function winExt(K, sh, Fr, u0, y0, w, h, o = {}) {
   s += face3(K, slP, trimC, { seed: seed + 7, w: clamp(px * 0.03, 1.2, 3) }) + face3(K, [slP[3], slP[2], P(u0 + w + 0.1, y0 - 0.02, 0), P(u0 - 0.1, y0 - 0.02, 0)], sh.f(trim, [0, 1, 0], cpt, { dark }), { seed: seed + 8, w: 1.4, nr: [0, 1, 0] });
   // shutters: louvres in two fields, a mid rail, iron holdbacks
   if (shut) for (const sd of [-1, 1]) {
-    const a = sd < 0 ? u0 - 0.12 - w * 0.5 : u0 + w + 0.12, b = a + w * 0.5, SP = [P(a, y0 - 0.01, 0.035), P(b, y0 - 0.01, 0.035), P(b, y0 + h + 0.06, 0.035), P(a, y0 + h + 0.06, 0.035)], sc = T(shut);
+    if (o.shutSide && sd !== o.shutSide) continue;
+    const sk = o.shutK ?? 0.5, sg = o.shutG ?? 0.12, a = sd < 0 ? u0 - sg - w * sk : u0 + w + sg, b = a + w * sk, SP = [P(a, y0 - 0.01, 0.035), P(b, y0 - 0.01, 0.035), P(b, y0 + h + 0.06, 0.035), P(a, y0 + h + 0.06, 0.035)], sc = T(shut);
     s += face3(K, SP, sc, { seed: seed + 10 + sd, w: clamp(px * 0.03, 1.2, 3) });
     if (det) { const lc = mix(sc, "#ffffff", 0.2), lw = clamp(px * 0.01, 0.9, 2.2), st = px * 0.06 > 3.2 ? 0.06 : 0.12; for (let y = y0 + 0.06; y < y0 + h + 0.02; y += st) { if (Math.abs(y - (y0 + h * 0.5)) < 0.05) continue; s += ink3(K, [P(a + 0.05, y, 0.037), P(b - 0.05, y, 0.037)], { w: lw, col: lc, wob: 0.2 }); } s += ink3(K, [P(a + 0.04, y0 + h * 0.5, 0.038), P(b - 0.04, y0 + h * 0.5, 0.038)], { w: lw * 2.2, col: mix(sc, "#000000", 0.3) }); }
     if (fineD) { const hp = proj(K, P(sd < 0 ? a - 0.04 : b + 0.04, y0 + h * 0.25, 0.04)); if (hp) s += ink([[hp[0] - 4, hp[1] - 5], [hp[0] + 3, hp[1]], [hp[0] - 3, hp[1] + 5]], { w: 2.4, col: "#141018" }); }
@@ -325,7 +326,7 @@ export function house3(K, sh, S, H, o = {}) {
     const P = outl.map(([u, y]) => Fr.P(u, y)); if (!facing(K, Fr, cen(P))) continue;
     body += plane3(K, sh, P, Fr.n, wall, seed + 10 + sd, { w: 3.4 }) + siding(K, sh, Fr, outl, wall, H.siding || "clap", seed + 20 + sd);
     body += plane3(K, sh, [Fr.P(0, 0), Fr.P(D, 0), Fr.P(D, fy), Fr.P(0, fy)], Fr.n, WA.house.found, seed + 30 + sd, { w: 2.6 });
-    for (const [k, Wn] of (H.sideWins || []).entries()) body += winExt(K, sh, Fr, Wn.u, Wn.y, Wn.w, Wn.h, { state: winState(H, 100 + k * 2 + (sd > 0 ? 1 : 0), o, sh), shut: Wn.shut === false ? null : H.shut, trim, seed: seed + 300 + k * 13 + sd, grid: Wn.grid || H.grid, t });
+    for (const [k, W0] of (H.sideWins || []).entries()) { const sws = H.id === "house" || H.id === "gar" ? 1 : 1.2, Wn = sws === 1 ? W0 : { ...W0, u: W0.u - W0.w * (sws - 1) / 2, y: W0.y - W0.h * (sws - 1) / 2, w: W0.w * sws, h: W0.h * sws }; body += winExt(K, sh, Fr, Wn.u, Wn.y, Wn.w, Wn.h, { shutK: sws === 1 ? 0.5 : 0.3, shutG: sws === 1 ? 0.12 : 0.04, state: winState(H, 100 + k * 2 + (sd > 0 ? 1 : 0), o, sh), shut: Wn.shut === false ? null : H.shut, trim, seed: seed + 300 + k * 13 + sd, grid: Wn.grid || H.grid, t }); }
   }
   // facade: upper part in the open, the part under the porch roof in its shadow
   if (facing(K, ff, W_(0, ev / 2, 0))) {
@@ -335,7 +336,8 @@ export function house3(K, sh, S, H, o = {}) {
     body += siding(K, sh, ff, facOut, wall, H.siding || "clap", seed + 60);
     body += plane3(K, sh, [ff.P(-w / 2, 0), ff.P(w / 2, 0), ff.P(w / 2, fy), ff.P(-w / 2, fy)], ff.n, WA.house.found, seed + 61, { w: 2.6 });
     if ((H.siding || "clap") !== "brick" && pxAt(K, ff.P(0, fy)) > 10) for (const u of [-w / 2, w / 2 - 0.16]) body += q3(K, sh, [ff.P(u, fy, 0.01), ff.P(u + 0.16, fy, 0.01), ff.P(u + 0.16, ev, 0.01), ff.P(u, ev, 0.01)], ff.n, trim, seed + 62 + u, { w: 2 });   // corner boards
-    for (const [k, Wn] of (H.wins || []).entries()) body += winExt(K, sh, ff, Wn.u, Wn.y, Wn.w, Wn.h, { state: winState(H, k, o, sh), shut: Wn.shut === false ? null : (Wn.shut || H.shut), trim, seed: seed + 100 + k * 17, grid: Wn.grid || H.grid, t, fall: H.fallWin === k ? o.fall || 0 : 0, dark: H.porch && Wn.y < porchShadow, curtains: H.curtains });
+    const ws = H.winScale ?? (H.id === "house" || H.id === "gar" ? 1 : 1.25);   // v2: the neighbours' windows 1.25x (read at the orbit end)
+    for (const [k, W0] of (H.wins || []).entries()) { const Wn = ws === 1 ? W0 : { ...W0, u: W0.u - W0.w * (ws - 1) / 2, y: W0.y - W0.h * (ws - 1) / 2, w: W0.w * ws, h: W0.h * ws }; body += winExt(K, sh, ff, Wn.u, Wn.y, Wn.w, Wn.h, { shutK: ws === 1 ? 0.5 : 0.3, shutG: ws === 1 ? 0.12 : 0.04, shutSide: Wn.shutSide, state: winState(H, k, o, sh), shut: Wn.shut === false ? null : (Wn.shut || H.shut), trim, seed: seed + 100 + k * 17, grid: Wn.grid || H.grid, t, fall: H.fallWin === k ? o.fall || 0 : 0, dark: H.porch && Wn.y < porchShadow, curtains: H.curtains }); }
     if (H.door) body += doorExt(K, sh, ff, H.door.u, H.door.w, fy, H.door.h, { col: H.door.col, side: H.door.side, transom: H.door.transom, dark: !!H.porch, lit: H.door.lit && o.porchLight, open: H.door.open });
     if (H.attic) body += winExt(K, sh, ff, -H.attic.w / 2, H.attic.y, H.attic.w, H.attic.h, { state: winState(H, 90, o, sh), trim, seed: seed + 190, grid: [2, 1], t });
     if (H.mark) body += H.mark(K, sh, ff);
@@ -637,7 +639,7 @@ const rowW = (us, y, w, h, o = {}) => us.map((u) => ({ u: u - w / 2, y, w, h, ..
 // a full-width columned porch (swing, chime, ferns, pots, mat), black shutters, clapboard, an exterior brick chimney.
 export const HOUSE = {
   id: "house", x: 0, zf: 13, side: 1, w: 9.6, d: 11, fy: 0.75, eave: 6.75, ridge: 11.7, ov: 0.45, roof: "front", wall: WA.house.wall, trim: "#ffffff", shut: WA.house.shutter, roofC: WA.house.roof, siding: "clap", grid: [3, 2], seed: 7000,
-  wins: [{ u: -1.625, y: 4.6, w: 0.95, h: 1.6 }, { u: 0.675, y: 4.6, w: 0.95, h: 1.6 }, ...rowW([0.25, 2.95], 1.35, 1.05, 1.8)],
+  wins: [{ u: -1.3, y: 4.6, w: 0.95, h: 1.6, shutSide: -1 }, { u: 0.35, y: 4.6, w: 0.95, h: 1.6, shutSide: 1 }, ...rowW([0.25, 2.95], 1.35, 1.05, 1.8)],
   sideWins: [{ u: 1.7, y: 1.4, w: 0.9, h: 1.7 }, { u: 6.4, y: 1.4, w: 0.9, h: 1.7 }, { u: 9.0, y: 1.4, w: 0.9, h: 1.7 }, { u: 1.7, y: 4.6, w: 0.9, h: 1.5 }, { u: 6.4, y: 4.6, w: 0.9, h: 1.5 }, { u: 9.0, y: 4.6, w: 0.9, h: 1.5 }],
   door: { u: -3.4, w: 0.95, h: 2.15, col: "#1e1b26", side: true, transom: true, lit: true }, attic: { y: 8.15, w: 0.72, h: 0.95 },
   chimney: { u: 5.13, d: 4.4, w: 0.66, top: 10.7, ext: true },
@@ -655,7 +657,7 @@ export const NB = [
   { id: "R1", x: 16, zf: 12.2, side: 1, w: 8.6, d: 9, fy: 0.8, eave: 6.6, ridge: 9.4, roof: "hip", wall: "#a9bc9c", trim: "#f2ead8", roofC: "#3f3e4a", seed: 7150, wins: [...rowW([-2.6, 2.6], 4.4, 0.95, 1.45), { u: -0.3, y: 4.6, w: 0.6, h: 1.0 }, ...rowW([-3.0, 2.3], 1.6, 1.1, 1.6)], door: { u: -1.4, w: 0.95, h: 2.15, col: "#5a3a2a", side: false }, dormers: [{ u: 0, w: 1.6, d: 1.5, y: 6.6, h: 1.3 }], porch: { a0: -4.3, a1: 4.3, pd: 2.3, py: 0.8, ry: 3.55, cols: [-4.15, -1.95, 0.6, 4.15], rail: true, steps: -0.92, light: true, chime: false, swing: false }, sideWins: [{ u: 2.5, y: 1.6, w: 0.9, h: 1.5 }, { u: 6.0, y: 1.6, w: 0.9, h: 1.5 }, { u: 2.5, y: 4.4, w: 0.9, h: 1.4 }, { u: 6.0, y: 4.4, w: 0.9, h: 1.4 }] },
   { id: "R2", x: 30, zf: 11, side: 1, w: 10, d: 8.5, fy: 0.45, eave: 3.4, ridge: 7.6, roof: "side", wall: "#dcd8d0", siding: "shake", shut: "#3a5a8c", roofC: "#4a4a56", seed: 7200, wins: rowW([-3.3, -1.8, 1.8, 3.3], 1.0, 0.85, 1.45), door: { u: -0.5, w: 1.0, h: 2.05, col: "#3a5a8c" }, dormers: [{ u: -2.4, w: 1.4, d: 1.2, y: 3.35, h: 1.4 }, { u: 2.4, w: 1.4, d: 1.2, y: 3.35, h: 1.4 }], chimney: { u: 0.2, d: 4.25, w: 0.8, top: 8.6 }, sideWins: [{ u: 2.5, y: 1.0, w: 0.85, h: 1.4 }, { u: 5.5, y: 1.0, w: 0.85, h: 1.4 }] },
   { id: "L2", x: -32, zf: 12, side: 1, w: 8.5, d: 10, fy: 0.6, eave: 6.0, ridge: 10.2, roof: "front", wall: "#c9c9d8", shut: "#5a3a4a", roofC: "#4c4856", seed: 7250, wins: [...rowW([-1.3, 1.3], 3.8, 0.85, 1.4), ...rowW([-2.6, 0.2], 1.2, 1.0, 1.6)], door: { u: 1.9, w: 0.95, h: 2.1, col: "#5a3a4a" }, attic: { y: 7.3, w: 0.6, h: 0.8 }, porch: { a0: 0.9, a1: 4.25, pd: 1.9, py: 0.6, ry: 3.0, cols: [1.05, 4.1], rail: true, steps: 2.4, light: true, swing: false }, sideWins: [{ u: 2.5, y: 1.2, w: 0.85, h: 1.5 }, { u: 6.5, y: 1.2, w: 0.85, h: 1.5 }, { u: 2.5, y: 3.8, w: 0.85, h: 1.4 }] },
-  { id: "OL", x: -14.5, zf: -11.5, side: -1, w: 10, d: 10, fy: 0.5, eave: 6.0, ridge: 9.0, roof: "side", wall: "#a9523a", siding: "brick", trim: "#f2efe6", shut: "#1e1b26", roofC: "#3e3a46", seed: 7350, wins: [...rowW([-3.6, -1.8, 0, 1.8, 3.6], 3.7, 0.85, 1.4), ...rowW([-3.6, -1.8, 1.8, 3.6], 1.1, 0.9, 1.5)], fallWin: 2, curtains: "#e9dcc6", door: { u: -0.5, w: 1.0, h: 2.1, col: "#2a3a5a", side: false }, portico: { u: 0, w: 2.4, d: 1.2, y: 2.95 }, sideWins: [{ u: 2.5, y: 1.1, w: 0.85, h: 1.5 }, { u: 6.5, y: 1.1, w: 0.85, h: 1.5 }, { u: 2.5, y: 3.7, w: 0.85, h: 1.4 }, { u: 6.5, y: 3.7, w: 0.85, h: 1.4 }] },
+  { id: "OL", x: -14.5, zf: -11.5, side: -1, w: 10, d: 10, fy: 0.5, eave: 6.0, ridge: 9.0, roof: "side", wall: "#a9523a", siding: "brick", trim: "#f2efe6", shut: "#1e1b26", roofC: "#3e3a46", seed: 7350, wins: [...rowW([-3.6, -1.8], 3.7, 0.85, 1.4), { u: -0.55, y: 3.55, w: 1.1, h: 1.65 }, ...rowW([1.8, 3.6], 3.7, 0.85, 1.4), ...rowW([-3.6, -1.8, 1.8, 3.6], 1.1, 0.9, 1.5)], fallWin: 2, dormers: [{ u: -2.7, w: 1.3, d: 1.1, y: 6.2, h: 1.1 }, { u: 2.7, w: 1.3, d: 1.1, y: 6.2, h: 1.1 }], curtains: "#e9dcc6", door: { u: -0.5, w: 1.0, h: 2.1, col: "#2a3a5a", side: false }, portico: { u: 0, w: 2.4, d: 1.2, y: 2.95 }, sideWins: [{ u: 2.5, y: 1.1, w: 0.85, h: 1.5 }, { u: 6.5, y: 1.1, w: 0.85, h: 1.5 }, { u: 2.5, y: 3.7, w: 0.85, h: 1.4 }, { u: 6.5, y: 3.7, w: 0.85, h: 1.4 }] },
   { id: "OR", x: 16.5, zf: -11, side: -1, w: 9, d: 9, fy: 0.6, eave: 6.0, ridge: 10.0, roof: "front", wall: "#a9bfd8", trim: "#ffffff", shut: "#ffffff", roofC: "#4a4a58", seed: 7400, wins: [...rowW([-1.2, 1.2], 3.9, 0.9, 1.45), ...rowW([-2.6, 0.2], 1.2, 1.0, 1.6)], attic: { y: 7.4, w: 0.65, h: 0.85 }, door: { u: 1.95, w: 0.95, h: 2.1, col: "#8a2a2a" }, porch: { a0: 0.9, a1: 4.5, pd: 1.8, py: 0.6, ry: 3.0, cols: [1.05, 4.35], rail: true, steps: 2.45, light: true, swing: false }, sideWins: [{ u: 2.5, y: 1.2, w: 0.85, h: 1.5 }, { u: 6.0, y: 1.2, w: 0.85, h: 1.5 }, { u: 2.5, y: 3.9, w: 0.85, h: 1.4 }] },
   { id: "OR2", x: 31, zf: -11.5, side: -1, w: 11, d: 9, fy: 0.4, eave: 3.3, ridge: 6.0, roof: "hip", wall: "#dcc8a4", shut: "#6a4a2a", roofC: "#5a4a48", seed: 7450, wins: rowW([-4, -2.2, 2.2, 4], 1.0, 1.1, 1.3), door: { u: -0.5, w: 1.0, h: 2.05, col: "#6a4a2a" }, sideWins: [{ u: 3, y: 1.0, w: 0.9, h: 1.3 }] },
   { id: "OL2", x: -30, zf: -11, side: -1, w: 9, d: 10, fy: 0.6, eave: 6.1, ridge: 9.6, roof: "side", wall: "#f1efe9", shut: "#2f5a3a", roofC: "#4a4652", seed: 7500, wins: [...rowW([-3.2, -1.1, 1.1, 3.2], 3.8, 0.85, 1.4), ...rowW([-3.2, -1.1, 3.2], 1.2, 0.9, 1.5)], door: { u: 0.6, w: 1.0, h: 2.1, col: "#2f5a3a" }, chimney: { u: 4.85, d: 5, w: 0.7, top: 10.2, ext: true }, sideWins: [{ u: 2.5, y: 1.2, w: 0.85, h: 1.5 }, { u: 2.5, y: 3.8, w: 0.85, h: 1.4 }] },
@@ -664,22 +666,25 @@ export const OAKS = [{ pos: [6.4, 0.16, 8.4], h: 14.5, seed: 21 }, { pos: [-12.2
 const wOpp = (a, y, d) => Wd(OPP, a, y, d), wOL = (a, y, d) => Wd(NB[4], a, y, d);
 export const WST = {
   road: { z0: -3.5, z1: 3.5 }, house: HOUSE, opp: OPP,
-  pair: [[-1.15, 5.4, 12.94], [1.15, 5.4, 12.94]], pairY: [4.6, 6.2], pairW: 0.95, door: [-2.925, 0.75, 13], porchFront: 10.6,
+  pair: [[-0.825, 5.4, 12.94], [0.825, 5.4, 12.94]], pairY: [4.6, 6.2], pairW: 0.95, door: [-2.925, 0.75, 13], porchFront: 10.6,
   mailbox: MB.pos, mailboxBox: [MB.pos[0], MB.y + MB.pos[1] + 0.1, (MB.z0 + MB.z1) / 2], lamp: LAMP.light, lampPole: LAMP.pole,
   oppPorch: { floor: 0.45, z: [-12.2, -10.0], seat: [1.62, 0.45, -11.5], post: wOpp(-1.6, 1.5, -2.0) },
   sign: [3.4, 0.16, 7.2], drive: { x: [-8.4, -5.9], suv: [-7.15, 0.165, 9.8], old: [-7.15, 0.165, 10.2] }, van: [8.2, 0, 2.35], bins: [-9.2, 0.15, 4.1],
   cat: { porchRoofOpp: wOL(0.4, 3.24, -0.65), oppPorchRoof: wOpp(2.5, 3.72, -1.0) }, curtainWin: wOL(0, 4.4, 0), hedgeOpp: [[-4.6, 0.16, -6.4], [-0.5, 0.16, -6.4]],
   cams: {
-    frame0: { C: [1.62, 1.35, -11.5], T: [0.72, -1.35, -1.5], f3: 950 },           // POV from the dark porch: lower half = the glove + envelope (see frame0Props)
+    frame0: { C: [1.62, 1.35, -11.5], T: [0.75, 0.5, -1.5], f3: 1050 },           // v2: pair at y ~650-760, envelope ~700 px           // POV from the dark porch: lower half = the glove + envelope (see frame0Props)
     push: { C: [1.4, 2.2, -4.0], T: [0.0, 5.0, 13], f3: 1000 },                  // S2 mid-push over the asphalt
     pair: { C: [0.0, 5.35, 7.4], T: [0.0, 5.4, 13], f3: 1000 },                  // the pair fills the frame
     houseDay: { C: [3.2, 1.25, -2.2], T: [-0.6, 4.6, 13], f3: 950 },             // from the far kerb, low: house + oaks + sign
     orbit: { C: [1.5, 1.3, 9.2], T: [-9.0, 3.4, -11.5], f3: 950 },                // S4 from the lawn: the houses opposite, curtain + cat
     orbitB: { C: [-1.5, 1.3, 9.0], T: [8.0, 3.6, -11.0], f3: 950 },
-    kerb: { C: [9.4, 0.75, 4.9], T: [-5.4, 1.0, 3.9], f3: 950 },                  // S7 low along the kerb: van, ladders, mailbox
+    orbitEnd: { C: [-12.2, 1.3, 1.2], T: [-13.6, 4.1, -11.5], f3: 1300 },          // v2 S4 end: OL + OPP fill ~40 %, curtain window + cat on OL's portico
+    kerb: { C: [9.4, 0.75, 4.9], T: [-5.4, 1.0, 3.9], f3: 950 },
+    kerbEnd: { C: [-3.95, 0.85, 4.75], T: [-5.4, 0.82, 3.95], f3: 950 },          // v2 S7 end: the mailbox + post >= 35 % of the frame height                  // S7 low along the kerb: van, ladders, mailbox
     mailbox: { C: [-4.6, 1.15, 2.95], T: [-5.4, 1.12, 3.9], f3: 1000 },
     inBox: { C: [-5.4, 1.27, 4.05], T: [-5.4, 1.25, 2.0], f3: 900 },               // S8 inside the mailbox looking out
-    lit: { C: [0.9, 1.05, -3.2], T: [0.0, 4.9, 13], f3: 1000 },                    // S28 the pair lit, from across
+    lit: { C: [0.9, 1.05, -3.2], T: [0.0, 4.9, 13], f3: 1000 },
+    litEnd: { C: [0.15, 3.9, 8.6], T: [0.0, 5.25, 13], f3: 1000 },                 // v2 S28 push end: the lit pair >= 560 px wide, spill on the porch roof                    // S28 the pair lit, from across
     drive: { C: [-6.0, 1.0, 2.0], T: [-7.4, 1.6, 14], f3: 950 },                   // S14 along the driveway past the older car
     hedge: { C: [-2.6, 1.15, -7.3], T: [-1.0, 1.4, 9], f3: 950 },                  // S15b through the hedge opposite to the sunny lawn
     rooftops: { C: [-20, 13, -16], T: [10, 5, 10], f3: 1000 },
@@ -689,10 +694,26 @@ export const WST = {
 export function catCameo(o = {}) {
   const { t = 0, night = true } = o, art = g(hostCat({ look: [-0.4, 0.2] }), { y: -600 });
   const bl = 0.5 + 0.5 * Math.sin(t * 2.2), gl = glint(-114, -648, 60 + 24 * bl, "#fff3b0");
-  return `<g style="filter:brightness(${night ? 0.42 : 0.9})">${art}</g>` + (night ? shape(ell(-114, -648, 70, 66, 12), "#f4c53e", { seed: 9950, w: 5 }) + shape(pp(-104, -712, -92, -648, -104, -584, -116, -648), PAL.ink, { line: false }) + gl : "");
+  return `<g style="filter:brightness(${night ? 0.42 : 0.9})">${art}</g>` + (night ? shape(ell(-114, -648, 84, 80, 12), "#f5c542", { seed: 9950, w: 5 }) + shape(pp(-104, -712, -92, -648, -104, -584, -116, -648), PAL.ink, { line: false }) + gl : "");
 }
 
 // ================================================================ ground: road, kerbs, verges, sidewalks, lawns, drives, walks
+// v2 ground life near the camera: worn lane bands + an oil line, aggregate speckle, alligator-crack nets, sealed tar
+// seams + patches, slab cracks + stains on the sidewalks, oak-shadow dapple (day: under every oak near the road; night: the
+// leaves of the oak by the streetlamp printed into its pool)
+function groundDetail(K, sh, o, t) {
+  const G = WA.ground, up = [0, 1, 0], cx = K.C[0], near = (p) => { const c = toCam(K, p); return c[2] > 0.4 && Math.abs(c[0]) < c[2] * 0.75 + 1 && Math.abs(c[1]) < c[2] * 1.2 + 1; }; let s = "";
+  for (const [z0, z1, op] of [[-2.35, -1.25, 0.08], [1.25, 2.35, 0.08], [-0.25, 0.25, 0.16]]) { const q = P3(K, [[cx - 60, 0.002, z0], [cx + 60, 0.002, z0], [cx + 60, 0.002, z1], [cx - 60, 0.002, z1]]); if (q) s += `<path d="${pth(q)}Z" fill="${op > 0.1 ? "#1a1620" : "#ffffff"}" opacity="${op}"/>`; }
+  { let dL = "", dD = ""; for (let i = 0; i < 900; i++) { const p = [cx - 18 + 36 * h2(i, 1, 501), 0.003, -3.4 + 6.8 * h2(i, 2, 501)]; if (!near(p)) continue; const c = toCam(K, p), q = proj(K, p), r = clamp(0.012 * K.f3 / c[2], 0.6, 4); if (r < 0.7) continue; const d = `M${n(q[0] - r)},${n(q[1])}a${n(r)},${n(r * 0.6)} 0 1,0 ${n(2 * r)},0a${n(r)},${n(r * 0.6)} 0 1,0 ${n(-2 * r)},0Z`; if (h2(i, 3, 501) < 0.5) dL += d; else dD += d; } s += (dL ? `<path d="${dL}" fill="#ffffff" opacity="0.16"/>` : "") + (dD ? `<path d="${dD}" fill="#0c0a12" opacity="0.28"/>` : ""); }
+  for (let i = 0; i < 10; i++) { const x0 = Math.round(cx / 4) * 4 - 20 + 40 * h2(i, 1, 502), z0 = -2.8 + 5.6 * h2(i, 2, 502), R0 = 0.5 + 0.7 * h2(i, 3, 502); if (pxAt(K, [x0, 0, z0]) < 25) continue; for (let k = 0; k < 9; k++) { const a = h2(i, k, 503) * 6.28, r1 = R0 * h2(i, k, 504), p0 = [x0 + Math.cos(a) * r1, 0.004, z0 + Math.sin(a) * r1], b = a + 1.6 + h2(i, k, 505), L = 0.18 + 0.2 * h2(i, k, 506), p1 = [p0[0] + Math.cos(b) * L, 0.004, p0[2] + Math.sin(b) * L], p2 = [p1[0] + Math.cos(b + 0.9) * L * 0.8, 0.004, p1[2] + Math.sin(b + 0.9) * L * 0.8]; s += ink3(K, [p0, p1, p2], { w: clamp(pxAt(K, p0) * 0.008, 0.8, 3), col: "#15121a", op: 0.8 }); } }
+  for (let i = 0; i < 6; i++) { const x = Math.round(cx / 6) * 6 - 15 + 30 * h2(i, 1, 507), z = -3.0 + 5.2 * h2(i, 2, 507), w = 0.7 + 1.1 * h2(i, 3, 507), d = 0.5 + 0.8 * h2(i, 4, 507); if (pxAt(K, [x, 0, z]) < 12) continue; const P = [[x, 0.0025, z], [x + w, 0.0025, z + 0.06], [x + w - 0.05, 0.0025, z + d], [x + 0.04, 0.0025, z + d - 0.05]], q = P3(K, P); if (q) s += poly(q, sh.f(G.asphaltD, up, P[0]), { seed: 6300 + i, w: 1.6 }) + ink3(K, [...P, P[0]], { w: clamp(pxAt(K, P[0]) * 0.02, 1, 6), col: "#0a080e", op: 0.7 }); }
+  for (let i = 0; i < 5; i++) { const x = Math.round(cx / 5) * 5 - 12 + 24 * h2(i, 1, 508); const pts = []; let z = -3.3 + 0.2 * h2(i, 2, 508), xx = x; for (let k = 0; k < 10; k++) { pts.push([xx, 0.0035, z]); xx += 0.25 + 0.1 * h2(i, k, 509); z += (h2(i, k, 510) - 0.45) * 0.5; z = clamp(z, -3.3, 3.3); } if (pxAt(K, pts[0]) > 10) s += ink3(K, pts, { w: clamp(pxAt(K, pts[0]) * 0.03, 1.2, 9), col: "#0c0a10", op: 0.85 }); }
+  for (const [za, zb] of [[4.6, 5.9], [-5.9, -4.6]]) for (let k = Math.ceil((cx - 18) / 1.5); k < (cx + 18) / 1.5; k++) { const x = k * 1.5, p = [x + 0.75, 0.162, (za + zb) / 2]; if (!near(p) || pxAt(K, p) < 25) continue; if (h2(k, za, 511) < 0.55) { const a = [x + 0.2 + 0.8 * h2(k, 1, 512), 0.162, za], b = [x + 0.4 + 0.7 * h2(k, 2, 512), 0.162, (za + zb) / 2], c = [x + 0.3 + 0.9 * h2(k, 3, 512), 0.162, zb]; s += ink3(K, [a, b, c], { w: clamp(pxAt(K, b) * 0.008, 0.8, 3), col: "#4a4450", op: 0.75 }); } if (h2(k, za, 513) < 0.3) { const q = P3(K, circ3([x + 0.75, 0.162, (za + zb) / 2 + 0.2 * (h2(k, 4, 512) - 0.5)], [1, 0, 0], [0, 0, 1], 0.12 + 0.15 * h2(k, 5, 512), 10, 0.08 + 0.1 * h2(k, 6, 512))); if (q) s += shape(q, "#3a3440", { line: false, jit: 2 }).replace("/>", ' opacity="0.25"/>'); } }
+  const dap = (cx_, cz_, rx, rz, N, seed, op, col) => { let d = ""; for (let i = 0; i < N; i++) { const a = h2(i, 1, seed) * 6.28, r = Math.sqrt(h2(i, 2, seed)), p = [cx_ + Math.cos(a) * r * rx, 0.005, cz_ + Math.sin(a) * r * rz], c = toCam(K, p); if (c[2] < 0.5) continue; const rr = (0.18 + 0.4 * h2(i, 3, seed)), q = P3(K, circ3(p, [1, 0, 0], [0, 0, 1], rr, 8, rr * 0.7)); if (q) d += `M${q.map((v) => `${n(v[0])},${n(v[1])}`).join("L")}Z`; } return d ? `<path d="${d}" fill="${col}" opacity="${op}" style="mix-blend-mode:multiply"/>` : ""; };
+  if (!sh.night) for (const [i, T] of OAKS.entries()) { if (Math.abs(T.pos[2]) > 11) continue; const sd = sh.woods ? SUNW : SUN, ccx = T.pos[0] - sd[0] * 4.5, ccz = clamp(T.pos[2] - sd[2] * 4.5, -6, 6); if (Math.abs(ccx - cx) > 40) continue; s += dap(ccx, ccz, 5.5 * T.h / 13, 3.6, 90, 520 + i, 0.32, sh.woods ? "#8a6a6a" : "#6a6a9a"); }
+  else if (sh.lamps.length) s += dap(-3.2, -1.6, 4.2, 2.6, 70, 540, 0.45, "#2a2040");
+  return s;
+}
 function ground3(K, sh, o, t) {
   const G = WA.ground, Pq = (x0, x1, z0, z1, y) => [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], up = [0, 1, 0]; let s = "";
   const X0 = K.C[0] - 160, X1 = K.C[0] + 160;
@@ -720,7 +741,8 @@ function ground3(K, sh, o, t) {
   for (let i = 0; i < 22; i++) { const x = K.C[0] - 40 + 80 * h2(i, 61), z = -3.0 + 6 * h2(i, 62), pts = [[x, 0.003, z]]; let a = h2(i, 63) * 6.28; for (let k = 0; k < 6; k++) { a += (h2(i, k, 64) - 0.5) * 1.4; const q = pts[pts.length - 1]; pts.push([q[0] + Math.cos(a) * 0.6, 0.003, clamp(q[2] + Math.sin(a) * 0.4, -3.4, 3.4)]); } if (pxAt(K, pts[0]) > 4) s += ink3(K, pts, { w: clamp(pxAt(K, pts[0]) * 0.03, 1, 6), col: sh.night ? "#141226" : "#3a3644", op: 0.85, taper: 0.3 }); }
   for (let i = 0; i < 5; i++) { const x = -26 + i * 13 + 4 * h2(i, 71), z = -2.8 + 4 * h2(i, 72), w = 1.2 + 1.5 * h2(i, 73), d = 0.8 + 1.0 * h2(i, 74); s += q3(K, sh, Pq(x, x + w, z, z + d, 0.002), up, G.asphaltD, 6200 + i, { w: 1.8 }); }
   { const q = P3(K, circ3([6.2, 0.004, 0.4], [1, 0, 0], [0, 0, 1], 0.34, 18)); if (q) { s += shape(q, sh.f("#4a4654", up, [6.2, 0, 0.4]), { seed: 6210, w: 2.4 }); const px = pxAt(K, [6.2, 0, 0.4]); if (px > 30) for (let k = -2; k <= 2; k++) s += line3(K, [6.2 + k * 0.12, 0.005, 0.12], [6.2 + k * 0.12, 0.005, 0.68], { w: 1.6, col: "#2a2632", op: 0.8 }); } }
-  for (const x of [-12, 12.5]) for (const sg of [-1, 1]) { const z = sg * 3.35, gq = P3(K, Pq(x - 0.45, x + 0.45, z - 0.16, z + 0.16, 0.004)); if (gq) { s += poly(gq, "#25222e", { seed: 6220 + x, w: 2 }); const px = pxAt(K, [x, 0, z]); if (px > 20) for (let k = -3; k <= 3; k++) s += line3(K, [x + k * 0.11, 0.005, z - 0.14], [x + k * 0.11, 0.005, z + 0.14], { w: clamp(px * 0.02, 1, 5), col: sh.f("#7a7884", up, [x, 0, z]) }); } }
+  for (const x of [-12, -3.8, 4.4, 12.5]) for (const sg of [-1, 1]) { const z = sg * 3.35, gq = P3(K, Pq(x - 0.45, x + 0.45, z - 0.16, z + 0.16, 0.004)); if (gq) { s += poly(gq, "#25222e", { seed: 6220 + x, w: 2 }); const px = pxAt(K, [x, 0, z]); if (px > 20) for (let k = -3; k <= 3; k++) s += line3(K, [x + k * 0.11, 0.005, z - 0.14], [x + k * 0.11, 0.005, z + 0.14], { w: clamp(px * 0.02, 1, 5), col: sh.f("#7a7884", up, [x, 0, z]) }); } }
+  s += groundDetail(K, sh, o, t);
   // flower bed under THE HOUSE's porch
   if (!o.noHouse) s += q3(K, sh, Pq(-4.9, 4.9, 10.0, 10.6, 0.18), up, G.mulch, 6230, { w: 1.8 });
   // grass: blades in three tones near the camera (lamp-lit ones turn olive-orange)
@@ -750,13 +772,35 @@ function grass3(K, sh, rects, holes, o) {
   return [cD, cM, cL, lit].map((c, i) => (d[i] && c ? `<path d="${d[i]}" fill="${c}"/>` : "")).join("");
 }
 
+// THE WATCHER'S SEAT on the dark porch opposite: a weathered-white rocking chair facing THE HOUSE + its green side table
+// with 3 sealed envelopes stacked on it. rock = radians (the chair tips about its rocker contact; ~0.15 sin(t 5) = rocking)
+export const SEAT = { pos: [1.62, 0.45, -11.5], table: [2.2, 0.45, -11.2] };
+export function rockingChair3(K, sh, S, o = {}) {
+  const [cx, cy, cz] = SEAT.pos, a = o.rock || 0, col = o.col || "#d6d2c6", ca = Math.cos(a), sa = Math.sin(a);
+  const M = (x, y, z) => [cx + x, cy + y * ca - z * sa, cz + y * sa + z * ca];   // tip about the x axis through the contact
+  const tint = (p, nr) => sh.f(col, nr, p), nr = vnorm([-0.3, 0.3, 1]); let c = "";
+  const rad = clamp(pxAt(K, M(0, 0.5, 0)) * 0.022, 1.4, 14) / Math.max(1, pxAt(K, M(0, 0.5, 0))) || 0.022;
+  const T = (pts, r = 0.022, sd = 1) => tube3(K, pts.map((q) => M(...q)), pts.map(() => r), tint(M(...pts[0]), nr), { seed: 9600 + sd, w: 2.2 });
+  for (const x of [-0.26, 0.26]) { const rk = []; for (let k = 0; k <= 8; k++) { const z = -0.42 + 0.8 * k / 8; rk.push([x, 0.02 + 0.55 * (z + 0.02) ** 2, z]); } c += T(rk, 0.02, x * 10); }
+  for (const x of [-0.24, 0.24]) for (const z of [-0.2, 0.2]) c += T([[x, 0.03, z], [x, 0.42, z]], 0.018, 20 + x * 10 + z * 5);
+  { const P = [M(-0.27, 0.43, -0.23), M(0.27, 0.43, -0.23), M(0.27, 0.43, 0.24), M(-0.27, 0.43, 0.24)]; c += q3(K, sh, P, [0, 1, 0], col, 9640, { w: 2.2, cull: false }) + q3(K, sh, [M(-0.27, 0.43, 0.24), M(0.27, 0.43, 0.24), M(0.27, 0.39, 0.24), M(-0.27, 0.39, 0.24)], [0, 0, 1], col, 9641, { w: 2 }); }
+  for (const x of [-0.25, 0.25]) c += T([[x, 0.42, -0.22], [x, 1.18, -0.36]], 0.022, 30 + x * 10);
+  for (let k = 0; k < 5; k++) { const x = -0.16 + k * 0.08; c += T([[x, 0.46, -0.23], [x, 1.08, -0.345]], 0.011, 40 + k); }
+  c += T([[-0.27, 1.1, -0.35], [0.27, 1.1, -0.35]], 0.03, 50) + T([[-0.25, 0.6, -0.25], [0.25, 0.6, -0.25]], 0.014, 51);
+  for (const x of [-0.29, 0.29]) c += T([[x, 0.66, -0.25], [x, 0.66, 0.0], [x, 0.63, 0.24]], 0.026, 60 + x * 10) + T([[x * 0.86, 0.42, 0.21], [x, 0.63, 0.22]], 0.016, 62 + x * 10);
+  S.add(M(0, 0.5, 0), c, 0);
+  if (o.table !== false) { const [tx, ty, tz] = SEAT.table; let t_ = box(K, sh, [tx - 0.24, ty + 0.56, tz - 0.21], [tx + 0.24, ty + 0.6, tz + 0.21], "#3a4a3e", 9660, { w: 2 }); for (const [dx, dz] of [[-0.2, -0.17], [0.2, -0.17], [-0.2, 0.17], [0.2, 0.17]]) t_ += tube3(K, [[tx + dx, ty, tz + dz], [tx + dx, ty + 0.56, tz + dz]], [0.016, 0.016], sh.f("#3a4a3e", [0, 0, 1], [tx, ty + 0.3, tz]), { seed: 9670 + dx * 10 + dz, w: 1.8 });
+    for (let k = 0; k < 3; k++) { const d = R.decal(K, [tx - 0.08 + 0.01 * k, ty + 0.603 + k * 0.004, tz + 0.02 * k], [Math.cos(0.2 * k), 0, Math.sin(0.2 * k)], [Math.sin(0.2 * k), 0, -Math.cos(0.2 * k)], 0.00038, () => envelope({ side: "back", seed: 8830 + k })); if (d) t_ += d.svg; }
+    S.add([tx, ty + 0.3, tz], t_, 0.02); }
+  void rad;
+}
 // ================================================================ STREET3: the street at day / dusk / night, 2014 or the Woods' years
 // o: day | mode ("day" | "dusk" | "night"), era ("2014" | "woods"), lit (the pair lit, curtains closed), houseLit, lampOn 0..1,
 // porchLight, mailboxOpen 0..1, flag, mailEnv (an envelope in the box), curtain 0..1 (OL's curtain pulled aside -> falls
 // back as it goes to 0), sign, reno (van + ladders + paint cans + sawhorse), suv ({ pos, yaw } | false), oldCar ({..} |
 // true in the Woods' years), car2 (a different car pulling in: { pos, yaw }), tail (SUV tail lights on), kidsInCar, nbLit
 // (share of neighbour windows lit), cat (slot name in WST.cat | [x,y,z]), extra [{ pos, mpp, build, o, bias }],
-// noHouse (camera inside THE HOUSE), noOpp, soft (blur px for depth of field), bikes, grade (false = no vignette)
+// noHouse (camera inside THE HOUSE), noOpp, rock (radians: the empty rocking chair on the porch opposite), noChair, soft (blur px for depth of field), bikes, grade (false = no vignette)
 export function street3(K, t, o = {}) {
   enter();
   const mode = o.mode || (o.day ? "day" : o.dusk ? "dusk" : "night"), sh = mkSh({ mode, era: o.era }), woods = o.era === "woods";
@@ -769,6 +813,8 @@ export function street3(K, t, o = {}) {
   s += ground3(K, sh, o, t);
   if (!o.noHouse) house3(K, sh, S, HOUSE, { t, lit: o.lit, houseLit: o.houseLit, porchLight: o.porchLight });
   if (!o.noOpp) house3(K, sh, S, OPP, { t });
+  if (!o.noOpp && !o.noChair) rockingChair3(K, sh, S, { rock: o.rock || 0 });
+  if (o.lit && !o.noHouse && mode !== "day") for (const [x] of WST.pair) { const yz = (z) => 3.55 + (z - 10.45) / 2.55 * 0.62 + 0.03, Q = [[x - 0.62, yz(12.95), 12.95], [x + 0.62, yz(12.95), 12.95], [x + 0.95, yz(11.7), 11.7], [x - 0.95, yz(11.7), 11.7]], q = P3(K, Q); if (q) S.add([x, 3.5, 12.3], `<path d="${pth(q)}Z" fill="#ffc66b" opacity="0.55" style="mix-blend-mode:screen"/>` + ((q2) => (q2 ? `<path d="${pth(q2)}Z" fill="#ffc66b" opacity="0.5" style="mix-blend-mode:screen"/>` : ""))(P3(K, [lerp3(Q[0], Q[3], 0.0), lerp3(Q[1], Q[2], 0.0), lerp3(Q[1], Q[2], 0.5), lerp3(Q[0], Q[3], 0.5)])), -0.6); }
   for (const H of NB) house3(K, sh, S, H, { t, nbLit: o.nbLit, fall: H.fallWin != null ? o.curtain || 0 : 0, porchLight: mode !== "day" });
   // the detached garage at the end of THE HOUSE's drive (an old carriage house)
   house3(K, sh, S, { id: "gar", x: -7.15, zf: 26, side: 1, w: 3.6, d: 6, fy: 0.17, eave: 2.9, ridge: 4.6, roof: "front", wall: "#ece8de", roofC: WA.house.roof, seed: 7600, never: true, wins: [], door: { u: -1.3, w: 2.6, h: 2.3, col: "#d9d4c8" } }, { t });
@@ -794,6 +840,10 @@ export function street3(K, t, o = {}) {
     car3(K, sh, S, "van", WST.van, 0, {});
     ladder3(K, sh, S, [3.4, 0.76, 12.25], [3.4, 6.2, 12.93], { wallN: [0, 0, -1] }); ladder3(K, sh, S, [-5.6, 0.16, 7.0], [-4.86, 5.6, 7.3], { wallN: [-1, 0, 0], w: 0.44 });
     sawhorse3(K, sh, S, [1.6, 0.16, 7.6]);
+    // v2: the kerb pass (S07): cans, a drop cloth, a ladder laid on the verge, all within 1 m of WST.cams.kerb's track (z 4.9)
+    for (const [k, p] of [[8.35, 0.155, 4.25], [8.05, 0.155, 4.1], [5.2, 0.155, 4.3], [-3.9, 0.155, 4.25]].entries()) S.card(card(K, p, 0.0012, () => paintCan({ col: ["#f4f1e8", "#7f9e8e", "#c9a46a", "#5a6a8a"][k], seed: 8070 + k * 7, lid: (k + 1) % 2 })), -0.02);
+    { const dc = R.decal(K, [7.3, 0.165, 4.15], [1, 0, 0], [0, 0, -1], 0.0016, () => shape(pp(-260, -110, 240, -130, 270, 100, -250, 120), sh.f("#e9e2d2", [0, 1, 0], [7.3, 0.2, 4.1]), { seed: 8095, jit: 12, w: 3 }) + ink(pp(-200, -20, 180, 0), { w: 3, col: "#b9b2a0" }) + dots(-240, -100, 480, 200, 18, { seed: 8096, col: "#7f9e8e", r0: 6 })); if (dc) S.add([7.3, 0.17, 4.15], dc.svg, 0.2); }
+    S.add([5.5, 0.2, 4.15], ladderFlat(K, sh, [6.8, 0.2, 4.0], [-1, 0, 0.02], [0, 0, 1], 3.2), 0.1);
     for (const [k, p] of [[3.0, 0.75, 11.9], [3.25, 0.75, 11.75], [-6.2, 0.16, 5.95], [-6.45, 0.16, 6.15], [1.1, 0.16, 7.2]].entries()) S.card(card(K, p, 0.0012, () => paintCan({ col: ["#7f9e8e", "#f4f1e8", "#5a6a8a", "#c9a46a", "#7f9e8e"][k], seed: 8050 + k * 7, lid: k % 2 })), -0.02);
     const dc = R.decal(K, [1.2, 0.756, 11.7], [1, 0, 0], [0, 0, -1], 0.004, () => shape(pp(-260, -150, 240, -170, 270, 140, -250, 160), sh.f("#e9e2d2", [0, 1, 0], [1, 1, 11.7]), { seed: 8090, jit: 14, w: 3 }) + dots(-240, -140, 480, 280, 30, { seed: 8091, col: "#7f9e8e", r0: 6 })); if (dc) S.add([1.2, 0.76, 11.7], dc.svg, 0.2);
   }
@@ -801,8 +851,9 @@ export function street3(K, t, o = {}) {
   if (o.bikes ?? (!woods && mode === "day")) { S.card(card(K, [-0.9, 0.16, 10.25], 0.0019, () => bikeCard({ col: "#d83a3a" })), 0); S.card(card(K, [-5.2, 0.16, 8.6], 0.0016, () => bikeCard({ col: "#3a7ad8", seed: 8065 }), { flip: -1 }), 0); }
   S.card(card(K, [-4.86, 0.16, 15.5], 0.0018, () => hoseReel({})), 0);
   if (!o.noHouse) { const hose = []; for (let k = 0; k <= 14; k++) { const u = k / 14; hose.push([lerp(-4.9, -4.1, u) + 0.35 * Math.sin(u * 9), 0.175, lerp(15.2, 9.5, u) + 0.2 * Math.cos(u * 7)]); } S.add([-4.5, 0.2, 11], ink3(K, hose, { w: clamp(pxAt(K, [-4.5, 0, 11]) * 0.035, 1.5, 9), col: sh.f("#3f8a4a", [0, 1, 0], [-4.5, 0, 11]), taper: 0.02 }), 0); }
-  if (o.cat) { const p = typeof o.cat === "string" ? WST.cat[o.cat] : o.cat; S.card(card(K, p, 0.00046, () => catCameo({ t, night: mode !== "day" })), -0.1); }
-  for (const e of o.extra || []) S.card(card(K, e.pos, e.mpp || CAST_MPP, e.build, e.o || {}), e.bias || 0);
+  if (o.cat) { const p = typeof o.cat === "string" ? WST.cat[o.cat] : o.cat; S.card(card(K, p, o.catMpp || 0.00085, () => catCameo({ t, night: mode !== "day" })), -0.1); }
+  for (const e of o.extra || []) { const c = card(K, e.pos, e.mpp || CAST_MPP, e.build, e.o || {}); if (!c) continue; if (mode !== "day" && e.tint !== false) c.svg = R.dim(c.svg, 0.6); S.card(c, e.bias || 0);
+    if (e.shadow !== false && (e.mpp || CAST_MPP) >= CAST_MPP * 0.5) { const d = R.decal(K, [e.pos[0], e.pos[1] + 0.006, e.pos[2]], [1, 0, 0], [0, 0, -1], 0.001, () => shape(ell(sh.day || mode === "day" ? 60 : 0, 0, 300, 140, 16), "#1a1428", { line: false }).replace("/>", ' opacity="0.35"/>')); if (d) S.add(e.pos, d.svg, 0.3); } }
   s += S.out();
   s += glowsOut(K, sh);
   if (woods) s += leavesFalling(t, 22) + `<rect width="1080" height="1920" fill="#e8b878" opacity="0.13" style="mix-blend-mode:soft-light"/>`;
@@ -817,7 +868,7 @@ export function leavesFalling(t, cnt = 20, o = {}) { let s = ""; for (let i = 0;
 // ================================================================ PROPS (flat design-px card builders)
 // Illegible ink hand: cursive-looking loops in words, never letters or numbers. Returns strokes (arrays of points).
 function scribbleStrokes(x0, y0, len, seed, o = {}) {
-  const { size = 1, slant = 0.25 } = o, r = rng(seed), out = []; let x = x0;
+  const { size = 1, slant = 0.36 } = o, r = rng(seed), out = []; let x = x0;
   while (x < x0 + len - 20 * size) {
     const nL = 3 + Math.floor(r() * 5), st = [[x, y0 + 2 * size]];
     for (let i = 0; i < nL && x < x0 + len; i++) {
@@ -900,46 +951,44 @@ export function kidsBall(o = {}) {
 // a leather finger: base tube, a lighter top plane on the lamp side (up-left), a rim highlight, joint creases, a side seam
 const LDIR = [-0.62, -0.78];
 function finger(axis, widths, o) {
-  const { base, mid, hi, lt = 1, st, seed = 1, seam = true } = o, N = 9, A = [], Wd_ = [];
-  for (let i = 0; i < N; i++) { const u = i / (N - 1), q = along(axis, u), x = u * (widths.length - 1), k = Math.min(widths.length - 2, Math.floor(x)), w = lerp(widths[k], widths[k + 1], x - k); let nx = -q.ty, ny = q.tx; if (nx * LDIR[0] + ny * LDIR[1] < 0) { nx = -nx; ny = -ny; } A.push([q.x, q.y, nx, ny]); Wd_.push(w); }
-  const off = (f, g_ = 0) => A.map(([x, y, nx, ny], i) => [x + nx * Wd_[i] * f + g_, y + ny * Wd_[i] * f]);
-  let s = tube(axis, widths, base, { seed, w: 3.4 });
-  s += tube(off(0.16), Wd_.map((w) => w * 0.52), mid, { line: false });
-  if (lt > 0.02) s += ink(off(0.36).slice(1), { w: 4.2, col: hi, op: n(0.95 * lt), taper: 0.3, seed: seed + 3 }) + ink(off(0.3).slice(Math.round(N * 0.55)), { w: 2, col: "#fff0d0", op: n(0.6 * lt), taper: 0.4, seed: seed + 4 });
-  for (const u of [0.38, 0.66]) { const i = Math.round(u * (N - 1)), [x, y, nx, ny] = A[i], w = Wd_[i] * 0.46, tx = -ny, ty = nx; s += ink([[x + nx * w, y + ny * w], [x + tx * 5, y + ty * 5], [x - nx * w * 0.7, y - ny * w * 0.7]], { w: 2.4, col: "#060409", seed: seed + 5 + i }) + (lt > 0.02 ? ink([[x + nx * w * 0.9 - tx * 6, y + ny * w * 0.9 - ty * 6], [x - tx * 4, y - ty * 4]], { w: 2, col: hi, op: n(0.7 * lt), seed: seed + 7 + i }) : ""); }
-  if (seam) s += dashRow(off(-0.34), { seed: seed + 9, gap: 9, len: 5, ang: 0.15, col: st, op: 0.9, tw: 1.8 });
+  // leather, not armour: ONE tapering outline, one sheen strip, a 5 px lamp rim on the lit edge, 2 crease arcs per knuckle
+  const { base = WA.glove, lt = 1, seed = 1 } = o, N = 9, A = [], Wd_ = [];
+  for (let i = 0; i < N; i++) { const u = i / (N - 1), q = along(axis, u), x = u * (widths.length - 1), k = Math.min(widths.length - 2, Math.floor(x)), w = lerp(widths[k], widths[k + 1], x - k); let nx = -q.ty, ny = q.tx; if (nx * LDIR[0] + ny * LDIR[1] < 0) { nx = -nx; ny = -ny; } A.push([q.x, q.y, nx, ny, q.tx, q.ty]); Wd_.push(w); }
+  const off = (f) => A.map(([x, y, nx, ny], i) => [x + nx * Wd_[i] * f, y + ny * Wd_[i] * f]);
+  let s = tube(axis, widths.map((w, i) => w * (1 - 0.12 * i / (widths.length - 1))), base, { seed, w: 3.6 });
+  s += tube(off(0.2).slice(1, N - 1), Wd_.slice(1, N - 1).map((w) => w * 0.2), WA.gloveSheen, { line: false });
+  if (lt > 0.02) s += ink(off(0.47).slice(1), { w: 5, col: WA.gloveRim, op: n(0.95 * lt), taper: 0.3, seed: seed + 3 });
+  for (const u of [0.36, 0.64]) { const i = Math.round(u * (N - 1)), [x, y, nx, ny, tx, ty] = A[i], w = Wd_[i] * 0.34; for (const d of [-5, 5]) s += ink([[x + nx * w + tx * d, y + ny * w + ty * d], [x + tx * (d + 6), y + ty * (d + 6)], [x - nx * w * 0.6 + tx * d, y - ny * w * 0.6 + ty * d]], { w: 1.8, col: "#060409", op: 0.85, seed: seed + 5 + i + d }); }
   return s;
 }
 export function glovePen(o = {}) {
-  const { light = 1, shadow = true, pen = true, press = 0, seed = 9000, t = 0 } = o, G = WA.glove, M = WA.gloveM, Lc = WA.gloveL, HI = mix("#7a5a7a", WA.gloveHi, light), ST = "#5a4e66";
-  const F = { base: G, mid: M, hi: HI, lt: light, st: ST }; let s = "";
+  const { light = 1, shadow = true, pen = true, press = 0, seed = 9000, t = 0 } = o, G = WA.glove, SH = WA.gloveSheen, RIM = WA.gloveRim, ST = WA.gloveStitch;
+  const F = { base: G, lt: light }; let s = "";
   const tr = 1.5 * Math.sin(t * 23) * press;
-  // the back of the hand (dorsal side up toward the camera), the wrist, the gauntlet cuff leaving frame lower right
+  // the back of the hand (dorsal side up toward the camera); the wrist; the cuff ends 60 mm past it; the dark sleeve (1.1x)
   const back = pp(196, -150, 250, -196, 330, -206, 400, -170, 452, -96, 470, -10, 430, 60, 330, 66, 270, 30, 236, -40);
-  const cuff = pp(400, -110, 470, -150, 560, -120, 780, 60, 940, 250, 930, 430, 660, 440, 470, 220, 420, 80);
-  if (shadow) s += `<g transform="translate(58 46)" opacity="0.45" style="mix-blend-mode:multiply">` + shape(back, "#24163a", { line: false }) + tube(pp(30, -30, 120, -110, 220, -150), [36, 44, 54], "#24163a", { line: false }) + shape(pp(200, 0, 300, 20, 330, 66, 220, 70), "#24163a", { line: false }) + `</g>`;
-  s += shape(cuff, G, { seed: seed + 7, w: 4.4 }) + shape(pp(470, -140, 560, -116, 780, 70, 700, 150, 520, 20), M, { line: false });
-  if (light > 0.02) s += ink(pp(470, -146, 560, -120, 780, 60, 940, 250), { w: 5, col: HI, op: n(0.75 * light), taper: 0.3, seed: seed + 8 });
-  s += dashRow(pp(408, -100, 470, -138, 552, -112), { seed: seed + 9, gap: 11, len: 7, col: ST, op: 0.95, tw: 2 });
-  for (const k of [0, 1, 2]) s += ink(pp(430 + k * 26, 30 + k * 30, 520 + k * 20, -40 + k * 34), { w: 2.4, col: "#060409", op: 0.85, seed: seed + 10 + k }) + (light > 0.02 ? ink(pp(434 + k * 26, 20 + k * 30, 520 + k * 20, -50 + k * 34), { w: 1.6, col: HI, op: n(0.5 * light), seed: seed + 13 + k }) : "");
-  s += shape(pp(452, 40, 600, -40, 640, 30, 500, 120), "#0e0a12", { seed: seed + 16, w: 3 }) + shape(ell(560, 30, 18, 15, 10), "#a39eb2", { seed: seed + 17, w: 2.2 }) + glint(555, 24, 10, "#fff2cc");
-  // ring + little finger curled under (their backs show as two rounded knuckle rolls on the pinky side)
+  const cuffAx = pp(410, -50, 490, 8, 575, 70), sleeveAx = pp(560, 60, 780, 220, 1060, 420);
+  if (shadow) s += `<g transform="translate(58 46)" opacity="0.45" style="mix-blend-mode:multiply">` + shape(back, "#24163a", { line: false }) + tube(pp(30, -30, 120, -110, 220, -150), [36, 44, 54], "#24163a", { line: false }) + tube(cuffAx, [176, 186, 190], "#24163a", { line: false }) + `</g>`;
+  s += tube(sleeveAx, [208, 214, 222], WA.sleeve, { seed: seed + 6, w: 4 }) + ink(pp(600, 30, 800, 170, 1040, 330), { w: 3, col: "#2a2634", op: 0.8, seed: seed + 7 });
+  s += tube(cuffAx, [176, 186, 190], G, { seed: seed + 7, w: 4.2 }) + tube(pp(420, -78, 500, -20, 580, 40), [26, 26, 24], SH, { line: false });
+  if (light > 0.02) s += ink(pp(392, -112, 470, -66, 548, -14), { w: 5, col: RIM, op: n(0.9 * light), taper: 0.3, seed: seed + 8 });
+  s += ink(pp(518, -38, 560, 36, 610, 132), { w: 3, col: "#2e2a38", seed: seed + 9 }) + dashRow(pp(506, -30, 546, 40, 590, 124), { seed: seed + 10, gap: 10, len: 6, col: ST, op: 1, tw: 2 });
+  // ring + little finger curled under
   s += finger(pp(300, 30, 272, 70, 228, 78, 196, 62), [58, 54, 48, 42], { ...F, seed: seed + 1 });
   s += finger(pp(362, 56, 338, 92, 296, 104, 262, 92), [50, 46, 42, 36], { ...F, seed: seed + 2 });
   // middle finger under the pen, its tip beside the nib
   s += finger(pp(238, -40, 170, -38, 100, -26, 42, -10), [56, 52, 46, 40], { ...F, seed: seed + 3 });
   // the pen: black barrel, gold band + clip, steel nib with its slit, a long glint
-  if (pen) { s += tube(pp(5, -9, 60, -78, 150, -196, 252 + tr, -330), [7, 20, 26, 26], "#121017", { seed: seed + 20, w: 3.2 }); s += poly(pp(-3, 3, 9, -26, 22, -18, 6, 5), "#d9cfb0", { seed: seed + 21, w: 2 }) + ink(pp(2, -1, 13, -19), { w: 1.4, col: "#4a4038" }); s += ink(pp(98, -134, 110, -122), { w: 24, col: "#d8a84a" }) + ink(pp(206, -276, 240, -330), { w: 8, col: "#e9b95a" }) + ink(pp(40, -66, 190, -258), { w: 4, col: mix("#4a4458", HI, 0.7 * light), op: 0.95 }) + glint(176, -236, 13, "#fff0cc"); }
-  // the thumb on the far side of the pen: only its rounded tip + first joint show above the barrel
+  if (pen) { s += tube(pp(5, -9, 60, -78, 150, -196, 252 + tr, -330), [7, 20, 26, 26], "#121017", { seed: seed + 20, w: 3.2 }); s += poly(pp(-3, 3, 9, -26, 22, -18, 6, 5), "#d9cfb0", { seed: seed + 21, w: 2 }) + ink(pp(2, -1, 13, -19), { w: 1.4, col: "#4a4038" }); s += ink(pp(98, -134, 110, -122), { w: 24, col: "#d8a84a" }) + ink(pp(206, -276, 240, -330), { w: 8, col: "#e9b95a" }) + ink(pp(40, -66, 190, -258), { w: 4, col: mix("#4a4458", RIM, 0.7 * light), op: 0.95 }) + glint(176, -236, 13, "#fff0cc"); }
+  // the thumb on the far side of the pen
   s += finger(pp(186, -150, 120, -132, 70, -110, 36, -92), [62, 54, 46, 40], { ...F, seed: seed + 4 });
-  // the back of the hand over them: tendon ridges, the three stitched points, a crease at the wrist
-  s += shape(back, G, { seed: seed + 5, w: 4.4 }) + shape(pp(236, -176, 330, -196, 398, -160, 430, -90, 340, -60, 270, -90), M, { line: false }) + shape(pp(262, -180, 330, -194, 380, -166, 330, -146), Lc, { line: false });
-  if (light > 0.02) s += ink(pp(200, -150, 252, -194, 330, -206, 400, -172), { w: 6, col: HI, op: n(0.95 * light), taper: 0.25, seed: seed + 22 }) + ink(pp(262, -186, 320, -198), { w: 3, col: "#fff0d0", op: n(0.7 * light), taper: 0.4, seed: seed + 23 });
-  for (const [k, x] of [290, 334, 376].entries()) s += ink(pp(x - 24, -150 + k * 10, x + 6, -40 + k * 16), { w: 2.6, col: "#060409", op: 0.7, seed: seed + 24 + k }) + dashRow(pp(x - 20, -150 + k * 10, x + 10, -40 + k * 16), { seed: seed + 27 + k, gap: 10, len: 6, col: ST, op: 1, tw: 2.2 });
-  for (const [x, y] of [[300, -40], [350, -10], [392, 26]]) s += ink(pp(x - 18, y + 4, x, y - 8, x + 18, y + 4), { w: 3, col: HI, op: n(0.8 * light), seed: seed + x }) + ink(pp(x - 14, y + 14, x + 14, y + 14), { w: 2.2, col: "#060409", seed: seed + x + 1 });
+  // the back of the hand: one outline, one sheen strip, the lamp rim, 3 dashed stitch lines
+  s += shape(back, G, { seed: seed + 5, w: 4.4 }) + shape(pp(250, -178, 330, -192, 396, -160, 380, -140, 320, -168, 262, -160), SH, { line: false });
+  if (light > 0.02) s += ink(pp(200, -150, 252, -194, 330, -206, 400, -172, 448, -104), { w: 5, col: RIM, op: n(0.95 * light), taper: 0.25, seed: seed + 22 });
+  for (const [k, x] of [290, 334, 376].entries()) s += dashRow(pp(x - 26, -146 + k * 8, x - 6, -90 + k * 12, x + 8, -30 + k * 16), { seed: seed + 27 + k, gap: 10, len: 6, col: ST, op: 1, tw: 2 });
   // the index finger on top of the pen, bent at two joints, its tip pressing just above the nib
   s += finger(pp(246, -160, 176, -168, 116, -136, 62, -84), [62, 56, 50, 42], { ...F, seed: seed + 6 });
-  if (press > 0) s += shape(ell(66, -86, 15, 11, 8), mix(Lc, "#ffffff", 0.25 * press), { line: false });
+  if (press > 0) s += shape(ell(66, -86, 15, 11, 8), mix(SH, "#ffffff", 0.25 * press), { line: false });
   return s;
 }
 // the glove alone, fingers spread, parting hedge leaves (S15b). wrist at (0,0), fingers toward -y
@@ -957,7 +1006,7 @@ export function derekHand(o = {}) { const { curl = 0.2, seed = 9150 } = o; retur
 // a blue nitrile-gloved hand (lab): o.swab = holding a swab
 export function labHand(o = {}) {
   const { seed = 9200, swab = true, curl = 0.35, thumb = 1 } = o; let s = tube(pp(0, 30, 6, 380), [100, 118], "#f4f4f8", { seed: seed + 1, w: 3.4 }) + ink(pp(-50, 60, 50, 60), { w: 3, col: "#c9c9d8" });
-  s += `<g style="filter:saturate(1)">${hand({ skin: "#6a90e0", curl, seed, thumb })}</g>`.replace(new RegExp(PAL.red, "g"), "#4a6ac0");
+  s += `<g style="filter:saturate(1)">${hand({ skin: "#3f7fd0", curl, seed, thumb })}</g>`.replace(new RegExp(PAL.red, "g"), "#2f5fa8") + ink(pp(-40 * thumb, -60, -10 * thumb, -150, 30 * thumb, -190), { w: 7, col: "#9fd0ff", op: 0.8, taper: 0.3 }) + ink(pp(-60, 20, 50, 16), { w: 4, col: "#9fd0ff", op: 0.6 });
   if (swab) s += tube(pp(-20 * thumb, -150, -140 * thumb, -430), [10, 8], "#f6f2e8", { seed: seed + 3, w: 2 }) + shape(ell(-150 * thumb, -458, 20, 34, 10), "#ffffff", { seed: seed + 4, w: 2.4 }) + ticks(-170 * thumb, -490, 40, 60, 8, { seed: seed + 5, len: 8, col: "#c9c9d8", op: 0.8 });
   return s;
 }
@@ -1128,9 +1177,9 @@ const toStreetCam = (K, M) => mkCam(M(K.C), M(vadd(K.C, K.f, 5)), K.f3);
 // back wall (z 0) at x 1.0..1.85; closet in the left wall. o: mode "night" | "dusk", letter (the letter on the floor in
 // the moon shaft), lampOn (the streetlamp, for the dusk flicker), lit (curtains closed, a warm lamp: the payoff),
 // t (motes), cams: BED.cams.out / floor / window
-export const BED = { x0: -2.4, x1: 2.4, z0: 0, z1: 4.4, Y: 2.75, wins: [-1.15, 1.15], wy: [0.75, 2.35], ww: 0.95,
-  toWorld: (p) => [-p[0], p[1] + 3.85, 17.4 - p[2]], letter: [-0.55, 0.004, 2.55],
-  cams: { out: { C: [1.55, 1.38, 0.55], T: [-0.6, 0.95, 4.4], f3: 960 }, floor: { C: [0.6, 1.25, 1.05], T: [-0.5, 0.0, 2.9], f3: 1000 }, window: { C: [-0.35, 1.3, 2.7], T: [-1.15, 1.35, 6], f3: 1000 }, wide: { C: [1.9, 1.5, 0.35], T: [-0.3, 1.1, 4.4], f3: 900 } } };
+export const BED = { x0: -2.4, x1: 2.4, z0: 0, z1: 4.4, Y: 2.75, wins: [-0.825, 0.825], wy: [0.75, 2.35], ww: 0.95,
+  toWorld: (p) => [-p[0], p[1] + 3.85, 17.4 - p[2]], letter: [-0.3, 0.004, 2.05],
+  cams: { out: { C: [0.45, 1.4, 0.75], T: [-0.25, 0.9, 4.4], f3: 1000 }, chair: { C: [-0.58, 1.25, 4.2], T: [-1.62, -2.35, 28.9], f3: 2300 } /* v2 S03/S11: the empty rocking chair across, through the left window */, floor: { C: [0.6, 1.25, 1.05], T: [-0.5, 0.0, 2.9], f3: 1000 }, window: { C: [-0.35, 1.3, 2.7], T: [-1.15, 1.35, 6], f3: 1000 }, wide: { C: [1.9, 1.5, 0.35], T: [-0.3, 1.1, 4.4], f3: 900 } } };
 export function bedroom3w(K, t = 0, o = {}) {
   enter();
   const B = BED, mode = o.mode || "night", dusk = mode === "dusk", lit = !!o.lit, lampOn = o.lampOn ?? 1;
@@ -1142,7 +1191,7 @@ export function bedroom3w(K, t = 0, o = {}) {
   s += room3(K, Ls, B, { seed: 30000, floor: "#b98654", floorD: "#946236", wall: lit ? "#d9c9a0" : "#dcd6c6", walls: [null, null, "#d3cbb8", null], ceil: "#e9e5da", bw: 0.085, ax: "z", plaster: { cracks: 3, stains: 2 }, ceilLs: lit ? null : [R.light([0, -40, 0], { k: 0, dark, amb: 0.2 })] });
   // the view out: the street from this window (no house: we are in it), plus the porch roof just below the sills
   const view = () => { const KS = toStreetCam(K, B.toWorld); let v = street3(KS, t, { mode: dusk ? "dusk" : "night", lampOn, noHouse: true, grade: false, skipOaks: [0], sign: o.sign, suv: o.suv, curtain: o.curtain, nbLit: o.nbLit ?? 0.08 }); const shS = mkSh({ mode: dusk ? "dusk" : "night" });
-    v += plane3(KS, shS, [[-5, 3.6, 13], [5, 3.6, 13], [5, 3.15, 10.5], [-5, 3.15, 10.5]], vnorm([0, 1, 0.18]), "#3e3a44", 30010, {}); for (let k = 1; k < 9; k++) v += ink3(KS, [[-5, lerp(3.6, 3.15, k / 9), lerp(13, 10.5, k / 9)], [5, lerp(3.6, 3.15, k / 9), lerp(13, 10.5, k / 9)]], { w: 1.6, col: "#1a1824", op: 0.8 }); return v; };
+    v += plane3(KS, shS, [[-5, 4.17, 13], [5, 4.17, 13], [5, 3.55, 10.45], [-5, 3.55, 10.45]], vnorm([0, 1, 0.24]), "#3e3a44", 30010, {}); for (let k = 1; k < 9; k++) v += ink3(KS, [[-5, lerp(4.17, 3.55, k / 9), lerp(13, 10.45, k / 9)], [5, lerp(4.17, 3.55, k / 9), lerp(13, 10.45, k / 9)]], { w: 1.6, col: "#1a1824", op: 0.8 }); return v; };
   const vsvg = lit ? "" : view(), holes = []; let post = "";
   for (const [i, x] of B.wins.entries()) {
     const u0 = x - B.x0 - B.ww / 2;
@@ -1170,7 +1219,7 @@ export function bedroom3w(K, t = 0, o = {}) {
   { const c = R.decal(K, [0, B.Y - 0.004, 2.2], [1, 0, 0], [0, 0, -1], 0.0011, () => { let m = shape(ell(0, 0, 200, 200, 30), "#f0ebe0", { seed: 30450, w: 3 }); for (let k = 0; k < 16; k++) { const a = k / 16 * 2 * PI; m += shape(ell(Math.cos(a) * 150, Math.sin(a) * 150, 30, 18, 8), "#ddd6c6", { seed: 30451 + k, w: 1.4 }); } return m + shape(ell(0, 0, 80, 80, 16), "#e6e0d2", { seed: 30470, w: 2.4 }) + shape(ell(0, 0, 26, 26, 10), "#b98a3a", { seed: 30471, w: 2 }); }); if (c) s += c.svg; }
   s += ink3(K, [[0.15, B.Y - 0.003, 2.0], [0.4, B.Y - 0.003, 1.7], [0.45, B.Y - 0.003, 1.3], [0.8, B.Y - 0.003, 1.05]], { w: 2, col: PAL.red, op: 0.6 });
   // floor props: the letter in the moonlight, a folded drop cloth + paint can + stepladder in the corner, a putty knife
-  if (o.letter ?? !lit) { const c = R.decal(K, B.letter, [Math.cos(0.35), 0, Math.sin(0.35)], [Math.sin(0.35), 0, -Math.cos(0.35)], 0.00048, () => letterSheet({ seed: 8900, cold: dusk ? 0.4 : 0.55, fold: 0.25 })); if (c) S.add(B.letter, c.svg, 0.5); }
+  if (o.letter ?? !lit) { const c = R.decal(K, B.letter, [Math.cos(0.35), 0, Math.sin(0.35)], [Math.sin(0.35), 0, -Math.cos(0.35)], 0.0007, () => letterSheet({ seed: 8900, cold: dusk ? 0.25 : 0.35, fold: 0.25 })); if (c) S.add(B.letter, c.svg, 0.5); }
   S.add([1.8, 0.1, 3.9], dropCloth(K, Ls, { x0: 1.45, x1: 2.3, z0: 3.55, z1: 4.25, y: 0.12, hang: 0.08, seed: 30500, col: "#e3dccb" }), 0);
   cardAt(S, K, [1.55, 0.005, 3.35], 0.0011, () => paintCan({ col: "#8fa89a", seed: 30510, lid: 1 }));
   cardAt(S, K, [2.05, 0.005, 3.1], 0.0011, () => paintCan({ col: "#f4f1e8", seed: 30520, lid: 0 }));
@@ -1341,9 +1390,9 @@ export function wallCut3(K, t = 0, o = {}) {
   const lathRow = (z, nr, x0, x1, y0, y1, col, sd) => { let w = ""; for (let y = y0; y < y1; y += 0.043) { const P = [[x0, y, z], [x1, y, z], [x1, y + 0.035, z], [x0, y + 0.035, z]]; w += q3(K, ish, P, nr, mix(col, "#5a3a24", 0.4 * h2(Math.round(y * 100), sd)), sd + Math.round(y * 100), { w: 1.2, cull: false }); } return w; };
   s += face3(K, [[-1, 0, 0.16], [1, 0, 0.16], [1, 2.6, 0.16], [-1, 2.6, 0.16]], "#0c0810", { line: false });
   s += lathRow(0.14, [0, 0, -1], -1, 1, 0.0, 2.6, "#3a2820", 33000) + ((q) => (q ? `<path d="${pth(q)}Z" fill="#08060c" opacity="0.5"/>` : ""))(P3(K, [[-1, 0, 0.139], [1, 0, 0.139], [1, 2.6, 0.139], [-1, 2.6, 0.139]]));
-  { const q = P3(K, [[-1, 0, 0.138], [1, 0, 0.138], [1, 2.6, 0.138], [-1, 2.6, 0.138]]); if (q) for (let k = 0; k < 0; k++) { const x = -0.9 + 1.8 * h2(k, 1, 34), y = 0.2 + 2.2 * h2(k, 2, 34), c = card(K, [x, y, 0.137], 0.0005, () => shape(pp(-20, 0, 20, 0, 12, 40, -12, 40), "#8a7a6a", { seed: 33010 + k, w: 1.4 })); if (c) s += c.svg; } }   // plaster keys squeezed through the back lath
+  { const q = P3(K, [[-1, 0, 0.138], [1, 0, 0.138], [1, 2.6, 0.138], [-1, 2.6, 0.138]]); if (q) for (let k = 0; k < 40; k++) { const x = -0.9 + 1.8 * h2(k, 1, 34), y = 0.2 + 2.2 * h2(k, 2, 34), c = card(K, [x, Math.round(y / 0.043) * 0.043 + 0.04, 0.136], 0.0003, () => shape(pp(-30, 0, 30, 0, 22, 30, -22, 30), "#6a5a4a", { seed: 33010 + k, w: 1.4 })); if (c) s += c.svg; } }   // plaster keys squeezed through the back lath
   for (const x of [-0.8, -0.4, 0, 0.4, 0.8]) S.add([x, 1.2, 0.07], box(K, ish, [x - 0.02, 0, 0.035], [x + 0.02, 2.6, 0.14], "#a8845a", 33100 + x * 10, { w: 2 }) + (() => { let g_ = ""; for (let k = 0; k < 5; k++) { const y = 0.3 + 0.45 * k + 0.1 * h2(k, x * 10, 3); g_ += ink3(K, [[x - 0.021, y, 0.05], [x - 0.021, y + 0.12, 0.08]], { w: 1.4, col: "#5a3a24", op: 0.7 }); } return g_; })(), 0);
-  s += ink3(K, [[0.2, 0, 0.1], [0.22, 0.8, 0.1], [0.19, 1.6, 0.1], [0.21, 2.6, 0.1]], { w: 3, col: "#2a2228" }) + [0.6, 1.4, 2.1].map((y, k) => { const c = card(K, [0.21, y, 0.1], 0.00025, () => shape(ell(0, 0, 40, 50, 10), "#b9b2a4", { seed: 33200 + k, w: 1.8 })); return c ? c.svg : ""; }).join("");
+  s += ink3(K, [[0.2, 0, 0.1], [0.22, 0.8, 0.1], [0.19, 1.6, 0.1], [0.21, 2.6, 0.1]], { w: 4, col: "#4a3a2a" }) + dashRow(proj(K, [0.2, 0.2, 0.1]) && proj(K, [0.21, 2.4, 0.1]) ? [proj(K, [0.2, 0.2, 0.1]), proj(K, [0.22, 0.8, 0.1]), proj(K, [0.19, 1.6, 0.1]), proj(K, [0.21, 2.4, 0.1])] : [[0, 0], [0, 1]], { seed: 33190, gap: 7, len: 4, ang: 0.8, col: "#7a6a4a", op: 0.9, tw: 1.6 }) + [0.6, 1.4, 2.1].map((y, k) => { const c = card(K, [0.21, y, 0.1], 0.00025, () => shape(ell(0, 0, 40, 50, 10), "#b9b2a4", { seed: 33200 + k, w: 1.8 })); return c ? c.svg : ""; }).join("");
   // dust on the bottom plate, an old square nail half out of a stud, a cobweb strand between two studs
   S.add([-0.2, 0.6, 0.09], box(K, ish, [-1, 0.5, 0.035], [1, 0.54, 0.14], "#9a7a58", 33300, { w: 1.6 }) + (() => { const q = P3(K, [[-1, 0.541, 0.04], [1, 0.541, 0.04], [1, 0.541, 0.135], [-1, 0.541, 0.135]]); return q ? `<path d="${pth(q)}Z" fill="#c9bfa8" opacity="0.8"/>` + dots(Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), 600, 30, 40, { seed: 33301, col: "#e6dcc6", r0: 2 }) : ""; })(), -0.05);
   S.add([-0.4, 1.35, 0.05], tube3(K, [[-0.42, 1.36, 0.06], [-0.32, 1.38, 0.06]], [0.006, 0.006], "#4a3a34", { seed: 33310 }) + (() => { const c = card(K, [-0.315, 1.38, 0.06], 0.00022, () => poly(pp(-30, -30, 30, -30, 30, 30, -30, 30), "#5a4038", { seed: 33311, w: 2 }) + glint(-6, -10, 14, "#c9a878")); return c ? c.svg : ""; })(), -0.1);
@@ -1363,6 +1412,7 @@ export function wallCut3(K, t = 0, o = {}) {
   for (let k = 0; k < 14; k++) { const x = -0.5 + h2(k, 1, 35), c = card(K, [x, 0.004, -0.1 - 0.4 * h2(k, 2, 35)], 0.0006, () => shape(pp(-30, 0, 30, 0, 20, -20 - 30 * h2(k, 3, 35), -24, -14), "#efe6cc", { seed: 33600 + k, w: 1.6 })); if (c) s += c.svg; }
   s += grade(K, Ls, 0.3, "#4a3a6a", "#ffcf7a");
   if (o.dust) s += R.dustFall(K, t, [0.1, 1.84, 0.06], { amt: 0.3 * o.dust, len: 1.2, seed: 33700, N: 8 });
+  { const G = [[-0.45, 1.75, 0.0], [0.45, 1.75, 0.0], [0.45, 0.75, 0.0], [-0.45, 0.75, 0.0]].map((p) => vadd(p, [0, 0, -0.9])); s += shaft3(K, G, vnorm([0.15, -0.1, 0.98]), { col: "#ffe2a8", op: 0.0, t, motes: 26, bars: false }); }   // dust motes drifting in the hall light into the hole
   return leave(s);
 }
 
@@ -1527,7 +1577,7 @@ export function kidsRoom3(K, t = 0, o = {}) {
   S.add([1.3, 0.25, 2.6], box(K, ish, [1.0, 0, 2.2], [1.75, 0.5, 3.0], "#d84a3a", 37430, { w: 2.4 }) + box(K, ish, [0.98, 0.5, 2.18], [1.77, 0.56, 3.02], "#f2c23a", 37431, { w: 2 }), 0);
   for (const [k, u, y] of [[0, 0.5, 1.3], [1, 1.0, 1.15]]) { const c = R.decal(K, FL.P(u, y, 0.004), FL.U, [0, -1, 0], 0.0007, () => poly(pp(-150, -110, 150, -110, 150, 110, -150, 110), "#ffffff", { seed: 37440 + k, w: 2 }) + (k ? shape(ell(-40, 0, 60, 60, 12), "none", { w: 7, col: "#3a7ad8" }) + ink(pp(-120, 90, 120, 80), { w: 7, col: "#3aa04a" }) + ink(pp(40, 60, 40, -40, 100, -60), { w: 6, col: "#8a5a3a" }) : ink(pp(-120, 60, -60, -60, 0, 40, 60, -70, 120, 50), { w: 7, col: "#e86a5a" }) + shape(ell(90, -70, 30, 30, 10), "#f2c23a", { w: 3 })) + poly(pp(-40, -126, 40, -126, 40, -96, -40, -96), "#e9e2c0", { line: false }).replace("/>", ' opacity="0.8"/>'), { nr: FL.n }); if (c) s += c.svg; }
   // the ball
-  cardAt(S, K, bp, 0.0011, () => kidsBall({ spin: u * 9 }), -0.05);
+  cardAt(S, K, bp, 0.0016, () => kidsBall({ spin: u * 9 }), -0.05);
   s += S.out();
   s += grade(K, Ls, 0.32, "#6a4a80", "#ffc0a0") + post;
   return leave(s);
@@ -1571,24 +1621,26 @@ export function archive3(K, t = 0, o = {}) {
 // street (options for street3, merged over { lampOn: 1 }), soft (blur px of the street, default 3), press
 export function watcherPOV(K, t = 0, o = {}) {
   enter();
-  const { write = 0.55, ahead = 0.5, drop = 0.2, tilt = 0.7, yaw = -0.12, mpp = 0.000375, soft = 3, light = 1 } = o;
-  let s = street3(K, t, { lampOn: 1, soft, ...(o.street || {}) });
+  const { write = 0.55, ahead = 0.4, drop = 0.1, tilt = 0.42, yaw = -0.1, mpp = 0.00042, soft = 3, light = 1 } = o;
+  let s = street3(K, t, { lampOn: 1, soft, noChair: true, ...(o.street || {}) });
+  // the left hedge + lawn pulled down to dark olive (one bright area: the paper)
+  { const id = uid("lg"); s += `<defs><radialGradient id="${id}" cx="-60" cy="930" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3d4a2e" stop-opacity="0.95"/><stop offset="0.55" stop-color="#3d4a2e" stop-opacity="0.75"/><stop offset="1" stop-color="#3d4a2e" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#${id})" style="mix-blend-mode:multiply"/>`; }
   const fh = vnorm([K.f[0], 0, K.f[2]]), rh = vnorm([K.r[0], 0, K.r[2]]), Ur = vnorm(vadd(vscale(rh, Math.cos(yaw)), fh, Math.sin(yaw))), Fr_ = vnorm(vadd(vscale(fh, Math.cos(yaw)), rh, -Math.sin(yaw)));
-  const P0 = vadd(vadd(K.C, fh, ahead), [0, -drop, 0]), V = vnorm(vadd(vscale(Fr_, -Math.cos(tilt)), [0, -Math.sin(tilt), 0]));
-  const at = (x, y) => vadd(vadd(P0, Ur, x * mpp), V, y * mpp);
-  // the porch side table (old painted wicker-top board), dark, under the paper; its lit edge
-  const T_ = [at(-620, -420), at(620, -460), at(700, 1400), at(-700, 1400)], tq = P3(K, T_);
-  if (tq) { const id = uid("tb"); let ts = poly(tq, "#2a1e26", { w: 3 }) + `<clipPath id="${id}"><path d="${pth(tq)}Z"/></clipPath><g clip-path="url(#${id})">`;
-    for (const [r_, c_] of [[1.0, "#3a2630"], [0.72, "#4e3030"], [0.48, "#6a4232"]]) { const pts = []; for (let k = 0; k < 28; k++) { const a = k / 28 * 2 * PI; pts.push(at(-160 + Math.cos(a) * 900 * r_, -80 + Math.sin(a) * 700 * r_)); } const pq = P3(K, pts); if (pq) ts += shape(pq, c_, { seed: 9480 + r_ * 10, line: false }); }
-    for (let k = -6; k <= 6; k++) ts += ink3(K, [at(k * 110, -440), at(k * 110 + 4, 500), at(k * 110 + 8, 1400)], { w: 2.2, col: "#140c14", op: 0.8, seed: 9490 + k });
-    for (let k = 0; k < 18; k++) { const x = -600 + 1200 * h2(k, 1, 95), y = -400 + 1700 * h2(k, 2, 95); ts += ink3(K, [at(x, y), at(x + 6, y + 60 + 80 * h2(k, 3, 95))], { w: 1.6, col: "#8a5a3a", op: 0.5, seed: 9500 + k }); }
-    { const pts = []; for (let k = 0; k <= 22; k++) { const a = k / 22 * 2 * PI * 0.85 + 0.6; pts.push(at(420 + Math.cos(a) * 110, -330 + Math.sin(a) * 110)); } ts += ink3(K, pts, { w: 3, col: "#5a3424", op: 0.7 }); }
-    s += ts + "</g>" + ink3(K, [at(-620, -420), at(0, -440), at(620, -460)], { w: 5, col: "#e9a04a", op: 0.85 }); }
-  { const c = R.decal(K, P0, Ur, V, mpp, () => envelope({ write, light, blot: o.blot || 0, tear: o.tear || 0, seed: o.seed || 8800 })); if (c) s += c.svg; }
+  const P0 = vadd(vadd(K.C, fh, ahead), [0, -drop, 0]), V = vnorm(vadd(vscale(Fr_, -Math.cos(tilt)), [0, -Math.sin(tilt), 0])), Nn = vnorm(vcross(V, Ur));
+  const at = (x, y, d = 0) => vadd(vadd(vadd(P0, Ur, x * mpp), V, y * mpp), Nn, d * mpp);
+  // THE SEAT: the side table of the porch rocking chair (old green paint worn to the wood), its apron + a turned leg;
+  // the lamp pool on it in three hard steps; 3 sealed envelopes stacked at its near-left corner
+  const tx0 = -820, tx1 = 900, ty0 = -470, ty1 = 760, T_ = [at(tx0, ty0), at(tx1, ty0), at(tx1, ty1), at(tx0, ty1)], tq = P3(K, T_);
+  if (tq) { const id = uid("tb"), ap = P3(K, [at(tx0, ty1), at(tx1, ty1), at(tx1, ty1, -110), at(tx0, ty1, -110)]); if (ap) s += poly(ap, "#1a2018", { w: 3 }); let ts = poly(tq, "#25302a", { w: 3.4 }) + `<clipPath id="${id}"><path d="${pth(tq)}Z"/></clipPath><g clip-path="url(#${id})">`;
+    for (const [r_, c_] of [[1.0, "#34403a"], [0.72, "#4a5040"], [0.48, "#6a6040"]]) { const pts = []; for (let k = 0; k < 28; k++) { const a = k / 28 * 2 * PI; pts.push(at(-160 + Math.cos(a) * 1000 * r_, -60 + Math.sin(a) * 760 * r_)); } const pq = P3(K, pts); if (pq) ts += shape(pq, c_, { seed: 9480 + r_ * 10, line: false }); }
+    for (let k = 0; k < 9; k++) { const x = -700 + 1500 * h2(k, 1, 96), y = -450 + 700 * h2(k, 2, 96), pts = []; for (let j = 0; j < 9; j++) { const a = j / 9 * 2 * PI; pts.push(at(x + Math.cos(a) * (16 + 22 * h2(k, j, 97)), y + Math.sin(a) * (10 + 14 * h2(k, j, 98)))); } const pq = P3(K, pts); if (pq) ts += shape(pq, "#7a5a3a", { seed: 9510 + k, line: false, jit: 3 }); }   // paint worn to the wood
+    for (let k = -7; k <= 8; k++) ts += ink3(K, [at(k * 110, ty0), at(k * 110 + 4, 200), at(k * 110 + 8, ty1)], { w: 1.6, col: "#10140e", op: 0.7, seed: 9490 + k });
+    { const pts = []; for (let k = 0; k <= 22; k++) { const a = k / 22 * 2 * PI * 0.85 + 0.6; pts.push(at(560 + Math.cos(a) * 120, -380 + Math.sin(a) * 120)); } ts += ink3(K, pts, { w: 3, col: "#1a2018", op: 0.7 }); }
+    s += ts + "</g>" + ink3(K, [at(tx0, ty0), at(0, ty0), at(tx1, ty0)], { w: 5, col: "#e9a04a", op: 0.85 }) + ink3(K, [at(tx0, ty0), at(tx0, ty1)], { w: 4, col: "#c9853a", op: 0.6 }); }
+  [[-680, 150, 0.22, 8830], [-665, 138, 0.12, 8831], [-690, 122, 0.3, 8832]].forEach(([x, y, a, sd], k) => { const U2 = vnorm(vadd(vscale(Ur, Math.cos(a)), V, Math.sin(a))), V2 = vnorm(vadd(vscale(V, Math.cos(a)), Ur, -Math.sin(a))), c = R.decal(K, at(x, y, 6 + k * 6), U2, V2, mpp * 0.92, () => envelope({ side: "back", seed: sd, light: 0.35 * light }), { minZ: 0.15 }); if (c) s += c.svg; });
+  { const c = R.decal(K, P0, Ur, V, mpp, () => envelope({ write, light, blot: o.blot || 0, tear: o.tear || 0, seed: o.seed || 8800 }), { minZ: 0.15 }); if (c) s += c.svg; }
   const nb = nibAt({ write, seed: o.seed || 8800 }), np = at(nb[0], nb[1]);
-  { const c = card(K, np, mpp * 0.95, () => glovePen({ light, press: o.press || 0, shadow: true, t }), { minZ: 0.2 }); if (c) s += c.svg; }
-  // a sodium sheen across the paper from up-left + the darkness pulling in at the edges
-  s += `<rect width="1080" height="1920" fill="#0a0612" opacity="0.0"/>`;
+  { const c = card(K, np, mpp * 0.95, () => glovePen({ light, press: o.press || 0, shadow: true, t }), { minZ: 0.15 }); if (c) s += c.svg; }
   return leave(s);
 }
 export const POV = { cams: WST.cams };
