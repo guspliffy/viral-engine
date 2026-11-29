@@ -7,11 +7,17 @@ work more with music to create or release tension".
 ## Swipe review of lines v1 (and what changed)
 | Where | Risk | Fix |
 |---|---|---|
-| ~9 s, L03 cut to daytime setup | new place + backstory right after the name = the 5-8 s leaver zone | L03 cut to "Kenta heard it at Grandpa's farm. So he went to look." The hat stays visible above the hedge through L03 (no calm establishing shot). The cicadas STOP as he walks up, before the hat shows |
+| ~9 s, L03 daytime | (after Jonny 22:08: keep a FELT calm) | CALM 1: "Kenta's first day at Grandpa's farm was hot, slow and boring. Then he heard it." Lazy summer: cicadas, koto, Kenta with the net. The calm is the setup, and "Then he heard it" turns it. The cicadas STOP before the hat shows |
 | ~17-26 s, the salt-and-charms ritual (L07-L09) | reads like a checklist (Sol said so too) | L07 is now one line ("salted every corner"), the charms are only shown. L09 is cut to "His bad knee creaked on every step down." The creak gets a clean gap, because it's the plant |
 | ~26 s, before the tap | the fear could go flat while nothing happens | Build first: music thins to one high viola that creeps up for ~2 s, then 0.5 s of real silence, then the TAP |
-| ~52-60 s, morning into the van | a release valley of ~7 s | It never fully releases. The black bowls are on screen, Grandpa's hands shake as he leads Kenta out, and the van's engine starts under L17. The koto comes back but stays incomplete |
+| ~52-60 s, morning into the van | (after Jonny 22:08) | CALM 3, the calm before the storm: a real felt release, with dawn light, birds and the whole koto phrase, held ~2 s. Then the black bowls, and Grandpa's "Eyes down" restarts the danger, and the van's engine starts under L17 |
 | ~72 s, after the statue | relief, then the viewer leaves before the kicker | Dead air for 0.5 s, then L23 + L24 straight after with no hold, and a hard end on the final "po" |
+
+## Calm beats (Jonny 29 Nov 22:08: "the viewer must feel the calm so the calm creates tension")
+- CALM 1 ~9-14 s, the lazy summer day (above).
+- CALM 2 ~24-27 s, after the knee creak: Kenta lies awake on the futon, crickets, the lantern, held ~2.5 s with no voice and no music. Then the rising viola, silence, TAP.
+- CALM 3 ~52-56 s, morning (above).
+The swipe fixes cut explaining lines (the ritual checklist), not calm ones.
 
 ## Tension music map (build -> drop -> hit -> release)
 - 0-3 s BUILD: a near-bridge viola already moving at 0.0, then her first distant "po" at 0.25 s.
