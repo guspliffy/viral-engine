@@ -1,0 +1,29 @@
+S1 0.00-3.29 s | street night, POV from the dark porch opposite | FRAME 0: lower half, big and lit by the streetlamp above-left: the gloved hand holding a pen over a cream envelope on the knee. Behind, across the street, soft: the white house, the two upstairs windows dark. Onset 0.4 s: the pen starts to write (scribble grows). Brightest area = the glove + envelope, centred 45-60 % from the top. | N: They bought their dream house. They never slept in it.
+S2 3.29-5.92 s | street night -> house front | on "facing the street" the pair of windows fills the frame; inside, dark and empty | N: They bought their dream house. They never slept in it. / W: Who has the bedrooms facing the street?
+S3 5.92-9.37 s | front bedroom, night, moonlight | through the window: the streetlamp and the dark porch opposite, now empty. On the floor in moonlight, the letter (typed scribble, signature scribble) | W: Who has the bedrooms facing the street? / N: That's from a letter. Signed... The Watcher.
+S4 9.37-16.32 s | street night, front lawn | dozens of dark windows; on "Maybe I am in one", one curtain opposite falls back into place. Cat cameo on a porch roof | W: Look at all the windows you can see from 657 Boulevard. Maybe I am in one.
+S5 16.32-23.64 s | street day, summer | the sale sign; Derek and Maria from behind, small, his arm around her | N: Westfield, New Jersey. 2014. Derek and Maria Broaddus pay about 1.3 million dollars for their dream house.
+S6 23.64-26.50 s | front hall -> upstairs, day | three small kids run past ahead of us, from behind, into the rooms | N: Room for their three kids to grow up.
+S7 26.50-30.15 s | street day, renovation | Derek's hand opens the mailbox lid | N: Three days after they got the keys, Derek checked the mailbox.
+S8 30.15-31.57 s | inside the mailbox | the envelope in the foreground (scribble address); Derek's hand reaches in and takes it | N: To the new owner.
+S9 31.57-36.12 s | street, dusk | foreground: the letter in Derek's hand, it trembles slightly; the oaks darken | W: 657 Boulevard has been the subject of my family for decades now.
+S10 36.12-39.08 s | upstairs hallway -> wall cutaway | between studs and lath: dark cavity, dust, an old nail; nothing, which is worse | W: Do you know what lies within the walls?
+S11 39.08-41.95 s | front bedroom, dusk | across the street, the porch opposite is dark; the streetlamp flickers on | W: Why are you here? I will find out.
+S12 41.95-43.54 s | kitchen, night | on "police", red and blue light sweeps across the ceiling and the cabinets | N: Derek called the police.
+S13 43.54-46.85 s | kids' room, dusk | the kids' ball rolls slowly across the bare floor and stops at the window | W: I asked the Woods to bring me young blood.
+S14 46.85-49.74 s | street, earlier years, autumn (warm faded grade) | two far figures carry boxes on the porch; leaves fall; no faces | N: The Woods. The family who sold them the house.
+S15 49.74-54.28 s | (a) mailbox night (b) street day, POV through the hedge opposite | (a) a second envelope (b) on "nicknames": three small kids play on the sunny lawn across the street; in the foreground the glove parts the hedge leaves | N: Then more letters came. And they knew their children. By their nicknames.
+S16 54.28-60.44 s | basement door -> stairs -> basement | at the top, the door is far away, a thin sliver of light | W: Will the young blood play in the basement? If you were upstairs, you would never hear them scream.
+S17 60.44-65.63 s | street day | the kids' heads through the rear window (backs only); the house stays behind, the upstairs windows watch | N: Honestly? I wouldn't have let my kids near that house again. / N: They didn't either.
+S18 65.63-68.03 s | kitchen, night, one lamp | papers spread out; push into the papers | Nb: Then they found out something worse.
+S19 68.03-73.29 s | the Woods' kitchen (warm, faded) | an envelope in the same scribble hand by a coffee mug | N: The Woods had lived there twenty-three years. Days before the sale... they got a letter too.
+S20 73.29-77.74 s | the Woods' kitchen | a hand drops the letter into the pedal bin; the lid shuts to black (match cut) | N: One letter in twenty-three years. They threw it away. They never told the buyers.
+S21 77.74-82.00 s | street night, POV from the porch opposite (as S1) | the pen writes again; the house dark, the sale sign still on the lawn | N: So the Watcher knew a new family was coming. Before they even had the keys.
+S22 82.00-85.98 s | (a) street night, lit neighbour windows (b) lab | (b) blue-gloved hands swab the envelope flap under a lamp | N: Police looked at the neighbours. Then they tested an envelope for DNA.
+S23 85.98-89.51 s | lab -> rooftops | DNA bands on the light box (no text), then a long row of suburban rooftops at night: anyone | N: It was a woman's. It matched no one they suspected.
+S24 89.51-92.59 s | street night | the dark house; the family car drives away, red tail lights | N: The Broadduses never moved in. Not for one night.
+S25 92.59-96.12 s | mailbox, night | a new envelope; the glove presses the pen so hard the nib tears the paper, an ink blot spreads | N: Years later, another letter came. Angrier.
+S26 96.12-101.54 s | street day | the sale sign again; a different car pulls in | N: In 2019, they sold it. For about four hundred thousand dollars less than they paid.
+S27 101.54-105.28 s | police archive | a file box slides onto a shelf among hundreds | N: Nobody was ever charged. The case is still open.
+S28 105.28-108.64 s | street night, from across | the two upstairs front windows are LIT now, curtains closed (pays off L02) | Nb: The family living there now keeps out of the news.
+S29 108.64-112.63 s | POV from the porch opposite (as S1) | the pen starts writing; HARD CUT on "them" | W: Once I know their names... I will call to them.
