@@ -24,7 +24,7 @@ const S = (id, t0, g, extra = "", k = 0) => add(sfx(id, k), t0, g, extra);
 const SL = (id, a, b, g, fi = 0.6, fo = 0.6, k = 0) => loop(sfx(id, k), a, b, g, fi, fo);
 const CUT = (id, secs) => `atrim=0:${secs},afade=t=out:st=${Math.max(0, secs - 0.3)}:d=0.3,`;
 
-for (const ln of Object.values(LINE)) add(`${VO}/${ln.id}.wav`, ln.at, 1.0);   // voices on top
+for (const ln of Object.values(LINE)) add(`${VO}/${ln.id}.wav`, ln.at, ln.who === "W" ? 2.5 : 1.0);   // voices on top; the Watcher whisper +150 % (Jonny 29 Nov 14:33 Berlin)
 const scream = w("L16", "scream") - 0.4;                                        // all music out here
 
 // music (beds about -18 dB under the voice)
