@@ -67,7 +67,7 @@ const fgLeaves = (u, o = {}) => {
 const rockAt = (u, u0) => { const d = u - u0; return d < 0 || d > 1.2 ? 0 : 0.15 * Math.sin(d * 5) * Math.exp(-d * 1.6); };
 
 const carDrive = (q, y0 = -PI / 2) => ({ pos: [-7.15 - 17 * ease(ramp(q, 0.5, 1)), 0.165, lerp(9.8, 2.35, ease(ramp(q, 0, 0.55)))], yaw: lerp(y0, y0 < 0 ? -PI : PI, ease(ramp(q, 0.42, 0.68))) });   // READ: nose to the street, a continuous drive-to-road arc, wheels roll with the position
-const woodsHand = (curl) => tube(pp(0, 40, 10, 1300), [96, 130], "#c9b08a", { seed: 9151, w: 3.6 }) + hand({ skin: PAL.skin, curl, seed: 9150, thumb: 1 });   // READ: a beige cardigan sleeve, so it reads as one of the Woods
+const woodsHand = (curl) => tube(pp(0, 40, 20, 420, 110, 1050, 260, 2400), [215, 245, 300, 360], "#c9b08a", { seed: 9151, w: 3.6 }) + tube(pp(0, 40, 3, 110), [222, 226], "#b39a72", { seed: 9152, w: 3 }) + ink(pp(-60, 75, 0, 80, 60, 75), { w: 2.4, col: "#8a7552" }) + g(hand({ skin: PAL.skin, curl, seed: 9150, thumb: 1 }), { sx: 1.5, sy: 1.5 });   // hand scaled to the sleeve (Sol r2); READ: a beige cardigan sleeve, so it reads as one of the Woods
 // ---------------------------------------------------------------- shots. fn(c) -> svg body (c.t abs, c.u since shot, c.d shot length, c.p 0..1)
 const SHOTS = [];
 const shot = (id, first, fn, o = {}) => SHOTS.push({ id, first, fn, ...o });
@@ -139,7 +139,7 @@ shot("S10", "L10", (c) => {
 });
 // S11 (L11): out of the wall into the front bedroom at dusk, turn to the window: the dark porch opposite; the streetlamp flickers on
 shot("S11", "L11", (c) => {
-  const p = c.u / c.d, K = camPath([WA.BED.cams.wide, cam([0.95, 1.4, 3.2], [2.4, 2.3, 20.3], 1100), cam([0.9, 1.4, 3.1], [2.4, 2.4, 20.3], 1100), cam([0.7, 1.4, 3.3], [1.8, 2.2, 20.3], 1100)], p, c.t)   // READ: ends through the clear pane with the opposite porch in view (no pass through the jamb), tl = c.at + 1.0, fl = ramp(c.t, tl, tl + 0.25) * (0.6 + 0.4 * Math.sin(c.t * 47) ** 2 * (c.t < tl + 0.8 ? 1 : 0.2));
+  const p = c.u / c.d, K = camPath([WA.BED.cams.wide, cam([0.95, 1.4, 3.2], [2.4, 2.3, 20.3], 1100), cam([0.9, 1.4, 3.1], [2.4, 2.4, 20.3], 1100), cam([0.7, 1.4, 3.3], [1.8, 2.2, 20.3], 1100)], p, c.t), tl = c.at + 1.0, fl = ramp(c.t, tl, tl + 0.25) * (0.6 + 0.4 * Math.sin(c.t * 47) ** 2 * (c.t < tl + 0.8 ? 1 : 0.2));   // lamp dark, then sputters on (Sol R1-44); ends through the clear pane (Sol r2 FIX 5)
   return WA.bedroom3w(K, c.t, { mode: "dusk", lampOn: fl, letter: false });
 });
 // S12 (L12): kitchen at night, glide past drop cloths toward Derek on the phone; on "police" red + blue sweep the ceiling
