@@ -721,33 +721,46 @@ function hachi_(x, y, k, st = {}) {
 // cut blunt at the elbow. Returns { svg, head } (head centre in cm).
 export function hachiShadow(o = {}) {
   const b = clamp(o.bend ?? 1), le = clamp(o.lean || 0), sd = o.side ?? 1, col = o.col || "#2a1a10", rail = o.rail ?? 180;
-  const e = b * b * (3 - 2 * b), tilt = sd * 32 * e, nA = sd * 58 * e * RAD, cT = Math.cos(tilt * RAD), sT = Math.sin(tilt * RAD);
-  const pose = (sink) => { const ys = -190 + sink, nb = { x: 0, y: ys + 1 }, hc = { x: Math.sin(nA) * 25, y: nb.y - Math.cos(nA) * 25 }; return { ys, nb, hc, R: (x, y) => ({ x: hc.x + x * cT - y * sT, y: hc.y + x * sT + y * cT }) }; };
+  const e = b * b * (3 - 2 * b), tilt = sd * 28 * e, nA = sd * 42 * e * RAD, cT = Math.cos(tilt * RAD), sT = Math.sin(tilt * RAD), NL = 21;
+  // the frame-0 sun hat seen from the side: a flat brim ellipse (70 cm) + the low crown, in the head frame
+  const HAT = Array.from({ length: 24 }, (_, i) => [37 * Math.cos(i * Math.PI / 12), -4 + 8 * Math.sin(i * Math.PI / 12)]).concat([[-11, -14], [11, -14], [0, -18.5], [-6, -17.5], [6, -17.5]]);
+  const pose = (sink) => { const ys = -200 + sink, nb = { x: 0, y: ys - 2 }, hc = { x: Math.sin(nA) * NL, y: nb.y - Math.cos(nA) * NL }; return { ys, nb, hc, R: (x, y) => ({ x: hc.x + x * cT - y * sT, y: hc.y + x * sT + y * cT }) }; };
   let sink = 45 * e, P = pose(sink);
-  const top = Math.min(...[[-36, -8.5], [36, -8.5], [0, -29], [-15, -26], [15, -26], [-20, -14], [20, -14]].map(([x, y]) => P.R(x, y).y));
-  if (top < -rail + 1.5) { sink += (-rail + 1.5 - top) * e; P = pose(sink); }
-  const { ys, nb, hc, R } = P, yh = -44 + sink * 0.8, yw = -142 + sink;
+  const top = Math.min(...HAT.map(([x, y]) => P.R(x, y).y));
+  if (top < -rail + 3) { sink += (-rail + 3 - top) * e; P = pose(sink); }
+  const { ys, nb, hc, R } = P, yh = Math.min(-8, -40 + sink * 0.5), yw = ys + 52;
   let s = "";
+  // ankles under the long hem, knees pushed apart by the crouch
   for (const g of [-1, 1]) {
     const kx = g * (6 + 7 * e), ky = yh * 0.5;
     s += `<path d="M${g * 2.4},0 Q${n(kx - g * 2)},${n(ky)} ${g * 3.4},${n(yh)} L${g * 7},${n(yh)} Q${n(kx + g * 2.2)},${n(ky)} ${g * 5.2},0 Z" fill="${col}"/><path d="M${g * 1.6},0.8 Q${g * 1.4},-2.4 ${g * 4},-2.4 Q${g * 7},-2.4 ${g * 7.4},0.8 Z" fill="${col}"/>`;
   }
-  s += `<path d="M-8.8,${n(yw)} C-13,${n(lerp(yw, yh, 0.35))} -21,${n(lerp(yw, yh, 0.7))} ${n(-26 - 3 * e)},${n(yh)} Q-12,${n(yh + 4)} 0,${n(yh + 1)} Q12,${n(yh + 4)} ${n(26 + 3 * e)},${n(yh)} C21,${n(lerp(yw, yh, 0.7))} 13,${n(lerp(yw, yh, 0.35))} 8.8,${n(yw)} Z" fill="${col}"/>`;
-  s += `<path d="M-15.5,${n(ys + 2)} Q0,${n(ys - 3)} 15.5,${n(ys + 2)} L11.5,${n(ys + 30)} L8.8,${n(yw + 1)} L-8.8,${n(yw + 1)} L-11.5,${n(ys + 30)} Z" fill="${col}"/>`;
+  // the long dress: a narrow A-line so the hanging arms stay clear of it
+  const hw = 18 + 2 * e;
+  s += `<path d="M-8.8,${n(yw)} C-11,${n(lerp(yw, yh, 0.35))} ${n(-hw + 3)},${n(lerp(yw, yh, 0.7))} ${n(-hw)},${n(yh)} Q-10,${n(yh + 3)} 0,${n(yh + 1)} Q10,${n(yh + 3)} ${n(hw)},${n(yh)} C${n(hw - 3)},${n(lerp(yw, yh, 0.7))} 11,${n(lerp(yw, yh, 0.35))} 8.8,${n(yw)} Z" fill="${col}"/>`;
+  // bodice with the shoulders hunched up round the neck
+  s += `<path d="M-17,${n(ys + 7)} C-15.5,${n(ys + 1 - 4 * e)} -9,${n(ys - 3 - 3 * e)} 0,${n(ys - 3 - 2 * e)} C9,${n(ys - 3 - 3 * e)} 15.5,${n(ys + 1 - 4 * e)} 17,${n(ys + 7)} L12.5,${n(ys + 30)} L8.8,${n(yw + 1)} L-8.8,${n(yw + 1)} L-12.5,${n(ys + 30)} Z" fill="${col}"/>`;
+  // arms hanging long, past the knees, the too-long fingers clear of the dress
   for (const g of [-1, 1]) {
-    const reach = g === sd ? le : 0, A2 = [[g * 14, ys + 4], [g * (19 + reach * 6), ys + 50], [g * (18 + reach * 14), ys + 96 - reach * 6]];
-    s += `<path d="M${J(A2)}" stroke="${col}" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const reach = g === sd ? le : 0, A2 = [[g * 15.5, ys + 5], [g * (21.5 + reach * 4), ys + 52], [g * (24.5 + reach * 7), ys + 100 - reach * 4]];
+    s += `<path d="M${J(A2)}" stroke="${col}" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     const a = Math.atan2(A2[2][1] - A2[1][1], A2[2][0] - A2[1][0]) / RAD;
-    s += hachiHand(A2[2][0], A2[2][1], 1, { rot: a, curl: 0.3 + reach * 0.2, spread: 0.25, sil: col, flip: g < 0 ? 1 : 0 });
+    s += hachiHand(A2[2][0], A2[2][1], 1, { rot: a, curl: 0.22 + reach * 0.2, spread: 0.3, sil: col, flip: g < 0 ? 1 : 0 });
   }
-  const hb = R(0, 10), nc = { x: lerp(nb.x, hb.x, 0.1), y: lerp(nb.y, hb.y, 0.75) };
-  s += `<path d="M${n(nb.x)},${n(nb.y + 3)} Q${n(nc.x)},${n(nc.y)} ${n(hb.x)},${n(hb.y)}" stroke="${col}" stroke-width="6.4" fill="none" stroke-linecap="round"/>`;
-  const sides = [-9, -6, 6, 9].map((x) => R(x, -6)).concat([-9, 9].map((x) => R(x, 4)));
-  const xL = Math.min(...sides.map((p) => p.x)) - 0.6, xR = Math.max(...sides.map((p) => p.x)) + 0.6, cut = Math.max(ys + 48, hc.y + 26);
-  s += `<path d="M${n(xL)},${n(hc.y - 4)} L${n(xL - 1.2)},${n(cut)} L${n(xR + 1.2)},${n(cut)} L${n(xR)},${n(hc.y - 4)} Z" fill="${col}"/>`;
+  // the neck: one thick curve from between the shoulders into the tilted head
+  const hb = R(0, 8), nc = { x: lerp(nb.x, hb.x, 0.15), y: lerp(nb.y, hb.y, 0.8) };
+  s += `<path d="M${n(nb.x)},${n(nb.y + 6)} Q${n(nc.x)},${n(nc.y)} ${n(hb.x)},${n(hb.y)}" stroke="${col}" stroke-width="8.5" fill="none" stroke-linecap="round"/>`;
+  // hair hanging plumb from the head, cut blunt at the elbow
+  const sides = [-8.5, 8.5].map((x) => R(x, 1)), xL = Math.min(...sides.map((p) => p.x)), xR = Math.max(...sides.map((p) => p.x)), cut = Math.max(ys + 48, hc.y + 30);
+  s += `<path d="M${n(xL)},${n(hc.y - 2)} L${n(xL - 0.8)},${n(cut)} L${n(xR + 0.8)},${n(cut)} L${n(xR)},${n(hc.y - 2)} Z" fill="${col}"/>`;
   s += [0.2, 0.45, 0.7].map((u, i) => `<path d="M${n(lerp(xL, xR, u) - 0.6)},${n(cut - 0.2)} l0.6,${n(1.2 + hash(i * 3.3) * 1.4)} l0.6,${n(-1.2 - hash(i * 3.3) * 1.4)} Z" fill="${col}"/>`).join("");
-  s += G(tl(hc.x, hc.y, tilt), `<ellipse cx="0" cy="0" rx="8.6" ry="11" fill="${col}"/><path d="M-36.5,-8 Q-37,-14.4 -18,-15 L18,-15 Q37,-14.4 36.5,-8 Q36,-3 30,-2.6 Q16,-1.4 0,-1.6 Q-16,-1.4 -30,-2.6 Q-36,-3 -36.5,-8 Z" fill="${col}"/><path d="M-15,-12 C-16,-21 -10.6,-29 0,-29 C10.6,-29 16,-21 15,-12 Z" fill="${col}"/><path d="M-13.6,-14 q-6.4,-4.6 -9,-0.6 q2.2,3.8 8.6,1.6 Z M-14.6,-13 q-2.4,5 -3.2,9.4 l1.8,0.3 q1,-4.6 3,-8.6 Z" fill="${col}"/>`);
-  return { svg: G(`rotate(${n(sd * le * 4)})`, s), head: hc };
+  // head + hat, tilted together: brim a flat ellipse, the crown, the ribbon bow at the back
+  s += G(tl(hc.x, hc.y, tilt), `<ellipse cx="0" cy="1" rx="8" ry="10" fill="${col}"/><ellipse cx="0" cy="-4" rx="37" ry="8" fill="${col}"/><path d="M-12.5,-6 C-13,-12 -9,-18.5 0,-18.5 C9,-18.5 13,-12 12.5,-6 Z" fill="${col}"/><path d="M${n(-11.8 * sd)},-8.5 q${n(-5 * sd)},-4.5 ${n(-8 * sd)},-1 q${n(3 * sd)},3.4 ${n(8 * sd)},1.2 Z M${n(-12.2 * sd)},-8 q${n(-6 * sd)},5 ${n(-9 * sd)},10 l${n(1.6 * sd)},0.4 q${n(1.2 * sd)},-4.2 ${n(3.4 * sd)},-7.6 Z" fill="${col}"/>`);
+  // positions after the lean, for the callers: the head and the hat's box
+  const La = sd * le * 4 * RAD, rl = (p) => ({ x: p.x * Math.cos(La) - p.y * Math.sin(La), y: p.x * Math.sin(La) + p.y * Math.cos(La) });
+  const hp = HAT.map(([x, y]) => rl(R(x, y))), hat = { x0: Math.min(...hp.map((p) => p.x)), x1: Math.max(...hp.map((p) => p.x)), y0: Math.min(...hp.map((p) => p.y)), y1: Math.max(...hp.map((p) => p.y)) };
+  hat.cx = (hat.x0 + hat.x1) / 2;
+  return { svg: G(`rotate(${n(sd * le * 4)})`, s), head: rl(hc), hat };
 }
 
 // ---------------------------------------------------------------- SET PARTS
@@ -968,7 +981,7 @@ function coverHand(B, grip = 1) {
 // ---------------------------------------------------------------- FRAME 0: the window
 // frame 0: the hedge stands 3 m from the window (she is drawn whole behind it at 6.14 px/cm, so the brim is ~430 px wide);
 // dark cedars behind the hat, nothing bright near it; a 180 cm gate in the hedge shows how tall she is
-export const WIN = { open: { x0: 250, y0: 150, x1: 1110, y1: 1330 }, hedgeTop: 880, hk: 6.14, feet: 2170, gate: [820, 1040], kenta: { x: 560, y: 930, k: 14 }, dy: 170 };
+export const WIN = { open: { x0: 250, y0: 150, x1: 1110, y1: 1330 }, hedgeTop: 880, hk: 6.14, feet: 2170, gate: [270, 450], kenta: { x: 560, y: 930, k: 14 }, dy: 180 };
 export function window(t = 0, o = {}) {
   const night = clamp(o.night || 0), glide = clamp(o.glide ?? 0.45), fing = clamp(o.fingers ?? 1), grip = clamp(o.grip ?? 1), push = clamp(o.push || 0);
   const O = WIN.open, hatX = lerp(400, 900, glide), K = WIN.kenta, DY = WIN.dy, hk = WIN.hk, ft = WIN.feet, HT = WIN.hedgeTop, brimY = ft - 223 * hk;
@@ -991,7 +1004,7 @@ export function window(t = 0, o = {}) {
   out += hedgeFace(O.x0 - 40, g0 + 4, HT, O.y1 + 40, { night, r: 38, seed: 7 }) + hedgeFace(g1 - 4, O.x1 + 40, HT, O.y1 + 40, { night, r: 38, seed: 13 });
   out += [g0, g1 - 26].map((px) => rect(px, beam, 26, O.y1 - beam + 10, tone("#4a3826", night), ik(1.4))).join("") + rect(g0 - 22, beam - 26, g1 - g0 + 44, 28, tone("#5a4430", night), ik(1.4)) + rect(g0 - 30, beam - 36, g1 - g0 + 60, 12, tone("#3a3a3e", night), ik(1.2));
   // her long fingers come over the hedge top under the brim (the arm stays behind the leaves)
-  if (fing > 0.02) { const hx = hatX + 120, hy0 = HT - 14 + (1 - fing) * 60; out += hachiHand(hx, hy0, 9.8, { rot: 84 - fing * 6, curl: 0.3 + fing * 0.35, spread: 0.3 }); out += [-30, 0, 30].map((dx, i) => spiky(hx + dx - 10, HT - 2, 26, 41 + i * 5, tone(PAL.cedarM, night), "", 9, 0.6)).join(""); }
+  if (fing > 0.02) { const hk2 = 14, hx = hatX + 300, hy0 = HT - 6 - 9.4 * hk2 + (1 - fing) * 80, cid = uid("hh"); out += `<clipPath id="${cid}"><rect x="${hx - 200}" y="${HT - 14}" width="400" height="600"/></clipPath><g clip-path="url(#${cid})">${hachiHand(hx, hy0, hk2, { rot: 88, curl: 0.18 + fing * 0.16, spread: 0.26, flip: 1 })}</g>`; out += [-62, 40].map((dx, i) => spiky(hx + dx, HT - 6, 22, 41 + i * 5, tone(PAL.cedarM, night), "", 9, 0.6)).join(""); }
   const gr = tone("#7ea457", night), grS = tone("#5c8a44", night);
   out += grassTufts(Array.from({ length: 18 }, (_, i) => ({ x: O.x0 + i * 50 + jit(i, 14), y: 1320 + jit(i * 3, 6) })), 40, grS, gr, 3);
   out += `</g>`;
@@ -1014,9 +1027,11 @@ export function window(t = 0, o = {}) {
   pp += `<path d="M330,1920 L350,1360 Q370,1190 500,1130 L650,1112 Q780,1140 830,1260 L880,1920 Z" fill="${C.shirt}" ${ik(2.6)}/><path d="M660,1120 Q790,1150 830,1270 L875,1920 L760,1920 Q740,1450 660,1120 Z" fill="${C.shirtS}" opacity="0.55"/><path d="M470,1136 Q560,1170 660,1116" stroke="${C.shirtS}" stroke-width="18" fill="none"/>`;
   pp += G(`${tl(K.x, K.y, -8)} scale(${K.k})`, lwk(K.k, () => kentaProfile({ covered: 1 }, C), 3.5));
   const hp = (p) => ({ x: K.x + p.x * K.k, y: K.y + p.y * K.k }), dropY = (1 - grip) * 5, wrist = hp({ x: -1.2, y: 5 + dropY }), elbow = [300, 1330];
-  pp += sleeve([150, 1120], [elbow[0] + 10, elbow[1] - 30], 120, 96, B.top, 2.4, B.topS);
-  pp += bones([{ p: [[elbow[0] + 4, elbow[1] - 24], [wrist.x, wrist.y]], w: 50, c: B.skin, sh: B.skinS, lw: 3.6 }]);
-  pp += sleeve([elbow[0] - 30, elbow[1] - 60], [elbow[0] + 24, elbow[1] - 10], 96, 92, B.top, 2.4, B.topS);
+  // her arm from the shoulder in frame: upper arm down, a bent elbow, the plum sleeve to near the wrist
+  const sh0 = [175, 1085], el = [318, 1255], cuff = [lerp(el[0], wrist.x, 0.78), lerp(el[1], wrist.y, 0.78)];
+  pp += sleeve(sh0, el, 116, 102, B.top, 2.4);
+  pp += bones([{ p: [[lerp(el[0], wrist.x, 0.6), lerp(el[1], wrist.y, 0.6)], [wrist.x, wrist.y]], w: 50, c: B.skin, sh: B.skinS, lw: 3.6 }]);
+  pp += sleeve(el, cuff, 100, 84, B.top, 2.4, B.topS) + `<path d="M${n(el[0] - 30)},${n(el[1] + 20)} Q${n(el[0] + 10)},${n(el[1] + 50)} ${n(el[0] + 50)},${n(el[1] + 10)}" stroke="${B.topS}" stroke-width="7" fill="none" opacity="0.7"/>`;
   pp += G(`${tl(K.x, K.y, -8)} scale(${K.k}) translate(0,${n(dropY)})`, lwk(K.k, () => coverHand(B, grip), 3.5));
   out += `<g transform="translate(0,${DY})">${pp}</g>`;
   out += glow(760, 1050, 300, 260, "hswarm", 0.25 * (1 - night * 0.6)) + rect(-200, 1640, 1500, 520, "url(#hsdark)");
@@ -1209,7 +1224,7 @@ const thinK = (svg, f) => svg.replace(/stroke-width="([\d.]+)"/g, (m, w) => `str
 // ---------------------------------------------------------------- SET: the upstairs 6-tatami room (night)
 // back wall: the paper window with the charms (left), a post, the shoji door to the lit hallway (right). Salt in the corners.
 export const ROOM = { f: 1400, cx: 800, hy: 900, eye: 1.0, back: 6.0, X: 1.35,
-  win: { x0: -1.22, x1: -0.44, y0: 0.75, y1: 1.6 }, door: { x0: 0.0, x1: 1.25, h: 1.8 },
+  win: { x0: -1.22, x1: -0.44, y0: 0.75, y1: 1.6 }, door: { x0: -0.22, x1: 1.29, h: 1.8 },
   bowls: [[-1.2, 5.82], [1.2, 5.82], [-1.12, 2.9], [1.12, 2.9]], kenta: [-0.3, 2.65] };
 export function room(t = 0, o = {}) {
   if (o.cam === "bowl") return saltBowl(t, { black: Array.isArray(o.black) ? Math.max(...o.black) : o.black || 0 });
@@ -1257,7 +1272,7 @@ export function room(t = 0, o = {}) {
   // the shoji door: two panels lit warm from the hallway (her bent shadow on the paper)
   const sh = clamp(o.shadow || 0), pw = (D0.x1 - D0.x0) / 2, ppx = P(0, 0, Z).s, shadowSvg = (dx) => {
     if (sh <= 0) return "";
-    const fp = P(D0.x0 + 0.38, 0, Z), k = (fp.y - dl.y) / 180, hs = hachiShadow({ bend: o.bend ?? 1, lean: o.lean ?? 0.3, t, col: "#3a2414" });
+    const hs = hachiShadow({ bend: o.bend ?? 1, lean: o.lean ?? 0.3, t, col: "#3a2414" }), fp = P(D0.x0 + pw / 2 - hs.hat.cx / 100, 0, Z), k = (fp.y - dl.y) / 180;
     return `<g opacity="${op(sh * 0.88)}" filter="url(#hsblur2)">${G(`${tl(fp.x - dx, fp.y)} scale(${k.toFixed(4)})`, hs.svg)}</g>`;
   };
   const paperFill = dawn > 0.5 ? tn("#e8dcc0") : "url(#hspaper)";
@@ -1300,8 +1315,8 @@ export function room(t = 0, o = {}) {
 // ---------------------------------------------------------------- THE MOMENT: the shoji close, her bent shadow
 export function shojiShadow(t = 0, o = {}) {
   const bend = clamp(o.bend ?? 1), lean = clamp(o.lean ?? 0.4), push = clamp(o.push || 0), gl = o.glow ?? 1, gap = o.gap ?? 1;
-  const top = 262, bot = 1700, k = (bot - top) / 180, fx = 330 + lean * 40;
-  const hs = hachiShadow({ bend, lean, t, col: "#2c180c" }), hx = fx + hs.head.x * k, hy = bot + hs.head.y * k;
+  const top = 262, bot = 1700, k = (bot - top) / 180, PW = 800;
+  const hs = hachiShadow({ bend, lean, t, col: "#2c180c" }), fx = 40 + PW / 2 - hs.hat.cx * k, hx = fx + hs.head.x * k, hy = bot + hs.head.y * k;
   let s = full("#120d14");
   // the wall above (plaster in the dark), the nageshi beam, the lintel
   s += rect(0, 0, 1080, top, "#2a2028") + rect(0, 110, 1080, 34, "#3a2818", ik(1.5)) + rect(0, top - 62, 1080, 62, "#4a3220", ik(2)) + rect(0, top - 62, 1080, 8, "#5e4430");
@@ -1309,11 +1324,11 @@ export function shojiShadow(t = 0, o = {}) {
   // the shadow: a soft penumbra + a sharper core, on both panels
   const shadow = `<g opacity="0.45" filter="url(#hsblur3)">${G(`${tl(fx, bot)} scale(${k.toFixed(4)})`, hs.svg)}</g><g opacity="0.9" filter="url(#hsblur2)">${G(`${tl(fx, bot)} scale(${k.toFixed(4)})`, hs.svg)}</g>`;
   // the sliver of hallway in the gap between the panels
-  s += rect(538, top, 6 + gap * 14, bot - top, "#ffe9b8");
+  s += rect(40 + PW - 2, top, 6 + gap * 14, bot - top, "#ffe9b8");
   const pfill = gl >= 1 ? "url(#hspaper)" : mix("#7a5030", "#f6c477", gl);
-  s += shoji(40, top, 505, bot - top, { paper: pfill, bars: "#2e1e12", frame: "#3a2616", cols: 3, rows: 8, fw: 26, bw: 11, inner: shadow, lw: 2 });
-  s += shoji(545 + gap * 14, top, 505, bot - top, { paper: pfill, bars: "#2e1e12", frame: "#3a2616", cols: 3, rows: 8, fw: 26, bw: 11, inner: shadow, lw: 2 });
-  s += rect(0, 0, 40, 1760, "#2a1c12", ik(2)) + rect(1050, 0, 40, 1760, "#2a1c12", ik(2));
+  s += shoji(40, top, PW, bot - top, { paper: pfill, bars: "#2e1e12", frame: "#3a2616", cols: 4, rows: 8, fw: 26, bw: 11, inner: shadow, lw: 2 });
+  s += shoji(40 + PW + 4 + gap * 14, top, PW, bot - top, { paper: pfill, bars: "#2e1e12", frame: "#3a2616", cols: 4, rows: 8, fw: 26, bw: 11, inner: shadow, lw: 2 });
+  s += rect(0, 0, 40, 1760, "#2a1c12", ik(2));
   // the sill + the tatami in the warm spill; a salt cone in the corner
   s += rect(0, bot, 1080, 60, "#4a3220", ik(2)) + `<path d="M0,${bot + 22} L1080,${bot + 22} M0,${bot + 38} L1080,${bot + 38}" stroke="#2a1a10" stroke-width="3"/>`;
   s += rect(0, bot + 60, 1080, 200, "#6e6038") + Array.from({ length: 30 }, (_, i) => `<path d="M${i * 38},${bot + 60} L${i * 38 - 40},1920" stroke="#5a4e2c" stroke-width="2" opacity="0.6"/>`).join("") + rect(0, bot + 60, 1080, 14, "#1e2a1c");
@@ -1602,7 +1617,7 @@ export const jizoBroken = (t = 0, o = {}) => jizo(t, { rain: 1, broken: 1, ...o,
 // ---------------------------------------------------------------- ENDING (E4): your own bedroom at night, the shadow on the door
 export function homeDoor(t = 0, o = {}) {
   const bend = clamp(o.bend ?? 1), lean = clamp(o.lean ?? 0.3), push = clamp(o.push || 0), gl = clamp(o.glow ?? 1);
-  const dx0 = 340, dx1 = 860, dy0 = 300, dy1 = 1500, gx0 = 400, gx1 = 800, gy0 = 350, gy1 = 1300, k = (dy1 - gy0 + 4) / 180, fx = 540 + lean * 30;
+  const dx0 = 340, dx1 = 860, dy0 = 300, dy1 = 1500, gx0 = 370, gx1 = 830, gy0 = 450, gy1 = 1300, k = (dy1 - gy0 + 4) / 180;
   let s = full("#10131f");
   // walls, skirting, the floor
   s += rect(-100, -100, 1300, 1620, "#232a3e") + rect(-100, 1480, 1300, 30, "#2e3448") + rect(-100, 1510, 1300, 500, "#3a3436");
@@ -1619,7 +1634,7 @@ export function homeDoor(t = 0, o = {}) {
   s += `<path d="M${dx0},${dy0} L${dx1},${dy0} L${dx1},${dy1} M${dx0},${dy0} L${dx0},${dy1}" stroke="${lk()}" stroke-width="${n(3 * gl)}" fill="none" opacity="${op(gl)}"/>`;
   s += `<g ${SCR}><path d="M${dx0 - 80},${dy1} L${dx1 + 80},${dy1} L${dx1 + 320},1920 L${dx0 - 320},1920 Z" fill="url(#hsunder)" opacity="${op(0.5 * gl)}"/></g>` + rect(dx0, dy1 - 6, dx1 - dx0, 8, "#ffe0a0", `opacity="${op(gl)}"`);
   const gid = uid("fg");
-  const sh = hachiShadow({ bend, lean, t, col: "#2a1608" });
+  const sh = hachiShadow({ bend, lean, t, col: "#2a1608" }), fx = (gx0 + gx1) / 2 - sh.hat.cx * k;
   s += `<clipPath id="${gid}"><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}"/></clipPath><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" fill="url(#hsfrost)" opacity="${op(0.25 + gl * 0.75)}"/>`;
   s += `<g clip-path="url(#${gid})"><g opacity="0.85" filter="url(#hsblur)">${G(`${tl(fx, dy1)} scale(${k.toFixed(4)})`, sh.svg)}</g>${Array.from({ length: 40 }, (_, i) => `<circle cx="${n(gx0 + hash(i * 3.1) * (gx1 - gx0))}" cy="${n(gy0 + hash(i * 7.3) * 920)}" r="${n(8 + hash(i) * 14)}" fill="#fff4d8" opacity="0.06"/>`).join("")}</g>`;
   s += rect(gx0, gy0, gx1 - gx0, gy1 - gy0, "none", `stroke="#2e3448" stroke-width="10"`) + rect(dx0 + 20, gy1 + 40, dx1 - dx0 - 40, 140, "none", `stroke="#3e445a" stroke-width="4"`);
