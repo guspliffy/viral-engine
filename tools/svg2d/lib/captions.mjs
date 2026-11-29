@@ -41,14 +41,14 @@ export function phrases(words, text, cap) {
 // HOUSE_FS with one warning, unless the board passes trial: true for a size trial Jonny asked for.
 export const HOUSE_FS = 74;
 let warned = false;
-export function captionSvg(phr, u, { key = null, y = 560, x = 540, maxFs = HOUSE_FS, width = 940, wrapAt = 19, keyColor = "#ffc04a", stroke = "#120c24", reveal = false, trial = false } = {}) {
+export function captionSvg(phr, u, { key = null, y = 560, x = 540, maxFs = HOUSE_FS, width = 940, wrapAt = 19, keyColor = "#ffc04a", stroke = "#120c24", reveal = false, trial = false, italic = false } = {}) {
   if (maxFs > HOUSE_FS && !trial) { if (!warned) { console.warn(`captions: maxFs ${maxFs} > house size ${HOUSE_FS}, clamped (pass trial: true only for a caption-size trial Jonny asked for)`); warned = true; } maxFs = HOUSE_FS; }
   // reveal (Jonny 27 Nov, Urashima): each word appears as it is spoken, in the layout of the whole phrase (nothing moves)
   let pi = -1;
   for (let i = 0; i < phr.length; i++) if (u >= phr[i].at - 0.04) pi = i;
   if (pi < 0) return "";
   const ch = phr[pi].ws;
-  const col = (w) => (key && key.test(w[0].replace(/[^a-zʻō0-9]/gi, "")) ? keyColor : "#ffffff");
+  const col = (w) => (w[3] || (key && key.test(w[0].replace(/[^a-zʻō0-9]/gi, ""))) ? keyColor : "#ffffff");   // a 4th element on a word entry marks it as the key word (board-set)
   const hid = (w) => (reveal && u < w[1] - 0.04 ? ` fill-opacity="0" stroke-opacity="0"` : "");
   const span = (ws) => ws.map((w) => `<tspan fill="${col(w)}"${hid(w)}>${w[0].replace(/&/g, "&amp;").replace(/</g, "&lt;")}</tspan>`).join(" ");
   const len = (ws) => ws.reduce((a, w) => a + w[0].length + 1, -1);
@@ -56,7 +56,7 @@ export function captionSvg(phr, u, { key = null, y = 560, x = 540, maxFs = HOUSE
   if (len(ch) > wrapAt && ch.length > 1) { let best = 1e9; for (let i = 1; i < ch.length; i++) { const d = Math.abs(len(ch.slice(0, i)) - len(ch.slice(i))); if (d < best) { best = d; k = i; } } }
   const rows = k < ch.length ? [ch.slice(0, k), ch.slice(k)] : [ch];
   const fs = Math.min(maxFs, Math.round(width / Math.max(1, Math.max(...rows.map(len)) * 0.6)));
-  return rows.map((r, i) => `<text x="${x}" y="${r2(y + (i - (rows.length - 1) / 2) * fs * 1.08)}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${fs}" stroke="${stroke}" stroke-width="${Math.round(fs * 0.19)}" stroke-linejoin="round" paint-order="stroke" letter-spacing="-1">${span(r)}</text>`).join("");
+  return rows.map((r, i) => `<text x="${x}" y="${r2(y + (i - (rows.length - 1) / 2) * fs * 1.08)}" text-anchor="middle" font-family="Inter" font-weight="900"${italic ? ' font-style="italic"' : ""} font-size="${fs}" stroke="${stroke}" stroke-width="${Math.round(fs * 0.19)}" stroke-linejoin="round" paint-order="stroke" letter-spacing="-1">${span(r)}</text>`).join("");
 }
 
 // ---------------------------------------------------------------- opening titles (Jonny 27 Nov 2026, Golem title trial)

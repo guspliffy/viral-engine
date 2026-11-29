@@ -1,0 +1,223 @@
+{
+ "_note": "La Llorona 'the baby monitor' (29 Nov 2026): sound-effect recipes for engine/soundgen (generate.py) in case a generated take is wanted over the synthesised one. Draft 1 does NOT use them: storyboards/series/legend/llorona/ll-synth.py makes every cue and effect (Sol's exact-pitch motifs can not come from a generative model; the monitor cry is built from the cry take L33 and engine/voice/targets/llorona-cry-*-clean.wav). Ids match the ll-synth.py files (ll-<id>.wav).",
+ "sfx": [
+  {
+   "id": "ll-foot",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.2
+   ],
+   "duration": 10,
+   "tags": [
+    "foot",
+    "wet"
+   ],
+   "prompts": [
+    "a single wet bare footstep on a hardwood floor, close microphone, dry room, realistic, no music"
+   ],
+   "seeds": [
+    7101,
+    7102,
+    7103
+   ],
+   "gain": 0.5,
+   "label": "a damp bare foot pressing on a wooden floor, one wet step, close, quiet house, realistic, no music"
+  },
+  {
+   "id": "ll-door-thud",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "door",
+    "thud"
+   ],
+   "prompts": [
+    "a wooden interior door swung hard against a rubber stop, single thud, quiet house, realistic, no music"
+   ],
+   "seeds": [
+    7111,
+    7112,
+    7113
+   ],
+   "gain": 0.5,
+   "label": "a bedroom door flung open and hitting its stop, one dull thud, hallway, realistic, no music"
+  },
+  {
+   "id": "ll-wet-curtain",
+   "kind": "oneshot",
+   "len": [
+    3,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "curtain",
+    "wet"
+   ],
+   "prompts": [
+    "a wet heavy curtain blowing slowly in the wind by an open window, rain, realistic, no music"
+   ],
+   "seeds": [
+    7121,
+    7122
+   ],
+   "gain": 0.5,
+   "label": "a soaked curtain moving in cold wind, heavy wet cloth flapping slowly, rain outside, realistic, no music"
+  },
+  {
+   "id": "ll-drip",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1
+   ],
+   "duration": 10,
+   "tags": [
+    "drip"
+   ],
+   "prompts": [
+    "one slow water drip falling from a curtain hem onto wet boards, close, realistic, no music"
+   ],
+   "seeds": [
+    7131,
+    7132
+   ],
+   "gain": 0.5,
+   "label": "single water drops falling from cloth onto a wooden floor, quiet room, close, realistic, no music"
+  },
+  {
+   "id": "ll-rain-open",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "rain"
+   ],
+   "prompts": [
+    "steady night rain outside an open window, suburban Southwest, realistic, no music, no voice"
+   ],
+   "seeds": [
+    7141,
+    7142
+   ],
+   "gain": 0.5,
+   "label": "steady rain at night through an open window, close, realistic, no music"
+  },
+  {
+   "id": "ll-rain-glass",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "rain",
+    "glass"
+   ],
+   "prompts": [
+    "muffled rain on a closed window glass, indoor, realistic, no music, no voice"
+   ],
+   "seeds": [
+    7151,
+    7152
+   ],
+   "gain": 0.5,
+   "label": "rain on a window pane heard from inside, muted by the glass, realistic, no music"
+  },
+  {
+   "id": "ll-heater",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "heater"
+   ],
+   "prompts": [
+    "a space heater fan running quietly in a small room, steady hum, realistic, no music"
+   ],
+   "seeds": [
+    7161,
+    7162
+   ],
+   "gain": 0.5,
+   "label": "a small electric space heater fan humming in a bedroom, steady, realistic, no music"
+  },
+  {
+   "id": "ll-hiss",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "monitor",
+    "hiss"
+   ],
+   "prompts": [
+    "the quiet static hiss of a baby monitor handset, steady, close, realistic, no music, no voice"
+   ],
+   "seeds": [
+    7171,
+    7172
+   ],
+   "gain": 0.5,
+   "label": "baby monitor receiver idle hiss, faint steady static, close, realistic, no music, no voice"
+  },
+  {
+   "id": "ll-river",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "river"
+   ],
+   "prompts": [
+    "a wide slow river flowing, steady water noise, birds far away, realistic, no music"
+   ],
+   "seeds": [
+    7181,
+    7182
+   ],
+   "gain": 0.5,
+   "label": "a river running past reeds, steady water noise, outdoors, realistic, no music"
+  },
+  {
+   "id": "ll-wind",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "wind"
+   ],
+   "prompts": [
+    "a dry desert wind moving across bare concrete, faint dust, realistic, no music"
+   ],
+   "seeds": [
+    7191,
+    7192
+   ],
+   "gain": 0.5,
+   "label": "dry wind across concrete in a flood channel at dusk, realistic, no music"
+  }
+ ],
+ "music": []
+}
