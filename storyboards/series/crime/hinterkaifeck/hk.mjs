@@ -27,7 +27,7 @@ for (const ln of Object.values(LINE)) {
   ln.len = has ? wavDur(`${VO}/${ln.id}.wav`) : ws.length / 2.9;
   if (hw) { const heard = JSON.parse(readFileSync(`${VO}/${ln.id}.words.json`, "utf8")); ln.words = align(ws, heard); ln.len = Math.max(ln.len, heard[heard.length - 1][2]); }
   else ln.words = ws.map((w, i) => [w, i * ln.len / ws.length, (i + 0.9) * ln.len / ws.length]);
-  ln.phrases = phrases(ln.words, ln.text);
+  ln.phrases = phrases(ln.words, ln.text, autoCap(ln.text));
 }
 const GAP = Object.fromEntries(ORDER.map((id) => [id, 0.25]));
 GAP.L16 = 0.6;    // held beat after "Who's there?" (S12)
@@ -79,10 +79,11 @@ shot("S1", "L01", "L02", (c) => {
 }, { capY: 360 });
 // S2 climbing out of the hatch, seen from the floor
 shot("S2", "L03", "L03", (c) => {
-  const e = ease(c.u / c.d), y = lerp(-0.45, 0.95, e), C = [0.85, lerp(-0.9, -0.3, e), -0.6], K = mkCam(C, [0.6, 1.6, 2.5]), pos = [0.85, y, 0.1], mpp = 0.0026;
-  const fig = { pos, mpp, build: () => X.andreas({ arms: ["down", "lampUp"], back: true, flick: c.t }) };
+  // designer fix: seen from inside the attic, Andreas rises out of the hatch toward us, lit from below
+  const e = ease(c.u / c.d), y = lerp(-1.25, -0.15, e), C = [0.7, lerp(1.25, 1.15, e), lerp(2.6, 2.3, e)], K = mkCam(C, [0.85, 0.55, 0], 1100), pos = [0.85, y, 0.05], mpp = 0.0026;
+  const fig = { pos, mpp, build: () => X.andreas({ arms: ["down", "lampUp"], flick: c.t, e: { look: [0.3, -0.4], lit: 1, mouth: "tight", brow: -0.5 } }) };
   const lamp = lampLight(K, pos, mpp, ANDREAS, "lampUp", 700, 1);
-  return X.setAttic(K, c.t, { hollow: 0, extra: [fig] }) + X.nightGrade([lamp, { x: 540, y: 900, r: 620, k: 0.4 }].filter(Boolean), 0.55);
+  return X.setAttic(K, c.t, { hollow: 0, extra: [fig], hatchGlow: 0.6 }) + X.nightGrade([lamp].filter(Boolean), 0.6);
 }, { capY: 330 });
 // S3 the farm small in the dark, one lit window that goes out on "dead"
 shot("S3", "L04", "L04", (c) => {
@@ -92,7 +93,7 @@ shot("S3", "L04", "L04", (c) => {
   const dead = wordT("L04", /^dead$/, 0, false), lit = 1 - ease((c.t - dead) / 0.3);
   for (const cx of [1.4, 2.8, 6.2, 7.6]) s += win(cx, 1.55, cx === 6.2 ? mix(HK.nightD, HK.lamp, lit) : HK.nightD);
   const p = proj(K, [6.2, 1.55, -0.03]);
-  return s + X.nightGrade(p && lit > 0.05 ? [{ x: p[0], y: p[1], r: 220, k: 0.9 * lit }] : [], 0.5);
+  return s + X.nightGrade(p && lit > 0.05 ? [{ x: p[0], y: p[1], r: 90, k: 0.8 * lit }] : [], 0.5);
 }, { capY: 330 });
 // S4 dawn crane down to the house front
 shot("S4", "L05", "L05", (c) => {
@@ -109,7 +110,7 @@ shot("S5", "L06", "L06", (c) => {
 // S6 old maid looks up, dust sifts, shock on L08
 shot("S6", "L07", "L08", (c) => {
   const e = ease(c.u / c.d), shock = ease((c.t - LINE.L08.at) / 0.25) * 1.2;
-  const maid = g(X.oldMaid({ arms: ["mouth", "down"], e: { look: [0, -1], mouth: shock > 0.3 ? "o" : "line", shock } }), { x: 520, y: 1700, sx: 0.9 });
+  const maid = g(X.oldMaid({ arms: ["hold", "hold"], e: { look: [0, -1], mouth: shock > 0.3 ? "o" : "line", shock } }), { x: 520, y: 1700, sx: 0.9 });
   const s = X.stube(c.t, { seats: [] }) + maid + (c.t > LINE.L08.at - 0.3 ? dustFall(c.t, 430, 1100, 18, 380, 700) : "");
   return pl(s, lerp(540, 520, e), lerp(960, 1210, e), lerp(1.1, 3.4, e));
 }, { capY: 330 });
@@ -128,10 +129,12 @@ shot("S8", "L10", "L10", (c) => {
 }, { capY: 330 });
 // S9 relief shot, then night on "Until that night."
 shot("S9", "L11", "L12", (c) => {
-  const e = ease(c.u / c.d), K = mkCam([lerp(4.0, 9.5, e), lerp(1.7, 3.2, e), -0.5], [lerp(3.4, 5, e), 1.2, -14], 1100), nt = ease((c.t - LINE.L12.at) / 0.5);
-  const day = X.setFarm(K, c.t, { prints: 0 }) + prints(K, TRAIL0, [DOOR[0], 0, -1.2]);
+  // designer fix: the house + Andreas at the door, slow pull back
+  const e = ease(c.u / c.d), K = mkCam([lerp(-1, -4, e), lerp(1.6, 2.4, e), lerp(-11, -15, e)], [4, 1.6, 0], 1100), nt = ease((c.t - LINE.L12.at) / 0.5);
+  const fig = cards(K, [{ pos: [4.4, 0, -1.4], mpp: 0.0026, build: () => X.andreas({ arms: ["down", "down"], e: { look: [-0.3, 0.2], mouth: "line" } }) }]);
+  const day = X.setFarm(K, c.t, { prints: 0 }) + prints(K, TRAIL0, [DOOR[0], 0, -1.2]) + fig;
   if (nt <= 0) return day;
-  const night = X.setFarm(K, c.t, { night: 1, prints: 0 }) + prints(K, TRAIL0, [DOOR[0], 0, -1.2]) + X.nightGrade([], 0.5);
+  const night = X.setFarm(K, c.t, { night: 1, prints: 0 }) + prints(K, TRAIL0, [DOOR[0], 0, -1.2]) + fig + X.nightGrade([], 0.5);
   return day + `<g opacity="${n(nt)}">${night}</g>`;
 }, { capY: 330 });
 // S10 bedroom, push to Andreas's face
@@ -214,8 +217,8 @@ const barnShot = (c, bo, extraBlack = 0) => {
   const d = c.d, e = ease(c.u / d), K = mkCam([lerp(11.5, 12.8, e), 0.8, lerp(-9, -6.8, e)], [BARN[0] - 0.3, 1.5, 0], 1100);
   const t0 = LINE.L22.at + 0.5, v = barnWalk(K, c, "v", t0, t0 + 3.2, -0.5), a = barnWalk(K, c, "a", t0 + 3.2, t0 + 6.4, 0.3);
   const list = [], lights = [];
-  if (v) { list.push({ pos: v.pos, mpp: 0.0026, build: () => X.viktoria({ back: true, arms: ["down", "lantern"], walk: (v.pos[0] * 0.8) % 1, flick: c.t }) }); lights.push(lampLight(K, v.pos, 0.0026, VIKTORIA, "lantern", 560, 1)); }
-  if (a) { list.push({ pos: a.pos, mpp: 0.0026, build: () => X.andreas({ back: true, arms: ["down", "lampUp"], walk: (a.pos[0] * 0.8) % 1, flick: c.t }) }); lights.push(lampLight(K, a.pos, 0.0026, ANDREAS, "lampUp", 600, 1)); }
+  if (v) { list.push({ pos: v.pos, mpp: 0.0026, build: () => X.viktoria({ back: true, arms: ["down", "lantern"], walk: (v.pos[0] * 0.8) % 1, flick: c.t }) }); lights.push(lampLight(K, v.pos, 0.0026, VIKTORIA, "lantern", 200, 0.45)); }
+  if (a) { list.push({ pos: a.pos, mpp: 0.0026, build: () => X.andreas({ back: true, arms: ["down", "lampUp"], walk: (a.pos[0] * 0.8) % 1, flick: c.t }) }); lights.push(lampLight(K, a.pos, 0.0026, ANDREAS, "lampUp", 200, 0.45)); }
   const s = X.setFarm(K, c.t, { night: 1, prints: 0, barnOpen: bo }) + cards(K, list);
   return s + X.nightGrade(lights.filter(Boolean), 0.55);
 };
@@ -297,7 +300,7 @@ shot("S26", "L33", "L34", (c) => {
   // two boards hinged on the outer joists, rotating up
   const board = (xh, dir, seed) => { const q = (d, z) => [xh + dir * Math.cos(lift) * d, Math.sin(lift) * d, z]; return face3(K, [q(0, Z0), q(0.8, Z0), q(0.8, Z1), q(0, Z1)], HK.plank, { seed, w: 3.6 }) + line3(K, q(0.4, Z0), q(0.4, Z1), { seed: seed + 1, w: 2.6, col: PAL.red }); };
   s += board(X0, 1, 8910) + board(X1, -1, 8920);
-  for (const [xh, dir] of [[X0, 1], [X1, -1]]) { const p = proj(K, [xh + dir * Math.cos(lift) * 0.75, Math.sin(lift) * 0.75, (Z0 + Z1) / 2]); if (p) s += tube(pp(p[0] + dir * 40, p[1] + 420, p[0] + dir * 20, p[1] + 200, p[0], p[1]), [110, 90, 70], HK.wool, { seed: 8930 + dir, w: 3.6 }) + shape(ell(p[0], p[1], 52, 40, 9), PAL.skin, { seed: 8940 + dir, w: 3 }); }
+  // designer fix: no worker hands (they read as posts); the boards lift on their own
   return s + X.nightGrade([{ x: 520, y: 1050, r: 900, k: 0.6 }], 0.3);
 }, { capY: 330 });
 // S27 the empty farm, snow, pull back to wide
@@ -309,14 +312,16 @@ shot("S27", "L35", "L35", (c) => {
 const modernCam = (t, z) => X.camHatch(t, { from: [0.0, 1.3, -0.3], to: [0.0, 1.3, -0.3], look: [0, 2.6, 0.9], lookTo: [0, 2.6, 0.9] });
 shot("S28", "L36", "L36", (c) => {
   const K = modernCam(0);
-  return X.setHatch(K, c.t, { modern: true, open: 0 }) + X.nightGrade([{ x: 540, y: 1750, r: 900, k: 0.6 }], 0.62) + `<g style="mix-blend-mode:screen" opacity="0.35">${shape(ell(540, 1800, 340, 200, 14), "#9cc8ff", { line: false })}</g>`;
+  return X.setHatch(K, c.t, { modern: true, open: 0 }) + X.nightGrade([{ x: 540, y: 2150, r: 700, k: 0.5 }], 0.82);
 }, { capY: 330 });
 // S29 the hatch hangs open; dust motes; push in 3 %
 shot("S29", "L37", "L37", (c) => {
   const e = ease(c.u / c.d), K = X.camHatch(0, { from: [0, lerp(1.3, 1.5, e) , lerp(-0.3, -0.25, e)], to: [0, lerp(1.3, 1.5, e), lerp(-0.3, -0.25, e)], look: [0, 2.6, 0.9], lookTo: [0, 2.6, 0.9] });
-  return X.setHatch(K, c.t, { modern: true, open: 1 }) + X.nightGrade([{ x: 540, y: 1700, r: 900, k: 0.5 }], 0.55);
+  return X.setHatch(K, c.t, { modern: true, open: 1 }) + X.nightGrade([{ x: 540, y: 2150, r: 700, k: 0.5 }], 0.8);
 }, { capY: 330 });
 
+// captions in short phrases (max 4 words, break after , . ? ! ...) so every phrase shows at house size
+function autoCap(text) { const w = text.split(/\s+/), out = []; let cur = []; for (const x of w) { cur.push(x); if (cur.length >= 4 || /[,.?!]$/.test(x)) { out.push(cur.join(" ")); cur = []; } } if (cur.length) out.push(cur.join(" ")); return out.join("|"); }
 // ---------------------------------------------------------------- timeline
 SHOTS.forEach((s, i) => { s.at = i === 0 ? 0 : LINE[s.first].at - 0.15; });
 SHOTS.forEach((s, i) => { s.end = i + 1 < SHOTS.length ? SHOTS[i + 1].at : DUR; s.d = s.end - s.at; });
