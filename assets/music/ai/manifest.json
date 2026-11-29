@@ -5338,6 +5338,742 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "dr-strings",
+   "kind": "music",
+   "files": [
+    "dr-strings/dr-strings-01.ogg",
+    "dr-strings/dr-strings-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 48.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 48,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "48 BPM, D Phrygian. Close small string section, two violins two violas two cellos, only one or two bows sounding at a time, slow creeping pressure, no vibrato, dry room, very sparse. No synth, no vocals, no percussion.",
+    "Bavarian night dread: low bowed strings, a sustained D3 cello and a high thin violin note, no vibrato, 48 BPM, close microphone, dry. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    6321,
+    6322
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "dr-strings/dr-strings-01.ogg",
+     "seed": 6321,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.014,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-strings/dr-strings-02.ogg",
+     "seed": 6322,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 48.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.007,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "dr-guitar",
+   "kind": "music",
+   "files": [
+    "dr-guitar/dr-guitar-01.ogg",
+    "dr-guitar/dr-guitar-02.ogg",
+    "dr-guitar/dr-guitar-03.ogg",
+    "dr-guitar/dr-guitar-04.ogg",
+    "dr-guitar/dr-guitar-05.ogg",
+    "dr-guitar/dr-guitar-06.ogg"
+   ],
+   "tags": [
+    "folk"
+   ],
+   "mood": "folk",
+   "bpm": 85.3,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 7.895,
+   "prompt": [
+    "80 BPM, 4/4, D major. Fingerpicked nylon-string guitar, one quiet open voicing per bar that rings and moves, very sparse, warm Bavarian Stubenmusik, close-recorded, small dry room. No synth, no vocals, no percussion.",
+    "80 BPM, D major. Solo nylon guitar, slow gentle fingerpicking, sparse, quiet, a farmhouse morning, free of dance accents, dry room. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    6331,
+    6332,
+    6333,
+    6331,
+    6332,
+    6333
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "dr-guitar/dr-guitar-01.ogg",
+     "seed": 6331,
+     "durationSec": 6.084,
+     "bars": 2,
+     "bpm": 78.9,
+     "beatSpread": 0.057,
+     "steadyBeat": true,
+     "clap": -0.112,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "dr-guitar/dr-guitar-02.ogg",
+     "seed": 6332,
+     "durationSec": 5.782,
+     "bars": 2,
+     "bpm": 83.0,
+     "beatSpread": 0.042,
+     "steadyBeat": true,
+     "clap": -0.036,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "dr-guitar/dr-guitar-03.ogg",
+     "seed": 6333,
+     "durationSec": 5.259,
+     "bars": 2,
+     "bpm": 91.3,
+     "beatSpread": 0.139,
+     "steadyBeat": false,
+     "clap": -0.114,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-guitar/dr-guitar-04.ogg",
+     "seed": 6331,
+     "durationSec": 9.706,
+     "bars": 4,
+     "bpm": 98.9,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-guitar/dr-guitar-05.ogg",
+     "seed": 6332,
+     "durationSec": 10.96,
+     "bars": 4,
+     "bpm": 87.6,
+     "beatSpread": 0.154,
+     "steadyBeat": false,
+     "clap": -0.062,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "dr-guitar/dr-guitar-06.ogg",
+     "seed": 6333,
+     "durationSec": 12.318,
+     "bars": 4,
+     "bpm": 77.9,
+     "beatSpread": 0.094,
+     "steadyBeat": false,
+     "clap": -0.018,
+     "loudnessLUFS": -16.5
+    }
+   ]
+  },
+  {
+   "id": "wa-drone",
+   "kind": "music",
+   "files": [
+    "wa-drone/wa-drone-01.ogg",
+    "wa-drone/wa-drone-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 50.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": false,
+   "durationSec": 25.2,
+   "prompt": [
+    "A minor. A low dark drone at 100 to 300 Hz, bowed cello and a soft synth pad breathing slowly, uneasy, almost still, very quiet No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A minor. Low sustained bowed strings, a dark hum, slowly swelling and fading, cold and patient No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9603,
+    9603
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wa-drone/wa-drone-01.ogg",
+     "seed": 9603,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.217,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-drone/wa-drone-02.ogg",
+     "seed": 9603,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.068,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wa-family",
+   "kind": "music",
+   "files": [
+    "wa-family/wa-family-01.ogg",
+    "wa-family/wa-family-02.ogg",
+    "wa-family/wa-family-03.ogg",
+    "wa-family/wa-family-04.ogg",
+    "wa-family/wa-family-05.ogg",
+    "wa-family/wa-family-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 71.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": true,
+   "durationSec": 13.433,
+   "prompt": [
+    "72 BPM, A minor. A slightly detuned music box playing a gentle lullaby, warm felt piano chords underneath, tender with something wrong No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "72 BPM, A minor. Soft felt piano and a music box, a sweet simple melody that turns a little sour, intimate No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9611,
+    9612,
+    9613,
+    9611,
+    9612,
+    9613
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wa-family/wa-family-01.ogg",
+     "seed": 9611,
+     "durationSec": 13.479,
+     "bars": 4,
+     "bpm": 71.2,
+     "beatSpread": 0.028,
+     "steadyBeat": true,
+     "clap": -0.017,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-family/wa-family-02.ogg",
+     "seed": 9612,
+     "durationSec": 13.479,
+     "bars": 4,
+     "bpm": 71.2,
+     "beatSpread": 0.056,
+     "steadyBeat": true,
+     "clap": -0.021,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-family/wa-family-03.ogg",
+     "seed": 9613,
+     "durationSec": 6.699,
+     "bars": 2,
+     "bpm": 71.7,
+     "beatSpread": 0.029,
+     "steadyBeat": true,
+     "clap": -0.001,
+     "loudnessLUFS": -16.7
+    },
+    {
+     "file": "wa-family/wa-family-04.ogg",
+     "seed": 9611,
+     "durationSec": 6.803,
+     "bars": 2,
+     "bpm": 70.6,
+     "beatSpread": 0.03,
+     "steadyBeat": true,
+     "clap": -0.059,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "wa-family/wa-family-05.ogg",
+     "seed": 9612,
+     "durationSec": 13.456,
+     "bars": 4,
+     "bpm": 71.3,
+     "beatSpread": 0.047,
+     "steadyBeat": true,
+     "clap": -0.044,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "wa-family/wa-family-06.ogg",
+     "seed": 9613,
+     "durationSec": 13.41,
+     "bars": 4,
+     "bpm": 71.6,
+     "beatSpread": 0.033,
+     "steadyBeat": true,
+     "clap": -0.064,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wa-letter",
+   "kind": "music",
+   "files": [
+    "wa-letter/wa-letter-01.ogg",
+    "wa-letter/wa-letter-02.ogg",
+    "wa-letter/wa-letter-03.ogg",
+    "wa-letter/wa-letter-04.ogg",
+    "wa-letter/wa-letter-05.ogg",
+    "wa-letter/wa-letter-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 56.7,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 10.449,
+   "prompt": [
+    "56 BPM, A minor. Cold bowed glass and high violin harmonics, a single slow felt piano note every bar, a letter being read in the dark No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "56 BPM, A minor. Glassy high string harmonics, eerie and still, sparse low piano No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9621,
+    9622,
+    9623,
+    9621,
+    9622,
+    9623
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wa-letter/wa-letter-01.ogg",
+     "seed": 9621,
+     "durationSec": 11.726,
+     "bars": 4,
+     "bpm": 81.9,
+     "beatSpread": 0.092,
+     "steadyBeat": false,
+     "clap": -0.109,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-letter/wa-letter-02.ogg",
+     "seed": 9622,
+     "durationSec": 14.756,
+     "bars": 4,
+     "bpm": 65.1,
+     "beatSpread": 0.104,
+     "steadyBeat": false,
+     "clap": -0.079,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-letter/wa-letter-03.ogg",
+     "seed": 9623,
+     "durationSec": 9.172,
+     "bars": 2,
+     "bpm": 52.3,
+     "beatSpread": 0.104,
+     "steadyBeat": false,
+     "clap": -0.165,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-letter/wa-letter-04.ogg",
+     "seed": 9621,
+     "durationSec": 8.533,
+     "bars": 2,
+     "bpm": 56.2,
+     "beatSpread": 0.015,
+     "steadyBeat": true,
+     "clap": -0.072,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "wa-letter/wa-letter-05.ogg",
+     "seed": 9622,
+     "durationSec": 8.406,
+     "bars": 2,
+     "bpm": 57.1,
+     "beatSpread": 0.035,
+     "steadyBeat": true,
+     "clap": -0.084,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "wa-letter/wa-letter-06.ogg",
+     "seed": 9623,
+     "durationSec": 17.136,
+     "bars": 4,
+     "bpm": 56.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.064,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wa-creep",
+   "kind": "music",
+   "files": [
+    "wa-creep/wa-creep-01.ogg",
+    "wa-creep/wa-creep-02.ogg",
+    "wa-creep/wa-creep-03.ogg",
+    "wa-creep/wa-creep-04.ogg",
+    "wa-creep/wa-creep-05.ogg",
+    "wa-creep/wa-creep-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 63.9,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": true,
+   "durationSec": 13.282,
+   "prompt": [
+    "64 BPM, A minor. Creeping low pizzicato double bass and a slow cello line descending, tension rising, a basement in the dark No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "64 BPM, A minor. Low strings creeping downward step by step, tense and quiet No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9631,
+    9632,
+    9633,
+    9631,
+    9632,
+    9633
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wa-creep/wa-creep-01.ogg",
+     "seed": 9631,
+     "durationSec": 20.178,
+     "bars": 4,
+     "bpm": 47.6,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": 0.015,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-creep/wa-creep-02.ogg",
+     "seed": 9632,
+     "durationSec": 8.998,
+     "bars": 2,
+     "bpm": 53.3,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.124,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-creep/wa-creep-03.ogg",
+     "seed": 9633,
+     "durationSec": 11.552,
+     "bars": 4,
+     "bpm": 83.1,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": 0.001,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-creep/wa-creep-04.ogg",
+     "seed": 9631,
+     "durationSec": 15.023,
+     "bars": 4,
+     "bpm": 63.9,
+     "beatSpread": 0.045,
+     "steadyBeat": true,
+     "clap": 0.014,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-creep/wa-creep-05.ogg",
+     "seed": 9632,
+     "durationSec": 7.512,
+     "bars": 2,
+     "bpm": 63.9,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.025,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-creep/wa-creep-06.ogg",
+     "seed": 9633,
+     "durationSec": 15.012,
+     "bars": 4,
+     "bpm": 64.0,
+     "beatSpread": 0.015,
+     "steadyBeat": true,
+     "clap": 0.038,
+     "loudnessLUFS": -16.4
+    }
+   ]
+  },
+  {
+   "id": "wa-turn",
+   "kind": "music",
+   "files": [
+    "wa-turn/wa-turn-01.ogg",
+    "wa-turn/wa-turn-02.ogg",
+    "wa-turn/wa-turn-03.ogg",
+    "wa-turn/wa-turn-04.ogg",
+    "wa-turn/wa-turn-05.ogg",
+    "wa-turn/wa-turn-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": true,
+   "durationSec": 12.005,
+   "prompt": [
+    "80 BPM, A minor. A tense ticking felt piano ostinato with low strings rising underneath, a discovery, investigative No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "80 BPM, A minor. Pulsing muted piano eighth notes, low cello swells, suspense building No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9641,
+    9642,
+    9643,
+    9641,
+    9642,
+    9643
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wa-turn/wa-turn-01.ogg",
+     "seed": 9641,
+     "durationSec": 12.005,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.003,
+     "steadyBeat": true,
+     "clap": -0.097,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "wa-turn/wa-turn-02.ogg",
+     "seed": 9642,
+     "durationSec": 12.005,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": -0.097,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "wa-turn/wa-turn-03.ogg",
+     "seed": 9643,
+     "durationSec": 11.993,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": -0.098,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-turn/wa-turn-04.ogg",
+     "seed": 9641,
+     "durationSec": 12.005,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.003,
+     "steadyBeat": true,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-turn/wa-turn-05.ogg",
+     "seed": 9642,
+     "durationSec": 12.005,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.013,
+     "steadyBeat": true,
+     "clap": -0.068,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-turn/wa-turn-06.ogg",
+     "seed": 9643,
+     "durationSec": 11.97,
+     "bars": 4,
+     "bpm": 80.2,
+     "beatSpread": 0.043,
+     "steadyBeat": true,
+     "clap": -0.081,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wa-end",
+   "kind": "music",
+   "files": [
+    "wa-end/wa-end-01.ogg",
+    "wa-end/wa-end-02.ogg",
+    "wa-end/wa-end-03.ogg",
+    "wa-end/wa-end-04.ogg",
+    "wa-end/wa-end-05.ogg",
+    "wa-end/wa-end-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 16.005,
+   "prompt": [
+    "60 BPM, A minor. A music box playing the lullaby alone, slowing and slightly out of tune, a low drone under it, lonely and unresolved No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "60 BPM, A minor. A lonely music box melody that winds down, faint low hum, open ending No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9651,
+    9652,
+    9653,
+    9651,
+    9652,
+    9653
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wa-end/wa-end-01.ogg",
+     "seed": 9651,
+     "durationSec": 15.999,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.038,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-end/wa-end-02.ogg",
+     "seed": 9652,
+     "durationSec": 15.987,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.045,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-end/wa-end-03.ogg",
+     "seed": 9653,
+     "durationSec": 16.01,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.036,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-end/wa-end-04.ogg",
+     "seed": 9651,
+     "durationSec": 16.08,
+     "bars": 4,
+     "bpm": 59.7,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-end/wa-end-05.ogg",
+     "seed": 9652,
+     "durationSec": 16.01,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.019,
+     "steadyBeat": true,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wa-end/wa-end-06.ogg",
+     "seed": 9653,
+     "durationSec": 7.999,
+     "bars": 2,
+     "bpm": 60.0,
+     "beatSpread": 0.014,
+     "steadyBeat": true,
+     "clap": -0.055,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }

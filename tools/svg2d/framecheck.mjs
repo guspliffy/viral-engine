@@ -8,7 +8,9 @@
 // the frame is a character out of shot, not a framing fault, so it is not reported.
 // Optional export LINES = [{ id, t0, t1 }] (when each line is spoken) turns on CAPTION_CARRY.
 // Prints one line per finding (time range, FAIL/WARN, kind, detail), then a summary; exit 1 on any FAIL.
-// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY (fail); HOLDER_SWITCH (warn). Thresholds below.
+// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY (fail); HOLDER_SWITCH (warn). Thresholds below.
+// CAPTION_EARLY: a line's first caption appears less than CAPTION_EARLY_S before a cut, so it flashes over the outgoing
+// shot (Drude, 29 Nov: Sol listed it in both rounds, 8 cuts). Start that shot a little earlier, or the line later.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -17,6 +19,7 @@ export const FACE_EDGE_FRAC = 0.15;        // FACE_EDGE: share of a face circle'
 export const CAPTION_FACE_PAD = 0;         // CAPTION_FACE: px the caption box may come into a face circle
 export const PROP_JUMP_FRAC = 0.08;        // PROP_JUMP: move between two samples in one shot, holder unchanged (x frame height)
 export const COUNT_EPS = 0.01;             // COUNT_BACK: fingers may not drop below their running max by more than this
+export const CAPTION_EARLY_S = 0.5;        // CAPTION_EARLY: a new line's first caption may not show this close before a cut
 export const WORLD = "world", AIR = "air"; // HOLDER_SWITCH: holders that legitimately sit between two hands; AIR skips PROP_JUMP
 
 // share of a circle's area outside the frame (grid sampling, 24 x 24 cells over the bounding square)
@@ -103,6 +106,13 @@ export function checkScene(S, { fps = 10 } = {}) {
   else for (const s of smp) {
     const l = s.caption && s.captionLine != null ? LINES[s.captionLine] : null;
     if (l && s.shotStart >= l.t1) hit(`carry:${l.id}:${s.shot}`, s, "FAIL", "CAPTION_CARRY", l.id, { v: 0, fmt: () => `caption of ${l.id} (ended ${tt(l.t1)} s) still up in shot ${s.shot} (began ${tt(s.shotStart)} s)` });
+  }
+  // a new line's first caption showing over the outgoing shot just before a cut
+  for (const s of smp) {
+    const prev = smp[s.i - 1];
+    if (!s.captionLine || (prev && prev.captionLine === s.captionLine)) continue;
+    const cut = smp.find((q) => q.i > s.i && q.shot !== s.shot);
+    if (cut && cut.t - s.t < CAPTION_EARLY_S) found.push({ t0: tt(s.t), t1: tt(cut.t), level: "FAIL", kind: "CAPTION_EARLY", id: s.captionLine, shot: s.shot, msg: `first caption of ${s.captionLine} shows ${tt(cut.t - s.t)} s before the cut to shot ${cut.shot}` });
   }
   found.sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   return { findings: found.map(({ worst, ...f }) => f), samples: smp.length, skipped };
