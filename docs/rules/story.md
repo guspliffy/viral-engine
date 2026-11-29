@@ -214,7 +214,8 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   - Trial read: share of viewers gone by 3 s; pass = 45 % or less on 2 of 3, as for "The first second".
 - **No number in the first line, command before question** (Jonny 29 Nov, settles two conflicts in the playbook
   https://claude.ai/artifact/SjtnaEFsVVorz9TmHcxoKM): the first spoken line has no number in it; a number (count,
-  date, money) goes on screen or into the second line. A hook question never opens the video: the command or the
+  date, money, the "Stake first" clock) goes on screen or into the second line ("You wake up mid plane crash. Ninety
+  seconds to live."). A hook question never opens the video: the command or the
   statement comes first, and the question is left implied or follows it ("Don't look at your chest tonight. Can't
   move? Then she's already there.", not "Can't move tonight? Don't look at your chest.").
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
