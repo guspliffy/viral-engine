@@ -77,6 +77,14 @@ const Y = RUS.YARD, R = RUS.ROOM, K = RUS.KITCHEN, F = RUS.FOREST;
 const yardDraw = (s) => s.back + s.fence + s.gate + s.front;
 const girlReach = (wr) => RUS.girlArm(-80, 2010, wr.x - 70, wr.y + 95, wr.k * 0.4);
 const handFace = (p, r) => keep(p.x, p.y, r);
+// the door in the stepmother's back wall (right of the window); open = the dawn / night outside
+const doorSvg = (c, open = 0, col = "#0a0e18") => { const a = P(c, 2.05, 0, R.z - 0.02), b = P(c, 2.6, 1.95, R.z - 0.02), w = b.x - a.x, h = a.y - b.y;
+  return `<rect x="${n(a.x)}" y="${n(b.y)}" width="${n(w)}" height="${n(h)}" fill="${open ? col : "#3a2616"}" stroke="#120c08" stroke-width="6"/>` +
+    (open ? "" : [1, 2, 3].map((i) => `<path d="M${n(a.x + w * i / 4)},${n(b.y)} V${n(a.y)}" stroke="#241408" stroke-width="3"/>`).join("") + `<circle cx="${n(a.x + w * 0.85)}" cy="${n(a.y - h * 0.5)}" r="7" fill="#c89a3a" stroke="#120c08" stroke-width="2"/>`); };
+// a birch broom in Vasilisa's near hand, the head on the floor, swinging
+const broomAt = (v, ph) => { if (!v.hand || !v.p) return ""; const k = v.k, hx = v.hand.x, hy = v.hand.y, fy = v.p.y + 2 * k, sw = Math.sin(ph * Math.PI * 2) * 14 * k, fx = hx + 12 * k + sw, tx = hx - 6 * k, ty = hy - 36 * k;
+  return `<path d="M${n(tx)},${n(ty)} L${n(fx)},${n(fy)}" stroke="#120c08" stroke-width="${n(4.4 * k)}" stroke-linecap="round"/><path d="M${n(tx)},${n(ty)} L${n(fx)},${n(fy)}" stroke="#7a5634" stroke-width="${n(2.4 * k)}" stroke-linecap="round"/>` +
+    `<path d="M${n(fx - 3 * k)},${n(fy - 13 * k)} L${n(fx - 13 * k)},${n(fy + 2 * k)} L${n(fx + 11 * k)},${n(fy + 2 * k)} L${n(fx + 3 * k)},${n(fy - 13 * k)} Z" fill="#9a8250" stroke="#120c08" stroke-width="${n(2.4 * k)}" stroke-linejoin="round"/>`; };
 
 // ---------------------------------------------------------------- the shots
 const SHOTS = [];
@@ -93,7 +101,7 @@ const putY = (c, Z, ex, ey, kT, st, t) => {
   return RUS.yaga(c, { ...st, X, Y: Yh, Z, size }, t); };
 shot("1", "L01", () => 0, (u, x) => {
   RUS.mood("yaga"); const c = R.cam.wide, iz = RUS.izba(c, x.t, { yaga: 1, stove: 0.5, window: 0.5 }), push = 1 + 0.06 * clamp(u / 2.5), lookx = 0.6 * (1 - clamp(u / 0.4)), sk = { x: 190, y: 1560, k: 15 };
-  const y = putY(c, 3.7, 505, 770, 17.06 * push, { dir: 1, grin: 0.7, look: lookx, glint: 0.6, underlit: 1, shh: 1, blink: Math.max(0, 1 - Math.abs(u - 1.8) / 0.06) }, x.t); keep(y.eye.x, y.eye.y, 100); if (y.mouth) keep(y.mouth.x, y.mouth.y, 100); keep(sk.x, sk.y - 3.6 * sk.k, 70);
+  const y = putY(c, 3.7, 505, 770, 17.06 * push, { dir: 1, grin: 0.5, look: lookx, glint: 0.6, underlit: 1, shh: 1, blink: Math.max(0, 1 - Math.abs(u - 1.8) / 0.06) }, x.t); keep(y.eye.x, y.eye.y, 100); if (y.mouth) keep(y.mouth.x, y.mouth.y, 100); keep(sk.x, sk.y - 3.6 * sk.k, 70);
   return iz.back + y.svg + RUS.skull(sk.x, sk.y, sk.k, { eyes: 1, rot: 15 }) + RUS.eyeLight(sk.x, sk.y - 3.6 * sk.k, 620, 1); });
 // 2 L02 same face a bit wider: the finger lowers (shh 1 -> 0), the grin opens; on "eats" the jaw snaps
 // 3 L03 the yard wide: the hut on chicken legs turns toward us behind the lit fence, the moon
@@ -107,77 +115,91 @@ const houseFolks = (c, t, st = {}) => {
   const m = RUS.stepmother(c, { X: -0.55, Z: 4.4, dir: 1, point: st.point ?? 0, talk: st.talk ?? 0, sus: 0.5, scarf: 1 }, t), s1 = RUS.stepsister(c, { X: 1.5, Z: 4.7, dir: -1, smile: 0.7 }, t), s2 = RUS.stepsister(c, { X: 2.8, Z: 5.2, dir: -1, which: 1, smile: 0.4 }, t), v = RUS.vasilisa(c, { X: 0.25, Z: 3.3, dir: -1, worry: st.worry ?? 0.8, hold: 1, blink: bl(t) }, t);
   faceOf(m); faceOf(s1); faceOf(s2); faceOf(v); return { m, s1, s2, v }; };
 shot("4", "L04", AT("L04"), (u, x) => {
-  RUS.mood("inside"); const c = { ...R.cam.wide, z: lerp(0.2, 0.7, clamp(u / x.dur)) }, s = RUS.izba(c, x.t, { candle: 1, cloth: 1, window: 0.5, stove: 1 });
-  const m = RUS.stepmother(c, { X: -0.55, Z: 4.4, dir: 1, talk: 0, sus: 1, scarf: 1 }, x.t), s1 = RUS.stepsister(c, { X: 1.5, Z: 4.7, dir: -1, smile: 0.7 }, x.t), s2 = RUS.stepsister(c, { X: 2.8, Z: 5.2, dir: -1, which: 1, smile: 0.4 }, x.t), v = RUS.vasilisa(c, { X: 0.25, Z: 3.3, dir: -1, worry: 0.5, walk: 0.5, blink: bl(x.t) }, x.t);
-  faceOf(m); faceOf(s1); faceOf(s2); faceOf(v);
-  return s.back + m.svg + s1.svg + s2.svg + s.front + v.svg; });
+  RUS.mood("inside"); const c = { ...R.cam.wide, x: 0.45, z: lerp(0.8, 1.25, clamp(u / x.dur)) }, s = RUS.izba(c, x.t, { candle: 1, cloth: 1, window: 0.5, stove: 1, lamp: 0.7 });
+  const m = RUS.stepmother(c, { X: -0.5, Z: 4.4, dir: 1, talk: 0, sus: 1, scarf: 1 }, x.t), s1 = RUS.stepsister(c, { X: 1.1, Z: 4.7, dir: -1, smile: 0.7 }, x.t), s2 = RUS.stepsister(c, { X: 1.85, Z: 5.3, dir: -1, which: 1, smile: 0.4 }, x.t), v = RUS.vasilisa(c, { X: 0.2, Z: 3.3, dir: -1, worry: 0.5, blink: bl(x.t) }, x.t);
+  faceOf(m); faceOf(s1); faceOf(s2); faceOf(v); keep(v.hand?.x, v.hand?.y, 60);
+  return s.back + doorSvg(c) + m.svg + s1.svg + s2.svg + s.front + v.svg + broomAt(v, x.t * 0.8); });
 // 5 L05 CLOSE the candle: the stepmother pinches the flame; smoke; her sly smile
 shot("5", "L05", AT("L05"), (u, x) => {
-  const tp = WD("L05", "out") - x.s.at + 0.1, snuff = clamp((u - tp) / 0.12), dk = ease(clamp((u - tp - 0.2) / 1.4));
+  const tp = WD("L05", "out") - x.s.at + 0.1, snuff = clamp((u - tp) / 0.4), dk = ease(clamp((u - tp - 0.2) / 1.4));
   RUS.mood("inside", "forest", 0.7 * dk); const c = { x: 0.62, y: 1.2, z: lerp(2.3, 2.6, clamp(u / x.dur)), h0: 1010 };
-  const s0 = RUS.izba(c, x.t, { candle: 1 - snuff, cloth: 1, window: 0.5, stove: 0, smoke: ease(clamp((u - tp) / 1.6)) }), cd = s0.candle;
-  const reach = ease(clamp((u - 0.1) / (tp - 0.1))), sis = RUS.stepmother(c, { X: 0.95, Z: 3.9, dir: -1, sus: 0.8, scarf: 1, look: -0.5, reachTo: { x: lerp(cd.x + 260, cd.x + 10, reach), y: lerp(cd.y - 60, cd.y - 6, reach) } }, x.t); faceOf(sis);
+  const s0 = RUS.izba(c, x.t, { candle: 1 - snuff, lamp: 0, cloth: 1, window: 0.5, stove: 0, smoke: ease(clamp((u - tp) / 1.6)) }), cd = s0.candle;
+  const reach = ease(clamp((u - 0.1) / (tp - 0.1))), sis = RUS.stepmother(c, { X: 0.95, Z: 3.9, dir: -1, sus: 0.8, scarf: 1, look: -0.5, pinch: 1, fing: [-0.8, -0.6], reachTo: { x: lerp(cd.x + 260, cd.x + 10, reach), y: lerp(cd.y - 60, cd.y - 6, reach) } }, x.t); faceOf(sis);
   return s0.back + sis.svg + s0.front; });
 // 6 L06 the dark room: the stepmother points to the door, Vasilisa small in front
 shot("6", "L06", AT("L06"), (u, x) => {
-  RUS.mood("inside", "forest", 0.75); const c = { ...R.cam.wide, z: lerp(0.4, 0.8, clamp(u / x.dur)) }, s = RUS.izba(c, x.t, { candle: 0, cloth: 1, window: 0.5, stove: 0 });
-  const m = RUS.stepmother(c, { X: -0.55, Z: 4.4, dir: 1, point: ease(clamp(u / 0.8)), talk: TALK(x, "S"), sus: 0.5, scarf: 1 }, x.t), v = RUS.vasilisa(c, { X: 0.25, Z: 3.3, dir: -1, worry: 0.9, hold: 1, blink: bl(x.t) }, x.t);
-  const q1 = RUS.stepsister(c, { X: 1.5, Z: 4.8, dir: -1, smile: 1 }, x.t); faceOf(q1);
+  RUS.mood("inside", "forest", 0.75); const c = { ...R.cam.wide, x: 0.45, z: lerp(0.9, 1.3, clamp(u / x.dur)) }, s = RUS.izba(c, x.t, { candle: 0, lamp: 0, cloth: 1, window: 0.5, stove: 0 });
+  const pt = ease(clamp(u / 0.8)), dr = P(c, 2.0, 1.2, R.z), mp = P(c, -0.5, 0, 4.4), pk = mp.s / 100;
+  const m = RUS.stepmother(c, { X: -0.5, Z: 4.4, dir: 1, talk: TALK(x, "S"), sus: 0.5, scarf: 1, reachTo: { x: lerp(mp.x + 20 * pk, mp.x + 45 * pk, pt), y: lerp(mp.y - 90 * pk, mp.y - 110 * pk, pt) }, fing: [0.95, -0.2] }, x.t), v = RUS.vasilisa(c, { X: 0.2, Z: 3.3, dir: -1, worry: 0.9, blink: bl(x.t) }, x.t);
+  const q1 = RUS.stepsister(c, { X: 1.1, Z: 4.8, dir: -1, smile: 1 }, x.t), q2 = RUS.stepsister(c, { X: 1.85, Z: 5.3, dir: -1, which: 1, smile: 0.8 }, x.t); faceOf(q1); faceOf(q2);
   faceOf(m); faceOf(v);
-  return s.back + m.svg + q1.svg + s.front + v.svg; });
+  return s.back + doorSvg(c) + m.svg + q1.svg + q2.svg + s.front + v.svg + broomAt(v, 0.1); });
 // 7 L07 far in the black forest: the skull fence, tiny, waiting; 8 L08 Vasilisa alone on the path opens her hands (the doll); 9 L09 the doll speaks
 shot("7", "L07", AT("L07"), (u, x) => {
-  RUS.mood("forest"); const c = { x: 0.3, y: 1.3, z: lerp(-9, -7.6, clamp(u / x.dur)), h0: 1150 }, s = RUS.yard(c, x.t, { eyes: 1, hut: false, moon: [760, 330, 150] }); skullsOf(s, 0.6);
+  RUS.mood("forest"); const c = { x: 0.3, y: 1.3, z: lerp(3.4, 4.6, clamp(u / x.dur)), h0: 1150 }, s = RUS.yard(c, x.t, { eyes: 1, hut: false, moon: [760, 330, 150], skullK: 4.2 }); skullsOf(s, 0.9);
   return s.back + s.fence + s.gate + s.front; });
+// grass tufts on the path around the girl: back row behind her, front row over her feet
+const grass = (v, front) => { if (!v.p) return ""; const k = v.k, y0 = v.p.y; let g = "";
+  for (let i = 0; i < 22; i++) { const gx = v.p.x + (i - 10.5) * 15 * k + Math.sin(i * 7.3) * 6 * k, h = (front ? 12 : 22 + (i % 4) * 5) * k, w = 4 * k, lean = Math.sin(i * 3.1) * 5 * k, yy = y0 + (front ? 5 : -2) * k + Math.sin(i * 5.1) * 3 * k;
+    g += `<path d="M${n(gx - w)},${n(yy)} Q${n(gx + lean * 0.4)},${n(yy - h * 0.6)} ${n(gx + lean)},${n(yy - h)} Q${n(gx + w * 0.4)},${n(yy - h * 0.5)} ${n(gx + w)},${n(yy)} Z" fill="${(i + (front ? 1 : 0)) % 3 ? "#2c4a22" : "#3a5e2a"}" stroke="#0a1408" stroke-width="${n(1.2 * k)}"/>`; }
+  return g; };
+const DK = 1.8;
 const vasClose = (c, x, o = {}) => RUS.vasilisa(c, { X: -0.1, Z: 2.2, dir: 1, shock: 0.1, worry: 0.6, hold: 1, blink: bl(x.t), ...o }, x.t);
 shot("8", "L08", AT("L08"), (u, x) => {
   RUS.mood("forest"); const c = { x: -0.1, y: 1.15, z: lerp(0.4, 0.9, clamp(u / x.dur)), h0: 1080 }, f = RUS.forest(c, x.t, { fog: 1.4 });
   const v = vasClose(c, x, { talk: 0 }); faceOf(v);
-  return f.back + v.svg + RUS.doll(v.hand.x, v.hand.y, v.k * 1.2, { eyes: ease(clamp((u - 1.6) / 1.2)) }) + RUS.eyeLight(v.hand.x, v.hand.y - 25 * v.k, 260, ease(clamp((u - 1.6) / 1.5)), 9) + f.front; });
+  const rv = ease(clamp((u - 0.5) / 0.8)); return f.back + grass(v, false) + v.svg + (rv > 0.02 ? RUS.doll(v.hand.x, v.hand.y, v.k * DK * rv, { eyes: ease(clamp((u - 1.6) / 1.2)) }) + RUS.eyeLight(v.hand.x, v.hand.y - 25 * v.k * DK * rv, 260, ease(clamp((u - 1.6) / 1.5)), 9) : "") + grass(v, true) + f.front; });
 shot("9", "L09", () => LN("L09").at - 0.05, (u, x) => {
   RUS.mood("forest"); const c = { x: -0.1, y: 1.15, z: lerp(0.9, 1.15, clamp(u / x.dur)), h0: 1080 }, f = RUS.forest(c, x.t, { fog: 1.4 });
   const v = vasClose(c, x, { talk: 0, worry: 0.3 }); faceOf(v);
-  const hk = v.k * 2.3, dl = RUS.doll(v.hand.x, v.hand.y, hk, { talk: TALK(x, "D"), eyes: 1 }); keep(v.hand.x, v.hand.y - 14 * hk, 7 * hk);
-  return f.back + v.svg + dl + RUS.eyeLight(v.hand.x, v.hand.y - 15 * hk, 380, 1, 9) + f.front; });
+  const hk = v.k * DK, dl = RUS.doll(v.hand.x, v.hand.y, hk, { talk: TALK(x, "D"), eyes: 1 }); keep(v.hand.x, v.hand.y - 14 * hk, 7 * hk);
+  return f.back + grass(v, false) + v.svg + dl + RUS.eyeLight(v.hand.x, v.hand.y - 15 * hk, 380, 1, 9) + grass(v, true) + f.front; });
 
 // 8-10 L09 the three riders (white = morning, red = the sun, black = night), each against its own light
 const riderPass = (u, d, col, o = {}) => ({ X: lerp(-2.4, 2.4, ease(clamp(u / d, 0, 1), "linear") * 0.9 + 0.05) * (o.dir ?? 1), Y: 0, Z: o.Z ?? 5.0, dir: o.dir ?? 1, size: o.size ?? 1.45, col });
 const wcam = F.cam.wide;
 // 11-12 L10 the skulls light up one by one; the bolts are hands; the lock a mouth
 shot("10", "L10", () => LN("L10").at - 0.05, (u, x) => {
-  RUS.mood("yaga"); const c = { x: 0.3, y: 1.7, z: lerp(0.6, 1.6, clamp(u / x.dur)), h0: 1350 }, s = RUS.yard(c, x.t, { eyes: clamp((u - 0.3) / 2.3), flick: 1, turn: ease(clamp((u - 0.3) / (x.dur - 0.6))), walk: 0.6, step: u * 0.5, window: 0.6 }); skullsOf(s, 0.9);
-  const v = RUS.vasilisa(c, { X: -0.3, Z: 6.2, dir: 1, worry: 0.6, walk: 0.3, blink: bl(x.t) }, x.t); faceOf(v);
+  RUS.mood("yaga"); const c = { x: 0.3, y: 1.7, z: lerp(0.6, 1.6, clamp(u / x.dur)), h0: 1350 }, s = RUS.yard(c, x.t, { eyes: clamp((u - 0.3) / 2.3), flick: 1, turn: ease(clamp((u - 0.3) / (x.dur - 0.6))), walk: 0.6 * (1 - ease(clamp((u - x.dur + 0.9) / 0.6))), step: u * 0.5, window: 0.6 }); skullsOf(s, 0.9);
+  const v = RUS.vasilisa(c, { X: -0.6, Z: 4.5, dir: 1, back: 1, worry: 0.6, walk: 0.3, look: 0.5, blink: bl(x.t) }, x.t); faceOf(v);
   return s.back + s.fence + s.gate + v.svg + s.front; });
 // 13 L11 Baba Yaga lands in her mortar in the yard (13a), then the close face (13b)
 shot("13a", "L11", () => LN("L11").at - 0.12, (u, x) => {
-  RUS.mood("yaga"); const c = { x: 0.2, y: 1.5, z: 3.0, h0: 1350 }, land = ease(clamp(u / 1.5)), s = RUS.yard(c, x.t, { eyes: 1, turn: 1, walk: 0, window: 0.6 });
-  const y = RUS.yaga(c, { X: 0.4, Y: lerp(2.6, 0, land), Z: lerp(8.2, 7.0, land), mortar: 1, size: 1.2, dir: -1, grin: 0.8, glint: 1, talk: 0 }, x.t); faceOf(y);
-  return s.back + s.fence + s.gate + y.svg + s.front; });
+  RUS.mood("yaga"); const c = { x: 0.2, y: 1.5, z: 3.0, h0: 1350 }, land = ease(clamp(u / 0.75)), bo = u > 0.75 ? Math.max(0, 1 - (u - 0.75) / 0.4) * Math.abs(Math.sin((u - 0.75) * 16)) * 0.18 : 0, s = RUS.yard(c, x.t, { eyes: 1, turn: 1, walk: 0, window: 0.6 });
+  const y = RUS.yaga(c, { X: 0.4, Y: lerp(2.6, 0, land) + bo, Z: lerp(8.2, 7.0, land), mortar: 1, broom: 1, size: 1.2, dir: -1, grin: 0.8, glint: 1, talk: 0 }, x.t); faceOf(y);
+  const dust = u > 0.7 ? clamp(1 - (u - 0.7) / 0.6) : 0, gp = P(c, 0.4, 0, 7.0), dk = dust > 0.02 ? [-1, 1].map((g) => `<ellipse cx="${n(gp.x + g * (50 + 130 * (1 - dust)))}" cy="${n(gp.y)}" rx="${n(40 + 60 * (1 - dust))}" ry="${n(14 + 12 * (1 - dust))}" fill="#8a8a7a" opacity="${n(0.4 * dust)}"/>`).join("") : "";
+  return s.back + s.fence + s.gate + dk + y.svg + s.front; });
 shot("13b", "L11", () => WD("L11", "or") - 0.15, (u, x) => {
   RUS.mood("yaga"); const c = { x: 0.4, y: 1.5, z: lerp(2.2, 2.0, clamp(u / x.dur)), h0: 1150 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.6 });
-  const y = RUS.yaga(c, { X: -0.1, Z: 3.7, dir: 1, grin: 1, glint: 1, lean: 0.6, reach: 0.7, look: -0.4, talk: TALK(x, "Y") }, x.t); faceOf(y);
+  const y = RUS.yaga(c, { X: 0.75, Z: 3.7, dir: -1, grin: 1, glint: 1, lean: 0.6, reach: 0.7, look: 0.4, talk: TALK(x, "Y") }, x.t); faceOf(y);
   return s.back + y.svg; });
 
 // 14 L12 Baba Yaga's house, Vasilisa asleep, the doll sifting oats by the candle
 const sleepScene = (c, x, o = {}) => {
   RUS.mood("yaga", "inside", 0.5); const s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7, candle: 1, window: 0.4 });
-  const v = RUS.vasilisa(c, { X: -0.75, Z: 3.9, dir: 1, sit: 1, worry: 0, blink: 1, nod: 8, hold: 0 }, x.t); faceOf(v);
-  const tb = s.table, k = tb.k ?? 1;
-  return { s, v, tb }; };
+  const v = RUS.vasilisa(c, { X: -0.55, Z: 5.35, dir: 1, sit: 1, worry: 0, blink: 1, nod: 8, hold: 0 }, x.t); faceOf(v);
+  return { s, v }; };
+// the unsorted workload: sacks and heaps of grain on the floor (same layout in every shot of the night work)
+const workload = (c) => RUS.heap(c, { X: -1.2, Z: 4.7, a: 1.6 }) + RUS.heap(c, { X: -0.4, Z: 4.2, a: 1.3, kind: "poppy" }) + RUS.sack(c, { X: 1.0, Z: 5.2, fill: 1 }) + RUS.sack(c, { X: 1.45, Z: 5.0, fill: 0.9 }) + RUS.sack(c, { X: 1.85, Z: 5.3, fill: 1, kind: "poppy" });
+const bowlGrain = (tp, kk, t, a = 1) => { let g = `<ellipse cx="${n(tp.x + 34 * kk)}" cy="${n(tp.y + 4 * kk)}" rx="${n(15 * kk)}" ry="${n(4 * kk)}" fill="#7a5634" stroke="#1a1208" stroke-width="${n(0.8 * kk)}"/><path d="M${n(tp.x + 19 * kk)},${n(tp.y + 4 * kk)} Q${n(tp.x + 34 * kk)},${n(tp.y + 24 * kk)} ${n(tp.x + 49 * kk)},${n(tp.y + 4 * kk)} Z" fill="#9a7444" stroke="#1a1208" stroke-width="${n(0.8 * kk)}"/><ellipse cx="${n(tp.x + 34 * kk)}" cy="${n(tp.y + 3 * kk)}" rx="${n(12 * kk)}" ry="${n(2.8 * kk)}" fill="#d8b868"/>`;
+  for (let i = 0; i < 9; i++) { const ph = (t * 2.2 + i * 0.37) % 1; g += `<circle cx="${n(tp.x + (4 + (i % 3) * 5 - 5) * kk + 14 * kk * ph)}" cy="${n(tp.y - 26 * kk + ph * 28 * kk)}" r="${n(1.3 * kk)}" fill="#e6c878" opacity="${n(a * (1 - ph * 0.3))}"/>`; }
+  return g; };
 shot("14a", "L12", AT("L12"), (u, x) => {
-  const c = { x: -0.2, y: 1.25, z: lerp(1.2, 1.7, clamp(u / x.dur)), h0: 1100 }, { s, v, tb } = sleepScene(c, x), tp = P(c, R.table.X, R.table.h, R.table.Z), kk = tp.s / 100;
-  return s.back + v.svg + s.front + RUS.doll(tp.x - 30 * kk, tp.y, kk * 1.5, { eyes: 0.8 }) + RUS.sack(c, { X: R.table.X + 0.5, Z: R.table.Z - 0.2, fill: 0.7 }); });
+  const c = { x: 0.0, y: 1.3, z: lerp(0.8, 1.2, clamp(u / x.dur)), h0: 1100 }, { s, v } = sleepScene(c, x), tp = P(c, R.table.X, R.table.h, R.table.Z), kk = tp.s / 100;
+  return s.back + workload(c) + v.svg + s.front + RUS.doll(tp.x - 30 * kk, tp.y, kk * 1.5, { eyes: 0.8 }); });
 shot("14b", "L12", () => WD("L12", "doll") - 0.15, (u, x) => {
-  RUS.mood("yaga", "inside", 0.5); const c = { x: 0.5, y: 1.25, z: lerp(2.0, 2.5, clamp(u / x.dur)), h0: 1000 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7, candle: 1, window: 0.4 });
-  const tp = P(c, R.table.X, R.table.h, R.table.Z - 0.1), kk = tp.s / 100, sh = Math.sin(x.t * 9);
+  RUS.mood("yaga", "inside", 0.5); const c = { x: 0.2, y: 1.3, z: lerp(1.2, 1.6, clamp(u / x.dur)), h0: 1050 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7, candle: 1, window: 0.4 });
+  const tp = P(c, R.table.X, R.table.h, R.table.Z - 0.1), kk = tp.s / 100, sh = Math.sin(x.t * 9), v = RUS.vasilisa(c, { X: -0.55, Z: 5.35, dir: 1, sit: 1, worry: 0, blink: 1, nod: 8, hold: 0 }, x.t); faceOf(v);
+  const dl = RUS.doll(tp.x - 22 * kk, tp.y - 2 * kk, kk * 1.9, { talk: 0, eyes: 1 });
   const sieve = `<g transform="translate(${n(tp.x - 8 * kk + sh * 3 * kk)},${n(tp.y - 26 * kk)}) rotate(${n(sh * 4)}) scale(${n(kk)})"><ellipse rx="16" ry="4" fill="#7a5634" stroke="#1a1208" stroke-width="0.8"/><ellipse rx="13" ry="2.6" fill="#d8b868"/></g>`;
   keep(tp.x, tp.y - 40 * kk, 40 * kk);
-  return s.back + RUS.sack(c, { X: R.table.X + 0.45, Z: R.table.Z - 0.1, fill: 0.6 }) + RUS.heap(c, { X: R.table.X - 0.1, Z: R.table.Z - 0.1, a: 0.5 }) + RUS.doll(tp.x - 22 * kk, tp.y - 2 * kk, kk * 1.9, { talk: 0, eyes: 1 }) + sieve + s.front; });
+  return s.back + workload(c) + v.svg + s.front + dl + bowlGrain(tp, kk, x.t) + sieve; });
 // 15 L13 Baba Yaga by the stove, clapping her bony hands, calling into the dark
 shot("15", "L13", AT("L13"), (u, x) => {
-  RUS.mood("yaga"); const c = { x: -0.5, y: 1.55, z: lerp(1.6, 1.9, clamp(u / x.dur)), h0: 1150 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 1, window: 0.6 }), tc = WD("L13", "take") - x.s.at - 0.05, cl = clamp(1 - Math.abs(u - tc) / 0.12) * 0.0 + (clamp((u - tc + 0.25) / 0.2) * (1 - clamp((u - tc) / 0.12)));
-  const y = RUS.yaga(c, { X: -0.55, Z: 3.7, dir: 1, grin: 0.6, glint: 1, lean: 0.4, clap: cl, look: 0.4, talk: TALK(x, "Y") }, x.t); faceOf(y);
-  return s.back + y.svg; });
+  RUS.mood("yaga"); const c = { x: -0.5, y: 1.55, z: lerp(1.6, 1.9, clamp(u / x.dur)), h0: 1150 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 1, window: 0.6 }), tc = WD("L13", "take") - x.s.at - 0.05, cw = ease(clamp((u - tc + 0.7) / 0.45)) * (1 - ease(clamp((u - tc - 0.05) / 0.35))), cl = ease(clamp((u - tc + 0.12) / 0.12)) * (1 - ease(clamp((u - tc - 0.05) / 0.35)));
+  const y = RUS.yaga(c, { X: -0.55, Z: 3.7, dir: 1, grin: 0.6, glint: 1, lean: 0.4, clap: cl, clapWind: cw * (1 - cl), look: 0.4, talk: TALK(x, "Y") }, x.t); faceOf(y);
+  const yp = y.p || { x: 540, y: 1500 }, shadow = `<g transform="translate(${n(yp.x + 190)},${n(yp.y - 140)}) scale(1.45) translate(${-n(yp.x)},${-n(yp.y)})" style="filter:brightness(0)" opacity="0.32">${y.svg}</g>`;
+  return s.back + shadow + y.svg; });
 
 // 16 L14 the three pairs of hands slide out of the dark corner, take the oat sack and carry it off, lower-left to upper-right; Vasilisa frozen at the stove
 const HANDS_C = { x: 0.2, y: 1.35, z: 0.9, h0: 1150 };
@@ -186,25 +208,27 @@ const handsScene = (c, x, hs, o = {}) => {
   RUS.mood("yaga"); const s = RUS.izba(c, x.t, { yaga: 1, stove: 0.8, window: 0.6 }), v = RUS.vasilisa(c, { X: -0.75, Z: 3.6, dir: 1, shock: 0.7, hold: 1, blink: bl(x.t) }, x.t); faceOf(v);
   return s.back + (o.floor || "") + s.front + v.svg + RUS.doll(v.hand.x, v.hand.y, v.k * 1.2, { talk: 0.1, eyes: 0.5 }) + hs; };
 shot("16", "L14", () => LN("L14").at - 0.1, (u, x) => {
-  const c = HANDS_C, pick = 1.15, carry = clamp((u - pick) / 1.6), aIn = (i) => ease(clamp((u - 0.1 - i * 0.18) / 0.7));
-  const from = [[1.7, 0.55, 4.9], [1.35, 0.5, 4.5], [1.0, 0.45, 4.1]], at = [[1.45, 0.4, 4.6], [0.95, 0.4, 3.6], [0.45, 0.4, 2.6]], out = [[-0.6, 1.9, 2.4], [-0.9, 1.75, 2.2], [-1.2, 1.6, 2.0]];
-  let hs = "", sackLeft = "";
-  const pre = u < pick + 0.02;
-  if (pre) sackLeft = RUS.sack(c, { X: 0.95, Z: 4.0, fill: 1 });
+  const c = HANDS_C, pick = 1.15, aIn = (i) => ease(clamp((u - 0.1 - i * 0.18) / 0.7));
+  // three oat sacks stand on the floor from the first frame; each pair reaches one, grips it from both sides and lifts it away
+  const from = [[1.7, 0.5, 4.9], [1.35, 0.45, 4.5], [1.0, 0.4, 4.1]], at = [[1.45, 0.24, 4.6], [0.95, 0.24, 3.6], [0.45, 0.24, 2.6]], out = [[-0.6, 1.9, 2.4], [-0.9, 1.75, 2.2], [-1.2, 1.6, 2.0]];
+  let hs = "";
   for (let i = 0; i < 3; i++) {
-    let X, Yh, Z; const a = aIn(i);
-    if (u < pick) { const s2 = ease(clamp((u - i * 0.1) / pick)); X = lerp(from[i][0], at[i][0], s2); Yh = lerp(from[i][1], at[i][1], s2); Z = lerp(from[i][2], at[i][2], s2); }
-    else { const s3 = ease(clamp((u - pick - i * 0.15) / 1.5)); X = lerp(at[i][0], 2.1 + i * 0.0, s3); Yh = lerp(at[i][1], 2.0 + i * 0.35, s3); Z = lerp(at[i][2], 5.6 + i * 0.6, s3); }
-    hs += RUS.hands(c, { X, Y: Yh, Z, carry: u > pick ? "oats" : null, ph: 0.2 * i + x.t * 0.6, a, size: 1.5 }, x.t);
+    let X, Yh, Z; const a = aIn(i), pi = pick + i * 0.15;
+    if (u < pi) { const s2 = ease(clamp((u - i * 0.1) / pi)); X = lerp(from[i][0], at[i][0], s2); Yh = lerp(from[i][1], at[i][1], s2); Z = lerp(from[i][2], at[i][2], s2); }
+    else { const s3 = ease(clamp((u - pi) / 1.5)); X = lerp(at[i][0], 2.1, s3); Yh = lerp(at[i][1], 2.0 + i * 0.35, s3); Z = lerp(at[i][2], 5.6 + i * 0.6, s3); }
+    hs += RUS.sack(c, { X, Y: Math.max(0, Yh - 0.24), Z, fill: 1 }) + RUS.hands(c, { X, Y: Yh, Z, gap: 17, ph: 0.2 * i + x.t * 0.3, a, size: 1.5 }, x.t);
     handFace({ x: P(c, X, Yh, Z).x, y: P(c, X, Yh, Z).y }, 80);
   }
-  return handsScene(c, x, hs, { floor: sackLeft }); });
+  return handsScene(c, x, hs); });
 // 17 L15 next night, poppy seed: the hands pass closer, one brushes past Vasilisa's shoulder
 shot("17", "L15", () => LN("L15").at - 0.1, (u, x) => {
-  const c = { x: 0.1, y: 1.3, z: lerp(0.95, 1.25, clamp(u / x.dur)), h0: 1150 };
+  const c = { x: 0.1, y: 1.3, z: lerp(0.95, 1.25, clamp(u / x.dur)), h0: 1150 }, v0 = RUS.vasilisa(c, { X: -0.75, Z: 3.6, dir: 1, shock: 0.4, hold: 1 }, x.t);
   let hs = "";
-  for (let i = 0; i < 3; i++) { const s3 = clamp((u - i * 0.25) / 2.2), e = ease(s3); const X = lerp(2.2, -1.4, e), Yh = lerp(1.1 + i * 0.1, 1.35 + i * 0.15, e), Z = lerp(4.2 - i * 0.55, 3.1 - i * 0.4, e);
-    hs += RUS.hands(c, { X, Y: Yh, Z, carry: "poppy", ph: 0.15 * i + x.t * 0.6, a: 1, size: 1.5 }, x.t); const p = P(c, X, Yh, Z); handFace(p, 90); }
+  // later night, poppy sacks carried low and clear of her face; the lead pair lifts one hand to her shoulder, cuff touches her sleeve, then goes on
+  for (let i = 0; i < 3; i++) { const s3 = clamp((u - i * 0.25) / 2.0), e = ease(s3);
+    let X = lerp(2.2, -1.5, e), Yh = lerp(0.75 + i * 0.1, 0.8 + i * 0.1, e), Z = lerp(4.4 - i * 0.55, 3.4 - i * 0.4, e), carry = "poppy", gap;
+    if (i === 0) { const tch = ease(clamp((u - 0.9) / 0.35)) * (1 - ease(clamp((u - 1.5) / 0.3))); X = lerp(X, -0.52, tch); Yh = lerp(Yh, 1.18, tch); Z = lerp(Z, 3.5, tch); carry = tch > 0.2 ? null : "poppy"; gap = 8; }
+    hs += RUS.hands(c, { X, Y: Yh, Z, carry, gap, ph: 0.15 * i + x.t * 0.6, a: 1, size: 1.5 }, x.t); const p = P(c, X, Yh, Z); handFace(p, 70); }
   return handsScene(c, x, hs); });
 
 // 18 L16 L17 L18 the table: Baba Yaga "Ask me something", Vasilisa "Who were the riders?", the riders flash by, "What else?"
@@ -212,21 +236,24 @@ const tableScene = (c, x, yo = {}, vo = {}) => {
   RUS.mood("yaga"); const s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7, candle: 1, window: 0.6 });
   const y = RUS.yaga(c, { X: -0.6, Z: 4.5, dir: 1, grin: 0.5, glint: 0.6, look: 0.3, talk: TALK(x, "Y"), ...yo }, x.t), v = RUS.vasilisa(c, { X: 1.5, Z: 3.6, dir: -1, worry: 0.5, blink: bl(x.t), talk: TALK(x, "V"), ...vo }, x.t); faceOf(y); faceOf(v);
   return { s, y, v }; };
+// the table layout is the same in every table shot: the candle, the glowing skull beside it, Baba Yaga left, Vasilisa right
+const tableSkull = (s) => { const cd = s.candle, k = cd.k; keep(cd.x + 62 * k, cd.y + 4 * k, 26 * k); return RUS.skull(cd.x + 62 * k, cd.y + 6 * k, k * 1.25, { eyes: 0.8, glow: 1 }) + RUS.eyeLight(cd.x + 62 * k, cd.y - 8 * k, 260, 0.6); };
+const dollPocket = (v) => v.p ? RUS.doll(v.p.x + 17 * v.k, v.p.y - 74 * v.k, v.k * 0.75, { eyes: 1 }) : "";
 shot("18a", "L16", () => LN("L16").at - 0.1, (u, x) => {
-  const c = { x: 0.3, y: 1.5, z: lerp(2.0, 2.3, clamp(u / x.dur)), h0: 1100 }, { s, y, v } = tableScene(c, x, { lean: 0.7, grin: 0.7, X: -0.3, Z: 4.2 }, { X: 1.9, Z: 3.9 });
-  return s.back + y.svg + s.front + v.svg; });
+  const c = { x: 0.35, y: 1.45, z: lerp(0.3, 0.6, clamp(u / x.dur)), h0: 1100 }, { s, y, v } = tableScene(c, x, { lean: 0.7, grin: 0.7, X: -0.75, Z: 4.2 }, { X: 1.45, Z: 3.7 });
+  return s.back + y.svg + s.front + tableSkull(s) + v.svg + dollPocket(v); });
 const rid = (col, mo, opt, dir, d0) => (u, x) => { RUS.mood(mo); const f = RUS.forest(wcam, x.t, opt); return f.back + RUS.rider(wcam, { ...riderPass(u, 1.4, col, { dir, Z: 5.5, size: 1.6 }), glow: 1, ph: x.t * 2.4 }, x.t) + f.front; };
 // 19 L19 "She looked at the hands. And said nothing." her eyes slide to the dark corner, the hands rest, waiting
 const lookV = (c, x, look, o = {}) => RUS.vasilisa(c, { X: 0.55, Z: 2.5, dir: 1, worry: 0.5, look, blink: bl(x.t), ...o }, x.t);
 shot("19a", "L19", AT("L19"), (u, x) => {
-  RUS.mood("yaga"); const c = { x: 0.55, y: 1.2, z: lerp(0.9, 1.15, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.5, window: 0.6 }), v = lookV(c, x, lerp(0, -1, ease(clamp((u - 0.4) / 0.8)))); faceOf(v);
+  RUS.mood("yaga"); const c = { x: 0.55, y: 1.2, z: lerp(0.9, 1.15, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.5, window: 0.6 }), v = lookV(c, x, lerp(0, -1, ease(clamp((u - 0.05) / 0.4)))); faceOf(v);
   return s.back + s.front + v.svg; });
-const restHands = (c, x, a = 1, sz = 1.1) => [[-1.9, 1.0, 5.2, 0.1], [-1.25, 0.8, 4.6, 0.4], [-0.6, 0.6, 4.0, 0.7]].map(([X, Yh, Z, ph]) => { const p = P(c, X, Yh, Z); handFace(p, 90 * sz); return RUS.hands(c, { X, Y: Yh, Z, ph: ph + x.t * 0.05, a, size: sz }, x.t); }).join("");
-shot("19b", "L19", () => WD("L19", "hands") - 0.08, (u, x) => {
-  RUS.mood("yaga"); const c = { x: -0.9, y: 1.0, z: lerp(2.0, 2.4, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.8, window: 0.5 });
+const restHands = (c, x, a = 1, sz = 1.1) => [[-1.5, 1.2, 4.6, 0.1], [-0.95, 0.85, 4.0, 0.4], [-0.4, 0.55, 3.5, 0.7]].map(([X, Yh, Z, ph]) => { const p = P(c, X, Yh, Z); handFace(p, 90 * sz); return RUS.hands(c, { X, Y: Yh, Z, ph: ph + x.t * 0.05, a, size: sz }, x.t); }).join("");
+shot("19b", "L19", () => WD("L19", "hands") - 0.2, (u, x) => {
+  RUS.mood("yaga"); const c = { x: -0.8, y: 1.0, z: lerp(1.6, 1.9, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.8, window: 0.5 });
   return s.back + restHands(c, x, ease(clamp(u / 0.4)), 1.7) + s.front; });
-shot("19c", "L19", () => WD("L19", "and") - 0.05, (u, x) => {
-  RUS.mood("yaga"); const c = { x: 0.55, y: 1.2, z: lerp(1.15, 1.35, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.5, window: 0.6 }), v = lookV(c, x, -1, { worry: 0.8 }); faceOf(v);
+shot("19c", "L19", () => WD("L19", "and") + 0.2, (u, x) => {
+  RUS.mood("yaga"); const c = { x: 0.55, y: 1.2, z: lerp(1.15, 1.35, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.5, window: 0.6 }), v = lookV(c, x, -1 + ease(clamp((u - 0.3) / 0.4)), { worry: 0.8 - 0.4 * ease(clamp((u - 0.5) / 0.4)) }); faceOf(v);
   return s.back + s.front + v.svg; });
 // 20 L20 Baba Yaga's grin, iron teeth, eyes glinting
 shot("20", "L20", () => LN("L20").at - 0.05, (u, x) => {
@@ -235,12 +262,12 @@ shot("20", "L20", () => LN("L20").at - 0.05, (u, x) => {
   return s.back + y.svg + RUS.skull(160, 1700, 14, { eyes: 1, rot: 12 }) + RUS.eyeLight(160, 1650, 600, 1); });
 // 21 L21 L22 two-shot: Yaga suspicious, Vasilisa answers quietly
 shot("21a", "L21", () => LN("L21").at - 0.05, (u, x) => {
-  const c = { x: 0.55, y: 1.45, z: lerp(1.8, 2.1, clamp(u / x.dur)), h0: 1100 }, { s, y, v } = tableScene(c, x, { lean: 0.9, grin: 0.4, glint: 0.8, sniff: 0, X: -0.5, Z: 4.3, look: 0.6 }, { X: 1.6, Z: 3.5, worry: 0.7 });
-  return s.back + y.svg + s.front + v.svg; });
+  const c = { x: 0.35, y: 1.45, z: lerp(0.3, 0.6, clamp(u / x.dur)), h0: 1100 }, { s, y, v } = tableScene(c, x, { lean: 0.9, grin: 0.4, glint: 0.8, sniff: 0, X: -0.75, Z: 4.2, look: 0.6 }, { X: 1.45, Z: 3.7, worry: 0.7 });
+  return s.back + y.svg + s.front + tableSkull(s) + v.svg + dollPocket(v); });
 shot("21b", "L22", () => LN("L22").at - 0.05, (u, x) => {
   RUS.mood("yaga"); const c = { x: 1.0, y: 1.1, z: lerp(2.2, 2.6, clamp(u / x.dur)), h0: 1050 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7, candle: 1, window: 0.6 });
-  const v = RUS.vasilisa(c, { X: 1.0, Z: 4.0, dir: 1, worry: 0.2, smile: 0.3, blink: bl(x.t), talk: TALK(x, "V") }, x.t); faceOf(v);
-  return s.back + s.front + v.svg; });
+  const v = RUS.vasilisa(c, { X: 1.0, Z: 4.0, dir: -1, worry: 0.2, smile: 0.3, blink: bl(x.t), talk: TALK(x, "V") }, x.t); faceOf(v);
+  return s.back + s.front + tableSkull(s) + v.svg + dollPocket(v); });
 // 22 L23 Baba Yaga recoils, arms up, shrieks "Blessed? Out!"
 shot("22", "L23", () => LN("L23").at - 0.05, (u, x) => {
   RUS.mood("yaga"); const c = { x: 0.4, y: 1.5, z: lerp(2.5, 2.2, clamp(u / x.dur)), h0: 1150 }, s = RUS.izba(c, x.t, { yaga: 1, stove: 0.7 });
@@ -248,11 +275,15 @@ shot("22", "L23", () => LN("L23").at - 0.05, (u, x) => {
   return s.back + y.svg; });
 // 23 L24 at the gate at night Baba Yaga holds out a skull on a stick; Vasilisa takes it; (24) the walk home with the lantern
 shot("23", "L24", () => LN("L24").at - 0.05, (u, x) => {
-  RUS.mood("yaga"); const c = { x: 0.3, y: 1.45, z: 4.2, h0: 1250 }, s = RUS.yard(c, x.t, { eyes: 1, hut: false, open: 0.9 }); skullsOf(s, 1.3);
-  const y = RUS.yaga(c, { X: -0.3, Z: 8.2, dir: 1, give: ease(clamp(u / 0.9)), grin: 0.4, glint: 1, talk: 0 }, x.t), v = RUS.vasilisa(c, { X: 0.5, Z: 7.4, dir: -1, worry: 0.4, reachTo: y.hand ? { x: y.hand.x, y: y.hand.y } : null, blink: bl(x.t) }, x.t); faceOf(y); faceOf(v);
-  const lt = y.hand ? RUS.lantern(y.hand.x, y.hand.y, y.k, { eyes: 1, rot: 4 }) + RUS.eyeLight(y.hand.x, y.hand.y - 70 * y.k, 500, ease(clamp(u / 0.9))) : ""; if (y.hand) keep(y.hand.x, y.hand.y - 70 * y.k, 40 * y.k);
+  RUS.mood("yaga"); const c = { x: 0.15, y: 1.45, z: 5.2, h0: 1250 }, s = RUS.yard(c, x.t, { eyes: 1, hut: false, open: 0.9 }); skullsOf(s, 1.3);
+  // the lantern is held out between their two faces: offer (0-0.9), grasp (0.9-1.3), release; she takes it and Baba Yaga's arm draws back
+  const gv = ease(clamp((u - 0.85) / 0.5)), gv2 = ease(clamp((u - 1.35) / 0.5));
+  const y = RUS.yaga(c, { X: 0.5, Z: 8.2, dir: -1, give: ease(clamp(u / 0.8)) * (1 - gv2), grin: 0.4, glint: 1, talk: 0 }, x.t), v0 = RUS.vasilisa(c, { X: -0.4, Z: 7.6, dir: 1, worry: 0.4, blink: bl(x.t) }, x.t);
+  const v = RUS.vasilisa(c, { X: -0.4, Z: 7.6, dir: 1, worry: 0.4, blink: bl(x.t), reachTo: y.hand ? { x: lerp(y.hand.x - 120 * v0.k, y.hand.x, ease(clamp((u - 0.4) / 0.6))), y: y.hand.y } : null }, x.t); faceOf(y); faceOf(v);
+  const hx = v.hand && y.hand ? lerp(y.hand.x, v.hand.x, gv) : (y.hand?.x ?? 0), hy = v.hand && y.hand ? lerp(y.hand.y, v.hand.y, gv) : (y.hand?.y ?? 0), kk = lerp(y.k, v.k, gv);
+  const lt = y.hand ? RUS.lantern(hx, hy, kk, { eyes: 1, rot: 4 }) + RUS.eyeLight(hx, hy - 70 * kk, 500, ease(clamp(u / 0.9))) : ""; if (y.hand) keep(hx, hy - 70 * kk, 40 * kk);
   return s.back + s.fence + y.svg + v.svg + lt + s.front; });
-const walk = (u, x, o = {}) => {
+const walk = (u, x, o = {}) => {   // the lantern hangs from the same wrist as in the hand-over: near hand, hold 1, rot 4 -> 6
   RUS.mood("forest"); const c = F.cam.low, f = RUS.forest(c, x.t, { fog: 1.5 }), v = RUS.vasilisa(c, { X: -0.4, Z: 5.2, dir: 1, hold: 1, worry: 0.6, walk: 0.3 + 0.0 * u, blink: bl(x.t) }, x.t); faceOf(v);
   const lx = v.hand.x, ly = v.hand.y; keep(lx + 22 * v.k, ly - 90 * v.k, 70 * v.k);
   return f.back + v.svg + RUS.lantern(lx, ly, v.k, { eyes: 1, rot: 6 + (o.rot || 0) }) + RUS.eyeLight(lx, ly - 60 * v.k, 600, 1) + f.front; };
@@ -261,42 +292,59 @@ shot("24", "L24", () => WD("L24", "a") + 0.0, (u, x) => walk(u, x));
 // 25 L25 at the door: Vasilisa raises the lantern to throw it; the skull's jaw moves "Don't throw me away."
 shot("25", "L25", () => LN("L25").at - 0.1, (u, x) => {
   RUS.mood("dusk"); const c = F.cam.low, f = RUS.forest(c, x.t, { fog: 1.0, sun: [540, 700, 260] }), up = ease(clamp(u / 0.7)), v = RUS.vasilisa(c, { X: -0.6, Z: 6.4, dir: 1, hold: 1, worry: 0.8, shock: 0.3, blink: bl(x.t) }, x.t); faceOf(v);
-  const lx = v.hand.x, ly = v.hand.y, rot = lerp(6, 32, up), skx = lx + Math.sin(rot * Math.PI / 180) * 54 * v.k, sky = ly - Math.cos(rot * Math.PI / 180) * 54 * v.k;
+  const wnd = ease(clamp(u / 0.45)), swg = ease(clamp((u - 0.45) / 0.35)), lw = ease(clamp((u - x.dur + 0.9) / 0.6)), lx = v.hand.x, ly = v.hand.y, rot = u < 0.45 ? lerp(6, -26, wnd) : lerp(-26, 36, swg) * (1 - lw) + 12 * lw, skx = lx + Math.sin(rot * Math.PI / 180) * 54 * v.k, sky = ly - Math.cos(rot * Math.PI / 180) * 54 * v.k;
   const tk = TALK(x, "K"); keep(skx, sky, 40 * v.k);
-  const house = `<rect x="700" y="640" width="500" height="900" fill="#3a2418" stroke="#120c08" stroke-width="5"/>${Array.from({ length: 12 }, (_, i) => `<path d="M700,${700 + i * 70} L1200,${700 + i * 70}" stroke="#241408" stroke-width="6"/>`).join("")}<rect x="800" y="860" width="160" height="200" fill="#ffc870" stroke="#120c08" stroke-width="7"/><path d="M880,860 V1060 M800,960 H960" stroke="#5a3a1c" stroke-width="7"/><ellipse cx="880" cy="960" rx="260" ry="300" fill="#ff9a4a" opacity="0.18" style="mix-blend-mode:screen"/>`;
-  return f.back + house + v.svg + RUS.lantern(lx, ly, v.k, { eyes: 1, rot }) + RUS.skull(skx, sky, v.k, { eyes: 1, jaw: tk, rot, glow: 1.4 }) + RUS.eyeLight(skx, sky, 520, 1) + f.front; });
+  const house = `<rect x="700" y="640" width="500" height="900" fill="#3a2418" stroke="#120c08" stroke-width="5"/>${Array.from({ length: 12 }, (_, i) => `<path d="M700,${700 + i * 70} L1200,${700 + i * 70}" stroke="#241408" stroke-width="6"/>`).join("")}<rect x="800" y="860" width="160" height="200" fill="#1c2230" stroke="#120c08" stroke-width="7"/><path d="M880,860 V1060 M800,960 H960" stroke="#5a3a1c" stroke-width="7"/>`;
+  return f.back + house + v.svg + RUS.lantern(lx, ly, v.k, { eyes: 1, rot }) + RUS.skull(skx, sky, v.k, { eyes: 1, jaw: Math.min(1, tk * 1.7 + (tk > 0.05 ? 0.2 : 0)), rot, glow: 1.4 }) + RUS.eyeLight(skx, sky, 520, 1) + f.front; });
 
-// 26 L26 inside, dark: the skull on the table; its eye light sweeps over the stepmother and sisters backing into the corners
-const SWEEP = (t) => { const a = WD("L26", "found"), b = LN("L26").end; return clamp((t - a) / (b - a)); };
-const family = (c, x, sk) => {
-  const sp = SWEEP(x.t), lit = (k) => 1 - clamp(Math.abs(sp * 3 - k) / 0.9);
-  const m = RUS.stepmother(c, { X: lerp(-0.6, -1.6, ease(clamp(sp * 3))), Z: 4.7, dir: 1, shock: 0.6 + 0.4 * lit(0), sus: 0, scarf: 1 }, x.t), s1 = RUS.stepsister(c, { X: lerp(0.8, 1.2, ease(clamp(sp * 3 - 0.5))), Z: 5.0, dir: -1, shock: 0.7 + 0.3 * lit(1) }, x.t), s2 = RUS.stepsister(c, { X: 0.15, Z: 5.6, dir: -1, which: 1, shock: 0.7 + 0.3 * lit(2) }, x.t);
-  faceOf(m); faceOf(s1); faceOf(s2); return { m, s1, s2, lit }; };
+// 26 L26 inside, dark: the skull settles on the table; two rays leave its sockets and seek the stepmother (plum), the teal sister and the mustard sister, one after the other;
+// each one reacts after the ray lands. One layout (FAM) for 26a, 26b and the ash heaps of 27.
+const FAM = { m: [-0.55, 4.9], s2: [-0.3, 4.3], s1: [1.3, 5.1] };
+const SW0 = () => LN("L26").at + 0.85, SW1 = () => LN("L26").end - 0.2;
+const sweepPos = (t) => clamp((t - SW0()) / (SW1() - SW0())) * 3;   // 0..3: the ray is on person k during [k, k+1)
+const litK = (pos, k) => ease(clamp((pos - k - 0.45) / 0.3));        // 1 after the ray has landed on person k
+const famScene = (c, x, o = {}) => {
+  const pos = sweepPos(x.t), l0 = litK(pos, 0), l1 = litK(pos, 1), l2 = litK(pos, 2);
+  const m = RUS.stepmother(c, { X: FAM.m[0] - 0.12 * l0, Z: FAM.m[1], dir: 1, shock: 0.5 + 0.5 * l0, sus: 0, scarf: 1, lean: -6 * l0 }, x.t), s2 = RUS.stepsister(c, { X: FAM.s2[0], Z: FAM.s2[1], dir: -1, which: 1, shock: 0.5 + 0.5 * l1 }, x.t), s1 = RUS.stepsister(c, { X: FAM.s1[0] + 0.12 * l2, Z: FAM.s1[1], dir: -1, shock: 0.5 + 0.5 * l2, lean: 6 * l2 }, x.t);
+  faceOf(m); faceOf(s1); faceOf(s2);
+  const tp = P(c, R.table.X, R.table.h, R.table.Z), kk = tp.s / 100, drop = o.drop ? (1 - ease(clamp((x.t - LN("L26").at + 0.05) / 0.45))) * -90 * kk + Math.max(0, 1 - (x.t - LN("L26").at - 0.4) / 0.25) * Math.abs(Math.sin((x.t - LN("L26").at - 0.4) * 22)) * -6 * kk * (x.t > LN("L26").at + 0.4 ? 1 : 0) : 0;
+  const sx = tp.x, sy = tp.y - 14 * kk + drop, tg = [m.face, s2.face, s1.face], k0 = Math.min(2, Math.floor(pos)), f = pos - k0, bl2 = k0 < 2 ? ease(clamp((f - 0.7) / 0.3)) : 0;
+  const ang = (q) => Math.atan2(q.y - sy, q.x - sx) * 180 / Math.PI, a0 = ang(tg[k0]), a1 = ang(tg[Math.min(2, k0 + 1)]), an = lerp(a0, a0 + ((a1 - a0 + 540) % 360 - 180), bl2), dd = lerp(Math.hypot(tg[k0].x - sx, tg[k0].y - sy), Math.hypot(tg[Math.min(2, k0 + 1)].x - sx, tg[Math.min(2, k0 + 1)].y - sy), bl2);
+  const on = pos > 0.02 && pos < 2.999 ? 1 : (pos >= 2.999 ? clamp(1 - (pos - 3) * 0 - 0) : 0), hit = tg[k0];
+  const sk = RUS.skull(sx, sy, kk * 1.5, { eyes: 1, glow: 1.4 }); keep(sx, sy, 14 * kk * 1.5);
+  const rays = on ? RUS.beams(sx, sy - 2 * kk, an, dd * 0.92, 1, 0.1) + RUS.beams(sx, sy - 2 * kk, an, dd * 0.92, 1, 0.045) : "";
+  const lands = on ? RUS.eyeLight(hit.x + (tg[Math.min(2, k0 + 1)].x - hit.x) * bl2, hit.y + (tg[Math.min(2, k0 + 1)].y - hit.y) * bl2 + 10, 260, 0.9, 13) : "";
+  return { m, s1, s2, sk, rays, lands, sx, sy }; };
 shot("26a", "L26", () => LN("L26").at - 0.05, (u, x) => {
-  RUS.mood("forest"); const c = { x: 0.5, y: 1.2, z: lerp(2.4, 2.8, clamp(u / x.dur)), h0: 1000 }, s = RUS.izba(c, x.t, { candle: 0, stove: 0, window: 0.2 }), tp = P(c, R.table.X, R.table.h, R.table.Z - 0.2), kk = tp.s / 100;
-  const sx = tp.x, sy = tp.y - 15 * kk, ang = lerp(200, 340, SWEEP(x.t)) % 360;
-  const sk = RUS.skull(sx, sy, kk * 1.8, { eyes: 1, glow: 1.5, look: Math.cos(ang * Math.PI / 180) }); keep(sx, sy, 14 * kk * 1.8);
-  return s.back + s.front + RUS.eyeLight(sx, sy, 700, 1) + sk + RUS.beams(sx, sy - 3 * kk, ang < 270 ? 190 : 350, 1200, 1); });
+  RUS.mood("inside", "forest", 0.6); const c = { x: 0.1, y: 1.35, z: lerp(0.9, 1.1, clamp(u / x.dur)), h0: 1050 }, s = RUS.izba(c, x.t, { candle: 0, lamp: 0, stove: 0, window: 0.2 }), f = famScene(c, x, { drop: 1 });
+  return s.back + f.m.svg + f.s2.svg + f.s1.svg + s.front + RUS.eyeLight(f.sx, f.sy, 600, 1) + f.rays + f.sk + f.lands; });
 shot("26b", "L26", () => WD("L26", "in") - 0.2, (u, x) => {
-  RUS.mood("inside", "forest", 0.55); const c = { x: 0.1, y: 1.4, z: lerp(1.4, 1.8, clamp(u / x.dur)), h0: 1050 }, s = RUS.izba(c, x.t, { candle: 0, stove: 0, window: 0.2 }), f = family(c, x, null), tp = P(c, R.table.X, R.table.h, R.table.Z), kk = tp.s / 100;
-  const sk = RUS.skull(tp.x, tp.y - 14 * kk, kk * 1.5, { eyes: 1, glow: 1.4 }); keep(tp.x, tp.y - 14 * kk, 14 * kk * 1.5);
-  const tgt = [f.m.p, f.s1.p, f.s2.p].filter(Boolean), pick = Math.min(2, Math.floor(clamp(SWEEP(x.t)) * 3)), q = tgt[pick] || tgt[0];
-  const ang = q ? Math.atan2(q.y - 200 - (tp.y - 14 * kk), q.x - tp.x) * 180 / Math.PI : 180;
-  return s.back + f.m.svg + f.s1.svg + f.s2.svg + s.front + RUS.eyeLight(tp.x, tp.y - 14 * kk, 600, 1) + RUS.beams(tp.x, tp.y - 14 * kk, ang, 1500, 1, 0.12) + sk + (q ? RUS.eyeLight(q.x, q.y - 200, 380, 0.9, 13) : ""); });
-// 27 L27 dawn, the same room: three ash heaps, the candle on the table, Vasilisa in the doorway
+  RUS.mood("inside", "forest", 0.6); const c = { x: 0.1, y: 1.35, z: lerp(1.1, 1.3, clamp(u / x.dur)), h0: 1050 }, s = RUS.izba(c, x.t, { candle: 0, lamp: 0, stove: 0, window: 0.2 }), f = famScene(c, x);
+  return s.back + f.m.svg + f.s2.svg + f.s1.svg + s.front + RUS.eyeLight(f.sx, f.sy, 600, 1) + f.rays + f.sk + f.lands; });
+// 27 L27 dawn, the same room: the candle is lit again, three separate smoking heaps where they stood, the skull kept on the table, Vasilisa in the doorway
 shot("27", "L27", AT("L27"), (u, x) => {
-  RUS.mood("dawn"); const c = { x: 0.4, y: 1.35, z: lerp(1.6, 2.0, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { candle: 1, cloth: 1, window: 0.9, stove: 0 });
-  const v = RUS.vasilisa(c, { X: -0.45, Z: 3.1, dir: 1, worry: 0.2, smile: 0.1, blink: bl(x.t) }, x.t); faceOf(v);
-  const big = (X, Z, seed) => { const p = P(c, X, 0, Z); return `<g transform="translate(${n(p.x)},${n(p.y)}) scale(1.9) translate(${-n(p.x)},${-n(p.y)})">${RUS.ash(c, { X, Z, seed }, x.t)}</g>`; };
-  return s.back + big(-0.2, 4.4, 1) + big(1.15, 4.6, 4) + big(1.9, 5.0, 8) + s.front + v.svg; });
+  RUS.mood("dawn"); const c = { x: 0.45, y: 1.4, z: lerp(0.6, 1.0, clamp(u / x.dur)), h0: 1100 }, s = RUS.izba(c, x.t, { candle: ease(clamp((u - 0.25) / 0.3)), lamp: 0.7, cloth: 1, window: 0.9, stove: 0 });
+  const v = RUS.vasilisa(c, { X: 2.3, Z: 5.7, dir: -1, worry: 0.2, smile: 0.1, blink: bl(x.t) }, x.t); faceOf(v);
+  const big = (X, Z, seed) => { const p = P(c, X, 0, Z); return `<g transform="translate(${n(p.x)},${n(p.y)}) scale(2.1) translate(${-n(p.x)},${-n(p.y)})">${RUS.ash(c, { X, Z, seed }, x.t)}</g>`; };
+  const tp = P(c, R.table.X, R.table.h, R.table.Z), kk = tp.s / 100, sk = RUS.skull(tp.x, tp.y - 14 * kk, kk * 1.5, { eyes: 0.15 });
+  return s.back + doorSvg(c, 1, "#e8c890") + big(FAM.m[0], FAM.m[1], 1) + big(FAM.s2[0], FAM.s2[1], 4) + big(FAM.s1[0], FAM.s1[1], 8) + s.front + sk + v.svg; });
 // 28 L28 TODAY: the narrator's kitchen in a power cut, one candle, dark city outside (the lights go out)
 shot("28", "L28", AT("L28"), (u, x) => {
   RUS.mood("modern"); const c = { ...K.cam.wide, z: lerp(0.6, 1.2, clamp(u / x.dur)) }, off = ease(clamp((u - 0.5) / 0.4)), s = RUS.kitchen(c, x.t, { candle: 1, city: 1 - off, fridge: 1 - off });
   return s.back + s.front + dark(0.35 * (1 - off) * 0); });
 // 29 L29 the counter: three pairs of hands at work; HARD CUT on "asking"
 shot("29", "L29", () => LN("L29").at - 0.05, (u, x) => {
-  RUS.mood("modern"); const c = { x: 0.1, y: 1.3, z: lerp(1.9, 2.4, clamp(u / x.dur)), h0: 1050 }, s = RUS.kitchen(c, x.t, { candle: 1, city: 0 });
-  const hs = [[0.55, 1.0, 4.5, 0.3, null, 1.5], [1.1, 1.0, 4.6, 0.6, null, 1.5], [-0.4, 0.95, 4.1, 0, "broom", 1.5]].map(([X, Yh, Z, ph, cr, sz]) => { handFace(P(c, X, Yh, Z), 80 * sz); return RUS.hands(c, { X, Y: Yh, Z, ph: ph + x.t * 0.5, carry: cr, size: sz }, x.t); }).join("");
+  // locked wide frame: sink (scrub a dish), plates (one lifted onto the stack), floor-level sweep with the hands on the handle
+  RUS.mood("modern"); const c = { x: 0.05, y: 1.35, z: 1.75, h0: 1050 }, s = RUS.kitchen(c, x.t, { candle: 1, city: 0 }), t = x.t;
+  const sc = Math.sin(t * 2 * Math.PI * 1.6) * 0.07, lift = ease(clamp((u % 1.6) / 1.0)) * (1 - ease(clamp(((u % 1.6) - 1.1) / 0.4)));
+  const A = [0.35 + sc, 1.0, 4.5], B = [1.05, 1.0 + 0.1 * lift, 4.6], C = [-0.55, 0.98, 4.1];
+  let hs = "";
+  const pA = P(c, ...A), kA = pA.s / 100;
+  hs += RUS.hands(c, { X: A[0], Y: A[1], Z: A[2], ph: t * 1.6, size: 1.4, gap: 10 }, t) + `<ellipse cx="${n(pA.x)}" cy="${n(pA.y + 8 * kA)}" rx="${n(24 * kA)}" ry="${n(6 * kA)}" fill="#eceae4" stroke="#14161c" stroke-width="${n(1 * kA)}"/>`;
+  const pB = P(c, ...B), kB = pB.s / 100;
+  hs += RUS.hands(c, { X: B[0], Y: B[1], Z: B[2], ph: t * 0.4, size: 1.4, gap: 14 }, t) + `<ellipse cx="${n(pB.x)}" cy="${n(pB.y + 6 * kB)}" rx="${n(22 * kB)}" ry="${n(5.5 * kB)}" fill="#eceae4" stroke="#14161c" stroke-width="${n(1 * kB)}"/>`;
+  hs += RUS.hands(c, { X: C[0], Y: C[1], Z: C[2], ph: t * 0.7, carry: "broom", size: 1.4 }, t);
+  for (const [p0, k0] of [[pA, kA], [pB, kB], [P(c, ...C), P(c, ...C).s / 100]]) handFace(p0, 90 * k0 / 0.7 * 0.7);
   return s.back + s.front + hs; });
 
 // ---------------------------------------------------------------- timeline

@@ -371,7 +371,7 @@ export function ash(c, o = {}, t = 0) {
 // a sack of oats (or poppy seed) and a sieve. sack(c, { X, Z, fill 0..1, kind "oats" | "poppy", tipped 0..1 })
 export function sack(c, o = {}) {
   const Z = o.Z ?? 4; if (!vis(c, Z)) return "";
-  const p = P(c, o.X ?? 0, 0, Z), k = p.s / 100, f = clamp(o.fill ?? 1), ik = `stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"`, hh = lerp(14, 44, f);
+  const p = P(c, o.X ?? 0, o.Y ?? 0, Z), k = p.s / 100, f = clamp(o.fill ?? 1), ik = `stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"`, hh = lerp(14, 44, f);
   let s = shadow({ x: 0, y: 0, s: 100 }, 0.3).replace(/cx="[^"]*" cy="[^"]*"/, 'cx="0" cy="0"');
   s += `<path d="M-18,0 Q-22,${n(-hh * 0.6)} -12,${n(-hh)} Q0,${n(-hh - 4)} 12,${n(-hh)} Q22,${n(-hh * 0.6)} 18,0 Q0,3 -18,0 Z" fill="${T_(GC.sack)}" ${ik}/><path d="M6,${n(-hh + 2)} Q14,${n(-hh * 0.5)} 10,-2" stroke="${T_(GC.sackS)}" stroke-width="0.8" fill="none"/>`;
   s += `<ellipse cx="0" cy="${n(-hh)}" rx="11" ry="3" fill="${o.kind === "poppy" ? GC.poppy : T_(GC.oats)}" ${ik}/>`;
@@ -452,7 +452,7 @@ export function mouthLock(x, y, k, o = {}) {
   return `<g transform="translate(${n(x)},${n(y)}) scale(${k.toFixed(3)})">${s}</g>`;
 }
 function hut(c, t, o) {
-  const Hh = YARD.hut, turn = clamp(o.turn ?? 1), th = lerp(Math.PI + 0.55, 0.42, ease(turn)), cs = Math.cos(th), sn = Math.sin(th), step = o.step ?? 0, lift = Math.max(0, Math.sin(step * Math.PI * 2)) * clamp(o.walk ?? 0);
+  const Hh = YARD.hut, turn = clamp(o.turn ?? 1), th = lerp(Math.PI + 0.55, 0.42, ease(turn)), cs = Math.cos(th), sn = Math.sin(th), step = o.step ?? 0, lift = Math.abs(Math.sin(step * Math.PI)) * clamp(o.walk ?? 0) * 0.5;
   const HX = Hh.X + (o.dx || 0), HZ = Hh.Z + (o.dz || 0), Y0 = Hh.legH + lift * 0.15, hw = Hh.w / 2, hd2 = Hh.d / 2, WH = Hh.wall;
   const W3 = (u, y, v) => P(c, HX + u * cs + v * sn, y, HZ - u * sn + v * cs);
   const cam = { x: c.x, z: c.z };
@@ -461,7 +461,7 @@ function hut(c, t, o) {
   let legs = "", body = "";
   // legs: feathered thigh, scaly yellow shank bent backwards, three front toes + a spur
   [-1, 1].forEach((g, li) => {
-    const up = li === 0 ? lift : 0, fw = li === 0 ? Math.sin(step * Math.PI * 2) * 0.4 * clamp(o.walk ?? 0) : 0;
+    const wk = clamp(o.walk ?? 0), ph = step * Math.PI * 2 + (li ? Math.PI : 0), up = Math.max(0, Math.sin(ph)) * wk, fw = Math.sin(ph) * 0.4 * wk;
     const hip = W3(g * 0.78, Y0 + 0.1, 0), knee = W3(g * 0.9, Y0 * 0.52 + up * 0.5, 0.55 - fw * 0.5), ank = W3(g * 0.9, 0.22 + up, -0.1 - fw), s3 = knee.s;
     legs += limb([[hip.x, hip.y], [knee.x, knee.y]], n(0.5 * s3), T_(GC.feather), T_(GC.featherS));
     for (let f = 0; f < 6; f++) { const u = f / 6, q = { x: lerp(hip.x, knee.x, u), y: lerp(hip.y, knee.y, u) }; legs += `<path d="M${n(q.x - 0.24 * s3)},${n(q.y)} q${n(0.12 * s3)},${n(0.2 * s3)} ${n(0.24 * s3)},${n(0.06 * s3)} q${n(0.12 * s3)},${n(0.14 * s3)} ${n(0.24 * s3)},${n(-0.06 * s3)}" stroke="${T_(GC.featherS)}" stroke-width="${n(Math.max(1, 0.02 * s3))}" fill="none"/>`; }
@@ -547,7 +547,7 @@ export function yard(c, t = 0, o = {}) {
     fence += `<path d="M${n(A.x - 0.06 * s3)},${n(A.y)} L${n(B.x - 0.035 * s3)},${n(B.y + 0.12 * s3)} L${n(B.x)},${n(B.y)} L${n(B.x + 0.035 * s3)},${n(B.y + 0.12 * s3)} L${n(A.x + 0.06 * s3)},${n(A.y)} Z" fill="${S_(GC.logD)}" stroke="${INK}" stroke-width="${LW(s3)}"/>`;
     const rank = q.i * 2 + (q.g > 0 ? 1 : 0), lit = clamp(ex * 23 - rank), empty = o.empty != null && o.empty === rank;
     if (hash(q.i * 7 + q.g * 3 + 5) > 0.3) fence += nettles(c, q.x, q.z - 0.05, q.i * 7 + (q.g > 0 ? 3 : 0), 1);   // nettles + creeping roots at the foot
-    if (!empty) { const sp = P(c, q.x, q.hgt + 0.06, q.z), VAR = SKV[rank] || {}; fence += skull(sp.x, sp.y, sp.s / 100 * 0.82, { eyes: lit * (o.flick ? 0.85 + 0.15 * Math.sin(t * 7 + rank) : 1), glow: o.glow ?? 1, jaw: VAR.v === "jawless" ? 0 : o.jaw ? 0.3 + 0.3 * Math.sin(t * 5 + rank) : 0, look: o.look ?? 0, rot: VAR.rot ?? jit(rank * 3.1, 7), v: VAR.v, side: VAR.side }); skulls.push({ x: sp.x, y: sp.y, r: sp.s * 0.08, rank }); }
+    if (!empty) { const sp = P(c, q.x, q.hgt + 0.06, q.z), VAR = SKV[rank] || {}; fence += skull(sp.x, sp.y, sp.s / 100 * 0.82 * (o.skullK ?? 1), { eyes: lit * (o.flick ? 0.85 + 0.15 * Math.sin(t * 7 + rank) : 1), glow: o.glow ?? 1, jaw: VAR.v === "jawless" ? 0 : o.jaw ? 0.3 + 0.3 * Math.sin(t * 5 + rank) : 0, look: o.look ?? 0, rot: VAR.rot ?? jit(rank * 3.1, 7), v: VAR.v, side: VAR.side }); skulls.push({ x: sp.x, y: sp.y, r: sp.s * 0.08, rank }); }
   }
   // the gate: two leg-bone posts with feet, two plank leaves, two hand bolts, the mouth lock
   let gate = "";
@@ -624,8 +624,9 @@ export function yaga(c, st = {}, t = 0) {
   if (st.point) N = pose(N, [sh, [34, -128], [56, -134]], st.point);
   if (st.reach) N = pose(N, [sh, [32, -122], [50, -118]], st.reach);
   if (st.give) N = pose(N, [sh, [30, -120], [44, -112]], st.give);
-  if (st.clap) { N = pose(N, [sh, [26, -112], [30, -132]], st.clap); F = pose(F, [shF, [14, -114], [26, -132]], st.clap); }
-  if (rec) { N = pose(N, [sh, [26, -150], [24, -178]], rec); F = pose(F, [shF, [-10, -152], [-4, -180]], rec); }
+  if (st.clapWind) { N = pose(N, [sh, [40, -104], [52, -114]], st.clapWind); F = pose(F, [shF, [6, -106], [6, -118]], st.clapWind); }
+  if (st.clap) { N = pose(N, [sh, [30, -104], [34, -116]], st.clap); F = pose(F, [shF, [16, -106], [31, -116]], st.clap); }
+  if (rec) { N = pose(N, [sh, [38, -146], [46, -176]], rec); F = pose(F, [shF, [-26, -146], [-34, -176]], rec); }
   if (md > 0.5) { N = [sh, [30, -140], [40, -150]]; F = [shF, [-14, -116], [-30, -104]]; }
   if (shh > 0.02 && md < 0.5) { const wt = [hx + 9.2 * HK, hy + 31 * HK]; N = pose(N, [sh, [wt[0] - 20, wt[1] + 4], wt], shh); }   // shh: the wrist under the chin (head space 9.2, 31)
   const armArt = (J, near) => { const J2 = J.map((q) => [q[0] * d, q[1]]), w = J2[2], e = J2[1], rot = Math.atan2(w[0] - e[0], -(w[1] - e[1])) * 180 / Math.PI;
@@ -831,7 +832,7 @@ export function yaga(c, st = {}, t = 0) {
     let h = dot(...hq(6.5, 22.8), 0.9, skH, OUT(0.4)) + `<path d="${poly(bak)}" fill="${skH}" ${OUT(ow)}/>`;
     h += [[-1.5, 1, -1.8, 8.4], [0.4, 1, 0.5, 8.6], [2.0, 1, 2.4, 8.2]].map(([a, b, c3, e]) => LN([H2(a, b), H2(c3, e)], HC.WR, 0.45)).join("");
     h += [[10.1, 21.2], [12.2, 21.7], [14.2, 22.1]].map(([x, y]) => { const q = hq(x, y); return elp(q[0], q[1], 1.3, 1.0, skH, OUT(0.4)) + elp(q[0], q[1] - 0.28, 0.7, 0.34, UC(skL, G2), `opacity="0.9"`); }).join("");
-    const FP = [[8.1, 21.1], [9.1, 16.5], [9.75, 13.2], [10.3, 10.6], [10.8, 8.5]].map(([x, y]) => hq(x, y)), FW = [2.5, 2.3, 2.0, 1.7, 1.35];
+    const FP = [[8.1, 21.1], [8.4, 16.0], [7.0, 12.4], [7.3, 11.0], [7.6, 9.6]].map(([x, y]) => hq(x, y)), FW = [2.5, 2.3, 2.0, 1.7, 1.35];
     h += `<path d="${RB(FP, FW)}" fill="${skH}" ${OUT(ow * 0.8)}/>` + ln(edgeLine(FP, FW, 0.6), skL, 0.35, `opacity="${n2(0.85 * (1 - ul))}"`) + (ul > 0.02 ? ln(edgeLine(FP, FW, -0.72), G1, 0.7, `opacity="${n2(ul)}"`) : "");
     const tn = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
     const t1 = tn(FP[0], FP[1]), c1p = [lerp(FP[0][0], FP[1][0], 0.3), lerp(FP[0][1], FP[1][1], 0.3)], n1 = [-t1[1], t1[0]];
@@ -913,10 +914,10 @@ export function izba(c, t = 0, o = {}) {
   // Baba Yaga's: bones and herb bundles on hooks, cobweb, the mortar in the corner
   if (yg) {
     // the ceiling line: ten things of 0.4-0.7 m on the first two beams, swaying; dark-on-dark above y 640 (where the captions sit), full colour below
-    const bz = [1.6, 3.0].filter((zz) => zz - c.z > 0.9), BZ = bz.length ? bz : [4.5], bgc = mix(logC, "#000000", 0.45);
+    const bz = [1.6, 3.0].filter((zz) => zz - c.z > 0.9), BZ = o.herbPin === false ? (bz.length ? bz : [4.5]) : [2.2, 3.4], bgc = mix(logC, "#000000", 0.45);
     const HG = [[0, -0.48, "herb", 0.55], [0, -0.12, "mush", 0.62], [0, 0.25, "onion", 0.5], [0, 0.55, "herb", 0.5], [1, -1.55, "bone", 0.7], [1, -1.05, "mush", 0.55], [1, -0.55, "feet", 0.42], [1, -0.1, "bone", 0.66], [1, 0.4, "skull", 0.6], [1, 0.85, "onion", 0.5], [1, 1.3, "bone", 0.6]];
     HG.forEach(([bi, hx0, kind, len], i) => {
-      const zz = BZ[Math.min(bi, BZ.length - 1)], top = Pw(hx0, R.ceil - 0.03, zz), sc = top.s / 100, L = len * 100, ymid = top.y + L * 0.5 * sc, fade = 0.82 * clamp((680 - ymid) / 320), dk = (cc) => mix(S_(cc), bgc, fade);
+      const zz = BZ[Math.min(bi, BZ.length - 1)], top = o.herbPin === false ? Pw(hx0, R.ceil - 0.03, zz) : P({ x: c.x * 0.25 + 0.2, y: 1.45, z: 0.5, h0: 1100 }, hx0, R.ceil - 0.03, zz), sc = top.s / 100, L = len * 100, ymid = top.y + L * 0.5 * sc, fade = 0.82 * clamp((680 - ymid) / 320), dk = (cc) => mix(S_(cc), bgc, fade);
       const cl = 8 + hash(i * 3.3) * 4, lwl = Math.max(0.4, 1.4 / sc), E = `stroke="${INK}" stroke-width="${n2(lwl)}" stroke-linejoin="round"`, rope = dk(GC.rope);
       let g = `<path d="M0,0 L0,${n2(cl)}" stroke="${rope}" stroke-width="${n2(Math.max(0.6, 1.8 / sc))}"/>`;
       if (kind === "herb") { const hc = ["#5e6a3a", "#6e6a3a", "#4a5a34", "#7a7040"][i % 4];
@@ -1035,7 +1036,7 @@ export function kitchen(c, t = 0, o = {}) {
   back += `<rect x="${n(lerp(fA.x, fB.x, 0.45))}" y="${n(lerp(fB.y, fA.y, 0.42))}" width="${n(0.22 * k5)}" height="${n(0.28 * k5)}" fill="${S_("#e8e4da")}" transform="rotate(4 ${n(lerp(fA.x, fB.x, 0.45))} ${n(lerp(fB.y, fA.y, 0.42))})"/>`;
   // the phone face-up on the counter, its torch throwing a cold cone onto the ceiling
   const ph = Pw(1.15, Co.h + 0.01, K.z - 0.25), ce = Pw(1.15, 2.6, K.z - 0.25);
-  back += `<path d="M${n(ph.x - 4)},${n(ph.y)} L${n(ce.x - 0.9 * k5)},${n(ce.y - 40)} L${n(ce.x + 0.9 * k5)},${n(ce.y - 40)} L${n(ph.x + 4)},${n(ph.y)} Z" fill="#dce8ff" opacity="0.05" style="mix-blend-mode:screen"/>` + ell(ce.x, ce.y + 0.03 * k5, 0.5 * k5, 0.08 * k5, "#dce8ff", `opacity="0.12" style="mix-blend-mode:screen"`);
+  back += `<path d="M${n(ph.x - 4)},${n(ph.y)} L${n(ce.x - 0.9 * k5)},${n(ce.y - 40)} L${n(ce.x + 0.9 * k5)},${n(ce.y - 40)} L${n(ph.x + 4)},${n(ph.y)} Z" fill="#dce8ff" opacity="0" style="mix-blend-mode:screen"/>` + ell(ce.x, ce.y + 0.03 * k5, 0.5 * k5, 0.08 * k5, "#dce8ff", `opacity="0.03" style="mix-blend-mode:screen"`);
   // the hob (dark), a kettle, the sink + tap, a stack of plates, a cloth
   const hb = (x) => Pw(x, Co.h + 0.005, K.z - 0.3);
   for (const x of [-1.85, -1.55]) { const h0 = hb(x); front += ell(h0.x, h0.y, 0.11 * h0.s, 0.035 * h0.s, "#1a1a1e", `stroke="#2e2e34" stroke-width="${lw}"`); }
@@ -1057,7 +1058,7 @@ export function hands(c, o = {}, t = 0) {
     s += `<g transform="translate(${n(p.x)},${n(p.y + bob + 12 * k)}) scale(${n(k * 0.85 * 1000) / 1000})"><path d="M-19,-2 Q-24,-20 -14,-32 Q-8,-38 -6,-44 L6,-44 Q8,-38 14,-32 Q24,-20 19,-2 Q0,3 -19,-2 Z" fill="${col}" stroke="${INK}" stroke-width="0.7"/><path d="M-7,-42 Q0,-39 7,-42" stroke="${cs}" stroke-width="1.6" fill="none"/><path d="M-6,-44 Q-9,-52 -3,-50 Q0,-55 3,-50 Q9,-52 6,-44 Z" fill="${col}" stroke="${INK}" stroke-width="0.6"/><path d="M8,-28 Q13,-16 10,-5 M-11,-26 Q-14,-14 -10,-5" stroke="${cs}" fill="none" stroke-width="0.8"/></g>`; }
   if (o.carry === "broom") { s += ln(`M${n(p.x - 4 * k)},${n(p.y - 40 * k + bob)} L${n(p.x + 10 * k)},${n(p.y + 60 * k)}`, T_("#4e3420"), 3.2 * k) + `<path d="M${n(p.x + 4 * k)},${n(p.y + 56 * k)} L${n(p.x - 12 * k + Math.sin(ph) * 8 * k)},${n(p.y + 86 * k)} L${n(p.x + 30 * k + Math.sin(ph) * 8 * k)},${n(p.y + 86 * k)} L${n(p.x + 16 * k)},${n(p.y + 56 * k)} Z" fill="${T_("#9a8250")}" stroke="${INK}" stroke-width="${n(0.7 * k)}"/>`; }
   const g = o.carry ? 0.8 : 0.35;
-  const ca = o.carry === "oats" || o.carry === "poppy", hx2 = ca ? 24 : 12, ho = { cuff: 1, bony: 0.4, spread: 0.4, t, grip: g }, hk = k * 0.55;
+  const ca = o.carry === "oats" || o.carry === "poppy", hx2 = o.gap ?? (ca ? 24 : 12), ho = { cuff: 1, bony: 0.4, spread: 0.4, t, grip: g }, hk = k * 0.55;
   s += hand(p.x - hx2 * k, p.y + (ca ? -4 : -2) * k + bob, hk, { ...ho, rot: (ca ? 78 : 64) + Math.sin(ph) * 4 }) + hand(p.x + hx2 * k, p.y + (ca ? -4 : -2) * k + bob, hk, { ...ho, rot: -(ca ? 78 : 64) - Math.sin(ph + 1) * 4, flip: true });
   return `<g opacity="${n(a)}">${s}</g>`;
 }
@@ -1136,6 +1137,7 @@ function person(kind, c, st = {}, t = 0) {
     const bend = Math.sqrt(Math.max(0, 23 * 23 - Math.min(dl, mx) ** 2 / 4));
     N = [[d * 14, -137], [d * 14 + dx / 2 + d * Math.abs(dy) / (dl || 1) * bend * 0.6, -137 + dy / 2 + Math.abs(dx) / (dl || 1) * bend], [d * 14 + dx, -137 + dy]];
   }
+  if (st.fing) finger = st.fing;
   const hand = (J, fg, front) => { const w = J[2], e = J[1], l = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, ux = (w[0] - e[0]) / l, uy = (w[1] - e[1]) / l, cx = w[0] + ux * 2.6, cy = w[1] + uy * 2.6;
     return (fg ? `<path d="M${n(cx)},${n(cy)} L${n(cx + fg[0] * 6.4)},${n(cy + fg[1] * 6.4)}" stroke="${INK}" stroke-width="3.3" stroke-linecap="round" fill="none"/><path d="M${n(cx)},${n(cy)} L${n(cx + fg[0] * 6.4)},${n(cy + fg[1] * 6.4)}" stroke="${C.skin}" stroke-width="2.1" stroke-linecap="round" fill="none"/>` : "") + `<circle cx="${n(cx)}" cy="${n(cy)}" r="3.5" fill="${front ? C.skin : C.skinS}" ${ik}/>`; };
   const cuffArt = (J) => { if (!V.emb) return ""; const a = J[1], b = J[2], u = 0.8, cx = lerp(a[0], b[0], u), cy = lerp(a[1], b[1], u), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, nx = -uy, ny = ux, hw = V.aw * 0.5, bw = 2.2;
