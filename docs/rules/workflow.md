@@ -366,7 +366,9 @@ has passed it. The order:
    issue (an effect before its cause, a prop that jumps place, a reaction to something not shown), each with its time,
    and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
 4. **Fix every item it lists**, then draft and re-cut the strips of the named shots (svg2d: `node tools/svg2d/strips.mjs
-   <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed. A logic fix that
+   <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed; per item, the
+   burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir>`, on test) shows the
+   frames before, at and after each time, and its index.md is the tick list. A logic fix that
    would change the story Jonny approved goes to him as a question with a default instead.
 5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
    it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
