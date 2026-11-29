@@ -158,9 +158,8 @@ shot("05", 17.86, 19.72, 15.12, 16.98, 400, (t, x) => {
   return zoomAbout(LL.sashClose(t, { lift: e(a(18.41, 15.67), a(19.01, 16.27), t), hand: e(a(17.86, 15.12), a(18.16, 15.42), t) }), lerp(1, 1.05, x.E(t)), 540, 1500);
 });
 shot("06", 19.72, 22.15, 16.98, 19.36, 400, (t, x) => {
-  const a = x.a; LL.mood("night"); const c = { ...LL.YARD.cam.wash, y: lerp(2.3, 2.15, x.E(t)) }, w = lerp(0.6, 1, e(a(20.02, 17.29), a(21.90, 19.16), t)), s = LL.yard(c, t, { water: w, rain: 1, night: 1, windowLit: 1 });
-  let g = ""; [[0.3, 12.0, 0], [-0.9, 13.4, 0.4], [1.0, 14.2, 0.8]].forEach(([X, Z, q]) => { const v = ((t * 0.9 + q) % 1); const p = L.P(c, X, -LL.YARD.depth + 0.75 * w, Z); g += ring(p.x, p.y, 40 * v, 0.5 * (1 - v)); });
-  return s.back + g + s.front;
+  LL.mood("night");
+  return zoomAbout(LL.floodScene(t, { fence: 1 }), lerp(1, 1.1, x.E(t)), 540, 900);
 });
 shot("07", 22.15, 25.27, 19.36, 22.44, 110, (t, x) => {
   const a = x.a; LL.mood("night"); const c = LV.cam.couch, s = LL.living(c, t, { tree: 1, rain: 1, monitor: 0, monitorOnArm: 0 });
@@ -197,10 +196,13 @@ shot("15", 40.90, 43.82, 34.12, 36.94, 400, (t, x) => {
 shot("16", 43.82, 47.09, 36.94, 40.06, 300, (t, x) => {
   const a = x.a; LL.mood("night"); const c = { ...LL.HALL.cam.door, f: lerp(1500, 1600, x.E(t)) }, s = LL.hall(c, t, { under: 1, water: lerp(0.15, 0.6, x.E(t)) });
   const d0 = a(43.97, 37.09), d1 = a(44.72, 37.84), put = e(d0, d1, t), fl = L.P(c, 0.12, 0.02, 5.7), bars = lerp(1, 0, e(a(46.01, 39.13), a(46.16, 39.28), t));
-  const ux = fl.x, uy = lerp(-120, fl.y - 8 * 7, put) - 0 * 1, away = e(d1 + 0.1, d1 + 0.9, t), hy = lerp(uy - 40, -260, away);
-  const hp = e(a(45.4, 38.5), a(46.54, 39.66), t), hx = lerp(ux, 560, hp);
+  const away = e(d1 + 0.1, d1 + 0.6, t), hp = e(a(45.4, 38.5), a(46.54, 39.66), t);
+  const ux = lerp(fl.x + 650, fl.x, put), uy = lerp(fl.y - 56 + 820, fl.y - 56, put);
   const unitSvg = LL.parentUnit(ux, uy, 7, { screen: LL.nvScreen(t, { state: "empty", noise: 1.4 }), on: 1, bars, rot: 0, glow: 1 }).svg;
-  let hand = ""; if (t < d1 + 0.9) hand = arm(ux + 20, -200, ux, uy - 60 + 0 * hy, 120); else hand = arm(lerp(ux, 560, hp) + 20, -300, lerp(ux, 560, hp), lerp(-200, 330, hp), 130);
+  // my hand (maroon cuff, from the lower right): carries the unit in and sets it down, withdraws, then comes up to push the door
+  let hand = "";
+  if (t < d1 + 0.7) hand = LL.meHand(lerp(ux + 70, ux + 900, away) , lerp(uy + 120, uy + 1000, away), -38, 0.62, { curl: lerp(0.8, 0.1, away) });
+  else hand = LL.meHand(lerp(1010, 700, hp), lerp(1650, 560, hp), lerp(-30, -8, hp), lerp(0.6, 0.85, hp), { curl: 0.05, thumb: 0.8 });
   return s.back + s.front + unitSvg + hand;
 });
 shot("17", 47.09, 48.57, 40.06, 41.54, 300, (t, x) => {
@@ -226,8 +228,8 @@ shot("21", 56.99, 58.40, 48.98, 50.39, 300, (t, x) => {
   return r.back + LL.lloronaExit(c, t, u, { open: 1 }) + r.front;
 });
 shot("22", 58.40, 59.86, 50.39, 51.55, 400, (t, x) => {
-  const E = x.E(t), c = { ...LL.YARD.cam.her, z: lerp(9.5, 9.7, E) };
-  return wash(t, c, -0.5, 0.3 * E, {}, 1.2 * e(x.a(58.93, 50.92), x.t1, t));
+  LL.mood("night");
+  return LL.floodScene(t, { fence: 1, fig: 1, sink: e(x.a(58.93, 50.92), x.t1, t), wl: 1240 });
 });
 shot("23", 59.86, 61.67, 51.55, 53.21, 400, (t, x) => {
   const a = x.a, c = { ...NU.cam.crib, z: lerp(2.85, 2.95, x.E(t)) }; LL.mood("night");
@@ -239,9 +241,8 @@ shot("23", 59.86, 61.67, 51.55, 53.21, 400, (t, x) => {
   return s.back + baby + shadow + s.front;
 });
 shot("24", 61.67, 65.39, 53.21, 56.93, 400, (t, x) => {
-  const a = x.a, E = x.E(t), c = { ...NU.cam.hand, x: lerp(0.25, 0.32, E), z: lerp(3.0, 3.45, E) };
-  LL.mood("night"); const s = LL.nursery(c, t, { open: 1, wet: 1, rain: 1, hand: 1, puddle: 1, prints: 1, hallLight: 0.9, hallKey: 1, rosaryWarm: 1, rosaryK: 1.2, printRake: lin(a(61.96, 53.50), a(63.87, 55.41), t), printDrop: 1, heater: 1, nightlight: 1 });
-  return s.back + s.front;
+  const a = x.a; LL.mood("night");
+  return LL.printClose(t, { rake: lin(a(61.96, 53.50), a(63.87, 55.41), t), push: e(a(63.82, 55.36), a(64.60, 56.14), t) * 0.85 + 0.15 * x.E(t) });
 });
 shot("25", 65.39, 68.88, null, null, 300, (t, x) => {
   LL.mood("dawn"); const c = { x: 0.1, y: 1.1, z: lerp(1.6, 1.75, x.E(t)), h0: 900 }, s = LL.nursery(c, t, { open: 0.15, wet: 0.6, dawn: 1, prints: 0.3, puddle: 0.6, heater: 0, nightlight: 0, rosary: 0, baby: 0 });
