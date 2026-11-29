@@ -222,10 +222,11 @@ shot("23", "L24", () => T("L24") - 0.3, (u, x) => { TW.mood("inside", "dawn", 0.
 shot("24", "L25", () => T("L25") - 0.05, (u, x) => { TW.mood("inside", "dawn", 0.6); const c = push({ ...HO.cam.altar, x: 1.7, z: 3.0 }, u, 0.04), s = TW.home(c, x.t, { dawn: 0.75, env: 1, food: 1, lamps: 0.7 });
   const bw = ease(clamp((x.lu - at(x, "bowed") + 0.2) / 0.6)), fd = ease(clamp((x.lu - at(x, "gone") + 0.3) / 0.5));   // gone before the cut
   return s.back + G_(c, { X: 1.85, Z: 5.1, dir: -1, bow: bw * (1 - fd * 0.5), fade: fd, glow: 0.8 }, x.t).svg + s.front; });
-// 25 L26 the end of the month: the gate closes; a red figure walks in among the pale ones
-shot("25", "L26", () => T("L26") - 0.1, (u, x) => { TW.mood("night"); const c = push(LA.cam.gate, u, 0.15), g = 1 - ease(clamp((x.lu - at(x, "closed") + 0.6) / 0.7));   // they go through first, the doors meet on "closed" (Sol r2)
-  const pass = (Z) => clamp((Z - (LA.gateZ - 1)) / 1.5), gh = [[-0.6, 49.2, 2.6], [0.7, 48.6, 2.8], [0.1, 47.8, 3.0]].map(([X, Z0, v]) => { const Z = Z0 + u * v; return { X, Z, a: 0.45 * (1 - pass(Z)) }; });
-  const s = TW.lane(c, x.t, { gate: g, table: 0, burner: 0, ghosts: gh.filter((q) => q.a > 0.01) }), gz = 48.2 + u * 3.0;
+// 25 L26 the end of the month: closer on the gate; in the breath before the line the pale ones and the red figure walk in
+//   through the jade light, then the doors meet on "closed"
+shot("25", "L26", () => T("L26") - 0.7, (u, x) => { TW.mood("night"); const c = push({ ...LA.cam.gate, z: 41 }, u, 0.25), g = 1 - ease(clamp((x.lu - at(x, "closed") + 0.6) / 0.7));   // they go through first, the doors meet on "closed" (Sol r2)
+  const pass = (Z) => clamp((Z - (LA.gateZ - 1.2)) / 1.2), gh = [[-0.6, 49.4, 2.4], [0.7, 48.9, 2.6], [0.1, 48.3, 2.8]].map(([X, Z0, v]) => { const Z = Z0 + u * v; return { X, Z, a: 0.45 * (1 - pass(Z)) }; });
+  const s = TW.lane(c, x.t, { gate: g, table: 0, burner: 0, ghosts: gh.filter((q) => q.a > 0.01) }), gz = 48.3 + u * 3.0;
   return s.back + G_(c, { X: 0.2, Z: gz, dir: 1, fade: 0.2 + 0.8 * pass(gz), glow: 0.5 }, x.t).svg + s.front; });
 // 26 L27 today: the old red envelope on his desk
 shot("26", "L27", () => T("L27") - 0.15, (u, x) => { TW.mood("modern"); const c = push(RO.cam.close, u, 0.05), s = TW.room(c, x.t, { env: 0 }), ex = 600, ey = 1300 - u * 6;
