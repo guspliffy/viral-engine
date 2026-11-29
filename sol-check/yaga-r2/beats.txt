@@ -1,0 +1,33 @@
+Times are at normal speed (the posted video is the same cut sped up 1.10x). Shot id | start-end s | line | what the picture should show
+1 | 0.00-2.98 | N: Kids who ask too many questions... get eaten. | FRAME 0 = O1: Baba Yaga's face, extreme close profile (head v3 O1 framing: 29 px/unit, eye at (505,770)), underlit 1 by a lantern skull lower left (190,1560), shh 1, grin 0.7; her iris slides to you in 0.4 s, push 1.00->1.06, one blink at 1.8 s
+3 | 2.98-5.86 | N: In Russia, they call her Baba Yaga. | YARD WIDE: the skull fence lit, the hut on chicken legs, moon, fly agarics
+4 | 5.86-8.54 | N: Vasilisa's stepmother wanted her gone. | STEPMOTHER'S HOUSE (rich, warm: carved window, towel + icon lamp, rag rug): the stepmother in her kokoshnik watches Vasilisa sweeping, cold (sus)
+5 | 8.54-11.55 | N: So she put out every fire in the house. | CLOSE: the stepmother's fingers pinch out the last candle; smoke curls; dark
+6 | 11.55-14.83 | S: No fire. Go get some from Baba Yaga. | DARK: the stepmother points to the door, talking; Vasilisa small in front; the sisters smirk behind
+7 | 14.83-18.54 | N: Everyone knew what Baba Yaga eats. | far in the black forest: a fence of skulls with burning eyes, tiny, waiting (FOREST night, fog)
+8 | 18.54-21.58 | N: All Vasilisa had was her dead mother's little doll. | Vasilisa on the forest path alone; she opens her hands: the little doll
+9 | 21.58-24.02 | D: Don't be afraid. Go. | CLOSE the doll: eyes glow warm, it speaks
+10 | 24.02-28.27 | N: Behind a fence of glowing skulls, the hut turned to face her. | YARD: the skulls light one by one along the fence, the hut turns on its chicken legs to face her (turn 0 -> 1); Vasilisa's back small in front
+13a | 28.27-29.62 | Y: Work for me, girl. Or I eat you. | Baba Yaga drops in her mortar into the yard, then CLOSE her face (normal light, grin) "Work for me, girl. Or I eat you."
+13b | 29.62-30.97 | Y: Work for me, girl. Or I eat you. | Baba Yaga drops in her mortar into the yard, then CLOSE her face (normal light, grin) "Work for me, girl. Or I eat you."
+14a | 30.97-32.96 | N: The work was impossible. So the doll did it while she slept. | YAGA'S HUT (hanging herbs, bones, horse skull; the real stove): Vasilisa asleep on the bench, the doll sifting oats by the candle
+14b | 32.96-34.70 | N: The work was impossible. So the doll did it while she slept. | YAGA'S HUT (hanging herbs, bones, horse skull; the real stove): Vasilisa asleep on the bench, the doll sifting oats by the candle
+15 | 34.70-37.01 | Y: My servants. Take my oats. | Baba Yaga by the stove clapping her bony hands, her profile shadow huge on the wall
+16 | 37.01-40.22 | N: Three pairs of hands came out of the dark. | THREE PAIRS OF HANDS slide out of the dark corner, take the oat sacks, carry them off as a diagonal chain (one full pick-up)
+17 | 40.22-42.60 | N: Every night, they came a little closer. | next night: the hands pass closer, one brushes Vasilisa's shoulder; she does not move
+18a | 42.60-44.18 | Y: Ask me something. | TABLE: Baba Yaga leans in over the candle, her shadow on the wall
+19a | 44.18-44.78 | N: She looked at the hands. And said nothing. | CLOSE Vasilisa's eyes slide to the dark corner: the three pairs of hands resting, waiting; she shuts her mouth
+19b | 44.78-45.50 | N: She looked at the hands. And said nothing. | CLOSE Vasilisa's eyes slide to the dark corner: the three pairs of hands resting, waiting; she shuts her mouth
+19c | 45.50-46.46 | N: She looked at the hands. And said nothing. | CLOSE Vasilisa's eyes slide to the dark corner: the three pairs of hands resting, waiting; she shuts her mouth
+20 | 46.46-49.64 | Y: Good. I eat the curious ones. | CLOSE Baba Yaga's grin, underlit by the lantern skull on the table ("Good. I eat the curious ones.")
+21a | 49.64-52.41 | Y: How did you finish my work? | two-shot at the table: Yaga suspicious; Vasilisa answers quietly, the doll's head peeks from her pocket
+21b | 52.41-54.08 | V: My mother's blessing. | two-shot at the table: Yaga suspicious; Vasilisa answers quietly, the doll's head peeks from her pocket
+22 | 54.08-56.00 | Y: Blessed? Get out! | Yaga recoils, arms up, shrieking
+23 | 56.00-58.18 | N: She gave her the fire they wanted. A skull with burning eyes. | at the gate Yaga holds out a skull on a stick, eyes burning; then Vasilisa in the forest with the lantern, green light on the trees
+24 | 58.18-59.84 | N: She gave her the fire they wanted. A skull with burning eyes. | at the gate Yaga holds out a skull on a stick, eyes burning; then Vasilisa in the forest with the lantern, green light on the trees
+25 | 59.84-62.21 | K: Don't throw me away. | outside the stepmother's house at dusk: she lifts the lantern to throw it; the skull's jaw moves
+26a | 62.21-65.27 | N: At home, its eyes found the ones who sent her. In every corner. | inside, dark: the skull on the table, two eye beams (RUS.beams) find the stepmother and each sister in a corner
+26b | 65.27-67.17 | N: At home, its eyes found the ones who sent her. In every corner. | inside, dark: the skull on the table, two eye beams (RUS.beams) find the stepmother and each sister in a corner
+27 | 67.17-69.25 | N: By morning, they were ash. | DAWN, same room: three ash heaps, thin smoke; the candle; Vasilisa in the doorway
+28 | 69.25-72.71 | N: Tonight my power went out. Something is cleaning my kitchen. | TODAY: your kitchen in a power cut, one candle, rain on the window
+29 | 72.71-75.02 | N: Three pairs of hands. I'm not asking. | the counter: three pairs of hands washing up, stacking plates, sweeping. HARD CUT on "asking"
