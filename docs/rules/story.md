@@ -170,6 +170,24 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   its anchor and pattern in the outline, the ledger row and the delivery. Trial read: the share of 4 s viewers still
   there at 8 s (Studio retention curve); pass = 65 % or more on 2 of 3 trial videos, with finish rate not below the
   series median.
+- **Opening image, sound and line, four rules** (29 Nov, ON TRIAL on the next three new videos; study doc
+  https://claude.ai/artifact/FMhH1SAgFAnivf8QoHehk1). They sharpen "The first second" above and replace nothing.
+  - **O1 Show 60-80 % of the threat, one wrong thing:** a silhouette, eyes, a hand or a trace, with the face, full
+    body or purpose hidden (curiosity peaks at medium ambiguity, Jepma et al. 2012; a fully hidden threat makes no
+    question, a fully shown one ends it). Exactly one wrong thing in frame 0, and it is the story's question: remove
+    it and the story must change.
+  - **O2 One motion onset, toward the subject:** one thing starts moving at 0.3-0.8 s (dust falls, a door begins to
+    swing, eyes open), everything else still or barely breathing; in the first 2 s the camera only pushes in, never
+    pulls back. The subject's centre sits 35-55 % from the top (clear of the app buttons) and is the brightest area;
+    shrunk to 64 px wide it is still the first thing you see.
+  - **O3 An unseen sound in the first second:** a sound from the threat we don't see yet (steps above, a knock,
+    hoofbeats getting louder, dripping); it stays unseen through 3 s. Real silence a beat before any hit (a soft
+    sound right before it shrinks the startle). The low drone is built from 100-300 Hz so a phone plays it, and the
+    picture holds calm or slow during the hit.
+  - **O4 The line names the picture plus one hidden fact:** 6-9 words in the first 3 s, brisk and low (slow only on
+    the reveal word), each named thing spoken as it appears; the gap is the one fact the picture can't show ("She
+    has eleven minutes left.").
+  - Trial read: share of viewers gone by 3 s; pass = 45 % or less on 2 of 3, as for "The first second".
 - **Stake first** (12 Nov): the narrator's first line names WHAT is at risk and BY WHEN inside ~2.5 s ("One brother
   fries in ten seconds." / "You wake up mid plane crash. Ninety seconds to live."). Stake by relation ("he", "you",
   best friend, family), never a name, never the payoff, always true to the story. On screen: 2-4 words with the same
