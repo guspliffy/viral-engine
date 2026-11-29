@@ -400,3 +400,7 @@ export function probe(T) {
   return { shot: p.shot, faces: p.faces.map((f, i) => ({ id: "f" + i, x: f.x, y: f.y, r: f.r })), props: [], caption: c.box, captionLine: c.line };
 }
 export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end }));
+
+// for tools/svg2d/strips.mjs (Sol package): shot timeline + the spoken lines
+export const TIMELINE = SHOTS.map((s) => ({ id: s.id, at: s.t0, end: s.t1 }));
+export const TL_LINES = SPEC.lines.map(([id, who, text]) => ({ id, who, text }));
