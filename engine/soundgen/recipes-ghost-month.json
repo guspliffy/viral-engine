@@ -1,0 +1,470 @@
+{
+ "_note": "Legend: Ghost Month night (29 Nov 2026). Music direction from Codex gpt-6.2-sol high (project files videos/folklore-legend/ghost-month/sol-music/answer.md): nanguan pipa + dongxiao for lane/home/altar, close solo erhu for the bent whistle motif D5-F5-E5-B4, small live string section for dread (D pedal + Eb rub). Music OUT: before the whistle, a beat before 'Thank you', before the second tap, before 'And tonight'. The whistle itself is synthesised from Sol's four notes in gm-mix.mjs (exact pitches).",
+ "sfx": [
+  {
+   "id": "slipper-step",
+   "kind": "split",
+   "len": [
+    0.12,
+    0.6
+   ],
+   "duration": 10,
+   "prompts": [
+    "single footsteps of plastic flip-flop slippers slapping on wet asphalt at night, close, slow walking",
+    "a child walking in rubber slippers on a wet street, slap of each step, slow, quiet night"
+   ],
+   "seeds": [
+    8101,
+    8102,
+    8103
+   ],
+   "tags": [
+    "steps",
+    "slipper",
+    "wet"
+   ],
+   "gain": 0.5,
+   "label": "a single footstep in a plastic slipper on a wet street"
+  },
+  {
+   "id": "slipper-run",
+   "kind": "oneshot",
+   "len": [
+    2,
+    8
+   ],
+   "duration": 10,
+   "prompts": [
+    "a child running fast in plastic flip-flop slippers on a wet street, slapping steps, panting, receding",
+    "fast running footsteps in rubber slippers on wet asphalt, a child running away"
+   ],
+   "seeds": [
+    8111,
+    8112,
+    8113
+   ],
+   "tags": [
+    "steps",
+    "run"
+   ],
+   "gain": 0.5,
+   "label": "a child running in slippers on a wet street"
+  },
+  {
+   "id": "lane-night",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "prompts": [
+    "quiet old town lane at night in summer, distant scooters, cicadas and crickets, faint far radio, warm humid air, no voices close",
+    "night ambience of an Asian alley in summer, insects, distant traffic hum, a dog far away, quiet"
+   ],
+   "seeds": [
+    8121,
+    8122,
+    8123
+   ],
+   "tags": [
+    "ambience",
+    "night",
+    "street"
+   ],
+   "gain": 0.25,
+   "label": "quiet old town street at night with insects"
+  },
+  {
+   "id": "paper-fire",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "prompts": [
+    "paper money burning in a metal barrel, crackling flames, soft whoosh, paper ash, close",
+    "bonfire of paper in a metal bin crackling, rustling flames, outdoor night"
+   ],
+   "seeds": [
+    8131,
+    8132,
+    8133
+   ],
+   "tags": [
+    "fire",
+    "paper",
+    "crackle"
+   ],
+   "gain": 0.35,
+   "label": "paper burning in a metal barrel, crackling"
+  },
+  {
+   "id": "wick-hiss",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 10,
+   "prompts": [
+    "a small candle flame snuffed out, tiny hiss and a soft puff of smoke, very close, quiet",
+    "a match flame dying with a short sizzle, close, silence around"
+   ],
+   "seeds": [
+    8141,
+    8142,
+    8143
+   ],
+   "tags": [
+    "fire",
+    "out",
+    "hiss"
+   ],
+   "gain": 0.45,
+   "label": "a small flame going out with a tiny hiss"
+  },
+  {
+   "id": "fabric-tap",
+   "kind": "split",
+   "len": [
+    0.08,
+    0.5
+   ],
+   "duration": 10,
+   "prompts": [
+    "a single fingertip tapping twice on a cotton t-shirt shoulder, dry, very close, quiet room",
+    "soft finger taps on cloth, close, dry foley"
+   ],
+   "seeds": [
+    8151,
+    8152,
+    8153
+   ],
+   "tags": [
+    "tap",
+    "cloth"
+   ],
+   "gain": 0.6,
+   "label": "a fingertip tapping on a cotton shirt"
+  },
+  {
+   "id": "iron-door",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 10,
+   "prompts": [
+    "an old iron security door slammed shut and the latch clacking, metal rattle, inside a small tiled room",
+    "a metal gate door banging closed with a latch, rattle, close"
+   ],
+   "seeds": [
+    8161,
+    8162,
+    8163
+   ],
+   "tags": [
+    "door",
+    "metal",
+    "slam"
+   ],
+   "gain": 0.6,
+   "label": "an iron door slammed shut with a latch"
+  },
+  {
+   "id": "river-night",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "prompts": [
+    "a calm river at night, gentle water lapping against a concrete embankment, distant city hum, crickets",
+    "soft water lapping at a stone river bank at night, quiet, insects"
+   ],
+   "seeds": [
+    8171,
+    8172,
+    8173
+   ],
+   "tags": [
+    "water",
+    "river",
+    "night"
+   ],
+   "gain": 0.3,
+   "label": "water lapping at a river bank at night"
+  },
+  {
+   "id": "room-fan",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "prompts": [
+    "an old electric fan humming and turning slowly in a quiet tiled room at night, soft whirr",
+    "quiet room tone with a standing fan whirring, night, still"
+   ],
+   "seeds": [
+    8181,
+    8182,
+    8183
+   ],
+   "tags": [
+    "room",
+    "fan"
+   ],
+   "gain": 0.2,
+   "label": "an electric fan humming in a quiet room"
+  },
+  {
+   "id": "pc-room",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "prompts": [
+    "quiet bedroom at night, a computer fan humming softly, faint city outside the window",
+    "soft computer hum in a quiet apartment at night, distant traffic"
+   ],
+   "seeds": [
+    8191,
+    8192,
+    8193
+   ],
+   "tags": [
+    "room",
+    "computer",
+    "night"
+   ],
+   "gain": 0.2,
+   "label": "a quiet room at night with a computer humming"
+  },
+  {
+   "id": "breath-shaky",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 10,
+   "prompts": [
+    "a young boy breathing in sharply then out shakily, scared, close, quiet",
+    "a frightened child's shaky breath, close, natural"
+   ],
+   "seeds": [
+    8201,
+    8202,
+    8203
+   ],
+   "tags": [
+    "breath",
+    "child",
+    "fear"
+   ],
+   "gain": 0.45,
+   "label": "a scared child's shaky breath"
+  },
+  {
+   "id": "gate-creak",
+   "kind": "oneshot",
+   "len": [
+    2,
+    9
+   ],
+   "duration": 10,
+   "prompts": [
+    "huge ancient wooden gate doors slowly creaking open, deep groan, distant, reverberant, eerie",
+    "massive heavy temple doors opening slowly with a long low creak, far away"
+   ],
+   "seeds": [
+    8211,
+    8212,
+    8213
+   ],
+   "tags": [
+    "gate",
+    "creak"
+   ],
+   "gain": 0.45,
+   "label": "huge wooden gate doors creaking open"
+  }
+ ],
+ "music": [
+  {
+   "id": "gm-dread",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time, no pulse. One muted viola holding a quiet D4, then a second muted viola easing in on E-flat 4 a minor second above, rubbing, bowed near the bridge, airless, tense, no melody, no swell. Real orchestral strings. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Quiet live violas grinding softly on D and E-flat, sustained, sparse, unsettling, no crescendo, staggered bows. Real string section. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8001,
+    8002,
+    8003
+   ],
+   "label": "two muted violas rubbing on D and E-flat, quiet dread",
+   "free": true
+  },
+  {
+   "id": "gm-lane",
+   "bpm": 64,
+   "bars": 4,
+   "mood": "eerie",
+   "prompts": [
+    "64 BPM, D Dorian. Taiwanese nanguan pipa, sparse bare plucks on D and A with long space between them, an end-blown dongxiao flute ornamenting the same pitches softly, night, solemn, respectful, intimate. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Slow nanguan chamber music, solo pipa plucks and a breathy dongxiao flute, D Dorian, very sparse, quiet and grave, traditional Southern Chinese. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8011,
+    8012,
+    8013
+   ],
+   "label": "sparse nanguan pipa plucks with a breathy dongxiao flute"
+  },
+  {
+   "id": "gm-ahma",
+   "bpm": 64,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "64 BPM, D Dorian. Solo pipa, softly plucked D and A with one warm F, gentle, domestic, sparse, close. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Solo Chinese pipa, soft slow plucks in D Dorian, warm and plain, lots of space, intimate room. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8021,
+    8022,
+    8023
+   ],
+   "label": "solo pipa soft warm plucks"
+  },
+  {
+   "id": "gm-erhu-bent",
+   "bpm": 80,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. Solo erhu, close-miked, a short four-note phrase D5 F5 E5 B4 where the E is bent down a quarter tone and the last B lands with heavy bow pressure, wrong and sad, silence around it. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Solo erhu playing a slow bent sliding phrase, eerie portamento, scraping bow pressure on the last note, dry, alone. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8031,
+    8032,
+    8033
+   ],
+   "label": "solo erhu bent eerie four-note phrase",
+   "free": true
+  },
+  {
+   "id": "gm-envelope",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. Thin muted cello and viola sustaining D and E-flat very quietly, sul tasto, cold, barely moving, dread. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Very quiet sustained low strings, cello and viola, a minor second D against E-flat, muted, cold and still. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8041,
+    8042,
+    8043
+   ],
+   "label": "thin muted cello and viola on D and E-flat",
+   "free": true
+  },
+  {
+   "id": "gm-river",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "wonder",
+   "prompts": [
+    "Free time. A lone dongxiao flute holding and gently ornamenting the note A over still water at night, breathy, beautiful, lonely, lots of air. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Solo Chinese end-blown xiao flute, slow long tones on A, soft breath, night river, calm and beautiful but lonely. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8051,
+    8052,
+    8053
+   ],
+   "label": "lone dongxiao flute long tones on A",
+   "free": true
+  },
+  {
+   "id": "gm-river-dread",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. Two string voices bowed near the bridge on D and E-flat, pressure slowly increasing, scratchy, frightening, real violins and violas, no swell to a hit. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Tense near-bridge string tremolo on a minor second, growing bow pressure, real orchestral strings, panic rising. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8061,
+    8062,
+    8063
+   ],
+   "label": "near-bridge strings on D and E-flat, pressure rising",
+   "free": true
+  },
+  {
+   "id": "gm-tap",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. One soft cello playing an open fifth D and A, long, decaying, quiet, in a dark room. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "A single quiet cello double stop, open fifth on D and A, long decay, still, ominous. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8071,
+    8072,
+    8073
+   ],
+   "label": "one soft cello open fifth D and A",
+   "free": true
+  },
+  {
+   "id": "gm-altar",
+   "bpm": 52,
+   "bars": 4,
+   "mood": "sad",
+   "prompts": [
+    "52 BPM, D minor. Solo pipa plucking D and F softly, a dongxiao flute settling on a long D, sad, gentle, release, dawn, sparse. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Slow sad nanguan duet, pipa and dongxiao flute in D minor, a gentle farewell, very sparse, decaying. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8081,
+    8082,
+    8083
+   ],
+   "label": "pipa and dongxiao gentle farewell in D minor"
+  },
+  {
+   "id": "gm-desk",
+   "bpm": 80,
+   "bars": 4,
+   "mood": "eerie",
+   "prompts": [
+    "Free time. Solo erhu, light bow, almost under the breath, the four notes D5 F5 E5 B4 once, faint and far, a memory. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Very faint solo erhu playing a short four-note phrase softly, distant, nostalgic and eerie, dry. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    8091,
+    8092,
+    8093
+   ],
+   "label": "faint solo erhu short phrase, a memory",
+   "free": true
+  }
+ ]
+}
