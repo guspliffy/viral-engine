@@ -52,7 +52,7 @@ S("ai/chapel-bell", at("L05") + 0.4, 0.2, "lowpass=f=1800,atrim=0:3,afade=t=out:
 SL("ai/winter-wind", at("L05") - 0.1, end("L05") + 0.2, 0.14);
 SL("ai/winter-wind", at("L07") - 0.1, end("L08") + 0.2, 0.16, 0.6, 0.4, 1);
 for (let i = 0; i < 5; i++) S("step-snow", at("L07") + 0.4 + i * 0.5, 0.45, "", i);
-S("ai/key", w("L09", "keys"), 0.4); S("hit-metal", w("L09", "lock") - 0.05, 0.3);
+S("key", w("L09", "keys"), 0.4); S("hit-metal", w("L09", "lock") - 0.05, 0.3);
 for (let i = 0; i < 3; i++) S("ai/hk-steps-above", w("L10", "footsteps") + 0.2 + i * 0.6, 0.75, "", i + 4);
 SL("ai/hk-room", at("L12") - 0.1, end("L12") + 0.2, 0.3, 0.2, 0.2, 1);
 SL("ai/winter-wind", at("L13") - 0.1, end("L15") + 0.2, 0.12, 0.6, 0.4);

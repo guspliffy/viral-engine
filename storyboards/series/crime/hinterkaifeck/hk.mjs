@@ -26,11 +26,12 @@ for (const ln of Object.values(LINE)) {
   const ws = ln.text.split(/\s+/), has = existsSync(`${VO}/${ln.id}.wav`), hw = existsSync(`${VO}/${ln.id}.words.json`);
   ln.real = has && hw;
   ln.len = has ? wavDur(`${VO}/${ln.id}.wav`) : ws.length / 2.9;
-  if (hw) { const heard = JSON.parse(readFileSync(`${VO}/${ln.id}.words.json`, "utf8")); ln.words = align(ws, heard); ln.len = Math.max(ln.len, heard[heard.length - 1][2]); }
+  if (hw) { const heard = JSON.parse(readFileSync(`${VO}/${ln.id}.words.json`, "utf8")); ln.words = align(ws, heard); ln.len = Math.min(ln.len, heard[heard.length - 1][2] + 0.2); }   // trailing silence of a take overlaps the next line (no audio is cut)
   else ln.words = ws.map((w, i) => [w, i * ln.len / ws.length, (i + 0.9) * ln.len / ws.length]);
   ln.phrases = phrases(ln.words, ln.text, autoCap(ln.text));
 }
 const GAP = Object.fromEntries(ORDER.map((id) => [id, 0.25]));
+GAP.L02 = 0.08; GAP.L03 = 0.08;   // hook done by ~6 s posted
 GAP.L08 = GAP.L15 = GAP.L22 = 0.5;   // held beat before the three whispers so they land
 GAP.L18 = 1.25;                      // 1.2 s of black after the barn door shuts (S18), no music
 { let prev = null; for (const id of ORDER) { const ln = LINE[id]; ln.at = prev ? prev.at + prev.len + GAP[id] : 0.15; ln.end = ln.at + ln.len; prev = ln; } }
