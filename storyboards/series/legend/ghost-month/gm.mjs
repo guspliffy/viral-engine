@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from "node:fs";
 import * as L from "../../../../tools/svg2d/lib/legend.mjs";
 import * as TW from "../../../../tools/svg2d/lib/legend-taiwan.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
-const { lerp, clamp, tr, ease, blinkAmt, n } = L;
+const { lerp, clamp, tr, ease, blinkAmt, n, mix } = L;
 
 export const W = 1080, H = 1920, FPS = 30;
 const VO = "out/legend-ghost/vo", SPEC = JSON.parse(readFileSync("storyboards/series/legend/ghost-month/lines.json", "utf8"));
@@ -75,6 +75,12 @@ const frame = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" h
 const push = (c, u, dz = 0.05, dy = 0) => ({ ...c, z: c.z + u * dz, y: c.y + u * dy });
 const LA = TW.LANE, HO = TW.HOME, RI = TW.RIVER, RO = TW.ROOM;
 const GHOSTS = (t, n0 = 5, walk = 0) => Array.from({ length: n0 }, (_, i) => ({ X: [-1.7, 1.3, -0.6, 2.1, 0.4, -2.4, 1.0][i % 7], Z: [8.4, 12, 16, 20, 26, 31, 36][i % 7] - walk * t * (0.25 + (i % 3) * 0.08), bow: i === 0 ? 1 : 0, a: 0.42 }));
+// the dark: walls #1c080a outside a gold pool of r px around (x, y); cold 0..1 turns the shadows jade (a fire died)
+const DARK = (x, y, r, cold = 0) => { const dk = mix("#1c080a", "#0e2a2c", clamp(cold));
+  return `<defs><radialGradient id="fpool" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"><stop offset="0" stop-color="${dk}" stop-opacity="0"/><stop offset="0.45" stop-color="${dk}" stop-opacity="0.25"/><stop offset="1" stop-color="${dk}" stop-opacity="0.93"/></radialGradient>` +
+    `<radialGradient id="fgold" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.7)}"><stop offset="0" stop-color="#ffcf6a" stop-opacity="${n(0.3 * (1 - cold * 0.5))}"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>` +
+    `<rect width="${W}" height="${H}" fill="url(#fpool)"/><rect width="${W}" height="${H}" fill="url(#fgold)" style="mix-blend-mode:screen"/>`; };
+const POOL = (b, n0 = 2) => { const f = [b.fires.l, b.fires.r]; return { x: (f[0].x + f[1].x) / 2, y: (f[0].y + f[1].y) / 2 + 60, r: 450 * Math.pow(0.6, 2 - n0) }; };
 // story fire state: [head, his left, his right]
 const F3 = [1, 1, 1], F2 = [0, 1, 1], F1 = [0, 1, 0];
 
@@ -88,15 +94,16 @@ const at = (x, w, k = 0) => wordAt(x.ln, w, k);   // a word's time within the cu
 //   reaches out of the dark for the fire on his left shoulder. It never touches.
 function frame0(c, u, t, o = {}) {
   const s = TW.lane(c, t, { ghosts: [{ X: -1.7, Z: 8.4, bow: 1, a: 0.35 }, { X: 1.4, Z: 15, a: 0.3 }] });
-  const b = B_(c, { ...LA.boy, view: 0, fires: o.fires || F3, head: o.head || 0 }, t), reach = o.reach ?? 1;
-  const tip = { x: b.fires.l.x - lerp(140, 26, reach), y: b.fires.l.y - lerp(90, 26, reach) };
-  return s.back + b.svg + HAND(tip.x, tip.y, 3.4, { rot: 24, sleeve: 240, t }) + s.front;
+  const reach = o.reach ?? 1, b = B_(c, { ...LA.boy, view: 0, fires: o.fires || F3, head: o.head || 0, size: o.S ?? 1, hunch: 2.2, lean: [0, 25 * reach, 0], jade: [0, 0.8 * reach, 0] }, t);
+  FACES.push({ x: b.fires.head.x, y: b.fires.head.y - 70, r: 70 });
+  const tip = { x: b.fires.l.x - lerp(190, 36, reach), y: b.fires.l.y - lerp(120, 40, reach) };
+  return s.back + b.svg + HAND(tip.x, tip.y, o.hk ?? 10.5, { rot: 24, sleeve: 110, t }) + s.front;
 }
-shot("1", "L01", () => 0, (u, x) => { TW.mood("night"); return frame0(push(LA.cam.back, u, 0.07), u, x.t, { reach: 0.55 + 0.35 * ease(clamp(u / 3.6)) }); });
+shot("1", "L01", () => 0, (u, x) => { TW.mood("night"); return frame0(push({ ...LA.cam.back, h0: 1066 }, u, 0.07), u, x.t, { S: 1.35, reach: 0.55 + 0.35 * ease(clamp(u / 3.6)) }); });
 // 1b L02 the anchor: closer on his head and shoulders; on "Turn your head" his head starts to turn, the left fire gutters
 shot("1b", "L02", () => T("L02") - 0.05, (u, x) => { TW.mood("night"); const c = push({ ...LA.cam.back, z: 0.95, y: 1.45, h0: 1000 }, u, 0.05);
   const tt = at(x, "turn"), oo = at(x, "out"), hd = 0.45 * ease(clamp((x.lu - tt) / 0.5)), lf = 1 - 0.85 * ease(clamp((x.lu - oo + 0.1) / 0.35));
-  return frame0(c, u, x.t, { reach: 0.95, head: hd, fires: [1, lf, 1] }); });
+  return frame0(c, u, x.t, { reach: 0.95, head: hd, fires: [1, lf, 1], hk: 12 }); });
 // 2 L03 down the lane the gate of the underworld swings open: jade light, fog
 shot("2", "L03", () => T("L03") - 0.1, (u, x) => { TW.mood("night"); const c = push(LA.cam.gate, u, 0.25), g = ease(clamp((x.lu - at(x, "gates") + 0.2) / 1.6));
   const s = TW.lane(c, x.t, { gate: g, table: 0, burner: 0, ghosts: g > 0.5 ? [{ X: -0.4, Z: 50, a: 0.4 * g }, { X: 0.6, Z: 49, a: 0.4 * g }] : [] }); return s.back + s.front; });
@@ -131,7 +138,8 @@ shot("11", "L12", () => T("L12") - 0.05, (u, x) => { TW.mood("night"); const c =
   const stp = ease(clamp((x.lu - at(x, "stopped") + 0.2) / 0.3)), red = ease(clamp((x.lu - at(x, "stopped", 1) + 0.4) / 0.8));
   return s.back + G_(c, { X: 0.5, Z: 17, dir: -1, fade: 1 - 0.85 * red, glow: 0.4 }, x.t).svg + B_(c, { X: -0.2, Z: 5.2 - u * 0.15 * (1 - stp), view: 1, dir: 1, fires: F3, walk: u * 1.2, stop: stp, worry: stp, look: stp ? 0.9 : 0.2 }, x.t).svg + s.front; });
 // 12 L13 the red envelope on the wet street: money, one long black hair
-shot("12", "L13", () => WD("L13", "red") - 0.3, (u, x) => { TW.mood("night"); const c = push(LA.cam.ground, u, 0.1), s = TW.lane(c, x.t, { env: { ...LA.env, hair: ease(clamp((x.lu - at(x, "hair") + 0.4) / 0.6)) * 0.6 + 0.4 } }); return s.back + s.front; });
+shot("12", "L13", () => WD("L13", "red") - 0.3, (u, x) => { TW.mood("night"); const c = push(LA.cam.ground, u, 0.1), s = TW.lane(c, x.t, {}), hr = ease(clamp((x.lu - at(x, "hair") + 0.4) / 0.6)) * 0.6 + 0.4, ex = 540, ey = 1150 - u * 8;
+  return s.back + TW.glowAt(ex, ey, 380, "redg", 0.5) + `<g transform="translate(${ex},${ey}) scale(1,0.62) translate(${-ex},${-ey})">` + TW.envelope(ex, ey, 39 + u * 1.2, { rot: -10, hair: hr, hairW: 0.1, notes: 1 }) + `</g>` + s.front; });
 shot("12a", "L13", () => T("L13") - 0.05, (u, x) => { TW.mood("night"); const c = push({ x: 0.3, y: 1.3, z: 0.6, h0: 900 }, u, 0.05), s = TW.lane(c, x.t, { env: { ...LA.env } }); return s.back + B_(c, { X: 0.2, Z: 3.1, view: 1, dir: 1, fires: F3, look: 0.6, shock: 0.3 }, x.t).svg + s.front; });
 // 13 L14 "just once": he crouches and picks it up
 shot("13", "L14", () => T("L14") - 0.05, (u, x) => { TW.mood("night"); const c = push({ x: 0.7, y: 1.1, z: 1.4, h0: 960 }, u, 0.06), s = TW.lane(c, x.t, {});
@@ -148,32 +156,33 @@ shot("15", "L16", () => T("L16") - 0.05, (u, x) => { TW.mood("night"); const c =
 // 16 L17 the river on lantern night; on "girl in red" we look down into the water: his reflection, and hers behind him
 shot("16", "L17", () => T("L17") - 0.1, (u, x) => { TW.mood("river"); const c = push(RI.cam.bank, u, 0.15), s = TW.river(c, x.t, {}); return s.back + B_(c, { ...RI.boy, view: 0, fires: F2 }, x.t).svg + s.front; });
 shot("16b", "L17", () => WD("L17", "girl") - 0.2, (u, x) => { TW.mood("river"); const c = { x: 0, y: 1.35, z: 0.2 + u * 0.06, h0: 1060 };
-  const g = TW.girl(c, { X: 0.42, Z: 2.25, dir: -1, part: ease(clamp((u - 0.4) / 0.6)), glow: 1 }, x.t), bb = TW.boy(c, { X: -0.12, Z: 1.5, view: 1, dir: 1, fires: F2, shock: 0.2 + 0.6 * ease(clamp((u - 0.6) / 0.4)), look: 0.1 }, x.t);
+  const g = TW.girl(c, { X: 0.08, Z: 1.75, size: 1.3, dir: -1, glow: 1 }, x.t), bb = TW.boy(c, { X: -0.12, Z: 1.5, view: 1, dir: 1, fires: F2, shock: 0.2 + 0.6 * ease(clamp((u - 0.6) / 0.4)), look: 0.1 }, x.t);
   face(bb.face); face(g.face, 20); return TW.water(x.t, { boySvg: bb.svg, girlSvg: g.svg }); });
 // 17 L18 he runs home, we see his back flying down the lane (doesn't turn)
 shot("17", "L18", () => T("L18") - 0.05, (u, x) => { TW.mood("night"); const c = push({ ...LA.cam.back, z: -1.2, h0: 860 }, u, 0.6), s = TW.lane(c, x.t, {});
   return s.back + B_(c, { X: 0.1, Z: 1.6 + u * 2.4, view: 0, fires: F2, run: u * 2.2 }, x.t).svg + s.front; });
 // 18 L19 home, the door shut behind him; he breathes. On "tapped" a pale hand lands on his left shoulder from behind
-shot("18", "L19", () => T("L19") - 0.35, (u, x) => { TW.mood("inside"); const c = push(HO.cam.tap, u, 0.06), s = TW.home(c, x.t, { lamps: 0.85 });
+shot("18", "L19", () => T("L19") - 0.35, (u, x) => { TW.mood("inside"); const c = push(HO.cam.tap, u, 0.06), s = TW.home(c, x.t, { lamps: 0 });
   const tp = x.lu - at(x, "tapped"), a = ease(clamp((tp + 0.35) / 0.35));
-  const b = B_(c, { ...HO.mid, view: 1, dir: 1, fires: F2, shock: tp > 0 ? 1 : 0, worry: 0.6, blink: bl(u) }, x.t);
-  return s.back + b.svg + (a > 0 ? HAND(b.fires.l.x + lerp(70, 8, a), b.fires.l.y + 6, 3.2, { rot: 200, sleeve: 220, tap: clamp(tp / 0.3), t: x.t }) : "") + s.front; });
+  const b = B_(c, { ...HO.mid, view: 1, dir: 1, fires: F2, shock: tp > 0 ? 1 : 0, worry: 0.6, blink: bl(u) }, x.t), pl = POOL(b);
+  return s.back + b.svg + s.front + DARK(pl.x, pl.y, pl.r) + (a > 0 ? HAND(b.fires.l.x + lerp(90, 12, a), b.fires.l.y + 6, b.k * 1.15, { rot: 200, sleeve: 110, tap: clamp(tp / 0.3), t: x.t }) : ""); });
 // 19 L20 he turns his whole body (front -> back): nothing there; the empty room, the dark iron door
-shot("19", "L20", () => T("L20") - 0.05, (u, x) => { TW.mood("inside"); const c = push(HO.cam.tap, u, 0.04), s = TW.home(c, x.t, { lamps: 0.85 });
-  const v = 1 - ease(clamp((x.lu - at(x, "turned") + 0.05) / 0.7));
-  return s.back + B_(c, { ...HO.mid, view: v, dir: 1, fires: F2, worry: 1 }, x.t).svg + s.front; });
+shot("19", "L20", () => T("L20") - 0.05, (u, x) => { TW.mood("inside"); const c = push(HO.cam.tap, u, 0.04), s = TW.home(c, x.t, { lamps: 0 });
+  const v = 1 - ease(clamp((x.lu - at(x, "turned") + 0.05) / 0.7)), b = B_(c, { ...HO.mid, view: v, dir: 1, fires: F2, worry: 1 }, x.t), pl = POOL(b);
+  return s.back + b.svg + s.front + DARK(pl.x, pl.y, pl.r); });
 // 20 L21 the other shoulder: we see his back; a hand comes in from the right onto his right shoulder
-shot("20", "L21", () => T("L21") - 0.05, (u, x) => { TW.mood("inside"); const c = push({ ...HO.cam.tap, z: 2.3 }, u, 0.05), s = TW.home(c, x.t, { lamps: 0.85 });
+shot("20", "L21", () => T("L21") - 0.05, (u, x) => { TW.mood("inside"); const c = push({ ...HO.cam.tap, z: 2.3 }, u, 0.05), s = TW.home(c, x.t, { lamps: 0 });
   const tp = x.lu - at(x, "tapped"), a = ease(clamp((tp + 0.35) / 0.35));
-  const b = B_(c, { ...HO.mid, view: 0, fires: F2 }, x.t);
-  return s.back + b.svg + (a > 0 ? HAND(b.fires.r.x + lerp(-70, -10, a) + 80, b.fires.r.y + 4, 3.2, { rot: 160, sleeve: 220, tap: clamp(tp / 0.3), t: x.t }) : "") + s.front; });
+  const b = B_(c, { ...HO.mid, view: 0, fires: F2 }, x.t), pl = POOL(b);
+  return s.back + b.svg + s.front + DARK(pl.x, pl.y, pl.r) + (a > 0 ? HAND(b.fires.r.x + lerp(110, 14, a), b.fires.r.y + 4, b.k * 1.15, { rot: 160, sleeve: 110, tap: clamp(tp / 0.3), t: x.t }) : ""); });
 // 21 L22 the honest line: close behind him, his head turns over his right shoulder...
-shot("21", "L22", () => T("L22") - 0.05, (u, x) => { TW.mood("inside"); const c = { x: -0.35, y: 1.62, z: 2.75, h0: 1080 }, s = TW.home(c, x.t, { lamps: 0.75 });
-  const hd = ease(clamp((x.lu - at(x, "see") + 0.2) / 0.8));
-  return s.back + B_(c, { ...HO.mid, view: 0, fires: F2, head: hd }, x.t).svg + s.front; });
+shot("21", "L22", () => T("L22") - 0.05, (u, x) => { TW.mood("inside"); const c = { x: -0.35, y: 1.62, z: 2.75, h0: 640 }, s = TW.home(c, x.t, { lamps: 0 });
+  const hd = ease(clamp((x.lu - at(x, "see") + 0.2) / 0.8)), b = B_(c, { ...HO.mid, view: 0, fires: F2, head: hd, lean: [0, 0, -20 * hd], jade: [0, 0, hd] }, x.t), pl = POOL(b);
+  return s.back + b.svg + s.front + DARK(pl.x, pl.y, pl.r, 0.3 * hd); });
 // 21b ...and she is right there, her hair parted, one eye; his right fire goes out (hard cut on "was")
-shot("21b", "L22", () => WD("L22", "who") - 0.05, (u, x) => { TW.mood("inside"); const c = { x: -0.15, y: 1.5, z: 3.0, h0: 800 }, s = TW.home(c, x.t, { lamps: 0.6 });
-  return s.back + G_(c, { X: -0.15, Z: 3.95, dir: -1, part: 1, glow: 1, hover: 2 }, x.t).svg + s.front; });
+shot("21b", "L22", () => WD("L22", "who") - 0.05, (u, x) => { TW.mood("inside"); const c = { x: -0.15, y: 1.5, z: 2.85 + u * 0.05, h0: 960 }, s = TW.home(c, x.t, { lamps: 0 }), g = G_(c, { X: -0.15, Z: 3.95, dir: -1, lift: ease(clamp((u - 0.3) / 0.8)), glow: 1, hover: 2 }, x.t);
+  const die = ease(clamp((x.lu - at(x, "was") + 0.1) / 0.4));
+  return s.back + g.svg + s.front + DARK(g.face.x, g.face.y + 40, lerp(520, 320, die), die); });
 // 22 L23 dawn: Ah-ma finds him, one fire left (his left)
 shot("22", "L23", () => T("L23") - 0.15, (u, x) => { TW.mood("inside", "dawn", 0.6); const c = push(HO.cam.room, u, 0.05), s = TW.home(c, x.t, { dawn: 0.7, lamps: 0.6 });
   return s.back + A_(c, { X: -0.2, Z: 4.3, dir: 1, worry: 1, stern: 0.2, look: 0.8 }, x.t) + B_(c, { X: 0.65, Z: 3.9, view: 1, dir: -1, fires: F1, out: [0, 0, 0.5 + u * 0.3], worry: 1, look: -0.6 }, x.t).svg + s.front; });
@@ -189,11 +198,12 @@ shot("25", "L26", () => T("L26") - 0.1, (u, x) => { TW.mood("night"); const c = 
   const s = TW.lane(c, x.t, { gate: g, table: 0, burner: 0, ghosts: [{ X: -0.6, Z: 48 + u * 0.5, a: 0.45 }, { X: 0.7, Z: 47 + u * 0.5, a: 0.45 }, { X: 0.1, Z: 44 + u * 0.6, a: 0.4 }] });
   return s.back + G_(c, { X: 0.2, Z: 42 + u * 1.2, dir: 1, fade: 0.2 + 0.6 * (1 - g), glow: 0.5 }, x.t).svg + s.front; });
 // 26 L27 today: the old red envelope on his desk
-shot("26", "L27", () => T("L27") - 0.15, (u, x) => { TW.mood("modern"); const c = push(RO.cam.close, u, 0.05), s = TW.room(c, x.t, { env: 1 }); return s.back + s.front; });
+shot("26", "L27", () => T("L27") - 0.15, (u, x) => { TW.mood("modern"); const c = push(RO.cam.close, u, 0.05), s = TW.room(c, x.t, { env: 0 }), ex = 540, ey = 1150 - u * 6;
+  return s.back + TW.glowAt(ex, ey, 360, "redg", 0.3) + `<g transform="translate(${ex},${ey}) scale(1,0.5) translate(${-ex},${-ey})">` + TW.envelope(ex, ey, 39 + u, { rot: -8, hair: 0.8, hairW: 0.1, old: 0.6 }) + `</g>` + s.front; });
 // 27 L28 the desk from behind him: one fire on his right shoulder; on "tapped" the pale hand in the red sleeve lands on his left
 shot("27", "L28", () => T("L28") - 0.1, (u, x) => { TW.mood("modern"); const c = push(RO.cam.desk, u, 0.06), s = TW.room(c, x.t, { env: 1 });
   const nr = N_(c, { ...RO.nar, fire: 0.6 }, x.t), tp = x.lu - at(x, "tapped"), a = ease(clamp((tp + 0.45) / 0.45));
-  return s.back + nr.svg + (a > 0 ? HAND(nr.shoulder.l.x - lerp(160, -4, a), nr.shoulder.l.y - lerp(90, 2, a), 4.2, { rot: 28, sleeve: 240, tap: clamp(tp / 0.3), t: x.t }) : "") + s.front; });
+  return s.back + nr.svg + (a > 0 ? HAND(nr.shoulder.l.x - lerp(160, -4, a), nr.shoulder.l.y - lerp(90, 2, a), nr.k * 1.2, { rot: 28, sleeve: 110, tap: clamp(tp / 0.3), t: x.t }) : "") + s.front; });
 
 // ---------------------------------------------------------------- timeline
 for (const s of SHOTS) { const ln = LINE[s.line]; let a = s.off(); if (a < ln.at) a = Math.max(a, prevEnd(s.line)); s.at = Math.max(0, a); }
