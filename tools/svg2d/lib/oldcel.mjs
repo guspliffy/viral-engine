@@ -73,7 +73,15 @@ export function shape(pts, fill, o = {}) {
   const { seed = 1, jit = 0, line = true } = o; let p = pts;
   if (jit) { const r = rng(seed * 13 + 5); p = pts.map(([x, y]) => [x + (r() - 0.5) * 2 * jit, y + (r() - 0.5) * 2 * jit]); }
   const d = smooth(p, true);
-  return `<path d="${toPath(d)}Z" fill="${fill}"/>` + (line ? ink(d, { ...o, closed: true, raw: true }) : "");
+  return `<path d="${toPath(d)}Z" fill="${fill}"/>` + (o.plaid ? plaid(o.plaid.id, d, o.plaid) : "") + (line ? ink(d, { ...o, closed: true, raw: true }) : "");
+}
+// patterned cloth: plaid bands clipped to a (smoothed) outline. id must be unique in the frame. Use via shape(..., { plaid: { id, gap } })
+export function plaid(id, d, o = {}) {
+  const { a = "#3c4eb0", b = PAL.cream, gap = 74, ang = -7, x0 = -400, x1 = 1500, y0 = -500, y1 = 2300, cx = 540, cy = 300 } = o;
+  let s = `<clipPath id="${id}"><path d="${toPath(d)}Z"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${ang} ${cx} ${cy})">`;
+  for (let x = x0; x < x1; x += gap) s += `<rect x="${n(x)}" y="${y0}" width="${n(gap * 0.3)}" height="${y1 - y0}" fill="${a}" opacity="0.5"/><rect x="${n(x + gap * 0.62)}" y="${y0}" width="${n(gap * 0.07)}" height="${y1 - y0}" fill="${b}" opacity="0.8"/>`;
+  for (let y = y0; y < y1; y += gap) s += `<rect x="${x0}" y="${n(y)}" width="${x1 - x0}" height="${n(gap * 0.3)}" fill="${a}" opacity="0.5"/><rect x="${x0}" y="${n(y + gap * 0.62)}" width="${x1 - x0}" height="${n(gap * 0.07)}" fill="${b}" opacity="0.8"/>`;
+  return s + "</g></g>";
 }
 // straight-edged shape: each edge is its own tapered pen stroke that overshoots the corner a touch (hand-ruled)
 export function poly(pts, fill, o = {}) {
@@ -210,3 +218,29 @@ export const glint = (x, y, r, col = "#fff8e2") => `<path d="M${n(x)},${n(y - r)
 export const shadowPoly = (pts, col = PAL.shadow) => `<path d="${toPath(pts)}Z" fill="${col}" style="mix-blend-mode:multiply"/>`;
 // camera: one transform per depth layer. par < 1 = far (moves less), > 1 = foreground
 export const layer = (s, c, par = 1, W = 1080, H = 1920) => `<g transform="translate(${W / 2} ${H / 2}) rotate(${n(c.r || 0)}) scale(${Math.round((1 + (c.z - 1) * (0.5 + 0.5 * par)) * 1000) / 1000}) translate(${n(-(W / 2 + (c.x - W / 2) * par))} ${n(-(H / 2 + (c.y - H / 2) * par))})">${s}</g>`;
+
+// ================================================================ 2.5D: depth planes, depth of field, haze, cast shadows, air
+// camera c = { x, y (truck, px on the D = 1 plane), p (dolly: how far the camera has pushed in), r }. A plane at depth D
+// (1 = the cast, < 1 = foreground, > 1 = back) scales by D / (D - p) and slides by truck / D, so near planes rush past
+// and far ones barely move. A plane the camera has passed (D - p < 0.1) is dropped. o.blur = 2 | 4 | 8 | 14 (depth of field).
+export const pz = (z) => 1 - 1 / z;   // dolly amount that gives the D = 1 plane a zoom of z
+export function plane(s, c, D, o = {}) {
+  const d = D - (c.p || 0); if (d < 0.1) return "";
+  const k = Math.round(D / d * 1000) / 1000, gg = `<g transform="translate(540 960) rotate(${n(c.r || 0)}) scale(${k}) translate(${n(-(540 + (c.x - 540) / D))} ${n(-(960 + (c.y - 960) / D))})">${s}</g>`;
+  return o.blur ? `<g filter="url(#dof${o.blur})">${gg}</g>` : gg;
+}
+export const DEPTH_DEFS = [2, 4, 8, 14].map((b) => `<filter id="dof${b}" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="${b}"/></filter>`).join("")
+  + `<filter id="sil" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="matrix" values="0 0 0 0 0.56  0 0 0 0 0.55  0 0 0 0 0.91  0 0 0 1 0"/></filter>`
+  + `<linearGradient id="haze" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1920"><stop offset="0" stop-color="#cfe0f4" stop-opacity="0.35"/><stop offset="0.45" stop-color="#e9e2f2" stop-opacity="0.75"/><stop offset="0.62" stop-color="#f6e6d8" stop-opacity="1"/><stop offset="0.8" stop-color="#f6e6d8" stop-opacity="0.3"/><stop offset="1" stop-color="#f6e6d8" stop-opacity="0"/></linearGradient>`
+  + `<linearGradient id="shaft" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff1cf" stop-opacity="0.75"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></linearGradient>`;
+// atmospheric fade: draw between two planes; everything behind it goes paler
+export const haze = (op = 0.4) => `<rect width="1080" height="1920" fill="url(#haze)" opacity="${op}"/>`;
+// cast shadow on the ground: the figure itself (feet at 0,0), laid flat and skewed, in the flat shadow tone
+export const castShadow = (inner, x, y, s = 1, lean = -0.9, flat = 0.36) => `<g transform="matrix(${s},0,${n(lean * s * 100) / 100},${n(-flat * s * 100) / 100},${n(x)},${n(y)})" filter="url(#sil)" style="mix-blend-mode:multiply">${inner}</g>`;
+// a shaft of light (soft-edged quad) and dust motes drifting in it: give them their own plane
+export const shaft = (pts, op = 0.3) => `<path d="${toPath(pts)}Z" fill="url(#shaft)" opacity="${op}" style="mix-blend-mode:screen"/>`;
+export function motes(t, seed, count = 26, o = {}) {
+  const { x0 = -100, y0 = 0, w = 1300, h = 1900, col = "#fff3d6" } = o, r = rng(seed * 53 + 1); let s = "";
+  for (let i = 0; i < count; i++) { const bx = r() * w, by = r() * h, vx = 14 + r() * 30, ph = r() * 6.3, rr = 2 + r() * 4.5, op = 0.25 + r() * 0.45; s += `<circle cx="${n(x0 + ((bx + t * vx) % w))}" cy="${n(y0 + ((by + t * -18 + 30 * Math.sin(t * 1.3 + ph) + h) % h))}" r="${n(rr)}" fill="${col}" opacity="${n(op * (0.6 + 0.4 * Math.sin(t * 3 + ph)))}"/>`; }
+  return s;
+}

@@ -2,7 +2,7 @@
 // 4 shots joined by 6-frame zoom-whips, no voice, no captions, no lettering. Kit: tools/svg2d/lib/oldcel.mjs.
 //   node tools/svg2d/render.mjs tools/svg2d/scenes/oldcel-dancing-test.mjs out/oldcel-dancing-raw.mp4
 //   node tools/svg2d/oldcel-finish.mjs out/oldcel-dancing-raw.mp4 out/oldcel-dancing-test.mp4     (old-film pass)
-import { PAL, n, lerp, clamp, mix, shade, rng, pp, ell, mirror, g, ring, ink, fine, shape, poly, tube, along, ticks, dots, dashRow, crack, masonry, grain, cobbleField, eye, teeth, hand, glint, shadowPoly, layer } from "../lib/oldcel.mjs";
+import { PAL, n, lerp, clamp, mix, shade, rng, pp, ell, mirror, g, ring, ink, fine, shape, poly, tube, along, ticks, dots, dashRow, crack, masonry, grain, cobbleField, eye, teeth, hand, glint, shadowPoly, layer, plane, pz, DEPTH_DEFS, haze, castShadow, shaft, motes } from "../lib/oldcel.mjs";
 export const W = 1080, H = 1920, FPS = 30, DUR = 10;
 const CUTS = [0, 2.3, 5.0, 7.3, 10];
 const memo = {}, once = (k, f) => (memo[k] ??= f());
@@ -17,14 +17,14 @@ const DPOSE = [
   { lean: -10, aL: [-170, -470, -265, -500], aR: [170, -470, 265, -520], fL: [-40, 0], fR: [135, -45], br: 0.5, sw: 15 },
   { lean: 15, aL: [-120, -560, -60, -680], aR: [130, -560, 90, -690], fL: [-110, -50], fR: [40, 0], br: -0.6, sw: -20 },
 ];
-function dancer(k, ov, face = 0) {
+function dancer(k, ov, face = 0, id = "dsk") {
   const P = DPOSE[k % 4], L = P.lean * (1 + 0.35 * ov), sw = P.sw * (1 + 0.6 * ov), hx = L * 1.5, hy = -545; let s = "";
   for (const [f, sx, sd] of [[P.fL, -38, 1], [P.fR, 38, 2]]) {
     s += tube(pp(sx, -170, (sx + f[0]) / 2 + sx * 0.5, (f[1] - 170) / 2, f[0], f[1] - 14), [46, 40, 30, 26], PAL.cream, { seed: 300 + sd });
     s += shape(pp(f[0] - 22, f[1] - 22, f[0] + 14, f[1] - 26, f[0] + Math.sign(sx) * 58, f[1] - 4, f[0] + Math.sign(sx) * 50, f[1] + 8, f[0] - 20, f[1] + 8), PAL.gold, { seed: 310 + sd, w: 3 });
   }
   const sk = pp(-66, -335, -118, -235, -158 - sw, -112, -82 - sw, -92, -10 - sw, -110, 78 - sw, -90, 164 - sw, -116, 118, -235, 66, -335);
-  s += shape(sk, PAL.blue, { seed: 320, jit: 3 }) + shape(pp(40, -330, 100, -235, 150 - sw, -118, 80 - sw, -94, 60 - sw * 0.6, -200), PAL.blueD, { line: false });
+  s += shape(sk, PAL.blue, { seed: 320, jit: 3, plaid: { id, gap: 46, x0: -340, x1: 340, y0: -440, y1: 40, cx: 0, cy: -200, ang: -8 } }) + g(shape(pp(40, -330, 100, -235, 150 - sw, -118, 80 - sw, -94, 60 - sw * 0.6, -200), "#a4a9ee", { line: false }), { extra: 'style="mix-blend-mode:multiply"' });
   s += dashRow(pp(-140 - sw, -128, -10 - sw, -128, 150 - sw, -134), { seed: 321, gap: 15, len: 9, col: PAL.gold, op: 1, tw: 4 });
   for (const x of [-60, -5, 55]) s += ink(pp(x * 0.6, -320, x - sw * 0.5, -220, x * 1.5 - sw, -135), { seed: 322 + x, w: 3 });
   s += shape(pp(-62, -335, -76, -420, -58 + L, -472, 58 + L, -472, 76, -420, 62, -335), PAL.blueD, { seed: 330, jit: 2 });
@@ -58,9 +58,11 @@ function dancer(k, ov, face = 0) {
 
 // ================================================================ extras: same line, fewer marks (feet at 0,0)
 function townie(o) {
-  const { seed, bw = 95, bh = 250, col = PAL.blue, hw = 62, hh = 72, jowl = 1.2, hat = "coif", hatCol = PAL.cream, beard = 0, nose = 1, look = 0, mouth = "line", sh = false, arm = 0, armSide = -1, blink = 0 } = o;
+  const { seed, bw = 95, bh = 250, col = PAL.blue, hw = 62, hh = 72, jowl = 1.2, hat = "coif", hatCol = PAL.cream, beard = 0, nose = 1, look = 0, mouth = "line", sh = false, arm = 0, armSide = -1, blink = 0, hip = 1, sho = 1, apron = false, neck = 0, stub = false, ears = false } = o;
   const C = (c) => (sh ? shade(c, 0.5) : c), SK = C(PAL.skin), SKS = sh ? shade(PAL.skinS, 0.55) : PAL.skinS; let s = "";
-  s += shape(pp(-bw * 0.5, -bh, -bw * 0.96, -bh * 0.82, -bw * 1.05, -bh * 0.3, -bw * 0.9, 0, bw * 0.9, 0, bw * 1.05, -bh * 0.3, bw * 0.96, -bh * 0.82, bw * 0.5, -bh), C(col), { seed, jit: 4 });
+  s += shape(pp(-bw * 0.5 * sho, -bh, -bw * 0.96 * sho, -bh * 0.82, -bw * 1.05 * (1 + hip) / 2, -bh * 0.3, -bw * 0.9 * hip, 0, bw * 0.9 * hip, 0, bw * 1.05 * (1 + hip) / 2, -bh * 0.3, bw * 0.96 * sho, -bh * 0.82, bw * 0.5 * sho, -bh), C(col), { seed, jit: 4 });
+  if (apron) s += shape(pp(-bw * 0.5, -bh * 0.4, bw * 0.5, -bh * 0.4, bw * 0.6 * hip, -6, -bw * 0.6 * hip, -6), C(PAL.cream), { seed: seed + 8, jit: 3, w: 3 });
+  if (neck) s += tube(pp(0, -bh + 10, 0, -bh - neck - 10), [hw * 0.55, hw * 0.5], SKS, { seed: seed + 9, w: 3 });
   s += shape(pp(bw * 0.25, -bh * 0.98, bw * 0.96, -bh * 0.82, bw * 1.05, -bh * 0.3, bw * 0.9, 0, bw * 0.3, 0, bw * 0.5, -bh * 0.5), C(mix(col, PAL.shadeTo, 0.3)), { line: false });
   s += ink(pp(-bw, -bh * 0.42, 0, -bh * 0.38, bw, -bh * 0.42), { seed: seed + 1, w: 3.4 }) + shape(rect(-9, -bh * 0.38 - 9, 18, 18), C(PAL.gold), { seed: seed + 2, w: 2.2 });
   s += ticks(-bw * 0.8, -bh * 0.3, bw * 1.6, bh * 0.28, 7, { seed: seed + 3, len: 22, ang: PI / 2, angVar: 0.15 }) + dashRow(pp(-bw * 0.8, -bh * 0.7, 0, -bh * 0.66, bw * 0.8, -bh * 0.7), { seed: seed + 4, gap: 14, len: 8 });
@@ -82,7 +84,10 @@ function townie(o) {
   if (hat === "brim") h += shape(pp(-hw * 1.7, -hh * 0.5, -hw * 0.7, -hh * 0.72, -hw * 0.6, -hh * 1.5, hw * 0.6, -hh * 1.55, hw * 0.7, -hh * 0.72, hw * 1.7, -hh * 0.5, 0, -hh * 0.36), C(hatCol), { seed: seed + 18, jit: 3, w: 3.4 }) + ink(pp(-hw * 0.68, -hh * 0.8, 0, -hh * 0.7, hw * 0.68, -hh * 0.8), { seed: seed + 19, w: 3 });
   if (hat === "hood") h += shape(pp(0, -hh * 1.25, -hw * 1.05, -hh * 0.85, -hw * 1.3, hh * 0.3, -hw * 1.2, hh * 1.1, -hw * 0.75, hh * 0.9, -hw * 0.95, 0, -hw * 0.6, -hh * 0.6, 0, -hh * 0.75, hw * 0.6, -hh * 0.6, hw * 0.95, 0, hw * 0.75, hh * 0.9, hw * 1.2, hh * 1.1, hw * 1.3, hh * 0.3, hw * 1.05, -hh * 0.85), C(hatCol), { seed: seed + 18, jit: 2, w: 3.2 }) + shape(pp(0, -hh * 1.25, hw * 0.3, -hh * 1.7, hw * 0.9, -hh * 1.5, hw * 0.5, -hh * 1.3), C(hatCol), { seed: seed + 19, w: 3 });
   if (hat === "bald") h += ticks(-hw * 1.05, -hh * 0.5, hw * 2.1, hh * 0.4, 14, { seed: seed + 18, len: 14, ang: PI / 2, angVar: 0.5, col: PAL.ink, inside: (x) => Math.abs(x) > hw * 0.7 }) + fine(pp(-hw * 0.3, -hh * 0.6, 0, -hh * 0.66, hw * 0.3, -hh * 0.6), { seed: seed + 19 });
-  return s + g(h, { x: 0, y: -bh - hh * 0.72, r: look * 4 });
+  if (stub) h += dots(-hw * 0.8, hh * 0.35, hw * 1.6, hh * 0.6, 22, { seed: seed + 21, col: PAL.ink, r0: 1.5 });
+  if (ears) h = shape(ell(-hw * 1.05, 0, hw * 0.2, hh * 0.3, 7), SK, { seed: seed + 22, w: 3 }) + shape(ell(hw * 1.05, 0, hw * 0.2, hh * 0.3, 7), SKS, { seed: seed + 23, w: 3 }) + h;
+  if (hat === "tall") h += shape(pp(-hw * 0.9, -hh * 0.55, -hw * 0.7, -hh * 1.9, -hw * 0.1, -hh * 2.2, hw * 0.6, -hh * 1.8, hw * 0.9, -hh * 0.55, 0, -hh * 0.75), C(hatCol), { seed: seed + 18, jit: 3, w: 3.4 }) + dashRow(pp(-hw * 0.85, -hh * 0.75, 0, -hh * 0.93, hw * 0.85, -hh * 0.75), { seed: seed + 19, gap: 12, len: 9 });
+  return s + g(h, { x: 0, y: -bh - hh * 0.72 - neck, r: look * 4 });
 }
 
 // ================================================================ SHOT 1: worn shoes, close
@@ -107,16 +112,16 @@ const S1P = [
   [{ x: 410, y: 1215, d: 6 }, { x: 660, y: 880, d: 38 }], [{ x: 400, y: 850, d: 40 }, { x: 670, y: 1225, d: 6 }],
   [{ x: 385, y: 1235, d: -4 }, { x: 760, y: 1010, d: -28 }], [{ x: 320, y: 990, d: -26 }, { x: 690, y: 1215, d: 4 }],
 ];
-function shot1(t) {
+function shot1(t, wp = 0) {
   const { k, dt } = stepAt(t, 1 / 6), ov = ring(dt, 12, 34), P = S1P[k % 4], punch = t > 1.2 ? 0.1 * (1 - 0.6 * ring(t - 1.2, 9, 22)) : 0;
-  const c = { x: 540 + 16 * Math.sin(t * 1.7), y: 1040 + 12 * Math.sin(t * 2.3 + 1), z: 1.03 + 0.03 * t + punch, r: 0.7 * Math.sin(t * 1.3) };
+  const c = { x: lerp(480, 600, t / 2.3) + 10 * Math.sin(t * 1.7), y: 1040 + 12 * Math.sin(t * 2.3 + 1), p: pz(1.02 + 0.045 * t + punch) + wp, r: 0.7 * Math.sin(t * 1.3) };
   const ground = once("s1g", () => `<rect x="-300" y="-300" width="1700" height="2600" fill="${PAL.mortar}"/>` + cobbleField(-240, 1320, -140, 2120, { seed: 11, h0: 62, h1: 190 })
     + crack(700, 1500, 240, 0.4, { seed: 12 }) + crack(180, 1680, 180, -0.5, { seed: 13 }) + ticks(-200, 400, 1500, 1600, 60, { seed: 14, len: 11, angVar: 1.5 })
     + shadowPoly(pp(-400, -400, 1500, -400, 1500, 260, -400, 760)));
   const boot = once("s1b", () => shoe({ col: mix(PAL.blueD, PAL.ink, 0.25), toes: false, seed: 40 }));
   let bg = "";
   [[60, 520, -1, 0], [190, 560, 1, 0], [930, 500, -1, 1], [1050, 545, 1, 0]].forEach(([x, y, sx, tap]) => { bg += tube(pp(x, y - 330, x, y - 10), [84, 70], shade(PAL.rust, 0.55), { seed: 41 + x, w: 3 }) + g(boot, { x, y, sx: 0.5 * sx, sy: 0.5, px: -5, py: -70, r: tap ? -sx * 14 * Math.max(0, Math.sin(t * 9)) : 0 }); });
-  let s = layer(ground, c, 1) + layer(bg, c, 0.85), fg = "";
+  let s = plane(ground, c, 1.05) + plane(bg, c, 1.7, { blur: 2 }), fg = "";
   P.forEach((f, i) => {
     const sd = i ? 1 : -1, down = f.y > 1150, y = f.y + (down ? 20 * ov : -44 * ov) + 3 * Math.sin(t * 52 + i), x = f.x + 3 * Math.sin(t * 47 + i * 2), hx = 540 + sd * 100, hy = 330;
     fg += `<ellipse cx="${n(x + sd * 130)}" cy="1428" rx="${down ? 250 : 160}" ry="${down ? 40 : 26}" fill="${PAL.shadow}" style="mix-blend-mode:multiply"/>`;
@@ -124,19 +129,22 @@ function shot1(t) {
     let leg = tube(ax, [210, 196, 160, 124, 100], PAL.cream, { seed: 50 + i, w: 4.2 });
     for (const u of [0.3, 0.42, 0.54, 0.66]) { const q = along(ax, u), hw = 58 - u * 22; leg += dashRow(pp(q.x - q.ty * hw, q.y + q.tx * hw, q.x + q.tx * 10, q.y + q.ty * 10, q.x + q.ty * hw, q.y - q.tx * hw), { seed: 52 + i * 9 + u * 100, gap: 15, len: 11, ang: PI / 2 }); }
     for (const u of [0.8, 0.88, 0.95]) { const q = along(ax, u); leg += ink([[q.x - q.ty * 46, q.y + q.tx * 46], [q.x + q.tx * 12, q.y + q.ty * 12], [q.x + q.ty * 40, q.y - q.tx * 40]], { seed: 60 + i * 9 + u * 100, w: 3.2 }); }
-    const q = along(ax, 0.5); leg += shape(ell(q.x + sd * 14, q.y, 24, 30, 7), PAL.skin, { seed: 66 + i, w: 2.8, jit: 4 }) + ticks(q.x + sd * 14 - 34, q.y - 40, 68, 80, 8, { seed: 67 + i, len: 9, col: PAL.ink, inside: (a, b) => Math.hypot(a - q.x - sd * 14, b - q.y) > 26 });
+    const q = along(ax, 0.5), kx = q.x + sd * 10; leg += poly(pp(kx - 30, q.y - 34, kx + 26, q.y - 28, kx + 32, q.y + 26, kx - 24, q.y + 34), PAL.blue, { seed: 66 + i, w: 3 }) + dashRow(pp(kx - 22, q.y - 26, kx + 20, q.y - 20, kx + 24, q.y + 18, kx - 18, q.y + 26, kx - 22, q.y - 22), { seed: 67 + i, gap: 11, len: 8, col: PAL.cream, op: 1, tw: 3, ang: PI / 2 });
     fg += leg + g(once("s1shoe" + i + (down ? "d" : "u"), () => shoe({ seed: 70 + i * 20, flap: down ? 0 : 16 })), { x, y, sx: sd * 1.1, sy: 1.1 * (down ? 1 - 0.07 * ov : 1), r: sd * (f.d + (down ? 0 : 10 * ov)), px: -5, py: -70 });
     if (down && dt < 0.2) { const u = dt / 0.2; for (const j of [0, 1, 2]) fg += g(once("puff" + j, () => shape(ell(0, 0, 44, 32, 7), PAL.litH, { seed: 80 + j, jit: 7, w: 3 })), { x: x + sd * (150 + j * 90 + u * 60), y: 1420 - j * 16 - u * 50, sx: 0.5 + u * 1.1, extra: `opacity="${n(1 - u)}"` }); fg += ticks(x + sd * 60 - 150, 1300 - u * 120, 300, 120, 7, { seed: 85 + k, len: 12, angVar: 2, col: PAL.ink }); }
   });
   const hem = once("s1h", () => {
-    let h = shape(pp(240, -260, 840, -260, 935, 290, 885, 396, 792, 332, 690, 412, 590, 346, 490, 422, 390, 352, 290, 412, 198, 336, 146, 292), PAL.blue, { seed: 90, jit: 3, w: 4.4 });
-    h += shape(pp(640, -260, 840, -260, 935, 290, 885, 396, 792, 332, 720, 380, 690, 100), PAL.blueD, { line: false });
+    let h = shape(pp(240, -260, 840, -260, 935, 290, 885, 396, 792, 332, 690, 412, 590, 346, 490, 422, 390, 352, 290, 412, 198, 336, 146, 292), PAL.blue, { seed: 90, jit: 3, w: 4.4, plaid: { id: "hemp", gap: 92 } });
+    h += g(shape(pp(640, -260, 840, -260, 935, 290, 885, 396, 792, 332, 720, 380, 690, 100), "#a4a9ee", { line: false }), { extra: 'style="mix-blend-mode:multiply"' });
     h += dashRow(pp(170, 262, 540, 300, 910, 262), { seed: 91, gap: 26, len: 20, col: PAL.gold, op: 1, tw: 7, ang: 0.5 }) + dashRow(pp(176, 226, 540, 262, 904, 226), { seed: 92, gap: 13, len: 8, col: PAL.ink });
     for (const [a, b] of [[300, 240], [420, 400], [540, 500], [650, 640], [760, 830]]) h += ink(pp(a, -200, (a + b) / 2 - 10, 60, b, 330), { seed: 93 + a, w: 4 });
     return h + ticks(180, 300, 720, 90, 16, { seed: 94, len: 14, ang: PI / 2, angVar: 0.4, col: PAL.ink });
   });
-  s += layer(fg + g(hem, { x: 540 + (k % 2 ? 22 : -22) * (1 + 0.5 * ov), y: -260, r: (k % 2 ? 2.4 : -2.4) * (1 + 0.6 * ov), px: 540, py: -260 }), c, 1.06);
-  return s;
+  s += plane(fg, c, 1) + plane(g(hem, { x: 540 + (k % 2 ? 22 : -22) * (1 + 0.5 * ov), y: -260, r: (k % 2 ? 2.4 : -2.4) * (1 + 0.6 * ov), px: 540, py: -260 }), c, 0.9);
+  s += plane(shaft(pp(300, -300, 900, -300, 1500, 2100, 500, 2100), 0.3) + motes(t, 3, 30), c, 0.7, { blur: 2 });
+  // foreground, out of focus: a cart wheel turning at the frame edge
+  const wheel = once("wheel", () => { const a = shade(PAL.wood, 0.45), b = shade(PAL.wood, 0.65); let w = ink(ell(0, 0, 330, 330, 16), { closed: true, w: 64, col: a, seed: 96, wob: 3 }); for (let i = 0; i < 6; i++) w += ink(pp(Math.cos(i * PI / 3) * 40, Math.sin(i * PI / 3) * 40, Math.cos(i * PI / 3) * 310, Math.sin(i * PI / 3) * 310), { w: 34, col: a, seed: 97 + i, taper: 0.02 }); return w + shape(ell(0, 0, 70, 70, 10), b, { seed: 98, w: 5 }); });
+  return s + plane(g(wheel, { x: 1130, y: 1720, r: t * 40 }), c, 0.5, { blur: 8 });
 }
 
 // ================================================================ SHOT 2: the square, wide
@@ -163,25 +171,27 @@ function house(x, w, yTop, yBase, o = {}) {
 const bird = (x, y, s, fl, seed) => ink(pp(x - 26 * s, y - 14 * s * fl, x - 10 * s, y - 4 * s * fl, x, y, x + 10 * s, y - 4 * s * fl, x + 26 * s, y - 14 * s * fl), { seed, w: 3.4 * Math.max(0.8, s), taper: 0.35 });
 function birds(t, y0, seedBase = 0) { let s = ""; for (let i = 0; i < 4; i++) s += bird(((200 + i * 330 + t * (120 + i * 25)) % 1500) - 200, y0 + i * 62 + 24 * Math.sin(t * 2 + i), 0.9 + 0.2 * (i % 2), Math.sin(t * 16 + i * 2), seedBase + 400 + i); return s; }
 const CROWD = [
-  { x: 60, y: 1420, s: 1.0, sh: true, seed: 500, col: PAL.rust, bw: 120, hw: 74, jowl: 1.35, hat: "brim", hatCol: PAL.blueD, beard: 1, nose: 1.2 },
-  { x: 215, y: 1385, s: 0.92, sh: true, seed: 530, col: PAL.blue, bw: 78, bh: 280, hw: 52, hh: 80, jowl: 0.95, hat: "coif", nose: 1.5, mouth: "o" },
-  { x: 335, y: 1352, s: 0.8, sh: true, seed: 560, col: PAL.cream, bw: 100, bh: 200, hw: 66, jowl: 1.4, hat: "hood", hatCol: PAL.rust, nose: 0.8 },
-  { x: 830, y: 1362, s: 0.84, seed: 590, col: PAL.cream, bw: 84, bh: 290, hw: 50, hh: 84, jowl: 0.9, hat: "bald", beard: 2, nose: 1.6 },
-  { x: 950, y: 1395, s: 0.95, seed: 620, col: PAL.blue, bw: 128, bh: 230, hw: 78, jowl: 1.45, hat: "brim", hatCol: PAL.rust, nose: 1.1, armSide: -1 },
-  { x: 1062, y: 1432, s: 1.02, seed: 650, col: PAL.rust, bw: 92, bh: 255, hw: 60, jowl: 1.2, hat: "coif", nose: 1, mouth: "o" },
+  { x: 55, y: 1425, s: 1.02, sh: true, seed: 500, col: PAL.rust, bw: 125, hw: 76, jowl: 1.4, hat: "brim", hatCol: PAL.blueD, beard: 1, nose: 1.2, hip: 1.25, sho: 0.9 },
+  { x: 205, y: 1385, s: 0.95, sh: true, seed: 530, col: PAL.blue, bw: 66, bh: 300, hw: 46, hh: 84, jowl: 0.85, hat: "tall", hatCol: PAL.rust, nose: 1.7, mouth: "o", neck: 26, hip: 0.8, ears: true },
+  { x: 290, y: 1440, s: 0.5, sh: true, seed: 545, col: PAL.gold, bw: 84, bh: 170, hw: 84, hh: 80, jowl: 1.1, hat: "bald", nose: 0.6, mouth: "o", ears: true },
+  { x: 352, y: 1350, s: 0.8, sh: true, seed: 560, col: PAL.cream, bw: 100, bh: 190, hw: 68, jowl: 1.45, hat: "hood", hatCol: PAL.rust, nose: 0.8, hip: 1.5, sho: 0.8, apron: true },
+  { x: 820, y: 1362, s: 0.86, seed: 590, col: PAL.cream, bw: 70, bh: 310, hw: 48, hh: 86, jowl: 0.85, hat: "bald", beard: 2, nose: 1.7, neck: 20, hip: 0.75, stub: true, ears: true },
+  { x: 945, y: 1398, s: 0.97, seed: 620, col: PAL.blue, bw: 135, bh: 215, hw: 80, jowl: 1.5, hat: "brim", hatCol: PAL.rust, nose: 1.1, armSide: -1, hip: 1.1, sho: 1.1, stub: true, apron: true },
+  { x: 1066, y: 1436, s: 1.04, seed: 650, col: PAL.rust, bw: 88, bh: 250, hw: 62, jowl: 1.25, hat: "coif", nose: 1, mouth: "o", hip: 1.45, sho: 0.75 },
 ];
 function crowd(t) {
-  let s = "";
+  let s = "", sh = "";
   CROWD.forEach((o, i) => {
-    const point = i === 4 ? (t > 1.0 ? 1 + 0.25 * ring(t - 1.0, 9, 28) : 0) : 0, gasp = i === 1 && t > 1.6, bl = Math.abs(((t + i * 0.37) % 1.3) - 1.2) < 0.05 ? 1 : 0;
-    const key = `c${i}-${point > 0 ? "p" : ""}${gasp ? "g" : ""}${bl}-${i === 4 ? n(point * 20) : 0}`;
-    const body = once(key, () => townie({ ...o, look: o.x < 540 ? 1 : -1, arm: point, blink: bl, mouth: i === 4 && point ? "o" : gasp ? "o" : o.mouth, armSide: o.armSide ?? (o.x < 540 ? 1 : -1) }));
+    const point = i === 5 ? (t > 1.0 ? 1 + 0.25 * ring(t - 1.0, 9, 28) : 0) : 0, gasp = i === 1 && t > 1.6, bl = Math.abs(((t + i * 0.37) % 1.3) - 1.2) < 0.05 ? 1 : 0;
+    const key = `c${i}-${point > 0 ? "p" : ""}${gasp ? "g" : ""}${bl}-${i === 5 ? n(point * 20) : 0}`;
+    const body = once(key, () => townie({ ...o, look: o.x < 540 ? 1 : -1, arm: point, blink: bl, mouth: i === 5 && point ? "o" : gasp ? "o" : o.mouth, armSide: o.armSide ?? (o.x < 540 ? 1 : -1) }));
+    if (!o.sh) sh += castShadow(body, o.x, o.y, o.s);
     s += g(body, { x: o.x, y: o.y + (gasp ? -14 * ring(t - 1.6, 9, 26) : 0), sx: o.s, sy: o.s * (1 + 0.012 * Math.sin(t * 3 + i * 1.7)) });
   });
-  return s;
+  return sh + s;
 }
-function shot2(t) {
-  const c = { x: lerp(505, 575, t / 2.7), y: lerp(1010, 1050, t / 2.7), z: 1.02 + 0.045 * t, r: 0.5 * Math.sin(t * 0.9) };
+function shot2(t, wp = 0) {
+  const c = { x: lerp(455, 635, t / 2.7), y: lerp(1000, 1050, t / 2.7), p: 0.03 + 0.06 * t + wp, r: 0.5 * Math.sin(t * 0.9) };
   const far = once("s2far", () => {
     const B = "#9db0e8", B2 = "#b4c3ee"; let s = poly(pp(-300, 1130, -300, 700, -160, 640, -40, 720, 60, 620, 180, 700, 330, 690, 420, 600, 500, 700, 980, 690, 1080, 610, 1200, 700, 1400, 660, 1400, 1130), B2, { line: false });
     s += poly(pp(520, 1130, 520, 640, 640, 640, 640, 380, 672, 380, 705, 110, 738, 380, 770, 380, 770, 560, 930, 560, 930, 1130), B, { seed: 200, w: 2.6, col: PAL.red });
@@ -200,16 +210,17 @@ function shot2(t) {
   const { k, dt } = stepAt(t, 0.2), ov = ring(dt, 11, 30), hop = k % 2 ? 0 : -26;
   let s = `<rect width="${W}" height="${H}" fill="${PAL.sky}"/>`;
   for (let i = 0; i < 3; i++) s += g(once("cloud" + i, () => shape(pp(-130, 0, -90, -34, -30, -30, 0, -62, 60, -52, 90, -20, 140, -6, 100, 16, -90, 18), "#eef0f4", { seed: 205 + i, jit: 8, w: 2.6, col: PAL.red, op: 0.7 })), { x: ((180 + i * 420 + t * 14) % 1500) - 200 - (c.x - 540) * 0.15, y: 250 + i * 110, sx: 1 + i * 0.25 });
-  s += layer(birds(t, 300) + far, c, 0.3) + layer(mid, c, 0.6) + layer(ground, c, 1);
-  const D = g(`<ellipse cx="0" cy="6" rx="150" ry="24" fill="${PAL.shadow}" style="mix-blend-mode:multiply"/>`, { x: 540, y: 1440 }) + g(dancer(k, ov, k >> 1), { x: 540, y: 1440 + hop * (1 - 0.3 * ov), sx: 0.84 });
-  s += layer(crowd(t) + D, c, 1);
+  s += plane(birds(t, 300) + far, c, 6, { blur: 2 }) + haze(0.6) + plane(mid, c, 2.3) + haze(0.22) + plane(ground, c, 1.2);
+  const dn = dancer(k, ov, k >> 1);
+  s += plane(castShadow(dn, 540, 1446, 0.84) + g(dn, { x: 540, y: 1440 + hop * (1 - 0.3 * ov), sx: 0.84 }), c, 1.2) + plane(crowd(t), c, 1.08);
+  s += plane(shaft(pp(-200, -200, 500, -200, 1300, 2000, 300, 2000), 0.26) + motes(t, 5, 26), c, 0.8, { blur: 2 });
   const fgH = once("s2fg", () => {
     const a = shade(PAL.rust, 0.62), b = shade(PAL.blue, 0.55); let f = shape(pp(-170, 2000, -150, 1760, -60, 1640, 70, 1610, 210, 1650, 290, 1780, 300, 2000), shade(PAL.skin, 0.6), { seed: 700, jit: 5 });
     f += shape(pp(-260, 1700, -90, 1640, -40, 1500, 180, 1490, 240, 1640, 400, 1700, 70, 1750), a, { seed: 701, jit: 4 }) + ticks(-100, 1760, 380, 160, 22, { seed: 702, len: 16, ang: PI / 2, angVar: 0.3, col: PAL.ink });
     f += shape(pp(800, 2000, 790, 1790, 850, 1660, 960, 1590, 1090, 1640, 1170, 1780, 1190, 2000), b, { seed: 703, jit: 5 }) + shape(pp(960, 1590, 1000, 1500, 1080, 1520, 1050, 1610), b, { seed: 704 }) + dashRow(pp(830, 1800, 980, 1760, 1150, 1810), { seed: 705, gap: 18, len: 12 }) + dashRow(pp(820, 1880, 980, 1840, 1170, 1890), { seed: 706, gap: 18, len: 12 });
     return f;
   });
-  return s + layer(g(fgH, { y: 8 * Math.sin(t * 2.4) }), c, 1.5);
+  return s + plane(g(fgH, { y: 8 * Math.sin(t * 2.4) - 40 }), c, 0.55, { blur: 8 });
 }
 
 // ================================================================ SHOT 3: the thin baker's body joins in; the bread goes up
@@ -237,9 +248,9 @@ function bakerHead(f) {   // f: 0 neutral, 1 blink, 2 look down, 3 shock (down),
   return h;
 }
 const smooth_ = (p) => { const o = []; const N = p.length; for (let i = 0; i < N; i++) { const a = p[(i - 1 + N) % N], b = p[i], c = p[(i + 1) % N], d = p[(i + 2) % N]; for (let j = 0; j < 5; j++) { const t = j / 5, t2 = t * t, t3 = t2 * t, f = (q) => 0.5 * (2 * b[q] + (-a[q] + c[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * t3); o.push([f(0), f(1)]); } } return o; };
-function shot3(t) {
+function shot3(t, wp = 0) {
   const T0 = 0.7, go = t >= T0, m = go ? Math.floor((t - T0) / 0.2 + 1e-6) : -1, dt = go ? t - T0 - m * 0.2 : 0, ov = go ? ring(dt, 11, 30) : 0, A = m % 2 === 0;
-  const punch = go ? 0.1 * (1 - 0.7 * ring(t - T0, 8, 22)) : 0, c = { x: 548 + 18 * Math.sin(t * 1.2), y: 930 + 30 * (t / 2.3), z: 1.02 + 0.02 * t + punch, r: 0.6 * Math.sin(t * 1.1 + 1) };
+  const punch = go ? 0.1 * (1 - 0.7 * ring(t - T0, 8, 22)) : 0, c = { x: lerp(620, 480, t / 2.3) + 8 * Math.sin(t * 1.2), y: 930 + 30 * (t / 2.3), p: pz(1.02 + 0.03 * t + punch) + wp, r: 0.6 * Math.sin(t * 1.1 + 1) };
   const bg = once("s3bg", () => {
     let s = `<rect x="-300" y="-300" width="1700" height="2500" fill="${PAL.lit}"/>` + ticks(-200, -200, 1500, 1300, 50, { seed: 900, len: 10, angVar: 1.5 });
     s += masonry(-260, 1180, 1100, 500, { seed: 901, course: 74, cracks: 2 }) + poly(rect(-300, 1150, 1700, 34), PAL.wood, { seed: 902, w: 3.4 }) + grain(-300, 1154, 1700, 26, { seed: 903 });
@@ -254,11 +265,13 @@ function shot3(t) {
   });
   // pretzel sign on an iron bracket, swinging
   const sign = once("s3sign", () => ink(pp(0, 0, 0, 70), { seed: 920, w: 4 }) + tube(pp(-60, 150, -70, 90, -20, 76, 30, 110, 0, 170, -40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 921, w: 3 }) + tube(pp(60, 150, 70, 90, 20, 76, -30, 110, 0, 170, 40, 190), [20, 22, 20, 22, 18], PAL.gold, { seed: 922, w: 3 }) + dots(-60, 80, 120, 100, 12, { seed: 923, col: PAL.cream, op: 1, r0: 2.6 }));
-  let s = layer(bg + ink(pp(760, 170, 900, 150, 1010, 170), { seed: 924, w: 6 }) + ink(pp(780, 250, 860, 200, 900, 152), { seed: 925, w: 4 }) + g(sign, { x: 960, y: 166, r: 9 * Math.sin(t * 3.1) }), c, 0.75);
+  let s = plane(bg, c, 1.9, { blur: 2 }) + haze(0.2);
+  const fgS = plane(g(ink(pp(-120, 6, 0, -8, 500, 4), { seed: 924, w: 11, taper: 0.03 }) + g(sign, { r: 9 * Math.sin(t * 3.1) }), { x: 1000, y: 110, sx: 1.7 }), c, 0.6, { blur: 4 }) + plane(g(once("s3sh", () => shape(pp(-200, 2100, -160, 1640, -40, 1500, 140, 1470, 300, 1560, 380, 1760, 400, 2100), shade(PAL.blue, 0.55), { seed: 926, jit: 5, w: 5 }) + shape(pp(0, 1500, 30, 1330, 150, 1260, 270, 1320, 290, 1480, 160, 1540), shade(PAL.skin, 0.6), { seed: 927, jit: 4, w: 5 })), { y: 10 * Math.sin(t * 2.2) }), c, 0.5, { blur: 8 });
   const dk = stepAt(t + 0.07, 0.2);
-  let mid = g(dancer(dk.k + 1, ring(dk.dt, 11, 30), dk.k >> 1), { x: 150, y: 1700 + (dk.k % 2 ? 0 : -20), sx: 0.66 });
+  const dn3 = dancer(dk.k + 1, ring(dk.dt, 11, 30), dk.k >> 1);
+  let mid = castShadow(dn3, 150, 1704, 0.66) + g(dn3, { x: 150, y: 1700 + (dk.k % 2 ? 0 : -20), sx: 0.66 });
   mid += g(once("s3t" + (t > 1.1 ? 1 : 0), () => townie({ seed: 930, col: PAL.rust, bw: 130, bh: 240, hw: 80, jowl: 1.45, hat: "hood", hatCol: PAL.blue, look: -1, mouth: t > 1.1 ? "o" : "line", sh: true, nose: 1.2 })), { x: 1010, y: 1700, sx: 1.15, sy: 1.15 * (1 + 0.012 * Math.sin(t * 3)) });
-  s += layer(mid, c, 0.88);
+  s += plane(mid, c, 1.45);
   // ---- the baker
   const tilt = go ? (A ? -6 : 6) * (1 + 0.5 * ov) : 1.5 * Math.sin(t * 9) * clamp((t - 0.4) / 0.3), hopY = go ? (A ? -22 : 0) - 16 * ov : 0, cx = 560;
   const f = !go ? (t > 0.45 ? 2 : t > 0.24 && t < 0.34 ? 1 : 0) : [3, 3, 4, 5][(m >> 1) % 4 === 0 ? 0 : (m >> 1) % 4];
@@ -281,8 +294,10 @@ function shot3(t) {
   let front = "";
   arms.forEach(([ex, ey, wx, wy], i) => {
     const sd = i ? 1 : -1, ax = pp(cx + sd * 176, 940, cx + ex, ey, cx + wx, wy), col = i ? PAL.blueD : PAL.blue;
-    let a = tube(ax, [92, 84, 70, 60], col, { seed: 960 + i, w: 4.2 }); const q = along(ax, 0.5);
-    a += fine(pp(q.x - 30, q.y - 8, q.x, q.y + 8, q.x + 26, q.y - 12), { seed: 962 + i, w: 3 }) + dashRow(pp(cx + wx - 34, wy - sd * 6, cx + wx + 34, wy + sd * 6), { seed: 964 + i, gap: 12, len: 12, col: PAL.cream, op: 1, tw: 4 });
+    const fa = pp(lerp(cx + ex, cx + wx, -0.15), lerp(ey, wy, -0.15), cx + wx, wy), fang = Math.atan2(wy - ey, wx - ex);
+    let a = tube(fa, [70, 64, 56], i ? PAL.skinS : PAL.skin, { seed: 966 + i, w: 4 });   // bare, hairy forearm
+    for (const u of [0.3, 0.45, 0.6, 0.75, 0.9]) { const q = along(fa, u); a += ticks(q.x - 22, q.y - 22, 44, 44, 5, { seed: 967 + i * 9 + u * 20, len: 13, ang: fang + 0.6, angVar: 0.4, col: PAL.ink, op: 0.85, tw: 2.4 }); }
+    a += tube(pp(cx + sd * 176, 940, lerp(cx + sd * 176, cx + ex, 0.6), lerp(940, ey, 0.6), cx + ex, ey), [92, 88, 84], col, { seed: 960 + i, w: 4.2 }) + dashRow(pp(cx + ex - Math.sin(fang) * 40, ey + Math.cos(fang) * 40, cx + ex + Math.sin(fang) * 40, ey - Math.cos(fang) * 40), { seed: 964 + i, gap: 12, len: 14, col: PAL.cream, op: 1, tw: 4, ang: PI / 2 });
     const rot = Math.atan2(wy - ey, wx - ex) * 180 / PI + 90;
     a += g(once("s3hand" + i + (go ? "o" : "h"), () => hand({ skin: i ? PAL.skinS : PAL.skin, seed: 970 + i * 40, spread: go ? 1.9 : 0.7, curl: go ? 0 : 0.7, thumb: i ? -1 : 1 })), { x: cx + wx, y: wy, r: go ? rot : sd * -150, sx: 0.84 });
     if (go) b += a; else front += a;
@@ -304,11 +319,12 @@ function shot3(t) {
   LV.forEach(([vx, vy, sp], i) => { const x = cx - 90 + i * 60 + vx * tau, y = 1235 + vy * tau + 1700 * tau * tau; if (y < 2100) fly += g(once("loaf" + i, () => loaf(1000 + i * 10)), { x, y, r: i * 20 - 30 + sp * tau, sx: 0.95 }); });
   const by = 1330 - 1350 * tau + 1900 * tau * tau;
   const bk = by < 2300 ? g(basket, { x: cx + 60 * tau, y: by, r: 230 * tau }) : "";
-  s += layer(g(b, { x: cx, y: 1700 + hopY, r: tilt, px: cx, py: 1700 }) + (go ? bk + fly : fly + bk) + g(front, { x: cx, y: 1700, r: tilt, px: cx, py: 1700 }), c, 1);
-  return s;
+  s += plane(g(b, { x: cx, y: 1700 + hopY, r: tilt, px: cx, py: 1700 }) + (go ? bk + fly : fly + bk) + g(front, { x: cx, y: 1700, r: tilt, px: cx, py: 1700 }), c, 1);
+  return s + plane(shaft(pp(200, -300, 760, -300, 1400, 2100, 500, 2100), 0.3) + motes(t, 7, 28), c, 0.78, { blur: 2 }) + fgS;
 }
 
 // ================================================================ SHOT 4: the town official, jaw drop (head centre = 0,0)
+const stJ = (pts, J) => pts.map(([x, y]) => (Math.abs(x) > 200 && y > 120 ? [x, y + J * clamp((y - 120) / 260)] : [x, y]));
 const UPPER = pp(0, -400, -170, -385, -275, -290, -310, -140, -300, 10, -345, 140, -388, 290, -352, 402, -270, 420, -215, 330, -170, 252, -90, 226, 0, 236, 90, 226, 170, 252, 215, 330, 270, 420, 352, 402, 388, 290, 345, 140, 300, 10, 310, -140, 275, -290, 170, -385);
 function official(e) {   // e: { drop, shock, blink, look:[x,y], brow, wig, hat, handIn, tw }
   const d = e.drop, SK = PAL.skin; let s = "";
@@ -323,10 +339,10 @@ function official(e) {   // e: { drop, shock, blink, look:[x,y], brow, wig, hat,
   // ears
   s += once("o-ears", () => shape(pp(-296, -110, -350, -130, -368, -40, -340, 40, -300, 30), SK, { seed: 1120, w: 4 }) + fine(pp(-340, -100, -344, -40, -322, 0), { seed: 1121, w: 3 }) + shape(pp(296, -110, 350, -130, 368, -40, 340, 40, 300, 30), PAL.skinS, { seed: 1122, w: 4 }));
   // second chin, squashed by the jaw
-  s += g(once("o-chin2", () => shape(pp(-300, 420, -336, 560, -210, 690, 0, 716, 210, 690, 336, 560, 300, 420), PAL.skinS, { seed: 1125, jit: 3, w: 4.2 }) + dots(-240, 560, 480, 120, 24, { seed: 1126 })), { y: d * 0.4 });
+  s += g(once("o-chin2", () => shape(pp(-330, 420, -420, 560, -330, 720, -120, 790, 0, 800, 120, 790, 330, 720, 420, 560, 330, 420), SK, { seed: 1125, jit: 3, w: 4.6 }) + shape(pp(160, 440, 330, 420, 420, 560, 330, 720, 120, 790, 60, 794, 240, 640), PAL.skinS, { line: false }) + shape(pp(-360, 560, -300, 540, -250, 640, -300, 690), PAL.skinH, { line: false }) + ink(pp(-380, 600, -240, 720, 0, 752, 240, 720, 380, 600), { seed: 1127, w: 4.4 }) + dots(-320, 560, 640, 200, 70, { seed: 1126, col: PAL.ink, r0: 1.6 })), { y: d * 0.45, sx: 1 + d / 1400, sy: 1 - d / 1800, py: 600 + 0 });
   // jaw piece: chin, lower jowls, beard; all of it drops
   const jawSkin = once("o-jaw", () => shape(pp(-332, 180, -356, 380, -304, 524, -160, 604, 0, 622, 160, 604, 304, 524, 356, 380, 332, 180), SK, { seed: 1130, jit: 3, w: 4.4 }) + shape(pp(150, 200, 332, 180, 356, 380, 304, 524, 160, 604, 120, 600, 220, 420), PAL.skinS, { line: false }) + dots(-300, 380, 600, 200, 60, { seed: 1131, col: PAL.ink, r0: 1.7 }) + fine(pp(-250, 470, -160, 540, -60, 560), { seed: 1132, w: 3 }));
-  s += g(jawSkin, { y: d });
+  s += g(jawSkin + once("o-bristle", () => ticks(-320, 400, 640, 190, 70, { seed: 1133, len: 9, ang: PI / 2, angVar: 0.5, col: PAL.ink, op: 0.85, tw: 2.2, inside: (x, y) => Math.abs(x) > 150 || y > 520 })), { y: d });
   s += shape(pp(-168, 250 + d * 0.45, -120, 222, 0, 216, 120, 222, 168, 250 + d * 0.45, 124, 272 + d, 0, 284 + d, -124, 272 + d), PAL.mouth, { seed: 1135, w: 4 });
   if (d > 12) s += once("o-ut", () => teeth(-118, 118, 228, 40, 8, { seed: 1136 }));
   const lower = once("o-lower", () => {
@@ -338,13 +354,15 @@ function official(e) {   // e: { drop, shock, blink, look:[x,y], brow, wig, hat,
   });
   s += g(lower, { y: d + 300, r: e.wig * 1.6, py: 300 });
   // upper head
-  s += once("o-upper", () => {
-    let q = shape(UPPER, SK, { seed: 1150, jit: 3, line: false });
-    q += shape(pp(110, -396, 170, -385, 275, -290, 310, -140, 300, 10, 345, 140, 388, 290, 352, 402, 270, 420, 215, 330, 196, 200, 236, 60, 180, -90, 214, -250), PAL.skinS, { line: false });
-    q += shape(pp(-300, 150, -230, 120, -200, 220, -250, 330, -340, 340, -350, 240), PAL.skinH, { line: false }) + shape(pp(-150, -350, -40, -372, -20, -300, -140, -270), PAL.skinH, { line: false });
-    q += ink(smooth_(UPPER.map(([x, y], i) => [x + [3, -2, 2, -3][i % 4], y + [-2, 3, -3, 2][i % 4]])), { seed: 1151, closed: true, raw: true, w: 4.8 });
+  const J = Math.round(d * 0.3 / 3) * 3;   // upper jowls stretch with the drop (stepped, so the cache holds a few shapes)
+  s += once("o-upper" + J, () => {
+    const UPJ = stJ(UPPER, J);
+    let q = shape(UPJ, SK, { seed: 1150, jit: 3, line: false });
+    q += shape(stJ(pp(110, -396, 170, -385, 275, -290, 310, -140, 300, 10, 345, 140, 388, 290, 352, 402, 270, 420, 215, 330, 196, 200, 236, 60, 180, -90, 214, -250), J), PAL.skinS, { line: false });
+    q += shape(stJ(pp(-300, 150, -230, 120, -200, 220, -250, 330, -340, 340, -350, 240), J), PAL.skinH, { line: false }) + shape(pp(-150, -350, -40, -372, -20, -300, -140, -270), PAL.skinH, { line: false });
+    q += ink(smooth_(UPJ.map(([x, y], i) => [x + [3, -2, 2, -3][i % 4], y + [-2, 3, -3, 2][i % 4]])), { seed: 1151, closed: true, raw: true, w: 4.8 });
     // nose-to-jowl folds, cheek creases, pores
-    q += ink(pp(-92, 120, -170, 170, -214, 250, -222, 330), { seed: 1152, w: 4.4 }) + ink(pp(92, 120, 170, 170, 214, 250, 222, 330), { seed: 1153, w: 4.4 }) + fine(pp(-250, 60, -300, 150, -310, 250), { seed: 1154, w: 3 }) + fine(pp(250, 60, 300, 150, 310, 250), { seed: 1155, w: 3 });
+    q += ink(stJ(pp(-92, 120, -170, 170, -214, 250, -222, 330), J), { seed: 1152, w: 4.4 }) + ink(stJ(pp(92, 120, 170, 170, 214, 250, 222, 330), J), { seed: 1153, w: 4.4 }) + ink(stJ(pp(-250, 60, -300, 150, -316, 270), J), { seed: 1154, w: 3.4 }) + ink(stJ(pp(250, 60, 300, 150, 316, 270), J), { seed: 1155, w: 3.4 }) + fine(pp(-200, -40, -250, 10, -262, 70), { seed: 11541, w: 3 }) + fine(pp(-120, 20, -150, 60, -140, 100), { seed: 11542, w: 3 }) + fine(pp(120, 20, 150, 60, 140, 100), { seed: 11543, w: 3 });
     q += dots(-340, 150, 680, 250, 70, { seed: 1156, col: PAL.red, r0: 1.8, inside: (x) => Math.abs(x) > 215 }) + ticks(-360, 240, 720, 150, 30, { seed: 1157, len: 9, ang: PI / 2, angVar: 0.5, col: PAL.ink, inside: (x) => Math.abs(x) > 240 });
     // the nose: a big bulb
     q += shape(pp(-34, -40, -52, 40, -100, 96, -84, 152, -30, 166, 0, 178, 30, 166, 84, 152, 100, 96, 52, 40, 34, -40), SK, { seed: 1158, line: false }) + shape(pp(10, -30, 34, -40, 52, 40, 100, 96, 84, 152, 30, 166, 50, 110, 20, 50), PAL.skinS, { line: false }) + shape(ell(-22, 84, 30, 34, 8), PAL.skinH, { line: false });
@@ -360,7 +378,7 @@ function official(e) {   // e: { drop, shock, blink, look:[x,y], brow, wig, hat,
   }
   for (let i = 0; i < 3; i++) s += ink(pp(-170 + i * 18, -236 - i * 40 - e.shock * 30 - e.brow * 12, -40, -250 - i * 40 - e.shock * 42 - e.brow * 16, 60, -244 - i * 40 - e.shock * 42, 180 - i * 22, -232 - i * 40 - e.shock * 30), { seed: 1180 + i, w: 3.6, col: PAL.red, op: 0.9 });
   // moustache wings ride the upper lip
-  const wing = once("o-mo", () => poly(pp(-6, 176, -90, 156, -200, 184, -278, 250, -304, 350, -252, 300, -228, 334, -192, 280, -160, 302, -122, 254, -80, 268, -40, 240, -6, 236), PAL.ink, { seed: 1185, jit: 2, w: 3 }) + ticks(-260, 180, 240, 90, 10, { seed: 1186, len: 22, ang: 2.6, angVar: 0.3, col: PAL.red, op: 1, tw: 3 }));
+  const wing = once("o-mo", () => poly(pp(14, 172, -90, 156, -200, 184, -278, 250, -304, 350, -252, 300, -228, 334, -192, 280, -160, 302, -122, 254, -80, 268, -40, 244, 14, 246), PAL.ink, { seed: 1185, jit: 2, w: 3 }) + ticks(-260, 180, 240, 90, 10, { seed: 1186, len: 22, ang: 2.6, angVar: 0.3, col: PAL.red, op: 1, tw: 3 }));
   s += g(wing, { y: 190, r: e.wig * 2 - e.shock * 7, py: 190 }) + g(wing, { y: 190, r: -(e.wig * 2 - e.shock * 7), sx: -1, sy: 1, py: 190 });
   // hat: the silhouette
   const hat = once("o-hat", () => {
@@ -372,7 +390,7 @@ function official(e) {   // e: { drop, shock, blink, look:[x,y], brow, wig, hat,
   s += g(hat, { x: 300, y: -300 - e.hat * 70, r: -e.hat * 9, px: 300, py: -300 });
   return s;
 }
-function shot4(t) {
+function shot4(t, wp = 0) {
   const TS = 1.05, sh = t >= TS, dt = t - TS, ov = sh ? ring(dt, 7, 24) : 0, T2 = 1.9, d2 = t >= T2 ? 1 + 0.4 * ring(t - T2, 8, 26) : 0;
   const q = sh ? Math.sin(t * 46) * clamp(1 - dt / 1.6, 0.25, 1) : 0;
   const e = {
@@ -380,17 +398,20 @@ function shot4(t) {
     shock: sh ? 1 : 0, blink: !sh && t > 0.27 && t < 0.36 ? 1 : 0,
     look: sh ? (t > 2.3 ? [0.25, 0.5] : t > 1.5 ? [0.9, 0.3] : [-0.5, 0.4]) : t > 0.55 ? [-0.9, 0] : [0.2, 0.1], brow: !sh && t > 0.8 ? 1 : 0, wig: q, hat: sh ? 1 + 0.9 * ov : 0, tw: !sh && t > 0.8,
   };
-  const punch = sh ? 0.085 * (1 - 0.7 * ring(dt, 8, 22)) : 0, c = { x: 540 + 14 * Math.sin(t * 1.4), y: 960 - 22 * (t / 2.7), z: 1.0 + 0.022 * t + punch, r: 0.5 * Math.sin(t * 1.2) };
+  const punch = sh ? 0.085 * (1 - 0.7 * ring(dt, 8, 22)) : 0, c = { x: lerp(480, 600, t / 2.7), y: 960 - 22 * (t / 2.7), p: pz(1.0 + 0.03 * t + punch) + wp, r: 0.5 * Math.sin(t * 1.2) };
   // set thrown out of focus, the dance going on behind
   const bg = once("s4bg", () => `<rect x="-300" y="-300" width="1700" height="2500" fill="${PAL.sky}"/>` + house(-240, 560, 520, 1500, { seed: 1200, sh: true, door: false }) + house(700, 600, 640, 1500, { seed: 1220, wall: PAL.cream, door: false }) + `<rect x="-300" y="1500" width="1700" height="700" fill="${PAL.lit}"/>` + shadowPoly(pp(-400, 1500, 500, 1500, 100, 2200, -400, 2200)));
   const dk = stepAt(t, 0.2);
-  let s = `<g filter="url(#dof)">` + layer(bg + birds(t, 380, 50) + g(dancer(dk.k, 0, 0), { x: 130, y: 1620 + (dk.k % 2 ? 0 : -30), sx: 0.75 }) + g(dancer(dk.k + 2, 0, 1), { x: 960, y: 1600 + (dk.k % 2 ? -30 : 0), sx: 0.7 }), c, 0.55) + `</g>`;
+  let s = plane(bg + birds(t, 380, 50), c, 3.4, { blur: 8 }) + haze(0.3) + plane(g(dancer(dk.k, 0, 0, "da"), { x: 110, y: 1640 + (dk.k % 2 ? 0 : -30), sx: 0.8 }) + g(dancer(dk.k + 2, 0, 1, "db"), { x: 990, y: 1620 + (dk.k % 2 ? -30 : 0), sx: 0.75 }), c, 1.9, { blur: 4 });
   let o = official(e);
   // sweat drops fly at the shock; a hand slaps the cheek
   if (sh && dt < 0.5) for (const [vx, vy, i] of [[-520, -700, 0], [560, -640, 1], [-300, -900, 2]]) o += g(once("drop" + i, () => shape(pp(0, -26, -13, 4, 0, 18, 13, 4), PAL.lilac, { seed: 1240 + i, w: 3 })), { x: vx * dt + Math.sign(vx) * 300, y: -200 + vy * dt + 1800 * dt * dt, r: vx / 12 });
   if (d2) o += g(once("o-hand", () => tube(pp(0, 330, 0, 60), [250, 190], PAL.rust, { seed: 1250, w: 4.6 }) + shape(pp(-110, 40, 110, 40, 100, 100, -100, 100), PAL.cream, { seed: 1251, jit: 4, w: 4 }) + dashRow(pp(-100, 70, 100, 70), { seed: 1252, gap: 20, len: 16 }) + g(hand({ seed: 1260, ring: true, spread: 1.5, thumb: 1 }), { y: 50, sx: 1.55 })), { x: -392 + 60 * (d2 - 1), y: 610 - 90 * (d2 - 1), r: 24 - 20 * (d2 - 1), py: 0 });
-  s += layer(g(o, { x: 540, y: 850 + (sh ? -34 - 30 * ov : 6 * Math.sin(t * 2.6)), sx: 0.97, r: sh ? -2.5 - 3 * ov + q * 0.4 : 1.2 * Math.sin(t * 1.5) }), c, 1);
-  return s;
+  s += plane(g(o, { x: 540, y: 850 + (sh ? -34 - 30 * ov : 6 * Math.sin(t * 2.6)), sx: 0.97, r: sh ? -2.5 - 3 * ov + q * 0.4 : 1.2 * Math.sin(t * 1.5) }), c, 1);
+  s += plane(shaft(pp(-300, -300, 300, -300, 1100, 2100, 100, 2100), 0.26) + motes(t, 9, 28), c, 0.75, { blur: 2 });
+  // foreground, out of focus: a townsman's hat and shoulder at the frame edge
+  const fg = once("s4fg", () => shape(pp(760, 2100, 800, 1800, 900, 1700, 1060, 1690, 1220, 1760, 1300, 2100), shade(PAL.blue, 0.55), { seed: 1270, jit: 5, w: 6 }) + shape(pp(880, 1720, 870, 1560, 950, 1470, 1080, 1480, 1150, 1570, 1130, 1720), shade(PAL.skin, 0.6), { seed: 1271, jit: 4, w: 6 }) + shape(pp(760, 1560, 900, 1500, 930, 1360, 1110, 1350, 1150, 1500, 1300, 1560, 1020, 1610), shade(PAL.rust, 0.6), { seed: 1272, jit: 4, w: 6 }));
+  return s + plane(g(fg, { y: 12 * Math.sin(t * 2.1) }), c, 0.5, { blur: 14 });
 }
 
 // ================================================================ assemble: shots + zoom-whips
@@ -398,13 +419,14 @@ const SHOTS = [shot1, shot2, shot3, shot4];
 const shotOf = (t) => { let i = 0; while (i < 3 && t >= CUTS[i + 1] - 1e-6) i++; return i; };
 export function draw(t) {
   const f = Math.round(t * FPS), i = shotOf(f / FPS), f0 = Math.round(CUTS[i] * FPS), f1 = Math.round(CUTS[i + 1] * FPS), tl = (f - f0) / FPS;
-  let z = 1, b = 0;
-  if (i < 3 && f1 - f <= 3) { const j = 3 - (f1 - f); z = [1.16, 1.55, 2.3][j]; b = [12, 34, 64][j]; }
-  if (i > 0 && f - f0 < 3) { z = [2.0, 1.42, 1.1][f - f0]; b = [48, 24, 8][f - f0]; }
-  const body = SHOTS[i](tl);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><filter id="dof" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="7"/></filter>`
+  // whips are depth moves: the camera dollies hard through the foreground planes (wp) under a streak blur
+  let wp = 0, b = 0;
+  if (i < 3 && f1 - f <= 3) { const j = 3 - (f1 - f); wp = [0.12, 0.3, 0.5][j]; b = [10, 30, 58][j]; }
+  if (i > 0 && f - f0 < 3) { wp = [0.46, 0.27, 0.09][f - f0]; b = [46, 22, 7][f - f0]; }
+  const body = SHOTS[i](tl, wp);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${DEPTH_DEFS}`
     + (b ? `<filter id="whip" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="${b} ${n(b * 0.3)}"/></filter>` : "") + `</defs><rect width="${W}" height="${H}" fill="${PAL.lit}"/>`
-    + (b ? `<g filter="url(#whip)"><g transform="translate(540 960) scale(${z}) translate(-540 -960)">${body}</g></g>` : body) + `</svg>`;
+    + (b ? `<g filter="url(#whip)">${body}</g>` : body) + `</svg>`;
 }
 // framecheck: no captions; faces = the two close-up leads (screen px)
 export function probe(t) {
