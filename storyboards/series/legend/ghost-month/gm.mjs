@@ -175,7 +175,7 @@ shot("16b", "L17", () => WD("L17", "girl") - 0.2, (u, x) => { TW.mood("river"); 
   const g = TW.girl(c, { X: 0.08, Z: 1.75, size: 1.3, dir: -1, glow: 1 }, x.t), bb = TW.boy(c, { X: -0.12, Z: 1.5, view: 1, dir: 1, fires: F2, shock: 0.2 + 0.6 * ease(clamp((u - 0.6) / 0.4)), look: 0.1 }, x.t);
   face(bb.face); face(g.face, 20); if (g.face) for (const dy of [60, 150, 240]) FACES.push({ x: g.face.x, y: g.face.y - dy, r: g.face.r + 40 });   // the veil and the crown
   return TW.water(x.t, { boySvg: bb.svg, girlSvg: g.svg }) + BANK(x.t); });
-// 17 L18 he runs home, we see his back flying down the lane (doesn't turn)
+// 17 L18 he runs home toward us down the reverse-angle lane, envelope in hand (he does not turn)
 mshot("17", "L18", () => T("L18") - 0.05, (u, x) => { TW.mood("night"); const c = { x: 0.15, y: 1.25, z: 0.3 - u * 1.1, h0: 900 }, s = TW.lane(c, x.t, {});
   return s.back + B_(c, { X: 0.1, Z: 4.6 - u * 1.7, view: 1, dir: 1, fires: F2, run: u * 2.2, hold: 1, shock: 0.8, worry: 1 }, x.t).svg + s.front; });
 // 18 L19 home, the door shut behind him; he breathes. On "tapped" a pale hand lands on his left shoulder from behind
