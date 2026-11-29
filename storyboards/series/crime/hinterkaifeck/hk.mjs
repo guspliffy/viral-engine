@@ -90,7 +90,7 @@ const andreasLamp = (c, o = {}) => X.andreas({ arms: ["down", "lampUp"], flick: 
 
 // S1 (L01) frame 0: pillow height, looking up the ceiling boards; four steps bend them, dust streams, both faces wide-eyed at the bottom
 shot("S1", "L01", "L01", (c) => {
-  const p = c.u / c.d, K = camAB(cam([0.0, 1.2, 1.95], [0.0, 2.45, 4.2], 880), cam([0.16, 1.5, 2.6], [0.05, 2.3, 3.4], 880), p * 0.75, c.t);
+  const p = c.u / c.d, K = camAB(cam([0.3, 1.25, 1.9], [0.12, 1.66, 3.9], 900), cam([0.16, 1.3, 2.4], [0.06, 1.9, 3.9], 880), p, c.t);
   return R.bedroom3(K, c.t, { bend: bedBends(c.t, 0.3), dust: 1, grip: 1 });
 }, { capY: 330 });
 // S2 (L02) deep in the hay, straws pass the lens; Andreas's lamp + face rise through the hatch
