@@ -153,6 +153,7 @@ export function person(o) {
     const hr = bw * 0.16, arm = tube(pp(shx, shy, ex, ey, mx, my), [bw * 0.4, bw * 0.36, bw * 0.3], C(body), { seed: seed + 60 + i, w: 3.4 }) + fine(pp(ex - bw * 0.12, ey - 6, ex, ey + 4, ex + bw * 0.12, ey - 4), { seed: seed + 64 + i, w: 2.2 }) + dashRow(pp(mx - bw * 0.15, my - 8, mx + bw * 0.15, my - 8), { seed: seed + 66 + i, gap: 7, len: 5, col: stc, op: 0.8, tw: 2 }) + shape(pp(mx - hr, my - 2, mx + hr, my - 2, mx + hr * 1.05, my + hr * 1.3, mx + hr * 0.5, my + hr * 1.75, mx - hr * 0.5, my + hr * 1.75, mx - hr * 1.05, my + hr * 1.3), C(PAL.skin), { seed: seed + 62 + i, w: 2.6, jit: 1 }) + tube(pp(mx - sd * hr * 0.9, my + hr * 0.2, mx - sd * hr * 1.5, my + hr * 0.8), [hr * 0.55, hr * 0.45], C(PAL.skin), { seed: seed + 68 + i, w: 2.4 }) + [-0.35, 0.05, 0.45].map((u, k) => fine(pp(mx + u * hr, my + hr * 1.1, mx + u * hr, my + hr * 1.7), { seed: seed + 70 + i * 3 + k, w: 1.8 })).join("");
     if (arms[i] === "lantern" || arms[i] === "lampUp") front += g(lantern({ lit: lampLit, flick, seed: seed + 70 }), { x: mx, y: my + 4, sx: 0.85, r: 3 * Math.sin(flick * 3) });
     if (arms[i] === "case") front += g(suitcase({ seed: seed + 80 }), { x: mx, y: my + 10, sx: 0.8, r: 2 });
+    if (o.handTool && o.handTool[i]) front += g(o.handTool[i].svg, { x: mx, y: my + hr * 0.9, r: o.handTool[i].r || 0 });   // a tool gripped in this hand (card px, grip at 0,0)
     if (back && arms[i] !== "lampUp") s = arm + s; else front = arm + front;
   });
   if (head) s += g(head, { x: 0, y: top - 6 + headY + hu - (o.hs ?? 1.6) * 40 + 40, r: hunch * -4, sx: o.hs ?? 1.6 });   // cartoon proportion: big heads (like the approved test)
@@ -322,12 +323,12 @@ export const LAMPUP = vnorm([0.15, -1, -0.35]), LAMPIN = vnorm([0.3, 0.7, -0.7])
 export function setHatch(K, t, o = {}) {
   const box3L = (K_, A, B, col, sd, o_ = {}) => box3(K_, A, B, col, sd, { ...o_, tone: T3 });
   const T3 = (c, nr) => toneL(c, nr, LAMPUP);
-  const { modern = false, open = 0, eye: showEye = !modern, blink = 0, lamp = !modern, flick = t, ladder = !modern } = o, Y = HATCH.y; let s = "";
-  const wall = modern ? "#e9e6ee" : HK.plaster, bw = 0.2;
-  s += `<rect width="1080" height="1920" fill="${modern ? "#cfd0e6" : mix(HK.plaster, HK.plasterS, 0.5)}"/>`;
+  const { modern = false, morning = false, open = 0, eye: showEye = !modern, blink = 0, lamp = !modern, flick = t, ladder = !modern } = o, Y = HATCH.y; let s = "";
+  const wall = modern ? (morning ? "#f6eddd" : "#e9e6ee") : HK.plaster, bw = 0.2;
+  s += `<rect width="1080" height="1920" fill="${modern ? (morning ? "#f2e4cc" : "#cfd0e6") : mix(HK.plaster, HK.plasterS, 0.5)}"/>`;
   for (const sd of [-1, 1]) { const x = sd * 1.3; s += face3(K, [[x, 0, -3], [x, Y, -3], [x, Y, 5], [x, 0, 5]], T3(wall, [-sd, 0, 0]), { seed: 5100 + sd, nr: [-sd, 0, 0], w: 3.4 }); }
   const [gx0, gx1, gz0, gz1] = HATCH.gap, hz0 = 0.4, hz1 = 1.2, hx0 = -0.45, hx1 = 0.45;
-  if (modern) s += face3(K, [[-1.3, Y, -3], [1.3, Y, -3], [1.3, Y, 5], [-1.3, Y, 5]], T3("#f3f1f6", NRD), { seed: 5110, nr: NRD });
+  if (modern) s += face3(K, [[-1.3, Y, -3], [1.3, Y, -3], [1.3, Y, 5], [-1.3, Y, 5]], T3(morning ? "#fff6e6" : "#f3f1f6", NRD), { seed: 5110, nr: NRD });
   else {
     s += fillP(P3(K, [[-1.3, Y + 0.01, -3], [1.3, Y + 0.01, -3], [1.3, Y + 0.01, 5], [-1.3, Y + 0.01, 5]]), HK.nightD);
     for (let i = 0, z = -3; z < 5; i++, z += bw) {
@@ -352,7 +353,7 @@ export function setHatch(K, t, o = {}) {
   if (open > 0.02 && modern) { const m = card(K, [0, Y + 0.3, 0.8], 0.0016, () => dots(-260, -260 + (t * 40) % 60, 520, 520, 18, { seed: 5150, col: "#b9b6dc", op: 0.35 })); if (m) s += m.svg; }
   // lid: hinged on the far edge (z = hz1), swings down toward the camera by `open`
   const a = open * PI * 0.47, L = hz1 - hz0, lp = (x, d) => [x, Y - Math.sin(a) * d - 0.004, hz1 - Math.cos(a) * d];
-  const lid = [lp(hx0, 0), lp(hx1, 0), lp(hx1, L), lp(hx0, L)], lidCol = modern ? "#e3e0ea" : mix(HK.plank, HK.timber, 0.35);
+  const lid = [lp(hx0, 0), lp(hx1, 0), lp(hx1, L), lp(hx0, L)], lidCol = modern ? (morning ? "#f3e8d4" : "#e3e0ea") : mix(HK.plank, HK.timber, 0.35);
   s += face3(K, lid, T3(lidCol, vnorm([0, -Math.cos(a), -Math.sin(a)])), { seed: 5160, w: 4 });
   if (!modern) { for (let i = 1; i < 4; i++) s += line3(K, lp(lerp(hx0, hx1, i / 4), 0.02), lp(lerp(hx0, hx1, i / 4), L - 0.02), { seed: 5161 + i, w: 2.6 }); for (const d of [0.14, L - 0.26]) s += face3(K, [lp(hx0 + 0.05, d), lp(hx1 - 0.05, d), lp(hx1 - 0.05, d + 0.12), lp(hx0 + 0.05, d + 0.12)].map((q) => [q[0], q[1] - 0.025, q[2]]), T3(HK.timber, NRD), { seed: 5165 + d * 10, w: 3.4 }); for (const x of [-0.3, 0.3]) s += face3(K, [lp(x - 0.03, -0.08), lp(x + 0.03, -0.08), lp(x + 0.045, 0.46), lp(x - 0.045, 0.46)].map((q) => [q[0], q[1] - 0.03, q[2]]), "#2e2a36", { seed: 5170 + x * 10, w: 3 }); const r0 = proj(K, lp(0, L - 0.1)); if (r0) s += shape(ell(r0[0], r0[1] + 10, 20, 15, 10), "none", { seed: 5175, w: 5.5, col: HK.iron }); }
   if (modern) { const c0 = proj(K, lp(0, L - 0.05)); if (c0) s += ink(pp(c0[0], c0[1], c0[0] + 4, c0[1] + 170, c0[0] + 2, c0[1] + 320), { seed: 5176, w: 3 }) + poly(pp(c0[0] - 8, c0[1] + 316, c0[0] + 12, c0[1] + 316, c0[0] + 10, c0[1] + 360, c0[0] - 6, c0[1] + 360), "#f4f4f8", { seed: 5177, w: 2.6 }); const sd_ = proj(K, [-0.7, Y - 0.01, 2.0]); if (sd_) s += shape(ell(sd_[0], sd_[1], 46, 38, 14), "#f7f7fa", { seed: 5178, w: 3.4 }) + shape(ell(sd_[0], sd_[1], 18, 15, 10), "#e2e2ea", { seed: 5179, w: 2.2 }) + shape(ell(sd_[0] + 24, sd_[1] - 8, 4, 4, 6), "#7bd17b", { line: false }); const sw = proj(K, [1.299, 1.25, -0.2]); if (sw) s += poly(pp(sw[0] - 30, sw[1] - 46, sw[0] + 30, sw[1] - 46, sw[0] + 30, sw[1] + 46, sw[0] - 30, sw[1] + 46), "#f7f7fa", { seed: 5180, w: 3 }) + poly(pp(sw[0] - 12, sw[1] - 20, sw[0] + 12, sw[1] - 20, sw[0] + 12, sw[1] + 20, sw[0] - 12, sw[1] + 20), "#e6e6ee", { seed: 5181, w: 2.2 }); }   // pull cord, smoke detector, light switch = today
@@ -362,6 +363,7 @@ export function setHatch(K, t, o = {}) {
     for (let i = 1; i < 10; i++) s += line3(K, R(-0.3, i / 10), R(0.3, i / 10), { seed: 5195 + i, w: 11, col: HK.timberD, taper: 0.03 }) + line3(K, R(-0.29, i / 10 + 0.004), R(0.29, i / 10 + 0.004), { seed: 5185 + i, w: 5, col: HK.timber, taper: 0.03 });
     for (const x of [-0.3, 0.3]) s += line3(K, R(x, 0.05), R(x, 1), { seed: 5191 + x * 10, w: 22, col: HK.timberD, taper: 0.01 }) + line3(K, R(x - 0.008, 0.05), R(x - 0.008, 1), { seed: 5193 + x * 10, w: 11, col: HK.timber, taper: 0.01 });
   }
+  if (morning) { const sun = (pts, op) => { const q = P3(K, pts); return q ? `<path d="${pth(q)}Z" fill="#ffe2a0" opacity="${op}" style="mix-blend-mode:multiply"/>` : ""; }; s += sun([[-1.3, Y - 0.003, -0.6], [-0.1, Y - 0.003, -0.6], [0.9, Y - 0.003, 3.4], [-1.3, Y - 0.003, 3.4]], 0.5) + sun([[-1.3, 0.0, 1.2], [-1.3, 0.0, 3.6], [-1.3, Y, 4.6], [-1.3, Y, 2.0]], 0.45) + sun([[hx0 - 0.06, Y - 0.002, hz0 - 0.06], [hx1 + 0.06, Y - 0.002, hz0 - 0.06], [hx1 + 0.06, Y - 0.002, hz0], [hx0 - 0.06, Y - 0.002, hz0]], 0.6); }
   if (lamp) { const c = card(K, HATCH.lantern, 0.0012, () => lantern({ lit: 1, flick, seed: 5200 }), { r: 4 * Math.sin(t * 1.3) }); if (c) s += c.svg; }
   return s;
 }
@@ -584,4 +586,4 @@ export function franziskaHead(e = {}) {
   for (let i = 0; i < 4; i++) h += fine(pp(-hw * 0.6 + i * hw * 0.35, -hh * 0.62, -hw * 0.5 + i * hw * 0.35, -hh * 0.9), { seed: seed + 10 + i, col: "#4a2e20" });
   return h;
 }
-export const franziska = (o = {}) => { const f = person({ seed: 5150, bw: 96, bh: 290, legH: 220, body: "#5f6f9a", bodyS: "#4a5880", skirt: true, apron: null, head: franziskaHead({ ...(o.e || {}) }), headY: -10, ...o }); if (o.back) return f; const top = -510, sh = "#a3523a"; return f + shape(pp(-70, top - 4, 0, top + 120, 70, top - 4, 92, top + 60, 60, top + 190, 0, top + 230, -60, top + 190, -92, top + 60), sh, { seed: 5160, jit: 2, w: 3.4 }) + Array.from({ length: 5 }, (_, i) => dashRow(pp(-80 + i * 6, top + 20 + i * 38, 0, top + 80 + i * 36, 80 - i * 6, top + 20 + i * 38), { seed: 5161 + i, gap: 12, len: 10, ang: 0.8, col: PAL.red, op: 0.7 })).join("") + [-40, -10, 20, 50].map((x, k) => ink(pp(x, top + 230, x + 4, top + 290), { seed: 5170 + k, w: 4, col: sh })).join(""); };
+export const franziska = (o = {}) => { const f = person({ seed: 5150, bw: 96, bh: 290, legH: 220, body: "#5a7a4e", bodyS: "#44603a", skirt: true, apron: "#e6d9b8", head: franziskaHead({ ...(o.e || {}) }), headY: -10, ...o }); if (o.back) return f; const top = -510, sh = "#d49a2a"; return f + shape(pp(-70, top - 4, 0, top + 120, 70, top - 4, 92, top + 60, 60, top + 190, 0, top + 230, -60, top + 190, -92, top + 60), sh, { seed: 5160, jit: 2, w: 3.4 }) + Array.from({ length: 5 }, (_, i) => dashRow(pp(-80 + i * 6, top + 20 + i * 38, 0, top + 80 + i * 36, 80 - i * 6, top + 20 + i * 38), { seed: 5161 + i, gap: 12, len: 10, ang: 0.8, col: PAL.red, op: 0.7 })).join("") + [-40, -10, 20, 50].map((x, k) => ink(pp(x, top + 230, x + 4, top + 290), { seed: 5170 + k, w: 4, col: sh })).join(""); };

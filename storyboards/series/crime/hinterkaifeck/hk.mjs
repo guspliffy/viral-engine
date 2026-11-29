@@ -57,7 +57,7 @@ const rect = (x, y, w, h) => pp(x, y, x + w, y, x + w, y + h, x, y + h);
 const sdir = (C, T) => { const d = [T[0] - C[0], T[1] - C[1], T[2] - C[2]], L = Math.hypot(...d); return d.map((v) => v / L); };
 // a foreground post / branch sliding across the lens (depth cue: something passes close to the camera)
 const fgPost = (u, o = {}) => { const { x0 = -200, x1 = 300, w = 150, col = HK.timberD, y = 0 } = o, x = lerp(x0, x1, glide(u)); return poly(pp(x - w / 2, y - 40, x + w / 2, y - 40, x + w * 0.56, 1960, x - w * 0.56, 1960), col, { seed: o.seed || 9800, w: 4.4 }) + ink(pp(x - w * 0.2, y, x - w * 0.18, 1900), { seed: (o.seed || 9800) + 1, w: 3, col: PAL.red, op: 0.5 }); };
-const fgFir = (u, o = {}) => { const { side = 1, seed = 9820 } = o, x = side > 0 ? lerp(1250, 900, glide(u)) : lerp(-170, 180, glide(u)); let s = ""; for (let k = 0; k < 5; k++) { const y = 80 + k * 190, L = 520 - k * 70; s += shape(pp(x, y - 30, x - side * L, y + 90 + 8 * Math.sin(u * 3 + k), x - side * L * 0.6, y + 60, x, y + 130), k % 2 ? HK.forest : shade(HK.forest, 0.12), { seed: seed + k, jit: 6, w: 3.4 }) + dashRow(pp(x - side * L * 0.9, y + 70, x - side * L * 0.2, y + 10), { seed: seed + 9 + k, gap: 26, len: 14, col: HK.snow, op: 0.95, tw: 4 }); } return s + poly(pp(x - 14, -40, x + 14, -40, x + 12, 1000, x - 12, 1000), HK.timberD, { seed: seed + 20, w: 3 }); };
+const fgFir = (u, o = {}) => { const { side = 1, seed = 9820 } = o, x = o.x ?? (side > 0 ? lerp(1250, 900, glide(u)) : lerp(-170, 180, glide(u))); let s = ""; for (let k = 0; k < 5; k++) { const y = 80 + k * 190, L = 520 - k * 70; s += shape(pp(x, y - 30, x - side * L, y + 90 + 8 * Math.sin(u * 3 + k), x - side * L * 0.6, y + 60, x, y + 130), k % 2 ? HK.forest : shade(HK.forest, 0.12), { seed: seed + k, jit: 6, w: 3.4 }) + dashRow(pp(x - side * L * 0.9, y + 70, x - side * L * 0.2, y + 10), { seed: seed + 9 + k, gap: 26, len: 14, col: HK.snow, op: 0.95, tw: 4 }); } return s + poly(pp(x - 14, -40, x + 14, -40, x + 12, 1000, x - 12, 1000), HK.timberD, { seed: seed + 20, w: 3 }); };
 // loose straws sweeping across the lens (hiding spot)
 const strawPass = (u, k = 1) => { let q = ""; for (let i = 0; i < 12; i++) { const ph = (i * 0.137 + glide(u) * 0.6), x0 = 1250 - 1500 * ((ph * 1.3) % 1) + 80 * h2(i, 3), y0 = 300 + 1500 * h2(i, 1), a = -0.5 + 1.0 * h2(i, 2), L = 520 + 600 * h2(i, 4); q += ink(pp(x0, y0, x0 + Math.cos(a) * L * 0.5, y0 + Math.sin(a) * L * 0.5 - 40, x0 + Math.cos(a) * L, y0 + Math.sin(a) * L), { w: 14 + 16 * h2(i, 5), col: h2(i, 6) < 0.5 ? "#6e4e22" : HK.hayD, taper: 0.3 }); } return `<g opacity="${n(k)}">${q}</g>`; };
 const dustFall = (t, y0, y1, cnt, x0 = 100, x1 = 980) => { let s = ""; for (let i = 0; i < cnt; i++) { const x = x0 + h2(i, 1) * (x1 - x0), y = y0 + ((t * (120 + 80 * h2(i, 2)) + h2(i, 3) * (y1 - y0)) % (y1 - y0)); s += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(2 + h2(i, 4) * 3)}" fill="#f2e6c8" opacity="0.85"/>`; } return s; };
@@ -72,7 +72,7 @@ function prints(K, a, b, o = {}) {
 }
 const DOOR = X.FARM.door, BARND = X.FARM.barnDoor;
 // back of a head (hair / cap, two ears): the cast heads only have faces, and a back-view card must show none
-const backHead = (col, o = {}) => g(shape(pp(-62, -10, -56, -70, -10, -86, 44, -80, 66, -20, 54, 50, 0, 66, -50, 52), col, { seed: o.seed || 4790, jit: 3, w: 3.4 }) + shape(ell(-64, 6, 12, 20, 6), PAL.skin, { seed: 4791, w: 2.6 }) + shape(ell(64, 6, 12, 20, 6), PAL.skin, { seed: 4792, w: 2.6 }), {});
+const backHead = (col, o = {}) => g(shape(pp(-62, -10, -56, -70, -10, -86, 44, -80, 66, -20, 54, 50, 0, 66, -50, 52), col, { seed: o.seed || 4790, jit: 3, w: 3.4 }) + shape(ell(-64, 6, 12, 20, 6), PAL.skin, { seed: 4791, w: 2.6 }) + shape(ell(64, 6, 12, 20, 6), PAL.skin, { seed: 4792, w: 2.6 }) + (o.hat ? shape(ell(0, -52, 98, 20, 10), shade(col, 0.1), { seed: 4793, w: 3 }) + shape(pp(-56, -56, -40, -128, 40, -128, 56, -56), col, { seed: 4794, jit: 2, w: 3.2 }) : ""), {});
 const wrenchCard = () => tube(pp(0, 0, 90, -24, 190, -40), [15, 13, 12], "#9a98a6", { seed: 9930, w: 2.6 }) + shape(ell(200, -44, 30, 24, 8), "#9a98a6", { seed: 9931, w: 2.6 }) + shape(ell(214, -48, 12, 10, 6), "#3a2e32", { line: false });
 const firCard = (seed) => { let q = ""; for (let k = 0; k < 4; k++) { const y0 = -k * 190, w = 300 - k * 60, c = k % 2 ? HK.forest : shade(HK.forest, 0.15); q += shape(pp(-w, y0, 0, y0 - 300, w, y0, w * 0.6, y0 + 10, 0, y0 - 20, -w * 0.6, y0 + 10), c, { seed: seed + k, jit: 8, w: 3 }) + dashRow(pp(-w * 0.8, y0 - 6, -w * 0.2, y0 - 40), { seed: seed + 5 + k, gap: 28, len: 14, col: HK.snow, op: 0.9, tw: 4 }); } return q + shape(pp(-24, 0, 24, 0, 24, 60, -24, 60), HK.timberD, { seed: seed + 9, w: 2.6 }); };
 // the front field's tree line (z -24..-34) so a camera looking away from the house sees a forest, not a void
@@ -107,17 +107,21 @@ shot("S3", "L03", "L03", (c) => {
   const p = c.u / c.d, K = camAB(cam([-0.1, 0.8, 6.3], [0.85, 0.8, 0.0], 950), cam([-0.9, 1.9, 7.4], [0.6, 0.5, 1.0], 900), p, c.t), sw = Math.sin(c.u * 2.4);
   return R.loft3(K, c.t, { hatch: true, hollows: 1, lamp: { pos: [0.85 + 0.5 * sw, 1.1, 0.3], k: 1.3, card: false }, riser: { pos: [0.85, -0.25, 0.1], build: () => andreasLamp(c, { back: false }) } }) + (p < 0.3 ? strawPass(1 - p * 3, 0.6) : "");
 }, { capY: 330 });
-// S4 (L04) up the roof boards into the slit of grey light; one continuous move: the camera presses on the slit, the opening grows round it until its dark rim fills the frame, then the yard
+// S4 (L04) / S27 (L26): up the roof boards into the slit, ONE continuous move. The camera presses on the slit (the quad keeps growing, the yard shows inside it), the opening's rim fills the frame, then the same window (same yard, same quad) relaxes into the view.
 const GPOS = R.LOFT.tileGap.pos, slitCam = (d) => cam([GPOS[0] - 0.67 * d, GPOS[1] - 0.74 * d, GPOS[2]], GPOS, 950);
-shot("S4", "L04", "L04", (c) => {
-  const p = c.u / c.d, cut = 0.45;
-  if (p < cut) { const K = camAB(cam([-0.5, 0.6, 1.8], [1.2, 1.4, 3.4], 950), slitCam(0.55), p / cut, c.t); return R.loft3(K, c.t, { hollows: 1 }); }
-  const q = (p - cut) / (1 - cut);
-  return R.tileGapView(c.t, { push: glide(clamp(q / 0.75)), look: [1.5, 0, -12], night: 0, prints: 1, drift: q });
-}, { capY: 330 });
+const SLIT_VIEW = (t, q) => ({ look: [1.5 + 1.5 * q, 0, -12 + 4 * q], night: 0, prints: 1 });
+function slitShot(c, A, tNear, tHand, o = {}) {   // A start cam; tNear: loft camera is 1 m from the slit; tHand: rim fills the frame, hand over to tileGapView
+  const { dim = 0, tDim = tNear } = o, near = slitCam(1.0), hand = slitCam(0.3);
+  if (c.t < tNear) { const K = camAB(A, near, (c.t - c.at) / (tNear - c.at), c.t), gl = dim ? 0.1 : 1; return R.loft3(K, c.t, { hollows: 1, gapLight: gl, gapTone: dim ? "#3a4262" : "#eef0fa" }); }
+  const view0 = SLIT_VIEW(c.t, 0);
+  if (c.t < tHand) { const K = camAB(near, hand, (c.t - tNear) / (tHand - tNear), c.t), gl = clamp((c.t - tNear) / 0.5), v = R.tileGapView(c.t, { ...view0, push: 0.7, sceneOnly: true }); return R.loft3(K, c.t, { hollows: 1, gapLight: dim ? 0.1 + 0.9 * ease(gl) : 1, gapTone: dim ? "#3a4262" : "#eef0fa", gapOut: dim ? `<g opacity="${n(ease(clamp((c.t - tNear) / 0.4)))}">${v}</g>` : v }); }
+  const Kh = camAB(near, hand, 1, tHand), q = clamp((c.t - tHand) / Math.max(0.1, c.end - tHand)), mo = clamp((c.t - tHand) / 0.55);
+  return R.tileGapView(c.t, { ...SLIT_VIEW(c.t, q), push: lerp(0.7, 0.78, glide(q)), drift: q, from: R.loftSlitQuad(Kh), morph: mo });
+}
+shot("S4", "L04", "L04", (c) => { const tB = wordT("L04", /^but$/, 0) - 0.05; return slitShot(c, cam([-0.5, 0.6, 1.8], [1.2, 1.4, 3.4], 950), tB, tB + 1.1, { dim: 1 }); }, { capY: 330 });
 // S5 (L05) out through the gap: big crane over the snowy roof, descending to the wide of the farm + black forest (path stays in front of the tree line)
 shot("S5", "L05", "L05", (c) => {
-  const p = c.u / c.d, K = camPath([cam([6.0, 6.35, 2.3], [5, 4, -14], 1000), cam([2.5, 16, -14], [7, 3, 4], 1000), cam([-4, 3.2, -18], [9, 3.2, 4], 1000)], p, c.t);
+  const p = c.u / c.d, K = camPath([cam([9.5, 2.0, -13.5], [6.8, 2.2, 0], 900), cam([4.5, 5.5, -15.5], [6.0, 2.8, 0], 950), cam([-4, 3.6, -18], [9, 3.2, 4], 1000)], p, c.t);
   return X.setFarm(K, c.t, { prints: 0, smoke: 0, extra: frontTrees });
 }, { capY: 330 });
 // S6 (L06a) glide along the table at child height from the head of the table: Andreas, wife, Viktoria, one per name
@@ -127,7 +131,7 @@ shot("S6", "L06", "L06", (c) => {
 }, { capY: 330 });
 // S7 (L06b) one wide, low-to-high view: Cäzilia and Josef in his high chair in frame, the soup bowl on the table, and the dust thread falling from the ceiling seam onto the soup
 shot("S7", "L06", "L06", (c) => {
-  const p = c.u / c.d, K = camAB(cam([-1.4, 1.2, 1.4], [0.4, 1.3, 3.1], 700), cam([-1.2, 1.25, 1.7], [0.5, 1.5, 3.0], 700), p, c.t);
+  const p = c.u / c.d, K = camAB(cam([1.1, 1.15, 1.0], [0.5, 1.28, 3.5], 700), cam([1.0, 1.2, 1.3], [0.75, 1.36, 3.5], 700), p, c.t);
   return R.stube3(K, c.t, { dust: 1 });
 }, { capY: 330, start: () => wordT("L06", /zilia/, 0) - 0.4 });
 // S8 (L07) ground level, skimming along the boot prints from the forest edge to the shed door, which stands ajar, black inside
@@ -137,7 +141,9 @@ shot("S8", "L07", "L07", (c) => {
   let K;
   if (p < cut) { const s = lerp(1, 21, glide(p / cut)), C = [TR0[0] + dir[0] * s + dir[2] * 0.55, 0.32, TR0[2] + dir[2] * s - dir[0] * 0.55]; K = mkCam(C, [C[0] + dir[0] * 6 - dir[2] * 0.3, 0.45, C[2] + dir[2] * 6 + dir[0] * 0.3], 1000); }
   else K = camAB(cam([16.2, 0.45, -5.2], [16.5, 1.3, 0], 950), cam([16.5, 0.62, -2.7], [16.5, 1.3, 0], 950), (p - cut) / (1 - cut), c.t);
-  return X.setFarm(K, c.t, { prints: 0, barnOpen: 0.3, extra: frontTrees }) + prints(K, TR0, TRE);
+  const q = clamp(p / 0.22), op = clamp(1 - (p - 0.16) / 0.1);   // the camera slips out between two firs at the forest edge: the first prints start at its feet
+  const gate = p < 0.26 ? `<g opacity="${n(op)}">${fgFir(0, { side: -1, x: lerp(60, -420, ease(q)), seed: 9830 })}${fgFir(0, { side: 1, x: lerp(1020, 1500, ease(q)), seed: 9840 })}</g>` : "";
+  return X.setFarm(K, c.t, { prints: 0, barnOpen: 0.3, extra: frontTrees }) + prints(K, TR0, TRE) + gate;
 }, { capY: 330 });
 // S9 (L08) swing around ~150 at ground level, away from the inbound trail: the unmarked snow, no prints going back
 shot("S9", "L08", "L08", (c) => {
@@ -156,12 +162,35 @@ shot("S11", "L10", "L10", (c) => {
   const p = c.u / c.d, K = camAB(cam([0.1, 1.05, 2.25], [0.05, 1.95, 3.9], 800), cam([0.1, 1.1, 2.55], [0.05, 1.95, 3.8], 800), p, c.t);
   return R.bedroom3(K, c.t, { bend: bedBends(c.t, wordT("L10", /^footsteps$/, 0) - 0.05, 0.55, 0.04), dust: 1, grip: 1, andreas: { look: [0, 0.3], lid: 0 } });
 }, { capY: 330 });
-// S12 (L11) orbit around Andreas and two neighbours in the lane: he shakes his head, a hand up: no
+// S12 (L11) "in town": a village lane (house fronts, a church tower far off), orbit round Andreas and two neighbours: he shakes his head, a hand up: no
+function villageLane(K, t, folk) {
+  let s = `<linearGradient id="vsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HK.skyDawn}"/><stop offset="1" stop-color="${HK.skyDawnLo}"/></linearGradient><rect width="1080" height="1920" fill="url(#vsk)"/>` + face3(K, [[-300, 0, -80], [300, 0, -80], [300, 0, 300], [-300, 0, 300]], HK.snow, { seed: 6400, line: false });
+  const items = [], wall = "#e3d6b8", Q = (p) => toCam(K, p)[2];
+  const quad = (P, fill, sd, o = {}) => face3(K, P, fill, { seed: sd, w: 2.8, ...o });
+  const house = (x0, x1, zf, hgt, dep, sd, o = {}) => {
+    const cx = (x0 + x1) / 2, rh = o.rh ?? 2.4; let q = quad([[x0, 0, zf], [x1, 0, zf], [x1, hgt, zf], [x0, hgt, zf]], wall, sd, { nr: [0, 0, -1] });
+    for (const ex of [x0, x1]) { const sg = ex === x0 ? -1 : 1; q += quad([[ex, 0, zf], [ex, 0, zf + dep], [ex, hgt, zf + dep], [ex, hgt, zf]], shade(wall, 0.2), sd + 1, { nr: [sg, 0, 0] }) + quad([[ex, hgt, zf], [ex, hgt, zf + dep], [ex, hgt + rh, zf + dep / 2]], shade(wall, 0.12), sd + 2, { nr: [sg, 0, 0] }); }
+    q += quad([[x0 - 0.45, hgt - 0.15, zf - 0.55], [x1 + 0.45, hgt - 0.15, zf - 0.55], [x1 + 0.45, hgt + rh, zf + dep / 2], [x0 - 0.45, hgt + rh, zf + dep / 2]], HK.snow, sd + 3);
+    q += line3(K, [x0 - 0.45, hgt - 0.15, zf - 0.55], [x1 + 0.45, hgt - 0.15, zf - 0.55], { seed: sd + 4, w: 6, col: HK.timberD });
+    const nwin = Math.max(2, Math.round((x1 - x0) / 2.6));
+    for (let k = 0; k < nwin; k++) { const wx = x0 + (k + 0.5) * (x1 - x0) / nwin, dr = o.door === k; if (dr) q += quad([[wx - 0.45, 0, zf - 0.03], [wx + 0.45, 0, zf - 0.03], [wx + 0.45, 2.0, zf - 0.03], [wx - 0.45, 2.0, zf - 0.03]], HK.timber, sd + 10 + k); else q += quad([[wx - 0.4, 1.0, zf - 0.03], [wx + 0.4, 1.0, zf - 0.03], [wx + 0.4, 1.9, zf - 0.03], [wx - 0.4, 1.9, zf - 0.03]], "#6a7c9a", sd + 10 + k) + quad([[wx - 0.75, 1.0, zf - 0.04], [wx - 0.42, 1.0, zf - 0.04], [wx - 0.42, 1.9, zf - 0.04], [wx - 0.75, 1.9, zf - 0.04]], "#5a7a5a", sd + 30 + k) + quad([[wx + 0.42, 1.0, zf - 0.04], [wx + 0.75, 1.0, zf - 0.04], [wx + 0.75, 1.9, zf - 0.04], [wx + 0.42, 1.9, zf - 0.04]], "#5a7a5a", sd + 50 + k); }
+    if (o.chim) q += quad([[o.chim, hgt + 0.5, zf + dep / 2 - 0.3], [o.chim + 0.6, hgt + 0.5, zf + dep / 2 - 0.3], [o.chim + 0.6, hgt + rh + 1.2, zf + dep / 2 - 0.3], [o.chim, hgt + rh + 1.2, zf + dep / 2 - 0.3]], "#b8806a", sd + 70, { nr: [0, 0, -1] });
+    items.push([Q([cx, 1, zf]), q]);
+  };
+  house(-13, -5, 6.5, 3.2, 8, 6500, { door: 1, chim: -8 }); house(-3.6, 3.6, 7.5, 3.4, 9, 6540, { door: 1, chim: 1 }); house(5.4, 12.5, 6.2, 3.1, 8, 6580, { door: 2, chim: 8.5 });
+  // the church far down the lane: nave, tower, a snowy spire
+  { const cz = 30, nave = quad([[6, 0, cz], [24, 0, cz], [24, 7, cz], [6, 7, cz]], "#e0d6c0", 6620, { nr: [0, 0, -1] }) + quad([[5, 7, cz - 0.5], [25, 7, cz - 0.5], [25, 10, cz + 6], [5, 10, cz + 6]], HK.snow, 6621) + quad([[0, 0, cz - 1], [6, 0, cz - 1], [6, 18, cz - 1], [0, 18, cz - 1]], "#d8ccb2", 6622, { nr: [0, 0, -1] }) + quad([[-0.6, 18, cz - 1.2], [6.6, 18, cz - 1.2], [3, 31, cz]], "#4a4a5a", 6623, { nr: [0, 0, -1] }) + quad([[2, 12, cz - 1.05], [4, 12, cz - 1.05], [4, 15, cz - 1.05], [2, 15, cz - 1.05]], "#3a3a4a", 6624);
+    items.push([Q([3, 5, cz]) + 60, nave]); }
+  for (let i = 0; i < 20; i++) { const c = card(K, [-60 + i * 7 + 2 * h2(i, 3), 0, 40 + 8 * h2(i, 4)], 0.014 + 0.004 * h2(i, 5), () => firCard(12700 + i * 11)); if (c) items.push([c.z + 80, c.svg]); }
+  for (const [c, bias] of folk) if (c) items.push([c.z + bias, c.svg]);
+  let r = ""; for (let i = 0; i < 6; i++) r += line3(K, [-40, 0.01, 2.3 + 0.9 * i], [40, 0.01, 2.6 + 0.9 * i], { seed: 6650 + i, w: 2.4, col: HK.snowD, op: 0.5 });
+  return s + r + items.sort((a, b) => b[0] - a[0]).map((x) => x[1]).join("");
+}
 shot("S12", "L11", "L11", (c) => {
-  const p = c.u / c.d, a = lerp(-0.5, 0.45, glide(p)), ctr = [6.0, 1.3, -4.5], K = mkCam([ctr[0] + Math.sin(a) * 4.6, 1.3, ctr[2] - Math.cos(a) * 4.6 + 0.0], [ctr[0], 1.35, ctr[2]], 1000);
+  const p = c.u / c.d, a = lerp(-0.55, 0.5, glide(p)), ctr = [0, 1.3, 0], K = mkCam([ctr[0] + Math.sin(a) * 3.8, 1.15, ctr[2] - Math.cos(a) * 3.8], [ctr[0], 1.7, ctr[2] + 0.2], 900);
   const sh = Math.sin(c.u * 8) * 7 * clamp(1 - Math.abs(p - 0.55) * 1.6), head = g(X.andreasHead({ mouth: "tight", look: [0.2, 0] }), { r: sh });
-  const list = [{ pos: [6.0, 0, -4.5], mpp: 0.0027, build: () => X.andreas({ arms: ["down", "reach"], head, e: {} }) }, { pos: [7.7, 0, -4.1], mpp: 0.0027, build: () => X.neighbour({ arms: ["reach", "down"], e: { look: [-0.6, 0], mouth: "line" } }) }, { pos: [4.5, 0, -4.2], mpp: 0.0027, build: () => X.neighbour({ arms: ["down", "down"], ho: { seed: 4720, beard: "#7a6a58", cap: "#3a4a44" }, e: { look: [0.6, 0] } }) }];
-  return X.setFarm(K, c.t, { prints: 0, extra: [...frontTrees, ...list.map((e) => ({ ...e }))] }) + fgFir(p, { side: 1 });
+  const folk = [[card(K, [0, 0, 0], 0.0027, () => X.andreas({ arms: ["down", "reach"], head, e: {} })), 0], [card(K, [1.7, 0, 0.4], 0.0027, () => X.neighbour({ arms: ["reach", "down"], e: { look: [-0.6, 0], mouth: "line" } })), 0], [card(K, [-1.6, 0, 0.3], 0.0027, () => X.neighbour({ arms: ["down", "down"], ho: { seed: 4720, beard: "#7a6a58", cap: "#3a4a44" }, e: { look: [0.6, 0] } })), 0]];
+  return villageLane(K, c.t, folk);
 }, { capY: 330 });
 // S13 (L12) push to Andreas at the window, looking out at the dark yard (camera stays in the aisle between bed and window)
 shot("S13", "L12", "L12", (c) => {
@@ -191,18 +220,22 @@ shot("S16", "L15", "L15", (c) => {
   return R.tileGapView(c.t, { push: lerp(0.65, 0.85, glide(p)), look: [lerp(2.5, 5.5, glide(p)), 0, -8], night: 0, prints: 1, drift: p, dusk: 1, over: (K) => prints(K, [-3, 0, -25], [3.5, 0, -2.8], { seed: 6300, col: "#6e72a8" }) });
 }, { capY: 330, start: () => LINE.L15.at - 0.5 });
 // S17 (L16) from deep in the barn behind the hay, slowly toward the door; a lantern crosses the snow, the door opens, Viktoria steps in (silhouette), then walks on to the left, out of frame, her lantern light carrying into the next shot
-const VIK = (p) => { const vz = lerp(11.0, 8.4, ease((p - 0.5) / 0.3)), vx = lerp(-0.1, -2.9, ease((p - 0.72) / 0.28)); return [vx, vz]; };
+const VIK = (p) => { const vz = lerp(11.0, 8.4, ease((p - 0.5) / 0.3)), vx = lerp(-0.1, -2.9, clamp((p - 0.72) / 0.28)); return [vx, vz]; };
 shot("S17", "L16", "L16", (c) => {
   const p = c.u / c.d, K = camAB(cam([1.7, 1.1, 0.2], [0.2, 1.4, 10], 900), cam([1.5, 1.25, 4.6], [0.1, 1.4, 10], 900), p, c.t), doorT = ease((p - 0.32) / 0.3), lz = lerp(14, 10.1, ease((p - 0.1) / 0.5)), [vx, vz] = VIK(p);
   const extra = p > 0.5 ? [{ pos: [vx, 0, vz], mpp: 0.0052, k: 0.6, build: () => X.viktoria({ arms: ["down", "lantern"], back: true, sh: true, flick: c.t }) }] : [];
-  return R.barn3(K, c.t, { door: doorT, lantern: p > 0.5 ? [vx + 0.3, 1.0, vz - 0.3] : [0.2, 1.0, lz], fgHay: [[1.3, 0.5 + 3 * p, 0.35]], extra });
+  const lanP = p > 0.5 ? [vx + 0.3, 1.0, vz - 0.3] : [0.2, 1.0, lz];
+  return R.barn3(K, c.t, { door: doorT, lantern: lanP, fgHay: [[1.3, 0.5 + 3 * p, 0.35]], extra }) + glow(proj(K, lanP), 300, 0.5);
 }, { capY: 330 });
 // S18 (L17) the door swings shut toward the camera (seam light grows as the leaves close); at the latch: 1.2 s of solid black, no caption, no grade
 shot("S18", "L17", "L17", (c) => {
   const lat = LINE.L17.end - 0.02;
   if (c.t >= lat) return black(1);
+  // Viktoria is still walking out as the shot begins (same place, same pace as the end of S17), the lantern leaves with her and its spill stays on the left wall
   const p = c.u / c.d, shut = ease((c.t - c.at - 0.1) / Math.max(0.6, lat - c.at - 0.3)), K = camAB(cam([1.5, 1.25, 4.7], [0.1, 1.4, 10], 900), cam([1.2, 1.3, 6.2], [0.05, 1.4, 10], 900), p, c.t);
-  return R.barn3(K, c.t, { door: 0.85 * (1 - shut), lantern: [-2.6, 1.0, 7.8] });
+  const v0 = VIK(1), vx = v0[0] - 1.9 * c.u, vz = v0[1], out = vx < -4.4;
+  const lanQ = [Math.max(vx, -5.2) + 0.3, 1.0, vz - 0.3];
+  return R.barn3(K, c.t, { door: 0.85 * (1 - shut), lantern: lanQ, extra: out ? [] : [{ pos: [vx, 0, vz], mpp: 0.0052, k: 0.6, build: () => X.viktoria({ arms: ["down", "lantern"], back: true, sh: true, flick: c.t }) }] }) + glow(proj(K, lanQ), 300 * clamp(1 - c.u / 1.4, 0.25, 1), 0.5 * clamp(1 - c.u / 1.6, 0.2, 1));
 }, { capY: 330, start: () => LINE.L17.at - 0.15 });
 // S19 (L18) cut straight from black to the farm: slow orbit round the dark farm in front of the tree line, snow falling
 shot("S19", "L18", "L18", (c) => {
@@ -212,32 +245,35 @@ shot("S19", "L18", "L18", (c) => {
 // S20 (L19) one move: crane up the roof to the chimney (smoke, warm-lit), then keep rising and pan out over the farm to the forest edge where a lamp flashes between two trunks
 shot("S20", "L19", "L19", (c) => {
   const p = c.u / c.d, lt = wordT("L19", /^light$/, 0) - 0.1;
-  const K = camPath([cam([-6, 1.4, -13], [3.5, 3.5, 5], 1000), cam([-3.5, 9.6, -10], [3.2, 7.3, 5], 1000), cam([-7, 6.5, -8], [-14.5, 3.0, 34], 1000)], p, c.t), lamp = proj(K, [-14.2, 1.3, 31.5]), fl = clamp(1 - Math.abs(c.t - lt - 0.25) / 0.35);
-  return farmNight(K, c.t, { smoke: 1 }) + X.nightGrade([lamp && fl > 0.05 ? { x: lamp[0], y: lamp[1], r: 380, k: fl } : null].filter(Boolean), 0.5) + (lamp && fl > 0.05 ? glow(lamp, 150, fl) + `<circle cx="${n(lamp[0])}" cy="${n(lamp[1])}" r="${n(13 * fl)}" fill="#fff4c8"/>` : "") + snow(c.t, 30, 0.6);
+  const K = camPath([cam([-6, 1.4, -13], [3.5, 3.5, 5], 1000), cam([-3.5, 9.6, -10], [3.2, 7.3, 5], 1000), cam([-7, 6.5, -8], [-14.5, 3.0, 34], 1000)], p, c.t), lamp = proj(K, [-14.2, 1.3, 31.5]), te = LINE.L19.end, hide = clamp((c.t - (te - 0.45)) / 0.45), fl = clamp((c.t - lt) / 0.3) * (1 - 0.85 * ease(hide));   // the light holds through the last word, then drifts behind a trunk
+  const trunk = lamp && hide > 0 ? poly(pp(lamp[0] - 38 - lerp(340, 0, ease(hide)), -60, lamp[0] + 38 - lerp(340, 0, ease(hide)), -60, lamp[0] + 44 - lerp(340, 0, ease(hide)), 2000, lamp[0] - 44 - lerp(340, 0, ease(hide)), 2000), "#101826", { seed: 9950, w: 3 }) : "";
+  return farmNight(K, c.t, { smoke: 1 }) + X.nightGrade([lamp && fl > 0.05 ? { x: lamp[0], y: lamp[1], r: 380, k: fl } : null].filter(Boolean), 0.5) + (lamp && fl > 0.05 ? glow(lamp, 150, fl) + `<circle cx="${n(lamp[0])}" cy="${n(lamp[1])}" r="${n(13 * fl)}" fill="#fff4c8"/>` : "") + trunk + snow(c.t, 30, 0.6);
 }, { capY: 330 });
-// S21 (L20) past two coffee sellers (backs to us) knocking on the door, through the window into the dark kitchen: the oven door stands open, embers glow
+// S21 (L20) one move along the farmhouse front: past two coffee sellers (men, backs to us) knocking on the door, on to the next window; its glass opens onto the real dark kitchen (the stube seen through the hole in the same wall), the oven door open, embers glowing
+const WINX = 2.8, WIN = [[WINX - 0.28, 1.19, -0.012], [WINX + 0.28, 1.19, -0.012], [WINX + 0.28, 1.91, -0.012], [WINX - 0.28, 1.91, -0.012]];
 shot("S21", "L20", "L20", (c) => {
-  const p = c.u / c.d, cut = 0.5;
-  if (p < cut) {
-    const q = p / cut, K = camAB(cam([1.0, 1.3, -4.4], [4.4, 1.3, 0], 950), cam([3.2, 1.35, -2.9], [4.6, 1.3, 0], 950), q, c.t), kn = Math.sin(c.u * 10) > 0;
-    const list = [{ pos: [3.75, 0, -1.2], mpp: 0.0027, build: () => X.franziska({ back: true, head: backHead("#7a4a30"), arms: [kn ? "reach" : "down", "down"] }) }, { pos: [4.75, 0, -1.25], mpp: 0.0027, build: () => X.neighbour({ back: true, head: backHead("#4f4a40"), arms: ["down", kn ? "down" : "reach"] }) }];
-    return X.setFarm(K, c.t, { prints: 0, extra: [...frontTrees, ...list] }) + fgPost(q, { x0: 1220, x1: 900, w: 110, seed: 9890 });
-  }
-  const q = (p - cut) / (1 - cut), K = camAB(cam([4.6, 1.45, 1.4], [-1.55, 0.75, 3.55], 900), cam([2.3, 1.4, 2.0], [-1.55, 0.7, 3.55], 880), q, c.t);
-  return R.stube3(K, c.t, { ovenOpen: 1, lamp: 0, day: 1, family: false });
+  const p = c.u / c.d, K = camPath([cam([-0.3, 1.3, -4.6], [3.9, 1.3, 0], 950), cam([1.2, 1.35, -3.1], [3.6, 1.35, 0], 950), cam([2.1, 1.5, -0.9], [2.8, 1.5, 0], 900)], p, c.t), tap = Math.max(0, Math.sin(c.u * 11)) ** 2;
+  // two coffee sellers (men: hat, long coat), backs to us; the left one stands within reach of the door and taps it with his knuckles
+  const list = [{ pos: [3.45 + 0.09 * tap, 0, -0.5], mpp: 0.0027, build: () => X.neighbour({ back: true, body: "#4f6050", bodyS: "#3a4a3c", head: backHead("#2e2a2a", { seed: 4795, hat: 1 }), arms: ["down", "reach"] }) }, { pos: [5.05, 0, -0.7], mpp: 0.0027, build: () => X.neighbour({ back: true, body: "#7a5a3a", bodyS: "#5a4028", head: backHead("#6a5a40", { seed: 4799, hat: 1 }), arms: ["down", "down"] }) }];
+  let out = X.setFarm(K, c.t, { prints: 0, extra: [...frontTrees, ...list] }) + (p < 0.5 ? fgPost(p / 0.5, { x0: 1220, x1: 900, w: 110, seed: 9890 }) : "");
+  const q = P3(K, WIN);
+  if (q) { const K2 = mkCam([-0.7 - (K.C[0] - WINX), K.C[1], 4.4 - K.C[2]], [-0.7 - (K.C[0] + K.f[0] - WINX), K.C[1] + K.f[1], 4.4 - (K.C[2] + K.f[2])], K.f3), id = `wi${Math.round(c.t * 100)}`;
+    out += `<clipPath id="${id}"><path d="M${q.map((v) => `${n(v[0])},${n(v[1])}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${R.stube3(K2, c.t, { ovenOpen: 1, lamp: 0, day: 1, family: false })}</g>` + [0, 1, 2, 3].map((i) => line3(K, WIN[i], WIN[(i + 1) % 4], { seed: 6980 + i, w: 6, col: PAL.cream })).join("") + line3(K, [WINX, 1.19, -0.02], [WINX, 1.91, -0.02], { seed: 6991, w: 5, col: PAL.cream }) + line3(K, [WINX - 0.28, 1.63, -0.02], [WINX + 0.28, 1.63, -0.02], { seed: 6992, w: 5, col: PAL.cream }); }
+  return out;
 }, { capY: 330 });
-// S22 (L21) past the mechanic's back and arm at the motor: a wrench in his hand on the pulley, he whistles; then daylight from the door, tools
+// S22 (L21) past the mechanic's back and arm at the motor: the wrench in his hand on the pulley bolt, a short turn and back, he whistles; then ONE continuous pan (he leaves frame whole, arms down) to the daylight in the doorway and the tools
 const mechAt = [1.9, 0, -0.85];
 shot("S22", "L21", "L21", (c) => {
-  const p = c.u / c.d, cut = 0.5, tool = { pos: [2.33, 1.12, -0.86], mpp: 0.0011, bias: -0.2, build: () => wrenchCard() };
-  if (p < cut) { const K = camAB(cam([0.3, 1.4, -1.9], [2.2, 1.1, -0.7], 950), cam([0.9, 1.3, -1.7], [2.4, 1.1, -0.7], 950), p / cut, c.t); return R.shed3(K, c.t, { mechanic: { pos: mechAt, back: true, flip: -1, arms: ["reach", "hold"] }, extra: [tool] }); }
-  const K = camAB(cam([2.55, 1.35, 1.6], [-1.3, 1.0, -1.3], 900), cam([2.2, 1.45, 0.9], [-1.4, 1.0, -1.1], 900), (p - cut) / (1 - cut), c.t);
-  return R.shed3(K, c.t, { mechanic: { pos: mechAt, back: true, flip: -1, arms: ["reach", "hold"] }, extra: [tool] });
+  const p = c.u / c.d, tp = 0.44, pan = clamp((p - tp) / 0.34);
+  const K = p < tp ? camAB(cam([0.3, 1.4, -1.9], [2.2, 1.1, -0.7], 950), cam([0.75, 1.4, -1.7], [2.3, 1.1, -0.7], 950), p / tp, c.t) : camPath([cam([0.75, 1.4, -1.7], [2.3, 1.1, -0.7], 950), cam([0.2, 1.45, -0.6], [0.6, 1.2, 1.8], 920), cam([1.0, 1.45, 1.5], [-3.0, 1.05, -0.9], 900)], pan, c.t);
+  const turn = Math.max(0, Math.sin(c.u * 6.5)) ** 0.6 * 14;   // short turn of the wrench on the bolt, then it resets
+  const mech = p < tp + 0.04 ? { pos: mechAt, back: true, flip: -1, arms: ["reach", "hold"], handTool: [{ svg: g(wrenchCard(), { sx: -0.62, sy: 0.62 }), r: 14 - turn }] } : { pos: mechAt, back: true, flip: -1, arms: ["down", "down"] };
+  return R.shed3(K, c.t, { mechanic: mech });
 }, { capY: 330 });
-// S23 (L22) crane up behind him to the loft: straw hanging over the edge into the dark; he never looks up (he stays in frame below)
+// S23 (L22) crane up behind him to the loft: straw hanging over the edge into the dark; he never looks up (he stays in frame below, arms down, clear of the bench)
 shot("S23", "L22", "L22", (c) => {
   const p = c.u / c.d, K = camAB(cam([0.4, 1.3, -1.9], [1.0, 1.3, 0.1], 720), cam([0.6, 1.9, -1.9], [0.8, 2.55, 0.8], 700), p, c.t);
-  return R.shed3(K, c.t, { mechanic: { pos: [1.2, 0, 0.1], back: true, flip: -1, arms: ["reach", "hold"] } });
+  return R.shed3(K, c.t, { mechanic: { pos: [0.9, 0, 0.1], back: true, flip: -1, arms: ["down", "down"] } });
 }, { capY: 330, start: () => LINE.L22.at - 0.5 });
 // S24 (L23) orbit behind three neighbours at the barn door (backs); then their faces, lantern light, hay; a doorpost wipe into the empty house passage
 const nb = (k, o = {}) => () => X.neighbour({ arms: ["down", "down"], ho: [{ seed: 4750, beard: "#4a3430", cap: "#4f4a40" }, { seed: 4720, beard: "#7a6a58", cap: "#3a4a44" }, { seed: 4730, beard: "#2e2a2a", cap: "#5a4a3a" }][k], ...o });
@@ -245,8 +281,12 @@ shot("S24", "L23", "L23", (c) => {
   const p = c.u / c.d, c1 = 0.34, c2 = 0.68;
   if (p < c1) {
     const q = p / c1, a = lerp(-0.7, 0.4, glide(q)), ctr = [BARND[0], 1.3, -2.4], K = mkCam([ctr[0] + Math.sin(a) * 4.2, 1.45, ctr[2] - Math.cos(a) * 4.2], [BARND[0], 1.4, 0], 950);
-    const bk = (k) => () => X.neighbour({ back: true, arms: ["down", "down"], head: backHead(["#4f4a40", "#3a4a44", "#5a4a3a"][k], { seed: 4790 + k }) });
-    return X.setFarm(K, c.t, { prints: 0, barnOpen: 0.5, extra: [...frontTrees, ...[15.2, 16.5, 17.8].map((x, k) => ({ pos: [x, 0, -2.4 + 0.2 * k], mpp: 0.0027, build: bk(k) }))] });
+    // the barn door is shut: the neighbours walk up, the middle one pushes a leaf in, then the first step across the threshold
+    const bk = (k, o = {}) => () => X.neighbour({ back: true, arms: ["down", "down"], head: backHead(["#4f4a40", "#3a4a44", "#5a4a3a"][k], { seed: 4790 + k }), ...o });
+    const walkIn = ease(q / 0.38), push = clamp((q - 0.4) / 0.3), step = ease((q - 0.72) / 0.28), open = 0.62 * ease((q - 0.42) / 0.4);
+    const people = [15.2, 16.5, 17.8].map((x, k) => { const z = k === 1 ? lerp(lerp(-3.4, -0.85, walkIn), 0.55, step) : lerp(lerp(-3.0 - 0.3 * k, -1.4, walkIn), -0.7, step * 0.8), moving = (k === 1 ? (q < 0.38 || q > 0.72) : (q < 0.38 || q > 0.74)), push1 = k === 1 && q > 0.4 && q < 0.74;
+      return { pos: [x, 0, z], mpp: 0.0027, build: bk(k, { walk: moving ? (q * 5 + k * 0.3) % 1 : 0, arms: push1 ? ["reach", "reach"] : ["down", "down"] }) }; });
+    return X.setFarm(K, c.t, { prints: 0, barnOpen: open, extra: [...frontTrees, ...people] });
   }
   if (p < c2) {
     const q = (p - c1) / (c2 - c1), K = camAB(cam([-0.4, 1.35, 5.4], [0, 1.45, 10], 900), cam([0.4, 1.4, 6.3], [0, 1.45, 10], 900), q, c.t), sk = [{ e: { mouth: "o", shock: 1, look: [0.3, 0.3] } }, { e: { mouth: "o", shock: 1, look: [-0.2, 0.4] } }, { e: { mouth: "tight", shock: 1, brow: -0.8, look: [0, 0.2] } }];
@@ -258,20 +298,15 @@ shot("S24", "L23", "L23", (c) => {
 // S25 (L24) climb the ladder with the camera into the loft: the gendarme's lamp ahead
 shot("S25", "L24", "L24", (c) => {
   const p = c.u / c.d, K = camPath([cam([-1.35, 0.8, -0.35], [-1.3, 1.8, 1.4], 880), cam([-1.35, 2.2, 0.35], [-1.0, 2.9, 2.2], 880), cam([-1.0, 3.15, 1.2], [0.5, 3.0, 4.2], 900)], p, c.t), lampP = [0.5, 3.35, 3.7];
-  return R.shed3(K, c.t, { loftHollow: 0.5, lamp: { pos: [0.4, 3.4, 3.4], k: 1.5 }, night: 0.1, extra: [{ pos: [0.5, 2.8, 3.7], mpp: 0.0026, build: () => X.gendarme({ back: true, arms: ["down", "lampUp"], flick: c.t }) }] }) + glow(proj(K, lampP), 330, 0.5);
+  return R.shed3(K, c.t, { loftHollow: 0.5, lamp: { pos: [0.4, 3.4, 3.4], k: 1.5 }, night: 0.1, extra: [{ pos: [0.5, 2.8, 3.7], mpp: 0.0026, build: () => X.gendarme({ back: true, arms: ["down", "lampUp"], flick: c.t }) }] }) + glow(proj(K, lampP), 330, 0.5 * clamp((K.C[1] - 2.55) / 0.35));
 }, { capY: 330 });
-// S26 (L25) glide low over the straw: the hollows come into view one at a time
+// S26 (L25) low over the straw, one hollow in the foreground: a broad shallow dent, the straw pressed flat, the gendarme's lantern raking across its rim; the camera creeps round it ("someone had been lying there")
 shot("S26", "L25", "L25", (c) => {
-  const p = c.u / c.d, K = camAB(cam([0.3, 0.8, 0.2], [-0.7, 0.35, 5.0], 950), cam([-0.2, 0.75, 4.9], [0.2, 0.3, 9.5], 950), p, c.t), lp = [0.6, 1.25, 8.4];
-  return R.loft3(K, c.t, { hollows: 1, lamp: { pos: lp, k: 1.3 }, extra: [{ pos: [0.75, 0, 8.6], mpp: 0.0021, build: () => X.gendarme({ arms: ["down", "lampUp"], back: true, flick: c.t }) }] });
+  const p = c.u / c.d, K = camPath([cam([1.0, 0.75, 0.0], [-0.15, 0.1, 2.35], 950), cam([0.55, 0.85, 0.5], [-0.25, 0.05, 2.45], 1000), cam([-0.55, 0.95, 0.5], [0.05, 0.05, 2.5], 1000)], p, c.t), H0 = { x: -0.15, z: 2.4, a: 0.12, d: 0.2, l: 1.05, w: 0.6 };
+  return R.loft3(K, c.t, { hollows: 1, hollowList: [H0], lamp: { pos: [0.8, 0.55, 2.2], k: 1.7, card: false }, extra: [{ pos: [0.8, 0, 3.4], mpp: 0.0021, build: () => X.gendarme({ arms: ["down", "lampUp"], flick: c.t, e: { look: [-0.3, 0.7] } }) }] });
 }, { capY: 330 });
 // S27 (L26) glide to the slit and push through (same continuous move as S4): the whole yard, the threshold where Maria said goodbye
-shot("S27", "L26", "L26", (c) => {
-  const p = c.u / c.d, cut = 0.4;
-  if (p < cut) { const K = camAB(cam([0.3, 1.0, 1.3], [1.6, 1.7, 4.0], 950), slitCam(0.55), p / cut, c.t); return R.loft3(K, c.t, { hollows: 1 }); }
-  const q = (p - cut) / (1 - cut);
-  return R.tileGapView(c.t, { push: glide(clamp(q / 0.7)), look: [lerp(3.0, 3.6, q), 0, -6.5], night: 0, prints: 1, drift: q });
-}, { capY: 330 });
+shot("S27", "L26", "L26", (c) => slitShot(c, cam([0.3, 1.0, 1.3], [1.6, 1.7, 4.0], 950), c.at + 0.28 * c.d, c.at + 0.55 * c.d), { capY: 330 });
 // S28 (L27) glide along a wall of pinned portraits, lamp-lit
 shot("S28", "L27", "L27", (c) => {
   const p = c.u / c.d, K = camPath([PO.cams.glide0, PO.cams.glide1, cam([1.9, 1.62, 1.3], [1.3, 1.6, 3.0], 950)], p, c.t);
@@ -301,7 +336,7 @@ shot("S31", "L30", "L30", (c) => {
 // S32 (L31) slow glide down the modern hallway to the hatch: open and black. Hard cut on "open".
 shot("S32", "L31", "L31", (c) => {
   const p = c.u / c.d, e = glide(p), K = mkCam([0.0, lerp(1.2, 1.4, e), lerp(-1.6, -0.1, e)], [0.0, 2.6, 0.9], 1250, [0, 0, 1]);
-  return X.setHatch(K, c.t, { modern: true, open: 1 }) + X.nightGrade([{ x: 540, y: 2150, r: 700, k: 0.5 }], 0.8);
+  return X.setHatch(K, c.t, { modern: true, morning: true, open: 1 }) + X.nightGrade([{ x: 540, y: 600, r: 1400, k: 1 }], 0.12);
 }, { capY: 330 });
 
 // captions in short phrases (max 4 words, break after , . ? ! ...) so every phrase shows at house size
@@ -320,6 +355,7 @@ const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = 
 function captions(t, y) {
   if (t >= LINE.L17.end - 0.02 && t < LINE.L18.at - 0.05) return "";   // the planned black: no caption
   const ln = lineAtTime(t); if (!ln) return "";
+  if (t > ln.end - 0.02 && shotAt(t) !== shotAt(ln.end - 0.03)) return "";   // the tail of a line never carries across a picture cut into another place or time
   const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i;
   return pi < 0 ? "" : captionSvg(ln.phrases, u, { ...OPT, y });
 }
