@@ -352,8 +352,8 @@ function finger(x, y, a, len, w, bend, C, o = {}) {
   const nb = tucked ? 1 : 3;
   for (let i = 0; i < nb; i++) { ang += bend * (0.3 + i * 0.35); const L = tucked ? len * (o.tuckL || 0.36) : len * segs[i] * (i ? fore : 1); px += Math.sin(ang) * L; py += Math.cos(ang) * L; pts.push([px, py]); dirs.push(ang); }
   // half widths along the bones: knuckle bulges at the joints, slimmer between, a narrowing tip
-  const hw = tucked ? [w * 0.5, w * 0.5 * kn] : [w * 0.5, w * 0.47 * kn, w * 0.43 * kn, w * 0.36];
-  const mid = tucked ? [w * 0.47] : [w * 0.45, w * 0.4, w * 0.36];
+  const hw = tucked ? [w * 0.56, w * 0.6 * kn] : [w * 0.5, w * 0.47 * kn, w * 0.43 * kn, w * 0.36];
+  const mid = tucked ? [w * 0.55] : [w * 0.45, w * 0.4, w * 0.36];
   const S = [];   // samples: [x, y, ang, half width]
   for (let i = 0; i < pts.length - 1; i++) {
     const A = pts[i], B = pts[i + 1], an = dirs[i];
@@ -377,58 +377,62 @@ function finger(x, y, a, len, w, bend, C, o = {}) {
     for (let q = 0; q < cnt; q++) { const off = (q - (cnt - 1) / 2) * w * 0.17, hl = w * len0 * (1 - Math.abs(q - (cnt - 1) / 2) * 0.18) + jit(sd + j * 5 + q, w * 0.04), ox = cx + Math.sin(an) * off, oy = cy + Math.cos(an) * off;
       c += `<path d="M${n(ox - Math.cos(an) * hl)},${n(oy + Math.sin(an) * hl)} Q${n(ox + Math.sin(an) * w * 0.12)},${n(oy + Math.cos(an) * w * 0.12)} ${n(ox + Math.cos(an) * hl)},${n(oy - Math.sin(an) * hl)}" stroke="${C.skinS}" stroke-width="${n(w * 0.075)}" fill="none" stroke-linecap="round" opacity="${op0}"/>`; }
     return c; };
-  if (tucked) body += crease(1, o.old ? 3 : 2, 0.26, 0.85) + `<ellipse cx="${n(pts[1][0] - Math.sin(dirs[0]) * w * 0.1)}" cy="${n(pts[1][1] - Math.cos(dirs[0]) * w * 0.1)}" rx="${n(w * 0.2)}" ry="${n(w * 0.13)}" fill="${C.skinL}" opacity="0.6"/>`;
+  if (tucked) body += `<ellipse cx="${n(pts[1][0] + Math.sin(dirs[0]) * w * 0.18)}" cy="${n(pts[1][1] + Math.cos(dirs[0]) * w * 0.18)}" rx="${n(w * 0.46)}" ry="${n(w * 0.3)}" transform="rotate(${n(-dirs[0] * 180 / Math.PI)} ${n(pts[1][0] + Math.sin(dirs[0]) * w * 0.18)} ${n(pts[1][1] + Math.cos(dirs[0]) * w * 0.18)})" fill="${C.skinS}" opacity="0.55"/>` + crease(1, o.old ? 3 : 2, 0.26, 0.85) + `<ellipse cx="${n(pts[1][0] - Math.sin(dirs[0]) * w * 0.1)}" cy="${n(pts[1][1] - Math.cos(dirs[0]) * w * 0.1)}" rx="${n(w * 0.2)}" ry="${n(w * 0.13)}" fill="${C.skinL}" opacity="0.6"/>`;
   else body += crease(1, o.old ? 3 : 2, 0.24, 0.8) + crease(2, o.old ? 2 : 1, 0.18, 0.7);
   // the nail
   let nailSvg = "";
   const [tx, ty] = E, deg = -lastA * 180 / Math.PI;
-  if (!tucked && o.long) nailSvg = `<g transform="translate(${n(tx)},${n(ty)}) rotate(${n(deg)}) translate(0,${n(-w * 0.45)})">${nail(w * o.long, w * 0.82, C, { packed: o.packed, seed: o.seed, lw, curve: o.curve, split: o.split })}</g>`;
+  if (!tucked && o.long) nailSvg = `<g transform="translate(${n(tx)},${n(ty)}) rotate(${n(deg)}) translate(0,${n(-w * 0.55)})">${nail(w * o.long, w * 0.98, C, { packed: o.packed, seed: o.seed, lw, curve: o.curve, split: o.split })}</g>`;
   else if (!tucked && fore >= 0.6) {
     const nl = len * segs[2] * fore * 0.58, nw = r * 1.18, cx = lerp(pts[2][0], tx, 0.6), cy = lerp(pts[2][1], ty, 0.6);
     nailSvg = `<g transform="translate(${n(cx)},${n(cy)}) rotate(${n(deg)})"><path d="M${n(-nw * 0.5)},${n(-nl * 0.45)} L${n(-nw * 0.52)},${n(nl * 0.25)} Q${n(-nw * 0.48)},${n(nl * 0.62)} 0,${n(nl * 0.64)} Q${n(nw * 0.48)},${n(nl * 0.62)} ${n(nw * 0.52)},${n(nl * 0.25)} L${n(nw * 0.5)},${n(-nl * 0.45)} Q0,${n(-nl * 0.58)} ${n(-nw * 0.5)},${n(-nl * 0.45)} Z" fill="${C.nail}" stroke="${C.nailS}" stroke-width="${n(lw * 0.7)}"/><path d="M${n(-nw * 0.28)},${n(-nl * 0.25)} Q${n(-nw * 0.32)},${n(nl * 0.15)} ${n(-nw * 0.18)},${n(nl * 0.35)}" stroke="${C.nailL}" stroke-width="${n(nw * 0.16)}" fill="none" stroke-linecap="round" opacity="0.8"/><path d="M${n(-nw * 0.4)},${n(-nl * 0.36)} Q0,${n(-nl * 0.18)} ${n(nw * 0.4)},${n(-nl * 0.36)}" stroke="${C.nailS}" stroke-width="${n(nw * 0.06)}" fill="none" opacity="0.6"/></g>`;
   }
-  const reach = !tucked && o.long ? w * o.long - w * 0.45 : r;
+  const reach = !tucked && o.long ? w * o.long - w * 0.55 : r;
   return { s: body + nailSvg, ink: "", top: body + nailSvg, tip: { x: tx + Math.sin(lastA) * reach, y: ty + Math.cos(lastA) * reach } };
 }
 // hand(x, y, k, o) at the wrist; returns { svg, tip, tips } (tip = the index nail's point, in the caller's space)
 export function hand(x, y, k, o = {}) {
   const who = o.who || "strigoi", C = o.C || handColors(who, o.light), dead = who === "strigoi", kid = who === "ioana", old = dead || who === "bunica" || who === "bunicu";
   const rot = o.rot || 0, mir = o.mirror ? -1 : 1, sd = (o.seed ?? 0) + (dead ? 40 : kid ? 20 : 0);
-  const sc = kid ? 0.78 : who === "bunicu" ? 1.08 : 1, fl = dead ? 1.28 : kid ? 0.9 : 1, lw = (o.lw ?? 1.6) / (k * sc), nl = dead ? (o.nail ?? 2.6) : 0, pose = o.pose || "rest";
-  const base = [[-2.75, 8.4], [-0.92, 9.1], [0.92, 9.0], [2.65, 8.3]], len = [7.4, 8.4, 8.0, 6.4].map((v) => v * fl), wd = [1.75, 1.8, 1.72, 1.52].map((v) => v * (dead ? 0.8 : kid ? 1.1 : who === "bunica" ? 0.92 : 1));
+  const sc = kid ? 0.78 : who === "bunicu" ? 1.08 : 1, fl = dead ? 1.04 : kid ? 0.9 : 1, lw = (o.lw ?? 1.6) / (k * sc), nl = dead ? (o.nail ?? 2.6) : 0, pose = o.pose || "rest";
+  const base = [[-2.75, 8.4], [-0.92, 9.1], [0.92, 9.0], [2.65, 8.3]], len = [7.5, 8.5, 7.9, 6.2].map((v) => v * fl), wd = [1.75, 1.8, 1.72, 1.52].map((v) => v * (dead ? 0.8 : kid ? 1.1 : who === "bunica" ? 0.92 : 1));
   const knob = dead ? 1.16 : who === "bunica" ? 1.08 : who === "bunicu" ? 1.06 : 1;
-  // per finger [angle, -, bend, fore]
+  // per finger [splay angle, -, side bend, fore]. Round 2 (coordinator 30 Nov: "long, stiff, parallel tubes"): the fingers FAN
+  // (index toward the thumb side = negative, pinky positive), each bends a little at all three joints toward the middle
+  // finger (index +, pinky -), and curl shows as foreshortening (fore < 1), not as a sideways hook
   const POSE = {
-    point: [[0.1, 1, 0.12, 1], [-0.05, 1, 0.95, 0.4], [-0.08, 1, 1, 0.36], [-0.12, 1, 1.05, 0.34]],
-    flat: [[0.26, 1, 0.02, 1], [0.08, 1, 0.02, 1], [-0.08, 1, 0.02, 1], [-0.24, 1, 0.04, 1]],
-    count: [[0.22, 1, 0.04, 1], [0.05, 1, -0.05, 0.75], [-0.08, 1, 0.03, 1], [-0.24, 1, 0.05, 1]],
-    reach: [[0.3, 1, 0.2, 0.9], [0.1, 1, 0.24, 0.88], [-0.1, 1, 0.26, 0.86], [-0.3, 1, 0.3, 0.84]],
-    open: [[0.34, 1, 0.08, 1], [0.12, 1, 0.06, 1], [-0.12, 1, 0.08, 1], [-0.34, 1, 0.1, 1]],
-    claw: [[0.22, 1, 0.8, 0.62], [0.06, 1, 0.85, 0.6], [-0.08, 1, 0.85, 0.6], [-0.22, 1, 0.9, 0.6]],
+    point: [[-0.1, 1, 0.3, 0.9], [-0.02, 1, 0.06, 0.4], [0.02, 1, 0.04, 0.38], [0.06, 1, 0.02, 0.36]],
+    flat: [[-0.2, 1, 0.06, 1], [-0.06, 1, 0.03, 1], [0.07, 1, -0.02, 1], [0.21, 1, -0.06, 1]],
+    count: [[-0.18, 1, 0.1, 1], [-0.04, 1, 0.04, 0.72], [0.07, 1, -0.02, 0.95], [0.2, 1, -0.06, 0.92]],
+    reach: [[-0.28, 1, 0.14, 0.9], [-0.09, 1, 0.06, 0.88], [0.1, 1, -0.04, 0.86], [0.28, 1, -0.1, 0.84]],
+    open: [[-0.34, 1, 0.1, 1], [-0.11, 1, 0.04, 1], [0.12, 1, -0.03, 1], [0.34, 1, -0.08, 1]],
+    claw: [[-0.2, 1, 0.42, 0.6], [-0.06, 1, 0.34, 0.58], [0.07, 1, 0.28, 0.58], [0.2, 1, 0.22, 0.58]],
     pinch: [[-0.42, 1, 0.55, 0.62], [-0.1, 1, 0.95, 0.4], [-0.05, 1, 1, 0.36], [-0.1, 1, 1.05, 0.34]],
     fist: [[0.0, 1, 1.25, 0.28], [0.0, 1, 1.3, 0.26], [0.0, 1, 1.3, 0.26], [0.0, 1, 1.35, 0.26]],
-    rest: [[0.16, 1, 0.3, 0.85], [0.04, 1, 0.34, 0.83], [-0.08, 1, 0.36, 0.81], [-0.2, 1, 0.4, 0.8]],
+    rest: [[-0.14, 1, 0.14, 0.86], [-0.03, 1, 0.06, 0.83], [0.08, 1, -0.02, 0.8], [0.19, 1, -0.08, 0.78]],
     grip: [[0.12, 1, 0.5, 0.42], [0.04, 1, 0.5, 0.42], [-0.04, 1, 0.5, 0.42], [-0.12, 1, 0.55, 0.42]],
-    palm: [[0.42, 1, 0.06, 1], [0.15, 1, 0.04, 1], [-0.12, 1, 0.05, 1], [-0.4, 1, 0.08, 1]],
-    rake: [[0.48, 1, 0.42, 0.95], [0.17, 1, 0.38, 0.95], [-0.14, 1, 0.4, 0.95], [-0.44, 1, 0.45, 0.95]],
+    wrap: [[0.06, 1, 0.22, 0.9], [0.02, 1, 0.24, 0.92], [-0.02, 1, 0.26, 0.9], [-0.06, 1, 0.3, 0.84]],
+    palm: [[-0.42, 1, 0.08, 1], [-0.15, 1, 0.04, 1], [0.12, 1, -0.02, 1], [0.4, 1, -0.06, 1]],
+    rake: [[-0.46, 1, 0.3, 0.92], [-0.16, 1, 0.2, 0.92], [0.14, 1, 0.1, 0.92], [0.42, 1, 0.02, 0.92]],
   };
   const F = POSE[pose] || POSE.rest;
   // o.flex 0..1 (living hands): every joint curls a little more, a slow breath of the fingers
   const flex = o.flex || 0;
   const pw = 3.95;
   // the thumb leaves the side of the hand outward and down (negative = away from the fingers); over the fingers for a fist/grip/pinch
-  const TH = { pinch: [0.18, -0.3], fist: [0.18, 0.45], point: [0.08, 0.3], flat: [-0.78, 0.05], grip: [0.02, 0.5], palm: [-1.0, 0.04], rake: [-0.95, 0.2], open: [-0.9, 0.08], reach: [-0.62, 0.22], claw: [-0.45, 0.6], count: [-0.7, 0.1], rest: [-0.42, 0.28] };
+  const TH = { pinch: [0.18, -0.3], fist: [0.18, 0.45], point: [0.08, 0.3], flat: [-0.78, 0.05], grip: [0.02, 0.5], palm: [-1.0, 0.04], rake: [-0.95, 0.2], wrap: [0.25, 0.7], open: [-0.9, 0.08], reach: [-0.62, 0.22], claw: [-0.45, 0.6], count: [-0.7, 0.1], rest: [-0.42, 0.28] };
   const [thumbA, thumbB] = TH[pose] || TH.rest;
   const thumbOver = pose === "pinch";
-  const th = finger(-pw + 0.55, 2.4, thumbA, 5.6 * fl, 2.05 * (dead ? 0.84 : kid ? 1.08 : 1), thumbB, C, { lw, long: dead ? nl * 0.75 : 0, packed: o.packed, seed: sd + 91, fore: pose === "fist" ? 0.62 : 0.95, knob, old, baseCap: 1 });
-  const fingers = F.map(([a, , b, fo], i) => finger(base[i][0], base[i][1], a + jit(sd + i + 3, 0.03), len[i], wd[i], b + (fo < 0.99 ? flex * 0.25 : 0), C, { lw, long: dead ? nl * (i === 1 ? 1.05 : 0.9) : 0, packed: o.packed, seed: sd + i * 13, fore: fo, tuckL: pose === "grip" ? 0.5 : 0.36, curve: 0.06 + i * 0.03, split: i === 0 && o.split, knob, old }));
+  const th = finger(-pw + 0.55, 2.4, thumbA, 5.6 * fl, 2.05 * (dead ? 0.84 : kid ? 1.08 : 1), thumbB, C, { lw, long: dead ? nl * 0.45 : 0, packed: o.packed, seed: sd + 91, fore: pose === "fist" ? 0.62 : 0.95, knob, old, baseCap: 1 });
+  const tw = o.twitch || [0, 0, 0, 0], NK = 0.48;   // tw: per-finger extra curl (fore drop) for living hands; NK: the strigoi nail sits ON the finger (round 2: no blade)
+  const fingers = F.map(([a, , b, fo0], i) => { const fo = fo0 < 0.45 ? fo0 : Math.max(0.46, fo0 - (fo0 < 0.99 ? flex * 0.12 : 0) - (tw[i] || 0)); return finger(base[i][0], base[i][1], a + jit(sd + i + 3, 0.03) + (tw[i] || 0) * 0.15, len[i], wd[i], b + (fo < 0.99 ? flex * 0.08 : 0), C, { lw, long: dead ? nl * NK * (i === 0 ? 1.05 : 0.8) * Math.pow(Math.min(1, fo), 1.5) : 0, packed: o.packed, seed: sd + i * 13, fore: fo, tuckL: (pose === "grip" ? 0.5 : pose === "point" ? 0.33 : 0.36) - (fo < 0.45 ? (tw[i] || 0) * 0.14 : 0), curve: 0.06 + i * 0.03, split: i === 0 && o.split, knob, old }); });
   const ww = o.wrist ?? 2.5;   // half width of the wrist where the arm joins (cm)
   // the back of the hand: wrist, the thumb-side swell, a gently bumped knuckle line, the pinky edge
   const kb = base.map(([bx, by], i) => [bx, by + (dead ? 0.75 : 0.55) - (F[i][3] < 0.45 ? 0.15 : 0)]);
   const ring = chaikin([[-ww, -2.6], [-ww - 0.15, 0.4], [-pw - 0.05, 4.4], [-pw + 0.35, 7.4], [kb[0][0] - 0.85, kb[0][1] - 0.35], kb[0], [(kb[0][0] + kb[1][0]) / 2, (kb[0][1] + kb[1][1]) / 2 - 0.25], kb[1], [(kb[1][0] + kb[2][0]) / 2, (kb[1][1] + kb[2][1]) / 2 - 0.25], kb[2], [(kb[2][0] + kb[3][0]) / 2, (kb[2][1] + kb[3][1]) / 2 - 0.25], kb[3], [kb[3][0] + 0.8, kb[3][1] - 0.5], [pw - 0.3, 5.2], [ww + 0.35, 1.2], [ww, -2.6]].map(([px, py], i) => [px + jit(sd + i * 2.3, 0.06), py + jit(sd + i * 4.1, 0.06)]), 2);
   const palm = "M" + ring.map((p) => `${n(p[0])},${n(p[1])}`).join(" L");
   let h = `<path d="${palm}" fill="${INK}" stroke="${INK}" stroke-width="${n(lw * 200) / 100}" stroke-linejoin="round"/>`;   // the silhouette ink, under everything
-  if (!thumbOver) h += th.s;
+  if (!thumbOver && !o.thumbBehind) h += th.s;
   // fingers back to front: from the pinky (far) to the index (near the thumb)
   h += fingers.slice().reverse().map((f) => f.s).join("");
   h += `<path d="${palm} Z" fill="${C.skin}"/>`;
@@ -456,7 +460,7 @@ export function hand(x, y, k, o = {}) {
   if (o.hold) h += o.hold;
   const kk = k * sc, tr = `translate(${n(x)},${n(y)}) rotate(${n(rot)}) scale(${n(mir * kk * 1000) / 1000},${n(kk * 1000) / 1000})`;
   const a = rot * Math.PI / 180, toW = (q) => ({ x: x + (mir * q.x * Math.cos(a) - q.y * Math.sin(a)) * kk, y: y + (mir * q.x * Math.sin(a) + q.y * Math.cos(a)) * kk });
-  return { svg: `<g transform="${tr}">${h}</g>`, tip: toW(fingers[0].tip), tips: fingers.map((f) => toW(f.tip)), thumb: toW(th.tip) };
+  return { svg: `<g transform="${tr}">${h}</g>`, tip: toW(fingers[0].tip), tips: fingers.map((f) => toW(f.tip)), thumb: toW(th.tip), thumbSvg: o.thumbBehind ? `<g transform="${tr}">${th.s}</g>` : "" };
 }
 // an arm ending in a hand, turned to the forearm (pts in the caller's space; k = px per cm of the hand)
 export function limbHand(pts, k, o = {}) {
@@ -616,7 +620,7 @@ export function bunicaProfile(st = {}, Cin) {
   s += `<path d="M10.2,6.4 q0.6,0.4 1.2,0.2" stroke="${C.skinS}" stroke-width="0.5" fill="none"/><path d="M9.4,6.6 Q7.8,8.4 8.0,10.4" stroke="${C.skinS}" stroke-width="0.45" fill="none"/>`;
   s += `<circle cx="5.6" cy="6.4" r="0.66" fill="${C.mole}"/>`;
   s += `<path d="M1.6,15.4 Q2.4,18.6 3.6,19.2 Q4.6,18.6 5.6,17.2" stroke="#141216" stroke-width="0.28" fill="none"/><path transform="translate(3.6,19.6) scale(0.45) translate(-3.6,-19.6)" d="M3.25,18.8 h0.7 v1 h0.9 v0.7 h-0.9 v2 h-0.7 v-2 h-0.9 v-0.7 h0.9 Z" fill="#d6dae2" stroke="${INK}" stroke-width="${n(lw * 0.5)}"/>`;
-  const talk = (st.count || 0) > 0 ? (0.15 + 0.25 * Math.abs(Math.sin(t * 7))) * st.count : 0;
+  const talk = st.talk != null ? st.talk : (st.count || 0) > 0 ? (0.15 + 0.25 * Math.abs(Math.sin(t * 7))) * st.count : 0;
   if (talk > 0.12) s += `<path d="M9.9,8.7 Q8.8,${n(9 + talk * 1.4)} 8.0,${n(8.6 + talk * 0.4)} Q8.6,8.5 9.9,8.7 Z" fill="#1c1c26" stroke="${C.lip}" stroke-width="0.3"/>`;
   s += `<path d="M9.9,8.8 Q9.0,9.0 8.2,8.7 Q7.6,8.3 7.4,7.8" stroke="${C.lip}" stroke-width="0.55" fill="none" stroke-linecap="round"/>`;
   return s;
@@ -944,7 +948,7 @@ function gmBody(st, dead) {
     s += neckTo(0, -126, 0, -149, tiltG, 1.15, 9, dd ? 3.2 : 3.6, dd ? 4.8 : 4.4, { skin: C.skinS, skinS: C.skinS }, lw);
     s += head(0, -149, tiltG);
     const AN = limbHand(ik2(SR, tgN, aL[0], aL[1], d > 0 ? 1 : -1), 1, armO(st.reach ? (st.handPose || "reach") : "rest", d < 0));
-    s += AN.svg;
+    if (st.handPose !== "none") s += AN.svg;   // "none": the caller draws this arm + hand itself (the doorway grab)
     face = { x: 0, y: -149, r: 17 }; hand = AN.tip; hands = [AF.tip, AN.tip];
   } else if (pose === "sit") {
     // on a low three-legged stool, leaning toward d, the near hand on the blanket
@@ -1161,19 +1165,27 @@ export function threshold(t = 0, o = {}) {
   const TAPS = [0.75, 1.35, 1.95], rl = o.roll, EE = (v) => ease(clamp(v));
   const airR = rl == null ? 0 : 16 * EE((rl - 0.05) / 0.2) * (1 - Math.max(...TAPS.map((L) => tri(rl, L, 0.16))));
   const shx = rl == null ? 0 : -26 * (EE((rl - (TAPS[1] - 0.3)) / 0.3) + EE((rl - (TAPS[2] - 0.3)) / 0.3));
-  const wrP = [lerp(580, 620, lift), lerp(1245, 1205, lift)], hk = 20, air = rl == null ? (o.air || 0) : airR;
+  const TIPd = (() => { const q = hand(580, 1245, 20, { who: "strigoi", pose: "point", rot: -38, lw: 3.2, wrist: 2.0, nail: 4.4 }).tip; return [867.7 - q.x, 1585.5 - q.y]; })();   // round 2: the shorter hand keeps the frame-0 nail point
+  const wrP = [lerp(580, 620, lift) + TIPd[0], lerp(1245, 1205, lift) + TIPd[1]], hk = 20, air = rl == null ? (o.air || 0) : airR;
   const hand1 = hand(wrP[0], wrP[1], hk, { who: "strigoi", pose: "point", rot: -38, C: HC, lw: 3.2, wrist: 2.0, nail: 4.4 });
   const hero = { x: hand1.tip.x + 2, y: hand1.tip.y + lerp(14, 90, lift) };
-  // 30 Nov (Jonny: "the first hook frame needs more movement"): o.walk = her nail WALKS along the uncounted row, one grain per
-  // tap (absolute t), lifting clear between them; the first (big, lit) grain is flicked left into the counted ones
-  const WALK = o.walk && rl == null && !o.last ? [1.55, 2.7, 3.85, 5.0, 6.15, 7.3, 8.45] : [];
-  const packed = milletLine(hero.x + 30, 1180, hero.y + 2, 11, 11, 40).filter((g) => Math.abs(g.y - hero.y - 2) < 13).sort((a, b) => a.x - b.x);
-  const steps = WALK.map((T, i) => ({ T, g: packed[i] }));
-  let wx = 0, wy = 0, wAir = 0, onG = WALK.length ? { x: hero.x, y: hero.y } : null;
-  steps.forEach(({ T, g }, i) => { const prev = i ? steps[i - 1].g : hero, e = EE((t - (T - 0.42)) / 0.4); wx += e * (g.x - prev.x); wy += e * (g.y - prev.y); wAir += 24 * Math.sin(Math.PI * clamp((t - (T - 0.45)) / 0.45)); if (t >= T - 0.2) onG = g; });
-  const flick = WALK.length ? EE((t - 1.13) / 0.42) : 0;
-  const wr = [wrP[0] + shx + wx, wrP[1] - air - wAir + wy], arm0 = [[20, 1270], [150, 1420], [330, 1440], [470 + shx * 0.5 + wx * 0.6, 1330 + wy * 0.5], wr];   // F2: the sleeve starts low at the shoulder, well clear of the jaw
-  const hand0 = hand(wr[0], wr[1], hk, { who: "strigoi", pose: "point", rot: -38, C: HC, lw: 3.2, wrist: 2.0, nail: 4.4, flex: 0.5 + 0.5 * Math.sin(t * 1.7) });
+  // 30 Nov round 2 (coordinator: "frame 0 barely moves"): o.walk = she COUNTS, one grain every 0.45 s. The nail presses the lit
+  // grain at 0.40 s and flicks it left (it rolls into the counted ones), lifts, pecks the next grain at the front of the
+  // packed row, flicks it, and so on (cnt, cnt). The hand returns to the same spot each count, so the framing holds.
+  // Keys: [t, dx, dy, lift] relative to the pressed pose; the tap points sit at the row's front.
+  const PER = 0.45, T0 = 0.95, NW = o.walk && rl == null && !o.last ? 18 : 0;
+  const TAPT = Array.from({ length: NW }, (_, i) => T0 + i * PER), tapP = TAPT.map((_, i) => [16 + jit(i * 2.7 + 1, 5), jit(i * 1.9 + 4, 6)]);
+  const KEYS = [[0, 0, 0, 0], [0.4, 0, 0, 0], [0.52, 0, 0, 0], [0.64, -20, 0, 9]];
+  TAPT.forEach((T, i) => { const [tx, ty] = tapP[i], pv = i ? tapP[i - 1] : [0, 0]; KEYS.push([T - 0.12, lerp(pv[0] - 20, tx, 0.6), lerp(pv[1], ty, 0.6), 30], [T, tx, ty, 0], [T + 0.1, tx, ty, 0], [T + 0.22, tx - 20, ty, 9]); });
+  const keyAt = (tt) => { if (!NW) return [0, 0, 0]; let j = 0; while (j < KEYS.length - 1 && KEYS[j + 1][0] <= tt) j++; const A = KEYS[j], B = KEYS[Math.min(j + 1, KEYS.length - 1)]; const u = B[0] > A[0] ? EE((tt - A[0]) / (B[0] - A[0])) : 1; return [lerp(A[1], B[1], u), lerp(A[2], B[2], u), lerp(A[3], B[3], u)]; };
+  const [wx, wy, wAir] = keyAt(t);
+  const press = NW ? Math.max(tri(t, 0.46, 0.12), ...TAPT.map((T) => tri(t, T + 0.05, 0.12))) : 0;   // 1 while the nail presses a grain
+  const flick = NW ? EE((t - 0.54) / 0.5) : 0;
+  const onIdx = TAPT.findIndex((T) => t >= T - 0.05 && t < T + 0.18), onG = onIdx >= 0 ? { x: hero.x + tapP[onIdx][0], y: hero.y + tapP[onIdx][1] } : null;
+  const wr = [wrP[0] + shx + wx, wrP[1] - air - wAir + wy], arm0 = [[20, 1270], [150, 1420], [330, 1440], [470 + shx * 0.5 + wx * 0.6, 1330 + wy * 0.5 - wAir * 0.4], wr];   // F2: the sleeve starts low at the shoulder, well clear of the jaw
+  // the curled fingers clench on each press and twitch between counts; the index bends a little as it presses
+  const twitch = NW ? [0.12 * press, ...[1, 2, 3].map((j) => 0.33 * Math.sin(t * (2.3 + j * 0.37) + j * 1.9) + 0.7 * press - 0.2)] : [0, 0, 0, 0];
+  const hand0 = hand(wr[0], wr[1], hk, { who: "strigoi", pose: "point", rot: -38 + 4 * wAir / 30, C: HC, lw: 3.2, wrist: 2.0, nail: 4.4, twitch });
   s += `<ellipse cx="${n(hero.x + 10)}" cy="${n(hero.y + 8)}" rx="150" ry="46" fill="#4a5360" opacity="0.85" filter="url(#sblur)"/>`;
   // the line: counted grains (left of the nail) spread out a little, uncounted (right) packed tight
   let line = milletLine(-60, hero.x - 30, hero.y + 4, 3, 11, 16).map((g, i) => ({ ...g, x: g.x - 12 + jit(i * 7, 6), y: g.y + jit(i * 3.3, 4) }));
@@ -1187,6 +1199,18 @@ export function threshold(t = 0, o = {}) {
   s += `<ellipse cx="${n(hg.x + 4)}" cy="${n(hg.y + 14)}" rx="${n(lerp(34, 16, hs0))}" ry="${n(lerp(10, 5, hs0))}" fill="#0a0c18" opacity="0.55"/>` + grains([{ x: hg.x, y: hg.y, r: hg.r, kind: "millet" }], { lw: 2.6, light: () => "#f2c230" }).replace(/fill="#f2c230" stroke="#f2c230"/, `fill="#f2c230" stroke="#9a6a10"`) + `<circle cx="${n(hg.x - 7 * hg.r / 22)}" cy="${n(hg.y - 7 * hg.r / 22)}" r="${n(7 * hg.r / 22)}" fill="#fff6c8"/>`;
   s += `<g ${SCR} filter="url(#sblur)">${lightBlobs(hg.x, hg.y, [46 * (1 - 0.6 * hs0), 28 * (1 - 0.6 * hs0)], "#ffcf50", [0.22 * (1 - hs0), 0.3 * (1 - hs0)], 17)}</g>`;
   if (onG && flick > 0) s += `<g ${SCR} filter="url(#sblur)">${lightBlobs(onG.x, onG.y, [34, 18], "#ffcf50", [0.16 * flick, 0.24 * flick], 19)}</g>`;   // the grain under the walking nail warms
+  if (NW) {   // the counted grains: each waits at the row's front, is pecked, then rolls left a few grain-widths into the counted ones
+    const done = TAPT.filter((T) => t >= T + 0.14).length, gl = [];
+    TAPT.forEach((T, i) => {
+      const u = clamp((t - T - 0.14) / 0.5), e = 1 - Math.pow(1 - u, 2.4), sx = hero.x + tapP[i][0], sy = hero.y + tapP[i][1];
+      const rx = hero.x - 55 - hash(i * 3.1 + 2) * 95, ry = hero.y + 6 + jit(i * 4.4, 7);
+      if (u <= 0 && i > done + 1) return;
+      const a0 = u > 0 ? 1 : clamp((t - (i >= 2 ? TAPT[i - 2] + 0.14 : -1)) / 0.3);
+      gl.push({ i, a: a0, x: lerp(sx, rx, e), y: lerp(sy, ry, e) - Math.sin(Math.PI * u) * 7, r: 10.5 + hash(i * 5.7) * 1.5 });
+    });
+    gl.sort((A, B) => B.i - A.i);
+    s += gl.map((g) => `<g opacity="${op(g.a)}"><ellipse cx="${n(g.x + 3)}" cy="${n(g.y + g.r * 0.7)}" rx="${n(g.r * 1.1)}" ry="${n(g.r * 0.45)}" fill="#0a0c18" opacity="0.4"/>${grains([{ x: g.x, y: g.y, r: g.r, kind: "millet" }], { light: (c) => tone(c, 0.2), lw: 1.6 })}</g>`).join("");
+  }
   // her body: crouched on the step's outer edge, the dark dress pooled, earth on the hem
   const B = (c) => tone(c, night * 0.75);
   s += `<path d="M-60,1180 C-40,1260 -60,1520 -40,1730 L520,1735 C560,1640 590,1500 560,1400 C540,1330 500,1260 450,1190 C330,1130 100,1120 -60,1180 Z" fill="${C.skirt}" ${ik(3.4)}/>`;
@@ -1195,10 +1219,10 @@ export function threshold(t = 0, o = {}) {
   s += Array.from({ length: 12 }, (_, i) => cut(-20 + hash(i * 3.3) * 520, 1712 + jit(i * 5.1, 16), 14 + hash(i) * 26, 7 + hash(i * 2) * 10, 700 + i, i % 3 ? B(S.earth) : B(S.earthL), `opacity="0.9"`)).join("");
   s += Array.from({ length: 10 }, (_, i) => `<circle cx="${n(530 + hash(i * 4.4) * 160)}" cy="${n(1712 + hash(i * 6.6) * 40)}" r="${n(3 + hash(i) * 4)}" fill="${B(S.earth)}" opacity="0.8"/>`).join("");
   // the head in profile, bowed to the grain
-  const hs = 19, hrot = 14 - 10 * clamp(o.head || 0) + (o.macro == null ? 1.2 * drift(t, 31, 0.21) : 0), pv = { x: 400 - 4 * hs, y: 900 + 12 * hs }, ra = (hrot - 14) * Math.PI / 180;
+  const hs = 19, hd0 = Math.max(0, o.head || 0), hrot = 14 - 10 * hd0 + (o.macro == null ? 1.2 * drift(t, 31, 0.21) : 0) + 1.6 * press, pv = { x: 400 - 4 * hs, y: 900 + 12 * hs }, ra = (hrot - 14) * Math.PI / 180;
   const hd = { x: pv.x + (400 - pv.x) * Math.cos(ra) - (900 - pv.y) * Math.sin(ra), y: pv.y + (400 - pv.x) * Math.sin(ra) + (900 - pv.y) * Math.cos(ra) };   // rotate about the nape: the head never leaves the neck
   const HT = `translate(${n(hd.x)},${n(hd.y)}) rotate(${n(hrot)}) scale(${hs})`;
-  s += `<g transform="${HT}">${bunicaProfile({ dead: 1, lookY: lerp(0.5, -0.9, turn) - 0.25 * clamp(o.head || 0), irisX: lerp(0.1, -0.5, turn) - 0.15 * clamp(o.head || 0), count: o.count ?? 0.6, t, lw: 3.2 / hs }, C)}` +
+  s += `<g transform="${HT}">${bunicaProfile({ dead: 1, lookY: lerp(0.5, -0.9, turn) - 0.5 * hd0, irisX: lerp(0.1, -0.5, turn) - 0.3 * hd0, count: o.count ?? 0.6, talk: NW ? 0.18 + 0.55 * Math.max(...TAPT.map((T) => tri(t, T + 0.06, 0.16)), tri(t, 0.48, 0.16)) : undefined, t, lw: 3.2 / hs }, C)}` +
     strands({ x0: 5.5, x1: 8, y0: -7.5, len: 6.5, cnt: 4, seed: 71, t, sway: 1.4, col: tone("#aab0b8", 0.3), w: 0.2, lean: 0.12, op: 0.8 }) +
     strands({ x0: -11, x1: -6, y0: 12.5, len: 3.4, cnt: 9, seed: 73, t: t * 1.3, sway: 1, col: C.scarfL, w: 0.18 }) + `</g>`;
   // the moon rim on the profile: brow, nose, lips; on the scarf's crown
@@ -1208,7 +1232,8 @@ export function threshold(t = 0, o = {}) {
   s += hand0.svg;
   if (o.macro == null) {   // cold breath from her whispering lips (three puffs in a loop), dust turning in the moon
     const ha = hrot * Math.PI / 180, mxy = { x: hd.x + (12 * Math.cos(ha) - 6.5 * Math.sin(ha)) * hs, y: hd.y + (12 * Math.sin(ha) + 6.5 * Math.cos(ha)) * hs };
-    s += [0, 1, 2].map((i) => { const u = ((t / 2.4 + i / 3) % 1 + 1) % 1; return cut(mxy.x + 14 + u * 120, mxy.y + 10 - u * 50 + Math.sin(u * 5 + i) * 8, 10 + u * 46, 6 + u * 20, 90 + i, "#e6eeff", `opacity="${op(0.2 * Math.sin(u * Math.PI) * (1 - u * 0.4))}" filter="url(#sblur)"`); }).join("");
+    const PUFF = NW ? [0.5, ...TAPT] : [0, 1, 2].map((j) => (Math.floor(t / 0.8) - j) * 0.8);
+    s += PUFF.map((T, i) => { const u = (t - T - 0.05) / 1.3; if (u <= 0 || u >= 1) return ""; return cut(mxy.x + 18 + u * 130, mxy.y + 8 - u * 46 + Math.sin(u * 5 + i) * 8, 14 + u * 52, 8 + u * 24, 90 + (i % 5), "#eef3ff", `opacity="${op(0.42 * Math.pow(Math.sin(u * Math.PI), 0.6) * (1 - u * 0.5))}" filter="url(#sblur)"`) + cut(mxy.x + 10 + u * 70, mxy.y + 6 - u * 24, 6 + u * 22, 4 + u * 10, 95 + (i % 5), "#ffffff", `opacity="${op(0.3 * Math.sin(Math.min(1, u * 1.6) * Math.PI))}" filter="url(#sblur)"`); }).join("");
     s += `<g ${SCR}>${motes(380, 420, 760, 1100, 46, t, 7, S.moonHi, 3.2, 0.75)}</g>`;
   }
   // the nail's moon glint + the grain dent shadow
@@ -1887,25 +1912,32 @@ export function doorway(t = 0, o = {}) {
   // the door leaf swung wide against the inside wall (right), its bolt open
   s += `<path d="M820,60 L1000,-20 L1000,1900 L820,1790 Z" fill="${f("#8a5a34")}" ${ik(3)}/>` + Array.from({ length: 3 }, (_, i) => `<path d="M${880 + i * 50},${30 - i * 20} L${880 + i * 50},${1830 + i * 20}" stroke="${f("#5a361c")}" stroke-width="4"/>`).join("") + rect(900, 820, 70, 40, f(S.iron), ik(2));
   // HER, on the threshold, the moon behind her
-  const gk = 7.6, gx = 380, gy = 1770, grip = { x: 548, y: 1186 };
+  // round 2 (coordinator: "never reads as a grab, Ioana stands still"): o.pull 0..1 = Ioana flinches back and pulls; her wrist
+  // (grip) is dragged right a little, Grandma's big grey fingers wrap round the FRONT of it (thumb behind) and tighten
+  const pull = clamp(o.pull || 0), tight = clamp(pull * 1.2);
+  const gk = 7.6, gx = 380, gy = 1770, grip = { x: 548 + 30 * pull, y: 1186 + 6 * pull };
+  const GK = 9.6, GW = { x: grip.x - 28 - 9.4 * GK, y: grip.y + 22 };   // Grandma's grabbing hand: px/cm, its wrist (left of Ioana's wrist)
   const toL = (p) => [(p.x - gx) / gk, (p.y - gy) / gk];
-  const reachL = toL({ x: grip.x - 44, y: grip.y - 30 });
+  const reachL = toL(GW);
   // F29: Grandma steps out of the dark beside the open leaf, her sleeved forearm reaches in and the fingers curl round Ioana's wrist on the line
-  const en = clamp(o.enter ?? 1), reachE = [lerp(reachL[0] - 22, reachL[0], ease(en)) - 4 * ease(rel2pre(thr)), lerp(reachL[1] - 18, reachL[1], ease(en)) - 7 * ease(rel2pre(thr))], rel2 = clamp((thr - 0.58) / 0.3), gpose = rel2 > 0.6 ? "open" : rel2 > 0.05 ? "claw" : en < 0.5 ? "open" : en < 0.78 ? "claw" : "grip", slideX = (1 - ease(en)) * -340;   // R2 R1-29: she walks in solid from the dark left edge of the frame (no fade); the hand comes down onto the cuff and the fingers curl round it
-  const G = strigoi(gx, gy, gk, { pose: "stand", dir: 1, reach: reachE, armLen: [30, 29], handPose: gpose, night: 0.35, t, tilt: 9, look: 0.7, lookY: 0.3 });
+  const en = clamp(o.enter ?? 1), reachE = [lerp(reachL[0] - 22, reachL[0], ease(en)) - 4 * ease(rel2pre(thr)), lerp(reachL[1] - 18, reachL[1], ease(en)) - 7 * ease(rel2pre(thr))], rel2 = clamp((thr - 0.58) / 0.3), gpose = rel2 > 0.6 ? "open" : rel2 > 0.05 ? "claw" : en < 0.5 ? "open" : en < 0.78 ? "claw" : "wrap", slideX = (1 - ease(en)) * -340;   // R2 R1-29: she walks in solid from the dark left edge of the frame (no fade); the hand comes down onto the cuff and the fingers curl round it
+  const G = strigoi(gx, gy, gk, { pose: "stand", dir: 1, reach: reachE, armLen: [30, 29], handPose: "none", night: 0.35, t, tilt: 9, look: 0.7, lookY: 0.3 });
   s += `<g ${SCR}>${lightBlobs(gx - 40, gy - 1000, [300, 170], S.moon, [0.06, 0.08], 11)}</g>` + (en < 1 ? `<g transform="translate(${n(slideX)},0)">${G.svg}</g>` : G.svg);
   // IOANA in the foreground right, wrist caught, the bowl in her free hand (or flung)
   const ik_ = 9.6, ix = 780, iy = 2060, toI = (p) => [(p.x - ix) / ik_, (p.y - iy) / ik_];
-  const rel = clamp((thr - 0.55) / 0.45), bowlAt = thr > 0 ? { x: lerp(lerp(780, 740, clamp(thr / 0.55)), 520, rel), y: lerp(lerp(1440, 1250, clamp(thr / 0.55)), 1745, rel * rel) } : { x: 800, y: 1440 };
+  const rel = clamp((thr - 0.55) / 0.45), bowlAt = thr > 0 ? { x: lerp(lerp(780, 740, clamp(thr / 0.55)), 520, rel), y: lerp(lerp(1440, 1250, clamp(thr / 0.55)), 1745, rel * rel) } : { x: 800 + 22 * pull, y: 1440 - 14 * pull };
   // F31/F32: the hand is NOT dragged along with the bowl: it throws to the release point, opens, and follows through; the bowl turns out of it and lands on the sill
   const fol = ease(clamp((thr - 0.55) / 0.3)), handAt = thr < 0.55 ? bowlAt : { x: lerp(740, 790, fol), y: lerp(1250, 1360, fol) };
-  const I = ioana(ix, iy, ik_, { dir: -1, expr: "shock", mouth: "o", night: 0.3, t, look: -0.8, lookY: -0.3, tilt: -10, lean: -7, hands: { L: toI(grip), R: toI({ x: handAt.x + 60, y: handAt.y + 40 }) }, hp: { L: "claw", R: thr > 0.52 ? "open" : thr > 0 ? "rest" : "rest" }, bend: { L: -1, R: -1 }, front: { L: 1, R: 1 } });
+  const I = ioana(ix, iy, ik_, { dir: -1, expr: "shock", mouth: "o", night: 0.3, t, look: -0.8, lookY: -0.3 - 0.3 * pull, tilt: -10 - 7 * pull, lean: -7 - 5 * pull, hands: { L: toI(grip), R: toI({ x: handAt.x + 60, y: handAt.y + 40 }) }, hp: { L: "claw", R: thr > 0.52 ? "open" : thr > 0 ? "rest" : "rest" }, bend: { L: -1, R: -1 }, front: { L: 1, R: 1 } });
+  const ch = ik2([13, -121], reachE, 30, 29, 1).map(([a, b]) => [gx + a * gk, gy + b * gk]);
+  const HCd = Tc(HANDC.strigoi, (c) => tone(c, 0.3)), BCd = bunicaColors(1, (c) => tone(c, 0.35));
+  const gpose2 = gpose === "wrap" ? "wrap" : gpose, GH = hand(ch[2][0], ch[2][1], GK, { who: "strigoi", pose: gpose2, C: HCd, lw: 0.6 * gk, mirror: true, nail: 2.2, rot: -90 + 14 * (1 - ease(en)) - 30 * ease(rel2), thumbBehind: gpose2 === "wrap", twitch: [0, 1, 2, 3].map((j) => 0.1 * tight + 0.02 * j * tight), wrist: 2.3 });
+  if (en < 1) s += `<g transform="translate(${n(slideX)},0)">${GH.thumbSvg}</g>`; else s += GH.thumbSvg;   // the thumb goes round BEHIND her wrist
   s += I.svg;
   // her near forearm again ON TOP of Ioana's wrist: the grey fingers wrap it, nails dark against the sleeve
   // the grip: four grey fingers wrapped round the white cuff, the long nails crossing it; the thumb under, on the far side
-  const SR = [13, -121], ch = ik2(SR, reachE, 30, 29, 1).map(([a, b]) => [gx + a * gk, gy + b * gk]);
-  const HCd = Tc(HANDC.strigoi, (c) => tone(c, 0.3)), BCd = bunicaColors(1, (c) => tone(c, 0.35));
-  { const fa = limbHand(ch, gk, { w: [3.4 * gk, 2.6 * gk, 1.9 * gk], lw: 0.6 * gk, cuff: 0.84, style: "ragged", sleeve: BCd.blouse, sleeveS: BCd.blouseS, skin: BCd.skin, skinS: BCd.skinS, bones: 1, seed: 7, hand: { who: "strigoi", pose: gpose, C: HCd, lw: 0.6 * gk, mirror: false, nail: 2.4, twist: -28 } }).svg;
+  { const fa = arm(ch, { w: [3.4 * gk, 2.6 * gk, 2.2 * GK], lw: 0.6 * gk, cuff: 0.84, style: "ragged", sleeve: BCd.blouse, sleeveS: BCd.blouseS, skin: BCd.skin, skinS: BCd.skinS, bones: 1, seed: 7 }) + GH.svg
+      + (tight > 0.05 && rel2 < 0.05 ? [0, 1, 2].map((q) => `<path d="M${n(grip.x + 8 + q * 3)},${n(GW.y - 30 + q * 26)} q6,4 3,10" stroke="${INK}" stroke-width="2" fill="none" opacity="${op(0.6 * tight)}" stroke-linecap="round"/>`).join("") : "");   // the cuff bunches where the fingers dig in
     s += en < 1 ? `<g transform="translate(${n(slideX * Math.max(0, 1 - ease(en) * 0))},0)">${fa}</g>` : fa; }
   s += `<path d="M${grip.x - 40},${grip.y + 46} q30,16 64,4" stroke="#0a0c14" stroke-width="10" fill="none" opacity="0.35" stroke-linecap="round"/>`;
   // the bowl, and the grains
@@ -2172,8 +2204,8 @@ export function coffinTurn(t = 0, o = {}) {
   const crease = (x, y, a) => [0, 1, 2, 3].map((i) => `<path d="M${n(x + Math.cos(a) * (i - 1.5) * 26)},${n(y + Math.sin(a) * (i - 1.5) * 26)} q${n(-Math.sin(a) * 40)},${n(Math.cos(a) * 40)} ${n(-Math.sin(a) * 90)},${n(Math.cos(a) * 70)}" stroke="#05060a" stroke-width="5" fill="none" opacity="0.45"/>`).join("");
   const shP = [lerp(700, 730, ease(turn)), lerp(720, 760, ease(turn))], hipP = [lerp(310, 320, ease(turn)), lerp(1300, 1320, ease(turn))];
   s += crease(shP[0] - 30, shP[1] + 60, 0.4) + crease(hipP[0] + 50, hipP[1] + 70, -0.3);
-  s += limbHand([[1240, 380], [1060, 520], [shP[0] + 70, shP[1] - 40]], 14, { w: [76, 62, 46], lw: 3, cuff: 0.72, style: "shirt", sleeve: V.shirt, sleeveS: V.shirtS, skin: V.skin, skinS: V.skinS, hand: { who: "bunicu", pose: "grip", C: HV, lw: 3, mirror: true, twist: -10 } }).svg;
-  s += limbHand([[-200, 1480], [20, 1400], [hipP[0] - 60, hipP[1] - 20]], 14, { w: [76, 62, 46], lw: 3, cuff: 0.72, style: "knit", sleeve: f("#5a4a3a"), sleeveS: f("#3a2e24"), skin: V.skin, skinS: V.skinS, hand: { who: "bunicu", pose: "grip", C: HV, lw: 3, twist: 10 } }).svg;
+  s += limbHand([[1240, 380], [1060, 520], [shP[0] + 70, shP[1] - 40]], 14, { w: [84, 70, 50], lw: 3, cuff: 0.9, style: "shirt", sleeve: V.shirt, sleeveS: V.shirtS, skin: V.skin, skinS: V.skinS, hand: { who: "bunicu", pose: "grip", C: HV, lw: 3, mirror: true, twist: -10 } }).svg;
+  s += limbHand([[-200, 1480], [20, 1400], [hipP[0] - 60, hipP[1] - 20]], 14, { w: [84, 70, 50], lw: 3, cuff: 0.9, style: "knit", sleeve: f("#5a4a3a"), sleeveS: f("#3a2e24"), skin: V.skin, skinS: V.skinS, hand: { who: "bunicu", pose: "grip", C: HV, lw: 3, twist: 10 } }).svg;
   s += `<g ${SCR}>${lightBlobs(540, 200, [520, 300], "#ffd890", [0.06, 0.08], 81, 0.6)}</g>`;
   const cam = { x: 540, y: lerp(960, 900, push) - 170, z: 1 + push * 0.3 };   // F44: room above the hood for a clear caption strip
   return { svg: frame(cam, s), faces: turn > 0.15 ? [] : [camPt(cam, { x: hx, y: hy, r: 15 * hk })] };

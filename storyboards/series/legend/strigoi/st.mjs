@@ -100,9 +100,9 @@ const CAP_TOP = [300, 240, 360, 180, 1500, 1620, 1740];
 const CAP_BLUE = [250, 200, 320, 380, 1500, 1620];   // the open blue upper third; falls to the bottom only when a face is there
 const E = (v) => ease(clamp(v));
 // 1 L01 FRAME 0: the nail presses the grain at 0.4 s
-shot("1", "L01", () => 0, (u, x) => ST.threshold(x.t, { push: lerp(0, 0.45, E(u / x.dur)), air: 12 * (1 - E((x.t - 0.26) / 0.14)), walk: 1, head: 0.55 * E(u / 4.5) }), CAP_BLUE);   // F1: the nail hangs clear of the grain, presses at 0.40 s; F3: caption pinned in the blue
+shot("1", "L01", () => 0, (u, x) => ST.threshold(x.t, { push: lerp(0, 0.45, E(u / x.dur)), air: 12 * (1 - E((x.t - 0.26) / 0.14)), walk: 1, head: 1.25 * E((x.t - 0.25) / 0.55) }), CAP_BLUE);   // F1: the nail hangs clear of the grain, presses at 0.40 s; F3: caption pinned in the blue
 // 2 L02: push, the eye turns to the door on "stops"
-shot("2", "L02", () => LN("L02").at - 0.12, (u, x) => ST.threshold(x.t, { push: lerp(0.5, 0.8, E(u / x.dur)), eyeTurn: E((x.t - WD("L02", "stops") + 0.2) / 0.5), walk: 1, head: lerp(0.55, 1, E(u / x.dur)) }), CAP_BLUE);
+shot("2", "L02", () => LN("L02").at - 0.12, (u, x) => ST.threshold(x.t, { push: lerp(0.5, 0.8, E(u / x.dur)), eyeTurn: E((x.t - WD("L02", "stops") + 0.2) / 0.5), walk: 1, head: lerp(1.25, 1.45, E(u / x.dur)) }), CAP_BLUE);
 // 3 L03 macro: the grains roll in, the nail stops each one
 shot("3", "L03", () => LN("L03").at - 0.12, (u, x) => ST.threshold(x.t, { macro: 0.4 * E(u / 1.0), roll: u }));   // F5: grains roll in one by one, the nail lifts between them
 // 4 L04 the warm memory room, slow push to the bench, candle flicker (t)
@@ -144,9 +144,9 @@ shot("18", "L18", () => LN("L18").at - 0.12, (u, x) => ST.sackClose(x.t, { rattl
 // 19 L19 the bolt open, the door swings in
 shot("19", "L19", () => LN("L19").at - 0.12, (u, x) => { const sw = SWING(); return ST.frontRoom(x.t, { cam: "door", pinch: 1, bunicu: { pale: 1 }, door: E((x.t - sw - 0.3) / 1.0), bolt: 1, handle: E((x.t - sw) / 0.3), fg: ST.ioanaBack(1560, 1990, 6.6, { night: 0.8, t: x.t, drop: E((x.t - LN("L19").at + 0.05) / 0.5), lift: E((x.t - (x.s.end - 1.2)) / 1.0) }).svg }); });
 // 20 L20 the grey hand grips Ioana's wrist in the open doorway
-shot("20", "L20", () => LN("L20").at - 0.12, (u, x) => ST.doorway(x.t, { push: 0.3 * E(u / x.dur), enter: E(u / 0.5) }));   // F29
+shot("20", "L20", () => LN("L20").at - 0.12, (u, x) => ST.doorway(x.t, { push: 0.3 * E(u / x.dur), enter: E(u / 0.5), pull: 0.85 * E((u - 0.4) / 0.7) + 0.15 * E((u - 1.6) / 0.6) }));   // F29
 // 21 L21 the bowl flung, grains in the air (slowed)
-shot("21", "L21", () => LN("L21").at - 0.12, (u, x) => ST.doorway(x.t, { throw: E((x.t - WD("L21", "threw") + 0.1) / 1.5), push: 0.3 * E(u / x.dur) }));
+shot("21", "L21", () => LN("L21").at - 0.12, (u, x) => ST.doorway(x.t, { throw: E((x.t - WD("L21", "threw") + 0.1) / 1.5), push: 0.3 * E(u / x.dur), pull: 1 }));
 // 22 L22 on her knees at the sill, clawing at the grains
 shot("22", "L22", () => LN("L22").at - 0.12, (u, x) => ST.clawing(x.t, { push: 0.12 * E(u / x.dur), settle: E(u / 1.2), crouch: E((u - 0.3) / 1.1) }));   // F35: a smaller push, the hands stay in frame
 // 23 L23 slam (0.15 s shake) + bolt
