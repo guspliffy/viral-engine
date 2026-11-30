@@ -89,7 +89,7 @@ const tri = (t, c, h) => clamp(1 - Math.abs(t - c) / h);
 const RC = ST.ROOM.cam, camL = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) });
 const wrapG = (r, tf) => ({ ...r, svg: `<g transform="${tf}">${r.svg}</g>` });
 // the slide into the gap and the brush: shared with the mix (knuckle = first visible knuckle)
-const GREY_T = () => SL13().b + 0.05, greyAt = (t) => 0.95 * E((t - GREY_T()) / 2.2);   // F19: one grey spread carried across the 14 -> 15 cut
+const GREY_T = () => SL13().b + 0.05, greyAt = (t) => 0.95 * E((t - GREY_T()) / 1.6);   // F19: one grey spread carried across the 14 -> 15 cut
 const SL13 = () => ({ a: LINE.L13.at + 0.4, b: WD("L13", "grey") + 0.3 });
 export const KNUCKLE = () => { const s = SL13(); return s.a + 0.3 * (s.b - s.a); };
 
@@ -104,7 +104,7 @@ shot("1", "L01", () => 0, (u, x) => ST.threshold(x.t, { push: lerp(0, 0.45, E(u 
 // 2 L02: push, the eye turns to the door on "stops"
 shot("2", "L02", () => LN("L02").at - 0.12, (u, x) => ST.threshold(x.t, { push: lerp(0.5, 0.8, E(u / x.dur)), eyeTurn: E((x.t - WD("L02", "stops") + 0.2) / 0.5) }), CAP_BLUE);
 // 3 L03 macro: the grains roll in, the nail stops each one
-shot("3", "L03", () => LN("L03").at - 0.12, (u, x) => ST.threshold(x.t, { macro: 0.4 * E(u / 1.0), roll: u, air: 16 * Math.max(0, ...[0, 1, 2, 3, 4].map((i) => tri(u, 0.15 + i * 0.42 + 0.38 + 0.12, 0.13))) }));   // F5: grains roll in one by one, the nail lifts between them
+shot("3", "L03", () => LN("L03").at - 0.12, (u, x) => ST.threshold(x.t, { macro: 0.4 * E(u / 1.0), roll: u }));   // F5: grains roll in one by one, the nail lifts between them
 // 4 L04 the warm memory room, slow push to the bench, candle flicker (t)
 shot("4", "L04", () => LN("L04").at - 0.12, (u, x) => ST.frontRoom(x.t, { cam: camL(RC.bench, { x: RC.bench.x + 20, y: RC.bench.y, z: 1.14 }, E(u / x.dur)), memory: 1, ioana: "bed", ioanaBed: { expr: "relief" }, bunica: { x: 730, dir: -1, reach: [-40, -74], count: 1, look: -0.6, lookY: 0.5 } }));
 // 5 L05 Grandma's hand on the blanket (face-close family: caption at the top)
@@ -114,7 +114,7 @@ shot("6", "L06", () => LN("L06").at - 0.12, (u, x) => ST.bowlClose(x.t, { push: 
 // 7 L07 the porch, push toward the sack hole on "run out"
 shot("7", "L07", () => LN("L07").at - 0.12, (u, x) => ST.porch(x.t, { push: 0.7 * E((x.t - LN("L07").at) / (WD("L07", "run") + 0.4 - LN("L07").at)) }));
 // 8 L08 the leaking sack in the dark (still 07 at night), then Ioana's eyes open at the end of the whisper (8b)
-shot("8", "L08", () => LN("L08").at - 0.1, (u, x) => ST.porch(x.t, { night: lerp(0.42, 0.95, E(u / 0.6)), push: lerp(0.7, 1, E(u / x.dur)) }));   // F10: starts on shot 7's last transform, darkens in place
+shot("8", "L08", () => LN("L08").at - 0.1, (u, x) => ST.porch(x.t, { night: lerp(0.42, 0.95, E(u / 0.6)), spill: E(u / 0.7), push: lerp(0.7, 1, E(u / 0.5)), down: E((u - 0.1) / (x.dur - 0.1)) }), [1700, 1620]);   // R2 FIX2: the tilt takes both heads out of the top, so the caption rides low on the dark boards   // F10: starts on shot 7's last transform, darkens in place
 const L08CUT = () => LN("L08").end - 0.65;
 shot("8b", "L08", () => L08CUT(), (u, x) => ST.ioanaClose(x.t, { mode: "wake", eyes: E(u / 0.45), push: E(u / x.dur) }), CAP_TOP);
 // 9 L09 front room wide -> Grandpa asleep by the door, bare ankle in the light (cut on "Grandpa")
@@ -131,18 +131,18 @@ shot("13", "L12", () => LN("L12").at - 0.12, (u, x) => ST.threshold(x.t, { lift:
 // 14 L13 fingers slide under the door, brush the ankle, the skin greys from the touch
 shot("14", "L13", () => LN("L13").at - 0.12, (u, x) => { const s = SL13(), tb = s.b + 0.05; return ST.underDoor(x.t, { slide: E((x.t - s.a) / (s.b - s.a)), brush: x.t >= tb ? 1 : 0, reach: E((x.t - tb + 0.3) / 0.35), grey: greyAt(x.t), reveal: E((x.t - s.a) / (s.b - s.a)) }); });   // F18: the fingertips arc onto the ankle   // F17: tips, palm, forearm through a mask
 // 15 L14 + L15 the pinch: hand frozen, counting; one grain tapped per number
-shot("15", "L14", () => LN("L14").at - 0.12, (u, x) => { const tb = SL13().b + 0.05; return ST.underDoor(x.t, { slide: 1, brush: 1, reach: E((x.t - tb + 0.3) / 0.35) * (1 - E((x.t - WD("L14", "pinch") + 0.5) / 0.4)), grey: greyAt(x.t), pu: E((x.t - WD("L14", "pinch") - 0.05) / 0.4), pinch: x.t >= WD("L14", "pinch") + 0.05 ? 1 : 0, freeze: x.t >= WD("L14", "froze") ? 1 : 0, count: ["one", "two", "three"].reduce((a, w) => a + clamp((x.t - WD("L15", w)) / 0.15), 0), pulse: Math.max(...["one", "two", "three"].map((w) => tri(x.t, WD("L15", w) + 0.12, 0.12))), reveal: 1 - E((x.t - (x.s.end - 0.7)) / 0.55) }); });   // F18 peel away before the pinch; F21 three taps, then the wrist slips back under the sill
+shot("15", "L14", () => LN("L14").at - 0.12, (u, x) => { const tb = SL13().b + 0.05; return ST.underDoor(x.t, { slide: 1, brush: 1, reach: E((x.t - tb + 0.3) / 0.35) * (1 - E((x.t - WD("L14", "pinch") - 0.37) / 0.3)), grey: greyAt(x.t), pu: E((x.t - WD("L14", "pinch") - 0.05) / 0.4), pinch: x.t >= WD("L14", "pinch") + 0.05 ? 1 : 0, freeze: x.t >= WD("L14", "froze") ? 1 : 0, count: ["one", "two", "three"].reduce((a, w) => a + clamp((x.t - WD("L15", w)) / 0.15), 0), pulse: Math.max(...["one", "two", "three"].map((w) => tri(x.t, WD("L15", w) + 0.12, 0.12))), reveal: 1 - E((x.t - (x.s.end - 0.7)) / 0.55) }); });   // F18 peel away before the pinch; F21 three taps, then the wrist slips back under the sill
 // 16 L16-L17 THE EYE (send moment): very slow push, one blink at the end of L16; the same still continues through "I can hear you"
 const S16 = () => LN("L16").at - 0.12;
 const EYE = (x, o = {}) => ST.eyeKeyhole(x.t, { push: Math.min(1, ((x.t - S16()) / 9)), blink: tri(x.t, LN("L16").end - 0.1, 0.16), ...o });
 shot("16", "L16", () => S16(), (u, x) => EYE(x), CAP_TOP);
 // 17 Ioana breath-held at "breathing"; her inhale is cut off; BACK to the eye for 1.0 s of total silence
-shot("17b", "L17", () => WD("L17", "breathing") - 0.02, (u, x) => ST.ioanaClose(x.t, { mode: "breath", up: E(u / 0.25), push: E(u / x.dur) }), CAP_TOP);   // F22: hands come up on "breathing", then snap still
+shot("17b", "L17", () => WD("L17", "breathing") - 0.02, (u, x) => ST.ioanaClose(x.t, { mode: "breath", inh: E(u / 0.3), up: E((u - 0.18) / 0.22), push: E(u / x.dur) }), CAP_TOP);   // F22: hands come up on "breathing", then snap still
 shot("17c", "L17", () => INHALE_AT + INHALE - 0.1, (u, x) => EYE(x), CAP_TOP);
 // 18 L18 the sack squeezed flat, Grandpa greys, the latch rattles
 shot("18", "L18", () => LN("L18").at - 0.12, (u, x) => ST.sackClose(x.t, { rattle: 1, squash: E((x.t - WD("L18", "empty")) / 0.4), grey: lerp(0.85, 1, E((x.t - WD("L18", "gone")) / 0.5)), push: 0.4 * E(u / x.dur) }));   // F23: the grey carries forward
 // 19 L19 the bolt open, the door swings in
-shot("19", "L19", () => LN("L19").at - 0.12, (u, x) => { const sw = SWING(); return ST.frontRoom(x.t, { cam: "door", pinch: 1, bunicu: { pale: 1 }, door: E((x.t - sw - 0.3) / 1.0), bolt: 1, handle: E((x.t - sw) / 0.3), fg: ST.ioanaBack(1560, 1990, 6.6, { night: 0.8, t: x.t, drop: E((x.t - LN("L19").at + 0.05) / 0.5), lift: E((x.t - (x.s.end - 0.55)) / 0.5) }).svg }); });
+shot("19", "L19", () => LN("L19").at - 0.12, (u, x) => { const sw = SWING(); return ST.frontRoom(x.t, { cam: "door", pinch: 1, bunicu: { pale: 1 }, door: E((x.t - sw - 0.3) / 1.0), bolt: 1, handle: E((x.t - sw) / 0.3), fg: ST.ioanaBack(1560, 1990, 6.6, { night: 0.8, t: x.t, drop: E((x.t - LN("L19").at + 0.05) / 0.5), lift: E((x.t - (x.s.end - 1.2)) / 1.0) }).svg }); });
 // 20 L20 the grey hand grips Ioana's wrist in the open doorway
 shot("20", "L20", () => LN("L20").at - 0.12, (u, x) => ST.doorway(x.t, { push: 0.3 * E(u / x.dur), enter: E(u / 0.5) }));   // F29
 // 21 L21 the bowl flung, grains in the air (slowed)
@@ -150,10 +150,10 @@ shot("21", "L21", () => LN("L21").at - 0.12, (u, x) => ST.doorway(x.t, { throw: 
 // 22 L22 on her knees at the sill, clawing at the grains
 shot("22", "L22", () => LN("L22").at - 0.12, (u, x) => ST.clawing(x.t, { push: 0.12 * E(u / x.dur), settle: E(u / 1.2), crouch: E((u - 0.3) / 1.1) }));   // F35: a smaller push, the hands stay in frame
 // 23 L23 slam (0.15 s shake) + bolt
-shot("23", "L23", () => LN("L23").at - 0.12, (u, x) => { const ts = SLAM(), ph = (x.t - ts) / 0.15, sh = ph >= 0 && ph < 1 ? (1 - ph) * 18 : 0; return wrapG(ST.doorClose(x.t, { cx: 620, ioana: "bolt", open: 1 - E((x.t - ts + 0.3) / 0.3), palm: E((x.t - ts - 0.05) / 0.45), bolt: 1 - E((x.t - WD("L23", "bolted")) / 0.25), scratches: 1 }), `translate(${(sh * Math.sin(x.t * 120)).toFixed(1)},${(sh * 0.6 * Math.cos(x.t * 140)).toFixed(1)})`); }, [190, 150, 250]);   // F37: caption above the bolt
+shot("23", "L23", () => LN("L23").at - 0.12, (u, x) => { const ts = SLAM(), ph = (x.t - ts) / 0.15, sh = ph >= 0 && ph < 1 ? (1 - ph) * 18 : 0; return wrapG(ST.doorClose(x.t, { cx: 620, ioana: "bolt", grandma: 1, open: 1 - E((x.t - ts + 0.3) / 0.3), palm: E((x.t - ts - 0.05) / 0.45), bolt: 1 - E((x.t - WD("L23", "bolted")) / 0.25), scratches: 1 }), `translate(${(sh * Math.sin(x.t * 120)).toFixed(1)},${(sh * 0.6 * Math.cos(x.t * 140)).toFixed(1)})`); }, [190, 150, 250]);   // F37: caption above the bolt
 // 24 L24 dawn: the nail scrapes backward under the bolted door -> Grandpa breathing (cut on "Grandpa")
 shot("24", "L24", () => LN("L24").at - 0.12, (u, x) => ST.underDoor(x.t, { dawn: lerp(0.7, 1, E(u / x.dur)), grey: 0.95, retreat: E((x.t - WD("L24", "counting")) / (x.s.end - 0.12 - WD("L24", "counting"))) }));   // F40: his foot stays grey
-shot("24b", "L24", () => WD("L24", "grandpa") - 0.05, (u, x) => ST.frontRoom(x.t, { cam: "wide", dawn: lerp(0.7, 1, E(u / x.dur)), floorGrains: 1, bowl: 0, bunicu: { pale: lerp(0.9, 0, E((x.t - WE("L24", "breath")) / 0.45)), breath: tri(x.t, WD("L24", "breath") + 0.1, 0.25), rise: tri(x.t, WD("L24", "breath") + 0.1, 0.22) }, ioana: { pose: "stand", dir: -1, expr: "relief", x: 1300 } }));
+shot("24b", "L24", () => WD("L24", "grandpa") - 0.05, (u, x) => ST.frontRoom(x.t, { cam: "wide", dawn: lerp(0.7, 1, E(u / x.dur)), floorGrains: 1, bowl: 0, bunicu: { pale: lerp(0.9, 0, E((x.t - WE("L24", "breath")) / 0.45)), breath: tri(x.t, WD("L24", "breath") + 0.1, 0.35), rise: tri(x.t, WD("L24", "breath") + 0.12, 0.34) }, ioana: { pose: "stand", dir: -1, expr: "relief", x: 1300 } }));
 // 25 L25 graveyard wide push -> the spade lifts the lid (cut on "grave")
 shot("25", "L25", () => LN("L25").at - 0.12, (u, x) => ST.graveyard(x.t, { push: E(u / x.dur) }), [140, 200, 260]);   // F42: caption high in the sky
 shot("25b", "L25", () => WD("L25", "grave") - 0.05, (u, x) => ST.graveyard(x.t, { view: "lid", lift: 1.7 * E(u / (x.dur - 0.05)), push: E(u / x.dur) * 0.5 }));
