@@ -1,0 +1,56 @@
+// Attached limbs for code-drawn (svg2d) clips. A hand is NEVER drawn alone: attachedArm() draws one continuous tapered
+// sleeve + forearm + wrist from a root (a frame edge, or a body point = a shoulder) to the wrist, then the hand on the
+// wrist, in ONE group, so the hand cannot exist without its arm (Jonny 29 Nov: "the hand isn't attached to the body",
+// "arms glitchy, head detached"). The hand's size is clamped to the arm's length, so it can never be 3x the door.
+//   attachedArm({ root, hand, scale, sleeve, skin, pose, W, H }) -> svg string
+//     root   'bottom' | 'left' | 'right' | 'top' (a frame edge; the arm enters from outside it), or { edge, at } with
+//            at 0..1 along that edge (default 0.7), or { x, y } a body point (a shoulder: the arm gets a round cap)
+//     hand   { x, y } the WRIST (the hand sits beyond it, pointing the way the arm runs)
+//     scale  hand size from depth (1 = a 190 px palm); clamped to [0.15, armLength / 300]
+//     sleeve / skin  colours (default: a maroon hoodie cuff, medium-brown skin)
+//     pose   'open' (fingers out) | 'grip' (a loose fist) | 'palm' (flat, thumb out: pushing) | 'point' (index out)
+// The hand look is LL.meHand's (legend-llorona.mjs), drawn in the arm's own frame: wrist at the origin, fingers up (-y).
+const n = (v) => +v.toFixed(2);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
+const INK = "#14100c";
+export const POSES = ["open", "grip", "palm", "point"];
+const POSE = { open: { curl: 0.1, thumb: 0.5, index: 1 }, grip: { curl: 0.9, thumb: 0.3, index: 0 }, palm: { curl: 0, thumb: 0.8, index: 1 }, point: { curl: 0.95, thumb: 0.2, index: 1 } };
+
+// where the arm enters: a point outside the frame edge, or the given body point
+export function rootPoint(root, W = 1080, H = 1920) {
+  if (root && typeof root === "object" && root.x != null) return { x: root.x, y: root.y, body: true };
+  const edge = typeof root === "string" ? root : root?.edge ?? "bottom", at = clamp(typeof root === "object" && root ? root.at ?? 0.7 : 0.7, 0, 1), out = 170;
+  if (edge === "left") return { x: -out, y: at * H };
+  if (edge === "right") return { x: W + out, y: at * H };
+  if (edge === "top") return { x: at * W, y: -out };
+  return { x: at * W, y: H + out };
+}
+
+export function attachedArm(o = {}) {
+  const W = o.W ?? 1080, H = o.H ?? 1920, r = rootPoint(o.root, W, H), w = o.hand ?? { x: W / 2, y: H / 2 };
+  const dx = w.x - r.x, dy = w.y - r.y, len = Math.max(1, Math.hypot(dx, dy)), ang = Math.atan2(dx, -dy) * 180 / Math.PI;
+  const k = clamp(o.scale ?? 1, 0.15, Math.max(0.15, len / 300));                 // the hand can never outgrow its arm
+  const sleeve = o.sleeve ?? "#8a2e3a", skin = o.skin ?? "#c48a5e", skinS = mixc(skin, "#3a1a10", 0.38), sleeveS = mixc(sleeve, "#000000", 0.35);
+  const P = POSE[o.pose] ?? POSE.open, cl = P.curl, th = P.thumb, L = len / k;     // L = arm length in the hand's own units
+  const wr = 85, ro = r.body ? 118 : 120;                                          // half-widths at the wrist and at the root
+  let s = `<g transform="translate(${n(w.x)},${n(w.y)}) rotate(${n(ang)}) scale(${n(k)})">`;
+  // ONE tapered shape: root -> wrist (a body root gets a round shoulder cap), a cuff band at the wrist, creases
+  s += `<path d="M${-wr},10 L${wr},10 L${ro},${n(L)} L${-ro},${n(L)} Z" fill="${sleeve}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  if (r.body) s += `<circle cx="0" cy="${n(L)}" r="${ro}" fill="${sleeve}" stroke="${INK}" stroke-width="3"/>`;
+  s += `<path d="M${-wr - 5},26 Q0,48 ${wr + 5},26 L${wr + 7},62 Q0,84 ${-wr - 7},62 Z" fill="${mixc(sleeve, "#ffffff", 0.08)}" stroke="${INK}" stroke-width="2.4"/>`;
+  s += `<path d="M-40,${n(Math.min(L * 0.3, 260))} Q-50,${n(Math.min(L * 0.55, 480))} -${ro - 30},${n(L * 0.9)} M44,${n(Math.min(L * 0.35, 300))} Q54,${n(Math.min(L * 0.6, 520))} ${ro - 20},${n(L * 0.95)}" fill="none" stroke="${sleeveS}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>`;
+  // the thumb (behind the palm)
+  const ty0 = -40 - 30 * th;
+  s += `<path d="M-72,-40 Q${n(-150 - 20 * th)},${n(-60 - 40 * th)} ${n(-150 - 10 * th)},${n(ty0 - 70)} Q-120,${n(ty0 - 90)} -96,${n(ty0 - 40)} Q-70,-10 -60,6 Z" fill="${skin}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  // the palm
+  s += `<path d="M-88,6 Q-102,-80 -88,-170 L88,-170 Q104,-80 86,6 Q0,34 -88,6 Z" fill="${skin}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-56,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.6"/>`;
+  // four fingers: open = long and straight, curl = short and folded; 'point' keeps the index out
+  [[-66, 1.0], [-22, 1.12], [22, 1.04], [64, 0.84]].forEach(([fx, f], i) => {
+    const c = o.pose === "point" && i === 1 ? 0.05 : cl, L2 = 150 * f * (1 - 0.55 * c) * (o.pose === "point" && i === 1 ? 1.25 : 1), fw = 38 - (i === 3 ? 6 : 0), tipY = -170 - L2, bend = 28 * c;
+    s += `<path d="M${fx - fw / 2},-160 L${fx - fw / 2 - 2},${n(tipY + fw / 2)} Q${fx - fw / 2},${n(tipY - 6)} ${n(fx + bend * 0.3)},${n(tipY - 8)} Q${n(fx + fw / 2 + 2)},${n(tipY - 6)} ${fx + fw / 2 + 2},${n(tipY + fw / 2)} L${fx + fw / 2},-160 Z" fill="${skin}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    s += `<path d="M${fx - fw / 2 + 3},${n(-170 - L2 * 0.45)} L${fx + fw / 2 - 3},${n(-170 - L2 * 0.45)}" stroke="${skinS}" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>`;
+  });
+  s += `<path d="M-70,-168 L-70,-150 M-26,-168 L-26,-150 M20,-168 L20,-150 M62,-168 L62,-150" stroke="${skinS}" stroke-width="3" opacity="0.5"/>`;
+  return s + "</g>";
+}

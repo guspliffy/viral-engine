@@ -11699,6 +11699,1031 @@
      "loudnessLUFS": -13.3
     }
    ]
+  },
+  {
+   "id": "wl-knock",
+   "kind": "sfx",
+   "files": [
+    "wl-knock/wl-knock-01.wav",
+    "wl-knock/wl-knock-02.wav",
+    "wl-knock/wl-knock-03.wav",
+    "wl-knock/wl-knock-04.wav",
+    "wl-knock/wl-knock-05.wav",
+    "wl-knock/wl-knock-06.wav",
+    "wl-knock/wl-knock-07.wav",
+    "wl-knock/wl-knock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "wall"
+   ],
+   "durationSec": 0.753,
+   "prompt": [
+    "slow muffled knocks from inside a hollow wooden wall, knuckles on the back of plasterboard, quiet house at night, realistic, no music",
+    "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music"
+   ],
+   "seed": [
+    9502,
+    9502,
+    9502,
+    9502,
+    9501,
+    9501,
+    9501,
+    9502
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-knock/wl-knock-01.wav",
+     "take": "p1-s9502",
+     "prompt": "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music",
+     "seed": 9502,
+     "startSec": 4.892,
+     "durationSec": 0.994,
+     "clap": -0.056,
+     "snrDb": 50.6,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "wl-knock/wl-knock-02.wav",
+     "take": "p1-s9502",
+     "prompt": "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music",
+     "seed": 9502,
+     "startSec": 0.643,
+     "durationSec": 0.576,
+     "clap": -0.057,
+     "snrDb": 48.1,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "wl-knock/wl-knock-03.wav",
+     "take": "p1-s9502",
+     "prompt": "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music",
+     "seed": 9502,
+     "startSec": 3.339,
+     "durationSec": 1.099,
+     "clap": -0.091,
+     "snrDb": 52.7,
+     "loudnessLUFS": -26.1
+    },
+    {
+     "file": "wl-knock/wl-knock-04.wav",
+     "take": "p0-s9502",
+     "prompt": "slow muffled knocks from inside a hollow wooden wall, knuckles on the back of plasterboard, quiet house at night, realistic, no music",
+     "seed": 9502,
+     "startSec": 5.247,
+     "durationSec": 0.25,
+     "clap": -0.116,
+     "snrDb": 59.6,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "wl-knock/wl-knock-05.wav",
+     "take": "p1-s9501",
+     "prompt": "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music",
+     "seed": 9501,
+     "startSec": 5.692,
+     "durationSec": 0.656,
+     "clap": -0.117,
+     "snrDb": 42.1,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "wl-knock/wl-knock-06.wav",
+     "take": "p1-s9501",
+     "prompt": "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music",
+     "seed": 9501,
+     "startSec": 0.809,
+     "durationSec": 0.886,
+     "clap": -0.124,
+     "snrDb": 42.4,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "wl-knock/wl-knock-07.wav",
+     "take": "p1-s9501",
+     "prompt": "three dull knocks inside a wall, hollow and muffled, close, in the dark, realistic, no music",
+     "seed": 9501,
+     "startSec": 3.431,
+     "durationSec": 0.85,
+     "clap": -0.137,
+     "snrDb": 42.1,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "wl-knock/wl-knock-08.wav",
+     "take": "p0-s9502",
+     "prompt": "slow muffled knocks from inside a hollow wooden wall, knuckles on the back of plasterboard, quiet house at night, realistic, no music",
+     "seed": 9502,
+     "startSec": 4.688,
+     "durationSec": 0.426,
+     "clap": -0.143,
+     "snrDb": 60.5,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "wl-closet",
+   "kind": "sfx",
+   "files": [
+    "wl-closet/wl-closet-01.wav",
+    "wl-closet/wl-closet-02.wav",
+    "wl-closet/wl-closet-03.wav",
+    "wl-closet/wl-closet-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ],
+   "durationSec": 3.805,
+   "prompt": [
+    "an old wooden closet door creaking slowly open on its hinges, close, quiet bedroom, realistic, no music",
+    "a wooden door creak, slow, old hinges, quiet house, realistic, no music"
+   ],
+   "seed": [
+    9512,
+    9512,
+    9511,
+    9511
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-closet/wl-closet-01.wav",
+     "take": "p1-s9512",
+     "prompt": "a wooden door creak, slow, old hinges, quiet house, realistic, no music",
+     "seed": 9512,
+     "startSec": 0.566,
+     "durationSec": 4.0,
+     "clap": 0.101,
+     "snrDb": 40.4,
+     "loudnessLUFS": -11.3
+    },
+    {
+     "file": "wl-closet/wl-closet-02.wav",
+     "take": "p0-s9512",
+     "prompt": "an old wooden closet door creaking slowly open on its hinges, close, quiet bedroom, realistic, no music",
+     "seed": 9512,
+     "startSec": 0.57,
+     "durationSec": 2.434,
+     "clap": 0.028,
+     "snrDb": 45.9,
+     "loudnessLUFS": -13.0
+    },
+    {
+     "file": "wl-closet/wl-closet-03.wav",
+     "take": "p1-s9511",
+     "prompt": "a wooden door creak, slow, old hinges, quiet house, realistic, no music",
+     "seed": 9511,
+     "startSec": 0.557,
+     "durationSec": 4.0,
+     "clap": 0.019,
+     "snrDb": 34.1,
+     "loudnessLUFS": -12.8
+    },
+    {
+     "file": "wl-closet/wl-closet-04.wav",
+     "take": "p0-s9511",
+     "prompt": "an old wooden closet door creaking slowly open on its hinges, close, quiet bedroom, realistic, no music",
+     "seed": 9511,
+     "startSec": 3.849,
+     "durationSec": 3.61,
+     "clap": -0.012,
+     "snrDb": 52.2,
+     "loudnessLUFS": -14.4
+    }
+   ]
+  },
+  {
+   "id": "wl-slam",
+   "kind": "sfx",
+   "files": [
+    "wl-slam/wl-slam-01.wav",
+    "wl-slam/wl-slam-02.wav",
+    "wl-slam/wl-slam-03.wav",
+    "wl-slam/wl-slam-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "slam"
+   ],
+   "durationSec": 1.489,
+   "prompt": [
+    "a wooden bedroom door slammed shut hard, loud bang, house, realistic, no music",
+    "a heavy interior door slammed with force, a bang and a rattle, realistic, no music"
+   ],
+   "seed": [
+    9522,
+    9522,
+    9521,
+    9521
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-slam/wl-slam-01.wav",
+     "take": "p1-s9522",
+     "prompt": "a heavy interior door slammed with force, a bang and a rattle, realistic, no music",
+     "seed": 9522,
+     "startSec": 3.927,
+     "durationSec": 2.202,
+     "clap": 0.083,
+     "snrDb": 63.3,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "wl-slam/wl-slam-02.wav",
+     "take": "p0-s9522",
+     "prompt": "a wooden bedroom door slammed shut hard, loud bang, house, realistic, no music",
+     "seed": 9522,
+     "startSec": 5.273,
+     "durationSec": 0.68,
+     "clap": -0.006,
+     "snrDb": 77.8,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "wl-slam/wl-slam-03.wav",
+     "take": "p0-s9521",
+     "prompt": "a wooden bedroom door slammed shut hard, loud bang, house, realistic, no music",
+     "seed": 9521,
+     "startSec": 0.962,
+     "durationSec": 0.776,
+     "clap": -0.013,
+     "snrDb": 90.1,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "wl-slam/wl-slam-04.wav",
+     "take": "p1-s9521",
+     "prompt": "a heavy interior door slammed with force, a bang and a rattle, realistic, no music",
+     "seed": 9521,
+     "startSec": 4.301,
+     "durationSec": 2.5,
+     "clap": -0.023,
+     "snrDb": 54.0,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "wl-window",
+   "kind": "sfx",
+   "files": [
+    "wl-window/wl-window-01.wav",
+    "wl-window/wl-window-02.wav",
+    "wl-window/wl-window-03.wav",
+    "wl-window/wl-window-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "window"
+   ],
+   "durationSec": 2.698,
+   "prompt": [
+    "an old wooden sash window shoved up hard and fast, wood scraping, cold wind outside, realistic, no music",
+    "a stiff window pushed open quickly, wooden frame squeal, realistic, no music"
+   ],
+   "seed": [
+    9532,
+    9532,
+    9531,
+    9531
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-window/wl-window-01.wav",
+     "take": "p1-s9532",
+     "prompt": "a stiff window pushed open quickly, wooden frame squeal, realistic, no music",
+     "seed": 9532,
+     "startSec": 2.901,
+     "durationSec": 3.405,
+     "clap": 0.012,
+     "snrDb": 54.3,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "wl-window/wl-window-02.wav",
+     "take": "p0-s9532",
+     "prompt": "an old wooden sash window shoved up hard and fast, wood scraping, cold wind outside, realistic, no music",
+     "seed": 9532,
+     "startSec": 2.905,
+     "durationSec": 3.811,
+     "clap": -0.001,
+     "snrDb": 55.5,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "wl-window/wl-window-03.wav",
+     "take": "p1-s9531",
+     "prompt": "a stiff window pushed open quickly, wooden frame squeal, realistic, no music",
+     "seed": 9531,
+     "startSec": 2.737,
+     "durationSec": 1.869,
+     "clap": -0.023,
+     "snrDb": 50.8,
+     "loudnessLUFS": -12.0
+    },
+    {
+     "file": "wl-window/wl-window-04.wav",
+     "take": "p1-s9531",
+     "prompt": "a stiff window pushed open quickly, wooden frame squeal, realistic, no music",
+     "seed": 9531,
+     "startSec": 0.456,
+     "durationSec": 1.991,
+     "clap": -0.024,
+     "snrDb": 48.9,
+     "loudnessLUFS": -12.8
+    }
+   ]
+  },
+  {
+   "id": "wl-snowrun",
+   "kind": "sfx",
+   "files": [
+    "wl-snowrun/wl-snowrun-01.wav",
+    "wl-snowrun/wl-snowrun-02.wav",
+    "wl-snowrun/wl-snowrun-03.wav",
+    "wl-snowrun/wl-snowrun-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snow",
+    "run"
+   ],
+   "durationSec": 2.863,
+   "prompt": [
+    "footsteps running fast through deep snow at night, crunching, breathing, outdoors, realistic, no music",
+    "someone sprinting across a snowy yard, crunching snow steps, realistic, no music"
+   ],
+   "seed": [
+    9542,
+    9542,
+    9542,
+    9542
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-snowrun/wl-snowrun-01.wav",
+     "take": "p1-s9542",
+     "prompt": "someone sprinting across a snowy yard, crunching snow steps, realistic, no music",
+     "seed": 9542,
+     "startSec": 0.256,
+     "durationSec": 4.043,
+     "clap": 0.221,
+     "snrDb": 40.1,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "wl-snowrun/wl-snowrun-02.wav",
+     "take": "p0-s9542",
+     "prompt": "footsteps running fast through deep snow at night, crunching, breathing, outdoors, realistic, no music",
+     "seed": 9542,
+     "startSec": 1.808,
+     "durationSec": 2.621,
+     "clap": 0.207,
+     "snrDb": 31.7,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "wl-snowrun/wl-snowrun-03.wav",
+     "take": "p1-s9542",
+     "prompt": "someone sprinting across a snowy yard, crunching snow steps, realistic, no music",
+     "seed": 9542,
+     "startSec": 4.462,
+     "durationSec": 3.105,
+     "clap": 0.169,
+     "snrDb": 36.3,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "wl-snowrun/wl-snowrun-04.wav",
+     "take": "p0-s9542",
+     "prompt": "footsteps running fast through deep snow at night, crunching, breathing, outdoors, realistic, no music",
+     "seed": 9542,
+     "startSec": 0.0,
+     "durationSec": 1.535,
+     "clap": 0.166,
+     "snrDb": 33.8,
+     "loudnessLUFS": -17.9
+    }
+   ]
+  },
+  {
+   "id": "wl-toast",
+   "kind": "sfx",
+   "files": [
+    "wl-toast/wl-toast-01.wav",
+    "wl-toast/wl-toast-02.wav",
+    "wl-toast/wl-toast-03.wav",
+    "wl-toast/wl-toast-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "kitchen",
+    "toast"
+   ],
+   "durationSec": 0.633,
+   "prompt": [
+    "a toaster popping up toast in a quiet kitchen, morning, a knife scraping burnt toast, realistic, no music",
+    "a pop-up toaster ejecting toast, then scraping crumbs into a sink, realistic, no music"
+   ],
+   "seed": [
+    9562,
+    9561,
+    9562,
+    9561
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-toast/wl-toast-01.wav",
+     "take": "p1-s9562",
+     "prompt": "a pop-up toaster ejecting toast, then scraping crumbs into a sink, realistic, no music",
+     "seed": 9562,
+     "startSec": 4.279,
+     "durationSec": 0.556,
+     "clap": 0.08,
+     "snrDb": 64.3,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "wl-toast/wl-toast-02.wav",
+     "take": "p1-s9561",
+     "prompt": "a pop-up toaster ejecting toast, then scraping crumbs into a sink, realistic, no music",
+     "seed": 9561,
+     "startSec": 1.601,
+     "durationSec": 1.766,
+     "clap": 0.06,
+     "snrDb": 64.4,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "wl-toast/wl-toast-03.wav",
+     "take": "p1-s9562",
+     "prompt": "a pop-up toaster ejecting toast, then scraping crumbs into a sink, realistic, no music",
+     "seed": 9562,
+     "startSec": 0.592,
+     "durationSec": 0.508,
+     "clap": 0.01,
+     "snrDb": 49.8,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "wl-toast/wl-toast-04.wav",
+     "take": "p0-s9561",
+     "prompt": "a toaster popping up toast in a quiet kitchen, morning, a knife scraping burnt toast, realistic, no music",
+     "seed": 9561,
+     "startSec": 3.936,
+     "durationSec": 0.711,
+     "clap": -0.02,
+     "snrDb": 47.2,
+     "loudnessLUFS": -23.5
+    }
+   ]
+  },
+  {
+   "id": "wl-flush",
+   "kind": "sfx",
+   "files": [
+    "wl-flush/wl-flush-01.wav",
+    "wl-flush/wl-flush-02.wav",
+    "wl-flush/wl-flush-03.wav",
+    "wl-flush/wl-flush-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "toilet"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "an old toilet flushing in a small bathroom, heard from the hallway, realistic, no music",
+    "a toilet tank refilling after a flush, old pipes, realistic, no music"
+   ],
+   "seed": [
+    9572,
+    9571,
+    9572,
+    9571
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-flush/wl-flush-01.wav",
+     "take": "p0-s9572",
+     "prompt": "an old toilet flushing in a small bathroom, heard from the hallway, realistic, no music",
+     "seed": 9572,
+     "startSec": 0.197,
+     "durationSec": 4.0,
+     "clap": 0.22,
+     "snrDb": 40.0,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "wl-flush/wl-flush-02.wav",
+     "take": "p1-s9571",
+     "prompt": "a toilet tank refilling after a flush, old pipes, realistic, no music",
+     "seed": 9571,
+     "startSec": 0.144,
+     "durationSec": 4.0,
+     "clap": 0.205,
+     "snrDb": 77.6,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "wl-flush/wl-flush-03.wav",
+     "take": "p1-s9572",
+     "prompt": "a toilet tank refilling after a flush, old pipes, realistic, no music",
+     "seed": 9572,
+     "startSec": 0.067,
+     "durationSec": 4.0,
+     "clap": 0.164,
+     "snrDb": 37.1,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "wl-flush/wl-flush-04.wav",
+     "take": "p0-s9571",
+     "prompt": "an old toilet flushing in a small bathroom, heard from the hallway, realistic, no music",
+     "seed": 9571,
+     "startSec": 0.195,
+     "durationSec": 4.0,
+     "clap": 0.159,
+     "snrDb": 48.6,
+     "loudnessLUFS": -18.4
+    }
+   ]
+  },
+  {
+   "id": "wl-torch",
+   "kind": "sfx",
+   "files": [
+    "wl-torch/wl-torch-01.wav",
+    "wl-torch/wl-torch-02.wav",
+    "wl-torch/wl-torch-03.wav",
+    "wl-torch/wl-torch-04.wav",
+    "wl-torch/wl-torch-05.wav",
+    "wl-torch/wl-torch-06.wav",
+    "wl-torch/wl-torch-07.wav",
+    "wl-torch/wl-torch-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "torch",
+    "click"
+   ],
+   "durationSec": 0.294,
+   "prompt": [
+    "a flashlight switched on with a click, then footsteps on old wooden floorboards, police searching a house, realistic, no music",
+    "a heavy metal flashlight click on and off, creaking floor, realistic, no music"
+   ],
+   "seed": [
+    9581,
+    9582,
+    9581,
+    9581,
+    9582,
+    9582,
+    9582,
+    9581
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-torch/wl-torch-01.wav",
+     "take": "p1-s9581",
+     "prompt": "a heavy metal flashlight click on and off, creaking floor, realistic, no music",
+     "seed": 9581,
+     "startSec": 2.4,
+     "durationSec": 0.331,
+     "clap": -0.037,
+     "snrDb": 53.8,
+     "loudnessLUFS": -26.9
+    },
+    {
+     "file": "wl-torch/wl-torch-02.wav",
+     "take": "p1-s9582",
+     "prompt": "a heavy metal flashlight click on and off, creaking floor, realistic, no music",
+     "seed": 9582,
+     "startSec": 5.055,
+     "durationSec": 0.259,
+     "clap": -0.06,
+     "snrDb": 58.7,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "wl-torch/wl-torch-03.wav",
+     "take": "p1-s9581",
+     "prompt": "a heavy metal flashlight click on and off, creaking floor, realistic, no music",
+     "seed": 9581,
+     "startSec": 0.488,
+     "durationSec": 0.26,
+     "clap": -0.063,
+     "snrDb": 53.1,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "wl-torch/wl-torch-04.wav",
+     "take": "p1-s9581",
+     "prompt": "a heavy metal flashlight click on and off, creaking floor, realistic, no music",
+     "seed": 9581,
+     "startSec": 4.017,
+     "durationSec": 0.36,
+     "clap": -0.07,
+     "snrDb": 51.3,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "wl-torch/wl-torch-05.wav",
+     "take": "p1-s9582",
+     "prompt": "a heavy metal flashlight click on and off, creaking floor, realistic, no music",
+     "seed": 9582,
+     "startSec": 2.43,
+     "durationSec": 0.217,
+     "clap": -0.078,
+     "snrDb": 61.8,
+     "loudnessLUFS": -28.7
+    },
+    {
+     "file": "wl-torch/wl-torch-06.wav",
+     "take": "p1-s9582",
+     "prompt": "a heavy metal flashlight click on and off, creaking floor, realistic, no music",
+     "seed": 9582,
+     "startSec": 1.862,
+     "durationSec": 0.297,
+     "clap": -0.083,
+     "snrDb": 60.3,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "wl-torch/wl-torch-07.wav",
+     "take": "p0-s9582",
+     "prompt": "a flashlight switched on with a click, then footsteps on old wooden floorboards, police searching a house, realistic, no music",
+     "seed": 9582,
+     "startSec": 3.429,
+     "durationSec": 0.466,
+     "clap": -0.197,
+     "snrDb": 66.9,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "wl-torch/wl-torch-08.wav",
+     "take": "p0-s9581",
+     "prompt": "a flashlight switched on with a click, then footsteps on old wooden floorboards, police searching a house, realistic, no music",
+     "seed": 9581,
+     "startSec": 4.676,
+     "durationSec": 0.292,
+     "clap": -0.229,
+     "snrDb": 67.2,
+     "loudnessLUFS": -24.8
+    }
+   ]
+  },
+  {
+   "id": "wl-panel",
+   "kind": "sfx",
+   "files": [
+    "wl-panel/wl-panel-01.wav",
+    "wl-panel/wl-panel-02.wav",
+    "wl-panel/wl-panel-03.wav",
+    "wl-panel/wl-panel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wall",
+    "crack"
+   ],
+   "durationSec": 1.727,
+   "prompt": [
+    "a wooden wall panel ripped away from a wall, plaster and wood cracking, debris falling, realistic, no music",
+    "a thin board wrenched off a wall, splintering wood, plaster dust, realistic, no music"
+   ],
+   "seed": [
+    9592,
+    9591,
+    9592,
+    9592
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-panel/wl-panel-01.wav",
+     "take": "p1-s9592",
+     "prompt": "a thin board wrenched off a wall, splintering wood, plaster dust, realistic, no music",
+     "seed": 9592,
+     "startSec": 1.617,
+     "durationSec": 1.337,
+     "clap": 0.2,
+     "snrDb": 71.5,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "wl-panel/wl-panel-02.wav",
+     "take": "p1-s9591",
+     "prompt": "a thin board wrenched off a wall, splintering wood, plaster dust, realistic, no music",
+     "seed": 9591,
+     "startSec": 1.605,
+     "durationSec": 1.759,
+     "clap": 0.059,
+     "snrDb": 74.4,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "wl-panel/wl-panel-03.wav",
+     "take": "p1-s9592",
+     "prompt": "a thin board wrenched off a wall, splintering wood, plaster dust, realistic, no music",
+     "seed": 9592,
+     "startSec": 3.895,
+     "durationSec": 1.95,
+     "clap": 0.015,
+     "snrDb": 79.5,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "wl-panel/wl-panel-04.wav",
+     "take": "p0-s9592",
+     "prompt": "a wooden wall panel ripped away from a wall, plaster and wood cracking, debris falling, realistic, no music",
+     "seed": 9592,
+     "startSec": 1.605,
+     "durationSec": 1.695,
+     "clap": -0.003,
+     "snrDb": 81.5,
+     "loudnessLUFS": -25.1
+    }
+   ]
+  },
+  {
+   "id": "wl-gun",
+   "kind": "sfx",
+   "files": [
+    "wl-gun/wl-gun-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gun"
+   ],
+   "durationSec": 0.334,
+   "prompt": [
+    "a police revolver drawn from a leather holster and the hammer cocked, close, quiet room, realistic, no music",
+    "a handgun pulled from a holster, metallic click of a hammer, realistic, no music"
+   ],
+   "seed": [
+    9601
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-gun/wl-gun-01.wav",
+     "take": "p1-s9601",
+     "prompt": "a handgun pulled from a holster, metallic click of a hammer, realistic, no music",
+     "seed": 9601,
+     "startSec": 6.231,
+     "durationSec": 0.334,
+     "clap": -0.073,
+     "snrDb": 80.7,
+     "loudnessLUFS": -19.8
+    }
+   ]
+  },
+  {
+   "id": "wl-breath",
+   "kind": "sfx",
+   "files": [
+    "wl-breath/wl-breath-01.wav",
+    "wl-breath/wl-breath-02.wav",
+    "wl-breath/wl-breath-03.wav",
+    "wl-breath/wl-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ],
+   "durationSec": 2.072,
+   "prompt": [
+    "one slow held breath let out in the dark, close, trembling, realistic, no music",
+    "a single shaky exhale, someone hiding, close to the microphone, realistic, no music"
+   ],
+   "seed": [
+    9621,
+    9622,
+    9621,
+    9621
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-breath/wl-breath-01.wav",
+     "take": "p0-s9621",
+     "prompt": "one slow held breath let out in the dark, close, trembling, realistic, no music",
+     "seed": 9621,
+     "startSec": 1.194,
+     "durationSec": 3.0,
+     "clap": 0.205,
+     "snrDb": 60.2,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "wl-breath/wl-breath-02.wav",
+     "take": "p1-s9622",
+     "prompt": "a single shaky exhale, someone hiding, close to the microphone, realistic, no music",
+     "seed": 9622,
+     "startSec": 0.801,
+     "durationSec": 3.0,
+     "clap": 0.187,
+     "snrDb": 63.5,
+     "loudnessLUFS": -14.4
+    },
+    {
+     "file": "wl-breath/wl-breath-03.wav",
+     "take": "p1-s9621",
+     "prompt": "a single shaky exhale, someone hiding, close to the microphone, realistic, no music",
+     "seed": 9621,
+     "startSec": 2.453,
+     "durationSec": 1.144,
+     "clap": 0.159,
+     "snrDb": 49.7,
+     "loudnessLUFS": -12.4
+    },
+    {
+     "file": "wl-breath/wl-breath-04.wav",
+     "take": "p1-s9621",
+     "prompt": "a single shaky exhale, someone hiding, close to the microphone, realistic, no music",
+     "seed": 9621,
+     "startSec": 1.068,
+     "durationSec": 1.092,
+     "clap": 0.134,
+     "snrDb": 51.6,
+     "loudnessLUFS": -13.2
+    }
+   ]
+  },
+  {
+   "id": "wl-steps",
+   "kind": "sfx",
+   "files": [
+    "wl-steps/wl-steps-01.wav",
+    "wl-steps/wl-steps-02.wav",
+    "wl-steps/wl-steps-03.wav",
+    "wl-steps/wl-steps-04.wav",
+    "wl-steps/wl-steps-05.wav",
+    "wl-steps/wl-steps-06.wav",
+    "wl-steps/wl-steps-07.wav",
+    "wl-steps/wl-steps-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "steps",
+    "wood"
+   ],
+   "durationSec": 0.512,
+   "prompt": [
+    "slow careful footsteps on old creaking wooden floorboards, a house at night, realistic, no music",
+    "heavy footsteps on a wooden staircase, creaks, realistic, no music"
+   ],
+   "seed": [
+    9632,
+    9632,
+    9631,
+    9632,
+    9632,
+    9631,
+    9631,
+    9632
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "wl-steps/wl-steps-01.wav",
+     "take": "p0-s9632",
+     "prompt": "slow careful footsteps on old creaking wooden floorboards, a house at night, realistic, no music",
+     "seed": 9632,
+     "startSec": 6.966,
+     "durationSec": 0.491,
+     "clap": -0.059,
+     "snrDb": 57.1,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "wl-steps/wl-steps-02.wav",
+     "take": "p1-s9632",
+     "prompt": "heavy footsteps on a wooden staircase, creaks, realistic, no music",
+     "seed": 9632,
+     "startSec": 6.246,
+     "durationSec": 0.807,
+     "clap": -0.063,
+     "snrDb": 73.6,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "wl-steps/wl-steps-03.wav",
+     "take": "p1-s9631",
+     "prompt": "heavy footsteps on a wooden staircase, creaks, realistic, no music",
+     "seed": 9631,
+     "startSec": 2.762,
+     "durationSec": 0.489,
+     "clap": -0.075,
+     "snrDb": 55.8,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "wl-steps/wl-steps-04.wav",
+     "take": "p1-s9632",
+     "prompt": "heavy footsteps on a wooden staircase, creaks, realistic, no music",
+     "seed": 9632,
+     "startSec": 4.255,
+     "durationSec": 0.464,
+     "clap": -0.076,
+     "snrDb": 72.6,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "wl-steps/wl-steps-05.wav",
+     "take": "p1-s9632",
+     "prompt": "heavy footsteps on a wooden staircase, creaks, realistic, no music",
+     "seed": 9632,
+     "startSec": 4.983,
+     "durationSec": 0.593,
+     "clap": -0.085,
+     "snrDb": 76.1,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "wl-steps/wl-steps-06.wav",
+     "take": "p1-s9631",
+     "prompt": "heavy footsteps on a wooden staircase, creaks, realistic, no music",
+     "seed": 9631,
+     "startSec": 4.144,
+     "durationSec": 0.54,
+     "clap": -0.097,
+     "snrDb": 60.4,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "wl-steps/wl-steps-07.wav",
+     "take": "p1-s9631",
+     "prompt": "heavy footsteps on a wooden staircase, creaks, realistic, no music",
+     "seed": 9631,
+     "startSec": 0.126,
+     "durationSec": 0.295,
+     "clap": -0.101,
+     "snrDb": 53.1,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "wl-steps/wl-steps-08.wav",
+     "take": "p0-s9632",
+     "prompt": "slow careful footsteps on old creaking wooden floorboards, a house at night, realistic, no music",
+     "seed": 9632,
+     "startSec": 1.196,
+     "durationSec": 0.534,
+     "clap": -0.103,
+     "snrDb": 53.4,
+     "loudnessLUFS": -25.4
+    }
+   ]
   }
  ]
 }

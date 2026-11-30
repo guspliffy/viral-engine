@@ -1,0 +1,38 @@
+{
+ "_about": "SomeOnesCrime: The boy in the walls (Daniel LaPlante in the Bowen family's walls, Pepperell, Massachusetts, 1986), ROUGH DRAFT 1 (30 Nov 2026). Story v1 = project files videos/old-cartoon/crime-ep05-walls/story-v1.md (fact guard: Wikipedia, Oxygen 2023, All That's Interesting 2026). Starred picks H1/F1/A1/E1 (Jonny has not named others yet). Girls + victims unnamed, killing one plain line, never shown. Tempo 1.15 in read-lines; the video is sped up 1.15x after.",
+ "tempo": 1.15,
+ "say": {
+  "L03": "Pepperell, Massachusetts. Nineteen eighty-six. A father and his two daughters. Their mother had recently died.",
+  "L18": "Daniel La Plant. Seventeen. He'd been living in the spaces between their rooms."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  }
+ },
+ "lines": [
+  ["L01", "N", "If your things keep moving at night... don't open the closet.", "a quiet warning, close to the ear"],
+  ["L02", "N", "For weeks, a teenage boy was living inside this family's walls.", "matter of fact, chilling"],
+  ["L03", "N", "Pepperell, Massachusetts. 1986. A father and his two daughters. Their mother had recently died.", "calm, warm, a little sad"],
+  ["L04", "N", "That fall, small things started to change.", "calm, a hint of unease"],
+  ["L05", "N", "The TV switched channels when they left the room. Food went missing. Someone had used the toilet.", "puzzled, uneasy"],
+  ["L06", "N", "And at night... knocking. Inside the walls.", "low, slow, tense"],
+  ["L07", "N", "The girls thought it might be their mother.", "soft, sad"],
+  ["L08", "N", "Their father thought they were playing tricks on each other.", "light, almost a smile"],
+  ["L09", "N", "One December evening, he opened his daughter's closet.", "slow, holding breath"],
+  ["L10", "N", "Inside stood a boy. Face painted. Holding a hatchet. His hatchet.", "low, tense, each phrase landing"],
+  ["L11", "N", "He forced the family into a bedroom.", "urgent, low"],
+  ["L12", "N", "Her father slammed the door on him. And the fifteen-year-old climbed out the window... and ran.", "fast, urgent"],
+  ["L13", "N", "Police searched the whole house.", "tense"],
+  ["L14", "N", "He was gone.", "quiet, uneasy relief"],
+  ["L15", "N", "Two days later, the father went back for their things. With an officer.", "calm, quiet"],
+  ["L16", "N", "On a wall, in ketchup: I'm still here. Come find me.", "low, slow, chilling"],
+  ["L17", "N", "The officer drew his gun... and pulled him out from behind a wall.", "tense, building"],
+  ["L18", "N", "Daniel LaPlante. Seventeen. He'd been living in the spaces between their rooms.", "low, matter of fact"],
+  ["L19", "N", "Less than a year later, he was out on bail.", "cold, flat"],
+  ["L20", "N", "Weeks after that, he broke into a house in the next town. A mother and her two children were killed.", "quiet, heavy, plain"],
+  ["L21", "N", "Those two sisters had slept beside him for weeks.", "slow, quiet"],
+  ["L22", "N", "They were the lucky ones.", "very quiet, final"]
+ ]
+}
