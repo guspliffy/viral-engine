@@ -169,13 +169,15 @@ shot("8", "L08", () => LN("L08").at - 0.12, 0.6, (u, x) => {
   return zoom(r, lerp(1, 1.5, ease(k)), f.x, f.y);
 }, CAP_TOP);
 // 9 L09: the stairs; two weight transfers down two treads, the bad knee yields on each plant (the creaks follow the line)
+// a FIXED camera for the stairs: Grandpa walks down through the frame (treads and his size change at every plant) instead of the camera riding him
+const STAIRCAM = (() => { const P = HS.persp({ f: 900, cx: 540, hy: 1100, eye: 1.4 }), st = 6.6, g = P(0.02, st * 0.22, 1.5 + st * 0.23); return { x: g.x, y: g.y - 78 * (g.s / 100), z: 1.72 }; })();
 export const CREAK = () => [LINE.L09.end + 0.2, LINE.L09.end + 1.05];
 shot("9", "L09", () => LN("L09").at - 0.12, NIGHT, (u, x) => {
   // Sol r2 FIX 14/15: three weighted plants down three treads (the last two on the creaks); the camera rides him so the treads visibly slide; the knee buckles and the foot plants on each, no sparks
   const cs = CREAK(), pl = [WD("L09", "knee") + 0.15, cs[0] - 0.1, cs[1] - 0.1], k = clamp(u / x.dur), cr = Math.max(...cs.map((c) => tri(x.t, c + 0.25, 0.3)));
   const stepN = 8.5 - pl.reduce((a, p) => a + ramp(x.t, p - 0.4, p + 0.05), 0), kn = Math.max(...pl.map((p) => tri(x.t, p + 0.05, 0.4))), lift = Math.max(...pl.map((p) => tri(x.t, p - 0.25, 0.25)));
   const jolt = Math.max(...pl.map((p) => decay(x.t, p, 0.12) * Math.sin((x.t - p) * 50)));
-  return pan(zoom(HS.stairs(x.t, { creak: cr, step: stepN, grandpa: { down: 1 - 0.8 * lift, knee: 0.35 + 0.65 * kn } }), lerp(1, 1.07, ease(k))), 0, 10 * jolt + 14 * kn);
+  return pan(zoom(HS.stairs(x.t, { cam: STAIRCAM, creak: cr, step: stepN, grandpa: { down: 1 - 0.8 * lift, knee: 0.35 + 0.65 * kn } }), lerp(1, 1.07, ease(k))), 0, 10 * jolt + 14 * kn);
 }, CAP_TOP);
 // 10 CALM 2: Kenta awake on the futon, the lantern flickers, moonlight; no voice
 export const CALM2 = () => LN("L10").at - 2.8;
