@@ -8,12 +8,14 @@
 //     hand   { x, y } the WRIST (the hand sits beyond it, pointing the way the arm runs)
 //     scale  hand size from depth (1 = a 190 px palm); clamped to [0.15, armLength / 300]
 //     sleeve / skin  colours (default: a maroon hoodie cuff, medium-brown skin)
+//     detail true = tapered fingers, joint creases, nails, knuckle bumps (opt-in); thick = finger width factor
 //     pose   'open' (fingers out) | 'grip' (a loose fist) | 'palm' (flat, thumb out: pushing) | 'point' (index out)
 // The hand look is LL.meHand's (legend-llorona.mjs), drawn in the arm's own frame: wrist at the origin, fingers up (-y).
 const n = (v) => +v.toFixed(2);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
 const INK = "#14100c";
+const lerp_ = (a, b, u) => a + (b - a) * u;
 export const POSES = ["open", "grip", "palm", "point"];
 const POSE = { open: { curl: 0.1, thumb: 0.5, index: 1 }, grip: { curl: 0.9, thumb: 0.3, index: 0 }, palm: { curl: 0, thumb: 0.8, index: 1 }, point: { curl: 0.95, thumb: 0.2, index: 1 } };
 
@@ -46,11 +48,23 @@ export function attachedArm(o = {}) {
   // the palm
   s += `<path d="M-88,6 Q-102,-80 -88,-170 L88,-170 Q104,-80 86,6 Q0,34 -88,6 Z" fill="${skin}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-56,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.6"/>`;
   // four fingers: open = long and straight, curl = short and folded; 'point' keeps the index out
+  // o.detail (opt-in, 30 Nov 2026): tapered fingers with two joint creases, small nails, knuckle bumps, a thumb nail,
+  // wrist creases; o.thick (default 1) = finger width factor (a heavy hand). Without o.detail the hand is unchanged.
+  const DT = !!o.detail, TH = DT ? o.thick ?? 1 : 1, nail = mixc(skin, "#ffffff", 0.5);
   [[-66, 1.0], [-22, 1.12], [22, 1.04], [64, 0.84]].forEach(([fx, f], i) => {
-    const c = o.pose === "point" && i === 1 ? 0.05 : cl, L2 = 150 * f * (1 - 0.55 * c) * (o.pose === "point" && i === 1 ? 1.25 : 1), fw = 38 - (i === 3 ? 6 : 0), tipY = -170 - L2, bend = 28 * c;
+    const c = o.pose === "point" && i === 1 ? 0.05 : cl, L2 = 150 * f * (1 - 0.55 * c) * (o.pose === "point" && i === 1 ? 1.25 : 1), fw = (38 - (i === 3 ? 6 : 0)) * TH, tipY = -170 - L2, bend = 28 * c;
+    if (DT) {
+      const bw = fw / 2, tw = fw * 0.37, tx = fx + bend * 0.3, my = -165 - L2 * 0.5;
+      s += `<path d="M${n(fx - bw)},-158 Q${n(fx - bw - 1.5)},${n(my)} ${n(tx - tw)},${n(tipY + tw)} Q${n(tx - tw)},${n(tipY - 7)} ${n(tx)},${n(tipY - 8)} Q${n(tx + tw)},${n(tipY - 7)} ${n(tx + tw)},${n(tipY + tw)} Q${n(fx + bw + 1.5)},${n(my)} ${n(fx + bw)},-158 Z" fill="${skin}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+      for (const q of c > 0.5 ? [0.5] : [0.36, 0.68]) { const y = -168 - L2 * q, hw = lerp_(bw, tw, q) - 4, x = lerp_(fx, tx, q); s += `<path d="M${n(x - hw)},${n(y + 2)} Q${n(x)},${n(y - 5)} ${n(x + hw)},${n(y + 2)}" fill="none" stroke="${skinS}" stroke-width="2" stroke-linecap="round" opacity="0.65"/>`; }
+      if (c < 0.5) { const nw = tw * 0.66, y1 = tipY + tw * 1.7; s += `<path d="M${n(tx - nw)},${n(y1)} L${n(tx - nw)},${n(tipY + 5)} Q${n(tx)},${n(tipY - 5)} ${n(tx + nw)},${n(tipY + 5)} L${n(tx + nw)},${n(y1)} Q${n(tx)},${n(y1 + nw * 0.7)} ${n(tx - nw)},${n(y1)} Z" fill="${nail}" stroke="${skinS}" stroke-width="1.6" stroke-linejoin="round"/>`; }
+      s += `<path d="M${n(fx - bw + 4)},-161 Q${n(fx)},-180 ${n(fx + bw - 4)},-161" fill="none" stroke="${skinS}" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>`;
+      return;
+    }
     s += `<path d="M${fx - fw / 2},-160 L${fx - fw / 2 - 2},${n(tipY + fw / 2)} Q${fx - fw / 2},${n(tipY - 6)} ${n(fx + bend * 0.3)},${n(tipY - 8)} Q${n(fx + fw / 2 + 2)},${n(tipY - 6)} ${fx + fw / 2 + 2},${n(tipY + fw / 2)} L${fx + fw / 2},-160 Z" fill="${skin}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
     s += `<path d="M${fx - fw / 2 + 3},${n(-170 - L2 * 0.45)} L${fx + fw / 2 - 3},${n(-170 - L2 * 0.45)}" stroke="${skinS}" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>`;
   });
-  s += `<path d="M-70,-168 L-70,-150 M-26,-168 L-26,-150 M20,-168 L20,-150 M62,-168 L62,-150" stroke="${skinS}" stroke-width="3" opacity="0.5"/>`;
+  if (DT) { const tx = -143 - 10 * th, ty = ty0 - 62; s += `<ellipse cx="${n(tx)}" cy="${n(ty)}" rx="12" ry="17" transform="rotate(-18 ${n(tx)} ${n(ty)})" fill="${nail}" stroke="${skinS}" stroke-width="1.6"/><path d="M-58,10 Q0,22 58,10 M-110,${n(ty0 + 6)} Q-96,${n(ty0 + 14)} -84,${n(ty0 + 4)}" fill="none" stroke="${skinS}" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>`; }
+  else s += `<path d="M-70,-168 L-70,-150 M-26,-168 L-26,-150 M20,-168 L20,-150 M62,-168 L62,-150" stroke="${skinS}" stroke-width="3" opacity="0.5"/>`;
   return s + "</g>";
 }
