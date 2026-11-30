@@ -13,6 +13,8 @@ export const PAL = {
   shadeTo: "#4a40a8", mouth: "#42101a",
 };
 export const n = (v) => Math.round(v * 10) / 10;
+// Scale factors need more than n()'s 0.1 steps: scale(${n(1.04)}) snaps a slow push-in by 10 % in one frame.
+export const ns = (v) => Math.round(v * 1e4) / 1e4;
 export const lerp = (a, b, u) => a + (b - a) * u;
 export const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

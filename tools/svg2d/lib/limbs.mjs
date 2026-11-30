@@ -84,3 +84,27 @@ export function attachedArm(o = {}) {
   s += `<path d="M-70,-168 L-70,-150 M-26,-168 L-26,-150 M20,-168 L20,-150 M62,-168 L62,-150" stroke="${skinS}" stroke-width="3" opacity="0.5"/>`;
   return s + "</g>";
 }
+
+// A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
+// with translate(head.x, head.y) rotate(rot) scale(scale), jaw = (0, jaw) in head space, so whatever the head does
+// (turn, tilt, rise, nod, crawl) the neck follows it (Jonny 30 Nov on Strigoi: "some heads were again not attached to
+// some bodies"; the necks were drawn at fixed points while the heads moved). Draw the neck first, then the head over it.
+//   attachedNeck({ base, head, rot, scale, jaw, wTop, wBot, skin, skinS, lw }) -> svg string
+//     base   { x, y } the collar point on the body (move it with the body)
+//     head   { x, y } the head's own origin, rot degrees, scale; jaw = the jaw's y in head units (default 10)
+//     wTop / wBot  half-widths at the jaw and at the collar (default 3.8 / 5, in the figure's own units)
+export function neckPoints(o = {}) {
+  const b = o.base ?? { x: 0, y: 0 }, h = o.head ?? { x: 0, y: -20 }, a = (o.rot ?? 0) * Math.PI / 180, sc = o.scale ?? 1, jy = o.jaw ?? 10;
+  const jx = h.x - Math.sin(a) * jy * sc, jyy = h.y + Math.cos(a) * jy * sc;
+  const tx = jx + (h.x - jx) * 0.35, ty = jyy + (h.y - jyy) * 0.35;           // the top ends inside the head, which covers it
+  return { bx: b.x, by: b.y, tx, ty };
+}
+export function attachedNeck(o = {}) {
+  const { bx, by, tx, ty } = neckPoints(o), wTop = o.wTop ?? 3.8, wBot = o.wBot ?? 5, skin = o.skin ?? "#c48a5e", skinS = o.skinS ?? mixc(skin, "#3a1a10", 0.38), lw = o.lw ?? 1.6;
+  const L = Math.hypot(tx - bx, ty - by) || 1, nx = -(ty - by) / L, ny = (tx - bx) / L;
+  const P0 = [bx + nx * wBot, by + ny * wBot], P1 = [tx + nx * wTop, ty + ny * wTop], P2 = [tx - nx * wTop, ty - ny * wTop], P3 = [bx - nx * wBot, by - ny * wBot];
+  const mid = (A, B, s) => [(A[0] + B[0]) / 2 + s * nx * wBot * 0.12, (A[1] + B[1]) / 2 + s * ny * wBot * 0.12], mL = mid(P0, P1, -1), mR = mid(P3, P2, 1);
+  const side = `M${n(P0[0])},${n(P0[1])} Q${n(mL[0])},${n(mL[1])} ${n(P1[0])},${n(P1[1])}`, side2 = `${n(P2[0])},${n(P2[1])} Q${n(mR[0])},${n(mR[1])} ${n(P3[0])},${n(P3[1])}`;
+  return `<g class="neck"><path d="${side} L${side2} Z" fill="${skin}"/><path d="${side} M${side2}" stroke="${INK}" stroke-width="${n(lw)}" fill="none" stroke-linecap="round"/>` +
+    `<path d="M${n(P1[0] * 0.9 + P2[0] * 0.1)},${n(P1[1] * 0.9 + P2[1] * 0.1)} L${n(P1[0] * 0.1 + P2[0] * 0.9)},${n(P1[1] * 0.1 + P2[1] * 0.9)} L${n(bx + (tx - bx) * 0.6)},${n(by + (ty - by) * 0.6)} Z" fill="${skinS}" opacity="0.55"/></g>`;
+}
