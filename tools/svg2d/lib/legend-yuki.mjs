@@ -410,7 +410,7 @@ function farmhouse(x, y, s, lit = 1, snowy = 1) {
   return o + rect(x - 30 * s, y - 26 * s, 20 * s, 18 * s, lit ? "#ffcf7a" : "#3a4470") + rect(x + 8 * s, y - 28 * s, 16 * s, 28 * s, "#3d3348") + (lit ? glow(x - 20 * s, y - 17 * s, 46 * s, "warm", 0.8) : "");
 }
 export function hut(t = 0, o = {}) {
-  const { fire: fa = 1, door = 0, dawn = 0 } = o, fy = 1020, hx = 760, hy = 1730;
+  const { fire: fa = 1, door = 0, dawn = 0 } = o, fy = 1020, hx = 760, hy = o.hearthY ?? 1730;
   let s = rect(0, 0, W, H, "#3a3d6c");
   for (let i = 0; i < 13; i++) { const x = i * 90 - 30, c = mix(mix(C.woodN, C.wood, 0.3 + dawn * 0.35), "#34386a", hash(i * 3.1) * 0.4); s += rect(x, 150, 88, fy - 150, c) + grain(x, 150, fy, i * 7, mix(c, "#22244a", 0.5)) + (hash(i * 9.7) > 0.5 ? `<ellipse cx="${x + 30 + hash(i) * 30}" cy="${300 + hash(i * 5) * 600}" rx="9" ry="15" fill="none" stroke="${mix(c, "#22244a", 0.6)}" stroke-width="3"/>` : "");
     if (hash(i * 5.3) > 0.3) { const gh = 200 + hash(i * 2.2) * 500, gy = 190 + hash(i * 4.4) * (fy - 260 - gh), gc = mix(C.moon, "#ffd9a8", dawn); s += rect(x - 3, gy, 4 + hash(i) * 4, gh, gc) + `<rect x="${x - 22}" y="${n(gy)}" width="46" height="${n(gh)}" fill="${gc}" opacity="0.22" filter="url(#yo-b14)"/>`; for (let j = 0; j < 7; j++) { const u = (t * (0.5 + hash(i + j) * 0.5) + hash(i * 3 + j * 7)) % 1; s += `<circle cx="${n(x + u * (90 + hash(j) * 80))}" cy="${n(gy + hash(i + j * 3.3) * gh + u * 130)}" r="${n(3.4 - u * 1.6)}" fill="#f4f8ff" opacity="${op(1 - u)}"/>`; } } }
@@ -430,8 +430,8 @@ export function hut(t = 0, o = {}) {
   let fr = `<path d="M${hx - 290},${hy - 70} L${hx + 260},${hy - 70} L${hx + 330},${hy + 90} L${hx - 350},${hy + 90} Z" fill="#6a5548" stroke="${INK}" stroke-width="4"/><path d="M${hx - 245},${hy - 44} L${hx + 220},${hy - 44} L${hx + 268},${hy + 62} L${hx - 290},${hy + 62} Z" fill="#8f8a94" stroke="${INK}" stroke-width="3"/>` + grain(hx - 340, hy + 62, hy + 90, 5, "#3a3050", 2, 660);
   for (let i = 0; i < 30; i++) fr += `<circle cx="${n(hx + jit(i * 2.1, 230))}" cy="${n(hy + 8 + jit(i * 3.7, 46))}" r="${n(3 + hash(i) * 4)}" fill="${hash(i * 5) > 0.5 ? "#a9a4ae" : "#77727f"}"/>`;
   fr += `<g stroke="${INK}" stroke-width="3" stroke-linecap="round"><path d="M${hx - 130},${hy + 30} L${hx + 30},${hy - 6}" stroke-width="30"/><path d="M${hx - 130},${hy + 30} L${hx + 30},${hy - 6}" stroke="#5a4032" stroke-width="24"/><path d="M${hx + 140},${hy + 34} L${hx - 20},${hy - 2}" stroke-width="28"/><path d="M${hx + 140},${hy + 34} L${hx - 20},${hy - 2}" stroke="#4a3830" stroke-width="22"/><path d="M${hx - 30},${hy + 2} L${hx + 40},${hy + 2}" stroke="${C.ember}" stroke-width="12"/></g>`;
-  fr += fire(hx + 4, hy, 210, t, fa) + `<g stroke="${INK}" stroke-width="3"><path d="M${hx - 250},${hy + 10} q-36,-6 -40,-40 q40,-24 84,0 q-4,34 -44,40 Z" fill="#555a78"/><path d="M${hx - 262},${hy - 30} q14,-34 34,0" fill="none" stroke-width="5"/><path d="M${hx - 208},${hy - 22} l34,-14 l4,8 Z" fill="#555a78"/></g>`;
-  const light = dark(hx, hy - 240, 950 + 450 * fa, 0.8 * (1 - dawn * 0.6)) + glow(hx, hy - 120, 420 + 760 * fa, "warm", 0.35 + 0.5 * fa, 0.9) + glow(hx, hy - 60, 240 + 520 * fa, "warm", 0.25 + 0.6 * fa, 0.8) + glow(hx, hy - 50, 60 + 150 * fa, "hot", 0.7 * fa) + glow(dx + dw / 2, 700, 480 + door * 300, "cool", 0.3 + door * 0.5) + (dawn ? glow(540, 500, 900, "warm", dawn * 0.35) : "");
+  fr += fire(hx + 4, hy, o.fireS ?? 210, t, fa) + `<g stroke="${INK}" stroke-width="3"><path d="M${hx - 250},${hy + 10} q-36,-6 -40,-40 q40,-24 84,0 q-4,34 -44,40 Z" fill="#555a78"/><path d="M${hx - 262},${hy - 30} q14,-34 34,0" fill="none" stroke-width="5"/><path d="M${hx - 208},${hy - 22} l34,-14 l4,8 Z" fill="#555a78"/></g>`;
+  const light = dark(o.poolX ?? hx, o.poolY ?? hy - 240, 950 + 450 * fa, 0.8 * (1 - dawn * 0.6)) + glow(hx, hy - 120, 420 + 760 * fa, "warm", 0.35 + 0.5 * fa, 0.9) + glow(hx, hy - 60, 240 + 520 * fa, "warm", 0.25 + 0.6 * fa, 0.8) + glow(hx, hy - 50, 60 + 150 * fa, "hot", 0.7 * fa) + glow(dx + dw / 2, 700, 480 + door * 300, "cool", 0.3 + door * 0.5) + (dawn ? glow(540, 500, 900, "warm", dawn * 0.35) : "");
   return { back: s, front: fr, light, floorY: 1390, hearth: { x: hx, y: hy }, doorP: { x: dx + dw / 2, y: fy } };
 }
 export function hutOutside(t = 0, o = {}) {
@@ -529,16 +529,39 @@ export function yourWindow(t = 0, o = {}) {
 
 // ---------------------------------------------------------------- hero shots
 // F1 / frame 0: she kneels over old Mosaku. Self-animating: breath flows in by 0.5 s, frost creeps, fire shrinks, hair sways.
+// F1 figure: she kneels in seiza at his head, leaning forward from the hips; one clean kimono silhouette, a hair curtain past her face.
+// st { x, y, k, flip, hairLift, talk, open, look, lookY, tilt, lit } -> { svg, front (near sleeve + hand, draw after the sleeper), head, mouth }
+export function kneelOver(st = {}, t = 0) {
+  const { x = 250, y = 1390, k = 7.8, flip = 1, hairLift = 0.3 } = st, sk = C.skinP, sw = Math.sin(t * 1.4) * 1.3, sw2 = Math.sin(t * 1.9 + 1) * 1.1, tilt = 40 + Math.sin(t * 1.1) * 2 + (st.tilt || 0), hd = [43, -63 - Math.sin(t * 1.5) * 0.5], ln = mix(C.whiteS, INK, 0.3), id = `yoko${UID++}`;
+  const body = "M19,-64 Q4,-59 -11,-41 Q-22,-28 -30,-10 Q-35,-3 -41,0 L27,0 Q32,-6 28,-13 Q20,-21 10,-22 Q22,-35 31,-52 Q29,-61 19,-64 Z";
+  let s = `<ellipse cx="2" cy="1" rx="50" ry="5" fill="url(#yo-shadow)"/>`;
+  s += `<path d="M49,-71 Q58,-52 ${f(56 + sw)},-28 L${f(54.5 + sw)},-33 L${f(53 + sw)},-28 Q51,-50 45,-66 Z" fill="${C.hair}" ${S6}/>`;
+  s += `<path d="M27,-56 Q40,-53 ${f(42 + sw2 * 0.6)},-32 Q${f(41 + sw2)},-21 ${f(34 + sw2)},-20 Q27,-32 24,-50 Z" fill="${C.whiteS}" ${S6}/><path d="M${f(41.4 + sw2 * 0.7)},-30 Q${f(40 + sw2)},-22.4 ${f(35 + sw2)},-21.4" stroke="#8fb6ec" stroke-width="1" fill="none"/>`;
+  s += `<clipPath id="${id}"><path d="${body}"/></clipPath><path d="${body}" fill="${C.white}" ${S6}/><g clip-path="url(#${id})"><path d="M-30,-10 Q-35,-3 -41,0 L27,0 Q32,-6 28,-13 Q10,-7 -10,-8.5 Q-22,-9 -30,-10 Z" fill="${C.whiteS}" opacity="0.75"/><path d="M19,-64 Q4,-59 -11,-41 Q-22,-28 -30,-10 L-22,-10 Q-14,-30 -2,-44 Q8,-55 19,-60 Z" fill="${C.whiteS}" opacity="0.6"/><g transform="translate(4,-39) rotate(-42)"><rect x="-6.5" y="-18" width="13" height="36" fill="#d5e3fa" ${S6}/><path d="M0,-18 L0,18" stroke="#ffffff" stroke-width="1.2"/><path d="M-4.6,-18 L-4.6,18 M4.6,-18 L4.6,18" stroke="#9fb9e6" stroke-width="0.35" stroke-dasharray="1.2 1.2"/></g>${mark(-14, -18, 1)}${mark(8, -10, 1, 1.2)}${mark(18, -44, 1, 1.1)}${mark(-24, -5, 1, 1)}</g>`;
+  s += `<path d="M-13,-47 q-7,-5 -9.5,0.6 q-1.6,5.4 2.6,7.6 q4.6,1 6.4,-3 Z" fill="#c3d4f2" ${S6}/><path d="M-18,-40 q-4,6 -3,12 l4,-1.4 q-0.6,-5 2,-9 Z" fill="#c3d4f2" ${S6}/>`;
+  s += `<path d="M10,-22 Q2,-16 -9,-15 M-34,-2 Q-26,-8.5 -15,-9.5 M-24,0 Q-17,-5 -6,-6 M24,-2 Q27,-8 25,-13 M12,-30 Q17,-38 20,-47" stroke="${ln}" stroke-width="0.55" fill="none" stroke-linecap="round"/><path d="M21,-63.4 Q28,-52 15,-33" stroke="#bcd3f5" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M22.6,-63 Q29.6,-52 16.6,-33" stroke="${ln}" stroke-width="0.5" fill="none"/><path d="M19.6,-63.6 Q26,-52 13.6,-34" stroke="#8fb6ec" stroke-width="0.6" fill="none"/>`;
+  s += `<path d="M26,-71 Q8,-62 -6,-44 Q-18,-28 -27,-5 Q-19,-9 -13,-24 Q-3,-44 13,-56 Q21,-60 29,-62 Z" fill="${C.hair}" ${S6}/><path d="M20,-65 Q4,-56 -8,-38 Q-16,-26 -21,-12" stroke="${C.hairHi}" stroke-width="0.6" fill="none" opacity="0.6"/>`;
+  s += lim([[25, -59], add(hd, rot2([0, 9], tilt))], 6, mix(sk, "#6a5a9a", 0.16), 1);
+  s += `<g transform="translate(${pp(hd)}) rotate(${f(tilt)})">${head({ fx: 0.6, skin: sk, bun: 0, open: st.open ?? 0.7, look: st.look ?? 0.1, lookY: st.lookY ?? 0.8, talk: st.talk || 0, lips: "#b4a6d6", brow: 0.2, blush: 0 })}</g>`;
+  let cur = `M30,-69 Q26.5,-50 ${f(28.5 + sw)},-31`; for (let i = 0; i < 7; i++) cur += ` l0.9,${f(4 + hash(i) * 3)} l0.9,${f(-4 - hash(i + 3) * 2.4)}`;
+  s += `<path d="${cur} Q${f(42 + sw * 0.5)},-44 39.5,-56 Q36,-67 30,-69 Z" fill="${C.hair}" ${S6}/><path d="M33,-64 Q30.5,-48 ${f(32 + sw)},-30 M36.5,-60 Q35.6,-46 ${f(37 + sw)},-31" stroke="${C.hairHi}" stroke-width="0.55" fill="none" opacity="0.65"/>`;
+  for (let i = 0; i < 5; i++) { const lf = hairLift * (0.6 + hash(i * 3) * 0.8), dr = Math.sin(t * 1.5 + i * 1.3) * (3 + lf * 6); s += `<path d="M${27 - i},${-67 + i} Q${f(12 - i * 3)},${f(-66 - lf * 16 + dr * 0.4)} ${f(-4 - i * 7 - lf * 16 + dr)},${f(-58 + i * 3 - lf * 26 + dr * 0.6)}" stroke="${C.hair}" stroke-width="${f(1.3 - i * 0.16)}" fill="none" stroke-linecap="round"/>`; }
+  const hh = hand({ x: 21, y: -4.2, rot: 3, s: 0.98, pose: "flat", spread: 1.5, thumb: 0.5, skin: sk });
+  const fr = hh.svg + `<path d="M11,-58 Q21,-63 26,-54 Q30,-30 ${f(29 + sw2 * 0.4)},-9 Q${f(28.5 + sw2)},-3.4 ${f(21 + sw2)},-2.8 Q${f(11 + sw2)},-3 ${f(8.5 + sw2 * 0.6)},-12 Q7.5,-36 11,-58 Z" fill="${C.white}" ${S6}/><path d="M11,-58 Q7.5,-36 ${f(8.5 + sw2 * 0.6)},-12 Q${f(11 + sw2)},-3 ${f(15 + sw2)},-3 Q12.6,-30 15.4,-58 Z" fill="${C.whiteS}" opacity="0.7"/><path d="M19,-50 Q20.5,-30 ${f(18 + sw2 * 0.6)},-9 M23.4,-46 Q26,-28 ${f(24.6 + sw2 * 0.6)},-10" stroke="${ln}" stroke-width="0.55" fill="none" stroke-linecap="round"/><path d="M${f(28.6 + sw2 * 0.5)},-8.4 Q${f(27.6 + sw2)},-4.4 ${f(21 + sw2)},-3.8" stroke="#8fb6ec" stroke-width="1.1" fill="none" stroke-linecap="round"/>${mark(17, -24, 1, 1.3)}`;
+  const TF = `transform="translate(${n(x)},${n(y)}) scale(${f(k * flip)},${f(k)})"`, TS = (p) => ({ x: x + p[0] * k * flip, y: y + p[1] * k });
+  return { svg: litW(st.lit, `<g ${TF}>${s}</g>`), front: litW(st.lit, `<g ${TF}>${fr}</g>`), head: TS(hd), mouth: TS(add(hd, rot2([5.4, 7.7], tilt))), hand: TS([30, -4]) };
+}
+// F1 / frame 0: she kneels over old Mosaku. Self-animating: breath flows in by 0.5 s, frost creeps, fire shrinks, hair sways.
 export function frame0(t = 0, o = {}) {
-  const breath = o.breath ?? ease(t / 0.55, "out"), frost = o.frost ?? clamp(0.1 + t / 2.6), fa = o.fire ?? clamp(1 - t * 0.28, 0), lift = o.hairLift ?? 0.3 + 0.16 * Math.sin(t * 1.9);
-  const h = hut(t, { fire: Math.max(0.12, fa) }), fl = h.floorY, k = 7.8, fk = 1 + 0.04 * Math.sin(t * 9) + 0.02 * Math.sin(t * 17);
-  const wallSh = `<g filter="url(#yo-b14)" opacity="${op(0.28 + 0.3 * fa)}" fill="#161e4c" transform="translate(${n(-30 * fk)},${n(-40 * fk)})"><ellipse cx="350" cy="560" rx="${n(240 * fk)}" ry="${n(280 * fk)}"/><path d="M-60,1020 Q60,560 350,400 Q600,560 560,1020 Z"/><path d="M350,330 Q200,200 30,180 M350,330 Q270,150 150,40" stroke="#161e4c" stroke-width="30" fill="none" stroke-linecap="round"/></g>`;
+  const breath = o.breath ?? ease(t / 0.55, "out"), frost = o.frost ?? clamp(0.1 + t / 2.6), fa = o.fire ?? clamp(1 - t * 0.28, 0), lift = o.hairLift ?? 0.4 + 0.25 * Math.sin(t * 1.9);
+  const h = hut(t, { fire: Math.max(0.12, fa), fireS: 150, hearthY: 1800, poolX: 640, poolY: 1180 }), fl = h.floorY, k = 7.8, fk = 1 + 0.04 * Math.sin(t * 9) + 0.02 * Math.sin(t * 17);
+  const wallSh = `<g filter="url(#yo-b14)" opacity="${op(0.28 + 0.3 * fa)}" fill="#161e4c" transform="translate(${n(-30 * fk)},${n(-40 * fk)})"><ellipse cx="430" cy="600" rx="${n(230 * fk)}" ry="${n(270 * fk)}"/><path d="M-60,1020 Q80,600 430,440 Q640,600 600,1020 Z"/></g>`;
   const mk = sleeper({ x: 1060, y: 1090, k: 4.6, flip: -1, kind: "man", tuck: 1, open: o.eye ?? 0, seed: 2, lit: "hut" }, t);
-  const y = yuki({ x: 250, y: fl, k, pose: "over", hairLift: lift, hairLen: 125, look: 0.1, lookY: 0.8, open: 0.7, talk: 0.55 * breath, wN: [69, -39 + Math.sin(t * 1.3) * 1.2], wF: [52, -6], handN: "open", handF: "flat", hrN: 4, hrF: -70, hfF: 1, sleeve: 14, tilt: Math.sin(t * 1.1) * 2.5, brow: 0.2, lit: "hut" }, t);
-  const mo = sleeper({ x: 652, y: fl + 14, k, kind: "old", frost, hand: 1, handX: 58, seed: 1, lit: "hut" }, t);
-  const br = breathStream(y.mouth, { x: mo.face.x + 30, y: mo.face.y - 10 }, t, { amt: breath, w: 44 });
-  const ff = frostField({ x: mo.face.x, y: fl + 34 }, { x: mo.face.x + 330, y: fl + 70 }, frost * 0.9, t, 5, { lanes: 4, w: 2.4, film: 0.22, barb: 0.22 }) + frostField({ x: mo.face.x - 40, y: fl + 44 }, { x: mo.face.x - 300, y: fl + 90 }, frost * 0.7, t, 9, { lanes: 3, w: 2.2, film: 0.18, barb: 0.22 });
-  return h.back + wallSh + mk.svg + y.svg + mo.svg + ff + h.front + h.light + glow(y.head.x + 40, y.head.y - 30, 380, "cool", 0.4) + br + glow(mo.face.x, mo.face.y, 220, "white", 0.3 * breath);
+  const y = kneelOver({ x: 250, y: fl, k, hairLift: lift, talk: 0.55 * breath, lit: "hut" }, t);
+  const mo = sleeper({ x: 612, y: fl + 14, k, kind: "old", frost, seed: 1, lit: "hut" }, t);
+  const br = breathStream(y.mouth, { x: mo.face.x + 34, y: mo.face.y - 6 }, t, { amt: breath, w: 40, sag: 0.1 });
+  const ff = frostField({ x: mo.face.x + 10, y: fl + 34 }, { x: mo.face.x + 340, y: fl + 70 }, frost * 0.9, t, 5, { lanes: 4, w: 2.4, film: 0.22, barb: 0.22 });
+  return h.back + wallSh + mk.svg + y.svg + mo.svg + y.front + ff + h.front + h.light + glow(y.head.x + 30, y.head.y + 120, 460, "cool", 0.55) + glow(y.head.x + 20, y.head.y + 60, 260, "white", 0.3) + br + glow(mo.face.x, mo.face.y, 220, "white", 0.3 * breath);
 }
 // the needle: O-Yuki's hand, the needle and thread icing over, her eyes lifting
 export function needleClose(t = 0, o = {}) {
