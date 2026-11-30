@@ -45,11 +45,11 @@ Opening, she is on screen in every shot:
 6. She walks out into the storm. The viewer sees no footprints (rehook, viewer sees before hero).
 7. N: In the morning, old Mosaku was ice. (dawn light, Mosaku white and stiff, Minokichi shaking him)
 
-Calm beat 1 (spring, birds, shakuhachi + koto, held 2-3 s):
-8. N: Minokichi never said a word. (chopping wood in sun, he flinches at a cold wind and goes on)
-9. N: Next winter, on the road home, he met a girl named O-Yuki. (snowy road at dusk, she smiles, they share his umbrella; behind her, no footprints, only his)
-10. N: They married. They had ten children. (warm montage: wedding, babies, her laughing at the hearth; in the cold, every breath clouds except hers: hidden thing, lesson 6)
-11. N: Every woman in the village grew old. Except O-Yuki. (the neighbours grey and bent around her, she unchanged; rehook ~35 s)
+Middle, rewritten in the boredom pass below (each low beat sits between two higher ones):
+8. N: For years, Minokichi never told a soul. (chopping wood in sun; snow drops off a branch onto his neck, he spins round gasping, nobody there: micro-spike inside the calm)
+9. N: Then one winter evening, a girl stepped up beside him in the snow. Her name was O-Yuki... "snow". (open CLOSE on her face, the same face as the snow woman, then wide; he offers his umbrella; behind them only his footprints)
+10. N: They married and had ten children. (one quick montage: wedding, babies; she kisses the baby and a tiny frost flower forms on its cheek, he doesn't see it; in the cold yard every breath clouds except hers: hidden thing, lesson 6)
+11. N: Every woman in the village grew old. Except O-Yuki. (neighbours grey and bent around her, she unchanged; rehook ~35 s)
 
 Calm beat 2 (night, kids asleep in a row under one quilt, she sews by the paper lamp, rain of snow outside, a long felt pause):
 12. M: You know... you remind me of someone.
@@ -74,3 +74,23 @@ Dialog check: hut exchange 2 lines, lamp exchange 3 lines, turn 3 lines (max 3 e
 ## Look + build
 svg2d legend route (Sandman / Tiger look), detail first. New designs to a Fable 5.2 designer: Yuki-onna (two states: wife O-Yuki and snow woman, same face), Minokichi (18 and ~35), Mosaku, the kids + grown daughter, the ferryman's hut in a blizzard, the farmhouse room by the paper lamp, the snowy road. Hero detail shots first: the breath frame (F1), the needle icing over, the frost racing over tatami. Hands per the old legend standard; heads attached checked before any draft.
 Music: recorded orchestra + Japanese instruments (shakuhachi, koto, taiko), warm koto lullaby in the calm beats, tremolo strings + taiko at the turn, silence at line 15, no drones, no hum, no synth.
+
+## Boredom pass (Jonny 30 Nov 21:19 Berlin: where would the viewer get bored, fix it; low tension only between two higher moments)
+Tension 1 (calm) to 5 (peak), per line of story v1 after the fixes:
+
+| Lines | What happens | Tension | Bored? | Fix |
+|---|---|---|---|---|
+| 1-3 | name, her breath on you, "one condition" | 4-5 | no | 3 framings in 8 s |
+| 4-5 | her face over his, the never-tell rule | 5 | no | rule spoken by her, not explained |
+| 6-7 | no footprints, Mosaku frozen | 4 | no | |
+| 8 | years pass, he keeps the secret | 2 | YES in v1 (plain calm chopping) | snow falls on his neck, he spins round: a small jolt inside the calm |
+| 9 | meets O-Yuki | 3 | YES in v1 (opened on a calm wide with "next winter": the data says never) | open close on HER face (same face, the viewer knows), "O-Yuki... snow" wink, only his footprints |
+| 10 | marriage + ten children | 2 | YES in v1 (family montage = classic swipe spot) | one quick montage with a live sign: frost flower on the baby's cheek, her breath never clouds |
+| 11 | she never ages | 3-4 | no | rehook |
+| 12-13 | lamp, sewing, kids asleep, "you remind me of someone" | 2 | felt calm (his rule) | kept short, sits between 11 (3-4) and 14-16 (4-5) |
+| 14 | he starts telling | 4 | risk: we know the story | he gets only one sentence in; the viewer's "don't!" carries it; lamp turns blue as he speaks |
+| 15-20 | needle ices, "It was me", frost to his lips, he shields the kids | 5 | no | sound out on 15 |
+| 21 | "She never came back", dawn | 2 | short calm | ~2 s only, between 20 (5) and 22 (4) |
+| 22 | the daughter at your window | 4 | no | ends on the image, cut |
+
+No two low beats in a row anymore (v1 had 8-9-10 in a row, about 15 s of calm).
