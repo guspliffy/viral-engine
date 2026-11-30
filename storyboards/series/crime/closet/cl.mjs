@@ -124,12 +124,14 @@ shot("S04", "L04", STD("S04", (c) => { const b = wordT("L04", /^but$/, 0), op = 
 // Sol r1 (10, 34): three readable stops on the words: the wallet on the table ("Not money."), the TV ("Not his TV."), the open
 // fridge with its gaps ("Just food."). One continuous camera between key poses (eased glides, a slow drift while it holds).
 const keyCam = (t, keys) => { let i = 0; while (i + 1 < keys.length && t >= keys[i + 1].t) i++; const A = keys[i], B = keys[Math.min(i + 1, keys.length - 1)];
-  const q = B === A ? 0 : glide(ramp(t, A.t + (A.hold || 0), B.t)), L = (a, b) => [0, 1, 2].map((k) => lerp(a[k], b[k], q)); return CL.mkCam(L(A.C, B.C), L(A.T, B.T), lerp(A.f, B.f, q)); };
+  const q = B === A ? 0 : glide(ramp(t, A.t + (A.hold || 0), B.t)), L = (a, b) => [0, 1, 2].map((k) => lerp(a[k], b[k], q));
+  // Sol r2 (FIX 7): the lens widens before the pan and tightens after it (log-space focal), so a long-lens pan no longer sweeps chairs + floor
+  const qf = B.f < A.f ? 1 - (1 - q) ** 2.2 : q ** 2.2; return CL.mkCam(L(A.C, B.C), L(A.T, B.T), Math.exp(lerp(Math.log(A.f), Math.log(B.f), qf))); };
 shot("S05", "L05", (c) => {
   const wm = wordT("L05", /^money$/, 0), wt = wordT("L05", /^tv$/, 0), wf = wordT("L05", /^food$/, 0);
   // Sol r2 (FIX 7, R1-10): one camera spot by the hall doorway, three eased pans: the wallet + watch on the table (held through
   // "Not money."), the TV (held through "Not his TV."), then straight on to the open fridge for "Just food."
-  const K = keyCam(c.t, [{ t: c.at, C: [-0.3, 1.45, 1.25], T: [-1.3, 0.7, 2.41], f: 4200, hold: wm - c.at + 0.45 }, { t: wt - 0.2, C: [-0.27, 1.45, 1.27], T: [0.05, 0.64, 2.4], f: 1550, hold: wt - 0.2 > 0 ? 0.75 : 0 }, { t: wf - 0.15, C: [-0.35, 1.45, 1.35], T: [-2.58, 1.1, 4.7], f: 1000 }, { t: c.end + 0.6, C: [-0.45, 1.45, 1.5], T: [-2.58, 1.1, 4.72], f: 1080 }]);
+  const K = keyCam(c.t, [{ t: c.at, C: [-0.3, 1.45, 1.25], T: [-1.3, 0.7, 2.41], f: 4200, hold: wm - c.at + 0.45 }, { t: wt - 0.2, C: [-0.27, 1.45, 1.27], T: [0.05, 0.64, 2.4], f: 1550, hold: wt - 0.2 > 0 ? 0.98 : 0 }, { t: wf - 0.15, C: [-0.35, 1.45, 1.35], T: [-2.58, 1.1, 4.7], f: 1000 }, { t: c.end + 0.6, C: [-0.45, 1.45, 1.5], T: [-2.58, 1.1, 4.72], f: 1080 }]);
   return CL.houseIn(K, c.t, { mode: "evening", fridge: ramp(c.t, wt + 0.3, wf - 0.2) * 0.85, gaps: true });
 }, { start: () => LINE.L05.at - 0.15 });
 // S6 (L06): fridge door close, push on the juice bottle; his hand draws the pen line; match cut on "Next evening": the level is a finger lower
