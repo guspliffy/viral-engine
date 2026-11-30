@@ -5040,6 +5040,455 @@
     "kitchen"
    ]
   },
+  "ai/bus-fan": {
+   "family": "unsorted",
+   "says": "a small electric fan whirring (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-fan/bus-fan-01.wav",
+    "ai/bus-fan/bus-fan-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fan",
+    "motor",
+    "hum"
+   ]
+  },
+  "ai/bus-fanstop": {
+   "family": "unsorted",
+   "says": "a small fan winding down and stopping (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-fanstop/bus-fanstop-01.wav",
+    "ai/bus-fanstop/bus-fanstop-02.wav",
+    "ai/bus-fanstop/bus-fanstop-03.wav",
+    "ai/bus-fanstop/bus-fanstop-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fan",
+    "stop",
+    "motor"
+   ]
+  },
+  "ai/bus-heart": {
+   "family": "unsorted",
+   "says": "a slow muffled heartbeat (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-heart/bus-heart-01.wav",
+    "ai/bus-heart/bus-heart-02.wav",
+    "ai/bus-heart/bus-heart-03.wav",
+    "ai/bus-heart/bus-heart-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "heartbeat",
+    "body"
+   ]
+  },
+  "ai/bus-lid": {
+   "family": "unsorted",
+   "says": "a heavy steel hatch slamming shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-lid/bus-lid-01.wav",
+    "ai/bus-lid/bus-lid-02.wav",
+    "ai/bus-lid/bus-lid-03.wav",
+    "ai/bus-lid/bus-lid-04.wav",
+    "ai/bus-lid/bus-lid-05.wav",
+    "ai/bus-lid/bus-lid-06.wav",
+    "ai/bus-lid/bus-lid-07.wav",
+    "ai/bus-lid/bus-lid-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "hatch",
+    "slam"
+   ]
+  },
+  "ai/bus-thud": {
+   "family": "unsorted",
+   "says": "a heavy thud on a metal roof from below (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-thud/bus-thud-01.wav",
+    "ai/bus-thud/bus-thud-02.wav",
+    "ai/bus-thud/bus-thud-03.wav",
+    "ai/bus-thud/bus-thud-04.wav",
+    "ai/bus-thud/bus-thud-05.wav",
+    "ai/bus-thud/bus-thud-06.wav",
+    "ai/bus-thud/bus-thud-07.wav",
+    "ai/bus-thud/bus-thud-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "metal",
+    "heavy"
+   ]
+  },
+  "ai/bus-creak": {
+   "family": "unsorted",
+   "says": "a metal roof groaning and a wooden post cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-creak/bus-creak-01.wav",
+    "ai/bus-creak/bus-creak-02.wav",
+    "ai/bus-creak/bus-creak-03.wav",
+    "ai/bus-creak/bus-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "metal",
+    "wood",
+    "crack"
+   ]
+  },
+  "ai/bus-dust": {
+   "family": "unsorted",
+   "says": "fine dirt trickling down through a crack (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-dust/bus-dust-01.wav",
+    "ai/bus-dust/bus-dust-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dust",
+    "dirt",
+    "trickle"
+   ]
+  },
+  "ai/bus-crash": {
+   "family": "unsorted",
+   "says": "heavy objects crashing down into a metal box (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-crash/bus-crash-01.wav",
+    "ai/bus-crash/bus-crash-02.wav",
+    "ai/bus-crash/bus-crash-03.wav",
+    "ai/bus-crash/bus-crash-04.wav",
+    "ai/bus-crash/bus-crash-05.wav",
+    "ai/bus-crash/bus-crash-06.wav",
+    "ai/bus-crash/bus-crash-07.wav",
+    "ai/bus-crash/bus-crash-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crash",
+    "metal",
+    "bang"
+   ]
+  },
+  "ai/bus-dig": {
+   "family": "unsorted",
+   "says": "hands digging through loose dirt (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-dig/bus-dig-01.wav",
+    "ai/bus-dig/bus-dig-02.wav",
+    "ai/bus-dig/bus-dig-03.wav",
+    "ai/bus-dig/bus-dig-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dig",
+    "dirt",
+    "hands"
+   ]
+  },
+  "ai/bus-bus": {
+   "family": "unsorted",
+   "says": "inside an old school bus driving with windows open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-bus/bus-bus-01.wav",
+    "ai/bus-bus/bus-bus-02.wav",
+    "ai/bus-bus/bus-bus-03.wav",
+    "ai/bus-bus/bus-bus-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bus",
+    "engine",
+    "road"
+   ]
+  },
+  "ai/bus-van": {
+   "family": "unsorted",
+   "says": "the muffled rumble inside a closed van (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-van/bus-van-01.wav",
+    "ai/bus-van/bus-van-02.wav",
+    "ai/bus-van/bus-van-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "road"
+   ]
+  },
+  "ai/bus-night": {
+   "family": "unsorted",
+   "says": "crickets in a quiet quarry at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-night/bus-night-01.wav",
+    "ai/bus-night/bus-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets"
+   ]
+  },
+  "ai/bus-wood": {
+   "family": "unsorted",
+   "says": "a fist hitting a wooden board overhead (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-wood/bus-wood-01.wav",
+    "ai/bus-wood/bus-wood-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "knock",
+    "box"
+   ]
+  },
+  "ai/bus-brake": {
+   "family": "unsorted",
+   "says": "a bus braking hard (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-brake/bus-brake-01.wav",
+    "ai/bus-brake/bus-brake-02.wav",
+    "ai/bus-brake/bus-brake-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brake",
+    "bus"
+   ]
+  },
+  "ai/bus-breath": {
+   "family": "unsorted",
+   "says": "many people breathing quietly in the dark (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-breath/bus-breath-01.wav",
+    "ai/bus-breath/bus-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "people"
+   ]
+  },
+  "ai/wl-knock": {
+   "family": "unsorted",
+   "says": "a muffled knock inside a wall (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-knock/wl-knock-01.wav",
+    "ai/wl-knock/wl-knock-02.wav",
+    "ai/wl-knock/wl-knock-03.wav",
+    "ai/wl-knock/wl-knock-04.wav",
+    "ai/wl-knock/wl-knock-05.wav",
+    "ai/wl-knock/wl-knock-06.wav",
+    "ai/wl-knock/wl-knock-07.wav",
+    "ai/wl-knock/wl-knock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "wall"
+   ]
+  },
+  "ai/wl-closet": {
+   "family": "unsorted",
+   "says": "a closet door creaking open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-closet/wl-closet-01.wav",
+    "ai/wl-closet/wl-closet-02.wav",
+    "ai/wl-closet/wl-closet-03.wav",
+    "ai/wl-closet/wl-closet-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ]
+  },
+  "ai/wl-slam": {
+   "family": "unsorted",
+   "says": "a door slammed shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-slam/wl-slam-01.wav",
+    "ai/wl-slam/wl-slam-02.wav",
+    "ai/wl-slam/wl-slam-03.wav",
+    "ai/wl-slam/wl-slam-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "slam"
+   ]
+  },
+  "ai/wl-window": {
+   "family": "unsorted",
+   "says": "a wooden window shoved open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-window/wl-window-01.wav",
+    "ai/wl-window/wl-window-02.wav",
+    "ai/wl-window/wl-window-03.wav",
+    "ai/wl-window/wl-window-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "window"
+   ]
+  },
+  "ai/wl-snowrun": {
+   "family": "unsorted",
+   "says": "running through snow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-snowrun/wl-snowrun-01.wav",
+    "ai/wl-snowrun/wl-snowrun-02.wav",
+    "ai/wl-snowrun/wl-snowrun-03.wav",
+    "ai/wl-snowrun/wl-snowrun-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snow",
+    "run"
+   ]
+  },
+  "ai/wl-toast": {
+   "family": "unsorted",
+   "says": "a toaster pop and scraping burnt toast (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-toast/wl-toast-01.wav",
+    "ai/wl-toast/wl-toast-02.wav",
+    "ai/wl-toast/wl-toast-03.wav",
+    "ai/wl-toast/wl-toast-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "kitchen",
+    "toast"
+   ]
+  },
+  "ai/wl-flush": {
+   "family": "unsorted",
+   "says": "a toilet flush (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-flush/wl-flush-01.wav",
+    "ai/wl-flush/wl-flush-02.wav",
+    "ai/wl-flush/wl-flush-03.wav",
+    "ai/wl-flush/wl-flush-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "toilet"
+   ]
+  },
+  "ai/wl-torch": {
+   "family": "unsorted",
+   "says": "a flashlight click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-torch/wl-torch-01.wav",
+    "ai/wl-torch/wl-torch-02.wav",
+    "ai/wl-torch/wl-torch-03.wav",
+    "ai/wl-torch/wl-torch-04.wav",
+    "ai/wl-torch/wl-torch-05.wav",
+    "ai/wl-torch/wl-torch-06.wav",
+    "ai/wl-torch/wl-torch-07.wav",
+    "ai/wl-torch/wl-torch-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "torch",
+    "click"
+   ]
+  },
+  "ai/wl-panel": {
+   "family": "unsorted",
+   "says": "a wall panel ripped away (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-panel/wl-panel-01.wav",
+    "ai/wl-panel/wl-panel-02.wav",
+    "ai/wl-panel/wl-panel-03.wav",
+    "ai/wl-panel/wl-panel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wall",
+    "crack"
+   ]
+  },
+  "ai/wl-gun": {
+   "family": "unsorted",
+   "says": "a revolver drawn and cocked (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-gun/wl-gun-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gun"
+   ]
+  },
+  "ai/wl-breath": {
+   "family": "unsorted",
+   "says": "one held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-breath/wl-breath-01.wav",
+    "ai/wl-breath/wl-breath-02.wav",
+    "ai/wl-breath/wl-breath-03.wav",
+    "ai/wl-breath/wl-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/wl-steps": {
+   "family": "unsorted",
+   "says": "a creaking footstep on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-steps/wl-steps-01.wav",
+    "ai/wl-steps/wl-steps-02.wav",
+    "ai/wl-steps/wl-steps-03.wav",
+    "ai/wl-steps/wl-steps-04.wav",
+    "ai/wl-steps/wl-steps-05.wav",
+    "ai/wl-steps/wl-steps-06.wav",
+    "ai/wl-steps/wl-steps-07.wav",
+    "ai/wl-steps/wl-steps-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "steps",
+    "wood"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

@@ -6074,6 +6074,1445 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "bus-drone",
+   "kind": "music",
+   "files": [
+    "bus-drone/bus-drone-01.ogg",
+    "bus-drone/bus-drone-02.ogg",
+    "bus-drone/bus-drone-03.ogg",
+    "bus-drone/bus-drone-04.ogg",
+    "bus-drone/bus-drone-05.ogg",
+    "bus-drone/bus-drone-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 73.3,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 7.053,
+   "prompt": [
+    "66 BPM, D minor. Tense orchestral underscore: low strings play a slow creeping motif that moves note to note, soft pizzicato basses, a muffled timpani heartbeat, a clarinet answers Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals.",
+    "66 BPM, D minor. Suspenseful orchestra, cellos and violas in a slow stepping figure, quiet harp plucks, soft timpani pulses, uneasy and alive Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals."
+   ],
+   "seed": [
+    9801,
+    9802,
+    9803,
+    9801,
+    9802,
+    9803
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bus-drone/bus-drone-01.ogg",
+     "seed": 9801,
+     "durationSec": 5.561,
+     "bars": 2,
+     "bpm": 86.3,
+     "beatSpread": 0.077,
+     "steadyBeat": false,
+     "clap": -0.106,
+     "loudnessLUFS": -18.5
+    },
+    {
+     "file": "bus-drone/bus-drone-02.ogg",
+     "seed": 9802,
+     "durationSec": 6.838,
+     "bars": 2,
+     "bpm": 70.2,
+     "beatSpread": 0.105,
+     "steadyBeat": false,
+     "clap": -0.037,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-drone/bus-drone-03.ogg",
+     "seed": 9803,
+     "durationSec": 6.478,
+     "bars": 2,
+     "bpm": 74.1,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": 0.001,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "bus-drone/bus-drone-04.ogg",
+     "seed": 9801,
+     "durationSec": 7.268,
+     "bars": 2,
+     "bpm": 66.0,
+     "beatSpread": 0.064,
+     "steadyBeat": false,
+     "clap": -0.083,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-drone/bus-drone-05.ogg",
+     "seed": 9802,
+     "durationSec": 13.235,
+     "bars": 4,
+     "bpm": 72.5,
+     "beatSpread": 0.081,
+     "steadyBeat": false,
+     "clap": 0.006,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-drone/bus-drone-06.ogg",
+     "seed": 9803,
+     "durationSec": 11.413,
+     "bars": 4,
+     "bpm": 84.1,
+     "beatSpread": 0.069,
+     "steadyBeat": false,
+     "clap": 0.004,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-calm",
+   "kind": "music",
+   "files": [
+    "bus-calm/bus-calm-01.ogg",
+    "bus-calm/bus-calm-02.ogg",
+    "bus-calm/bus-calm-03.ogg",
+    "bus-calm/bus-calm-04.ogg",
+    "bus-calm/bus-calm-05.ogg",
+    "bus-calm/bus-calm-06.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 96.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 96,
+   "loopable": true,
+   "durationSec": 9.991,
+   "prompt": [
+    "96 BPM, G major. A warm 1970s acoustic guitar strumming an easy country tune with soft bass, sunny summer afternoon, carefree, like a car radio No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth.",
+    "96 BPM, G major. Light folk acoustic guitar and gentle harmonica, warm and simple, a happy summer road trip, 1970s No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth."
+   ],
+   "seed": [
+    9711,
+    9712,
+    9713,
+    9711,
+    9712,
+    9713
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bus-calm/bus-calm-01.ogg",
+     "seed": 9711,
+     "durationSec": 9.985,
+     "bars": 4,
+     "bpm": 96.1,
+     "beatSpread": 0.023,
+     "steadyBeat": true,
+     "clap": -0.051,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-calm/bus-calm-02.ogg",
+     "seed": 9712,
+     "durationSec": 9.996,
+     "bars": 4,
+     "bpm": 96.0,
+     "beatSpread": 0.03,
+     "steadyBeat": true,
+     "clap": -0.045,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-calm/bus-calm-03.ogg",
+     "seed": 9713,
+     "durationSec": 9.996,
+     "bars": 4,
+     "bpm": 96.0,
+     "beatSpread": 0.022,
+     "steadyBeat": true,
+     "clap": -0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-calm/bus-calm-04.ogg",
+     "seed": 9711,
+     "durationSec": 9.973,
+     "bars": 4,
+     "bpm": 96.3,
+     "beatSpread": 0.022,
+     "steadyBeat": true,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-calm/bus-calm-05.ogg",
+     "seed": 9712,
+     "durationSec": 9.996,
+     "bars": 4,
+     "bpm": 96.0,
+     "beatSpread": 0.019,
+     "steadyBeat": true,
+     "clap": -0.034,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-calm/bus-calm-06.ogg",
+     "seed": 9713,
+     "durationSec": 4.992,
+     "bars": 2,
+     "bpm": 96.1,
+     "beatSpread": 0.039,
+     "steadyBeat": true,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-build",
+   "kind": "music",
+   "files": [
+    "bus-build/bus-build-01.ogg",
+    "bus-build/bus-build-02.ogg",
+    "bus-build/bus-build-03.ogg",
+    "bus-build/bus-build-04.ogg",
+    "bus-build/bus-build-05.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 91.9,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 92,
+   "loopable": true,
+   "durationSec": 5.178,
+   "prompt": [
+    "92 BPM, D minor. A muted cello pattern of short repeated notes that climbs steadily, violas join, rising urgency, no drums at first then soft timpani No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth.",
+    "92 BPM, D minor. Muted staccato cellos repeating and climbing bar by bar, a tight rising suspense cue No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth."
+   ],
+   "seed": [
+    9731,
+    9733,
+    9731,
+    9732,
+    9733
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bus-build/bus-build-01.ogg",
+     "seed": 9731,
+     "durationSec": 5.132,
+     "bars": 2,
+     "bpm": 93.5,
+     "beatSpread": 0.015,
+     "steadyBeat": true,
+     "clap": 0.01,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-build/bus-build-02.ogg",
+     "seed": 9733,
+     "durationSec": 5.178,
+     "bars": 2,
+     "bpm": 92.7,
+     "beatSpread": 0.034,
+     "steadyBeat": true,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-build/bus-build-03.ogg",
+     "seed": 9731,
+     "durationSec": 5.271,
+     "bars": 2,
+     "bpm": 91.1,
+     "beatSpread": 0.021,
+     "steadyBeat": true,
+     "clap": -0.013,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-build/bus-build-04.ogg",
+     "seed": 9732,
+     "durationSec": 5.224,
+     "bars": 2,
+     "bpm": 91.9,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": 0.006,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-build/bus-build-05.ogg",
+     "seed": 9733,
+     "durationSec": 2.694,
+     "bars": 1,
+     "bpm": 89.1,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": 0.006,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-release",
+   "kind": "music",
+   "files": [
+    "bus-release/bus-release-01.ogg",
+    "bus-release/bus-release-02.ogg",
+    "bus-release/bus-release-03.ogg",
+    "bus-release/bus-release-04.ogg",
+    "bus-release/bus-release-05.ogg",
+    "bus-release/bus-release-06.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 80.9,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 70,
+   "loopable": false,
+   "durationSec": 11.871,
+   "prompt": [
+    "70 BPM, D major. Warm full strings swell into a bright major chord, relief and sunlight, slow and emotional, french horn joins softly No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth.",
+    "70 BPM, D major. A tender relieved string orchestra melody, warm and open like dawn after a long night, gentle No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth."
+   ],
+   "seed": [
+    9741,
+    9742,
+    9743,
+    9741,
+    9742,
+    9743
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bus-release/bus-release-01.ogg",
+     "seed": 9741,
+     "durationSec": 11.796,
+     "bars": 4,
+     "bpm": 81.4,
+     "beatSpread": 0.085,
+     "steadyBeat": false,
+     "clap": -0.001,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-release/bus-release-02.ogg",
+     "seed": 9742,
+     "durationSec": 11.54,
+     "bars": 4,
+     "bpm": 83.2,
+     "beatSpread": 0.085,
+     "steadyBeat": false,
+     "clap": 0.005,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-release/bus-release-03.ogg",
+     "seed": 9743,
+     "durationSec": 11.947,
+     "bars": 4,
+     "bpm": 80.4,
+     "beatSpread": 0.088,
+     "steadyBeat": false,
+     "clap": -0.008,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-release/bus-release-04.ogg",
+     "seed": 9741,
+     "durationSec": 14.234,
+     "bars": 4,
+     "bpm": 67.4,
+     "beatSpread": 0.069,
+     "steadyBeat": false,
+     "clap": -0.012,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-release/bus-release-05.ogg",
+     "seed": 9742,
+     "durationSec": 11.738,
+     "bars": 4,
+     "bpm": 81.8,
+     "beatSpread": 0.037,
+     "steadyBeat": true,
+     "clap": -0.013,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-release/bus-release-06.ogg",
+     "seed": 9743,
+     "durationSec": 14.78,
+     "bars": 4,
+     "bpm": 65.0,
+     "beatSpread": 0.071,
+     "steadyBeat": false,
+     "clap": -0.046,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-bass",
+   "kind": "music",
+   "files": [
+    "bus-bass/bus-bass-01.ogg",
+    "bus-bass/bus-bass-02.ogg",
+    "bus-bass/bus-bass-03.ogg",
+    "bus-bass/bus-bass-04.ogg",
+    "bus-bass/bus-bass-05.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 72.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 6.687,
+   "prompt": [
+    "72 BPM, D minor. A dark orchestral journey cue: low strings in a steady walking pulse, muted horns with a short ominous phrase, soft timpani, moving forward Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals.",
+    "72 BPM, D minor. Ominous orchestra, pizzicato double basses walking, low bassoons and muted brass, a slow march into darkness Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals."
+   ],
+   "seed": [
+    9862,
+    9863,
+    9861,
+    9862,
+    9863
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bus-bass/bus-bass-01.ogg",
+     "seed": 9862,
+     "durationSec": 6.687,
+     "bars": 2,
+     "bpm": 71.8,
+     "beatSpread": 0.0,
+     "steadyBeat": true,
+     "clap": -0.041,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-bass/bus-bass-02.ogg",
+     "seed": 9863,
+     "durationSec": 9.66,
+     "bars": 4,
+     "bpm": 99.4,
+     "beatSpread": 0.0,
+     "steadyBeat": true,
+     "clap": -0.042,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-bass/bus-bass-03.ogg",
+     "seed": 9861,
+     "durationSec": 13.142,
+     "bars": 4,
+     "bpm": 73.0,
+     "beatSpread": 0.098,
+     "steadyBeat": false,
+     "clap": -0.051,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-bass/bus-bass-04.ogg",
+     "seed": 9862,
+     "durationSec": 6.676,
+     "bars": 2,
+     "bpm": 71.9,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-bass/bus-bass-05.ogg",
+     "seed": 9863,
+     "durationSec": 6.664,
+     "bars": 2,
+     "bpm": 72.0,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": -0.063,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-harmonic",
+   "kind": "music",
+   "files": [
+    "bus-harmonic/bus-harmonic-01.ogg",
+    "bus-harmonic/bus-harmonic-02.ogg",
+    "bus-harmonic/bus-harmonic-03.ogg",
+    "bus-harmonic/bus-harmonic-04.ogg",
+    "bus-harmonic/bus-harmonic-05.ogg",
+    "bus-harmonic/bus-harmonic-06.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 67.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 13.125,
+   "prompt": [
+    "60 BPM, A minor. Fragile orchestral suspense: violins play soft tremolo that rises in small steps, a solo flute line above, quiet harp, holding its breath Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals.",
+    "60 BPM, A minor. Delicate uncertain orchestra, high strings tremolo moving slowly upward, a lonely oboe, very quiet Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals."
+   ],
+   "seed": [
+    9871,
+    9872,
+    9873,
+    9871,
+    9872,
+    9873
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bus-harmonic/bus-harmonic-01.ogg",
+     "seed": 9871,
+     "durationSec": 7.488,
+     "bars": 2,
+     "bpm": 64.1,
+     "beatSpread": 0.066,
+     "steadyBeat": false,
+     "clap": -0.012,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-harmonic/bus-harmonic-02.ogg",
+     "seed": 9872,
+     "durationSec": 14.872,
+     "bars": 4,
+     "bpm": 64.5,
+     "beatSpread": 0.078,
+     "steadyBeat": false,
+     "clap": -0.035,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-harmonic/bus-harmonic-03.ogg",
+     "seed": 9873,
+     "durationSec": 11.831,
+     "bars": 4,
+     "bpm": 81.1,
+     "beatSpread": 0.103,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-harmonic/bus-harmonic-04.ogg",
+     "seed": 9871,
+     "durationSec": 14.431,
+     "bars": 4,
+     "bpm": 66.5,
+     "beatSpread": 0.081,
+     "steadyBeat": false,
+     "clap": -0.01,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-harmonic/bus-harmonic-05.ogg",
+     "seed": 9872,
+     "durationSec": 14.245,
+     "bars": 4,
+     "bpm": 67.4,
+     "beatSpread": 0.061,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bus-harmonic/bus-harmonic-06.ogg",
+     "seed": 9873,
+     "durationSec": 12.005,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.036,
+     "steadyBeat": true,
+     "clap": -0.009,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-hit",
+   "kind": "music",
+   "files": [
+    "wl-hit/wl-hit-01.ogg",
+    "wl-hit/wl-hit-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A sudden dark orchestral hit: low strings and a timpani strike together, then a short shuddering decay of tremolo strings. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A loud ominous orchestra stab, cellos, basses, low brass and timpani, one shock, then strings fading. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9401,
+    9401
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-hit/wl-hit-01.ogg",
+     "seed": 9401,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-hit/wl-hit-02.ogg",
+     "seed": 9401,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.113,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-dark",
+   "kind": "music",
+   "files": [
+    "wl-dark/wl-dark-01.ogg",
+    "wl-dark/wl-dark-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 63.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 7.639,
+   "prompt": [
+    "60 BPM, D minor. A slow dark orchestral phrase: low strings play a falling minor melody, a muted French horn answers, soft timpani roll underneath, moving and ominous. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Cellos and violas play a slow sinister melody that moves step by step downward, a muted horn line, quiet and dark. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9411,
+    9411
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-dark/wl-dark-01.ogg",
+     "seed": 9411,
+     "durationSec": 7.279,
+     "bars": 2,
+     "bpm": 65.9,
+     "beatSpread": 0.111,
+     "steadyBeat": false,
+     "clap": -0.168,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-dark/wl-dark-02.ogg",
+     "seed": 9411,
+     "durationSec": 7.999,
+     "bars": 2,
+     "bpm": 60.0,
+     "beatSpread": 0.003,
+     "steadyBeat": true,
+     "clap": -0.242,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-warm",
+   "kind": "music",
+   "files": [
+    "wl-warm/wl-warm-01.ogg",
+    "wl-warm/wl-warm-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 72.5,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": true,
+   "durationSec": 4.975,
+   "prompt": [
+    "72 BPM, G major. A gentle warm felt piano and soft fingerpicked acoustic guitar, a simple quiet family morning, tender and a little sad, sparse. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM. Soft solo piano with a warm acoustic guitar, a small kitchen in the morning, gentle, hopeful, a touch of grief. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9421,
+    9421
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-warm/wl-warm-01.ogg",
+     "seed": 9421,
+     "durationSec": 6.664,
+     "bars": 2,
+     "bpm": 72.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.186,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-warm/wl-warm-02.ogg",
+     "seed": 9421,
+     "durationSec": 3.286,
+     "bars": 1,
+     "bpm": 73.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.093,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-creep",
+   "kind": "music",
+   "files": [
+    "wl-creep/wl-creep-01.ogg",
+    "wl-creep/wl-creep-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": true,
+   "durationSec": 9.009,
+   "prompt": [
+    "80 BPM, D minor. Creeping pizzicato strings and a low clarinet, sneaky uneasy steps, something is not right in the house, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "80 BPM. Plucked cellos and basses tiptoeing in a minor key, a bassoon line creeping, uneasy and curious. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9431,
+    9431
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-creep/wl-creep-01.ogg",
+     "seed": 9431,
+     "durationSec": 6.002,
+     "bars": 2,
+     "bpm": 80.0,
+     "beatSpread": 0.015,
+     "steadyBeat": true,
+     "clap": -0.29,
+     "loudnessLUFS": -16.9
+    },
+    {
+     "file": "wl-creep/wl-creep-02.ogg",
+     "seed": 9431,
+     "durationSec": 12.016,
+     "bars": 4,
+     "bpm": 79.9,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": 0.032,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-pulse",
+   "kind": "music",
+   "files": [
+    "wl-pulse/wl-pulse-01.ogg",
+    "wl-pulse/wl-pulse-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 67.5,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 7.117,
+   "prompt": [
+    "66 BPM. A soft timpani heartbeat pulse under trembling tremolo violins, a slow minor melody in the violas rising, dread building at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "66 BPM. Quiet regular timpani beats like a heart, violins shimmering in tremolo, a dark rising string line. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9441,
+    9441
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-pulse/wl-pulse-01.ogg",
+     "seed": 9441,
+     "durationSec": 6.861,
+     "bars": 2,
+     "bpm": 70.0,
+     "beatSpread": 0.089,
+     "steadyBeat": false,
+     "clap": -0.092,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-pulse/wl-pulse-02.ogg",
+     "seed": 9441,
+     "durationSec": 7.372,
+     "bars": 2,
+     "bpm": 65.1,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": -0.084,
+     "loudnessLUFS": -16.5
+    }
+   ]
+  },
+  {
+   "id": "wl-sad",
+   "kind": "music",
+   "files": [
+    "wl-sad/wl-sad-01.ogg",
+    "wl-sad/wl-sad-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 67.3,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 7.215,
+   "prompt": [
+    "60 BPM, A minor. A tender sad solo violin melody with soft piano chords, grief, two little girls missing their mother, gentle and warm. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A slow sorrowful solo cello and piano, loving and sad, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9451,
+    9451
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-sad/wl-sad-01.ogg",
+     "seed": 9451,
+     "durationSec": 8.011,
+     "bars": 2,
+     "bpm": 59.9,
+     "beatSpread": 0.013,
+     "steadyBeat": true,
+     "clap": -0.26,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "wl-sad/wl-sad-02.ogg",
+     "seed": 9451,
+     "durationSec": 6.42,
+     "bars": 2,
+     "bpm": 74.8,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": -0.005,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-sting",
+   "kind": "music",
+   "files": [
+    "wl-sting/wl-sting-01.ogg",
+    "wl-sting/wl-sting-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A violent orchestral shock: screeching high strings, a brass blast and a deep timpani hit all at once, then a short shuddering decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A sudden horror orchestra stab, full brass and strings fortissimo with a bass drum hit, one terrifying moment. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9461,
+    9461
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-sting/wl-sting-01.ogg",
+     "seed": 9461,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.21,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-sting/wl-sting-02.ogg",
+     "seed": 9461,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.257,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-chase",
+   "kind": "music",
+   "files": [
+    "wl-chase/wl-chase-01.ogg",
+    "wl-chase/wl-chase-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 142.9,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 132,
+   "loopable": true,
+   "durationSec": 6.757,
+   "prompt": [
+    "132 BPM, D minor. Pounding driving strings, fast repeated cello and bass notes, timpani hits on the beat, horns shouting, a frantic escape. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "132 BPM. A racing orchestral chase, violins in fast ostinato, low brass accents, pounding timpani, urgent and terrifying. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9471,
+    9471
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-chase/wl-chase-01.ogg",
+     "seed": 9471,
+     "durationSec": 6.235,
+     "bars": 4,
+     "bpm": 154.0,
+     "beatSpread": 0.059,
+     "steadyBeat": true,
+     "clap": -0.166,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-chase/wl-chase-02.ogg",
+     "seed": 9471,
+     "durationSec": 7.279,
+     "bars": 4,
+     "bpm": 131.9,
+     "beatSpread": 0.027,
+     "steadyBeat": true,
+     "clap": 0.139,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-ticks",
+   "kind": "music",
+   "files": [
+    "wl-ticks/wl-ticks-01.ogg",
+    "wl-ticks/wl-ticks-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 70.4,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 84,
+   "loopable": true,
+   "durationSec": 7.082,
+   "prompt": [
+    "84 BPM. A ticking pulse of dry pizzicato strings and a soft snare roll, a careful search through a dark house, tense and sparse. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "84 BPM. Plucked low strings ticking like a clock, a quiet woodblock, searching, suspense. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9481,
+    9481
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-ticks/wl-ticks-01.ogg",
+     "seed": 9481,
+     "durationSec": 5.712,
+     "bars": 2,
+     "bpm": 84.0,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": -0.082,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-ticks/wl-ticks-02.ogg",
+     "seed": 9481,
+     "durationSec": 8.452,
+     "bars": 2,
+     "bpm": 56.8,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": -0.065,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-relief",
+   "kind": "music",
+   "files": [
+    "wl-relief/wl-relief-01.ogg",
+    "wl-relief/wl-relief-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A soft warm major chord on strings and horn, a brief gentle relief that fades away, hopeful for a moment. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A short tender major chord from warm strings, a breath of relief, then a slow fade. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9491,
+    9491
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-relief/wl-relief-01.ogg",
+     "seed": 9491,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.134,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-relief/wl-relief-02.ogg",
+     "seed": 9491,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.112,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-minor",
+   "kind": "music",
+   "files": [
+    "wl-minor/wl-minor-01.ogg",
+    "wl-minor/wl-minor-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 66.2,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 8.911,
+   "prompt": [
+    "56 BPM, E minor. Low strings creep back in with a slow minor melody, a solo oboe above, cold and menacing, getting closer. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "56 BPM. A slow menacing melody on cellos and violas, a lonely clarinet line, something is still here. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9701,
+    9701
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-minor/wl-minor-01.ogg",
+     "seed": 9701,
+     "durationSec": 14.095,
+     "bars": 4,
+     "bpm": 68.1,
+     "beatSpread": 0.058,
+     "steadyBeat": true,
+     "clap": -0.236,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-minor/wl-minor-02.ogg",
+     "seed": 9701,
+     "durationSec": 3.727,
+     "bars": 1,
+     "bpm": 64.4,
+     "beatSpread": 0.132,
+     "steadyBeat": false,
+     "clap": -0.038,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-stabs",
+   "kind": "music",
+   "files": [
+    "wl-stabs/wl-stabs-01.ogg",
+    "wl-stabs/wl-stabs-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 10.8,
+   "prompt": [
+    "100 BPM. Short sharp orchestral stabs, strings and brass hitting together, getting closer and louder, then one big hit with timpani. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "100 BPM. Accented orchestra hits building in a crescendo, staccato brass and strings, ending on a crash. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9711,
+    9711
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-stabs/wl-stabs-01.ogg",
+     "seed": 9711,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-stabs/wl-stabs-02.ogg",
+     "seed": 9711,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.049,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-figure",
+   "kind": "music",
+   "files": [
+    "wl-figure/wl-figure-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 78.8,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 70,
+   "loopable": true,
+   "durationSec": 6.095,
+   "prompt": [
+    "70 BPM, D minor. A dark orchestral figure: pizzicato double basses walking downward, a bassoon and a muted horn, sinister and calm. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "70 BPM. Plucked basses and low clarinet in a creepy minor waltz-like figure, quiet and dark. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9721
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-figure/wl-figure-01.ogg",
+     "seed": 9721,
+     "durationSec": 6.095,
+     "bars": 2,
+     "bpm": 78.8,
+     "beatSpread": 0.012,
+     "steadyBeat": true,
+     "clap": 0.044,
+     "loudnessLUFS": -16.2
+    }
+   ]
+  },
+  {
+   "id": "wl-cold",
+   "kind": "music",
+   "files": [
+    "wl-cold/wl-cold-01.ogg",
+    "wl-cold/wl-cold-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "60 BPM. A cold sparse piano playing a few low notes far apart, a thin violin line, empty and bleak. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. Sparse low piano notes and a quiet solo viola, cold and grey, lonely. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9731,
+    9731
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-cold/wl-cold-01.ogg",
+     "seed": 9731,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.148,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-cold/wl-cold-02.ogg",
+     "seed": 9731,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.073,
+     "loudnessLUFS": -19.2
+    }
+   ]
+  },
+  {
+   "id": "wl-note",
+   "kind": "music",
+   "files": [
+    "wl-note/wl-note-01.ogg",
+    "wl-note/wl-note-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "One single low orchestral note on cellos and basses with a soft timpani stroke, ominous, then silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A single deep string note with a timpani touch, dark, then nothing. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9741,
+    9741
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-note/wl-note-01.ogg",
+     "seed": 9741,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.02,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-note/wl-note-02.ogg",
+     "seed": 9741,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.059,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "wl-swell",
+   "kind": "music",
+   "files": [
+    "wl-swell/wl-swell-01.ogg",
+    "wl-swell/wl-swell-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 64.9,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 11.366,
+   "prompt": [
+    "60 BPM, D minor. A slow orchestral crescendo: strings climb a minor melody higher and higher, horns join, a timpani roll grows, dread rising with no release. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A dark rising orchestral swell, violins ascending in a minor scale, brass and timpani growing louder. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9751,
+    9751
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "wl-swell/wl-swell-01.ogg",
+     "seed": 9751,
+     "durationSec": 6.954,
+     "bars": 2,
+     "bpm": 69.0,
+     "beatSpread": 0.04,
+     "steadyBeat": true,
+     "clap": -0.194,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "wl-swell/wl-swell-02.ogg",
+     "seed": 9751,
+     "durationSec": 15.778,
+     "bars": 4,
+     "bpm": 60.8,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": 0.024,
+     "loudnessLUFS": -18.2
+    }
+   ]
   }
  ]
 }
