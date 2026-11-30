@@ -8255,6 +8255,546 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "yo-open",
+   "kind": "music",
+   "files": [
+    "yo-open/yo-open-01.ogg",
+    "yo-open/yo-open-02.ogg",
+    "yo-open/yo-open-03.ogg",
+    "yo-open/yo-open-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 75.0,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 84,
+   "loopable": false,
+   "durationSec": 9.364,
+   "prompt": [
+    "Recorded orchestral horror underscore, 84 BPM, A minor, tremolo violins with a slow falling minor melody, breathy shakuhachi phrase, soft taiko and timpani pulses, moving, acoustic, no synth, no drone.",
+    "Japanese folk horror film score, shakuhachi melody over tremolo strings and pizzicato cellos, soft timpani hits, snowstorm night, 84 BPM, A minor, acoustic orchestra, no electronic sounds."
+   ],
+   "seed": [
+    7201,
+    7202,
+    7201,
+    7202
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-open/yo-open-01.ogg",
+     "seed": 7201,
+     "durationSec": 7.291,
+     "bars": 2,
+     "bpm": 65.8,
+     "beatSpread": 0.066,
+     "steadyBeat": false,
+     "clap": -0.093,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "yo-open/yo-open-02.ogg",
+     "seed": 7202,
+     "durationSec": 2.125,
+     "bars": 1,
+     "bpm": 113.0,
+     "beatSpread": 0.094,
+     "steadyBeat": false,
+     "clap": -0.004,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "yo-open/yo-open-03.ogg",
+     "seed": 7201,
+     "durationSec": 14.547,
+     "bars": 4,
+     "bpm": 66.0,
+     "beatSpread": 0.058,
+     "steadyBeat": true,
+     "clap": -0.092,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-open/yo-open-04.ogg",
+     "seed": 7202,
+     "durationSec": 11.436,
+     "bars": 4,
+     "bpm": 83.9,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": -0.096,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "yo-morning",
+   "kind": "music",
+   "files": [
+    "yo-morning/yo-morning-01.ogg",
+    "yo-morning/yo-morning-02.ogg",
+    "yo-morning/yo-morning-03.ogg"
+   ],
+   "tags": [
+    "sad"
+   ],
+   "mood": "sad",
+   "bpm": 65.3,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.315,
+   "prompt": [
+    "Acoustic film underscore, 60 BPM, D minor, solo shakuhachi slow mournful phrase over soft low cellos, cold grey dawn, grave, moving melody, no synth.",
+    "Solo bamboo flute plays a slow sad melody with soft string chords, frozen morning, grief, acoustic orchestra, 60 BPM, D minor."
+   ],
+   "seed": [
+    7211,
+    7211,
+    7212
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-morning/yo-morning-01.ogg",
+     "seed": 7211,
+     "durationSec": 10.902,
+     "bars": 2,
+     "bpm": 44.0,
+     "beatSpread": 0.095,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-morning/yo-morning-02.ogg",
+     "seed": 7211,
+     "durationSec": 14.71,
+     "bars": 4,
+     "bpm": 65.3,
+     "beatSpread": 0.075,
+     "steadyBeat": false,
+     "clap": 0.284,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-morning/yo-morning-03.ogg",
+     "seed": 7212,
+     "durationSec": 14.315,
+     "bars": 4,
+     "bpm": 67.1,
+     "beatSpread": 0.058,
+     "steadyBeat": true,
+     "clap": 0.222,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "yo-calm",
+   "kind": "music",
+   "files": [
+    "yo-calm/yo-calm-01.ogg",
+    "yo-calm/yo-calm-02.ogg",
+    "yo-calm/yo-calm-03.ogg",
+    "yo-calm/yo-calm-04.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 72.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": true,
+   "durationSec": 11.621,
+   "prompt": [
+    "Acoustic film underscore, 72 BPM, D major, warm koto lullaby melody with soft strings and harp, gentle and tender, spring village, moving melody.",
+    "Gentle Japanese koto melody with light pizzicato and warm violas, a happy family theme, tender, acoustic orchestra, 72 BPM, D major."
+   ],
+   "seed": [
+    7221,
+    7222,
+    7221,
+    7222
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-calm/yo-calm-01.ogg",
+     "seed": 7221,
+     "durationSec": 13.328,
+     "bars": 4,
+     "bpm": 72.0,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-calm/yo-calm-02.ogg",
+     "seed": 7222,
+     "durationSec": 10.008,
+     "bars": 2,
+     "bpm": 48.0,
+     "beatSpread": 0.004,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-calm/yo-calm-03.ogg",
+     "seed": 7221,
+     "durationSec": 13.235,
+     "bars": 4,
+     "bpm": 72.5,
+     "beatSpread": 0.032,
+     "steadyBeat": true,
+     "clap": 0.065,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-calm/yo-calm-04.ogg",
+     "seed": 7222,
+     "durationSec": 6.664,
+     "bars": 2,
+     "bpm": 72.0,
+     "beatSpread": 0.029,
+     "steadyBeat": true,
+     "clap": 0.064,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "yo-uneasy",
+   "kind": "music",
+   "files": [
+    "yo-uneasy/yo-uneasy-01.ogg",
+    "yo-uneasy/yo-uneasy-02.ogg",
+    "yo-uneasy/yo-uneasy-03.ogg",
+    "yo-uneasy/yo-uneasy-04.ogg"
+   ],
+   "tags": [
+    "suspense"
+   ],
+   "mood": "suspense",
+   "bpm": 69.5,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 76,
+   "loopable": false,
+   "durationSec": 10.71,
+   "prompt": [
+    "Acoustic film underscore, 76 BPM, D minor, the koto lullaby turned minor, slow pizzicato strings creeping, a single shakuhachi bend, uneasy, moving, no synth, no drone.",
+    "A sweet koto melody slowly going wrong in a minor key, creeping pizzicato cellos, soft col legno taps, uneasy mystery, acoustic orchestra, 76 BPM."
+   ],
+   "seed": [
+    7231,
+    7232,
+    7231,
+    7232
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-uneasy/yo-uneasy-01.ogg",
+     "seed": 7231,
+     "durationSec": 8.789,
+     "bars": 2,
+     "bpm": 54.6,
+     "beatSpread": 0.09,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-uneasy/yo-uneasy-02.ogg",
+     "seed": 7232,
+     "durationSec": 7.616,
+     "bars": 2,
+     "bpm": 63.0,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-uneasy/yo-uneasy-03.ogg",
+     "seed": 7231,
+     "durationSec": 12.632,
+     "bars": 4,
+     "bpm": 76.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": 0.087,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-uneasy/yo-uneasy-04.ogg",
+     "seed": 7232,
+     "durationSec": 12.632,
+     "bars": 4,
+     "bpm": 76.0,
+     "beatSpread": 0.013,
+     "steadyBeat": true,
+     "clap": 0.037,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "yo-lamp",
+   "kind": "music",
+   "files": [
+    "yo-lamp/yo-lamp-01.ogg",
+    "yo-lamp/yo-lamp-02.ogg",
+    "yo-lamp/yo-lamp-03.ogg",
+    "yo-lamp/yo-lamp-04.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 66.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 13.311,
+   "prompt": [
+    "Acoustic film underscore, 66 BPM, F major, very sparse koto notes and a soft solo violin, warm lamplight at night, intimate, fragile, long rests.",
+    "Quiet intimate koto and harp notes with a soft violin line, a family asleep, warm but fragile, sparse, acoustic, 66 BPM, F major."
+   ],
+   "seed": [
+    7241,
+    7242,
+    7241,
+    7242
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-lamp/yo-lamp-01.ogg",
+     "seed": 7241,
+     "durationSec": 12.086,
+     "bars": 4,
+     "bpm": 79.4,
+     "beatSpread": 0.07,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "yo-lamp/yo-lamp-02.ogg",
+     "seed": 7242,
+     "durationSec": 7.279,
+     "bars": 2,
+     "bpm": 65.9,
+     "beatSpread": 0.024,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-lamp/yo-lamp-03.ogg",
+     "seed": 7241,
+     "durationSec": 14.536,
+     "bars": 4,
+     "bpm": 66.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": 0.032,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-lamp/yo-lamp-04.ogg",
+     "seed": 7242,
+     "durationSec": 14.547,
+     "bars": 4,
+     "bpm": 66.0,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": 0.023,
+     "loudnessLUFS": -17.3
+    }
+   ]
+  },
+  {
+   "id": "yo-turn",
+   "kind": "music",
+   "files": [
+    "yo-turn/yo-turn-01.ogg",
+    "yo-turn/yo-turn-02.ogg",
+    "yo-turn/yo-turn-03.ogg",
+    "yo-turn/yo-turn-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.1,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": true,
+   "durationSec": 6.002,
+   "prompt": [
+    "Full orchestral horror cue, 100 BPM, A minor, rising tremolo violins, brass stabs, timpani and taiko rolls, shrieking shakuhachi, frantic moving melody, acoustic orchestra, no synth.",
+    "Terrifying Japanese horror film score, big taiko drums, aggressive string ostinato, low brass swells, shakuhachi screams, rising tension, 100 BPM, A minor, acoustic orchestra."
+   ],
+   "seed": [
+    7251,
+    7252,
+    7251,
+    7252
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-turn/yo-turn-01.ogg",
+     "seed": 7251,
+     "durationSec": 7.21,
+     "bars": 4,
+     "bpm": 133.2,
+     "beatSpread": 0.037,
+     "steadyBeat": true,
+     "clap": -0.063,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-turn/yo-turn-02.ogg",
+     "seed": 7252,
+     "durationSec": 12.086,
+     "bars": 4,
+     "bpm": 79.4,
+     "beatSpread": 0.056,
+     "steadyBeat": true,
+     "clap": -0.054,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-turn/yo-turn-03.ogg",
+     "seed": 7251,
+     "durationSec": 4.795,
+     "bars": 2,
+     "bpm": 100.1,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": -0.084,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-turn/yo-turn-04.ogg",
+     "seed": 7252,
+     "durationSec": 4.795,
+     "bars": 2,
+     "bpm": 100.1,
+     "beatSpread": 0.02,
+     "steadyBeat": true,
+     "clap": -0.107,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "yo-end",
+   "kind": "music",
+   "files": [
+    "yo-end/yo-end-01.ogg",
+    "yo-end/yo-end-02.ogg",
+    "yo-end/yo-end-03.ogg",
+    "yo-end/yo-end-04.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 55.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 9.7,
+   "prompt": [
+    "Acoustic film underscore, 60 BPM, A minor, slow haunting shakuhachi melody over harp and soft high strings, snowy night, chilling, moving melody, no drone.",
+    "Haunting solo bamboo flute melody with harp arpeggios and quiet high violins, cold and beautiful, snowfall at night, acoustic orchestra, 60 BPM, A minor."
+   ],
+   "seed": [
+    7261,
+    7262,
+    7261,
+    7262
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "yo-end/yo-end-01.ogg",
+     "seed": 7261,
+     "durationSec": 8.707,
+     "bars": 2,
+     "bpm": 55.1,
+     "beatSpread": 0.024,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-end/yo-end-02.ogg",
+     "seed": 7262,
+     "durationSec": 8.731,
+     "bars": 2,
+     "bpm": 55.0,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-end/yo-end-03.ogg",
+     "seed": 7261,
+     "durationSec": 14.652,
+     "bars": 4,
+     "bpm": 65.5,
+     "beatSpread": 0.141,
+     "steadyBeat": false,
+     "clap": 0.125,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "yo-end/yo-end-04.ogg",
+     "seed": 7262,
+     "durationSec": 10.67,
+     "bars": 2,
+     "bpm": 45.0,
+     "beatSpread": 0.032,
+     "steadyBeat": true,
+     "clap": 0.167,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
