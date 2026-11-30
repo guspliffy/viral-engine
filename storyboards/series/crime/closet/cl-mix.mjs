@@ -29,7 +29,7 @@ const buzz = w("L09", "buzzes"), eyeT = w("L17", "open", 0, true) - 0.2;       /
 
 // ---- Frame 0 + hook (L01-L02): hit at 0.0 = low string cluster + the fridge hum; 0.4 s (head turn) a thin high violin harmonic sting; L02 low drone holds, a slow cello note falls
 MS("cl-hit", 0, 0.5, 4.5, 1.2);
-SL("ai/fridge-hum", 0, end("L02") + 0.2, 0.2, 0.05, 0.6);
+// 30 Nov: hum dropped (Jonny: "the scary humming is a bit annoying"). SL("ai/fridge-hum", 0, end("L02") + 0.2, 0.2, 0.05, 0.6);
 MS("cl-high", 0.4, 0.34, 3.0, 0.8);
 S("ai/cl-buzz", 0.05, 0.5, 1.4, 0.3);                                         // the phone buzz ...
 S("ai/cl-fusuma", 1.6, 0.4, 2.2, 0.5);                                        // ... then from nowhere a wooden door sliding (unseen)
@@ -72,7 +72,7 @@ S("ai/cl-torch", at("L14") + 0.2, 0.4, 0.6, 0.1); S("ai/cl-torch", at("L14") + 1
 MS("cl-relief", w("L14", "empty"), 0.4, at("L15") - w("L14", "empty") + 0.05, 0.3);
 // ---- Looks up L15: music cuts out, only room tone and the fridge hum far away
 SL("ai/cl-room", at("L15") - 0.05, end("L16") - 0.05, 0.3, 0.1, 0.25);
-SL("ai/fridge-hum", at("L15") - 0.05, end("L16") - 0.05, 0.08, 0.1, 0.25, 1);
+// 30 Nov: hum dropped. SL("ai/fridge-hum", at("L15") - 0.05, end("L16") - 0.05, 0.08, 0.1, 0.25, 1);
 // ---- Shelf L16-L17: one held breath, a barely audible rising harmonic, the fusuma slide; 0.5 s silence before L17
 M("cl-rise", at("L16") + 0.3, end("L16") + 0.05, 0.14, 2.5, 0.1, 1);
 S("ai/cl-breath", at("L17") - 0.3, 0.45, 1.4, 0.3);                           // the ONE breath

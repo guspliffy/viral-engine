@@ -5176,19 +5176,6 @@
     "street"
    ]
   },
-  "ai/cl-room": {
-   "family": "unsorted",
-   "says": "quiet room tone (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-room/cl-room-01.wav"
-   ],
-   "gain": 0.3,
-   "tags": [
-    "room",
-    "tone"
-   ]
-  },
   "ai/cl-breath": {
    "family": "unsorted",
    "says": "one quiet held breath (soundgen label, not yet measured)",
@@ -5200,6 +5187,20 @@
    "gain": 0.5,
    "tags": [
     "breath"
+   ]
+  },
+  "ai/cl-room": {
+   "family": "unsorted",
+   "says": "quiet room tone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-room/cl-room-01.wav",
+    "ai/cl-room/cl-room-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "room",
+    "tone"
    ]
   },
   "ai-package/cardboard-rustle": {
