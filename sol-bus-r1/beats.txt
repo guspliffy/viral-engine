@@ -1,0 +1,21 @@
+0.00-4.35 | shot S1 | N: "Breathe slow. How do you get a busload of kids out of the ground?" | picture: F1: flashlight beam on a seam in the metal ceiling, dirt trickling onto one small upturned face
+4.35-7.44 | shot S2 | N: "Listen. Those little fans are their only air." | picture: fan in the vent pipe, kids' faces turned toward the sound
+7.44-9.44 | shot S3 | N: "And one of them just stumbled." | picture: the fan stutters once; hold on Ed listening (REHOOK 1)
+9.44-16.99 | shot S4 | N: "That afternoon, Ed Ray was driving the kids home from summer school. Windows down. A hot, ordinary day." | picture: CALM 1 (~7 s, felt): sunny bus on a dusty road, kids chatting at open windows, Ed smiling in the mirror. Last second: a van across the road ahead
+16.99-21.45 | shot S5 | N: "Ed hit the brakes. A masked man came to his door. With a gun." | picture: brake; a stocking-mask silhouette steps up to the driver's door, gun held low
+21.45-27.20 | shot S6 | N: "Almost twelve hours in dark vans. A five-year-old held on to fourteen-year-old Mike the whole way." | picture: slits of light; her small hands gripping his (PLANT)
+27.20-30.63 | shot S7 | N: "When the doors opened, he had to pull her hands from his." | picture: the doors open to night; her hands slide from his
+30.63-34.71 | shot S8 | N: "Then a ladder. Down into a truck, buried in the ground." | picture: hole, ladder, kids going down into a beam
+34.71-37.23 | shot S9 | N: "The ladder went up. Then the lid came down." | picture: lid slam; then (sound only) batteries thud, dirt pours over
+37.23-40.30 | shot S10 | N: "Ed and Mike pushed on the hatch. It wouldn't move." | picture: their arms on the cold lid from below
+40.30-45.40 | shot S11 | N: "So Ed told the children to rest." | picture: CALM 2 (~5 s, felt): breathing settles, heads on shoulders, a flashlight on the floor
+45.40-47.87 | shot S12 | N: "Then the fans stopped." | picture: the still blade
+47.87-49.64 | shot S13 | N: "And the roof began to give." | picture: THE TURN: the roof buckles, a post cracks, dust spills onto Ed
+49.64-53.44 | shot S14 | N: "Ed thought the men might still be up there. He grabbed a mattress anyway." | picture: Ed's face lit from below, then he lifts a mattress (the hero acts)
+53.44-56.89 | shot S15 | N: "They stacked mattresses under the sagging roof. The hatch shifted." | picture: the stack under the bowing roof; the lid moves and the batteries crash down past them (threat reaches them)
+56.89-60.20 | shot S16 | N: "Ed boosted Mike up. There was wood above him." | picture: Mike in the narrow wooden box, his fist hits wood
+60.20-61.26 | shot S17 | N: "He kept digging." | picture: splinters, dirt falling on his face
+61.26-65.04 | shot S18 | N: "Then a ray of light. Catching the dust." | picture: SEND MOMENT: a ray of evening light comes down into the opening, the dust glowing in it, held for a breath
+65.04-67.42 | shot S19 | N: "He checked for the men. Nothing." | picture: Mike's eyes at ground level, the empty evening quarry
+67.42-69.43 | shot S20 | N: "Then he reached back down." | picture: he reaches into the hole
+69.43-71.52 | shot S21 | N: "All twenty-seven made it out." | picture: LAST SHOT (PAYOFF): Mike catches a small hand and pulls a child up into the light
