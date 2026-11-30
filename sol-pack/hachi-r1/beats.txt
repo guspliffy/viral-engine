@@ -1,0 +1,31 @@
+0.00-3.28 | shot 1 | N: "Don't look up when you hear 'po po po' tonight." | picture: FRAME 0: grandma's hand over Kenta's eyes, the hat gliding above the hedge; held, no cut
+3.28-6.95 | shot 2 | N: "In Japan, they call her Hachishakusama. Whoever she likes... is gone in days." | picture: L02: the hat close above the hedge (the name), then the fingers on the leaves (gone in days)
+6.95-9.73 | shot 2b | N: "In Japan, they call her Hachishakusama. Whoever she likes... is gone in days." | picture: -
+9.73-14.14 | shot 3 | N: "Kenta's first day at Grandpa's farm was hot, slow and boring. Then he heard it." | picture: CALM 1 (director change 29 Nov: NO paddies opener): the lane, Kenta big in the frame, bored, swinging his net; the hat is already there, small, gliding along the hedge top behind him (the viewer sees it before he does); the lane stays warm and bright
+14.14-15.80 | shot 3c | N: "Kenta's first day at Grandpa's farm was hot, slow and boring. Then he heard it." | picture: -
+15.80-19.10 | shot 4 | N: "A white hat, gliding along the top of the hedge. And the hedge was taller than Grandpa." | picture: L04: the hat appears (wide, Grandpa far for scale, Kenta looks up), then the hat close
+19.10-21.30 | shot 4b | N: "A white hat, gliding along the top of the hedge. And the hedge was taller than Grandpa." | picture: -
+21.30-24.53 | shot 5 | N: "When he told Grandpa, the old man's tea hit the floor." | picture: L05: the cup falls and breaks on "floor" (no music)
+24.53-27.80 | shot 6 | P: "She saw you. She'll come tonight." | picture: L06: Grandpa, pale
+27.80-31.50 | shot 7 | N: "So Grandpa salted every corner of the upstairs room." | picture: L07: the room at dusk, the salt cones, the charms on the window
+31.50-35.83 | shot 8 | P: "Don't open this door till morning. Whoever calls you. Even if it's me." | picture: L08: Grandpa in the doorway, stern; push in on his face
+35.83-39.79 | shot 9 | N: "His bad knee creaked on every step down." | picture: L09: the stairs; the creak gap follows the line (two creaks, a clean gap)
+39.79-42.47 | shot 10 | N: "His bad knee creaked on every step down." | picture: CALM 2: Kenta awake on the futon, the lantern flickers, moonlight; no voice
+42.47-48.25 | shot 11 | N: "Midnight. Something tapped the window." | picture: L10: the tap, the charms tremble, a hand-shadow on the paper
+48.25-52.00 | shot 12 | N: "Then Grandpa's voice. Right outside the door." | picture: L11: the paper door and the hallway light; a shadow arrives
+52.00-55.48 | shot 13 | F: "Kenta? It's over. You can come out now." | picture: L12: the fake voice; the shadow's bend is already there (the viewer sees it before Kenta does)
+55.48-59.88 | shot 14 | N: "Kenta almost stood up. But no knee had creaked on the stairs." | picture: L13: Kenta lit from the door, her shadow slides over his face
+59.88-62.90 | shot 15 | N: "And the shadow on the door... had to bend to fit." | picture: THE MOMENT: all sound cut from "bend"; the shadow bends, then Kenta holds his breath (hand over his mouth)
+62.90-64.25 | shot 15b | N: "And the shadow on the door... had to bend to fit." | picture: -
+64.25-68.00 | shot 16 | N: "So he poured the salt along the door. And watched it turn black." | picture: L15: the salt line pours and blackens from the door side, her toes' shadow in the gap
+68.00-72.13 | shot 17 | N: "At seven, the real Grandpa came. Every bowl was black." | picture: CALM 3: dawn; the hold before the line, Grandpa in the open door, every bowl black
+72.13-73.73 | shot 17b | N: "At seven, the real Grandpa came. Every bowl was black." | picture: -
+73.73-76.73 | shot 18 | P: "Eyes down. Whatever you hear." | picture: L17: the van; the engine starts under the line
+76.73-80.50 | shot 19 | N: "His uncles packed in around him, so she couldn't tell which one he was." | picture: L18: the uncles packed around him
+80.50-86.62 | shot 20 | N: "Then something kept pace beside the van." | picture: L19: the window, the landscape scrolls; at "something" the white dress walks beside the van, the long hand on the glass
+86.62-88.62 | shot 21 | F: "Kenta. Look at me." | picture: L20: the hand presses; push in (the score is killed 0.5 s before the line)
+88.62-90.63 | shot 22 | N: "But Grandpa was sitting right next to him. So Kenta kept his eyes shut." | picture: L21: Grandpa's real hand on Kenta's; Kenta keeps his eyes shut
+90.63-93.09 | shot 22b | N: "But Grandpa was sitting right next to him. So Kenta kept his eyes shut." | picture: -
+93.09-97.14 | shot 23 | N: "They passed the stone statue at the village edge. And the sound stopped." | picture: L22: the van drives past the Jizo; the sound stops as it passes
+97.14-101.04 | shot 24 | N: "Kenta never went back. But she still knows his grandpa's voice." | picture: L23: dusk, a tiny white figure at the far edge of the fields, still
+101.04-106.06 | shot 25 | N: "So if Grandpa calls you tonight... check his shadow first." | picture: L24: YOUR door; the tall shadow bends under the frame; push in only; the hard cut 0.3 s after the last "po"
