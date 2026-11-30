@@ -219,6 +219,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   be 3x the door. Should lower Jonny's "hand/arm not attached" notes (2 on 29 Nov: Drude and La Llorona) to 0 in the
   next clip with hands. Proof: `node tools/svg2d/scenes/limbs-bench.mjs` draws `out/limbs-bench.png`, a 3x3 sheet
   (bottom edge, left edge, shoulder point x open, grip, point) plus 16 root x pose checks and the scale clamp: PASS.
+- svg2d hold pose (30 Nov, from SomeOnesCrime ep 3 the closet woman; waits for Jonny's "add them"): Sol round 2 found
+  26 of 59 round-1 items still open, and 11 of the 26 were hands beside, not on, what they hold (torch, latch, sash,
+  fridge handle, key, mattress hem): attachedArm's 'grip' is a loose fist with nothing in it, so every clip lib placed
+  a prop near it. `attachedArm({ pose: 'hold', bar: { d, fill } })` closes the fist around a bar: the fist redraws
+  the bar's middle, fingers curl over its front, the thumb crosses them, contact shadows at both sides; `barAt()`
+  gives the frame point the prop must cross. Should lower Sol round-2 "hand not on its prop" items (closet: 11 of 26
+  open). Proof: `node tools/svg2d/scenes/limbs-bench.mjs` row 4 (torch, rail, cloth hem): PASS.
 
 ## Rows
 

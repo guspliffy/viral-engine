@@ -9,12 +9,17 @@
 //     scale  hand size from depth (1 = a 190 px palm); clamped to [0.15, armLength / 300]
 //     sleeve / skin  colours (default: a maroon hoodie cuff, medium-brown skin)
 //     pose   'open' (fingers out) | 'grip' (a loose fist) | 'palm' (flat, thumb out: pushing) | 'point' (index out)
+//            | 'hold' (the fist CLOSED AROUND a bar: torch, latch, handle, rail, key bow, cloth hem)
+//     bar    pose 'hold' only: { d, fill } the held thing's thickness in screen px and its fill. It runs across the fist,
+//            square to the arm, through the point 120 hand units beyond the wrist (barAt() gives that point in the
+//            frame): draw the prop first, aim the arm so the prop crosses there, and the fist redraws its middle with
+//            the fingers curled over its front, the thumb across them and contact shadows at both sides.
 // The hand look is LL.meHand's (legend-llorona.mjs), drawn in the arm's own frame: wrist at the origin, fingers up (-y).
 const n = (v) => +v.toFixed(2);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
 const INK = "#14100c";
-export const POSES = ["open", "grip", "palm", "point"];
+export const POSES = ["open", "grip", "palm", "point", "hold"];
 const POSE = { open: { curl: 0.1, thumb: 0.5, index: 1 }, grip: { curl: 0.9, thumb: 0.3, index: 0 }, palm: { curl: 0, thumb: 0.8, index: 1 }, point: { curl: 0.95, thumb: 0.2, index: 1 } };
 
 // where the arm enters: a point outside the frame edge, or the given body point
@@ -25,6 +30,30 @@ export function rootPoint(root, W = 1080, H = 1920) {
   if (edge === "right") return { x: W + out, y: at * H };
   if (edge === "top") return { x: at * W, y: -out };
   return { x: at * W, y: H + out };
+}
+
+// where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
+export function barAt(o = {}) {
+  const r = rootPoint(o.root, o.W ?? 1080, o.H ?? 1920), w = o.hand ?? { x: 540, y: 960 }, dx = w.x - r.x, dy = w.y - r.y, len = Math.max(1, Math.hypot(dx, dy));
+  const k = clamp(o.scale ?? 1, 0.15, Math.max(0.15, len / 300));
+  return { x: w.x + dx / len * 120 * k, y: w.y + dy / len * 120 * k };
+}
+// the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
+function holdHand(o, k, skin, skinS) {
+  const d = clamp((o.bar?.d ?? 30) / k, 18, 90), fill = o.bar?.fill ?? "#3a3030", by = -120, t = by - d / 2, b = by + d / 2;
+  let s = `<path d="M-88,6 Q-102,-80 -94,${n(t - 40)} Q0,${n(t - 70)} 94,${n(t - 40)} Q104,-80 86,6 Q0,34 -88,6 Z" fill="${skin}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  s += `<rect x="-118" y="${n(t)}" width="236" height="${n(d)}" fill="${fill}"/><path d="M-118,${n(t)} L118,${n(t)} M-118,${n(b)} L118,${n(b)}" stroke="${INK}" stroke-width="2.6"/>`;
+  s += `<path d="M-100,${n(t)} h12 v${n(d)} h-12 Z M88,${n(t)} h12 v${n(d)} h-12 Z" fill="#000" opacity="0.32"/>`;   // contact shadows
+  [[-64, 36, 4], [-22, 38, 12], [22, 38, 9], [62, 32, 0]].forEach(([fx, fw, dl]) => {
+    const tip = b + 8 + dl - fw / 2, top = t - 30;
+    s += `<ellipse cx="${fx}" cy="${n(tip + fw / 2 + 4)}" rx="${n(fw * 0.42)}" ry="6" fill="#000" opacity="0.25"/>`;
+    s += `<path d="M${fx},${n(top)} L${fx},${n(tip)}" stroke="${INK}" stroke-width="${fw + 5.2}" stroke-linecap="round"/><path d="M${fx},${n(top)} L${fx},${n(tip)}" stroke="${skin}" stroke-width="${fw}" stroke-linecap="round"/>`;
+    s += `<path d="M${n(fx - fw * 0.3)},${n(t + 6)} Q${fx},${n(t + 12)} ${n(fx + fw * 0.3)},${n(t + 6)}" fill="none" stroke="${skinS}" stroke-width="2.4" opacity="0.8"/>`;
+  });
+  s += `<path d="M-84,${n(t - 34)} Q0,${n(t - 46)} 84,${n(t - 34)}" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.55"/>`;
+  const thumb = `M-76,-24 Q-108,${n(b + 14)} -70,${n(b + 6)} L-30,${n(b + 2)}`;
+  s += `<path d="${thumb}" fill="none" stroke="${INK}" stroke-width="47" stroke-linecap="round" stroke-linejoin="round"/><path d="${thumb}" fill="none" stroke="${skin}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return s + `<path d="M-60,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.6"/>`;
 }
 
 export function attachedArm(o = {}) {
@@ -40,6 +69,7 @@ export function attachedArm(o = {}) {
   if (r.body) s += `<circle cx="0" cy="${n(L)}" r="${ro}" fill="${sleeve}" stroke="${INK}" stroke-width="3"/>`;
   s += `<path d="M${-wr - 5},26 Q0,48 ${wr + 5},26 L${wr + 7},62 Q0,84 ${-wr - 7},62 Z" fill="${mixc(sleeve, "#ffffff", 0.08)}" stroke="${INK}" stroke-width="2.4"/>`;
   s += `<path d="M-40,${n(Math.min(L * 0.3, 260))} Q-50,${n(Math.min(L * 0.55, 480))} -${ro - 30},${n(L * 0.9)} M44,${n(Math.min(L * 0.35, 300))} Q54,${n(Math.min(L * 0.6, 520))} ${ro - 20},${n(L * 0.95)}" fill="none" stroke="${sleeveS}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>`;
+  if (o.pose === "hold") return s + holdHand(o, k, skin, skinS) + "</g>";
   // the thumb (behind the palm)
   const ty0 = -40 - 30 * th;
   s += `<path d="M-72,-40 Q${n(-150 - 20 * th)},${n(-60 - 40 * th)} ${n(-150 - 10 * th)},${n(ty0 - 70)} Q-120,${n(ty0 - 90)} -96,${n(ty0 - 40)} Q-70,-10 -60,6 Z" fill="${skin}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
