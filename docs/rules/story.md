@@ -307,6 +307,13 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **Dramatic scenario = dramatic recorded-sounding orchestra** (piano, trumpets, timpani), researched for the scenario,
   never a synth bed from `puppet/beat.mjs`; also in the FIRST draft (a stand-in bed is judged as the music). The music
   library's approved orchestra and disaster beds are the default for danger and chase scenes.
+- **Music is a tension tool, planned per shot** (Jonny 29-30 Nov): the story table gets a music cue per shot (build,
+  hold, drop to silence, sting, release), creepy cues under creepy moments, the first warm chord only on the payoff.
+  Scary scenes get MOVING orchestra (phrases, pizzicato, timpani, tremolo), never a held drone or an electric/room hum
+  ("the humm in scary moments is a bit annoying"). Felt calm stretches (5-8 s, no danger sound under them) go before
+  big turns: "the viewer must feel the calm so the calm creates tension"; cut boring parts, never calm ones.
+- **Swipe review** (29 Nov): once a story is written, go through it second by second, mark every moment a viewer
+  would swipe, then shorten it or rebuild it so tension builds before the event (Sol can be asked the same question).
 - **Realistic sounds only** (12 Nov): no blings, chimes, squeaks, boings or whooshes that only mark movement. A blast
   gets an explosion; zombies sound like zombies (`ai/zombie-groan`, `ai/zombie-horde`); a magic moment stays silent or
   uses a real sound (a heartbeat).
