@@ -148,7 +148,9 @@ export const CUP_T = () => WD("L05", "floor") - 0.02;
 const ENG = { x: 543, y: 1080, z: 1.35 };
 shot("5", "L05", () => LN("L05").at - 0.12, DAY, (u, x) => {
   const ti = CUP_T(), reg = ramp(x.t, WD("L05", "grandpa") + 0.1, WD("L05", "grandpa") + 0.7), tell = tri(x.t, WD("L05", "told") + 0.3, 0.9);
-  return HS.engawa(x.t, { cam: ENG, fall: 0, kentaAt: [0.6, 2.15], kenta: { lookUp: 0.35 + 0.4 * tell, look: 0.5, talk: tell > 0.05 ? clamp(0.5 + 0.5 * Math.sin(x.t * 9)) : 0.15, shock: 0, tilt: idle(x.t, 1, 1.1), blink: blinkAt(x.t, 4) }, grandpa: { mood: reg > 0.5 ? "stern" : "calm", look: 0.5 * reg, tilt: idle(x.t, 0.8, 0.8, 2), blink: blinkAt(x.t, 5) } });
+  // Sol r2 FIX 29 / motioncheck DEAD_HOLD: Kenta turns his head to Grandpa, then up to the hedge (eyes first, head follows), talking; Grandpa looks up from his tea, registers it (brows, eyes, head); a slow push keeps the whole frame alive
+  const turn = ramp(x.t, WD("L05", "when") + 0.1, WD("L05", "told") + 0.2), hedgeUp = ramp(x.t, WD("L05", "told") + 0.2, WD("L05", "told") + 0.9), gUp = ramp(x.t, WD("L05", "told") + 0.15, WD("L05", "told") + 0.75);
+  return zoom(HS.engawa(x.t, { cam: ENG, fall: 0, kentaAt: [0.6, 2.15], kenta: { lookUp: 0.15 + 0.65 * hedgeUp, look: lerp(0.1, 0.8, turn), fx: lerp(0.3, -0.4, turn) + 0.15 * hedgeUp, talk: tell > 0.05 ? clamp(0.5 + 0.5 * Math.sin(x.t * 9)) : 0.15, shock: 0, tilt: idle(x.t, 1.6, 1.1) - 4 * hedgeUp, blink: blinkAt(x.t, 4) }, grandpa: { mood: reg > 0.5 ? "stern" : "calm", look: 0.5 * reg, lookY: lerp(-0.8, 0.2, gUp), tilt: idle(x.t, 1.4, 0.8, 2) + 3 * gUp, blink: blinkAt(x.t, 5) } }), lerp(1, 1.07, ease(clamp(u / x.dur))), 560, 1000);
 }, CAP_TOP);
 shot("5b", "L05", () => WD("L05", "tea") - 0.15, DAY, (u, x) => {
   const ti = CUP_T(), fall = x.t < ti - 0.4 ? 0 : x.t < ti ? 0.8 * ((x.t - (ti - 0.4)) / 0.4) ** 2 : 0.8 + 0.2 * ease(clamp((x.t - ti) / 0.25));
@@ -165,7 +167,7 @@ shot("7", "L07", () => LN("L07").at - 0.12, 0.6, (u, x) => {
 }, CAP_TOP);
 // 8 L08: Grandpa in the doorway, stern; push in on his eyes, then he slides the door shut as the warning ends
 shot("8", "L08", () => LN("L08").at - 0.12, 0.6, (u, x) => {
-  const k = clamp(u / x.dur), shut = ramp(x.t, WE("L08", "me") - 0.35, LINE.L08.end + 0.3), r = HS.room(x.t, { cam: "door", night: 0.5, lamp: 0.7, open: lerp(1, 0, shut), grandpa: { mood: "stern", talk: gpTalk(x), reach: ramp(x.t, WE("L08", "me") - 0.9, WE("L08", "me") - 0.3), tilt: idle(x.t, 0.7, 0.8), blink: blinkAt(x.t, 7) }, kenta: null }), f = r.faces[0] || { x: 540, y: 700 };
+  const k = clamp(u / x.dur), shut = ramp(x.t, WE("L08", "me") - 1.1, LINE.L08.end + 0.35), r = HS.room(x.t, { cam: "door", night: 0.5, lamp: 0.7, open: lerp(1, 0, shut), grandpa: { mood: "stern", talk: gpTalk(x), reach: ramp(x.t, WE("L08", "me") - 1.7, WE("L08", "me") - 1.0), tilt: idle(x.t, 0.7, 0.8), blink: blinkAt(x.t, 7) }, kenta: null }), f = r.faces[0] || { x: 540, y: 700 };
   return zoom(r, lerp(1, 1.5, ease(k)), f.x, f.y);
 }, CAP_TOP);
 // 9 L09: the stairs; two weight transfers down two treads, the bad knee yields on each plant (the creaks follow the line)
@@ -233,8 +235,8 @@ shot("17", "L16", () => DAWN_T(), DAY, (u, x) => {
 shot("17b", "L16", () => WD("L16", "every") - 0.1, DAY, (u, x) => { const k = clamp(u / x.dur); return zoom(HS.room(x.t, { cam: { x: 520, y: 1110, z: 3.0 }, night: 0.15, dawn: 1, lamp: 0, black: [1, 1, 1, 1], open: 1, kenta: null }), lerp(1, 1.08, ease(k))); }, CAP_TOP);
 // 18 L17: the van; the engine starts under the line: the cabin and the charm shudder as it catches
 shot("18", "L17", () => LN("L17").at - 0.12, DAY, (u, x) => {
-  const k = clamp(u / x.dur), e = LINE.L17.end - 0.1, sh = decay(x.t, e, 0.5) * (x.t >= e ? 1 : 0);
-  return pan(zoom(HS.van(x.t, { cam: "wide" }), lerp(1, 1.1, ease(k))), 9 * sh * Math.sin(x.t * 47), 12 * sh * Math.sin(x.t * 61 + 1));
+  const k = clamp(u / x.dur), e = LINE.L17.end - 0.1, sh = decay(x.t, e, 0.4) * ramp(x.t, e, e + 0.2);
+  return pan(zoom(HS.van(x.t, { cam: "wide" }), lerp(1, 1.1, ease(k))), 6 * sh * Math.sin(x.t * 29), 8 * sh * Math.sin(x.t * 37 + 1));
 }, CAP_TOP);
 // 19 L18: the uncles packed around him
 shot("19", "L18", () => LN("L18").at - 0.12, DAY, (u, x) => { const k = clamp(u / x.dur); return HS.van(x.t, { cam: { x: 558, y: lerp(1150, 1120, k), z: lerp(1.3, 1.44, ease(k)) } }); }, CAP_TOP);
