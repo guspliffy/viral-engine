@@ -5,6 +5,8 @@ export const W = 1080, H = 1920;
 export const INK = "#1a1328";
 const F = 1300, H0 = 1140;
 export const n = (v) => Math.round(v * 10) / 10;
+// Scale factors need more than n()'s 0.1 steps: scale(${n(1.04)}) snaps a slow push-in by 10 % in one frame.
+export const ns = (v) => Math.round(v * 1e4) / 1e4;
 export const lerp = (a, b, u) => a + (b - a) * u;
 export const clamp = (u) => Math.min(1, Math.max(0, u));
 export function ease(u, k = "inOut") {
