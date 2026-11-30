@@ -60,13 +60,15 @@ const nw = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
 const wordAt = (ln, w, k = 0) => { let xs = ln.words.filter((q) => nw(q[0]) === w); if (xs.length <= k) xs = ln.words.filter((q) => nw(q[0]).startsWith(w)); const x = xs[k]; if (!x) throw new Error("no word " + w + " in " + ln.id); return x[1]; };
 const wordEnd = (ln, w, k = 0) => { let xs = ln.words.filter((q) => nw(q[0]) === w); if (xs.length <= k) xs = ln.words.filter((q) => nw(q[0]).startsWith(w)); return xs[k][2]; };
 
-export const ORDER = Object.keys(LINE).sort();
+// Jonny 30 Nov 15:03: "cut the explanation (L02 + L03) ... and switch faster to the counting scenes"
+export const CUT_LINES = new Set(["L02", "L03"]);
+export const ORDER = Object.keys(LINE).filter((id) => !CUT_LINES.has(id)).sort();
 const LN = (id) => LINE[id], WD = (id, w, k = 0) => LINE[id].at + wordAt(LINE[id], w, k), WE = (id, w, k = 0) => LINE[id].at + wordEnd(LINE[id], w, k);
 export const WDt = WD, WEt = WE;
 // breath after the previous line's last sound (SHOTS.md: 0.15-0.35 in a scene, 0.4-0.6 on a scene change; the gaps named below win).
 // L05 -> L06: 0.5 after the lullaby. L12: the bolt hold (>= 1.2 s on the open bolt). L13: one beat after the line, 2.1 s score silence ends.
 // L15 / L18 are placed by the score silences (below): L15's first "one" lands as the 850 ms silence ends; L18 starts 1.12 s after the aborted inhale.
-const GAP = { L02: 0.3, L03: 0.3, L04: 0.5, L05: 0.25, L06: 0.5, L07: 0.45, L08: 0.4, L09: 0.5, L10: 0.25, L11: 0.25, L12: 0.8, L13: 0.55, L14: 0.3, L15: 0.3, L16: 0.5, L17: 0.45, L18: 0.5, L19: 0.4, L20: 0.3, L21: 0.6, L22: 0.6, L23: 0.3, L24: 0.6, L25: 0.5, L26: 0.9 };
+const GAP = { L04: 0.35, L05: 0.25, L06: 0.35, L07: 0.3, L08: 0.3, L09: 0.35, L10: 0.2, L11: 0.2, L12: 0.8, L13: 0.55, L14: 0.25, L15: 0.3, L16: 0.35, L17: 0.35, L18: 0.5, L19: 0.3, L20: 0.25, L21: 0.45, L22: 0.45, L23: 0.25, L24: 0.45, L25: 0.35, L26: 0.6 };   // Jonny 30 Nov 15:04: "the rest ... could still be a bit sped up" (gaps ~0.7x; the score-silence and bolt-hold gaps kept)
 export const HOLD = 1.0, INHALE = 0.4;   // the aborted inhale (INHALE s, hard cut) then HOLD s of total silence on the eye
 { let prev = null;
   for (const id of ORDER) {
@@ -101,12 +103,17 @@ const CAP_BLUE = [250, 200, 320, 380, 1500, 1620];   // the open blue upper thir
 const E = (v) => ease(clamp(v));
 // 1 L01 FRAME 0: the nail presses the grain at 0.4 s
 shot("1", "L01", () => 0, (u, x) => ST.threshold(x.t, { push: lerp(0, 0.45, E(u / x.dur)), air: 12 * (1 - E((x.t - 0.26) / 0.14)), walk: 1, head: 1.25 * E((x.t - 0.25) / 0.55) }), CAP_BLUE);   // F1: the nail hangs clear of the grain, presses at 0.40 s; F3: caption pinned in the blue
-// 2 L02: push, the eye turns to the door on "stops"
-shot("2", "L02", () => LN("L02").at - 0.12, (u, x) => ST.threshold(x.t, { push: lerp(0.5, 0.8, E(u / x.dur)), eyeTurn: E((x.t - WD("L02", "stops") + 0.2) / 0.5), walk: 1, head: lerp(1.25, 1.45, E(u / x.dur)) }), CAP_BLUE);
-// 3 L03 macro: the grains roll in, the nail stops each one
-shot("3", "L03", () => LN("L03").at - 0.12, (u, x) => ST.threshold(x.t, { macro: 0.4 * E(u / 1.0), roll: u }));   // F5: grains roll in one by one, the nail lifts between them
+// Jonny 30 Nov 15:03: one image held max 2.5 s in the opening. L01 is covered by three framings:
+// 1 (frame 0, the threshold) -> 3 the macro: she counts grain by grain on "The dead who come home" -> 2 the family asleep in the dark front room on "feed on their own family"
+export const MACRO_AT = () => WD("L01", "the") - 0.15, FACE_AT = () => WD("L01", "feed") - 0.15;
+shot("3", "L01", () => MACRO_AT(), (u, x) => ST.threshold(x.t, { macro: 0.4 * E(u / 1.0), roll: u }));   // F5: grains roll in one by one, the nail lifts between them
+shot("2", "L01", () => FACE_AT(), (u, x) => ST.frontRoom(x.t, { cam: camL({ x: 930, y: RC.wide.y - 40, z: 0.66 }, { x: 960, y: RC.wide.y - 40, z: 0.7 }, E(u / x.dur)), ioana: "bed", ioanaBed: { expr: "sleep" }, bunicu: {} }));   // "their own family": the sleeping house, a new angle
 // 4 L04 the warm memory room, slow push to the bench, candle flicker (t)
 shot("4", "L04", () => LN("L04").at - 0.12, (u, x) => ST.frontRoom(x.t, { cam: camL(RC.bench, { x: RC.bench.x + 20, y: RC.bench.y, z: 1.14 }, E(u / x.dur)), memory: 1, ioana: "bed", ioanaBed: { expr: "relief" }, bunica: { x: 730, dir: -1, reach: [-40, -74], count: 1, look: -0.6, lookY: 0.5 } }));
+// 4a (30 Nov): on "buried", close on Ioana asleep on the pillow, the warm memory light
+shot("4a", "L04", () => WD("L04", "buried") - 0.12, (u, x) => ST.frontRoom(x.t, { cam: camL({ x: 330, y: 1150, z: 2.3 }, { x: 340, y: 1150, z: 2.45 }, E(u / x.dur)), memory: 1, ioana: "bed", ioanaBed: { expr: "relief" }, bunica: { x: 730, dir: -1, reach: [-40, -74], count: 1, look: -0.6, lookY: 0.5 } }));
+// 4b (30 Nov, max hold 2.5 s in the opening): a closer angle on Grandma counting at the bed from "Every night"
+shot("4b", "L04", () => WD("L04", "every") - 0.12, (u, x) => ST.frontRoom(x.t, { cam: camL({ x: 470, y: 1110, z: 1.7 }, { x: 480, y: 1110, z: 1.8 }, E(u / x.dur)), memory: 1, ioana: "bed", ioanaBed: { expr: "relief" }, bunica: { x: 730, dir: -1, reach: [-40, -74], count: 1, look: -0.6, lookY: 0.5 } }));
 // 5 L05 Grandma's hand on the blanket (face-close family: caption at the top)
 shot("5", "L05", () => LN("L05").at - 0.12, (u, x) => ST.memoryHand(x.t, { push: 0.1 * E(u / x.dur), pat: Math.max(...["one", "two", "three"].map((w) => tri(x.t, WD("L05", w) + 0.12, 0.3))) }), [180, 150, 240, 300, 1500, 1620, 1740]);   // F6 headroom, F7 the hand eases down on each number
 // 6 L06 the bowl at the empty chair; it touches wood at the start

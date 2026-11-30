@@ -1,6 +1,6 @@
 # Strigoi: post pack
 
-Video: st-final.mp4 (subtitled, 1.12x for posting). Cover: ../cover/ (A or B, your pick).
+Video: st-final.mp4 (subtitled, 1.15x for posting). Cover: ../cover/ (A or B, your pick).
 
 **Title:** She has to count every single seed
 

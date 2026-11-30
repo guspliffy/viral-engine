@@ -7,6 +7,7 @@
 // SOL-VIRAL: after L17 the aborted inhale, then HOLD s of TOTAL silence (everything gated). Hard end at DUR.
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import * as SB from "./st.mjs";
 import { LINE, DUR, TIMELINE, WDt as w, WEt as we, voFile, HOLD, INHALE, INHALE_AT, SLAM, SWING, COFFIN_TAP, STRIKE, CLICK, KNUCKLE } from "./st.mjs";
 const OUT = "out/legend-strigoi", [mixPath = `${OUT}/mix.wav`] = process.argv.slice(2), stemPath = mixPath.replace(/\.wav$/, "-music.wav");
 const man = (d) => { const p = `assets/${d}/ai/manifest.json`; return existsSync(p) ? JSON.parse(readFileSync(p, "utf8").replace(/NaN/g, "null")).sounds : []; };
@@ -20,7 +21,7 @@ const once = (file, t0, gain, len, fo = 0.3, fi = 0.005, b = "M") => add(file, t
 const at = (id) => LINE[id].at, en = (id) => LINE[id].end, S = (id) => TIMELINE.find((s) => s.id === id).at;
 const W0 = (id) => at(id) + LINE[id].words[0][1];
 // ---- voices (L08: the stand-in whisper while the take is broken; L17 whisper +8 dB)
-for (const ln of Object.values(LINE)) {
+for (const ln of Object.values(LINE).filter((q) => q.at != null)) {   // lines cut from the timeline (SB.CUT_LINES) have no .at
   const g = ln.id === "L17" ? 2.5 : 1.0, fl = voFile(ln.id), lim = ln.id === "L17" ? "alimiter=limit=0.9:level=disabled," : "";
   if (!ln.cuts.length) { add(fl, ln.at, g, lim, "V"); continue; }
   let pos = 0, o = 0; const segs = [...ln.cuts.map(([a, b]) => [a, b]), [1e9, 1e9]];
@@ -43,11 +44,11 @@ const bed = (id) => { const m = MUS.find((q) => q.id === id); if (!m || !m.files
 const BEDS = [];   // [id, from, to, gain] for the report
 const bedLoop = (id, t0, t1, g, fi = 0.4, fo = 0.5) => { BEDS.push([id, +t0.toFixed(2), +t1.toFixed(2), g]); loop(bed(id), t0, t1, g, fi, fo); };
 const L04c = at("L04") - 0.05, sil1 = SIL[0][0];
-// 0-11: dread (low strings, uneven swells); tambal as the nail touches (0.4 s); 60 BPM damped tambal from the start of L03; one held cello note, resolving into the memory cut
+// 0-6: dread (low strings, uneven swells); tambal as the nail touches (0.4 s); 60 BPM damped tambal ticks under the macro count (L02/L03 cut 30 Nov); one held cello note from "feed", resolving into the memory cut
 once(SYN("st-tambal-sting"), 0.4, G * 1.4, 3.0, 1.0);
 bedLoop("st-dread-low", 0, L04c, G);
-taps(60, at("L03") + 0.1, w("L03", "every") - 0.2).forEach((t, i) => damp(t, G * (0.6 + 0.12 * i)));
-once(SYN("st-cello-note"), w("L03", "every"), G * 1.2, L04c - w("L03", "every"), 0.4, 0.2);
+taps(60, SB.MACRO_AT() + 0.1, SB.FACE_AT() - 0.1).forEach((t, i) => damp(t, G * (0.6 + 0.12 * i)));
+once(SYN("st-cello-note"), SB.FACE_AT(), G * 1.2, L04c - SB.FACE_AT(), 0.4, 0.2);
 // 11-20 CALM D major 64 BPM: the doina bed from the candlelit cut; lullaby notes under her numbers (A4 F#4 D4)
 const calmEnd = at("L07") - 0.3;
 bedLoop("st-calm-doina", L04c, calmEnd, G, 0.05, 0.7);
