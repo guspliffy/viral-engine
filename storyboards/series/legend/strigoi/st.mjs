@@ -100,9 +100,9 @@ const CAP_TOP = [300, 240, 360, 180, 1500, 1620, 1740];
 const CAP_BLUE = [250, 200, 320, 380, 1500, 1620];   // the open blue upper third; falls to the bottom only when a face is there
 const E = (v) => ease(clamp(v));
 // 1 L01 FRAME 0: the nail presses the grain at 0.4 s
-shot("1", "L01", () => 0, (u, x) => ST.threshold(x.t, { push: lerp(0, 0.45, E(u / x.dur)), air: 12 * (1 - E((x.t - 0.26) / 0.14)) }), CAP_BLUE);   // F1: the nail hangs clear of the grain, presses at 0.40 s; F3: caption pinned in the blue
+shot("1", "L01", () => 0, (u, x) => ST.threshold(x.t, { push: lerp(0, 0.45, E(u / x.dur)), air: 12 * (1 - E((x.t - 0.26) / 0.14)), walk: 1, head: 0.55 * E(u / 4.5) }), CAP_BLUE);   // F1: the nail hangs clear of the grain, presses at 0.40 s; F3: caption pinned in the blue
 // 2 L02: push, the eye turns to the door on "stops"
-shot("2", "L02", () => LN("L02").at - 0.12, (u, x) => ST.threshold(x.t, { push: lerp(0.5, 0.8, E(u / x.dur)), eyeTurn: E((x.t - WD("L02", "stops") + 0.2) / 0.5) }), CAP_BLUE);
+shot("2", "L02", () => LN("L02").at - 0.12, (u, x) => ST.threshold(x.t, { push: lerp(0.5, 0.8, E(u / x.dur)), eyeTurn: E((x.t - WD("L02", "stops") + 0.2) / 0.5), walk: 1, head: lerp(0.55, 1, E(u / x.dur)) }), CAP_BLUE);
 // 3 L03 macro: the grains roll in, the nail stops each one
 shot("3", "L03", () => LN("L03").at - 0.12, (u, x) => ST.threshold(x.t, { macro: 0.4 * E(u / 1.0), roll: u }));   // F5: grains roll in one by one, the nail lifts between them
 // 4 L04 the warm memory room, slow push to the bench, candle flicker (t)
