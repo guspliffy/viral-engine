@@ -126,7 +126,7 @@ t = T(1.5); f = np.interp(t, [0, 0.12, 0.45, 0.8, 1.5], [500, 900, 1000, 700, 45
 t = T(0.5); save("st-coffin-tap", np.sin(2 * np.pi * 150 * t) * np.exp(-t / 0.05) + 0.6 * np.sin(2 * np.pi * 330 * t) * np.exp(-t / 0.03) + nz(len(t), 500, 3000) * np.exp(-t / 0.01) * 0.6, 0.8)
 t = T(0.4); save("st-bowl-knock", np.sin(2 * np.pi * 260 * t) * np.exp(-t / 0.04) + 0.5 * np.sin(2 * np.pi * 610 * t) * np.exp(-t / 0.025) + nz(len(t), 800, 4000) * np.exp(-t / 0.006) * 0.4, 0.5)
 t = T(0.1); save("st-nail-click", np.sin(2 * np.pi * 3200 * t) * np.exp(-t / 0.004) + 0.7 * np.sin(2 * np.pi * 5200 * t) * np.exp(-t / 0.003) + nz(len(t), 3000, 10000) * np.exp(-t / 0.002), 0.9)
-t = T(10); save("st-room-tone", nz(len(t), 40, 700) * 0.2 + 0.03 * np.sin(2 * np.pi * 50 * t) + 0.02 * nz(len(t), 1500, 6000), 0.25)
+t = T(10); save("st-room-tone", nz(len(t), 120, 900) * 0.2 + 0.02 * nz(len(t), 1500, 6000), 0.2)   # filtered noise only (no 50 Hz hum, draft 2)
 t = T(2.6); inh = np.clip(np.sin(np.pi * np.clip(t / 1.1, 0, 1)), 0, 1) ** 1.5; exh = np.clip(np.sin(np.pi * np.clip((t - 1.3) / 1.2, 0, 1)), 0, 1) ** 1.3
 save("st-breath", nz(len(t), 600, 2600) * (inh * 0.7 + exh) + 0.01 * nz(len(t), None, 400), 0.5)
 # the aborted inhale: a sharp breath in that stops dead (hard cut, no tail)
