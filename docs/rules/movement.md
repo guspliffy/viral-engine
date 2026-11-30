@@ -36,3 +36,9 @@ Moved out of CLAUDE.md on 8 Nov 2026 (motion studio workflow); the text is uncha
   cut (after the shot's last frame, before the place at cut - 0.02). Earlier shows as a hand jump on screen; after the
   place, the prop slides back into the hand over ~5 frames. A take at a segment's first frame with `reach: 0,
   settle: 0` puts the fist on the prop from frame 0.
+
+## Code-drawn (svg2d) hands
+
+A hand in svg2d is drawn with `attachedArm` from `tools/svg2d/lib/limbs.mjs`, never alone; one holding something uses
+pose `hold` with the prop through `barAt()`. A neck is drawn with `attachedNeck` from the same file, from the collar
+point to the head's own position, never at fixed points.

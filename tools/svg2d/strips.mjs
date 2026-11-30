@@ -6,13 +6,13 @@
 // was left out of the round-2 package and the check on Jonny's PC stalled until it was pushed.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const a = process.argv.slice(2), pos = [], o = { fps: 12, cols: 8, w: 180, shots: "" };
 for (let i = 0; i < a.length; i++) a[i].startsWith("--") ? (o[a[i].slice(2)] = a[++i]) : pos.push(a[i]);
 const [board, video, out] = pos;
 if (!out) { console.error("usage: strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]"); process.exit(2); }
-const { TIMELINE, TL_LINES } = await import(pathToFileURL(resolve(board)).href);
+const { TIMELINE, TL_LINES, LINE } = await import(pathToFileURL(resolve(board)).href);
 if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
 const fps = +o.fps, cols = +o.cols, w = +o.w, want = o.shots ? String(o.shots).split(",") : null;
 for (const id of want || []) if (!TIMELINE.some((s) => String(s.id) === id)) throw new Error("no shot " + id);
@@ -38,8 +38,15 @@ for (const l of readFileSync(resolve(board), "utf8").split("\n")) {
   q = l.match(/^\/\/ {3}(.*)/); if (q && cur) { notes[cur] += " " + q[1]; continue; }
   if (!l.startsWith("//")) cur = null;
 }
+// Fallbacks (boy in the walls, 30 Nov: beats.txt was hand-written twice for Sol): a board without shot comments takes the
+// picture from the SHOTS.md table next to it (row "| 12 | lines | set | camera | action |" -> shots 12, 12a, 12b), and a
+// board without TL_LINES but with LINE ({id: {who, text, at, end}}) gets every line spoken during the shot.
+const table = {}, shotsMd = resolve(board, "..", "SHOTS.md");
+if (existsSync(shotsMd)) for (const r of readFileSync(shotsMd, "utf8").split("\n")) { const c = r.split("|").map((x) => x.trim()); if (/^\d+$/.test(c[1] || "") && c.length > 6) table[+c[1]] = c[c.length - 2]; }
+const pic = (id) => notes[id] || notes[id.replace(/^S0?/, "")] || table[parseInt(id.replace(/^S/, ""), 10)] || "-";
 const LN = Object.fromEntries((TL_LINES || []).map((l) => [l.id, l]));
-writeFileSync(`${out}/beats.txt`, picked.map((s) => { const ln = LN[s.line];
-  return `${s.at.toFixed(2)}-${s.end.toFixed(2)} | shot ${s.id} | ${ln ? `${ln.who}: "${ln.text}"` : "-"} | picture: ${notes[s.id] || "-"}`; }).join("\n") + "\n");
-console.log(`${out}/beats.txt`, picked.filter((s) => !notes[s.id]).length, "shots without a comment");
+const said = (s) => { const ln = LN[s.line]; if (ln) return `${ln.who}: "${ln.text}"`; if (!LINE) return "-";
+  const xs = Object.values(LINE).filter((l) => l.at < s.end && l.end > s.at); return xs.length ? xs.map((l) => `${l.who}: "${l.text}"`).join(" / ") : "-"; };
+writeFileSync(`${out}/beats.txt`, picked.map((s) => `${s.at.toFixed(2)}-${s.end.toFixed(2)} | shot ${s.id} | ${said(s)} | picture: ${pic(s.id)}`).join("\n") + "\n");
+console.log(`${out}/beats.txt`, picked.filter((s) => pic(s.id) === "-").length, "shots without a picture note");
 console.log(`done: ${made.length} strips + sheet.jpg + beats.txt in ${out}`);

@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -11059,190 +11059,371 @@
    ]
   },
   {
-   "id": "cl-buzz",
+   "id": "bus-fan",
    "kind": "sfx",
    "files": [
-    "cl-buzz/cl-buzz-01.wav",
-    "cl-buzz/cl-buzz-02.wav",
-    "cl-buzz/cl-buzz-03.wav",
-    "cl-buzz/cl-buzz-04.wav"
+    "bus-fan/bus-fan-01.wav",
+    "bus-fan/bus-fan-02.wav"
    ],
-   "gain": 0.5,
+   "gain": 0.35,
    "tags": [
-    "phone",
-    "buzz"
+    "fan",
+    "motor",
+    "hum"
    ],
-   "durationSec": 1.445,
+   "durationSec": 6.464,
    "prompt": [
-    "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
-    "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music"
+    "a small battery powered electric fan whirring steadily inside a metal box, close, realistic, no music",
+    "a little cheap desk fan motor humming and ticking in a small enclosed metal room, realistic, no music"
    ],
    "seed": [
-    9902,
-    9902,
-    9902,
-    9902
+    9803,
+    9803
    ],
    "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
    "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -12.1,
+   "loudnessLUFS": -16.6,
    "replaces": null,
    "takes": [
     {
-     "file": "cl-buzz/cl-buzz-01.wav",
-     "take": "p0-s9902",
-     "prompt": "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
-     "seed": 9902,
-     "startSec": 0.262,
-     "durationSec": 1.975,
-     "clap": 0.29,
-     "snrDb": 60.9,
-     "loudnessLUFS": -16.8
+     "file": "bus-fan/bus-fan-01.wav",
+     "take": "p0-s9803",
+     "prompt": "a small battery powered electric fan whirring steadily inside a metal box, close, realistic, no music",
+     "seed": 9803,
+     "startSec": 2.04,
+     "durationSec": 7.828,
+     "clap": -0.021,
+     "snrDb": 23.5,
+     "loudnessLUFS": -17.7
     },
     {
-     "file": "cl-buzz/cl-buzz-02.wav",
-     "take": "p0-s9902",
-     "prompt": "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
-     "seed": 9902,
-     "startSec": 4.274,
-     "durationSec": 1.435,
-     "clap": 0.276,
-     "snrDb": 57.8,
-     "loudnessLUFS": -15.1
-    },
-    {
-     "file": "cl-buzz/cl-buzz-03.wav",
-     "take": "p1-s9902",
-     "prompt": "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music",
-     "seed": 9902,
-     "startSec": 0.253,
-     "durationSec": 1.207,
-     "clap": 0.198,
-     "snrDb": 39.6,
-     "loudnessLUFS": -8.9
-    },
-    {
-     "file": "cl-buzz/cl-buzz-04.wav",
-     "take": "p1-s9902",
-     "prompt": "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music",
-     "seed": 9902,
-     "startSec": 6.008,
-     "durationSec": 1.454,
-     "clap": 0.185,
-     "snrDb": 39.1,
-     "loudnessLUFS": -9.0
-    }
-   ]
-  },
-  {
-   "id": "cl-fusuma",
-   "kind": "sfx",
-   "files": [
-    "cl-fusuma/cl-fusuma-01.wav",
-    "cl-fusuma/cl-fusuma-02.wav",
-    "cl-fusuma/cl-fusuma-03.wav",
-    "cl-fusuma/cl-fusuma-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "door",
-    "wood",
-    "slide"
-   ],
-   "durationSec": 2.451,
-   "prompt": [
-    "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
-    "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music"
-   ],
-   "seed": [
-    9912,
-    9911,
-    9912,
-    9911
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -14.8,
-   "replaces": null,
-   "takes": [
-    {
-     "file": "cl-fusuma/cl-fusuma-01.wav",
-     "take": "p1-s9912",
-     "prompt": "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music",
-     "seed": 9912,
-     "startSec": 0.625,
-     "durationSec": 2.492,
-     "clap": 0.246,
-     "snrDb": 45.1,
-     "loudnessLUFS": -13.9
-    },
-    {
-     "file": "cl-fusuma/cl-fusuma-02.wav",
-     "take": "p0-s9911",
-     "prompt": "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
-     "seed": 9911,
-     "startSec": 0.457,
-     "durationSec": 2.41,
-     "clap": 0.23,
-     "snrDb": 57.7,
-     "loudnessLUFS": -15.0
-    },
-    {
-     "file": "cl-fusuma/cl-fusuma-03.wav",
-     "take": "p0-s9912",
-     "prompt": "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
-     "seed": 9912,
-     "startSec": 0.676,
-     "durationSec": 2.183,
-     "clap": 0.21,
-     "snrDb": 60.0,
-     "loudnessLUFS": -14.5
-    },
-    {
-     "file": "cl-fusuma/cl-fusuma-04.wav",
-     "take": "p1-s9911",
-     "prompt": "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music",
-     "seed": 9911,
-     "startSec": 0.461,
-     "durationSec": 2.718,
-     "clap": 0.208,
-     "snrDb": 48.8,
+     "file": "bus-fan/bus-fan-02.wav",
+     "take": "p1-s9803",
+     "prompt": "a little cheap desk fan motor humming and ticking in a small enclosed metal room, realistic, no music",
+     "seed": 9803,
+     "startSec": 3.228,
+     "durationSec": 5.1,
+     "clap": -0.1,
+     "snrDb": 18.7,
      "loudnessLUFS": -15.4
     }
    ]
   },
   {
-   "id": "cl-lock",
+   "id": "bus-fanstop",
    "kind": "sfx",
    "files": [
-    "cl-lock/cl-lock-01.wav",
-    "cl-lock/cl-lock-02.wav",
-    "cl-lock/cl-lock-03.wav",
-    "cl-lock/cl-lock-04.wav",
-    "cl-lock/cl-lock-05.wav",
-    "cl-lock/cl-lock-06.wav",
-    "cl-lock/cl-lock-07.wav",
-    "cl-lock/cl-lock-08.wav"
+    "bus-fanstop/bus-fanstop-01.wav",
+    "bus-fanstop/bus-fanstop-02.wav",
+    "bus-fanstop/bus-fanstop-03.wav",
+    "bus-fanstop/bus-fanstop-04.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "lock",
-    "rattle"
+    "fan",
+    "stop",
+    "motor"
    ],
-   "durationSec": 0.421,
+   "durationSec": 6.0,
    "prompt": [
-    "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
-    "a key turning in a lock and a door handle rattled twice, front door, realistic, no music"
+    "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+    "a cheap fan motor stuttering, losing power and spinning to a stop, realistic, no music"
    ],
    "seed": [
-    9921,
-    9921,
-    9921,
-    9922,
-    9922,
-    9922,
-    9922,
-    9922
+    9813,
+    9812,
+    9811,
+    9811
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-fanstop/bus-fanstop-01.wav",
+     "take": "p0-s9813",
+     "prompt": "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+     "seed": 9813,
+     "startSec": 0.459,
+     "durationSec": 6.0,
+     "clap": 0.091,
+     "snrDb": 35.3,
+     "loudnessLUFS": -8.9
+    },
+    {
+     "file": "bus-fanstop/bus-fanstop-02.wav",
+     "take": "p0-s9812",
+     "prompt": "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+     "seed": 9812,
+     "startSec": 0.464,
+     "durationSec": 6.0,
+     "clap": 0.059,
+     "snrDb": 42.2,
+     "loudnessLUFS": -11.5
+    },
+    {
+     "file": "bus-fanstop/bus-fanstop-03.wav",
+     "take": "p0-s9811",
+     "prompt": "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+     "seed": 9811,
+     "startSec": 0.163,
+     "durationSec": 6.0,
+     "clap": 0.053,
+     "snrDb": 44.6,
+     "loudnessLUFS": -8.8
+    },
+    {
+     "file": "bus-fanstop/bus-fanstop-04.wav",
+     "take": "p1-s9811",
+     "prompt": "a cheap fan motor stuttering, losing power and spinning to a stop, realistic, no music",
+     "seed": 9811,
+     "startSec": 0.421,
+     "durationSec": 6.0,
+     "clap": 0.006,
+     "snrDb": 24.2,
+     "loudnessLUFS": -13.8
+    }
+   ]
+  },
+  {
+   "id": "bus-heart",
+   "kind": "sfx",
+   "files": [
+    "bus-heart/bus-heart-01.wav",
+    "bus-heart/bus-heart-02.wav",
+    "bus-heart/bus-heart-03.wav",
+    "bus-heart/bus-heart-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "heartbeat",
+    "body"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+    "a slow muffled heartbeat thumping in silence, low, cinematic, realistic, no music"
+   ],
+   "seed": [
+    9822,
+    9821,
+    9823,
+    9823
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-heart/bus-heart-01.wav",
+     "take": "p0-s9822",
+     "prompt": "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+     "seed": 9822,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.002,
+     "snrDb": 0.0,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "bus-heart/bus-heart-02.wav",
+     "take": "p0-s9821",
+     "prompt": "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+     "seed": 9821,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.0,
+     "snrDb": 0.0,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "bus-heart/bus-heart-03.wav",
+     "take": "p0-s9823",
+     "prompt": "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+     "seed": 9823,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.002,
+     "snrDb": 0.0,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "bus-heart/bus-heart-04.wav",
+     "take": "p1-s9823",
+     "prompt": "a slow muffled heartbeat thumping in silence, low, cinematic, realistic, no music",
+     "seed": 9823,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.005,
+     "snrDb": 0.0,
+     "loudnessLUFS": -22.9
+    }
+   ]
+  },
+  {
+   "id": "bus-lid",
+   "kind": "sfx",
+   "files": [
+    "bus-lid/bus-lid-01.wav",
+    "bus-lid/bus-lid-02.wav",
+    "bus-lid/bus-lid-03.wav",
+    "bus-lid/bus-lid-04.wav",
+    "bus-lid/bus-lid-05.wav",
+    "bus-lid/bus-lid-06.wav",
+    "bus-lid/bus-lid-07.wav",
+    "bus-lid/bus-lid-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "hatch",
+    "slam"
+   ],
+   "durationSec": 1.925,
+   "prompt": [
+    "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+    "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music"
+   ],
+   "seed": [
+    9831,
+    9833,
+    9832,
+    9831,
+    9831,
+    9833,
+    9832,
+    9832
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-lid/bus-lid-01.wav",
+     "take": "p0-s9831",
+     "prompt": "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+     "seed": 9831,
+     "startSec": 5.849,
+     "durationSec": 0.637,
+     "clap": -0.08,
+     "snrDb": 69.1,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "bus-lid/bus-lid-02.wav",
+     "take": "p0-s9833",
+     "prompt": "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+     "seed": 9833,
+     "startSec": 2.94,
+     "durationSec": 2.0,
+     "clap": -0.087,
+     "snrDb": 40.8,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "bus-lid/bus-lid-03.wav",
+     "take": "p0-s9832",
+     "prompt": "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+     "seed": 9832,
+     "startSec": 5.99,
+     "durationSec": 0.996,
+     "clap": -0.11,
+     "snrDb": 68.1,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "bus-lid/bus-lid-04.wav",
+     "take": "p1-s9831",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9831,
+     "startSec": 4.116,
+     "durationSec": 2.0,
+     "clap": -0.112,
+     "snrDb": 61.7,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "bus-lid/bus-lid-05.wav",
+     "take": "p1-s9831",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9831,
+     "startSec": 0.821,
+     "durationSec": 1.849,
+     "clap": -0.116,
+     "snrDb": 47.4,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "bus-lid/bus-lid-06.wav",
+     "take": "p1-s9833",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9833,
+     "startSec": 0.134,
+     "durationSec": 2.0,
+     "clap": -0.127,
+     "snrDb": 53.6,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "bus-lid/bus-lid-07.wav",
+     "take": "p1-s9832",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9832,
+     "startSec": 4.139,
+     "durationSec": 2.0,
+     "clap": -0.128,
+     "snrDb": 72.4,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "bus-lid/bus-lid-08.wav",
+     "take": "p1-s9832",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9832,
+     "startSec": 0.656,
+     "durationSec": 1.625,
+     "clap": -0.129,
+     "snrDb": 56.4,
+     "loudnessLUFS": -20.0
+    }
+   ]
+  },
+  {
+   "id": "bus-thud",
+   "kind": "sfx",
+   "files": [
+    "bus-thud/bus-thud-01.wav",
+    "bus-thud/bus-thud-02.wav",
+    "bus-thud/bus-thud-03.wav",
+    "bus-thud/bus-thud-04.wav",
+    "bus-thud/bus-thud-05.wav",
+    "bus-thud/bus-thud-06.wav",
+    "bus-thud/bus-thud-07.wav",
+    "bus-thud/bus-thud-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "metal",
+    "heavy"
+   ],
+   "durationSec": 0.95,
+   "prompt": [
+    "a very heavy object dropped onto a steel roof heard from inside, deep dull thud, realistic, no music",
+    "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music"
+   ],
+   "seed": [
+    9841,
+    9842,
+    9843,
+    9841,
+    9842,
+    9842,
+    9841,
+    9843
    ],
    "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
    "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
@@ -11250,453 +11431,782 @@
    "replaces": null,
    "takes": [
     {
-     "file": "cl-lock/cl-lock-01.wav",
-     "take": "p1-s9921",
-     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
-     "seed": 9921,
-     "startSec": 5.16,
-     "durationSec": 0.795,
-     "clap": 0.078,
-     "snrDb": 80.1,
-     "loudnessLUFS": -22.1
+     "file": "bus-thud/bus-thud-01.wav",
+     "take": "p1-s9841",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9841,
+     "startSec": 4.049,
+     "durationSec": 0.949,
+     "clap": 0.121,
+     "snrDb": 73.6,
+     "loudnessLUFS": -23.3
     },
     {
-     "file": "cl-lock/cl-lock-02.wav",
-     "take": "p1-s9921",
-     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
-     "seed": 9921,
-     "startSec": 0.544,
-     "durationSec": 0.634,
-     "clap": 0.046,
-     "snrDb": 79.0,
-     "loudnessLUFS": -22.1
+     "file": "bus-thud/bus-thud-02.wav",
+     "take": "p1-s9842",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9842,
+     "startSec": 2.072,
+     "durationSec": 0.926,
+     "clap": 0.117,
+     "snrDb": 56.8,
+     "loudnessLUFS": -22.7
     },
     {
-     "file": "cl-lock/cl-lock-03.wav",
-     "take": "p1-s9921",
-     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
-     "seed": 9921,
-     "startSec": 6.692,
-     "durationSec": 0.477,
-     "clap": 0.045,
-     "snrDb": 78.2,
-     "loudnessLUFS": -21.6
+     "file": "bus-thud/bus-thud-03.wav",
+     "take": "p1-s9843",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9843,
+     "startSec": 6.057,
+     "durationSec": 1.048,
+     "clap": 0.113,
+     "snrDb": 60.5,
+     "loudnessLUFS": -22.2
     },
     {
-     "file": "cl-lock/cl-lock-04.wav",
-     "take": "p1-s9922",
-     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
-     "seed": 9922,
-     "startSec": 3.26,
-     "durationSec": 0.405,
-     "clap": 0.03,
-     "snrDb": 82.4,
-     "loudnessLUFS": -24.3
-    },
-    {
-     "file": "cl-lock/cl-lock-05.wav",
-     "take": "p1-s9922",
-     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
-     "seed": 9922,
-     "startSec": 0.305,
-     "durationSec": 0.229,
-     "clap": 0.004,
-     "snrDb": 70.7,
-     "loudnessLUFS": -28.5
-    },
-    {
-     "file": "cl-lock/cl-lock-06.wav",
-     "take": "p0-s9922",
-     "prompt": "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
-     "seed": 9922,
-     "startSec": 5.439,
-     "durationSec": 0.226,
-     "clap": -0.002,
-     "snrDb": 71.8,
-     "loudnessLUFS": -20.3
-    },
-    {
-     "file": "cl-lock/cl-lock-07.wav",
-     "take": "p1-s9922",
-     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
-     "seed": 9922,
-     "startSec": 3.736,
-     "durationSec": 0.281,
-     "clap": -0.01,
-     "snrDb": 68.9,
-     "loudnessLUFS": -23.6
-    },
-    {
-     "file": "cl-lock/cl-lock-08.wav",
-     "take": "p0-s9922",
-     "prompt": "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
-     "seed": 9922,
-     "startSec": 2.021,
-     "durationSec": 0.437,
-     "clap": -0.015,
-     "snrDb": 67.1,
-     "loudnessLUFS": -21.7
-    }
-   ]
-  },
-  {
-   "id": "cl-office",
-   "kind": "sfx",
-   "files": [
-    "cl-office/cl-office-01.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "office",
-    "ambience"
-   ],
-   "durationSec": 6.946,
-   "prompt": [
-    "quiet office ambience, soft keyboard typing, a far telephone ringing, air conditioning hum, realistic, no music",
-    "a big quiet open-plan office room tone, faint keyboards and a far phone, realistic, no music"
-   ],
-   "seed": [
-    9931
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -20.0,
-   "replaces": null,
-   "takes": [
-    {
-     "file": "cl-office/cl-office-01.wav",
-     "take": "p0-s9931",
-     "prompt": "quiet office ambience, soft keyboard typing, a far telephone ringing, air conditioning hum, realistic, no music",
-     "seed": 9931,
-     "startSec": 0.273,
-     "durationSec": 6.946,
-     "clap": -0.245,
-     "snrDb": 51.9,
+     "file": "bus-thud/bus-thud-04.wav",
+     "take": "p1-s9841",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9841,
+     "startSec": 8.124,
+     "durationSec": 0.87,
+     "clap": 0.101,
+     "snrDb": 74.6,
      "loudnessLUFS": -20.0
-    }
-   ]
-  },
-  {
-   "id": "cl-morning",
-   "kind": "sfx",
-   "files": [
-    "cl-morning/cl-morning-01.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "birds",
-    "morning"
-   ],
-   "durationSec": 6.991,
-   "prompt": [
-    "early morning birdsong in a quiet suburban Japanese neighbourhood, sparrows chirping, gentle, realistic, no music",
-    "gentle morning birds singing outside a house, a calm quiet street, realistic, no music"
-   ],
-   "seed": [
-    9941
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -14.2,
-   "replaces": null,
-   "takes": [
+    },
     {
-     "file": "cl-morning/cl-morning-01.wav",
-     "take": "p1-s9941",
-     "prompt": "gentle morning birds singing outside a house, a calm quiet street, realistic, no music",
-     "seed": 9941,
-     "startSec": 0.535,
-     "durationSec": 6.991,
-     "clap": 0.04,
-     "snrDb": 59.1,
-     "loudnessLUFS": -14.2
-    }
-   ]
-  },
-  {
-   "id": "cl-kettle",
-   "kind": "sfx",
-   "files": [
-    "cl-kettle/cl-kettle-01.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "kettle",
-    "kitchen"
-   ],
-   "durationSec": 5.907,
-   "prompt": [
-    "a kettle heating on a gas hob, soft bubbling and a gentle steam whistle, quiet kitchen, realistic, no music",
-    "an iron kettle simmering and starting to whistle softly, kitchen, realistic, no music"
-   ],
-   "seed": [
-    9951
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -16.7,
-   "replaces": null,
-   "takes": [
+     "file": "bus-thud/bus-thud-05.wav",
+     "take": "p1-s9842",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9842,
+     "startSec": 8.42,
+     "durationSec": 0.976,
+     "clap": 0.1,
+     "snrDb": 55.5,
+     "loudnessLUFS": -22.0
+    },
     {
-     "file": "cl-kettle/cl-kettle-01.wav",
-     "take": "p0-s9951",
-     "prompt": "a kettle heating on a gas hob, soft bubbling and a gentle steam whistle, quiet kitchen, realistic, no music",
-     "seed": 9951,
-     "startSec": 0.781,
-     "durationSec": 5.907,
-     "clap": -0.043,
-     "snrDb": 25.6,
-     "loudnessLUFS": -16.7
-    }
-   ]
-  },
-  {
-   "id": "cl-evening",
-   "kind": "sfx",
-   "files": [
-    "cl-evening/cl-evening-01.wav"
-   ],
-   "gain": 0.35,
-   "tags": [
-    "crickets",
-    "train",
-    "evening"
-   ],
-   "durationSec": 5.062,
-   "prompt": [
-    "evening crickets chirping, a far away train passing on rails, quiet suburban dusk, realistic, no music",
-    "dusk in a quiet neighbourhood, crickets and a distant train rumbling by, realistic, no music"
-   ],
-   "seed": [
-    9961
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -17.6,
-   "replaces": null,
-   "takes": [
+     "file": "bus-thud/bus-thud-06.wav",
+     "take": "p1-s9842",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9842,
+     "startSec": 5.978,
+     "durationSec": 0.95,
+     "clap": 0.086,
+     "snrDb": 56.0,
+     "loudnessLUFS": -24.4
+    },
     {
-     "file": "cl-evening/cl-evening-01.wav",
-     "take": "p1-s9961",
-     "prompt": "dusk in a quiet neighbourhood, crickets and a distant train rumbling by, realistic, no music",
-     "seed": 9961,
-     "startSec": 0.824,
-     "durationSec": 5.062,
-     "clap": 0.013,
-     "snrDb": 21.0,
-     "loudnessLUFS": -17.6
+     "file": "bus-thud/bus-thud-07.wav",
+     "take": "p1-s9841",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9841,
+     "startSec": 3.135,
+     "durationSec": 0.914,
+     "clap": 0.075,
+     "snrDb": 74.6,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "bus-thud/bus-thud-08.wav",
+     "take": "p1-s9843",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9843,
+     "startSec": 8.044,
+     "durationSec": 1.084,
+     "clap": 0.069,
+     "snrDb": 62.9,
+     "loudnessLUFS": -20.6
     }
    ]
   },
   {
-   "id": "cl-tatami",
+   "id": "bus-creak",
    "kind": "sfx",
    "files": [
-    "cl-tatami/cl-tatami-01.wav",
-    "cl-tatami/cl-tatami-02.wav",
-    "cl-tatami/cl-tatami-03.wav",
-    "cl-tatami/cl-tatami-04.wav"
+    "bus-creak/bus-creak-01.wav",
+    "bus-creak/bus-creak-02.wav",
+    "bus-creak/bus-creak-03.wav",
+    "bus-creak/bus-creak-04.wav"
    ],
    "gain": 0.5,
    "tags": [
     "creak",
-    "tatami"
+    "metal",
+    "wood",
+    "crack"
    ],
-   "durationSec": 0.406,
+   "durationSec": 2.529,
    "prompt": [
-    "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
-    "slow careful footsteps and a wooden floor creak in a quiet old house, realistic, no music"
+    "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+    "a wooden support beam cracking and splitting under load, sharp wood crack then metal groan, realistic, no music"
    ],
    "seed": [
-    9981,
-    9981,
-    9981,
-    9981
+    9862,
+    9861,
+    9863,
+    9861
    ],
    "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
    "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -25.2,
+   "loudnessLUFS": -12.9,
    "replaces": null,
    "takes": [
     {
-     "file": "cl-tatami/cl-tatami-01.wav",
-     "take": "p0-s9981",
-     "prompt": "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
-     "seed": 9981,
-     "startSec": 2.313,
-     "durationSec": 0.328,
-     "clap": -0.071,
-     "snrDb": 54.1,
-     "loudnessLUFS": -28.7
+     "file": "bus-creak/bus-creak-01.wav",
+     "take": "p0-s9862",
+     "prompt": "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+     "seed": 9862,
+     "startSec": 5.529,
+     "durationSec": 2.38,
+     "clap": 0.08,
+     "snrDb": 36.4,
+     "loudnessLUFS": -12.9
     },
     {
-     "file": "cl-tatami/cl-tatami-02.wav",
-     "take": "p1-s9981",
-     "prompt": "slow careful footsteps and a wooden floor creak in a quiet old house, realistic, no music",
-     "seed": 9981,
-     "startSec": 3.404,
-     "durationSec": 0.317,
-     "clap": -0.227,
-     "snrDb": 65.6,
-     "loudnessLUFS": -21.7
+     "file": "bus-creak/bus-creak-02.wav",
+     "take": "p0-s9861",
+     "prompt": "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+     "seed": 9861,
+     "startSec": 4.659,
+     "durationSec": 2.598,
+     "clap": 0.062,
+     "snrDb": 36.0,
+     "loudnessLUFS": -12.3
     },
     {
-     "file": "cl-tatami/cl-tatami-03.wav",
-     "take": "p0-s9981",
-     "prompt": "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
-     "seed": 9981,
-     "startSec": 3.576,
-     "durationSec": 0.673,
-     "clap": -0.237,
-     "snrDb": 67.0,
+     "file": "bus-creak/bus-creak-03.wav",
+     "take": "p0-s9863",
+     "prompt": "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+     "seed": 9863,
+     "startSec": 2.206,
+     "durationSec": 2.461,
+     "clap": 0.056,
+     "snrDb": 39.4,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "bus-creak/bus-creak-04.wav",
+     "take": "p1-s9861",
+     "prompt": "a wooden support beam cracking and splitting under load, sharp wood crack then metal groan, realistic, no music",
+     "seed": 9861,
+     "startSec": 1.893,
+     "durationSec": 5.084,
+     "clap": 0.034,
+     "snrDb": 64.4,
      "loudnessLUFS": -22.7
-    },
-    {
-     "file": "cl-tatami/cl-tatami-04.wav",
-     "take": "p0-s9981",
-     "prompt": "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
-     "seed": 9981,
-     "startSec": 6.101,
-     "durationSec": 0.485,
-     "clap": -0.266,
-     "snrDb": 65.5,
-     "loudnessLUFS": -27.7
     }
    ]
   },
   {
-   "id": "cl-police",
+   "id": "bus-dust",
    "kind": "sfx",
    "files": [
-    "cl-police/cl-police-01.wav",
-    "cl-police/cl-police-02.wav"
+    "bus-dust/bus-dust-01.wav",
+    "bus-dust/bus-dust-02.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "car",
-    "street"
+    "dust",
+    "dirt",
+    "trickle"
    ],
-   "durationSec": 6.434,
+   "durationSec": 4.215,
    "prompt": [
-    "a small car pulling up and stopping on a quiet street, engine idling then switching off, a car door shutting, realistic, no music",
-    "a car arriving on a quiet residential street and stopping, the door opening and closing, realistic, no music"
+    "fine dirt and sand trickling down through a crack onto a metal floor, quiet, close, realistic, no music",
+    "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music"
    ],
    "seed": [
-    9991,
-    9991
+    9871,
+    9873
    ],
    "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
    "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -26.4,
+   "loudnessLUFS": -17.1,
    "replaces": null,
    "takes": [
     {
-     "file": "cl-police/cl-police-01.wav",
-     "take": "p1-s9991",
-     "prompt": "a car arriving on a quiet residential street and stopping, the door opening and closing, realistic, no music",
-     "seed": 9991,
-     "startSec": 0.918,
-     "durationSec": 6.582,
-     "clap": 0.017,
-     "snrDb": 76.0,
-     "loudnessLUFS": -28.1
+     "file": "bus-dust/bus-dust-01.wav",
+     "take": "p1-s9871",
+     "prompt": "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music",
+     "seed": 9871,
+     "startSec": 0.766,
+     "durationSec": 5.355,
+     "clap": 0.166,
+     "snrDb": 21.7,
+     "loudnessLUFS": -16.1
     },
     {
-     "file": "cl-police/cl-police-02.wav",
-     "take": "p0-s9991",
-     "prompt": "a small car pulling up and stopping on a quiet street, engine idling then switching off, a car door shutting, realistic, no music",
-     "seed": 9991,
-     "startSec": 0.203,
-     "durationSec": 6.287,
-     "clap": -0.094,
-     "snrDb": 42.8,
-     "loudnessLUFS": -24.6
-    }
-   ]
-  },
-  {
-   "id": "cl-room",
-   "kind": "sfx",
-   "files": [
-    "cl-room/cl-room-01.wav"
-   ],
-   "gain": 0.3,
-   "tags": [
-    "room",
-    "tone"
-   ],
-   "durationSec": 5.938,
-   "prompt": [
-    "quiet empty house room tone at night, a very faint low hum, almost silence, realistic, no music",
-    "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
-   ],
-   "seed": [
-    10011
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -13.8,
-   "replaces": null,
-   "takes": [
-    {
-     "file": "cl-room/cl-room-01.wav",
-     "take": "p1-s10011",
-     "prompt": "the near silence of an empty dark room, faint air, far distant hum, realistic, no music",
-     "seed": 10011,
-     "startSec": 0.239,
-     "durationSec": 5.938,
-     "clap": -0.216,
-     "snrDb": 41.2,
-     "loudnessLUFS": -13.8
-    }
-   ]
-  },
-  {
-   "id": "cl-breath",
-   "kind": "sfx",
-   "files": [
-    "cl-breath/cl-breath-01.wav",
-    "cl-breath/cl-breath-02.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "breath"
-   ],
-   "durationSec": 2.583,
-   "prompt": [
-    "one slow held breath drawn in and let out, very close to the microphone, a person trying not to be heard, realistic, no music",
-    "a single quiet nervous breath in the dark, close, human, realistic, no music"
-   ],
-   "seed": [
-    10021,
-    10021
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -15.1,
-   "replaces": null,
-   "takes": [
-    {
-     "file": "cl-breath/cl-breath-01.wav",
-     "take": "p0-s10021",
-     "prompt": "one slow held breath drawn in and let out, very close to the microphone, a person trying not to be heard, realistic, no music",
-     "seed": 10021,
-     "startSec": 2.003,
-     "durationSec": 1.166,
+     "file": "bus-dust/bus-dust-02.wav",
+     "take": "p1-s9873",
+     "prompt": "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music",
+     "seed": 9873,
+     "startSec": 3.268,
+     "durationSec": 3.074,
      "clap": 0.059,
-     "snrDb": 57.0,
-     "loudnessLUFS": -16.8
+     "snrDb": 28.7,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "bus-crash",
+   "kind": "sfx",
+   "files": [
+    "bus-crash/bus-crash-01.wav",
+    "bus-crash/bus-crash-02.wav",
+    "bus-crash/bus-crash-03.wav",
+    "bus-crash/bus-crash-04.wav",
+    "bus-crash/bus-crash-05.wav",
+    "bus-crash/bus-crash-06.wav",
+    "bus-crash/bus-crash-07.wav",
+    "bus-crash/bus-crash-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crash",
+    "metal",
+    "bang"
+   ],
+   "durationSec": 1.507,
+   "prompt": [
+    "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+    "a heavy lid breaking free and big batteries smashing onto a metal floor, loud crash, realistic, no music"
+   ],
+   "seed": [
+    9881,
+    9883,
+    9882,
+    9882,
+    9883,
+    9882,
+    9881,
+    9883
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-crash/bus-crash-01.wav",
+     "take": "p0-s9881",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9881,
+     "startSec": 3.122,
+     "durationSec": 1.315,
+     "clap": 0.108,
+     "snrDb": 56.6,
+     "loudnessLUFS": -21.9
     },
     {
-     "file": "cl-breath/cl-breath-02.wav",
-     "take": "p1-s10021",
-     "prompt": "a single quiet nervous breath in the dark, close, human, realistic, no music",
-     "seed": 10021,
-     "startSec": 1.991,
+     "file": "bus-crash/bus-crash-02.wav",
+     "take": "p0-s9883",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9883,
+     "startSec": 6.5,
+     "durationSec": 1.493,
+     "clap": 0.094,
+     "snrDb": 51.9,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "bus-crash/bus-crash-03.wav",
+     "take": "p0-s9882",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9882,
+     "startSec": 0.422,
+     "durationSec": 1.592,
+     "clap": 0.059,
+     "snrDb": 64.8,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "bus-crash/bus-crash-04.wav",
+     "take": "p0-s9882",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9882,
+     "startSec": 6.215,
+     "durationSec": 1.778,
+     "clap": 0.056,
+     "snrDb": 60.4,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "bus-crash/bus-crash-05.wav",
+     "take": "p0-s9883",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9883,
+     "startSec": 2.868,
+     "durationSec": 1.521,
+     "clap": 0.055,
+     "snrDb": 53.2,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "bus-crash/bus-crash-06.wav",
+     "take": "p0-s9882",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9882,
+     "startSec": 3.028,
+     "durationSec": 1.23,
+     "clap": 0.032,
+     "snrDb": 63.3,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "bus-crash/bus-crash-07.wav",
+     "take": "p0-s9881",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9881,
+     "startSec": 5.359,
+     "durationSec": 1.763,
+     "clap": 0.026,
+     "snrDb": 55.3,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "bus-crash/bus-crash-08.wav",
+     "take": "p0-s9883",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9883,
+     "startSec": 5.097,
+     "durationSec": 0.998,
+     "clap": 0.02,
+     "snrDb": 39.2,
+     "loudnessLUFS": -19.5
+    }
+   ]
+  },
+  {
+   "id": "bus-dig",
+   "kind": "sfx",
+   "files": [
+    "bus-dig/bus-dig-01.wav",
+    "bus-dig/bus-dig-02.wav",
+    "bus-dig/bus-dig-03.wav",
+    "bus-dig/bus-dig-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dig",
+    "dirt",
+    "hands"
+   ],
+   "durationSec": 5.576,
+   "prompt": [
+    "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+    "scraping and pushing up through loose soil, dirt crumbling and pouring, close, realistic, no music"
+   ],
+   "seed": [
+    9891,
+    9893,
+    9892,
+    9892
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-dig/bus-dig-01.wav",
+     "take": "p0-s9891",
+     "prompt": "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+     "seed": 9891,
+     "startSec": 1.01,
+     "durationSec": 5.555,
+     "clap": -0.019,
+     "snrDb": 85.7,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "bus-dig/bus-dig-02.wav",
+     "take": "p0-s9893",
+     "prompt": "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+     "seed": 9893,
+     "startSec": 0.875,
+     "durationSec": 5.597,
+     "clap": -0.027,
+     "snrDb": 66.8,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "bus-dig/bus-dig-03.wav",
+     "take": "p1-s9892",
+     "prompt": "scraping and pushing up through loose soil, dirt crumbling and pouring, close, realistic, no music",
+     "seed": 9892,
+     "startSec": 1.602,
+     "durationSec": 6.496,
+     "clap": -0.032,
+     "snrDb": 83.8,
+     "loudnessLUFS": -31.0
+    },
+    {
+     "file": "bus-dig/bus-dig-04.wav",
+     "take": "p0-s9892",
+     "prompt": "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+     "seed": 9892,
+     "startSec": 3.493,
+     "durationSec": 4.419,
+     "clap": -0.036,
+     "snrDb": 104.9,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "bus-bus",
+   "kind": "sfx",
+   "files": [
+    "bus-bus/bus-bus-01.wav",
+    "bus-bus/bus-bus-02.wav",
+    "bus-bus/bus-bus-03.wav",
+    "bus-bus/bus-bus-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bus",
+    "engine",
+    "road"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+    "an old school bus engine and road noise from inside, windows down, summer, realistic, no music"
+   ],
+   "seed": [
+    9911,
+    9913,
+    9912,
+    9913
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-bus/bus-bus-01.wav",
+     "take": "p1-s9911",
+     "prompt": "an old school bus engine and road noise from inside, windows down, summer, realistic, no music",
+     "seed": 9911,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.004,
+     "snrDb": 0.0,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "bus-bus/bus-bus-02.wav",
+     "take": "p1-s9913",
+     "prompt": "an old school bus engine and road noise from inside, windows down, summer, realistic, no music",
+     "seed": 9913,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.071,
+     "snrDb": 0.0,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "bus-bus/bus-bus-03.wav",
+     "take": "p0-s9912",
+     "prompt": "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+     "seed": 9912,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.072,
+     "snrDb": 0.0,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "bus-bus/bus-bus-04.wav",
+     "take": "p0-s9913",
+     "prompt": "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+     "seed": 9913,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.075,
+     "snrDb": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-van",
+   "kind": "sfx",
+   "files": [
+    "bus-van/bus-van-01.wav",
+    "bus-van/bus-van-02.wav",
+    "bus-van/bus-van-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "road"
+   ],
+   "durationSec": 8.934,
+   "prompt": [
+    "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+    "the steady rumble of a van on a highway heard from the back cargo area, realistic, no music"
+   ],
+   "seed": [
+    9923,
+    9921,
+    9922
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-van/bus-van-01.wav",
+     "take": "p0-s9923",
+     "prompt": "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+     "seed": 9923,
+     "startSec": 0.034,
+     "durationSec": 8.949,
+     "clap": 0.03,
+     "snrDb": 59.2,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "bus-van/bus-van-02.wav",
+     "take": "p0-s9921",
+     "prompt": "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+     "seed": 9921,
+     "startSec": 0.0,
+     "durationSec": 8.934,
+     "clap": 0.029,
+     "snrDb": 44.2,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "bus-van/bus-van-03.wav",
+     "take": "p0-s9922",
+     "prompt": "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+     "seed": 9922,
+     "startSec": 0.081,
+     "durationSec": 8.934,
+     "clap": -0.008,
+     "snrDb": 42.5,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "bus-night",
+   "kind": "sfx",
+   "files": [
+    "bus-night/bus-night-01.wav",
+    "bus-night/bus-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets"
+   ],
+   "durationSec": 8.261,
+   "prompt": [
+    "a quiet gravel quarry at night in summer, crickets, far wind, nothing else, realistic, no music",
+    "night in a dry California field, crickets and a faint breeze, very still, realistic, no music"
+   ],
+   "seed": [
+    9932,
+    9931
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-night/bus-night-01.wav",
+     "take": "p1-s9932",
+     "prompt": "night in a dry California field, crickets and a faint breeze, very still, realistic, no music",
+     "seed": 9932,
+     "startSec": 0.015,
+     "durationSec": 9.006,
+     "clap": -0.011,
+     "snrDb": 35.8,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "bus-night/bus-night-02.wav",
+     "take": "p1-s9931",
+     "prompt": "night in a dry California field, crickets and a faint breeze, very still, realistic, no music",
+     "seed": 9931,
+     "startSec": 0.003,
+     "durationSec": 7.515,
+     "clap": -0.197,
+     "snrDb": 30.2,
+     "loudnessLUFS": -30.2
+    }
+   ]
+  },
+  {
+   "id": "bus-wood",
+   "kind": "sfx",
+   "files": [
+    "bus-wood/bus-wood-01.wav",
+    "bus-wood/bus-wood-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "knock",
+    "box"
+   ],
+   "durationSec": 0.463,
+   "prompt": [
+    "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+    "pounding on a wooden board overhead, splintering a little, close, realistic, no music"
+   ],
+   "seed": [
+    9973,
+    9973
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-wood/bus-wood-01.wav",
+     "take": "p0-s9973",
+     "prompt": "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+     "seed": 9973,
+     "startSec": 7.37,
+     "durationSec": 0.463,
+     "clap": 0.024,
+     "snrDb": 66.3,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "bus-wood/bus-wood-02.wav",
+     "take": "p0-s9973",
+     "prompt": "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+     "seed": 9973,
+     "startSec": 8.514,
+     "durationSec": 0.463,
+     "clap": 0.005,
+     "snrDb": 65.9,
+     "loudnessLUFS": -20.1
+    }
+   ]
+  },
+  {
+   "id": "bus-brake",
+   "kind": "sfx",
+   "files": [
+    "bus-brake/bus-brake-01.wav",
+    "bus-brake/bus-brake-02.wav",
+    "bus-brake/bus-brake-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brake",
+    "bus"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "an old school bus braking hard on a dusty road, squealing air brakes and tires, realistic, no music",
+    "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music"
+   ],
+   "seed": [
+    9981,
+    9982,
+    9983
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-brake/bus-brake-01.wav",
+     "take": "p1-s9981",
+     "prompt": "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music",
+     "seed": 9981,
+     "startSec": 0.837,
      "durationSec": 4.0,
-     "clap": -0.102,
-     "snrDb": 57.7,
-     "loudnessLUFS": -13.3
+     "clap": 0.089,
+     "snrDb": 45.8,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "bus-brake/bus-brake-02.wav",
+     "take": "p1-s9982",
+     "prompt": "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music",
+     "seed": 9982,
+     "startSec": 1.309,
+     "durationSec": 4.0,
+     "clap": 0.09,
+     "snrDb": 29.8,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "bus-brake/bus-brake-03.wav",
+     "take": "p1-s9983",
+     "prompt": "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music",
+     "seed": 9983,
+     "startSec": 4.403,
+     "durationSec": 3.947,
+     "clap": -0.014,
+     "snrDb": 26.3,
+     "loudnessLUFS": -15.3
+    }
+   ]
+  },
+  {
+   "id": "bus-breath",
+   "kind": "sfx",
+   "files": [
+    "bus-breath/bus-breath-01.wav",
+    "bus-breath/bus-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "people"
+   ],
+   "durationSec": 8.677,
+   "prompt": [
+    "many people breathing slowly in a small dark enclosed space, quiet, close, realistic, no music",
+    "children breathing softly while resting in the dark, a few sniffles, very quiet, realistic, no music"
+   ],
+   "seed": [
+    9992,
+    9992
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-breath/bus-breath-01.wav",
+     "take": "p0-s9992",
+     "prompt": "many people breathing slowly in a small dark enclosed space, quiet, close, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.732,
+     "durationSec": 8.704,
+     "clap": 0.172,
+     "snrDb": 44.2,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "bus-breath/bus-breath-02.wav",
+     "take": "p1-s9992",
+     "prompt": "children breathing softly while resting in the dark, a few sniffles, very quiet, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.427,
+     "durationSec": 8.649,
+     "clap": 0.029,
+     "snrDb": 48.8,
+     "loudnessLUFS": -13.6
     }
    ]
   },
@@ -12722,6 +13232,1582 @@
      "clap": -0.103,
      "snrDb": 53.4,
      "loudnessLUFS": -25.4
+    }
+   ]
+  },
+  {
+   "id": "cl-buzz",
+   "kind": "sfx",
+   "files": [
+    "cl-buzz/cl-buzz-01.wav",
+    "cl-buzz/cl-buzz-02.wav",
+    "cl-buzz/cl-buzz-03.wav",
+    "cl-buzz/cl-buzz-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "phone",
+    "buzz"
+   ],
+   "durationSec": 1.445,
+   "prompt": [
+    "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
+    "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music"
+   ],
+   "seed": [
+    9902,
+    9902,
+    9902,
+    9902
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-buzz/cl-buzz-01.wav",
+     "take": "p0-s9902",
+     "prompt": "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
+     "seed": 9902,
+     "startSec": 0.262,
+     "durationSec": 1.975,
+     "clap": 0.29,
+     "snrDb": 60.9,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "cl-buzz/cl-buzz-02.wav",
+     "take": "p0-s9902",
+     "prompt": "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
+     "seed": 9902,
+     "startSec": 4.274,
+     "durationSec": 1.435,
+     "clap": 0.276,
+     "snrDb": 57.8,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "cl-buzz/cl-buzz-03.wav",
+     "take": "p1-s9902",
+     "prompt": "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music",
+     "seed": 9902,
+     "startSec": 0.253,
+     "durationSec": 1.207,
+     "clap": 0.198,
+     "snrDb": 39.6,
+     "loudnessLUFS": -8.9
+    },
+    {
+     "file": "cl-buzz/cl-buzz-04.wav",
+     "take": "p1-s9902",
+     "prompt": "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music",
+     "seed": 9902,
+     "startSec": 6.008,
+     "durationSec": 1.454,
+     "clap": 0.185,
+     "snrDb": 39.1,
+     "loudnessLUFS": -9.0
+    }
+   ]
+  },
+  {
+   "id": "cl-fusuma",
+   "kind": "sfx",
+   "files": [
+    "cl-fusuma/cl-fusuma-01.wav",
+    "cl-fusuma/cl-fusuma-02.wav",
+    "cl-fusuma/cl-fusuma-03.wav",
+    "cl-fusuma/cl-fusuma-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "wood",
+    "slide"
+   ],
+   "durationSec": 2.451,
+   "prompt": [
+    "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
+    "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music"
+   ],
+   "seed": [
+    9912,
+    9911,
+    9912,
+    9911
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-fusuma/cl-fusuma-01.wav",
+     "take": "p1-s9912",
+     "prompt": "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music",
+     "seed": 9912,
+     "startSec": 0.625,
+     "durationSec": 2.492,
+     "clap": 0.246,
+     "snrDb": 45.1,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "cl-fusuma/cl-fusuma-02.wav",
+     "take": "p0-s9911",
+     "prompt": "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
+     "seed": 9911,
+     "startSec": 0.457,
+     "durationSec": 2.41,
+     "clap": 0.23,
+     "snrDb": 57.7,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "cl-fusuma/cl-fusuma-03.wav",
+     "take": "p0-s9912",
+     "prompt": "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
+     "seed": 9912,
+     "startSec": 0.676,
+     "durationSec": 2.183,
+     "clap": 0.21,
+     "snrDb": 60.0,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "cl-fusuma/cl-fusuma-04.wav",
+     "take": "p1-s9911",
+     "prompt": "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music",
+     "seed": 9911,
+     "startSec": 0.461,
+     "durationSec": 2.718,
+     "clap": 0.208,
+     "snrDb": 48.8,
+     "loudnessLUFS": -15.4
+    }
+   ]
+  },
+  {
+   "id": "cl-lock",
+   "kind": "sfx",
+   "files": [
+    "cl-lock/cl-lock-01.wav",
+    "cl-lock/cl-lock-02.wav",
+    "cl-lock/cl-lock-03.wav",
+    "cl-lock/cl-lock-04.wav",
+    "cl-lock/cl-lock-05.wav",
+    "cl-lock/cl-lock-06.wav",
+    "cl-lock/cl-lock-07.wav",
+    "cl-lock/cl-lock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lock",
+    "rattle"
+   ],
+   "durationSec": 0.421,
+   "prompt": [
+    "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
+    "a key turning in a lock and a door handle rattled twice, front door, realistic, no music"
+   ],
+   "seed": [
+    9921,
+    9921,
+    9921,
+    9922,
+    9922,
+    9922,
+    9922,
+    9922
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-lock/cl-lock-01.wav",
+     "take": "p1-s9921",
+     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
+     "seed": 9921,
+     "startSec": 5.16,
+     "durationSec": 0.795,
+     "clap": 0.078,
+     "snrDb": 80.1,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "cl-lock/cl-lock-02.wav",
+     "take": "p1-s9921",
+     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
+     "seed": 9921,
+     "startSec": 0.544,
+     "durationSec": 0.634,
+     "clap": 0.046,
+     "snrDb": 79.0,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "cl-lock/cl-lock-03.wav",
+     "take": "p1-s9921",
+     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
+     "seed": 9921,
+     "startSec": 6.692,
+     "durationSec": 0.477,
+     "clap": 0.045,
+     "snrDb": 78.2,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "cl-lock/cl-lock-04.wav",
+     "take": "p1-s9922",
+     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
+     "seed": 9922,
+     "startSec": 3.26,
+     "durationSec": 0.405,
+     "clap": 0.03,
+     "snrDb": 82.4,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "cl-lock/cl-lock-05.wav",
+     "take": "p1-s9922",
+     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
+     "seed": 9922,
+     "startSec": 0.305,
+     "durationSec": 0.229,
+     "clap": 0.004,
+     "snrDb": 70.7,
+     "loudnessLUFS": -28.5
+    },
+    {
+     "file": "cl-lock/cl-lock-06.wav",
+     "take": "p0-s9922",
+     "prompt": "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
+     "seed": 9922,
+     "startSec": 5.439,
+     "durationSec": 0.226,
+     "clap": -0.002,
+     "snrDb": 71.8,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "cl-lock/cl-lock-07.wav",
+     "take": "p1-s9922",
+     "prompt": "a key turning in a lock and a door handle rattled twice, front door, realistic, no music",
+     "seed": 9922,
+     "startSec": 3.736,
+     "durationSec": 0.281,
+     "clap": -0.01,
+     "snrDb": 68.9,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "cl-lock/cl-lock-08.wav",
+     "take": "p0-s9922",
+     "prompt": "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
+     "seed": 9922,
+     "startSec": 2.021,
+     "durationSec": 0.437,
+     "clap": -0.015,
+     "snrDb": 67.1,
+     "loudnessLUFS": -21.7
+    }
+   ]
+  },
+  {
+   "id": "cl-office",
+   "kind": "sfx",
+   "files": [
+    "cl-office/cl-office-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "office",
+    "ambience"
+   ],
+   "durationSec": 6.946,
+   "prompt": [
+    "quiet office ambience, soft keyboard typing, a far telephone ringing, air conditioning hum, realistic, no music",
+    "a big quiet open-plan office room tone, faint keyboards and a far phone, realistic, no music"
+   ],
+   "seed": [
+    9931
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-office/cl-office-01.wav",
+     "take": "p0-s9931",
+     "prompt": "quiet office ambience, soft keyboard typing, a far telephone ringing, air conditioning hum, realistic, no music",
+     "seed": 9931,
+     "startSec": 0.273,
+     "durationSec": 6.946,
+     "clap": -0.245,
+     "snrDb": 51.9,
+     "loudnessLUFS": -20.0
+    }
+   ]
+  },
+  {
+   "id": "cl-morning",
+   "kind": "sfx",
+   "files": [
+    "cl-morning/cl-morning-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "birds",
+    "morning"
+   ],
+   "durationSec": 6.991,
+   "prompt": [
+    "early morning birdsong in a quiet suburban Japanese neighbourhood, sparrows chirping, gentle, realistic, no music",
+    "gentle morning birds singing outside a house, a calm quiet street, realistic, no music"
+   ],
+   "seed": [
+    9941
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-morning/cl-morning-01.wav",
+     "take": "p1-s9941",
+     "prompt": "gentle morning birds singing outside a house, a calm quiet street, realistic, no music",
+     "seed": 9941,
+     "startSec": 0.535,
+     "durationSec": 6.991,
+     "clap": 0.04,
+     "snrDb": 59.1,
+     "loudnessLUFS": -14.2
+    }
+   ]
+  },
+  {
+   "id": "cl-kettle",
+   "kind": "sfx",
+   "files": [
+    "cl-kettle/cl-kettle-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "kettle",
+    "kitchen"
+   ],
+   "durationSec": 5.907,
+   "prompt": [
+    "a kettle heating on a gas hob, soft bubbling and a gentle steam whistle, quiet kitchen, realistic, no music",
+    "an iron kettle simmering and starting to whistle softly, kitchen, realistic, no music"
+   ],
+   "seed": [
+    9951
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-kettle/cl-kettle-01.wav",
+     "take": "p0-s9951",
+     "prompt": "a kettle heating on a gas hob, soft bubbling and a gentle steam whistle, quiet kitchen, realistic, no music",
+     "seed": 9951,
+     "startSec": 0.781,
+     "durationSec": 5.907,
+     "clap": -0.043,
+     "snrDb": 25.6,
+     "loudnessLUFS": -16.7
+    }
+   ]
+  },
+  {
+   "id": "cl-evening",
+   "kind": "sfx",
+   "files": [
+    "cl-evening/cl-evening-01.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "crickets",
+    "train",
+    "evening"
+   ],
+   "durationSec": 5.062,
+   "prompt": [
+    "evening crickets chirping, a far away train passing on rails, quiet suburban dusk, realistic, no music",
+    "dusk in a quiet neighbourhood, crickets and a distant train rumbling by, realistic, no music"
+   ],
+   "seed": [
+    9961
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-evening/cl-evening-01.wav",
+     "take": "p1-s9961",
+     "prompt": "dusk in a quiet neighbourhood, crickets and a distant train rumbling by, realistic, no music",
+     "seed": 9961,
+     "startSec": 0.824,
+     "durationSec": 5.062,
+     "clap": 0.013,
+     "snrDb": 21.0,
+     "loudnessLUFS": -17.6
+    }
+   ]
+  },
+  {
+   "id": "cl-tatami",
+   "kind": "sfx",
+   "files": [
+    "cl-tatami/cl-tatami-01.wav",
+    "cl-tatami/cl-tatami-02.wav",
+    "cl-tatami/cl-tatami-03.wav",
+    "cl-tatami/cl-tatami-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "tatami"
+   ],
+   "durationSec": 0.406,
+   "prompt": [
+    "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
+    "slow careful footsteps and a wooden floor creak in a quiet old house, realistic, no music"
+   ],
+   "seed": [
+    9981,
+    9981,
+    9981,
+    9981
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-tatami/cl-tatami-01.wav",
+     "take": "p0-s9981",
+     "prompt": "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
+     "seed": 9981,
+     "startSec": 2.313,
+     "durationSec": 0.328,
+     "clap": -0.071,
+     "snrDb": 54.1,
+     "loudnessLUFS": -28.7
+    },
+    {
+     "file": "cl-tatami/cl-tatami-02.wav",
+     "take": "p1-s9981",
+     "prompt": "slow careful footsteps and a wooden floor creak in a quiet old house, realistic, no music",
+     "seed": 9981,
+     "startSec": 3.404,
+     "durationSec": 0.317,
+     "clap": -0.227,
+     "snrDb": 65.6,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "cl-tatami/cl-tatami-03.wav",
+     "take": "p0-s9981",
+     "prompt": "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
+     "seed": 9981,
+     "startSec": 3.576,
+     "durationSec": 0.673,
+     "clap": -0.237,
+     "snrDb": 67.0,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "cl-tatami/cl-tatami-04.wav",
+     "take": "p0-s9981",
+     "prompt": "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
+     "seed": 9981,
+     "startSec": 6.101,
+     "durationSec": 0.485,
+     "clap": -0.266,
+     "snrDb": 65.5,
+     "loudnessLUFS": -27.7
+    }
+   ]
+  },
+  {
+   "id": "cl-police",
+   "kind": "sfx",
+   "files": [
+    "cl-police/cl-police-01.wav",
+    "cl-police/cl-police-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "street"
+   ],
+   "durationSec": 6.434,
+   "prompt": [
+    "a small car pulling up and stopping on a quiet street, engine idling then switching off, a car door shutting, realistic, no music",
+    "a car arriving on a quiet residential street and stopping, the door opening and closing, realistic, no music"
+   ],
+   "seed": [
+    9991,
+    9991
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-police/cl-police-01.wav",
+     "take": "p1-s9991",
+     "prompt": "a car arriving on a quiet residential street and stopping, the door opening and closing, realistic, no music",
+     "seed": 9991,
+     "startSec": 0.918,
+     "durationSec": 6.582,
+     "clap": 0.017,
+     "snrDb": 76.0,
+     "loudnessLUFS": -28.1
+    },
+    {
+     "file": "cl-police/cl-police-02.wav",
+     "take": "p0-s9991",
+     "prompt": "a small car pulling up and stopping on a quiet street, engine idling then switching off, a car door shutting, realistic, no music",
+     "seed": 9991,
+     "startSec": 0.203,
+     "durationSec": 6.287,
+     "clap": -0.094,
+     "snrDb": 42.8,
+     "loudnessLUFS": -24.6
+    }
+   ]
+  },
+  {
+   "id": "cl-breath",
+   "kind": "sfx",
+   "files": [
+    "cl-breath/cl-breath-01.wav",
+    "cl-breath/cl-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ],
+   "durationSec": 2.583,
+   "prompt": [
+    "one slow held breath drawn in and let out, very close to the microphone, a person trying not to be heard, realistic, no music",
+    "a single quiet nervous breath in the dark, close, human, realistic, no music"
+   ],
+   "seed": [
+    10021,
+    10021
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-breath/cl-breath-01.wav",
+     "take": "p0-s10021",
+     "prompt": "one slow held breath drawn in and let out, very close to the microphone, a person trying not to be heard, realistic, no music",
+     "seed": 10021,
+     "startSec": 2.003,
+     "durationSec": 1.166,
+     "clap": 0.059,
+     "snrDb": 57.0,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "cl-breath/cl-breath-02.wav",
+     "take": "p1-s10021",
+     "prompt": "a single quiet nervous breath in the dark, close, human, realistic, no music",
+     "seed": 10021,
+     "startSec": 1.991,
+     "durationSec": 4.0,
+     "clap": -0.102,
+     "snrDb": 57.7,
+     "loudnessLUFS": -13.3
+    }
+   ]
+  },
+  {
+   "id": "cl-room",
+   "kind": "sfx",
+   "files": [
+    "cl-room/cl-room-01.wav",
+    "cl-room/cl-room-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "room",
+    "tone"
+   ],
+   "durationSec": 6.454,
+   "prompt": [
+    "quiet empty house room tone at night, almost silence, realistic, no music",
+    "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
+   ],
+   "seed": [
+    10011,
+    10011
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-room/cl-room-01.wav",
+     "take": "p1-s10011",
+     "prompt": "the near silence of an empty dark room, faint air, far distant hum, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.239,
+     "durationSec": 5.938,
+     "clap": -0.216,
+     "snrDb": 41.2,
+     "loudnessLUFS": -13.8
+    },
+    {
+     "file": "cl-room/cl-room-02.wav",
+     "take": "p0-s10011",
+     "prompt": "quiet empty house room tone at night, almost silence, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.583,
+     "durationSec": 6.969,
+     "clap": -0.322,
+     "snrDb": 57.7,
+     "loudnessLUFS": -26.1
+    }
+   ]
+  },
+  {
+   "id": "hs-cicadas-day",
+   "kind": "sfx",
+   "files": [
+    "hs-cicadas-day/hs-cicadas-day-01.wav",
+    "hs-cicadas-day/hs-cicadas-day-02.wav",
+    "hs-cicadas-day/hs-cicadas-day-03.wav",
+    "hs-cicadas-day/hs-cicadas-day-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cicadas",
+    "summer",
+    "day"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a dense chorus of cicadas on a hot summer afternoon in a Japanese countryside, steady loud drone, bright, outdoors, realistic, no music, no voice",
+    "higurashi and minmin zemi cicadas shrilling in cedar trees, midday heat, far and near, outdoor ambience, realistic, no music, no voice"
+   ],
+   "seed": [
+    7102,
+    7101,
+    7101,
+    7102
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-01.wav",
+     "take": "p0-s7102",
+     "prompt": "a dense chorus of cicadas on a hot summer afternoon in a Japanese countryside, steady loud drone, bright, outdoors, realistic, no music, no voice",
+     "seed": 7102,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.018,
+     "snrDb": 0.0,
+     "loudnessLUFS": -7.9
+    },
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-02.wav",
+     "take": "p0-s7101",
+     "prompt": "a dense chorus of cicadas on a hot summer afternoon in a Japanese countryside, steady loud drone, bright, outdoors, realistic, no music, no voice",
+     "seed": 7101,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.039,
+     "snrDb": 0.0,
+     "loudnessLUFS": -9.9
+    },
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-03.wav",
+     "take": "p1-s7101",
+     "prompt": "higurashi and minmin zemi cicadas shrilling in cedar trees, midday heat, far and near, outdoor ambience, realistic, no music, no voice",
+     "seed": 7101,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.084,
+     "snrDb": 0.0,
+     "loudnessLUFS": -11.2
+    },
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-04.wav",
+     "take": "p1-s7102",
+     "prompt": "higurashi and minmin zemi cicadas shrilling in cedar trees, midday heat, far and near, outdoor ambience, realistic, no music, no voice",
+     "seed": 7102,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.086,
+     "snrDb": 0.0,
+     "loudnessLUFS": -11.4
+    }
+   ]
+  },
+  {
+   "id": "hs-crickets",
+   "kind": "sfx",
+   "files": [
+    "hs-crickets/hs-crickets-01.wav",
+    "hs-crickets/hs-crickets-02.wav",
+    "hs-crickets/hs-crickets-03.wav",
+    "hs-crickets/hs-crickets-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a few crickets chirping slowly in a quiet Japanese summer night outside an old wooden house, sparse, gentle, outdoor ambience, realistic, no music, no voice",
+    "soft night insects, crickets and a distant frog, very quiet and calm, rural Japan, realistic, no music, no voice"
+   ],
+   "seed": [
+    7111,
+    7111,
+    7112,
+    7112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-crickets/hs-crickets-01.wav",
+     "take": "p0-s7111",
+     "prompt": "a few crickets chirping slowly in a quiet Japanese summer night outside an old wooden house, sparse, gentle, outdoor ambience, realistic, no music, no voice",
+     "seed": 7111,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.063,
+     "snrDb": 0.0,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "hs-crickets/hs-crickets-02.wav",
+     "take": "p1-s7111",
+     "prompt": "soft night insects, crickets and a distant frog, very quiet and calm, rural Japan, realistic, no music, no voice",
+     "seed": 7111,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.018,
+     "snrDb": 0.0,
+     "loudnessLUFS": -13.6
+    },
+    {
+     "file": "hs-crickets/hs-crickets-03.wav",
+     "take": "p0-s7112",
+     "prompt": "a few crickets chirping slowly in a quiet Japanese summer night outside an old wooden house, sparse, gentle, outdoor ambience, realistic, no music, no voice",
+     "seed": 7112,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.091,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "hs-crickets/hs-crickets-04.wav",
+     "take": "p1-s7112",
+     "prompt": "soft night insects, crickets and a distant frog, very quiet and calm, rural Japan, realistic, no music, no voice",
+     "seed": 7112,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.131,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.2
+    }
+   ]
+  },
+  {
+   "id": "hs-paper-tap",
+   "kind": "sfx",
+   "files": [
+    "hs-paper-tap/hs-paper-tap-01.wav",
+    "hs-paper-tap/hs-paper-tap-02.wav",
+    "hs-paper-tap/hs-paper-tap-03.wav",
+    "hs-paper-tap/hs-paper-tap-04.wav",
+    "hs-paper-tap/hs-paper-tap-05.wav",
+    "hs-paper-tap/hs-paper-tap-06.wav",
+    "hs-paper-tap/hs-paper-tap-07.wav",
+    "hs-paper-tap/hs-paper-tap-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "paper",
+    "shoji"
+   ],
+   "durationSec": 0.344,
+   "prompt": [
+    "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+    "a single knuckle tapping on a shoji paper screen, hollow and dry, silence around it, realistic, no music, no voice"
+   ],
+   "seed": [
+    7123,
+    7123,
+    7121,
+    7122,
+    7123,
+    7122,
+    7122,
+    7123
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-paper-tap/hs-paper-tap-01.wav",
+     "take": "p0-s7123",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 5.407,
+     "durationSec": 0.284,
+     "clap": 0.022,
+     "snrDb": 44.4,
+     "loudnessLUFS": -26.7
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-02.wav",
+     "take": "p0-s7123",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 1.482,
+     "durationSec": 0.413,
+     "clap": -0.008,
+     "snrDb": 56.5,
+     "loudnessLUFS": -18.8
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-03.wav",
+     "take": "p0-s7121",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7121,
+     "startSec": 1.545,
+     "durationSec": 0.367,
+     "clap": -0.01,
+     "snrDb": 56.3,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-04.wav",
+     "take": "p0-s7122",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7122,
+     "startSec": 2.573,
+     "durationSec": 0.321,
+     "clap": -0.018,
+     "snrDb": 64.9,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-05.wav",
+     "take": "p0-s7123",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 3.661,
+     "durationSec": 0.318,
+     "clap": -0.018,
+     "snrDb": 62.7,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-06.wav",
+     "take": "p0-s7122",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7122,
+     "startSec": 1.455,
+     "durationSec": 0.6,
+     "clap": -0.023,
+     "snrDb": 63.1,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-07.wav",
+     "take": "p0-s7122",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7122,
+     "startSec": 6.578,
+     "durationSec": 0.533,
+     "clap": -0.035,
+     "snrDb": 66.4,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-08.wav",
+     "take": "p1-s7123",
+     "prompt": "a single knuckle tapping on a shoji paper screen, hollow and dry, silence around it, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 6.691,
+     "durationSec": 0.209,
+     "clap": -0.053,
+     "snrDb": 75.6,
+     "loudnessLUFS": -22.6
+    }
+   ]
+  },
+  {
+   "id": "hs-shoji-slide",
+   "kind": "sfx",
+   "files": [
+    "hs-shoji-slide/hs-shoji-slide-01.wav",
+    "hs-shoji-slide/hs-shoji-slide-02.wav",
+    "hs-shoji-slide/hs-shoji-slide-03.wav",
+    "hs-shoji-slide/hs-shoji-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "shoji",
+    "slide",
+    "wood"
+   ],
+   "durationSec": 1.659,
+   "prompt": [
+    "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+    "an old paper sliding door gliding along a wooden rail, one slow pass, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    7133,
+    7132,
+    7132,
+    7131
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-01.wav",
+     "take": "p0-s7133",
+     "prompt": "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+     "seed": 7133,
+     "startSec": 0.796,
+     "durationSec": 1.67,
+     "clap": 0.128,
+     "snrDb": 69.3,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-02.wav",
+     "take": "p1-s7132",
+     "prompt": "an old paper sliding door gliding along a wooden rail, one slow pass, quiet room, realistic, no music, no voice",
+     "seed": 7132,
+     "startSec": 0.301,
+     "durationSec": 3.0,
+     "clap": 0.115,
+     "snrDb": 50.0,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-03.wav",
+     "take": "p0-s7132",
+     "prompt": "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+     "seed": 7132,
+     "startSec": 0.787,
+     "durationSec": 1.648,
+     "clap": 0.099,
+     "snrDb": 75.7,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-04.wav",
+     "take": "p0-s7131",
+     "prompt": "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+     "seed": 7131,
+     "startSec": 0.734,
+     "durationSec": 1.643,
+     "clap": 0.095,
+     "snrDb": 56.9,
+     "loudnessLUFS": -17.0
+    }
+   ]
+  },
+  {
+   "id": "hs-knee-creak",
+   "kind": "sfx",
+   "files": [
+    "hs-knee-creak/hs-knee-creak-01.wav",
+    "hs-knee-creak/hs-knee-creak-02.wav",
+    "hs-knee-creak/hs-knee-creak-03.wav",
+    "hs-knee-creak/hs-knee-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "knee",
+    "stairs"
+   ],
+   "durationSec": 1.482,
+   "prompt": [
+    "an old wooden staircase creaking under slow heavy steps, a low groan then a short dry crack, close microphone, quiet old house, realistic, no music, no voice",
+    "one slow creak of an old wooden step under an old man's weight, two parts, a groan and a squeak, close, realistic, no music, no voice"
+   ],
+   "seed": [
+    7143,
+    7143,
+    7143,
+    7141
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-knee-creak/hs-knee-creak-01.wav",
+     "take": "p0-s7143",
+     "prompt": "an old wooden staircase creaking under slow heavy steps, a low groan then a short dry crack, close microphone, quiet old house, realistic, no music, no voice",
+     "seed": 7143,
+     "startSec": 0.0,
+     "durationSec": 1.625,
+     "clap": 0.108,
+     "snrDb": 44.2,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "hs-knee-creak/hs-knee-creak-02.wav",
+     "take": "p0-s7143",
+     "prompt": "an old wooden staircase creaking under slow heavy steps, a low groan then a short dry crack, close microphone, quiet old house, realistic, no music, no voice",
+     "seed": 7143,
+     "startSec": 1.832,
+     "durationSec": 0.838,
+     "clap": 0.101,
+     "snrDb": 54.3,
+     "loudnessLUFS": -16.9
+    },
+    {
+     "file": "hs-knee-creak/hs-knee-creak-03.wav",
+     "take": "p1-s7143",
+     "prompt": "one slow creak of an old wooden step under an old man's weight, two parts, a groan and a squeak, close, realistic, no music, no voice",
+     "seed": 7143,
+     "startSec": 0.0,
+     "durationSec": 1.759,
+     "clap": 0.089,
+     "snrDb": 52.2,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "hs-knee-creak/hs-knee-creak-04.wav",
+     "take": "p1-s7141",
+     "prompt": "one slow creak of an old wooden step under an old man's weight, two parts, a groan and a squeak, close, realistic, no music, no voice",
+     "seed": 7141,
+     "startSec": 3.019,
+     "durationSec": 1.34,
+     "clap": 0.033,
+     "snrDb": 48.8,
+     "loudnessLUFS": -16.6
+    }
+   ]
+  },
+  {
+   "id": "hs-cup-break",
+   "kind": "sfx",
+   "files": [
+    "hs-cup-break/hs-cup-break-01.wav",
+    "hs-cup-break/hs-cup-break-02.wav",
+    "hs-cup-break/hs-cup-break-03.wav",
+    "hs-cup-break/hs-cup-break-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ceramic",
+    "break",
+    "cup"
+   ],
+   "durationSec": 1.474,
+   "prompt": [
+    "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+    "a porcelain cup shatters on wooden boards, then a few shards tinkle and settle, realistic, no music, no voice"
+   ],
+   "seed": [
+    7151,
+    7152,
+    7152,
+    7153
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-cup-break/hs-cup-break-01.wav",
+     "take": "p0-s7151",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7151,
+     "startSec": 0.097,
+     "durationSec": 1.726,
+     "clap": 0.145,
+     "snrDb": 85.9,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "hs-cup-break/hs-cup-break-02.wav",
+     "take": "p0-s7152",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7152,
+     "startSec": 5.085,
+     "durationSec": 1.585,
+     "clap": 0.132,
+     "snrDb": 90.8,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "hs-cup-break/hs-cup-break-03.wav",
+     "take": "p0-s7152",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7152,
+     "startSec": 0.093,
+     "durationSec": 0.961,
+     "clap": 0.06,
+     "snrDb": 92.8,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "hs-cup-break/hs-cup-break-04.wav",
+     "take": "p0-s7153",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7153,
+     "startSec": 0.188,
+     "durationSec": 1.362,
+     "clap": 0.054,
+     "snrDb": 88.4,
+     "loudnessLUFS": -26.8
+    }
+   ]
+  },
+  {
+   "id": "hs-salt-grains",
+   "kind": "sfx",
+   "files": [
+    "hs-salt-grains/hs-salt-grains-01.wav",
+    "hs-salt-grains/hs-salt-grains-02.wav",
+    "hs-salt-grains/hs-salt-grains-03.wav",
+    "hs-salt-grains/hs-salt-grains-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "salt",
+    "pour",
+    "wood"
+   ],
+   "durationSec": 1.59,
+   "prompt": [
+    "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+    "a thin stream of salt sprinkled along a wooden sill, dry crisp grain sound, close microphone, realistic, no music, no voice"
+   ],
+   "seed": [
+    7163,
+    7162,
+    7161,
+    7162
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-salt-grains/hs-salt-grains-01.wav",
+     "take": "p0-s7163",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7163,
+     "startSec": 0.16,
+     "durationSec": 1.588,
+     "clap": 0.057,
+     "snrDb": 38.6,
+     "loudnessLUFS": -14.1
+    },
+    {
+     "file": "hs-salt-grains/hs-salt-grains-02.wav",
+     "take": "p0-s7162",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7162,
+     "startSec": 3.685,
+     "durationSec": 2.698,
+     "clap": 0.006,
+     "snrDb": 57.2,
+     "loudnessLUFS": -15.7
+    },
+    {
+     "file": "hs-salt-grains/hs-salt-grains-03.wav",
+     "take": "p0-s7161",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7161,
+     "startSec": 3.554,
+     "durationSec": 1.592,
+     "clap": -0.011,
+     "snrDb": 64.5,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "hs-salt-grains/hs-salt-grains-04.wav",
+     "take": "p0-s7162",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7162,
+     "startSec": 0.284,
+     "durationSec": 1.521,
+     "clap": -0.015,
+     "snrDb": 53.1,
+     "loudnessLUFS": -16.1
+    }
+   ]
+  },
+  {
+   "id": "hs-van-start",
+   "kind": "sfx",
+   "files": [
+    "hs-van-start/hs-van-start-01.wav",
+    "hs-van-start/hs-van-start-02.wav",
+    "hs-van-start/hs-van-start-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "start"
+   ],
+   "durationSec": 7.0,
+   "prompt": [
+    "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+    "a tiny Japanese kei truck engine turning over and catching, idle rattle, interior perspective, quiet countryside, realistic, no music, no voice"
+   ],
+   "seed": [
+    7173,
+    7172,
+    7171
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-van-start/hs-van-start-01.wav",
+     "take": "p0-s7173",
+     "prompt": "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+     "seed": 7173,
+     "startSec": 2.342,
+     "durationSec": 7.0,
+     "clap": 0.062,
+     "snrDb": 38.6,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "hs-van-start/hs-van-start-02.wav",
+     "take": "p0-s7172",
+     "prompt": "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+     "seed": 7172,
+     "startSec": 1.933,
+     "durationSec": 7.0,
+     "clap": -0.039,
+     "snrDb": 42.3,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hs-van-start/hs-van-start-03.wav",
+     "take": "p0-s7171",
+     "prompt": "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+     "seed": 7171,
+     "startSec": 3.608,
+     "durationSec": 6.208,
+     "clap": -0.037,
+     "snrDb": 36.3,
+     "loudnessLUFS": -20.9
+    }
+   ]
+  },
+  {
+   "id": "hs-tyres",
+   "kind": "sfx",
+   "files": [
+    "hs-tyres/hs-tyres-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tyres",
+    "road",
+    "van"
+   ],
+   "durationSec": 5.445,
+   "prompt": [
+    "steady car tyre roar on a rough country asphalt road heard from inside a small van, constant low hum, small engine drone, no music, realistic, no music, no voice",
+    "interior of a small van driving along a rural road, tyres on old tarmac, low steady rumble, realistic, no music, no voice"
+   ],
+   "seed": [
+    7182
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-tyres/hs-tyres-01.wav",
+     "take": "p1-s7182",
+     "prompt": "interior of a small van driving along a rural road, tyres on old tarmac, low steady rumble, realistic, no music, no voice",
+     "seed": 7182,
+     "startSec": 1.538,
+     "durationSec": 5.445,
+     "clap": 0.083,
+     "snrDb": 17.5,
+     "loudnessLUFS": -18.2
+    }
+   ]
+  },
+  {
+   "id": "hs-rin",
+   "kind": "sfx",
+   "files": [
+    "hs-rin/hs-rin-01.wav",
+    "hs-rin/hs-rin-02.wav",
+    "hs-rin/hs-rin-03.wav",
+    "hs-rin/hs-rin-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rin",
+    "bowl",
+    "bell"
+   ],
+   "durationSec": 3.188,
+   "prompt": [
+    "a single strike of a Japanese rin singing bowl with a small mallet, clear bell tone with a long shimmering decay, close, quiet temple room, realistic, no music, no voice",
+    "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice"
+   ],
+   "seed": [
+    7191,
+    7193,
+    7191,
+    7192
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-rin/hs-rin-01.wav",
+     "take": "p0-s7191",
+     "prompt": "a single strike of a Japanese rin singing bowl with a small mallet, clear bell tone with a long shimmering decay, close, quiet temple room, realistic, no music, no voice",
+     "seed": 7191,
+     "startSec": 0.039,
+     "durationSec": 4.283,
+     "clap": 0.102,
+     "snrDb": 55.1,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "hs-rin/hs-rin-02.wav",
+     "take": "p1-s7193",
+     "prompt": "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice",
+     "seed": 7193,
+     "startSec": 0.022,
+     "durationSec": 4.076,
+     "clap": 0.066,
+     "snrDb": 51.6,
+     "loudnessLUFS": -30.7
+    },
+    {
+     "file": "hs-rin/hs-rin-03.wav",
+     "take": "p1-s7191",
+     "prompt": "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice",
+     "seed": 7191,
+     "startSec": 0.034,
+     "durationSec": 2.253,
+     "clap": 0.043,
+     "snrDb": 54.0,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "hs-rin/hs-rin-04.wav",
+     "take": "p1-s7192",
+     "prompt": "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice",
+     "seed": 7192,
+     "startSec": 0.045,
+     "durationSec": 2.299,
+     "clap": 0.038,
+     "snrDb": 54.4,
+     "loudnessLUFS": -24.4
+    }
+   ]
+  },
+  {
+   "id": "hs-shamisen-scrape",
+   "kind": "sfx",
+   "files": [
+    "hs-shamisen-scrape/hs-shamisen-scrape-01.wav",
+    "hs-shamisen-scrape/hs-shamisen-scrape-02.wav",
+    "hs-shamisen-scrape/hs-shamisen-scrape-03.wav",
+    "hs-shamisen-scrape/hs-shamisen-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "shamisen",
+    "scrape"
+   ],
+   "durationSec": 2.132,
+   "prompt": [
+    "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+    "one dry scratchy bachi scrape on shamisen strings, tense, isolated, no melody, realistic, no music, no voice"
+   ],
+   "seed": [
+    7212,
+    7212,
+    7211,
+    7213
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-01.wav",
+     "take": "p0-s7212",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7212,
+     "startSec": 2.85,
+     "durationSec": 2.107,
+     "clap": 0.074,
+     "snrDb": 38.6,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-02.wav",
+     "take": "p0-s7212",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7212,
+     "startSec": 0.295,
+     "durationSec": 2.157,
+     "clap": 0.053,
+     "snrDb": 43.8,
+     "loudnessLUFS": -13.8
+    },
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-03.wav",
+     "take": "p0-s7211",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7211,
+     "startSec": 5.41,
+     "durationSec": 1.71,
+     "clap": 0.035,
+     "snrDb": 42.1,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-04.wav",
+     "take": "p0-s7213",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7213,
+     "startSec": 2.9,
+     "durationSec": 2.554,
+     "clap": 0.037,
+     "snrDb": 33.2,
+     "loudnessLUFS": -17.4
+    }
+   ]
+  },
+  {
+   "id": "hs-biwa-scrape",
+   "kind": "sfx",
+   "files": [
+    "hs-biwa-scrape/hs-biwa-scrape-01.wav",
+    "hs-biwa-scrape/hs-biwa-scrape-02.wav",
+    "hs-biwa-scrape/hs-biwa-scrape-03.wav",
+    "hs-biwa-scrape/hs-biwa-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "biwa",
+    "scrape"
+   ],
+   "durationSec": 2.289,
+   "prompt": [
+    "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+    "one harsh biwa strike and scrape, dry and ominous, silence around it, realistic, no music, no voice"
+   ],
+   "seed": [
+    7223,
+    7222,
+    7221,
+    7223
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-01.wav",
+     "take": "p0-s7223",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7223,
+     "startSec": 2.909,
+     "durationSec": 1.579,
+     "clap": 0.098,
+     "snrDb": 38.5,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-02.wav",
+     "take": "p0-s7222",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7222,
+     "startSec": 0.186,
+     "durationSec": 3.0,
+     "clap": 0.082,
+     "snrDb": 46.8,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-03.wav",
+     "take": "p0-s7221",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7221,
+     "startSec": 0.186,
+     "durationSec": 3.0,
+     "clap": 0.073,
+     "snrDb": 52.8,
+     "loudnessLUFS": -20.9
+    },
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-04.wav",
+     "take": "p0-s7223",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7223,
+     "startSec": 0.116,
+     "durationSec": 0.845,
+     "clap": 0.075,
+     "snrDb": 36.8,
+     "loudnessLUFS": -19.4
     }
    ]
   }
