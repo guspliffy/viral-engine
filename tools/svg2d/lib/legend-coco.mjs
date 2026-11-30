@@ -193,17 +193,20 @@ function hoodSvg(st, t, hang) {
   s += ell(o.x, o.y, rx, ry, C.hoodIn);
   // the ear that listens (front side of the hood)
   if ((st.ear ?? 0) > 0.02) { const e = st.ear, ex = lerp(o.x + rx * 0.2, o.x + rx + 1.2, turn), sx = turn > 0.5 ? 1 : 0.6; s += `<g transform="translate(${n(ex)},${n(o.y - 1)}) scale(${n(sx * e)},${n(e)})"><path d="M-1,7 Q-2.5,0 0.5,-6 Q3,-13 7.5,-17 Q6.5,-8 4.5,-1 Q3.5,5 1.5,8 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4" stroke-linejoin="round"/><path d="M1,4 Q1,-3 4.8,-11" stroke="${C.boneS}" stroke-width="0.8" fill="none" stroke-linecap="round"/></g>`; }
-  // the long pale jaw
-  const f = lerpPts([[-3, -5], [2.5, -6], [5, -2], [7.4, 1.6], [5, 4.6], [4.6, 8.4], [3.2, 16], [-2.5, 8], [-3.6, 1]], [[-5.2, -5], [5.2, -5], [5.8, 1], [5, 6], [3.6, 11], [1.9, 16.5], [0, 19.5 + talk * 1.5], [-4.2, 10.5], [-5.8, 1]], turn).map((q) => V(q.x + o.x, q.y + o.y + sn * 0.3));
+  // the long pale face: gaunt and human (long jaw, thin long nose, sunken cheeks, a thin lipless mouth), never a beak
+  const f = lerpPts([[-3, -5], [2.5, -6], [5, -2], [6.4, 1.8], [5, 4.8], [4.8, 9], [4.2, 15.5], [1.5, 17], [-1.5, 13], [-3, 7], [-3.6, 1]], [[-5.6, -5], [5.6, -5], [6.3, 0.5], [5.5, 6], [4.4, 11.5], [2.9, 16], [0, 17.4 + talk * 1.2], [-2.9, 16], [-4.4, 11.5], [-5.5, 6], [-6.3, 0.5]], turn).map((q) => V(q.x + o.x, q.y + o.y));
   s += `<path d="${blob(f)}" fill="${C.bone}" stroke="${INK}" stroke-width="0.4"/>`;
-  s += stroke(`M${n(o.x + lerp(-1.5, -5, turn))},${n(o.y + 2)} Q${n(o.x + lerp(-0.5, -3.6, turn))},${n(o.y + 8)} ${n(o.x + lerp(2, -1.2, turn))},${n(o.y + 14)}`, C.boneS, 1.5, `opacity="0.6"`);
-  if (turn > 0.4) s += stroke(`M${n(o.x + 5)},${n(o.y + 2)} Q${n(o.x + 3.6)},${n(o.y + 8)} ${n(o.x + 1.2)},${n(o.y + 14)}`, C.boneS, 1.1, `opacity="${op((turn - 0.4) * 0.8)}"`);
-  const nz = V(o.x + lerp(6.2, 0, turn), o.y + lerp(3.2, 4.6, turn));
-  s += stroke(`M${n(nz.x - lerp(0, 0.4, turn))},${n(o.y - 3)} L${n(nz.x - lerp(0.6, 0.3, turn))},${n(nz.y - 1)}`, C.boneS, 0.5, `opacity="0.7"`);
-  for (const sx of [-1, 1]) s += ell(nz.x + sx * lerp(0.5, 1.1, turn), nz.y, 0.42 * (1 + sn * 0.7), 0.7 * (1 + sn * 0.5), "#2a2440", `transform="rotate(${sx * 18},${n(nz.x)},${n(nz.y)})"`);
-  const mo = V(o.x + lerp(4.2, 0, turn), o.y + lerp(8.4, 9.2, turn)), mw = lerp(2, 4, turn);
-  s += talk > 0.08 ? ell(mo.x, mo.y + talk * 0.8, mw * 0.85, 0.5 + talk * 1.7, "#1a1226", `stroke="${INK}" stroke-width="0.3"`) + stroke(`M${n(mo.x - mw * 0.6)},${n(mo.y + 0.1)} h${n(mw * 1.2)}`, "#e8ecf0", 0.5, `stroke-dasharray="0.35 0.3" stroke-linecap="butt"`)
-    : stroke(`M${n(mo.x - mw)},${n(mo.y + 0.3)} Q${n(mo.x)},${n(mo.y - 0.5)} ${n(mo.x + mw)},${n(mo.y + 0.5)}`, "#2a2440", 0.5);
+  const fx = (x) => o.x + lerp(x * 0.35 + 2.2, x, turn), cheek = (sx, a) => `<path d="M${n(fx(sx * 4.9))},${n(o.y + 3.6)} Q${n(fx(sx * 2.5))},${n(o.y + 7.5)} ${n(fx(sx * 3.3))},${n(o.y + 12.6)} Q${n(fx(sx * 5))},${n(o.y + 8.5)} ${n(fx(sx * 4.9))},${n(o.y + 3.6)} Z" fill="${C.boneS}" opacity="${op(a)}"/>`;
+  s += cheek(-1, 0.6) + (turn > 0.4 ? cheek(1, (turn - 0.4) * 0.9) : "");
+  for (const sx of turn > 0.4 ? [-1, 1] : [1]) s += ell(fx(sx * 2.8), o.y - 1.5, 2.3, 1.7, C.boneS, `opacity="0.55"`);                                   // sunken sockets
+  const nx = o.x + lerp(5.4, 0, turn), ny = o.y + lerp(4, 6.2, turn), snf = sn * 0.3;                                                                   // thin long nose: bridge, small tip, two nostrils
+  s += stroke(`M${n(nx - lerp(1.2, 0.55, turn))},${n(o.y - 2.2)} Q${n(nx - lerp(0.2, 0.75, turn))},${n(o.y + 2)} ${n(nx - lerp(0, 0.9, turn))},${n(ny - 0.4 - snf)}`, C.boneS, 0.45) + (turn > 0.5 ? stroke(`M${n(nx + 0.55)},${n(o.y - 2.2)} Q${n(nx + 0.75)},${n(o.y + 2)} ${n(nx + 0.9)},${n(ny - 0.4 - snf)}`, C.boneS, 0.35, `opacity="0.7"`) : "");
+  s += stroke(`M${n(nx - 1.15)},${n(ny - 0.3 - snf)} Q${n(nx)},${n(ny + 1.1 - snf)} ${n(nx + lerp(0.2, 1.15, turn))},${n(ny - 0.3 - snf)}`, "#3a3a5c", 0.4);
+  for (const sx of turn > 0.4 ? [-1, 1] : [-1]) s += ell(nx + sx * 0.6, ny + 0.1 - snf, 0.3 * (1 + sn * 0.6), 0.2 * (1 + sn * 0.6), "#2a2440");
+  const mo = V(o.x + lerp(3.6, 0, turn), o.y + lerp(8.6, 10.4, turn)), mw = lerp(1.8, 2.9, turn);                                                        // lipless mouth, opens a little
+  s += talk > 0.08 ? `<path d="M${n(mo.x - mw)},${n(mo.y)} Q${n(mo.x)},${n(mo.y - 0.3)} ${n(mo.x + mw)},${n(mo.y)} Q${n(mo.x)},${n(mo.y + 0.5 + talk * 2.2)} ${n(mo.x - mw)},${n(mo.y)} Z" fill="#1a1226" stroke="${INK}" stroke-width="0.25"/>`
+    : stroke(`M${n(mo.x - mw)},${n(mo.y + 0.25)} Q${n(mo.x)},${n(mo.y - 0.25)} ${n(mo.x + mw)},${n(mo.y + 0.25)}`, "#2a2440", 0.42);
+  s += stroke(`M${n(mo.x - mw - 0.5)},${n(mo.y - 0.5)} l-0.5,1.2${turn > 0.4 ? ` M${n(mo.x + mw + 0.5)},${n(mo.y - 0.5)} l0.5,1.2` : ""} M${n(mo.x - 0.9)},${n(mo.y + 2.6)} q0.9,0.5 1.8,0`, C.boneS, 0.3);
   // the hood's shadow: only the jaw is out; two eyes glint in the dark
   const ys = lerp(ry * 0.25, -ry * 0.55, rv), xr = rx * Math.sqrt(Math.max(0, 1 - (ys / ry) ** 2));
   s += `<path d="M${n(o.x - xr)},${n(o.y + ys)} A${n(rx)},${n(ry)} 0 ${ys > 0 ? 1 : 0} 1 ${n(o.x + xr)},${n(o.y + ys)} Q${n(o.x)},${n(o.y + ys + 3.2)} ${n(o.x - xr)},${n(o.y + ys)} Z" fill="${C.hoodIn}" opacity="0.96"/>`;
@@ -460,26 +463,28 @@ const flower = (x, y, r, col = C.thread, mid = "#f0c24a") => [0, 1, 2, 3, 4].map
 // Lucia sitting up (bust from the hips; in bed the quilt covers her legs). p = her seat.
 export function lucia(p, st = {}, t = 0) {
   const k = p.s / 100, dir = st.dir ?? 1, br = Math.sin(t * (st.fast ? 4 : 1.6)) * (st.breathe ?? 1), lean = (st.lean ?? -6) * D;
-  const hip = V(0, 0), S = V(Math.sin(lean) * 36, -Math.cos(lean) * 36 - br * 0.5), hd = V(S.x + Math.sin(lean) * 4 + 1.5, S.y - 14.2), loc = (q) => V((q.x - p.x) / (k * dir), (q.y - p.y) / k);
+  const hip = V(0, 0), S = V(Math.sin(lean) * 37, -Math.cos(lean) * 37 - br * 0.5), hd = V(S.x + Math.sin(lean) * 4 + 1.5, S.y - 14.2), loc = (q) => V((q.x - p.x) / (k * dir), (q.y - p.y) / k);
   let s = "";
   const aw = (key, d) => { const a = st[key] || {}; return { wrist: a.x != null ? loc(a) : V(d[0], d[1]), a }; };
   const mk = (key, d, root, seed) => { const { wrist, a } = aw(key, d); return arm({ root, wrist, s: 0.105, w0: 9.5, w1: 6.6, bare: 0.2, bend: a.bend ?? 0.22, sleeve: C.night, cuff: "lace", seed, ink: "#3a2030", rot: a.rot ?? 0, hand: { who: "lucia", curl: 0.3 + 0.6 * (st.grip ?? 0), thumb: 0.4, ...(a.hand || {}) } }); };
-  s += mk("B", [20, -4], V(S.x - 6, S.y + 6), 3);
-  s += `<path d="${blob([V(-10.5, 4), V(-10.5, -18), V(S.x - 10.5, S.y + 1), V(S.x, S.y - 3), V(S.x + 10.5, S.y + 1), V(10.5, -18), V(11, 4), V(0, 6)])}" fill="${C.night}" stroke="#3a2030" stroke-width="0.45"/>`;
-  s += stroke(`M${n(S.x - 5)},${n(S.y + 9)} q-1,12 -3,24 M${n(S.x + 3)},${n(S.y + 9)} q1,12 0,25 M${n(S.x + 7)},${n(S.y + 12)} q2,10 2,18`, C.nightS, 0.5);
-  s += `<path d="M${n(S.x - 8.5)},${n(S.y + 1.5)} Q${n(S.x)},${n(S.y + 9.5)} ${n(S.x + 8.5)},${n(S.y + 1.5)} L${n(S.x + 7)},${n(S.y - 1)} Q${n(S.x)},${n(S.y + 4)} ${n(S.x - 7)},${n(S.y - 1)} Z" fill="#fbf8f0" stroke="#3a2030" stroke-width="0.35"/>`;   // embroidered yoke
-  for (let i = 0; i < 5; i++) { const u = lerp(-0.8, 0.8, i / 4), x = S.x + u * 7, y = S.y + 5.4 - Math.abs(u) * 3.6; s += flower(x, y, 0.75, i % 2 ? C.thread : "#4a7ab8"); }
-  for (let i = 0; i < 9; i++) s += circ(V(S.x + lerp(-8, 8, i / 8), S.y + 9 - Math.abs(lerp(-1, 1, i / 8)) * 6.4), 0.6, "#fbf8f0", `stroke="#3a2030" stroke-width="0.2"`);
+  s += mk("B", [18, -6], V(S.x - 9.5, S.y + 6.5), 3);
+  // a real torso: hips, waist, chest, sloping shoulders (drawn upright, turned by the lean about the hips)
+  let b = `<path d="M-9.5,5 L-8.6,-10 Q-8,-18 -10.6,-25 Q-13.6,-29 -13,-33 Q-11,-37.6 -4.6,-38.6 L4.6,-38.6 Q11,-37.6 13,-33 Q13.6,-29 10.6,-25 Q8,-18 8.6,-10 L9.5,5 Q0,7.5 -9.5,5 Z" fill="${C.night}" stroke="#3a2030" stroke-width="0.45" stroke-linejoin="round"/>`;
+  b += stroke("M-6.4,-25 q-1.4,13 -0.6,27 M0.6,-27 q0.9,14 0.3,30 M6.2,-24 q1.2,10 0.8,24 M-8,-12 q8,2.4 16,0", C.nightS, 0.45) + stroke("M-9.4,1 h18.8", C.thread, 0.5, `stroke-dasharray="1.2 1"`);
+  b += `<path d="M-9,-35.4 Q0,-25.5 9,-35.4 L6.6,-38.4 Q0,-32.4 -6.6,-38.4 Z" fill="#fbf8f0" stroke="#3a2030" stroke-width="0.35"/>`;                              // embroidered yoke
+  for (let i = 0; i < 5; i++) { const u = lerp(-0.8, 0.8, i / 4); b += flower(u * 7.2, -30.6 - Math.abs(u) * 4, 0.75, i % 2 ? C.thread : "#4a7ab8"); }
+  for (let i = 0; i < 9; i++) b += circ(V(lerp(-8.6, 8.6, i / 8), -26.4 - Math.abs(lerp(-1, 1, i / 8)) ** 1.5 * 8.4), 0.6, "#fbf8f0", `stroke="#3a2030" stroke-width="0.2"`);
+  s += `<g transform="rotate(${n(lean / D)}) translate(0,${n(-br * 0.5)})">${b}</g>`;
   s += seg(V(S.x + 0.5, S.y), V(hd.x - 0.5, hd.y + 6), 6.6, "#3a2030") + seg(V(S.x + 0.5, S.y), V(hd.x - 0.5, hd.y + 6), 5.7, mix(C.skin, "#eee6e2", (st.pale || 0) * 0.75));
   s += `<g transform="translate(${pt(hd)}) rotate(${n((st.tilt || 0) + lean / D * 0.4)})">${luciaHead(st, t)}</g>`;
-  s += mk("A", [24, -2], V(S.x + 6, S.y + 6), 7);
+  s += mk("A", [22, -4], V(S.x + 9.5, S.y + 6.5), 7);
   return { svg: `<g transform="translate(${n(p.x)},${n(p.y)}) scale(${(k * dir).toFixed(4)},${k.toFixed(4)})">${s}</g>`, head: V(p.x + hd.x * k * dir, p.y + hd.y * k) };
 }
 // Abuela: black dress, knitted shawl with fringe, grey bun, rosary. fake 0..1 = the Coco wearing her shape: the stroking hand
 // (A) stretches thin and long with his nails, still on her arm; her face stays hers but for a glint when she turns.
 export function abuela(p, st = {}, t = 0) {
   const k = p.s / 100, dir = st.dir ?? 1, sit = (st.pose || "sit") === "sit", lean = (st.lean ?? (sit ? 5 : 0)) * D, fake = clamp(st.fake || 0), hint = clamp(st.fakeHint || 0), br = Math.sin(t * 1.5) * (st.breathe ?? 1), sway = st.sway ?? 1;
-  const hip = V(0, sit ? -(st.seat ?? 55) : -88), S = V(hip.x + Math.sin(lean) * 44, hip.y - Math.cos(lean) * 44 - br * 0.6), hd = V(S.x + Math.sin(lean * 1.4) * 15 + 2, S.y - Math.cos(lean * 1.4) * 15.5), loc = (q) => V((q.x - p.x) / (k * dir), (q.y - p.y) / k), scr = (l) => V(p.x + l.x * k * dir, p.y + l.y * k);
+  const hip = V(0, sit ? -(st.seat ?? 50) : -88), S = V(hip.x + Math.sin(lean) * 44, hip.y - Math.cos(lean) * 44 - br * 0.6), hd = V(S.x + Math.sin(lean * 1.4) * 15 + 2, S.y - Math.cos(lean * 1.4) * 15.5), loc = (q) => V((q.x - p.x) / (k * dir), (q.y - p.y) / k), scr = (l) => V(p.x + l.x * k * dir, p.y + l.y * k);
   const fh = { who: "abuela", len: 1 + 0.2 * hint + 1.0 * fake, thick: 1 - 0.06 * hint - 0.2 * fake, nail: 0.05 + 0.16 * hint + 0.6 * fake, skin: mix(C.skinA, C.bone, 0.12 * hint + 0.5 * fake), shade: mix(C.skinAS, C.boneS, 0.1 * hint + 0.5 * fake), spread: 1 + 0.5 * fake };
   const mk = (key, d, root, seed, hopt) => { const a = st[key] || {}, wrist = a.x != null ? loc(a) : V(d[0], d[1]); return { svg: arm({ root, wrist, s: 0.165 * (key === "A" ? 1 + 0.08 * fake : 1), w0: 15, w1: 9.5, bare: 0.16, bend: a.bend ?? 0.2, sleeve: C.black, cuff: "band", seed, ink: "#0e0c16", rot: a.rot ?? 0, hand: { ...hopt, curl: 0.25, thumb: 0.4, ...(a.hand || {}) } }), wrist }; };
   const aB = mk("B", sit ? [20, -60] : [-4, -62], V(S.x - 7, S.y + 7), 5, st.fakeBoth ? fh : { who: "abuela" }), aA = mk("A", sit ? [30, -66] : [20, -66], V(S.x + 7, S.y + 7), 9, fh);
@@ -549,7 +554,7 @@ export function coconut(x, y, r, o = {}) {
 
 // ================================================================= (b) Lucia's bedroom (world set)
 export const ROOM = { back: 5, left: -2.4, right: 2.5, ceil: 2.55, bedX: -1.0, bedZ: 3.95,
-  corner: { X: 2.12, Z: 4.6 }, bedside: { X: -0.05, Z: 3.93 }, lean: { X: 0.22, Z: 3.85 }, window: { X: 1.25, Z: 4.8 }, hall: { X: -1.85, Z: 5 }, candle: { X: -1.42, Z: 4.35 } };
+  corner: { X: 2.12, Z: 4.6 }, bedside: { X: 0.14, Z: 3.93 }, lean: { X: 0.22, Z: 3.85 }, window: { X: 1.25, Z: 4.8 }, hall: { X: -1.85, Z: 5 }, candle: { X: -1.42, Z: 4.35 } };
 const grainLines = (x, y, w, h, seed, col, cnt = 5, lw = 0.4) => { let s = ""; for (let i = 0; i < cnt; i++) { const yy = y + h * (i + 0.5 + jit(seed + i, 0.3)) / cnt; s += stroke(`M${n(x + w * 0.04)},${n(yy)} q${n(w * 0.25)},${n(jit(seed + i * 3, h * 0.05))} ${n(w * 0.5)},${n(jit(seed + i * 5, h * 0.03))} t${n(w * 0.42)},${n(jit(seed + i * 7, h * 0.03))}`, col, lw, `opacity="0.7"`); } return s; };
 const vGrain = (x, y, w, h, seed, col, cnt = 3, lw = 0.4) => { let s = ""; for (let i = 0; i < cnt; i++) { const xx = x + w * (i + 0.5 + jit(seed + i, 0.3)) / cnt; s += stroke(`M${n(xx)},${n(y + h * 0.03)} q${n(jit(seed + i * 3, w * 0.12))},${n(h * 0.3)} ${n(jit(seed + i * 5, w * 0.08))},${n(h * 0.55)} t${n(jit(seed + i * 7, w * 0.08))},${n(h * 0.4)}`, col, lw, `opacity="0.7"`); } if (hash(seed) > 0.4) s += ell(x + w * (0.3 + 0.4 * hash(seed + 2)), y + h * (0.2 + 0.6 * hash(seed + 3)), w * 0.13, w * 0.2, col, `opacity="0.8"`); return s; };
 function flameSvg(x, y, k, t, a = 1) {
@@ -598,14 +603,19 @@ function bedSvg(t, o) {
   const qd = curve(top) + ` L193,-23${hem} L${n(top[0].x)},-23 Z`, id = `co-q${UID++}`;
   s += `<clipPath id="${id}"><path d="${qd}"/></clipPath><g clip-path="url(#${id})">${quiltPattern(0, -140, 200, -14, 3, torch)}`;
   s += rect(0, -34, 200, 6, "#eadcbc") + stroke("M0,-31 " + Array.from({ length: 50 }, (_, i) => `l2,${i % 2 ? 3 : -3}`).join(" "), C.thread, 0.5) + stroke("M0,-34.5 h200 M0,-27.5 h200", "#4a7ab8", 0.5);
-  if (torch > 0.02) { const cx = 60, cy = -98; s += cut(cx, cy, 52, 34, 3, "#ffd98a", `opacity="${op(0.55 * torch)}"`, 12, 0.1) + cut(cx + 4, cy + 4, 30, 20, 5, "#fff3c4", `opacity="${op(0.6 * torch)}"`, 10, 0.1);
-    s += `<g opacity="${op(0.55 * torch)}">` + cut(40, -84, 13, 13, 7, "#7a2f2a", "", 12, 0.12) + `<path d="M48,-74 Q64,-96 78,-76 L84,-58 L44,-58 Z" fill="#7a2f2a"/>` + `<path d="M58,-92 l20,-5 l3,14 l-20,5 Z" fill="#8a3a2a"/></g>`; }
   for (let i = 1; i < top.length - 1; i++) s += stroke(`M${n(top[i].x)},${n(top[i].y + 3)} q${n(jit(i, 5))},${n(18)} ${n(jit(i + 3, 7))},${n(34 + 10 * hash(i))}`, mix(C.quiltS, "#000000", 0.3), 1.1, `opacity="0.45"`) + stroke(`M${n(top[i].x + 5)},${n(top[i].y + 3)} q2,10 1,20`, "#ffd9a0", 0.8, `opacity="0.3"`);
   s += `</g><path d="${qd}" fill="none" stroke="${INK}" stroke-width="0.5" stroke-linejoin="round"/>`;
   if (pose === "lie") { s += `<path d="M57,-62 L63,${n(-78 - br * 1.2)} L71,${n(-80 - br * 1.4)} L66,-61 Z" fill="${C.sheet}" stroke="${INK}" stroke-width="0.35"/>`;
     s += arm({ root: V(62, -74 - br), wrist: L.wrist ?? V(92, -85 - br * 1.6), s: 0.105, w0: 9.5, w1: 6.6, bare: 0.2, bend: -0.16, sleeve: C.night, cuff: "lace", seed: 4, ink: "#3a2030", rot: 8, hand: { who: "lucia", curl: 0.2 + 0.7 * (L.grip ?? 0), bend: 1, thumb: 0.3, tcurl: L.grip ?? 0 } }); }
-  if (pose === "tent" && torch > 0.02) s += `<path d="M12,-58 L26,-98 L20,-60 Z" fill="#fff3c4" opacity="${op(0.8 * torch)}"/>`;      // the gap: torchlight leaks at the pillow end
-  return s + board(0, 120, 1, 1) + board(195, 94, -1, 1);
+  // the torch under the quilt: the cloth glows from inside (drawn in the LIGHT pass, over the room tint), her curly head,
+  // her arms and the open book are crisp shadows on it
+  let glow = "";
+  if (torch > 0.02) { const dk = "#6e2416", a = op(0.82 * torch);
+    glow += `<g clip-path="url(#${id})"><path d="${blob([V(14, -56), V(26, -100), V(60, -132), V(96, -114), V(132, -96), V(150, -60), V(80, -50)])}" fill="#ffc45a" opacity="${op(0.5 * torch)}" ${SCR}/><path d="${blob([V(40, -60), V(46, -104), V(66, -124), V(96, -108), V(118, -84), V(110, -58)])}" fill="#ffe9a8" opacity="${op(0.55 * torch)}" ${SCR}/>`;
+    glow += `<path d="M66,-84 L112,-104 L116,-70 Z" fill="#fff6d0" opacity="${op(0.5 * torch)}" ${SCR}/>`;
+    glow += `<g opacity="${a}">` + cut(46, -98, 11.5, 11.5, 7, dk, "", 14, 0.16) + [0, 1, 2, 3, 4, 5, 6].map((i) => circ(V(46 + Math.cos(2.2 + i * 0.6) * 11.5, -98 + Math.sin(2.2 + i * 0.6) * 11.5), 3.2, dk)).join("") + `<path d="M36,-56 Q30,-80 40,-90 L54,-88 Q62,-78 60,-56 Z" fill="${dk}"/>` + stroke("M52,-84 Q64,-74 74,-82 M50,-80 Q60,-66 72,-74", dk, 4.6) + `<path d="M72,-86 L88,-98 L98,-80 L82,-68 Z M82,-68 L98,-80 L100,-77 L84,-65 Z" fill="${dk}"/>` + stroke("M80,-92 L90,-76", "#ffe9a8", 0.7) + `<path d="M60,-56 Q72,-78 92,-62 L96,-56 Z" fill="${dk}"/>` + seg(V(64, -84), V(71, -87), 3.6, dk) + "</g></g>";
+    glow += `<path d="M12,-58 L26,-98 L20,-60 Z" fill="#fff3c4" opacity="${op(0.85 * torch)}"/>`; }                      // the gap: torchlight leaks at the pillow end
+  return { svg: s + board(0, 120, 1, 1) + board(195, 94, -1, 1), glow };
 }
 export function bedroom(c, t = 0, o = {}) {
   const state = o.state || "candle", moon = state === "moon", dawn = state === "dawn", flame = clamp(o.flame ?? (state === "candle" ? 1 : 0)), R = ROOM, near = c.z + 0.35;
@@ -681,7 +691,7 @@ export function bedroom(c, t = 0, o = {}) {
     back += ell(cp.x, cp.y, 30 * ck2, 5 * ck2, "#5a3a2a", `opacity="0.35"`) + G(cp, h); }
   // bed
   const b0 = at(R.bedX, 0, R.bedZ), kb = b0.s / 100, bedP = (x, y) => V(b0.x + x * kb, b0.y + y * kb);
-  const bed = ell(bedP(98, 2).x, bedP(98, 2).y, 104 * kb, 9 * kb, "#5a3a2a", `opacity="0.35"`) + G(b0, bedSvg(t, o));
+  const bs = bedSvg(t, o), bed = ell(bedP(98, 2).x, bedP(98, 2).y, 104 * kb, 9 * kb, "#5a3a2a", `opacity="0.35"`) + G(b0, bs.svg);
   // light: the state's colour (multiply), then hand-cut light (screen)
   let tint = "", light = ""; const win = wp(125, -152), id = `co-g${UID++}`, sc = k5 / 4;
   if (moon) {
@@ -697,7 +707,7 @@ export function bedroom(c, t = 0, o = {}) {
     light += lightBlobs(cand.x, cand.y - 10 * sc, [620 * sc, 380 * sc, 190 * sc, 70 * sc], C.warm, [0.1 * flame, 0.13 * flame, 0.18 * flame, 0.3 * flame], 35);
   }
   if (dopen > 0.02) { const d0 = wp(-185, -100); light += poly([wp(-228, 0), wp(-142, 0), at(-0.6, 0, 3.6), at(-2.3, 0, 3.4)], C.warmHi, `opacity="${op(0.3 * dopen)}" ${SCR}`) + lightBlobs(d0.x, d0.y, [420 * sc, 240 * sc], C.warm, [0.1 * dopen, 0.14 * dopen], 37); }
-  const L = o.lucia || {}; if (L.pose === "tent" && (L.torch ?? 1) > 0.02) { const q = bedP(60, -98); light += lightBlobs(q.x, q.y, [330 * sc, 200 * sc, 110 * sc], C.warm, [0.14, 0.18, 0.24].map((v) => v * (L.torch ?? 1)), 39, 0.8); }
+  const L = o.lucia || {}; if (L.pose === "tent" && (L.torch ?? 1) > 0.02) { const q = bedP(60, -98); light += lightBlobs(q.x, q.y, [380 * sc, 250 * sc], C.warm, [0.07, 0.08].map((v) => v * (L.torch ?? 1)), 39, 0.8) + G(b0, bs.glow); }
   return { back, bed, tint, light, at, bedP, wall: wp, candle: cand, spots: { corner: at(R.corner.X, 0, R.corner.Z), bedside: at(R.bedside.X, 0, R.bedside.Z), lean: at(R.lean.X, 0, R.lean.Z), window: at(R.window.X, 0, R.window.Z), pillow: bedP(34, -79), hair: bedP(26, -84), sill: wp(125, -95) } };
 }
 
@@ -790,12 +800,11 @@ export function heldMoment(t = 0, o = {}) {
   s += seg(V(T.x, -40), T, 560, INK) + seg(V(T.x, -40), T, 548, C.cloak1);
   s += `<g transform="translate(${pt(T)}) rotate(${n(rot)}) scale(${K2})">${hoodSvg({ turn: 0.93, reveal: 1.5, glint: o.glint ?? 1, blink: o.blink, talk: o.talk, sniff: sn, sway: 1 }, t)}</g>`;
   // fine detail over the face: hollow cheeks, creases under the eyes, brow ridge, frayed threads from the hood's rim
-  for (const sx of [-1, 1]) { for (let i = 0; i < 6; i++) s += seg(toS(sx * (4.9 - i * 0.5), 6.4 + i * 1.5), toS(sx * (3.5 - i * 0.42), 7.4 + i * 1.5), 3.2, C.boneS, `opacity="0.55"`);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 4; i++) s += seg(toS(sx * (5.3 - i * 0.3), 7.4 + i * 1.5), toS(sx * (4.3 - i * 0.3), 8.2 + i * 1.5), 2.6, "#4d5a84", `opacity="0.5"`);
     s += stroke(`M${pt(toS(sx * 1.2, 2.4))} Q${pt(toS(sx * 2.8, 3.4))} ${pt(toS(sx * 4.4, 2.2))} M${pt(toS(sx * 1.6, 3.4))} Q${pt(toS(sx * 2.8, 4.2))} ${pt(toS(sx * 4, 3.3))}`, C.boneS, 3, `opacity="0.7"`) + stroke(`M${pt(toS(sx * 0.9, -0.6))} Q${pt(toS(sx * 2.8, -1.8))} ${pt(toS(sx * 5, 0))}`, "#2a2f58", 6, `opacity="0.8"`); }
-  s += stroke(`M${pt(toS(-0.5, 14))} Q${pt(toS(0, 14.6))} ${pt(toS(0.5, 14))} M${pt(toS(-1.2, 12.6))} Q${pt(toS(0, 13.4))} ${pt(toS(1.2, 12.6))}`, C.boneS, 3, `opacity="0.7"`);
   for (let i = 0; i < 16; i++) { const an = (15 + i * 10) * D, q = toS(Math.cos(an) * 12, 2.6 + Math.sin(an) * 14.6), L = 30 + 90 * hash(i * 3 + 1), sw = Math.sin(t * 1.4 + i) * 9; s += stroke(`M${pt(q)} q${n(sw * 0.4)},${n(L * 0.5)} ${n(sw)},${n(L)}`, i % 2 ? C.cloak1 : C.cloak3, 4 + 3 * hash(i)); }
   // her breath rises into his nostrils; moon rim on the jaw
-  const nose = toS(0, 6.6), from = V(520, 1320 + dy - 300);
+  const nose = toS(0, 9), from = V(520, 1320 + dy - 300);
   for (let i = 0; i < 5; i++) { const u = (t * 0.45 + i / 5) % 1, p0 = lp(from, nose, u), p1 = lp(from, nose, Math.min(1, u + 0.22)); s += stroke(`M${n(p0.x + Math.sin(u * 9 + i) * 22)},${n(p0.y)} Q${n((p0.x + p1.x) / 2 + Math.cos(u * 7 + i) * 30)},${n((p0.y + p1.y) / 2)} ${n(p1.x + Math.sin(u * 9 + i + 1) * 16)},${n(p1.y)}`, "#eef3ff", 7 - u * 4, `opacity="${op(0.45 * sn * Math.sin(u * Math.PI))}"`); }
   s += stroke(`M${pt(toS(-5.6, 2))} Q${pt(toS(-5.2, 8))} ${pt(toS(-2.6, 14.5))}`, "#e6eeff", 5, `opacity="0.7"`) + lightBlobs(T.x - 90, T.y + 200, [300, 170], C.moonCol, [0.08, 0.1], 93);
   return s;
