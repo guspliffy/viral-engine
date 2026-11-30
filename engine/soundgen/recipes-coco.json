@@ -1,0 +1,227 @@
+{
+ "_note": "El Coco (30 Nov 2026): sounds for storyboards/series/legend/el-coco/co-mix.mjs. co-mix.mjs uses a generated take of the same id when it exists (assets/sfx/ai, assets/music/ai), else the synthesised fallback from co-synth.py (out/legend-coco/synth). The draft 1 mix is all synthesis (no generator on the build box). ORCHESTRAL ONLY (Jonny): the music prompts name live nylon guitar, pizzicato strings, timpani and string swells and exclude synth, drone, hum; ambient beds are real-sounding recordings with silence between events (crickets, wind gusts), never a steady tone.",
+ "sfx": [
+  {
+   "id": "co-crickets",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "prompts": [
+    "a few crickets chirping slowly in a quiet Spanish summer night on rooftops, sparse, with gaps of silence between the chirps, outdoor ambience, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8101,
+    8102
+   ],
+   "gain": 0.5,
+   "label": "slow rooftop crickets with silence between chirps"
+  },
+  {
+   "id": "co-tile-tap",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.0
+   ],
+   "duration": 8,
+   "tags": [
+    "tap",
+    "tile"
+   ],
+   "prompts": [
+    "one fingertip tap on a clay roof tile at night, hollow dry clack, silence around it, close, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8111,
+    8112,
+    8113
+   ],
+   "gain": 0.5,
+   "label": "a single fingertip tap on a clay roof tile"
+  },
+  {
+   "id": "co-tile-scrape",
+   "kind": "oneshot",
+   "len": [
+    1,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "tile",
+    "scrape"
+   ],
+   "prompts": [
+    "one clay roof tile sliding a few centimetres over another, short dry scrape and a grain of dust falling, quiet, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8121,
+    8122
+   ],
+   "gain": 0.5,
+   "label": "a roof tile shifting"
+  },
+  {
+   "id": "co-floor-creak",
+   "kind": "oneshot",
+   "len": [
+    1,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "creak",
+    "floor"
+   ],
+   "prompts": [
+    "an old wooden floorboard creaking slowly under a slow heavy step in a quiet house at night, close, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8131,
+    8132,
+    8133
+   ],
+   "gain": 0.5,
+   "label": "a floorboard creak"
+  },
+  {
+   "id": "co-shutter-creak",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "shutter",
+    "creak"
+   ],
+   "prompts": [
+    "old wooden window shutters swinging open slowly on dry hinges with one long creak, night, close, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8141,
+    8142
+   ],
+   "gain": 0.5,
+   "label": "shutters creaking open"
+  },
+  {
+   "id": "co-cat-lick",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "cat",
+    "lick"
+   ],
+   "prompts": [
+    "a cat licking its paw, soft wet little licks, very close, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8151,
+    8152
+   ],
+   "gain": 0.5,
+   "label": "a cat licking a paw"
+  },
+  {
+   "id": "co-birds-dawn",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "birds",
+    "dawn"
+   ],
+   "prompts": [
+    "a few songbirds at dawn in a Spanish village, soft and distant through a window, sparse, outdoors, realistic, no music, no voice"
+   ],
+   "seeds": [
+    8161,
+    8162
+   ],
+   "gain": 0.5,
+   "label": "soft dawn birds"
+  }
+ ],
+ "music": [
+  {
+   "id": "co-orch-tension",
+   "bpm": 102,
+   "bars": 4,
+   "mood": "dread",
+   "free": false,
+   "prompts": [
+    "Horror film score, live string orchestra, low cello and double bass pizzicato in a steady tapping rhythm, a soft timpani roll swelling and dying, no sustained drone, recorded in a concert hall. No synth, no drone, no choir, no vocals.",
+    "A quiet suspense cue: pizzicato cellos and basses plucking a slow pattern, soft timpani hits, one short violin tremolo swell that fades away, silence between phrases. No synth, no electronics, no drone, no vocals."
+   ],
+   "seeds": [
+    8201,
+    8202,
+    8203
+   ]
+  },
+  {
+   "id": "co-orch-heart",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "A soft timpani heartbeat, two muffled hits and a pause, slowing down, very quiet, with a thin high violin tremolo that appears and fades, no drone, no synth, concert hall.",
+    "Muffled timpani heartbeat pulse in a quiet hall with sparse pizzicato basses, suspense film cue, no sustained tones, no synth, no vocals."
+   ],
+   "seeds": [
+    8211,
+    8212,
+    8213
+   ]
+  },
+  {
+   "id": "co-orch-stab",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Horror film orchestra, a short sudden dissonant string stab with a timpani hit, then silence, live strings recorded in a hall. No synth, no drone, no vocals.",
+    "A live string orchestra sting: a bright dissonant chord on violins with a loud timpani strike, dying away in a second. No synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    8221,
+    8222,
+    8223
+   ]
+  },
+  {
+   "id": "co-guitar-lullaby",
+   "bpm": 52,
+   "bars": 8,
+   "mood": "tender",
+   "free": false,
+   "prompts": [
+    "A solo Spanish classical guitar playing a slow tender lullaby in A minor, 6/8, a simple melody over a rocking fingerpicked arpeggio, nylon strings, close warm recording. No other instruments, no synth, no vocals.",
+    "Gentle flamenco-tinged nylon guitar lullaby, slow arpeggios in A minor with a sweet little melody, solo guitar, quiet, intimate room recording, no vocals."
+   ],
+   "seeds": [
+    8231,
+    8232,
+    8233
+   ]
+  }
+ ]
+}
