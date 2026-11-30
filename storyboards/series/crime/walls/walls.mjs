@@ -71,13 +71,19 @@ const STD = (id, over = () => ({}), o = {}) => (c) => { const fr = framing(c, o)
 const SHOTS = [];
 const shot = (id, first, fn, o = {}) => SHOTS.push({ id, first, fn, ...o });
 const T0 = (c) => c.t - c.at;                                       // seconds since the shot started
-const std = (id, first, start, over, o = {}) => shot(id, first, STD(id, over, o), { start, capX: o.capX, capY: o.capY });
+const std = (id, first, start, over, o = {}) => shot(id, first, STD(id, over, o), { start, capX: o.capX, capY: o.capY, capWrap: o.capWrap });
 
 // S01 FRAME 0 (L01): the closet gap, the painted face in it; the preset widens the gap a finger at t 0.4-0.9 (c.t is abs, the shot starts at 0)
 // FIX 11: S01-S02 captions sit in clear wall space (right of the closet gap, higher): x 640, y 235 (the boy's face is x 350-650, y 390+)
 std("S01", "L01", () => 0, undefined, { capX: 640, capY: 235 });
 // S02 (L02): push past her pillow onto the wall; the knot hole goes dark (preset default, u 0.42..0.78)
-std("S02", "L02", () => LINE.L02.at - 0.1, undefined, { capX: 640, capY: 235 });
+// FIX 19 (Sol r2): the preset camera, run on past u 0.77, drives into the girl's bed and she (pillow + head) is culled in one frame (a pop). So S02 ends
+// on a clean cut at the word "their" to S02b: a tighter insert on the knot hole (own camera, no sleeper in frame), pushing in until S03.
+const S02B_AT = () => wordT("L02", /^their$/, 0) - 0.05, lerpv = (a, b, v) => a.map((x, i) => x + (b[i] - x) * v);
+std("S02", "L02", () => LINE.L02.at - 0.1, undefined, { capX: 640, capY: 235, uMax: 0.745 });
+shot("S02b", "L02", (c) => { const fr = framing(c, { z: [1, 1.05] });
+  const cam = { C: lerpv([-1.45, 1.3, 2.7], [-1.62, 1.31, 2.95], fr.uu), T: [-2, 1.3, 3.2], f3: 1500 + 500 * fr.uu };
+  return zoomed(WL.shot("S02", 0.8, c.t, { cam, knot: 0 }, null), fr); }, { start: S02B_AT, capX: 640, capY: 235 });
 // S03 (L03 + the held calm of GAP.L04): the kitchen glide, burnt toast, the vent low on the wall, the cat on the porch roof
 std("S03", "L03", () => LINE.L03.at - 0.15);
 // S04 (L04): push down to the vent; the pale shape for 2 frames (preset default)
@@ -87,14 +93,15 @@ std("S04", "L04", () => LINE.L04.at - 0.15);
 std("S05a", "L05", () => wordT("L05", /^tv$/, 0) - 0.1);
 std("S05b", "L05", () => wordT("L05", /^food$/, 0) - 0.1);
 // FIX 27: S05c holds until "toilet" has been said + 0.3 s; S05d (the empty pegboard) gets its own 0.9 s hold; S06 starts after it (inside L06)
-const TOILET_END = () => wordT("L05", /^toilet$/, 0, true) + 0.3, PEG_HOLD = 0.9;
+const TOILET_END = () => wordT("L05", /^toilet$/, 0, true) + 0.3;
 std("S05c", "L05", () => wordT("L05", /^someone$/, 0) - 0.1);
 std("S05d", "L05", TOILET_END);
 // S06 (L06): slow orbit at bed height; plaster dust from the crack at "knocking" (preset: on at u > 0.55)
 // READ: starts after the pegboard hold (FIX 27), i.e. a little into L06. FIX 33: the dust starts on the word "knocking" (module key dust = (u, t) -> 0..1,
 // t absolute); S06 opens after that word has begun, so the dust ramps in over 0.35 s from the first frame (module has no dustAt key; dust is the one it has)
-const DUST_AT = () => Math.max(wordT("L06", /^knocking$/, 0), TOILET_END() + PEG_HOLD);
-std("S06", "L06", () => TOILET_END() + PEG_HOLD, (c) => ({ dust: ramp(c.t, DUST_AT(), DUST_AT() + 0.35) }));
+// Sol r2 FIX 13: S06 cuts in ON "knocking" (the pegboard hold is then ~0.68 s); FIX 17: the L05 caption (the "toilet." chunk) ends 2 frames before S05d starts (CAPEND below)
+const DUST_AT = () => wordT("L06", /^knocking$/, 0);
+std("S06", "L06", DUST_AT, (c) => ({ dust: ramp(c.t, DUST_AT(), DUST_AT() + 0.2) }));
 std("S07", "L07", () => LINE.L07.at - 0.15);
 std("S08", "L08", () => LINE.L08.at - 0.15);
 // S09 (L09): starts 0.9 s before the voice so the silence + held breath sit on the closet door
@@ -114,7 +121,8 @@ std("S14", "L14", () => LINE.L14.at - 0.15);
 std("S15", "L15", () => LINE.L15.at - 0.15);   // holds over the 1.4 s quiet before L16
 // FIX 9/12: the whole message is on the wall from the first frame (smear: 1; the designer reveals it by light); the push ends smaller so all four lines stay phone-safe
 std("S16", "L16", () => LINE.L16.at - 0.15, () => ({ smear: 1 }), { z: [1, 1.0], uMax: 0.85 });
-std("S17", "L17", () => LINE.L17.at - 0.15);
+// Sol r2 FIX 25: the boy's head rises to y 210 here, so the L17 captions go to the clear wallpaper on the right, higher, in narrow rows
+std("S17", "L17", () => LINE.L17.at - 0.15, undefined, { capX: 760, capY: 235, capWrap: 11 });
 std("S18", "L18", () => LINE.L18.at - 0.15);
 std("S19", "L19", () => LINE.L19.at - 0.15);
 std("S20", "L20", () => LINE.L20.at - 0.15);
@@ -133,11 +141,12 @@ const shotAt = (t) => { let s = SHOTS[0]; for (const q of SHOTS) if (t >= q.at) 
 
 // ---------------------------------------------------------------- captions: upper third, word by word
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true };
-const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; const nxt = i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.02 : 1e9; if (t >= ln.at - 0.04 && t < Math.min(nxt, ln.end + 0.3)) k = ln; }); return k; };
-function captions(t, y, x = 540) {
+const CAPEND = { L05: () => TOILET_END() - 2 / FPS };
+const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; const nxt = i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.02 : 1e9; if (t >= ln.at - 0.04 && t < Math.min(nxt, ln.end + 0.3, CAPEND[ln.id] ? CAPEND[ln.id]() : 1e9)) k = ln; }); return k; };
+function captions(t, y, x = 540, wrapAt = OPT.wrapAt) {
   const ln = lineAtTime(t); if (!ln) return "";
   const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i;
-  return pi < 0 ? "" : captionSvg(ln.phrases, u, { ...OPT, y, x });
+  return pi < 0 ? "" : captionSvg(ln.phrases, u, { ...OPT, y, x, wrapAt });
 }
 const frame = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${DEPTH_DEFS}</defs>${inner}`;
 export const THROWN = [];
@@ -148,7 +157,7 @@ export function parts(time) {
   let body = null;
   for (const off of [0, -1, 1, -2, 2, -3, 3, -4, 4, -6, 6, -9, 9]) { const tt = clamp(t + off / FPS, s.at, s.end - 1e-4); try { body = s.fn({ t: tt, u: tt - s.at, d: s.d, at: s.at, end: s.end }); break; } catch (e) { setInk(1); if (off === 0) { const m = `THROW t=${t.toFixed(2)} shot=${s.id}: ${String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")}`; THROWN.push(m); console.log(m); } } }
   if (body == null) throw new Error("no drawable frame near " + t); setInk(1);
-  return { pic: frame(body), cap: captions(t, s.capY ?? 330, s.capX ?? 540), shot: s.id };
+  return { pic: frame(body), cap: captions(t, s.capY ?? 330, s.capX ?? 540, s.capWrap ?? OPT.wrapAt), shot: s.id };
 }
 export const draw = (time) => { const p = parts(time); return p.pic + p.cap + "</svg>"; };
 export function probe(time) { const s = shotAt(time), ln = lineAtTime(time); let w = null; if (ln) { const u = time - ln.at; for (const q of ln.words) if (u >= q[1]) w = q[0]; } return { t: time, shot: s.id, shotAt: +s.at.toFixed(2), shotEnd: +s.end.toFixed(2), line: ln?.id ?? null, word: w }; }
