@@ -1,7 +1,7 @@
 {
- "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. STORY v2 after Sol xhigh viral review 29 Nov 22:20 Berlin (SOL-VIRAL.md): front-door logic, bolt mistake, Grandpa greys by the door, wrist grab, Ioana bolts the door, tap from the coffin. L08 uses S2 = S without the gate filter (the gate silenced every whispered take; Whisper hears '306', correct).",
+ "_about": "Legend: Strigoi (Romania). Jonny 29 Nov 22:09 Berlin picked legend 1; starred picks H1+A1+F1+E1 (STORY-v1.md). First video built on La Llorona lessons 1-9 + music-as-tension cue sheet + swipe review + calm-before-the-storm (L04). Speakers: N narrator, P Grandpa (Bunicu), G Grandma alive (memory, soft), S Grandma strigoi (same ref, colder). Ioana silent. STORY v2 after Sol xhigh viral review 29 Nov 22:20 Berlin (SOL-VIRAL.md): front-door logic, bolt mistake, Grandpa greys by the door, wrist grab, Ioana bolts the door, tap from the coffin. L08 uses S2 = S without the gate filter (the gate silenced every whispered take; Whisper hears '306', correct). 30 Nov 09:30 Berlin: opening O1 after Jonny 'start with the in romania line and build to the seeds line'.",
  "say": {
-  "L02": "In Romania, they call her a stree-goy. The dead who come home... to feed on their own family.",
+  "L01": "In Romania, they call her a stree-goy. The dead who come home... to feed on their own family.",
   "L08": "Three hundred and six."
  },
  "voices": {
@@ -40,20 +40,20 @@
   [
    "L01",
    "N",
-   "Don't sweep up the seeds tonight. She has to count every one.",
-   "low, close, urgent, almost a whisper"
+   "In Romania, they call her a strigoi. The dead who come home... to feed on their own family.",
+   "hushed, intrigued, the last words land slowly"
   ],
   [
    "L02",
    "N",
-   "In Romania, they call her a strigoi. The dead who come home... to feed on their own family.",
-   "hushed, the last words land slowly"
+   "And the only thing that stops her... is a handful of seeds.",
+   "low, a secret, a small pause before 'a handful of seeds'"
   ],
   [
    "L03",
    "N",
-   "Spill grain at her door, and she can't come in... until she's counted every single one.",
-   "intrigued, revealing a secret"
+   "She has to count every single one.",
+   "slow, cold, certain"
   ],
   [
    "L04",
