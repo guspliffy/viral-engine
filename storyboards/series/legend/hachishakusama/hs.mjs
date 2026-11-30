@@ -148,19 +148,24 @@ export const CUP_T = () => WD("L05", "floor") - 0.02;
 const ENG = { x: 543, y: 1080, z: 1.35 };
 shot("5", "L05", () => LN("L05").at - 0.12, DAY, (u, x) => {
   const ti = CUP_T(), reg = ramp(x.t, WD("L05", "grandpa") + 0.1, WD("L05", "grandpa") + 0.7), tell = tri(x.t, WD("L05", "told") + 0.3, 0.9);
-  return HS.engawa(x.t, { cam: ENG, fall: 0, kenta: { lookUp: 0.35 + 0.4 * tell, look: 0.5, talk: tell > 0.05 ? clamp(0.5 + 0.5 * Math.sin(x.t * 9)) : 0.15, shock: 0, tilt: idle(x.t, 1, 1.1), blink: blinkAt(x.t, 4) }, grandpa: { mood: reg > 0.5 ? "stern" : "calm", look: -0.4 * reg, tilt: idle(x.t, 0.8, 0.8, 2), blink: blinkAt(x.t, 5) } });
+  return HS.engawa(x.t, { cam: ENG, fall: 0, kentaAt: [0.6, 2.15], kenta: { lookUp: 0.35 + 0.4 * tell, look: 0.5, talk: tell > 0.05 ? clamp(0.5 + 0.5 * Math.sin(x.t * 9)) : 0.15, shock: 0, tilt: idle(x.t, 1, 1.1), blink: blinkAt(x.t, 4) }, grandpa: { mood: reg > 0.5 ? "stern" : "calm", look: 0.5 * reg, tilt: idle(x.t, 0.8, 0.8, 2), blink: blinkAt(x.t, 5) } });
 }, CAP_TOP);
 shot("5b", "L05", () => WD("L05", "tea") - 0.15, DAY, (u, x) => {
   const ti = CUP_T(), fall = x.t < ti - 0.4 ? 0 : x.t < ti ? 0.8 * ((x.t - (ti - 0.4)) / 0.4) ** 2 : 0.8 + 0.2 * ease(clamp((x.t - ti) / 0.25));
   return pan(zoom(HS.engawa(x.t, { cam: "cup", fall, grandpa: { mood: fall > 0 ? "scared" : "stern" } }), lerp(1, 1.06, ease(clamp(u / x.dur)))), 0, 120);
 }, CAP_TOP);
 // 6 L06: Grandpa, pale, framed large; the warning goes to Kenta
-shot("6", "L06", () => LN("L06").at - 0.12, DAY, (u, x) => { const k = clamp(u / x.dur), r = HS.engawa(x.t, { cam: "grandpa", fall: 1, grandpa: { mood: "pale", talk: gpTalk(x), look: -0.5, tilt: idle(x.t, 1, 0.9), blink: blinkAt(x.t, 6) } }), f = r.faces[1] || r.faces[0] || { x: 540, y: 700 }; return zoom(r, lerp(1.12, 1.3, ease(k)), f.x, f.y + 80); }, CAP_FACE);
+shot("6", "L06", () => LN("L06").at - 0.12, DAY, (u, x) => { const k = clamp(u / x.dur), r = HS.engawa(x.t, { cam: "grandpa", fall: 1, grandpa: { mood: "pale", talk: gpTalk(x), look: 0.5, tilt: idle(x.t, 1, 0.9), blink: blinkAt(x.t, 6) } }), f = r.faces[1] || r.faces[0] || { x: 540, y: 700 }; return zoom(r, lerp(1.12, 1.3, ease(k)), f.x, f.y + 80); }, CAP_FACE);
 // 7 L07: the room at dusk, the salt cones, the charms on the window
-shot("7", "L07", () => LN("L07").at - 0.12, DAY, (u, x) => { const k = clamp(u / x.dur); return zoom(HS.room(x.t, { cam: "wide", night: 0.35, lamp: 0.6, open: ease(clamp(u / 0.6)), grandpa: { mood: "stern" }, kenta: null }), lerp(1, 1.1, ease(k))); }, CAP_TOP);
+shot("7", "L07", () => LN("L07").at - 0.12, 0.6, (u, x) => {
+  // Sol r2 FIX 7: the door opens, Grandpa walks the room with the last dish, bows and sets it down on the floor (all four dishes stand in the corners the dawn payoff uses), straightens
+  const k = clamp(u / x.dur), w = ramp(u, 0.25, 1.75), bow = ramp(u, 1.7, 2.35) - ramp(u, 2.5, 3.2), dv = ramp(u, 2.3, 2.6);
+  const sx = lerp(0.35, 0.85, w), sz = lerp(5.3, 3.1, w), walking = u > 0.25 && u < 1.8;
+  return zoom(HS.room(x.t, { cam: { x: 800, y: 1170, z: 0.88 }, night: 0.5, lamp: 0.6, open: ramp(u, 0, 0.6), dishes: [1, 1, 1, dv], salter: { x: sx, z: sz, dir: 1, st: { bow, rail: 0, down: walking ? 0.5 + 0.5 * Math.sin(u * 12) : 0, dnR: walking ? 0.5 - 0.5 * Math.sin(u * 12) : 0, tilt: idle(x.t, 1, 0.9), blink: blinkAt(x.t, 14) } }, kenta: null }), lerp(1, 1.06, ease(k)));
+}, CAP_TOP);
 // 8 L08: Grandpa in the doorway, stern; push in on his eyes, then he slides the door shut as the warning ends
-shot("8", "L08", () => LN("L08").at - 0.12, NIGHT, (u, x) => {
-  const k = clamp(u / x.dur), shut = ramp(x.t, WE("L08", "me") - 0.5, LINE.L08.end + 0.2), r = HS.room(x.t, { cam: "door", night: 0.55, lamp: 0.7, open: lerp(1, 0.3, shut), grandpa: { mood: "stern", talk: gpTalk(x), tilt: idle(x.t, 0.7, 0.8), blink: blinkAt(x.t, 7) }, kenta: null }), f = r.faces[0] || { x: 540, y: 700 };
+shot("8", "L08", () => LN("L08").at - 0.12, 0.6, (u, x) => {
+  const k = clamp(u / x.dur), shut = ramp(x.t, WE("L08", "me") - 0.35, LINE.L08.end + 0.3), r = HS.room(x.t, { cam: "door", night: 0.5, lamp: 0.7, open: lerp(1, 0, shut), grandpa: { mood: "stern", talk: gpTalk(x), reach: ramp(x.t, WE("L08", "me") - 0.9, WE("L08", "me") - 0.3), tilt: idle(x.t, 0.7, 0.8), blink: blinkAt(x.t, 7) }, kenta: null }), f = r.faces[0] || { x: 540, y: 700 };
   return zoom(r, lerp(1, 1.5, ease(k)), f.x, f.y);
 }, CAP_TOP);
 // 9 L09: the stairs; two weight transfers down two treads, the bad knee yields on each plant (the creaks follow the line)
@@ -221,9 +226,9 @@ shot("16", "L15", () => LN("L15").at - 0.12, NIGHT, (u, x) => {
 export const DAWN_T = () => LN("L15").end + 0.4;
 shot("17", "L16", () => DAWN_T(), DAY, (u, x) => {
   const k = clamp(u / x.dur), op = ramp(x.t, WD("L16", "real") - 0.2, WD("L16", "real") + 0.9), tn = ramp(x.t, WD("L16", "real") + 0.3, WD("L16", "real") + 1.3);
-  return zoom(HS.room(x.t, { cam: "wide", night: 0.15, dawn: 1, lamp: 0, black: [1, 1, 1, 1], open: op, grandpa: { mood: "pale", talk: 0, tilt: idle(x.t, 0.7, 0.8), blink: blinkAt(x.t, 13) }, kenta: { breath: 0, worry: lerp(1, 0.25, tn), eyes: 1, fx: lerp(0.25, 0.95, tn), look: lerp(0, 0.9, tn), tilt: idle(x.t, 1.2, 0.9), blink: blinkAt(x.t, 12) } }), lerp(1, 1.08, ease(k)));
+  return zoom(HS.room(x.t, { cam: "wide", night: 0.15, dawn: 1, lamp: 0, black: [1, 1, 1, 1], open: op, grandpa: { mood: "pale", talk: 0, reach: ramp(x.t, WD("L16", "real") - 0.2, WD("L16", "real") + 0.5) * (1 - ramp(x.t, WD("L16", "real") + 0.9, WD("L16", "real") + 1.5)), tilt: idle(x.t, 0.7, 0.8), blink: blinkAt(x.t, 13) }, kenta: { breath: 0, worry: lerp(1, 0.25, tn), eyes: 1, fx: lerp(0.25, 0.95, tn), look: lerp(0, 0.9, tn), tilt: idle(x.t, 1.2, 0.9), blink: blinkAt(x.t, 12) } }), lerp(1, 1.08, ease(k)));
 }, CAP_TOP, true);
-shot("17b", "L16", () => WD("L16", "every") - 0.1, DAY, (u, x) => { const k = clamp(u / x.dur); return zoom(HS.room(x.t, { cam: "bowl", black: [1, 1, 1, 1] }), lerp(1, 1.08, ease(k))); }, CAP_TOP);
+shot("17b", "L16", () => WD("L16", "every") - 0.1, DAY, (u, x) => { const k = clamp(u / x.dur); return zoom(HS.room(x.t, { cam: { x: 520, y: 1110, z: 3.0 }, night: 0.15, dawn: 1, lamp: 0, black: [1, 1, 1, 1], open: 1, kenta: null }), lerp(1, 1.08, ease(k))); }, CAP_TOP);
 // 18 L17: the van; the engine starts under the line: the cabin and the charm shudder as it catches
 shot("18", "L17", () => LN("L17").at - 0.12, DAY, (u, x) => {
   const k = clamp(u / x.dur), e = LINE.L17.end - 0.1, sh = decay(x.t, e, 0.5) * (x.t >= e ? 1 : 0);
@@ -242,7 +247,7 @@ shot("22", "L21", () => LN("L21").at - 0.12, DAY, (u, x) => { const k = clamp(u 
 shot("22b", "L21", () => WD("L21", "so") - 0.1, DAY, (u, x) => { const k = clamp(u / x.dur); return HS.van(x.t, { cam: { x: 565, y: lerp(1190, 1175, k), z: lerp(1.4, 1.5, ease(k)) } }); }, CAP_TOP);
 // 23 L22: the van nose enters on "passed", drives past the Jizo and clears it on the sound-stop beat
 export const STATUE_T = () => WD("L22", "stopped") - 0.15;
-shot("23", "L22", () => LN("L22").at - 0.12, DAY, (u, x) => { const a = WD("L22", "passed"), rate = (0.56 - 0.3) / Math.max(0.5, STATUE_T() - a); return HS.jizo(x.t, { pass: clamp(0.3 + (x.t - a) * rate, 0, 0.9) }); }, CAP_TOP);
+shot("23", "L22", () => LN("L22").at - 0.12, DAY, (u, x) => { const a = WD("L22", "passed"), rate = (0.56 - 0.3) / Math.max(0.5, STATUE_T() - a); return HS.jizo(x.t, { pass: clamp(0.3 + (x.t - a) * rate, 0, 0.9), her: 1 - ramp(x.t, STATUE_T() - 0.2, STATUE_T() + 0.8) }); }, CAP_TOP);
 // 24 L23: dusk, a tiny white figure at the far edge of the fields, still
 shot("24", "L23", () => LN("L23").at - 0.12, DAY, (u, x) => {
   const k = clamp(u / x.dur), r = HS.paddies(x.t, { her: 1, cam: { x: lerp(760, 890, ease(k)), y: lerp(980, 1060, ease(k)), z: lerp(1.2, 1.8, ease(k)) } });

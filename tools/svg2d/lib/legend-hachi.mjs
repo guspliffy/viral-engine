@@ -466,7 +466,15 @@ export function grandpaHead(st = {}, C = GRAMPS) {
   return s;
 }
 // grandpa: thin, stooped. feet 0, knees -44, hips -80, shoulders -126, head centre -146
-export const grandpa = (x, y, k, st = {}) => lwk(k, () => grandpa_(x, y, k, st));
+export const grandpa = (x, y, k, st = {}) => lwk(k, () => {
+  const r = grandpa_(x, y, k, st), b = clamp(st.bow || 0);
+  if (!b) return r;
+  // bow 0..1: the whole body pitches forward about the hips (setting something down on the floor); the face follows
+  const d = (st.dir ?? 1) < 0 ? -1 : 1, a = d * b * 42 * RAD, pv = { x, y: y - 80 * k }, c = Math.cos(a), sn = Math.sin(a), rot = (q) => ({ ...q, x: pv.x + (q.x - pv.x) * c - (q.y - pv.y) * sn, y: pv.y + (q.x - pv.x) * sn + (q.y - pv.y) * c });
+  // the legs stay planted: the figure is drawn twice, the part below the hips as it is, the part above rotated about the hips
+  const cu = uid("gbu"), cl = uid("gbl");
+  return { ...r, svg: `<clipPath id="${cu}"><rect x="${n(x - 400 * k)}" y="${n(y - 600 * k)}" width="${n(800 * k)}" height="${n(520 * k)}"/></clipPath><clipPath id="${cl}"><rect x="${n(x - 400 * k)}" y="${n(pv.y)}" width="${n(800 * k)}" height="${n(200 * k)}"/></clipPath><g clip-path="url(#${cl})">${r.svg}</g><g transform="rotate(${n(a / RAD)} ${n(pv.x)} ${n(pv.y)})"><g clip-path="url(#${cu})">${r.svg}</g></g>`, face: rot(r.face) };
+});
 function grandpa_(x, y, k, st = {}) {
   const C = T(GRAMPS, st.night || 0), d = (st.dir ?? 1) < 0 ? -1 : 1, kn = clamp(st.knee || 0), sit = !!st.sit, dn = clamp(st.down || 0), hold = clamp(st.hold || 0);
   let s = `<ellipse cx="0" cy="0" rx="${sit ? 30 : 18}" ry="3" fill="url(#hssoft)"/>`;
@@ -478,7 +486,7 @@ function grandpa_(x, y, k, st = {}) {
     s += `<path d="M-26,-4 Q-14,-6 -2,-2 M26,-4 Q14,-6 2,-2" stroke="${C.jinS}" stroke-width="0.8" fill="none"/>`;
     s += [-1, 1].map((g) => `<path d="M${g * 4},-1 Q${g * 6},3 ${g * 12},2 Q${g * 14},-1 ${g * 10},-3 Z" fill="${C.skin}" ${ik(0.5)}/>`).join("");
   } else {
-    const L = (g) => { const hip = [g * 6.5, -80 + dip], down = g === -1 ? dn : 0, an = [g * 5.6 + d * down * 2, -6 + down * 22], knee = g === 1 && kn ? [g * 6 + d * 3, -42 + kn * 4] : [g * 5.8 + d * (down * 3), -44 + down * 14 + dip * 0.4]; return { hip, knee, an, g }; };
+    const L = (g) => { const hip = [g * 6.5, -80 + dip], down = g === -1 ? dn : clamp(st.dnR || 0), an = [g * 5.6 + d * down * 2, -6 + down * 22], knee = g === 1 && kn ? [g * 6 + d * 3, -42 + kn * 4] : [g * 5.8 + d * (down * 3), -44 + down * 14 + dip * 0.4]; return { hip, knee, an, g }; };
     for (const l of [L(-1), L(1)]) {
       s += bones([{ p: [l.knee, l.an], w: 4.6, c: C.skin, sh: C.skinS }]);
       const fx0 = l.an[0], fy0 = l.an[1] + 6;
@@ -501,9 +509,13 @@ function grandpa_(x, y, k, st = {}) {
   for (const g of [-1, 1]) {
     let A2 = [[g * 15 + lean, SH], [g * 18, SH + 24], [g * 16, SH + 44]], kind = "open", rot = 0;
     if (st.cup && g === d) { A2 = [[g * 15 + lean, SH], [g * 17, SH + 24], [g * 6, SH + 22]]; kind = "grip"; }
+    // relax 0..1: the cup hand opens and the arm eases down to the lap (the cup is let go, the arm pulls away from its path)
+    if (st.cup && g === d && st.relax) { const lap = [[g * 15 + lean, SH], [g * 20, SH + 22], [g * 14, SH + 36]], u = clamp(st.relax); A2 = A2.map((q, i) => [lerp(q[0], lap[i][0], u), lerp(q[1], lap[i][1], u)]); kind = u > 0.4 ? "open" : "grip"; }
+    // reach 0..1: the near arm goes out to the side at chest height (a hand on a sliding door's stile)
+    if (st.reach && g === d) { const u = clamp(st.reach); A2 = [[g * 15 + lean, SH], [g * lerp(18, 28, u), SH + lerp(24, 12, u)], [g * lerp(16, 40, u), SH + lerp(44, 6, u)]]; }
     if (st.cup && g === -d) { A2 = [[g * 15 + lean, SH], [g * 15, SH + 26], [d * 1, SH + 28]]; }
     if (kn > 0 && g === 1) { A2 = [[g * 15 + lean, SH], [g * 17 + d * 2, SH + 22], [g * 7 + d * 4, -55 + dip * 0.5]]; rot = 0; }
-    if (dn > 0 && g === -1) { A2 = [[g * 15 + lean, SH], [g * 24, SH + 10], [g * 30, SH - 4]]; }
+    if (dn > 0 && g === -1 && st.rail !== 0) { A2 = [[g * 15 + lean, SH], [g * 24, SH + 10], [g * 30, SH - 4]]; }
     if (sit && !st.cup) A2 = [[g * 15 + lean, SH], [g * 20, SH + 22], [g * 14, SH + 36]];
     if (hold > 0 && g === -d) A2 = [[g * 15 + lean, SH], [g * 17, SH + 22], [lerp(g * 14, g * -6, hold), SH + 34]];
     arms.push({ J: A2, g, kind });
@@ -513,7 +525,7 @@ function grandpa_(x, y, k, st = {}) {
   s += `<path d="M${n(headX - 3)},${n(headY + 9)} L${n(lean * 0.5 - 3.2)},${n(ty0 + 2)} L${n(lean * 0.5 + 3.2)},${n(ty0 + 2)} L${n(headX + 3)},${n(headY + 9)} Z" fill="${C.skin}" ${ik(0.5)}/><path d="M${n(headX - 1.2)},${n(headY + 12)} L${n(lean * 0.5 - 1)},${n(ty0)} M${n(headX + 1.4)},${n(headY + 12)} L${n(lean * 0.5 + 1.2)},${n(ty0)}" stroke="${C.skinS}" stroke-width="0.5"/>`;
   s += G(tl(headX, headY, (st.tilt || 0) + d * 3, 1.12), grandpaHead({ ...st, fx: st.fx ?? d * 0.3 }, C));
   s += arms.filter((a) => a.g === d).map(drawArm).join("");
-  if (st.cup) { const h = arms.find((a) => a.g === d).J[2]; s += yunomi(h[0] - d * 2, h[1] - 4, 1, C, 0); }
+  if (st.cup && !st.noCup) { const h = arms.find((a) => a.g === d).J[2]; s += yunomi(h[0] - d * 2, h[1] - 4, 1, C, 0); }
   return { svg: G(`${tl(x, y)} scale(${k.toFixed(4)})`, s), face: { x: x + headX * k, y: y + headY * k, r: 14 * k } };
 }
 // the tea cup (yunomi): celadon glaze, a dark drip band; cm, centre of the base at (x, y + 5)
@@ -1235,12 +1247,12 @@ export function engawa(t = 0, o = {}) {
   s += G(`${tl(tb.x - 16 * tk, tb.y - 3 * tk)} scale(${tk.toFixed(4)})`, `<path d="M-6,0 Q-8,-9 0,-10 Q8,-9 6,0 Z" fill="${tn("#5e6a5c")}" ${ik(0.5)}/><path d="M-3,-10 Q0,-13 3,-10" fill="${tn("#4a5448")}" ${ik(0.4)}/><path d="M6,-6 q5,-1 6,-5" stroke="${INK}" stroke-width="1.8" fill="none"/><path d="M6,-6 q5,-1 6,-5" stroke="${tn("#5e6a5c")}" stroke-width="1.1" fill="none"/><path d="M-5,-8 Q0,-16 5,-8" stroke="${tn("#3a2418")}" stroke-width="0.8" fill="none"/>`);
   // Grandpa (sitting, the cup), Kenta telling
   const gb = P(E.gp[0], 0, E.gp[1]), gk = gb.s / 100, gst = { sit: 1, dir: 1, mood: fall > 0.05 ? "scared" : "calm", ...(o.grandpa || {}) };
-  const gpd = grandpa(gb.x, gb.y, gk, { ...gst, cup: fall > 0 ? 0 : 1 });
+  const gpd = grandpa(gb.x, gb.y, gk, { ...gst, cup: 1, noCup: fall > 0, relax: clamp(fall / 0.7) });
   let kt = null;
-  if (o.kenta !== null) { const kb = P(0.7, 0, 2.5); kt = kenta(kb.x, kb.y, kb.s / 100, { dir: -1, net: 0, talk: 0.5, ...(o.kenta || {}) }); s += kt.svg; }
+  if (o.kenta !== null) { const kb = P(...(o.kentaAt || [0.7, 2.5]).slice(0, 1), 0, (o.kentaAt || [0.7, 2.5])[1]); kt = kenta(kb.x, kb.y, kb.s / 100, { dir: -1, net: 0, talk: 0.5, ...(o.kenta || {}) }); s += kt.svg; }
   s += gpd.svg;
   // the cup: drops from his hand with gravity, spins, tea flies; at 0.8 it breaks into shards and the tea spreads
-  const c0 = { x: gb.x + 4 * gk, y: gb.y - 33 * gk }, floor = { x: gb.x + 26 * gk, y: gb.y + 8 * gk };
+  const c0 = { x: gb.x + 4 * gk, y: gb.y - 33 * gk }, floor = { x: gb.x + 58 * gk, y: gb.y + 26 * gk };   // on bare tatami in front of his cushion (Sol r2 FIX 28)
   if (fall > 0 && fall < 0.8) {
     const u = fall / 0.8, cx2 = lerp(c0.x, floor.x, u), cy2 = c0.y + (floor.y - c0.y) * u * u;
     s += yunomi(cx2, cy2, gk, T(GRAMPS, night), u * 170, 0);
@@ -1375,7 +1387,9 @@ export function room(t = 0, o = {}) {
   for (let i = 1; i < 8; i++) { const xx = lerp(fu.x0, fu.x1, i / 8); s += `<path d="M${pt(P(xx, fu.h, fu.z1))} L${pt(P(xx, fu.h, fu.z0))}" stroke="${tn("#b4c0d8")}" stroke-width="1.2" opacity="0.5"/>`; }
   s += [[-0.6, 3.4, -0.2, 3.9], [-0.1, 3.0, 0.15, 3.6]].map(([x0, z0, x1, z1]) => `<path d="M${pt(P(x0, fu.h, z0))} Q${pt(P((x0 + x1) / 2 + 0.06, fu.h, (z0 + z1) / 2))} ${pt(P(x1, fu.h, z1))}" stroke="${tn("#c8c0ae")}" stroke-width="2" fill="none"/>`).join("");
   { const c = P(mid0, fu.h + 0.06, 4.15), w = 0.24 * c.s, h = 0.075 * c.s; s += `<path d="M${n(c.x - w)},${n(c.y + h * 0.4)} Q${n(c.x - w * 1.06)},${n(c.y - h)} ${n(c.x - w * 0.6)},${n(c.y - h * 1.1)} Q${n(c.x)},${n(c.y - h * 1.3)} ${n(c.x + w * 0.6)},${n(c.y - h * 1.1)} Q${n(c.x + w * 1.06)},${n(c.y - h)} ${n(c.x + w)},${n(c.y + h * 0.4)} Q${n(c.x)},${n(c.y + h * 1.1)} ${n(c.x - w)},${n(c.y + h * 0.4)} Z" fill="${tn("#d6dcea")}" ${ik(1.3)}/><path d="M${n(c.x - w * 0.8)},${n(c.y - h * 0.2)} Q${n(c.x)},${n(c.y + h * 0.2)} ${n(c.x + w * 0.8)},${n(c.y - h * 0.2)}" stroke="${tn("#a8b4cc")}" stroke-width="1.4" fill="none"/>`; }
-  R.bowls.forEach(([bx, bz], i) => { const p = P(bx, 0, bz); s += saltCone(p.x, p.y, 0.07 * p.s, bk(i), 50 + i * 13, night * 0.7); });
+  R.bowls.forEach(([bx, bz], i) => { const dv = Array.isArray(o.dishes) ? clamp(o.dishes[i] ?? 1) : 1; if (dv <= 0) return; const p = P(bx, 0, bz); s += saltCone(p.x, p.y, 0.07 * p.s * (0.7 + 0.3 * dv), bk(i), 50 + i * 13, night * 0.7); });
+  // Sol r2 FIX 7: salter { x, z, dir, st } = Grandpa walking the room with a dish (bow 0..1 sets it down)
+  if (o.salter) { const g = o.salter, p = P(g.x, 0, g.z); s += grandpa(p.x, p.y, p.s / 100, { dir: g.dir ?? 1, mood: "stern", night: night * 0.5, ...(g.st || {}) }).svg; }
   { const a = P(-0.95, 0, 3.6); s += andon(a.x, a.y, a.s / 100, lamp, night * 0.5); }
   // Kenta on the futon
   let kt = null;
@@ -1748,6 +1762,9 @@ function keiVan(x, y, k, o = {}) {
   s += `<path d="M-170,-24 L-170,-150 Q-168,-176 -140,-178 L120,-178 Q150,-176 158,-150 L176,-90 Q182,-70 180,-24 Z" fill="${b}" ${ik(1.6)}/>`;
   s += `<path d="M-160,-150 L-160,-96 L-60,-96 L-60,-166 L-140,-166 Q-158,-164 -160,-150 Z M-50,-166 L-50,-96 L60,-96 L60,-166 Z M70,-166 L118,-166 Q140,-164 146,-146 L162,-96 L70,-96 Z" fill="${gl}" ${ik(1.2)}/>`;
   s += [-110, -10, 30].map((hx2, i) => `<circle cx="${hx2}" cy="-118" r="14" fill="#1e2228"/>`).join("") + `<circle cx="100" cy="-118" r="13" fill="#1e2228"/>`;
+  // Sol r2 FIX 9: her white dress + one long pale hand pressed on the middle window (her 0..1; below 1 she slides back out of the glass: the pursuit breaks)
+  if ((o.her || 0) > 0) { const kid = uid("kw"), sl = -(1 - clamp(o.her)) * 110;
+    s += `<clipPath id="${kid}"><path d="M-50,-166 L60,-166 L60,-96 L-50,-96 Z"/></clipPath><g clip-path="url(#${kid})"><g transform="translate(${n(sl)},0)"><path d="M-22,-170 L30,-170 L38,-92 L-34,-92 Z" fill="${PAL.white}" ${ik(1)}/><path d="M24,-170 L40,-170 L44,-92 L34,-92 Z" fill="${PAL.hair}"/><path d="M-30,-128 Q-44,-132 -50,-120 M-28,-122 Q-44,-124 -50,-112 M-26,-116 Q-42,-114 -48,-104" stroke="${PAL.skinH}" stroke-width="4.2" stroke-linecap="round" fill="none"/><ellipse cx="-26" cy="-120" rx="6" ry="9" fill="${PAL.skinH}"/></g></g>`; }
   s += `<path d="M-60,-96 L-60,-30 M64,-96 L64,-30" stroke="${bS}" stroke-width="2"/><rect x="-4" y="-70" width="18" height="4" rx="2" fill="#5a5a5a"/><path d="M-170,-60 L180,-60" stroke="${bS}" stroke-width="2"/>`;
   s += rect(-176, -34, 40, 14, "#8a8a88", ik(1)) + rect(150, -34, 34, 14, "#8a8a88", ik(1)) + `<rect x="168" y="-90" width="12" height="16" rx="3" fill="#f4e8b8" ${ik(1)}/>`;
   for (const wx of [-110, 110]) s += `<circle cx="${wx}" cy="-20" r="30" fill="#1e1e22" ${ik(1.4)}/><circle cx="${wx}" cy="-20" r="14" fill="#9a9a98" ${ik(1)}/><g transform="rotate(${n(((o.spin || 0) / (30 * k)) / RAD)} ${wx} -20)" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"><path d="M${wx},-33 L${wx},-7 M${wx - 11},-26 L${wx + 11},-14 M${wx + 11},-26 L${wx - 11},-14"/></g><circle cx="${wx}" cy="-34" r="3" fill="#fcfcf7" transform="rotate(${n(((o.spin || 0) / (30 * k)) / RAD)} ${wx} -20)"/>`;
@@ -1765,7 +1782,7 @@ export function jizo(t = 0, o = {}) {
   for (const [X, Z, h, sd] of [[-14, 26, 20, 3], [-10, 30, 26, 5], [-18, 34, 24, 7], [-6, 40, 22, 9], [-22, 28, 18, 11]]) { const b = P(X, 0, Z); s += cedarTree(b.x, b.y, h * b.s, sd, { d: f(PAL.cedar), m: f(PAL.cedarM), l: f(PAL.cedarL) }); }
   // the road across, the van passing along it
   s += poly(Pq(P, [[-60, 0, 6.2], [60, 0, 6.2], [60, 0, 9], [-60, 0, 9]]), f("#76767a")) + `<path d="M${pt(P(-60, 0, 6.3))} L${pt(P(60, 0, 6.3))}" stroke="${f("#d8d6cc")}" stroke-width="3"/>`;
-  if (!broken) { const vb = P(0, 0, 7.6), vx = lerp(-700, 1800, pass); s += keiVan(vx, vb.y, vb.s / 100 * 0.95, { spin: vx }); }
+  if (!broken) { const vb = P(0, 0, 7.6), vx = lerp(-700, 1800, pass); s += keiVan(vx, vb.y, vb.s / 100 * 0.95, { spin: vx, her: o.her }); }
   if (rain) for (let i = 0; i < 8; i++) { const p = P(-6 + i * 1.8, 0, 6.6 + hash(i) * 2); s += `<ellipse cx="${n(p.x)}" cy="${n(p.y)}" rx="${n(p.s * 0.5)}" ry="${n(p.s * 0.05)}" fill="#a8b4c0" opacity="0.5"/>` + [0.5, 1].map((r) => `<ellipse cx="${n(p.x)}" cy="${n(p.y)}" rx="${n(p.s * 0.25 * r)}" ry="${n(p.s * 0.025 * r)}" fill="none" stroke="#dfe8f0" stroke-width="1" opacity="0.6"/>`).join(""); }
   // the verge: grass, a low stone edge, the shelter + the statue
   s += poly(Pq(P, [[-60, 0, 0.35], [60, 0, 0.35], [60, 0, 6.2], [-60, 0, 6.2]]), f("#7a9a4a"));
