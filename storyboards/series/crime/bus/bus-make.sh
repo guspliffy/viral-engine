@@ -3,7 +3,7 @@
 #   bash storyboards/series/crime/bus/bus-make.sh [out.mp4]
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
-OUT="${1:-/mnt/project-files/videos/old-cartoon/crime-ep04/bus-rough-draft-1.mp4}"
+OUT="${1:-/mnt/project-files/videos/old-cartoon/crime-ep04/bus-final.mp4}"
 D=out/bus-draft; mkdir -p "$D"; BU=storyboards/series/crime/bus
 while pgrep -f 'generate.py|pick.py' >/dev/null; do echo "sound generator still running, waiting"; sleep 20; done
 DUR=$(node -e 'import("./'$BU'/bus.mjs").then(s=>console.log(s.DUR))')
