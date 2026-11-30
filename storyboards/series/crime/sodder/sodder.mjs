@@ -80,8 +80,11 @@ const W_ = (id, re, d = 0.05, k = 0) => () => wordT(id, re, k) - d;  // starts d
 std("S01a", "L01", () => 0);                                          // FRAME 0 (Jennie at the phone); the preset moves at 0.3 s
 std("S01b", "L01", W_("L01", /^the$/, 0.05));                         // READ: S01b cuts in on "The phone" (the hook split)
 std("S02", "L02", L("L02", 0.05));
+std("S02b", "L02", W_("L02", /^they$/, 0.05));                        // director: real 2nd angle, the toy truck as the flame reaches it
 std("S03", "L03", L("L03", 0.05));
-std("S04", "L04", L("L04"));                                          // Christmas Eve: Louis's face (the PLANT) is held by the preset
+std("S03b", "L03", W_("L03", /^photo$/, 0.05));                       // director: George's face shouting up, orange-lit
+std("S04", "L04", L("L04"));                                          // Christmas Eve: Louis's face (the PLANT)
+std("S04b", "L04", W_("L04", /^new$/, 0.05));                         // director: Betty lifts the doll
 std("S05", "L05", L("L05"));
 std("S06", "L06", L("L06"));
 std("S07", "L07", L("L07"));
