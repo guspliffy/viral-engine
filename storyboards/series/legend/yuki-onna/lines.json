@@ -1,0 +1,38 @@
+{
+ "_about": "Legend: Yuki-onna (Japan; Lafcadio Hearn, Kwaidan 1904). O6 + F1 (Jonny 'thats good' 30 Nov 21:20 Berlin) + E1 integrated (daughter planted 3x). Speakers: N narrator, Y Yuki-onna / O-Yuki (one voice, tone per line), M Minokichi (~35 at the lamp). Boredom pass in OPTIONS-v1.md.",
+ "voices": {
+  "N": { "ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious storyteller, low and close, steady pace" },
+  "Y": { "ref": "engine/voice/targets/legend-woman-ref.wav", "style": "a young Japanese woman, soft, calm and beautiful, quietly cold", "steps": 30, "cfg": 2.6, "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5" },
+  "M": { "ref": "engine/voice/targets/teo-ref.wav", "style": "a man in his thirties, gentle country father, warm and tired", "steps": 30, "cfg": 2.6, "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5" }
+ },
+ "say": {
+  "L01": "If you ever wake up freezing on a snowy night... Yookee onna is already inside.",
+  "L07": "For years, Meeno keechee never told a soul.",
+  "L09": "Her name was Oh Yookee. It means snow.",
+  "L11": "Every woman in the village grew old. Except Oh Yookee.",
+  "L17": "Meeno keechee didn't run. He crawled to the children and pulled the quilt over them."
+ },
+ "lines": [
+  ["L01", "N", "If you ever wake up freezing on a snowy night... Yuki-onna is already inside.", "low, close, a warning"],
+  ["L02", "N", "She kneels over you while you sleep... and breathes.", "slow, cold"],
+  ["L03", "N", "In old Japan, she let only one man live. On one condition.", "intrigued, a secret"],
+  ["L04", "Y", "You're so young. I won't hurt you.", "a soft whisper, close, almost tender"],
+  ["L05", "Y", "But if you ever tell anyone what you saw tonight... I'll know. And I'll kill you.", "a cold whisper, close to the ear, slow"],
+  ["L06", "N", "In the morning, old Mosaku was ice.", "flat, grave"],
+  ["L07", "N", "For years, Minokichi never told a soul.", "calm, quiet"],
+  ["L08", "N", "Then one winter evening, a girl stepped up beside him in the snow.", "warm, a little wonder"],
+  ["L09", "N", "Her name was O-Yuki. It means snow.", "light, knowing"],
+  ["L10", "N", "They married and had ten children.", "warm, happy"],
+  ["L11", "N", "Every woman in the village grew old. Except O-Yuki.", "slow, uneasy"],
+  ["L12", "M", "You know... you remind me of someone.", "fond, sleepy, by the lamp"],
+  ["L13", "Y", "Who?", "quiet, not looking up"],
+  ["L14", "M", "When I was eighteen, I saw a woman as white as you. In a hut, in the snow...", "dreamy, remembering"],
+  ["L15", "Y", "It was me.", "a cold whisper, very still"],
+  ["L16", "Y", "I told you what would happen.", "a cold whisper, sad and angry"],
+  ["L17", "N", "Minokichi didn't run. He crawled to the children and pulled the quilt over them.", "fast, tense"],
+  ["L18", "M", "Take me. Just let them stay warm.", "shaking, pleading, breath frozen"],
+  ["L19", "Y", "For them.", "a whisper, softening"],
+  ["L20", "N", "She never came back.", "quiet, relieved"],
+  ["L21", "N", "But their youngest daughter is grown now. And on snowy nights... she visits.", "slow, low, a chill"]
+ ]
+}
