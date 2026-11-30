@@ -94,8 +94,8 @@ shot("S2", "L02", (c) => {
 shot("S3", "L03", (c) => {
   const cut = FANT.stumble + 0.55;
   if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at); return push(B.fanShot(c.t, { run: fanSpeed(c.t) > 0.3 ? 1 : 0, a: fanAng(c.t), close: true }), q, 560, 900, 1.15, 20, -20); }
-  const q = (c.t - cut) / (c.end - cut), K = camAB(TC.ed, cam([0.0, 1.1, 3.85], [-0.45, 1.15, 3.15], 1100), q, c.t);
-  return B.truck3(K, c.t, { light: "ed", kids: "none", ed: { at: edAt, lit: 1, look: [0.5, -0.8] }, torchHand: false, ...fanO(c.t) });
+  const q = (c.t - cut) / (c.end - cut);
+  return push(B.edUnderShot(c.t, {}), q, 560, 700, 1.08, 0, -10);   // r1: Ed listening, cropped at the chest by the frame (no floating bust)
 });
 // S4 (L04) CALM 1: opens TIGHT ON ED smiling in the big mirror (coordinator), glides back down the aisle to the kids at the open windows, then the wide
 // road shot of the bus only in the 1.5 s before the van appears (last 1.1 s: the mirror view, the van across the road ahead)
@@ -106,13 +106,13 @@ shot("S4", "L04", (c) => {
   const vanT = c.end - 1.1, wideT = vanT - 1.5, u = c.t, A1 = c.at + 2.3;
   if (c.t < A1) return B.busInt3(camAB(MIRT, B.BUSINT.cams.mirror, (c.t - c.at) / (A1 - c.at), c.t), c.t, { u: busRoadX(u) });
   if (c.t < wideT) return B.busInt3(camAB(cam([0.3, 1.34, 4.6], [0.0, 1.5, 9.0], 880), cam([0.1, 1.3, 1.0], [0.0, 1.1, 9.0], 820), (c.t - A1) / (wideT - A1), c.t), c.t, { u: busRoadX(u) });
-  if (c.t < vanT) { const q = (c.t - wideT) / (vanT - wideT); return B.road3(camAB(RC.busSide, cam([9.0, 1.1, -4.8], [16.5, 1.5, 5.0], 800), q, c.t), c.t, { cat: true, bus: { u: lerp(-13, 12, glide(q)) } }); }   // READ: the wide bus shot looks down the road to the witness cat's fence post (cameo)
-  return B.busInt3(camAB(B.BUSINT.cams.mirror, cam([0.2, 1.4, 6.4], [0.0, 1.55, 9.0], 950), (c.t - vanT) / 1.1, c.t), c.t, { u: busRoadX(u), vanAhead: true });
+  if (c.t < vanT) { const q = (c.t - wideT) / (vanT - wideT); return B.road3(camAB(cam([5.6, 0.8, -5.6], [1.2, 2.0, 1.6], 740), cam([6.4, 0.85, -5.4], [2.4, 2.0, 1.6], 740), q, c.t), c.t, { bus: { u: lerp(-0.6, 1.4, glide(q)) } }); }   // r1 (B6): the whole bus, front included, in frame; it rolls a little
+  return B.busInt3(camAB(B.BUSINT.cams.mirror, cam([0.3, 1.42, 5.9], [0.0, 1.55, 9.0], 950), (c.t - vanT) / 1.1, c.t), c.t, { u: busRoadX(u), vanAhead: true });
 });
 // S5 (L05): the brake (the bus stops, Ed in the mirror, the van across the road); on "masked man" cut to the road: a stocking-mask silhouette steps up, a gun held low
 shot("S5", "L05", (c) => {
   const cut = wordT("L05", /^masked/, 0) - 0.25;
-  if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at), sk = [brakesT(), 0.05]; return B.busInt3(camAB(B.BUSINT.cams.mirror, cam([0.2, 1.4, 6.4], [0.0, 1.55, 9.0], 950), q, c.t, sk), c.t, { u: busRoadX(c.t), vanAhead: true }); }
+  if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at), sk = [brakesT(), 0.05]; return B.busInt3(camAB(B.BUSINT.cams.mirror, cam([0.3, 1.42, 5.9], [0.0, 1.55, 9.0], 950), q, c.t, sk), c.t, { u: busRoadX(c.t), vanAhead: true }); }
   const q = (c.t - cut) / (c.end - cut);
   return push(B.doorShot(c.t, { step: ease(ramp(q, 0.0, 0.55)) }), q, 600, 900, 1.12, -20, 0);   // READ: the designer's doorShot (mask silhouette in Ed's door glass, gun held low, muzzle down)
 });
@@ -130,11 +130,7 @@ shot("S7", "L07", (c) => {
 // S8 (L08): (a) the hole, the ladder, kids going down into a beam; (b) on "buried": the crane up through the soil
 shot("S8", "L08", (c) => {
   const cut = wordT("L08", /^buried$/, 0) - 0.5;
-  if (c.t < cut) {
-    const q = (c.t - c.at) / (cut - c.at), K = camAB(TC.hatchUp, cam([0.2, 0.55, 2.4], [0.0, 2.1, 1.0], 880), q, c.t);
-    const kid = (i) => { const s = clamp(q * 1.25 - i * 0.28); return { pos: [0.0 + 0.0 * i, lerp(2.5, 0.35, glide(s)), lerp(0.95, 1.9, glide(s))], mpp: 0.00105, h: 0, ay: -262, build: (L) => B.kidBust({ face: false, seed: 3 + i * 5, dk: L.dk, under: 0.2 }) }; };
-    return B.truck3(K, c.t, { light: "hatch", kids: "none", ladder: 1, lid: 0.95, sky: 0.0, torchHand: false, cards: [0, 1, 2].map((i) => ({ ...kid(i), pos: [kid(i).pos[0], kid(i).pos[1] + 262 * 0.00105, kid(i).pos[2]] })), ...fanO(c.t) });
-  }
+  if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at); return push(B.ladderShot(c.t, { slide: 0, kids: q }), q, 540, 900, 1.08, 0, 20); }   // r1 (B1): kids climbing down, whole bodies
   const q = (c.t - cut) / (c.end - cut), S = B.SOIL.cams;
   return B.soil3(camPath([S.bottom, S.mid, S.top], q, c.t), c.t, {});
 });
@@ -164,25 +160,28 @@ shot("S12", "L12", (c) => {
 // S13 (L13) THE TURN: the roof buckles, a post cracks (the wood crack is the sting), dust spills onto Ed
 shot("S13", "L13", (c) => {
   const e = c.t - c.at - 0.1, bow = ease(ramp(e, 0, 0.9)), split = ease(ramp(e, 0.05, 0.5)), K = camAB(TC.bowTurn, TC.split, c.u / c.d, c.t, [c.at + 0.1, 0.06]);
-  return B.truck3(K, c.t, { light: "bowTurn", kids: "bowTurn", bow, split, seep: 0.15 + 0.85 * bow, dust: 0.9, flick: 1, ed: { at: [-0.35, 0.22, 3.0], lit: 0.8, look: [0.4, -0.9] }, torchHand: false, ...fanO(c.t) });
+  return B.truck3(K, c.t, { light: "bowTurn", kids: "bowTurn", bow, split, seep: 0.15 + 0.85 * bow, dust: 0.9, flick: 1, cards: [edCard([-0.35, 0, 3.0], "front", 0.00098, { look: [0.3, -1], smile: -0.3 })], torchHand: false, ...fanO(c.t) });   // r1 (B3): Ed whole, standing on the floor
 });
 // S14 (L14): Ed's face lit from below, then on "mattress" he lifts one
 shot("S14", "L14", (c) => {
   const mt = wordT("L14", /^mattress$/, 0) - 0.5;
   if (c.t < mt) { const q = (c.t - c.at) / (mt - c.at); return push(B.edUnderShot(c.t, {}), q, 560, 700, 1.14, 0, -10); }   // READ: the designer's edUnderShot (face lit from below)
   const q = (c.t - mt) / (c.end - mt);
-  return B.truck3(camAB(TC.lift, cam([-0.3, 1.2, 3.3], [0.05, 1.6, 4.9], 860), q, c.t), c.t, { light: "ceiling", kids: "none", bow: 0.8, split: 0.9, seep: 0.7, cards: [edCard([0.05, 0.2 + 0.1 * ease(ramp(q, 0, 0.5)), 4.7], "lift", 0.00096, { smile: 0 })], torchHand: false });
+  return B.truck3(camAB(TC.lift, cam([0.42, 0.72, 2.45], [-0.1, 1.5, 3.9], 520), q, c.t), c.t, { lights: [B.lamp([0.4, 0.3, 2.7], { dir: [-0.3, 1.4, 0.8], ang: 0.5, k: 2.6, R: 1.6, spill: 0.08 }), B.lamp([0.2, 0.9, 3.2], { k: 0.4, R: 0.9 })], kids: "none", bow: 0.8, split: 0.9, seep: 0.7, cards: [edCard([-0.1, 0.2 + 0.05 * ease(ramp(q, 0, 0.5)), 3.62], "lift", 0.00096, { smile: 0 })], torchHand: false });   // r1 (B3): Ed whole under the mattress
 });
 // S15 (L15): the mattress stack under the bowing roof; on "shifted" the lid moves and the batteries crash down past them
 shot("S15", "L15", (c) => {
-  const sh = wordT("L15", /^hatch$/, 0), p = c.u / c.d, K = camAB(TC.tower, TC.crash, p, c.t, [sh + 0.5, 0.08]), tower = ease(ramp(c.t, c.at, sh - 0.2));
-  const fall = (a) => ramp(c.t, sh + a, sh + a + 0.5) ** 2;   // READ: the lid moves on "hatch", the batteries land ~0.6 s later, inside the shot (it ends 0.7 s after "shifted")
-  return B.truck3(K, c.t, { light: "hatch", kids: "tower", tower: Math.min(1, tower), lid: 0.8 * ease(ramp(c.t, sh - 0.1, sh + 0.3)), brk: ramp(c.t, sh + 0.1, sh + 0.5), batts: [fall(0.05), fall(0.25)], dirt: ramp(c.t, sh + 0.2, sh + 0.9), bow: 0.8, split: 0.9, seep: 0.8, cards: [edCard([-0.8, 0.2, 1.6], "lift", 0.00098)], torchHand: false });
+  // r1 (B3): the round-2 crash framing: the mattress stack under the hatch, Ed whole (standing, his arm across two kids), the
+  // lid moves on "hatch", one battery falls (smear + dirt curtain) and lands clear of them (dust puff + dent)
+  const sh = wordT("L15", /^hatch$/, 0), p = c.u / c.d, K = camAB(cam([-0.85, 0.95, 0.35], [0.45, 0.95, 2.7], 640), B.BOOST.crash, p, c.t, [sh + 0.5, 0.08]);
+  const fall = (a) => ramp(c.t, sh + a, sh + a + 0.5) ** 2, f0 = fall(0.05), f1 = fall(0.25), bat = (f, A, Bq) => ({ c: [lerp(A[0], Bq[0], f), lerp(A[1], Bq[1], f), lerp(A[2], Bq[2], f)], yaw: 0.3 + 0.4 * f, roll: f < 1 ? 0.6 * f : 0, fall: f > 0.02 && f < 1, land: f >= 1 });
+  return B.truck3(K, c.t, { lights: [B.lamp([0.3, 0.9, 1.6], { dir: [-0.2, 1.2, -0.8], ang: 0.5, k: 2.4, R: 1.8, spill: 0.08 }), B.lamp([-0.2, 0.6, 2.2], { k: 0.5, R: 1 })], kids: "none", stack: B.STACK, lid: 0.8 * ease(ramp(c.t, sh - 0.1, sh + 0.3)), brk: ramp(c.t, sh + 0.1, sh + 0.5), dirt: ramp(c.t, sh + 0.2, sh + 0.9), bow: 0.8, split: 0.9, seep: 0.8,
+    batts: [f0 > 0.02 ? 1 : 0, f1 > 0.02 ? 1 : 0], battsAt: [bat(f0, [0.15, 2.3, 0.8], [0.25, 0.11, 0.95]), bat(f1, [-0.1, 2.3, 0.7], [-0.35, 0.11, 1.35])], cards: [{ pos: [0.6, 0, 2.9], mpp: 0.00098, build: (L) => B.shieldArt(L), bias: -0.1 }], torchHand: false });
 });
 // S16 (L16): Ed boosts Mike up; Mike in the narrow wooden box, his fist hits wood on "wood" (designer's boxShot)
 shot("S16", "L16", (c) => {
   const wd = wordT("L16", /^wood$/, 0), cut = wd - 0.5;
-  if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at); return B.truck3(camAB(TC.tower, cam([0.4, 1.0, 2.5], [0.0, 2.2, 1.0], 800), q, c.t), c.t, { light: "hatch", kids: "none", tower: 1, lid: 1, bow: 0.8, split: 0.9, seep: 0.8, cards: [edCard([0.02, 0.72, 1.2], "boost", 0.00098)], torchHand: false }); }
+  if (c.t < cut) { const q = (c.t - c.at) / (cut - c.at), K = camAB(B.BOOST.cam, cam([0.8, 0.5, 2.35], [-0.25, 1.55, 1.0], 520), q, c.t); return B.truck3(K, c.t, { lights: [B.lamp([-0.65, 0.06, 2.1], { dir: [0.5, 1.6, -0.9], ang: 0.5, k: 2.6, R: 1.8, spill: 0.08 }), B.lamp([0.3, 0.8, 1.8], { k: 0.4, R: 1 })], kids: "none", stack: B.STACK, dent: [-0.3, 1.7], lid: 0, vent: false, bow: 0.8, split: 0.9, seep: 0.8, cards: [B.boostCard(K)], torchHand: false }); }   // r1 (B4): Ed in a stirrup on the stack, the boy's legs + feet going up into the hatch
   const q = (c.t - cut) / (c.end - cut);
   return push(B.boxShot(c.t, { hit: ease(ramp(c.t, wd - 0.05, wd + 0.12)) }), q, 540, 1000, 1.08, 0, -20);
 });
@@ -194,7 +193,7 @@ shot("S17", "L17", (c) => {
 // S18 (L18) THE SEND MOMENT: one hard gold ray of 8 pm light down into the opening, dust only in it; held for a breath (sendRay)
 shot("S18", "L18", (c) => {
   const p = c.u / c.d, rise = ease(ramp(c.t, c.at + 0.35, c.at + 2.3));
-  return push(B.sendRay(c.t, { rise, face: rise > 0.7 }), p, 540, 700, 1.1, -18, 24);
+  return push(B.sendRay(c.t, { rise, face: false }), p, 540, 700, 1.1, -18, 24);   // r1 (H7): no stray eye
 });
 // S19 (L19): Mike's eyes at ground level, the empty evening quarry, nobody (quarryEmpty); the view drifts left then right: he checks for the men
 shot("S19", "L19", (c) => {
@@ -203,14 +202,13 @@ shot("S19", "L19", (c) => {
 });
 // S20 (L20): he reaches back down into the hole
 shot("S20", "L20", (c) => {
-  const p = c.u / c.d, K = camAB(cam([1.0, 0.3, 2.55], [0.15, 0.55, 4.3], 830), cam([0.7, 0.55, 2.6], [0.0, 0.2, 4.1], 880), p, c.t);
-  const bc = card(K, [0.0, 0.18, 4.15], 0.0011, () => B.boy({ pose: "reach", dk: 0, lit: 0.9 }), { ay: -800, minZ: 0.3 });   // READ: the boy card in pose "reach" on the rim
-  return B.climbOut3(K, c.t, { rescue: false }) + (bc ? bc.svg : "");
+  const p = c.u / c.d;
+  return push(B.rescueFront(c.t, { reach: true }), p, 470, 1300, 1.08, 0, -20);   // r1 (B5): Mike flat on his belly at the rim, one arm reaching down into the hole
 });
 // S21 (L21) LAST SHOT: Mike catches a small hand and pulls a child up into the light
 shot("S21", "L21", (c) => {
-  const p = c.u / c.d, K = camAB(B.CLIMB.cams.low, cam([1.1, 0.4, 2.6], [0.2, 0.7, 4.2], 860), p, c.t);
-  return B.climbOut3(K, c.t, { rescue: false }) + wrapG(B.rescueFront(c.t, { pull: ease(ramp(p, 0.1, 0.9)) }), 430, 1450, lerp(1.0, 1.08, glide(p)), lerp(0, 10, p), lerp(0, -20, p));
+  const p = c.u / c.d;
+  return push(B.rescueFront(c.t, { pull: ease(ramp(p, 0.1, 0.9)) }), p, 470, 1400, 1.08, 0, -20);   // r1 (H9): everything joined: his arm, her two hands, her head + shoulders
 });
 
 // captions in short phrases (max 4 words, break after , . ? ! ...)
