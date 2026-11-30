@@ -8257,6 +8257,112 @@
    ]
   },
   {
+   "id": "hs-low-strings",
+   "kind": "music",
+   "files": [
+    "hs-low-strings/hs-low-strings-01.ogg",
+    "hs-low-strings/hs-low-strings-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 56.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 23.143,
+   "prompt": [
+    "A single muted cello and a low viola bowing a D Phrygian drone on D3 and E-flat 3, no vibrato, very quiet, slow bow pressure, dark and bare, close dry room. No synth, no vocals, no percussion.",
+    "Low bowed strings, a sustained D2 and D3 with a thin viola creeping up to E-flat 4, very sparse, tense, no vibrato, dry close microphone. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    7303,
+    7302
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hs-low-strings/hs-low-strings-01.ogg",
+     "seed": 7303,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 56.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.163,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hs-low-strings/hs-low-strings-02.ogg",
+     "seed": 7302,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 56.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.12,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hs-shakuhachi",
+   "kind": "music",
+   "files": [
+    "hs-shakuhachi/hs-shakuhachi-01.ogg",
+    "hs-shakuhachi/hs-shakuhachi-02.ogg"
+   ],
+   "tags": [
+    "eerie"
+   ],
+   "mood": "eerie",
+   "bpm": 50.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": false,
+   "durationSec": 20.4,
+   "prompt": [
+    "A solo shakuhachi playing one airy breath tone on D4, long and fading, a lot of air noise, no melody, silence around it, dry room. No synth, no vocals, no percussion.",
+    "Solo shakuhachi, a single sustained breathy D, quiet and hollow, slow, Japanese, close microphone. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    7313,
+    7313
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hs-shakuhachi/hs-shakuhachi-01.ogg",
+     "seed": 7313,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.414,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "hs-shakuhachi/hs-shakuhachi-02.ogg",
+     "seed": 7313,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.386,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
    "id": "st-dread-low",
    "kind": "music",
    "files": [
