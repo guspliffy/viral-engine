@@ -5620,6 +5620,169 @@
    ],
    "gain": 0.45,
    "anchor": "hit"
+  },
+  "ai/cl-buzz": {
+   "family": "unsorted",
+   "says": "a phone vibrating on a desk (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-buzz/cl-buzz-01.wav",
+    "ai/cl-buzz/cl-buzz-02.wav",
+    "ai/cl-buzz/cl-buzz-03.wav",
+    "ai/cl-buzz/cl-buzz-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "phone",
+    "buzz"
+   ]
+  },
+  "ai/cl-fusuma": {
+   "family": "unsorted",
+   "says": "a wooden sliding door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-fusuma/cl-fusuma-01.wav",
+    "ai/cl-fusuma/cl-fusuma-02.wav",
+    "ai/cl-fusuma/cl-fusuma-03.wav",
+    "ai/cl-fusuma/cl-fusuma-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "wood",
+    "slide"
+   ]
+  },
+  "ai/cl-lock": {
+   "family": "unsorted",
+   "says": "a door lock click and a rattle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-lock/cl-lock-01.wav",
+    "ai/cl-lock/cl-lock-02.wav",
+    "ai/cl-lock/cl-lock-03.wav",
+    "ai/cl-lock/cl-lock-04.wav",
+    "ai/cl-lock/cl-lock-05.wav",
+    "ai/cl-lock/cl-lock-06.wav",
+    "ai/cl-lock/cl-lock-07.wav",
+    "ai/cl-lock/cl-lock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lock",
+    "rattle"
+   ]
+  },
+  "ai/cl-office": {
+   "family": "unsorted",
+   "says": "quiet office ambience (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-office/cl-office-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "office",
+    "ambience"
+   ]
+  },
+  "ai/cl-morning": {
+   "family": "unsorted",
+   "says": "morning birdsong (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-morning/cl-morning-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "birds",
+    "morning"
+   ]
+  },
+  "ai/cl-kettle": {
+   "family": "unsorted",
+   "says": "a kettle simmering (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-kettle/cl-kettle-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "kettle",
+    "kitchen"
+   ]
+  },
+  "ai/cl-evening": {
+   "family": "unsorted",
+   "says": "evening crickets and a far train (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-evening/cl-evening-01.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "crickets",
+    "train",
+    "evening"
+   ]
+  },
+  "ai/cl-tatami": {
+   "family": "unsorted",
+   "says": "a soft floor creak (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-tatami/cl-tatami-01.wav",
+    "ai/cl-tatami/cl-tatami-02.wav",
+    "ai/cl-tatami/cl-tatami-03.wav",
+    "ai/cl-tatami/cl-tatami-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "tatami"
+   ]
+  },
+  "ai/cl-police": {
+   "family": "unsorted",
+   "says": "a car pulling up and a door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-police/cl-police-01.wav",
+    "ai/cl-police/cl-police-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "street"
+   ]
+  },
+  "ai/cl-breath": {
+   "family": "unsorted",
+   "says": "one quiet held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-breath/cl-breath-01.wav",
+    "ai/cl-breath/cl-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/cl-room": {
+   "family": "unsorted",
+   "says": "quiet room tone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-room/cl-room-01.wav",
+    "ai/cl-room/cl-room-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "room",
+    "tone"
+   ]
   }
  }
 }
