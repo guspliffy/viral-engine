@@ -5040,6 +5040,203 @@
     "kitchen"
    ]
   },
+  "ai/wl-knock": {
+   "family": "unsorted",
+   "says": "a muffled knock inside a wall (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-knock/wl-knock-01.wav",
+    "ai/wl-knock/wl-knock-02.wav",
+    "ai/wl-knock/wl-knock-03.wav",
+    "ai/wl-knock/wl-knock-04.wav",
+    "ai/wl-knock/wl-knock-05.wav",
+    "ai/wl-knock/wl-knock-06.wav",
+    "ai/wl-knock/wl-knock-07.wav",
+    "ai/wl-knock/wl-knock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "wall"
+   ]
+  },
+  "ai/wl-closet": {
+   "family": "unsorted",
+   "says": "a closet door creaking open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-closet/wl-closet-01.wav",
+    "ai/wl-closet/wl-closet-02.wav",
+    "ai/wl-closet/wl-closet-03.wav",
+    "ai/wl-closet/wl-closet-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ]
+  },
+  "ai/wl-slam": {
+   "family": "unsorted",
+   "says": "a door slammed shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-slam/wl-slam-01.wav",
+    "ai/wl-slam/wl-slam-02.wav",
+    "ai/wl-slam/wl-slam-03.wav",
+    "ai/wl-slam/wl-slam-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "slam"
+   ]
+  },
+  "ai/wl-window": {
+   "family": "unsorted",
+   "says": "a wooden window shoved open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-window/wl-window-01.wav",
+    "ai/wl-window/wl-window-02.wav",
+    "ai/wl-window/wl-window-03.wav",
+    "ai/wl-window/wl-window-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "window"
+   ]
+  },
+  "ai/wl-snowrun": {
+   "family": "unsorted",
+   "says": "running through snow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-snowrun/wl-snowrun-01.wav",
+    "ai/wl-snowrun/wl-snowrun-02.wav",
+    "ai/wl-snowrun/wl-snowrun-03.wav",
+    "ai/wl-snowrun/wl-snowrun-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snow",
+    "run"
+   ]
+  },
+  "ai/wl-toast": {
+   "family": "unsorted",
+   "says": "a toaster pop and scraping burnt toast (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-toast/wl-toast-01.wav",
+    "ai/wl-toast/wl-toast-02.wav",
+    "ai/wl-toast/wl-toast-03.wav",
+    "ai/wl-toast/wl-toast-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "kitchen",
+    "toast"
+   ]
+  },
+  "ai/wl-flush": {
+   "family": "unsorted",
+   "says": "a toilet flush (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-flush/wl-flush-01.wav",
+    "ai/wl-flush/wl-flush-02.wav",
+    "ai/wl-flush/wl-flush-03.wav",
+    "ai/wl-flush/wl-flush-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "toilet"
+   ]
+  },
+  "ai/wl-torch": {
+   "family": "unsorted",
+   "says": "a flashlight click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-torch/wl-torch-01.wav",
+    "ai/wl-torch/wl-torch-02.wav",
+    "ai/wl-torch/wl-torch-03.wav",
+    "ai/wl-torch/wl-torch-04.wav",
+    "ai/wl-torch/wl-torch-05.wav",
+    "ai/wl-torch/wl-torch-06.wav",
+    "ai/wl-torch/wl-torch-07.wav",
+    "ai/wl-torch/wl-torch-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "torch",
+    "click"
+   ]
+  },
+  "ai/wl-panel": {
+   "family": "unsorted",
+   "says": "a wall panel ripped away (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-panel/wl-panel-01.wav",
+    "ai/wl-panel/wl-panel-02.wav",
+    "ai/wl-panel/wl-panel-03.wav",
+    "ai/wl-panel/wl-panel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wall",
+    "crack"
+   ]
+  },
+  "ai/wl-gun": {
+   "family": "unsorted",
+   "says": "a revolver drawn and cocked (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-gun/wl-gun-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gun"
+   ]
+  },
+  "ai/wl-breath": {
+   "family": "unsorted",
+   "says": "one held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-breath/wl-breath-01.wav",
+    "ai/wl-breath/wl-breath-02.wav",
+    "ai/wl-breath/wl-breath-03.wav",
+    "ai/wl-breath/wl-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/wl-steps": {
+   "family": "unsorted",
+   "says": "a creaking footstep on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/wl-steps/wl-steps-01.wav",
+    "ai/wl-steps/wl-steps-02.wav",
+    "ai/wl-steps/wl-steps-03.wav",
+    "ai/wl-steps/wl-steps-04.wav",
+    "ai/wl-steps/wl-steps-05.wav",
+    "ai/wl-steps/wl-steps-06.wav",
+    "ai/wl-steps/wl-steps-07.wav",
+    "ai/wl-steps/wl-steps-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "steps",
+    "wood"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
