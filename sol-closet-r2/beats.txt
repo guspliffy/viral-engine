@@ -1,0 +1,28 @@
+Times = RENDER timeline (normal speed, 81.56 s). N narrator, O police officer.
+0.00-3.85 S01 office: his open red flip phone in his hand; on its screen a grainy grey-green camera feed of his kitchen: a thin woman (long hair, grey cardigan, skirt, bare heels) at the open fridge, seen from behind; at ~0.4 s she turns her head partly (cheek + one eye, never the full face). | L01 N "Check your fridge tonight. If food is missing... you might not live alone."
+3.85-7.92 S02 push into the feed: she walks out of the picture toward the dark tatami-room doorway; far behind, the top closet door open a finger width (dark gap). | L02 N "A stranger had been living in his house. For a year. He never saw her."
+7.92-12.70 S03a morning outside his small one-storey Japanese house: the man (57, grey hair, glasses, white shirt) at his sliding front door, about to lock it; lock click + rattle in the sound. | L03 first part "Kasuya, Japan. 2008."
+12.70-16.55 S03b inside the dim tatami room, morning: slow push toward the top closet door and its dark gap. | L03 rest "He's fifty-seven, and he lives alone in a one-story house."
+16.55-21.20 S04 kitchen evening: he opens the fridge, gaps on the shelves. | L04
+21.20-25.42 S05 lateral glide: wallet, TV, watch untouched. | L05
+25.42-29.23 S06 fridge door close: his hand draws a pen line on the juice bottle; match cut, the level lower. | L06
+29.23-30.22 S07 kitchen, several evenings: bottle lower, a second cup in the drying rack. | L08 start "After months,"
+30.22-33.54 S08 he sets a small camera with a red dot on a kitchen shelf; behind him through the doorway the closet gap. | L08 rest
+33.54-36.80 S09 office row of desks, quiet; his phone on the desk buzzes at ~36.1. | L09
+36.80-38.78 S10 the phone screen: the feed, a thin figure walking through his kitchen. | L10
+38.78-40.28 S11 his face lit by the phone. | L11 "He calls the police."
+40.28-41.98 S11b street: a small white-and-black police car pulls up at his gate. | L11 "A burglar, he thinks."
+41.98-47.01 S12 outside: officers try the sliding front door (locked) and check the windows (shut). | L12
+47.01-50.69 S13 push into the dim hallway; at the far end the tatami-room door slides a few cm by itself. | L13
+50.69-55.19 S14 search: bathroom, under the low table, behind the hall sliding door, then the tatami room, torch beam stops ("empty" = false relief). | L14
+55.19-56.58 S15 an officer's face tilts up, torch beam rises up the closet doors; music cuts out. | L15
+56.58-61.00 S16 crane up the closet to the top tier and its gap; then reverse from the closet (~59.3): the officer whole with his torch aimed at the lens, the man standing in the lit doorway behind, to the right. | L16
+61.00-63.42 S17 extreme close: the top door slides open; darkness, then two human eyes (she lies on her side, so the eyes are stacked vertically), white-gloved fingertips on the door edge. | L17 "He slides it open."
+63.42-65.57 S18 inside the top tier: her full curled silhouette on the thin mattress, frightened, torch light on her; held through "Curled up on her". | L18 O "There she was. Curled up on her side."
+65.57-66.16 S18b the man's face, shocked. | (L18 tail, on "side")
+66.16-70.42 S19 one track along the back of the shelf: the thin mattress by her feet, plastic bottles, folded clothes + a bag, landing on a damp towel hung on the back wall. | L19
+70.42-73.01 S20 her thin hands near her face / gripping the mattress edge. | L20
+73.01-74.73 S21 her bare feet on the mattress: heels, ankles, toes curling. | L21 "She'd first slipped in a year earlier,"
+74.73-76.75 S21b daylight: his front sliding door standing unlatched a hand's width, nobody. | L21 "when he left the door unlocked."
+76.75-80.04 S22 dusk outside (a past evening), push onto the lit threshold: he walks up, bag in the far hand, key hand to the lock, the key turns (~78.4), then the panel slides (~78.8). | L22
+80.04-81.56 S23 tatami room at dusk (window + soft hall spill, no pool or sweeping shadow), the camera passes below the washi pendant, push to the closet gap; hard cut to black at 81.56. | L23 "She was already home."
