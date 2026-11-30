@@ -1,4 +1,4 @@
-// Design sheet v1 for The Sodder children (SomeOnesCrime ep 6, Fable design, 30 Nov 2026): the sets, props and people of
+// Design sheet v2 for The Sodder children (SomeOnesCrime ep 6, Fable design, 30 Nov 2026): the sets, props and people of
 // tools/svg2d/lib/crime-sodder.mjs at the camera presets of SHOTS.md (SD.CAMS). One panel per second, panel 0 = frame 0
 // (S01a at t 0.5); render path = tools/svg2d/render.mjs stills in headless Chromium + the old-cel finish per still:
 //   node storyboards/series/crime/sodder/sd-sheet.mjs [sheet.jpg] [frame0.png]
@@ -14,8 +14,11 @@ const SHEET = [
   ["S01a frame 0: the dead line", () => SD.shot("S01a", 0, 0.5)],
   ["S01b the hook, no tone", () => SD.shot("S01b", 0.5, 1.5)],
   ["S02 the stairs burn", () => SD.shot("S02", 0.6, 3)],
+  ["S02b the truck, the flame", () => SD.shot("S02b", 0.6, 3.5)],
   ["S03 George calls up", () => SD.shot("S03", 0.5, 5)],
+  ["S03b George shouts", () => SD.shot("S03b", 0.5, 5.5)],
   ["S04 PLANT: Louis grins", () => SD.shot("S04", 0.9, 8)],
+  ["S04b Betty lifts the doll", () => SD.shot("S04b", 0.7, 9)],
   ["S05 the five on the rug", () => SD.shot("S05", 0.4, 11)],
   ["S06 the phone rings", () => SD.shot("S06", 0.7, 14)],
   ["S07 a stranger laughs", () => SD.shot("S07", 0.6, 16)],
@@ -57,7 +60,7 @@ import re, sys, json, subprocess
 from PIL import Image, ImageDraw, ImageFont
 labels, d, name, out, f0, fin = json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6] == "1"
 F = ";".join(re.findall(r'^  "(\\[[^"]+)",?$', open("tools/svg2d/oldcel-finish.mjs").read(), re.M))
-W, H, COLS = (300, 533, 9) if fin else (216, 384, 9)
+W, H, COLS = (300, 533, 10) if fin else (216, 384, 9)
 PAD, LAB = 6, 26
 rows = (len(labels) + COLS - 1) // COLS
 sheet = Image.new("RGB", (COLS * (W + PAD) + PAD, rows * (H + LAB + PAD) + PAD), (26, 20, 24)); dr = ImageDraw.Draw(sheet)
