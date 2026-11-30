@@ -1,0 +1,33 @@
+0.00-5.61 | shot 1 | N: "In Romania, they call her a strigoi. The dead who come home... to feed on their own family." | picture: FRAME 0: the nail presses the grain at 0.4 s
+5.61-8.91 | shot 2 | N: "And the only thing that stops her... is a handful of seeds." | picture: L02: push, the eye turns to the door on "stops"
+8.91-11.12 | shot 3 | N: "She has to count every single one." | picture: macro: the grains roll in, the nail stops each one
+11.12-16.60 | shot 4 | N: "Ioana's grandma was buried on Sunday. Every night, Grandma used to count her to sleep." | picture: the warm memory room, slow push to the bench, candle flicker (t)
+16.60-19.34 | shot 5 | G: "One... two... three..." | picture: Grandma's hand on the blanket (face-close family: caption at the top)
+19.34-22.52 | shot 6 | N: "Ioana still set out her bowl of funeral wheat." | picture: the bowl at the empty chair; it touches wood at the start
+22.52-26.91 | shot 7 | P: "If she calls you, don't answer. And never let the grain run out." | picture: the porch, push toward the sack hole on "run out"
+26.91-28.18 | shot 8 | S2: "...three hundred and six..." | picture: the leaking sack in the dark (still 07 at night), then Ioana's eyes open at the end of the whisper (8b)
+28.18-29.28 | shot 8b | S2: "...three hundred and six..." | picture: -
+29.28-31.79 | shot 9 | N: "Midnight. The whisper came from the front door. Grandpa had fallen asleep beside it." | picture: front room wide -> Grandpa asleep by the door, bare ankle in the light (cut on "Grandpa")
+31.79-33.70 | shot 9b | N: "Midnight. The whisper came from the front door. Grandpa had fallen asleep beside it." | picture: -
+33.70-34.65 | shot 10 | N: "She looked through the keyhole." | picture: Ioana at the keyhole from behind, push
+34.65-38.26 | shot 11 | N: "She looked through the keyhole." | picture: end -> L11 keyhole POV, Grandma's back counting
+38.26-39.55 | shot 12 | S: "Ioana? My hands are so cold, sweetheart." | picture: "sweetheart": Ioana slides the bolt OPEN (her mistake, hold >= 1.2 s)
+39.55-41.53 | shot 13 | N: "Then the counting stopped." | picture: the nail lifts off the last grain
+41.53-43.76 | shot 14 | N: "Under the door... a grey hand." | picture: fingers slide under the door, brush the ankle, the skin greys from the touch
+43.76-49.98 | shot 15 | N: "She threw a pinch of millet. The hand froze." | picture: + L15 the pinch: hand frozen, counting; one grain tapped per number
+49.98-54.02 | shot 16 | N: "Then Grandma's eye came to the keyhole." | picture: L16-L17 THE EYE (send moment): very slow push, one blink at the end of L16; the same still continues through "I can hear you"
+54.02-54.93 | shot 17b | S: "I can hear you breathing." | picture: -
+54.93-56.03 | shot 17c | S: "I can hear you breathing." | picture: -
+56.03-59.23 | shot 18 | N: "The sack was empty. And Grandpa had gone grey." | picture: the sack squeezed flat, Grandpa greys, the latch rattles
+59.23-61.12 | shot 19 | N: "And the bolt... was open." | picture: the bolt open, the door swings in
+61.12-63.84 | shot 20 | S: "Come here, my girl." | picture: the grey hand grips Ioana's wrist in the open doorway
+63.84-66.94 | shot 21 | N: "So Ioana threw the funeral wheat in her face." | picture: the bowl flung, grains in the air (slowed)
+66.94-70.66 | shot 22 | N: "Thousands of grains. Grandma dropped to her knees, and counted." | picture: on her knees at the sill, clawing at the grains
+70.66-73.40 | shot 23 | N: "Ioana slammed the door, and bolted it." | picture: slam (0.15 s shake) + bolt
+73.40-76.11 | shot 24 | N: "When the rooster crowed, the counting stopped. And Grandpa took a breath." | picture: dawn: the nail scrapes backward under the bolted door -> Grandpa breathing (cut on "Grandpa")
+76.11-77.56 | shot 24b | N: "When the rooster crowed, the counting stopped. And Grandpa took a breath." | picture: -
+77.56-79.63 | shot 25 | N: "That morning, the village opened her grave." | picture: graveyard wide push -> the spade lifts the lid (cut on "grave")
+79.63-80.73 | shot 25b | N: "That morning, the village opened her grave." | picture: -
+80.73-81.48 | shot 26 | N: "They turned her face down. There was wheat under every fingernail." | picture: hands turn her face down (cut on "face down") -> the last shot: the nail + wheat + the split kernel (on "wheat")
+81.48-82.79 | shot 26b | N: "They turned her face down. There was wheat under every fingernail." | picture: -
+82.79-85.14 | shot 27 | N: "They turned her face down. There was wheat under every fingernail." | picture: -
