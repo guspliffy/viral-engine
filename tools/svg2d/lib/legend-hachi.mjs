@@ -1450,8 +1450,8 @@ function strands(cx, cy, pts, seed, dark, light, w = 0.28) {
   return `<path d="${d}" stroke="${dark}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="0.8"/><path d="${l}" stroke="${light}" stroke-width="${n(w * 0.9)}" fill="none" stroke-linecap="round" opacity="0.45"/>`;
 }
 function kentaHairDetail(rx, ex, C, ad) {
-  const pts = Array.from({ length: 14 }, (_, i) => { const u = i / 13; return { x: lerp(rx * 0.86, -rx * 0.86, u) + ex * 0.4, y: -7 - Math.sin(u * Math.PI) * 0.5 - hash(i * 3.3 + ad) * 0.9 }; });
-  let s = strands(0.8 + ex * 0.3, -13, pts, 31, C.hairS, C.hairL, 0.26);
+  const pts = Array.from({ length: 8 }, (_, i) => { const u = i / 7; return { x: lerp(rx * 0.86, -rx * 0.86, u) + ex * 0.4, y: -7 - Math.sin(u * Math.PI) * 0.5 - hash(i * 3.3 + ad) * 0.9 }; });
+  let s = strands(0.8 + ex * 0.3, -13, pts, 31, C.hairS, C.hairL, 0.12);
   // a sheen band across the crown (flat), split fringe tips, two flyaway hairs
   s += `<path d="M${n(-6.4 + ex * 0.3)},-9.6 Q${n(ex * 0.3)},-12.4 ${n(6 + ex * 0.3)},-10 Q${n(ex * 0.3)},-11.4 ${n(-6.4 + ex * 0.3)},-9.6 Z" fill="${C.hairL}" opacity="0.35"/>`;
   s += `<path d="M${n(-rx * 0.7)},-11.2 q-1.2,-1.4 -0.4,-2.6 M${n(rx * 0.55)},-12 q1.4,-0.9 1.2,-2.2" stroke="${C.hair}" stroke-width="0.22" fill="none" stroke-linecap="round"/>`;
