@@ -39,5 +39,6 @@ Moved out of CLAUDE.md on 8 Nov 2026 (motion studio workflow); the text is uncha
 
 ## Code-drawn (svg2d) hands
 
-A hand in svg2d is drawn with `attachedArm` from `tools/svg2d/lib/limbs.mjs`, never alone. A neck is drawn with
-`attachedNeck` from the same file, from the collar point to the head's own position, never at fixed points.
+A hand in svg2d is drawn with `attachedArm` from `tools/svg2d/lib/limbs.mjs`, never alone; one holding something uses
+pose `hold` with the prop through `barAt()`. A neck is drawn with `attachedNeck` from the same file, from the collar
+point to the head's own position, never at fixed points.
