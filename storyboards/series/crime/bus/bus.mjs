@@ -238,7 +238,7 @@ const shotAt = (t) => { let s = SHOTS[0]; for (const q of SHOTS) if (t >= q.at) 
 
 // r2 (Sol 62): the caption band per shot, on clear wall / sky / ceiling, never over the seam (S1), the silhouette + hatch
 // (S8/S9), the hatch slot (S16), the hole (S17) or the breakthrough (S18)
-const CAPY = { S1: 1540, S8: (t) => (t < wordT("L08", /^buried$/, 0) - 0.5 ? 760 : 300), S9: (t) => (t < wordT("L09", /^lid$/, 0) - 0.3 ? 760 : 300), S15: 150, S16: (t) => (t < wordT("L16", /^wood$/, 0) - 0.5 ? 150 : 980), S17: 980, S18: 1330 };
+const CAPY = { S1: 470, S8: (t) => (t < wordT("L08", /^buried$/, 0) - 0.5 ? 760 : 300), S9: (t) => (t < wordT("L09", /^lid$/, 0) - 0.3 ? 760 : 300), S15: 150, S16: (t) => (t < wordT("L16", /^wood$/, 0) - 0.5 ? 150 : 980), S17: 980, S18: 1330 };
 for (const q of SHOTS) if (CAPY[q.id] != null) q.capY = CAPY[q.id];
 // ---------------------------------------------------------------- captions: upper third, word by word
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true };
