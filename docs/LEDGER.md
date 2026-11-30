@@ -219,6 +219,12 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   be 3x the door. Should lower Jonny's "hand/arm not attached" notes (2 on 29 Nov: Drude and La Llorona) to 0 in the
   next clip with hands. Proof: `node tools/svg2d/scenes/limbs-bench.mjs` draws `out/limbs-bench.png`, a 3x3 sheet
   (bottom edge, left edge, shoulder point x open, grip, point) plus 16 root x pose checks and the scale clamp: PASS.
+- svg2d precise scale (30 Nov, from SomeOnesCrime ep 4 the buried school bus; waits for Jonny's word): `n()` in
+  `tools/svg2d/lib/oldcel.mjs` and `legend.mjs` rounds to 0.1, so `scale(${n(k)})` turns a slow push-in into 10 % jumps
+  (bus draft 2: Sol r1 items 53-61, 9 of 62 were this one cause). New `ns()` (0.0001 steps) in both libs and
+  `node tools/svg2d/scalecheck.mjs [files]` (WARN, seconds) lists every `scale(${n(...)})`. Should lower Sol's "camera
+  or scale jump" items to 0 on the next svg2d clip. Proof: the check finds 61 such calls in the repo (sandman, Llorona,
+  Urashima boards among them; old clips are not re-rendered); on bus, the same fix closed items 53-56 and 58-60 in r2.
 
 ## Rows
 
