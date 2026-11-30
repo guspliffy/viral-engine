@@ -34,7 +34,7 @@ const hatchetT = w("L10", "his") - 0.05, ranEnd = w("L12", "ran", 0, true);   //
 
 // ---- L01 hook: frame 0 hit (low strings) at 0.0, a knock from the closet right after "closet"; L02 dark bed under "matter of fact, chilling"
 MS("wl-hit", 0, 0.5, 3.6, 1.0);
-S("ai/wl-knock", w("L01", "closet", 0, true) + 0.05, 0.5, 1.2, 0.3);
+S("ai/wl-knock", w("L01", "knocking", 0, true) + 0.05, 0.5, 1.2, 0.3);
 M("wl-dark", at("L02") - 0.1, at("L03") + 0.5, 0.22, 0.3, 0.9);
 // ---- L03-L04 CALM: warm bed + burnt toast; the held kitchen calm (GAP.L04) stays warm, only on "things" one low note slips in
 M("wl-warm", at("L03") - 0.1, end("L04") + 0.3, 0.2, 0.8, 0.8);

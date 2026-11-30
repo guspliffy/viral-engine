@@ -1,4 +1,4 @@
-// Design sheet (v2, after the Fable review) for The boy in the walls (SomeOnesCrime ep 5, Opus set design, 30 Nov 2026): the sets, props and
+// Design sheet (v3, the detail pass) for The boy in the walls (SomeOnesCrime ep 5, Opus set design, 30 Nov 2026): the sets, props and
 // people of tools/svg2d/lib/crime-walls.mjs at the camera presets of SHOTS.md (WL.CAMS). One panel per second; the same
 // render path as the closet sheet (tools/svg2d/render.mjs stills in headless Chromium, the old-cel finish per still):
 //   node storyboards/series/crime/walls/wl-sheet.mjs [sheet.jpg] [frame0.png]
@@ -25,6 +25,7 @@ const SHEET = [
   ["S12b out the window", () => WL.shot("S12b", 0.2, 35)],
   ["S13 police, torches", () => WL.shot("S13", 0.7, 38)],
   ["S15 the house, snow", () => WL.shot("S15", 0.5, 42)],
+  ["S16 the ketchup message", () => WL.shot("S16", 1, 46)],
   ["S18 between the walls", () => WL.shot("S18", 0.45, 50)],
   ["S20 the next town", () => WL.shot("S20", 0.3, 54)],
   ["cast: standing", () => WL.lineup(0, { sc: 1.0 })],
