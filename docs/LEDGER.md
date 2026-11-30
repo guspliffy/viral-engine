@@ -233,6 +233,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   `node tools/svg2d/scalecheck.mjs [files]` (WARN, seconds) lists every `scale(${n(...)})`. Should lower Sol's "camera
   or scale jump" items to 0 on the next svg2d clip. Proof: the check finds 61 such calls in the repo (sandman, Llorona,
   Urashima boards among them; old clips are not re-rendered); on bus, the same fix closed items 53-56 and 58-60 in r2.
+- svg2d hold pose (30 Nov, from SomeOnesCrime ep 3 the closet woman; waits for Jonny's "add them"): Sol round 2 found
+  26 of 59 round-1 items still open, and 11 of the 26 were hands beside, not on, what they hold (torch, latch, sash,
+  fridge handle, key, mattress hem): attachedArm's 'grip' is a loose fist with nothing in it, so every clip lib placed
+  a prop near it. `attachedArm({ pose: 'hold', bar: { d, fill } })` closes the fist around a bar: the fist redraws
+  the bar's middle, fingers curl over its front, the thumb crosses them, contact shadows at both sides; `barAt()`
+  gives the frame point the prop must cross. Should lower Sol round-2 "hand not on its prop" items (closet: 11 of 26
+  open). Proof: `node tools/svg2d/scenes/limbs-bench.mjs` row 4 (torch, rail, cloth hem): PASS.
 
 ## Rows
 
