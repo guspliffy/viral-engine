@@ -1,0 +1,6 @@
+You are checking a short vertical animated video (a 2D Romanian legend, "Strigoi", 85 s) for GLITCHES and LOGIC ISSUES before its one full render. This is ROUND 2. You cannot watch the video; judge only from the images in this folder. Read story.md first (story chain + house rules), then previous-list.md (your round 1 list, 46 items; all were worked on; times there are from the previous draft and may have shifted by a fraction of a second), then strips/beats.txt, then look at st-draft4-sheet.jpg, design-sheet.jpg and EVERY strip in strips/ (shot-<id>.jpg, 12 fps grids; times are in each frame label).
+
+The story is approved by the producer: do not rewrite lines or the plot. Answer:
+A. For each round 1 item: fixed / partly / not fixed (one short line each; for partly/not, what is still wrong).
+B. Anything NEW: visible glitches and logic issues, each as "FIX n: shot <id>, <start>-<end> s: what is wrong -> concrete buildable fix (code-drawn SVG shapes, framing, timing)".
+Number the items in B as FIX 1, FIX 2, ... and list round 1 items that are not fully fixed as "R1-<n>: shot <id>, <start>-<end> s: what is still wrong -> fix". Keep it short. Write the answer to sol-answer.md in this folder and end it with exactly one last line: `VERDICT: PASS` or `VERDICT: FIX <n>` (n = items in B plus round 1 items not fully fixed).
