@@ -37,7 +37,9 @@ M("cl-drone", at("L02") - 0.1, at("L03") + 0.6, 0.22, 0.3, 0.9);
 // ---- Everyday (CALM) L03-L05: music almost gone, morning birds, kettle, a few warm koto notes; only on 'missing' one low note slips in
 SL("ai/cl-morning", at("L03") - 0.2, end("L04"), 0.3, 0.6, 0.6);
 M("cl-koto", at("L03") + 0.4, end("L05") + 0.3, 0.16, 1.0, 0.8);
-S("ai/cl-fusuma", sAt("S03a").at + 0.45, 0.3, 1.2, 0.3); S("ai/cl-lock", sAt("S03a").at + 1.45, 0.5, 0.9, 0.2); S("ai/cl-lock", sAt("S03a").at + 3.5, 0.45, 0.9, 0.2, 1); S("ai/cl-lock", sAt("S03a").at + 4.1, 0.45, 0.9, 0.2, 2); S("ai/cl-lock", sAt("S03b").at + 0.15, 0.3, 0.9, 0.2, 3);   // lock click at the door, then the two rattles heard from outside at the start of S3b
+S("ai/cl-lock", w("L04", "locks") + 0.2, 0.5, 0.9, 0.2, 1);   // Sol r2-9: the latch insert (S04a): the key turns on "locks"
+S("ai/cl-fusuma", sAt("S03a").at + 1.0, 0.3, 1.2, 0.3); S("ai/cl-lock", sAt("S03a").at + 1.95, 0.5, 0.9, 0.2);   // Sol r2 (R1-55, FIX 4): slide with his hand on the panel (+1.0), the key turn (+1.95)
+ S("ai/cl-lock", sAt("S03a").at + 3.5, 0.45, 0.9, 0.2, 1); S("ai/cl-lock", sAt("S03a").at + 4.1, 0.45, 0.9, 0.2, 2); S("ai/cl-lock", sAt("S03b").at + 0.15, 0.3, 0.9, 0.2, 3);   // lock click at the door, then the two rattles heard from outside at the start of S3b
 S("ai/cl-kettle", at("L04") - 0.3, 0.3, 5.5, 1.0);
 SL("ai/fridge-hum", at("L04") + 0.2, end("L05"), 0.12, 0.4, 0.5);
 MS("cl-drone", w("L04", "missing") - 0.05, 0.2, 3.0, 1.0, 1);                 // the one low note
