@@ -760,9 +760,10 @@ export function hachiShadow(o = {}) {
   const HAT = Array.from({ length: 24 }, (_, i) => [37 * Math.cos(i * Math.PI / 12), -4 + 8 * Math.sin(i * Math.PI / 12)]).concat([[-11, -14], [11, -14], [0, -18.5], [-6, -17.5], [6, -17.5]]);
   // the duck, driven from the planted feet up: knees + hips (k1), spine bend + shoulder hunch (k2), neck curl + head tilt (k3)
   const build = (dd, extra) => {
-    const k1 = sm(0, 0.5, dd), k2 = sm(0.15, 0.7, dd), k3 = sm(0.35, 0.95, dd), kx = sm(0.25, 1, dd);
-    const hip = { x: -sd * 2 * k2, y: -118 + 34 * k1 + extra * kx };
-    const sp = sd * (9 * k2 + 6 * le) * RAD, fs = 1 - 0.28 * k2, cS = Math.cos(sp), sS = Math.sin(sp);
+    const k1 = sm(0, 0.5, dd), k2 = sm(0.15, 0.7, dd), k3 = sm(0.35, 0.95, dd), kx = sm(0.25, 1, dd), k4 = sm(0.5, 1, dd);
+    // k4 (Sol r2): the last third of the duck hinges hard at the hips: knees go deeper, the spine pitches forward ~20 deg more, the shoulders drop
+    const hip = { x: -sd * (2 * k2 + 7 * k4), y: -118 + 34 * k1 + 12 * k4 + extra * kx };
+    const sp = sd * (9 * k2 + 6 * le + 20 * k4) * RAD, fs = 1 - 0.28 * k2 - 0.1 * k4, cS = Math.cos(sp), sS = Math.sin(sp);
     const Tq = (x, y) => ({ x: hip.x + x * cS - y * fs * sS, y: hip.y + x * sS + y * fs * cS });
     const shY = -78 - 4 * k2, nbY = -84 + 4 * k2, NB = Tq(0, nbY), nA = sp + sd * 28 * k3 * RAD, NL = 20 - 11 * k3;
     const hc = { x: NB.x + Math.sin(nA) * NL, y: NB.y - Math.cos(nA) * NL }, nc = { x: NB.x + Math.sin(sp) * NL * 0.55, y: NB.y - Math.cos(sp) * NL * 0.55 };
@@ -788,9 +789,9 @@ export function hachiShadow(o = {}) {
   for (const g of [-1, 1]) {
     const reach = g === sd ? le : 0, S = Tq(g * 14.5, shY + 4), L = Math.min(92, -28 - S.y);
     const E = { x: S.x + g * (4 + 2 * k1), y: S.y + L * 0.5 }, Wr = { x: S.x + g * (6 + 2 * k1 + reach * 7), y: S.y + L - reach * 5 };
-    s += `<path d="M${pt(S)} Q${pt(E)} ${pt(Wr)}" stroke="${col}" stroke-width="4.4" fill="none" stroke-linecap="round"/>`;
-    const a = Math.atan2(Wr.y - E.y, Wr.x - E.x) / RAD;
-    s += `<circle cx="${n(Wr.x)}" cy="${n(Wr.y)}" r="2.3" fill="${col}"/>` + hachiHand(Wr.x, Wr.y, 1, { rot: a, curl: 0.2 + reach * 0.2, spread: 0.3, sil: col, flip: g < 0 ? 1 : 0, arm: 3 });
+    s += `<path d="M${pt(S)} Q${pt(E)} ${pt(Wr)}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const a = Math.atan2(Wr.y - E.y, Wr.x - E.x) / RAD, wd = { x: Wr.x - Math.cos(a * RAD) * 3, y: Wr.y - Math.sin(a * RAD) * 3 };
+    s += `<circle cx="${n(Wr.x)}" cy="${n(Wr.y)}" r="3.4" fill="${col}"/><path d="M${pt(wd)} L${n(Wr.x + Math.cos(a * RAD) * 5)},${n(Wr.y + Math.sin(a * RAD) * 5)}" stroke="${col}" stroke-width="6.4" stroke-linecap="round"/>` + hachiHand(Wr.x, Wr.y, 1, { rot: a, curl: 0.2 + reach * 0.2, spread: 0.3, sil: col, flip: g < 0 ? 1 : 0, arm: 8 });
   }
   // the neck: one thick curve from between the shoulders into the head
   const hb = R(0, 7);
@@ -1279,10 +1280,10 @@ export function stairs(t = 0, o = {}) {
     const g1 = P(-0.2 + hash(i) * 0.3, lerp(a.Y, b.Y, 0.4), a.Z), g2 = P(0.25 - hash(i * 3) * 0.2, lerp(a.Y, b.Y, 0.6), a.Z); s += `<path d="M${pt(g1)} q${n(g1.s * 0.15)},${n(-g1.s * 0.02)} ${n(g1.s * 0.3)},0 M${pt(g2)} q${n(g2.s * 0.1)},${n(g2.s * 0.02)} ${n(g2.s * 0.2)},0" stroke="${tn("#3e2814")}" stroke-width="1.4" fill="none" opacity="0.6"/>`;
   }
   // Grandpa on step 7 coming down, his right hand on the bad knee, left hand on the rail
-  const gs = step(7), gb = P(0.02, gs.Y, gs.Z), gk = gb.s / 100;
+  const gs = step(o.step ?? 7), gb = P(0.02, gs.Y, gs.Z), gk = gb.s / 100;
   const gp = grandpa(gb.x, gb.y, gk, { dir: 1, down: 1, knee: 1, mood: "stern", night: night * 0.6, ...(o.grandpa || {}) });
   s += gp.svg;
-  if (cr > 0) { const p = P(0.06, gs.Y, gs.Z - 0.02); s += [0, 1, 2].map((i) => `<path d="M${n(p.x - 40 - i * 14)},${n(p.y + 4 + i * 6)} q-12,${-6 - i * 2} -26,0" stroke="#ffe0a0" stroke-width="2.2" fill="none" opacity="${op(cr * (0.7 - i * 0.18))}"/><path d="M${n(p.x + 40 + i * 14)},${n(p.y + 4 + i * 6)} q12,${-6 - i * 2} 26,0" stroke="#ffe0a0" stroke-width="2.2" fill="none" opacity="${op(cr * (0.7 - i * 0.18))}"/>`).join("") + Array.from({ length: 10 }, (_, i) => `<circle cx="${n(p.x + jit(i * 3, 60))}" cy="${n(p.y - hash(i * 5) * 30 * cr)}" r="1.6" fill="#ffe8b8" opacity="${op(cr * 0.6)}"/>`).join(""); }
+  // (Sol r2 FIX 15: no scratches or sparks round his feet; the creak shows in his knee and the planted foot)
   // the bulb's light from the top + a cold sliver from below
   const bl = P(0, top.Y + 2.1, top.Z - 0.2);
   s += `<path d="M${n(bl.x)},${n(bl.y - 60)} L${n(bl.x)},${n(bl.y)}" stroke="#1a1410" stroke-width="2"/><circle cx="${n(bl.x)}" cy="${n(bl.y + 8)}" r="9" fill="#fff4d0"/>` + glow(bl.x, bl.y + 80, 460, 520, "hswarm", 0.42) + glow(bl.x, bl.y + 20, 160, 140, "hswarm", 0.5);
@@ -1330,9 +1331,15 @@ export function room(t = 0, o = {}) {
   // the window: paper lit by the moon (or the dawn), three charms; tap: they tremble and a long hand presses the paper
   const W0 = R.win, wq = Pq(P, [[W0.x0, W0.y1, Z], [W0.x1, W0.y1, Z], [W0.x1, W0.y0, Z], [W0.x0, W0.y0, Z]]);
   let winner = "";
-  if (tap > 0) { const c = P((W0.x0 + W0.x1) / 2 + 0.04, 1.08, Z); winner += `<g filter="url(#hsblur2)" opacity="${op(0.65 * tap)}">${hachiHand(c.x, c.y, c.s / 100 * 1.1, { rot: -96, curl: 0.15, spread: 0.55, sil: "#121a34", flip: 1, arm: 20 })}</g>` + `<ellipse cx="${n(c.x + 6)}" cy="${n(c.y - 24)}" rx="40" ry="62" fill="#ffffff" opacity="${op(0.12 * tap)}"/>`; }
+  // Sol r2 FIX 16: each tap = a finger + knuckle shadow slides in from the right and lands on one paper cell (tapAt 0..2 = which), the struck cell flexes (a lit dent with rings), then it lifts away
+  if (tap > 0) {
+    const ta = clamp((o.tapAt ?? 1) / 2), c = P(lerp(W0.x0 + 0.22, W0.x1 - 0.22, ta), 1.0 + 0.1 * (ta > 0.4 && ta < 0.7 ? 1 : 0), Z), k = c.s / 100, a = Math.min(1, tap * 1.5), dx = (1 - a) * 70 * k;
+    winner += `<g filter="url(#hsblur)" opacity="${op(0.9 * a)}">${hachiHand(c.x + dx + 12 * k, c.y + 40 * k, k * 1.25, { rot: -168, curl: 0.55, spread: 0.1, sil: "#0c1226", flip: 0, arm: 40 })}</g><g opacity="${op(0.92 * a)}"><path d="M${n(c.x + dx + 150 * k)},${n(c.y + 18 * k)} L${n(c.x + dx + 8 * k)},${n(c.y + 6 * k)} Q${n(c.x + dx - 14 * k)},${n(c.y)} ${n(c.x + dx - 4 * k)},${n(c.y - 14 * k)} Q${n(c.x + dx + 20 * k)},${n(c.y - 20 * k)} ${n(c.x + dx + 150 * k)},${n(c.y - 24 * k)} Z" fill="#0a0f22"/><ellipse cx="${n(c.x + dx)}" cy="${n(c.y - 4 * k)}" rx="${n(15 * k)}" ry="${n(17 * k)}" fill="#0a0f22"/></g>`
+      + `<ellipse cx="${n(c.x)}" cy="${n(c.y)}" rx="${n(34 * k * tap)}" ry="${n(34 * k * tap)}" fill="#fff4dc" opacity="${op(0.35 * tap)}" filter="url(#hsblur2)"/>`
+      + [1, 1.7, 2.4].map((m, i) => `<ellipse cx="${n(c.x)}" cy="${n(c.y)}" rx="${n(20 * k * m * (0.6 + tap * 0.5))}" ry="${n(20 * k * m * (0.6 + tap * 0.5))}" fill="none" stroke="#ffffff" stroke-width="${n(2.4 * k)}" opacity="${op((0.5 - i * 0.14) * tap)}"/>`).join("");
+  }
   s += shoji(wq[0].x, wq[0].y, wq[1].x - wq[0].x, wq[3].y - wq[0].y, { paper: dawn > 0.5 ? "#ffe6bc" : night > 0.5 ? "url(#hsmoonp)" : PAL.paper, bars: tn("#5a4028"), cols: 3, rows: 4, inner: winner });
-  [W0.x0 + 0.12, (W0.x0 + W0.x1) / 2, W0.x1 - 0.12].forEach((cx, i) => { const p = P(cx, 1.3 - (i % 2) * 0.06, Z), k = p.s; s += ofuda(p.x, p.y, 0.075 * k, 0.22 * k, jit(i * 5, 3) + Math.sin(t * 31 + i * 2) * tap * 7, 17 + i * 5, night); });
+  [W0.x0 + 0.12, (W0.x0 + W0.x1) / 2, W0.x1 - 0.12].forEach((cx, i) => { const p = P(cx, 1.3 - (i % 2) * 0.06, Z), k = p.s; s += ofuda(p.x, p.y, 0.075 * k, 0.22 * k, jit(i * 5, 3) + Math.sin(t * 17 + i * 2.3) * (o.swing ?? tap) * 9, 17 + i * 5, night); });
   // the Buddha on a low stand by the post, a cup of water, incense
   { const b = P(-0.25, 0.22, 5.82), k = b.s / 100; s += poly(Pq(P, [[-0.42, 0.22, 5.85], [-0.08, 0.22, 5.85], [-0.08, 0, 5.85], [-0.42, 0, 5.85]]), tn("#5a3a22"), ik(1.2)) + poly(Pq(P, [[-0.44, 0.22, 5.85], [-0.06, 0.22, 5.85], [-0.06, 0.22, 5.65], [-0.44, 0.22, 5.65]]), tn("#7a5232"), ik(1)); s += buddha(b.x, b.y, k, night, lamp * 0.4) + `<path d="M${n(b.x + 16 * k)},${n(b.y)} l0,${n(-14 * k)}" stroke="${tn("#8a3a2a")}" stroke-width="1.4"/><path d="M${n(b.x + 16 * k)},${n(b.y - 14 * k)} q-3,-10 2,-20 q5,-10 -1,-22" stroke="#cfd6e6" stroke-width="1" fill="none" opacity="0.4"/>`; }
   // the hallway behind the door (seen when it slides open), Grandpa in the doorway
@@ -1427,6 +1434,7 @@ export function kentaClose(t = 0, o = {}) {
   s += rect(760, 140, 400, 1400, "#202438") + rect(756, 140, 10, 1400, "#2e2a30") + [0, 1, 2].map((i) => `<path d="M780,${300 + i * 120} Q900,${260 + i * 120} 1080,${300 + i * 120}" stroke="#2e3450" stroke-width="5" fill="none"/>`).join("");
   // the door light through the lattice falls on the wall + closet behind him and stays put
   { const lw2 = uid("dw"); s += `<clipPath id="${lw2}"><rect x="-100" y="0" width="1300" height="1500"/></clipPath><g clip-path="url(#${lw2})" ${SCR} filter="url(#hsblur3)" opacity="0.16">` + Array.from({ length: 5 }, (_, c) => Array.from({ length: 6 }, (_, r) => rect(-40 + c * 250 + r * 10, 120 + r * 230, 214, 196, PAL.warm)).join("")).join("") + `</g>`; }
+  const _b0 = s.length;
   // shoulders (pyjamas), neck, the head
   s += `<path d="M80,1920 Q110,1520 380,1410 L700,1410 Q970,1520 1000,1920 Z" fill="${C.pj}" ${ik(3)}/><path d="M450,1414 L540,1530 L630,1414" stroke="${C.pjPipe}" stroke-width="10" fill="none"/><path d="M650,1414 Q900,1520 940,1920 L780,1920 Q780,1600 650,1414 Z" fill="${C.pjS}" opacity="0.5"/>`;
   s += `<path d="M468,1200 Q462,1340 436,1470 L644,1470 Q618,1340 612,1200 Z" fill="${C.skinS}" ${ik(3)}/><path d="M380,1410 Q540,1500 700,1410 L700,1480 L380,1480 Z" fill="${C.pj}"/><path d="M392,1414 Q470,1460 540,1540 Q610,1460 688,1414" stroke="${C.pjPipe}" stroke-width="10" fill="none"/>`;
@@ -1434,10 +1442,12 @@ export function kentaClose(t = 0, o = {}) {
   // his own right arm (screen left): shoulder -> elbow below the frame -> forearm up; the hand rests on his chest at
   // hand 0 and its fingertips reach his mouth at hand 1 (the pyjama sleeve runs to the wrist)
   if (o.hand !== undefined) {
-    const e = hnd * hnd * (3 - 2 * hnd), Sh = [230, 1500], El = [lerp(300, 250, e), 1990], Wr = [lerp(420, 352, e), lerp(1730, 1300, e)], ang = lerp(-34, -10, e);
-    s += sleeve(Sh, El, 190, 170, C.pj, 4) + bones([{ p: [[lerp(El[0], Wr[0], 0.5), lerp(El[1], Wr[1], 0.5)], Wr], w: 100, c: C.skin, sh: C.skinS, lw: 5 }]) + sleeve(El, [lerp(El[0], Wr[0], 0.84), lerp(El[1], Wr[1], 0.84)], 170, 136, C.pj, 4, C.pjPipe);
-    s += G(`scale(${SC})`, lwk(SC, () => hand(Wr[0] / SC, Wr[1] / SC, ang, 12.5, C.skin, C.skinS, "flat", { curl: 0.15, spread: 0.05, flip: 1 }), 4.2));
+    const e = hnd * hnd * (3 - 2 * hnd), Sh = [230, 1500], El = [lerp(300, 250, e), 1990], Wr = [lerp(430, 352, e), lerp(1880, 1330, e)], ang = lerp(-34, -10, e);
+    s += sleeve(Sh, El, 190, 170, C.pj, 4) + bones([{ p: [[lerp(El[0], Wr[0], 0.5), lerp(El[1], Wr[1], 0.5)], Wr], w: 100, c: C.skin, sh: C.skinS, lw: 5 }]) + sleeve(El, [lerp(El[0], Wr[0], 0.5), lerp(El[1], Wr[1], 0.5)], 170, 150, C.pj, 4, C.pjPipe);
+    s += G(`scale(${SC})`, lwk(SC, () => hand(Wr[0] / SC, Wr[1] / SC, ang, 9.5, C.skin, C.skinS, "flat", { curl: 0.15, spread: 0.05, flip: 1 }), 4.2));
   }
+  // Sol r2 FIX 18: lean 0..1 = he braces and pitches forward (head, neck, shoulders and arm rise and grow together)
+  { const Ln = clamp(o.lean || 0), body = s.slice(_b0); s = s.slice(0, _b0) + (Ln > 0 ? G(`translate(540,1900) scale(${(1 + 0.12 * Ln).toFixed(4)}) translate(-540,${n(-1900 - 110 * Ln)})`, body) : body); }
   // the hall light on him: warm and even (the lattice stays on the wall behind)
   s += glow(HX + 40, 1040, 520, 640, "hswarm", 0.42);
   // the cold moon rim on the left of his head and shoulder
@@ -1457,10 +1467,8 @@ export function saltLine(t = 0, o = {}) {
   let s = full("#161220");
   // on the paper: only her hem and two thin ankles, fading in (no feet drawn on the paper)
   let paper = "";
-  if (feet > 0) {
-    const hemY = sillY - 300;
-    paper = `<g opacity="${op(feet * 0.8)}" filter="url(#hsblur)"><path d="M${org - 260},-200 L${org + 260},-200 L${org + 262},${hemY} ${Array.from({ length: 9 }, (_, i) => { const x = org + 262 - (i + 1) * 58; return `Q${x + 29},${hemY + 26 + (i % 2) * 8} ${x},${hemY + (i % 3 === 0 ? 4 : 0)}`; }).join(" ")} Z" fill="#2a160a"/>` + [-1, 1].map((g) => `<path d="M${org + g * 55 - 13},${hemY} L${org + g * 55 - 15},${sillY} L${org + g * 55 + 15},${sillY} L${org + g * 55 + 13},${hemY} Z" fill="#2a160a"/>`).join("") + `</g>`;
-  }
+  // Sol r2 FIX 4: the SAME bent shadow as shot 15 (bend 1, same rig), registered at the threshold: skirt, ducked hips and two feet on the paper, planted at the sill
+  if (feet > 0) { const hs = hachiShadow({ bend: 1, lean: 0.3, t, col: "#2a160a" }); paper = castShadow(hs, org, sillY - 8, 12.5, feet); }
   // the two panels meet closed (a dark stile); the light comes only through the gap beneath the door
   s += shoji(-40, -760, 582, sillY - 8 + 760, { paper: "url(#hspaper)", bars: "#2e1e12", frame: "#3a2616", cols: 3, rows: 7, fw: 30, bw: 13, inner: paper });
   s += shoji(538, -760, 582, sillY - 8 + 760, { paper: "url(#hspaper)", bars: "#2e1e12", frame: "#3a2616", cols: 3, rows: 7, fw: 30, bw: 13, inner: paper });
@@ -1473,14 +1481,14 @@ export function saltLine(t = 0, o = {}) {
   // the hall light leaking under the door onto the sill, and her toes' shadow cutting it at the contact point
   s += rect(-40, sillY - 8, 1160, 9, "#ffd98a") + `<g ${SCR}><path d="M-40,${sillY} L1120,${sillY} L1120,${sillY + 60} L-40,${sillY + 60} Z" fill="#ffc46a" opacity="0.32" filter="url(#hsblur)"/></g>`;
   if (toesA > 0) {
-    // five long separate toes per foot slide out from under the door, the tips reaching onto the salt
+    // Sol r2 FIX 4: two plain foot shadows (heel at the threshold, five small toe pads) slide under the door onto the salt; no rake-like fingers
     const reach = lerp(6, lineY - 18 - sillY, toesA);
-    s += `<g opacity="${op(0.4 + toesA * 0.55)}" filter="url(#hsblur2)">` + [-1, 1].map((g) => { const fx = org + g * 62; return `<path d="M${fx - 46},${sillY - 8} L${fx + 46},${sillY - 8} Q${fx + 50},${n(sillY + reach * 0.3)} ${fx + 44},${n(sillY + reach * 0.42)} L${fx - 44},${n(sillY + reach * 0.42)} Q${fx - 50},${n(sillY + reach * 0.3)} ${fx - 46},${sillY - 8} Z" fill="#1a0e06"/>` + [-2, -1, 0, 1, 2].map((i) => { const tx = fx + i * 21, ln = reach * (1 - Math.abs(i + 0.5 * g) * 0.1); return `<path d="M${n(tx)},${n(sillY + reach * 0.3)} Q${n(tx + i * 3)},${n(sillY + ln * 0.7)} ${n(tx + i * 5)},${n(sillY + ln)}" stroke="#1a0e06" stroke-width="${i === 2 * g ? 21 : 16}" stroke-linecap="round" fill="none"/>`; }).join(""); }).join("") + `</g>`;
+    s += `<g opacity="${op(0.4 + toesA * 0.55)}" filter="url(#hsblur2)">` + [-1, 1].map((g) => { const fx = org + g * 62, hl = reach * 0.78; return `<path d="M${fx - 40},${sillY - 8} L${fx + 40},${sillY - 8} Q${fx + 54},${n(sillY + hl * 0.5)} ${fx + 36},${n(sillY + hl)} L${fx - 36},${n(sillY + hl)} Q${fx - 54},${n(sillY + hl * 0.5)} ${fx - 40},${sillY - 8} Z" fill="#1a0e06"/>` + [-2, -1, 0, 1, 2].map((i) => `<circle cx="${n(fx + i * 15 + g * 4)}" cy="${n(sillY + hl + 4 + (2 - Math.abs(i)) * 4 + (reach - hl) * 0.6)}" r="${i === -2 * g ? 12 : 9}" fill="#1a0e06"/>`).join(""); }).join("") + `</g>`;
   }
   // the line of salt on the room side of the sill: a granular ridge with a lumpy top; black spreads from the toe contact
   const spread = black * 900, bAt = (x) => clamp((spread - Math.abs(x - org)) / 140);
   if (xEnd > x0 + 4) {
-    const N = Math.max(2, Math.round((xEnd - x0) / 22)), top = Array.from({ length: N + 1 }, (_, i) => ({ x: lerp(x0 + 18, xEnd - 14, i / N), y: lineY - 38 + jit(i * 7.7, 7) + (i === 0 || i === N ? 16 : 0) }));
+    const N = Math.max(2, Math.round((xEnd - x0) / 22)), top = Array.from({ length: N + 1 }, (_, i) => ({ x: lerp(x0 + 18, xEnd - 14, i / N), y: lineY - 38 + jit(i * 7.7, 12) - 10 * Math.sin(i * 0.9) + (i === 0 || i === N ? 16 : 0) }));
     const ridge = (col, dy) => `<path d="M${x0},${lineY + 26 + dy} ${top.map((p) => `L${n(p.x)},${n(p.y + dy)}`).join(" ")} L${n(xEnd + 4)},${lineY + 26 + dy} Z" fill="${col}"/>`;
     s += ridge(PAL.saltS, 6) + ridge(PAL.salt, 0);
     if (black > 0) { const bx0 = Math.max(x0, org - spread), bx1 = Math.min(xEnd, org + spread); if (bx1 > bx0 + 4) { const cb = uid("slb"), f = Math.min(0.45, 140 / (bx1 - bx0)), e0 = bx0 <= x0 ? 1 : 0, e1 = bx1 >= xEnd ? 1 : 0; s += `<linearGradient id="${cb}g" gradientUnits="userSpaceOnUse" x1="${n(bx0)}" y1="0" x2="${n(bx1)}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="${e0}"/><stop offset="${n(f)}" stop-color="#fff"/><stop offset="${n(1 - f)}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${e1}"/></linearGradient><mask id="${cb}"><rect x="${n(bx0)}" y="${lineY - 80}" width="${n(bx1 - bx0)}" height="140" fill="url(#${cb}g)"/></mask><g mask="url(#${cb})">${ridge("#231f1d", 0)}</g>`; } }
@@ -1493,11 +1501,12 @@ export function saltLine(t = 0, o = {}) {
     const BR = (x, y) => ({ x: x * cr - y * sr, y: x * sr + y * cr }), lipL = BR(-bowlW, -40);
     const bx = xEnd - lipL.x + exit * 900, by = lineY - 200 - lipL.y - exit * 120, B2 = (x, y) => { const p = BR(x, y); return { x: bx + p.x, y: by + p.y }; };
     const lip = B2(-bowlW, -40), flow = clamp((tip - 0.3) / 0.3) * (fill > 0.04 ? 1 : 0) * (1 - exit);
-    if (flow > 0) s += `<path d="M${n(lip.x + 4)},${n(lip.y)} Q${n(lip.x + 12)},${n((lip.y + lineY) / 2)} ${n(lip.x + 14)},${lineY - 36}" stroke="#f4f2ea" stroke-width="${n(9 * flow)}" fill="none" opacity="0.55" stroke-linecap="round"/>` + Array.from({ length: 90 }, (_, i) => { const p = (t * 1.7 + hash(i * 3.7)) % 1, fy = lineY - 30 - lip.y; return `<circle cx="${n(lip.x + 6 + jit(i * 5.1, 9) * (0.3 + p) + p * 10)}" cy="${n(lip.y + p * p * fy)}" r="${n(2.2 + hash(i) * 2.2)}" fill="#f8f6ee" opacity="${op(flow)}"/>`; }).join("") + `<ellipse cx="${n(lip.x + 12)}" cy="${lineY - 34}" rx="${n(26 * flow)}" ry="9" fill="#fbfaf4" opacity="${op(flow)}"/>`;
+    if (flow > 0) s += `<path d="M${n(lip.x + 4)},${n(lip.y)} Q${n(lip.x + 12)},${n((lip.y + lineY) / 2)} ${n(lip.x + 14)},${lineY - 36}" stroke="#f4f2ea" stroke-width="${n(18 * flow)}" fill="none" opacity="0.8" stroke-linecap="round"/>` + Array.from({ length: 90 }, (_, i) => { const p = (t * 1.7 + hash(i * 3.7)) % 1, fy = lineY - 30 - lip.y; return `<circle cx="${n(lip.x + 6 + jit(i * 5.1, 9) * (0.3 + p) + p * 10)}" cy="${n(lip.y + p * p * fy)}" r="${n(2.2 + hash(i) * 2.2)}" fill="#f8f6ee" opacity="${op(flow)}"/>`; }).join("") + `<ellipse cx="${n(lip.x + 12)}" cy="${lineY - 34}" rx="${n(26 * flow)}" ry="9" fill="#fbfaf4" opacity="${op(flow)}"/>`;
+    // Sol r2 FIX 22: short reach. Each sleeve comes up from the bottom edge (natural frame-edge entrance), a cuff, a short bare forearm to the wrist;
+    // no elbow in frame, no free-standing poles: both sleeves follow the bowl as one body when it leaves
     const arm = (S, Wt, g) => {
-      const a = 560, dx = Wt.x - S.x, dy = Wt.y - S.y, dd = Math.min(Math.hypot(dx, dy), 2 * a - 1), h = Math.sqrt(a * a - (dd / 2) ** 2), nx = -dy / Math.hypot(dx, dy), ny = dx / Math.hypot(dx, dy);
-      const E = { x: S.x + dx / 2 + nx * h * g, y: S.y + dy / 2 + ny * h * g }, cuff = { x: lerp(E.x, Wt.x, 0.8), y: lerp(E.y, Wt.y, 0.8) };
-      return sleeve([S.x, S.y], [E.x, E.y], 130, 112, C.pj, 5) + bones([{ p: [[lerp(E.x, Wt.x, 0.6), lerp(E.y, Wt.y, 0.6)], [Wt.x, Wt.y]], w: 60, c: C.skin, sh: C.skinS, lw: 5 }]) + sleeve([E.x, E.y], [cuff.x, cuff.y], 112, 92, C.pj, 5, C.pjPipe);
+      const E = { x: Wt.x + g * 0.2 * (2150 - Wt.y), y: 2150 }, cuff = { x: lerp(Wt.x, E.x, 0.2), y: lerp(Wt.y, E.y, 0.2) };
+      return sleeve([E.x, E.y], [cuff.x, cuff.y], 200, 118, C.pj, 5, C.pjPipe) + bones([{ p: [[cuff.x, cuff.y], [Wt.x, Wt.y]], w: 66, c: C.skin, sh: C.skinS, lw: 5 }]);
     };
     const wl = B2(-bowlW + 2, 92), wr = B2(bowlW - 2, 102);
     s += arm({ x: bx - 300, y: 2000 }, wl, -1) + arm({ x: bx + 330, y: 2000 }, wr, 1);
@@ -1608,10 +1617,10 @@ function vanWindow(t, o) {
   let w = passing(W0.x0 - 100, W0.y0 - 40, 1200, 980, scroll * 1.3, 17);
   if (her > 0 && enter > 0) {
     // side view, walking screen-left with the van: front edge left, hair down the back (right)
-    const sw = Math.sin(ph) * str, bob = Math.cos(2 * ph) * 9 * str, hx = 690 + sw * 16 - (1 - enter) * 980, yW = Y(142) + bob, yH = Y(118) + bob, yB = W0.y1 + 80;
+    const sw = Math.sin(ph) * str, bob = Math.cos(2 * ph) * 16 * str, hx = 690 + sw * 34 - (1 - enter) * 980, yW = Y(142) + bob, yH = Y(118) + bob, yB = W0.y1 + 80;
     let f = "";
     // the white dress, one continuous piece from above the pane to below it; the skirt swings with the stride
-    const fr = -150 - 46 * sw, bk = 196 + 46 * sw;
+    const fr = -150 - 80 * sw, bk = 196 + 80 * sw;
     f += `<path d="M${hx - 128},${W0.y0 - 80} C${hx - 120},${n(yW - 120)} ${hx - 92},${n(yW - 30)} ${hx - 94},${n(yW)} C${hx - 104},${n(yW + 120)} ${hx - 138},${n(yH - 40)} ${n(hx - 140 + fr * 0.15)},${n(yH)} L${n(hx + fr)},${yB} L${n(hx + bk)},${yB} L${n(hx + 178 + bk * 0.05)},${n(yH)} C${hx + 172},${n(yH - 60)} ${hx + 106},${n(yW + 60)} ${hx + 98},${n(yW)} C${hx + 100},${n(yW - 40)} ${hx + 126},${n(yW - 130)} ${hx + 132},${W0.y0 - 80} Z" fill="${PAL.white}" ${ik(3)}/>`;
     f += `<path d="M${hx - 94},${n(yW)} Q${hx + 2},${n(yW + 16)} ${hx + 98},${n(yW)}" stroke="${PAL.whiteS}" stroke-width="12" fill="none"/>`;
     f += [-0.6, -0.2, 0.25, 0.6].map((u, i) => { const x0 = hx + u * 150, x1 = hx + u * 170 + (u < 0 ? fr * 0.35 : bk * 0.25) * 0.6; return `<path d="M${n(x0)},${n(yW + 30)} Q${n((x0 + x1) / 2 + 10 * sw)},${n((yW + yB) / 2)} ${n(x1)},${yB}" stroke="${i % 2 ? PAL.whiteS : PAL.whiteD}" stroke-width="${i % 2 ? 20 : 4}" fill="none" opacity="0.7"/>`; }).join("");
@@ -1621,14 +1630,14 @@ function vanWindow(t, o) {
     // the near arm: short white sleeve swinging at the shoulder (above the pane), the upper arm, the bent elbow, the
     // forearm toward the glass, the long hand: one connected limb
     const sl = Math.sin(ph + 0.8) * 10 * str, el = { x: hx - 70 + sw * 10, y: Y(150) + bob }, kh = lerp(12.5, 16.5, press);
-    const wr = { x: lerp(560, 470, press) + sw * 14 * (1 - press), y: lerp(760, 730, press) + bob * (1 - press) }, rot = lerp(-70, -96, press);
+    const pe = press * press * (3 - 2 * press), wr = { x: lerp(650, 470, pe) + sw * 22 * (1 - pe) - (1 - enter) * 980, y: lerp(930, 730, pe) + bob * (1 - pe) }, rot = lerp(-28, -96, pe);   // Sol r2: the wrist hangs low by her hip, rises and lands on the pane
     f += bones([{ p: [[hx - 40, W0.y0 - 140], [el.x, el.y]], w: 108, c: PAL.skinH, sh: PAL.skinHS, lw: 3 }]);
     f += `<path d="M${hx - 110 + sl},${W0.y0 - 120} Q${hx - 40},${W0.y0 - 60 + sl} ${hx + 30 + sl},${W0.y0 - 120} L${hx + 20},${W0.y0 - 220} L${hx - 100},${W0.y0 - 220} Z" fill="${PAL.white}" ${ik(3)}/>`;
     f += bones([{ p: [[el.x, el.y], [lerp(el.x, wr.x, 0.55), lerp(el.y, wr.y, 0.55) + 10], [wr.x, wr.y]], w: 96, c: PAL.skinH, sh: PAL.skinHS, lw: 3 }]);
-    f += hachiHand(wr.x, wr.y, kh, { rot, curl: lerp(0.38, 0.02, press), spread: lerp(0.3, 0.72, press), press: press > 0.7 ? 1 : 0, flip: 1 });
+    f += hachiHand(wr.x, wr.y, kh, { rot, curl: lerp(0.5, 0.02, pe), spread: lerp(0.2, 0.72, pe * pe), press: press > 0.85 ? 1 : 0, flip: 1 });
     // the pressure mark: breath-fog round the palm and five pale pads where the fingertips touch
-    if (press > 0.6) {
-      const a = clamp((press - 0.6) / 0.4), c = Math.cos(rot * RAD), sn = Math.sin(rot * RAD), P2 = (u, v) => ({ x: wr.x + (u * c - v * sn) * kh, y: wr.y + (u * sn + v * c) * kh });
+    if (press > 0.85) {
+      const a = clamp((press - 0.85) / 0.15), c = Math.cos(rot * RAD), sn = Math.sin(rot * RAD), P2 = (u, v) => ({ x: wr.x + (u * c - v * sn) * kh, y: wr.y + (u * sn + v * c) * kh });
       const pc = P2(6, 0.6);
       f += `<ellipse cx="${n(pc.x)}" cy="${n(pc.y)}" rx="${n(9 * kh)}" ry="${n(7 * kh)}" fill="none" stroke="#ffffff" stroke-width="${n(2 * kh)}" opacity="${op(0.14 * a)}" filter="url(#hsblur)"/>` + [-2.6, -0.85, 0.9, 2.65].map((v) => { const p = P2(24.4, v * 1.2); return `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(1.3 * kh)}" fill="#ffffff" opacity="${op(0.22 * a)}" filter="url(#hsblur2)"/>`; }).join("") + `<path d="M${n(pc.x - 6 * kh)},${n(pc.y - 9 * kh)} l${n(4 * kh)},${n(-3 * kh)}" stroke="#ffffff" stroke-width="${n(0.8 * kh)}" opacity="${op(0.35 * a)}" stroke-linecap="round"/>`;
     }
@@ -1741,7 +1750,7 @@ function keiVan(x, y, k, o = {}) {
   s += [-110, -10, 30].map((hx2, i) => `<circle cx="${hx2}" cy="-118" r="14" fill="#1e2228"/>`).join("") + `<circle cx="100" cy="-118" r="13" fill="#1e2228"/>`;
   s += `<path d="M-60,-96 L-60,-30 M64,-96 L64,-30" stroke="${bS}" stroke-width="2"/><rect x="-4" y="-70" width="18" height="4" rx="2" fill="#5a5a5a"/><path d="M-170,-60 L180,-60" stroke="${bS}" stroke-width="2"/>`;
   s += rect(-176, -34, 40, 14, "#8a8a88", ik(1)) + rect(150, -34, 34, 14, "#8a8a88", ik(1)) + `<rect x="168" y="-90" width="12" height="16" rx="3" fill="#f4e8b8" ${ik(1)}/>`;
-  for (const wx of [-110, 110]) s += `<circle cx="${wx}" cy="-20" r="30" fill="#1e1e22" ${ik(1.4)}/><circle cx="${wx}" cy="-20" r="14" fill="#9a9a98" ${ik(1)}/><path d="M${wx - 6},-26 L${wx + 6},-14 M${wx + 6},-26 L${wx - 6},-14" stroke="#5a5a5a" stroke-width="2"/>`;
+  for (const wx of [-110, 110]) s += `<circle cx="${wx}" cy="-20" r="30" fill="#1e1e22" ${ik(1.4)}/><circle cx="${wx}" cy="-20" r="14" fill="#9a9a98" ${ik(1)}/><g transform="rotate(${n(((o.spin || 0) / (30 * k)) / RAD)} ${wx} -20)" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"><path d="M${wx},-33 L${wx},-7 M${wx - 11},-26 L${wx + 11},-14 M${wx + 11},-26 L${wx - 11},-14"/></g><circle cx="${wx}" cy="-34" r="3" fill="#fcfcf7" transform="rotate(${n(((o.spin || 0) / (30 * k)) / RAD)} ${wx} -20)"/>`;
   return G(`${tl(x, y)} scale(${k.toFixed(4)})`, s);
 }
 export function jizo(t = 0, o = {}) {
@@ -1756,7 +1765,7 @@ export function jizo(t = 0, o = {}) {
   for (const [X, Z, h, sd] of [[-14, 26, 20, 3], [-10, 30, 26, 5], [-18, 34, 24, 7], [-6, 40, 22, 9], [-22, 28, 18, 11]]) { const b = P(X, 0, Z); s += cedarTree(b.x, b.y, h * b.s, sd, { d: f(PAL.cedar), m: f(PAL.cedarM), l: f(PAL.cedarL) }); }
   // the road across, the van passing along it
   s += poly(Pq(P, [[-60, 0, 6.2], [60, 0, 6.2], [60, 0, 9], [-60, 0, 9]]), f("#76767a")) + `<path d="M${pt(P(-60, 0, 6.3))} L${pt(P(60, 0, 6.3))}" stroke="${f("#d8d6cc")}" stroke-width="3"/>`;
-  if (!broken) { const vb = P(0, 0, 7.6), vx = lerp(-700, 1800, pass); s += keiVan(vx, vb.y, vb.s / 100 * 0.95); }
+  if (!broken) { const vb = P(0, 0, 7.6), vx = lerp(-700, 1800, pass); s += keiVan(vx, vb.y, vb.s / 100 * 0.95, { spin: vx }); }
   if (rain) for (let i = 0; i < 8; i++) { const p = P(-6 + i * 1.8, 0, 6.6 + hash(i) * 2); s += `<ellipse cx="${n(p.x)}" cy="${n(p.y)}" rx="${n(p.s * 0.5)}" ry="${n(p.s * 0.05)}" fill="#a8b4c0" opacity="0.5"/>` + [0.5, 1].map((r) => `<ellipse cx="${n(p.x)}" cy="${n(p.y)}" rx="${n(p.s * 0.25 * r)}" ry="${n(p.s * 0.025 * r)}" fill="none" stroke="#dfe8f0" stroke-width="1" opacity="0.6"/>`).join(""); }
   // the verge: grass, a low stone edge, the shelter + the statue
   s += poly(Pq(P, [[-60, 0, 0.35], [60, 0, 0.35], [60, 0, 6.2], [-60, 0, 6.2]]), f("#7a9a4a"));
@@ -1772,7 +1781,7 @@ export const jizoBroken = (t = 0, o = {}) => jizo(t, { rain: 1, broken: 1, ...o,
 // ---------------------------------------------------------------- ENDING (E4): your own bedroom at night, the shadow on the door
 export function homeDoor(t = 0, o = {}) {
   const bend = clamp(o.bend ?? 1), lean = clamp(o.lean ?? 0.3), push = clamp(o.push || 0), gl = clamp(o.glow ?? 1);
-  const dx0 = 340, dx1 = 860, dy0 = 300, dy1 = 1500, gx0 = 374, gx1 = 826, gy0 = 326, gy1 = 1440, k = (dy1 - dy0) / 180;
+  const dx0 = 340, dx1 = 860, dy0 = 300, dy1 = 1500, gx0 = 374, gx1 = 826, gy0 = 326, gy1 = 1494, k = (dy1 - dy0) / 180;
   let s = full("#10131f");
   // walls, skirting, the floor
   s += rect(-100, -100, 1300, 1620, "#232a3e") + rect(-100, 1480, 1300, 30, "#2e3448") + rect(-100, 1510, 1300, 500, "#3a3436");
@@ -1791,7 +1800,7 @@ export function homeDoor(t = 0, o = {}) {
   const gid = uid("fg");
   const rl = 180 - (gy0 - dy0) / k, sh = hachiShadow({ bend, lean, t, col: "#2a1608", rail: rl }), fx = (gx0 + gx1) / 2 + shadowPlant({ rail: rl }) * k;
   s += `<clipPath id="${gid}"><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}"/></clipPath><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" fill="url(#hsfrost)" opacity="${op(0.25 + gl * 0.75)}"/>`;
-  s += `<g clip-path="url(#${gid})">${castShadow(sh, fx, dy1, k, 0.95)}${Array.from({ length: 40 }, (_, i) => `<circle cx="${n(gx0 + hash(i * 3.1) * (gx1 - gx0))}" cy="${n(gy0 + hash(i * 7.3) * 920)}" r="${n(8 + hash(i) * 14)}" fill="#fff4d8" opacity="0.06"/>`).join("")}</g>`;
+  s += `<g clip-path="url(#${gid})">${Array.from({ length: 40 }, (_, i) => `<circle cx="${n(gx0 + hash(i * 3.1) * (gx1 - gx0))}" cy="${n(gy0 + hash(i * 7.3) * 1100)}" r="${n(8 + hash(i) * 14)}" fill="#fff4d8" opacity="0.06"/>`).join("")}${castShadow(sh, fx, dy1 - 6, k, 0.95)}</g>`;
   s += rect(gx0, gy0, gx1 - gx0, gy1 - gy0, "none", `stroke="#2e3448" stroke-width="10"`) ;
   s += `<rect x="${dx1 - 70}" y="880" width="20" height="56" rx="6" fill="#8a8e98" ${ik(1.6)}/><path d="M${dx1 - 60},900 L${dx1 - 130},900" stroke="#9a9ea8" stroke-width="12" stroke-linecap="round"/><path d="M${dx1 - 60},900 L${dx1 - 130},900" stroke="#c8ccd4" stroke-width="4" stroke-linecap="round"/>`;
   s += [420, 1200].map((y) => rect(dx0 - 8, y, 10, 50, "#7a7e88")).join("");

@@ -68,8 +68,8 @@ CREAK().forEach((c, i) => one("hs-knee-creak", c, { pk: -7 - 2 * i }, 1.6, i, 0.
 lp("hs-crickets", CALM2() - 0.05, TAPQ, -28, 0.6, 0.12, 1);
 { const t0 = Math.max(CALM2() + 0.7, TAPQ - 3.2); orch("hs-orch-night", t0, TAPQ, 0.05, 1.5); }
 one("hs-paper-tap", TAP_T(), { pk: -4 }, 0.8, 0, 0.2);
-one("hs-paper-tap", TAP_T() + 0.55, { pk: -6 }, 0.8, 0, 0.2);   // draft 3: three taps on the paper, as drawn (shot 11)
-one("hs-paper-tap", TAP_T() + 1.1, { pk: -7 }, 0.8, 0, 0.2);
+one("hs-paper-tap", TAP_T() + 0.6, { pk: -6 }, 0.8, 0, 0.2);   // draft 3: three taps on the paper, as drawn (shot 11)
+one("hs-paper-tap", TAP_T() + 1.2, { pk: -7 }, 0.8, 0, 0.2);
 orch("hs-orch-night", TAP_T() + 0.6, at("L12") - 1.1, 0.6, 0.5, 4);
 
 // ---- L11/L12: the two-note koto pickup (the house sound earns his trust); the koto ENDS on "Kenta?", the fake voice is exposed with room tone
