@@ -1,5 +1,5 @@
 {
- "_note": "Hachishakusama (29 Nov 2026): sounds for hs-mix.mjs (storyboards/series/legend/hachishakusama/). Exact-pitch pieces (her motif D4-Eb4-D4-C4 on viola/cello, Grandpa's house motif D4-F#4-E4-D4 on koto, the viola D->Eb slides, the creeping high viola, the D/Eb pair) are synthesised in hs-synth.py; hs-synth.py also holds a fallback for every id here (hs-mix.mjs uses the generated take when it exists).",
+ "_note": "Hachishakusama (29 Nov 2026): sounds for hs-mix.mjs (storyboards/series/legend/hachishakusama/). Exact-pitch pieces (her motif D4-Eb4-D4-C4 on viola/cello, Grandpa's house motif D4-F#4-E4-D4 on koto, the viola D->Eb slides, the creeping high viola, the D/Eb pair) are synthesised in hs-synth.py; hs-synth.py also holds a fallback for every id here (hs-mix.mjs uses the generated take when it exists). Draft 2 (30 Nov, Jonny: the synth humming is annoying, wants orchestra): hs-orch-* beds replace every held synth tone in hs-mix.mjs; hs-low-strings / hs-shakuhachi / the hs-synth.py held tones are no longer used. hs-orch-* and hs-birds-morning are picked by hs-pick-orch.py (CLAP against synth pad, drone, electronic, hum).",
  "sfx": [
   {
    "id": "hs-cicadas-day",
@@ -251,7 +251,7 @@
    "id": "hs-birds-morning",
    "kind": "oneshot",
    "len": [
-    5,
+    3,
     8
    ],
    "duration": 10,
@@ -260,15 +260,16 @@
     "morning"
    ],
    "prompts": [
-    "Japanese countryside early morning birdsong, bush warblers and sparrows, calm and bright, outdoor ambience, soft dawn, realistic, no music, no voice",
-    "a peaceful dawn chorus of small birds around a farmhouse, gentle, with distant rooster, realistic, no music, no voice"
+    "field recording of real wild birds singing at dawn in a Japanese village garden, several different songbirds calling and answering, bush warbler, sparrows, a distant crow, natural outdoor ambience, no music, no voice",
+    "early morning birdsong recorded outdoors with a microphone, many real small birds chirping and trilling in trees around a farmhouse, soft daylight, no music, no voice, no synth"
    ],
    "seeds": [
-    7201,
-    7202
+    7231,
+    7232,
+    7233
    ],
    "gain": 0.5,
-   "label": "early morning birds around a farmhouse"
+   "label": "real wild birds singing at dawn"
   },
   {
    "id": "hs-shamisen-scrape",
@@ -350,6 +351,102 @@
     7311,
     7312,
     7313
+   ]
+  },
+  {
+   "id": "hs-orch-open",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Horror film score, live string orchestra, tremolo strings slowly swelling, dissonant violins held high over a low cello and double bass pulse, slow and tense, close-recorded concert hall. No drums, no synth, no drone, no choir, no vocals.",
+    "A recorded string section playing a quiet horror cue: tremolo violins and violas rising and swelling, a cello and bass heartbeat pulse underneath, dissonant and uneasy, no percussion, no synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    7401,
+    7402,
+    7403
+   ]
+  },
+  {
+   "id": "hs-orch-hat",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Horror film orchestra, a sudden string cluster swell that blooms and then fades into thin quiet strings, live orchestral strings recorded in a hall. No synth, no drone, no drums, no vocals.",
+    "A live string orchestra stab: a dissonant cluster of violins swelling suddenly, then fading away to quiet bowed strings, suspense film score. No synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    7411,
+    7412,
+    7413
+   ]
+  },
+  {
+   "id": "hs-orch-night",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Horror film score, live orchestra, creeping pizzicato strings and low col legno cellos, sparse and slowly building, suspenseful, recorded in a hall. No synth, no drone, no drums, no vocals.",
+    "Sparse suspense orchestra: plucked pizzicato violins and violas, low tapped col legno basses, a few quiet string swells, slowly building tension, acoustic recording. No synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    7421,
+    7422,
+    7423
+   ]
+  },
+  {
+   "id": "hs-orch-salt",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Dark horror film orchestra, a slow swell of low brass and strings with a timpani roll building tension and then releasing, live orchestra recorded in a hall. No synth, no drone, no vocals.",
+    "Cinematic suspense cue: low trombones and tubas swell with a rolling timpani and tremolo strings, rising dread then a slow release, acoustic orchestra. No synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    7431,
+    7432,
+    7433
+   ]
+  },
+  {
+   "id": "hs-orch-van",
+   "bpm": 80,
+   "bars": 4,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Horror film chase build, live orchestra, a driving low string ostinato, a timpani heartbeat, rising brass and tremolo violins, getting faster and tighter, acoustic recording in a hall. No synth, no drone, no choir, no vocals.",
+    "Orchestral suspense chase: staccato cellos and basses ostinato, a pounding timpani pulse that speeds up, brass stabs rising, strings tremolo, dread building. No synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    7441,
+    7442,
+    7443
+   ]
+  },
+  {
+   "id": "hs-orch-end",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Horror film score ending, low brass and live strings swell, a slow downward string glissando sliding down, ominous, acoustic orchestra recorded in a hall. No synth, no drone, no drums, no vocals.",
+    "Dark orchestral swell: low horns and cellos rise, then violins slowly slide downward in a long glissando, unresolved dread, live orchestra recording. No synth, no electronics, no vocals."
+   ],
+   "seeds": [
+    7451,
+    7452,
+    7453
    ]
   }
  ]
