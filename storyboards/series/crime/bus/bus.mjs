@@ -258,7 +258,7 @@ const shotAt = (t) => { let s = SHOTS[0]; for (const q of SHOTS) if (t >= q.at) 
 // the top (S16 strike, S17 dig, S18 the hand + ray) the caption goes in clear space beside it: the bare planks / dark wall
 // top-left, never across a hand, forearm or face. A value is a y, or {y, x, width}, or a function of t giving either.
 const BESIDE = { y: 250 };   // above the strike / the hole, on the bare planks
-const CAPY = { S1: 1640, S16: (t) => (t < wordT("L16", /^wood$/, 0) - 0.5 ? 150 : BESIDE), S17: BESIDE, S18: { y: 520, x: 172, width: 330, wrapAt: 9 } };
+const CAPY = { S1: 330, S16: (t) => (t < wordT("L16", /^wood$/, 0) - 0.5 ? 150 : BESIDE), S17: BESIDE, S18: { y: 520, x: 172, width: 330, wrapAt: 9 } };
 for (const q of SHOTS) if (CAPY[q.id] != null) q.capY = CAPY[q.id];
 // ---------------------------------------------------------------- captions: upper third, word by word
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true };
