@@ -30,8 +30,8 @@ const DESIGN = [
 ];
 const FRAMES = BB.SHOT_IDS.map((id) => [id, () => BB.shot(id, 0.5, 1.45)]);
 const F0 = [0, 0.3, 0.6, 1.0, 1.5].map((t) => [`S01a  t = ${t.toFixed(1)} s`, () => BB.shot("S01a", t / 2.9, t)]);
-// BB_PROBE="S16b@0.9,S17@0.5,prop:bundle" renders just those (shot@u or prop:kind) to <outDir>/probe-<v>.jpg (a look-and-fix aid)
-const PROBE = (process.env.BB_PROBE || "").split(",").filter(Boolean).map((p) => { if (p.startsWith("prop:")) return [p, () => BB.propSheet(0, { kind: p.slice(5) })]; const [id, u = "0.5"] = p.split("@"); return [p, () => BB.shot(id, +u, 0.4 + 2.6 * +u)]; });
+// BB_PROBE="S16b@0.9,S17@0.5,prop:bundle,tilt:25" renders just those (shot@u, prop:kind, or a head-tilt lineup) to <outDir>/probe-<v>.jpg (a look-and-fix aid)
+const PROBE = (process.env.BB_PROBE || "").split(",").filter(Boolean).map((p) => { if (p.startsWith("prop:")) return [p, () => BB.propSheet(0, { kind: p.slice(5) })]; if (p.startsWith("tilt:")) { const d = +p.slice(5); return [p, () => BB.lineup(0.4, { sc: 1.15, who: [["girlA", 130, { headTilt: d }], ["mother", 350, { headTilt: -d, pose: "sit" }], ["husband", 580, { headTilt: d, lean: 5 }], ["barber", 800, { headTilt: -d }], ["twinG", 990, { headTilt: d * 0.7 }]] })]; } const [id, u = "0.5"] = p.split("@"); return [p, () => BB.shot(id, +u, 0.4 + 2.6 * +u)]; });
 export const PANELS = MODE === "probe" ? PROBE : MODE === "frames" ? FRAMES : MODE === "frame0" ? F0 : DESIGN;
 export const DUR = PANELS.length;
 export function draw(t) { const i = Math.min(PANELS.length - 1, Math.round(t)); setInk(1); return wrap(PANELS[i][1]()); }
