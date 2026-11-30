@@ -1,9 +1,9 @@
 // Legend "Hachishakusama" design sheet: one still per design (t = index + 0.5), no sound, no story.
 //   node tools/svg2d/render.mjs tools/svg2d/scenes/hachi-sheet.mjs out/hachi/sheet.mp4 --stills 0.5,1.5,... --dir out/hachi/sheet
-// Order (v2): frame 0, the day sets, the night room, THE MOMENT, the salt, dawn, the van, the Jizo, the ending (E4),
+// Order (v2, + 34-39 for Sol r1): frame 0, the day sets, the night room, THE MOMENT, the salt, dawn, the van, the Jizo, the ending (E4),
 // then the cast rows, heads, her hat + hands + shadow, and the scale lineup (2 m hedge, 1.8 m lintel, her 2.4 m).
 import * as HS from "../lib/legend-hachi.mjs";
-export const W = 1080, H = 1920, FPS = 30, DUR = 34;
+export const W = 1080, H = 1920, FPS = 30, DUR = 40;
 const svg = (b, vig = 0.75) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${HS.defs()}${b}${HS.vignette(vig)}${HS.grade()}</svg>`;
 const bg = (c) => `<rect width="${W}" height="${H}" fill="${c}"/>`;
 const floor = (y, c = "#9c9a88") => `<rect x="0" y="${y}" width="${W}" height="${H - y}" fill="${c}"/><path d="M0,${y} L${W},${y}" stroke="#4a4840" stroke-width="3"/>`;
@@ -39,13 +39,13 @@ const shots = [
   (t) => HS.kentaClose(t, { breath: 1, tear: 0.6, shadow: 0.3 }).svg,
   (t) => HS.kentaClose(t, { breath: 1, hand: 1, eyes: 1, tear: 1, shadow: 0.7 }).svg,
   // 17-18 the salt line, then it blackens from the gap
-  (t) => HS.saltLine(t, { pour: 0.6 }).svg,
-  (t) => HS.saltLine(t, { pour: 1, black: 0.75, feet: 1 }).svg,
+  (t) => HS.saltLine(t, { pour: 0.6, tip: 0.85 }).svg,
+  (t) => HS.saltLine(t, { pour: 1, black: 0.45, feet: 1, toes: 1 }).svg,
   // 19 dawn: every bowl black, Grandpa at the open door
   (t) => HS.morning(t, {}).svg,
   // 20-22 the kei van
   (t) => HS.van(t, {}).svg,
-  (t) => HS.van(t, { cam: "window" }).svg,
+  (t) => HS.van(t, { cam: "window", press: 1 }).svg,
   (t) => HS.van(t, { cam: "hands" }).svg,
   // 23-24 the Jizo at the village edge, whole (the van passes) and broken in the rain
   (t) => HS.jizo(t, { pass: 0.55 }).svg,
@@ -83,5 +83,12 @@ const shots = [
       `<rect x="560" y="${g - 180 * k}" width="${96 * k}" height="${180 * k}" fill="none" stroke="#4a3220" stroke-width="16"/><rect x="552" y="${g - 180 * k - 30}" width="${96 * k + 16}" height="30" fill="#4a3220"/>` +
       HS.grandpa(640, g, k, { dir: 1, mood: "calm" }).svg + HS.grandma(800, g, k, { dir: -1 }).svg + HS.kenta(960, g, k, { dir: -1 }).svg;
   },
+  // 34-39 (Sol r1): the duck in stages, the toes at the gap, her stride at the van window, the leaves pushed, his own arm
+  (t) => HS.shojiShadow(t, { bend: 0.45, lean: 0.15 }).svg,
+  (t) => HS.shojiShadow(t, { bend: 0.72, lean: 0.3, push: 0.5 }).svg,
+  (t) => HS.saltLine(t, { pour: 1, feet: 0.7, toes: 1, black: 0 }).svg,
+  (t) => HS.van(t, { cam: "window", enter: 0.8, press: 0.25, phase: 0.6 }).svg,
+  (t) => HS.hedge(t, { camName: "hat", glide: 0.9, leafPush: 1 }).svg,
+  (t) => HS.kentaClose(t, { breath: 1, eyes: 1, hand: 0.35, shadow: 0.55 }).svg,
 ];
 export function draw(t) { HS.resetIds(); return svg(shots[Math.min(shots.length - 1, Math.floor(t))](t)); }
