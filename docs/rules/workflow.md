@@ -370,6 +370,8 @@ has passed it. The order:
    burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir>`, on test) shows the
    frames before, at and after each time, and its index.md is the tick list. A logic fix that
    would change the story Jonny approved goes to him as a question with a default instead.
+   Before the Sol pack, run `node tools/svg2d/motioncheck.mjs <draft.mp4> --board <board>` on each svg2d draft (10 s: snaps
+   and frozen holds measured on the pixels; Hachishakusama, 30 Nov, "badly animated"): fix its SNAP/DEAD_HOLD warnings or note why they are intended.
 5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
    it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
    should be enough for future videos. i feel the 3rd round is often too much and fixes glitches or bugs i dont even

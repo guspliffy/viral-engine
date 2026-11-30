@@ -5040,6 +5040,390 @@
     "kitchen"
    ]
   },
+  "ai/bus-fan": {
+   "family": "unsorted",
+   "says": "a small electric fan whirring (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-fan/bus-fan-01.wav",
+    "ai/bus-fan/bus-fan-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fan",
+    "motor",
+    "hum"
+   ]
+  },
+  "ai/bus-fanstop": {
+   "family": "unsorted",
+   "says": "a small fan winding down and stopping (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-fanstop/bus-fanstop-01.wav",
+    "ai/bus-fanstop/bus-fanstop-02.wav",
+    "ai/bus-fanstop/bus-fanstop-03.wav",
+    "ai/bus-fanstop/bus-fanstop-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fan",
+    "stop",
+    "motor"
+   ]
+  },
+  "ai/bus-heart": {
+   "family": "unsorted",
+   "says": "a slow muffled heartbeat (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-heart/bus-heart-01.wav",
+    "ai/bus-heart/bus-heart-02.wav",
+    "ai/bus-heart/bus-heart-03.wav",
+    "ai/bus-heart/bus-heart-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "heartbeat",
+    "body"
+   ]
+  },
+  "ai/bus-lid": {
+   "family": "unsorted",
+   "says": "a heavy steel hatch slamming shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-lid/bus-lid-01.wav",
+    "ai/bus-lid/bus-lid-02.wav",
+    "ai/bus-lid/bus-lid-03.wav",
+    "ai/bus-lid/bus-lid-04.wav",
+    "ai/bus-lid/bus-lid-05.wav",
+    "ai/bus-lid/bus-lid-06.wav",
+    "ai/bus-lid/bus-lid-07.wav",
+    "ai/bus-lid/bus-lid-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "hatch",
+    "slam"
+   ]
+  },
+  "ai/bus-thud": {
+   "family": "unsorted",
+   "says": "a heavy thud on a metal roof from below (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-thud/bus-thud-01.wav",
+    "ai/bus-thud/bus-thud-02.wav",
+    "ai/bus-thud/bus-thud-03.wav",
+    "ai/bus-thud/bus-thud-04.wav",
+    "ai/bus-thud/bus-thud-05.wav",
+    "ai/bus-thud/bus-thud-06.wav",
+    "ai/bus-thud/bus-thud-07.wav",
+    "ai/bus-thud/bus-thud-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "metal",
+    "heavy"
+   ]
+  },
+  "ai/bus-creak": {
+   "family": "unsorted",
+   "says": "a metal roof groaning and a wooden post cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-creak/bus-creak-01.wav",
+    "ai/bus-creak/bus-creak-02.wav",
+    "ai/bus-creak/bus-creak-03.wav",
+    "ai/bus-creak/bus-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "metal",
+    "wood",
+    "crack"
+   ]
+  },
+  "ai/bus-dust": {
+   "family": "unsorted",
+   "says": "fine dirt trickling down through a crack (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-dust/bus-dust-01.wav",
+    "ai/bus-dust/bus-dust-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dust",
+    "dirt",
+    "trickle"
+   ]
+  },
+  "ai/bus-crash": {
+   "family": "unsorted",
+   "says": "heavy objects crashing down into a metal box (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-crash/bus-crash-01.wav",
+    "ai/bus-crash/bus-crash-02.wav",
+    "ai/bus-crash/bus-crash-03.wav",
+    "ai/bus-crash/bus-crash-04.wav",
+    "ai/bus-crash/bus-crash-05.wav",
+    "ai/bus-crash/bus-crash-06.wav",
+    "ai/bus-crash/bus-crash-07.wav",
+    "ai/bus-crash/bus-crash-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crash",
+    "metal",
+    "bang"
+   ]
+  },
+  "ai/bus-dig": {
+   "family": "unsorted",
+   "says": "hands digging through loose dirt (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-dig/bus-dig-01.wav",
+    "ai/bus-dig/bus-dig-02.wav",
+    "ai/bus-dig/bus-dig-03.wav",
+    "ai/bus-dig/bus-dig-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dig",
+    "dirt",
+    "hands"
+   ]
+  },
+  "ai/bus-bus": {
+   "family": "unsorted",
+   "says": "inside an old school bus driving with windows open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-bus/bus-bus-01.wav",
+    "ai/bus-bus/bus-bus-02.wav",
+    "ai/bus-bus/bus-bus-03.wav",
+    "ai/bus-bus/bus-bus-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bus",
+    "engine",
+    "road"
+   ]
+  },
+  "ai/bus-van": {
+   "family": "unsorted",
+   "says": "the muffled rumble inside a closed van (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-van/bus-van-01.wav",
+    "ai/bus-van/bus-van-02.wav",
+    "ai/bus-van/bus-van-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "road"
+   ]
+  },
+  "ai/bus-night": {
+   "family": "unsorted",
+   "says": "crickets in a quiet quarry at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-night/bus-night-01.wav",
+    "ai/bus-night/bus-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets"
+   ]
+  },
+  "ai/bus-wood": {
+   "family": "unsorted",
+   "says": "a fist hitting a wooden board overhead (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-wood/bus-wood-01.wav",
+    "ai/bus-wood/bus-wood-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "knock",
+    "box"
+   ]
+  },
+  "ai/bus-brake": {
+   "family": "unsorted",
+   "says": "a bus braking hard (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-brake/bus-brake-01.wav",
+    "ai/bus-brake/bus-brake-02.wav",
+    "ai/bus-brake/bus-brake-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brake",
+    "bus"
+   ]
+  },
+  "ai/bus-breath": {
+   "family": "unsorted",
+   "says": "many people breathing quietly in the dark (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-breath/bus-breath-01.wav",
+    "ai/bus-breath/bus-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "people"
+   ]
+  },
+  "ai-package/cardboard-rustle": {
+   "family": "handling",
+   "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/cardboard-rustle/cardboard-rustle-01.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-02.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-03.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "cardboard",
+    "box",
+    "rustle",
+    "grab"
+   ]
+  },
+  "ai-package/box-set-down": {
+   "family": "handling",
+   "says": "a small cardboard box set down: a soft hollow thud (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/box-set-down/box-set-down-01.wav",
+    "ai-package/box-set-down/box-set-down-02.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "cardboard",
+    "box",
+    "put-down",
+    "thud"
+   ]
+  },
+  "ai-package/flat-exhale": {
+   "family": "body",
+   "says": "a flat, deflated exhale (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/flat-exhale/flat-exhale-01.wav",
+    "ai-package/flat-exhale/flat-exhale-02.wav",
+    "ai-package/flat-exhale/flat-exhale-03.wav",
+    "ai-package/flat-exhale/flat-exhale-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "breath",
+    "exhale",
+    "sigh"
+   ]
+  },
+  "oga/fart-viking": {
+   "family": "body",
+   "says": "a short low fart, a few flutters (recorded by mouth, 2 semitones down)",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-viking.ogg"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fart",
+    "short",
+    "low"
+   ]
+  },
+  "oga/fart-viking-2": {
+   "family": "body",
+   "says": "a short low fart, two pulses (3 semitones down)",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-viking-2.ogg"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fart",
+    "short",
+    "low"
+   ]
+  },
+  "oga/fart-wizard": {
+   "family": "body",
+   "says": "a squeaky fart, eight quick flutters",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-wizard.ogg"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "fart",
+    "squeaky"
+   ]
+  },
+  "oga/fart-astronaut": {
+   "family": "body",
+   "says": "a higher fart muffled as if inside a suit",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-astronaut.ogg"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "fart",
+    "high",
+    "muffled"
+   ]
+  },
+  "wing-flap": {
+   "family": "cartoon",
+   "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
+   "source": "ai",
+   "files": [
+    "ai/wing-flap/wing-flap-05.wav",
+    "ai/wing-flap/wing-flap-06.wav",
+    "ai/wing-flap/wing-flap-07.wav",
+    "ai/wing-flap/wing-flap-08.wav",
+    "ai/wing-flap/wing-flap-01.wav"
+   ],
+   "gain": 0.3,
+   "anchor": "hit"
+  },
+  "knock-hit": {
+   "family": "door",
+   "says": "one knuckle knock on solid wood (AI)",
+   "source": "ai",
+   "files": [
+    "ai/knock/knock-04.wav",
+    "ai/knock/knock-05.wav",
+    "ai/knock/knock-06.wav"
+   ],
+   "gain": 0.45,
+   "anchor": "hit"
+  },
   "ai/hs-cicadas-day": {
    "family": "unsorted",
    "says": "a loud summer day cicada chorus (soundgen label, not yet measured)",
@@ -5240,138 +5624,6 @@
     "biwa",
     "scrape"
    ]
-  },
-  "ai-package/cardboard-rustle": {
-   "family": "handling",
-   "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/cardboard-rustle/cardboard-rustle-01.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-02.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-03.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-04.wav"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "cardboard",
-    "box",
-    "rustle",
-    "grab"
-   ]
-  },
-  "ai-package/box-set-down": {
-   "family": "handling",
-   "says": "a small cardboard box set down: a soft hollow thud (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/box-set-down/box-set-down-01.wav",
-    "ai-package/box-set-down/box-set-down-02.wav"
-   ],
-   "gain": 0.55,
-   "tags": [
-    "cardboard",
-    "box",
-    "put-down",
-    "thud"
-   ]
-  },
-  "ai-package/flat-exhale": {
-   "family": "body",
-   "says": "a flat, deflated exhale (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/flat-exhale/flat-exhale-01.wav",
-    "ai-package/flat-exhale/flat-exhale-02.wav",
-    "ai-package/flat-exhale/flat-exhale-03.wav",
-    "ai-package/flat-exhale/flat-exhale-04.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "breath",
-    "exhale",
-    "sigh"
-   ]
-  },
-  "oga/fart-viking": {
-   "family": "body",
-   "says": "a short low fart, a few flutters (recorded by mouth, 2 semitones down)",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-viking.ogg"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "fart",
-    "short",
-    "low"
-   ]
-  },
-  "oga/fart-viking-2": {
-   "family": "body",
-   "says": "a short low fart, two pulses (3 semitones down)",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-viking-2.ogg"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "fart",
-    "short",
-    "low"
-   ]
-  },
-  "oga/fart-wizard": {
-   "family": "body",
-   "says": "a squeaky fart, eight quick flutters",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-wizard.ogg"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "fart",
-    "squeaky"
-   ]
-  },
-  "oga/fart-astronaut": {
-   "family": "body",
-   "says": "a higher fart muffled as if inside a suit",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-astronaut.ogg"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "fart",
-    "high",
-    "muffled"
-   ]
-  },
-  "wing-flap": {
-   "family": "cartoon",
-   "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
-   "source": "ai",
-   "files": [
-    "ai/wing-flap/wing-flap-05.wav",
-    "ai/wing-flap/wing-flap-06.wav",
-    "ai/wing-flap/wing-flap-07.wav",
-    "ai/wing-flap/wing-flap-08.wav",
-    "ai/wing-flap/wing-flap-01.wav"
-   ],
-   "gain": 0.3,
-   "anchor": "hit"
-  },
-  "knock-hit": {
-   "family": "door",
-   "says": "one knuckle knock on solid wood (AI)",
-   "source": "ai",
-   "files": [
-    "ai/knock/knock-04.wav",
-    "ai/knock/knock-05.wav",
-    "ai/knock/knock-06.wav"
-   ],
-   "gain": 0.45,
-   "anchor": "hit"
   }
  }
 }

@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -11055,6 +11055,1158 @@
      "clap": -0.085,
      "snrDb": 62.3,
      "loudnessLUFS": -23.4
+    }
+   ]
+  },
+  {
+   "id": "bus-fan",
+   "kind": "sfx",
+   "files": [
+    "bus-fan/bus-fan-01.wav",
+    "bus-fan/bus-fan-02.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "fan",
+    "motor",
+    "hum"
+   ],
+   "durationSec": 6.464,
+   "prompt": [
+    "a small battery powered electric fan whirring steadily inside a metal box, close, realistic, no music",
+    "a little cheap desk fan motor humming and ticking in a small enclosed metal room, realistic, no music"
+   ],
+   "seed": [
+    9803,
+    9803
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-fan/bus-fan-01.wav",
+     "take": "p0-s9803",
+     "prompt": "a small battery powered electric fan whirring steadily inside a metal box, close, realistic, no music",
+     "seed": 9803,
+     "startSec": 2.04,
+     "durationSec": 7.828,
+     "clap": -0.021,
+     "snrDb": 23.5,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "bus-fan/bus-fan-02.wav",
+     "take": "p1-s9803",
+     "prompt": "a little cheap desk fan motor humming and ticking in a small enclosed metal room, realistic, no music",
+     "seed": 9803,
+     "startSec": 3.228,
+     "durationSec": 5.1,
+     "clap": -0.1,
+     "snrDb": 18.7,
+     "loudnessLUFS": -15.4
+    }
+   ]
+  },
+  {
+   "id": "bus-fanstop",
+   "kind": "sfx",
+   "files": [
+    "bus-fanstop/bus-fanstop-01.wav",
+    "bus-fanstop/bus-fanstop-02.wav",
+    "bus-fanstop/bus-fanstop-03.wav",
+    "bus-fanstop/bus-fanstop-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fan",
+    "stop",
+    "motor"
+   ],
+   "durationSec": 6.0,
+   "prompt": [
+    "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+    "a cheap fan motor stuttering, losing power and spinning to a stop, realistic, no music"
+   ],
+   "seed": [
+    9813,
+    9812,
+    9811,
+    9811
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-fanstop/bus-fanstop-01.wav",
+     "take": "p0-s9813",
+     "prompt": "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+     "seed": 9813,
+     "startSec": 0.459,
+     "durationSec": 6.0,
+     "clap": 0.091,
+     "snrDb": 35.3,
+     "loudnessLUFS": -8.9
+    },
+    {
+     "file": "bus-fanstop/bus-fanstop-02.wav",
+     "take": "p0-s9812",
+     "prompt": "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+     "seed": 9812,
+     "startSec": 0.464,
+     "durationSec": 6.0,
+     "clap": 0.059,
+     "snrDb": 42.2,
+     "loudnessLUFS": -11.5
+    },
+    {
+     "file": "bus-fanstop/bus-fanstop-03.wav",
+     "take": "p0-s9811",
+     "prompt": "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+     "seed": 9811,
+     "startSec": 0.163,
+     "durationSec": 6.0,
+     "clap": 0.053,
+     "snrDb": 44.6,
+     "loudnessLUFS": -8.8
+    },
+    {
+     "file": "bus-fanstop/bus-fanstop-04.wav",
+     "take": "p1-s9811",
+     "prompt": "a cheap fan motor stuttering, losing power and spinning to a stop, realistic, no music",
+     "seed": 9811,
+     "startSec": 0.421,
+     "durationSec": 6.0,
+     "clap": 0.006,
+     "snrDb": 24.2,
+     "loudnessLUFS": -13.8
+    }
+   ]
+  },
+  {
+   "id": "bus-heart",
+   "kind": "sfx",
+   "files": [
+    "bus-heart/bus-heart-01.wav",
+    "bus-heart/bus-heart-02.wav",
+    "bus-heart/bus-heart-03.wav",
+    "bus-heart/bus-heart-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "heartbeat",
+    "body"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+    "a slow muffled heartbeat thumping in silence, low, cinematic, realistic, no music"
+   ],
+   "seed": [
+    9822,
+    9821,
+    9823,
+    9823
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-heart/bus-heart-01.wav",
+     "take": "p0-s9822",
+     "prompt": "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+     "seed": 9822,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.002,
+     "snrDb": 0.0,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "bus-heart/bus-heart-02.wav",
+     "take": "p0-s9821",
+     "prompt": "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+     "seed": 9821,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.0,
+     "snrDb": 0.0,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "bus-heart/bus-heart-03.wav",
+     "take": "p0-s9823",
+     "prompt": "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+     "seed": 9823,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.002,
+     "snrDb": 0.0,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "bus-heart/bus-heart-04.wav",
+     "take": "p1-s9823",
+     "prompt": "a slow muffled heartbeat thumping in silence, low, cinematic, realistic, no music",
+     "seed": 9823,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.005,
+     "snrDb": 0.0,
+     "loudnessLUFS": -22.9
+    }
+   ]
+  },
+  {
+   "id": "bus-lid",
+   "kind": "sfx",
+   "files": [
+    "bus-lid/bus-lid-01.wav",
+    "bus-lid/bus-lid-02.wav",
+    "bus-lid/bus-lid-03.wav",
+    "bus-lid/bus-lid-04.wav",
+    "bus-lid/bus-lid-05.wav",
+    "bus-lid/bus-lid-06.wav",
+    "bus-lid/bus-lid-07.wav",
+    "bus-lid/bus-lid-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "hatch",
+    "slam"
+   ],
+   "durationSec": 1.925,
+   "prompt": [
+    "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+    "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music"
+   ],
+   "seed": [
+    9831,
+    9833,
+    9832,
+    9831,
+    9831,
+    9833,
+    9832,
+    9832
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-lid/bus-lid-01.wav",
+     "take": "p0-s9831",
+     "prompt": "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+     "seed": 9831,
+     "startSec": 5.849,
+     "durationSec": 0.637,
+     "clap": -0.08,
+     "snrDb": 69.1,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "bus-lid/bus-lid-02.wav",
+     "take": "p0-s9833",
+     "prompt": "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+     "seed": 9833,
+     "startSec": 2.94,
+     "durationSec": 2.0,
+     "clap": -0.087,
+     "snrDb": 40.8,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "bus-lid/bus-lid-03.wav",
+     "take": "p0-s9832",
+     "prompt": "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+     "seed": 9832,
+     "startSec": 5.99,
+     "durationSec": 0.996,
+     "clap": -0.11,
+     "snrDb": 68.1,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "bus-lid/bus-lid-04.wav",
+     "take": "p1-s9831",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9831,
+     "startSec": 4.116,
+     "durationSec": 2.0,
+     "clap": -0.112,
+     "snrDb": 61.7,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "bus-lid/bus-lid-05.wav",
+     "take": "p1-s9831",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9831,
+     "startSec": 0.821,
+     "durationSec": 1.849,
+     "clap": -0.116,
+     "snrDb": 47.4,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "bus-lid/bus-lid-06.wav",
+     "take": "p1-s9833",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9833,
+     "startSec": 0.134,
+     "durationSec": 2.0,
+     "clap": -0.127,
+     "snrDb": 53.6,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "bus-lid/bus-lid-07.wav",
+     "take": "p1-s9832",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9832,
+     "startSec": 4.139,
+     "durationSec": 2.0,
+     "clap": -0.128,
+     "snrDb": 72.4,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "bus-lid/bus-lid-08.wav",
+     "take": "p1-s9832",
+     "prompt": "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music",
+     "seed": 9832,
+     "startSec": 0.656,
+     "durationSec": 1.625,
+     "clap": -0.129,
+     "snrDb": 56.4,
+     "loudnessLUFS": -20.0
+    }
+   ]
+  },
+  {
+   "id": "bus-thud",
+   "kind": "sfx",
+   "files": [
+    "bus-thud/bus-thud-01.wav",
+    "bus-thud/bus-thud-02.wav",
+    "bus-thud/bus-thud-03.wav",
+    "bus-thud/bus-thud-04.wav",
+    "bus-thud/bus-thud-05.wav",
+    "bus-thud/bus-thud-06.wav",
+    "bus-thud/bus-thud-07.wav",
+    "bus-thud/bus-thud-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "metal",
+    "heavy"
+   ],
+   "durationSec": 0.95,
+   "prompt": [
+    "a very heavy object dropped onto a steel roof heard from inside, deep dull thud, realistic, no music",
+    "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music"
+   ],
+   "seed": [
+    9841,
+    9842,
+    9843,
+    9841,
+    9842,
+    9842,
+    9841,
+    9843
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-thud/bus-thud-01.wav",
+     "take": "p1-s9841",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9841,
+     "startSec": 4.049,
+     "durationSec": 0.949,
+     "clap": 0.121,
+     "snrDb": 73.6,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "bus-thud/bus-thud-02.wav",
+     "take": "p1-s9842",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9842,
+     "startSec": 2.072,
+     "durationSec": 0.926,
+     "clap": 0.117,
+     "snrDb": 56.8,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "bus-thud/bus-thud-03.wav",
+     "take": "p1-s9843",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9843,
+     "startSec": 6.057,
+     "durationSec": 1.048,
+     "clap": 0.113,
+     "snrDb": 60.5,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "bus-thud/bus-thud-04.wav",
+     "take": "p1-s9841",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9841,
+     "startSec": 8.124,
+     "durationSec": 0.87,
+     "clap": 0.101,
+     "snrDb": 74.6,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "bus-thud/bus-thud-05.wav",
+     "take": "p1-s9842",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9842,
+     "startSec": 8.42,
+     "durationSec": 0.976,
+     "clap": 0.1,
+     "snrDb": 55.5,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "bus-thud/bus-thud-06.wav",
+     "take": "p1-s9842",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9842,
+     "startSec": 5.978,
+     "durationSec": 0.95,
+     "clap": 0.086,
+     "snrDb": 56.0,
+     "loudnessLUFS": -24.4
+    },
+    {
+     "file": "bus-thud/bus-thud-07.wav",
+     "take": "p1-s9841",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9841,
+     "startSec": 3.135,
+     "durationSec": 0.914,
+     "clap": 0.075,
+     "snrDb": 74.6,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "bus-thud/bus-thud-08.wav",
+     "take": "p1-s9843",
+     "prompt": "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music",
+     "seed": 9843,
+     "startSec": 8.044,
+     "durationSec": 1.084,
+     "clap": 0.069,
+     "snrDb": 62.9,
+     "loudnessLUFS": -20.6
+    }
+   ]
+  },
+  {
+   "id": "bus-creak",
+   "kind": "sfx",
+   "files": [
+    "bus-creak/bus-creak-01.wav",
+    "bus-creak/bus-creak-02.wav",
+    "bus-creak/bus-creak-03.wav",
+    "bus-creak/bus-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "metal",
+    "wood",
+    "crack"
+   ],
+   "durationSec": 2.529,
+   "prompt": [
+    "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+    "a wooden support beam cracking and splitting under load, sharp wood crack then metal groan, realistic, no music"
+   ],
+   "seed": [
+    9862,
+    9861,
+    9863,
+    9861
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-creak/bus-creak-01.wav",
+     "take": "p0-s9862",
+     "prompt": "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+     "seed": 9862,
+     "startSec": 5.529,
+     "durationSec": 2.38,
+     "clap": 0.08,
+     "snrDb": 36.4,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "bus-creak/bus-creak-02.wav",
+     "take": "p0-s9861",
+     "prompt": "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+     "seed": 9861,
+     "startSec": 4.659,
+     "durationSec": 2.598,
+     "clap": 0.062,
+     "snrDb": 36.0,
+     "loudnessLUFS": -12.3
+    },
+    {
+     "file": "bus-creak/bus-creak-03.wav",
+     "take": "p0-s9863",
+     "prompt": "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+     "seed": 9863,
+     "startSec": 2.206,
+     "durationSec": 2.461,
+     "clap": 0.056,
+     "snrDb": 39.4,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "bus-creak/bus-creak-04.wav",
+     "take": "p1-s9861",
+     "prompt": "a wooden support beam cracking and splitting under load, sharp wood crack then metal groan, realistic, no music",
+     "seed": 9861,
+     "startSec": 1.893,
+     "durationSec": 5.084,
+     "clap": 0.034,
+     "snrDb": 64.4,
+     "loudnessLUFS": -22.7
+    }
+   ]
+  },
+  {
+   "id": "bus-dust",
+   "kind": "sfx",
+   "files": [
+    "bus-dust/bus-dust-01.wav",
+    "bus-dust/bus-dust-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dust",
+    "dirt",
+    "trickle"
+   ],
+   "durationSec": 4.215,
+   "prompt": [
+    "fine dirt and sand trickling down through a crack onto a metal floor, quiet, close, realistic, no music",
+    "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music"
+   ],
+   "seed": [
+    9871,
+    9873
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-dust/bus-dust-01.wav",
+     "take": "p1-s9871",
+     "prompt": "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music",
+     "seed": 9871,
+     "startSec": 0.766,
+     "durationSec": 5.355,
+     "clap": 0.166,
+     "snrDb": 21.7,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "bus-dust/bus-dust-02.wav",
+     "take": "p1-s9873",
+     "prompt": "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music",
+     "seed": 9873,
+     "startSec": 3.268,
+     "durationSec": 3.074,
+     "clap": 0.059,
+     "snrDb": 28.7,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "bus-crash",
+   "kind": "sfx",
+   "files": [
+    "bus-crash/bus-crash-01.wav",
+    "bus-crash/bus-crash-02.wav",
+    "bus-crash/bus-crash-03.wav",
+    "bus-crash/bus-crash-04.wav",
+    "bus-crash/bus-crash-05.wav",
+    "bus-crash/bus-crash-06.wav",
+    "bus-crash/bus-crash-07.wav",
+    "bus-crash/bus-crash-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crash",
+    "metal",
+    "bang"
+   ],
+   "durationSec": 1.507,
+   "prompt": [
+    "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+    "a heavy lid breaking free and big batteries smashing onto a metal floor, loud crash, realistic, no music"
+   ],
+   "seed": [
+    9881,
+    9883,
+    9882,
+    9882,
+    9883,
+    9882,
+    9881,
+    9883
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-crash/bus-crash-01.wav",
+     "take": "p0-s9881",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9881,
+     "startSec": 3.122,
+     "durationSec": 1.315,
+     "clap": 0.108,
+     "snrDb": 56.6,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "bus-crash/bus-crash-02.wav",
+     "take": "p0-s9883",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9883,
+     "startSec": 6.5,
+     "durationSec": 1.493,
+     "clap": 0.094,
+     "snrDb": 51.9,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "bus-crash/bus-crash-03.wav",
+     "take": "p0-s9882",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9882,
+     "startSec": 0.422,
+     "durationSec": 1.592,
+     "clap": 0.059,
+     "snrDb": 64.8,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "bus-crash/bus-crash-04.wav",
+     "take": "p0-s9882",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9882,
+     "startSec": 6.215,
+     "durationSec": 1.778,
+     "clap": 0.056,
+     "snrDb": 60.4,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "bus-crash/bus-crash-05.wav",
+     "take": "p0-s9883",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9883,
+     "startSec": 2.868,
+     "durationSec": 1.521,
+     "clap": 0.055,
+     "snrDb": 53.2,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "bus-crash/bus-crash-06.wav",
+     "take": "p0-s9882",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9882,
+     "startSec": 3.028,
+     "durationSec": 1.23,
+     "clap": 0.032,
+     "snrDb": 63.3,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "bus-crash/bus-crash-07.wav",
+     "take": "p0-s9881",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9881,
+     "startSec": 5.359,
+     "durationSec": 1.763,
+     "clap": 0.026,
+     "snrDb": 55.3,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "bus-crash/bus-crash-08.wav",
+     "take": "p0-s9883",
+     "prompt": "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+     "seed": 9883,
+     "startSec": 5.097,
+     "durationSec": 0.998,
+     "clap": 0.02,
+     "snrDb": 39.2,
+     "loudnessLUFS": -19.5
+    }
+   ]
+  },
+  {
+   "id": "bus-dig",
+   "kind": "sfx",
+   "files": [
+    "bus-dig/bus-dig-01.wav",
+    "bus-dig/bus-dig-02.wav",
+    "bus-dig/bus-dig-03.wav",
+    "bus-dig/bus-dig-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dig",
+    "dirt",
+    "hands"
+   ],
+   "durationSec": 5.576,
+   "prompt": [
+    "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+    "scraping and pushing up through loose soil, dirt crumbling and pouring, close, realistic, no music"
+   ],
+   "seed": [
+    9891,
+    9893,
+    9892,
+    9892
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-dig/bus-dig-01.wav",
+     "take": "p0-s9891",
+     "prompt": "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+     "seed": 9891,
+     "startSec": 1.01,
+     "durationSec": 5.555,
+     "clap": -0.019,
+     "snrDb": 85.7,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "bus-dig/bus-dig-02.wav",
+     "take": "p0-s9893",
+     "prompt": "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+     "seed": 9893,
+     "startSec": 0.875,
+     "durationSec": 5.597,
+     "clap": -0.027,
+     "snrDb": 66.8,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "bus-dig/bus-dig-03.wav",
+     "take": "p1-s9892",
+     "prompt": "scraping and pushing up through loose soil, dirt crumbling and pouring, close, realistic, no music",
+     "seed": 9892,
+     "startSec": 1.602,
+     "durationSec": 6.496,
+     "clap": -0.032,
+     "snrDb": 83.8,
+     "loudnessLUFS": -31.0
+    },
+    {
+     "file": "bus-dig/bus-dig-04.wav",
+     "take": "p0-s9892",
+     "prompt": "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+     "seed": 9892,
+     "startSec": 3.493,
+     "durationSec": 4.419,
+     "clap": -0.036,
+     "snrDb": 104.9,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "bus-bus",
+   "kind": "sfx",
+   "files": [
+    "bus-bus/bus-bus-01.wav",
+    "bus-bus/bus-bus-02.wav",
+    "bus-bus/bus-bus-03.wav",
+    "bus-bus/bus-bus-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bus",
+    "engine",
+    "road"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+    "an old school bus engine and road noise from inside, windows down, summer, realistic, no music"
+   ],
+   "seed": [
+    9911,
+    9913,
+    9912,
+    9913
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-bus/bus-bus-01.wav",
+     "take": "p1-s9911",
+     "prompt": "an old school bus engine and road noise from inside, windows down, summer, realistic, no music",
+     "seed": 9911,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.004,
+     "snrDb": 0.0,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "bus-bus/bus-bus-02.wav",
+     "take": "p1-s9913",
+     "prompt": "an old school bus engine and road noise from inside, windows down, summer, realistic, no music",
+     "seed": 9913,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.071,
+     "snrDb": 0.0,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "bus-bus/bus-bus-03.wav",
+     "take": "p0-s9912",
+     "prompt": "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+     "seed": 9912,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.072,
+     "snrDb": 0.0,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "bus-bus/bus-bus-04.wav",
+     "take": "p0-s9913",
+     "prompt": "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+     "seed": 9913,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.075,
+     "snrDb": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bus-van",
+   "kind": "sfx",
+   "files": [
+    "bus-van/bus-van-01.wav",
+    "bus-van/bus-van-02.wav",
+    "bus-van/bus-van-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "road"
+   ],
+   "durationSec": 8.934,
+   "prompt": [
+    "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+    "the steady rumble of a van on a highway heard from the back cargo area, realistic, no music"
+   ],
+   "seed": [
+    9923,
+    9921,
+    9922
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-van/bus-van-01.wav",
+     "take": "p0-s9923",
+     "prompt": "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+     "seed": 9923,
+     "startSec": 0.034,
+     "durationSec": 8.949,
+     "clap": 0.03,
+     "snrDb": 59.2,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "bus-van/bus-van-02.wav",
+     "take": "p0-s9921",
+     "prompt": "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+     "seed": 9921,
+     "startSec": 0.0,
+     "durationSec": 8.934,
+     "clap": 0.029,
+     "snrDb": 44.2,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "bus-van/bus-van-03.wav",
+     "take": "p0-s9922",
+     "prompt": "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+     "seed": 9922,
+     "startSec": 0.081,
+     "durationSec": 8.934,
+     "clap": -0.008,
+     "snrDb": 42.5,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "bus-night",
+   "kind": "sfx",
+   "files": [
+    "bus-night/bus-night-01.wav",
+    "bus-night/bus-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets"
+   ],
+   "durationSec": 8.261,
+   "prompt": [
+    "a quiet gravel quarry at night in summer, crickets, far wind, nothing else, realistic, no music",
+    "night in a dry California field, crickets and a faint breeze, very still, realistic, no music"
+   ],
+   "seed": [
+    9932,
+    9931
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-night/bus-night-01.wav",
+     "take": "p1-s9932",
+     "prompt": "night in a dry California field, crickets and a faint breeze, very still, realistic, no music",
+     "seed": 9932,
+     "startSec": 0.015,
+     "durationSec": 9.006,
+     "clap": -0.011,
+     "snrDb": 35.8,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "bus-night/bus-night-02.wav",
+     "take": "p1-s9931",
+     "prompt": "night in a dry California field, crickets and a faint breeze, very still, realistic, no music",
+     "seed": 9931,
+     "startSec": 0.003,
+     "durationSec": 7.515,
+     "clap": -0.197,
+     "snrDb": 30.2,
+     "loudnessLUFS": -30.2
+    }
+   ]
+  },
+  {
+   "id": "bus-wood",
+   "kind": "sfx",
+   "files": [
+    "bus-wood/bus-wood-01.wav",
+    "bus-wood/bus-wood-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "knock",
+    "box"
+   ],
+   "durationSec": 0.463,
+   "prompt": [
+    "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+    "pounding on a wooden board overhead, splintering a little, close, realistic, no music"
+   ],
+   "seed": [
+    9973,
+    9973
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-wood/bus-wood-01.wav",
+     "take": "p0-s9973",
+     "prompt": "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+     "seed": 9973,
+     "startSec": 7.37,
+     "durationSec": 0.463,
+     "clap": 0.024,
+     "snrDb": 66.3,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "bus-wood/bus-wood-02.wav",
+     "take": "p0-s9973",
+     "prompt": "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+     "seed": 9973,
+     "startSec": 8.514,
+     "durationSec": 0.463,
+     "clap": 0.005,
+     "snrDb": 65.9,
+     "loudnessLUFS": -20.1
+    }
+   ]
+  },
+  {
+   "id": "bus-brake",
+   "kind": "sfx",
+   "files": [
+    "bus-brake/bus-brake-01.wav",
+    "bus-brake/bus-brake-02.wav",
+    "bus-brake/bus-brake-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brake",
+    "bus"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "an old school bus braking hard on a dusty road, squealing air brakes and tires, realistic, no music",
+    "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music"
+   ],
+   "seed": [
+    9981,
+    9982,
+    9983
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-brake/bus-brake-01.wav",
+     "take": "p1-s9981",
+     "prompt": "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music",
+     "seed": 9981,
+     "startSec": 0.837,
+     "durationSec": 4.0,
+     "clap": 0.089,
+     "snrDb": 45.8,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "bus-brake/bus-brake-02.wav",
+     "take": "p1-s9982",
+     "prompt": "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music",
+     "seed": 9982,
+     "startSec": 1.309,
+     "durationSec": 4.0,
+     "clap": 0.09,
+     "snrDb": 29.8,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "bus-brake/bus-brake-03.wav",
+     "take": "p1-s9983",
+     "prompt": "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music",
+     "seed": 9983,
+     "startSec": 4.403,
+     "durationSec": 3.947,
+     "clap": -0.014,
+     "snrDb": 26.3,
+     "loudnessLUFS": -15.3
+    }
+   ]
+  },
+  {
+   "id": "bus-breath",
+   "kind": "sfx",
+   "files": [
+    "bus-breath/bus-breath-01.wav",
+    "bus-breath/bus-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "people"
+   ],
+   "durationSec": 8.677,
+   "prompt": [
+    "many people breathing slowly in a small dark enclosed space, quiet, close, realistic, no music",
+    "children breathing softly while resting in the dark, a few sniffles, very quiet, realistic, no music"
+   ],
+   "seed": [
+    9992,
+    9992
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bus-breath/bus-breath-01.wav",
+     "take": "p0-s9992",
+     "prompt": "many people breathing slowly in a small dark enclosed space, quiet, close, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.732,
+     "durationSec": 8.704,
+     "clap": 0.172,
+     "snrDb": 44.2,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "bus-breath/bus-breath-02.wav",
+     "take": "p1-s9992",
+     "prompt": "children breathing softly while resting in the dark, a few sniffles, very quiet, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.427,
+     "durationSec": 8.649,
+     "clap": 0.029,
+     "snrDb": 48.8,
+     "loudnessLUFS": -13.6
     }
    ]
   },
