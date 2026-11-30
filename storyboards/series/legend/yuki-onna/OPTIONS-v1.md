@@ -15,6 +15,9 @@ Topic check (tools/topic-check.py): UNCLEAR. 1 hop pattern (body: breath / she n
 - O1 * "In Japan, they call her Yuki-onna. On snowy nights, she comes inside... and breathes on you while you sleep."
 - O2 "In Japan, they call her Yuki-onna. She'll let you live... if you never tell anyone you saw her."
 - O3 "In Japan, they call her Yuki-onna. One breath from her... and you never wake up."
+- O4 "They call her Yuki-onna, the snow woman. On snowy nights, she comes inside... and breathes on you while you sleep."
+- O5 "Yuki-onna only comes on snowy nights. She kneels over you while you sleep... and breathes."
+- O6 (new star, Jonny 21:20 asked why all start "In Japan") "If you ever wake up freezing on a snowy night... Yuki-onna is already inside." Country moves to the anchor: "In old Japan, she let only one man live. On one condition."
 Then the anchor line at ~5-6 s (on trial): "She let only one man live. On one condition."
 
 Own check of O1 before you see it: name in the first 2 words after the place ✓, what she does to YOU tonight at home ✓ (data winner), no number ✓, no command about something you never do ✓, no rule explained (the condition is only teased, she says it herself in the story) ✓, 3 framings in the first 8 s ✓.
@@ -48,11 +51,11 @@ Opening, she is on screen in every shot:
 Middle, rewritten in the boredom pass below (each low beat sits between two higher ones):
 8. N: For years, Minokichi never told a soul. (chopping wood in sun; snow drops off a branch onto his neck, he spins round gasping, nobody there: micro-spike inside the calm)
 9. N: Then one winter evening, a girl stepped up beside him in the snow. Her name was O-Yuki... "snow". (open CLOSE on her face, the same face as the snow woman, then wide; he offers his umbrella; behind them only his footprints)
-10. N: They married and had ten children. (one quick montage: wedding, babies; she kisses the baby and a tiny frost flower forms on its cheek, he doesn't see it; in the cold yard every breath clouds except hers: hidden thing, lesson 6)
+10. N: They married and had ten children. (one quick montage: wedding, babies; she kisses the newborn youngest daughter and a tiny frost flower forms on its cheek, the baby doesn't cry, it smiles; he doesn't see it; in the cold yard every breath clouds except hers: hidden thing, lesson 6)
 11. N: Every woman in the village grew old. Except O-Yuki. (neighbours grey and bent around her, she unchanged; rehook ~35 s)
 
 Calm beat 2 (night, kids asleep in a row under one quilt, she sews by the paper lamp, rain of snow outside, a long felt pause):
-12. M: You know... you remind me of someone.
+12. M: You know... you remind me of someone. (the youngest, ~6, lies awake at the end of the futon row, watching them)
 13. O: (needle stops; she doesn't look up) Who?
 14. M: When I was eighteen, I saw a woman as white as you. In a hut, in the snow... (lamp flame turns blue, frost blooms on the lamp paper)
 
@@ -62,7 +65,7 @@ The turn, every shot shows her danger:
 17. Y: I told you what would happen. (frost climbs his chest; his breath turns white)
 18. N: Minokichi didn't run. He crawled to the children and pulled the quilt over them. (lesson 7: he acts)
 19. M: Take me. Just let them stay warm.
-20. Frost stops an inch from his lips. She looks at the sleeping faces. Y: ...For them. (she melts into white mist, out through the smoke hole; lamp flares warm)
+20. Frost stops an inch from his lips. She looks at the sleeping faces. Y: ...For them. (she melts into white mist, out through the smoke hole; on the way the mist brushes the youngest's face and her breath stops clouding; she is the only child looking up after it; lamp flares warm)
 21. N: She never came back. (Minokichi holding the children at dawn)
 22. N: But their youngest daughter is grown now. And on snowy nights... she visits. (the daughter in white, no footprints, no breath cloud, at your window) Cut.
 
@@ -94,3 +97,10 @@ Tension 1 (calm) to 5 (peak), per line of story v1 after the fixes:
 | 22 | the daughter at your window | 4 | no | ends on the image, cut |
 
 No two low beats in a row anymore (v1 had 8-9-10 in a row, about 15 s of calm).
+
+## E1 integrated (Jonny 21:20: "might be good but must be integrated properly")
+The daughter is planted three times so the last shot is a payoff, not a surprise:
+1. Line 10: O-Yuki's kiss leaves a frost flower on the newborn's cheek, and the baby smiles instead of crying.
+2. Line 12: the same girl, about 6, is the only child awake at the lamp and sees everything.
+3. Line 20: the mist brushes her face as her mother leaves, and from then on her breath stops clouding. She's the only one looking up after it.
+Then 22: grown, in white, no footprints, no breath cloud, at your window.
