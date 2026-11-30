@@ -219,6 +219,14 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   be 3x the door. Should lower Jonny's "hand/arm not attached" notes (2 on 29 Nov: Drude and La Llorona) to 0 in the
   next clip with hands. Proof: `node tools/svg2d/scenes/limbs-bench.mjs` draws `out/limbs-bench.png`, a 3x3 sheet
   (bottom edge, left edge, shoulder point x open, grip, point) plus 16 root x pose checks and the scale clamp: PASS.
+- svg2d attached necks (30 Nov, from Strigoi; waits for Jonny's word): Jonny flagged detached heads again on 30 Nov
+  ("some heads were again not attached to some bodies", Strigoi draft 4; "head detached" on the Drude 29 Nov). The
+  necks were drawn at fixed points while the heads rose, tilted or turned. `attachedNeck()` in
+  `tools/svg2d/lib/limbs.mjs` draws the neck from the collar point to the jaw of the head as it is drawn (position,
+  rotation, scale), so the neck follows any head move. Should lower Jonny's "head not attached" notes (2 in two days)
+  to 0 in the next svg2d clip. Proof: `node tools/svg2d/scenes/limbs-bench.mjs` adds 64 head x neck checks (rise, tilt
+  -40..40 deg, scale 0.8-1.4: the neck top stays inside the head, its foot on the collar): PASS. Same helper as
+  Strigoi's neckTo, which fixed all six head shots there (sit, pour, stand, grip, kneel, rise) in bursts.
 - svg2d precise scale (30 Nov, from SomeOnesCrime ep 4 the buried school bus; waits for Jonny's word): `n()` in
   `tools/svg2d/lib/oldcel.mjs` and `legend.mjs` rounds to 0.1, so `scale(${n(k)})` turns a slow push-in into 10 % jumps
   (bus draft 2: Sol r1 items 53-61, 9 of 62 were this one cause). New `ns()` (0.0001 steps) in both libs and
