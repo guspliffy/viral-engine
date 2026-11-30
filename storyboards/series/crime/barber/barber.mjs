@@ -71,7 +71,9 @@ const W0 = (id, re, k = 0) => () => wordT(id, re, k) - 0.05;   // a shot that op
 std("S01a", "L01", () => 0, undefined, { open: true });
 std("S01b", "L01", W0("L01", /^right$/), undefined, { open: true });
 std("S02", "L02", L0("L02"), undefined, { open: true });
+std("S02b", "L02", W0("L02", /^called$/), undefined, { open: true });   // new inside angle (opening max hold 2.5 s posted)
 std("S03", "L03", L0("L03"), undefined, { open: true });
+std("S03b", "L03", W0("L03", /^and$/), undefined, { open: true });   // the cut lock lifted into the moon shaft, wider
 std("S04a", "L04", L0("L04"), undefined, { open: true });
 std("S04b", "L04", W0("L04", /^he$/), undefined, { open: true });
 std("S05", "L05", L0("L05"), undefined, { open: true });
