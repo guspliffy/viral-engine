@@ -1365,7 +1365,7 @@ export function poleClose(t = 0, o = {}) {
   enter(); const sw = (o.swing ?? 1) * (0.1 * Math.sin(t * 1.5) + 0.03 * Math.sin(t * 3.7)); let s = "";
   ["#6f82b0", "#8898c0", "#a8b4d0", "#c8cade", "#ecd8cc", "#dfe4f2"].forEach((c, i) => { s += `<rect x="-400" y="${-900 + i * 520}" width="1900" height="521" fill="${c}"/>`; });
   s += shape(pp(-400, 1900, -100, 1700, 300, 1790, 700, 1660, 1100, 1760, 1500, 1680, 1500, 2700, -400, 2700), "#8a98bc", { seed: 77000, w: 2.2 }) + shape(pp(-400, 2060, 200, 1980, 800, 2040, 1500, 1960, 1500, 2700, -400, 2700), SC.snow, { seed: 77001, w: 2.4 });
-  s += g(bareTree(77002, "#4a4a6a", true), { x: 120, y: 2080, sx: 0.9 }) + g(bareTree(77003, "#5a5a78", true), { x: 980, y: 2040, sx: 0.6 }) + column(980, 1800, 1500, 40, t, 77004, { lean: -0.2, k: 2, op: 0.45 });
+  s += g(bareTree(77002, "#4a4a6a", true), { x: 120, y: 2080, sx: 0.9 }) + g(bareTree(77003, "#5a5a78", true), { x: 980, y: 2040, sx: 0.6 });   // director: the distant smoke column read as a trail of grey dots beside the pole, removed
   // wires that still run (to the next pole, far left)
   const wire = (P, w = 5) => ink(P, { w, col: "#18141c", taper: 0.01, wob: 0.5, seed: 77010 });
   s += wire(pp(330, -300, -100, -120, -400, -160)) + wire(pp(470, -300, 60, -80, -400, -100)) + wire(pp(740, -300, 1100, -150, 1500, -200));
