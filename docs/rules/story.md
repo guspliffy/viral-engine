@@ -257,6 +257,13 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **A video cut into short parts**: EVERY part opens on its own hook shot the long film does not have (14 Nov); a part
   that just continues the film loses viewers at the start.
 
+- **Opening type follows the data** (Jonny 30 Nov 22:37 Berlin, "lets follow the data"; read in
+  analytics/2026-11-30-tiktok-insta-ranking/): the top TikTok curves and Instagram plays open on a threat coming for
+  YOU at home tonight, big in frame 0 and on screen to ~8 s, WITH a command about your body or house (don't open,
+  don't look, don't answer, don't open your eyes). Command openings are allowed; the command must be about something
+  the viewer really does (a seed-sweeping command lost, Strigoi). "In <country>, they call him..." is one option among
+  others, not the default for every legend. Each outline offers both kinds and stars the stronger one.
+
 ## 3. Narrator, voices and text
 
 - **The narrator leads** (15 Nov): in narrated series a narrator line on nearly every scene; "without it the story
