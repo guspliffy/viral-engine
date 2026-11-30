@@ -11615,43 +11615,6 @@
    ]
   },
   {
-   "id": "cl-room",
-   "kind": "sfx",
-   "files": [
-    "cl-room/cl-room-01.wav"
-   ],
-   "gain": 0.3,
-   "tags": [
-    "room",
-    "tone"
-   ],
-   "durationSec": 5.938,
-   "prompt": [
-    "quiet empty house room tone at night, a very faint low hum, almost silence, realistic, no music",
-    "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
-   ],
-   "seed": [
-    10011
-   ],
-   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
-   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -13.8,
-   "replaces": null,
-   "takes": [
-    {
-     "file": "cl-room/cl-room-01.wav",
-     "take": "p1-s10011",
-     "prompt": "the near silence of an empty dark room, faint air, far distant hum, realistic, no music",
-     "seed": 10011,
-     "startSec": 0.239,
-     "durationSec": 5.938,
-     "clap": -0.216,
-     "snrDb": 41.2,
-     "loudnessLUFS": -13.8
-    }
-   ]
-  },
-  {
    "id": "cl-breath",
    "kind": "sfx",
    "files": [
@@ -11697,6 +11660,56 @@
      "clap": -0.102,
      "snrDb": 57.7,
      "loudnessLUFS": -13.3
+    }
+   ]
+  },
+  {
+   "id": "cl-room",
+   "kind": "sfx",
+   "files": [
+    "cl-room/cl-room-01.wav",
+    "cl-room/cl-room-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "room",
+    "tone"
+   ],
+   "durationSec": 6.454,
+   "prompt": [
+    "quiet empty house room tone at night, almost silence, realistic, no music",
+    "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
+   ],
+   "seed": [
+    10011,
+    10011
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cl-room/cl-room-01.wav",
+     "take": "p1-s10011",
+     "prompt": "the near silence of an empty dark room, faint air, far distant hum, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.239,
+     "durationSec": 5.938,
+     "clap": -0.216,
+     "snrDb": 41.2,
+     "loudnessLUFS": -13.8
+    },
+    {
+     "file": "cl-room/cl-room-02.wav",
+     "take": "p0-s10011",
+     "prompt": "quiet empty house room tone at night, almost silence, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.583,
+     "durationSec": 6.969,
+     "clap": -0.322,
+     "snrDb": 57.7,
+     "loudnessLUFS": -26.1
     }
    ]
   }
