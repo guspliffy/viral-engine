@@ -49,13 +49,30 @@ const POSES = {
     ["lays the flowers", { view: 0.7, lean: 22, t: 2.0, e: { look: [0.6, 0.8] }, arms: { L: { wr: [330, -980], pose: "hold", d: 40, bar: "#5a8a4a", bend: 1, front: true, prop: HELD.flowers(id_) }, R: { wr: [300, -1000], pose: "hold", d: 40, bar: "#5a8a4a", bend: 1 } } }],
   ],
 };
-const CHARS = Object.keys(POSES).flatMap((w) => [[`${NAMES[w]}: front, 3/4, side, back`, turnPanel(w)], ...POSES[w].map(([lab, o]) => [`${NAMES[w]}: ${lab}`, o.pose === "bow" ? posePanel(w, o, 0.95, 400) : posePanel(w, o)])]);
+// v5 (Fable people design): a face close-up row per person: six heads at 1.75x (turns + the expressions the shots use)
+const FACES = {
+  man: [[0, {}], [0.5, {}], [1, {}], [-0.5, {}], [0.35, {}, { back: true }], [0.2, {}, { head: { nod: 30 } }]],
+  grandma: [[0.15, { mouth: "soft" }], [-0.5, { mouth: "soft", look: [-0.5, 0] }], [-1, { mouth: "soft" }], [0.15, { wide: 0.8, worry: 1, brow: 0.4, mouth: "open", open: 0.5, look: [0, 0.2] }], [0.4, { mouth: "smile" }], [-1, { wide: 0.8, worry: 1, mouth: "open", open: 0.6 }]],
+  detA: [[0.1, { mouth: "line" }], [0.5, { mouth: "soft", look: [0.4, -0.3] }], [1, {}], [0.4, { knit: true, blink: 0.6, mouth: "frown" }], [-0.4, { brow: 0.6, mouth: "open", open: 0.4 }], [0.35, {}, { back: true }]],
+  detB: [[0.1, { mouth: "soft" }], [-0.5, { mouth: "soft", look: [-0.5, -0.2] }], [-1, {}], [0.3, { knit: true, mouth: "line" }], [-0.35, { mouth: "open", open: 0.5, look: [-0.7, -0.3] }], [0.35, {}, { back: true }]],
+  forensic: [[0.1, { mouth: "line" }], [0.5, { mouth: "line", look: [0.5, 0.5] }], [1, {}], [0.2, { knit: true, look: [0, 0.8], mouth: "line" }], [-0.4, { mouth: "soft", look: [-0.5, -0.6] }], [0.35, {}, { back: true }]],
+  officer: [[0.1, { mouth: "line" }], [0.5, { mouth: "line" }], [1, { blink: 1 }], [0.3, { blink: 1, mouth: "line" }], [-0.5, { mouth: "soft" }], [0.35, {}, { back: true }]],
+};
+function facePanel(who) { return () => { const G = geo(who), hk = 1.75; let s = paper(1920);
+  FACES[who].forEach(([v, e, x], i) => { const cx = 270 + (i % 2) * 540, top = 14 + Math.floor(i / 2) * 636, id = `fp${who}${i}`; s += `<clipPath id="${id}"><rect x="${cx - 262}" y="${top}" width="524" height="620" rx="18"/></clipPath><rect x="${cx - 262}" y="${top}" width="524" height="620" rx="18" fill="#efe8d8"/><g clip-path="url(#${id})">${at(() => figure(who, { still: true, view: v, e, ...(x || {}) }), cx, top + 300 + (G.H - G.hh * 0.5) * hk, hk)}</g>`; });
+  return s; }; }
+const CHARS = Object.keys(POSES).flatMap((w) => [[`${NAMES[w]}: front, 3/4, side, back`, turnPanel(w)], ...POSES[w].map(([lab, o]) => [`${NAMES[w]}: ${lab}`, o.pose === "bow" ? posePanel(w, o, 0.95, 400) : posePanel(w, o)]), [`${NAMES[w]}: face close-ups`, facePanel(w)]]);
+const V5 = [["S22", 0.5, 1.5], ["S23", 0.5, 1.5], ["S27", 0.5, 1.5], ["S29", 0.5, 1.5], ["S30", 0.5, 1.5], ["S33", 0.88, 2.2], ["S05b", 0.5, 1], ["S03", 0.5, 1.5]];
+export const SINGLE5 = V5.map(([id, u, t]) => [`${id}-full-v5`, () => SGL.shot(id, u, t)]);
+export const PHONE5 = V5.map(([id, u, t]) => [id, () => SGL.shot(id, u, t)]);
 export const SINGLE = [["S01b-full-v4", () => SGL.shot("S01b", 0.6, 1.5)], ["S12-full-v4", () => SGL.shot("S12", 0.2, 0.5)], ["S12-full-B-v4", () => SGL.shot("S12", 0.64, 1.6)], ["S22-full-v4", () => SGL.shot("S22", 0.5, 1.5)], ["S29-full-v4", () => SGL.shot("S29", 0.5, 1.5)], ["S33-full-v4", () => SGL.shot("S33", 0.88, 2.2)], ["S05b-full-v4", () => SGL.shot("S05b", 0.5, 1)]];
 export const DEV = (process.env.SG_DEV_T ? [] : []).concat((process.env.SG_DEV || "S02,S03,S04,S05,S11,S12,S14,S15,S16").split(",").map((x) => { const [main, ...fl] = x.split("!"), [id, tt] = main.split("@"), ov = fl.length ? Object.fromEntries(fl.map((f) => f === "noact" ? ["actors", []] : f === "noleg" ? ["legV2", null] : f === "noover" ? ["over", null] : [f, true])) : null; return [x, () => SGL.shot(id, tt != null ? Math.min(1, +tt / 2.5) : 0.5, tt != null ? +tt : 1.5, ov)]; }));
 export function PANELS_OF(part) {
   if (part === "dev") return DEV;
   if (part === "chars") return CHARS;
   if (part === "single") return SINGLE;
+  if (part === "single5") return SINGLE5;
+  if (part === "phone5") return PHONE5;
   if (part === "sets") return SETS;
   if (part === "props") return PROPS;
   if (part === "strip") return STRIP;
@@ -69,6 +86,7 @@ export function PANELS_OF(part) {
 import { mkCam } from "../../../../tools/svg2d/lib/oldcel3d.mjs";
 import { handShape } from "../../../../tools/svg2d/lib/crime-setagaya.mjs";
 const lbl = (x, y, w) => "";   // (labels live on the sheet margin only)
+CHARS.push(["the family photo: face close-ups (2.6x)", () => paper(1920) + `<clipPath id="fpfam"><rect x="20" y="300" width="1040" height="1320"/></clipPath><g clip-path="url(#fpfam)">` + at(() => SGL.familyPhoto(), 580, 1560, 2.6) + `</g>`]);
 CHARS.push(["the family photo (fridge): full, 50%, phone size", () => paper(1920) + at(() => SGL.familyPhoto(), 540, 760, 1.4) + at(() => SGL.familyPhoto(), 300, 1300, 0.55) + at(() => SGL.familyPhoto(), 760, 1240, 0.25) + at(() => SGL.familyPhoto(), 900, 1600, 0.12)]);
 CHARS.push(["THE MAN: hands (glove): grip, hold, fist, open; the cuff", () => paper(1920) + [["grip", 270, 600], ["hold", 810, 600], ["point", 270, 1300], ["open", 810, 1300]].map(([p, x, y]) => at(() => handShape(p, "#2a2a32", { glove: "#5a5e74", d: 60, bar: p === "hold" ? "#f6efe0" : null }), x, y, 1.4)).join("")]);
 CHARS.push(["the father: only legs + a hand on the rail (S12)", () => paper(1700) + at(() => figure("father", { only: "legs", view: 0.1, back: true, pose: "walk", walk: 0.3, t: 0.4 }), 540, 1700, 0.95) + at(() => handShape("hold", SG.skin, { d: 50, bar: SG.rail }), 820, 600, 1.6)]);

@@ -1,5 +1,5 @@
 // SomeOnesCrime: the Setagaya family murder (Tokyo, 30 Dec 2000). Set + prop + people design in the old hand-inked cel
-// look (OPUS DESIGN, design-guide trial, 1 Dec 2026; Fable 5.2 reviews the sheets before any shot is built).
+// look (Opus sets, props and light; people (heads, faces, hair) by Fable 5.2, v5, 1 Dec 2026).
 // Brief: storyboards/series/crime/setagaya/SHOTS.md + the story v2 table (shot S<nn> = line L<nn>).
 // Kit: ./oldcel.mjs (ink) + ./oldcel3d.mjs (pinhole 3D, cards) + ./limbs.mjs (attachedArm for arms from a frame edge,
 // attachedNeck for every neck) + a few home props of ./crime-closet.mjs (kettle, rice cooker, magnets, bottles, towel).
@@ -173,66 +173,137 @@ function limb(a, j, e, w0, w1, w2, col, seed, o = {}) {
 // the form shadow on a limb: a narrower soft tube offset to the shadow side (no ink line)
 function shadeTube(axis, w, col, side) { const a = axis[0], b = axis[axis.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ox = -dy / L * w * 0.3 * side, oy = dx / L * w * 0.3 * side;
   const off = axis.map((q) => [q[0] + ox * Math.sign(dy || 1), q[1] + oy * Math.sign(dy || 1)]); return `<g opacity="0.5" filter="url(#sgb4)">${tube(off, [w * 0.34, w * 0.3, w * 0.26], mix(col, "#1a1440", 0.45), { line: false })}</g>`; }
-// ------------------------------------------------ heads (local: origin = head centre, hh = half height, hw = half width)
-function headPts(hw, hh, y) {   // front -> 3/4 outline: the far cheek pulls in and the chin moves toward the turn
-  const s = y, a = abs(y), far = (v) => (s >= 0 ? v * (1 - 0.18 * a) : v), near = (v) => (s >= 0 ? v : v * (1 - 0.18 * a));
-  return pp(0, -hh, hw * 0.74, -hh * 0.88, far(hw * 1.0), -hh * 0.35, far(hw * 0.97), hh * 0.12, far(hw * 0.74) + hw * 0.1 * s, hh * 0.58, hw * 0.36 + hw * 0.22 * s, hh * 0.9, hw * 0.24 * s, hh * 1.0, -hw * 0.36 + hw * 0.22 * s, hh * 0.9, -near(hw * 0.74) + hw * 0.1 * s, hh * 0.58, -near(hw * 0.97), hh * 0.12, -near(hw * 1.0), -hh * 0.35, -hw * 0.74, -hh * 0.88);
+// ------------------------------------------------ heads v5 (FABLE PEOPLE DESIGN, 1 Dec 2026; Jonny: "the humans look weird,
+// especially the faces"). Local frame: origin = head centre, hh = half height, hw = half width, up = -y. One face kit
+// for everyone on screen (grandma, the detectives, the forensic officer, the memorial officers, the family in the
+// photo): a head outline with its own jaw and chin per person, dark almond eyes with a lash line and a lid (they read
+// at phone size as eyes, not dots), shaped brows, a small soft nose, muted lips, real hairlines with strands, ears,
+// and age marks for the older faces. Small features are drawn in head units (no fixed pixel widths), so a face is the
+// same drawing at 60 px and at 600 px. THE MAN keeps manHead (face never seen).
+const U = (hw, hh, a) => a.map(([x, y]) => [x * hw, y * hh]);
+function smF(p, closed = false, k = 7) {   // Catmull-Rom with a fixed subdivision (independent of the ink scale)
+  const N = p.length; if (N < 3) return p.slice(); const out = [], at = (i) => (closed ? p[((i % N) + N) % N] : p[clamp(i, 0, N - 1)]), segs = closed ? N : N - 1;
+  for (let i = 0; i < segs; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+    for (let j = 0; j < k; j++) { const t = j / k, t2 = t * t, t3 = t2 * t, f = (q) => 0.5 * (2 * b[q] + (-a[q] + c[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * t3); out.push([f(0), f(1)]); } }
+  if (!closed) out.push(p[N - 1].slice()); return out; }
+const n2 = (v) => Math.round(v * 100) / 100;
+const dOf = (p, closed) => "M" + smF(p, closed).map((q) => `${n2(q[0])},${n2(q[1])}`).join("L") + (closed ? "Z" : "");
+const opA = (op) => (op != null && op < 1 ? ` opacity="${n2(op)}"` : "");
+const blob = (p, col, op) => `<path d="${dOf(p, true)}" fill="${col}"${opA(op)}/>`;
+const lineV = (p, w, col, op) => `<path d="${dOf(p, false)}" fill="none" stroke="${col}" stroke-width="${n2(w)}" stroke-linecap="round" stroke-linejoin="round"${opA(op)}/>`;
+function strokeV(p, wf, col, op) {   // a tapered stroke as a filled shape: wf(u) = width at u (0..1)
+  const d = smF(p, false), N = d.length, A = [], B = [];
+  for (let i = 0; i < N; i++) { const a = d[Math.max(0, i - 1)], b = d[Math.min(N - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m; const w = wf(i / (N - 1)) / 2; A.push([d[i][0] - ty * w, d[i][1] + tx * w]); B.push([d[i][0] + ty * w, d[i][1] - tx * w]); }
+  return `<path d="M${A.concat(B.reverse()).map((q) => `${n2(q[0])},${n2(q[1])}`).join("L")}Z" fill="${col}"${opA(op)}/>`; }
+const bell = (w, lo = 0.4) => (u) => w * (lo + (1 - lo) * Math.sin(PI * clamp(u)));
+// who is who: jw / cw = jaw and chin half widths (share of hw), er / eh = eye half width / half height (of hw / hh),
+// lid = how far the upper lid hangs (0 open .. 0.5 hooded), up = outer corner lift, brow colour + weight, lipW, age 0-2
+export const FACE = {
+  grandma: { jw: 0.83, cw: 0.44, er: 0.225, eh: 0.1, lid: 0.3, up: 0.02, fold: 1, brow: "#8f8880", bw: 0.05, by: 0.215, arch: 0.05, lipW: 0.25, lip: "#a8645c", lips: 1, lipT: 0.1, age: 2, blush: 0.2, nose: 0.9, hair: { style: "perm", col: "#b3afb2", hi: "#e3e1e2", lo: "#85818a" } },
+  detA: { jw: 0.92, cw: 0.52, er: 0.205, eh: 0.082, lid: 0.32, up: 0.04, fold: 1, brow: "#4e4846", bw: 0.085, by: 0.19, arch: 0.02, lipW: 0.3, lip: "#8a4f48", lipT: 0.1, age: 1, blush: 0.08, nose: 1.15, glasses: 1, hair: { style: "thin", col: "#77747a", hi: "#c9c7ca", lo: "#4c4a52" } },
+  detB: { jw: 0.8, cw: 0.42, er: 0.215, eh: 0.092, lid: 0.2, up: 0.1, brow: "#1e1816", bw: 0.08, by: 0.19, arch: 0.025, lipW: 0.27, lip: "#8f524a", lipT: 0.1, age: 0, blush: 0.1, nose: 1, hair: { style: "short", col: "#1f1a1d", hi: "#5b525c", lo: "#0f0c0e" } },
+  forensic: { jw: 0.86, cw: 0.46, er: 0.225, eh: 0.1, lid: 0.12, up: 0.12, brow: "#1e1816", bw: 0.07, by: 0.2, arch: 0.06, lipW: 0.26, lip: "#96584e", lipT: 0.1, age: 0, blush: 0.14, nose: 0.9, cap: { col: "#2f4878", peak: 0 }, hair: { style: "short", col: "#1f1a1d", hi: "#5b525c", lo: "#0f0c0e" } },
+  officer: { jw: 0.88, cw: 0.48, er: 0.21, eh: 0.09, lid: 0.2, up: 0.1, brow: "#1e1816", bw: 0.08, by: 0.2, arch: 0.03, lipW: 0.28, lip: "#8f524a", lipT: 0.1, age: 0, blush: 0.1, nose: 1, cap: { col: "#1e2638", peak: 1 }, hair: { style: "short", col: "#1f1a1d", hi: "#5b525c", lo: "#0f0c0e" } },
+  father: { jw: 0.86, cw: 0.48, er: 0.22, eh: 0.1, lid: 0.2, up: 0.1, brow: "#1e1816", bw: 0.08, by: 0.21, arch: 0.06, lipW: 0.32, lip: "#96584e", lipT: 0.1, age: 0.5, blush: 0.16, nose: 1.05, glasses: 2, hair: { style: "short", col: "#231c1c", hi: "#62585c", lo: "#120e0e" } },
+  mother: { jw: 0.8, cw: 0.4, er: 0.235, eh: 0.115, lid: 0.14, up: 0.16, brow: "#3a2a24", bw: 0.05, by: 0.23, arch: 0.08, lipW: 0.28, lip: "#b85a58", lips: 1, lipT: 0.09, age: 0, blush: 0.26, nose: 0.8, hair: { style: "bob", col: "#33221e", hi: "#7a5a4c", lo: "#1c1210" } },
+  girl: { kid: 1, jw: 0.86, cw: 0.4, er: 0.25, eh: 0.14, lid: 0.08, up: 0.14, brow: "#2a1c18", bw: 0.045, by: 0.25, arch: 0.08, lipW: 0.3, lip: "#b85a58", lipT: 0.09, age: 0, blush: 0.3, nose: 0.6, hair: { style: "pigtails", col: "#2a1c18", hi: "#6e5046", lo: "#170f0d" } },
+  boy: { kid: 1, jw: 0.9, cw: 0.42, er: 0.25, eh: 0.14, lid: 0.08, up: 0.1, brow: "#221816", bw: 0.05, by: 0.25, arch: 0.06, lipW: 0.3, lip: "#b0605a", lipT: 0.09, age: 0, blush: 0.3, nose: 0.6, hair: { style: "bowl", col: "#221816", hi: "#62504a", lo: "#120c0b" } },
+};
+const faceOf = (who) => ({ ...(FACE[who] || FACE.detB), skin: WHO[who]?.skin || SG.skin });
+function headPts(hw, hh, y, F = {}) {   // front -> 3/4 outline: the far cheek pulls in, the chin moves toward the turn
+  const s = y, a = abs(y), jw = F.jw ?? 0.76, cw = F.cw ?? 0.38, far = (v) => (s >= 0 ? v * (1 - 0.18 * a) : v), near = (v) => (s >= 0 ? v : v * (1 - 0.18 * a)), sh = hw * 0.22 * s, k = F.kid ? 1.04 : 1;
+  return pp(0, -hh, hw * 0.56, -hh * 0.95, far(hw * 0.93), -hh * 0.62, far(hw * 1.0 * k), -hh * 0.18, far(hw * 0.98 * k), hh * 0.22, far(hw * jw) + hw * 0.08 * s, hh * 0.6, hw * cw + sh, hh * 0.9, sh * 1.1, hh * 1.0, -hw * cw + sh, hh * 0.9, -near(hw * jw) + hw * 0.08 * s, hh * 0.6, -near(hw * 0.98 * k), hh * 0.22, -near(hw * 1.0 * k), -hh * 0.18, -near(hw * 0.93), -hh * 0.62, -hw * 0.56, -hh * 0.95);
 }
-function sidePts(hw, hh) {   // a true profile facing +x (only for people whose face may be seen)
-  return pp(-hw * 0.05, -hh, hw * 0.62, -hh * 0.86, hw * 0.92, -hh * 0.4, hw * 0.96, -hh * 0.1, hw * 0.9, hh * 0.08, hw * 1.12, hh * 0.34, hw * 0.96, hh * 0.44, hw * 0.99, hh * 0.56, hw * 0.94, hh * 0.66, hw * 0.92, hh * 0.84, hw * 0.6, hh * 0.98, hw * 0.1, hh * 0.86, -hw * 0.6, hh * 0.62, -hw * 1.0, hh * 0.1, -hw * 0.98, -hh * 0.45, -hw * 0.62, -hh * 0.88);
-}
-function eyeF(x, y, rx, ry, e, T, seed, o = {}) {   // almond eye: white, iris + catch light, a lid line, a soft lower lash
-  const bl = clamp(e.blink || 0), wide = e.wide || 0, ryy = ry * (1 + 0.35 * wide), lid = clamp((o.lid ?? 0.12) - 0.25 * wide + bl * 0.88, 0, 1);
-  if (bl > 0.85) return ink(pp(x - rx, y + ryy * 0.1, x, y + ryy * 0.42, x + rx, y + ryy * 0.1), { w: 5, seed, taper: 0.3 });
-  const lk = e.look || [0, 0], top = y - ryy + 2 * ryy * lid;
-  let s = shape(pp(x - rx, y + ryy * 0.05, x - rx * 0.5, y - ryy * 0.95, x + rx * 0.45, y - ryy, x + rx, y - ryy * 0.05, x + rx * 0.5, y + ryy * 0.8, x - rx * 0.45, y + ryy * 0.85), T("#f6f1ea"), { seed, w: 2.4, line: false });
-  const ir = Math.min(rx * 0.52, ryy * 0.95), ix = x + lk[0] * rx * 0.42, iy = y + ryy * 0.08 + lk[1] * ryy * 0.3, cid = uid("ec");
-  s += `<clipPath id="${cid}"><path d="M${n(x - rx)},${n(top)} L${n(x + rx)},${n(top)} L${n(x + rx)},${n(y + ryy)} L${n(x - rx)},${n(y + ryy)}Z"/></clipPath><g clip-path="url(#${cid})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(ir)}" fill="${T(o.iris || SG.iris)}"/><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(ir * 0.5)}" fill="${T("#120c0a")}"/>${wide > 0.5 ? "" : `<circle cx="${n(ix + ir * 0.35)}" cy="${n(iy - ir * 0.4)}" r="${n(ir * 0.28)}" fill="#fffaf0"/>`}</g>`;
-  s += shape(pp(x - rx * 1.06, y - ryy * 1.3, x + rx * 1.06, y - ryy * 1.3, x + rx * 1.06, top, x - rx * 1.06, top), T(o.skin || SG.skin), { line: false });
-  s += ink(pp(x - rx * 1.1, y + ryy * 0.1, x - rx * 0.5, top - ryy * 0.04, x + rx * 0.45, top - ryy * 0.06, x + rx * 1.08, y - ryy * 0.05), { w: Math.max(4, ry * 0.42), seed: seed + 1, taper: 0.28 });
-  s += fine(pp(x - rx * 0.6, y + ryy * 0.88, x, y + ryy * 1.0, x + rx * 0.62, y + ryy * 0.82), { seed: seed + 2, w: 2.6, op: 0.55 });
-  if (o.smile) s += fine(pp(x - rx * 0.7, y + ryy * 1.3, x, y + ryy * 1.55, x + rx * 0.7, y + ryy * 1.3), { seed: seed + 3, w: 2.4, op: 0.45 });
+// where the two eyes sit for a head turned y: d = -1 screen-left eye, +1 screen-right eye; the far eye is narrower
+function eyeGeo(F, hw, hh, y) { const a = abs(y), sd = y >= 0 ? 1 : -1, cx = hw * 0.6 * y, ex = hw * (F.kid ? 0.42 : 0.4);
+  return { cx, ey: hh * (F.kid ? 0.2 : 0.06), rx: hw * F.er, ry: hh * F.eh, pos: (d) => cx + d * ex * (d * sd > 0 ? 1 - 0.62 * a : 1 - 0.12 * a), kx: (d) => (d * sd > 0 ? 1 - 0.42 * a : 1) }; }
+// one eye: d = +1 when its outer corner points to +x. e: blink, wide, look [x, y]; o: lid, up, fold, smile, skin
+function eyeV(x, y, rx, ry, e, T, o = {}) {
+  const bl = clamp(e.blink || 0), wide = e.wide || 0, d = o.dir || 1, sm = o.smile || 0, lidK = clamp((o.lid ?? 0.15) - 0.4 * wide + 0.2 * sm, 0, 0.6);
+  const up = ry * (1 - lidK) * (1 + 0.4 * wide) * (1 - bl), lo = ry * 0.62 * (1 + 0.2 * wide) * (1 - bl) * (1 - 0.6 * sm), oc = -ry * (o.up ?? 0.14) * 1.6;
+  const xi = x - d * rx, xo = x + d * rx, lash = T(o.lash || "#1c1412"), lw = ry * 0.36, skS = T(mix(o.skin || SG.skin, "#8a4a3a", 0.42));
+  if (up + lo < ry * 0.34) { const dip = ry * (sm > 0.5 ? -0.3 : 0.32); return strokeV(pp(xi, y + ry * 0.12, x, y + ry * 0.12 + dip, xo + d * rx * 0.08, y + ry * 0.12 + oc * 0.4), bell(lw * 1.1, 0.45), lash) + (o.fold ? lineV(pp(x - d * rx * 0.7, y - ry * 0.3, x + d * rx * 0.1, y - ry * 0.5, xo, y - ry * 0.25 + oc), ry * 0.1, skS, 0.5) : ""); }
+  const P = pp(xi, y + ry * 0.14, x - d * rx * 0.5, y - up * 0.9, x + d * rx * 0.25, y - up, xo, y + oc, x + d * rx * 0.45, y + lo * 0.85, x - d * rx * 0.35, y + lo);
+  const cid = uid("ey"), lk = e.look || [0, 0], ir = ry * 1.02, ix = x + lk[0] * rx * 0.36, iy = y + ry * 0.04 + lk[1] * ry * 0.32;
+  let s = `<clipPath id="${cid}"><path d="${dOf(P, true)}"/></clipPath>` + blob(P, T("#f4ede3"));
+  s += `<g clip-path="url(#${cid})"><circle cx="${n2(ix)}" cy="${n2(iy)}" r="${n2(ir)}" fill="${T(o.iris || "#3d2618")}"/><circle cx="${n2(ix)}" cy="${n2(iy)}" r="${n2(ir * 0.56)}" fill="${T("#140d0b")}"/><circle cx="${n2(ix - ir * 0.34)}" cy="${n2(iy - ir * 0.38)}" r="${n2(ir * 0.24)}" fill="#fff8ee"/><path d="${dOf(pp(xi, y - up * 0.2, x, y - up * 1.1, xo, y + oc - up * 0.1), false)}" fill="none" stroke="${T("#2a1a18")}" stroke-width="${n2(ry * 0.3)}" opacity="0.28"/></g>`;
+  s += strokeV(pp(xi - d * rx * 0.03, y + ry * 0.16, x - d * rx * 0.5, y - up * 0.93, x + d * rx * 0.25, y - up * 1.04, xo + d * rx * 0.13, y + oc - ry * 0.05), (u) => lw * (0.4 + 0.8 * Math.sin(PI * Math.pow(u, 1.5) * 0.92 + 0.08)), lash);
+  s += lineV(pp(x - d * rx * 0.25, y + lo * 1.02, x + d * rx * 0.45, y + lo * 0.9, xo, y + oc), ry * 0.09, skS, 0.7);
+  if (o.fold) s += lineV(pp(x - d * rx * 0.75, y - up * 0.8 - ry * 0.3, x + d * rx * 0.15, y - up - ry * 0.38, xo + d * rx * 0.05, y + oc - ry * 0.3), ry * 0.09, skS, 0.6);
   return s;
 }
-const brow = (x, y, w, lift, inner, side, T, col, seed, wd = 9) => ink(pp(x - w * side, y + inner * w * 0.3 - lift, x, y - w * 0.18 - lift, x + w * side, y + w * 0.06 - lift * 0.6), { w: wd, seed, col: T(col), taper: 0.35 });
-function mouthF(x, y, w, kind, T, seed, o = {}) {
-  const lip = T(SG.lip);
-  if (kind === "smile") return shape(pp(x - w, y - w * 0.12, x, y + w * 0.08, x + w, y - w * 0.12, x + w * 0.55, y + w * 0.42, x, y + w * 0.5, x - w * 0.55, y + w * 0.42), T("#7a2e30"), { seed, w: 3 }) + shape(pp(x - w * 0.6, y + w * 0.02, x + w * 0.6, y + w * 0.02, x + w * 0.5, y + w * 0.16, x - w * 0.5, y + w * 0.16), "#f6efe6", { line: false });
-  if (kind === "open" || kind === "o") { const ow = kind === "o" ? w * 0.42 : w * 0.6, oh = (o.open ?? 1) * w * (kind === "o" ? 0.55 : 0.42); return shape(ell(x, y + oh * 0.3, ow, Math.max(4, oh), 12), T("#6a2a2c"), { seed, w: 3 }); }
-  if (kind === "frown") return ink(pp(x - w * 0.7, y + w * 0.12, x, y - w * 0.04, x + w * 0.7, y + w * 0.12), { w: 5, seed, col: lip, taper: 0.3 }) + fine(pp(x - w * 0.3, y + w * 0.4, x + w * 0.3, y + w * 0.4), { seed: seed + 1, w: 2.6, op: 0.4 });
-  if (kind === "soft") return ink(pp(x - w * 0.62, y - w * 0.02, x, y + w * 0.1, x + w * 0.62, y - w * 0.02), { w: 5, seed, col: lip, taper: 0.3 }) + fine(pp(x - w * 0.3, y + w * 0.36, x + w * 0.3, y + w * 0.36), { seed: seed + 1, w: 3, op: 0.45, col: T(SG.skinS) });
-  return ink(pp(x - w * 0.62, y, x, y + w * 0.04, x + w * 0.62, y), { w: 5, seed, col: lip, taper: 0.3 });   // "line"
+// the brow: thick at the nose end, thin tail; worry lifts the inner end, knit pulls it down and in
+function browV(x, y, w, hgt, d, e, T, col, F) { const lift = (e.brow || 0) * hgt * 0.06 + (e.wide || 0) * hgt * 0.035, wy = e.worry ? -hgt * 0.065 * e.worry : e.knit ? hgt * 0.05 : 0, kx = e.knit ? 0.9 : 1, th = hgt * (F.bw ?? 0.07);
+  return strokeV(pp(x - d * w * 1.05 * kx, y + hgt * 0.02 + wy - lift, x - d * w * 0.2, y - hgt * (F.arch ?? 0.05) + wy * 0.35 - lift, x + d * w * 0.55, y - hgt * (F.arch ?? 0.05) * 0.8 - lift, x + d * w * 1.2, y + hgt * 0.035 - (e.worry ? -hgt * 0.02 : 0) - lift * 0.7), (u) => th * (u < 0.12 ? 0.6 + u / 0.3 : 1 - 0.72 * (u - 0.12) / 0.88), T(col)); }
+function mouthV(x, y, w, kind, F, T, o = {}) {
+  const lip = T(F.lip || SG.lip), lipD = T(mix(F.lip || SG.lip, "#4a1c1c", 0.5)), skS = T(mix(F.skin || SG.skin, "#8a4a3a", 0.42)), th = w * (F.lipT ?? 0.1) * 1.5; let s = "";
+  if (kind === "grin") { const d = w * (o.open ?? 0.55), P = pp(x - w, y - w * 0.18, x - w * 0.5, y - w * 0.04, x, y, x + w * 0.5, y - w * 0.04, x + w, y - w * 0.18, x + w * 0.66, y + d * 0.6, x, y + d, x - w * 0.66, y + d * 0.6), cid = uid("mo");
+    s += `<clipPath id="${cid}"><path d="${dOf(P, true)}"/></clipPath>` + blob(P, T("#6e2428")) + `<g clip-path="url(#${cid})"><ellipse cx="${n2(x)}" cy="${n2(y + d * 1.02)}" rx="${n2(w * 0.5)}" ry="${n2(d * 0.38)}" fill="${T("#c9645e")}"/><path d="${dOf(pp(x - w, y - w * 0.3, x - w, y + d * 0.2, x, y + d * 0.42, x + w, y + d * 0.2, x + w, y - w * 0.3), true)}" fill="${T("#fbf6ee")}"/>${o.gap ? `<rect x="${n2(x + w * 0.04)}" y="${n2(y - w * 0.2)}" width="${n2(w * 0.24)}" height="${n2(d)}" fill="${T("#6e2428")}"/>` : ""}</g>`;
+    return s + `<path d="${dOf(P, true)}" fill="none" stroke="${lipD}" stroke-width="${n2(th * 0.55)}" stroke-linejoin="round"/>`; }
+  if (kind === "open" || kind === "o") { const ow = w * (kind === "o" ? 0.42 : 0.56), oh = Math.max(w * 0.07, (o.open ?? 1) * w * (kind === "o" ? 0.5 : 0.4));
+    s += blob(pp(x - ow, y, x - ow * 0.5, y - oh * 0.3, x, y - oh * 0.2, x + ow * 0.5, y - oh * 0.3, x + ow, y, x + ow * 0.6, y + oh * 0.8, x, y + oh, x - ow * 0.6, y + oh * 0.8), T("#5e2226"));
+    s += strokeV(pp(x - ow * 1.12, y + oh * 0.06, x - ow * 0.5, y - oh * 0.32, x, y - oh * 0.22, x + ow * 0.5, y - oh * 0.32, x + ow * 1.12, y + oh * 0.06), bell(th, 0.4), lipD);
+    return s + lineV(pp(x - ow * 0.7, y + oh * 0.85, x, y + oh * 1.08, x + ow * 0.7, y + oh * 0.85), th * 0.7, lip, 0.85); }
+  const c = ({ line: 0.03, soft: 0.1, smile: 0.3, frown: -0.14 })[kind] ?? 0.03, cy = y + c * w * 0.55;
+  if (F.lips) s += blob(pp(x - w * 0.66, y + c * w * 0.1, x, cy, x + w * 0.66, y + c * w * 0.1, x + w * 0.34, cy + w * 0.2, x - w * 0.34, cy + w * 0.2), lip, 0.8);
+  s += strokeV(pp(x - w, y - c * w, x - w * 0.45, y + c * w * 0.3, x, cy, x + w * 0.45, y + c * w * 0.3, x + w, y - c * w), bell(th, 0.4), lipD);
+  if (!F.lips) s += lineV(pp(x - w * 0.3, cy + w * 0.26, x + w * 0.3, cy + w * 0.26), th * 0.5, skS, 0.55);
+  if (kind === "smile") for (const d of [-1, 1]) s += lineV(pp(x + d * w * 1.06, y - c * w - w * 0.1, x + d * w * 1.14, y - c * w + w * 0.04), th * 0.5, skS, 0.7);
+  return s;
 }
-// the face kit for every visible face: one gradient from the light side, almond eyes, a soft nose, muted lips
-function face(who, hw, hh, y, e, T, seed) {
-  const sk = WHO[who].skin, skS = mix(sk, "#a8604a", 0.3), cx = hw * 0.36 * y * 2 * 0.95, ey = hh * 0.08, ex = hw * 0.39, erx = hw * 0.215, ery = hh * 0.1;
-  const near = cx - ex * (1 - 0.15 * abs(y)), far = cx + ex * (1 - 0.55 * abs(y)), fk = 1 - 0.45 * abs(y);
-  const older = who === "grandma" || who === "detA";
+// the face for a head turned y (|y| <= 0.8): cheeks, eyes, brows, nose, mouth, age marks
+function faceV(F, hw, hh, y, e, T) {
+  const sk = F.skin, skS = T(mix(sk, "#8a4a3a", 0.42)), skD = T(mix(sk, "#5a2a20", 0.55)), a = abs(y), sd = y >= 0 ? 1 : -1, E = eyeGeo(F, hw, hh, y), { cx, ey, rx, ry } = E;
+  const smile = e.mouth === "smile" || e.mouth === "grin" ? (e.mouth === "grin" ? 0.75 : 0.45) : 0, kd = F.kid ? 1 : 0;
   let s = "";
-  // cheeks + light-side gradient (soft, no blocks)
-  s += `<ellipse cx="${n(near - hw * 0.08)}" cy="${n(hh * 0.44)}" rx="${n(hw * 0.17)}" ry="${n(hh * 0.08)}" fill="${T(SG.blush)}" opacity="0.38"/><ellipse cx="${n(far + hw * 0.06)}" cy="${n(hh * 0.4)}" rx="${n(hw * 0.16 * fk)}" ry="${n(hh * 0.09)}" fill="${T(SG.blush)}" opacity="0.32"/>`;
-  const ys = e.y ?? y;
-  const look = e.look || [y * 0.6, 0];
-  const ee = { ...e, look, lid: e.lid ?? (who === "grandma" ? 0.3 : undefined) };
-  s += eyeF(near, ey, erx, ery, ee, T, seed + 10, { skin: sk, smile: older && e.mouth === "smile", lid: who === "grandma" ? 0.3 : undefined }) + eyeF(far, ey, erx * fk, ery, ee, T, seed + 20, { skin: sk, smile: older && e.mouth === "smile", lid: who === "grandma" ? 0.3 : undefined });
-  const lift = (e.brow || 0) * hh * 0.06, inner = e.knit ? -1.2 : e.worry ? 1.4 : 0, bc = who === "grandma" ? "#8a8078" : who === "detA" ? "#6a6460" : "#2a1e1a";
-  const bw_ = hh * (who === "grandma" ? 0.042 : who === "detA" ? 0.09 : 0.07); s += brow(near, ey - hh * 0.24, erx * 1.1, lift, inner, -1, T, bc, seed + 30, bw_) + brow(far, ey - hh * 0.24, erx * 1.1 * fk, lift, inner, 1, T, bc, seed + 31, bw_);
-  // nose: a soft wedge on the shadow side + the nostril line; it points toward the turn
-  const nx = cx + hw * 0.1 * ys, ny = hh * 0.36;
-  s += ink(pp(nx - hw * 0.02 + hw * 0.06 * ys, ny - hh * 0.24, nx + hw * 0.1 * ys + hw * 0.06, ny - hh * 0.02, nx + hw * 0.02, ny + hh * 0.05), { w: 4.4, seed: seed + 40, col: T(skS), taper: 0.4 });
-  s += ink(pp(nx - hw * 0.1, ny + hh * 0.02, nx - hw * 0.02, ny + hh * 0.07, nx + hw * 0.08, ny + hh * 0.03), { w: 3.6, seed: seed + 41, col: T(mix(skS, "#5a2a20", 0.3)), taper: 0.35 });
-  const my = hh * 0.6, mk = e.mouth || "line";
-  s += mouthF(cx + hw * 0.06 * ys, my, hw * 0.28 * (1 - 0.2 * abs(y)), mk, T, seed + 50, { open: e.open });
-  if (older) {   // age, lightly: smile folds + two forehead lines at 40 % (never dark blocks)
-    s += fine(pp(nx - hw * 0.3, ny + hh * 0.04, nx - hw * 0.36, my + hh * 0.02), { seed: seed + 60, w: 2.6, op: 0.45, col: T(skS) }) + fine(pp(nx + hw * 0.3, ny + hh * 0.04, nx + hw * 0.34, my + hh * 0.02), { seed: seed + 61, w: 2.6, op: 0.4, col: T(skS) });
-    s += fine(pp(cx - hw * 0.4, -hh * 0.36, cx, -hh * 0.4, cx + hw * 0.4, -hh * 0.36), { seed: seed + 62, w: 2.4, op: 0.35, col: T(skS) });
-    s += fine(pp(near - erx * 0.7, ey + ery * 1.5, near, ey + ery * 1.9, near + erx * 0.7, ey + ery * 1.5), { seed: seed + 63, w: 2.2, op: 0.4, col: T(skS) });   // one under-eye line
+  for (const d of [-1, 1]) s += `<ellipse cx="${n2(E.pos(d) + d * hw * 0.1 * E.kx(d))}" cy="${n2(ey + hh * (0.34 - 0.04 * kd))}" rx="${n2(hw * 0.2 * E.kx(d))}" ry="${n2(hh * 0.1)}" fill="${T(SG.blush)}" opacity="${n2((F.blush ?? 0.15) * (1 + smile * 0.5))}"/>`;
+  const look = e.look || [y * 0.5, 0], ee = { ...e, look };
+  for (const d of [-1, 1]) { const x = E.pos(d), k = E.kx(d);
+    s += eyeV(x, ey, rx * k, ry, ee, T, { dir: d, lid: F.lid, up: F.up, fold: F.fold, smile, skin: sk });
+    s += browV(x, ey - hh * (F.by ?? 0.2) - ry * 0.3, rx * k, hh, d, e, T, F.brow, F); }
+  // nose: a faint bridge on the far side, a soft tip shadow with the two wings; it points toward the turn
+  const nx = cx + hw * 0.12 * y, ny = hh * (F.kid ? 0.48 : 0.4), nk = F.nose ?? 1, bs = a < 0.08 ? 1 : sd;
+  s += lineV(pp(cx + bs * hw * 0.09, ey + ry * 0.2, nx + bs * hw * 0.08, ny - hh * 0.16, nx + bs * hw * 0.13 * nk, ny - hh * 0.03), hh * 0.02, skS, 0.3 + 0.5 * a);
+  s += lineV(pp(nx - hw * 0.12 * nk, ny - hh * 0.01, nx - hw * 0.07 * nk, ny + hh * 0.035, nx, ny + hh * 0.05, nx + hw * 0.07 * nk, ny + hh * 0.035, nx + hw * 0.12 * nk, ny - hh * 0.01), hh * 0.024, skD, 0.75);
+  const my = hh * (F.kid ? 0.68 : 0.63), mx = cx + hw * 0.1 * y, mw = hw * F.lipW * (1 - 0.22 * a), mk = e.mouth || "line";
+  s += mouthV(mx, my, mw, mk, F, T, { open: e.open, gap: e.gap });
+  if (F.age >= 0.5) {   // smile folds + a line under each eye (light, never a block)
+    const op = 0.3 + 0.16 * F.age + smile * 0.2;
+    for (const d of [-1, 1]) { const k = E.kx(d); s += lineV(pp(nx + d * hw * 0.17 * k, ny - hh * 0.02, nx + d * hw * 0.27 * k, ny + hh * 0.1, mx + d * mw * 1.25, my - hh * 0.0, mx + d * mw * 1.22, my + hh * 0.07), hh * 0.018, skS, op);
+      if (F.age >= 1) s += lineV(pp(E.pos(d) - d * rx * 0.7 * k, ey + ry * 1.25, E.pos(d), ey + ry * 1.55, E.pos(d) + d * rx * 0.75 * k, ey + ry * 1.3), hh * 0.015, skS, 0.42); } }
+  if (F.age >= 1) s += lineV(pp(cx - hw * 0.32, -hh * 0.4, cx, -hh * 0.43, cx + hw * 0.32, -hh * 0.4), hh * 0.014, skS, 0.3);
+  if (F.age >= 2) {   // 70: crow's feet, a second forehead line, soft jowls beside the chin
+    for (const d of [-1, 1]) { const k = E.kx(d), x = E.pos(d) + d * rx * 1.12 * k; for (const j of [-1, 1]) s += lineV(pp(x, ey + j * ry * 0.3 - ry * 0.1, x + d * hw * 0.09 * k, ey + j * ry * 0.85 - ry * 0.1), hh * 0.014, skS, 0.5);
+      s += lineV(pp(mx + d * mw * 1.5, my + hh * 0.08, mx + d * mw * 1.45, my + hh * 0.2, mx + d * mw * 1.0, my + hh * 0.27), hh * 0.016, skS, 0.42); }
+    s += lineV(pp(cx - hw * 0.26, -hh * 0.5, cx + hw * 0.04, -hh * 0.52, cx + hw * 0.28, -hh * 0.5), hh * 0.013, skS, 0.26);
   }
-  if (who === "grandma") {   // 70: crow's feet, deeper smile folds, a soft jowl line, thinner lips (drawn over)
-    for (const [x, d] of [[near - erx * 1.05, -1], [far + erx * 1.05 * fk, 1]]) for (const k of [-1, 1]) s += fine(pp(x, ey + k * ery * 0.2, x + d * hw * 0.09, ey + k * ery * 0.75), { seed: seed + 70 + k + d * 3, w: 2.4, op: 0.55, col: T(skS) });
-    s += fine(pp(nx - hw * 0.26, ny + hh * 0.02, nx - hw * 0.34, my + hh * 0.06), { seed: seed + 74, w: 3, op: 0.55, col: T(skS) }) + fine(pp(nx + hw * 0.28, ny + hh * 0.02, nx + hw * 0.32, my + hh * 0.06), { seed: seed + 75, w: 3, op: 0.5, col: T(skS) });
-    s += fine(pp(cx - hw * 0.62, hh * 0.62, cx - hw * 0.48, hh * 0.84, cx - hw * 0.2, hh * 0.94), { seed: seed + 76, w: 2.4, op: 0.4, col: T(skS) }) + fine(pp(cx + hw * 0.62 * fk, hh * 0.62, cx + hw * 0.48 * fk, hh * 0.84, cx + hw * 0.2, hh * 0.94), { seed: seed + 77, w: 2.4, op: 0.4, col: T(skS) });
-  }
+  return s;
+}
+function earV(x, y, hw, hh, d, T, sk, seed, k = 1) {   // d = +1: an ear on the +x side of the head
+  return shape(pp(x - d * hw * 0.03 * k, y - hh * 0.15, x + d * hw * 0.1 * k, y - hh * 0.19, x + d * hw * 0.15 * k, y - hh * 0.04, x + d * hw * 0.1 * k, y + hh * 0.14, x + d * hw * 0.02 * k, y + hh * 0.2, x - d * hw * 0.04 * k, y + hh * 0.1), T(sk), { seed, w: 2.6 }) + lineV(pp(x + d * hw * 0.03 * k, y - hh * 0.1, x + d * hw * 0.09 * k, y - hh * 0.06, x + d * hw * 0.05 * k, y + hh * 0.07), hh * 0.016, T(mix(sk, "#8a4a3a", 0.5)), 0.7); }
+// a true profile facing +x: forehead, brow, a small nose, lips, chin, jaw, the back of the skull
+function profileV(F, hw, hh, e, T, seed) {
+  const sk = F.skin, skS = T(mix(sk, "#8a4a3a", 0.42)), skD = T(mix(sk, "#5a2a20", 0.55)), nz = F.nose ?? 1, old = F.age >= 2 ? 1 : 0;
+  let s = shape(U(hw, hh, [[-0.1, -1.0], [0.42, -0.95], [0.78, -0.68], [0.91, -0.34], [0.92, -0.13], [0.87, 0.0], [0.94, 0.18], [1.0 + 0.07 * nz, 0.31], [1.0 + 0.08 * nz, 0.39], [0.93, 0.455], [0.97, 0.53], [0.91, 0.605], [0.95, 0.68], [0.87, 0.76], [0.9 - 0.03 * old, 0.9], [0.68, 1.0], [0.26, 0.91 + 0.03 * old], [-0.16, 0.7], [-0.5, 0.5], [-1.02, 0.28], [-1.2, -0.18], [-1.1, -0.62], [-0.66, -0.93]]), T(sk), { seed, w: 3 });
+  s += `<ellipse cx="${n2(hw * 0.5)}" cy="${n2(hh * 0.4)}" rx="${n2(hw * 0.22)}" ry="${n2(hh * 0.1)}" fill="${T(SG.blush)}" opacity="${n2(F.blush ?? 0.15)}"/>`;
+  // the eye from the side: a wedge open to the front, the iris at its front, a lash line over it
+  const bl = clamp(e.blink || 0), wide = e.wide || 0, ex = hw * 0.6, ey = hh * 0.05, rx = hw * 0.17, ry = hh * F.eh * (1 - clamp(F.lid, 0, 0.5) * 0.6) * (1 + 0.4 * wide) * (1 - bl), lash = T("#1c1412"), lw = hh * F.eh * 0.36;
+  if (ry < hh * F.eh * 0.25) s += strokeV(pp(ex - rx * 1.05, ey + hh * 0.012, ex, ey + hh * 0.04, ex + rx * 0.95, ey + hh * 0.015), bell(lw * 1.1, 0.45), lash);
+  else { const P = pp(ex - rx, ey + ry * 0.2, ex - rx * 0.2, ey - ry * 0.85, ex + rx * 0.7, ey - ry * 0.9, ex + rx * 0.95, ey - ry * 0.1, ex + rx * 0.7, ey + ry * 0.7, ex - rx * 0.2, ey + ry * 0.6), cid = uid("ey"), lk = e.look || [0.6, 0];
+    s += `<clipPath id="${cid}"><path d="${dOf(P, true)}"/></clipPath>` + blob(P, T("#f4ede3")) + `<g clip-path="url(#${cid})"><ellipse cx="${n2(ex + rx * (0.42 + 0.2 * clamp(lk[0], -1, 1)))}" cy="${n2(ey + ry * 0.3 * (lk[1] || 0))}" rx="${n2(rx * 0.5)}" ry="${n2(hh * F.eh * 1.0)}" fill="${T("#2a1a12")}"/><circle cx="${n2(ex + rx * 0.3)}" cy="${n2(ey - ry * 0.4)}" r="${n2(rx * 0.14)}" fill="#fff8ee"/></g>`;
+    s += strokeV(pp(ex - rx * 1.15, ey + ry * 0.3, ex - rx * 0.2, ey - ry * 0.95, ex + rx * 0.72, ey - ry * 1.02, ex + rx * 1.12, ey - ry * 0.35), (u) => lw * (0.45 + 0.75 * Math.sin(PI * Math.pow(u, 1.4) * 0.9 + 0.1)), lash) + lineV(pp(ex - rx * 0.3, ey + ry * 0.75, ex + rx * 0.7, ey + ry * 0.8), hh * 0.012, skS, 0.7);
+    if (F.fold) s += lineV(pp(ex - rx * 0.9, ey - ry * 0.9 - hh * 0.02, ex, ey - ry * 1.2 - hh * 0.035, ex + rx * 0.9, ey - ry * 1.1 - hh * 0.02), hh * 0.012, skS, 0.6); }
+  const by = ey - hh * (F.by ?? 0.2) - hh * F.eh * 0.3 - (e.brow || 0) * hh * 0.06 - wide * hh * 0.035, wy = e.worry ? hh * 0.05 * e.worry : e.knit ? -hh * 0.04 : 0, th = hh * (F.bw ?? 0.07);
+  s += strokeV(pp(hw * 0.4, by + hh * 0.035 + wy * 0.4, hw * 0.6, by - hh * 0.02, hw * 0.87, by + hh * 0.01 - wy), (u) => th * (0.35 + 0.65 * u), T(F.brow));
+  s += lineV(pp(hw * 0.86, hh * 0.33, hw * 0.82, hh * 0.4, hw * 0.87, hh * 0.455), hh * 0.018, skS, 0.75) + lineV(pp(hw * 0.92, hh * 0.425, hw * 0.98, hh * 0.415), hh * 0.022, skD, 0.8);   // the wing + the nostril
+  const mk = e.mouth || "line", c = ({ soft: 0.012, smile: 0.045, frown: -0.03 })[mk] ?? 0, lipD = T(mix(F.lip || SG.lip, "#4a1c1c", 0.5));
+  if (mk === "open" || mk === "o" || mk === "grin") s += blob(pp(hw * 0.94, hh * 0.57, hw * 0.74, hh * 0.6, hw * 0.93, hh * (0.63 + 0.05 * (e.open ?? 1))), T("#5e2226"));
+  s += strokeV(pp(hw * 0.95, hh * 0.605, hw * 0.84, hh * 0.615, hw * 0.7, hh * (0.61 - c)), (u) => hh * 0.03 * (1 - 0.6 * u), lipD);
+  if (F.lips) s += lineV(pp(hw * 0.94, hh * 0.655, hw * 0.86, hh * 0.665), hh * 0.03, T(F.lip), 0.8);
+  s += lineV(pp(hw * 0.3, hh * 0.9, hw * -0.02, hh * 0.76, hw * -0.14, hh * 0.52), hh * 0.016, skS, 0.4);   // the jaw
+  if (F.age >= 0.5) s += lineV(pp(hw * 0.8, hh * 0.44, hw * 0.72, hh * 0.56, hw * 0.74, hh * 0.68), hh * 0.016, skS, 0.3 + 0.14 * F.age);
+  if (F.age >= 1) s += lineV(pp(ex - rx * 0.6, ey + hh * 0.12, ex + rx * 0.2, ey + hh * 0.15, ex + rx * 0.8, ey + hh * 0.12), hh * 0.014, skS, 0.42);
+  if (F.age >= 2) { for (const j of [-1, 1]) s += lineV(pp(ex - rx * 1.25, ey + j * hh * 0.03, ex - rx * 1.8, ey + j * hh * 0.075), hh * 0.014, skS, 0.5); s += lineV(pp(hw * 0.62, hh * 0.84, hw * 0.5, hh * 0.92, hw * 0.3, hh * 0.9), hh * 0.015, skS, 0.4); }
   return s;
 }
 function ear(x, y, hw, hh, T, sk, seed) { return shape(pp(x - hw * 0.1, y - hh * 0.14, x + hw * 0.08, y - hh * 0.16, x + hw * 0.1, y + hh * 0.08, x - hw * 0.02, y + hh * 0.2, x - hw * 0.12, y + hh * 0.06), T(sk), { seed, w: 3 }) + fine(pp(x - hw * 0.03, y - hh * 0.08, x + hw * 0.04, y, x - hw * 0.02, y + hh * 0.1), { seed: seed + 1, w: 2.4, op: 0.5 }); }
@@ -283,66 +354,109 @@ function manHead(hw, hh, y, back, T, seed, o = {}) {
   if (o.rim) s += ink(o.rim > 0 ? pp(crownW * 0.6, -hh * 1.08, crownW * 0.98, -hh * 0.78, bw * 0.98, by + droop * 0.8) : pp(-crownW * 0.6, -hh * 1.08, -crownW * 0.98, -hh * 0.78, -bw * 0.98, by + droop * 0.8), { w: 6, col: SG.coatR, op: 0.85, seed: seed + 28 });
   return s;
 }
-function hairGrandma(hw, hh, y, back, T, seed, part) {   // short grey perm: a soft rounded cap of curls, parted, ears showing
-  const hc = T("#b9b4b4"), hd = T("#8f8a90"), sd = y; let pts;
-  if (part === "back") { pts = pp(-hw * 1.12, hh * 0.1, -hw * 1.15, -hh * 0.55, -hw * 0.7, -hh * 1.08, 0, -hh * 1.16, hw * 0.7, -hh * 1.08, hw * 1.15, -hh * 0.55, hw * 1.12, hh * 0.1, hw * 0.8, hh * 0.42, 0, hh * 0.5, -hw * 0.8, hh * 0.42); let b = shape(pts, back ? hc : hd, { seed, w: 3.4 });
-    if (back) { for (let r = 0; r < 4; r++) for (let i = 0; i < 5 - (r === 3 ? 1 : 0); i++) { const x = -hw * 0.8 + i * hw * 0.4 + (r % 2) * hw * 0.2, yy = -hh * 0.85 + r * hh * 0.34; b += fine(pp(x - hw * 0.12, yy + hh * 0.08, x, yy - hh * 0.04, x + hw * 0.12, yy + hh * 0.08), { seed: seed + 50 + r * 6 + i, w: 3, op: 0.5, col: hd }); }
-      for (let i = 0; i < 4; i++) b += fine(pp(-hw * 0.5 + i * hw * 0.33, -hh * 1.0, -hw * 0.45 + i * hw * 0.33, -hh * 0.7), { seed: seed + 80 + i, w: 2.6, op: 0.5, col: T("#e8e6ea") }); }
-    return b; }
-  const outer = []; for (let i = 0; i <= 14; i++) { const a = PI + i / 14 * PI, r = 1 + (i % 2 ? 0.07 : -0.01); outer.push([Math.cos(a) * hw * 1.12 * r, -hh * 0.18 + Math.sin(a) * hh * 0.98 * r]); }   // curls break the outline
-  pts = [[-hw * 1.1, hh * 0.08], ...outer, [hw * 1.08, hh * 0.06], ...pp(hw * 0.92, -hh * 0.3, hw * 0.5 + hw * 0.3 * sd, -hh * 0.6, hw * 0.24 + hw * 0.3 * sd, -hh * 0.5, hw * 0.0 + hw * 0.3 * sd, -hh * 0.62, -hw * 0.5 + hw * 0.3 * sd, -hh * 0.56, -hw * 0.92, -hh * 0.3)];
-  let s = shape(pts, hc, { seed, w: 3.4 });
-  for (let i = 0; i < 7; i++) { const u = i / 6, x = lerp(-hw * 0.95, hw * 0.95, u), yy = -hh * (0.75 + 0.25 * Math.sin(u * PI)); s += fine(pp(x - hw * 0.12, yy + hh * 0.1, x, yy - hh * 0.02, x + hw * 0.12, yy + hh * 0.1), { seed: seed + i, w: 3, op: 0.5, col: hd }); }   // curl marks
-  s += ink(pp(hw * 0.3 * sd - hw * 0.2, -hh * 1.08, hw * 0.3 * sd - hw * 0.1, -hh * 0.62), { w: 3, seed: seed + 9, col: hd, op: 0.7 });   // the parting
-  for (let i = 0; i < 5; i++) s += fine(pp(-hw * 0.7 + i * hw * 0.35, -hh * 1.0, -hw * 0.6 + i * hw * 0.35, -hh * 0.78), { seed: seed + 20 + i, w: 2.6, op: 0.5, col: T("#e8e6ea") });   // lighter streaks
+// ------------------------------------------------ hair v5: a real hairline (parting, temples, sideburns), strands, the nape
+const strands = (hw, hh, L, w, col, op) => L.map((p) => lineV(U(hw, hh, p), hh * w, col, op)).join("");
+// hair that lies BEHIND the head (drawn before it): the perm's volume, the bob, the pigtails
+function hairUnderV(F, hw, hh, y, T, seed) { const H = F.hair, st = H.style, col = T(H.col), lo = T(H.lo), t = -0.12 * y;
+  if (st === "perm") return shape(U(hw, hh, [[-1.14 + t, 0.3], [-1.2 + t, -0.3], [-0.9 + t, -0.95], [t, -1.2], [0.9 + t, -0.95], [1.2 + t, -0.3], [1.14 + t, 0.3], [0.86 + t, 0.5], [-0.86 + t, 0.5]]), T(mix(H.col, H.lo, 0.6)), { seed, w: 3 });
+  if (st === "bob") return shape(U(hw, hh, [[-1.1, -0.5], [-1.22, 0.2], [-1.16, 0.74], [-0.86, 0.94], [-0.5, 0.8], [0.5, 0.8], [0.86, 0.94], [1.16, 0.74], [1.22, 0.2], [1.1, -0.5], [0, -1.12]]), T(mix(H.col, H.lo, 0.5)), { seed, w: 2.6 });
+  if (st === "pigtails") { let s = ""; for (const d of [-1, 1]) s += shape(U(hw, hh, [[d * 0.92, 0.12], [d * 1.3, 0.14], [d * 1.52, 0.6], [d * 1.4, 1.1], [d * 1.14, 1.22], [d * 1.02, 0.8], [d * 0.96, 0.45]]), col, { seed: seed + d, w: 2.6 }) + strands(hw, hh, [[[d * 1.18, 0.3], [d * 1.3, 0.7], [d * 1.22, 1.08]], [[d * 1.06, 0.4], [d * 1.14, 0.8], [d * 1.12, 1.1]]], 0.02, T(H.hi), 0.45) + blob(U(hw, hh, [[d * 0.98, 0.1], [d * 1.2, 0.04], [d * 1.26, 0.2], [d * 1.02, 0.26]]), T("#e8504a")); return s; }
+  return ""; }
+function hairFrontV(F, hw, hh, y, T, seed) {
+  const H = F.hair, st = H.style, a = abs(y), sd = y >= 0 ? 1 : -1, t = 0.5 * y, fr = (x) => (x * y > 0 ? x * (1 - 0.18 * a) : x), col = T(H.col), hi = T(H.hi), lo = T(H.lo);
+  const lim = (x) => clamp(x, -0.9 * (y < 0 ? 1 - 0.2 * a : 1), 0.9 * (y > 0 ? 1 - 0.2 * a : 1)), nearE = 0.92 - 0.3 * a, farE = 0.92 * (1 - 0.18 * a), eR = sd > 0 ? farE : nearE, eL = sd > 0 ? nearE : farE;
+  const mk = (outer, inner, endY = 0.03) => shape(U(hw, hh, [...outer.map(([x, yy]) => [fr(x), yy]), [eR, endY], ...inner.map(([x, yy]) => [lim(x + t), yy]), [-eL, endY]]), col, { seed, w: 3 });
+  const top = [[-1.04, 0.08], [-1.09, -0.38], [-0.94, -0.84], [-0.5, -1.1], [0.04, -1.17], [0.58, -1.08], [0.96, -0.8], [1.08, -0.38], [1.03, 0.08]]; let s = "";
+  if (st === "perm") {   // grandma: short, soft, set waves, a side parting on her left; the outline is a few gentle lobes
+    const outer = []; for (let i = 0; i <= 12; i++) { const an = PI * (0.96 + i / 12 * 1.08), r = 1.12 + (i % 2 ? 0.045 : -0.01); outer.push([Math.cos(an) * r, -0.14 + Math.sin(an) * r * 0.98]); }
+    s += mk(outer, [[0.84, -0.3], [0.68, -0.52], [0.44, -0.64], [0.26, -0.74], [0.08, -0.6], [-0.24, -0.5], [-0.58, -0.44], [-0.82, -0.26]], 0.06);
+    const px = lim(0.26 + t);
+    s += strands(hw, hh, [[[px, -0.76], [px - 0.3, -0.84], [px - 0.72, -0.62], [-0.98, -0.3]], [[px - 0.05, -0.66], [px - 0.4, -0.7], [px - 0.8, -0.48]], [[px + 0.04, -0.78], [px + 0.3, -0.9], [0.9, -0.62]], [[px + 0.1, -0.68], [0.72, -0.66], [0.98, -0.3]], [[-0.6, -0.98], [-0.9, -0.74], [-1.06, -0.4]]], 0.02, lo, 0.55);
+    s += strands(hw, hh, [[[px - 0.1, -0.86], [px - 0.5, -0.92], [-0.86, -0.66]], [[px - 0.16, -0.74], [px - 0.5, -0.78], [-0.9, -0.5]], [[px + 0.12, -0.9], [0.6, -0.92], [0.94, -0.66]], [[-0.2, -1.04], [-0.6, -1.0], [-0.9, -0.82]], [[0.3, -1.06], [0.7, -0.96], [0.96, -0.74]], [[-1.0, -0.2], [-1.04, 0.0]]], 0.022, hi, 0.75);
+    return s + lineV(U(hw, hh, [[px + 0.02, -1.06], [px, -0.76]]), hh * 0.016, lo, 0.7); }
+  if (st === "thin") {   // detective A: grey, combed back, the temples gone
+    s += mk([[-1.03, 0.08], [-1.07, -0.38], [-0.92, -0.82], [-0.5, -1.06], [0.04, -1.11], [0.56, -1.04], [0.93, -0.78], [1.06, -0.38], [1.02, 0.08]], [[0.86, -0.32], [0.78, -0.6], [0.56, -0.82], [0.26, -0.72], [-0.02, -0.67], [-0.3, -0.73], [-0.56, -0.84], [-0.78, -0.6], [-0.86, -0.32]]);
+    const L = []; for (let i = 0; i < 6; i++) { const x = lim(-0.5 + i * 0.2 + t); if (i % 2) L.push([[x, -0.74 - 0.05 * Math.sin(i * 1.3)], [x * 0.9 - 0.1, -0.92], [x * 0.7 - 0.24, -1.02]]); }
+    return s + strands(hw, hh, L, 0.02, hi, 0.45) + strands(hw, hh, [[[-0.9, -0.5], [-0.98, -0.2], [-0.96, 0.02]], [[0.9, -0.5], [0.98, -0.2], [0.96, 0.02]].map(([x, yy]) => [fr(x), yy])], 0.02, hi, 0.6); }
+  if (st === "bob") {
+    s += shape(U(hw, hh, [[-0.98, 0.76], [-1.16, 0.3], [-1.1, -0.4], [-0.92, -0.86], [-0.46, -1.1], [0.04, -1.16], [0.56, -1.08], [0.93, -0.84], [1.1, -0.4], [1.16, 0.3], [0.98, 0.76], [0.82, 0.68], [0.9, 0.2], [0.86, -0.14], [0.72, -0.4], [0.3, -0.52], [-0.05, -0.62], [-0.3, -0.76], [-0.52, -0.6], [-0.8, -0.42], [-0.9, -0.1], [-0.92, 0.2], [-0.82, 0.68]]), col, { seed, w: 2.6 });
+    return s + strands(hw, hh, [[[-0.3, -0.76], [0.1, -0.7], [0.6, -0.46], [0.84, -0.2]], [[-0.3, -0.9], [0.3, -0.84], [0.8, -0.56], [1.0, -0.1]], [[-0.4, -0.8], [-0.8, -0.56], [-1.0, -0.1], [-1.04, 0.4]], [[1.04, 0.0], [1.06, 0.5]]], 0.022, hi, 0.55); }
+  if (st === "pigtails") { s += mk(top, [[0.86, -0.26], [0.6, -0.3], [0.34, -0.36], [0.12, -0.3], [-0.14, -0.36], [-0.4, -0.3], [-0.64, -0.34], [-0.86, -0.26]], 0.12);
+    return s + strands(hw, hh, [[[0.0, -1.1], [0.02, -0.7], [0.12, -0.36]], [[-0.2, -1.06], [-0.3, -0.7], [-0.4, -0.36]], [[0.3, -1.04], [0.5, -0.7], [0.6, -0.36]], [[-0.6, -0.96], [-0.8, -0.6]], [[0.7, -0.94], [0.88, -0.6]]], 0.022, hi, 0.5); }
+  if (st === "bowl") { s += mk(top, [[0.86, -0.24], [0.56, -0.4], [0.2, -0.36], [-0.16, -0.44], [-0.54, -0.36], [-0.86, -0.24]], 0.06) + shape(U(hw, hh, [[-0.1, -1.1], [0.06, -1.3], [0.2, -1.12]]), col, { seed: seed + 3, w: 2.4 });
+    return s + strands(hw, hh, [[[0.05, -1.1], [0.0, -0.7], [-0.14, -0.46]], [[0.3, -1.04], [0.4, -0.7], [0.3, -0.42]], [[-0.3, -1.04], [-0.46, -0.7], [-0.5, -0.4]], [[0.66, -0.94], [0.82, -0.56]]], 0.022, hi, 0.5); }
+  // short, a parting on his right (screen left), the fringe swept across and up off the forehead
+  s += mk(top, [[0.84, -0.3], [0.7, -0.52], [0.38, -0.6], [0.02, -0.64], [-0.3, -0.76], [-0.44, -0.6], [-0.72, -0.5], [-0.85, -0.3]]);
+  const px = lim(-0.32 + t);
+  s += strands(hw, hh, [[[px, -0.8], [px + 0.4, -0.86], [0.84, -0.62]], [[px + 0.04, -0.94], [px + 0.5, -1.0], [0.96, -0.7]], [[px - 0.06, -0.86], [-0.7, -0.76], [-0.96, -0.44]]], 0.022, hi, 0.5);
+  return s + lineV(U(hw, hh, [[px - 0.04, -1.06], [px, -0.78]]), hh * 0.016, lo, 0.8);
+}
+function hairBackV(F, hw, hh, T, seed) {   // the back of the head: the hair follows the skull and tapers into the nape
+  const H = F.hair, col = T(H.col), hi = T(H.hi), lo = T(H.lo); let s = "";
+  if (H.style === "perm") { const outer = []; for (let i = 0; i < 18; i++) { const an = i / 18 * 2 * PI, r = 1.13 + (i % 2 ? 0.04 : -0.01); outer.push([Math.cos(an) * r, -0.3 + Math.sin(an) * r * 0.86]); }
+    s += shape(U(hw, hh, outer), col, { seed, w: 3 });
+    const L = [], M = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) { const x = -0.72 + i * 0.46 + (r % 2) * 0.2, yy = -0.92 + r * 0.36; (((r + i) % 2) ? L : M).push([[x - 0.16, yy + 0.06], [x - 0.04, yy - 0.08], [x + 0.14, yy - 0.02], [x + 0.2, yy + 0.1]]); }
+    return s + strands(hw, hh, L, 0.02, lo, 0.55) + strands(hw, hh, M, 0.022, hi, 0.7); }
+  s += shape(U(hw, hh, [[-1.02, 0.1], [-1.07, -0.4], [-0.92, -0.86], [-0.46, -1.1], [0, -1.15], [0.46, -1.1], [0.92, -0.86], [1.07, -0.4], [1.02, 0.1], [0.86, 0.38], [0.5, 0.56], [0, 0.62], [-0.5, 0.56], [-0.86, 0.38]]), col, { seed, w: 3 });
+  const L = [[[0.3, -0.7], [0.74, -0.4], [0.84, 0.1]], [[0.0, -0.5], [0.4, -0.1], [0.5, 0.36]], [[-0.1, -0.8], [-0.66, -0.5], [-0.86, 0.0]], [[-0.1, -0.44], [-0.36, 0.0], [-0.3, 0.4]]];
+  s += strands(hw, hh, L, 0.022, hi, H.style === "thin" ? 0.5 : 0.4) + lineV(U(hw, hh, [[0.02, -0.74], [0.2, -0.7], [0.22, -0.58], [0.1, -0.56]]), hh * 0.016, lo, 0.8);
+  return s; }
+function hairSideV(F, hw, hh, T, seed) {   // the hair in profile (facing +x): hairline, temple, sideburn, round the ear, the nape
+  const H = F.hair, st = H.style, col = T(H.col), hi = T(H.hi), lo = T(H.lo); let s = "";
+  if (st === "perm") {
+    s += shape(U(hw, hh, [[0.86, -0.6], [0.78, -0.86], [0.5, -1.08], [0.12, -1.12], [-0.3, -1.18], [-0.74, -1.06], [-1.06, -0.86], [-1.26, -0.5], [-1.3, -0.08], [-1.2, 0.3], [-0.9, 0.5], [-0.62, 0.44], [-0.48, 0.26], [-0.4, 0.1], [-0.3, -0.1], [-0.12, -0.16], [0.0, -0.1], [0.04, 0.02], [0.12, 0.0], [0.18, -0.2], [0.34, -0.42], [0.6, -0.56]]), col, { seed, w: 3 });
+    s += strands(hw, hh, [[[0.74, -0.62], [0.4, -0.86], [-0.1, -0.8], [-0.4, -0.5]], [[0.3, -0.5], [-0.1, -0.56], [-0.5, -0.3], [-0.6, 0.1]], [[-0.4, -1.04], [-0.86, -0.8], [-1.1, -0.4]], [[-0.7, -0.5], [-1.0, -0.2], [-1.04, 0.2]]], 0.02, lo, 0.55);
+    return s + strands(hw, hh, [[[0.7, -0.8], [0.3, -1.0], [-0.2, -0.96]], [[0.5, -0.56], [0.0, -0.7], [-0.5, -0.56], [-0.8, -0.2]], [[-0.6, -0.9], [-1.0, -0.6], [-1.16, -0.2]], [[-0.5, -0.1], [-0.76, 0.1], [-0.86, 0.36]], [[0.1, -0.3], [0.08, -0.1]]], 0.022, hi, 0.75); }
+  const thin = st === "thin";
+  s += shape(U(hw, hh, [thin ? [0.6, -0.84] : [0.8, -0.62], thin ? [0.4, -1.0] : [0.62, -0.98], [0.0, -1.1], [-0.56, -1.04], [-1.0, -0.8], [-1.24, -0.4], [-1.24, 0.0], [-1.06, 0.3], [-0.74, 0.44], [-0.5, 0.3], [-0.42, 0.1], [-0.32, -0.1], [-0.12, -0.17], [0.0, -0.12], [0.03, 0.0], [0.11, -0.02], [0.17, -0.22], [0.32, -0.42], thin ? [0.42, -0.66] : [0.58, -0.56]]), col, { seed, w: 3 });
+  s += strands(hw, hh, [[thin ? [0.5, -0.8] : [0.7, -0.66], [0.2, -0.92], [-0.4, -0.86], [-0.9, -0.5]], [[0.4, -0.5], [-0.1, -0.62], [-0.7, -0.4], [-1.0, 0.0]], [[-0.5, -0.2], [-0.8, 0.0], [-0.86, 0.3]]], 0.022, hi, thin ? 0.7 : 0.45);
+  return s; }
+// caps: the forensic officer's soft blue work cap, the memorial officers' peaked uniform cap (band, black visor, a
+// plain gold badge). view: "front" (turned y), "side" (facing +x), "back"
+function capV(F, hw, hh, y, view, T, seed) { const C = F.cap, col = T(C.col), dk = T(mix(C.col, "#000000", 0.35)), t = 0.5 * y; let s = "";
+  if (C.peak) {
+    if (view === "side") { s += shape(U(hw, hh, [[-1.2, -0.6], [-1.34, -0.84], [-1.16, -1.1], [-0.3, -1.22], [0.6, -1.24], [1.08, -1.08], [0.98, -0.62]]), col, { seed, w: 3.2 }) + shape(U(hw, hh, [[-1.2, -0.64], [0.98, -0.68], [0.98, -0.5], [-1.2, -0.44]]), T("#12131a"), { seed: seed + 1, w: 2.6 });
+      return s + shape(U(hw, hh, [[0.7, -0.52], [1.0, -0.5], [1.44, -0.36], [1.42, -0.29], [0.96, -0.4], [0.7, -0.42]]), T("#0e0e14"), { seed: seed + 2, w: 2.6 }) + blob(U(hw, hh, [[0.86, -0.98], [1.0, -0.94], [1.0, -0.76], [0.88, -0.78]]), T("#d8b04a")); }
+    s += shape(U(hw, hh, [[-1.04, -0.6], [-1.24, -0.86], [-1.1, -1.14], [-0.5, -1.25], [0.5, -1.25], [1.1, -1.14], [1.24, -0.86], [1.04, -0.6]]), col, { seed, w: 3.2 }) + shape(U(hw, hh, [[-1.05, -0.66], [0, -0.7], [1.05, -0.66], [1.04, -0.48], [0, -0.5], [-1.04, -0.48]]), T("#12131a"), { seed: seed + 1, w: 2.6 });
+    if (view === "back") return s;
+    return s + shape(U(hw, hh, [[clamp(-0.86 + t, -1, 1), -0.5], [t * 0.6, -0.53], [clamp(0.86 + t, -1, 1), -0.5], [clamp(0.94 + t, -1.08, 1.08), -0.4], [t, -0.33], [clamp(-0.94 + t, -1.08, 1.08), -0.4]]), T("#0e0e14"), { seed: seed + 2, w: 2.6 }) + shape(U(hw, hh, [[t * 1.6 - 0.11, -0.94], [t * 1.6, -1.03], [t * 1.6 + 0.11, -0.94], [t * 1.6 + 0.07, -0.8], [t * 1.6 - 0.07, -0.8]]), T("#d8b04a"), { seed: seed + 3, w: 2 }); }
+  if (view === "side") return shape(U(hw, hh, [[-1.22, -0.44], [-1.2, -0.84], [-0.76, -1.14], [-0.1, -1.22], [0.5, -1.14], [0.9, -0.84], [0.96, -0.5]]), col, { seed, w: 3.2 }) + shape(U(hw, hh, [[0.7, -0.52], [1.44, -0.42], [1.5, -0.34], [0.9, -0.36], [0.7, -0.4]]), dk, { seed: seed + 2, w: 2.6 }) + lineV(U(hw, hh, [[-1.2, -0.5], [0.94, -0.56]]), hh * 0.02, dk, 0.8);
+  s += shape(U(hw, hh, [[-1.07, -0.42], [-1.06, -0.84], [-0.62, -1.16], [0, -1.24], [0.62, -1.16], [1.06, -0.84], [1.07, -0.42], [0, -0.5]]), col, { seed, w: 3.2 }) + strands(hw, hh, [[[t - 0.5, -0.56], [t * 1.2 - 0.3, -1.0], [t * 1.3, -1.22]], [[t + 0.5, -0.56], [t * 1.2 + 0.3, -1.0], [t * 1.3, -1.22]]], 0.016, dk, 0.6);
+  if (view === "back") return s + shape(U(hw, hh, [[-0.2, -0.5], [0.2, -0.5], [0.16, -0.38], [-0.16, -0.38]]), dk, { seed: seed + 4, w: 2 });
+  return s + shape(U(hw, hh, [[clamp(-0.86 + t, -1, 1), -0.46], [t * 0.6, -0.5], [clamp(0.86 + t, -1, 1), -0.46], [clamp(0.94 + t, -1.1, 1.1), -0.3], [t, -0.2], [clamp(-0.94 + t, -1.1, 1.1), -0.3]]), dk, { seed: seed + 2, w: 2.6 });
+}
+// glasses: 1 = thin metal ovals (detective A), 2 = dark plastic rectangles (the father in the photo)
+function glassesV(F, hw, hh, y, T) { const E = eyeGeo(F, hw, hh, y), c = T(F.glasses === 2 ? "#2e221e" : "#5a4a3e"), sw = hh * (F.glasses === 2 ? 0.038 : 0.026), sd = y >= 0 ? 1 : -1, a = abs(y); let s = "";
+  const gy = E.ey + E.ry * 0.15, gh = Math.max(E.ry * 1.9, hh * 0.17), X = [-1, 1].map((d) => [E.pos(d), E.rx * 1.38 * E.kx(d), d]);
+  for (const [x, w] of X) s += `<rect x="${n2(x - w)}" y="${n2(gy - gh)}" width="${n2(w * 2)}" height="${n2(gh * 2)}" rx="${n2(Math.min(w, gh) * (F.glasses === 2 ? 0.35 : 0.7))}" fill="#eaf2f8" fill-opacity="0.16" stroke="${c}" stroke-width="${n2(sw)}"/>` + lineV(pp(x - w * 0.5, gy - gh * 0.55, x - w * 0.15, gy - gh * 0.75), sw * 0.8, "#ffffff", 0.55);
+  s += lineV(pp(X[0][0] + X[0][1], gy - gh * 0.3, (X[0][0] + X[0][1] + X[1][0] - X[1][1]) / 2, gy - gh * 0.5, X[1][0] - X[1][1], gy - gh * 0.3), sw, c);
+  const nearD = -sd, nx = E.pos(nearD) + nearD * E.rx * 1.38 * E.kx(nearD); s += lineV(pp(nx, gy - gh * 0.4, nearD * hw * (0.97 - 0.25 * a), gy - gh * 0.5), sw, c);
+  if (a < 0.2) { const fx = E.pos(sd) + sd * E.rx * 1.38 * E.kx(sd); s += lineV(pp(fx, gy - gh * 0.4, sd * hw * 0.96, gy - gh * 0.5), sw, c); }
+  return s; }
+// a whole head for a face F, in its own frame (centre 0,0): any turn y, the back, any expression e
+function headV(F, hw, hh, y, back, e, T, seed, o = {}) {
+  const sk = F.skin, a = abs(y), side = a > 0.8, sd = y >= 0 ? 1 : -1, H = F.hair, noEar = H.style === "bob"; let s = "";
+  if (back) {
+    s += shape(U(hw, hh, [[0, -1], [0.6, -0.93], [0.95, -0.6], [1.0, -0.15], [0.94, 0.3], [0.7, 0.66], [0.44, 0.9], [-0.44, 0.9], [-0.7, 0.66], [-0.94, 0.3], [-1, -0.15], [-0.95, -0.6], [-0.6, -0.93]]), T(sk), { seed, w: 3 });
+    s += hairBackV(F, hw, hh, T, seed + 80); for (const d of [-1, 1]) s += earV(d * hw * 0.99, hh * 0.1, hw, hh, d, T, sk, seed + 5 + d);
+    return s + (F.cap ? capV(F, hw, hh, 0, "back", T, seed + 90) : ""); }
+  if (side) { let p = profileV(F, hw, hh, e, T, seed) + hairSideV(F, hw, hh, T, seed + 80) + earV(-hw * 0.2, hh * 0.1, hw, hh, -1, T, sk, seed + 6, 1.5);
+    if (F.glasses) { const c = T("#5a4a3e"), sw = hh * 0.026; p += `<ellipse cx="${n2(hw * 0.8)}" cy="${n2(hh * 0.07)}" rx="${n2(hw * 0.06)}" ry="${n2(hh * 0.17)}" fill="#eaf2f8" fill-opacity="0.2" stroke="${c}" stroke-width="${n2(sw)}"/>` + lineV(pp(hw * 0.78, -hh * 0.02, -hw * 0.22, hh * 0.0), sw, c); }
+    if (F.cap) p += capV(F, hw, hh, 0, "side", T, seed + 90);
+    return g(p, { sx: sd, sy: 1 }); }
+  s += hairUnderV(F, hw, hh, y, T, seed + 70) + shape(headPts(hw, hh, y, F), T(sk), { seed, w: 3 });
+  const gid = uid("fg"), gs = o.lightSide ?? -1, gc = T(mix(sk, "#a8604a", 0.45));
+  s += `<linearGradient id="${gid}" x1="${gs < 0 ? 0 : 1}" y1="0" x2="${gs < 0 ? 1 : 0}" y2="0.3"><stop offset="0.45" stop-color="${gc}" stop-opacity="0"/><stop offset="1" stop-color="${gc}" stop-opacity="0.4"/></linearGradient><path d="M${headPts(hw * 0.97, hh * 0.97, y, F).map((q) => q.map(n).join(",")).join("L")}Z" fill="url(#${gid})"/>`;
+  s += faceV(F, hw, hh, y, e, T) + hairFrontV(F, hw, hh, y, T, seed + 80);
+  if (!noEar) { s += earV(-sd * hw * (0.99 - 0.25 * a), hh * 0.1, hw, hh, -sd, T, sk, seed + 5); if (a < 0.2) s += earV(sd * hw * 0.98, hh * 0.1, hw, hh, sd, T, sk, seed + 6, 1 - a * 4); }
+  if (F.glasses) s += glassesV(F, hw, hh, y, T);
+  if (F.cap) s += capV(F, hw, hh, y, "front", T, seed + 90);
   return s;
 }
-function hairSideShape(hw, hh, T, col, seed, curls = false) {   // the hair seen from the side (facing +x): hairline, crown, nape
-  let s = shape(pp(hw * 0.7, -hh * 0.62, hw * 0.55, -hh * 0.98, -hw * 0.1, -hh * 1.12, -hw * 0.82, -hh * 0.86, -hw * 1.06, -hh * 0.3, -hw * 1.0, hh * 0.3, -hw * 0.72, hh * 0.46, -hw * 0.44, hh * 0.1, -hw * 0.16, -hh * 0.2, hw * 0.22, -hh * 0.42), T(col), { seed, w: 3.2 });
-  if (curls) for (let i = 0; i < 6; i++) s += fine(pp(-hw * 0.9 + i * hw * 0.28, -hh * 0.7 + (i % 2) * hh * 0.2, -hw * 0.78 + i * hw * 0.28, -hh * 0.82 + (i % 2) * hh * 0.2, -hw * 0.66 + i * hw * 0.28, -hh * 0.7 + (i % 2) * hh * 0.2), { seed: seed + i, w: 2.8, op: 0.5, col: T("#8f8a90") });
-  return s + fine(pp(hw * 0.5, -hh * 0.9, -hw * 0.3, -hh * 0.98, -hw * 0.9, -hh * 0.5), { seed: seed + 9, w: 2.6, op: 0.4 });
-}
-function hairShort(hw, hh, y, back, T, seed, col, kind) {   // detectives, officers: short hair, a side parting
-  const hc = T(col), sd = y; let s = "";
-  if (back) { let b = shape(pp(-hw * 1.04, hh * 0.2, -hw * 1.06, -hh * 0.5, -hw * 0.68, -hh * 1.06, 0, -hh * 1.12, hw * 0.68, -hh * 1.06, hw * 1.06, -hh * 0.5, hw * 1.04, hh * 0.2, hw * 0.6, hh * 0.42, -hw * 0.3, hh * 0.46, -hw * 0.6, hh * 0.42), hc, { seed, w: 3.2 });
-    const lt = T(mix(col, "#ffffff", kind === "detA" ? 0.55 : 0.3)); for (let i = 0; i < 6; i++) { const x = -hw * 0.75 + i * hw * 0.3; b += fine(pp(x * 0.6 + hw * 0.08, -hh * 0.88, x * 0.95, -hh * 0.2, x, hh * 0.3), { seed: seed + 30 + i, w: 2.6, op: 0.55, col: lt }); }
-    b += fine(pp(hw * 0.12, -hh * 0.86, hw * 0.22, -hh * 0.78, hw * 0.1, -hh * 0.7, hw * 0.02, -hh * 0.8), { seed: seed + 40, w: 2.4, op: 0.6 }) + ink(pp(-hw * 0.55, hh * 0.4, -hw * 0.2, hh * 0.46, hw * 0.2, hh * 0.46, hw * 0.55, hh * 0.4), { w: 2.6, seed: seed + 41, col: T(mix(col, "#000000", 0.3)) });
-    return b; }
-  const rec = kind === "detA" ? 0.12 : 0;
-  const px = -hw * 0.42 + hw * 0.3 * sd;   // the parting, on the left; the fringe sweeps right and dips at the temple
-  s += shape(pp(-hw * 1.05, -hh * 0.02, -hw * 1.12, -hh * 0.56, -hw * 0.76, -hh * 1.1, hw * 0.1 * sd, -hh * 1.2, hw * 0.78, -hh * 1.1, hw * 1.12, -hh * 0.56, hw * 1.02, -hh * 0.06, hw * 0.94, -hh * (0.3 + rec), hw * 0.62 + hw * 0.2 * sd, -hh * (0.46 + rec), hw * 0.1 + hw * 0.3 * sd, -hh * (0.6 + rec), px, -hh * (0.8 + rec), px - hw * 0.12, -hh * (0.66 + rec), -hw * 0.86, -hh * (0.5 + rec), -hw * 0.94, -hh * 0.3), hc, { seed, w: 3.2 });
-  s += fine(pp(px + hw * 0.05, -hh * 0.78, hw * 0.3 + hw * 0.3 * sd, -hh * 0.86, hw * 0.8, -hh * 0.6), { seed: seed + 4, w: 2.6, op: 0.45, col: T(mix(col, "#ffffff", 0.3)) });
-  s += fine(pp(px, -hh * 1.08, px + hw * 0.02, -hh * 0.82), { seed: seed + 3, w: 2.6, op: 0.6 });
-  if (kind === "detA") for (let i = 0; i < 5; i++) s += fine(pp(-hw * 0.8 + i * hw * 0.4, -hh * 0.98, -hw * 0.7 + i * hw * 0.4, -hh * 0.7), { seed: seed + 10 + i, w: 2.4, op: 0.5, col: T("#e6e4e4") });
-  return s;
-}
-function capOn(hw, hh, y, back, T, seed, col, peak, badge) {   // a uniform cap (forensic: soft blue cap; officer: peaked cap)
-  const sd = y; let s = "";
-  s += shape(pp(-hw * 1.08, -hh * 0.42, -hw * 1.0, -hh * 0.95, 0, -hh * (peak ? 1.3 : 1.16), hw * 1.0, -hh * 0.95, hw * 1.08, -hh * 0.42), T(col), { seed, w: 3.4 });
-  if (peak) s += shape(pp(-hw * 1.1, -hh * 0.5, hw * 1.1, -hh * 0.5, hw * 1.08, -hh * 0.36, -hw * 1.08, -hh * 0.36), T("#141418"), { seed: seed + 1, w: 3 });
-  if (!back) s += shape(pp(-hw * 0.9 + hw * 0.4 * sd, -hh * 0.42, hw * 0.9 + hw * 0.4 * sd, -hh * 0.42, hw * 1.0 + hw * 0.5 * sd, -hh * 0.24, -hw * 1.0 + hw * 0.5 * sd, -hh * 0.24), T(peak ? "#141418" : mix(col, "#000000", 0.25)), { seed: seed + 2, w: 3 });
-  if (badge && !back) s += shape(ell(hw * 0.4 * sd, -hh * 0.72, hw * 0.13, hh * 0.08, 10), T("#d8b04a"), { seed: seed + 3, w: 2.4 });
-  return s;
-}
-function glasses(hw, hh, y, T, seed) { const cx = hw * 0.36 * y * 2 * 0.95, ex = hw * 0.37, near = cx - ex * (1 - 0.15 * abs(y)), far = cx + ex * (1 - 0.55 * abs(y)), fk = 1 - 0.45 * abs(y), ey = hh * 0.06, c = T("#4a3a30"); let s = "";
-  for (const [x, k] of [[near, 1], [far, fk]]) s += `<rect x="${n(x - hw * 0.26 * k)}" y="${n(ey - hh * 0.13)}" width="${n(hw * 0.52 * k)}" height="${n(hh * 0.24)}" rx="${n(hh * 0.06)}" fill="#dfe8f0" fill-opacity="0.18" stroke="${c}" stroke-width="5"/>`;
-  return s + ink(pp(near + hw * 0.26, ey - hh * 0.04, far - hw * 0.26 * fk, ey - hh * 0.04), { w: 4.4, col: c, seed }); }
-// a whole head for who, in its own frame (centre 0,0)
 export function headOf(who, G, y, back, e, T, seed, o = {}) {
-  const hw = G.hw, hh = G.hh / 2; let s = "";
+  const hw = G.hw, hh = G.hh / 2;
   if (who === "man") return manHead(hw, hh, y, back, T, seed, o);
-  const sk = WHO[who].skin, side = abs(y) > 0.8;
-  if (who === "grandma" && !back) s += hairGrandma(hw, hh, y, back, T, seed + 70, "back");
-  if (back) { s += shape(headPts(hw, hh, 0), T(sk), { seed, w: 3 }); s += [-1, 1].map((d) => ear(d * hw * 0.98, hh * 0.08, hw, hh, T, sk, seed + 5 + d)).join(""); }
-  else if (side) { const sd = y > 0 ? 1 : -1; s += g(shape(sidePts(hw, hh), T(sk), { seed, w: 3 }) + ear(-hw * 0.12, hh * 0.08, hw, hh, T, sk, seed + 6) + eyeF(hw * 0.62, hh * 0.05, hw * 0.13, hh * 0.08, { ...e, look: [0.8, 0] }, T, seed + 7, { skin: sk }) + brow(hw * 0.62, hh * 0.05 - hh * 0.22, hw * 0.14, 0, 0, 1, T, who === "grandma" ? "#8a8078" : "#2a1e1a", seed + 8, hh * 0.05) + ink(pp(hw * 0.86, hh * 0.58, hw * 0.98, hh * 0.58), { w: 5, col: T(SG.lip), seed: seed + 9 }) + `<ellipse cx="${n(hw * 0.5)}" cy="${n(hh * 0.4)}" rx="${n(hw * 0.18)}" ry="${n(hh * 0.09)}" fill="${T(SG.blush)}" opacity="0.35"/>`, { sx: sd, sy: 1 }); }
-  else { s += shape(headPts(hw, hh, y), T(sk), { seed, w: 3 }); const gid = uid("fg"), gs = o.lightSide ?? -1; s += `<linearGradient id="${gid}" x1="${gs < 0 ? 0 : 1}" y1="0" x2="${gs < 0 ? 1 : 0}" y2="0.3"><stop offset="0.45" stop-color="${T(mix(sk, '#a8604a', 0.45))}" stop-opacity="0"/><stop offset="1" stop-color="${T(mix(sk, '#a8604a', 0.45))}" stop-opacity="0.42"/></linearGradient><path d="M${headPts(hw * 0.97, hh * 0.97, y).map((q) => q.map(n).join(',')).join('L')}Z" fill="url(#${gid})"/>`; const ex = y > 0 ? -1 : 1; if (abs(y) < 0.7) s += ear(ex * hw * (0.98 - 0.1 * abs(y)), hh * 0.08, hw, hh, T, sk, seed + 5); if (abs(y) < 0.15) s += ear(-ex * hw * 0.98, hh * 0.08, hw, hh, T, sk, seed + 6); s += face(who, hw, hh, y, e, T, seed + 100); }
-  const sx = y > 0 ? 1 : -1, sideHair = (col, c) => g(hairSideShape(hw, hh, T, col, seed + 80, c), { sx, sy: 1 });
-  if (who === "grandma") s += side ? sideHair("#b9b4b4", true) : back ? hairGrandma(hw, hh, 0, true, T, seed + 80, "back") : hairGrandma(hw, hh, y, back, T, seed + 80, "front");
-  if (who === "detA") s += (side ? sideHair("#8e8a8c") + g(ink(pp(hw * 0.5, -hh * 0.02, hw * 0.9, -hh * 0.0), { w: 5, col: T("#4a3a30"), seed }) + `<rect x="${n(hw * 0.5)}" y="${n(-hh * 0.08)}" width="${n(hw * 0.4)}" height="${n(hh * 0.22)}" rx="6" fill="none" stroke="${T("#4a3a30")}" stroke-width="5"/>`, { sx, sy: 1 }) : hairShort(hw, hh, y, back, T, seed + 80, "#8e8a8c", "detA")) + (!back && !side ? glasses(hw, hh, y, T, seed + 90) : "");
-  if (who === "detB" || who === "father") s += side ? sideHair("#211a1a") : hairShort(hw, hh, y, back, T, seed + 80, "#211a1a");
-  if (who === "forensic") s += (side ? sideHair("#211a1a") : hairShort(hw, hh, y, back, T, seed + 80, "#211a1a")) + capOn(hw, hh, side ? 0 : y, back, T, seed + 90, "#2f4878", false, false);
-  if (who === "officer") s += (side ? sideHair("#211a1a") : hairShort(hw, hh, y, back, T, seed + 80, "#211a1a")) + capOn(hw, hh, side ? 0 : y, back, T, seed + 90, "#1e2638", true, true);
-  return s;
+  return headV(faceOf(who), hw, hh, y, back, e, T, seed, o);
 }
 // ------------------------------------------------ check cloth: the scarf (green check with red / black / orange / dark blue)
 function checkCloth(ptsS, base, T, seed, o = {}) {
@@ -753,21 +867,11 @@ export function familyPhoto(o = {}) { const T = o.T || ((c) => c), W = 600, Hh =
   // the four, drawn with the film's face kit: necks + shoulders, open eyes, four different expressions
   const body = (x, y, r, skin, shirt, i) => shape(pp(x - r * 1.55, y + r * 3.2, x - r * 1.5, y + r * 1.45, x - r * 1.1, y + r * 1.08, x + r * 1.1, y + r * 1.08, x + r * 1.5, y + r * 1.45, x + r * 1.55, y + r * 3.2), T(shirt), { seed: 94010 + i, w: 2.6 })
     + shape(pp(x - r * 0.3, y + r * 0.7, x + r * 0.3, y + r * 0.7, x + r * 0.34, y + r * 1.15, x - r * 0.34, y + r * 1.15), T(skin), { seed: 94015 + i, w: 2.2 }) + ink(pp(x - r * 0.4, y + r * 1.12, x, y + r * 1.3, x + r * 0.4, y + r * 1.12), { w: 2.6, col: T(mix(shirt, "#000000", 0.4)) });
-  const head = (x, y, r, skin, hair, kind, i) => { const E = { blink: 0, look: [0.1, 0] }; let p = "";
-    if (kind === "girl") p += [-1, 1].map((d) => shape(ell(x + d * r * 1.05, y + r * 0.35, r * 0.28, r * 0.5, 10), T(hair), { seed: 94020 + i + d, w: 2 })).join("");
-    if (kind === "mother") p += shape(pp(x - r * 1.1, y + r * 1.0, x - r * 1.05, y - r * 0.3, x, y - r * 1.15, x + r * 1.05, y - r * 0.3, x + r * 1.1, y + r * 1.0), T(hair), { seed: 94025 + i, w: 2.2 });
-    p += shape(ell(x, y, r * 0.9, r, 16), T(skin), { seed: 94030 + i, w: 2.6 }) + [-1, 1].map((d) => shape(ell(x + d * r * 0.9, y + r * 0.08, r * 0.14, r * 0.2, 8), T(skin), { seed: 94035 + i + d, w: 2 })).join("");
-    p += kind === "mother" ? shape(pp(x - r * 0.95, y - r * 0.05, x - r * 0.9, y - r * 0.6, x, y - r * 1.08, x + r * 0.9, y - r * 0.6, x + r * 0.95, y - r * 0.05, x + r * 0.55, y - r * 0.55, x - r * 0.1, y - r * 0.68, x - r * 0.6, y - r * 0.45), T(hair), { seed: 94040 + i, w: 2.2 })
-      : shape(pp(x - r * 0.95, y - r * 0.1, x - r * 0.85, y - r * 0.8, x, y - r * 1.08, x + r * 0.85, y - r * 0.8, x + r * 0.95, y - r * 0.1, x + r * 0.6, y - r * 0.55, x - r * 0.4, y - r * 0.6), T(hair), { seed: 94040 + i, w: 2.2 });
-    const lid = { father: 0.62, mother: 0.3, girl: 0.22, boy: 0.58 }[kind], ey = y + r * 0.02;
-    for (const d of [-1, 1]) p += eyeF(x + d * r * 0.38, ey, r * 0.21, r * 0.16, E, T, 94050 + i * 5 + d, { skin: skin, lid }) + ink(pp(x + d * r * 0.2, ey - r * (kind === "boy" ? 0.24 : 0.34), x + d * r * 0.4, ey - r * (kind === "boy" ? 0.3 : 0.42), x + d * r * 0.58, ey - r * (kind === "boy" ? 0.26 : 0.36)), { w: Math.max(3, r * 0.08), col: T(hair), taper: 0.3 });
-    p += ink(pp(x + r * 0.04, y + r * 0.12, x + r * 0.1, y + r * 0.3, x - r * 0.04, y + r * 0.34), { w: 2.6, col: T(mix(skin, "#5a2a1a", 0.5)), taper: 0.3 });
-    if (kind === "father") p += shape(pp(x - r * 0.38, y + r * 0.46, x + r * 0.38, y + r * 0.46, x + r * 0.22, y + r * 0.74, x - r * 0.22, y + r * 0.74), T("#8a2e2e"), { seed: 94060 + i, w: 2.2 }) + `<rect x="${n(x - r * 0.3)}" y="${n(y + r * 0.46)}" width="${n(r * 0.6)}" height="${n(r * 0.1)}" fill="${T("#fff8f0")}"/>` + [-1, 1].map((d) => `<circle cx="${n(x + d * r * 0.38)}" cy="${n(ey)}" r="${n(r * 0.26)}" fill="none" stroke="${T("#3a2a22")}" stroke-width="${n(Math.max(3, r * 0.07))}"/>`).join("") + ink(pp(x - r * 0.12, ey - r * 0.04, x + r * 0.12, ey - r * 0.04), { w: 3, col: T("#3a2a22") });
-    else if (kind === "mother") p += ink(pp(x - r * 0.3, y + r * 0.5, x, y + r * 0.62, x + r * 0.3, y + r * 0.5), { w: Math.max(3, r * 0.07), col: T("#9a3a3a"), taper: 0.3 });
-    else if (kind === "girl") p += shape(pp(x - r * 0.42, y + r * 0.42, x + r * 0.42, y + r * 0.42, x + r * 0.3, y + r * 0.66, x, y + r * 0.74, x - r * 0.3, y + r * 0.66), T("#9a3a3a"), { seed: 94061 + i, w: 2.2 }) + `<rect x="${n(x - r * 0.34)}" y="${n(y + r * 0.42)}" width="${n(r * 0.68)}" height="${n(r * 0.09)}" fill="${T("#fff8f0")}"/>`;
-    else p += ink(pp(x - r * 0.28, y + r * 0.48, x, y + r * 0.58, x + r * 0.28, y + r * 0.46), { w: Math.max(3, r * 0.08), col: T("#9a3a3a"), taper: 0.3 });
-    for (const d of [-1, 1]) p += `<ellipse cx="${n(x + d * r * 0.55)}" cy="${n(y + r * 0.34)}" rx="${n(r * 0.17)}" ry="${n(r * 0.09)}" fill="${T("#f0907a")}" opacity="0.45"/>`;
-    return kind === "girl" ? `<g transform="rotate(-10 ${x} ${y + r})">${p}</g>` : p; };
+  // v5 (Fable people design): the four are drawn with the film's own head kit (headV): real head shapes, eyes with
+  // lids, brows, hairlines; four different smiles, each head tilted a little toward the family
+  const PH = { father: [0.1, 3, { mouth: "smile", look: [0, 0.05] }], mother: [-0.14, -5, { mouth: "grin", open: 0.34, look: [0.05, 0.05] }], girl: [0.1, -9, { mouth: "grin", open: 0.6, look: [0, 0] }], boy: [0.06, 7, { mouth: "grin", open: 0.52, gap: 1, look: [0.05, 0] }] };
+  const head = (x, y, r, skin, hair, kind, i) => { const [yaw, tilt, e] = PH[kind], F = { ...FACE[kind], skin }, kid = F.kid ? 1 : 0;
+    return `<g transform="translate(${n(x)},${n(y)}) rotate(${tilt})">${headV(F, r * (kid ? 0.93 : 0.86), r * 1.04, yaw, false, { blink: 0, ...e }, T, 94030 + i * 40, { lightSide: -1 })}</g>`; };
   const fam = [[-130, -275, 60, "#efc39e", "#231a18", "#3a6aa0", "father"], [115, -262, 54, "#f2caa8", "#3a2420", "#e8e2d0", "mother"], [45, -150, 44, "#f2caa8", "#2a1c18", "#e86a7a", "girl"], [-150, -128, 40, "#efc39e", "#221816", "#f2c53a", "boy"]];
   fam.forEach(([x, y, r, sk, , sh], i) => { s += body(x, y, r, sk, sh, i); });
   s += tube(pp(150, -150, 120, -95, 70, -80), [26, 24, 22], T("#e8e2d0"), { w: 2.2 }) + shape(ell(70, -82, 16, 13, 8), T("#f2caa8"), { seed: 94070, w: 2 });   // the mother's arm round the girl

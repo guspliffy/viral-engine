@@ -23,11 +23,11 @@ meas = {lab: measure(im) for lab, im in ims}
 json.dump(meas, open(f"{d}/measure.json", "w"), indent=1)
 for lab, m in meas.items():
     print(f"  {lab}: mean {m['mean']} %  near-black {m['nearblack']} %")
-if part in ("single", "full"):
+if part in ("single", "single5", "full"):
     for lab, im in ims:
         im.save(f"{outDir}/{lab}.png"); print("wrote", f"{outDir}/{lab}.png")
     sys.exit(0)
-W, H, COLS, name = {"chars": (540, 960, 4, "characters-v4.jpg"), "sets": (360, 640, 6, "sets-v4.jpg"), "props": (540, 960, 3, "props-v4.jpg"),
+W, H, COLS, name = {"chars": (540, 960, 5, "characters-v5.jpg"), "phone5": (360, 640, 8, "people-phone-v5.jpg"), "sets": (360, 640, 6, "sets-v4.jpg"), "props": (540, 960, 3, "props-v4.jpg"),
                     "strip": (216, 384, 8, "frame0-strip-v4.jpg"), "strip01b": (216, 384, 8, "S01b-strip-v4.jpg"), "shots": (360, 640, 7, "shots-v4.jpg"), "burst": (216, 384, 8, "burst-v4.jpg"), "dev": (360, 640, 4, "dev.jpg")}[part]
 PAD, LAB = 8, (54 if W <= 360 else 34)
 import textwrap
