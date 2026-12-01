@@ -418,8 +418,8 @@ shot("13b", 13, () => B(13).at + 1.5, NIGHT, (u, x) => {   // from above: the fa
   return { svg: view(CO.heldMoment(t, { near: lerp(0.45, 1, ease(u / 1.6)), sniff: 1, tremble: 1, glint: 0.9 + 0.1 * Math.sin(t * 3), blink: 0 }), v), faces: [face(V(556, 520), 230, v)] };
 }, CAP_TOP);
 shot("13c", 13, () => B(13).end - 0.9, NIGHT, (u, x) => {   // her lids tremble, the jaw tightens, a hair's breadth from his face
-  const t = x.t, k = ease(u / x.dur), v = kv({ x: 520, y: 880, z: 1.3 }, { x: 520, y: 860, z: 1.5 }, k);
-  return { svg: view(CO.luciaClose(t, { eyes: 0, squeeze: lerp(0.8, 1, tri(u, 0.45, 0.4)), tremble: 1, breathe: 0.4, shadow: 0.85, lucia: { smile: -0.5 * ramp(u, 0.2, 0.7) } }), v), faces: [face(V(520, 880), 330, v)] };
+  const t = x.t, k = ease(u / x.dur), v = kv({ x: 528, y: 900, z: 1.5 }, { x: 540, y: 960, z: 1.3 }, k);   // eases out toward the scale her face has in 14a (the scene has no picture above y=0, so the match stops here)
+  return { svg: view(CO.luciaClose(t, { eyes: 0, squeeze: lerp(0.8, 1, tri(u, 0.45, 0.4)), tremble: 1, breathe: 0.4, shadow: 0.85, lucia: { smile: -0.5 * ramp(u, 0.2, 0.7) } }), v), faces: [face(V(540, 880), 330, v)] };
 }, CAP_FACE);
 
 // ---- 14: "I can hear your heart." (the heartbeat starts on "heart")
