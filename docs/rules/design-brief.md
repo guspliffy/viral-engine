@@ -5,19 +5,33 @@ of the detail and video ... with fable as reviewer". And: "the video should be a
 their shouldnt be weird looking scenes. the design for the videos is really important to me. they should look appealing."
 Trial videos: one folklore + one crime (1 Dec). Judged against El Coco + Yuki-onna (Fable designed).
 
-## The process (four steps, in this order)
+**How to draw it: `docs/rules/design-guide.md`** (ON TRIAL from 1 Dec 2026, a living paper). This brief says what the
+process and the bar are; the guide says how to get there on the first try (views that read at phone size, bodies,
+beds, night light, the sheets to hand over) and which glitches to design out before Sol. The designer reads it before
+drawing a line, the reviewer cites its sections, and every video's review rounds update it (step 5).
 
-1. **Opus designs** (the director, or an Opus subagent with this file in its prompt). Fable 5.2 makes NO designs.
+## The process (five steps, in this order)
+
+1. **Opus designs** (the director, or an Opus subagent with this file AND the design guide in its prompt), in the
+   guide's order of work (A0: read sentence, view, size, camera, black blocking, bodies, light, detail last). Fable 5.2
+   makes NO designs.
 2. **Opus self-check before anyone else sees it:** render every character (turnaround + 3 acting poses) and every set
    (each light state) as still sheets, plus frame 0 full size and the held moment full size. Under each sheet write
    **three details added out of love** (a concrete thing, not "texture": "wax drip frozen mid-run on the candle",
    "darned patch on the quilt corner"). Run the checklist below against the sheets. Any NO -> go back, redo, re-render.
+   Add the guide's phone sheet and measuring pass (A12): every shot still at 360x640 with what a stranger would call
+   it, and the measured sizes and light values next to each hero still.
 3. **Fable 5.2 reviews the sheets EARLY** (subagent, model claude-fable-5-2, effort xhigh), before any shot is built.
-   Fable gets the sheets + this file + the bar sheets, and returns a numbered fix list (each item: where, what is
-   wrong, the concrete fix) and a last line `DESIGN: PASS` or `DESIGN: FIX <n>`. Fable reviews, never draws or codes.
+   Fable gets the sheets + this file + the design guide + the bar sheets, and returns a numbered fix list (each item:
+   where, what is wrong, the concrete fix, and the guide section it breaks or `NEW`) and a last line `DESIGN: PASS` or
+   `DESIGN: FIX <n>`. Fable reviews, never draws or codes.
    One round; a second round only if the first returned FIX and Opus's fixes need confirming.
 4. **Design is its own gate:** no shot, board or builder task starts until the sheet has passed (Fable PASS, or every
    item of round 1 fixed and confirmed in round 2).
+5. **The guide learns from the round** (Jonny, 1 Dec: "updated from video to video so old mistakes dosnt get
+   repeated"): right after Fable's round 1 the director adds each `NEW` kind to the guide as one how-to line, tallies
+   the known kinds that came back, and fills the video's scoreboard row (guide, Part C). Sol's round 1 does the same
+   for Part B. The edit travels in the video's own pull request.
 
 ## The bar to beat
 
@@ -74,10 +88,13 @@ Look at these before drawing a line (producer's project files, videos/folklore-l
 moment, the frame 0 strip, the bar sheets (Tiger, Sandman, Baba Yaga), and the design brief. Judge like Jonny: is it
 appealing, realistic within its style, lovingly detailed, are hands simple and clean, do the characters look like they
 can act, is anything weird-looking? Compare against the bar: name where it is below it. Return a numbered fix list,
-each item: sheet/cell, what is wrong, the concrete fix (shape, colour, size, light). At most 15 items, most important
-first. Last line: DESIGN: PASS or DESIGN: FIX <n>. Do not draw, do not write code."
+each item: sheet/cell, what is wrong, the concrete fix (shape, colour, size, light), and the design guide section it
+breaks (for example A5.2) or NEW when the guide has no line for it. At most 15 items, most important first. Last
+line: DESIGN: PASS or DESIGN: FIX <n>. Do not draw, do not write code."
 
 ## At delivery
 
 A short honest comparison of the design against El Coco and Yuki-onna (what is better, what is worse, Fable's round-1
-item count vs theirs), so Jonny can judge the trial.
+item count vs theirs), so Jonny can judge the trial. Say whether the designer had the design guide, and how the
+round-1 count compares with the guide's baseline (13 and 15 without it; the guide is kept at 7 or fewer and no second
+round).

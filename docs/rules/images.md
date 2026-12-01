@@ -11,7 +11,8 @@ with the official Codex CLI (image model always `gpt-image-2`) or by hand in Cha
 3. New designs (character, set, prop, look) made FROM the drawn sheet: pass the sheet PNGs to the designer and name
    the panels each piece comes from. Designs are the one job for Fable 5.2 (workflow.md, Roles).
    **ON TRIAL from 1 Dec 2026** (one folklore + one crime video): Opus designs and Fable 5.2 only reviews the design
-   sheet before anything is built, by the checklist in `docs/rules/design-brief.md`.
+   sheet before anything is built, by the checklist in `docs/rules/design-brief.md`. How to draw it so the first
+   sheet passes (and which glitches to design out before Sol): `docs/rules/design-guide.md`, also on trial.
 4. Kit build, then staging and the first animatic (workflow.md).
 Without the sheet first, a kit built from panel TEXT did not look like the drawn sheet.
 
