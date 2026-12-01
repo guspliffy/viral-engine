@@ -44,3 +44,22 @@ Global (items 25, 28, 55): captions now use one upper-third band (slots y 400 / 
 36. PARTLY (14, 20, 22-25). A large frost flower on the awake youngest's right cheek in every kids() shot, and the same flower on the same screen side on the grown daughter at the window. Not done: the small reaction at the lamp.
 37. CONFIRMED (14, 16). The lamp stays on his left in both shots, and its bloom on his skin is cut to about a quarter.
 38. PARTLY (14, 15). The wide now shows needle and thread moving; the close-up starts mid-stitch (sew 1.0) and stops within 0.5 s in the pinch. Not individually re-verified in the strip.
+
+## Group 4 (items 39-55, turn and end)
+39. CONFIRMED (16, 17, 18). 17 keeps the lamp blue and frosted (new `lampI`), 18 starts with the lamp cold (`lampStart`) and does not re-gutter it; 18's turn starts at tr 0.1 so the collar trim and kimono do not jump from the muted state of 17.
+40. CONFIRMED (18). The pin slides out and falls the whole way (no fade-out), the bun slumps over a longer window, and the hair lengthens down in connected curtains from the crown (window 0.2 to 1.0 of the turn).
+41. CONFIRMED (19). She rises from the kneel (dissolve over 0.5 s) and his recoil starts 0.35 s later, in response.
+42. CONFIRMED (19). The frost is squashed flat to the mat plane and starts at her hem (no floating lattice); small hand and head motion on the delivery.
+43. PARTLY (19, 20). 20 keeps Yuki, the floor frost and the sewing box, and starts from his kneel pose from 19 (dissolve into the crawl); the first planted hand is not matched exactly.
+44. PARTLY (20). Crawl phase is tied to the distance he travels toward the children and the chest is lower (low 0.4); the torso still reads somewhat stiff.
+45. CONFIRMED (20). The crawl dissolves into the bracing pose over 0.4 s (no snap) and the frost level is 0.3 in both, so no frost pops onto his clothes.
+46. PARTLY (20). In the bracing pose his hands rise to the quilt edge and settle (wrist targets animate), with a slow lean; the pose still holds about 1.5 s with small motion only.
+47. PARTLY (20, 21). Frost starts at 0.3 in 21 as in 20 and climbs the throat from there; breath pulses at his lips. The head angle still changes at the cut.
+48. PARTLY (22). Her hands are now a relaxed and a flat hand (not a stacked scallop) and Minokichi is in frame the whole shot; the frost edge on "For them" was not re-timed.
+49. CONFIRMED (22, 23). Same shield pose and same place for him in both shots, and she stays in the same place (she melts where she was).
+50. PARTLY (23). Tilt now uses scale 1.35 so the art always covers the frame (no black strip), her silhouette fades into a stream that rises to the smoke hole and her ghost face is gone by 1.7 s. The stream still reads as soft blobs near the ceiling rather than a clear path into the hole.
+51. PARTLY (23). The others' breath keeps showing, the youngest's cloud stops as the stream passes her, her eyes look up after it, the lamp warms; the brush on her cheek is not clearly readable in the strip.
+52. CONFIRMED (19-24). One lamp place in every cold-room shot (19, 20, 22, 23, 24); 24 has dawn light through the shoji (white shoji, no amber wash); the sewing box is part of the room in every shot.
+53. PARTLY (24). Open hands no longer cover a child's face: one arm over the nearest child's shoulder line, the other on the quilt, with a small settling motion; the arm is a plain limb.
+54. PARTLY (25). Opens on the empty window with untouched snow under it, she arrives at the glass (0.5-1.5 s), the palm rises from the sill, the frost starts only after the palm lands (2.7 s). The wrist-to-sleeve join of the palm is not modelled (only the hand is drawn).
+55. PARTLY. Caption/face scan after the changes: conflicts only in 5 and 6 (her upside-down face fills the top, the caption sits below it at 620 against his eyes) and 22 (her face is large in the top third); every other shot has the caption in the 250-620 band with the faces clear.
