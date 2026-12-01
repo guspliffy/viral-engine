@@ -37,7 +37,7 @@ const one = (id, t, g = 0.8, len = 3, k = 0) => add(find(SFX, "sfx", id, k), t, 
 const lp = (id, a, b, g, fi = 0.4, fo = 0.4) => loop(find(SFX, "sfx", id, 0), a, b, g, fi, fo);
 lp("storm-wind", 0, at("L06") - 0.1, 0.4, 0.05, 0.6);
 one("yo-breath", 0.2, 0.7, 3.2); one("yo-frost", S("2").at, 0.6, 3);
-lp("heartbeat", S("3").at, S("4").at + 0.6, 0.5, 0.3, 0.3);
+lp("heartbeat", S("3b").at, S("4").at + 0.6, 0.5, 0.3, 0.3);
 one("yo-ice-creak", S("4").at + 0.1, 0.7, 1.6); one("yo-ice-creak", S("4b").at, 0.6, 1.6, 1);
 one("yo-frost", S("6").at, 0.7, 3);
 lp("storm-wind", S("7").at - 0.2, S("7").end - 0.3, 0.8, 0.2, 0.15);

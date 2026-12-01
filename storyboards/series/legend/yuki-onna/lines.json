@@ -21,7 +21,7 @@
   }
  },
  "say": {
-  "L01": "If you ever wake up freezing on a snowy night... Yookee onna is already inside.",
+  "L01": "If you ever wake up freezing on a snowy night, keep your eyes shut. Yookee onna is already inside.",
   "L07": "For years, Meeno keechee never told a soul.",
   "L09": "Her name was Oh Yookee. It means snow.",
   "L11": "Every woman in the village grew old. Except Oh Yookee.",
@@ -31,7 +31,7 @@
   [
    "L01",
    "N",
-   "If you ever wake up freezing on a snowy night... Yuki-onna is already inside.",
+   "If you ever wake up freezing on a snowy night, keep your eyes shut. Yuki-onna is already inside.",
    "low, close, a warning"
   ],
   [
