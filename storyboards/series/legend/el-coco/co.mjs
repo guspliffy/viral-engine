@@ -507,8 +507,8 @@ shot("17a", 17, () => B(17).at, NIGHT, (u, x) => {   // ONE continuous shot: the
   const dop = 0.65 * ramp(u, 0, 0.5) * (1 - ramp(u, 3.0, 3.3)), hlw = 86 * (1 - 0.8 * dop), hh = r.wall(-228 + hlw * 0.86, -100), g = ramp(u, 0.0, 0.2) * (1 - ramp(u, 0.5, 0.95));
   const co0 = CO.coco(r.at(X, 0, Z), common, t);
   const co = g > 0.001 ? CO.coco(r.at(X, 0, Z), { ...common, A: { x: lerp(co0.handA.x, hh.x, g), y: lerp(co0.handA.y, hh.y, g), rot: 0, hand: { curl: 0.55 * g + 0.25 * (1 - g) } } }, t) : co0;
-  const q = (X2, Y2) => r.at(X2, Y2, 5), poly = [q(-2.32, -0.02), q(-1.38, -0.02), q(-1.38, 2.1), q(-2.32, 2.1)].map((p) => `${n(p.x)},${n(p.y)}`).join(" ");
-  const fig = go > 0.3 ? `<clipPath id="doorclip"><polygon points="${poly}"/></clipPath><g clip-path="url(#doorclip)">${nite(co.svg)}</g>` : nite(co.svg);   // behind the wall plane only the doorway shows him
+  const ck = ramp(go, 0.15, 0.75), mg = 0.9 * (1 - ck), q = (X2, Y2) => r.at(X2, Y2, 5), poly = [q(-2.32 - mg, -0.02), q(-1.38 + mg, -0.02), q(-1.38 + mg, 2.1), q(-2.32 - mg, 2.1)].map((p) => `${n(p.x)},${n(p.y)}`).join(" ");
+  const fig = go > 0.02 ? `<clipPath id="doorclip"><polygon points="${poly}"/></clipPath><g clip-path="url(#doorclip)">${nite(co.svg)}</g>` : nite(co.svg);   // behind the wall plane only the doorway shows him
   const hd = co.head, h0 = r.at(-1.62, 1.95, 4.9), v = { x: h0.x - 20 - 30 * go, y: h0.y + 170, z: 1.7 };   // the camera holds the doorway: he walks out of it
   return { svg: view(r.back + r.bed + r.tint + r.light + fig, v), faces: go < 0.9 ? [face(co.head, 100, v)] : [] };
 }, CAP_TOP);
