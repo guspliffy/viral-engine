@@ -266,6 +266,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   `node tools/svg2d/hookcheck.mjs lines.json` now also prints the length from the script (2.6 words/s + 0.3 s per line
   gap, a floor: silent beats and songs come on top) and a NOTE SHORT under 50 s. Should stop a too-short story reaching
   Jonny (judged on his next length note). Proof: Hidebehind ~40 s SHORT, Yuki-onna ~79 s (73.9 real); selftest ok.
+- openingcheck board cuts (1 Dec, from SomeOnesCrime Axeman; waits for Jonny's "add them"): the Axeman final cut at
+  1.5, 2.8 and 4.1 s posted between three dark-green kitchen-door shots, but openingcheck found cuts from pixel jumps
+  only, saw one shot 0-6.38 s and FAILED with HOLD 6.38 s and 2.67 s, a fail nobody can see in the frames (marked
+  "intended" by hand in two PRECHECK runs). `openingcheck.py --cuts <t,t,...>` adds the board's cut times and
+  precheck.mjs passes the scene's TIMELINE (it also makes a missing --out dir). Should lower `unseen` from openingcheck
+  to 0. Proof: Axeman draft 3 via precheck: FAIL (2 HOLD) -> PASS, 7 shots 1.0-2.3 s; the posted final with --cuts
+  flags only shot 7 SAME r 0.67 (a closer cut of the same bed at 9.9 s, borderline, real); without --cuts unchanged.
 ## Rows
 
 | date | video | s | new | lookups | layouts | fix rounds | unseen | renders | waits | steps | min | machine | director | $ | score | notes | test |
