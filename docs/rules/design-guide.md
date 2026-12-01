@@ -506,7 +506,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 |---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
 | The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
-| The Aufhocker (1 Dec) | yes (first test) | 13 (3 blocking) -> GUIDE FAILED by the trial rule | yes, to come | ? | 5: rider's head, reflection, hollows, nature sets, A8 cap wording |
+| The Aufhocker (1 Dec) | yes (first test) | 13 (3 blocking) -> GUIDE FAILED by the trial rule | yes, 10 (blockers solved; 9 new faults from the fixes) | ? | 5: rider's head, reflection, hollows, nature sets, A8 cap wording |
 
 **NEW kinds from the Aufhocker's Fable round 1 (1 Dec), one how-to line each:**
 - **A rider on a carrier** (back-rider, a child on shoulders): the rider's head never sits behind the carrier's head; put
@@ -517,6 +517,12 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
   the lit rim on the far side, and the outline has the shape of what made it (sole, paw, hand).
 - **Nature sets** (banks, roots, trees): no straight edges or constant widths, taper every branch and root and make
   edges uneven, or the set reads as built (fences, ribbons).
+
+- **Fable round 2 on the Aufhocker (1 Dec), five more lines:** a prop's state follows STORY time, not shot number,
+  when a film has a flashback (B3); when a figure grows taller, re-frame so the carrier's body and the named thing stay
+  in frame (A13); seen from the front, someone held from behind shows forearms and hands only, never upper arms; a
+  reflection never gets straight full-width lines or hard offsets; the wrong thing in frame 0 stays above y 1560 as well
+  as below the caption band. Reviewer numbers are targets, not literal recipes: three round-1 numbers made new faults.
 
 **Came back although the designer had this paper (the Aufhocker):** A4.2 limbs as constant-width capsules (the
 creature), A1, A3 layer order, A4.7, A7, A8 rim width, A9 blur, A10, A11 frame 0 read, B3 prop continuity (the dropped
