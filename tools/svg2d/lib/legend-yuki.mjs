@@ -455,12 +455,12 @@ export function figure(st, t = 0) {
   // ONE attached frost front (st.ff 0..1): a patch on the collar that grows up the jaw toward the lips and, at 1, stops just below them
   let ffG = "";
   if (st.ff != null && st.ff > 0.01) {
-    const g = clamp(st.ff), top = lerp(21, 11.4, ease(g)), tw = (y) => lerp(10.5, 6.2, clamp((22 - y) / 11)), pts = [];
-    for (let i = 0; i <= 14; i++) { const u = i / 14, xx = lerp(-tw(top) - 1.2, tw(top) + 1.2, u), yy = top + 0.7 * Math.abs(Math.sin(u * 9 + 1)) * 2 + (i % 2 ? 0.9 : -0.5) * (1 - 0.4 * Math.abs(u - 0.5)) + (Math.abs(u - 0.5) * 2) ** 2 * (2.4 + 3 * (1 - g)); pts.push([xx, yy]); }
-    const edge = pts.map((q, i) => (i ? "L" : "M") + f(q[0]) + "," + f(q[1])).join(" "), shim = 0.55 + 0.45 * Math.sin(t * 5);
-    ffG = `<g transform="translate(${pp(hd)}) rotate(${f(tilt)}) scale(${hk})"><path d="${edge} L${f(tw(26) + 4)},27 L${f(-tw(26) - 4)},27 Z" fill="#dff0ff" opacity="0.8"/><path d="${edge} L${f(tw(26) + 4)},27 L${f(-tw(26) - 4)},27 Z" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>` +
-      pts.filter((q, i) => i % 2 === 0).map((q, i) => fern(q[0], q[1] + 0.6, -Math.PI / 2 + jit(i * 2.3, 0.5) + (q[0] > 0 ? 0.25 : -0.25) * Math.abs(q[0]) / 8, 2.4 + 1.6 * hash(i * 3.1), 90 + i, 1, 0.45, "#ffffff", 0.3, 0.1)).join("") +
-      `<path d="M${f(-tw(top) * 0.7)},${f(top + 2.8)} L${f(tw(top) * 0.7)},${f(top + 2.2)}" stroke="#ffffff" stroke-width="0.7" opacity="${op(0.5 * shim)}" stroke-linecap="round"/></g>`;
+    const g = clamp(st.ff), top = lerp(21, 11.2, ease(g)), tw = (y) => lerp(8.6, 5.6, clamp((24 - y) / 12)), pts = [], gid = `yoff${UID++}`;
+    for (let i = 0; i <= 14; i++) { const u = i / 14, xx = lerp(-tw(top), tw(top), u), yy = top + 0.5 * Math.sin(u * 11 + 1) + (i % 2 ? 0.8 : -0.4) + (Math.abs(u - 0.5) * 2) ** 2 * (2.6 + 2.5 * (1 - g)); pts.push([xx, yy]); }
+    const edge = pts.map((q, i) => (i ? "L" : "M") + f(q[0]) + "," + f(q[1])).join(" "), shim = 0.55 + 0.45 * Math.sin(t * 5), shape = `${edge} L${f(tw(24) + 1)},27 L${f(-tw(24) - 1)},27 Z`;
+    ffG = `<g transform="translate(${pp(hd)}) rotate(${f(tilt)}) scale(${hk})"><defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top)}" x2="0" y2="27"><stop offset="0" stop-color="#f2faff" stop-opacity="0.95"/><stop offset="0.55" stop-color="#cfe6fb" stop-opacity="0.7"/><stop offset="1" stop-color="#cfe6fb" stop-opacity="0"/></linearGradient></defs><path d="${shape}" fill="url(#${gid})"/><path d="${edge}" fill="none" stroke="#ffffff" stroke-width="0.45" opacity="0.95"/>` +
+      pts.filter((q, i) => i % 2 === 0).map((q, i) => fern(q[0], q[1] + 0.5, -Math.PI / 2 + jit(i * 2.3, 0.4) + q[0] * 0.05, 2 + 1.5 * hash(i * 3.1), 90 + i, 1, 0.4, "#ffffff", 0.3, 0.1)).join("") +
+      `<path d="M${f(-tw(top) * 0.6)},${f(top + 2.4)} L${f(tw(top) * 0.6)},${f(top + 1.9)}" stroke="#ffffff" stroke-width="0.6" opacity="${op(0.5 * shim)}" stroke-linecap="round"/></g>`;
   }
   const body = `${hairB}${AF.svg}${lower}${feet}${cloth}${torsoG}${neck}${headG}${ffG}${hairFr}${carry}${AN.svg}${axe}${held}`;
   const shadowE = st.noShadow ? "" : `<ellipse cx="${f(hip[0] + 4)}" cy="1" rx="${pose === "stand" || pose === "walk" || pose === "chop" ? 24 : 44}" ry="5" fill="url(#yo-shadow)" opacity="${op(1 - melt)}"/>`;
