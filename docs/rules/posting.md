@@ -32,6 +32,11 @@ OPENER: A or B · STAKE LINE: "<the first narrator line>"
 - **Cover** = the video's biggest (10x) moment with no text on it. **Every thumbnail and cover is painted in Codex**
   (producer, 28 Nov 2026), never cut from a render frame: a prompt plus 2-3 clean, captions-off frames as references
   (recipe in `docs/rules/images.md`), then the house lettering on top; deliver the clean picture too.
+- **Cover lettering = the title, creepy** (producer, 1 Dec 2026, Axeman: "the lettering should be the title of this
+  video", "it should look a bit creepy"; picked the "bone" style): crime + folklore covers carry only the video's
+  title in worn old-print caps (IM Fell English SC, bone white + blood red, black outline + dark glow, darkened top),
+  set with `python3 tools/cover-title.py <clean> <out> --small THE --big AXEMAN --under "OF NEW ORLEANS"`; spec in
+  `/mnt/project-files/covers/LETTERING.md`. Replaces Cinzel gold and Inter white-over-yellow for these series.
 - **Covers in one folder** (producer, 1 Dec 2026): every cover goes to `/mnt/project-files/covers/<series>/<video>/`
   (series: `legend`, `crime`, `kid-vs-dad`, ...) as `<video>-cover-<A|B>-lettered.jpg` and `<video>-cover-<A|B>-clean.jpg` (q 2 jpg, keeps storage low),
   and gets one line in `/mnt/project-files/covers/INDEX.md` (date, video, files, the recommended one with a star, the
