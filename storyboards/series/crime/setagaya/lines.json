@@ -12,211 +12,219 @@
    "L01",
    "N",
    "He killed a whole family in their home.",
-   ""
+   "low, close, plain and chilling, whole sentence in one breath"
   ],
   [
    "L02",
    "N",
    "Then he didn't leave.",
-   ""
+   "quiet, the turn lands"
   ],
   [
    "L03",
    "N",
    "He opened their fridge. And ate their ice cream.",
-   ""
+   "matter of fact, unsettled"
   ],
   [
    "L04",
    "N",
    "Four of them. Right at their kitchen table.",
-   ""
+   "slow, every word weighed"
   ],
   [
    "L05",
    "N",
    "Upstairs, the mom, the dad, and their two little kids were already dead.",
-   ""
+   "low, grave, gentle on the kids"
   ],
   [
    "L06",
    "N",
    "Japan calls it the Setagaya family murder.",
-   ""
+   "steady, the name lands"
   ],
   [
    "L07",
    "N",
    "Tokyo. The 30th of December, 2000. Just before midnight.",
-   ""
+   "calm, setting the scene"
   ],
   [
    "L08",
    "N",
    "Their house stood at the edge of a dark park. Almost every house around it was gone.",
-   ""
+   "calm, a little ominous"
   ],
   [
    "L09",
    "N",
    "Only four were left. Nobody close enough to hear.",
-   ""
+   "quiet, ominous"
   ],
   [
    "L10",
    "N",
    "He climbed the fence. Stepped onto the air conditioner. And slid open the bathroom window.",
-   ""
+   "tense, each step a beat"
   ],
   [
    "L11",
    "N",
    "The little boy was asleep in his room.",
-   ""
+   "very soft, tender, dread underneath"
   ],
   [
    "L12",
    "N",
    "Downstairs, the father must have heard it. He ran up the stairs.",
-   ""
+   "faster, urgent"
   ],
   [
    "L13",
    "N",
    "The killer's own knife broke. So he took one from their kitchen.",
-   ""
+   "low, cold"
   ],
   [
    "L14",
    "N",
    "By five past midnight, it was over.",
-   ""
+   "quiet, final, a held breath"
   ],
   [
    "L15",
    "N",
    "But he'd cut his own hand.",
-   ""
+   "low, curious"
   ],
   [
    "L16",
    "N",
    "So he opened their first aid kit. And patched himself up.",
-   ""
+   "matter of fact, unsettled"
   ],
   [
    "L17",
    "N",
    "Then he went through their drawers. And dumped their papers in the bathtub.",
-   ""
+   "puzzled, creepy"
   ],
   [
    "L18",
    "N",
    "He drank four bottles of their tea. And ate a melon.",
-   ""
+   "slow, disbelieving"
   ],
   [
    "L19",
    "N",
    "At 1:18 in the morning, someone went online on the family computer.",
-   ""
+   "hushed, eerie"
   ],
   [
    "L20",
    "N",
    "For five minutes.",
-   ""
+   "quiet, short"
   ],
   [
    "L21",
    "N",
    "Then he stayed. Maybe until morning.",
-   ""
+   "calm, slow, hushed"
   ],
   [
    "L22",
    "N",
    "At 10:40 the next morning, Grandma came to visit.",
-   ""
+   "calm, plain"
   ],
   [
    "L23",
    "N",
    "The house was silent. The ice cream cups were still on the table.",
-   ""
+   "quiet, the cold realisation"
   ],
   [
    "L24",
    "N",
    "And the killer had left almost everything behind.",
-   ""
+   "lifting, intrigued"
   ],
   [
    "L25",
    "N",
    "His jacket. His hat. His gloves. His knife.",
-   ""
+   "steady, one item per beat"
   ],
   [
    "L26",
    "N",
    "His fingerprints. His blood. His DNA.",
-   ""
+   "steady, building"
   ],
   [
    "L27",
    "N",
    "Police were sure they'd have him in weeks.",
-   ""
+   "warm, confident, a false hope"
   ],
   [
    "L28",
    "N",
    "His sweatshirt? Only 130 like it were ever sold in Japan.",
-   ""
+   "intrigued, a twist"
   ],
   [
    "L29",
    "N",
    "His shoes were made in South Korea. His handkerchief smelled of cologne.",
-   ""
+   "intrigued, building"
   ],
   [
    "L30",
    "N",
    "In his bag, there was sand. From a desert in America.",
-   ""
+   "hushed, fascinated"
   ],
   [
    "L31",
    "N",
    "His DNA said his mother was European. And his father, East Asian.",
-   ""
+   "intrigued"
   ],
   [
    "L32",
    "N",
    "Every clue pointed somewhere. Not one pointed to a name.",
-   ""
+   "slow, deflated, haunting"
   ],
   [
    "L33",
    "N",
    "Every year, police still go back to that house. The reward is twenty million yen.",
-   ""
+   "respectful, quiet"
   ],
   [
    "L34",
    "N",
    "And still, nobody knows who he is.",
-   ""
+   "low, slow, haunting"
   ],
   [
    "L35",
    "N",
    "So tonight... check your bathroom window.",
-   ""
+   "low, close, a quiet warning to the viewer"
   ]
- ]
+ ],
+ "say": {
+  "L07": "Tokyo. The thirtieth of December, two thousand. Just before midnight.",
+  "L19": "At one eighteen in the morning, someone went online on the family computer.",
+  "L22": "At ten forty the next morning, Grandma came to visit.",
+  "L28": "His sweatshirt? Only a hundred and thirty like it were ever sold in Japan.",
+  "L33": "Every year, police still go back to that house. The reward is twenty million yen.",
+  "L06": "Japan calls it the Setagaya family murder."
+ }
 }
