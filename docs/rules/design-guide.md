@@ -506,6 +506,22 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 |---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
 | The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
+| The Aufhocker (1 Dec) | yes (first test) | 13 (3 blocking) -> GUIDE FAILED by the trial rule | yes, to come | ? | 5: rider's head, reflection, hollows, nature sets, A8 cap wording |
+
+**NEW kinds from the Aufhocker's Fable round 1 (1 Dec), one how-to line each:**
+- **A rider on a carrier** (back-rider, a child on shoulders): the rider's head never sits behind the carrier's head; put
+  it above or beside it, at least half its face clear, and when it speaks its lips are within one head-width of the ear.
+- **A reflection in water** needs ripple offsets (slices shifted 4-12 px) and a ground darker than the sky above it;
+  wavy outlines alone read as a second drawing style.
+- **Hollows** (footprints, dents, prints): draw the hollow, not a bump: the shadow sits on the side facing the light,
+  the lit rim on the far side, and the outline has the shape of what made it (sole, paw, hand).
+- **Nature sets** (banks, roots, trees): no straight edges or constant widths, taper every branch and root and make
+  edges uneven, or the set reads as built (fences, ribbons).
+
+**Came back although the designer had this paper (the Aufhocker):** A4.2 limbs as constant-width capsules (the
+creature), A1, A3 layer order, A4.7, A7, A8 rim width, A9 blur, A10, A11 frame 0 read, B3 prop continuity (the dropped
+backpack back on him). Lesson for the trial: the paper was read but the creature, the one fully new body, still came
+out as capsules; the designer's self-check said YES. The self-check needs Fable's eye, not more text.
 
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
 newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
