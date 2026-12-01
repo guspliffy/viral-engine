@@ -173,7 +173,7 @@ shot("6a", 6, () => B(6).at, (u, x) => drift(() => SH.ankleGrab(x.t, { grip: ram
 shot("6b", 6, () => WE("L06", "him") + 0.25, (u, x) => drift(() => SH.tomiSlide(x.t, { slide: 0.15 + 0.45 * ramp(u, 0, x.dur), awake: ramp(u, 0.1, 0.35) }), 1.0, 1.06, 540, 800, u, x.dur));
 // ---- beat 7 "She couldn't put her feet on the floor. So she grabbed his arm, and pulled." 7a she lunges across the gap (knees on her
 //      bed, feet under her blanket); 7b close: her hand closes on his wrist; 7c the tug, wide from above, the beds shaking
-const FLIPC = { x: -0.05, y: 1.3, z: 2.55, f: 2050, h0: 1060, pitch: 20 }, WRISTC = { x: 0.02, y: 1.35, z: 4.45, f: 2300, h0: 900, pitch: 46 };
+const FLIPC = { x: -0.05, y: 1.3, z: 2.55, f: 2050, h0: 1060, pitch: 20 }, WRISTC = { x: 0.1, y: 1.4, z: 4.6, f: 2300, h0: 480, pitch: 62 };
 shot("7a", 7, () => B(7).at, (u, x) => drift(() => SH.tug(x.t, { cam: FLIPC, pull: 0.6, reach: ramp(u, 0.1, 1.6), shake: 0.4 }), 1.1, 1.16, 200, 0, u, x.dur), CAP_TOP);
 shot("7b", 7, () => WD("L07", "grabbed") - 0.15, (u, x) => drift(() => SH.tug(x.t, { cam: WRISTC, pull: 0.6, reach: 1, shake: 0.6, grip: false }), 1.0, 1.08, 540, 900, u, x.dur));
 shot("7c", 7, () => WD("L07", "pulled") - 0.2, (u, x) => drift(() => SH.tug(x.t, { pull: 0.6 - 0.25 * ramp(u, 0, x.dur) + 0.06 * Math.sin(x.t * 7), reach: 1, shake: 1, lean: 0.12 - 0.06 * ramp(u, 0, x.dur) }), 1.0, 1.06, 540, 1000, u, x.dur));
@@ -185,7 +185,7 @@ shot("8b", 8, () => WE("L08", "off") + 0.15, (u, x) => drift(() => SH.dragSock(x
 shot("8c", 8, () => WE("L08", "off") + 1.05, (u, x) => drift(() => SH.tug(x.t, { pull: 0.35 * (1 - ramp(u, 0, 0.5)), reach: 1 - 0.7 * ramp(u, 0.3, 1.2), lean: 0.12 - 0.1 * ramp(u, 0.3, 1.2), grip: false, shake: 0.2 * (1 - ramp(u, 0, 0.6)), leg: { rot: 4, foot: 30, bare: true, twitch: 0.2 }, head: { fear: 0.5, breath: 0.5 + 0.5 * Math.sin(x.t * 6) }, tomiHead: { breath: 0.5 + 0.5 * Math.sin(x.t * 6) } }), 1.0, 1.05, 540, 1000, u, x.dur));
 // ---- beat 9 "Safe. Feet under the blanket." 9a she tucks his blanket tight round his feet; 9b she lies back, eyes close, exhale
 shot("9a", 9, () => B(9).at, (u, x) => drift(() => SH.lunge(x.t, { reach: ramp(u, 0.0, 1.4), tomi: { leg: false, awake: 0.6 }, head: { fear: 0.2, hold: 0, lookX: 0.8, lookY: 0.9 } }), 1.1, 1.15, 200, 0, u, x.dur), CAP_TOP);
-shot("9b", 9, () => WD("L09", "feet") - 0.2, (u, x) => drift(() => SH.relief(x.t, { head: { blink: lerp(0, 0.95, ramp(u, 0.3, 1.2)), relief: ramp(u, 0, 0.8) } }), 1.0, 1.12, 540, 760, u, x.dur, 0, 40), CAP_TOP);
+shot("9b", 9, () => WD("L09", "feet") - 0.2, (u, x) => drift(() => SH.relief(x.t, { head: { blink: lerp(0, 0.95, ramp(u, 0.3, 1.2)), relief: ramp(u, 0, 0.8) } }), 1.12, 1.2, 540, 0, u, x.dur), CAP_TOP);
 // ---- beat 10 (silence) her bed from its foot end, eyes closed; then the blanket starts to slide toward us, slowly, pulled from below
 shot("10a", 10, () => B(10).at, (u, x) => drift(() => SH.bedEnd(x.t, { slide: 0.45 * ramp(u, 0.9, x.dur + 0.4), head: { blink: 1, relief: 0.6 } }), 1.0, 1.08, 540, 1000, u, x.dur));
 // ---- beat 11 (no line) 11a her face: eyes open; 11b her bare feet come out into the moonlight, toes curl

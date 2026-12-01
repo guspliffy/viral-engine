@@ -379,7 +379,7 @@ export function underGap(t, o = {}) {
   const cam = { x: 0.42, y: 0.22, z: 0.05, f: 1100, h0: 980, pitch: 6 };
   const s = MN.underBed(t, { cam, fringe: o.fringe ?? 0.8, lift: o.lift ?? 0.3, liftX: 0.5, foot: 0, props: [["dust", 0.6, 0.5, 0.03, 1]] });
   let sh = "";
-  if ((o.shadow ?? 0) > 0.01) { const d = o.shadow, h = MN.hand(0, 0, 1, { pose: "creep", gait: 0.8, walk: -2.4 * d, world: { P: s.P, X: 0.5, Z: lerp(0.45, 1.1, d), heading: -95, scale: 1.3 }, t, end: 0.8, cast: { sy: -1.6, skew: 0.15, op: 0.85 * (1 - d * 0.4) } }); sh = h.cast; }   // only its shadow: the hand itself is out of frame (never seen through)
+  if ((o.shadow ?? 0) > 0.01) { const d = o.shadow, h = MN.hand(0, 0, 1, { pose: "creep", gait: 0.8, walk: -2.4 * d, world: { P: s.P, X: 0.5, Z: lerp(-0.35, 1.1, d), heading: -95, scale: 1.3 }, t, end: 0.8, cast: { sy: -1.6, skew: 0.15, op: 0.85 * (1 - d * 0.4) } }); sh = h.cast; }   // only its shadow: the hand itself is out of frame (never seen through)
   return MN.frame(s.back + s.floor + s.light + sh + s.tomi);
 }
 // the hand closed round his ankle from the gap side (6a, 6b, 7c, 8a): the climb grip seen from behind, fingers round the shin
@@ -393,7 +393,7 @@ export const ANKLE = { x: 0.02, y: 0.5, z: 4.15, f: 1700, h0: 760, pitch: 8, yaw
 export function ankleGrab(t, o = {}) {
   const yk = o.yank ?? 0, g = o.grip ?? 1;
   return bedroom(t, { cam: o.cam ?? ANKLE, mood: { candle: 0.8, moon: 1 }, vhead: false, tomi: { dx: -0.03 * yk, leg: { rot: 4 + 10 * yk, foot: 30 - 8 * yk, kneeDX: -0.04 * yk, kneeDY: -0.02 * yk, twitch: 0.3 + 0.7 * yk } },
-    hand: (r, tom) => ({ over: g > 0.02 ? ankleGrip(tom, { oy: lerp(7, 1, g), t }) : "" }) });
+    hand: (r, tom) => ({ over: ankleGrip(tom, { oy: lerp(-45, 1, ease(g)), ox: lerp(-10, 1, ease(g)), t }) }) });   // it comes up from the floor below the frame
 }
 // 6b / 8c: wide from the foot end, high: Tomi slides toward the edge (o.slide 0..1), the blanket dragging with him, his eyes open (o.awake)
 export const SLIDE_CAM = { x: 0.35, y: 1.55, z: 3.55, f: 1500, h0: 640, pitch: 36, yaw: 4 };
@@ -405,7 +405,7 @@ export function tomiSlide(t, o = {}) {
 }
 // 7a / 7c / 8c: the tug: her lunge across the gap (her knees on her bed, feet under her blanket), her hand on his wrist, the hand at
 // his ankle. o.cam, o.pull 0..1 (how far he is dragged: slide), o.reach 0..1 (her arm to his wrist), o.shake 0..1 (the beds judder)
-export const TUG_CAM = { x: 0.05, y: 2.0, z: 3.75, f: 1500, h0: 620, pitch: 52 };
+export const TUG_CAM = { x: 0.14, y: 2.0, z: 3.75, f: 1450, h0: 760, pitch: 52 };
 export function tug(t, o = {}) {
   const sl = o.pull ?? 0.6, sk = (o.shake ?? 0) * 0.012, jx = sk * Math.sin(t * 41), jz = sk * Math.sin(t * 33 + 1);
   const TO = { dx: -0.12 * sl + jx, dz: -0.3 * sl + jz, awake: o.awake ?? 1, armOut: 1, leg: o.leg ?? { rot: 4 + 14 * sl, foot: 30 - 10 * sl, kneeDX: -0.08 * sl, kneeDY: -0.05 * sl, twitch: 0.6 }, head: o.tomiHead };
@@ -458,7 +458,7 @@ export function bedEnd(t, o = {}) {
   if (z1 > R.bedV.z0 + 0.03) s2 += blanketV(cam, t, { lump: 0, tuck: 1, slide: sl }).svg;
   s2 += r.beds.V.front;
   const ri = o.rise ?? 0;
-  if (ri > 0.001) { const h = MN.hand(0, 0, 1, { pose: "climbB", world: { P: r.P, X: cx + 0.04, Y: R.top - 0.26 + 0.25 * ri, Z: R.bedV.z0 - 0.05, heading: 90, scale: 1.3 }, rim: 1, rimSide: [-0.4, -1], rimCol: "#bcd2ff", wristRim: false, t, end: 1, endBack: 1 }); INFO.hand = h.bbox; s2 += h.svg; }
+  if (ri > 0.001) { const h = MN.hand(0, 0, 1, { pose: "climbB", world: { P: r.P, X: cx + 0.04, Y: R.top - 0.5 + 0.49 * ri, Z: R.bedV.z0 - 0.05, heading: 90, scale: 1.3 }, rim: 1, rimSide: [-0.4, -1], rimCol: "#bcd2ff", wristRim: false, t, end: 1, endBack: 1 }); INFO.hand = h.bbox; s2 += h.svg; }
   return MN.frame(s2);
 }
 // it feels the covered foot through the blanket, then slides back off the edge (2D close on his blanket's edge, candle-lit)
