@@ -1261,11 +1261,50 @@ export function valeriaBumps(o = {}) {
   return b;
 }
 export function tomiBumps(o = {}) {
-  const B = ROOM.bedT, cx = (B.x0 + B.x1) / 2, br = 0.012 * (o.breath ?? 0), kick = o.kick ?? 0;
+  const B = ROOM.bedT, cx = (B.x0 + B.x1) / 2 + (o.dx ?? 0), br = 0.012 * (o.breath ?? 0), kick = o.kick ?? 0, dz = o.dz ?? 0;   // story v2: o.dx / o.dz slide his body (the hand drags him)
+  if (dz || o.dx) return tomiBumps({ ...o, dx: 0, dz: 0 }).map((b) => ({ ...b, X: b.X + (o.dx ?? 0), Z: b.Z + dz }));
   // v2 (Fable R1 #4): one body mound shoulders -> feet (chest, belly, hips), the near leg straight down the bed, the far thigh
   // running to the gap-side edge where his shin hangs off
   return [{ X: cx - 0.01, Z: 5.34, rx: 0.19, rz: 0.17, h: 0.12 + br }, { X: cx - 0.02, Z: 5.06, rx: 0.16, rz: 0.2, h: 0.11 + br }, { X: cx - 0.03, Z: 4.8, rx: 0.16, rz: 0.13, h: 0.1 },
     { X: cx + 0.09 - kick * 0.05, Z: 4.42, rx: 0.075, rz: 0.3, h: 0.075 }, { X: cx + 0.09, Z: 4.14, rx: 0.06, rz: 0.06, h: 0.09 }, { X: cx - 0.22, Z: 4.66, rx: 0.13, rz: 0.08, h: 0.07 }];
+}
+
+// ================================================================ story v2 pieces: the sock pulled off, bare feet
+// sockOff(ank, toe, k, o) -> svg: Tomi's striped sock being pulled off his foot toward o.pull (screen unit vector, default along the
+// foot past the toes). ank / toe = legFoot's ankle and toe points (draw the leg bare under it). o.slip 0..1: 0 on the foot, 1 off
+// (the cuff past the toes); o.stretch cm the toe end is pulled out beyond where it sits. The tube narrows where the hand pulls.
+export function sockOff(ank, toe, k, o = {}) {
+  const ax = toe.x - ank.x, ay = toe.y - ank.y, L = Math.hypot(ax, ay) || 1, u = [ax / L, ay / L], pl = o.pull ?? u, nr = [-u[1], u[0]];
+  const sl = clamp(o.slip ?? 0), st = (o.stretch ?? 0) * k, Lc = L / k;
+  const C = [ank.x + u[0] * sl * (L + 2 * k), ank.y + u[1] * sl * (L + 2 * k)];   // the cuff slides from the ankle past the toes
+  const E = [toe.x + u[0] * 1.5 * k + pl[0] * st, toe.y + u[1] * 1.5 * k + pl[1] * st];   // the toe end, pulled out
+  const dx = E[0] - C[0], dy = E[1] - C[1], LL = Math.hypot(dx, dy) || 1, v = [dx / LL, dy / LL], m = [-v[1], v[0]];
+  const w0 = 4.6 * k, w1 = (4.2 - 1.6 * clamp(st / (8 * k))) * k, N = 10, top = [], bot = [];
+  for (let i = 0; i <= N; i++) { const f = i / N, w = lerp(w0, w1, f) * (i === N ? 0.55 : 1), q = [C[0] + dx * f, C[1] + dy * f]; top.push([q[0] + m[0] * w, q[1] + m[1] * w]); bot.push([q[0] - m[0] * w, q[1] - m[1] * w]); }
+  const out = [...top, [E[0] + v[0] * w1 * 0.8, E[1] + v[1] * w1 * 0.8], ...bot.reverse()], d = spline(out, true), id = uid("so"), sR = C_(PAL.sockR), sW = C_(PAL.sockW);
+  let s2 = flat(d, sW, `stroke="${INK}" stroke-width="${n(Math.max(1, k * 0.16))}" stroke-linejoin="round"`) + `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`;
+  const nb = Math.max(4, Math.round(LL / (2.0 * k)));
+  for (let i = 1; i < nb; i++) { const f = i / nb, q = [C[0] + dx * f, C[1] + dy * f], hw = 8 * k; s2 += poly([[q[0] + m[0] * hw, q[1] + m[1] * hw], [q[0] - m[0] * hw, q[1] - m[1] * hw], [q[0] - m[0] * hw + v[0] * 0.5 * LL / nb, q[1] - m[1] * hw + v[1] * 0.5 * LL / nb], [q[0] + m[0] * hw + v[0] * 0.5 * LL / nb, q[1] + m[1] * hw + v[1] * 0.5 * LL / nb]], sR); }
+  s2 += `<path d="${d}" fill="#1a1020" opacity="0.18" transform="translate(${n(m[0] * 2 * k)},${n(m[1] * 2 * k)})"/>` + "</g>";
+  s2 += ln(`M${pa(top[0])} L${pa(bot[bot.length - 1] ?? top[0])}`, INK, Math.max(1, k * 0.2));   // the ribbed cuff edge
+  return s2;
+}
+// bareFeet(x, y, k, o) -> svg: two bare feet side by side seen from the foot of the bed (soles to us, toes up): x, y = between the
+// heels, k px per cm. o.curl 0..1 the toes curl (they tuck down), o.spread cm between the feet, o.light 0..1 the moon on them.
+export function bareFeet(x, y, k, o = {}) {
+  const sk = C_(PAL.skinV ?? PAL.skinT), skS = C_(PAL.skinVS ?? PAL.skinTS), lw = Math.max(1, k * 0.16), cu = clamp(o.curl ?? 0), sp = (o.spread ?? 11) * k;
+  let s2 = "";
+  for (const sd of [-1, 1]) {
+    const fx = x + sd * sp / 2, tilt = sd * 8 * D2R, R2 = (u, v) => [fx + (u * Math.cos(tilt) - v * Math.sin(tilt)) * k, y + (u * Math.sin(tilt) + v * Math.cos(tilt)) * k];
+    const sole = [R2(0, 0), R2(3.2, -1.2), R2(3.6, -8), R2(4.2, -15), R2(3.2, -19.5), R2(0, -20.5), R2(-3.4, -19.5), R2(-4.0, -15), R2(-2.6, -8), R2(-3.0, -1.2)].map((p) => [p[0], p[1]]);
+    s2 += ell(fx, y + 1.2 * k, 6 * k, 1.8 * k, "#06040e", `opacity="0.5" filter="url(#mBlur3)"`);
+    s2 += shp(spline(sole, true), sk, lw);
+    s2 += flat(spline([R2(-1.6, -4), R2(1.4, -4), R2(2.2, -11), R2(0, -14), R2(-2, -11)], true), skS, `opacity="0.35"`);   // the arch in shade
+    [[-3.0, 1.5], [-1.4, 1.7], [0.3, 1.8], [1.9, 1.9], [3.3, 2.4]].forEach(([tu, r], i) => { const ti = sd < 0 ? 4 - i : i, rr = [1.25, 1.05, 0.98, 0.92, 1.45][ti] * 1.0, ty = -20.5 - rr * (1 - 0.7 * cu) + (ti === 4 ? 0.6 : 0), p = R2(sd * tu * 0.9, ty + 0.4 * cu * 2), q = [p[0], p[1]];
+      s2 += shp(`M${n(q[0] - rr * k)},${n(q[1])} a${n(rr * k)},${n(rr * (1 - 0.35 * cu) * k)} 0 1,1 ${n(2 * rr * k)},0 a${n(rr * k)},${n(rr * (1 - 0.35 * cu) * k)} 0 1,1 ${n(-2 * rr * k)},0 Z`, sk, lw * 0.8); });
+    if ((o.light ?? 1) > 0) s2 += ln(spline([R2(-3.8, -15), R2(-3.2, -19), R2(0, -20.4)], false), mix(LIGHT.MOONL, sk, 0.4), 1.6 * k, `opacity="${opa(0.55 * (o.light ?? 1))}" filter="url(#mBlur1)"`);
+  }
+  return s2;
 }
 
 // ================================================================ THE KIDS: heads (the detail budget), bodies, poses

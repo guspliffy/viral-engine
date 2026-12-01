@@ -130,7 +130,8 @@ const FOLDS = {   // 4-6 drawn folds per blanket (Fable R1 #4): from the body mo
   Vback: [[cV - 0.36, 4.6, cV - 0.22, 5.1, 0.03], [cV + 0.36, 4.6, cV + 0.22, 5.1, -0.03], [cV - 0.3, 5.3, cV - 0.2, 5.5, 0.02], [cV + 0.3, 5.3, cV + 0.2, 5.5, -0.02], [cV - 0.02, 4.3, cV - 0.02, 4.6, 0.015]],
   T: [[cT - 0.38, 4.7, cT - 0.24, 5.1, 0.03], [cT + 0.38, 4.5, cT + 0.22, 4.9, -0.03], [cT - 0.3, 5.3, cT - 0.18, 5.48, 0.02], [cT + 0.34, 5.25, cT + 0.22, 5.45, -0.02], [cT + 0.05, 4.2, cT - 0.08, 4.45, 0.02], [cT - 0.15, 4.35, cT - 0.3, 4.55, -0.02]],
 };
-const blanketV = (cam, t, o = {}) => MN.cloth(cam, { x0: R.bedV.x0 - 0.04, x1: R.bedV.x1 + 0.04, z0: R.bedV.z0 + 0.02, z1: o.z1 ?? 5.56, y: R.top + 0.04, bumps: MN.valeriaBumps(o), colAt: MN.sarapeCol(0.98, 1.45), fringe: o.fringe ?? 0.3, fringeCol: "#e6d4ac", nx: o.nx ?? 110, nz: o.nz ?? 170, relief: o.relief ?? 1.0, soft: o.soft,
+// o.slide (story v2) m: the blanket slides toward the foot end: the top hem comes down and the stripes travel with it
+const blanketV = (cam, t, o = {}) => MN.cloth(cam, { x0: R.bedV.x0 - 0.04, x1: R.bedV.x1 + 0.04, z0: R.bedV.z0 + 0.02, z1: (o.z1 ?? 5.56) - (o.slide ?? 0), y: R.top + 0.04, bumps: MN.valeriaBumps(o), colAt: o.slide ? ((f) => (u, v) => f(u, v + (o.slide ?? 0) / 1.45))(MN.sarapeCol(0.98, 1.45)) : MN.sarapeCol(0.98, 1.45), fringe: o.fringe ?? 0.3, fringeCol: "#e6d4ac", nx: o.nx ?? 110, nz: o.nz ?? 170, relief: o.relief ?? 1.0, soft: o.soft,
   folds: o.folds ?? (o.onBack ? FOLDS.Vback : FOLDS.V) }, t);
 const blanketT = (cam, t, o = {}) => { const B = { x0: R.bedT.x0 - 0.04, x1: R.bedT.x1 + 0.04, z0: R.bedT.z0 + 0.02, z1: o.z1 ?? 5.5 }, cl = MN.cloth(cam, { ...B, y: R.top + 0.04, bumps: [...MN.tomiBumps(o), ...(o.extra ?? [])], colAt: MN.dinoCol(0.98, 1.4), fringe: 0.3, hemCol: "#e8d8a0", relief: o.relief ?? 0.9, hlK: 0.45, maxDark: 0.25, nx: o.nx ?? 110, nz: o.nz ?? 160, soft: o.soft, folds: o.folds ?? FOLDS.T }, t); cl.svg += MN.dinoPrint(cam, cl.top, B.x0, B.x1, B.z0, B.z1 - 0.1, t); return cl; };
 // Valeria's head on the pillow (lying on her side, facing the gap), the braid across the pillow
@@ -210,6 +211,36 @@ export function holdBreath(t, o = {}) {
   const cx = (R.bedV.x0 + R.bedV.x1) / 2;
   return held(t, { cam: { x: cx, y: 1.06, z: 5.45, f: 1800, h0: 1420, pitch: 74 }, lump: 0, head: { turn: 0.25, lookX: 1, lookY: 0.4, hold: 1, breath: 1, fear: 0.5, ...(o.head ?? {}) } });
 }
+// ================================================================ STORY v2 (Jonny's draft-1 note: who is in danger, real danger)
+// Tomi rigged for v2. o.dx / o.dz (m) slide his body toward the gap / the foot end (the hand drags him); o.awake 0..1 opens his
+// eyes (fear); o.armOut 0..1 his gap-side arm reaches out over the edge (her grip); o.leg { rot, foot, bare, twitch, kneeDX, kneeDY }.
+// -> { head, arm, leg (svg), wrist [X,Y,Z] (world, for her grip), ankle / toe (screen), legK }
+function tomiV2(r, t, o = {}) {
+  const dx = o.dx ?? 0, dz = o.dz ?? 0, cx = (R.bedT.x0 + R.bedT.x1) / 2 + dx, T0 = R.top, aw = clamp(o.awake ?? 0);
+  const p = r.P(cx - 0.02, T0 + 0.14, 5.68 + dz), k = p.s / 100;
+  let head = `<ellipse cx="${p.x}" cy="${p.y + 2 * k}" rx="${11 * k}" ry="${7 * k}" fill="#0a0818" opacity="0.35" filter="url(#mBlur8)"/>`;
+  (INFO.heads ??= []).push({ x: p.x, y: p.y, r: 10 * k });
+  head += MN.kidHead(p.x, p.y, k, { who: "T", sleep: aw < 0.35 ? 1 : 0, fear: aw, lookX: -0.6 * aw, lookY: 0.5 * aw, tilt: lerp(o.tilt ?? 14, 4, aw), turn: lerp(0.15, -0.3, aw), blink: o.blink ?? 0, breath: o.breath ?? 0, t, ...(o.head ?? {}) });
+  const sleeve = MN.mul(MN.PAL.shirtT, MN.M.ambC), skin = MN.mul(MN.PAL.skinT, MN.M.ambC);
+  let arm, wrist;
+  const ao = clamp(o.armOut ?? 0);
+  if (ao > 0) {   // the gap-side arm: from the shoulder along his side, then out over the mattress edge, palm open
+    const sh = [R.bedT.x0 + 0.13 + dx, T0 + 0.13, 5.44 + dz], el = [lerp(R.bedT.x0 + 0.16, R.bedT.x0 + 0.0, ao) + dx, T0 + 0.11, lerp(5.2, 5.28, ao) + dz], wr = [lerp(R.bedT.x0 + 0.16, R.bedT.x0 - 0.16, ao) + dx, T0 + lerp(0.1, 0.16, ao), lerp(5.0, 5.12, ao) + dz];
+    wrist = o.wristAt ?? wr;
+    arm = bentArm(r.P(...sh), r.P(...el), r.P(...wrist), k, sleeve, skin, o.armPose ?? "open");
+  } else {
+    const sh = r.P(cx + 0.15, T0 + 0.12, 5.44 + dz), el = r.P(cx + 0.24, T0 + 0.17, 5.7 + dz), wr = r.P(cx + 0.09, T0 + 0.18, 5.82 + dz);
+    arm = bentArm(sh, el, wr, k, sleeve, skin); wrist = [cx + 0.09, T0 + 0.18, 5.82 + dz];
+  }
+  // his leg over the gap-side edge, out from under the blanket (roomShot's v3 leg), shifted with him
+  const L = o.leg ?? {}, kn = r.P(R.bedT.x0 - 0.02 + dx + (L.kneeDX ?? 0), T0 + 0.1 + (L.kneeDY ?? 0), 4.62 + dz * 0.4), kk = kn.s / 100;
+  const lf = MN.legFoot(kn.x, kn.y, kk, { sock: !L.bare, twitch: L.twitch ?? 0, flip: 1, rot: L.rot ?? 4, foot: L.foot ?? 30, len: 28, light: 1 });
+  const fc = MN.mul(MN.PAL.dino, MN.M.ambC), K = (u, v) => `${(kn.x + u * kk).toFixed(1)},${(kn.y + v * kk).toFixed(1)}`;
+  let leg = `<ellipse cx="${(kn.x + 1 * kk).toFixed(1)}" cy="${(kn.y + 2.5 * kk).toFixed(1)}" rx="${(7 * kk).toFixed(1)}" ry="${(3 * kk).toFixed(1)}" fill="#0a0612" opacity="0.8" filter="url(#mBlur3)"/>` + lf.svg + (L.extra ?? "")
+    + `<path d="M${K(-8.5, -1)} Q${K(-4, -6.5)} ${K(0.5, -6.8)} Q${K(5.5, -6.5)} ${K(8.5, -1.5)} Q${K(8, 1.8)} ${K(5.5, 1.4)} Q${K(3, 3.2)} ${K(0.5, 2)} Q${K(-2.2, 3.4)} ${K(-4.5, 1.8)} Q${K(-7.5, 2.6)} ${K(-8.5, -1)} Z" fill="${mix(fc, "#1a1408", 0.3)}" stroke="#1a1328" stroke-width="${Math.max(1.2, 0.16 * kk).toFixed(1)}" filter="url(#mBlur1)"/>`;
+  if (o.leg === false) leg = "";
+  return { head, arm, leg, wrist, ankle: lf.ankle, toe: lf.toe, legK: kk, legOut: lf };
+}
 export function flip(t, o = {}) {
   // v2 (Fable R1 #5): camera 1.3 m high, 20 degrees down, 1.5 m back from the foot ends, looking up the gap. Valeria sits up out of
   // her blanket (hips under it), her torso leans ~60 degrees out over the gap, her left hand braced on the nightstand, her right arm
@@ -258,6 +289,177 @@ export function flip(t, o = {}) {
   const rSh = nearSh, rEl = P(lerp(e0[0], 0.02, ra), lerp(e0[1], T0 + 0.33, ra), lerp(e0[2], 4.74, ra)), rWr = P(lerp(w0[0], g0[0], ra), lerp(w0[1], g0[1], ra), lerp(w0[2], g0[2], ra));
   const rArm = bentArm(rSh, rEl, rWr, k * 1.15, pj, skin, "grip") + `<circle cx="${rEl.x.toFixed(1)}" cy="${rEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pj}"/><circle cx="${rSh.x.toFixed(1)}" cy="${rSh.y.toFixed(1)}" r="${(aw * 0.55).toFixed(1)}" fill="${pj}"/>`;   // joints filled, no outline
   return MN.frame(r.back + r.beds.V.back + bv.svg + r.beds.V.front + r.beds.T.back + tom.head + bt.svg + tom.arm + r.beds.T.front + leg.svg + her + fold + rArm);
+}
+export function lunge(t, o = {}) {
+  // story v2 (7a/7c/8c/9a): flip's rig generalised: o.cam, her lean (o.lean m toward the gap), her right wrist to o.wrist [X,Y,Z]
+  // (his wrist) or to his blanket fold (o.reach, as flip); Tomi from tomiV2 (o.tomi); o.under / o.over svg layers (the hand)
+  // v2 (Fable R1 #5): camera 1.3 m high, 20 degrees down, 1.5 m back from the foot ends, looking up the gap. Valeria sits up out of
+  // her blanket (hips under it), her torso leans ~60 degrees out over the gap, her left hand braced on the nightstand, her right arm
+  // (elbow a little bent) across the gap, the fist closed on a fold of the dino blanket lifted in an arc over Tomi's sock.
+  MN.mood({ candle: 0.85, moon: 0.9 });
+  const cam = o.cam ?? { x: -0.05, y: 1.3, z: 2.55, f: 2050, h0: 1060, pitch: 20 }, r = MN.room(t, { cam }), T0 = R.top, lean = o.lean ?? 0, TO = o.tomi ?? {};
+  const bv = blanketV(cam, t, { lump: 0, tuck: 1, z1: 5.3, ...(o.v ?? {}) });
+  const flap = [{ X: R.bedT.x0 + 0.08, Z: 4.62, rx: 0.12, rz: 0.17, h: 0.06 }], bt = blanketT(cam, t, { extra: o.wrist ? [] : flap, dx: TO.dx, dz: TO.dz, z1: 5.5 + 0.7 * (TO.dz ?? 0) });
+  const tom = tomiV2(r, t, TO);
+  const leg = { svg: tom.leg };
+  const pj = MN.mul(MN.PAL.pjV, MN.M.ambC), pjS = MN.mul(MN.PAL.pjVS, MN.M.ambC), skin = MN.mul(MN.PAL.skinV, MN.M.ambC);
+  const P = (X, Y, Z) => r.P(X, Y, Z), hipC = [-0.6 + lean * 0.4, T0 + 0.12, 5.2], shC = [-0.2 + lean, T0 + 0.43 - lean * 0.25, 4.98 + (o.shDZ ?? 0)];   // hips -> shoulders: ~60 degrees from upright
+  const k = P(...shC).s / 100;
+  // v3 (Fable R2 #7): a real kid's trunk in screen space: 1.3 head-widths at the shoulders, 1.1 at the waist, at most 2.2 head-heights
+  // from the shoulders to where the hips go under her blanket; the stars scattered over it; joints filled, no outlined balls
+  const kh = k * 1.12, headW = 2 * 7.6 * kh, headH = 1.15 * headW, S0 = P(...shC), H0 = P(...hipC);
+  let ax = H0.x - S0.x, ay = H0.y - S0.y; const L0 = Math.hypot(ax, ay), Lt = Math.min(L0, 2.2 * headH * 0.92); ax /= L0; ay /= L0;
+  const nx = -ay, ny = ax, at = (u, w) => [S0.x + ax * Lt * u + nx * w, S0.y + ay * Lt * u + ny * w];
+  const Ws = 1.3 * headW / 2, Wm = 1.1 * headW / 2;
+  const pts = [at(0.02, Ws * 0.78), at(0.1, Ws), at(0.32, Ws * 0.97), at(0.6, Wm), at(0.86, Wm * 1.04), at(1.02, Wm * 1.02), at(1.04, 0), at(1.02, -Wm * 1.02), at(0.86, -Wm * 1.04), at(0.6, -Wm), at(0.32, -Ws * 0.97), at(0.1, -Ws), at(0.02, -Ws * 0.78), at(-0.04, 0)];
+  const torso = MN.spline(pts, true);
+  let her = "";
+  // far (left) arm: braced on the nightstand top, from the far shoulder corner
+  const cS = (u, w) => { const q = at(u, w); return { x: q[0], y: q[1] }; };
+  const farSh = cS(0.1, ny > 0 ? Ws * 0.7 : -Ws * 0.7), nearSh = cS(0.1, ny > 0 ? -Ws * 0.7 : Ws * 0.7);
+  const lSh = farSh, lEl = P(-0.3, T0 + 0.22, 5.32), lWr = P(-0.18, R.stand.h + 0.02, 5.66), aw = 6.2 * k * 1.15;
+  her += bentArm(lSh, lEl, lWr, k * 1.15, pjS, skin, "grip") + `<circle cx="${lEl.x.toFixed(1)}" cy="${lEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pjS}"/>`;
+  her += `<path d="${torso}" fill="${pj}" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`;
+  her += `<path d="${MN.spline([at(0.15, -Ws * 0.9), at(0.45, -Ws * 0.85), at(0.8, -Wm * 0.95)], false)}" stroke="${pjS}" stroke-width="${(0.35 * Wm).toFixed(1)}" fill="none" opacity="0.55" stroke-linecap="round" filter="url(#mBlur3)"/>`;   // the shadow side
+  const hh = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < 12; i++) { const gu = i % 4, gv = Math.floor(i / 4), u = 0.12 + 0.22 * gu + (hh(i + 1) - 0.5) * 0.12, w = ((gv - 1) * 0.55 + (hh(i + 40) - 0.5) * 0.3) * (u < 0.4 ? Ws : Wm), q = at(u, w); her += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(1.5 * k).toFixed(1)}" fill="${MN.mul(MN.PAL.star, MN.M.ambC)}"/>`; }
+  // the head over the near shoulder, looking down at his foot
+  const hd = P(-0.08 + lean, T0 + 0.56 - lean * 0.3, 4.98 + (o.shDZ ?? 0));
+  { const nb = at(-0.02, 0), dx = hd.x - nb[0], dy = hd.y - nb[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nw = 0.2 * headW, e = [nb[0] + ux * l * 0.7, nb[1] + uy * l * 0.7];   // the neck joins head and trunk
+    her += `<path d="M${(nb[0] - uy * nw).toFixed(1)},${(nb[1] + ux * nw).toFixed(1)} L${(e[0] - uy * nw).toFixed(1)},${(e[1] + ux * nw).toFixed(1)} L${(e[0] + uy * nw).toFixed(1)},${(e[1] - ux * nw).toFixed(1)} L${(nb[0] + uy * nw).toFixed(1)},${(nb[1] - ux * nw).toFixed(1)} Z" fill="${skin}" stroke="#1a1328" stroke-width="2"/>` + `<ellipse cx="${nb[0].toFixed(1)}" cy="${nb[1].toFixed(1)}" rx="${(nw * 1.5).toFixed(1)}" ry="${(nw * 0.8).toFixed(1)}" fill="${pj}"/>`; }
+  (INFO.heads ??= []).push({ x: hd.x, y: hd.y, r: 11 * k }); her += MN.kidHead(hd.x, hd.y, k * 1.12, { who: "V", turn: 0.7, tilt: 22, lookX: 0.8, lookY: 0.9, hold: 1, breath: 0.6, fear: 0.45, ...(o.head ?? {}), braid: { ang: 10, len: 24, sway: 0.6 }, t });
+  // the fold of his blanket, lifted in an arc over the sock, and her right fist closed on it
+  // o.reach 0..1 (the film, Part B7: the in-between): 0..0.6 the arm reaches out from her shoulder to the fold's edge, 0.6..1 the fist
+  // closes and lifts the fold in its arc over the sock. Left out = 1 (the sheet's held pose).
+  const rc = o.reach ?? 1, ra = clamp(rc / 0.6), rl = clamp((rc - 0.6) / 0.4), fy = (y) => T0 + 0.04 + (y - T0 - 0.04) * rl, fx = (x) => R.bedT.x0 + 0.01 + (x - R.bedT.x0 - 0.01) * rl;
+  const fA = P(R.bedT.x0 + 0.01, T0 + 0.04, 4.46), fB = P(R.bedT.x0 + 0.01, T0 + 0.04, 4.8), fT = P(fx(R.bedT.x0 - 0.06), fy(T0 + 0.2), 4.62), fL = P(fx(R.bedT.x0 - 0.1), fy(T0 + 0.1), 4.62);
+  const dc = MN.mul(MN.PAL.dino, MN.M.ambC), dcS = MN.mul(MN.PAL.dinoS, MN.M.ambC);
+  const fold = `<path d="M${fA.x},${fA.y} Q${fA.x - 10 * k},${fT.y + 4 * k} ${fT.x},${fT.y} Q${fB.x - 6 * k},${fT.y + 2 * k} ${fB.x},${fB.y} Q${fL.x + 4 * k},${fL.y + 6 * k} ${fA.x},${fA.y} Z" fill="${dc}" stroke="#1a1328" stroke-width="2.4" stroke-linejoin="round"/>`
+    + `<path d="M${fT.x},${fT.y} Q${fL.x},${fL.y + 2 * k} ${fA.x + 2 * k},${fA.y - 2 * k}" stroke="${dcS}" stroke-width="${2.2 * k}" fill="none" opacity="0.7"/>`;
+  const g0 = [R.bedT.x0 - 0.01 + (-0.06) * rl, fy(T0 + 0.2) + 0.0, 4.63], w0 = [-0.1, T0 + 0.28, 4.9], e0 = [-0.06, T0 + 0.22, 4.86];   // the grip rides the fold; w0/e0: the arm folded at her side
+  const W2 = o.wrist ?? g0, E2 = o.wrist ? [lerp(shC[0], W2[0], 0.5), Math.max(shC[1], W2[1]) + 0.06, lerp(shC[2], W2[2], 0.5) - 0.06] : [0.02, T0 + 0.33, 4.74];
+  const rSh = nearSh, rEl = P(lerp(e0[0], E2[0], ra), lerp(e0[1], E2[1], ra), lerp(e0[2], E2[2], ra)), rWr = P(lerp(w0[0], W2[0], ra), lerp(w0[1], W2[1], ra), lerp(w0[2], W2[2], ra));
+  const rArm = bentArm(rSh, rEl, rWr, k * 1.15, pj, skin, "grip") + `<circle cx="${rEl.x.toFixed(1)}" cy="${rEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pj}"/><circle cx="${rSh.x.toFixed(1)}" cy="${rSh.y.toFixed(1)}" r="${(aw * 0.55).toFixed(1)}" fill="${pj}"/>`;   // joints filled, no outline
+  INFO.hand = o.handBox; return MN.frame(r.back + r.beds.V.back + bv.svg + r.beds.V.front + r.beds.T.back + tom.head + bt.svg + tom.arm + r.beds.T.front + (o.under ?? "") + leg.svg + (o.overLegFn ? o.overLegFn(tom) : (o.overLeg ?? "")) + her + (o.wrist ? "" : fold) + rArm + (o.over ?? ""), { grade: o.grade });
+}
+
+// ---- story v2 shots ------------------------------------------------------------------------------------------------
+// the whole bedroom from any camera, Tomi on tomiV2 (o.tomi), Valeria in her bed (o.vh, o.v), o.hand(r, tom) -> { under, over }
+// (under: before his leg; over: after it), o.front svg last
+export function bedroom(t, o = {}) {
+  MN.mood(o.mood ?? { candle: 0.8, moon: 0.9 });
+  const cam = o.cam ?? R.cam.wide, r = MN.room(t, { cam }), TO = o.tomi ?? {};
+  const bv = blanketV(cam, t, o.v ?? {}), bt = blanketT(cam, t, { dx: TO.dx, dz: TO.dz, z1: 5.5 + 0.7 * (TO.dz ?? 0), ...(o.t ?? {}) });
+  const tom = tomiV2(r, t, TO), hd = o.hand ? o.hand(r, tom) : { under: "", over: "" };
+  const vh = o.vhead === false ? "" : valeriaInBed(r, t, o.vh ?? {});
+  return MN.frame(r.back + r.beds.V.back + vh + bv.svg + r.beds.V.front + r.beds.T.back + tom.head + bt.svg + tom.arm + r.beds.T.front + (hd.under ?? "") + tom.leg + (hd.over ?? "") + (o.front ?? ""), { grade: o.grade });
+}
+// a creep hand on the floor in a bedroom camera: walk phase w, world X/Z, heading, scale; its long candle cast + tip shadows
+function floorHand(r, t, H0, o = {}) {
+  const h = MN.hand(0, 0, 1, { pose: "creep", gait: o.gait ?? 0.6, walk: o.walk ?? 0, lifts: o.lifts, world: { P: r.P, X: H0.X, Z: H0.Z, heading: H0.hd, scale: H0.sc }, rim: 0.9, rimSide: [0.3, -1], rimCol: "#e8a050", wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0.2, op: 0.34 } });
+  INFO.hand = h.bbox;
+  return `<g transform="translate(6,18)">${h.cast}</g>` + tipShadows(h, r.P, H0) + h.svg;
+}
+// 0a FRAME 0 (v2): from the gap at the foot end, 1 m up, looking at Tomi's bed: Tomi asleep on his pillow (face to us), his sock foot
+// hanging over the edge, and on the moonlit tiles below, big and near, the hand creeping toward it. o.walk, o.d (m travelled)
+export const V2F0 = { cam: { x: -0.05, y: 0.95, z: 3.72, f: 1300, h0: 700, pitch: 27, yaw: 20 }, X: 0.12, Z: 4.15, hd: 62, sc: 1.45 };
+export function v2frame0(t, o = {}) {
+  const H0 = { ...V2F0, ...(o.H ?? {}) }, hr = H0.hd * Math.PI / 180, d = o.d ?? 0, HH = { ...H0, X: H0.X + Math.cos(hr) * d, Z: H0.Z + Math.sin(hr) * d };
+  return bedroom(t, { cam: o.cam ?? H0.cam, mood: { candle: 0.75, moon: 1 }, vh: { blink: 1, sleep: 1 }, tomi: { breath: 0.5 + 0.5 * Math.sin(t * 1.6), leg: { twitch: o.twitch ?? 0 } },
+    hand: (r) => ({ over: floorHand(r, t, HH, { walk: o.walk ?? 0, lifts: o.lifts }) }) });
+}
+// 1b: Tomi's face asleep, close from above his pillow; o.frown 0..1 (he feels something)
+export function tomiFace(t, o = {}) {
+  const cx = (R.bedT.x0 + R.bedT.x1) / 2;
+  return bedroom(t, { cam: { x: cx - 0.02, y: 1.25, z: 5.0, f: 1900, h0: 1180, pitch: 66 }, mood: { candle: 0.9, moon: 0.8 }, vhead: false, tomi: { breath: 0.5 + 0.5 * Math.sin(t * 1.6), head: { fear: 0.25 * (o.frown ?? 0), blink: 1 }, leg: false } });
+}
+// 3b / 3c: the dark gap under his bed, low at floor level: the bed-skirt fringe sways; o.shadow 0..1 the hand's cast shadow slides in
+export function underGap(t, o = {}) {
+  MN.mood({ candle: 0.55, moon: 1 });
+  const cam = { x: 0.42, y: 0.22, z: 0.05, f: 1100, h0: 980, pitch: 6 };
+  const s = MN.underBed(t, { cam, fringe: o.fringe ?? 0.8, lift: o.lift ?? 0.3, liftX: 0.5, foot: 0, props: [["dust", 0.6, 0.5, 0.03, 1]] });
+  let sh = "";
+  if ((o.shadow ?? 0) > 0.01) { const d = o.shadow, h = MN.hand(0, 0, 1, { pose: "creep", gait: 0.8, walk: -2.4 * d, world: { P: s.P, X: 0.5, Z: lerp(0.45, 1.1, d), heading: -95, scale: 1.3 }, t, end: 0.8, cast: { sy: -1.6, skew: 0.15, op: 0.85 * (1 - d * 0.4) } }); sh = h.cast; }   // only its shadow: the hand itself is out of frame (never seen through)
+  return MN.frame(s.back + s.floor + s.light + sh + s.tomi);
+}
+// the hand closed round his ankle from the gap side (6a, 6b, 7c, 8a): the climb grip seen from behind, fingers round the shin
+function ankleGrip(tom, o = {}) {
+  const a = tom.ankle, k = tom.legK, h = MN.hand(a.x + (o.ox ?? 1.0) * k, a.y - (o.oy ?? 1) * k, k * (o.sc ?? 0.78), { pose: o.pose ?? "climbB", roll: o.roll ?? 90, yaw: o.yaw ?? 0, pitch: o.pitch, dir: o.dir, rim: 0.8, rimSide: [-1, -0.4], rimCol: "#e8a050", wristRim: false, t: o.t ?? 0, end: 1, endBack: 1 });
+  INFO.hand = h.bbox;
+  return h.svg;
+}
+// 6a: close on his ankle at the edge, low in the gap: the fingers close round the sock and yank (o.grip 0..1 closes, o.yank 0..1 pulls)
+export const ANKLE = { x: 0.02, y: 0.5, z: 4.15, f: 1700, h0: 760, pitch: 8, yaw: 24 };
+export function ankleGrab(t, o = {}) {
+  const yk = o.yank ?? 0, g = o.grip ?? 1;
+  return bedroom(t, { cam: o.cam ?? ANKLE, mood: { candle: 0.8, moon: 1 }, vhead: false, tomi: { dx: -0.03 * yk, leg: { rot: 4 + 10 * yk, foot: 30 - 8 * yk, kneeDX: -0.04 * yk, kneeDY: -0.02 * yk, twitch: 0.3 + 0.7 * yk } },
+    hand: (r, tom) => ({ over: g > 0.02 ? ankleGrip(tom, { oy: lerp(7, 1, g), t }) : "" }) });
+}
+// 6b / 8c: wide from the foot end, high: Tomi slides toward the edge (o.slide 0..1), the blanket dragging with him, his eyes open (o.awake)
+export const SLIDE_CAM = { x: 0.35, y: 1.55, z: 3.55, f: 1500, h0: 640, pitch: 36, yaw: 4 };
+export function tomiSlide(t, o = {}) {
+  const sl = o.slide ?? 0;
+  return bedroom(t, { cam: o.cam ?? SLIDE_CAM, mood: { candle: 0.8, moon: 0.95 }, vh: { lookX: 0.9, fear: 0.8, ...(o.vh ?? {}) }, v: { tuck: 1 },
+    tomi: { dx: -0.12 * sl, dz: -0.3 * sl, awake: o.awake ?? 0, armOut: o.armOut ?? 0, leg: { rot: 4 + 14 * sl, foot: 30 - 10 * sl, kneeDX: -0.08 * sl, kneeDY: -0.05 * sl, twitch: 0.5 * sl } },
+    hand: (r, tom) => ({ over: o.grip === false ? "" : ankleGrip(tom, { sc: 1.0, t }) }) });
+}
+// 7a / 7c / 8c: the tug: her lunge across the gap (her knees on her bed, feet under her blanket), her hand on his wrist, the hand at
+// his ankle. o.cam, o.pull 0..1 (how far he is dragged: slide), o.reach 0..1 (her arm to his wrist), o.shake 0..1 (the beds judder)
+export const TUG_CAM = { x: 0.05, y: 2.0, z: 3.75, f: 1500, h0: 620, pitch: 52 };
+export function tug(t, o = {}) {
+  const sl = o.pull ?? 0.6, sk = (o.shake ?? 0) * 0.012, jx = sk * Math.sin(t * 41), jz = sk * Math.sin(t * 33 + 1);
+  const TO = { dx: -0.12 * sl + jx, dz: -0.3 * sl + jz, awake: o.awake ?? 1, armOut: 1, leg: o.leg ?? { rot: 4 + 14 * sl, foot: 30 - 10 * sl, kneeDX: -0.08 * sl, kneeDY: -0.05 * sl, twitch: 0.6 }, head: o.tomiHead };
+  const R0 = R.bedT.x0, cx = (R0 + R.bedT.x1) / 2 + TO.dx;
+  const wrist = [R0 - 0.16 + TO.dx, R.top + 0.16, 5.12 + TO.dz];
+  return lunge(t, { cam: o.cam ?? TUG_CAM, lean: (o.lean ?? 0.12) + jx, reach: o.reach ?? 1, wrist, tomi: { ...TO, wristAt: wrist }, head: { lookX: 0.6, lookY: 0.6, fear: 0.9, hold: 0, ...(o.head ?? {}) },
+    overLegFn: o.grip === false ? null : (tom) => ankleGrip(tom, { t, sc: o.gripSc ?? 1.0 }), grade: o.grade });
+}
+
+// 8a: close on his foot: the sock stretches and slips off (o.slip 0..1); the hand holds its toe end and pulls (o.stretch cm)
+export function sockSlip(t, o = {}) {
+  const sl = clamp(o.slip ?? 0);
+  return bedroom(t, { cam: o.cam ?? ANKLE, mood: { candle: 0.8, moon: 1 }, vhead: false, tomi: { dx: -0.03, leg: { bare: true, rot: 14 - 8 * sl, foot: 22 + 6 * sl, kneeDX: -0.04, kneeDY: -0.02, twitch: 0.6 } },
+    hand: (r, tom) => { const k = tom.legK, so = MN.sockOff(tom.ankle, tom.toe, k, { slip: sl, stretch: (o.stretch ?? 6) * (1 - 0.6 * sl) }), ax = tom.toe.x - tom.ankle.x, ay = tom.toe.y - tom.ankle.y, L = Math.hypot(ax, ay) || 1;
+      const ex = tom.toe.x + ax / L * ((o.stretch ?? 6) * (1 - 0.6 * sl) + 4 + 14 * sl) * k, ey = tom.toe.y + ay / L * ((o.stretch ?? 6) * (1 - 0.6 * sl) + 4 + 14 * sl) * k;
+      const h = MN.hand(ex, ey, k * 0.78, { pose: "climbB", roll: 180, rim: 0.8, rimSide: [-1, -0.4], rimCol: "#e8a050", wristRim: false, t, end: 1, endBack: 1 }); INFO.hand = h.bbox;
+      return { over: so + h.svg }; } });
+}
+// 8b: under his bed: the hand runs backward into the dark dragging the empty sock (o.d 0..1 how far, o.walk phase)
+export function dragSock(t, o = {}) {
+  MN.mood({ candle: 0.55, moon: 1 });
+  const cam = { x: 0.42, y: 0.6, z: 0.2, f: 1250, h0: 480, pitch: 45 }, d = o.d ?? 0;
+  const s = MN.underBed(t, { cam, fringe: 0.6 + 0.3 * Math.sin(t * 2.6), lift: 0.5, liftX: 0.5, props: [["dust", 0.7, 0.3, 0.03, 1]] });
+  const hd = -100, wk = o.walk ?? -2.6 * d * 2, hr = hd * Math.PI / 180, dd = -wk * MN.creepStride(0.8) * 1.15 / 100, X = 0.45 - Math.cos(hr) * dd, Z = 0.35 - Math.sin(hr) * dd, H0 = { X, Z, hd, sc: 1.15 };
+  const h = MN.hand(0, 0, 1, { pose: "creep", gait: 0.8, walk: wk, world: { P: s.P, X, Z, heading: hd, scale: 1.15 }, rim: 0.8, rimSide: [0.3, -1], wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0, op: 0.3 } });
+  INFO.hand = h.bbox;
+  // the sock trails from the index tip toward us on the tiles (its toe end in the fingers)
+  const tp = h.tips[0], k = s.P(X, 0, Z).s / 100, so = MN.sockOff({ x: tp.x + 2 * k, y: tp.y + 26 * k }, { x: tp.x, y: tp.y + 4 * k }, k * 0.9, { slip: 0, stretch: 0 });
+  return MN.frame(s.back + s.floor + s.light + `<g transform="translate(6,20)">${h.cast}</g>` + tipShadows(h, s.P, H0) + so + h.svg + s.tomi);
+}
+// 10b: her blanket seen from the foot end slides toward the end of the bed, pulled from below (o.slide m); her eyes on the pillow
+export function blanketSlide(t, o = {}) {
+  MN.mood({ candle: 0.7, moon: 1 });
+  return roomShot(t, { cam: o.cam ?? { ...R.cam.foot, h0: 780 }, v: { lump: 0, tuck: 1, slide: o.slide ?? 0, breath: 0.5 + 0.5 * Math.sin(t * 2) }, vh: { lookX: 0.2, lookY: 0.4, blink: o.blink ?? 1, fear: o.fear ?? 0 } });
+}
+// the ending (10b-12a): her bed from its foot end, low; her body in pyjamas under the blanket (a pyjama cloth over the same body
+// mounds), her bare feet at the foot end, the blanket sliding off toward us (o.slide m: 0 at her chin .. 1.5 gone past her toes);
+// o.rise 0..1: the hand climbs over the bed end in front of us (the climb grip from behind: the back of the hand, fingers hooked
+// over the mattress edge); o.curl her toes; o.head her face
+export const END_CAM = { x: -0.82, y: 1.1, z: 3.45, f: 1650, h0: 820, pitch: 20 };
+export function bedEnd(t, o = {}) {
+  MN.mood({ candle: 0.5, moon: 1 });
+  const cx = (R.bedV.x0 + R.bedV.x1) / 2, cam = o.cam ?? END_CAM, r = MN.room(t, { cam }), sl = o.slide ?? 0;
+  let s2 = r.back + r.beds.V.back + valeriaInBed(r, t, { lookX: 0.1, lookY: 0.6, ...(o.head ?? {}) });
+  const pj = MN.mul(MN.PAL.pjV, MN.M.amb), bumps = MN.valeriaBumps({ tuck: 1, breath: 0.5 + 0.5 * Math.sin(t * 2) });
+  s2 += MN.cloth(cam, { x0: cx - 0.3, x1: cx + 0.3, z0: 4.22, z1: 5.5, y: R.top + 0.0, noEdge: 1, noDrape: 1, hlSoft: 1, bumps, colAt: () => MN.PAL.pjV, nx: 60, nz: 90, relief: 1.0, folds: [] }, t).svg;
+  const fp = r.P(cx, R.top + 0.04, 4.17), fk = fp.s / 100;
+  s2 += MN.bareFeet(fp.x, fp.y, fk, { curl: o.curl ?? 0, spread: 14, light: 1 });
+  const z1 = 5.56 - sl;
+  if (z1 > R.bedV.z0 + 0.03) s2 += blanketV(cam, t, { lump: 0, tuck: 1, slide: sl }).svg;
+  s2 += r.beds.V.front;
+  const ri = o.rise ?? 0;
+  if (ri > 0.001) { const h = MN.hand(0, 0, 1, { pose: "climbB", world: { P: r.P, X: cx + 0.04, Y: R.top - 0.26 + 0.25 * ri, Z: R.bedV.z0 - 0.05, heading: 90, scale: 1.3 }, rim: 1, rimSide: [-0.4, -1], rimCol: "#bcd2ff", wristRim: false, t, end: 1, endBack: 1 }); INFO.hand = h.bbox; s2 += h.svg; }
+  return MN.frame(s2);
 }
 // it feels the covered foot through the blanket, then slides back off the edge (2D close on his blanket's edge, candle-lit)
 export function feelBack(t, o = {}) {

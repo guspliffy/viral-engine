@@ -1,4 +1,4 @@
-// Legend: La Mano Peluda, code-drawn ROUGH DRAFT 1 (shot list: SHOTS.md, story: OPTIONS-v1.md, lines: lines.json).
+// Legend: La Mano Peluda, code-drawn ROUGH DRAFT 2 (story v2 after Jonny's draft-1 note; shot list: SHOTS-v2.md, lines: lines.json v2).
 //   node storyboards/series/legend/mano-peluda/mp-render.mjs <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s]
 // Voice-led like el-coco/co.mjs: every beat starts when the previous beat ends; a line sits inside its beat (lead); a beat is as long
 // as the story says or as long as its voice needs. Designs: tools/svg2d/lib/legend-mano.mjs (MN); the sheet's shots
@@ -13,7 +13,7 @@ const { lerp, clamp, ease, n } = L;
 
 export const W = 1080, H = 1920, FPS = 30;
 const VO = "out/legend-mano/vo", SPEC = JSON.parse(readFileSync("storyboards/series/legend/mano-peluda/lines.json", "utf8"));
-const KEY = /hand|peluda|foot|feet|blanket|sock|cat|door|safe|dark|thief|wrist|bed/i;
+const KEY = /hand|peluda|foot|feet|blanket|sock|safe|bed|grabbed|pulled|arm/i;
 export const DEV = process.env.MP_DEV === "1";
 export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
 
@@ -23,7 +23,7 @@ function readWav(p) {
   return { sr, s: new Int16Array(data.buffer.slice(data.byteOffset, data.byteOffset + (data.length & ~1)), 0, data.length >> 1) };
 }
 // long lines are split into phrases of at most ~36 characters so the subtitle stays at 74 px (two rows of <= 19)
-const CAPS = { L02: "They call it|La Mano Peluda.|The hairy hand.", L05: "In Mexico,|every kid knows it.|The hand of a thief,|cut off at the wrist...|still looking|for the rest of him.", L06: "Valeria knew the rule.|Feet under the blanket.|Always.", L07: "Then the hand stopped.|And turned.|Toward her bed.", L09: "She couldn't scream.|She couldn't get out of bed.", L10: "So she reached across...|and kept her feet|under her own blanket.", L11: "The hand felt the blanket...|and slid back into the dark.", L13: "Then the cat scratched|at the door.|From the hallway.", L15: "Tonight, keep your feet|under the blanket.|Unless something's already|in there with you." };
+const CAPS = { L02: "They call it|La Mano Peluda.|The hairy hand.", L03: "If it gets your foot,|it drags you under the bed...|and you're never|seen again.", L05: "Every kid in Mexico|knows the rule.|Feet under the blanket.|Always.", L07: "She couldn't put her feet|on the floor.|So she grabbed his arm,|and pulled.", L09: "Safe.|Feet under the blanket.", L10: "It doesn't wait for your foot|to slip out." };
 const capText = (ln) => { if (CAPS[ln.id]) return CAPS[ln.id]; const ws = ln.text.split(/\s+/), tot = ln.text.length, k = Math.ceil(tot / 36); if (k < 2) return ln.text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) { out.push([]); } out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
 export const LINE = Object.fromEntries(SPEC.lines.map(([id, who, text]) => [id, { id, who, text }]));
 for (const ln of Object.values(LINE)) {
@@ -57,28 +57,27 @@ export const ORDER = Object.keys(LINE).sort();
 
 // ---------------------------------------------------------------- the beats (SHOTS.md): [beat, line, nominal s, { lead, tail }]
 // A beat is as long as max(nominal, lead + line + tail). Beats 0-2 add up to 10.5 s: the opening stays on the hand (F1).
+// story v2 (SHOTS-v2.md): beats 10 and 11 have no line (silence, the blanket slides); beat 12 is L10, hard cut on "out."
 const CFG = [
-  [0, "L00", 2.4, { lead: 0.05, tail: 0.1 }], [1, "L01", 2.6, { lead: 0.1, tail: 0.2 }], [2, "L02", 5.5, { lead: 0.15, tail: 0.2 }],
-  [3, "L03", 3.0, { lead: 0.3, tail: 0.4 }], [4, "L04", 3.0, { lead: 0.1, tail: 0.3 }], [5, "L05", 7.6, { lead: 0.15, tail: 0.3 }],
-  [6, "L06", 6.0, { lead: 0.4, tail: 0.5 }], [7, "L07", 3.4, { lead: 0.2, tail: 0.5 }], [8, "L08", 2.4, { lead: 0.1, tail: 0.3 }],
-  [9, "L09", 3.3, { lead: 0.1, tail: 0.3 }], [10, "L10", 3.5, { lead: 0.15, tail: 0.3 }], [11, "L11", 4.0, { lead: 0.15, tail: 0.5 }],
-  [12, "L12", 1.8, { lead: 0.3, tail: 0.6 }], [13, "L13", 3.9, { lead: 0.6, tail: 0.4 }], [14, "L14", 2.9, { lead: 0.4, tail: 0.6 }],
-  [15, "L15", 4.0, { lead: 0.3, tail: 0.0 }],
+  [0, "L00", 2.4, { lead: 0.05, tail: 0.1 }], [1, "L01", 2.6, { lead: 0.1, tail: 0.2 }], [2, "L02", 5.0, { lead: 0.15, tail: 0.2 }],
+  [3, "L03", 6.3, { lead: 0.1, tail: 0.3 }], [4, "L04", 2.4, { lead: 0.1, tail: 0.3 }], [5, "L05", 6.0, { lead: 0.2, tail: 0.4 }],
+  [6, "L06", 3.0, { lead: 0.35, tail: 0.2 }], [7, "L07", 5.4, { lead: 0.15, tail: 0.4 }], [8, "L08", 3.0, { lead: 0.1, tail: 0.2 }],
+  [9, "L09", 4.0, { lead: 0.2, tail: 0.5 }], [10, null, 2.6], [11, null, 2.4], [12, "L10", 2.8, { lead: 0.8, tail: 0.0 }],
 ];
 export const BEAT = {};
 { let cur = 0;
-  for (const [nn, id, nom, o] of CFG) {
+  for (const [nn, id, nom, o = {}] of CFG) {
     const b = { n: nn, line: id, at: cur }; BEAT[nn] = b;
-    const need = (o.lead ?? 0.1) + LINE[id].len + (o.tail ?? 0.25);
+    const need = id ? (o.lead ?? 0.1) + LINE[id].len + (o.tail ?? 0.25) : 0;
     b.dur = Math.max(nom, need); b.end = b.at + b.dur;
-    LINE[id].at = b.at + (o.lead ?? 0.1); LINE[id].end = LINE[id].at + LINE[id].len;
+    if (id) { LINE[id].at = b.at + (o.lead ?? 0.1); LINE[id].end = LINE[id].at + LINE[id].len; }
     cur = b.end;
   } }
 for (let i = 1; i < ORDER.length; i++) if (LINE[ORDER[i]].at < LINE[ORDER[i - 1]].end) throw new Error("voices overlap at " + ORDER[i]);
 const B = (k) => BEAT[k];
 const WD = (id, w, k = 0) => LINE[id].at + wordAt(LINE[id], w, k), WE = (id, w, k = 0) => LINE[id].at + wordEnd(LINE[id], w, k);
 export const WDt = WD, WEt = WE;
-export const DUR = +(WE("L15", "you") + 0.08).toFixed(2);   // hard cut on "with you."
+export const DUR = +(WE("L10", "out") + 0.08).toFixed(2);   // hard cut on "out."
 export const TL_LINES = ORDER.map((id) => LINE[id]);
 
 // ---------------------------------------------------------------- helpers
@@ -126,10 +125,6 @@ const strideM = (g, sc) => MN.creepStride(g) * sc / 100;
 // phase of a walk at v cycles/s that stops: full speed until a, then slows linearly to rest over b seconds
 const walkStop = (u, v, a, b) => { const q = clamp((u - a) / b) * b; return v * (Math.min(u, a) + q - q * q / (2 * b)); };
 const W0 = (tw) => walkStop(tw, 1.5, 1.9, 0.5);
-// 7a: the four nails tap one after another, each a lift, a strike on the tile and a small recoil (the mix taps on the same times)
-export const TICKS = () => [0, 1, 2, 3].map((i) => B(7).at + 0.3 + 0.17 * i);
-const nailUp = (i, t) => { const T = TICKS()[i], d = t - T; return d > -0.16 && d < 0 ? 26 * Math.sin(Math.PI * (d + 0.16) / 0.16) : d >= 0 && d < 0.09 ? 6 * Math.sin(Math.PI * d / 0.09) : 0; };
-
 // ---------------------------------------------------------------- the shots
 const SHOTS = [];
 const shot = (id, beat, off, fn, capPref) => SHOTS.push({ id, beat, off, fn, capPref });
@@ -137,19 +132,14 @@ const S_ = (id) => SHOTS.find((s) => s.id === id);
 const CAP_TOP = [330, 260, 400, 480, 560], CAP_LOW = [560, 480, 400, 330, 260];
 const F0 = SH.F0;
 
-// ---- beat 0 "Your foot's out of the blanket." 0a FRAME 0: the hand creeps to the sock from frame 1, the toes twitch
-const T0B = 1.3, T1A = () => B(1).at, T1B = () => B(1).at + 1.5, T2A = () => B(2).at, T2B = () => B(2).at + 2.5, T2C = () => B(2).at + 4.0;
-const F0P = (t) => SH.frame0(t, { tw: t, plant: true, gait: GAITW, walkAt: W0 });
-shot("0a", 0, () => 0, (u, x) => drift(() => F0P(x.t), 1.0, 1.05, 560, 900, u, x.dur));
-// 0b: the punch-in on the walking fingertips (frame 0's camera, longer lens, lower on the tips)
-// 0b: the punch-in: frame 0's camera, 1.75x on the walking fingertips and their contact shadows (the tips centre the frame)
-// the punch-in follows the tips' centroid smoothed: sampled every 0.1 s once at load and interpolated (a per-frame centroid bobs with
-// every step and shook the frame)
-const TIPC = (() => { const out = []; for (let i = 0; i <= 14; i++) { const t = 1.1 + 0.1 * i; resetInfo(); F0P(t); const tp = SH.INFO.tips.filter((q) => q.i < 4); out.push([tp.reduce((a, q) => a + q.x, 0) / tp.length, tp.reduce((a, q) => a + q.y, 0) / tp.length]); } return out; })();
-const tipC = (t) => { const f = Math.min(14, Math.max(0, (t - 1.1) / 0.1)), i = Math.min(13, Math.floor(f)), v = f - i, a = TIPC[i], b = TIPC[i + 1]; const s0 = (q) => (TIPC[Math.max(0, q - 1)][0] + TIPC[q][0] + TIPC[Math.min(14, q + 1)][0]) / 3, s1 = (q) => (TIPC[Math.max(0, q - 1)][1] + TIPC[q][1] + TIPC[Math.min(14, q + 1)][1]) / 3; return [lerp(s0(i), s0(i + 1), v), lerp(s1(i), s1(i + 1), v)]; };
-shot("0b", 0, () => T0B, (u, x) => { const r = run(() => F0P(x.t)), [cx, cy] = tipC(x.t), k = lerp(1.75, 1.85, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, cx, cy, 540, 1050); });
-// ---- beat 1 "Pull it back. Slowly." a generic floor shot: underBed + the creep hand (walking or stopped, fingers lifting), its cast
-// shadow and a contact shadow under each planted tip
+// ---- beat 0 "Your foot's out of the blanket." 0a FRAME 0 (v2): Tomi asleep, his sock foot over the edge, the hand big on the tiles
+//      creeping to it (planted walk); 0b the punch-in on the hand
+const F0V = (t) => SH.v2frame0(t, { walk: W0(t), d: W0(t) * strideM(GAITW, SH.V2F0.sc) });
+shot("0a", 0, () => 0, (u, x) => drift(() => F0V(x.t), 1.0, 1.06, 540, 1150, u, x.dur));
+const HANDC = (() => { const out = []; for (let i = 0; i <= 16; i++) { resetInfo(); F0V(1.1 + 0.1 * i); const [x0, y0, x1, y1] = SH.INFO.hand; out.push([(x0 + x1) / 2, y0 + (y1 - y0) * 0.35]); } return out; })();
+const handC = (t) => { const f = Math.min(16, Math.max(0, (t - 1.1) / 0.1)), i = Math.min(15, Math.floor(f)), v = f - i; return [lerp(HANDC[i][0], HANDC[i + 1][0], v), lerp(HANDC[i][1], HANDC[i + 1][1], v)]; };
+shot("0b", 0, () => 1.3, (u, x) => { const r = run(() => F0V(x.t)), [cx, cy] = handC(x.t), k = lerp(1.55, 1.7, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, cx, cy, 540, 1200); });
+// ---- beat 1 "Pull it back. Slowly." 1a under his foot, index + middle lift toward the sock; 1b Tomi's face asleep, a small frown
 function creepAt(t, cam, H0, o = {}) {
   MN.mood({ candle: o.candle ?? 0.85, moon: 0.9 });
   const s = MN.underBed(t, { cam, fringe: 0.35, twitch: o.twitch ?? 0.3, props: o.props ?? [["dust", 0.55, 0.2, 0.03, 2]] }), hd = H0.hd, r = hd * Math.PI / 180, X = H0.X + Math.cos(r) * (o.d ?? 0), Z = H0.Z + Math.sin(r) * (o.d ?? 0), HH = { ...H0, X, Z };
@@ -157,82 +147,52 @@ function creepAt(t, cam, H0, o = {}) {
   SH.INFO.hand = h.bbox;
   return MN.frame(s.back + s.floor + s.light + s.tomi + `<g transform="translate(6,24)">${h.cast}</g>` + SH.tipShadows(h, s.P, HH) + h.svg);
 }
-// 1a: low along the tiles toward his bed: the sock hangs above, the hand stops under it, index + middle lift toward it, the toes curl
 const LOWC = { x: 0.12, y: 0.55, z: 0.15, f: 1100, h0: 760, pitch: 40 };
 const W1A = (u) => walkStop(u, 1.5, 0.3, 0.5);
-shot("1a", 1, T1A, (u, x) => { const lf = ramp(u, 0.2, 1.0) * (0.85 + 0.15 * Math.sin(x.t * 2.2)); return drift(() => creepAt(x.t, LOWC, { X: 0.08, Z: 0.64, hd: 30, sc: 1.2 }, { gait: GAITW, walk: W1A(u) + 0.4, d: W1A(u) * strideM(GAITW, 1.2), lifts: [1.2 * lf, 1.0 * lf, 0, 0, 0], twitch: 0.3 + 0.7 * ramp(u, 0.6, 1.0) }), 1.18, 1.28, 600, 760, u, x.dur); });
-// 1b: from Valeria's mattress edge, 40 degrees down: the hand creeps across the stripe, its candle shadow long on the tiles
-const W1B = (u) => 1.5 * u;
-const MATC = { x: 0.42, y: 0.55, z: -0.02, f: 1500, h0: 760, pitch: 40 };
-shot("1b", 1, T1B, (u, x) => drift(() => creepAt(x.t, MATC, { X: 0.33, Z: 0.52, hd: 8, sc: 1.25 }, { gait: GAITW, walk: W1B(u) + 0.15, d: W1B(u) * strideM(GAITW, 1.25), sy: -1.6, skew: 0.5, props: [["dust", 0.7, 0.3, 0.03, 1], ["crayon", 0.22, 0.38]] }), 1.0, 1.06, 540, 900, u, x.dur));
-// ---- beat 2 "They call it La Mano Peluda. The hairy hand." 2a the fingers drum one tap per syllable (cell 5); 2b/2c it climbs his bed leg
-// the drum close: its centre from the hand's box averaged over a drum cycle once (the per-frame box jumped when a finger lifted)
+shot("1a", 1, () => B(1).at, (u, x) => { const lf = ramp(u, 0.2, 1.0) * (0.85 + 0.15 * Math.sin(x.t * 2.2)); return drift(() => creepAt(x.t, LOWC, { X: 0.08, Z: 0.64, hd: 30, sc: 1.2 }, { gait: GAITW, walk: W1A(u) + 0.4, d: W1A(u) * strideM(GAITW, 1.2), lifts: [1.2 * lf, 1.0 * lf, 0, 0, 0], twitch: 0.3 + 0.7 * ramp(u, 0.6, 1.0) }), 1.18, 1.28, 600, 760, u, x.dur); });
+shot("1b", 1, () => B(1).at + 1.4, (u, x) => drift(() => SH.tomiFace(x.t, { frown: ramp(u, 0.2, 0.9) }), 1.0, 1.08, 540, 700, u, x.dur), CAP_TOP);
+// ---- beat 2 "They call it La Mano Peluda. The hairy hand." 2a the fingers drum one tap per syllable; 2b it climbs his bed leg
 const DRUMC = (() => { let ax = 0, ay = 0; for (let i = 0; i < 10; i++) { resetInfo(); SH.drum(5, { drum: i / 10 }); const [x0, y0, x1, y1] = SH.INFO.hand; ax += (x0 + x1) / 20; ay += (y0 + (y1 - y0) * 0.6) / 10; } return [ax, ay]; })();
-shot("2a", 2, T2A, (u, x) => { const r = run(() => SH.drum(x.t, { drum: drumPh(x.t) })), k = lerp(1.55, 1.65, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, DRUMC[0], DRUMC[1], 540, 1150); });   // close on the drumming fingertips
-shot("2b", 2, T2B, (u, x) => drift(() => SH.climb(x.t, { rise: 0.06 * ramp(u, 0, x.dur), cam: { ...SH.CLIMB.cam, h0: 1420 } }), 1.0, 1.05, 540, 1100, u, x.dur));   // the camera tilted up: the mattress edge at the top, clear for the caption
-shot("2c", 2, T2C, (u, x) => drift(() => SH.climb(x.t, { rise: 0.05 + 0.07 * ramp(u, 0, x.dur), cam: { ...SH.CLIMB.cam, y: 0.34, f: 1900, h0: 1560, pitch: 0 }, lift: 0.4 + 0.3 * ramp(u, 0.3, x.dur) }), 1.0, 1.05, 540, 800, u, x.dur));
-// ---- beat 3 "Valeria saw it first." her eyes over the hem slide toward Tomi's bed; the cat lump at her feet breathes (the plant)
-shot("3a", 3, () => B(3).at, (u, x) => drift(() => SH.valeriaAwake(x.t, { cam: { ...MN.ROOM.cam.foot, h0: 780 }, vh: { lookX: lerp(-0.3, 0.9, ramp(u, 0.6, 1.4)), lookY: 0.2, fear: lerp(0.2, 0.6, ramp(u, 0.8, 1.6)), blink: blinkAt(x.t, 3) } }), 1.0, 1.16, 540, 1100, u, x.dur), CAP_TOP);   // a slow push toward her eyes and the lump
-// ---- beat 4 "It touched her brother's sock." 4a the index reaches and touches the sock on "touched"; 4b the toes twitch away
-shot("4a", 4, () => B(4).at, (u, x) => drift(() => SH.sockTouch(x.t, { reach: ramp(x.t, B(4).at + 0.1, WD("L04", "touched") + 0.05), twitch: x.t > WD("L04", "touched") ? 0.5 + 0.5 * Math.sin(x.t * 9) : 0.2 }), 1.0, 1.06, 600, 500, u, x.dur));
-const SPRAWL = { x: 0.0, y: 1.25, z: 3.55, f: 1500, h0: 800, pitch: 28, yaw: 22 };
-shot("4b", 4, () => WD("L04", "sock") - 0.05, (u, x) => { MN.mood({ candle: 0.8, moon: 0.9 }); const jerk = ramp(u, 0.05, 0.35); return drift(() => SH.roomShot(x.t, { cam: SPRAWL, t: { kick: 0.4 }, twitch: 1, legRot: lerp(4, 18, jerk) + 2 * Math.sin(x.t * 8) * (1 - jerk), legFoot: lerp(30, 12, jerk) }), 1.9, 2.0, 360, 1080, u, x.dur, 180, -120); });
-// ---- beat 5 the thief line: 5a it rises on its wrist, palm to us; 5a2 close on the bandaged wrist ("cut off at the wrist");
-//      5b its fingers feel along Tomi's leg over the blanket ("still looking"); 5c back to Valeria's face, eyes wide
-const HERO5 = { ...MN.UNDER.hero, h0: 1260 };   // the rise framed 260 px lower than the sheet: the fingertips clear the caption band
-shot("5a", 5, () => B(5).at, (u, x) => drift(() => SH.thief(x.t, { cam: HERO5, from: "creep", amt: ramp(u, 0.2, 1.6) }), 1.0, 1.06, 540, 1000, u, x.dur));
-shot("5a2", 5, () => WD("L05", "the") - 0.3, (u, x) => { const r = run(() => SH.thief(x.t, { cam: HERO5, bristle: 0.55 + 0.35 * ramp(u, 0, x.dur), sway: Math.sin(x.t * 1.7) })), w = SH.INFO.wrist ?? { x: 540, y: 1300 }, k = lerp(1.3, 1.5, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, w.x, w.y - 80, 540, 1420); });   // the bandaged wrist low in frame, the fingertips under the caption band
-shot("5b", 5, () => WD("L05", "still") - 0.2, (u, x) => drift(() => SH.feelBack(x.t, { press: 0.5 + 0.5 * Math.sin(x.t * 3) }), 1.0, 1.05, 540, 900, u, x.dur, -20, 0));
-shot("5c", 5, () => WD("L05", "rest") - 0.25, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 0.6, hold: 0.4, lookX: 1, lookY: 0.4, blink: blinkAt(x.t, 5) } }), 1.0, 1.04, 540, 700, u, x.dur), CAP_TOP);
-// ---- beat 6 "Valeria knew the rule. Feet under the blanket. Always." 6a she pulls her feet up (the cat dives under, the lump moves with
-//      them); 6b she holds her breath. Calm before the storm: slow, quiet
-shot("6a", 6, () => B(6).at, (u, x) => drift(() => SH.tuck(x.t, { tuck: ramp(u, 0.3, 2.6), lump: lerp(0.0, 0.35, ramp(u, 0.6, 2.4)), catDX: 14 * ramp(u, 0.4, 2.4), catDY: 6 * ramp(u, 0.4, 2.4), vh: { blink: blinkAt(x.t, 6) } }), 1.0, 1.06, 540, 900, u, x.dur));
-shot("6b", 6, () => WD("L06", "feet") - 0.1, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 0.4, hold: ramp(u, 0.3, 1.2), lookX: 0.7, blink: blinkAt(x.t, 7) } }), 1.0, 1.06, 540, 720, u, x.dur), CAP_TOP);
-// ---- beat 7 "Then the hand stopped. And turned. Toward her bed." 7a four nail tips in the dark slot, then ALL SOUND OUT; 7b it turns
-//      toward the camera (her) and lifts its index
-// 7a: close on the four nails in the dark slot (B6: at 1x they were small tags), pushing in while they tap
-shot("7a", 7, () => B(7).at, (u, x) => { const r = run(() => SH.ticTic(x.t, { nailUp, glint: 0.6 + 0.4 * ramp(u, 0, 0.6), lift: 0.55 + 0.25 * Math.sin(x.t * 3) * (1 - ramp(u, 0.5, 1.0)) })), k = lerp(1.7, 1.9, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, 365, 1250, 540, 1250); });
-shot("7b", 7, () => WD("L07", "turned") - 0.3, (u, x) => drift(() => SH.sense(x.t, { hd: lerp(-60, -112, ramp(u, 0.1, 0.9)), walk: 1.6 * ramp(u, 0.05, 0.95), lf: ramp(u, 0.5, 1.3) }), 1.0, 1.1, 560, 900, u, x.dur));
-// ---- beat 8 "Her brother started to kick in his sleep." Tomi kicks, the foot swings out further over the edge; the hand on the floor below
-const W8A = (u) => 0.8 * u;
-function kick(t, u) {
-  MN.mood({ candle: 0.8, moon: 0.9 });
-  const k1 = Math.max(0, Math.sin(u * 5.2)) * ramp(u, 0.2, 0.5), P = (X, Y, Z) => MN.Pc(SPRAWL, X, Y, Z), R = MN.ROOM;
-  const wk = W8A(u), dd = wk * strideM(GAITW, 1.0), H0 = { X: R.bedT.x0 - 0.3 + Math.cos(70 * Math.PI / 180) * dd, Z: 4.35 + Math.sin(70 * Math.PI / 180) * dd, hd: 70, sc: 1.0 };
-  const h = MN.hand(0, 0, 1, { pose: "creep", gait: GAITW, walk: wk, world: { P, X: H0.X, Z: H0.Z, heading: H0.hd, scale: H0.sc }, rim: 0.8, rimSide: [0.3, -1], rimCol: "#e8a050", wristRim: false, t, end: 0.6, cast: { sy: -1, skew: 0, op: 0.3 } });
-  const r = SH.roomShot(t, { cam: SPRAWL, t: { kick: 0.4 + 0.6 * k1 }, twitch: 0.6 + 0.4 * k1, legRot: 4 + 26 * k1, legFoot: 30 - 12 * k1, front: `<g transform="translate(4,10)">${h.cast}</g>` + h.svg });
-  SH.INFO.hand = h.bbox; return r;
-}
-shot("8a", 8, () => B(8).at, (u, x) => drift(() => kick(x.t, u), 1.0, 1.08, 420, 1150, u, x.dur));
-// ---- beat 9 "She couldn't scream. She couldn't get out of bed." 9a fear 1.0, lips pressed; 9b her eyes go to her own feet and back
-shot("9a", 9, () => B(9).at, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 1, hold: 1, breath: 1, lookX: 0.6, lookY: 0.3, blink: 0 } }), 1.04, 1.12, 540, 700, u, x.dur), CAP_TOP);
-shot("9b", 9, () => WD("L09", "she", 1) - 0.1, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 1, hold: 1, lookX: lerp(0.6, -0.2, tri(u, 0.7, 0.6)), lookY: lerp(0.3, -1, tri(u, 0.7, 0.6)), blink: 0 } }), 1.12, 1.16, 540, 700, u, x.dur), CAP_TOP);
-// ---- beat 10 "So she reached across... and kept her feet under her own blanket." 10a the flip; 10b her own blanket's foot end, the lump still there
-shot("10a", 10, () => B(10).at, (u, x) => drift(() => SH.flip(x.t, { reach: ramp(u, 0.0, 1.2) }), 1.1, 1.15, 200, 0, u, x.dur), CAP_TOP);   // zoomed from the top left: her head lower, Tomi's head sliver leaves the right edge: Tomi's head sliver leaves the right edge
-shot("10b", 10, () => WD("L10", "kept") - 0.15, (u, x) => drift(() => SH.valeriaAwake(x.t, { vh: { lookX: 0.2, lookY: 0.9, fear: 0.7, blink: blinkAt(x.t, 10) } }), 1.12, 1.18, 330, 1280, u, x.dur, 60, 0));   // the lump big, her eyes kept whole at the top
-// ---- beat 11 "The hand felt the blanket... and slid back into the dark." 11a palm on the blanket over the foot, press, then retreat; 11b it
-//      slides back under his bed into the dark, the fringe swings
-shot("11a", 11, () => B(11).at, (u, x) => drift(() => SH.feelBack(x.t, { press: 0.5 + 0.5 * Math.sin(x.t * 2.2), retreat: ramp(x.t, WD("L11", "and") - 0.1, WD("L11", "slid") + 0.4) }), 1.0, 1.12, 540, 900, u, x.dur));
-const BACKC = { x: 0.42, y: 0.6, z: 0.2, f: 1250, h0: 700, pitch: 45 };
-const W11B = (u) => -2.6 * u;
-function slideBack(t, u, dur) {
-  MN.mood({ candle: 0.55, moon: 1 });
-  const s = MN.underBed(t, { cam: BACKC, fringe: 0.6 + 0.3 * Math.sin(t * 2.6), lift: 0.6 * (1 - ramp(u, 0.6, dur)), liftX: 0.5, props: [["dust", 0.7, 0.3, 0.03, 1]] });
-  const hd = -100, wk = W11B(u), d = -wk * strideM(0.8, 1.15), hr = hd * Math.PI / 180, X = 0.45 - Math.cos(hr) * d, Z = 0.4 - Math.sin(hr) * d, H0 = { X, Z, hd, sc: 1.15 };   // it backs away wrist first, stepping: the fingertips stay toward us
-  const h = MN.hand(0, 0, 1, { pose: "creep", gait: 0.8, walk: wk, world: { P: s.P, X, Z, heading: hd, scale: 1.15 }, rim: 0.8 * (1 - ramp(u, 0.4, dur)), rimSide: [0.3, -1], wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0, op: 0.3 } });
-  SH.INFO.hand = h.bbox;
-  return MN.frame(s.back + s.floor + s.light + `<g transform="translate(6,20)">${h.cast}</g>` + SH.tipShadows(h, s.P, H0) + h.svg + s.tomi);
-}
-shot("11b", 11, () => WD("L11", "slid") + 0.35, (u, x) => drift(() => slideBack(x.t, u, x.dur), 1.0, 1.05, 540, 900, u, x.dur));
-// ---- beat 12 "Safe." she lies back, the eyes close, exhale
-shot("12a", 12, () => B(12).at, (u, x) => drift(() => SH.relief(x.t, { head: { blink: lerp(0, 0.9, ramp(u, 0.3, 1.0)), relief: ramp(u, 0, 0.8) } }), 1.0, 1.12, 540, 760, u, x.dur, 0, 40), CAP_TOP);
-// ---- beat 13 "Then the cat scratched at the door. From the hallway." the scratch first; 13a the hallway; 13b her eyes snap open
-shot("13a", 13, () => B(13).at, (u, x) => drift(() => SH.door(x.t), 1.0, 1.07, 640, 1250, u, x.dur));
-shot("13b", 13, () => WD("L13", "from") - 0.35, (u, x) => drift(() => SH.holdBreath(x.t, { head: { blink: 1 - ramp(u, 0.15, 0.3), fear: ramp(u, 0.2, 0.5), hold: 1, lookX: 0.2, lookY: 1 } }), 1.08, 1.14, 540, 700, u, x.dur), CAP_TOP);
-// ---- beat 14 "So what was at her feet?" the lump at her feet shifts, five finger ridges show, it starts to crawl up
-shot("14a", 14, () => B(14).at, (u, x) => drift(() => SH.lumpCrawl(x.t, { lumpZ: lerp(4.8, 4.95, ramp(u, 0.6, x.dur)), fingers: lerp(0.1, 0.7, ramp(u, 0.4, x.dur)) }), 1.0, 1.08, 540, 900, u, x.dur), CAP_TOP);
-// ---- beat 15 HELD MOMENT: the ridges crawl up her chest toward her chin, her eyes wide; hard cut on "with you."
-shot("15a", 15, () => B(15).at, (u, x) => drift(() => SH.held(x.t, { creep: lerp(0.55, 1.0, ramp(u, 0, x.dur)) }), 1.0, 1.1, 540, 820, u, x.dur), CAP_TOP);
+shot("2a", 2, () => B(2).at, (u, x) => { const r = run(() => SH.drum(x.t, { drum: drumPh(x.t) })), k = lerp(1.55, 1.65, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, DRUMC[0], DRUMC[1], 540, 1150); });
+shot("2b", 2, () => B(2).at + 2.6, (u, x) => drift(() => SH.climb(x.t, { rise: 0.08 * ramp(u, 0, x.dur), cam: { ...SH.CLIMB.cam, h0: 1420 } }), 1.0, 1.06, 540, 1100, u, x.dur));
+// ---- beat 3 "If it gets your foot, it drags you under the bed... and you're never seen again." 3a the index touches the sock;
+//      3b the dark gap under the bed, the hand's shadow sliding in; 3c the fringe settling, still
+shot("3a", 3, () => B(3).at, (u, x) => drift(() => SH.sockTouch(x.t, { reach: ramp(x.t, B(3).at + 0.1, WE("L03", "foot")), twitch: x.t > WE("L03", "foot") ? 0.5 + 0.5 * Math.sin(x.t * 9) : 0.2 }), 1.0, 1.06, 600, 500, u, x.dur));
+shot("3b", 3, () => WD("L03", "drags") - 0.15, (u, x) => drift(() => SH.underGap(x.t, { shadow: ramp(x.t, WD("L03", "drags"), WE("L03", "bed") + 0.3), fringe: 0.6 + 0.4 * ramp(u, 0, 0.8) }), 1.0, 1.1, 540, 1000, u, x.dur));
+shot("3c", 3, () => WD("L03", "never") - 0.2, (u, x) => drift(() => SH.underGap(x.t, { fringe: 1 - 0.85 * ramp(u, 0, x.dur), lift: 0.3 * (1 - ramp(u, 0, x.dur)) }), 1.15, 1.3, 540, 1050, u, x.dur));
+// ---- beat 4 "Valeria saw it." her eyes over her hem slide to Tomi's bed and widen (no cat)
+shot("4a", 4, () => B(4).at, (u, x) => drift(() => SH.valeriaAwake(x.t, { cam: { ...MN.ROOM.cam.foot, h0: 780 }, marks: false, v: { lump: 0 }, vh: { lookX: lerp(-0.3, 0.9, ramp(u, 0.2, 0.9)), lookY: 0.2, fear: lerp(0.2, 0.9, ramp(u, 0.6, 1.4)), blink: blinkAt(x.t, 3) } }), 1.0, 1.14, 540, 1100, u, x.dur), CAP_TOP);
+// ---- beat 5 "Every kid in Mexico knows the rule. Feet under the blanket. Always." 5a her feet pull up under the blanket (slow);
+//      5b she holds her breath (calm, quiet; one tk stays in the sound)
+shot("5a", 5, () => B(5).at, (u, x) => drift(() => SH.tuck(x.t, { tuck: ramp(u, 0.3, 3.0), lump: 0, cat: false, vh: { blink: blinkAt(x.t, 6) } }), 1.0, 1.08, 540, 900, u, x.dur));
+shot("5b", 5, () => WD("L05", "feet") - 0.1, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 0.4, hold: ramp(u, 0.3, 1.2), lookX: 0.7, blink: blinkAt(x.t, 7) } }), 1.0, 1.08, 540, 720, u, x.dur), CAP_TOP);
+// ---- beat 6 "Then it grabbed him." 6a close on his ankle: the fingers close round the sock on "grabbed", a hard yank;
+//      6b wide from the foot end: he slides toward the edge, the blanket dragging, his eyes snap open
+const GRAB = () => WD("L06", "grabbed");
+shot("6a", 6, () => B(6).at, (u, x) => drift(() => SH.ankleGrab(x.t, { grip: ramp(x.t, GRAB() - 0.35, GRAB() + 0.05), yank: ramp(x.t, GRAB() + 0.05, GRAB() + 0.3) }), 1.0, 1.1, 540, 900, u, x.dur));
+shot("6b", 6, () => WE("L06", "him") + 0.25, (u, x) => drift(() => SH.tomiSlide(x.t, { slide: 0.15 + 0.45 * ramp(u, 0, x.dur), awake: ramp(u, 0.1, 0.35) }), 1.0, 1.06, 540, 800, u, x.dur));
+// ---- beat 7 "She couldn't put her feet on the floor. So she grabbed his arm, and pulled." 7a she lunges across the gap (knees on her
+//      bed, feet under her blanket); 7b close: her hand closes on his wrist; 7c the tug, wide from above, the beds shaking
+const FLIPC = { x: -0.05, y: 1.3, z: 2.55, f: 2050, h0: 1060, pitch: 20 }, WRISTC = { x: 0.02, y: 1.35, z: 4.45, f: 2300, h0: 900, pitch: 46 };
+shot("7a", 7, () => B(7).at, (u, x) => drift(() => SH.tug(x.t, { cam: FLIPC, pull: 0.6, reach: ramp(u, 0.1, 1.6), shake: 0.4 }), 1.1, 1.16, 200, 0, u, x.dur), CAP_TOP);
+shot("7b", 7, () => WD("L07", "grabbed") - 0.15, (u, x) => drift(() => SH.tug(x.t, { cam: WRISTC, pull: 0.6, reach: 1, shake: 0.6, grip: false }), 1.0, 1.08, 540, 900, u, x.dur));
+shot("7c", 7, () => WD("L07", "pulled") - 0.2, (u, x) => drift(() => SH.tug(x.t, { pull: 0.6 - 0.25 * ramp(u, 0, x.dur) + 0.06 * Math.sin(x.t * 7), reach: 1, shake: 1, lean: 0.12 - 0.06 * ramp(u, 0, x.dur) }), 1.0, 1.06, 540, 1000, u, x.dur));
+// ---- beat 8 "The sock came off." 8a the sock stretches and slips off his foot; 8b the hand drags it into the dark (fast);
+//      8c he falls back onto his mattress, both breathing hard
+shot("8a", 8, () => B(8).at, (u, x) => drift(() => SH.sockSlip(x.t, { slip: ramp(x.t, B(8).at + 0.1, WE("L08", "off")), stretch: 7 }), 1.0, 1.08, 540, 900, u, x.dur));
+const W8B = (u) => -3.4 * u;
+shot("8b", 8, () => WE("L08", "off") + 0.15, (u, x) => drift(() => SH.dragSock(x.t, { walk: W8B(u) }), 1.0, 1.05, 540, 900, u, x.dur));
+shot("8c", 8, () => WE("L08", "off") + 1.05, (u, x) => drift(() => SH.tug(x.t, { pull: 0.35 * (1 - ramp(u, 0, 0.5)), reach: 1 - 0.7 * ramp(u, 0.3, 1.2), lean: 0.12 - 0.1 * ramp(u, 0.3, 1.2), grip: false, shake: 0.2 * (1 - ramp(u, 0, 0.6)), leg: { rot: 4, foot: 30, bare: true, twitch: 0.2 }, head: { fear: 0.5, breath: 0.5 + 0.5 * Math.sin(x.t * 6) }, tomiHead: { breath: 0.5 + 0.5 * Math.sin(x.t * 6) } }), 1.0, 1.05, 540, 1000, u, x.dur));
+// ---- beat 9 "Safe. Feet under the blanket." 9a she tucks his blanket tight round his feet; 9b she lies back, eyes close, exhale
+shot("9a", 9, () => B(9).at, (u, x) => drift(() => SH.lunge(x.t, { reach: ramp(u, 0.0, 1.4), tomi: { leg: false, awake: 0.6 }, head: { fear: 0.2, hold: 0, lookX: 0.8, lookY: 0.9 } }), 1.1, 1.15, 200, 0, u, x.dur), CAP_TOP);
+shot("9b", 9, () => WD("L09", "feet") - 0.2, (u, x) => drift(() => SH.relief(x.t, { head: { blink: lerp(0, 0.95, ramp(u, 0.3, 1.2)), relief: ramp(u, 0, 0.8) } }), 1.0, 1.12, 540, 760, u, x.dur, 0, 40), CAP_TOP);
+// ---- beat 10 (silence) her bed from its foot end, eyes closed; then the blanket starts to slide toward us, slowly, pulled from below
+shot("10a", 10, () => B(10).at, (u, x) => drift(() => SH.bedEnd(x.t, { slide: 0.45 * ramp(u, 0.9, x.dur + 0.4), head: { blink: 1, relief: 0.6 } }), 1.0, 1.08, 540, 1000, u, x.dur));
+// ---- beat 11 (no line) 11a her face: eyes open; 11b her bare feet come out into the moonlight, toes curl
+shot("11a", 11, () => B(11).at, (u, x) => drift(() => SH.holdBreath(x.t, { head: { blink: 1 - ramp(u, 0.1, 0.25), fear: ramp(u, 0.2, 0.6), hold: 1, lookX: 0.1, lookY: 1 } }), 1.04, 1.12, 540, 700, u, x.dur), CAP_TOP);
+shot("11b", 11, () => B(11).at + 1.0, (u, x) => drift(() => SH.bedEnd(x.t, { slide: 0.6 + 1.0 * ramp(u, 0, x.dur), curl: ramp(u, 0.6, x.dur), head: { blink: 0, fear: 1 } }), 1.05, 1.12, 540, 900, u, x.dur));
+// ---- beat 12 "It doesn't wait for your foot to slip out." five fingers rise over the bed end, moon-rimmed; HARD CUT on "out."
+shot("12a", 12, () => B(12).at, (u, x) => drift(() => SH.bedEnd(x.t, { slide: 1.6, curl: 1, rise: ramp(u, 0.1, x.dur - 0.3), head: { blink: 0, fear: 1, hold: 1 } }), 1.1, 1.2, 540, 1000, u, x.dur), CAP_TOP);
 
 // ---------------------------------------------------------------- timeline
 SHOTS.sort((a, b) => a.off() - b.off());
@@ -244,9 +204,8 @@ export const TIMELINE = SHOTS.map((s) => ({ id: s.id, at: s.at, end: s.end, beat
 // a finger lands when fract(walk + GAIT[i]) crosses 0.3 going forward (the end of its swing), or 0 going backward
 const landsFn = (wf, t0, t1) => { const out = [], dt = 1 / 600; for (let t = t0; t < t1 - 1e-9; t += dt) { const a = wf(t), b = wf(Math.min(t1, t + dt)); for (const g of GAIT) { if (b > a && Math.floor(a + g - 0.3) !== Math.floor(b + g - 0.3)) out.push(+(t + dt).toFixed(3)); if (b < a && Math.floor(a + g) !== Math.floor(b + g)) out.push(+(t + dt).toFixed(3)); } } return out; };
 { const sh = (id) => S_(id), on = (id, wf) => { const s = sh(id); return landsFn((t) => wf(t - s.at), s.at, s.end); };
-  TAPS.push(...landsFn(W0, 0, sh("1a").at), ...on("1a", W1A), ...on("1b", W1B), ...syl()); TAPS.sort((a, b) => a - b);
-  for (const [id, wf] of [["8a", W8A], ["11b", W11B]]) LATE_TAPS.push(...on(id, wf).map((t) => ({ t, shot: id }))); }
-const shotAt = (time) => { let s = SHOTS[0]; for (const q of SHOTS) if (time >= q.at) s = q; return s; };
+  TAPS.push(...landsFn(W0, 0, sh("1a").at), ...on("1a", W1A), ...syl()); TAPS.sort((a, b) => a - b);
+  LATE_TAPS.push(...on("8b", W8B).map((t) => ({ t, shot: "8b" }))); }const shotAt = (time) => { let s = SHOTS[0]; for (const q of SHOTS) if (time >= q.at) s = q; return s; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3);
 const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 
