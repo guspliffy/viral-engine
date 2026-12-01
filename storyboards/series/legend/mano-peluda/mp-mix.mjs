@@ -1,4 +1,4 @@
-// The sound mix for mp-draft2 (story v2): voices (times from mp.mjs) + library orchestral beds (assets/music/ai, no synth, no hum,
+// The sound mix for mp-draft2 + mp-draft3 (story v2): voices (times from mp.mjs) + library orchestral beds (assets/music/ai, no synth, no hum,
 // no drone) + the mp-* generated takes + library sfx.   node storyboards/series/legend/mano-peluda/mp-mix.mjs out/legend-mano/mix.wav
 // Score map (SHOTS-v2.md): 0-10 s pizzicato + a timpani pulse under the fingertip taps; beat 3 a low horn note; beat 5 near silence
 // (one tk); beat 6 a brass hit on "grabbed"; beat 7 strings + timpani at full tension; beat 8 release; beat 9 soft strings; beat 10

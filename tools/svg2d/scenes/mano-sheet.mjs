@@ -303,12 +303,12 @@ export function lunge(t, o = {}) {
   const tom = tomiV2(r, t, TO);
   const leg = { svg: tom.leg };
   const pj = MN.mul(MN.PAL.pjV, MN.M.ambC), pjS = MN.mul(MN.PAL.pjVS, MN.M.ambC), skin = MN.mul(MN.PAL.skinV, MN.M.ambC);
-  const P = (X, Y, Z) => r.P(X, Y, Z), hipC = [-0.6 + lean * 0.4, T0 + 0.12, 5.2], shC = [-0.2 + lean, T0 + 0.43 - lean * 0.25, 4.98 + (o.shDZ ?? 0)];   // hips -> shoulders: ~60 degrees from upright
+  const P = (X, Y, Z) => r.P(X, Y, Z), hipC = [-0.53 + lean * 0.25, T0 + 0.27, 5.12], shC = [-0.3 + lean, T0 + 0.47 - lean * 0.2, 5.0 + (o.shDZ ?? 0)];   // draft 3 (guide A4/A7): she kneels on her own mattress at its gap-side edge, hips over her knees, a short trunk leaning out
   const k = P(...shC).s / 100;
   // v3 (Fable R2 #7): a real kid's trunk in screen space: 1.3 head-widths at the shoulders, 1.1 at the waist, at most 2.2 head-heights
   // from the shoulders to where the hips go under her blanket; the stars scattered over it; joints filled, no outlined balls
   const kh = k * 1.12, headW = 2 * 7.6 * kh, headH = 1.15 * headW, S0 = P(...shC), H0 = P(...hipC);
-  let ax = H0.x - S0.x, ay = H0.y - S0.y; const L0 = Math.hypot(ax, ay), Lt = Math.min(L0, 2.2 * headH * 0.92); ax /= L0; ay /= L0;
+  let ax = H0.x - S0.x, ay = H0.y - S0.y; const L0 = Math.hypot(ax, ay), Lt = L0 + 0.15 * headW; ax /= L0; ay /= L0;
   const nx = -ay, ny = ax, at = (u, w) => [S0.x + ax * Lt * u + nx * w, S0.y + ay * Lt * u + ny * w];
   const Ws = 1.3 * headW / 2, Wm = 1.1 * headW / 2;
   const pts = [at(0.02, Ws * 0.78), at(0.1, Ws), at(0.32, Ws * 0.97), at(0.6, Wm), at(0.86, Wm * 1.04), at(1.02, Wm * 1.02), at(1.04, 0), at(1.02, -Wm * 1.02), at(0.86, -Wm * 1.04), at(0.6, -Wm), at(0.32, -Ws * 0.97), at(0.1, -Ws), at(0.02, -Ws * 0.78), at(-0.04, 0)];
@@ -319,15 +319,22 @@ export function lunge(t, o = {}) {
   const farSh = cS(0.1, ny > 0 ? Ws * 0.7 : -Ws * 0.7), nearSh = cS(0.1, ny > 0 ? -Ws * 0.7 : Ws * 0.7);
   const lSh = farSh, lEl = P(-0.3, T0 + 0.22, 5.32), lWr = P(-0.18, R.stand.h + 0.02, 5.66), aw = 6.2 * k * 1.15;
   her += bentArm(lSh, lEl, lWr, k * 1.15, pjS, skin, "grip") + `<circle cx="${lEl.x.toFixed(1)}" cy="${lEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pjS}"/>`;
+  // draft 3: her knees on her own mattress (at its gap-side edge, a dent and a shadow under each), the thighs up to her hips, the
+  // shins back under her blanket: she is visibly on her bed, not floating over the gap
+  for (const kz of [5.0, 5.22]) {
+    const kn = P(-0.47, T0 + 0.05, kz), sh = P(-0.6, T0 + 0.0, kz + 0.04), hp = P(hipC[0] + 0.02, hipC[1], kz * 0.5 + hipC[2] * 0.5), kw = 7.2 * k;
+    her += `<ellipse cx="${kn.x.toFixed(1)}" cy="${(kn.y + 0.35 * kw).toFixed(1)}" rx="${(1.1 * kw).toFixed(1)}" ry="${(0.4 * kw).toFixed(1)}" fill="#0a0612" opacity="0.6" filter="url(#mBlur3)"/>`;
+    for (const [a2, b2] of [[sh, kn], [kn, hp]]) her += `<path d="M${a2.x.toFixed(1)},${a2.y.toFixed(1)} L${b2.x.toFixed(1)},${b2.y.toFixed(1)}" stroke="#1a1328" stroke-width="${(kw + 4).toFixed(1)}" stroke-linecap="round"/><path d="M${a2.x.toFixed(1)},${a2.y.toFixed(1)} L${b2.x.toFixed(1)},${b2.y.toFixed(1)}" stroke="${kz > 5.1 ? pjS : pj}" stroke-width="${kw.toFixed(1)}" stroke-linecap="round"/>`;
+  }
   her += `<path d="${torso}" fill="${pj}" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`;
   her += `<path d="${MN.spline([at(0.15, -Ws * 0.9), at(0.45, -Ws * 0.85), at(0.8, -Wm * 0.95)], false)}" stroke="${pjS}" stroke-width="${(0.35 * Wm).toFixed(1)}" fill="none" opacity="0.55" stroke-linecap="round" filter="url(#mBlur3)"/>`;   // the shadow side
   const hh = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < 12; i++) { const gu = i % 4, gv = Math.floor(i / 4), u = 0.12 + 0.22 * gu + (hh(i + 1) - 0.5) * 0.12, w = ((gv - 1) * 0.55 + (hh(i + 40) - 0.5) * 0.3) * (u < 0.4 ? Ws : Wm), q = at(u, w); her += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(1.5 * k).toFixed(1)}" fill="${MN.mul(MN.PAL.star, MN.M.ambC)}"/>`; }
   // the head over the near shoulder, looking down at his foot
-  const hd = P(-0.08 + lean, T0 + 0.56 - lean * 0.3, 4.98 + (o.shDZ ?? 0));
+  const hd = P(-0.17 + lean, T0 + 0.6 - lean * 0.25, 4.98 + (o.shDZ ?? 0));
   { const nb = at(-0.02, 0), dx = hd.x - nb[0], dy = hd.y - nb[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nw = 0.2 * headW, e = [nb[0] + ux * l * 0.7, nb[1] + uy * l * 0.7];   // the neck joins head and trunk
     her += `<path d="M${(nb[0] - uy * nw).toFixed(1)},${(nb[1] + ux * nw).toFixed(1)} L${(e[0] - uy * nw).toFixed(1)},${(e[1] + ux * nw).toFixed(1)} L${(e[0] + uy * nw).toFixed(1)},${(e[1] - ux * nw).toFixed(1)} L${(nb[0] + uy * nw).toFixed(1)},${(nb[1] - ux * nw).toFixed(1)} Z" fill="${skin}" stroke="#1a1328" stroke-width="2"/>` + `<ellipse cx="${nb[0].toFixed(1)}" cy="${nb[1].toFixed(1)}" rx="${(nw * 1.5).toFixed(1)}" ry="${(nw * 0.8).toFixed(1)}" fill="${pj}"/>`; }
-  (INFO.heads ??= []).push({ x: hd.x, y: hd.y, r: 11 * k }); her += MN.kidHead(hd.x, hd.y, k * 1.12, { who: "V", turn: 0.7, tilt: 22, lookX: 0.8, lookY: 0.9, hold: 1, breath: 0.6, fear: 0.45, ...(o.head ?? {}), braid: { ang: 10, len: 24, sway: 0.6 }, t });
+  (INFO.heads ??= []).push({ x: hd.x, y: hd.y, r: 11 * k }); let headSvg = MN.kidHead(hd.x, hd.y, k * 1.12, { who: "V", turn: 0.7, tilt: 22, lookX: 0.8, lookY: 0.9, hold: 1, breath: 0.6, fear: 0.45, ...(o.head ?? {}), braid: { ang: 10, len: 24, sway: 0.6 }, t }); if (!o.headLast) { her += headSvg; headSvg = ""; }
   // the fold of his blanket, lifted in an arc over the sock, and her right fist closed on it
   // o.reach 0..1 (the film, Part B7: the in-between): 0..0.6 the arm reaches out from her shoulder to the fold's edge, 0.6..1 the fist
   // closes and lifts the fold in its arc over the sock. Left out = 1 (the sheet's held pose).
@@ -340,7 +347,7 @@ export function lunge(t, o = {}) {
   const W2 = o.wrist ?? g0, E2 = o.wrist ? [lerp(shC[0], W2[0], 0.5), Math.max(shC[1], W2[1]) + 0.06, lerp(shC[2], W2[2], 0.5) - 0.06] : [0.02, T0 + 0.33, 4.74];
   const rSh = nearSh, rEl = P(lerp(e0[0], E2[0], ra), lerp(e0[1], E2[1], ra), lerp(e0[2], E2[2], ra)), rWr = P(lerp(w0[0], W2[0], ra), lerp(w0[1], W2[1], ra), lerp(w0[2], W2[2], ra));
   const rArm = bentArm(rSh, rEl, rWr, k * 1.15, pj, skin, "grip") + `<circle cx="${rEl.x.toFixed(1)}" cy="${rEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pj}"/><circle cx="${rSh.x.toFixed(1)}" cy="${rSh.y.toFixed(1)}" r="${(aw * 0.55).toFixed(1)}" fill="${pj}"/>`;   // joints filled, no outline
-  INFO.hand = o.handBox; return MN.frame(r.back + r.beds.V.back + bv.svg + r.beds.V.front + r.beds.T.back + tom.head + bt.svg + tom.arm + r.beds.T.front + (o.under ?? "") + leg.svg + (o.overLegFn ? o.overLegFn(tom) : (o.overLeg ?? "")) + her + (o.wrist ? "" : fold) + rArm + (o.over ?? ""), { grade: o.grade });
+  INFO.hand = o.handBox; return MN.frame(r.back + r.beds.V.back + bv.svg + r.beds.V.front + r.beds.T.back + tom.head + bt.svg + tom.arm + r.beds.T.front + (o.under ?? "") + leg.svg + (o.overLegFn ? o.overLegFn(tom) : (o.overLeg ?? "")) + her + (o.wrist ? "" : fold) + rArm + headSvg + (o.over ?? ""), { grade: o.grade });
 }
 
 // ---- story v2 shots ------------------------------------------------------------------------------------------------
@@ -370,8 +377,11 @@ export function v2frame0(t, o = {}) {
 }
 // 1b: Tomi's face asleep, close from above his pillow; o.frown 0..1 (he feels something)
 export function tomiFace(t, o = {}) {
-  const cx = (R.bedT.x0 + R.bedT.x1) / 2;
-  return bedroom(t, { cam: { x: cx - 0.02, y: 1.25, z: 5.0, f: 1900, h0: 1180, pitch: 66 }, mood: { candle: 0.9, moon: 0.8 }, vhead: false, tomi: { breath: 0.5 + 0.5 * Math.sin(t * 1.6), head: { fear: 0.25 * (o.frown ?? 0), blink: 1 }, leg: false } });
+  // draft 3: o.cam; o.edge {Z, rise 0..1, sc, hd}: the hand's fingertips at the gap-side edge of his mattress, below his face (1b keeps
+  // the hand in every shot of the opening); o.tomi extra (6b: dx/dz the drag, awake)
+  const cx = (R.bedT.x0 + R.bedT.x1) / 2, E = o.edge;
+  return bedroom(t, { cam: o.cam ?? { x: cx - 0.02, y: 1.25, z: 5.0, f: 1900, h0: 1180, pitch: 66 }, mood: { candle: 0.9, moon: 0.8 }, vhead: false, tomi: { breath: 0.5 + 0.5 * Math.sin(t * 1.6), head: { fear: 0.25 * (o.frown ?? 0), blink: 1, ...(o.head ?? {}) }, leg: false, ...(o.tomi ?? {}) }, t: { z1: 5.5 + 1.05 * (o.tomi?.dz ?? 0) },
+    hand: E ? (r) => { const h = MN.hand(0, 0, 1, { pose: E.pose ?? "creep", gait: 0.6, walk: E.walk ?? 0, lifts: E.lifts, world: { P: r.P, X: R.bedT.x0 + lerp(-0.2, E.x ?? 0.0, E.rise ?? 1), Y: R.top + 0.01, Z: E.Z ?? 5.2, heading: E.hd ?? 0, scale: E.sc ?? 1.2 }, rim: 0.8, rimSide: [0.6, -1], rimCol: "#e8a050", wristRim: false, t, end: 0.8 }); INFO.hand = h.bbox; return { over: h.svg }; } : null });
 }
 // 3b / 3c: the dark gap under his bed, low at floor level: the bed-skirt fringe sways; o.shadow 0..1 the hand's cast shadow slides in
 export function underGap(t, o = {}) {
@@ -412,7 +422,7 @@ export function tug(t, o = {}) {
   const R0 = R.bedT.x0, cx = (R0 + R.bedT.x1) / 2 + TO.dx;
   const wrist = [R0 - 0.16 + TO.dx, R.top + 0.16, 5.12 + TO.dz];
   return lunge(t, { cam: o.cam ?? TUG_CAM, lean: (o.lean ?? 0.12) + jx, reach: o.reach ?? 1, wrist, tomi: { ...TO, wristAt: wrist }, head: { lookX: 0.6, lookY: 0.6, fear: 0.9, hold: 0, ...(o.head ?? {}) },
-    overLegFn: o.grip === false ? null : (tom) => ankleGrip(tom, { t, sc: o.gripSc ?? 1.0 }), grade: o.grade });
+    overLegFn: o.grip === false ? null : (tom) => ankleGrip(tom, { t, sc: o.gripSc ?? 1.0 }), grade: o.grade, headLast: o.headLast });
 }
 
 // 8a: close on his foot: the sock stretches and slips off (o.slip 0..1); the hand holds its toe end and pulls (o.stretch cm)
@@ -429,11 +439,12 @@ export function dragSock(t, o = {}) {
   MN.mood({ candle: 0.55, moon: 1 });
   const cam = { x: 0.42, y: 0.6, z: 0.2, f: 1250, h0: 480, pitch: 45 }, d = o.d ?? 0;
   const s = MN.underBed(t, { cam, fringe: 0.6 + 0.3 * Math.sin(t * 2.6), lift: 0.5, liftX: 0.5, props: [["dust", 0.7, 0.3, 0.03, 1]] });
-  const hd = -100, wk = o.walk ?? -2.6 * d * 2, hr = hd * Math.PI / 180, dd = -wk * MN.creepStride(0.8) * 1.15 / 100, X = 0.45 - Math.cos(hr) * dd, Z = 0.35 - Math.sin(hr) * dd, H0 = { X, Z, hd, sc: 1.15 };
+  const hd = -100, wk = o.walk ?? -2.6 * d * 2, hr = hd * Math.PI / 180, dd = -wk * MN.creepStride(0.8) * 1.15 / 100, X = 0.4 - Math.cos(hr) * dd, Z = 0.5 - Math.sin(hr) * dd, H0 = { X, Z, hd, sc: 1.15 };
   const h = MN.hand(0, 0, 1, { pose: "creep", gait: 0.8, walk: wk, world: { P: s.P, X, Z, heading: hd, scale: 1.15 }, rim: 0.8, rimSide: [0.3, -1], wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0, op: 0.3 } });
   INFO.hand = h.bbox;
   // the sock trails from the index tip toward us on the tiles (its toe end in the fingers)
-  const tp = h.tips[0], k = s.P(X, 0, Z).s / 100, so = MN.sockOff({ x: tp.x + 2 * k, y: tp.y + 26 * k }, { x: tp.x, y: tp.y + 4 * k }, k * 0.9, { slip: 0, stretch: 0 });
+  const ta = s.P(X + Math.cos(hr) * (o.reachM ?? 0.17), 0.004, Z + Math.sin(hr) * (o.reachM ?? 0.17)), tp = { x: ta.x, y: ta.y }, k = s.P(X, 0, Z).s / 100,   // draft 3: anchored under the fingertips on a smooth path (the walk's lifts no longer jerk it)
+    so = MN.sockOff({ x: tp.x + 30 * k, y: tp.y + 26 * k }, { x: tp.x + 2 * k, y: tp.y + 4 * k }, k * 1.45, { slip: 0, stretch: 0 });   // draft 3: the sock bigger (reads on a phone)
   return MN.frame(s.back + s.floor + s.light + `<g transform="translate(6,20)">${h.cast}</g>` + tipShadows(h, s.P, H0) + so + h.svg + s.tomi);
 }
 // 10b: her blanket seen from the foot end slides toward the end of the bed, pulled from below (o.slide m); her eyes on the pillow
@@ -445,20 +456,25 @@ export function blanketSlide(t, o = {}) {
 // mounds), her bare feet at the foot end, the blanket sliding off toward us (o.slide m: 0 at her chin .. 1.5 gone past her toes);
 // o.rise 0..1: the hand climbs over the bed end in front of us (the climb grip from behind: the back of the hand, fingers hooked
 // over the mattress edge); o.curl her toes; o.head her face
-export const END_CAM = { x: -0.82, y: 1.1, z: 3.45, f: 1650, h0: 820, pitch: 20 };
+export const END_CAM = { x: -0.78, y: 1.1, z: 3.5, f: 1600, h0: 1250, pitch: 26 };   // draft 3: closer, the footboard low in frame, the moon window in the top
 export function bedEnd(t, o = {}) {
   MN.mood({ candle: 0.5, moon: 1 });
-  const cx = (R.bedV.x0 + R.bedV.x1) / 2, cam = o.cam ?? END_CAM, r = MN.room(t, { cam }), sl = o.slide ?? 0;
+  const cx = (R.bedV.x0 + R.bedV.x1) / 2, cam = o.cam ?? END_CAM, r = MN.room(t, { cam, footH: o.footH ?? 0.62 }), sl = o.slide ?? 0;
   let s2 = r.back + r.beds.V.back + valeriaInBed(r, t, { lookX: 0.1, lookY: 0.6, ...(o.head ?? {}) });
   const pj = MN.mul(MN.PAL.pjV, MN.M.amb), bumps = MN.valeriaBumps({ tuck: 1, breath: 0.5 + 0.5 * Math.sin(t * 2) });
   s2 += MN.cloth(cam, { x0: cx - 0.3, x1: cx + 0.3, z0: 4.22, z1: 5.5, y: R.top + 0.0, noEdge: 1, noDrape: 1, hlSoft: 1, bumps, colAt: () => MN.PAL.pjV, nx: 60, nz: 90, relief: 1.0, folds: [] }, t).svg;
   const fp = r.P(cx, R.top + 0.04, 4.17), fk = fp.s / 100;
   s2 += MN.bareFeet(fp.x, fp.y, fk, { curl: o.curl ?? 0, spread: 14, light: 1 });
+  s2 += `<ellipse cx="${fp.x.toFixed(1)}" cy="${(fp.y - 10 * fk).toFixed(1)}" rx="${(30 * fk).toFixed(1)}" ry="${(22 * fk).toFixed(1)}" fill="url(#mMoonG)" opacity="0.4" style="mix-blend-mode:screen"/>`;   // the moon falls on her feet
   const z1 = 5.56 - sl;
   if (z1 > R.bedV.z0 + 0.03) s2 += blanketV(cam, t, { lump: 0, tuck: 1, slide: sl }).svg;
   s2 += r.beds.V.front;
+  s2 += `<defs><linearGradient id="mEndFg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06040e" stop-opacity="0"/><stop offset="1" stop-color="#06040e" stop-opacity="0.8"/></linearGradient></defs>`;
+  { const q = r.P(cx, (o.footH ?? 0.62) - 0.02, R.bedV.z0); s2 += `<rect x="0" y="${q.y.toFixed(1)}" width="1080" height="${Math.max(0, 1920 - q.y).toFixed(1)}" fill="url(#mEndFg)"/>`; }   // the footboard falls into the dark
   const ri = o.rise ?? 0;
-  if (ri > 0.001) { const h = MN.hand(0, 0, 1, { pose: "climbB", world: { P: r.P, X: cx + 0.04, Y: R.top - 0.5 + 0.49 * ri, Z: R.bedV.z0 - 0.05, heading: 90, scale: 1.3 }, rim: 1, rimSide: [-0.4, -1], rimCol: "#bcd2ff", wristRim: false, t, end: 1, endBack: 1 }); INFO.hand = h.bbox; s2 += h.svg; }
+  if (ri > 0.001) { const h = MN.hand(0, 0, 1, { pose: o.hpose ?? "climbB", yaw: o.hyaw, pitch: o.hpitch, world: { P: r.P, X: cx + (o.hx ?? 0.03), Y: lerp(o.hY0 ?? 0.08, o.hY1 ?? 0.6, ri), Z: R.bedV.z0 - (o.hdz ?? 0.03), heading: 90, scale: o.hsc ?? 1.3 }, rim: 1, rimSide: [0.7, -1], rimCol: "#d8e6ff", wristRim: false, t, end: 1, endBack: 1 }); INFO.hand = h.bbox;
+    const [bx0, by0, bx1, by1] = h.bbox; s2 += `<ellipse cx="${((bx0 + bx1) / 2 + 0.12 * (bx1 - bx0)).toFixed(1)}" cy="${(by0 + 0.3 * (by1 - by0)).toFixed(1)}" rx="${(0.7 * (bx1 - bx0)).toFixed(1)}" ry="${(0.55 * (by1 - by0)).toFixed(1)}" fill="url(#mMoonG)" opacity="${(0.55 * ri).toFixed(3)}" style="mix-blend-mode:screen"/>`;   // the moonlight behind it
+    s2 += h.svg; }
   return MN.frame(s2);
 }
 // it feels the covered foot through the blanket, then slides back off the edge (2D close on his blanket's edge, candle-lit)

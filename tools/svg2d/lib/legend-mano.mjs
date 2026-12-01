@@ -1102,6 +1102,7 @@ function bed(c, B, o, t) {
     const bd = [f(-0.4, 0.98), f(0, 1.08), f(0.4, 0.98)]; back += ln(`M${pa(bd[0])} Q${pa(bd[1])} ${pa(bd[2])}`, L(pL, cx, 1.0, fz, [0, 0, -1]), 3); }
   // mattress block + under-bed dark
   back += Q([[B.x0, 0.0, B.z0 + 0.02], [B.x1, 0.0, B.z0 + 0.02], [B.x1, 0.0, B.z1], [B.x0, 0.0, B.z1]], "#08061a", `opacity="0.85"`);
+  if (c.y > ROOM.top + 0.05) back += Q([[B.x0, ROOM.top, B.z0 + 0.02], [B.x1, ROOM.top, B.z0 + 0.02], [B.x1, ROOM.top, B.z1], [B.x0, ROOM.top, B.z1]], L(o.sheet ?? "#d8d0c4", (B.x0 + B.x1) / 2, ROOM.top, (B.z0 + B.z1) / 2, [0, 1, 0]), `stroke="${INK}" stroke-width="1.2"`);   // draft 3: the bottom sheet on the mattress (shows when a blanket is dragged down)
   // pillow at the head end: a soft, plump rounded block (superellipse top, a puffy side band, a dent where the head lies)
   const pz = B.z1 - 0.25, pw = (B.x1 - B.x0) * 0.36, pd = 0.17, pcx = (B.x0 + B.x1) / 2, py = ROOM.top + 0.04, ph = 0.12;
   const se = (a, r) => { const c2 = Math.cos(a), s2 = Math.sin(a); return [Math.sign(c2) * Math.abs(c2) ** 0.5 * r[0], Math.sign(s2) * Math.abs(s2) ** 0.5 * r[1]]; };
@@ -1111,10 +1112,10 @@ function bed(c, B, o, t) {
   back += flat(blob(botPts), pilS, `stroke="${INK}" stroke-width="1.4"`) + flat(blob(topPts), pilC, `stroke="${INK}" stroke-width="1.2"`);
   { const pc = Pw(pcx, py + ph, pz), kk = Pc(c, pcx, py + ph, pz).s; back += ell(pc[0], pc[1], pw * kk * 0.55, pd * kk * 0.5, mix(pilC, "#ffffff", 0.12), `opacity="0.5" filter="url(#mBlur8)"`) + ell(pc[0] + (o.dentX ?? 0) * kk, pc[1] + 0.02 * kk, pw * kk * 0.42, pd * kk * 0.55, pilS, `opacity="0.35" filter="url(#mBlur8)"`); }
   // footboard + posts (in front of the blanket's foot end)
-  const fz = B.z0;
-  front += Q([[B.x0, 0, fz], [B.x1, 0, fz], [B.x1, 0.72, fz], [(B.x0 + B.x1) / 2, 0.78, fz], [B.x0, 0.72, fz]], L(paint, (B.x0 + B.x1) / 2, 0.4, fz, [0, 0, -1]), `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`);
-  front += Q([[B.x0 + 0.06, 0.2, fz - 0.002], [B.x1 - 0.06, 0.2, fz - 0.002], [B.x1 - 0.06, 0.62, fz - 0.002], [B.x0 + 0.06, 0.62, fz - 0.002]], L(pL, (B.x0 + B.x1) / 2, 0.4, fz, [0, 0, -1]), `opacity="0.35"`);
-  for (const X of [B.x0, B.x1]) { front += Q([[X - 0.03, 0, fz - 0.01], [X + 0.03, 0, fz - 0.01], [X + 0.03, 0.82, fz - 0.01], [X - 0.03, 0.82, fz - 0.01]], L(PAL.woodL, X, 0.4, fz, [0, 0, -1]), `stroke="${INK}" stroke-width="1.4"`); const k2 = Pw(X, 0.86, fz - 0.01); front += ell(k2[0], k2[1], 0.04 * Pc(c, X, 0.86, fz).s, 0.04 * Pc(c, X, 0.86, fz).s, L(PAL.woodL, X, 0.86, fz, [0, 1, -1]), `stroke="${INK}" stroke-width="1.2"`); }
+  const fz = B.z0, FH = o.footH ?? ROOM.footH ?? 0.72;   // the footboard's rail height (draft 3: 0.64, so the feet show over it)
+  front += Q([[B.x0, 0, fz], [B.x1, 0, fz], [B.x1, FH, fz], [(B.x0 + B.x1) / 2, FH + 0.06, fz], [B.x0, FH, fz]], L(paint, (B.x0 + B.x1) / 2, 0.4, fz, [0, 0, -1]), `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`);
+  front += Q([[B.x0 + 0.06, 0.2, fz - 0.002], [B.x1 - 0.06, 0.2, fz - 0.002], [B.x1 - 0.06, FH - 0.1, fz - 0.002], [B.x0 + 0.06, FH - 0.1, fz - 0.002]], L(pL, (B.x0 + B.x1) / 2, 0.4, fz, [0, 0, -1]), `opacity="0.35"`);
+  for (const X of [B.x0, B.x1]) { front += Q([[X - 0.03, 0, fz - 0.01], [X + 0.03, 0, fz - 0.01], [X + 0.03, FH + 0.1, fz - 0.01], [X - 0.03, FH + 0.1, fz - 0.01]], L(PAL.woodL, X, 0.4, fz, [0, 0, -1]), `stroke="${INK}" stroke-width="1.4"`); const k2 = Pw(X, FH + 0.14, fz - 0.01); front += ell(k2[0], k2[1], 0.04 * Pc(c, X, FH + 0.14, fz).s, 0.04 * Pc(c, X, FH + 0.14, fz).s, L(PAL.woodL, X, FH + 0.14, fz, [0, 1, -1]), `stroke="${INK}" stroke-width="1.2"`); }
   return { back, front };
 }
 // the votive: a tall red glass with a soft figure shape (no image, no text), the flame, the glow
@@ -1217,7 +1218,7 @@ export function room(t = 0, o = {}) {
   if (M.moon > 0.02) { const a = P3(0.05, 1.6, R.wallZ - 0.2), b = P3(0.4, 0.05, 3.4); back += `<path d="M${n(a.x - 0.25 * a.s)},${n(a.y)} L${n(a.x + 0.2 * a.s)},${n(a.y)} L${n(b.x + 0.32 * b.s)},${n(b.y)} L${n(b.x - 0.3 * b.s)},${n(b.y)} Z" fill="${LIGHT.MOON}" opacity="${opa(0.07 * M.moon)}" style="mix-blend-mode:screen" filter="url(#mBlur20)"/>`; }
   // beds
   const beds = {};
-  for (const [key, B] of [["V", R.bedV], ["T", R.bedT]]) beds[key] = bed(c, B, key === "V" ? { paint: PAL.bedPaint, paintL: PAL.bedPaintL } : { paint: "#c8743a", paintL: "#e8a060" }, t);
+  for (const [key, B] of [["V", R.bedV], ["T", R.bedT]]) beds[key] = bed(c, B, { ...(key === "V" ? { paint: PAL.bedPaint, paintL: PAL.bedPaintL } : { paint: "#c8743a", paintL: "#e8a060" }), footH: o.footH }, t);
   return { back, beds, P: P3, Pw, c };
 }
 // blanket patterns: Valeria's sarape (stripes across the bed + a Saltillo diamond in the middle), Tomi's dinosaur fleece
@@ -1292,17 +1293,38 @@ export function sockOff(ank, toe, k, o = {}) {
 // bareFeet(x, y, k, o) -> svg: two bare feet side by side seen from the foot of the bed (soles to us, toes up): x, y = between the
 // heels, k px per cm. o.curl 0..1 the toes curl (they tuck down), o.spread cm between the feet, o.light 0..1 the moon on them.
 export function bareFeet(x, y, k, o = {}) {
-  const sk = C_(PAL.skinV ?? PAL.skinT), skS = C_(PAL.skinVS ?? PAL.skinTS), lw = Math.max(1, k * 0.16), cu = clamp(o.curl ?? 0), sp = (o.spread ?? 11) * k;
+  // draft 3: real feet: a narrow round heel on the sheet, the sole widening to the ball, five graded toes (the big toe inside,
+  // biggest), the ankle bones and the pyjama cuff behind the heel, the arch and heel pad in shade, the moon along the outer edge
+  // and the toe tops (o.moon [dx, dy] screen direction the moonlight comes from, default from the upper right)
+  const sk = C_(PAL.skinV ?? PAL.skinT), skS = C_(PAL.skinVS ?? PAL.skinTS), skL = mix(sk, "#f0c8a8", 0.25), lw = Math.max(1, k * 0.16), cu = clamp(o.curl ?? 0), sp = (o.spread ?? 11) * k, li = o.light ?? 1;
+  const pj = C_(PAL.pjV), pjS = C_(PAL.pjVS), md = o.moon ?? [0.7, -1], ml = Math.hypot(md[0], md[1]), mdx = md[0] / ml;
+  const moonC = mix(LIGHT.MOONL, sk, 0.35);
   let s2 = "";
-  for (const sd of [-1, 1]) {
-    const fx = x + sd * sp / 2, tilt = sd * 8 * D2R, R2 = (u, v) => [fx + (u * Math.cos(tilt) - v * Math.sin(tilt)) * k, y + (u * Math.sin(tilt) + v * Math.cos(tilt)) * k];
-    const sole = [R2(0, 0), R2(3.2, -1.2), R2(3.6, -8), R2(4.2, -15), R2(3.2, -19.5), R2(0, -20.5), R2(-3.4, -19.5), R2(-4.0, -15), R2(-2.6, -8), R2(-3.0, -1.2)].map((p) => [p[0], p[1]]);
-    s2 += ell(fx, y + 1.2 * k, 6 * k, 1.8 * k, "#06040e", `opacity="0.5" filter="url(#mBlur3)"`);
+  for (const sd of [-1, 1]) {   // sd -1: her right foot (screen left), big toe toward the middle
+    const fx = x + sd * sp / 2, tilt = sd * 7 * D2R, inn = -sd;   // inn: screen direction of the big-toe side
+    const R2 = (u, v) => [fx + (u * Math.cos(tilt) - v * Math.sin(tilt)) * k, y + (u * Math.sin(tilt) + v * Math.cos(tilt)) * k];
+    // behind the heel: the pyjama cuff going away up the bed, then the ankle with its two bones
+    s2 += shp(spline([R2(-4.6, -9), R2(-5.0, -14.5), R2(0, -16.2), R2(5.0, -14.5), R2(4.6, -9), R2(0, -8)], true), pj, lw);
+    s2 += ln(`M${pa(R2(-4.4, -12.5))} Q${pa(R2(0, -11.4))} ${pa(R2(4.4, -12.5))}`, pjS, lw * 1.2);
+    s2 += shp(spline([R2(-3.6, -2), R2(-4.3, -7.5), R2(-3.2, -11.8), R2(0, -12.6), R2(3.2, -11.8), R2(4.3, -7.5), R2(3.6, -2)], true), skS, lw);
+    for (const e of [-1, 1]) s2 += ell(...R2(e * 3.3, -9.5 + (e === inn ? -0.8 : 0)), 1.0 * k, 1.4 * k, mix(skS, sk, 0.5), `stroke="${INK}" stroke-width="${n(lw * 0.6)}"`);   // the ankle bones
+    s2 += ell(fx, y + 1.0 * k, 5.4 * k, 1.7 * k, "#06040e", `opacity="0.55" filter="url(#mBlur3)"`);   // the heel on the sheet
+    // the sole: round heel, narrow waist (arch on the inner side), wide ball
+    const u = (v) => v * inn;   // mirror so the inner (big-toe) side is inn
+    const sole = [R2(0, 0.4), R2(u(2.6), -0.4), R2(u(3.0), -4), R2(u(2.4), -8.5), R2(u(3.4), -13), R2(u(4.2), -16.5), R2(u(3.4), -19.6),
+      R2(u(0.4), -20.6), R2(u(-2.6), -19.6), R2(u(-3.6), -16), R2(u(-3.4), -11), R2(u(-3.2), -5), R2(u(-2.7), -1.0)];
     s2 += shp(spline(sole, true), sk, lw);
-    s2 += flat(spline([R2(-1.6, -4), R2(1.4, -4), R2(2.2, -11), R2(0, -14), R2(-2, -11)], true), skS, `opacity="0.35"`);   // the arch in shade
-    [[-3.0, 1.5], [-1.4, 1.7], [0.3, 1.8], [1.9, 1.9], [3.3, 2.4]].forEach(([tu, r], i) => { const ti = sd < 0 ? 4 - i : i, rr = [1.25, 1.05, 0.98, 0.92, 1.45][ti] * 1.0, ty = -20.5 - rr * (1 - 0.7 * cu) + (ti === 4 ? 0.6 : 0), p = R2(sd * tu * 0.9, ty + 0.4 * cu * 2), q = [p[0], p[1]];
-      s2 += shp(`M${n(q[0] - rr * k)},${n(q[1])} a${n(rr * k)},${n(rr * (1 - 0.35 * cu) * k)} 0 1,1 ${n(2 * rr * k)},0 a${n(rr * k)},${n(rr * (1 - 0.35 * cu) * k)} 0 1,1 ${n(-2 * rr * k)},0 Z`, sk, lw * 0.8); });
-    if ((o.light ?? 1) > 0) s2 += ln(spline([R2(-3.8, -15), R2(-3.2, -19), R2(0, -20.4)], false), mix(LIGHT.MOONL, sk, 0.4), 1.6 * k, `opacity="${opa(0.55 * (o.light ?? 1))}" filter="url(#mBlur1)"`);
+    s2 += flat(spline([R2(u(1.2), -6), R2(u(2.3), -8.5), R2(u(2.4), -12), R2(u(0.8), -11.5), R2(u(0.4), -8)], true), skS, `opacity="0.45" filter="url(#mBlur1)"`);   // the arch
+    s2 += ell(...R2(0, -3.2), 2.2 * k, 2.4 * k, skL, `opacity="0.35" filter="url(#mBlur1)"`) + ell(...R2(u(0.6), -16.2), 3.2 * k, 2.0 * k, skL, `opacity="0.3" filter="url(#mBlur1)"`);   // heel pad + ball
+    // toes: big toe on the inner side, then four smaller, each a rounded pad (front view), tucked down by the curl
+    const TO = [[3.0, 2.1, 0.0], [0.7, 1.35, 0.4], [-1.1, 1.2, 0.6], [-2.6, 1.05, 1.0], [-3.8, 0.9, 1.6]];
+    TO.slice().reverse().forEach(([tu, r, dv]) => { const c = R2(u(tu), -20.0 - r * 0.9 * (1 - 0.6 * cu) + dv * (1 + cu) + 1.2 * cu), ry = r * (1.15 - 0.35 * cu);
+      s2 += shp(`M${n(c[0] - r * k)},${n(c[1])} a${n(r * k)},${n(ry * k)} 0 1,1 ${n(2 * r * k)},0 a${n(r * k)},${n(ry * k)} 0 1,1 ${n(-2 * r * k)},0 Z`, sk, lw * 0.8);
+      s2 += ell(c[0], c[1] + 0.25 * ry * k, r * 0.55 * k, ry * 0.4 * k, skL, `opacity="0.35"`);
+      if (li > 0) s2 += ln(`M${n(c[0] - r * 0.7 * k)},${n(c[1] - ry * 0.7 * k)} Q${n(c[0])},${n(c[1] - ry * 1.05 * k)} ${n(c[0] + r * 0.7 * k)},${n(c[1] - ry * 0.7 * k)}`, moonC, Math.max(1, 0.35 * k), `opacity="${opa(0.45 * li)}"`); });
+    // the moon along the outer edge of the sole (the side toward the light)
+    if (li > 0) { const sideM = mdx * sd >= 0 ? 1 : -1, ed = sideM === inn ? [R2(u(2.6), -1.5), R2(u(2.6), -8.5), R2(u(3.6), -13), R2(u(4.1), -16.5)] : [R2(u(-2.8), -1.5), R2(u(-3.2), -5), R2(u(-3.4), -11), R2(u(-3.5), -16)];
+      s2 += ln(spline(ed, false), moonC, Math.max(1, 0.4 * k), `opacity="${opa(0.45 * li)}"`); }
   }
   return s2;
 }
