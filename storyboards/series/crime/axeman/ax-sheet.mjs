@@ -48,7 +48,7 @@ const POSES = {
 };
 const NAMES = { axeman: "the Axeman", grocer: "the grocer", wife: "the grocer's wife", mother: "the mother", father: "the father (cornet)", neighbor: "the neighbour (piano)", girl: "the girl", boy: "the boy", police: "the policeman", editor: "the editor", newsboy: "the newsboy", oct: "the October woman" };
 const charPanel = (who) => () => { let s = `<rect width="1080" height="1920" fill="#e8dcc4"/><rect y="960" width="1080" height="960" fill="#ded0b6"/>`;
-  const V = who === "axeman" ? [0, 0.5, 1, 2] : [0, 0.5, 1], dx = 1080 / V.length, k = who === "axeman" ? 0.56 : 0.82;
+  const V = [0, 0.5, who === "axeman" ? 2 : 1], dx = 1080 / V.length, k = who === "axeman" ? 0.56 : 0.82;
   V.forEach((v, i) => { s += floor(dx / 2 + i * dx, 905) + at(AX.turnaround(who, v, { still: true, back: v === 2 }), dx / 2 + i * dx, 905, k); });
   POSES[who]().forEach((o, i) => { const x = who === "axeman" ? [170, 470, 860][i] : 180 + i * 360; s += floor(x, 1850) + at(AX.cast(who, { ...o }), x, 1850, o.sc || k); });
   return s; };
@@ -97,16 +97,19 @@ const PROPSHEET = () => { const Q = AX.props; let s = `<rect width="1080" height
   s += at(Q.gramophone({ t: 1, play: 1 }), 200, 1880, 0.48) + at(Q.wallClock({ hm: [12, 14] }), 560, 1250, 0.55) + at(Q.wallClock({ hm: [12, 15] }), 780, 1250, 0.55);
   s += at(Q.cashBox({ t: 1 }), 640, 1880, 0.85) + at(Q.brassScale({ t: 1 }), 940, 1880, 0.55);
   return s; };
-const PROPS = [["props-v2", PROPSHEET]];
+const PROPS = [["props-v3", PROPSHEET]];
 // ---- frame 0 + the held moment (full size), the frame-0 strip (0-2.5 s at 12 fps), one frame of every shot (u = 0.5)
-const SINGLE = [["frame0-v2", () => AX.shot("S01a", 0.15, 0.34)], ["held-v2", () => AX.shot("S18", 0.5, 30)]];
+const SINGLE = [["frame0-v3", () => AX.shot("S01a", 0.15, 0.34)], ["held-v3", () => AX.shot("S18", 0.5, 30)]];
 const STRIP = Array.from({ length: 31 }, (_, i) => [`t ${(i / 12).toFixed(2)}s`, () => AX.shot("S01a", Math.min(1, i / 24), i / 12)]);
 const SHOTS = AX.SHOT_IDS.map((id, i) => [id, () => (id === "S01a" ? AX.shot(id, 0.5, 1.0) : AX.shot(id, 0.5, 3 + i * 2.3))]);
+// v3 (Fable r2): one full-size still at u 0.5 of every shot the round changed (S01a = its second angle, t 1.75 s) + the Axeman sheet
+const FIXED_IDS = ["S01a", "S02", "S03", "S04", "S06a", "S06b", "S07", "S09", "S11", "S12", "S13", "S14", "S16", "S17", "S18", "S19", "S20", "S21", "S23"];
+const FIXED = [...FIXED_IDS.map((id) => [id, () => (id === "S01a" ? AX.shot(id, 0.7, 1.75) : AX.shot(id, 0.5, 3 + AX.SHOT_IDS.indexOf(id) * 2.3))]), ["axeman-sheet", charPanel("axeman")]];
 // ---- bursts: every head turn (neck attachment) and hand contact (solid grip), 4 frames each
 const BURST = [["S05 wife turns", "S05", 0.3, 0.8, 4], ["S09 head snaps", "S09", 0.66, 0.8, 30], ["S14 eyes lift", "S14", 0.3, 0.9, 40], ["S12 face drains", "S12", 0.1, 0.9, 50], ["S02 glove on bolt", "S02", 0.4, 1, 6], ["S03 hand on haft", "S03", 0.4, 0.7, 8], ["S04 axe in hand", "S04", 0, 1, 10], ["S16 cornet", "S16", 0, 1, 60], ["S13 newspapers", "S13", 0, 1, 45], ["S07 pencil + notebook", "S07", 0, 1, 20], ["S10 knife + envelope", "S10", 0.2, 0.9, 48]]
   .flatMap(([lab, id, a, b, t0]) => [0, 1, 2, 3].map((k) => [`${lab} ${k}`, () => AX.shot(id, a + (b - a) * k / 3, t0 + k * 0.4)]));
-const PARTS = { chars: CHARS, sets: SETSHEET, single: SINGLE, strip: STRIP, shots: SHOTS, burst: BURST, props: PROPS };
-const PART = process.env.AX_PART || "shots";
+const PARTS = { chars: CHARS, sets: SETSHEET, single: SINGLE, strip: STRIP, shots: SHOTS, burst: BURST, props: PROPS, fixed: FIXED };
+const PART = (process.env.AX_PART || "shots").split(",")[0];
 export const PANELS = PARTS[PART];
 export const DUR = PANELS.length;
 export function draw(t) { const i = Math.min(PANELS.length - 1, Math.round(t)); setInk(1); return wrap(PANELS[i][1]()); }
@@ -116,7 +119,7 @@ import { pathToFileURL } from "node:url";
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const { spawnSync } = await import("node:child_process");
   const outDir = process.argv[2] || "/mnt/project-files/videos/old-cartoon/crime-axeman/design";
-  const parts = process.env.AX_PART ? [process.env.AX_PART] : ["chars", "sets", "single", "props", "strip", "shots"];
+  const parts = process.env.AX_PART ? process.env.AX_PART.split(",") : ["fixed", "strip", "shots"];
   for (const part of parts) {
     const dir = `out/ax-sheet/${part}`, n = PARTS[part].length;
     let r = spawnSync("node", ["tools/svg2d/render.mjs", "storyboards/series/crime/axeman/ax-sheet.mjs", `out/ax-${part}.mp4`, "--stills", Array.from({ length: n }, (_, i) => i).join(","), "--dir", dir], { stdio: "inherit", env: { ...process.env, AX_PART: part } });
@@ -134,11 +137,12 @@ for i in range(len(labels)):
     if not os.path.exists(src): src = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(f"-{i}.00.png")][0]
     o = f"{d}/fin-{i}.png"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", F, "-map", "[v]", "-frames:v", "1", o], check=True)
     ims.append(Image.open(o).convert("RGB"))
-if part in ("single", "props"):
+if part in ("single", "props", "fixed"):
+    od = f"{outDir}/fixed-v3" if part == "fixed" else outDir; os.makedirs(od, exist_ok=True)
     for lab, im in zip(labels, ims):
-        ext = "jpg" if part == "props" else "png"; im.save(f"{outDir}/{lab}.{ext}", **({"quality": 90} if ext == "jpg" else {})); print("wrote", f"{outDir}/{lab}.{ext}")
+        ext = "jpg" if part == "props" else "png"; im.save(f"{od}/{lab}.{ext}", **({"quality": 90} if ext == "jpg" else {})); print("wrote", f"{od}/{lab}.{ext}")
     sys.exit(0)
-W, H, COLS, name = {"chars": (540, 960, 5, "characters-v2.jpg"), "sets": (360, 640, 6, "sets-v2.jpg"), "strip": (216, 384, 8, "frame0-strip-v2.jpg"), "shots": (300, 533, 9, "shots-v2.jpg"), "burst": (216, 384, 8, "burst-v2.jpg")}[part]
+W, H, COLS, name = {"chars": (540, 960, 5, "characters-v3.jpg"), "sets": (360, 640, 6, "sets-v3.jpg"), "strip": (216, 384, 8, "frame0-strip-v3.jpg"), "shots": (300, 533, 9, "shots-v3.jpg"), "burst": (216, 384, 8, "burst-v3.jpg")}[part]
 PAD, LAB = 8, 30
 rows = (len(ims) + COLS - 1) // COLS
 sheet = Image.new("RGB", (COLS * (W + PAD) + PAD, rows * (H + LAB + PAD) + PAD), (26, 20, 24)); dr = ImageDraw.Draw(sheet)
