@@ -1,4 +1,4 @@
-// Design self-check sheets for the Villisca axe murders (SomeOnesCrime, Opus design v2 after Fable r1, 1 Dec 2026; first test of
+// Design self-check sheets for the Villisca axe murders (SomeOnesCrime, Opus design v3 after Fable r2, 1 Dec 2026; first test of
 // docs/rules/design-guide.md): the people (turnaround + 3 acting poses), the sets in every light, the props, frame 0 + the
 // held / peak moments full size, the frame-0 strip, a contact sheet of every shot at u 0.5, the PHONE SHEET (every shot at
 // 360x640 with what a stranger would call it) and the MEASURING PASS (subject boxes read off the PNG by a with/without diff,
