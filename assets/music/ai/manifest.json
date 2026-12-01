@@ -8257,6 +8257,626 @@
    ]
   },
   {
+   "id": "hs-low-strings",
+   "kind": "music",
+   "files": [
+    "hs-low-strings/hs-low-strings-01.ogg",
+    "hs-low-strings/hs-low-strings-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 56.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 23.143,
+   "prompt": [
+    "A single muted cello and a low viola bowing a D Phrygian drone on D3 and E-flat 3, no vibrato, very quiet, slow bow pressure, dark and bare, close dry room. No synth, no vocals, no percussion.",
+    "Low bowed strings, a sustained D2 and D3 with a thin viola creeping up to E-flat 4, very sparse, tense, no vibrato, dry close microphone. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    7303,
+    7302
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hs-low-strings/hs-low-strings-01.ogg",
+     "seed": 7303,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 56.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.163,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hs-low-strings/hs-low-strings-02.ogg",
+     "seed": 7302,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 56.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.12,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hs-shakuhachi",
+   "kind": "music",
+   "files": [
+    "hs-shakuhachi/hs-shakuhachi-01.ogg",
+    "hs-shakuhachi/hs-shakuhachi-02.ogg"
+   ],
+   "tags": [
+    "eerie"
+   ],
+   "mood": "eerie",
+   "bpm": 50.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 50,
+   "loopable": false,
+   "durationSec": 20.4,
+   "prompt": [
+    "A solo shakuhachi playing one airy breath tone on D4, long and fading, a lot of air noise, no melody, silence around it, dry room. No synth, no vocals, no percussion.",
+    "Solo shakuhachi, a single sustained breathy D, quiet and hollow, slow, Japanese, close microphone. No synth, no vocals, no percussion."
+   ],
+   "seed": [
+    7313,
+    7313
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hs-shakuhachi/hs-shakuhachi-01.ogg",
+     "seed": 7313,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.414,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "hs-shakuhachi/hs-shakuhachi-02.ogg",
+     "seed": 7313,
+     "durationSec": 20.4,
+     "bars": 0,
+     "bpm": 50.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.386,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "st-dread-low",
+   "kind": "music",
+   "files": [
+    "st-dread-low/st-dread-low-01.ogg",
+    "st-dread-low/st-dread-low-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "Low string quartet in D Phrygian, very quiet, slow uneven bow swells that rise and fall, breathy bow noise, a cello and viola leaning on E-flat against D, never a steady drone, creeping dread, folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Two cellos and a viola playing slow quiet swells in D Phrygian, each note bowed with changing pressure and audible rosin, uneasy, no sustained hum, eerie Eastern European folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7302,
+    7301
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-dread-low/st-dread-low-01.ogg",
+     "seed": 7302,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.04,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-dread-low/st-dread-low-02.ogg",
+     "seed": 7301,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.032,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "st-calm-doina",
+   "kind": "music",
+   "files": [
+    "st-calm-doina/st-calm-doina-01.ogg",
+    "st-calm-doina/st-calm-doina-02.ogg",
+    "st-calm-doina/st-calm-doina-03.ogg",
+    "st-calm-doina/st-calm-doina-04.ogg",
+    "st-calm-doina/st-calm-doina-05.ogg",
+    "st-calm-doina/st-calm-doina-06.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 65.8,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 10.211,
+   "prompt": [
+    "A gentle Romanian lullaby: soft cobza plucking a slow arpeggio in D major with a tender solo violin in doina style above it, warm candlelit room, intimate, sad and loving, 64 BPM. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Warm Transylvanian folk lullaby, cobza and soft violin, D major, slow 64 BPM, tender, nostalgic, a grandmother's song, close and quiet. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7311,
+    7312,
+    7313,
+    7311,
+    7312,
+    7313
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-calm-doina/st-calm-doina-01.ogg",
+     "seed": 7311,
+     "durationSec": 11.703,
+     "bars": 4,
+     "bpm": 82.0,
+     "beatSpread": 0.098,
+     "steadyBeat": false,
+     "clap": 0.097,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-calm-doina/st-calm-doina-02.ogg",
+     "seed": 7312,
+     "durationSec": 8.22,
+     "bars": 2,
+     "bpm": 58.4,
+     "beatSpread": 0.089,
+     "steadyBeat": false,
+     "clap": 0.195,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-calm-doina/st-calm-doina-03.ogg",
+     "seed": 7313,
+     "durationSec": 6.56,
+     "bars": 2,
+     "bpm": 73.2,
+     "beatSpread": 0.056,
+     "steadyBeat": true,
+     "clap": 0.215,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-calm-doina/st-calm-doina-04.ogg",
+     "seed": 7311,
+     "durationSec": 9.114,
+     "bars": 2,
+     "bpm": 52.7,
+     "beatSpread": 0.084,
+     "steadyBeat": false,
+     "clap": -0.025,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-calm-doina/st-calm-doina-05.ogg",
+     "seed": 7312,
+     "durationSec": 11.308,
+     "bars": 2,
+     "bpm": 42.4,
+     "beatSpread": 0.102,
+     "steadyBeat": false,
+     "clap": -0.08,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-calm-doina/st-calm-doina-06.ogg",
+     "seed": 7313,
+     "durationSec": 11.819,
+     "bars": 4,
+     "bpm": 81.2,
+     "beatSpread": 0.109,
+     "steadyBeat": false,
+     "clap": 0.032,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "st-night-tremolo",
+   "kind": "music",
+   "files": [
+    "st-night-tremolo/st-night-tremolo-01.ogg",
+    "st-night-tremolo/st-night-tremolo-02.ogg"
+   ],
+   "tags": [
+    "tension"
+   ],
+   "mood": "tension",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 19.333,
+   "prompt": [
+    "String quartet playing quiet sul ponticello tremolo in D Phrygian, glassy and nervous, the tremolo swells and fades, a single cimbalom note ringing now and then, night, something outside the door, folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Nervous quiet string tremolo near the bridge, D Phrygian, uneven dynamics, whispering texture, occasional plucked cimbalom note, suspense, Romanian village at midnight. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7322,
+    7322
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-night-tremolo/st-night-tremolo-01.ogg",
+     "seed": 7322,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.045,
+     "loudnessLUFS": -20.9
+    },
+    {
+     "file": "st-night-tremolo/st-night-tremolo-02.ogg",
+     "seed": 7322,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.07,
+     "loudnessLUFS": -16.6
+    }
+   ]
+  },
+  {
+   "id": "st-build-pulse",
+   "kind": "music",
+   "files": [
+    "st-build-pulse/st-build-pulse-01.ogg",
+    "st-build-pulse/st-build-pulse-02.ogg",
+    "st-build-pulse/st-build-pulse-03.ogg",
+    "st-build-pulse/st-build-pulse-04.ogg",
+    "st-build-pulse/st-build-pulse-05.ogg"
+   ],
+   "tags": [
+    "tension"
+   ],
+   "mood": "tension",
+   "bpm": 94.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 96,
+   "loopable": false,
+   "durationSec": 6.478,
+   "prompt": [
+    "Low frame drum pulse with col legno strings tapping and a viola scraping short accents, D Phrygian, tense and driving, 96 BPM, rising dread, Eastern European folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Driving tense folk horror cue: frame drum, tapping col legno strings, short harsh cello stabs, D Phrygian, 96 BPM, urgent. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7331,
+    7333,
+    7331,
+    7332,
+    7333
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-build-pulse/st-build-pulse-01.ogg",
+     "seed": 7331,
+     "durationSec": 9.985,
+     "bars": 4,
+     "bpm": 96.1,
+     "beatSpread": 0.028,
+     "steadyBeat": true,
+     "clap": 0.077,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "st-build-pulse/st-build-pulse-02.ogg",
+     "seed": 7333,
+     "durationSec": 6.478,
+     "bars": 2,
+     "bpm": 74.1,
+     "beatSpread": 0.151,
+     "steadyBeat": false,
+     "clap": 0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-pulse/st-build-pulse-03.ogg",
+     "seed": 7331,
+     "durationSec": 6.2,
+     "bars": 2,
+     "bpm": 77.4,
+     "beatSpread": 0.012,
+     "steadyBeat": true,
+     "clap": -0.176,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-pulse/st-build-pulse-04.ogg",
+     "seed": 7332,
+     "durationSec": 8.011,
+     "bars": 4,
+     "bpm": 119.8,
+     "beatSpread": 0.011,
+     "steadyBeat": true,
+     "clap": -0.14,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-pulse/st-build-pulse-05.ogg",
+     "seed": 7333,
+     "durationSec": 5.108,
+     "bars": 2,
+     "bpm": 94.0,
+     "beatSpread": 0.0,
+     "steadyBeat": true,
+     "clap": -0.237,
+     "loudnessLUFS": -21.0
+    }
+   ]
+  },
+  {
+   "id": "st-build-fast",
+   "kind": "music",
+   "files": [
+    "st-build-fast/st-build-fast-01.ogg",
+    "st-build-fast/st-build-fast-02.ogg",
+    "st-build-fast/st-build-fast-03.ogg",
+    "st-build-fast/st-build-fast-04.ogg",
+    "st-build-fast/st-build-fast-05.ogg",
+    "st-build-fast/st-build-fast-06.ogg"
+   ],
+   "tags": [
+    "panic"
+   ],
+   "mood": "panic",
+   "bpm": 129.8,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 132,
+   "loopable": false,
+   "durationSec": 7.396,
+   "prompt": [
+    "Fast frantic string ostinato with frame drum and cimbalom repeated notes, D Phrygian, 132 BPM, panic, the door is opening, folk horror climax. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Frantic Romanian folk horror chase cue, cimbalom tremolo, fast frame drum, agitated short string stabs, D Phrygian, 132 BPM. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7341,
+    7342,
+    7343,
+    7341,
+    7342,
+    7343
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-build-fast/st-build-fast-01.ogg",
+     "seed": 7341,
+     "durationSec": 7.837,
+     "bars": 4,
+     "bpm": 122.5,
+     "beatSpread": 0.048,
+     "steadyBeat": true,
+     "clap": -0.06,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "st-build-fast/st-build-fast-02.ogg",
+     "seed": 7342,
+     "durationSec": 7.906,
+     "bars": 4,
+     "bpm": 121.4,
+     "beatSpread": 0.061,
+     "steadyBeat": false,
+     "clap": -0.122,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-fast/st-build-fast-03.ogg",
+     "seed": 7343,
+     "durationSec": 7.442,
+     "bars": 4,
+     "bpm": 129.0,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": -0.111,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-fast/st-build-fast-04.ogg",
+     "seed": 7341,
+     "durationSec": 7.349,
+     "bars": 4,
+     "bpm": 130.6,
+     "beatSpread": 0.032,
+     "steadyBeat": true,
+     "clap": -0.309,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-fast/st-build-fast-05.ogg",
+     "seed": 7342,
+     "durationSec": 3.46,
+     "bars": 2,
+     "bpm": 138.7,
+     "beatSpread": 0.015,
+     "steadyBeat": true,
+     "clap": -0.265,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-build-fast/st-build-fast-06.ogg",
+     "seed": 7343,
+     "durationSec": 3.483,
+     "bars": 2,
+     "bpm": 137.8,
+     "beatSpread": 0.046,
+     "steadyBeat": true,
+     "clap": -0.269,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "st-dawn-release",
+   "kind": "music",
+   "files": [
+    "st-dawn-release/st-dawn-release-01.ogg",
+    "st-dawn-release/st-dawn-release-02.ogg"
+   ],
+   "tags": [
+    "relief"
+   ],
+   "mood": "relief",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "Dawn after a terrible night: a soft breathy pan flute (nai) long note over a gentle cello and viola open fifth on D and A, warm, relief, quiet, slow. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Gentle relief at sunrise, Romanian nai pan flute breathing a slow melody over soft warm strings on D and A, calm, tender, sparse. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7353,
+    7352
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-dawn-release/st-dawn-release-01.ogg",
+     "seed": 7353,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.078,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-dawn-release/st-dawn-release-02.ogg",
+     "seed": 7352,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.049,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "st-grave-dark",
+   "kind": "music",
+   "files": [
+    "st-grave-dark/st-grave-dark-01.ogg",
+    "st-grave-dark/st-grave-dark-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 56.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 23.143,
+   "prompt": [
+    "Sparse dark cue: single cimbalom notes ringing out in D Phrygian, a low viola entering on E-flat with slow uneven bowing, cold morning mist, a grave being opened, folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Cold eerie morning in a village graveyard, cimbalom single notes with long decay, quiet low viola swell on E-flat, D Phrygian, sparse and ominous. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seed": [
+    7363,
+    7361
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "st-grave-dark/st-grave-dark-01.ogg",
+     "seed": 7363,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 56.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.013,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "st-grave-dark/st-grave-dark-02.ogg",
+     "seed": 7361,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 56.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.016,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
    "id": "yo-open",
    "kind": "music",
    "files": [
