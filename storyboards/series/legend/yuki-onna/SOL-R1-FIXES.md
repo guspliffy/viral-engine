@@ -37,7 +37,7 @@ Global (items 25, 28, 55): captions now use one upper-third band (slots y 400 / 
 29. CONFIRMED (11). A new print per planted step, trailing behind him only; her side of the snow is clear.
 30. CONFIRMED (12a). Both hold a sake cup in separate hands and bow together (small lean), standing apart.
 31. PARTLY (12b). Caption is above her head in the band; the swaddle/fingers and the baby's cheek were not reworked (baby rig left as designed).
-32. CONFIRMED for 12c (two rows of five, ten heads countable) and 14; PARTLY for 20, 22, 23, 24: kids() now draws ten under the futon in every room shot (default cnt 10), occluded in the tight framings, not individually re-checked in every strip.
+32. PARTLY. CONFIRMED in 12c (two rows of five, ten heads countable) and 14; not individually re-checked in 20, 22, 23, 24: kids() now draws ten under the futon in every room shot (default cnt 10), occluded in the tight framings, not individually re-checked in every strip.
 33. CONFIRMED (12c, 13). 12c is the family only (no neighbours); 13 has two new neighbours (brown/teal and green/amber) with no children, so nothing carries over or "grows".
 34. CONFIRMED (13). The cane layer dissolves in over 0.3 of the age range, before the pose bends, hand on the handle and tip planted.
 35. PARTLY (14). A visible needle and thread with a stitch cycle on her hand, his glance up and talking tilt/lean; the crouch is still the same sit pose.
@@ -63,3 +63,7 @@ Global (items 25, 28, 55): captions now use one upper-third band (slots y 400 / 
 53. PARTLY (24). Open hands no longer cover a child's face: one arm over the nearest child's shoulder line, the other on the quilt, with a small settling motion; the arm is a plain limb.
 54. PARTLY (25). Opens on the empty window with untouched snow under it, she arrives at the glass (0.5-1.5 s), the palm rises from the sill, the frost starts only after the palm lands (2.7 s). The wrist-to-sleeve join of the palm is not modelled (only the hand is drawn).
 55. PARTLY. Caption/face scan after the changes: conflicts only in 5 and 6 (her upside-down face fills the top, the caption sits below it at 620 against his eyes) and 22 (her face is large in the top third); every other shot has the caption in the 250-620 band with the faces clear.
+
+## Result and motioncheck (draft 4, 73.89 s)
+34 CONFIRMED, 21 PARTLY (7 10 14 18 20 24 31 32 35 36 38 43 44 46 47 48 50 51 53 54 55). Items skipped for the story: none. Brightness: lowest per-frame mean luma 66 (floor 55).
+motioncheck: 7 SNAP, 0 DEAD_HOLD. All SNAPs are intended hard moments or cuts: 4b 11.50 is the 4 to 4b match cut (opens on the planted hand); 7 23.10 is the door slam; 9 28.47 is the snow hit and flinch; 18 53.73-53.90 is the hairpin dropping out of the bun; 25 69.43-69.70 is her arrival at the glass (quick fade-in of the figure).
