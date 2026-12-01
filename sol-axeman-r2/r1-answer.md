@@ -1,0 +1,31 @@
+# Sol round 1, Axeman draft 2 (1 Dec 2026, gpt-6.2-sol xhigh, ~9 min). VERDICT: FIX 29
+FIX 1 S21 58.87-62.37 s: The Axeman holds one boot in the air and one hand overhead for the entire shot; square coat and fixed limbs make the escape look like a cutout hung in the doorway. Fix: a weight-bearing step, a bent trailing knee and a short run through the far door, axe left at the jamb.
+FIX 2 S15 41.74-42.58 s: The foreground woman in red appears to have two right arms; the raised sleeve reads as a loose arm when the white-shirted dancer crosses her. Fix: attach each sleeve to its own shoulder, keep each dancer's arms on the same depth layer as the torso.
+FIX 3 S16 43.75-48.25 s + S19 53.68-54.84 s: cornet player's sleeves merge into one angular shape, mouthpiece meets the moustache above the lips, straight legs and locked knees = standing puppet. Fix: 3/4, clear elbow and wrist bends, mouthpiece at the lips, weight over one foot.
+FIX 4 S06b 14.38-16.04 s + S04 6.69-8.61 s: the Axeman's head looks suspended above a box-shaped coat; at the bedside the lower silhouette looks embedded in the bed; in the doorway the axe grip disappears into the coat. Fix: join neck to collar in silhouette, round the shoulders, planted feet beside the mattress, distinct outline for the low axe hand.
+FIX 5 S01a 1.50-1.58 s: a lone glove floats in the open panel, then arrives in S02 attached to a full sleeve. Fix: bring the cuff through with the glove, match positions across the cut.
+FIX 6 S02 1.62-2.87 s + S02.2 2.94-4.19 s: the reaching sleeve looks like a long bent pipe, the fist snaps down from above the bolt, the fist hides the contact. Fix: shorten and taper the sleeve, articulate elbow and wrist, a clear grip moving with the hardware.
+FIX 7 S16 + S19: the cornet player's elbow masks the children's heads (they look headless); straight dangling shapes, tiny hands. Fix: faces clear of the elbow, visible seat and knee bend, hands meeting, shoulders lifting.
+FIX 8 S23 66.68-72.93 s: sleeping adults bolt upright, father's shoes pasted against the sofa front, the blanket's flat edge bisects the sideways child. Fix: weight into the cushions, bent knees, grounded shoes, blanket draped over the children with head and shoulder support.
+FIX 9 S07 16.15-18.99 s: bandaged grocer's nightshirt hangs like a straight panel, no lap or seat contact, bare feet suspended. Fix: hips into the mattress edge, thighs and bent knees under the cloth, feet planted.
+FIX 10 S09 22.78-27.20 s: father = rigid torso on a chair back; right cuff ends well below the fingers around the upright shotgun. Fix: 3/4 seated view with lap and bent knees, shotgun across the knees, continuous arm-to-hand silhouette.
+FIX 11 S15 41.08-43.66 s: "packed" dance hall has a mostly bare floor; dancers drift sideways in fixed poses; background pairs repeat the same gesture. Fix: staggered couples in the midground, planted steps, bent knees, individually timed glances toward the stage.
+FIX 12 S11 30.66-31.24 s: the caption runs over the handwritten dateline during the push. Fix: keep the caption above the paper.
+FIX 13 S13 33.43-37.51 s: newsboys = stiff frontal puppets with long straight legs; front boy holds a fixed O-mouth; stack without a supporting hand. Fix: offset stances, a call and a handoff, fingers under the stack.
+FIX 14 S12 31.40-33.31 s: editor's elbows a symmetrical triangle, eyes outward over the letter; at 32.48 s the mouth switches to a round hole and holds. Fix: gaze down to the page, offset shoulders/elbows, brows and jaw change as he reads.
+FIX 15 S20 55.88-58.80 s + S21: the woman stays on the pillow, then a cut to the far door: her rush has no setup. Fix: quick sit-up and look toward the ajar hall door; next shot starts on her arrival or a forward move from her viewpoint.
+FIX 16 S20 + S06a 12.05-14.30 s: the October bedroom repeats the grocer's pillow, quilt, hand pose and head angle. Fix: distinct bedding and blocking, near shoulder and hand moving as she wakes.
+FIX 17 S10 27.29-29.71 s: the fist glides across the envelope, blade hard to see, flap still looks sealed at the insert cut. Fix: letter knife in profile, other hand bracing, the flap separating.
+FIX 18 S16 + S19: pianist's square back, seat and upper legs run together, hands hard to pick out. Fix: angle bench and pelvis, clear knee bend, readable keystrokes.
+FIX 19 S18 51.68-53.60 s: a head-and-shoulders shape on the runner suggests someone is at the door in the beat where nothing happens; latch easy to miss. Fix: light pattern only from the transom bars, hold closer on the shut bolt as the moth passes.
+FIX 20 S17 48.28-51.61 s + S18: an axe is visible beside the back door in the hall wide and missing in the door insert. Fix: same spot in both or crop it out clearly.
+FIX 21 S17: the mother is a rigid column, raised fist fixed at the trim; the 12:14 clock small beside the caption. Fix: offset stance, hand bracing the jamb, clock large enough to read the minute hand.
+FIX 22 S05 9.73-10.31 s + S05.2 10.39-11.97 s: the shadow grows a tall straight-sided hat unlike the slouch hat. Fix: same slouched brim and crown in the shadow.
+FIX 23 S14 37.54-39.62 s: the mother holds the newspaper upright square to the viewer, chin up, posing behind a sign. Fix: tilt the sheet toward her, eyes down to the page, thumbs over the edges as she lowers it.
+FIX 24 S06a + S20: stretched flat neck, blocky quilt hand with fingers locked in the same curve. Fix: shoulder closer to the head, tapered wrist, fingers tighten against the fabric.
+FIX 25 S23: the record and needle sit in deep shade at the bottom of frame. Fix: turntable up into frame, light the stylus contact and a moving record highlight.
+FIX 26 S03 5.34-6.59 s: the empty hook is a tiny line lost in the shadow. Fix: light the hook's edge, hold briefly on its swing after the haft clears.
+FIX 27 S01a 0.33-1.08 s: the chisel tip reads as a white flash. Fix: distinct outline for the metal bevel, less glint.
+FIX 28 S08 19.02-21.02 s: green foliage and bright white flowers compete with the black ribbons. Fix: make the wreath itself dark, black bow and tails in clear contrast against the door.
+FIX 29 S08 21.10-22.69 s: the cash is a thin strip under a large lid. Fix: raise the angle to see the coins inside the box.
+VERDICT: FIX 29
