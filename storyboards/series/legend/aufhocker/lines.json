@@ -1,0 +1,194 @@
+{
+ "_about": "Legend: the Aufhocker (German back-rider, Low German Huckup). Facts: de.wikipedia Aufhocker (Ranke; Grober-Glueck 1965; Petzoldt 2003): follows a night walker, grows to huge size, leaps on the back, heavier with every step, victim cannot turn round; freed by first light, a prayer or church bells; the Hackestuepp of Dueren first follows as a playful little dog; haunts sunken lanes, crossroads, bridges, churchyards. Options v1 stars O1 + F1 + E1. Speakers: N narrator, O Oma, K Lukas (14), C the Aufhocker (whisper). v2 for the 90-120 s length rule (Jonny 1 Dec). Story + bored check: project files videos/folklore-legend/aufhocker/options-v1.md.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "O": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "a German grandmother at the door, warm but dead serious, quiet"
+  },
+  "K": {
+   "ref": "engine/voice/targets/legend-kid-ref.wav",
+   "style": "a German boy of 14, out of breath, scared, trying to stay brave"
+  },
+  "C": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a dry, close whisper right in the ear, almost no voice"
+  }
+ },
+ "say": {
+  "Aufhocker": "OWF-hocker"
+ },
+ "lines": [
+  [
+   "L00",
+   "N",
+   "Your backpack just got heavier.",
+   "low, close, a warning, no pause"
+  ],
+  [
+   "L01",
+   "N",
+   "Don't stop. Don't turn around.",
+   "quiet, urgent"
+  ],
+  [
+   "L02",
+   "N",
+   "Every step, it gets heavier.",
+   "low, steady"
+  ],
+  [
+   "L03",
+   "N",
+   "Germans call it the Aufhocker. The one that jumps on your back.",
+   "low, the name is the secret"
+  ],
+  [
+   "L04",
+   "N",
+   "It waits where paths cross. By bridges. By churchyards.",
+   "slow, close"
+  ],
+  [
+   "L05",
+   "N",
+   "He tried to drop the backpack.",
+   "low"
+  ],
+  [
+   "L06",
+   "N",
+   "It wasn't the backpack.",
+   "whisper, the hit"
+  ],
+  [
+   "L07",
+   "C",
+   "Carry me.",
+   "dry whisper in his ear"
+  ],
+  [
+   "L08",
+   "O",
+   "Whatever follows you tonight... don't let it on your back.",
+   "warm, serious, at the door"
+  ],
+  [
+   "L09",
+   "O",
+   "Your Opa carried one home from the churchyard once. He never stood straight again.",
+   "quiet, a memory she hates"
+  ],
+  [
+   "L10",
+   "O",
+   "If it gets on, keep walking. Don't fall. When the church bell rings, it has to let go.",
+   "quiet, certain"
+  ],
+  [
+   "L11",
+   "N",
+   "The last bus left him at the crossroads.",
+   "calm"
+  ],
+  [
+   "L12",
+   "N",
+   "It started as a little dog.",
+   "soft, almost sweet"
+  ],
+  [
+   "L13",
+   "K",
+   "Go home!",
+   "friendly but firm, to a dog"
+  ],
+  [
+   "L14",
+   "N",
+   "It kept following. A little closer every time he looked back.",
+   "low"
+  ],
+  [
+   "L15",
+   "N",
+   "Then it started to grow.",
+   "low, the turn"
+  ],
+  [
+   "L16",
+   "N",
+   "Then it jumped.",
+   "short, hard"
+  ],
+  [
+   "L17",
+   "N",
+   "Two minutes to midnight.",
+   "flat, a clock"
+  ],
+  [
+   "L18",
+   "K",
+   "Oma... it's so heavy.",
+   "out of breath, phone at his ear, near tears"
+  ],
+  [
+   "L19",
+   "O",
+   "Lukas, listen. Don't fall. Whatever you do... don't fall.",
+   "on the phone, fighting panic"
+  ],
+  [
+   "L20",
+   "N",
+   "At the bridge, he looked down at the black water...",
+   "slow, calm before the hit"
+  ],
+  [
+   "L21",
+   "N",
+   "and saw what he was carrying.",
+   "whisper"
+  ],
+  [
+   "L22",
+   "N",
+   "Five lamps to Oma's door. With every lamp, his knees bent lower.",
+   "low, counting"
+  ],
+  [
+   "L23",
+   "N",
+   "If you fall... it never gets off.",
+   "whisper"
+  ],
+  [
+   "L24",
+   "N",
+   "Then the bell rang.",
+   "release"
+  ],
+  [
+   "L25",
+   "N",
+   "Safe.",
+   "a breath out"
+  ],
+  [
+   "L26",
+   "O",
+   "Lukas... who did you bring home?",
+   "slow, frightened, at the window"
+  ],
+  [
+   "L27",
+   "N",
+   "It always starts... as a little dog.",
+   "low, last line"
+  ]
+ ]
+}
