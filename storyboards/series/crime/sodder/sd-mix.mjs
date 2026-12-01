@@ -75,8 +75,8 @@ S("ai/sd-paper", w("L25", "photo") - 0.1, 0.4, 1.6, 0.3, 1);
 // ---- L26: one held violin note
 MS("sd-violin", at("L26") - 0.1, 0.3, end("L26") - at("L26") + 0.6, 0.6, 1);
 // ---- L27: the first two notes of the carol from the match cut on "never", stop dead at DUR
-MS("sd-carol", neverT, 0.32, DUR - neverT, 0.05);
+MS("sd-carol", DUR - 0.9, 0.32, 0.9, 0.05);   // director: the carol notes now land on the S27m match cut (after L27, Sol r2 R1-23)
 const k = ins.length / 2;
 execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,atrim=0:${DUR.toFixed(2)},loudnorm=I=-14:TP=-1.5[out]`, "-map", "[out]", "-ar", "44100", "-ac", "2", mixPath]);
-console.log("CUES", JSON.stringify({ carolCutOnRing: +ringT.toFixed(2), roofHit: +hitT.toFixed(2), rescueDeadOnGone: +goneT.toFixed(2), iceKnock: +frozenT.toFixed(2), dawnCelloStopsAtL20: +at("L20").toFixed(2), carolNotes: [+neverT.toFixed(2), DUR], dead: DUR }));
+console.log("CUES", JSON.stringify({ carolCutOnRing: +ringT.toFixed(2), roofHit: +hitT.toFixed(2), rescueDeadOnGone: +goneT.toFixed(2), iceKnock: +frozenT.toFixed(2), dawnCelloStopsAtL20: +at("L20").toFixed(2), carolNotes: [+(DUR - 0.9).toFixed(2), DUR], dead: DUR }));
 console.log("mix", mixPath, "inputs", k, "dur", DUR, standin.length ? "STAND-INS: " + [...new Set(standin)].join(", ") : "all own sounds present", missing.length ? "MISSING: " + [...new Set(missing)].join(",") : "");
