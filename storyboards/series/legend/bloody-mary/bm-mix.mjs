@@ -61,9 +61,9 @@ lp("clock-tick", S("20").at, S("21b").at, 0.16, 0.2, 0.2);
 one("fingertip-catch", S("21b").at + 0.3, 0.8, 1.0, 1);                                // the palm on the window
 one("canvas-rip", S("22").at - 0.1, 0.5, 0.6);                                          // the curtain yanked shut
 one("iron-slam", S("23").at + 1.2, 0.5, 0.6); one("dr-hair-hiss", S("23").at + 1.6, 0.7, 1.4);   // drawer slam, a hiss
-one("step-carpet", S("25").at + 0.4, 0.4, 0.4, 3); one("step-carpet", S("25").at + 1.4, 0.4, 0.4, 4);
+one("step-carpet", S("25").at + 0.4, 0.4, 0.4, 3); one("step-carpet", S("25").at + 1.4, 0.4, 0.4, 4); one("step-carpet", S("25").at + 2.6, 0.4, 0.4, 3); one("step-carpet", S("25b").at + 0.75, 0.45, 0.5, 4);
 for (let i = 0; i < 4; i++) one("step-wood", WDw("L23b", ["one", "two", "three", "four"][i]) - 0.05, 0.45, 0.4, i);
-one("dr-cloth-rasp", S("26").at + 2.4, 0.6, 1.2); one("door-slam", S("26").end - 0.25, 0.6, 1.0, 1);
+one("dr-cloth-rasp", S("26").at + 0.6, 0.6, 1.2); one("door-slam", S("26").end - 0.25, 0.6, 1.0, 1);
 one("cl-buzz", S("28").at + 0.05, 0.8, 1.4);                                            // the phone buzzes
 const k = ins.length / 2;
 execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,atrim=0:${DUR.toFixed(2)},loudnorm=I=-14:TP=-1.5[out]`, "-map", "[out]", "-ar", "44100", "-ac", "2", mixPath]);

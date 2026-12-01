@@ -793,13 +793,13 @@ export function livingRoom(t = 0, o = {}) {
   back += R(tvR.x - 8, tvR.y - 8, tvR.w + 16, tvR.h + 16, "#20232e", `rx="6" stroke="${INK}" stroke-width="3"`) + R((t0.x + t1.x) / 2 - 20, t1.y + 8, 40, u0.y - t1.y - 8, "#2a2d38");
   if (warm) back += R(tvR.x, tvR.y, tvR.w, tvR.h, "#5b9fd6") + `<path d="M${f(tvR.x)},${f(tvR.y + tvR.h * 0.62)} Q${f(tvR.x + tvR.w * 0.3)},${f(tvR.y + tvR.h * 0.4)} ${f(tvR.x + tvR.w * 0.6)},${f(tvR.y + tvR.h * 0.58)} T${f(tvR.x + tvR.w)},${f(tvR.y + tvR.h * 0.5)} L${f(tvR.x + tvR.w)},${f(tvR.y + tvR.h)} L${f(tvR.x)},${f(tvR.y + tvR.h)} Z" fill="#7fbf6a"/><circle cx="${f(tvR.x + tvR.w * 0.75)}" cy="${f(tvR.y + tvR.h * 0.25)}" r="${f(tvR.h * 0.12)}" fill="#ffe27a"/>` + glow(tvR.x + tvR.w / 2, tvR.y + tvR.h / 2, 300, "cool", 0.45);
   else back += R(tvR.x, tvR.y, tvR.w, tvR.h, "#141826") + `<path d="M${f(tvR.x + tvR.w * 0.1)},${f(tvR.y)} L${f(tvR.x + tvR.w * 0.3)},${f(tvR.y)} L${f(tvR.x)},${f(tvR.y + tvR.h * 0.5)} L${f(tvR.x)},${f(tvR.y + tvR.h * 0.2)} Z" fill="#fff" opacity="0.07"/>` + glow(tvR.x + tvR.w * 0.2, tvR.y + tvR.h * 0.5, 30, "warm", 0.3);
-  if (cov) back += blanketDrape(tvR.x - 20, tvR.y - 26, tvR.w + 40, tvR.h + 60, "#4f7f6a", "#3b6252", t, 0);
+  if (cov && !o.tvBare) back += blanketDrape(tvR.x - 20, tvR.y - 26, tvR.w + 40, tvR.h + 60, "#4f7f6a", "#3b6252", t, 0);
   const pl = P(1.22, 0, B - 0.3); back += plant(pl.x, pl.y, 5.4, "#4f8a5f");
   // light: the lamp pool, the fairy lights, cool fill elsewhere; covered = every light on (brighter, flatter warm)
   let light = glow(lt.x, lt.y + 40, 520, "warm", 0.6 * lampA) + glow(lt.x, lt.y, 90, "hot", 0.7 * lampA);
   if (cov) light += tint(0.05, "#ffe6b0") + glow(540, 160, 1000, "warm", 0.3);
   light += shade(lt.x + 160, lt.y + 420, 1600, warm ? 0.42 : cov ? 0.25 : 0.68, C.night, 0.9);
-  return { c, back, light, mir, win: { x: winX, y: winY, w: winW, h: winH }, lamp: lt };
+  return { c, back, light, mir, tv: tvR, win: { x: winX, y: winY, w: winW, h: winH }, lamp: lt };
 }
 // what the big living-room mirror shows: the room toward the camera (a door, the hall light, the bags as shapes)
 export function livingMirrorView(m, st, t, extra = "") {

@@ -169,9 +169,9 @@ const CELLS = [
   () => { const a = BM.headAt("mia", 600, 700, 18, { fear: 1, mouth: "terror", look: [-0.7, -0.2], turn: 0.2, neck: 15, lt: { dir: [0.3, -1], col: "#cfe6ff", a: 0.45 } }, T); const sx = 800, sy = 1010; return card("#1e2648", "#3b4a7e") + `<path d="M80,1920 Q90,${sy + 40} ${sx - 300},${sy - 20} Q${sx + 120},${sy - 40} 1080,${sy + 80} L1080,1920 Z" fill="${C.mPj}" stroke="${BM.INK}" stroke-width="3"/>` + a + `<g filter="url(#bm-mary)"><path d="M1080,${sy - 300} Q960,${sy - 230} ${sx + 70},${sy - 110} L${sx + 120},${sy - 30} Q980,${sy - 120} 1080,${sy - 170} Z" fill="#2a2436" stroke="${BM.INK}" stroke-width="3"/><g transform="translate(${sx + 100},${sy - 70}) rotate(-118)">${BM.maryHandLocal(150, { press: 0 }).svg}</g></g>` + BM.shade(540, 900, 1300, 0.3, C.night, 1); },   // 67 b18 Mary's hand at the shoulder
 ];
 function livingSvg(state, o = {}) {
-  const r = BM.livingRoom(T, { state, drawer: o.drawer }), c = r.c, lt = { dir: [-1, -0.4], col: "#ffc070", a: 0.45 };
+  const r = BM.livingRoom(T, { state, drawer: o.drawer, tvBare: o.tvBare }), c = r.c, lt = { dir: [-1, -0.4], col: "#ffc070", a: 0.45 };
   const bm = BM.sleepingBag(c, -0.43, 1.3, 3.2, "#c76f8a", "#9c4f6a", { sit: 2.75 }), bz = BM.sleepingBag(c, 0.43, 1.3, 3.2, "#3f8f86", "#2c6a64", { sit: 2.75 });
-  const mo = o.relief ? { turn: 0.3, smile: 0.4, blink: 0.9 } : { turn: 0.35, look: [0.6, 0] }, zo = o.zoeHand ? { turn: -0.3, hturn: -0.1, wN: [-22, -113], hN: "point", eN: -1, smile: 1, mouth: "grin", tilt: 6 } : o.zoeLook ? { turn: 0.6, hturn: 0.3, look: [1, -0.2], fear: 0.4 } : o.relief ? { turn: -0.3, smile: 0.5, blink: 0.9 } : { turn: -0.4, smile: 0.8, mouth: "grin" };
+  const mo = o.mo ?? (o.relief ? { turn: 0.3, smile: 0.4, blink: 0.9 } : { turn: 0.35, look: [0.6, 0] }), zo = o.zo ?? (o.zoeHand ? { turn: -0.3, hturn: -0.1, wN: [-22, -113], hN: "point", eN: -1, smile: 1, mouth: "grin", tilt: 6 } : o.zoeLook ? { turn: 0.6, hturn: 0.3, look: [1, -0.2], fear: 0.4 } : o.relief ? { turn: -0.3, smile: 0.5, blink: 0.9 } : { turn: -0.4, smile: 0.8, mouth: "grin" });
   let s = r.back;
   if (o.throwing || o.rip) {
     // Mia standing at the cabinet / the mirror (the other girl stays in her bag)
@@ -185,8 +185,11 @@ function livingSvg(state, o = {}) {
   }
   const pc = c.P(0, 0, 2.0), fl = c.P(0.9, 0, 1.9), cup = c.P(-0.9, 0, 1.95);
   s += BM.popcorn(pc.x, pc.y, 5) + BM.phone(fl.x - 40, fl.y - 30, 60, 30, { rot: 70 }) + `<path d="M${cup.x - 22},${cup.y - 60} L${cup.x - 18},${cup.y} L${cup.x + 18},${cup.y} L${cup.x + 22},${cup.y - 60} Z" fill="#f2c64a" stroke="${BM.INK}" stroke-width="2.4"/>` + BM.contact(cup.x, cup.y, 30);
+  if (o.post) s += o.post(bm.seat, bz.seat, r);
   return s + r.light;
 }
+export const livingAt = (t, state, o = {}) => { T = t; return livingSvg(state, o); };
+export const livingRoomAt = (t, o) => BM.livingRoom(t, o);
 const living = (state, o) => livingSvg(state, o);
 export function draw(t) {
   BM.resetIds();
