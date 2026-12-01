@@ -184,12 +184,12 @@ function headLukas(hy, st, C, iw) {
     const g = s > 0 ? 1 : -1; let p = "";
     const face = [[-58, 76], [-96, 10], [-86, -62], [-22, -112], [56, -94], [84, -50], [92, -14], [93, 6], [112, 36], [114, 42], [96, 50], [98, 60], [92, 69], [97, 76], [92, 96], [72, 110], [36, 114], [0, 98], [-30, 92]];
     const fp = oma ? face.map(([x, y]) => [x * 0.96, y * 0.94]) : face;
-    if (!oma) p += `<path d="M-90,-10 Q-108,50 -78,118 L-46,112 Q-64,60 -60,-6 Z" fill="${C.hair}" ${sk(iw)}/>` + strokeP(`M-80,20 q-6,40 4,80 M-66,30 q-2,36 8,70`, 3, C.hairS);
-    else p += `<ellipse cx="-86" cy="-58" rx="40" ry="38" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M-110,-70 q20,-14 44,0 M-112,-50 q22,-12 46,0`, 4, C.oHairS) + strokeP(`M-70,-96 l26,-24 M-62,-92 l26,-24`, 4, "#7a6a50");
+    if (oma) p += `<ellipse cx="-86" cy="-58" rx="40" ry="38" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M-110,-70 q20,-14 44,0 M-112,-50 q22,-12 46,0`, 4, C.oHairS) + strokeP(`M-70,-96 l26,-24 M-62,-92 l26,-24`, 4, "#7a6a50");
     p += `<path d="${loop(fp)}" fill="${C.skin}" ${sk(iw)}/>`;
     p += `<path d="${loop(fp)}" fill="${C.skinS}" opacity="0.25" clip-path="none" transform="translate(-14,6) scale(0.9)"/>`;
+    // Lukas: one hair shape from the hat rim, a short sideburn in front of the ear, round over and behind it to the nape
+    if (!oma) p += `<path d="M24,-42 Q26,-12 16,6 Q6,-8 -14,-12 Q-36,-8 -40,22 Q-46,72 -58,112 Q-86,100 -96,44 Q-102,-6 -94,-44 Z" fill="${C.hair}"/>` + strokeP(`M-70,0 q-8,44 2,90 M-56,20 q-4,36 4,70`, 3, C.hairS, `opacity="0.7"`);
     p += `<ellipse cx="-14" cy="16" rx="17" ry="25" fill="${C.skin}" ${sk(iw)}/><path d="M-12,4 q10,12 0,24" stroke="${C.skinS}" stroke-width="5" fill="none"/>`;
-    if (!oma) p += `<path d="M6,-24 L22,-24 L18,22 Q12,30 8,22 Z" fill="${C.hair}" ${sk(iw * 0.8)}/>`;
     p += `<ellipse cx="46" cy="52" rx="24" ry="13" fill="${A.blush}" opacity="${oma ? 0.25 : 0.4}"/><circle cx="108" cy="38" r="9" fill="${A.blush}" opacity="${oma ? 0.2 : 0.45}"/>`;
     // the eye in profile: an open wedge, iris to the front
     const open = clamp(1 - (st.blink || 0)), fr = clamp(st.fear || 0), eh = 13 * (1 + 0.3 * fr) * Math.max(0.05, open) * (1 - 0.35 * clamp(st.strain || 0));
@@ -330,7 +330,7 @@ const BODY = {
   lukas: { hipY: -912, hipW: 88, thigh: 425, shin: 410, ank: 80, spine: 470, shW: 174, up: 280, fo: 250, palm: 0.42, headUp: 170, headK: 1.16, upW: 114, legW: [140, 116, 104],
     sec: [[-170, 184, 150], [0, 168, 128], [150, 158, 118], [320, 182, 130], [430, 180, 116]] },
   oma: { hipY: -800, hipW: 90, thigh: 380, shin: 365, ank: 55, spine: 450, shW: 140, shSlope: 34, up: 265, fo: 235, palm: 0.4, headUp: 160, headK: 1.12, upW: 100, legW: [120, 92, 80],
-    sec: [[-470, 262, 214], [-180, 222, 176], [0, 200, 156], [180, 170, 138], [340, 156, 128], [430, 104, 100]] },
+    sec: [[-470, 262, 214], [-180, 222, 176], [0, 200, 156], [180, 170, 138], [340, 156, 128], [430, 124, 100]] },
 };
 const BOOT = [[-58, -118], [48, -118], [66, -34], [140, 6], [168, 48], [160, 80], [-72, 80], [-80, 26]];
 
@@ -434,18 +434,18 @@ function riderItems(R, r, Pj, C, iw, t, yaw) {
     tor += `<path d="${d}" stroke="${C.auS}" stroke-width="${f(9 + iw)}" fill="none" stroke-linecap="round"/>` + strokeP(smooth(sp.map((q) => [q[0] - 7, q[1]])), 5, C.auL, `opacity="0.8"`);
     [-1, 1].forEach((g) => { const a2 = S(add(R.chest, [g * 50, -10, -60])), b2 = S(add(R.chest, [g * 104, 40, -40])), c2 = S(add(R.chest, [g * 40, 90, -50])); tor += `<path d="M${pp(a2)} Q${pp(b2)} ${pp(c2)}" stroke="${C.auS}" stroke-width="7" fill="none" opacity="0.6"/>`; }); }
   tor += `</g>`;
-  items.push({ d: S(R.chest)[2] + 1, svg: tor, rider: 1 });
+  if (r.handsOnly !== 2) items.push({ d: S(R.chest)[2] + 1, svg: tor, rider: 1 });
   // arms: one bony tapered limb shoulder -> elbow -> wrist, then the simple attachedArm hand (hand only)
   [[R.sL, R.eL, R.wL, 1], [R.sR, R.eR, R.wR, -1]].forEach(([sh, el, wr, g]) => {
-    const a = S(sh), e = S(el), w = S(wr), lb = r.handsOnly ? bonyLimb([[lerp(e[0], w[0], 0.55), lerp(e[1], w[1], 0.55)], [lerp(e[0], w[0], 0.78), lerp(e[1], w[1], 0.78)], w], [38, 35, 33], C.au, C.auS, iw) : bonyLimb([a, e, w], AUW.arm, C.au, C.auS, iw);
-    const pose = r.arms === "up" ? "open" : "palm";
+    const a = S(sh), e = S(el), w = S(wr), lb = r.handsOnly === 2 ? { fill: "", ink: "" } : r.handsOnly ? bonyLimb([[lerp(e[0], w[0], 0.55), lerp(e[1], w[1], 0.55)], [lerp(e[0], w[0], 0.78), lerp(e[1], w[1], 0.78)], w], [38, 35, 33], C.au, C.auS, iw) : bonyLimb([a, e, w], AUW.arm, C.au, C.auS, iw);
+    const pose = "palm";
     const hand = foreArm(e, w, { scale: 0.5, sleeve: C.au, skin: C.au, pose, sq: 0.6, bare: 1, handOnly: 1, mirror: (g > 0) !== (s >= 0) });
     items.push({ d: (a[2] + e[2] + w[2]) / 3 + 1, svg: lb.fill + lb.ink + hand, rider: 1 });
   });
   // legs folded round his waist: one bony limb hip -> knee -> ankle, the long foot hooked forward round his belly
   if (r.dissolve) { let fl = ""; for (let i = 0; i < 70; i++) { const u = hash(i * 1.3), v = hash(i * 2.7), q = S(add(add(R.pelvis, scl(R.up, -lerp(0, 520, u) + 60)), [lerp(-260, 260, v), 0, 0])), dr = (t * 140 + i * 37) % 160; fl += `<circle cx="${f(q[0] + jit(i, 30))}" cy="${f(q[1] + dr)}" r="${f(5 + 7 * hash(i * 5.1))}" fill="${C.auL}" opacity="${op(0.9 - u * 0.6)}"/>`; }
     items.push({ d: S(R.pelvis)[2], svg: fl, rider: 1 }); }
-  else [[R.hipL, R.kL, R.aLeg, R.toeL, 1], [R.hipR, R.kR, R.aRg, R.toeR, -1]].forEach(([hp, kn, an, to, g]) => {
+  else if (r.handsOnly !== 2) [[R.hipL, R.kL, R.aLeg, R.toeL, 1], [R.hipR, R.kR, R.aRg, R.toeR, -1]].forEach(([hp, kn, an, to, g]) => {
     const a = S(hp), k = S(kn), b = S(an), tt = S(to), lb = bonyLimb([a, k, b], AUW.leg, C.au, C.auS, iw);
     const curl = (tt[0] - b[0]) * (k[1] - b[1]) - (tt[1] - b[1]) * (k[0] - b[0]) > 0 ? -1 : 1;
     items.push({ d: (a[2] + k[2] + b[2]) / 3, svg: lb.fill + lb.ink + auFoot(b, tt, C.au, C.auS, iw, curl), rider: 1 });
@@ -488,7 +488,7 @@ function person(kind, st, t) {
   const h0 = S(J.sp(0)), h1 = S(J.sp(B.spine)), dx = h1[0] - h0[0], dy = h1[1] - h0[1], dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl;
   const Lft = secs.map((q) => [q.cc[0] - nx * q.e, q.cc[1] - ny * q.e]), Rgt = secs.map((q) => [q.cc[0] + nx * q.e, q.cc[1] + ny * q.e]);
   const nk = S(J.sp(B.spine + 30)), ne = ext(70, 60);
-  const top = [[nk[0] - nx * ne * 1.9, nk[1] - ny * ne * 1.9 + 30], [nk[0] - nx * ne, nk[1] - ny * ne], [nk[0] + nx * ne, nk[1] + ny * ne], [nk[0] + nx * ne * 1.9, nk[1] + ny * ne * 1.9 + 30]];
+  const top = oma ? [[nk[0] - nx * ne, nk[1] - ny * ne + 6], [nk[0] + nx * ne, nk[1] + ny * ne + 6]] : [[nk[0] - nx * ne * 1.9, nk[1] - ny * ne * 1.9 + 30], [nk[0] - nx * ne, nk[1] - ny * ne], [nk[0] + nx * ne, nk[1] + ny * ne], [nk[0] + nx * ne * 1.9, nk[1] + ny * ne * 1.9 + 30]];
   const outline = [...Lft, ...top, ...Rgt.slice().reverse()];
   const hem = Lft[0], hemR = Rgt[0], hemMid = [(hem[0] + hemR[0]) / 2, (hem[1] + hemR[1]) / 2 + 22];
   const torsoD = `M${pp(hem)}${crv(outline)} Q${f(hemMid[0] + (hemR[0] - hem[0]) * 0.25)},${f(hemMid[1])} ${pp(hemMid)} Q${f(hemMid[0] - (hemR[0] - hem[0]) * 0.25)},${f(hemMid[1])} ${pp(hem)} Z`;
@@ -559,7 +559,8 @@ function person(kind, st, t) {
     const fa = foreArm(e, w, { scale: B.palm, sleeve, skin: C.skin === undefined ? A.skin : (oma ? C.oSkin : C.skin), pose, bar, mirror: (g > 0) !== (s >= 0 ? c >= 0 : c < 0) });
     const ec = `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(B.upW * 0.43 + iw / 2)}" fill="${INK}"/>`, ef = `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(B.upW * 0.43)}" fill="${sleeve}"/>`;
     const dx2 = w[0] - e[0], dy2 = w[1] - e[1], dd = Math.hypot(dx2, dy2) || 1, cr = strokeP(`M${f(e[0] - dy2 / dd * 20 + dx2 / dd * 6)},${f(e[1] + dx2 / dd * 20 + dy2 / dd * 6)} q${f(dx2 / dd * 18)},${f(dy2 / dd * 18)} ${f(-dy2 / dd * 26)},${f(dx2 / dd * 26)}`, 4, clothS, `opacity="0.8"`);
-    return { d: (a[2] + e[2] + w[2]) / 3 + 1, svg: up.ink + ec + fa + up.fill + ef + cr + strokeP(`M${f(a[0])},${f(a[1])} L${f((a[0] + e[0]) / 2)},${f((a[1] + e[1]) / 2)}`, B.upW * 0.25, clothS, `opacity="0.35"`) };
+    const cap = oma ? [`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.56 + iw / 2)}" fill="${INK}"/>`, `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.56)}" fill="${sleeve}"/>`] : ["", ""];
+    return { d: (a[2] + e[2] + w[2]) / 3 + 1, svg: cap[0] + up.ink + ec + fa + up.fill + cap[1] + ef + cr + strokeP(`M${f(a[0])},${f(a[1])} L${f((a[0] + e[0]) / 2)},${f((a[1] + e[1]) / 2)}`, B.upW * 0.25, clothS, `opacity="0.35"`) };
   };
   items.push(armSvg(J.shL, J.eL, J.wL, 1, st.poseL ?? "open", st.barL), armSvg(J.shR, J.eR, J.wR, -1, st.poseR ?? "open", st.barR));
   // neck + scarf ring + head
@@ -567,10 +568,10 @@ function person(kind, st, t) {
   const HK = B.headK, skin = oma ? C.oSkin : C.skin, skinS = oma ? C.oSkinS : C.skinS;
   let hs = attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hc[0], y: hc[1] }, rot: tilt, scale: HK, jaw: 80, wTop: 34, wBot: 44, skin, skinS, lw: iw });
   if (!oma) { const wrap = (h, rx2, rz) => { const r2 = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, q = S(add(J.sp(B.spine + h), add([Math.sin(a) * rx2, 0, 0], scl(J.fwd, Math.cos(a) * rz)))); r2.push([q[0], q[1]]); } return loop(r2); };
-    [[18, 84, 76, 0.1], [46, 76, 68, -0.1]].forEach(([h, a2, b2, tw]) => { const d = wrap(h, a2, b2); hs += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(38 + iw * 2)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.scarf}" stroke-width="38" stroke-linejoin="round"/>` + strokeP(d, 30, C.scarfS, `stroke-dasharray="4 7" opacity="0.45"`); }); }
+    [[18, 84, 76, 0.1], [46, 76, 68, -0.1]].forEach(([h, a2, b2, tw]) => { const d = wrap(h, a2, b2); hs += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(38 + iw * 2)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.scarf}" stroke-width="38" stroke-linejoin="round"/>` + strokeP(d, 30, C.scarfS, `stroke-dasharray="4 7" opacity="0.45"`) + [-11, 11].map((dh) => { const fr = []; for (let i = -6; i <= 6; i++) { const a = i / 12 * Math.PI * 0.92, q = S(add(J.sp(B.spine + h + dh), add([Math.sin(a) * a2 * 1.02, 0, 0], scl(J.fwd, Math.cos(a) * b2 * 1.02)))); fr.push([q[0], q[1]]); } return strokeP(smooth(fr), 4, "#e8d8b8", `opacity="0.9"`); }).join(""); }); }
   if (false) { const ring = [];
     hs += `<path d="${loop(ring)}" fill="none" stroke="${INK}" stroke-width="${f(62 + iw * 2)}" stroke-linejoin="round"/><path d="${loop(ring)}" fill="none" stroke="${C.scarf}" stroke-width="62" stroke-linejoin="round"/>` + strokeP(loop(ring), 7, C.scarfB, `transform="translate(0,-16)"`) + strokeP(loop(ring), 7, C.scarfB, `transform="translate(0,14)"`) + strokeP(loop(ring), 56, C.scarfS, `stroke-dasharray="3 11" opacity="0.55"`) + strokeP(loop(ring), 10, C.scarfS, `opacity="0.5" transform="translate(0,28)"`); }
-  else { const cl = [[-70, 0], [0, 26], [70, 0]].map(([l, d2]) => S(add(J.sp(B.spine + 20), add([l, 0, 0], scl(J.fwd, 40 + d2))))); hs += `<path d="M${pp(cl[0])} Q${f(cl[1][0])},${f(cl[1][1] + 30)} ${pp(cl[2])} L${f(cl[2][0])},${f(cl[2][1] - 16)} Q${f(cl[1][0])},${f(cl[1][1] + 4)} ${f(cl[0][0])},${f(cl[0][1] - 16)} Z" fill="${C.blouse}" ${sk(iw)}/>`; }
+  else if (oma) { const cl = [[-70, 0], [0, 26], [70, 0]].map(([l, d2]) => S(add(J.sp(B.spine + 20), add([l, 0, 0], scl(J.fwd, 40 + d2))))); hs += `<path d="M${pp(cl[0])} Q${f(cl[1][0])},${f(cl[1][1] + 30)} ${pp(cl[2])} L${f(cl[2][0])},${f(cl[2][1] - 16)} Q${f(cl[1][0])},${f(cl[1][1] + 4)} ${f(cl[0][0])},${f(cl[0][1] - 16)} Z" fill="${C.blouse}" ${sk(iw)}/>`; }
   const hst = { ...st, kind };
   hs += `<g transform="translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt)}) scale(${HK})">${headLukas(hy, hst, C, iw / HK)}</g>`;
   items.push({ d: S(J.head)[2] + 8, svg: hs, head: 1 });
