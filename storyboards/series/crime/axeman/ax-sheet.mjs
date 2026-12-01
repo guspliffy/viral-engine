@@ -3,7 +3,7 @@
 // tools/svg2d/lib/crime-axeman.mjs. Render path = tools/svg2d/render.mjs stills in headless Chromium + the old-cel finish
 // (tools/svg2d/oldcel-finish.mjs FINISH) per still, then a PIL contact sheet (labels on the sheet margin only).
 //   node storyboards/series/crime/axeman/ax-sheet.mjs [outDir]      (default /mnt/project-files/videos/old-cartoon/crime-axeman/design)
-//   AX_PART=chars|sets|single|strip|shots|burst renders one part only (burst = head-turn + hand-contact bursts, to out/ax-sheet)
+//   AX_PART=chars|sets|single|props|strip|shots|burst renders one part only (burst = head-turn + hand-contact bursts, to out/ax-sheet)
 import { DEPTH_DEFS, setInk } from "../../../../tools/svg2d/lib/oldcel.mjs";
 import { AX } from "../../../../tools/svg2d/lib/crime-axeman.mjs";
 export const W = 1080, H = 1920, FPS = 30;
@@ -15,10 +15,7 @@ const floor = (x, y, w = 150) => `<ellipse cx="${x}" cy="${y + 4}" rx="${w}" ry=
 const G = (w, o) => AX.geo(w, o || {});
 const P = AX.props;
 const POSES = {
-  axeman: () => { const A = G("axeman"); return [
-    { still: true, e: { glint: 0.6 }, tilt: -3 },
-    { still: true, e: { glint: 0.3 }, arms: ["down", { to: [104, A.shY + 334], elbow: [118, A.shY + 160], pose: "grip" }], held: `<g transform="translate(${104 + 24 * 0.45},${A.shY + 334 + 309}) rotate(180) scale(0.45)">${P.axe({ shine: 0.7 })}</g>` },
-    { still: true, e: { glint: 0.5 }, tilt: 6, arms: [{ to: [-230, A.shY + 40], elbow: [-150, A.shY + 150], pose: "open" }, "down"] }]; },
+  axeman: () => [{ view: 0, pose: "axe", glint: 0.4, shine: 0.9, sc: 0.62 }, { view: 0.5, pose: "reach", glint: 0.2, sc: 0.62 }, { view: 2, pose: "duck", swing: 0.6, sc: 0.62 }],
   grocer: () => { const g_ = G("grocer", { pose: "chair", seat: 275 }); return [
     { e: { blink: 1, mouth: "line" }, tilt: 12 },
     { e: { shock: 0.6, brow: -0.6, look: [0.6, -0.5], mouth: "line" } },
@@ -51,14 +48,21 @@ const POSES = {
 };
 const NAMES = { axeman: "the Axeman", grocer: "the grocer", wife: "the grocer's wife", mother: "the mother", father: "the father (cornet)", neighbor: "the neighbour (piano)", girl: "the girl", boy: "the boy", police: "the policeman", editor: "the editor", newsboy: "the newsboy", oct: "the October woman" };
 const charPanel = (who) => () => { let s = `<rect width="1080" height="1920" fill="#e8dcc4"/><rect y="960" width="1080" height="960" fill="#ded0b6"/>`;
-  [0, 0.5, 1].forEach((v, i) => { s += floor(180 + i * 360, 905) + at(AX.turnaround(who, v, { still: true }), 180 + i * 360, 905, 0.82); });
-  POSES[who]().forEach((o, i) => { s += floor(180 + i * 360, 1850) + at(AX.cast(who, { ...o }), 180 + i * 360, 1850, 0.82); });
+  const V = who === "axeman" ? [0, 0.5, 1, 2] : [0, 0.5, 1], dx = 1080 / V.length, k = who === "axeman" ? 0.56 : 0.82;
+  V.forEach((v, i) => { s += floor(dx / 2 + i * dx, 905) + at(AX.turnaround(who, v, { still: true, back: v === 2 }), dx / 2 + i * dx, 905, k); });
+  POSES[who]().forEach((o, i) => { const x = who === "axeman" ? [170, 470, 860][i] : 180 + i * 360; s += floor(x, 1850) + at(AX.cast(who, { ...o }), x, 1850, o.sc || k); });
   return s; };
 const crowdPanel = () => { let s = `<rect width="1080" height="1920" fill="#e8dcc4"/>`; ["manA", "manB", "womanA", "womanB"].forEach((w, i) => { s += floor(150 + i * 260, 900, 110) + at(AX.cast(w, { e: { mouth: i % 2 ? "smile" : "line" } }), 150 + i * 260, 905, 0.8); });
   const W_ = G("womanA"); s += floor(270, 1840) + at(AX.cast("womanA", { e: { shock: 0.7, brow: -0.7, look: [-0.2, 0.4] }, arms: [{ to: [-14, W_.chin - 12], elbow: [-150, W_.shY + 150], pose: "palm" }, "down"] }), 270, 1850, 0.82);
   s += floor(810, 1840) + at(AX.cast("manA", { walk: 0.25, tilt: 6, arms: [{ to: [-140, -640], elbow: [-150, -500], pose: "open" }, { to: [120, -540], elbow: [140, -470], pose: "open", mirror: true }] }), 810, 1850, 0.82);
   return s; };
-const CHARS = [...Object.keys(NAMES).map((w) => [NAMES[w], charPanel(w)]), ["crowd + dancers", crowdPanel]];
+// the true 3/4 (far shoulder 70 %, chest turned 30-40 deg) and the seated pose (thighs foreshortened, lap, hands apart)
+const rigPanel = () => { let s = `<rect width="1080" height="1920" fill="#e8dcc4"/><rect y="960" width="1080" height="960" fill="#ded0b6"/>`;
+  ["grocer", "mother", "father"].forEach((w, i) => { const x = 180 + i * 360, q = i === 1 ? -0.75 : 0.75, wear = w === "mother" ? { wear: "robe" } : {};
+    s += floor(x, 905) + at(AX.cast(w, { still: true, q, ...wear }), x, 905, 0.82);
+    s += floor(x, 1850) + at(AX.cast(w, { still: true, q: q * 0.8, pose: "chair", arms: ["lap", "lap"], ...wear }), x, 1850, 0.82); });
+  return s; };
+const CHARS = [...Object.keys(NAMES).map((w) => [NAMES[w], charPanel(w)]), ["3/4 + seated: grocer, mother, father", rigPanel], ["crowd + dancers", crowdPanel]];
 
 // ---- THE SETS in every light (no people)
 const E = { people: [], sleepers: [] };
@@ -82,14 +86,26 @@ const SETSHEET = [
   ["the October hall, door open", () => AX.shot("S21", 0.5, 2, { ...E })],
   ["the letter", () => AX.shot("S11", 0.5, 2, {})],
 ];
+// ---- THE PROPS at full size (props-v2): the axe, the hook, the chisel, the bolt + keeper, the glove (reach, pat, grip), the
+// hat at 5 angles, the gramophone, the clock at 12:14 + 12:15, the cash box + brass scale, the shotgun
+const PROPSHEET = () => { const Q = AX.props; let s = `<rect width="1080" height="1920" fill="#e8dcc4"/>`;
+  s += at(Q.hook() + Q.axe({ shine: 1 }), 330, 110, 0.82);   // THE AXE (on its hook): 1 px = 1 mm at 0.82
+  s += at(Q.chisel(), 560, 150, 1.1) + at(Q.boltDecal({ bolt: 0 }), 560, 300, 0.95) + at(Q.boltDecal({ bolt: 1 }), 560, 420, 0.95);
+  ["open", "palm", "grip"].forEach((p, i) => { s += at(`<g transform="rotate(${[-60, 0, 90][i]})">${Q.glove(p, 1)}</g>`, 640 + i * 150, 640, 0.55); });
+  [0, 0.5, 1, 2, 1.5].forEach((v, i) => { s += at(`<g transform="${v === 1.5 ? "rotate(-14)" : ""}">${Q.axHat(v === 1.5 ? 0 : v, { tilt: v === 1.5 ? 0 : 9 })}</g>`, 120 + i * 210, 1000, 0.82); });
+  s += at(Q.shotgun(), 600, 1150, 0.62);
+  s += at(Q.gramophone({ t: 1, play: 1 }), 200, 1880, 0.48) + at(Q.wallClock({ hm: [12, 14] }), 560, 1250, 0.55) + at(Q.wallClock({ hm: [12, 15] }), 780, 1250, 0.55);
+  s += at(Q.cashBox({ t: 1 }), 640, 1880, 0.85) + at(Q.brassScale({ t: 1 }), 940, 1880, 0.55);
+  return s; };
+const PROPS = [["props-v2", PROPSHEET]];
 // ---- frame 0 + the held moment (full size), the frame-0 strip (0-2.5 s at 12 fps), one frame of every shot (u = 0.5)
-const SINGLE = [["frame0-v1", () => AX.shot("S01a", 0.15, 0.34)], ["held-v1", () => AX.shot("S18", 0.5, 30)]];
+const SINGLE = [["frame0-v2", () => AX.shot("S01a", 0.15, 0.34)], ["held-v2", () => AX.shot("S18", 0.5, 30)]];
 const STRIP = Array.from({ length: 31 }, (_, i) => [`t ${(i / 12).toFixed(2)}s`, () => AX.shot("S01a", Math.min(1, i / 24), i / 12)]);
 const SHOTS = AX.SHOT_IDS.map((id, i) => [id, () => (id === "S01a" ? AX.shot(id, 0.5, 1.0) : AX.shot(id, 0.5, 3 + i * 2.3))]);
 // ---- bursts: every head turn (neck attachment) and hand contact (solid grip), 4 frames each
 const BURST = [["S05 wife turns", "S05", 0.3, 0.8, 4], ["S09 head snaps", "S09", 0.66, 0.8, 30], ["S14 eyes lift", "S14", 0.3, 0.9, 40], ["S12 face drains", "S12", 0.1, 0.9, 50], ["S02 glove on bolt", "S02", 0.4, 1, 6], ["S03 hand on haft", "S03", 0.4, 0.7, 8], ["S04 axe in hand", "S04", 0, 1, 10], ["S16 cornet", "S16", 0, 1, 60], ["S13 newspapers", "S13", 0, 1, 45], ["S07 pencil + notebook", "S07", 0, 1, 20], ["S10 knife + envelope", "S10", 0.2, 0.9, 48]]
   .flatMap(([lab, id, a, b, t0]) => [0, 1, 2, 3].map((k) => [`${lab} ${k}`, () => AX.shot(id, a + (b - a) * k / 3, t0 + k * 0.4)]));
-const PARTS = { chars: CHARS, sets: SETSHEET, single: SINGLE, strip: STRIP, shots: SHOTS, burst: BURST };
+const PARTS = { chars: CHARS, sets: SETSHEET, single: SINGLE, strip: STRIP, shots: SHOTS, burst: BURST, props: PROPS };
 const PART = process.env.AX_PART || "shots";
 export const PANELS = PARTS[PART];
 export const DUR = PANELS.length;
@@ -100,7 +116,7 @@ import { pathToFileURL } from "node:url";
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const { spawnSync } = await import("node:child_process");
   const outDir = process.argv[2] || "/mnt/project-files/videos/old-cartoon/crime-axeman/design";
-  const parts = process.env.AX_PART ? [process.env.AX_PART] : ["chars", "sets", "single", "strip", "shots"];
+  const parts = process.env.AX_PART ? [process.env.AX_PART] : ["chars", "sets", "single", "props", "strip", "shots"];
   for (const part of parts) {
     const dir = `out/ax-sheet/${part}`, n = PARTS[part].length;
     let r = spawnSync("node", ["tools/svg2d/render.mjs", "storyboards/series/crime/axeman/ax-sheet.mjs", `out/ax-${part}.mp4`, "--stills", Array.from({ length: n }, (_, i) => i).join(","), "--dir", dir], { stdio: "inherit", env: { ...process.env, AX_PART: part } });
@@ -118,10 +134,11 @@ for i in range(len(labels)):
     if not os.path.exists(src): src = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(f"-{i}.00.png")][0]
     o = f"{d}/fin-{i}.png"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", F, "-map", "[v]", "-frames:v", "1", o], check=True)
     ims.append(Image.open(o).convert("RGB"))
-if part == "single":
-    for lab, im in zip(labels, ims): im.save(f"{outDir}/{lab}.png"); print("wrote", f"{outDir}/{lab}.png")
+if part in ("single", "props"):
+    for lab, im in zip(labels, ims):
+        ext = "jpg" if part == "props" else "png"; im.save(f"{outDir}/{lab}.{ext}", **({"quality": 90} if ext == "jpg" else {})); print("wrote", f"{outDir}/{lab}.{ext}")
     sys.exit(0)
-W, H, COLS, name = {"chars": (540, 960, 5, "characters-v1.jpg"), "sets": (360, 640, 6, "sets-v1.jpg"), "strip": (216, 384, 8, "frame0-strip-v1.jpg"), "shots": (300, 533, 9, "shots-v1.jpg"), "burst": (216, 384, 8, "burst-v1.jpg")}[part]
+W, H, COLS, name = {"chars": (540, 960, 5, "characters-v2.jpg"), "sets": (360, 640, 6, "sets-v2.jpg"), "strip": (216, 384, 8, "frame0-strip-v2.jpg"), "shots": (300, 533, 9, "shots-v2.jpg"), "burst": (216, 384, 8, "burst-v2.jpg")}[part]
 PAD, LAB = 8, 30
 rows = (len(ims) + COLS - 1) // COLS
 sheet = Image.new("RGB", (COLS * (W + PAD) + PAD, rows * (H + LAB + PAD) + PAD), (26, 20, 24)); dr = ImageDraw.Draw(sheet)
