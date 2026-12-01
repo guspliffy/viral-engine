@@ -53,6 +53,10 @@ counted the same way every time. Where a section below says otherwise, these eig
 **Model split** (Jonny, standing rule since 14 Nov 2026, after a three-video trial): every thread, video directors
 included, runs on Opus 5.5. Fable 5.2 is used only for new designs: a thread that needs a design it cannot reuse hands
 just that design to a Fable 5.2 subagent. Sonnet builders only build and make no creative decisions.
+The Opus design trial (1 Dec 2026: Opus designs, Fable reviews the sheet early) is judged on cost too (Jonny, 1 Dec:
+"sounds reasonable"): each trial video's ledger row counts its Fable review rounds and the design's redo passes. If a
+second Fable round becomes the norm (La Mano Peluda's first design came back with 13 fixes), Fable designing directly
+is cheaper and the trial ends.
 
 Spawning: when the repo's agent types are loaded, use them by name (`subagent_type: "creative-director"` etc.). When
 they aren't (the repo root isn't registered), spawn a general-purpose agent with the role's model and effort
@@ -113,6 +117,9 @@ are in "The story chain" and "Check windows" below. Fable stays the creative dir
   BOARD's numbers and brief the builders: they build to proven positions, not guessed ones.
 - **Delivery gate**: full render (after Sol's PASS) + checks (+ review B only when Jonny did not see the draft), the gate report + post pack, Jonny's go, PR, "merge it" only
   when every check on the head is green.
+  **One go per video for both pull requests** (Jonny, 1 Dec 2026: "sounds good"): the delivery asks once, and his
+  go for that video ("merge it", "add them", or both) covers the clip's PR and its improvement-loop fix PR. Each still
+  merges only with main merged in first and every check on its head green; one that is red waits and is reported.
 
 ## Look a name up once (10 Nov 2026, trial)
 
@@ -350,6 +357,16 @@ POST PACK: title, caption (line 1 situation, line 2 "Which one are you..."), #fu
 comment poll, playlist + slot (reach rules v2)
 ```
 
+## First 10 seconds, checked at the script stage (Jonny, 1 Dec 2026, ON TRIAL)
+
+Folklore and crime openings lose most viewers between 3 and 10 s, and 15 of 16 cut there from the threat to a new place
+or time with a name, country, date or backstory line (read of 1 Dec, project files
+`analytics/2026-12-01-first-10s-hooks/README.md`). So before anything is built, run
+`node tools/svg2d/hookcheck.mjs lines.json --shots SHOTS.md` on the outline. Every PLACE, TIME, BACKSTORY or AWAY
+finding before 10 s posted moves after 10 s or plays over the threat in the hook's place (write that next to the shot);
+a NAME note is fine only over the threat in the same place. Judged on the next two videos at 24 h: kept if they keep
+at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
+
 ## The Sol check: glitches and logic before the full render (Jonny, 18 Nov 2026, on trial)
 
 Jonny, 18 Nov 2026: "rough draft to me for story check, if the story is approved, send it to codex sol xhigh to check
@@ -459,7 +476,8 @@ wasted work, and you prove it.
    old one. A lesson kept as text is paid again in every thread.
 9. Keep it small: it must cost less than it saves over the next three videos. A fix that changes what the video
    looks like is proven on a finished video Jonny judges; any other fix by a before and after number. It goes to
-   Jonny as one small pull request and waits for his word. The ledger's "Fix on test" names it.
+   Jonny as one small pull request and waits for his word: the same go as the clip's PR (Delivery gate). The ledger's
+   "Fix on test" names it.
 
 **Every fifth video**
 
