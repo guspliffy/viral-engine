@@ -1,0 +1,26 @@
+0.00-1.62 | shot S01a | N: "He chiseled through their back door." | picture: FRAME 0: the chisel blade punches through the lower-left panel at 0.3 s, a wood curl peels inward, moonlight stabs through the crack across the floor; the axe on its hook by the stove catches that light (the wrong thing); at ~1.2 s a closer angle: the panel tips inward and lands on the floor
+1.62-2.94 | shot S02 | N: "Reached in. And slid the bolt." | picture: a dark sleeve and a gloved simple hand reach through the hole, find the bolt, slide it
+2.94-4.25 | shot S02.2 | N: "Reached in. And slid the bolt." | picture: a dark sleeve and a gloved simple hand reach through the hole, find the bolt, slide it
+4.25-6.69 | shot S03 | N: "He never brought an axe. He used theirs." | picture: the shadow falls over the hook, a dark hand lifts the axe off; the hook swings, empty (SEND MOMENT 1)
+6.69-8.73 | shot S04 | N: "New Orleans called him the Axeman." | picture: the Axeman fills the doorway (hat, coat, shadowed face), the axe hangs low from one hand by his leg; beyond the swaying netting the grocer couple sleeps in moonlight stripes
+8.73-10.39 | shot S05 | N: "And one night, he told the whole city how to survive him." | picture: the couple asleep under the netting; his long shadow slides across the quilt and up the wall; the wife turns her head in her sleep; the netting stirs
+10.39-12.05 | shot S05.2 | N: "And one night, he told the whole city how to survive him." | picture: the couple asleep under the netting; his long shadow slides across the quilt and up the wall; the wife turns her head in her sleep; the netting stirs
+12.05-14.38 | shot S06a | N: "This grocer woke up in the dark. Someone was standing over his bed." | picture: the grocer's eyes open in the dark
+14.38-16.15 | shot S06b | N: "This grocer woke up in the dark. Someone was standing over his bed." | picture: the tall shadow standing over the bed beyond the netting, axe out of frame
+16.15-19.02 | shot S07 | N: "He lived. But he couldn't remember a face." | picture: the grocer sits on the bed with a bandaged head; the policeman's pencil hovers over a blank notebook page
+19.02-22.78 | shot S08 | N: "He killed at least six people. And never took a thing." | picture: "He killed at least six people": first a black mourning wreath with a long black ribbon on the grocery's front door (1910s custom, no lettering), the ribbon stirring; then the glide reaches the tin cash box on the counter, coins glinting, untouched, the policeman's lamp passing over it ("never took a thing")
+22.78-27.29 | shot S09 | N: "So families locked every door. Fathers sat up all night with a gun." | picture: CALM with a jolt: the father on a chair facing the back door, shotgun on his knees, eyelids sinking, lamp flickers; a creak and his head snaps up
+27.29-29.83 | shot S10 | N: "Then a newspaper got a letter." | picture: the editor slits an envelope with a letter knife under the green lamp
+29.83-31.40 | shot S11 | N: "It came from Hell." | picture: the dateline "Hell, March 13, 1919" in ink (the one readable text)
+31.40-33.43 | shot S12 | A: "I am very fond of jazz music." | picture: his face drains as he reads; the dark window behind him; smoke line from the ashtray bends
+33.43-37.54 | shot S13 | A: "Next Tuesday, at twelve fifteen, I will pass through your city." | picture: newsboys shouting, holding papers up; people grab them, a woman covers her mouth
+37.54-41.08 | shot S14 | A: "I will spare every house where a jazz band is in full swing." | picture: the mother reads the paper, slowly lifts her eyes to the back door
+41.08-43.75 | shot S15 | N: "So that night, the city didn't sleep." | picture: packed floor, the band blasting, dancers too fast; heads keep turning to the clock above the stage
+43.75-48.28 | shot S16 | N: "Hundreds of homes threw jazz parties. Bands played in living rooms." | picture: the father in nightshirt on the cornet, the neighbor at the piano, the kids on the sofa clapping, the gramophone horn
+48.28-51.68 | shot S17 | N: "At twelve fourteen, a mother watched the back door." | picture: CALM BEFORE THE STORM: the mother in the doorway, her back to the band; the wall clock at 12:14; down the dark hall the back door in moonlight
+51.68-53.68 | shot S18 | N: "Twelve fifteen." | picture: HELD MOMENT (PEAK): the door panel in moonlight; nothing moves; the bolt stays shut; a moth crosses the moonlight
+53.68-55.88 | shot S19 | N: "Nobody died that night." | picture: the father plays louder, the kids laugh; cut to peach dawn over tin roofs and balconies
+55.88-58.87 | shot S20 | N: "Seven months later, a woman woke up to a noise." | picture: the October woman's eyes open; the hall door ajar
+58.87-62.44 | shot S21 | N: "She ran to her husband's room. A large man was running out." | picture: the back of the huge figure ducking out of the far door; the axe left leaning against the doorframe
+62.44-66.68 | shot S22 | N: "She was too late. And then the Axeman was gone." | picture: the axe; then the gas-lit street corner, empty, the gas lamp going out
+66.68-73.07 | shot S23 | N: "Never caught. Never named. So tonight... maybe leave some music on." | picture: LAST SHOT: the gramophone playing, the needle turning, the family asleep on the sofa, the dark hall to the back door behind them; hard cut
