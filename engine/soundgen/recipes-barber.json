@@ -1,0 +1,419 @@
+{
+ "_note": "The Phantom Barber (SomeOnesCrime, Pascagoula 1942): orchestra in every scary scene, NO held drones, no hum (Jonny 30 Nov); warm 1940s blues guitar for the calm. Music map: storyboards/series/crime/barber/SHOTS.md.",
+ "sfx": [
+  {
+   "id": "bb-snip",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.0
+   ],
+   "duration": 8,
+   "tags": [
+    "scissors",
+    "snip"
+   ],
+   "prompts": [
+    "barber scissors snipping hair very close to the ear, two slow crisp metallic snips, quiet bedroom at night, realistic, no music",
+    "sharp steel shears closing on a lock of hair, crisp metallic snip, close, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    9601,
+    9602
+   ],
+   "gain": 0.5,
+   "label": "a close scissor snip"
+  },
+  {
+   "id": "bb-screen",
+   "kind": "oneshot",
+   "len": [
+    0.6,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "screen",
+    "window"
+   ],
+   "prompts": [
+    "an old wire window screen flapping and scraping against a wooden window frame as someone climbs out fast, realistic, no music",
+    "a torn window screen swinging and rattling on a wooden window, a body scrambling through, night, realistic, no music"
+   ],
+   "seeds": [
+    9611,
+    9612
+   ],
+   "gain": 0.5,
+   "label": "a window screen flap"
+  },
+  {
+   "id": "bb-crickets",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "prompts": [
+    "a warm humid southern summer night, crickets and katydids outside an open window, distant frogs, calm, realistic, no music",
+    "gentle crickets chirping outside a screened window on a summer night in the American south, peaceful, realistic, no music"
+   ],
+   "seeds": [
+    9621,
+    9622
+   ],
+   "gain": 0.3,
+   "label": "summer night crickets"
+  },
+  {
+   "id": "bb-lamp",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "glass",
+    "crash"
+   ],
+   "prompts": [
+    "a bedside lamp knocked over and smashing on a wooden floor, glass breaking, in a dark bedroom, realistic, no music",
+    "a glass oil lamp falling off a nightstand and shattering on floorboards, realistic, no music"
+   ],
+   "seeds": [
+    9631,
+    9632
+   ],
+   "gain": 0.5,
+   "label": "a lamp smashing"
+  },
+  {
+   "id": "bb-dog",
+   "kind": "split",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "dog",
+    "bark"
+   ],
+   "prompts": [
+    "a bloodhound baying once at night, long deep howl bark, outdoors in a quiet street, realistic, no music",
+    "a deep hound dog bay and a short bark at night, outside, distant porch, realistic, no music"
+   ],
+   "seeds": [
+    9641,
+    9642
+   ],
+   "gain": 0.4,
+   "label": "a bloodhound bay"
+  },
+  {
+   "id": "bb-cloth",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "cloth",
+    "rustle"
+   ],
+   "prompts": [
+    "a soft cotton cloth pressed slowly over a sleeping face, fabric rustle, a muffled breath, very close, realistic, no music",
+    "fabric rustling slowly close to a microphone, a damp cloth, a sharp inhale through cloth, realistic, no music"
+   ],
+   "seeds": [
+    9651,
+    9652
+   ],
+   "gain": 0.5,
+   "label": "a cloth over a face"
+  },
+  {
+   "id": "bb-torch",
+   "kind": "split",
+   "len": [
+    0.2,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "click",
+    "flashlight"
+   ],
+   "prompts": [
+    "an old metal flashlight switching on with a heavy click, night outdoors, realistic, no music",
+    "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music"
+   ],
+   "seeds": [
+    9661,
+    9662
+   ],
+   "gain": 0.5,
+   "label": "a flashlight click"
+  },
+  {
+   "id": "bb-cell",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "metal",
+    "door"
+   ],
+   "prompts": [
+    "a heavy iron jail cell door swinging shut with a loud metallic clang and a lock turning, echoing, realistic, no music",
+    "an iron barred door slamming shut in a stone jail corridor, echo, realistic, no music"
+   ],
+   "seeds": [
+    9671,
+    9672
+   ],
+   "gain": 0.5,
+   "label": "a cell door clang"
+  },
+  {
+   "id": "bb-breath",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "breath"
+   ],
+   "prompts": [
+    "a frightened girl holding her breath then a small shaky exhale, very close, quiet room, realistic, no music",
+    "a soft frightened breath in the dark, close, trembling exhale, realistic, no music"
+   ],
+   "seeds": [
+    9681,
+    9682
+   ],
+   "gain": 0.45,
+   "label": "a held breath"
+  },
+  {
+   "id": "bb-match",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "match"
+   ],
+   "prompts": [
+    "a wooden match struck on a porch at night and flaring, crickets around, realistic, no music",
+    "a kitchen match striking and catching flame, close, quiet night outdoors, realistic, no music"
+   ],
+   "seeds": [
+    9691,
+    9692
+   ],
+   "gain": 0.35,
+   "label": "a match strike"
+  }
+ ],
+ "music": [
+  {
+   "id": "bb-trem",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, E minor. Low strings play a quiet trembling tremolo that slowly moves up and down a minor scale, a soft timpani pulse every bar, suspenseful and creeping. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, E minor. Basses and cellos play a slow walking minor line in tremolo, soft timpani beats under it, tense night suspense. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9701
+   ],
+   "label": "creeping string tremolo + timpani pulse"
+  },
+  {
+   "id": "bb-sting",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "A sudden sharp orchestral sting: high violins slash and a low brass hit together, then a fast decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "One shocking orchestra stab, strings and brass and a timpani hit, then silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9711
+   ],
+   "label": "an orchestral sting",
+   "free": true
+  },
+  {
+   "id": "bb-pizz",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, E minor. Fast nervous pizzicato strings running down a minor scale like footsteps fleeing, light snare brushes. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "Plucked pizzicato violins and cellos skittering quickly, a chase in the dark, nervous and light. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9721
+   ],
+   "label": "running pizzicato"
+  },
+  {
+   "id": "bb-cello",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "sad",
+   "prompts": [
+    "60 BPM, A minor. A single solo cello plays a slow unsettled melody, quiet, alone, morning sadness. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A lone cello melody, slow and uneasy, soft room, minor key, a quiet morning after something wrong. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9731
+   ],
+   "label": "a lone uneasy cello"
+  },
+  {
+   "id": "bb-blues",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "70 BPM. A warm 1940s southern blues guitar, soft fingerpicked acoustic, gentle and homely, a summer evening on a porch. Real recorded acoustic guitar, warm and quiet. No synth, no hum, no drums. No vocals. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "70 BPM. Gentle 1940s acoustic slide guitar and soft upright bass, a calm warm evening in Mississippi, lullaby feel. Real recorded instruments. No synth, no hum. No vocals. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9741
+   ],
+   "label": "warm 1940s blues guitar"
+  },
+  {
+   "id": "bb-harp",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "A single low harp note plucked and left to ring, then a quiet high violin harmonic, very sparse, holding breath. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "One deep harp pluck and a faint string harmonic above it, sparse and eerie, almost silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9751
+   ],
+   "label": "one low harp note"
+  },
+  {
+   "id": "bb-creep",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, C minor. Low strings creep upward step by step in a slow sinister melody, a muted horn answers, very quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, C minor. Violas and cellos crawl slowly upward, a slow ominous phrase, quiet bassoon below. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9761
+   ],
+   "label": "creeping low strings"
+  },
+  {
+   "id": "bb-hits",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "Three heavy orchestral hits: timpani and low brass and basses strike together, hard and violent, then a ringing decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "Pounding timpani and low trombones hit twice, an orchestral shock, then strings shuddering. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9771
+   ],
+   "label": "timpani + low brass hits",
+   "free": true
+  },
+  {
+   "id": "bb-guard",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "60 BPM, D minor. A quiet military snare roll and low French horns play a tense watchful phrase, a town on guard at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "Low horns and a soft snare drum roll, a slow tense patrol march at night, restrained. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9781
+   ],
+   "label": "snare roll + low horns"
+  },
+  {
+   "id": "bb-resolve",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "calm",
+   "prompts": [
+    "Warm French horns resolve to a soft major chord, strings breathe out, relief. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A gentle orchestral release, horns and strings settle on a warm major chord. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9791
+   ],
+   "label": "horns resolve warm"
+  },
+  {
+   "id": "bb-cluster",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "High violins rise slowly in a tight dissonant cluster, getting louder and higher, frightening, then stop. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A rising shriek of high strings, tremolo violins climbing in dissonance, building panic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9801
+   ],
+   "label": "rising violin cluster"
+  },
+  {
+   "id": "bb-walk",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "60 BPM, G minor. A slow timpani walk with pizzicato basses, step by step, an investigation at night, building. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "Slow heavy timpani beats and low pizzicato strings walking, a police search, suspense building. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9811
+   ],
+   "label": "slow timpani walk"
+  },
+  {
+   "id": "bb-end",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "sad",
+   "prompts": [
+    "A low dark minor chord in the strings and low brass, held briefly, final and heavy, an unresolved ending. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "Deep strings and horns play one last minor chord, solemn and unresolved. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9821
+   ],
+   "label": "a low minor ending chord"
+  }
+ ]
+}
