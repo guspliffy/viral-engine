@@ -1,0 +1,112 @@
+{
+ "_about": "Legend: La Mano Peluda (Mexico). Opus designs trial + hook trial F1 (no cut away from the threat before 10 s). Picks 1 Dec (Jonny 12:36 Berlin 'go for it'): A + O1 v2 + F1 + E1. Story: OPTIONS-v1.md (v1 table + v2 opening). Narrator only; cat + Tomi are sound effects.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious, slow storyteller"
+  }
+ },
+ "say": {
+  "L02": "They call it La Mah-no Peh-loo-dah. The hairy hand.",
+  "L03": "Vah-leh-ree-ah saw it first.",
+  "L06": "Vah-leh-ree-ah knew the rule. Feet under the blanket. Always."
+ },
+ "lines": [
+  [
+   "L00",
+   "N",
+   "Your foot's out of the blanket.",
+   "low, close, urgent, quick, no pause"
+  ],
+  [
+   "L01",
+   "N",
+   "Pull it back. Slowly.",
+   "low, tense, slow"
+  ],
+  [
+   "L02",
+   "N",
+   "They call it La Mano Peluda. The hairy hand.",
+   "low, ominous"
+  ],
+  [
+   "L03",
+   "N",
+   "Valeria saw it first.",
+   "quiet, tense"
+  ],
+  [
+   "L04",
+   "N",
+   "It touched her brother's sock.",
+   "low, creeping"
+  ],
+  [
+   "L05",
+   "N",
+   "In Mexico, every kid knows it. The hand of a thief, cut off at the wrist... still looking for the rest of him.",
+   "mysterious storyteller, low"
+  ],
+  [
+   "L06",
+   "N",
+   "Valeria knew the rule. Feet under the blanket. Always.",
+   "soft, calm, almost a lullaby"
+  ],
+  [
+   "L07",
+   "N",
+   "Then the hand stopped. And turned. Toward her bed.",
+   "slow, tense, dropping"
+  ],
+  [
+   "L08",
+   "N",
+   "Her brother started to kick in his sleep.",
+   "urgent"
+  ],
+  [
+   "L09",
+   "N",
+   "She couldn't scream. She couldn't get out of bed.",
+   "tense, fast"
+  ],
+  [
+   "L10",
+   "N",
+   "So she reached across... and kept her feet under her own blanket.",
+   "tense, controlled"
+  ],
+  [
+   "L11",
+   "N",
+   "The hand felt the blanket... and slid back into the dark.",
+   "slow release"
+  ],
+  [
+   "L12",
+   "N",
+   "Safe.",
+   "soft relief"
+  ],
+  [
+   "L13",
+   "N",
+   "Then the cat scratched at the door. From the hallway.",
+   "quiet, then cold"
+  ],
+  [
+   "L14",
+   "N",
+   "So what was at her feet?",
+   "whisper, slow"
+  ],
+  [
+   "L15",
+   "N",
+   "Tonight, keep your feet under the blanket. Unless something's already in there with you.",
+   "low, close, final"
+  ]
+ ]
+}
