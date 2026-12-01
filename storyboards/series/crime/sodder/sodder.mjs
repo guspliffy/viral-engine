@@ -73,20 +73,23 @@ const STD = (id, over = () => ({}), o = {}) => (c) => { const fr = framing(c, o)
 const SHOTS = [];
 const shot = (id, first, fn, o = {}) => SHOTS.push({ id, first, fn, ...o });
 const std = (id, first, start, over, o = {}) => shot(id, first, STD(id, over, o), { start, capX: o.capX, capY: o.capY, capWrap: o.capWrap });
+const SHOT_END = (id) => { const i = ORDER.indexOf(id); return i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.15 : DUR; };
 const L = (id, d = 0.15) => () => LINE[id].at - d;                  // starts d s before the first word of line id
 const W_ = (id, re, d = 0.05, k = 0) => () => wordT(id, re, k) - d;  // starts d s before the word
 
 // HOOK L01-L03 (tight gaps, a new angle at least every 2.8 s)
 std("S01a", "L01", () => 0);                                          // FRAME 0 (Jennie at the phone); the preset moves at 0.3 s
-std("S01b", "L01", W_("L01", /^the$/, 0.05));                         // READ: S01b cuts in on "The phone" (the hook split)
+std("S01b", "L01", W_("L01", /^the$/, 0.05), undefined, { capY: 175 });                         // READ: S01b cuts in on "The phone" (the hook split)
 std("S02", "L02", L("L02", 0.05));
 std("S02b", "L02", W_("L02", /^they$/, 0.05));                        // director: real 2nd angle, the toy truck as the flame reaches it
 std("S03", "L03", L("L03", 0.05));
 std("S03b", "L03", W_("L03", /^photo$/, 0.05));                       // director: George's face shouting up, orange-lit
-std("S04", "L04", L("L04"));                                          // Christmas Eve: Louis's face (the PLANT)
+std("S04", "L04", L("L04"), undefined, { capY: 175 });                                          // Christmas Eve: Louis's face (the PLANT)
+std("S04m", "L04", W_("L04", /^big$/, 0.05));                        // director r1: Marion hands the doll down (her head under the caption band)
 std("S04b", "L04", W_("L04", /^new$/, 0.05));                         // director: Betty lifts the doll
-std("S05", "L05", L("L05"));
-std("S06", "L06", L("L06"));
+std("S05", "L05", L("L05"), undefined, { z: [1, 1.04] });
+std("S06", "L06", L("L06"));                                          // director r1: the wall phone close, the bells shaking
+std("S06b", "L06", W_("L06", /^the$/, 0.25));                         // then Jennie off the last stair, two steps to it
 std("S07", "L07", L("L07"));
 // S08 a/b/c, one per item word: light / curtains / door. READ: S08a opens with the line ("Every light"), b on "curtains", c on "door"
 std("S08a", "L08", L("L08"));
@@ -97,11 +100,13 @@ std("S10", "L10", L("L10"));                                          // holds t
 std("S11a", "L11", W_("L11", /^hit$/, 0.05));                        // the roof, starts on "hit"
 std("S11b", "L11", W_("L11", /^rolled$/, 0.05));                     // back inside on Jennie, starts on "rolled"
 std("S12", "L12", L("L12"));
-std("S13", "L13", L("L13"));
-std("S14a", "L14", L("L14"));
+std("S13", "L13", L("L13"), undefined, { z: [1, 1.05] });
+std("S14a", "L14", L("L14"), undefined, { z: [1, 1.04] });
 std("S14b", "L14", W_("L14", /^the$/, 0.05));                        // "The stairs" (the first "the" of L14)
 std("S15", "L15", L("L15"));
-std("S16", "L16", L("L16"));
+std("S16", "L16", L("L16"));                                          // director r1: the two coal trucks in the yard, George running to them
+std("S16b", "L16", W_("L16", /^before$/, -0.1));                      // a hand on the starter of the first cab: it shudders and dies
+std("S16c", "L16", () => (wordT("L16", /^before$/) + 0.1 + SHOT_END("L16")) / 2);   // the same in the second cab
 std("S17", "L17", L("L17"));
 std("S18", "L18", L("L18"));
 std("S19", "L19", () => LINE.L19.at - 0.5);                           // READ: the dawn arrives 0.5 s before the voice (1.0 s calm GAP.L19)
@@ -110,9 +115,10 @@ std("S21", "L21", L("L21"));
 std("S22", "L22", L("L22"));
 std("S23", "L23", L("L23"));
 std("S24", "L24", L("L24"));
-std("S25", "L25", L("L25"));
+std("S25", "L25", L("L25"), undefined, { z: [1, 1] });
 std("S26", "L25", W_("L25", /^young$/, 0.05), (c) => ({ flip: ramp(c.t, LINE.L26.at - 0.05, LINE.L26.at + 0.45) }));   // READ: the face from "young man", flips to the back on "On the back" (L26 start)
-std("S27", "L27", L("L27"));
+std("S27d", "L27", L("L27"));                                           // the detective takes the print and walks to his car ("They sent a detective to find him")
+std("S27", "L27", W_("L27", /^him$/, -0.32));                           // the face on the print in his glove, a fast push ("He was")
 std("S27m", "L27", W_("L27", /^never$/, 0.05));                      // the match cut on "never"
 
 // captions in short phrases (max 4 words, break after , . ? ! ...)
