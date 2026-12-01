@@ -263,15 +263,16 @@ export function coco(p, st = {}, t = 0) {
   // the hem: rag tails that move like smoke (they fall with gravity; when he hangs they drift down past his head)
   const hc = hang ? V(sh.x, sh.y - 6) : V(0, -2), hw = hang ? w[2] * 1.5 : w[0] * 1.12, drift = (st.drift ?? 0) + (st.walk != null ? -6 - 5 * Math.abs(wk) : 0);
   let hem = "", smoke = "";
-  if (st.walk != null && !hang) for (const sg of [-1, 1]) { const a = st.walk * TAU + (sg > 0 ? 0 : Math.PI), fx = sg * 9 + Math.sin(a) * 11, lift = Math.max(0, Math.cos(a)) * 5;   // contact and release: each foot comes forward, lifts, plants
-    s += ell(fx, 3.4, 8, 2, "#0c1030", `opacity="${(0.4 * (1 - lift / 5)).toFixed(2)}"`) + `<path d="M${n(fx - 5)},${n(2 - lift)} q5,-5 11,-1.5 q2.4,2.6 -0.6,4.2 l-10.6,0 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4"/>`; }
+  let feet = "";
+  if (st.walk != null && !hang) for (const sg of [-1, 1]) { const a = st.walk * TAU + (sg > 0 ? 0 : Math.PI), fx = sg * 10 + Math.sin(a) * 12, lift = Math.max(0, Math.cos(a)) * 6, fy = 13;   // alternating steps: the planted foot carries the weight (dark contact shadow, the hem drags), the other one swings forward and up
+    feet += ell(fx + 2, fy + 5, 10 - lift * 0.5, 2.6 - lift * 0.2, "#0c1030", `opacity="${(0.55 * (1 - lift / 7)).toFixed(2)}"`) + `<path d="M${n(fx - 6)},${n(fy - lift)} q6,-6 13,-2 q3,3 -0.6,5 l-12.4,0 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4"/>` + (lift < 0.5 ? ell(fx + 8, fy + 5.6, 5 + 3 * (1 - lift * 2), 1.2, "#d8cdb0", `opacity="0.22"`) : ""); }
   for (let i = 0; i < 21; i++) {
     const x = hc.x + lerp(-hw, hw, i / 20), L = (hang ? 20 : 10) + 24 * hash(i * 3.3 + 2) - (st.walk != null ? 17 * Math.max(0, Math.sin(st.walk * TAU + (i < 10 ? 0 : Math.PI))) : 0), ph = t * 1.15 + i * 0.9, tx = x + jit(i * 5.1, 6) + Math.sin(ph) * 4.5 * sway + drift, hw2 = 2.2 + 1.8 * hash(i + 40);
     hem += `<path d="M${n(x - hw2)},${n(hc.y - 6)} Q${n(x - hw2 * 0.5 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.55)} ${n(tx)},${n(hc.y + L)} Q${n(x + hw2 * 0.9 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.5)} ${n(x + hw2)},${n(hc.y - 6)} Z" fill="${i % 3 ? C.cloak1 : C.cloak2}" stroke="${INK}" stroke-width="0.3"/>`;
     const L2 = L * 1.7, tx2 = x + jit(i * 5.1, 9) + Math.sin(ph * 0.8 + 2) * 9 * sway + drift * 1.8;
     smoke += `<path d="M${n(x - hw2 * 0.8)},${n(hc.y)} Q${n(x - 4 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.6)} ${n(tx2)},${n(hc.y + L2)} Q${n(x + 5 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.5)} ${n(x + hw2 * 0.8)},${n(hc.y)} Z" fill="${C.cloak1}" opacity="${op((st.walk != null ? 0.16 : 0.3) * (st.smoke ?? 1))}"/>`;
   }
-  s += ((st.smoke ?? 1) > 0 ? `<g filter="url(#co-smoke)">${smoke}</g>` : "") + hem;
+  s += ((st.smoke ?? 1) > 0 ? `<g filter="url(#co-smoke)">${smoke}</g>` : "") + hem + feet;
   // the body: one shapeless mound, moon rim on one side
   const rs = (st.rimSide ?? 1) * dir;
   s += `<path d="${bd}" fill="${C.rim}" stroke="${C.rim}" stroke-width="1.5" opacity="${op(st.rim ?? 0.9)}"/><path d="${bd}" fill="${C.cloak1}" stroke="${INK}" stroke-width="0.5" transform="translate(${n(-rs * 1.5)},0.9)"/>`;
@@ -296,7 +297,7 @@ export function coco(p, st = {}, t = 0) {
   if (!behindB) s += aB.svg;
   s += aA.svg;
   const tilt = A.tilt + (st.tilt || 0) + Math.sin(t * 0.9) * 1.2 * sway + ws * 3;
-  s += `<g transform="translate(${pt(hd)}) rotate(${n(tilt)})${hang ? " scale(1,-1)" : ""}">${hoodSvg(st, t, hang)}</g>`;
+  s += `<g transform="translate(${pt(hd)}) rotate(${n(tilt)})${hang ? " scale(1,-1)" : ""}${(st.headDir ?? 1) < 0 ? " scale(-1,1)" : ""}">${hoodSvg(st, t, hang)}</g>`;   // headDir -1: the head looks back over the shoulder while the body keeps walking away
   return { svg: `<g transform="translate(${n(p.x)},${n(p.y)}) scale(${(k * dir).toFixed(4)},${k.toFixed(4)})">${s}</g>`, light: "", head: scr(hd), handA: scr(aA.w), handB: scr(aB.w), tipsA: aA.tips.map(scr), tipsB: aB.tips.map(scr), tipsA0: aA.tips0.map(scr), p };
 }
 
@@ -602,7 +603,7 @@ export function quiltPattern(x0, y0, x1, y1, seed, glow = 0) {
   return s;
 }
 function bedSvg(t, o) {
-  const L = o.lucia || {}, pose = L.pose || "lie", br = Math.sin(t * (L.fast ? 4.2 : 1.4)) * (L.breathe ?? 1), torch = pose === "tent" ? (L.torch ?? 1) : 0, shake = (L.shake || 0) * Math.sin(t * 31) * 0.8;
+  const L = o.lucia || {}, pose = L.pose || "lie", br = Math.sin(t * (L.fast ? 4.2 : 1.4)) * (L.breathe ?? 1), stl = L.settle ?? 1, torch = pose === "tent" ? (L.torch ?? 1) : (pose === "lie" && stl < 1 ? 0.9 * (1 - stl) : 0), shake = (L.shake || 0) * Math.sin(t * 31) * 0.8;
   const board = (x, h, sx, near) => {
     const fx = x + sx * 15; let r = "";
     if (!near) { r += seg(V(fx, -6), V(fx, -h + 4), 2.6, C.iron) + stroke(`M${x},${-h} Q${x + sx * 7.5},${-h - 10} ${fx},${-h + 4}`, C.iron, 2.4) + seg(V(x, -h * 0.55), V(fx, -h * 0.55 + 4), 1.8, C.iron);
@@ -624,12 +625,14 @@ function bedSvg(t, o) {
   if (!sit) { for (let i = 0; i < 9; i++) s += circ(V(8 + i * 6.6, -54.5 - Math.sin(i / 8 * Math.PI) * 0.6), 1.5, "#fbf8f0", `stroke="${INK}" stroke-width="0.25"`); s += flower(56, -63, 1.3) + flower(52, -60, 0.9, "#4a7ab8"); }
   // Lucia
   if (pose === "lie") {
-    s += seg(V(44, -75), V(58, -71), 6.4, "#3a2030") + seg(V(44, -75), V(58, -71), 5.5, mix(C.skin, "#eee6e2", (L.pale || 0) * 0.75));
+    s += `<g opacity="${op(stl < 1 ? (stl - 0.3) / 0.4 : 1)}">` + seg(V(44, -75), V(58, -71), 6.4, "#3a2030") + seg(V(44, -75), V(58, -71), 5.5, mix(C.skin, "#eee6e2", (L.pale || 0) * 0.75));
     s += `<path d="${blob([V(52, -79), V(66, -84 - br), V(84, -80 - br), V(84, -62), V(54, -64)])}" fill="${C.night}" stroke="#3a2030" stroke-width="0.45"/>` + flower(57, -74, 0.8) + flower(60, -77, 0.7, "#4a7ab8");
-    s += `<g transform="translate(34,${n(-79 - br * 0.3)}) rotate(${n(-90 + (L.roll || 0))})">${luciaHead({ spread: 0.6, lying: 1, ...L }, t)}</g>`;
+    s += `<g transform="translate(34,${n(-79 - br * 0.3)}) rotate(${n(-90 + (L.roll || 0))})">${luciaHead({ spread: 0.6, lying: 1, ...L }, t)}</g></g>`;
   } else if (sit) s += lucia({ x: 46, y: -57, s: 100 }, { lean: -12, A: { x: 72, y: -75, rot: 30, bend: -0.3 }, B: { x: 66, y: -78, rot: 20, bend: -0.3 }, ...L }, t).svg;
   // the embroidered quilt
-  const top = pose === "tent" ? [V(12, -58), V(26, -98 + br * 0.8), V(60, -130 + shake + br * 1.3), V(92, -113 + br * 0.9), V(128, -96), V(158, -82), V(176, -86), V(189, -74), V(193, -52)] : sit ? [V(60, -57), V(66, -73), V(96, -79), V(132, -84), V(158, -79), V(176, -86), V(189, -74), V(193, -52)] : [V(57, -62), V(63, -78 - br * 2), V(84, -84 - br * 3.4), V(112, -79 - br * 1.8), V(136, -83 - br * 0.8), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
+  const tentTop = [V(12, -58), V(26, -98 + br * 0.8), V(60, -130 + shake + br * 1.3), V(92, -113 + br * 0.9), V(128, -96), V(158, -82), V(176, -86), V(189, -74), V(193, -52)];
+  const lieTop = [V(57, -62), V(63, -78 - br * 2), V(84, -84 - br * 3.4), V(112, -79 - br * 1.8), V(136, -83 - br * 0.8), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
+  const top = pose === "tent" ? tentTop : pose === "lie" && stl < 1 ? tentTop.map((q, i) => lp(q, lieTop[i], ease(stl))) : sit ? [V(60, -57), V(66, -73), V(96, -79), V(132, -84), V(158, -79), V(176, -86), V(189, -74), V(193, -52)] : [V(57, -62), V(63, -78 - br * 2), V(84, -84 - br * 3.4), V(112, -79 - br * 1.8), V(136, -83 - br * 0.8), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
   let hem = ""; for (let x = 193; x > top[0].x + 2; x -= 8) hem += ` Q${n(x - 4)},${n(-17 + Math.sin(x) * 0.8)} ${n(Math.max(top[0].x, x - 8))},-23`;
   const qd = curve(top) + ` L193,-23${hem} L${n(top[0].x)},-23 Z`, id = `co-q${UID++}`;
   s += `<clipPath id="${id}"><path d="${qd}"/></clipPath><g clip-path="url(#${id})">${quiltPattern(0, -140, 200, -14, 3, torch)}`;
@@ -656,7 +659,7 @@ export function bedroom(c, t = 0, o = {}) {
   const shut = clamp(o.shutter ?? 0), cu = clamp(o.curtain ?? 0.3), dopen = clamp(o.door ?? 0);
   // shell: ceiling with beams, side walls, floor of clay tiles, a rag rug
   let back = full("#e9e2d2");
-  back += poly([at(R.left, R.ceil, R.back), at(R.right, R.ceil, R.back), at(R.right, R.ceil, near), at(R.left, R.ceil, near)], "#f1ebde");
+  back += poly([at(R.left, R.ceil, R.back), at(R.right, R.ceil, R.back), at(R.right, R.ceil, near), at(R.left, R.ceil, near)], "#d9cfbc");   // a visibly darker ceiling plane: the beams read as fixed to it
   for (let X = -2.1; X < 2.5; X += 0.72) { const y0 = R.ceil, y1 = R.ceil - 0.16, sx = X > c.x ? -0.07 : 0.07; back += poly([at(X + sx, y0, R.back), at(X + sx, y0, near), at(X + sx, y1, near), at(X + sx, y1, R.back)], C.woodS) + poly([at(X - 0.07, y1, R.back), at(X + 0.07, y1, R.back), at(X + 0.07, y1, near), at(X - 0.07, y1, near)], C.wood, `stroke="${INK}" stroke-width="1.5"`); const a = at(X, y1, R.back), b = at(X, y1, near); back += stroke(`M${pt(a)} L${pt(b)}`, C.woodL, 2, `opacity="0.5" stroke-dasharray="40 26 90 18"`); }
   back += poly([at(R.left, R.ceil, R.back), at(R.left, R.ceil, near), at(R.left, 0, near), at(R.left, 0, R.back)], "#ddd4c2") + poly([at(R.right, R.ceil, R.back), at(R.right, R.ceil, near), at(R.right, 0, near), at(R.right, 0, R.back)], "#d6ccba");
   back += poly([at(R.left, 0.9, R.back), at(R.left, 0.9, near), at(R.left, 0, near), at(R.left, 0, R.back)], "#c79756") + poly([at(R.right, 0.9, R.back), at(R.right, 0.9, near), at(R.right, 0, near), at(R.right, 0, R.back)], "#bf8f50");
@@ -668,6 +671,7 @@ export function bedroom(c, t = 0, o = {}) {
   // the back wall, in wall cm (x = world X * 100, floor at 0)
   let w = rect(R.left * 100, -R.ceil * 100, (R.right - R.left) * 100, R.ceil * 100, "#efe9dc") + rect(R.left * 100, -90, (R.right - R.left) * 100, 90, "#cf9f5c") + rect(R.left * 100, -94, (R.right - R.left) * 100, 5, "#8a4a2c") + rect(R.left * 100, -8, (R.right - R.left) * 100, 8, "#7a4428");
   for (let x = R.left * 100 + 10; x < R.right * 100; x += 22) w += `<path d="M${x},-52 l6,-8 l6,8 l-6,8 Z" fill="none" stroke="#a8743c" stroke-width="0.8"/>` + circ(V(x + 6, -52), 1.2, "#a8743c");
+  w += rect(R.left * 100, -R.ceil * 100, (R.right - R.left) * 100, 9, "#b08a5c", `stroke="${INK}" stroke-width="0.5"`) + rect(R.left * 100, -R.ceil * 100 + 9, (R.right - R.left) * 100, 3, "#8a6a48", `opacity="0.6"`);   // the cornice where the wall meets the ceiling
   w += plaster(R.left * 100, -R.ceil * 100, (R.right - R.left) * 100, 160, 51, { cnt: 9, lw: 0.5, crack: "#b3a690", stain: "#d6cab2" }) + cut(-60, -96, 26, 7, 55, "#efe9dc", "", 9, 0.3) + cut(196, -88, 18, 9, 57, "#efe9dc", "", 9, 0.3) + bricks(205, -150, 22, 18, 12, "#b87a5a");
   // the hallway door
   w += rect(-234, -212, 98, 212, C.woodS, `stroke="${INK}" stroke-width="0.6"`);
@@ -743,7 +747,7 @@ export function bedroom(c, t = 0, o = {}) {
     light += lightBlobs(cand.x, cand.y - 10 * sc, [620 * sc, 380 * sc, 190 * sc, 70 * sc], C.warm, [0.1 * flame, 0.13 * flame, 0.18 * flame, 0.3 * flame], 35);
   }
   if (dopen > 0.02) { const d0 = wp(-185, -100); light += poly([wp(-228, 0), wp(-142, 0), at(-0.6, 0, 3.6), at(-2.3, 0, 3.4)], C.warmHi, `opacity="${op(0.3 * dopen)}" ${SCR}`) + lightBlobs(d0.x, d0.y, [420 * sc, 240 * sc], C.warm, [0.1 * dopen, 0.14 * dopen], 37); }
-  const L = o.lucia || {}; if (L.pose === "tent" && (L.torch ?? 1) > 0.02) { const q = bedP(60, -98); light += lightBlobs(q.x, q.y, [380 * sc, 250 * sc], C.warm, [0.07, 0.08].map((v) => v * (L.torch ?? 1)), 39, 0.8) + G(b0, bs.glow); }
+  const L = o.lucia || {}, tv = L.pose === "tent" ? (L.torch ?? 1) : (L.settle != null && L.settle < 1 ? 0.9 * (1 - L.settle) : 0); if (tv > 0.02) { const q = bedP(60, -98); light += lightBlobs(q.x, q.y, [380 * sc, 250 * sc], C.warm, [0.07, 0.08].map((v) => v * tv), 39, 0.8) + G(b0, bs.glow); }
   return { back, bed, tint, light, at, bedP, wall: wp, candle: cand, spots: { corner: at(R.corner.X, 0, R.corner.Z), bedside: at(R.bedside.X, 0, R.bedside.Z), lean: at(R.lean.X, 0, R.lean.Z), window: at(R.window.X, 0, R.window.Z), pillow: bedP(34, -79), hair: bedP(26, -84), sill: wp(125, -95) } };
 }
 
@@ -789,7 +793,7 @@ function pillowFace(t, L = {}, o = {}) {
   s += seg(V(hx, 1180), V(hx, 1290), 216, "#3a2030") + seg(V(hx, 1180), V(hx, 1290), 208, mix(C.skin, "#eee6e2", (L.pale || 0) * 0.75)) + stroke(`M${hx - 70},1262 q70,40 140,0`, C.skinS, 5, `opacity="0.6"`);
   s += `<path d="M${hx - 190},${1296 - br} Q${hx},${1420 - br} ${hx + 190},${1296 - br} L${hx + 150},${1262 - br} Q${hx},${1350 - br} ${hx - 150},${1262 - br} Z" fill="#fbf8f0" stroke="#3a2030" stroke-width="3"/>`;
   for (let i = 0; i < 7; i++) { const u = lerp(-0.85, 0.85, i / 6); s += `<g transform="translate(${n(hx + u * 170)},${n(1356 - br - Math.abs(u) ** 1.6 * 62)}) scale(13)">${flower(0, 0, 1, i % 2 ? C.thread : "#4a7ab8")}</g>`; }
-  s += `<g transform="translate(${hx},${hy}) rotate(${n(L.roll || 0)}) scale(${K})">${luciaHead({ turn: 1, spread: 1, lying: 1, ...((L.eyes ?? 1) < 0.1 && !L.talk ? { talk: 0.13 * Math.max(0, -Math.sin(t * 1.4)) ** 2 * (L.breathe ?? 1) > 0.1 ? 0.14 : 0 } : {}), ...L }, t)}</g>`;
+  s += `<g transform="translate(${hx},${n(hy - (L.headDy || 0))}) rotate(${n(L.roll || 0)}) scale(${K})">${luciaHead({ turn: 1, spread: 1, lying: 1, ...((L.eyes ?? 1) < 0.1 && !L.talk ? { talk: 0.13 * Math.max(0, -Math.sin(t * 1.4)) ** 2 * (L.breathe ?? 1) > 0.1 ? 0.14 : 0 } : {}), ...L }, t)}</g>`;
   // the quilt + sheet turn-down, pulled up
   const qy = 1470 - br * 2.2 - (o.pull || 0) * 60;
   s += `<g transform="translate(0,${n(qy)})">` + `<g transform="scale(8.6)">${quiltPattern(0, 6, 126, 60, 9)}</g>` + `<path d="M0,-14 Q270,30 540,-4 Q810,30 1080,-14 L1080,58 Q810,96 540,64 Q270,96 0,58 Z" fill="${C.sheet}" stroke="${INK}" stroke-width="4"/>` + stroke(`M0,34 Q270,74 540,42 Q810,74 1080,34`, C.thread, 5, `stroke-dasharray="14 12"`) + Array.from({ length: 18 }, (_, i) => circ(V(30 + i * 60, 62 + Math.sin(i / 17 * TAU * 2 - 1.5) * 16 + 12), 14, C.sheet, `stroke="${INK}" stroke-width="2.5"`)).join("") + "</g>";
@@ -799,6 +803,11 @@ function pillowFace(t, L = {}, o = {}) {
 export function luciaClose(t = 0, o = {}) {
   const sh = clamp(o.shadow || 0);
   let s = pillowFace(t, { eyes: o.eyes ?? 0, squeeze: o.squeeze ?? 0.9, tremble: o.tremble ?? 1, brow: o.brow ?? -1, smile: -0.3, grip: 1, breathe: o.breathe ?? 1, ...(o.lucia || {}) }, { pull: o.pull || 0 }) + moonTint(o.dawn ? 0 : 1);
+  if (o.shiftY > 1) {   // the camera is pulling back to the framing of the two-shot: her face rides lower, the headboard and his cloak fill the top
+    const bars = full("#f4f0e6") + stroke("M-20,150 H1100 M-20,60 H1100", C.iron, 30) + [0, 1, 2, 3, 4, 5, 6].map((i) => stroke(`M${60 + i * 160},60 V330`, C.iron, 18) + circ(V(60 + i * 160, 150), 26, C.brass, `stroke="${INK}" stroke-width="4"`)).join("");
+    let cl = `<path d="${blob([V(-200, -300), V(1280, -300), V(1180, 160), V(900, 330), V(560, 250), V(220, 330), V(-100, 160)])}" fill="${C.cloak1}" stroke="${INK}" stroke-width="5"/>`;
+    for (let j = 0; j < 3; j++) { const pts = [V(-80, -60 + j * 70), V(1160, -60 + j * 70)]; for (let i = 0; i <= 14; i++) pts.push(V(lerp(1120, -40, i / 14), 90 + j * 86 - Math.abs(i - 7) * 10 + (i % 2 ? 50 + 50 * hash(i + j * 9) : 0))); cl += `<path d="M${pts.map(pt).join(" L")} Z" fill="${[C.cloak2, C.cloak1, C.cloak3][j]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
+    s = bars + `<g transform="translate(0,${n(o.shiftY)})">${s}</g>` + moonTint(1) + `<g opacity="${op(Math.min(1, o.shiftY / 120))}">${cl}</g>`; }
   if (o.hand) { const ph = Math.sin(t * 1.5 + (o.hand.stroke ?? 0) * TAU); s += handInHair(t, V(810 + ph * 22, 330 + ph * 30), 0, ph, {}); }   // the bedside hand stays on her hair from the wide into the close-up
   s += lightBlobs(200, 500, [700, 420], C.moonCol, [0.1, 0.12], 81);
   if (sh > 0.02) s += `<g opacity="${op(0.5 * sh)}" ${MUL}><path d="${blob([V(-100, -200 + sh * 100), V(540, -400 + sh * 500), V(1180, -200 + sh * 100), V(1100, sh * 700), V(740, sh * 900), V(540, sh * 1000), V(340, sh * 900), V(-20, sh * 700)])}" fill="#2a3470" filter="url(#co-soft2)"/></g>`;
@@ -834,7 +843,7 @@ export function heldMoment(t = 0, o = {}) {
   // his shadow falls on the pillow and her hair
   s += `<g opacity="0.42" ${MUL}><path d="${blob([V(-60, 300), V(540, 200), V(1140, 300), V(1000, 760), V(760, 980), V(560, 1100), V(360, 980), V(80, 760)])}" fill="#2a3470" filter="url(#co-soft2)"/></g>`;
   // his hands in the pillow (arms from the top corners, fingers on their tips)
-  for (const sx of [-1, 1]) s += ell(540 + sx * 420, 1130, 150, 34, "#1d2350", `opacity="0.4"`) + arm({ root: { edge: "top", at: 0.5 + sx * 0.49 }, wrist: V(540 + sx * 425, 830 + Math.sin(t * 1.2 + sx) * 6), s: 2.05, w0: 330, w1: 190, bare: 0.42, bend: sx * 0.16, sleeve: sx < 0 ? C.cloak3 : C.cloak2, cuff: "rag", seed: 11 + sx, t, ink: INK, rot: 180 - sx * 8 + (sx < 0 ? 0 : 0), hand: { who: "coco", len: 1.7, thick: 1.5, claw: 0, spread: 2.2, curl: [0.2, 0.14, 0.16, 0.24], lift: [0, 1, 2, 3].map((i) => (o.tap ?? (sx > 0 ? 0.7 : 0)) * Math.max(0, Math.sin(t * 2.4 - i * 0.9)) ** 3), thumb: 0.9, tcurl: 0.5, side: -sx } });
+  for (const sx of [-1, 1]) s += ell(540 + sx * 420, 1130, 150, 34, "#1d2350", `opacity="0.4"`) + `<g style="filter:drop-shadow(0 0 5px rgba(190,214,255,0.95))">` + arm({ root: { edge: "top", at: 0.5 + sx * 0.49 }, wrist: V(540 + sx * 425, 830 + Math.sin(t * 1.2 + sx) * 6), s: 2.05, w0: 330, w1: 190, bare: 0.42, bend: sx * 0.16, sleeve: sx < 0 ? "#4a5a9e" : "#40508f", cuff: "rag", seed: 11 + sx, t, ink: INK, rot: 180 - sx * 8 + (sx < 0 ? 0 : 0), hand: { who: "coco", len: 1.7, thick: 1.5, claw: 0, spread: 2.2, curl: [0.2, 0.14, 0.16, 0.24], lift: [0, 1, 2, 3].map((i) => (o.tap ?? (sx > 0 ? 0.7 : 0)) * Math.max(0, Math.sin(t * 2.4 - i * 0.9)) ** 3), thumb: 0.9, tcurl: 0.5, side: -sx } }) + `</g>`;
   // the cloak: a ragged mass coming down from the top of the frame, cowl to hood (the head never leaves it)
   s += `<path d="${blob([V(-200, -300), V(1280, -300), V(1180, 160), V(900, 330), V(560, 250), V(220, 330), V(-100, 160)])}" fill="${C.cloak1}" stroke="${INK}" stroke-width="5"/>`;
   for (let j = 0; j < 3; j++) { const pts = [V(-80, -60 + j * 70), V(1160, -60 + j * 70)]; for (let i = 0; i <= 14; i++) pts.push(V(lerp(1120, -40, i / 14), 90 + j * 86 - Math.abs(i - 7) * 10 + (i % 2 ? 50 + 50 * hash(i + j * 9) + Math.sin(t * 1.3 + i + j) * 7 : 0))); s += `<path d="M${pts.map(pt).join(" L")} Z" fill="${[C.cloak2, C.cloak1, C.cloak3][j]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
@@ -858,7 +867,8 @@ export function shadowFingers(t = 0, o = {}) {
   let s = full(C.woodS);
   for (let i = 0; i < 5; i++) { const x = i * 216 + ck * (i > 2 ? 1 : 0); s += rect(x + 5, 0, 206, H, i % 2 ? "#84593a" : "#77502f", `stroke="${INK}" stroke-width="3"`) + `<g transform="translate(${n(x)},0) scale(10)">${vGrain(0, 0, 21.6, 192, 300 + i * 7, C.woodS, 4, 0.5)}${vGrain(0, 40, 21.6, 150, 340 + i * 7, "#9a6e46", 3, 0.3)}</g>` + stroke(`M${n(x + 2)},0 V${H}`, "#dfeaff", 5, `opacity="0.9"`); }
   for (const y of [300, 1560]) { s += rect(-10, y, W + 20, 120, "#5f3f26", `stroke="${INK}" stroke-width="3"`) + `<g transform="translate(0,${y}) scale(10)">${grainLines(0, 0, 108, 12, y, C.woodS, 4, 0.4)}</g>`; for (let i = 0; i < 5; i++) s += circ(V(108 + i * 216, y + 60), 16, C.iron, `stroke="${INK}" stroke-width="2"`) + circ(V(103 + i * 216, y + 55), 5, "#6a7090"); }
-  s += rect(430, 900, 300, 44, C.iron, `rx="10" stroke="${INK}" stroke-width="3"`) + rect(540, 860, 40, 130, C.iron, `rx="8" stroke="${INK}" stroke-width="3"`) + circ(V(700, 922), 20, "#4a4e6a");
+  const tw = clamp(o.twitch ?? 0);   // the latch bar jolts on every knock
+  s += `<g transform="rotate(${n(-4 * tw)},580,922) translate(${n(6 * tw)},${n(-4 * tw)})">` + rect(430, 900, 300, 44, C.iron, `rx="10" stroke="${INK}" stroke-width="3"`) + rect(540, 860, 40, 130, C.iron, `rx="8" stroke="${INK}" stroke-width="3"`) + circ(V(700, 922), 20, "#4a4e6a") + "</g>";
   s += `<path d="M0,0 H170 Q${n(120 + Math.sin(t) * 12)},960 ${n(150 + Math.sin(t * 1.1) * 20)},${H} H0 Z" fill="#ffffff" opacity="0.7"/>`; for (let y = 40; y < H; y += 74) for (let j = 0; j < 2; j++) s += circ(V(40 + j * 64, y + j * 36), 17, "none", `stroke="#ffffff" stroke-width="5"`);
   s += moonTint(1) + `<g filter="url(#co-soft2)"><rect x="470" y="0" width="140" height="${H}" fill="#cfe6ff" opacity="0.2" ${SCR}/></g><rect x="526" y="0" width="28" height="${H}" fill="#cfe6ff" opacity="0.5" ${SCR}/>`;
   const rc = clamp(o.recoil ?? 0), wx = lerp(1260, 560, u) + 70 * rc, hd = { who: "coco", len: 2.1, thick: 1.3, spread: 1.7, curl: (o.curl ?? 0.12) + 0.05 * Math.sin(t * 2), lift: [0, 1, 2, 3].map((i) => 0.6 * Math.max(0, Math.sin(t * 3 - i * 0.9)) ** 2), thumb: 0.9, side: 1 };
