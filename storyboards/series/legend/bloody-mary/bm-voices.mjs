@@ -12,7 +12,7 @@ const only = process.argv.slice(2);
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 100000;
 const jobs = SPEC.lines.filter(([id]) => (only.length ? only.includes(id) : !existsSync(`${VO}/${id}.wav`))).map(([id, who, text, dir]) => {
   const v = SPEC.voices[who];
-  return { id, af: v.af, out: resolve(`${RAW}/${id}.wav`), text, style: [v.style, dir].filter(Boolean).join(", "), ref: resolve(v.ref), seed: hash(id + text + (process.env.SEEDX || "")), ...(v.steps ? { steps: v.steps } : {}), ...(v.cfg ? { cfg: v.cfg } : {}) };
+  return { id, af: v.af, out: resolve(`${RAW}/${id}.wav`), text, style: [v.style, dir].filter(Boolean).join(", "), ref: resolve(v.ref), seed: hash(id + text + (process.env.SEEDX ?? SPEC.seedx?.[id] ?? "")), ...(v.steps ? { steps: v.steps } : {}), ...(v.cfg ? { cfg: v.cfg } : {}) };
 });
 if (!jobs.length) { console.log("all voices read"); process.exit(0); }
 const r = spawnSync("engine/voice/.venv-vox/bin/python", ["engine/voice/vox.py"], { input: JSON.stringify({ jobs }), stdio: ["pipe", "inherit", "inherit"] });
