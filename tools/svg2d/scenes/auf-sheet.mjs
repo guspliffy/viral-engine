@@ -20,10 +20,15 @@ export const W = 1080, H = 1920, FPS = 30, SOLO = process.env.AUF_SHOT != null ?
 const TAU = Math.PI * 2, f = (v) => Math.round(v * 100) / 100;
 // night grade (guide A8: mean luminance 40 % at most): a multiply layer per shot, sized from the measured mean of the
 // ungraded still (MEAN, %); outdoor shots take night blue, the warm interiors a warm mauve so they stay amber
-const MEAN = [49, 36, 49, 36, 44, 40, 32, 57, 44, 50, 51, 46, 41, 43, 45, 46, 41, 35, 50, 43, 47, 56, 45, 44, 44], WARM = new Set([7, 8, 21, 22, 23, 24]);
-const grade = (i) => { const m = MEAN[i] ?? 0; if (m <= 39) return ""; const g = Math.min(0.6, (1 - 38.5 / m) / 0.72); return `<rect width="${W}" height="${H}" fill="${WARM.has(i) ? "#5a3e58" : "#3e4a8e"}" opacity="${f(g)}" style="mix-blend-mode:multiply"/>`; };
+// night grade (guide A8, Fable R1 #12): outdoor night frames 40 % at most, lit interiors and the open doorway may reach
+// 50-55 %. The grade is a multiply on the SET only (ST.GRADE, applied inside each set's back), so figures, lamp cores and
+// halos keep full value. GR = multiply opacity per shot, tuned on the measured means.
+const GR = [0.6, 0.25, 0.6, 0.1, 0.25, 0.15, 0.15, 0, 0, 0.4, 0.42, 0.3, 0.2, 0.22, 0.55, 0.2, 0.15, 0.1, 0.4, 0.25, 0.25, 0.4, 0, 0, 0];
+const grade = () => "";
 const svg = (b, vig = 0.75, gi = -1) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ST.defs()}${b}${grade(gi)}${ST.vignette(vig)}</svg>`;
-const rim = (s, id) => (id ? `<g filter="url(#yo-${id})">${s}</g>` : s);
+const strokeP = (d, w, col, extra = "") => `<path d="${d}" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${extra}/>`;
+const jit = (seed, a = 1) => (hash(seed) * 2 - 1) * a;
+const rim = (s, id) => (id ? `<g filter="url(#au-rim-${id})">${s}</g>` : s);
 const view = (s, v) => `<g transform="translate(${W / 2},${H / 2}) scale(${v.z}) translate(${-v.x},${-v.y})">${s}</g>`;
 const bg = (a, b) => `<defs><linearGradient id="bgx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bgx)"/>`;
 const breathPuff = (m, t, dir = 1, a = 1, seed = 1) => { let s = ""; for (let i = 0; i < 5; i++) { const u = (t * 0.55 + i / 5 + hash(seed + i) * 0.1) % 1; s += `<ellipse cx="${f(m.x + dir * (20 + u * 150))}" cy="${f(m.y - u * 70 + Math.sin(u * 6 + i) * 8)}" rx="${f(18 + u * 70)}" ry="${f(14 + u * 46)}" fill="#f2f6ff" opacity="${f(a * 0.5 * Math.sin(Math.PI * u))}" filter="url(#yo-b6)"/>`; } return s; };
@@ -33,153 +38,195 @@ const contact = (x, y, rx, a = 0.45) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="
 
 // ---------------------------------------------------------------- 0 F1: frame 0 (self-animating, 0-2.5 s)
 export function frame0(t) {
-  const u = clamp(t / 2.5), k = lerp(3.95, 3.75, u), fx = 590, fy = lerp(1352, 1322, u), step = 0.6 + t * 3.4;
-  const L = ST.lanePersp(t, { vp: [560, 930], flx: -1000, frx: 2120, rimLy: 470, rimRy: 420, house: 1, houseS: 0.55,
-    trees: [[0.06, -1, 150], [0.3, -1, 80], [0.55, -1, 40], [0.05, 1, 160], [0.28, 1, 84], [0.52, 1, 44]], treeCol: 1,
-    lamps: [{ x: 262, y: 1150, h: 780, a: 0 }, { x: 440, y: 1000, h: 250, a: 0.8 }, { x: 503, y: 962, h: 120, a: 0.6 }, { x: 527, y: 948, h: 66, a: 0.5 }] });
-  const rider = { lean: 0.62 + 0.22 * Math.sin(t * 1.6 - 0.4), side: 1, face: -30 + 40 * Math.sin(t * 1.6 - 0.4), weight: 0.6, grip: 0.7, arms: "chest", grin: 1 };
-  const st = { x: fx, y: fy, k, yaw: 180, step, bend: 0.38, rider, night: 0.5, light: -1, breath: 0.3 };
-  const me = AU.lukas(st, t);
+  // he walks AWAY up the lamp-lit lane: 2 planted steps in 2.5 s, the figure rises 60 px and shrinks as he goes.
+  // His back is clean (pack only). The threat is the SHADOW thrown toward us: his outline + a second, narrow head
+  // above his, hanging strands, a scalloped hunched back, thin arms over his shoulders. At 0.4 s that head lifts and turns.
+  const TAU2 = Math.PI * 2, rate = TAU2 / 2.5, p0 = 0.35, at = (tt) => ({ k: 3.0 * (1 - 0.05 * tt), x: 480 + 4 * tt, y: 990 - 24 * tt, step: p0 + tt * rate });
+  const L = ST.lanePersp(t, { vp: [560, 720], flx: -900, frx: 2020, rimLy: 330, rimRy: 300, house: 1, houseS: 0.5, treeW: 80,
+    lamps: [{ x: 300, y: 900, h: 640, a: 0 }, { x: 470, y: 790, h: 150, a: 0.6 }, { x: 515, y: 754, h: 70, a: 0.5 }] });
+  const c = at(t), gait = { yaw: 180, step: c.step, bend: 0.3, lean: 12, dip: 40, shDrop: 45, night: 0.5, light: -1, breath: 0.3 };
+  const me = AU.lukas({ x: c.x, y: c.y, k: c.k, ...gait }, t);
+  // the shadow, built as a silhouette in its own upright frame (his height = 1000, feet at 0, up = -y), then laid on the
+  // snow toward us: his legs (walking), coat, the pack top, his head + pompom; ABOVE it the rider: a scalloped hunched
+  // back rising from his shoulders, a narrow head 1.3x his, 5 hanging strands, two thin arms bent over his shoulders
+  const e = clamp((t - 0.4) / 0.7), ee = e * e * (3 - 2 * e), ph = c.step, sw = Math.sin(ph) * 70;
+  const hx = -40 + 270 * ee, hy = -1290 - 90 * ee, tilt = -10 + 34 * ee;
+  let sil = `<path d="M-120,-470 L${f(-80 + sw * 0.4)},-10 L${f(-20 + sw * 0.4)},-10 L-20,-470 Z"/><path d="M120,-470 L${f(80 - sw * 0.4)},-10 L${f(20 - sw * 0.4)},-10 L20,-470 Z"/>`;
+  sil += `<path d="M-150,-460 Q-170,-640 -150,-820 Q0,-850 150,-820 Q170,-640 150,-460 Z"/><rect x="-110" y="-860" width="220" height="300" rx="30"/>`;
+  sil += `<path d="M-150,-800 Q-190,-650 -170,-500 L-130,-500 Q-140,-650 -110,-790 Z"/><path d="M150,-800 Q190,-650 170,-500 L130,-500 Q140,-650 110,-790 Z"/>`;
+  sil += `<circle cx="0" cy="-915" r="92"/><path d="M-62,-860 L62,-860 L50,-820 L-50,-820 Z"/><circle cx="6" cy="-1028" r="36"/>`;
+  // the rider: hunched back with 7 knobs along its outer edge, from his shoulders up to its own shoulders
+  const tx = -70 + hx * 0.3, ty = hy + 170, back = [];
+  for (let i = 0; i <= 28; i++) { const u = i / 28, bx = lerp(-150, tx - 60, u) - Math.sin(u * Math.PI) * 130, by = lerp(-790, ty, u), k7 = Math.pow(Math.abs(Math.sin(u * 7 * Math.PI)), 0.7) * 26; back.push([bx - k7, by]); }
+  sil += `<path d="${AU.smooth(back)} Q${f(tx + 40)},${f(ty - 30)} ${f(tx + 70)},${f(ty + 20)} Q-90,-1000 -112,-900 Q-100,-840 -60,-800 Z"/>`;
+  sil += `<path d="M${f(tx)},${f(ty + 10)} Q${f((tx + hx) / 2 - 10)},${f(ty - 40)} ${f(hx)},${f(hy + 60)}" stroke="#000" stroke-width="64" fill="none" stroke-linecap="round"/>`;
+  sil += `<g transform="translate(${f(hx)},${f(hy)}) rotate(${f(tilt)})"><ellipse cx="0" cy="0" rx="98" ry="150"/><path d="M-30,90 L30,90 L18,150 L-18,150 Z"/>` + [-60, -32, 0, 30, 58].map((x, i) => `<path d="M${x},${30 + Math.abs(x)} q${f(-8 + 10 * Math.sin(t * 1.4 + i))},90 ${f(-4 + 14 * Math.sin(t * 1.2 + i * 2))},${f(170 + 30 * (i % 2))}" stroke="#000" stroke-width="13" fill="none" stroke-linecap="round"/>`).join("") + `</g>`;
+  // two thin arms: from its shoulders, elbows out, down over his shoulder line, the hands hooked over the front
+  [-1, 1].forEach((g) => { const sx = tx + g * 70 + 30, sy = ty + 20, ex = g * 300, ey = -1060, wx = g * 150, wy = -800;
+    sil += `<path d="M${f(sx)},${f(sy)} Q${f(ex)},${f(ey - 60)} ${f(wx)},${f(wy)}" stroke="#000" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M${f(wx - 30)},${f(wy - 10)} q30,40 60,0 l0,60 q-30,20 -60,0 Z"/>`; });
   let s = L.back;
-  // the lamp pool on the snow (bright, warm): the stage for the shadow
-  s += ST.pool(520, 1520, 820, 520, 1) + ST.pool(330, 1180, 420, 180, 0.8);
-  // his prints behind him, each deeper toward him (the counter starts in frame 0)
-  for (let i = 0; i < 7; i++) { const v = i / 6, x = lerp(560, 600, v) + (i % 2 ? 34 : -34) * lerp(1.6, 1, v), y = lerp(1880, 1300, v), w = lerp(150, 62, v); s += ST.bootPrint(x, y, w, 0.15 + v * 0.75, i % 2 ? 4 : -4); }
-  // the shadow: his own outline + the second hunched shape, laid on the snow toward us
-  s += AU.shadowOf(me.inner, { x: fx, y: fy + 4, kk: k / 10, m: [1.3, -0.1, -0.52, -0.82], op: 0.8 });
-  s += contact(fx, fy + 6, 130, 0.5);
+  s += ST.pool(520, 1180, 760, 620, 1) + ST.pool(330, 930, 380, 150, 0.9);
+  // the prints: older ones toward us, each plant of the 2 steps leaves a new one, each deeper than the last
+  const prints = []; for (let i = 0; i < 5; i++) { const v = i / 4; prints.push({ x: lerp(560, 490, v) + (i % 2 ? 40 : -40) * lerp(1.5, 1, v), y: lerp(1820, 1050, v), w: lerp(110, 46, v), d: 0.05 + v * 0.55, side: i % 2 ? 1 : -1 }); }
+  for (let n = 1; n <= 4; n++) { const tn = (n * Math.PI - p0) / rate; if (tn > t || tn < 0) continue; const cn = at(tn), fig = AU.lukas({ x: cn.x, y: cn.y, k: cn.k, ...gait, step: cn.step }, tn), ft = n % 2 ? fig.feet.R : fig.feet.L; prints.push({ x: ft.x, y: ft.y + 6, w: 42, d: 0.7 + n * 0.08, side: n % 2 ? -1 : 1 }); }
+  prints.forEach((q) => { s += ST.bootPrint(q.x, q.y, q.w, q.d, q.side * 3, { side: q.side, sq: 0.42 }); });
+  // the shadow: 800 px, falling toward us and to the right, head end inside the frame at about (980, 1640)
+  { const kq = c.k / 3.0; s += `<g opacity="0.86"><g fill="#2a2e66" transform="matrix(${f(0.55 * kq)},0,${f(-0.22 * kq)},${f(-0.47 * kq)},${f(c.x)},${f(c.y + 4)})">${sil.replace(/stroke="#000"/g, 'stroke="#2a2e66"')}</g></g>`; }
+  s += contact(c.x, c.y + 6, 110, 0.5);
   s += L.front;
   s += rim(me.svg, "lampL");
-  s += breathPuff({ x: me.head.x - 40, y: me.head.y + 20 }, t, -1, 0.8, 3);
-  s += L.light + YO.mist(560, 980, 260, t, 0.5, 2) + flakes(t, { cnt: 110, seed: 4 }) + ST.glow(262, 310, 140, "white", 0.25);
+  // from 1.0 s: two grey fingertips creep over each shoulder top (the hand-off to shot 1)
+  const cr = clamp((t - 1.0) / 1.2); if (cr > 0) [me.J.shL, me.J.shR].forEach((J0, i) => { const q = me.toS([J0[0] * 0.8, J0[1] - 6, J0[2] + 20]), g = i ? -1 : 1, kk = c.k / 10;
+    s += [-1, 0, 1].map((j) => `<path d="M${f(q.x + j * 14 * kk * 3 + g * 4)},${f(q.y + 8)} l0,${f(-18 * cr * kk * 3)} q${f(6 * kk * 3)},${f(-8 * kk * 3)} ${f(12 * kk * 3)},0 l0,${f(18 * cr * kk * 3)}" fill="#b9b5c9" stroke="${AU.INK}" stroke-width="1.6"/>`).join(""); });
+  s += breathPuff({ x: me.head.x - 30, y: me.head.y + 16 }, t, -1, 0.8, 3);
+  s += L.light + YO.mist(560, 780, 240, t, 0.5, 2) + flakes(t, { cnt: 110, seed: 4 });
   return s;
 }
 
 // ---------------------------------------------------------------- the shots
 const shots = [
   (t) => frame0(t + 1.3),
-  // 1 punch-in: his face, breath, the long grey hands slide over his shoulders from behind
-  (t) => { const sl = clamp(0.3 + t * 0.35), me = AU.lukas({ x: 560, y: 1920 + 24 * 128, k: 24, yaw: -18, fear: 0.9, look: 0.2, lookY: -0.1, rider: { arms: "shoulders", slide: sl, noHead: 1, weight: 0.2 }, night: 0.2, light: -1, pack: "on", hoodLift: 0.4 }, t);
-    let s = bg("#1d2a60", "#3a4f92") + ST.glow(120, 520, 520, "warm", 0.6) + ST.glow(120, 520, 120, "hot", 0.6);
-    s += `<g filter="url(#au-blur12)">${ST.beech([[900, 1920], [880, 900], [960, 0]], 160, 90, { snow: 0 })}${ST.beech([[180, 1920], [220, 800], [150, 0]], 120, 70, { snow: 0, seed: 3 })}</g>`;
-    return s + rim(me.svg, "lampL") + breathPuff({ x: me.mouth.x + 30, y: me.mouth.y }, t, 1, 1, 2) + flakes(t, { cnt: 40, r: 9, seed: 9 }); },
-  // 2 his boots: the trail of prints behind him, each deeper than the last
-  (t) => { let s = bg("#5a6aa8", "#8fa2d6");
-    s += ST.snowFloor([[-20, 560], [1100, 560], [1100, 1940], [-20, 1940]], { far: "#8a9cd2", near: "#d2ddf6", ripples: 10, sparks: 60 }) + ST.pool(700, 1200, 700, 520, 0.9);
-    s += `<rect y="0" width="${W}" height="600" fill="#2b3a78"/>` + `<path d="M-20,600 Q540,540 1100,590 L1100,640 L-20,640 Z" fill="#dfe8fb"/>`;
-    for (let i = 0; i < 7; i++) { const v = i / 6, x = lerp(120, 640, v) + (i % 2 ? 50 : -50) * lerp(0.5, 1, v), y = lerp(760, 1560, v), w = lerp(80, 250, v); s += ST.bootPrint(x, y, w, 0.08 + v * 0.9, 8); }
+  // 1 punch-in: his face, breath; the long grey hands slide over his shoulders from behind. The lane crisp behind him
+  (t) => { const sl = clamp(0.3 + t * 0.35), me = AU.lukas({ x: 560, y: 4845, k: 24, yaw: -18, fear: 0.9, look: 0.2, lookY: -0.1, rider: { arms: "shoulders", slide: sl, noHead: 1, weight: 0.2 }, night: 0.2, light: -1, pack: "on", hoodLift: 0.4 }, t);
+    const L = ST.laneSide(t, { rim: 640, floor: 1500, lampX: 150, lampH: 1150, trunks: [[930, -1]] });
+    return L.back + L.front + L.light + rim(me.svg, "lampL") + breathPuff({ x: me.mouth.x + 30, y: me.mouth.y }, t, 1, 1, 2) + flakes(t, { cnt: 40, r: 9, seed: 9 }); },
+  // 2 his boots: the bank and a lamp pool behind his legs, the trail of boot HOLLOWS, each deeper than the last
+  (t) => { const L = ST.laneSide(t, { rim: 240, floor: 760, lampX: 1000, lampH: 640, trunks: [] });
+    let s = L.back + ST.snowFloor([[-20, 760], [1100, 760], [1100, 1940], [-20, 1940]], { far: "#8a9cd2", near: "#d2ddf6", ripples: 6, sparks: 60 }) + ST.pool(820, 1000, 620, 300, 0.9) + L.front;
+    for (let i = 0; i < 6; i++) { const v = i / 5, x = lerp(150, 560, v) + (i % 2 ? 46 : -46) * lerp(0.5, 1, v), y = lerp(860, 1640, v), w = lerp(60, 170, v); s += ST.bootPrint(x, y, w, 0.08 + v * 0.9, -26, { side: i % 2 ? 1 : -1, sq: 0.42 }); }
     const me = AU.lukas({ x: 740, y: 1830, k: 18, yaw: 100, step: 1.2 + t * 2.4, bend: 0.75, night: 0.2, light: -1 }, t);
-    return s + `<g transform="translate(0,0)">${rim(me.svg, "lampL")}</g>` + YO.puff(800, 1820, 90, t, 0.8, 5) + flakes(t, { cnt: 50, seed: 2 }); },
-  // 3 side: he strains to turn his head and can't; a breath lifts his hood fur; the face beside his, in the dark
+    return s + rim(me.svg, "lampL") + YO.puff(800, 1820, 90, t, 0.8, 5) + L.light + flakes(t, { cnt: 50, seed: 2 }); },
+  // 3 side: he strains to turn his head and can't; ABOVE his hat, its head grins down (the name shot)
   (t) => { const L = ST.laneSide(t, { rim: 520, floor: 1760, lampX: 1150, lampH: 1100, dark: 0.4, trunks: [[120, 1]] });
-    const me = AU.lukas({ x: 470, y: 2720, k: 11, yaw: 72, turn: -26 + 6 * Math.sin(t * 5), strain: 1, look: -1, step: 1.4, bend: 0.7, hoodLift: 0.6 + 0.4 * Math.sin(t * 3), rider: { lean: 0.95, side: 1, face: -40, grin: 1, look: [-0.6, 0], weight: 0.7 }, night: 0.3, light: 1 }, t);
+    const me = AU.lukas({ x: 470, y: 2950, k: 11, yaw: 72, turn: -26 + 6 * Math.sin(t * 5), strain: 1, look: -1, step: 1.4, bend: 0.7, hoodLift: 0.6 + 0.4 * Math.sin(t * 3), rider: { lean: 0.3, side: -1, face: 30, look: [0.6, 0.5], arms: "neck", rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.3, light: 1 }, t);
     return L.back + L.front + rim(me.svg, "lampR") + breathPuff(me.mouth, t, 1, 1, 4) + L.light + flakes(t, { seed: 5 }); },
-  // 4 the churchyard wall in the lane, the crosses, the clock at 11:56 above
-  (t) => { const C = ST.churchyard(t, { wallY: 1260, floor: 1520, clock: [11, 56], tower: { x: 800, y: 210, s: 1.05 }, clockK: 1.0, lampX: 150, lampH: 860 });
-    const me = AU.lukas({ x: 520, y: 1760, k: 3.7, yaw: 82, step: 2 + t * 2.6, bend: 0.5, rider: { lean: 0.4, side: -1, weight: 0.6 }, night: 0.35, light: -1 }, t);
-    return C.back + C.front + contact(520, 1764, 120) + rim(me.svg, "lampL") + C.light + flakes(t, { seed: 6 }); },
-  // 5 he slips the straps: the backpack drops in the snow, his knees do not straighten
+  // 4 the churchyard wall in the lane, the clock at 11:56 above; he hauls it along, its head above his hat
+  (t) => { const C = ST.churchyard(t, { wallY: 1260, floor: 1520, clock: [11, 56], tower: { x: 830, y: 150, s: 1.0 }, clockK: 1.0, lampX: 120, lampH: 860 });
+    const me = AU.lukas({ x: 470, y: 2330, k: 7.4, yaw: 82, step: 2 + t * 2.6, bend: 0.35, lean: 18, wL: (J) => [70, J.neck[1] + 90, J.neck[2] + 120], wR: (J) => [-70, J.neck[1] + 80, J.neck[2] + 120], poseL: "hold", poseR: "hold", elL: [1, 0.6, 0.4], elR: [-1, 0.6, 0.4], fear: 0.6, rider: { lean: 0.25, side: -1, arms: "neck", face: 20, rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.35, light: -1 }, t);
+    return C.back + C.front + rim(me.svg, "lampL") + C.light + flakes(t, { seed: 6 }); },
+  // 5 he slips the straps: the backpack falls, his knees do not straighten; its head above his
   (t) => { const L = ST.laneSide(t, { rim: 640, floor: 1560, lampX: -120, lampH: 1100, trunks: [[860, -1]] });
-    const me = AU.lukas({ x: 560, y: 1800, k: 6.2, yaw: 62, pose: "walk", step: 0, bend: 0.7, pack: "off", wL: (J) => [190, J.hip[1] - 60, 120], wR: (J) => [-200, J.hip[1] - 20, -40], poseL: "open", poseR: "open", fear: 0.7, look: 0.4, lookY: 0.6, nod: 14, rider: { lean: 0.6, side: 1, face: 10, weight: 0.8, grin: 1 }, night: 0.25, light: -1 }, t);
+    const me = AU.lukas({ x: 500, y: 2200, k: 7.4, yaw: 62, pose: "walk", step: 0, bend: 0.7, pack: "off", wL: (J) => [190, J.hip[1] - 60, 120], wR: (J) => [-200, J.hip[1] - 20, -40], poseL: "open", poseR: "open", fear: 0.7, look: 0.4, lookY: 0.6, nod: 14, rider: { lean: 0.3, side: -1, face: 30, arms: "neck", rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.25, light: -1 }, t);
     let s = L.back + L.front;
-    // the backpack, just landed in the snow on its back, straps loose, a puff of snow
-    s += `<g transform="translate(860,1800) rotate(-14)"><rect x="-120" y="-150" width="240" height="160" rx="24" fill="${AU.A.pack}" stroke="${AU.INK}" stroke-width="3"/><rect x="-80" y="-110" width="160" height="90" rx="12" fill="${AU.A.packS}" stroke="${AU.INK}" stroke-width="2.4"/><rect x="-120" y="-136" width="240" height="14" fill="${AU.A.refl}"/><path d="M-80,10 Q-140,60 -60,80 M60,10 Q120,70 40,86" stroke="${AU.A.strap}" stroke-width="16" fill="none"/></g>` + YO.puff(860, 1790, 130, t + 0.5, 1, 7) + contact(860, 1806, 140);
-    return s + contact(560, 1806, 160) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 7 }); },
-  // 6 ECU his ear; the grey lip close to it: "Carry me"
-  (t) => { const me = AU.lukas({ x: 650, y: 1240 + 34 * 158, k: 34, yaw: 90, night: 0.25, light: 1, fear: 0.5, look: 0.6, pack: "off", hoodLift: 0.3 }, t);
-    const wh = 0.5 + 0.5 * Math.sin(t * 6), hx = me.head.x - 540, hy = me.head.y + 40;
-    // the lamp out of focus up top, big soft snowflakes, then its head (behind his, lips at the back of his head by the ear), then him
-    let s = bg("#1a2458", "#2c3c78") + ST.glow(1040, 800, 700, "warm", 0.5) + ST.glow(820, 330, 300, "warm", 0.55) + ST.glow(820, 330, 110, "hot", 0.5);
-    s += [[160, 260, 34], [420, 160, 22], [600, 420, 40], [300, 520, 18], [980, 600, 26]].map(([x, y, r], i) => `<circle cx="${f(x + 20 * Math.sin(t * 0.8 + i))}" cy="${f(y + ((t * 40 + i * 50) % 120))}" r="${r}" fill="#dfe8ff" opacity="0.28"/>`).join("");
-    s += `<g transform="translate(${f(hx)},${f(hy)}) scale(3.5)" filter="url(#yo-lampR)">${auHeadOnly(90, { whisper: wh, grin: 0.9, look: [1, 0] }, t)}</g>` + me.svg;
-    return s + YO.puff(me.head.x - 200, hy + 220, 60, t, 0.7, 3) + `<rect width="${W}" height="${H}" fill="#101845" opacity="0.15"/>`; },
-  // 7 earlier tonight: Oma at her open door wraps his scarf; Opa's walking stick inside by the door
-  (t) => { const Hh = ST.houseFront(t, { door: 1, doorX: 640, ground: 1560, wallTop: 80, winX: 120, winY: 700 });
-    const me = AU.lukas({ x: 300, y: 1920 + 9 * 70, k: 9, yaw: 58, smile: 0.5, look: 0.6, lookY: -0.3, night: 0.25, light: 1, hoodLift: 0.2 }, t);
-    const ns = me.toS([-20, me.J.neck[1] + 30, me.J.neck[2] + 120]), ns2 = me.toS([90, me.J.neck[1] + 20, me.J.neck[2] + 60]), oo = { x: 790, y: 1920 + 9 * 60, k: 9, yaw: -58 };
-    const om = AU.oma({ ...oo, wR: reachTo(oo, ns.x + 10, ns.y, 420), wL: reachTo(oo, ns2.x + 40, ns2.y + 30, 300), poseL: "hold", poseR: "hold", barL: { d: 46, fill: AU.A.scarf }, barR: { d: 46, fill: AU.A.scarf }, talk: 0.5 + 0.5 * Math.sin(t * 8), smile: 0.4, look: 0.3, lookY: -0.2, night: 0, light: 1, breath: 1 }, t);
-    return view(Hh.back, { x: 600, y: 1260, z: 2.6 }) + rim(me.svg, "lampR") + om.svg + view(Hh.light, { x: 600, y: 1260, z: 2.6 }) + flakes(t, { seed: 8, cnt: 60, r: 6 }); },
-  // 8 Oma close: the rule (warm hall light behind her, the blue night on her face)
-  (t) => { let s = bg("#c98a4a", "#7a4a2c") + ST.glow(540, 700, 900, "warm", 0.9) + `<g filter="url(#au-blur12)" opacity="0.8">${ST.hall(t, {}).back}</g>`;
+    // the backpack mid-fall beside his knee, straps flying up, then the snow it will land in
+    s += `<g transform="translate(820,${f(1560 + 40 * Math.sin(t * 2))}) rotate(${f(-24 + 8 * Math.sin(t * 2))}) scale(0.64)">${AU.backpack("hang", { night: 0.2 }, t)}</g>` + strokeP(`M760,1380 l-6,-60 M880,1390 l4,-70 M820,1370 l0,-80`, 4, "#dfe8fb", `opacity="0.5"`);
+    return s + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 7 }); },
+  // 6 ECU his ear, 3/4 from behind; the creature's lower face enters from the left: the grin 30-40 px from his ear: "Carry me"
+  (t) => { const base = { k: 34.5, yaw: 222, night: 0.25, light: 1, fear: 0.5, pack: "off", hoodLift: 0.3 }, h0 = AU.lukas({ x: 0, y: 0, ...base }, t).head;
+    const me = AU.lukas({ x: 880 - h0.x, y: 990 - h0.y, ...base }, t);
+    const L = ST.laneSide(t, { rim: 160, floor: 2400, lampX: 1300, lampH: 1100, trunks: [] });
+    const wh = 0.55 + 0.25 * Math.sin(t * 6);
+    let s = L.back + ST.glow(980, 260, 300, "warm", 0.5);
+    s += `<g transform="translate(250,890) scale(3.4)" filter="url(#au-rim-lampR)">${auHeadOnly(58, { whisper: wh, grin: 1, look: [1, 0.2] }, t)}</g>`;
+    return s + me.svg + YO.puff(560, 1200, 50, t, 0.6, 3); },
+  // 7 earlier tonight: Oma in her open door wraps his scarf; the hall behind her at her scale, Opa's stick in the stand
+  (t) => { const Hl = ST.hall(t, { floorY: 1380, hookX: 470, hookY: 470, stairX: 860, lampX: 380, lampY: 150, photoX: 640, photoY: 300 });
+    let s = Hl.back + Hl.light;
+    // the door frame (we stand on the doorstep), the leaf swung in at the right, the snowy step and the night at the bottom
+    s += `<rect x="-20" y="-20" width="120" height="1960" fill="#4a3426" stroke="${AU.INK}" stroke-width="3"/><rect x="-20" y="-20" width="1120" height="70" fill="#4a3426" stroke="${AU.INK}" stroke-width="3"/>` + `<path d="M980,60 L1100,30 L1100,1700 L980,1640 Z" fill="#3f7466" stroke="${AU.INK}" stroke-width="3"/>`;
+    s += `<rect x="-20" y="1640" width="1120" height="300" fill="#7a7a9a" stroke="${AU.INK}" stroke-width="3"/><path d="M-20,1660 Q540,1630 1100,1660 L1100,1700 L-20,1700 Z" fill="#e4ecfb"/>`;
+    const me = AU.lukas({ x: 330, y: 2430, k: 10, yaw: 52, look: 0.5, lookY: 0.9, nod: 16, smile: 0.4, wt: 1, night: 0.15, light: 1 }, t);
+    const sc = me.toS([20, me.J.neck[1] + 140, me.J.neck[2] + 120]), sh = me.toS([me.J.shL[0], me.J.shL[1] - 30, me.J.shL[2] + 20]), oo = { x: 730, y: 2330, k: 9.6, yaw: -52 };
+    const om = AU.oma({ ...oo, wR: reachTo(oo, sc.x - 30, sc.y - 10, 140), wL: reachTo(oo, sh.x + 20, sh.y + 10, 80), poseL: "palm", poseR: "palm", talk: 0.4 + 0.4 * Math.sin(t * 8), smile: 0.5, look: -0.4, lookY: 0.6, night: 0, light: -1, breath: 1 }, t);
+    return s + rim(me.svg, "lampR") + om.svg + flakes(t, { seed: 8, cnt: 40, r: 6 }); },
+  // 8 Oma close: the rule (the hall crisp behind her, the blue night on her face)
+  (t) => { const Hl = ST.hall(t, { floorY: 1760, hookX: 40, hookY: 640, stairX: 760, lampX: 330, lampY: 200, photoX: 520, photoY: 380 });
     const om = AU.oma({ x: 520, y: 960 + 23 * 143, k: 23, yaw: 24, talk: 0.5 + 0.5 * Math.sin(t * 7), stern: 1, strain: 0, look: -0.3, lookY: 0.1, night: 0.15, light: -1 }, t);
-    return s + rim(om.svg, "blueR") + `<rect width="${W}" height="${H}" fill="#2a3a7a" opacity="0.12"/>`; },
-  // 9 the last bus pulls away from the crossroads; its red lights fade into the snow
-  (t) => { const X = ST.crossroads(t, { hor: 920, bus: clamp(0.35 + t * 0.2), postX: 860, postY: 1560, postH: 700, lampX: 120, lampY: 1480, lampH: 1000 });
-    const me = AU.lukas({ x: 520, y: 1700, k: 3.6, yaw: 170, night: 0.35, light: -1 }, t);
-    return X.back + X.post + X.front + contact(520, 1704, 110) + rim(me.svg, "lampL") + X.light + flakes(t, { seed: 9 }); },
+    return Hl.back + Hl.light + rim(om.svg, "blueR"); },
+  // 9 the last bus pulls away from the crossroads; its red lights fade into the snow (the post well clear of it)
+  (t) => { const X = ST.crossroads(t, { hor: 920, bus: clamp(0.35 + t * 0.2), postX: 1040, postY: 1560, postH: 700, lampX: 120, lampY: 1480, lampH: 1000 });
+    const me = AU.lukas({ x: 500, y: 1700, k: 3.6, yaw: 170, pack: "off", night: 0.35, light: -1 }, t);
+    return X.back + X.post + X.front + contact(500, 1704, 110) + rim(me.svg, "lampL") + X.light + flakes(t, { seed: 9 }); },
   // 10 the little dog under the signpost, wagging; he crouches and pats it (its shadow is far too long)
   (t) => { const X = ST.crossroads(t, { hor: 820, bus: 0, postX: 640, postY: 1520, postH: 820, lampX: 1000, lampY: 1420, lampH: 980, shelterX: -60 });
     const d = AU.dog({ x: 640, y: 1540, k: 4.4, view: "front", wag: 1, tilt: 10 + 6 * Math.sin(t * 2), night: 0.2 }, t);
-    const me = AU.lukas({ x: 330, y: 1580, k: 4.3, yaw: 70, pose: "crouch", wL: (J) => [70, -560, 560], poseL: "palm", smile: 0.8, look: 0.4, lookY: 0.6, night: 0.25, light: 1 }, t);
+    const me = AU.lukas({ x: 330, y: 1580, k: 4.3, yaw: 70, pose: "crouch", pack: "off", wL: (J) => [70, -560, 560], poseL: "palm", smile: 0.8, look: 0.4, lookY: 0.6, night: 0.25, light: 1 }, t);
     let s = X.back + X.post;
     s += AU.shadowOf(d.inner, { x: 640, y: 1546, kk: 0.44, m: [1.05, 0.0, 0.9, 2.4], op: 0.7 });           // the too-long shadow, stretched away from the lamp
     return s + X.front + contact(330, 1586, 140) + rim(me.svg, "lampR") + rim(d.svg, "lampR") + X.light + flakes(t, { seed: 10 }); },
   // 11 he looks back: it sits right behind him, closer, a little bigger
   (t) => { const L = ST.laneSide(t, { rim: 600, floor: 1480, lampX: 300, lampH: 1000, trunks: [[980, -1]] });
     const d = AU.dog({ x: 330, y: 1640, k: 5.2, sit: 1, flip: 1, wag: 1, tilt: 8, night: 0.15, look: 1 }, t);
-    const me = AU.lukas({ x: 700, y: 1600, k: 5.0, yaw: 128, turn: -96, step: 2.6, bend: 0.1, fear: 0.4, look: -0.6, lookY: 0.4, night: 0.25, light: -1 }, t);
+    const me = AU.lukas({ x: 700, y: 1600, k: 5.0, yaw: 128, turn: -96, step: 2.6, bend: 0.3, lean: 15, pack: "off", fear: 0.4, look: -0.6, lookY: 0.4, night: 0.25, light: -1 }, t);
     return L.back + L.front + contact(330, 1644, 110) + rim(d.svg, "lampL") + contact(700, 1606, 140) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 11 }); },
-  // 12 under the lamp its shadow on the lane bank is taller than him; he walks faster
-  (t) => { const L = ST.laneSide(t, { rim: 380, floor: 1500, lampX: 80, lampH: 1050, lampY: 1640, trunks: [[1000, -1]], dark: 0.2 });
-    const d = AU.dog({ x: 300, y: 1650, k: 3.6, step: t * 9, night: 0.75 }, t), me = AU.lukas({ x: 760, y: 1640, k: 4.3, yaw: 90, step: 1 + t * 3.6, bend: 0.15, fear: 0.6, turn: -30, look: -0.8, night: 0.3, light: -1 }, t);
-    const beast = AU.aufhocker({ x: 0, y: 0, k: 10, yaw: 90, stand: 1, side: 1, arms: "chest", face: 0 }, t);
+  // 12 at the edge of the lamp pool the same tan dog, half behind the lamp base; its shadow starts at its paws, folds up
+  // the bank at the floor line and rises 900 px: the dog's ear and scruff at the foot, growing shaggy into the hunched
+  // back, the long arms, the narrow head. His own shadow beside it: short, his outline
+  (t) => { const L = ST.laneSide(t, { rim: 380, floor: 1500, lampX: 150, lampH: 1050, lampY: 1640, trunks: [[1000, -1]], dark: 0.2 });
+    const d = AU.dog({ x: 210, y: 1660, k: 3.6, step: t * 9, night: 0.42 }, t), me = AU.lukas({ x: 780, y: 1640, k: 4.3, yaw: 90, step: 1 + t * 3.6, bend: 0.3, lean: 15, pack: "off", fear: 0.6, turn: -30, look: -0.8, night: 0.3, light: -1 }, t);
+    const beast = AU.aufhocker({ x: 0, y: 0, k: 10, yaw: 90, stand: 1, side: 1, face: 0 }, t), pup = AU.dog({ x: 0, y: 0, k: 10, sit: 1 }, t);
     let s = L.back;
-    s += AU.shadowOf(beast.inner, { x: 470, y: 1500, kk: 0.66, m: [1.0, 0, -0.12, 1.0], op: 0.82 });        // the shadow it really has: tall, hunched, long-armed
-    s += AU.shadowOf(me.inner, { x: 760, y: 1490, kk: 0.43, m: [1.1, 0, -0.1, 1.15], op: 0.5, soft: 1 });
-    return s + L.front + rim(d.svg, "lampL") + contact(760, 1646, 120) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 12 }); },
-  // 13 the shadow leaps: snow bursts, he staggers
+    s += AU.shadowOf(d.inner, { x: 290, y: 1664, kk: 0.36, m: [1.5, 0, -1.2, 0.3], op: 0.7 });                     // on the snow, from its paws to the bank
+    s += `<g filter="url(#au-shag)">` + AU.shadowOf(beast.inner, { x: 470, y: 1440, kk: 0.62, m: [1.0, 0, -0.08, 1.0], op: 0.78 }) + AU.shadowOf(pup.inner, { x: 470, y: 1505, kk: 0.4, m: [1, 0, 0, 1], op: 0.78 }) + `</g>`;
+    s += AU.shadowOf(me.inner, { x: 760, y: 1500, kk: 0.43, m: [1.0, 0, -0.1, 0.62], op: 0.55 });
+    return s + rim(d.svg, "lampL") + L.front + contact(780, 1646, 120) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 12 }); },
+  // 13 the shadow leaps and LANDS on his: arms over its head, spread hands; his knees buckle, arms thrown forward
   (t) => { const L = ST.laneSide(t, { rim: 380, floor: 1500, lampX: 80, lampH: 1050, lampY: 1640, trunks: [[1000, -1]], dark: 0.2 });
-    const me = AU.lukas({ x: 720, y: 1650, k: 4.3, yaw: 90, step: 3.6, bend: 0.5, lean: 28, fear: 1, wL: (J) => [260, J.shL[1] + 120, 380], wR: (J) => [-260, J.shR[1] + 60, 300], poseL: "palm", poseR: "palm", night: 0.3, light: -1 }, t);
-    const beast = AU.aufhocker({ x: 0, y: 0, k: 10, yaw: 90, stand: 0.7, side: 1, arms: "reach", lean: 0.2 }, t);
-    let s = L.back + `<g transform="rotate(${f(50 + 10 * Math.sin(t * 3))},300,1460)">${AU.shadowOf(beast.inner, { x: 300, y: 1460, kk: 0.62, m: [1, 0, 0, 1], op: 0.82 })}</g>` + AU.shadowOf(me.inner, { x: 720, y: 1490, kk: 0.43, m: [1.1, 0, -0.1, 1.15], op: 0.5, soft: 1 });
-    return s + L.front + rim(me.svg, "lampL") + YO.puff(700, 1630, 200, t + 0.3, 1, 2) + YO.puff(560, 1640, 140, t + 0.7, 1, 6) + L.light + flakes(t, { seed: 13, cnt: 140 }); },
+    const me = AU.lukas({ x: 720, y: 1650, k: 4.3, yaw: 90, pose: "walk", step: 0.2, bend: 1, lean: 34, pack: "off", fear: 1, wL: (J) => [140, J.hip[1] + 40, 420], wR: (J) => [-140, J.hip[1] + 80, 460], poseL: "open", poseR: "open", night: 0.3, light: -1 }, t);
+    const beast = AU.aufhocker({ x: 0, y: 0, k: 10, yaw: 90, stand: 0.8, side: 1, arms: "up", lean: 0.2 }, t);
+    let s = L.back + `<g transform="rotate(${f(125 + 4 * Math.sin(t * 3))},250,650)">${AU.shadowOf(beast.inner, { x: 250, y: 650, kk: 0.46, m: [1, 0, 0, 1], op: 0.9 })}</g>` + AU.shadowOf(me.inner, { x: 720, y: 1500, kk: 0.43, m: [1.0, 0, -0.1, 0.6], op: 0.5 });
+    return s + L.front + rim(me.svg, "lampL") + YO.puff(840, 1640, 140, t + 0.3, 1, 2) + YO.puff(600, 1650, 110, t + 0.7, 1, 6) + L.light + flakes(t, { seed: 13, cnt: 140 }); },
   // 14 the church clock, close: 11:58
   (t) => { const C = ST.clockClose(t, { clock: [11, 58], y: 1180, r: 330 }); return C.back + C.light + flakes(t, { seed: 14 }); },
-  // 15 the phone call: Oma in her lit kitchen | Lukas bent double in the lane, the phone at his ear
-  (t) => { const K = ST.kitchen(t, { phoneX: 770, phoneY: 760 });
-    const om = AU.oma({ x: 520, y: 900 + 16 * 143, k: 16, yaw: -30, wR: (J) => [-100, J.head[1] + 40, 20], elR: [-1, 0.3, -0.2], poseR: "hold", barR: { d: 50, fill: "#efe6d0" }, talk: 0.5 + 0.5 * Math.sin(t * 7), fear: 0.6, stern: 1, look: 0.2, night: 0, light: 1 }, t);
-    const left = K.back + K.light + `<path d="M${f(om.hand.R.x)},${f(om.hand.R.y + 60)} ${Array.from({ length: 12 }, (_, i) => `q10,${i % 2 ? 16 : -16} 20,${f((770 - om.hand.R.x) > 0 ? 4 : 8)}`).join(" ")}" stroke="#e6dcc4" stroke-width="7" fill="none"/>` + om.svg;
-    const L = ST.laneSide(t, { rim: 560, floor: 1600, lampX: 1180, lampH: 1100, trunks: [[120, 1]] });
-    const me = AU.lukas({ x: 560, y: 1820, k: 6.2, yaw: 90, pose: "walk", step: 0.3, bend: 1, lean: 50, nod: 10, wR: (J) => [-116, J.head[1] + 30, J.head[2] - 10], elR: [-1, 0.2, 0.3], poseR: "hold", barR: { d: 34, fill: "#22243a" }, wL: (J) => [140, J.kL[1] - 30, J.kL[2] + 30], poseL: "palm", strain: 0.8, talk: 0.4, rider: { lean: 0.7, side: 1, face: 10, weight: 1, grin: 1 }, night: 0.25, light: 1 }, t);
-    const right = L.back + L.front + contact(560, 1826, 170) + rim(me.svg, "lampR") + ST.glow(me.head.x + 60, me.head.y + 20, 90, "cool", 0.5) + L.light + flakes(t, { seed: 15 });
+  // 15 the phone call: Oma in her lit kitchen, the receiver at her ear, the cord to the wall phone | Lukas bent double,
+  // facing her across the split, the phone glowing on his cheek, a grey hand on his shoulder
+  (t) => { const K = ST.kitchen(t, { phoneX: 110, phoneY: 640 });
+    const oo = { x: 370, y: 2720, k: 12, yaw: 40 };
+    const om = AU.oma({ ...oo, wR: (J) => [-112, J.head[1] + 70, J.head[2] - 40], elR: [-1, 0.8, -0.2], poseR: "hold", barR: { d: 46, fill: "#efe6d0" }, wL: (J) => [10, J.neck[1] + 220, J.neck[2] + 140], poseL: "palm", talk: 0.5 + 0.5 * Math.sin(t * 7), fear: 1, look: 0.4, night: 0, light: 1 }, t);
+    const cord = `<path d="M${f(om.hand.R.x - 10)},${f(om.hand.R.y + 50)} ${Array.from({ length: 14 }, (_, i) => `q${f(-8)},${i % 2 ? 14 : -14} ${f((140 - om.hand.R.x) / 14)},${f((760 - om.hand.R.y) / 14)}`).join(" ")}" stroke="#e6dcc4" stroke-width="7" fill="none"/>`;
+    const left = K.back + K.light + cord + om.svg;
+    const L = ST.laneSide(t, { rim: 520, floor: 1700, lampX: 1180, lampH: 1100, trunks: [[640, 1]] });
+    const lk = { k: 11, yaw: -90, pose: "walk", step: 0.3, bend: 1, lean: 55, nod: 6, pack: "off", wL: (J) => [120, J.head[1] + 50, J.head[2] + 10], elL: [1, 0.6, 0.2], poseL: "hold", barL: { d: 30, fill: "#22243a" }, wR: (J) => [-110, J.kR[1] - 60, J.kR[2] + 40], poseR: "palm", strain: 1, blink: 1, rider: { arms: "shoulders", slide: 1, noHead: 1, side: 1 }, night: 0.25, light: 1 };
+    const h0 = AU.lukas({ x: 0, y: 0, ...lk }, t).head, me = AU.lukas({ x: 800 - h0.x, y: 1000 - h0.y, ...lk }, t);
+    const right = L.back + L.front + rim(me.svg, "lampR") + ST.glow(me.head.x - 40, me.head.y + 10, 110, "cool", 0.7) + L.light + flakes(t, { seed: 15 });
     return `<defs><clipPath id="spl"><rect x="0" y="0" width="532" height="${H}"/></clipPath><clipPath id="spr"><rect x="548" y="0" width="532" height="${H}"/></clipPath></defs>` +
-      `<g clip-path="url(#spl)"><g transform="translate(-270,0)">${left}</g></g><g clip-path="url(#spr)"><g transform="translate(270,0)">${right}</g></g><rect x="532" y="0" width="16" height="${H}" fill="#101530"/>`; },
-  // 16 calm: the brook bridge; he leans on the parapet and looks down at the black water
-  (t) => { const B = ST.bridgeSide(t, { deck: 1830, paraH: 600, lampX: 940, lampH: 1250, waterY: 1900 });
-    const me = AU.lukas({ x: 470, y: 1830, k: 7.2, yaw: 18, lean: 30, nod: 30, wL: (J) => [220, -850, 300], wR: (J) => [-220, -850, 300], poseL: "palm", poseR: "palm", fear: 0.2, lookY: 1, rider: { lean: 0.55, side: 1, weight: 0.7, face: 10 }, night: 0.3, light: 1 }, t);
-    return B.back + rim(me.svg, "lampR") + B.parapet + B.front + breathPuff({ x: me.mouth.x, y: me.mouth.y + 10 }, t, 1, 0.8, 6) + B.light + flakes(t, { seed: 16 }); },
+      `<g clip-path="url(#spl)">${left}</g><g clip-path="url(#spr)">${right}</g><rect x="532" y="0" width="16" height="${H}" fill="#101530"/>`; },
+  // 16 calm: the brook bridge from the water side; he leans over on both forearms and looks down at the black water.
+  // Of the rider only two grey hands on his shoulders and one strand
+  (t) => { const B = ST.bridgeSide(t, { deck: 1370, paraH: 290, lampX: 940, lampH: 1180, waterY: 1700 });
+    const me = AU.lukas({ x: 520, y: 1765, k: 7, yaw: 0, lean: 40, nod: 30, pack: "off", wL: (J) => [190, -950, 260], wR: (J) => [-190, -950, 260], poseL: "palm", poseR: "palm", fear: 0.2, lookY: 1, rider: { arms: "shoulders", slide: 1, noHead: 1, handsOnly: 1, weight: 0.5 }, blink: 0.45, night: 0.3, light: 1 }, t);
+    const strand = strokeP(`M${f(me.head.x + 70)},${f(me.head.y - 40)} q${f(20 + 8 * Math.sin(t))},60 ${f(10 + 12 * Math.sin(t * 1.3))},150`, 6, "#dcd8e2", `opacity="0.85"`);
+    const streak = [0, 1, 2, 3, 4].map((i) => `<rect x="${f(890 + jit(i * 3, 30) + 8 * Math.sin(t * 2 + i))}" y="${1745 + i * 30}" width="${f(70 - i * 9)}" height="9" rx="4" fill="#ffc46a" opacity="${f(0.8 - i * 0.12)}"/>`).join("");
+    return B.back + `<g clip-path="url(#au-c16)"><clipPath id="au-c16"><rect x="0" y="0" width="${W}" height="1300"/></clipPath>${rim(me.svg, "lampR")}${strand}</g>` + B.parapet + B.front + streak + breathPuff({ x: me.mouth.x, y: me.mouth.y + 10 }, t, 1, 0.8, 6) + B.light + flakes(t, { seed: 16 }); },
   // 17 THE HELD MOMENT: his reflection in the black brook, something grinning on his shoulders, arms round his neck
   (t) => heldMoment(t),
-  // 18 Oma's window ahead: five lamps; at each he is bent lower
-  (t) => { const L = ST.lanePersp(t, { vp: [600, 760], flx: -900, frx: 2200, rimLy: 380, rimRy: 330, house: 1, houseS: 1.6,
-      trees: [[0.08, -1, 120], [0.4, -1, 60], [0.08, 1, 130], [0.4, 1, 64]],
+  // 18 Oma's window ahead: five lamps; he is pitched further forward, both hands at his collar pulling at the grey arms
+  (t) => { const L = ST.lanePersp(t, { vp: [600, 760], flx: -900, frx: 2200, rimLy: 380, rimRy: 330, house: 1, houseS: 1.6, treeW: 70,
       lamps: [{ x: 120, y: 1260, h: 820 }, { x: 330, y: 960, h: 360 }, { x: 450, y: 860, h: 200 }, { x: 515, y: 812, h: 120 }, { x: 552, y: 788, h: 76 }] });
-    const me = AU.lukas({ x: 700, y: 1820, k: 4.6, yaw: 160, step: 1.4 + t * 2, bend: 0.85, rider: { lean: 0.7, side: -1, weight: 0.9, face: 30 }, night: 0.35, light: -1 }, t);
+    const me = AU.lukas({ x: 700, y: 1820, k: 4.6, yaw: 160, step: 1.4 + t * 2, bend: 0.4, lean: 30, pack: "off", wL: (J) => [70, J.neck[1] + 90, J.neck[2] + 120], wR: (J) => [-70, J.neck[1] + 80, J.neck[2] + 120], poseL: "hold", poseR: "hold", elL: [1, 0.6, 0.4], elR: [-1, 0.6, 0.4], rider: { lean: 0.5, side: -1, arms: "neck", weight: 0.9, face: 30, rise: 120, headFront: 1 }, night: 0.35, light: -1 }, t);
     return L.back + ST.pool(140, 1400, 600, 260, 1) + L.front + contact(700, 1826, 150) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 18 }); },
-  // 19 the last lamp: he falls to one knee; the long arm tightens round his throat
+  // 19 the last lamp: he falls to one knee; its forearm under his chin over the scarf, the hand hooked on his far shoulder;
+  // his hand ON that arm, the thumb under it
   (t) => { const L = ST.laneSide(t, { rim: 520, floor: 1600, lampX: 900, lampH: 1180, trunks: [[100, 1]] });
-    const me = AU.lukas({ x: 500, y: 1760, k: 6.4, yaw: 48, pose: "kneel", bend: 1, lean: 34, fear: 1, strain: 0.6, look: 0.5, lookY: -0.3, wL: (J) => [160, -40, 420], poseL: "palm", wR: (J) => [-60, J.neck[1] + 120, 200], poseR: "hold", barR: { d: 30, fill: AU.A.au }, rider: { lean: 1, side: 1, arms: "throat", grip: 1, weight: 1, face: -20, grin: 1, look: [-0.5, 0.3] }, night: 0.2, light: 1 }, t);
-    return L.back + contact(520, 1770, 220) + L.front + rim(me.svg, "lampR") + YO.puff(640, 1740, 120, t, 0.8, 4) + L.light + flakes(t, { seed: 19 }); },
-  // 20 BONG: the bell; a shriek, it lets go, dissolves into snow mist; he falls forward free
+    const base = { x: 480, y: 1900, k: 7.4, yaw: 48, pose: "kneel", bend: 1, lean: 30, pack: "off", fear: 1, strain: 0.6, look: 0.5, lookY: -0.3, wL: (J) => [160, -40, 420], poseL: "palm", rider: { lean: 0.3, side: -1, arms: "throat", grip: 1, face: 10, look: [0.4, 0.4], rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.2, light: 1 };
+    const R0 = AU.lukas(base, t).R, mid = [(R0.eL[0] + R0.wL[0] * 2) / 3, (R0.eL[1] + R0.wL[1] * 2) / 3 + 20, (R0.eL[2] + R0.wL[2] * 2) / 3 + 30];
+    const me = AU.lukas({ ...base, wR: mid, poseR: "hold", barR: { d: 40, fill: AU.A.au } }, t);
+    return L.back + contact(500, 1910, 220) + L.front + rim(me.svg, "lampR") + YO.puff(640, 1880, 120, t, 0.8, 4) + L.light + flakes(t, { seed: 19 }); },
+  // 20 BONG: it shrieks and lets go: straight above his back, arched, arms flung up and out, hair streaming up, solid from
+  // the ribs up and breaking into snow flecks below the waist; he drops onto one forearm, head up, mouth open
   (t) => { const C = ST.churchyard(t, { wallY: 1180, floor: 1460, clock: [12, 0], tower: { x: 860, y: 120, s: 0.9 }, graveLight: 0 });
-    const me = AU.lukas({ x: 560, y: 1760, k: 5.2, yaw: 80, pose: "fall", lean: 60, wL: (J) => [140, -30, 640], wR: (J) => [-140, -30, 620], poseL: "palm", poseR: "palm", fear: 0.6, look: 0.5, night: 0.25, light: -1, pack: "off" }, t);
-    const up = 0.5 + 0.5 * Math.sin(t * 2), gone = AU.aufhocker({ x: 330, y: 1300 - 40 * up, k: 5.4, yaw: 20, stand: 1, arms: "up", shriek: 1, night: 0.3 }, t);
-    let s = C.back + ST.glow(860, 520, 300, "warm", 0.5 + 0.3 * Math.sin(t * 9));
-    return s + `<g opacity="0.62"><mask id="au-dis"><rect width="1080" height="1920" fill="url(#au-disg)"/></mask><linearGradient id="au-disg" x1="0" y1="0" x2="0" y2="1"><stop offset="0.25" stop-color="#fff"/><stop offset="0.62" stop-color="#000"/></linearGradient><g mask="url(#au-dis)">${rim(gone.svg, "moon")}</g></g>` + YO.mist(330, 1100, 260, t, 1, 3) + YO.mist(260, 960, 180, t + 1, 0.8, 7) + YO.mist(420, 1240, 200, t + 2, 0.9, 11) + contact(600, 1766, 220) + rim(me.svg, "lampL") + C.light + flakes(t, { seed: 20, cnt: 160 }); },
-  // 21 "Safe": he runs to Oma's door, she pulls him in
-  (t) => { const Hh = ST.houseFront(t, { door: 1, doorX: 780, ground: 1700, wallTop: 80, winX: 120, winY: 820, stick: 0 });
-    const me = AU.lukas({ x: 520, y: 1840, k: 4.8, yaw: 72, pose: "run", step: 1.2 + t * 6, fear: 0.8, pack: "off", night: 0.25, light: 1, wR: (J) => [-60, J.shR[1] + 120, 420] }, t);
-    const om = AU.oma({ x: 770, y: 1680, k: 4.6, yaw: -60, wL: (J) => [80, J.shL[1] + 160, 520], poseL: "open", wR: (J) => [-200, J.shR[1] + 200, 380], poseR: "open", fear: 0.6, talk: 0.6, night: 0, light: 1 }, t);
-    return Hh.back + om.svg + contact(520, 1846, 130) + rim(me.svg, "lampR") + Hh.light + flakes(t, { seed: 21 }); },
-  // 22 Oma brushes the snow off his coat and stops: two hand-shaped dents pressed into his shoulders
-  (t) => { const Hl = ST.hall(t, { floorY: 1500 });
-    const me = AU.lukas({ x: 380, y: 2500, k: 11, yaw: 186, pack: "off", dents: 1, night: 0.05, light: -1, breath: 1, wL: (J) => [260, -820, -40], wR: (J) => [-250, -830, -40] }, t);
-    const sh = me.toS([-130, me.J.shR[1] - 10, -10]), oo = { x: 760, y: 2270, k: 9.2, yaw: -14 };
-    const om = AU.oma({ ...oo, wR: reachTo(oo, sh.x + 4, sh.y + 22, 330), poseR: "palm", fear: 1, look: -0.6, lookY: 0.9, night: 0, light: -1 }, t);
-    return Hl.back + `<ellipse cx="760" cy="2260" rx="200" ry="30" fill="#3a2a20" opacity="0.3"/>` + me.svg + om.svg + Hl.light; },
-  // 23 Oma turns to the coat hooks: his backpack hangs there, snow melting off it
+    const me = AU.lukas({ x: 560, y: 1860, k: 7.4, yaw: 80, pose: "fall", lean: 46, nod: -30, wL: (J) => [140, -30, 560], wR: (J) => [-150, J.hip[1] + 60, 300], poseL: "palm", poseR: "open", fear: 1, talk: 1, look: 0.5, lookY: -0.6, pack: "off", rider: { lift: 0.3, upright: 1, shriek: 1, arms: "up", lean: 0, face: -50, tilt: -18, hairUp: 1, dissolve: 1, headFront: 1 }, night: 0.25, light: -1 }, t);
+    let s = C.back + ST.glow(860, 480, 300, "warm", 0.5 + 0.3 * Math.sin(t * 9));
+    return s + contact(600, 1866, 240) + rim(me.svg, "lampL") + YO.mist(420, 1300, 220, t, 0.8, 3) + C.light + flakes(t, { seed: 20, cnt: 160 }); },
+  // 21 "Safe": both on her step at one scale; she pulls him in by the sleeve and the collar, the leaf swung in behind her
+  (t) => { const Hh = ST.houseFront(t, { door: 1, doorX: 780, ground: 1700, wallTop: 80, winX: 120, winY: 820, stick: 0, leafRight: 1 });
+    const me = AU.lukas({ x: 400, y: 1680, k: 5.5, yaw: 64, pose: "walk", step: 1.2, bend: 0.4, lean: 20, pack: "off", fear: 0.7, look: 0.5, lookY: -0.2, night: 0.15, light: 1 }, t);
+    const sl = me.toS([me.J.eL[0], me.J.eL[1], me.J.eL[2]]), co = me.toS([30, me.J.neck[1] + 30, me.J.neck[2] + 60]), oo = { x: 690, y: 1660, k: 5.5, yaw: -64 };
+    const om = AU.oma({ ...oo, wL: reachTo(oo, co.x, co.y, 300), wR: reachTo(oo, sl.x + 10, sl.y, 340), poseL: "hold", poseR: "hold", fear: 0.6, talk: 0.6, night: 0, light: 1 }, t);
+    return view(Hh.back, { x: 780, y: 1253, z: 1.72 }) + om.svg + contact(400, 1684, 110) + rim(me.svg, "lampR") + view(Hh.light, { x: 780, y: 1253, z: 1.72 }) + flakes(t, { seed: 21 }); },
+  // 22 Oma brushes the snow off his coat and stops: two hand-shaped dents pressed into his shoulders; her hand has wiped
+  // one swath and rests beside the left dent
+  (t) => { const Hl = ST.hall(t, { floorY: 1500, hookX: 520, hookY: 520 });
+    const me = AU.lukas({ x: 640, y: 2500, k: 11, yaw: 184, pack: "off", dents: 1, dentS: 1.76, night: 0.05, light: -1, breath: 1 }, t);
+    let snow = ""; for (let i = 0; i < 46; i++) { const l = lerp(-190, 190, hash(i * 1.7)), h = lerp(300, 520, hash(i * 2.9)); if (l > 20 && l < 190 && h < 470) continue; const q = me.toS([l, me.J.sp(h)[1], me.J.sp(h)[2] - 150]); snow += `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(4 + 5 * hash(i * 4.1))}" fill="#eef3ff" stroke="${AU.INK}" stroke-width="1"/>`; }
+    [[-150, 470], [-40, 540]].forEach(([l, h]) => { const q = me.toS([l, me.J.sp(h)[1], me.J.sp(h)[2] - 150]); snow += `<path d="M${f(q.x - 40)},${f(q.y + 8)} Q${f(q.x - 30)},${f(q.y - 22)} ${f(q.x)},${f(q.y - 18)} Q${f(q.x + 34)},${f(q.y - 26)} ${f(q.x + 40)},${f(q.y + 6)} Q${f(q.x)},${f(q.y + 18)} ${f(q.x - 40)},${f(q.y + 8)} Z" fill="#eef3ff" stroke="${AU.INK}" stroke-width="2"/>`; });
+    const dl = me.toS([190, me.J.sp(380)[1], me.J.sp(380)[2] - 140]), oo = { x: 250, y: 2270, k: 9.2, yaw: 22 };
+    const om = AU.oma({ ...oo, wL: reachTo(oo, dl.x - 30, dl.y + 20, 80), poseL: "palm", fear: 0.5, stern: 1, look: 0.7, lookY: 0.9, night: 0, light: -1 }, t);
+    return Hl.back + `<ellipse cx="640" cy="2490" rx="200" ry="30" fill="#3a2a20" opacity="0.3"/>` + me.svg + snow + om.svg + Hl.light; },
+  // 23 Oma turns to the coat hooks: his backpack hangs there by its grab loop, snow melting off it
   (t) => { const Hl = ST.hall(t, { floorY: 1380, hookX: 120, hookY: 560 });
-    let s = Hl.back + hangingPack(470, 600, 1.15, t);
+    let s = Hl.back + `<ellipse cx="${f(590 + 124 * 0.77)}" cy="1420" rx="80" ry="16" fill="#3a2414" opacity="0.5"/><ellipse cx="${f(590 + 124 * 0.77)}" cy="1418" rx="50" ry="8" fill="#ffe2a0" opacity="0.35"/>`;
+    s += `<g transform="translate(590,${f(600 + 0.77 * 290)}) scale(0.77)">${AU.backpack("hang", { snow: 1, drip: (1415 - 600 - 0.77 * 290) / 0.77 }, t)}</g>`;
     const om = AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: 60, fear: 1, look: -0.8, lookY: -0.4, talk: 0.3, night: 0, light: -1, wL: (J) => [140, J.neck[1] + 340, 220], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
     return s + om.svg + Hl.light; },
   // 24 the last shot: under the backpack, small wet paw prints lead across the hall and up the dark stairs
@@ -200,26 +247,47 @@ function hangingPack(x, y, s, t) {
   return o + `</g>`;
 }
 // paw prints: four toe beans + a pad, wet (a dark blot with a glint)
-const paw = (x, y, s, rot, a = 1) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(s)})" opacity="${f(a)}"><ellipse cx="0" cy="10" rx="20" ry="16" fill="#4a2c1c" opacity="0.8"/>` + [[-20, -14], [-7, -24], [7, -24], [20, -14]].map(([px, py]) => `<ellipse cx="${px}" cy="${py}" rx="7" ry="9" fill="#4a2c1c" opacity="0.8"/>`).join("") + `<ellipse cx="-6" cy="6" rx="6" ry="3" fill="#ffe6b0" opacity="0.8"/></g>`;
+const paw = (x, y, s, rot, a = 1) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(s)},${f(s * 0.62)})" opacity="${f(a)}"><ellipse cx="0" cy="12" rx="30" ry="24" fill="#2a1810" opacity="0.62"/>` + [[-30, -20], [-11, -36], [11, -36], [30, -20]].map(([px, py]) => `<ellipse cx="${px}" cy="${py}" rx="11" ry="13" fill="#2a1810" opacity="0.62"/>`).join("") + `<ellipse cx="-8" cy="4" rx="10" ry="6" fill="#f0dcae" opacity="0.9"/><circle cx="-14" cy="-40" r="4" fill="#f0dcae" opacity="0.8"/></g>`;
 function endShot(t) {
-  const Hl = ST.hall(t, { floorY: 1180, hookX: 70, hookY: 500, stairX: 600, lampX: 330, lampY: 120, photoX: 470, photoY: 280 });
-  let s = Hl.back + hangingPack(300, 540, 1.0, t);
-  s += `<ellipse cx="300" cy="1250" rx="170" ry="34" fill="#3a2414" opacity="0.5"/><ellipse cx="300" cy="1250" rx="120" ry="20" fill="#ffe2a0" opacity="0.25"/>`;   // the melt puddle under the pack
-  // the trail: from the puddle across the floor to the foot of the stairs and up the treads, getting fainter as it dries
-  const st = Hl.stair, pts = [[330, 1330], [400, 1420], [470, 1360], [530, 1450], [600, 1380], [660, 1300], [700, 1220]];
-  pts.forEach(([x, y], i) => { s += paw(x, y, 1.3 - i * 0.04, 40 + (i % 2 ? 14 : -14), 1 - i * 0.05); });
-  for (let i = 1; i < 6; i++) s += paw(st.x + i * st.dx + 70 + (i % 2) * 40, st.y - i * st.dy - 30, 1.0 - i * 0.08, 10, 0.9 - i * 0.14);
-  s += Hl.light + `<rect x="${st.x + 200}" y="0" width="${W}" height="${H}" fill="url(#au-dark)" opacity="0.0"/>`;
-  return s;
+  // the camera low on the hall floor (0.5 m up, 1.2 m from the first print, pitched down 15 deg): the melt puddle under
+  // the hung pack at the left, a staggered line of small wet paw prints across the boards and the runner to the stairs
+  // and up the treads into the warm dark. Each print: a dark wet patch with a pale glint (#f0dcae), 110 px near -> 40 px
+  const fy = 980, vp = [600, 560];
+  let s = rect0(0, 0, W, fy, "url(#au-plaster)") + rect0(0, 0, W, fy, "#d89a5a", `opacity="0.22" style="mix-blend-mode:multiply"`);
+  s += rect0(0, fy - 260, W, 260, "#8a5a3a", `stroke="${AU.INK}" stroke-width="2"`) + [0, 1, 2, 3, 4, 5].map((i) => rect0(30 + i * 170, fy - 230, 130, 190, "#7a4c30", `stroke="${AU.INK}" stroke-width="1.4"`)).join("") + rect0(0, fy - 272, W, 16, "#6a4028", `stroke="${AU.INK}" stroke-width="1.6"`);
+  // the stairs at the back right, rising away; the last five treads fall off warm into the dark (#4a3038 -> #1c1626)
+  const sx = 640, tread = (i) => ({ y: fy - i * 62, x0: sx + i * 6, x1: W + 20 });
+  let st = "";
+  for (let i = 9; i >= 0; i--) { const q = tread(i), dk = clamp((i - 4) / 5); st += rect0(q.x0, q.y - 62, q.x1 - q.x0, 62, AU.tone(mixc("#9a6a44", "#1c1626", dk * 0.95)), `stroke="${AU.INK}" stroke-width="1.6"`) + rect0(q.x0, q.y - 62, q.x1 - q.x0, 12, mixc("#c08a5a", "#4a3038", dk), ""); }
+  s += `<defs><linearGradient id="au-sw24" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4a3038"/><stop offset="1" stop-color="#1c1626"/></linearGradient></defs>` + rect0(sx - 20, 0, W - sx + 40, fy - 9 * 62, "url(#au-sw24)", "") + st;
+  s += `<path d="M${sx - 10},${fy} L${sx + 80},0" stroke="#4a2c1c" stroke-width="20"/><path d="M${sx - 40},${fy - 160} L${sx + 50},-60" stroke="#6a4028" stroke-width="18"/>` + rect0(sx - 54, fy - 230, 36, 230, "#6a4028", `stroke="${AU.INK}" stroke-width="2"`);
+  // the floor in perspective: boards converging, the red runner, a sheen from the lamp
+  const fl = (u, x) => [lerp(vp[0] + (x - vp[0]) * 0.32, x, u), lerp(fy, H, u)];
+  s += `<path d="M0,${fy} L${W},${fy} L${W},${H} L0,${H} Z" fill="#7a4c30"/>` + Array.from({ length: 13 }, (_, i) => { const x = -900 + i * 240, a = fl(0, x), b = fl(1, x); return `<path d="M${f(a[0])},${fy} L${f(b[0])},${H}" stroke="#4a2c1c" stroke-width="${f(2 + Math.abs(i - 6) * 0.2)}"/>`; }).join("");
+  s += `<path d="M${f(fl(0, 360)[0])},${fy} L${f(fl(0, 820)[0])},${fy} L${f(fl(1, 1000)[0])},${H} L${f(fl(1, 180)[0])},${H} Z" fill="#a8343a" stroke="${AU.INK}" stroke-width="2"/>` + strokeP(`M${f(fl(0, 380)[0])},${fy + 6} L${f(fl(1, 220)[0])},${H}`, 6, "#e0c27a", `opacity="0.7"`) + strokeP(`M${f(fl(0, 800)[0])},${fy + 6} L${f(fl(1, 960)[0])},${H}`, 6, "#e0c27a", `opacity="0.7"`);
+  s += ST.glow(320, 1200, 500, "warm", 0.35);
+  // the hung pack at the top left edge (cropped), its drips falling into the puddle at the bottom left
+  s += `<g transform="translate(150,330) scale(0.95)">${AU.backpack("hang", { snow: 1, drip: 900 }, t)}</g>`;
+  s += `<ellipse cx="270" cy="1270" rx="230" ry="46" fill="#3a2414" opacity="0.55"/><ellipse cx="250" cy="1262" rx="150" ry="18" fill="#f0dcae" opacity="0.35"/>`;
+  // the trail: one staggered line from the puddle, near and big -> small and up four treads
+  const P = [[440, 1420, 1.0], [560, 1290, 0.82], [600, 1170, 0.68], [700, 1080, 0.56], [730, 1010, 0.47], [800, tread(1).y - 30, 0.42], [840, tread(2).y - 30, 0.39], [880, tread(3).y - 30, 0.37], [910, tread(4).y - 30, 0.36]];
+  P.forEach(([x, y, k2], i) => { s += paw(x + (i % 2 ? 26 : -26) * k2, y, k2 * 1.25, -30 + i * 4, i > 5 ? 1 - (i - 5) * 0.12 : 1); });
+  return s + Hl24light();
 }
+const rect0 = (x, y, w, h, fill, extra) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}" ${extra}/>`;
+const mixc = (a, b, u) => { const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), A2 = h(a), B2 = h(b); return "#" + A2.map((v, i) => Math.round(v + (B2[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
+const Hl24light = () => ST.glow(200, 120, 300, "warm", 0.5);
 // ---------------------------------------------------------------- 17 the held moment
 export function heldMoment(t) {
   let inner = `<rect width="${W}" height="${H}" fill="#24335e"/>` + `<g>${ST.sky(1000, { c0: "#3a5296", c1: "#2b3f82", c2: "#1a2658" })}</g>`;
   inner += ST.beech([[-40, -40], [200, 400], [260, 900]], 60, 120, { seed: 4, snow: 0, branches: [[[150, 300], [380, 160], [520, 40]]] }) + ST.beech([[1120, 0], [900, 500], [860, 900]], 60, 110, { seed: 6, snow: 0, lit: -1, branches: [[[960, 380], [760, 220], [600, 60]]] });
   const lm = ST.lamp(860, 980, 620, { t }); inner += `<g transform="translate(0,0)">${lm.svg}</g>` + lm.halo;
-  const me = AU.lukas({ x: 640, y: 1500 + 25 * 140, k: 25, yaw: 0, fear: 1, look: 0, lookY: -0.6, night: 0.15, light: 1, pack: "on", rider: { lean: 1, side: -1, arms: "neck", grip: 1, grin: 1, face: 14, look: [0.3, -0.6], weight: 0.6 } }, t);
+  const me = AU.lukas({ x: 640, y: 1500 + 25 * 140, k: 25, yaw: 0, fear: 1, look: 0, lookY: -0.6, night: 0.15, light: 1, pack: "off", headOver: 1, rider: { lean: 1, side: -1, arms: "neck", grip: 1, grin: 1, face: 14, look: [0.3, -0.6], weight: 0.6 } }, t);
   inner += rim(me.svg, "lampR");
-  let s = ST.water(t).back + ST.reflect(inner, t, { tint: 0.28 });
+  // a reflection: desaturated, darker than the sky (#18244e..#24346a), 3 horizontal ripple bands shift it 10-14 px sideways
+  const refl = `<g filter="url(#au-desat)">${inner}</g><rect width="${W}" height="${H}" fill="#18244e" opacity="0.4" style="mix-blend-mode:multiply"/>`;
+  let s = refl + [[520, 52, 12], [1180, 44, -13], [1560, 58, 11]].map(([y0, hh, dx], i) => `<clipPath id="au-rb${i}"><rect x="0" y="${y0}" width="${W}" height="${hh}"/></clipPath><g clip-path="url(#au-rb${i})"><g transform="translate(${f(dx * Math.sin(t * 2 + i))},0)">${refl}</g></g><rect x="0" y="${y0}" width="${W}" height="2" fill="#9ab0e0" opacity="0.35"/>`).join("");
+  s += `<ellipse cx="${f(me.riderHead ? me.riderHead.x : 300)}" cy="${f(me.riderHead ? me.riderHead.y + 110 : 1200)}" rx="${f(90 + (t * 60) % 80)}" ry="${f(26 + (t * 20) % 26)}" fill="none" stroke="#c8d8f8" stroke-width="3" opacity="${f(0.7 - ((t * 0.75) % 1) * 0.5)}"/>`;
   // the parapet edge at the bottom (where he stands), snow on it, his gloveless fingers on the edge
   s += `<path d="M-20,1800 Q540,1770 1100,1800 L1100,1940 L-20,1940 Z" fill="url(#au-stone)" stroke="${AU.INK}" stroke-width="3"/><path d="M-20,1806 Q540,1776 1100,1806 L1100,1770 Q540,1740 -20,1770 Z" fill="#e4ecfb" stroke="${AU.INK}" stroke-width="2"/>`;
   return s + flakes(t, { cnt: 70, r: 6, seed: 17 });
@@ -229,7 +297,8 @@ const panel = (a = "#3a4f8c", b = "#8fa6d8") => bg(a, b);
 const cell = (x, y, w, h, inner) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">${inner}</svg>`;
 const sheets = {
   // the creature: alone in its riding crouch, from 4 sides
-  40: (t) => panel("#2b3a78", "#7f95c8") + [0, 60, 90, 180].map((yaw, j) => AU.aufhocker({ x: 160 + j * 254, y: 860, k: 5.4, yaw, lean: 0.4, side: 1 }, t).svg).join("") + [0, 60, 90, 180].map((yaw, j) => AU.aufhocker({ x: 170 + j * 250, y: 1780, k: 4.2, yaw, stand: 1, side: 1 }, t).svg).join(""),
+  40: (t) => panel("#2b3a78", "#7f95c8") + [0, 60, 90, 180].map((yaw, j) => AU.aufhocker({ x: 150 + j * 260, y: 980, k: 5.2, yaw, stand: 1, side: 1 }, t).svg).join("") +
+    AU.aufhocker({ x: 200, y: 1820, k: 4.6, yaw: 90, stand: 0.5, arms: "reach", lean: 0.3 }, t).svg + AU.aufhocker({ x: 560, y: 1820, k: 4.6, yaw: 30, stand: 1, arms: "up", shriek: 1 }, t).svg + AU.aufhocker({ x: 880, y: 1820, k: 4.6, yaw: -60, stand: 0.8, lean: 1, grin: 1 }, t).svg,
   // on his back from 4 sides
   41: (t) => panel("#2b3a78", "#7f95c8") + [0, 50, 90, 180].map((yaw, j) => AU.lukas({ x: 150 + j * 260, y: 900, k: 3.9, yaw, step: 1, bend: 0.5, rider: { lean: 0.9, side: 1, weight: 0.6 } }, t).svg).join("") + [0, 50, 90, 180].map((yaw, j) => AU.lukas({ x: 150 + j * 260, y: 1800, k: 3.9, yaw, pose: j === 2 ? "kneel" : "walk", step: 2, bend: 1, rider: { lean: 1, side: 1, arms: j === 2 ? "throat" : j === 3 ? "chest" : "neck", grip: 1, weight: 1 } }, t).svg).join(""),
   // its face: grin, whisper, blink, shriek, profile, three-quarter
@@ -252,6 +321,16 @@ const sheets = {
   // Oma: turnaround + acting poses + faces
   63: (t) => panel("#5a3a2a", "#c98a4a") + [0, 40, 90, 140, 180].map((yaw, j) => AU.oma({ x: 120 + j * 210, y: 900, k: 4.2, yaw }, t).svg).join("") + AU.oma({ x: 200, y: 1800, k: 4.2, yaw: -40, wL: (J) => [60, J.neck[1] + 260, 440], wR: (J) => [-150, J.neck[1] + 230, 400], poseL: "hold", poseR: "hold", barL: { d: 40, fill: AU.A.scarf }, barR: { d: 40, fill: AU.A.scarf }, smile: 0.4 }, t).svg + AU.oma({ x: 540, y: 1800, k: 4.2, yaw: 30, wL: (J) => [100, J.head[1] + 40, 120], poseL: "hold", barL: { d: 50, fill: "#efe6d0" }, talk: 0.6, fear: 0.5 }, t).svg + AU.oma({ x: 880, y: 1800, k: 4.2, yaw: -20, wR: (J) => [-210, J.shR[1] + 40, 520], poseR: "palm", fear: 1 }, t).svg,
   64: (t) => panel("#5a3a2a", "#c98a4a") + [{ smile: 0.8 }, { talk: 0.8, stern: 1 }, { fear: 1 }, { blink: 1 }, { talk: 0.5 }, { fear: 0.7 }].map((e, i) => cell((i % 2) * 540, Math.floor(i / 2) * 640, 540, 640, AU.oma({ x: 270 + (i % 2) * 540, y: Math.floor(i / 2) * 640 + 1600, k: 10, yaw: [0, 24, -20, 0, 90, 180 - 60][i], ...e }, t).svg)).join(""),
+  // props at true scale to each other (0.6 px/mm): the backpack front / side / hanging by its grab loop / lying in the snow,
+  // Opa's walking stick (0.9 m), Lukas's phone (screen lit, no lettering), the scarf laid out (two wraps' length, knit, fringe)
+  46: (t) => { const k = 1.15; let s = panel("#3a4f8c", "#8fa6d8");
+    s += `<g transform="translate(250,420) scale(${k})">${AU.backpack("front", {}, t)}</g><g transform="translate(800,420) scale(${k})">${AU.backpack("side", {}, t)}</g>`;
+    s += `<path d="M120,820 L400,820" stroke="#7a4c30" stroke-width="40"/><path d="M250,830 q0,40 22,40" stroke="#2a2a3a" stroke-width="9" fill="none"/><g transform="translate(250,${f(840 + 290 * k)}) scale(${k})">${AU.backpack("hang", { snow: 1, drip: 520 }, t)}</g>`;
+    s += `<ellipse cx="800" cy="1290" rx="230" ry="40" fill="#e4ecfb"/><g transform="translate(800,1240) scale(${k})">${AU.backpack("lying", {}, t)}</g>`;
+    s += `<g transform="translate(720,1790) rotate(90) scale(0.62,-0.62)">` + `<path d="M0,0 L40,-820 q6,-80 80,-74 q60,10 40,80" stroke="${AU.INK}" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M0,0 L40,-820 q6,-80 80,-74 q60,10 40,80" stroke="#8a5a32" stroke-width="20" fill="none" stroke-linecap="round"/><rect x="-14" y="-20" width="26" height="24" fill="#2a2a3a"/></g>`;
+    s += `<g transform="translate(440,1640) rotate(-12)"><rect x="-44" y="-88" width="88" height="176" rx="14" fill="#22243a" stroke="${AU.INK}" stroke-width="3"/><rect x="-36" y="-76" width="72" height="150" rx="6" fill="#cfe6ff"/><circle cx="0" cy="0" r="40" fill="#ffffff" opacity="0.35"/></g>` + ST.glow(440, 1640, 140, "cool", 0.5);
+    s += `<g transform="translate(560,1720)"><path d="M0,0 L480,-60 L490,-10 L10,50 Z" fill="${AU.A.scarf}" stroke="${AU.INK}" stroke-width="3"/>` + [80, 200, 320, 440].map((x) => `<path d="M${x},${-x * 0.125 + 2} l0,48" stroke="${AU.A.scarfB}" stroke-width="16"/>`).join("") + `<path d="M0,0 L480,-60 L490,-10 L10,50 Z" fill="none" stroke="${AU.A.scarfS}" stroke-width="40" stroke-dasharray="3 9" opacity="0.4"/>` + [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${484 + i * 0},${-56 + i * 9} l30,4" stroke="${AU.A.scarf}" stroke-width="5"/>`).join("") + `</g>`;
+    return s; },
   // the sets, each light state
   70: (t) => { const L = ST.lanePersp(t, { vp: [560, 930], flx: -1000, frx: 2120, rimLy: 470, rimRy: 420, house: 1, houseS: 0.55, lamps: [{ x: 262, y: 1150, h: 780 }, { x: 440, y: 1000, h: 250 }, { x: 503, y: 962, h: 120 }] }); return L.back + L.front + L.light + flakes(t); },
   71: (t) => { const L = ST.laneSide(t, { rim: 600, floor: 1500, lampX: 300, lampH: 1000 }); return L.back + L.front + L.light + flakes(t); },
@@ -264,9 +343,10 @@ const sheets = {
 };
 export function draw(t) {
   AU.resetIds(); ST.resetIds();
-  if (t >= 100) return svg(frame0(t - 100), 0.75, 0);
+  if (t >= 100) { ST.GRADE.g = GR[0]; return svg(frame0(t - 100), 0.75, 0); }
   const i = SOLO ?? Math.floor(t);
-  if (sheets[i]) return svg(sheets[i](1.3), 0.2);
+  if (sheets[i]) { ST.GRADE.g = 0; return svg(sheets[i](1.3), 0.2); }
   const si = Math.min(shots.length - 1, i);
+  ST.GRADE.g = sheets[i] ? 0 : GR[si] ?? 0;
   return svg(shots[si](SOLO != null ? t : 1.3), 0.75, si);
 }

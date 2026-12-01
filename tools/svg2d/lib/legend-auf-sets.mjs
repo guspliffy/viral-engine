@@ -30,8 +30,13 @@ export const glow = YO.glow;
 const lg = (id, x1, y1, x2, y2, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
 const rg = (id, cx, cy, r, stops) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</radialGradient>`;
 
+// the rim light: a 3-4 px band on the lamp-facing edge only (Fable R1 #12), #e8a050 at 70 %; cool rims #b8ccf4
+const RIMF = (id, dx, dy, col, a) => `<filter id="au-rim-${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${dx}" dy="${dy}" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/><feFlood flood-color="${col}" flood-opacity="${a}"/><feComposite in2="e1" operator="in" result="r1"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="r1"/></feMerge></filter>`;
+// the night grade: a multiply over the SET only (sky, banks, snow), set per shot; figures, lamps and halos stay at full value
+export const GRADE = { g: 0, col: "#3e4a8e" };
+export const gradeRect = () => (GRADE.g > 0 ? `<rect x="-50" y="-50" width="${W + 100}" height="${H + 100}" fill="${GRADE.col}" opacity="${f(GRADE.g)}" style="mix-blend-mode:multiply"/>` : "");
 export function defs() {
-  return YO.defs() + `<defs>${silDefs()}
+  return YO.defs() + `<defs>${silDefs()}${RIMF("lampL", 3.5, 1, "#e8a050", 0.7)}${RIMF("lampR", -3.5, 1, "#e8a050", 0.7)}${RIMF("blueL", 3.5, 1, "#b8ccf4", 0.7)}${RIMF("blueR", -3.5, 1, "#b8ccf4", 0.7)}${RIMF("moon", 3, 3, "#c8d8f8", 0.7)}<filter id="au-shag" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="au-desat" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.72"/></filter>
   <radialGradient id="au-pool"><stop offset="0" stop-color="#ffe3a8" stop-opacity="0.95"/><stop offset="0.35" stop-color="#ffc46a" stop-opacity="0.6"/><stop offset="0.7" stop-color="#f0a050" stop-opacity="0.2"/><stop offset="1" stop-color="#f0a050" stop-opacity="0"/></radialGradient>
   <radialGradient id="au-dark"><stop offset="0" stop-color="#141a44" stop-opacity="0.55"/><stop offset="1" stop-color="#141a44" stop-opacity="0"/></radialGradient>
   <radialGradient id="au-vig" cx="0.5" cy="0.5" r="0.78"><stop offset="0.55" stop-color="#101845" stop-opacity="0"/><stop offset="1" stop-color="#101845" stop-opacity="0.7"/></radialGradient>
@@ -62,6 +67,22 @@ function ribbon(pts, w0, w1) {
   return { d: `M${pp(L[0])}${crv(L)} L${pp(R[0])}${crv(R)} Z`, S, L, R };
 }
 // a beech: smooth grey bark, a lit edge, the dark "eyes" beech bark has, thin branches, snow along the top
+export function forkTree(x, y, w, h, g, seed, o = {}) {
+  const col = o.col ?? "#3a4274", hi = o.hi ?? "#56609a", iw = Math.max(1.4, w * 0.03);
+  let s = "", snow = "";
+  const limb = (p0, ang, len, w0, w1, depth, sd) => {
+    const a = ang + jit(sd, 0.12), mid = [p0[0] + Math.sin(a) * len * 0.5 + jit(sd + 1, len * 0.06), p0[1] - Math.cos(a) * len * 0.5], end = [p0[0] + Math.sin(a + jit(sd + 2, 0.1)) * len, p0[1] - Math.cos(a) * len];
+    const r = ribbon([p0, mid, end], w0, w1); s += `<path d="${r.d}" fill="${col}" ${sk(iw)}/>` + strokeP(smooth((g > 0 ? r.R : r.L).filter((_, i) => i % 2 === 0)), Math.max(1.5, w0 * 0.12), hi, `opacity="0.5"`);
+    if (depth > 0 && Math.abs(Math.sin(a)) > 0.25) { const top = (Math.sin(a) > 0 ? r.L : r.R); snow += strokeP(smooth(top.slice(2)), Math.max(2.5, w1 * 0.7 + 2), "#e6eefc", `opacity="0.92"`); }
+    if (depth < 2) { [-1, 1].forEach((k2) => limb(end, a + k2 * (0.38 + 0.15 * hash(sd + k2)) , len * (0.62 + 0.1 * hash(sd * 3 + k2)), w1, w1 * 0.55, depth + 1, sd * 7 + k2 * 3)); }
+    else for (let i = 0; i < 4; i++) { const u = 0.3 + i * 0.2, q = [lerp(p0[0], end[0], u), lerp(p0[1], end[1], u)], b2 = a + (i % 2 ? 0.7 : -0.7); s += strokeP(`M${pp(q)} l${f(Math.sin(b2) * len * 0.35)},${f(-Math.cos(b2) * len * 0.35)}`, Math.max(1.4, w1 * 0.5), col); }
+  };
+  limb([x, y], g * -0.08, h * 0.5, w, w * 0.5, 0, seed);
+  // the root flare where it stands on the rim, snow banked against its foot
+  s += `<path d="M${f(x - w * 0.9)},${f(y + 6)} Q${f(x - w * 0.45)},${f(y - w * 0.2)} ${f(x - w * 0.4)},${f(y - w * 0.6)} L${f(x + w * 0.4)},${f(y - w * 0.6)} Q${f(x + w * 0.45)},${f(y - w * 0.2)} ${f(x + w * 0.9)},${f(y + 6)} Z" fill="${col}" ${sk(iw)}/>`;
+  s += `<ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="${f(w * 1.1)}" ry="${f(w * 0.22)}" fill="#dfe8fb"/>`;
+  return s + snow;
+}
 export function beech(pts, w0, w1, o = {}) {
   const r = ribbon(pts, w0, w1), lit = o.lit ?? 1, col = o.col ?? "#565c88", seed = o.seed ?? 1;
   let s = `<path d="${r.d}" fill="${col}" ${sk(o.iw ?? 2.4)}/>`;
@@ -105,12 +126,21 @@ export function snowFloor(pts, o = {}) {
 }
 // boot prints in snow: an oval hollow, a shadowed back wall, a lit front lip, crumbs; depth 0..1 (the counter: deeper each step)
 export function bootPrint(x, y, w, depth, rot = 0, o = {}) {
-  const h = w * (o.sq ?? 0.42), d = clamp(depth);
-  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})"><ellipse cx="0" cy="0" rx="${f(w * 0.5)}" ry="${f(h)}" fill="${mix(o.col ?? "#90a2d4", "#3c4c8a", d * 0.85)}"/>` +
-    `<path d="M${f(-w * 0.5)},0 Q0,${f(-h * (1.4 + d))} ${f(w * 0.5)},0" fill="${mix("#6f82bc", "#26305e", d)}" opacity="0.85"/>` +
-    strokeP(`M${f(-w * 0.48)},${f(h * 0.2)} Q0,${f(h * (1.3 + d * 0.6))} ${f(w * 0.48)},${f(h * 0.2)}`, Math.max(2, w * 0.07), o.lip ?? "#f4f8ff") +
-    [0, 1, 2].map((i) => `<circle cx="${f(jit(i * 3 + x, w * 0.6))}" cy="${f(h * (1.1 + 0.4 * hash(i + y)))}" r="${f(w * 0.04 + 1)}" fill="#f4f8ff"/>`).join("") +
-    (d > 0.3 ? [-0.25, 0, 0.25].map((u) => strokeP(`M${f(u * w)},${f(-h * 0.2)} l0,${f(h * 0.5)}`, Math.max(1.5, w * 0.035), "#26305e", `opacity="${op(d * 0.6)}"`)).join("") : "") + `</g>`;
+  // a boot-shaped HOLLOW (2.4:1 in plan, squashed by the view): sole + heel block, the wall nearest the lamp in shadow,
+  // a pale pushed-up rim on the far side, the floor #6f80bb with 3 tread bars, crumbs beside the deep ones.
+  // w = print width on screen, depth 0..1 -> wall 10..40 px (o.wall overrides), o.sq = view squash, o.side 1|-1 = right|left boot
+  const d = clamp(depth), sq = o.sq ?? 0.5, Lp = 2.4 * w * sq, g = o.side ?? 1, wall = o.wall ?? lerp(10, 40, d) * Math.min(1.4, w / 90), id = uid("bp");
+  const sole = [[0, -0.5], [0.34, -0.47], [0.5, -0.36], [0.48, -0.12], [0.38, 0.06], [0.32, 0.14], [-0.3, 0.14], [-0.38, 0.04], [-0.46, -0.16], [-0.44, -0.38], [-0.3, -0.48]].map(([u, v]) => [u * w * (1 + 0.06 * g * v), v * Lp]);
+  const heel = [[-0.36, 0.2], [0.36, 0.2], [0.4, 0.36], [0.3, 0.5], [-0.3, 0.5], [-0.4, 0.36]].map(([u, v]) => [u * w, v * Lp]);
+  const shp = `<path d="${loop(sole)}"/><path d="${loop(heel)}"/>`;
+  let s = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})">`;
+  // the rim: snow pushed up and lit on the far side (down-right, away from the lamp)
+  s += `<g fill="#eef3ff" opacity="0.95" transform="translate(${f(wall * 0.12)},${f(wall * 0.22)}) scale(1.08)">${shp}</g>`;
+  s += `<clipPath id="${id}">${shp}</clipPath><g fill="#3a4682">${shp}</g>`;
+  s += `<g clip-path="url(#${id})"><g fill="${o.floor ?? "#6f80bb"}" transform="translate(${f(wall * 0.35)},${f(wall)})">${shp}</g>`;
+  s += [-0.36, -0.22, -0.08].map((v) => `<path d="M${f(-w * 0.34 + wall * 0.35)},${f(v * Lp + wall)} L${f(w * 0.36 + wall * 0.35)},${f(v * Lp + wall)}" stroke="#56659e" stroke-width="${f(Math.max(2, Lp * 0.04))}" stroke-linecap="round"/>`).join("") + `</g>`;
+  if (d > 0.35) s += [0, 1, 2, 3].map((i) => `<ellipse cx="${f((i % 2 ? 1 : -1) * w * (0.6 + 0.2 * hash(i + x)))}" cy="${f((hash(i * 3 + y) - 0.3) * Lp)}" rx="${f(2 + w * 0.05)}" ry="${f(1.5 + w * 0.035)}" fill="#f4f8ff"/>`).join("");
+  return s + `</g>`;
 }
 // the sunken lane's bank seen face-on (side shots): earth wall with strata, hanging roots, stones, a snow cap, beeches on the rim
 export function laneSide(t, o = {}) {
@@ -141,6 +171,7 @@ export function laneSide(t, o = {}) {
   back += [0.35, 0.62].map((u, i) => strokeP(`M-20,${f(lerp(floor, H, u))} Q540,${f(lerp(floor, H, u) - 16)} ${W + 20},${f(lerp(floor, H, u) + 8)}`, 30 + i * 16, "#8a9cd0", `opacity="0.55"`)).join("");    // two old cart ruts
   let light = "", lampSvg = null;
   if (lampX != null) { lampSvg = lamp(lampX, o.lampY ?? floor + 60, lampH, { t }); back += pool(lampX, floor + 140, 640, 230, 0.9) + pool(lampX, floor - 300, 560, 520, 0.5); }
+  back += gradeRect();
   return { back, front: lampSvg ? lampSvg.svg : "", light: (lampSvg ? lampSvg.halo : "") + light, rim, floor, lamp: lampSvg };
 }
 // the sunken lane in perspective (frame 0, the five lamps): banks converge on vp, beeches arch over, lamps along the left foot
@@ -148,7 +179,8 @@ export function lanePersp(t, o = {}) {
   const vp = o.vp ?? [540, 820], seed = o.seed ?? 5, yb = o.floorNear ?? H + 40;
   const L0 = o.l0 ?? [[-40, 480], [-40, yb]], R0 = o.r0 ?? [[W + 40, 440], [W + 40, yb]];
   const floorL = (u) => [lerp(o.flx ?? 160, vp[0] - 26, u), lerp(yb, vp[1] + 18, u)], floorR = (u) => [lerp(o.frx ?? 940, vp[0] + 26, u), lerp(yb, vp[1] + 18, u)];
-  const rimL = (u) => [lerp(-40, vp[0] - 60, u), lerp(o.rimLy ?? 560, vp[1] - 70, u)], rimR = (u) => [lerp(W + 40, vp[0] + 60, u), lerp(o.rimRy ?? 520, vp[1] - 70, u)];
+  const wob = (u, sd) => (1 - u) * (24 * Math.sin(u * 11 + sd) + 14 * Math.sin(u * 23 + sd * 2.1));
+  const rimL = (u) => [lerp(-40, vp[0] - 60, u), lerp(o.rimLy ?? 560, vp[1] - 70, u) + wob(u, 1)], rimR = (u) => [lerp(W + 40, vp[0] + 60, u), lerp(o.rimRy ?? 520, vp[1] - 70, u) + wob(u, 4)];
   let back = sky(vp[1] + 40, { c0: "#16224f", c1: "#26397a", c2: "#4c66ad" });
   // far end: the next lamps, and Oma's house with its warm window
   if (o.house) { const hx = vp[0] + 10, hy = vp[1] + 4, s = o.houseS ?? 1;
@@ -163,22 +195,24 @@ export function lanePersp(t, o = {}) {
     const pts = [...Array.from({ length: 9 }, (_, i) => rim(i / 8)), ...Array.from({ length: 9 }, (_, i) => fl(1 - i / 8))];
     s += `<path d="M${pts.map(pp).join(" L")} Z" fill="url(#${id})"/>`;
     for (let j = 1; j < 6; j++) { const pts2 = Array.from({ length: 9 }, (_, i) => { const a = rim(i / 8), b = fl(i / 8); return [lerp(a[0], b[0], j / 6) + jit(seed + i + j * 9, 6), lerp(a[1], b[1], j / 6) + jit(seed + i * 3 + j, 6)]; }); s += strokeP(smooth(pts2), 2 + (j % 2) * 2, j % 2 ? "#251f3e" : "#7a6680", `opacity="0.4"`); }
-    for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10 * 0.85, a = rim(u), b = fl(u), L = (b[1] - a[1]) * (0.35 + 0.4 * hash(seed + i * 3.3) ), sc = 1 - u * 0.85, x = a[0] + jit(seed + i, 10), sw = Math.sin(t * 0.8 + i) * 2;
-      const rb = ribbon([[x, a[1] + 6], [x + g * -10 * sc + jit(i * 7, 14 * sc), a[1] + L * 0.5], [x + jit(i * 3, 20 * sc) + sw, a[1] + L]], 22 * sc + 3, 3); s += `<path d="${rb.d}" fill="#3e3048" ${sk(1.2)}/>` + strokeP(smooth(rb.L.filter((_, j) => j % 2 === 0)), 2.4, "#9a7e88", `opacity="0.7"`); }
+    for (let i = 0; i < 4; i++) { const u = (i + 0.3) / 4 * 0.7, a = rim(u), b = fl(u), L = (b[1] - a[1]) * (0.45 + 0.3 * hash(seed + i * 3.3)), sc = 1 - u * 0.9, x = a[0] + jit(seed + i, 10), sw = Math.sin(t * 0.8 + i) * 2;
+      const rb = ribbon([[x, a[1] + 4], [x + g * 30 * sc + jit(i * 7, 20 * sc), a[1] + L * 0.4], [x + g * -20 * sc + jit(i * 3, 30 * sc) + sw, a[1] + L]], 46 * sc + 4, 3); s += `<path d="${rb.d}" fill="#3e3048" ${sk(1.4)}/>` + strokeP(smooth(rb.L.filter((_, j) => j % 2 === 0)), 3, "#9a7e88", `opacity="0.7"`);
+      const q = [lerp(a[0], b[0], 0.6), lerp(a[1], b[1], 0.6)]; s += `<ellipse cx="${f(q[0] + g * 30 * sc)}" cy="${f(q[1])}" rx="${f(26 * sc + 4)}" ry="${f(16 * sc + 3)}" fill="#6a6280" ${sk(1.2)}/><path d="M${f(q[0] + g * 30 * sc - 20 * sc)},${f(q[1] - 10 * sc)} q${f(14 * sc)},${f(-8 * sc)} ${f(30 * sc)},0" stroke="#e6eefc" stroke-width="${f(4 * sc + 1)}" fill="none"/>`; }
+    for (let i = 0; i < 6; i++) { const u = 0.05 + i * 0.13, a = rim(u), sc = 1 - u * 0.9; s += strokeP(`M${f(a[0] - 6 * sc)},${f(a[1] + 14 * sc)} l${f(-8 * sc)},${f(-24 * sc)} M${f(a[0])},${f(a[1] + 14 * sc)} l${f(2 * sc)},${f(-30 * sc)} M${f(a[0] + 6 * sc)},${f(a[1] + 14 * sc)} l${f(10 * sc)},${f(-22 * sc)}`, 2.5 * sc + 1, "#8a8a6a"); }
     const cap = Array.from({ length: 9 }, (_, i) => rim(i / 8)), cw = (i) => 40 * (1 - i / 8) + 8;
     s += `<path d="M${cap.map(([x, y], i) => pp([x, y + cw(i) * 0.5])).join(" L")} L${cap.slice().reverse().map(([x, y], i) => pp([x, y - cw(8 - i) * 0.8])).join(" L")} Z" fill="#dfe8fb" ${sk(1.6)}/>` + strokeP(`M${cap.map(([x, y], i) => pp([x, y + cw(i) * 0.6])).join(" L")}`, 10, "#3a3a6a", `opacity="0.3"`);
+    [0.12, 0.38, 0.62].forEach((u, i) => { const a = rim(u), sc = 1 - u * 0.9, dx = g * -24 * sc; s += `<path d="M${f(a[0] - 60 * sc)},${f(a[1] - 6)} Q${f(a[0] + dx)},${f(a[1] - 30 * sc)} ${f(a[0] + 60 * sc)},${f(a[1] - 4)} Q${f(a[0] + 50 * sc + dx)},${f(a[1] + 34 * sc)} ${f(a[0] + dx)},${f(a[1] + 30 * sc)} Q${f(a[0] - 40 * sc + dx)},${f(a[1] + 36 * sc)} ${f(a[0] - 60 * sc)},${f(a[1] - 6)} Z" fill="#e4ecfb" ${sk(1.4)}/>` + strokeP(`M${f(a[0] - 40 * sc + dx)},${f(a[1] + 28 * sc)} Q${f(a[0] + dx)},${f(a[1] + 36 * sc)} ${f(a[0] + 40 * sc + dx)},${f(a[1] + 26 * sc)}`, 5 * sc + 1, "#9aaad8", `opacity="0.8"`); });
     return s;
   };
   back += bank(rimL, floorL, -1) + bank(rimR, floorR, 1);
   // beeches on both rims, arching inward over the lane: the tunnel
-  const tr = o.trees ?? [[0.0, -1, 120], [0.32, -1, 70], [0.6, -1, 40], [0.0, 1, 130], [0.3, 1, 76], [0.58, 1, 44]];
   let arch = "";
-  tr.forEach(([u, g, w], i) => { const p = g < 0 ? rimL(u) : rimR(u), x = p[0] + g * -30, y = p[1] + 10, hh = y + 60, top = vp[0] + g * -(80 + 200 * (1 - u));
-    arch += beech([[x, y + 20], [x - g * 10, y - hh * 0.35], [lerp(x, top, 0.5), y - hh * 0.75], [top, -60]], w, w * 0.3, { seed: seed + i * 7, eyes: 3, lit: -g, col: "#353d6e", hi: "#5c6698", lo: "#262c58", branches: [[[lerp(x, top, 0.45), y - hh * 0.65], [lerp(x, top, 0.2), y - hh * 0.95], [lerp(x, top, 0.05) - g * 60, -40]], [[lerp(x, top, 0.75), y - hh * 0.9], [top + g * 140, y - hh * 1.0], [top + g * 260, -30]]], bw: w * 0.3 }); });
+  if (o.trees !== 0) [-1, 1].forEach((g) => [0.02, 0.24, 0.46].forEach((u, i) => { const p = g < 0 ? rimL(u) : rimR(u), sc = 1 - u * 1.4, w = (o.treeW ?? 84) * sc + 8; arch += forkTree(p[0] + g * -30 * sc, p[1] + 8, w, (p[1] + 120) * 1.3, g, 5 + i * 11 + (g > 0 ? 50 : 0)); }));
   back += arch;
   // lamps along the left foot of the lane
   let front = "", halos = "", heads = [];
   (o.lamps ?? []).forEach((L) => { const l = lamp(L.x, L.y, L.h, { t, on: L.on ?? 1 }); back += pool(L.x + L.h * 0.15, L.y + L.h * 0.08, L.h * 0.9, L.h * 0.26, L.a ?? 1); front += l.svg; halos += l.halo; heads.push(l.head); });
+  back += gradeRect();
   return { back, front, light: halos, floorL, floorR, rimL, rimR, heads };
 }
 // the church clock: a whole face, 12 ticks (no numerals), black hands 9 and 6 px wide (A1/A2)
@@ -208,7 +242,7 @@ export function churchyard(t, o = {}) {
   back += [0, 1].map((i) => strokeP(`M${f(tx - tw / 2)},${f(ry + (i ? 420 : 4) * ts)} L${f(tx + tw / 2)},${f(ry + (i ? 420 : 4) * ts)}`, 14 * ts, "#e6eefc", `opacity="0.85"`)).join("");
   // the nave behind (a dark roof with snow, a lit arched window)
   back += poly([[-40, wallY - 120], [tx - tw / 2, wallY - 120], [tx - tw / 2, 820], [140, 820]], "#433f6a", sk(2)) + poly([[140, 820], [tx - tw / 2, 820], [tx - tw / 2, 790], [160, 790]], "#e6eefc") + rect(-40, wallY - 120, tx - tw / 2 + 40, 200, "url(#au-stone)", sk(2));
-  back += `<path d="M${f(tx - tw / 2 - 150)},${wallY - 10} L${f(tx - tw / 2 - 150)},${wallY - 100} Q${f(tx - tw / 2 - 120)},${wallY - 140} ${f(tx - tw / 2 - 90)},${wallY - 100} L${f(tx - tw / 2 - 90)},${wallY - 10} Z" fill="#ffcf78" ${sk(2)}/>` + glow(tx - tw / 2 - 120, wallY - 70, 120, "warm", 0.6);
+  back += `<path d="M${f(tx - tw / 2 - 150)},${wallY - 10} L${f(tx - tw / 2 - 150)},${wallY - 100} Q${f(tx - tw / 2 - 120)},${wallY - 140} ${f(tx - tw / 2 - 90)},${wallY - 100} L${f(tx - tw / 2 - 90)},${wallY - 10} Z" fill="#8a8fa8" ${sk(2)}/>` + `<path d="M${f(tx - tw / 2 - 152)},${wallY - 96} Q${f(tx - tw / 2 - 120)},${wallY - 150} ${f(tx - tw / 2 - 88)},${wallY - 96} Q${f(tx - tw / 2 - 120)},${wallY - 112} ${f(tx - tw / 2 - 152)},${wallY - 96} Z" fill="#eef3ff" ${sk(1.4)}/>` + strokeP(`M${f(tx - tw / 2 - 136)},${wallY - 80} l0,60`, 4, "#6a6e88");
   // snowy graves and crosses behind the wall
   let crosses = "";
   (o.crosses ?? [[90, 1, "iron"], [260, 0.85, "stone"], [420, 1.05, "iron"], [560, 0.8, "stone"], [690, 0.95, "iron"]]).forEach(([x, s, kind], i) => {
@@ -226,6 +260,7 @@ export function churchyard(t, o = {}) {
   if (o.graveLight !== 0) { const gx = o.graveX ?? 330, gy = wallY - 30; back += `<path d="M${gx - 16},${gy} L${gx + 16},${gy} L${gx + 12},${gy - 38} L${gx - 12},${gy - 38} Z" fill="#c8343a" ${sk(1.6)}/><ellipse cx="${gx}" cy="${gy - 20}" rx="6" ry="9" fill="#ffd27a"/>` + glow(gx, gy - 20, 80, "warm", 0.8); }
   back += snowFloor([[-20, floor], [W + 20, floor], [W + 20, H + 20], [-20, H + 20]], { far: "#a8b8e4", near: "#cad6f4", ripples: 8 });
   let lampSvg = null; if (o.lampX != null) { lampSvg = lamp(o.lampX, o.lampY ?? floor + 120, o.lampH ?? 820, { t }); back += pool(o.lampX, floor + 200, 560, 200, 0.9); }
+  back += gradeRect();
   return { back, front: lampSvg ? lampSvg.svg : "", light: lampSvg ? lampSvg.halo : "", wallY, floor, clock: { x: tx, y: cy, r: cr } };
 }
 // the clock close (shot 14): the face big, stone around it, snow on the ledge, the bell in the louvre above
@@ -262,6 +297,7 @@ export function crossroads(t, o = {}) {
   post += [[-1, py - ph + 70, 300], [1, py - ph + 170, 260]].map(([g, y, w]) => `<path d="M${px},${y} L${f(px + g * w)},${y} L${f(px + g * (w + 50))},${y + 40} L${f(px + g * w)},${y + 80} L${px},${y + 80} Z" fill="#e8dcbc" ${sk(2.4)}/>` + strokeP(`M${f(px + g * 30)},${y + 26} L${f(px + g * (w - 20))},${y + 26}`, 4, "#b8a888") + strokeP(`M${px},${y - 4} L${f(px + g * w)},${y - 4} L${f(px + g * (w + 46))},${y + 36}`, 10, "#f2f6ff")).join("");
   post += `<ellipse cx="${px}" cy="${py + 6}" rx="70" ry="16" fill="#3a4478" opacity="0.4"/>`;
   let lampSvg = null; if (o.lampX != null) { lampSvg = lamp(o.lampX, o.lampY ?? hor + 600, o.lampH ?? 900, { t }); back += pool(o.lampX, (o.lampY ?? hor + 600) + 60, 600, 220, 1); }
+  back += gradeRect();
   return { back, post, front: lampSvg ? lampSvg.svg : "", light: lampSvg ? lampSvg.halo : "", hor, postAt: { x: px, y: py } };
 }
 // the little stone bridge (side view): an arch over the black brook, a parapet with a snow cap, a lamp at its end
@@ -284,6 +320,7 @@ export function bridgeSide(t, o = {}) {
   const parapet = rect(-20, py, W + 40, deck - py, "url(#au-stone)", sk(2.4)) + rect(-20, py, W + 40, 18, "#2a2a50", `opacity="0.4"`) + `<path d="M-20,${py + 10} Q${W / 2},${py + 18} ${W + 20},${py + 8} L${W + 20},${py - 26} Q${W / 2},${py - 40} -20,${py - 24} Z" fill="#e4ecfb" ${sk(2)}/>` + [120, 470, 820].map((x) => `<path d="M${x},${py - 30} q14,-10 28,0" stroke="#ffffff" stroke-width="5" fill="none" opacity="0.8"/>`).join("");
   back += br;
   let lampSvg = null; if (o.lampX != null) { lampSvg = lamp(o.lampX, deck, o.lampH ?? 880, { t }); back += pool(o.lampX, deck - 60, 520, 200, 0.9); }
+  back += gradeRect();
   return { back, parapet, front: lampSvg ? lampSvg.svg : "", light: lampSvg ? lampSvg.halo : "", deck, paraY: py };
 }
 // the water mirror (shot 17, from above): a black-teal brook; the reflection is drawn by the shot inside reflect()
@@ -320,7 +357,7 @@ export function houseFront(t, o = {}) {
   if (door > 0) { back += rect(dx - dw / 2, dtop, dw, dh, "#ffcf86") + rect(dx - dw / 2, dtop + dh * 0.55, dw, dh * 0.45, "#c88a54") + rect(dx - dw / 2, dtop, dw, dh, "url(#au-boards)", `opacity="0.0"`) + glow(dx, dtop + dh * 0.45, 420, "warm", 0.9);
     back += strokeP(`M${dx - dw / 2 + 60},${dtop + 60} L${dx - dw / 2 + 60},${dtop + dh * 0.6}`, 6, "#8a5a32") + `<path d="M${dx - dw / 2 + 40},${dtop + dh * 0.62} Q${dx - dw / 2 + 60},${dtop + dh * 0.5} ${dx - dw / 2 + 80},${dtop + dh * 0.62} Z" fill="#c8343a"/>`;   // a coat on a hook inside
     if (o.stick !== 0) back += strokeP(`M${dx + dw / 2 - 40},${dtop + dh - 6} L${dx + dw / 2 - 70},${dtop + dh * 0.45}`, 12 + 4, INK) + strokeP(`M${dx + dw / 2 - 40},${dtop + dh - 6} L${dx + dw / 2 - 70},${dtop + dh * 0.45}`, 12, "#8a5a32") + strokeP(`M${dx + dw / 2 - 70},${dtop + dh * 0.45} q-10,-30 20,-34 q24,0 22,20`, 12 + 4, INK) + strokeP(`M${dx + dw / 2 - 70},${dtop + dh * 0.45} q-10,-30 20,-34 q24,0 22,20`, 12, "#8a5a32");   // Opa's walking stick, crook handle
-    const lw = dw * (1 - door * 0.82); back += poly([[dx - dw / 2, dtop], [dx - dw / 2 + lw, dtop + 20 * door], [dx - dw / 2 + lw, dtop + dh - 20 * door], [dx - dw / 2, dtop + dh]], A.door ?? "#3f7466", sk(2));
+    const lw = dw * (1 - door * 0.82); back += (o.leafRight ? `<g transform="translate(${2 * dx},0) scale(-1,1)">` : "<g>") + poly([[dx - dw / 2, dtop], [dx - dw / 2 + lw, dtop + 20 * door], [dx - dw / 2 + lw, dtop + dh - 20 * door], [dx - dw / 2, dtop + dh]], A.door ?? "#3f7466", sk(2)) + "</g>";
   } else { back += rect(dx - dw / 2, dtop, dw, dh, "#3f7466", sk(2)) + [[30, 40], [30, dh * 0.52]].map(([px, py]) => rect(dx - dw / 2 + px, dtop + py, dw - 60, dh * 0.4, "#356458", sk(1.6))).join("") + `<circle cx="${dx + dw / 2 - 40}" cy="${dtop + dh * 0.52}" r="12" fill="#d8b050" ${sk(1.4)}/>`; }
   back += rect(dx - dw / 2 - 50, gy - 40, dw + 100, 40, "#8a8aa6", sk(2)) + `<path d="M${dx - dw / 2 - 50},${gy - 40} Q${dx},${gy - 56} ${dx + dw / 2 + 50},${gy - 40} Z" fill="#e6eefc"/>`;
   // wall lamp by the door
@@ -342,15 +379,21 @@ export function hall(t, o = {}) {
   const sx = o.stairX ?? 640, steps = 9;
   let st = "";
   for (let i = steps - 1; i >= 0; i--) { const x0 = sx + i * 44, y0 = fy - i * 96, w = W - x0 + 40, dk = clamp(i / (steps - 1));
-    st += rect(x0, y0 - 96, w, 96, mix("#9a6a44", "#1e2650", dk * 0.95), sk(1.6)) + rect(x0, y0 - 96, w, 18, mix("#c08a5a", "#2a3466", dk * 0.95), sk(1.4)) + rect(x0 + 40, y0 - 96, w, 96, mix("#7a4c30", "#18204a", dk), `opacity="0.0"`); }
-  back += rect(sx - 10, 0, W - sx + 20, fy - steps * 96 + 96, "#141c46") + st;
-  back += `<path d="M${sx},${fy} L${sx + 9 * 44},${fy - 9 * 96}" stroke="#4a2c1c" stroke-width="22"/><path d="M${sx},${fy - 130} L${sx + 9 * 44},${fy - 9 * 96 - 130}" stroke="#6a4028" stroke-width="18" ${sk(2)}/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => strokeP(`M${sx + 20 + i * 44},${fy - 40 - i * 96} L${sx + 20 + i * 44},${fy - 150 - i * 96}`, 8, mix("#6a4028", "#1e2650", i / 8))).join("") + rect(sx - 20, fy - 200, 40, 200, "#6a4028", sk(2)) + `<circle cx="${sx}" cy="${fy - 212}" r="24" fill="#8a5a3a" ${sk(2)}/>`;
+    const dk2 = clamp((i - 3) / 5);
+    st += rect(x0, y0 - 96, w, 96, mix("#9a6a44", "#1c1626", dk2 * 0.95), sk(1.6)) + rect(x0, y0 - 96, w, 18, mix("#c08a5a", "#4a3038", dk2 * 0.95), sk(1.4)) + rect(x0 + 40, y0 - 96, w, 96, mix("#7a4c30", "#18204a", dk), `opacity="0.0"`); }
+  // the stairwell is a real opening: the upstairs dark falls off warm (#4a3038 -> #1c1626), a ceiling edge, a wall return
+  { const gid = uid("sw"), top = fy - steps * 96 + 96; back += `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4a3038"/><stop offset="1" stop-color="#1c1626"/></linearGradient></defs>` + rect(sx - 10, 0, W - sx + 20, top, `url(#${gid})`) + rect(sx - 10, top - 160, W - sx + 20, 30, "#2e2024", `opacity="0.7"`) + poly([[sx - 10, 0], [sx + 34, 0], [sx + 34, fy - 200], [sx - 10, fy - 140]], "#c89a6a", sk(1.6)) + poly([[sx - 10, 0], [W + 10, 0], [W + 10, 60], [sx + 34, 90]], "#b08458", sk(1.6)); }
+  back += st;
+  back += `<path d="M${sx},${fy} L${sx + 9 * 44},${fy - 9 * 96}" stroke="#4a2c1c" stroke-width="22"/><path d="M${sx},${fy - 130} L${sx + 9 * 44},${fy - 9 * 96 - 130}" stroke="#6a4028" stroke-width="18" ${sk(2)}/><path d="M${sx + 9 * 44},${fy - 9 * 96 - 130} L${sx + 12 * 44},${fy - 12 * 96 - 130}" stroke="#3a2620" stroke-width="16"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => strokeP(`M${sx + 20 + i * 44},${fy - 40 - i * 96} L${sx + 20 + i * 44},${fy - 150 - i * 96}`, 8, mix("#6a4028", "#1e2650", i / 8))).join("") + rect(sx - 20, fy - 200, 40, 200, "#6a4028", sk(2)) + `<circle cx="${sx}" cy="${fy - 212}" r="24" fill="#8a5a3a" ${sk(2)}/>`;
   back += `<rect x="${sx}" y="0" width="${W - sx}" height="${fy - 400}" fill="url(#au-dark)" opacity="0.0"/>`;
   // the coat hooks (left): a board with five iron hooks; Opa's hat and grey coat; Oma's shawl
   const hx = o.hookX ?? 110, hy = o.hookY ?? 560;
   back += rect(hx - 20, hy - 30, 520, 56, "#7a4c30", sk(2)) + [0, 1, 2, 3, 4].map((i) => `<path d="M${hx + 30 + i * 110},${hy} q0,40 22,40" stroke="#2a2a3a" stroke-width="9" fill="none" stroke-linecap="round"/>`).join("");
-  back += `<path d="M${hx + 30},${hy + 10} Q${hx - 30},${hy + 140} ${hx - 10},${hy + 470} L${hx + 120},${hy + 480} Q${hx + 100},${hy + 140} ${hx + 50},${hy + 10} Z" fill="#5e6274" ${sk(2)}/>` + strokeP(`M${hx + 40},${hy + 60} L${hx + 50},${hy + 440}`, 4, "#4a4e60");   // Opa's grey loden coat (kept)
-  back += `<ellipse cx="${hx + 40}" cy="${hy - 2}" rx="70" ry="16" fill="#4a4436" ${sk(2)}/><path d="M${hx},${hy - 4} Q${hx + 10},${hy - 60} ${hx + 40},${hy - 62} Q${hx + 70},${hy - 60} ${hx + 80},${hy - 4} Z" fill="#5a5444" ${sk(2)}/><rect x="${hx + 2}" y="${hy - 22}" width="76" height="12" fill="#2e2a24"/>`;   // Opa's hat
+  // Opa's grey loden coat (kept): 300 px wide, rounded shoulders hanging from its loop, collar, sleeves, buttons
+  { const cx = hx + 40, cy = hy + 34; back += `<path d="M${cx},${cy} Q${cx - 90},${cy + 6} ${cx - 140},${cy + 70} Q${cx - 156},${cy + 260} ${cx - 150},${cy + 470} L${cx + 150},${cy + 470} Q${cx + 156},${cy + 260} ${cx + 140},${cy + 70} Q${cx + 90},${cy + 6} ${cx},${cy} Z" fill="#5e6274" ${sk(2)}/>` +
+    `<path d="M${cx - 50},${cy + 14} L${cx},${cy + 120} L${cx + 50},${cy + 14}" fill="#4a4e60" ${sk(1.6)}/>` + strokeP(`M${cx - 120},${cy + 90} Q${cx - 110},${cy + 260} ${cx - 116},${cy + 420} M${cx + 120},${cy + 90} Q${cx + 110},${cy + 260} ${cx + 116},${cy + 420}`, 4, "#4a4e60") + [0, 1, 2].map((i) => `<circle cx="${cx + 8}" cy="${cy + 160 + i * 90}" r="9" fill="#3a3a44"/>`).join(""); }
+  // Opa's hat on the NEXT peg, tipped on its hook
+  { const tx = hx + 140, ty = hy + 44; back += `<g transform="rotate(-8,${tx},${ty})"><ellipse cx="${tx}" cy="${ty}" rx="72" ry="16" fill="#4a4436" ${sk(2)}/><path d="M${tx - 40},${ty - 4} Q${tx - 30},${ty - 62} ${tx},${ty - 64} Q${tx + 30},${ty - 62} ${tx + 40},${ty - 4} Z" fill="#5a5444" ${sk(2)}/><rect x="${tx - 38}" y="${ty - 22}" width="76" height="12" fill="#2e2a24"/></g>`; }
   back += `<path d="M${hx + 360},${hy + 12} Q${hx + 330},${hy + 120} ${hx + 350},${hy + 260} L${hx + 400},${hy + 250} Q${hx + 390},${hy + 120} ${hx + 380},${hy + 12} Z" fill="#c8a04a" ${sk(2)}/>` + [0, 1, 2, 3].map((i) => strokeP(`M${hx + 352 + i * 12},${hy + 260} l0,24`, 4, "#a8803a")).join("");   // Oma's shawl
   // the umbrella stand with Opa's walking stick, the boot tray with Oma's boots
   const ux = hx + 40, uy = fy + 120;
