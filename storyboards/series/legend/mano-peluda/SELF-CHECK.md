@@ -1,13 +1,13 @@
-# La Mano Peluda: design self-check v2 (Opus, 1 Dec 2026)
+# La Mano Peluda: design self-check v3 (Opus, 1 Dec 2026)
 
-v2 answers Fable R1 (`FABLE-R1.md`, FIX 13); each item and how it was fixed is in `FABLE-R1-FIXES.md`. The v1 sheets stay next to the v2 sheets.
+v3 answers Fable R2 (`FABLE-R2.md`, FIX 9); each item and its fix is in `FABLE-R2-FIXES.md`. v2 answered Fable R1 (`FABLE-R1-FIXES.md`). The v1 and v2 sheets stay next to the v3 sheets.
 
 Sheets in the producer's project files, `videos/folklore-legend/mano-peluda/design/`:
-- `design-sheet-v2.jpg`: cells 0-28 (cell 22, the small-pose grid, is replaced by cells 29-37).
-- `frame0-v2.jpg`, `heldmoment-v2.jpg`: full size, 1080x1920.
-- `frame0-strip-v2.jpg`: 12 fps over 0-2.5 s.
-- `hand-poses-v2.jpg`: one pose per cell (29-37) plus the poses in use. `people-v2.jpg` adds Valeria's body poses (cell 28). `sets-v2.jpg`.
-- The v1 files are unchanged.
+- `design-sheet-v3.jpg`: cells 0-28 (cell 22, the small-pose grid, is replaced by cells 29-37).
+- `frame0-v3.jpg`, `heldmoment-v3.jpg`: full size, 1080x1920.
+- `frame0-strip-v3.jpg`: 12 fps over 0-2.5 s.
+- `hand-poses-v3.jpg`: one pose per cell (29-37) plus the poses in use. `people-v3.jpg` adds Valeria's body poses (cell 28). `sets-v3.jpg`.
+- The v1 and v2 files are unchanged.
 
 Source:
 - `tools/svg2d/lib/legend-mano.mjs`: the library. Its header documents the API, the frame order, the cameras and the light states.
@@ -64,7 +64,7 @@ Checklist from `docs/rules/design-brief.md` (2595116).
   - No knuckle lines or creases. The detail is in 12-16 curved locks of 3-5 strands and in the stained bandage.
   - The fingers are separate because the hand walks on them; they are thick (4 cm), never thin.
 - YES: the detail is in what the hand does. Nine poses, each with ground contact or a contact target:
-  - walk (5-leg gait), drum, rise, climb (gripping the bed leg), reach (fingertip on the sock top);
+  - creep (v3 floor walk: a low, flat plate on its fingertips), drum, rise, climb (v3: from behind, fingers up the bed leg), reach (v3: a pointing index on the sock);
   - feel, retreat, sense, rest.
 
 ## Characters act
@@ -74,7 +74,7 @@ Checklist from `docs/rules/design-brief.md` (2595116).
   - Hand: walk phase, drum phase, reach, curl per finger, bristle, a swaying loose bandage end, a cast shadow.
   - The blanket: tuck, breath, the lump, finger ridges, crawl.
 - YES: frame 0 moves within 0.3 s and keeps moving. The strip shows:
-  - the hand travelling toward the foot (about 14 cm over 2.5 s) on its 5-leg gait;
+  - v3: the hand creeping toward the sock, 167 px on screen over 1.8 s, then slowing;
   - the toes twitching from 0.3 s;
   - the fringe swaying.
 - YES: heads and necks stay attached (`attachedNeck`; cells 18-20, front / 3/4 / side / back).
@@ -86,50 +86,57 @@ Checklist from `docs/rules/design-brief.md` (2595116).
 - YES: no lettering in any frame (no `<text>` in the lib or the scene). Labels are only under the cells, drawn by the sheet builder.
 - YES: deterministic. Seeded `jit` / hash only, no Math.random, no clock; `draw(t)` returns identical SVG on repeat calls.
 - YES: frame 0 is a strong, weird image that asks a question.
-  - v2: from under Tomi's bed. His striped sock hangs near, top left, and a big hairy hand crosses the moon stripe toward us on its fingertips.
-  - The hand's five digits are fanned with blunt black nails, and the candle catches the fingers.
+  - v3: camera 0.40 m off the floor. Tomi's striped sock (heel, bent ankle) hangs top left. A big hairy hand, 598 px tall, is a dark plate on the pale moon stripe, creeping on its fingertips toward the sock.
+  - The fingers touch at the root and spread at the blunt black nails. A contact shadow sits under each tip, and the candle catches the fingers' edges.
 
-## Three details out of love, per sheet (v2)
+## Three details out of love, per sheet (v3)
 
-**design-sheet-v2**
+**design-sheet-v3**
 1. Valeria's eyes peek over the sarape hem at the foot-end lump (cell 3), and the Saltillo diamond swells over the cat.
 2. In the flip (cell 12), she braces one hand on the nightstand by the votive while the other closes on a fold of the dino fleece over the sock.
 3. The lucha mask hangs on a nail above Tomi's headboard in every light state.
 
-**frame0-v2**
-1. Tomi's other sock lies lost on the tiles near the camera; one foot hangs in its pair above.
-2. The plastic sauropod stands by Valeria's slippers, paired neatly at her bed: she keeps the rules.
-3. Five blunt black nail caps lead the hand, and the candle picks out the near side of each finger.
+**frame0-v3**
+1. Tomi's other sock lies lost on the tiles, darker in the shadow; one foot hangs in its pair above.
+2. The plastic sauropod stands guard by the lost sock, and a broken crayon lies in the moon stripe.
+3. Five blunt black nail caps lead the hand, each with its own small contact shadow, and the candle picks out the fingers' edges.
 
-**heldmoment-v2**
+**heldmoment-v3**
 1. The hem rises over her two shoulders and dips round her neck.
 2. The weave's stripes bend in crisp steps over five knuckle ridges, lit amber on the candle side.
 3. The red ribbon on her braid lies on the pillow, behind her ear.
 
-**frame0-strip-v2**
-1. The hand comes on toward the camera for the whole 2.5 s, its fingers stepping in a fixed gait.
+**frame0-strip-v3**
+1. The hand creeps toward the sock for 1.8 s, then slows. Its fingers step in a low, fixed gait.
 2. The toes twitch in the hanging sock from 0.3 s.
-3. The hand's shadow runs ahead of it across the tiles.
+3. The hand's cast shadow starts at its planted fingertips and moves with it across the tiles.
 
-**hand-poses-v2**
-1. One pose per cell, at sheet size: walk, drum, rise, climb, reach, feel, retreat, sense, rest.
-2. The bandage is stained linen tied with a dark cord, its loose end trailing.
-3. In "sense" (cell 11) the index lifts toward Valeria's bed.
+**hand-poses-v3**
+1. One pose per cell, at sheet size: creep, drum, rise, climb (from behind), point, feel, retreat, sense, rest.
+2. The bandage is stained linen tied with a dark cord; its loose end hangs below the wrist in the climb.
+3. In "sense" (cell 11) the index lifts toward the camera on Valeria's mattress, the other fingers still flat on the tile.
 
-**people-v2**
+**people-v3**
 1. Tomi has a six-year-old's big head, one bare foot and one sock; his elbow is folded on the pillow.
 2. Valeria's six heads: fear, held breath, relief, listening, whisper, asleep.
 3. The cat's bent ear tip is the same in the turnaround, the dive and the hallway.
 
-**sets-v2**
+**sets-v3**
 1. The hallway door has two raised panels, an iron latch, the dark gap and old scratch marks at cat height.
 2. The moon prints the window bars on the tiles between the beds.
 3. The papel picado still hangs in the corner from a fiesta.
 
-## Unsure / for the reviewer (v2)
-- Frame 0: the hand centre is at about y 1000, not 800-950, because the near-floor cap and that centre cannot both hold at this camera height (see `FABLE-R1-FIXES.md` #2).
+## v3 (Fable R2): staging the hand
+- Every floor shot (0, 1, 5, 11) shows the hand as the cell-29 silhouette: the back of the hand as one plate, seen from 30-40° above. It never appears in a low side or front view, which turned the fingers into legs.
+- The climb is seen from behind (fingers up the post, the wrist hanging). The reach is a pointing hand from back-3/4.
+- The held moment's chest is one smooth mound (no seam). The blanket shading on the dino fleece is capped at 25 %.
+- Checked on the sheets at phone size: hand-poses-v3, design-sheet-v3, frame0-v3, frame0-strip-v3, heldmoment-v3.
+
+## Unsure / for the reviewer (v3)
+- Frame 0: the hand is ~0.62 m from the lens (Fable: 0.5 m). Closer, the hand grows past the frame or covers the sock. It moves 167 px across the screen toward the sock over 1.8 s; the on-screen gap closes about 100 px.
+- Frame 0: the hanging sock is a flipped foot above-left of the hand, not straight ahead, so the hand and the sock both fit in one frame.
+- Cell 15: the scratching paw is behind the head line (about 10 cm above the shoulder), so the cat's head sits a little forward in this pose.
 - Cell 3: the face is about 20 % of the frame width, so the cat lump stays in frame.
-- The dino fleece (cells 8, 13) shades in soft patches where the body turns from the candle. It is crisp but blotchier than the Saltillo.
 - The wide frame (23-26) does not show the door itself, only its light.
 - The lean and lie-back body poses (cell 28) are the standing rig rotated.
 - Fingers stay thicker than Fable's 0.24 W (about 0.35 W), because thin fingers read as spider legs.

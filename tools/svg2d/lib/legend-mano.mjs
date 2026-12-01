@@ -89,7 +89,7 @@ const glow = (x, y, radii, col, alphas, seed, sq = 1) => radii.map((r, j) => fla
 const LWk = (k) => n(Math.min(3.2, Math.max(0.8, k * 0.011)));
 const opa = (v) => Math.round(clamp(v) * 1000) / 1000;
 // convex hull (monotone chain) of [x, y]
-function hull(pts) {
+export function hull(pts) {
   const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lo = [], up = [];
   for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
@@ -183,6 +183,13 @@ export const HAND_POSES = {
   reach:   { body: { pitch: -8, roll: 0, yaw: 0, lift: 0 }, f: [[8, -14, 10, 8], [7, 16, 46, 16], [-10, 18, 44, 16], [-28, 22, 40, 14], [84, 10, 52, 22]], ground: "tips" },
   feel:    { body: { pitch: 0, roll: 0, yaw: 0, lift: 0 }, f: [[20, 4, 4, 2], [6, 4, 4, 2], [-8, 4, 4, 2], [-24, 6, 4, 2], [60, 6, 4, 2]], ground: "palm" },
   retreat: { body: { pitch: -6, roll: 0, yaw: 0, lift: 0 }, f: [[8, 10, 4, -6], [2, 10, 4, -6], [-5, 10, 4, -6], [-12, 12, 4, -6], [50, 14, 8, 0]], ground: "tips" },
+  // v3 (Fable R2 #1): the floor creep: the back of the hand one broad low plate, palm 3-4 cm off the tile, the four fingers side by
+  // side and touching at the root, bent 35 degrees or less to the floor; the thumb out at the side. Every floor shot uses it.
+  creep:   { body: { pitch: 5, roll: 0, yaw: 0, lift: 0 }, f: [[2, 16, 12, 8], [0.5, 15, 12, 8], [-1, 16, 12, 8], [-3, 18, 12, 8], [48, 2, 14, 12]], ground: "tips" },
+  // v3 (Fable R2 #3): climbing the post seen from behind: the back of the hand to us, fingers UP the post, tips hooked round its sides
+  climbB:  { body: { pitch: 86, roll: 0, yaw: 0, lift: 0 }, f: [[20, 6, 46, 52], [5, -2, 16, 22], [-5, -2, 16, 22], [-20, 6, 46, 52], [62, 8, 16, 10]], ground: "none" },
+  // v3 (Fable R2 #4): pointing: the index straight out, the other three curled into one lobe, the thumb folded over them
+  point:   { body: { pitch: 8, roll: 0, yaw: 0, lift: 2 }, f: [[2, -4, 4, 2], [-1, 74, 94, 62], [-3, 76, 94, 62], [-5, 78, 92, 60], [-42, 10, 34, 24]], ground: "palm" },
   sense:   { body: { pitch: 16, roll: 0, yaw: 0, lift: 0 }, f: [[24, -8, 28, 18], [8, -14, 24, 16], [-8, -6, 30, 20], [-26, 4, 36, 22], [82, 2, 36, 20]], ground: "tips" },   // stops, the front lifts, the fingers turn to her
 };
 const GAIT = [0.0, 0.42, 0.81, 0.23, 0.62];   // the 5-leg gait: index, middle, ring, pinky, thumb (seeded once, kept fixed)
@@ -209,6 +216,8 @@ const blendPose = (A, B, u) => ({ body: Object.fromEntries(Object.keys(A.body).m
 export function hand(x, y, k0, st = {}) {
   if (st.world) { const p = st.world.P(st.world.X, st.world.Y ?? 0, st.world.Z); x = p.x; y = p.y; k0 = p.s / 100; }
   const k = k0 * (st.scale ?? 1), t = st.t ?? 0, dir = (st.dir ?? 1) < 0 ? -1 : 1, bris = clamp(st.bristle ?? 0), rimA = clamp(st.rim ?? 0);
+  // v3 (Fable R2 #1): flat fur for the floor creep: locks lie along the surface (30 degrees or less off it), no bristle
+  const flatF = st.flat ?? (st.pose === "creep" || st.pose === "point");
   const amb = st.amb ?? mix(M.amb, "#ffffff", 0.5);
   const col = Object.fromEntries(Object.entries(HC).map(([kk, v]) => [kk, mul(v, amb)]));
   const rimCol = st.rimCol ?? M.rim, rd = Array.isArray(st.rimSide) ? st.rimSide : [st.rimSide ?? 1, -0.6], rl = Math.hypot(rd[0], rd[1]) || 1, rimDir = [rd[0] / rl, rd[1] / rl];
@@ -217,18 +226,19 @@ export function hand(x, y, k0, st = {}) {
   const ang = Pz.f.map((r) => r.slice());
   const curl = st.curl ?? [0, 0, 0, 0, 0];
   if ((st.pose ?? "rest") === "walk" || st.walk != null) {
-    const ph = st.walk ?? 0, wa = st.pose === "walk" ? clamp(st.amt ?? 1) : 0.0;
+    const ph = st.walk ?? 0, wa = st.pose === "walk" ? clamp(st.amt ?? 1) : st.pose === "creep" ? 0.4 * clamp(st.amt ?? 1) : 0.0;
     ang[4][1] += wa * 6 * Math.sin(ph * Math.PI * 2);   // the thumb rides forward and up, swaying (it is not a leg)
     for (let i = 0; i < 4; i++) {
       const u = fract(ph + GAIT[i]), sw = 0.3;
       if (u < sw) { const v = u / sw; ang[i][1] += wa * lerp(26, -14, smooth(v)) - wa * 34 * bump(v); ang[i][2] += -wa * 16 * bump(v); }
       else { const v = (u - sw) / (1 - sw); ang[i][1] += wa * lerp(-14, 26, v); }
-      ang[i][0] += wa * 3 * Math.sin((ph + GAIT[i]) * Math.PI * 2);
+      ang[i][0] += (st.pose === "creep" ? 0 : wa) * 3 * Math.sin((ph + GAIT[i]) * Math.PI * 2);
     }
   }
   if (st.drum != null) for (let i = 0; i < 4; i++) { const u = fract(st.drum + DRUMO[i]), v = bump(u / 0.34); ang[i][1] -= 30 * v; ang[i][2] -= 8 * v; }
   if (st.reach != null) { const r = clamp(st.reach); ang[0][1] = lerp(ang[0][1], -24, r); ang[0][2] = lerp(ang[0][2], 2, r); ang[0][3] = lerp(ang[0][3], 4, r); ang[0][0] = lerp(ang[0][0], 2, r); }
   for (let i = 0; i < 5; i++) { const c = clamp(curl[i] ?? 0); ang[i][1] += c * 45; ang[i][2] += c * 62; ang[i][3] += c * 46; ang[i][0] += (st.spread ?? 0) * (i - 1.5) / 2 * (i === 4 ? -1 : 1); }
+  if (st.lifts) st.lifts.forEach((v, i) => { ang[i][1] -= 42 * v; ang[i][2] -= 10 * v; });
   const press = clamp(st.press ?? 0);
   // ---- forward kinematics (hand frame)
   const fk = (F, a) => {
@@ -252,7 +262,7 @@ export function hand(x, y, k0, st = {}) {
   // ground: shift the stage so the lowest contact sits on Y = 0
   const contacts = [];
   const g = Pz.ground;
-  if (g === "tips" || g === "palm") fingers.forEach((f, i) => { const sw = (st.pose === "walk") ? fract((st.walk ?? 0) + GAIT[i]) < 0.3 : false, lifted = (st.drum != null && i < 4 && bump(fract(st.drum + DRUMO[i]) / 0.34) > 0.2) || (st.reach > 0.3 && i === 0); if (!sw && !lifted) contacts.push(toStage(f.ps[3])); });
+  if (g === "tips" || g === "palm") fingers.forEach((f, i) => { const sw = (st.pose === "walk" || st.pose === "creep") ? fract((st.walk ?? 0) + GAIT[i]) < 0.3 : false, lifted = (st.drum != null && i < 4 && bump(fract(st.drum + DRUMO[i]) / 0.34) > 0.2) || (st.reach > 0.3 && i === 0); if (!sw && !lifted) contacts.push(toStage(f.ps[3])); });
   if (g === "palm") PALM.forEach(([px, py]) => contacts.push(toStage([px, py, -1.7])));
   if (g === "wrist") [[-4.5, 0, -4], [-4.5, 0, 4], [-4.5, 4, 0], [-4.5, -4, 0]].forEach((v) => contacts.push(toStage(v)));
   let lift = (bd.lift ?? 0) + (st.lift ?? 0) - press * 0.8;
@@ -321,8 +331,8 @@ export function hand(x, y, k0, st = {}) {
     const keptE = [];
     edgeL.sort((A2, B2) => A2.e.d - B2.e.d).forEach((L1) => { if (keptE.length < 16 && keptE.every((L2) => Math.hypot(L1.q.x - L2.q.x, L1.q.y - L2.q.y) > 1.5 * k)) keptE.push(L1); });
     const tufts = keptE.map((L1) => {
-      const [nx, ny] = L1.e.nrm, dx0 = nx * 0.6 + fwx * 0.55, dy0 = ny * 0.6 + fwy * 0.55, dl = Math.hypot(dx0, dy0) || 1, dx = dx0 / dl, dy = dy0 / dl;
-      const L = (1.5 + 0.8 * hash(L1.seed)) * k * (1 + 0.6 * bris) * (L1.x > 12.5 ? 0.75 : 1) + L1.e.d, w = (1.2 + 0.5 * hash(L1.seed + 2)) * k;
+      const [nx, ny] = L1.e.nrm, fN = flatF ? 0.22 : 0.6, fF = flatF ? 0.9 : 0.55, dx0 = nx * fN + fwx * fF, dy0 = ny * fN + fwy * fF, dl = Math.hypot(dx0, dy0) || 1, dx = dx0 / dl, dy = dy0 / dl;
+      const L = (1.5 + 0.8 * hash(L1.seed)) * k * (1 + 0.6 * bris) * (flatF ? 0.8 : 1) * (L1.x > 12.5 ? 0.75 : 1) + L1.e.d, w = (1.2 + 0.5 * hash(L1.seed + 2)) * k;
       const d = lockD(L1.q.x + nx * (L1.e.d - 0.45 * k), L1.q.y + ny * (L1.e.d - 0.45 * k), dx, dy, L - L1.e.d, w, L1.seed);
       return { d, lit: rimOf(nx, ny), c: hash(L1.seed + 5) > 0.5 ? col.fur : col.furM, b: [L1.q.x, L1.q.y], tip: [L1.q.x + dx * L, L1.q.y + dy * L] };
     });
@@ -341,7 +351,7 @@ export function hand(x, y, k0, st = {}) {
     // the back: a soft sheen where the key light sits, then overlapping locks laid from the wrist toward the knuckles
     if (faceBack > 0.02) {
       const sh = SV([6.5, 0.6, 2.4]);
-      s += ell(sh.x, sh.y - 0.6 * k, 5.4 * k, 3.4 * k * Math.max(0.35, faceBack), col.furM, `opacity="${opa(0.7 * faceBack * (st.key ?? 1))}" filter="url(#mBlur8)"`);
+      for (const m of [1, 0.78, 0.56, 0.34]) s += ell(sh.x, sh.y - 0.6 * k, 5.4 * k * m, 3.4 * k * m * Math.max(0.35, faceBack), col.furM, `opacity="${opa(0.19 * faceBack * (st.key ?? 1))}" filter="url(#mBlur8)"`);   // v3: a stepped soft sheen (no hard-edged patch at close range)
       for (const hx of [1.2, 3.6, 6.0, 8.4, 10.8]) for (let r = 0; r < 4; r++) {
         const hy = (r - 1.5) * 2.6 + (hx % 2.4 > 1.2 ? 0.6 : -0.6), hz = 2.3 - 0.03 * hy * hy, seed = hx * 7.7 + r * 3.3;
         const a = SV([hx, hy, hz]), b = SV([hx + 2.4, hy * 1.08, hz + 0.35 + 0.8 * bris]), dx0 = b.x - a.x, dy0 = b.y - a.y, dl = Math.hypot(dx0, dy0);
@@ -383,7 +393,7 @@ export function hand(x, y, k0, st = {}) {
         const seed = i * 97 + j * 7 + (sd > 0 ? 0 : 3);
         if (hash(seed + 0.5) < (sd === side ? 0.6 : 0.9)) continue;
         const w = ws[j] / 2, len = (0.35 + 0.3 * hash(seed)) * k * (1 + 0.6 * bris) * (j > NS - 7 ? 0 : 1) * (sd === side ? 1 : 0.5);
-        const q = tuftD(cs[j][0] + nx * sd * (w - 0.3 * k), cs[j][1] + ny * sd * (w - 0.3 * k), nx * sd * (0.35 + 0.4 * bris) + tx * 0.75, ny * sd * (0.35 + 0.4 * bris) + ty * 0.75, tx, ty, len, 0.45 * k, seed);
+        const q = tuftD(cs[j][0] + nx * sd * (w - 0.3 * k), cs[j][1] + ny * sd * (w - 0.3 * k), nx * sd * (flatF ? 0.2 : 0.35 + 0.4 * bris) + tx * 0.75, ny * sd * (flatF ? 0.2 : 0.35 + 0.4 * bris) + ty * 0.75, tx, ty, len, 0.45 * k, seed);
         q.lit = rimOf(nx * sd, ny * sd); tf.push(q);
       }
     }
@@ -394,7 +404,7 @@ export function hand(x, y, k0, st = {}) {
     { const [t9x, t9y] = tang(9), sdL = (-t9y * rimDir[0] + t9x * rimDir[1]) >= 0 ? 1 : -1;
       const c3 = cs.map((p, j) => { const [tx, ty] = tang(j), o = ws[j] * 0.24 * sdL; return [p[0] - ty * o, p[1] + tx * o]; });
       const w3 = ws.map((w, j) => w * 0.42 * smooth(j / 5) * smooth((NS - 1 - j) / 3));
-      s += flat(ribbon(c3.slice(J0 - 1), w3.slice(J0 - 1)), col.furM, `opacity="0.75" filter="url(#mBlur1)"`); }
+      s += flat(ribbon(c3.slice(J0 - 1), w3.slice(J0 - 1)), col.furM, flatF ? `opacity="0.28" filter="url(#mBlur3)"` : `opacity="0.75" filter="url(#mBlur1)"`); }
     // the pad side: leathery skin strip, more of it when the palm side faces the camera
     const skinAmt = Math.min(0.24, clamp(-faceUp * 0.7 - 0.18));
     if (skinAmt > 0.06) {
@@ -461,13 +471,13 @@ export function hand(x, y, k0, st = {}) {
     // fur pushing out from under the bandage's front edge
     const fr = ringPts(1.3, 4.0, 2.3, 22), fwB = scrDir([1, 0, 0]), fbl = Math.hypot(fwB[0], fwB[1]) || 1;
     fr.forEach((r, j) => { if (faceOf(r.nrm) < -0.1) return; const q = SV(r.v), L = (0.9 + 0.9 * hash(j + 80)) * k * (1 + bris * 0.8), nq = scrDir(r.nrm), nl = Math.hypot(nq[0], nq[1]) || 1; s += shp(tuftD(q.x, q.y, nq[0] / nl * 0.3 + fwB[0] / fbl * 0.7, nq[1] / nl * 0.3 + fwB[1] / fbl * 0.7, fwB[0] / fbl, fwB[1] / fbl, L, 0.5 * k, j + 85).d, col.fur, LW * 0.7); });
-    if (rimA > 0.02) { const rp = hl.filter((p) => { const c = SV([-2.5, 0, 0.2]), nx = p[0] - c.x, ny = p[1] - c.y, l = Math.hypot(nx, ny) || 1; return (nx * rimDir[0] + ny * rimDir[1]) / l > 0.5; }); if (rp.length > 2) s += ln("M" + rp.map(pa).join(" L"), rimCol, Math.max(1, 0.4 * k), `opacity="${opa(rimA * 0.6)}"`); }
+    if (rimA > 0.02 && st.wristRim !== false) { const rp = hl.filter((p) => { const c = SV([-2.5, 0, 0.2]), nx = p[0] - c.x, ny = p[1] - c.y, l = Math.hypot(nx, ny) || 1; return (nx * rimDir[0] + ny * rimDir[1]) / l > 0.5; }); if (rp.length > 2) s += ln("M" + rp.map(pa).join(" L"), rimCol, Math.max(1, 0.4 * k), `opacity="${opa(rimA * 0.6)}"`); }
     parts.push({ z: zW - 1.5, svg: s, kind: "wrist" });
     // the loose end: a frayed strip from under the knot, falls to the floor and trails behind, swaying a little
     const endA = 0.35 * clamp(st.end ?? 1);
     if (endA > 0.02) {
       // a short flap (about 6 cm) that hangs from under the knot and swings; it only touches the floor when the wrist is low
-      const S0 = add3(toStage([-3.8, -2.0, -2.2]), off), back = dir > 0 ? -1 : 1, drop = Math.min(3.2 * endA, Math.max(1.2, S0[1] - 0.2));
+      const S0 = add3(toStage([-3.8, -2.0, st.endBack ? 2.6 : -2.2]), off), back = dir > 0 ? -1 : 1, drop = Math.min(3.2 * endA, Math.max(1.2, S0[1] - 0.2));
       const sw = Math.sin(t * 1.7) * 0.6 * endA;
       const ctrl = [S0, add3(S0, [back * 0.6 + sw * 0.3, -drop * 0.45, 0.5]), add3(S0, [back * 1.4 + sw, -drop * 0.85, 0.9]), add3(S0, [back * (2.0 + (3.6 * endA - drop) * 0.8) + sw, -drop, 1.2])];
       const ps = ctrl.map((S) => { const q = SVS(S); return [q.x, q.y]; });
@@ -475,7 +485,7 @@ export function hand(x, y, k0, st = {}) {
       let e = shp(ribbon(cs, ws), col.linen, LW * 0.9) + ln("M" + cs.slice(1).map(pa).join(" L"), col.linenS, Math.max(0.8, 0.5 * k), `opacity="0.55"`);
       const tp = cs[13], tq = cs[12], dx = tp[0] - tq[0], dy = tp[1] - tq[1], l = Math.hypot(dx, dy) || 1;
       for (let j = -1; j <= 1; j++) e += ln(`M${n(tp[0] - dy / l * j * 0.6 * k)},${n(tp[1] + dx / l * j * 0.6 * k)} l${n(dx / l * 0.6 * k + jit(j + 90, 0.2 * k))},${n(dy / l * 0.6 * k + jit(j + 91, 0.2 * k))}`, col.linenS, Math.max(0.6, 0.2 * k));
-      parts.push({ z: zW - 3, svg: e, kind: "end" });
+      parts.push({ z: st.endBack ? zW + 6 : zW - 3, svg: e, kind: "end" });
     }
   }
   parts.sort((a, b) => a.z - b.z);
@@ -684,7 +694,9 @@ export const UNDER = {
 // underOut(t, o) -> { back, floor, light, tomi, front, P, foot, paint }; draw back + floor + light + hand + tomi + front.
 //   o: cam (UNDER.out), twitch 0..1 (toes), footUp 0..1, fringe 0..1 (her tassels sway), props (as underBed), foot 0|1
 export function underOut(t = 0, o = {}) {
-  const c = o.cam ?? UNDER.out, P3 = (X, Y, Z) => Pc(c, X, Y, Z), PQ = PP(c), cand = M.candle, moon = M.moon, fl = flicker(t), ST = UNDER.stripe;
+  const c = o.cam ?? UNDER.out, P3 = (X, Y, Z) => Pc(c, X, Y, Z), PQ = PP(c), cand = M.candle, moon = M.moon, fl = flicker(t), ST = o.stripe ?? UNDER.stripe;
+  // v3 (Fable R2 #2): o.stripe { z0, z1, zb } widens the moon stripe; o.clean drops the hair-clip glint, the slippers and the blurred
+  // rail band; o.lostSock { X, Z, dark } places and darkens the lost sock; o.footAng sets the hanging foot (heel + ankle)
   const zV = 0, zT = 0.9, zWall = -1.05, mT = UNDER.mattress, frV = 0.33;
   const stripe = (X, Z) => moon * smooth((Z - ST.z0) / 0.04) * smooth((ST.z1 - Z) / 0.04) * smooth((1.05 - X) / 0.45) * smooth((X + 1.3) / 0.4);
   const floorLight = (X, Z) => ({ k: Z > zT ? 0.62 - 0.12 * smooth((Z - zT) / 0.4) : Z > zV ? 0.62 + 0.1 * smooth(1 - Math.abs(Z - 0.45) / 0.45) : 0.5, warm: cand * fl * clamp(0.62 - (X + 0.4) * 0.4) * 0.8, moon: stripe(X, Z) });
@@ -712,13 +724,14 @@ export function underOut(t = 0, o = {}) {
   }
   // ---- the floor: 20 cm terracotta tiles from the wall to under Tomi's bed (far to near)
   const T = 0.2;
-  floor += quad(c, [[-4, 0, zWall], [4, 0, zWall], [4, 0, c.z - 0.06], [-4, 0, c.z - 0.06]], mul(PAL.grout, mix(M.amb, "#000000", 0.4)));
+  const zMax = o.zMax ?? c.z - 0.08;   // v3: a camera turned along the gap sees tiles past its own Z (clipped at the near plane)
+  floor += poly(projClip(c, [[-4, 0, zWall], [4, 0, zWall], [4, 0, zMax + 0.02], [-4, 0, zMax + 0.02]]), mul(PAL.grout, mix(M.amb, "#000000", 0.4)));
   for (let iz = -6; iz < 7; iz++) for (let ix = -12; ix <= 14; ix++) {
     const X0 = ix * T - 0.11, Z0 = iz * T + 0.04, X1 = X0 + T, g = 0.0035, id = (iz + 20) * 53 + ix;
-    const z0 = Math.max(Z0 + g, zWall), z1 = Math.min(Z0 + T - g, c.z - 0.08);
+    const z0 = Math.max(Z0 + g, zWall), z1 = Math.min(Z0 + T - g, zMax);
     if (z0 >= z1) continue;
-    const q = [PQ(X0 + g, 0, z0), PQ(X1 - g, 0, z0), PQ(X1 - g, 0, z1), PQ(X0 + g, 0, z1)];
-    if (Math.min(...q.map((p) => p[0])) > W + 40 || Math.max(...q.map((p) => p[0])) < -40) continue;
+    const q = projClip(c, [[X0 + g, 0, z0], [X1 - g, 0, z0], [X1 - g, 0, z1], [X0 + g, 0, z1]]);
+    if (q.length < 3 || Math.min(...q.map((p) => p[0])) > W + 40 || Math.max(...q.map((p) => p[0])) < -40 || Math.min(...q.map((p) => p[1])) > H + 40 || Math.max(...q.map((p) => p[1])) < -40) continue;
     const base = mix(mix(PAL.tile, PAL.tileD, hash(id) * 0.7), PAL.tileL, hash(id + 1) * 0.35), cx = (X0 + X1) / 2, cz = (z0 + z1) / 2;
     floor += poly(q, paint(base, cx, cz));
     if (hash(id + 2) > 0.4) floor += quad(c, [[cx - 0.05, 0, cz - 0.045], [cx + 0.065, 0, cz - 0.05], [cx + 0.045, 0, cz + 0.05], [cx - 0.065, 0, cz + 0.04]], paint(PAL.tileL, cx, cz), `opacity="0.25" filter="url(#mBlur3)"`);
@@ -729,7 +742,7 @@ export function underOut(t = 0, o = {}) {
   floor += quad(c, [[-1.4, mT, zV - 0.9], [0.6, mT, zV - 0.9], [0.6, 0, zV - 0.9], [-1.4, 0, zV - 0.9]], "#0a0a1e");
   floor += quad(c, [[0.6, mT, zV - 0.9], [0.6, mT, zV], [0.6, 0, zV], [0.6, 0, zV - 0.9]], "#15132c");
   floor += quad(c, [[-1.4, 0.001, zV - 0.9], [0.6, 0.001, zV - 0.9], [0.6, 0.001, zV], [-1.4, 0.001, zV]], "#0a0a1e", `opacity="0.8"`);
-  { const sl = P3(0.2, 0.004, -0.3), k2 = sl.s / 100; floor += ell(sl.x, sl.y, 1.6 * k2, 0.5 * k2, mix(LIGHT.MOON, "#ffffff", 0.3), `opacity="0.6"`); }   // a lost hair clip glints in the dark under her bed
+  if (!o.clean) { const sl = P3(0.2, 0.004, -0.3), k2 = sl.s / 100; floor += ell(sl.x, sl.y, 1.6 * k2, 0.5 * k2, mix(LIGHT.MOON, "#ffffff", 0.3), `opacity="0.6"`); }   // a lost hair clip glints in the dark under her bed
   const NX = 70, X0v = -1.4, X1v = 0.6;
   for (let i = 0; i < NX; i++) {
     const Xa = lerp(X1v, X0v, i / NX), Xb = lerp(X1v, X0v, (i + 1) / NX), fold = 0.85 + 0.15 * Math.sin(i * 0.9) * Math.sin(i * 0.37 + 1), base = sarapeAt((X1v - Xa) * 100 + 3);
@@ -751,7 +764,7 @@ export function underOut(t = 0, o = {}) {
       + ln("M" + prof.map(([Y, r]) => pa(PQ(X + r * 0.5, Y, zV + 0.03))).join(" L"), mix(col, LIGHT.MOONL, 0.35 * moon), 3, `opacity="0.6"`);
   }
   // her slippers, paired neatly at the edge of her bed (she keeps the rules), and the lost things in the gap
-  { const s0 = P3(-0.25, 0.0, zV + 0.1), k2 = s0.s / 100;
+  if (!o.clean) { const s0 = P3(-0.25, 0.0, zV + 0.1), k2 = s0.s / 100;
     for (const dx of [-5.5, 5.5]) { const x0 = s0.x + dx * k2, y0 = s0.y, sc = paint("#7a5aa8", -0.25, zV + 0.1, 1.1);
       floor += ell(x0, y0 + 1.6 * k2, 5 * k2, 1.4 * k2, "#06040e", `opacity="0.45"`) + `<path d="M${n(x0 - 4.2 * k2)},${n(y0 + 1 * k2)} Q${n(x0 - 4.6 * k2)},${n(y0 - 2.2 * k2)} ${n(x0)},${n(y0 - 2.6 * k2)} Q${n(x0 + 4.6 * k2)},${n(y0 - 2.2 * k2)} ${n(x0 + 4.2 * k2)},${n(y0 + 1 * k2)} Z" fill="${sc}" stroke="${INK}" stroke-width="1.2"/>`
         + ell(x0, y0 - 2.2 * k2, 2.2 * k2, 1.1 * k2, paint("#f0e4f0", -0.25, zV + 0.1, 1.1), `opacity="0.85"`); } }
@@ -761,25 +774,27 @@ export function underOut(t = 0, o = {}) {
     light += quad(c, [[-1.3, 0.001, ST.z0], [1.0, 0.001, ST.z0], [1.0, 0.001, ST.z1], [-1.3, 0.001, ST.z1]], LIGHT.MOONL, `opacity="${opa(0.16 * moon)}" style="mix-blend-mode:screen" filter="url(#mBlur3)"`);
     for (const xb of [-0.62, -0.16, 0.3, 0.76]) light += quad(c, [[xb, 0.002, ST.z0], [xb + 0.022, 0.002, ST.z0], [xb + 0.036, 0.002, ST.z1], [xb + 0.014, 0.002, ST.z1]], "#1a1c48", `opacity="${opa(0.36 * moon)}"`);
     light += quad(c, [[-1.3, 0.002, ST.zb], [1.0, 0.002, ST.zb], [1.0, 0.002, ST.zb + 0.02], [-1.3, 0.002, ST.zb + 0.02]], "#1a1c48", `opacity="${opa(0.3 * moon)}"`);
-    for (let i = 0; i < 26; i++) { const X = -0.9 + hash(i + 300) * 1.8 + Math.sin(t * 0.3 + i) * 0.03, Y = 0.03 + fract(hash(i + 301) + t * 0.018 * (0.5 + hash(i + 302))) * 0.5, Z = ST.z0 + hash(i + 303) * (ST.z1 - ST.z0), q = P3(X, Y, Z), r = Math.max(0.8, 0.0015 * q.s); light += `<circle cx="${n(q.x)}" cy="${n(q.y)}" r="${n(r)}" fill="${LIGHT.MOONL}" opacity="${opa(0.5 * moon * hash(i + 304))}"/>`; }
+    for (let i = 0; i < 26; i++) { const X = -0.9 + hash(i + 300) * 1.8 + Math.sin(t * 0.3 + i) * 0.03, Y = 0.03 + fract(hash(i + 301) + t * 0.018 * (0.5 + hash(i + 302))) * 0.5, Z = ST.z0 + hash(i + 303) * (ST.z1 - ST.z0), q = P3(X, Y, Z), r = Math.min(o.clean ? 2.2 : 99, Math.max(0.8, 0.0015 * q.s)); if (q.z < 0.15) continue; light += `<circle cx="${n(q.x)}" cy="${n(q.y)}" r="${n(r)}" fill="${LIGHT.MOONL}" opacity="${opa(0.5 * moon * hash(i + 304))}"/>`; }
   }
   if (cand > 0.02) { const q = PQ(-1.5, 0.5, 0.45); light += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="1000" fill="url(#mCandle)" opacity="${opa(0.32 * cand * fl)}" style="mix-blend-mode:screen"/>`; }
   // ---- Tomi's leg over the edge of his bed: the shin comes down past his side rail, the striped sock hangs just below it
   let footInfo = null;
   if (o.foot !== 0) {
-    const up = ease3(clamp(o.footUp ?? 0)), KN = UNDER.knee, kn = P3(KN.X, mT + 0.04, KN.Z - 0.04), kk = kn.s / 100;
-    const lf = legFoot(kn.x, kn.y, kk, { sock: 1, twitch: o.twitch ?? 0, flip: -1, rot: -6 + up * 75 + Math.sin(t * 0.9) * 1.5, foot: 30 + up * 30, len: 28, light: 1 });
+    const up = ease3(clamp(o.footUp ?? 0)), KN = o.knee ?? UNDER.knee, kn0 = P3(KN.X, mT + 0.04, KN.Z - 0.04), an = P3(KN.X, o.ankleY ?? mT + 0.04 - 0.28, KN.Z - 0.04);
+    // v3: a steep camera close under the bed puts the knee behind it; then the leg hangs from the ankle (the shin drawn up from it)
+    const kk = (o.legAt === "ankle" ? an.s : kn0.s) / 100, kn = o.legAt === "ankle" ? { x: an.x + 2.9 * kk * (o.footFlip ?? -1) * -1, y: an.y - 28 * kk } : kn0;
+    const lf = legFoot(kn.x, kn.y, kk, { sock: 1, twitch: o.twitch ?? 0, flip: o.footFlip ?? -1, rot: -6 + up * 75 + Math.sin(t * 0.9) * 1.5, foot: (o.footAng ?? 30) + up * 30, len: 28, light: 1 });
     tomi += lf.svg;
     footInfo = { x: lf.ankle.x, y: lf.ankle.y, k: kk, toe: lf.toe, sockAt: lf.sockAt, sole: lf.sole };
     const fz = P3(KN.X, 0, KN.Z - 0.1); floor += ell(fz.x, fz.y, 0.1 * fz.s, 0.02 * fz.s, "#0a0a28", `opacity="${opa(0.4 * (1 - up))}" filter="url(#mBlur8)"`);
   }
   // ---- the front: Tomi's bed right above us (out of focus): his side rail as a dark soft band across the top, the dino fleece
   // slipping over it in a rumpled edge; the dark under his bed at the bottom
-  { const pts = []; for (let i = 0; i <= 24; i++) { const x = -40 + i * 50, y = 120 + 26 * Math.sin(i * 1.1 + 0.4) * Math.sin(i * 0.37) + 14 * Math.sin(i * 2.3); pts.push([x, y]); }
+  if (!o.clean) { const pts = []; for (let i = 0; i <= 24; i++) { const x = -40 + i * 50, y = 120 + 26 * Math.sin(i * 1.1 + 0.4) * Math.sin(i * 0.37) + 14 * Math.sin(i * 2.3); pts.push([x, y]); }
     front += `<g filter="url(#mBlur8)">` + flat(`M-60,-60 L1140,-60 L1140,${n(pts[pts.length - 1][1])} ` + pts.slice().reverse().map((p) => `L${pa(p)}`).join(" ") + " Z", mul(PAL.dino, mix(M.amb, "#000000", 0.35)))
       + `<rect x="-60" y="-60" width="1200" height="${n(100)}" fill="${mul(PAL.woodD, mix(M.amb, "#000000", 0.45))}"/></g>`; }
-  front += quad(c, [[-4, 0.002, zT + 0.3], [4, 0.002, zT + 0.3], [4, 0.002, c.z], [-4, 0.002, c.z]], "#0a0a1e", `opacity="0.3" filter="url(#mBlur8)"`);
-  { const sk = P3(0.3, 0.01, zT + 0.2), k2 = sk.s / 100, red = paint(PAL.sockR, 0, zT + 0.12, 0.8), wh = paint(PAL.sockW, 0, zT + 0.12, 0.8), S = (x, y) => `${n(sk.x + x * k2)},${n(sk.y + y * k2)}`;   // his other sock, lost under the bed
+  if (!o.clean) front += quad(c, [[-4, 0.002, zT + 0.3], [4, 0.002, zT + 0.3], [4, 0.002, c.z], [-4, 0.002, c.z]], "#0a0a1e", `opacity="0.3" filter="url(#mBlur8)"`);
+  { const LS = o.lostSock ?? {}, dk = LS.dark ?? 0, sk = P3(LS.X ?? 0.3, 0.01, LS.Z ?? zT + 0.2), k2 = sk.s / 100, red = mix(paint(PAL.sockR, 0, zT + 0.12, 0.8), "#000000", dk), wh = mix(paint(PAL.sockW, 0, zT + 0.12, 0.8), "#000000", dk), S = (x, y) => `${n(sk.x + x * k2)},${n(sk.y + y * k2)}`;   // his other sock, lost under the bed
     front += ell(sk.x, sk.y + 1.2 * k2, 9 * k2, 1.6 * k2, "#04030c", `opacity="0.5"`) + `<path d="M${S(-8, 0)} Q${S(-8.5, -2.6)} ${S(-5, -2.8)} L${S(2, -2.4)} Q${S(5.5, -4.2)} ${S(8, -2.2)} Q${S(9.5, 0.2)} ${S(6, 0.8)} L${S(-6, 1.2)} Q${S(-8.2, 1.2)} ${S(-8, 0)} Z" fill="${wh}" stroke="${INK}" stroke-width="1.2"/>`;
     for (let i = 0; i < 4; i++) { const x0 = -5 + i * 2.6; front += `<path d="M${S(x0, -2.7)} L${S(x0 + 1.2, -2.6)} L${S(x0 + 1.0, 1.0)} L${S(x0 - 0.2, 1.1)} Z" fill="${red}"/>`; } }
   return { back, floor, light, tomi, front, P: P3, foot: footInfo, paint, floorLight };
@@ -871,9 +886,11 @@ export function underBed(t = 0, o = {}) {
   tomi += turned(BL.X, BL.Z, mT + 0.12);
   // fingernail glints in the dark under the bed (line 5): two pale crescents
   // v2 (Fable R1 #7): four blunt nail tips (28-32 px) at the edge of the dark slot, moon-rimmed #8fa6d8
-  if ((o.glint ?? 0) > 0.02) [[0.2, 0.004], [0.26, 0.012], [0.32, 0.008], [0.38, 0.0]].forEach(([X, dy], i) => { const q = P3(X, 0.01 + dy, zT + 0.03), h = 30 + 2 * Math.sin(t * 6 + i * 1.7), w = h * 0.62;
-    tomi += `<path d="M${n(q.x - w / 2)},${n(q.y)} Q${n(q.x - w / 2)},${n(q.y - h)} ${n(q.x + w * 0.05)},${n(q.y - h)} Q${n(q.x + w / 2)},${n(q.y - h)} ${n(q.x + w / 2)},${n(q.y)} Z" fill="#1a1210" opacity="${opa(o.glint)}"/>`
-      + `<path d="M${n(q.x - w / 2)},${n(q.y - h * 0.2)} Q${n(q.x - w / 2)},${n(q.y - h)} ${n(q.x + w * 0.05)},${n(q.y - h)} Q${n(q.x + w / 2)},${n(q.y - h)} ${n(q.x + w / 2)},${n(q.y - h * 0.3)}" fill="none" stroke="#8fa6d8" stroke-width="3.5" stroke-linecap="round" opacity="${opa(o.glint)}"/>`; });
+  if ((o.glint ?? 0) > 0.02) [[0.2, 0.004], [0.26, 0.012], [0.32, 0.008], [0.38, 0.0]].forEach(([X, dy], i) => { const q = P3(X, 0.01 + dy, zT + 0.03), h = 78 + 3 * Math.sin(t * 6 + i * 1.7), w = h * 0.6;   // v3 (Fable R2 #8): caps 70 px+ with a moon rim, finger fur fading behind
+    tomi += `<ellipse cx="${n(q.x)}" cy="${n(q.y + h * 0.35)}" rx="${n(w * 0.62)}" ry="${n(h * 0.75)}" fill="#3a2a24" opacity="${opa(0.6 * o.glint)}" filter="url(#mBlur8)"/>`
+      + [-1, 1].map((sd) => `<path d="M${n(q.x + sd * w * 0.48)},${n(q.y + h * 0.05)} q${n(sd * w * 0.22)},${n(h * 0.12)} ${n(sd * w * 0.3)},${n(h * 0.34)}" stroke="#5a4032" stroke-width="3" fill="none" stroke-linecap="round" opacity="${opa(0.55 * o.glint)}"/>`).join("")
+      + `<path d="M${n(q.x - w / 2)},${n(q.y)} Q${n(q.x - w / 2)},${n(q.y - h)} ${n(q.x + w * 0.05)},${n(q.y - h)} Q${n(q.x + w / 2)},${n(q.y - h)} ${n(q.x + w / 2)},${n(q.y)} Z" fill="#1a1210" opacity="${opa(o.glint)}"/>`
+      + `<path d="M${n(q.x - w / 2)},${n(q.y - h * 0.2)} Q${n(q.x - w / 2)},${n(q.y - h)} ${n(q.x + w * 0.05)},${n(q.y - h)} Q${n(q.x + w / 2)},${n(q.y - h)} ${n(q.x + w / 2)},${n(q.y - h * 0.3)}" fill="none" stroke="#8fa6d8" stroke-width="5" stroke-linecap="round" opacity="${opa(o.glint)}"/>`; });
   let fleece = "";
   // the dino fleece hanging over the mattress edge above the drape (mustard, green dinosaurs), rumpled
   { const pts = []; for (let i = 0; i <= 24; i++) { const X = -1.9 + i * 0.16, Y = mT - 0.03 - 0.05 * (0.5 + 0.5 * Math.sin(i * 1.3 + 0.4)) * smooth(1 - Math.abs(X - 0.4) / 1.2); pts.push(PQ(X, Y, zT - 0.012)); }
@@ -943,20 +960,24 @@ export const ROOM = {
 };
 const CANDLE_P = () => [ROOM.votive.X, ROOM.stand.h + 0.17, ROOM.votive.Z];
 // light at a world point with a normal: returns a colour (base lit by ambient, the candle pool, the moon stripe, the door gap)
-function moonHit(X, Y, Z) {
+function moonHit(X, Y, Z, soft = 0) {
   const [dx, dy, dz] = ROOM.moonDir, s = (ROOM.wallZ - Z) / -dz, xw = X - dx * s, yw = Y - dy * s, w = ROOM.win;
-  if (s < 0 || xw < w.x0 || xw > w.x1 || yw < w.y0 || yw > w.y1) return 0;
-  const u = (xw - w.x0) / (w.x1 - w.x0);
-  if (u > 0.62) return 0;                                    // the half-open shutter covers the right part of the window
-  for (const b of [0.16, 0.36, 0.56]) if (Math.abs(u - b) < 0.025) return 0.15;   // iron bars
-  if (Math.abs((yw - w.y0) / (w.y1 - w.y0) - 0.5) < 0.02) return 0.2;
-  return 1;
+  if (s < 0) return 0;
+  const u = (xw - w.x0) / (w.x1 - w.x0), v = (yw - w.y0) / (w.y1 - w.y0), k = 1 + soft;
+  // v3 (Fable R2 #9): the window patch has soft edges (the frame and the half-open shutter), so no hard seam crosses a blanket;
+  // light.moonSoft (close-ups) widens every edge and turns the bars into soft dips
+  const sh = smooth((u + 0.04 * k) / (0.12 * k)) * smooth((0.7 - u) / (0.16 * k)) * smooth((v + 0.03 * k) / (0.1 * k)) * smooth((1.03 - v) / (0.1 * k));
+  if (sh <= 0) return 0;
+  if (soft > 0) { let f = 1; for (const b of [0.16, 0.36, 0.56]) f -= 0.85 * smooth(1 - Math.abs(u - b) / (0.025 * k)); f -= 0.8 * smooth(1 - Math.abs(v - 0.5) / (0.02 * k)); return Math.max(0.15, f) * sh; }
+  for (const b of [0.16, 0.36, 0.56]) if (Math.abs(u - b) < 0.025) return 0.15 * sh;   // iron bars
+  if (Math.abs((yw - w.y0) / (w.y1 - w.y0) - 0.5) < 0.02) return 0.2 * sh;
+  return sh;
 }
 export function roomLight(base, X, Y, Z, nrm = [0, 1, 0], t = 0, o = {}) {
   const cp = CANDLE_P(), lx = cp[0] - X, ly = cp[1] - Y, lz = cp[2] - Z, d = Math.hypot(lx, ly, lz) || 1;
   const lamb = Math.max(0.2, (nrm[0] * lx + nrm[1] * ly + nrm[2] * lz) / d);
   const cI = M.candle * flicker(t) * lamb / (1 + (d / 0.85) ** 2) * (o.candleK ?? 1);
-  const md = ROOM.moonDir, ml = Math.hypot(...md), mI = M.moon * (o.moonK ?? 1) * moonHit(X, Y, Z) * Math.max(0, -(nrm[0] * md[0] + nrm[1] * md[1] + nrm[2] * md[2]) / ml);
+  const md = ROOM.moonDir, ml = Math.hypot(...md), mI = M.moon * (o.moonK ?? 1) * moonHit(X, Y, Z, o.moonSoft ?? 0) * Math.max(0, -(nrm[0] * md[0] + nrm[1] * md[1] + nrm[2] * md[2]) / ml);
   const dI = M.door * Math.exp(-Math.max(0, X - ROOM.wallL) / 0.9) * Math.exp(-(((Z - (ROOM.door.z0 + ROOM.door.z1) / 2) / 0.6) ** 2)) * (Y < 0.05 ? 1 : 0.35);
   let col = mul(base, mix("#000000", M.amb, (o.dark ?? 0.8)));
   col = mix(col, mul(base, "#b4bef0"), 0.3 * M.moon * (1 - Math.abs(nrm[1])));   // v2 (Fable R1 #8): the moon fills the whitewash a cool blue (#8f9bd0)
@@ -969,7 +990,7 @@ export function roomLight(base, X, Y, Z, nrm = [0, 1, 0], t = 0, o = {}) {
 // the three free edges drape down to yHem. colAt(uX m, vZ m) gives the woven pattern. Returns svg (far -> near).
 export function cloth(c, o, t = 0) {
   const { x0, x1, z0, z1 } = o, y = o.y ?? 0.62, NX = o.nx ?? 18, NZ = o.nz ?? 26, bumps = o.bumps ?? [], hem = o.yHem ?? 0.3;
-  const hAt = (X, Z) => { let h = 0; for (const b of bumps) { const e = ((X - b.X) / b.rx) ** 2 + ((Z - b.Z) / b.rz) ** 2; if (e < 6) h += b.h * Math.exp(-e * (b.sharp ?? 1)); } const ex = o.noEdge ? 1 : Math.min(X - x0, x1 - X); return h * smooth(ex / 0.12) + 0.03 * smooth(ex / 0.15); };
+  const hAt = (X, Z) => { let h = 0; for (const b of bumps) { const e = ((X - b.X) / b.rx) ** 2 + ((Z - b.Z) / b.rz) ** 2; if (e < 6) h += b.dome ? b.h * (e < 1 ? Math.pow(1 - e, 0.45) : 0) * smooth((1.06 - e) / 0.12) + b.h * 0.12 * Math.exp(-e * 2) : b.h * Math.exp(-e * (b.sharp ?? 1)); } const ex = o.noEdge ? 1 : Math.min(X - x0, x1 - X); return h * smooth(ex / 0.12) + 0.03 * smooth(ex / 0.15); };
   const Pw = (X, Y, Z) => { const p = Pc(c, X, Y, Z); return [p.x, p.y]; };
   const colAt = o.colAt ?? (() => PAL.colcha);
   let s = "";
@@ -994,16 +1015,16 @@ export function cloth(c, o, t = 0) {
       const nr = [-dhx / nl, 1 / nl, -dhz / nl];
       const q = [Pw(Xa, y + ha, Za), Pw(Xb, y + hb, Za), Pw(Xb, y + hc, Zb), Pw(Xa, y + hd, Zb)];
       const cp = CANDLE_P(), lx = cp[0] - Xm, ly = cp[1] - y - ha, lz = cp[2] - Zm, ll = Math.hypot(lx, ly, lz) || 1, sh = clamp(0.74 + 1.1 * ((nr[0] * lx + nr[1] * ly + nr[2] * lz) - ly) / ll + 0.7 * (nr[1] - 1));   // flat cloth 0.74; facing the candle -> 1 (highlight), facing away -> shadow
-      const rel = o.relief ?? 0.7, base = lit(colAt(Xm - x0, Zm - z0), Xm, y + (ha + hc) / 2, Zm, nr), dk = (1 - sh) * rel, hl = clamp(sh - 0.78) * 1.6 * rel * M.candle * (o.hlK ?? 1);
-      const col = smoothSh ? base : mix(mix(base, "#0a0818", dk), mix("#d98a4a", LIGHT.CANDLEL, 0.25), hl);
+      const rel = o.relief ?? 0.7, base = lit(colAt(Xm - x0, Zm - z0), Xm, y + (ha + hc) / 2, Zm, o.flatBase ? (() => { const f = o.flatBase, v = [nr[0] * (1 - f), nr[1] * (1 - f) + f, nr[2] * (1 - f)], l = Math.hypot(...v); return v.map((c2) => c2 / l); })() : nr), dk = (1 - sh) * rel, hl = (o.hlSoft ? smooth((sh - 0.6) / 0.4) * 0.45 : clamp(sh - 0.78) * 1.6) * rel * M.candle * (o.hlK ?? 1);   // v3: hlSoft, a wide smooth ramp (no terminator line in a close-up)
+      const col = smoothSh ? base : mix(mix(base, "#0a0818", Math.min(o.maxDark ?? 1, dk)), mix("#d98a4a", LIGHT.CANDLEL, 0.25), hl);
       if (Math.max(...q.map((v) => v[0])) < -40 || Math.min(...q.map((v) => v[0])) > W + 40 || Math.max(...q.map((v) => v[1])) < -40 || Math.min(...q.map((v) => v[1])) > H + 40) continue;   // off-screen: skip (keeps the blur buffer at frame size)
       s += `<polygon points="${q.map(pa).join(" ")}" fill="${col}" stroke="${col}" stroke-width="0.8"/>`;
-      if (smoothSh) { const g = Math.round(255 * (1 - Math.min(0.62, dk * 0.8))), gh = mix("#000000", "#d98a4a", Math.min(1, hl * 0.9)), qq = q.map(pa).join(" "); sS += `<polygon points="${qq}" fill="rgb(${g},${g},${g})" stroke="rgb(${g},${g},${g})" stroke-width="1"/>`; if (hl > 0.01) sH += `<polygon points="${qq}" fill="${gh}" stroke="${gh}" stroke-width="1"/>`; qPx += Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]); qN++; }
+      if (smoothSh) { const g = Math.round(255 * (1 - Math.min(o.maxDark ?? 0.62, dk * 0.8))), gh = mix("#000000", "#d98a4a", Math.min(1, hl * 0.9)), qq = q.map(pa).join(" "); sS += `<polygon points="${qq}" fill="rgb(${g},${g},${g})" stroke="rgb(${g},${g},${g})" stroke-width="1"/>`; if (hl > 0.01) sH += `<polygon points="${qq}" fill="${gh}" stroke="${gh}" stroke-width="1"/>`; qPx += Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]); qN++; }
     }
   }
   if (o.soft) s += `</g>`;
   if (smoothSh) {   // the light: a smooth multiply layer (shade) + a screen layer (candle highlight), blurred about one cell, clipped to the cloth
-    const bl = n(Math.min(22, Math.max(2, qPx / Math.max(1, qN) * 1.3))), id = uid("cs"), cl = uid("cc"), edge = [];
+    const bl = n(Math.min(o.blurMax ?? 22, Math.max(o.blurMin ?? 2, qPx / Math.max(1, qN) * 1.3))), id = uid("cs"), cl = uid("cc"), edge = [];
     for (let i = 0; i <= 24; i++) { const X = lerp(x0, x1, i / 24); edge.push(Pw(X, y + hAt(X, z0), z0)); }
     for (let i = 0; i <= 24; i++) { const Z = lerp(z0, z1, i / 24); edge.push(Pw(x1, y + hAt(x1, Z), Z)); }
     for (let i = 24; i >= 0; i--) { const X = lerp(x0, x1, i / 24); edge.push(Pw(X, y + hAt(X, z1), z1)); }
@@ -1040,8 +1061,9 @@ export function cloth(c, o, t = 0) {
   if (o.folds) for (const [Xa, Za, Xb, Zb, bend = 0.03] of o.folds) {
     const pts = [], M2 = 14;
     for (let i = 0; i <= M2; i++) { const u = i / M2, X = lerp(Xa, Xb, u) + Math.sin(u * Math.PI) * bend, Z = lerp(Za, Zb, u); pts.push(Pw(X, y + hAt(X, Z) + 0.004, Z)); }
-    const sc = Pc(c, (Xa + Xb) / 2, y, (Za + Zb) / 2).s, w = pts.map((_, i) => Math.max(1, 0.009 * sc * Math.sin(Math.PI * (0.08 + 0.84 * i / M2))));
-    s += flat(ribbon(pts, w), "#0a0818", `opacity="0.32"`) + flat(ribbon(pts.map(([x2, y2]) => [x2 - 0.004 * sc, y2 - 0.003 * sc]), w.map((v) => v * 0.45)), mix("#d98a4a", "#ffffff", 0.2), `opacity="${opa(0.28 * M.candle)}"`);
+    // v3 (Fable R2 #6): a fold is a soft tapered shadow wedge 20-40 px wide (wide at the mound, thinning out to the edge), never a thin line
+    const sc = Pc(c, (Xa + Xb) / 2, y, (Za + Zb) / 2).s, Wp = 20 + 20 * clamp((sc - 600) / 1400), w = pts.map((_, i) => { const u = i / M2; return Wp * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * u)), 0.6) * (1 - 0.55 * u); });
+    s += `<g filter="url(#mBlur8)">` + flat(ribbon(pts, w), "#0a0818", `opacity="0.2"`) + `</g>`;
   }
   return { svg: s, hAt, top: (X, Z) => y + hAt(X, Z) };
 }
@@ -1214,7 +1236,7 @@ export function valeriaBumps(o = {}) {
   const crawl = clamp(o.crawl ?? 0), fing = clamp(o.fingers ?? 0), lump = clamp(o.lump ?? 0);
   if (lump > 0.01) {
     const LZ = o.lumpZ ?? lerp(4.28, 5.25, crawl), LX = o.lumpX ?? lerp(cx - 0.24, cx + 0.12, crawl);
-    b.push({ X: LX, Z: LZ, rx: lerp(0.17, 0.1, fing), rz: lerp(0.16, 0.09, fing), h: lerp(0.15, 0.08, fing) * lump });   // the cat: a clear 35 cm dome; as fingers, a 28 cm hand
+    b.push({ X: LX, Z: LZ, rx: o.lumpR?.rx ?? lerp(0.17, 0.1, fing), rz: o.lumpR?.rz ?? lerp(0.16, 0.09, fing), h: (o.lumpR?.h ?? lerp(0.15, 0.08, fing)) * lump, dome: o.lumpR?.dome });   // the cat: a clear 35 cm dome; as fingers, a 28 cm hand
     if (fing > 0.01) for (let i = 0; i < 5; i++) { const th2 = i === 4, a = th2 ? -1.15 : (-0.42 + i * 0.26), L = th2 ? 0.09 : [0.15, 0.165, 0.155, 0.12][i]; for (let j = 1; j <= 5; j++) b.push({ X: LX + (th2 ? -0.05 : (i - 1.5) * 0.03) + Math.sin(a) * L * j / 5, Z: LZ + 0.05 + Math.cos(a) * L * j / 5, rx: 0.026, rz: 0.036, h: 0.05 * fing * lump * (j === 5 ? 0.8 : 1), sharp: 1 }); }
   }
   return b;
@@ -1425,7 +1447,7 @@ export function cat(x, y, k, o = {}) {
   // skeleton
   const P = { walk: { sh: [11, 18.5], hip: [-12, 18.5], head: [19, 25], tailA: 50, leg: 1 }, sit: { sh: [8, 22], hip: [-8, 10], head: [13, 31], tailA: -10, leg: 0 },
     stretch: { sh: [13, 9], hip: [-12, 19], head: [22, 9], tailA: 70, leg: 2 }, dive: { sh: [13, 6], hip: [-10, 16], head: [21, 3], tailA: 30, leg: 2 },
-    scratch: { sh: [10, 21], hip: [-12, 17], head: [17, 30], tailA: 88, leg: 3 }, meow: { sh: [11, 19], hip: [-12, 18.5], head: [19, 29], tailA: 75, leg: 1 } }[pose] ?? {};
+    scratch: { sh: [10, 23], hip: [-12, 17], head: [21, 30], tailA: 88, leg: 3 }, meow: { sh: [11, 19], hip: [-12, 18.5], head: [19, 29], tailA: 75, leg: 1 } }[pose] ?? {};
   const arch = clamp(o.arch ?? 0), [shx, shy] = P.sh, [hpx, hpy] = P.hip, mid = [(shx + hpx) / 2, Math.max(shy, hpy) + 3 + arch * 6];
   let s = ell(x, y, 22 * k, 3 * k, "#06040e", `opacity="0.4" filter="url(#mBlur3)"`);
   // v2 (Fable R1 #10): ONE silhouette. Body, near legs, tail and haunch are drawn twice: first all of them as a thick ink stroke,
@@ -1459,9 +1481,13 @@ export function cat(x, y, k, o = {}) {
   s += `<path d="M${F(shx + 9, shy + 2)} Q${F(shx + 2, shy - 4)} ${F(shx + 1, shy - 12)} L${F(shx + 10, shy - 12)} Z" fill="${CW}"/>`;
   s += ell(X(mid[0]), Y(mid[1] + 7), 18 * k, 4 * k, CL, `opacity="0.35" filter="url(#mBlur3)"`) + `</g>`;
   s += ln(`M${F(hpx + 4, hpy - 5)} Q${F(hpx + 5, hpy + 3)} ${F(hpx - 1, hpy + 5)}`, CS, 1.4 * k, `opacity="0.45" stroke-linecap="round"`);
-  if (P.leg === 3) {   // scratching the door: the near front paw up on the wood, raking down (t)
-    const sc = Math.abs(Math.sin((o.t ?? 0) * 7)) * 5, px = shx + 9, py = shy + 2 - sc;
-    s += `<path d="M${F(shx - 2, shy - 3)} Q${F(px - 4, (shy + py) / 2 - 2)} ${F(px, py)} L${F(px + 1.6, py - 2.4)} Q${F(px - 1, (shy + py) / 2 - 5)} ${F(shx + 3, shy - 6)} Z" fill="${C}" stroke="${INK}" stroke-width="${n(lw)}"/>` + ell(X(px + 1.4), Y(py - 0.6), 1.9 * k, 1.6 * k, CW, `stroke="${INK}" stroke-width="${n(lw * 0.8)}"`);
+  if (P.leg === 3) {   // scratching the door, v3 (Fable R2 #9): the near foreleg bends at the elbow, the paw flat on the wood ~10 cm above the shoulder, raking down (t)
+    const sc = Math.abs(Math.sin((o.t ?? 0) * 7)) * 2.4, root = [shx + 2, shy - 3], el = [shx + 8.6, shy - 2.4], pw = [shx + 1.5, shy + 11 - sc];
+    const arm = `M${F(...root)} Q${F(shx + 6, shy - 4.2)} ${F(...el)} Q${F(el[0] - 1.2, el[1] + 5.5)} ${F(...pw)}`;
+    s += ln(arm, INK, 3.2 * k + 2 * lw) + ln(arm, C, 3.2 * k) + ell(X(root[0] - 0.6), Y(root[1] - 0.4), 2.4 * k, 2.2 * k, C);   // one tube, the elbow a filled bend (no joint line); its root melts into the body
+    s += ln(`M${F(el[0] - 1.6, el[1] + 4.6)} L${F(pw[0] + 0.7, pw[1] - 1.4)}`, CW, 1.5 * k, `opacity="0.9"`);   // the white sock up the forearm
+    s += ell(X(pw[0]), Y(pw[1] + 0.3), 2.0 * k, 1.7 * k, CW, `stroke="${INK}" stroke-width="${n(lw * 0.8)}"`);
+    for (const dx of [-1, 0, 1]) s += ln(`M${F(pw[0] + dx * 0.9, pw[1] + 1.6)} l0,${n(0.9 * k)}`, mix(CW, "#ffffff", 0.4), 0.35 * k);   // claws out on the wood
   }
   // head: round, cheeks, white muzzle + chin, pink nose, one eye (almond, slit), whiskers; the left ear bent at the tip
   { const [hx, hy] = P.head, r = 6.6, mo = clamp(o.meow ?? (pose === "meow" ? 1 : 0)), tilt = pose === "scratch" ? 10 : pose === "dive" || pose === "stretch" ? -20 : 0;

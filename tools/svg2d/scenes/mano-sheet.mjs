@@ -18,48 +18,70 @@ export const SHOTS = ["frame 0: it walks to his foot", "punch-in: under the foot
   "the name: fingers drum", "a thief's hand", "feet under the blanket", "her little brother didn't", "tk... tk...", "she holds her breath", "it senses her",
   "she flips his blanket", "it feels, slides back", "safe", "the cat at the door", "the lump crawls", "HELD MOMENT",
   "Valeria turnaround", "Valeria acting", "Tomi turnaround + poses", "the cat", "the hand: poses", "light: candle", "light: moon", "light: door", "light: all", "frame 0 (late)", "Valeria: body poses",
-  "hand: walk", "hand: drum", "hand: rise", "hand: climb", "hand: reach", "hand: feel", "hand: retreat", "hand: sense", "hand: rest"];
+  "hand: creep (floor walk)", "hand: drum", "hand: rise", "hand: climb (from behind)", "hand: point (reach)", "hand: feel", "hand: retreat", "hand: sense", "hand: rest"];
 const R = MN.ROOM, U = MN.UNDER, clamp = (u) => Math.min(1, Math.max(0, u)), lerp = (a, b, u) => a + (b - a) * u, ease = (u) => u * u * (3 - 2 * u);
 
 // ---------------------------------------------------------------- the opening, under the bed
 // FRAME 0: the hand walks out from under Valeria's bed (where we are) toward Tomi's hanging foot in the striped sock; its long moon shadow
+// v3 (Fable R2 #1, #2): the camera 0.40 m up under the head end of Tomi's bed, turned along the gap toward his hanging foot and
+// looking down 38 degrees; the hand 0.5 m from the lens creeps away from us up the moon stripe toward the sock: the back of the hand
+// one broad plate, the fingers side by side, the whole bandaged wrist nearest us. Contact shadows under the planted tips.
+export const F0 = { cam: { x: 0, y: 0.4, z: 1.24, f: 1400, h0: 900, pitch: 38, yaw: 180 }, X: -0.085, Z: 0.76, hd: 50, trav: 0.12, sc: 1.42, knee: { X: 0.02, Z: 0.92 }, ankleY: 0.24, stripe: { z0: 0.4, z1: 1.12, zb: 0.7 } };
 export function frame0(t, o = {}) {
-  // v2 (Fable R1 #2): the camera under TOMI's bed looks out; his sock hangs near, top left; the hand comes across the moon stripe
-  // toward us in front-3/4, fingers fanned, the whole bandaged stump in frame; candle fill on the fingers from the right
   MN.mood({ candle: 0.75, moon: 1 });
-  const s = MN.underOut(t, { twitch: Math.max(0, Math.sin(t * 5.5 - 1)) * clamp(t / 0.3), ...o });
-  const u = clamp(t / 2.5), H0 = o.H ?? {}, X = (H0.X ?? 0.2) - u * 0.02, Z = (H0.Z ?? 0.77) + u * 0.06;
-  const h = MN.hand(0, 0, 1, { pose: "walk", walk: t * 0.9, world: { P: s.P, X, Z, heading: (H0.hd ?? 46) + u * 4, scale: H0.sc ?? 1.15 }, pitch: H0.pitch ?? -12, spread: H0.spread ?? 14, rim: 1, rimSide: [1, -0.4], rimCol: "#c9783a", t, cast: { sy: 0.45, skew: -0.3, op: 0.3 } });
-  return MN.frame(s.back + s.floor + s.light + h.cast + h.shadow + h.svg + s.tomi + s.front);
+  const H0 = { ...F0, ...(o.H ?? {}) }, cam = o.cam ?? F0.cam;
+  const s = MN.underOut(t, { cam, clean: 1, zMax: 2.4, stripe: H0.stripe, footAng: 62, legAt: "ankle", knee: H0.knee ?? { X: 0.1, Z: 0.93 }, ankleY: H0.ankleY ?? 0.3, footFlip: H0.flip ?? 1, lostSock: H0.lost ?? { X: -0.2, Z: 0.42, dark: 0.5 },
+    props: H0.props ?? [["dust", 0.3, 0.3, 0.03, 1], ["crayon", 0.2, 0.5], ["dino", -0.14, 0.34, 0, 2]], twitch: Math.max(0, Math.sin(t * 5.5 - 1)) * clamp(t / 0.3) });
+  const tw = o.tw ?? t, d = H0.trav * (Math.min(tw, 1.8) + 0.1 * Math.max(0, Math.min(tw, 2.5) - 1.8)) / 1.8, hr = H0.hd * Math.PI / 180, X = H0.X + Math.cos(hr) * d, Z = H0.Z + Math.sin(hr) * d, sc = H0.sc;
+  const h = MN.hand(0, 0, 1, { pose: "creep", walk: tw * 1.1, lifts: o.lifts, world: { P: s.P, X, Z, heading: H0.hd, scale: sc }, rim: H0.rim ?? 0.9, rimSide: H0.rimSide ?? [0.4, -1], rimCol: "#c9783a", wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0, op: 0.32 } });
+  // contact: a 60 x 18 px shadow under each planted fingertip, on the floor right under it
+  let ct = "";
+  h.tips.forEach((q) => { if (q.i > 3 || q.S[1] > 1.2) return; const w = [q.S[0] * Math.cos(hr) + q.S[2] * Math.sin(hr), q.S[0] * Math.sin(hr) - q.S[2] * Math.cos(hr)], f = s.P(X + w[0] * sc / 100, 0, Z + w[1] * sc / 100);
+    ct += `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="30" ry="9" fill="#06040e" opacity="${(0.75 * (1 - q.S[1] / 1.4)).toFixed(3)}" filter="url(#mBlur1)"/>`; });
+  const cast = `<g transform="translate(-14,26)">${h.cast}</g>`;
+  return MN.frame(s.back + s.floor + s.light + cast + ct + h.svg + s.tomi + s.front);
 }
+// cell 1 (v3, Fable R2 #1): the punch-in, same view as frame 0 and closer: the hand stops under his foot, index and middle lift toward the sock
 function punchIn(t) {
-  MN.mood({ candle: 0.75, moon: 1 });
-  const s = MN.underBed(t, { cam: U.punch, fringe: 0.3, twitch: 0.4 + 0.4 * Math.sin(t * 4) });
-  const h = MN.hand(0, 0, 1, { pose: "sense", world: { P: s.P, X: 0.44, Z: 0.79, heading: 150 }, rim: 0.8, rimSide: [0.2, -1], t, cast: { sy: 1.6, skew: 0.2, op: 0.4 } });
-  return MN.frame(s.back + s.floor + s.light + s.tomi + h.cast + h.shadow + h.svg + s.front);
+  const lf = 0.8 + 0.2 * Math.sin(t * 2.2);
+  return frame0(t, { tw: 1.8, H: F0, cam: { ...F0.cam, f: 1600, h0: 780, yaw: 175.5 }, lifts: [lf, 0.85 * lf, 0, 0, 0] });
 }
+// cell 2 (v3, Fable R2 #3): the climb seen from behind: the back of the hand to us, the fingers UP the post with the tips hooked round
+// its sides, the thumb out to one side, the bandaged wrist hanging below with the loose end (the cell-31 silhouette from behind)
+export const CLIMB = { cam: { x: 0.6, y: 0.26, z: 0.3, f: 1500, h0: 1060, pitch: 4 }, hd: 80, Y: 0.23, sc: 1.2, yaw: 0 };
 function climb(t) {
   MN.mood({ candle: 0.75, moon: 1 });
-  const s = MN.underBed(t, { cam: { x: 0.58, y: 0.24, z: 0.4, f: 1450, h0: 1060, pitch: -6 }, fringe: 0.5, lift: 0.4, liftX: 0.6, twitch: 0.2 });   // v2 (Fable R1 #7): in close, the hand 45 % of the width
-  const BL = U.bedLeg, legZ = -s.P(BL.X, 0.15, BL.Z).z * 100, h = MN.hand(0, 0, 1, { pose: "climb", world: { P: s.P, X: BL.X - 0.01, Y: 0.16 + 0.02 * Math.sin(t * 2), Z: BL.Z - 0.05, heading: 160 }, yaw: 0, rim: 1.4, rimSide: [-1, -0.5], rimCol: "#e8a050", t, split: undefined, end: 0.6 });
-  return MN.frame(s.back + s.floor + s.light + s.tomi + h.shadow + h.svg);
+  const C0 = { ...CLIMB }, BL = U.bedLeg;
+  const s = MN.underBed(t, { cam: C0.cam, fringe: 0.5, lift: 0.4, liftX: 0.6, twitch: 0.2 });
+  const h = MN.hand(0, 0, 1, { pose: "climbB", world: { P: s.P, X: BL.X, Y: C0.Y + 0.012 * Math.sin(t * 2), Z: BL.Z - 0.075, heading: C0.hd, scale: C0.sc }, yaw: C0.yaw, rim: 0.8, rimSide: [-1, -0.4], rimCol: "#e8a050", wristRim: false, t, end: 1, endBack: 1 });
+  return MN.frame(s.back + s.floor + s.light + s.tomi + h.svg);
 }
-// the sock close: Tomi's foot in the striped sock, the index fingertip reaching up to touch it (candle from the left)
+// cell 4 (v3, Fable R2 #4): the sock close: a POINTING hand seen from the back-3/4, 30 degrees above: the index out to the sock,
+// the other three curled into one lobe with the thumb folded over them, the whole bandaged wrist in frame, candle rim on the top edge
+export const SOCK = { cam: { x: 0.12, y: 0.36, z: 0.2, f: 1450, h0: 900, pitch: 22 }, X: 0.22, Z: 0.66, hd: 25, pitch: 34, roll: 30, sc: 1.25, at: 0.55 };
 function sockTouch(t, o = {}) {
   MN.mood({ candle: 0.95, moon: 0.7 });
-  const s = MN.underBed(t, { cam: U.sock, fringe: 0.3, twitch: o.twitch ?? (0.5 + 0.5 * Math.sin(t * 7)), props: [] });
-  let X = 0.4, Z = 0.8;
-  const mk = (X2, Y2) => MN.hand(0, 0, 1, { pose: "reach", reach: 1, curl: [0, 0.5, 0.6, 0.7, 0.3], world: { P: s.P, X: X2, Y: Y2, Z, heading: 172 }, pitch: 34, rim: 1, rimSide: [-1, -0.6], rimCol: MN.LIGHT.CANDLE, t, split: undefined });
-  let Y = 0.13, h = mk(X, Y);
-  const tgt = s.foot.sockAt(o.at ?? 0.55), tip = h.tips[0], sc = s.P(X, Y, Z).s;   // aim: the index fingertip on the sock's top
-  X += (tgt.x - tip.x) / sc; Y -= (tgt.y - tip.y) / sc; h = mk(X, Y);
+  const K = { ...SOCK };
+  const s = MN.underBed(t, { cam: K.cam, fringe: 0.3, twitch: o.twitch ?? (0.5 + 0.5 * Math.sin(t * 7)), props: [] });
+  const mk = (X2, Y2) => MN.hand(0, 0, 1, { pose: "point", world: { P: s.P, X: X2, Y: Y2, Z: K.Z, heading: K.hd, scale: K.sc }, pitch: K.pitch, roll: K.roll, rim: 1, rimSide: [0.1, -1], rimCol: "#e8a050", wristRim: false, t, end: 0.6 });
+  let X = K.X, Y = 0.04, h = mk(X, Y);
+  if (s.foot) for (let it = 0; it < 3; it++) { const tgt = s.foot.sockAt(o.at ?? K.at), tip = h.tips[0], sc = s.P(X, Y, K.Z).s; X += (tgt.x - tip.x) / sc; Y = Math.max(0, Y - (tgt.y - tip.y) / sc); h = mk(X, Y); }   // aim: the index tip on the sock
   return MN.frame(s.back + s.floor + s.light + s.tomi + h.shadow + h.svg);
 }
+// cell 5 (v3, Fable R2 #1): the name: the creep hand from 38 degrees above, fingertips toward us, drumming the tile one after another
+export const DRUM = { cam: { x: 0.3, y: 0.4, z: 0.08, f: 1450, h0: 820, pitch: 38 }, X: 0.36, Z: 0.52, hd: -128, sc: 1.3 };
 function drum(t) {
   MN.mood({ candle: 0.6, moon: 1 });
-  const s = MN.underBed(t, { cam: { ...U.floor, h0: 1100 }, props: [["marble", 0.5, 0.58]], foot: 0 });   // v2 (Fable R1 #8): framed lower, the tiles fill the bottom
-  const h = MN.hand(0, 0, 1, { pose: "drum", drum: t * 1.6, world: { P: s.P, X: 0.36, Z: 0.5, heading: 200 }, rim: 1, rimSide: [0.2, -1], t, cast: { sy: 1.4, skew: 0.1, op: 0.45 } });
-  return MN.frame(s.back + s.floor + s.light + s.tomi + h.cast + h.shadow + h.svg);
+  const D0 = { ...DRUM }, s = MN.underBed(t, { cam: D0.cam, props: [["dust", 0.62, 0.42, 0.03, 2]], foot: 0 });
+  const h = MN.hand(0, 0, 1, { pose: "creep", drum: t * 1.6, world: { P: s.P, X: D0.X, Z: D0.Z, heading: D0.hd, scale: D0.sc }, rim: 0.9, rimSide: [0.3, -1], wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0, op: 0.3 } });
+  return MN.frame(s.back + s.floor + s.light + s.tomi + `<g transform="translate(10,22)">${h.cast}</g>` + tipShadows(h, s.P, D0) + h.svg);
+}
+// a 60 x 18 px contact shadow on the floor under each planted fingertip (Fable R2 #2)
+function tipShadows(h, P, H0) {
+  const hr = H0.hd * Math.PI / 180; let ct = "";
+  h.tips.forEach((q) => { if (q.i > 3 || q.S[1] > 1.2) return; const w = [q.S[0] * Math.cos(hr) + q.S[2] * Math.sin(hr), q.S[0] * Math.sin(hr) - q.S[2] * Math.cos(hr)], f = P(H0.X + w[0] * H0.sc / 100, 0, H0.Z + w[1] * H0.sc / 100);
+    ct += `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="30" ry="9" fill="#06040e" opacity="${(0.75 * (1 - q.S[1] / 1.4)).toFixed(3)}" filter="url(#mBlur1)"/>`; });
+  return ct;
 }
 function thief(t) {
   MN.mood({ candle: 0.5, moon: 1 });
@@ -75,10 +97,11 @@ function ticTic(t) {
 // it senses her: it stops in the stripe and turns its fingers toward Valeria's bed (toward us, under her bed)
 function sense(t) {
   MN.mood({ candle: 0.6, moon: 1 });
-  // v2 (Fable R1 #7): in close, front-3/4, the index lifted toward us (toward her bed)
-  const s = MN.underBed(t, { cam: { x: 0.5, y: 0.26, z: -0.06, f: 1500, h0: 1000, pitch: 18 }, fringe: 0.2 });
-  const h = MN.hand(0, 0, 1, { pose: "sense", from: "walk", amt: 0.85 + 0.15 * Math.sin(t * 2), reach: 1, world: { P: s.P, X: 0.5, Z: 0.4, heading: -48, scale: 1.15 }, pitch: 8, spread: 6, bristle: 0.8, rim: 1, rimSide: [0.1, -1], t, cast: { sy: 1.2, skew: 0.1, op: 0.35 } });
-  return MN.frame(s.back + s.floor + s.light + s.tomi + h.cast + h.shadow + h.svg + s.front);
+  // v3 (Fable R2 #1): from Valeria's mattress, 0.55 m up, looking down 40 degrees: the creep hand stopped, fingertips toward us, the index lifted
+  const S0 = { cam: { x: 0.42, y: 0.55, z: -0.02, f: 1800, h0: 640, pitch: 40 }, X: 0.42, Z: 0.5, hd: -112, sc: 1.3 };
+  const s = MN.underBed(t, { cam: S0.cam, fringe: 0.2, props: [["dust", 0.7, 0.3, 0.03, 1], ["crayon", 0.22, 0.38], ["dino", 0.05, 0.72, 0, 2]] }), lf = 0.85 + 0.15 * Math.sin(t * 2);
+  const h = MN.hand(0, 0, 1, { pose: "creep", lifts: [1.3 * lf, 0.15, 0, 0, 0], world: { P: s.P, X: S0.X, Z: S0.Z, heading: S0.hd, scale: S0.sc }, rim: 1, rimSide: [0.1, -1], wristRim: false, t, end: 0.8, cast: { sy: -1, skew: 0, op: 0.3 } });
+  return MN.frame(s.back + s.floor + s.light + s.tomi + `<g transform="translate(8,22)">${h.cast}</g>` + tipShadows(h, s.P, S0) + h.svg);
 }
 
 // ---------------------------------------------------------------- the room
@@ -90,7 +113,7 @@ const FOLDS = {   // 4-6 drawn folds per blanket (Fable R1 #4): from the body mo
 };
 const blanketV = (cam, t, o = {}) => MN.cloth(cam, { x0: R.bedV.x0 - 0.04, x1: R.bedV.x1 + 0.04, z0: R.bedV.z0 + 0.02, z1: o.z1 ?? 5.56, y: R.top + 0.04, bumps: MN.valeriaBumps(o), colAt: MN.sarapeCol(0.98, 1.45), fringe: o.fringe ?? 0.3, fringeCol: "#e6d4ac", nx: o.nx ?? 110, nz: o.nz ?? 170, relief: o.relief ?? 1.0, soft: o.soft,
   folds: o.folds ?? (o.onBack ? FOLDS.Vback : FOLDS.V) }, t);
-const blanketT = (cam, t, o = {}) => { const B = { x0: R.bedT.x0 - 0.04, x1: R.bedT.x1 + 0.04, z0: R.bedT.z0 + 0.02, z1: o.z1 ?? 5.5 }, cl = MN.cloth(cam, { ...B, y: R.top + 0.04, bumps: [...MN.tomiBumps(o), ...(o.extra ?? [])], colAt: MN.dinoCol(0.98, 1.4), fringe: 0.3, hemCol: "#e8d8a0", relief: o.relief ?? 0.9, hlK: 0.45, nx: o.nx ?? 110, nz: o.nz ?? 160, soft: o.soft, folds: o.folds ?? FOLDS.T }, t); cl.svg += MN.dinoPrint(cam, cl.top, B.x0, B.x1, B.z0, B.z1 - 0.1, t); return cl; };
+const blanketT = (cam, t, o = {}) => { const B = { x0: R.bedT.x0 - 0.04, x1: R.bedT.x1 + 0.04, z0: R.bedT.z0 + 0.02, z1: o.z1 ?? 5.5 }, cl = MN.cloth(cam, { ...B, y: R.top + 0.04, bumps: [...MN.tomiBumps(o), ...(o.extra ?? [])], colAt: MN.dinoCol(0.98, 1.4), fringe: 0.3, hemCol: "#e8d8a0", relief: o.relief ?? 0.9, hlK: 0.45, maxDark: 0.25, nx: o.nx ?? 110, nz: o.nz ?? 160, soft: o.soft, folds: o.folds ?? FOLDS.T }, t); cl.svg += MN.dinoPrint(cam, cl.top, B.x0, B.x1, B.z0, B.z1 - 0.1, t); return cl; };
 // Valeria's head on the pillow (lying on her side, facing the gap), the braid across the pillow
 function valeriaInBed(r, t, o = {}) {
   const cx = (R.bedV.x0 + R.bedV.x1) / 2, p = r.P(cx + (o.onBack ? 0 : 0.03), R.top + 0.15, 5.66), k = p.s / 100;
@@ -121,14 +144,39 @@ export function roomShot(t, o = {}) {
   let tomiLeg = "";
   if (o.leg !== false) {   // his foot over the edge of the bed, in the gap
     const kn = r.P(R.bedT.x0 - 0.02, R.top + 0.1, 4.62), kk = kn.s / 100;   // v2: the knee at the mattress edge, the shin hangs off it in front of the drape
-    tomiLeg = MN.legFoot(kn.x, kn.y, kk, { sock: 1, twitch: o.twitch ?? 0, flip: 1, rot: 4, foot: 30, len: 28, light: 1 }).svg;
+    // v3 (Fable R2 #6): the leg comes out from UNDER the blanket: a dark gap under the lifted edge, the leg, then the edge itself
+    // lifted over his knee (fleece colour, a soft scalloped hem), so the shin does not lie on the drape
+    const fc = MN.mul(MN.PAL.dino, MN.M.ambC), fd = MN.mul(MN.PAL.dinoS, MN.M.ambC), K = (u, v) => `${(kn.x + u * kk).toFixed(1)},${(kn.y + v * kk).toFixed(1)}`;
+    tomiLeg = `<ellipse cx="${(kn.x + 1 * kk).toFixed(1)}" cy="${(kn.y + 2.5 * kk).toFixed(1)}" rx="${(7 * kk).toFixed(1)}" ry="${(3 * kk).toFixed(1)}" fill="#0a0612" opacity="0.8" filter="url(#mBlur3)"/>`
+      + MN.legFoot(kn.x, kn.y, kk, { sock: 1, twitch: o.twitch ?? 0, flip: 1, rot: 4, foot: 30, len: 28, light: 1 }).svg
+      + `<path d="M${K(-8.5, -1)} Q${K(-4, -6.5)} ${K(0.5, -6.8)} Q${K(5.5, -6.5)} ${K(8.5, -1.5)} Q${K(8, 1.8)} ${K(5.5, 1.4)} Q${K(3, 3.2)} ${K(0.5, 2)} Q${K(-2.2, 3.4)} ${K(-4.5, 1.8)} Q${K(-7.5, 2.6)} ${K(-8.5, -1)} Z" fill="${mix(fc, "#1a1408", 0.3)}" filter="url(#mBlur1)"/>`
+      + `<path d="M${K(8.5, -1.5)} Q${K(8, 1.8)} ${K(5.5, 1.4)} Q${K(3, 3.2)} ${K(0.5, 2)} Q${K(-2.2, 3.4)} ${K(-4.5, 1.8)} Q${K(-7.5, 2.6)} ${K(-8.5, -1)}" stroke="#1a1328" stroke-width="${Math.max(1.2, 0.16 * kk).toFixed(1)}" fill="none" stroke-linejoin="round"/>`
+      + `<path d="M${K(-6, -2.5)} Q${K(0, -5.8)} ${K(6, -2.8)}" stroke="${mix(fc, "#ffd9a0", 0.25)}" stroke-width="${(0.9 * kk).toFixed(1)}" fill="none" opacity="0.45" filter="url(#mBlur3)"/>`;
   }
   let lump = "";
   const body = r.back + r.beds.V.back + (o.vhead === false ? "" : valeriaInBed(r, t, o.vh ?? {})) + bv.svg + (o.overV ?? "") + r.beds.V.front
     + r.beds.T.back + tom.head + bt.svg + tom.arm + (o.overT ?? "") + r.beds.T.front + tomiLeg + (o.front ?? "");
   return MN.frame(body + lump);
 }
-function valeriaAwake(t) { MN.mood({ candle: 0.8, moon: 0.9 }); return roomShot(t, { cam: R.cam.foot, v: { lump: 1, lumpX: -0.92, lumpZ: 4.4, z1: 5.5, breath: 0.5 + 0.5 * Math.sin(t * 2) }, vh: { lookX: 0.8, lookY: 0.2, fear: 0.5 } }); }
+// cell 3 (v3, Fable R2 #5): the cat under her blanket: a 35 cm dome at the foot end on the gap side that breaks the blanket's outline:
+// a dark contour along its top, a warm rim on the candle side, a contact shadow at its foot (the Saltillo stripes bend over the bump)
+const LUMP3 = { X: -0.98, Z: 4.5, rx: 0.175, rz: 0.175, h: 0.15, dome: 1 };
+function lumpMarks(cam, L) {
+  const y0 = R.top + 0.04, Pp = (X, Y, Z) => MN.Pc(cam, X, Y, Z), pts = [];
+  for (let i = 0; i <= 10; i++) for (let j = 0; j < 36; j++) { const r = i / 10, a = j / 36 * Math.PI * 2, e = r * r, hh = L.h * Math.pow(Math.max(0, 1 - e), 0.45); const q = Pp(L.X + L.rx * r * Math.cos(a), y0 + 0.065 + hh * 1.08, L.Z + L.rz * r * Math.sin(a)); pts.push([q.x, q.y]); }
+  const hl = MN.hull(pts), cy = hl.reduce((a2, p) => a2 + p[1], 0) / hl.length, cx = hl.reduce((a2, p) => a2 + p[0], 0) / hl.length;
+  // order the hull from its leftmost point over the top to its rightmost point
+  const iL = hl.reduce((b2, p, i) => (p[0] < hl[b2][0] ? i : b2), 0), iR = hl.reduce((b2, p, i) => (p[0] > hl[b2][0] ? i : b2), 0);
+  const walk = (i0, i1, st) => { const o2 = []; for (let i = i0; ; i = (i + st + hl.length) % hl.length) { o2.push(hl[i]); if (i === i1) break; } return o2; };
+  const w1 = walk(iL, iR, 1), w2 = walk(iL, iR, -1), my = (w) => w.reduce((a2, p) => a2 + p[1], 0) / w.length, top = my(w1) < my(w2) ? w1 : w2, bot = top === w1 ? w2 : w1;
+  const d = (P2) => "M" + P2.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L"), k = Pp(L.X, y0, L.Z).s / 100;
+  let s = `<path d="${d(bot)}" stroke="#120a1c" stroke-width="${(2.6 * k).toFixed(1)}" fill="none" opacity="0.5" stroke-linecap="round" filter="url(#mBlur3)"/>`;   // contact shadow where it meets the bed
+  s += `<path d="${d(top)}" stroke="#1a1020" stroke-width="${Math.max(3, 0.32 * k).toFixed(1)}" fill="none" opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/>`;   // its dark outline
+  const rr = top.filter((p) => p[0] > cx + (top[top.length - 1][0] - cx) * 0.15);
+  if (rr.length > 1) s += `<path d="${d(rr)}" stroke="#e8a050" stroke-width="${Math.max(3, 0.3 * k).toFixed(1)}" fill="none" opacity="0.8" stroke-linecap="round" transform="translate(${(-0.25 * k).toFixed(1)},${(0.35 * k).toFixed(1)})"/>`;   // candle rim, gap side
+  return s;
+}
+function valeriaAwake(t) { MN.mood({ candle: 0.8, moon: 0.9 }); const L = { ...LUMP3 }; return roomShot(t, { cam: R.cam.foot, v: { lump: 1, lumpX: L.X, lumpZ: L.Z, lumpR: L, z1: 5.5, breath: 0.5 + 0.5 * Math.sin(t * 2) }, vh: { lookX: 0.8, lookY: 0.2, fear: 0.5 }, overV: lumpMarks(R.cam.foot, L) }); }
 function tuck(t) {
   MN.mood({ candle: 0.8, moon: 0.9 });
   const cam = { x: -0.92, y: 1.55, z: 3.4, f: 1900, h0: 640, pitch: 24 }, r = MN.room(0, { cam }), p = r.P(-0.66, R.top + 0.22, 4.28), k = p.s / 100;   // v2: the foot-end long lens
@@ -155,27 +203,36 @@ function flip(t) {
   const pj = MN.mul(MN.PAL.pjV, MN.M.ambC), pjS = MN.mul(MN.PAL.pjVS, MN.M.ambC), skin = MN.mul(MN.PAL.skinV, MN.M.ambC);
   const P = (X, Y, Z) => r.P(X, Y, Z), hipC = [-0.6, T0 + 0.12, 5.2], shC = [-0.2, T0 + 0.43, 4.98];   // hips -> shoulders: ~60 degrees from upright
   const k = P(...shC).s / 100;
-  // torso: ribcage + shoulders as one rounded shape (hip L/R, waist, ribcage, shoulder L/R)
-  const pts = [[-0.62, T0 + 0.06, 5.07], [-0.5, T0 + 0.2, 5.05], [-0.36, T0 + 0.3, 4.95], [-0.22, T0 + 0.38, 4.88], [-0.15, T0 + 0.46, 4.92], [-0.14, T0 + 0.49, 5.05],
-    [-0.24, T0 + 0.47, 5.12], [-0.38, T0 + 0.36, 5.16], [-0.54, T0 + 0.22, 5.24], [-0.66, T0 + 0.1, 5.3]].map((v) => { const p = P(...v); return [p.x, p.y]; });
+  // v3 (Fable R2 #7): a real kid's trunk in screen space: 1.3 head-widths at the shoulders, 1.1 at the waist, at most 2.2 head-heights
+  // from the shoulders to where the hips go under her blanket; the stars scattered over it; joints filled, no outlined balls
+  const kh = k * 1.12, headW = 2 * 7.6 * kh, headH = 1.15 * headW, S0 = P(...shC), H0 = P(...hipC);
+  let ax = H0.x - S0.x, ay = H0.y - S0.y; const L0 = Math.hypot(ax, ay), Lt = Math.min(L0, 2.2 * headH * 0.92); ax /= L0; ay /= L0;
+  const nx = -ay, ny = ax, at = (u, w) => [S0.x + ax * Lt * u + nx * w, S0.y + ay * Lt * u + ny * w];
+  const Ws = 1.3 * headW / 2, Wm = 1.1 * headW / 2;
+  const pts = [at(0.02, Ws * 0.78), at(0.1, Ws), at(0.32, Ws * 0.97), at(0.6, Wm), at(0.86, Wm * 1.04), at(1.02, Wm * 1.02), at(1.04, 0), at(1.02, -Wm * 1.02), at(0.86, -Wm * 1.04), at(0.6, -Wm), at(0.32, -Ws * 0.97), at(0.1, -Ws), at(0.02, -Ws * 0.78), at(-0.04, 0)];
   const torso = MN.spline(pts, true);
   let her = "";
-  // far (left) arm: braced on the nightstand top
-  const lSh = P(-0.22, T0 + 0.44, 5.1), lEl = P(-0.3, T0 + 0.22, 5.32), lWr = P(-0.18, R.stand.h + 0.02, 5.66);
-  her += bentArm(lSh, lEl, lWr, k * 1.15, pjS, skin, "grip");
+  // far (left) arm: braced on the nightstand top, from the far shoulder corner
+  const cS = (u, w) => { const q = at(u, w); return { x: q[0], y: q[1] }; };
+  const farSh = cS(0.1, ny > 0 ? Ws * 0.7 : -Ws * 0.7), nearSh = cS(0.1, ny > 0 ? -Ws * 0.7 : Ws * 0.7);
+  const lSh = farSh, lEl = P(-0.3, T0 + 0.22, 5.32), lWr = P(-0.18, R.stand.h + 0.02, 5.66), aw = 6.2 * k * 1.15;
+  her += bentArm(lSh, lEl, lWr, k * 1.15, pjS, skin, "grip") + `<circle cx="${lEl.x.toFixed(1)}" cy="${lEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pjS}"/>`;
   her += `<path d="${torso}" fill="${pj}" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`;
-  for (let i = 0; i < 9; i++) { const u = 0.15 + 0.7 * ((i * 0.618) % 1), v = (i * 0.37) % 1, p = P(lerp(-0.56, -0.2, u), lerp(T0 + 0.16, T0 + 0.44, u) + (v - 0.5) * 0.06, lerp(5.2, 5.0, u)); her += `<circle cx="${p.x}" cy="${p.y}" r="${1.6 * k}" fill="${MN.mul(MN.PAL.star, MN.M.ambC)}"/>`; }
-  her += `<path d="${MN.spline(pts.slice(5, 10), false)}" stroke="${pjS}" stroke-width="${3 * k}" fill="none" opacity="0.6"/>`;   // the shadow side of the ribcage
+  her += `<path d="${MN.spline([at(0.15, -Ws * 0.9), at(0.45, -Ws * 0.85), at(0.8, -Wm * 0.95)], false)}" stroke="${pjS}" stroke-width="${(0.35 * Wm).toFixed(1)}" fill="none" opacity="0.55" stroke-linecap="round" filter="url(#mBlur3)"/>`;   // the shadow side
+  const hh = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < 12; i++) { const gu = i % 4, gv = Math.floor(i / 4), u = 0.12 + 0.22 * gu + (hh(i + 1) - 0.5) * 0.12, w = ((gv - 1) * 0.55 + (hh(i + 40) - 0.5) * 0.3) * (u < 0.4 ? Ws : Wm), q = at(u, w); her += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(1.5 * k).toFixed(1)}" fill="${MN.mul(MN.PAL.star, MN.M.ambC)}"/>`; }
   // the head over the near shoulder, looking down at his foot
   const hd = P(-0.08, T0 + 0.56, 4.98);
+  { const nb = at(-0.02, 0), dx = hd.x - nb[0], dy = hd.y - nb[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nw = 0.2 * headW, e = [nb[0] + ux * l * 0.7, nb[1] + uy * l * 0.7];   // the neck joins head and trunk
+    her += `<path d="M${(nb[0] - uy * nw).toFixed(1)},${(nb[1] + ux * nw).toFixed(1)} L${(e[0] - uy * nw).toFixed(1)},${(e[1] + ux * nw).toFixed(1)} L${(e[0] + uy * nw).toFixed(1)},${(e[1] - ux * nw).toFixed(1)} L${(nb[0] + uy * nw).toFixed(1)},${(nb[1] - ux * nw).toFixed(1)} Z" fill="${skin}" stroke="#1a1328" stroke-width="2"/>` + `<ellipse cx="${nb[0].toFixed(1)}" cy="${nb[1].toFixed(1)}" rx="${(nw * 1.5).toFixed(1)}" ry="${(nw * 0.8).toFixed(1)}" fill="${pj}"/>`; }
   her += MN.kidHead(hd.x, hd.y, k * 1.12, { who: "V", turn: 0.7, tilt: 22, lookX: 0.8, lookY: 0.9, hold: 1, breath: 0.6, fear: 0.45, braid: { ang: 10, len: 24, sway: 0.6 }, t });
   // the fold of his blanket, lifted in an arc over the sock, and her right fist closed on it
   const fA = P(R.bedT.x0 + 0.01, T0 + 0.04, 4.46), fB = P(R.bedT.x0 + 0.01, T0 + 0.04, 4.8), fT = P(R.bedT.x0 - 0.06, T0 + 0.2, 4.62), fL = P(R.bedT.x0 - 0.1, T0 + 0.1, 4.62);
   const dc = MN.mul(MN.PAL.dino, MN.M.ambC), dcS = MN.mul(MN.PAL.dinoS, MN.M.ambC);
   const fold = `<path d="M${fA.x},${fA.y} Q${fA.x - 10 * k},${fT.y + 4 * k} ${fT.x},${fT.y} Q${fB.x - 6 * k},${fT.y + 2 * k} ${fB.x},${fB.y} Q${fL.x + 4 * k},${fL.y + 6 * k} ${fA.x},${fA.y} Z" fill="${dc}" stroke="#1a1328" stroke-width="2.4" stroke-linejoin="round"/>`
     + `<path d="M${fT.x},${fT.y} Q${fL.x},${fL.y + 2 * k} ${fA.x + 2 * k},${fA.y - 2 * k}" stroke="${dcS}" stroke-width="${2.2 * k}" fill="none" opacity="0.7"/>`;
-  const rSh = P(-0.18, T0 + 0.4, 4.88), rEl = P(0.02, T0 + 0.33, 4.74), rWr = P(R.bedT.x0 - 0.07, T0 + 0.2, 4.63);
-  const rArm = bentArm(rSh, rEl, rWr, k * 1.15, pj, skin, "grip");
+  const rSh = nearSh, rEl = P(0.02, T0 + 0.33, 4.74), rWr = P(R.bedT.x0 - 0.07, T0 + 0.2, 4.63);
+  const rArm = bentArm(rSh, rEl, rWr, k * 1.15, pj, skin, "grip") + `<circle cx="${rEl.x.toFixed(1)}" cy="${rEl.y.toFixed(1)}" r="${(aw * 0.64).toFixed(1)}" fill="${pj}"/><circle cx="${rSh.x.toFixed(1)}" cy="${rSh.y.toFixed(1)}" r="${(aw * 0.55).toFixed(1)}" fill="${pj}"/>`;   // joints filled, no outline
   return MN.frame(r.back + r.beds.V.back + bv.svg + r.beds.V.front + r.beds.T.back + tom.head + bt.svg + tom.arm + r.beds.T.front + leg.svg + her + fold + rArm);
 }
 // it feels the covered foot through the blanket, then slides back off the edge (2D close on his blanket's edge, candle-lit)
@@ -207,9 +264,9 @@ export function held(t, o = {}) {
   MN.mood({ candle: 0.95, moon: 0.7 });
   const cx = (R.bedV.x0 + R.bedV.x1) / 2, cam = o.cam ?? { x: cx, y: 1.32, z: 5.08, f: 1900, h0: 1640, pitch: 70 }, r = MN.room(t, { cam });
   const br = 0.5 + 0.5 * Math.sin(t * 1.4), creep = clamp(o.creep ?? (0.7 + 0.1 * t));
-  const bv = MN.cloth(cam, { x0: cx - 0.34, x1: cx + 0.34, z0: o.z0 ?? 4.75, z1: 5.635, noEdge: 1, noDrape: 1, hemW: 0.03, hemCol: "#cdbb98", y: R.top + 0.04,
+  const bv = MN.cloth(cam, { x0: cx - 0.34, x1: cx + 0.34, z0: o.z0 ?? 4.75, z1: 5.635, noEdge: 1, noDrape: 1, hlSoft: 1, blurMin: 34, blurMax: 40, flatBase: 0.8, hemW: 0.03, hemCol: "#cdbb98", y: R.top + 0.04,
     bumps: MN.valeriaBumps({ onBack: 1, lump: o.lump ?? 1, fingers: o.fingers ?? 1, lumpX: cx + (o.lumpDX ?? 0.03), lumpZ: o.lumpZ ?? lerp(5.06, 5.2, creep), breath: br }), colAt: (u, v) => MN.sarapeCol(0.98, 1.45)(u + 0.15, v + 0.68),
-    nx: 210, nz: 200, relief: 1.1, light: { candleK: 1.3 }, folds: [[cx - 0.3, 4.8, cx - 0.2, 5.45, 0.03], [cx + 0.29, 4.8, cx + 0.22, 5.4, -0.03], [cx - 0.12, 4.78, cx - 0.16, 5.0, 0.02], [cx + 0.2, 5.0, cx + 0.12, 5.3, 0.02]] }, t);
+    nx: 210, nz: 200, relief: 1.1, light: { candleK: 1.3, moonSoft: 2 }, folds: [[cx - 0.3, 4.8, cx - 0.2, 5.45, 0.03], [cx + 0.29, 4.8, cx + 0.22, 5.4, -0.03], [cx - 0.12, 4.78, cx - 0.16, 5.0, 0.02], [cx + 0.2, 5.0, cx + 0.12, 5.3, 0.02]] }, t);
   const p = r.P(cx, R.top + 0.13, 5.70), k = p.s / 100;
   let s = r.back + r.beds.V.back;
   s += `<ellipse cx="${p.x}" cy="${p.y + 3 * k}" rx="${12 * k}" ry="${8 * k}" fill="#0a0818" opacity="0.4" filter="url(#mBlur8)"/>`;
@@ -279,8 +336,8 @@ function catCell(t) {
 }
 function handPoses(t) {
   MN.mood({ candle: 0.6, moon: 1 }); let s = bg("#2a2a48");
-  const P = [["walk", { walk: 0.25, view: { yaw: -60, pitch: 30 } }], ["drum", { drum: 0.2, view: { yaw: -40, pitch: 35 } }], ["rise", { view: { yaw: 0, pitch: 6 }, bristle: 0.6 }],
-    ["climb", { view: { yaw: 0, pitch: 4 } }], ["reach", { reach: 1, view: { yaw: -40, pitch: 20 } }], ["feel", { view: { yaw: 20, pitch: 55 }, press: 0.6 }],
+  const P = [["creep", { walk: 0.25, view: { yaw: -40, pitch: 35 } }], ["drum", { drum: 0.2, view: { yaw: -40, pitch: 35 } }], ["rise", { view: { yaw: 0, pitch: 6 }, bristle: 0.6 }],
+    ["climbB", { view: { yaw: 90, pitch: 8 } }], ["point", { roll: 40, pitch: 18, view: { yaw: 140, pitch: 30 } }], ["feel", { view: { yaw: 20, pitch: 55 }, press: 0.6 }],
     ["retreat", { view: { yaw: 150, pitch: 25 } }], ["sense", { view: { yaw: -90, pitch: 18 }, bristle: 0.8 }], ["rest", { view: { yaw: -30, pitch: 45 } }]];
   P.forEach(([p, o], i) => { const cx = 190 + (i % 3) * 350, cy = 470 + Math.floor(i / 3) * 560; s += `<rect x="${cx - 170}" y="${cy - 290}" width="340" height="420" rx="6" fill="#34345a"/>`; const h = MN.hand(cx, cy + 60, 8.6, { pose: p, ...o, rim: 0.8, rimSide: [0.4, -1], t: 0.3 }); s += h.shadow + h.svg; });
   return MN.frame(s, { grade: 0.15 });
@@ -303,13 +360,13 @@ function valeriaPoses(t) {
   return MN.frame(s, { grade: 0.2 });
 }
 // one hand pose per frame, the hand 60-70 % of the width (Fable R1 #13)
-const HPOSE = [["walk", { walk: 0.25, view: { yaw: -40, pitch: 22 } }], ["drum", { drum: 0.2, view: { yaw: -40, pitch: 35 } }], ["rise", { view: { yaw: 0, pitch: 6 }, bristle: 0.6 }],
-  ["climb", { view: { yaw: 0, pitch: 4 } }], ["reach", { reach: 1, view: { yaw: -40, pitch: 20 } }], ["feel", { view: { yaw: 20, pitch: 55 }, press: 0.6 }],
+const HPOSE = [["creep", { walk: 0.25, view: { yaw: -40, pitch: 35 } }], ["drum", { drum: 0.2, view: { yaw: -40, pitch: 35 } }], ["rise", { view: { yaw: 0, pitch: 6 }, bristle: 0.6 }],
+  ["climbB", { view: { yaw: 90, pitch: 8 } }], ["point", { roll: 40, pitch: 18, view: { yaw: 140, pitch: 30 } }], ["feel", { view: { yaw: 20, pitch: 55 }, press: 0.6 }],
   ["retreat", { view: { yaw: 150, pitch: 25 } }], ["sense", { view: { yaw: -70, pitch: 18 }, bristle: 0.8 }], ["rest", { view: { yaw: -30, pitch: 45 } }]];
 function handPose(i) {
   MN.mood({ candle: 0.6, moon: 1 }); const [p, o] = HPOSE[i];
   let s = `<rect width="1080" height="1920" fill="#34345a"/><rect y="1180" width="1080" height="740" fill="#2a2a48"/>`;
-  const h = MN.hand(540, p === "climb" ? 1300 : 1180, p === "climb" || p === "sense" ? 40 : 31, { pose: p, ...o, rim: 0.9, rimSide: [0.4, -1], t: 0.3, end: 0.6 }); s += h.shadow + h.svg;
+  const h = MN.hand(540, p === "climbB" ? 1300 : 1180, p === "climbB" || p === "sense" ? 40 : 31, { pose: p, ...o, rim: 0.9, rimSide: [0.4, -1], t: 0.3, end: 0.6 }); s += h.shadow + h.svg;
   return MN.frame(s, { grade: 0.12 });
 }
 function lightState(t, m) { MN.mood(m); return roomShot(t, { cam: R.cam.wide, v: { lump: 1 }, vh: { lookX: 0.6 } }); }
