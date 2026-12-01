@@ -10,7 +10,7 @@ import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions
 export const W = 1080, H = 1920, FPS = 30;
 export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
 const VO = "out/ax-voice", SPEC = JSON.parse(readFileSync("storyboards/series/crime/axeman/lines.json", "utf8"));
-const KEY = /^(chiseled|door|bolt|axe|theirs|axeman|survive|dark|standing|bed|face|gun|letter|hell|jazz|twelve|fifteen|spare|sleep|died|noise|running|late|gone|caught|named|music)$/i;   // READ: the key words given in the brief
+const KEY = /^(chiseled|killed|six|door|bolt|axe|theirs|axeman|survive|dark|standing|bed|face|gun|letter|hell|jazz|twelve|fifteen|spare|sleep|died|noise|running|late|gone|caught|named|music)$/i;   // READ: the key words given in the brief
 
 // ---------------------------------------------------------------- voice: durations + word times
 function wavDur(p) {
