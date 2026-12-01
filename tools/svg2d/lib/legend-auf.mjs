@@ -134,115 +134,124 @@ const fluff = (pts, r, col, colS, iw, seed = 1) => {
 };
 
 // ---------------------------------------------------------------- eyes, brows, mouths (head mm)
+// ---- the human face kit (people v4): small almond eyes, one dark iris + one highlight, a thin lid line, soft features
 function eyeF(x, y, w, h, o = {}) {
-  const open = clamp(1 - (o.blink || 0)), fear = clamp(o.fear || 0), hh = h * (1 + fear * 0.25) * Math.max(0.05, open) * (1 - 0.35 * clamp(o.strain || 0)), lw = o.lw ?? 5;
-  if (open < 0.18) return strokeP(`M${f(x - w)},${f(y)} Q${f(x)},${f(y + h * 0.45)} ${f(x + w)},${f(y - h * 0.05)}`, lw, INK);
-  const id = uid("ae"), top = `M${f(x - w)},${f(y + hh * 0.15)} C${f(x - w * 0.55)},${f(y - hh * 1.15)} ${f(x + w * 0.55)},${f(y - hh * 1.2)} ${f(x + w)},${f(y - hh * 0.05)}`;
-  const shape = `${top} C${f(x + w * 0.6)},${f(y + hh * 0.9)} ${f(x - w * 0.55)},${f(y + hh * 0.95)} ${f(x - w)},${f(y + hh * 0.15)} Z`;
-  const ir = Math.min(w * 0.62, h * 0.86) * (1 - fear * 0.22) * (o.irisK ?? 1), ix = x + (o.look || 0) * w * 0.42, iy = y - hh * 0.05 + (o.lookY || 0) * hh * 0.35 + fear * hh * 0.18, pu = ir * (o.pupil ?? 0.5);
-  let s = `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${o.white || "#f7f3ee"}"/><g clip-path="url(#${id})">`;
-  s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${o.iris || "#5b7f9a"}"/><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="none" stroke="${o.irisD || "#2c4458"}" stroke-width="${f(ir * 0.18)}"/>`;
-  s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(pu)}" fill="#0d0a14"/><circle cx="${f(ix + ir * 0.35)}" cy="${f(iy - ir * 0.38)}" r="${f(ir * 0.3)}" fill="#fff"/><circle cx="${f(ix - ir * 0.32)}" cy="${f(iy + ir * 0.34)}" r="${f(ir * 0.13)}" fill="#fff" opacity="0.8"/>`;
-  s += `<path d="${top}" stroke="#000" stroke-opacity="0.16" stroke-width="${f(hh * 0.55)}" fill="none"/></g>`;
-  s += strokeP(top, lw, INK) + strokeP(`M${f(x - w * 0.7)},${f(y + hh * 0.78)} Q${f(x)},${f(y + hh * 1.02)} ${f(x + w * 0.75)},${f(y + hh * 0.6)}`, lw * 0.4, o.under || "#b98470", `opacity="0.7"`);
-  return s;
+  const open = clamp(1 - (o.blink || 0)), fear = clamp(o.fear || 0), hh = h * (1 + fear * 0.22) * Math.max(0.05, open) * (1 - 0.3 * clamp(o.strain || 0)), lw = o.lw ?? 4.5;
+  if (open < 0.18) return strokeP(`M${f(x - w)},${f(y + 1)} Q${f(x)},${f(y + h * 0.5)} ${f(x + w)},${f(y + 1)}`, lw, INK);
+  const id = uid("ae"), top = `M${f(x - w)},${f(y + hh * 0.2)} C${f(x - w * 0.5)},${f(y - hh * 1.15)} ${f(x + w * 0.5)},${f(y - hh * 1.15)} ${f(x + w)},${f(y + hh * 0.1)}`;
+  const shape = `${top} C${f(x + w * 0.55)},${f(y + hh * 0.95)} ${f(x - w * 0.55)},${f(y + hh * 0.95)} ${f(x - w)},${f(y + hh * 0.2)} Z`;
+  const ir = Math.min(w * 0.72, h * 0.92) * (1 - fear * 0.14) * (o.irisK ?? 1), ix = x + Math.max(-1, Math.min(1, o.look || 0)) * w * 0.4, iy = y - hh * 0.08 + (o.lookY || 0) * hh * 0.35 + fear * hh * 0.1;
+  let s = `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${o.white || "#f8f4ee"}"/><g clip-path="url(#${id})">`;
+  s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${o.iris || "#4f7391"}"/><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir * 0.56)}" fill="#141021"/><circle cx="${f(ix + ir * 0.36)}" cy="${f(iy - ir * 0.4)}" r="${f(ir * 0.3)}" fill="#fff"/>`;
+  s += `<path d="${top}" stroke="#000" stroke-opacity="0.14" stroke-width="${f(hh * 0.5)}" fill="none"/></g>`;
+  return s + strokeP(top, lw, INK);
 }
-const browF = (x, y, w, o = {}, dir = 1) => { const lift = (o.fear || 0) * 9, knit = (o.strain || 0) * 8 - (o.smile || 0) * 3; // dir: +1 = inner end on the right
-  const xi = x + dir * w, xo = x - dir * w, yi = y - lift * 1.3 + knit, yo = y - lift * 0.3 - (o.fear || 0) * 2;
-  return strokeP(`M${f(xo)},${f(yo + 2)} Q${f(x)},${f(Math.min(yi, yo) - 7)} ${f(xi)},${f(yi)}`, o.bw ?? 9, o.col || A.hairS); };
+const browF = (x, y, w, o = {}, dir = 1) => { const fear = clamp(o.fear || 0), lift = fear * 9, knit = clamp(o.strain || 0) * 8 + clamp(o.stern || 0) * 6 - clamp(o.smile || 0) * 2; // dir: +1 = inner end on the right
+  const xi = x + dir * w, xo = x - dir * w, yi = y - lift * 1.3 + knit, yo = y + 3 - lift * 0.3;
+  return strokeP(`M${f(xo)},${f(yo)} Q${f(x - dir * w * 0.1)},${f(Math.min(yi, yo) - 6)} ${f(xi)},${f(yi)}`, o.bw ?? 6, o.col || A.hairS); };
 function mouthF(x, y, w, o = {}) {
-  const talk = clamp(o.talk || 0), fear = clamp(o.fear || 0), smile = clamp(o.smile || 0), strain = clamp(o.strain || 0), lip = o.lip || "#9a5048", lw = o.lw ?? 4.5;
+  const talk = clamp(o.talk || 0), fear = clamp(o.fear || 0), smile = clamp(o.smile || 0) - 0.5 * clamp(o.stern || 0), strain = clamp(o.strain || 0), lip = o.lip || "#9a5048", lw = o.lw ?? 4.5;
   const open = Math.max(talk, fear * 0.7);
-  if (strain > 0.3) return `<path d="M${f(x - w)},${f(y + 2)} Q${f(x)},${f(y - 4)} ${f(x + w)},${f(y + 2)} Q${f(x)},${f(y + 10)} ${f(x - w)},${f(y + 2)} Z" fill="#5a2228"/><path d="M${f(x - w * 0.85)},${f(y + 1.5)} L${f(x + w * 0.85)},${f(y + 1.5)}" stroke="#f4eee6" stroke-width="5"/>` + strokeP(`M${f(x - w)},${f(y + 2)} Q${f(x)},${f(y - 4)} ${f(x + w)},${f(y + 2)}`, lw, lip);
-  if (open > 0.12) { const ww = w * lerp(0.75, 0.5, fear), hh = 6 + open * 20; return `<path d="M${f(x - ww)},${f(y)} Q${f(x)},${f(y - hh * 0.35)} ${f(x + ww)},${f(y)} Q${f(x)},${f(y + hh)} ${f(x - ww)},${f(y)} Z" fill="#5c2129" stroke="${lip}" stroke-width="${f(lw * 0.8)}"/>` + (open > 0.45 ? `<path d="M${f(x - ww * 0.55)},${f(y + 1)} Q${f(x)},${f(y - hh * 0.2)} ${f(x + ww * 0.55)},${f(y + 1)}" stroke="#f3ede4" stroke-width="4" fill="none"/>` : ""); }
-  return strokeP(`M${f(x - w)},${f(y - smile * 3)} Q${f(x)},${f(y + 3 + smile * 10)} ${f(x + w)},${f(y - smile * 3)}`, lw, lip);
+  if (strain > 0.3) return `<path d="M${f(x - w)},${f(y + 2)} Q${f(x)},${f(y - 4)} ${f(x + w)},${f(y + 2)} Q${f(x)},${f(y + 11)} ${f(x - w)},${f(y + 2)} Z" fill="#f4eee6" stroke="${lip}" stroke-width="${f(lw * 0.8)}" stroke-linejoin="round"/>` + strokeP(`M${f(x - w * 0.8)},${f(y + 3)} L${f(x + w * 0.8)},${f(y + 3)}`, 2, "#b9a79a");
+  if (open > 0.12) { const ww = w * lerp(0.8, 0.55, fear), hh = 5 + open * 20; return `<path d="M${f(x - ww)},${f(y)} Q${f(x)},${f(y - hh * 0.3)} ${f(x + ww)},${f(y)} Q${f(x)},${f(y + hh * 1.1)} ${f(x - ww)},${f(y)} Z" fill="#5c2129" stroke="${lip}" stroke-width="${f(lw * 0.8)}" stroke-linejoin="round"/>` + (open > 0.45 ? strokeP(`M${f(x - ww * 0.55)},${f(y + 1.5)} Q${f(x)},${f(y - hh * 0.12)} ${f(x + ww * 0.55)},${f(y + 1.5)}`, 3.5, "#f3ede4") : ""); }
+  return strokeP(`M${f(x - w)},${f(y - smile * 4)} Q${f(x)},${f(y + 3 + smile * 10)} ${f(x + w)},${f(y - smile * 4)}`, lw, lip);
 }
 
 // ---------------------------------------------------------------- heads (head mm, centre 0,0, y down; hy = head yaw)
 const SPEC = {
-  lukas: { rx: 94, ry: 112, skin: A.skin, skinS: A.skinS, iris: "#5b7f9a", irisD: "#2c4458" },
-  oma: { rx: 90, ry: 104, skin: A.oSkin, skinS: A.oSkinS, iris: "#6a87a2", irisD: "#34495e" },
+  lukas: { rx: 96, ry: 110, jw: 0.62, eyeY: 18, ew: 17, eh: 15, eyeL: 38, bw: 6.5, noseY: 50, mouthY: 82, mw: 20, iris: "#4f7391", lip: "#a8584e", blush: 0.5 },
+  oma: { rx: 92, ry: 106, jw: 0.7, eyeY: 12, ew: 14, eh: 10.5, eyeL: 37, bw: 4.5, noseY: 46, mouthY: 76, mw: 19, iris: "#5f7f9c", lip: "#9a554e", blush: 0.34 },
 };
+// the profile contour (facing +x): forehead, small nose, lips, round chin, jaw, the back of the skull
+const PROFILE = "M78,-60 C84,-44 88,-24 88,-4 C86,6 90,14 96,24 C102,32 113,38 110,46 C109,52 100,53 94,54 C92,58 97,62 97,67 C97,71 92,72 90,73 C95,75 97,80 94,85 C90,89 90,92 92,97 C94,106 84,114 68,113 C40,112 14,104 -6,90 C-22,80 -34,84 -44,96 L-70,80 C-92,56 -102,10 -98,-30 C-92,-90 -40,-114 10,-108 C46,-104 68,-88 78,-60 Z";
 function headLukas(hy, st, C, iw) {
-  const c = Math.cos(rad(hy)), s = Math.sin(rad(hy)), S = SPEC.lukas, rx = S.rx, ry = S.ry, oma = st.kind === "oma", R = oma ? SPEC.oma : S;
-  const fe = { fear: st.fear, strain: st.strain, smile: st.smile, talk: st.talk, blink: st.blink, look: st.look, lookY: st.lookY };
+  const c = Math.cos(rad(hy)), s = Math.sin(rad(hy)), oma = st.kind === "oma", R = oma ? SPEC.oma : SPEC.lukas, rx = R.rx, ry = R.ry;
+  const skin = oma ? C.oSkin : C.skin, skinS = oma ? C.oSkinS : C.skinS, hairC = oma ? C.oHair : C.hair, hairS = oma ? C.oHairS : C.hairS, lineC = mix(skinS, INK, 0.3);
+  const fe = { fear: st.fear, strain: st.strain, smile: st.smile, talk: st.talk, blink: st.blink, look: st.look, lookY: st.lookY, stern: st.stern };
   const P = (lat, y, z) => [lat * c + z * s, y, z * c - lat * s];
+  const eyeY = R.eyeY, bid = uid("ab");
+  const blushDef = `<defs><radialGradient id="${bid}"><stop offset="0" stop-color="${A.blush}" stop-opacity="${R.blush}"/><stop offset="1" stop-color="${A.blush}" stop-opacity="0"/></radialGradient></defs>`;
+  const ear = (x, y, w, g, ring) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="24" fill="${skin}" ${sk(iw)}/>` + strokeP(`M${f(x - g * w * 0.25)},${f(y - 11)} q${f(g * w * 0.6)},11 0,22`, 3.5, lineC, `opacity="0.7"`) + (ring ? `<circle cx="${f(x)}" cy="${f(y + 27)}" r="5.5" fill="#d8b860" ${sk(iw * 0.6)}/>` : "");
   let o = "";
   const back = c < -0.25, prof = !back && Math.abs(s) > 0.8;
-  const hairC = oma ? C.oHair : C.hair, hairS = oma ? C.oHairS : C.hairS;
   if (back) {
-    // back of the head: ears, nape hair, the beanie (Lukas) or the bun (Oma)
-    [-1, 1].forEach((g) => { const e = P(g * (R.rx - 4), 14, -8); if (e[2] < 30) o += `<ellipse cx="${f(e[0])}" cy="14" rx="${f(10 + 8 * Math.abs(s))}" ry="26" fill="${C.skinS}" ${sk(iw)}/>`; });
-    o += `<ellipse cx="0" cy="4" rx="${R.rx}" ry="${R.ry * 0.98}" fill="${hairC}" ${sk(iw)}/>`;
-    if (Math.abs(s) > 0.35) { const g = s > 0 ? 1 : -1, e = P(-g * (R.rx - 6), 16, 0); o += `<ellipse cx="${f(e[0] * 0.98)}" cy="18" rx="${f(12 + 10 * Math.abs(s))}" ry="27" fill="${oma ? C.oSkin : C.skin}" ${sk(iw)}/><path d="M${f(e[0] * 0.98 - g * 4)},6 q${f(-g * 8)},12 0,24" stroke="${C.skinS}" stroke-width="4" fill="none"/>`; }
-    if (!oma) { o += `<path d="M-70,30 Q-40,92 0,96 Q40,92 70,30 Z" fill="${C.hair}"/>` + [-50, -25, 0, 25, 50].map((x, i) => strokeP(`M${x},40 q${3 + i},${30 + 6 * hash(i)} ${-4 + i * 2},${50 + 8 * hash(i + 3)}`, 4, C.hairS)).join("");
+    // back of the head: both ears peek out, the near cheek shows as a sliver at 3/4 back; nape hair + beanie (Lukas), swept hair + bun (Oma)
+    const g = s > 0 ? 1 : -1, a = Math.abs(s);
+    [-1, 1].forEach((e) => { o += ear(e * (rx - 2) + g * a * 10, eyeY + 6, 11, e, 0); });
+    if (a > 0.2) o += `<ellipse cx="${f(g * a * 13)}" cy="6" rx="${rx}" ry="${f(ry * 0.96)}" fill="${skin}" ${sk(iw)}/>`;
+    o += `<ellipse cx="0" cy="2" rx="${rx}" ry="${f(ry * 0.97)}" fill="${hairC}" ${sk(iw)}/>`;
+    if (a > 0.35) o += ear(g * rx * (0.6 + 0.36 * Math.abs(c)), eyeY + 6, 8 + 7 * a, -g, 0);
+    if (!oma) { o += `<path d="M-74,30 Q-44,96 0,100 Q44,96 74,30 Z" fill="${C.hair}"/>` + [-50, -25, 0, 25, 50].map((x, i) => strokeP(`M${x},40 q${3 + i},${30 + 6 * hash(i)} ${-4 + i * 2},${46 + 8 * hash(i + 3)}`, 3.5, C.hairS, `opacity="0.7"`)).join("");
       o += beanie(0, s, C, iw, true); }
-    else { o += [-60, -30, 0, 30, 60].map((x, i) => strokeP(`M${x * 0.4},-100 Q${x},-40 ${x * 0.9},40`, 4, C.oHairS)).join("") + `<ellipse cx="0" cy="-70" rx="46" ry="40" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M-30,-80 q30,-18 60,0 M-28,-62 q28,-14 56,0`, 4, C.oHairS) + strokeP(`M16,-104 l30,-20 M22,-98 l30,-20`, 4, "#7a6a50"); }
+    else { const hid = uid("oh"); o += `<clipPath id="${hid}"><ellipse cx="0" cy="2" rx="${rx}" ry="${f(ry * 0.97)}"/></clipPath><g clip-path="url(#${hid})">` + [-70, -42, -14, 14, 42, 70].map((x, i) => strokeP(`M${x * 0.35},-70 Q${x},-10 ${x * 0.9},70`, i % 2 ? 6 : 4, i % 2 ? C.oHairL : C.oHairS, `opacity="0.7"`)).join("") + `</g>`;
+      o += `<ellipse cx="0" cy="-72" rx="46" ry="40" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M-30,-82 q30,-18 60,0`, 5, C.oHairL, `opacity="0.8"`) + strokeP(`M-28,-62 q28,-14 56,0`, 4, C.oHairS); }
     return o;
   }
   if (prof) {
-    const g = s > 0 ? 1 : -1; let p = "";
-    const face = [[-58, 76], [-96, 10], [-86, -62], [-22, -112], [56, -94], [84, -50], [92, -14], [93, 6], [112, 36], [114, 42], [96, 50], [98, 60], [92, 69], [97, 76], [92, 96], [72, 110], [36, 114], [0, 98], [-30, 92]];
-    const fp = oma ? face.map(([x, y]) => [x * 0.96, y * 0.94]) : face;
-    if (oma) p += `<ellipse cx="-86" cy="-58" rx="40" ry="38" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M-110,-70 q20,-14 44,0 M-112,-50 q22,-12 46,0`, 4, C.oHairS) + strokeP(`M-70,-96 l26,-24 M-62,-92 l26,-24`, 4, "#7a6a50");
-    p += `<path d="${loop(fp)}" fill="${C.skin}" ${sk(iw)}/>`;
-    p += `<path d="${loop(fp)}" fill="${C.skinS}" opacity="0.25" clip-path="none" transform="translate(-14,6) scale(0.9)"/>`;
-    // Lukas: one hair shape from the hat rim, a short sideburn in front of the ear, round over and behind it to the nape
-    if (!oma) p += `<path d="M24,-42 Q26,-12 16,6 Q6,-8 -14,-12 Q-36,-8 -40,22 Q-46,72 -58,112 Q-86,100 -96,44 Q-102,-6 -94,-44 Z" fill="${C.hair}"/>` + strokeP(`M-70,0 q-8,44 2,90 M-56,20 q-4,36 4,70`, 3, C.hairS, `opacity="0.7"`);
-    p += `<ellipse cx="-14" cy="16" rx="17" ry="25" fill="${C.skin}" ${sk(iw)}/><path d="M-12,4 q10,12 0,24" stroke="${C.skinS}" stroke-width="5" fill="none"/>`;
-    p += `<ellipse cx="46" cy="52" rx="24" ry="13" fill="${A.blush}" opacity="${oma ? 0.25 : 0.4}"/><circle cx="108" cy="38" r="9" fill="${A.blush}" opacity="${oma ? 0.2 : 0.45}"/>`;
-    // the eye in profile: an open wedge, iris to the front
-    const open = clamp(1 - (st.blink || 0)), fr = clamp(st.fear || 0), eh = 13 * (1 + 0.3 * fr) * Math.max(0.05, open) * (1 - 0.35 * clamp(st.strain || 0));
-    if (open < 0.18) p += strokeP(`M52,10 Q64,16 76,8`, 5, INK);
-    else { const id = uid("ae"), sh = `M52,${f(10 - eh * 0.2)} Q66,${f(10 - eh * 1.2)} 78,${f(10 - eh * 0.4)} Q74,${f(10 + eh * 0.9)} 52,${f(10 - eh * 0.2)} Z`;
-      p += `<clipPath id="${id}"><path d="${sh}"/></clipPath><path d="${sh}" fill="#f7f3ee"/><g clip-path="url(#${id})"><circle cx="${f(70 + (st.look || 0) * 4 - fr * 3)}" cy="${f(8 + fr * 2)}" r="${f(10 * (1 - fr * 0.25))}" fill="${R.iris}"/><circle cx="${f(71 + (st.look || 0) * 4 - fr * 3)}" cy="${f(8 + fr * 2)}" r="5" fill="#0d0a14"/><circle cx="73" cy="4" r="3" fill="#fff"/></g>` + strokeP(`M50,${f(10 - eh * 0.1)} Q66,${f(10 - eh * 1.3)} 80,${f(10 - eh * 0.4)}`, 5, INK); }
-    const lift = (st.fear || 0) * 9, knit = (st.strain || 0) * 8;
-    p += strokeP(`M44,${f(-14 - lift * 0.3)} Q62,${f(-24 - lift)} 84,${f(-16 - lift * 1.2 + knit)}`, oma ? 5 : 9, oma ? C.oHairS : C.hairS);
-    // mouth in profile
-    const op_ = Math.max(clamp(st.talk || 0), clamp(st.fear || 0) * 0.7);
-    if ((st.strain || 0) > 0.3) p += `<path d="M78,70 L96,68 L96,74 Z" fill="#5a2228"/>` + strokeP(`M78,71 L96,70`, 3, "#f4eee6");
-    else if (op_ > 0.12) p += `<path d="M80,70 Q94,64 98,68 Q96,${f(72 + op_ * 16)} 82,${f(72 + op_ * 8)} Z" fill="#5c2129" stroke="#9a5048" stroke-width="3"/>`;
-    else p += strokeP(`M80,${f(72 - (st.smile || 0) * 4)} Q88,72 96,69`, 4.5, "#9a5048");
-    if (oma) { p += `<circle cx="66" cy="8" r="22" fill="#fff" fill-opacity="0.1" stroke="${C.glass}" stroke-width="5"/>` + strokeP(`M44,6 L-6,4`, 5, C.glass) + strokeP(`M60,-24 q16,-6 30,4 M70,30 q10,10 6,24 M20,28 l-8,4 M22,40 l-8,6`, 3, C.skinS);
-      p += `<path d="M-80,-40 C-100,-110 30,-130 70,-80 Q40,-70 0,-60 Q-50,-50 -60,-10 Z" fill="${C.oHair}" ${sk(iw)}/>` + [0, 1, 2, 3].map((i) => strokeP(`M${-60 + i * 30},-96 Q${-50 + i * 26},-66 ${-60 + i * 20},-30`, 3.5, C.oHairS)).join("") + `<circle cx="-12" cy="44" r="6" fill="#d8b860" ${sk(iw * 0.6)}/>`;
-    } else { p += `<path d="M58,-56 q8,22 -4,34 q14,-10 24,-30 Z" fill="${C.hair}" ${sk(iw * 0.8)}/>` + [0, 1, 2].map((i) => `<circle cx="${30 + i * 9}" cy="${42 + (i % 2) * 7}" r="2.6" fill="#c2805e" opacity="0.6"/>`).join("");
-      p += beanie(0, 1, C, iw, false, true); }
+    const g = s > 0 ? 1 : -1, pid = uid("ap"), gid = uid("ag"); let p = blushDef;
+    if (oma) p += `<ellipse cx="-90" cy="-64" rx="40" ry="36" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M-116,-74 q22,-14 46,-2`, 5, C.oHairL, `opacity="0.8"`) + strokeP(`M-118,-54 q24,-12 48,0`, 4, C.oHairS);
+    p += `<clipPath id="${pid}"><path d="${PROFILE}"/></clipPath><path d="${PROFILE}" fill="${skin}"/>`;
+    p += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="-100" y1="0" x2="40" y2="0"><stop offset="0" stop-color="${skinS}" stop-opacity="0.5"/><stop offset="1" stop-color="${skinS}" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#${pid})"><rect x="-120" y="-130" width="250" height="260" fill="url(#${gid})"/><ellipse cx="52" cy="${R.noseY + 6}" rx="30" ry="20" fill="url(#${bid})"/>`;
+    // hair: Lukas a fringe under the hat rim, a short sideburn in front of the ear, round over and behind it to the nape; Oma swept back to the bun
+    const hair = oma ? "M70,-76 C40,-64 12,-40 -2,-14 C-14,-16 -24,-4 -28,16 C-34,42 -48,66 -62,80 L-110,60 L-110,-130 L70,-130 Z"
+      : "M90,-46 C92,-32 86,-22 76,-18 C58,-27 36,-27 22,-21 C15,-8 13,6 7,17 C1,6 -2,-8 -12,-13 C-28,-11 -32,10 -34,30 C-36,50 -44,70 -58,84 L-110,70 L-110,-60 L90,-60 Z";
+    p += `<path d="${hair}" fill="${hairC}"/>` + (oma ? [0, 1, 2, 3].map((i) => strokeP(`M${58 - i * 24},${-78 + i * 16} Q${-10 - i * 10},${-84 + i * 22} -84,${-58 + i * 24}`, i % 2 ? 4 : 6, i % 2 ? C.oHairS : C.oHairL, `opacity="0.75"`)).join("") + strokeP("M70,-76 C40,-64 12,-40 -2,-14 C-14,-16 -24,-4 -28,16 C-34,42 -48,66 -62,80", iw * 0.8, INK)
+      : strokeP("M-70,-10 q-8,40 4,80 M-52,6 q-4,34 2,62", 3, C.hairS, `opacity="0.6"`) + strokeP("M76,-18 C58,-27 36,-27 22,-21 C15,-8 13,6 7,17", 3, C.hairS, `opacity="0.8"`));
+    p += `</g><path d="${PROFILE}" fill="none" ${sk(iw)}/>`;
+    p += ear(-10, eyeY + 6, 15, 1, oma);
+    if (!oma) p += `<circle cx="106" cy="43" r="8" fill="${A.blush}" opacity="0.22"/>` + [0, 1, 2].map((i) => `<circle cx="${40 + i * 10}" cy="${R.noseY - 6 + (i % 2) * 7}" r="2.2" fill="#c2805e" opacity="0.5"/>`).join("");
+    // the eye in profile: the same almond, seen from the side (tall at the front), iris to the front
+    const open = clamp(1 - (st.blink || 0)), fr = clamp(st.fear || 0), eh = R.eh * (1 + 0.22 * fr) * Math.max(0.05, open) * (1 - 0.3 * clamp(st.strain || 0)), ey = eyeY;
+    if (open < 0.18) p += strokeP(`M52,${ey + 1} Q66,${ey + 7} 80,${ey}`, 4.5, INK);
+    else { const id = uid("ae"), topD = `M52,${f(ey + 2)} Q64,${f(ey - eh * 1.3)} 81,${f(ey - eh * 0.4)}`, sh = `${topD} Q82,${f(ey + eh * 0.7)} 68,${f(ey + eh * 0.85)} Q58,${f(ey + eh * 0.7)} 52,${f(ey + 2)} Z`, ir = R.eh * 0.9 * (1 - fr * 0.14);
+      p += `<clipPath id="${id}"><path d="${sh}"/></clipPath><path d="${sh}" fill="#f8f4ee"/><g clip-path="url(#${id})"><ellipse cx="${f(72 + Math.max(-1, Math.min(1, st.look || 0)) * 4)}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.72)}" ry="${f(ir)}" fill="${R.iris}"/><ellipse cx="${f(74 + Math.max(-1, Math.min(1, st.look || 0)) * 4)}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.38)}" ry="${f(ir * 0.56)}" fill="#141021"/><circle cx="76" cy="${f(ey - ir * 0.45)}" r="${f(ir * 0.28)}" fill="#fff"/></g>` + strokeP(topD, 4.5, INK); }
+    const lift = fr * 9, knit = clamp(st.strain || 0) * 8 + clamp(st.stern || 0) * 6;
+    p += strokeP(`M48,${f(ey - 21 - lift * 0.3)} Q64,${f(ey - 31 - lift)} 86,${f(ey - 24 - lift * 1.2 + knit)}`, R.bw, hairS);
+    // mouth in profile: the line runs back from the lips
+    const op_ = Math.max(clamp(st.talk || 0), fr * 0.7), sm = clamp(st.smile || 0) - 0.5 * clamp(st.stern || 0), my = 70;
+    if ((st.strain || 0) > 0.3) p += `<path d="M97,${my - 3} L78,${my - 2} L80,${my + 6} L96,${my + 5} Z" fill="#f4eee6" stroke="${R.lip}" stroke-width="3" stroke-linejoin="round"/>`;
+    else if (op_ > 0.12) p += `<path d="M98,${my - 3} Q88,${my - 2} 80,${my} Q86,${f(my + 4 + op_ * 14)} 96,${f(my + 5 + op_ * 9)} Z" fill="#5c2129" stroke="${R.lip}" stroke-width="3" stroke-linejoin="round"/>`;
+    else p += strokeP(`M96,${my} Q87,${f(my + 2 + sm * 2)} 79,${f(my - 1 - sm * 5)}`, 4.5, R.lip);
+    if (oma) p += `<ellipse cx="82" cy="${ey}" rx="8" ry="22" fill="#fff" fill-opacity="0.12" stroke="${C.glass}" stroke-width="4"/>` + strokeP(`M80,${ey - 8} L-6,${ey - 4}`, 4, C.glass) + strokeP(`M44,${ey - 2} l-9,-3 M44,${ey + 6} l-9,4 M86,56 Q79,64 80,78`, 3, lineC, `opacity="0.55"`);
+    else p += beanie(0, 1, C, iw, false, true);
     return g > 0 ? p : `<g transform="scale(-1,1)">${p}</g>`;
   }
-  // front / three-quarter
-  const fx = s, ex = (l) => P(l, 0, 80)[0];
-  [-1, 1].forEach((g) => { const e = P(g * (R.rx - 2), 0, -10); if (e[2] > -12) o += `<ellipse cx="${f(e[0])}" cy="${oma ? 14 : 18}" rx="${f(10 + 8 * Math.abs(c))}" ry="25" fill="${C.skin}" ${sk(iw)}/><path d="M${f(e[0] - g * 4)},8 q${f(g * 7)},10 0,22" stroke="${C.skinS}" stroke-width="4" fill="none"/>` + (oma ? `<circle cx="${f(e[0])}" cy="42" r="6" fill="#d8b860" ${sk(iw * 0.6)}/>` : ""); });
-  if (oma) o += `<ellipse cx="${f(-s * 30)}" cy="-92" rx="${f(40 + 10 * Math.abs(s))}" ry="36" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M${f(-s * 30 - 26)},-98 q26,-14 52,0`, 4, C.oHairS) + strokeP(`M${f(-s * 30 + 8)},-122 l26,-20 M${f(-s * 30 + 14)},-116 l26,-20`, 4, "#7a6a50");
-  const hp = `M${-rx * (oma ? 0.96 : 1)},-10 C${-rx * 1.05},-140 ${rx * 1.05},-140 ${rx * (oma ? 0.96 : 1)},-10 C${f(rx * 0.98 - Math.max(0, fx) * 30)},50 ${f(fx * 40 + rx * 0.45)},${f(ry * 0.95)} ${f(fx * 40)},${ry} C${f(fx * 40 - rx * 0.45)},${f(ry * 0.95)} ${f(-rx * 0.98 - Math.min(0, fx) * 30)},50 ${-rx},-10 Z`;
-  const id = uid("ah");
-  o += `<clipPath id="${id}"><path d="${hp}"/></clipPath><path d="${hp}" fill="${C.skin}"/>`;
-  const ls = st.light ?? 1;   // shade the side away from the key light
-  const gid = uid("ag");
-  o += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(-ls * rx)}" y1="0" x2="${f(ls * rx * 0.3)}" y2="0"><stop offset="0" stop-color="${C.skinS}" stop-opacity="0.5"/><stop offset="0.55" stop-color="${C.skinS}" stop-opacity="0.16"/><stop offset="1" stop-color="${C.skinS}" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#${id})"><rect x="${-rx - 20}" y="${-ry - 60}" width="${2 * rx + 40}" height="${2 * ry + 120}" fill="url(#${gid})"/><ellipse cx="${f(fx * 40)}" cy="${f(ry * 0.98)}" rx="44" ry="18" fill="${C.skinS}" opacity="0.35"/></g>`;
-  o += `<path d="${hp}" fill="none" ${sk(iw)}/>`;
-  // cheeks red from the cold, the nose tip too
-  [-1, 1].forEach((g) => { const e = P(g * 46, 50, 70); if (e[2] > 0) o += `<ellipse cx="${f(e[0])}" cy="50" rx="${f(22 * (0.5 + 0.5 * Math.abs(c)))}" ry="12" fill="${A.blush}" opacity="${oma ? 0.3 : 0.45}"/>`; });
-  const eyeY = oma ? 8 : 12, ew = oma ? 17 : 20, eh = oma ? 13 : 17;
-  [-1, 1].forEach((g) => { const e = P(g * 36, 0, 84), far = 1 - 0.42 * Math.max(0, g * s); if (e[2] > -10) o += eyeF(e[0], eyeY, ew * far, eh, { ...fe, look: (st.look || 0) + fx * 0.3, iris: R.iris, irisD: R.irisD, lw: 5, under: oma ? "#c08a74" : "#c99282" }); });
-  [-1, 1].forEach((g) => { const e = P(g * 36, 0, 84), far = 1 - 0.42 * Math.max(0, g * s), inner = -g; if (e[2] > -10) o += browF(e[0], eyeY - (oma ? 24 : 30), ew * far * 1.05, { ...fe, col: oma ? C.oHairS : C.hairS, bw: oma ? 5 : 9 }, inner); });
-  const nx = P(0, 0, 88)[0], nd = fx >= 0 ? 1 : -1;
-  o += strokeP(`M${f(nx - nd * 2)},26 Q${f(nx + nd * 10 + fx * 8)},44 ${f(nx + nd * 2)},50 Q${f(nx - nd * 6)},52 ${f(nx - nd * 12)},48`, 4.5, C.skinS) + `<circle cx="${f(nx)}" cy="44" r="9" fill="${A.blush}" opacity="${oma ? 0.2 : 0.4}"/>`;
-  const mx = P(0, 0, 92)[0];
-  o += mouthF(mx, oma ? 70 : 76, (oma ? 20 : 22) * (0.75 + 0.25 * Math.abs(c)), { ...fe, lip: oma ? "#94504a" : "#a45a50", lw: 4.5 });
-  if (oma) {
-    // round glasses, wrinkles, the white hair parted and pulled back
-    [-1, 1].forEach((g) => { const e = P(g * 36, 0, 84), far = 1 - 0.42 * Math.max(0, g * s); o += `<ellipse cx="${f(e[0])}" cy="${eyeY}" rx="${f(25 * far)}" ry="24" fill="#ffffff" fill-opacity="0.1" stroke="${C.glass}" stroke-width="5"/>`; o += strokeP(`M${f(e[0] + g * 26 * far)},${eyeY - 2} L${f(P(g * 86, 0, 20)[0])},${eyeY - 6}`, 4, C.glass); });
-    o += strokeP(`M${f(ex(-36) + 22)},${eyeY - 4} Q${f(nx)},${eyeY - 12} ${f(ex(36) - 22)},${eyeY - 4}`, 4, C.glass);
-    o += strokeP(`M${f(nx - 26)},-36 q26,-6 52,0 M${f(nx - 18)},-48 q18,-4 36,0`, 2.6, C.skinS, `opacity="0.6"`) + strokeP(`M${f(mx - 30)},56 q-6,14 -2,24 M${f(mx + 30)},56 q6,14 2,24`, 3, C.skinS);
-    [-1, 1].forEach((g) => { const e = P(g * 64, 0, 64); if (e[2] > 0) o += strokeP(`M${f(e[0])},${eyeY + 2} l${g * 10},2 M${f(e[0])},${eyeY + 10} l${g * 9},6`, 3, C.skinS); });
-    const cap = `M${-rx - 4},-26 C${-rx - 10},-136 ${rx + 10},-136 ${rx + 4},-26 Q${rx - 4},-56 ${f(rx * 0.5)},-70 Q${f(fx * 30 + 10)},-82 ${f(fx * 30)},-88 Q${f(fx * 30 - 10)},-82 ${-rx * 0.5},-70 Q${-rx + 4},-56 ${-rx - 4},-26 Z`, cid = uid("oc");
-    o += `<clipPath id="${cid}"><path d="${cap}"/></clipPath><path d="${cap}" fill="${C.oHair}"/><g clip-path="url(#${cid})">` + [-0.75, -0.45, -0.15, 0.2, 0.5, 0.8].map((u, i) => strokeP(`M${f(fx * 30 + u * 10)},-92 Q${f(u * rx * 0.8)},-96 ${f(u * rx * 1.08)},-40`, i % 2 ? 7 : 5, C.oHairL, `opacity="0.85"`)).join("") + strokeP(`M${-rx},-60 Q0,-130 ${rx},-60`, 10, C.oHairS, `opacity="0.35"`) + `</g><path d="${cap}" fill="none" ${sk(iw)}/>` + strokeP(`M${f(fx * 30)},-92 L${f(fx * 30)},-76`, 3.5, C.oHairS);
+  // front / three-quarter: a round skull, a soft jaw whose chin moves with the turn; the far cheek pulls in
+  const fx = s, a = Math.abs(fx), kR = Math.max(0, fx), kL = Math.max(0, -fx), cx = fx * 36;
+  const earS = (g, top) => { const e = P(g * (rx - 2), 0, -12), near = -g * s > 0.3; if (top ? !near : near || e[2] < -14) return ""; return ear(e[0], eyeY + 6, top ? 9 + 6 * a : 10 + 8 * Math.abs(c), top ? -g : g, oma); };
+  o += blushDef + earS(-1, 0) + earS(1, 0);
+  if (oma) o += `<ellipse cx="${f(-s * 30)}" cy="-96" rx="${f(42 + 8 * a)}" ry="36" fill="${C.oHair}" ${sk(iw)}/>` + strokeP(`M${f(-s * 30 - 24)},-112 q24,-12 48,0`, 5, C.oHairL, `opacity="0.8"`);
+  const hp = `M${-rx},-14 C${f(-rx * 1.04)},-142 ${f(rx * 1.04)},-142 ${rx},-14 C${f(rx * (1 - 0.16 * kR))},62 ${f(cx + rx * R.jw * (1 - 0.4 * kR + 0.2 * kL))},${ry + 2} ${f(cx)},${ry} C${f(cx - rx * R.jw * (1 - 0.4 * kL + 0.2 * kR))},${ry + 2} ${f(-rx * (1 - 0.16 * kL))},62 ${-rx},-14 Z`;
+  const id = uid("ah"), gid = uid("ag"), ls = st.light ?? 1;   // shade the side away from the key light
+  o += `<clipPath id="${id}"><path d="${hp}"/></clipPath><path d="${hp}" fill="${skin}"/>`;
+  o += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(-ls * rx)}" y1="0" x2="${f(ls * rx * 0.3)}" y2="0"><stop offset="0" stop-color="${skinS}" stop-opacity="0.5"/><stop offset="0.55" stop-color="${skinS}" stop-opacity="0.16"/><stop offset="1" stop-color="${skinS}" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#${id})"><rect x="${-rx - 20}" y="${-ry - 60}" width="${2 * rx + 40}" height="${2 * ry + 120}" fill="url(#${gid})"/>`;
+  // cheeks red from the cold: soft, inside the face
+  [-1, 1].forEach((g) => { const e = P(g * 50, 0, 50); if (e[2] > 0) o += `<ellipse cx="${f(e[0])}" cy="${R.noseY + 6}" rx="${f(30 * (0.55 + 0.45 * Math.abs(c)))}" ry="20" fill="url(#${bid})"/>`; });
+  const nx = P(0, 0, 72)[0], mx = P(0, 0, 64)[0], nd = fx >= 0 ? 1 : -1;
+  if (oma) { // wrinkles: one forehead line, smile lines, crow's feet (all inside the face)
+    o += strokeP(`M${f(nx - 22)},-28 q22,-5 44,0`, 2.6, lineC, `opacity="0.4"`);
+    [-1, 1].forEach((g) => { if (g * s < 0.25) o += strokeP(`M${f(nx + g * 15)},${R.noseY + 6} Q${f(mx + g * 31)},${R.mouthY - 12} ${f(mx + g * 29)},${R.mouthY + 4}`, 3, lineC, `opacity="0.45"`); const e = P(g * 66, 0, 62); if (e[2] > 20) o += strokeP(`M${f(e[0])},${eyeY - 2} l${g * 9},-3 M${f(e[0])},${eyeY + 6} l${g * 9},4`, 2.6, lineC, `opacity="0.5"`); });
   } else {
-    [-1, 1].forEach((g) => { for (let i = 0; i < 5; i++) { const e = P(g * (36 + jit(i * 3 + g, 16)), 0, 74); if (e[2] > 0) o += `<circle cx="${f(e[0])}" cy="${f(44 + jit(i * 7 + g, 9))}" r="2.6" fill="#c2805e" opacity="0.55"/>`; } });
-    // fringe under the beanie, sideburns at the ears
-    o += [-70, -45, -18, 10, 38, 64].map((l, i) => { const e = P(l, 0, Math.sqrt(Math.max(0, rx * rx - l * l)) * 0.95); return e[2] > -5 ? `<path d="M${f(e[0] - 15)},-50 Q${f(e[0] - 4)},${f(-14 + 8 * hash(i))} ${f(e[0] + 10 + fx * 6)},${f(-22 + 6 * hash(i + 2))} Q${f(e[0] + 6)},-40 ${f(e[0] + 16)},-50 Z" fill="${C.hair}" ${sk(iw * 0.8)}/>` : ""; }).join("");
-    o += beanie(fx, c, C, iw, false);
+    [-1, 1].forEach((g) => { for (let i = 0; i < 4; i++) { const e = P(g * (40 + jit(i * 3 + g, 16)), 0, 56); if (e[2] > 0) o += `<circle cx="${f(e[0])}" cy="${f(R.noseY - 2 + jit(i * 7 + g, 8))}" r="2.2" fill="#c2805e" opacity="0.5"/>`; } });
+    // the fringe under the beanie: one soft mass with a few tufts, sideburns down to the ears
+    const q = fx * 30, fr = [[-rx - 6, 22], [-rx + 9, 12], [-rx + 20, -16], [-52 + q, -30], [-24 + q, -15], [4 + q, -27], [32 + q, -14], [58 + q, -29], [rx - 20, -16], [rx - 9, 12], [rx + 6, 22]];
+    o += `<path d="M${pp(fr[0])}${crv(fr)} L${rx + 6},-90 L${-rx - 6},-90 Z" fill="${C.hair}"/>` + strokeP(smooth(fr.slice(2, 9)), 3, C.hairS, `opacity="0.8"`);
   }
+  o += `</g><path d="${hp}" fill="none" ${sk(iw)}/>` + earS(-1, 1) + earS(1, 1);
+  const eyes = [-1, 1].map((g) => ({ g, e: P(g * R.eyeL, 0, 56), far: 1 - 0.5 * Math.max(0, g * s) })).filter((q) => q.e[2] > 5);
+  eyes.forEach(({ e, far }) => { o += eyeF(e[0], eyeY, R.ew * far, R.eh, { ...fe, look: (st.look || 0) + fx * 0.3, iris: R.iris }); });
+  eyes.forEach(({ g, e, far }) => { o += browF(e[0], eyeY - (oma ? 22 : 25), R.ew * far * 1.15, { ...fe, col: hairS, bw: R.bw }, -g); });
+  // the nose: a small soft underside, the bridge line fades in as the head turns
+  o += strokeP(`M${f(nx - nd * 9)},${R.noseY - 2} Q${f(nx + nd * a * 4)},${R.noseY + 8} ${f(nx + nd * (9 + a * 8))},${R.noseY - 2}`, 4, lineC) + strokeP(`M${f(nx + nd * (2 + a * 4))},${R.noseY - 26} Q${f(nx + nd * (7 + a * 11))},${R.noseY - 10} ${f(nx + nd * (9 + a * 8))},${R.noseY - 2}`, 3.5, lineC, `opacity="${op((a - 0.1) * 2.5)}"`);
+  if (!oma) o += `<circle cx="${f(nx + nd * a * 6)}" cy="${R.noseY - 2}" r="9" fill="${A.blush}" opacity="0.2"/>`;
+  o += mouthF(mx, R.mouthY, R.mw * (0.8 + 0.2 * Math.abs(c)), { ...fe, lip: R.lip, lw: 4.5 });
+  if (oma) {
+    // round glasses; the grey hair parted in the middle and pulled back behind the ears
+    eyes.forEach(({ g, e, far }) => { o += `<ellipse cx="${f(e[0])}" cy="${eyeY}" rx="${f(25 * far)}" ry="24" fill="#ffffff" fill-opacity="0.12" stroke="${C.glass}" stroke-width="4"/>` + (g * s > 0.3 ? "" : strokeP(`M${f(e[0] + g * 25 * far)},${eyeY - 3} L${f(P(g * (rx - 4), 0, 4)[0])},${eyeY - 6}`, 3.5, C.glass)); });
+    if (eyes.length === 2) o += strokeP(`M${f(eyes[0].e[0] + 24 * eyes[0].far)},${eyeY - 5} Q${f(nx)},${eyeY - 13} ${f(eyes[1].e[0] - 24 * eyes[1].far)},${eyeY - 5}`, 3.5, C.glass);
+    const px = fx * 32, cap = `M${-rx - 3},-6 C${f(-rx * 1.07)},-142 ${f(rx * 1.07)},-142 ${rx + 3},-6 C${f(rx * 0.94)},-36 ${f(rx * 0.55 + px * 0.5)},-58 ${f(px + 5)},-66 L${f(px)},-60 L${f(px - 5)},-66 C${f(-rx * 0.55 + px * 0.5)},-58 ${f(-rx * 0.94)},-36 ${-rx - 3},-6 Z`, cid = uid("oc");
+    o += `<clipPath id="${cid}"><path d="${cap}"/></clipPath><path d="${cap}" fill="${C.oHair}"/><g clip-path="url(#${cid})">` + [-0.8, -0.5, -0.2, 0.2, 0.5, 0.8].map((u, i) => strokeP(`M${f(px + u * 8)},-72 Q${f(u * rx * 0.8)},-84 ${f(u * rx * 1.08)},-30`, i % 2 ? 6 : 4, i % 2 ? C.oHairL : C.oHairS, `opacity="0.7"`)).join("") + `</g><path d="${cap}" fill="none" ${sk(iw)}/>`;
+  } else o += beanie(fx, c, C, iw, false);
   return o;
 }
 // the beanie: knit rib band, crown, pompom (side = the profile, back = from behind)
@@ -327,10 +336,10 @@ function auHead(hy, r, C, iw, t) {
 
 // ---------------------------------------------------------------- the rig
 const BODY = {
-  lukas: { hipY: -912, hipW: 88, thigh: 425, shin: 410, ank: 80, spine: 470, shW: 174, up: 280, fo: 250, palm: 0.42, headUp: 170, headK: 1.16, upW: 114, legW: [140, 116, 104],
+  lukas: { hipY: -912, hipW: 88, thigh: 425, shin: 410, ank: 80, spine: 470, shW: 174, up: 280, fo: 250, palm: 0.42, headUp: 174, headK: 1.27, upW: 114, legW: [140, 116, 104],
     sec: [[-170, 184, 150], [0, 168, 128], [150, 158, 118], [320, 182, 130], [430, 180, 116]] },
-  oma: { hipY: -800, hipW: 90, thigh: 380, shin: 365, ank: 55, spine: 450, shW: 140, shSlope: 34, up: 265, fo: 235, palm: 0.4, headUp: 160, headK: 1.12, upW: 100, legW: [120, 92, 80],
-    sec: [[-470, 262, 214], [-180, 222, 176], [0, 200, 156], [180, 170, 138], [340, 156, 128], [430, 124, 100]] },
+  oma: { hipY: -800, hipW: 90, thigh: 380, shin: 365, ank: 55, spine: 450, shW: 140, shSlope: 34, up: 265, fo: 235, palm: 0.4, headUp: 150, headK: 1.2, upW: 104, legW: [120, 92, 80],
+    sec: [[-470, 262, 214], [-180, 222, 176], [0, 200, 156], [180, 184, 148], [340, 168, 134], [430, 128, 102]] },
 };
 const BOOT = [[-58, -118], [48, -118], [66, -34], [140, 6], [168, 48], [160, 80], [-72, 80], [-80, 26]];
 
@@ -555,18 +564,18 @@ function person(kind, st, t) {
   }
   // arms
   const sleeve = cloth, armSvg = (sh, el, wr, g, pose, bar) => {
-    const a = S(sh), e = S(el), w = S(wr), up = seg(a, e, B.upW, B.upW * 0.86, sleeve, iw, [0, 0]);
+    const a0 = S(sh), a = [a0[0], a0[1] + B.upW * 0.34, a0[2]], e = S(el), w = S(wr), up = seg(a, e, B.upW, B.upW * 0.86, sleeve, iw, [0, 0]);
     const fa = foreArm(e, w, { scale: B.palm, sleeve, skin: C.skin === undefined ? A.skin : (oma ? C.oSkin : C.skin), pose, bar, mirror: (g > 0) !== (s >= 0 ? c >= 0 : c < 0) });
     const ec = `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(B.upW * 0.43 + iw / 2)}" fill="${INK}"/>`, ef = `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(B.upW * 0.43)}" fill="${sleeve}"/>`;
     const dx2 = w[0] - e[0], dy2 = w[1] - e[1], dd = Math.hypot(dx2, dy2) || 1, cr = strokeP(`M${f(e[0] - dy2 / dd * 20 + dx2 / dd * 6)},${f(e[1] + dx2 / dd * 20 + dy2 / dd * 6)} q${f(dx2 / dd * 18)},${f(dy2 / dd * 18)} ${f(-dy2 / dd * 26)},${f(dx2 / dd * 26)}`, 4, clothS, `opacity="0.8"`);
-    const cap = oma ? [`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.56 + iw / 2)}" fill="${INK}"/>`, `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.56)}" fill="${sleeve}"/>`] : ["", ""];
+    const cap = [`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.5 + iw / 2)}" fill="${INK}"/>`, `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.5)}" fill="${sleeve}"/>`];   // a round shoulder the width of the sleeve (no puff, no plank corner)
     return { d: (a[2] + e[2] + w[2]) / 3 + 1, svg: cap[0] + up.ink + ec + fa + up.fill + cap[1] + ef + cr + strokeP(`M${f(a[0])},${f(a[1])} L${f((a[0] + e[0]) / 2)},${f((a[1] + e[1]) / 2)}`, B.upW * 0.25, clothS, `opacity="0.35"`) };
   };
   items.push(armSvg(J.shL, J.eL, J.wL, 1, st.poseL ?? "open", st.barL), armSvg(J.shR, J.eR, J.wR, -1, st.poseR ?? "open", st.barR));
   // neck + scarf ring + head
   const hc = S(J.head), nb = S(J.sp(B.spine + 10)), hy = yaw + (st.turn || 0), tilt = (st.headTilt || 0) + (st.strain || 0) * Math.sin(t * 30) * 0.8;
   const HK = B.headK, skin = oma ? C.oSkin : C.skin, skinS = oma ? C.oSkinS : C.skinS;
-  let hs = attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hc[0], y: hc[1] }, rot: tilt, scale: HK, jaw: 80, wTop: 34, wBot: 44, skin, skinS, lw: iw });
+  let hs = attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hc[0], y: hc[1] }, rot: tilt, scale: HK, jaw: 80, wTop: oma ? 42 : 36, wBot: oma ? 56 : 46, skin, skinS, lw: iw });
   if (!oma) { const wrap = (h, rx2, rz) => { const r2 = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, q = S(add(J.sp(B.spine + h), add([Math.sin(a) * rx2, 0, 0], scl(J.fwd, Math.cos(a) * rz)))); r2.push([q[0], q[1]]); } return loop(r2); };
     [[18, 84, 76, 0.1], [46, 76, 68, -0.1]].forEach(([h, a2, b2, tw]) => { const d = wrap(h, a2, b2); hs += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(38 + iw * 2)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.scarf}" stroke-width="38" stroke-linejoin="round"/>` + strokeP(d, 30, C.scarfS, `stroke-dasharray="4 7" opacity="0.45"`) + [-11, 11].map((dh) => { const fr = []; for (let i = -6; i <= 6; i++) { const a = i / 12 * Math.PI * 0.92, q = S(add(J.sp(B.spine + h + dh), add([Math.sin(a) * a2 * 1.02, 0, 0], scl(J.fwd, Math.cos(a) * b2 * 1.02)))); fr.push([q[0], q[1]]); } return strokeP(smooth(fr), 4, "#e8d8b8", `opacity="0.9"`); }).join(""); }); }
   if (false) { const ring = [];
