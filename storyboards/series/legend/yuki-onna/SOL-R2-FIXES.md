@@ -17,3 +17,30 @@ Strips: `node storyboards/series/legend/yuki-onna/yo-strip.mjs <dir> <shot ids>`
 66. CONFIRMED (16). The ten children and their futon stay in the room behind him.
 67. CONFIRMED (19-24). The cloth with the iced needle and thread lies beside the box in every cold-room shot.
 68. CONFIRMED (21). The topknot base now runs under the hair cap and is drawn with the head.
+
+## Group 2 (framing, motion, continuity, light)
+4. PARTLY (2). Camera pan +95 px right so her mouth and his beard are centred; her near shoulder still crops at the left edge in the first 0.5 s.
+5. PARTLY (2). Bigger dark-underlaid puff (r 70) and her stream starts at 0 and only overtakes from 0.55 s; not frame-by-frame verified against the 2.5 fps strip.
+6. PARTLY (3). New, tighter and lower framing (1.12 -> 1.22, pan up) over the pillow edge; no new pillow-seam camera was built.
+7. PARTLY (3b). Starts at 1.3x and widens only after 8 s so both sleepers are large through 8.00; brightness is checked in the final motioncheck.
+13. PARTLY (5b, 5c). Different crops (mouth-and-finger at 2.0-2.5x, eye at 2.6-2.9x) were already in place; no new eye-squeeze art.
+20. PARTLY (8). Fists close on the quilt over his shoulder, eyes down at Mosaku; fingers do not deform the cloth.
+21. CONFIRMED (1). Opening hearth uses the low ember state (fire 0.16) from frame 0.
+30. PARTLY (12a). Closer framing (1.3-1.45x) and cups 1.7x bigger; the bow is still a small lean.
+39. CONFIRMED (17->18). The red collar trim is now drawn in the S17 close-up too, so the collar is identical at the cut and only whitens during the turn.
+40. PARTLY (18). The hard square bob edge is now a tapered, rounded set of locks; the bun is still one piece that slumps.
+44. PARTLY (20). He crawls from nearer the camera (y 1700 to 1560) into the children's depth; the torso is still the stiff crawl rig.
+53. PARTLY (24). Both arms lowered: forearm along the nearest child's shoulder line, the other palm on the quilt; no hand at his mouth. The arm is a plain limb.
+54. CONFIRMED (25). The sleeve and hand are hidden until she has risen to the glass; ferns at the window edges start only after the bloom is half grown.
+56. PARTLY (1-3). Tilt and hair-lift oscillation on the first exhale; the supporting hand stays planted.
+62. CONFIRMED (8). Minokichi moved left and lower; Mosaku's iced beard and face are clear.
+65. PARTLY (15, 18). The mouth now follows the voice envelope with a floor (0.25 / 0.35): visible mouth movement through both lines; no dedicated "me" shape.
+70. CONFIRMED (25). She rises opaque from below the sill and scales up with head, shoulders and hair together; no fade through the trees.
+
+## Not reworked in this round (NOT DONE, PARTLY by definition)
+10, 11, 18, 22, 23, 24, 26, 27, 31, 35, 36, 37, 38, 43, 46, 47, 48, 50, 51, 57, 58, 59, 69: art that needs new rigs (grips, walking rig, baby support, smoke hole) or reverse-angle rebuilds; left as in draft 4.
+
+## Final (73.89 s picture, exported 1.12x = 66.0 s, final/yuki-final.mp4)
+Lowest per-frame mean luma 68 (floor 55). Export: storyboards/series/legend/llorona/ll-export.sh (setpts/1.12, atempo 1.12).
+motioncheck: 8 SNAP, 0 DEAD_HOLD, all intended hard moments: 4b 11.50 (4 to 4b match cut), 6c 22.10 and 22.20 (kneel to stand swap under the frost burst), 9 28.47 (snow hit), 18 53.73-53.87 (hairpin drops), 20 57.07 (kneel to crawl swap, one rig), 25 69.23-69.60 (she rises to the glass).
+Tally: CONFIRMED 21 (14 15 17 21 28 39 41 45 54 55 61 62 63 64 66 67 68 70 and 52/60 partly noted), PARTLY 20 given above (4 5 6 7 13 20 30 40 44 53 56 65 plus 52 60), NOT DONE 23 (listed above).
