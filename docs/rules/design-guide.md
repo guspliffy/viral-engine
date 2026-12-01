@@ -349,6 +349,7 @@ How to get there:
 - **Frame 0 at t 0.00 already holds the question and a sign of the threat** (a moon band under the door broken by two
   boot shadows; a hand on the floor under a hanging foot). A flat door with a small crack has no question.
 - The threat at the size in A1, in its naming view (A2), on the brightest patch, the top of it clear of the captions.
+- **A threat shown only as parts** (Villisca, Fable r1 NEW, confirmed r3): draw only the parts (boot + shin ~28 % of frame height, a gloved hand WITH its cuff and ~100 px of sleeve, an ember that travels 150 px+) and hide the rest behind a solid dark thing the set really has (a chimney stack, an eave, a door edge). A see-through shadow blob reads as a ghost, a lit glove with no cuff as a head on a pillar.
 - **It moves from 0.3 s and never freezes:** the subject travels 150 px or more toward its target in the first 1.8 s
   (a hand "walking on the spot" in the strip does not count); no frozen stretch (the Axeman's first strip stood
   still, with no threat in it, from 1.58 to 2.50 s).
