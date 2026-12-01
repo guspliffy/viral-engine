@@ -47,6 +47,12 @@ export function scan(lines, { wps = 3.0, until = 10 } = {}) {
   }
   return out;
 }
+// Story length from the script (Jonny, 1 Dec 2026, the Hidebehind at 40.5 s: "really good. but sad that its so short"):
+// spoken words at 2.6 per second at normal speed (VoxCPM x1.15 reads incl. pauses: Hidebehind 94 words -> 40.5 s,
+// Yuki-onna 191 -> 73.9 s) plus 0.3 s between lines. Silent beats and songs come on top (El Coco 101 words -> 69.4 s),
+// so this is a floor. A NOTE, never a fail: no length target, the story is packed, not padded.
+export function estLength(lines) { const w = lines.reduce((a, l) => a + l[2].split(/\s+/).filter(Boolean).length, 0); return { words: w, s: w / 2.6 + 0.3 * Math.max(0, lines.length - 1) }; }
+export const SHORT_S = 50;
 // shot table rows: | # | <line ref> | <shot text> | ...  -> rows whose line starts before `until`
 export function scanShots(md, early) {
   const out = [];
@@ -71,5 +77,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const s of sh) console.log(`  shot ${s.shot.padEnd(3)} WARN AWAY      ${s.id} "${s.hit}"  ${s.text.slice(0, 90)}`);
   const n = found.filter((f) => f.kind !== "NAME").length + sh.length;
   console.log(`hookcheck: ${n} reset finding(s) + ${found.length - found.filter((f) => f.kind !== "NAME").length} NAME note(s) before ${until} s posted (${lines.length} lines, ~${wps} words/s)${n ? " -> stay with the threat to 10 s" : " -> PASS"}`);
+  const len = estLength(lines);
+  console.log(`length: ~${len.s.toFixed(0)} s at normal speed from ${len.words} words + silent beats${len.s < SHORT_S ? ` -> NOTE SHORT: under ${SHORT_S} s; the Hidebehind (40.5 s) felt too short to Jonny, so add a real beat (a rehook, a second scare) or plan its silent beats` : ""}`);
   process.exit(n && a.includes("--strict") ? 1 : 0);
 }
