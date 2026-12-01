@@ -27,8 +27,8 @@ if part in ("single", "full"):
     for lab, im in ims:
         im.save(f"{outDir}/{lab}.png"); print("wrote", f"{outDir}/{lab}.png")
     sys.exit(0)
-W, H, COLS, name = {"chars": (540, 960, 4, "characters-v2.jpg"), "sets": (360, 640, 6, "sets-v2.jpg"), "props": (540, 960, 3, "props-v2.jpg"),
-                    "strip": (216, 384, 8, "frame0-strip-v2.jpg"), "shots": (360, 640, 7, "shots-v2.jpg"), "burst": (216, 384, 8, "burst-v2.jpg"), "dev": (360, 640, 4, "dev.jpg")}[part]
+W, H, COLS, name = {"chars": (540, 960, 4, "characters-v3.jpg"), "sets": (360, 640, 6, "sets-v3.jpg"), "props": (540, 960, 3, "props-v3.jpg"),
+                    "strip": (216, 384, 8, "frame0-strip-v3.jpg"), "shots": (360, 640, 7, "shots-v3.jpg"), "burst": (216, 384, 8, "burst-v3.jpg"), "dev": (360, 640, 4, "dev.jpg")}[part]
 PAD, LAB = 8, (54 if W <= 360 else 34)
 import textwrap
 if W <= 360:

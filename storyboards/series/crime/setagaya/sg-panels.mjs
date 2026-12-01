@@ -50,7 +50,7 @@ const POSES = {
   ],
 };
 const CHARS = Object.keys(POSES).flatMap((w) => [[`${NAMES[w]}: front, 3/4, side, back`, turnPanel(w)], ...POSES[w].map(([lab, o]) => [`${NAMES[w]}: ${lab}`, o.pose === "bow" ? posePanel(w, o, 0.95, 400) : posePanel(w, o)])]);
-export const SINGLE = [["frame0-v2", () => SGL.shot("S01a", 0, 0.0)], ["held-v2", () => SGL.shot("S20", 0.5, 2)], ["frame0-t1.2-v2", () => SGL.shot("S01a", 1, 1.2)], ["S03-full-v2", () => SGL.shot("S03", 0.5, 1.5)], ["S05b-full-v2", () => SGL.shot("S05b", 0.5, 1)], ["S22-full-v2", () => SGL.shot("S22", 0.5, 1.5)]];
+export const SINGLE = [["frame0-v3", () => SGL.shot("S01a", 0, 0.0)], ["held-v3", () => SGL.shot("S20", 0.5, 2)], ["frame0-t1.2-v3", () => SGL.shot("S01a", 1, 1.2)], ["S03-full-v3", () => SGL.shot("S03", 0.5, 1.5)], ["S05b-full-v3", () => SGL.shot("S05b", 0.5, 1)], ["S22-full-v3", () => SGL.shot("S22", 0.5, 1.5)]];
 export const DEV = (process.env.SG_DEV_T ? [] : []).concat((process.env.SG_DEV || "S02,S03,S04,S05,S11,S12,S14,S15,S16").split(",").map((x) => { const [main, ...fl] = x.split("!"), [id, tt] = main.split("@"), ov = fl.length ? Object.fromEntries(fl.map((f) => f === "noact" ? ["actors", []] : f === "noleg" ? ["legV2", null] : f === "noover" ? ["over", null] : [f, true])) : null; return [x, () => SGL.shot(id, tt != null ? Math.min(1, +tt / 2.5) : 0.5, tt != null ? +tt : 1.5, ov)]; }));
 export function PANELS_OF(part) {
   if (part === "dev") return DEV;
@@ -123,7 +123,10 @@ export const PROPS = [
 const at0 = (t) => (t < 1.2 ? SGL.shot("S01a", t / 1.2, t) : SGL.shot("S01b", (t - 1.2) / 1.3, t - 1.2));
 export const STRIP = Array.from({ length: 31 }, (_, i) => [`${(i / 12).toFixed(2)} s`, () => at0(i / 12)]);
 const TSHOT = { S01a: 1.0, S01b: 0.6, S14: 1.5, S09: 1.5 };
-export const SHOTSP = SGL.SHOT_LIST.map(([id, name]) => [`${id} ${name}`, () => SGL.shot(id, 0.5, TSHOT[id] ?? 1.5)]);
+export const SHOTSP = SGL.SHOT_LIST.flatMap(([id, name]) => id === "S26" ? [["print", 0.15], ["swab", 0.5], ["card", 0.85]].map(([w, u]) => [`${id} ${name} (insert: ${w})`, () => SGL.shot(id, u, 1.2)]) : [[`${id} ${name}`, () => SGL.shot(id, 0.5, TSHOT[id] ?? 1.5)]]);
 // ---------------------------------------------------------------- burst: heads + necks on turns, tilts, nods (A-check)
 const burstCell = (who, f) => () => { const G = geo(who), hk = 1.6; return paper(1920) + at(() => figure(who, { still: true, ...f }), 540, 1250 + (G.H - G.hh * 0.6) * hk, hk); };
-export const BURST = ["grandma", "detA", "man", "officer"].flatMap((w) => [[-1, 0, 0], [-0.5, 8, 0], [0, -6, 25], [0.3, 0, -20], [0.5, 10, 30], [0.8, -8, 0], [1, 0, 15], [0.35, 0, 0, 1]].map(([v, tl, nd, bk], i) => [`${w} ${bk ? "back" : `view ${v}`} tilt ${tl} nod ${nd}`, burstCell(w, { view: v, back: !!bk, head: { tilt: tl, nod: nd } })]));
+// whole-figure cells: clothing details must stay on the body when it bows 45 degrees, turns side-on or 3/4
+const bodyCell = (who, f) => () => { const G = geo(who), k = 1500 / G.H, x = f.pose === "bow" ? 400 : 540; return paper(1800) + shadowE(x, 1800, 200) + at(() => figure(who, { still: true, ...f }), x, 1800, k); };
+const BODY = ["man", "grandma", "detA", "detB", "forensic", "officer"].flatMap((w) => [[`${w} bow 45`, { view: 0.9, pose: "bow", lean: 45, arms: { L: "bow", R: "bow" } }], [`${w} side`, { view: 1 }], [`${w} 3/4`, { view: 0.5 }]].map(([l, f]) => [l, bodyCell(w, f)]));
+export const BURST = BODY.concat(["grandma", "detA", "man", "officer"].flatMap((w) => [[-1, 0, 0], [-0.5, 8, 0], [0, -6, 25], [0.3, 0, -20], [0.5, 10, 30], [0.8, -8, 0], [1, 0, 15], [0.35, 0, 0, 1]].map(([v, tl, nd, bk], i) => [`${w} ${bk ? "back" : `view ${v}`} tilt ${tl} nod ${nd}`, burstCell(w, { view: v, back: !!bk, head: { tilt: tl, nod: nd } })])));
