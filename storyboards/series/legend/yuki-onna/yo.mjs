@@ -224,10 +224,11 @@ shot("9", "L07", () => LN("L07").at - 0.05, (u, x) => {
 // 10 L08 CLOSE on O-Yuki first (same face as the snow woman), then wide: dusk road, she steps up beside him, he lifts the umbrella
 shot("10a", "L08", () => LN("L08").at - 0.05, (u, x) => { const r = YO.road(u), o = YO.oyuki({ x: 440, y: 4470, k: 24, fx: 0.3, smile: 0.4 + 0.3 * E(u / 1.2), look: 0.2, open: 1.05 - 0.9 * L.blinkAmt(u, [0.9, 1.9]) }, u); return cam(lerp(1.0, 1.06, clamp(u / 1.6)), 540, 1100, 0, 0, () => { face(o.head.x, o.head.y + 40, 300); return zoomF(r.back, 1.9, 520, 1050) + o.svg + r.front; }); });
 shot("10b", "L08", () => WD("L08", "beside") - 0.4, (u, x) => {
-  // her arrival: eased glide tied to a real step cycle (stride 32 cm x k per half cycle) so a foot lifts, lands and takes weight; he turns to her
-  const r = YO.road(u), ls = E(u / 1.2), pa = E(u / 1.5), ox = lerp(1000, 700, pa), ph = pa * 3 * Math.PI, mph = u * 2.2;
-  const m = YO.minokichi({ x: 440, y: 1590, k: 5.6, pose: "walk", walk: mph, mino: 1, hold: "umbrella", wN: [16, -104 + 6 * (1 - ls)], wF: [7, -84], lean: 1.4 * Math.sin(mph) * (1 - pa * 0.7), look: lerp(0.2, 0.9, E((u - 0.5) / 0.5)), fx: lerp(0.3, 0.7, E((u - 0.5) / 0.5)), smile: 0.6 }, u);
-  const o = YO.oyuki({ x: ox, y: 1600, k: 5.4, flip: -1, pose: "walk", walk: ph, smile: 0.7, look: 0.6, wN: [-3 + 6 * Math.sin(ph), -84], wF: [3 - 6 * Math.sin(ph), -86] }, u);
+  // both walk on real step cycles: the body travel is computed from the planted foot (stepD), the stance leg straightens under the hip, the swing foot lifts and lands, both come to rest side by side; her shoes and hem follow her feet
+  const r = YO.road(u), pa = E(u / 1.5), ph = pa * 2 * Math.PI, halt = E((u - 1.1) / 0.4), ls = E(u / 1.2), K = 5.6, KO = 5.4, A = 16, D = stepD(2 * Math.PI, A);
+  const mx = 440 - (D - stepD(ph, A)) * K, ox = 715 + (D - stepD(ph, A)) * KO, sw = Math.sin(ph) * (1 - halt), settle = u > 1.4 ? 5 * Math.exp(-(u - 1.4) * 4.5) * Math.sin((u - 1.4) * 15) : 0;
+  const m = YO.minokichi({ x: mx, y: 1590, k: K, pose: "walk", walk: ph, stride: A, halt, mino: 1, hold: "umbrella", umb: 3.5 * sw, wN: [16, -104 + 6 * (1 - ls) + 1.2 * Math.abs(Math.cos(ph)) * (1 - halt)], wF: [7 + 5 * sw, -84], lean: 2 * sw, look: lerp(0.2, 0.9, E((u - 0.5) / 0.5)), fx: lerp(0.3, 0.7, E((u - 0.5) / 0.5)), smile: 0.6 }, u);
+  const o = YO.oyuki({ x: ox, y: 1600, k: KO, flip: -1, pose: "walk", walk: ph, stride: A, halt, hemSw: 4 * sw * (1 - halt) + settle, smile: 0.7, look: 0.6, wN: [-3 + 6 * sw, -84], wF: [3 - 6 * sw, -86] }, u);
   fh(m.head, 90); fh(o.head, 90); return cam(lerp(1.15, 1.0, E(u / 3)), 560, 1500, 0, 0, () => r.back + m.svg + o.svg + YO.puff(m.mouth.x + 30, m.mouth.y, 50, u, 1) + r.front);
 });
 // 11 L09 low on the road: only HIS footprints, one new print per planted step behind him; she walks on the clear side
