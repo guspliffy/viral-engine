@@ -201,7 +201,7 @@ function hairOf(ch, th, sn, cs, o, t, layer) {
   if (wet > 0) for (const sd of [-1, 1]) {
     if (V(sd * 70) < 0.15) continue;
     const across = sd < 0 && (o.across ?? 1), x0 = X(sd * 12), x1 = across ? X(sd * 30, Rr + 0.2) : X(sd * 66, Rr + 0.2), x2 = across ? X(sd * 40, Rr - 0.2) : X(sd * 74, Rr - 0.2), w = S.hlw;
-    if (across) { s2 += `<path d="M${f(x0)},-12.8 Q${f(x1 + sd * 0.6)},-3 ${f(x2 + sw * 0.3)},9 Q${f(x2 + sd * 1.4)},14 ${f(x2 + sd * 2.2 + sw * 0.4)},19 Q${f(x2 + sd * 0.6)},13 ${f(x2 - sd * 0.5)},8.6 Q${f(x1 - sd * 0.5)},-3 ${f(x0 + sd * 1.1)},-12.8 Z" fill="${ch.hair}" stroke="${INK}" stroke-width="${f(w * 0.7)}"/>`; continue; }
+    if (across) { s2 += `<path d="M${f(x0 - sd * 0.4)},-12.8 Q${f(x1 + sd * 1.1)},-3 ${f(x2 + sd * 0.4 + sw * 0.3)},9 Q${f(x2 + sd * 1.6)},14 ${f(x2 + sd * 2.2 + sw * 0.4)},19 Q${f(x2 - sd * 0.2)},13 ${f(x2 - sd * 0.8)},8.6 Q${f(x1 - sd * 0.9)},-3 ${f(x0 + sd * 1.4)},-12.8 Z" fill="#4a1a14" stroke="${INK}" stroke-width="${f(w * 0.7)}"/>`; continue; }
     s2 += `<path d="M${f(x0)},-12.8 Q${f(x1 + sd * 0.4)},-6 ${f(x2 + sw * 0.3)},${f(3 + 2 * wet)} q${f(-sd * 1.6)},1.6 ${f(-sd * 0.6)},-1.8 Q${f(x1 - sd * 0.8)},-5.4 ${f(x0 + sd * 1.2)},-12.8 Z" fill="${ch.hair}" stroke="${INK}" stroke-width="${f(w * 0.7)}"/>`;
   }
   return s2;
@@ -395,14 +395,21 @@ export function fig(st = {}, t = 0) {
       s += `<path d="M${f(nl[0])},${f(nl[1])} L${f(nl[0] - 2.6)},${f(nl[1] + 4.2)} L${f(nb[0])},${f(nb[1])} Z M${f(nr[0])},${f(nr[1])} L${f(nr[0] + 2.4)},${f(nr[1] + 4.2)} L${f(nb[0])},${f(nb[1])} Z" fill="none" stroke="${INK}" stroke-width="${f(S.lw)}" stroke-linejoin="round"/>`;
     }
   } else if (S.lg) s += `<path d="${tD}" fill="url(#${S.lg})"/>`;
-  // head (+ Mary's long locks in front of the shoulders)
-  s += headG(headSvg(ch, ho, t));
+  // Mary's long locks (Fable R2 A): each grows from under the hair cap (top hidden behind the head, drawn first),
+  // ~1.8 units (26-30 px at hero size) at the root, one soft S-bend, a point at the tip; one wet dark red-brown,
+  // solid fills only (no light overlay: stays opaque under the glass filter)
   if (ch.style === "mary" && !back) for (const sd of [-1, 1]) {
     const th = hturn * 80 * D2R, v = Math.cos(sd * 88 * D2R + th); if (v < -0.55) continue;
-    const x = (ch.rx + 0.4) * Math.sin(sd * 86 * D2R + th), sw = Math.sin(t * 1.5 + sd) * 0.6;
-    [[0, 46, 2.4, -7], [2.3, 38, 2, -2], [4.4, 31, 1.6, 2]].forEach(([dx, len, w, y0], j) => { const x0 = x + sd * (dx - 0.6), wv = (j % 2 ? -1 : 1) * 1.1, tip = [x0 + sd * (1.4 + j * 1.3) + sw * (1 + j * 0.3), y0 + len];
-      s += headG(hp(`M${f(x0 - sd * w * 0.5)},${f(y0)} C${f(x0 - sd * w * 0.3 + wv)},${f(y0 + len * 0.3)} ${f(tip[0] - sd * 0.5 - wv)},${f(y0 + len * 0.75)} ${f(tip[0])},${f(tip[1])} C${f(tip[0] + sd * 0.15 - wv)},${f(y0 + len * 0.7)} ${f(x0 + sd * w * 0.2 + wv)},${f(y0 + len * 0.3)} ${f(x0 + sd * w * 0.5)},${f(y0)} Z`, j ? mix(ch.hair, ch.hairS, 0.35 * j) : ch.hair, true) + L(`M${f(x0)},${f(y0 + 2)} C${f(x0 + wv * 0.5)},${f(y0 + len * 0.35)} ${f(tip[0] - sd * 0.6 - wv)},${f(y0 + len * 0.7)} ${f(tip[0] - sd * 0.1)},${f(tip[1] - 3)}`, S.hlw * 0.7, ch.hairHi, `opacity="0.55"`)); });
+    const x = (ch.rx - 1.4) * Math.sin(sd * 84 * D2R + th) * P.hs, sw = Math.sin(t * 1.5 + sd) * 0.6, hx = hc[0], hy = hc[1];
+    [[0, 52, 2.1, -7], [1.0, 44, 1.9, -6], [1.9, 36, 1.7, -4]].forEach(([dx, len, w, y0], j) => {
+      const x0 = hx + x + sd * dx * 0.8, Y = hy + y0 * P.hs, wv = (j % 2 ? -1 : 1) * 1.3, tip = [x0 + sd * (1.4 + j * 1.8) + sw * (1 + j * 0.3), Y + len * 0.86];
+      const col = j === 1 ? "#4a1a14" : "#5a1f18", gid = uid("lk");
+      s += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(Y)}" x2="0" y2="${f(tip[1])}"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#3a1410"/></linearGradient></defs>`;
+      const d = `M${f(x0 - sd * w * 0.5)},${f(Y)} C${f(x0 - sd * w * 0.5 + wv)},${f(Y + len * 0.3)} ${f(tip[0] - sd * w * 0.45 - wv)},${f(Y + len * 0.55)} ${f(tip[0])},${f(tip[1])} C${f(tip[0] + sd * w * 0.35 - wv)},${f(Y + len * 0.55)} ${f(x0 + sd * w * 0.5 + wv)},${f(Y + len * 0.3)} ${f(x0 + sd * w * 0.5)},${f(Y)} Z`;
+      s += `<path d="${d}" fill="url(#${gid})" stroke="${INK}" stroke-width="${f(S.hlw)}" stroke-linejoin="round"/>` + L(`M${f(x0 + sd * 0.2)},${f(Y + 3)} C${f(x0 + wv * 0.5)},${f(Y + len * 0.3)} ${f(tip[0] - sd * 0.5 - wv)},${f(Y + len * 0.55)} ${f(tip[0] - sd * 0.1)},${f(tip[1] - 4)}`, S.hlw * 0.6, "#8a4a3a", `opacity="0.5"`);
+    });
   }
+  s += headG(headSvg(ch, ho, t));
   if (back || a <= 0.15) s += inPx(armN.svg + (back ? "" : armF.svg)); else s += inPx(armN.svg);
   const X0 = st.x ?? 540, Y0 = st.y ?? 1700, M = (p) => ({ x: X0 + sg * p.x, y: Y0 + p.y });
   const svg = `<g transform="translate(${f(X0)},${f(Y0)}) scale(${f(sg * k)},${f(k)})">${s}</g>`;
@@ -588,13 +595,14 @@ export function bathClose(t = 0, o = {}) {
   // the reflected candle (smaller, higher, a little to the right) and its glow on the far wall
   if (lit) inner += candle(cx + 34, 1500, ck * 0.62, t + 0.05, { ...cand, pool: 1.6 });
   if (o.maryBehind) inner += o.maryBehind;
-  if (o.mia !== false) inner += `<g filter="url(#bm-glass)">${key("face", fig({ who: "mia", x: 430, y: 3064, k: 16.5, turn: -0.2, look: [0.15, 0], fear: 0.35, mouth: "press", lt: { dir: [0.5, 1], col: "#ffb860", a: 0.7 * ca + 0.08, sh: 0.4 }, ...(o.mia ?? {}) }, t).svg)}</g>`;
+  if (o.mia !== false) inner += `<g filter="url(#bm-glass)">${key("face", fig({ who: "mia", x: 430, y: 3064, k: 16.5, turn: -0.2, look: [0.15, 0], fear: 0.35, mouth: "press", tilt: 7, locks: 0, whites: ["#ece6e0", "#cfd3ea"], under: { col: "#f0b890", a: 0.35 }, lt: { dir: [0.5, 1], col: "#ffb860", a: 0.7 * ca + 0.08, sh: 0.4 }, ...(o.mia ?? {}) }, t).svg)}</g>`;
   if (o.maryFront) inner += o.maryFront;
   // lighting inside the glass: the candle pool + falloff to blue
   inner += glow(cx - 60, 1250, 820, "warm", 0.62 * ca) + shade(cx - 60, 1200, 1300, 0.55, C.night, 1);
   if (!lit) inner += tint(0.38, "#141c3c");
   let palm = null;
-  if (o.maryArm || o.maryPalm) { palm = o.maryPalm ?? glassPalm(o.maryArm); inner += fog(o.fogIn ?? [], o.trailsIn ?? []) + palm.svg; }
+  let over = "";
+  if (o.maryArm || o.maryPalm) { palm = o.maryPalm ?? glassPalm(o.maryArm); if (o.palmOver) { inner += fog(o.fogIn ?? [], o.trailsIn ?? []); over = palm.svg; } else inner += fog(o.fogIn ?? [], o.trailsIn ?? []) + palm.svg; }
   let s = R(0, 0, W, H, "#4f6f92") + R(0, 0, W, 114, TILE.paint) + R(0, 96, W, 18, "#000", `opacity="0.15"`) + `<path d="M440,30 L640,30 L620,92 L460,92 Z" fill="#d7dfe8" stroke="${INK}" stroke-width="2.4"/>` + R(500, 92, 80, 10, "#b8c0cc", `stroke="${INK}" stroke-width="2"`);
   s += mirror({ x: mx, y: my, w: mw, h: mh, frame: 36, col: TILE.wood, content: inner, fog: o.fog, trails: o.trails, sheenX: 0.42, wallShadow: 0 });
   // towel thrown over the mirror (beat 15): drapes from the top, a hand shape pushing it out from behind
@@ -615,7 +623,7 @@ export function bathClose(t = 0, o = {}) {
   if (o.darkCounter) { const gi = uid("dc"); s += `<defs><radialGradient id="${gi}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy - 60}" r="700"><stop offset="0.3" stop-color="#0d1230" stop-opacity="0"/><stop offset="0.42" stop-color="#0d1230" stop-opacity="0.3"/><stop offset="1" stop-color="#0d1230" stop-opacity="0.34"/></radialGradient></defs>` + R(0, cyB - 4, W, H - cyB + 4, `url(#${gi})`); }
   if (!lit) s += tint(0.32, "#141c3c");
   if (o.phoneLight) s += o.phoneLight;
-  return { svg: s, palm };
+  return { svg: s, palm, over };
 }
 export function matchbox(x, y, k) {
   return contact(x, y, k * 6, 0.6) + `<path d="M${f(x - k * 5)},${f(y)} L${f(x - k * 5)},${f(y - k * 2)} L${f(x - k * 3.6)},${f(y - k * 3.2)} L${f(x + k * 6.2)},${f(y - k * 3.2)} L${f(x + k * 5)},${f(y - k * 2)} L${f(x + k * 5)},${f(y)} Z" fill="#c33f36" stroke="${INK}" stroke-width="2"/>` + R(x - k * 5, y - k * 2, k * 10, k * 0.7, "#6a3b2a") +
@@ -624,7 +632,8 @@ export function matchbox(x, y, k) {
 // a towel over a mirror: hangs from the top, folds, its hem; push 0..1 = a hand shape pushing it out from behind
 export function towelOver(x, y, w, h, t = 0, o = {}) {
   const p = o.push ?? 0, px = o.px ?? x + w * 0.5, py = o.py ?? y + h * 0.5, hem = y + h * 0.92, k = 1.0 * p, sd = o.litSide ?? 1;
-  const tips = [[-105, -205], [-38, -240], [30, -232], [96, -195]].map(([dx, dy]) => [px + dx * k, py + dy * k]), heel = [px, py + 210 * k], hang = [[x - 30, y], [x + w + 30, y]];
+  // Fable R2 I: four fingertips on a 300 px arc and a heel; no outline anywhere on the bulge
+  const tips = [-58, -20, 20, 58].map((d) => [px + 176 * Math.sin(d * D2R) * k, py - 40 * k - 176 * Math.cos(d * D2R) * k]), heel = [px, py + 200 * k], hang = [[x - 30, y], [x + w + 30, y]];
   // the cloth outline: where the hand pushes, the hem edge pulls in toward the bulge
   const pull = 46 * p;
   let s = `<path d="M${f(x - 30)},${f(y)} L${f(x + w + 30)},${f(y)} L${f(x + w + 20 - pull * 0.4)},${f(hem)} Q${f(x + w * 0.7)},${f(hem + 30 - pull)} ${f(x + w * 0.45)},${f(hem + 6 - pull)} Q${f(x + w * 0.2)},${f(hem + 34 - pull)} ${f(x - 24 + pull * 0.4)},${f(hem + 10)} Z" fill="#e7d9b8" stroke="${INK}" stroke-width="3"/>`;
@@ -633,13 +642,14 @@ export function towelOver(x, y, w, h, t = 0, o = {}) {
   if (p <= 0) { [0.15, 0.37, 0.71, 0.88].forEach((u, i) => { const fx = x + w * u; s += `<path d="M${f(fx - 6)},${f(y + 20)} L${f(fx + 22)},${f(y + 20)} L${f(fx + 6 + jit(i, 20))},${f(hem - 10)} Z" fill="#b9a988" opacity="0.5"/>`; }); return s; }
   // taut folds: from the fingertips and the heel to the two hanging corners (tapered wedges)
   const wedge = (a, b, wd, col, opa) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * wd, ny = dx / l * wd; return `<path d="M${f(a[0] + nx)},${f(a[1] + ny)} Q${f((a[0] + b[0]) / 2)},${f((a[1] + b[1]) / 2 + 10)} ${f(b[0])},${f(b[1])} Q${f((a[0] + b[0]) / 2)},${f((a[1] + b[1]) / 2 + 16)} ${f(a[0] - nx)},${f(a[1] - ny)} Z" fill="${col}" opacity="${op(opa * p)}"/>`; };
-  [[tips[0], hang[0]], [tips[1], hang[0]], [tips[2], hang[1]], [tips[3], hang[1]], [heel, [x - 30, hem]], [heel, [x + w + 20, hem]]].forEach(([a, b], i) => { s += wedge(a, b, 12 + 4 * (i % 2), "#a8946c", 0.55) + wedge([a[0] + 10 * sd, a[1] - 6], b, 4, "#fff6e0", 0.5); });
-  // the bulge: soft shadow on the far side, the palm mound, four fingertip domes and the heel, a lit rim on the door side
-  s += `<ellipse cx="${f(px - 30 * sd)}" cy="${f(py + 20)}" rx="${f(160 * k)}" ry="${f(250 * k)}" fill="#3a3248" opacity="${op(0.28 * p)}" filter="url(#bm-b16)"/>`;
-  const dome = (cx, cy, r) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="#efe2c2" stroke="${INK}" stroke-width="2.4" stroke-opacity="0.6"/>` + `<path d="M${f(cx + sd * r * 0.2)},${f(cy - r * 0.95)} A${f(r)},${f(r)} 0 0 ${sd > 0 ? 1 : 0} ${f(cx + sd * r * 0.95)},${f(cy + r * 0.25)}" fill="none" stroke="#fff4dc" stroke-width="${f(r * 0.22)}" opacity="0.9"/>` + `<path d="M${f(cx - sd * r * 0.3)},${f(cy + r * 0.9)} A${f(r)},${f(r)} 0 0 ${sd > 0 ? 1 : 0} ${f(cx - sd * r * 0.95)},${f(cy - r * 0.2)}" fill="none" stroke="#8a7656" stroke-width="${f(r * 0.25)}" opacity="0.6"/>`;
-  s += `<path d="M${f(px - 135 * k)},${f(py + 150 * k)} Q${f(px - 150 * k)},${f(py - 110 * k)} ${f(px - 105 * k)},${f(py - 180 * k)} L${f(px + 100 * k)},${f(py - 170 * k)} Q${f(px + 150 * k)},${f(py - 100 * k)} ${f(px + 130 * k)},${f(py + 150 * k)} Q${f(px)},${f(py + 260 * k)} ${f(px - 135 * k)},${f(py + 150 * k)} Z" fill="#efe2c2" stroke="${INK}" stroke-width="2.4" stroke-opacity="0.6"/>`;
-  tips.forEach(([cx, cy], i) => { s += dome(cx, cy, (i === 1 || i === 2 ? 40 : 36) * k); });
-  s += dome(heel[0], heel[1] - 30 * k, 70 * k) + L(`M${f(px + sd * 135 * k)},${f(py + 150 * k)} Q${f(px + sd * 155 * k)},${f(py - 60 * k)} ${f(px + sd * 110 * k)},${f(py - 175 * k)}`, 10 * k, "#fff4dc", `opacity="0.8"`);
+  [[tips[0], hang[0]], [tips[1], hang[0]], [tips[2], hang[1]], [tips[3], hang[1]]].forEach(([a, b], i) => { s += wedge(a, b, 12 + 4 * (i % 2), "#a8946c", 0.55) + wedge([a[0] + 10 * sd, a[1] - 6], b, 4, "#fff6e0", 0.5); });
+  // the bulge: a soft far-side shadow, the palm mound and five shaded domes (lit side toward the door), no strokes
+  const gd = uid("dm"), gm = uid("pm");
+  s += `<defs><radialGradient id="${gd}" cx="${0.5 + 0.22 * sd}" cy="0.32" r="0.72"><stop offset="0" stop-color="#fff6e2"/><stop offset="0.5" stop-color="#eadbb8"/><stop offset="1" stop-color="#a8946c"/></radialGradient><radialGradient id="${gm}" cx="${0.5 + 0.15 * sd}" cy="0.4" r="0.6"><stop offset="0" stop-color="#efe2c2" stop-opacity="0.9"/><stop offset="1" stop-color="#efe2c2" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<ellipse cx="${f(px - 40 * sd)}" cy="${f(py + 30)}" rx="${f(190 * k)}" ry="${f(270 * k)}" fill="#3a3248" opacity="${op(0.3 * p)}" filter="url(#bm-b16)"/><ellipse cx="${f(px)}" cy="${f(py + 40 * k)}" rx="${f(170 * k)}" ry="${f(220 * k)}" fill="url(#${gm})"/>`;
+  const dome = (cx, cy, r) => `<ellipse cx="${f(cx - sd * r * 0.25)}" cy="${f(cy + r * 0.3)}" rx="${f(r * 1.05)}" ry="${f(r)}" fill="#5a4a50" opacity="${op(0.3 * p)}" filter="url(#bm-b16)"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="url(#${gd})"/>`;
+  tips.forEach(([cx, cy], i) => { s += dome(cx, cy, (i === 1 || i === 2 ? 42 : 37) * k); });
+  s += dome(heel[0], heel[1] - 30 * k, 78 * k);
   return s;
 }
 
@@ -650,14 +660,20 @@ export function towelOver(x, y, w, h, t = 0, o = {}) {
 export function frame0(t = 0, o = {}) {
   // Fable R1 #1: the hand turned 30 deg, fingers toward her cheek; the forearm reaches in from the right edge 17 deg
   // above level; palm 432 px tall, 60 px from the right edge at t 0; slides 130 px to her cheek from 0.3 s
-  const u = ease(clamp((t - 0.3) / 1.6)), sl = u * 130, Wd = 270, ang = -30, rt = { x: 1330, y: 1180 + 430 * 0.315 };
+  const u = ease(clamp((t - 0.3) / 1.6)), sl = u * 180, Wd = 270, ang = -30, rt = { x: 1330, y: 1180 + 430 * 0.315 };
   const wr = (v) => ({ x: 905 - v, y: 1180 - v * 0.1 }), w = wr(sl), ring = 30 + 60 * ease(clamp(t / 1.8));
   const P0 = glassPalm({ wrist: wr(0), root: rt, W: Wd, ang }), P1 = glassPalm({ wrist: w, root: rt, W: Wd, ang, press: 0.85 + 0.15 * u, ring });
   const trails = sl > 4 ? P0.tips.map((a, i) => ({ d: `M${f(a.x)},${f(a.y)} L${f(P1.tips[i].x)},${f(P1.tips[i].y)}`, w: Wd * 0.2 })) : [];
   const br = 0.5 + 0.5 * Math.sin(t * TAU / 3.4 + 3);
   const fogIn = [{ x: P0.palm.x - 40, y: P0.palm.y - 30, r: 250, a: 0.3, sq: 0.9 }], fogs = [{ x: 410, y: 1085, r: 70 + 36 * br, a: 0.22 + 0.2 * br, sq: 0.6 }];
   const blink = Math.max(0, 1 - Math.abs(t - 1.45) / 0.09);
-  return bathClose(t, { mia: { x: 350, blink, look: [0.12 + 0.1 * u, 0.05], breath: br, tilt: 7, mouth: "press", puff: 1, fear: 0.45, locks: 0, whites: ["#ece6e0", "#cfd3ea"], under: { col: "#f0b890", a: 0.35 }, lt: { dir: [0.5, 1], col: "#ffb860", a: 0.8, sh: 0.5 } }, maryPalm: P1, fog: fogs, fogIn, trailsIn: trails, candle: { lit: 1, lean: 0.25 + 0.35 * u }, door: {}, darkCounter: 1, ...o });
+  const mia = { x: 350, blink, look: [0.12 + 0.1 * u, 0.05], breath: br, tilt: 7, mouth: "press", puff: 1, fear: 0.45, locks: 0, whites: ["#ece6e0", "#cfd3ea"], under: { col: "#f0b890", a: 0.35 }, lt: { dir: [0.5, 1], col: "#ffb860", a: 0.8, sh: 0.5 }, ...(o.mia ?? {}) };
+  const r = bathClose(t, { maryPalm: P1, fog: fogs, fogIn, trailsIn: trails, candle: { lit: 1, lean: 0.25 + 0.35 * u }, door: {}, darkCounter: 1, palmOver: 1, ...o, mia });
+  // Fable R2 B: the eye whites are drawn after the glass tint and the night grade (an ungraded copy of her eyes,
+  // clipped to the two eye openings), so they read #ece6e0 on the candle side, #cfd3ea on the far side
+  const cid = uid("ey"), copy = fig({ who: "mia", x: 430, y: 3064, k: 16.5, turn: -0.2, ...mia }, t).svg;
+  r.over = `<defs><clipPath id="${cid}"><ellipse cx="217" cy="868" rx="37" ry="57"/><ellipse cx="357" cy="882" rx="47" ry="55"/></clipPath></defs><g clip-path="url(#${cid})">${copy}</g>` + r.over;
+  return r;
 }
 
 // ================================================================ SET 3: THE LIVING ROOM (sleepover)
@@ -685,9 +701,15 @@ export function sleepingBag(c, x, z0, z1, col, colS, o = {}) {
   if (zs != null) {
     // the bag over her legs (near part), a lap mound, the puffy opening rim across her waist
     front += `<path d="${outline(z0, zs, hh, 0.22)}" fill="${col}" stroke="${INK}" stroke-width="2.6"/>` + quilt(z0, zs, 0.2);
-    { const fb = P(x, 0.2, z0 + 0.14), fk = P(x, 0.27, zs - 0.48), lr0 = P(x, 0.24, z0 + 0.3), lr1 = P(x, 0.27, zs - 0.15), sc = P(x + w, 0.2, z0 + 0.14).x - fb.x, sk = P(x + w, 0.27, zs - 0.48).x - fk.x;
-      front += E(fb.x, fb.y - sc * 0.05, sc * 0.5, sc * 0.16, mix(col, "#ffffff", 0.16)) + L(`M${f(fb.x - sc * 0.5)},${f(fb.y + sc * 0.04)} Q${f(fb.x)},${f(fb.y + sc * 0.2)} ${f(fb.x + sc * 0.5)},${f(fb.y + sc * 0.04)}`, 2.4, colS) + L(`M${f(lr0.x - sc * 0.12)},${f(lr0.y)} L${f(lr1.x - sk * 0.12)},${f(lr1.y)} M${f(lr0.x + sc * 0.12)},${f(lr0.y)} L${f(lr1.x + sk * 0.12)},${f(lr1.y)}`, Math.max(3, sk * 0.05), colS, `opacity="0.8"`) + L(`M${f(lr0.x)},${f(lr0.y)} L${f(lr1.x)},${f(lr1.y)}`, Math.max(4, sk * 0.1), mix(col, "#ffffff", 0.2), `opacity="0.8"`);
-      for (const sd of [-1, 1]) front += E(fk.x + sd * sk * 0.22, fk.y, sk * 0.17, sk * 0.08, mix(col, "#ffffff", 0.18)) + L(`M${f(fk.x + sd * sk * 0.22 - sk * 0.17)},${f(fk.y + sk * 0.03)} Q${f(fk.x + sd * sk * 0.22)},${f(fk.y + sk * 0.11)} ${f(fk.x + sd * sk * 0.22 + sk * 0.17)},${f(fk.y + sk * 0.03)}`, 2.2, colS, `opacity="0.8"`); }
+    // Fable R2 G: the feet, the shins and the knees as FORM: shaded mounds (lit side toward the lamp, shadow side
+    // away), only their upper contour inked, so they break the bag's top line; no ovals, no bar
+    { const fb = P(x, 0.2, z0 + 0.12), fk = P(x, 0.27, zs - 0.48), sc = P(x + w, 0.2, z0 + 0.12).x - fb.x, sk = P(x + w, 0.27, zs - 0.48).x - fk.x, gid = uid("bg");
+      front += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${mix(col, "#ffffff", 0.22)}"/><stop offset="0.45" stop-color="${col}"/><stop offset="1" stop-color="${colS}"/></linearGradient></defs>`;
+      const mound = (cx, cy, rx, ry) => `<path d="M${f(cx - rx)},${f(cy + ry * 0.5)} C${f(cx - rx)},${f(cy - ry * 0.7)} ${f(cx - rx * 0.4)},${f(cy - ry)} ${f(cx)},${f(cy - ry)} C${f(cx + rx * 0.45)},${f(cy - ry)} ${f(cx + rx)},${f(cy - ry * 0.6)} ${f(cx + rx)},${f(cy + ry * 0.5)} Q${f(cx)},${f(cy + ry * 0.9)} ${f(cx - rx)},${f(cy + ry * 0.5)} Z" fill="url(#${gid})"/>` + L(`M${f(cx - rx * 0.92)},${f(cy - ry * 0.05)} C${f(cx - rx * 0.8)},${f(cy - ry * 0.85)} ${f(cx - rx * 0.3)},${f(cy - ry)} ${f(cx + rx * 0.1)},${f(cy - ry)} C${f(cx + rx * 0.5)},${f(cy - ry * 0.95)} ${f(cx + rx * 0.85)},${f(cy - ry * 0.55)} ${f(cx + rx * 0.92)},${f(cy)}`, 2.4, INK, `opacity="0.85"`);
+      // shins: one long soft ridge from the feet to the knees (shade only)
+      front += `<path d="M${f(fb.x - sc * 0.3)},${f(fb.y)} Q${f((fb.x + fk.x) / 2 - sk * 0.25)},${f((fb.y + fk.y) / 2)} ${f(fk.x - sk * 0.35)},${f(fk.y)} L${f(fk.x + sk * 0.35)},${f(fk.y)} Q${f((fb.x + fk.x) / 2 + sk * 0.3)},${f((fb.y + fk.y) / 2)} ${f(fb.x + sc * 0.3)},${f(fb.y)} Z" fill="url(#${gid})" opacity="0.7"/>`;
+      for (const sd of [-1, 1]) front += mound(fk.x + sd * sk * 0.2, fk.y, sk * 0.2, sk * 0.13);
+      front += mound(fb.x, fb.y, sc * 0.46, sc * 0.2); }
     const r0 = P(x - w * 0.98, 0.16, zs), r1 = P(x + w * 0.98, 0.16, zs), rm = P(x, 0.3, zs);
     front += `<path d="M${f(r0.x)},${f(r0.y + 8)} Q${f(rm.x)},${f(rm.y - 10)} ${f(r1.x)},${f(r1.y + 8)} Q${f(r1.x + 10)},${f(r1.y + 34)} ${f(r1.x - 8)},${f(r1.y + 40)} Q${f(rm.x)},${f(rm.y + 34)} ${f(r0.x + 8)},${f(r0.y + 40)} Q${f(r0.x - 10)},${f(r0.y + 34)} ${f(r0.x)},${f(r0.y + 8)} Z" fill="${col}" stroke="${INK}" stroke-width="2.6"/>` + L(`M${f(r0.x + 12)},${f(r0.y + 14)} Q${f(rm.x)},${f(rm.y - 2)} ${f(r1.x - 12)},${f(r1.y + 14)}`, 6, lin);
   }
@@ -787,11 +809,23 @@ export function blanketDrape(x, y, w, h, col, colS, t = 0, slide = 0, side = 0) 
 }
 
 // a head alone (close-ups that need no body logic): head + neck stub at (x, y) = head centre, k px per cm, rot deg
+// Fable R2 C/D: a camera in on a head keeps the neck and the collar: chin shadow on the neck, shoulders with one
+// shoulder line, two collar wedges, the placket with the top button, a few print dots
+function collarSvg(n, col, dots, ch, lw) {
+  const hi = mix(col, "#ffffff", 0.28), sh = mix(col, INK, 0.3);
+  let s = `<ellipse cx="0" cy="${f(n - 3.6)}" rx="4.4" ry="1.5" fill="${ch.skinS}" opacity="0.75"/>`;
+  s += `<path d="M-34,${f(n + 22)} Q-31,${f(n + 2.4)} -6.4,${f(n - 0.6)} L6.4,${f(n - 0.6)} Q31,${f(n + 2.4)} 34,${f(n + 22)} Z" fill="${col}" stroke="${INK}" stroke-width="${f(lw)}"/>`;
+  s += `<path d="M-11,${f(n + 1)} Q-14,${f(n + 3)} -15.5,${f(n + 8)}" fill="none" stroke="${sh}" stroke-width="${f(lw * 0.8)}"/>`;
+  for (let i = 0; i < dots; i++) { const a = hash(i * 7.1 + 3), b = hash(i * 3.7 + 11), x = (i % 2 ? 1 : -1) * (2.5 + a * 9.5), y = n + 3.5 + b * 6; s += `<circle cx="${f(x)}" cy="${f(y)}" r="0.75" fill="#fff4d6" stroke="${INK}" stroke-width="${f(lw * 0.5)}"/>`; }
+  s += L(`M0,${f(n + 3.6)} L0,${f(n + 22)}`, lw * 0.8, sh) + `<circle cx="0" cy="${f(n + 5.4)}" r="0.8" fill="${hi}" stroke="${INK}" stroke-width="${f(lw * 0.6)}"/>`;
+  s += `<path d="M-6.4,${f(n - 0.8)} L-10.5,${f(n + 1.2)} L-1.2,${f(n + 4.4)} Z" fill="${hi}" stroke="${INK}" stroke-width="${f(lw * 0.8)}" stroke-linejoin="round"/><path d="M6.4,${f(n - 0.8)} L10.5,${f(n + 1.2)} L1.2,${f(n + 4.4)} Z" fill="${hi}" stroke="${INK}" stroke-width="${f(lw * 0.8)}" stroke-linejoin="round"/>`;
+  return s;
+}
 export function headAt(who, x, y, k, o = {}, t = 0) {
   const ch = CH[who], lwPx = o.lwAbs ?? clamp(1.3 + 0.19 * k, 2, 6.5), S0 = S; S = { lw: lwPx / k, hlw: lwPx / k / ch.P.hs, lg: null, hg: null };
   let d = "";
   if (o.lt) { const g = lgrad(o.lt.dir[0] * 13, o.lt.dir[1] * 13, -o.lt.dir[0] * 13, -o.lt.dir[1] * 13, o.lt.col ?? C.warm, o.lt.a ?? 0.45, o.lt.sh ?? 0.35); d = g.def; S.hg = g.id; }
-  const out = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(o.rot ?? 0)}) scale(${f(k * ch.P.hs)})"><defs>${d}</defs>${o.neck ? `<path d="M-4,6 L-4.6,${o.neck} L4.6,${o.neck} L4,6 Z" fill="${ch.skin}" stroke="${INK}" stroke-width="${f(S.hlw)}"/>` + (o.collar ? `<path d="M-16,${o.neck - 2} Q0,${o.neck - 5} 16,${o.neck - 2} L20,${o.neck + 14} L-20,${o.neck + 14} Z" fill="${o.collar}" stroke="${INK}" stroke-width="${f(S.hlw)}"/>` : "") : ""}${headSvg(ch, o, t)}</g>`;
+  const out = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(o.rot ?? 0)}) scale(${f(k * ch.P.hs)})"><defs>${d}</defs>${o.neck ? `<path d="M-4,6 L-4.6,${o.neck} L4.6,${o.neck} L4,6 Z" fill="${ch.skin}" stroke="${INK}" stroke-width="${f(S.hlw)}"/>` + (o.collar ? collarSvg(o.neck, o.collar, o.collarDots ?? 0, ch, S.hlw) : "") : ""}${headSvg(ch, o, t)}</g>`;
   S = S0; return out;
 }
 // map a box (0..bw, 0..bh) drawn content onto a parallelogram (a door seen at an angle): p0 top-left, p1 top-right, p3 bottom-left
@@ -834,7 +868,7 @@ export function momRoom(t = 0, o = {}) {
   s += R(60, 360, 300, 460, "#e8e0d0", `stroke="${INK}" stroke-width="2.4"`) + R(76, 376, 268, 428, "#22305e") + `<circle cx="270" cy="470" r="46" fill="#dfeaff"/>` + glow(270, 470, 160, "cool", 0.7) + L(`M210,376 L210,804 M76,590 L344,590`, 10, "#e8e0d0");
   s += `<path d="M40,330 L130,330 Q120,800 150,1312 L40,1312 Z M380,330 L290,330 Q310,800 280,1312 L380,1312 Z" fill="#dfe6f2" opacity="0.55" stroke="${INK}" stroke-width="2"/>` + L(`M30,330 L390,330`, 6, "#b08a50") + L(`M80,360 Q75,800 95,1300 M335,360 Q345,800 330,1300`, 8, "#c9d2e6", `opacity="0.5"`);
   // her dressing gown on a hook by the wardrobe: a rounded shoulder, a hanging belt, the hem
-  s += `<circle cx="560" cy="520" r="10" fill="#c9a65a" stroke="${INK}" stroke-width="2"/><path d="M552,526 Q470,560 462,700 L450,1150 Q560,1185 676,1150 L650,700 Q646,560 568,526 Z" fill="#a8708a" stroke="${INK}" stroke-width="2.6"/><path d="M560,540 Q540,700 548,1160" fill="none" stroke="#7d4f66" stroke-width="5" opacity="0.8"/><path d="M470,760 L650,760" stroke="#e6c9d6" stroke-width="12" opacity="0.8"/><path d="M600,760 Q620,880 590,960 M612,760 Q640,870 628,940" fill="none" stroke="#e6c9d6" stroke-width="9"/>` + contact(560, 1312, 90, 0.4, 0.1);
+  s += `<circle cx="560" cy="520" r="10" fill="#c9a65a" stroke="${INK}" stroke-width="2"/><path d="M552,526 Q470,560 462,700 L450,1150 Q560,1185 676,1150 L650,700 Q646,560 568,526 Z" fill="#764e61" stroke="${INK}" stroke-width="2.6"/><path d="M560,540 Q540,700 548,1160" fill="none" stroke="#573747" stroke-width="5" opacity="0.8"/><path d="M470,760 L650,760" stroke="#a18c96" stroke-width="12" opacity="0.8"/><path d="M600,760 Q620,880 590,960 M612,760 Q640,870 628,940" fill="none" stroke="#a18c96" stroke-width="9"/>` + contact(560, 1312, 90, 0.4, 0.1);
   // the open bedroom door (right of the bed) is behind the camera: its hall light is a warm wedge on the floor + wall
   s += `<path d="M640,1920 L860,1330 L1000,1330 L1080,1600 L1080,1920 Z" fill="#ffcf8a" opacity="0.22"/>` + glow(900, 1500, 420, "warm", 0.35);
   // shelf headboard: a reading lamp (off), a book face down, a water glass, a small clock, a photo of Mia
@@ -890,7 +924,7 @@ export function hall(t = 0, o = {}) {
   // left: a peg rail with Mom's rounded winter coat and a scarf; two photos above
   [[70, 300, 150, 110, "#9cc0dc", "#e3cf9a", 0], [240, 290, 100, 130, "#9dc29a", "#8a6a4c", 1]].forEach(([x, y, w, h, a, b, i]) => { s += R(x, y, w, h, "#c9a65a", `stroke="${INK}" stroke-width="2.4"`) + R(x + 8, y + 8, w - 16, h - 16, a) + (i === 0 ? R(x + 8, y + h * 0.6, w - 16, h * 0.4 - 8, b) : `<circle cx="${x + w / 2}" cy="${y + h / 2 + 6}" r="${Math.min(w, h) * 0.22}" fill="${b}"/>`); });
   s += R(30, 520, 330, 26, "#a0805e", `stroke="${INK}" stroke-width="2.2"`) + [80, 190, 300].map((x) => `<circle cx="${x}" cy="560" r="10" fill="#c9a65a" stroke="${INK}" stroke-width="2"/>`).join("");
-  s += `<path d="M190,566 Q120,580 96,660 Q80,760 92,1000 Q96,1120 112,1160 Q190,1186 270,1160 Q288,1120 290,1000 Q300,760 284,660 Q262,580 190,566 Z" fill="#7a6a58" stroke="${INK}" stroke-width="2.6"/>` + L(`M190,600 L190,1160`, 3, "#5a4c3e") + [700, 820, 940, 1060].map((y) => `<circle cx="204" cy="${y}" r="7" fill="#d9c08a" stroke="${INK}" stroke-width="1.6"/>`).join("") + `<path d="M96,700 Q70,860 84,1040 L106,1040 Q100,860 120,700 Z M284,700 Q310,860 296,1040 L274,1040 Q280,860 262,700 Z" fill="#6a5c4c" stroke="${INK}" stroke-width="2"/>`;
+  if (!o.coatOver) s += `<path d="M190,566 Q120,580 96,660 Q80,760 92,1000 Q96,1120 112,1160 Q190,1186 270,1160 Q288,1120 290,1000 Q300,760 284,660 Q262,580 190,566 Z" fill="#7a6a58" stroke="${INK}" stroke-width="2.6"/>` + L(`M190,600 L190,1160`, 3, "#5a4c3e") + [700, 820, 940, 1060].map((y) => `<circle cx="204" cy="${y}" r="7" fill="#d9c08a" stroke="${INK}" stroke-width="1.6"/>`).join("") + `<path d="M96,700 Q70,860 84,1040 L106,1040 Q100,860 120,700 Z M284,700 Q310,860 296,1040 L274,1040 Q280,860 262,700 Z" fill="#6a5c4c" stroke="${INK}" stroke-width="2"/>`;
   s += `<path d="M300,566 Q330,700 318,860 L346,860 Q352,700 310,566 Z" fill="#c97a88" stroke="${INK}" stroke-width="2"/>` + contact(190, fy - 22, 120, 0.4, 0.1);
   // right: the door to the bathroom stairs side (panelled, closed), its frame and brass knob; a light switch
   s += R(790, 380, 290, fy - 24 - 380, TILE.wood, `stroke="${INK}" stroke-width="2.6"`) + R(812, 400, 270, fy - 24 - 400, "#c9c2b4", `stroke="${INK}" stroke-width="2.4"`) + R(844, 440, 200, 420, "none", `stroke="#a39c8e" stroke-width="5"`) + R(844, 920, 200, 520, "none", `stroke="#a39c8e" stroke-width="5"`) + `<circle cx="836" cy="980" r="14" fill="#c9a65a" stroke="${INK}" stroke-width="2"/>`;
@@ -900,6 +934,8 @@ export function hall(t = 0, o = {}) {
   s += mirror({ ...m, frame: 26, col: "#a0805e", content: (o.refl ?? hallReflection(m, t, o)), sheen: 0, tintA: 0.05 });
   s += R(m.x + 5, m.y + 5, m.w - 10, m.h - 10, "none", `stroke="#c9d3e6" stroke-width="10" opacity="0.45"`) + `<g opacity="0.18"><path d="M${m.x + 150},${m.y} L${m.x + 190},${m.y} L${m.x + 10},${m.y + 420} L${m.x},${m.y + 420} L${m.x},${m.y + 350} Z" fill="#fff"/><path d="M${m.x + 236},${m.y} L${m.x + 250},${m.y} L${m.x},${m.y + 590} L${m.x},${m.y + 556} Z" fill="#fff"/></g>`;
   s += contact(m.x + m.w / 2, m.y + m.h + 40, 140, 0.35, 0.08);
+  // Fable R2 I (b15): Mom's coat taken off the rail and hung over the hall mirror by its loop
+  if (o.coatOver) { const c = m.x + m.w / 2, y0 = m.y - 14; s += L(`M${c - 14},${y0 + 8} Q${c},${y0 - 22} ${c + 14},${y0 + 8}`, 4, "#5a4c3e") + `<path d="M${c},${y0 + 6} Q${c - 96},${y0 + 16} ${c - 146},${y0 + 110} Q${c - 172},${y0 + 220} ${c - 166},${y0 + 600} Q${c - 164},${y0 + 840} ${c - 150},${y0 + 930} Q${c},${y0 + 968} ${c + 150},${y0 + 930} Q${c + 164},${y0 + 840} ${c + 166},${y0 + 600} Q${c + 172},${y0 + 220} ${c + 146},${y0 + 110} Q${c + 96},${y0 + 16} ${c},${y0 + 6} Z" fill="#7a6a58" stroke="${INK}" stroke-width="2.6"/>` + `<path d="M${c - 40},${y0 + 12} L${c},${y0 + 150} L${c + 40},${y0 + 12} Z" fill="#5a4c3e" stroke="${INK}" stroke-width="2"/>` + L(`M${c},${y0 + 150} L${c},${y0 + 940} M${c - 110},${y0 + 160} Q${c - 130},${y0 + 500} ${c - 118},${y0 + 880} M${c + 110},${y0 + 160} Q${c + 130},${y0 + 500} ${c + 118},${y0 + 880}`, 3, "#5a4c3e") + [300, 470, 640, 810].map((y) => `<circle cx="${c + 14}" cy="${y0 + y}" r="8" fill="#d9c08a" stroke="${INK}" stroke-width="2"/>`).join("") + contact(c, y0 + 950, 150, 0.3, 0.08); }
   return { svg: s, mirror: m, floorY: fy, light: glow(160, 860, 700, "cool", 0.35) + shade(300, 900, 1300, 0.45, C.night, 1.2) };
 }
 export function hallReflection(m, t, o = {}) {
@@ -929,7 +965,7 @@ export function bathDoor(t = 0, o = {}) {
     s += headAt("zoe", zx, zy, zk, { th: 12, mouth: "grin", smile: 1, look: [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
     s += `<defs><radialGradient id="${cg}"><stop offset="0" stop-color="#cfe6ff" stop-opacity="${op(0.55 * zz)}"/><stop offset="0.5" stop-color="#cfe6ff" stop-opacity="${op(0.25 * zz)}"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(zx)}" cy="${f(zy + 130)}" rx="250" ry="210" fill="url(#${cg})"/>`;
     const ph = 0.6 * 24 * zk, pw2 = ph * 0.52, hx = zx + 40, hy = zy + 330 + ph * 0.55;
-    s += phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 60, y: zy + 700 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
+    s += phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 150, y: 2000 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
   }
   s += `<path d="M${dx + gap},${dy} L${dx + dw + 10},${dy - 40} L${dx + dw + 10},${dy + dh + 60} L${dx + gap},${dy + dh} Z" fill="#6f7aa8" stroke="${INK}" stroke-width="2.6"/>` + L(`M${dx + gap + 4},${dy + 10} L${dx + gap + 4},${dy + dh - 10}`, 8, "#cfe6ff", `opacity="0.75"`) + R(dx + gap + 30, 930, 22, 60, "#8f8a6a", `rx="6" stroke="${INK}" stroke-width="2"`);
   s += `<path d="M${dx + gap + 40},${dy + 60} L${dx + dw - 30},${dy + 30} L${dx + dw - 30},${dy + 700} L${dx + gap + 40},${dy + 700} Z" fill="none" stroke="#5d6794" stroke-width="5"/>`;
@@ -970,7 +1006,7 @@ export function glassesHeld(t = 0, o = {}) {
   { let fl = L(`M-20,120 Q300,330 620,170 Q820,80 1100,210`, 3, "#2b2233"); for (let i = 0; i < 15; i++) { const u = i / 14, x = lerp(-10, 1090, u), y = u < 0.58 ? 120 + Math.sin(u / 0.58 * Math.PI) * 150 - u * 60 : 170 + Math.sin((u - 0.58) / 0.42 * Math.PI) * -40 + (u - 0.58) * 90; fl += glow(x, y + 16, 46, "warm", 0.55) + `<ellipse cx="${f(x)}" cy="${f(y + 14)}" rx="7" ry="10" fill="${i % 3 ? "#ffd590" : "#ffb070"}" stroke="${INK}" stroke-width="2"/>`; } s += fl; }
   s += `<path d="M900,0 L1080,0 L1080,1920 L960,1920 Q920,900 900,0 Z" fill="#2f6f73" stroke="${INK}" stroke-width="2.4"/>` + L(`M970,0 Q980,900 1020,1920`, 14, "#245a5e", `opacity="0.8"`);
   const near = o.near ?? 1, k = 40, blink = o.blink ?? 0;
-  s += key("face", headAt("zoe", 560, 1000, k, { th: 20, fear: 0.9, open: 1.15, mouth: "o", look: [0, 0.05], blink, neck: 13.5, collar: C.zPj, lt: { dir: [-0.8, -0.5], col: "#ffc070", a: 0.45, sh: 0.4 }, lensContent: (l) => lensScene(l, t, { near }) }, t));
+  s += key("face", headAt("zoe", 560, 1000, k, { th: 20, fear: 0.9, open: 1.15, mouth: "o", look: [0, 0.05], blink, neck: 15, collar: C.zPj, collarDots: 7, lt: { dir: [-0.8, -0.5], col: "#ffc070", a: 0.45, sh: 0.4 }, lensContent: (l) => lensScene(l, t, { near }) }, t));
   return { svg: s + shade(540, 980, 1300, 0.4, C.night, 1) };
 }
 // ================================================================ HERO: HELD MOMENT B (story beat 18): THE PHONE SCREEN
@@ -984,9 +1020,9 @@ export function phoneScreenView(w, h, t = 0, o = {}) {
     const ak = 18, ax = w * 0.3, ay = h * 0.355;
     s += `<g filter="url(#bm-mary)">${key("mary", fig({ who: "mary", x: ax, y: ay + (168 - 13 * 0.86) * ak, k: ak, turn: 0.3, hturn: 0.05, tilt: 8, legs: "none", stare: 1, open: 1, tear: 1, look: [0.5, 0.35], lt: { dir: [1, -0.5], col: "#e8e4ff", a: 0.25 } }, t).svg)}</g>`;
   }
-  const hx = mxh - 215, hy = myh + 14 * mk - 85;
+  const hx = mxh - 290, hy = myh + 16 * mk + 1.5 * mk - 50 - 1.46 * 150;
   if (o.mary !== 0) s += key("mary", L(`M${f(hx - 40)},${f(hy - 420)} L${f(hx - 10)},${f(hy - 40)}`, 130, INK) + L(`M${f(hx - 40)},${f(hy - 420)} L${f(hx - 10)},${f(hy - 40)}`, 122, C.yDress));
-  s += `<g filter="url(#bm-dim)">` + key("face", headAt("mia", mxh, myh, mk, { th: -8, fear: 1, open: 1.2, mouth: "terror", look: [-0.55, -0.95], blink: o.blink ?? 0, neck: 14, collar: C.mPj, lt: { dir: [0.4, -1], col: "#ffc070", a: 0.45 } }, t)) + `</g>`;
+  s += `<g filter="url(#bm-dim)">` + key("face", headAt("mia", mxh, myh, mk, { th: -8, fear: 1, open: 1.2, mouth: "terror", look: [-0.55, -0.95], blink: o.blink ?? 0, neck: 16, collar: C.mPj, lt: { dir: [0.4, -1], col: "#ffc070", a: 0.45 } }, t)) + `</g>`;
   if (o.mary !== 0) {
     // her hand: pale, 150 px wide, fingers down, 40 px above Mia's shoulder; the dark sleeve comes from behind
     const Wd = 150;
@@ -1002,7 +1038,7 @@ export function phoneHeld(t = 0, o = {}) {
   s += R(0, 560, W, H - 560, "url(#bm-stitch)") + pillow(540, 470, 980, 330, "#f2ece0") + `<g opacity="0.35"><path d="M70,330 Q540,280 1010,330 L1010,610 Q540,660 70,610 Z" fill="url(#bm-moonmia)"/></g>`;
   const px = 150, py = 370, pw = 780, ph = 1400, rot = -2;
   // hands: mitt fists behind the lower sides, the thumbs over the bezel (in front)
-  s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.05 }, hand: { x: px + 10, y: py + ph - 40 }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true })}${attachedArm({ root: { edge: "bottom", at: 0.98 }, hand: { x: px + pw + 10, y: py + ph - 20 }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true })}</g>`;
+  s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.05 }, hand: { x: px + 90, y: py + ph - 40 }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true })}${attachedArm({ root: { edge: "bottom", at: 0.98 }, hand: { x: px + pw + 10, y: py + ph - 20 }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true })}</g>`;
   s += contact(px + pw / 2 + 20, py + ph + 10, pw * 0.5, 0.6, 0.06);
   s += phone(px, py, pw, ph, { rot, screen: `<g transform="translate(${px + 34},${py + 34})">${phoneScreenView(pw - 68, ph - 68, t, o)}</g>`, case: "#3b4a6e", wake: o.wake ?? 0 });
   // thumbs: rounded, skin #e9b99a, wrapping 40 px over the bezel onto the glass
@@ -1013,7 +1049,7 @@ export function phoneHeld(t = 0, o = {}) {
 // the phone on the pillow (story beat 17): face up, black glass with the ceiling light in it, buzzing
 export function phonePillow(t = 0, o = {}) {
   const bz = (o.buzz ?? 1) * (Math.sin(t * 90) * 4), px = 200 + bz, py = 760;
-  let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 }) + bunny(800, 1640, 33);
+  let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 }) + `<defs><filter id="bm-dk35"><feComponentTransfer><feFuncR type="linear" slope="0.65"/><feFuncG type="linear" slope="0.65"/><feFuncB type="linear" slope="0.65"/></feComponentTransfer></filter></defs><g filter="url(#bm-dk35)" transform="translate(1010,1700) rotate(-84)">${bunny(0, 0, 26)}</g>`;   // Fable R2 K: one phone length, lying down, 35 % darker
   s += contact(px + 170, py + 620, 220, 0.7, 0.12) + phone(px, py, 340, 620, { rot: 8, screen: glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4 }, t)}</g>`, wake: o.wake ?? 0 });
   // Mia's hand reaching in from the bottom
   if (o.reach) s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.3 }, hand: { x: 300, y: 1700 - o.reach * 120 }, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "open", look: "simple" })}</g>`;
@@ -1029,7 +1065,9 @@ export function reflTwo(t = 0, o = {}) {
   let s = R(0, 0, W, H, "#4f6f92") + mirror({ x: 520, y: 120, w: 650, h: 1420, frame: 34, col: TILE.wood, content: inner, sheenX: 0.4, wallShadow: 0 });
   s += R(0, 1580, W, 340, TILE.counter) + R(0, 1580, W, 12, "#c7c3bb") + candle(900, 1700, 9, t, { lean: o.lean ?? 0.2 });
   // Fable R1 #3: the real girl from behind her shoulder in back-3/4 (hair and a cheek edge), never a profile
-  s += fig({ who: "mia", x: 200, y: 980 + 133 * 14, k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6, legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
+  // Fable R2 E: the blink beat compares two faces, so both are in view: the real girl in front-3/4, lids shut
+  if (o.blinkReal) s += fig({ who: "mia", x: 250, y: 1000 + 133 * 14, k: 14, turn: 0.62, blink: 1, fear: 0.2, mouth: "press", legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
+  else s += fig({ who: "mia", x: 200, y: 980 + 133 * 14, k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6, legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
   return { svg: s + glow(900, 1500, 700, "warm", 0.4) + shade(700, 1300, 1400, 0.45, C.night, 1) };
 }
 // beat 12: the black window is a mirror: the lit room in it, and a pale palm pressing from the reflected side
@@ -1040,9 +1078,10 @@ export function windowPalm(t = 0, o = {}) {
   room += `<path d="M${wx + 40},${wy + wh * 0.7} Q${wx + ww / 2},${wy + wh * 0.6} ${wx + ww - 40},${wy + wh * 0.7} L${wx + ww - 40},${wy + wh * 0.86} L${wx + 40},${wy + wh * 0.86} Z" fill="#4f5f8a" stroke="${INK}" stroke-width="2.4"/>`;
   room += fig({ who: "mia", x: wx + ww * 0.3, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: 0.25, legs: "none", fear: 0.2, lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg + fig({ who: "zoe", x: wx + ww * 0.68, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: -0.2, legs: "none", lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg;
   room += R(wx, wy + wh * 0.84, ww, wh * 0.16, "#c76f8a", `opacity="0.8"`) + R(wx + ww * 0.5, wy + wh * 0.84, ww * 0.5, wh * 0.16, "#3f8f86", `opacity="0.8"`);
-  let inner = R(wx, wy, ww, wh, "#121733") + `<g opacity="0.34">${room}</g>`;
-  const pl = glassPalm({ wrist: { x: 600, y: 1260 - 40 * u }, root: { x: 760, y: 1640 }, W: 300, ang: -8, press: u, ring: 30 + 40 * u, taper: 0.2 });
+  let inner = R(wx, wy, ww, wh, "#121733") + `<g opacity="0.5">${room}</g>`;
+  const pl = glassPalm({ wrist: { x: 540, y: 1060 - 40 * u }, root: { x: 600, y: 1300 }, W: 300, ang: -8, press: u, ring: 30 + 40 * u, taper: 0.2 });
   inner += fog([{ x: 590, y: 1010, r: 300 * (0.7 + 0.3 * u), a: 0.3 * u }]) + `<g opacity="0.92">${pl.svg}</g>` + `<defs><linearGradient id="bm-wpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121733" stop-opacity="0"/><stop offset="1" stop-color="#121733" stop-opacity="0.85"/></linearGradient></defs>` + R(wx, 1380, ww, 140, "url(#bm-wpf)");
+  { const cid = uid("wr"); inner += `<defs><clipPath id="${cid}"><path d="M${wx},${wy + wh} L${wx},1150 L${wx + ww},1150 L${wx + ww},${wy + wh} Z"/></clipPath></defs><g clip-path="url(#${cid})">${R(wx, wy, ww, wh, "#121733")}<g opacity="0.5">${room}</g></g>`; }
   let s = R(0, 0, W, H, "#4f5d8e") + mirror({ x: wx, y: wy, w: ww, h: wh, frame: 34, col: "#e8e0d0", content: inner, sheenX: 0.25, tintA: 0.02, wallShadow: 0 });
   s += L(`M${wx + ww / 2},${wy} L${wx + ww / 2},${wy + wh} M${wx},${wy + wh * 0.42} L${wx + ww},${wy + wh * 0.42}`, 22, "#e8e0d0") + L(`M${wx + ww / 2},${wy} L${wx + ww / 2},${wy + wh} M${wx},${wy + wh * 0.42} L${wx + ww},${wy + wh * 0.42}`, 2.4, INK, `opacity="0.4"`);
   s += `<path d="M0,120 L150,120 Q120,900 170,1680 L0,1680 Z M1080,120 L930,120 Q960,900 910,1680 L1080,1680 Z" fill="#2f6f73" stroke="${INK}" stroke-width="2.4"/>` + L(`M60,140 Q50,900 80,1660 M1020,140 Q1030,900 1000,1660`, 16, "#245a5e", `opacity="0.8"`) + L(`M0,110 L1080,110`, 9, "#b08a50");
