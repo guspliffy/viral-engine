@@ -1,5 +1,5 @@
 {
- "_note": "The closet woman (SomeOnesCrime ep 3, Kasuya 2008): quiet domestic dread, no gore. Recorded instruments only: low strings, solo cello, koto, soft taiko, high violin harmonics; sparse. Beds + stings for the music map in storyboards/series/crime/closet/SHOTS.md; sfx = phone buzz, fusuma, lock, office, birds, kettle, crickets + train, torch, tatami creak, police car, dry tick, room tone, one breath.",
+ "_note": "The closet woman (SomeOnesCrime ep 3, Kasuya 2008): quiet domestic dread, no gore. Recorded instruments only: low strings, solo cello, koto, soft taiko, high violin harmonics; sparse. Beds + stings for the music map in storyboards/series/crime/closet/SHOTS.md; sfx = phone buzz, fusuma, lock, office, birds, kettle, crickets + train, torch, tatami creak, police car, dry tick, room tone, one breath. 30 Nov: Jonny on other drafts 'the scary humming is a bit annoying. id rather have ochestra like music in scary scenes' -> drones (cl-drone, cl-turn, cl-swell) re-prompted as moving orchestral phrases; fridge hum + room hum layers dropped from scary moments in cl-mix.mjs.",
  "sfx": [
   {
    "id": "cl-buzz",
@@ -261,7 +261,7 @@
     "tone"
    ],
    "prompts": [
-    "quiet empty house room tone at night, a very faint low hum, almost silence, realistic, no music",
+    "quiet empty house room tone at night, almost silence, realistic, no music",
     "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
    ],
    "seeds": [
@@ -329,8 +329,8 @@
    "bars": 3,
    "mood": "horror",
    "prompts": [
-    "A low dark bowed cello drone, almost still, one slow cello note falling downward, uneasy, very quiet. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
-    "Low sustained double bass and cello drone at 100 to 300 Hz, slowly breathing, a single long falling cello note, patient dread. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+    "Slow dark orchestral phrase: low strings and a muted french horn move through a short minor melody, a soft timpani roll underneath, uneasy, very quiet. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score.",
+    "A quiet ominous orchestral line, cellos and basses walking slowly down a minor scale, a bassoon answering, suspense. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score."
    ],
    "seeds": [
     9721
@@ -401,8 +401,8 @@
    "bars": 3,
    "mood": "horror",
    "prompts": [
-    "A deep sub boom hit then a low sustained string drone, everything drops away, dark, the turn of the story. No melody. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
-    "A single deep low impact then a long dark cello and bass drone, hollow, ominous silence around it. No melody. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+    "A sudden orchestral hit: timpani and low brass stab, then low strings play a slow descending minor figure, dark, the turn of the story. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score.",
+    "Orchestra drops into darkness: one deep timpani hit, then pizzicato basses creeping, a low clarinet line, suspense. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score."
    ],
    "seeds": [
     9771
@@ -490,8 +490,8 @@
    "bars": 4,
    "mood": "horror",
    "prompts": [
-    "A low string drone that swells slowly and steadily louder, cellos and basses rising, dread building, no release. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
-    "A deep dark drone growing louder and louder in one long crescendo on low strings, ominous. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+    "A full orchestra crescendo: strings and horns climb a rising minor melody with a timpani roll growing louder, dread building to a peak. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score.",
+    "Cinematic horror orchestra building: tremolo violins rising, brass swelling, timpani roll, no release. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score."
    ],
    "seeds": [
     9831

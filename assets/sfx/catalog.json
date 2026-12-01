@@ -5040,166 +5040,256 @@
     "kitchen"
    ]
   },
-  "ai/cl-buzz": {
+  "ai/bus-fan": {
    "family": "unsorted",
-   "says": "a phone vibrating on a desk (soundgen label, not yet measured)",
+   "says": "a small electric fan whirring (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/cl-buzz/cl-buzz-01.wav",
-    "ai/cl-buzz/cl-buzz-02.wav",
-    "ai/cl-buzz/cl-buzz-03.wav",
-    "ai/cl-buzz/cl-buzz-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "phone",
-    "buzz"
-   ]
-  },
-  "ai/cl-fusuma": {
-   "family": "unsorted",
-   "says": "a wooden sliding door (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-fusuma/cl-fusuma-01.wav",
-    "ai/cl-fusuma/cl-fusuma-02.wav",
-    "ai/cl-fusuma/cl-fusuma-03.wav",
-    "ai/cl-fusuma/cl-fusuma-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "door",
-    "wood",
-    "slide"
-   ]
-  },
-  "ai/cl-lock": {
-   "family": "unsorted",
-   "says": "a door lock click and a rattle (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-lock/cl-lock-01.wav",
-    "ai/cl-lock/cl-lock-02.wav",
-    "ai/cl-lock/cl-lock-03.wav",
-    "ai/cl-lock/cl-lock-04.wav",
-    "ai/cl-lock/cl-lock-05.wav",
-    "ai/cl-lock/cl-lock-06.wav",
-    "ai/cl-lock/cl-lock-07.wav",
-    "ai/cl-lock/cl-lock-08.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "lock",
-    "rattle"
-   ]
-  },
-  "ai/cl-office": {
-   "family": "unsorted",
-   "says": "quiet office ambience (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-office/cl-office-01.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "office",
-    "ambience"
-   ]
-  },
-  "ai/cl-morning": {
-   "family": "unsorted",
-   "says": "morning birdsong (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-morning/cl-morning-01.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "birds",
-    "morning"
-   ]
-  },
-  "ai/cl-kettle": {
-   "family": "unsorted",
-   "says": "a kettle simmering (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-kettle/cl-kettle-01.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "kettle",
-    "kitchen"
-   ]
-  },
-  "ai/cl-evening": {
-   "family": "unsorted",
-   "says": "evening crickets and a far train (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-evening/cl-evening-01.wav"
+    "ai/bus-fan/bus-fan-01.wav",
+    "ai/bus-fan/bus-fan-02.wav"
    ],
    "gain": 0.35,
    "tags": [
-    "crickets",
-    "train",
-    "evening"
+    "fan",
+    "motor",
+    "hum"
    ]
   },
-  "ai/cl-tatami": {
+  "ai/bus-fanstop": {
    "family": "unsorted",
-   "says": "a soft floor creak (soundgen label, not yet measured)",
+   "says": "a small fan winding down and stopping (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/cl-tatami/cl-tatami-01.wav",
-    "ai/cl-tatami/cl-tatami-02.wav",
-    "ai/cl-tatami/cl-tatami-03.wav",
-    "ai/cl-tatami/cl-tatami-04.wav"
+    "ai/bus-fanstop/bus-fanstop-01.wav",
+    "ai/bus-fanstop/bus-fanstop-02.wav",
+    "ai/bus-fanstop/bus-fanstop-03.wav",
+    "ai/bus-fanstop/bus-fanstop-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fan",
+    "stop",
+    "motor"
+   ]
+  },
+  "ai/bus-heart": {
+   "family": "unsorted",
+   "says": "a slow muffled heartbeat (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-heart/bus-heart-01.wav",
+    "ai/bus-heart/bus-heart-02.wav",
+    "ai/bus-heart/bus-heart-03.wav",
+    "ai/bus-heart/bus-heart-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "heartbeat",
+    "body"
+   ]
+  },
+  "ai/bus-lid": {
+   "family": "unsorted",
+   "says": "a heavy steel hatch slamming shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-lid/bus-lid-01.wav",
+    "ai/bus-lid/bus-lid-02.wav",
+    "ai/bus-lid/bus-lid-03.wav",
+    "ai/bus-lid/bus-lid-04.wav",
+    "ai/bus-lid/bus-lid-05.wav",
+    "ai/bus-lid/bus-lid-06.wav",
+    "ai/bus-lid/bus-lid-07.wav",
+    "ai/bus-lid/bus-lid-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "hatch",
+    "slam"
+   ]
+  },
+  "ai/bus-thud": {
+   "family": "unsorted",
+   "says": "a heavy thud on a metal roof from below (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-thud/bus-thud-01.wav",
+    "ai/bus-thud/bus-thud-02.wav",
+    "ai/bus-thud/bus-thud-03.wav",
+    "ai/bus-thud/bus-thud-04.wav",
+    "ai/bus-thud/bus-thud-05.wav",
+    "ai/bus-thud/bus-thud-06.wav",
+    "ai/bus-thud/bus-thud-07.wav",
+    "ai/bus-thud/bus-thud-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thud",
+    "metal",
+    "heavy"
+   ]
+  },
+  "ai/bus-creak": {
+   "family": "unsorted",
+   "says": "a metal roof groaning and a wooden post cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-creak/bus-creak-01.wav",
+    "ai/bus-creak/bus-creak-02.wav",
+    "ai/bus-creak/bus-creak-03.wav",
+    "ai/bus-creak/bus-creak-04.wav"
    ],
    "gain": 0.5,
    "tags": [
     "creak",
-    "tatami"
+    "metal",
+    "wood",
+    "crack"
    ]
   },
-  "ai/cl-police": {
+  "ai/bus-dust": {
    "family": "unsorted",
-   "says": "a car pulling up and a door (soundgen label, not yet measured)",
+   "says": "fine dirt trickling down through a crack (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/cl-police/cl-police-01.wav",
-    "ai/cl-police/cl-police-02.wav"
+    "ai/bus-dust/bus-dust-01.wav",
+    "ai/bus-dust/bus-dust-02.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "car",
-    "street"
+    "dust",
+    "dirt",
+    "trickle"
    ]
   },
-  "ai/cl-room": {
+  "ai/bus-crash": {
    "family": "unsorted",
-   "says": "quiet room tone (soundgen label, not yet measured)",
+   "says": "heavy objects crashing down into a metal box (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/cl-room/cl-room-01.wav"
-   ],
-   "gain": 0.3,
-   "tags": [
-    "room",
-    "tone"
-   ]
-  },
-  "ai/cl-breath": {
-   "family": "unsorted",
-   "says": "one quiet held breath (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/cl-breath/cl-breath-01.wav",
-    "ai/cl-breath/cl-breath-02.wav"
+    "ai/bus-crash/bus-crash-01.wav",
+    "ai/bus-crash/bus-crash-02.wav",
+    "ai/bus-crash/bus-crash-03.wav",
+    "ai/bus-crash/bus-crash-04.wav",
+    "ai/bus-crash/bus-crash-05.wav",
+    "ai/bus-crash/bus-crash-06.wav",
+    "ai/bus-crash/bus-crash-07.wav",
+    "ai/bus-crash/bus-crash-08.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "breath"
+    "crash",
+    "metal",
+    "bang"
+   ]
+  },
+  "ai/bus-dig": {
+   "family": "unsorted",
+   "says": "hands digging through loose dirt (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-dig/bus-dig-01.wav",
+    "ai/bus-dig/bus-dig-02.wav",
+    "ai/bus-dig/bus-dig-03.wav",
+    "ai/bus-dig/bus-dig-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dig",
+    "dirt",
+    "hands"
+   ]
+  },
+  "ai/bus-bus": {
+   "family": "unsorted",
+   "says": "inside an old school bus driving with windows open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-bus/bus-bus-01.wav",
+    "ai/bus-bus/bus-bus-02.wav",
+    "ai/bus-bus/bus-bus-03.wav",
+    "ai/bus-bus/bus-bus-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bus",
+    "engine",
+    "road"
+   ]
+  },
+  "ai/bus-van": {
+   "family": "unsorted",
+   "says": "the muffled rumble inside a closed van (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-van/bus-van-01.wav",
+    "ai/bus-van/bus-van-02.wav",
+    "ai/bus-van/bus-van-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "road"
+   ]
+  },
+  "ai/bus-night": {
+   "family": "unsorted",
+   "says": "crickets in a quiet quarry at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-night/bus-night-01.wav",
+    "ai/bus-night/bus-night-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "crickets"
+   ]
+  },
+  "ai/bus-wood": {
+   "family": "unsorted",
+   "says": "a fist hitting a wooden board overhead (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-wood/bus-wood-01.wav",
+    "ai/bus-wood/bus-wood-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "knock",
+    "box"
+   ]
+  },
+  "ai/bus-brake": {
+   "family": "unsorted",
+   "says": "a bus braking hard (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-brake/bus-brake-01.wav",
+    "ai/bus-brake/bus-brake-02.wav",
+    "ai/bus-brake/bus-brake-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brake",
+    "bus"
+   ]
+  },
+  "ai/bus-breath": {
+   "family": "unsorted",
+   "says": "many people breathing quietly in the dark (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bus-breath/bus-breath-01.wav",
+    "ai/bus-breath/bus-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "people"
    ]
   },
   "ai/wl-knock": {
@@ -5397,6 +5487,369 @@
    "tags": [
     "steps",
     "wood"
+   ]
+  },
+  "ai/cl-buzz": {
+   "family": "unsorted",
+   "says": "a phone vibrating on a desk (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-buzz/cl-buzz-01.wav",
+    "ai/cl-buzz/cl-buzz-02.wav",
+    "ai/cl-buzz/cl-buzz-03.wav",
+    "ai/cl-buzz/cl-buzz-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "phone",
+    "buzz"
+   ]
+  },
+  "ai/cl-fusuma": {
+   "family": "unsorted",
+   "says": "a wooden sliding door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-fusuma/cl-fusuma-01.wav",
+    "ai/cl-fusuma/cl-fusuma-02.wav",
+    "ai/cl-fusuma/cl-fusuma-03.wav",
+    "ai/cl-fusuma/cl-fusuma-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "wood",
+    "slide"
+   ]
+  },
+  "ai/cl-lock": {
+   "family": "unsorted",
+   "says": "a door lock click and a rattle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-lock/cl-lock-01.wav",
+    "ai/cl-lock/cl-lock-02.wav",
+    "ai/cl-lock/cl-lock-03.wav",
+    "ai/cl-lock/cl-lock-04.wav",
+    "ai/cl-lock/cl-lock-05.wav",
+    "ai/cl-lock/cl-lock-06.wav",
+    "ai/cl-lock/cl-lock-07.wav",
+    "ai/cl-lock/cl-lock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lock",
+    "rattle"
+   ]
+  },
+  "ai/cl-office": {
+   "family": "unsorted",
+   "says": "quiet office ambience (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-office/cl-office-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "office",
+    "ambience"
+   ]
+  },
+  "ai/cl-morning": {
+   "family": "unsorted",
+   "says": "morning birdsong (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-morning/cl-morning-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "birds",
+    "morning"
+   ]
+  },
+  "ai/cl-kettle": {
+   "family": "unsorted",
+   "says": "a kettle simmering (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-kettle/cl-kettle-01.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "kettle",
+    "kitchen"
+   ]
+  },
+  "ai/cl-evening": {
+   "family": "unsorted",
+   "says": "evening crickets and a far train (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-evening/cl-evening-01.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "crickets",
+    "train",
+    "evening"
+   ]
+  },
+  "ai/cl-tatami": {
+   "family": "unsorted",
+   "says": "a soft floor creak (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-tatami/cl-tatami-01.wav",
+    "ai/cl-tatami/cl-tatami-02.wav",
+    "ai/cl-tatami/cl-tatami-03.wav",
+    "ai/cl-tatami/cl-tatami-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "tatami"
+   ]
+  },
+  "ai/cl-police": {
+   "family": "unsorted",
+   "says": "a car pulling up and a door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-police/cl-police-01.wav",
+    "ai/cl-police/cl-police-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "street"
+   ]
+  },
+  "ai/cl-breath": {
+   "family": "unsorted",
+   "says": "one quiet held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-breath/cl-breath-01.wav",
+    "ai/cl-breath/cl-breath-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/cl-room": {
+   "family": "unsorted",
+   "says": "quiet room tone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cl-room/cl-room-01.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "room",
+    "tone"
+   ]
+  },
+  "ai/hs-cicadas-day": {
+   "family": "unsorted",
+   "says": "a loud summer day cicada chorus (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-cicadas-day/hs-cicadas-day-01.wav",
+    "ai/hs-cicadas-day/hs-cicadas-day-02.wav",
+    "ai/hs-cicadas-day/hs-cicadas-day-03.wav",
+    "ai/hs-cicadas-day/hs-cicadas-day-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cicadas",
+    "summer",
+    "day"
+   ]
+  },
+  "ai/hs-crickets": {
+   "family": "unsorted",
+   "says": "slow crickets on a quiet summer night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-crickets/hs-crickets-01.wav",
+    "ai/hs-crickets/hs-crickets-02.wav",
+    "ai/hs-crickets/hs-crickets-03.wav",
+    "ai/hs-crickets/hs-crickets-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crickets",
+    "night"
+   ]
+  },
+  "ai/hs-paper-tap": {
+   "family": "unsorted",
+   "says": "a single fingertip tap on taut paper (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-paper-tap/hs-paper-tap-01.wav",
+    "ai/hs-paper-tap/hs-paper-tap-02.wav",
+    "ai/hs-paper-tap/hs-paper-tap-03.wav",
+    "ai/hs-paper-tap/hs-paper-tap-04.wav",
+    "ai/hs-paper-tap/hs-paper-tap-05.wav",
+    "ai/hs-paper-tap/hs-paper-tap-06.wav",
+    "ai/hs-paper-tap/hs-paper-tap-07.wav",
+    "ai/hs-paper-tap/hs-paper-tap-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "paper",
+    "shoji"
+   ]
+  },
+  "ai/hs-shoji-slide": {
+   "family": "unsorted",
+   "says": "a shoji door sliding along its wooden track (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-shoji-slide/hs-shoji-slide-01.wav",
+    "ai/hs-shoji-slide/hs-shoji-slide-02.wav",
+    "ai/hs-shoji-slide/hs-shoji-slide-03.wav",
+    "ai/hs-shoji-slide/hs-shoji-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "shoji",
+    "slide",
+    "wood"
+   ]
+  },
+  "ai/hs-knee-creak": {
+   "family": "unsorted",
+   "says": "a two-part creak of an old wooden stair step (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-knee-creak/hs-knee-creak-01.wav",
+    "ai/hs-knee-creak/hs-knee-creak-02.wav",
+    "ai/hs-knee-creak/hs-knee-creak-03.wav",
+    "ai/hs-knee-creak/hs-knee-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "knee",
+    "stairs"
+   ]
+  },
+  "ai/hs-cup-break": {
+   "family": "unsorted",
+   "says": "a ceramic cup breaking on a wooden floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-cup-break/hs-cup-break-01.wav",
+    "ai/hs-cup-break/hs-cup-break-02.wav",
+    "ai/hs-cup-break/hs-cup-break-03.wav",
+    "ai/hs-cup-break/hs-cup-break-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ceramic",
+    "break",
+    "cup"
+   ]
+  },
+  "ai/hs-salt-grains": {
+   "family": "unsorted",
+   "says": "salt grains poured onto wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-salt-grains/hs-salt-grains-01.wav",
+    "ai/hs-salt-grains/hs-salt-grains-02.wav",
+    "ai/hs-salt-grains/hs-salt-grains-03.wav",
+    "ai/hs-salt-grains/hs-salt-grains-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "salt",
+    "pour",
+    "wood"
+   ]
+  },
+  "ai/hs-van-start": {
+   "family": "unsorted",
+   "says": "a small van engine starting and idling (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-van-start/hs-van-start-01.wav",
+    "ai/hs-van-start/hs-van-start-02.wav",
+    "ai/hs-van-start/hs-van-start-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "start"
+   ]
+  },
+  "ai/hs-tyres": {
+   "family": "unsorted",
+   "says": "tyres on a country road from inside a small van (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-tyres/hs-tyres-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tyres",
+    "road",
+    "van"
+   ]
+  },
+  "ai/hs-rin": {
+   "family": "unsorted",
+   "says": "one struck Japanese rin bowl (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-rin/hs-rin-01.wav",
+    "ai/hs-rin/hs-rin-02.wav",
+    "ai/hs-rin/hs-rin-03.wav",
+    "ai/hs-rin/hs-rin-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rin",
+    "bowl",
+    "bell"
+   ]
+  },
+  "ai/hs-shamisen-scrape": {
+   "family": "unsorted",
+   "says": "one dry shamisen plectrum scrape (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-shamisen-scrape/hs-shamisen-scrape-01.wav",
+    "ai/hs-shamisen-scrape/hs-shamisen-scrape-02.wav",
+    "ai/hs-shamisen-scrape/hs-shamisen-scrape-03.wav",
+    "ai/hs-shamisen-scrape/hs-shamisen-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "shamisen",
+    "scrape"
+   ]
+  },
+  "ai/hs-biwa-scrape": {
+   "family": "unsorted",
+   "says": "one dry biwa scrape (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hs-biwa-scrape/hs-biwa-scrape-01.wav",
+    "ai/hs-biwa-scrape/hs-biwa-scrape-02.wav",
+    "ai/hs-biwa-scrape/hs-biwa-scrape-03.wav",
+    "ai/hs-biwa-scrape/hs-biwa-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "biwa",
+    "scrape"
    ]
   },
   "ai/sd-ring": {

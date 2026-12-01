@@ -1,0 +1,100 @@
+{
+ "hs-orch-open": {
+  "picked": "p1-s7401.wav",
+  "file": "assets/music/ai/hs-orch-open/hs-orch-open-pick.ogg",
+  "durationSec": 18.0,
+  "clap": 0.092,
+  "all": {
+   "p1-s7401.wav": 0.092,
+   "p0-s7402.wav": 0.076,
+   "p0-s7401.wav": 0.048,
+   "p1-s7403.wav": 0.046,
+   "p0-s7403.wav": 0.019,
+   "p1-s7402.wav": -0.015
+  }
+ },
+ "hs-orch-hat": {
+  "picked": "p1-s7411.wav",
+  "file": "assets/music/ai/hs-orch-hat/hs-orch-hat-pick.ogg",
+  "durationSec": 14.0,
+  "clap": 0.052,
+  "all": {
+   "p1-s7411.wav": 0.052,
+   "p0-s7413.wav": 0.007,
+   "p1-s7413.wav": 0.006,
+   "p1-s7412.wav": -0.003,
+   "p0-s7412.wav": -0.03,
+   "p0-s7411.wav": -0.082
+  }
+ },
+ "hs-orch-night": {
+  "picked": "p0-s7423.wav",
+  "file": "assets/music/ai/hs-orch-night/hs-orch-night-pick.ogg",
+  "durationSec": 18.0,
+  "clap": 0.048,
+  "all": {
+   "p0-s7423.wav": 0.048,
+   "p1-s7423.wav": 0.003,
+   "p1-s7421.wav": -0.024,
+   "p0-s7421.wav": -0.048,
+   "p0-s7422.wav": -0.161,
+   "p1-s7422.wav": -0.304
+  }
+ },
+ "hs-orch-salt": {
+  "picked": "p1-s7433.wav",
+  "file": "assets/music/ai/hs-orch-salt/hs-orch-salt-pick.ogg",
+  "durationSec": 14.0,
+  "clap": 0.24,
+  "all": {
+   "p1-s7433.wav": 0.24,
+   "p1-s7431.wav": 0.213,
+   "p1-s7432.wav": 0.189,
+   "p0-s7433.wav": 0.13,
+   "p0-s7432.wav": 0.081,
+   "p0-s7431.wav": 0.06
+  }
+ },
+ "hs-orch-van": {
+  "picked": "p1-s7443.wav",
+  "file": "assets/music/ai/hs-orch-van/hs-orch-van-pick.ogg",
+  "durationSec": 18.0,
+  "clap": 0.32,
+  "all": {
+   "p1-s7443.wav": 0.32,
+   "p0-s7441.wav": 0.312,
+   "p0-s7442.wav": 0.301,
+   "p0-s7443.wav": 0.267,
+   "p1-s7442.wav": 0.252,
+   "p1-s7441.wav": 0.19
+  }
+ },
+ "hs-orch-end": {
+  "picked": "p0-s7453.wav",
+  "file": "assets/music/ai/hs-orch-end/hs-orch-end-pick.ogg",
+  "durationSec": 14.0,
+  "clap": 0.16,
+  "all": {
+   "p0-s7453.wav": 0.16,
+   "p1-s7452.wav": 0.146,
+   "p0-s7451.wav": 0.108,
+   "p1-s7453.wav": 0.058,
+   "p1-s7451.wav": 0.043,
+   "p0-s7452.wav": 0.016
+  }
+ },
+ "hs-birds-morning": {
+  "picked": "p1-s7233.wav",
+  "file": "assets/sfx/ai/hs-birds-morning/hs-birds-morning-01.wav",
+  "durationSec": 10.0,
+  "clap": -0.242,
+  "all": {
+   "p1-s7233.wav": -0.242,
+   "p0-s7232.wav": -0.276,
+   "p0-s7233.wav": -0.291,
+   "p1-s7232.wav": -0.294,
+   "p1-s7231.wav": -0.315,
+   "p0-s7231.wav": -0.335
+  }
+ }
+}
