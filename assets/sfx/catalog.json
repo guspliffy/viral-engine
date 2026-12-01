@@ -5489,138 +5489,6 @@
     "wood"
    ]
   },
-  "ai-package/cardboard-rustle": {
-   "family": "handling",
-   "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/cardboard-rustle/cardboard-rustle-01.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-02.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-03.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-04.wav"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "cardboard",
-    "box",
-    "rustle",
-    "grab"
-   ]
-  },
-  "ai-package/box-set-down": {
-   "family": "handling",
-   "says": "a small cardboard box set down: a soft hollow thud (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/box-set-down/box-set-down-01.wav",
-    "ai-package/box-set-down/box-set-down-02.wav"
-   ],
-   "gain": 0.55,
-   "tags": [
-    "cardboard",
-    "box",
-    "put-down",
-    "thud"
-   ]
-  },
-  "ai-package/flat-exhale": {
-   "family": "body",
-   "says": "a flat, deflated exhale (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/flat-exhale/flat-exhale-01.wav",
-    "ai-package/flat-exhale/flat-exhale-02.wav",
-    "ai-package/flat-exhale/flat-exhale-03.wav",
-    "ai-package/flat-exhale/flat-exhale-04.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "breath",
-    "exhale",
-    "sigh"
-   ]
-  },
-  "oga/fart-viking": {
-   "family": "body",
-   "says": "a short low fart, a few flutters (recorded by mouth, 2 semitones down)",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-viking.ogg"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "fart",
-    "short",
-    "low"
-   ]
-  },
-  "oga/fart-viking-2": {
-   "family": "body",
-   "says": "a short low fart, two pulses (3 semitones down)",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-viking-2.ogg"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "fart",
-    "short",
-    "low"
-   ]
-  },
-  "oga/fart-wizard": {
-   "family": "body",
-   "says": "a squeaky fart, eight quick flutters",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-wizard.ogg"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "fart",
-    "squeaky"
-   ]
-  },
-  "oga/fart-astronaut": {
-   "family": "body",
-   "says": "a higher fart muffled as if inside a suit",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-astronaut.ogg"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "fart",
-    "high",
-    "muffled"
-   ]
-  },
-  "wing-flap": {
-   "family": "cartoon",
-   "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
-   "source": "ai",
-   "files": [
-    "ai/wing-flap/wing-flap-05.wav",
-    "ai/wing-flap/wing-flap-06.wav",
-    "ai/wing-flap/wing-flap-07.wav",
-    "ai/wing-flap/wing-flap-08.wav",
-    "ai/wing-flap/wing-flap-01.wav"
-   ],
-   "gain": 0.3,
-   "anchor": "hit"
-  },
-  "knock-hit": {
-   "family": "door",
-   "says": "one knuckle knock on solid wood (AI)",
-   "source": "ai",
-   "files": [
-    "ai/knock/knock-04.wav",
-    "ai/knock/knock-05.wav",
-    "ai/knock/knock-06.wav"
-   ],
-   "gain": 0.45,
-   "anchor": "hit"
-  },
   "ai/cl-buzz": {
    "family": "unsorted",
    "says": "a phone vibrating on a desk (soundgen label, not yet measured)",
@@ -6036,6 +5904,286 @@
     "ice",
     "creak"
    ]
+  },
+  "ai/sd-ring": {
+   "family": "unsorted",
+   "says": "old wall phone ringing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-ring/sd-ring-01.wav",
+    "ai/sd-ring/sd-ring-02.wav",
+    "ai/sd-ring/sd-ring-03.wav",
+    "ai/sd-ring/sd-ring-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "phone",
+    "ring"
+   ]
+  },
+  "ai/sd-party": {
+   "family": "unsorted",
+   "says": "party laughter + glasses through a phone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-party/sd-party-01.wav",
+    "ai/sd-party/sd-party-02.wav",
+    "ai/sd-party/sd-party-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "party",
+    "phone"
+   ]
+  },
+  "ai/sd-clock": {
+   "family": "unsorted",
+   "says": "a clock tick (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-clock/sd-clock-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ]
+  },
+  "ai/sd-roof": {
+   "family": "unsorted",
+   "says": "bang on the roof + rolling (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-roof/sd-roof-01.wav",
+    "ai/sd-roof/sd-roof-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "roof",
+    "thud"
+   ]
+  },
+  "ai/sd-crackle": {
+   "family": "unsorted",
+   "says": "house fire crackle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-crackle/sd-crackle-01.wav",
+    "ai/sd-crackle/sd-crackle-02.wav",
+    "ai/sd-crackle/sd-crackle-03.wav",
+    "ai/sd-crackle/sd-crackle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fire"
+   ]
+  },
+  "ai/sd-grind": {
+   "family": "unsorted",
+   "says": "truck starter grinds and dies (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-grind/sd-grind-01.wav",
+    "ai/sd-grind/sd-grind-02.wav",
+    "ai/sd-grind/sd-grind-03.wav",
+    "ai/sd-grind/sd-grind-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "engine",
+    "fail"
+   ]
+  },
+  "ai/sd-glass": {
+   "family": "unsorted",
+   "says": "window smashed (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-glass/sd-glass-01.wav",
+    "ai/sd-glass/sd-glass-02.wav",
+    "ai/sd-glass/sd-glass-03.wav",
+    "ai/sd-glass/sd-glass-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass"
+   ]
+  },
+  "ai/sd-ice": {
+   "family": "unsorted",
+   "says": "hands hit frozen water (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-ice/sd-ice-01.wav",
+    "ai/sd-ice/sd-ice-02.wav",
+    "ai/sd-ice/sd-ice-03.wav",
+    "ai/sd-ice/sd-ice-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice"
+   ]
+  },
+  "ai/sd-wind": {
+   "family": "unsorted",
+   "says": "cold dawn wind (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-wind/sd-wind-01.wav",
+    "ai/sd-wind/sd-wind-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wind",
+    "winter"
+   ]
+  },
+  "ai/sd-paper": {
+   "family": "unsorted",
+   "says": "envelope opened (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-paper/sd-paper-01.wav",
+    "ai/sd-paper/sd-paper-02.wav",
+    "ai/sd-paper/sd-paper-03.wav",
+    "ai/sd-paper/sd-paper-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ]
+  },
+  "ai-package/cardboard-rustle": {
+   "family": "handling",
+   "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/cardboard-rustle/cardboard-rustle-01.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-02.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-03.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "cardboard",
+    "box",
+    "rustle",
+    "grab"
+   ]
+  },
+  "ai-package/box-set-down": {
+   "family": "handling",
+   "says": "a small cardboard box set down: a soft hollow thud (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/box-set-down/box-set-down-01.wav",
+    "ai-package/box-set-down/box-set-down-02.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "cardboard",
+    "box",
+    "put-down",
+    "thud"
+   ]
+  },
+  "ai-package/flat-exhale": {
+   "family": "body",
+   "says": "a flat, deflated exhale (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/flat-exhale/flat-exhale-01.wav",
+    "ai-package/flat-exhale/flat-exhale-02.wav",
+    "ai-package/flat-exhale/flat-exhale-03.wav",
+    "ai-package/flat-exhale/flat-exhale-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "breath",
+    "exhale",
+    "sigh"
+   ]
+  },
+  "oga/fart-viking": {
+   "family": "body",
+   "says": "a short low fart, a few flutters (recorded by mouth, 2 semitones down)",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-viking.ogg"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fart",
+    "short",
+    "low"
+   ]
+  },
+  "oga/fart-viking-2": {
+   "family": "body",
+   "says": "a short low fart, two pulses (3 semitones down)",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-viking-2.ogg"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fart",
+    "short",
+    "low"
+   ]
+  },
+  "oga/fart-wizard": {
+   "family": "body",
+   "says": "a squeaky fart, eight quick flutters",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-wizard.ogg"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "fart",
+    "squeaky"
+   ]
+  },
+  "oga/fart-astronaut": {
+   "family": "body",
+   "says": "a higher fart muffled as if inside a suit",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-astronaut.ogg"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "fart",
+    "high",
+    "muffled"
+   ]
+  },
+  "wing-flap": {
+   "family": "cartoon",
+   "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
+   "source": "ai",
+   "files": [
+    "ai/wing-flap/wing-flap-05.wav",
+    "ai/wing-flap/wing-flap-06.wav",
+    "ai/wing-flap/wing-flap-07.wav",
+    "ai/wing-flap/wing-flap-08.wav",
+    "ai/wing-flap/wing-flap-01.wav"
+   ],
+   "gain": 0.3,
+   "anchor": "hit"
+  },
+  "knock-hit": {
+   "family": "door",
+   "says": "one knuckle knock on solid wood (AI)",
+   "source": "ai",
+   "files": [
+    "ai/knock/knock-04.wav",
+    "ai/knock/knock-05.wav",
+    "ai/knock/knock-06.wav"
+   ],
+   "gain": 0.45,
+   "anchor": "hit"
   }
  }
 }
