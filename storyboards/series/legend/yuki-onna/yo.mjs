@@ -19,7 +19,7 @@ function readWav(p) {
   return { sr, s: new Int16Array(data.buffer.slice(data.byteOffset, data.byteOffset + (data.length & ~1)), 0, data.length >> 1) };
 }
 export const DEV = process.env.YO_DEV === "1";
-const CAPS = { L02: "She kneels over you|while you sleep... and breathes.", L03: "In old Japan,|she let only one man live.|On one condition.", L05: "But if you ever tell anyone|what you saw tonight...|I'll know. And I'll kill you.", L08: "Then one winter evening,|a girl stepped up beside him|in the snow.", L09: "Her name was O-Yuki.|It means snow.", L12: "You know...|you remind me of someone.", L17: "Minokichi didn't run.|He crawled to the children|and pulled the quilt over them.", L18: "Take me.|Just let them stay warm.", L21: "But their youngest daughter|is grown now.|And on snowy nights...|she visits." };
+const CAPS = { L02: "She kneels over you|while you sleep... and breathes.", L03: "In old Japan,|she let only one man live.|On one condition.", L05: "But if you ever tell anyone|what you saw tonight... I'll know.|And I'll kill you.", L08: "Then one winter evening,|a girl stepped up beside him|in the snow.", L09: "Her name was O-Yuki.|It means snow.", L12: "You know...|you remind me of someone.", L17: "Minokichi didn't run.|He crawled to the children|and pulled the quilt over them.", L18: "Take me.|Just let them stay warm.", L21: "But their youngest daughter|is grown now.|And on snowy nights...|she visits." };
 const capText = (ln) => { if (CAPS[ln.id]) return CAPS[ln.id]; if (SPEC.captions?.[ln.id]) return SPEC.captions[ln.id]; const ws = ln.text.split(/\s+/), tot = ln.text.length, k = Math.ceil(tot / 36); if (k < 2) return ln.text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) { out.push([]); } out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
 export const LINE = Object.fromEntries(SPEC.lines.map(([id, who, text]) => [id, { id, who, text }]));
 for (const ln of Object.values(LINE)) {
@@ -118,7 +118,7 @@ shot("3", "L01", () => LN("L01").end - 0.4, (u, x) => cam(lerp(1.0, 1.1, clamp(u
 // 3b L02 end: across the hut, wide: his eye opens, behind him she lifts her head and turns toward him
 const OVER = (u, o = {}) => {
   // two planes: Mosaku and Yuki-onna mid-ground (tighter than the old wide), Minokichi in the near plane; local time lu = u - 0.6
-  const lu = u - 0.6, h = YO.hut(u, { fire: 0.5 }), turn = E((lu - 1.0) / 0.9);
+  const lu = u - 0.6, h = YO.hut(u, { fire: 0.15, fireS: 120 }), turn = E((lu - 1.0) / 0.9);
   const y = YO.kneelOver({ x: -40, y: 1230, k: 9, tilt: -34 * turn + 2 * sh(u, 1.4), look: 1 - 1.4 * turn, open: 1.1, hairLift: 0.35 + 0.3 * turn, talk: 0.2, lit: "hut" }, u);
   const mo = YO.sleeper({ x: 330, y: 1250, k: 9, kind: "old", frost: 0.85, lit: "hut" }, u);
   const eye = 1.15 * E((lu - 0.15) / 0.55), m = YO.sleeper({ x: 800, y: 1700, k: 12, flip: -1, kind: "man", tuck: 1, open: eye, look: -0.8, fear: 1, squeeze: 0.7 * (1 - E((lu - 0.1) / 0.3)), rise: 2.6, lit: "hut" }, u);
@@ -131,7 +131,7 @@ shot("3b", "L02", () => LN("L02").at + 1.1, (u, x) => cam(lerp(1.0, 1.1, clamp(u
 // 4 L03 low angle: she crawls over the tatami toward him, frost trailing her hands (crawl cycle); 4b ECU on the hand that plants on the mat
 const CR0 = YO.CRAWL_KEYS[0];
 const CRAWL = (u, mode) => {
-  const h = YO.hut(u * 0.5, { fire: 0.3 }), ph = CR0 + u * 3.4, px = 230 + 70 * u + 12 * sh(ph, 1);
+  const h = YO.hut(u * 0.5, { fire: 0.1, fireS: 110 }), ph = CR0 + u * 3.4, px = 230 + 70 * u + 12 * sh(ph, 1);
   const y = YO.yuki({ x: px, y: 1360, k: 9.5, pose: "crawl", crawl: ph, low: 1, reach: 0.25 + 0.2 * sh(ph, 1), hairLift: 0.05, hairLen: 135, train: 14, look: 0.9, open: 1.1, brow: 0.4, lit: "hut" }, u);
   const m = YO.sleeper({ x: 930, y: 1380, k: 7.2, flip: -1, kind: "man", tuck: 1, open: 1.1, look: -0.8, fear: 1, lit: "hut" }, u);
   const hd = y.handN, ff = YO.frostField({ x: px - 60, y: 1415 }, { x: px + 380, y: 1415 }, 0.9, u, 4, { lanes: 5, w: 2.4, film: 0.04 });
@@ -143,28 +143,46 @@ const CRAWL = (u, mode) => {
 shot("4", "L03", () => LN("L03").at - 0.05, (u, x) => CRAWL(u, "side"));
 // 4b: carries the crawl on (same phase, same hand plant): opens on the planted hand, pulls out to his point of view
 shot("4b", "L03", () => WD("L03", "one", 1) - 1.0, (u, x) => {
-  const t2 = u + 2.07, h = YO.hut(t2 * 0.5, { fire: 0.3 }), ph = CR0 + t2 * 3.4, px = 330 + 70 * u + 10 * sh(ph, 1);
+  const t2 = u + 2.07, h = YO.hut(t2 * 0.5, { fire: 0.1, fireS: 110 }), ph = CR0 + t2 * 3.4, px = 330 + 70 * u + 10 * sh(ph, 1);
   const st = { k: 17, flip: -1, kind: "man", tuck: 1, open: 1.2, look: -0.9, fear: 1, lit: "hut" }, p0 = YO.sleeper({ x: 900, y: 1860, ...st }, t2), m = YO.sleeper({ x: 900 + (760 - p0.face.x), y: 1860 + (1450 - p0.face.y), ...st }, t2);
   const y = YO.yuki({ x: px, y: 1190, k: 6.4, pose: "crawl", crawl: ph, low: 1, reach: 0.25 + 0.2 * sh(ph, 1), hairLift: 0.05, hairLen: 135, train: 14, look: 0.9, open: 1.1, brow: 0.4, lit: "hut" }, t2);
   const ff = YO.frostField({ x: px - 60, y: 1225 }, { x: px + 300, y: 1225 }, 0.9, t2, 4, { lanes: 4, w: 2.2, film: 0.04 });
   const zo = E(u / 0.9), kk = lerp(2.4, lerp(1.0, 1.1, clamp(u / x.dur)), zo), fx = lerp(y.handN.x, 760, zo), fy = lerp(y.handN.y, 1400, zo);
   return cam(kk, fx, fy, lerp(540 - fx, 0, zo), lerp(1150 - fy, 0, zo), () => { if (zo > 0.7) fh(y.head, 120); face(m.face.x, m.face.y, 200); return h.back + `<g filter="url(#yo-bloom)">${ff}</g>` + y.svg + h.front + m.svg + h.light + YO.dark(760, 2000, 1700, 0.3) + YO.glow(y.head.x, y.head.y + 30, 330, "cool", 0.5) + YO.glow(y.head.x, y.head.y + 30, 200, "warm", 0.25); });
 });
-shot("5", "L04", () => LN("L04").at - 0.05, (u, x) => cam(lerp(1.0, 1.12, clamp(u / x.dur)), 540, 900, 0, 0, () => { face(540, 400, 250); face(540, 1330, 250); return YO.lipsClose(u, { touch: 0, fp: E((u - 0.5) / Math.max(1, x.dur - 0.5)), shake: 0.7, talk: 0.15 + 0.5 * TALK(x, "Y") }); }));
-// 6 L05 ECU: finger on his lips, frost spreads (hold 1.5 s, then push); a tighter frame on "kill"
-shot("6", "L05", () => LN("L05").at - 0.1, (u, x) => cam(lerp(1.0, 1.3, E((u - 1.5) / 2.5)), 540, 1337, 0, 0, () => { face(540, 400, 250); face(540, 1330, 250); return YO.lipsClose(u + 4, { touch: E(u / 1.6), fp: 1, shake: 0.5, talk: 0.1 + 0.5 * TALK(x, "Y") }); }));
+const FP5 = (t) => E((t - (LN("L04").at + 0.45)) / 2.1);   // her finger's progress, one clock across 5 / 5b / 5c / 6
+shot("5", "L04", () => LN("L04").at - 0.05, (u, x) => cam(lerp(1.0, 1.08, clamp(u / x.dur)), 540, 900, 0, 0, () => { face(540, 400, 250); face(540, 1330, 250); return YO.lipsClose(u, { touch: 0, fp: FP5(x.t), shake: 0.7, talk: 0.15 + 0.5 * TALK(x, "Y") }); }));
+// 5b INSERT: the finger comes slowly to his lips (mouth ECU); 5c: cut back to his eye shaking in answer
+shot("5b", "L04", () => LN("L04").at + 1.0, (u, x) => cam(lerp(2.0, 2.5, E(u / x.dur)), 600, 1330, 0, 0, () => YO.lipsClose(u + 2, { touch: 0, fp: FP5(x.t), shake: 0.7, talk: 0.15 + 0.5 * TALK(x, "Y") })));
+shot("5c", "L04", () => LN("L04").at + 1.85, (u, x) => cam(lerp(2.6, 2.9, E(u / x.dur)), 560, 1290, 0, 0, () => { face(540, 400, 250); return YO.lipsClose(u + 3, { touch: 0, fp: FP5(x.t), shake: 1, talk: 0.15 }); }));
+// 6 L05 ECU: finger on his lips, frost spreads; one continuous push (no snap crop at 6b) toward "kill"
+shot("6", "L05", () => LN("L05").at - 0.1, (u, x) => cam(lerp(1.0, 1.7, E((u - 1.2) / (x.dur - 1.2))), 540, 1337, 0, 0, () => { face(540, 400, 250); face(540, 1330, 250); return YO.lipsClose(u + 4, { touch: E(u / 1.6), fp: 1, shake: 0.5, talk: 0.1 + 0.5 * TALK(x, "Y") }); }));
 shot("6b", "L05", () => WD("L05", "know") - 0.1, (u, x) => cam(lerp(1.7, 1.95, clamp(u / x.dur)), 540, 1337, 0, 0, () => { face(540, 400, 250); face(540, 1330, 250); return YO.lipsClose(u + 8, { touch: 1, fp: 1, shake: 0.8, talk: 0.1 + 0.5 * TALK(x, "Y") }); }));
-// 7 after L05: she glides out into the storm; no footprints in the fresh snow; the door bangs shut
-shot("7", "L05", () => LN("L05").end + 0.05, (u, x) => {
-  const p = E(u / (x.dur - 0.35)), d = YO.doorway(u, { x: lerp(560, 640, p), y: lerp(1500, 1250, p), k: lerp(6.8, 4.4, p) }), sut = clamp((u - (x.dur - 0.45)) / 0.18);
-  const dr = sut > 0 ? `<g transform="translate(${n(sh(u, 90) * 5 * (1 - sut))},0)"><rect x="${n(180 + 720 * (1 - sut))}" y="240" width="${n(720 * sut)}" height="1400" fill="#5a4658" stroke="${L.INK}" stroke-width="5"/>${Array.from({ length: 5 }, (_, i) => `<path d="M${n(180 + 720 * (1 - sut) + 140 * i)},240 l0,1400" stroke="#3a2c44" stroke-width="4" opacity="${sut}"/>`).join("")}</g>` : "";
-  fh(d.yuki.head, 100); return d.svg + dr;
+// 6c after "kill you": the threat has landed. Her finger lifts away from his lips, she rises from her knees (dissolve inside one beat) and turns to the door
+shot("6c", "L05", () => LN("L05").end + 0.05, (u, x) => {
+  const h = YO.hut(u + 7, { fire: 0.12, fireS: 110 }), r = E((u - 0.05) / 0.4), mv = E((u - 0.3) / (x.dur - 0.3)), px = lerp(470, 610, mv);
+  const kn = YO.yuki({ x: 470, y: 1480, k: 6.6, pose: "kneel", wN: [24 + 8 * (1 - E(u / 0.3)), -52], wF: [20, -44], handN: "point", hairLift: 0.5, look: 0.9, lookY: 0.5, open: 0.9, lit: "hut" }, u + 7);
+  const st = YO.yuki({ x: px, y: 1480, k: 6.6, pose: "stand", hairLift: 0.6, look: lerp(0.3, 1, mv), fx: lerp(0.5, 0.2, mv), lean: 2 * (1 - mv), lit: "hut" }, u + 7);
+  const m = YO.sleeper({ x: 760, y: 1700, k: 12, flip: -1, kind: "man", tuck: 1, open: 0, fear: 1, squeeze: 1, rise: 2.4, lit: "hut" }, u + 7);
+  fh(st.head, 110);
+  return h.back + `<g opacity="${n(1 - r)}">${kn.svg}</g><g opacity="${n(r)}">${st.svg}</g>` + h.light + m.svg + YO.dark(700, 2100, 1500, 0.4);
 });
-// 8 L06 dawn: grey-blue light through the gaps; Mosaku white and stiff; Minokichi shakes him; frost flakes fall
-shot("8", "L06", () => LN("L06").at - 0.05, (u, x) => cam(lerp(1, 1.12, clamp(u / x.dur)), 300, 1150, 0, 0, () => {
-  const h = YO.hut(u, { fire: 0, dawn: 1 }), mo = YO.sleeper({ x: 430, y: 1340, k: 6.6, kind: "old", frost: 1, lit: "moon" }, u), shk = sh(u, 16);
-  const m = YO.minokichi({ x: 190, y: 1330, k: 6.6, pose: "kneel", wN: [42 + 3 * shk, -30 + 2 * shk], wF: [48 + 3 * shk, -36 - 2 * shk], handN: "open", handF: "open", fear: 1, open: 1.2, talk: 0.6, lean: 8 + 2.5 * shk, look: 0.6, lookY: 0.6, lit: "lampR" }, u);
-  let fl = ""; for (let i = 0; i < 14; i++) { const k = (u * 0.7 * (0.6 + L.hash(i)) + L.hash(i * 3.3)) % 1; fl += `<circle cx="${n(mo.face.x - 120 + L.hash(i * 5) * 330)}" cy="${n(mo.face.y + 20 + k * 220)}" r="${n(4 + L.hash(i) * 5)}" fill="#fff" opacity="${n(0.9 * Math.sin(k * Math.PI) * 100) / 100}"/>`; }
+// 7 she glides out into the storm; no footprints in the fresh snow; the door bangs shut (wedge and snow die with the door)
+shot("7", "L05", () => LN("L05").end + 0.75, (u, x) => {
+  const E7 = (v) => E(v / (x.dur - 0.35)), poseAt = (v) => { const p = E7(v); return { x: lerp(560, 640, p), y: lerp(1500, 1250, p), k: lerp(6.8, 4.4, p) }; };
+  const q = poseAt(u), sut = clamp((u - (x.dur - 0.45)) / 0.18), turn = Math.sin(clamp(u / 0.5) * Math.PI);
+  const d = YO.doorway(u, { x: q.x, y: q.y, k: q.k, shut: sut, tilt: -7 * turn, lean: 3 * turn });
+  const dr = sut > 0 ? `<g transform="translate(${n(sh(u, 90) * 5 * (1 - sut))},0)"><rect x="${n(180 + 720 * (1 - sut))}" y="240" width="${n(720 * sut)}" height="1400" fill="#5a4658" stroke="${L.INK}" stroke-width="5"/>${Array.from({ length: 5 }, (_, i) => `<path d="M${n(180 + 720 * (1 - sut) + 140 * i)},240 l0,1400" stroke="#3a2c44" stroke-width="4" opacity="${sut}"/>`).join("")}</g>` : "";
+  // delayed secondary motion: hair and hem trail where she was 0.2 s ago
+  const lag = (dt, ox, oy) => { const a = poseAt(Math.max(0, u - dt)); return { x: a.x + ox * a.k, y: a.y + oy * a.k }; }, hd = d.yuki.head, hl = lag(0.22, 6, -125), hm = lag(0.2, -12, -9), now = { x: q.x - 6 * q.k, y: q.y - 9 * q.k }, sway = Math.sin(u * 7) * 14 * q.k / 6.8;
+  const trail = `<g opacity="${n(1 - sut * 0.6)}"><path d="M${n(hd.x - 20)},${n(hd.y - 10)} Q${n(hd.x - 40 + (hl.x - q.x) * 1.6)},${n(hd.y + 120)} ${n(hl.x - 70 + sway)},${n(hl.y + 330 * q.k / 6.8)}" stroke="#17142e" stroke-width="${n(34 * q.k / 6.8)}" stroke-linecap="round" fill="none"/><path d="M${n(now.x)},${n(now.y)} Q${n((now.x + hm.x) / 2 - 20)},${n(now.y + 10)} ${n(hm.x - 60 - 40 * (1 - sut))},${n(hm.y + 12)}" stroke="#eaf2ff" stroke-width="${n(60 * q.k / 6.8)}" stroke-linecap="round" fill="none" opacity="0.7" filter="url(#yo-b6)"/></g>`;
+  fh(d.yuki.head, 100); return d.svg.replace(/(<\/g>)?$/, "") + trail + dr;
+});
+// 8 L06 dawn: cool grey-blue daylight through the wall gaps; Mosaku white and stiff; Minokichi kneels at his side, eyes down, both hands planted on his shoulder and upper arm, shakes him; flakes fall off the quilt on each shake
+shot("8", "L06", () => LN("L06").at - 0.05, (u, x) => cam(lerp(1, 1.1, clamp(u / x.dur)), 420, 1250, 0, 0, () => {
+  const h = YO.hut(u, { fire: 0, fireS: 40, dawn: 1 }), mo = YO.sleeper({ x: 500, y: 1330, k: 6.6, kind: "old", frost: 1, lit: "moon" }, u), shk = sh(u, 16), amp = clamp(u / 0.4);
+  const m = YO.minokichi({ x: 350, y: 1560, k: 6.6, pose: "kneel", lean: 20 + 2.5 * shk * amp, wN: [52, -62 + 3 * shk * amp], wF: [66, -60 - 3 * shk * amp], handN: "flat", handF: "flat", hrN: 20, hrF: 20, fear: 1, open: 1.2, talk: 0.6, look: 0.3, lookY: 0.95, lit: "moon" }, u);
+  let fl = ""; for (let i = 0; i < 18; i++) { const k = (u * 0.8 * (0.6 + L.hash(i)) + L.hash(i * 3.3)) % 1; fl += `<circle cx="${n(mo.face.x + 130 + L.hash(i * 5) * 300 + Math.sin(u * 3 + i) * 10)}" cy="${n(mo.face.y - 30 + k * 260)}" r="${n(4 + L.hash(i) * 5)}" fill="#fff" opacity="${n(Math.min(0.95, 0.9 * Math.sin(k * Math.PI) * (0.35 + 0.65 * Math.abs(shk) * amp)) * 100) / 100}"/>`; }
   fh(m.head, 120); return h.back + mo.svg + m.svg + YO.puff(m.mouth.x + 30, m.mouth.y, 60, u, 1) + fl + h.light;
 }));
 // 9 L07 sunny clearing: he chops; snow drops off a branch onto his neck; he spins round gasping, nobody there
