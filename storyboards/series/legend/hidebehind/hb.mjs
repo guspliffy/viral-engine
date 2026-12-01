@@ -19,7 +19,7 @@ function readWav(p) {
   return { sr, s: new Int16Array(data.buffer.slice(data.byteOffset, data.byteOffset + (data.length & ~1)), 0, data.length >> 1) };
 }
 export const DEV = process.env.HB_DEV === "1";
-const CAPS = { L03: "Turn as fast as you want.|It's always behind you again.", L04: "It came out of the Wisconsin woods.|Loggers who walked back to camp alone|were never seen again.", L05: "Jug stays on the bottom step.|It can't stand the smell.", L14: "A Hidebehind never leaves.|It just hides...|behind you." };
+const CAPS = { L02: "Old loggers called it|the Hidebehind.", L03: "Turn as fast as you want.|It's always behind you again.", L04: "It came out of the Wisconsin woods.|Loggers who walked back to camp alone|were never seen again.", L05: "Jug stays on the bottom step.|It can't stand the smell.", L14: "A Hidebehind never leaves.|It just hides...|behind you." };
 const capText = (ln) => { if (CAPS[ln.id]) return CAPS[ln.id]; if (SPEC.captions?.[ln.id]) return SPEC.captions[ln.id]; const ws = ln.text.split(/\s+/), tot = ln.text.length, k = Math.ceil(tot / 36); if (k < 2) return ln.text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) { out.push([]); } out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
 export const LINE = Object.fromEntries(SPEC.lines.map(([id, who, text]) => [id, { id, who, text }]));
 for (const ln of Object.values(LINE)) {
@@ -89,12 +89,12 @@ const rail0 = (s, X, t) => s.railAt(X);
 shot("1", "L00", () => 0, (u, x) => cam(lerp(1.0, 1.1, E(u / x.dur)), 520, 760, 0, 0, () => { face(430, 600, 150); face(560, 620, 110); return HB.frame0(u); }));
 // 2 L01 punch-in over his back climbing; the long fingers slide up the banister rail after him
 shot("2", "L01", () => LN("L01").at - 0.15, (u, x) => cam(lerp(1.08, 1.18, E(u / x.dur)), 540, 1000, 0, 0, () => {
-  const tt = u + 3, s = HB.stairUp(tt, { cam: "low" }), p = s.stepAt(4, 0.62), e = HB.eli({ ...p, view: "back", step: 1.1 + u * 1.3, gait: "climb" }, tt), X = 0.5 + 0.12 * E(u / x.dur), r = s.railAt(X), r2 = s.railAt(X + 0.28), ang = Math.atan2(r2.y - r.y, r2.x - r.x) * 180 / Math.PI + 90, kk = r.s / 100 * 1.2, c = Math.cos(ang * Math.PI / 180), sn = Math.sin(ang * Math.PI / 180);
+  const tt = u + 3, s = HB.stairUp(tt, { cam: "low" }), p = s.stepAt(3 + u * 1.1, 0.62), e = HB.eli({ ...p, view: "back", step: 1.1 + u * 1.3, gait: "climb" }, tt), X = 0.5 + 0.12 * E(u / x.dur), r = s.railAt(X), r2 = s.railAt(X + 0.28), ang = Math.atan2(r2.y - r.y, r2.x - r.x) * 180 / Math.PI + 90, kk = r.s / 100 * 1.2, c = Math.cos(ang * Math.PI / 180), sn = Math.sin(ang * Math.PI / 180);
   const arm = HB.hbArm({ root: { x: r.x - 280, y: r.y + 360 }, wrist: { x: r.x - c * 0.03 * r.s, y: r.y - sn * 0.03 * r.s + 6 }, k: kk, hand: 0, bendArm: -0.2, shadow: 0, fade: { x0: r.x - 290, x1: r.x - 130 } }, tt);
   return s.back + s.steps + arm.svg + s.rail + HB.hbFingers({ x: r.x - c * 0.042 * r.s, y: r.y - sn * 0.042 * r.s, rot: ang, k: kk, ext: [0.9, 0.75, 1], droop: 0.7 }, tt) + e.svg + s.light();
 }));
 // 3 L02 side, step 4: he freezes, neck hairs up; it leans out from behind the spindles close to his ear (peek grows)
-shot("3", "L02", () => LN("L02").at - 0.1, (u, x) => cam(lerp(1.0, 1.1, E(u / x.dur)), 420, 1100, lerp(30, -20, E(u / x.dur)), 0, () => {
+shot("3", "L02", () => LN("L02").at - 0.1, (u, x) => cam(lerp(1.25, 1.36, E(u / x.dur)), 290, 1000, lerp(70, 50, E(u / x.dur)), 0, () => {
   const tt = u + 5, s = HB.stairSide(tt, { m: 600, ox: -150, oy: 1900 }), p = s.step(4), fr = E(u / 0.5), e = HB.eli({ x: p.x, y: p.y, k: 6, view: "side", fear: lerp(0.4, 1, fr), hunch: fr, nape: fr, hairLift: 0.5 * fr, wN: [-3, -74], wF: [6, -74], handN: "grip", handF: "grip" }, tt), fx = p.x - 262;
   const face_ = HB.hbFace({ x: fx, y: e.head.y - 60, k: 8.6, side: 1, peek: lerp(0.2, 0.85, E((u - 0.3) / 1.4)), look: [1, 0.5], blink: clamp(1 - Math.abs(u - 1.7) / 0.09), fade: { x0: fx + 38, x1: fx + 66 } }, tt), xr = p.x - 150, ry = s.railAt(xr) - 0.035 * 600;
   const arm = HB.hbArm({ root: { x: p.x - 440, y: ry + 150 }, wrist: { x: xr - 10, y: ry + 20 }, k: 8.6, hand: 0, bendArm: 0.25, shadow: 0, fade: { x0: p.x - 420, x1: p.x - 250 } }, tt);
@@ -111,6 +111,8 @@ shot("4", "L03", () => LN("L03").at - 0.15, (u, x) => {
 shot("5", "L03", () => WD("L03", "always") - 0.25, (u, x) => cam(lerp(1.0, 1.12, E(u / x.dur)), 540, 1040, 0, 0, () => { const s = HB.stepClose(u + 9, { fingers: 0.35 + 0.65 * E(u / 0.9), curl: [0.5 + 0.3 * Math.max(0, Math.sin(u * 6)) * clamp((u - 1) / 0.2), 0.35, 0.6], light: 0 }); return s.back + s.mid + s.front + s.light(0); }));
 // 6 L04 the landing window: black pines and snow; in the glass the stairs behind him and a shape. Backstory line over the threat, same house.
 shot("6", "L04", () => LN("L04").at - 0.1, (u, x) => cam(lerp(1.0, 1.14, E(u / x.dur)), 540, 760, 0, 0, () => { const tt = u + 11, s = HB.landingWindow(tt, { shape: 0.5 + 0.45 * E(u / x.dur), look: [0.6, 0.5] }), e = HB.eli({ x: 790, y: 1580 + 124.5 * 14, k: 14, view: "back", shadow: 0, fear: 0.6, nape: 0.5 }, tt); return s.back + e.svg + s.light() + HB.breath(700, 1010, 150, tt, 0.4, 2); }));
+// 6b L04 "Loggers who walked back...": punch into the glass: the shape on the stairs behind him in the reflection
+shot("6b", "L04", () => WD("L04", "loggers") - 0.1, (u, x) => cam(lerp(1.6, 1.75, E(u / x.dur)), 540, 640, 0, 0, () => { const tt = u + 13.5, s = HB.landingWindow(tt, { shape: 0.95, look: [0.6, 0.5] }), e = HB.eli({ x: 790, y: 1580 + 124.5 * 14, k: 14, view: "back", shadow: 0, fear: 0.8, nape: 0.8 }, tt); return s.back + e.svg + s.light() + HB.breath(700, 1010, 150, tt, 0.5, 2); }));
 // 7 L05 earlier tonight, warm: Grandpa bends and sets the jug on the bottom step ("Jug stays on the bottom step.")
 shot("7", "L05", () => LN("L05").at - 0.3, (u, x) => cam(lerp(1.0, 1.08, E(u / x.dur)), 420, 1500, 0, 0, () => {
   const tt = u + 13, s = HB.stairSide(tt, { m: 600, ox: 590, oy: 1700, light: 1 }), a = s.step(1), lo = E(u / 1.1), j = HB.jug({ x: a.x + 6, y: a.y - 6 - 90 * (1 - lo), k: 6 }), gx = 330, g = HB.grandpa({ x: gx, y: 1716, k: 6, pose: "bend", bend: 0.6 + 0.4 * lo, wN: [(j.neck.x + 26 - gx) / 6, (j.neck.y - 1716) / 6 - 3], handN: "grip", talk: 0.15 + 0.85 * TALK(x, "G") }, tt);
@@ -140,7 +142,7 @@ shot("14", "L12", () => LN("L12").at - 0.3, (u, x) => cam(lerp(1.0, 1.06, E(u / 
 // 15 the hall mirror: he checks behind him without turning; the hall is empty. Relief.
 shot("15", "L12", () => LN("L12").end + 0.6, (u, x) => cam(lerp(1.0, 1.08, E(u / x.dur)), 570, 700, 0, 0, () => { face(526, 760, 120); return HB.mirrorShot(u + 35, { peek: 0 }); }));
 // 16 L14 THE MIRROR: one pale eye leans out from behind his own head; hold; cut 0.6 s after "you"
-shot("16", "L14", () => LN("L14").at - 1.0, (u, x) => cam(lerp(1.08, 1.2, E(u / x.dur)), 570, 700, 0, 0, () => { face(526, 760, 120); return HB.mirrorShot(u + 38, { peek: E(u / 1.6), blink: clamp(1 - Math.abs(u - 2.6) / 0.1) }); }));
+shot("16", "L14", () => LN("L14").at - 1.0, (u, x) => cam(lerp(1.3, 1.45, E(u / x.dur)), 570, 720, 0, 0, () => { face(526, 760, 120); return HB.mirrorShot(u + 38, { peek: E(u / 1.6), blink: clamp(1 - Math.abs(u - 2.6) / 0.1) }); }));
 
 
 // ---------------------------------------------------------------- timeline
