@@ -73,37 +73,42 @@ const LN = (id) => LINE[id], WD = (id, w, k = 0) => LINE[id].at + wordAt(LINE[id
 const SHOTS = [];
 const shot = (id, n, line, off, o = {}) => SHOTS.push({ id, n, line, off, ...o });
 // first 10 s: same lane, same threat, a new framing every <= 2.5 s with real action (hook trial F1)
-shot("0", 0, "L00", () => 0, { push: [1.0, 1.06], f0: 1 });                                        // F1 frame 0: shadow with a second head, he walks
-shot("1", 1, "L01", () => LN("L01").at - 0.1, { push: [1.0, 1.08] });                              // the hands slide over his shoulders
-shot("2", 2, "L02", () => LN("L02").at - 0.1, { push: [1.0, 1.1] });                               // the prints get deeper
-shot("3", 3, "L03", () => LN("L03").at - 0.1, { push: [1.0, 1.06] });                              // he can't turn his head; its head above his
-shot("3b", 3, "L03", () => WE("L03", "aufhocker") + 0.05, { push: [1.35, 1.45], fy: 780 });       // punch-in on the two heads: "the one that jumps on your back"
-shot("4", 4, "L04", () => LN("L04").at - 0.1, { push: [1.0, 1.08], v: 40 });                      // the churchyard, the clock at 11:56
-shot("5", 5, "L05", () => LN("L05").at - 0.1, { push: [1.0, 1.1], act: 1 });                      // the backpack drops ... his knees stay bent
-shot("6", 6, "L07", () => LN("L07").at - 0.35, { push: [1.0, 1.12] });                            // ECU his ear: "Carry me."
-shot("7", 7, "L08", () => LN("L08").at - 0.4, { push: [1.0, 1.06] });                             // earlier tonight: Oma wraps his scarf
-shot("8", 8, "L09", () => LN("L09").at - 0.1, { push: [1.0, 1.08] });                             // Oma close: Opa
-shot("8b", 8, "L09", () => WD("L09", "he") - 0.1, { push: [1.25, 1.32], fy: 1000 });                 // punch-in: "He never stood straight again."
-shot("7b", 7, "L10", () => LN("L10").at - 0.1, { push: [1.12, 1.2], fy: 900 });                   // the rule, closer on the two of them
-shot("7c", 7, "L10", () => WD("L10", "when") - 0.1, { push: [1.0, 1.05] });                      // wide again: "When the church bell rings..."
-shot("9", 9, "L11", () => LN("L11").at - 0.9, { push: [1.0, 1.05], act: 1 });                     // calm: the last bus pulls away
-shot("10", 10, "L12", () => LN("L12").at - 0.2, { push: [1.0, 1.08] });                           // the little dog, he pats it (shadow too long)
-shot("11", 11, "L13", () => LN("L13").at - 0.2, { push: [1.0, 1.06], act: 1 });                   // "Go home!" ... it is closer every time
-shot("12", 12, "L15", () => LN("L15").at - 0.2, { push: [1.0, 1.08], act: 1 });                   // its shadow grows up the bank
-shot("13", 13, "L16", () => LN("L16").at - 0.15, { push: [1.0, 1.04], act: 1 });                  // the leap
-shot("14", 14, "L17", () => LN("L17").at - 0.5, { push: [1.0, 1.1] });                            // 11:58
-shot("15", 15, "L18", () => LN("L18").at - 0.2, { push: [1.0, 1.04] });                           // the phone call
-shot("15b", 15, "L19", () => WD("L19", "whatever") - 0.1, { push: [1.15, 1.22], fy: 900 });             // closer: "Don't fall."
-shot("16", 16, "L20", () => LN("L20").at - 1.2, { push: [1.0, 1.08] });                           // calm: the bridge
-shot("17", 17, "L21", () => LN("L21").at - 0.3, { push: [1.0, 1.1] });                            // THE REFLECTION (held)
-shot("18", 18, "L22", () => LN("L22").at - 0.3, { push: [1.0, 1.08] });                           // five lamps
-shot("19", 19, "L23", () => LN("L23").at - 0.3, { push: [1.0, 1.12] });                           // he falls to one knee, the arm at his throat
-shot("20", 20, "L24", () => LN("L24").at - 0.9, { push: [1.0, 1.05], act: 1 });                   // BONG: it shrieks and lets go
-shot("21", 21, "L25", () => LN("L25").at - 0.6, { push: [1.0, 1.06] });                           // Oma pulls him in. "Safe."
-shot("22", 22, "L25", () => LN("L25").end + 0.6, { push: [1.0, 1.1] });                           // the dents (silent)
-shot("23", 23, "L26", () => LN("L26").at - 0.5, { push: [1.0, 1.06], act: 1 });                   // the backpack on the hook
-shot("23b", 23, "L27", () => LN("L27").at - 0.1, { push: [1.2, 1.28], fy: 1000 });            // "I dropped it. In the lane."
-shot("24", 24, "L28", () => LN("L28").at - 1.4, { push: [1.0, 1.12] });                           // wet paw prints up the stairs. Cut.
+shot("0", 0, "L00", () => 0, { push: [1.0, 1.08], f0: 1 });                                       // F1 frame 0: shadow with a second head, he walks
+shot("1", 1, "L01", () => LN("L01").at - 0.1, { push: [1.0, 1.12], pan: [-20, 20] });              // the hands slide over his shoulders
+shot("2", 2, "L02", () => LN("L02").at - 0.1, { push: [1.0, 1.14], pan: [30, -30] });              // the prints get deeper
+shot("3", 3, "L03", () => LN("L03").at - 0.1, { push: [1.0, 1.08], v: 45, act: 1 });               // he can't turn his head; its head above his
+shot("3b", 3, "L03", () => WE("L03", "aufhocker") + 0.05, { push: [1.35, 1.5], fy: 780, pan: [20, -20], v: 45, act: 1 }); // punch-in on the two heads
+shot("4", 4, "L04", () => LN("L04").at - 0.1, { push: [1.0, 1.1], v: 50, pan: [-25, 25] });       // the churchyard, the clock at 11:56
+shot("4b", 4, "L04", () => WD("L04", "by") - 0.1, { push: [1.3, 1.42], fy: 700, v: 50 });          // up to the crosses and the clock: "By bridges. By churchyards."
+shot("5", 5, "L05", () => LN("L05").at - 0.1, { push: [1.0, 1.14], pan: [20, -20], act: 1 });      // the backpack drops ... his knees stay bent
+shot("6", 6, "L07", () => LN("L07").at - 0.35, { push: [1.0, 1.16], pan: [-30, 0] });             // ECU his ear: "Carry me."
+shot("7", 7, "L08", () => LN("L08").at - 0.4, { push: [1.0, 1.1], pan: [-25, 25] });               // earlier tonight: Oma wraps his scarf
+shot("7d", 7, "L08", () => WD("L08", "don't") - 0.1, { push: [1.4, 1.5], fy: 980, pan: [60, 30] }); // closer on her hands at his scarf
+shot("8", 8, "L09", () => LN("L09").at - 0.1, { push: [1.0, 1.1], pan: [25, -25] });              // Oma close: Opa
+shot("8b", 8, "L09", () => WD("L09", "he") - 0.1, { push: [1.3, 1.4], fy: 1000, pan: [0, -20] });  // punch-in: "He never stood straight again."
+shot("7b", 7, "L10", () => LN("L10").at - 0.1, { push: [1.15, 1.25], fy: 900, pan: [-40, 0] });   // the rule, closer on the two of them
+shot("7c", 7, "L10", () => WD("L10", "when") - 0.1, { push: [1.0, 1.08], pan: [30, -10] });       // wide again: "When the church bell rings..."
+shot("9", 9, "L11", () => LN("L11").at - 0.9, { push: [1.0, 1.1], act: 1 });                     // calm: the last bus pulls away
+shot("10", 10, "L12", () => LN("L12").at - 0.2, { push: [1.0, 1.14], pan: [-20, 20] });           // the little dog, he pats it (shadow too long)
+shot("11", 11, "L13", () => LN("L13").at - 0.2, { push: [1.0, 1.08], act: 1 });                   // "Go home!" ... it is closer every time
+shot("11b", 11, "L14", () => WD("L14", "a") - 0.1, { push: [1.35, 1.45], fy: 1500, pan: [260, 240], act: 1 }); // on the dog: closer, bigger
+shot("12", 12, "L15", () => LN("L15").at - 0.2, { push: [1.0, 1.1], act: 1 });                   // its shadow grows up the bank
+shot("13", 13, "L16", () => LN("L16").at - 0.15, { push: [1.05, 1.0], act: 1 });                  // the leap (pull back)
+shot("14", 14, "L17", () => LN("L17").at - 0.5, { push: [1.0, 1.18], act: 1 });                   // 11:58, the hand ticks over
+shot("15", 15, "L18", () => LN("L18").at - 0.2, { push: [1.15, 1.25], fy: 900, pan: [-270, -250] }); // the phone: Lukas side, bent double
+shot("15c", 15, "L19", () => LN("L19").at - 0.1, { push: [1.15, 1.25], fy: 900, pan: [270, 250] }); // Oma side: "Lukas, listen."
+shot("15b", 15, "L19", () => WD("L19", "whatever") - 0.1, { push: [1.0, 1.06] });                 // both: "Whatever you do... don't fall."
+shot("16", 16, "L20", () => LN("L20").at - 1.2, { push: [1.0, 1.14], act: 1 });                   // calm: the bridge, he leans over
+shot("17", 17, "L21", () => LN("L21").at - 0.3, { push: [1.0, 1.16] });                           // THE REFLECTION (held)
+shot("18", 18, "L22", () => LN("L22").at - 0.3, { push: [1.0, 1.1] });                            // five lamps, he trudges on
+shot("18b", 3, "L22", () => WD("L22", "with") - 0.1, { push: [1.2, 1.32], fy: 900, v: 30, act: 1 }); // side, close: every lamp he bends lower
+shot("19", 19, "L23", () => LN("L23").at - 0.3, { push: [1.0, 1.16], pan: [-20, 20] });            // he falls to one knee, the arm at his throat
+shot("20", 20, "L24", () => LN("L24").at - 0.9, { push: [1.0, 1.08], act: 1 });                   // BONG: it shrieks and lets go
+shot("21", 21, "L25", () => LN("L25").at - 0.6, { push: [1.0, 1.1] });                            // Oma pulls him in. "Safe."
+shot("22", 22, "L25", () => LN("L25").end + 0.6, { push: [1.0, 1.14], act: 1 });                  // the dents (silent), her hand brushes, stops
+shot("23", 23, "L26", () => LN("L26").at - 0.5, { push: [1.0, 1.08], act: 1 });                   // the backpack on the hook
+shot("23b", 23, "L27", () => LN("L27").at - 0.1, { push: [1.2, 1.32], fy: 1000, pan: [40, 0], act: 1 }); // "I dropped it. In the lane."
+shot("24", 24, "L28", () => LN("L28").at - 1.4, { push: [1.0, 1.2], fy: 1300, pan: [0, -40] });   // wet paw prints up the stairs. Cut.
 
 // ---------------------------------------------------------------- timeline
 for (const s of SHOTS) { const ln = LINE[s.line]; let a = s.off(); if (a < ln.at - 0.12) a = ln.at - 0.12; s.at = Math.max(0, a); }
@@ -155,8 +160,8 @@ function bodyAt(time) {
   AS.ACT.p = s.act ? pr : null; AS.ACT.v = s.v || 0;
   const full = s.f0 ? AS.shotSVG(0, u - 1.3) : AS.shotSVG(s.n, u + 0.3);
   const a = full.indexOf(">") + 1, inner = full.slice(a, full.lastIndexOf("</svg>"));
-  const k = lerp(s.push[0], s.push[1], E(pr)), cy = s.fy || 960;
-  return { body: full.slice(0, a) + `<g transform="translate(540,${cy}) scale(${n(k)}) translate(-540,${-cy})">${inner}</g>`, shot: s.id };
+  const k = lerp(s.push[0], s.push[1], E(pr)), cy = s.fy || 960, pn = s.pan || [0, 0], dx = lerp(pn[0], pn[1], E(pr));
+  return { body: full.slice(0, a) + `<g transform="translate(${n(540 + dx)},${cy}) scale(${n(k)}) translate(-540,${-cy})">${inner}</g>`, shot: s.id };
 }
 export function parts(time) {
   FACES = [];
