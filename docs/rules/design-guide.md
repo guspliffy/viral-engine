@@ -135,6 +135,8 @@ zigzag. No outlined haunch circles or leg segments (jointed puppet), no square s
 
 **Any person in a shot.** Default view is a true 3/4 (A4.3). Frontal, symmetrical and dead centre is a doll.
 
+**A ceiling seen from below** (Villisca, Fable r1 NEW, confirmed r2 on S28 + S04a). Its near edge is at the TOP of the frame and about 1.25x wider than the far edge (hatch trim 810 px against 655 px); the side walls come in from the lower corners, the far wall with a window top fills the bottom 15 %, and one thing hangs toward the camera (cord 140 px, pendant ring 270 px). A hatch has a 40 px trim, a ring pull, hinges on the far side, and opens as a near-black slot of about 520x34 px. Wider at the bottom, it reads as a picture frame on a table.
+
 ## A3. Frame the shot
 
 - Write every camera as **height, distance, pitch**. Positions that passed: a floor creature, camera 0.40 m high and
