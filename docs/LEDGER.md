@@ -247,6 +247,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   the first 10 posted seconds and flags HOLD (a shot over 2.5 s) and SAME (a shot whose middle frame correlates >= 0.66
   with an earlier opening shot's, 36x64 grey). Should catch a repeated opening image before Sol or Jonny sees it.
   Proof: El Coco draft 1 FAIL (2 SAME shots, r 0.70 and 0.99), the El Coco final PASS (different angles, r <= 0.61).
+- pre-Sol check (1 Dec, from Jonny's "catch glitches before Sol"; waits for his word): Sol round 1 averaged 39 items
+  over 17 videos (28 Nov - 1 Dec; hands 36 %, prop contacts 33 %, pops at cuts 25 %), and motioncheck's 2-frame cut
+  guard hid pops right at cuts (Yuki-onna's 2-frame doubled Minokichi after the S19->20 cut reached the final).
+  `node tools/svg2d/precheck.mjs --scene --video --lib` runs scalecheck + framecheck + motioncheck (new CUT_POP, found
+  in the pixels, no board needed) + openingcheck at 1.05x in one command and writes PRECHECK.md. Should lower Sol
+  round 1 toward 15 items. Proof: Yuki-onna final CUT_POP 3 on 39 cuts incl. the known double at 53.73 s; El Coco 3,
+  Strigoi 7; selftest PASS.
 
 ## Rows
 

@@ -370,8 +370,15 @@ has passed it. The order:
    burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir>`, on test) shows the
    frames before, at and after each time, and its index.md is the tick list. A logic fix that
    would change the story Jonny approved goes to him as a question with a default instead.
-   Before the Sol pack, run `node tools/svg2d/motioncheck.mjs <draft.mp4> --board <board>` on each svg2d draft (10 s: snaps
-   and frozen holds measured on the pixels; Hachishakusama, 30 Nov, "badly animated"): fix its SNAP/DEAD_HOLD warnings or note why they are intended.
+   **Before every Sol pack, the pre-Sol check** (Jonny, 1 Dec 2026: catch glitches before Sol, not after; ON TRIAL):
+   `node tools/svg2d/precheck.mjs --scene <board.mjs> --video <draft.mp4> --lib <clip lib.mjs>` runs every automatic
+   check in one go (scalecheck, framecheck, motioncheck with SNAP / DEAD_HOLD / CUT_POP, openingcheck at 1.05x, ~15 s)
+   and writes PRECHECK.md next to the draft. Fix each finding, or mark it "intended: <why>"; the intended ones go into
+   the Sol prompt as known so Sol spends no items on them. Goal: **Sol round 1 under 15 items** (17 videos 28 Nov -
+   1 Dec: 39 on average, 667 items: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light and colour jumps 22 %,
+   small or cropped figures 18 %, sliding feet 13 %). Each video's round-1 count goes in its ledger row; a repeat kind
+   that keeps coming back gets the next check. Judged on the next four videos: kept if round 1 falls clearly below 39
+   (target 15), taken out if it does not move.
 5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
    it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
    should be enough for future videos. i feel the 3rd round is often too much and fixes glitches or bugs i dont even
