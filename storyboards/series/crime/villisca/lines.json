@@ -1,0 +1,193 @@
+{
+ "_about": "SomeOnesCrime: the Villisca axe murders (Iowa, June 1912), ROUGH DRAFT 1 (story v2: ~100 s posted, Jonny 1 Dec length aim 90-120 s) (1 Dec 2026). Story v1 = project files videos/old-cartoon/crime-villisca/options-v1.md (fact guard: Wikipedia 'Villisca axe murders', Smithsonian 'The Ax Murderer Who Got Away'). Starred picks C1/H1/F1/E1. Voices read at tempo 1.15; the video is posted at 1.05x. Hook trial C1: no cut away from the murder night before 10 s posted.",
+ "tempo": 1.15,
+ "say": {},
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Someone was hiding in their attic.",
+   "low, close, a secret, tense"
+  ],
+  [
+   "L02",
+   "N",
+   "Waiting for the whole family to fall asleep.",
+   "low, slow on 'asleep'"
+  ],
+  [
+   "L03",
+   "N",
+   "Eight people went to bed in that house.",
+   "low, heavy"
+  ],
+  [
+   "L04",
+   "N",
+   "None of them woke up.",
+   "quiet, cold, final"
+  ],
+  [
+   "L05",
+   "N",
+   "After midnight, he came down. He turned every lamp down to a glow.",
+   "low, creeping"
+  ],
+  [
+   "L06",
+   "N",
+   "Then he covered every mirror in the house.",
+   "low, puzzled dread"
+  ],
+  [
+   "L07",
+   "N",
+   "And every face.",
+   "almost a whisper, cold"
+  ],
+  [
+   "L08",
+   "N",
+   "Villisca, Iowa. 1912.",
+   "low, grave"
+  ],
+  [
+   "L09",
+   "N",
+   "That evening, the family had been at church. The kids sang in the Children's Day program.",
+   "warmer, softer, calm"
+  ],
+  [
+   "L10",
+   "N",
+   "Two little girls asked if they could sleep over.",
+   "soft, a little sad"
+  ],
+  [
+   "L11",
+   "N",
+   "They walked home at a quarter to ten. The father locked the doors.",
+   "calm, then tightening"
+  ],
+  [
+   "L12",
+   "N",
+   "Upstairs, someone was already inside.",
+   "low, cold"
+  ],
+  [
+   "L13",
+   "N",
+   "The next morning, the house was silent. No smoke from the stove. No kids in the yard.",
+   "quiet, uneasy"
+  ],
+  [
+   "L14",
+   "N",
+   "A neighbor knocked. Nobody answered.",
+   "tense"
+  ],
+  [
+   "L15",
+   "N",
+   "The father's brother unlocked the door.",
+   "tense, slow"
+  ],
+  [
+   "L16",
+   "N",
+   "In the downstairs bedroom, he found the two little girls.",
+   "low, shaken"
+  ],
+  [
+   "L17",
+   "N",
+   "The town marshal went upstairs.",
+   "low, grim"
+  ],
+  [
+   "L18",
+   "N",
+   "On the kitchen table, a plate of food nobody touched. And a bowl of bloody water.",
+   "low, puzzled dread"
+  ],
+  [
+   "L19",
+   "N",
+   "And next to the axe... a slab of raw bacon.",
+   "quiet, unsettled"
+  ],
+  [
+   "L20",
+   "N",
+   "Before police could close the house, hundreds of people walked through it.",
+   "faster, outraged"
+  ],
+  [
+   "L21",
+   "N",
+   "A traveling preacher had been at that church service. He left town on the 5:19 morning train.",
+   "low, suspicious"
+  ],
+  [
+   "L22",
+   "N",
+   "Years later, he confessed. Then he took it back.",
+   "low, intrigued"
+  ],
+  [
+   "L23",
+   "N",
+   "Two juries. He walked free.",
+   "flat, bitter"
+  ],
+  [
+   "L24",
+   "N",
+   "A detective blamed someone else. A rich state senator. Josiah had quit working for him and opened his own store.",
+   "low, a turn, faster"
+  ],
+  [
+   "L25",
+   "N",
+   "He said the senator paid a killer. The whole town split in two.",
+   "tense, bitter"
+  ],
+  [
+   "L26",
+   "N",
+   "But there was another clue. Days earlier, in Kansas, a couple was killed in their bed. With an axe.",
+   "low, a chill, slow on 'axe'"
+  ],
+  [
+   "L27",
+   "N",
+   "Months before that, other families. Other towns. All close to the railroad.",
+   "low, building"
+  ],
+  [
+   "L28",
+   "N",
+   "Some think he rode the trains from town to town. And just... got off.",
+   "close, cold"
+  ],
+  [
+   "L29",
+   "N",
+   "Nobody was ever convicted. The house still stands.",
+   "low, slow"
+  ],
+  [
+   "L30",
+   "N",
+   "And people pay to sleep there... right under that attic.",
+   "low, close, a chill on 'attic'"
+  ]
+ ]
+}
