@@ -13,10 +13,12 @@ FR=$(node -e "console.log(Math.round($DUR*30))")
 A=$(node -e "console.log((Math.round($FR/3)/30).toFixed(4))"); B=$(node -e "console.log((Math.round($FR*2/3)/30).toFixed(4))")
 shard() { for try in 1 2 3; do [ -f $D/$1.ok ] && return 0; if node $CL/wl-render.mjs $D/$1.mp4 --from $2 --to $3 > $D/$1.log 2>&1; then touch $D/$1.ok; return 0; fi; echo "shard $1 crashed (try $try), retrying"; done; return 1; }   # headless Chromium sometimes crashes under load: retry
 [ "${KEEP:-0}" = 1 ] || rm -f $D/s?.ok
+bash tools/svg2d/modguard.sh snap $D/modguard.sha tools/svg2d/lib/crime-walls.mjs tools/svg2d/lib/limbs.mjs $CL/walls.mjs   # fail if the design changes mid-render
 shard s0 0 $A & P0=$!
 shard s1 $A $B & P1=$!
 shard s2 $B $DUR & P2=$!
 wait $P0; wait $P1; wait $P2   # each wait fails the script on its own (set -e)
+bash tools/svg2d/modguard.sh check $D/modguard.sha
 if [ "${ALLOW_THROW:-0}" != 1 ] && grep -l '^THROW' $D/s?.log; then echo "THROWN ERRORS in the render logs (see above), fix the shot"; grep -h '^THROW' $D/s?.log | head -20; exit 3; fi
 printf "file 's0.mp4'\nfile 's1.mp4'\nfile 's2.mp4'\n" > $D/list.txt
 ffmpeg -v error -y -f concat -safe 0 -i $D/list.txt -c copy $D/silent.mp4
