@@ -50,7 +50,7 @@ const POSES = {
   ],
 };
 const CHARS = Object.keys(POSES).flatMap((w) => [[`${NAMES[w]}: front, 3/4, side, back`, turnPanel(w)], ...POSES[w].map(([lab, o]) => [`${NAMES[w]}: ${lab}`, o.pose === "bow" ? posePanel(w, o, 0.95, 400) : posePanel(w, o)])]);
-export const SINGLE = [["frame0-v3", () => SGL.shot("S01a", 0, 0.0)], ["held-v3", () => SGL.shot("S20", 0.5, 2)], ["frame0-t1.2-v3", () => SGL.shot("S01a", 1, 1.2)], ["S03-full-v3", () => SGL.shot("S03", 0.5, 1.5)], ["S05b-full-v3", () => SGL.shot("S05b", 0.5, 1)], ["S22-full-v3", () => SGL.shot("S22", 0.5, 1.5)]];
+export const SINGLE = [["S01b-full-v4", () => SGL.shot("S01b", 0.6, 1.5)], ["S12-full-v4", () => SGL.shot("S12", 0.2, 0.5)], ["S12-full-B-v4", () => SGL.shot("S12", 0.64, 1.6)], ["S22-full-v4", () => SGL.shot("S22", 0.5, 1.5)], ["S29-full-v4", () => SGL.shot("S29", 0.5, 1.5)], ["S33-full-v4", () => SGL.shot("S33", 0.88, 2.2)], ["S05b-full-v4", () => SGL.shot("S05b", 0.5, 1)]];
 export const DEV = (process.env.SG_DEV_T ? [] : []).concat((process.env.SG_DEV || "S02,S03,S04,S05,S11,S12,S14,S15,S16").split(",").map((x) => { const [main, ...fl] = x.split("!"), [id, tt] = main.split("@"), ov = fl.length ? Object.fromEntries(fl.map((f) => f === "noact" ? ["actors", []] : f === "noleg" ? ["legV2", null] : f === "noover" ? ["over", null] : [f, true])) : null; return [x, () => SGL.shot(id, tt != null ? Math.min(1, +tt / 2.5) : 0.5, tt != null ? +tt : 1.5, ov)]; }));
 export function PANELS_OF(part) {
   if (part === "dev") return DEV;
@@ -59,6 +59,7 @@ export function PANELS_OF(part) {
   if (part === "sets") return SETS;
   if (part === "props") return PROPS;
   if (part === "strip") return STRIP;
+  if (part === "strip01b") return STRIP01B;
   if (part === "shots") return SHOTSP;
   if (part === "burst") return BURST;
   return [];
@@ -122,6 +123,7 @@ export const PROPS = [
 // ---------------------------------------------------------------- frame-0 strip + the phone sheet + the full-size stills
 const at0 = (t) => (t < 1.2 ? SGL.shot("S01a", t / 1.2, t) : SGL.shot("S01b", (t - 1.2) / 1.3, t - 1.2));
 export const STRIP = Array.from({ length: 31 }, (_, i) => [`${(i / 12).toFixed(2)} s`, () => at0(i / 12)]);
+export const STRIP01B = Array.from({ length: 31 }, (_, i) => [`S01b ${(i / 12).toFixed(2)} s`, () => SGL.shot("S01b", Math.min(1, i / 12 / 2.5), i / 12)]);
 const TSHOT = { S01a: 1.0, S01b: 0.6, S14: 1.5, S09: 1.5 };
 export const SHOTSP = SGL.SHOT_LIST.flatMap(([id, name]) => id === "S26" ? [["print", 0.15], ["swab", 0.5], ["card", 0.85]].map(([w, u]) => [`${id} ${name} (insert: ${w})`, () => SGL.shot(id, u, 1.2)]) : [[`${id} ${name}`, () => SGL.shot(id, 0.5, TSHOT[id] ?? 1.5)]]);
 // ---------------------------------------------------------------- burst: heads + necks on turns, tilts, nods (A-check)
