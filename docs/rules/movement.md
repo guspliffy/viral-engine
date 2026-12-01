@@ -42,3 +42,11 @@ Moved out of CLAUDE.md on 8 Nov 2026 (motion studio workflow); the text is uncha
 A hand in svg2d is drawn with `attachedArm` from `tools/svg2d/lib/limbs.mjs`, never alone; one holding something uses
 pose `hold` with the prop through `barAt()`. A neck is drawn with `attachedNeck` from the same file, from the collar
 point to the head's own position, never at fixed points.
+
+**Simple hands (Jonny 1 Dec 2026, all new videos, any look):** hands get LESS detail than the rest of the picture. "with
+the hands its really difficult ... the fingers need to look good or the hand looks weird so having less detail there
+might actually improve the looks". A hand is one clean silhouette with a clear thumb and at most 3-4 short rounded
+finger lobes joined to the palm: no knuckle lines, nails or per-finger creases, no fanned or separate thin fingers. The
+detail goes into what the hand DOES (a clear pose, acting, a solid contact on the prop). `attachedArm` draws this hand
+by default (`look: 'simple'`); `look: 'detailed'` is only for videos already delivered. Faces, clothes, props and sets
+keep the loving-detail rule; this exception is for hands only.

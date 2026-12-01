@@ -249,7 +249,7 @@ export const MPP = 0.0021;
 // drawn in frame px, not in a card), W, H
 export function arm(root, hand, o = {}) {
   const r = typeof root === "object" && root.x != null ? root : null, len = r ? Math.hypot(hand.x - r.x, hand.y - r.y) : 400, k = clamp(o.scale ?? 0.2, 0.15, Math.max(0.15, len / 300));
-  const s = attachedArm({ root, hand, scale: k, sleeve: o.sleeve || "#7a5a4a", skin: o.skin || SK, pose: o.pose || "open", W: o.W ?? 1080, H: o.H ?? 1920 });
+  const s = attachedArm({ root, hand, scale: k, sleeve: o.sleeve || "#7a5a4a", skin: o.skin || SK, pose: o.pose || "open", look: "detailed", W: o.W ?? 1080, H: o.H ?? 1920 });
   const f = (o.inkW ?? 3.2) * (o.frame ? 1 : AK) / (3 * k);
   const out = s.replace(/stroke-width="([\d.]+)"/g, (_, v) => `stroke-width="${n(+v * f)}"`);
   return o.cap === "ball" ? out : out.replace(/(<circle [^>]*?) stroke="[^"]*" stroke-width="[^"]*"\/>/, "$1/>");
