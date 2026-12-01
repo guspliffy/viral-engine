@@ -92,12 +92,15 @@ shot("1", "L01", () => 0, (u, x) => cam(lerp(1, 1.2, clamp(u / 2.4)), 430, 1050,
   return YO.frame0(u, { fire: 0.16 }) + sh0 + YO.breathStream(k.mouth, to, u, { amt: a, w: 46, sag: 0.1 }) + YO.breathStream(k.mouth, to, u + 0.4, { amt: a * 0.7, w: 30, sag: 0.1 });
 }));
 // 1b L01 "keep your eyes shut": Minokichi under the quilt, eyes squeezed shut, holding his breath while the cold creeps over the futon
-shot("1b", "L01", () => WD("L01", "keep") - 0.2, (u, x) => cam(lerp(1, 1.1, clamp(u / x.dur)), 560, 1300, sh(u, 23) * 1.5, sh(u, 17) * 1.2, () => {
-  const h = YO.hut(u + 3, { fire: 0.3 }), rise = lerp(-0.5, 2.6, E(u / 0.9)) + (u > 0.9 ? 0.12 * sh(u, 31) : 0), sq = E(u / 0.45) * (0.85 + 0.15 * sh(u, 19)), st = { k: 14, flip: -1, kind: "man", tuck: 1, open: 0, fear: 1, squeeze: sq, rise, lit: "hut" }, p0 = YO.sleeper({ x: 600, y: 1520, ...st }, u + 3), m = YO.sleeper({ x: 600 + (560 - p0.face.x), y: 1520 + (1280 - p0.face.y), ...st }, u + 3);
-  face(m.face.x, m.face.y, 200);
-  // Yuki-onna stays large in the near foreground (hair, shoulder, face over him), cool edge light on her
-  const yy = YO.kneelOver({ x: -330, y: 1640, k: 16, hairLift: 0.5 + 0.2 * sh(u, 2), talk: 0.3, tilt: 6, lit: "hut" }, u + 3); face(yy.head.x, yy.head.y, 230); face(yy.mouth.x, yy.mouth.y, 120);
-  return zoomF(h.back, 1.4, 540, 900) + yy.svg + m.svg + yy.front + YO.glow(yy.head.x + 40, yy.head.y + 60, 520, "cool", 0.5) + YO.frostField({ x: m.face.x + 200, y: m.face.y + 280 }, { x: m.face.x - 420, y: m.face.y + 280 }, E(u / 1.2) * 0.8, u, 9, { lanes: 4, w: 2.4, film: 0.06 }) + h.light + YO.dark(540, 2000, 1500, 0.5) + YO.glow(540, 1000, 700, "cool", 0.35);
+shot("1b", "L01", () => WD("L01", "keep") - 0.2, (u, x) => cam(lerp(1.02, 1.12, clamp(u / x.dur)), 540, 1100, sh(u, 23) * 1.5, sh(u, 17) * 1.2, () => {
+  // REVERSE angle (R3 #57): seen from the far side of the hut she is large at the right, kneeling over Mosaku (her head, hair and breath all go to HIM); Minokichi is the nearest thing in the bottom foreground, quilt to his chin, eyes squeezed shut, holding his breath: she does not look at him
+  const h = YO.hut(u + 3, { fire: 0.3 }), rise = lerp(-0.5, 2.6, E(u / 0.9)) + (u > 0.9 ? 0.12 * sh(u, 31) : 0), sq = E(u / 0.45) * (0.85 + 0.15 * sh(u, 19));
+  const mo = YO.sleeper({ x: 302, y: 1466, k: 13, flip: -1, kind: "old", frost: 0.7 + 0.2 * E(u / 1.4), lit: "hut" }, u + 3);
+  const yy = YO.kneelOver({ x: 900, y: 1440, k: 13, flip: -1, hairLift: 0.5 + 0.2 * sh(u, 2), talk: 0.3, tilt: 3 + 2 * sh(u, 1.7), lit: "hut" }, u + 3);
+  const m = YO.sleeper({ x: 520, y: 1930, k: 14, kind: "man", tuck: 1, open: 0, fear: 1, squeeze: sq, rise, lit: "hut" }, u + 3);
+  face(m.face.x, m.face.y, 200); face(yy.head.x, yy.head.y, 230); face(yy.mouth.x, yy.mouth.y, 120); face(mo.face.x, mo.face.y, 170);
+  const to = { x: mo.face.x - 34, y: mo.face.y - 6 }, a = E(u / 0.45);
+  return zoomF(h.back, 1.4, 540, 900) + yy.svg + mo.svg + yy.front + YO.breathStream(yy.mouth, to, u + 3, { amt: 0.9 * a, w: 50, sag: 0.1 }) + m.svg + YO.frostField({ x: m.face.x + 700, y: m.face.y + 120 }, { x: m.face.x + 60, y: m.face.y + 120 }, E(u / 1.2) * 0.8, u, 9, { lanes: 4, w: 2.4, film: 0.06 }) + YO.glow(yy.head.x - 40, yy.head.y + 60, 520, "cool", 0.5) + h.light + YO.dark(540, 2000, 1500, 0.5) + YO.glow(540, 1000, 700, "cool", 0.35);
 }));
 // 2 L01 end: frost racing through the beard; her hair and hand big at the top; his last little breath cloud stops
 shot("2", "L01", () => WD("L01", "yuki") - 0.15, (u, x) => cam(lerp(1.06, 1.18, clamp(u / 2.2)), 330, 1150, 95, 10, () => {
