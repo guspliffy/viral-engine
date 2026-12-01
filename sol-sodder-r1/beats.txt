@@ -1,0 +1,37 @@
+0.00-1.55 | shot S01a | L01 "Her house was burning. The phone was dead." | picture: FRAME 0: Jennie lit orange from below, the receiver at her ear, eyes wide; smoke ropes curl across the ceiling; the Christmas tree's bulbs still glow steady in the parlor doorway behind (the wrong thing). Onset 0.3 s: she rattles the hook
+1.55-2.61 | shot S01b | L01 "Her house was burning. The phone was dead." | picture: her hand rattling the hook, the dead receiver, cord swinging; ember sparks drift through
+2.61-4.78 | shot S02 | L02 "Five of her kids were upstairs. They were never found." | picture: flames climbing the stair rails toward the upstairs landing; a small toy (the wooden truck) on the bottom step; five doors suggested in the smoke above
+4.78-5.99 | shot S02b | L02 "Five of her kids were upstairs. They were never found." | picture: close on the toy truck on its step as the flames reach it
+5.99-7.60 | shot S03 | L03 "But years later, a photo came in the mail." | picture: George in the snow shouting up at the upstairs windows, his breath + the orange glow; picture stays IN the fire (anchor rule)
+7.60-9.08 | shot S03b | L03 "But years later, a photo came in the mail." | picture: close on George's face shouting up at the upstairs windows, orange-lit
+9.08-10.65 | shot S04 | L04 "Hours earlier, their big sister brought them new toys." | picture: Marion hands out toys; Betty (5) lifts a new doll into the bulb light; LOUIS (9) grins at camera with the wooden truck (PLANT: cowlick + gap tooth, hold his face ~1 s)
+10.65-12.21 | shot S04.2 | L04 "Hours earlier, their big sister brought them new toys." | picture: Marion hands out toys; Betty (5) lifts a new doll into the bulb light; LOUIS (9) grins at camera with the wooden truck (PLANT: cowlick + gap tooth, hold his face ~1 s)
+12.21-13.50 | shot S04b | L04 "Hours earlier, their big sister brought them new toys." | picture: close: Betty (5) lifts the new doll over her head
+13.50-16.93 | shot S05 | L05 "Five of them begged to stay up late. Their mom said yes." | picture: the five on the rug by the tree, begging; Jennie in the doorway smiles, nods, then climbs to bed / goes to her room; the lamp left on
+16.93-18.92 | shot S06 | L06 "After midnight, the phone rang." | picture: the phone rings on the wall (the bell shaking), Jennie comes down the stairs in her robe
+18.92-24.77 | shot S07 | L07 "A woman asked for a name she didn't know. Behind her: laughing. Glasses clinking." | picture: receiver at her ear, a frown; (sound: party laughter + clinking glasses through the line)
+24.77-27.59 | shot S08a | L08 "Every light downstairs was still on. The curtains, open. The front door, unlocked." | picture: a) the hall/parlor lamp still burning; b) the lace curtains open on the black snowy yard; c) the front door ajar an inch, cold air moving the curtain
+27.59-29.31 | shot S08b | L08 "Every light downstairs was still on. The curtains, open. The front door, unlocked." | picture: a) the hall/parlor lamp still burning; b) the lace curtains open on the black snowy yard; c) the front door ajar an inch, cold air moving the curtain
+29.31-30.49 | shot S08c | L08 "Every light downstairs was still on. The curtains, open. The front door, unlocked." | picture: a) the hall/parlor lamp still burning; b) the lace curtains open on the black snowy yard; c) the front door ajar an inch, cold air moving the curtain
+30.49-32.03 | shot S09 | L09 "The kids always locked up." | picture: Jennie's hand turns the old lock; she looks up the dark stairs
+32.03-34.87 | shot S10 | L10 "She went back to bed." + L11 "Then something hit the roof. Hard. And rolled." | picture: she lies down, eyes open, the wind-up clock ticking on the nightstand, snow light on the quilt
+34.87-36.99 | shot S11a | L11 "Then something hit the roof. Hard. And rolled." | picture: on "hit" a small dark round thing lands on the snowy roof, bounces and rolls toward the gutter
+36.99-37.97 | shot S11b | L11 "Then something hit the roof. Hard. And rolled." | picture: her eyes snap open, she listens
+37.97-39.89 | shot S12 | L12 "She went back to sleep." | picture: her eyes close again (dread)
+39.89-41.85 | shot S13 | L13 "She woke to smoke." | picture: smoke ropes curl under the door and fill the room; she bolts upright
+41.85-43.60 | shot S14a | L14 "Four kids got out. The stairs to the other five were on fire." | picture: -
+43.60-45.78 | shot S14b | L14 "Four kids got out. The stairs to the other five were on fire." | picture: -
+45.78-50.23 | shot S15 | L15 "George ran for his ladder. It always leaned on the house. It was gone." | picture: REHOOK: George runs along the wall; his hands pat the clean ladder-shaped stripe where it always leaned; it's gone
+50.23-54.40 | shot S16 | L16 "His two coal trucks ran fine the day before. Neither would start." | picture: George yanks the choke, turns the key, the starter grinds and dies; fire reflected in the windscreen
+54.40-57.58 | shot S17 | L17 "He climbed the wall and smashed a window with his bare hand." | picture: George climbs the clapboard, smashes a window pane with his bare fist, glass spraying; sleeve torn + dark red stain
+57.58-60.19 | shot S18 | L18 "The rain barrel was frozen solid." | picture: his hands hit solid ice in the barrel, a dull knock
+60.19-63.38 | shot S19 | L19 "The fire crew came at eight in the morning." | picture: grey-blue dawn, snow, the ash heap with the chimney standing, smoke thinning; Jennie standing still in a coat over her nightgown; a fire truck's red shape arriving far away
+63.38-65.92 | shot S20 | L20 "They searched the ashes. Not one bone." | picture: hands sifting grey ash through fingers; iron bed frames; nothing; hold
+65.92-69.11 | shot S21 | L21 "And the phone line wasn't burned. Someone had cut it." | picture: the snipped wire end swinging in the cold wind, a clean cut
+69.11-71.93 | shot S22 | L22 "Months before, a man had warned George:" | picture: flashback: autumn daylight, the man in hat + overcoat walking up to George
+71.93-75.42 | shot S23 | L23 "Your house will go up in smoke. And your children will be destroyed." | picture: he points at the house, face in shadow under the hat brim, only the mouth moving
+75.42-80.09 | shot S24 | L24 "During the fire, a woman saw children's faces in a passing car." | picture: a dark 1940s sedan glides past the burning house; in its back window small pale faces look out; it is gone
+80.09-84.31 | shot S25 | L25 "Over twenty years later, an envelope came. Inside, a photo of a young man." | picture: Jennie (older, in black) opens an envelope; the photo slides out
+84.31-88.23 | shot S26 | L25 "Over twenty years later, an envelope came. Inside, a photo of a young man." + L26 "On the back: Louis Sodder. I love brother Frankie." | picture: the young man's face, then the back: readable handwriting (see notes)
+88.23-90.59 | shot S27 | L27 "They sent a detective to find him. He was never heard from again." | picture: at "never heard from again": match cut to 9-year-old Louis grinning on Christmas Eve (S04's face, same framing); hard cut to black 0.15 s after the last word
+90.59-91.62 | shot S27m | L27 "They sent a detective to find him. He was never heard from again." | picture: MATCH CUT: 9-year-old Louis grinning on Christmas Eve (same face as S04), hard cut to black
