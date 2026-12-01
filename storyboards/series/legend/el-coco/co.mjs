@@ -388,7 +388,7 @@ shot("11a", 11, () => B(11).at, NIGHT, (u, x) => {
   // the camera pushes in on him (head right of centre, room for the hood and the reaching hand on the side): his face is big enough to read the line
   const zz = lerp(1.7, 2.1, ease(u / x.dur)), cl3 = (a, lo, hi) => Math.min(hi, Math.max(lo, a)), v = { x: cl3(co.head.x - 40, 540 - 540 * (1 - 1 / zz) + 8, 540 + 540 * (1 - 1 / zz) - 8), y: cl3(co.head.y + 230, 960 - 960 * (1 - 1 / zz) + 8, 960 + 960 * (1 - 1 / zz) - 8), z: zz };
   return { svg: view(r.back + r.bed + r.tint + r.light + `<g style="filter:brightness(${lerp(0.5, 0.82, rise).toFixed(3)})">${co.svg}</g>`, v), faces: [face(co.head, 100, v)] };
-}, CAP_TOP);
+}, [230, 170, 330, 400]);
 shot("11b", 11, () => B(11).end - Math.min(1.3, B(11).dur - 2.0), NIGHT, (u, x) => {   // her eyes find the voice in the corner, her grip tightens, then the torch
   const t = x.t, k = ease(u / x.dur), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 540, y: 930, z: 1.1 }, k);
   return { svg: view(CO.luciaClose(t, { eyes: 1, squeeze: 0, tremble: 0.5 + 0.4 * k, brow: -1, breathe: 1.8, shadow: 0.25 + 0.3 * k, lucia: { look: lerp(-0.3, 0.95, ramp(u, 0.1, 0.5)), smile: -0.4, fast: 1, grip: lerp(0.45, 1, ramp(u, 0.3, 0.9)) } }) + torchProp(t, true) + bookProp(), v), faces: [face(V(520, 880), 330, v)] };
@@ -450,7 +450,7 @@ shot("15b", 15, () => B(15).end - Math.min(1.7, B(15).dur - 2.2), NIGHT, (u, x) 
   const t = x.t, k = ease(u / x.dur), r = CO.bedroom(cam(-0.35, lerp(2.7, 2.55, k)), t, { state: "moon", shutter: 0, curtain: 0.15, lucia: luciaSt(x, { turn: 0, eyes: 0, squeeze: 0.7, tremble: 0.2, brow: -0.6, grip: 0.6, breathe: 0.5 }) });
   const chin = ramp(u, 0, 0.7), body = ramp(u, 0.3, x.dur), co = CO.coco(r.spots.lean, leanArgs(r, t, { headX: lerp(6, -2, chin), headY: lerp(24, -8, chin), tilt: lerp(14, -4, chin), sniff: 0.4 * (1 - chin), A: lp(r.bedP(84, -152), r.bedP(128, -210), ease(u / x.dur)), rot: lerp(30, 44, k), lift: 0.2, poseB: "stand", mix: ease(body) * 0.9 }), t);
   return { svg: r.back + r.bed + r.tint + r.light + nite(co.svg), faces: [face(co.head, 100)] };
-}, CAP_TOP);
+}, [170, 230, 330, 400]);
 
 // ---- 16 (calm): the floor creaks away, the shutter closes, he glides out low along the tiles
 shot("16a", 16, () => B(16).at, NIGHT, (u, x) => {   // he walks away behind the bed toward the door: weight passes from hip to hip
@@ -523,7 +523,8 @@ shot("20a", 20, () => B(20).at, 0.3, (u, x) => {
 // ---------------------------------------------------------------- timeline
 SHOTS.sort((a, b) => a.off() - b.off());
 for (const s of SHOTS) s.at = Math.max(0, s.off());
-SHOTS.find((s) => s.id === "17a").capEnd = () => DOOR_T() - 0.15;   // the look-back caption goes as he clears the jamb
+SHOTS.find((s) => s.id === "17a").capEnd = () => DOOR_T() - 0.15;
+SHOTS.find((s) => s.id === "15b").capEnd = () => WE("L11", "child") - 0.05;   // his head rises through the upper third: the caption clears as the word ends   // the look-back caption goes as he clears the jamb
 SHOTS.forEach((s, i) => { s.end = i + 1 < SHOTS.length ? SHOTS[i + 1].at : DUR; });
 for (const s of SHOTS) if (s.end - s.at < 0.2) throw new Error("shot too short " + s.id + " " + s.at.toFixed(2) + "-" + s.end.toFixed(2));
 export const TIMELINE = SHOTS.map((s) => ({ id: s.id, at: s.at, end: s.end, beat: s.beat }));
@@ -553,7 +554,7 @@ const effPhrase = (ln, pi, s) => {
 function capY(ln, pi, ph, time) {
   const s = shotAt(time), key = ln.id + ":" + pi + ":" + s.id;
   if (CAPCACHE.has(key)) return CAPCACHE.get(key);
-  const t0 = Math.max(s.at, ln.at + ph.at), t1 = Math.min(s.end, pi + 1 < ln.phrases.length ? ln.at + ln.phrases[pi + 1].at : ln.end + 0.3);
+  const t0 = Math.max(s.at, ln.at + ph.at), t1 = Math.min(s.capEnd ? s.capEnd() : 1e9, s.end, pi + 1 < ln.phrases.length ? ln.at + ln.phrases[pi + 1].at : ln.end + 0.3);
   const ts = []; for (let t = t0 + 0.02; t < t1; t += 0.3) ts.push(t); ts.push(Math.max(t0, t1 - 0.03));
   const fs = ts.map((t) => facesAt(Math.min(t, DUR - 0.01))).flat();
   let best = null, bs = 1e9;
