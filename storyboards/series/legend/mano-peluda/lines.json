@@ -1,5 +1,5 @@
 {
- "_about": "Legend: La Mano Peluda (Mexico). Opus designs trial + hook trial F1 (no cut away from the threat before 10 s). Picks 1 Dec (Jonny 12:36 Berlin 'go for it'): A + O1 v2 + F1 + E1. Story: OPTIONS-v1.md (v1 table + v2 opening). Narrator only; cat + Tomi are sound effects.",
+ "_about": "Legend: La Mano Peluda (Mexico). STORY v2 after Jonny's draft-1 note (1 Dec 17:04 Berlin: confusing, no danger, cat ending makes no sense): stakes said + shown, the hand grabs Tomi, Valeria pulls him back, cat cut, ending E1 (blanket slides off). /mnt/project-files/videos/folklore-legend/mano-peluda/story-v2.md. Narrator only.",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -8,8 +8,7 @@
  },
  "say": {
   "L02": "They call it La Mah-no Peh-loo-dah. The hairy hand.",
-  "L03": "Vah-leh-ree-ah saw it first.",
-  "L06": "Vah-leh-ree-ah knew the rule. Feet under the blanket. Always."
+  "L04": "Vah-leh-ree-ah saw it."
  },
  "lines": [
   [
@@ -33,80 +32,50 @@
   [
    "L03",
    "N",
-   "Valeria saw it first.",
-   "quiet, tense"
+   "If it gets your foot, it drags you under the bed... and you're never seen again.",
+   "low, ominous, slow on the last words"
   ],
   [
    "L04",
    "N",
-   "It touched her brother's sock.",
-   "low, creeping"
+   "Valeria saw it.",
+   "quiet, tense"
   ],
   [
    "L05",
    "N",
-   "In Mexico, every kid knows it. The hand of a thief, cut off at the wrist... still looking for the rest of him.",
-   "mysterious storyteller, low"
+   "Every kid in Mexico knows the rule. Feet under the blanket. Always.",
+   "soft, calm, almost a lullaby"
   ],
   [
    "L06",
    "N",
-   "Valeria knew the rule. Feet under the blanket. Always.",
-   "soft, calm, almost a lullaby"
+   "Then it grabbed him.",
+   "sudden, sharp"
   ],
   [
    "L07",
    "N",
-   "Then the hand stopped. And turned. Toward her bed.",
-   "slow, tense, dropping"
+   "She couldn't put her feet on the floor. So she grabbed his arm, and pulled.",
+   "urgent, fast, breathless"
   ],
   [
    "L08",
    "N",
-   "Her brother started to kick in his sleep.",
-   "urgent"
+   "The sock came off.",
+   "tense, then a breath out"
   ],
   [
    "L09",
    "N",
-   "She couldn't scream. She couldn't get out of bed.",
-   "tense, fast"
+   "Safe. Feet under the blanket.",
+   "soft relief, slow"
   ],
   [
    "L10",
    "N",
-   "So she reached across... and kept her feet under her own blanket.",
-   "tense, controlled"
-  ],
-  [
-   "L11",
-   "N",
-   "The hand felt the blanket... and slid back into the dark.",
-   "slow release"
-  ],
-  [
-   "L12",
-   "N",
-   "Safe.",
-   "soft relief"
-  ],
-  [
-   "L13",
-   "N",
-   "Then the cat scratched at the door. From the hallway.",
-   "quiet, then cold"
-  ],
-  [
-   "L14",
-   "N",
-   "So what was at her feet?",
-   "whisper, slow"
-  ],
-  [
-   "L15",
-   "N",
-   "Tonight, keep your feet under the blanket. Unless something's already in there with you.",
-   "low, close, final"
+   "It doesn't wait for your foot to slip out.",
+   "low, close, final, slow"
   ]
  ]
 }
