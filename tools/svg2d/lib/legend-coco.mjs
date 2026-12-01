@@ -147,6 +147,23 @@ export function hand(o = {}) {
   }
   return `<g transform="scale(${o.side ?? 1},1)">${s}</g>`;
 }
+// where the fingertips are (same maths as hand(), local hand units, side applied): [index..little] + the thumb tip
+export function handTips(o = {}) {
+  const len = o.len ?? 1, spread = o.spread ?? 1, arr = (v, d) => Array.isArray(v) ? v : [0, 1, 2, 3].map(() => v ?? d), curl = arr(o.curl, 0.12), lift = arr(o.lift, 0), bd = o.bend ?? 1, claw = o.claw ?? 0;
+  const bx = [-23, -8, 8, 22], by = [-57, -63, -62, -55], fl = [0.92, 1, 0.95, 0.76], ba = [-13, -4, 5, 15], sd = o.side ?? 1, out = [];
+  for (let i = 0; i < 4; i++) {
+    const sg = Math.sign(ba[i]), dirI = claw ? -sg * (i === 1 || i === 2 ? 0.55 : 1) : bd, li = lift[i], c = curl[i] * (1 - 0.55 * li), a0 = ba[i] * spread + (claw ? sg * li * 9 : -bd * li * 14);
+    const q = chain(bx[i], by[i], a0, [30, 21, 16].map((v) => v * fl[i] * len), [c * 55 * dirI, c * 80 * dirI, c * 55 * dirI]).pop(); out.push(V(q.x * sd, q.y));
+  }
+  const tc = o.tcurl ?? 0.2, tq = chain(-22, -18, -(38 + 34 * (o.thumb ?? 0.5)), [27 * len ** 0.7, 21 * len ** 0.7], [tc * 35, tc * 55]).pop(); out.push(V(tq.x * sd, tq.y));
+  return out;
+}
+// the same for an arm(): tips in the frame the arm's wrist is given in
+export function armTips(o = {}) {
+  const r = o.root && o.root.x != null ? o.root : rootPoint(o.root, W, H), w = o.wrist, bend = o.bend ?? 0.2, s = o.s ?? 1, dx = w.x - r.x, dy = w.y - r.y, c = V((r.x + w.x) / 2 - dy * bend, (r.y + w.y) / 2 + dx * bend), tx = w.x - c.x, ty = w.y - c.y, l = Math.hypot(tx, ty) || 1;
+  const ang = (Math.atan2(tx / l, -ty / l) / D + (o.rot || 0)) * D, ca = Math.cos(ang), sa = Math.sin(ang);
+  return handTips(o.hand).map((q) => V(w.x + (q.x * ca - q.y * sa) * s, w.y + (q.x * sa + q.y * ca) * s));
+}
 // sleeve + bare wrist + hand, ONE group: the hand cannot exist without its arm
 export function arm(o = {}) {
   const r = o.root && o.root.x != null ? o.root : rootPoint(o.root, W, H), w = o.wrist, s = o.s ?? 1, bend = o.bend ?? 0.2, seed = o.seed ?? 1, t = o.t ?? 0;
@@ -194,7 +211,8 @@ function hoodSvg(st, t, hang) {
   s += ell(o.x, o.y, rx + 1.5, ry + 1.5, C.cloak3, `stroke="${INK}" stroke-width="0.4"`) + ell(o.x, o.y, rx + 0.6, ry + 0.6, "none", `stroke="${C.cloak0}" stroke-width="0.3" stroke-dasharray="0.9 0.8"`);
   s += ell(o.x, o.y, rx, ry, C.hoodIn);
   // the ear that listens (front side of the hood)
-  if ((st.ear ?? 0) > 0.02) { const e = st.ear, ex = lerp(o.x + rx * 0.2, o.x + rx + 1.2, turn), sx = turn > 0.5 ? 1 : 0.6; s += `<g transform="translate(${n(ex)},${n(o.y - 1)}) scale(${n(sx * e * 0.62)},${n(e * 0.62)})"><path d="M-1,7 Q-2.5,0 0.5,-6 Q3,-13 7.5,-17 Q6.5,-8 4.5,-1 Q3.5,5 1.5,8 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4" stroke-linejoin="round"/><path d="M1,4 Q1,-3 4.8,-11" stroke="${C.boneS}" stroke-width="0.8" fill="none" stroke-linecap="round"/></g>`; }
+  const earK = (st.ear ?? 0) * clamp(1 - (turn - 0.4) / 0.2);   // the ear folds away into the hood as the face turns to us (no pale fleck at the rim)
+  if (earK > 0.02) { const e = earK, ex = lerp(o.x + rx * 0.2, o.x + rx + 1.2, turn), sx = turn > 0.5 ? 1 : 0.6; s += `<g transform="translate(${n(ex)},${n(o.y - 1)}) scale(${n(sx * e * 0.62)},${n(e * 0.62)})"><path d="M-1,7 Q-2.5,0 0.5,-6 Q3,-13 7.5,-17 Q6.5,-8 4.5,-1 Q3.5,5 1.5,8 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4" stroke-linejoin="round"/><path d="M1,4 Q1,-3 4.8,-11" stroke="${C.boneS}" stroke-width="0.8" fill="none" stroke-linecap="round"/></g>`; }
   // the long pale face: gaunt and human (long jaw, thin long nose, sunken cheeks, a thin lipless mouth), never a beak
   const f = lerpPts([[-3, -5], [2.5, -6], [5, -2], [6.4, 1.8], [5, 4.8], [4.8, 9], [4.2, 15.5], [1.5, 17], [-1.5, 13], [-3, 7], [-3.6, 1]], [[-5.6, -5], [5.6, -5], [6.3, 0.5], [5.5, 6], [4.4, 11.5], [2.9, 16], [0, 17.4 + talk * 1.2], [-2.9, 16], [-4.4, 11.5], [-5.5, 6], [-6.3, 0.5]], turn).map((q) => V(q.x + o.x, q.y + o.y));
   s += `<path d="${blob(f)}" fill="${C.bone}" stroke="${INK}" stroke-width="0.4"/>`;
@@ -233,7 +251,11 @@ export function coco(p, st = {}, t = 0) {
   let s = "";
   const mkArm = (key, shp, seed) => {
     const a = st[key] || {}, wl = a.x != null ? loc(a) : V(A[key][0] + (key === "A" ? wk * 4 : -wk * 4), A[key][1] + (key === "A" ? wk * 9 : -wk * 9));
-    return { svg: arm({ root: { x: shp.x, y: shp.y }, wrist: wl, s: 0.2, w0: 15, w1: 10.5, bare: a.bare ?? 0.26, bend: a.bend ?? (key === "A" ? 0.18 : -0.14), sleeve: key === "A" ? C.cloak2 : C.cloak1, cuff: "rag", seed, t, ink: INK, rot: a.rot ?? 0, hand: { who: "coco", len: 1.75, thick: 1.85, curl: 0.25, spread: 1.1, ...(a.hand || {}) } }).replace(/stroke-width="0\.4"/g, 'stroke-width="0.45"'), w: wl };
+    const ao = { root: { x: shp.x, y: shp.y }, wrist: wl, s: 0.2, w0: 15, w1: 10.5, bare: a.bare ?? 0.26, bend: a.bend ?? (key === "A" ? 0.18 : -0.14), sleeve: key === "A" ? C.cloak2 : C.cloak1, cuff: "rag", seed, t, ink: INK, rot: a.rot ?? 0, hand: { who: "coco", len: 1.75, thick: 1.85, curl: 0.25, spread: 1.1, ...(a.hand || {}) } };
+    let sv = arm(ao).replace(/stroke-width="0\.4"/g, 'stroke-width="0.45"');
+    // a: shadow { dx, dy, op } = the same arm blacked out, offset and softened, under it (a contact shadow tight to the fingertips)
+    if (a.shadow) sv = `<g opacity="${op(a.shadow.op ?? 0.4)}" filter="url(#co-smoke)" transform="translate(${n(a.shadow.dx ?? 1.2)},${n(a.shadow.dy ?? -0.8)})"><g style="filter:brightness(0)">${sv}</g></g>` + sv;
+    return { svg: sv, w: wl, tips: armTips(ao), tips0: armTips({ ...ao, hand: { ...ao.hand, lift: [0, 0, 0, 0] } }) };
   };
   const aA = mkArm("A", V(sh.x + 5, sh.y + 6 * -gy), 11), aB = mkArm("B", V(sh.x - 5, sh.y + 7 * -gy), 23);
   const behindB = st.B?.front ? false : pose !== "crouch" && pose !== "hang";
@@ -247,9 +269,9 @@ export function coco(p, st = {}, t = 0) {
     const x = hc.x + lerp(-hw, hw, i / 20), L = (hang ? 20 : 10) + 24 * hash(i * 3.3 + 2) - (st.walk != null ? 17 * Math.max(0, Math.sin(st.walk * TAU + (i < 10 ? 0 : Math.PI))) : 0), ph = t * 1.15 + i * 0.9, tx = x + jit(i * 5.1, 6) + Math.sin(ph) * 4.5 * sway + drift, hw2 = 2.2 + 1.8 * hash(i + 40);
     hem += `<path d="M${n(x - hw2)},${n(hc.y - 6)} Q${n(x - hw2 * 0.5 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.55)} ${n(tx)},${n(hc.y + L)} Q${n(x + hw2 * 0.9 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.5)} ${n(x + hw2)},${n(hc.y - 6)} Z" fill="${i % 3 ? C.cloak1 : C.cloak2}" stroke="${INK}" stroke-width="0.3"/>`;
     const L2 = L * 1.7, tx2 = x + jit(i * 5.1, 9) + Math.sin(ph * 0.8 + 2) * 9 * sway + drift * 1.8;
-    smoke += `<path d="M${n(x - hw2 * 0.8)},${n(hc.y)} Q${n(x - 4 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.6)} ${n(tx2)},${n(hc.y + L2)} Q${n(x + 5 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.5)} ${n(x + hw2 * 0.8)},${n(hc.y)} Z" fill="${C.cloak1}" opacity="${st.walk != null ? 0.16 : 0.3}"/>`;
+    smoke += `<path d="M${n(x - hw2 * 0.8)},${n(hc.y)} Q${n(x - 4 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.6)} ${n(tx2)},${n(hc.y + L2)} Q${n(x + 5 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.5)} ${n(x + hw2 * 0.8)},${n(hc.y)} Z" fill="${C.cloak1}" opacity="${op((st.walk != null ? 0.16 : 0.3) * (st.smoke ?? 1))}"/>`;
   }
-  s += `<g filter="url(#co-smoke)">${smoke}</g>` + hem;
+  s += ((st.smoke ?? 1) > 0 ? `<g filter="url(#co-smoke)">${smoke}</g>` : "") + hem;
   // the body: one shapeless mound, moon rim on one side
   const rs = (st.rimSide ?? 1) * dir;
   s += `<path d="${bd}" fill="${C.rim}" stroke="${C.rim}" stroke-width="1.5" opacity="${op(st.rim ?? 0.9)}"/><path d="${bd}" fill="${C.cloak1}" stroke="${INK}" stroke-width="0.5" transform="translate(${n(-rs * 1.5)},0.9)"/>`;
@@ -275,7 +297,7 @@ export function coco(p, st = {}, t = 0) {
   s += aA.svg;
   const tilt = A.tilt + (st.tilt || 0) + Math.sin(t * 0.9) * 1.2 * sway + ws * 3;
   s += `<g transform="translate(${pt(hd)}) rotate(${n(tilt)})${hang ? " scale(1,-1)" : ""}">${hoodSvg(st, t, hang)}</g>`;
-  return { svg: `<g transform="translate(${n(p.x)},${n(p.y)}) scale(${(k * dir).toFixed(4)},${k.toFixed(4)})">${s}</g>`, light: "", head: scr(hd), handA: scr(aA.w), handB: scr(aB.w), p };
+  return { svg: `<g transform="translate(${n(p.x)},${n(p.y)}) scale(${(k * dir).toFixed(4)},${k.toFixed(4)})">${s}</g>`, light: "", head: scr(hd), handA: scr(aA.w), handB: scr(aB.w), tipsA: aA.tips.map(scr), tipsB: aB.tips.map(scr), tipsA0: aA.tips0.map(scr), p };
 }
 
 // ================================================================= (a) the moonlit rooftops
@@ -368,9 +390,10 @@ export function roofs(t = 0, o = {}) {
   for (let i = 0; i < 5; i++) { const x = 600 + i * 104, y = ey + 100 + jit(i + 3, 14); front += stroke(`M${x - 26},${n(y - 6)} h52`, C.iron, 4) + `<path d="M${x - 24},${n(y - 4)} L${x + 24},${n(y - 4)} L${x + 17},${n(y + 40)} L${x - 17},${n(y + 40)} Z" fill="${mix("#b05c40", "#e8894a", 0.4 * warm)}" stroke="${INK}" stroke-width="1.6"/>` + rect(x - 27, y - 8, 54, 9, "#c4704a", `stroke="${INK}" stroke-width="1.4" rx="3"`);
     for (let q = 0; q < 7; q++) { const lx = x + jit(i * 9 + q, 30), ly = y - 14 - hash(i + q * 3) * 36 + Math.sin(t * 1.4 + q + i) * 1.5; front += cut(lx, ly, 12, 9, i * 20 + q, q % 3 ? "#4f8a5c" : "#3f744e", "", 7, 0.2); if (q % 2) front += cut(lx + 4, ly - 8, 8, 7, i * 20 + q + 5, q % 4 === 1 ? "#f06a6a" : "#e23e4e", "", 7, 0.25); } }
   for (let i = 0; i < 12; i++) { const x = i * 100 - 30, y = ey + 22 - x * 0.03; front += rect(x, y - 6, 26, 34, C.woodS, `stroke="${INK}" stroke-width="1.5"`) + rect(x + 3, y - 6, 6, 34, C.wood, `opacity="0.8"`); }  // rafter tails
-  front += `<path d="M0,${n(ey + 12)} L${W},${n(ey - 18)} L${W},${n(ey + 14)} L0,${n(ey + 44)} Z" fill="#1d2350" opacity="0.55"/>`;
+  const eaveSh = `<path d="M0,${n(ey + 12)} L${W},${n(ey - 18)} L${W},${n(ey + 14)} L0,${n(ey + 44)} Z" fill="#1d2350" opacity="0.55"/>`, frontLo = front;
+  front += eaveSh;
   let light = lightBlobs(wsrc.x, wsrc.y, [760, 520, 300], C.warm, [0.09 * warm, 0.12 * warm, 0.16 * warm], 77, 0.62);
-  return { back, tiles, chimney: ch, front, light, base: V(742, 1424), wall: V(cx2, 700), tile: RP };
+  return { back, tiles, chimney: ch, front, frontLo, eaveSh, laneD: `M0,${n(ey + 20)} L${W},${n(ey - 12)} L${W},${H} L0,${H} Z`, light, base: V(742, 1424), wall: V(cx2, 700), tile: RP };
 }
 // FRAME 0: the Coco crouched at the chimney, ear pressed to it, one long hand on the tiles; the head turns to the camera
 export function roofHero(t = 0, o = {}) {
@@ -442,9 +465,10 @@ function curlsBack(turn, t, sway = 1, spread = 0) {
   for (let i = 0; i < 22; i++) { const an = i / 22 * TAU + 0.3, sideOnly = turn < 0.5 && Math.cos(an) > 0.55 && Math.sin(an) > -0.5; if (sideOnly) continue; const r = 12.2 + spread * 2 + jit(i * 3, 1.2), x = cx + Math.cos(an) * r + Math.sin(t * 1.2 + i) * 0.25 * sway, y = -2.2 + Math.sin(an) * r * 0.97, rr = 2.3 + 1.3 * hash(i + 9); s += circ(V(x, y), rr, col, `stroke="${INK}" stroke-width="0.35"`) + stroke(`M${n(x - rr * 0.5)},${n(y - rr * 0.2)} a${n(rr * 0.55)},${n(rr * 0.55)} 0 1 1 ${n(rr * 0.6)},${n(rr * 0.5)}`, C.hairL, 0.4); }
   return s;
 }
-function curlsFront(turn, t, sway = 1, lying = 0) {
+// dent { u 0..1 (where on the crown the palm is), k 0..1 (how hard it presses), dx (stroke drift) }: the curls under it flatten and slide, then spring back
+function curlsFront(turn, t, sway = 1, lying = 0, dent = null) {
   let s = ""; const col = C.hair;
-  for (let i = 0; i < 7; i++) { const u = i / 6, x = lerp(lerp(-8.5, -8.6, turn), lerp(9, 8.6, turn), u), y = -7.6 - Math.sin(u * Math.PI) * 3.2 + (turn < 0.5 ? u * 2.4 : 0), rr = 2.5 + 1.1 * hash(i + 30); s += circ(V(x, y), rr, col, `stroke="${INK}" stroke-width="0.35"`) + stroke(`M${n(x - rr * 0.5)},${n(y)} a${n(rr * 0.5)},${n(rr * 0.5)} 0 1 1 ${n(rr * 0.7)},${n(rr * 0.4)}`, C.hairL, 0.4); }
+  for (let i = 0; i < 7; i++) { const u = i / 6, w = dent ? Math.max(0, 1 - Math.abs(u - dent.u) / 0.26) : 0, x = lerp(lerp(-8.5, -8.6, turn), lerp(9, 8.6, turn), u) + (dent ? w * (dent.dx ?? 0) * 2.2 : 0), y = -7.6 - Math.sin(u * Math.PI) * 3.2 + (turn < 0.5 ? u * 2.4 : 0) + w * (dent?.k ?? 0) * 3.4, rr = (2.5 + 1.1 * hash(i + 30)) * (1 - 0.3 * w * (dent?.k ?? 0)); s += circ(V(x, y), rr, col, `stroke="${INK}" stroke-width="0.35"`) + stroke(`M${n(x - rr * 0.5)},${n(y)} a${n(rr * 0.5)},${n(rr * 0.5)} 0 1 1 ${n(rr * 0.7)},${n(rr * 0.4)}`, C.hairL, 0.4); }
   s += cut(lerp(-1, 0, turn), -9.6, lerp(8, 8.4, turn), 3.2, 12, col, "", 10, 0.12);
   const spring = (x, y, L, sd) => { const pts = []; for (let j = 0; j <= 8; j++) pts.push(V(x + (j % 2 ? 1.3 : -1.3) * (j ? 1 : 0) + Math.sin(t * 1.6 + sd + j * 0.5) * 0.14 * j * sway, y + L * j / 8)); return stroke(curve(pts), INK, 1.5) + stroke(curve(pts), col, 1.0) + stroke(curve(pts.slice(2, 6)), C.hairL, 0.3); };
   if (!lying) s += spring(lerp(-3.5, -9.2, turn), -4, 9, 1) + spring(lerp(-6, -10.4, turn), -3, 7, 2) + (turn > 0.5 ? spring(9.3, -4, 8.5, 3) + spring(10.4, -2, 6, 4) : spring(1.5, -8.5, 5, 5));
@@ -460,7 +484,7 @@ function bunFront(turn, hair = C.grey) {
   for (let i = 0; i < 7; i++) { const x = lerp(-7, 7, i / 6) + lerp(-1.5, 0, turn); s += stroke(`M${n(x)},-10.6 q${n(lerp(-2.4, x * -0.1, turn))},2 ${n(lerp(-4, x * 0.1, turn))},${n(3.4 - Math.abs(i - 3) * 0.3)}`, i % 2 ? C.greyS : "#dcdade", 0.35); }
   return s;
 }
-export const luciaHead = (st, t) => curlsBack(clamp(st.turn ?? 0), t, st.sway ?? 1, st.spread ?? 0) + face({ ...st, who: "lucia" }, t) + curlsFront(clamp(st.turn ?? 0), t, st.sway ?? 1, st.lying);
+export const luciaHead = (st, t) => curlsBack(clamp(st.turn ?? 0), t, st.sway ?? 1, st.spread ?? 0) + face({ ...st, who: "lucia" }, t) + curlsFront(clamp(st.turn ?? 0), t, st.sway ?? 1, st.lying, st.dent);
 const abuelaHead = (st, t) => bunBack(clamp(st.turn ?? 0)) + face({ ...st, who: "abuela" }, t) + bunFront(clamp(st.turn ?? 0));
 // little embroidered flower (thread), r in local units
 const flower = (x, y, r, col = C.thread, mid = "#f0c24a") => [0, 1, 2, 3, 4].map((i) => circ(V(x + Math.cos(i * TAU / 5 - 1.57) * r, y + Math.sin(i * TAU / 5 - 1.57) * r), r * 0.62, col)).join("") + circ(V(x, y), r * 0.5, mid);

@@ -134,15 +134,26 @@ const SCR = `style="mix-blend-mode:screen"`;
 const ellp = (x, y, rx, ry, fill, extra = "") => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${fill}" ${extra}/>`;
 
 // ---------------------------------------------------------------- the roof (frame 0 and its crops): roofHero with the head free to lift
+export const _dbg = {};
 function hero(t, o = {}) {
   const R = CO.roofs(t, o), turn = o.turn ?? 1, tap = o.tap ?? 1, p = { x: R.base.x, y: R.base.y, s: 720 };
   const drum = [0, 1, 2, 3].map((i) => tap * Math.max(0, Math.sin(t * TAU * 1.7 - i * 0.95)) ** 3);
-  const co = CO.coco(p, { pose: "crouch", dir: -1, turn, tilt: lerp(-4, -14, turn) + (o.tilt || 0), headX: o.headX ?? lerp(0, -2, turn), headY: o.headY || 0, reveal: o.reveal ?? lerp(0.15, 0.3, turn), glint: o.glint ?? 1, blink: o.blink, talk: o.talk, sniff: o.sniff, ear: o.ear ?? 1, sway: o.sway ?? 1, breathe: o.breathe ?? 1, rimSide: -1,
+  const co = CO.coco(p, { pose: "crouch", dir: -1, turn, tilt: lerp(-4, -14, turn) + (o.tilt || 0), headX: o.headX ?? lerp(0, -2, turn), headY: o.headY || 0, reveal: o.reveal ?? lerp(0.15, 0.3, turn), glint: o.glint ?? 1, blink: o.blink, talk: o.talk, sniff: o.sniff, ear: o.ear ?? 1, sway: o.sway ?? 1, breathe: o.breathe ?? 1, rimSide: -1, smoke: 0,
     A: { x: 500 + (o.ax || 0), y: 1480 + (o.ay || 0), rot: 14, bend: -0.12, bare: 0.34, hand: { claw: 1, spread: 2.5, curl: [0.62, 0.5, 0.5, 0.66], lift: drum, thumb: 0.9, tcurl: 0.5, side: -1, ...(o.handA || {}) } },
-    B: { x: 262 + (o.bx || 0), y: 905 + (o.by || 0), rot: -38, bend: 0.2, bare: 0.3, hand: { spread: 1.7, curl: 0.06, thumb: 1, tcurl: 0, side: 1, lift: [0, 0, 0, o.wallTap ?? 0] } } }, t);
+    B: { x: 262 + (o.bx || 0), y: 905 + (o.by || 0), rot: -38, bend: 0.2, bare: 0.3, shadow: { dx: 0.9, dy: -0.7, op: 0.55 }, hand: { spread: 1.7, curl: 0.1, thumb: 1, tcurl: 0, side: 1, lift: [0, 0, 0, o.wallTap ?? 0] } } }, t);
   const sh = ellp(p.x + 60, p.y + 26, 340, 46, "#141a40", `opacity="0.5"`) + ellp(co.handA.x - 20, co.handA.y + 150, 150, 26, "#141a40", `opacity="0.4"`) + ellp(co.handB.x - 30, co.handB.y - 60, 90, 120, "#56689c", `opacity="0.35"`);
-  const warmRim = `<g filter="url(#co-soft2)">${ellp(p.x - 40, p.y + 40, 330, 130, "#ffb85a", `opacity="0.12" ${SCR}`)}${ellp(p.x - 40, p.y + 40, 190, 76, "#ffb85a", `opacity="0.12" ${SCR}`)}</g>`;
-  return { svg: R.back + R.tiles + R.chimney + sh + co.svg + warmRim + R.front + R.light, R, fig: sh + co.svg, co: co.svg, warmRim, head: co.head, handA: co.handA, handB: co.handB };
+  const warmRim = `<g filter="url(#co-soft2)">${ellp(p.x - 40, p.y + 40, 330, 130, "#ffb85a", `opacity="0.05" ${SCR}`)}${ellp(p.x - 40, p.y + 40, 190, 76, "#ffb85a", `opacity="0.05" ${SCR}`)}</g>`;
+  const fx = (o.tipFx ? o.tipFx(co) : "") + (o.knee ? kneeSvg(p.x - 272 + (o.kx || 0), p.y - 138 + (o.ky || 0), o.knee, t) : "");
+  _dbg.tips = co.tipsA;
+  return { tipsA: co.tipsA, tipsB: co.tipsB, tipsA0: co.tipsA0, svg: R.back + R.tiles + R.chimney + R.light + R.eaveSh + sh + fx + co.svg + warmRim + R.frontLo + `<clipPath id="co-lane"><path d="${R.laneD}"/></clipPath><g clip-path="url(#co-lane)">${R.light}</g>`, R, fig: sh + co.svg, co: co.svg, warmRim, head: co.head, handA: co.handA, handB: co.handB };
+}
+// a clothed bent knee pushed out of the cloak and resting on the tiles (his sitting weight): folds, a moon rim on top, a contact shadow under it
+function kneeSvg(x, y, k, t) {
+  const pts = [[-135, 70], [-150, -10], [-110, -80], [-30, -112], [60, -100], [130, -50], [150, 40], [120, 84], [20, 96]].map(([a, b], i) => `${(x + a * k).toFixed(1)},${(y + b * k + Math.sin(t * 1.3 + i) * 1.2).toFixed(1)}`);
+  const d = "M" + pts.join(" L") + " Z", rag = Array.from({ length: 9 }, (_, i) => `L${(x + (-135 + i * 34) * k).toFixed(1)},${(y + (92 + (i % 2 ? 26 + 10 * hz(i) : 6)) * k).toFixed(1)}`).join(" ");
+  return ellp(x + 10, y + 112 * k, 190 * k, 26 * k, "#141a40", `opacity="0.5"`) + `<path d="${d}" fill="#2e3a76" stroke="#15142c" stroke-width="3.4" stroke-linejoin="round"/><path d="M${pts[0]} ${rag} L${pts[7]} L${pts[8]} Z" fill="#1f2858" stroke="#15142c" stroke-width="2.4" stroke-linejoin="round"/>`
+    + `<path d="M${(x - 118 * k).toFixed(1)},${(y - 60 * k).toFixed(1)} Q${(x - 40 * k).toFixed(1)},${(y - 118 * k).toFixed(1)} ${(x + 60 * k).toFixed(1)},${(y - 104 * k).toFixed(1)}" stroke="#b4ceff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>`
+    + `<path d="M${(x - 70 * k).toFixed(1)},${(y - 40 * k).toFixed(1)} q30,50 10,120 M${(x + 20 * k).toFixed(1)},${(y - 70 * k).toFixed(1)} q40,40 36,120 M${(x + 90 * k).toFixed(1)},${(y - 30 * k).toFixed(1)} q20,30 14,90" stroke="#15142c" stroke-width="3" fill="none" opacity="0.55" stroke-linecap="round"/>`;
 }
 const mirror = (svg) => `<g transform="translate(${W},0) scale(-1,1)">${svg}</g>`;
 const BGX = `<rect x="-2000" y="-2000" width="5200" height="6000" fill="#1d2350"/>`;
@@ -156,10 +167,17 @@ const OPEN = {   // the opening cuts, every one a new angle on him
   mid: (u, x) => { const r = hero(x.t, { turn: 1, glint: 1, blink: blinkAt(x.t, 5.1), wallTap: wallTap(x.t), tilt: idle(x.t, 1.6, 0.9) - 2 * ease(u / x.dur) }), v = kv({ x: 430, y: 860, z: 1.55 }, { x: 440, y: 800, z: 1.8 }, ease(u / x.dur)); return { svg: view(r.svg, v), faces: [face(r.head, 110, v)] }; },
   // 2a: SIDE close-up, mirrored and rolled: the hooded head pressed to the bricks, the long ear on the wall, the eye half shut, listening
   ear: (u, x) => { const k = ease(u / x.dur), r = hero(x.t, { turn: lerp(0.1, 0.66, ease((u - 0.25) / 1.7)), ear: 0.5, tilt: 8 - 7 * ease((u - 0.25) / 1.7) + idle(x.t, 1.0, 1.4), headX: -4 + 8 * k, glint: lerp(0.7, 1, ramp(u, 1.2, 2.0)), blink: lerp(0.45, 0, ramp(u, 0.3, 1.9)) + 0.5 * tri(u, 1.0, 0.12), wallTap: Math.max(wallTap(x.t), 0.9 * tri(u, 1.55, 0.2)), sniff: 0.3 * tri(u, 1.3, 0.5), reveal: lerp(0.35, 0.5, ramp(u, 0.3, 1.9)) }), v = { x: r.head.x - 40, y: r.head.y + 60, z: lerp(2.7, 3.1, k), rot: lerp(-6, -3, k) }, hp = vp(r.head, v); return { svg: view(BGX + r.svg, v), faces: [{ x: hp.x, y: hp.y, r: 95 * v.z }] }; },
-  fingers: (u, x) => { const k = ease(u / x.dur), r = hero(x.t, { turn: 0.7, glint: 0.8, blink: blinkAt(x.t, 7.7), wallTap: wallTap(x.t), tap: 1, handA: { claw: 0, spread: 2.1, curl: [0.34, 0.26, 0.26, 0.36], thumb: 0.9, tcurl: 0.3 } }), v = kv({ x: 600, y: 1500, z: 2.45 }, { x: 570, y: 1520, z: 2.7 }, k);
-    // each fingertip lands on a tile: a dust ring spreads on the contact and the nail's shadow stays under it
-    let rings = ""; for (let i = 0; i < 4; i++) { const ph = (((x.t * 1.7 - i * 0.95 / TAU) % 1) + 1) % 1, a = ((ph - 0.5 + 1) % 1) / 0.12; if (a < 1) rings += ellp(r.handA.x + 8 + i * 34, r.handA.y + 128 - i * 4, 14 + 34 * a, 5 + 12 * a, "#e8c6a0", `opacity="${(0.55 * (1 - a)).toFixed(2)}"`); }
-    return { svg: view(r.svg.replace("</svg>", "") + rings, v), faces: [] }; },
+  // 0b: his fingertips on the tiles. Two fingers (index, middle) take turns: each tip lifts off ONE fixed point on a tile lip and lands on the same point
+  // again (a small contact shadow stays under it, a dust ring spreads on every landing); the other tips rest planted on the lip, each with its own shadow
+  fingers: (u, x) => {
+    const k = ease(u / x.dur), F = 1.7 * TAU, drm = (i, off) => 0.8 * Math.max(0, Math.sin(x.t * F - off)) ** 3, lf = [0, drm(1, 0.2), drm(2, 2.9), 0];
+    const tipFx = (co) => { let g = ""; co.tipsA0.slice(0, 4).forEach((q, i) => {
+      const hov = lf[i], ph = (((x.t * F - (i === 1 ? 0.2 : 2.9)) / TAU % 1) + 1) % 1, age = ph > 0.5 ? (ph - 0.5) / 0.5 : 9;   // time since the landing (0..1 of the half cycle)
+      g += ellp(q.x + 3, q.y + 6, lerp(15, 7, hov), lerp(4.6, 2.4, hov), "#141a40", `opacity="${lerp(0.7, 0.28, hov).toFixed(2)}"`);
+      if ((i === 1 || i === 2) && age < 0.5) g += ellp(q.x, q.y + 4, 10 + 46 * age, 3 + 14 * age, "#e8c6a0", `opacity="${(0.6 * (1 - age * 2)).toFixed(2)}"`);
+    }); return g; };
+    const r = hero(x.t, { turn: 0.7, glint: 0.8, blink: blinkAt(x.t, 7.7), wallTap: wallTap(x.t), tap: 1, tipFx, handA: { claw: 0, spread: 2.6, curl: [0.14, 0.2, 0.3, 0.34], lift: lf, thumb: 0.9, tcurl: 0.3 } }), v = kv({ x: 600, y: 1500, z: 2.45 }, { x: 570, y: 1520, z: 2.7 }, k);
+    return { svg: view(r.svg, v), faces: [] }; },
   // 3: LOW ANGLE from the eave up: rolled camera, the warm window light coming up from below, his head tilts down toward us
   low: (u, x) => { const k = ease(u / x.dur), r = hero(x.t, { turn: 0.9, glint: 1, blink: blinkAt(x.t, 8.8), wallTap: wallTap(x.t), ear: 0, tilt: lerp(-18, 10, ease(u / 1.6)) + idle(x.t, 1.0, 0.8), headY: lerp(-6, 8, k), reveal: 0.4, by: 160 }), v = { x: lerp(470, 450, k), y: lerp(850, 820, k), z: lerp(1.6, 1.85, k), rot: lerp(-10, -5, k) };
     const hp = vp(r.head, v), ey = lerp(1620, 1650, k), lips = Array.from({ length: 10 }, (_, i) => `<ellipse cx="${i * 118 - 20}" cy="${n(ey - i * 7 + 4)}" rx="66" ry="28" fill="#232a58" stroke="#15142c" stroke-width="3"/>`).join("");
@@ -170,7 +188,7 @@ const OPEN = {   // the opening cuts, every one a new angle on him
   // (a long narrator: the same hand on the wall, mirrored and rolled the other way)
   hand: (u, x) => { const k = ease(u / x.dur), r = hero(x.t, { turn: 1, glint: 1, blink: blinkAt(x.t, 5.1), wallTap: wallTap(x.t), ear: 0, tilt: idle(x.t, 1.4, 0.9) - 3 * k }), v = { x: 380 - 30 * k, y: 820, z: lerp(1.9, 2.15, k), rot: 7 }, hp = vp(r.head, v); return { svg: view(BGX + r.svg, v), faces: [{ x: hp.x, y: hp.y, r: 110 * v.z }] }; },
   // 2b: LISTENING: he sits folded on the slope, the knee and the hand on the tiles, the head turned and tipped down toward the house
-  listen: (u, x) => { const k = ease(u / x.dur), r = hero(x.t, { turn: 0.5, ear: 0, glint: 0.9, blink: blinkAt(x.t, 6.6), tilt: lerp(6, 20, ease(u / 1.0)) + idle(x.t, 0.8, 1.2), headY: lerp(0, 14, ease(u / 1.0)), headX: lerp(0, -6, k), wallTap: 0, tap: 0.5, sniff: 0.3 * tri(u, 0.9, 0.4), bx: 40, by: 260, ax: -60, ay: -90 }), v = kv({ x: 500, y: 1130, z: 1.55 }, { x: 480, y: 1150, z: 1.7 }, k), hp = vp(r.head, v); return { svg: view(BGX + r.svg, v), faces: [{ x: hp.x, y: hp.y, r: 100 * v.z }] }; },
+  listen: (u, x) => { const k = ease(u / x.dur), r = hero(x.t, { turn: 0.5, ear: 0, glint: 0.9, blink: blinkAt(x.t, 6.6), tilt: lerp(6, 20, ease(u / 1.0)) + idle(x.t, 0.8, 1.2), headY: lerp(0, 14, ease(u / 1.0)), headX: lerp(0, -6, k), wallTap: 0, tap: 0.5, sniff: 0.3 * tri(u, 0.9, 0.4), bx: 40, by: 260, ax: -60, ay: -90, knee: 1, kx: -90, ky: 30 }), v = kv({ x: 480, y: 1040, z: 1.1 }, { x: 470, y: 1060, z: 1.22 }, k), hp = vp(r.head, v); return { svg: view(BGX + r.svg, v), faces: [{ x: hp.x, y: hp.y, r: 100 * v.z }] }; },
   // 5b: OVER HIS SHOULDER, looking down the roof at the lit window; the hood lifts and turns as the song ends
   back: (u, x) => { const hl = ease(u / 0.8), k = ease(u / x.dur), r = hero(x.t, { turn: lerp(0.12, 0.45, hl), ear: 0, glint: 0.3 + 0.7 * hl, tilt: lerp(5, -8, hl) + idle(x.t, 1, 1.2), headY: 0, headX: lerp(0, -6, hl), tap: 1 - 0.8 * hl, wallTap: 0, blink: blinkAt(x.t, 9.9), reveal: 0.2, bx: 330, by: 150, ax: 60, ay: -230 }), v = { x: 540, y: lerp(1090, 1152, k), z: lerp(1.28, 1.2, k) };
     const sc = view(mirror(r.R.back + r.R.tiles + r.R.front + r.R.light), v), hx = lerp(235, 255, hl), hy = lerp(640, 520, hl), S = 2.1;
@@ -240,17 +258,19 @@ const dim = (svg, a) => svg + `<rect width="${W}" height="${H}" fill="#101840" o
 function luciaSt(x, o = {}) { return { pose: "lie", turn: 0.75, eyes: 1, look: 0.4, brow: -0.2, ...o }; }
 // Abuela strokes Lucia's hair: the wrist travels over the crown; the fingers stay on her arm
 const strokePh = (t) => Math.sin(t * TAU * 0.62);
+// the curls under her palm: they flatten and slide with each pass of the stroke, then spring back as the hand lifts
+const dentOf = (t) => ({ u: 0.5 + 0.36 * strokePh(t), k: 0.5 - 0.5 * Math.sin(t * TAU * 0.62 + 1.2), dx: 0.7 * strokePh(t) });
 
 // ---- 4 (calm): the lullaby, the candle, the quilt; a tile shifts above, dust drifts down unseen by them
 OPEN.sing = (u, x) => {   // 3a: "Spanish grandmas sing a song about him": the lullaby in the house, the candle, Abuela singing at the bedside
   const t = x.t, k = ease(u / x.dur), ph = strokePh(t), sg = 0.4 + 0.3 * Math.sin(t * 5.6) * Math.sin(t * 1.9);
-  const r = CO.bedroom(cam(lerp(-0.05, -0.3, k), lerp(1.7, 1.95, k), 1.25, 1100), t, { state: "candle", lucia: luciaSt(x, { turn: 0.75, eyes: 0.7 - 0.25 * k - 0.6 * blinkAt(t, 11.5), look: 0.6, brow: -0.1, smile: 0.4 }) });
+  const r = CO.bedroom(cam(lerp(-0.05, -0.3, k), lerp(1.7, 1.95, k), 1.25, 1100), t, { state: "candle", lucia: luciaSt(x, { turn: 0.75, eyes: 0.7 - 0.25 * k - 0.6 * blinkAt(t, 11.5), look: 0.6, brow: -0.1, smile: 0.4, dent: dentOf(t) }) });
   const a = CO.abuela(r.spots.bedside, { dir: -1, turn: 0.6, talk: sg, lean: 9 + idle(t, 0.8, 0.9), blink: blinkAt(t, 12.4), smile: 0.4, A: { ...r.bedP(36 + 7 * ph, -90 + 2 * Math.cos(t * TAU * 0.62)), rot: -12 + 6 * ph, bend: 0.12, hand: { curl: 0.35 + 0.1 * ph } } }, t);
   return { svg: r.back + r.bed + a.svg + r.tint + r.light, faces: [face(a.head, 120)] };
 };
 shot("4a", 4, () => B(4).at, NIGHT, (u, x) => {
   const t = x.t, k = ease(u / x.dur), ph = strokePh(t), tk = talkAt(LN("L04"), t - LN("L04").at);
-  const r = CO.bedroom(cam(lerp(-0.42, -0.36, k), lerp(2.2, 2.36, k)), t, { state: "candle", lucia: luciaSt(x, { turn: 0.75, eyes: 1 - 0.55 * ramp(u, 0.3, 1.8) - 0.9 * blinkAt(t, 11), look: 0.6, brow: -0.1, smile: 0.5 }) });
+  const r = CO.bedroom(cam(lerp(-0.42, -0.36, k), lerp(2.2, 2.36, k)), t, { state: "candle", lucia: luciaSt(x, { turn: 0.75, eyes: 1 - 0.55 * ramp(u, 0.3, 1.8) - 0.9 * blinkAt(t, 11), look: 0.6, brow: -0.1, smile: 0.5, dent: dentOf(t) }) });
   const hint = oneFrame(t, B(4).at + 1.1) ? 1 : 0;   // lesson 6: for ONE frame her stroking fingers are a touch too long (everything else is an ordinary hand)
   // the stroke: the palm rests on the hair, drags down it and lifts at the end of each pass; the curls move with it
   const lift = 0.5 + 0.5 * Math.sin(t * TAU * 0.62 + 1.2);
@@ -486,7 +506,7 @@ shot("17a", 17, () => B(17).at, NIGHT, (u, x) => {   // ONE continuous shot: the
 // ---- 18 (calm): dawn at the shutter seam. "Abuela" strokes Lucia's hair and sings, her weight on the mattress edge; Lucia finally relaxes
 shot("18a", 18, () => B(18).at, 0.35, (u, x) => {
   const t = x.t, k = ease(u / x.dur), ph = strokePh(t), tk = talkAt(LN("L13"), t - LN("L13").at);
-  const r = CO.bedroom(cam(lerp(-0.7, -0.62, k), lerp(1.6, 1.75, k)), t, { state: "dawn", shutter: 0.3, curtain: 0.1, lucia: luciaSt(x, { turn: 0.8, eyes: lerp(1, 0.25, ramp(u, 0.2, 1.8)) * (1 - 0.8 * blinkAt(t, 21)), look: -0.9, brow: lerp(-0.8, 0.1, ramp(u, 0, 1.6)), pale: 0.45 }) });
+  const r = CO.bedroom(cam(lerp(-0.7, -0.62, k), lerp(1.6, 1.75, k)), t, { state: "dawn", shutter: 0.3, curtain: 0.1, lucia: luciaSt(x, { turn: 0.8, eyes: lerp(1, 0.25, ramp(u, 0.2, 1.8)) * (1 - 0.8 * blinkAt(t, 21)), look: -0.9, brow: lerp(-0.8, 0.1, ramp(u, 0, 1.6)), pale: 0.45, dent: dentOf(t) }) });
   const a = CO.abuela(r.spots.bedside, { dir: -1, turn: 0.75 + 0.05 * Math.sin(t * 0.8), smile: 0.6, talk: tk, lean: 9 + idle(t, 0.8, 0.9), blink: blinkAt(t, 22), A: { ...r.bedP(34 + 6 * ph, -88 + 2 * Math.cos(t * TAU * 0.62)), rot: -12 + 6 * ph, bend: 0.12, hand: { curl: 0.3 + 0.1 * ph } } }, t);
   const dent = ellp(r.spots.bedside.x + 20, r.spots.bedside.y - 14, 120, 20, "#6a4a5a", `opacity="0.3" style="mix-blend-mode:multiply" filter="url(#co-soft)"`);   // the mattress gives under her
   return { svg: r.back + r.bed + dent + r.tint + r.light + a.svg + motes(t, { cnt: 22, x0: 100, x1: 980, y0: 300, y1: 1500, a: 0.45, r0: 1.5, r1: 3, seed: 51, speed: 25, start: 0, fade: 0.1, col: "#fff6dc" }), faces: [face(a.head, 120)] };
@@ -574,6 +594,9 @@ function captions(t) {
   return captionSvg([g.ph], t - ln.at, { ...OPT, y: capY(ln, g.pi, g.ph, t) });
 }
 export const SUBS = { on: true };
+_dbg.hero = hero; _dbg.OPEN = OPEN;
+
+
 function render(time) {
   L.resetIds(); CO.resetIds();
   const s = shotAt(time), t = Math.min(time, DUR - 1e-6), r = s.fn(t - s.at, { t, s, dur: s.end - s.at });
