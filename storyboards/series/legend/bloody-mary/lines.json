@@ -1,0 +1,182 @@
+{
+ "_about": "Legend: Bloody Mary (US/UK sleepover mirror dare; Langlois 1978, Dundes 1998, Snopes). Story v2 (90-120 s, Jonny 1 Dec). Picked A + O1 + F1 + E1 (phone screen). Speakers: N narrator, Z Zoe (11, one line). 'Any glass' is our addition. Story + bored check: project files videos/folklore-legend/bloody-mary/options-v1.md.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "Z": {
+   "ref": "engine/voice/targets/legend-kid-ref.wav",
+   "style": "an 11-year-old girl at a sleepover, laughing, teasing"
+  },
+  "M": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "an 11-year-old girl, whispering in a dark bathroom, nervous"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L00",
+   "N",
+   "Don't look in the mirror tonight.",
+   "low, close, a warning, no pause"
+  ],
+  [
+   "L01",
+   "N",
+   "Someone just said her name three times.",
+   "quiet, certain"
+  ],
+  [
+   "L02",
+   "N",
+   "Bloody Mary.",
+   "low, slow"
+  ],
+  [
+   "L03",
+   "N",
+   "Now your reflection doesn't copy you.",
+   "quiet dread"
+  ],
+  [
+   "L04",
+   "N",
+   "It's waiting for you to look away.",
+   "whisper-close"
+  ],
+  [
+   "L05",
+   "N",
+   "Say it three times in the dark... and she comes through the glass.",
+   "storyteller, slow on the end"
+  ],
+  [
+   "L06",
+   "N",
+   "Kids have dared each other to call her for sixty years.",
+   "storyteller"
+  ],
+  [
+   "L07",
+   "Z",
+   "Relax. She can only get you through a mirror.",
+   "laughing, teasing"
+  ],
+  [
+   "L08",
+   "M",
+   "Bloody Mary... Bloody Mary...",
+   "whisper, nervous, slow"
+  ],
+  [
+   "L09",
+   "M",
+   "No way. Not three.",
+   "nervous laugh"
+  ],
+  [
+   "L10",
+   "Z",
+   "Bloody Mary.",
+   "teasing whisper through a door"
+  ],
+  [
+   "L11",
+   "N",
+   "Mia stopped at two. Zoe didn't.",
+   "flat, dread"
+  ],
+  [
+   "L12",
+   "N",
+   "Mia didn't wait.",
+   "quick"
+  ],
+  [
+   "L13",
+   "N",
+   "In the hall mirror... she was still standing there.",
+   "slow, dread"
+  ],
+  [
+   "L14",
+   "N",
+   "She ran to her mom.",
+   "quick"
+  ],
+  [
+   "L15",
+   "N",
+   "Her mom was asleep. Her mom in the mirror... was not.",
+   "slow, whisper on the end"
+  ],
+  [
+   "L16",
+   "N",
+   "Old families covered every mirror in a house where someone had died. Now Mia knew why.",
+   "storyteller"
+  ],
+  [
+   "L17",
+   "N",
+   "Cover the glass. All of it.",
+   "urgent"
+  ],
+  [
+   "L18",
+   "N",
+   "Zoe laughed... until the blanket slid off.",
+   "light, then dropping"
+  ],
+  [
+   "L19",
+   "N",
+   "They forgot the window.",
+   "flat, dread"
+  ],
+  [
+   "L20",
+   "N",
+   "Then Zoe turned around.",
+   "slow"
+  ],
+  [
+   "L21",
+   "N",
+   "Glass is glass.",
+   "hard, quick"
+  ],
+  [
+   "L22",
+   "N",
+   "One mirror left. The one where it started.",
+   "low"
+  ],
+  [
+   "L23",
+   "N",
+   "Eyes shut. She can't take you if you don't look.",
+   "whisper"
+  ],
+  [
+   "L23b",
+   "M",
+   "One... two... three... four...",
+   "whispered counting, eyes shut, shaking"
+  ],
+  [
+   "L24",
+   "N",
+   "Every mirror covered. Every light on.",
+   "relief, soft"
+  ],
+  [
+   "L25",
+   "N",
+   "She doesn't need a mirror. Just glass... and your face in it.",
+   "slow, close, last word almost whispered"
+  ]
+ ]
+}
