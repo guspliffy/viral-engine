@@ -210,6 +210,7 @@ export function hand(o = {}) {
 function eyeF(x, y, w, h, o) {
   const { look = 0, lookY = 0, open = 1, dir = 1, iris = "#2a2038", lash = 1, joy = 0 } = o, id = `yoe${UID++}`;
   if (joy > 0.5) return `<path d="M${f(x - w)},${f(y + 0.4)} Q${f(x)},${f(y - h * 1.3)} ${f(x + w)},${f(y + 0.4)}" stroke="${INK}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
+  if (open < 0.16 && o.squeeze > 0) { const q = o.squeeze; return `<path d="M${f(x - w)},${f(y - 0.1)} Q${f(x)},${f(y + h * (0.6 - 0.5 * q))} ${f(x + w)},${f(y - 0.1 - 0.3 * q)}" stroke="${INK}" stroke-width="${f(0.8 + 0.7 * q)}" fill="none" stroke-linecap="round"/><path d="M${f(x + w * dir)},${f(y - 0.3)} l${f(1.6 * dir)},-0.9 M${f(x + w * dir)},${f(y)} l${f(1.9 * dir)},0.2 M${f(x + w * dir)},${f(y + 0.3)} l${f(1.6 * dir)},1 M${f(x - w * 0.3)},${f(y - h * 0.9)} q${f(w * 0.6)},-0.8 ${f(w)},0.3" stroke="${INK}" stroke-width="0.35" fill="none" opacity="${op(q)}" stroke-linecap="round"/>`; }
   if (open < 0.16) return `<path d="M${f(x - w)},${f(y - 0.1)} Q${f(x)},${f(y + h * 0.6)} ${f(x + w)},${f(y - 0.1)}" stroke="${INK}" stroke-width="0.8" fill="none" stroke-linecap="round"/>` + (lash ? `<path d="M${f(x + w * dir)},${f(y - 0.1)} l${f(0.9 * dir)},0.6 M${f(x + w * 0.5 * dir)},${f(y + h * 0.25)} l${f(0.5 * dir)},0.8 M${f(x)},${f(y + h * 0.32)} l0,0.8" stroke="${INK}" stroke-width="0.35" fill="none" stroke-linecap="round"/>` : "");
   const O = Math.min(1.25, open), top = y - h * (1.5 * O - 0.3), inn = x - w * dir, out = x + w * dir;
   const shape = `M${f(inn)},${f(y + h * 0.15)} Q${f(x - w * 0.2 * dir)},${f(top)} ${f(out)},${f(y - h * 0.2)} Q${f(x + w * 0.2 * dir)},${f(y + h * 0.8)} ${f(inn)},${f(y + h * 0.15)} Z`;
@@ -241,7 +242,7 @@ export function head(o = {}) {
   // brows
   const bc = old ? mix("#e9e6de", "#ffffff", frost) : male ? "#241e30" : INK, bw = old ? 1.5 : male ? 1.1 : 0.6, bb = brow * 1.5 - fear * 1.2, by = ey - (male ? 4.4 : 5.2) - fear * 0.8;
   s += `<path d="M${f(ex - 7.6)},${f(by + 0.6 - bb * 0.5)} Q${f(ex - 4.8)},${f(by - 0.9)} ${f(ex - 1.9)},${f(by + bb)} M${f(ex + 1.9)},${f(by + bb)} Q${f(ex + 4.8)},${f(by - 0.9)} ${f(ex + 7.6)},${f(by + 0.6 - bb * 0.5)}" stroke="${bc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
-  const eo = { look, lookY, open, joy, lash: !male, iris: o.iris || (male ? "#2e2428" : "#241c34") };
+  const eo = { look, lookY, open, joy, squeeze: o.squeeze || 0, lash: !male, iris: o.iris || (male ? "#2e2428" : "#241c34") };
   s += eyeF(ex - 4.7, ey, ew * (fx < -0.3 ? 0.85 : 1), eh, { ...eo, dir: -1 }) + eyeF(ex + 4.7, ey, ew * (fx > 0.3 ? 0.85 : 1), eh, { ...eo, dir: 1 });
   if (frost > 0.3 && open < 0.2) s += [-4.7, 4.7].map((d) => [0, 1, 2].map((i) => `<circle cx="${f(ex + d - 2 + i * 2)}" cy="${f(ey + 1.3)}" r="0.4" fill="#fff"/>`).join("")).join("");
   s += `<path d="M${f(ex + fx * 1.4)},${f(ey + 2.6)} q${f(fx * 2.8 + 0.5)},${kid ? 2 : 3.2} -0.5,${kid ? 2.8 : 4.1}" stroke="${mix(skin, "#5a3040", 0.55)}" stroke-width="0.5" fill="none" stroke-linecap="round"/>`;
@@ -251,6 +252,7 @@ export function head(o = {}) {
   if (tk > 0.1) s += `<path d="M${f(mx - mw)},${f(my - sm)} Q${f(mx)},${f(my - 0.4)} ${f(mx + mw)},${f(my - sm)} Q${f(mx)},${f(my + 1 + tk * 3.6)} ${f(mx - mw)},${f(my - sm)} Z" fill="#5a2434" stroke="${lips}" stroke-width="${male ? 0.3 : 0.7}" stroke-linejoin="round"/>` + (joy > 0.5 ? `<path d="M${f(mx - mw * 0.7)},${f(my - sm + 0.5)} Q${f(mx)},${f(my + 0.3)} ${f(mx + mw * 0.7)},${f(my - sm + 0.5)}" stroke="#fff" stroke-width="0.7" fill="none"/>` : "");
   else if (male) s += `<path d="M${f(mx - mw)},${f(my - sm + fear * 0.6)} Q${f(mx)},${f(my + 0.7 - fear)} ${f(mx + mw)},${f(my - sm + fear * 0.6)}" stroke="#6a3440" stroke-width="0.75" fill="none" stroke-linecap="round"/>`;
   else s += `<path d="M${f(mx - mw)},${f(my - sm)} Q${f(mx - 1.1)},${f(my - 1.1)} ${f(mx)},${f(my - 0.5)} Q${f(mx + 1.1)},${f(my - 1.1)} ${f(mx + mw)},${f(my - sm)} Q${f(mx)},${f(my + 2)} ${f(mx - mw)},${f(my - sm)} Z" fill="${lips}"/><path d="M${f(mx - mw)},${f(my - sm)} Q${f(mx)},${f(my + 0.5)} ${f(mx + mw)},${f(my - sm)}" stroke="${mix(lips, INK, 0.5)}" stroke-width="0.35" fill="none"/>`;
+  if (o.squeeze > 0) s += `<path d="M${f(-sg * 9.4)},3 Q${f(-sg * 6.6)},6.6 ${f(-sg * 7.2)},10.6" stroke="${sh}" stroke-width="${f(1.1 * o.squeeze)}" fill="none" opacity="0.7" stroke-linecap="round"/><path d="M${f(mx - mw)},${f(my + 0.2)} L${f(mx + mw)},${f(my + 0.2)}" stroke="#4a2430" stroke-width="${f(0.5 + 0.5 * o.squeeze)}" stroke-linecap="round"/>`;
   if (stubble > 0) for (let i = 0; i < 46; i++) { const a = hash(i * 1.7) * Math.PI, r = 0.45 + hash(i * 3.1) * 0.55, px = mx + Math.cos(a) * 7.4 * r, py = 4.6 + Math.sin(a) * 8.4 * r; if (Math.hypot(px - mx, py - my) > 2.4) s += `<circle cx="${f(px)}" cy="${f(py)}" r="0.26" fill="#3a3450" opacity="${op(stubble * 0.75)}"/>`; }
   if (old) {
     const bcol = mix("#e9e5db", "#e6f5ff", frost), bs = mix("#b9b3a8", "#9fc4ee", frost);
@@ -340,8 +342,8 @@ export function figure(st, t = 0) {
   const sway = Math.sin(t * 1.3 + 1) * (1.5 + (st.hairLift || 0) * 3);
   const arm = (a, sh, near) => {
     const fa = Math.atan2(a.wr[1] - a.el[1], a.wr[0] - a.el[0]), hr = deg(fa) + ((near ? st.hrN : st.hrF) || 0), hp = (near ? st.handN : st.handF) || (hold && near ? (hold === "sew" ? "pinch" : "fist") : "relaxed");
-    const up = Math.sin(fa) > 0.5 ? -1 : 1, hh = hand({ x: a.wr[0], y: a.wr[1], rot: hr, s: man ? 1.05 : 0.95, flip: (near ? st.hfN : st.hfF) ?? up, pose: hp, skin: mix(skin, "#cfe4ff", frost * 0.5) });
-    const cuff = add(a.wr, [-Math.cos(fa) * 2.4, -Math.sin(fa) * 2.4]), c = near ? kimF : kimS;
+    const plant = pose === "crawl" ? clamp(1 - (-a.wr[1] - 3.5) / 7) : 0, up = Math.sin(fa) > 0.5 ? -1 : 1, hh = hand({ x: a.wr[0], y: a.wr[1], rot: plant > 0 ? lerp(hr, up < 0 ? -4 : 4, plant) : hr, s: man ? 1.05 : 0.95, flip: (near ? st.hfN : st.hfF) ?? up, pose: plant > 0.5 && !st.handN ? "flat" : hp, skin: mix(skin, "#cfe4ff", frost * 0.5) });
+    const cuff = add(a.wr, [-Math.cos(fa) * (pose === "crawl" ? 4.6 : 2.4), -Math.sin(fa) * (pose === "crawl" ? 4.6 : 2.4)]), c = near ? kimF : kimS;
     let s = hh.svg; const dP = "M" + [sh, a.el, cuff].map(pp).join(" L"), aw = man ? 8.6 : 10, sp = (w, col) => `<path d="${dP}" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
     if (man) s += sp(aw + 1.2, INK) + sp(aw, c);
     else {
@@ -456,7 +458,7 @@ export const villager = (st, t) => figure({ kind: "woman", hold: (st.age || 0) >
 // ---------------------------------------------------------------- sleepers
 const QUILT = ["#7a4a52", "#49608f", "#b08a4c", "#5d7a6a", "#8f5a3c", "#d8cbb0"];
 export function sleeper(st, t = 0) {
-  const { x = 540, y = 1400, k = 6, flip = 1, kind = "old", frost = 0, tuck = 0 } = st, old = kind === "old", b = Math.sin(t * 1.25 + (st.seed || 0)) * 1.4 * (1 - frost), q = st.quilt || (old ? ["#6a5a7a", "#8a6a5a", "#4f6390", "#a08a5c"] : ["#49608f", "#7a4a52", "#5d7a6a", "#b08a4c"]);
+  const { x = 540, y = 1400, k = 6, flip = 1, kind = "old", frost = 0, tuck = 0 } = st, old = kind === "old", b = st.rise != null ? st.rise : Math.sin(t * 1.25 + (st.seed || 0)) * 1.4 * (1 - frost), q = st.quilt || (old ? ["#6a5a7a", "#8a6a5a", "#4f6390", "#a08a5c"] : ["#49608f", "#7a4a52", "#5d7a6a", "#b08a4c"]);
   const id = `yoq${UID++}`, top = (xx) => -6 - Math.sin(clamp((xx - 10) / 165) * Math.PI) ** 0.6 * (24 + b) + (xx > 110 ? (xx - 110) * 0.06 : 0);
   const qp = `M11,0 L10,-7 Q15,${f(-25 - b)} 40,${f(-29 - b)} Q84,${f(-33 - b)} 124,-24 Q156,-18 170,-8 L174,0 Z`;
   let s = `<path d="M-34,0 L190,0 L196,5 L-40,5 Z" fill="${C.straw}" ${S6}/><path d="M-34,0 L190,0 L196,5 L-40,5 Z" fill="url(#yo-straw)" opacity="0.7"/>${Array.from({ length: 22 }, (_, i) => `<path d="M${-30 + i * 10.4},0.6 l-2,4" stroke="${C.strawS}" stroke-width="0.5"/>`).join("")}`;
@@ -480,7 +482,7 @@ export function sleeper(st, t = 0) {
   if (frost > 0.05) { s += `<rect x="0" y="-40" width="${f(30 + frost * 150)}" height="42" fill="#eaf4ff" opacity="${op(frost * 0.35)}"/>`; for (let i = 0; i < 4; i++) s += fern(12 + i * 2, -4 - i * 6, -0.08 + jit(i, 0.2), 150 * (0.5 + hash(i) * 0.5), 60 + i, frost, 0.5, "#ffffff"); }
   s += `</g>`;
   if (st.hand) { const hx = st.handX ?? 47, hy = -30 - b, rc = old ? "#7d86a8" : "#5f7096"; s += hand({ x: hx, y: hy, rot: 8, s: 1.05, flip: 1, pose: frost > 0.35 ? "stiff" : "relaxed", spread: 1 + frost, skin: mix(old ? C.skinO : C.skinM, "#cfe0f6", frost * 0.85) }).svg + `<path d="M21,${f(-16 - b)} Q${f(hx - 18)},${f(-38 - b)} ${f(hx - 1)},${f(hy - 5.6)} L${f(hx + 0.6)},${f(hy + 5.4)} Q${f(hx - 9)},${f(hy + 10)} 31,${f(-12 - b * 0.5)} Z" fill="${rc}" ${S6}/><path d="M${f(hx - 3.6)},${f(hy - 5.6)} L${f(hx - 2.2)},${f(hy + 5.8)}" stroke="#efe6d6" stroke-width="1.5" stroke-linecap="round"/><path d="M${f(hx - 16)},${f(hy - 4)} Q${f(hx - 12)},${f(hy + 2)} ${f(hx - 15)},${f(hy + 8)} M${f(hx - 9)},${f(hy - 5)} Q${f(hx - 6)},${f(hy + 1)} ${f(hx - 8)},${f(hy + 7)}" stroke="${mix(rc, INK, 0.4)}" stroke-width="0.5" fill="none" stroke-linecap="round"/>` + (frost > 0.5 ? star(hx + 14, hy - 3, 2, 1) + star(hx + 9, hy + 3, 1.4, 1) : ""); }
-  s += `<g transform="translate(0,-17) rotate(${f(-90 + (st.roll ?? 8))})">${head({ fx: st.fx ?? 0.55, kind, frost, open: st.open ?? 0, look: st.look ?? 0, lookY: st.lookY ?? 0, age: old ? 1 : st.age || 0, stubble: st.stubble || 0, fear: st.fear || 0, talk: st.talk ?? (old && frost < 0.5 ? 0.25 : 0) })}</g>`;
+  s += `<g transform="translate(0,-17) rotate(${f(-90 + (st.roll ?? 8))})">${head({ fx: st.fx ?? 0.55, kind, frost, open: st.open ?? 0, look: st.look ?? 0, lookY: st.lookY ?? 0, age: old ? 1 : st.age || 0, stubble: st.stubble || 0, fear: st.fear || 0, squeeze: st.squeeze || 0, talk: st.talk ?? (old && frost < 0.5 ? 0.25 : 0) })}</g>`;
   // the near lip of the pillow: the back of the head has sunk into the husks
   const lip = "M-21.8,-0.9 Q-24.4,-7 -17,-10.4 Q-9,-7 -1,-7.2 Q6,-8 9.6,-10 Q11.6,-4 10.2,-0.7 Q-6,0.7 -21.8,-0.9 Z";
   s += `<path d="${lip}" fill="${pc}" ${S6}/><path d="${lip}" fill="url(#yo-q0)"/><path d="M-21.6,-0.9 Q-6,0.7 9.4,-0.7 Q10,-1.8 10,-2.8 Q-6,-1.2 -22.4,-2.8 Z" fill="${pcS}" opacity="0.6"/><path d="M-16,-9.8 Q-9,-6.2 -1,-6.4 Q6,-7.2 9.2,-9.2" stroke="#141c40" stroke-width="1.5" fill="none" opacity="0.32" stroke-linecap="round"/><path d="M-21,-3.4 Q-6,-1.8 10,-3.2" stroke="#efe6d0" stroke-width="0.4" stroke-dasharray="1.4 1.2" fill="none" opacity="0.8"/><path d="M-13,-6.6 q1.6,2 0.4,4 M-4,-5.6 q1.4,1.6 0.2,3.4 M4.6,-6.4 q1.2,1.8 -0.2,4" stroke="${pcS}" stroke-width="0.45" fill="none" stroke-linecap="round"/>`;
@@ -728,7 +730,7 @@ export function frame0(t = 0, o = {}) {
   const y = kneelOver({ x: 250, y: fl, k, hairLift: lift, talk: 0.55 * breath, lit: "hut" }, t);
   const mo = sleeper({ x: 612, y: fl + 14, k, kind: "old", frost, seed: 1, lit: "hut" }, t);
   const br = breathStream(y.mouth, { x: mo.face.x + 34, y: mo.face.y - 6 }, t, { amt: breath, w: 40, sag: 0.1 });
-  const ff = frostField({ x: mo.face.x + 10, y: fl + 34 }, { x: mo.face.x + 340, y: fl + 70 }, frost * 0.9, t, 5, { lanes: 4, w: 2.4, film: 0.22, barb: 0.22 });
+  const ff = frostField({ x: mo.beard.x - 40, y: mo.beard.y + 6 }, { x: mo.face.x + 360, y: fl - 40 }, frost * 0.95, t, 5, { lanes: 5, w: 2.4, film: 0.22, barb: 0.22 }) + glow(mo.beard.x, mo.beard.y, 90, "white", 0.35 * breath);
   return h.back + wallSh + mk.svg + y.svg + mo.svg + y.front + ff + h.front + h.light + glow(y.head.x + 30, y.head.y + 120, 460, "cool", 0.55) + glow(y.head.x + 20, y.head.y + 60, 260, "white", 0.3) + br + glow(mo.face.x, mo.face.y, 220, "white", 0.3 * breath);
 }
 // the needle: O-Yuki's hand, the needle and thread icing over, her eyes lifting
