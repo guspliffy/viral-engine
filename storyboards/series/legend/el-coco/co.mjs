@@ -410,7 +410,7 @@ const leanArgs = (r, t, o) => ({ pose: "lean", dir: -1, turn: o.turn ?? 0.3, hea
   A: { ...(o.A || r.bedP(76, -86)), rot: o.rot ?? 20, hand: { claw: 1, spread: 2, curl: 0.55, lift: [0, 1, 2, 3].map((i) => (o.lift ?? 0.5) * Math.max(0, Math.sin(t * 2.2 - i * 0.9)) ** 3) } } });
 shot("13a", 13, () => B(13).at, NIGHT, (u, x) => {   // he leans over the bed; the far hand stays behind his body
   const t = x.t, k = ease(u / x.dur), r = CO.bedroom(cam(-0.35, lerp(2.5, 2.7, k)), t, { state: "moon", shutter: 0, curtain: 0.15, lucia: luciaSt(x, { turn: 0, eyes: 0, squeeze: 0.9, tremble: 1, brow: -1, grip: 1, breathe: 0.5 }) });
-  const lean = ramp(u, 0, 1.2), co = CO.coco(r.spots.lean, leanArgs(r, t, { headX: lerp(14, 6, lean), headY: lerp(46, 26, lean) + 1.5 * Math.sin(t * 2.1), tilt: lerp(30, 14, lean) }), t);
+  const lean = ramp(u, 0, 1.2), co = CO.coco(r.spots.lean, leanArgs(r, t, { headX: lerp(14, 6, lean), headY: lerp(37, 26, lean) + 1.5 * Math.sin(t * 2.1), tilt: lerp(26, 14, lean) }), t);
   return { svg: r.back + r.bed + r.tint + r.light + nite(co.svg), faces: [face(co.head, 100)] };
 }, CAP_TOP);
 shot("13b", 13, () => B(13).at + 1.5, NIGHT, (u, x) => {   // from above: the face comes down, the nostrils work
@@ -439,7 +439,7 @@ shot("14b", 14, () => B(14).end - Math.min(1.3, B(14).dur - 1.8), NIGHT, (u, x) 
 shot("15a", 15, () => B(15).at, NIGHT, (u, x) => {
   const t = x.t, k = ease(u / x.dur), hv = ramp(u, 0, 0.9) * (1 - ramp(u, x.dur - 1.1, x.dur - 0.2)), wy = lerp(330, 760, hv) + 12 * Math.sin(t * 2.1), wx = lerp(960, 880, hv) + 8 * Math.sin(t * 1.7);
   const base = CO.luciaClose(t, { eyes: 0, squeeze: 0.9, tremble: lerp(0.8, 0.1, ramp(u, 0, 1.8)), breathe: lerp(1.0, 0.45, ramp(u, 0, 1.5)), shadow: 0.55 });
-  const hand = `<g>${ellp(wx - 120, wy + 330, 130, 28, "#101840", `opacity="${(0.3 * hv).toFixed(2)}" filter="url(#co-soft)"`)}${CO_arm(t, wx, wy, hv)}</g>`;   // the shadow lies on her cheek well below the fingertips: a clear air gap
+  const hand = `<g>${ellp(wx - 120, wy + 330, 150, 30, "#101840", `opacity="${(0.15 * hv).toFixed(2)}" filter="url(#co-soft2)"`)}${CO_arm(t, wx, wy, hv)}</g>`;   // the shadow lies on her cheek well below the fingertips: a clear air gap
   const v = kv({ x: 560, y: 940, z: 1.05 }, { x: 600, y: 900, z: 1.18 }, k);
   return { svg: view(base + hand, v), faces: [face(V(520, 880), 330, v)] };
 }, CAP_TOP);
@@ -448,7 +448,7 @@ function CO_arm(t, wx, wy, hv) {   // his hand above her cheek: the fingers hang
 }
 shot("15b", 15, () => B(15).end - Math.min(1.7, B(15).dur - 2.2), NIGHT, (u, x) => {   // wide: the retraction goes on from 15a; the chin leads, then the shoulders, then the spine
   const t = x.t, k = ease(u / x.dur), r = CO.bedroom(cam(-0.35, lerp(2.7, 2.55, k)), t, { state: "moon", shutter: 0, curtain: 0.15, lucia: luciaSt(x, { turn: 0, eyes: 0, squeeze: 0.7, tremble: 0.2, brow: -0.6, grip: 0.6, breathe: 0.5 }) });
-  const chin = ramp(u, 0, 0.7), body = ramp(u, 0.3, x.dur), co = CO.coco(r.spots.lean, leanArgs(r, t, { headX: lerp(6, 14, chin), headY: lerp(24, 54, chin), tilt: lerp(14, 30, chin), sniff: 0.4 * (1 - chin), A: lp(r.bedP(96, -128), r.bedP(128, -196), ease(u / x.dur)), rot: lerp(24, 40, k), lift: 0.2, poseB: "stand", mix: ease(body) * 0.9 }), t);
+  const chin = ramp(u, 0, 0.7), body = ramp(u, 0.3, x.dur), co = CO.coco(r.spots.lean, leanArgs(r, t, { headX: lerp(6, -2, chin), headY: lerp(24, -8, chin), tilt: lerp(14, -4, chin), sniff: 0.4 * (1 - chin), A: lp(r.bedP(84, -152), r.bedP(128, -210), ease(u / x.dur)), rot: lerp(30, 44, k), lift: 0.2, poseB: "stand", mix: ease(body) * 0.9 }), t);
   return { svg: r.back + r.bed + r.tint + r.light + nite(co.svg), faces: [face(co.head, 100)] };
 }, CAP_TOP);
 
@@ -489,7 +489,7 @@ shot("18a", 18, () => B(18).at, 0.35, (u, x) => {
   const r = CO.bedroom(cam(lerp(-0.7, -0.62, k), lerp(1.6, 1.75, k)), t, { state: "dawn", shutter: 0.3, curtain: 0.1, lucia: luciaSt(x, { turn: 0.8, eyes: lerp(1, 0.25, ramp(u, 0.2, 1.8)) * (1 - 0.8 * blinkAt(t, 21)), look: -0.9, brow: lerp(-0.8, 0.1, ramp(u, 0, 1.6)), pale: 0.45 }) });
   const a = CO.abuela(r.spots.bedside, { dir: -1, turn: 0.75 + 0.05 * Math.sin(t * 0.8), smile: 0.6, talk: tk, lean: 9 + idle(t, 0.8, 0.9), blink: blinkAt(t, 22), A: { ...r.bedP(34 + 6 * ph, -88 + 2 * Math.cos(t * TAU * 0.62)), rot: -12 + 6 * ph, bend: 0.12, hand: { curl: 0.3 + 0.1 * ph } } }, t);
   const dent = ellp(r.spots.bedside.x + 20, r.spots.bedside.y - 14, 120, 20, "#6a4a5a", `opacity="0.3" style="mix-blend-mode:multiply" filter="url(#co-soft)"`);   // the mattress gives under her
-  return { svg: r.back + r.bed + dent + r.tint + a.svg + r.light + motes(t, { cnt: 22, x0: 100, x1: 980, y0: 300, y1: 1500, a: 0.45, r0: 1.5, r1: 3, seed: 51, speed: 25, start: 0, fade: 0.1, col: "#fff6dc" }), faces: [face(a.head, 120)] };
+  return { svg: r.back + r.bed + dent + r.tint + r.light + a.svg + motes(t, { cnt: 22, x0: 100, x1: 980, y0: 300, y1: 1500, a: 0.45, r0: 1.5, r1: 3, seed: 51, speed: 25, start: 0, fade: 0.1, col: "#fff6dc" }), faces: [face(a.head, 120)] };
 }, CAP_TOP);
 shot("18b", 18, () => B(18).end - Math.min(1.2, B(18).dur - 1.4), 0.35, (u, x) => {   // her face lets go
   const t = x.t, k = ease(u / x.dur), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 540, y: 930, z: 1.08 }, k);
@@ -501,7 +501,7 @@ shot("19a", 19, () => B(19).at, 0.35, (u, x) => {
   const t = x.t, k = ease(u / x.dur), tk = talkAt(LN("L14"), t - LN("L14").at), dr = ramp(u, 0, 0.5), ph = strokePh(t) * (1 - ramp(u, 0.4, 0.8));
   const r = CO.bedroom(cam(lerp(-0.66, -0.72, k), lerp(1.0, 1.15, k)), t, { state: "dawn", shutter: 0.3, curtain: 0.1, door: dr, hallFigure: { talk: tk, turn: 0.4, dark: 0.55, lean: 5 + 3 * tk }, lucia: luciaSt(x, { turn: 0.8, eyes: ramp(u, 0.35, 0.7), look: -0.9, brow: -1, pale: 0.55 }) });
   const a = CO.abuela(r.spots.bedside, { dir: -1, turn: lerp(0.75, 0.4, ramp(u, 0.1, 0.9)), smile: 0.2, talk: 0, lean: 9 + idle(t, 0.6, 0.9), blink: blinkAt(t, 23), A: { ...r.bedP(34 + 7 * ph * 0.4, -88), rot: -12, bend: 0.12, hand: { curl: 0.3 } } }, t);
-  return { svg: r.back + r.bed + r.tint + a.svg + r.light, faces: [face(a.head, 120)] };
+  return { svg: r.back + r.bed + r.tint + r.light + a.svg, faces: [face(a.head, 120)] };
 }, CAP_TOP);
 shot("19b", 19, () => B(19).at + Math.max(1.3, B(19).dur - 1.6), 0.35, (u, x) => {   // her eyes open: a glance to the doorway, then down to the hand in her hair
   const t = x.t, k = ease(u / x.dur), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 560, y: 950, z: 1.12 }, k);
@@ -513,9 +513,9 @@ shot("20a", 20, () => B(20).at, 0.3, (u, x) => {
   const t = x.t, fk = ramp(u, 0.25, 1.7), gl = ramp(u, x.dur - 0.34, x.dur - 0.2), k = ease(u / x.dur), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 560, y: 900, z: 1.1 }, k), arr = ease(ramp(u, 0.1, 1.0));
   const tw = CO.twistClose(t, { fake: fk, eyes: 1, look: lerp(0.75, 1, ramp(u, 0, 0.8)), pale: 0.6, stroke: 0, lucia: { tremble: 0.7 } });
   // her head and shoulder hang in from the top edge on the side that owns the hand: one opaque upside-down face on a neck, the sleeve going up out of frame
-  const S = 15, th = -158, d0 = CO.abuela({ x: 0, y: 0, s: S * 100 }, { pose: "stand", dir: -1, turn: 0.8 }, 0), hx = 700 + 0.0, hy = lerp(-170, 120, arr);
+  const S = 13.5, th = -150, d0 = CO.abuela({ x: 0, y: 0, s: S * 100 }, { pose: "stand", dir: -1, turn: 0.8 }, 0), hx = lerp(900, 560, arr), hy = lerp(-120, 350, arr);   // she leans in from the right (the side that owns the hand): head, neck and shoulder in the frame, all opaque
   const sung = talkAt(LN("L13"), t - (B(20).at + 0.4));
-  const abf = CO.abuela({ x: 0, y: 0, s: S * 100 }, { pose: "stand", dir: -1, turn: 0.8, smile: 0.35, talk: 0.45 * sung, blink: 0, glint: gl, breathe: 0 }, t);
+  const abf = CO.abuela({ x: 0, y: 0, s: S * 100 }, { pose: "stand", dir: -1, turn: 0.8, smile: 0.3, talk: 0.16 * sung, blink: 0, glint: gl, breathe: 0 }, t);
   const fig = `<g transform="translate(${n(hx)},${n(hy)}) rotate(${th}) translate(${n(-d0.head.x)},${n(-d0.head.y)})">${abf.svg}</g>`;
   return { svg: view(tw + fig + (gl > 0.05 ? ellp(hx, hy, 190, 120, "#f6f2c4", `opacity="${(0.14 * gl).toFixed(2)}" ${SCR} filter="url(#co-soft)"`) : ""), v), faces: [face(V(480, 880), 330, v)] };
 }, CAP_TOP);
