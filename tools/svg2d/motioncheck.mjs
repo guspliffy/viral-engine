@@ -1,5 +1,5 @@
-// Motion check on a finished render of a code-drawn clip: snaps and frozen holds, measured on the pixels.
-//   node tools/svg2d/motioncheck.mjs <video.mp4> --board <board.mjs> [--fps 30] [--hold 1.5] [--snap 4]
+// Motion check on a finished render of a code-drawn clip: snaps, frozen holds and pops at cuts, measured on the pixels.
+//   node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 // Why: Hachishakusama (30 Nov) "some of the animations look badly animated": Sol's round 2 found 43 of 64 round-1 items still open,
 // mostly snaps (a hand jumping chest to lap in one frame, a forearm popping into a window) and frozen holds. Builders checked
 // fixes on stills, so neither showed, and nothing in the engine measured motion on the render.
@@ -13,6 +13,10 @@
 //              shot median, so a shot with one busy stretch still shows a pop inside it.
 //   DEAD_HOLD  inside one shot, a stretch longer than --hold (1.5) s where every diff < DEAD_FLOOR (0.4): nothing moves
 //              (a camera push or sway is motion; one that is slow enough to stay under the floor does not count).
+//   CUT_POP    (1 Dec, pixels only, board not needed) within 8 frames of a hard cut found in the pixels (diff >= 8 and > 6 x
+//              the 15 frames before), a single-frame spike >= 0.8, >= 2 x that side's median and >= 1.9 x both neighbours:
+//              something pops in or out right at a cut, where SNAP's 2-frame cut guard can't see it (Yuki-onna final 53.73 s:
+//              a 2-frame doubled Minokichi after the S19->20 cut, open in the delivery; 3 CUT_POP on its 39 cuts).
 // A finding is a prompt to look at the strip, not a verdict: a quick intended whip, a flash or a deliberate still beat is
 // fine, say so in the delivery. It only sees pixels: a body locked to a moving camera (Hachishakusama FIX 10) reads as motion.
 // Prints: time range, kind, shot id, numbers; then a summary line.
@@ -68,6 +72,41 @@ export function check(d, shots, { fps = 30, hold = 1.5, snap = 4, snapFloor = SN
   return out.sort((x, y) => x.t0 - y.t0);
 }
 
+export const CUT_D = 8, CUT_X = 6, POP_WIN = 8, POP_X = 2, POP_NB = 1.9, POP_FLOOR = 0.8;
+// hard cuts found in the pixels (frame indices), so this works on any render and at the posted speed
+export function pixelCuts(d) {
+  const out = [];
+  for (let i = 1; i < d.length; i++) if (d[i] >= CUT_D && d[i] > CUT_X * Math.max(median(Array.from(d.subarray(Math.max(1, i - 15), i))), 0.3)) out.push(i);
+  return out;
+}
+export function cutPops(d, { fps = 30 } = {}) {
+  const cuts = pixelCuts(d), out = [], tt = (f) => +(f / fps).toFixed(2), n = d.length;
+  // cut frames within 3 frames of each other are one cut (a whip, a flash, a dissolve): [first, last]
+  const groups = [];
+  for (const c of cuts) groups.length && c - groups.at(-1)[1] <= 3 ? (groups.at(-1)[1] = c) : groups.push([c, c]);
+  const isCut = new Set(groups.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k))), done = new Set();
+  for (const [g0, g1] of groups) for (const side of [-1, 1]) {
+    const c = side < 0 ? g0 : g1;
+    const ref = side < 0 ? d.subarray(Math.max(1, c - 24), Math.max(1, c - 9)) : d.subarray(Math.min(n, c + 9), Math.min(n, c + 24));
+    const m = Math.max(median(Array.from(ref)), 0.2);
+    const lim = POP_FLOOR > POP_X * m ? POP_FLOOR : POP_X * m, seen = new Set();
+    for (let k = 1; k <= POP_WIN; k++) {
+      const i = c + side * k;
+      if (i < 2 || i >= n - 1 || isCut.has(i) || seen.has(i) || d[i] < lim) continue;
+      // a run of up to 3 raised diffs (a flash goes up and back down), standing well above the frames around it
+      let a = i, b = i;
+      while (a - 1 > 1 && !isCut.has(a - 1) && d[a - 1] >= lim && b - a < 3) a--;
+      while (b + 1 < n - 1 && !isCut.has(b + 1) && d[b + 1] >= lim && b - a < 3) b++;
+      for (let j = a; j <= b; j++) seen.add(j);
+      const outer = Math.max(isCut.has(a - 1) ? 0 : d[a - 1], isCut.has(b + 1) ? 0 : d[b + 1]);
+      let lo = Infinity, pk = a; for (let j = a; j <= b; j++) { lo = Math.min(lo, d[j]); if (d[j] > d[pk]) pk = j; }
+      if (b - a < 3 && lo >= POP_NB * outer && !done.has(a) && done.add(a))
+        out.push({ t0: tt(a - 1), t1: tt(b), kind: "CUT_POP", id: `cut@${tt(c)}`, msg: `${Math.abs(pk - c)} frame${Math.abs(pk - c) > 1 ? "s" : ""} ${side < 0 ? "before" : "after"} the cut at ${tt(c)} s: diff ${d[pk].toFixed(2)} = ${(d[pk] / m).toFixed(1)} x` });
+    }
+  }
+  return out.sort((x, y) => x.t0 - y.t0);
+}
+
 function decode(video, fps) {
   return new Promise((res, rej) => {
     const p = spawn("ffmpeg", ["-v", "error", "-i", video, "-vf", `fps=${fps},scale=${W}:${H}:flags=area,format=gray`, "-f", "rawvideo", "-"]);
@@ -81,12 +120,17 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), pos = [], o = { fps: 30, hold: 1.5, snap: 4 };
   for (let i = 0; i < a.length; i++) a[i].startsWith("--") ? (o[a[i].slice(2)] = a[++i]) : pos.push(a[i]);
   const [video] = pos;
-  if (!video || !o.board) { console.error("usage: motioncheck.mjs <video.mp4> --board <board.mjs> [--fps 30] [--hold 1.5] [--snap 4]"); process.exit(2); }
-  const { TIMELINE } = await import(pathToFileURL(resolve(o.board)).href);
-  if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
+  if (!video) { console.error("usage: motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]  (no board: CUT_POP only)"); process.exit(2); }
+  let TIMELINE = [];
+  if (o.board) {
+    ({ TIMELINE } = await import(pathToFileURL(resolve(o.board)).href));
+    if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
+    const sp = +(o.speed || 1); // a posted-speed render: board times shrink by the speed
+    if (sp !== 1) TIMELINE = TIMELINE.map((s) => ({ ...s, at: s.at / sp, end: s.end / sp }));
+  }
   const t0 = Date.now(), fps = +o.fps, d = diffs(await decode(video, fps));
-  const found = check(d, TIMELINE, { fps, hold: +o.hold, snap: +o.snap });
+  const found = [...check(d, TIMELINE, { fps, hold: +o.hold, snap: +o.snap }), ...cutPops(d, { fps })].sort((x, y) => x.t0 - y.t0);
   for (const f of found) console.log(`${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.msg}`);
   const n = (k) => found.filter((f) => f.kind === k).length;
-  console.log(`motioncheck: ${found.length} findings (${n("SNAP")} SNAP, ${n("DEAD_HOLD")} DEAD_HOLD) over ${(d.length / fps).toFixed(1)} s, ${TIMELINE.length} shots, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`motioncheck: ${found.length} findings (${n("SNAP")} SNAP, ${n("DEAD_HOLD")} DEAD_HOLD, ${n("CUT_POP")} CUT_POP) over ${(d.length / fps).toFixed(1)} s, ${TIMELINE.length} shots, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
