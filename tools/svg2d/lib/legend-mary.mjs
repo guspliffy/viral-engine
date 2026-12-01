@@ -1075,7 +1075,7 @@ export function reflTwo(t = 0, o = {}) {
   s += R(0, 1580, W, 340, TILE.counter) + R(0, 1580, W, 12, "#c7c3bb") + candle(900, 1700, 9, t, { lean: o.lean ?? 0.2 });
   // Fable R1 #3: the real girl from behind her shoulder in back-3/4 (hair and a cheek edge), never a profile
   // Fable R2 E: the blink beat compares two faces, so both are in view: the real girl in front-3/4, lids shut
-  if (o.blinkReal) s += fig({ who: "mia", x: 250, y: 1000 + 133 * 14, k: 14, turn: 0.62, blink: 1, fear: 0.2, mouth: "press", legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
+  if (o.blinkReal) s += fig({ who: "mia", x: 250, y: 1000 + 133 * 14, k: 14, turn: 0.62, blink: o.blinkAmt ?? 1, fear: 0.2, mouth: "press", legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
   else s += fig({ who: "mia", x: 200, y: 980 + 133 * 14, k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6, legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
   return { svg: s + glow(900, 1500, 700, "warm", 0.4) + shade(700, 1300, 1400, 0.45, C.night, 1) };
 }
