@@ -6053,6 +6053,103 @@
     "paper"
    ]
   },
+  "ai/mp-tile-tap": {
+   "family": "unsorted",
+   "says": "a single fingernail tap on a ceramic floor tile (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-tile-tap/mp-tile-tap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "tile",
+    "nail"
+   ]
+  },
+  "ai/mp-purr": {
+   "family": "unsorted",
+   "says": "a cat purring softly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-purr/mp-purr-01.wav",
+    "ai/mp-purr/mp-purr-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "purr"
+   ]
+  },
+  "ai/mp-scratch": {
+   "family": "unsorted",
+   "says": "a cat scratching a wooden door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-scratch/mp-scratch-01.wav",
+    "ai/mp-scratch/mp-scratch-02.wav",
+    "ai/mp-scratch/mp-scratch-03.wav",
+    "ai/mp-scratch/mp-scratch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "scratch",
+    "door"
+   ]
+  },
+  "ai/mp-meow": {
+   "family": "unsorted",
+   "says": "a single cat meow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-meow/mp-meow-01.wav",
+    "ai/mp-meow/mp-meow-02.wav",
+    "ai/mp-meow/mp-meow-03.wav",
+    "ai/mp-meow/mp-meow-04.wav",
+    "ai/mp-meow/mp-meow-05.wav",
+    "ai/mp-meow/mp-meow-06.wav",
+    "ai/mp-meow/mp-meow-07.wav",
+    "ai/mp-meow/mp-meow-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "meow"
+   ]
+  },
+  "ai/mp-rustle": {
+   "family": "unsorted",
+   "says": "a blanket rustling as it is pulled (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-rustle/mp-rustle-01.wav",
+    "ai/mp-rustle/mp-rustle-02.wav",
+    "ai/mp-rustle/mp-rustle-03.wav",
+    "ai/mp-rustle/mp-rustle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "blanket",
+    "cloth",
+    "rustle"
+   ]
+  },
+  "ai/mp-fringe": {
+   "family": "unsorted",
+   "says": "a hanging cloth fringe swishing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-fringe/mp-fringe-01.wav",
+    "ai/mp-fringe/mp-fringe-02.wav",
+    "ai/mp-fringe/mp-fringe-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

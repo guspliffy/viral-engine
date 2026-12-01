@@ -201,7 +201,7 @@ function rot3(v, ax, a) {
   return [x * c - y * s, x * s + y * c, z];
 }
 const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sc3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
-const blendPose = (A, B, u) => ({ body: Object.fromEntries(Object.keys(A.body).map((k) => [k, lerp(A.body[k], B.body[k], u)])), f: A.f.map((r, i) => r.map((v, j) => lerp(v, B.f[i][j], u))), ground: u < 0.5 ? A.ground : B.ground });
+const blendPose = (A, B, u) => ({ body: Object.fromEntries(Object.keys(A.body).map((k) => [k, lerp(A.body[k], B.body[k], u)])), f: A.f.map((r, i) => r.map((v, j) => lerp(v, B.f[i][j], u))), ground: u < 0.5 ? A.ground : B.ground, gA: A.ground, gB: B.ground, gu: u });
 
 // creepStride(gait) -> cm (hand units, x scale) the creep hand moves per walk cycle with no tip sliding: measured once per gait value
 // from the stance sweep of the four walking tips (gait 0.4 ~1.27 cm, 0.6 ~1.77, 0.8 ~2.47)
@@ -270,13 +270,17 @@ export function hand(x, y, k0, st = {}) {
   const toView = (S) => { let q = [S[0] * Math.cos(vyaw) + S[2] * Math.sin(vyaw), S[1], -S[0] * Math.sin(vyaw) + S[2] * Math.cos(vyaw)]; q = [q[0], q[1] * Math.cos(vpitch) - q[2] * Math.sin(vpitch), q[1] * Math.sin(vpitch) + q[2] * Math.cos(vpitch)]; return q; };
   const dirS = (v) => toStage(v);   // directions use the same rotation (no translation)
   // ground: shift the stage so the lowest contact sits on Y = 0
-  const contacts = [];
   const g = Pz.ground;
-  if (g === "tips" || g === "palm") fingers.forEach((f, i) => { const sw = (st.pose === "walk" || st.pose === "creep") ? fract((st.walk ?? 0) + GAIT[i]) < 0.3 : false, lifted = (st.drum != null && i < 4 && bump(fract(st.drum + DRUMO[i]) / 0.34) > 0.2) || (st.reach > 0.3 && i === 0); if (!sw && !lifted) contacts.push(toStage(f.ps[3])); });
-  if (g === "palm") PALM.forEach(([px, py]) => contacts.push(toStage([px, py, -1.7])));
-  if (g === "wrist") [[-4.5, 0, -4], [-4.5, 0, 4], [-4.5, 4, 0], [-4.5, -4, 0]].forEach((v) => contacts.push(toStage(v)));
+  // between two poses with different grounds the floor offset blends (no pop at amt 0.5: Part B7)
+  const groundMin = (g) => {
+    const contacts = [];
+    if (g === "tips" || g === "palm") fingers.forEach((f, i) => { const sw = (st.pose === "walk" || st.pose === "creep") ? fract((st.walk ?? 0) + GAIT[i]) < 0.3 : false, lifted = (st.drum != null && i < 4 && bump(fract(st.drum + DRUMO[i]) / 0.34) > 0.2) || (st.reach > 0.3 && i === 0); if (!sw && !lifted) contacts.push(toStage(f.ps[3])); });
+    if (g === "palm") PALM.forEach(([px, py]) => contacts.push(toStage([px, py, -1.7])));
+    if (g === "wrist") [[-4.5, 0, -4], [-4.5, 0, 4], [-4.5, 4, 0], [-4.5, -4, 0]].forEach((v) => contacts.push(toStage(v)));
+    return g === "none" || !contacts.length ? 0 : Math.min(...contacts.map((c) => c[1]));
+  };
   let lift = (bd.lift ?? 0) + (st.lift ?? 0) - press * 0.8;
-  const minY = g === "none" || !contacts.length ? 0 : Math.min(...contacts.map((c) => c[1]));
+  const minY = Pz.gA != null && Pz.gA !== Pz.gB ? lerp(groundMin(Pz.gA), groundMin(Pz.gB), smooth(Pz.gu)) : groundMin(Pz.ground);
   const anchorS = toStage([7.5, 0.5, 0]), off = [-anchorS[0], -minY + lift, -anchorS[2]];
   const PD = st.persp ?? 0, pf = (z) => (PD > 0 ? PD / Math.max(PD * 0.35, PD - z) : 1);   // st.persp: camera distance (cm) -> near parts grow
   // st.world = { P(X, Y, Z) -> {x, y, s, z} (a set's camera), X, Y, Z (metres: the floor under the palm), heading deg (0 = fingers to +X, 90 = away) }

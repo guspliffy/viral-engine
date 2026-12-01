@@ -103,7 +103,7 @@ export function tipShadows(h, P, H0) {
 export function thief(t, o = {}) {
   MN.mood({ candle: 0.5, moon: 1 });
   const s = MN.underBed(t, { cam: o.cam ?? U.hero, foot: 0, props: [["dust", 0.2, 0.55, 0.03, 4]] });
-  const h = MN.hand(0, 0, 1, { pose: "rise", from: o.from, amt: o.amt, world: { P: s.P, X: 0.3, Z: 0.5, heading: 180 }, bristle: o.bristle ?? 0.6, rim: 1, rimSide: [0, -1], t, end: 1, cast: { sy: 1.3, skew: 0, op: 0.4 } });
+  const h = MN.hand(0, 0, 1, { pose: "rise", from: o.from, amt: o.amt, world: { P: s.P, X: 0.3, Z: 0.5, heading: 180 + 5 * (o.sway ?? 0) }, bristle: o.bristle ?? 0.6, rim: 1, rimSide: [0, -1], t, end: 1, cast: { sy: 1.3, skew: 0, op: 0.4 } });
   INFO.hand = h.bbox; INFO.wrist = h.wrist; INFO.tips = h.tips;
   return MN.frame(s.back + s.floor + s.light + s.tomi + h.cast + h.shadow + h.svg);
 }

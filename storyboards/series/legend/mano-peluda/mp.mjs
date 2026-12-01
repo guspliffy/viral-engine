@@ -143,7 +143,11 @@ const F0P = (t) => SH.frame0(t, { tw: t, plant: true, gait: GAITW, walkAt: W0 })
 shot("0a", 0, () => 0, (u, x) => drift(() => F0P(x.t), 1.0, 1.05, 560, 900, u, x.dur));
 // 0b: the punch-in on the walking fingertips (frame 0's camera, longer lens, lower on the tips)
 // 0b: the punch-in: frame 0's camera, 1.75x on the walking fingertips and their contact shadows (the tips centre the frame)
-shot("0b", 0, () => T0B, (u, x) => { const r = run(() => F0P(x.t)), tp = SH.INFO.tips.filter((q) => q.i < 4), cx = tp.reduce((a, q) => a + q.x, 0) / tp.length, cy = tp.reduce((a, q) => a + q.y, 0) / tp.length, k = lerp(1.75, 1.85, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, cx, cy, 540, 1050); });
+// the punch-in follows the tips' centroid smoothed: sampled every 0.1 s once at load and interpolated (a per-frame centroid bobs with
+// every step and shook the frame)
+const TIPC = (() => { const out = []; for (let i = 0; i <= 14; i++) { const t = 1.1 + 0.1 * i; resetInfo(); F0P(t); const tp = SH.INFO.tips.filter((q) => q.i < 4); out.push([tp.reduce((a, q) => a + q.x, 0) / tp.length, tp.reduce((a, q) => a + q.y, 0) / tp.length]); } return out; })();
+const tipC = (t) => { const f = Math.min(14, Math.max(0, (t - 1.1) / 0.1)), i = Math.min(13, Math.floor(f)), v = f - i, a = TIPC[i], b = TIPC[i + 1]; const s0 = (q) => (TIPC[Math.max(0, q - 1)][0] + TIPC[q][0] + TIPC[Math.min(14, q + 1)][0]) / 3, s1 = (q) => (TIPC[Math.max(0, q - 1)][1] + TIPC[q][1] + TIPC[Math.min(14, q + 1)][1]) / 3; return [lerp(s0(i), s0(i + 1), v), lerp(s1(i), s1(i + 1), v)]; };
+shot("0b", 0, () => T0B, (u, x) => { const r = run(() => F0P(x.t)), [cx, cy] = tipC(x.t), k = lerp(1.75, 1.85, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, cx, cy, 540, 1050); });
 // ---- beat 1 "Pull it back. Slowly." a generic floor shot: underBed + the creep hand (walking or stopped, fingers lifting), its cast
 // shadow and a contact shadow under each planted tip
 function creepAt(t, cam, H0, o = {}) {
@@ -162,11 +166,13 @@ const W1B = (u) => 1.5 * u;
 const MATC = { x: 0.42, y: 0.55, z: -0.02, f: 1500, h0: 760, pitch: 40 };
 shot("1b", 1, T1B, (u, x) => drift(() => creepAt(x.t, MATC, { X: 0.33, Z: 0.52, hd: 8, sc: 1.25 }, { gait: GAITW, walk: W1B(u) + 0.15, d: W1B(u) * strideM(GAITW, 1.25), sy: -1.6, skew: 0.5, props: [["dust", 0.7, 0.3, 0.03, 1], ["crayon", 0.22, 0.38]] }), 1.0, 1.06, 540, 900, u, x.dur));
 // ---- beat 2 "They call it La Mano Peluda. The hairy hand." 2a the fingers drum one tap per syllable (cell 5); 2b/2c it climbs his bed leg
-shot("2a", 2, T2A, (u, x) => { const r = run(() => SH.drum(x.t, { drum: drumPh(x.t) })), [x0, y0, x1, y1] = SH.INFO.hand, k = lerp(1.55, 1.65, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, (x0 + x1) / 2, y0 + (y1 - y0) * 0.6, 540, 1150); });   // close on the drumming fingertips
+// the drum close: its centre from the hand's box averaged over a drum cycle once (the per-frame box jumped when a finger lifted)
+const DRUMC = (() => { let ax = 0, ay = 0; for (let i = 0; i < 10; i++) { resetInfo(); SH.drum(5, { drum: i / 10 }); const [x0, y0, x1, y1] = SH.INFO.hand; ax += (x0 + x1) / 20; ay += (y0 + (y1 - y0) * 0.6) / 10; } return [ax, ay]; })();
+shot("2a", 2, T2A, (u, x) => { const r = run(() => SH.drum(x.t, { drum: drumPh(x.t) })), k = lerp(1.55, 1.65, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, DRUMC[0], DRUMC[1], 540, 1150); });   // close on the drumming fingertips
 shot("2b", 2, T2B, (u, x) => drift(() => SH.climb(x.t, { rise: 0.06 * ramp(u, 0, x.dur), cam: { ...SH.CLIMB.cam, h0: 1420 } }), 1.0, 1.05, 540, 1100, u, x.dur));   // the camera tilted up: the mattress edge at the top, clear for the caption
 shot("2c", 2, T2C, (u, x) => drift(() => SH.climb(x.t, { rise: 0.05 + 0.07 * ramp(u, 0, x.dur), cam: { ...SH.CLIMB.cam, y: 0.34, f: 1900, h0: 1560, pitch: 0 }, lift: 0.4 + 0.3 * ramp(u, 0.3, x.dur) }), 1.0, 1.05, 540, 800, u, x.dur));
 // ---- beat 3 "Valeria saw it first." her eyes over the hem slide toward Tomi's bed; the cat lump at her feet breathes (the plant)
-shot("3a", 3, () => B(3).at, (u, x) => drift(() => SH.valeriaAwake(x.t, { cam: { ...MN.ROOM.cam.foot, h0: 780 }, vh: { lookX: lerp(-0.3, 0.9, ramp(u, 0.6, 1.4)), lookY: 0.2, fear: lerp(0.2, 0.6, ramp(u, 0.8, 1.6)), blink: blinkAt(x.t, 3) } }), 1.0, 1.07, 540, 820, u, x.dur), CAP_TOP);
+shot("3a", 3, () => B(3).at, (u, x) => drift(() => SH.valeriaAwake(x.t, { cam: { ...MN.ROOM.cam.foot, h0: 780 }, vh: { lookX: lerp(-0.3, 0.9, ramp(u, 0.6, 1.4)), lookY: 0.2, fear: lerp(0.2, 0.6, ramp(u, 0.8, 1.6)), blink: blinkAt(x.t, 3) } }), 1.0, 1.16, 540, 1100, u, x.dur), CAP_TOP);   // a slow push toward her eyes and the lump
 // ---- beat 4 "It touched her brother's sock." 4a the index reaches and touches the sock on "touched"; 4b the toes twitch away
 shot("4a", 4, () => B(4).at, (u, x) => drift(() => SH.sockTouch(x.t, { reach: ramp(x.t, B(4).at + 0.1, WD("L04", "touched") + 0.05), twitch: x.t > WD("L04", "touched") ? 0.5 + 0.5 * Math.sin(x.t * 9) : 0.2 }), 1.0, 1.06, 600, 500, u, x.dur));
 const SPRAWL = { x: 0.0, y: 1.25, z: 3.55, f: 1500, h0: 800, pitch: 28, yaw: 22 };
@@ -175,16 +181,17 @@ shot("4b", 4, () => WD("L04", "sock") - 0.05, (u, x) => { MN.mood({ candle: 0.8,
 //      5b its fingers feel along Tomi's leg over the blanket ("still looking"); 5c back to Valeria's face, eyes wide
 const HERO5 = { ...MN.UNDER.hero, h0: 1260 };   // the rise framed 260 px lower than the sheet: the fingertips clear the caption band
 shot("5a", 5, () => B(5).at, (u, x) => drift(() => SH.thief(x.t, { cam: HERO5, from: "creep", amt: ramp(u, 0.2, 1.6) }), 1.0, 1.06, 540, 1000, u, x.dur));
-shot("5a2", 5, () => WD("L05", "the") - 0.3, (u, x) => { const r = run(() => SH.thief(x.t, { cam: HERO5, bristle: 0.7 })), w = SH.INFO.wrist ?? { x: 540, y: 1300 }, k = lerp(1.32, 1.42, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, w.x, w.y - 80, 540, 1420); });   // the bandaged wrist low in frame, the fingertips under the caption band
+shot("5a2", 5, () => WD("L05", "the") - 0.3, (u, x) => { const r = run(() => SH.thief(x.t, { cam: HERO5, bristle: 0.55 + 0.35 * ramp(u, 0, x.dur), sway: Math.sin(x.t * 1.7) })), w = SH.INFO.wrist ?? { x: 540, y: 1300 }, k = lerp(1.3, 1.5, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, w.x, w.y - 80, 540, 1420); });   // the bandaged wrist low in frame, the fingertips under the caption band
 shot("5b", 5, () => WD("L05", "still") - 0.2, (u, x) => drift(() => SH.feelBack(x.t, { press: 0.5 + 0.5 * Math.sin(x.t * 3) }), 1.0, 1.05, 540, 900, u, x.dur, -20, 0));
 shot("5c", 5, () => WD("L05", "rest") - 0.25, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 0.6, hold: 0.4, lookX: 1, lookY: 0.4, blink: blinkAt(x.t, 5) } }), 1.0, 1.04, 540, 700, u, x.dur), CAP_TOP);
 // ---- beat 6 "Valeria knew the rule. Feet under the blanket. Always." 6a she pulls her feet up (the cat dives under, the lump moves with
 //      them); 6b she holds her breath. Calm before the storm: slow, quiet
-shot("6a", 6, () => B(6).at, (u, x) => drift(() => SH.tuck(x.t, { tuck: ramp(u, 0.3, 2.6), lump: lerp(0.0, 0.35, ramp(u, 0.6, 2.4)), catDX: 14 * ramp(u, 0.4, 2.4), catDY: 6 * ramp(u, 0.4, 2.4), cat: u < 2.5, vh: { blink: blinkAt(x.t, 6) } }), 1.0, 1.06, 540, 900, u, x.dur));
+shot("6a", 6, () => B(6).at, (u, x) => drift(() => SH.tuck(x.t, { tuck: ramp(u, 0.3, 2.6), lump: lerp(0.0, 0.35, ramp(u, 0.6, 2.4)), catDX: 14 * ramp(u, 0.4, 2.4), catDY: 6 * ramp(u, 0.4, 2.4), vh: { blink: blinkAt(x.t, 6) } }), 1.0, 1.06, 540, 900, u, x.dur));
 shot("6b", 6, () => WD("L06", "feet") - 0.1, (u, x) => drift(() => SH.holdBreath(x.t, { head: { fear: 0.4, hold: ramp(u, 0.3, 1.2), lookX: 0.7, blink: blinkAt(x.t, 7) } }), 1.0, 1.06, 540, 720, u, x.dur), CAP_TOP);
 // ---- beat 7 "Then the hand stopped. And turned. Toward her bed." 7a four nail tips in the dark slot, then ALL SOUND OUT; 7b it turns
 //      toward the camera (her) and lifts its index
-shot("7a", 7, () => B(7).at, (u, x) => drift(() => SH.ticTic(x.t, { nailUp, glint: 0.6 + 0.4 * ramp(u, 0, 0.6), lift: 0.55 + 0.25 * Math.sin(x.t * 3) * (1 - ramp(u, 0.5, 1.0)) }), 1.0, 1.08, 540, 1150, u, x.dur));
+// 7a: close on the four nails in the dark slot (B6: at 1x they were small tags), pushing in while they tap
+shot("7a", 7, () => B(7).at, (u, x) => { const r = run(() => SH.ticTic(x.t, { nailUp, glint: 0.6 + 0.4 * ramp(u, 0, 0.6), lift: 0.55 + 0.25 * Math.sin(x.t * 3) * (1 - ramp(u, 0.5, 1.0)) })), k = lerp(1.7, 1.9, ease(clamp(u / x.dur))); return cam2f(r.svg, r.faces, k, 365, 1250, 540, 1250); });
 shot("7b", 7, () => WD("L07", "turned") - 0.3, (u, x) => drift(() => SH.sense(x.t, { hd: lerp(-60, -112, ramp(u, 0.1, 0.9)), walk: 1.6 * ramp(u, 0.05, 0.95), lf: ramp(u, 0.5, 1.3) }), 1.0, 1.1, 560, 900, u, x.dur));
 // ---- beat 8 "Her brother started to kick in his sleep." Tomi kicks, the foot swings out further over the edge; the hand on the floor below
 const W8A = (u) => 0.8 * u;
@@ -205,7 +212,7 @@ shot("10a", 10, () => B(10).at, (u, x) => drift(() => SH.flip(x.t, { reach: ramp
 shot("10b", 10, () => WD("L10", "kept") - 0.15, (u, x) => drift(() => SH.valeriaAwake(x.t, { vh: { lookX: 0.2, lookY: 0.9, fear: 0.7, blink: blinkAt(x.t, 10) } }), 1.12, 1.18, 330, 1280, u, x.dur, 60, 0));   // the lump big, her eyes kept whole at the top
 // ---- beat 11 "The hand felt the blanket... and slid back into the dark." 11a palm on the blanket over the foot, press, then retreat; 11b it
 //      slides back under his bed into the dark, the fringe swings
-shot("11a", 11, () => B(11).at, (u, x) => drift(() => SH.feelBack(x.t, { press: 0.5 + 0.5 * Math.sin(x.t * 2.2), retreat: ramp(x.t, WD("L11", "and") - 0.1, WD("L11", "slid") + 0.4) }), 1.0, 1.05, 540, 900, u, x.dur));
+shot("11a", 11, () => B(11).at, (u, x) => drift(() => SH.feelBack(x.t, { press: 0.5 + 0.5 * Math.sin(x.t * 2.2), retreat: ramp(x.t, WD("L11", "and") - 0.1, WD("L11", "slid") + 0.4) }), 1.0, 1.12, 540, 900, u, x.dur));
 const BACKC = { x: 0.42, y: 0.6, z: 0.2, f: 1250, h0: 700, pitch: 45 };
 const W11B = (u) => -2.6 * u;
 function slideBack(t, u, dur) {
@@ -218,7 +225,7 @@ function slideBack(t, u, dur) {
 }
 shot("11b", 11, () => WD("L11", "slid") + 0.35, (u, x) => drift(() => slideBack(x.t, u, x.dur), 1.0, 1.05, 540, 900, u, x.dur));
 // ---- beat 12 "Safe." she lies back, the eyes close, exhale
-shot("12a", 12, () => B(12).at, (u, x) => drift(() => SH.relief(x.t, { head: { blink: lerp(0, 0.9, ramp(u, 0.3, 1.0)), relief: ramp(u, 0, 0.8) } }), 1.0, 1.04, 540, 760, u, x.dur), CAP_TOP);
+shot("12a", 12, () => B(12).at, (u, x) => drift(() => SH.relief(x.t, { head: { blink: lerp(0, 0.9, ramp(u, 0.3, 1.0)), relief: ramp(u, 0, 0.8) } }), 1.0, 1.12, 540, 760, u, x.dur, 0, 40), CAP_TOP);
 // ---- beat 13 "Then the cat scratched at the door. From the hallway." the scratch first; 13a the hallway; 13b her eyes snap open
 shot("13a", 13, () => B(13).at, (u, x) => drift(() => SH.door(x.t), 1.0, 1.07, 640, 1250, u, x.dur));
 shot("13b", 13, () => WD("L13", "from") - 0.35, (u, x) => drift(() => SH.holdBreath(x.t, { head: { blink: 1 - ramp(u, 0.15, 0.3), fear: ramp(u, 0.2, 0.5), hold: 1, lookX: 0.2, lookY: 1 } }), 1.08, 1.14, 540, 700, u, x.dur), CAP_TOP);
