@@ -10,7 +10,10 @@
 //                           blink 0..1, look [x, y] -1..1 (the pupil tracks Eli), retreat 0..1 (snaps back into the dark),
 //                           hiss 0..1 (the sliver of mouth opens), tilt deg, glow 0..1, fade { x0, x1 } (screen x: hidden -> shown) }
 //                           -> { svg, glow (draw late), eye }
-//         hbArm(st, t)      forearm + hand in ONE group (3 long lobes + a thumb). st { root, wrist {x, y}, k, curl 0..1 | [3],
+//         hbHold(st, t)     the hand round a post FROM BEHIND: st { root, at {x, y}, w px, k, side, ext 0..1 | [3], thumb, elbow,
+//                           retreat } -> { back (draw before the cover), front (draw after it) }
+//         hbArm(st, t)      bent arm (root -> elbow -> wrist) + hand (3 long lobes + a thumb). st { root, wrist {x, y}, k, curl 0..1 | [3],
+//                           elbow {x, y} | bendArm (signed sag, 0.22), hand 0 (arm only), hideX (hand hidden past this screen x), fade,
 //                           bend 1|-1 (which way the fingers hook), wrapAt px (fingers go round a cover's far edge there),
 //                           flipY, retreat 0..1, shadow 0..1 } -> { svg, tip }
 //         hbFingers(st, t)  fingers only, coming over an edge (draw AFTER the cover). st { x, y, rot deg, k, ext 0..1 | [3], droop }
@@ -69,7 +72,7 @@ export const C = {
   skin: "#f4ceb2", skinS: "#dba98c", hair: "#70401f", hairS: "#4f2a17", hairHi: "#9a6234",
   rust: "#c5582d", rustS: "#9c3f22", rustHi: "#dd7a45", cream: "#f0e2c4", pj: "#6f88bd", pjS: "#566ea3", pjHi: "#b9c9ea", sock: "#ece0c6", sockS: "#c9b998", sockR: "#b8433a",
   gSkin: "#e2b192", gSkinS: "#c28e72", gHair: "#f1f2f7", gHairS: "#c3c9dc", flan: "#b8342f", flanS: "#8f2630", flanD: "#2b2a4e", susp: "#5b4632", trou: "#55607e", trouS: "#414a66", boot: "#6b4a34",
-  hb: "#b3bcc8", hbS: "#8791a8", hbHi: "#dfe5ec", hbLine: "#6b748e", hbHair: "#2a2e58", hbHairHi: "#4d5590", hbEye: "#f0f4ee", hbIris: "#c9dcc6", hbRing: "#6f8f8c",
+  hb: "#a89a86", hbS: "#7b6d5e", hbHi: "#d6cab2", hbLine: "#4a3d33", hbHair: "#3f2c22", hbHairHi: "#7a5a40", hbMoss: "#6f8a4e", hbMossHi: "#8fa862", hbLichen: "#c9d1ad", hbEye: "#f0f4ee", hbIris: "#c9dcc6", hbRing: "#6f8f8c",
   jugC: "#e8dbb8", jugCS: "#c9b88e", jugB: "#7a4a2a", jugBS: "#5c3520", jugBHi: "#a2683a", cork: "#c9a06a", cobalt: "#3b5a9c",
   stone: "#8d8a96", stoneS: "#6c6a7c", stoneHi: "#aeaab4",
 };
@@ -193,7 +196,7 @@ export function toggle(x, y, k, on = 1, sq = 1) { return `<g transform="translat
 export const cork = (x, y, k, rot = 0) => `<g transform="translate(${n(x)},${n(y)}) rotate(${f(rot)}) scale(${f(k)})"><path d="M-2,0 L-2.6,-4 Q0,-4.8 2.6,-4 L2,0 Q0,0.6 -2,0 Z" fill="${C.cork}" ${SK}/><path d="M-1.4,-1 h1 M0.6,-2.6 h1.2" stroke="#9a7444" stroke-width="0.35"/></g>`;
 // the brown-and-cream stoneware whiskey jug (30 cm). cork 0 = in the neck, 1 = out (draw cork() in the hand)
 export function jug(st = {}) {
-  const { x = 540, y = 960, k = 8, rot = 0, marks = 1 } = st, ck = st.cork ?? 0;
+  const { x = 540, y = 960, k = 8, rot = 0, marks = 0 } = st, ck = st.cork ?? 0;
   const body = `M-9.6,0 Q-10.6,-0.6 -10.6,-3 L-10.6,-17 Q-10.6,-25 -3.3,-28.6 L-3.1,-32.6 Q-3.1,-33.8 -2,-33.8 L2,-33.8 Q3.1,-33.8 3.1,-32.6 L3.3,-28.6 Q10.6,-25 10.6,-17 L10.6,-3 Q10.6,-0.6 9.6,0 Z`;
   let s = `<g transform="translate(${n(x)},${n(y)}) rotate(${f(rot)}) scale(${f(k)})">`;
   s += `<path d="M2.8,-32 Q11,-33.5 9.6,-24.5" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M2.8,-32 Q11,-33.5 9.6,-24.5" stroke="${C.jugB}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
@@ -258,7 +261,7 @@ function eliHeadFront(o, t) {
   const fx = o.fx || 0, fear = o.fear || 0, open = (o.open ?? 1) * (1 + 0.25 * fear) * (1 - (o.blink || 0)), lift = o.hairLift || 0, sw = Math.sin(t * 1.6) * 0.3 + lift * Math.sin(t * 11) * 0.5;
   const ex = fx * 3.4, look = o.look ?? fx * 0.5, ly = o.lookY || 0, by = -5.4 - fear * 1.3, talk = o.talk || 0, smile = o.smile || 0, hx = fx * 1.6;
   let s = `<path d="M-14.4,2 C-17.4,-14 -9,-20.4 0,-20.4 C9,-20.4 17.4,-14 14.4,2 C13.4,7.6 10,9.8 7.5,9.8 L-7.5,9.8 C-10,9.8 -13.4,7.6 -14.4,2 Z" fill="${C.hair}" ${SK}/>`;
-  s += `<path d="M${f(1 + hx)},-19.6 Q${f(3 + sw * 1.5 + lift * 1.5)},${f(-24.6 - lift * 2.5)} ${f(8 + sw * 2.5)},${f(-22.8 - lift)} Q5.6,-21.8 ${f(6 + hx)},-18.8 Z" fill="${C.hair}" ${SK}/>`;
+  s += `<path d="M${f(1 + hx)},-19.6 Q${f(2.4 + sw + lift)},${f(-22.3 - lift * 1.6)} ${f(5.4 + sw * 1.5)},${f(-21.3 - lift)} Q4.8,-20.5 ${f(5.2 + hx)},-19 Z" fill="${C.hair}" ${SK}/>`;
   for (const d of [-1, 1]) s += `<ellipse cx="${f(d * 12.5 - fx * 1.5)}" cy="1.9" rx="${f(2.5 - d * fx * 0.9)}" ry="3.5" fill="${C.skin}" ${SK}/><path d="M${f(d * 12.7 - fx * 1.5)},0.4 q${d * 1.1},1.6 0,3" stroke="${C.skinS}" stroke-width="0.5" fill="none"/>`;
   s += `<path d="${headPath(fx * 1.1, 0, 12.3, 12.4, fx, 1.02)}" fill="${C.skin}" ${SK}/>`;
   for (const d of [-1, 1]) s += `<ellipse cx="${f(ex + d * 7.3)}" cy="4.6" rx="2.5" ry="1.6" fill="#f08f7a" opacity="0.36"/>` + [[-1, 3.2], [0.4, 2.6], [1.6, 3.5]].map(([a, b]) => `<circle cx="${f(ex + d * (6.4 + a))}" cy="${b}" r="0.3" fill="#c98a6a" opacity="0.6"/>`).join("");
@@ -281,7 +284,7 @@ function eliHeadBack(o, t) {
   for (const d of [-1, 1]) s += `<ellipse cx="${d * 12.6}" cy="1.9" rx="2.4" ry="3.5" fill="${C.skin}" ${SK}/>`;
   const tips = [[10.2, 10.4], [7.6, 8.2], [5.4, 11.8], [3, 8.6], [0.8, 12.4], [-1.6, 8.6], [-4, 12], [-6.2, 8.4], [-8.6, 11]].map(([a, b], i) => `L${f(a + (i % 2 ? 0 : lw * (2.2 + i * 0.25)))},${f(b - (i % 2 ? lw * 0.8 : lw * 4.6))}`).join(" ");
   s += `<path d="M-14.3,0 C-16.9,-15 -8,-20.4 0,-20.4 C8,-20.4 16.9,-15 14.3,0 C14,5.4 12.6,8.4 11,9.6 ${tips} C-12.4,8.6 -14,5.4 -14.3,0 Z" fill="${C.hair}" ${SK}/>`;
-  s += `<path d="M1,-19.6 Q${f(3 + sw * 1.5 + lift * 1.5)},${f(-24.6 - lift * 2.5)} ${f(8 + sw * 2.5)},${f(-22.8 - lift)} Q5.6,-21.8 6,-18.8 Z" fill="${C.hair}" ${SK}/>`;
+  s += `<path d="M1,-19.6 Q${f(2.4 + sw)},-22.2 ${f(5.2 + sw * 1.5)},-21.2 Q4.7,-20.5 5,-19.2 Z" fill="${C.hair}" ${SK}/>`;
   s += `<path d="M2.4,-9.6 q1.6,-1.6 3,0 q0.4,2.4 -2,2.6 q-3.2,-0.4 -3,-3.6" stroke="${C.hairS}" stroke-width="0.5" fill="none" stroke-linecap="round"/>`;
   for (const [a, b, c, d] of [[-2, -6, -9, 4], [4, -4, 9.6, 5], [0.6, -3, 1, 7.6], [-5, -11, -12.6, -6], [7, -10, 13, -5], [-3, -1, -5.6, 7], [5, 0, 6, 7.4]]) s += `<path d="M${a},${b} Q${f((a + c) / 2 + 1.2)},${f((b + d) / 2)} ${c},${d}" stroke="${C.hairS}" stroke-width="0.45" fill="none" stroke-linecap="round" opacity="0.7"/>`;
   s += `<path d="M-9,-13 Q-4,-17.6 3,-17" stroke="${C.hairHi}" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.7"/>`;
@@ -297,7 +300,7 @@ function eliHeadSide(o, t) {
   if (talk > 0.1 || fear > 0.5) s += `<ellipse cx="10.9" cy="7.7" rx="1.15" ry="${f(0.7 + Math.max(talk * 1.6, fear * 0.7))}" fill="#7a3038"/>`;
   else s += `<path d="M9.4,7.4 Q10.8,${f(7.7 + smile * 1.2)} 11.9,7.2" stroke="#9a4a40" stroke-width="0.7" fill="none" stroke-linecap="round"/>`;
   s += `<path d="M-13.6,6.4 C-17.8,-9 -11,-20.4 0.5,-20.4 C8,-20.4 13.2,-15.4 13,-8.4 L10.2,-5 L9.4,-9.2 L6.4,-4.6 L4.6,-9.4 L1.6,-5.6 C-1,-7 -4.6,-4 -4.8,0.6 L-5.8,5 L${f(-7.4 - lw * 2.4)},${f(8.6 - lw * 3)} L-8.4,5.6 L${f(-10.6 - lw * 3)},${f(9.8 - lw * 4.2)} L-11.2,6 Z" fill="${C.hair}" ${SK}/>`;
-  s += `<path d="M1,-19.6 Q${f(2 + sw * 1.5 - lift * 1.5)},${f(-24.8 - lift * 2.5)} ${f(-3.6 + sw * 2.5)},${f(-23.2 - lift)} Q-1,-21.9 -4,-19.2 Z" fill="${C.hair}" ${SK}/><path d="M-9,-10 Q-4,-16.6 4,-16.4" stroke="${C.hairHi}" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+  s += `<path d="M1,-19.6 Q${f(0.2 + sw - lift)},${f(-22.4 - lift * 1.6)} ${f(-3 + sw * 1.5)},${f(-21.4 - lift)} Q-2.4,-20.6 -2.8,-19.2 Z" fill="${C.hair}" ${SK}/><path d="M-9,-10 Q-4,-16.6 4,-16.4" stroke="${C.hairHi}" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.7"/>`;
   s += `<ellipse cx="-1.6" cy="1.7" rx="2.3" ry="3.4" fill="${C.skin}" ${SK}/><path d="M-1.2,0.2 q-1.4,1.5 -0.2,3" stroke="${C.skinS}" stroke-width="0.5" fill="none"/>`;
   return s;
 }
@@ -409,69 +412,100 @@ export function grandpa(st = {}, t = 0) {
 }
 
 // ================================================================ THE HIDEBEHIND: only ever pieces, peeking from behind something
-// the face: a narrow pale grey-bark sliver with ONE large pale eye and shaggy dark hair. Draw it BEHIND its cover.
+// the face: draw it BEHIND its cover.
+// ragged fur: a jagged outline of tufts that point away from c and droop a little
+const furPath = (pts, c, l0, l1, seed, sway = 0, droop = 0.45, close = " Z") => { let d = `M${pp(pts[0])}`;
+  for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], o = [m[0] - c[0], m[1] - c[1]], ol = Math.hypot(o[0], o[1]) || 1, L = l0 + l1 * hash(seed + i * 2.7), tip = [m[0] + o[0] / ol * L + sway * (0.4 + hash(seed + i)) * L / 5, m[1] + o[1] / ol * L + L * droop];
+    d += ` Q${f(a[0] + o[0] / ol * L * 0.5)},${f(a[1] + o[1] / ol * L * 0.5 + L * 0.12)} ${pp(tip)} L${pp(b)}`; }
+  return d + close; };
+const HB_MANE = [[-8.6, 15], [-9.8, 9], [-10.4, 3], [-10.6, -3], [-10.4, -9], [-9.4, -14.5], [-7, -18.8], [-3.4, -21.6], [0.6, -22.6], [4.6, -21.6], [8, -18.6], [10, -14], [10.8, -8.5], [10.8, -2.5], [10.2, 3.5], [9.2, 9.5], [8, 15]];
+const HB_RUFF = [[-5, 16], [-8.5, 22], [-11, 28], [-12.6, 34], [-13.4, 40], [-8, 42.5], [-2.6, 43.4], [2.8, 43.4], [8, 42.5], [13, 40], [12, 34], [10.4, 28], [8, 22], [5, 16]];
+const HB_FRINGE = [[-9.6, -11.6], [-7.4, -13.4], [-4.6, -13], [-1.6, -14.2], [1.4, -13.2], [4.4, -14], [7.2, -13], [9.8, -11.8]];
+// a thing of the pine woods: a narrow long face of grey-brown bark (grooves, a little moss and lichen), ragged dark-brown fur, short to
+// mid; ONE big pale eye (a second one only hinted in the shadowed half). body 1 = the shaggy ruff of its shoulders below the face
 export function hbFace(st = {}, t = 0) {
-  const { x = 540, y = 960, k = 8, side = 1, blink = 0, hiss = 0, fade = null, hairLen: hl = 1 } = st, retreat = clamp(st.retreat || 0), lk = st.look || [0, 0], pk = clamp(st.peek ?? 1) * (1 - retreat), tilt = (st.tilt ?? 9) * pk, gl = (st.glow ?? 1) * (1 - retreat);
-  const dx = lerp(-12.5, 5.6, ease(pk)) - retreat * 10, sway = Math.sin(t * 1.1) * 0.6, id = `hbf${UID++}`, ex = 3.1, ey = -2.2;
-  let hair = `<ellipse cx="0.5" cy="-17" rx="11" ry="7.6" fill="${C.hbHair}"/>`, hairF = "";
-  for (let i = 0; i < 12; i++) {
-    const u = i / 11, x0 = lerp(-9.5, 11, u), L = (26 + 30 * hash(i * 2.7 + 1) + u * 10) * hl, x1 = x0 + (u - 0.3) * 5 + sway * (0.5 + hash(i)), wd = 2.2 + 1.6 * hash(i * 5.1);
-    const d = `M${f(x0)},-19 C${f(x0 + (u - 0.4) * 4)},-4 ${f(x1 + sway)},${f(L * 0.5)} ${f(x1 + sway * 2)},${f(L)}`;
-    hair += strokeP(d, wd, C.hbHair) + (i % 3 === 1 ? strokeP(d, 0.45, C.hbHairHi, 'opacity="0.8"') : "");
-  }
-  for (const [x0, L, wd] of [[8.4, 30, 1.6], [10, 42, 2.2], [6.6, 9, 1.3]].map((q) => [q[0], q[1] * hl, q[2]])) { const d = `M${x0},-19 C${f(x0 + 2.4)},-8 ${f(x0 + 1 + sway)},${f(L * 0.5)} ${f(x0 + 0.4 + sway * 1.6)},${L}`; hairF += strokeP(d, wd, C.hbHair) + strokeP(d, 0.4, C.hbHairHi, 'opacity="0.7"'); }
-  const faceD = `M-8.5,-12 C-8.5,-20 8.5,-20 8.5,-12 C8.8,-2 7.8,8 5.6,14 C4,18.6 1.8,21 0,21 C-1.8,21 -4,18.6 -5.6,14 C-7.8,8 -8.8,-2 -8.5,-12 Z`;
+  const { x = 540, y = 960, k = 8, side = 1, blink = 0, hiss = 0, fade = null, hairLen: hl = 1, body = 1 } = st, retreat = clamp(st.retreat || 0), lk = st.look || [0, 0], pk = clamp(st.peek ?? 1) * (1 - retreat), tilt = (st.tilt ?? 9) * pk, gl = (st.glow ?? 1) * (1 - retreat);
+  const dx = lerp(-12.5, 5.6, ease(pk)) - retreat * 10, sway = Math.sin(t * 1.1) * 0.5, id = `hbf${UID++}`, ex = 3.1, ey = -2.2, FS = `fill="${C.hbHair}" stroke="${INK}" stroke-width="0.3" stroke-linejoin="round"`;
+  const hi = (L) => L.map(([a, b, c, d]) => strokeP(`M${a},${b} Q${f((a + c) / 2 + 0.8)},${f((b + d) / 2)} ${c},${d}`, 0.45, C.hbHairHi, 'opacity="0.75"')).join("");
+  let hair = `<path d="M-2.8,21 L-4.2,33 L4,33 L2.8,21 Z" fill="${C.hbS}" ${SK}/>`;
+  if (body) hair += `<path d="${furPath(HB_RUFF, [0, 26], 2 * hl, 3.4 * hl, 31, sway)}" ${FS}/>` + hi([[-7, 27, -8.4, 33], [-1, 30, -1.6, 38], [5, 27, 6.4, 34], [9, 33, 10, 38]]);
+  hair += `<path d="${furPath(HB_MANE, [0, -7], 2.4 * hl, 3.8 * hl, 1, sway)}" ${FS}/>` + hi([[-9.6, -6, -11.4, 1], [9.8, -9, 12, -3], [9.6, 2, 11, 9], [-9, 6, -10.4, 12]]);
+  const hairF = `<path d="${furPath(HB_FRINGE, [0, -40], 1.4 * hl, 2.6 * hl, 17, sway, 0.2, " L9.4,-18.4 Q0,-24.4 -9.4,-18.4 Z")}" fill="${C.hbHair}"/>` + hi([[-6, -19, -7.2, -13.8], [-1.6, -21, -2.2, -15], [3.4, -20.6, 3.6, -14.8], [7.4, -17.6, 8.2, -13.2]]);
+  const faceD = `M-7.6,-12 C-7.8,-19.6 7.8,-19.6 7.6,-12 C8.3,-3 7.3,7 5.2,15 C3.9,20.6 1.9,24 0,24 C-1.9,24 -3.9,20.6 -5.2,15 C-7.2,7 -8,-3 -7.6,-12 Z`;
   const eyeD = `M-1.1,${f(ey + 0.9)} Q${f(ex - 0.4)},${f(ey - 5.6)} 7.4,${f(ey - 0.9)} Q${f(ex + 0.6)},${f(ey + 4.6)} -1.1,${f(ey + 0.9)} Z`;
   const ix = ex + clamp((lk[0] + 1) / 2) * 3 - 1.5, iy = ey - 0.3 + (clamp((lk[1] + 1) / 2) * 2 - 1), lidY = lerp(ey - 5.7, ey + 3.8, clamp(blink));
-  let face = `<path d="M-2.6,19 L-4.4,36 L4,36 L2.6,19 Z" fill="${C.hbS}" ${SK}/><path d="${faceD}" fill="${C.hb}" ${SK}/><clipPath id="${id}f"><path d="${faceD}"/></clipPath><g clip-path="url(#${id}f)"><rect x="-9" y="-21" width="6.6" height="44" fill="${C.hbS}" opacity="0.75"/><rect x="-2.4" y="-21" width="2.6" height="44" fill="${C.hbS}" opacity="0.35"/><path d="M-9,13 Q0,19 9,12 V23 H-9 Z" fill="${C.hbS}" opacity="0.4"/>`;
-  for (const [a, b, c, d] of [[-5.4, -16, -6, -6], [-3, -17.4, -3.4, -9.6], [1, -17.6, 0.6, -10], [5.4, -16.6, 6, -9.6], [-5.6, 2, -4.6, 12], [-2.6, 9.6, -2, 17], [5.6, 4.6, 4.4, 12.6], [2.6, 15.6, 1.6, 20]]) face += `<path d="M${a},${b} Q${f((a + c) / 2 + 0.7)},${f((b + d) / 2)} ${c},${d}" stroke="${C.hbLine}" stroke-width="0.32" fill="none" stroke-linecap="round" opacity="0.7"/>`;
-  face += `</g><path d="M8.5,-12 C8.8,-2 7.8,8 5.6,14" stroke="${C.hbHi}" stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.9"/>`;
-  face += `<ellipse cx="${ex}" cy="${ey}" rx="5.9" ry="5.3" fill="#5a628c" opacity="0.5"/><clipPath id="${id}"><path d="${eyeD}"/></clipPath><path d="${eyeD}" fill="${C.hbEye}"/><g clip-path="url(#${id})"><circle cx="${f(ix)}" cy="${f(iy)}" r="2.9" fill="${C.hbIris}" stroke="${C.hbRing}" stroke-width="0.55"/><circle cx="${f(ix)}" cy="${f(iy)}" r="1.75" fill="#e6f0de"/><ellipse cx="${f(ix)}" cy="${f(iy)}" rx="0.9" ry="1.5" fill="#1d1b3a"/><circle cx="${f(ix + 1)}" cy="${f(iy - 1.15)}" r="0.72" fill="#fff"/><circle cx="${f(ix - 0.95)}" cy="${f(iy + 1)}" r="0.3" fill="#fff" opacity="0.85"/><path d="M-1.1,${f(ey + 0.9)} Q${f(ex + 0.6)},${f(ey + 4.6)} 7.4,${f(ey - 0.9)}" stroke="#dfeaff" stroke-width="0.6" fill="none" opacity="0.85"/><rect x="-3" y="${f(ey - 9)}" width="13" height="${f(lidY - ey + 9)}" fill="${C.hbS}"/><path d="M-3,${f(lidY)} h13" stroke="${INK}" stroke-width="0.35"/></g>`;
-  face += `<path d="M-1.1,${f(ey + 0.9)} Q${f(ex - 0.4)},${f(ey - 5.6)} 7.4,${f(ey - 0.9)}" stroke="${C.hbHair}" stroke-width="0.75" fill="none" stroke-linecap="round"/><path d="M-1.1,${f(ey + 0.9)} Q${f(ex + 0.6)},${f(ey + 4.6)} 7.4,${f(ey - 0.9)}" stroke="${INK}" stroke-width="0.3" fill="none"/><path d="M-0.6,${f(ey - 3.4)} Q${f(ex)},${f(ey - 7.6)} 7,${f(ey - 3.6)}" stroke="${C.hbLine}" stroke-width="0.35" fill="none" stroke-linecap="round"/>`;
-  face += `<path d="M0.2,1.6 Q-0.9,5.8 0,8.8 Q0.8,9.5 1.7,8.8" stroke="${C.hbLine}" stroke-width="0.4" fill="none" stroke-linecap="round"/>`;
-  face += hiss > 0.05 ? `<path d="M-2.4,13.9 Q0.6,${f(13.1 - hiss * 0.6)} 3.8,13.5 Q0.8,${f(14.3 + hiss * 3.6)} -2.4,13.9 Z" fill="#34294e" ${SK}/>` : `<path d="M-2.2,13.9 Q0.6,13.3 3.6,13.6" stroke="#55577a" stroke-width="0.45" fill="none" stroke-linecap="round"/>`;
+  let face = `<path d="${faceD}" fill="${C.hb}" ${SK}/><clipPath id="${id}f"><path d="${faceD}"/></clipPath><g clip-path="url(#${id}f)"><rect x="-9" y="-21" width="6.4" height="46" fill="${C.hbS}" opacity="0.75"/><rect x="-2.6" y="-21" width="2.6" height="46" fill="${C.hbS}" opacity="0.35"/><path d="M-9,15 Q0,21 9,14 V26 H-9 Z" fill="${C.hbS}" opacity="0.4"/>`;
+  for (let i = 0; i < 7; i++) { const gx = -6.6 + i * 2.15 + jit(i * 3.1, 0.5); let yy = -19 + 3 * hash(i * 1.3), q = 0;
+    while (yy < 22 && q++ < 8) { const y1 = Math.min(23.5, yy + 4 + 7 * hash(i * 5.1 + q)); face += `<path d="M${f(gx)},${f(yy)} Q${f(gx + jit(i + q * 1.9, 0.8))},${f((yy + y1) / 2)} ${f(gx + jit(i * 2 + q, 0.4))},${f(y1)}" stroke="${C.hbLine}" stroke-width="${f(0.28 + 0.24 * hash(i + q * 3))}" fill="none" stroke-linecap="round" opacity="0.75"/>`; yy = y1 + 1 + 2 * hash(i * 7 + q); } }
+  face += `<path d="M-5.2,-8.6 l1.7,0.5 M3.8,9.6 l1.5,-0.4 M-3.8,14.2 l1.5,0.4 M1.4,18 l1.2,-0.3" stroke="${C.hbLine}" stroke-width="0.3" stroke-linecap="round" opacity="0.7"/>`;
+  const moss = (mx, my, sd, m = 5) => Array.from({ length: m }, (_, i) => `<circle cx="${f(mx + jit(sd + i * 1.7, 1.5))}" cy="${f(my + jit(sd + i * 2.9, 1))}" r="${f(0.5 + 0.6 * hash(sd + i))}" fill="${i % 2 ? C.hbMoss : C.hbMossHi}" opacity="0.9"/>`).join("") + `<circle cx="${f(mx + 1.2)}" cy="${f(my - 0.6)}" r="0.32" fill="${C.hbLichen}"/><circle cx="${f(mx - 0.9)}" cy="${f(my + 0.7)}" r="0.26" fill="${C.hbLichen}"/>`;
+  face += moss(-4.8, -8.6, 3) + moss(4.6, 10.6, 9) + moss(-3, 18, 15, 3);
+  face += `<ellipse cx="-4.5" cy="${f(ey + 0.5)}" rx="2.2" ry="1.25" fill="#2e2623" opacity="0.75"/><ellipse cx="-4.2" cy="${f(ey + 0.5)}" rx="1" ry="${f(0.6 * (1 - clamp(blink)))}" fill="#d5dfc8" opacity="0.5"/>`;
+  face += `</g><path d="M7.6,-12 C8.3,-3 7.3,7 5.2,15" stroke="${C.hbHi}" stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.9"/>`;
+  face += `<ellipse cx="${ex}" cy="${ey}" rx="5.7" ry="5.2" fill="#3a302c" opacity="0.5"/><clipPath id="${id}"><path d="${eyeD}"/></clipPath><path d="${eyeD}" fill="${C.hbEye}"/><g clip-path="url(#${id})"><circle cx="${f(ix)}" cy="${f(iy)}" r="2.9" fill="${C.hbIris}" stroke="${C.hbRing}" stroke-width="0.55"/><circle cx="${f(ix)}" cy="${f(iy)}" r="1.75" fill="#e6f0de"/><ellipse cx="${f(ix)}" cy="${f(iy)}" rx="0.9" ry="1.5" fill="#1d1b3a"/><circle cx="${f(ix + 1)}" cy="${f(iy - 1.15)}" r="0.72" fill="#fff"/><circle cx="${f(ix - 0.95)}" cy="${f(iy + 1)}" r="0.3" fill="#fff" opacity="0.85"/><path d="M-1.1,${f(ey + 0.9)} Q${f(ex + 0.6)},${f(ey + 4.6)} 7.4,${f(ey - 0.9)}" stroke="#dfeaff" stroke-width="0.6" fill="none" opacity="0.85"/><rect x="-3" y="${f(ey - 9)}" width="13" height="${f(lidY - ey + 9)}" fill="${C.hbS}"/><path d="M-3,${f(lidY)} h13" stroke="${INK}" stroke-width="0.35"/></g>`;
+  face += `<path d="M-1.1,${f(ey + 0.9)} Q${f(ex - 0.4)},${f(ey - 5.6)} 7.4,${f(ey - 0.9)}" stroke="${C.hbHair}" stroke-width="0.75" fill="none" stroke-linecap="round"/><path d="M-1.1,${f(ey + 0.9)} Q${f(ex + 0.6)},${f(ey + 4.6)} 7.4,${f(ey - 0.9)}" stroke="${INK}" stroke-width="0.3" fill="none"/>`;
+  face += `<path d="M0.3,2.4 Q-0.9,7.4 0,10.8 Q0.9,11.6 1.9,10.8" stroke="${C.hbLine}" stroke-width="0.45" fill="none" stroke-linecap="round"/>`;
+  face += hiss > 0.05 ? `<path d="M-2.4,16.1 Q0.6,${f(15.3 - hiss * 0.6)} 3.8,15.7 Q0.8,${f(16.5 + hiss * 3.6)} -2.4,16.1 Z" fill="#2a1d1c" ${SK}/>` : `<path d="M-2.2,16.1 Q0.6,15.5 3.6,15.8" stroke="${C.hbLine}" stroke-width="0.5" fill="none" stroke-linecap="round"/>`;
   const X = x + side * dx * k, tf = `translate(${f(X)},${f(y)}) scale(${f(side * k)},${f(k)}) rotate(${f(tilt)} 0 24)`, ep = add(rot2([ex, ey - 24], tilt), [0, 24]), eye = { x: X + side * k * ep[0], y: y + k * ep[1] };
   let svg = `<g transform="${tf}" opacity="${op((1 - retreat * 0.92) * clamp(pk * 6))}">${hair}${face}${hairF}</g>`;
-  if (fade) { const lo = Math.min(fade.x0, fade.x1), hi = Math.max(fade.x0, fade.x1), rev = fade.x0 > fade.x1; svg = `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f(lo)}" y1="0" x2="${f(hi)}" y2="0"><stop offset="0" stop-color="${rev ? "#fff" : "#000"}"/><stop offset="1" stop-color="${rev ? "#000" : "#fff"}"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}g)"/></mask></defs><g mask="url(#${id}m)">${svg}</g>`; }
+  if (fade) { const lo = Math.min(fade.x0, fade.x1), hi2 = Math.max(fade.x0, fade.x1), rev = fade.x0 > fade.x1; svg = `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f(lo)}" y1="0" x2="${f(hi2)}" y2="0"><stop offset="0" stop-color="${rev ? "#fff" : "#000"}"/><stop offset="1" stop-color="${rev ? "#000" : "#fff"}"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}g)"/></mask></defs><g mask="url(#${id}m)">${svg}</g>`; }
   return { svg, eye, glow: gl > 0.02 ? glow(eye.x, eye.y, 13 * k, "eye", gl * clamp((pk - 0.42) * 3.5) * (1 - clamp(blink)) * 0.55) : "" };
 }
 const HBL = [19, 21.5, 18], HBY = [-2.7, 0, 2.7];
 // the arm: a long thin forearm + a hand of 3 long lobes and a thumb, ONE silhouette (ink first, then skin)
 export function hbArm(st = {}, t = 0) {
-  const { root = { x: 0, y: 960 }, k = 8, bend = 1, wrapAt = null, flipY = 1, shadow = 0.3 } = st, retreat = clamp(st.retreat || 0), id = `hba${UID++}`;
-  const w0 = st.wrist || { x: 540, y: 960 }, wr = { x: lerp(w0.x, root.x, retreat * 0.85), y: lerp(w0.y, root.y, retreat * 0.85) }, dx = wr.x - root.x, dy = wr.y - root.y, Lf = Math.hypot(dx, dy) / k, ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  const wrapX = st.wrapX ?? null, wrapOn = wrapAt != null || wrapX != null, ar = rad(ang), toL = (px, py) => { const ax = (px - wr.x) / k, ay = (py - wr.y) / k; return [ax * Math.cos(ar) + ay * Math.sin(ar), (-ax * Math.sin(ar) + ay * Math.cos(ar)) * flipY]; };
+  const { root = { x: 0, y: 960 }, k = 8, bend = 1, wrapAt = null, flipY = 1, shadow = 0.3 } = st, retreat = clamp(st.retreat || 0), id = `hba${UID++}`, showHand = st.hand !== 0;
+  const w0 = st.wrist || { x: 540, y: 960 }, wr = { x: lerp(w0.x, root.x, retreat * 0.85), y: lerp(w0.y, root.y, retreat * 0.85) }, rx = wr.x - root.x, ry = wr.y - root.y, rd = Math.hypot(rx, ry) || 1, off = (Math.hypot(w0.x - root.x, w0.y - root.y) || 1) * (st.bendArm ?? 0.22);
+  const el = st.elbow ? { x: lerp(st.elbow.x, root.x, retreat * 0.6), y: lerp(st.elbow.y, root.y, retreat * 0.6) } : { x: (root.x + wr.x) / 2 - ry / rd * off, y: (root.y + wr.y) / 2 + rx / rd * off };
+  const dx = wr.x - el.x, dy = wr.y - el.y, Lf = Math.hypot(dx, dy) / k, ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  const wrapX = st.wrapX ?? null, wrapOn = wrapAt != null || wrapX != null, clipX = st.hideX ?? wrapX, ar = rad(ang), toL = (px, py) => { const ax = (px - wr.x) / k, ay = (py - wr.y) / k; return [ax * Math.cos(ar) + ay * Math.sin(ar), (-ax * Math.sin(ar) + ay * Math.cos(ar)) * flipY]; };
   const cs = Array.isArray(st.curl) ? st.curl : [st.curl ?? 0.3, st.curl ?? 0.3, st.curl ?? 0.3];
   const fing = HBY.map((fy, i) => { const L = HBL[i], c = clamp(cs[i]);
     if (wrapOn) return `M9,${fy} L${f(9 + L * (0.4 + 0.5 * c))},${f(fy + (i - 1) * 0.5)}`;
     const a1 = rad(bend * c * 38 + (i - 1) * 5 * (1 - c)), a2 = rad(bend * c * 112 + (i - 1) * 5 * (1 - c)), m = [9 + L * 0.58 * Math.cos(a1), fy + L * 0.58 * Math.sin(a1)], tp = [m[0] + L * 0.42 * Math.cos(a2), m[1] + L * 0.42 * Math.sin(a2)];
     return `M9,${fy} Q${pp(m)} ${pp(tp)}`; });
-  const c0 = clamp(cs[1]), thumb = `M3.4,${f(bend * 3)} Q${f(7.4)},${f(bend * 7.6)} ${f(11.6 - c0 * 1.6)},${f(bend * (8.4 + c0 * 1.6))}`, back = `M0,-2.3 L9,-4.2 Q10.6,0 9,4.2 L0,2.3 Z`, fore = `M${f(-Lf)},-3.5 L0,-2.3 L0,2.3 L${f(-Lf)},3.5 Z`;
-  const hand = (col, ex) => fing.map((d) => strokeP(d, 2.5 + ex, col)).join("") + strokeP(thumb, 2.5 + ex, col) + `<path d="${back}" fill="${col}" stroke="${col}" stroke-width="${f(ex + 0.6)}" stroke-linejoin="round"/>`;
-  const farX = wrapX != null ? (dx >= 0 ? wrapX - 4000 : wrapX + 4000) : 0;
-  const clipA = wrapX != null ? `<clipPath id="${id}"><polygon points="${[[farX, -4000], [wrapX, -4000], [wrapX, 6000], [farX, 6000]].map((q) => pp(toL(q[0], q[1]))).join(" ")}"/></clipPath>` : wrapAt != null ? `<clipPath id="${id}"><rect x="-4" y="-40" width="${f(wrapAt / k + 4)}" height="80"/></clipPath>` : "", cl = wrapOn ? `clip-path="url(#${id})"` : "";
-  let s = `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)}) scale(${f(k)},${f(k * flipY)})" opacity="${op(1 - retreat * retreat)}">${clipA}`;
-  if (shadow > 0) s += `<g ${cl} transform="translate(0.7,1.1)" opacity="${op(shadow)}">${hand(C.night, 0.4)}</g>`;
-  s += `<path d="${fore}" fill="${INK}" stroke="${INK}" stroke-width="0.55" stroke-linejoin="round"/><g ${cl}>${hand(INK, 0.55)}</g><path d="${fore}" fill="${C.hb}"/><path d="M${f(-Lf)},1 L0,0.6 L0,2.3 L${f(-Lf)},3.5 Z" fill="${C.hbS}" opacity="0.7"/><g ${cl}>${hand(C.hb, 0)}`;
-  s += fing.map((d, i) => `<g transform="translate(0,-0.55)">${strokeP(d, 0.5, C.hbHi, 'opacity="0.8"')}</g>`).join("") + `</g>`;
-  for (let i = 0; i < 5; i++) { const a = -Lf * (0.12 + 0.17 * i), yy = jit(i * 3.3, 1.6); s += `<path d="M${f(a)},${f(yy)} q${f(Lf * 0.05)},${f(jit(i, 0.6))} ${f(Lf * 0.1)},0" stroke="${C.hbLine}" stroke-width="0.32" fill="none" stroke-linecap="round" opacity="0.7"/>`; }
-  s += `<path d="M1.4,-0.8 q2.6,-0.6 5,0 M2,1.2 q2,0.4 4,-0.1" stroke="${C.hbLine}" stroke-width="0.3" fill="none" stroke-linecap="round" opacity="0.6"/>`;
-  if (wrapOn) s += HBY.map((fy) => { const xi = wrapX != null ? ((wrapX - wr.x) / k + fy * flipY * Math.sin(ar)) / (Math.cos(ar) || 1e-6) : wrapAt / k; return `<path d="M${f(xi - 0.25)},${f(fy - 1.2)} v2.4" stroke="${INK}" stroke-width="0.4" stroke-linecap="round" opacity="0.7"/>`; }).join("");
+  const c0 = clamp(cs[1]), thumb = `M3.4,${f(bend * 3)} Q${f(7.4)},${f(bend * 7.6)} ${f(11.6 - c0 * 1.6)},${f(bend * (8.4 + c0 * 1.6))}`, back = `M0,-2.3 L9,-4.2 Q10.6,0 9,4.2 L0,2.3 Z`, fore = `M${f(-Lf)},-3 L0,-2.3 L0,2.3 L${f(-Lf)},3 Z`;
+  const hand = (col, ex) => !showHand ? "" : fing.map((d) => strokeP(d, 2.5 + ex, col)).join("") + strokeP(thumb, 2.5 + ex, col) + `<path d="${back}" fill="${col}" stroke="${col}" stroke-width="${f(ex + 0.6)}" stroke-linejoin="round"/>`;
+  const farX = clipX != null ? (dx >= 0 ? clipX - 4000 : clipX + 4000) : 0;
+  const clipA = clipX != null ? `<clipPath id="${id}"><polygon points="${[[farX, -4000], [clipX, -4000], [clipX, 6000], [farX, 6000]].map((q) => pp(toL(q[0], q[1]))).join(" ")}"/></clipPath>` : wrapAt != null ? `<clipPath id="${id}"><rect x="-4" y="-40" width="${f(wrapAt / k + 4)}" height="80"/></clipPath>` : "", cl = clipA ? `clip-path="url(#${id})"` : "";
+  // the upper arm (screen space), a knobby elbow, then the forearm + hand in the hand's own frame
+  const ux = el.x - root.x, uy = el.y - root.y, ul = Math.hypot(ux, uy) || 1, px = -uy / ul, py = ux / ul, h0 = 3.3 * k, h1 = 2.9 * k, q4 = (a, b) => `M${f(root.x + px * h0 * a)},${f(root.y + py * h0 * a)} L${f(el.x + px * h1 * a)},${f(el.y + py * h1 * a)} L${f(el.x + px * h1 * b)},${f(el.y + py * h1 * b)} L${f(root.x + px * h0 * b)},${f(root.y + py * h0 * b)} Z`;
+  let s = `<g opacity="${op(1 - retreat * retreat)}"><circle cx="${f(el.x)}" cy="${f(el.y)}" r="${f(3.6 * k)}" fill="${INK}"/><path d="${q4(1, -1)}" fill="${C.hb}" stroke="${INK}" stroke-width="${f(0.55 * k)}" stroke-linejoin="round"/><path d="${q4(1, 0.3)}" fill="${C.hbS}" opacity="0.7"/>`;
+  for (let i = 0; i < 4; i++) { const u = 0.14 + 0.2 * i, o2 = jit(i * 4.3, 1.5) * k; s += `<path d="M${f(root.x + ux * u + px * o2)},${f(root.y + uy * u + py * o2)} l${f(ux * 0.1)},${f(uy * 0.1)}" stroke="${C.hbLine}" stroke-width="${f(0.32 * k)}" stroke-linecap="round" opacity="0.7"/>`; }
+  s += `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)}) scale(${f(k)},${f(k * flipY)})">${clipA}`;
+  if (shadow > 0 && showHand) s += `<g ${cl} transform="translate(0.7,1.1)" opacity="${op(shadow)}">${hand(C.night, 0.4)}</g>`;
+  s += `<path d="${fore}" fill="${INK}" stroke="${INK}" stroke-width="0.55" stroke-linejoin="round"/><g ${cl}>${hand(INK, 0.55)}</g><path d="${fore}" fill="${C.hb}"/><path d="M${f(-Lf)},0.9 L0,0.6 L0,2.3 L${f(-Lf)},3 Z" fill="${C.hbS}" opacity="0.7"/><g ${cl}>${hand(C.hb, 0)}`;
+  if (showHand) s += fing.map((d, i) => `<g transform="translate(0,-0.55)">${strokeP(d, 0.5, C.hbHi, 'opacity="0.8"')}</g>`).join("");
   s += `</g>`;
+  for (let i = 0; i < 5; i++) { const a = -Lf * (0.12 + 0.17 * i), yy = jit(i * 3.3, 1.5); s += `<path d="M${f(a)},${f(yy)} q${f(Lf * 0.05)},${f(jit(i, 0.6))} ${f(Lf * 0.1)},0" stroke="${C.hbLine}" stroke-width="0.32" fill="none" stroke-linecap="round" opacity="0.7"/>`; }
+  s += `<ellipse cx="${f(-Lf * 0.42)}" cy="-1.5" rx="1.5" ry="0.6" fill="${C.hbMoss}" opacity="0.85"/><circle cx="${f(-Lf * 0.42 + 1)}" cy="-1.3" r="0.3" fill="${C.hbLichen}"/>`;
+  if (showHand) s += `<path d="M1.4,-0.8 q2.6,-0.6 5,0 M2,1.2 q2,0.4 4,-0.1" stroke="${C.hbLine}" stroke-width="0.3" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+  if (wrapOn && showHand) s += HBY.map((fy) => { const xi = wrapX != null ? ((wrapX - wr.x) / k + fy * flipY * Math.sin(ar)) / (Math.cos(ar) || 1e-6) : wrapAt / k; return `<path d="M${f(xi - 0.25)},${f(fy - 1.2)} v2.4" stroke="${INK}" stroke-width="0.4" stroke-linecap="round" opacity="0.7"/>`; }).join("");
+  s += `</g><circle cx="${f(el.x)}" cy="${f(el.y)}" r="${f(3.25 * k)}" fill="${C.hb}"/><path d="M${f(el.x - 1.7 * k)},${f(el.y + 0.4 * k)} q${f(1.7 * k)},${f(-1.7 * k)} ${f(3.4 * k)},0 M${f(el.x - 0.9 * k)},${f(el.y + 1.3 * k)} q${f(0.9 * k)},${f(-0.8 * k)} ${f(1.8 * k)},0" stroke="${C.hbLine}" stroke-width="${f(0.34 * k)}" fill="none" stroke-linecap="round" opacity="0.7"/></g>`;
   if (st.fade) { const F = st.fade, lo = Math.min(F.x0, F.x1), hi = Math.max(F.x0, F.x1), rev = F.x0 > F.x1; s = `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f(lo)}" y1="0" x2="${f(hi)}" y2="0"><stop offset="0" stop-color="${rev ? "#fff" : "#000"}"/><stop offset="1" stop-color="${rev ? "#000" : "#fff"}"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}g)"/></mask></defs><g mask="url(#${id}m)">${s}</g>`; }
   const a = rad(ang), tl = 9 + HBL[1];
-  return { svg: s, wrist: wr, tip: { x: wr.x + Math.cos(a) * tl * k, y: wr.y + Math.sin(a) * tl * k } };
+  return { svg: s, wrist: wr, elbow: el, tip: { x: wr.x + Math.cos(a) * tl * k, y: wr.y + Math.sin(a) * tl * k } };
 }
 // the hand closed round a bar or post: at = a point on the cover's middle line, w = the cover's width there (px), ang = the way the arm
 // runs (deg, 0 = to the right), reach = forearm length (px). The fingers go round the far edge (curl 0..1 creeps them round).
 export function hbGrip(st = {}, t = 0) { const { at = { x: 540, y: 960 }, w = 80, ang = 0, reach = 500, k = 8 } = st, a = rad(ang), c = Math.cos(a), sn = Math.sin(a), bk = w / 2 + 9.5 * k; return hbArm({ ...st, root: { x: at.x - c * (bk + reach), y: at.y - sn * (bk + reach) }, wrist: { x: at.x - c * bk, y: at.y - sn * bk }, wrapAt: 9.5 * k + w }, t); }
 // fingers only, coming over an edge at (x, y): draw AFTER the cover (their roots stay behind it)
 export function hbFingers(st = {}, t = 0) {
-  const { x = 540, y = 960, k = 8, rot = 0, droop = 0.5, shadow = 0.3 } = st, id = `hbg${UID++}`, ex = Array.isArray(st.ext) ? st.ext : [st.ext ?? 1, st.ext ?? 1, st.ext ?? 1], retreat = clamp(st.retreat || 0);
-  const fing = HBY.map((fy, i) => { const L = [13, 15, 12][i] * clamp(ex[i]) * (1 - retreat); return `M-4,${f(fy * 1.1)} Q${f(L * 0.5)},${f(fy * 1.1 - 0.4)} ${f(L)},${f(fy * 1.1 + droop * (1 + i * 0.3))}`; });
+  const { x = 540, y = 960, k = 8, rot = 0, droop = 0.5, shadow = 0.3 } = st, id = `hbg${UID++}`, ex = Array.isArray(st.ext) ? st.ext : [st.ext ?? 1, st.ext ?? 1, st.ext ?? 1], retreat = clamp(st.retreat || 0), on = HBY.map((_, i) => clamp(ex[i]) * (1 - retreat) > 0.02);
+  const fing = HBY.map((fy, i) => { const L = [13, 15, 12][i] * clamp(ex[i]) * (1 - retreat); return `M-4,${f(fy * 1.1)} Q${f(L * 0.5)},${f(fy * 1.1 - 0.4)} ${f(L)},${f(fy * 1.1 + droop * (1 + i * 0.3))}`; }).filter((_, i) => on[i]);
+  if (!fing.length) return "";
   const lay = (col, e) => fing.map((d) => strokeP(d, 2.6 + e, col)).join("");
   return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(k)})" opacity="${op(1 - retreat * retreat)}"><clipPath id="${id}"><rect x="0" y="-30" width="60" height="60"/></clipPath><g clip-path="url(#${id})">` + (shadow > 0 ? `<g transform="translate(0.5,1.1)" opacity="${op(shadow)}">${lay(C.night, 0.4)}</g>` : "") + lay(INK, 0.55) + lay(C.hb, 0) +
-    fing.map((d) => `<g transform="translate(0,-0.6)">${strokeP(d, 0.5, C.hbHi, 'opacity="0.8"')}</g>`).join("") + `</g>` + HBY.map((fy) => `<path d="M0.2,${f(fy * 1.1 - 1.3)} v2.6" stroke="${INK}" stroke-width="0.45" stroke-linecap="round" opacity="0.7"/>`).join("") + `</g>`;
+    fing.map((d) => `<g transform="translate(0,-0.6)">${strokeP(d, 0.5, C.hbHi, 'opacity="0.8"')}</g>`).join("") + `</g>` + HBY.filter((_, i) => on[i]).map((fy) => `<path d="M0.2,${f(fy * 1.1 - 1.3)} v2.6" stroke="${INK}" stroke-width="0.45" stroke-linecap="round" opacity="0.7"/>`).join("") + `</g>`;
+}
+// the hand round a post or trunk FROM BEHIND it: the bent arm comes from root, passes behind the cover; the three long fingers come
+// round its far edge and the thumb round the near edge. at = the cover's middle at grip height, w = its width (px), side 1 = the arm
+// comes from the left. Draw .back BEFORE the cover and .front AFTER it. ext 0..1 | [3] creeps the fingers round; retreat pulls it all back.
+export function hbHold(st = {}, t = 0) {
+  const { at = { x: 540, y: 960 }, w = 100, k = 8, side = 1 } = st, root = st.root || { x: at.x - side * 420, y: at.y + 60 }, ret = clamp(st.retreat || 0), ex = Array.isArray(st.ext) ? st.ext : [st.ext ?? 0.7, st.ext ?? 0.7, st.ext ?? 0.7], pull = 1 - clamp(ret * 4);
+  const arm = hbArm({ root, wrist: { x: at.x - side * w * 0.1, y: at.y }, elbow: st.elbow, bendArm: st.bendArm ?? side * 0.24, k, curl: 0.9, bend: side, hideX: at.x - side * w / 2, retreat: ret, fade: st.fade, shadow: 0 }, t);
+  const front = hbFingers({ x: at.x + side * w / 2, y: at.y - 0.4 * k, rot: side > 0 ? 180 : 0, k, ext: ex.map((v) => v * pull), droop: side > 0 ? -0.5 : 0.5 }, t) + hbFingers({ x: at.x - side * w / 2, y: at.y + 5.4 * k, rot: side > 0 ? 0 : 180, k, ext: [0, (st.thumb ?? 0.4) * pull, 0], droop: 0 }, t);
+  return { back: arm.svg, front, svg: arm.svg + front, elbow: arm.elbow };
 }
 
 // ================================================================ SETS
@@ -537,11 +571,11 @@ export function stairDown(t = 0, o = {}) {
   const c1 = cm.P(-0.06, 1.6, dz + 0.06), c2 = cm.P(-0.42, 1.6, dz + 0.06);
   back += coat(c2.x, c2.y, c2.s / 100, { col: "#3f6b5c", colS: "#2f5246", plaid: "hb-plaidG", sway: sway * 0.7, len: 86 }) + coat(c1.x, c1.y, c1.s / 100, { sway });
   back += logs3(cm, w, dz, 0, 1, 6.6, 0, 5.4, 11);
-  const scP = cm.P(w - 0.02, 1.76, -0.9), swP = cm.P(w - 0.01, 1.42, -0.42);
+  const scP = cm.P(w - 0.02, 1.76, -0.9), swP = cm.P(w - 0.01, 1.32, -0.42);
   const stepArr = []; for (let i = 1; i <= ST.n; i++) stepArr.push(tread(cm, i));
-  const steps = stepArr.join(""), ban = banister(cm, false), eliP = cm.P(0.66, 0, -0.38), gripP = ban.at(0.98);
+  const steps = stepArr.join(""), ban = banister(cm, false), eliP = cm.P(0.58, 0, -0.38), gripP = ban.at(0.98);
   const light = (on = o.light ?? 1) => cm.poly([[0.44, 0.01, dz + 0.3], [0.72, 0.01, dz + 0.3], [0.95, 0.01, -0.05], [0.2, 0.01, -0.05]], C.moon, `opacity="${op(0.08 + 0.2 * (1 - on))}" filter="url(#hb-b14)" ${SCR}`) +
-    dark(lerp(pane.x, scP.x + 220, on), lerp(pane.y + 620, 700, on), lerp(1500, 1650, on), lerp(0.55, 0.6, on)) + tint((1 - on) * 0.46) + glow(pane.x, pane.y, 560, "cool", 0.2 + 0.7 * (1 - on));
+    dark(lerp(pane.x, scP.x + 220, on), lerp(pane.y + 620, 700, on), lerp(1500, 1650, on), lerp(0.42, 0.6, on)) + tint((1 - on) * 0.24) + glow(pane.x, pane.y, 560, "cool", 0.2 + 0.7 * (1 - on)) + glow(pane.x, pane.y + 760, 1000, "cool", 0.3 * (1 - on));
   return { cm, back, lamp: (on = o.light ?? 1) => sconce(scP.x, scP.y, scP.s / 100, on, t, 1) + toggle(swP.x + 0.02 * swP.s, swP.y, swP.s / 100, on, 0.6), steps, stepArr, rail: ban.svg, light, stepAt: (i, X = 0.5) => { const q = cm.P(X, stepY(i), stepZ(i) + ST.run * 0.5); return { x: q.x, y: q.y, k: q.s / 100 * 0.94 }; },
     spots: { eli: { x: eliP.x, y: eliP.y, k: eliP.s / 100 * 0.94 }, switch: { x: swP.x + 0.03 * swP.s, y: swP.y }, grip: { x: gripP.x, y: gripP.y, w: 0.13 * gripP.s, k: gripP.s / 100 }, pane, lampAt: scP } };
 }
@@ -600,7 +634,7 @@ export function stepClose(t = 0, o = {}) {
   const jp = { x: 650, y: 1068, k: 11 };
   if (ring > 0) back += `<ellipse cx="${jp.x}" cy="${jp.y - 4}" rx="118" ry="40" fill="none" stroke="#5a2f2c" stroke-width="15" opacity="${op(0.45 * ring)}"/><ellipse cx="${jp.x}" cy="${jp.y - 4}" rx="104" ry="34" fill="#6a2a30" opacity="${op(0.25 * ring)}"/><path d="M${jp.x - 106},${jp.y - 16} Q${jp.x - 60},${jp.y - 46} ${jp.x + 20},${jp.y - 44}" stroke="#ffe9d0" stroke-width="5" fill="none" stroke-linecap="round" opacity="${op(0.5 * ring)}"/>`;
   let mid = "";
-  if (fingers > 0) mid = hbArm({ root: { x: -260, y: 985 }, wrist: { x: lerp(40, 250, ease(fingers)), y: 1052 }, k: 10.5, curl: o.curl ?? [0.5, 0.35, 0.6], bend: 1, retreat: o.retreat || 0, shadow: 0.4 }, t).svg;
+  if (fingers > 0) mid = hbArm({ root: { x: -260, y: 985 }, wrist: { x: lerp(40, 250, ease(fingers)), y: 1052 }, k: 10.5, curl: o.curl ?? [0.5, 0.35, 0.6], bend: 1, bendArm: 0.1, retreat: o.retreat || 0, shadow: 0.4 }, t).svg;
   let front = rect(138, -10, 44, 1118, WOOD, `stroke="${INK}" stroke-width="2"`) + rect(146, -10, 10, 1118, WOODHI, 'opacity="0.7"') + `<ellipse cx="160" cy="1106" rx="34" ry="10" fill="${WOODS}"/>`;
   front += rect(-60, -10, 170, 1580, WOOD, `stroke="${INK}" stroke-width="2.5"`) + rect(-60, -10, 170, 1580, "url(#hb-grain)") + rect(74, -10, 36, 1580, WOODS, 'opacity="0.5"') + rect(-70, 1470, 196, 110, WOODS, `stroke="${INK}" stroke-width="2.5"`) + rect(-70, 1470, 196, 16, WOODHI, 'opacity="0.6"');
   const lightF = (on = light) => dark(lerp(760, 600, on), lerp(760, 900, on), 1400, lerp(0.5, 0.45, on)) + tint((1 - on) * 0.2) + glow(lerp(900, 620, on), lerp(520, 760, on), 760, on > 0.5 ? "warm" : "cool", lerp(0.6, 0.5, on));
@@ -687,25 +721,26 @@ export function hall(t = 0, o = {}) {
 // back the long fingers creep round the newel post and the one eye peeks out beside his shoulder. Moves from the first frame.
 export function frame0(t = 0, o = {}) {
   const tc = o.click ?? 1.15, on = o.light ?? (t < tc ? 1 - 0.4 * Math.max(0, 1 - Math.abs(t - 0.36) / 0.07) : 0), sd = stairDown(t, { light: on, coats: Math.sin(t * 2.2) * 1.4 * Math.exp(-t * 0.8) }), sp = sd.spots, e = sp.eli, k = e.k;
-  const reach = lerp(0.9, 1, ease(clamp(t / 0.35))) * (1 - ease(clamp((t - tc - 0.2) / 0.5))), after = ease(clamp((t - tc - 0.1) / 0.6)), rest = { x: e.x - 17 * k, y: e.y - 66 * k };
-  const el = eli({ x: e.x, y: e.y, k, view: "front", wR: [8.5, -79], fx: lerp(-0.6, -0.05, after), look: lerp(-0.8, 0, after), lookY: lerp(-0.5, -0.3, after), reachTo: reach > 0.02 ? { x: lerp(rest.x, sp.switch.x, reach), y: lerp(rest.y, sp.switch.y, reach) } : null, tip: reach * 0.7,
-    blink: clamp(1 - Math.abs(t - 0.95) / 0.08), fear: after * 0.25, tilt: lerp(-5, 0, after) }, t);
+  const press = Math.max(0, 1 - Math.abs(t - tc) / 0.12), reach = (1 + 0.05 * press) * (1 - ease(clamp((t - tc - 0.25) / 0.5))), after = ease(clamp((t - tc - 0.1) / 0.6)), rest = { x: e.x - 17 * k, y: e.y - 66 * k }, glance = ease(clamp((t - 0.55) / 0.22)) * (1 - ease(clamp((t - 0.95) / 0.2)));
+  const el = eli({ x: e.x, y: e.y, k, view: "front", wR: [18.6, -75.5], handR: "grip", fx: lerp(-0.6, -0.05, after) + 0.3 * glance, look: lerp(lerp(-0.8, 0.8, glance), 0, after), lookY: lerp(-0.5, -0.2, after), reachTo: reach > 0.02 ? { x: lerp(rest.x, sp.switch.x, reach), y: lerp(rest.y, sp.switch.y, reach) } : null, tip: Math.min(1, reach) * 0.6,
+    blink: clamp(1 - Math.abs(t - 1.02) / 0.08), fear: lerp(0.38, 0.6, after), tilt: lerp(-4, 0, after) }, t);
   const kc = k * 1.18, g = sp.grip, pk = o.peek ?? lerp(0.62, 0.92, ease(clamp(t / 1.4))), lk = ease(clamp((t - 0.7) / 0.4));
   const face = hbFace({ x: e.x + 10.5 * k, y: e.y - 121 * k, k: kc, side: 1, peek: pk, blink: o.blink ?? Math.max(clamp(1 - Math.abs(t - 0.62) / 0.09), clamp(1 - Math.abs(t - 2.0) / 0.1)), look: [lerp(-0.2, -1, lk), lerp(0, 0.6, lk)], tilt: 10 }, t);
-  const wx = g.x - g.w / 2 - lerp(11.5, 9.5, ease(clamp(t / 0.6))) * kc;
-  const curl = [0, 1, 2].map((i) => 0.5 + 0.5 * ease(clamp((t - 0.05 - i * 0.12) / 0.45)) - 0.3 * Math.max(0, Math.sin(t * 3.4 - i * 0.9 - 2.4)) * clamp((t - 1) / 0.3));
-  const arm = hbArm({ root: { x: e.x - 4 * k, y: g.y + 6 }, wrist: { x: wx, y: g.y }, k: kc, curl, wrapX: g.x + g.w / 2, shadow: 0.4 }, t);
-  return sd.back + sd.lamp(on) + sd.steps + sd.rail + face.svg + arm.svg + el.svg + sd.light(on) + face.glow;
+  // its arm comes from behind his back, sags at the elbow and goes BEHIND the newel post; the long fingers creep round the post's far edge
+  const ext = [0, 1, 2].map((i) => 0.62 + 0.18 * ease(clamp((t - 0.05 - i * 0.12) / 0.45)) - 0.14 * Math.max(0, Math.sin(t * 3.4 - i * 0.9 - 2.4)) * clamp((t - 1) / 0.3));
+  const hold = hbHold({ root: { x: e.x + 5 * k, y: e.y - 63 * k }, elbow: { x: lerp(e.x + 17 * k, g.x - g.w / 2, 0.52), y: e.y - 43 * k + Math.sin(t * 2.1) * 4 }, at: { x: g.x, y: g.y }, w: g.w, k: kc * 1.08, ext, thumb: 0.32 + 0.12 * ease(clamp(t / 0.5)) }, t);
+  return sd.back + sd.lamp(on) + sd.steps + face.svg + hold.back + sd.rail + hold.front + el.svg + sd.light(on) + face.glow;
 }
 // "His shadow had two heads": the hall lamp throws Eli's shadow big on the log wall; for a moment a second, narrow, shaggy head rises
 // beside his (o.second 0..1) and long fingers lift behind his shoulder (o.reach 0..1). The shadow is the same rig as Eli, so it acts with him.
 export function shadowWall(t = 0, o = {}) {
-  const second = clamp(o.second ?? 1), e2 = ease(second), reach = clamp(o.reach ?? second), fy = 1790, sk = 12.4;
+  const second = clamp(o.second ?? 1), e2 = ease(second), reach = clamp(o.reach ?? 0), fy = 1790, sk = 12.4;
   const es = { x: 880, y: fy + 66, k: 5, view: "side", flip: 1, step: o.step ?? 2.3, gait: "walk", fear: 0.4 + 0.6 * second, hunch: second, ...(o.eli || {}) };
   let s = logWall(0, -30, W, fy, { lh: 150, seed: 101 }) + rect(0, fy, W, H - fy, "#7e5536") + rect(0, fy, W, H - fy, "url(#hb-grain)") + rect(0, fy, W, 12, C.logS, 'opacity="0.5"') + rect(0, fy + 44, W, 86, C.runner) + rect(0, fy + 54, W, 9, C.runnerC) + rect(0, fy + 112, W, 9, C.runnerC);
   const sh = eli({ ...es, x: 590, y: fy + 330, k: sk, shadow: 0 }, t);
   let cr = "";
-  if (second > 0.03) { const kf = sk * 1.12, cx = sh.head.x - lerp(6, 31, e2) * sk, cy = lerp(sh.head.y + 34 * sk, sh.head.y - 12 * sk, e2), b0 = cy + 30 * kf; cr += hbFace({ x: cx + 5.6 * kf, y: cy, k: kf, side: -1, peek: 1, tilt: o.tilt ?? 13, glow: 0, hairLen: 0.42 }, t).svg + `<path d="M${f(cx - 2.6 * kf)},${f(b0 - 4 * kf)} Q${f(cx - 9 * kf)},${f(b0)} ${f(cx - 10.5 * kf)},${f(b0 + 13 * kf)} L${f(cx - 12 * kf)},${H + 300} L${f(cx + 20 * kf)},${H + 300} L${f(cx + 16 * kf)},${f(b0 + 14 * kf)} Q${f(cx + 11 * kf)},${f(b0)} ${f(cx + 2.6 * kf)},${f(b0 - 4 * kf)} Z" fill="#000"/>`; }
+  if (second > 0.03) { const kf = sk * 0.92, hx = sh.head.x, hy = sh.head.y, cx = hx - lerp(4, 22, e2) * sk, cy = hy - lerp(0, 8, e2) * sk, nb = { x: hx - 3 * sk, y: hy + 17 * sk };
+    cr += `<path d="M${f(cx + 1.5 * sk)},${f(cy + 12 * sk)} Q${f((cx + nb.x) / 2 - 3 * sk)},${f(nb.y - sk)} ${f(nb.x)},${f(nb.y)}" stroke="#000" stroke-width="${f(8.5 * sk)}" stroke-linecap="round" fill="none"/>` + hbFace({ x: cx + 5.6 * kf, y: cy, k: kf, side: -1, peek: 1, tilt: (o.tilt ?? 16) * e2, glow: 0, body: 0, hairLen: 0.7 }, t).svg; }
   if (reach > 0.03) cr += hbArm({ root: { x: sh.head.x - 8 * sk, y: sh.head.y + 30 * sk }, wrist: { x: sh.head.x + lerp(-2, 8.5, ease(reach)) * sk, y: sh.head.y + lerp(26, 19, ease(reach)) * sk }, k: sk * 0.9, curl: 0.62 + 0.2 * Math.sin(t * 2.4), bend: 1, shadow: 0 }, t).svg;
   s += `<g transform="skewX(-4)"><g filter="url(#hb-sil)">${cr}${sh.svg}</g></g>`;
   return s + eli(es, t).svg + dark(1000, 1150, 1500, 0.55) + glow(1140, 900, 900, "warm", 0.55);
@@ -741,7 +776,7 @@ export function snapBack(t = 0, o = {}) {
   s += `<path d="M150,${fy - 420} L420,${fy - 760} L420,${fy - 700} L150,${fy - 360} Z" fill="#2f3a70"/>` + [200, 270, 340].map((x) => rect(x, fy - 420 - (x - 150) * 1.26 + 40, 14, 330, "#2f3a70")).join("");
   const face = hbFace({ x: 232, y: 720, k: 9.6, side: 1, peek: 0.85, blink: 0.3, hiss, look: [1, 0.3], retreat: ret, fade: { x0: 176, x1: 300 } }, t);
   const el = eli({ x: ex, y: fy + 120, k, view: "front", hold: "jug", cork: 1, fear: 0.8, fx: -0.3, look: -0.9, hunch: 0.7 }, t);
-  const arm = hbArm({ root: { x: 150, y: el.shL.y + 30 }, wrist: { x: el.shL.x - 3 * k, y: el.shL.y - 3 * k }, k: 9.4, curl: 0.4, bend: 1, retreat: ret, shadow: 0 }, t);
+  const arm = hbArm({ root: { x: 150, y: el.shL.y + 30 }, wrist: { x: el.shL.x - 3 * k, y: el.shL.y - 3 * k }, k: 9.4, curl: 0.4, bend: 1, bendArm: -0.22, retreat: ret, shadow: 0 }, t);
   s += face.svg + arm.svg + `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0.2" stop-color="${dkc}"/><stop offset="1" stop-color="${dkc}" stop-opacity="0"/></linearGradient></defs>` + rect(136, 276, 418, fy - 276, `url(#${id})`);
   s += el.svg + hbFingers({ x: el.shL.x + 2.5 * k, y: el.shL.y - 6.6 * k, rot: 78, k: 9.4, ext: 1, retreat: ret, droop: -0.6 }, t);
   return s + dark(760, 1050, 1500, 0.6) + glow(1000, 700, 800, "warm", 0.45) + face.glow + wisps(ex + 3.5 * k, fy + 120 - 93 * k, 210, t, 1);

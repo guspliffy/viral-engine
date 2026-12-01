@@ -17,11 +17,12 @@ const shots = [
   () => HB.frame0(0),
   () => HB.frame0(1.9),
   () => HB.view(HB.frame0(0.9), { x: 760, y: 880, z: 2.1 }),
-  (t) => { const s = HB.stairUp(t, { cam: "low" }), p = s.stepAt(4, 0.62), e = HB.eli({ ...p, view: "back", step: 1.1, gait: "climb" }, t), r = s.railAt(0.62), r2 = s.railAt(0.9), ang = Math.atan2(r2.y - r.y, r2.x - r.x) * 180 / Math.PI + 90;
-    return s.back + s.steps + s.rail + e.svg + HB.hbGrip({ at: r, w: 0.085 * r.s, ang, reach: 620, k: r.s / 100 * 1.2, curl: [0.9, 0.7, 1] }, t).svg + s.light(); },
+  (t) => { const s = HB.stairUp(t, { cam: "low" }), p = s.stepAt(4, 0.62), e = HB.eli({ ...p, view: "back", step: 1.1, gait: "climb" }, t), r = s.railAt(0.62), r2 = s.railAt(0.9), ang = Math.atan2(r2.y - r.y, r2.x - r.x) * 180 / Math.PI + 90, kk = r.s / 100 * 1.2, c = Math.cos(ang * Math.PI / 180), sn = Math.sin(ang * Math.PI / 180),
+      arm = HB.hbArm({ root: { x: r.x - 280, y: r.y + 360 }, wrist: { x: r.x - c * 0.03 * r.s, y: r.y - sn * 0.03 * r.s + 6 }, k: kk, hand: 0, bendArm: -0.2, shadow: 0, fade: { x0: r.x - 290, x1: r.x - 130 } }, t);
+    return s.back + s.steps + arm.svg + s.rail + HB.hbFingers({ x: r.x - c * 0.042 * r.s, y: r.y - sn * 0.042 * r.s, rot: ang, k: kk, ext: [0.9, 0.75, 1], droop: 0.7 }, t) + e.svg + s.light(); },
   (t) => { const s = HB.stairSide(t, { m: 600, ox: -150, oy: 1900 }), p = s.step(4), e = HB.eli({ x: p.x, y: p.y, k: 6, view: "side", fear: 1, hunch: 1, nape: 1, hairLift: 0.5, wN: [-3, -74], wF: [6, -74], handN: "grip", handF: "grip" }, t), fx = p.x - 262, face = HB.hbFace({ x: fx, y: e.head.y - 60, k: 8.6, side: 1, peek: 0.8, look: [1, 0.5], fade: { x0: fx + 38, x1: fx + 66 } }, t), xr = p.x - 150, ry = s.railAt(xr) - 0.035 * 600,
-      arm = HB.hbArm({ root: { x: p.x - 440, y: ry + 190 }, wrist: { x: xr - 10, y: ry + 20 }, k: 8.6, wrapAt: 0, shadow: 0, fade: { x0: p.x - 420, x1: p.x - 250 } }, t);
-    return s.back + face.svg + arm.svg + s.stairs + s.rail + HB.hbFingers({ x: xr, y: ry, rot: 54, k: 8.6, ext: [1, 0.8, 0.95] }, t) + e.svg + s.light() + face.glow; },
+      arm = HB.hbArm({ root: { x: p.x - 440, y: ry + 150 }, wrist: { x: xr - 10, y: ry + 20 }, k: 8.6, hand: 0, bendArm: 0.25, shadow: 0, fade: { x0: p.x - 420, x1: p.x - 250 } }, t);
+    return s.back + face.svg + arm.svg + s.stairs + e.svg + s.rail + HB.hbFingers({ x: xr, y: ry, rot: 54, k: 8.6, ext: [1, 0.8, 0.95] }, t) + s.light() + face.glow; },
   (t) => { const sd = HB.stairDown(t, { light: 0, coats: 7 }), p = sd.stepAt(5, 0.48), e = HB.eli({ ...p, view: "back", arms: "freeze", fear: 1, hunch: 0.8, shadow: 0 }, t); return sd.back + sd.lamp(0) + sd.stepArr.slice(0, 5).join("") + e.svg + sd.stepArr.slice(5).join("") + sd.rail + sd.light(0); },
   (t) => { const s = HB.stepClose(t, { fingers: 1, light: 0 }); return s.back + s.mid + s.front + s.light(0); },
   (t) => { const s = HB.landingWindow(t, { shape: 0.9, look: [0.6, 0.5] }), e = HB.eli({ x: 790, y: 1580 + 124.5 * 14, k: 14, view: "back", shadow: 0, fear: 0.6, nape: 0.5 }, t); return s.back + e.svg + s.light(); },
@@ -41,8 +42,8 @@ const shots = [
   (t) => HB.mirrorShot(t, { peek: 1, blink: 0 }),
   (t) => { const f = (x, y, k, st) => { const c = HB.hbFace({ x: x + 45 * k / 9, y, k, side: 1, ...st }, t); return c.svg + post(x, y - 42 * k, y + 60 * k, 90 * k / 9) + c.glow; };
     return bg("#27336a", "#5f76b8") + f(170, 470, 9, { peek: 0.35 }) + f(520, 470, 9, { peek: 0.7, look: [-1, 0.4] }) + f(860, 470, 9, { peek: 1, blink: 0.6, hiss: 1 }) + f(300, 1400, 19, { peek: 1, look: [0.6, -0.2] }); },
-  (t) => { const a = (y, curl, bend = 1) => HB.hbArm({ root: { x: -120, y: y + 40 }, wrist: { x: 300, y }, k: 13, curl, bend }, t).svg;
-    return bg("#27336a", "#5f76b8") + a(260, 0) + a(600, 0.5) + a(960, 1) + post(880, 1180, 1900, 110) + HB.hbGrip({ at: { x: 880, y: 1380 }, w: 110, ang: 4, reach: 700, k: 12, curl: [1, 0.6, 0.9] }, t).svg + `<rect x="40" y="1700" width="560" height="60" fill="#7a5236" stroke="${HB.INK}" stroke-width="2.5"/>` + HB.hbFingers({ x: 320, y: 1700, rot: 90, k: 12, ext: [1, 0.85, 0.7] }, t); },
+  (t) => { const a = (y, curl, bendArm) => HB.hbArm({ root: { x: 40, y: y + 170 }, wrist: { x: 560, y }, k: 12, curl, bend: 1, bendArm }, t).svg, h = HB.hbHold({ root: { x: 60, y: 1540 }, at: { x: 880, y: 1380 }, w: 110, k: 12, ext: [0.72, 0.6, 0.7] }, t);
+    return bg("#27336a", "#5f76b8") + a(230, 0, -0.2) + a(540, 0.5, 0.22) + a(880, 1, 0.3) + h.back + post(50, -10, 1930, 150) + post(880, 1130, 1900, 110) + h.front + `<rect x="330" y="1700" width="420" height="60" fill="#7a5236" stroke="${HB.INK}" stroke-width="2.5"/>` + HB.hbFingers({ x: 540, y: 1700, rot: 90, k: 12, ext: [1, 0.85, 0.7] }, t); },
   (t) => { const g = (st) => HB.eli({ k: 3.7, ...st }, t).svg, r1 = 900, r2 = 1800;
     return bg("#3a4f8c", "#8fa6d8") + `<rect y="${r1}" width="${W}" height="10" fill="#566a9e"/><rect y="${r2}" width="${W}" height="10" fill="#566a9e"/>` + g({ x: 130, y: r1 }) + g({ x: 400, y: r1, reachTo: { x: 300, y: r1 - 560 }, fx: -0.6, tip: 0.7 }) + g({ x: 670, y: r1, view: "back" }) + g({ x: 940, y: r1, view: "back", arms: "freeze", hunch: 1, nape: 1, hairLift: 0.8 }) +
       g({ x: 90, y: r2, view: "side" }) + g({ x: 270, y: r2 - 30, view: "side", gait: "climb", step: 1.0 }) + g({ x: 450, y: r2 - 30, view: "side", gait: "climb", step: 2.6 }) + g({ x: 640, y: r2, view: "side", gait: "run", step: 0.9, fear: 1 }) + g({ x: 820, y: r2, view: "side", gait: "walk", step: 1, hold: "jug" }) + g({ x: 990, y: r2, hold: "jug", fear: 0.6 }); },
