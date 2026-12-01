@@ -57,6 +57,15 @@ The Opus design trial (1 Dec 2026: Opus designs, Fable reviews the sheet early) 
 "sounds reasonable"): each trial video's ledger row counts its Fable review rounds and the design's redo passes. If a
 second Fable round becomes the norm (La Mano Peluda's first design came back with 13 fixes), Fable designing directly
 is cheaper and the trial ends.
+**The design guide** (Jonny, 1 Dec 2026, ON TRIAL: "let fable create a written design paper ... and let opus then
+execute"): `docs/rules/design-guide.md`, written by Fable from the four fix lists of the first two trial videos and
+from Sol's items on 15 earlier videos. The Opus designer gets it with the brief (Part A, how to draw it so it reads);
+the builder gets Part B (glitches to design out before Sol) with the board brief. It is a living paper: right after
+Fable's design round 1 and right after Sol's round 1, the director adds each new kind of item as one how-to line with
+the number that fixed it, tallies the kinds that came back, and fills the video's scoreboard row (the guide's Part C;
+ten minutes, in the video's own pull request, copy to the project files). Judged on the next Opus-designed video:
+kept if Fable's round 1 has 7 fixes or fewer and no second round is needed (baseline 13 and 15, a second round both
+times); 13 or more, or a second round, and Fable designs directly again.
 
 Spawning: when the repo's agent types are loaded, use them by name (`subagent_type: "creative-director"` etc.). When
 they aren't (the repo root isn't registered), spawn a general-purpose agent with the role's model and effort
@@ -364,7 +373,9 @@ or time with a name, country, date or backstory line (read of 1 Dec, project fil
 `analytics/2026-12-01-first-10s-hooks/README.md`). So before anything is built, run
 `node tools/svg2d/hookcheck.mjs lines.json --shots SHOTS.md` on the outline. Every PLACE, TIME, BACKSTORY or AWAY
 finding before 10 s posted moves after 10 s or plays over the threat in the hook's place (write that next to the shot);
-a NAME note is fine only over the threat in the same place. Judged on the next two videos at 24 h: kept if they keep
+a NAME note is fine only over the threat in the same place. Staying with the threat never means staying still
+(Jonny, 1 Dec: "the first 10 seconds shouldnt get too still just because of this"): a new framing at least every 2.5 s
+and real action in each (a character moves, the threat moves closer), as "Pace" in story.md asks. Judged on the next two videos at 24 h: kept if they keep
 at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 
 ## The Sol check: glitches and logic before the full render (Jonny, 18 Nov 2026, on trial)
@@ -409,7 +420,9 @@ has passed it. The order:
    1 Dec: 39 on average, 667 items: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light and colour jumps 22 %,
    small or cropped figures 18 %, sliding feet 13 %). Each video's round-1 count goes in its ledger row; a repeat kind
    that keeps coming back gets the next check. Judged on the next four videos: kept if round 1 falls clearly below 39
-   (target 15), taken out if it does not move.
+   (target 15), taken out if it does not move. What no check can see (hands joined to arms, grips, what carries over
+   a cut, light following its cause, in-between poses) is staged right from the start by Part B of
+   `docs/rules/design-guide.md`; when round 1's answer arrives, sort its items into B1-B12 and add the new kinds there.
 5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
    it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
    should be enough"). **Stop at good enough at phone size** (Jonny, 1 Dec 2026, ON TRIAL): third fix rounds brought
