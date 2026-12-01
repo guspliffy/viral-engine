@@ -1,4 +1,4 @@
-// Design self-check sheets for the Villisca axe murders (SomeOnesCrime, Opus design, 1 Dec 2026; first test of
+// Design self-check sheets for the Villisca axe murders (SomeOnesCrime, Opus design v2 after Fable r1, 1 Dec 2026; first test of
 // docs/rules/design-guide.md): the people (turnaround + 3 acting poses), the sets in every light, the props, frame 0 + the
 // held / peak moments full size, the frame-0 strip, a contact sheet of every shot at u 0.5, the PHONE SHEET (every shot at
 // 360x640 with what a stranger would call it) and the MEASURING PASS (subject boxes read off the PNG by a with/without diff,
@@ -76,7 +76,12 @@ const STRIP = Array.from({ length: 31 }, (_, i) => [`t ${(i / 12).toFixed(2)}s`,
 const SHOTS = VL.SHOT_IDS.map((id, i) => [id, () => VL.shot(id, 0.5, VL.T0[id] + 1)]);
 // the measuring pass: each hero still with its subject hidden, so the subject box is read off the PNG (diff)
 const MEASURE = HEROES.flatMap(([lab, id, u, t]) => [[lab, () => VL.shot(id, u, t)], [lab + "-without", () => VL.shot(id, u, t, (VL.HIDE && VL.HIDE[id]) || { hide: true })]]);
-const PARTS = { chars: CHARS, sets: SETSHEET(), props: PROPS, single: SINGLE, strip: STRIP, shots: SHOTS, phone: SHOTS, measure: MEASURE };
+// v2: the acting row (the film's own poses, one per cell at 60 % of the cell) and the faces at 450 px wide
+const ACTING = VL.ACT_LABELS.map((lab, i) => [lab, () => VL.actingCell(i)]);
+const FACES = [["faces", () => VL.facesCell()]];
+// v2: hero head sizes (px) + eye lines per shot, read from the same draw (VL.HEADS) -> out/vl-sheet/heads.json
+export function headsTable() { const rows = {}; for (const id of VL.SHOT_IDS) { VL.shot(id, 0.5, VL.T0[id] + 1); rows[id] = VL.HEADS.map((h) => ({ ...h })); } for (const [lab, id, u, t] of HEROES) { VL.shot(id, u, t); rows[lab] = VL.HEADS.map((h) => ({ ...h })); } return rows; }
+const PARTS = { chars: CHARS, acting: ACTING, faces: FACES, sets: SETSHEET(), props: PROPS, single: SINGLE, strip: STRIP, shots: SHOTS, phone: SHOTS, measure: MEASURE };
 const PART = (process.env.VL_PART || "shots").split(",")[0];
 export const PANELS = PARTS[PART];
 export const DUR = PANELS.length;
@@ -87,7 +92,8 @@ import { pathToFileURL } from "node:url";
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const { spawnSync } = await import("node:child_process");
   const outDir = process.argv[2] || "/mnt/project-files/videos/old-cartoon/crime-villisca/design/";
-  const parts = process.env.VL_PART ? process.env.VL_PART.split(",") : ["chars", "sets", "props", "single", "strip", "shots", "phone", "measure"];
+  const parts = process.env.VL_PART ? process.env.VL_PART.split(",") : ["chars", "acting", "faces", "sets", "props", "single", "strip", "shots", "phone", "measure"];
+  const fs = await import("node:fs"); fs.mkdirSync("out/vl-sheet", { recursive: true }); fs.writeFileSync("out/vl-sheet/heads.json", JSON.stringify(headsTable()));
   for (const part of parts) {
     const dir = `out/vl-sheet/${part}`, n = PARTS[part].length;
     if (part !== "phone") { const r = spawnSync("node", ["tools/svg2d/render.mjs", "storyboards/series/crime/villisca/vl-sheet.mjs", `out/vl-${part}.mp4`, "--stills", Array.from({ length: n }, (_, i) => i).join(","), "--dir", dir], { stdio: "inherit", env: { ...process.env, VL_PART: part } }); if (r.status) process.exit(r.status); }

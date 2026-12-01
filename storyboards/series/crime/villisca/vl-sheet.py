@@ -1,4 +1,4 @@
-# Sheet composer for vl-sheet.mjs (Villisca design, 1 Dec 2026): old-cel finish per still, then the sheets.
+# Sheet composer for vl-sheet.mjs (Villisca design v2, 1 Dec 2026): old-cel finish per still, then the sheets.
 #   python3 vl-sheet.py <part> <stillsDir> <outDir> <labels json> <read-as json>
 import array, json, os, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageStat
@@ -43,14 +43,18 @@ def grid(ims, labs, W, H, COLS, name, under=None):
 
 if part == "phone":   # every shot still (the shots part) at 360x640, what a stranger would call it underneath
     sd = d.replace("/phone", "/shots"); ims = [still(i, sd) for i in range(len(labels))]
-    grid(ims, labels, 360, 640, 6, "design-sheet-v1-phone.jpg", [readAs.get(l, "?") for l in labels]); sys.exit(0)
+    grid(ims, labels, 360, 640, 6, "design-sheet-v2-phone.jpg", [readAs.get(l, "?") for l in labels]); sys.exit(0)
+heads = json.load(open("out/vl-sheet/heads.json")) if os.path.exists("out/vl-sheet/heads.json") else {}
+def htxt(k): return " ".join(f"{h['who']} {h['head_px']}px eye{h['eye_y']}" for h in heads.get(k, []) if -200 < h['x'] < 1280) or "no person"
 ims = [still(i) for i in range(len(labels))]
+if part == "faces":
+    ims[0].save(f"{outDir}/design-sheet-v2-faces.jpg", quality=90); print("wrote faces"); sys.exit(0)
 if part == "single":
-    for lab, im in zip(labels, ims): im.save(f"{outDir}/design-sheet-v1-{lab}.jpg", quality=90); print("wrote", lab)
+    for lab, im in zip(labels, ims): im.save(f"{outDir}/design-sheet-v2-{lab}.jpg", quality=90); print("wrote", lab)
     m = [(lab, *lum(im)) for lab, im in zip(labels, ims)]
     json.dump(m, open("out/vl-sheet/single-lum.json", "w")); sys.exit(0)
 if part == "props":
-    ims[0].save(f"{outDir}/design-sheet-v1-props.jpg", quality=90); print("wrote props"); sys.exit(0)
+    ims[0].save(f"{outDir}/design-sheet-v2-props.jpg", quality=90); print("wrote props"); sys.exit(0)
 if part == "measure":   # pairs: with / without the subject -> the subject box off the PNG
     rows, out = [], []
     for i in range(0, len(ims), 2):
@@ -68,12 +72,13 @@ if part == "measure":   # pairs: with / without the subject -> the subject box o
         L, nb = lum(a); dead = flat(a)
         r = {"still": lab, "mean_lum_pct": round(L, 1), "near_black_pct": round(nb, 1), "flat_blocks_pct": round(dead, 1)}
         if x1 > 0: r.update({"subject_box": [x0, y0, x1, y1], "subject_w_px": x1 - x0, "subject_h_px": y1 - y0, "subject_w_pct": round((x1 - x0) / 10.8, 1), "subject_h_pct": round((y1 - y0) / 19.2, 1), "margins_LTRB": [x0, y0, 1080 - x1, 1920 - y1]})
+        r["heads"] = heads.get(lab, [])
         rows.append(r)
         im = a.copy(); dr = ImageDraw.Draw(im)
         if x1 > 0: dr.rectangle([x0, y0, x1, y1], outline=(255, 60, 200), width=6)
         out.append(im)
-    json.dump(rows, open(f"{outDir}/measure-v1.json", "w"), indent=1)
-    grid(out, [r["still"] for r in rows], 360, 640, len(out), "design-sheet-v1-measure.jpg", [f"lum {r['mean_lum_pct']}% black {r['near_black_pct']}% flat {r['flat_blocks_pct']}% box {r.get('subject_w_px','-')}x{r.get('subject_h_px','-')}" for r in rows])
+    json.dump({"heroes": rows, "heads_per_shot_u0.5": heads}, open(f"{outDir}/measure-v2.json", "w"), indent=1)
+    grid(out, [r["still"] for r in rows], 360, 640, len(out), "design-sheet-v2-measure.jpg", [f"lum {r['mean_lum_pct']}% black {r['near_black_pct']}% flat {r['flat_blocks_pct']}% box {r.get('subject_w_px','-')}x{r.get('subject_h_px','-')} | {htxt(r['still'])}" for r in rows])
     sys.exit(0)
-W, H, COLS, name = {"chars": (540, 960, 4, "design-sheet-v1-characters.jpg"), "sets": (360, 640, 6, "design-sheet-v1-sets.jpg"), "strip": (216, 384, 8, "design-sheet-v1-frame0-strip.jpg"), "shots": (300, 533, 8, "design-sheet-v1-contact.jpg")}[part]
-grid(ims, labels, W, H, COLS, name)
+W, H, COLS, name = {"acting": (540, 960, 4, "design-sheet-v2-acting.jpg"), "chars": (540, 960, 4, "design-sheet-v2-characters.jpg"), "sets": (360, 640, 6, "design-sheet-v2-sets.jpg"), "strip": (216, 384, 8, "design-sheet-v2-frame0-strip.jpg"), "shots": (300, 533, 8, "design-sheet-v2-contact.jpg")}[part]
+grid(ims, labels, W, H, COLS, name, [htxt(l) for l in labels] if part == "shots" else None)
