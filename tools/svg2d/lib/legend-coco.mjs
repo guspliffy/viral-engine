@@ -75,7 +75,7 @@ export function resetIds() { UID = 0; }
 
 export const C = {
   sky0: "#1c2f6e", sky1: "#35589f", sky2: "#6f96d0", sky3: "#a9c1e2", moon: "#f6f1d4", moonCol: "#a9c4f4", star: "#fff6e0",
-  cloak0: "#10142c", cloak1: "#181e3e", cloak2: "#222a50", cloak3: "#2e3968", rim: "#a6c2f4", hoodIn: "#0a0d20",
+  cloak0: "#161c42", cloak1: "#1f2858", cloak2: "#28336a", cloak3: "#36447e", rim: "#b4ceff", hoodIn: "#101634",
   bone: "#aab7d0", boneS: "#66769f", eye: "#f6f2c4",
   tile: "#b05c40", tileN: "#75597a", white: "#eef0ea", whiteN: "#b4c4e6", whiteS: "#7f93c6", warm: "#ffb85a", warmHi: "#ffe6a8", flame: "#fff1b8",
   wood: "#7a5234", woodS: "#4d3220", woodL: "#a2744c", iron: "#2c2f44", brass: "#d6a94a",
@@ -192,7 +192,7 @@ function hoodSvg(st, t, hang) {
   s += ell(o.x, o.y, rx + 1.5, ry + 1.5, C.cloak3, `stroke="${INK}" stroke-width="0.4"`) + ell(o.x, o.y, rx + 0.6, ry + 0.6, "none", `stroke="${C.cloak0}" stroke-width="0.3" stroke-dasharray="0.9 0.8"`);
   s += ell(o.x, o.y, rx, ry, C.hoodIn);
   // the ear that listens (front side of the hood)
-  if ((st.ear ?? 0) > 0.02) { const e = st.ear, ex = lerp(o.x + rx * 0.2, o.x + rx + 1.2, turn), sx = turn > 0.5 ? 1 : 0.6; s += `<g transform="translate(${n(ex)},${n(o.y - 1)}) scale(${n(sx * e)},${n(e)})"><path d="M-1,7 Q-2.5,0 0.5,-6 Q3,-13 7.5,-17 Q6.5,-8 4.5,-1 Q3.5,5 1.5,8 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4" stroke-linejoin="round"/><path d="M1,4 Q1,-3 4.8,-11" stroke="${C.boneS}" stroke-width="0.8" fill="none" stroke-linecap="round"/></g>`; }
+  if ((st.ear ?? 0) > 0.02) { const e = st.ear, ex = lerp(o.x + rx * 0.2, o.x + rx + 1.2, turn), sx = turn > 0.5 ? 1 : 0.6; s += `<g transform="translate(${n(ex)},${n(o.y - 1)}) scale(${n(sx * e * 0.62)},${n(e * 0.62)})"><path d="M-1,7 Q-2.5,0 0.5,-6 Q3,-13 7.5,-17 Q6.5,-8 4.5,-1 Q3.5,5 1.5,8 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4" stroke-linejoin="round"/><path d="M1,4 Q1,-3 4.8,-11" stroke="${C.boneS}" stroke-width="0.8" fill="none" stroke-linecap="round"/></g>`; }
   // the long pale face: gaunt and human (long jaw, thin long nose, sunken cheeks, a thin lipless mouth), never a beak
   const f = lerpPts([[-3, -5], [2.5, -6], [5, -2], [6.4, 1.8], [5, 4.8], [4.8, 9], [4.2, 15.5], [1.5, 17], [-1.5, 13], [-3, 7], [-3.6, 1]], [[-5.6, -5], [5.6, -5], [6.3, 0.5], [5.5, 6], [4.4, 11.5], [2.9, 16], [0, 17.4 + talk * 1.2], [-2.9, 16], [-4.4, 11.5], [-5.5, 6], [-6.3, 0.5]], turn).map((q) => V(q.x + o.x, q.y + o.y));
   s += `<path d="${blob(f)}" fill="${C.bone}" stroke="${INK}" stroke-width="0.4"/>`;
@@ -215,10 +215,11 @@ function hoodSvg(st, t, hang) {
   ey.forEach(([x, y, k], i) => { const rot = (i ? 1 : -1) * lerp(-4, 14, turn), tf = `transform="rotate(${n(rot)},${n(o.x + x)},${n(o.y + y)})"`; s += circ(V(o.x + x, o.y + y), 2.6 * k, C.eye, `opacity="${op(0.2 * g * bl)}" ${SCR}`) + ell(o.x + x, o.y + y, 1.5 * k, 0.78 * k * bl * (0.6 + 0.4 * g), C.eye, `opacity="${op(0.3 + 0.7 * g)}" ${tf}`) + ell(o.x + x + 0.1, o.y + y, 0.2 * k, 0.5 * k * bl, "#1a1226", tf); });
   return s;
 }
+const blendPose = (a, b, m) => Array.isArray(a) ? a.map((v, i) => blendPose(v, b[i], m)) : typeof a === "number" ? lerp(a, b, m) : a;
 export function coco(p, st = {}, t = 0) {
-  const k = p.s / 100, dir = st.dir ?? 1, pose = st.pose || "stand", A = CP[pose], hang = pose === "hang", sway = st.sway ?? 1, br = Math.sin(t * 1.7) * (st.breathe ?? 1);
+  const k = p.s / 100, dir = st.dir ?? 1, pose = st.pose || "stand", A = st.poseB ? Object.fromEntries(Object.keys(CP[pose]).map((q) => [q, blendPose(CP[pose][q], CP[st.poseB][q], clamp(st.mix ?? 0))])) : CP[pose], hang = pose === "hang", sway = st.sway ?? 1, br = Math.sin(t * 1.7) * (st.breathe ?? 1);
   const wk = st.walk != null ? Math.sin(st.walk * TAU) : 0, gy = hang ? 1 : -1;
-  const hip = V(A.hip[0], A.hip[1] + (hang ? 0 : -Math.abs(wk) * 2)), sh = V(A.sh[0], A.sh[1] + gy * br * 1.1 - (hang ? 0 : Math.abs(wk) * 2.4)), hd = V(A.head[0] + (st.headX || 0), A.head[1] + gy * br * 1.5 + (st.headY || 0) - (hang ? 0 : Math.abs(wk) * 2.4));
+  const ws = st.walk != null ? wk : 0, hip = V(A.hip[0] + ws * 1.8, A.hip[1] + (hang ? 0 : -Math.abs(wk) * 2)), sh = V(A.sh[0] - ws * 1.4, A.sh[1] + gy * br * 1.1 - (hang ? 0 : Math.abs(wk) * 2.4)), hd = V(A.head[0] - ws * 1.4 + (st.headX || 0), A.head[1] + gy * br * 1.5 + (st.headY || 0) - (hang ? 0 : Math.abs(wk) * 2.4));
   const scr = (l) => V(p.x + l.x * k * dir, p.y + l.y * k), loc = (q) => V((q.x - p.x) / (k * dir), (q.y - p.y) / k);
   const w = A.w.map((v, i) => v * (i ? 1 + 0.02 * br : 1));
   const unit = (a, b) => { const x = b.x - a.x, y = b.y - a.y, l = Math.hypot(x, y) || 1; return V(x / l, y / l); };
@@ -236,13 +237,13 @@ export function coco(p, st = {}, t = 0) {
   const behindB = st.B?.front ? false : pose !== "crouch" && pose !== "hang";
   if (behindB) s += aB.svg;
   // the hem: rag tails that move like smoke (they fall with gravity; when he hangs they drift down past his head)
-  const hc = hang ? V(sh.x, sh.y - 6) : V(0, -2), hw = hang ? w[2] * 1.5 : w[0] * 1.12, drift = (st.drift ?? 0) + (st.walk != null ? -10 : 0);
+  const hc = hang ? V(sh.x, sh.y - 6) : V(0, -2), hw = hang ? w[2] * 1.5 : w[0] * 1.12, drift = (st.drift ?? 0) + (st.walk != null ? -6 - 5 * Math.abs(wk) : 0);
   let hem = "", smoke = "";
   for (let i = 0; i < 21; i++) {
-    const x = hc.x + lerp(-hw, hw, i / 20), L = (hang ? 20 : 10) + 24 * hash(i * 3.3 + 2), ph = t * 1.15 + i * 0.9, tx = x + jit(i * 5.1, 6) + Math.sin(ph) * 4.5 * sway + drift, hw2 = 2.2 + 1.8 * hash(i + 40);
+    const x = hc.x + lerp(-hw, hw, i / 20), L = (hang ? 20 : 10) + 24 * hash(i * 3.3 + 2) - (st.walk != null ? 9 * Math.max(0, Math.sin(st.walk * TAU + (i < 10 ? 0 : Math.PI))) : 0), ph = t * 1.15 + i * 0.9, tx = x + jit(i * 5.1, 6) + Math.sin(ph) * 4.5 * sway + drift, hw2 = 2.2 + 1.8 * hash(i + 40);
     hem += `<path d="M${n(x - hw2)},${n(hc.y - 6)} Q${n(x - hw2 * 0.5 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.55)} ${n(tx)},${n(hc.y + L)} Q${n(x + hw2 * 0.9 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.5)} ${n(x + hw2)},${n(hc.y - 6)} Z" fill="${i % 3 ? C.cloak1 : C.cloak2}" stroke="${INK}" stroke-width="0.3"/>`;
     const L2 = L * 1.7, tx2 = x + jit(i * 5.1, 9) + Math.sin(ph * 0.8 + 2) * 9 * sway + drift * 1.8;
-    smoke += `<path d="M${n(x - hw2 * 0.8)},${n(hc.y)} Q${n(x - 4 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.6)} ${n(tx2)},${n(hc.y + L2)} Q${n(x + 5 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.5)} ${n(x + hw2 * 0.8)},${n(hc.y)} Z" fill="${C.cloak1}" opacity="0.3"/>`;
+    smoke += `<path d="M${n(x - hw2 * 0.8)},${n(hc.y)} Q${n(x - 4 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.6)} ${n(tx2)},${n(hc.y + L2)} Q${n(x + 5 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.5)} ${n(x + hw2 * 0.8)},${n(hc.y)} Z" fill="${C.cloak1}" opacity="${st.walk != null ? 0.16 : 0.3}"/>`;
   }
   s += `<g filter="url(#co-smoke)">${smoke}</g>` + hem;
   // the body: one shapeless mound, moon rim on one side
@@ -455,7 +456,7 @@ function bunFront(turn, hair = C.grey) {
   for (let i = 0; i < 7; i++) { const x = lerp(-7, 7, i / 6) + lerp(-1.5, 0, turn); s += stroke(`M${n(x)},-10.6 q${n(lerp(-2.4, x * -0.1, turn))},2 ${n(lerp(-4, x * 0.1, turn))},${n(3.4 - Math.abs(i - 3) * 0.3)}`, i % 2 ? C.greyS : "#dcdade", 0.35); }
   return s;
 }
-const luciaHead = (st, t) => curlsBack(clamp(st.turn ?? 0), t, st.sway ?? 1, st.spread ?? 0) + face({ ...st, who: "lucia" }, t) + curlsFront(clamp(st.turn ?? 0), t, st.sway ?? 1, st.lying);
+export const luciaHead = (st, t) => curlsBack(clamp(st.turn ?? 0), t, st.sway ?? 1, st.spread ?? 0) + face({ ...st, who: "lucia" }, t) + curlsFront(clamp(st.turn ?? 0), t, st.sway ?? 1, st.lying);
 const abuelaHead = (st, t) => bunBack(clamp(st.turn ?? 0)) + face({ ...st, who: "abuela" }, t) + bunFront(clamp(st.turn ?? 0));
 // little embroidered flower (thread), r in local units
 const flower = (x, y, r, col = C.thread, mid = "#f0c24a") => [0, 1, 2, 3, 4].map((i) => circ(V(x + Math.cos(i * TAU / 5 - 1.57) * r, y + Math.sin(i * TAU / 5 - 1.57) * r), r * 0.62, col)).join("") + circ(V(x, y), r * 0.5, mid);
@@ -561,7 +562,7 @@ function flameSvg(x, y, k, t, a = 1) {
   const f = 1 + 0.08 * Math.sin(t * 9) + 0.05 * Math.sin(t * 13.7), lx = Math.sin(t * 5.3) * 0.5 * k;
   return `<path d="M${n(x - 1.5 * k)},${n(y)} Q${n(x - 2.2 * k)},${n(y - 3 * k * f)} ${n(x + lx)},${n(y - 7.4 * k * f)} Q${n(x + 2.2 * k)},${n(y - 3 * k * f)} ${n(x + 1.5 * k)},${n(y)} Q${n(x)},${n(y + 1.2 * k)} ${n(x - 1.5 * k)},${n(y)} Z" fill="#ffb347" opacity="${op(a)}"/><path d="M${n(x - 0.8 * k)},${n(y - 0.2 * k)} Q${n(x - 1.1 * k)},${n(y - 2.4 * k * f)} ${n(x + lx * 0.6)},${n(y - 5 * k * f)} Q${n(x + 1.1 * k)},${n(y - 2.4 * k * f)} ${n(x + 0.8 * k)},${n(y - 0.2 * k)} Z" fill="${C.flame}" opacity="${op(a)}"/><ellipse cx="${n(x)}" cy="${n(y - 0.5 * k)}" rx="${n(0.7 * k)}" ry="${n(1.1 * k)}" fill="#7aa0e8" opacity="${op(0.7 * a)}"/>`;
 }
-function quiltPattern(x0, y0, x1, y1, seed, glow = 0) {
+export function quiltPattern(x0, y0, x1, y1, seed, glow = 0) {
   let s = rect(x0, y0, x1 - x0, y1 - y0, mix(C.quilt, "#ffb060", glow * 0.5)); const cols = [C.quilt, C.quiltS, C.quiltL, "#eadcbc", "#3f7486", C.quilt, "#c96a3a"], d = 13;
   for (let r = 0, y = y0; y < y1 + d; y += d / 2, r++) for (let x = x0 + (r % 2 ? d / 2 : 0), i = 0; x < x1 + d; x += d, i++) {
     const id = seed + r * 37 + i * 11, col = mix(cols[Math.floor(hash(id) * cols.length)], "#ffc070", glow * 0.45);
@@ -571,7 +572,7 @@ function quiltPattern(x0, y0, x1, y1, seed, glow = 0) {
   return s;
 }
 function bedSvg(t, o) {
-  const L = o.lucia || {}, pose = L.pose || "lie", br = Math.sin(t * (L.fast ? 4.2 : 1.5)) * (L.breathe ?? 1), torch = pose === "tent" ? (L.torch ?? 1) : 0, shake = (L.shake || 0) * Math.sin(t * 31) * 0.8;
+  const L = o.lucia || {}, pose = L.pose || "lie", br = Math.sin(t * (L.fast ? 4.2 : 1.4)) * (L.breathe ?? 1), torch = pose === "tent" ? (L.torch ?? 1) : 0, shake = (L.shake || 0) * Math.sin(t * 31) * 0.8;
   const board = (x, h, sx, near) => {
     const fx = x + sx * 15; let r = "";
     if (!near) { r += seg(V(fx, -6), V(fx, -h + 4), 2.6, C.iron) + stroke(`M${x},${-h} Q${x + sx * 7.5},${-h - 10} ${fx},${-h + 4}`, C.iron, 2.4) + seg(V(x, -h * 0.55), V(fx, -h * 0.55 + 4), 1.8, C.iron);
@@ -598,7 +599,7 @@ function bedSvg(t, o) {
     s += `<g transform="translate(34,${n(-79 - br * 0.3)}) rotate(${n(-90 + (L.roll || 0))})">${luciaHead({ spread: 0.6, lying: 1, ...L }, t)}</g>`;
   } else if (sit) s += lucia({ x: 46, y: -57, s: 100 }, { lean: -12, A: { x: 72, y: -75, rot: 30, bend: -0.3 }, B: { x: 66, y: -78, rot: 20, bend: -0.3 }, ...L }, t).svg;
   // the embroidered quilt
-  const top = pose === "tent" ? [V(12, -58), V(26, -98), V(60, -130 + shake), V(92, -113), V(128, -96), V(158, -82), V(176, -86), V(189, -74), V(193, -52)] : sit ? [V(60, -57), V(66, -73), V(96, -79), V(132, -84), V(158, -79), V(176, -86), V(189, -74), V(193, -52)] : [V(57, -62), V(63, -78 - br * 1.2), V(84, -84 - br * 2), V(112, -79 - br), V(136, -83), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
+  const top = pose === "tent" ? [V(12, -58), V(26, -98 + br * 0.8), V(60, -130 + shake + br * 1.3), V(92, -113 + br * 0.9), V(128, -96), V(158, -82), V(176, -86), V(189, -74), V(193, -52)] : sit ? [V(60, -57), V(66, -73), V(96, -79), V(132, -84), V(158, -79), V(176, -86), V(189, -74), V(193, -52)] : [V(57, -62), V(63, -78 - br * 1.2), V(84, -84 - br * 2), V(112, -79 - br), V(136, -83), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
   let hem = ""; for (let x = 193; x > top[0].x + 2; x -= 8) hem += ` Q${n(x - 4)},${n(-17 + Math.sin(x) * 0.8)} ${n(Math.max(top[0].x, x - 8))},-23`;
   const qd = curve(top) + ` L193,-23${hem} L${n(top[0].x)},-23 Z`, id = `co-q${UID++}`;
   s += `<clipPath id="${id}"><path d="${qd}"/></clipPath><g clip-path="url(#${id})">${quiltPattern(0, -140, 200, -14, 3, torch)}`;
@@ -613,7 +614,7 @@ function bedSvg(t, o) {
   if (torch > 0.02) { const dk = "#6e2416", a = op(0.82 * torch);
     glow += `<g clip-path="url(#${id})"><path d="${blob([V(14, -56), V(26, -100), V(60, -132), V(96, -114), V(132, -96), V(150, -60), V(80, -50)])}" fill="#ffc45a" opacity="${op(0.5 * torch)}" ${SCR}/><path d="${blob([V(40, -60), V(46, -104), V(66, -124), V(96, -108), V(118, -84), V(110, -58)])}" fill="#ffe9a8" opacity="${op(0.55 * torch)}" ${SCR}/>`;
     glow += `<path d="M66,-84 L112,-104 L116,-70 Z" fill="#fff6d0" opacity="${op(0.5 * torch)}" ${SCR}/>`;
-    glow += `<g opacity="${a}">` + cut(46, -98, 11.5, 11.5, 7, dk, "", 14, 0.16) + [0, 1, 2, 3, 4, 5, 6].map((i) => circ(V(46 + Math.cos(2.2 + i * 0.6) * 11.5, -98 + Math.sin(2.2 + i * 0.6) * 11.5), 3.2, dk)).join("") + `<path d="M36,-56 Q30,-80 40,-90 L54,-88 Q62,-78 60,-56 Z" fill="${dk}"/>` + stroke("M52,-84 Q64,-74 74,-82 M50,-80 Q60,-66 72,-74", dk, 4.6) + `<path d="M72,-86 L88,-98 L98,-80 L82,-68 Z M82,-68 L98,-80 L100,-77 L84,-65 Z" fill="${dk}"/>` + stroke("M80,-92 L90,-76", "#ffe9a8", 0.7) + `<path d="M60,-56 Q72,-78 92,-62 L96,-56 Z" fill="${dk}"/>` + seg(V(64, -84), V(71, -87), 3.6, dk) + "</g></g>";
+    glow += `<g opacity="${a}">` + cut(46, -98, 11.5, 11.5, 7, dk, "", 14, 0.16) + [0, 1, 2, 3, 4, 5, 6].map((i) => circ(V(46 + Math.cos(2.2 + i * 0.6) * 11.5, -98 + Math.sin(2.2 + i * 0.6) * 11.5), 3.2, dk)).join("") + `<path d="M36,-56 Q30,-80 40,-90 L54,-88 Q62,-78 60,-56 Z" fill="${dk}"/>` + stroke(`M52,-84 Q64,${n(-74 + 1.4 * Math.sin(t * 1.7))} 74,${n(-82 + 1.8 * Math.sin(t * 1.7 + 1))} M50,-80 Q60,${n(-66 + 1.2 * Math.sin(t * 1.7 + 2))} 72,${n(-74 + 1.5 * Math.sin(t * 1.7 + 2))}`, dk, 4.6) + `<path d="M86,-96 L${n(98 + 7 * Math.sin(t * 1.1))},${n(-100 + 4 * Math.cos(t * 1.1))} L${n(100 + 5 * Math.sin(t * 1.1))},-82 L90,-84 Z" fill="${dk}"/>` + `<path d="M72,-86 L88,-98 L98,-80 L82,-68 Z M82,-68 L98,-80 L100,-77 L84,-65 Z" fill="${dk}"/>` + stroke("M80,-92 L90,-76", "#ffe9a8", 0.7) + `<path d="M60,-56 Q72,-78 92,-62 L96,-56 Z" fill="${dk}"/>` + seg(V(64, -84), V(71, -87), 3.6, dk) + "</g></g>";
     glow += `<path d="M12,-58 L26,-98 L20,-60 Z" fill="#fff3c4" opacity="${op(0.85 * torch)}"/>`; }                      // the gap: torchlight leaks at the pillow end
   return { svg: s + board(0, 120, 1, 1) + board(195, 94, -1, 1), glow };
 }
@@ -666,12 +667,14 @@ export function bedroom(c, t = 0, o = {}) {
   for (let i = 0; i < 5; i++) { const x = 75 + i * 22, h = 14 + 16 * hash(i + 40); w += rect(x, -95 - h, 21, h, dawn ? "#f6ead8" : "#a9bde4") + `<path d="M${x - 1},${-95 - h} l11,-6 l12,6 Z" fill="${dawn ? "#c9785a" : "#6a5886"}"/>` + rect(x + 6, -95 - h * 0.6, 3.4, 4.6, i % 2 || dawn ? "#5a6a9a" : "#ffc46b"); }
   if ((o.hang ?? 0) > 0.02 || o.cat) { const id = `co-w${UID++}`; w += `<clipPath id="${id}"><rect x="75" y="-210" width="100" height="115"/></clipPath><g clip-path="url(#${id})">`;
     if ((o.hang ?? 0) > 0.02) w += coco({ x: 124, y: -214 - (1 - o.hang) * 90, s: 60 }, { pose: "hang", turn: 0.9, glint: 1, reveal: 0.2, rim: 1, ...(o.hangSt || {}) }, t).svg;
-    if (o.cat) w += cat({ x: lerp(70, 180, o.cat.x ?? 0.5), y: -95.5, s: 78 }, o.cat, t).svg;
+    if (o.cat) { const cx = lerp(70, 180, o.cat.x ?? 0.5), sq = clamp(o.cat.squash ?? 0), cy = -95.5 - (o.cat.lift ?? 0), dr = o.cat.dir ?? 1;   // squash 0..1 = crouch, lift = cm off the sill; ov = svg in the cat's own units (fur tufts, a licked paw) drawn on it
+      w += `<g transform="translate(${n(cx)},${n(-95.5)}) scale(${(1 + 0.12 * sq).toFixed(3)},${(1 - 0.28 * sq).toFixed(3)}) translate(${n(-cx)},95.5)">` + cat({ x: cx, y: cy, s: 78 }, o.cat, t).svg + (o.cat.ov ? `<g transform="translate(${n(cx)},${n(cy)}) scale(${(0.78 * dr).toFixed(4)},0.78)">${o.cat.ov}</g>` : "") + "</g>"; }
     w += "</g>"; }
   w += stroke("M125,-210 v115 M75,-155 h100", C.wood, 3) + rect(75, -210, 100, 115, "none", `stroke="${C.woodS}" stroke-width="2.4"`) + rect(64, -95, 122, 6.5, "#cfc5b0", `stroke="${INK}" stroke-width="0.5"`);
   const leaf = (x0, lw, sd) => { let r = rect(x0, -210, lw, 115, C.wood, `stroke="${INK}" stroke-width="0.6"`); for (let i = 0; i < 4; i++) r += rect(x0 + lw * i / 4 + lw * 0.015, -209, lw / 4 - lw * 0.03, 113, i % 2 ? "#84593a" : "#6f4a2e") + vGrain(x0 + lw * i / 4, -209, lw / 4, 113, sd + i * 9, C.woodS, 2, 0.45) + (moon ? stroke(`M${n(x0 + lw * (i + 1) / 4)},-207 v109`, "#cfe0ff", 0.5, `opacity="${i < 3 ? 0.85 : 0}"`) : ""); return r + rect(x0, -192, lw, 6, C.woodS, `stroke="${INK}" stroke-width="0.3"`) + rect(x0, -122, lw, 6, C.woodS, `stroke="${INK}" stroke-width="0.3"`) + [0.2, 0.8].map((u) => circ(V(x0 + lw * u, -189), 0.9, C.iron) + circ(V(x0 + lw * u, -119), 0.9, C.iron)).join(""); };
   const lwid = 50 * (1 - 0.82 * shut), ck = (o.creak ?? 0) * Math.sin(t * 23) * 0.6;
   w += leaf(75, lwid, 100) + `<g transform="translate(${n(ck)},0)">${leaf(175 - lwid, lwid, 140)}</g>` + (shut < 0.5 ? rect(122, -160, 6, 12, C.iron) + stroke("M118,-154 h14", C.iron, 1.6) : "");
+  for (const sx of [-1, 1]) for (const hy of [-190, -122]) { const ex = sx < 0 ? 75 : 175, sl = Math.max(4, lwid * 0.72); w += rect(sx < 0 ? ex : ex - sl, hy - 1.6, sl, 4.2, C.iron, `stroke="${INK}" stroke-width="0.35"`) + circ(V(ex + sx * 0.4, hy + 0.5), 2.1, C.iron) + stroke(`M${n(ex + sx * 0.4)},${hy - 2.6} v6.2`, "#0d0d16", 0.5); }   // iron hinge straps on the outer edges: the leaves swing on them
   w += stroke("M58,-224 h134", C.brass, 2) + circ(V(58, -224), 2.6, C.brass) + circ(V(192, -224), 2.6, C.brass);
   for (const sx of [-1, 1]) { const pw = lerp(13, 62, cu), x0 = sx < 0 ? 64 : 186, sw = Math.sin(t * 1.1 + sx) * 1.6 * (o.sway ?? 1), pts = [V(x0, -224), V(x0 - sx * pw, -224)]; const m = 8; for (let i = 0; i <= m; i++) pts.push(V(x0 - sx * pw * (1 - i / m) + sw * (1 - i / m), -92 + (i % 2 ? 3 : 0)));
     w += `<path d="M${pts.map(pt).join(" L")} Z" fill="#ffffff" opacity="0.72" stroke="#9aa0b8" stroke-width="0.3"/>`;
@@ -791,7 +794,7 @@ export function heldMoment(t = 0, o = {}) {
   // his shadow falls on the pillow and her hair
   s += `<g opacity="0.42" ${MUL}><path d="${blob([V(-60, 300), V(540, 200), V(1140, 300), V(1000, 760), V(760, 980), V(560, 1100), V(360, 980), V(80, 760)])}" fill="#2a3470" filter="url(#co-soft2)"/></g>`;
   // his hands in the pillow (arms from the top corners, fingers on their tips)
-  for (const sx of [-1, 1]) s += ell(540 + sx * 420, 1130, 150, 34, "#1d2350", `opacity="0.4"`) + arm({ root: { edge: "top", at: 0.5 + sx * 0.49 }, wrist: V(540 + sx * 425, 830 + Math.sin(t * 1.2 + sx) * 6), s: 2.05, w0: 330, w1: 190, bare: 0.24, bend: sx * 0.16, sleeve: sx < 0 ? C.cloak2 : C.cloak1, cuff: "rag", seed: 11 + sx, t, ink: INK, rot: 180 - sx * 8 + (sx < 0 ? 0 : 0), hand: { who: "coco", len: 1.7, thick: 1.8, claw: 1, spread: 2.1, curl: [0.56, 0.46, 0.46, 0.6], lift: [0, 1, 2, 3].map((i) => (o.tap ?? (sx > 0 ? 0.7 : 0)) * Math.max(0, Math.sin(t * 2.4 - i * 0.9)) ** 3), thumb: 0.9, tcurl: 0.5, side: -sx } });
+  for (const sx of [-1, 1]) s += ell(540 + sx * 420, 1130, 150, 34, "#1d2350", `opacity="0.4"`) + arm({ root: { edge: "top", at: 0.5 + sx * 0.49 }, wrist: V(540 + sx * 425, 830 + Math.sin(t * 1.2 + sx) * 6), s: 2.05, w0: 330, w1: 190, bare: 0.42, bend: sx * 0.16, sleeve: sx < 0 ? C.cloak3 : C.cloak2, cuff: "rag", seed: 11 + sx, t, ink: INK, rot: 180 - sx * 8 + (sx < 0 ? 0 : 0), hand: { who: "coco", len: 1.7, thick: 1.8, claw: 1, spread: 2.5, curl: [0.4, 0.3, 0.34, 0.46], lift: [0, 1, 2, 3].map((i) => (o.tap ?? (sx > 0 ? 0.7 : 0)) * Math.max(0, Math.sin(t * 2.4 - i * 0.9)) ** 3), thumb: 0.9, tcurl: 0.5, side: -sx } });
   // the cloak: a ragged mass coming down from the top of the frame, cowl to hood (the head never leaves it)
   s += `<path d="${blob([V(-200, -300), V(1280, -300), V(1180, 160), V(900, 330), V(560, 250), V(220, 330), V(-100, 160)])}" fill="${C.cloak1}" stroke="${INK}" stroke-width="5"/>`;
   for (let j = 0; j < 3; j++) { const pts = [V(-80, -60 + j * 70), V(1160, -60 + j * 70)]; for (let i = 0; i <= 14; i++) pts.push(V(lerp(1120, -40, i / 14), 90 + j * 86 - Math.abs(i - 7) * 10 + (i % 2 ? 50 + 50 * hash(i + j * 9) + Math.sin(t * 1.3 + i + j) * 7 : 0))); s += `<path d="M${pts.map(pt).join(" L")} Z" fill="${[C.cloak2, C.cloak1, C.cloak3][j]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
@@ -805,7 +808,7 @@ export function heldMoment(t = 0, o = {}) {
   for (let i = 0; i < 16; i++) { const an = (15 + i * 10) * D, q = toS(Math.cos(an) * 12, 2.6 + Math.sin(an) * 14.6), L = 30 + 90 * hash(i * 3 + 1), sw = Math.sin(t * 1.4 + i) * 9; s += stroke(`M${pt(q)} q${n(sw * 0.4)},${n(L * 0.5)} ${n(sw)},${n(L)}`, i % 2 ? C.cloak1 : C.cloak3, 4 + 3 * hash(i)); }
   // her breath rises into his nostrils; moon rim on the jaw
   const nose = toS(0, 9), from = V(520, 1320 + dy - 300);
-  for (let i = 0; i < 5; i++) { const u = (t * 0.45 + i / 5) % 1, p0 = lp(from, nose, u), p1 = lp(from, nose, Math.min(1, u + 0.22)); s += stroke(`M${n(p0.x + Math.sin(u * 9 + i) * 22)},${n(p0.y)} Q${n((p0.x + p1.x) / 2 + Math.cos(u * 7 + i) * 30)},${n((p0.y + p1.y) / 2)} ${n(p1.x + Math.sin(u * 9 + i + 1) * 16)},${n(p1.y)}`, "#eef3ff", 7 - u * 4, `opacity="${op(0.45 * sn * Math.sin(u * Math.PI))}"`); }
+  for (let i = 0; i < 0; i++) { const u = (t * 0.45 + i / 5) % 1, p0 = lp(from, nose, u), p1 = lp(from, nose, Math.min(1, u + 0.22)); s += stroke(`M${n(p0.x + Math.sin(u * 9 + i) * 22)},${n(p0.y)} Q${n((p0.x + p1.x) / 2 + Math.cos(u * 7 + i) * 30)},${n((p0.y + p1.y) / 2)} ${n(p1.x + Math.sin(u * 9 + i + 1) * 16)},${n(p1.y)}`, "#eef3ff", 7 - u * 4, `opacity="${op(0.45 * sn * Math.sin(u * Math.PI))}"`); }
   s += stroke(`M${pt(toS(-5.6, 2))} Q${pt(toS(-5.2, 8))} ${pt(toS(-2.6, 14.5))}`, "#e6eeff", 5, `opacity="0.7"`) + lightBlobs(T.x - 90, T.y + 200, [300, 170], C.moonCol, [0.08, 0.1], 93);
   return s;
 }
@@ -817,7 +820,7 @@ export function shadowFingers(t = 0, o = {}) {
   for (const y of [300, 1560]) { s += rect(-10, y, W + 20, 120, "#5f3f26", `stroke="${INK}" stroke-width="3"`) + `<g transform="translate(0,${y}) scale(10)">${grainLines(0, 0, 108, 12, y, C.woodS, 4, 0.4)}</g>`; for (let i = 0; i < 5; i++) s += circ(V(108 + i * 216, y + 60), 16, C.iron, `stroke="${INK}" stroke-width="2"`) + circ(V(103 + i * 216, y + 55), 5, "#6a7090"); }
   s += rect(430, 900, 300, 44, C.iron, `rx="10" stroke="${INK}" stroke-width="3"`) + rect(540, 860, 40, 130, C.iron, `rx="8" stroke="${INK}" stroke-width="3"`) + circ(V(700, 922), 20, "#4a4e6a");
   s += `<path d="M0,0 H170 Q${n(120 + Math.sin(t) * 12)},960 ${n(150 + Math.sin(t * 1.1) * 20)},${H} H0 Z" fill="#ffffff" opacity="0.7"/>`; for (let y = 40; y < H; y += 74) for (let j = 0; j < 2; j++) s += circ(V(40 + j * 64, y + j * 36), 17, "none", `stroke="#ffffff" stroke-width="5"`);
-  s += moonTint(1) + lightBlobs(540, 900, [900, 560], C.moonCol, [0.1, 0.12], 95);
+  s += moonTint(1) + `<rect x="526" y="0" width="28" height="${H}" fill="#cfe6ff" opacity="0.4" ${SCR}/>` + lightBlobs(540, 900, [520, 300], C.moonCol, [0.08, 0.1], 95);
   const wx = lerp(1260, 560, u), hd = { who: "coco", len: 2.1, thick: 1.3, spread: 1.7, curl: (o.curl ?? 0.12) + 0.05 * Math.sin(t * 2), lift: [0, 1, 2, 3].map((i) => 0.6 * Math.max(0, Math.sin(t * 3 - i * 0.9)) ** 2), thumb: 0.9, side: 1 };
   s += `<g opacity="0.62" ${MUL}><g style="filter:brightness(0) blur(5px)">${arm({ root: { edge: "right", at: 0.3 }, wrist: V(wx, 1000 + Math.sin(u * 5) * 30), s: 3.1, w0: 420, w1: 260, bare: 0.3, bend: 0.1, sleeve: "#000000", cuff: "rag", t, rot: -8, hand: hd })}</g></g>`;
   return s;
@@ -830,28 +833,37 @@ export function dustFall(t = 0, o = {}) {
   s += stroke("M690,1120 v60", C.iron, 8) + [0, 1, 2, 3, 4, 5].map((i) => `<g transform="translate(690,1180) rotate(${n(Math.sin(t * 2 + i * 0.3) * (2 + tap * 5))})"><path d="M${-34 + (i % 2) * 40},${40 + i * 44} q-30,60 6,120 q40,-50 24,-120 Z" fill="${i % 2 ? "#c23a2e" : "#a82a26"}" stroke="${INK}" stroke-width="3"/><path d="M${-22 + (i % 2) * 40},${40 + i * 44} q8,-14 2,-24" stroke="#5a7a4a" stroke-width="6" fill="none"/></g>`).join("");   // a string of dried peppers
   for (let i = 0; i < 9; i++) s += stroke(`M1080,0 L${n(1080 - Math.cos(i * 0.19) * 330)},${n(Math.sin(i * 0.19) * 330)}`, "#ffffff", 1.6, `opacity="0.8"`); for (let r = 80; r < 330; r += 50) s += stroke(`M${1080 - r},6 Q${n(1080 - r * 0.62)},${n(r * 0.62)} 1076,${r}`, "#ffffff", 1.6, `opacity="0.8"`);
   s += stroke(`M${tp.x - 70},${tp.y - 20} l50,14 l30,-22 l40,30 l56,-8 M${tp.x},${tp.y} l-14,60 l20,40`, "#8a7a6a", 5) + moonTint(1) + poly([V(300, -20), V(760, -20), V(1000, H), V(380, H)], "#cfe0ff", `opacity="0.16" ${SCR}`);
-  s += cut(tp.x, tp.y + 30 + u * 60, 90 + tap * 120, 50 + tap * 60, 7, "#f1ece0", `opacity="${op(0.5 * tap * (1 - u * 0.6))}" filter="url(#co-soft)"`, 12, 0.2);
+  s += cut(tp.x - 70, tp.y + 24 + u * 40, 30 + tap * 44, 18 + tap * 22, 7, "#f1ece0", `opacity="${op(0.5 * tap * (1 - u * 0.6))}" filter="url(#co-soft)"`, 12, 0.2) + cut(tp.x + 56, tp.y + 36 + u * 46, 26 + tap * 38, 16 + tap * 20, 11, "#f1ece0", `opacity="${op(0.45 * tap * (1 - u * 0.5))}" filter="url(#co-soft)"`, 12, 0.2);
   for (let i = 0; i < 90; i++) { const h = hash(i * 2.3), fall = clamp(u * 1.4 - h * 0.4), x = tp.x + jit(i * 3.1, 130) + Math.sin(t * 2 + i) * 12 * fall, y = tp.y + 10 + fall ** 1.5 * (700 + 600 * hash(i + 5)), r = 2 + 5 * hash(i + 9); if (fall > 0) s += circ(V(x, y), r, "#fbf6ea", `opacity="${op(tap * (0.9 - fall * 0.5))}"`) + (i % 6 ? "" : stroke(`M${n(x)},${n(y - 30 * fall)} V${n(y)}`, "#fbf6ea", 2, `opacity="0.4"`)); }
   return s;
 }
 // Lucia's POV under the quilt: the book (no readable text), the torch, her two hands
 export function torchTent(t = 0, o = {}) {
-  const off = clamp(o.off || 0), sk = (o.shake || 0) * Math.sin(t * 29) * 8;
+  const off = clamp(o.off || 0), sk = (o.shake || 0) * Math.sin(t * 29) * 8, up = clamp(o.up ?? 0), tk = clamp(o.tuck ?? 0), ang = -38 + 24 * up, lens = V(890 + 332 * Math.sin(ang * D), 1610 - 332 * Math.cos(ang * D));
   let s = `<g transform="scale(9)">${quiltPattern(0, 0, 121, 214, 5, 0.9)}</g>`;
   for (let i = 0; i < 11; i++) s += stroke(`M${540 + (i - 5) * 30},-20 Q${n(540 + (i - 5) * 120 + Math.sin(t * 0.8 + i) * 8)},700 ${n(540 + (i - 5) * 260)},${H}`, i % 2 ? "#7a2026" : "#ffd9a0", i % 2 ? 9 : 5, `opacity="${i % 2 ? 0.35 : 0.25}"`);
   s += `<radialGradient id="co-t${UID}" gradientUnits="userSpaceOnUse" cx="560" cy="1150" r="1150"><stop offset="0.25" stop-color="#fff"/><stop offset="0.7" stop-color="#c98a9a"/><stop offset="1" stop-color="#6a4a8a"/></radialGradient><rect width="${W}" height="${H}" fill="url(#co-t${UID++})" ${MUL}/>`;
+  s += `<g transform="translate(0,${n(tk * 520)})">`;
   // the open book
   const bk = [V(150, 1020), V(545, 1000 + sk), V(940, 1030), V(1000, 1560), V(545, 1530 + sk), V(90, 1550)];
   s += poly([V(80, 1560), V(545, 1545), V(1010, 1570), V(1000, 1600), V(545, 1580), V(90, 1590)], "#8c2f33", `stroke="${INK}" stroke-width="4"`) + poly([bk[0], bk[1], bk[4], bk[5]], "#f6edd6", `stroke="${INK}" stroke-width="4"`) + poly([bk[1], bk[2], bk[3], bk[4]], "#fbf3de", `stroke="${INK}" stroke-width="4"`) + poly([bk[1], V(585, 1010), V(590, 1530), bk[4]], "#d6c8a8", `opacity="0.7"`);
-  for (let r = 0; r < 13; r++) { const y = 1080 + r * 34, x0 = 190 - r * 4, x1 = 505; let x = x0 + (r === 0 || r === 7 ? 30 : 0); while (x < x1 - 30) { const wl = 22 + 60 * hash(r * 13 + x); s += stroke(`M${n(x)},${n(y - (x - x0) * 0.04)} q${n(wl / 2)},${n(jit(x, 2))} ${n(Math.min(wl, x1 - x))},0`, "#6a5a5a", 6, `opacity="0.75"`); x += wl + 14; } }
+  // left page: a painted picture (a house under a sun, hills, a tree) and three little pictures below: no writing anywhere
+  s += poly([V(200, 1070), V(510, 1056), V(510, 1400), V(196, 1412)], "#a9c8e6", `stroke="${INK}" stroke-width="3"`) + circ(V(430, 1140), 34, "#f6d27a", `stroke="${INK}" stroke-width="2"`) + `<path d="M198,1340 Q300,1250 400,1318 T510,1296 L510,1400 L196,1412 Z" fill="#6f9a6c" stroke="${INK}" stroke-width="2"/>` + poly([V(262, 1286), V(344, 1282), V(346, 1352), V(264, 1356)], "#f6edd6", `stroke="${INK}" stroke-width="2"`) + poly([V(250, 1290), V(304, 1232), V(358, 1284)], "#b05c40", `stroke="${INK}" stroke-width="2"`) + rect(294, 1316, 24, 40, "#8a5a3a") + circ(V(440, 1290), 30, "#4f8a5c", `stroke="${INK}" stroke-width="2"`) + rect(436, 1300, 8, 54, "#6a4a2e");
+  for (let i = 0; i < 3; i++) { const cx = 250 + i * 110, cy = 1478; s += circ(V(cx, cy), 34, "#fbf3de", `stroke="${INK}" stroke-width="3"`) + (i === 0 ? circ(V(cx, cy), 18, "#f0c24a") : i === 1 ? `<path d="M${cx},${cy - 22} L${cx + 7},${cy - 6} L${cx + 23},${cy - 6} L${cx + 10},${cy + 4} L${cx + 15},${cy + 20} L${cx},${cy + 10} L${cx - 15},${cy + 20} L${cx - 10},${cy + 4} L${cx - 23},${cy - 6} L${cx - 7},${cy - 6} Z" fill="#c8475c"/>` : flower(cx, cy, 11, "#c8475c")); }
   // right page: a little picture (a roof, a moon, a hooded shape) + three lines
   s += poly([V(630, 1070), V(900, 1084), V(912, 1330), V(628, 1318)], "#9db8e2", `stroke="${INK}" stroke-width="3"`) + circ(V(840, 1130), 26, "#fbf3de") + poly([V(630, 1318), V(632, 1250), V(912, 1230), V(912, 1330)], "#b05c40") + `<path d="M720,1250 q-6,-70 30,-84 q36,14 30,84 Z" fill="#1d2350"/>` + circ(V(744, 1196), 3, "#fff3c4") + circ(V(756, 1196), 3, "#fff3c4");
-  for (let r = 0; r < 4; r++) { let x = 632; while (x < 880) { const wl = 22 + 60 * hash(r * 17 + x); s += stroke(`M${n(x)},${n(1376 + r * 36)} h${n(Math.min(wl, 900 - x))}`, "#6a5a5a", 6, `opacity="0.75"`); x += wl + 14; } }
+  for (let i = 0; i < 3; i++) { const cx = 686 + i * 102, cy = 1432; s += circ(V(cx, cy), 32, "#fbf3de", `stroke="${INK}" stroke-width="3"`) + (i === 0 ? circ(V(cx, cy), 17, "#f6d27a") + circ(V(cx + 8, cy - 4), 15, "#fbf3de") : i === 1 ? flower(cx, cy, 10, "#4a7ab8") : circ(V(cx, cy), 15, "#6f9a6c") + circ(V(cx, cy), 6, "#fbf3de")); }
   // the torch in her right hand, her left hand flat on the page
-  s += `<g transform="translate(890,1610) rotate(-38)">${rect(-44, -250, 88, 260, "#8f98a8", `rx="14" stroke="${INK}" stroke-width="4"`)}${rect(-58, -330, 116, 92, "#b9c2d0", `rx="12" stroke="${INK}" stroke-width="4"`)}${rect(-30, -246, 18, 250, "#dfe6f0", `opacity="0.6"`)}${rect(-10, -150, 26, 50, "#c23a2e", `rx="6" stroke="${INK}" stroke-width="3"`)}${ell(0, -332, 54, 14, off ? "#6a7080" : "#fff8d8", `stroke="${INK}" stroke-width="3"`)}</g>`;
+  s += `<g transform="translate(890,1610) rotate(${n(ang)})">${rect(-44, -250, 88, 260, "#8f98a8", `rx="14" stroke="${INK}" stroke-width="4"`)}${rect(-58, -330, 116, 92, "#b9c2d0", `rx="12" stroke="${INK}" stroke-width="4"`)}${rect(-30, -246, 18, 250, "#dfe6f0", `opacity="0.6"`)}${rect(-10, -150, 26, 50, "#c23a2e", `rx="6" stroke="${INK}" stroke-width="3"`)}${ell(0, -332, 54, 14, off ? "#6a7080" : "#fff8d8", `stroke="${INK}" stroke-width="3"`)}</g>`;
   s += arm({ root: { edge: "bottom", at: 0.97 }, wrist: V(960, 1700), s: 2.3, bare: 0.2, bend: 0.05, sleeve: C.night, cuff: "lace", seed: 3, ink: "#3a2030", rot: -50, hand: { who: "lucia", curl: [0.85, 0.9, 0.9, 0.85], bend: -1, thumb: 0.3, tcurl: 0.7, side: 1 } });
   s += arm({ root: { edge: "bottom", at: 0.1 }, wrist: V(210, 1660), s: 2.2, bare: 0.2, bend: -0.05, sleeve: C.night, cuff: "lace", seed: 6, ink: "#3a2030", rot: 14, hand: { who: "lucia", curl: [0.1, 0.06, 0.1, 0.18], lift: [0, o.turnPage ?? 0, 0, 0], spread: 1.3, thumb: 0.8, side: -1 } });
-  if (off < 0.98) s += `<g opacity="${op(1 - off)}">` + lightBlobs(560, 1230, [640, 420, 250], "#ffe2a0", [0.1, 0.14, 0.2], 97, 0.75) + poly([V(700, 1420), V(260, 1000), V(760, 880)], "#fff3c4", `opacity="0.12" ${SCR}`) + "</g>";
+  // four fingers wrap the barrel and the thumb rests on the red switch (it goes down when she switches off: o.press 0..1)
+  { const pr = clamp(o.press ?? 0), fg = (y, w) => `<rect x="${-58}" y="${y}" width="${w}" height="30" rx="15" fill="#eab892" stroke="#3a2030" stroke-width="3.5"/>`;
+    s += `<g transform="translate(890,1610) rotate(${n(ang)})">${fg(-62, 104)}${fg(-30, 106)}${fg(2, 100)}<ellipse cx="14" cy="${n(-126 + 10 * pr)}" rx="26" ry="17" fill="#eab892" stroke="#3a2030" stroke-width="3.5"/><path d="M0,${n(-132 + 10 * pr)} q12,-8 24,0" stroke="#f8dccb" stroke-width="4" fill="none" stroke-linecap="round"/></g>`; }
+  s += "</g>";
+  if (off < 0.98) s += `<g opacity="${op(1 - off)}">` + lightBlobs(lens.x - 40, lens.y - 100, [640, 420, 250], "#ffe2a0", [0.1, 0.14, 0.2], 97, 0.75) + poly([lens, V(lens.x - 460 * Math.cos(up * 1.0 + 0.2), lens.y - 380 - 520 * up), V(lens.x + 140, lens.y - 440 - 520 * up)], "#fff3c4", `opacity="0.14" ${SCR}`) + "</g>";
+  // the quilt's edge hangs over the top of the frame, a soft shadow under it
+  s += `<g transform="translate(0,${n(tk * 1100)})"><path d="M-20,-1500 L1100,-1500 L1100,70 Q900,130 700,86 Q500,140 300,90 Q150,120 -20,80 Z" fill="#7a2026" stroke="${INK}" stroke-width="4"/>` + `<path d="M-20,80 Q150,120 300,90 Q500,140 700,86 Q900,130 1100,70 L1100,150 Q900,200 700,160 Q500,205 300,160 Q150,190 -20,150 Z" fill="#1b0e20" opacity="0.28" filter="url(#co-soft2)"/></g>`;
   if (off > 0.02) s += moonTint(off);
   return s;
 }
