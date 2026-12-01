@@ -44,28 +44,29 @@ counted the same way every time. Where a section below says otherwise, these eig
 | Role | Who | Model, effort | Does |
 |---|---|---|---|
 | Director | the thread's own session | Opus 5.5, **xhigh** (project setting) | plan, PANELS.md, **the clip generator (staging, camera, acting, timing)**, briefs, integration, checks, review, PR, delivery |
-| Creative director | `creative-director` | Fable 5.2, **xhigh** | new designs (character, set, prop, look) from the drawn panel sheet (`docs/rules/images.md`); reviews A and B, BOARD numbers when asked; never code |
+| Creative director | `creative-director` | Fable 5.2, **xhigh** | new character and creature designs from the drawn panel sheet, and the one check of the combined design sheets (`docs/rules/design-brief.md`; sets, props and light are the Opus director's); reviews A and B, BOARD numbers when asked; never code |
 | Builder | `builder` | Sonnet 5.5, high (Jonny, 8 Nov) | one specced task with exact numbers: a props file + its bench, a painted plate or env set, a grip test, a sound pick list, a mechanical fix the director measured. **Never a clip generator, a camera or the acting** |
 | Senior builder | `builder` with model opus, effort high | Opus 5.5 | rig, physics, shaders, VFX, render pipeline, timeline, new checks, bug fixes in existing systems |
 | Reviewer | `reviewer` | Opus 5.5 | fresh-eyes review of engine PRs only (engine/, qa/, render.yml, storyboards/lib/) |
 | Code locator | `Explore` | Haiku 5.5 | sweeps across many files |
 
 **Model split** (Jonny, standing rule since 14 Nov 2026, after a three-video trial): every thread, video directors
-included, runs on Opus 5.5. Fable 5.2 is used only for new designs: a thread that needs a design it cannot reuse hands
-just that design to a Fable 5.2 subagent. Sonnet builders only build and make no creative decisions.
-The Opus design trial (1 Dec 2026: Opus designs, Fable reviews the sheet early) is judged on cost too (Jonny, 1 Dec:
-"sounds reasonable"): each trial video's ledger row counts its Fable review rounds and the design's redo passes. If a
-second Fable round becomes the norm (La Mano Peluda's first design came back with 13 fixes), Fable designing directly
-is cheaper and the trial ends.
-**The design guide** (Jonny, 1 Dec 2026, ON TRIAL: "let fable create a written design paper ... and let opus then
-execute"): `docs/rules/design-guide.md`, written by Fable from the four fix lists of the first two trial videos and
-from Sol's items on 15 earlier videos. The Opus designer gets it with the brief (Part A, how to draw it so it reads);
-the builder gets Part B (glitches to design out before Sol) with the board brief. It is a living paper: right after
-Fable's design round 1 and right after Sol's round 1, the director adds each new kind of item as one how-to line with
-the number that fixed it, tallies the kinds that came back, and fills the video's scoreboard row (the guide's Part C;
-ten minutes, in the video's own pull request, copy to the project files). Judged on the next Opus-designed video:
-kept if Fable's round 1 has 7 fixes or fewer and no second round is needed (baseline 13 and 15, a second round both
-times); 13 or more, or a second round, and Fable designs directly again.
+included, runs on Opus 5.5. Fable 5.2 is used only for design work (the design split below): a thread hands just
+that to a Fable 5.2 subagent. Sonnet builders only build and make no creative decisions.
+**Design split** (Jonny's pick, 1 Dec 2026: "Fable designs people, Opus sets"; from the next new video): Fable 5.2
+designs the characters and creatures, Opus designs the sets, props and light, and Fable checks the combined sheets
+once before anything is built (`docs/rules/design-brief.md`). Why: in the Opus design trial of 1 Dec (Opus designs
+everything, Fable reviews the sheet early) Fable's first round came back with 13 and 15 fixes, then, with the design
+guide, with 13, 15, 8 and 15, a second round every time. Sets, rooms and light came out well; people and creatures
+did not. Videos already in production finish the way they started. Each video's ledger row counts the items of
+Fable's check, people and sets apart.
+**The design guide** (Jonny, 1 Dec 2026: "let fable create a written design paper ... and let opus then execute"):
+`docs/rules/design-guide.md`. It missed its trial mark (7 fixes or fewer, no second round) and stays as the living
+how-to for the Opus set work and for the Sol glitch kinds: the designers get it with the brief (Part A), the builder
+gets Part B (glitches to design out before Sol) with the board brief. Right after Fable's check and right after
+Sol's round 1, the director adds each new kind of item as one how-to line with the number that fixed it, tallies the
+kinds that came back, and fills the video's scoreboard row (the guide's Part C; ten minutes, in the video's own pull
+request, copy to the project files).
 
 Spawning: when the repo's agent types are loaded, use them by name (`subagent_type: "creative-director"` etc.). When
 they aren't (the repo root isn't registered), spawn a general-purpose agent with the role's model and effort
@@ -163,7 +164,7 @@ Jonny's MrBeast playbook already says to reuse sets (approved 8 Nov). So, before
 - **Reuse, but never instead of a needed design** (Jonny, 1 Dec 2026: "we can reuse yes but new designs should also be
   created if needed"). Rooms, props and side characters from the series' earlier clip libs (`tools/svg2d/lib/<series>-*.mjs`)
   are reused where they fit the story, which saves a design and review pass. When the video needs something the
-  library hasn't got, or a reused piece would weaken the story or the look, it gets a new design (Fable 5.2, the model
+  library hasn't got, or a reused piece would weaken the story or the look, it gets a new design (by the design
   split above). Reuse is never a reason to skip a needed design; PANELS.md names what is reused and what is new.
 
 ## Briefs and the work loop with builders
