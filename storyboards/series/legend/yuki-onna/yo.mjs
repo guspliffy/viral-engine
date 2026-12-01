@@ -175,9 +175,10 @@ shot("6c", "L05", () => LN("L05").end + 0.05, (u, x) => {
 });
 // 7 she glides out into the storm; no footprints in the fresh snow; the door bangs shut (wedge and snow die with the door)
 shot("7", "L05", () => LN("L05").end + 0.75, (u, x) => {
-  const E7 = (v) => E(v / (x.dur - 0.35)), poseAt = (v) => { const p = E7(v); return { x: lerp(560, 640, p), y: lerp(1500, 1250, p), k: lerp(6.8, 4.4, p) }; };
-  const q = poseAt(u), sut = clamp((u - (x.dur - 0.45)) / 0.18), turn = Math.sin(clamp(u / 0.5) * Math.PI);
-  const d = YO.doorway(u, { x: q.x, y: q.y, k: q.k, shut: sut, tilt: -7 * turn, lean: 3 * turn });
+  // R3 #18: head first (0-0.28 s), then the shoulders (0.05-0.4), then the glide starts (0.22 s) so hips and robe follow; the hem and hair trail behind
+  const E7 = (v) => E((v - 0.22) / (x.dur - 0.57)), poseAt = (v) => { const p = E7(v); return { x: lerp(560, 640, p), y: lerp(1500, 1250, p), k: lerp(6.8, 4.4, p) }; };
+  const q = poseAt(u), sut = clamp((u - (x.dur - 0.45)) / 0.18), tH = E(u / 0.28), tS = E((u - 0.05) / 0.35), vel = (E7(u + 0.05) - E7(u - 0.05)) * 10;
+  const d = YO.doorway(u, { x: q.x, y: q.y, k: q.k, shut: sut, yo: { fx: lerp(0.2, 0.95, tH), look: lerp(-0.6, 0.8, tH), tilt: 9 * tH, lean: 6 * tS, hemSw: -9 * vel + 2 * Math.sin(u * 9) * tS, hairLift: 0.8 + 0.4 * vel } });
   const dx0 = 180 + 720 * (1 - sut), dr = sut > 0 ? `<g transform="translate(${n(sh(u, 90) * 4 * Math.max(0, sut - 0.7))},0)"><clipPath id="doorclip"><rect x="180" y="240" width="720" height="1400"/></clipPath><g clip-path="url(#doorclip)"><rect x="${n(dx0)}" y="240" width="720" height="1400" fill="#5a4658" stroke="${L.INK}" stroke-width="5"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${n(dx0 + 120 * i)},240 l0,1400" stroke="#3a2c44" stroke-width="4"/>`).join("")}<rect x="${n(dx0)}" y="240" width="720" height="1400" fill="#241a2c" opacity="${n(0.25 * (1 - sut))}"/></g></g>` : "";
   // delayed secondary motion: hair and hem trail where she was 0.2 s ago
   const lag = (dt, ox, oy) => { const a = poseAt(Math.max(0, u - dt)); return { x: a.x + ox * a.k, y: a.y + oy * a.k }; }, hd = d.yuki.head, hl = lag(0.22, 6, -125), hm = lag(0.2, -12, -9), now = { x: q.x - 6 * q.k, y: q.y - 9 * q.k }, sway = Math.sin(u * 7) * 14 * q.k / 6.8;
