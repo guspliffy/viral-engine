@@ -261,6 +261,11 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   and board before the shards and fails the make script (exit 5) if any changed by the end; wired into wl-make.sh, the
   make script new boards copy. Should lower `renders` (lost full renders) to 0 from this cause. Proof: snap, edit a file,
   check -> exit 5 with the changed file; unchanged -> pass.
+- script length note (1 Dec, from the Hidebehind; waits for Jonny's "add them"): the Hidebehind's script had 94 words
+  and came out at 40.5 s; Jonny liked it but wrote "sad that its so short". Nothing showed the length before the build.
+  `node tools/svg2d/hookcheck.mjs lines.json` now also prints the length from the script (2.6 words/s + 0.3 s per line
+  gap, a floor: silent beats and songs come on top) and a NOTE SHORT under 50 s. Should stop a too-short story reaching
+  Jonny (judged on his next length note). Proof: Hidebehind ~40 s SHORT, Yuki-onna ~79 s (73.9 real); selftest ok.
 ## Rows
 
 | date | video | s | new | lookups | layouts | fix rounds | unseen | renders | waits | steps | min | machine | director | $ | score | notes | test |
