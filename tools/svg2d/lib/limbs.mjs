@@ -14,7 +14,9 @@
 //            square to the arm, through the point 120 hand units beyond the wrist (barAt() gives that point in the
 //            frame): draw the prop first, aim the arm so the prop crosses there, and the fist redraws its middle with
 //            the fingers curled over its front, the thumb across them and contact shadows at both sides.
-// The hand look is LL.meHand's (legend-llorona.mjs), drawn in the arm's own frame: wrist at the origin, fingers up (-y).
+//     look   'simple' (the default: one smooth silhouette, short joined finger lobes, a clear thumb, one soft crease; no
+//            knuckle / joint lines, so nothing can fan or cross in motion) | 'detailed' (four separate jointed fingers)
+// The detailed hand look is LL.meHand's (legend-llorona.mjs), drawn in the arm's own frame: wrist at the origin, fingers up (-y).
 const n = (v) => +v.toFixed(2);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
@@ -56,6 +58,34 @@ function holdHand(o, k, skin, skinS) {
   return s + `<path d="M-60,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.6"/>`;
 }
 
+// look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
+// palm + four short round lobes joined side by side (no gaps) + a thumb; a fist folds the thumb across the front.
+function simpleHand(o, k, skin, skinS) {
+  const pose = POSE[o.pose] ? o.pose : "open", P = POSE[pose], th = P.thumb, fist = pose === "grip" || pose === "point", FW = 46;
+  if (o.pose === "hold") {
+    const d = clamp((o.bar?.d ?? 30) / k, 18, 90), fill = o.bar?.fill ?? "#3a3030", by = -120, t = by - d / 2, b = by + d / 2;
+    let s = `<path d="M-88,6 Q-102,-80 -94,${n(t - 40)} Q0,${n(t - 70)} 94,${n(t - 40)} Q104,-80 86,6 Q0,34 -88,6 Z" fill="${skin}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    s += `<rect x="-118" y="${n(t)}" width="236" height="${n(d)}" fill="${fill}"/><path d="M-118,${n(t)} L118,${n(t)} M-118,${n(b)} L118,${n(b)}" stroke="${INK}" stroke-width="2.6"/>`;
+    s += `<path d="M-100,${n(t)} h12 v${n(d)} h-12 Z M88,${n(t)} h12 v${n(d)} h-12 Z" fill="#000" opacity="0.32"/>`;   // contact shadows
+    s += `<ellipse cx="4" cy="${n(b + 20)}" rx="76" ry="7" fill="#000" opacity="0.25"/>`;
+    const band = [[-66, 4], [-22, 12], [22, 9], [66, 0]].map(([fx, dl]) => `M${fx},${n(t - 14)} L${fx},${n(b - 12 + dl)}`).join(" ");   // the fingers: one band of four joined lobes over the bar's front
+    s += `<path d="${band}" fill="none" stroke="${INK}" stroke-width="${FW + 6}" stroke-linecap="round"/><path d="${band}" fill="none" stroke="${skin}" stroke-width="${FW}" stroke-linecap="round"/>`;
+    const thumb = `M-76,-24 Q-108,${n(b + 14)} -70,${n(b + 6)} L-30,${n(b + 2)}`;
+    s += `<path d="${thumb}" fill="none" stroke="${INK}" stroke-width="47" stroke-linecap="round" stroke-linejoin="round"/><path d="${thumb}" fill="none" stroke="${skin}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return s + `<path d="M-60,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.6"/>`;
+  }
+  const lens = { open: [86, 106, 98, 72], palm: [100, 112, 106, 88], grip: [20, 28, 24, 14], point: [158, 24, 22, 12] }[pose], fan = pose === "open" ? [-8, -2, 3, 9] : [0, 0, 0, 0];
+  const parts = [`M-88,6 Q-102,-80 -89,-170 L89,-170 Q104,-80 86,6 Q0,34 -88,6 Z`];
+  [-66, -22, 22, 66].forEach((fx, i) => parts.push([`M${fx},-160 L${fx + fan[i]},${-170 - lens[i]}`, FW]));
+  const thumb = fist ? [`M-74,-34 Q-106,-116 -52,-120 L-6,-114`, 42] : [`M-62,-36 Q-122,-58 ${n(-112 - 62 * th)},${n(-166 + 44 * th)}`, 46];
+  if (!fist) parts.push(thumb);
+  const ink = ([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 6}" stroke-linecap="round" stroke-linejoin="round"/>`, fillP = ([d, w]) => `<path d="${d}" fill="none" stroke="${skin}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let s = `<path d="${parts[0]}" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` + parts.slice(1).map(ink).join("") + `<path d="${parts[0]}" fill="${skin}"/>` + parts.slice(1).map(fillP).join("");
+  s += fist ? `<path d="M-30,-164 Q24,-150 80,-166" fill="none" stroke="${skinS}" stroke-width="4" stroke-linecap="round" opacity="0.55"/>` + ink(thumb) + fillP(thumb)
+    : `<path d="M-56,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" stroke-linecap="round" opacity="0.6"/>`;
+  return s;
+}
+
 export function attachedArm(o = {}) {
   const W = o.W ?? 1080, H = o.H ?? 1920, r = rootPoint(o.root, W, H), w = o.hand ?? { x: W / 2, y: H / 2 };
   const dx = w.x - r.x, dy = w.y - r.y, len = Math.max(1, Math.hypot(dx, dy)), ang = Math.atan2(dx, -dy) * 180 / Math.PI;
@@ -69,6 +99,7 @@ export function attachedArm(o = {}) {
   if (r.body) s += `<circle cx="0" cy="${n(L)}" r="${ro}" fill="${sleeve}" stroke="${INK}" stroke-width="3"/>`;
   s += `<path d="M${-wr - 5},26 Q0,48 ${wr + 5},26 L${wr + 7},62 Q0,84 ${-wr - 7},62 Z" fill="${mixc(sleeve, "#ffffff", 0.08)}" stroke="${INK}" stroke-width="2.4"/>`;
   s += `<path d="M-40,${n(Math.min(L * 0.3, 260))} Q-50,${n(Math.min(L * 0.55, 480))} -${ro - 30},${n(L * 0.9)} M44,${n(Math.min(L * 0.35, 300))} Q54,${n(Math.min(L * 0.6, 520))} ${ro - 20},${n(L * 0.95)}" fill="none" stroke="${sleeveS}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>`;
+  if (o.look !== "detailed") return s + simpleHand(o, k, skin, skinS) + "</g>";
   if (o.pose === "hold") return s + holdHand(o, k, skin, skinS) + "</g>";
   // the thumb (behind the palm)
   const ty0 = -40 - 30 * th;
