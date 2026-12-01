@@ -25,3 +25,22 @@ Global (items 25, 28, 55): captions now use one upper-third band (slots y 400 / 
 19. CONFIRMED (7). The floor drift (the "wedge") and the inner snow fade with the door and are gone at closure.
 20. PARTLY (8). Eyes look down, hands on the quilt over his shoulder and upper arm, shake amplitude drives the arms and the flakes (flakes fall with the shake). The flat hands sit on the quilt surface rather than gripping cloth.
 21. CONFIRMED (4, 4b, 3b, 7, 8). Hearth flame reduced to a small low fire during the night shots; the morning (8) is cool grey-blue daylight (cool glow, cool boards and floor, no amber).
+
+## Group 3 (items 22-38, middle)
+22. CONFIRMED (9). Both hands are fists on the handle; the contact frame has a white flash, eight wood chips with gravity, a body recoil and a notch in the log that grows with each stroke.
+23. CONFIRMED (9). The snow now lands on his collar (drop target moved to his neck, no oval at the waist), breaks into eleven fragments with gravity, and he flinches (lean, tilt, hop) on contact.
+24. PARTLY (9). No more flip-squash: he keeps his planted feet, upper body and head turn separately (lean, tilt, head yaw) and the axe stays in his hand, blade down. The legs do not step, so the "pivot" is upper-body only.
+25. CONFIRMED (10a, 15). The top-edge override is gone; captions sit in the 250-620 band, clear of faces (caption/face scan: no conflicts in these shots).
+26. CONFIRMED (10b). O-Yuki now walks in with a walk cycle tied to her glide (3 half-steps, feet together when she stops); he turns head and eyes to her.
+27. CONFIRMED (10b, 11). His walk phase is tied to the distance he travels (no foot cycling under a static torso), torso sways, umbrella arm bobs; his free hand is lowered and hers hang at her sides, so there is no hand cluster at the handle.
+28. CONFIRMED (11). Caption sits in the band at the top with both heads below it.
+29. CONFIRMED (11). A new print per planted step, trailing behind him only; her side of the snow is clear.
+30. CONFIRMED (12a). Both hold a sake cup in separate hands and bow together (small lean), standing apart.
+31. PARTLY (12b). Caption is above her head in the band; the swaddle/fingers and the baby's cheek were not reworked (baby rig left as designed).
+32. CONFIRMED for 12c (two rows of five, ten heads countable) and 14; PARTLY for 20, 22, 23, 24: kids() now draws ten under the futon in every room shot (default cnt 10), occluded in the tight framings, not individually re-checked in every strip.
+33. CONFIRMED (12c, 13). 12c is the family only (no neighbours); 13 has two new neighbours (brown/teal and green/amber) with no children, so nothing carries over or "grows".
+34. CONFIRMED (13). The cane layer dissolves in over 0.3 of the age range, before the pose bends, hand on the handle and tip planted.
+35. PARTLY (14). A visible needle and thread with a stitch cycle on her hand, his glance up and talking tilt/lean; the crouch is still the same sit pose.
+36. PARTLY (14, 20, 22-25). A large frost flower on the awake youngest's right cheek in every kids() shot, and the same flower on the same screen side on the grown daughter at the window. Not done: the small reaction at the lamp.
+37. CONFIRMED (14, 16). The lamp stays on his left in both shots, and its bloom on his skin is cut to about a quarter.
+38. PARTLY (14, 15). The wide now shows needle and thread moving; the close-up starts mid-stitch (sew 1.0) and stops within 0.5 s in the pinch. Not individually re-verified in the strip.
