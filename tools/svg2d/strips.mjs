@@ -8,26 +8,29 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-const a = process.argv.slice(2), pos = [], o = { fps: 12, cols: 8, w: 180, shots: "" };
+const a = process.argv.slice(2), pos = [], o = { fps: 12, cols: 8, w: 180, shots: "", t0: 0 };
 for (let i = 0; i < a.length; i++) a[i].startsWith("--") ? (o[a[i].slice(2)] = a[++i]) : pos.push(a[i]);
 const [board, video, out] = pos;
-if (!out) { console.error("usage: strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]"); process.exit(2); }
+if (!out) { console.error("usage: strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a] [--t0 s]"); process.exit(2); }
 const { TIMELINE, TL_LINES, LINE } = await import(pathToFileURL(resolve(board)).href);
 if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
-const fps = +o.fps, cols = +o.cols, w = +o.w, want = o.shots ? String(o.shots).split(",") : null;
+const fps = +o.fps, cols = +o.cols, w = +o.w, T0 = +o.t0, want = o.shots ? String(o.shots).split(",") : null;
 for (const id of want || []) if (!TIMELINE.some((s) => String(s.id) === id)) throw new Error("no shot " + id);
 const ff = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args]);
 const lab = (text) => `drawtext=text='${text}':fontcolor=white:fontsize=${Math.max(10, w / 11 | 0)}:box=1:boxcolor=black@0.6:boxborderw=2:x=3:y=3`;
 mkdirSync(out, { recursive: true });
-const tmp = mkdtempSync(resolve(out, ".tmp-")), picked = TIMELINE.filter((s) => !want || want.includes(String(s.id))), made = [];
+// --t0: the video is a window render that starts at timeline second T0 (sd-render --from T0): seek at t - T0, label with the
+// timeline time, and keep only shots that overlap the window (Sodder 1 Dec: fix windows could not be stripped, motion went unchecked).
+const vdur = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video]).toString();
+const tmp = mkdtempSync(resolve(out, ".tmp-")), picked = TIMELINE.filter((s) => (!want || want.includes(String(s.id))) && s.end > T0 && s.at < T0 + vdur).map((s) => ({ ...s, at: Math.max(s.at, T0), end: Math.min(s.end, T0 + vdur) })), made = [];
 // per-shot strip: frames over [at,end) at fps, each labelled with its time in the render
 for (const s of picked) {
   const f = `${out}/shot-${s.id}.jpg`;
-  ff("-ss", s.at, "-to", s.end, "-i", video, "-vf", `fps=${fps},scale=${w}:-2,${lab(`%{pts\\:flt\\:${s.at}}`)},tile=${cols}x${Math.ceil(Math.round((s.end - s.at) * fps) / cols)}`, "-frames:v", 1, "-q:v", 3, f);
+  ff("-ss", s.at - T0, "-to", s.end - T0, "-i", video, "-vf", `fps=${fps},scale=${w}:-2,${lab(`%{pts\\:flt\\:${s.at}}`)},tile=${cols}x${Math.max(1, Math.ceil(Math.round((s.end - s.at) * fps) / cols))}`, "-frames:v", 1, "-q:v", 3, f);
   console.log(f, `${s.at.toFixed(2)}-${s.end.toFixed(2)}s`); made.push(f);
 }
 // sheet: one still per shot (middle), labelled with the shot id
-picked.forEach((s, i) => ff("-ss", (s.at + s.end) / 2, "-i", video, "-frames:v", 1, "-vf", `scale=${w}:-2,${lab("shot " + s.id)}`, `${tmp}/${String(i).padStart(3, "0")}.png`));
+picked.forEach((s, i) => ff("-ss", (s.at + s.end) / 2 - T0, "-i", video, "-frames:v", 1, "-vf", `scale=${w}:-2,${lab("shot " + s.id)}`, `${tmp}/${String(i).padStart(3, "0")}.png`));
 ff("-framerate", 1, "-i", `${tmp}/%03d.png`, "-vf", `tile=${cols}x${Math.ceil(picked.length / cols)}`, "-frames:v", 1, "-q:v", 3, `${out}/sheet.jpg`);
 rmSync(tmp, { recursive: true, force: true });
 console.log(`${out}/sheet.jpg`, picked.length, "shots");
@@ -42,8 +45,17 @@ for (const l of readFileSync(resolve(board), "utf8").split("\n")) {
 // picture from the SHOTS.md table next to it (row "| 12 | lines | set | camera | action |" -> shots 12, 12a, 12b), and a
 // board without TL_LINES but with LINE ({id: {who, text, at, end}}) gets every line spoken during the shot.
 const table = {}, shotsMd = resolve(board, "..", "SHOTS.md");
-if (existsSync(shotsMd)) for (const r of readFileSync(shotsMd, "utf8").split("\n")) { const c = r.split("|").map((x) => x.trim()); if (/^\d+$/.test(c[1] || "") && c.length > 6) table[+c[1]] = c[c.length - 2]; }
-const pic = (id) => notes[id] || notes[id.replace(/^S0?/, "")] || table[parseInt(id.replace(/^S/, ""), 10)] || "-";
+// Sodder children, 1 Dec: rows named by shot id ("| S01a |", "| S08a/b/c |", "| S14a |") were skipped (only "| 12 |" matched), so
+// beats.txt went to Sol with 37 empty pictures and was filled by a scratch script. Now a row key is a number or an S-id with an
+// optional letter and "/b/c" siblings; lookup: exact id, then the id without a ".2" piece suffix, then the number alone.
+if (existsSync(shotsMd)) for (const r of readFileSync(shotsMd, "utf8").split("\n")) {
+  const c = r.split("|").map((x) => x.trim()), m = (c[1] || "").match(/^S?(\d+)([a-z]?)((?:\/[a-z])*)$/i); if (!m || c.length <= 6) continue;
+  const pre = /^S/i.test(c[1]) ? "S" + m[1] : m[1], txt = c[c.length - 2];
+  for (const l of [m[2], ...m[3].split("/").filter(Boolean)]) table[pre + l] ??= txt;
+  table[+m[1]] ??= txt;
+}
+const pic = (id) => { const base = String(id).replace(/\.\d+$/, "");
+  return notes[id] || notes[String(id).replace(/^S0?/, "")] || table[id] || table[base] || table[parseInt(String(id).replace(/^S/, ""), 10)] || "-"; };
 const LN = Object.fromEntries((TL_LINES || []).map((l) => [l.id, l]));
 const said = (s) => { const ln = LN[s.line]; if (ln) return `${ln.who}: "${ln.text}"`; if (!LINE) return "-";
   const xs = Object.values(LINE).filter((l) => l.at < s.end && l.end > s.at); return xs.length ? xs.map((l) => `${l.who}: "${l.text}"`).join(" / ") : "-"; };
