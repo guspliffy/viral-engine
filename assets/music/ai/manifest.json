@@ -7651,6 +7651,457 @@
      "loudnessLUFS": -18.2
     }
    ]
+  },
+  {
+   "id": "sd-fire",
+   "kind": "music",
+   "files": [
+    "sd-fire/sd-fire-01.ogg",
+    "sd-fire/sd-fire-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 70.8,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 13.711,
+   "prompt": [
+    "60 BPM, C minor. Urgent tremolo strings rising in pitch over a slow timpani roll, low brass swells underneath, a sense of fire and panic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, C minor. Fast bowed tremolo violins and violas climbing, timpani rolling, horns rising, dread and urgency. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9701,
+    9701
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-fire/sd-fire-01.ogg",
+     "seed": 9701,
+     "durationSec": 15.197,
+     "bars": 4,
+     "bpm": 63.2,
+     "beatSpread": 0.081,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sd-fire/sd-fire-02.ogg",
+     "seed": 9701,
+     "durationSec": 12.225,
+     "bars": 4,
+     "bpm": 78.5,
+     "beatSpread": 0.055,
+     "steadyBeat": true,
+     "clap": -0.047,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sd-carol",
+   "kind": "music",
+   "files": [
+    "sd-carol/sd-carol-01.ogg",
+    "sd-carol/sd-carol-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 66.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.71,
+   "prompt": [
+    "60 BPM, F major. A gentle music-box celesta lullaby, a soft Christmas carol feeling like Silent Night, warm strings underneath, cozy and tender. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, F major. Soft celesta and glockenspiel play a slow tender Christmas lullaby, quiet warm strings, old-fashioned and peaceful. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9711,
+    9711
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-carol/sd-carol-01.ogg",
+     "seed": 9711,
+     "durationSec": 13.769,
+     "bars": 4,
+     "bpm": 69.7,
+     "beatSpread": 0.035,
+     "steadyBeat": true,
+     "clap": -0.079,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "sd-carol/sd-carol-02.ogg",
+     "seed": 9711,
+     "durationSec": 7.651,
+     "bars": 2,
+     "bpm": 62.7,
+     "beatSpread": 0.063,
+     "steadyBeat": false,
+     "clap": -0.167,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sd-pizz",
+   "kind": "music",
+   "files": [
+    "sd-pizz/sd-pizz-01.ogg",
+    "sd-pizz/sd-pizz-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 60.9,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 15.767,
+   "prompt": [
+    "60 BPM, D minor. Soft careful pizzicato strings creeping step by step, sparse, quiet suspense, a muted bass pluck. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Quiet plucked strings, slow sneaking pizzicato pattern, tense and curious. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9721,
+    9721
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-pizz/sd-pizz-01.ogg",
+     "seed": 9721,
+     "durationSec": 15.534,
+     "bars": 4,
+     "bpm": 61.8,
+     "beatSpread": 0.049,
+     "steadyBeat": true,
+     "clap": -0.067,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sd-pizz/sd-pizz-02.ogg",
+     "seed": 9721,
+     "durationSec": 15.999,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.004,
+     "steadyBeat": true,
+     "clap": -0.056,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sd-hit",
+   "kind": "music",
+   "files": [
+    "sd-hit/sd-hit-01.ogg",
+    "sd-hit/sd-hit-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A sudden dark orchestral hit: horns and timpani strike together, then shuddering tremolo strings decaying. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A loud ominous orchestra stab with low brass and timpani, one shock, strings fading. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9731,
+    9731
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-hit/sd-hit-01.ogg",
+     "seed": 9731,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.153,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sd-hit/sd-hit-02.ogg",
+     "seed": 9731,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.12,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sd-rescue",
+   "kind": "music",
+   "files": [
+    "sd-rescue/sd-rescue-01.ogg",
+    "sd-rescue/sd-rescue-02.ogg"
+   ],
+   "tags": [
+    "action"
+   ],
+   "mood": "action",
+   "bpm": 75.6,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 18.5,
+   "prompt": [
+    "90 BPM, C minor. Desperate fast orchestral music: driving low strings ostinato, horns climbing in alarm, timpani hits, urgent and frantic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "90 BPM, C minor. Frantic orchestral chase, rushing strings, rising brass, pounding timpani, desperation. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9741,
+    9741
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-rescue/sd-rescue-01.ogg",
+     "seed": 9741,
+     "durationSec": 21.328,
+     "bars": 8,
+     "bpm": 90.0,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.101,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sd-rescue/sd-rescue-02.ogg",
+     "seed": 9741,
+     "durationSec": 15.673,
+     "bars": 4,
+     "bpm": 61.2,
+     "beatSpread": 0.054,
+     "steadyBeat": true,
+     "clap": -0.12,
+     "loudnessLUFS": -17.3
+    }
+   ]
+  },
+  {
+   "id": "sd-dawn",
+   "kind": "music",
+   "files": [
+    "sd-dawn/sd-dawn-01.ogg"
+   ],
+   "tags": [
+    "sad"
+   ],
+   "mood": "sad",
+   "bpm": 71.3,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 13.468,
+   "prompt": [
+    "60 BPM, A minor. A lone slow cello melody, grieving and quiet, very sparse, a cold winter morning. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, A minor. Solo cello plays a slow sad melody, soft and empty, grief. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9751
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-dawn/sd-dawn-01.ogg",
+     "seed": 9751,
+     "durationSec": 13.468,
+     "bars": 4,
+     "bpm": 71.3,
+     "beatSpread": 0.068,
+     "steadyBeat": false,
+     "clap": -0.045,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sd-brass",
+   "kind": "music",
+   "files": [
+    "sd-brass/sd-brass-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.1,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 7.988,
+   "prompt": [
+    "60 BPM, D minor. Low menacing brass, trombones and tuba playing a slow sinister minor phrase, a soft bass drum underneath, threat. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Ominous low horns and trombones, slow threatening melody, dark. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9761
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-brass/sd-brass-01.ogg",
+     "seed": 9761,
+     "durationSec": 7.988,
+     "bars": 2,
+     "bpm": 60.1,
+     "beatSpread": 0.051,
+     "steadyBeat": true,
+     "clap": -0.213,
+     "loudnessLUFS": -16.6
+    }
+   ]
+  },
+  {
+   "id": "sd-carol-minor",
+   "kind": "music",
+   "files": [
+    "sd-carol-minor/sd-carol-minor-01.ogg",
+    "sd-carol-minor/sd-carol-minor-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 61.0,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 15.755,
+   "prompt": [
+    "60 BPM, D minor. A slow eerie music-box celesta lullaby in a minor key, a broken Christmas carol, thin high strings, unsettling. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. A Christmas lullaby turned sad and haunted, slow celesta in minor, ghostly violins. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9771,
+    9771
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-carol-minor/sd-carol-minor-01.ogg",
+     "seed": 9771,
+     "durationSec": 15.511,
+     "bars": 4,
+     "bpm": 61.9,
+     "beatSpread": 0.085,
+     "steadyBeat": false,
+     "clap": -0.076,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sd-carol-minor/sd-carol-minor-02.ogg",
+     "seed": 9771,
+     "durationSec": 15.999,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.006,
+     "steadyBeat": true,
+     "clap": -0.141,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sd-violin",
+   "kind": "music",
+   "files": [
+    "sd-violin/sd-violin-01.ogg",
+    "sd-violin/sd-violin-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A single high violin note held softly, then slowly fading, thin and fragile, very quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "One quiet sustained violin harmonic, fragile and eerie, fading out. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9781,
+    9781
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sd-violin/sd-violin-01.ogg",
+     "seed": 9781,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.022,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sd-violin/sd-violin-02.ogg",
+     "seed": 9781,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.117,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
