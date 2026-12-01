@@ -515,8 +515,9 @@ export function maryHandLocal(Wd, o = {}) {
   const L4 = MH.lobes.map(lobe), thumb = { d: `M${f(-0.4 * Wd)},${f(-0.22 * Wd)} Q${f(-0.66 * Wd)},${f(-0.38 * Wd)} ${f(-0.74 * Wd)},${f(-0.72 * Wd)}`, tip: [-0.75 * Wd, -0.8 * Wd] };
   const palm = `M${f(-0.4 * Wd)},${f(0.02 * Wd)} Q${f(-0.54 * Wd)},${f(-0.5 * Wd)} ${f(-0.52 * Wd)},${f(-0.98 * Wd)} L${f(-0.5 * Wd)},${f(-1.13 * Wd)} L${f(0.5 * Wd)},${f(-1.12 * Wd)} L${f(0.52 * Wd)},${f(-0.98 * Wd)} Q${f(0.55 * Wd)},${f(-0.48 * Wd)} ${f(0.4 * Wd)},${f(0.02 * Wd)} Q0,${f(0.1 * Wd)} ${f(-0.4 * Wd)},${f(0.02 * Wd)} Z`;
   const strokes = [...L4.map((l) => [l.d, th]), [thumb.d, 0.28 * Wd]], lw = Math.max(2.4, Wd * 0.012);
-  const ink = strokes.map(([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w + lw * 2)}" stroke-linecap="round"/>`).join("") + `<path d="${palm}" fill="${INK}" stroke="${INK}" stroke-width="${f(lw * 2)}" stroke-linejoin="round"/>`;
-  const fill = (c) => strokes.map(([d, w]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f(w)}" stroke-linecap="round"/>`).join("") + `<path d="${palm}" fill="${c}"/>`;
+  const flat = o.flat ? L4.map((l) => [l.tip[0], l.tip[1] + th * 0.22]) : [];
+  const ink = strokes.map(([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w + lw * 2)}" stroke-linecap="round"/>`).join("") + `<path d="${palm}" fill="${INK}" stroke="${INK}" stroke-width="${f(lw * 2)}" stroke-linejoin="round"/>` + flat.map(([x, y]) => E(x, y, th * 0.6 + lw, th * 0.44 + lw, INK)).join("");
+  const fill = (c) => strokes.map(([d, w]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f(w)}" stroke-linecap="round"/>`).join("") + `<path d="${palm}" fill="${c}"/>` + flat.map(([x, y]) => E(x, y, th * 0.6, th * 0.44, c)).join("");
   // shading: the far side (+x) and the finger roots in the shadow tone; the lit side keeps the pale skin
   let s = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(-0.6 * Wd)}" y1="0" x2="${f(0.6 * Wd)}" y2="${f(-0.3 * Wd)}"><stop offset="0" stop-color="${sh}" stop-opacity="0"/><stop offset="0.55" stop-color="${sh}" stop-opacity="0.15"/><stop offset="1" stop-color="${sh}" stop-opacity="0.75"/></linearGradient></defs>`;
   s += ink + fill(sk) + `<g opacity="1">${fill(`url(#${id})`)}</g>`;
@@ -525,7 +526,7 @@ export function maryHandLocal(Wd, o = {}) {
   s += L(`M${f(-0.3 * Wd)},${f(-0.42 * Wd)} Q${f(0)},${f(-0.3 * Wd)} ${f(0.3 * Wd)},${f(-0.48 * Wd)}`, lw * 0.8, sh, `opacity="0.6"`);
   // pressed on the glass: six flattened contact pads
   const pads = [...L4.map((l) => l.tip), thumb.tip, [0, -0.2 * Wd]];
-  if (press > 0) pads.forEach(([x, y], i) => { s += E(x, y + (i === 5 ? 0 : th * 0.12), (i === 5 ? 0.2 : i === 4 ? 0.1 : 0.11) * Wd, (i === 5 ? 0.08 : 0.075) * Wd, C.yPad, `opacity="${op(0.9 * press)}"`); });
+  if (press > 0) pads.forEach(([x, y], i) => { const fl = o.flat ? 1.35 : 1; s += E(x, y + (i === 5 ? 0 : th * (o.flat ? 0.2 : 0.12)), (i === 5 ? 0.2 : i === 4 ? 0.1 : 0.11) * Wd * fl, (i === 5 ? 0.08 : 0.075) * Wd * (o.flat ? 0.8 : 1), C.yPad, `opacity="${op(0.9 * press)}"`); });
   return { svg: s, pads, outline: [palm, ...strokes] };
 }
 // the pressed hand in screen px: wrist {x,y}, ang (deg, fingers' direction, 0 = up), W palm width, root {x,y} where
@@ -533,7 +534,7 @@ export function maryHandLocal(Wd, o = {}) {
 export function glassPalm(o = {}) {
   const Wd = o.W ?? 210 * (o.k ?? 1.3), wr = o.wrist, rt = o.root, press = o.press ?? 1;
   const dx = wr.x - rt.x, dy = wr.y - rt.y, l = Math.hypot(dx, dy) || 1, armAng = Math.atan2(dx, -dy) / D2R, ang = o.ang ?? armAng;
-  const h = maryHandLocal(Wd, { press }), ca = Math.cos(ang * D2R), sa = Math.sin(ang * D2R), toS = ([x, y]) => ({ x: wr.x + x * ca - y * sa, y: wr.y + x * sa + y * ca });
+  const h = maryHandLocal(Wd, { press, flat: o.inGlass }), ca = Math.cos(ang * D2R), sa = Math.sin(ang * D2R), toS = ([x, y]) => ({ x: wr.x + x * ca - y * sa, y: wr.y + x * sa + y * ca });
   const g = (inner) => `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)})">${inner}</g>`;
   // the fog ring: uneven, densest at the pads, no glow (drawn under the hand)
   const ring = o.ring ?? 40;
@@ -544,8 +545,17 @@ export function glassPalm(o = {}) {
   let arm = `<path d="M${f(wr.x + nx * Wd * 0.3)},${f(wr.y + ny * Wd * 0.3)} L${f(cuff.x + nx * Wd * 0.3)},${f(cuff.y + ny * Wd * 0.3)} L${f(cuff.x - nx * Wd * 0.3)},${f(cuff.y - ny * Wd * 0.3)} L${f(wr.x - nx * Wd * 0.3)},${f(wr.y - ny * Wd * 0.3)} Z" fill="${C.ySkinS}" stroke="${INK}" stroke-width="3"/>`;
   arm += `<path d="M${f(cuff.x + nx * cw)},${f(cuff.y + ny * cw)} L${f(rt.x + nx * rw)},${f(rt.y + ny * rw)} L${f(rt.x - nx * rw)},${f(rt.y - ny * rw)} L${f(cuff.x - nx * cw)},${f(cuff.y - ny * cw)} Z" fill="${C.yDress}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
   arm += L(`M${f(cuff.x + nx * cw * 0.95 - ux * 14)},${f(cuff.y + ny * cw * 0.95 - uy * 14)} L${f(cuff.x - nx * cw * 0.95 - ux * 14)},${f(cuff.y - ny * cw * 0.95 - uy * 14)}`, Wd * 0.09, C.yLace, `stroke-dasharray="${f(Wd * 0.05)} ${f(Wd * 0.025)}"`) + L(`M${f(cuff.x + nx * cw * 0.5 - ux * 60)},${f(cuff.y + ny * cw * 0.5 - uy * 60)} L${f(rt.x + nx * rw * 0.4)},${f(rt.y + ny * rw * 0.4)}`, Wd * 0.05, C.yDressHi, `opacity="0.5"`);
-  const svg = fogS + key("mary", arm + g(h.svg));
   const pads = h.pads.map(toS), pc = toS([0, -0.55 * Wd]);
+  if (o.inGlass) {
+    const gid = uid("fa"), aw = Wd * 0.3, rw2 = Wd * 0.2;
+    let fa = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(wr.x)}" y1="${f(wr.y)}" x2="${f(rt.x)}" y2="${f(rt.y)}"><stop offset="0" stop-color="#b9b6d6" stop-opacity="0.85"/><stop offset="0.45" stop-color="#5d6390" stop-opacity="0.5"/><stop offset="1" stop-color="#1c2140" stop-opacity="0"/></linearGradient></defs>`;
+    fa += `<path d="M${f(wr.x + nx * aw)},${f(wr.y + ny * aw)} Q${f((wr.x + rt.x) / 2 + nx * aw * 1.05)},${f((wr.y + rt.y) / 2 + ny * aw * 1.05)} ${f(rt.x + nx * rw2)},${f(rt.y + ny * rw2)} L${f(rt.x - nx * rw2)},${f(rt.y - ny * rw2)} Q${f((wr.x + rt.x) / 2 - nx * aw * 1.05)},${f((wr.y + rt.y) / 2 - ny * aw * 1.05)} ${f(wr.x - nx * aw)},${f(wr.y - ny * aw)} Z" fill="url(#${gid})"/>`;
+    const rim = `<g filter="url(#bm-b8)" opacity="0.7">` + g(h.outline.map((d) => typeof d === "string" ? `<path d="${d}" fill="none" stroke="#8fa6d8" stroke-width="${f(Wd * 0.06)}"/>` : `<path d="${d[0]}" fill="none" stroke="#8fa6d8" stroke-width="${f(d[1] + Wd * 0.06)}" stroke-linecap="round"/>`).join("")) + `</g>`;
+    const top = toS([0, -1.5 * Wd]), sheen = `<path d="M${f(top.x + 40)},${f(top.y - 80)} L${f(top.x + 110)},${f(top.y - 80)} L${f(pc.x - 120)},${f(wr.y + 160)} L${f(pc.x - 190)},${f(wr.y + 160)} Z" fill="#ffffff" opacity="0.13"/>`;
+    const svg = fa + rim + key("mary", `<g style="filter:saturate(0.7)">${g(h.svg)}</g>`) + fogS + sheen;
+    return { svg, pads, tips: pads.slice(0, 4), palm: pc, top };
+  }
+  const svg = fogS + key("mary", arm + g(h.svg));
   return { svg, pads, tips: pads.slice(0, 4), palm: pc, top: toS([0, -1.5 * Wd]) };
 }
 // kept for callers: the four fingertip pads of a glassPalm with the same arguments
@@ -660,9 +670,9 @@ export function towelOver(x, y, w, h, t = 0, o = {}) {
 export function frame0(t = 0, o = {}) {
   // Fable R1 #1: the hand turned 30 deg, fingers toward her cheek; the forearm reaches in from the right edge 17 deg
   // above level; palm 432 px tall, 60 px from the right edge at t 0; slides 130 px to her cheek from 0.3 s
-  const u = ease(clamp((t - 0.3) / 1.6)), sl = u * 180, Wd = 270, ang = -30, rt = { x: 1330, y: 1180 + 430 * 0.315 };
-  const wr = (v) => ({ x: 905 - v, y: 1180 - v * 0.1 }), w = wr(sl), ring = 30 + 60 * ease(clamp(t / 1.8));
-  const P0 = glassPalm({ wrist: wr(0), root: rt, W: Wd, ang }), P1 = glassPalm({ wrist: w, root: rt, W: Wd, ang, press: 0.85 + 0.15 * u, ring });
+  const u = ease(clamp((t - 0.3) / 1.6)), sl = u * 180, Wd = 270, ang = -30;
+  const wr = (v) => ({ x: 905 - v, y: 1180 - v * 0.1 }), w = wr(sl), ring = 30 + 60 * ease(clamp(t / 1.8)), rt = { x: w.x + 150, y: w.y + 250 };
+  const P0 = glassPalm({ wrist: wr(0), root: { x: 1055, y: 1430 }, W: Wd, ang, inGlass: 1 }), P1 = glassPalm({ wrist: w, root: rt, W: Wd, ang, press: 0.85 + 0.15 * u, ring, inGlass: 1 });
   const trails = sl > 4 ? P0.tips.map((a, i) => ({ d: `M${f(a.x)},${f(a.y)} L${f(P1.tips[i].x)},${f(P1.tips[i].y)}`, w: Wd * 0.2 })) : [];
   const br = 0.5 + 0.5 * Math.sin(t * TAU / 3.4 + 3);
   const fogIn = [{ x: P0.palm.x - 40, y: P0.palm.y - 30, r: 250, a: 0.3, sq: 0.9 }], fogs = [{ x: 410, y: 1085, r: 70 + 36 * br, a: 0.22 + 0.2 * br, sq: 0.6 }];
@@ -1021,12 +1031,11 @@ export function phoneScreenView(w, h, t = 0, o = {}) {
     s += `<g filter="url(#bm-mary)">${key("mary", fig({ who: "mary", x: ax, y: ay + (168 - 13 * 0.86) * ak, k: ak, turn: 0.3, hturn: 0.05, tilt: 8, legs: "none", stare: 1, open: 1, tear: 1, look: [0.5, 0.35], lt: { dir: [1, -0.5], col: "#e8e4ff", a: 0.25 } }, t).svg)}</g>`;
   }
   const hx = mxh - 290, hy = myh + 16 * mk + 1.5 * mk - 50 - 1.46 * 150;
-  if (o.mary !== 0) s += key("mary", L(`M${f(hx - 40)},${f(hy - 420)} L${f(hx - 10)},${f(hy - 40)}`, 130, INK) + L(`M${f(hx - 40)},${f(hy - 420)} L${f(hx - 10)},${f(hy - 40)}`, 122, C.yDress));
+  if (o.mary !== 0) s += key("mary", `<g transform="translate(${f(mxh - 205)},${f(myh + 70)}) rotate(205)">${maryHandLocal(150, { press: 0 }).svg}</g>`);
   s += `<g filter="url(#bm-dim)">` + key("face", headAt("mia", mxh, myh, mk, { th: -8, fear: 1, open: 1.2, mouth: "terror", look: [-0.55, -0.95], blink: o.blink ?? 0, neck: 16, collar: C.mPj, lt: { dir: [0.4, -1], col: "#ffc070", a: 0.45 } }, t)) + `</g>`;
   if (o.mary !== 0) {
     // her hand: pale, 150 px wide, fingers down, 40 px above Mia's shoulder; the dark sleeve comes from behind
-    const Wd = 150;
-    s += key("mary", `<g transform="translate(${f(hx)},${f(hy)}) rotate(172)">${maryHandLocal(Wd, { press: 0 }).svg}</g>`);
+    // (drawn above, behind Mia's head: only the pale hand shows past her hair, ~40 px above the shoulder line)
   }
   // one gloss band across the glass
   s += `<path d="M${f(w * 0.62)},0 L${f(w * 0.62 + 60)},0 L${f(w * 0.08 + 60)},${f(h)} L${f(w * 0.08)},${f(h)} Z" fill="#ffffff" opacity="0.12"/>`;
