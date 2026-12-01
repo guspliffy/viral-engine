@@ -1,4 +1,4 @@
-# El Coco: shot list, rough draft 2 (draft 1 + the director's three fixes) (STORY-v2.md beats, lines.json, design lib tools/svg2d/lib/legend-coco.mjs)
+# El Coco: shot list, rough draft 3 (draft 2 + the command opening L00) (STORY-v2.md beats, lines.json, design lib tools/svg2d/lib/legend-coco.mjs)
 
 Board `co.mjs` (voice-led like drude/dr.mjs): every beat starts when the previous one ends; its line sits `lead` s into the beat;
 a beat lasts max(story time x 1.10, lead + line + tail), so the real voice lengths decide the timing (L01-L14 from out/legend-coco/vo,
@@ -7,10 +7,13 @@ Render: `node storyboards/series/legend/el-coco/co-render.mjs <subs.mp4> <nosubs
 Rules kept in every shot: Coco on screen 0-10.5 s with a new angle at most every 2.5 s; every figure acts (breath, blink, head, fingers, cloth,
 cat); every shot has a slow push or pull; subtitles upper third, word by word (74 px), no other lettering.
 
-| Beat | Time (1x) | Line | Shots (id: picture, motion) | Tension |
+Draft 3: beat 0 (L00, narrator: "If you hear tapping on your roof tonight... close your eyes.") opens the film; L01 follows after a 0.2 s breath; every time below is the draft-2 time + 2.9 s (the film is 69.4 s).
+
+| Beat | Time (1x, draft 2) | Line | Shots (id: picture, motion) | Tension |
 |---|---|---|---|---|
-| 1 | 0.0-2.8 | L01 | 1a roof wide (frame 0): head turns from 0.15 s, fingers drum, wall hand taps, blink. The ONLY wide: no later cut returns to it | H |
-| 2 | 2.8-5.5 | L02 | 2a SIDE close-up, mirrored + rolled 5 deg: hooded head pressed to the bricks, ear on the wall, eye half shut, listening; 2b fingers drumming on the tiles (close) | H |
+| 0 | 0.0-2.9 | L00 | 0a roof wide (frame 0): head turns from 0.15 s, fingers drum (taps start 0.2 s), wall hand taps, blink; 0b on "close your eyes": the fingers drumming on the tiles (close) | H |
+| 1 | 2.9-5.4 | L01 | 1a SIDE close-up, mirrored + rolled 5 deg: hooded head pressed to the bricks, ear on the wall, eye half shut, listening. No later cut returns to the wide | H |
+| 2 | 5.4-8.2 | L02 | 2 the mirrored hand on the wall, his head over it, rolled 8 deg (fingers + ear were just used; a long narrator cycles on to the low angle) | H |
 | 3 | 5.5-10.5 | L03 | 3a LOW ANGLE from the eave up: rolled camera, eave silhouette in front, warm window light rising from below, his head tilts down to us (a long narrator cycles with `hand`: mirrored hand on the wall); 3e extreme close: the lid lifts, the eye glints (on "still awake") | H |
 | 4 | 10.5-13.5 | L04 | 4a bedroom: Abuela strokes + sings, Lucia's eyes ease shut, candle; ONE frame with a too-long finger (lesson 6); 4b coconut on the shelf, dust drifts down (a tile shifts) | L calm |
 | 5 | 13.5-16.8 | - | 5a she yawns, leans, blows the candle out; 5b roof OVER HIS SHOULDER, mirrored, looking down the tiles at the lit window: the hood lifts and turns | H |

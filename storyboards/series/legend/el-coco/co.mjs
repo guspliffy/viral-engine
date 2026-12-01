@@ -60,7 +60,7 @@ export const ORDER = Object.keys(LINE).sort();
 // [beat, line, nominal s, { lead: line starts this long after the beat, tail: air after the line, calm }]
 // A beat is as long as max(nominal, lead + line + tail): the voice leads. Beat 13 (the held moment) has no line: sound is OUT.
 const CFG = [
-  [1, "L01", 2.75, { lead: 0.05, tail: 0.2 }], [2, "L02", 2.75, { lead: 0.1, tail: 0.2 }], [3, "L03", 3.3, { lead: 0.1, tail: 0.55 }],
+  [0, "L00", 2.9, { lead: 0.05, tail: 0.1 }], [1, "L01", 2.5, { lead: 0.05, tail: 0.2 }], [2, "L02", 2.75, { lead: 0.1, tail: 0.2 }], [3, "L03", 3.3, { lead: 0.1, tail: 0.55 }],
   [4, "L04", 3.0, { lead: 0.2, tail: 0.3, calm: 1 }], [5, null, 3.3, {}], [6, "L05", 3.3, { lead: 0.15, tail: 0.2 }], [7, null, 3.3, {}],
   [8, "L06", 3.3, { lead: 0.15, tail: 0.3 }], [9, "L07", 2.9, { lead: 1.55, tail: 0.1, calm: 1 }], [10, null, 3.3, {}],
   [11, "L08", 3.3, { lead: 0.55, tail: 0.5 }], [12, "L09", 3.3, { lead: 0.2, tail: 0.3 }], [13, null, 4.4, {}],
@@ -220,8 +220,10 @@ const NIGHT = 0.5, DAY = 0.4;
 const CAP_TOP = [330, 260, 400, 480, 560, 640, 700], CAP_FACE = [300, 230, 380];
 
 // ---- 1-3: THE OPENING (0 - ~13 s): he is on screen in every shot
-shot("1a", 1, () => B(1).at, NIGHT, OPEN.wide, CAP_TOP);   // frame 0: the wide roof. The only wide: never again
-seq("2", 2, B(2).at, B(2).end, [OPEN.ear, OPEN.fingers], NIGHT, CAP_TOP);
+shot("0a", 0, () => B(0).at, NIGHT, OPEN.wide, CAP_TOP);   // frame 0: the wide roof (command line L00). The only wide: never again
+shot("0b", 0, () => Math.max(B(0).at + 1.2, Math.min(B(0).at + 2.5, WD("L00", "close") - 0.15)), NIGHT, OPEN.fingers, CAP_TOP);   // "close your eyes": his fingers drum on the tiles
+shot("1a", 1, () => B(1).at, NIGHT, OPEN.ear, CAP_TOP);   // L01: the side close-up, ear on the bricks
+seq("2", 2, B(2).at, B(2).end, [OPEN.hand, OPEN.low], NIGHT, CAP_TOP, 3.1);   // the existing order goes on; the mirrored hand on the wall (fingers + ear were just used)
 { const eyeAt = Math.min(B(3).end - 2.0, Math.max(B(3).at + 1.6, WD("L03", "still") - 0.3));
   seq("3", 3, B(3).at, eyeAt, [OPEN.low, OPEN.hand, OPEN.low], NIGHT, CAP_TOP, 3.1);
   shot("3e", 3, () => eyeAt, NIGHT, (u, x) => OPEN.eye(u, x, { at: 0.25 }), CAP_TOP); }
