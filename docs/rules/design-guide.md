@@ -506,7 +506,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 |---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
 | The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
-| Villisca (1 Dec) | yes | 8 (merged by root cause; item 2 alone spans 15 shots) | yes (pending) | ? | 2 (A11 threat as parts only, A2 ceiling from below), added after the fix is confirmed |
+| Villisca (1 Dec) | yes | 8 (merged by root cause; item 2 alone spans 15 shots), FAIL by the trial rule | yes (pending) | ? | 2 (A11 threat as parts only, A2 ceiling from below), added after the fix is confirmed |
 
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
 newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
