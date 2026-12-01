@@ -112,6 +112,12 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   at rising scale with each number SHOWN as a picture (4 friends fail, 40 creep, 250 make it), it nearly works, fails
   at the last step, then the turn. Real numbers carry a source on screen, own estimates are marked "≈".
 
+- **Bored check + tension sandwich** (Jonny 30 Nov, every story): after writing, read the script as a viewer and mark
+  every spot where they would get bored (an explaining line, two quiet beats in a row, a repeat, a date or fact over a
+  calm wide), then fix each one (cut, show it in action, or put a danger sign in the shot). Low-tension moments are
+  allowed and wanted (calm before the storm), but each one sits between two higher-tension moments, never two lows in
+  a row. The outline carries the check as a table: spot, why bored, fix.
+
 - **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
   Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
   the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
@@ -250,6 +256,13 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **A hook caption from frame 0** (29 Oct), at most ~6 words, raising a question without the twist.
 - **A video cut into short parts**: EVERY part opens on its own hook shot the long film does not have (14 Nov); a part
   that just continues the film loses viewers at the start.
+
+- **Opening type follows the data** (Jonny 30 Nov 22:37 Berlin, "lets follow the data"; read in
+  analytics/2026-11-30-tiktok-insta-ranking/): the top TikTok curves and Instagram plays open on a threat coming for
+  YOU at home tonight, big in frame 0 and on screen to ~8 s, WITH a command about your body or house (don't open,
+  don't look, don't answer, don't open your eyes). Command openings are allowed; the command must be about something
+  the viewer really does (a seed-sweeping command lost, Strigoi). "In <country>, they call him..." is one option among
+  others, not the default for every legend. Each outline offers both kinds and stars the stronger one.
 
 ## 3. Narrator, voices and text
 
