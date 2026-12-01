@@ -33,7 +33,7 @@ OPENER: A or B · STAKE LINE: "<the first narrator line>"
   (producer, 28 Nov 2026), never cut from a render frame: a prompt plus 2-3 clean, captions-off frames as references
   (recipe in `docs/rules/images.md`), then the house lettering on top; deliver the clean picture too.
 - **Covers in one folder** (producer, 1 Dec 2026): every cover goes to `/mnt/project-files/covers/<series>/<video>/`
-  (series: `legend`, `crime`, `kid-vs-dad`, ...) as `<video>-cover-<A|B>-lettered.jpg` and `<video>-cover-<A|B>-clean.png`,
+  (series: `legend`, `crime`, `kid-vs-dad`, ...) as `<video>-cover-<A|B>-lettered.jpg` and `<video>-cover-<A|B>-clean.jpg` (q 2 jpg, keeps storage low),
   and gets one line in `/mnt/project-files/covers/INDEX.md` (date, video, files, the recommended one with a star, the
   picked one once he picks). A fork without the shared folder: `out/deliver/covers/`. The delivery links the folder.
   Fetching a Codex cover from the producer's PC: Codex writes it under `D:\viral engine\codex-image-trial\out\`
