@@ -267,20 +267,34 @@ shot("17", "L14", () => LN("L14").end + 0.1, (u, x) => { face(520, 600, 310); re
 shot("18", "L15", () => LN("L15").at - 0.1, (u, x) => { face(540, 830, 300); return cam(lerp(1.0, 1.05, clamp(u / x.dur)), 540, 830, 0, 0, () => YO.turnClose(u, { tr: 0.1 + 0.9 * E(u / 1.45), lampStart: 1, frostStart: 0.15, talk: 0.35 + 0.9 * TALK(x, "Y") })); });
 // 19 L16 she rises (kneel to stand, dissolve) and he recoils in response; frost races flat over the mat from her hem
 shot("19", "L16", () => LN("L16").at - 0.05, (u, x) => { face(220, 800, 120); face(800, 1280, 100); return cam(lerp(1, 1.22, clamp(u / x.dur)), 600, 1350, 0, 0, () => YO.frostRace(u, { reach: 0.3 + 0.65 * E(u / 1.4), chest: 0.7 * E((u - 0.9) / 1.2), rise: E((u - 0.05) / 0.5), recoil: E((u - 0.35) / 0.45) })); });
-// 20 L17 he crawls to the kids, grips the quilt edge and pulls it over them, then braces his body between them and her (handheld follow)
+// helpers for the grips and the planted-limb travel (R3)
+const stepD = (ph, A) => { const h = Math.floor((ph + Math.PI / 2) / Math.PI); return A * (h % 2 === 0 ? 1 : -1) * Math.sin(ph) + 2 * A * h; };   // body travel (cm) while a hand/foot is planted: A = half stride
+// fingers closed round a bar (hem or handle) at screen point p; ang = bar direction (rad); s = px per cm; the bar passes under the fingers, the thumb crosses them
+const wrapG = (p, ang, s, skin = "#e6bf9d", w = 8) => `<g transform="translate(${n(p.x)},${n(p.y)}) rotate(${n(ang * 180 / Math.PI)})">` + [0, 1, 2, 3].map((i) => `<rect x="${n((i - 1.5) * 1.9 * s - 0.95 * s)}" y="${n(-w * 0.45 * s)}" width="${n(1.9 * s)}" height="${n(w * 0.8 * s)}" rx="${n(0.9 * s)}" fill="${skin}" stroke="#2c1c18" stroke-width="${n(0.28 * s)}"/>`).join("") + `<path d="M${n(-2.6 * s)},${n(-w * 0.45 * s)} q${n(2.6 * s)},${n(-1.6 * s)} ${n(5.2 * s)},0" stroke="#2c1c18" stroke-width="${n(0.3 * s)}" fill="none"/><ellipse cx="${n(3.2 * s)}" cy="${n(-w * 0.42 * s)}" rx="${n(1.5 * s)}" ry="${n(1 * s)}" fill="${skin}" stroke="#2c1c18" stroke-width="${n(0.28 * s)}"/></g>`;
+// 20 L17 he crawls into the children's depth (alternating planted hands and knees, travel locked to the planted limbs), grips the quilt HEM with both hands, lifts it and settles it over them, then turns his back to her
 shot("20", "L17", () => LN("L17").at - 0.05, (u, x) => {
-  const p = clamp(u / 2.6), r = YO.room(u, { blue: 1, frostLamp: 1, cold: 0.75, lamp: LAMPN, pool: 1250, work: 1 });
-  const kd = YO.kids({ x: 640, y: 1260, k: 4.3, cloud: 0.8, pull: E((u - 1.8) / 1.2), awake: 3 }, u);
+  const KX = 640, KY = 1340, KK = 4.3, G0 = -40, G1 = -14, ph1 = 1.5 * Math.PI;
+  const r = YO.room(u, { blue: 1, frostLamp: 1, cold: 0.75, lamp: LAMPN, pool: 1250, work: 1 });
+  const lf = 9 * E((u - 2.5) / 0.8) * (1 - E((u - 3.3) / 0.5)), qy = 15 - 5.5 * E((u - 3.3) / 0.5);
+  const kd = YO.kids({ x: KX, y: KY, k: KK, cloud: 0.8, awake: 3, qy, lift: lf, lg: [G0, G1] }, u);
   const yk = YO.yuki({ x: 170, y: 1500, k: 5.6, hairLift: 0.7, look: 0.6, brow: 0.6, wN: [34, -112], handN: "open", hrN: 0, seed: 3, lit: "blueR" }, u);
   const fz = `<g transform="translate(0,${n(1600 * 0.6)}) scale(1,0.4)">${YO.frostField({ x: 190, y: 1590 }, { x: 760, y: 1640 }, 0.95, u, 3, { lanes: 6, w: 3, film: 0.1, barb: 0.12, wig: 0.04 })}</g>`;
-  const mxp = lerp(800, 640, p), myp = lerp(1700, 1560, p), sp = E((u - 2.45) / 0.4), wp = E((u - 1.8) / 1.0);
   const kn = YO.minokichi({ x: 800, y: 1560, k: 5.4, flip: -1, age: 1, pose: "kneel", wN: [-30, -52], wF: [36, -60], handN: "open", handF: "open", fear: 1, open: 1.2, frost: 0.3, lit: "blueL" }, u);
-  const cr = YO.minokichi({ x: mxp, y: myp, k: lerp(5.6, 5.2, p), flip: -1, age: 1, pose: "crawl", crawl: CR0 + u * 5.0, low: 0.4, handN: "open", handF: "open", fear: 1, open: 1.2, frost: 0.3, lit: "blueL" }, u);
-  const ov = YO.minokichi({ x: 640, y: 1560, k: 5.2, flip: -1, age: 1, pose: "over", wN: [40, -20 + 12 * wp], wF: [58, -16 + 8 * wp], handN: "relaxed", handF: "flat", fear: 0.8, open: 1.1, frost: 0.3, lean: 3 * sh(u, 1.8) + 2 * E((u - 3) / 1.5), lit: "blueL" }, u);
-  const m = u >= 2.55 ? ov : cr; fh(m.head, 100); kf(kd);
-  // ONE rig on screen at any time: kneel (the pose he had in 19) for the first beat, the crawl, then a hard swap to the brace under a frost-and-snow puff
-  const cov = Math.max(0, 1 - Math.abs(u - 2.55) * 6), body = (u < 0.2 ? kn.svg : u < 2.55 ? cr.svg : ov.svg) + `<g opacity="${n(cov)}">${YO.glow(m.handN.x, m.handN.y, 200, "white", 0.8)}${YO.puff(cr.mouth.x + 40, cr.mouth.y + 100, 90, u * 3, 1, 6)}</g>`;
-  return cam(1.08, 640, 1400, sh(u, 1.1) * 12 - 20 * p, sh(u, 1.9) * 9, () => r.back + r.lamp + kd.svg + fz + yk.svg + body + r.light + YO.puff(m.mouth.x - 40, m.mouth.y, 55, u, 0.9, 4));
+  // crawl: x follows the planted hands/knees (cycle length fixed by stepD), y and scale carry him into depth
+  const pc = clamp((u - 0.2) / 1.8), pe = E(pc), ph = CR0 + (ph1 - CR0) * pe, SXQ = 0.8, kc = lerp(5.6, 5.2, pe), mx = 806 - (stepD(ph, 14) - stepD(CR0, 14)) * kc * SXQ, my = lerp(1590, 1520, pe);
+  const tw = clamp((u - 3.85) / 0.5), fl0 = -Math.cos(Math.PI * E(tw)), flip = Math.sign(fl0 || -1) * Math.max(0.14, Math.abs(fl0));
+  // the hands: floor -> hem (2.0-2.5), follow the lifting hem, let go (3.8-4.1)
+  const hem = (g) => kd.hemAt(g), toP = (p) => [-(p.x - mx) / (kc * SXQ), (p.y - my) / kc];
+  const cp = YO.crawlPose(ph, { low: 0.4 });
+  const gN = toP(hem(G0)), gF = toP(hem(G1)), up = E((u - 2.0) / 0.5), rel = E((u - 3.8) / 0.3);
+  const fN = [cp.wN[0] + 6, -3], fF = [cp.wF[0] + 6, -3];
+  const wN = u < 2.0 ? undefined : [lerp(lerp(cp.wN[0], gN[0], up), fN[0], rel), lerp(lerp(cp.wN[1], gN[1] + 1.5, up), fN[1], rel)], wF = u < 2.0 ? undefined : [lerp(lerp(cp.wF[0], gF[0], up), fF[0], rel), lerp(lerp(cp.wF[1], gF[1] + 1.5, up), fF[1], rel)];
+  const grip = u >= 2.3 && u < 3.95;
+  const cr = YO.minokichi({ x: mx, y: my, k: kc, flip, sx: SXQ, age: 1, pose: "crawl", crawl: ph, low: 0.4, wN, wF, handN: grip ? "fist" : "open", handF: grip ? "fist" : "open", fear: 1, open: 1.2, frost: 0.3, lit: "blueL", look: 0.4 + 0.3 * E(tw), lookY: 0.2 }, u);
+  const m = u < 0.2 ? kn : cr; fh(m.head, 100); kf(kd);
+  const cov = Math.max(0, 1 - Math.abs(u - 0.2) * 7), gr = grip ? wrapG(cr.handN, -0.05, kc, "#e3b894", 8) + wrapG(cr.handF, -0.05, kc, "#d9ac88", 8) : "";
+  const body = (u < 0.2 ? kn.svg : cr.svg) + gr + `<g opacity="${n(cov)}">${YO.glow(m.handN.x, m.handN.y, 200, "white", 0.8)}${YO.puff(cr.mouth.x + 40, cr.mouth.y + 100, 90, u * 3, 1, 6)}</g>`;
+  return cam(1.08, 640, 1400, sh(u, 1.1) * 12 - 20 * pc, sh(u, 1.9) * 9, () => r.back + r.lamp + kd.svg + fz + yk.svg + body + r.light + YO.puff(m.mouth.x - 40, m.mouth.y, 55, u, 0.9, 4));
 });
 // 21 L18 ECU: frost climbing his throat to his lips; he pleads, shaking, breath clouds
 shot("21", "L18", () => LN("L18").at - 0.05, (u, x) => {
