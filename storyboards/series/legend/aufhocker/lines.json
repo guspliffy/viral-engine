@@ -1,5 +1,5 @@
 {
- "_about": "Legend: the Aufhocker (German back-rider, Low German Huckup). Facts: de.wikipedia Aufhocker (Ranke; Grober-Glueck 1965; Petzoldt 2003): follows a night walker, grows to huge size, leaps on the back, heavier with every step, victim cannot turn round; freed by first light, a prayer or church bells; the Hackestuepp of Dueren first follows as a playful little dog; haunts sunken lanes, crossroads, bridges, churchyards. Options v1 stars O1 + F1 + E1. Speakers: N narrator, O Oma, K Lukas (14), C the Aufhocker (whisper). v2 for the 90-120 s length rule (Jonny 1 Dec). Story + bored check: project files videos/folklore-legend/aufhocker/options-v1.md.",
+ "_about": "Legend: the Aufhocker (German back-rider, Low German Huckup). Facts: de.wikipedia Aufhocker (Ranke; Grober-Glueck 1965; Petzoldt 2003): follows a night walker, grows to huge size, leaps on the back, heavier with every step, victim cannot turn round; freed by first light, a prayer or church bells; the Hackestuepp of Dueren first follows as a playful little dog; haunts sunken lanes, crossroads, bridges, churchyards. Jonny 1 Dec 16:59: opening 'Don't stop. Don't turn around.' first, F1, ending E2 (dents + the dropped backpack on the hook + little wet paw prints up the stairs). Speakers: N narrator, O Oma, K Lukas (14), C the Aufhocker (whisper). v2 for the 90-120 s length rule (Jonny 1 Dec). Story + bored check: project files videos/folklore-legend/aufhocker/options-v1.md.",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -10,8 +10,12 @@
    "style": "a German grandmother at the door, warm but dead serious, quiet"
   },
   "K": {
-   "ref": "engine/voice/targets/legend-kid-ref.wav",
-   "style": "a German boy of 14, out of breath, scared, trying to stay brave"
+   "ref": "/mnt/project-files/audio/voice-test-legend-06/kid-2.wav",
+   "style": "a fourteen-year-old German boy from a film, natural child actor, clearly a boy, out of breath and scared, speaks clearly with crisp diction",
+   "steps": 25,
+   "cfg": 3.0,
+   "af": "highpass=f=110,equalizer=f=650:t=q:w=1.2:g=-5,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4",
+   "_picked": "Jonny 26 Nov: voice-test-legend-06 kid 2 (Night Marchers)"
   },
   "C": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -19,20 +23,20 @@
   }
  },
  "say": {
-  "Aufhocker": "OWF-hocker"
+  "L03": "Germans call it the Owf-hocker. The one that jumps on your back."
  },
  "lines": [
   [
    "L00",
    "N",
-   "Your backpack just got heavier.",
-   "low, close, a warning, no pause"
+   "Don't stop. Don't turn around.",
+   "quiet, urgent, a warning, no pause"
   ],
   [
    "L01",
    "N",
-   "Don't stop. Don't turn around.",
-   "quiet, urgent"
+   "Your backpack just got heavier.",
+   "low, close"
   ],
   [
    "L02",
@@ -104,7 +108,7 @@
    "L13",
    "K",
    "Go home!",
-   "friendly but firm, to a dog"
+   "calls it out clearly to a small dog, bright and firm, a little laugh"
   ],
   [
    "L14",
@@ -133,8 +137,8 @@
   [
    "L18",
    "K",
-   "Oma... it's so heavy.",
-   "out of breath, phone at his ear, near tears"
+   "Oma. It's so heavy.",
+   "out of breath, slow, phone at his ear, near tears, every word clear"
   ],
   [
    "L19",
@@ -181,13 +185,19 @@
   [
    "L26",
    "O",
-   "Lukas... who did you bring home?",
-   "slow, frightened, at the window"
+   "Lukas... you brought your backpack?",
+   "slow, puzzled, looking at the hook"
   ],
   [
    "L27",
+   "K",
+   "I dropped it. In the lane.",
+   "a whisper, frozen"
+  ],
+  [
+   "L28",
    "N",
-   "It always starts... as a little dog.",
+   "It let go of him. Not of the house.",
    "low, last line"
   ]
  ]
