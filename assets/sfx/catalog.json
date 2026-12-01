@@ -5489,6 +5489,161 @@
     "wood"
    ]
   },
+  "ai/bb-snip": {
+   "family": "unsorted",
+   "says": "a close scissor snip (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-snip/bb-snip-01.wav",
+    "ai/bb-snip/bb-snip-02.wav",
+    "ai/bb-snip/bb-snip-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scissors",
+    "snip"
+   ]
+  },
+  "ai/bb-screen": {
+   "family": "unsorted",
+   "says": "a window screen flap (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-screen/bb-screen-01.wav",
+    "ai/bb-screen/bb-screen-02.wav",
+    "ai/bb-screen/bb-screen-03.wav",
+    "ai/bb-screen/bb-screen-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "screen",
+    "window"
+   ]
+  },
+  "ai/bb-crickets": {
+   "family": "unsorted",
+   "says": "summer night crickets (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-crickets/bb-crickets-01.wav",
+    "ai/bb-crickets/bb-crickets-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "crickets",
+    "night"
+   ]
+  },
+  "ai/bb-lamp": {
+   "family": "unsorted",
+   "says": "a lamp smashing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-lamp/bb-lamp-01.wav",
+    "ai/bb-lamp/bb-lamp-02.wav",
+    "ai/bb-lamp/bb-lamp-03.wav",
+    "ai/bb-lamp/bb-lamp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "crash"
+   ]
+  },
+  "ai/bb-dog": {
+   "family": "unsorted",
+   "says": "a bloodhound bay (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-dog/bb-dog-01.wav",
+    "ai/bb-dog/bb-dog-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "dog",
+    "bark"
+   ]
+  },
+  "ai/bb-cloth": {
+   "family": "unsorted",
+   "says": "a cloth over a face (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-cloth/bb-cloth-01.wav",
+    "ai/bb-cloth/bb-cloth-02.wav",
+    "ai/bb-cloth/bb-cloth-03.wav",
+    "ai/bb-cloth/bb-cloth-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "rustle"
+   ]
+  },
+  "ai/bb-torch": {
+   "family": "unsorted",
+   "says": "a flashlight click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-torch/bb-torch-01.wav",
+    "ai/bb-torch/bb-torch-02.wav",
+    "ai/bb-torch/bb-torch-03.wav",
+    "ai/bb-torch/bb-torch-04.wav",
+    "ai/bb-torch/bb-torch-05.wav",
+    "ai/bb-torch/bb-torch-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "flashlight"
+   ]
+  },
+  "ai/bb-cell": {
+   "family": "unsorted",
+   "says": "a cell door clang (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-cell/bb-cell-01.wav",
+    "ai/bb-cell/bb-cell-02.wav",
+    "ai/bb-cell/bb-cell-03.wav",
+    "ai/bb-cell/bb-cell-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "door"
+   ]
+  },
+  "ai/bb-breath": {
+   "family": "unsorted",
+   "says": "a held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-breath/bb-breath-01.wav",
+    "ai/bb-breath/bb-breath-02.wav",
+    "ai/bb-breath/bb-breath-03.wav",
+    "ai/bb-breath/bb-breath-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/bb-match": {
+   "family": "unsorted",
+   "says": "a match strike (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-match/bb-match-01.wav",
+    "ai/bb-match/bb-match-02.wav",
+    "ai/bb-match/bb-match-03.wav",
+    "ai/bb-match/bb-match-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "match"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

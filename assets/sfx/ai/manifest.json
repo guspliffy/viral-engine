@@ -14810,6 +14810,725 @@
      "loudnessLUFS": -19.4
     }
    ]
+  },
+  {
+   "id": "bb-snip",
+   "kind": "sfx",
+   "files": [
+    "bb-snip/bb-snip-01.wav",
+    "bb-snip/bb-snip-02.wav",
+    "bb-snip/bb-snip-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scissors",
+    "snip"
+   ],
+   "durationSec": 0.259,
+   "prompt": [
+    "barber scissors snipping hair very close to the ear, two slow crisp metallic snips, quiet bedroom at night, realistic, no music",
+    "sharp steel shears closing on a lock of hair, crisp metallic snip, close, quiet room, realistic, no music"
+   ],
+   "seed": [
+    9602,
+    9602,
+    9602
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-snip/bb-snip-01.wav",
+     "take": "p0-s9602",
+     "prompt": "barber scissors snipping hair very close to the ear, two slow crisp metallic snips, quiet bedroom at night, realistic, no music",
+     "seed": 9602,
+     "startSec": 4.701,
+     "durationSec": 0.259,
+     "clap": -0.017,
+     "snrDb": 51.0,
+     "loudnessLUFS": -18.4
+    },
+    {
+     "file": "bb-snip/bb-snip-02.wav",
+     "take": "p0-s9602",
+     "prompt": "barber scissors snipping hair very close to the ear, two slow crisp metallic snips, quiet bedroom at night, realistic, no music",
+     "seed": 9602,
+     "startSec": 3.598,
+     "durationSec": 0.265,
+     "clap": -0.027,
+     "snrDb": 53.2,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "bb-snip/bb-snip-03.wav",
+     "take": "p0-s9602",
+     "prompt": "barber scissors snipping hair very close to the ear, two slow crisp metallic snips, quiet bedroom at night, realistic, no music",
+     "seed": 9602,
+     "startSec": 2.541,
+     "durationSec": 0.248,
+     "clap": -0.049,
+     "snrDb": 62.8,
+     "loudnessLUFS": -21.8
+    }
+   ]
+  },
+  {
+   "id": "bb-screen",
+   "kind": "sfx",
+   "files": [
+    "bb-screen/bb-screen-01.wav",
+    "bb-screen/bb-screen-02.wav",
+    "bb-screen/bb-screen-03.wav",
+    "bb-screen/bb-screen-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "screen",
+    "window"
+   ],
+   "durationSec": 1.55,
+   "prompt": [
+    "an old wire window screen flapping and scraping against a wooden window frame as someone climbs out fast, realistic, no music",
+    "a torn window screen swinging and rattling on a wooden window, a body scrambling through, night, realistic, no music"
+   ],
+   "seed": [
+    9611,
+    9611,
+    9611,
+    9612
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-screen/bb-screen-01.wav",
+     "take": "p1-s9611",
+     "prompt": "a torn window screen swinging and rattling on a wooden window, a body scrambling through, night, realistic, no music",
+     "seed": 9611,
+     "startSec": 4.404,
+     "durationSec": 1.752,
+     "clap": 0.062,
+     "snrDb": 62.1,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "bb-screen/bb-screen-02.wav",
+     "take": "p0-s9611",
+     "prompt": "an old wire window screen flapping and scraping against a wooden window frame as someone climbs out fast, realistic, no music",
+     "seed": 9611,
+     "startSec": 1.866,
+     "durationSec": 3.0,
+     "clap": 0.019,
+     "snrDb": 59.9,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "bb-screen/bb-screen-03.wav",
+     "take": "p1-s9611",
+     "prompt": "a torn window screen swinging and rattling on a wooden window, a body scrambling through, night, realistic, no music",
+     "seed": 9611,
+     "startSec": 2.818,
+     "durationSec": 1.349,
+     "clap": 0.008,
+     "snrDb": 56.8,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "bb-screen/bb-screen-04.wav",
+     "take": "p1-s9612",
+     "prompt": "a torn window screen swinging and rattling on a wooden window, a body scrambling through, night, realistic, no music",
+     "seed": 9612,
+     "startSec": 6.268,
+     "durationSec": 0.724,
+     "clap": -0.045,
+     "snrDb": 57.1,
+     "loudnessLUFS": -25.5
+    }
+   ]
+  },
+  {
+   "id": "bb-crickets",
+   "kind": "sfx",
+   "files": [
+    "bb-crickets/bb-crickets-01.wav",
+    "bb-crickets/bb-crickets-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "durationSec": 7.104,
+   "prompt": [
+    "a warm humid southern summer night, crickets and katydids outside an open window, distant frogs, calm, realistic, no music",
+    "gentle crickets chirping outside a screened window on a summer night in the American south, peaceful, realistic, no music"
+   ],
+   "seed": [
+    9621,
+    9622
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-crickets/bb-crickets-01.wav",
+     "take": "p0-s9621",
+     "prompt": "a warm humid southern summer night, crickets and katydids outside an open window, distant frogs, calm, realistic, no music",
+     "seed": 9621,
+     "startSec": 0.0,
+     "durationSec": 7.155,
+     "clap": 0.205,
+     "snrDb": 56.8,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "bb-crickets/bb-crickets-02.wav",
+     "take": "p0-s9622",
+     "prompt": "a warm humid southern summer night, crickets and katydids outside an open window, distant frogs, calm, realistic, no music",
+     "seed": 9622,
+     "startSec": 0.0,
+     "durationSec": 7.053,
+     "clap": -0.108,
+     "snrDb": 70.7,
+     "loudnessLUFS": -19.3
+    }
+   ]
+  },
+  {
+   "id": "bb-lamp",
+   "kind": "sfx",
+   "files": [
+    "bb-lamp/bb-lamp-01.wav",
+    "bb-lamp/bb-lamp-02.wav",
+    "bb-lamp/bb-lamp-03.wav",
+    "bb-lamp/bb-lamp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "crash"
+   ],
+   "durationSec": 2.13,
+   "prompt": [
+    "a bedside lamp knocked over and smashing on a wooden floor, glass breaking, in a dark bedroom, realistic, no music",
+    "a glass oil lamp falling off a nightstand and shattering on floorboards, realistic, no music"
+   ],
+   "seed": [
+    9631,
+    9632,
+    9632,
+    9631
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-lamp/bb-lamp-01.wav",
+     "take": "p1-s9631",
+     "prompt": "a glass oil lamp falling off a nightstand and shattering on floorboards, realistic, no music",
+     "seed": 9631,
+     "startSec": 1.252,
+     "durationSec": 2.5,
+     "clap": 0.01,
+     "snrDb": 52.3,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "bb-lamp/bb-lamp-02.wav",
+     "take": "p1-s9632",
+     "prompt": "a glass oil lamp falling off a nightstand and shattering on floorboards, realistic, no music",
+     "seed": 9632,
+     "startSec": 0.753,
+     "durationSec": 2.5,
+     "clap": -0.001,
+     "snrDb": 55.0,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "bb-lamp/bb-lamp-03.wav",
+     "take": "p1-s9632",
+     "prompt": "a glass oil lamp falling off a nightstand and shattering on floorboards, realistic, no music",
+     "seed": 9632,
+     "startSec": 4.497,
+     "durationSec": 1.76,
+     "clap": -0.023,
+     "snrDb": 44.0,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "bb-lamp/bb-lamp-04.wav",
+     "take": "p0-s9631",
+     "prompt": "a bedside lamp knocked over and smashing on a wooden floor, glass breaking, in a dark bedroom, realistic, no music",
+     "seed": 9631,
+     "startSec": 4.892,
+     "durationSec": 0.718,
+     "clap": -0.034,
+     "snrDb": 73.0,
+     "loudnessLUFS": -26.5
+    }
+   ]
+  },
+  {
+   "id": "bb-dog",
+   "kind": "sfx",
+   "files": [
+    "bb-dog/bb-dog-01.wav",
+    "bb-dog/bb-dog-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "dog",
+    "bark"
+   ],
+   "durationSec": 0.634,
+   "prompt": [
+    "a bloodhound baying once at night, long deep howl bark, outdoors in a quiet street, realistic, no music",
+    "a deep hound dog bay and a short bark at night, outside, distant porch, realistic, no music"
+   ],
+   "seed": [
+    9641,
+    9641
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-dog/bb-dog-01.wav",
+     "take": "p0-s9641",
+     "prompt": "a bloodhound baying once at night, long deep howl bark, outdoors in a quiet street, realistic, no music",
+     "seed": 9641,
+     "startSec": 4.185,
+     "durationSec": 0.653,
+     "clap": -0.218,
+     "snrDb": 34.0,
+     "loudnessLUFS": -10.7
+    },
+    {
+     "file": "bb-dog/bb-dog-02.wav",
+     "take": "p1-s9641",
+     "prompt": "a deep hound dog bay and a short bark at night, outside, distant porch, realistic, no music",
+     "seed": 9641,
+     "startSec": 5.901,
+     "durationSec": 0.615,
+     "clap": -0.27,
+     "snrDb": 32.8,
+     "loudnessLUFS": -15.3
+    }
+   ]
+  },
+  {
+   "id": "bb-cloth",
+   "kind": "sfx",
+   "files": [
+    "bb-cloth/bb-cloth-01.wav",
+    "bb-cloth/bb-cloth-02.wav",
+    "bb-cloth/bb-cloth-03.wav",
+    "bb-cloth/bb-cloth-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "rustle"
+   ],
+   "durationSec": 1.512,
+   "prompt": [
+    "a soft cotton cloth pressed slowly over a sleeping face, fabric rustle, a muffled breath, very close, realistic, no music",
+    "fabric rustling slowly close to a microphone, a damp cloth, a sharp inhale through cloth, realistic, no music"
+   ],
+   "seed": [
+    9651,
+    9652,
+    9652,
+    9652
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-cloth/bb-cloth-01.wav",
+     "take": "p1-s9651",
+     "prompt": "fabric rustling slowly close to a microphone, a damp cloth, a sharp inhale through cloth, realistic, no music",
+     "seed": 9651,
+     "startSec": 5.397,
+     "durationSec": 1.976,
+     "clap": 0.087,
+     "snrDb": 52.6,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "bb-cloth/bb-cloth-02.wav",
+     "take": "p1-s9652",
+     "prompt": "fabric rustling slowly close to a microphone, a damp cloth, a sharp inhale through cloth, realistic, no music",
+     "seed": 9652,
+     "startSec": 3.37,
+     "durationSec": 1.048,
+     "clap": -0.033,
+     "snrDb": 45.9,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bb-cloth/bb-cloth-03.wav",
+     "take": "p0-s9652",
+     "prompt": "a soft cotton cloth pressed slowly over a sleeping face, fabric rustle, a muffled breath, very close, realistic, no music",
+     "seed": 9652,
+     "startSec": 0.241,
+     "durationSec": 1.025,
+     "clap": -0.052,
+     "snrDb": 34.9,
+     "loudnessLUFS": -13.7
+    },
+    {
+     "file": "bb-cloth/bb-cloth-04.wav",
+     "take": "p1-s9652",
+     "prompt": "fabric rustling slowly close to a microphone, a damp cloth, a sharp inhale through cloth, realistic, no music",
+     "seed": 9652,
+     "startSec": 4.621,
+     "durationSec": 2.74,
+     "clap": -0.082,
+     "snrDb": 59.1,
+     "loudnessLUFS": -27.7
+    }
+   ]
+  },
+  {
+   "id": "bb-torch",
+   "kind": "sfx",
+   "files": [
+    "bb-torch/bb-torch-01.wav",
+    "bb-torch/bb-torch-02.wav",
+    "bb-torch/bb-torch-03.wav",
+    "bb-torch/bb-torch-04.wav",
+    "bb-torch/bb-torch-05.wav",
+    "bb-torch/bb-torch-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "flashlight"
+   ],
+   "durationSec": 0.296,
+   "prompt": [
+    "an old metal flashlight switching on with a heavy click, night outdoors, realistic, no music",
+    "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music"
+   ],
+   "seed": [
+    9661,
+    9661,
+    9661,
+    9662,
+    9662,
+    9662
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-torch/bb-torch-01.wav",
+     "take": "p1-s9661",
+     "prompt": "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music",
+     "seed": 9661,
+     "startSec": 4.843,
+     "durationSec": 0.23,
+     "clap": 0.023,
+     "snrDb": 45.6,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "bb-torch/bb-torch-02.wav",
+     "take": "p1-s9661",
+     "prompt": "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music",
+     "seed": 9661,
+     "startSec": 1.902,
+     "durationSec": 0.571,
+     "clap": 0.009,
+     "snrDb": 45.8,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "bb-torch/bb-torch-03.wav",
+     "take": "p1-s9661",
+     "prompt": "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music",
+     "seed": 9661,
+     "startSec": 6.523,
+     "durationSec": 0.309,
+     "clap": -0.015,
+     "snrDb": 47.0,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "bb-torch/bb-torch-04.wav",
+     "take": "p1-s9662",
+     "prompt": "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music",
+     "seed": 9662,
+     "startSec": 3.034,
+     "durationSec": 0.283,
+     "clap": -0.03,
+     "snrDb": 49.3,
+     "loudnessLUFS": -27.6
+    },
+    {
+     "file": "bb-torch/bb-torch-05.wav",
+     "take": "p1-s9662",
+     "prompt": "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music",
+     "seed": 9662,
+     "startSec": 2.307,
+     "durationSec": 0.218,
+     "clap": -0.093,
+     "snrDb": 50.0,
+     "loudnessLUFS": -29.1
+    },
+    {
+     "file": "bb-torch/bb-torch-06.wav",
+     "take": "p1-s9662",
+     "prompt": "a heavy metal flashlight button clicked on, then footsteps in dry weeds, realistic, no music",
+     "seed": 9662,
+     "startSec": 6.726,
+     "durationSec": 0.318,
+     "clap": -0.097,
+     "snrDb": 47.9,
+     "loudnessLUFS": -26.5
+    }
+   ]
+  },
+  {
+   "id": "bb-cell",
+   "kind": "sfx",
+   "files": [
+    "bb-cell/bb-cell-01.wav",
+    "bb-cell/bb-cell-02.wav",
+    "bb-cell/bb-cell-03.wav",
+    "bb-cell/bb-cell-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "door"
+   ],
+   "durationSec": 2.934,
+   "prompt": [
+    "a heavy iron jail cell door swinging shut with a loud metallic clang and a lock turning, echoing, realistic, no music",
+    "an iron barred door slamming shut in a stone jail corridor, echo, realistic, no music"
+   ],
+   "seed": [
+    9671,
+    9671,
+    9672,
+    9672
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-cell/bb-cell-01.wav",
+     "take": "p1-s9671",
+     "prompt": "an iron barred door slamming shut in a stone jail corridor, echo, realistic, no music",
+     "seed": 9671,
+     "startSec": 1.466,
+     "durationSec": 1.84,
+     "clap": 0.177,
+     "snrDb": 66.1,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "bb-cell/bb-cell-02.wav",
+     "take": "p0-s9671",
+     "prompt": "a heavy iron jail cell door swinging shut with a loud metallic clang and a lock turning, echoing, realistic, no music",
+     "seed": 9671,
+     "startSec": 0.212,
+     "durationSec": 4.0,
+     "clap": 0.152,
+     "snrDb": 70.5,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "bb-cell/bb-cell-03.wav",
+     "take": "p0-s9672",
+     "prompt": "a heavy iron jail cell door swinging shut with a loud metallic clang and a lock turning, echoing, realistic, no music",
+     "seed": 9672,
+     "startSec": 0.755,
+     "durationSec": 4.0,
+     "clap": 0.128,
+     "snrDb": 56.6,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "bb-cell/bb-cell-04.wav",
+     "take": "p1-s9672",
+     "prompt": "an iron barred door slamming shut in a stone jail corridor, echo, realistic, no music",
+     "seed": 9672,
+     "startSec": 1.101,
+     "durationSec": 1.868,
+     "clap": 0.033,
+     "snrDb": 67.5,
+     "loudnessLUFS": -18.7
+    }
+   ]
+  },
+  {
+   "id": "bb-breath",
+   "kind": "sfx",
+   "files": [
+    "bb-breath/bb-breath-01.wav",
+    "bb-breath/bb-breath-02.wav",
+    "bb-breath/bb-breath-03.wav",
+    "bb-breath/bb-breath-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "breath"
+   ],
+   "durationSec": 1.319,
+   "prompt": [
+    "a frightened girl holding her breath then a small shaky exhale, very close, quiet room, realistic, no music",
+    "a soft frightened breath in the dark, close, trembling exhale, realistic, no music"
+   ],
+   "seed": [
+    9681,
+    9681,
+    9681,
+    9682
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-breath/bb-breath-01.wav",
+     "take": "p1-s9681",
+     "prompt": "a soft frightened breath in the dark, close, trembling exhale, realistic, no music",
+     "seed": 9681,
+     "startSec": 5.306,
+     "durationSec": 1.657,
+     "clap": 0.153,
+     "snrDb": 63.0,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "bb-breath/bb-breath-02.wav",
+     "take": "p0-s9681",
+     "prompt": "a frightened girl holding her breath then a small shaky exhale, very close, quiet room, realistic, no music",
+     "seed": 9681,
+     "startSec": 1.282,
+     "durationSec": 1.377,
+     "clap": 0.146,
+     "snrDb": 49.8,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "bb-breath/bb-breath-03.wav",
+     "take": "p1-s9681",
+     "prompt": "a soft frightened breath in the dark, close, trembling exhale, realistic, no music",
+     "seed": 9681,
+     "startSec": 0.808,
+     "durationSec": 1.261,
+     "clap": 0.136,
+     "snrDb": 55.3,
+     "loudnessLUFS": -15.4
+    },
+    {
+     "file": "bb-breath/bb-breath-04.wav",
+     "take": "p0-s9682",
+     "prompt": "a frightened girl holding her breath then a small shaky exhale, very close, quiet room, realistic, no music",
+     "seed": 9682,
+     "startSec": 6.25,
+     "durationSec": 1.186,
+     "clap": -0.022,
+     "snrDb": 49.8,
+     "loudnessLUFS": -28.4
+    }
+   ]
+  },
+  {
+   "id": "bb-match",
+   "kind": "sfx",
+   "files": [
+    "bb-match/bb-match-01.wav",
+    "bb-match/bb-match-02.wav",
+    "bb-match/bb-match-03.wav",
+    "bb-match/bb-match-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "match"
+   ],
+   "durationSec": 1.804,
+   "prompt": [
+    "a wooden match struck on a porch at night and flaring, crickets around, realistic, no music",
+    "a kitchen match striking and catching flame, close, quiet night outdoors, realistic, no music"
+   ],
+   "seed": [
+    9692,
+    9692,
+    9692,
+    9691
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bb-match/bb-match-01.wav",
+     "take": "p1-s9692",
+     "prompt": "a kitchen match striking and catching flame, close, quiet night outdoors, realistic, no music",
+     "seed": 9692,
+     "startSec": 1.022,
+     "durationSec": 1.79,
+     "clap": 0.07,
+     "snrDb": 57.8,
+     "loudnessLUFS": -29.0
+    },
+    {
+     "file": "bb-match/bb-match-02.wav",
+     "take": "p0-s9692",
+     "prompt": "a wooden match struck on a porch at night and flaring, crickets around, realistic, no music",
+     "seed": 9692,
+     "startSec": 1.039,
+     "durationSec": 1.817,
+     "clap": 0.01,
+     "snrDb": 60.5,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "bb-match/bb-match-03.wav",
+     "take": "p0-s9692",
+     "prompt": "a wooden match struck on a porch at night and flaring, crickets around, realistic, no music",
+     "seed": 9692,
+     "startSec": 3.773,
+     "durationSec": 2.0,
+     "clap": 0.005,
+     "snrDb": 61.7,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "bb-match/bb-match-04.wav",
+     "take": "p1-s9691",
+     "prompt": "a kitchen match striking and catching flame, close, quiet night outdoors, realistic, no music",
+     "seed": 9691,
+     "startSec": 1.396,
+     "durationSec": 1.786,
+     "clap": -0.013,
+     "snrDb": 49.1,
+     "loudnessLUFS": -25.4
+    }
+   ]
   }
  ]
 }
