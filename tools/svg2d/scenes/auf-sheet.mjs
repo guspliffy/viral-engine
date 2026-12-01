@@ -27,6 +27,9 @@ const GR = [0.6, 0.25, 0.6, 0.1, 0.25, 0.15, 0.15, 0, 0, 0.4, 0.42, 0.3, 0.2, 0.
 const grade = () => "";
 const svg = (b, vig = 0.75, gi = -1) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ST.defs()}${b}${grade(gi)}${ST.vignette(vig)}</svg>`;
 const strokeP = (d, w, col, extra = "") => `<path d="${d}" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${extra}/>`;
+// board hooks (au.mjs): ACT.p = progress through the shot 0-1 (null on the sheet: the sheet pose), ACT.v = set scroll px/s (a tracking camera)
+export const ACT = { p: null, v: 0 };
+const P = (a, b, p0 = 0, p1 = 1) => (ACT.p == null ? b : lerp(a, b, clamp((ACT.p - p0) / (p1 - p0))));
 const jit = (seed, a = 1) => (hash(seed) * 2 - 1) * a;
 const rim = (s, id) => (id ? `<g filter="url(#au-rim-${id})">${s}</g>` : s);
 const view = (s, v) => `<g transform="translate(${W / 2},${H / 2}) scale(${v.z}) translate(${-v.x},${-v.y})">${s}</g>`;
@@ -103,7 +106,7 @@ const shots = [
     const me = AU.lukas({ x: 470, y: 2670, k: 11, yaw: 72, turn: -26 + 6 * Math.sin(t * 5), strain: 1, look: -1, step: 1.4, bend: 0.7, hoodLift: 0.6 + 0.4 * Math.sin(t * 3), rider: { lean: 0.3, side: -1, face: 30, look: [0.6, 0.5], arms: "neck", rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.3, light: 1 }, t);
     return L.back + L.front + rim(me.svg, "lampR") + breathPuff(me.mouth, t, 1, 1, 4) + L.light + flakes(t, { seed: 5 }); },
   // 4 the churchyard wall in the lane, the clock at 11:56 above; he hauls it along, its head above his hat
-  (t) => { const C = ST.churchyard(t, { wallY: 1260, floor: 1520, clock: [11, 56], tower: { x: 830, y: 150, s: 1.0 }, clockK: 1.0, lampX: 120, lampH: 860 });
+  (t) => { const C = ST.churchyard(t, { wallY: 1260, floor: 1520, clock: [11, 56], tower: { x: 830 - ACT.v * 0.35 * t, y: 150, s: 1.0 }, clockK: 1.0, lampX: 120 - ACT.v * t, lampH: 860 });
     const me = AU.lukas({ x: 470, y: 2330, k: 7.4, yaw: 82, step: 2 + t * 2.6, bend: 0.35, lean: 18, wL: (J) => [70, J.neck[1] + 90, J.neck[2] + 120], wR: (J) => [-70, J.neck[1] + 80, J.neck[2] + 120], poseL: "hold", poseR: "hold", elL: [1, 0.6, 0.4], elR: [-1, 0.6, 0.4], fear: 0.6, rider: { lean: 0.25, side: -1, arms: "neck", face: 20, rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.35, light: -1 }, t);
     return C.back + C.front + rim(me.svg, "lampL") + C.light + flakes(t, { seed: 6 }); },
   // 5 he slips the straps: the backpack falls, his knees do not straighten; its head above his
@@ -111,7 +114,8 @@ const shots = [
     const me = AU.lukas({ x: 480, y: 1790, k: 6.66, yaw: 62, pose: "walk", step: 0, bend: 0.7, pack: "off", wL: (J) => [190, J.hip[1] - 60, 120], wR: (J) => [-200, J.hip[1] - 20, -40], poseL: "open", poseR: "open", fear: 0.7, look: 0.4, lookY: 0.6, nod: 14, rider: { lean: 0.3, side: -1, face: 30, arms: "neck", rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.25, light: -1 }, t);
     let s = L.back + L.front;
     // the backpack has landed in the snow beside his boots, a little snow kicked up round it
-    s += contact(850, 1800, 150, 0.4) + `<g transform="translate(850,1735) rotate(-6) scale(0.56)">${AU.backpack("lying", { night: 0.2 }, t)}</g>` + YO.puff(850, 1790, 90, t + 0.2, 1, 3);
+    { const q = ACT.p == null ? 1 : clamp(ACT.p / 0.3), qq = q * q, px = lerp(560, 850, q), py = lerp(1300, 1735, qq), pr = lerp(20, -6, q);
+      s += contact(850, 1800, 150 * q, 0.4) + `<g transform="translate(${f(px)},${f(py)}) rotate(${f(pr)}) scale(0.56)">${AU.backpack(q < 1 ? "hang" : "lying", { night: 0.2 }, t)}</g>` + (q >= 1 ? YO.puff(850, 1790, 90, t + 0.2, 1, 3) : ""); }
     return s + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 7 }); },
   // 6 ECU his ear, 3/4 from behind; the creature's lower face enters from the left: the grin 30-40 px from his ear: "Carry me"
   (t) => { const base = { k: 34.5, yaw: 222, night: 0.25, light: 1, fear: 0.5, pack: "off", hoodLift: 0.3 }, h0 = AU.lukas({ x: 0, y: 0, ...base }, t).head;
@@ -148,9 +152,9 @@ const shots = [
     return s + X.front + contact(330, 1586, 140) + rim(me.svg, "lampR") + rim(d.svg, "lampR") + X.light + flakes(t, { seed: 10 }); },
   // 11 he looks back: it sits right behind him, closer, a little bigger
   (t) => { const L = ST.laneSide(t, { rim: 600, floor: 1480, lampX: 300, lampH: 1000, trunks: [[980, -1]] });
-    const d = AU.dog({ x: 330, y: 1640, k: 5.2, sit: 1, flip: 1, wag: 1, tilt: 8, night: 0.15, look: 1 }, t);
+    const d = AU.dog({ x: P(90, 330, 0.35, 0.75), y: 1640, k: P(4.0, 5.2, 0.35, 0.75), sit: 1, flip: 1, wag: 1, tilt: 8, night: 0.15, look: 1 }, t);
     const me = AU.lukas({ x: 700, y: 1600, k: 5.0, yaw: 128, turn: -96, step: 2.6, bend: 0.3, lean: 15, fear: 0.4, look: -0.6, lookY: 0.4, night: 0.25, light: -1 }, t);
-    return L.back + L.front + contact(330, 1644, 110) + rim(d.svg, "lampL") + contact(700, 1606, 140) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 11 }); },
+    return L.back + L.front + contact(P(90, 330, 0.35, 0.75), 1644, 110) + rim(d.svg, "lampL") + contact(700, 1606, 140) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 11 }); },
   // 12 at the edge of the lamp pool the same tan dog, half behind the lamp base; its shadow starts at its paws, folds up
   // the bank at the floor line and rises 900 px: the dog's ear and scruff at the foot, growing shaggy into the hunched
   // back, the long arms, the narrow head. His own shadow beside it: short, his outline
@@ -159,7 +163,7 @@ const shots = [
     const beast = AU.aufhocker({ x: 0, y: 0, k: 10, yaw: 90, stand: 1, side: 1, face: 0 }, t), pup = AU.dog({ x: 0, y: 0, k: 10, sit: 1 }, t);
     let s = L.back;
     s += AU.shadowOf(d.inner, { x: 290, y: 1664, kk: 0.36, m: [1.5, 0, -1.2, 0.3], op: 0.7 });                     // on the snow, from its paws to the bank
-    s += `<g filter="url(#au-shag)">` + AU.shadowOf(beast.inner, { x: 470, y: 1440, kk: 0.62, m: [1.0, 0, -0.08, 1.0], op: 0.78 }) + AU.shadowOf(pup.inner, { x: 470, y: 1505, kk: 0.4, m: [1, 0, 0, 1], op: 0.78 }) + `</g>`;
+    s += `<g filter="url(#au-shag)">` + AU.shadowOf(beast.inner, { x: 470, y: 1440, kk: P(0.25, 0.62), m: [1.0, 0, -0.08, 1.0], op: 0.78 }) + AU.shadowOf(pup.inner, { x: 470, y: 1505, kk: 0.4, m: [1, 0, 0, 1], op: 0.78 }) + `</g>`;
     s += AU.shadowOf(me.inner, { x: 760, y: 1500, kk: 0.43, m: [1.0, 0, -0.1, 0.62], op: 0.55 });
     return s + rim(d.svg, "lampL") + L.front + contact(780, 1646, 120) + rim(me.svg, "lampL") + L.light + flakes(t, { seed: 12 }); },
   // 13 the shadow leaps and LANDS on his: arms over its head, spread hands; his knees buckle, arms thrown forward
@@ -167,7 +171,7 @@ const shots = [
     const me = AU.lukas({ x: 720, y: 1650, k: 4.3, yaw: 90, pose: "walk", step: 0.2, bend: 1, lean: 34, fear: 1, wL: (J) => [140, J.hip[1] + 40, 420], wR: (J) => [-140, J.hip[1] + 80, 460], poseL: "open", poseR: "open", night: 0.3, light: -1 }, t);
     // shot 12's hunched shaggy silhouette, tipped 40 deg over him off the bank where the dog stood, arms ahead, landing
     const beast = AU.aufhocker({ x: 0, y: 0, k: 10, yaw: 90, stand: 1, side: 1, face: 0 }, t);
-    let s = L.back + `<g filter="url(#au-shag)"><g transform="rotate(${f(18 + 3 * Math.sin(t * 3))},260,1490)">${AU.shadowOf(beast.inner, { x: 260, y: 1490, kk: 0.7, m: [1.0, 0, -0.08, 1.0], op: 0.92 })}</g></g>` + AU.shadowOf(me.inner, { x: 720, y: 1500, kk: 0.43, m: [1.0, 0, -0.1, 0.6], op: 0.5 });
+    let s = L.back + `<g filter="url(#au-shag)"><g transform="rotate(${f(P(-12, 18, 0, 0.45) + 3 * Math.sin(t * 3))},260,1490) translate(0,${f(P(-120, 0, 0, 0.45))})">${AU.shadowOf(beast.inner, { x: 260, y: 1490, kk: 0.7, m: [1.0, 0, -0.08, 1.0], op: 0.92 })}</g></g>` + AU.shadowOf(me.inner, { x: 720, y: 1500, kk: 0.43, m: [1.0, 0, -0.1, 0.6], op: 0.5 });
     return s + L.front + rim(me.svg, "lampL") + YO.puff(930, 1660, 120, t + 0.3, 1, 2) + YO.puff(540, 1670, 100, t + 0.7, 1, 6) + L.light + flakes(t, { seed: 13, cnt: 140 }); },
   // 14 the church clock, close: 11:58
   (t) => { const C = ST.clockClose(t, { clock: [11, 58], y: 1180, r: 330 }); return C.back + C.light + flakes(t, { seed: 14 }); },
@@ -208,7 +212,7 @@ const shots = [
   // 20 BONG: it shrieks and lets go: straight above his back, arched, arms flung up and out, hair streaming up, solid from
   // the ribs up and breaking into snow flecks below the waist; he drops onto one forearm, head up, mouth open
   (t) => { const C = ST.churchyard(t, { wallY: 1180, floor: 1460, clock: [12, 0], tower: { x: 860, y: 120, s: 0.9 }, graveLight: 0 });
-    const me = AU.lukas({ x: 560, y: 1860, k: 7.4, yaw: 80, pose: "fall", lean: 46, nod: -30, wL: (J) => [140, -30, 560], wR: (J) => [-150, J.hip[1] + 60, 300], poseL: "palm", poseR: "open", fear: 1, talk: 1, look: 0.5, lookY: -0.6, pack: "off", rider: { lift: 0.3, upright: 1, shriek: 1, arms: "up", lean: 0, face: -50, tilt: -18, hairUp: 1, dissolve: 1, headFront: 1 }, night: 0.25, light: -1 }, t);
+    const me = AU.lukas({ x: 560, y: 1860, k: 7.4, yaw: 80, pose: "fall", lean: 46, nod: -30, wL: (J) => [140, -30, 560], wR: (J) => [-150, J.hip[1] + 60, 300], poseL: "palm", poseR: "open", fear: 1, talk: 1, look: 0.5, lookY: -0.6, pack: "off", rider: { lift: P(0, 0.3, 0.1, 0.5), upright: 1, shriek: 1, arms: "up", lean: 0, face: -50, tilt: -18, hairUp: 1, dissolve: P(0, 1, 0.3, 0.9), headFront: 1 }, night: 0.25, light: -1 }, t);
     let s = C.back + ST.glow(860, 480, 300, "warm", 0.5 + 0.3 * Math.sin(t * 9));
     return s + contact(600, 1866, 240) + rim(me.svg, "lampL") + YO.mist(420, 1300, 220, t, 0.8, 3) + C.light + flakes(t, { seed: 20, cnt: 160 }); },
   // 21 "Safe": both on her step at one scale; she pulls him in by the sleeve and the collar, the leaf swung in behind her
@@ -233,7 +237,7 @@ const shots = [
   (t) => { const Hl = ST.hall(t, { floorY: 1380, hookX: 120, hookY: 560 });
     let s = Hl.back + `<ellipse cx="${f(590 + 124 * 0.77)}" cy="1420" rx="80" ry="16" fill="#3a2414" opacity="0.5"/><ellipse cx="${f(590 + 124 * 0.77)}" cy="1418" rx="50" ry="8" fill="#ffe2a0" opacity="0.35"/>`;
     s += `<g transform="translate(590,${f(600 + 0.77 * 290)}) scale(0.77)">${AU.backpack("hang", { snow: 1, drip: (1415 - 600 - 0.77 * 290) / 0.77 }, t)}</g>`;
-    const om = AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: 60, fear: 1, look: -0.8, lookY: -0.4, talk: 0.3, night: 0, light: -1, wL: (J) => [140, J.neck[1] + 340, 220], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
+    const om = AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: P(0, 60, 0, 0.3), fear: 1, look: -0.8, lookY: -0.4, talk: 0.3, night: 0, light: -1, wL: (J) => [140, J.neck[1] + 340, 220], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
     return s + om.svg + Hl.light; },
   // 24 the last shot: under the backpack, small wet paw prints lead across the hall and up the dark stairs
   (t) => endShot(t),
