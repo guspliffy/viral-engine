@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -13887,6 +13887,1183 @@
      "clap": -0.322,
      "snrDb": 57.7,
      "loudnessLUFS": -26.1
+    }
+   ]
+  },
+  {
+   "id": "hs-cicadas-day",
+   "kind": "sfx",
+   "files": [
+    "hs-cicadas-day/hs-cicadas-day-01.wav",
+    "hs-cicadas-day/hs-cicadas-day-02.wav",
+    "hs-cicadas-day/hs-cicadas-day-03.wav",
+    "hs-cicadas-day/hs-cicadas-day-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cicadas",
+    "summer",
+    "day"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a dense chorus of cicadas on a hot summer afternoon in a Japanese countryside, steady loud drone, bright, outdoors, realistic, no music, no voice",
+    "higurashi and minmin zemi cicadas shrilling in cedar trees, midday heat, far and near, outdoor ambience, realistic, no music, no voice"
+   ],
+   "seed": [
+    7102,
+    7101,
+    7101,
+    7102
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-01.wav",
+     "take": "p0-s7102",
+     "prompt": "a dense chorus of cicadas on a hot summer afternoon in a Japanese countryside, steady loud drone, bright, outdoors, realistic, no music, no voice",
+     "seed": 7102,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.018,
+     "snrDb": 0.0,
+     "loudnessLUFS": -7.9
+    },
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-02.wav",
+     "take": "p0-s7101",
+     "prompt": "a dense chorus of cicadas on a hot summer afternoon in a Japanese countryside, steady loud drone, bright, outdoors, realistic, no music, no voice",
+     "seed": 7101,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.039,
+     "snrDb": 0.0,
+     "loudnessLUFS": -9.9
+    },
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-03.wav",
+     "take": "p1-s7101",
+     "prompt": "higurashi and minmin zemi cicadas shrilling in cedar trees, midday heat, far and near, outdoor ambience, realistic, no music, no voice",
+     "seed": 7101,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.084,
+     "snrDb": 0.0,
+     "loudnessLUFS": -11.2
+    },
+    {
+     "file": "hs-cicadas-day/hs-cicadas-day-04.wav",
+     "take": "p1-s7102",
+     "prompt": "higurashi and minmin zemi cicadas shrilling in cedar trees, midday heat, far and near, outdoor ambience, realistic, no music, no voice",
+     "seed": 7102,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.086,
+     "snrDb": 0.0,
+     "loudnessLUFS": -11.4
+    }
+   ]
+  },
+  {
+   "id": "hs-crickets",
+   "kind": "sfx",
+   "files": [
+    "hs-crickets/hs-crickets-01.wav",
+    "hs-crickets/hs-crickets-02.wav",
+    "hs-crickets/hs-crickets-03.wav",
+    "hs-crickets/hs-crickets-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a few crickets chirping slowly in a quiet Japanese summer night outside an old wooden house, sparse, gentle, outdoor ambience, realistic, no music, no voice",
+    "soft night insects, crickets and a distant frog, very quiet and calm, rural Japan, realistic, no music, no voice"
+   ],
+   "seed": [
+    7111,
+    7111,
+    7112,
+    7112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-crickets/hs-crickets-01.wav",
+     "take": "p0-s7111",
+     "prompt": "a few crickets chirping slowly in a quiet Japanese summer night outside an old wooden house, sparse, gentle, outdoor ambience, realistic, no music, no voice",
+     "seed": 7111,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.063,
+     "snrDb": 0.0,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "hs-crickets/hs-crickets-02.wav",
+     "take": "p1-s7111",
+     "prompt": "soft night insects, crickets and a distant frog, very quiet and calm, rural Japan, realistic, no music, no voice",
+     "seed": 7111,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.018,
+     "snrDb": 0.0,
+     "loudnessLUFS": -13.6
+    },
+    {
+     "file": "hs-crickets/hs-crickets-03.wav",
+     "take": "p0-s7112",
+     "prompt": "a few crickets chirping slowly in a quiet Japanese summer night outside an old wooden house, sparse, gentle, outdoor ambience, realistic, no music, no voice",
+     "seed": 7112,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.091,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "hs-crickets/hs-crickets-04.wav",
+     "take": "p1-s7112",
+     "prompt": "soft night insects, crickets and a distant frog, very quiet and calm, rural Japan, realistic, no music, no voice",
+     "seed": 7112,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.131,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.2
+    }
+   ]
+  },
+  {
+   "id": "hs-paper-tap",
+   "kind": "sfx",
+   "files": [
+    "hs-paper-tap/hs-paper-tap-01.wav",
+    "hs-paper-tap/hs-paper-tap-02.wav",
+    "hs-paper-tap/hs-paper-tap-03.wav",
+    "hs-paper-tap/hs-paper-tap-04.wav",
+    "hs-paper-tap/hs-paper-tap-05.wav",
+    "hs-paper-tap/hs-paper-tap-06.wav",
+    "hs-paper-tap/hs-paper-tap-07.wav",
+    "hs-paper-tap/hs-paper-tap-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "paper",
+    "shoji"
+   ],
+   "durationSec": 0.344,
+   "prompt": [
+    "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+    "a single knuckle tapping on a shoji paper screen, hollow and dry, silence around it, realistic, no music, no voice"
+   ],
+   "seed": [
+    7123,
+    7123,
+    7121,
+    7122,
+    7123,
+    7122,
+    7122,
+    7123
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-paper-tap/hs-paper-tap-01.wav",
+     "take": "p0-s7123",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 5.407,
+     "durationSec": 0.284,
+     "clap": 0.022,
+     "snrDb": 44.4,
+     "loudnessLUFS": -26.7
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-02.wav",
+     "take": "p0-s7123",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 1.482,
+     "durationSec": 0.413,
+     "clap": -0.008,
+     "snrDb": 56.5,
+     "loudnessLUFS": -18.8
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-03.wav",
+     "take": "p0-s7121",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7121,
+     "startSec": 1.545,
+     "durationSec": 0.367,
+     "clap": -0.01,
+     "snrDb": 56.3,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-04.wav",
+     "take": "p0-s7122",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7122,
+     "startSec": 2.573,
+     "durationSec": 0.321,
+     "clap": -0.018,
+     "snrDb": 64.9,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-05.wav",
+     "take": "p0-s7123",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 3.661,
+     "durationSec": 0.318,
+     "clap": -0.018,
+     "snrDb": 62.7,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-06.wav",
+     "take": "p0-s7122",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7122,
+     "startSec": 1.455,
+     "durationSec": 0.6,
+     "clap": -0.023,
+     "snrDb": 63.1,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-07.wav",
+     "take": "p0-s7122",
+     "prompt": "one soft fingertip tap on a taut rice paper window pane, dry papery thump, quiet room, close, realistic, no music, no voice",
+     "seed": 7122,
+     "startSec": 6.578,
+     "durationSec": 0.533,
+     "clap": -0.035,
+     "snrDb": 66.4,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "hs-paper-tap/hs-paper-tap-08.wav",
+     "take": "p1-s7123",
+     "prompt": "a single knuckle tapping on a shoji paper screen, hollow and dry, silence around it, realistic, no music, no voice",
+     "seed": 7123,
+     "startSec": 6.691,
+     "durationSec": 0.209,
+     "clap": -0.053,
+     "snrDb": 75.6,
+     "loudnessLUFS": -22.6
+    }
+   ]
+  },
+  {
+   "id": "hs-shoji-slide",
+   "kind": "sfx",
+   "files": [
+    "hs-shoji-slide/hs-shoji-slide-01.wav",
+    "hs-shoji-slide/hs-shoji-slide-02.wav",
+    "hs-shoji-slide/hs-shoji-slide-03.wav",
+    "hs-shoji-slide/hs-shoji-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "shoji",
+    "slide",
+    "wood"
+   ],
+   "durationSec": 1.659,
+   "prompt": [
+    "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+    "an old paper sliding door gliding along a wooden rail, one slow pass, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    7133,
+    7132,
+    7132,
+    7131
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-01.wav",
+     "take": "p0-s7133",
+     "prompt": "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+     "seed": 7133,
+     "startSec": 0.796,
+     "durationSec": 1.67,
+     "clap": 0.128,
+     "snrDb": 69.3,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-02.wav",
+     "take": "p1-s7132",
+     "prompt": "an old paper sliding door gliding along a wooden rail, one slow pass, quiet room, realistic, no music, no voice",
+     "seed": 7132,
+     "startSec": 0.301,
+     "durationSec": 3.0,
+     "clap": 0.115,
+     "snrDb": 50.0,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-03.wav",
+     "take": "p0-s7132",
+     "prompt": "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+     "seed": 7132,
+     "startSec": 0.787,
+     "durationSec": 1.648,
+     "clap": 0.099,
+     "snrDb": 75.7,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "hs-shoji-slide/hs-shoji-slide-04.wav",
+     "take": "p0-s7131",
+     "prompt": "a wooden shoji sliding door slid open slowly in its track, soft wood rumble and paper rustle, old Japanese house, close, realistic, no music, no voice",
+     "seed": 7131,
+     "startSec": 0.734,
+     "durationSec": 1.643,
+     "clap": 0.095,
+     "snrDb": 56.9,
+     "loudnessLUFS": -17.0
+    }
+   ]
+  },
+  {
+   "id": "hs-knee-creak",
+   "kind": "sfx",
+   "files": [
+    "hs-knee-creak/hs-knee-creak-01.wav",
+    "hs-knee-creak/hs-knee-creak-02.wav",
+    "hs-knee-creak/hs-knee-creak-03.wav",
+    "hs-knee-creak/hs-knee-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "knee",
+    "stairs"
+   ],
+   "durationSec": 1.482,
+   "prompt": [
+    "an old wooden staircase creaking under slow heavy steps, a low groan then a short dry crack, close microphone, quiet old house, realistic, no music, no voice",
+    "one slow creak of an old wooden step under an old man's weight, two parts, a groan and a squeak, close, realistic, no music, no voice"
+   ],
+   "seed": [
+    7143,
+    7143,
+    7143,
+    7141
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-knee-creak/hs-knee-creak-01.wav",
+     "take": "p0-s7143",
+     "prompt": "an old wooden staircase creaking under slow heavy steps, a low groan then a short dry crack, close microphone, quiet old house, realistic, no music, no voice",
+     "seed": 7143,
+     "startSec": 0.0,
+     "durationSec": 1.625,
+     "clap": 0.108,
+     "snrDb": 44.2,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "hs-knee-creak/hs-knee-creak-02.wav",
+     "take": "p0-s7143",
+     "prompt": "an old wooden staircase creaking under slow heavy steps, a low groan then a short dry crack, close microphone, quiet old house, realistic, no music, no voice",
+     "seed": 7143,
+     "startSec": 1.832,
+     "durationSec": 0.838,
+     "clap": 0.101,
+     "snrDb": 54.3,
+     "loudnessLUFS": -16.9
+    },
+    {
+     "file": "hs-knee-creak/hs-knee-creak-03.wav",
+     "take": "p1-s7143",
+     "prompt": "one slow creak of an old wooden step under an old man's weight, two parts, a groan and a squeak, close, realistic, no music, no voice",
+     "seed": 7143,
+     "startSec": 0.0,
+     "durationSec": 1.759,
+     "clap": 0.089,
+     "snrDb": 52.2,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "hs-knee-creak/hs-knee-creak-04.wav",
+     "take": "p1-s7141",
+     "prompt": "one slow creak of an old wooden step under an old man's weight, two parts, a groan and a squeak, close, realistic, no music, no voice",
+     "seed": 7141,
+     "startSec": 3.019,
+     "durationSec": 1.34,
+     "clap": 0.033,
+     "snrDb": 48.8,
+     "loudnessLUFS": -16.6
+    }
+   ]
+  },
+  {
+   "id": "hs-cup-break",
+   "kind": "sfx",
+   "files": [
+    "hs-cup-break/hs-cup-break-01.wav",
+    "hs-cup-break/hs-cup-break-02.wav",
+    "hs-cup-break/hs-cup-break-03.wav",
+    "hs-cup-break/hs-cup-break-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ceramic",
+    "break",
+    "cup"
+   ],
+   "durationSec": 1.474,
+   "prompt": [
+    "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+    "a porcelain cup shatters on wooden boards, then a few shards tinkle and settle, realistic, no music, no voice"
+   ],
+   "seed": [
+    7151,
+    7152,
+    7152,
+    7153
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-cup-break/hs-cup-break-01.wav",
+     "take": "p0-s7151",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7151,
+     "startSec": 0.097,
+     "durationSec": 1.726,
+     "clap": 0.145,
+     "snrDb": 85.9,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "hs-cup-break/hs-cup-break-02.wav",
+     "take": "p0-s7152",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7152,
+     "startSec": 5.085,
+     "durationSec": 1.585,
+     "clap": 0.132,
+     "snrDb": 90.8,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "hs-cup-break/hs-cup-break-03.wav",
+     "take": "p0-s7152",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7152,
+     "startSec": 0.093,
+     "durationSec": 0.961,
+     "clap": 0.06,
+     "snrDb": 92.8,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "hs-cup-break/hs-cup-break-04.wav",
+     "take": "p0-s7153",
+     "prompt": "a ceramic tea cup falling on a wooden floor and breaking, one sharp smash then small pieces rolling, close, dry room, realistic, no music, no voice",
+     "seed": 7153,
+     "startSec": 0.188,
+     "durationSec": 1.362,
+     "clap": 0.054,
+     "snrDb": 88.4,
+     "loudnessLUFS": -26.8
+    }
+   ]
+  },
+  {
+   "id": "hs-salt-grains",
+   "kind": "sfx",
+   "files": [
+    "hs-salt-grains/hs-salt-grains-01.wav",
+    "hs-salt-grains/hs-salt-grains-02.wav",
+    "hs-salt-grains/hs-salt-grains-03.wav",
+    "hs-salt-grains/hs-salt-grains-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "salt",
+    "pour",
+    "wood"
+   ],
+   "durationSec": 1.59,
+   "prompt": [
+    "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+    "a thin stream of salt sprinkled along a wooden sill, dry crisp grain sound, close microphone, realistic, no music, no voice"
+   ],
+   "seed": [
+    7163,
+    7162,
+    7161,
+    7162
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-salt-grains/hs-salt-grains-01.wav",
+     "take": "p0-s7163",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7163,
+     "startSec": 0.16,
+     "durationSec": 1.588,
+     "clap": 0.057,
+     "snrDb": 38.6,
+     "loudnessLUFS": -14.1
+    },
+    {
+     "file": "hs-salt-grains/hs-salt-grains-02.wav",
+     "take": "p0-s7162",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7162,
+     "startSec": 3.685,
+     "durationSec": 2.698,
+     "clap": 0.006,
+     "snrDb": 57.2,
+     "loudnessLUFS": -15.7
+    },
+    {
+     "file": "hs-salt-grains/hs-salt-grains-03.wav",
+     "take": "p0-s7161",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7161,
+     "startSec": 3.554,
+     "durationSec": 1.592,
+     "clap": -0.011,
+     "snrDb": 64.5,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "hs-salt-grains/hs-salt-grains-04.wav",
+     "take": "p0-s7162",
+     "prompt": "coarse salt grains poured onto a wooden floor, a soft dry hiss and tiny ticks as the grains land, very close, quiet room, realistic, no music, no voice",
+     "seed": 7162,
+     "startSec": 0.284,
+     "durationSec": 1.521,
+     "clap": -0.015,
+     "snrDb": 53.1,
+     "loudnessLUFS": -16.1
+    }
+   ]
+  },
+  {
+   "id": "hs-van-start",
+   "kind": "sfx",
+   "files": [
+    "hs-van-start/hs-van-start-01.wav",
+    "hs-van-start/hs-van-start-02.wav",
+    "hs-van-start/hs-van-start-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "van",
+    "engine",
+    "start"
+   ],
+   "durationSec": 7.0,
+   "prompt": [
+    "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+    "a tiny Japanese kei truck engine turning over and catching, idle rattle, interior perspective, quiet countryside, realistic, no music, no voice"
+   ],
+   "seed": [
+    7173,
+    7172,
+    7171
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-van-start/hs-van-start-01.wav",
+     "take": "p0-s7173",
+     "prompt": "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+     "seed": 7173,
+     "startSec": 2.342,
+     "durationSec": 7.0,
+     "clap": 0.062,
+     "snrDb": 38.6,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "hs-van-start/hs-van-start-02.wav",
+     "take": "p0-s7172",
+     "prompt": "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+     "seed": 7172,
+     "startSec": 1.933,
+     "durationSec": 7.0,
+     "clap": -0.039,
+     "snrDb": 42.3,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hs-van-start/hs-van-start-03.wav",
+     "take": "p0-s7171",
+     "prompt": "a small old kei van engine starting up on the second try, cranking then a rough little two-cylinder idle, then pulling away on a gravel road, heard from inside the van, realistic, no music, no voice",
+     "seed": 7171,
+     "startSec": 3.608,
+     "durationSec": 6.208,
+     "clap": -0.037,
+     "snrDb": 36.3,
+     "loudnessLUFS": -20.9
+    }
+   ]
+  },
+  {
+   "id": "hs-tyres",
+   "kind": "sfx",
+   "files": [
+    "hs-tyres/hs-tyres-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tyres",
+    "road",
+    "van"
+   ],
+   "durationSec": 5.445,
+   "prompt": [
+    "steady car tyre roar on a rough country asphalt road heard from inside a small van, constant low hum, small engine drone, no music, realistic, no music, no voice",
+    "interior of a small van driving along a rural road, tyres on old tarmac, low steady rumble, realistic, no music, no voice"
+   ],
+   "seed": [
+    7182
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-tyres/hs-tyres-01.wav",
+     "take": "p1-s7182",
+     "prompt": "interior of a small van driving along a rural road, tyres on old tarmac, low steady rumble, realistic, no music, no voice",
+     "seed": 7182,
+     "startSec": 1.538,
+     "durationSec": 5.445,
+     "clap": 0.083,
+     "snrDb": 17.5,
+     "loudnessLUFS": -18.2
+    }
+   ]
+  },
+  {
+   "id": "hs-rin",
+   "kind": "sfx",
+   "files": [
+    "hs-rin/hs-rin-01.wav",
+    "hs-rin/hs-rin-02.wav",
+    "hs-rin/hs-rin-03.wav",
+    "hs-rin/hs-rin-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rin",
+    "bowl",
+    "bell"
+   ],
+   "durationSec": 3.188,
+   "prompt": [
+    "a single strike of a Japanese rin singing bowl with a small mallet, clear bell tone with a long shimmering decay, close, quiet temple room, realistic, no music, no voice",
+    "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice"
+   ],
+   "seed": [
+    7191,
+    7193,
+    7191,
+    7192
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-rin/hs-rin-01.wav",
+     "take": "p0-s7191",
+     "prompt": "a single strike of a Japanese rin singing bowl with a small mallet, clear bell tone with a long shimmering decay, close, quiet temple room, realistic, no music, no voice",
+     "seed": 7191,
+     "startSec": 0.039,
+     "durationSec": 4.283,
+     "clap": 0.102,
+     "snrDb": 55.1,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "hs-rin/hs-rin-02.wav",
+     "take": "p1-s7193",
+     "prompt": "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice",
+     "seed": 7193,
+     "startSec": 0.022,
+     "durationSec": 4.076,
+     "clap": 0.066,
+     "snrDb": 51.6,
+     "loudnessLUFS": -30.7
+    },
+    {
+     "file": "hs-rin/hs-rin-03.wav",
+     "take": "p1-s7191",
+     "prompt": "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice",
+     "seed": 7191,
+     "startSec": 0.034,
+     "durationSec": 2.253,
+     "clap": 0.043,
+     "snrDb": 54.0,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "hs-rin/hs-rin-04.wav",
+     "take": "p1-s7192",
+     "prompt": "one hit on a small metal temple bowl, pure ringing tone, silence around it, realistic, no music, no voice",
+     "seed": 7192,
+     "startSec": 0.045,
+     "durationSec": 2.299,
+     "clap": 0.038,
+     "snrDb": 54.4,
+     "loudnessLUFS": -24.4
+    }
+   ]
+  },
+  {
+   "id": "hs-shamisen-scrape",
+   "kind": "sfx",
+   "files": [
+    "hs-shamisen-scrape/hs-shamisen-scrape-01.wav",
+    "hs-shamisen-scrape/hs-shamisen-scrape-02.wav",
+    "hs-shamisen-scrape/hs-shamisen-scrape-03.wav",
+    "hs-shamisen-scrape/hs-shamisen-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "shamisen",
+    "scrape"
+   ],
+   "durationSec": 2.132,
+   "prompt": [
+    "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+    "one dry scratchy bachi scrape on shamisen strings, tense, isolated, no melody, realistic, no music, no voice"
+   ],
+   "seed": [
+    7212,
+    7212,
+    7211,
+    7213
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-01.wav",
+     "take": "p0-s7212",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7212,
+     "startSec": 2.85,
+     "durationSec": 2.107,
+     "clap": 0.074,
+     "snrDb": 38.6,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-02.wav",
+     "take": "p0-s7212",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7212,
+     "startSec": 0.295,
+     "durationSec": 2.157,
+     "clap": 0.053,
+     "snrDb": 43.8,
+     "loudnessLUFS": -13.8
+    },
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-03.wav",
+     "take": "p0-s7211",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7211,
+     "startSec": 5.41,
+     "durationSec": 1.71,
+     "clap": 0.035,
+     "snrDb": 42.1,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hs-shamisen-scrape/hs-shamisen-scrape-04.wav",
+     "take": "p0-s7213",
+     "prompt": "a single dry scrape of a plectrum across the strings of a shamisen, rough slide, then a fading buzz, close, quiet, realistic, no music, no voice",
+     "seed": 7213,
+     "startSec": 2.9,
+     "durationSec": 2.554,
+     "clap": 0.037,
+     "snrDb": 33.2,
+     "loudnessLUFS": -17.4
+    }
+   ]
+  },
+  {
+   "id": "hs-biwa-scrape",
+   "kind": "sfx",
+   "files": [
+    "hs-biwa-scrape/hs-biwa-scrape-01.wav",
+    "hs-biwa-scrape/hs-biwa-scrape-02.wav",
+    "hs-biwa-scrape/hs-biwa-scrape-03.wav",
+    "hs-biwa-scrape/hs-biwa-scrape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "biwa",
+    "scrape"
+   ],
+   "durationSec": 2.289,
+   "prompt": [
+    "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+    "one harsh biwa strike and scrape, dry and ominous, silence around it, realistic, no music, no voice"
+   ],
+   "seed": [
+    7223,
+    7222,
+    7221,
+    7223
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-01.wav",
+     "take": "p0-s7223",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7223,
+     "startSec": 2.909,
+     "durationSec": 1.579,
+     "clap": 0.098,
+     "snrDb": 38.5,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-02.wav",
+     "take": "p0-s7222",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7222,
+     "startSec": 0.186,
+     "durationSec": 3.0,
+     "clap": 0.082,
+     "snrDb": 46.8,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-03.wav",
+     "take": "p0-s7221",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7221,
+     "startSec": 0.186,
+     "durationSec": 3.0,
+     "clap": 0.073,
+     "snrDb": 52.8,
+     "loudnessLUFS": -20.9
+    },
+    {
+     "file": "hs-biwa-scrape/hs-biwa-scrape-04.wav",
+     "take": "p0-s7223",
+     "prompt": "a single dry biwa string scrape with a wooden plectrum, snapping buzz and fading rattle, close, dark, isolated, no melody, realistic, no music, no voice",
+     "seed": 7223,
+     "startSec": 0.116,
+     "durationSec": 0.845,
+     "clap": 0.075,
+     "snrDb": 36.8,
+     "loudnessLUFS": -19.4
+    }
+   ]
+  },
+  {
+   "id": "yo-frost",
+   "kind": "sfx",
+   "files": [
+    "yo-frost/yo-frost-01.wav",
+    "yo-frost/yo-frost-02.wav",
+    "yo-frost/yo-frost-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "frost",
+    "crackle"
+   ],
+   "durationSec": 4.662,
+   "prompt": [
+    "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+    "frost spreading over wood with fine crackling and ticking of ice, close, quiet, realistic, no music"
+   ],
+   "seed": [
+    7103,
+    7101,
+    7102
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-frost/yo-frost-01.wav",
+     "take": "p0-s7103",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7103,
+     "startSec": 1.372,
+     "durationSec": 4.549,
+     "clap": 0.004,
+     "snrDb": 69.0,
+     "loudnessLUFS": -28.7
+    },
+    {
+     "file": "yo-frost/yo-frost-02.wav",
+     "take": "p0-s7101",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7101,
+     "startSec": 1.695,
+     "durationSec": 6.0,
+     "clap": -0.017,
+     "snrDb": 74.4,
+     "loudnessLUFS": -28.8
+    },
+    {
+     "file": "yo-frost/yo-frost-03.wav",
+     "take": "p0-s7102",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7102,
+     "startSec": 4.394,
+     "durationSec": 4.662,
+     "clap": -0.041,
+     "snrDb": 77.5,
+     "loudnessLUFS": -28.6
+    }
+   ]
+  },
+  {
+   "id": "yo-breath",
+   "kind": "sfx",
+   "files": [
+    "yo-breath/yo-breath-01.wav",
+    "yo-breath/yo-breath-02.wav",
+    "yo-breath/yo-breath-03.wav",
+    "yo-breath/yo-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "cold",
+    "whoosh"
+   ],
+   "durationSec": 3.274,
+   "prompt": [
+    "a long slow cold breath exhaled close to the microphone, airy whoosh with a faint icy shimmer, realistic, no music",
+    "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music"
+   ],
+   "seed": [
+    7112,
+    7111,
+    7113,
+    7112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-breath/yo-breath-01.wav",
+     "take": "p1-s7112",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7112,
+     "startSec": 0.593,
+     "durationSec": 3.763,
+     "clap": 0.285,
+     "snrDb": 36.4,
+     "loudnessLUFS": -14.9
+    },
+    {
+     "file": "yo-breath/yo-breath-02.wav",
+     "take": "p1-s7111",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7111,
+     "startSec": 0.463,
+     "durationSec": 2.913,
+     "clap": 0.278,
+     "snrDb": 50.3,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "yo-breath/yo-breath-03.wav",
+     "take": "p1-s7113",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7113,
+     "startSec": 1.007,
+     "durationSec": 3.257,
+     "clap": 0.265,
+     "snrDb": 40.4,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "yo-breath/yo-breath-04.wav",
+     "take": "p1-s7112",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7112,
+     "startSec": 5.377,
+     "durationSec": 3.29,
+     "clap": 0.196,
+     "snrDb": 51.0,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "yo-ice-creak",
+   "kind": "sfx",
+   "files": [
+    "yo-ice-creak/yo-ice-creak-01.wav",
+    "yo-ice-creak/yo-ice-creak-02.wav",
+    "yo-ice-creak/yo-ice-creak-03.wav",
+    "yo-ice-creak/yo-ice-creak-04.wav",
+    "yo-ice-creak/yo-ice-creak-05.wav",
+    "yo-ice-creak/yo-ice-creak-06.wav",
+    "yo-ice-creak/yo-ice-creak-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "creak"
+   ],
+   "durationSec": 1.205,
+   "prompt": [
+    "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+    "a frozen wooden beam creaking with ice cracking, cold night, realistic, no music"
+   ],
+   "seed": [
+    7122,
+    7121,
+    7121,
+    7121,
+    7121,
+    7122,
+    7122
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-ice-creak/yo-ice-creak-01.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 0.817,
+     "durationSec": 1.862,
+     "clap": 0.205,
+     "snrDb": 77.4,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-02.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 0.872,
+     "durationSec": 1.394,
+     "clap": 0.184,
+     "snrDb": 51.9,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-03.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 3.842,
+     "durationSec": 1.205,
+     "clap": 0.119,
+     "snrDb": 49.7,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-04.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 7.144,
+     "durationSec": 1.392,
+     "clap": 0.098,
+     "snrDb": 52.3,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-05.wav",
+     "take": "p1-s7121",
+     "prompt": "a frozen wooden beam creaking with ice cracking, cold night, realistic, no music",
+     "seed": 7121,
+     "startSec": 4.806,
+     "durationSec": 0.695,
+     "clap": 0.014,
+     "snrDb": 41.9,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-06.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 2.805,
+     "durationSec": 0.617,
+     "clap": -0.01,
+     "snrDb": 69.6,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-07.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 3.602,
+     "durationSec": 0.911,
+     "clap": -0.138,
+     "snrDb": 75.7,
+     "loudnessLUFS": -26.6
     }
    ]
   }

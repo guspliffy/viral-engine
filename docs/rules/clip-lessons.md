@@ -93,6 +93,9 @@ Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands
 - A wide hat brim hides the brows from above eye height: film brow beats at or below eye height. A negative mouth
   `curve` on "focused" reads as a mustache: keep it >= 0.
 - Headlamp motes bloom when near the lens: `motes: 45, moteSize: 0.005` (Serapeum gallery motes fade within ~1 m).
+- svg2d pose changes (kneel to stand, kneel to crawl, crawl to brace): ONE rig whose keys move, never a cross-dissolve
+  or a switch between two rigs of the same person. Sol flagged the ghost doubles 5 times in Yuki-onna (6c rise, 18-19
+  rise, 19-20 crawl start, 20 brace), and a 2-frame double survived to the final. Check the 10 fps strip at each change.
 
 ## Process savers (each measured on a long build)
 
