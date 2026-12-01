@@ -241,6 +241,8 @@ cutting across a child (the fixed version was still "bolt upright" for Sol) (*).
   the forehead to a bobble it is a nightcap). Old hair: parted, pulled back, an ear visible, 5-6 lighter streaks (two
   flaps are a nun's veil). Thinning hair: tufts above the ears and 4-5 strands over a skin-coloured crown (a grey dome
   is a helmet or a skullcap).
+- **Fear is never a smile** (Bloody Mary): 450 px head: brows 12 px up, 6-8 px white above the iris, open oval mouth
+  50x35 px, no tongue (terror 70x55). **Wet locks** grow from under the hair cap, 26-30 px at the root, tapering.
 
 ## A7. Poses must say what the line says
 
@@ -341,6 +343,9 @@ How to get there:
   chimneys. Flat fronts with house-shaped cut-outs and half a frame of empty ground are a stage flat.
 - **Paper props:** handwriting = pen strokes slanted 12-15 degrees with word gaps, loops, uneven line ends, one blot,
   ink dark enough to read as ink (#2a1a12, 5-6 px). Identical zigzags are a graph. No real letters anywhere (brief).
+- **Glass** (Bloody Mary): a mirror shows off-floor hanging, 10 px bevel, gloss bands, the flipped room. A hand from
+  INSIDE sits wholly in the glass, no cuff, forearm fading into the reflected room, fog + sheen OVER it. Black glass
+  reflections at ~55 % value (else a selfie); the ghost is the brightest shape. Compared faces both in view.
 
 ## A11. Frame 0, the opening and the held moment
 
@@ -371,6 +376,8 @@ were wrong on the still (a figure "900 px" tall measured 565).
 - **The measuring pass**, written into SELF-CHECK next to each hero still, read off the PNG and not off the code:
   subject height and width in px and % (A1), eye line y, mean luminance and near-black share (A8), dead area %,
   distance of the subject from each frame edge, feet against the floor line. A line that says only YES is not a check.
+- **A close-up keeps 40-60 px of neck and the collar; bumps under cloth break the outline with light and shadow**
+  (Bloody Mary r2: heads on mounds, pale ovals on a sleeping bag made a face).
 
 ## A13. Fix rounds without new faults
 
@@ -420,6 +427,9 @@ Each row is a real misread. Before handing over, look for these on your own shee
 | two right arms, headless children | dancers, kids behind an elbow | limbs on the wrong layer | A4.8 |
 | someone at the door | a still shadow on the runner | a person-shaped shadow as mood | A8 |
 | a white flash | a chisel tip | glint bigger than the outline | A9 |
+| a waving oven mitt, a white cartoon glove | a palm pressed on a mirror from inside | puffy lobes, cuff band, forearm from the frame edge, glow outline | A11 |
+| a girl with a beard | a girl's profile | far side of the bob under the jaw, beak mouth outside the face line | A4.3, A6 |
+| a selfie; a doorway with a twin | a face in a black phone; a hall mirror | reflection as bright as the real thing; frame to the floor | A11 |
 
 # Part B. Glitches to design out before Sol
 
@@ -506,7 +516,8 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 |---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
 | The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
+| Bloody Mary (1 Dec) | yes | 15 (7 blocking): FAILED the 7-or-fewer line | yes, 12 (then v3 + v4 by the director) | ? | 6 lines (fear face, wet locks, glass + mirrors, neck on close heads, bumps under cloth) + 5 read-as rows |
 
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
 newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
-not have this paper yet).
+not have this paper yet). Bloody Mary (with the paper): A1, A2, A4.2, A4.3, A4.6, A5, A6, A7, A9.
