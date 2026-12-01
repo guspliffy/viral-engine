@@ -42,7 +42,8 @@ export const LINES_AT = Object.fromEntries(ORDER.map((id) => [id, +LINE[id].at.t
 const nw = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
 // absolute time of the word matching re in line id (k-th match), start or end; falls back to 50 % of the line
 export const wordT = (id, re, k = 0, end = false) => { const ln = LINE[id], xs = ln.words.filter((q) => re.test(nw(q[0]))); const x = xs[k] || xs[0]; return ln.at + (x ? x[end ? 2 : 1] : ln.len * 0.5); };
-export const DUR = +(LINE.L27.at + LINE.L27.words[LINE.L27.words.length - 1][2] + 0.15).toFixed(2);   // S27m: hard cut to black 0.15 s after the last word of L27
+export const L27_END = LINE.L27.at + LINE.L27.words[LINE.L27.words.length - 1][2];   // the last word of the film ends here
+export const DUR = +(L27_END + 0.3 + 0.6 + 0.9).toFixed(2);   // + the caption clearing (0.3) + the portrait insert S27 (0.6) + the match cut S27m (0.9), then hard cut to black   // S27m: hard cut to black 0.15 s after the last word of L27
 
 // ---------------------------------------------------------------- tools
 const ease = (a) => { a = clamp(a); return a * a * (3 - 2 * a); };
@@ -116,10 +117,10 @@ std("S22", "L22", L("L22"));
 std("S23", "L23", L("L23"));
 std("S24", "L24", L("L24"));
 std("S25", "L25", L("L25"), undefined, { z: [1, 1] });
-std("S26", "L25", W_("L25", /^young$/, 0.05), (c) => ({ flip: ramp(c.t, LINE.L26.at - 0.05, LINE.L26.at + 0.45) }));   // READ: the face from "young man", flips to the back on "On the back" (L26 start)
-std("S27d", "L27", L("L27"));                                           // the detective takes the print and walks to his car ("They sent a detective to find him")
-std("S27", "L27", W_("L27", /^him$/, -0.32));                           // the face on the print in his glove, a fast push ("He was")
-std("S27m", "L27", W_("L27", /^never$/, 0.05));                      // the match cut on "never"
+std("S26", "L25", W_("L25", /^young$/, 0.05), (c) => ({ flip: ramp(c.t, LINE.L26.at - 0.1, LINE.L26.at + 0.62) }));   // READ: the face from "young man", flips to the back on "On the back" (L26 start)
+std("S27d", "L27", () => LINE.L27.at - 0.02, undefined, { capY: 175, z: [1, 1] });                           // the detective, all of L27: he reads the print, pockets it, walks to his car and is gone (L26's caption has cleared)
+std("S27", "L27", () => L27_END + 0.3, undefined, { capY: -400 });                                 // after the last word: the print alone, a push to the eyes (0.6 s)
+std("S27m", "L27", () => L27_END + 0.9);                                // the match cut: Louis, 9, on Christmas Eve (0.9 s), then black
 
 // captions in short phrases (max 4 words, break after , . ? ! ...)
 function autoCap(text) { const w = text.split(/\s+/), out = []; let cur = []; for (const x of w) { cur.push(x); if (cur.length >= 4 || /[,.?!:]$/.test(x) || /^…$/.test(x)) { out.push(cur.join(" ")); cur = []; } } if (cur.length) out.push(cur.join(" ")); return out.join("|"); }
