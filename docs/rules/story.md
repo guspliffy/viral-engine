@@ -118,6 +118,9 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   allowed and wanted (calm before the storm), but each one sits between two higher-tension moments, never two lows in
   a row. The outline carries the check as a table: spot, why bored, fix.
 
+- **Never child abuse** (Jonny 1 Dec 2026: "no episodes with child abuse! never"): no case, legend or idea that
+  involves child abuse is ever offered as an option, not even with an "against" note (Mr Cruel was). `tools/topic-check.py`
+  blocks known words and cases; name the case in the idea line.
 - **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
   Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
   the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
