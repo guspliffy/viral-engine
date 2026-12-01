@@ -1,0 +1,222 @@
+{
+ "_about": "SomeOnesCrime: Setagaya family murder (Tokyo, 30 Dec 2000), story v2 (90-120 s rule) 1 Dec 2026. Options + fact guard: project files videos/old-cartoon/crime-setagaya/options-v1.md.",
+ "tempo": 1.15,
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "He killed a whole family in their home.",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "Then he didn't leave.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "He opened their fridge. And ate their ice cream.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "Four of them. Right at their kitchen table.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "Upstairs, the mom, the dad, and their two little kids were already dead.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "Japan calls it the Setagaya family murder.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "Tokyo. The 30th of December, 2000. Just before midnight.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "Their house stood at the edge of a dark park. Almost every house around it was gone.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "Only four were left. Nobody close enough to hear.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "He climbed the fence. Stepped onto the air conditioner. And slid open the bathroom window.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "The little boy was asleep in his room.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "Downstairs, the father must have heard it. He ran up the stairs.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "The killer's own knife broke. So he took one from their kitchen.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "By five past midnight, it was over.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "But he'd cut his own hand.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "So he opened their first aid kit. And patched himself up.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "Then he went through their drawers. And dumped their papers in the bathtub.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "He drank four bottles of their tea. And ate a melon.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "At 1:18 in the morning, someone went online on the family computer.",
+   ""
+  ],
+  [
+   "L20",
+   "N",
+   "For five minutes.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "Then he stayed. Maybe until morning.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "At 10:40 the next morning, Grandma came to visit.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "The house was silent. The ice cream cups were still on the table.",
+   ""
+  ],
+  [
+   "L24",
+   "N",
+   "And the killer had left almost everything behind.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "His jacket. His hat. His gloves. His knife.",
+   ""
+  ],
+  [
+   "L26",
+   "N",
+   "His fingerprints. His blood. His DNA.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "Police were sure they'd have him in weeks.",
+   ""
+  ],
+  [
+   "L28",
+   "N",
+   "His sweatshirt? Only 130 like it were ever sold in Japan.",
+   ""
+  ],
+  [
+   "L29",
+   "N",
+   "His shoes were made in South Korea. His handkerchief smelled of cologne.",
+   ""
+  ],
+  [
+   "L30",
+   "N",
+   "In his bag, there was sand. From a desert in America.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "His DNA said his mother was European. And his father, East Asian.",
+   ""
+  ],
+  [
+   "L32",
+   "N",
+   "Every clue pointed somewhere. Not one pointed to a name.",
+   ""
+  ],
+  [
+   "L33",
+   "N",
+   "Every year, police still go back to that house. The reward is twenty million yen.",
+   ""
+  ],
+  [
+   "L34",
+   "N",
+   "And still, nobody knows who he is.",
+   ""
+  ],
+  [
+   "L35",
+   "N",
+   "So tonight... check your bathroom window.",
+   ""
+  ]
+ ]
+}
