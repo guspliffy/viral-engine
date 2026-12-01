@@ -328,16 +328,18 @@ function catOv(t, o) {
     ov += `<path d="M${base.x},${base.y} L${lerp(base.x, up.x, lk)},${lerp(base.y, up.y, lk)}" stroke="#22202e" stroke-width="4.8" stroke-linecap="round"/><path d="M${base.x},${base.y} L${lerp(base.x, up.x, lk)},${lerp(base.y, up.y, lk)}" stroke="#c2c3cc" stroke-width="3.8" stroke-linecap="round"/><ellipse cx="${lerp(base.x, up.x, lk) + 0.4}" cy="${lerp(base.y, up.y, lk)}" rx="2.7" ry="2.1" fill="#c2c3cc" stroke="#22202e" stroke-width="0.4"/><ellipse cx="${n(7.6)}" cy="${n(-27.4 - 0.6 * w)}" rx="${n(1.5 * lk)}" ry="${n(0.9 * lk)}" fill="#e48a96" opacity="${(0.9 * lk).toFixed(2)}"/>`;
   }
   if (f > 0.02 && pose !== "walk") {
-    // small irregular tufts along the rising spine, each a short curved lock with an outline; the tail is one fat opaque brush
-    const tufts = []; const N = pose === "sit" ? 11 : 12;
-    for (let i = 0; i < N; i++) { const u = i / (N - 1), bx = pose === "sit" ? lerp(-9.4, -2.6, u) : lerp(-17, 12, u), by = pose === "sit" ? lerp(-2, -25, u) : -20 + 0.8 * Math.sin(u * 5), h = (2.6 + 3.4 * hz(i * 1.7 + 4)) * f, lean = (hz(i + 9) - 0.5) * 1.6, nx = pose === "sit" ? -0.9 : 0, ny = pose === "sit" ? -0.4 : -1;
-      tufts.push(`<path d="M${n(bx - 1.1)},${n(by + 0.6)} Q${n(bx + nx * h * 0.6 + lean - 0.6)},${n(by + ny * h * 0.7)} ${n(bx + nx * h + lean)},${n(by + ny * h * 1.25)} Q${n(bx + nx * h * 0.5 + lean + 0.9)},${n(by + ny * h * 0.4)} ${n(bx + 1.2)},${n(by + 0.2)} Z" fill="${i % 3 ? "#8f9099" : "#a2a3ad"}" stroke="#22202e" stroke-width="0.32" stroke-linejoin="round"/>`); }
-    ov += tufts.join("");
+    // fur locks along the rising spine: two layers of soft curved leaf-shaped clumps of different length, width and lean, round tips (not a row of spikes)
+    for (const [lay, N, col, sc] of [[0, 13, "#6b6c78", 1.25], [1, 17, "#9a9ba5", 1.0]]) for (let i = 0; i < N; i++) {
+      const u = (i + 0.5 * lay) / (N - 1), bx = (pose === "sit" ? lerp(-9.6, -2.8, u) : lerp(-17, 12, u)) + (hz(i * 2.3 + lay * 5) - 0.5) * 1.1, by = (pose === "sit" ? lerp(-2, -25, u) : -20 + 0.8 * Math.sin(u * 5)) + (hz(i + 6 + lay) - 0.5) * 0.9;
+      const h = (1.6 + 2.8 * hz(i * 1.7 + 4 + lay * 3)) * f * sc, w = (0.75 + 0.7 * hz(i * 3.1 + lay)) * (0.6 + 0.4 * f), lean = (hz(i + 9 + lay * 2) - 0.5) * 2.4 * f, nx = pose === "sit" ? -0.85 : 0.0, ny = pose === "sit" ? -0.5 : -1;
+      const tx = bx + nx * h + lean, ty = by + ny * h, mx = bx + nx * h * 0.5 + lean * 1.4, my = by + ny * h * 0.55;
+      ov += `<path d="M${n(bx - w)},${n(by + 0.5)} Q${n(mx - w * 1.1)},${n(my)} ${n(tx)},${n(ty)} Q${n(mx + w * 1.3)},${n(my + 0.3)} ${n(bx + w)},${n(by + 0.5)} Z" fill="${col}" stroke="#22202e" stroke-width="0.3" stroke-linejoin="round"/>`;
+    }
     if (pose === "sit") { const d = "M-7,-3 Q-20,-1 -16,-9 Q-13,-14 -17,-17"; ov += `<path d="${d}" stroke="#22202e" stroke-width="${n(5.4 + 4 * f)}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#8f9099" stroke-width="${n(4.2 + 4 * f)}" fill="none" stroke-linecap="round"/>` + [0, 1, 2, 3, 4].map((i) => `<path d="M${n(-18 + i * 0.6)},${n(-3 - i * 3.4)} l${n(-1.6 - 1.2 * f)},${n(-0.5)}" stroke="#a2a3ad" stroke-width="0.7" stroke-linecap="round"/>`).join(""); }
   }
   return ov;
 }
-const catSpec = (t, o) => ({ x: o.x ?? CATX, pose: o.pose || "sit", dir: o.dir ?? 1, ph: o.ph, tail: o.tail ?? 1, look: o.look ?? 0, squash: o.squash ?? 0, lift: o.lift ?? 0, ov: catOv(t, o) });
+const catSpec = (t, o) => ({ alarm: clamp((o.fur ?? 0) * 1.6), x: o.x ?? CATX, pose: o.pose || "sit", dir: o.dir ?? 1, ph: o.ph, tail: o.tail ?? 1, look: o.look ?? 0, squash: o.squash ?? 0, lift: o.lift ?? 0, ov: catOv(t, o) });
 shot("9a", 9, () => B(9).at, NIGHT, (u, x) => {
   const t = x.t, tL = CAT_LAND() - B(9).at, walk = u < tL + 0.1, cx = lerp(0.04, CATX, ease(u / (tL + 0.1))), k = ease(u / x.dur);
   const r = CO.bedroom(cam(lerp(1.0, 1.05, k), lerp(3.3, 3.42, k), 1.25), t, { state: "moon", shutter: lerp(0.18, 0.55, ramp(u, 0, 0.5)), curtain: 0.2, lucia: luciaSt(x, { eyes: 1, look: 0.9, brow: 0 }),
@@ -453,7 +455,7 @@ shot("15b", 15, () => B(15).end - Math.min(1.7, B(15).dur - 2.2), NIGHT, (u, x) 
 // ---- 16 (calm): the floor creaks away, the shutter closes, he glides out low along the tiles
 shot("16a", 16, () => B(16).at, NIGHT, (u, x) => {   // he walks away behind the bed toward the door: weight passes from hip to hip
   const t = x.t, k = u / x.dur, r = CO.bedroom(cam(lerp(-0.1, -0.5, ease(k)), 1.9, 1.25, 1100), t, { state: "moon", shutter: 1, curtain: 0.15, lucia: luciaSt(x, { turn: 0, eyes: 0, squeeze: 0.4, brow: -0.3, breathe: 0.6 }) });
-  const co = CO.coco(r.at(lerp(0.9, -1.2, ease(k)), 0, 4.6), { pose: "walk", poseB: "stand", mix: 0.15 * (1 - k), dir: -1, turn: 0, walk: u * 0.8, glint: 0.4, sway: 1.3 }, t);
+  const co = CO.coco(r.at(lerp(0.9, -1.2, ease(k)), 0, 4.6), { pose: "walk", poseB: "stand", mix: 0.15 * (1 - k), dir: -1, turn: 0, walk: x.t * 0.85, glint: 0.4, sway: 1.3 }, t);
   return { svg: r.back + r.bed + r.tint + r.light + nite(co.svg), faces: [] };
 }, CAP_TOP);
 shot("16b", 16, () => B(16).at + 1.05, NIGHT, (u, x) => {   // the shutter closes by itself; the lace settles
@@ -462,22 +464,22 @@ shot("16b", 16, () => B(16).at + 1.05, NIGHT, (u, x) => {   // the shutter close
 }, CAP_TOP);
 shot("16c", 16, () => B(16).end - 0.75, NIGHT, (u, x) => {   // low and wide: the whole of him glides over the tiles to the door; the shutters are shut now
   const t = x.t, k = u / x.dur, r = CO.bedroom(cam(lerp(-0.7, -1.2, ease(k)), 1.35, 0.4, 1100), t, { state: "moon", shutter: 0, curtain: 0.15, lucia: luciaSt(x, { eyes: 0, squeeze: 0.4, turn: 0 }) });
-  const co = CO.coco(r.at(lerp(-0.6, -1.5, ease(k)), 0, 4.1), { pose: "walk", dir: -1, turn: 0, walk: 1.0 + u * 0.9, glint: 0.4, sway: 1.5 }, t);
+  const co = CO.coco(r.at(lerp(-0.6, -1.5, ease(k)), 0, 4.1), { pose: "walk", dir: -1, turn: 0, walk: x.t * 0.85, glint: 0.4, sway: 1.5 }, t);
   return { svg: r.back + r.bed + r.tint + r.light + nite(co.svg), faces: [] };
 }, CAP_TOP);
 
 // ---- 17: at the door his hooded head turns back to look at her; then he steps through and the door swings shut
-const DOORX = -1.85;
+const DOORX = -2.95;   // he walks left across the doorway: the left jamb hides him (body first, the trailing hem last)
 shot("17a", 17, () => B(17).at, NIGHT, (u, x) => {   // ONE continuous shot: the door opens, he turns, holds the look at her through "back", steps through the doorway (the jamb hides him), the door swings shut
-  const t = x.t, r = CO.bedroom(cam(-1.15, 1.75, 1.25, 1100), t, { state: "moon", shutter: 0, curtain: 0.15, door: 0.65 * ramp(u, 0, 0.5) * (1 - ramp(u, 2.95, 3.25)), lucia: luciaSt(x, { eyes: 0, squeeze: 0.3, turn: 0 }) });
+  const t = x.t, r = CO.bedroom(cam(-1.15, 1.75, 1.25, 1100), t, { state: "moon", shutter: 0, curtain: 0.15, door: 0.65 * ramp(u, 0, 0.5) * (1 - ramp(u, 3.0, 3.3)), lucia: luciaSt(x, { eyes: 0, squeeze: 0.3, turn: 0 }) });
   const a = ramp(u, 0.4, 1.0), b = ramp(u, 1.0, 1.5), c = ramp(u, 2.1, 2.45), d = ramp(u, 2.45, 2.7), go = ramp(u, 2.55, 3.05);
   let dir, turn;
   if (u < 1.0) { dir = -1; turn = a; } else if (u < 2.1) { dir = 1; turn = lerp(1, 0.4, b); } else if (u < 2.45) { dir = 1; turn = lerp(0.4, 1, c); } else { dir = -1; turn = lerp(1, 0, d); }
-  const Z = lerp(4.9, 5.35, go), X = lerp(-1.62, DOORX, ramp(u, 2.4, 3.0));
-  const co = CO.coco(r.at(X, 0, Z), { pose: go > 0.05 ? "walk" : "stand", dir, turn, glint: 0.3 + 0.7 * a, headX: dir > 0 ? 4 : 0, tilt: dir > 0 ? -3 : 0, blink: 0, sway: 1.2, walk: go > 0.05 ? 0.5 + 1.4 * u : undefined }, t);
+  const Z = lerp(4.9, 5.35, go), X = lerp(-1.62, DOORX, ramp(u, 2.3, 3.05));
+  const co = CO.coco(r.at(X, 0, Z), { pose: go > 0.05 ? "walk" : "stand", dir, turn, glint: 0.3 + 0.7 * a, headX: dir > 0 ? 4 : 0, tilt: dir > 0 ? -3 : 0, blink: 0, sway: 1.2, walk: go > 0.05 ? x.t * 0.85 : undefined }, t);
   const q = (X2, Y2) => r.at(X2, Y2, 5), poly = [q(-2.32, -0.02), q(-1.38, -0.02), q(-1.38, 2.1), q(-2.32, 2.1)].map((p) => `${n(p.x)},${n(p.y)}`).join(" ");
   const fig = go > 0.3 ? `<clipPath id="doorclip"><polygon points="${poly}"/></clipPath><g clip-path="url(#doorclip)">${nite(co.svg)}</g>` : nite(co.svg);   // behind the wall plane only the doorway shows him
-  const hd = co.head, v = { x: hd.x + 150 - 60 * go, y: hd.y + 170, z: 1.7 };
+  const hd = co.head, h0 = r.at(-1.62, 1.95, 4.9), v = { x: h0.x - 20 - 30 * go, y: h0.y + 170, z: 1.7 };   // the camera holds the doorway: he walks out of it
   return { svg: view(r.back + r.bed + r.tint + r.light + fig, v), faces: go < 0.9 ? [face(co.head, 100, v)] : [] };
 }, CAP_TOP);
 

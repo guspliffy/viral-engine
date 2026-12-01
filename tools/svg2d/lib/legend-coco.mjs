@@ -221,7 +221,7 @@ const blendPose = (a, b, m) => Array.isArray(a) ? a.map((v, i) => blendPose(v, b
 export function coco(p, st = {}, t = 0) {
   const k = p.s / 100, dir = st.dir ?? 1, pose = st.pose || "stand", A = st.poseB ? Object.fromEntries(Object.keys(CP[pose]).map((q) => [q, blendPose(CP[pose][q], CP[st.poseB][q], clamp(st.mix ?? 0))])) : CP[pose], hang = pose === "hang", sway = st.sway ?? 1, br = Math.sin(t * 1.7) * (st.breathe ?? 1);
   const wk = st.walk != null ? Math.sin(st.walk * TAU) : 0, gy = hang ? 1 : -1;
-  const ws = st.walk != null ? wk : 0, hip = V(A.hip[0] + ws * 1.8, A.hip[1] + (hang ? 0 : -Math.abs(wk) * 2)), sh = V(A.sh[0] - ws * 1.4, A.sh[1] + gy * br * 1.1 - (hang ? 0 : Math.abs(wk) * 2.4)), hd = V(A.head[0] - ws * 1.4 + (st.headX || 0), A.head[1] + gy * br * 1.5 + (st.headY || 0) - (hang ? 0 : Math.abs(wk) * 2.4));
+  const ws = st.walk != null ? wk : 0, hip = V(A.hip[0] + ws * 4.2, A.hip[1] + (hang ? 0 : -Math.abs(wk) * 3)), sh = V(A.sh[0] - ws * 3.4, A.sh[1] + gy * br * 1.1 - (hang ? 0 : Math.abs(wk) * 4.2)), hd = V(A.head[0] - ws * 2.8 + (st.headX || 0), A.head[1] + gy * br * 1.5 + (st.headY || 0) - (hang ? 0 : Math.abs(wk) * 4.2));   // a walk: the weight passes hip to hip, the shoulders answer the other way
   const scr = (l) => V(p.x + l.x * k * dir, p.y + l.y * k), loc = (q) => V((q.x - p.x) / (k * dir), (q.y - p.y) / k);
   const w = A.w.map((v, i) => v * (i ? 1 + 0.02 * br : 1));
   const unit = (a, b) => { const x = b.x - a.x, y = b.y - a.y, l = Math.hypot(x, y) || 1; return V(x / l, y / l); };
@@ -232,7 +232,7 @@ export function coco(p, st = {}, t = 0) {
   const bd = blob(body);
   let s = "";
   const mkArm = (key, shp, seed) => {
-    const a = st[key] || {}, wl = a.x != null ? loc(a) : V(A[key][0], A[key][1] + (key === "A" ? wk * 5 : -wk * 5));
+    const a = st[key] || {}, wl = a.x != null ? loc(a) : V(A[key][0] + (key === "A" ? wk * 4 : -wk * 4), A[key][1] + (key === "A" ? wk * 9 : -wk * 9));
     return { svg: arm({ root: { x: shp.x, y: shp.y }, wrist: wl, s: 0.2, w0: 15, w1: 10.5, bare: a.bare ?? 0.26, bend: a.bend ?? (key === "A" ? 0.18 : -0.14), sleeve: key === "A" ? C.cloak2 : C.cloak1, cuff: "rag", seed, t, ink: INK, rot: a.rot ?? 0, hand: { who: "coco", len: 1.75, thick: 1.85, curl: 0.25, spread: 1.1, ...(a.hand || {}) } }).replace(/stroke-width="0\.4"/g, 'stroke-width="0.45"'), w: wl };
   };
   const aA = mkArm("A", V(sh.x + 5, sh.y + 6 * -gy), 11), aB = mkArm("B", V(sh.x - 5, sh.y + 7 * -gy), 23);
@@ -241,8 +241,10 @@ export function coco(p, st = {}, t = 0) {
   // the hem: rag tails that move like smoke (they fall with gravity; when he hangs they drift down past his head)
   const hc = hang ? V(sh.x, sh.y - 6) : V(0, -2), hw = hang ? w[2] * 1.5 : w[0] * 1.12, drift = (st.drift ?? 0) + (st.walk != null ? -6 - 5 * Math.abs(wk) : 0);
   let hem = "", smoke = "";
+  if (st.walk != null && !hang) for (const sg of [-1, 1]) { const a = st.walk * TAU + (sg > 0 ? 0 : Math.PI), fx = sg * 9 + Math.sin(a) * 11, lift = Math.max(0, Math.cos(a)) * 5;   // contact and release: each foot comes forward, lifts, plants
+    s += ell(fx, 3.4, 8, 2, "#0c1030", `opacity="${(0.4 * (1 - lift / 5)).toFixed(2)}"`) + `<path d="M${n(fx - 5)},${n(2 - lift)} q5,-5 11,-1.5 q2.4,2.6 -0.6,4.2 l-10.6,0 Z" fill="${C.bone}" stroke="${INK}" stroke-width="0.4"/>`; }
   for (let i = 0; i < 21; i++) {
-    const x = hc.x + lerp(-hw, hw, i / 20), L = (hang ? 20 : 10) + 24 * hash(i * 3.3 + 2) - (st.walk != null ? 9 * Math.max(0, Math.sin(st.walk * TAU + (i < 10 ? 0 : Math.PI))) : 0), ph = t * 1.15 + i * 0.9, tx = x + jit(i * 5.1, 6) + Math.sin(ph) * 4.5 * sway + drift, hw2 = 2.2 + 1.8 * hash(i + 40);
+    const x = hc.x + lerp(-hw, hw, i / 20), L = (hang ? 20 : 10) + 24 * hash(i * 3.3 + 2) - (st.walk != null ? 17 * Math.max(0, Math.sin(st.walk * TAU + (i < 10 ? 0 : Math.PI))) : 0), ph = t * 1.15 + i * 0.9, tx = x + jit(i * 5.1, 6) + Math.sin(ph) * 4.5 * sway + drift, hw2 = 2.2 + 1.8 * hash(i + 40);
     hem += `<path d="M${n(x - hw2)},${n(hc.y - 6)} Q${n(x - hw2 * 0.5 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.55)} ${n(tx)},${n(hc.y + L)} Q${n(x + hw2 * 0.9 + Math.sin(ph + 1) * 2 * sway)},${n(hc.y + L * 0.5)} ${n(x + hw2)},${n(hc.y - 6)} Z" fill="${i % 3 ? C.cloak1 : C.cloak2}" stroke="${INK}" stroke-width="0.3"/>`;
     const L2 = L * 1.7, tx2 = x + jit(i * 5.1, 9) + Math.sin(ph * 0.8 + 2) * 9 * sway + drift * 1.8;
     smoke += `<path d="M${n(x - hw2 * 0.8)},${n(hc.y)} Q${n(x - 4 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.6)} ${n(tx2)},${n(hc.y + L2)} Q${n(x + 5 + Math.sin(ph) * 5 * sway)},${n(hc.y + L2 * 0.5)} ${n(x + hw2 * 0.8)},${n(hc.y)} Z" fill="${C.cloak1}" opacity="${st.walk != null ? 0.16 : 0.3}"/>`;
@@ -271,7 +273,7 @@ export function coco(p, st = {}, t = 0) {
   if (hang) for (const sx of [-1, 1]) s += `<g transform="translate(${n(sx * 9)},3) rotate(${sx * 8}) scale(0.11)">${hand({ who: "coco", len: 1.3, curl: 0.55, thumb: 0.1, side: sx })}</g>`;   // toes hooked over the eave
   if (!behindB) s += aB.svg;
   s += aA.svg;
-  const tilt = A.tilt + (st.tilt || 0) + Math.sin(t * 0.9) * 1.2 * sway;
+  const tilt = A.tilt + (st.tilt || 0) + Math.sin(t * 0.9) * 1.2 * sway + ws * 3;
   s += `<g transform="translate(${pt(hd)}) rotate(${n(tilt)})${hang ? " scale(1,-1)" : ""}">${hoodSvg(st, t, hang)}</g>`;
   return { svg: `<g transform="translate(${n(p.x)},${n(p.y)}) scale(${(k * dir).toFixed(4)},${k.toFixed(4)})">${s}</g>`, light: "", head: scr(hd), handA: scr(aA.w), handB: scr(aB.w), p };
 }
@@ -521,8 +523,9 @@ export function abuela(p, st = {}, t = 0) {
 export function cat(p, st = {}, t = 0) {
   const k = p.s / 100, dir = st.dir ?? 1, pose = st.pose || "walk", ph = (st.ph ?? t * 1.4) * TAU, g = "#8f9099", gs = "#5c5d6a", gl = "#c2c3cc", ink = "#22202e"; let s = "";
   const tailSw = Math.sin(t * 2.2) * (st.tail ?? 1);
+  const al = clamp(st.alarm ?? 0);   // alarm 0..1: ears pinned out and back, eyes round and wide, pupils dilated, a small hissing mouth (the fur and the fat tail are drawn by the caller's ov)
   if (pose === "sit") {
-    s += stroke(`M-7,-3 Q-20,-1 -16,-9 Q-13,${n(-14 + tailSw * 2)} -17,${n(-17 + tailSw * 3)}`, ink, 4.6) + stroke(`M-7,-3 Q-20,-1 -16,-9 Q-13,${n(-14 + tailSw * 2)} -17,${n(-17 + tailSw * 3)}`, g, 3.6);
+    if (al < 0.02) s += stroke(`M-7,-3 Q-20,-1 -16,-9 Q-13,${n(-14 + tailSw * 2)} -17,${n(-17 + tailSw * 3)}`, ink, 4.6) + stroke(`M-7,-3 Q-20,-1 -16,-9 Q-13,${n(-14 + tailSw * 2)} -17,${n(-17 + tailSw * 3)}`, g, 3.6);
     s += `<path d="${blob([V(-9, 0), V(-10, -12), V(-3, -25), V(5, -25), V(8, -12), V(9, 0), V(0, 1)])}" fill="${g}" stroke="${ink}" stroke-width="0.5"/>` + ell(3, -8, 4, 8, gl, `opacity="0.7"`);
     for (let i = 0; i < 4; i++) s += stroke(`M${-8 + i * 0.6},${-6 - i * 4.4} q4,-2.4 7,-0.6`, gs, 1.1);
     for (const x of [3, 7]) s += stroke(`M${x},-10 v9`, ink, 3.8) + stroke(`M${x},-10 v9`, gl, 2.9);
@@ -538,10 +541,10 @@ export function cat(p, st = {}, t = 0) {
     s += leg(-rx + 9, bolt ? -0.95 : sw(0), 0) + leg(rx - 3, bolt ? 1.05 : sw(Math.PI), 0);
   }
   const hx = pose === "sit" ? 3 : pose === "bolt" ? 22 : 16, hy = pose === "sit" ? -31 : pose === "bolt" ? -18 : -25 + Math.sin(ph * 2) * 0.3, look = st.look ?? 0;
-  s += `<g transform="translate(${hx},${n(hy)})">` + [-1, 1].map((sx) => `<path d="M${sx * 2},-4.6 L${sx * (pose === "bolt" ? 7.5 : 5.6)},${pose === "bolt" ? -6 : -11} L${sx * 6},-2 Z" fill="${g}" stroke="${ink}" stroke-width="0.45" stroke-linejoin="round"/><path d="M${sx * 3.4},-5 L${sx * 5.2},-8.6 L${sx * 5.2},-3.6 Z" fill="#d8a0a0"/>`).join("") + ell(0, 0, 7, 6.2, g, `stroke="${ink}" stroke-width="0.5"`) + ell(1, 2.6, 3.6, 2.6, gl);
+  s += `<g transform="translate(${hx},${n(hy)})">` + [-1, 1].map((sx) => `<path d="M${sx * 2},-4.6 L${sx * (pose === "bolt" ? 7.5 : lerp(5.6, 8.6, al))},${pose === "bolt" ? -6 : lerp(-11, -7.4, al)} L${sx * 6},-2 Z" fill="${g}" stroke="${ink}" stroke-width="0.45" stroke-linejoin="round"/><path d="M${sx * 3.4},-5 L${sx * lerp(5.2, 7, al)},${lerp(-8.6, -6.4, al)} L${sx * 5.2},-3.6 Z" fill="#d8a0a0"/>`).join("") + ell(0, 0, 7, 6.2, g, `stroke="${ink}" stroke-width="0.5"`) + ell(1, 2.6, 3.6, 2.6, gl);
   s += stroke("M-2,-5.6 v2.6 M0,-6 v3 M2,-5.6 v2.6 M-6.4,0 h2.4 M4.6,0.4 h2", gs, 0.8);
-  for (const sx of [-1, 1]) s += ell(sx * 2.7 + 0.5, -0.6, 1.7, pose === "bolt" ? 1.9 : 1.5, "#d9d86a", `stroke="${ink}" stroke-width="0.35"`) + ell(sx * 2.7 + 0.5 + look * 0.5, -0.6, pose === "bolt" ? 1 : 0.45, 1.3, "#15121c") + circ(V(sx * 2.7 + 0.1, -1.1), 0.4, "#fff");
-  s += `<path d="M0.4,1.8 l1.2,0 l-0.6,0.9 Z" fill="#d88a8a"/>` + stroke("M1,2.7 q-1,1.2 -2,0.6 M1,2.7 q1,1.2 2,0.6", ink, 0.3) + stroke("M3.4,2.2 l6.5,-1 M3.4,2.9 l6.6,0.6 M-1.6,2.2 l-6,-1 M-1.6,2.9 l-6,0.8", "#f1f1f4", 0.25) + "</g>";
+  for (const sx of [-1, 1]) s += ell(sx * 2.7 + 0.5, -0.6, 1.7 + 0.35 * al, pose === "bolt" ? 1.9 : 1.5 + 0.55 * al, "#d9d86a", `stroke="${ink}" stroke-width="0.35"`) + ell(sx * 2.7 + 0.5 + look * 0.5, -0.6, pose === "bolt" ? 1 : 0.45 + 0.85 * al, 1.3 + 0.5 * al, "#15121c") + circ(V(sx * 2.7 + 0.1, -1.1), 0.4, "#fff");
+  s += `<path d="M0.4,1.8 l1.2,0 l-0.6,0.9 Z" fill="#d88a8a"/>` + (al > 0.5 ? `<path d="M-1.3,3 Q0.5,5.1 2.3,3 Q0.5,3.5 -1.3,3 Z" fill="#7a2a3a" stroke="${ink}" stroke-width="0.25"/>` : stroke("M1,2.7 q-1,1.2 -2,0.6 M1,2.7 q1,1.2 2,0.6", ink, 0.3)) + stroke("M3.4,2.2 l6.5,-1 M3.4,2.9 l6.6,0.6 M-1.6,2.2 l-6,-1 M-1.6,2.9 l-6,0.8", "#f1f1f4", 0.25) + "</g>";
   return { svg: `<g transform="translate(${n(p.x)},${n(p.y)}) scale(${(k * dir).toFixed(4)},${k.toFixed(4)})">${s}</g>` };
 }
 // THE COCONUT: brown, hairy, three dark holes like a face; turn 0..1 swings the face round (kept as a shelf prop)
