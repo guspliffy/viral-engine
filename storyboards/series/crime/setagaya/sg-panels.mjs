@@ -50,8 +50,8 @@ const POSES = {
   ],
 };
 const CHARS = Object.keys(POSES).flatMap((w) => [[`${NAMES[w]}: front, 3/4, side, back`, turnPanel(w)], ...POSES[w].map(([lab, o]) => [`${NAMES[w]}: ${lab}`, o.pose === "bow" ? posePanel(w, o, 0.95, 400) : posePanel(w, o)])]);
-export const SINGLE = [["frame0-v1", () => SGL.shot("S01a", 0, 0.0)], ["held-v1", () => SGL.shot("S20", 0.5, 2)], ["frame0-t1.2", () => SGL.shot("S01a", 1, 1.2)], ["S03-full", () => SGL.shot("S03", 0.5, 1.5)], ["S05b-full", () => SGL.shot("S05b", 0.5, 1)], ["S22-full", () => SGL.shot("S22", 0.5, 1.5)]];
-export const DEV = (process.env.SG_DEV_T ? [] : []).concat((process.env.SG_DEV || "S02,S03,S04,S05,S11,S12,S14,S15,S16").split(",").map((id) => [id, () => SGL.shot(id, 0.5, id === "S01a" ? 0 : 1.5)]));
+export const SINGLE = [["frame0-v2", () => SGL.shot("S01a", 0, 0.0)], ["held-v2", () => SGL.shot("S20", 0.5, 2)], ["frame0-t1.2-v2", () => SGL.shot("S01a", 1, 1.2)], ["S03-full-v2", () => SGL.shot("S03", 0.5, 1.5)], ["S05b-full-v2", () => SGL.shot("S05b", 0.5, 1)], ["S22-full-v2", () => SGL.shot("S22", 0.5, 1.5)]];
+export const DEV = (process.env.SG_DEV_T ? [] : []).concat((process.env.SG_DEV || "S02,S03,S04,S05,S11,S12,S14,S15,S16").split(",").map((x) => { const [main, ...fl] = x.split("!"), [id, tt] = main.split("@"), ov = fl.length ? Object.fromEntries(fl.map((f) => f === "noact" ? ["actors", []] : f === "noleg" ? ["legV2", null] : f === "noover" ? ["over", null] : [f, true])) : null; return [x, () => SGL.shot(id, tt != null ? Math.min(1, +tt / 2.5) : 0.5, tt != null ? +tt : 1.5, ov)]; }));
 export function PANELS_OF(part) {
   if (part === "dev") return DEV;
   if (part === "chars") return CHARS;
