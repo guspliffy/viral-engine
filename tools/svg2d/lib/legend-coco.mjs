@@ -601,14 +601,14 @@ function bedSvg(t, o) {
     s += `<g transform="translate(34,${n(-79 - br * 0.3)}) rotate(${n(-90 + (L.roll || 0))})">${luciaHead({ spread: 0.6, lying: 1, ...L }, t)}</g>`;
   } else if (sit) s += lucia({ x: 46, y: -57, s: 100 }, { lean: -12, A: { x: 72, y: -75, rot: 30, bend: -0.3 }, B: { x: 66, y: -78, rot: 20, bend: -0.3 }, ...L }, t).svg;
   // the embroidered quilt
-  const top = pose === "tent" ? [V(12, -58), V(26, -98 + br * 0.8), V(60, -130 + shake + br * 1.3), V(92, -113 + br * 0.9), V(128, -96), V(158, -82), V(176, -86), V(189, -74), V(193, -52)] : sit ? [V(60, -57), V(66, -73), V(96, -79), V(132, -84), V(158, -79), V(176, -86), V(189, -74), V(193, -52)] : [V(57, -62), V(63, -78 - br * 1.2), V(84, -84 - br * 2), V(112, -79 - br), V(136, -83), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
+  const top = pose === "tent" ? [V(12, -58), V(26, -98 + br * 0.8), V(60, -130 + shake + br * 1.3), V(92, -113 + br * 0.9), V(128, -96), V(158, -82), V(176, -86), V(189, -74), V(193, -52)] : sit ? [V(60, -57), V(66, -73), V(96, -79), V(132, -84), V(158, -79), V(176, -86), V(189, -74), V(193, -52)] : [V(57, -62), V(63, -78 - br * 2), V(84, -84 - br * 3.4), V(112, -79 - br * 1.8), V(136, -83 - br * 0.8), V(158, -78), V(176, -86), V(189, -74), V(193, -52)];
   let hem = ""; for (let x = 193; x > top[0].x + 2; x -= 8) hem += ` Q${n(x - 4)},${n(-17 + Math.sin(x) * 0.8)} ${n(Math.max(top[0].x, x - 8))},-23`;
   const qd = curve(top) + ` L193,-23${hem} L${n(top[0].x)},-23 Z`, id = `co-q${UID++}`;
   s += `<clipPath id="${id}"><path d="${qd}"/></clipPath><g clip-path="url(#${id})">${quiltPattern(0, -140, 200, -14, 3, torch)}`;
   s += rect(0, -34, 200, 6, "#eadcbc") + stroke("M0,-31 " + Array.from({ length: 50 }, (_, i) => `l2,${i % 2 ? 3 : -3}`).join(" "), C.thread, 0.5) + stroke("M0,-34.5 h200 M0,-27.5 h200", "#4a7ab8", 0.5);
   for (let i = 1; i < top.length - 1; i++) s += stroke(`M${n(top[i].x)},${n(top[i].y + 3)} q${n(jit(i, 5))},${n(18)} ${n(jit(i + 3, 7))},${n(34 + 10 * hash(i))}`, mix(C.quiltS, "#000000", 0.3), 1.1, `opacity="0.45"`) + stroke(`M${n(top[i].x + 5)},${n(top[i].y + 3)} q2,10 1,20`, "#ffd9a0", 0.8, `opacity="0.3"`);
   s += `</g><path d="${qd}" fill="none" stroke="${INK}" stroke-width="0.5" stroke-linejoin="round"/>`;
-  if (pose === "lie") { s += `<path d="M57,-62 L63,${n(-78 - br * 1.2)} L71,${n(-80 - br * 1.4)} L66,-61 Z" fill="${C.sheet}" stroke="${INK}" stroke-width="0.35"/>`;
+  if (pose === "lie") { s += `<path d="M57,-62 L63,${n(-78 - br * 2)} L71,${n(-80 - br * 2.3)} L66,-61 Z" fill="${C.sheet}" stroke="${INK}" stroke-width="0.35"/>`;
     s += arm({ root: V(62, -74 - br), wrist: L.wrist ?? V(92, -85 - br * 1.6), s: 0.105, w0: 9.5, w1: 6.6, bare: 0.2, bend: -0.16, sleeve: C.night, cuff: "lace", seed: 4, ink: "#3a2030", rot: 8, hand: { who: "lucia", curl: 0.2 + 0.7 * (L.grip ?? 0), bend: 1, thumb: 0.3, tcurl: L.grip ?? 0 } }); }
   // the torch under the quilt: the cloth glows from inside (drawn in the LIGHT pass, over the room tint), her curly head,
   // her arms and the open book are crisp shadows on it
@@ -746,7 +746,7 @@ export function windowOutside(t = 0, o = {}) {
 const moonTint = (a = 1) => full("#8a9ee0", `opacity="${op(a)}" ${MUL}`) + full("#1c2c66", `opacity="${op(0.25 * a)}" ${SCR}`);
 // her face on the pillow, seen from above; the quilt pulled to her chin, both hands gripping its edge
 function pillowFace(t, L = {}, o = {}) {
-  const br = Math.sin(t * (L.fast ? 4.2 : 1.4)) * (L.breathe ?? 1) * 6, K = 37, hx = 540 + (o.dx || 0), hy = 880;
+  const br = Math.sin(t * (L.fast ? 4.2 : 1.4)) * (L.breathe ?? 1) * 9, K = 37, hx = 540 + (o.dx || 0), hy = 880;
   let s = full("#f4f0e6");
   s += `<path d="${blob([V(-80, 60), V(540, -30), V(1160, 60), V(1180, 1500), V(540, 1640), V(-100, 1500)])}" fill="#fbf8f0" stroke="${INK}" stroke-width="4"/>`;
   for (let i = 0; i < 9; i++) s += stroke(`M${n(540 + Math.cos(i * 0.7 + 0.3) * 420)},${n(880 + Math.sin(i * 0.7 + 0.3) * 520)} Q${n(540 + Math.cos(i * 0.7 + 0.5) * 620)},${n(880 + Math.sin(i * 0.7 + 0.5) * 780)} ${n(540 + Math.cos(i * 0.7 + 0.4) * 800)},${n(880 + Math.sin(i * 0.7 + 0.4) * 1000)}`, C.nightS, 5, `opacity="0.7"`);
@@ -758,16 +758,16 @@ function pillowFace(t, L = {}, o = {}) {
   s += seg(V(hx, 1180), V(hx, 1290), 216, "#3a2030") + seg(V(hx, 1180), V(hx, 1290), 208, mix(C.skin, "#eee6e2", (L.pale || 0) * 0.75)) + stroke(`M${hx - 70},1262 q70,40 140,0`, C.skinS, 5, `opacity="0.6"`);
   s += `<path d="M${hx - 190},${1296 - br} Q${hx},${1420 - br} ${hx + 190},${1296 - br} L${hx + 150},${1262 - br} Q${hx},${1350 - br} ${hx - 150},${1262 - br} Z" fill="#fbf8f0" stroke="#3a2030" stroke-width="3"/>`;
   for (let i = 0; i < 7; i++) { const u = lerp(-0.85, 0.85, i / 6); s += `<g transform="translate(${n(hx + u * 170)},${n(1356 - br - Math.abs(u) ** 1.6 * 62)}) scale(13)">${flower(0, 0, 1, i % 2 ? C.thread : "#4a7ab8")}</g>`; }
-  s += `<g transform="translate(${hx},${hy}) rotate(${n(L.roll || 0)}) scale(${K})">${luciaHead({ turn: 1, spread: 1, lying: 1, ...L }, t)}</g>`;
+  s += `<g transform="translate(${hx},${hy}) rotate(${n(L.roll || 0)}) scale(${K})">${luciaHead({ turn: 1, spread: 1, lying: 1, ...((L.eyes ?? 1) < 0.1 && !L.talk ? { talk: 0.13 * Math.max(0, -Math.sin(t * 1.4)) ** 2 * (L.breathe ?? 1) > 0.1 ? 0.14 : 0 } : {}), ...L }, t)}</g>`;
   // the quilt + sheet turn-down, pulled up
-  const qy = 1470 - br * 1.5 - (o.pull || 0) * 60;
+  const qy = 1470 - br * 2.2 - (o.pull || 0) * 60;
   s += `<g transform="translate(0,${n(qy)})">` + `<g transform="scale(8.6)">${quiltPattern(0, 6, 126, 60, 9)}</g>` + `<path d="M0,-14 Q270,30 540,-4 Q810,30 1080,-14 L1080,58 Q810,96 540,64 Q270,96 0,58 Z" fill="${C.sheet}" stroke="${INK}" stroke-width="4"/>` + stroke(`M0,34 Q270,74 540,42 Q810,74 1080,34`, C.thread, 5, `stroke-dasharray="14 12"`) + Array.from({ length: 18 }, (_, i) => circ(V(30 + i * 60, 62 + Math.sin(i / 17 * TAU * 2 - 1.5) * 16 + 12), 14, C.sheet, `stroke="${INK}" stroke-width="2.5"`)).join("") + "</g>";
   for (const sx of [-1, 1]) s += arm({ root: { edge: "bottom", at: 0.5 + sx * 0.36 }, wrist: V(hx + sx * 215, qy + 130), s: 2.15, bare: 0.16, bend: sx * 0.1, sleeve: C.night, cuff: "lace", seed: 4 + sx, ink: "#3a2030", rot: -sx * 12, hand: { who: "lucia", side: -sx, curl: [0.75, 0.8, 0.8, 0.75].map((v) => v * (0.3 + 0.7 * (L.grip ?? 1))), bend: 1, thumb: 0.2, tcurl: 0.6 } });
   return s;
 }
 export function luciaClose(t = 0, o = {}) {
   const sh = clamp(o.shadow || 0);
-  let s = pillowFace(t, { eyes: o.eyes ?? 0, squeeze: o.squeeze ?? 0.9, tremble: o.tremble ?? 1, brow: o.brow ?? -1, smile: -0.3, grip: 1, breathe: o.breathe ?? 1, ...(o.lucia || {}) }) + moonTint(o.dawn ? 0 : 1);
+  let s = pillowFace(t, { eyes: o.eyes ?? 0, squeeze: o.squeeze ?? 0.9, tremble: o.tremble ?? 1, brow: o.brow ?? -1, smile: -0.3, grip: 1, breathe: o.breathe ?? 1, ...(o.lucia || {}) }, { pull: o.pull || 0 }) + moonTint(o.dawn ? 0 : 1);
   s += lightBlobs(200, 500, [700, 420], C.moonCol, [0.1, 0.12], 81);
   if (sh > 0.02) s += `<g opacity="${op(0.5 * sh)}" ${MUL}><path d="${blob([V(-100, -200 + sh * 100), V(540, -400 + sh * 500), V(1180, -200 + sh * 100), V(1100, sh * 700), V(740, sh * 900), V(540, sh * 1000), V(340, sh * 900), V(-20, sh * 700)])}" fill="#2a3470" filter="url(#co-soft2)"/></g>`;
   return s;
@@ -796,7 +796,7 @@ export function heldMoment(t = 0, o = {}) {
   // his shadow falls on the pillow and her hair
   s += `<g opacity="0.42" ${MUL}><path d="${blob([V(-60, 300), V(540, 200), V(1140, 300), V(1000, 760), V(760, 980), V(560, 1100), V(360, 980), V(80, 760)])}" fill="#2a3470" filter="url(#co-soft2)"/></g>`;
   // his hands in the pillow (arms from the top corners, fingers on their tips)
-  for (const sx of [-1, 1]) s += ell(540 + sx * 420, 1130, 150, 34, "#1d2350", `opacity="0.4"`) + arm({ root: { edge: "top", at: 0.5 + sx * 0.49 }, wrist: V(540 + sx * 425, 830 + Math.sin(t * 1.2 + sx) * 6), s: 2.05, w0: 330, w1: 190, bare: 0.42, bend: sx * 0.16, sleeve: sx < 0 ? C.cloak3 : C.cloak2, cuff: "rag", seed: 11 + sx, t, ink: INK, rot: 180 - sx * 8 + (sx < 0 ? 0 : 0), hand: { who: "coco", len: 1.7, thick: 1.8, claw: 1, spread: 2.5, curl: [0.4, 0.3, 0.34, 0.46], lift: [0, 1, 2, 3].map((i) => (o.tap ?? (sx > 0 ? 0.7 : 0)) * Math.max(0, Math.sin(t * 2.4 - i * 0.9)) ** 3), thumb: 0.9, tcurl: 0.5, side: -sx } });
+  for (const sx of [-1, 1]) s += ell(540 + sx * 420, 1130, 150, 34, "#1d2350", `opacity="0.4"`) + arm({ root: { edge: "top", at: 0.5 + sx * 0.49 }, wrist: V(540 + sx * 425, 830 + Math.sin(t * 1.2 + sx) * 6), s: 2.05, w0: 330, w1: 190, bare: 0.42, bend: sx * 0.16, sleeve: sx < 0 ? C.cloak3 : C.cloak2, cuff: "rag", seed: 11 + sx, t, ink: INK, rot: 180 - sx * 8 + (sx < 0 ? 0 : 0), hand: { who: "coco", len: 1.7, thick: 1.5, claw: 0, spread: 2.2, curl: [0.2, 0.14, 0.16, 0.24], lift: [0, 1, 2, 3].map((i) => (o.tap ?? (sx > 0 ? 0.7 : 0)) * Math.max(0, Math.sin(t * 2.4 - i * 0.9)) ** 3), thumb: 0.9, tcurl: 0.5, side: -sx } });
   // the cloak: a ragged mass coming down from the top of the frame, cowl to hood (the head never leaves it)
   s += `<path d="${blob([V(-200, -300), V(1280, -300), V(1180, 160), V(900, 330), V(560, 250), V(220, 330), V(-100, 160)])}" fill="${C.cloak1}" stroke="${INK}" stroke-width="5"/>`;
   for (let j = 0; j < 3; j++) { const pts = [V(-80, -60 + j * 70), V(1160, -60 + j * 70)]; for (let i = 0; i <= 14; i++) pts.push(V(lerp(1120, -40, i / 14), 90 + j * 86 - Math.abs(i - 7) * 10 + (i % 2 ? 50 + 50 * hash(i + j * 9) + Math.sin(t * 1.3 + i + j) * 7 : 0))); s += `<path d="M${pts.map(pt).join(" L")} Z" fill="${[C.cloak2, C.cloak1, C.cloak3][j]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
@@ -807,7 +807,7 @@ export function heldMoment(t = 0, o = {}) {
   // fine detail over the face: hollow cheeks, creases under the eyes, brow ridge, frayed threads from the hood's rim
   for (const sx of [-1, 1]) { for (let i = 0; i < 4; i++) s += seg(toS(sx * (5.3 - i * 0.3), 7.4 + i * 1.5), toS(sx * (4.3 - i * 0.3), 8.2 + i * 1.5), 2.6, "#4d5a84", `opacity="0.5"`);
     s += stroke(`M${pt(toS(sx * 1.2, 2.4))} Q${pt(toS(sx * 2.8, 3.4))} ${pt(toS(sx * 4.4, 2.2))} M${pt(toS(sx * 1.6, 3.4))} Q${pt(toS(sx * 2.8, 4.2))} ${pt(toS(sx * 4, 3.3))}`, C.boneS, 3, `opacity="0.7"`) + stroke(`M${pt(toS(sx * 0.9, -0.6))} Q${pt(toS(sx * 2.8, -1.8))} ${pt(toS(sx * 5, 0))}`, "#2a2f58", 6, `opacity="0.8"`); }
-  for (let i = 0; i < 16; i++) { const an = (15 + i * 10) * D, q = toS(Math.cos(an) * 12, 2.6 + Math.sin(an) * 14.6), L = 30 + 90 * hash(i * 3 + 1), sw = Math.sin(t * 1.4 + i) * 9; s += stroke(`M${pt(q)} q${n(sw * 0.4)},${n(L * 0.5)} ${n(sw)},${n(L)}`, i % 2 ? C.cloak1 : C.cloak3, 4 + 3 * hash(i)); }
+  for (let i = 0; i < 0; i++) { const an = (15 + i * 10) * D, q = toS(Math.cos(an) * 12, 2.6 + Math.sin(an) * 14.6), L = 30 + 90 * hash(i * 3 + 1), sw = Math.sin(t * 1.4 + i) * 9; s += stroke(`M${pt(q)} q${n(sw * 0.4)},${n(L * 0.5)} ${n(sw)},${n(L)}`, i % 2 ? C.cloak1 : C.cloak3, 4 + 3 * hash(i)); }
   // her breath rises into his nostrils; moon rim on the jaw
   const nose = toS(0, 9), from = V(520, 1320 + dy - 300);
   for (let i = 0; i < 0; i++) { const u = (t * 0.45 + i / 5) % 1, p0 = lp(from, nose, u), p1 = lp(from, nose, Math.min(1, u + 0.22)); s += stroke(`M${n(p0.x + Math.sin(u * 9 + i) * 22)},${n(p0.y)} Q${n((p0.x + p1.x) / 2 + Math.cos(u * 7 + i) * 30)},${n((p0.y + p1.y) / 2)} ${n(p1.x + Math.sin(u * 9 + i + 1) * 16)},${n(p1.y)}`, "#eef3ff", 7 - u * 4, `opacity="${op(0.45 * sn * Math.sin(u * Math.PI))}"`); }
@@ -822,9 +822,9 @@ export function shadowFingers(t = 0, o = {}) {
   for (const y of [300, 1560]) { s += rect(-10, y, W + 20, 120, "#5f3f26", `stroke="${INK}" stroke-width="3"`) + `<g transform="translate(0,${y}) scale(10)">${grainLines(0, 0, 108, 12, y, C.woodS, 4, 0.4)}</g>`; for (let i = 0; i < 5; i++) s += circ(V(108 + i * 216, y + 60), 16, C.iron, `stroke="${INK}" stroke-width="2"`) + circ(V(103 + i * 216, y + 55), 5, "#6a7090"); }
   s += rect(430, 900, 300, 44, C.iron, `rx="10" stroke="${INK}" stroke-width="3"`) + rect(540, 860, 40, 130, C.iron, `rx="8" stroke="${INK}" stroke-width="3"`) + circ(V(700, 922), 20, "#4a4e6a");
   s += `<path d="M0,0 H170 Q${n(120 + Math.sin(t) * 12)},960 ${n(150 + Math.sin(t * 1.1) * 20)},${H} H0 Z" fill="#ffffff" opacity="0.7"/>`; for (let y = 40; y < H; y += 74) for (let j = 0; j < 2; j++) s += circ(V(40 + j * 64, y + j * 36), 17, "none", `stroke="#ffffff" stroke-width="5"`);
-  s += moonTint(1) + `<rect x="526" y="0" width="28" height="${H}" fill="#cfe6ff" opacity="0.4" ${SCR}/>` + lightBlobs(540, 900, [520, 300], C.moonCol, [0.08, 0.1], 95);
-  const wx = lerp(1260, 560, u), hd = { who: "coco", len: 2.1, thick: 1.3, spread: 1.7, curl: (o.curl ?? 0.12) + 0.05 * Math.sin(t * 2), lift: [0, 1, 2, 3].map((i) => 0.6 * Math.max(0, Math.sin(t * 3 - i * 0.9)) ** 2), thumb: 0.9, side: 1 };
-  s += `<g opacity="0.62" ${MUL}><g style="filter:brightness(0) blur(5px)">${arm({ root: { edge: "right", at: 0.3 }, wrist: V(wx, 1000 + Math.sin(u * 5) * 30), s: 3.1, w0: 420, w1: 260, bare: 0.3, bend: 0.1, sleeve: "#000000", cuff: "rag", t, rot: -8, hand: hd })}</g></g>`;
+  s += moonTint(1) + `<g filter="url(#co-soft2)"><rect x="470" y="0" width="140" height="${H}" fill="#cfe6ff" opacity="0.2" ${SCR}/></g><rect x="526" y="0" width="28" height="${H}" fill="#cfe6ff" opacity="0.5" ${SCR}/>`;
+  const rc = clamp(o.recoil ?? 0), wx = lerp(1260, 560, u) + 70 * rc, hd = { who: "coco", len: 2.1, thick: 1.3, spread: 1.7, curl: (o.curl ?? 0.12) + 0.05 * Math.sin(t * 2), lift: [0, 1, 2, 3].map((i) => 0.6 * Math.max(0, Math.sin(t * 3 - i * 0.9)) ** 2), thumb: 0.9, side: 1 };
+  s += `<g opacity="0.62" ${MUL}><g style="filter:brightness(0) blur(${n(2 + 8 * rc)}px)">${arm({ root: { edge: "right", at: 0.3 }, wrist: V(wx, 1000 + Math.sin(u * 5) * 30 - 40 * rc), s: 3.1 - 0.25 * rc, w0: 420, w1: 260, bare: 0.3, bend: 0.1, sleeve: "#000000", cuff: "rag", t, rot: -8, hand: hd })}</g></g>`;
   return s;
 }
 // tap on the roof: dust falls from between the beams

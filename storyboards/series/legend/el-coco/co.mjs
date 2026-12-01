@@ -187,22 +187,20 @@ function topBed(t, o = {}) {
   for (let i = 0; i < 8; i++) for (let j = 0; j < 14; j++) s += `<rect x="${i * 160 - 60}" y="${j * 160 - 20}" width="160" height="160" fill="${(i + j) % 2 ? "#c98458" : "#b0663f"}" stroke="#8a4a30" stroke-width="3"/>`;
   s += `<rect x="70" y="-60" width="940" height="2040" fill="#2a1c12" opacity="0.35" filter="url(#co-soft)"/><rect x="90" y="-40" width="900" height="2000" rx="24" fill="#4d3220" stroke="${INKC}" stroke-width="4"/><rect x="120" y="-40" width="840" height="2000" fill="#7a5234"/>`;
   for (const [x, y] of [[96, 1880], [984, 1880]]) s += `<rect x="${x - 40}" y="${y - 40}" width="80" height="80" rx="14" fill="#a2744c" stroke="${INKC}" stroke-width="4"/>`;
-  s += `<rect x="160" y="-20" width="760" height="2000" fill="#f1ece0"/>`;
-  const cols = ["#b9463f", "#eadcbc", "#3f7486", "#e0a04a", "#5a7a4a", "#8c2f33", "#eadcbc", "#b9463f"];
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) { const x = 170 + c * 185, y = -20 + r * 175, col = cols[(r * 3 + c * 5) % cols.length];
-    s += `<rect x="${x}" y="${y}" width="185" height="175" fill="${col}" stroke="#6a2a2c" stroke-width="3"/><path d="M${x + 92},${y + 18} L${x + 166},${y + 88} L${x + 92},${y + 158} L${x + 18},${y + 88} Z" fill="${(r + c) % 2 ? "#eadcbc" : "#e0a04a"}" opacity="0.55" stroke="#6a2a2c" stroke-width="2" stroke-dasharray="9 7"/><circle cx="${x + 92}" cy="${y + 88}" r="14" fill="#6a2a2c" opacity="0.5"/>`; }
+  // the established quilt (the same diagonal patchwork as the bedroom and the tent), pulled up over her
+  s += `<clipPath id="co-tbq"><rect x="160" y="-20" width="760" height="1350"/></clipPath><g clip-path="url(#co-tbq)"><g transform="translate(160,-20) scale(6.28)">${CO.quiltPattern(0, 0, 121, 215, 5, 0)}</g></g><rect x="160" y="-20" width="760" height="1350" fill="none" stroke="${INKC}" stroke-width="4"/>`;
   // her body is a long lump under the quilt: it rises and falls with her breath
-  const lump = 1 + 0.016 * (o.breathe ?? 1) * br;
-  s += `<g transform="translate(540,760) scale(1,${lump.toFixed(4)}) translate(-540,-760)"><ellipse cx="560" cy="780" rx="215" ry="640" fill="#fff6e8" opacity="0.1"/><ellipse cx="500" cy="760" rx="170" ry="610" fill="#2a1830" opacity="0.14" filter="url(#co-soft)"/><path d="M360,300 Q540,180 720,300" stroke="#fff6e8" stroke-width="10" opacity="0.18" fill="none"/></g>`;
-  // the folded sheet, the pillow, her head, her fists on the quilt edge
-  s += `<rect x="160" y="1330" width="760" height="130" fill="#faf6ee" stroke="#cfc6d6" stroke-width="4"/><path d="M160,1330 Q540,1360 920,1330" stroke="#9a8aa6" stroke-width="6" fill="none" opacity="0.5"/>`;
+  const brs = Math.sin(t * 1.4) * (o.breathe ?? 1), lump = 1 + 0.02 * (o.breathe ?? 1) * (0.5 + 0.5 * Math.sin(t * 1.4));
+  s += `<g transform="translate(540,1300) scale(1,${lump.toFixed(4)}) translate(-540,-1300)"><ellipse cx="560" cy="780" rx="215" ry="640" fill="#fff6e8" opacity="0.1"/><ellipse cx="500" cy="760" rx="170" ry="610" fill="#2a1830" opacity="0.14" filter="url(#co-soft)"/><path d="M360,300 Q540,180 720,300" stroke="#fff6e8" stroke-width="10" opacity="0.18" fill="none"/></g>`;
+  // the folded sheet, the pillow, her head (the same curls and face as in the close-ups, chin toward the quilt), her sleeves and hands on the quilt edge
+  const rise = -7 * brs;
+  s += `<g transform="translate(0,${rise.toFixed(2)})"><rect x="160" y="1330" width="760" height="130" fill="#faf6ee" stroke="#cfc6d6" stroke-width="4"/><path d="M160,1330 Q540,1360 920,1330" stroke="#9a8aa6" stroke-width="6" fill="none" opacity="0.5"/></g>`;
   s += `<rect x="215" y="1420" width="650" height="520" rx="130" fill="#fbf8f0" stroke="#cfc6d6" stroke-width="5"/>`;
-  for (let i = 0; i < 16; i++) { const an = i / 16 * TAU, x = 540 + Math.cos(an) * 175, y = 1680 + Math.sin(an) * 215, r = 62 + 22 * hz(i + 4); s += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#231a2a" stroke="${INKC}" stroke-width="4"/>`; }
-  s += `<ellipse cx="545" cy="1672" rx="128" ry="150" fill="#eab892" stroke="#3a2030" stroke-width="4"/>`;
+  for (let i = 0; i < 6; i++) { const x = 330 + i * 70, y = 1440 + 10 * Math.sin(i * 1.3); s += `<circle cx="${x}" cy="${y}" r="26" fill="#fbf8f0" stroke="#cfc6d6" stroke-width="3"/>`; }
+  s += `<path d="M360,1500 Q545,1450 730,1500 L760,1600 Q545,1560 330,1600 Z" fill="${CO.C.night}" stroke="#3a2030" stroke-width="4"/>`;   // her nightdress at the shoulders
+  s += `<g transform="translate(545,1690) rotate(180) scale(11.2)">${CO.luciaHead({ turn: 1, spread: 1, lying: 1, eyes: 0, squeeze: 0.9, tremble: o.tremble ?? 0, brow: -1, smile: -0.3, talk: 0.13 * Math.max(0, -brs) ** 2 > 0.1 ? 0.14 : 0 }, t)}</g>`;
   const tr = 1.5 * (o.tremble ?? 0) * Math.sin(t * 31);
-  for (const sx of [-1, 1]) s += `<path d="M${545 + sx * 78 - 28},${1708 + tr} Q${545 + sx * 78},${1738 + tr} ${545 + sx * 78 + 28},${1708 + tr}" stroke="#3a2030" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${545 + sx * 78 - 30},${1668} q30,-22 60,0" stroke="#3a2030" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.8"/>` + `<ellipse cx="${545 + sx * 84}" cy="1620" rx="34" ry="20" fill="#e8908e" opacity="0.5"/>`;
-  s += `<path d="M545,1640 q-14,-34 0,-52" stroke="#c98e6c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M505,1560 Q545,1544 585,1560" stroke="#3a2030" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>`;
-  for (const sx of [-1, 1]) s += `<ellipse cx="${540 + sx * 205}" cy="${1448 + tr}" rx="52" ry="42" fill="#eab892" stroke="#3a2030" stroke-width="4"/>` + [0, 1, 2].map((i) => `<path d="M${540 + sx * (205 + 28 - i * 4)},${1426 + i * 16 + tr} q${sx * 24},${-6} ${sx * 40},${4}" stroke="#3a2030" stroke-width="4" fill="none" stroke-linecap="round"/>`).join("");
+  for (const sx of [-1, 1]) s += CO.arm({ root: { x: 545 + sx * 190, y: 1590 }, wrist: V(545 + sx * 232, 1420 + rise + tr), s: 0.98, w0: 110, w1: 80, bare: 0.18, bend: sx * 0.12, sleeve: CO.C.night, cuff: "lace", seed: 4 + sx, t, ink: "#3a2030", rot: -sx * 8, hand: { who: "lucia", side: -sx, curl: [0.75, 0.8, 0.8, 0.75], bend: 1, thumb: 0.2, tcurl: 0.6 } });
   s += full2("#8a9ee0", `mix-blend-mode:multiply`, 1) + `<polygon points="-100,300 330,520 330,1500 -100,1300" fill="#cfe0ff" opacity="0.16" style="mix-blend-mode:screen"/>`;
   // his LONG shadow from the top right edge: the body, then four fingers reaching over the quilt
   const reach = lerp(380, 1080, eu), wx = lerp(930, 640, eu) + 14 * Math.sin(t * 1.9), wy = lerp(560, 1010, eu) + 10 * Math.sin(t * 2.3);
@@ -311,7 +309,8 @@ const stepU = (k, n = 5) => { const i = Math.min(n - 1, Math.floor(clamp(k) * n)
 shot("8a", 8, () => B(8).at, NIGHT, (u, x) => {
   const t = x.t, kk = clamp(u / Math.max(1, B(8).dur - 0.9)), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 520, y: 940, z: 1.08 }, ease(u / x.dur));
   const land = Math.max(...[0, 1, 2, 3, 4].map((i) => tri(kk, (i + 0.45) / 5, 0.05)));   // each step ends with a knock: the shutter jolts a hair
-  return { svg: view(CO.shadowFingers(t, { u: stepU(kk), creak: 0.35 * land + 0.2 * tri(u, 1.4, 0.5) }), v), faces: [] };
+  const touch = Math.max(...[0, 1, 2, 3, 4].map((i) => tri(kk, (i + 0.45) / 5, 0.07)));   // the fingertips touch the wood on each knock, then recoil
+  return { svg: view(CO.shadowFingers(t, { u: stepU(kk), creak: 0.35 * land + 0.2 * tri(u, 1.4, 0.5), recoil: ease(1 - touch) }), v), faces: [] };
 }, CAP_TOP);
 shot("8b", 8, () => Math.max(B(8).end - 0.95, WE("L06", "window") + 0.03), NIGHT, (u, x) => {   // the lump under the quilt, the light shaking, looking at the window; the shutter gives a hand's width
   const t = x.t, k = ease(u / x.dur), r = CO.bedroom(cam(lerp(0.3, 0.55, k), lerp(2.7, 2.9, k), 1.3), t, { state: "moon", shutter: 0.18 * ramp(u, 0.4, x.dur), creak: 0.3, lucia: { pose: "tent", torch: 0.85 + 0.1 * Math.sin(t * 33), shake: 0.7, breathe: 0.5 } });
@@ -347,8 +346,12 @@ shot("9a", 9, () => B(9).at, NIGHT, (u, x) => {
 }, CAP_TOP);
 shot("9b", 9, () => LN("L07").at - 0.25, NIGHT, (u, x) => {   // she breathes out and laughs: her eyes go to the sill, then to us; small mouth shapes
   const t = x.t, k = ease(u / x.dur), tk = talkAt(LN("L07"), t - LN("L07").at), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 540, y: 940, z: 1.05 }, k);
-  return { svg: view(CO.luciaClose(t, { eyes: 1, squeeze: 0, tremble: 0.1 * (1 - k), brow: lerp(-0.5, 0.2, ramp(u, 0.1, 1.0)), breathe: lerp(1.6, 1, k), lucia: { smile: 0.55, talk: tk * 0.45, look: lerp(0.95, 0.05, ramp(u, 0.35, 1.1)), grip: 0.6 } }) + torchProp(t, true), v), faces: [face(V(520, 880), 330, v)] };
+  return { svg: view(CO.luciaClose(t, { eyes: 1, squeeze: 0, tremble: 0.1 * (1 - k), brow: lerp(-0.5, 0.2, ramp(u, 0.1, 1.0)), breathe: lerp(1.6, 1, k), pull: 1.1 * (1 - ramp(u, 0.15, 0.95)), lucia: { smile: 0.4, talk: tk * 0.26, look: lerp(0.95, 0.05, ramp(u, 0.35, 1.1)), grip: 0.6 } }) + torchProp(t, true) + bookProp(), v), faces: [face(V(520, 880), 330, v)] };
 }, CAP_FACE);
+// the book she set down: closed, on the quilt under her left hand (she takes it up again with the torch in 12a)
+function bookProp() {
+  return `<g transform="translate(205,1600) rotate(-9)"><rect x="-150" y="-62" width="300" height="124" rx="10" fill="#8c2f33" stroke="#15142c" stroke-width="4"/><rect x="-150" y="-62" width="34" height="124" rx="8" fill="#6a2024" stroke="#15142c" stroke-width="3"/><rect x="-108" y="-48" width="236" height="96" rx="6" fill="none" stroke="#e0a04a" stroke-width="3" stroke-dasharray="10 7"/><circle cx="10" cy="0" r="22" fill="#e0a04a" stroke="#15142c" stroke-width="3"/><path d="M-150,62 H150" stroke="#f1ece0" stroke-width="9"/></g>`;
+}
 // the torch she kept: lying along her right hand on the quilt edge, its beam on her chin (on = lit)
 function torchProp(t, on) {
   return `<g transform="translate(790,1585) rotate(-72)"><rect x="-22" y="-150" width="44" height="170" rx="10" fill="#8f98a8" stroke="#15142c" stroke-width="4"/><rect x="-34" y="-196" width="68" height="56" rx="8" fill="#b9c2d0" stroke="#15142c" stroke-width="4"/><rect x="-6" y="-92" width="14" height="30" rx="4" fill="#c23a2e"/><ellipse cx="0" cy="-198" rx="32" ry="9" fill="${on ? "#fff8d8" : "#6a7080"}" stroke="#15142c" stroke-width="3"/></g>` + (on ? `<g style="mix-blend-mode:screen"><ellipse cx="600" cy="1450" rx="260" ry="150" fill="#ffd890" opacity="${(0.2 + 0.03 * Math.sin(t * 7)).toFixed(2)}" filter="url(#co-soft2)"/></g>` : "");
@@ -380,11 +383,13 @@ shot("11a", 11, () => B(11).at, NIGHT, (u, x) => {
   const rise = ramp(u, 0.1, 0.9), tk = talkAt(LN("L08"), t - LN("L08").at), step = ramp(u, 0.1, 1.1);
   // he steps out of the dark corner (a shift of weight into the moonlight): fully opaque, only a shadow veil lifts off him
   const co = CO.coco(r.at(lerp(2.25, 1.85, step), 0, lerp(4.9, 4.6, step)), { dir: -1, turn: 0.8 + 0.1 * Math.sin(t * 1.5), talk: tk, glint: 0.5 + 0.5 * rise, headY: lerp(10, 0, rise) + 3 * tk, headX: -4 * tk, tilt: lerp(10, -3, rise) + 5 * tk + idle(t, 1.5, 1.1), blink: blinkAt(t, 14), sway: 1.4, rimSide: 1, walk: u < 1.2 ? 0.25 + 0.5 * u : undefined }, t);
-  return { svg: r.back + r.bed + r.tint + r.light + `<g style="filter:brightness(${lerp(0.5, 0.82, rise).toFixed(3)})">${co.svg}</g>`, faces: [face(co.head, 100)] };
+  // the camera pushes in on him (head right of centre, room for the hood and the reaching hand on the side): his face is big enough to read the line
+  const zz = lerp(1.7, 2.1, ease(u / x.dur)), cl3 = (a, lo, hi) => Math.min(hi, Math.max(lo, a)), v = { x: cl3(co.head.x - 40, 540 - 540 * (1 - 1 / zz) + 8, 540 + 540 * (1 - 1 / zz) - 8), y: cl3(co.head.y + 230, 960 - 960 * (1 - 1 / zz) + 8, 960 + 960 * (1 - 1 / zz) - 8), z: zz };
+  return { svg: view(r.back + r.bed + r.tint + r.light + `<g style="filter:brightness(${lerp(0.5, 0.82, rise).toFixed(3)})">${co.svg}</g>`, v), faces: [face(co.head, 100, v)] };
 }, CAP_TOP);
 shot("11b", 11, () => B(11).end - Math.min(1.3, B(11).dur - 2.0), NIGHT, (u, x) => {   // her eyes find the voice in the corner, her grip tightens, then the torch
   const t = x.t, k = ease(u / x.dur), v = kv({ x: 540, y: 960, z: 1.0 }, { x: 540, y: 930, z: 1.1 }, k);
-  return { svg: view(CO.luciaClose(t, { eyes: 1, squeeze: 0, tremble: 0.5 + 0.4 * k, brow: -1, breathe: 1.8, shadow: 0.25 + 0.3 * k, lucia: { look: lerp(-0.3, 0.95, ramp(u, 0.1, 0.5)), smile: -0.4, fast: 1, grip: lerp(0.45, 1, ramp(u, 0.3, 0.9)) } }) + torchProp(t, true), v), faces: [face(V(520, 880), 330, v)] };
+  return { svg: view(CO.luciaClose(t, { eyes: 1, squeeze: 0, tremble: 0.5 + 0.4 * k, brow: -1, breathe: 1.8, shadow: 0.25 + 0.3 * k, lucia: { look: lerp(-0.3, 0.95, ramp(u, 0.1, 0.5)), smile: -0.4, fast: 1, grip: lerp(0.45, 1, ramp(u, 0.3, 0.9)) } }) + torchProp(t, true) + bookProp(), v), faces: [face(V(520, 880), 330, v)] };
 }, CAP_FACE);
 
 // ---- 12: "She did the only thing that works": thumb on the switch, light off, the book and torch tucked under, eyes shut
