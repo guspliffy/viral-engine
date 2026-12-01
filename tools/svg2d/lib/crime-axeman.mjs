@@ -1516,7 +1516,7 @@ Object.assign(CAMS, {
   S09: { set: "kitchen", from: C_([1.45, 1.2, 2.3], [-0.05, 0.85, 3.4], 780), to: C_([1.36, 1.18, 2.38], [-0.05, 0.85, 3.4], 830), o: { dress: "jazz", lamp: 0.42, flick: 1.6, amt: 0.42, noChairs: true, chairs: [[0.08, 2.62, 2]], people: (u, t) => { const s0 = ease(ramp(u, 0, 0.7)), sn = ease(ramp(u, 0.72, 0.78)), F = geo("father", { pose: "chair" }), kn = -215 + 36, gy = kn - 34 - 10 * sn;
     return [{ who: "father", pose: "chair", q: 0.75, knees: 0.42, chairDraw: false, pos: [0.08, 0, 2.66], bias: -0.3, tilt: lerp(lerp(-2, 13, s0), -6, sn), headY: lerp(lerp(0, 16, s0), -6, sn),
       e: { lid: sn > 0.5 ? 0 : lerp(0.15, 0.8, s0), look: [0.9, 0.05], brow: sn > 0.5 ? -0.6 : 0.2, mouth: "line", turn: 0.75 },
-      held: g(shotgun(), { x: -96, y: gy, sx: -0.34, sy: 0.34, r: 6 }),
+      held: g(`<ellipse cx="0" cy="40" rx="560" ry="40" fill="#1a1030" opacity="0.3" style="filter:blur(6px)"/>` + shotgun() + ink(pp(-300, -14, 420, -20), { w: 6, col: "#c8d0dc", op: 0.6 }), { x: -96, y: gy, sx: -0.42, sy: 0.42, r: 6 }),
       arms: [{ to: [-70, gy + 16], elbow: [-110, F.shY + 168], pose: "grip" }, { to: [150, gy + 4], elbow: [126, F.shY + 170], pose: "grip" }], armsOver: false }]; } } },
   // S14: the mother at the far side of the table reads the paper, then slowly lifts her eyes to the back door (screen right)
   // v3 (Fable r2 fix 4): oblique camera from the table's corner: the mother at x 250-650 (head 220 px, neck + robe collar),
