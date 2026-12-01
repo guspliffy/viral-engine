@@ -59,6 +59,25 @@ function holdHand(o, k, skin, skinS) {
   return s + `<path d="M-60,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.6"/>`;
 }
 
+// o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
+// mitten hand in the same frame: the thumb + ONE finger mass with two soft finger lines, no nails, no knuckles. The pose
+// still reads: curl shortens the mass, 'point' keeps one finger out, 'pinch' brings a finger nub to the thumb tip
+// (still about (-106, -282)); 'hold' stays the closed fist round its bar.
+function mittShape(pose, skin, skinS) {
+  const P = POSE[pose] ?? POSE.open, c = P.curl, th = P.thumb, PIN = pose === "pinch", top = -170 - 140 * (1 - 0.66 * c), ty0 = -40 - 30 * th, st = `fill="${skin}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"`; let s = "";
+  if (pose === "point") s += `<path d="M-42,-150 L-44,-316 Q-23,-340 -2,-316 L-4,-150 Z" ${st}/>`;
+  if (PIN) s += `<path d="M-74,-30 Q-156,-70 -154,-170 Q-152,-252 -116,-276 Q-92,-266 -100,-200 Q-102,-110 -60,4 Z" ${st}/><path d="M-94,-176 Q-104,-258 -86,-288 Q-58,-286 -54,-226 Z" ${st}/>`;
+  else s += `<path d="M-72,-40 Q${n(-150 - 20 * th)},${n(-60 - 40 * th)} ${n(-150 - 10 * th)},${n(ty0 - 70)} Q-120,${n(ty0 - 90)} -96,${n(ty0 - 40)} Q-70,-10 -60,6 Z" ${st}/>`;
+  s += `<path d="M-88,6 Q-102,-80 -92,${n(top + 34)} Q-90,${n(top - 4)} -46,${n(top - 12)} Q8,${n(top - 22)} 54,${n(top - 8)} Q94,${n(top + 8)} 94,${n(top + 56)} Q104,-80 86,6 Q0,34 -88,6 Z" fill="${skin}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  const fl = 62 * (1 - 0.5 * c);
+  return s + `<path d="M-30,${n(top - 4)} L-28,${n(top - 4 + fl)} M18,${n(top - 8)} L18,${n(top - 8 + fl)}" fill="none" stroke="${skinS}" stroke-width="3" stroke-linecap="round" opacity="0.6"/><path d="M-56,-30 Q-4,-6 48,-28" fill="none" stroke="${skinS}" stroke-width="3" opacity="0.5"/>`;
+}
+// the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
+// mittHand({ hand: { x, y } the wrist, ang (deg, 0 = fingers up), scale, skin, pose, bar }) -> svg
+export function mittHand(o = {}) {
+  const k = o.scale ?? 1, skin = o.skin ?? "#c48a5e", skinS = mixc(skin, "#3a1a10", 0.38), w = o.hand ?? { x: 0, y: 0 };
+  return `<g transform="translate(${n(w.x)},${n(w.y)}) rotate(${n(o.ang ?? 0)}) scale(${n(k)})">` + (o.pose === "hold" ? holdHand(o, k, skin, skinS) : mittShape(o.pose, skin, skinS)) + "</g>";
+}
 export function attachedArm(o = {}) {
   const W = o.W ?? 1080, H = o.H ?? 1920, r = rootPoint(o.root, W, H), w = o.hand ?? { x: W / 2, y: H / 2 };
   const dx = w.x - r.x, dy = w.y - r.y, len = Math.max(1, Math.hypot(dx, dy)), ang = Math.atan2(dx, -dy) * 180 / Math.PI;
@@ -73,6 +92,7 @@ export function attachedArm(o = {}) {
   s += `<path d="M${-wr - 5},26 Q0,48 ${wr + 5},26 L${wr + 7},62 Q0,84 ${-wr - 7},62 Z" fill="${mixc(sleeve, "#ffffff", 0.08)}" stroke="${INK}" stroke-width="2.4"/>`;
   s += `<path d="M-40,${n(Math.min(L * 0.3, 260))} Q-50,${n(Math.min(L * 0.55, 480))} -${ro - 30},${n(L * 0.9)} M44,${n(Math.min(L * 0.35, 300))} Q54,${n(Math.min(L * 0.6, 520))} ${ro - 20},${n(L * 0.95)}" fill="none" stroke="${sleeveS}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>`;
   if (o.pose === "hold") return s + holdHand(o, k, skin, skinS) + "</g>";
+  if (o.mitt) return s + mittShape(o.pose, skin, skinS) + "</g>";
   // the thumb (behind the palm)
   const ty0 = -40 - 30 * th;
   const PIN = o.pose === "pinch";
