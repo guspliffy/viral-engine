@@ -161,7 +161,7 @@ function bodyAt(time) {
   const full = s.f0 ? AS.shotSVG(0, u - 1.3) : AS.shotSVG(s.n, u + 0.3);
   const a = full.indexOf(">") + 1, inner = full.slice(a, full.lastIndexOf("</svg>"));
   const k = lerp(s.push[0], s.push[1], E(pr)), cy = s.fy || 960, pn = s.pan || [0, 0], dx = lerp(pn[0], pn[1], E(pr));
-  return { body: full.slice(0, a) + `<g transform="translate(${n(540 + dx)},${cy}) scale(${n(k)}) translate(-540,${-cy})">${inner}</g>`, shot: s.id };
+  return { body: full.slice(0, a) + `<g transform="translate(${n(540 + dx)},${cy}) scale(${L.ns(k)}) translate(-540,${-cy})">${inner}</g>`, shot: s.id };
 }
 export function parts(time) {
   FACES = [];
