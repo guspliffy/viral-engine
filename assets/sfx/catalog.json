@@ -5048,7 +5048,7 @@
     "ai/bus-fan/bus-fan-01.wav",
     "ai/bus-fan/bus-fan-02.wav"
    ],
-   "gain": 0.5,
+   "gain": 0.35,
    "tags": [
     "fan",
     "motor",
@@ -5489,293 +5489,6 @@
     "wood"
    ]
   },
-  "ai/bb-snip": {
-   "family": "unsorted",
-   "says": "a close scissor snip (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-snip/bb-snip-01.wav",
-    "ai/bb-snip/bb-snip-02.wav",
-    "ai/bb-snip/bb-snip-03.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "scissors",
-    "snip"
-   ]
-  },
-  "ai/bb-screen": {
-   "family": "unsorted",
-   "says": "a window screen flap (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-screen/bb-screen-01.wav",
-    "ai/bb-screen/bb-screen-02.wav",
-    "ai/bb-screen/bb-screen-03.wav",
-    "ai/bb-screen/bb-screen-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "screen",
-    "window"
-   ]
-  },
-  "ai/bb-crickets": {
-   "family": "unsorted",
-   "says": "summer night crickets (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-crickets/bb-crickets-01.wav",
-    "ai/bb-crickets/bb-crickets-02.wav"
-   ],
-   "gain": 0.3,
-   "tags": [
-    "crickets",
-    "night"
-   ]
-  },
-  "ai/bb-lamp": {
-   "family": "unsorted",
-   "says": "a lamp smashing (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-lamp/bb-lamp-01.wav",
-    "ai/bb-lamp/bb-lamp-02.wav",
-    "ai/bb-lamp/bb-lamp-03.wav",
-    "ai/bb-lamp/bb-lamp-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "glass",
-    "crash"
-   ]
-  },
-  "ai/bb-dog": {
-   "family": "unsorted",
-   "says": "a bloodhound bay (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-dog/bb-dog-01.wav",
-    "ai/bb-dog/bb-dog-02.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "dog",
-    "bark"
-   ]
-  },
-  "ai/bb-cloth": {
-   "family": "unsorted",
-   "says": "a cloth over a face (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-cloth/bb-cloth-01.wav",
-    "ai/bb-cloth/bb-cloth-02.wav",
-    "ai/bb-cloth/bb-cloth-03.wav",
-    "ai/bb-cloth/bb-cloth-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "cloth",
-    "rustle"
-   ]
-  },
-  "ai/bb-torch": {
-   "family": "unsorted",
-   "says": "a flashlight click (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-torch/bb-torch-01.wav",
-    "ai/bb-torch/bb-torch-02.wav",
-    "ai/bb-torch/bb-torch-03.wav",
-    "ai/bb-torch/bb-torch-04.wav",
-    "ai/bb-torch/bb-torch-05.wav",
-    "ai/bb-torch/bb-torch-06.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "click",
-    "flashlight"
-   ]
-  },
-  "ai/bb-cell": {
-   "family": "unsorted",
-   "says": "a cell door clang (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-cell/bb-cell-01.wav",
-    "ai/bb-cell/bb-cell-02.wav",
-    "ai/bb-cell/bb-cell-03.wav",
-    "ai/bb-cell/bb-cell-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "metal",
-    "door"
-   ]
-  },
-  "ai/bb-breath": {
-   "family": "unsorted",
-   "says": "a held breath (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-breath/bb-breath-01.wav",
-    "ai/bb-breath/bb-breath-02.wav",
-    "ai/bb-breath/bb-breath-03.wav",
-    "ai/bb-breath/bb-breath-04.wav"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "breath"
-   ]
-  },
-  "ai/bb-match": {
-   "family": "unsorted",
-   "says": "a match strike (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/bb-match/bb-match-01.wav",
-    "ai/bb-match/bb-match-02.wav",
-    "ai/bb-match/bb-match-03.wav",
-    "ai/bb-match/bb-match-04.wav"
-   ],
-   "gain": 0.35,
-   "tags": [
-    "match"
-   ]
-  },
-  "ai-package/cardboard-rustle": {
-   "family": "handling",
-   "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/cardboard-rustle/cardboard-rustle-01.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-02.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-03.wav",
-    "ai-package/cardboard-rustle/cardboard-rustle-04.wav"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "cardboard",
-    "box",
-    "rustle",
-    "grab"
-   ]
-  },
-  "ai-package/box-set-down": {
-   "family": "handling",
-   "says": "a small cardboard box set down: a soft hollow thud (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/box-set-down/box-set-down-01.wav",
-    "ai-package/box-set-down/box-set-down-02.wav"
-   ],
-   "gain": 0.55,
-   "tags": [
-    "cardboard",
-    "box",
-    "put-down",
-    "thud"
-   ]
-  },
-  "ai-package/flat-exhale": {
-   "family": "body",
-   "says": "a flat, deflated exhale (AI)",
-   "source": "ai-package",
-   "files": [
-    "ai-package/flat-exhale/flat-exhale-01.wav",
-    "ai-package/flat-exhale/flat-exhale-02.wav",
-    "ai-package/flat-exhale/flat-exhale-03.wav",
-    "ai-package/flat-exhale/flat-exhale-04.wav"
-   ],
-   "gain": 0.4,
-   "tags": [
-    "breath",
-    "exhale",
-    "sigh"
-   ]
-  },
-  "oga/fart-viking": {
-   "family": "body",
-   "says": "a short low fart, a few flutters (recorded by mouth, 2 semitones down)",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-viking.ogg"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "fart",
-    "short",
-    "low"
-   ]
-  },
-  "oga/fart-viking-2": {
-   "family": "body",
-   "says": "a short low fart, two pulses (3 semitones down)",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-viking-2.ogg"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "fart",
-    "short",
-    "low"
-   ]
-  },
-  "oga/fart-wizard": {
-   "family": "body",
-   "says": "a squeaky fart, eight quick flutters",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-wizard.ogg"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "fart",
-    "squeaky"
-   ]
-  },
-  "oga/fart-astronaut": {
-   "family": "body",
-   "says": "a higher fart muffled as if inside a suit",
-   "source": "oga",
-   "files": [
-    "oga/fart/fart-astronaut.ogg"
-   ],
-   "gain": 0.45,
-   "tags": [
-    "fart",
-    "high",
-    "muffled"
-   ]
-  },
-  "wing-flap": {
-   "family": "cartoon",
-   "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
-   "source": "ai",
-   "files": [
-    "ai/wing-flap/wing-flap-05.wav",
-    "ai/wing-flap/wing-flap-06.wav",
-    "ai/wing-flap/wing-flap-07.wav",
-    "ai/wing-flap/wing-flap-08.wav",
-    "ai/wing-flap/wing-flap-01.wav"
-   ],
-   "gain": 0.3,
-   "anchor": "hit"
-  },
-  "knock-hit": {
-   "family": "door",
-   "says": "one knuckle knock on solid wood (AI)",
-   "source": "ai",
-   "files": [
-    "ai/knock/knock-04.wav",
-    "ai/knock/knock-05.wav",
-    "ai/knock/knock-06.wav"
-   ],
-   "gain": 0.45,
-   "anchor": "hit"
-  },
   "ai/cl-buzz": {
    "family": "unsorted",
    "says": "a phone vibrating on a desk (soundgen label, not yet measured)",
@@ -6139,6 +5852,493 @@
     "biwa",
     "scrape"
    ]
+  },
+  "ai/yo-frost": {
+   "family": "unsorted",
+   "says": "ice crystals crackling as frost spreads (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/yo-frost/yo-frost-01.wav",
+    "ai/yo-frost/yo-frost-02.wav",
+    "ai/yo-frost/yo-frost-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "frost",
+    "crackle"
+   ]
+  },
+  "ai/yo-breath": {
+   "family": "unsorted",
+   "says": "a long cold breath exhaled close (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/yo-breath/yo-breath-01.wav",
+    "ai/yo-breath/yo-breath-02.wav",
+    "ai/yo-breath/yo-breath-03.wav",
+    "ai/yo-breath/yo-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "cold",
+    "whoosh"
+   ]
+  },
+  "ai/yo-ice-creak": {
+   "family": "unsorted",
+   "says": "ice creaking and cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/yo-ice-creak/yo-ice-creak-01.wav",
+    "ai/yo-ice-creak/yo-ice-creak-02.wav",
+    "ai/yo-ice-creak/yo-ice-creak-03.wav",
+    "ai/yo-ice-creak/yo-ice-creak-04.wav",
+    "ai/yo-ice-creak/yo-ice-creak-05.wav",
+    "ai/yo-ice-creak/yo-ice-creak-06.wav",
+    "ai/yo-ice-creak/yo-ice-creak-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "creak"
+   ]
+  },
+  "ai/sd-ring": {
+   "family": "unsorted",
+   "says": "old wall phone ringing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-ring/sd-ring-01.wav",
+    "ai/sd-ring/sd-ring-02.wav",
+    "ai/sd-ring/sd-ring-03.wav",
+    "ai/sd-ring/sd-ring-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "phone",
+    "ring"
+   ]
+  },
+  "ai/sd-party": {
+   "family": "unsorted",
+   "says": "party laughter + glasses through a phone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-party/sd-party-01.wav",
+    "ai/sd-party/sd-party-02.wav",
+    "ai/sd-party/sd-party-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "party",
+    "phone"
+   ]
+  },
+  "ai/sd-clock": {
+   "family": "unsorted",
+   "says": "a clock tick (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-clock/sd-clock-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ]
+  },
+  "ai/sd-roof": {
+   "family": "unsorted",
+   "says": "bang on the roof + rolling (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-roof/sd-roof-01.wav",
+    "ai/sd-roof/sd-roof-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "roof",
+    "thud"
+   ]
+  },
+  "ai/sd-crackle": {
+   "family": "unsorted",
+   "says": "house fire crackle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-crackle/sd-crackle-01.wav",
+    "ai/sd-crackle/sd-crackle-02.wav",
+    "ai/sd-crackle/sd-crackle-03.wav",
+    "ai/sd-crackle/sd-crackle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fire"
+   ]
+  },
+  "ai/sd-grind": {
+   "family": "unsorted",
+   "says": "truck starter grinds and dies (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-grind/sd-grind-01.wav",
+    "ai/sd-grind/sd-grind-02.wav",
+    "ai/sd-grind/sd-grind-03.wav",
+    "ai/sd-grind/sd-grind-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "engine",
+    "fail"
+   ]
+  },
+  "ai/sd-glass": {
+   "family": "unsorted",
+   "says": "window smashed (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-glass/sd-glass-01.wav",
+    "ai/sd-glass/sd-glass-02.wav",
+    "ai/sd-glass/sd-glass-03.wav",
+    "ai/sd-glass/sd-glass-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass"
+   ]
+  },
+  "ai/sd-ice": {
+   "family": "unsorted",
+   "says": "hands hit frozen water (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-ice/sd-ice-01.wav",
+    "ai/sd-ice/sd-ice-02.wav",
+    "ai/sd-ice/sd-ice-03.wav",
+    "ai/sd-ice/sd-ice-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice"
+   ]
+  },
+  "ai/sd-wind": {
+   "family": "unsorted",
+   "says": "cold dawn wind (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-wind/sd-wind-01.wav",
+    "ai/sd-wind/sd-wind-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wind",
+    "winter"
+   ]
+  },
+  "ai/sd-paper": {
+   "family": "unsorted",
+   "says": "envelope opened (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sd-paper/sd-paper-01.wav",
+    "ai/sd-paper/sd-paper-02.wav",
+    "ai/sd-paper/sd-paper-03.wav",
+    "ai/sd-paper/sd-paper-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ]
+  },
+  "ai/bb-snip": {
+   "family": "unsorted",
+   "says": "a close scissor snip (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-snip/bb-snip-01.wav",
+    "ai/bb-snip/bb-snip-02.wav",
+    "ai/bb-snip/bb-snip-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scissors",
+    "snip"
+   ]
+  },
+  "ai/bb-screen": {
+   "family": "unsorted",
+   "says": "a window screen flap (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-screen/bb-screen-01.wav",
+    "ai/bb-screen/bb-screen-02.wav",
+    "ai/bb-screen/bb-screen-03.wav",
+    "ai/bb-screen/bb-screen-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "screen",
+    "window"
+   ]
+  },
+  "ai/bb-crickets": {
+   "family": "unsorted",
+   "says": "summer night crickets (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-crickets/bb-crickets-01.wav",
+    "ai/bb-crickets/bb-crickets-02.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "crickets",
+    "night"
+   ]
+  },
+  "ai/bb-lamp": {
+   "family": "unsorted",
+   "says": "a lamp smashing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-lamp/bb-lamp-01.wav",
+    "ai/bb-lamp/bb-lamp-02.wav",
+    "ai/bb-lamp/bb-lamp-03.wav",
+    "ai/bb-lamp/bb-lamp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "crash"
+   ]
+  },
+  "ai/bb-dog": {
+   "family": "unsorted",
+   "says": "a bloodhound bay (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-dog/bb-dog-01.wav",
+    "ai/bb-dog/bb-dog-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "dog",
+    "bark"
+   ]
+  },
+  "ai/bb-cloth": {
+   "family": "unsorted",
+   "says": "a cloth over a face (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-cloth/bb-cloth-01.wav",
+    "ai/bb-cloth/bb-cloth-02.wav",
+    "ai/bb-cloth/bb-cloth-03.wav",
+    "ai/bb-cloth/bb-cloth-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "rustle"
+   ]
+  },
+  "ai/bb-torch": {
+   "family": "unsorted",
+   "says": "a flashlight click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-torch/bb-torch-01.wav",
+    "ai/bb-torch/bb-torch-02.wav",
+    "ai/bb-torch/bb-torch-03.wav",
+    "ai/bb-torch/bb-torch-04.wav",
+    "ai/bb-torch/bb-torch-05.wav",
+    "ai/bb-torch/bb-torch-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "flashlight"
+   ]
+  },
+  "ai/bb-cell": {
+   "family": "unsorted",
+   "says": "a cell door clang (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-cell/bb-cell-01.wav",
+    "ai/bb-cell/bb-cell-02.wav",
+    "ai/bb-cell/bb-cell-03.wav",
+    "ai/bb-cell/bb-cell-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "door"
+   ]
+  },
+  "ai/bb-breath": {
+   "family": "unsorted",
+   "says": "a held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-breath/bb-breath-01.wav",
+    "ai/bb-breath/bb-breath-02.wav",
+    "ai/bb-breath/bb-breath-03.wav",
+    "ai/bb-breath/bb-breath-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "breath"
+   ]
+  },
+  "ai/bb-match": {
+   "family": "unsorted",
+   "says": "a match strike (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bb-match/bb-match-01.wav",
+    "ai/bb-match/bb-match-02.wav",
+    "ai/bb-match/bb-match-03.wav",
+    "ai/bb-match/bb-match-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "match"
+   ]
+  },
+  "ai-package/cardboard-rustle": {
+   "family": "handling",
+   "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/cardboard-rustle/cardboard-rustle-01.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-02.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-03.wav",
+    "ai-package/cardboard-rustle/cardboard-rustle-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "cardboard",
+    "box",
+    "rustle",
+    "grab"
+   ]
+  },
+  "ai-package/box-set-down": {
+   "family": "handling",
+   "says": "a small cardboard box set down: a soft hollow thud (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/box-set-down/box-set-down-01.wav",
+    "ai-package/box-set-down/box-set-down-02.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "cardboard",
+    "box",
+    "put-down",
+    "thud"
+   ]
+  },
+  "ai-package/flat-exhale": {
+   "family": "body",
+   "says": "a flat, deflated exhale (AI)",
+   "source": "ai-package",
+   "files": [
+    "ai-package/flat-exhale/flat-exhale-01.wav",
+    "ai-package/flat-exhale/flat-exhale-02.wav",
+    "ai-package/flat-exhale/flat-exhale-03.wav",
+    "ai-package/flat-exhale/flat-exhale-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "breath",
+    "exhale",
+    "sigh"
+   ]
+  },
+  "oga/fart-viking": {
+   "family": "body",
+   "says": "a short low fart, a few flutters (recorded by mouth, 2 semitones down)",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-viking.ogg"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fart",
+    "short",
+    "low"
+   ]
+  },
+  "oga/fart-viking-2": {
+   "family": "body",
+   "says": "a short low fart, two pulses (3 semitones down)",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-viking-2.ogg"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fart",
+    "short",
+    "low"
+   ]
+  },
+  "oga/fart-wizard": {
+   "family": "body",
+   "says": "a squeaky fart, eight quick flutters",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-wizard.ogg"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "fart",
+    "squeaky"
+   ]
+  },
+  "oga/fart-astronaut": {
+   "family": "body",
+   "says": "a higher fart muffled as if inside a suit",
+   "source": "oga",
+   "files": [
+    "oga/fart/fart-astronaut.ogg"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "fart",
+    "high",
+    "muffled"
+   ]
+  },
+  "wing-flap": {
+   "family": "cartoon",
+   "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
+   "source": "ai",
+   "files": [
+    "ai/wing-flap/wing-flap-05.wav",
+    "ai/wing-flap/wing-flap-06.wav",
+    "ai/wing-flap/wing-flap-07.wav",
+    "ai/wing-flap/wing-flap-08.wav",
+    "ai/wing-flap/wing-flap-01.wav"
+   ],
+   "gain": 0.3,
+   "anchor": "hit"
+  },
+  "knock-hit": {
+   "family": "door",
+   "says": "one knuckle knock on solid wood (AI)",
+   "source": "ai",
+   "files": [
+    "ai/knock/knock-04.wav",
+    "ai/knock/knock-05.wav",
+    "ai/knock/knock-06.wav"
+   ],
+   "gain": 0.45,
+   "anchor": "hit"
   }
  }
 }

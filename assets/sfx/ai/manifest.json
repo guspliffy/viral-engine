@@ -14812,6 +14812,914 @@
    ]
   },
   {
+   "id": "yo-frost",
+   "kind": "sfx",
+   "files": [
+    "yo-frost/yo-frost-01.wav",
+    "yo-frost/yo-frost-02.wav",
+    "yo-frost/yo-frost-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "frost",
+    "crackle"
+   ],
+   "durationSec": 4.662,
+   "prompt": [
+    "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+    "frost spreading over wood with fine crackling and ticking of ice, close, quiet, realistic, no music"
+   ],
+   "seed": [
+    7103,
+    7101,
+    7102
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-frost/yo-frost-01.wav",
+     "take": "p0-s7103",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7103,
+     "startSec": 1.372,
+     "durationSec": 4.549,
+     "clap": 0.004,
+     "snrDb": 69.0,
+     "loudnessLUFS": -28.7
+    },
+    {
+     "file": "yo-frost/yo-frost-02.wav",
+     "take": "p0-s7101",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7101,
+     "startSec": 1.695,
+     "durationSec": 6.0,
+     "clap": -0.017,
+     "snrDb": 74.4,
+     "loudnessLUFS": -28.8
+    },
+    {
+     "file": "yo-frost/yo-frost-03.wav",
+     "take": "p0-s7102",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7102,
+     "startSec": 4.394,
+     "durationSec": 4.662,
+     "clap": -0.041,
+     "snrDb": 77.5,
+     "loudnessLUFS": -28.6
+    }
+   ]
+  },
+  {
+   "id": "yo-breath",
+   "kind": "sfx",
+   "files": [
+    "yo-breath/yo-breath-01.wav",
+    "yo-breath/yo-breath-02.wav",
+    "yo-breath/yo-breath-03.wav",
+    "yo-breath/yo-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "cold",
+    "whoosh"
+   ],
+   "durationSec": 3.274,
+   "prompt": [
+    "a long slow cold breath exhaled close to the microphone, airy whoosh with a faint icy shimmer, realistic, no music",
+    "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music"
+   ],
+   "seed": [
+    7112,
+    7111,
+    7113,
+    7112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-breath/yo-breath-01.wav",
+     "take": "p1-s7112",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7112,
+     "startSec": 0.593,
+     "durationSec": 3.763,
+     "clap": 0.285,
+     "snrDb": 36.4,
+     "loudnessLUFS": -14.9
+    },
+    {
+     "file": "yo-breath/yo-breath-02.wav",
+     "take": "p1-s7111",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7111,
+     "startSec": 0.463,
+     "durationSec": 2.913,
+     "clap": 0.278,
+     "snrDb": 50.3,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "yo-breath/yo-breath-03.wav",
+     "take": "p1-s7113",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7113,
+     "startSec": 1.007,
+     "durationSec": 3.257,
+     "clap": 0.265,
+     "snrDb": 40.4,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "yo-breath/yo-breath-04.wav",
+     "take": "p1-s7112",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7112,
+     "startSec": 5.377,
+     "durationSec": 3.29,
+     "clap": 0.196,
+     "snrDb": 51.0,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "yo-ice-creak",
+   "kind": "sfx",
+   "files": [
+    "yo-ice-creak/yo-ice-creak-01.wav",
+    "yo-ice-creak/yo-ice-creak-02.wav",
+    "yo-ice-creak/yo-ice-creak-03.wav",
+    "yo-ice-creak/yo-ice-creak-04.wav",
+    "yo-ice-creak/yo-ice-creak-05.wav",
+    "yo-ice-creak/yo-ice-creak-06.wav",
+    "yo-ice-creak/yo-ice-creak-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "creak"
+   ],
+   "durationSec": 1.205,
+   "prompt": [
+    "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+    "a frozen wooden beam creaking with ice cracking, cold night, realistic, no music"
+   ],
+   "seed": [
+    7122,
+    7121,
+    7121,
+    7121,
+    7121,
+    7122,
+    7122
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-ice-creak/yo-ice-creak-01.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 0.817,
+     "durationSec": 1.862,
+     "clap": 0.205,
+     "snrDb": 77.4,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-02.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 0.872,
+     "durationSec": 1.394,
+     "clap": 0.184,
+     "snrDb": 51.9,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-03.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 3.842,
+     "durationSec": 1.205,
+     "clap": 0.119,
+     "snrDb": 49.7,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-04.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 7.144,
+     "durationSec": 1.392,
+     "clap": 0.098,
+     "snrDb": 52.3,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-05.wav",
+     "take": "p1-s7121",
+     "prompt": "a frozen wooden beam creaking with ice cracking, cold night, realistic, no music",
+     "seed": 7121,
+     "startSec": 4.806,
+     "durationSec": 0.695,
+     "clap": 0.014,
+     "snrDb": 41.9,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-06.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 2.805,
+     "durationSec": 0.617,
+     "clap": -0.01,
+     "snrDb": 69.6,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-07.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 3.602,
+     "durationSec": 0.911,
+     "clap": -0.138,
+     "snrDb": 75.7,
+     "loudnessLUFS": -26.6
+    }
+   ]
+  },
+  {
+   "id": "sd-ring",
+   "kind": "sfx",
+   "files": [
+    "sd-ring/sd-ring-01.wav",
+    "sd-ring/sd-ring-02.wav",
+    "sd-ring/sd-ring-03.wav",
+    "sd-ring/sd-ring-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "phone",
+    "ring"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "an old 1940s wall telephone bell ringing loudly in a quiet wooden house at night, mechanical double bell, realistic, no music",
+    "a vintage hand-crank telephone ringer, metal bells clanging, quiet hallway, realistic, no music"
+   ],
+   "seed": [
+    9602,
+    9601,
+    9602,
+    9601
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-ring/sd-ring-01.wav",
+     "take": "p1-s9602",
+     "prompt": "a vintage hand-crank telephone ringer, metal bells clanging, quiet hallway, realistic, no music",
+     "seed": 9602,
+     "startSec": 0.648,
+     "durationSec": 4.0,
+     "clap": 0.073,
+     "snrDb": 78.5,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "sd-ring/sd-ring-02.wav",
+     "take": "p1-s9601",
+     "prompt": "a vintage hand-crank telephone ringer, metal bells clanging, quiet hallway, realistic, no music",
+     "seed": 9601,
+     "startSec": 0.625,
+     "durationSec": 4.0,
+     "clap": 0.056,
+     "snrDb": 79.1,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "sd-ring/sd-ring-03.wav",
+     "take": "p0-s9602",
+     "prompt": "an old 1940s wall telephone bell ringing loudly in a quiet wooden house at night, mechanical double bell, realistic, no music",
+     "seed": 9602,
+     "startSec": 0.109,
+     "durationSec": 4.0,
+     "clap": -0.137,
+     "snrDb": 59.4,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "sd-ring/sd-ring-04.wav",
+     "take": "p0-s9601",
+     "prompt": "an old 1940s wall telephone bell ringing loudly in a quiet wooden house at night, mechanical double bell, realistic, no music",
+     "seed": 9601,
+     "startSec": 0.109,
+     "durationSec": 3.243,
+     "clap": -0.192,
+     "snrDb": 58.9,
+     "loudnessLUFS": -14.1
+    }
+   ]
+  },
+  {
+   "id": "sd-party",
+   "kind": "sfx",
+   "files": [
+    "sd-party/sd-party-01.wav",
+    "sd-party/sd-party-02.wav",
+    "sd-party/sd-party-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "party",
+    "phone"
+   ],
+   "durationSec": 4.301,
+   "prompt": [
+    "distant muffled party heard through an old telephone receiver, a woman laughing, glasses clinking, thin and tinny, realistic, no music",
+    "tinny telephone line sound of people laughing and clinking glasses far away, crackly, realistic, no music"
+   ],
+   "seed": [
+    9612,
+    9611,
+    9612
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-party/sd-party-01.wav",
+     "take": "p0-s9612",
+     "prompt": "distant muffled party heard through an old telephone receiver, a woman laughing, glasses clinking, thin and tinny, realistic, no music",
+     "seed": 9612,
+     "startSec": 0.013,
+     "durationSec": 4.657,
+     "clap": 0.034,
+     "snrDb": 54.4,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "sd-party/sd-party-02.wav",
+     "take": "p0-s9611",
+     "prompt": "distant muffled party heard through an old telephone receiver, a woman laughing, glasses clinking, thin and tinny, realistic, no music",
+     "seed": 9611,
+     "startSec": 0.149,
+     "durationSec": 4.301,
+     "clap": 0.011,
+     "snrDb": 69.8,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "sd-party/sd-party-03.wav",
+     "take": "p1-s9612",
+     "prompt": "tinny telephone line sound of people laughing and clinking glasses far away, crackly, realistic, no music",
+     "seed": 9612,
+     "startSec": 2.583,
+     "durationSec": 2.078,
+     "clap": -0.238,
+     "snrDb": 69.4,
+     "loudnessLUFS": -16.9
+    }
+   ]
+  },
+  {
+   "id": "sd-clock",
+   "kind": "sfx",
+   "files": [
+    "sd-clock/sd-clock-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ],
+   "durationSec": 0.235,
+   "prompt": [
+    "a wind-up alarm clock ticking slowly on a nightstand in a silent bedroom, close, realistic, no music",
+    "mechanical clock ticks, steady, quiet room, realistic, no music"
+   ],
+   "seed": [
+    9621
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-clock/sd-clock-01.wav",
+     "take": "p0-s9621",
+     "prompt": "a wind-up alarm clock ticking slowly on a nightstand in a silent bedroom, close, realistic, no music",
+     "seed": 9621,
+     "startSec": 1.19,
+     "durationSec": 0.235,
+     "clap": -0.058,
+     "snrDb": 14.7,
+     "loudnessLUFS": -19.8
+    }
+   ]
+  },
+  {
+   "id": "sd-roof",
+   "kind": "sfx",
+   "files": [
+    "sd-roof/sd-roof-01.wav",
+    "sd-roof/sd-roof-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "roof",
+    "thud"
+   ],
+   "durationSec": 3.642,
+   "prompt": [
+    "a heavy object hits a snowy wooden roof with a sharp loud bang then rolls down the shingles, heard from inside a house at night, realistic, no music",
+    "a loud thump on a roof above, then a rolling sound across the roof, muffled, realistic, no music"
+   ],
+   "seed": [
+    9631,
+    9632
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-roof/sd-roof-01.wav",
+     "take": "p1-s9631",
+     "prompt": "a loud thump on a roof above, then a rolling sound across the roof, muffled, realistic, no music",
+     "seed": 9631,
+     "startSec": 0.058,
+     "durationSec": 2.284,
+     "clap": -0.14,
+     "snrDb": 62.0,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "sd-roof/sd-roof-02.wav",
+     "take": "p1-s9632",
+     "prompt": "a loud thump on a roof above, then a rolling sound across the roof, muffled, realistic, no music",
+     "seed": 9632,
+     "startSec": 0.058,
+     "durationSec": 5.0,
+     "clap": -0.145,
+     "snrDb": 91.5,
+     "loudnessLUFS": -24.8
+    }
+   ]
+  },
+  {
+   "id": "sd-crackle",
+   "kind": "sfx",
+   "files": [
+    "sd-crackle/sd-crackle-01.wav",
+    "sd-crackle/sd-crackle-02.wav",
+    "sd-crackle/sd-crackle-03.wav",
+    "sd-crackle/sd-crackle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fire"
+   ],
+   "durationSec": 5.742,
+   "prompt": [
+    "a large house fire roaring and crackling, wood popping, flames, realistic, no music",
+    "burning wooden house, crackling fire, beams snapping, realistic, no music"
+   ],
+   "seed": [
+    9642,
+    9642,
+    9641,
+    9641
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -30.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-crackle/sd-crackle-01.wav",
+     "take": "p0-s9642",
+     "prompt": "a large house fire roaring and crackling, wood popping, flames, realistic, no music",
+     "seed": 9642,
+     "startSec": 4.415,
+     "durationSec": 3.161,
+     "clap": 0.04,
+     "snrDb": 29.1,
+     "loudnessLUFS": -32.0
+    },
+    {
+     "file": "sd-crackle/sd-crackle-02.wav",
+     "take": "p1-s9642",
+     "prompt": "burning wooden house, crackling fire, beams snapping, realistic, no music",
+     "seed": 9642,
+     "startSec": 1.821,
+     "durationSec": 5.966,
+     "clap": -0.091,
+     "snrDb": 71.0,
+     "loudnessLUFS": -26.1
+    },
+    {
+     "file": "sd-crackle/sd-crackle-03.wav",
+     "take": "p0-s9641",
+     "prompt": "a large house fire roaring and crackling, wood popping, flames, realistic, no music",
+     "seed": 9641,
+     "startSec": 1.802,
+     "durationSec": 5.773,
+     "clap": -0.087,
+     "snrDb": 33.2,
+     "loudnessLUFS": -29.8
+    },
+    {
+     "file": "sd-crackle/sd-crackle-04.wav",
+     "take": "p1-s9641",
+     "prompt": "burning wooden house, crackling fire, beams snapping, realistic, no music",
+     "seed": 9641,
+     "startSec": 1.984,
+     "durationSec": 5.711,
+     "clap": -0.095,
+     "snrDb": 64.9,
+     "loudnessLUFS": -31.7
+    }
+   ]
+  },
+  {
+   "id": "sd-grind",
+   "kind": "sfx",
+   "files": [
+    "sd-grind/sd-grind-01.wav",
+    "sd-grind/sd-grind-02.wav",
+    "sd-grind/sd-grind-03.wav",
+    "sd-grind/sd-grind-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "engine",
+    "fail"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "an old 1940s truck engine starter grinding and failing to start in the cold, it dies, realistic, no music",
+    "a cold vintage truck engine cranking slowly, sputtering, not starting, realistic, no music"
+   ],
+   "seed": [
+    9651,
+    9651,
+    9652,
+    9652
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-grind/sd-grind-01.wav",
+     "take": "p0-s9651",
+     "prompt": "an old 1940s truck engine starter grinding and failing to start in the cold, it dies, realistic, no music",
+     "seed": 9651,
+     "startSec": 0.026,
+     "durationSec": 5.0,
+     "clap": 0.012,
+     "snrDb": 25.2,
+     "loudnessLUFS": -13.2
+    },
+    {
+     "file": "sd-grind/sd-grind-02.wav",
+     "take": "p1-s9651",
+     "prompt": "a cold vintage truck engine cranking slowly, sputtering, not starting, realistic, no music",
+     "seed": 9651,
+     "startSec": 0.25,
+     "durationSec": 5.0,
+     "clap": -0.037,
+     "snrDb": 22.8,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "sd-grind/sd-grind-03.wav",
+     "take": "p0-s9652",
+     "prompt": "an old 1940s truck engine starter grinding and failing to start in the cold, it dies, realistic, no music",
+     "seed": 9652,
+     "startSec": 0.035,
+     "durationSec": 5.0,
+     "clap": -0.065,
+     "snrDb": 21.7,
+     "loudnessLUFS": -12.3
+    },
+    {
+     "file": "sd-grind/sd-grind-04.wav",
+     "take": "p1-s9652",
+     "prompt": "a cold vintage truck engine cranking slowly, sputtering, not starting, realistic, no music",
+     "seed": 9652,
+     "startSec": 0.218,
+     "durationSec": 5.0,
+     "clap": -0.093,
+     "snrDb": 31.6,
+     "loudnessLUFS": -12.9
+    }
+   ]
+  },
+  {
+   "id": "sd-glass",
+   "kind": "sfx",
+   "files": [
+    "sd-glass/sd-glass-01.wav",
+    "sd-glass/sd-glass-02.wav",
+    "sd-glass/sd-glass-03.wav",
+    "sd-glass/sd-glass-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass"
+   ],
+   "durationSec": 2.178,
+   "prompt": [
+    "a window pane smashed by a fist, glass shattering and falling, realistic, no music",
+    "old window glass breaking, shards tinkling down, realistic, no music"
+   ],
+   "seed": [
+    9662,
+    9661,
+    9662,
+    9662
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-glass/sd-glass-01.wav",
+     "take": "p0-s9662",
+     "prompt": "a window pane smashed by a fist, glass shattering and falling, realistic, no music",
+     "seed": 9662,
+     "startSec": 1.595,
+     "durationSec": 2.608,
+     "clap": 0.187,
+     "snrDb": 80.0,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "sd-glass/sd-glass-02.wav",
+     "take": "p0-s9661",
+     "prompt": "a window pane smashed by a fist, glass shattering and falling, realistic, no music",
+     "seed": 9661,
+     "startSec": 1.959,
+     "durationSec": 2.238,
+     "clap": 0.183,
+     "snrDb": 90.2,
+     "loudnessLUFS": -16.9
+    },
+    {
+     "file": "sd-glass/sd-glass-03.wav",
+     "take": "p1-s9662",
+     "prompt": "old window glass breaking, shards tinkling down, realistic, no music",
+     "seed": 9662,
+     "startSec": 0.729,
+     "durationSec": 2.118,
+     "clap": 0.076,
+     "snrDb": 85.8,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "sd-glass/sd-glass-04.wav",
+     "take": "p1-s9662",
+     "prompt": "old window glass breaking, shards tinkling down, realistic, no music",
+     "seed": 9662,
+     "startSec": 6.445,
+     "durationSec": 1.351,
+     "clap": 0.068,
+     "snrDb": 86.0,
+     "loudnessLUFS": -22.0
+    }
+   ]
+  },
+  {
+   "id": "sd-ice",
+   "kind": "sfx",
+   "files": [
+    "sd-ice/sd-ice-01.wav",
+    "sd-ice/sd-ice-02.wav",
+    "sd-ice/sd-ice-03.wav",
+    "sd-ice/sd-ice-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice"
+   ],
+   "durationSec": 0.7,
+   "prompt": [
+    "hands slapping a frozen block of ice in a wooden barrel, a dull hard knock, realistic, no music",
+    "a dull thud on solid ice, wooden barrel, realistic, no music"
+   ],
+   "seed": [
+    9671,
+    9672,
+    9672,
+    9671
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-ice/sd-ice-01.wav",
+     "take": "p1-s9671",
+     "prompt": "a dull thud on solid ice, wooden barrel, realistic, no music",
+     "seed": 9671,
+     "startSec": 5.723,
+     "durationSec": 0.639,
+     "clap": -0.27,
+     "snrDb": 74.0,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "sd-ice/sd-ice-02.wav",
+     "take": "p1-s9672",
+     "prompt": "a dull thud on solid ice, wooden barrel, realistic, no music",
+     "seed": 9672,
+     "startSec": 6.005,
+     "durationSec": 0.761,
+     "clap": -0.276,
+     "snrDb": 73.2,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "sd-ice/sd-ice-03.wav",
+     "take": "p1-s9672",
+     "prompt": "a dull thud on solid ice, wooden barrel, realistic, no music",
+     "seed": 9672,
+     "startSec": 0.149,
+     "durationSec": 1.035,
+     "clap": -0.28,
+     "snrDb": 74.7,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "sd-ice/sd-ice-04.wav",
+     "take": "p1-s9671",
+     "prompt": "a dull thud on solid ice, wooden barrel, realistic, no music",
+     "seed": 9671,
+     "startSec": 0.144,
+     "durationSec": 0.633,
+     "clap": -0.313,
+     "snrDb": 71.0,
+     "loudnessLUFS": -22.4
+    }
+   ]
+  },
+  {
+   "id": "sd-wind",
+   "kind": "sfx",
+   "files": [
+    "sd-wind/sd-wind-01.wav",
+    "sd-wind/sd-wind-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wind",
+    "winter"
+   ],
+   "durationSec": 6.24,
+   "prompt": [
+    "cold winter wind at dawn over snowy hills, a loose wire swinging and tapping a wooden pole, realistic, no music",
+    "quiet winter morning wind, soft gusts, snow, realistic, no music"
+   ],
+   "seed": [
+    9682,
+    9681
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -11.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-wind/sd-wind-01.wav",
+     "take": "p1-s9682",
+     "prompt": "quiet winter morning wind, soft gusts, snow, realistic, no music",
+     "seed": 9682,
+     "startSec": 0.163,
+     "durationSec": 6.365,
+     "clap": 0.042,
+     "snrDb": 27.9,
+     "loudnessLUFS": -11.6
+    },
+    {
+     "file": "sd-wind/sd-wind-02.wav",
+     "take": "p1-s9681",
+     "prompt": "quiet winter morning wind, soft gusts, snow, realistic, no music",
+     "seed": 9681,
+     "startSec": 0.11,
+     "durationSec": 6.116,
+     "clap": 0.019,
+     "snrDb": 24.4,
+     "loudnessLUFS": -11.9
+    }
+   ]
+  },
+  {
+   "id": "sd-paper",
+   "kind": "sfx",
+   "files": [
+    "sd-paper/sd-paper-01.wav",
+    "sd-paper/sd-paper-02.wav",
+    "sd-paper/sd-paper-03.wav",
+    "sd-paper/sd-paper-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ],
+   "durationSec": 3.158,
+   "prompt": [
+    "an envelope torn open slowly at a kitchen table, paper rustle, a photo slides out, realistic, no music",
+    "paper envelope opened, quiet room, paper sliding, realistic, no music"
+   ],
+   "seed": [
+    9691,
+    9692,
+    9692,
+    9691
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "sd-paper/sd-paper-01.wav",
+     "take": "p0-s9691",
+     "prompt": "an envelope torn open slowly at a kitchen table, paper rustle, a photo slides out, realistic, no music",
+     "seed": 9691,
+     "startSec": 0.524,
+     "durationSec": 3.708,
+     "clap": 0.333,
+     "snrDb": 76.3,
+     "loudnessLUFS": -27.4
+    },
+    {
+     "file": "sd-paper/sd-paper-02.wav",
+     "take": "p0-s9692",
+     "prompt": "an envelope torn open slowly at a kitchen table, paper rustle, a photo slides out, realistic, no music",
+     "seed": 9692,
+     "startSec": 0.277,
+     "durationSec": 2.608,
+     "clap": 0.298,
+     "snrDb": 66.3,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "sd-paper/sd-paper-03.wav",
+     "take": "p1-s9692",
+     "prompt": "paper envelope opened, quiet room, paper sliding, realistic, no music",
+     "seed": 9692,
+     "startSec": 0.421,
+     "durationSec": 4.0,
+     "clap": 0.283,
+     "snrDb": 62.7,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "sd-paper/sd-paper-04.wav",
+     "take": "p1-s9691",
+     "prompt": "paper envelope opened, quiet room, paper sliding, realistic, no music",
+     "seed": 9691,
+     "startSec": 0.35,
+     "durationSec": 1.382,
+     "clap": 0.187,
+     "snrDb": 73.0,
+     "loudnessLUFS": -20.4
+    }
+   ]
+  },
+  {
    "id": "bb-snip",
    "kind": "sfx",
    "files": [
