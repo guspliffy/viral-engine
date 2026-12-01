@@ -58,7 +58,7 @@ export const C = {
   // MOM (late 30s): sage nightshirt, honey-brown hair in a loose low knot
   oSkin: "#ebbb98", oSkinS: "#c99275", oHair: "#93653d", oHairS: "#6b4628", oHairHi: "#c08e5a", oPj: "#7f9c8b", oPjS: "#5f7c6c", oPjHi: "#dbe7dc", oIris: "#5a6e4a",
   // MARY: pale, dark-auburn hair half pinned up, a high-collared aubergine dress, a cameo, lace at collar and cuffs
-  ySkin: "#e9d1c7", ySkinS: "#b8949b", yHair: "#6c2a22", yHairS: "#451915", yHairHi: "#a04a35", yDress: "#2f2335", yDressS: "#1f1726", yDressHi: "#53405a", yLace: "#e3d9d0", yIris: "#2a1416", yTear: "#7e1621", yLip: "#9a5c62",
+  ySkin: "#e2dcf0", ySkinS: "#a9a3cf", yPad: "#f6f2fb", yHi: "#cfc9ea", yHair: "#6c2a22", yHairS: "#451915", yHairHi: "#a04a35", yDress: "#2f2335", yDressS: "#1f1726", yDressHi: "#53405a", yLace: "#e3d9d0", yIris: "#1a1420", yTear: "#7a1420", yLip: "#6a4a5a",
 };
 
 // ---------------------------------------------------------------- light, camera
@@ -71,9 +71,9 @@ export function defs() {
   <radialGradient id="bm-soft"><stop offset="0" stop-color="#151a36" stop-opacity="0.55"/><stop offset="0.6" stop-color="#151a36" stop-opacity="0.25"/><stop offset="1" stop-color="#151a36" stop-opacity="0"/></radialGradient>
   ${BL("b1", 1)}${BL("b2", 2)}${BL("b4", 4)}${BL("b8", 8)}${BL("b16", 16)}${BL("b30", 30)}${OL(1)}${OL(1.5)}${OL(2)}${OL(3)}
   <filter id="bm-glass" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.93 0.03 0.03 0 0.0  0.02 0.95 0.04 0 0.01  0.02 0.04 0.98 0 0.035  0 0 0 1 0"/></filter>
-  <filter id="bm-mary" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0.06 0.08 0 0.01  0.04 0.88 0.1 0 0.03  0.05 0.08 1 0 0.08  0 0 0 1 0"/></filter>
+  <filter id="bm-mary" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0.9 0.04 0.06 0 0.01  0.03 0.92 0.06 0 0.02  0.03 0.05 1 0 0.04  0 0 0 1 0" result="c"/><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feOffset in="d" dx="-2" dy="-2" result="o"/><feFlood flood-color="#8fa6d8"/><feComposite in2="o" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="c"/></feMerge></filter>
   <filter id="bm-halo" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#eef4f6"/><feComposite in2="SourceAlpha" operator="in"/><feMorphology operator="dilate" radius="12"/><feGaussianBlur stdDeviation="10"/></filter>
-  <filter id="bm-key"><feFlood flood-color="#00ff00"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="bm-dim" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.6"/><feComponentTransfer><feFuncR type="linear" slope="0.55"/><feFuncG type="linear" slope="0.55"/><feFuncB type="linear" slope="0.58"/></feComponentTransfer></filter><filter id="bm-key"><feFlood flood-color="#00ff00"/><feComposite in2="SourceAlpha" operator="in"/></filter>
   <filter id="bm-white"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>`;
 }
 export const glow = (x, y, r, col = "warm", a = 1, sq = 1) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * sq)}" fill="url(#bm-${col})" opacity="${op(a)}" ${SCR}/>`;
@@ -94,10 +94,12 @@ export function lgrad(x1, y1, x2, y2, col, a, sh = 0.35, units = "userSpaceOnUse
 // a pinhole camera, metres: X right, Y up, Z away from the camera; vertical lines stay vertical (shift lens via cy)
 export function cam(o = {}) {
   const c = { x: 0, y: 1.3, z: 0, f: 1100, cx: W / 2, cy: 960, ...o };
-  c.P = (X, Y, Z) => { const s = c.f / Math.max(0.05, Z - c.z); return { x: c.cx + (X - c.x) * s, y: c.cy - (Y - c.y) * s, s }; };
+  // optional pitch c.p (rad, + = looking down): a true tilt, verticals converge toward the floor
+  const cp = Math.cos(c.p ?? 0), sp = Math.sin(c.p ?? 0);
+  c.P = (X, Y, Z) => { const dy = Y - c.y, dz = Z - c.z, zc = dz * cp - dy * sp, yc = dy * cp + dz * sp, s = c.f / Math.max(0.05, zc); return { x: c.cx + (X - c.x) * s, y: c.cy - yc * s, s }; };
   c.pts = (pts) => pts.map((p) => { const q = c.P(...p); return `${f(q.x)},${f(q.y)}`; }).join(" ");
   c.poly = (pts, fill, ex = "") => `<polygon points="${c.pts(pts)}" fill="${fill}" ${ex}/>`;
-  c.k = (Z) => c.f / Math.max(0.05, Z - c.z) / 100;
+  c.k = (Z) => c.f / Math.max(0.05, (Z - c.z) * cp - (0.75 - c.y) * sp) / 100;
   return c;
 }
 
@@ -108,8 +110,8 @@ const ADULT = { Hh: 166, hs: 1.08, shW: 17.6, waW: 12.2, hiW: 15.4, up: 28.5, fo
 export const CH = {
   mia: { P: KID, skin: C.mSkin, skinS: C.mSkinS, hair: C.mHair, hairS: C.mHairS, hairHi: C.mHairHi, iris: C.mIris, top: C.mPj, topS: C.mPjS, topHi: C.mPjHi, pants: C.mPj, pantsS: C.mPjS, sock: C.mSock, print: "moon", style: "mia", freckles: 1, chin: 11 },
   zoe: { P: KID, skin: C.zSkin, skinS: C.zSkinS, hair: C.zHair, hairS: C.zHairS, hairHi: C.zHairHi, iris: C.zIris, top: C.zPj, topS: C.zPjS, topHi: C.zPjHi, pants: "#4f7f7a", pantsS: "#3b625e", sock: C.zSock, print: "dot", style: "zoe", glasses: 1, chin: 11 },
-  mom: { P: ADULT, skin: C.oSkin, skinS: C.oSkinS, hair: C.oHair, hairS: C.oHairS, hairHi: C.oHairHi, iris: C.oIris, top: C.oPj, topS: C.oPjS, topHi: C.oPjHi, pants: "#5d6f86", pantsS: "#46566c", sock: "#d9cdbd", print: "none", style: "mom", chin: 12.2, rx: 11 },
-  mary: { P: { ...ADULT, Hh: 168, shW: 16.4, waW: 10.6 }, skin: C.ySkin, skinS: C.ySkinS, hair: C.yHair, hairS: C.yHairS, hairHi: C.yHairHi, iris: C.yIris, top: C.yDress, topS: C.yDressS, topHi: C.yDressHi, dress: 1, style: "mary", chin: 13, rx: 10.5, almond: 1 },
+  mom: { P: { ...ADULT, hs: 0.9 }, eyeS: 0.85, blush: 0, skin: C.oSkin, skinS: C.oSkinS, hair: C.oHair, hairS: C.oHairS, hairHi: C.oHairHi, iris: C.oIris, top: C.oPj, topS: C.oPjS, topHi: C.oPjHi, pants: "#5d6f86", pantsS: "#46566c", sock: "#d9cdbd", print: "none", style: "mom", chin: 12.2, rx: 11 },
+  mary: { P: { ...ADULT, Hh: 168, hs: 0.86, shW: 16.4, waW: 10.6 }, eyeS: 0.9, blush: 0, skin: C.ySkin, skinS: C.ySkinS, hair: C.yHair, hairS: C.yHairS, hairHi: C.yHairHi, iris: C.yIris, top: C.yDress, topS: C.yDressS, topHi: C.yDressHi, dress: 1, style: "mary", chin: 14, rx: 9.7, almond: 1 },
 };
 
 // per-figure drawing state: line width (local units) and the light gradients
@@ -119,18 +121,19 @@ const hp = (d, fill, lit = true, ex = "") => `<path d="${d}" fill="${fill}" stro
 
 // ------------------------------------------------ the head (head units: width ~23, crown -13, chin +11; turn th deg)
 function eyeSvg(ch, x, y, wf, o, side) {
-  const al = ch.almond, rx = (al ? 2.95 : 2.75) * (0.42 + 0.58 * wf), ry0 = al ? 2.15 : 3.3, fear = o.fear || 0, open = clamp((o.open ?? 1) * (1 + 0.22 * fear) * (1 - (o.blink || 0)), 0, 1.3);
+  const es = ch.eyeS ?? 1, al = ch.almond, rx = es * (al ? 2.95 : 2.75) * (0.42 + 0.58 * wf), ry0 = es * (al ? 2.3 : 3.3), fear = o.fear || 0, open = clamp((o.open ?? 1) * (1 + 0.22 * fear) * (1 - (o.blink || 0)), 0, 1.3);
   const lw = S.hlw;
   if (open < 0.2) return L(`M${f(x - rx * 1.05)},${f(y + 0.3)} Q${f(x)},${f(y + 1.6)} ${f(x + rx * 1.05)},${f(y + 0.3)}`, lw * 1.2, INK) + L(`M${f(x + side * rx * 1.05)},${f(y + 0.3)} l${f(side * 0.9)},-0.5`, lw, INK);
-  const ry = ry0 * Math.min(1.25, open), id = uid("e"), lx = (o.look?.[0] ?? 0), ly = (o.look?.[1] ?? 0), ir = (al ? 1.75 : 2.05) * (1 - 0.14 * fear) * (0.55 + 0.45 * wf), ix = x + lx * rx * 0.42, iy = y + ly * ry * 0.3 + (al ? 0.15 : 0.25);
+  const ry = ry0 * Math.min(1.25, open), id = uid("e"), lx = (o.look?.[0] ?? 0), ly = (o.look?.[1] ?? 0), ir = es * (al ? 1.6 : 2.05) * (1 - 0.18 * fear) * (0.55 + 0.45 * wf), ix = x + lx * rx * 0.42, iy = y + ly * ry * 0.3 + (al ? -0.45 : 0.25 + 0.55 * Math.max(fear, o.whiteTop ?? 0));
   const shape = al ? `M${f(x - rx)},${f(y + 0.2)} Q${f(x - rx * 0.3)},${f(y - ry * 1.25)} ${f(x + rx)},${f(y - 0.3)} Q${f(x + rx * 0.2)},${f(y + ry * 1.05)} ${f(x - rx)},${f(y + 0.2)} Z` : `M${f(x - rx)},${f(y)} C${f(x - rx)},${f(y - ry * 1.32)} ${f(x + rx)},${f(y - ry * 1.32)} ${f(x + rx)},${f(y)} C${f(x + rx)},${f(y + ry * 1.3)} ${f(x - rx)},${f(y + ry * 1.3)} ${f(x - rx)},${f(y)} Z`;
-  let s = `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${al ? "#f4efec" : "#fdf9f3"}"/><g clip-path="url(#${id})">`;
-  s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${ch.iris}"/><circle cx="${f(ix)}" cy="${f(iy + ir * 0.1)}" r="${f(ir * 0.55)}" fill="#1a0f12"/><circle cx="${f(ix + ir * 0.38)}" cy="${f(iy - ir * 0.4)}" r="${f(ir * 0.3)}" fill="#fff"/><circle cx="${f(ix - ir * 0.35)}" cy="${f(iy + ir * 0.4)}" r="${f(ir * 0.13)}" fill="#fff" opacity="0.75"/>`;
-  s += `<path d="M${f(x - rx * 1.2)},${f(y - ry * 1.6)} L${f(x + rx * 1.2)},${f(y - ry * 1.6)} L${f(x + rx * 1.2)},${f(y - ry * 0.55)} Q${f(x)},${f(y - ry * 0.95)} ${f(x - rx * 1.2)},${f(y - ry * 0.55)} Z" fill="#7a5a5a" opacity="${al ? 0.28 : 0.14}"/></g>`;
+  let s = `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${o.whites ? o.whites[side < 0 ? 0 : 1] : al ? "#eeeaf4" : "#fdf9f3"}"/><g clip-path="url(#${id})">`;
+  s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${ch.iris}"/><circle cx="${f(ix)}" cy="${f(iy + ir * 0.1)}" r="${f(ir * 0.55)}" fill="#1a0f12"/><circle cx="${f(ix + ir * 0.38)}" cy="${f(iy - ir * 0.4)}" r="${f(ir * (al ? 0.2 : 0.3))}" fill="#fff"/>` + (al ? "" : `<circle cx="${f(ix - ir * 0.35)}" cy="${f(iy + ir * 0.4)}" r="${f(ir * 0.13)}" fill="#fff" opacity="0.75"/>`);
+  // Mary: heavy lids half down over the iris (skin, a lid line), white showing UNDER the iris
+  if (al) s += `<path d="M${f(x - rx * 1.3)},${f(y - ry * 2)} L${f(x + rx * 1.3)},${f(y - ry * 2)} L${f(x + rx * 1.3)},${f(y - ry * 0.2)} Q${f(x)},${f(y - ry * 0.62)} ${f(x - rx * 1.3)},${f(y - ry * 0.05)} Z" fill="${ch.skin}"/>` + L(`M${f(x - rx * 1.1)},${f(y - ry * 0.08)} Q${f(x)},${f(y - ry * 0.66)} ${f(x + rx * 1.1)},${f(y - ry * 0.24)}`, S.hlw * 1.1, INK);
+  s += `<path d="M${f(x - rx * 1.2)},${f(y - ry * 1.6)} L${f(x + rx * 1.2)},${f(y - ry * 1.6)} L${f(x + rx * 1.2)},${f(y - ry * 0.55)} Q${f(x)},${f(y - ry * 0.95)} ${f(x - rx * 1.2)},${f(y - ry * 0.55)} Z" fill="#7a5a5a" opacity="${al ? 0 : 0.14 * (1 - 0.7 * fear)}"/></g>`;
   // upper lid line (thicker), a lash flick at the outer corner, a soft lower lid
   const top = al ? `M${f(x - rx)},${f(y + 0.2)} Q${f(x - rx * 0.3)},${f(y - ry * 1.25)} ${f(x + rx)},${f(y - 0.3)}` : `M${f(x - rx * 1.02)},${f(y + 0.2)} C${f(x - rx)},${f(y - ry * 1.34)} ${f(x + rx)},${f(y - ry * 1.34)} ${f(x + rx * 1.02)},${f(y + 0.2)}`;
   s += L(top, lw * 1.5, INK) + L(`M${f(x + side * rx * 0.98)},${f(y - (al ? 0.4 : 0.6))} l${f(side * 0.95)},${f(-0.75)}`, lw * 1.1, INK);
-  if (al) s += L(`M${f(x - rx * 0.9)},${f(y - ry * 1.5)} Q${f(x)},${f(y - ry * 1.9)} ${f(x + rx * 0.95)},${f(y - ry * 1.35)}`, lw * 0.6, "#8a6a74", `opacity="0.7"`);
   return s;
 }
 // hl: the hairline [phi deg, y, dr] from the left ear over the forehead to the right ear (face-relative angles)
@@ -151,8 +154,8 @@ function hairOf(ch, th, sn, cs, o, t, layer) {
   if (st === "mia") {
     if (layer === "back") {
       // chestnut bob to the shoulders: one mass behind the head, ends flicked, swaying
-      const bx = -sn * 3.4;
-      s += hp(smooth([[bx - 13.2, -6], [bx - 11.4, -12.8], [bx - 6.6, -16], [bx, -16.6], [bx + 6.6, -16], [bx + 11.4, -12.8], [bx + 13.2, -6], [bx + 13.4, 3], [bx + 12.6 + sw, 10.6], [bx + 14.6 + sw * 1.3, 14.4], [bx + 10.4 + sw, 15.8], [bx + 6, 13.4], [bx - 6, 13.4], [bx - 10.4 + sw, 15.8], [bx - 14.6 + sw * 1.3, 14.4], [bx - 12.6 + sw, 10.6], [bx - 13.4, 3]]), hc, false);
+      const bx = -sn * (3.4 + 4.2 * sn * sn), F = sn >= 0 ? 1 : -1, tuck = (pts) => pts.map(([x, y]) => [bx + (x * F > 0 && y > -6 ? x * (1 - 0.72 * Math.abs(sn)) : x), y]);
+      s += hp(smooth(tuck([[-13.2, -6], [-11.4, -12.8], [-6.6, -16], [0, -16.6], [6.6, -16], [11.4, -12.8], [13.2, -6], [13.4, 3], [12.6 + sw, 10.6], [14.6 + sw * 1.3, 14.4], [10.4 + sw, 15.8], [6, 13.4], [-6, 13.4], [-10.4 + sw, 15.8], [-14.6 + sw * 1.3, 14.4], [-12.6 + sw, 10.6], [-13.4, 3]])), hc, false);
       s += L(`M${f(bx - 9)},14 Q${f(bx - 11 + sw)},6 ${f(bx - 12)},-2 M${f(bx + 8.6)},14.4 Q${f(bx + 11 + sw)},6 ${f(bx + 12.2)},-2`, S.hlw * 0.8, ch.hairS, `opacity="0.7"`);
       return s;
     }
@@ -162,8 +165,8 @@ function hairOf(ch, th, sn, cs, o, t, layer) {
     s += hp(capPath([[-100, -2], [-78, -5.4], [-50, -9], [-28, -11], [-12, -9.4], [10, -7.4], [38, -6.2], [62, -4.8], [86, -0.6], [100, -3]], Rr, th, sn, -16.4), hc);
     s += L(`M${f(part)},-14.6 Q${f(X(0))},-12.6 ${f(X(40))},-8.6 M${f(X(-56))},-12.4 Q${f(X(-30))},-13.6 ${f(part)},-14`, S.hlw * 0.9, ch.hairHi, `opacity="0.85"`);
     // side locks: the near-side lock tucked behind the ear (ear shows), the far lock falls along the cheek
-    if (vis(-96)) s += hp(smooth([[X(-98), -4], [X(-90, Rr + 1.4), 4], [X(-94, Rr + 2.2) + sw * 0.5, 12.6], [X(-100, Rr + 1) + sw * 0.4, 13.6], [X(-104, Rr + 0.4), 4]], true), hc);
-    if (vis(96)) s += hp(smooth([[X(98), -4], [X(86, Rr + 0.6), 3], [X(84, Rr + 1) + sw * 0.5, 12], [X(92, Rr + 2) + sw * 0.5, 13.6], [X(104, Rr + 1.4), 4]], true), hc);
+    if (vis(-96) && o.locks !== 0) s += hp(smooth([[X(-98), -4], [X(-90, Rr + 1.4), 4], [X(-94, Rr + 2.2) + sw * 0.5, 12.6], [X(-100, Rr + 1) + sw * 0.4, 13.6], [X(-104, Rr + 0.4), 4]], true), hc);
+    if (vis(96) && o.locks !== 0) s += hp(smooth([[X(98), -4], [X(86, Rr + 0.6), 3], [X(84, Rr + 1) + sw * 0.5, 12], [X(92, Rr + 2) + sw * 0.5, 13.6], [X(104, Rr + 1.4), 4]], true), hc);
     // the yellow star clip above the part
     if (V(-34) > 0.1) { const cx = X(-34, Rr + 0.6), cy = -11.4, r1 = 1.5 * (0.5 + 0.5 * V(-34)); s += `<path d="${Array.from({ length: 10 }, (_, i) => { const a = i * 36 * D2R - Math.PI / 2, r = i % 2 ? r1 * 0.45 : r1; return `${i ? "L" : "M"}${f(cx + r * Math.cos(a))},${f(cy + r * Math.sin(a))}`; }).join(" ")} Z" fill="#f2c64a" stroke="${INK}" stroke-width="${f(S.hlw * 0.6)}" stroke-linejoin="round"/>`; }
     return s;
@@ -187,17 +190,18 @@ function hairOf(ch, th, sn, cs, o, t, layer) {
   const wet = o.wet ?? 1;
   if (layer === "back") {
     const bx = -sn * 2.4;
-    return hp(smooth([[bx - 11.6, -4], [bx - 10.4, -12.6], [bx - 5.6, -16], [bx, -16.8], [bx + 5.6, -16], [bx + 10.4, -12.6], [bx + 11.6, -4], [bx + 11.6 + sw * 0.5, 8], [bx + 9.4, 14], [bx - 9.4, 14], [bx - 11.6 + sw * 0.5, 8]]), hc, false);
+    return hp(smooth([[bx - 10.6, 1], [bx - 10.4, -12.6], [bx - 5.6, -16], [bx, -16.8], [bx + 5.6, -16], [bx + 10.4, -12.6], [bx + 10.6, 1], [bx, 2]]), hc, false);
   }
   if (back) return hp(smooth([[-12.6, -6], [-11.2, -13.4], [-6.2, -16.6], [0, -17.2], [6.2, -16.6], [11.2, -13.4], [12.6, -6], [12.8 + sw, 10], [13.4 + sw * 1.4, 26], [10.4 + sw, 36], [5, 33], [0, 38 + sw], [-5, 33], [-10.4 + sw, 36], [-13.4 + sw * 1.4, 26], [-12.8 + sw, 10]]), hc, false) + L(`M-6,4 Q-7,18 -8,32 M0,4 Q1,18 0,34 M6,4 Q7,18 8,32`, S.hlw * 0.8, ch.hairHi, `opacity="0.5"`) + hp(smooth([[-4.8, -9], [-3.6, -13.4], [0, -14.6], [3.6, -13.4], [4.8, -9], [2.6, -5.8], [-2.6, -5.8]]), ch.hairS, false) + L(`M-3,-11.6 Q0,-13.4 3,-11.2 M-2.6,-8.6 Q0,-10.4 2.8,-8.2`, S.hlw * 0.8, ch.hairHi, `opacity="0.85"`);
   let s2 = "";
   const kx = X(180, Rr * 0.72), kv = V(180) + 0.35;   // the knot: a bump at the back of the crown, shows above / behind
-  if (kv < 0.4) s2 += hp(smooth([[kx - 4.4, -11.6], [kx - 3.2, -15.6], [kx + 0.4, -16.8], [kx + 3.8, -15.4], [kx + 4.6, -11.4], [kx, -10]]), ch.hairS, false) + L(`M${f(kx - 2.6)},-17.6 q2.6,-1.4 5,0.6`, S.hlw * 0.8, ch.hairHi);
-  s2 += hp(capPath([[-100, 3, 0.4], [-92, 2.6, 0.3], [-80, -5], [-48, -10.4], [-14, -12.6], [0, -13.6], [14, -12.6], [48, -10.4], [80, -5], [92, 2.6, 0.3], [100, 3, 0.4]], Rr, th, sn, -16.6, 0.9), hc) + L(`M${f(X(0))},-13.4 Q${f(X(-30))},-14.4 ${f(X(-70))},-9.6 M${f(X(0))},-13.4 Q${f(X(30))},-14.4 ${f(X(70))},-9.6`, S.hlw * 0.9, ch.hairHi, `opacity="0.75"`);
+  if (Math.abs(sn) > 0.35) s2 += hp(smooth([[kx - 4.4, -11.6], [kx - 3.2, -15.6], [kx + 0.4, -16.8], [kx + 3.8, -15.4], [kx + 4.6, -11.4], [kx, -10]]), ch.hairS, false) + L(`M${f(kx - 2.6)},-17.6 q2.6,-1.4 5,0.6`, S.hlw * 0.8, ch.hairHi);
+  s2 += hp(capPath([[-100, 3, 0.4], [-92, 2.6, 0.3], [-80, -5], [-48, -10.4], [-14, -12.6], [0, -13.6], [14, -12.6], [48, -10.4], [80, -5], [92, 2.6, 0.3], [100, 3, 0.4]], Rr, th, sn, -16.6, 0.9), hc) + L(`M${f(X(0))},-13.4 Q${f(X(-30))},-14.4 ${f(X(-70))},-9.6 M${f(X(0))},-13.4 Q${f(X(30))},-14.4 ${f(X(70))},-9.6`, S.hlw * 0.9, ch.hairHi, `opacity="0.75"`) + L(`M${f(X(0))},-13.6 L${f(X(0) * 0.7)},-16.4`, S.hlw * 1.1, ch.hairS);
   // the wet strands: tapered, from the part over the temple to the cheekbone, curling at the end (not over the eyes)
   if (wet > 0) for (const sd of [-1, 1]) {
     if (V(sd * 70) < 0.15) continue;
-    const x0 = X(sd * 12), x1 = X(sd * 66, Rr + 0.2), x2 = X(sd * 74, Rr - 0.2), w = S.hlw;
+    const across = sd < 0 && (o.across ?? 1), x0 = X(sd * 12), x1 = across ? X(sd * 30, Rr + 0.2) : X(sd * 66, Rr + 0.2), x2 = across ? X(sd * 40, Rr - 0.2) : X(sd * 74, Rr - 0.2), w = S.hlw;
+    if (across) { s2 += `<path d="M${f(x0)},-12.8 Q${f(x1 + sd * 0.6)},-3 ${f(x2 + sw * 0.3)},9 Q${f(x2 + sd * 1.4)},14 ${f(x2 + sd * 2.2 + sw * 0.4)},19 Q${f(x2 + sd * 0.6)},13 ${f(x2 - sd * 0.5)},8.6 Q${f(x1 - sd * 0.5)},-3 ${f(x0 + sd * 1.1)},-12.8 Z" fill="${ch.hair}" stroke="${INK}" stroke-width="${f(w * 0.7)}"/>`; continue; }
     s2 += `<path d="M${f(x0)},-12.8 Q${f(x1 + sd * 0.4)},-6 ${f(x2 + sw * 0.3)},${f(3 + 2 * wet)} q${f(-sd * 1.6)},1.6 ${f(-sd * 0.6)},-1.8 Q${f(x1 - sd * 0.8)},-5.4 ${f(x0 + sd * 1.2)},-12.8 Z" fill="${ch.hair}" stroke="${INK}" stroke-width="${f(w * 0.7)}"/>`;
   }
   return s2;
@@ -206,23 +210,29 @@ export function headSvg(ch, o = {}, t = 0) {
   const th = (o.th ?? 0) * D2R, sn = Math.sin(th), cs = Math.cos(th), Rr = ch.rx ?? 11.4, chin = ch.chin ?? 11, back = cs < -0.15, a = Math.abs(sn), F = sn >= 0 ? 1 : -1;
   let s = hairOf(ch, th, sn, cs, o, t, "back");
   // ears (behind the head unless turned toward us)
-  const ear = (side) => { const phi = side * 92 * D2R + th, x = (Rr - 0.4) * Math.sin(phi), v = Math.cos(phi); if (v < -0.55) return null; return { x, v, svg: hp(`M${f(x - 1.6)},-2.4 Q${f(x - 2.6 * Math.sign(x || 1) * 0 - 0.2)},-4.2 ${f(x + 1.2 * Math.sign(x))},-3.4 Q${f(x + 2.8 * Math.sign(x))},0 ${f(x + 1.2 * Math.sign(x))},3.6 Q${f(x - 0.4)},4.6 ${f(x - 1.4 * Math.sign(x))},2.6 Z`, ch.skin) + L(`M${f(x + 0.4 * Math.sign(x))},-1.6 q${f(0.9 * Math.sign(x))},1.6 0,3.4`, S.hlw * 0.6, ch.skinS) }; };
+  const ear = (side) => { const phi = side * 92 * D2R + th, x = (Rr - 0.4) * Math.sin(phi), v = Math.cos(phi); if (v < -0.55) return null; const g = Math.sign(x || side), w = 1.2 + 0.9 * Math.abs(Math.sin(phi)); return { x, v, svg: hp(`M${f(x - g * 0.4)},-3 C${f(x + g * w * 1.5)},-4 ${f(x + g * w * 1.7)},3.4 ${f(x - g * 0.1)},3.6 Q${f(x - g * 0.7)},0.3 ${f(x - g * 0.4)},-3 Z`, ch.skin) + L(`M${f(x + g * 0.2)},-1.8 Q${f(x + g * w * 0.9)},0 ${f(x + g * 0.2)},2`, S.hlw * 0.6, ch.skinS) }; };
   const eL = ear(-1), eR = ear(1);
   if (eL && Math.abs(eL.x) > Rr - 2.2) s += eL.svg; if (eR && Math.abs(eR.x) > Rr - 2.2) s += eR.svg;
   // the skull + face outline: round back, the lower face slides toward the turn
   const sh = (y) => sn * 4.4 * clamp((y + 3) / 14);
-  const pts = [[0, -13 - (ch.style === "mary" ? 0.6 : 0)], [Rr * 0.72, -11.2], [Rr, -4], [Rr * 0.98, 2.4], [Rr * 0.8, 7.2], [Rr * 0.42, chin - 0.6], [0, chin], [-Rr * 0.42, chin - 0.6], [-Rr * 0.8, 7.2], [-Rr * 0.98, 2.4], [-Rr, -4], [-Rr * 0.72, -11.2]]
+  const jd = o.mouth === "terror" ? 0.75 : 0, pf = 1 + 0.06 * (o.puff ?? 0);
+  const pts = [[0, -13 - (ch.style === "mary" ? 0.6 : 0)], [Rr * 0.72, -11.2], [Rr, -4], [Rr * 0.98 * pf, 2.4], [Rr * 0.8 * pf, 7.2 + jd * 0.5], [Rr * 0.42, chin - 0.6 + jd], [0, chin + jd], [-Rr * 0.42, chin - 0.6 + jd], [-Rr * 0.8 * pf, 7.2 + jd * 0.5], [-Rr * 0.98 * pf, 2.4], [-Rr, -4], [-Rr * 0.72, -11.2]]
     .map(([x, y]) => [x + sh(y) - (x * F < 0 ? F * a * 0.9 * clamp((-y + 2) / 12) : 0) - (x * F > 0 ? F * a * 1.1 * clamp((y + 2) / 8) : 0), y]);
   const hd = smooth(pts);
   s += hp(hd, ch.skin);
+  if (o.under) { const ui = uid("ul"), uc = uid("uc"); s += `<defs><radialGradient id="${ui}" cx="0.5" cy="0.85" r="0.6"><stop offset="0" stop-color="${o.under.col ?? "#f0b890"}" stop-opacity="${op(o.under.a ?? 0.35)}"/><stop offset="0.6" stop-color="${o.under.col ?? "#f0b890"}" stop-opacity="${op((o.under.a ?? 0.35) * 0.5)}"/><stop offset="1" stop-color="${o.under.col ?? "#f0b890"}" stop-opacity="0"/></radialGradient><clipPath id="${uc}"><path d="${hd}"/></clipPath></defs><g clip-path="url(#${uc})">${E(sh(8), 9, Rr * 1.1, 9, `url(#${ui})`)}</g>`; }
   if (back) return s + hairOf(ch, th, sn, cs, o, t, "front");
+  if (ch.style === "mary") { const gs = uid("ms"), gr = uid("mr"), cl = uid("mc"), sd0 = o.shadeSide ?? 1, sock = (sd) => { const phi = sd * 28 * D2R + th; return [9.4 * Math.sin(phi) + sh(0.8), Math.cos(phi)]; };
+    s += `<defs><linearGradient id="${gs}" gradientUnits="userSpaceOnUse" x1="${f(-sd0 * Rr)}" y1="-4" x2="${f(sd0 * Rr)}" y2="2"><stop offset="0.35" stop-color="${ch.skinS}" stop-opacity="0"/><stop offset="1" stop-color="${ch.skinS}" stop-opacity="0.75"/></linearGradient><radialGradient id="${gr}"><stop offset="0" stop-color="${ch.skinS}" stop-opacity="0.85"/><stop offset="0.6" stop-color="${ch.skinS}" stop-opacity="0.4"/><stop offset="1" stop-color="${ch.skinS}" stop-opacity="0"/></radialGradient><clipPath id="${cl}"><path d="${hd}"/></clipPath></defs><g clip-path="url(#${cl})"><path d="${hd}" fill="url(#${gs})"/>`;
+    for (const sd of [-1, 1]) { const [x, v] = sock(sd); if (v < 0.2) continue; s += E(x, 0.2, 3.9 * v, 3.1, `url(#${gr})`) + E(x + sd * 1.9 * v, 5.6, 1.5 * v, 2.6, `url(#${gr})`, `opacity="0.55"`); }
+    s += E(sh(-12), -11.5, Rr * 1.05, 3.2, `url(#${gr})`, `opacity="0.7"`) + E(sh(9) , 10.8, 3.4, 1.3, `url(#${gr})`, `opacity="0.5"`) + `</g>`; }
   if (eL && Math.abs(eL.x) <= Rr - 2.2) s += eL.svg; if (eR && Math.abs(eR.x) <= Rr - 2.2) s += eR.svg;
   // profile nose bump on the outline
   const nx = (Rr - 0.2) * sn + sh(3);
-  if (a > 0.55) s += hp(`M${f(nx - F * 0.6)},0.2 Q${f(nx + F * 2.4 * a)},3.2 ${f(nx + F * 1.6 * a)},4.6 Q${f(nx)},5.4 ${f(nx - F * 0.8)},5`, ch.skin);
+  if (a > 0.55) s += hp(`M${f(nx - F * 0.6)},0.2 Q${f(nx + F * 1.4 * a)},3 ${f(nx + F * 0.9 * a)},4.4 Q${f(nx)},5.4 ${f(nx - F * 0.8)},5`, ch.skin);
   // cheeks, freckles
   const fy = 0.8, ex = (side) => { const phi = side * 28 * D2R + th; return { x: 9.4 * Math.sin(phi) + sh(fy), v: Math.cos(phi) }; };
-  for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3) continue; s += E(e.x + sd * 0.6, 5, 2.4 * e.v, 1.5, ch.style === "mary" ? "#c98a96" : "#f08f7a", `opacity="${ch.style === "mary" ? 0.14 : 0.32}"`);
+  for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3) continue; if ((ch.blush ?? 1) > 0) s += E(e.x + sd * 0.6, 5, 2.4 * e.v, 1.5, "#f08f7a", `opacity="${op(0.32 * (ch.blush ?? 1) * (1 - 0.5 * clamp(o.fear || 0)))}"`);
     if (ch.freckles) [[-1.2, 3.8], [0.2, 3.3], [1.4, 3.9], [-0.4, 4.7], [0.9, 4.8], [-1.6, 4.9]].forEach(([u, v]) => { s += `<circle cx="${f(e.x + sd * 0.4 + u * e.v)}" cy="${v}" r="0.3" fill="#b9775a" opacity="0.7"/>`; }); }
   // eyes (the far one narrows and hides behind the nose bridge)
   const eyes = [];
@@ -234,15 +244,18 @@ export function headSvg(ch, o = {}, t = 0) {
   // nose (front / 3/4): a small soft hook
   if (a <= 0.55) { const x = 10.6 * sn + sh(3.6); s += L(`M${f(x - F * 0.2)},1.6 Q${f(x + F * 1.2)},3.6 ${f(x - F * 0.2)},4.4`, S.hlw * 0.9, ch.skinS); }
   // tears (Mary, the bad reflection): dark-red tracks from the lower lid down the cheek, a drop at the end
-  if (o.tear > 0) for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3 || (a > 0.82 && sd * F > 0)) continue; const x = e.x - sd * 0.5, len = 6.8 * clamp(o.tear), y0 = fy + 2.2;
-    s += `<path d="M${f(x - 0.32)},${f(y0)} C${f(x - 0.9)},${f(y0 + len * 0.35)} ${f(x + 0.5)},${f(y0 + len * 0.6)} ${f(x - 0.1)},${f(y0 + len)} C${f(x + 0.9)},${f(y0 + len * 0.6)} ${f(x - 0.4)},${f(y0 + len * 0.35)} ${f(x + 0.32)},${f(y0)} Z" fill="${C.yTear}" opacity="0.9"/><circle cx="${f(x - 0.1)}" cy="${f(y0 + len + 0.2)}" r="${f(0.5 * clamp(o.tear * 2))}" fill="${C.yTear}"/>`; }
+  if (o.tear > 0) for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3 || (a > 0.82 && sd * F > 0)) continue; const x = e.x - sd * 1.5 * e.v, y0 = fy + 1.4, len = (chin - 1.5 - y0) * clamp(o.tear) * (sd < 0 ? 1 : 0.72), tw = 0.6 * Math.max(0.5, Rr / 11.4);
+    if (len < 0.3) continue;
+    s += L(`M${f(x)},${f(y0)} C${f(x - sd * 0.4)},${f(y0 + len * 0.3)} ${f(x + sd * 0.5)},${f(y0 + len * 0.65)} ${f(x + sd * 0.1)},${f(y0 + len)}`, tw, C.yTear, `opacity="0.95"`) + `<circle cx="${f(x + sd * 0.1)}" cy="${f(y0 + len + tw * 0.35)}" r="${f(tw * 0.85)}" fill="${C.yTear}"/>`; }
   // mouth
-  const mx = (10.2 - 2.6 * a * a) * sn + sh(7), my = 7, mw = 2.3 * (0.55 + 0.45 * cs), m = o.mouth ?? (o.talk > 0.1 ? "talk" : (o.fear > 0.6 ? "o" : (o.smile > 0.4 ? "smile" : "line"))), lipC = ch.style === "mary" ? C.yLip : "#8a4a44";
-  if (m === "o" || m === "talk") { const oo = m === "o" ? 0.55 : clamp(o.talk); s += `<path d="M${f(mx - mw * 0.75)},${f(my)} Q${f(mx)},${f(my - 0.9)} ${f(mx + mw * 0.75)},${f(my)} Q${f(mx + mw * 0.6)},${f(my + 1.2 + 1.8 * oo)} ${f(mx)},${f(my + 1.3 + 2 * oo)} Q${f(mx - mw * 0.6)},${f(my + 1.2 + 1.8 * oo)} ${f(mx - mw * 0.75)},${f(my)} Z" fill="#6e2c34" stroke="${INK}" stroke-width="${f(S.hlw * 0.7)}"/>` + (m === "talk" ? E(mx, my + 1.1 + 1.4 * oo, mw * 0.4, 0.5, "#c0606a", `opacity="0.8"`) : ""); }
+  const mx = (10.2 - 4.4 * a * a) * sn + sh(7), my = 7, mw = 2.3 * (0.55 + 0.45 * cs), m = o.mouth ?? (o.talk > 0.1 ? "talk" : (o.fear > 0.6 ? "o" : (o.smile > 0.4 ? "smile" : "line"))), lipC = ch.style === "mary" ? C.yLip : "#8a4a44";
+  if (m === "o" || m === "terror") { const T = m === "terror", hw = (T ? 1.85 : 1.33) * (0.45 + 0.55 * cs), hh = T ? 1.45 : 0.92, cy = my + (T ? 1.3 : 0.8), cd = 0.42;
+    s += `<path d="M${f(mx - hw)},${f(cy + cd)} C${f(mx - hw * 0.9)},${f(cy - hh * 1.3)} ${f(mx + hw * 0.9)},${f(cy - hh * 1.3)} ${f(mx + hw)},${f(cy + cd)} C${f(mx + hw * 0.85)},${f(cy + hh * 1.22)} ${f(mx - hw * 0.85)},${f(cy + hh * 1.22)} ${f(mx - hw)},${f(cy + cd)} Z" fill="#3a1622" stroke="${INK}" stroke-width="${f(S.hlw * 0.8)}"/>` + L(`M${f(mx - hw * 0.62)},${f(cy - hh * 0.55)} Q${f(mx)},${f(cy - hh * 0.85)} ${f(mx + hw * 0.62)},${f(cy - hh * 0.55)}`, S.hlw * 1.3, "#efe6de", `opacity="0.75"`); }
+  else if (m === "talk") { const oo = clamp(o.talk ?? 0.6), hw = mw * 0.55, hh = 0.35 + 0.55 * oo; s += E(mx, my + 0.4 + hh * 0.5, hw, hh, "#4a1c26", `stroke="${INK}" stroke-width="${f(S.hlw * 0.7)}"`); }
   else if (m === "grin") s += `<path d="M${f(mx - mw * 1.2)},${f(my - 0.4)} Q${f(mx)},${f(my + 0.4)} ${f(mx + mw * 1.2)},${f(my - 0.4)} Q${f(mx + mw * 0.7)},${f(my + 3)} ${f(mx)},${f(my + 3.1)} Q${f(mx - mw * 0.7)},${f(my + 3)} ${f(mx - mw * 1.2)},${f(my - 0.4)} Z" fill="#6e2c34" stroke="${INK}" stroke-width="${f(S.hlw * 0.7)}"/><path d="M${f(mx - mw * 1.0)},${f(my)} Q${f(mx)},${f(my + 0.9)} ${f(mx + mw * 1.0)},${f(my)} L${f(mx + mw * 0.85)},${f(my + 1)} Q${f(mx)},${f(my + 1.6)} ${f(mx - mw * 0.85)},${f(my + 1)} Z" fill="#fbf4ec"/>`;
   else if (m === "press") s += L(`M${f(mx - mw * 0.8)},${f(my + 0.3)} Q${f(mx)},${f(my - 0.2)} ${f(mx + mw * 0.8)},${f(my + 0.3)}`, S.hlw * 1.3, lipC) + L(`M${f(mx - mw * 0.9)},${f(my + 0.1)} l-0.4,-0.2 M${f(mx + mw * 0.9)},${f(my + 0.1)} l0.4,-0.2`, S.hlw * 0.8, ch.skinS);
   else if (m === "smile") s += L(`M${f(mx - mw)},${f(my - 0.3)} Q${f(mx)},${f(my + 1.8 * (o.smile || 0.6))} ${f(mx + mw)},${f(my - 0.3)}`, S.hlw * 1.2, lipC);
-  else if (ch.style === "mary") s += `<path d="M${f(mx - mw * 0.75)},${f(my + 0.2)} Q${f(mx)},${f(my - 0.5)} ${f(mx + mw * 0.75)},${f(my + 0.2)} Q${f(mx)},${f(my + 1.3)} ${f(mx - mw * 0.75)},${f(my + 0.2)} Z" fill="${lipC}"/>` + L(`M${f(mx - mw * 0.75)},${f(my + 0.2)} Q${f(mx)},${f(my - 0.1)} ${f(mx + mw * 0.75)},${f(my + 0.2)}`, S.hlw * 0.8, "#5a2a32");
+  else if (ch.style === "mary") s += L(`M${f(mx - mw * 0.72)},${f(my + 0.9)} Q${f(mx)},${f(my + 1.1)} ${f(mx + mw * 0.72)},${f(my + 0.9)}`, S.hlw * 1.5, lipC);
   else s += L(`M${f(mx - mw * 0.7)},${f(my + 0.2)} Q${f(mx)},${f(my + 0.7)} ${f(mx + mw * 0.7)},${f(my + 0.2)}`, S.hlw * 1.1, lipC);
   s += hairOf(ch, th, sn, cs, o, t, "front");
   // round glasses (Zoe): big lenses (a reflection fits in each), a glare arc, the bridge over the nose
@@ -267,7 +280,7 @@ function ik(a, b, l1, l2, side = 1) {
 function armSvg(sh, wr0, P, k, o) {
   const [ex, ey, wx, wy] = ik(sh, wr0, P.up, P.fo, o.side ?? 1), sc = P.palm * k / 176, sp = (p) => ({ x: p[0] * k, y: p[1] * k });
   const el = sp([ex, ey]), wr = sp([wx, wy]), shp = sp(sh), w = 236 * Math.max(0.15, sc), ang = Math.atan2(wr.x - el.x, -(wr.y - el.y)) * 180 / Math.PI, Lf = Math.hypot(wr.x - el.x, wr.y - el.y);
-  const r = o.ol, fore = attachedArm({ root: { x: 0, y: Lf }, hand: { x: 0, y: 0 }, scale: sc, sleeve: o.sleeve, skin: o.skin, pose: o.pose || "open", bar: o.bar, look: "simple" });
+  const pz = o.pose === "hold" ? "grip" : o.pose || "open", r = o.ol, fore = attachedArm({ root: { x: 0, y: Lf }, hand: { x: 0, y: 0 }, scale: sc, sleeve: o.sleeve, skin: o.skin, pose: pz, look: "simple", mitt: ["grip", "point", "pinch"].includes(pz) });
   const g = `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)}) scale(${o.mir ? -1 : 1},1)">${fore}</g>`;
   const up = `M${f(shp.x)},${f(shp.y)} L${f(el.x)},${f(el.y)}`;
   let s = `<g filter="url(#bm-ol${r})">` + L(up, w, o.sleeve) + g + L(up, w - 0.5, o.sleeve) + L(`M${f(lerp(shp.x, el.x, 0.25))},${f(lerp(shp.y, el.y, 0.25))} L${f(lerp(shp.x, el.x, 0.85))},${f(lerp(shp.y, el.y, 0.85))}`, w * 0.18, mix(o.sleeve, "#ffffff", 0.12), `opacity="0.45"`) + "</g>";
@@ -313,14 +326,14 @@ export function fig(st = {}, t = 0) {
   // arms (wrists in local cm, before lean; defaults hang at the sides)
   const ji = P.palm * 0.66, shNp = rot([shN + ji, shY + ji]), shFp = rot([shF - ji, shY + ji]);
   const hang = (sd) => [sd < 0 ? shN + ji - 1.2 - a * 2 : shF - ji + 1.2 + a, shY + ji + P.up + P.fo - 1.2];
-  const armO = (sd) => ({ sleeve: ch.top, skin: ch.skin, ol: r, lace: ch.dress, pose: sd < 0 ? st.hN : st.hF, bar: sd < 0 ? st.barN : st.barF, side: sd < 0 ? (st.eN ?? 1) : (st.eF ?? -1), mir: sd > 0 ? !back : back });
+  const armO = (sd) => ({ sleeve: ch.top, skin: ch.style === "mary" ? mix(ch.skin, ch.skinS, 0.4) : ch.skin, ol: r, lace: ch.dress, pose: sd < 0 ? st.hN : st.hF, bar: sd < 0 ? st.barN : st.barF, side: sd < 0 ? (st.eN ?? 1) : (st.eF ?? -1), mir: sd > 0 ? !back : back });
   const armN = armSvg(shNp, st.wN ?? hang(-1), P, k, armO(-1)), armF = armSvg(shFp, st.wF ?? hang(1), P, k, armO(1));
   const inPx = (x) => `<g transform="scale(${f(1 / k)})">${x}</g>`;
   if (!back && a > 0.15) s += inPx(armF.svg);
   // head placement (computed early: Mary's hair hangs behind the body)
   const hturn = clamp(s0 * sg + (st.hturn ?? 0) * sg, -1, 1), tilt = (st.tilt ?? 0) * sg, nod = st.nod ?? 0;
   const neckTop = rot([neckX + Math.sin(tilt * D2R) * 2, collar - 1]), hc = rot([neckX + 0.6 * sg * 0 + (st.headX ?? 0) + lerp(0, 1.4, a), headC + nod + breathY * 0.3]);
-  const ho = { ...st, th: (back ? 180 : hturn * 80), sway: st.sway };
+  const ho = { ...st, th: st.th ?? (back ? 180 : hturn * 80), sway: st.sway };
   const headG = (inner) => `<g transform="translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt + lean / D2R * 0.6)}) scale(${P.hs})">${inner}</g>`;
   if (ch.style === "mary" && !back) s += headG(hairOf(ch, hturn * 80 * D2R, Math.sin(hturn * 80 * D2R), Math.cos(hturn * 80 * D2R), ho, t, "back"));
   // legs
@@ -333,7 +346,7 @@ export function fig(st = {}, t = 0) {
       return { h, kn: [kn[0], kn[1]], ft: [kn[2], kn[3]] }; };
     const lN = leg(-1), lF = leg(1);
     for (const lg of (a > 0.3 ? [lF, lN] : [lN, lF])) {
-      s += limb([lg.h, lg.kn, lg.ft.map((v, i) => i ? v - P.ankle * 1.6 : v)], [P.thigh * 2, P.thigh * 1.45, P.ankle * 2.4], ch.pants, S.lw, ch.pantsS);
+      s += limb([lg.h, lg.kn, lg.ft.map((v, i) => i ? v - P.ankle * 1.6 : v)], [P.thigh * 2, P.thigh * 1.45, P.ankle * 2.4], lg === lF ? mix(ch.pants, "#000000", 0.12) : ch.pants, S.lw);
       s += sockF(lg.ft[0], lg.ft[1], P, ch.sock, 1, a, S.lw);
       s += L(`M${f(lg.ft[0] - P.ankle * 1.2)},${f(lg.ft[1] - P.ankle * 1.55)} L${f(lg.ft[0] + P.ankle * 1.2)},${f(lg.ft[1] - P.ankle * 1.55)}`, S.lw * 1.4, ch.pantsS);
     }
@@ -385,9 +398,10 @@ export function fig(st = {}, t = 0) {
   // head (+ Mary's long locks in front of the shoulders)
   s += headG(headSvg(ch, ho, t));
   if (ch.style === "mary" && !back) for (const sd of [-1, 1]) {
-    const th = hturn * 80 * D2R, v = Math.cos(sd * 88 * D2R + th); if (v < -0.1) continue;
-    const x = (ch.rx + 0.6) * Math.sin(sd * 88 * D2R + th), sw = Math.sin(t * 1.5 + sd) * 0.6;
-    s += headG(hp(smooth([[x + sd * 0.4, -2], [x + sd * 2.2, 6], [x + sd * 3 + sw, 18], [x + sd * 2.2 + sw * 1.4, 30], [x + sd * 0.6 + sw * 1.2, 33.4], [x - sd * 1.2 + sw, 28], [x - sd * 0.4, 14], [x - sd * 0.2, 4]]), ch.hair, true) + L(`M${f(x + sd * 0.4)},2 Q${f(x + sd * 1.8 + sw)},16 ${f(x + sd * 1.2 + sw)},29`, S.hlw * 0.9, ch.hairHi, `opacity="0.6"`));
+    const th = hturn * 80 * D2R, v = Math.cos(sd * 88 * D2R + th); if (v < -0.55) continue;
+    const x = (ch.rx + 0.4) * Math.sin(sd * 86 * D2R + th), sw = Math.sin(t * 1.5 + sd) * 0.6;
+    [[0, 46, 2.4, -7], [2.3, 38, 2, -2], [4.4, 31, 1.6, 2]].forEach(([dx, len, w, y0], j) => { const x0 = x + sd * (dx - 0.6), wv = (j % 2 ? -1 : 1) * 1.1, tip = [x0 + sd * (1.4 + j * 1.3) + sw * (1 + j * 0.3), y0 + len];
+      s += headG(hp(`M${f(x0 - sd * w * 0.5)},${f(y0)} C${f(x0 - sd * w * 0.3 + wv)},${f(y0 + len * 0.3)} ${f(tip[0] - sd * 0.5 - wv)},${f(y0 + len * 0.75)} ${f(tip[0])},${f(tip[1])} C${f(tip[0] + sd * 0.15 - wv)},${f(y0 + len * 0.7)} ${f(x0 + sd * w * 0.2 + wv)},${f(y0 + len * 0.3)} ${f(x0 + sd * w * 0.5)},${f(y0)} Z`, j ? mix(ch.hair, ch.hairS, 0.35 * j) : ch.hair, true) + L(`M${f(x0)},${f(y0 + 2)} C${f(x0 + wv * 0.5)},${f(y0 + len * 0.35)} ${f(tip[0] - sd * 0.6 - wv)},${f(y0 + len * 0.7)} ${f(tip[0] - sd * 0.1)},${f(tip[1] - 3)}`, S.hlw * 0.7, ch.hairHi, `opacity="0.55"`)); });
   }
   if (back || a <= 0.15) s += inPx(armN.svg + (back ? "" : armF.svg)); else s += inPx(armN.svg);
   const X0 = st.x ?? 540, Y0 = st.y ?? 1700, M = (p) => ({ x: X0 + sg * p.x, y: Y0 + p.y });
@@ -484,23 +498,51 @@ export function mirror(o = {}) {
   }
   return s;
 }
-// fingertip points of a limbs.mjs simple 'palm' hand (for fog trails and contact): wrist, root, k
-export function palmTips(wr, rt, k) {
-  const dx = wr.x - rt.x, dy = wr.y - rt.y, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
-  return [[-66, 100], [-22, 112], [22, 106], [66, 88]].map(([fx, len]) => ({ x: wr.x + fx * k * -uy + (170 + len - 20) * k * ux, y: wr.y + fx * k * ux + (170 + len - 20) * k * uy }));
+// MARY'S HAND (Fable R1 #1): designed, not a mitten. Local frame: wrist at 0,0, fingers up (-y), W = palm width.
+// Four rounded lobes 0.5 W long, 0.3 W thick, touching for their first third; a thumb 0.28 W thick rooted on the side;
+// one cold tone (skin #e2dcf0, shadow #a9a3cf); pressed: six flattened pads #f6f2fb (four tips, thumb, heel).
+const MH = { lobes: [[-0.375, 0.42, -0.07], [-0.125, 0.5, -0.025], [0.125, 0.48, 0.025], [0.375, 0.38, 0.07]], th: 0.3, base: -0.98 };
+export function maryHandLocal(Wd, o = {}) {
+  const sk = o.skin ?? C.ySkin, sh = o.shade ?? C.ySkinS, press = o.press ?? 1, th = MH.th * Wd, id = uid("mh");
+  const lobe = ([x, l, fan]) => { const x0 = x * Wd, y0 = MH.base * Wd + th * 0.2, x1 = (x + fan) * Wd, y1 = (MH.base - l) * Wd + th / 2; return { d: `M${f(x0)},${f(y0)} L${f(x1)},${f(y1)}`, tip: [x1, y1 - th * 0.3] }; };
+  const L4 = MH.lobes.map(lobe), thumb = { d: `M${f(-0.4 * Wd)},${f(-0.22 * Wd)} Q${f(-0.66 * Wd)},${f(-0.38 * Wd)} ${f(-0.74 * Wd)},${f(-0.72 * Wd)}`, tip: [-0.75 * Wd, -0.8 * Wd] };
+  const palm = `M${f(-0.4 * Wd)},${f(0.02 * Wd)} Q${f(-0.54 * Wd)},${f(-0.5 * Wd)} ${f(-0.52 * Wd)},${f(-0.98 * Wd)} L${f(-0.5 * Wd)},${f(-1.13 * Wd)} L${f(0.5 * Wd)},${f(-1.12 * Wd)} L${f(0.52 * Wd)},${f(-0.98 * Wd)} Q${f(0.55 * Wd)},${f(-0.48 * Wd)} ${f(0.4 * Wd)},${f(0.02 * Wd)} Q0,${f(0.1 * Wd)} ${f(-0.4 * Wd)},${f(0.02 * Wd)} Z`;
+  const strokes = [...L4.map((l) => [l.d, th]), [thumb.d, 0.28 * Wd]], lw = Math.max(2.4, Wd * 0.012);
+  const ink = strokes.map(([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w + lw * 2)}" stroke-linecap="round"/>`).join("") + `<path d="${palm}" fill="${INK}" stroke="${INK}" stroke-width="${f(lw * 2)}" stroke-linejoin="round"/>`;
+  const fill = (c) => strokes.map(([d, w]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f(w)}" stroke-linecap="round"/>`).join("") + `<path d="${palm}" fill="${c}"/>`;
+  // shading: the far side (+x) and the finger roots in the shadow tone; the lit side keeps the pale skin
+  let s = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(-0.6 * Wd)}" y1="0" x2="${f(0.6 * Wd)}" y2="${f(-0.3 * Wd)}"><stop offset="0" stop-color="${sh}" stop-opacity="0"/><stop offset="0.55" stop-color="${sh}" stop-opacity="0.15"/><stop offset="1" stop-color="${sh}" stop-opacity="0.75"/></linearGradient></defs>`;
+  s += ink + fill(sk) + `<g opacity="1">${fill(`url(#${id})`)}</g>`;
+  // the gaps between the lobes beyond the first third (short shadow lines), one soft palm crease
+  MH.lobes.slice(0, 3).forEach(([x, l, fan], i) => { const n = MH.lobes[i + 1], xm = ((x + n[0]) / 2) * Wd, yb = (MH.base - Math.min(l, n[1]) * 0.36) * Wd; s += L(`M${f(xm + (fan + n[2]) * Wd * 0.25)},${f(yb)} L${f(xm + (fan + n[2]) * Wd * 0.5)},${f(yb - 0.12 * Wd)}`, lw * 0.9, sh, `opacity="0.9"`); });
+  s += L(`M${f(-0.3 * Wd)},${f(-0.42 * Wd)} Q${f(0)},${f(-0.3 * Wd)} ${f(0.3 * Wd)},${f(-0.48 * Wd)}`, lw * 0.8, sh, `opacity="0.6"`);
+  // pressed on the glass: six flattened contact pads
+  const pads = [...L4.map((l) => l.tip), thumb.tip, [0, -0.2 * Wd]];
+  if (press > 0) pads.forEach(([x, y], i) => { s += E(x, y + (i === 5 ? 0 : th * 0.12), (i === 5 ? 0.2 : i === 4 ? 0.1 : 0.11) * Wd, (i === 5 ? 0.08 : 0.075) * Wd, C.yPad, `opacity="${op(0.9 * press)}"`); });
+  return { svg: s, pads, outline: [palm, ...strokes] };
 }
-// Mary's palm pressed flat on the glass from the inside: palm to camera, fingers together, a blanched contact patch,
-// a fog ring from the warmth of the hand. o { wrist {x, y}, root {x, y}, k (palm scale: 1 = 176 px palm), ang, press 0..1 }
+// the pressed hand in screen px: wrist {x,y}, ang (deg, fingers' direction, 0 = up), W palm width, root {x,y} where
+// the forearm comes from (off-frame), press 0..1, ring (fog ring px). Returns the svg + its pads in screen px.
 export function glassPalm(o = {}) {
-  const k = o.k ?? 1.3, wr = o.wrist, rt = o.root, press = o.press ?? 1;
-  let s = attachedArm({ root: rt, hand: wr, scale: k, sleeve: C.yDress, skin: o.skin ?? "#f0cfbd", pose: o.pose ?? "palm", look: "simple" });
-  const dx = wr.x - rt.x, dy = wr.y - rt.y, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, pc = { x: wr.x + ux * 95 * k, y: wr.y + uy * 95 * k };
-  const nx = -uy, ny = ux, cx = wr.x - ux * 40 * k, cy = wr.y - uy * 40 * k, lt = o.lt ?? [0.4, 1];
-  const halo = `<g filter="url(#bm-halo)" opacity="${op(0.5 * (o.halo ?? 1))}">${s}</g>`;
-  s = litOver(`<g filter="url(#bm-ol1)">${s}</g>`, pc.x + lt[0] * 260 * k, pc.y + lt[1] * 260 * k, pc.x - lt[0] * 200 * k, pc.y - lt[1] * 200 * k, "#ffb060", 0.5, 0.5);
-  s += E(pc.x, pc.y + 10 * k, 46 * k * press, 36 * k * press, "#fff6f0", `opacity="${op(0.22 * press)}" filter="url(#bm-b8)"`);
-  return { svg: halo + key("mary", s), palm: pc, top: { x: wr.x + ux * 290 * k, y: wr.y + uy * 290 * k } };
+  const Wd = o.W ?? 210 * (o.k ?? 1.3), wr = o.wrist, rt = o.root, press = o.press ?? 1;
+  const dx = wr.x - rt.x, dy = wr.y - rt.y, l = Math.hypot(dx, dy) || 1, armAng = Math.atan2(dx, -dy) / D2R, ang = o.ang ?? armAng;
+  const h = maryHandLocal(Wd, { press }), ca = Math.cos(ang * D2R), sa = Math.sin(ang * D2R), toS = ([x, y]) => ({ x: wr.x + x * ca - y * sa, y: wr.y + x * sa + y * ca });
+  const g = (inner) => `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)})">${inner}</g>`;
+  // the fog ring: uneven, densest at the pads, no glow (drawn under the hand)
+  const ring = o.ring ?? 40;
+  let fogS = `<g filter="url(#bm-b8)" opacity="${op(0.16 * press)}">` + g(h.outline.map((d, i) => typeof d === "string" ? `<path d="${d}" fill="none" stroke="#dde3ef" stroke-width="${f(ring * 2)}" stroke-linejoin="round"/>` : `<path d="${d[0]}" fill="none" stroke="#dde3ef" stroke-width="${f(d[1] + ring * (1.6 + 0.5 * hash(i * 3.1)))}" stroke-linecap="round"/>`).join("")) + "</g>";
+  fogS += `<g filter="url(#bm-b8)">` + g(h.pads.map(([x, y], i) => E(x + ring * 0.3 * (hash(i * 7) - 0.5), y + ring * 0.2, ring * (0.8 + 0.7 * hash(i + 2)), ring * (0.5 + 0.3 * hash(i * 5)), "#eef2f8", `opacity="${op(0.45 * press)}"`)).join("")) + "</g>";
+  // the forearm: dark sleeve with a lace cuff, from the root to the wrist (tapered), a sliver of bare wrist
+  const ux = dx / l, uy = dy / l, nx = -uy, ny = ux, cw = Wd * 0.36, rw = Wd * (o.taper ?? 0.52), cuff = { x: wr.x - ux * Wd * 0.14, y: wr.y - uy * Wd * 0.14 };
+  let arm = `<path d="M${f(wr.x + nx * Wd * 0.3)},${f(wr.y + ny * Wd * 0.3)} L${f(cuff.x + nx * Wd * 0.3)},${f(cuff.y + ny * Wd * 0.3)} L${f(cuff.x - nx * Wd * 0.3)},${f(cuff.y - ny * Wd * 0.3)} L${f(wr.x - nx * Wd * 0.3)},${f(wr.y - ny * Wd * 0.3)} Z" fill="${C.ySkinS}" stroke="${INK}" stroke-width="3"/>`;
+  arm += `<path d="M${f(cuff.x + nx * cw)},${f(cuff.y + ny * cw)} L${f(rt.x + nx * rw)},${f(rt.y + ny * rw)} L${f(rt.x - nx * rw)},${f(rt.y - ny * rw)} L${f(cuff.x - nx * cw)},${f(cuff.y - ny * cw)} Z" fill="${C.yDress}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  arm += L(`M${f(cuff.x + nx * cw * 0.95 - ux * 14)},${f(cuff.y + ny * cw * 0.95 - uy * 14)} L${f(cuff.x - nx * cw * 0.95 - ux * 14)},${f(cuff.y - ny * cw * 0.95 - uy * 14)}`, Wd * 0.09, C.yLace, `stroke-dasharray="${f(Wd * 0.05)} ${f(Wd * 0.025)}"`) + L(`M${f(cuff.x + nx * cw * 0.5 - ux * 60)},${f(cuff.y + ny * cw * 0.5 - uy * 60)} L${f(rt.x + nx * rw * 0.4)},${f(rt.y + ny * rw * 0.4)}`, Wd * 0.05, C.yDressHi, `opacity="0.5"`);
+  const svg = fogS + key("mary", arm + g(h.svg));
+  const pads = h.pads.map(toS), pc = toS([0, -0.55 * Wd]);
+  return { svg, pads, tips: pads.slice(0, 4), palm: pc, top: toS([0, -1.5 * Wd]) };
 }
+// kept for callers: the four fingertip pads of a glassPalm with the same arguments
+export const palmTips = (wr, rt, k, o = {}) => glassPalm({ wrist: wr, root: rt, k, ...o }).tips;
 
 // ================================================================ SET 1: THE BATHROOM (family bathroom, night, one candle)
 const TILE = { lit: "#9cc7c4", mid: "#6f9fa4", grout: "#4d7a80", paint: "#5f7fa6", paintS: "#425f86", wood: "#e7e1d6", counter: "#e9e5dd", cab: "#7d9cbc", cabS: "#5f7ea0" };
@@ -512,15 +554,15 @@ const tiles = (x0, y0, x1, y1, s, col = TILE.mid, gc = TILE.grout, seed = 1) => 
 // what the bathroom mirror shows behind the girl: the opposite wall (tiles, a door ajar to the dark hall, the striped towel)
 export function bathReflection(t = 0, o = {}) {
   const hz = o.hz ?? 720, sc = o.sc ?? 362, X = (m) => (o.cx ?? 560) + m * sc, Y = (m) => hz - (m - 1.25) * sc;
-  let s = R(0, -100, W, Y(2.4) + 100, "#2c3d5c") + R(0, Y(2.4), W, Y(1.2) - Y(2.4), TILE.paint) + R(0, -100, W, Y(1.2) + 100, "url(#bm-paper)") + R(0, -100, W, Y(2.4) + 100, "url(#bm-paper)") + R(0, Y(2.4) - 10, W, 14, "#3a4e70", `stroke="${INK}" stroke-width="2"`) + (o.pic === 0 ? "" : ((px, py, pw, ph) => R(px, py, pw, ph, "#8a6a4c", `stroke="${INK}" stroke-width="3"`) + R(px + 12, py + 12, pw - 24, ph - 24, "#3d5a86") + `<path d="M${px + 12},${py + ph - 12} L${px + 12},${py + ph * 0.6} Q${px + pw * 0.35},${py + ph * 0.4} ${px + pw * 0.55},${py + ph * 0.58} Q${px + pw * 0.75},${py + ph * 0.48} ${px + pw - 12},${py + ph * 0.62} L${px + pw - 12},${py + ph - 12} Z" fill="#2a4064"/><circle cx="${px + pw * 0.7}" cy="${py + ph * 0.3}" r="${ph * 0.1}" fill="#dfe6c8"/>`)(X(-0.38), Y(2.27), 0.5 * sc, 0.4 * sc)) + tiles(X(-2), Y(1.2), X(2), Y(0), 0.15 * sc, TILE.mid, TILE.grout, 4);
+  let s = R(0, -100, W, Y(2.4) + 100, "#2c3d5c") + R(0, Y(2.4), W, Y(1.2) - Y(2.4), TILE.paint) + R(0, -100, W, Y(1.2) + 100, "url(#bm-paper)") + R(0, -100, W, Y(2.4) + 100, "url(#bm-paper)") + R(0, Y(2.4) - 10, W, 14, "#3a4e70", `stroke="${INK}" stroke-width="2"`) + (o.pic === 0 ? "" : ((px, py, pw, ph) => R(px, py, pw, ph, "#8a6a4c", `stroke="${INK}" stroke-width="3"`) + R(px + 12, py + 12, pw - 24, ph - 24, "#3d5a86") + `<path d="M${px + 12},${py + ph - 12} L${px + 12},${py + ph * 0.6} Q${px + pw * 0.35},${py + ph * 0.4} ${px + pw * 0.55},${py + ph * 0.58} Q${px + pw * 0.75},${py + ph * 0.48} ${px + pw - 12},${py + ph * 0.62} L${px + pw - 12},${py + ph - 12} Z" fill="#2a4064"/><circle cx="${px + pw * 0.7}" cy="${py + ph * 0.3}" r="${ph * 0.1}" fill="#dfe6c8"/>`)(X(-0.38), Y(2.27), 0.5 * sc, 0.4 * sc)) + tiles(X(-2), Y(1.2), X(2), Y(0) + 420, 0.15 * sc, TILE.mid, TILE.grout, 4);
   // ceiling lamp (off), a reflected candle glow on the far wall
   // the door: frame, leaf swung into the hall, the dark gap (the only near-black)
   const d0 = X(o.doorX ?? 0.32), d1 = d0 + 0.8 * sc, gap = o.gap ?? 0.42;
-  s += R(d0 - 14, Y(2.04), d1 - d0 + 28, Y(0) - Y(2.04), TILE.wood, `stroke="${INK}" stroke-width="2.4"`);
-  s += R(d0, Y(2.0), d1 - d0, Y(0) - Y(2.0), o.hall ?? "#0f1630");
+  s += R(d0 - 14, Y(2.04), d1 - d0 + 28, Y(0) - Y(2.04) + 420, TILE.wood, `stroke="${INK}" stroke-width="2.4"`);
+  s += R(d0, Y(2.0), d1 - d0, Y(0) - Y(2.0) + 420, o.hall ?? "#0f1630");
   if (o.hallLight) s += o.hallLight(d0, d1, Y);
   const lx = d0 + (d1 - d0) * gap;   // leaf edge: the leaf hides the left part of the opening
-  s += `<path d="M${f(d0)},${f(Y(2.0))} L${f(lx)},${f(Y(2.0) - 22)} L${f(lx)},${f(Y(0) + 26)} L${f(d0)},${f(Y(0))} Z" fill="#c6c9cc" stroke="${INK}" stroke-width="2.4"/>` + R(lx - 26, (Y(1.0) + Y(1.05)) / 2, 14, 30, "#c9a65a", `stroke="${INK}" stroke-width="1.6"`);
+  s += `<path d="M${f(d0)},${f(Y(2.0))} L${f(lx)},${f(Y(2.0) - 22)} L${f(lx)},${f(Y(0) + 446)} L${f(d0)},${f(Y(0) + 420)} Z" fill="#c6c9cc" stroke="${INK}" stroke-width="2.4"/>` + R(lx - 26, (Y(1.0) + Y(1.05)) / 2, 14, 30, "#c9a65a", `stroke="${INK}" stroke-width="1.6"`);
   s += `<path d="M${f(d0 + 20)},${f(Y(1.9))} L${f(lx - 18)},${f(Y(1.9) - 16)} L${f(lx - 18)},${f(Y(1.15) - 6)} L${f(d0 + 20)},${f(Y(1.15))} Z" fill="none" stroke="#9ea3aa" stroke-width="3"/>`;
   // towel rail with a striped towel (coral + cream), folded over the bar
   const tx = X(o.towelX ?? -0.95), tw = 0.42 * sc, ty = Y(1.32);
@@ -533,7 +575,6 @@ export function bathReflection(t = 0, o = {}) {
   const sx = X(o.towelX ?? -0.95) - 10, sy = Y(1.78);
   s += R(sx, sy, 0.5 * sc, 10, TILE.wood, `stroke="${INK}" stroke-width="2"`);
   ["#f1e0c8", "#d9775e", "#9cc7c4"].forEach((c, i) => { s += `<path d="M${f(sx + 6 + i * 0.16 * sc)},${f(sy)} a${f(0.075 * sc)},${f(0.06 * sc)} 0 1 1 ${f(0.15 * sc)},0 Z" fill="${c}" stroke="${INK}" stroke-width="2"/>`; });
-  s += R(0, Y(0) - 10, W, 400, "#3a4a66");
   return s;
 }
 // the close mirror view (frame 0, the reflection shots, the earlier dare, the towel): the mirror fills the frame,
@@ -553,7 +594,7 @@ export function bathClose(t = 0, o = {}) {
   inner += glow(cx - 60, 1250, 820, "warm", 0.62 * ca) + shade(cx - 60, 1200, 1300, 0.55, C.night, 1);
   if (!lit) inner += tint(0.38, "#141c3c");
   let palm = null;
-  if (o.maryArm) { palm = glassPalm(o.maryArm); inner += fog(o.fogIn ?? [], o.trailsIn ?? []) + palm.svg; }
+  if (o.maryArm || o.maryPalm) { palm = o.maryPalm ?? glassPalm(o.maryArm); inner += fog(o.fogIn ?? [], o.trailsIn ?? []) + palm.svg; }
   let s = R(0, 0, W, H, "#4f6f92") + R(0, 0, W, 114, TILE.paint) + R(0, 96, W, 18, "#000", `opacity="0.15"`) + `<path d="M440,30 L640,30 L620,92 L460,92 Z" fill="#d7dfe8" stroke="${INK}" stroke-width="2.4"/>` + R(500, 92, 80, 10, "#b8c0cc", `stroke="${INK}" stroke-width="2"`);
   s += mirror({ x: mx, y: my, w: mw, h: mh, frame: 36, col: TILE.wood, content: inner, fog: o.fog, trails: o.trails, sheenX: 0.42, wallShadow: 0 });
   // towel thrown over the mirror (beat 15): drapes from the top, a hand shape pushing it out from behind
@@ -566,9 +607,12 @@ export function bathClose(t = 0, o = {}) {
   s += `<path d="M300,${cyB + 130} Q540,${cyB + 40} 780,${cyB + 130} Z" fill="#cfd3d6" stroke="${INK}" stroke-width="3"/>`;
   s += R(510, cyB - 6, 60, 46, "#c9d0da", `rx="10" stroke="${INK}" stroke-width="2.4"`) + `<path d="M520,${cyB + 8} Q520,${cyB - 40} 560,${cyB - 40} L620,${cyB - 40} L620,${cyB - 20} L566,${cyB - 20} Q546,${cyB - 20} 546,${cyB + 8} Z" fill="#d6dce6" stroke="${INK}" stroke-width="2.4"/>` + E(538, cyB - 4, 22, 8, "none", `stroke="#e2667a" stroke-width="7"`);
   s += brushCup(150, cyB + 98, 9) + paste(300, cyB + 104, 7) + pump(930, cyB + 96, 8) + (o.matches !== 0 ? matchbox(770, cyB + 108, 5) : "");
-  s += candle(cx, cy, ck, t, cand);
+  if (cand.fallen) s += E(cx + 30, cy + 4, 120, 18, "#f3ead6", `stroke="${INK}" stroke-width="2"`) + E(cx - 70, cy + 8, 40, 9, "#f3ead6", `stroke="${INK}" stroke-width="1.6"`) + `<g transform="translate(${cx - 10},${cy - 26}) rotate(-84)">${candle(0, 0, ck, t, { lit: 0 })}</g>` + E(cx + 40, cy + 38, 160, 10, "#000", `opacity="0.25"`);
+  else s += candle(cx, cy, ck, t, cand);
   // the candle's light on the counter + frame, falloff, cool fill
   s += glow(cx, cy - 120, 520, "warm", 0.5 * ca) + shade(cx, 1250, 1400, 0.5, C.night, 1);
+  // the counter falls off fast: 30 % darker beyond 250 px from the flame (the palm must be the brightest shape)
+  if (o.darkCounter) { const gi = uid("dc"); s += `<defs><radialGradient id="${gi}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy - 60}" r="700"><stop offset="0.3" stop-color="#0d1230" stop-opacity="0"/><stop offset="0.42" stop-color="#0d1230" stop-opacity="0.3"/><stop offset="1" stop-color="#0d1230" stop-opacity="0.34"/></radialGradient></defs>` + R(0, cyB - 4, W, H - cyB + 4, `url(#${gi})`); }
   if (!lit) s += tint(0.32, "#141c3c");
   if (o.phoneLight) s += o.phoneLight;
   return { svg: s, palm };
@@ -579,20 +623,23 @@ export function matchbox(x, y, k) {
 }
 // a towel over a mirror: hangs from the top, folds, its hem; push 0..1 = a hand shape pushing it out from behind
 export function towelOver(x, y, w, h, t = 0, o = {}) {
-  const p = o.push ?? 0, px = o.px ?? x + w * 0.52, py = o.py ?? y + h * 0.5, hem = y + h * 0.92;
-  let s = `<path d="M${f(x - 30)},${f(y)} L${f(x + w + 30)},${f(y)} L${f(x + w + 20)},${f(hem)} Q${f(x + w * 0.7)},${f(hem + 30)} ${f(x + w * 0.45)},${f(hem + 6)} Q${f(x + w * 0.2)},${f(hem + 34)} ${f(x - 24)},${f(hem + 10)} Z" fill="#e7d9b8" stroke="${INK}" stroke-width="3"/>`;
-  // terry stripes near the hem, bending over the bulge
-  for (const dy of [-110, -80]) s += L(`M${f(x - 24)},${f(hem + dy)} Q${f(px)},${f(hem + dy + 30 * p)} ${f(x + w + 20)},${f(hem + dy)}`, 14, "#6f9fa4", `opacity="0.9"`);
-  // folds: soft tapered wedges
-  [0.15, 0.37, 0.71, 0.88].forEach((u, i) => { const fx = x + w * u; s += `<path d="M${f(fx - 6)},${f(y + 20)} L${f(fx + 22)},${f(y + 20)} L${f(fx + 6 + jit(i, 20))},${f(hem - 10)} Z" fill="#b9a988" opacity="0.5"/>`; });
-  if (p > 0) {
-    // the bulge: a palm + four finger ridges pressing out, embossed (lit rim one side, shadow the other), no fingers showing
-    const k = 1 + 0.25 * p;
-    s += `<ellipse cx="${f(px + 18)}" cy="${f(py + 24)}" rx="${f(150 * k)}" ry="${f(190 * k)}" fill="#3a3248" opacity="${op(0.22 * p)}" filter="url(#bm-b16)"/>`;
-    s += `<path d="M${f(px - 95 * k)},${f(py + 140 * k)} Q${f(px - 120 * k)},${f(py - 40 * k)} ${f(px - 70 * k)},${f(py - 150 * k)} Q${f(px)},${f(py - 210 * k)} ${f(px + 80 * k)},${f(py - 150 * k)} Q${f(px + 125 * k)},${f(py - 30 * k)} ${f(px + 100 * k)},${f(py + 140 * k)} Z" fill="#f0e4c6" opacity="${op(p)}" stroke="${INK}" stroke-width="2.4" stroke-opacity="${op(p * 0.8)}"/>`;
-    for (let i = 0; i < 4; i++) { const fx = px + (-60 + i * 42) * k; s += L(`M${f(fx)},${f(py - 60 * k)} L${f(fx + 4)},${f(py - (170 - (i === 0 || i === 3 ? 25 : 0)) * k)}`, 10 * k, "#fff6e0", `opacity="${op(0.8 * p)}"`) + L(`M${f(fx + 16 * k)},${f(py - 60 * k)} L${f(fx + 20 * k)},${f(py - (165 - (i === 0 || i === 3 ? 25 : 0)) * k)}`, 7 * k, "#a8946c", `opacity="${op(0.7 * p)}"`); }
-    s += L(`M${f(px - 150 * k)},${f(y + 30)} Q${f(px - 110 * k)},${f(py - 40)} ${f(px - 96 * k)},${f(py + 140 * k)} M${f(px + 150 * k)},${f(y + 30)} Q${f(px + 120 * k)},${f(py)} ${f(px + 100 * k)},${f(py + 140 * k)}`, 8, "#a8946c", `opacity="${op(0.6 * p)}"`);
-  }
+  const p = o.push ?? 0, px = o.px ?? x + w * 0.5, py = o.py ?? y + h * 0.5, hem = y + h * 0.92, k = 1.0 * p, sd = o.litSide ?? 1;
+  const tips = [[-105, -205], [-38, -240], [30, -232], [96, -195]].map(([dx, dy]) => [px + dx * k, py + dy * k]), heel = [px, py + 210 * k], hang = [[x - 30, y], [x + w + 30, y]];
+  // the cloth outline: where the hand pushes, the hem edge pulls in toward the bulge
+  const pull = 46 * p;
+  let s = `<path d="M${f(x - 30)},${f(y)} L${f(x + w + 30)},${f(y)} L${f(x + w + 20 - pull * 0.4)},${f(hem)} Q${f(x + w * 0.7)},${f(hem + 30 - pull)} ${f(x + w * 0.45)},${f(hem + 6 - pull)} Q${f(x + w * 0.2)},${f(hem + 34 - pull)} ${f(x - 24 + pull * 0.4)},${f(hem + 10)} Z" fill="#e7d9b8" stroke="${INK}" stroke-width="3"/>`;
+  // terry stripes near the hem, bent 35 px round the bulge
+  for (const dy of [-110, -80]) s += L(`M${f(x - 20)},${f(hem + dy - pull * 0.5)} C${f(px - 260)},${f(hem + dy - pull * 0.5)} ${f(px - 140)},${f(hem + dy + 35 * p - pull * 0.5)} ${f(px)},${f(hem + dy + 35 * p - pull * 0.5)} S${f(px + 260)},${f(hem + dy - pull * 0.5)} ${f(x + w + 16)},${f(hem + dy - pull * 0.5)}`, 14, "#6f9fa4", `opacity="0.9"`);
+  if (p <= 0) { [0.15, 0.37, 0.71, 0.88].forEach((u, i) => { const fx = x + w * u; s += `<path d="M${f(fx - 6)},${f(y + 20)} L${f(fx + 22)},${f(y + 20)} L${f(fx + 6 + jit(i, 20))},${f(hem - 10)} Z" fill="#b9a988" opacity="0.5"/>`; }); return s; }
+  // taut folds: from the fingertips and the heel to the two hanging corners (tapered wedges)
+  const wedge = (a, b, wd, col, opa) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * wd, ny = dx / l * wd; return `<path d="M${f(a[0] + nx)},${f(a[1] + ny)} Q${f((a[0] + b[0]) / 2)},${f((a[1] + b[1]) / 2 + 10)} ${f(b[0])},${f(b[1])} Q${f((a[0] + b[0]) / 2)},${f((a[1] + b[1]) / 2 + 16)} ${f(a[0] - nx)},${f(a[1] - ny)} Z" fill="${col}" opacity="${op(opa * p)}"/>`; };
+  [[tips[0], hang[0]], [tips[1], hang[0]], [tips[2], hang[1]], [tips[3], hang[1]], [heel, [x - 30, hem]], [heel, [x + w + 20, hem]]].forEach(([a, b], i) => { s += wedge(a, b, 12 + 4 * (i % 2), "#a8946c", 0.55) + wedge([a[0] + 10 * sd, a[1] - 6], b, 4, "#fff6e0", 0.5); });
+  // the bulge: soft shadow on the far side, the palm mound, four fingertip domes and the heel, a lit rim on the door side
+  s += `<ellipse cx="${f(px - 30 * sd)}" cy="${f(py + 20)}" rx="${f(160 * k)}" ry="${f(250 * k)}" fill="#3a3248" opacity="${op(0.28 * p)}" filter="url(#bm-b16)"/>`;
+  const dome = (cx, cy, r) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="#efe2c2" stroke="${INK}" stroke-width="2.4" stroke-opacity="0.6"/>` + `<path d="M${f(cx + sd * r * 0.2)},${f(cy - r * 0.95)} A${f(r)},${f(r)} 0 0 ${sd > 0 ? 1 : 0} ${f(cx + sd * r * 0.95)},${f(cy + r * 0.25)}" fill="none" stroke="#fff4dc" stroke-width="${f(r * 0.22)}" opacity="0.9"/>` + `<path d="M${f(cx - sd * r * 0.3)},${f(cy + r * 0.9)} A${f(r)},${f(r)} 0 0 ${sd > 0 ? 1 : 0} ${f(cx - sd * r * 0.95)},${f(cy - r * 0.2)}" fill="none" stroke="#8a7656" stroke-width="${f(r * 0.25)}" opacity="0.6"/>`;
+  s += `<path d="M${f(px - 135 * k)},${f(py + 150 * k)} Q${f(px - 150 * k)},${f(py - 110 * k)} ${f(px - 105 * k)},${f(py - 180 * k)} L${f(px + 100 * k)},${f(py - 170 * k)} Q${f(px + 150 * k)},${f(py - 100 * k)} ${f(px + 130 * k)},${f(py + 150 * k)} Q${f(px)},${f(py + 260 * k)} ${f(px - 135 * k)},${f(py + 150 * k)} Z" fill="#efe2c2" stroke="${INK}" stroke-width="2.4" stroke-opacity="0.6"/>`;
+  tips.forEach(([cx, cy], i) => { s += dome(cx, cy, (i === 1 || i === 2 ? 40 : 36) * k); });
+  s += dome(heel[0], heel[1] - 30 * k, 70 * k) + L(`M${f(px + sd * 135 * k)},${f(py + 150 * k)} Q${f(px + sd * 155 * k)},${f(py - 60 * k)} ${f(px + sd * 110 * k)},${f(py - 175 * k)}`, 10 * k, "#fff4dc", `opacity="0.8"`);
   return s;
 }
 
@@ -601,13 +648,16 @@ export function towelOver(x, y, w, h, t = 0, o = {}) {
 // 160 px toward her cheek from 0.3 s (fingers drag clear streaks through its own fog), the fog ring grows, the
 // candle leans toward the glass; Mia breathes (her breath fogs the glass at her mouth) and blinks once, unaware.
 export function frame0(t = 0, o = {}) {
-  const u = ease(clamp((t - 0.3) / 1.6)), sl = u * 160, rt = { x: 1190, y: 1720 }, k = 1.2;
-  const wr = (v) => ({ x: 962 - v, y: 1080 + v * 0.18 }), w = wr(sl), t0 = palmTips(wr(0), rt, k), t1 = palmTips(w, rt, k);
-  const trails = sl > 4 ? t0.map((a, i) => ({ d: `M${f(a.x)},${f(a.y + 10)} L${f(t1[i].x + 8)},${f(t1[i].y + 10)}`, w: 30 * k })) : [];
-  const br = 0.5 + 0.5 * Math.sin(t * TAU / 3.4 + 3), ring = 1 + 0.25 * ease(clamp(t / 2.2));
-  const fogIn = [{ x: 870 - sl * 0.5, y: 880 + sl * 0.1, r: 300 * ring, a: 0.5 }, { x: 900, y: 760, r: 200, a: 0.3 }], fogs = [{ x: 430, y: 1075, r: 80 + 40 * br, a: 0.22 + 0.2 * br, sq: 0.6 }];
+  // Fable R1 #1: the hand turned 30 deg, fingers toward her cheek; the forearm reaches in from the right edge 17 deg
+  // above level; palm 432 px tall, 60 px from the right edge at t 0; slides 130 px to her cheek from 0.3 s
+  const u = ease(clamp((t - 0.3) / 1.6)), sl = u * 130, Wd = 270, ang = -30, rt = { x: 1330, y: 1180 + 430 * 0.315 };
+  const wr = (v) => ({ x: 905 - v, y: 1180 - v * 0.1 }), w = wr(sl), ring = 30 + 60 * ease(clamp(t / 1.8));
+  const P0 = glassPalm({ wrist: wr(0), root: rt, W: Wd, ang }), P1 = glassPalm({ wrist: w, root: rt, W: Wd, ang, press: 0.85 + 0.15 * u, ring });
+  const trails = sl > 4 ? P0.tips.map((a, i) => ({ d: `M${f(a.x)},${f(a.y)} L${f(P1.tips[i].x)},${f(P1.tips[i].y)}`, w: Wd * 0.2 })) : [];
+  const br = 0.5 + 0.5 * Math.sin(t * TAU / 3.4 + 3);
+  const fogIn = [{ x: P0.palm.x - 40, y: P0.palm.y - 30, r: 250, a: 0.3, sq: 0.9 }], fogs = [{ x: 410, y: 1085, r: 70 + 36 * br, a: 0.22 + 0.2 * br, sq: 0.6 }];
   const blink = Math.max(0, 1 - Math.abs(t - 1.45) / 0.09);
-  return bathClose(t, { mia: { x: 350, blink, look: [0.12 + 0.1 * u, 0.05], breath: br }, maryArm: { wrist: w, root: rt, k, press: 0.8 + 0.2 * u }, fog: fogs, fogIn, trailsIn: trails, candle: { lit: 1, lean: 0.25 + 0.35 * u }, door: {}, ...o });
+  return bathClose(t, { mia: { x: 350, blink, look: [0.12 + 0.1 * u, 0.05], breath: br, tilt: 7, mouth: "press", puff: 1, fear: 0.45, locks: 0, whites: ["#ece6e0", "#cfd3ea"], under: { col: "#f0b890", a: 0.35 }, lt: { dir: [0.5, 1], col: "#ffb860", a: 0.8, sh: 0.5 } }, maryPalm: P1, fog: fogs, fogIn, trailsIn: trails, candle: { lit: 1, lean: 0.25 + 0.35 * u }, door: {}, darkCounter: 1, ...o });
 }
 
 // ================================================================ SET 3: THE LIVING ROOM (sleepover)
@@ -615,11 +665,12 @@ export function frame0(t = 0, o = {}) {
 // drawer cabinet (left), the window with curtains over the sofa (centre), the clock; the TV on the right wall.
 // state "warm" (earlier: lamp + fairy lights + TV on) | "night" (lamp low, TV black glass, the window a black mirror)
 // | "covered" (blankets over the mirror and the TV, every light on). o.win = svg inside the window glass (screen px).
-export const LR = { cam: { y: 1.15, f: 780, cy: 640 }, back: 3.0, xl: -2.15, xr: 2.15, ceil: 2.5 };
+// Fable R1 #12: camera 1.3 m high, pitched down 20 deg; the room is 4 m deep so the bags (1.9 x 0.75 m) sit well in it
+export const LR = { cam: { y: 1.3, f: 860, cy: 1180, p: 20 * Math.PI / 180 }, back: 4.0, xl: -2.15, xr: 2.15, ceil: 2.5 };
 // a sleeping bag on the floor, foot end near (z0), head end far (z1). o.sit = z where a girl sits up in it: draw
 // back, then the girl (fig({ ...bag.seat, legs: "none" })), then front (the bag over her legs + the puffy opening rim)
 export function sleepingBag(c, x, z0, z1, col, colS, o = {}) {
-  const w = 0.42, P = c.P, zs = o.sit ?? null, hh = 0.17, lin = o.lining ?? "#efe4cf";
+  const w = 0.375, P = c.P, zs = o.sit ?? null, hh = 0.17, lin = o.lining ?? "#efe4cf";
   const outline = (za, zb, h0, h1) => { const A = P(x - w, 0.02, zb), B = P(x + w, 0.02, zb), Cc = P(x + w * 0.94, 0.02, za), D = P(x - w * 0.94, 0.02, za), T1 = P(x, h1, zb), T0 = P(x, h0, za); return `M${f(D.x)},${f(D.y)} Q${f(D.x - 10)},${f((D.y + A.y) / 2)} ${f(A.x)},${f(A.y)} Q${f(T1.x)},${f(T1.y - 4)} ${f(B.x)},${f(B.y)} Q${f(Cc.x + 10)},${f((Cc.y + B.y) / 2)} ${f(Cc.x)},${f(Cc.y)} Q${f(T0.x)},${f(T0.y + 40)} ${f(D.x)},${f(D.y)} Z`; };
   const quilt = (za, zb, h) => { let q = ""; for (let i = 1; i < 6; i++) { const z = lerp(zb, za, i / 6), l = P(x - w * 0.97, 0.03, z), r = P(x + w * 0.97, 0.03, z), m = P(x, h, z); q += L(`M${f(l.x)},${f(l.y)} Q${f(m.x)},${f(m.y - 6)} ${f(r.x)},${f(r.y)}`, 2.4, colS, `opacity="0.75"`); } const zA = P(x + w * 0.78, 0.07, zb), zB = P(x + w * 0.74, 0.07, za); return q + L(`M${f(zA.x)},${f(zA.y)} L${f(zB.x)},${f(zB.y)}`, 3, "#e8e0d0", `stroke-dasharray="5 4"`); };
   let back = contact(P(x, 0, (z0 + z1) / 2).x, P(x, 0, (z0 + z1) / 2).y, P(x + w, 0, (z0 + z1) / 2).x - P(x, 0, (z0 + z1) / 2).x + 30, 0.6, 0.3);
@@ -634,6 +685,9 @@ export function sleepingBag(c, x, z0, z1, col, colS, o = {}) {
   if (zs != null) {
     // the bag over her legs (near part), a lap mound, the puffy opening rim across her waist
     front += `<path d="${outline(z0, zs, hh, 0.22)}" fill="${col}" stroke="${INK}" stroke-width="2.6"/>` + quilt(z0, zs, 0.2);
+    { const fb = P(x, 0.2, z0 + 0.14), fk = P(x, 0.27, zs - 0.48), lr0 = P(x, 0.24, z0 + 0.3), lr1 = P(x, 0.27, zs - 0.15), sc = P(x + w, 0.2, z0 + 0.14).x - fb.x, sk = P(x + w, 0.27, zs - 0.48).x - fk.x;
+      front += E(fb.x, fb.y - sc * 0.05, sc * 0.5, sc * 0.16, mix(col, "#ffffff", 0.16)) + L(`M${f(fb.x - sc * 0.5)},${f(fb.y + sc * 0.04)} Q${f(fb.x)},${f(fb.y + sc * 0.2)} ${f(fb.x + sc * 0.5)},${f(fb.y + sc * 0.04)}`, 2.4, colS) + L(`M${f(lr0.x - sc * 0.12)},${f(lr0.y)} L${f(lr1.x - sk * 0.12)},${f(lr1.y)} M${f(lr0.x + sc * 0.12)},${f(lr0.y)} L${f(lr1.x + sk * 0.12)},${f(lr1.y)}`, Math.max(3, sk * 0.05), colS, `opacity="0.8"`) + L(`M${f(lr0.x)},${f(lr0.y)} L${f(lr1.x)},${f(lr1.y)}`, Math.max(4, sk * 0.1), mix(col, "#ffffff", 0.2), `opacity="0.8"`);
+      for (const sd of [-1, 1]) front += E(fk.x + sd * sk * 0.22, fk.y, sk * 0.17, sk * 0.08, mix(col, "#ffffff", 0.18)) + L(`M${f(fk.x + sd * sk * 0.22 - sk * 0.17)},${f(fk.y + sk * 0.03)} Q${f(fk.x + sd * sk * 0.22)},${f(fk.y + sk * 0.11)} ${f(fk.x + sd * sk * 0.22 + sk * 0.17)},${f(fk.y + sk * 0.03)}`, 2.2, colS, `opacity="0.8"`); }
     const r0 = P(x - w * 0.98, 0.16, zs), r1 = P(x + w * 0.98, 0.16, zs), rm = P(x, 0.3, zs);
     front += `<path d="M${f(r0.x)},${f(r0.y + 8)} Q${f(rm.x)},${f(rm.y - 10)} ${f(r1.x)},${f(r1.y + 8)} Q${f(r1.x + 10)},${f(r1.y + 34)} ${f(r1.x - 8)},${f(r1.y + 40)} Q${f(rm.x)},${f(rm.y + 34)} ${f(r0.x + 8)},${f(r0.y + 40)} Q${f(r0.x - 10)},${f(r0.y + 34)} ${f(r0.x)},${f(r0.y + 8)} Z" fill="${col}" stroke="${INK}" stroke-width="2.6"/>` + L(`M${f(r0.x + 12)},${f(r0.y + 14)} Q${f(rm.x)},${f(rm.y - 2)} ${f(r1.x - 12)},${f(r1.y + 14)}`, 6, lin);
   }
@@ -711,7 +765,6 @@ export function livingRoom(t = 0, o = {}) {
   const pl = P(1.22, 0, B - 0.3); back += plant(pl.x, pl.y, 5.4, "#4f8a5f");
   // light: the lamp pool, the fairy lights, cool fill elsewhere; covered = every light on (brighter, flatter warm)
   let light = glow(lt.x, lt.y + 40, 520, "warm", 0.6 * lampA) + glow(lt.x, lt.y, 90, "hot", 0.7 * lampA);
-  back += `<path d="M450,40 Q540,8 630,40 Z" fill="${cov ? "#fff6dc" : "#cfd3e0"}" stroke="${INK}" stroke-width="2.4"/>` + R(536, 0, 8, 26, "#9aa0b4");
   if (cov) light += tint(0.05, "#ffe6b0") + glow(540, 160, 1000, "warm", 0.3);
   light += shade(lt.x + 160, lt.y + 420, 1600, warm ? 0.42 : cov ? 0.25 : 0.68, C.night, 0.9);
   return { c, back, light, mir, win: { x: winX, y: winY, w: winW, h: winH }, lamp: lt };
@@ -767,10 +820,11 @@ export function quiltBed(x, y, w, k, t = 0, o = {}) {
   s += `<clipPath id="${id}"><path d="${qd}"/></clipPath><path d="${qd}" fill="#b8a3d0" stroke="${INK}" stroke-width="2.6"/><g clip-path="url(#${id})">`;
   // a sprig pattern in rows that bend over the body mound (shifted 30 px where they cross it)
   for (let r = 0; r < 6; r++) for (let i = 0; i < 16; i++) { const xx = x + i * w / 15 + (r % 2) * w / 30, mound = Math.exp(-(((xx - (hx + 90 * k)) / (60 * k)) ** 2)), yy = top + 10 * k + r * 12 * k - mound * 9 * k; s += `<circle cx="${f(xx)}" cy="${f(yy)}" r="${f(1.6 * k)}" fill="#f4efe6" opacity="0.8"/>`; }
-  [[hx + 60 * k, 0.2], [hx + 118 * k, -0.15], [hx + 160 * k, 0.1]].forEach(([fx, sk]) => { s += `<path d="M${f(fx - 6 * k)},${f(top + 6 * k)} L${f(fx + 6 * k)},${f(top + 6 * k)} L${f(fx + sk * 40 * k + 2 * k)},${f(y - 12 * k)} L${f(fx + sk * 40 * k - 8 * k)},${f(y - 12 * k)} Z" fill="#8f7aa8" opacity="0.45"/>`; });
+  [[hx + 60 * k, 0.2], [hx + 118 * k, -0.15], [hx + 160 * k, 0.1]].forEach(([fx, sk]) => { s += `<path d="M${f(fx - 1.5 * k)},${f(top + 10 * k)} Q${f(fx + sk * 20 * k + 3 * k)},${f((top + y) / 2)} ${f(fx + sk * 40 * k + 3 * k)},${f(y - 12 * k)} Q${f(fx + sk * 36 * k - 2 * k)},${f((top + y) / 2 + 6 * k)} ${f(fx - 1.5 * k)},${f(top + 10 * k)} Z" fill="#8f7aa8" opacity="0.5"/>`; });
+  s += L(`M${f(hx + 2 * k)},${f(hy + 10 * k)} Q${f(hx + 10 * k)},${f(hy + 3 * k)} ${f(hx + 22 * k)},${f(hy + 1 * k - br)}`, 3 * k, "#6f5a8a", `opacity="0.55"`);
   s += `<path d="${smooth([[hx + 14 * k, hy - 2 * k - br], [hx + 34 * k, hy - 6 * k - br], [hx + 70 * k, hy - 2 * k], [hx + 104 * k, hy - 12 * k], [hx + 130 * k, hy - 6 * k], [hx + 150 * k, hy - 8 * k]], false)}" fill="none" stroke="#e6dcf0" stroke-width="${f(3 * k)}" opacity="0.7"/></g>`;
   // her hand on top of the quilt near her face (simple, attached under the hem)
-  if (o.hand !== false) s += `<g filter="url(#bm-ol1.5)">${attachedArm({ root: { x: hx + 40 * k, y: hy + 16 * k }, hand: { x: hx + 18 * k, y: hy + 6 * k }, scale: 7.4 * k / 176, sleeve: C.oPj, skin: C.oSkin, pose: "grip", look: "simple" })}</g>`;
+  if (o.hand) s += `<g filter="url(#bm-ol1.5)">${attachedArm({ root: { x: hx + 40 * k, y: hy + 16 * k }, hand: { x: hx + 18 * k, y: hy + 6 * k }, scale: 7.4 * k / 176, sleeve: C.oPj, skin: C.oSkin, pose: "grip", look: "simple" })}</g>`;
   return { svg: s, head: { x: hx, y: hy }, shoulder: { x: hx + 26 * k, y: hy - 4 * k } };
 }
 export function momRoom(t = 0, o = {}) {
@@ -778,7 +832,9 @@ export function momRoom(t = 0, o = {}) {
   let fb = ""; for (let i = 0; i < 9; i++) fb += `M${f(-200 + i * 180)},1330 L${f(-900 + i * 340)},1920 `; s += L(fb, 2, "#463a4c", `opacity="0.8"`) + R(0, 1312, W, 22, "#e8e0d0", `stroke="${INK}" stroke-width="2"`);
   // window (left) with sheer curtains; the moon makes a stripe patch across the bed and floor
   s += R(60, 360, 300, 460, "#e8e0d0", `stroke="${INK}" stroke-width="2.4"`) + R(76, 376, 268, 428, "#22305e") + `<circle cx="270" cy="470" r="46" fill="#dfeaff"/>` + glow(270, 470, 160, "cool", 0.7) + L(`M210,376 L210,804 M76,590 L344,590`, 10, "#e8e0d0");
-  s += `<path d="M40,330 L130,330 Q120,600 150,850 L40,850 Z M380,330 L290,330 Q310,600 280,850 L380,850 Z" fill="#dfe6f2" opacity="0.55" stroke="${INK}" stroke-width="2"/>` + L(`M30,330 L390,330`, 6, "#b08a50");
+  s += `<path d="M40,330 L130,330 Q120,800 150,1312 L40,1312 Z M380,330 L290,330 Q310,800 280,1312 L380,1312 Z" fill="#dfe6f2" opacity="0.55" stroke="${INK}" stroke-width="2"/>` + L(`M30,330 L390,330`, 6, "#b08a50") + L(`M80,360 Q75,800 95,1300 M335,360 Q345,800 330,1300`, 8, "#c9d2e6", `opacity="0.5"`);
+  // her dressing gown on a hook by the wardrobe: a rounded shoulder, a hanging belt, the hem
+  s += `<circle cx="560" cy="520" r="10" fill="#c9a65a" stroke="${INK}" stroke-width="2"/><path d="M552,526 Q470,560 462,700 L450,1150 Q560,1185 676,1150 L650,700 Q646,560 568,526 Z" fill="#a8708a" stroke="${INK}" stroke-width="2.6"/><path d="M560,540 Q540,700 548,1160" fill="none" stroke="#7d4f66" stroke-width="5" opacity="0.8"/><path d="M470,760 L650,760" stroke="#e6c9d6" stroke-width="12" opacity="0.8"/><path d="M600,760 Q620,880 590,960 M612,760 Q640,870 628,940" fill="none" stroke="#e6c9d6" stroke-width="9"/>` + contact(560, 1312, 90, 0.4, 0.1);
   // the open bedroom door (right of the bed) is behind the camera: its hall light is a warm wedge on the floor + wall
   s += `<path d="M640,1920 L860,1330 L1000,1330 L1080,1600 L1080,1920 Z" fill="#ffcf8a" opacity="0.22"/>` + glow(900, 1500, 420, "warm", 0.35);
   // shelf headboard: a reading lamp (off), a book face down, a water glass, a small clock, a photo of Mia
@@ -802,15 +858,22 @@ export function momRoom(t = 0, o = {}) {
 }
 // what the wardrobe's mirror door shows: the bed from the other side, Mom SITTING UP in it (the real Mom sleeps)
 export function momMirrorView(bw, bh, t, o = {}) {
-  const m = o.mirrorMom ?? {}, sit = m.sit ?? 1, shh = m.shh ?? 0;
-  let s = R(0, 0, bw, bh, "#3f4c7e") + R(0, bh * 0.66, bw, bh * 0.34, "#584a5e") + R(-20, bh * 0.58, bw + 40, bh * 0.2, "#b8a3d0", `stroke="${INK}" stroke-width="2"`) + glow(bw * 0.3, bh * 0.3, 160, "cool", 0.4);
+  const m = o.mirrorMom ?? {}, sit = m.sit ?? 1, shh = m.shh ?? 0, k = m.k ?? bw / 104, fx = m.fx ?? bw * 0.52, base = m.base ?? bh * 0.66;
+  let s = R(0, 0, bw, bh, "#3f4c7e") + glow(bw * 0.25, bh * 0.25, bw * 0.6, "cool", 0.4);
+  // the headboard shelf behind her (mirrored: lamp right, book, the photo of Mia) and the dented empty pillow
+  const hy = base - 70 * k;
+  s += R(-10, hy, bw + 20, 3.6 * k, "#a0805e", `stroke="${INK}" stroke-width="2"`) + `<path d="M${f(bw - 40 * k)},${f(hy)} L${f(bw - 36 * k)},${f(hy - 12 * k)} L${f(bw - 24 * k)},${f(hy - 12 * k)} L${f(bw - 20 * k)},${f(hy)} Z" fill="#d9cdb6" stroke="${INK}" stroke-width="2"/>` + R(fx - 46 * k, hy - 10 * k, 11 * k, 10 * k, "#c9a65a", `stroke="${INK}" stroke-width="2"`) + R(fx - 44 * k, hy - 8 * k, 7 * k, 6 * k, "#f4ceb0");
+  s += pillow(fx - 2 * k, base - 46 * k, 60 * k, 22 * k, "#f4efe6", { dent: 5 * k });
   if (sit > 0) {
-    const k = bw / 104, fx = bw * 0.55, fy = bh * 0.58 + 76 * k - (1 - sit) * 60 * k;
-    const mouthY = fy + (-(166 - 14) + 7.6) * k * 1.0;
-    s += `<g filter="url(#bm-glass)">${fig({ who: "mom", x: fx, y: fy, k, turn: -0.12, legs: "none", fear: 0, open: 1.15, stare: 1, look: [-0.5, 0.1], mouth: "line", lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 }, wN: shh > 0 ? [lerp(-14, 0, shh), lerp(-82, -146, shh)] : undefined, hN: shh > 0.3 ? "point" : "open", eN: 1 }, t).svg}</g>`;
-    s += R(-20, bh * 0.6, bw + 40, bh * 0.4, "#b8a3d0", `stroke="${INK}" stroke-width="2"`) + `<path d="M-20,${f(bh * 0.6)} Q${f(bw * 0.5)},${f(bh * 0.56)} ${bw + 20},${f(bh * 0.6)}" fill="none" stroke="#e6dcf0" stroke-width="5" opacity="0.7"/>`;
+    const fy = base + 10 * k - (1 - sit) * 60 * k, wN = shh > 0 ? [lerp(-12, 2, shh), lerp(-96, -134, shh)] : [-6, -100];
+    s += `<g filter="url(#bm-glass)">${fig({ who: "mom", x: fx, y: fy, k, turn: -0.12, legs: "none", fear: 0, open: 1.05, whiteTop: 1, stare: 1, look: [-0.45, 0.05], mouth: "line", lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 }, wN, hN: shh > 0.3 ? "point" : "grip", eN: -1 }, t).svg}</g>`;
   }
-  return s;
+  // the quilt bunched at her waist: lumpy top edge, a knee mound on the right, dots, three fold wedges
+  const qy = base - 6 * k, id = uid("mq"), qd = `M-20,${f(qy + 6 * k)} Q${f(bw * 0.22)},${f(qy - 4 * k)} ${f(fx - 14 * k)},${f(qy + 2 * k)} Q${f(fx + 6 * k)},${f(qy - 6 * k)} ${f(fx + 22 * k)},${f(qy - 2 * k)} Q${f(fx + 40 * k)},${f(qy - 20 * k)} ${f(fx + 60 * k)},${f(qy - 8 * k)} Q${f(bw)},${f(qy + 2 * k)} ${bw + 20},${f(qy + 8 * k)} L${bw + 20},${bh + 10} L-20,${bh + 10} Z`;
+  s += `<clipPath id="${id}"><path d="${qd}"/></clipPath><path d="${qd}" fill="#b8a3d0" stroke="${INK}" stroke-width="2.6"/><g clip-path="url(#${id})">`;
+  for (let r = 0; r < 14; r++) for (let i = 0; i < 12; i++) { const xx = (i + (r % 2) * 0.5) * bw / 10, mound = Math.exp(-(((xx - (fx + 44 * k)) / (22 * k)) ** 2)), yy = qy - 6 * k + r * 9 * k - mound * 6 * k; s += `<circle cx="${f(xx)}" cy="${f(yy)}" r="${f(1.3 * k)}" fill="#f4efe6" opacity="0.8"/>`; }
+  [[fx - 30 * k, -0.2], [fx + 8 * k, 0.15], [fx + 34 * k, -0.1]].forEach(([wx, sk]) => { s += `<path d="M${f(wx - 2 * k)},${f(qy + 2 * k)} Q${f(wx + sk * 30 * k)},${f(qy + 24 * k)} ${f(wx + sk * 50 * k + 4 * k)},${f(qy + 46 * k)} Q${f(wx + sk * 40 * k - 3 * k)},${f(qy + 22 * k)} ${f(wx - 2 * k)},${f(qy + 2 * k)} Z" fill="#8f7aa8" opacity="0.55"/>`; });
+  return s + `</g>`;
 }
 
 // ================================================================ SET 2: THE UPSTAIRS HALL (night, a tall hall mirror)
@@ -819,25 +882,35 @@ export function momMirrorView(bw, bh, t, o = {}) {
 export function hall(t = 0, o = {}) {
   const fy = 1560;
   let s = R(0, 0, W, H, "#56689c") + R(0, 0, W, 120, "#3e4c7c") + R(0, fy, W, H - fy, "#5a3f3c") + R(0, fy - 24, W, 24, "#e8e0d0", `stroke="${INK}" stroke-width="2"`);
-  // wallpaper: a faint diamond trellis that fades with distance from the moon patch (never in rows of dots)
   let tr = ""; for (let i = -6; i < 14; i++) tr += `M${i * 120},120 L${i * 120 + 1440},${fy - 24} M${i * 120 + 1440},120 L${i * 120},${fy - 24} `; s += L(tr, 2, "#6677aa", `opacity="0.35"`);
-  // the moon patch on the wall (landing window off-frame left), the runner on the floor
-  s += `<path d="M0,420 L360,470 L380,1290 L0,1380 Z" fill="#b9cdf0" opacity="0.28"/>` + `<path d="M0,${fy + 40} L1080,${fy + 40} L1080,${fy + 240} L0,${fy + 240} Z" fill="#8c2f38"/>` + L(`M0,${fy + 60} L1080,${fy + 60} M0,${fy + 220} L1080,${fy + 220}`, 6, "#e3cfa0", `opacity="0.7"`);
-  // family photos (simple shapes: a beach, a baby, a dog), a light switch, a radiator
-  [[90, 560, 150, 110, "#9cc0dc", "#e3cf9a"], [110, 720, 110, 140, "#f2d6c6", "#c97a88"], [820, 520, 120, 150, "#9dc29a", "#8a6a4c"]].forEach(([x, y, w, h, a, b], i) => { s += R(x, y, w, h, "#c9a65a", `stroke="${INK}" stroke-width="2.4"`) + R(x + 8, y + 8, w - 16, h - 16, a) + (i === 0 ? R(x + 8, y + h * 0.6, w - 16, h * 0.4 - 8, b) : `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${Math.min(w, h) * 0.22}" fill="${b}"/>`); });
-  s += R(900, 940, 46, 72, "#efe7da", `rx="6" stroke="${INK}" stroke-width="2"`) + R(916, 958, 14, 30, "#d9d0c0", `stroke="${INK}" stroke-width="1.6"`);
-  s += R(780, 1240, 260, 220, "#d9dde6", `stroke="${INK}" stroke-width="2.4"`) + Array.from({ length: 9 }, (_, i) => R(796 + i * 26, 1256, 16, 188, "#c4c9d4", `stroke="${INK}" stroke-width="1.2"`)).join("") + contact(910, fy - 22, 140, 0.6, 0.1);
-  // the TALL MIRROR on the wall (a slim wooden frame)
-  const m = { x: 400, y: 330, w: 330, h: 1140 };
-  s += mirror({ ...m, frame: 26, col: "#a0805e", content: (o.refl ?? hallReflection(m, t, o)), sheenX: 0.35 });
-  s += contact(m.x + m.w / 2, fy - 20, 220, 0.5, 0.08);
+  s += `<path d="M0,420 L360,470 L380,1290 L0,1380 Z" fill="#b9cdf0" opacity="0.28"/>`;
+  // the runner: deep red with a cream border and a row of diamonds
+  s += `<path d="M0,${fy + 40} L1080,${fy + 40} L1080,${fy + 240} L0,${fy + 240} Z" fill="#8c2f38"/>` + L(`M0,${fy + 60} L1080,${fy + 60} M0,${fy + 220} L1080,${fy + 220}`, 6, "#e3cfa0", `opacity="0.7"`);
+  for (let i = 0; i < 10; i++) { const cx = 60 + i * 110, cy = fy + 140; s += `<path d="M${cx - 34},${cy} L${cx},${cy - 50} L${cx + 34},${cy} L${cx},${cy + 50} Z" fill="#c9a65a" opacity="0.75"/><path d="M${cx - 14},${cy} L${cx},${cy - 20} L${cx + 14},${cy} L${cx},${cy + 20} Z" fill="#5a1f28"/>`; }
+  // left: a peg rail with Mom's rounded winter coat and a scarf; two photos above
+  [[70, 300, 150, 110, "#9cc0dc", "#e3cf9a", 0], [240, 290, 100, 130, "#9dc29a", "#8a6a4c", 1]].forEach(([x, y, w, h, a, b, i]) => { s += R(x, y, w, h, "#c9a65a", `stroke="${INK}" stroke-width="2.4"`) + R(x + 8, y + 8, w - 16, h - 16, a) + (i === 0 ? R(x + 8, y + h * 0.6, w - 16, h * 0.4 - 8, b) : `<circle cx="${x + w / 2}" cy="${y + h / 2 + 6}" r="${Math.min(w, h) * 0.22}" fill="${b}"/>`); });
+  s += R(30, 520, 330, 26, "#a0805e", `stroke="${INK}" stroke-width="2.2"`) + [80, 190, 300].map((x) => `<circle cx="${x}" cy="560" r="10" fill="#c9a65a" stroke="${INK}" stroke-width="2"/>`).join("");
+  s += `<path d="M190,566 Q120,580 96,660 Q80,760 92,1000 Q96,1120 112,1160 Q190,1186 270,1160 Q288,1120 290,1000 Q300,760 284,660 Q262,580 190,566 Z" fill="#7a6a58" stroke="${INK}" stroke-width="2.6"/>` + L(`M190,600 L190,1160`, 3, "#5a4c3e") + [700, 820, 940, 1060].map((y) => `<circle cx="204" cy="${y}" r="7" fill="#d9c08a" stroke="${INK}" stroke-width="1.6"/>`).join("") + `<path d="M96,700 Q70,860 84,1040 L106,1040 Q100,860 120,700 Z M284,700 Q310,860 296,1040 L274,1040 Q280,860 262,700 Z" fill="#6a5c4c" stroke="${INK}" stroke-width="2"/>`;
+  s += `<path d="M300,566 Q330,700 318,860 L346,860 Q352,700 310,566 Z" fill="#c97a88" stroke="${INK}" stroke-width="2"/>` + contact(190, fy - 22, 120, 0.4, 0.1);
+  // right: the door to the bathroom stairs side (panelled, closed), its frame and brass knob; a light switch
+  s += R(790, 380, 290, fy - 24 - 380, TILE.wood, `stroke="${INK}" stroke-width="2.6"`) + R(812, 400, 270, fy - 24 - 400, "#c9c2b4", `stroke="${INK}" stroke-width="2.4"`) + R(844, 440, 200, 420, "none", `stroke="#a39c8e" stroke-width="5"`) + R(844, 920, 200, 520, "none", `stroke="#a39c8e" stroke-width="5"`) + `<circle cx="836" cy="980" r="14" fill="#c9a65a" stroke="${INK}" stroke-width="2"/>`;
+  s += R(756, 900, 22, 40, "#efe7da", `rx="4" stroke="${INK}" stroke-width="1.6"`);
+  // the TALL MIRROR, hung 0.25 m above the skirting: a slim frame, a bevel, two gloss bands
+  const m = { x: 410, y: 330, w: 320, h: 1016 };
+  s += mirror({ ...m, frame: 26, col: "#a0805e", content: (o.refl ?? hallReflection(m, t, o)), sheen: 0, tintA: 0.05 });
+  s += R(m.x + 5, m.y + 5, m.w - 10, m.h - 10, "none", `stroke="#c9d3e6" stroke-width="10" opacity="0.45"`) + `<g opacity="0.18"><path d="M${m.x + 150},${m.y} L${m.x + 190},${m.y} L${m.x + 10},${m.y + 420} L${m.x},${m.y + 420} L${m.x},${m.y + 350} Z" fill="#fff"/><path d="M${m.x + 236},${m.y} L${m.x + 250},${m.y} L${m.x},${m.y + 590} L${m.x},${m.y + 556} Z" fill="#fff"/></g>`;
+  s += contact(m.x + m.w / 2, m.y + m.h + 40, 140, 0.35, 0.08);
   return { svg: s, mirror: m, floorY: fy, light: glow(160, 860, 700, "cool", 0.35) + shade(300, 900, 1300, 0.45, C.night, 1.2) };
 }
 export function hallReflection(m, t, o = {}) {
-  // the opposite wall: the bedroom doorway (dark, where the camera stands), the same trellis, the runner
-  let s = R(m.x, m.y, m.w, m.h, "#4c5d92") + R(m.x, m.y + m.h * 0.88, m.w, m.h * 0.12, "#5a3f3c") + R(m.x, m.y + m.h * 0.9, m.w, m.h * 0.06, "#7a2a32");
-  s += R(m.x + m.w * 0.12, m.y + m.h * 0.18, m.w * 0.56, m.h * 0.72, "#e8e0d0", `stroke="${INK}" stroke-width="2"`) + R(m.x + m.w * 0.16, m.y + m.h * 0.21, m.w * 0.48, m.h * 0.69, "#1e2648");
-  s += `<path d="M${m.x + m.w},${m.y + m.h * 0.3} L${m.x + m.w * 0.72},${m.y + m.h * 0.34} L${m.x + m.w * 0.74},${m.y + m.h * 0.86} L${m.x + m.w},${m.y + m.h * 0.9} Z" fill="#b9cdf0" opacity="0.25"/>`;
+  // the opposite wall (flipped): its doorway (dark, where the camera stands), two pictures, the trellis; no floor
+  let s = R(m.x, m.y, m.w, m.h, "#4c5d92");
+  let tr = ""; for (let i = -4; i < 8; i++) tr += `M${m.x + i * 90},${m.y} L${m.x + i * 90 + 900},${m.y + m.h} M${m.x + i * 90 + 900},${m.y} L${m.x + i * 90},${m.y + m.h} `; s += L(tr, 2, "#6677aa", `opacity="0.3"`);
+  s += R(m.x + m.w * 0.3, m.y + m.h * 0.2, m.w * 0.6, m.h * 0.85, "#e8e0d0", `stroke="${INK}" stroke-width="2"`) + R(m.x + m.w * 0.34, m.y + m.h * 0.23, m.w * 0.52, m.h * 0.85, "#1e2648");
+  // two pictures, mirror-flipped: a sailboat leaning the "wrong" way, a small portrait
+  const px = m.x + 14, py = m.y + 120; s += R(px, py, 70, 90, "#c9a65a", `stroke="${INK}" stroke-width="2"`) + R(px + 6, py + 6, 58, 78, "#9cc0dc") + `<path d="M${px + 44},${py + 62} L${px + 44},${py + 18} L${px + 18},${py + 58} Z" fill="#f2ece0"/>` + R(px + 14, py + 62, 40, 8, "#8a6a4c");
+  s += R(m.x + m.w - 70, m.y + 60, 56, 56, "#c9a65a", `stroke="${INK}" stroke-width="2"`) + R(m.x + m.w - 64, m.y + 66, 44, 44, "#f2d6c6") + `<circle cx="${m.x + m.w - 42}" cy="${m.y + 86}" r="9" fill="#93653d"/>`;
+  s += `<path d="M${m.x},${m.y + m.h * 0.3} L${m.x + m.w * 0.28},${m.y + m.h * 0.34} L${m.x + m.w * 0.26},${m.y + m.h} L${m.x},${m.y + m.h} Z" fill="#b9cdf0" opacity="0.22"/>`;
   return s + (o.reflFig ?? "");
 }
 
@@ -848,21 +921,24 @@ export function bathDoor(t = 0, o = {}) {
   const dark = o.dark ?? 0, ca = 1 - dark;
   let s = R(0, 0, W, H, "#5f7fa6") + tiles(0, 900, W, 1920, 120, TILE.mid, TILE.grout, 9);
   // the door frame + leaf (ajar), the dark hall in the crack, Zoe's face in it, lit cold from below by her phone
-  const dx = 470, dw = 420, dy = 180, dh = 1500, gap = 120 + 40 * (o.crack ?? 0);
+  const dx = 400, dw = 560, dy = 180, dh = 1500, gap = 380 + 30 * (o.crack ?? 0);
   s += R(dx - 30, dy - 30, dw + 60, dh + 30, TILE.wood, `stroke="${INK}" stroke-width="2.6"`) + R(dx, dy, dw, dh, "#121a36");
   if (o.zoe !== 0) {
-    const zx = dx + gap * 0.55, zy = 820, zz = o.zoe ?? 1;
-    s += glow(zx + 20, zy + 120, 260, "phone", 0.75 * zz) + headAt("zoe", zx + 6, zy, 9.6, { th: 0.15 * 80, mouth: "grin", smile: 1, look: [-0.6, 0], lt: { dir: [0.1, 1], col: "#cfe4ff", a: 0.6, sh: 0.55 } }, t);
-    s += `<g filter="url(#bm-ol1.5)">${attachedArm({ root: { x: zx - 30, y: zy + 560 }, hand: { x: zx - 6, y: zy + 330 }, scale: 6.4 * 9.6 / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple" })}</g>` + phone(zx - 44, zy + 150, 80, 150, { glass: "#e6f1ff", rot: -6 }) + `<path d="M${f(zx - 38)},${f(zy + 268)} q34,-14 70,0 l0,26 q-36,10 -70,0 Z" fill="${C.zSkin}" stroke="${INK}" stroke-width="2.4"/>`;
+    const zk = 14.3, zx = dx + gap * 0.5, zy = 860, zz = o.zoe ?? 1, cg = uid("cg");
+    s += `<path d="M${f(zx - 260)},${f(zy + 640)} Q${f(zx - 240)},${f(zy + 300)} ${f(zx)},${f(zy + 290)} Q${f(zx + 240)},${f(zy + 300)} ${f(zx + 260)},${f(zy + 640)} Z" fill="${C.zPj}" stroke="${INK}" stroke-width="3"/>`;
+    s += headAt("zoe", zx, zy, zk, { th: 12, mouth: "grin", smile: 1, look: [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
+    s += `<defs><radialGradient id="${cg}"><stop offset="0" stop-color="#cfe6ff" stop-opacity="${op(0.55 * zz)}"/><stop offset="0.5" stop-color="#cfe6ff" stop-opacity="${op(0.25 * zz)}"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(zx)}" cy="${f(zy + 130)}" rx="250" ry="210" fill="url(#${cg})"/>`;
+    const ph = 0.6 * 24 * zk, pw2 = ph * 0.52, hx = zx + 40, hy = zy + 330 + ph * 0.55;
+    s += phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 60, y: zy + 700 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
   }
-  s += `<path d="M${dx + gap},${dy} L${dx + dw + 10},${dy - 40} L${dx + dw + 10},${dy + dh + 60} L${dx + gap},${dy + dh} Z" fill="#c6c9cc" stroke="${INK}" stroke-width="2.6"/>` + R(dx + gap + 30, 930, 22, 60, "#c9a65a", `rx="6" stroke="${INK}" stroke-width="2"`);
-  s += `<path d="M${dx + gap + 40},${dy + 60} L${dx + dw - 30},${dy + 30} L${dx + dw - 30},${dy + 700} L${dx + gap + 40},${dy + 700} Z" fill="none" stroke="#9ea3aa" stroke-width="5"/>`;
+  s += `<path d="M${dx + gap},${dy} L${dx + dw + 10},${dy - 40} L${dx + dw + 10},${dy + dh + 60} L${dx + gap},${dy + dh} Z" fill="#6f7aa8" stroke="${INK}" stroke-width="2.6"/>` + L(`M${dx + gap + 4},${dy + 10} L${dx + gap + 4},${dy + dh - 10}`, 8, "#cfe6ff", `opacity="0.75"`) + R(dx + gap + 30, 930, 22, 60, "#8f8a6a", `rx="6" stroke="${INK}" stroke-width="2"`);
+  s += `<path d="M${dx + gap + 40},${dy + 60} L${dx + dw - 30},${dy + 30} L${dx + dw - 30},${dy + 700} L${dx + gap + 40},${dy + 700} Z" fill="none" stroke="#5d6794" stroke-width="5"/>`;
   // the floor + bath mat, the towel ring by the door
   s += R(0, 1740, W, 180, "#4a6676") + `<path d="M520,1760 L980,1760 L1040,1900 L470,1900 Z" fill="#7aa6c9" stroke="${INK}" stroke-width="2.4"/>`;
   // the mirror sliver at the right edge (its frame + the glass), with the palm sliding away into the dark
   s += R(1000, 0, 80, 1500, "#2a3a52") + (o.sliver ?? "") + R(984, 0, 22, 1520, TILE.wood, `stroke="${INK}" stroke-width="2.4"`);
   // Mia from behind: big, left, the candle light on her shoulder and hair
-  s += fig({ who: "mia", x: 150, y: 3900, k: 21, view: "back", turn: 0.3, legs: "none", lt: { dir: [1, 0.6], col: "#ffb860", a: 0.6 * ca + 0.1 } }, t).svg;
+  s += fig({ who: "mia", x: 140, y: 1290 + 133 * 11.5, k: 11.5, view: "back", turn: 0.3, legs: "none", lt: { dir: [1, 0.6], col: "#ffb860", a: 0.6 * ca + 0.1 } }, t).svg;
   s += glow(1040, 1500, 600, "warm", 0.45 * ca) + shade(700, 900, 1300, 0.5 + 0.25 * dark, C.night, 1);
   if (dark) s += tint(0.25 * dark, "#121a36");
   return s;
@@ -873,60 +949,72 @@ export function bathDoor(t = 0, o = {}) {
 // lens the lit room behind the camera: Mia's small face, and Mary right behind her shoulder, leaning in.
 export function lensScene(l, t = 0, o = {}) {
   // drawn in Zoe's head units: lens centre (l.x, 0.8), radii l.rx, l.ry. Everything inside is clipped to the lens.
-  const id = uid("ln"), cx = l.x, cy = 0.8, near = o.near ?? 1, lw = 0.085;
-  let s = `<clipPath id="${id}"><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(l.rx)}" ry="${f(l.ry)}"/></clipPath><g clip-path="url(#${id})" opacity="0.9">`;
-  s += E(cx, cy, l.rx, l.ry, "#6c5a7a") + R(cx - 6, cy + 1.8, 12, 4, "#7a5a54") + glow(cx - l.rx * 0.55, cy - l.ry * 0.5, 2.4, "warm", 0.9) + E(cx - l.rx * 0.55, cy - l.ry * 0.45, 0.45, 0.35, "#f6d08a");
-  // Mia (small, lower left, facing Zoe = facing us), Mary leaning in over her right shoulder, pale and close
-  const mk = 0.105 * (0.85 + 0.15 * near), ak = 0.12 * (0.8 + 0.2 * near);
-  s += `<path d="M${f(cx - 2.9)},${f(cy + 4.8)} Q${f(cx - 2.7)},${f(cy + 2.4)} ${f(cx - 1.2)},${f(cy + 2.3)} Q${f(cx + 0.3)},${f(cy + 2.4)} ${f(cx + 0.5)},${f(cy + 4.8)} Z" fill="${C.mPj}" stroke="${INK}" stroke-width="${lw}"/>`;
-  s += headAt("mia", cx - 1.2, cy + 1.15, mk, { th: 0, fear: 0.8, open: 1.1, mouth: "o", lwAbs: lw, lt: { dir: [-1, -0.6], a: 0.4 } }, t);
-  s += `<path d="M${f(cx + 0.2)},${f(cy + 4.8)} Q${f(cx + 0.6)},${f(cy + 1.4)} ${f(cx + 2.4)},${f(cy + 1.2)} Q${f(cx + 3.8)},${f(cy + 1.6)} ${f(cx + 4.4)},${f(cy + 4.8)} Z" fill="${C.yDress}" stroke="${INK}" stroke-width="${lw}"/>`;
-  s += key("mary", headAt("mary", cx + 1.55 - 0.4 * near, cy - 0.35, ak, { th: -18, tilt: 0, rot: -14, tear: 1, wet: 1, open: 1, stare: 1, look: [-0.6, 0.2], lwAbs: lw, lt: { dir: [-1, -0.4], col: "#ffd9b0", a: 0.35 } }, t));
+  // Fable R1 #7: Mia in the lens has the terror face; Mary grows over her shoulder from 70 px to 220 px (near 0..1)
+  // and ends cut by the lens rim.
+  const id = uid("ln"), cx = l.x, cy = 0.8, near = o.near ?? 1, lw = 0.06, sx = l.rx / 4.5;
+  let s = `<clipPath id="${id}"><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(l.rx)}" ry="${f(l.ry)}"/></clipPath><g clip-path="url(#${id})">`;
+  s += E(cx, cy, l.rx, l.ry, "#4e4466") + R(cx - 6, cy + 2.6, 12, 4, "#5c4450") + glow(cx - l.rx * 0.6, cy - l.ry * 0.55, 2.2, "warm", 0.8) + E(cx - l.rx * 0.6, cy - l.ry * 0.5, 0.4, 0.3, "#f6d08a");
+  const mx = cx - 1.5 * sx, my = cy + 1.5, mk = 0.105, ak = lerp(0.105, 0.33, near), ax = cx + lerp(1.4, 2.2, near) * sx, ay = cy + lerp(-0.5, -0.1, near);
+  // Mary first (behind Mia's shoulder): dark dress shoulders, the head, two wet locks
+  s += `<path d="M${f(ax - 3.4 * ak / 0.2)},${f(cy + 5)} Q${f(ax - 2.6 * ak / 0.2)},${f(ay + 2.4 * ak / 0.2)} ${f(ax)},${f(ay + 2.2 * ak / 0.2)} Q${f(ax + 2.8 * ak / 0.2)},${f(ay + 2.4 * ak / 0.2)} ${f(ax + 3.6 * ak / 0.2)},${f(cy + 5)} Z" fill="${C.yDress}" stroke="${INK}" stroke-width="${lw}"/>`;
+  s += `<g filter="url(#bm-mary)">` + key("mary", headAt("mary", ax, ay, ak, { th: -16, tilt: 0, rot: -10, tear: 1, wet: 1, open: 1, stare: 1, look: [-0.6, 0.25], lwAbs: lw, neck: 13, collar: C.yDress, lt: { dir: [-1, -0.4], col: "#ffd9b0", a: 0.3 } }, t)) + `</g>`;
+  for (const sd of [-1, 1]) { const hx = ax + sd * 8.6 * ak * 0.86, hy = ay; s += `<path d="M${f(hx - sd * ak * 1.2)},${f(hy - 2 * ak)} C${f(hx + sd * ak * 1.5)},${f(hy + 8 * ak)} ${f(hx + sd * ak * 0.6)},${f(hy + 20 * ak)} ${f(hx + sd * ak * 2.4)},${f(hy + 30 * ak)} C${f(hx - sd * ak * 0.6)},${f(hy + 20 * ak)} ${f(hx - sd * ak * 1.4)},${f(hy + 8 * ak)} ${f(hx - sd * ak * 2.4)},${f(hy - 1 * ak)} Z" fill="${C.yHair}" stroke="${INK}" stroke-width="${lw}"/>`; }
+  // Mia (front, lower left), terrified, her eyes slid toward the pale face
+  s += `<path d="M${f(mx - 2.4)},${f(cy + 5)} Q${f(mx - 2.2)},${f(my + 1.5)} ${f(mx)},${f(my + 1.4)} Q${f(mx + 2.2)},${f(my + 1.5)} ${f(mx + 2.4)},${f(cy + 5)} Z" fill="${C.mPj}" stroke="${INK}" stroke-width="${lw}"/>`;
+  s += headAt("mia", mx, my, mk, { th: 8, fear: 1, open: 1.2, mouth: "terror", look: [0.8, -0.4], lwAbs: lw, neck: 13, collar: C.mPj, lt: { dir: [-1, -0.6], a: 0.4 } }, t);
   return s + `</g>`;
 }
 export function glassesHeld(t = 0, o = {}) {
-  let s = R(0, 0, W, H, "#5a4a72") + R(0, 0, W, 1500, "url(#bm-paper)") + glow(140, 300, 700, "warm", 0.5) + R(0, 1500, W, 420, "#3f8f86");
+  // Fable R1 #7: from Zoe's hairline to her chin, head turned 20 deg, the fear face; each lens about 360 px across
+  let s = R(0, 0, W, H, "#5a4a72") + R(0, 0, W, H, "url(#bm-paper)", `opacity="0.5"`) + glow(140, 300, 700, "warm", 0.5);
   { let fl = L(`M-20,120 Q300,330 620,170 Q820,80 1100,210`, 3, "#2b2233"); for (let i = 0; i < 15; i++) { const u = i / 14, x = lerp(-10, 1090, u), y = u < 0.58 ? 120 + Math.sin(u / 0.58 * Math.PI) * 150 - u * 60 : 170 + Math.sin((u - 0.58) / 0.42 * Math.PI) * -40 + (u - 0.58) * 90; fl += glow(x, y + 16, 46, "warm", 0.55) + `<ellipse cx="${f(x)}" cy="${f(y + 14)}" rx="7" ry="10" fill="${i % 3 ? "#ffd590" : "#ffb070"}" stroke="${INK}" stroke-width="2"/>`; } s += fl; }
-  // the room behind her, soft: the curtain edge (teal), the lamp glow; her sleeping bag at the bottom
-  s += `<path d="M880,0 L1080,0 L1080,1500 L940,1500 Q900,700 880,0 Z" fill="#2f6f73" stroke="${INK}" stroke-width="2.4"/>` + L(`M950,0 Q960,700 1000,1500`, 14, "#245a5e", `opacity="0.8"`);
-  const near = o.near ?? 1, k = 33, blink = o.blink ?? 0;
-  s += key("face", fig({ who: "zoe", x: 540, y: 1010 + 133 * k, k, turn: 0.04, legs: "none", fear: 0.9, open: 1.15, mouth: "o", look: [0, 0.05], blink, lt: { dir: [-0.8, -0.5], col: "#ffc070", a: 0.45, sh: 0.4 }, lensContent: (l) => lensScene(l, t, { near }) }, t).svg);
+  s += `<path d="M900,0 L1080,0 L1080,1920 L960,1920 Q920,900 900,0 Z" fill="#2f6f73" stroke="${INK}" stroke-width="2.4"/>` + L(`M970,0 Q980,900 1020,1920`, 14, "#245a5e", `opacity="0.8"`);
+  const near = o.near ?? 1, k = 40, blink = o.blink ?? 0;
+  s += key("face", headAt("zoe", 560, 1000, k, { th: 20, fear: 0.9, open: 1.15, mouth: "o", look: [0, 0.05], blink, neck: 13.5, collar: C.zPj, lt: { dir: [-0.8, -0.5], col: "#ffc070", a: 0.45, sh: 0.4 }, lensContent: (l) => lensScene(l, t, { near }) }, t));
   return { svg: s + shade(540, 980, 1300, 0.4, C.night, 1) };
 }
 // ================================================================ HERO: HELD MOMENT B (story beat 18): THE PHONE SCREEN
-// "In her black phone screen: her own face... and the pale woman right behind her head, leaning in." POV over the
-// phone: both hands on its sides (thumbs over the bezel), every light on, the sleeping bag and pillow around it.
+// Fable R1 #6: the black glass is dark (#14141f); her reflection in it is DIM (55 % value, 40 % less saturated), so it
+// reads as a reflection, never a selfie. Mary is opaque and the brightest shape, beside and above Mia's head, her
+// pale hand 40 px above Mia's shoulder. Mia: terror face, pupils up toward Mary.
 export function phoneScreenView(w, h, t = 0, o = {}) {
-  const lean = o.lean ?? 1, mk = 21, ak = 17;
-  let s = R(0, 0, w, h, "#3a3448") + glow(w * 0.75, h * 0.08, 380, "warm", 0.55);
+  let s = R(0, 0, w, h, "#14141f") + glow(w * 0.8, h * 0.06, 300, "warm", 0.25);
+  const mk = 19, mxh = w * 0.6, myh = h * 0.64;
   if (o.mary !== 0) {
-    // Mary behind Mia's left shoulder (screen right), leaning in, her hand nearly on Mia's shoulder
-    const mx = w * 0.56 - 40 * lean, my = h * 0.27 + 40 + 20 * (1 - lean);
-    s += `<g filter="url(#bm-mary)">${key("mary", fig({ who: "mary", x: mx, y: my + 152 * ak, k: ak, turn: -0.35, hturn: -0.1, tilt: -12 * lean, lean: -8, legs: "none", stare: 1, open: 1.05, tear: 1, look: [-0.55, 0.15], wN: [26, -112], hN: "open", eN: 1, lt: { dir: [-1, -0.5], col: "#ffd9b0", a: 0.35 } }, t).svg)}</g>`;
+    const ak = 18, ax = w * 0.3, ay = h * 0.355;
+    s += `<g filter="url(#bm-mary)">${key("mary", fig({ who: "mary", x: ax, y: ay + (168 - 13 * 0.86) * ak, k: ak, turn: 0.3, hturn: 0.05, tilt: 8, legs: "none", stare: 1, open: 1, tear: 1, look: [0.5, 0.35], lt: { dir: [1, -0.5], col: "#e8e4ff", a: 0.25 } }, t).svg)}</g>`;
   }
-  s += key("face", fig({ who: "mia", x: w * 0.36, y: h * 0.56 + 133 * mk, k: mk, turn: 0.12, legs: "none", fear: o.fear ?? 0.3, look: [0.05, 0.1], mouth: o.mouth ?? "line", blink: o.blink ?? 0, lt: { dir: [0.4, -1], col: "#ffc070", a: 0.5 } }, t).svg);
+  const hx = mxh - 215, hy = myh + 14 * mk - 85;
+  if (o.mary !== 0) s += key("mary", L(`M${f(hx - 40)},${f(hy - 420)} L${f(hx - 10)},${f(hy - 40)}`, 130, INK) + L(`M${f(hx - 40)},${f(hy - 420)} L${f(hx - 10)},${f(hy - 40)}`, 122, C.yDress));
+  s += `<g filter="url(#bm-dim)">` + key("face", headAt("mia", mxh, myh, mk, { th: -8, fear: 1, open: 1.2, mouth: "terror", look: [-0.55, -0.95], blink: o.blink ?? 0, neck: 14, collar: C.mPj, lt: { dir: [0.4, -1], col: "#ffc070", a: 0.45 } }, t)) + `</g>`;
+  if (o.mary !== 0) {
+    // her hand: pale, 150 px wide, fingers down, 40 px above Mia's shoulder; the dark sleeve comes from behind
+    const Wd = 150;
+    s += key("mary", `<g transform="translate(${f(hx)},${f(hy)}) rotate(172)">${maryHandLocal(Wd, { press: 0 }).svg}</g>`);
+  }
+  // one gloss band across the glass
+  s += `<path d="M${f(w * 0.62)},0 L${f(w * 0.62 + 60)},0 L${f(w * 0.08 + 60)},${f(h)} L${f(w * 0.08)},${f(h)} Z" fill="#ffffff" opacity="0.12"/>`;
   return s;
 }
 export function phoneHeld(t = 0, o = {}) {
-  let s = R(0, 0, W, H, "#c76f8a") + R(0, 0, W, 520, "#d8c6a8") + R(0, 0, W, 520, "url(#bm-paper)") + R(0, 0, W, 520, "url(#bm-paper)") + glow(540, 200, 900, "warm", 0.45);
-  for (let i = 1; i < 6; i++) s += L(`M0,${600 + i * 230} Q540,${560 + i * 230 + 40} 1080,${600 + i * 230}`, 3, "#9c4f6a", `opacity="0.8"`);
-  s += R(0, 520, W, H - 520, "url(#bm-stitch)") + pillow(540, 430, 980, 330, "#f2ece0") + `<g opacity="0.35"><path d="M70,290 Q540,240 1010,290 L1010,570 Q540,620 70,570 Z" fill="url(#bm-moonmia)" transform="translate(0,0)"/></g>`;
-  const px = 150, py = 230, pw = 780, ph = 1460, rot = -3;
-  // hands: fists behind the lower sides, thumbs over the bezel (in front)
-  const hk = 6.4 * 6.2 / 176 * 6.6;
-  s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.05 }, hand: { x: px + 10, y: py + ph - 40 }, scale: 1.15, sleeve: C.mPj, skin: C.mSkin, pose: "grip", look: "simple" })}${attachedArm({ root: { edge: "bottom", at: 0.98 }, hand: { x: px + pw + 10, y: py + ph - 20 }, scale: 1.15, sleeve: C.mPj, skin: C.mSkin, pose: "grip", look: "simple" })}</g>`;
+  let s = R(0, 0, W, H, "#c76f8a") + R(0, 0, W, 560, "#d8c6a8") + R(0, 0, W, 560, "url(#bm-paper)") + R(0, 0, W, 560, "url(#bm-paper)") + glow(540, 200, 900, "warm", 0.45);
+  for (let i = 1; i < 6; i++) s += L(`M0,${640 + i * 230} Q540,${600 + i * 230 + 40} 1080,${640 + i * 230}`, 3, "#9c4f6a", `opacity="0.8"`);
+  s += R(0, 560, W, H - 560, "url(#bm-stitch)") + pillow(540, 470, 980, 330, "#f2ece0") + `<g opacity="0.35"><path d="M70,330 Q540,280 1010,330 L1010,610 Q540,660 70,610 Z" fill="url(#bm-moonmia)"/></g>`;
+  const px = 150, py = 370, pw = 780, ph = 1400, rot = -2;
+  // hands: mitt fists behind the lower sides, the thumbs over the bezel (in front)
+  s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.05 }, hand: { x: px + 10, y: py + ph - 40 }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true })}${attachedArm({ root: { edge: "bottom", at: 0.98 }, hand: { x: px + pw + 10, y: py + ph - 20 }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true })}</g>`;
   s += contact(px + pw / 2 + 20, py + ph + 10, pw * 0.5, 0.6, 0.06);
-  s += phone(px, py, pw, ph, { rot, screen: `<g opacity="${op(o.refl ?? 0.72)}" transform="translate(${px + 34},${py + 34})">${phoneScreenView(pw - 68, ph - 68, t, o)}</g>`, case: "#3b4a6e", wake: o.wake ?? 0 });
-  const thumb = (x, y, a) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(a)})"><path d="M-30,60 Q-34,-10 -14,-60 Q4,-80 22,-58 Q30,0 30,60 Z" fill="${C.mSkin}" stroke="${INK}" stroke-width="5"/>${L(`M-12,-30 Q4,-20 18,-32`, 3, C.mSkinS, `opacity="0.6"`)}</g>`;
-  s += thumb(px + 36, py + ph - 330, 12) + thumb(px + pw - 30, py + ph - 310, -14);
+  s += phone(px, py, pw, ph, { rot, screen: `<g transform="translate(${px + 34},${py + 34})">${phoneScreenView(pw - 68, ph - 68, t, o)}</g>`, case: "#3b4a6e", wake: o.wake ?? 0 });
+  // thumbs: rounded, skin #e9b99a, wrapping 40 px over the bezel onto the glass
+  const thumb = (x, y, a) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(a)})"><path d="M-34,70 L-34,-40 Q-34,-84 0,-84 Q34,-84 34,-40 L34,70 Z" fill="#e9b99a" stroke="${INK}" stroke-width="5"/>${L(`M-18,-52 Q0,-64 18,-52`, 3, "#c98f74", `opacity="0.7"`)}</g>`;
+  s += thumb(px + 30, py + ph - 330, 10) + thumb(px + pw - 26, py + ph - 310, -10);
   return { svg: s + shade(540, 900, 1400, 0.28, C.night, 1) };
 }
 // the phone on the pillow (story beat 17): face up, black glass with the ceiling light in it, buzzing
 export function phonePillow(t = 0, o = {}) {
-  const bz = (o.buzz ?? 1) * (Math.sin(t * 90) * 3), px = 300 + bz, py = 560;
-  let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 }) + bunny(880, 1380, 9);
-  s += contact(px + 240, py + 870, 300, 0.7, 0.12) + phone(px, py, 480, 880, { rot: 8, screen: glow(px + 340, py + 180, 140, "warm", 0.3) + `<g opacity="0.5">${headAt("mia", px + 200, py + 520, 9, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 3 }, t)}</g>`, wake: o.wake ?? 0 });
-  if (o.buzz) for (const sd of [-1, 1]) s += L(`M${f(px + 240 + sd * 290)},${f(py + 380)} q${f(sd * 22)},50 0,100 M${f(px + 240 + sd * 320)},${f(py + 360)} q${f(sd * 30)},70 0,140`, 6, "#fff6dc", `opacity="0.7"`);
+  const bz = (o.buzz ?? 1) * (Math.sin(t * 90) * 4), px = 200 + bz, py = 760;
+  let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 }) + bunny(800, 1640, 33);
+  s += contact(px + 170, py + 620, 220, 0.7, 0.12) + phone(px, py, 340, 620, { rot: 8, screen: glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4 }, t)}</g>`, wake: o.wake ?? 0 });
   // Mia's hand reaching in from the bottom
   if (o.reach) s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.3 }, hand: { x: 300, y: 1700 - o.reach * 120 }, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "open", look: "simple" })}</g>`;
   return { svg: s + shade(540, 900, 1300, 0.3, C.night, 1) };
@@ -940,29 +1028,34 @@ export function reflTwo(t = 0, o = {}) {
   inner += shade(700, 1250, 1200, 0.5, C.night, 1);
   let s = R(0, 0, W, H, "#4f6f92") + mirror({ x: 520, y: 120, w: 650, h: 1420, frame: 34, col: TILE.wood, content: inner, sheenX: 0.4, wallShadow: 0 });
   s += R(0, 1580, W, 340, TILE.counter) + R(0, 1580, W, 12, "#c7c3bb") + candle(900, 1700, 9, t, { lean: o.lean ?? 0.2 });
-  s += fig({ who: "mia", x: 170, y: 900 + 133 * 17, k: 17, turn: 1, fear: 0.75, blink: o.blinkReal ?? 0, look: [1, 0], lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
+  // Fable R1 #3: the real girl from behind her shoulder in back-3/4 (hair and a cheek edge), never a profile
+  s += fig({ who: "mia", x: 200, y: 980 + 133 * 14, k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6, legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
   return { svg: s + glow(900, 1500, 700, "warm", 0.4) + shade(700, 1300, 1400, 0.45, C.night, 1) };
 }
 // beat 12: the black window is a mirror: the lit room in it, and a pale palm pressing from the reflected side
 export function windowPalm(t = 0, o = {}) {
   const wx = 130, wy = 280, ww = 820, wh = 1240, u = ease(clamp((t - 0.2) / 1.2));
-  let inner = R(wx, wy, ww, wh, "#1a2142") + glow(wx + 120, wy + 560, 260, "warm", 0.8) + E(wx + 120, wy + 520, 40, 30, "#f6d08a", `opacity="0.6"`);
-  inner += `<path d="M${wx},${wy + wh * 0.72} Q${wx + ww / 2},${wy + wh * 0.66} ${wx + ww},${wy + wh * 0.72} L${wx + ww},${wy + wh} L${wx},${wy + wh} Z" fill="#3a4064" opacity="0.85"/>`;
-  inner += `<g opacity="0.55">${fig({ who: "mia", x: wx + ww * 0.36, y: wy + wh * 0.8 + 76 * 3.4, k: 3.4, turn: 0.3, legs: "none" }, t).svg}${fig({ who: "zoe", x: wx + ww * 0.58, y: wy + wh * 0.8 + 76 * 3.4, k: 3.4, turn: -0.3, legs: "none" }, t).svg}</g>`;
-  const pl = glassPalm({ wrist: { x: 640, y: 1220 - 60 * u }, root: { x: 760, y: 1700 }, k: 1.15, press: u });
-  inner += fog([{ x: 610, y: 980 - 50 * u, r: 260 * (0.7 + 0.3 * u), a: 0.4 * u }]) + pl.svg;
+  let room = R(wx, wy, ww, wh, "#2a2f55") + R(wx, wy + wh * 0.62, ww, wh * 0.38, "#3a2f3a") + glow(wx + 150, wy + 430, 300, "warm", 0.9);
+  room += `<path d="M${wx + 120},${wy + 470} L${wx + 150},${wy + 380} L${wx + 210},${wy + 380} L${wx + 240},${wy + 470} Z" fill="#f6d08a" stroke="${INK}" stroke-width="2.4"/>` + L(`M${wx + 180},${wy + 470} L${wx + 180},${wy + wh * 0.66}`, 6, "#3a3a4a");
+  room += `<path d="M${wx + 40},${wy + wh * 0.7} Q${wx + ww / 2},${wy + wh * 0.6} ${wx + ww - 40},${wy + wh * 0.7} L${wx + ww - 40},${wy + wh * 0.86} L${wx + 40},${wy + wh * 0.86} Z" fill="#4f5f8a" stroke="${INK}" stroke-width="2.4"/>`;
+  room += fig({ who: "mia", x: wx + ww * 0.3, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: 0.25, legs: "none", fear: 0.2, lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg + fig({ who: "zoe", x: wx + ww * 0.68, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: -0.2, legs: "none", lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg;
+  room += R(wx, wy + wh * 0.84, ww, wh * 0.16, "#c76f8a", `opacity="0.8"`) + R(wx + ww * 0.5, wy + wh * 0.84, ww * 0.5, wh * 0.16, "#3f8f86", `opacity="0.8"`);
+  let inner = R(wx, wy, ww, wh, "#121733") + `<g opacity="0.34">${room}</g>`;
+  const pl = glassPalm({ wrist: { x: 600, y: 1260 - 40 * u }, root: { x: 760, y: 1640 }, W: 300, ang: -8, press: u, ring: 30 + 40 * u, taper: 0.2 });
+  inner += fog([{ x: 590, y: 1010, r: 300 * (0.7 + 0.3 * u), a: 0.3 * u }]) + `<g opacity="0.92">${pl.svg}</g>` + `<defs><linearGradient id="bm-wpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121733" stop-opacity="0"/><stop offset="1" stop-color="#121733" stop-opacity="0.85"/></linearGradient></defs>` + R(wx, 1380, ww, 140, "url(#bm-wpf)");
   let s = R(0, 0, W, H, "#4f5d8e") + mirror({ x: wx, y: wy, w: ww, h: wh, frame: 34, col: "#e8e0d0", content: inner, sheenX: 0.25, tintA: 0.02, wallShadow: 0 });
   s += L(`M${wx + ww / 2},${wy} L${wx + ww / 2},${wy + wh} M${wx},${wy + wh * 0.42} L${wx + ww},${wy + wh * 0.42}`, 22, "#e8e0d0") + L(`M${wx + ww / 2},${wy} L${wx + ww / 2},${wy + wh} M${wx},${wy + wh * 0.42} L${wx + ww},${wy + wh * 0.42}`, 2.4, INK, `opacity="0.4"`);
   s += `<path d="M0,120 L150,120 Q120,900 170,1680 L0,1680 Z M1080,120 L930,120 Q960,900 910,1680 L1080,1680 Z" fill="#2f6f73" stroke="${INK}" stroke-width="2.4"/>` + L(`M60,140 Q50,900 80,1660 M1020,140 Q1030,900 1000,1660`, 16, "#245a5e", `opacity="0.8"`) + L(`M0,110 L1080,110`, 9, "#b08a50");
   s += R(80, 1560, 920, 30, "#e8e0d0", `stroke="${INK}" stroke-width="2.4"`) + R(0, 1590, W, 330, "#4f5f8a") + glow(540, 1800, 600, "warm", 0.35);
   return { svg: s + shade(540, 1000, 1300, 0.35, C.night, 1) };
 }
+
 // beat 10: the blanket slides off the big mirror: Zoe's reflection faces us, Mia's reflection is turned the WRONG way,
 // staring at Zoe. The real girls from behind at the bottom.
 export function blanketSlip(t = 0, o = {}) {
   const m = { x: 120, y: 220, w: 840, h: 1180 }, sl = o.slide ?? 1;
   let inner = livingMirrorView(m, "night", t) + glow(m.x + 200, m.y + 400, 500, "warm", 0.5);
-  inner += `<g filter="url(#bm-glass)">${fig({ who: "zoe", x: 700, y: 1000 + 133 * 9.5, k: 9.5, turn: -0.1, legs: "none", smile: 0.7, mouth: "smile", lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}${fig({ who: "mia", x: 380, y: 1000 + 133 * 9.5, k: 9.5, turn: 1, legs: "none", stare: 1, look: [1, 0], mouth: "line", tear: o.tear ?? 1, lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}</g>`;
+  inner += `<g filter="url(#bm-glass)">${fig({ who: "zoe", x: 700, y: 1000 + 133 * 9.5, k: 9.5, turn: -0.1, legs: "none", smile: 0.7, mouth: "smile", lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}${fig({ who: "mia", x: 380, y: 1000 + 133 * 9.5, k: 9.5, turn: 0.67, legs: "none", stare: 1, look: [1, 0.05], mouth: "line", tear: o.tear ?? 1, lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}</g>`;
   let s = R(0, 0, W, H, "#5d6896") + mirror({ ...m, frame: 26, col: "#b08a50", content: inner, sheenX: 0.3 });
   s += blanketDrape(m.x - 20, m.y - 24 + sl * (m.h - 40), m.w + 40, 120 + (1 - sl) * m.h, "#8f4f6a", "#6f3a52", t, 0);
   s += R(0, 1480, W, 440, "#8a6a4c") + R(0, 1460, W, 26, "#a0805e", `stroke="${INK}" stroke-width="2"`);
