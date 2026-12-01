@@ -240,6 +240,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   the bar's middle, fingers curl over its front, the thumb crosses them, contact shadows at both sides; `barAt()`
   gives the frame point the prop must cross. Should lower Sol round-2 "hand not on its prop" items (closet: 11 of 26
   open). Proof: `node tools/svg2d/scenes/limbs-bench.mjs` row 4 (torch, rail, cloth hem): PASS.
+- svg2d opening check (1 Dec, from Legend El Coco; waits for Jonny's "add them"): Jonny's opening rule (30 Nov,
+  Strigoi: a new angle at most every 2.5 s) was met on paper in El Coco draft 1, but its five cuts were crops of ONE
+  roof composition, so the first 10 s still read as one image; the builder's report said "cuts every 2.5 s" and only
+  the director's sheet look caught it. `python3 tools/svg2d/openingcheck.py <mp4> [--speed 1.10]` finds the cuts in
+  the first 10 posted seconds and flags HOLD (a shot over 2.5 s) and SAME (a shot whose middle frame correlates >= 0.66
+  with an earlier opening shot's, 36x64 grey). Should catch a repeated opening image before Sol or Jonny sees it.
+  Proof: El Coco draft 1 FAIL (2 SAME shots, r 0.70 and 0.99), the El Coco final PASS (different angles, r <= 0.61).
 
 ## Rows
 
