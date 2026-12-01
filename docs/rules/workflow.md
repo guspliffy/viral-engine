@@ -373,7 +373,9 @@ or time with a name, country, date or backstory line (read of 1 Dec, project fil
 `analytics/2026-12-01-first-10s-hooks/README.md`). So before anything is built, run
 `node tools/svg2d/hookcheck.mjs lines.json --shots SHOTS.md` on the outline. Every PLACE, TIME, BACKSTORY or AWAY
 finding before 10 s posted moves after 10 s or plays over the threat in the hook's place (write that next to the shot);
-a NAME note is fine only over the threat in the same place. Judged on the next two videos at 24 h: kept if they keep
+a NAME note is fine only over the threat in the same place. Staying with the threat never means staying still
+(Jonny, 1 Dec: "the first 10 seconds shouldnt get too still just because of this"): a new framing at least every 2.5 s
+and real action in each (a character moves, the threat moves closer), as "Pace" in story.md asks. Judged on the next two videos at 24 h: kept if they keep
 at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 
 ## The Sol check: glitches and logic before the full render (Jonny, 18 Nov 2026, on trial)
