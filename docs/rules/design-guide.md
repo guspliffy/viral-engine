@@ -14,7 +14,8 @@ and the bar are, this paper says HOW to get there on the first try.
 45 fixes, with the before and after sheets), 829 Sol glitch items from 27 saved answers of 15 earlier videos (late
 Nov - 1 Dec), and Jonny's own notes on finished videos. The numbers come from those fix lists: round-1 fixes were
 confirmed by Fable on the v2 sheets, round-2 fixes by the director on the v3 stills (there was no third review), and
-the light values were measured on the stills that passed. Where a reviewer's first number turned out wrong, the
+the light values were measured on the stills that passed. First update, same day: the Axeman's Sol round 1 (29 items,
+16 of them about people looking real). Where a reviewer's first number turned out wrong, the
 corrected one is here. Numbers marked (*) are plain anatomy or a first guess, not yet tested on a sheet.
 
 **The trial.** Baseline without this paper: 13 and 15 Fable fixes in round 1, a second round both times; Sol round 1
@@ -186,9 +187,15 @@ Realistic within the style means: the simple shapes keep true human relations.
    the valves, mouthpiece ON the lips, flat hand OVER the mouth). A glove on a big man is 1.3 times a normal hand.
 6. **Seated.** Thighs foreshortened to 0.35-0.4 of their standing length, knees forward, a visible lap, hands lying
    apart on the thighs. Without thighs the figure stands in front of the chair and the seat corners become spikes at
-   the hips. A thing "across the lap" needs a camera 35-40 degrees round to the side so the lap shows.
-7. **Weight.** Standing people put weight on one leg; a listening person leans; a sleeping person sinks. Upright,
-   symmetrical, both arms the same = a doll.
+   the hips. A thing "across the lap" needs a camera 35-40 degrees round to the side so the lap shows. The CLOTH
+   shows the seat too: a nightshirt or skirt bulges over thighs and knees, the hips sink into the mattress or cushion
+   edge, both feet are planted with a contact shadow. A straight hanging panel with dangling feet has no lap (*).
+7. **Weight.** Standing people put weight on one leg, the knee of the other soft; a listening person leans; a sleeping
+   person sinks. Upright, symmetrical, locked knees, both arms the same = a doll or a standing puppet. **A pose held
+   longer than about 1 s needs a second key pose** (a weight-bearing step, a knee that bends, a shoulder that drops):
+   a still that passed review, held for 3.5 s with one boot in the air, was "a cutout hung in the doorway" (*).
+8. **Bodies that overlap.** Each arm joins its own shoulder and stays on its own torso's layer (a dancer crossing
+   another gave her two right arms). A foreground elbow or sleeve never covers another person's head (*).
 
 ## A5. A body in bed, cloth, and things under cloth
 
@@ -216,7 +223,9 @@ The repeat fault of both videos: a head on a pillow above a flat rug. Build a sl
     y 780 or lower. A foreground bed rail is sharp and takes 12 % of frame height at most.
 
 A sleeping GROUP is a heap, not a row: one leans back, one against a shoulder, a child curled with knees bent
-60 degrees and the head in a lap, one throw over all with 3 fold lines, breathing offset 0.4 s each.
+60 degrees and the head in a lap, one throw over all with 3 fold lines, breathing offset 0.4 s each. Their weight goes
+INTO the cushions: knees bent, shoes flat on the floor, every head resting on something, and no straight blanket edge
+cutting across a child (the fixed version was still "bolt upright" for Sol) (*).
 
 ## A6. Faces and hair
 
@@ -226,6 +235,7 @@ A sleeping GROUP is a heap, not a row: one leans back, one against a shoulder, a
   head. Faceted close-ups (hexagon nose, moustache as a black block, mouth as a slab) are a second style.
 - Expressions as numbers on a 450 px wide head: fear = inner brow ends up 12 px, white above the iris, mouth open
   50x35 px; holding breath = cheeks 6 % wider, lips a pressed line. Two people in one shot never share an expression.
+  A mouth shape changes with the line: an O that is switched on and held is a hole (*).
 - On an acting sheet, heads must differ at phone size: if six heads look alike at 360 px, push each further.
 - Hair: a braid starts BEHIND the ear and lies along the neck and over the shoulder (from the jaw it is a rope; across
   the forehead to a bobble it is a nightcap). Old hair: parted, pulled back, an ear visible, 5-6 lighter streaks (two
@@ -246,6 +256,8 @@ Read the narration line for the shot, then ask what the pose says with the sound
 | she covers her mouth | hand at the collar | fixing her collar | flat hand over the mouth |
 | the threat poses | one arm raised, fingers fanned | a friendly wave | only the poses the film uses |
 | a crowd reacts | a line-up facing camera | a police line-up | overlapping groups at different depths, 3/4 views |
+| the hall is packed | a few pairs, bare floor, one gesture repeated | a rehearsal | staggered couples filling the midground, each timed differently (*) |
+| nothing happens at the door | a still head-and-shoulders shadow on the runner | someone is standing there | light patterns only, closer on the shut bolt (*) |
 
 Rule: the character faces what the line is about; the prop the line names is in frame and in a hand or in the light;
 the acting sheet shows the film's own poses, not stock ones. Period: check hems, hats and trousers against the year
@@ -285,6 +297,8 @@ How to get there:
 - **Light lands.** A window, a transom or a door gap throws a patch on the floor or the wall, crisp, in the shape of
   the opening. A moon band under a door sits directly under the door's bottom rail. Shadows start AT the contact point
   (a 60x18 px contact shadow under each planted fingertip); a shadow 60-150 px away from its owner makes it hover.
+- **A cast shadow has its owner's outline** (the same slouch hat, not a tall straight one), and a shadow shaped like
+  a person means a person is there: never use one as mood in a beat where nobody is (*).
 - **The story's dark moment is not the brightest frame.** "Woke up in the dark" gets moon stripes across the face.
 - **One colour per object across shots:** the same door has the same green in every angle; on a blow only the crack's
   glow pulses, never the whole door. The opening's door and the held moment's door are the same door.
@@ -304,6 +318,7 @@ How to get there:
 - **Patterns do not line up.** Stars in a row down a tube are a caterpillar: scatter them, 2x bigger than feels
   right. Wallpaper dots that form rays: fade the pattern out beyond 2 m.
 - **No seams.** A gradient or a shading band never ends in a hard vertical line inside a form.
+- **A glint is smaller than the thing it sits on.** The metal keeps its outline (a chisel tip read as a white flash) (*).
 - **Raw edges** on broken wood: a 22 mm pale pine edge, splinters bent the way the force went, a few tan dust puffs
   that rise 40 px and fade within 0.4 s.
 - **Loving detail goes where the eye already is:** texture and small story props on the hero shots first (frame 0, the
@@ -317,6 +332,9 @@ How to get there:
   mask on the wall, the coats on pegs, the hanging foot, the gramophone). Check the list line by line.
 - At least 3 story props per set, and bare walls get what that home would have (a clock, pinned sheets, a shelf of
   ledgers, pegs with a coat that has a rounded shoulder line and a hat on the next peg: a bare T is a cross).
+- **Two homes never share a set-up:** different bedding, pillow, camera side and hand pose, or the second bedroom
+  reads as the first one again (*). An open box is seen from high enough to show what is in it (*). A sign of
+  mourning is the DARK thing in its frame (green leaves and white flowers out-shouted the black ribbon) (*).
 - **A props sheet, always:** every hero prop once at full-frame size (the title prop, the tool of the crime, the thing
   the last shot is about), plus the hand poses that use it. A prop only ever drawn at 150 px cannot be judged.
 - **Streets:** a ground pattern, a curb, a puddle holding the lamp's reflection, ironwork, a mist band, roofs with
@@ -369,6 +387,9 @@ braid, a toilet-like tub, a door colour jump, a stepped haft ...).
 - **When a design fix does not fix the read, the staging is wrong.** The hand design passed in round 2; the shots still
   hid it. Go back to A2 and A3 before touching the design again.
 - Re-run the phone sheet and the measuring pass for every changed shot. A fix is confirmed on its still, not claimed.
+- **"Checked by the director" is the same pass, plus a 12 fps strip of every pose held over 1 s.** On the Axeman
+  there was no third review, and 7 of Sol's 29 round-1 items repeated 6 of Fable's 8 round-2 fixes (the cornet, the
+  sleeping family, the gun on the lap, the newspaper, the jamb hand and clock, the box coat, the pillow hand).
 
 ## A14. The "read as" log
 
@@ -395,6 +416,10 @@ Each row is a real misread. Before handing over, look for these on your own shee
 | a mat on the floor | a moon patch | patch at the very bottom edge | A8 |
 | a jointed puppet | a cat | outlined joints, square socks | A2 |
 | a short adult | a child | adult rig, head 1/6.4 | A4 |
+| a cutout hung in the doorway, a standing puppet | the escaping Axeman, the cornet player | one pose held for seconds, locked knees | A4.7 |
+| two right arms, headless children | dancers, kids behind an elbow | limbs on the wrong layer | A4.8 |
+| someone at the door | a still shadow on the runner | a person-shaped shadow as mood | A8 |
+| a white flash | a chisel tip | glint bigger than the outline | A9 |
 
 # Part B. Glitches to design out before Sol
 
@@ -480,6 +505,8 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 | Video | Designer had this paper | Fable round 1 | Second Fable round | Sol round 1 | NEW kinds added |
 |---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
-| The Axeman (1 Dec) | no | 15 | yes, 8 | ? | source of v1 |
+| The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
 
-**Lines that came back** (section, videos): none yet.
+**Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
+newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
+not have this paper yet).
