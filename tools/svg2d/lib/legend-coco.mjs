@@ -75,7 +75,7 @@ export function resetIds() { UID = 0; }
 
 export const C = {
   sky0: "#1c2f6e", sky1: "#35589f", sky2: "#6f96d0", sky3: "#a9c1e2", moon: "#f6f1d4", moonCol: "#a9c4f4", star: "#fff6e0",
-  cloak0: "#161c42", cloak1: "#1f2858", cloak2: "#28336a", cloak3: "#36447e", rim: "#b4ceff", hoodIn: "#101634",
+  cloak0: "#161c42", cloak1: "#1f2858", cloak2: "#28336a", cloak3: "#36447e", rim: "#b4ceff", hoodIn: "#1b2556",
   bone: "#aab7d0", boneS: "#66769f", eye: "#f6f2c4",
   tile: "#b05c40", tileN: "#75597a", white: "#eef0ea", whiteN: "#b4c4e6", whiteS: "#7f93c6", warm: "#ffb85a", warmHi: "#ffe6a8", flame: "#fff1b8",
   wood: "#7a5234", woodS: "#4d3220", woodL: "#a2744c", iron: "#2c2f44", brass: "#d6a94a",
@@ -183,7 +183,9 @@ function hoodSvg(st, t, hang) {
   const turn = clamp(st.turn ?? 0), sway = st.sway ?? 1, fl = Math.sin(t * 1.3) * 1.6 * sway, rv = clamp(st.reveal ?? 0.25), g = clamp(st.glint ?? 1), talk = clamp(st.talk || 0), sn = clamp(st.sniff || 0) * (0.5 + 0.5 * Math.sin(t * 9));
   const out = lerpPts([[-11, 15], [-17, 3], [-15, -11], [-12 - fl, -25], [1, -19], [11, -13], [15, 0], [10, 14], [0, 18]], [[-13, 15], [-17.5, 2], [-14, -12], [-5 - fl, -26], [5, -19], [14, -12], [17.5, 2], [13, 15], [0, 19]], turn);
   const o = V(lerp(7.4, 0, turn), lerp(1.5, 2.6, turn)), rx = lerp(6.6, 11, turn), ry = lerp(12, 13.6, turn);
-  let s = `<path d="${blob(out)}" fill="${C.cloak1}" stroke="${INK}" stroke-width="0.5"/>`;
+  // a moon rim along the moon side of the hood (blue separation from the dark cloak behind it), then the hood itself
+  let s = `<path d="${blob(out)}" fill="${C.rim}" stroke="${C.rim}" stroke-width="1.1" opacity="0.5" transform="translate(${n(-0.9)},${n(-0.6)})"/>`;
+  s += `<path d="${blob(out)}" fill="${C.cloak1}" stroke="${INK}" stroke-width="0.5" transform="translate(0.35,0.3)"/>`;
   s += `<path d="${blob(out.map((q) => V(q.x * 0.97 - 0.9, q.y * 0.97 + 0.7)))}" fill="${C.cloak2}"/>`;
   s += stroke(`M${pt(out[3])} Q${n(-4)},-10 ${n(o.x - rx * 0.6)},${n(o.y - ry * 0.9)} M${pt(out[3])} Q-12,-6 -11,8 M${pt(lp(out[3], out[4], 0.5))} Q${n(o.x + 2)},-17 ${n(o.x + rx * 0.5)},${n(o.y - ry * 0.95)}`, C.cloak0, 0.6, `opacity="0.8"`);
   s += stroke(`M${pt(out[2])} Q-9,-4 -9,10`, C.cloak3, 0.35, `stroke-dasharray="1 0.9" opacity="0.8"`);                                         // a mended seam
