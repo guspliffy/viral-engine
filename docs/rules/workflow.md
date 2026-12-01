@@ -144,6 +144,11 @@ Jonny's MrBeast playbook already says to reuse sets (approved 8 Nov). So, before
 - **Look for the prop before briefing one**: `grep -l "<kind>" engine/page/props-*.js` (a gift box, a crate, a table).
   A different size is a number in the generator; only a prop the library hasn't got is a builder task.
 - A new room or a new prop is for a place or a panel the library can't give. PANELS.md names which, and why.
+- **Reuse, but never instead of a needed design** (Jonny, 1 Dec 2026: "we can reuse yes but new designs should also be
+  created if needed"). Rooms, props and side characters from the series' earlier clip libs (`tools/svg2d/lib/<series>-*.mjs`)
+  are reused where they fit the story, which saves a design and review pass. When the video needs something the
+  library hasn't got, or a reused piece would weaken the story or the look, it gets a new design (Fable 5.2, the model
+  split above). Reuse is never a reason to skip a needed design; PANELS.md names what is reused and what is new.
 
 ## Briefs and the work loop with builders
 
@@ -365,6 +370,15 @@ has passed it. The order:
    every visible glitch (pops, flicker, a hand or body through a prop, a prop in the air, a face lost) and every logic
    issue (an effect before its cause, a prop that jumps place, a reaction to something not shown), each with its time,
    and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
+   **One go for both rounds** (Jonny, 1 Dec 2026, ON TRIAL): the PC's safety check refuses `codex exec` unless the
+   producer's own fresh ask is in the thread, and on 30 Nov - 1 Dec three videos sat for hours overnight waiting for a
+   go per round. So each video's thread asks ONCE, early (in the message with the rough draft for the story check),
+   for one go that names both rounds of that video, e.g. "go sol r1 + r2 for El Coco". That message is passed as the
+   `message_id` of the Remote Control session for round 1 AND round 2, with instructions saying it is his ask and to
+   report a refusal, never work around it. The same ask gives the copy-paste fallback: the exact command and folder
+   (`cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`, then
+   `Get-Content prompt.md -Raw | codex exec ...` with the line above) so he can start a round himself. Never try to get around the safety check. Judged on the next four videos: kept if no video waits
+   on a missing go between round 1 and round 2.
 4. **Fix every item it lists**, then draft and re-cut the strips of the named shots (svg2d: `node tools/svg2d/strips.mjs
    <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed; per item, the
    burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir>`, on test) shows the
@@ -381,16 +395,28 @@ has passed it. The order:
    (target 15), taken out if it does not move.
 5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
    it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
-   should be enough for future videos. i feel the 3rd round is often too much and fixes glitches or bugs i dont even
-   recognize. a 3rd round can be suggested and i need to approve then manually"). A third round is never run on its
-   own: when round 2 still lists items worth another look, suggest round 3 to Jonny with the reason and those items,
-   and run it only after his own OK.
+   should be enough"). **Stop at good enough at phone size** (Jonny, 1 Dec 2026, ON TRIAL): third fix rounds brought
+   little, so there is no third round and no extra fix pass after round 2. Fix what round 2 lists that shows at phone
+   size, then render and deliver with an honest LEFT list in the gate report and DELIVERY.md (each open item, its time,
+   one line); Jonny decides whether any of it matters. Judged on the next four videos: kept if he asks for a fix on
+   fewer than one in four of them.
 6. **PASS or round 2's items fixed -> one full render** (step 7 of the order of work), then delivery. DELIVERY.md names Sol's rounds and
    items found and fixed; the ledger row counts Sol rounds in its check-fix rounds.
 
 A producer without a ChatGPT plan (a fork) skips steps 3-5, and the delivery says so. **On trial** from 18 Nov 2026:
 the six videos in production that day are the trial. It stays if no glitch Sol saw reaches Jonny and the full renders
 stay at one per video; Jonny decides after those six.
+
+## Several videos overnight (Jonny, 1 Dec 2026)
+
+Jonny wants to come back in the morning to four finished videos or drafts, and asked whether two render slots at a
+time would help. Measured on 30 Nov - 1 Dec: no. Each video thread renders in its own cloud machine (svg2d: headless
+Chromium + ffmpeg, 4 cores each; full renders ~20 min, ~60-70 min for a 106 s video), so four renders never wait on
+each other. The producer's PC only runs Sol checks and Codex covers, which run on OpenAI's servers and barely load it
+(Sol sessions run in parallel, 28 Nov). What made videos sit overnight was the go per Sol round, fixed by "One go for
+both rounds" above. So: no render slots and no cap; four videos run side by side. Two limits stay: inside ONE thread,
+one heavy job at a time (VoxCPM voices and soundgen together crawled on 4 cores); and a heavy local job on the PC
+(an engine render or voice read there) runs one at a time. Tokens are the same in parallel as in a row.
 
 ## Keeping rules in the repo (15 Nov 2026)
 

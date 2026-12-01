@@ -255,6 +255,12 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   round 1 toward 15 items. Proof: Yuki-onna final CUT_POP 3 on 39 cuts incl. the known double at 53.73 s; El Coco 3,
   Strigoi 7; selftest PASS.
 
+- svg2d render guard (1 Dec, from SomeOnesCrime Phantom Barber; waits for Jonny's "add them"): the builder's first full
+  render ran while the designer was still editing the design module, each shard loaded a different version, and a second
+  full render plus a check round were lost. `bash tools/svg2d/modguard.sh snap|check` hashes the design module, limbs
+  and board before the shards and fails the make script (exit 5) if any changed by the end; wired into wl-make.sh, the
+  make script new boards copy. Should lower `renders` (lost full renders) to 0 from this cause. Proof: snap, edit a file,
+  check -> exit 5 with the changed file; unchanged -> pass.
 ## Rows
 
 | date | video | s | new | lookups | layouts | fix rounds | unseen | renders | waits | steps | min | machine | director | $ | score | notes | test |
