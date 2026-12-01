@@ -13844,24 +13844,26 @@
    "id": "cl-room",
    "kind": "sfx",
    "files": [
-    "cl-room/cl-room-01.wav"
+    "cl-room/cl-room-01.wav",
+    "cl-room/cl-room-02.wav"
    ],
    "gain": 0.3,
    "tags": [
     "room",
     "tone"
    ],
-   "durationSec": 5.938,
+   "durationSec": 6.454,
    "prompt": [
-    "quiet empty house room tone at night, a very faint low hum, almost silence, realistic, no music",
+    "quiet empty house room tone at night, almost silence, realistic, no music",
     "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
    ],
    "seed": [
+    10011,
     10011
    ],
    "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
    "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
-   "loudnessLUFS": -13.8,
+   "loudnessLUFS": -20.0,
    "replaces": null,
    "takes": [
     {
@@ -13874,6 +13876,17 @@
      "clap": -0.216,
      "snrDb": 41.2,
      "loudnessLUFS": -13.8
+    },
+    {
+     "file": "cl-room/cl-room-02.wav",
+     "take": "p0-s10011",
+     "prompt": "quiet empty house room tone at night, almost silence, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.583,
+     "durationSec": 6.969,
+     "clap": -0.322,
+     "snrDb": 57.7,
+     "loudnessLUFS": -26.1
     }
    ]
   },
@@ -14795,6 +14808,262 @@
      "clap": 0.075,
      "snrDb": 36.8,
      "loudnessLUFS": -19.4
+    }
+   ]
+  },
+  {
+   "id": "yo-frost",
+   "kind": "sfx",
+   "files": [
+    "yo-frost/yo-frost-01.wav",
+    "yo-frost/yo-frost-02.wav",
+    "yo-frost/yo-frost-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "frost",
+    "crackle"
+   ],
+   "durationSec": 4.662,
+   "prompt": [
+    "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+    "frost spreading over wood with fine crackling and ticking of ice, close, quiet, realistic, no music"
+   ],
+   "seed": [
+    7103,
+    7101,
+    7102
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-frost/yo-frost-01.wav",
+     "take": "p0-s7103",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7103,
+     "startSec": 1.372,
+     "durationSec": 4.549,
+     "clap": 0.004,
+     "snrDb": 69.0,
+     "loudnessLUFS": -28.7
+    },
+    {
+     "file": "yo-frost/yo-frost-02.wav",
+     "take": "p0-s7101",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7101,
+     "startSec": 1.695,
+     "durationSec": 6.0,
+     "clap": -0.017,
+     "snrDb": 74.4,
+     "loudnessLUFS": -28.8
+    },
+    {
+     "file": "yo-frost/yo-frost-03.wav",
+     "take": "p0-s7102",
+     "prompt": "ice crystals forming and crackling quickly across a frozen window pane, close, crisp tiny cracks, realistic, no music",
+     "seed": 7102,
+     "startSec": 4.394,
+     "durationSec": 4.662,
+     "clap": -0.041,
+     "snrDb": 77.5,
+     "loudnessLUFS": -28.6
+    }
+   ]
+  },
+  {
+   "id": "yo-breath",
+   "kind": "sfx",
+   "files": [
+    "yo-breath/yo-breath-01.wav",
+    "yo-breath/yo-breath-02.wav",
+    "yo-breath/yo-breath-03.wav",
+    "yo-breath/yo-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "cold",
+    "whoosh"
+   ],
+   "durationSec": 3.274,
+   "prompt": [
+    "a long slow cold breath exhaled close to the microphone, airy whoosh with a faint icy shimmer, realistic, no music",
+    "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music"
+   ],
+   "seed": [
+    7112,
+    7111,
+    7113,
+    7112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-breath/yo-breath-01.wav",
+     "take": "p1-s7112",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7112,
+     "startSec": 0.593,
+     "durationSec": 3.763,
+     "clap": 0.285,
+     "snrDb": 36.4,
+     "loudnessLUFS": -14.9
+    },
+    {
+     "file": "yo-breath/yo-breath-02.wav",
+     "take": "p1-s7111",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7111,
+     "startSec": 0.463,
+     "durationSec": 2.913,
+     "clap": 0.278,
+     "snrDb": 50.3,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "yo-breath/yo-breath-03.wav",
+     "take": "p1-s7113",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7113,
+     "startSec": 1.007,
+     "durationSec": 3.257,
+     "clap": 0.265,
+     "snrDb": 40.4,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "yo-breath/yo-breath-04.wav",
+     "take": "p1-s7112",
+     "prompt": "a woman's soft long exhale in freezing air, breathy hiss, intimate, close, realistic, no music",
+     "seed": 7112,
+     "startSec": 5.377,
+     "durationSec": 3.29,
+     "clap": 0.196,
+     "snrDb": 51.0,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "yo-ice-creak",
+   "kind": "sfx",
+   "files": [
+    "yo-ice-creak/yo-ice-creak-01.wav",
+    "yo-ice-creak/yo-ice-creak-02.wav",
+    "yo-ice-creak/yo-ice-creak-03.wav",
+    "yo-ice-creak/yo-ice-creak-04.wav",
+    "yo-ice-creak/yo-ice-creak-05.wav",
+    "yo-ice-creak/yo-ice-creak-06.wav",
+    "yo-ice-creak/yo-ice-creak-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "creak"
+   ],
+   "durationSec": 1.205,
+   "prompt": [
+    "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+    "a frozen wooden beam creaking with ice cracking, cold night, realistic, no music"
+   ],
+   "seed": [
+    7122,
+    7121,
+    7121,
+    7121,
+    7121,
+    7122,
+    7122
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "yo-ice-creak/yo-ice-creak-01.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 0.817,
+     "durationSec": 1.862,
+     "clap": 0.205,
+     "snrDb": 77.4,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-02.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 0.872,
+     "durationSec": 1.394,
+     "clap": 0.184,
+     "snrDb": 51.9,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-03.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 3.842,
+     "durationSec": 1.205,
+     "clap": 0.119,
+     "snrDb": 49.7,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-04.wav",
+     "take": "p0-s7121",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7121,
+     "startSec": 7.144,
+     "durationSec": 1.392,
+     "clap": 0.098,
+     "snrDb": 52.3,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-05.wav",
+     "take": "p1-s7121",
+     "prompt": "a frozen wooden beam creaking with ice cracking, cold night, realistic, no music",
+     "seed": 7121,
+     "startSec": 4.806,
+     "durationSec": 0.695,
+     "clap": 0.014,
+     "snrDb": 41.9,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-06.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 2.805,
+     "durationSec": 0.617,
+     "clap": -0.01,
+     "snrDb": 69.6,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "yo-ice-creak/yo-ice-creak-07.wav",
+     "take": "p0-s7122",
+     "prompt": "ice creaking and groaning under strain, deep cracks, close, realistic, no music",
+     "seed": 7122,
+     "startSec": 3.602,
+     "durationSec": 0.911,
+     "clap": -0.138,
+     "snrDb": 75.7,
+     "loudnessLUFS": -26.6
     }
    ]
   },

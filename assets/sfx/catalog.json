@@ -5643,7 +5643,8 @@
    "says": "quiet room tone (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/cl-room/cl-room-01.wav"
+    "ai/cl-room/cl-room-01.wav",
+    "ai/cl-room/cl-room-02.wav"
    ],
    "gain": 0.3,
    "tags": [
@@ -5850,6 +5851,58 @@
    "tags": [
     "biwa",
     "scrape"
+   ]
+  },
+  "ai/yo-frost": {
+   "family": "unsorted",
+   "says": "ice crystals crackling as frost spreads (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/yo-frost/yo-frost-01.wav",
+    "ai/yo-frost/yo-frost-02.wav",
+    "ai/yo-frost/yo-frost-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "frost",
+    "crackle"
+   ]
+  },
+  "ai/yo-breath": {
+   "family": "unsorted",
+   "says": "a long cold breath exhaled close (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/yo-breath/yo-breath-01.wav",
+    "ai/yo-breath/yo-breath-02.wav",
+    "ai/yo-breath/yo-breath-03.wav",
+    "ai/yo-breath/yo-breath-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "cold",
+    "whoosh"
+   ]
+  },
+  "ai/yo-ice-creak": {
+   "family": "unsorted",
+   "says": "ice creaking and cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/yo-ice-creak/yo-ice-creak-01.wav",
+    "ai/yo-ice-creak/yo-ice-creak-02.wav",
+    "ai/yo-ice-creak/yo-ice-creak-03.wav",
+    "ai/yo-ice-creak/yo-ice-creak-04.wav",
+    "ai/yo-ice-creak/yo-ice-creak-05.wav",
+    "ai/yo-ice-creak/yo-ice-creak-06.wav",
+    "ai/yo-ice-creak/yo-ice-creak-07.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "creak"
    ]
   },
   "ai/sd-ring": {
