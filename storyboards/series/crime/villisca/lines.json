@@ -1,7 +1,10 @@
 {
  "_about": "SomeOnesCrime: the Villisca axe murders (Iowa, June 1912), ROUGH DRAFT 1 (story v2: ~100 s posted, Jonny 1 Dec length aim 90-120 s) (1 Dec 2026). Story v1 = project files videos/old-cartoon/crime-villisca/options-v1.md (fact guard: Wikipedia 'Villisca axe murders', Smithsonian 'The Ax Murderer Who Got Away'). Starred picks C1/H1/F1/E1. Voices read at tempo 1.15; the video is posted at 1.05x. Hook trial C1: no cut away from the murder night before 10 s posted.",
  "tempo": 1.15,
- "say": {},
+ "say": {
+  "L08": "Villisca, Iowa. Nineteen twelve.",
+  "L21": "A traveling preacher had been at that church service. He left town on the five nineteen morning train."
+ },
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -49,7 +52,7 @@
    "L07",
    "N",
    "And every face.",
-   "almost a whisper, cold"
+   "very quiet, cold"
   ],
   [
    "L08",
