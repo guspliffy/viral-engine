@@ -32,6 +32,17 @@ OPENER: A or B · STAKE LINE: "<the first narrator line>"
 - **Cover** = the video's biggest (10x) moment with no text on it. **Every thumbnail and cover is painted in Codex**
   (producer, 28 Nov 2026), never cut from a render frame: a prompt plus 2-3 clean, captions-off frames as references
   (recipe in `docs/rules/images.md`), then the house lettering on top; deliver the clean picture too.
+- **Covers in one folder** (producer, 1 Dec 2026): every cover goes to `/mnt/project-files/covers/<series>/<video>/`
+  (series: `legend`, `crime`, `kid-vs-dad`, ...) as `<video>-cover-<A|B>-lettered.jpg` and `<video>-cover-<A|B>-clean.jpg` (q 2 jpg, keeps storage low),
+  and gets one line in `/mnt/project-files/covers/INDEX.md` (date, video, files, the recommended one with a star, the
+  picked one once he picks). A fork without the shared folder: `out/deliver/covers/`. The delivery links the folder.
+  Fetching a Codex cover from the producer's PC: Codex writes it under `D:\viral engine\codex-image-trial\out\`
+  (the engine folder moved there from `C:\...\Downloads\viral engine` on 1 Dec, the old path is offline); the thread
+  asks for that folder with `device_request_folder_access` (approved for the project, no prompt) and copies the file in
+  with `device_stage_files`. No Remote Control session is needed for the fetch.
+- **Posted speed 1.05x** (producer, 1 Dec 2026, El Coco: "the speed should be just 1.05x"): every new video is posted
+  at 1.05x, made once with `node tools/svg2d/speed.mjs <final-1x.mp4>` (default 1.05), never 1.10x or 1.15x first.
+  Another speed only when he asks for it for that video.
 - After 1 hour the producer checks TikTok Studio for a "not eligible for For You" notice and the AI label.
 - Post every video on TikTok, Instagram Reels and YouTube Shorts (the same file); a long film goes to YouTube as a
   16:9 video over 3:00 with its thumbnail as a separate upload, and its vertical parts to TikTok.
