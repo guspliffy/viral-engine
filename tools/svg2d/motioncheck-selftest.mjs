@@ -19,4 +19,12 @@ const found = check(diffs(buf), shots, { fps });
 const got = found.map((f) => `${f.kind}@${f.id}`).join(" "), want = "SNAP@a DEAD_HOLD@b";
 console.log(found.map((f) => `${f.t0}-${f.t1} ${f.kind} ${f.id} ${f.msg}`).join("\n") || "(no findings)");
 if (got !== want) { console.error(`FAIL: got "${got}", want "${want}"`); process.exit(1); }
+// CUT_POP: 4 s of drift, a hard cut at 2.0 s, a one-frame pop 5 frames after it, back to drift
+import { cutPops } from "./motioncheck.mjs";
+const M = 4 * fps, b2 = Buffer.alloc(M * F);
+for (let i = 0; i < M; i++) { let v = i >= 60 ? 160 : 100; if (i === 65) v += 6; for (let p = 0; p < F; p++) b2[i * F + p] = v + (p % 2 === 0 ? i % 2 : 0); }
+const pops = cutPops(diffs(b2), { fps });
+console.log(pops.map((f) => `${f.t0}-${f.t1} ${f.kind} ${f.id} ${f.msg}`).join("\n") || "(no CUT_POP)");
+const gp = pops.map((f) => `${f.kind}@${f.t1}`).join(" ");
+if (gp !== "CUT_POP@2.2") { console.error(`FAIL: got "${gp}", want "CUT_POP@2.2"`); process.exit(1); }
 console.log("motioncheck selftest ok");
