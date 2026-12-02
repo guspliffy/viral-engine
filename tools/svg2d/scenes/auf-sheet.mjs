@@ -225,10 +225,11 @@ const shots = [
     const v7 = ACT.v, pp = ACT.p ?? 1, w = v7 === 0 ? pp * 0.5 : v7 === 1 ? 0.5 + pp * 0.5 : 1, rg = (a, b, x0, x1) => { const q = clamp((w - x0) / (x1 - x0)); return a + (b - a) * q * q * (3 - 2 * q); };
     const warn = v7 >= 2, wp = v7 === 2 ? pp * 0.5 : v7 === 3 ? 0.5 + pp * 0.5 : 0, rw = (a, b, x0, x1) => { const q = clamp((wp - x0) / (x1 - x0)); return a + (b - a) * q * q * (3 - 2 * q); };
     // his gaze FOLLOWS her hands through the wrap (w 0..1 over 7 + 7d): out to the loose end as she pulls it taut (w .12-.3: eyes right and a little up), back down to the knot
+    // (turn7 is capped so head yaw stays < 53 deg: the head drawing switches 3/4 -> profile at 53.1, a hard cut; the eyes carry the look)
     // under his chin (.42-.6) and the smoothing (eyes down), down with her hands as they drop, then UP to meet her eyes (.88-1.0, held through 7b/7c); the head follows a little
     const lookX7 = warn ? 0.9 : rg(rg(rg(0.5, 0.95, 0.12, 0.3), 0.5, 0.42, 0.6), 0.9, 0.9, 1.0);
     const lookY7 = warn ? -0.1 : rg(rg(rg(0.9, 0.62, 0.12, 0.3), 1.0, 0.42, 0.6), -0.1, 0.88, 1.0);
-    const nod7 = 16 + 5 * Math.sin(t * 1.3) + 6 * (lookY7 - 0.9), nodBump = warn ? 9 * Math.sin(Math.PI * clamp((wp - 0.42) / 0.16)) : 0, turn7 = 8 * (lookX7 - 0.5), smile7 = warn ? rw(0.4, 0, 0.0, 0.2) : 0.4;
+    const nod7 = 16 + 5 * Math.sin(t * 1.3) + 6 * (lookY7 - 0.9), nodBump = warn ? 9 * Math.sin(Math.PI * clamp((wp - 0.42) / 0.16)) : 0, turn7 = 2 * (lookX7 - 0.5), smile7 = warn ? rw(0.4, 0, 0.0, 0.2) : 0.4;
     let me = AU.lukas({ x: 330, y: 2430, k: 10, yaw: 52, look: lookX7, lookY: lookY7, turn: turn7, nod: warn ? rw(nod7, 9, 0, 0.2) + nodBump : nod7, smile: smile7, stern: warn ? rw(0, 0.7, 0.05, 0.3) : 0, wt: 1, night: 0.15, light: 1 }, t);
     // the scarf end is drawn here (so the cloth can follow her hand): take the one hanging in the character out
     me = { ...me, svg: me.svg.replace(/<path d="M[^"]* L[^"]* L[^"]* L[^"]* Z" fill="#c8403a"[^>]*\/>/, "").replace(/<path d="M[^"]* l64,0" stroke="#f2e4c6" stroke-width="12"[^>]*\/>/g, "").replace(/<path d="M[^"]* l[-\d.]+,22" stroke="#c8403a" stroke-width="5"[^>]*\/>/g, "") };
