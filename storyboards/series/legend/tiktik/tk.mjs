@@ -9,7 +9,7 @@ import * as TS from "../../../../tools/svg2d/lib/legend-tiktik-sets.mjs";
 import * as T from "../../../../tools/svg2d/lib/legend-tiktik-people.mjs";
 import { P } from "../../../../tools/svg2d/lib/legend.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
-const { lerp, clamp, ease, n } = L;
+const { lerp, clamp, ease, n, hash } = L;
 
 export const HAVE = { clawHand: true, blood: true, eyeBlink: true, walk: true, climb: true, winMoon: true, flashFrom: true, headTurn: true, white: true, heldK: true };
 
@@ -72,7 +72,7 @@ let FACES = [];
 const face = (x, y, r) => { FACES.push({ x, y, r }); };
 const talkAt = (ln, lu) => clamp(ln.env[Math.round(lu * FPS)] ?? 0);
 // full frame: defs + scene + grade (night shots) + vignette; no closing tag (the caption layer follows)
-const frame = (inner, grade = true) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${TS.defs()}${inner}${grade ? TS.grade() : ""}${TS.vignette()}`;
+const frame = (inner, grade = true, vig = 1) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${TS.defs()}${inner}${grade ? TS.grade() : ""}<g opacity="${vig}">${TS.vignette()}</g>`;
 // camera: scale k about (cx, cy), then pan (dx, dy); faces registered inside fn follow the same transform
 const cam = (k, cx, cy, dx, dy, fn) => { const i0 = FACES.length, inner = fn(); for (let i = i0; i < FACES.length; i++) { const q = FACES[i]; q.x = cx + (q.x - cx) * k + dx; q.y = cy + (q.y - cy) * k + dy; q.r *= k; } return `<g transform="translate(${n(dx)},${n(dy)}) translate(${cx},${cy}) scale(${L.ns(k)}) translate(${-cx},${-cy})">${inner}</g>`; };
 const push = (k, cx, cy, fn) => cam(k, cx, cy, 0, 0, fn);
@@ -207,24 +207,28 @@ shot("2", "L01", () => WD("L01", "the", 1) - 0.1, (u, x) => {
   const r = rm("night-threat", c, tt, { gap: 0.15, opening: 1, sway: 1 });
   return push(lerp(1, 1.1, E(u / 2.24)), 300, 1100, () => { face(190, 1130, 70); return all(r, lia); });
 }, cap(330));
-// ---- 3 L02 her view up: the roof moves with each tik (POV, shift lens)
+// ---- FIX 1 (FIX-D1): the roof underside close-up, screen space (TS.roofClose); hand / tongue are drawn in px and clipped to the gap
+const rcClip = (r, inner) => { const id = `rk${CID++}`; return `<clipPath id="${id}">${r.clip}</clipPath><g clip-path="url(#${id})">${inner}</g>`; };
+const RC_K = 26;   // px per u of the big claw hand: wrist to claw tips 14.6 u = 380 px
+const clawPx = (x, y, K, st, tt) => `<g transform="translate(${f(x)},${f(y)}) scale(${sc(K)})">${T.clawHand({ t: tt, ...st })}</g>`;
+// ---- 3 L02 her view up: the roof moves with each tik
 shot("3", "L02", () => LN("L02").at - 0.1, (u, x) => {
-  const c = { x: 0.1, y: 1.0, z: -1.3, f: 3010, h0: 2538 }, tt = x.t, env = tikEnvAt(tt);
-  const p = TS.lightState("night-threat"); TS.mood(0.5);
-  const r = TS.room(c, tt, { ...p, gap: 0, rim: 1, dip: 0.15 + 0.45 * clamp(env.bob / 3), dust: 0.2 });
-  return push(lerp(1, 1.08, E(u / 2.28)), 540, 900, () => all(r, ""));
+  const tt = x.t, env = tikEnvAt(tt);
+  TS.lightState("night-threat"); TS.mood(0.5);
+  const r = TS.roofClose(tt, { gap: 0, dip: 0.1 + 0.5 * clamp(env.bob / 3), dust: 0.5 });
+  return push(lerp(1, 1.08, E(u / 2.28)), 540, 900, () => r.back + r.front);
 }, cap(330));
-// ---- 4 L02 the leaves part a finger's width, a yellow glint
+// ---- 4 L02 the leaves part a finger's width, a yellow eye in the slit
 shot("4", "L02", () => WD("L02", "right") - 0.1, (u, x) => {
-  const c = { x: 0.1, y: 3.34, z: -1.3, f: 6880, h0: 960 }, tt = x.t;
-  const p = TS.lightState("night-threat"); TS.mood(0.6);
-  const r = TS.room(c, tt, { ...p, gap: 0.4 * ease((tt - 8.01) / 0.4, "out"), rim: 1, dip: lerp(0.3, 0.6, E(u / 1.0)), dust: 0.1 });
-  return push(lerp(1, 1.4, E(u / 2.62)), 540, 960, () => all(r, ""));
+  const tt = x.t, gp = 0.4 * ease((tt - 8.01) / 0.4, "out");
+  TS.lightState("night-threat"); TS.mood(0.6);
+  const r = TS.roofClose(tt, { gap: gp, eye: clamp(gp / 0.4), dip: lerp(0.3, 0.6, E(u / 1.0)), dust: 0.15 });
+  return push(lerp(1, 1.4, E(u / 2.62)), 540, 960, () => r.back + r.front);
 }, cap(330));
 // ---- 5 / 5b L03 the eye in the roof is a woman's; a wet drop falls toward the belly
 shot("5", "L02", () => LN("L03").at - 0.3, (u, x) => {
   TS.mood(0.8);
-  const body = T.eyeEcu({ lola: false, pupil: 70, drift: 0.5 * E(u / 1.2), twitch: 0.3 * E((u - 0.6) / 0.5), ...(HAVE.eyeBlink ? { night: true, blink: 0 } : {}) });
+  const body = T.eyeEcu({ lola: false, pupil: 70, drift: 0.5 * E(u / 1.2), twitch: 0.3 * E((u - 0.6) / 0.5), ...(HAVE.eyeBlink ? { night: true, blink: T.tr([[0, 0], [0.45, 0], [0.55, 1], [0.65, 0]], u) } : {}) });   // FIX 8: blinks ONCE, lid closes u 0.45-0.55, open by 0.65
   return push(lerp(1.15, 1.0, E(u / 1.5)), 540, 1000, () => body);
 }, cap(330));
 shot("5b", "L03", () => LN("L03").at + 1.2, (u, x) => {
@@ -280,13 +284,13 @@ shot("8", "L04", () => WD("L04", "in") - 0.15, (u, x) => {
 }, cap(1660, { grade: false }));
 // ---- 9 L05 the hand stops above the belly, fingers spread: she wants the baby
 shot("9", "L04", () => LN("L05").at - 0.15, (u, x) => {
-  TS.mood("day"); const c = { x: 0.2, y: 1.05, z: 0, f: 4400, h0: 1200 }, tt = x.t, r = TS.porch(c, tt, { view: "porch" });
+  TS.mood("day"); const c = { x: 0.34, y: 1.05, z: 0, f: 4400, h0: 1410 }, tt = x.t, r = TS.porch(c, tt, { view: "porch" });   // FIX 2: h0 1200 -> 1410 and x 0.2 -> 0.34 (same zoom): both heads inside the frame
   const liaLean = u < 0.9 ? 0 : lerp(0, -8, E((u - 0.9) / 0.5)), so = { X: 0.0, Y: PR.PL, turn: 0.75, lean: 30 }, S = xf("sela", so);
   const a0 = liaApexWorld(0), start = [a0[0] - 0.25, a0[1]], stop = [a0[0], a0[1] + 0.06], k = E(u / 0.5), tw = [lerp(start[0], stop[0], k), lerp(start[1], stop[1], k)], W = S.inv(tw[0], tw[1]);
   const sela = T.person("sela", { turn: 0.75, lean: 30, smile: 1, lookY: 0.6, talk: TALK(x, "S"), t: tt, breath: 1, arms: { n: { W, E: [W[0] - 22, W[1] + 10], pose: "open" } } });
   const lia = liaBenchAt(c, { lean: liaLean, look: 0.6, open: 1.1, smile: lerp(0.6, 0.1, E((u - 0.9) / 0.5)), t: tt, breath: 1 });
   faceP(c, "sela", { ...so, hx: 3 }, 3.3); faceP(c, "lia", { X: BENCH.X, Y: PR.PL, turn: -0.75, seat: T.SEAT_BENCH, lean: liaLean, weight: 0 }, BENCH.Z);
-  return push(lerp(1, 1.06, E(u / 2.08)), 600, 1200, () => all(r, at(c, 0.0, PR.PL, 3.3, feetShadow(26, 4, 0) + sela) + lia));
+  return push(lerp(1, 1.06, E(u / 2.08)), 600, 1410, () => all(r, at(c, 0.0, PR.PL, 3.3, feetShadow(26, 4, 0) + sela) + lia));
 }, cap(1700, { grade: false }));
 // ---- 10 L06 Lola comes in close and stares into the neighbour's eyes
 shot("10", "L05", () => LN("L06").at - 0.1, (u, x) => {
@@ -319,10 +323,12 @@ shot("12", "L06", () => LN("L07").at - 0.15, (u, x) => {
 // ---- 13 L07 the neighbour at her gate across the road looks back, the smile drops
 shot("13", "L07", () => WD("L07", "she'll") - 0.15, (u, x) => {
   TS.mood("day"); const c = TS.CAM.path, tt = x.t, r = TS.porch(c, tt, { view: "path" });
-  const fx = 0.75 * E((u - 0.3) / 0.4);
-  const sela = T.person("sela", { view: "b", headFx: fx, headFace: fx > 0.12, smile: lerp(1, -0.4, E((tt - 29.29) / 0.25)), brow: -0.6, t: tt, breath: 1 });
-  face(627, 700, 40);
-  return push(lerp(1, 1.25, E(u / 1.85)), 627, 700, () => all(r, at(c, 0.3, 0, 9.0, feetShadow(26, 4, 0) + sela)));
+  // FIX 6: she walks AWAY down the path, 2 cycles over u 0-1.3 (phase eased: the root travel = vel * phase, so the planted feet never slide), scale 1 -> 0.82 (Z 9.0 -> 10.98)
+  const D = 59, ph = 2 * E(u / 1.3), legs = T.walkLegs(ph, "b", { stride: D }), Z = 9.0 + legs.vel / 100 * ph;
+  const fx = 0.75 * E((u - 1.45) / 0.35);
+  const sela = T.person("sela", { view: "b", weight: 0, legsJ: legs, headFx: fx, headFace: fx > 0.12, smile: lerp(1, -0.4, E((u - 1.6) / 0.25)), brow: -0.6, t: tt, breath: 1 });   // smile drop at u 1.6, not 1.9 (the shot ends at 1.85): ASKED
+  faceP(c, "sela", { X: 0.3, Y: 0, turn: 0.75, weight: 0 }, Z);
+  return push(lerp(1, 1.25, E(u / 1.85)), 627, 700, () => all(r, at(c, 0.3, 0, Z, feetShadow(26, 4, 0) + sela)));
 }, cap(1450, { grade: false }));
 // ---- 14 L08 Lola gives Lia the salt and closes her fingers round it
 shot("14", "L07", () => LN("L08").at - 0.15, (u, x) => {
@@ -410,71 +416,96 @@ shot("21", "L13", () => LN("L13").at - 0.1, (u, x) => {
 }, cap(330));
 // ---- 22 L13 the roof gap above the net: still, then the leaves bulge down
 shot("22", "L13", () => LN("L13").end + 0.2, (u, x) => {
-  const c = { x: 0.1, y: 3.2, z: -1.3, f: 4300, h0: 900 }, tt = x.t;
-  const r = rm("silence", c, tt, { gap: 0, dip: ease((u - 0.9) / 0.95, "in"), dust: 0.15 * E((u - 0.3) / 1.0) });
-  return push(lerp(1, 1.06, E(u / 1.85)), 540, 760, () => all(r, ""));
+  const tt = x.t; TS.lightState("silence");
+  const r = TS.roofClose(tt, { gap: 0, dip: E(u / 1.85), dust: 0.3 * E((u - 0.3) / 1.0) });
+  return push(lerp(1, 1.06, E(u / 1.85)), 540, 760, () => r.back + r.front);
 }, cap(330));
-// ---- the claw hand (MISSING 1): T.clawHand in u, origin = wrist, fingers +y; placed at the gap, clipped to below the roof surface
-function clawG(c, wrist, st, tt, clipY) {
-  const p = P(c, wrist[0], wrist[1], TS.GAP.Z), K = p.s / 100, id = `ch${CID++}`;
-  return `<clipPath id="${id}"><rect x="0" y="${f(clipY)}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${f(p.x)},${f(p.y)}) scale(${sc(K)})">${T.clawHand({ t: tt, ...st })}</g></g>`;
+// ---- the room-view claw hand (T.clawHand, origin = wrist, fingers +y, forearm up) at the gap, clipped below the roof surface; K px per u (>= 140 px hand at 10)
+function clawG(c, wrist, st, tt, clipY, K) {
+  const id = `ch${CID++}`;
+  return `<clipPath id="${id}"><rect x="0" y="${f(clipY)}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id})">${clawPx(wrist[0], wrist[1], K, st, tt)}</g>`;
 }
-// ---- 23 L14 a clawed grey hand pulls the leaves apart
+// ---- 23 L14 a clawed grey hand comes DOWN through the gap and pulls the leaves apart (roof close-up)
 shot("23", "L13", () => LN("L14").at - 0.15, (u, x) => {
-  const c = { x: 0.1, y: 3.2, z: -1.3, f: 4300, h0: 900 }, tt = x.t;
-  const gap = u < 0.6 ? 0.4 * E((u - 0.15) / 0.35) : lerp(0.4, 1, E((u - 0.6) / 1.0));
-  const r = rm("silence", c, tt, { gap, dip: lerp(1, 0.4, E((u - 0.6) / 1.0)), dust: 0.6 });
-  let hand = "";
-  if (HAVE.clawHand) {
-    const wy = lerp(3.45, 3.20, E((u - 0.15) / 0.35)), wx = lerp(0.1, -0.05, E((u - 0.6) / 1.0)), clipY = P(c, 0, 3.34, TS.GAP.Z).y - 0.12 * P(c, 0, 3.34, TS.GAP.Z).s;
-    hand = clawG(c, [wx, wy], { grip: E((u - 0.45) / 0.15), rot: 0 }, tt, clipY);
-  }
-  return push(lerp(1.06, 1.15, E(u / 2.28)), 540, 760, () => all(r, hand));
+  const tt = x.t; TS.lightState("silence");
+  const gp = lerp(0.15, 1, E((u - 0.1) / (x.dur - 0.4))), dust = 0.3 + 0.7 * E((u - 0.4) / 0.5);
+  const r = TS.roofClose(tt, { gap: gp, dust, dip: lerp(0.5, 0.2, E(u / x.dur)) });
+  const tipY = r.GY + lerp(110, 330, E(u / 0.5)), wx = r.GX + lerp(0, -14, E((u - 0.5) / 1.0));
+  const hand = rcClip(r, clawPx(wx, tipY - 14.6 * RC_K, RC_K, { grip: lerp(0.2, 1, E((u - 0.35) / 0.5)), rot: 0 }, tt));
+  return push(lerp(1, 1.06, E(u / x.dur)), 540, 760, () => r.back + hand + r.front);
 }, cap(330));
-// ---- the tongue hanging from the gap (24, 25, 26, 27)
+// ---- the tongue hanging from the gap (roof close-up: 16 px wide at the root narrowing to 9 px, #6a1424 with a wet line #ff8aa0, a drop at the tip)
+const TONGUE_RC = { col: "#6a1424", wetc: "#ff8aa0" };
+const tongueRc = (r, len, tt, o = {}) => { const K = 8; return `<g transform="translate(${f(r.GX)},${f(r.hole.y + r.hole.h * 0.25)}) scale(${sc(K)})">${T.tongue({ root: [0, 0], len, sway: 0.3, wave: 0.5, hl: tt * 18, t: tt, w0: 2.0, w1: 1.125, px: K, ink: 0.3, drop: 1, ...TONGUE_RC, ...o })}</g>`; };
+// ---- the tongue hanging from the gap in the room view (26, 27): the set's own width
 const tongueG = (c, len, tt, o = {}) => { const g = P(c, TS.GAP.X, TS.GAP.surfaceY, TS.GAP.Z), K = g.s / 100; return `<g transform="translate(${f(g.x)},${f(g.y)}) scale(${sc(K)})">${T.tongue({ root: [0, 0], len, sway: 0.4, hl: tt * 18, t: tt, w0: 2.0, w1: 0.9, px: K, ...o })}</g>`; };
+// ---- the same tongue in 24b / 25: 10 px wide at the root (same colours), its tip + drop end 50-70 px above Lia's belly (the drop lands on world Y 0.76, as 5b)
+const BELLY_Y = 0.76;
+function tongueBelly(c, frac, tt, o = {}) {
+  const g = P(c, TS.GAP.X, TS.GAP.surfaceY, TS.GAP.Z), K = g.s / 100, bel = P(c, 0.1, BELLY_Y, TS.GAP.Z), full = (bel.y - 62 - 22 - g.y) / K / 150;   // tip 22 px above the drop's bottom, drop bottom 62 px above the belly
+  return `<g transform="translate(${f(g.x)},${f(g.y)}) scale(${sc(K)})">${T.tongue({ root: [0, 0], len: full * frac, sway: 0.4, hl: tt * 18, t: tt, w0: 10 / K, w1: 5.6 / K, px: K, ink: 0.35, drop: 1, ...TONGUE_RC, ...o })}</g>`;
+}
 const FROZEN = { pose: "back", lookY: -1, open: 1.2 };
 // ---- 24 / 24b L14 a long wet tongue slides down toward Lia's belly
 shot("24", "L14", () => WD("L14", "and") - 0.1, (u, x) => {
-  const c = camAt(-0.41, lerp(2.75, 1.75, E(u / 2.16)), 3.0, 700, 960), tt = x.t;
-  const lia = LIA(c, { ...FROZEN, t: tt, breath: 1 });
-  const r = rm("silence", c, tt, { gap: 1, dip: 0.3, dust: 0.2, opening: 1 });
-  return push(1, 540, 960, () => all(r, lia + tongueG(c, 0.95 * E((u - 0.15) / 2.01), tt)));
+  const tt = x.t; TS.lightState("silence");
+  const r = TS.roofClose(tt, { gap: 1, dip: 0.3, dust: 0.3 });
+  return r.back + rcClip(r, tongueRc(r, 1.02 * E(u / x.dur), tt)) + r.front;
 }, cap(330));
 shot("24b", "L14", () => WD("L14", "toward") - 0.1, (u, x) => {
   const c = camAt(-0.41, 1.25, 3.0, 650, 900), tt = x.t;
   const lia = LIA(c, { ...FROZEN, t: tt, breath: 1 });
   const r = rm("silence", c, tt, { gap: 1, dip: 0.3, dust: 0.2, opening: 1 });
   face(338, 1335, 70);
-  return push(1, 540, 960, () => all(r, lia + tongueG(c, lerp(0.95, 1.72, ease(u / 1.0, "out")), tt)));
+  return push(1, 540, 960, () => all(r, lia + tongueBelly(c, lerp(0.55, 1, ease(u / 1.0, "out")), tt)));
 }, cap(330));
 // ---- 25 L14 she is awake and frozen: tongue tip above her belly, her hand an inch from the salt
 shot("25", "L14", () => WD("L14", "she") - 0.15, (u, x) => {
   const c = camAt(-0.31, 0.75, 3.0, 950, 1050), tt = x.t;
   const lia = LIA(c, { pose: "back", lookY: -0.6, open: 1.25, brow: 0.8, talk: 0.35, breath: 0, handW: [58, -12], grip: 0, t: tt }, { bowl: {} });
   const r = rm("silence", c, tt, { gap: 1, opening: 1 });
-  return push(lerp(1, 1.05, E(u / x.dur)), 540, 1150, () => { face(150, 1211, 70); return all(r, lia + tongueG(c, 1.72, tt, { wave: 0.5 })); });
+  return push(lerp(1, 1.05, E(u / x.dur)), 540, 1150, () => { face(150, 1211, 70); return all(r, lia + tongueBelly(c, 1, tt, { wave: 0.5 })); });
 }, cap(330));
-// ---- 26 L15 her husband springs up and swings the bolo at the hand
+// ---- 26 L15 her husband springs up and swings the bolo at the hand: the blade tip crosses the wrist at the hit frame (u 0.6)
+export const HIT26 = 0.6;
+const BEN26 = { X: -1.0, Y: 0, turn: 0.75, weight: 0.6 }, BEN26Z = 2.15;
+// the rig arm wrist W that puts the blade tip (local 52, -0.8 of the bolo prop, rotated by rot) on a screen point, for a body lean (affine map: two probes, exact)
+function solveW(c, lean, rot, target) {
+  const X = xf("ben", { ...BEN26, lean }), a = rot * Math.PI / 180, tip = (W) => { const w = X.fwd(W[0] + 52 * Math.cos(a) + 0.8 * Math.sin(a), W[1] + 52 * Math.sin(a) - 0.8 * Math.cos(a)), p = P(c, w[0], w[1], BEN26Z); return [p.x, p.y]; };
+  const t0 = tip([0, 0]), tx = tip([10, 0]), ty = tip([0, 10]), J = [[(tx[0] - t0[0]) / 10, (ty[0] - t0[0]) / 10], [(tx[1] - t0[1]) / 10, (ty[1] - t0[1]) / 10]], dx = target[0] - t0[0], dy = target[1] - t0[1], det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
+  return [(J[1][1] * dx - J[0][1] * dy) / det, (-J[1][0] * dx + J[0][0] * dy) / det];
+}
+const CAM26 = { x: -0.4, y: 0.9, z: -1.3, f: 1500, h0: 1409 };
+const HAND26_K = 10;   // px per u: the claw hand in the room view is 146 px tall (>= 140)
+const gapWrist = (c, dy = 34) => { const g = P(c, TS.GAP.X, TS.GAP.surfaceY, TS.GAP.Z); return [g.x, g.y + dy, g.y - 0.12 * g.s]; };
 shot("26", "L15", () => LN("L15").at - 0.1, (u, x) => {
-  const c = { x: -0.4, y: 0.9, z: -1.3, f: 1500, h0: 1409 }, tt = x.t;
+  const c = CAM26, tt = x.t, wr = gapWrist(c);
   const lia = LIA(c, { pose: "back", lookY: -0.6, open: 1.25, brow: 0.8, breath: 0, handW: [58, -12], grip: 0, t: tt }, { bowl: {} });
-  const lean = lerp(25, -8, E(u / 0.35)), W = u < 0.35 ? [lerp(10, 0, E(u / 0.35)), lerp(-100, -150, E(u / 0.35))] : u < 0.6 ? [lerp(0, 30, E((u - 0.35) / 0.25)), lerp(-150, -200, E((u - 0.35) / 0.25))] : [lerp(30, 22, E((u - 0.6) / 1.05)), lerp(-200, -185, E((u - 0.6) / 1.05))];
-  const rot = u < 0.35 ? 35 : u < 0.6 ? lerp(35, -70, E((u - 0.35) / 0.25)) : -70, k = E((u - 0.6) / 0.3);
+  const lean = lerp(25, -8, E(u / 0.35)), rot = u < 0.35 ? 35 : u < 0.6 ? lerp(35, -70, E((u - 0.35) / 0.25)) : -70, k = E((u - 0.6) / 0.3);
+  const Wh = solveW(c, -8, -70, [wr[0], wr[1] + 4]), Wp = [0, -150];   // Wh = the wrist that lands the tip on the hand's wrist at u 0.6
+  const back = E((u - 0.8) / 0.5), ar = -70 * Math.PI / 180;
+  const W = u < 0.35 ? [lerp(10, Wp[0], E(u / 0.35)), lerp(-100, Wp[1], E(u / 0.35))] : u < 0.6 ? [lerp(Wp[0], Wh[0], E((u - 0.35) / 0.25)), lerp(Wp[1], Wh[1], E((u - 0.35) / 0.25))] : [Wh[0] - 10 * back * Math.cos(ar), Wh[1] - 10 * back * Math.sin(ar)];
   const ben = T.person("ben", { turn: 0.75, lean, lookY: -1, look: 0.6, brow: 0.8 * k, talk: 0.5 * k, t: tt, breath: 1, arms: { n: { W, E: [W[0] - 10, W[1] + 25], pose: "hold", bar: { d: 2.6, fill: "#5a4636" } } }, mid: prop("bolo", W[0], W[1], {}, tt, rot) });
   const r = rm("silence", c, tt, { gap: 1, opening: 1 });
   faceP(c, "ben", { X: -1.0, Y: 0, turn: 0.75, lean, weight: 0.6 }, 2.15);
-  return all(r, lia + tongueG(c, 1.72, tt) + at(c, -1.0, 0, 2.15, feetShadow(26, 4, 2) + ben));
+  const hand = clawG(c, [wr[0], wr[1]], { grip: 0.6, rot: 0 }, tt, wr[2], HAND26_K);
+  // contact: 3 dark-red flecks + 6 leaf bits fly from the wrist for 0.25 s after the hit frame
+  let fl = ""; const tau = u - HIT26;
+  if (tau >= 0 && tau < 0.25) {
+    const o = 1 - tau / 0.25;
+    for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * 0.9 + (hash(i + 9) - 0.5) * 0.4, v = 220 + 90 * hash(i + 12); fl += `<ellipse cx="${f(wr[0] + Math.cos(a) * v * tau)}" cy="${f(wr[1] + Math.sin(a) * v * tau + 450 * tau * tau)}" rx="${f(5 - 2 * tau)}" ry="3" fill="#7a0f1e" opacity="${f(o)}" transform="rotate(${f(a * 57)} ${f(wr[0] + Math.cos(a) * v * tau)} ${f(wr[1] + Math.sin(a) * v * tau)})"/>`; }
+    for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.55 + (hash(i + 30) - 0.5) * 0.3, v = 160 + 110 * hash(i + 33), px = wr[0] + Math.cos(a) * v * tau, py = wr[1] + Math.sin(a) * v * tau + 700 * tau * tau; fl += `<rect x="-6" y="-2.5" width="12" height="5" rx="2" fill="${i % 2 ? TS.M.nipa : TS.M.nipaS}" opacity="${f(o)}" transform="translate(${f(px)},${f(py)}) rotate(${f(tau * 700 * (hash(i + 36) - 0.5) + i * 50)})"/>`; }
+  }
+  return all(r, lia + tongueG(c, 1.72, tt) + hand + at(c, -1.0, 0, 2.15, feetShadow(26, 4, 2) + ben) + fl);
 }, cap(330));
-// ---- 27 L15 the hand and tongue whip up and out; leaves and dust rain on Lia, who finally gasps
+// ---- 27 L15 the hand and tongue snap UP out of the gap (u 0-0.3, ease in); leaves and dust rain on Lia, who finally gasps (mouth 0.6)
 shot("27", "L15", () => WD("L15", "something") - 0.1, (u, x) => {
-  const c = camAt(-0.2, 1.9, 3.0, 560, 960), tt = x.t;
-  const lia = LIA(c, { pose: "back", lookY: -1, open: 1.25, talk: 0.8 * E((u - 0.3) / 0.15), breath: 1, grip: 0, handW: [58, -12], t: tt }, { bowl: {} });
-  const r = rm("silence", c, tt, { gap: 1, dip: 0.6, dust: clamp((u - 0.1) / 1.6), opening: 1 });
-  let hand = "";
-  if (HAVE.clawHand) hand = clawG(c, [lerp(-0.05, 0.1, E(u / 0.2)), lerp(3.20, 3.8, E(u / 0.2))], { grip: 1, rot: 0 }, tt, P(c, 0, 3.34, TS.GAP.Z).y - 0.12 * P(c, 0, 3.34, TS.GAP.Z).s);
+  const c = camAt(-0.2, 1.9, 3.0, 560, 960), tt = x.t, up = ease(u / 0.3, "in"), wr = gapWrist(c);
+  const lia = LIA(c, { pose: "back", lookY: -1, open: 1.25, talk: 0.6 * E((u - 0.3) / 0.1), breath: 1, grip: 0, handW: [58, -12], t: tt }, { bowl: {} });
+  const r = rm("silence", c, tt, { gap: 1, dip: 0.6, dust: 1, opening: 1 });
+  const hand = u < 0.3 ? clawG(c, [wr[0], wr[1] - up * 300], { grip: 0.6, rot: 0 }, tt, wr[2], 9) : "";
   face(249, 1699, 70);
-  return push(lerp(1, 1.04, E(u / x.dur)), 540, 960, () => all(r, lia + (u < 0.25 ? tongueG(c, 1.72 * (1 - ease(u / 0.25, "in")), tt) : "") + hand));
+  return push(lerp(1, 1.04, E(u / x.dur)), 540, 960, () => all(r, lia + (u < 0.3 ? tongueG(c, 1.72 * (1 - up), tt) : "") + hand));
 }, cap(1250));
 // ---- 28 L15 outside a winged shape flaps away across the moon
 shot("28", "L15", () => WD("L15", "and") - 0.1, (u, x) => {
@@ -486,9 +517,9 @@ shot("28", "L15", () => WD("L15", "and") - 0.1, (u, x) => {
 // ---- 29 L16 the torn gap with a smear of its blood: it will come back
 const bl = (on = 1) => (HAVE.blood ? { blood: on } : {});
 shot("29", "L15", () => LN("L16").at - 0.2, (u, x) => {
-  const c = { x: 0.1, y: 2.5, z: -1.3, f: 4300, h0: 960 + 4300 * (3.34 - 2.5) / (3.0 + 1.3) }, tt = x.t;   // director's change 2 Dec: camera y 2.5, h0 keeps the gap's screen row
-  const r = rm("night-threat", c, tt, { gap: 1, dip: 0.3, dust: 0.05, sway: 1, ...bl() });
-  return push(lerp(1, 1.25, E(u / 3.11)), 470, 960, () => all(r, ""));
+  const tt = x.t; TS.lightState("night-threat");
+  const r = TS.roofClose(tt, { gap: 1, blood: 1, dust: 0.1 });
+  return push(lerp(1, 1.25, E(u / 3.11)), 470, 760, () => r.back + r.front);
 }, cap(330));
 // ---- 30 / 30b L17 NIGHT 2: the exhausted husband falls asleep; the bolo slides off his knees
 const night2 = (over = {}) => ({ gap: 1, cradle: 2, garlic: 1, salt: 1, ...bl(), ...over });
@@ -523,7 +554,7 @@ shot("31", "L17", () => LN("L18").at - 0.2, (u, x) => {
 }, cap(330));
 // ---- 32 / 32b L18 time passes, the lamp burns down, no ticking ever comes
 shot("32", "L18", () => WD("L18", "it") - 0.4, (u, x) => {
-  const c = TS.CAM.bedroom, tt = x.t, k = clamp(u / 2.02);
+  const c = { ...TS.CAM.bedroom, x: -0.45 }, tt = x.t, k = clamp(u / 2.02);   // FIX 7: camera 0.45 m left (same zoom): Ben fully inside
   const lia = LIA(c, { pose: "back", lookY: -0.2, open: 1, breath: 1, t: tt }, { bowl: {} });
   const ben = BEN(c, tt, { tilt: -40, open: 0.3, lookY: 0.3, breath: 1 }, { bolo: false });
   const r = rm("night-calm", c, tt, { lamp: lerp(0.6, 0.4, k), flame: lerp(0.6, 0.3, k), gap: 1, ...bl(), ...(HAVE.winMoon ? { winMoon: clamp(u / x.dur) } : {}) });
@@ -546,8 +577,10 @@ shot("33", "L18", () => LN("L19").at - 0.6, (u, x) => {
 shot("34", "L19", () => LN("L19").end + 0.3, (u, x) => {
   TS.mood(1);
   const body = T.heldFace({ t: u, tongue: 0.14, drop: 0.85, lens: 2.6 - 0.6 * TALK(x, "S") });
-  return push(lerp(1, 1.04, E(u / 2.4)), 540, 1010, () => { face(540, 1010, 260); return body; });
-}, cap(1560));
+  // the lamp's warm wash on the whole frame (screen blend, #ff9a24): lifts the hair mass and the back wall to the luminance floor (FIX 5)
+  const wash = `<radialGradient id="hfWash" cx="0.5" cy="0.55" r="0.85"><stop offset="0" stop-color="#ff9a24" stop-opacity="0.26"/><stop offset="0.6" stop-color="#ff9a24" stop-opacity="0.16"/><stop offset="1" stop-color="#ff9a24" stop-opacity="0.1"/></radialGradient><rect width="${W}" height="${H}" fill="url(#hfWash)" style="mix-blend-mode:screen"/>`;
+  return push(lerp(1, 1.04, E(u / 2.4)), 540, 1010, () => { face(540, 1010, 260); return body + wash; });
+}, cap(1560, { grade: false, vig: 0.5 }));   // FIX 5: no grade, vignette at half strength
 // ---- 35 L21 this time she moves: her hand closes on the salt bowl
 shot("35", "L21", () => LN("L21").at - 0.1, (u, x) => {
   const c = camAt(-0.29, 0.5, 3.0, 1600, 1000), tt = x.t, k = E(u / 0.3);
@@ -603,24 +636,26 @@ shot("39", "L23", () => WD("L23", "gate") + 0.1, (u, x) => {
 }, cap(1650, { grade: false }));
 // ---- 40 / 40b L24 the baby is safe with the family; outside the window the neighbour smiles in
 const WINQ = (c) => TS.WINDOW && [P(c, TS.WINDOW.x0, TS.WINDOW.y1, TS.WINDOW.Z), P(c, TS.WINDOW.x1, TS.WINDOW.y1, TS.WINDOW.Z), P(c, TS.WINDOW.x1, TS.WINDOW.y0, TS.WINDOW.Z), P(c, TS.WINDOW.x0, TS.WINDOW.y0, TS.WINDOW.Z)];
-function family(c, tt, u, selaFx) {
+function family(c, tt, u, selaFx, walk = null) {
   const yawn = u > 0.4 && u < 1.4 ? Math.sin(Math.PI * (u - 0.4) / 1.0) : 0, lk = { lookY: 0.6, smile: 0.6, t: tt, breath: 1 };
   const lola = T.person("lola", { turn: 0.75, ...lk }), ben = T.person("ben", { turn: -0.75, ...lk });
   const lia = T.person("lia", { turn: -0.75, belly: 0.25, weight: 0.2, tilt: 14, lookY: 1, smile: 0.7, open: 0.75, t: tt, breath: 1, arms: { n: { W: [2, -100], E: [-17, -108], pose: "palm" }, f: { W: [6, -112], E: [14, -110], pose: "palm" } }, mid: `<g transform="translate(4,-110) rotate(-28)">${T.newborn({ t: tt, yawn })}</g>` });
-  const sela = T.person("sela", { view: "f", headFx: selaFx, smile: 1, blink: 0, t: tt, breath: 1 });
+  const sela = walk ? T.person("sela", { view: "q", turn: 0.75, weight: 0, legsJ: walk.legs, headFx: 0.3, smile: 1, blink: 0, t: tt, breath: 1 }) : T.person("sela", { view: "f", headFx: selaFx, smile: 1, blink: 0, t: tt, breath: 1 });
   const q = WINQ(c), id = `wn${CID++}`, pts = q.map((p) => `${f(p.x)},${f(p.y)}`).join(" ");
-  const win = `<clipPath id="${id}"><polygon points="${pts}"/></clipPath><g clip-path="url(#${id})">${at(c, 1.35, -0.3, 5.4, sela)}</g>`;
+  const win = `<clipPath id="${id}"><polygon points="${pts}"/></clipPath><g clip-path="url(#${id})">${at(c, walk ? walk.X : 1.35, -0.3, 5.4, sela)}</g>`;
   return win + at(c, -1.45, 0, 2.6, feetShadow(24, 4, 0) + lola) + at(c, -0.25, 0, 2.45, feetShadow(26, 4, 0) + ben) + at(c, -0.85, 0, 2.2, feetShadow(26, 4, 0) + lia);
 }
+const CAM40 = { ...TS.CAM.bedroom, x: -0.45 };   // FIX 7: camera 0.45 m left (same zoom): Lola is fully inside, >= 30 px margin
 shot("40", "L23", () => LN("L23").end + 0.5, (u, x) => {
-  const c = TS.CAM.bedroom, tt = x.t, r = rm("warm", c, tt, { cradle: 0, garlic: 1, salt: 1 });
+  const c = CAM40, tt = x.t, r = rm("warm", c, tt, { cradle: 0, garlic: 1, salt: 1 });
   const g = family(c, tt, u, 0.75);
   faceP(c, "lola", { X: -1.45, Y: 0, turn: 0.75 }, 2.6); faceP(c, "ben", { X: -0.25, Y: 0, turn: -0.75 }, 2.45); faceP(c, "lia", { X: -0.85, Y: 0, turn: -0.75, weight: 0.2 }, 2.2);
   return push(lerp(1, 1.04, E(u / x.dur)), 540, 960, () => r.back + g + r.front + r.light);
 }, cap(330));
 shot("40b", "L24", () => WD("L24", "she") - 0.15, (u, x) => {
-  const k = E(u / 1.6), c = lerpC(TS.CAM.bedroom, camAt(1.35, 1.15, 4.6, 700, 900), k), tt = x.t, r = rm("warm", c, tt, { cradle: 0, garlic: 1, salt: 1 });
-  const g = family(c, tt, u + 1.0, lerp(0.75, 0.05, E((u - 0.3) / 0.4)));
+  const k = E(u / 1.6), c = lerpC(CAM40, camAt(1.35, 1.15, 4.6, 700, 900), k), tt = x.t, r = rm("warm", c, tt, { cradle: 0, garlic: 1, salt: 1 });
+  // FIX 6: she walks past the window outside, left -> right, 1.5 cycles (phase eased, root travel = vel * phase: no slide), head turned toward the window, smiling
+  const wph = 1.5 * E((u - 0.1) / 2.8), wl = T.walkLegs(wph, "q"), g = family(c, tt, u + 1.0, 0, { legs: wl, X: 0.95 + wl.vel / 100 * wph });
   const sp = P(c, 1.35, 1.2, 5.4); face(sp.x, sp.y, 62);
   return push(lerp(1, 1.03, E((u - 1.6) / (x.dur - 1.6))), 540, 900, () => r.back + g + r.front + r.light);
 }, cap(330));
@@ -667,7 +702,7 @@ export const SUBS = { on: true };
 function bodyAt(time) {
   TS.resetIds(); T.resetIds(); CID = 0;
   const s = shotAt(time), t = Math.min(time, DUR - 1e-6), u = t - s.at, ln = lineAtTime(t) || LINE[s.line];
-  return { body: frame(s.fn(u, { ln, lu: t - ln.at, t, s, dur: s.end - s.at }), s.grade !== false), shot: s.id };
+  return { body: frame(s.fn(u, { ln, lu: t - ln.at, t, s, dur: s.end - s.at }), s.grade !== false, s.vig ?? 1), shot: s.id };
 }
 export function parts(time) {
   FACES = [];

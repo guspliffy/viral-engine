@@ -3,7 +3,7 @@
 // music: the approved tk-01..tk-14 cues; sfx: approved tk-* and library sounds. PENDING = the not-yet-approved library sounds (one switch).
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { LINE, DUR, TIMELINE, TIKS } from "./tk.mjs";
+import { LINE, DUR, TIMELINE, TIKS, HIT26 } from "./tk.mjs";
 const OUT = "out/legend-tiktik", [mixPath = `${OUT}/mix.wav`] = process.argv.slice(2);
 const man = (d) => JSON.parse(readFileSync(`assets/${d}/ai/manifest.json`, "utf8").replace(/NaN/g, "null")).sounds;
 const MUS = man("music"), SFX = man("sfx"), missing = [];
@@ -45,8 +45,9 @@ lp("night-insects", 32.29, 38.82, 0.18, 0.4, 0.6); lp("night-insects", 65.18, 76
 one("drip", 12.09, 0.6, 0.5);
 one("tk-thatch-tear", 50.15, 0.8, 2.0, 0); one("tk-thatch-tear", 58.80, 0.6, 1.0, 1);
 one("tk-wet-slide", 52.38, 0.7, 3.0, 0); one("tk-wet-slide", 54.44, 0.5, 1.2, 1);
-one("tk-bolo-swing", 57.65, 0.9, 0.3);
-one("tk-shriek", 58.80, 0.85, 1.68, 0); one("tk-shriek", 83.72, 0.85, 1.68, 1);
+const hit = S("26").at + HIT26;   // FIX 3: the blade meets the wrist; swing + shriek land on that frame
+one("tk-bolo-swing", hit, 0.9, 0.3);
+one("tk-shriek", hit, 0.85, 1.68, 0); one("tk-shriek", 83.72, 0.85, 1.68, 1);
 [[60.56, 0.8], [61.01, 0.55], [61.46, 0.35], [61.91, 0.18]].forEach(([t, g], i) => one("tk-wings", t, g, 0.62, i));
 one("tk-salt", 82.48, 0.9, 2.0);
 one("tk-dogs", 85.22, 0.6, 2.0);

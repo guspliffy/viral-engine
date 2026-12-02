@@ -716,7 +716,7 @@ export { attachedNeck };
 //   tikEnv(ts, vol)            -> { bob, throat, slip, shiver, tap } for ts seconds after a tik (tikVol 1 loud .. 0 silent)
 //   tongue({root,len,sway,curl,hl,drop,fall,t,w0,w1,ink,px,wave,waveL}) -> svg, a taut wet thread hanging straight down from root (u), len 0..1 = 150 u;
 //        w0 -> w1 = root and tip width (2.0 -> 0.9 u where the creature is under 700 px tall; 0.7 -> 0.4 u in the held face at 24 px/u);
-//        wave u (0) = a slight side-to-side waver of period waveL u (11)
+//        wave u (0) = a slight side-to-side waver of period waveL u (11); col / wetc = body and wet-line colours (TK.tongue / TK.wet; roofClose shots use #6a1424 / #ff8aa0)
 //   heldFace(st)               shot 20 (v3): Sela's face upside down in screen px (24 px/u, 1080 x 1920): st { t, blink, open (0.62, half-closed smiling lids),
 //        lens u (2.6), salt 0..1, look (0.15), lookY (0), tongue len (0.14, clamped to tongueMax 0.14: the drop hangs ~1/3 of the frame below the chin),
 //        drop (0.85), lift u, bg (true: stand-in room; false: none), roof (true: front thatch + 2 poles; false: none, the hand then grips nothing) }.
@@ -1088,7 +1088,7 @@ function wing(o) {
 
 // ---- the tongue: a taut wet thread hanging straight down (spec 5c; width per shot: item 3)
 export function tongue(o = {}) {
-  const { root = [0, 0], len = 0, sway = 0.4, curl = 0, hl = 0, drop = 0, fall = 0, t = 0, w0 = 2.0, w1 = 0.9, ink = 0.6, px = 4.3, wave = 0, waveL = 11 } = o, Lc = len * 150;
+  const { root = [0, 0], len = 0, sway = 0.4, curl = 0, hl = 0, drop = 0, fall = 0, t = 0, w0 = 2.0, w1 = 0.9, ink = 0.6, px = 4.3, wave = 0, waveL = 11, col = TK.tongue, wetc = TK.wet } = o, Lc = len * 150;
   if (Lc < 0.5 && drop <= 0) return "";
   const N = 48, P = [[root[0], root[1]]], Wd = []; let x = root[0], y = root[1];
   const clamp1 = (v) => Math.max(0, Math.min(1, v));
@@ -1099,11 +1099,11 @@ export function tongue(o = {}) {
   for (let i = 0; i <= N; i++) Wd.push(lerp(w0, w1, (i / N) ** 0.6));
   let s = "";
   if (Lc >= 0.5) {
-    s += `<path d="${polyD(taperPoly(P, Wd, { n: 1 }))}" fill="${TK.tongue}" stroke="${INK}" stroke-width="${f(ink)}" stroke-linejoin="round"/>`;
+    s += `<path d="${polyD(taperPoly(P, Wd, { n: 1 }))}" fill="${col}" stroke="${INK}" stroke-width="${f(ink)}" stroke-linejoin="round"/>`;
     // ONE wet line on the left third of the width (34 u dashes, 2 u gaps), gloss dots
     const side = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + (-(b[1] - a[1]) / l) * Wd[i] * -0.25, p[1] + ((b[0] - a[0]) / l) * Wd[i] * -0.25]; });
-    s += `<path d="${lineD(side)}" fill="none" stroke="${TK.wet}" stroke-width="${f(0.14 * w0)}" stroke-dasharray="34 2" stroke-dashoffset="${f(-hl)}" opacity="0.8" stroke-linecap="round"/>`;
-    for (let i = 0; i < 3; i++) { const u = (((t * 18 / Math.max(10, Lc)) + hash(130 + i)) % 1), k = Math.min(N, Math.floor(u * N)); s += circ(P[k][0] + 0.2 * w0 / 2, P[k][1], 0.26 * w0, TK.wet, `opacity="0.9"`); }
+    s += `<path d="${lineD(side)}" fill="none" stroke="${wetc}" stroke-width="${f(0.14 * w0)}" stroke-dasharray="34 2" stroke-dashoffset="${f(-hl)}" opacity="0.8" stroke-linecap="round"/>`;
+    for (let i = 0; i < 3; i++) { const u = (((t * 18 / Math.max(10, Lc)) + hash(130 + i)) % 1), k = Math.min(N, Math.floor(u * N)); s += circ(P[k][0] + 0.2 * w0 / 2, P[k][1], 0.26 * w0, wetc, `opacity="0.9"`); }
   }
   const tip = P[N];
   if (drop > 0) {

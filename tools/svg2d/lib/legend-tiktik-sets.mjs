@@ -36,6 +36,7 @@
 // ---- SET 5 gate(c, t, st): st = { swing 0..1 (gate opens) , u }. gateCam(u): u 0..1 pushes from the wide (full figure ~45 % of frame height) to the hand. MORN table.
 // ---- SET 6 yourRoom(c?, t, st): the pillow POV bedroom. st = { drop 0..1 (0..0.7 forms on the crack, 0.7..1 falls to camera, grows to 90 px), dropDt 0.04
 //   (drop units per frame, for the 3-frame motion-blur trail) }. No camera needed (screen space).
+// ---- SET 7 roofClose(t, o): screen-space close-up of the thatch underside (night-1 attack, shots 3, 4, 22-24, 29): o { gap, dip, dust, blood, eye, lamp }; usage block at the end of the file.
 // ---- PROPS prop(kind, x, y, pxPerCm, st, t): kinds and ORIGIN (local cm, +y down), st keys:
 //   "bowl"    coconut-shell salt bowl 16 cm wide: origin bottom centre.            st {}
 //   "garlic"  braid, 6 bulbs, 45 cm long: origin = the nail (top centre).           st { sway deg }
@@ -923,4 +924,112 @@ export function yourRoom(c, t, st = {}) {
   // phone glow: a soft radial from the bottom edge (5 stops, no edge)
   const L = `<radialGradient id="tsPhone" cx="0.5" cy="1" r="1" fx="0.5" fy="1"><stop offset="0" stop-color="#a0c8ff" stop-opacity="0.25"/><stop offset="0.25" stop-color="#a0c8ff" stop-opacity="0.17"/><stop offset="0.5" stop-color="#a0c8ff" stop-opacity="0.09"/><stop offset="0.75" stop-color="#a0c8ff" stop-opacity="0.03"/><stop offset="1" stop-color="#a0c8ff" stop-opacity="0"/></radialGradient><circle cx="540" cy="${H}" r="420" fill="url(#tsPhone)" ${scr}/>`;
   return { back: B, light: L, front: "", stain: { x: sx, y: sy }, crackTip: tip, crack: { x: 640, y: 860 } };
+}
+
+// ---------------------------------------------------------------- SET 7 roofClose(t, o): the roof underside close-up (screen space, 1080 x 1920, NO camera maths)
+// Night-1 attack shots 3, 4, 22, 23, 24, 29 (FIX 1, 2 Dec 2026). Call mood() / lightState() first, defs() once, then:
+//   const r = roofClose(t, o);   scene = r.back + (your hand / tongue, clipped with r.clip) + r.front;  then grade(), vignette().
+//   o (defaults): gap 0 (0 = closed seam, 0.4 = a 170 x 55 px slit, 1 = a 460 x 320 px torn hole showing the night sky), dip 0 (0..1: the leaves around the gap press
+//   down 40 px; the bulge also shows as a soft lobe), dust 0 (0..1 of 14 flakes 8-14 px falling from the gap; falls also at gap 0 from the seam), blood 0 (0..1: a smear
+//   on the left torn leaf, 120 px, and a drip streak), eye 0 (0..1: a yellow eye in the slit: iris 46 px, pinpoint pupil, glow 80 px; needs gap > 0), lamp 1 (0..1 warm light
+//   from below on the lowest rows).
+//   Layout: thatch 9 overlapping rows of nipa leaves (scalloped tips down, nipa / nipaS alternating) over y 0..1340, 2 bamboo rafters (60 px) and 1 purlin; the
+//   mosquito net top (pale mesh, 2 tie strings up to the purlin) in the bottom 30 %. The gap centre is GX 540, GY 640 (r.hole = { x, y, w, h }).
+//   Returns { back, front, clip, hole, GX, GY }: clip = svg for a clipPath body (the hole + everything below its lower edge): put a hand / tongue that comes down
+//   through the gap in <clipPath id="..">r.clip</clipPath>. Deterministic: seeded by hash, animated only by t.
+export const ROOF = { GX: 540, GY: 640, bottom: 1340 };
+export function roofClose(t, o = {}) {
+  const gap = clamp(o.gap ?? 0), dip = clamp(o.dip ?? 0), dust = clamp(o.dust ?? 0), blood = clamp(o.blood ?? 0), eye = clamp(o.eye ?? 0), lamp = clamp(o.lamp ?? 1);
+  const { GX, GY } = ROOF, hw = gap <= 0 ? 0 : gap <= 0.4 ? lerp(40, 170, gap / 0.4) : lerp(170, 460, (gap - 0.4) / 0.6), hh = gap <= 0 ? 0 : gap <= 0.4 ? lerp(10, 55, gap / 0.4) : lerp(55, 320, (gap - 0.4) / 0.6);
+  const pull = (x, y) => dip * 40 * Math.exp(-(((x - GX) / 250) ** 2 / 2 + ((y - GY) / 230) ** 2 / 2));   // px a leaf point sinks near the gap
+  const id = (k) => `rc${k}${UID++}`;
+  let B = `<rect width="${W}" height="${H}" fill="#1a1020"/>`;
+  // ---- thatch rows, drawn bottom row first so each upper row's tips hang over the one below
+  const rows = 9, sp = 96;
+  for (let i = rows - 1; i >= 0; i--) {
+    const yb = -12 + i * 150, nCol = Math.ceil((W + 200) / sp);
+    B += `<rect x="-20" y="${n(yb)}" width="${W + 40}" height="120" fill="${M.nipaS}"/>`;
+    for (let k = 0; k < nCol; k++) {
+      const sd = i * 61 + k, x = -80 + k * sp + (i % 2) * sp / 2 + jit(sd, 5), L = 176 + jit(sd + 0.3, 14), tx = x + jit(sd + 0.6, 12) + 8, ty = yb + L;
+      const dy = pull(tx, ty), ty2 = ty + dy, mx = (x + tx) / 2;
+      const lit = (i / (rows - 1)) ** 1.2, col = mix((k + i) % 2 ? M.nipa : M.nipaS, "#e0903c", 0.6 * lit * lamp), pth = `M${n(x - sp / 2 - 3)},${n(yb)} L${n(x + sp / 2 + 3)},${n(yb)} L${n(x + sp / 2 - 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} L${n(tx)},${n(ty2)} L${n(x - sp / 2 + 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} Z`;
+      B += `<path d="${pth}" fill="${INK}" opacity="0.4" transform="translate(3,9)"/>`;
+      B += `<path d="M${n(x - sp / 2 - 3)},${n(yb)} L${n(x + sp / 2 + 3)},${n(yb)} L${n(x + sp / 2 - 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} L${n(tx)},${n(ty2)} L${n(x - sp / 2 + 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} Z" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.75"/>`;
+      if ((k + i) % 2 === 0) B += `<path d="M${n(x + 4)},${n(yb + 14)} L${n(tx)},${n(ty2 - 6)}" stroke="#ffb45a" stroke-width="3" opacity="${n(0.35 * (0.3 + 0.7 * lamp) * (0.4 + 0.6 * i / (rows - 1)))}" fill="none" stroke-linecap="round"/>`;
+    }
+  }
+  // ---- 2 rafters (60 px) and 1 purlin, in front of the leaves
+  const tube2 = (x0, y0, x1, y1, w, seed) => {
+    const a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, Ln = Math.hypot(x1 - x0, y1 - y0);
+    let s = `<g transform="translate(${n(x0)},${n(y0)}) rotate(${n(a)})"><rect x="0" y="${n(-w / 2)}" width="${n(Ln)}" height="${w}" fill="${M.bamboo}" ${sk(4)}/><rect x="0" y="${n(w * 0.05)}" width="${n(Ln)}" height="${n(w * 0.38)}" fill="${M.bambooS}" opacity="0.9"/>`;
+    for (let j = 1; j * 230 < Ln; j++) s += `<path d="M${n(j * 230 + jit(seed + j, 18))},${n(-w / 2)} L${n(j * 230 + jit(seed + j, 18))},${n(w / 2)}" ${sk(3)} fill="none"/>`;
+    return s + `</g>`;
+  };
+  B += tube2(150, -40, 205, 1400, 60, 3) + tube2(935, -40, 880, 1400, 60, 8) + tube2(-40, 1008, 1120, 996, 44, 13);
+  // ---- light: dark at the top, the lamp's amber on the lowest rows
+  const gd = id("g"), ga = id("g");
+  B += `<linearGradient id="${gd}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${ROOF.bottom}"><stop offset="0" stop-color="#1a1020" stop-opacity="0.82"/><stop offset="0.55" stop-color="#1a1020" stop-opacity="0.28"/><stop offset="1" stop-color="#1a1020" stop-opacity="0"/></linearGradient>`
+    + `<linearGradient id="${ga}" gradientUnits="userSpaceOnUse" x1="0" y1="${ROOF.bottom * 0.35}" x2="0" y2="${ROOF.bottom + 40}"><stop offset="0" stop-color="#ff9a24" stop-opacity="0"/><stop offset="1" stop-color="#ff9a24" stop-opacity="${n(0.35 * lamp)}"/></linearGradient>`
+    + `<rect width="${W}" height="${ROOF.bottom + 40}" fill="url(#${gd})"/><rect width="${W}" height="${ROOF.bottom + 40}" fill="url(#${ga})" style="mix-blend-mode:screen"/>`;
+  // the soft lobe where the leaves bulge down
+  if (dip > 0.02) B += `<ellipse cx="${GX}" cy="${n(GY + 40 * dip)}" rx="250" ry="${n(130 + 60 * dip)}" fill="#ff9a24" opacity="${n(0.16 * dip * (0.5 + 0.5 * lamp))}" filter="url(#tsBlur)"/>`;
+  // ---- the room below the thatch and the net top (pale mesh, 2 tie strings up to the purlin)
+  const nid = id("n");
+  B += `<rect y="${ROOF.bottom + 10}" width="${W}" height="${H - ROOF.bottom - 10}" fill="#1a1020"/>`
+    + `<radialGradient id="${nid}" cx="0.12" cy="0.6" r="0.9"><stop offset="0" stop-color="#ff9a24" stop-opacity="${n(0.38 * lamp)}"/><stop offset="1" stop-color="#ff9a24" stop-opacity="0"/></radialGradient><rect y="${ROOF.bottom}" width="${W}" height="${H - ROOF.bottom}" fill="url(#${nid})"/>`;
+  const netTop = `M-60,${H + 20} L-60,1620 Q-20,1410 300,1388 Q540,1372 780,1388 Q1100,1410 1140,1620 L1140,${H + 20} Z`;
+  B += `<path d="${netTop}" fill="#e8f0f8" opacity="0.26"/><path d="${netTop}" fill="url(#tsMesh)"/><path d="${netTop}" fill="url(#tsMesh)"/>`
+    + `<path d="M-20,1560 Q-6,1420 300,1396 Q540,1380 780,1396 Q1086,1420 1100,1560" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.5" stroke-linecap="round"/>`
+    + `<path d="M420,1392 Q470,1200 490,1000 M660,1392 Q610,1200 590,1000" fill="none" stroke="#f4f8ff" stroke-width="4" opacity="0.7" stroke-linecap="round"/>`
+    + `<circle cx="490" cy="1000" r="7" fill="#f4f8ff" opacity="0.8"/><circle cx="590" cy="1000" r="7" fill="#f4f8ff" opacity="0.8"/>`;
+  // ---- the hole
+  const hole = [];
+  if (gap > 0) {
+    const N = 22;
+    for (let k = 0; k < N; k++) {
+      const a = k / N * Math.PI * 2, tooth = k % 2 ? 1.12 + jit(k + 40, 0.07) : 0.9 + jit(k + 70, 0.06), tear = gap > 0.45 ? tooth : 1 + (tooth - 1) * 0.35;
+      hole.push({ x: GX + Math.cos(a) * hw / 2 * tear, y: GY + 10 * dip + Math.sin(a) * hh / 2 * tear });
+    }
+  }
+  const holeD = hole.length ? lineD(hole, true) : "";
+  if (hole.length) {
+    const sid = id("s"), cl = id("c");
+    B += `<clipPath id="${cl}"><path d="${holeD}"/></clipPath><path d="${holeD}" fill="${M.sky1}"/><g clip-path="url(#${cl})"><radialGradient id="${sid}"><stop offset="0" stop-color="${M.rim}" stop-opacity="0.35"/><stop offset="1" stop-color="${M.rim}" stop-opacity="0"/></radialGradient>`
+      + `<ellipse cx="${GX + 40}" cy="${GY}" rx="${n(hw * 0.7)}" ry="${n(hh * 0.8)}" fill="url(#${sid})"/>`
+      + Array.from({ length: 9 }, (_, i) => star4(GX + (hash(i + 300) - 0.5) * hw * 0.8, GY + (hash(i + 320) - 0.5) * hh * 0.7, 2 + 4 * hash(i + 340), "#fff6e0", 0.4 + 0.5 * hash(i + 360))).join("");
+    if (eye > 0.02) {   // the yellow eye in the slit: glow 80 px, iris 46 px, pinpoint pupil
+      const eid = id("e"), ey = GY + 10 * dip, op = n(eye);
+      B += `<radialGradient id="${eid}"><stop offset="0" stop-color="#ffd84a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient><circle cx="${GX}" cy="${n(ey)}" r="80" fill="url(#${eid})" opacity="${op}"/>`
+        + `<ellipse cx="${GX}" cy="${n(ey)}" rx="23" ry="${n(Math.min(23, hh / 2 + 4))}" fill="#e8b820" stroke="#a87a10" stroke-width="3" opacity="${op}"/><ellipse cx="${GX}" cy="${n(ey)}" rx="3" ry="${n(Math.min(11, hh / 2))}" fill="#120a12" opacity="${op}"/><circle cx="${GX - 8}" cy="${n(ey - 6)}" r="3.4" fill="#fff6a8" opacity="${op}"/>`;
+    }
+    B += `</g>`;
+  } else {
+    B += `<path d="M${GX - 100},${GY + 2} Q${GX - 50},${GY - 8} ${GX},${GY + 3} Q${GX + 55},${GY + 12} ${GX + 100},${GY} " stroke="#0a0510" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.95"/><path d="M${GX - 100},${GY - 5} Q${GX - 50},${GY - 15} ${GX},${GY - 4} Q${GX + 55},${GY + 5} ${GX + 100},${GY - 7}" stroke="${M.rim}" stroke-width="3.5" fill="none" opacity="0.6"/>`;
+  }
+  // ---- front: torn leaf edge (teal rim on the tips), hanging leaf ends, blood, dust
+  let F = "";
+  if (hole.length) {
+    F += `<path d="${holeD}" fill="none" stroke="${M.rim}" stroke-width="5" stroke-linejoin="round" opacity="${n(0.55 + 0.4 * gap)}"/>`;
+    for (let k = 1; k < hole.length; k += 2) { const p = hole[k], q = hole[(k + 1) % hole.length]; F += `<path d="M${pt(p)} L${pt(q)}" stroke="${M.rim}" stroke-width="7" stroke-linecap="round" opacity="0.8"/>`; }
+    // leaf ends hanging from the upper edge into the hole (grow with the gap), nipa colours, rim on the tips
+    const hang = [[-0.32, 0.55], [-0.12, 0.8], [0.14, 0.62], [0.34, 0.5]];
+    hang.forEach(([fx, fl], i) => {
+      const bx = GX + fx * hw, by = GY + 10 * dip - hh / 2 * Math.sqrt(Math.max(0, 1 - fx * fx / 0.25)) - 6, len = (30 + 90 * fl) * gap * (0.6 + 0.4 * gap), w = 26 + 8 * hash(i + 400);
+      if (len < 10) return;
+      F += `<path d="M${n(bx - w / 2)},${n(by)} L${n(bx + w / 2)},${n(by)} L${n(bx + 5 + jit(i + 420, 6))},${n(by + len)} Z" fill="${i % 2 ? M.nipa : M.nipaS}" stroke="${INK}" stroke-width="2" stroke-opacity="0.5"/><path d="M${n(bx + 5)},${n(by + len - 14)} L${n(bx + 5)},${n(by + len)}" stroke="${M.rim}" stroke-width="5" stroke-linecap="round" opacity="0.8"/>`;
+    });
+  }
+  if (blood > 0.02) {
+    const bx = GX - hw / 2 - 14, by = GY - 20, r = "#a3122e", rr = mix(r, M.nipaS, 0.2);
+    F += `<path d="M${n(bx + 6)},${n(by - 50)} Q${n(bx - 16)},${n(by - 10)} ${n(bx + 2)},${n(by + 18)} Q${n(bx + 16)},${n(by + 45)} ${n(bx - 4)},${n(by + 70)}" stroke="${rr}" stroke-width="${n(16 * blood)}" fill="none" stroke-linecap="round" opacity="${n(0.9 * blood)}"/>`
+      + `<path d="M${n(bx - 6)},${n(by + 40)} L${n(bx - 10)},${n(by + 40 + 95 * blood)}" stroke="${rr}" stroke-width="5" stroke-linecap="round" opacity="${n(0.85 * blood)}"/><ellipse cx="${n(bx - 10)}" cy="${n(by + 44 + 95 * blood)}" rx="5" ry="8" fill="${rr}" opacity="${n(0.85 * blood)}"/>`;
+  }
+  const nd = Math.round(14 * dust);
+  for (let i = 0; i < nd; i++) {
+    const ph = ((t * (0.22 + 0.2 * hash(i + 200)) + hash(i + 210)) % 1 + 1) % 1, sz = 8 + 6 * hash(i + 220), spread = Math.max(120, hw * 0.8);
+    const x = GX + (hash(i + 230) - 0.5) * spread + Math.sin(t * 2 + i * 1.7) * 16, y = GY + hh / 2 * 0.6 + ph * 780, op = Math.sin(Math.PI * Math.min(1, ph * 1.15)) * 0.9;
+    F += `<rect x="${n(-sz / 2)}" y="${n(-sz / 4)}" width="${n(sz)}" height="${n(sz / 2)}" rx="2" fill="${mix(M.nipa, "#fff0d8", 0.35)}" opacity="${n(op)}" transform="translate(${n(x)},${n(y)}) rotate(${n(t * 110 * (hash(i + 240) - 0.5) + i * 40)})"/>`;
+  }
+  const clip = `<path d="M-40,${n(GY + hh / 2 + 4 + 10 * dip)} L${W + 40},${n(GY + hh / 2 + 4 + 10 * dip)} L${W + 40},${H + 40} L-40,${H + 40} Z"/>${holeD ? `<path d="${holeD}"/>` : ""}`;
+  return { back: B, front: F, clip, hole: { x: GX, y: GY + 10 * dip, w: hw, h: hh }, GX, GY };
 }
