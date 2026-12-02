@@ -50,9 +50,11 @@ export function scan(lines, { wps = 3.0, until = 10 } = {}) {
 // Story length from the script (Jonny, 1 Dec 2026, the Hidebehind at 40.5 s: "really good. but sad that its so short"):
 // spoken words at 2.6 per second at normal speed (VoxCPM x1.15 reads incl. pauses: Hidebehind 94 words -> 40.5 s,
 // Yuki-onna 191 -> 73.9 s) plus 0.3 s between lines. Silent beats and songs come on top (El Coco 101 words -> 69.4 s),
-// so this is a floor. A NOTE, never a fail: no length target, the story is packed, not padded.
+// so this is a floor. A NOTE, never a fail. TARGET (Jonny, 1 Dec 2026 16:52 Berlin, Bloody Mary outline): "generally we
+// still should aim for 90-120sec for the video but we would still need them to be interesting so the story needs to be
+// told well" = 90-120 s at the posted speed (1.05x), reached with real scenes, never padding.
 export function estLength(lines) { const w = lines.reduce((a, l) => a + l[2].split(/\s+/).filter(Boolean).length, 0); return { words: w, s: w / 2.6 + 0.3 * Math.max(0, lines.length - 1) }; }
-export const SHORT_S = 50;
+export const POSTED = 1.05, SHORT_S = 90, LONG_S = 120; // posted seconds
 // shot table rows: | # | <line ref> | <shot text> | ...  -> rows whose line starts before `until`
 export function scanShots(md, early) {
   const out = [];
@@ -78,6 +80,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const n = found.filter((f) => f.kind !== "NAME").length + sh.length;
   console.log(`hookcheck: ${n} reset finding(s) + ${found.length - found.filter((f) => f.kind !== "NAME").length} NAME note(s) before ${until} s posted (${lines.length} lines, ~${wps} words/s)${n ? " -> stay with the threat to 10 s" : " -> PASS"}`);
   const len = estLength(lines);
-  console.log(`length: ~${len.s.toFixed(0)} s at normal speed from ${len.words} words + silent beats${len.s < SHORT_S ? ` -> NOTE SHORT: under ${SHORT_S} s; the Hidebehind (40.5 s) felt too short to Jonny, so add a real beat (a rehook, a second scare) or plan its silent beats` : ""}`);
+  const posted = len.s / POSTED;
+  console.log(`length: ~${len.s.toFixed(0)} s at normal speed (~${posted.toFixed(0)} s posted at ${POSTED}x) from ${len.words} words + 0.3 s between lines${posted < SHORT_S ? ` -> NOTE SHORT: words alone reach under the ${SHORT_S}-${LONG_S} s aim; add the planned silent and action beats from the shot table, and if it still falls short add a real scene (a rehook, another scare, a rule tested), never padding` : posted > LONG_S ? ` -> NOTE LONG: over ${LONG_S} s posted from words alone; cut a line that repeats a beat` : ""}`);
   process.exit(n && a.includes("--strict") ? 1 : 0);
 }
