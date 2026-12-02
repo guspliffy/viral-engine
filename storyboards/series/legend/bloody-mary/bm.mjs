@@ -207,8 +207,19 @@ function sinkSide(t, o = {}) {
 const SHOTS = [];
 const shot = (id, line, off, cam, fn) => SHOTS.push({ id, line, off, cam, fn });
 const lit = (tt) => ({ dir: [0.5, 1], col: "#ffb860", a: 0.7, sh: 0.4 });
-// 1 L00 FRAME 0 (F1): the palm presses flat on the glass from inside beside her reflected cheek, slides from 0.3 s
-shot("1", "L00", () => 0, [1.0, 1.06, 560, 1000], (u) => { const r = BM.frame0(u); return { s: r.svg + OVER + r.over, g: GR[37], f: [[330, 870, 190]] }; });
+// 1 L00 FRAME 0, draft 6 (Jonny 2 Dec: "more scary and not just the hand"; "i dont know if we need the hand at all"): no palm. Mary v7
+// stands in the glass behind Mia's reflection from frame 0, her face 1.1 x Mia's head (r 140.5 -> 154.5) and 40 px above it (Mia's head
+// centre 351, 839); the candle lights her from below (warm chin + cheek, the far half in shadow), a violet light on top; her eyes are
+// open from frame 0, an ungraded copy over the night grade; her head tilts 4 deg toward Mia over the shot, no blink. Mia: from 0.25 s
+// her eyes widen and the pupils shrink, the mouth opens to a small oval by 0.6 s, her eyes stay on her reflection, no head turn.
+// Push 1.00 -> 1.08 centred 70 % of the way from Mia's face to Mary's.
+const MQ1 = { hx: 720, hy: 806, k: 19.4 };   // 1.08 x Mia's head, 33 px higher: the hair top keeps 30 px under the L00 caption box through the push
+shot("1", "L00", () => 0, [1.0, 1.08, 609, 816], (u, x) => { const w = E((u - 0.25) / 0.35);
+  const mq = BM.maryIn(x.t, { ...MQ1, halo: 0, veil: [0.2, 0.35], look: [-0.6, 0.15], tilt: -4 * E(u / x.dur), lt: { dir: [-0.75, 0.66], col: "#ffb860", a: 0.7, sh: 0.8 } });
+  const behind = BM.glow(MQ1.hx, MQ1.hy + 9 * MQ1.k, 26 * MQ1.k, "cool", 0.28) + BM.litOver(mq.svg, MQ1.hx + 60, MQ1.hy - 2.2 * mq.head.r, MQ1.hx, MQ1.hy + 0.4 * mq.head.r, "#8a78ff", 0.45, 0);
+  const r = BM.frame0(u, { maryPalm: null, fogIn: [], trailsIn: [], maryBehind: behind, mia: { look: [0, 0.05], fear: lerp(0.45, 1, w), open: lerp(1, 1.15, w), mouth: u < 0.3 ? "press" : "talk", talk: 0.55 * E((u - 0.3) / 0.3) } });
+  const eyes = `<defs><clipPath id="bmMe1">${mq.eyeClip}</clipPath></defs><g clip-path="url(#bmMe1)" style="filter:brightness(1.2)">${mq.fig.svg}</g>`;
+  return { s: r.svg + OVER + r.over + eyes, g: GR[37], f: [[330, 870, 190], [MQ1.hx, MQ1.hy, mq.head.r]] }; });
 // 2 L01 reverse past Mia's shoulder: Zoe in phone light whispering in the door crack; the palm slides back into the dark at the mirror edge
 shot("2", "L01", () => LN("L01").at - 0.1, [1.0, 1.05, 600, 900], (u, x) => ({ s: BM.bathDoor(x.t, { crack: 1, sliver: BM.glassPalm({ wrist: { x: 1010 + 150 * E(u / 1.4), y: 900 }, root: { x: 1240, y: 1400 }, W: 150, halo: 0.6, inGlass: 1 }).svg }), g: GR[38], f: [[590, 860, 170]] }));
 // 2b: a new framing, a tight close on Zoe's face in the crack (BM.bathDoor's door, her head redrawn here so the lips whisper on L01)
