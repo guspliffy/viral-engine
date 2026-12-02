@@ -6,8 +6,12 @@
    "style": "intrigued, mysterious storyteller, low and close, steady pace"
   },
   "Z": {
-   "ref": "engine/voice/targets/legend-kid-ref.wav",
-   "style": "an 11-year-old girl at a sleepover, laughing, teasing"
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "an 11-year-old girl at a sleepover, laughing, teasing",
+   "steps": 30,
+   "cfg": 2.6,
+   "df": 20,
+   "af": "highpass=f=60,agate=threshold=0.01:ratio=3:attack=5:release=150,equalizer=f=3000:t=q:w=1:g=2,equalizer=f=220:t=q:w=1:g=1.5"
   },
   "M": {
    "ref": "engine/voice/targets/drude-kid-2-clean.wav",
@@ -195,6 +199,7 @@
   "L07": "a",
   "L09": "b",
   "L10": "c",
-  "L23b": "b"
+  "L23b": "b",
+  "L18b": "r3"
  }
 }
