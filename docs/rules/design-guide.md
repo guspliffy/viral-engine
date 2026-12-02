@@ -210,7 +210,9 @@ The repeat fault of both videos: a head on a pillow above a flat rug. Build a sl
 
 1. **Pillow** dented under the head; the head sunk 30 % into it and tilted 15-25 degrees.
 2. **Neck and collar visible.** The blanket's hem CURVES round the neck. A straight hem under a round head is a ball
-   on a shelf (or a head on a plate).
+   on a shelf (or a head on a plate). Draw the neck and collar BEHIND the blanket and let the hem sag in a shallow
+   soft U under the chin (0.55 head wide, 0.07 head deep, sides blending over 0.15 head, no outline). A neck painted
+   on the cloth below the hem reads as a stalk, and a deep narrow U reads as a keyhole (La Mano Peluda, 2 Dec).
 3. **Shoulders** lift the blanket 6-8 cm on each side of the neck.
 4. **Body mound** from shoulders to feet, 8-12 cm high, a rounded ridge with a lit side and a shadow side, the feet a
    small bump at the end. Two sleepers = two mounds with a valley.
@@ -403,6 +405,9 @@ braid, a toilet-like tub, a door colour jump, a stepped haft ...).
 - **When a design fix does not fix the read, the staging is wrong.** The hand design passed in round 2; the shots still
   hid it. Go back to A2 and A3 before touching the design again.
 - Re-run the phone sheet and the measuring pass for every changed shot. A fix is confirmed on its still, not claimed.
+- **Confirm a Sol fix at Sol's own time range.** On La Mano Peluda 26 of the 41 round-1 items marked FIXED came back
+  STILL in round 2: each was checked on some frame, not on the frames Sol named. Cut a 12 fps strip of Sol's exact
+  range (start-end +- 0.2 s), look at it at 360 px wide, and write the frame you checked next to each FIXED.
 - **"Checked by the director" is the same pass, plus a 12 fps strip of every pose held over 1 s.** On the Axeman
   there was no third review, and 7 of Sol's 29 round-1 items repeated 6 of Fable's 8 round-2 fixes (the cornet, the
   sleeping family, the gun on the lap, the newspaper, the jamb hand and clock, the box coat, the pillow hand).
