@@ -122,6 +122,10 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   allowed and wanted (calm before the storm), but each one sits between two higher-tension moments, never two lows in
   a row. The outline carries the check as a table: spot, why bored, fix.
 
+- **Never child abuse in true crime** (Jonny 1 Dec 2026: "no episodes with child abuse! never"; same day: "for
+  folklore this is okay but not for true crime since ths is true"): no real case that involves child abuse is ever
+  offered as a true crime option, not even with an "against" note (Mr Cruel was). Legend figures that beat or eat
+  children are fine for folklore. `tools/topic-check.py --crime` blocks known words and cases; name the case.
 - **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
   Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
   the spine, hook pattern, attention anchor and rehooks above; they replace nothing.

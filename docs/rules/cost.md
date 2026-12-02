@@ -1,0 +1,91 @@
+# Cost per video: builders build, small threads, one design (Jonny, 2 Dec 2026, ON TRIAL)
+
+Why: measured on 2 Dec 2026 (each thread's own usage record, list-price dollars), a video made the 1 Dec way cost
+about twice an older one: Axeman $110 against $36-78 for the seven videos of 29-30 Nov. Three causes:
+- **Every step re-reads the whole thread.** Threads ran at 300-360k tokens per step (29 Nov: ~145k); about two thirds
+  of the director's bill is this re-reading (one step at 300k is about 8-9 cents). The Axeman took ~1,000 steps.
+- **Design was paid two or three times**: Opus design, Fable fixes (13-15 + a 2nd round), then Fable people redraws and
+  a look change after the draft existed (Villisca: $40 of Fable before draft 1).
+- **The fixing ran in the most expensive place**: Sonnet builders did $12 of the Watcher, $0-4 of the 1 Dec videos;
+  Sol's 30-50 item lists were fixed inside the director's thread.
+Read with all numbers: https://claude.ai/artifact/3Hj6i1yN9LLW1Lokz8VC8M. Length (90-120 s) is Jonny's quality call
+and is not cut here. No fixed budget per video (Jonny, 10 Nov); the trial compares cost and quality.
+
+## Builders build, the big models instruct and review (Jonny, 2 Dec 2026)
+
+Jonny: "we should use the builders again" and "builders should build the bigger models should instruct and review
+then tell the builders what needs fixing and how to do this". Why they had vanished: a builder never wrote the clip,
+the camera or the acting (8 Nov), and in an svg2d video every shot is one board file holding all three, so the
+directors wrote everything themselves in their big threads.
+
+- **Builder (Sonnet 5.5 high) writes all the code:** the board (every shot), the character and creature rig code
+  from Fable's design spec, sets, props and light from the Opus spec, sound, the fixes, precheck clean-up, strips
+  and sheets. One task per brief, in its own fresh context, report under 30 lines.
+- **Director (Opus) instructs and reviews:** it decides story, staging, camera, acting and timing and writes them
+  as a shot spec the builder can follow without guessing (per shot: who is where, who looks where and why, what the
+  viewer must see before the next beat, cause and effect, camera numbers, beat times). It reviews the builder's
+  strips and sheets and sends numbered fixes that say what is wrong and how to fix it (shot, what, number).
+- **Fable 5.2 instructs and reviews designs:** it designs the people and creatures as a written spec plus the
+  reference sheet the builder draws to, and does the one check of the built sheets; it writes no rig code.
+- **Clear instructions (Jonny, 2 Dec: "the instructions for the builders must be clear enough for them to execute
+  properly"):** every board build goes out as a filled shot spec and every fix as a numbered fix list, both from
+  `docs/templates/SHOT-SPEC.md`, sent with `docs/templates/BRIEF.md`. No line left empty; a builder that would have
+  to guess stops and asks.
+- **Quality guard (8 Nov lesson, "the story logic was delegated"):** the logic lives in the director's shot spec,
+  never in the builder's head. A builder that has to guess asks instead of choosing. Two builder rounds on one item,
+  then the Opus senior builder takes it (rig, new checks, hard engine work); a third, the director.
+
+## More cuts from the 2 Dec audit (ON TRIAL with the rules above)
+
+Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew from 6-27k at spawn to 240-286k;
+13 poll steps in 17 min at ~280k waiting for one render; 4-5 wakes at ~230k just to see CI still running).
+- **Builders stay small:** at most ~12 fix items per builder, then a fresh one. `NOTES.md` keeps a function ->
+  file:line map so builders read 40-line slices; no whole-file reads of a lib over 50 KB.
+- **No polling:** a render, a CI run or a PC job runs in the background with one wake when done (run_in_background or
+  Monitor; `gh pr checks --watch`), never a sleep-and-check loop or retry timers.
+- **The brief names the tools:** exact commands and paths for stills, strips (`tools/svg2d/strips.mjs`), precheck and
+  the make script; builders do not write their own sheet or debug scripts. One sheet per fix batch, not per edit.
+- **Every fix is confirmed per item:** the builder's report lists each Sol or fix item with its burst-sheet path
+  (`tools/svg2d/solcheck.mjs`) and PASS or OPEN; the director checks a sample. Rounds 1-2 left 26-35 of ~60 items open
+  on earlier videos because items were called fixed without this; it is also what makes one Sol round safe.
+- **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
+  small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.
+
+## The four rules
+
+1. **A fresh, small context per phase.** The phases are: story (options, script, first-10-s check), design, board build
+   and rough draft, each Sol fix round, delivery (final, cover, post pack, PRs, improvement loop). The director hands
+   the board build, the design code and every Sol fix round to a builder that starts fresh with the clip's `NOTES.md`, the brief or
+   list for that phase and the files to touch, and gets back a short report (under 30 lines: what changed, what is
+   still open, where the sheets are). The director keeps only decisions in its own thread and reads sheets, not code.
+   Keep `NOTES.md` current at each phase end: it is the hand-over.
+2. **Design once, then freeze the look.** Fable 5.2 designs people and creatures, Opus sets, props and light, one
+   Fable check of the combined sheets (`docs/rules/design-brief.md`), all before the board is built. After the rough
+   draft exists: no restyle, redesign or people redraw, only fixes of something truly broken (a Sol item, a blocking
+   glitch, Jonny's own note). A new look idea goes to the next video.
+3. **Builders fix the Sol lists.** The director reads each Sol round, decides how every item is fixed (acting,
+   camera and story items included) and sends the builder a numbered fix list with the how. The builder fixes in
+   its own context with `NOTES.md`, the files and design-guide Part B; the director checks its strips and precheck,
+   then drafts. Max 2 Sol rounds stays.
+4. **Read only what the phase needs.** Not whole rule files at the start; each phase reads `docs/rules/playbook.md` (section 0 + its own section), then its card below, and a
+   full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
+   and post packs stay short.
+
+## Phase cards (read the card, then only the sections named)
+
+| Phase | Read | Done when |
+|---|---|---|
+| Story | `story.md` 1 and 2, `workflow.md` "First 10 seconds", the topic check | options picked, script passes hookcheck, full story locked shot by shot (SHOT-SPEC per shot) with the swipe-risk pass, Jonny's OK on it before any design or build (2 Dec), voices read |
+| Design | `design-brief.md` (the process + checklist), `design-guide.md` A0 + the sections the subjects need | one Fable check passed; look frozen from the rough draft on |
+| Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
+| Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
+| Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
+
+## The trial
+
+- Starts with the next new video; the five running on 2 Dec (Mano Peluda, Bloody Mary, Aufhocker, Villisca, Setagaya)
+  use rules 2-4 for the rest of their work.
+- Each delivery's ledger row adds the thread's cost (`get_session` usage `cost_usd`) and the thread size per step.
+- Judged on the next new video (a trial measure, not a budget stop): thread size per step mostly under ~180k, no
+  redesign after the rough draft, cost per posted minute near the Watcher's (~$40 a minute, 29 Nov), Sol round 1 no
+  worse than the last videos and Jonny's verdict on the video no worse. If a rule misses, it is named and changed.
