@@ -30,6 +30,9 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   (`node storyboards/lookdev/make-grip-tests.mjs --prop <kind> --hold <hold>`): look at the front and the side still
   before you report, and name the sheet under CHECKS. A book gripped at its spine because that was its origin
   (What if EP02) is caught here in a minute.
+- svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` (seconds, no render;
+  Jonny, 2 Dec 2026: arms are checked before the draft, not by Sol after it). Rig code that draws its own arms calls `logArm`
+  (limbs.mjs) once per arm, or armcheck can't see them. Put every WARN line under CHECKS; don't fix arms by your own choice.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.
 - Don't refactor, rename or "improve" anything outside the brief. Don't commit or push.
 

@@ -273,6 +273,16 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   precheck.mjs passes the scene's TIMELINE (it also makes a missing --out dir). Should lower `unseen` from openingcheck
   to 0. Proof: Axeman draft 3 via precheck: FAIL (2 HOLD) -> PASS, 7 shots 1.0-2.3 s; the posted final with --cuts
   flags only shot 7 SAME r 0.67 (a closer cut of the same bed at 9.9 s, borderline, real); without --cuts unchanged.
+- armcheck before Sol (2 Dec, from SomeOnesCrime Setagaya; waits for Jonny's "add them"): Sol round 1 had 40 items and 17
+  were the killer's arms (a sleeve across the chest, the cup arm looping back, the glove apart from the cuff, an elbow
+  above the shoulder); Jonny saw them himself ("the arms of the killer look weird") and no check could. `node
+  tools/svg2d/armcheck.mjs <board> [--lib <lib>]` reads the arms the board draws (limbs.mjs `logArm`, no render) at
+  the start, middle and end of every shot and warns ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS, CUFF_GAP, ARM_POP;
+  precheck runs it as one more section. Should lower Sol round 1's arm and body-join items (17 of 40 on Setagaya) and
+  `fix rounds`. Proof: Setagaya at fedc733 flags S03 and S03.2 (elbow 81-167 px over the shoulder, sleeve 1.25 head
+  widths across the chest), at the head neither; S10a, S10c and S16 are not flagged at fedc733 (what failed there is
+  contact and prop, not arm numbers); needs a 3-line logArm hook in a rig that draws its own arms (PR #429).
+
 ## Rows
 
 | date | video | s | new | lookups | layouts | fix rounds | unseen | renders | waits | steps | min | machine | director | $ | score | notes | test |
