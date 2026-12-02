@@ -146,7 +146,7 @@ function eyeF(x, y, w, h, o = {}) {
   s += `<path d="${top}" stroke="#000" stroke-opacity="0.14" stroke-width="${f(hh * 0.5)}" fill="none"/></g>`;
   return s + strokeP(top, lw, INK);
 }
-const browF = (x, y, w, o = {}, dir = 1) => { const fear = clamp(o.fear || 0), lift = fear * 9, knit = clamp(o.strain || 0) * 8 + clamp(o.stern || 0) * 6 - clamp(o.smile || 0) * 2; // dir: +1 = inner end on the right
+const browF = (x, y, w, o = {}, dir = 1) => { const fear = clamp(o.fear || 0), lift = fear * 9 + clamp(o.brow || 0) * 11, knit = clamp(o.strain || 0) * 8 + clamp(o.stern || 0) * 6 - clamp(o.smile || 0) * 2; // dir: +1 = inner end on the right
   const xi = x + dir * w, xo = x - dir * w, yi = y - lift * 1.3 + knit, yo = y + 3 - lift * 0.3;
   return strokeP(`M${f(xo)},${f(yo)} Q${f(x - dir * w * 0.1)},${f(Math.min(yi, yo) - 6)} ${f(xi)},${f(yi)}`, o.bw ?? 6, o.col || A.hairS); };
 function mouthF(x, y, w, o = {}) {
@@ -167,7 +167,7 @@ const PROFILE = "M78,-60 C84,-44 88,-24 88,-4 C86,6 90,14 96,24 C102,32 113,38 1
 function headLukas(hy, st, C, iw) {
   const c = Math.cos(rad(hy)), s = Math.sin(rad(hy)), oma = st.kind === "oma", R = oma ? SPEC.oma : SPEC.lukas, rx = R.rx, ry = R.ry;
   const skin = oma ? C.oSkin : C.skin, skinS = oma ? C.oSkinS : C.skinS, hairC = oma ? C.oHair : C.hair, hairS = oma ? C.oHairS : C.hairS, lineC = mix(skinS, INK, 0.3);
-  const fe = { fear: st.fear, strain: st.strain, smile: st.smile, talk: st.talk, blink: st.blink, look: st.look, lookY: st.lookY, stern: st.stern };
+  const fe = { fear: st.fear, strain: st.strain, smile: st.smile, talk: st.talk, blink: st.blink, look: st.look, lookY: st.lookY, stern: st.stern, brow: st.brow };
   const P = (lat, y, z) => [lat * c + z * s, y, z * c - lat * s];
   const eyeY = R.eyeY, bid = uid("ab");
   const blushDef = `<defs><radialGradient id="${bid}"><stop offset="0" stop-color="${A.blush}" stop-opacity="${R.blush}"/><stop offset="1" stop-color="${A.blush}" stop-opacity="0"/></radialGradient></defs>`;
@@ -205,7 +205,7 @@ function headLukas(hy, st, C, iw) {
     if (open < 0.18) p += strokeP(`M52,${ey + 1} Q66,${ey + 7} 80,${ey}`, 4.5, INK);
     else { const id = uid("ae"), topD = `M52,${f(ey + 2)} Q64,${f(ey - eh * 1.3)} 81,${f(ey - eh * 0.4)}`, sh = `${topD} Q82,${f(ey + eh * 0.7)} 68,${f(ey + eh * 0.85)} Q58,${f(ey + eh * 0.7)} 52,${f(ey + 2)} Z`, ir = R.eh * 0.9 * (1 - fr * 0.14);
       p += `<clipPath id="${id}"><path d="${sh}"/></clipPath><path d="${sh}" fill="#f8f4ee"/><g clip-path="url(#${id})"><ellipse cx="${f(72 + Math.max(-1, Math.min(1, st.look || 0)) * 4)}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.72)}" ry="${f(ir)}" fill="${R.iris}"/><ellipse cx="${f(74 + Math.max(-1, Math.min(1, st.look || 0)) * 4)}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.38)}" ry="${f(ir * 0.56)}" fill="#141021"/><circle cx="76" cy="${f(ey - ir * 0.45)}" r="${f(ir * 0.28)}" fill="#fff"/></g>` + strokeP(topD, 4.5, INK); }
-    const lift = fr * 9, knit = clamp(st.strain || 0) * 8 + clamp(st.stern || 0) * 6;
+    const lift = fr * 9 + clamp(st.brow || 0) * 11, knit = clamp(st.strain || 0) * 8 + clamp(st.stern || 0) * 6;
     p += strokeP(`M48,${f(ey - 21 - lift * 0.3)} Q64,${f(ey - 31 - lift)} 86,${f(ey - 24 - lift * 1.2 + knit)}`, R.bw, hairS);
     // mouth in profile: the line runs back from the lips
     const op_ = Math.max(clamp(st.talk || 0), fr * 0.7), sm = clamp(st.smile || 0) - 0.5 * clamp(st.stern || 0), my = 70;
@@ -238,9 +238,12 @@ function headLukas(hy, st, C, iw) {
     o += `<path d="M${pp(fr[0])}${crv(fr)} L${rx + 6},-90 L${-rx - 6},-90 Z" fill="${C.hair}"/>` + strokeP(smooth(fr.slice(2, 9)), 3, C.hairS, `opacity="0.8"`);
   }
   o += `</g><path d="${hp}" fill="none" ${sk(iw)}/>` + earS(-1, 1) + earS(1, 1);
-  const eyes = [-1, 1].map((g) => ({ g, e: P(g * R.eyeL, 0, 56), far: 1 - 0.5 * Math.max(0, g * s) })).filter((q) => q.e[2] > 5);
-  eyes.forEach(({ e, far }) => { o += eyeF(e[0], eyeY, R.ew * far, R.eh, { ...fe, look: (st.look || 0) + fx * 0.3, iris: R.iris }); });
-  eyes.forEach(({ g, e, far }) => { o += browF(e[0], eyeY - (oma ? 22 : 25), R.ew * far * 1.15, { ...fe, col: hairS, bw: R.bw }, -g); });
+  // Lukas: the far eye + brow slide toward the nose and squash/fade over a 20 degree yaw band (33..53), fully gone only at full profile
+  const yawA = Math.asin(Math.min(1, a)) * 180 / Math.PI, bandU = clamp((yawA - 33) / 20.13), bandV = 1 - bandU * bandU * (3 - 2 * bandU);
+  const eyes = [-1, 1].map((g) => ({ g, e: P(g * R.eyeL, 0, 56), far: 1 - 0.5 * Math.max(0, g * s), vis: oma || g * s <= 0 ? 1 : bandV })).filter((q) => (oma ? q.e[2] > 5 : q.vis > 0.004));
+  const slide = (q, svg) => (q.vis >= 1 ? svg : `<g opacity="${op(q.vis * 2.2)}" transform="translate(${f(q.e[0] + (nx - q.e[0]) * (1 - q.vis) * 0.8)},0) scale(${f(Math.max(0.02, q.vis))},1) translate(${f(-q.e[0])},0)">${svg}</g>`);
+  eyes.forEach((q) => { o += slide(q, eyeF(q.e[0], eyeY, R.ew * q.far, R.eh, { ...fe, look: (st.look || 0) + fx * 0.3, iris: R.iris })); });
+  eyes.forEach((q) => { o += slide(q, browF(q.e[0], eyeY - (oma ? 22 : 25), R.ew * q.far * 1.15, { ...fe, col: hairS, bw: R.bw }, -q.g)); });
   // the nose: a small soft underside, the bridge line fades in as the head turns
   o += strokeP(`M${f(nx - nd * 9)},${R.noseY - 2} Q${f(nx + nd * a * 4)},${R.noseY + 8} ${f(nx + nd * (9 + a * 8))},${R.noseY - 2}`, 4, lineC) + strokeP(`M${f(nx + nd * (2 + a * 4))},${R.noseY - 26} Q${f(nx + nd * (7 + a * 11))},${R.noseY - 10} ${f(nx + nd * (9 + a * 8))},${R.noseY - 2}`, 3.5, lineC, `opacity="${op((a - 0.1) * 2.5)}"`);
   if (!oma) o += `<circle cx="${f(nx + nd * a * 6)}" cy="${R.noseY - 2}" r="9" fill="${A.blush}" opacity="0.2"/>`;
@@ -319,7 +322,7 @@ function auHead(hy, r, C, iw, t) {
     const nx = P(0, 0, 66)[0]; o += strokeP(`M${f(nx)},-8 Q${f(nx + s * 10)},20 ${f(nx + s * 6)},34`, 3.5, C.auS) + strokeP(`M${f(nx - 6)},38 l3,-3 M${f(nx + 6)},38 l-3,-3`, 3, C.auD);
     // the too-wide grin: a thin closed line from cheek to cheek, up at the corners; whisper parts it, shriek opens it
     const L = P(-50 - grin * 8, 0, 30), R = P(50 + grin * 8, 0, 30), mx = P(0, 0, 64)[0], my = 64, up = 10 + grin * 8;
-    if (sh > 0.05) o += `<path d="M${f(L[0] + 14)},${my - 4} Q${f(mx)},${f(my - 14)} ${f(R[0] - 14)},${my - 4} Q${f(mx + 6)},${f(my + 30 + sh * 46)} ${f(L[0] + 14)},${my - 4} Z" fill="${C.auMouth}" ${sk(iw)}/>`;
+    if (sh > 0.01) o += `<path d="M${f(L[0] + 14)},${my - 4} Q${f(mx)},${f(lerp(my + 12, my - 14, Math.min(1, sh * 3)))} ${f(R[0] - 14)},${my - 4} Q${f(mx + 6 * Math.min(1, sh * 3))},${f(my - 2 + sh * 78)} ${f(L[0] + 14)},${my - 4} Z" fill="${C.auMouth}" ${sk(iw)}/>`;
     else if (wh > 0.05) o += `<path d="M${f(L[0])},${f(my - up)} Q${f(mx)},${f(my + 10)} ${f(R[0])},${f(my - up)} Q${f(mx)},${f(my + 10 + wh * 16)} ${f(L[0])},${f(my - up)} Z" fill="${C.auMouth}"/>`;
     o += strokeP(`M${f(L[0])},${f(my - up)} Q${f(mx)},${f(my + 12)} ${f(R[0])},${f(my - up)}`, 4.5, C.auMouth);
     o += strokeP(`M${f(L[0] + 6)},${f(my - up - 8)} Q${f(mx)},${f(my - 2)} ${f(R[0] - 6)},${f(my - up - 8)}`, 3, C.auL, `opacity="0.7"`);
@@ -346,7 +349,7 @@ const BOOT = [[-58, -118], [48, -118], [66, -34], [140, 6], [168, 48], [160, 80]
 function rigJoints(B, st, t) {
   const pose = st.pose ?? (st.step != null ? "walk" : "stand"), bend = clamp(st.bend || 0), run = pose === "run";
   const br = Math.sin((t / (2.6 - 1.2 * clamp(st.fear || st.strain || bend))) * TAU + (st.breath || 0));
-  let hipY = B.hipY + bend * 230, lean = st.lean ?? (5 + bend * 30), ankL, ankR, poleL = [0, 0, 1], poleR = [0, 0, 1], hipZ = 0;
+  let ku = 1, hipY = B.hipY + bend * 230, lean = st.lean ?? (5 + bend * 30), ankL, ankR, poleL = [0, 0, 1], poleR = [0, 0, 1], hipZ = 0;
   const p = st.step ?? 0;
   if (pose === "walk" || run) {
     const stride = (run ? 520 : 270) * (1 - 0.45 * bend), lift = (run ? 170 : 70) * (1 - 0.4 * bend);
@@ -356,7 +359,8 @@ function rigJoints(B, st, t) {
     hipY += (run ? 30 : 18 + 52 * bend + (st.dip || 0)) * (0.5 + 0.5 * Math.cos(2 * p)) + (run ? 40 : 0);   // the knees dip at every foot plant
     if (run) lean = st.lean ?? 16;
   } else if (pose === "crouch") { hipY = -430; lean = st.lean ?? 24; ankL = [150, -B.ank, 40]; ankR = [-140, -B.ank, -60]; hipZ = -120; }
-  else if (pose === "kneel") { hipY = -480 + (st.sink || 0) * 60; lean = st.lean ?? 30; ankL = [130, -B.ank, 300]; ankR = [-110, -40, -420]; poleR = [0, 1, 0.6]; }
+  else if (pose === "kneel") { ku = st.kneelU == null ? 1 : clamp(st.kneelU);   // kneelU 0..1: a deep standing crouch (rear foot flat behind him) sinks to the rear knee in the snow
+    hipY = lerp(-650, -480, ku) + (st.sink || 0) * 60; lean = st.lean ?? 30; ankL = [130, -B.ank, 300]; ankR = [-110, lerp(-B.ank, -40, ku), lerp(-250, -420, ku)]; poleR = [0, lerp(0.1, 1, ku), lerp(1, 0.6, ku)]; }
   else if (pose === "fall") { hipY = -470; lean = st.lean ?? 62; ankL = [120, -40, -380]; ankR = [-120, -40, -390]; poleL = poleR = [0, 1, 0.6]; hipZ = 40; }
   else { ankL = [B.hipW + 14, -B.ank, 10 + (st.wt || 0) * 30]; ankR = [-B.hipW - 14, -B.ank, -10]; hipY += 10; }
   const L = rad(lean), Tl = rad(st.tilt || 0), hip = [Math.sin(Tl) * 20, hipY, hipZ];
@@ -367,14 +371,15 @@ function rigJoints(B, st, t) {
   const neck = sp(B.spine + 20), lh = rad(lean * 0.45 + (st.nod || 0) - (run ? 10 : 0)), head = add(neck, [Math.sin(rad(st.headTilt || 0)) * B.headUp, -B.headUp * Math.cos(lh), B.headUp * Math.sin(lh)]);
   const hL = add(hip, [B.hipW, 0, 0]), hR = add(hip, [-B.hipW, 0, 0]);
   const kL = ik3(hL, ankL, B.thigh, B.shin, poleL), kR = ik3(hR, ankR, B.thigh, B.shin, poleR);
-  const J = { hip, sp, up, fwd, shL, shR, neck, head, hL, hR, kL: kL.j, kR: kR.j, aL: kL.b, aR: kR.b, br, lean, pose, p, run, bend };
+  const J = { hip, sp, up, fwd, shL, shR, neck, head, hL, hR, kL: kL.j, kR: kR.j, aL: kL.b, aR: kR.b, br, lean, pose, p, run, bend, ku };
   // wrists: swing by default, else st.wL / st.wR
   const sw = pose === "walk" || run ? Math.sin(p) * (run ? 260 : 120) * (1 - bend * 0.5) : 0;
   const defW = (g, sh) => add(sh, [g * (34 + bend * 20), B.up + B.fo - 40 - (run ? 200 : 0), g > 0 ? -sw + bend * 80 : sw + bend * 80]);
   const wt = (w, g, sh) => (typeof w === "function" ? w(J) : w) ?? defW(g, sh);
   const wL = wt(st.wL, 1, shL), wR = wt(st.wR, -1, shR);
   const eL = ik3(shL, wL, B.up, B.fo, st.elL ?? [0.5, 0.4, -1]), eR = ik3(shR, wR, B.up, B.fo, st.elR ?? [-0.5, 0.4, -1]);
-  Object.assign(J, { eL: eL.j, eR: eR.j, wL: eL.b, wR: eR.b });
+  const eo = (o, e) => (o == null ? e : typeof o === "function" ? o(J) : o);   // st.elbowL / st.elbowR: pin an elbow (the arm then folds where the board wants it)
+  Object.assign(J, { eL: eo(st.elbowL, eL.j), eR: eo(st.elbowR, eR.j), wL: eL.b, wR: eR.b });
   return J;
 }
 
@@ -390,25 +395,26 @@ function riderJoints(J, B, r, t) {
   const rise = r.rise || 0, hdx = r.dx || 0, headC = F(g * (lerp(-26, 152, lean) + hdx), lerp(372, 318, lean) + brC * 0.2 - hun + rise, lerp(-86, 64, lean));
   const sL = F(98, 170 - hun, -(bb + 56)), sR = F(-98, 170 - hun, -(bb + 56));
   const arms = r.arms ?? "chest", sl = clamp(r.slide ?? 1), gp = 1 - grip * 0.3;
-  const A2 = {   // [elbowL, wristL, elbowR, wristR] for side g = 1 (head over his left shoulder); mirrored for g = -1
+  const AM = {   // [elbowL, wristL, elbowR, wristR] for side g = 1 (head over his left shoulder); mirrored for g = -1
     chest: [F(186, 150, 6), F(-36 * gp, 74, bb + 26), F(-186, 150, 6), F(42 * gp, 30, bb + 30)],
     shoulders: [F(236, 120, -110), F(172, lerp(110, 50, sl), lerp(-30, 120, sl)), F(-236, 120, -110), F(-172, lerp(110, 50, sl), lerp(-30, 120, sl))],
     reach: [F(190, 330, 220), F(150, 400, 560), F(-190, 330, 220), F(-150, 400, 560)],
     throat: [F(184, 150, 24), F(-60, 146, bb * 0.66), F(-186, 140, 6), F(44 * gp, 100, bb + 30)],
     neck: [F(206, 112, 10), F(-54, 112, bb + 20), F(-206, 112, 10), F(60, 96, bb + 26)],
     up: [F(270, 400, -220), F(340, 620, -300), F(-270, 400, -220), F(-340, 620, -300)],
-  }[arms];
+  };
+  const au2 = clamp(r.armsU || 0), A2 = r.armsTo ? AM[arms].map((q, i) => add(scl(q, 1 - au2), scl(AM[r.armsTo][i], au2))) : AM[arms];   // armsTo + armsU 0..1: the grip opens, the arms lift away
   const mir = (p) => { const q = sub(p, O), lx = dot(q, lat); return sub(p, scl(lat, 2 * lx)); };
   const [eL0, wL0, eR0, wR0] = g > 0 ? A2 : [mir(A2[2]), mir(A2[3]), mir(A2[0]), mir(A2[1])];
   const limb = (a, e, w, l1, l2) => { const m = scl(add(a, w), 0.5), q = ik3(a, w, l1, l2, sub(e, m)); return [q.j, q.b]; };
   const [eL, wL] = limb(sL, eL0, wL0, AUW.UA, AUW.FA), [eR, wR] = limb(sR, eR0, wR0, AUW.UA, AUW.FA);
   const hipL = F(84, -150 - hun, -(bb + PK + 40)), hipR = F(-84, -150 - hun, -(bb + PK + 40));
-  const off = lift > 0.3;
+  const ou = clamp((lift - 0.1) / 0.3), mv = (a, b) => add(scl(a, 1 - ou), scl(b, ou));   // the legs let go gradually (no switch)
   // riding: knees out at his sides and up, ankles at his flanks, the long feet hooked round his belly toward the front
-  const kL0 = off ? F(170, -420, -300) : F(166, -170 - hun * 0.5, -130), kR0 = off ? F(-170, -420, -300) : F(-166, -170 - hun * 0.5, -130);
-  const aL0 = off ? F(150, -640, -200) : F(160, -330, bb * 0.5), aR0 = off ? F(-150, -640, -200) : F(-160, -320, bb * 0.5);
+  const kL0 = mv(F(166, -170 - hun * 0.5, -130), F(170, -420, -300)), kR0 = mv(F(-166, -170 - hun * 0.5, -130), F(-170, -420, -300));
+  const aL0 = mv(F(160, -330, bb * 0.5), F(150, -640, -200)), aR0 = mv(F(-160, -320, bb * 0.5), F(-150, -640, -200));
   const [kL, aLeg] = limb(hipL, kL0, aL0, AUW.TH, AUW.SH), [kR, aRg] = limb(hipR, kR0, aR0, AUW.TH, AUW.SH);
-  const toeL = off ? add(aLeg, scl(fwd, 170)) : F(40, -320, bb + 50), toeR = off ? add(aRg, scl(fwd, 170)) : F(-40, -310, bb + 50);
+  const toeL = mv(F(40, -320, bb + 50), add(aLeg, scl(fwd, 170))), toeR = mv(F(-40, -310, bb + 50), add(aRg, scl(fwd, 170)));
   return { O, F, up, fwd, pelvis, mid, chest, neck, headC, sL, sR, eL, wL, eR, wR, hipL, hipR, kL, aLeg, kR, aRg, toeL, toeR, lift, fade: clamp(r.fade || 0) };
 }
 
@@ -443,21 +449,25 @@ function riderItems(R, r, Pj, C, iw, t, yaw) {
     tor += `<path d="${d}" stroke="${C.auS}" stroke-width="${f(9 + iw)}" fill="none" stroke-linecap="round"/>` + strokeP(smooth(sp.map((q) => [q[0] - 7, q[1]])), 5, C.auL, `opacity="0.8"`);
     [-1, 1].forEach((g) => { const a2 = S(add(R.chest, [g * 50, -10, -60])), b2 = S(add(R.chest, [g * 104, 40, -40])), c2 = S(add(R.chest, [g * 40, 90, -50])); tor += `<path d="M${pp(a2)} Q${pp(b2)} ${pp(c2)}" stroke="${C.auS}" stroke-width="7" fill="none" opacity="0.6"/>`; }); }
   tor += `</g>`;
-  if (r.handsOnly !== 2) items.push({ d: S(R.chest)[2] + 1, svg: tor, rider: 1 });
+  if (r.handsOnly !== 2 && r.handsOnly !== 3) items.push({ d: S(R.chest)[2] + 1, svg: tor, rider: 1 });
   // arms: one bony tapered limb shoulder -> elbow -> wrist, then the simple attachedArm hand (hand only)
   [[R.sL, R.eL, R.wL, 1], [R.sR, R.eR, R.wR, -1]].forEach(([sh, el, wr, g]) => {
-    const a = S(sh), e = S(el), w = S(wr), lb = r.handsOnly === 2 ? { fill: "", ink: "" } : r.handsOnly ? bonyLimb([[lerp(e[0], w[0], 0.55), lerp(e[1], w[1], 0.55)], [lerp(e[0], w[0], 0.78), lerp(e[1], w[1], 0.78)], w], [38, 35, 33], C.au, C.auS, iw) : bonyLimb([a, e, w], AUW.arm, C.au, C.auS, iw);
+    const gx = sh[0] >= R.O[0] ? 1 : -1, a = S(sh), e = S(el), w = S(wr), lb = r.handsOnly === 2 ? { fill: "", ink: "" } : r.handsOnly === 3 ? bonyLimb([S(R.F(gx * 40, r.armUp ?? 190, -40)), S(R.F(gx * 215, 70, 0)), w], [52, 44, 34], C.au, C.auS, iw) : r.handsOnly ? bonyLimb([[lerp(e[0], w[0], 0.55), lerp(e[1], w[1], 0.55)], [lerp(e[0], w[0], 0.78), lerp(e[1], w[1], 0.78)], w], [38, 35, 33], C.au, C.auS, iw) : bonyLimb([a, e, w], AUW.arm, C.au, C.auS, iw);
     const pose = "palm";
     const hand = foreArm(e, w, { scale: 0.5, sleeve: C.au, skin: C.au, pose, sq: 0.6, bare: 1, handOnly: 1, mirror: (g > 0) !== (s >= 0) });
     items.push({ d: (a[2] + e[2] + w[2]) / 3 + 1, svg: lb.fill + lb.ink + hand, rider: 1 });
   });
   // legs folded round his waist: one bony limb hip -> knee -> ankle, the long foot hooked forward round his belly
-  if (r.dissolve) { let fl = ""; for (let i = 0; i < 70; i++) { const u = hash(i * 1.3), v = hash(i * 2.7), q = S(add(add(R.pelvis, scl(R.up, -lerp(0, 520, u) + 60)), [lerp(-260, 260, v), 0, 0])), dr = (t * 140 + i * 37) % 160; fl += `<circle cx="${f(q[0] + jit(i, 30))}" cy="${f(q[1] + dr)}" r="${f(5 + 7 * hash(i * 5.1))}" fill="${C.auL}" opacity="${op(0.9 - u * 0.6)}"/>`; }
-    items.push({ d: S(R.pelvis)[2], svg: fl, rider: 1 }); }
-  else if (r.handsOnly !== 2) [[R.hipL, R.kL, R.aLeg, R.toeL, 1], [R.hipR, R.kR, R.aRg, R.toeR, -1]].forEach(([hp, kn, an, to, g]) => {
+  const dsv = clamp(r.dissolve || 0);
+  if (dsv > 0) { let fl = ""; const chn = [R.pelvis, R.mid, R.chest, R.neck, R.headC];   // snow flecks born along the whole body (low first), drifting up and away as it goes
+    for (let i = 0; i < 120; i++) { const u = hash(i * 1.3), v = hash(i * 2.7) * 2 - 1, x4 = u * 4, k = Math.min(3, Math.floor(x4)), w4 = x4 - k, q0 = add(scl(chn[k], 1 - w4), scl(chn[k + 1], w4)), q = S(add(q0, [v * 150 * (1 - 0.4 * u), 0, 0]));
+      const ph = clamp((dsv - (hash(i * 2.1) * 0.35 + u * 0.15)) / 0.5), vis = ph > 0 && ph < 1 ? Math.sin(Math.PI * Math.pow(ph, 0.6)) : 0;
+      fl += `<circle cx="${f(q[0] + jit(i, 30) + ph * (120 + 160 * hash(i * 4.4)))}" cy="${f(q[1] - ph * (260 + 220 * hash(i * 6.1)) + Math.sin(t * 3 + i) * 10)}" r="${f(5 + 8 * hash(i * 5.1))}" fill="${C.auL}" opacity="${op(0.95 * vis)}"/>`; }
+    items.push({ d: S(R.pelvis)[2], svg: fl, rider: 1, nofade: 1 }); }
+  if (r.handsOnly !== 2 && r.handsOnly !== 3 && dsv < 0.45) [[R.hipL, R.kL, R.aLeg, R.toeL, 1], [R.hipR, R.kR, R.aRg, R.toeR, -1]].forEach(([hp, kn, an, to, g]) => {
     const a = S(hp), k = S(kn), b = S(an), tt = S(to), lb = bonyLimb([a, k, b], AUW.leg, C.au, C.auS, iw);
-    const curl = (tt[0] - b[0]) * (k[1] - b[1]) - (tt[1] - b[1]) * (k[0] - b[0]) > 0 ? -1 : 1;
-    items.push({ d: (a[2] + k[2] + b[2]) / 3, svg: lb.fill + lb.ink + auFoot(b, tt, C.au, C.auS, iw, curl), rider: 1 });
+    const curl = (tt[0] - b[0]) * (k[1] - b[1]) - (tt[1] - b[1]) * (k[0] - b[0]) > 0 ? -1 : 1, lg = lb.fill + lb.ink + auFoot(b, tt, C.au, C.auS, iw, curl);
+    items.push({ d: (a[2] + k[2] + b[2]) / 3, svg: dsv > 0 ? `<g opacity="${op(1 - dsv / 0.45)}">${lg}</g>` : lg, rider: 1 });
   });
   // the neck (attachedNeck) + the head, 1.3x a human head. r.headFront: it is drawn over everything (on top of his hat)
   const hc = S(R.headC), nk = S(R.neck), hy = yaw + (r.face || 0), tilt = (r.tilt ?? 0) + (r.lean || 0) * (r.side ?? 1) * -8, hs = r.headS ?? AUW.head;
@@ -488,7 +498,7 @@ function person(kind, st, t) {
     let o = th.ink + sh.ink + th.fill + sh.fill;
     if (!oma) o += strokeP(`M${f(kk[0] - 30)},${f(kk[1] - 12)} q20,14 46,4 M${f(kk[0] - 22)},${f(kk[1] + 10)} q16,8 36,0`, 4, legS, `opacity="0.8"`) + strokeP(`M${f(a[0])},${f(a[1])} L${pp(kk)} L${pp(b)}`, 3, "#e0b04a", `opacity="${c < -0.2 ? 0 : 0.35}" stroke-dasharray="8 10"`);
     // boot or slipper: profile or front shape
-    const fl = an[1] > -B.ank - 10, side = Math.abs(s) > 0.45, gs = s >= 0 ? 1 : -1, footRot = J.pose === "kneel" && g < 0 ? 60 : J.pose === "fall" ? 70 : 0;
+    const fl = an[1] > -B.ank - 10, side = Math.abs(s) > 0.45, gs = s >= 0 ? 1 : -1, footRot = J.pose === "kneel" && g < 0 ? 60 * J.ku : J.pose === "fall" ? 70 : 0;
     const bc = oma ? C.slip : C.boot, bs = oma ? C.slip : C.bootS, kb = oma ? 0.62 : 0.8;
     let bt;
     if (side) { const pts = BOOT.map(([z, yy]) => [z * gs * kb, yy * kb]); bt = `<g transform="translate(${f(b[0])},${f(b[1] + (oma ? 30 : 0))}) rotate(${f(gs * footRot)})"><path d="${loop(oma ? [[-60 * gs, 10], [60 * gs, -12], [130 * gs, 10], [140 * gs, 44], [-64 * gs, 44]] : pts)}" fill="${bc}" ${sk(iw)}/>` + (oma ? `<path d="M${f(10 * gs)},-6 Q${f(70 * gs)},-14 ${f(120 * gs)},10" stroke="${C.fur}" stroke-width="16" fill="none" stroke-linecap="round"/>` : `<path d="M${f(-72 * gs)},60 L${f(162 * gs)},60 L${f(158 * gs)},80 L${f(-72 * gs)},80 Z" fill="${C.sole}"/><path d="M${f(-58 * gs)},-100 L${f(48 * gs)},-100" stroke="${bs}" stroke-width="10"/>` + strokeP(`M${f(60 * gs)},-10 Q${f(110 * gs)},10 ${f(150 * gs)},50`, 10, C.snow, `opacity="0.85"`)) + `</g>`; }
@@ -593,7 +603,7 @@ function person(kind, st, t) {
   items.push({ d: S(J.head)[2] + 8, svg: hs, head: 1 });
   // the rider
   let R = null, rh = null;
-  if (st.rider) { const r = { ...st.rider, packed: (st.pack ?? "on") === "on" }; R = riderJoints(J, B, r, t); const ri = riderItems(R, r, S, C, iw, t, yaw); rh = ri.head; items.push(...ri.items.map((it) => ({ ...it, svg: (R.fade > 0 ? `<g opacity="${op(1 - R.fade)}">${it.svg}</g>` : it.svg) }))); }
+  if (st.rider) { const r = { ...st.rider, packed: (st.pack ?? "on") === "on" }; R = riderJoints(J, B, r, t); const ri = riderItems(R, r, S, C, iw, t, yaw); rh = ri.head; items.push(...ri.items.map((it) => ({ ...it, svg: (R.fade > 0 && !it.nofade ? `<g opacity="${op(1 - R.fade)}">${it.svg}</g>` : it.svg) }))); }
   if (st.headOver) items.forEach((it) => { if (it.head && !it.rider) it.d = 1e5; });   // nothing of the rider ever crosses his face
   const show = st.hide === "body" ? items.filter((it) => it.rider) : st.hide === "rider" ? items.filter((it) => !it.rider) : items;
   show.sort((a, b) => a.d - b.d);
