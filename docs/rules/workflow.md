@@ -422,7 +422,9 @@ has passed it. The order:
    check in one go (scalecheck, framecheck, motioncheck with SNAP / DEAD_HOLD / CUT_POP, openingcheck at 1.05x, ~15 s)
    and writes PRECHECK.md next to the draft. It also runs `tools/svg2d/armcheck.mjs` (2 Dec, from Setagaya: 17 of Sol's
    40 were arm and body joins): ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS (sleeve across the chest), CUFF_GAP, ARM_POP
-   from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs).
+   from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
+   the board is built, before the first draft render (Jonny, 2 Dec 2026: "the arms should be checked even before the draft
+   so we dont waste token on double checks"); the precheck run here only confirms nothing came back.
    Fix each finding, or mark it "intended: <why>"; the intended ones go into
    the Sol prompt as known so Sol spends no items on them. Goal: **Sol round 1 under 15 items** (17 videos 28 Nov -
    1 Dec: 39 on average, 667 items: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light and colour jumps 22 %,
