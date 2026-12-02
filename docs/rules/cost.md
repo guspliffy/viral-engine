@@ -35,6 +35,22 @@ directors wrote everything themselves in their big threads.
   never in the builder's head. A builder that has to guess asks instead of choosing. Two builder rounds on one item,
   then the Opus senior builder takes it (rig, new checks, hard engine work); a third, the director.
 
+## More cuts from the 2 Dec audit (ON TRIAL with the rules above)
+
+Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew from 6-27k at spawn to 240-286k;
+13 poll steps in 17 min at ~280k waiting for one render; 4-5 wakes at ~230k just to see CI still running).
+- **Builders stay small:** at most ~12 fix items per builder, then a fresh one. `NOTES.md` keeps a function ->
+  file:line map so builders read 40-line slices; no whole-file reads of a lib over 50 KB.
+- **No polling:** a render, a CI run or a PC job runs in the background with one wake when done (run_in_background or
+  Monitor; `gh pr checks --watch`), never a sleep-and-check loop or retry timers.
+- **The brief names the tools:** exact commands and paths for stills, strips (`tools/svg2d/strips.mjs`), precheck and
+  the make script; builders do not write their own sheet or debug scripts. One sheet per fix batch, not per edit.
+- **Every fix is confirmed per item:** the builder's report lists each Sol or fix item with its burst-sheet path
+  (`tools/svg2d/solcheck.mjs`) and PASS or OPEN; the director checks a sample. Rounds 1-2 left 26-35 of ~60 items open
+  on earlier videos because items were called fixed without this; it is also what makes one Sol round safe.
+- **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
+  small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.
+
 ## The four rules
 
 1. **A fresh, small context per phase.** The phases are: story (options, script, first-10-s check), design, board build
@@ -51,7 +67,7 @@ directors wrote everything themselves in their big threads.
    camera and story items included) and sends the builder a numbered fix list with the how. The builder fixes in
    its own context with `NOTES.md`, the files and design-guide Part B; the director checks its strips and precheck,
    then drafts. Max 2 Sol rounds stays.
-4. **Read only what the phase needs.** Not whole rule files at the start; each phase reads its card below, and a
+4. **Read only what the phase needs.** Not whole rule files at the start; each phase reads `docs/rules/playbook.md` (section 0 + its own section), then its card below, and a
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
 
@@ -59,7 +75,7 @@ directors wrote everything themselves in their big threads.
 
 | Phase | Read | Done when |
 |---|---|---|
-| Story | `story.md` 1 and 2, `workflow.md` "First 10 seconds", the topic check | options picked, script passes hookcheck, voices read |
+| Story | `story.md` 1 and 2, `workflow.md` "First 10 seconds", the topic check | options picked, script passes hookcheck, full story locked shot by shot (SHOT-SPEC per shot) with the swipe-risk pass, Jonny's OK on it before any design or build (2 Dec), voices read |
 | Design | `design-brief.md` (the process + checklist), `design-guide.md` A0 + the sections the subjects need | one Fable check passed; look frozen from the rough draft on |
 | Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
