@@ -1,0 +1,36 @@
+0.00-1.83 | shot 0 | N: "Don't stop. Don't turn around." | picture: F1 frame 0: shadow with a second head, he walks
+1.83-3.47 | shot 1 | N: "Your backpack just got heavier." | picture: the hands slide over his shoulders
+3.47-5.22 | shot 2 | N: "Every step, it gets heavier." | picture: the prints get deeper
+5.22-7.53 | shot 3 | N: "Germans call it the Aufhocker. The one that jumps on your back." | picture: he can't turn his head; its head above his
+7.53-9.24 | shot 3b | N: "Germans call it the Aufhocker. The one that jumps on your back." | picture: punch-in on the two heads
+9.24-10.95 | shot 4 | N: "It waits where paths cross. By bridges. By churchyards." | picture: the churchyard, the clock at 11:56
+10.95-13.40 | shot 4b | N: "It waits where paths cross. By bridges. By churchyards." | picture: up to the crosses and the clock: "By bridges. By churchyards."
+13.40-16.91 | shot 5 | N: "He tried to drop the backpack." | picture: the backpack drops ... his knees stay bent
+16.91-18.41 | shot 6 | C: "Carry me." | picture: ECU his ear: "Carry me."
+18.41-20.26 | shot 7 | O: "Whatever follows you tonight... don't let it on your back." | picture: earlier tonight: Oma wraps his scarf
+20.26-22.27 | shot 7d | O: "Whatever follows you tonight... don't let it on your back." | picture: closer on her hands at his scarf
+22.27-26.54 | shot 8 | O: "Your Opa carried one home from the churchyard once. He never stood straight again." | picture: Oma close: Opa
+26.54-28.70 | shot 8b | O: "Your Opa carried one home from the churchyard once. He never stood straight again." | picture: punch-in: "He never stood straight again."
+28.70-32.18 | shot 7b | O: "If it gets on, keep walking. Don't fall. When the church bell rings, it has to let go." | picture: the rule, closer on the two of them
+32.18-35.98 | shot 7c | O: "If it gets on, keep walking. Don't fall. When the church bell rings, it has to let go." | picture: wide again: "When the church bell rings..."
+35.98-38.71 | shot 9 | N: "The last bus left him at the crossroads." | picture: calm: the last bus pulls away
+38.71-41.15 | shot 10 | N: "It started as a little dog." | picture: the little dog, he pats it (shadow too long)
+41.15-43.10 | shot 11 | K: "Go home!" | picture: "Go home!" ... it is closer every time
+43.10-45.98 | shot 11b | N: "It kept following. A little closer every time he looked back." | picture: on the dog: closer, bigger
+45.98-47.48 | shot 12 | N: "Then it started to grow." | picture: its shadow grows up the bank
+47.48-49.01 | shot 13 | N: "Then it jumped." | picture: the leap (pull back)
+49.01-50.71 | shot 14 | N: "Two minutes to midnight." | picture: 11:58, the hand ticks over
+50.71-52.50 | shot 15 | K: "Oma. It's so heavy." | picture: the phone: Lukas side, bent double
+52.50-56.35 | shot 15c | O: "Lukas, listen. Don't fall. Whatever you do... don't fall." | picture: Oma side: "Lukas, listen."
+56.35-59.75 | shot 15b | O: "Lukas, listen. Don't fall. Whatever you do... don't fall." | picture: both: "Whatever you do... don't fall."
+59.75-63.01 | shot 16 | N: "At the bridge, he looked down at the black water..." | picture: calm: the bridge, he leans over
+63.01-66.15 | shot 17 | N: "and saw what he was carrying." | picture: THE REFLECTION (held)
+66.15-68.29 | shot 18 | N: "Five lamps to Oma's door. With every lamp, his knees bent lower." | picture: five lamps, he trudges on
+68.29-71.15 | shot 18b | N: "Five lamps to Oma's door. With every lamp, his knees bent lower." | picture: side, close: every lamp he bends lower
+71.15-74.35 | shot 19 | N: "If you fall... it never gets off." | picture: he falls to one knee, the arm at his throat
+74.35-77.34 | shot 20 | N: "Then the bell rang." | picture: BONG: it shrieks and lets go
+77.34-78.56 | shot 21 | N: "Safe." | picture: Oma pulls him in. "Safe."
+78.56-80.84 | shot 22 | N: "Safe." | picture: the dents (silent), her hand brushes, stops
+80.84-83.76 | shot 23 | O: "Lukas... you brought your backpack?" | picture: the backpack on the hook
+83.76-87.60 | shot 23b | K: "I dropped it. In the lane." | picture: "I dropped it. In the lane."
+87.60-91.56 | shot 24 | N: "It let go of him. Not of the house." | picture: wet paw prints up the stairs. Cut.
