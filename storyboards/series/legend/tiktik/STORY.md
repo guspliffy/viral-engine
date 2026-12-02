@@ -58,3 +58,17 @@ Script v2 = lines.json (26 lines, 246 words, ~102 s at 1x -> ~97 s posted). Line
 | 70 | Lia throws the salt | 74 s it flees | was it really the neighbour? |
 | 77 | proof | 80 s the bandaged hand (Ben's cut) | 86 s L24: "still smiles at every pregnant woman she meets" -> it is still out there |
 | 89 | to YOU: L25-L26 | never (the last open question goes home with the viewer) | |
+
+## Opening 0-10 s v2 (sent to Jonny 2 Dec ~13:58 Berlin; F1 cutaway starred, F2 face + shadow through leaves, F3 exterior not recommended)
+0-2.3 cutaway (creature ~28 % height against the moon, brightest; Lia under the net below; head bob 0.35 s, eyes open 0.4 s; push) / 2.3 Lia's face from above, hand to belly / 4.6 her view up, leaves dip per tik, dust / 6.9 thatch tight, leaves part, yellow eye glint, silence / 8.6 the eye blinks: a human woman's eye with laugh lines (L03 "someone you know"), a drop falls through the net toward her belly.
+
+## Swipe review v2 (Jonny 2 Dec 13:54 Berlin: where would a viewer get bored; too many long still frames; lows in a row after a high)
+Shot length: first half max 2.5 s per framing, second half max 3 s, every shot with real action (no push over a fixed pose); the only longer holds are the 2 s silence (L13: flame bends, Ben's knuckles whiten, leaves dip) and the upside-down face (2.5 s, she breathes, hair sways, tongue tip). -> about 40 shots instead of 26.
+| spot (1x) | risk | fix |
+|---|---|---|
+| 12-20 s day soup, right after the opening high | calm after a high | L03 just made her a suspect: open the day on her smile ECU with the SAME laugh lines as the eye in the gap; 4 framings (ladder climb, smile, hand reaching for the belly, Lia leaning back); the hand reaching is a threat beat |
+| 20-26 s L06 (5 s line) | one long shot | 2 framings: Lola leans in -> ECU eye with the upside-down reflection |
+| 26-34 s Lola's two lines + preparations | talking head, set-up | 4 framings: Lola's face / salt bowl pushed into Lia's hands / the neighbour walking off, glances back, smile drops / night: salt poured, garlic, Ben sits with the bolo, the empty cradle swings |
+| 46-50 s tongue | one long slide | 2 framings: from Ben's eyes up, then tight on the tongue nearing the belly |
+| 58-64 s night 2 listening | still waiting | 3 framings: bolo slipping from Ben's knees, Lia's ear/eyes, the ticking stops on a dust fall |
+| 74-90 s after the climax: morning, baby, "still smiles" | 3 low beats in a row after the biggest high | cut the separate "baby born healthy" line: the baby is shown in Lia's arms UNDER L24 while the neighbour passes outside the window smiling in; morning = the bandage reveal (a high); then straight to YOU |
