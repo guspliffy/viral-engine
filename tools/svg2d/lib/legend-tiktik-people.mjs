@@ -23,7 +23,7 @@
 //        mid (after the torso, before the near arm), front (over everything); midAbs (final body coords, over legs and lap, under the torso).
 //   headSvg(who, st)        the head alone, origin = head centre Hc, same face kit at every size (K = 9 for close ups)
 //   headBackSvg(who, st)    the back of the head (view "b")
-//   lyingLia(st)  st: pose "back"|"side" (back), open, lookY, brow, handW:[x,y] (back: W of the near hand, default (77,-31)),
+//   lyingLia(st)  st: pose "back"|"side" (back), open, lookY, brow, handW:[x,y] (back: W of the near hand, default (77,-31)), handE:[x,y] (exact elbow with handW), handAng deg, breathVis 0..1 (0: the blanket rises with st.breath; SOL R1 FIX 1),
 //        grip 0..1 (fingers tighten), t, breath. Origin = mattress top under the crown, x toward the feet, y down.
 //   props: bedProp(), stoolProp(), benchProp(), sillProp(), ladderProp(), pot(cx,cy), bowl(cx,cy,rot), bolo(handle,tip,rot),
 //        garlicBraid(cx,cy), cradleBundle(): grey stand-ins, in u (design props are Opus's)
@@ -233,6 +233,10 @@ export function ARM(S, Wt, o) {
   // the hand (limbs.mjs 'simple' look), cut free of its forearm at the wrist
   let root = { x: E[0] * 5, y: E[1] * 5 };
   if (o.handAng != null) { const L = Math.hypot(W[0] - E[0], W[1] - E[1]) || 20, a = o.handAng * Math.PI / 180; root = { x: (W[0] - Math.sin(a) * L) * 5, y: (W[1] + Math.cos(a) * L) * 5 }; }
+  if (o.hold) {   // SOL R1 FIX 7: a held prop (svg in u, origin = its grip centre) is drawn UNDER the fist with its centre exactly at the fist's bar centre (120 hand units beyond the wrist, as limbs.barAt); o.holdRot deg about that centre
+    const lenA = Math.hypot(W[0] * 5 - root.x, W[1] * 5 - root.y) || 1, kf = clamp(o.hs ?? 0.18, 0.15, Math.max(0.15, lenA / 300)), dd = [(W[0] * 5 - root.x) / lenA, (W[1] * 5 - root.y) / lenA];
+    s += `<g transform="translate(${f(W[0] + dd[0] * 120 * kf / 5)},${f(W[1] + dd[1] * 120 * kf / 5)}) rotate(${f(o.holdRot || 0)})">${o.hold}</g>`;
+  }
   const ao = { root, hand: { x: W[0] * 5, y: W[1] * 5 }, scale: o.hs ?? 0.18, sleeve: skin, skin, pose, look: "simple", cuff: false };
   if (pose === "hold") ao.bar = { d: (o.bar?.d ?? 2.6) * 5, fill: o.bar?.fill ?? "#8a8794" };
   const ang = Math.atan2(W[0] - root.x / 5, -(W[1] - root.y / 5)) * 180 / Math.PI, cid = uid("hc");
@@ -493,6 +497,7 @@ export function person(who, st = {}) {
     if (who === "ben") Object.assign(base, { bump: 1.2 });
     if (a?.E && a.exact) Object.assign(base, { exact: true, E: [a.E[0] + sub[0], a.E[1] + sub[1]] });
     if (a?.handAng != null) base.handAng = a.handAng;
+    if (a?.hold) Object.assign(base, { hold: a.hold, holdRot: (a.holdRot ?? 0) - lean });   // SOL R1 FIX 7: holdRot is in the final (unleaned, unmirrored) frame like midAbs
     return base;
   };
   const armOf = (side) => {
@@ -572,15 +577,17 @@ export function lyingLia(st = {}) {
     s += clipRect(form(pillowD, "#d8d2ea", "#b5aed0", { sw: 0.9 }), -20, -3, 40, 4);   // head sunk 30 % into the pillow
     const top = (x) => { const P_ = [[39, -18], [46, -19], [56, -18], [66, -26], [76, -34], [84, -36], [92, -34], [100, -26], [108, -17], [118, -14], [130, -15], [150, -17], [166, -12]]; for (let i = 1; i < P_.length; i++) if (x <= P_[i][0]) return lerp(P_[i - 1][1], P_[i][1], (x - P_[i - 1][0]) / (P_[i][0] - P_[i - 1][0])); return -12; };
     const bd = `M38,-6 Q35,-13 39,-18 ${curve([[39, -18], [46, -19], [56, -18]])}C66,-20 70,-36 84,-36 C98,-36 102,-20 108,-17 ${curve([[108, -17], [118, -14], [130, -15]])}Q158,-20 166,-12 L172,4 L38,4 Z`;
+    const blk0 = s.length;
     s += form(bd, B.c, B.s, { noInk: true });
     let st_ = ""; for (let i = 0; i < 11; i++) { const x = 42 + i * 12, y = top(x), dome = clamp(1 - Math.abs(x - 84) / 26), bot = 3 - 9 * dome; st_ += lineP(`M${x},${f(y)} Q${f(x + (x - 84) * 0.06)},${f((y + bot) / 2)} ${x},${f(bot)}`, B.stripe, 2.5); }
     s += clipTo(bd, st_ + [[126, -15, 132, -14, 129, -3], [98, -18, 105, -16, 101, -5], [58, -18, 63, -17, 59, -8]].map(([a, b, c2, d, e, g]) => fillP(`M${a},${b} L${c2},${d} L${e},${g} Z`, B.s, `opacity="0.9"`)).join("") + ellp(57, -17, 4, 2, B.s, `opacity="0.8"`));
     s += lineP("M56,-18 C66,-20 70,-36 84,-36", "#ff9a7a", 1) + lineP("M84,-36 C98,-36 102,-20 108,-17", "#8c2c20", 1.2) + inkP(bd, 1);
+    if (st.breathVis) s = s.slice(0, blk0) + `<g transform="translate(0,${f(-st.breathVis * br * 1.6)}) scale(1,${f(1 + st.breathVis * br * 0.035)})">` + s.slice(blk0) + `</g>`;   // SOL R1 FIX 1: breathVis (0) makes the blanket (belly) rise and settle with st.breath (it did not move before); breathVis 1 = 1.6 u lift at the peak
     s += braid([[13, -1.5], [30, -6], [42, -16], [52, -19]], st, 0);
     const slide = st.slide ?? 1, es = ease(slide, "out"), W = st.handW ? st.handW : [lerp(66, 79.5, es), lerp(-14, -28.2, es)], grip = st.grip ?? 0;
     if (grip > 0.05) s += clipTo("M60,-34 L110,-34 L110,-10 L60,-10 Z", [0, 1, 2].map((i) => lineP(`M${f(72 + i * 5)},${f(-31 + i)} q3,3 6,6`, B.s, 0.7)).join(""));
     if (es > 0.98 && !st.handW) s += ellp(83, -27.2, 6, 0.8, "#bf3d2c");   // the hand turns at the wrist to lie along the dome (axis -15 deg); contact shadow 0.8 u
-    s += ARM([42, -17], W, armOpts(c, { hint: [62, -4], exact: !st.handW, E: [lerp(58, 64, es), lerp(-6, -4, es)], pose: grip > 0.5 ? "grip" : "palm", handAng: es > 0.98 && !st.handW ? 75 : undefined })).svg;
+    s += ARM([42, -17], W, armOpts(c, { hint: [62, -4], exact: !st.handW || !!st.handE, E: st.handE ?? [lerp(58, 64, es), lerp(-6, -4, es)], pose: grip > 0.5 ? "grip" : "palm", handAng: st.handAng ?? (es > 0.98 && !st.handW ? 75 : undefined) })).svg;   // SOL R1 FIX 20: handE (exact elbow) and handAng pass through; unset = as before
   } else {
     s += pillowBack;
     const bd = `M36,0 Q36,-14 40,-24 Q44,-30 50,-29 Q60,-28 70,-23 Q86,-24 100,-31 Q110,-28 118,-24 Q124,-22 130,-20 Q142,-16 152,-12 Q166,-12 168,4 L94,4 Q80,6 66,4 L36,4 Z`;
@@ -718,7 +725,7 @@ export { attachedNeck };
 //        w0 -> w1 = root and tip width (2.0 -> 0.9 u where the creature is under 700 px tall; 0.7 -> 0.4 u in the held face at 24 px/u);
 //        wave u (0) = a slight side-to-side waver of period waveL u (11); col / wetc = body and wet-line colours (TK.tongue / TK.wet; roofClose shots use #6a1424 / #ff8aa0)
 //   heldFace(st)               shot 20 (v3): Sela's face upside down in screen px (24 px/u, 1080 x 1920): st { t, blink, open (0.62, half-closed smiling lids),
-//        lens u (2.6), salt 0..1, look (0.15), lookY (0), tongue len (0.14, clamped to tongueMax 0.14: the drop hangs ~1/3 of the frame below the chin),
+//        lens u (2.6), mw mouth width 0.3..1 (1; SOL R1 FIX 19), salt 0..1, look (0.15), lookY (0), tongue len (0.14, clamped to tongueMax 0.14: the drop hangs ~1/3 of the frame below the chin),
 //        drop (0.85), lift u, bg (true: stand-in room; false: none), roof (true: front thatch + 2 poles; false: none, the hand then grips nothing) }.
 //        Head centre (540,1010), eyes y 1046, face 523 px wide, chin y 667, gap edge y 266; the first group in the string is the figure, the hand is last.
 //   flyer(st)                  flight silhouette, origin = body centre, span 192 u: { flap -1..1, flapL, flapR, rot, moon {cx,cy,r}, bank }; head r 10, hands 0.28
@@ -1347,6 +1354,7 @@ function hfFace(o) {
   const lb = (A[1] + 2 * CL[1] + B[1]) / 4 + 1.25, lowerLip = `M${pt(A)} Q${pt(CL)} ${pt(B)} C5.6,${f(lb - 1.0)} 2.4,${f(lb)} 0,${f(lb)} C-2.4,${f(lb)} -5.6,${f(lb - 1.0)} ${pt(A)} Z`;
   const lips = fillP(upperLip, HF.lip) + fillP(lowerLip, HF.lip) + `<g clip-path="url(#${sid})">${fillP(upperLip, HF.lipS)}${fillP(lowerLip, HF.lipS)}</g>` + lineP(`M0.9,${f(lb - 0.5)} Q2.4,${f(lb - 0.7)} 3.6,${f(lb - 1.2)}`, HF.lipHi, 0.26, `opacity="0.8"`) + inkP(`M${pt(A)} Q${pt(CU)} ${pt(B)} M${pt(A)} Q${pt(CL)} ${pt(B)}`, 0.12) + lineP("M-8,5.4 Q-8.8,4.9 -9.2,4.0 M8,5.4 Q8.8,4.9 9.2,4.0", TK.shade, 0.24);
   m += lips;
+  if (o.mw != null && o.mw !== 1) m = `<g transform="scale(${f(o.mw)},1)">${m}</g>`;   // SOL R1 FIX 19: mouth width (0.6 = the 'Shh' purse); the root of the tongue stays on x 0
   s += `<clipPath id="${cid}"><path d="${od}"/></clipPath><clipPath id="${sid}"><path d="${k}"/></clipPath><g clip-path="url(#${cid})">${inner}${m}</g>`;
   const root = [0, (q2(A, CU, B, 0.5)[1] + q2(A, CL, B, 0.5)[1]) / 2];
   return { face: s, upperTeeth: up, root };
@@ -1469,7 +1477,7 @@ export function heldFace(st = {}) {
   let g = alone ? `<g transform="scale(${f(K)})">` : `<g transform="translate(540,${y0}) scale(${K})">`;
   g += `<g transform="rotate(${f(swingH)} 0 ${GY}) rotate(${f(swing - swingH)} 0 0)">${hfHairBack(t)}</g>`;
   g += `<g transform="rotate(${f(swingH)} 0 ${GY})">${hfNeck()}</g>`;
-  const fc = hfFace({ open, lens, look: st.look ?? 0.15, lookY: st.lookY ?? 0 });
+  const fc = hfFace({ open, lens, look: st.look ?? 0.15, lookY: st.lookY ?? 0, mw: st.mw });
   const len = Math.min(st.tongue ?? 0.14, st.tongueMax ?? 0.14);
   const tg = tongue({ root: [0, 0], len, sway: 0.2, hl: t * 18, t, drop: st.drop ?? 0.85, w0: 0.7, w1: 0.4, ink: 0.12, px: K, wave: 0.24, waveL: 12 });
   g += `<g transform="rotate(${f(swingH)} 0 ${GY}) rotate(180)">${fc.face}${fillP(polyD(HF_CROWN()), HF.hair)}` + [[0.6, 0.9]].map(([a, b]) => lineP(lineD(HAIRLINE.slice(Math.round(a * (HAIRLINE.length - 1)), Math.round(b * (HAIRLINE.length - 1)) + 1).map(([x, y]) => [x, y + 0.25])), HF.amber, 0.24, `opacity="0.9"`)).join("");

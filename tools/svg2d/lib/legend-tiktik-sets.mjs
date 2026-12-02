@@ -34,7 +34,7 @@
 //   Returns { back, light, front, moon:{x,y,r}, acacia:{x,y} }.
 // ---- SET 4 porch(c, t, st): st = { view: "porch" | "path" } (path = shot 9 insert: dirt path to the neighbour's gate). CAM.porch / CAM.path. Day table.
 // ---- SET 5 gate(c, t, st): st = { swing 0..1 (gate opens) , u }. gateCam(u): u 0..1 pushes from the wide (full figure ~45 % of frame height) to the hand. MORN table.
-// ---- SET 6 yourRoom(c?, t, st): the pillow POV bedroom. st = { drop 0..1 (0..0.7 forms on the crack, 0.7..1 falls to camera, grows to 90 px), dropDt 0.04
+// ---- SET 6 yourRoom(c?, t, st): the pillow POV bedroom. st = { dropY (1000: scene y where the fall ends), drop 0..1 (0..0.7 forms on the crack, 0.7..1 falls to camera, grows to 90 px), dropDt 0.04
 //   (drop units per frame, for the 3-frame motion-blur trail) }. No camera needed (screen space).
 // ---- SET 7 roofClose(t, o): screen-space close-up of the thatch underside (night-1 attack, shots 3, 4, 22-24, 29): o { gap, dip, dust, blood, eye, lamp }; usage block at the end of the file.
 // ---- PROPS prop(kind, x, y, pxPerCm, st, t): kinds and ORIGIN (local cm, +y down), st keys:
@@ -212,13 +212,16 @@ export function sky(c, t, o = {}) {
 const lw = (k, px = 3) => ns(Math.min(px, Math.max(1.3, k * 1.2)) / k);   // ink width in local units: 3 px at k >= 2.5
 const PROPS = {
   // coconut-shell bowl of salt; origin bottom centre
-  bowl(k) {
-    const w = lw(k), shell = "#6a3a2a", rim = mix(shell, "#ffffff", 0.32);
+  bowl(k, st = {}) {
+    const w = lw(k), shell = "#6a3a2a", rim = mix(shell, "#ffffff", 0.32), hp = st.salt ?? 1;   // SOL R1 FIX 21: st.salt 0..1 = how much of the heap is left (1 = the approved bowl, exactly as before)
     let s = `<path d="M-8.4,-6.4 Q-8.6,0.2 0,0.2 Q8.6,0.2 8.4,-6.4 Z" fill="${shell}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
     s += `<path d="M3,-6.2 Q7.2,-5.6 6.6,-1.6 Q4.6,1 1.2,0.2 Q5,-2 3,-6.2 Z" fill="${mix(shell, INK, 0.4)}" opacity="0.85"/>`;
     for (let i = 0; i < 7; i++) s += `<path d="M${n(-6.5 + i * 2.1)},${n(-4.6 + jit(i, 0.8))} l${n(jit(i + 9, 1))},${n(2 + hash(i))}" stroke="${mix(shell, INK, 0.5)}" stroke-width="${n(0.35)}" fill="none" stroke-linecap="round"/>`;
-    s += `<path d="M-6.4,-6.6 Q-3,-13.2 0.4,-12.8 Q4,-13 6.4,-6.6 Q0,-5.2 -6.4,-6.6 Z" fill="#ffffff" stroke="${INK}" stroke-width="${w * 0.7}" stroke-linejoin="round"/>`;
-    for (let i = 0; i < 8; i++) s += `<circle cx="${n(-4.5 + i * 1.3)}" cy="${n(-8.6 - 2.2 * Math.sin(i / 7 * Math.PI) + jit(i + 3, 0.5))}" r="0.35" fill="${mix("#ffffff", M.sky1, 0.25)}"/>`;
+    if (hp > 0.02) {   // the heap: its height shrinks with st.salt (hp 1 draws the same numbers as before)
+      const hq = (y) => n(-6.6 + (y + 6.6) * hp);
+      s += `<path d="M-6.4,-6.6 Q-3,${hq(-13.2)} 0.4,${hq(-12.8)} Q4,${hq(-13)} 6.4,-6.6 Q0,-5.2 -6.4,-6.6 Z" fill="#ffffff" stroke="${INK}" stroke-width="${w * 0.7}" stroke-linejoin="round"/>`;
+      for (let i = 0; i < 8; i++) s += `<circle cx="${n(-4.5 + i * 1.3)}" cy="${n(-8.6 - 2.2 * Math.sin(i / 7 * Math.PI) + jit(i + 3, 0.5))}" r="0.35" fill="${mix("#ffffff", M.sky1, 0.25)}"${hp < 1 ? ` transform="translate(0,${n((1 - hp) * 6)})" opacity="${n(Math.min(1, hp * 2))}"` : ""}/>`;
+    }
     s += `<ellipse cx="0" cy="-6.4" rx="8.5" ry="2" fill="none" stroke="${INK}" stroke-width="${w}"/><path d="M-8.2,-6.8 Q0,-4.4 8.2,-6.8" stroke="${rim}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
     return s;
   },
@@ -511,7 +514,7 @@ export function room(c, t, st = {}) {
     if (o.rim > 0.02) B += `<path d="M${pt(wq[3])} L${pt(wq[0])} L${pt(wq[1])} L${pt(wq[2])}" fill="none" stroke="${M.rim}" stroke-width="${n(3 + o.rim)}" opacity="${n(0.85 * o.rim)}" stroke-linejoin="round"/>`;
     B += box(c, SILL.X0 - 0.05, SILL.X1 + 0.05, 0.73, 0.78, 4.33, 4.6, { front: M.bamboo, top: mix(M.bamboo, M.cream, 0.15) }, 7);
     B += saltLine(c, SILL.salt.from, SILL.salt.to, SILL.Y + 0.004, SILL.Z, o.salt, 9);
-    B += at(c, "bowl", SILL.bowl.X, SILL.bowl.Y, SILL.bowl.Z, {}, t);
+    if (o.sillBowl !== false) B += at(c, "bowl", SILL.bowl.X, SILL.bowl.Y, SILL.bowl.Z, {}, t);   // SOL R1 FIX 6: sillBowl false = no second bowl on the sill (default true = as before)
     if (o.garlic > 0.01) { const g = clamp(o.garlic), lift = (1 - g) * 0.3, nl = P(c, SILL.nail.X, SILL.nail.Y + lift, SILL.nail.Z); B += `<g opacity="${n(clamp(g * 3))}">${prop("garlic", nl.x, nl.y, nl.s / 100, { sway: 2 * Math.sin(t * 1.3) * (1 - g * 0.5) }, t)}</g>`; }
   }
   // ---- Santo Nino on a corner shelf; the lamp stand with the gasera
@@ -917,7 +920,7 @@ export function yourRoom(c, t, st = {}) {
   const crack = [[550, 810], [595, 836], [626, 884], [676, 906], [722, 952], [750, 968]], tip = { x: 750, y: 968 };
   B += `<path d="M${crack.map((q) => q.join(",")).join(" L")}" stroke="#1c2440" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M626,884 l-40,26 l-10,34 M676,906 l18,36 l-4,34" stroke="#1c2440" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   // ONE drop: forms on the crack tip 0 -> 70 px tall (drop 0..0.7), then falls to the lens 70 -> 420 px tall by 0.98
-  const cen = { x: 540, y: 1000 };
+  const cen = { x: 540, y: o.dropY ?? 1000 };   // SOL R1 FIX 26: dropY (1000) = the scene y where the drop ends its fall (shot 42 puts it on the bottom edge of the frame)
   const dropAt = (d) => { if (d <= 0.01) return null; if (d <= 0.7) { const u = ease(d / 0.7); return { x: tip.x, y: tip.y + 40 * u * 0.4, h: lerp(8, 70, u) }; } const u = ease(clamp((d - 0.7) / 0.28), "in"); return { x: lerp(tip.x, cen.x, u * 0.8), y: lerp(tip.y + 18, cen.y, u), h: lerp(70, 420, u ** 1.3) }; };
   const dpt = dropAt(o.drop);
   if (dpt) B += prop("drop", dpt.x, dpt.y, dpt.h / 2.67, { r: 1 }, t);
@@ -932,14 +935,14 @@ export function yourRoom(c, t, st = {}) {
 //   o (defaults): gap 0 (0 = closed seam, 0.4 = a 170 x 55 px slit, 1 = a 460 x 320 px torn hole showing the night sky), dip 0 (0..1: the leaves around the gap press
 //   down 40 px; the bulge also shows as a soft lobe), dust 0 (0..1 of 14 flakes 8-14 px falling from the gap; falls also at gap 0 from the seam), blood 0 (0..1: a smear
 //   on the left torn leaf, 120 px, and a drip streak), eye 0 (0..1: a yellow eye in the slit: iris 46 px, pinpoint pupil, glow 80 px; needs gap > 0), lamp 1 (0..1 warm light
-//   from below on the lowest rows).
+//   from below on the lowest rows), hooks [] (SOL R1 FIX 9: [{ x, y, dx, dy, r }] px: every leaf tip within r px of (x, y) follows the claw, displaced by (dx, dy) with a smooth falloff).
 //   Layout: thatch 9 overlapping rows of nipa leaves (scalloped tips down, nipa / nipaS alternating) over y 0..1340, 2 bamboo rafters (60 px) and 1 purlin; the
 //   mosquito net top (pale mesh, 2 tie strings up to the purlin) in the bottom 30 %. The gap centre is GX 540, GY 640 (r.hole = { x, y, w, h }).
-//   Returns { back, front, clip, hole, GX, GY }: clip = svg for a clipPath body (the hole + everything below its lower edge): put a hand / tongue that comes down
+//   Returns { back, front, clip, hole, GX, GY, holeD }: holeD = the hole polygon path ("" when closed); clip = svg for a clipPath body (the hole + everything below its lower edge): put a hand / tongue that comes down
 //   through the gap in <clipPath id="..">r.clip</clipPath>. Deterministic: seeded by hash, animated only by t.
 export const ROOF = { GX: 540, GY: 640, bottom: 1340 };
 export function roofClose(t, o = {}) {
-  const gap = clamp(o.gap ?? 0), dip = clamp(o.dip ?? 0), dust = clamp(o.dust ?? 0), blood = clamp(o.blood ?? 0), eye = clamp(o.eye ?? 0), lamp = clamp(o.lamp ?? 1);
+  const gap = clamp(o.gap ?? 0), dip = clamp(o.dip ?? 0), dust = clamp(o.dust ?? 0), blood = clamp(o.blood ?? 0), eye = clamp(o.eye ?? 0), lamp = clamp(o.lamp ?? 1), hooks = o.hooks ?? [];
   const { GX, GY } = ROOF, hw = gap <= 0 ? 0 : gap <= 0.4 ? lerp(40, 170, gap / 0.4) : lerp(170, 460, (gap - 0.4) / 0.6), hh = gap <= 0 ? 0 : gap <= 0.4 ? lerp(10, 55, gap / 0.4) : lerp(55, 320, (gap - 0.4) / 0.6);
   const pull = (x, y) => dip * 40 * Math.exp(-(((x - GX) / 250) ** 2 / 2 + ((y - GY) / 230) ** 2 / 2));   // px a leaf point sinks near the gap
   const id = (k) => `rc${k}${UID++}`;
@@ -950,8 +953,11 @@ export function roofClose(t, o = {}) {
     const yb = -12 + i * 150, nCol = Math.ceil((W + 200) / sp);
     B += `<rect x="-20" y="${n(yb)}" width="${W + 40}" height="120" fill="${M.nipaS}"/>`;
     for (let k = 0; k < nCol; k++) {
-      const sd = i * 61 + k, x = -80 + k * sp + (i % 2) * sp / 2 + jit(sd, 5), L = 176 + jit(sd + 0.3, 14), tx = x + jit(sd + 0.6, 12) + 8, ty = yb + L;
-      const dy = pull(tx, ty), ty2 = ty + dy, mx = (x + tx) / 2;
+      const sd = i * 61 + k, x = -80 + k * sp + (i % 2) * sp / 2 + jit(sd, 5), L = 176 + jit(sd + 0.3, 14), tx0 = x + jit(sd + 0.6, 12) + 8, ty = yb + L;
+      let tx = tx0, dy = pull(tx0, ty), ty2 = ty + dy;
+      for (const hk of hooks) { const dd = Math.hypot(tx0 - hk.x, ty2 - hk.y), w0 = clamp(1 - dd / hk.r), w = w0 * w0 * (3 - 2 * w0); tx += hk.dx * w; ty2 += hk.dy * w; }
+      if (hooks.length) dy = ty2 - ty;   // SOL R1 FIX 9: a hooked leaf tip follows the claw (the hand's pull vector, smooth falloff); no hooks = as before
+      const mx = (x + tx) / 2;
       const lit = (i / (rows - 1)) ** 1.2, col = mix((k + i) % 2 ? M.nipa : M.nipaS, "#e0903c", 0.6 * lit * lamp), pth = `M${n(x - sp / 2 - 3)},${n(yb)} L${n(x + sp / 2 + 3)},${n(yb)} L${n(x + sp / 2 - 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} L${n(tx)},${n(ty2)} L${n(x - sp / 2 + 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} Z`;
       B += `<path d="${pth}" fill="${INK}" opacity="0.4" transform="translate(3,9)"/>`;
       B += `<path d="M${n(x - sp / 2 - 3)},${n(yb)} L${n(x + sp / 2 + 3)},${n(yb)} L${n(x + sp / 2 - 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} L${n(tx)},${n(ty2)} L${n(x - sp / 2 + 6 + (tx - x) * 0.3)},${n(yb + L * 0.62 + dy * 0.5)} Z" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.75"/>`;
@@ -1031,5 +1037,5 @@ export function roofClose(t, o = {}) {
     F += `<rect x="${n(-sz / 2)}" y="${n(-sz / 4)}" width="${n(sz)}" height="${n(sz / 2)}" rx="2" fill="${mix(M.nipa, "#fff0d8", 0.35)}" opacity="${n(op)}" transform="translate(${n(x)},${n(y)}) rotate(${n(t * 110 * (hash(i + 240) - 0.5) + i * 40)})"/>`;
   }
   const clip = `<path d="M-40,${n(GY + hh / 2 + 4 + 10 * dip)} L${W + 40},${n(GY + hh / 2 + 4 + 10 * dip)} L${W + 40},${H + 40} L-40,${H + 40} Z"/>${holeD ? `<path d="${holeD}"/>` : ""}`;
-  return { back: B, front: F, clip, hole: { x: GX, y: GY + 10 * dip, w: hw, h: hh }, GX, GY };
+  return { back: B, front: F, clip, hole: { x: GX, y: GY + 10 * dip, w: hw, h: hh }, GX, GY, holeD };
 }

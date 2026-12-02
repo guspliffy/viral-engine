@@ -50,7 +50,7 @@ one("tk-bolo-swing", hit, 0.9, 0.3);
 one("tk-shriek", hit, 0.85, 1.68, 0); one("tk-shriek", 83.72, 0.85, 1.68, 1);
 [[60.56, 0.8], [61.01, 0.55], [61.46, 0.35], [61.91, 0.18]].forEach(([t, g], i) => one("tk-wings", t, g, 0.62, i));
 one("tk-salt", 82.48, 0.9, 2.0);
-one("tk-dogs", 85.22, 0.6, 2.0);
+one("tk-dogs", 85.27, 0.6, 2.0);   // SOL R1 FIX 22: on the first window light (37b starts 84.97, lights from u 0.3)
 one("tk-rooster", 86.95, 0.6, 2.6);
 if (PENDING) {
   one("dr-breath", 2.6, 0.35, 1.6); one("dr-breath", 79.0, 0.3, 1.2);
