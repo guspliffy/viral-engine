@@ -9,9 +9,9 @@ One line per item of `FIX-LIST-R2.md`. DONE / PARTLY (+ why, + what was measured
 - 1.3 DONE: 6b draws nothing of his arm above the hem (it lies along his side under the quilt for the whole shot).
 - 1.4 DONE: a shirt yoke (width 6.8 k, the sleeve width) runs from the collar to the sleeve root, drawn after the quilt, and the sleeve starts on it, so no quilt lies between sleeve and shirt. Looked: 7c, 8c. The overlap is the full cap, not a measured 20 %.
 - 1.5 DONE: in 8c the arm folds back from the same shoulder over 0.5 s (u 0.40 to 0.93, ease-out) after the release; it ends lying along his side on top of the quilt (not over his head); 9a starts in that pose. Looked.
-- 1.6 PARTLY: her neck and collar are drawn again after her near sleeve (7c, 8c, 9a, headLast). A neck wedge shows in 7c (31.7 s); in 8c at her furthest lean it is a thin strip. Not measured against 0.15 head.
-- 1.7 PARTLY: 9a now uses the same neck-after-sleeve order; in 36.6-37.1 s the head is low in the frame and the wedge is small. Looked, not measured.
-- 1.8 DONE: a soft U (0.3 head wide, notch from the mouth line down) in the hem under her chin shows chin, a short neck and a purple collar; her eyes still peer over the fold. Shots 4a, 5a, 5b, 9b, and the first 0.08 m of 10a (fades out as the hem passes).
+- 1.6 PARTLY: her neck and collar are drawn again after her near sleeve (7c, 8c, 9a, headLast). A neck wedge shows in 7c (31.7 s); in 8c at her furthest lean it is a thin strip. Not measured against 0.15 head. (9a: see 1.7.)
+- 1.7 DONE (follow-up A): 9a draws the neck behind the sleeve (neckBehind), so no neck wedge sits in front of the sleeve; looked at 12 fps strip, full size and 360 px.
+- 1.8 DONE (redone after review): the neck and the purple collar are drawn BEHIND the blanket; the blanket has a soft U-dip (4.4 k wide, about 0.3 head, rounded bottom, blurred mask) with edge shade and highlight following the U; only the collar inside the dip shows and nothing of the neck is below the hem line. Shots 4a, 5a, 5b, 9b and 10a (hem line follows the slide). Looked at full size and 360 px strips; not pixel-measured (U depth about 0.12 head by eye).
 - 1.9 DONE: 11b/12a: curved neckline (U, 0.2 head deep), short tapered neck, the head drawn after the trunk, and two sleeves with hands along the mattress at the sides of the torso. Looked.
 - 1.10 DONE: 11a neck 6.4 k high (0.35 head), top width 85 % of the bottom, the collar flares from its base to the pyjama top.
 
@@ -24,7 +24,7 @@ One line per item of `FIX-LIST-R2.md`. DONE / PARTLY (+ why, + what was measured
 ## 3. Opening timing and light
 - 3.1 DONE: the 2a-to-2b cut is at 7.50 s (2a 2.50 s, 2b 2.50 s); the drum hits do not move.
 - 3.2 DONE: the screen lift is 0.22 (0a, 0b), 0.28 (1b), 0.38 (1a), 0.40 (2a), 0.42 (2b). Measured darkest 3x3-block (120 px) mean luma at 2.5, 2.8, 3.4, 3.7, 5.5, 6.5, 7.2, 7.9, 8.0, 9.5 s: 29.7 to 33.2 (0.6 s: 29.0, 1.5 s: 31.2, 4.3 s: 32.7). Cost: the opening is flatter (lower contrast).
-- 3.3 NOT DONE (question): in 1b the mattress lip projects to screen x -90 (measured with the shot's camera), outside the frame, so every fingertip that is in frame is on the quilt side of the lip. "Only tips below the lip may show" would remove the hand from 1b, which breaks the hook rule (hand in every frame, first 10 s). Needs a camera change (x about 0.3 m nearer the aisle) or a decision to drop the hand in 1b.
+- 3.3 DONE (coordinator's call): 1b keeps the hand as three fingertips at the bottom frame edge, lower left (x 44/108/172), cropped so 30 px show at the start and 50 px at the end (requested 35-45 px at the middle; range slightly wider), rising 20 px over the shot, staggered 3 frames; no tip shape inside the frame on the quilt. Looked at strip 1b.
 - 3.4 DONE: brow inner ends move toward the middle and down over the shot (frown 0 to 0.95), the mouth oval closes to a pressed line by 4.6 s (press 0.1 to 0.8 of the shot). New kidHead options frown, press. Looked.
 
 ## 4. The grab, the tug and the sock
@@ -55,3 +55,5 @@ S12, S16, S17, S19, S20, S21, S22, S30, S31, S38, S39, S42, S43 as listed in `FI
 
 ## Precheck of draft 5
 See `draft5/PRECHECK.md`. New WARN lines vs draft 4: 6a 25.43 SNAP (the index tip's first frames, intended), 10a 41.37 SNAP (the hem starts to slide, intended). Draft 4's intended lines are unchanged.
+
+Follow-up windows re-rendered and spliced (crf 17): 3.8-5.0, 16.3-24.8, 36.2-40.2, 40.2-42.9 s; final 1437 frames, 47.88 s. Precheck: 12 findings (2 FAIL = 7b intended as draft 4, 10 WARN all marked intended; new vs the first draft 5 report: 5b blink before the 24.83 cut).
