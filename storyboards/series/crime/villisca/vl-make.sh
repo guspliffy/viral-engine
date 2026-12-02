@@ -4,10 +4,10 @@
 #   bash storyboards/series/crime/villisca/vl-make.sh [out.mp4]        (KEEP=1 reuses finished shards in out/vl-draft; ALLOW_MISSING=1 lets the mix miss sounds)
 # Fails when a render log has a "THROW" line (a design-module shot threw and a fallback frame was drawn), when the opening rule is broken,
 # when sounds are missing, or when the final length differs from DUR/1.05 by more than 0.2 s (a crashed shard once silently cut 26 s).
-# Output: <dir of out.mp4>/villisca-rough-draft-1.mp4 (1.05x) + out/vl-draft/final-1x.mp4 (1x) + shots-draft-1.jpg beside it.
+# Output: <dir of out.mp4>/villisca-rough-draft-2.mp4 (1.05x) + out/vl-draft/final-1x.mp4 (1x) + shots-draft-2.jpg beside it.
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
-OUT="${1:-/mnt/project-files/videos/old-cartoon/crime-villisca/villisca-rough-draft-1.mp4}"
+OUT="${1:-/mnt/project-files/videos/old-cartoon/crime-villisca/villisca-rough-draft-2.mp4}"
 D=out/vl-draft; mkdir -p "$D"; CL=storyboards/series/crime/villisca
 while pgrep -f 'generate.py|pick.py' >/dev/null; do echo "sound generator still running, waiting"; sleep 20; done
 DUR=$(node -e 'import("./'$CL'/villisca.mjs").then(s=>console.log(s.DUR))')
@@ -34,7 +34,7 @@ node -e "const d=$DUR/1.05,l=$LEN; if(Math.abs(d-l)>0.2){console.error('LENGTH M
 mkdir -p "$(dirname "$OUT")/" && cp $D/final.mp4 "$OUT"
 # the shots sheet: one frame per shot at its mid time (from the finished 1x picture, captions on), labels on the sheet margin only
 node -e 'import("./'$CL'/villisca.mjs").then(s=>console.log(JSON.stringify(s.TIMELINE.map(x=>[x.id,+((x.at+x.end)/2).toFixed(2)]))))' > $D/mids.json
-python3 - "$D/finish.mp4" "$D/mids.json" "$(dirname "$OUT")/shots-draft-1.jpg" <<'PY'
+python3 - "$D/finish.mp4" "$D/mids.json" "$(dirname "$OUT")/shots-draft-2.jpg" <<'PY'
 import json, subprocess, sys, os
 from PIL import Image, ImageDraw, ImageFont
 vid, mids, out = sys.argv[1], json.load(open(sys.argv[2])), sys.argv[3]
