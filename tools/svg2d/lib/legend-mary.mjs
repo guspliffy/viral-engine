@@ -384,12 +384,12 @@ export function neckGeo(ch, thDeg = 0, bodyU = null) {
   const chin = ch.chin ?? 11, Hh = (ch.style === "mary" ? 13.6 : 13) + chin, Wh = 2 * (ch.rx ?? 11.4);
   const th = thDeg * D2R, sn = Math.sin(th), cs = Math.cos(th), F = sn >= 0 ? 1 : -1, back = cs < -0.15;
   const u = back ? 0 : clamp(Math.atan2(Math.abs(sn), Math.abs(cs)) / D2R / 80), b = clamp(bodyU ?? u);
-  // head side: front 0.32W at the jaw, 0.06H hidden behind it; 3/4 neck centre 0.08H from the chin toward the visible
+  // head side (Sol r2 FIX 1: 0.05H hidden behind the jaw, 0.08H exposed, 0.28W wide): front 0.32W at the jaw; 3/4 neck centre 0.08H from the chin toward the visible
   // ear; profile axis 0.18H behind the chin, throat from 0.11H behind it, the nape up behind the ear and hair
-  const hide = B3(0.06, 0.055, 0.05, u) * Hh, chinX = back ? 0 : 4.4 * sn, axT = chinX - F * B3(0, 0.08, 0.18, u) * Hh, wT = B3(0.32, 0.30, 0.31, u) * Wh;
+  const hide = B3(0.05, 0.05, 0.05, u) * Hh, chinX = back ? 0 : 4.4 * sn, axT = chinX - F * B3(0, 0.08, 0.18, u) * Hh, wT = B3(0.32, 0.30, 0.31, u) * Wh;
   const thr = chinX - F * 0.11 * Hh, tF = [lerp(axT + F * wT / 2, thr, clamp((u - 0.5) / 0.5)), chin - hide], tB = [axT - F * wT / 2 * (1 + 0.3 * u), chin - hide - B3(0, 0.12, 0.22, u) * Hh];
   // body side: visible chin -> neckline centre, waist / base widths, the neckline (near half, far half, depth), shoulder drops
-  const vis = (back ? 0.06 : B3(0.10, 0.09, 0.075, b)) * Hh, wW = B3(0.28, 0.25, 0.29, b) * Wh, wB = B3(0.41, 0.37, 0.36, b) * Wh;
+  const vis = (back ? 0.06 : B3(0.08, 0.08, 0.075, b)) * Hh, wW = B3(0.28, 0.25, 0.29, b) * Wh, wB = B3(0.41, 0.37, 0.36, b) * Wh;
   const nearH = B3(0.235, 0.235, 0.30, b) * Wh, farH = B3(0.235, 0.153, 0, b) * Wh, stern = B3(0, 0.05, 0.15, b) * Wh, dep = (back ? 0.015 : B3(0.035, 0.032, 0.045, b)) * Hh;
   return { Hh, Wh, F, u, b, back, chin, hide, pv: [axT, chin - hide], tF, tB, vis, wW, wB, tiltAx: B3(0, 5, 10, b), nearH, farH, stern, dep, drop: [B3(13, 14, 15, b), B3(13, 10, 15, b)], shade: 0.03 * Hh };
 }
@@ -421,11 +421,16 @@ function neckline(g, x0, y0, s, shX) {
 // off), heel settles over `settle`, heel rises about the ball for `heelUp` before toe off, swing (clearance `clear`
 // at the pass). Pelvis: constant speed step / (T/2) with a 0.3 s ease-in from the first toe off and out after the last
 // contact; it settles over the mid of the feet. Times in s, angles in deg. dir -1 = backward (backpedal).
+// Sol r2 (2 Dec 2026): run FIX 4 = 0.28 s between contacts, the ball pinned 0.15 s, 0.13 s of flight with both soles 20-30 px
+// up for ~0.08 s (liftPow: the swing lift is sin^p, so the foot leaves and arrives steeply), 14 px pelvis excursion (0.033L
+// at L 420, lowest mid-stance), the back elbow 22 deg behind the 13 deg torso line at the plant; quiet FIX 5 = 72 px steps,
+// 15 px clearance, 6 px bob; shut FIX 7 = heel release 0.14 s into double support; back FIX 16 = 15 px clearance, the hip
+// moves 12 px over the new stance foot at turn 0.55 (lat 0.059 x cos-projection). Shots override per shot via walk.tune.
 export const GAITS = {
-  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.18, heelUp: 0.08, settle: 0.05, land: 6, push: 30, bob: 0.043, bobPh: 0.09, lean: 13, clear: 0.13, arm: [28, -25], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
-  quiet: { T: 0.80, step: 0.28, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.022, bobPh: 0.04, lean: 5, clear: 0.051, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
-  shut:  { T: 1.42, step: 0.27, stance: 0.95, heelUp: 0.08, settle: 0.10, land: 10, push: 15, bob: 0.016, bobPh: 0.08, lean: 4, clear: 0.055, arm: [5, -5], elbow: 10, width: 0.22, lat: 0.023, yaw: 3, chin: 6 },
-  back:  { T: 1.20, step: 0.25, stance: 0.80, heelUp: 0.05, settle: 0.10, land: 12, push: 10, bob: 0.019, bobPh: 0.05, lean: 0, clear: 0.05, arm: [4, -4], elbow: 10, width: 0, lat: 0, yaw: 0, chin: 0, dir: -1, steps: 2 },
+  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.15, heelUp: 0.07, settle: 0.05, land: 6, push: 30, bob: 0.033, bobPh: 0.075, lean: 13, clear: 0.13, liftPow: 0.6, arm: [28, -35], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
+  quiet: { T: 0.80, step: 0.23, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.02, bobPh: 0.04, lean: 5, clear: 0.048, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
+  shut:  { T: 1.42, step: 0.27, stance: 0.95, heelUp: 0.10, settle: 0.10, land: 10, push: 15, bob: 0.016, bobPh: 0.08, lean: 4, clear: 0.055, arm: [5, -5], elbow: 10, width: 0.22, lat: 0.023, yaw: 3, chin: 6 },
+  back:  { T: 1.20, step: 0.25, stance: 0.80, heelUp: 0.05, settle: 0.10, land: 12, push: 10, bob: 0.019, bobPh: 0.05, lean: 0, clear: 0.047, arm: [4, -4], elbow: 10, width: 0, lat: 0.059, yaw: 0, chin: 0, dir: -1, steps: 2 },
 };
 const sstep = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, sInt = (u) => { u = clamp(u); return u * u * u - u * u * u * u / 2; };
 // the gait at time t (s) for hip-to-floor L (any unit): contacts at j * T/2 (j even = foot A, odd = B); the first foot to
@@ -437,13 +442,14 @@ export function gaitAt(name, t, L, o = {}) {
   const X = (x) => dir * v * (Fr(x, tl, rin) - (fin ? Fr(x, tn, rout) : 0)), sp = clamp(sstep((t - tl) / rin) * (fin ? 1 - sstep((t - tn) / rout) : 1));
   const bo = 0.11 * L, ahead = G.ahead != null ? dir * G.ahead * L : dir * step / 2 + bo;   // ball ahead of the pelvis at contact
   const P = (j) => j <= 0 ? X(0) + ahead - (j < 0 ? dir * step : 0) : (j === n && o.gap != null ? P(j - 1) + dir * o.gap * L : X(j * half) + ahead);
-  const rest = fin ? (P(n) + P(n - 1)) / 2 - bo : 0, Xt = fin && t > tn ? lerp(X(t), rest, sstep((t - tn) / 0.45)) : X(t);
+  const rest = fin ? (P(n) + P(n - 1)) / 2 - bo : 0, sw0 = 0.03 * L, soft = (x) => { const a = dir * x, r = dir * rest; return dir * (a < r - sw0 ? a : r - sw0 * Math.exp(-(a - r + sw0) / sw0)); };   // Sol r2: the pelvis eases INTO its rest over the ankles, never past it and back
+  const Xt = fin && t > tn ? lerp(soft(X(t)), rest, sstep((t - tn) / 0.45)) : fin ? soft(X(t)) : X(t);
   const foot = (p) => {
     let jc = Math.floor(t / half); if ((((jc % 2) + 2) % 2) !== p) jc -= 1; if (fin) while (jc > n) jc -= 2; jc = Math.max(jc, p ? -1 : 0);   // before the start: A on P(0), B on P(-1)
     const jn = jc + 2, tc = jc * half, ts = jn * half - sw, moving = !fin || jn <= n;
     if (moving && t >= ts) {   // swing: ball eased from plant to plant, lifted on a sine (peak at the pass), pitch push -> land
       const u = (t - ts) / sw, e = sstep(u);
-      return { x: lerp(P(jc), P(jn), e), lift: G.clear * L * Math.sin(Math.PI * u), pitch: lerp(G.push, G.land, sstep(u * 1.4)), planted: false, scale: 1 + 0.05 * sstep((u - 0.5) / 0.5), u };
+      return { x: lerp(P(jc), P(jn), e), lift: G.clear * L * Math.pow(Math.sin(Math.PI * u), G.liftPow ?? 1), pitch: lerp(G.push, G.land, sstep(u * 1.4)), planted: false, scale: 1 + 0.05 * sstep((u - 0.5) / 0.5), u };
     }
     let pitch = 0, scale = 1;
     if (jc >= 1 && t - tc < G.settle) { const q = sstep((t - tc) / G.settle); pitch = G.land * (1 - q); scale = 1 + 0.05 * (1 - q); }   // ball first, the heel settles
@@ -458,7 +464,7 @@ export function gaitAt(name, t, L, o = {}) {
 //   side  rounded heel and toe, fl = 0.24L heel to toe, the ball (lock point) 0.72 from the heel; a planted foot keeps
 //         its toes flat while the heel lifts about the ball
 //   front a short rounded wedge from a tapered ankle: 0.132L ankle to toe, 0.12L across the toes (58 x 53 px at
-//         L = 440), the big-toe side longer, ONE shallow toe arc, toes out 6 deg; heel up 15 deg -> 72 % long; o.scale
+//         L = 440), the big-toe side longer, ONE shallow toe arc at 0.9 of ankle-to-toe, toes out 6 deg; heel up 15 deg -> 75 % long; o.scale
 //         (+5 % as the advancing foot nears contact)
 //   back  the heel cup; the sole shows as the heel lifts
 const SIDEF = [[-0.6, 0], [-0.7, -0.04], [-0.74, -0.13], [-0.71, -0.25], [-0.63, -0.36], [-0.61, -0.56], [-0.35, -0.56], [-0.31, -0.37], [-0.13, -0.26], [0.09, -0.18], [0.23, -0.13], [0.3, -0.06], [0.27, 0], [0, 0]];
@@ -473,12 +479,12 @@ function footSvg(o) {
     const hb = at([-0.68, 0], false), w = 0.043 * Lc * sc;
     return s + `<path d="M${f(A[0] - wa / 2)},${f(A[1] - 0.02 * Lc)} L${f(A[0] + wa / 2)},${f(A[1] - 0.02 * Lc)} Q${f(hb[0] + w * 1.05)},${f(hb[1] - w * 0.6)} ${f(hb[0] + w * 0.7)},${f(hb[1] - w * 0.1)} Q${f(hb[0])},${f(hb[1] + w * 0.25)} ${f(hb[0] - w * 0.7)},${f(hb[1] - w * 0.1)} Q${f(hb[0] - w * 1.05)},${f(hb[1] - w * 0.6)} ${f(A[0] - wa / 2)},${f(A[1] - 0.02 * Lc)} Z" fill="${col}" ${st}/>`;
   }
-  const lf = 0.132 * Lc * (1 - 0.28 * clamp(o.pitch / 15)) * sc, wf = 0.12 * Lc * sc, to = 6 * D2R, sd = o.sd ?? 1, d = [sd * Math.sin(to), Math.cos(to)], u = [d[1], -d[0]], inner = -sd;
+  const lf = 0.132 * Lc * (1 - 0.25 * clamp(o.pitch / 15)) * sc, wf = 0.12 * Lc * sc, to = 6 * D2R, sd = o.sd ?? 1, d = [sd * Math.sin(to), Math.cos(to)], u = [d[1], -d[0]], inner = -sd;
   const Q = (uu, vv) => [A[0] + u[0] * uu + d[0] * vv, A[1] + u[1] * uu + d[1] * vv], tip = (uu) => lf * (0.97 - 0.12 * (uu / (wf / 2)) ** 2 + 0.06 * clamp(uu * inner / (wf / 2)));
-  const pts = [Q(-wa * 0.42, -0.02 * Lc), Q(-wa * 0.45, 0.2 * lf), Q(-lerp(wa, wf, 0.75) / 2, 0.52 * lf), Q(-wf / 2, 0.78 * lf)];
+  const pts = [Q(-wa * 0.34, -0.02 * Lc), Q(-wa * 0.36, 0.3 * lf), Q(-lerp(wa, wf, 0.55) / 2, 0.56 * lf), Q(-wf / 2, 0.8 * lf)];   // Sol r2 FIX 8: the ankle tapers into the foot
   for (let i = -2; i <= 2; i++) { const uu = i / 2.5 * wf / 2; pts.push(Q(uu, tip(uu))); }
-  pts.push(Q(wf / 2, 0.78 * lf), Q(lerp(wa, wf, 0.75) / 2, 0.52 * lf), Q(wa * 0.45, 0.2 * lf), Q(wa * 0.42, -0.02 * Lc));
-  const a0 = Q(-0.34 * wf, tip(-0.34 * wf) - 0.17 * lf), a1 = Q(0.34 * wf, tip(0.34 * wf) - 0.17 * lf), am = Q(0, tip(0) - 0.1 * lf), sh0 = Q(-sd * wf * 0.34, 0.7 * lf), sh1 = Q(-sd * wa * 0.3, 0.12 * lf);
+  pts.push(Q(wf / 2, 0.8 * lf), Q(lerp(wa, wf, 0.55) / 2, 0.56 * lf), Q(wa * 0.36, 0.3 * lf), Q(wa * 0.34, -0.02 * Lc));
+  const a0 = Q(-0.34 * wf, 0.9 * tip(-0.34 * wf) - 0.03 * lf), a1 = Q(0.34 * wf, 0.9 * tip(0.34 * wf) - 0.03 * lf), am = Q(0, 0.9 * tip(0)), sh0 = Q(-sd * wf * 0.34, 0.7 * lf), sh1 = Q(-sd * wa * 0.3, 0.12 * lf);
   return `<path d="${smooth(pts, true, 0.4)}" fill="${col}" ${st}/>` + L(`M${f(sh1[0])},${f(sh1[1])} L${f(sh0[0])},${f(sh0[1])}`, wf * 0.16, mix(col, INK, 0.12), `opacity="0.35"`) + L(`M${f(a0[0])},${f(a0[1])} Q${f(am[0])},${f(am[1])} ${f(a1[0])},${f(a1[1])}`, lw * 0.8, mix(col, INK, 0.35));
 }
 
@@ -500,7 +506,8 @@ export function fig(st = {}, t = 0) {
   const K3 = (fr, q, sd) => a <= 0.5 ? lerp(fr, q, a / 0.5) : lerp(q, sd, (a - 0.5) / 0.5);
   const wsh = st.weight ?? (ch.dress || ch.still ? 0 : st.who === "zoe" ? -0.45 : 0.45), hipX = wsh * 1.6;
   const shN = K3(-P.shW, -P.shW * 0.96, -P.shW * 0.42), shF = K3(P.shW, P.shW * 0.7, P.shW * 0.46), neckX = K3(0, 1.8, 2.8);
-  const waN = K3(-P.waW, -P.waW * 0.98, -P.waW * 0.66), waF = K3(P.waW, P.waW * 0.78, P.waW * 0.66), hiN = K3(-P.hiW, -P.hiW, -P.hiW * 0.7) + hipX, hiF = K3(P.hiW, P.hiW * 0.8, P.hiW * 0.66) + hipX;
+  const aH = W8 ? a0 : a, K3H = (fr, q, sd) => aH <= 0.5 ? lerp(fr, q, aH / 0.5) : lerp(q, sd, (aH - 0.5) / 0.5);   // Sol r2 FIX 6: the gait's yaw turns the shoulders only, against the hips
+  const waN = K3H(-P.waW, -P.waW * 0.98, -P.waW * 0.66), waF = K3H(P.waW, P.waW * 0.78, P.waW * 0.66), hiN = K3H(-P.hiW, -P.hiW, -P.hiW * 0.7) + hipX, hiF = K3H(P.hiW, P.hiW * 0.8, P.hiW * 0.66) + hipX;
   // lights: body + head gradients in local units
   let defsS = "";
   if (st.lt) { const d = st.lt.dir, dl = Math.hypot(d[0], d[1]) || 1, dx = d[0] / dl * sg, dy = d[1] / dl, cy = (headC + 0) / 2, Lh = P.Hh * 0.45, g1 = lgrad(dx * Lh, cy + dy * Lh, -dx * Lh, cy - dy * Lh, st.lt.col ?? C.warm, st.lt.a ?? 0.45, st.lt.sh ?? 0.35), g2 = lgrad(dx * 13, dy * 13, -dx * 13, -dy * 13, st.lt.col ?? C.warm, (st.lt.a ?? 0.45) * 0.9, (st.lt.sh ?? 0.35) * 0.9); defsS = g1.def + g2.def; S.lg = g1.id; S.hg = g2.id; S.ldx = dx; }
@@ -519,7 +526,7 @@ export function fig(st = {}, t = 0) {
   // arms (wrists in local cm, before lean; defaults hang at the sides)
   // the shoulder joint sits one sleeve half-width inside the torso edge, so the sleeve cap lies over the bodice's
   // shoulder (no bodice sliver outside it, no round cap below the shoulder line; Sol FIX 3: ~12 px overlap at H = 210)
-  const ji = P.palm * 0.557 - 0.2, shNp = rot([shN + ji, shYN + ji]), shFp = rot([shF - ji, shYF + ji]);
+  const ji = P.palm * 0.557 - 0.2, bDrop = back ? 0.12 * NG.Hh * hsc : 0, shNp = rot([shN + ji, shYN + ji + bDrop]), shFp = rot([shF - ji, shYF + ji + bDrop]);   // Sol r2 FIX 1: the back view's sleeve caps sit 0.12H lower, under a 12 deg yoke (below)
   const leadS = st.walk?.lead === "F" ? 1 : -1;   // the side of gait leg A (the first to plant)
   const swing = (sd, shp) => { if (!W8 || st.walk.arms === false || (sd < 0 ? st.wN : st.wF)) return null;   // walk: the arm swings opposite its leg
     // armIn [near, far] deg (run): the forearms swing in across the body, the far one behind the torso (foreshortened)
@@ -551,14 +558,17 @@ export function fig(st = {}, t = 0) {
       const fw = ft.x - W8.x, yb = -W8.bob - ft.lift, p = ft.pitch * D2R, R2 = ([x, y]) => [x * Math.cos(p) - y * Math.sin(p), x * Math.sin(p) + y * Math.cos(p)];
       const an = R2([-0.47 * fl, -0.28 * fl]), ank = [fw + an[0], yb + an[1]];
       const A = ik([0, hy], ank, l1, l2, 1), B = ik([0, hy], ank, l1, l2, -1), K = A[0] >= B[0] ? A : B;   // knee forward
-      return { sd, ft, lat, hl, fw, yb, p, ank, kn: [K[0], K[1]], depth: fw * cPh * vsg + (sd < 0 ? 1 : 0) * sPh * 30 };
+      const kx = K[0] - ank[0] * clamp((K[1] - hy) / ((ank[1] - hy) || 1));   // how far the knee bends forward of the hip-ankle line
+      return { sd, ft, lat, hl, fw, yb, p, ank, kn: [K[0], K[1]], ko: (W8.G.kneeOut ?? 0) * Math.max(0, kx), depth: fw * cPh * vsg + (sd < 0 ? 1 : 0) * sPh * 30 };
     });
     for (const g of LG) {   // the floor shadow under each sole, moving with the foot's floor projection, fading as it lifts
       const fade = clamp(1 - g.ft.lift / (0.09 * Lcm)), c = pj(g.lat, g.fw - 0.22 * fl * Math.cos(g.p), -W8.bob);
-      if (fade > 0.02) s += contact(c[0], c[1], Math.max(P.ankle * 1.6, fl * 0.5 * sPh + 0.07 * Lcm * cPh), 0.9 * fade, (0.0167 * Lcm) / Math.max(P.ankle * 1.6, fl * 0.5 * sPh + 0.07 * Lcm * cPh));
+      if (sPh <= 0.72 && !back) { const a0 = pj(g.lat, g.fw - 0.47 * fl, -W8.bob - 0.28 * fl); c[0] = a0[0]; c[1] = a0[1] + 0.132 * Lcm * 0.97 - 0.4 * (W8.G.shY ?? 0.0167) * Lcm; }   // front view (Sol r2 FIX 8): the shadow sits under the toe line, 60 % of it showing below the sole
+      const rx = Math.max(P.ankle * 1.6, fl * 0.5 * sPh + 0.07 * Lcm * cPh) * (0.7 + 0.3 * fade);   // Sol r2: a lifted sole keeps a faint, smaller shadow on the floor, so the clearance reads
+      s += contact(c[0], c[1], rx, 0.9 * (0.55 + 0.45 * fade), ((W8.G.shY ?? 0.0167) * Lcm) / rx);
     }
     for (const g of LG.slice().sort((u, v) => u.depth - v.depth)) {
-      const H = pj(g.hl, 0, hy), Kp = pj(lerp(g.hl, g.lat, 0.5), g.kn[0], g.kn[1]), Ap = pj(g.lat, g.ank[0], g.ank[1]);
+      const H = pj(g.hl, 0, hy), Kp = pj(lerp(g.hl, g.lat, 0.5) + g.sd * g.ko, g.kn[0], g.kn[1]), Ap = pj(g.lat, g.ank[0], g.ank[1]);   // ko (tune kneeOut, Sol r2 FIX 6/7): a front / back view shows the swing knee bend on screen, outward
       s += footSvg({ view: sPh > 0.72 ? "side" : back ? "back" : "front", ball: [g.fw, g.yb], pitch: g.ft.pitch, planted: g.ft.planted, fl, L: Lcm, lat: g.lat, sd: g.sd, pj, scale: g.ft.scale, col: ch.sock, lw: S.lw, ankle: P.ankle });
       const sx = Ap[0] - Kp[0], sy = Ap[1] - Kp[1], sl = Math.hypot(sx, sy) || 1, hx = sPh > 0.72 ? 0 : hem, He = [Ap[0] + sx / sl * hx, Ap[1] + sy / sl * hx];   // front / back: the hem over the top of the foot by 0.027L
       s += limb([H, Kp, He], [P.thigh * 2, P.thigh * 1.45, P.ankle * 2.4], g.sd > 0 ? mix(ch.pants, "#000000", 0.12) : ch.pants, S.lw, null, true);
@@ -627,8 +637,15 @@ export function fig(st = {}, t = 0) {
     const bb = [nE, NL.c, ...(NL.r > 0.2 ? [fE] : [])], bd = 0.9 * hsc;
     s += pth(smooth([...bb, ...bb.slice().reverse().map(([x, y]) => [x, y + bd])].map(rot), true, 0.3), mix(ch.top, "#ffffff", 0.1), false);
   }
+  if (back) {   // Sol r2 FIX 1 (rear view, shot 24): the arms go under the hair, their caps blend into a 12 deg slope from the nape (no upright caps)
+    s += inPx(armN.svg + (a > 0.15 ? "" : armF.svg));
+    const cr = 1.11 * P.palm / 2, yk = (e, shp, sd) => { const ox = (sd < 0 ? shN : shF) - sd * 0.3, y1 = e[1] + Math.tan(12 * D2R) * Math.abs(ox - e[0]), jy = shp[1] + 0.2 * cr;
+      const ix = shp[0] - sd * cr * 1.05, yi = e[1] + Math.tan(12 * D2R) * Math.abs(ix - e[0]), pts = [[ix, yi], [ox, y1], [ox + sd * 0.25, Math.max(y1 + 0.6, jy)], [ix, Math.max(yi + 0.6, jy)]];   // over the sleeve only, in its own colour
+      const yd = `M${pts.map((q) => rot(q)).map((q) => `${f(q[0])},${f(q[1])}`).join(" L")} Z`; return `<path d="${yd}" fill="${ch.top}"/>` + L(`M${f(rot(pts[0])[0])},${f(rot(pts[0])[1])} L${f(rot(pts[1])[0])},${f(rot(pts[1])[1])} Q${f(rot([ox + sd * 0.3, y1 + 0.4])[0])},${f(rot([ox + sd * 0.3, y1 + 0.4])[1])} ${f(rot(pts[2])[0])},${f(rot(pts[2])[1])}`, S.lw, INK); };
+    s += yk(NL.nE, [shN + ji, shYN + ji + bDrop], -1) + yk(NL.r > 0.2 ? NL.fE : [NL.c[0] + 0.8, NL.c[1]], [shF - ji, shYF + ji + bDrop], 1);
+  }
   EYEP = []; s += headG(headSvg(ch, ho, t)); const eyeP = EYEP.slice();
-  if (back || a <= 0.15) s += inPx(armN.svg + (back && a > 0.15 ? "" : armF.svg)); else s += inPx(armN.svg);   // a square back view keeps its far arm
+  if (back) {} else if (a <= 0.15) s += inPx(armN.svg + armF.svg); else s += inPx(armN.svg);   // a square back view keeps its far arm
   // walk root: the pelvis travels (root "auto": fig moves the figure along x by the side component and along y by the
   // depth component * dz; root "fixed": the caller moves the root through its own camera by walk.travel), bobs, shifts
   const rAuto = W8 && st.walk.root !== "fixed", tX = rAuto ? W8.x * sPh : 0, tY = rAuto ? W8.x * cPh * dz * vsg : 0;
@@ -1119,7 +1136,7 @@ export function headAt(who, x, y, k, o = {}, t = 0) {
   const th = o.th ?? 0, body = o.body ?? 0, g = neckGeo(ch, th, clamp(Math.abs(body) / 80)), gb = neckGeo(ch, body), pv = g.pv, c = Math.cos(rot * D2R), q = Math.sin(rot * D2R);
   const HT = (p) => { const dx = p[0] - pv[0], dy = p[1] - pv[1]; return [pv[0] + dx * c - dy * q, pv[1] + dx * q + dy * c]; }, headTf = `rotate(${f(rot)},${f(pv[0])},${f(pv[1])})`;
   const y0 = g.chin + g.vis, x0 = gb.pv[0] - Math.tan(g.tiltAx * D2R) * (y0 - pv[1]) * (body < 0 ? -1 : 1);
-  const hb = ch.style === "mary" ? `<g transform="${headTf}">${hairOf(ch, th * D2R, Math.sin(th * D2R), Math.cos(th * D2R), o, t, "back")}</g>` : "";   // her back hair behind the collar
+  const hb = `<g transform="${headTf}">${hairOf(ch, th * D2R, Math.sin(th * D2R), Math.cos(th * D2R), o, t, "back")}</g>`;   // the back hair behind the neck + collar (Sol r2 FIX 1: Mia's bob hid her neck: a dark band under the chin)
   if (hb) o = { ...o, hairBack: 0 };
   let inner = neckSvg(g, HT, [x0, y0], 1, { lw: S.hlw, skin: ch.skin, skinS: ch.skinS, face: facePts(ch, o).hd, headTf });
   if (o.collar) inner += collarSvg(g, x0, y0, o.collar, o.collarDots ?? 0, ch, S.hlw, body);
@@ -1272,6 +1289,18 @@ export function zoeBody(hx, t = 0, o = {}) {
   s += `<ellipse cx="${f(px + 566)}" cy="1196" rx="13" ry="24" transform="rotate(-14 ${f(px + 566)} 1196)" fill="${C.zSkin}" stroke="${INK}" stroke-width="3"/>`;
   return s;
 }
+// Sol r2 FIX 1 (shots 2, 2b, 11): the shirt's V neckline drawn OVER Zoe's neck (after headAt), so the neck's square base is hidden
+// and the collar overlaps both neck edges by ov world px (12 px on screen: 11 at the door wides, 7.5 under 2b's 1.65 push);
+// the far neckline end sits 5 px outside that neck edge (body 38), hence its extra 5 px
+export function zoeCollar(hx, t = 0, o = {}) {
+  const ov = o.ov ?? 11, J = headJoin("zoe", hx, o.zy ?? 860, 14.3, { th: 12, body: 38 }), e0 = J.ends[0], e1 = J.ends[1], nl = J.neckline, nb = J.neckBottom;
+  const A = { x: e0.x + ov, y: e0.y }, B = { x: e1.x - ov - 5, y: e1.y }, V = { x: nl.x, y: nl.y + 34 };
+  const cid = uid("zc"), d = `M${f(A.x - 13)},${f(A.y + 3)} L${f(A.x)},${f(A.y)} Q${f(V.x - 6)},${f(V.y - 4)} ${f(V.x)},${f(V.y)} Q${f(V.x + 6)},${f(V.y - 4)} ${f(B.x)},${f(B.y)} L${f(B.x + 30)},${f(B.y + 3)} L${f(B.x + 30)},${f(nb + 8)} L${f(A.x - 13)},${f(nb + 8)} Z`;   // only the band over the neck base
+  let s = `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.zPj}"/>${glow(hx - 530 + 594, 1090, 230, "phone", 0.5).replace("<ellipse ", `<ellipse clip-path="url(#${cid})" `)}`;   // zoeBody's phone glow, so the band matches the shirt
+  s += L(`M${f(A.x)},${f(A.y)} Q${f(V.x - 6)},${f(V.y - 4)} ${f(V.x)},${f(V.y)} Q${f(V.x + 6)},${f(V.y - 4)} ${f(B.x)},${f(B.y)}`, 3.5, INK);
+  s += `<path d="M${f(A.x)},${f(A.y)} L${f(A.x - 16)},${f(A.y + 24)} L${f(V.x - 26)},${f(V.y + 4)} Z M${f(B.x)},${f(B.y)} L${f(B.x + 16)},${f(B.y + 24)} L${f(V.x + 24)},${f(V.y + 4)} Z" fill="${C.zPjHi}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  return s;
+}
 export function bathDoor(t = 0, o = {}) {
   const dark = o.dark ?? 0, ca = 1 - dark;
   let s = R(0, 0, W, H, "#5f7fa6") + tiles(0, 900, W, 1920, 120, TILE.mid, TILE.grout, 9);
@@ -1281,7 +1310,7 @@ export function bathDoor(t = 0, o = {}) {
   if (o.zoe !== 0) {
     const zk = 14.3, zx = dx + 140, zy = 860, zz = o.zoe ?? 1, cg = uid("cg"), zcl = uid("zk");
     s += `<clipPath id="${zcl}"><rect x="${dx}" y="0" width="${gap}" height="2000"/></clipPath><g clip-path="url(#${zcl})">`;
-    const zw = o.zw ?? {}; s += zoeBody(zx, t) + headAt("zoe", zx, zy + (zw.dy ?? 0), zk, { th: 12, body: 38, rot: 3, mouth: zw.talk != null ? "talk" : "grin", talk: zw.talk ?? 0, smile: zw.talk != null ? 0.3 : 1, look: zw.look ?? [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t) + `</g>`;
+    const zw = o.zw ?? {}; s += zoeBody(zx, t) + headAt("zoe", zx, zy + (zw.dy ?? 0), zk, { th: 12, body: 38, rot: 3, mouth: zw.talk != null ? "talk" : "grin", talk: zw.talk ?? 0, smile: zw.talk != null ? 0.3 : 1, look: zw.look ?? [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t) + zoeCollar(zx, t) + `</g>`;
     s += `<defs><radialGradient id="${cg}"><stop offset="0" stop-color="#cfe6ff" stop-opacity="${op(0.55 * zz)}"/><stop offset="0.5" stop-color="#cfe6ff" stop-opacity="${op(0.25 * zz)}"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(zx)}" cy="${f(zy + 130)}" rx="250" ry="210" fill="url(#${cg})" clip-path="url(#${zcl})"/>`;
   }
   s += `<path d="M${dx + gap},${dy} L${dx + dw + 10},${dy - 40} L${dx + dw + 10},${dy + dh + 60} L${dx + gap},${dy + dh} Z" fill="#6f7aa8" stroke="${INK}" stroke-width="2.6"/>` + L(`M${dx + gap + 4},${dy + 10} L${dx + gap + 4},${dy + dh - 10}`, 8, "#cfe6ff", `opacity="0.75"`) + R(dx + gap + 30, 930, 22, 60, "#8f8a6a", `rx="6" stroke="${INK}" stroke-width="2"`);

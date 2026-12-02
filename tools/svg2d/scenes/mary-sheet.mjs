@@ -208,9 +208,26 @@ export const cell = (i, t = 1.3) => { T = t; const s = CELLS[i](); T = 1.3; retu
 export { GR, OVER, blanketSag, momB, livingSvg };
 // MARY-V7 D22 / C10: the shot-15c close (mirror-Mom's shh, Q4: the finger on her lips) with Mary leaning out from behind
 // her head at m 0..1 (head (540, 790) -> (770, 700), torso lean 0 -> 12 deg to screen-right, tilt 0 -> -24), drawn first
-export function momClose(t, m = 0) {
+export function momClose(t, m = 0, o = {}) {
   T = t;
-  const mary = BM.maryIn(t, { hx: lerp(540, 770, m), hy: lerp(790, 700, m), k: 14, veil: [0.1, 0.1], look: [0, 0], grin: 0, lean: 12 * m, tilt: -24 * m });
-  const s = `<rect width="${W}" height="${H}" fill="#3a4a86"/>` + mary.svg + `<g filter="url(#bm-glass)">${BM.fig({ who: "mom", x: 540, y: 760 + 152 * 14, k: 14, turn: -0.1, legs: "none", wN: [2.6, -141.5], hN: "point", eN: 1, whiteTop: 1, stare: 1, look: [-0.4, 0.1], lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 } }, t).svg}</g>`;
+  // Sol r2 FIX 11/25 (o.v2): Mary stays fully behind Mom until she leans out (far elbow clipped away behind Mom, near shoulder + mask emerge together over m 0..0.5),
+  // a 24-30 px angled wood rail + 55 px of reflected quilt keep the wardrobe mirror readable; reflected Mom's elbow up/in, the knuckle on the chin
+  if (!o.v2) {
+    const mary = BM.maryIn(t, { hx: lerp(540, 770, m), hy: lerp(790, 700, m), k: 14, veil: [0.1, 0.1], look: [0, 0], grin: 0, lean: 12 * m, tilt: -24 * m });
+    const s = `<rect width="${W}" height="${H}" fill="#3a4a86"/>` + mary.svg + `<g filter="url(#bm-glass)">${BM.fig({ who: "mom", x: 540, y: 760 + 152 * 14, k: 14, turn: -0.1, legs: "none", wN: [2.6, -141.5], hN: "point", eN: 1, whiteTop: 1, stare: 1, look: [-0.4, 0.1], lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 } }, t).svg}</g>`;
+    T = 1.3; return s;
+  }
+  const I = BM.INK, vl = o.vl ?? 0, vb = o.vb ?? 1920, n = (v) => +v.toFixed(1), clamp = (v) => Math.min(1, Math.max(0, v));   // vl / vb: the visible left / bottom edge in picture px (the board passes them from its camera)
+  const e = clamp(m / 0.5), em = e * e * (3 - 2 * e);
+  const mary = BM.maryIn(t, { hx: lerp(505, 770, m), hy: lerp(790, 700, m), k: 14, veil: [0.1, 0.1], look: [0, 0], grin: 0, lean: 12 * m, tilt: -24 * m, wN: [lerp(-6, -2, em), -78], wF: [-8, -78] });
+  const cid = "bmMc";
+  const clip = `<clipPath id="${cid}"><polygon points="560,0 ${n(lerp(700, 1200, em))},0 ${n(lerp(700, 1200, em))},1920 560,1920"/></clipPath>`;
+  const mom = BM.fig({ who: "mom", x: 540, y: 760 + 152 * 14, k: 14, turn: -0.1, legs: "none", wN: [1.6, -139.5], elN: [4.4, -129], hN: "point", eN: 1, whiteTop: 1, stare: 1, look: [-0.4, 0.1], lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 } }, t);
+  // the quilt (reflected, dotted lilac) across the bottom 55 px of the picture, the wood rail down the left edge (right edge leans 8 px over the frame)
+  const qy = vb - 55, qd = `M-20,${n(qy + 8)} Q200,${n(qy - 4)} 420,${n(qy + 2)} Q640,${n(qy - 9)} 860,${n(qy)} Q1000,${n(qy + 6)} 1100,${n(qy - 3)} L1100,2100 L-20,2100 Z`;
+  let dots = ""; for (let i = 0; i < 40; i++) dots += `<circle cx="${n((i % 10) * 118 + ((i / 10 | 0) % 2) * 50 - 20)}" cy="${n(qy + 14 + (i / 10 | 0) * 40)}" r="7" fill="#f2eefa" opacity="0.8"/>`;
+  const quilt = `<clipPath id="bmMq"><path d="${qd}"/></clipPath><path d="${qd}" fill="#b8a3d0"/><g clip-path="url(#bmMq)">${dots}</g><path d="${qd}" fill="none" stroke="${I}" stroke-width="3"/>`;
+  const rx = vl + 27, rail = `<polygon points="${n(vl - 60)},-20 ${n(rx - 4)},-20 ${n(rx + 4)},1940 ${n(vl - 60)},1940" fill="#8a6a4c" stroke="${I}" stroke-width="3"/><path d="M${n(rx - 12)},0 L${n(rx - 4)},1920" stroke="#a0805e" stroke-width="5" opacity="0.7"/>`;
+  const s = `<rect width="${W}" height="${H}" fill="#3a4a86"/>` + `<defs>${clip}</defs><g clip-path="url(#${cid})">${mary.svg}</g><g filter="url(#bm-glass)">${mom.svg}</g>` + quilt + rail;
   T = 1.3; return s;
 }
