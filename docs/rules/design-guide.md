@@ -1,4 +1,4 @@
-# Design guide: how to draw it so it reads (living paper, ON TRIAL from 1 Dec 2026)
+# Design guide: how to draw it so it reads (living paper, from 1 Dec 2026)
 
 Jonny, 1 Dec 2026: "let fable create a written design paper on which things to look out for and how to do the design
 and let opus then execute the task so fable dosnt need to fix so much", "the guide should be detailed so opus knows
@@ -6,22 +6,25 @@ exactly what to do", "the paper can be updated from video to video so old mistak
 fixes sol reviews do should go into the paper ... so we catch/look out for the glitches before the sol and fable
 rounds", "we have the data of our old videos too and this should go in already".
 
-Written by Fable 5.2 for the Opus designer (Part A), for the director and the builder who stage the shots (Part B), and
+Written by Fable 5.2 for the designers (Part A), for the director and the builder who stage the shots (Part B), and
 for whoever closes a review round (Part C). It goes with `docs/rules/design-brief.md`: the brief says what the process
 and the bar are, this paper says HOW to get there on the first try.
+
+**Who uses which part (Jonny's pick, 1 Dec 2026: "Fable designs people, Opus sets").** Opus, designing sets, props
+and light, works from A0, A1, A3, A8-A13 and A2's prop table. A2's people and A4-A7 (bodies, beds, faces, poses) record
+what goes wrong with people and creatures: Fable designs those now, checks itself against them and cites them.
 
 **What it is built from.** Fable's four design fix lists of 1 Dec (La Mano Peluda 13 then 9, the Axeman 15 then 8:
 45 fixes, with the before and after sheets), 829 Sol glitch items from 27 saved answers of 15 earlier videos (late
 Nov - 1 Dec), and Jonny's own notes on finished videos. The numbers come from those fix lists: round-1 fixes were
 confirmed by Fable on the v2 sheets, round-2 fixes by the director on the v3 stills (there was no third review), and
-the light values were measured on the stills that passed. First update, same day: the Axeman's Sol round 1 (29 items,
-16 of them about people looking real). Where a reviewer's first number turned out wrong, the
+the light values were measured on the stills that passed. Where a reviewer's first number turned out wrong, the
 corrected one is here. Numbers marked (*) are plain anatomy or a first guess, not yet tested on a sheet.
 
-**The trial.** Baseline without this paper: 13 and 15 Fable fixes in round 1, a second round both times; Sol round 1
-at 39 items on average. The next Opus-designed video shows whether it works: kept if Fable's round 1 has 7 fixes or
-fewer, none of them blocking the build, and no second round is needed. 13 or more, or a second round: the paper did not
-work and Fable designs directly again (workflow.md, Roles). In between: one more video. Scoreboard in Part C.
+**The trial's verdict (1 Dec 2026).** The mark was 7 fixes or fewer in Fable's first round and no second round
+(13 and 15 without this paper). With it, four Opus-designed videos came back with 13, 15, 8 and 15, a second round
+every time: the paper missed its mark. Sets, rooms and light came out well, people and creatures did not, so the
+design work is split. The paper stays the living how-to for the Opus set work and the Sol glitch kinds (Part C).
 
 **Jonny's design rules, and where this paper makes them concrete**
 
@@ -499,9 +502,9 @@ phone size: use pictures or broken scribble. Subtitles are the only text.
 
 This paper is only worth its length if old mistakes stop coming back. So, in the video's own thread:
 
-1. **Fable's design review tags each item** with the section it breaks ("A5.2") or `NEW` (the review prompt in the
+1. **Fable's design check tags each item** with the section it breaks ("A5.2") or `NEW` (the check prompt in the
    brief asks for it). Sol's items are sorted by the director into B1-B12 or `NEW` when the round-1 answer arrives.
-2. **Right after Fable's round 1, and right after Sol's round 1** (round 2 only for kinds not seen in round 1), the
+2. **Right after Fable's check, and right after Sol's round 1** (round 2 only for kinds not seen in round 1), the
    director updates this file. Ten minutes, no subagent:
    - `NEW` kind: once its fix is confirmed on a still, add ONE how-to line with the number that worked to the fitting
      section, and a row to A14 when it was a misread. The first guess does not go in, the confirmed fix does.
@@ -515,12 +518,37 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 
 **Scoreboard** (one row per video, newest last)
 
-| Video | Designer had this paper | Fable round 1 | Second Fable round | Sol round 1 | NEW kinds added |
-|---|---|---|---|---|---|
-| La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
-| The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
-| Setagaya (1 Dec) | yes | 15 (all 6 models + every opening angle touched) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) after a director push to v3 | 40 (17 arms/legs/body joins, 9 timing of picture vs line, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
+| Video | Design by | Had this paper | Fable round 1 | Second Fable round | Sol round 1 | NEW kinds added |
+|---|---|---|---|---|---|---|
+| La Mano Peluda (1 Dec) | Opus | no | 13 | yes, 9 | ? | source of v1 |
+| The Axeman (1 Dec) | Opus | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
+| The Aufhocker (1 Dec) | Opus | yes | 13 (3 blocking) -> GUIDE FAILED | yes, 10 | 42 (Sol r2: 40, mostly acting) | 5: rider's head, reflection, hollows, nature sets, A8 cap word |
+| Bloody Mary (1 Dec) | Opus | yes | 15 | yes | ? | ? |
+| Villisca (1 Dec) | Opus | yes | 8 | yes | ? | ? |
+| Setagaya (1 Dec) | Opus (Fable faces pass after r2) | yes | 15 (all 6 models + every opening angle) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) | 40 (one round; 17 arms/legs/body joins, 9 picture vs line timing, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
+
+From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
+
+**NEW kinds from the Aufhocker's Fable round 1 (1 Dec), one how-to line each:**
+- **A rider on a carrier** (back-rider, a child on shoulders): the rider's head never sits behind the carrier's head; put
+  it above or beside it, at least half its face clear, and when it speaks its lips are within one head-width of the ear.
+- **A reflection in water** needs ripple offsets (slices shifted 4-12 px) and a ground darker than the sky above it;
+  wavy outlines alone read as a second drawing style.
+- **Hollows** (footprints, dents, prints): draw the hollow, not a bump: the shadow sits on the side facing the light,
+  the lit rim on the far side, and the outline has the shape of what made it (sole, paw, hand).
+- **Nature sets** (banks, roots, trees): no straight edges or constant widths, taper every branch and root and make
+  edges uneven, or the set reads as built (fences, ribbons).
+
+- **Fable round 2 on the Aufhocker (1 Dec), five more lines:** a prop's state follows STORY time, not shot number,
+  when a film has a flashback (B3); when a figure grows taller, re-frame so the carrier's body and the named thing stay
+  in frame (A13); seen from the front, someone held from behind shows forearms and hands only, never upper arms; a
+  reflection never gets straight full-width lines or hard offsets; the wrong thing in frame 0 stays above y 1560 as well
+  as below the caption band. Reviewer numbers are targets, not literal recipes: three round-1 numbers made new faults.
+
+**Came back although the designer had this paper (the Aufhocker):** A4.2 limbs as constant-width capsules (the
+creature), A1, A3 layer order, A4.7, A7, A8 rim width, A9 blur, A10, A11 frame 0 read, B3 prop continuity (the dropped
+backpack back on him). Lesson for the trial: the paper was read but the creature, the one fully new body, still came
+out as capsules; the designer's self-check said YES. The self-check needs Fable's eye, not more text.
 
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
-newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
-not have this paper yet).
+newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them.

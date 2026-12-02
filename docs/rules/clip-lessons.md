@@ -17,6 +17,7 @@ Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands
   `--force "<reason>"` (Cried Wolf draft 1 had no probe, so captions over faces reached Jonny).
 - svg2d scale factors use `ns()`, never `n()` (0.1 steps make a push-in jump 10 % in one frame; 9 of Sol's 62 bus
   items): run `node tools/svg2d/scalecheck.mjs <board.mjs> <lib.mjs>` before stills.
+- After a fix to a head switch, cross-fade or moving hand, check pops on just that window, not on the full render (Aufhocker, 3 rounds lost): `node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> --out <dir>` (~20 s per 3 s, SNAP + side-by-side jpgs).
 - A reported glitch is DESCRIBED back first (timestamp, what moves wrong, why), then fixed.
 - A builder's "FIXED" is a claim, not a check: on Sandman (12 of 19) and Baba Yaga (11 of 12 partly) Sol's round 2
   found most round-1 items still open, though the builder had strips. Each fix report names the strip frame time that
