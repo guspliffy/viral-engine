@@ -151,12 +151,14 @@ shot("2", "L01", () => LN("L01").at - 0.1, [1.0, 1.05, 600, 900], (u, x) => ({ s
 // 2b: a new framing, a tight close on Zoe's face in the crack (BM.bathDoor's door, her head redrawn here so the lips whisper on L01)
 function zoeCrack(t, o = {}) {
   const dx = 400, gap = 410, zk = 14.3, zx = dx + gap * 0.5, zy = 860, tk = o.talk ?? 0, wob = 5 * Math.sin(t * 1.9);
-  let z = `<path d="M${zx - 260},${zy + 640} Q${zx - 240},${zy + 300} ${zx},${zy + 290} Q${zx + 240},${zy + 300} ${zx + 260},${zy + 640} Z" fill="${C.zPj}" stroke="${INK}" stroke-width="3"/>`;
-  z += BM.headAt("zoe", zx + wob, zy, zk, { th: 12, mouth: "talk", talk: 0.12 + 0.5 * tk, smile: 1, look: [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
+  // head with its own neck + collar (the collar is the shoulders); the body block continues from the collar's bottom edge, no gap
+  const hx0 = zx + wob, sk = zk * BM.CH.zoe.P.hs, yb = zy + 37 * sk, bw = 34 * sk;
+  let z = BM.headAt("zoe", hx0, zy, zk, { th: 12, mouth: "talk", talk: 0.12 + 0.5 * tk, smile: 1, look: [-0.6, 0.1], neck: 15, collar: BM.CH.zoe.top, collarDots: 7, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
+  z += `<rect x="${hx0 - bw}" y="${yb - 3}" width="${2 * bw}" height="${2100 - yb}" fill="${C.zPj}"/><path d="M${hx0 - bw},${yb - 3} L${hx0 - bw},2100 M${hx0 + bw},${yb - 3} L${hx0 + bw},2100" stroke="${INK}" stroke-width="3" fill="none"/>`;
   z += BM.glow(zx + 10 + wob, zy + 150, 250, "phone", 0.55) + BM.glow(zx + wob, zy + 20, 150, "phone", 0.22);
   const ph = 0.6 * 24 * zk, pw2 = ph * 0.52, hx = zx + 40, hy = zy + 330 + ph * 0.55;
   z += BM.phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 150, y: 2000 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
-  return BM.bathDoor(t, { crack: 1, zoe: 0 }) + `<clipPath id="bmZk"><rect x="300" y="0" width="${dx + gap - 300}" height="2000"/></clipPath><g clip-path="url(#bmZk)">${z}${BM.shade(700, 900, 1300, 0.5, C.night, 1)}</g>`;
+  return BM.bathDoor(t, { crack: 1, zoe: 0 }) + `<clipPath id="bmZk"><rect x="250" y="0" width="${dx + gap - 250}" height="2000"/></clipPath><g clip-path="url(#bmZk)">${z}${BM.shade(700, 900, 1300, 0.5, C.night, 1)}</g>`;
 }
 shot("2b", "L01", () => WD("L01", "her") - 0.1, [1.62, 1.72, 600, 1000], (u, x) => ({ s: zoeCrack(x.t, { talk: x.ln.id === "L01" ? talkAt(x.ln, x.lu) : 0 }), g: GR[38], f: [[600, 880, 130]] }));
 // 3 L02 mirror close from behind: she lifts her head, the reflection lifts its head a beat LATE
@@ -195,8 +197,8 @@ shot("10", "L09", () => LN("L09").at - 0.1, [1.12, 0.96, 560, 1000], (u, x) => {
 shot("11", "L10", () => LN("L10").at - 0.2, [1.0, 1.12, 590, 900], (u, x) => ({ s: BM.bathDoor(x.t, { crack: 1 }), g: GR[45], f: [[590, 860, 170]] }));
 // 11b L11: close on the flame: it dips a third time and goes blue
 shot("11b", "L11", () => LN("L11").at - 0.1, [1.0, 1.16, 540, 1300], (u, x) => { const tt = x.t, b = E((u - 0.35) / 0.6), dp = Math.max(E(pulse(u, 0.55, 0.55)), 0.5 * b + 0.1 * b * SIN(tt, 9)), k = 46, cx = 540, cy = 2240, top = cy - k * 12.2, fx = cx + k * 0.1, fy = top - k * 0.8;
-  let s = `<defs><filter id="bmBlue"><feColorMatrix type="hueRotate" values="200"/></filter></defs><rect width="${W}" height="${H}" fill="#2c2f4c"/>` + `<g filter="url(#bm-b16)" opacity="0.55">${BM.headAt("mia", 330, 780, 20, { fear: 0.8, look: [0.4, 0.2] }, tt)}</g>` + BM.glow(700, 1250, 160, "warm", 0.4 * (1 - b));
-  s += BM.candle(cx, cy, k, tt, { lit: 0 }) + `<g opacity="${n(1 - b)}">${BM.flame(fx, fy, k, tt, { dip: dp })}</g><g opacity="${n(b)}" filter="url(#bmBlue)">${BM.flame(fx, fy, k, tt, { dip: dp })}</g>` + `<rect width="${W}" height="${H}" fill="#4060c0" opacity="${n(0.22 * b)}" style="mix-blend-mode:multiply"/>`;
+  let s = `<defs><filter id="bmBlue"><feColorMatrix type="hueRotate" values="200"/></filter></defs><rect width="${W}" height="${H}" fill="#2c2f4c"/>` + `<g filter="url(#bm-b16)" opacity="0.55">${BM.headAt("mia", 330, 780, 20, { fear: 0.8, look: [0.4, 0.2], neck: 15, collar: BM.CH.mia.top }, tt)}<rect x="${330 - 34 * 20 * 0.86}" y="${780 + 37 * 20 * 0.86 - 3}" width="${68 * 20 * 0.86}" height="900" fill="${BM.CH.mia.top}"/></g>` + BM.glow(700, 1250, 160, "warm", 0.4 * (1 - b));
+  s += BM.candle(cx, cy, k, tt, { lit: 0 }) + `<g opacity="${(1 - b).toFixed(3)}">${BM.flame(fx, fy, k, tt, { dip: dp })}</g><g opacity="${b.toFixed(3)}" filter="url(#bmBlue)">${BM.flame(fx, fy, k, tt, { dip: dp })}</g>` + `<rect width="${W}" height="${H}" fill="#4060c0" opacity="${(0.22 * b).toFixed(3)}" style="mix-blend-mode:multiply"/>`;
   return { s, g: null, f: [] }; });
 // 12 L12 now: the palm flat on the glass, the candle out
 shot("12", "L12", () => LN("L12").at - 0.2, [1.04, 1.12, 560, 1000], (u, x) => { const r = BM.frame0(2.2 + u, { candle: { lit: 0, smoke: 1 }, mia: { fear: 1, mouth: "o", open: 1.2 } }); return { s: r.svg + OVER + r.over, g: GR[37], f: [[330, 870, 190]] }; });

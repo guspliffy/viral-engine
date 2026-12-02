@@ -1,4 +1,4 @@
-# Pre-Sol check: out/legend-mary/draft3/bm-draft3.mp4
+# Pre-Sol check: out/legend-mary/draft3b/bm-draft3b.mp4
 
 8 findings (scalecheck 0, framecheck 2, motioncheck 6, openingcheck 0). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.
 
@@ -25,7 +25,7 @@ framecheck storyboards/series/legend/bloody-mary/bm.mjs: 898 samples, 2 FAIL, 0 
 79.73-79.97 s  WARN SNAP  shot 26  diff 34.45 = 47.5 x 0.72 (median before)  intended: door slam to black
 79.73-79.77 s  WARN CUT_POP  shot cut@79.8  1 frame before the cut at 79.8 s: diff 2.85 = 3.4 x  intended: door slam to black
 84.00-84.03 s  WARN SNAP  shot 28  diff 5.94 = 5.0 x 1.20 (median before)  intended: phone buzz
-motioncheck: 6 findings (5 SNAP, 0 DEAD_HOLD, 1 CUT_POP) over 89.0 s, 40 shots, 7.1 s
+motioncheck: 6 findings (5 SNAP, 0 DEAD_HOLD, 1 CUT_POP) over 89.0 s, 40 shots, 7.6 s
 ```
 
 ## openingcheck (exit 0)
