@@ -1,0 +1,199 @@
+// Shots 12-17 (43.06-64.46 s): board builder C. Contract: /tmp/claude-0/perchta/BOARD-CONTRACT.md. Spec: SHOT-SPEC.md shots 12-17, FABLE-CHECK.md items 16-17.
+// 12 = the S1 wide (sets lib bedroom). 13-17 are drawn on ONE stage in the px of FABLE-CHECK item 17 (the held moment; the sets lib's flat camera cannot give the raked
+// view of that item), and every shot is a camera (zoom z about a stage point) over that stage: 13 = x2 on Leni, 14 = x1.37 on Sepp, 15 = x3 on the belly, 16a/b/c, 17 = x2.15.
+import { S, P, PH, L, lerp, clamp, n, hash, INK, E, ramp, seg, pulse, breath, blinkAt, fin, out, W, H } from "./pe-kit.mjs";
+
+const LT = S.LIGHT.moonBed, OB = S.OBJ, K6 = 6.3, KL = 12;
+const f1 = (v) => Math.round(v * 10) / 10;
+const pts = (a) => a.map((p) => f1(p[0]) + "," + f1(p[1])).join(" ");
+const poly = (a, fill, ex = "") => `<polygon points="${pts(a)}" fill="${fill}" ${ex}/>`;
+const ink = (w = 3) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const mixc = (a, b, u) => L.mix(a, b, u);
+let QID = 0;
+// camera: stage point (sx, sy) -> frame point (fx, fy) at zoom z
+const view = (svg, z, sx, sy, fx = 540, fy = 960) => `<g transform="translate(${f1(fx)},${f1(fy)}) scale(${Math.round(z * 10000) / 10000}) translate(${-sx},${-sy})">${svg}</g>`;
+const vpt = (z, sx, sy, fx, fy, p) => ({ x: fx + (p.x - sx) * z, y: fy + (p.y - sy) * z, r: (p.r || 0) * z });
+// a stand-in quilt from the rig's quilt data (the sets lib has no quilt function): check mesh 9 cm, band lining
+function quilt(r, cols, bottom, o = {}) {
+  const q = r.quilt, Ed = r.quiltEdge, id = `qq${QID++}`, [c1, c2] = cols, kk = 9 * (o.k || 8);
+  let pp; if (!o.maxX && q.mound && q.mound.length > 6) pp = [...q.mound, ...Ed.slice().reverse()]; else { const t = Ed.slice(1).filter((p) => !o.maxX || p[0] <= o.maxX); pp = [[-300, t[0][1]], ...t, [t[t.length - 1][0], bottom], [-300, bottom]]; }
+  const d = "M" + pp.map((p) => f1(p[0]) + "," + f1(p[1])).join(" L") + " Z";
+  let s = `<pattern id="${id}" width="${kk * 2}" height="${kk * 2}" patternUnits="userSpaceOnUse"><rect width="${kk * 2}" height="${kk * 2}" fill="${c2}"/><rect width="${kk}" height="${kk}" fill="${c1}"/><rect x="${kk}" y="${kk}" width="${kk}" height="${kk}" fill="${c1}"/></pattern>`;
+  s += `<path d="${d}" fill="url(#${id})" ${ink(3.4)}/><path d="${d}" fill="#0b0716" opacity="0.18"/>`;
+  if (q.bandPts) { const b = "M" + q.bandPts.map((p) => p.join(",")).join(" L"); s += `<path d="${b}" fill="none" stroke="${INK}" stroke-width="${+q.bandWidth + 6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${b}" fill="none" stroke="${q.lining}" stroke-width="${q.bandWidth}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  return s;
+}
+// Leni's `over` holds her neat braid (it arches across her face in this rig) AND her hands: keep only the hands (a rect round each wrist), the braid stays hidden
+const handsOnly = (r) => { const a = r.anchors, c = `lh${QID++}`; return `<clipPath id="${c}">${[a.wrL, a.wrR].map((w) => `<rect x="${f1(w[0] - 70)}" y="${f1(w[1] - 28)}" width="140" height="190"/>`).join("")}</clipPath><g clip-path="url(#${c})">${r.over}</g>`; };
+
+// ---------------------------------------------------------------- THE STAGE (FABLE-CHECK item 17 px)
+function wallBack(t) {
+  let s = `<rect width="${W}" height="${H}" fill="${LT.wall}"/>`;
+  // ceiling underside above the near beam, the beam, wall courses
+  s += `<rect x="-400" y="-400" width="${W + 800}" height="650" fill="${LT.ceil}"/>`;
+  for (let i = 0; i < 9; i++) s += `<path d="M${-300 + i * 200},250 L${-700 + i * 330},-400" stroke="${mixc(LT.ceil, "#1a1328", 0.45)}" stroke-width="5"/>`;
+  s += `<rect x="-400" y="250" width="${W + 800}" height="84" fill="${LT.beam}" ${ink(4)}/><rect x="-400" y="252" width="${W + 800}" height="9" fill="${LT.beamL}" opacity="0.7"/>`;
+  for (let y = 334, i = 0; y < 1300; y += 112, i++) s += `<rect x="-400" y="${y}" width="${W + 800}" height="112" fill="${mixc(LT.wallS, LT.wall, 0.35 + hash(i + 3) * 0.65)}"/><path d="M-400,${y} H${W + 400}" stroke="${LT.wallS}" stroke-width="5"/><path d="M-400,${y + 8} H${W + 400}" stroke="${LT.wallLit}" stroke-width="3" opacity="0.5"/>`;
+  // moon blobs on the wall (screen), densest round the window
+  s += `<ellipse cx="640" cy="520" rx="420" ry="360" fill="${LT.wallLit}" opacity="0.30" style="mix-blend-mode:screen"/>`;
+  // herb bunch on the near beam, x 300
+  s += `<path d="M300,334 L300,352" stroke="${INK}" stroke-width="4"/><path d="M280,352 Q300,345 320,352 Q322,420 302,452 Q278,420 280,352 Z" fill="#4a7a56" ${ink(3)}/><path d="M290,370 q10,30 8,60 M308,368 q-4,30 -2,66" stroke="#2f5a42" stroke-width="3" fill="none"/>`;
+  // open doorway x 0-380: the pale hall, jamb x 380-420
+  s += `<rect x="-60" y="334" width="440" height="930" fill="#8f9bd0"/><linearGradient id="hallg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a86c0"/><stop offset="0.55" stop-color="#9aa8dc"/><stop offset="1" stop-color="#c0d2f4"/></linearGradient><rect x="-60" y="334" width="440" height="930" fill="url(#hallg)"/>`;
+  s += `<rect x="378" y="334" width="44" height="930" fill="${LT.wood}" ${ink(4)}/><rect x="-60" y="334" width="480" height="26" fill="${LT.woodS}" ${ink(3)}/>`;
+  // window x 460-790 y 240-620 with the full bowl on the outer sill at (545, 590)
+  s += S.windowPanes(625, 612, 5.5, { t });
+  s += `<g>${S.bowl(545, 586, 5.8, { state: "full" })}</g>`;
+  s += `<rect x="460" y="404" width="330" height="236" fill="#fff" opacity="0.0"/>`;
+  // the darker wall box behind the blade (x 460-790, y 620-900): #5f6fae or darker
+  s += `<rect x="440" y="622" width="380" height="300" rx="40" fill="#39477c" opacity="0.85"/>`;
+  return s;
+}
+function floorStage() {
+  let s = `<rect x="-400" y="1262" width="${W + 800}" height="${H}" fill="${LT.floor}"/>`;
+  s += `<rect x="-400" y="1262" width="${W + 800}" height="10" fill="${LT.floorS}"/>`;
+  let y = 1272, i = 0, hgt = 38; while (y < H + 100) { s += `<rect x="-400" y="${y}" width="${W + 800}" height="${hgt}" fill="${mixc(LT.floor, LT.floorS, hash(i + 40) * 0.5)}"/><path d="M-400,${y} H${W + 400}" stroke="${LT.floorS}" stroke-width="4"/>`; for (let j = 0; j < 3; j++) { const x = -400 + hash(i * 3 + j + 7) * 1500; s += `<path d="M${f1(x)},${y} l${f1((hash(i + j) - 0.5) * 12)},${hgt}" stroke="${LT.floorS}" stroke-width="3"/>`; } y += hgt; hgt += 6; i++; }
+  // the pale patch from the open door under her (x 300-640, y 1440-1700)
+  s += `<path d="M20,1262 L380,1262 L760,1790 L-60,1790 Z" fill="${LT.band}" opacity="0.28" style="mix-blend-mode:screen"/><ellipse cx="470" cy="1570" rx="190" ry="125" fill="#a9b6e6" opacity="0.62" style="mix-blend-mode:screen"/>`;
+  return s;
+}
+// Sepp's bed, end-on at the right: headboard + side rail behind, footboard x 598-1102 y 1352-1743 in front
+const seppBack = () => {
+  let s = poly([[598, 1352], [745, 880], [790, 880], [700, 1352]], LT.woodS, ink(3)) + poly([[745, 700], [1180, 700], [1180, 1120], [745, 1120]], LT.wood, ink(4));
+  s += `<path d="M745,700 Q962,650 1180,700 Z" fill="${LT.woodS}" ${ink(3)}/><path d="M770,760 H1160 M770,815 H1160" stroke="${LT.woodS}" stroke-width="5"/>`;
+  return s;
+};
+const seppFront = (hl = 1) => {
+  let s = `<rect x="598" y="1352" width="504" height="391" fill="${LT.wood}" ${ink(4)}/><rect x="598" y="1352" width="504" height="40" fill="${LT.woodS}" opacity="0.55"/><path d="M606,1636 H1100 M606,1500 H1100" stroke="${LT.woodS}" stroke-width="5"/>`;
+  s += `<path d="${heart(1090, 1560, 40)}" fill="#1c2a4a" ${ink(3)}/><path d="${heart(1090, 1560, 40)}" fill="none" stroke="#8fa6d8" stroke-width="4" opacity="0.5" transform="translate(0,4)"/>`;
+  s += `<rect x="580" y="1330" width="36" height="430" fill="${LT.woodS}" ${ink(4)}/>`;
+  return s;
+};
+const heart = (cx, cy, r) => `M${n(cx)},${n(cy + r * 0.95)} C${n(cx - r * 1.5)},${n(cy + r * 0.1)} ${n(cx - r * 0.95)},${n(cy - r * 1.05)} ${n(cx)},${n(cy - r * 0.35)} C${n(cx + r * 0.95)},${n(cy - r * 1.05)} ${n(cx + r * 1.5)},${n(cy + r * 0.1)} ${n(cx)},${n(cy + r * 0.95)} Z`;
+const moonPatch = () => [0, 1].flatMap((i) => [0, 1].map((j) => poly([[730 + i * 145 + j * 12, 1010 + j * 100], [855 + i * 145 + j * 12, 1010 + j * 100], [848 + i * 145 + j * 12, 1100 + j * 100], [722 + i * 145 + j * 12, 1100 + j * 100]], LT.moon, `opacity="0.2" style="mix-blend-mode:screen"`))).join("");
+const FOOT = (x, y, k, o = {}) => {   // her goose foot seen from above on the raked floor (the stamp, orange, inked): toes toward the camera, turned 15 deg to screen-left
+  const g = PH.gooseShadow({ x: 0, y: 0, k, stretch: o.stretch ?? 0.78, shear: o.shear ?? -0.27, fill: "#e0863f", toes: "down", shank: 0 });
+  return `<g transform="translate(${x},${y})"><g stroke="${INK}" stroke-width="${f1(3 / k)}" stroke-linejoin="round">${g}</g></g>`;
+};
+
+export const stageAt = (t) => wallBack(t) + floorStage();
+const shotOf = (t) => t;
+const dim = (a = 0.3) => `<rect width="${W}" height="${H}" fill="#2a3472" opacity="${a}" style="mix-blend-mode:multiply"/>`;
+const lerp2 = (a, b, u) => a + (b - a) * u;
+
+// ---------------------------------------------------------------- shared people on the stage
+function seppFig(t, o = {}) {
+  const r = P.sepp({ x: o.x ?? 925, y: o.y ?? 1215, k: K6, pose: o.pose ?? "stiff", light: "moon", key: 1, ...o.st }, t);
+  const cx = o.x ?? 925, sk = o.skew ?? -10;
+  const body = r.pillow + r.svg + o.quilt?.(r) + r.over;
+  return { r, svg: `<g transform="translate(${cx},1053) skewX(${sk}) translate(${-cx},-1053)">${body}</g>` };
+}
+const seppQuilt = (r) => quilt(r, [OB.sepp, OB.seppC], 1500, { k: K6 });
+function leniFig(t, o = {}) {
+  const r = P.leni({ x: o.x ?? 200, y: o.y ?? 1850, k: KL, pose: o.pose ?? "eyes-to-sepp", light: "moon", view: o.view ?? "side", ...o.st }, t);
+  return { r, svg: r.pillow + r.svg + `<g transform="translate(0,26)">${quilt(r, [OB.leni, OB.leniC], 2200, { k: KL, maxX: 400 })}</g>` + handsOnly(r) };
+}
+
+
+// ---------------------------------------------------------------- the stage with the three actors, parametrised per shot
+// perchta: PH.perchta st (stage px, floor y 1500, k 6.3); sepp: { cover: belly-cover edge y | null }
+function scene(t, c = {}) {
+  QID = 0;
+  let s = wallBack(t) + floorStage() + seppBack() + moonPatch();
+  // Sepp (quilt-back pose = bare belly dome); a pulled quilt lies over him from edge y `cover` down
+  const sr = P.sepp({ x: 925, y: 1215, k: K6, pose: c.seppPose ?? "stiff", light: "moon", key: 1, ...(c.seppSt || {}) }, t);
+  let body = sr.pillow + sr.svg + (c.cover == null ? seppQuilt(sr) : seppQuilt(sr) + coverQuilt(c.cover)) + sr.over;
+  s += `<g transform="translate(925,1053) skewX(-10) translate(-925,-1053)">${body}</g>`;
+  s += seppFront();
+  if (c.perchta) {
+    const pe = PH.perchta({ x: c.px ?? 314, y: c.py ?? 1500, k: c.pk ?? K6, ...c.perchta }, t);
+    s += `<clipPath id="pcl"><rect x="-300" y="-300" width="2000" height="${(c.py ?? 1500) + 294}"/></clipPath><g clip-path="url(#pcl)">${pe.svg}</g>` + (c.foot === false ? "" : FOOT(c.fx ?? 470, c.py ?? 1500, 5.1));
+  }
+  if (c.leni !== false) { const le = leniFig(t, { pose: c.leniPose ?? "eyes-to-sepp", st: c.leniSt }); s += le.svg; }
+  return s;
+}
+const coverQuilt = (ey) => { const id = `cq${QID++}`, kk = 9 * K6; return `<pattern id="${id}" width="${kk * 2}" height="${kk * 2}" patternUnits="userSpaceOnUse"><rect width="${kk * 2}" height="${kk * 2}" fill="${OB.seppC}"/><rect width="${kk}" height="${kk}" fill="${OB.sepp}"/><rect x="${kk}" y="${kk}" width="${kk}" height="${kk}" fill="${OB.sepp}"/></pattern><path d="M770,${ey} Q925,${ey - 22} 1085,${ey} L1090,1500 L765,1500 Z" fill="url(#${id})" ${ink(3.4)}/><path d="M770,${ey} Q925,${ey - 22} 1085,${ey}" fill="none" stroke="${OB.seppC}" stroke-width="22" stroke-linecap="round" opacity="0.6"/>`; };
+const HOLD = { pose: "the-hold", view: "side", bend: 1, crouch: 0.78, headNod: 18, knife: "low", chainOut: 0, handL: { lat: 8, f: 63, h: 52 }, handPoseL: "H6", handR: { lat: -17, f: 14, h: 50 }, handPoseR: "H2", hoodShade: 0.3 };
+const dark = (svg) => fin(svg + dim());
+
+// 12: the wide (sets lib), she walks lateral at depth 20-45 cm (no depth drift beyond 1.4 cm per plant), contacts step 45.5 / slap 46.3 / step 47.1
+export function shot12(x) {
+  const t = x.t, z0 = 0.95, z = z0 * (1 + 0.04 * clamp(x.u / x.dur)), cx = 650, cy = 1090;
+  const r = S.bedroom({ x: cx, y: cy, z: z }, t, { door: seg(t, 43.3, 44.9), light: "moonBed", hall: 1 });
+  const fr = (p) => ({ x: 540 + (p.x - cx) * z, y: 960 + (p.y - cy) * z });
+  let s = r.svg;
+  const g = clamp((t - 45.02) / 1.6, 0, 1.5), A = 60, b = lerp(20, 45, clamp((t - 45.02) / 2.2));
+  const sc = 715 / (715 - b), yawD = 72, kk = 3.6 * sc * z, bx = 580 + (( -72 + 3.6 * 181) - 580) * sc;
+  const adv = A * g * Math.sin(yawD * Math.PI / 180) * 3.6 * sc;   // set px
+  const p = fr({ x: bx + adv, y: 1068 + (1500 - 1068) * sc });
+  const hallOpen = t > 44.6;
+  if (hallOpen) {
+    const pe = PH.perchta({ x: p.x, y: p.y, k: kk, pose: "comes-in", yaw: yawD, gait: t < 45.02 ? 0 : g, stride: A, bend: 0.45, knife: "low", light: t < 45.2 ? "door" : "moon", hoodShade: 0.6 }, t);
+    s += pe.svg;
+  }
+  // Leni and Sepp on their beds (set slots)
+  const ls = r.screen.leniPillow, ss = r.screen.seppPillow;
+  const hold = t > 45.5 && t < 47.3;
+  const le = P.leni({ x: ls.x + 20, y: ls.y, k: ls.k * 0.95, pose: hold ? "hold-breath" : "bed-pretend", light: "moon", view: "side", breatheT: 1.4 }, t);
+  s += le.pillow + le.svg + quilt(le, [OB.leni, OB.leniC], 2000, { k: ls.k * 0.95, maxX: ls.x + 260 }) + handsOnly(le);
+  const se = P.sepp({ x: ss.x, y: ss.y + 70, k: ss.k, pose: "asleep", light: "moon" }, t);
+  s += se.pillow + se.svg + seppQuilt({ ...se, k: ss.k }) + se.over;
+  return out(dark(s), [{ x: p.x, y: p.y - 3 * kk * 40, r: 70 }]);
+}
+// 13: x2 on Leni; she sniffs three times, straightens and turns away to screen-right
+export function shot13(x) {
+  const t = x.t, u = t - 47.26, z = 2 + 0.1 * (u / 4.2), turn = ramp(t, 50.0, 51.0), up = ramp(t, 49.6, 50.0);
+  const sn = [47.8, 48.3, 48.8].map((a) => pulse(t, a, a + 0.25)).reduce((m, v) => Math.max(m, v), 0);
+  const px = lerp(660, 900, seg(t, 50.0, 51.4)), yaw = lerp(-55, 90, E(turn));
+  const c = { leni: true, perchta: { ...HOLD, yaw, view: undefined, bend: lerp(0.9, 0.45, up), crouch: lerp(0.9, 0.2, up), headNod: lerp(25, 5, up), face: "P-sniff", eyesShut: t < 49.6 ? "crescent" : null, sniff: sn, knife: "behind", handL: { lat: 8, f: 40, h: 40 }, handR: { lat: -17, f: 14, h: 50 }, gait: t > 50 ? ((t - 50) / 1.6) : null, stride: 50 },
+    px, py: 1830, pk: 9, foot: false, leniPose: "eyes-to-sepp", leniSt: { tremble: t > 47.8 && t < 49.8 ? 0.4 : 0, hold: 1, eyeOpen: t > 47.8 && t < 49.8 ? 0.0 : 0.3 } };
+  const sc = scene(t, c);
+  return out(dark(view(sc, z, 190, 1410, 300, 1250)), [{ x: 300, y: 1250, r: 250 }, { x: 700, y: 900, r: 200 }]);
+}
+// 14: x1.37 on Sepp; she pulls the quilt down 52.2-53.4
+export function shot14(x) {
+  const t = x.t, z = lerp(1.375, 1.46, ramp(t, 51.46, 54.56)), pull = seg(t, 52.2, 53.4), ey = lerp(985, 1255, pull);
+  const handL = { lat: 8, f: (790 - 314) / K6, h: (1500 - ey - 10) / K6 };
+  const c = { perchta: { ...HOLD, bend: 0.8, handL, knife: "behind", face: "P-search", eyeOpen: 0.65 }, cover: pull >= 1 ? ey : ey, seppPose: "stiff", leniPose: "hold-breath" };
+  const sc = scene(t, c);
+  return out(dark(view(sc, z, 955, 850, 900, 820)), [{ x: 900, y: 820, r: 120 }, { x: 560, y: 900, r: 150 }]);
+}
+// 15: x3 close side-on on her face and his belly; one long sniff, then the grin on "Sausage"
+export function shot15(x) {
+  const t = x.t, z = lerp(3, 3.09, ramp(t, 54.56, 56.26)), sniff = pulse(t, 54.6, 54.8), grin = seg(t, 55.3, 55.7);
+  const c = { perchta: { ...HOLD, bend: 1, face: "P-sniff", sniff: sniff, eyeOpen: t < 54.8 ? 0.15 : lerp(0.5, 1, grin), smile: grin, mouth: grin > 0.3 ? "smile" : "o", handL: { lat: 8, f: 63, h: 52 }, knife: "low" }, seppPose: "belly-close", leniPose: "hold-breath", leni: false };
+  const sc = scene(t, c);
+  const straw = t > 55.6 ? `<g transform="translate(${lerp(620, 600, ramp(t, 55.6, 56.2))},${lerp(780, 1120, seg(t, 55.6, 56.2))}) rotate(${lerp(-20, 30, ramp(t, 55.6, 56.2))})"><path d="M0,0 L60,6 M4,4 L58,-4" stroke="#f4d35e" stroke-width="5" stroke-linecap="round"/></g>` : "";
+  return out(dark(view(sc, z, 790, 890, 420, 820) + straw), [{ x: 420, y: 820, r: 300 }, { x: 1000, y: 500, r: 120 }]);
+}
+// 16a knife (x1.4), 16b straw (x1.5 low, tilt down 60 px), 16c the held moment
+export function shot16(x) {
+  const t = x.t;
+  if (t < 58.16) {
+    const z = lerp(1.4, 1.46, ramp(t, 56.26, 58.16)), rise = seg(t, 56.4, 57.2);
+    const c = { perchta: { ...HOLD, bend: 0.85, face: "P-verdict", knife: "up", knifeRaise: rise, glint: t > 57.6 ? 0.9 : 0.4, sparkle: pulse(t, 57.5, 57.9), handR: { lat: -26, f: 45, h: lerp(60, 97, rise) } } };
+    return out(dark(view(scene(t, c), z, 650, 900, 540, 930)), [{ x: 540 + 95 * z, y: 930, r: 160 }, { x: 540 + 300 * z, y: 930, r: 110 }]);
+  }
+  if (t < 59.96) {
+    const z = 1.5, ty = 60 * ramp(t, 58.16, 59.96), sp = ramp(t, 58.3, 59.8);
+    const c = { perchta: { ...HOLD, bend: 0.6, crouch: 0.3, headNod: 5, face: "P-verdict", knife: "up", knifeRaise: 1, sackTip: 0.8, spill: sp, strawRate: 6, handL: "sack", handPoseL: "H6", handR: { lat: -20, f: 25, h: 120 } } };
+    return out(dark(view(scene(t, c), z, 560, 1180, 540, 960 - ty)), [{ x: 540, y: 700, r: 160 }]);
+  }
+  const u = t - 59.96, links = ramp(t, 60.2, 61.8), z = lerp(1, 1.03, ramp(u, 0, 2.1));
+  const c = { perchta: { view: "side", bend: 1, crouch: 0.78, knife: "up", knifeRaise: 1, needleOut: 0, chainOut: 0.03 + 0.15 * links, chainSwing: 3, handL: { lat: 8, f: 63, h: 52 }, handPoseL: "H6", handR: { lat: -26, f: 45, h: 97 }, handPoseR: "H2", headNod: 18, glint: 0.7, face: "P-verdict" }, leniSt: { y: 0 } };
+  let sc = scene(t, c);
+  // Leni's band sinks 6 px at 60.8
+  return out(dark(view(sc, z, 540, 960)), [{ x: 745, y: 885, r: 130 }, { x: 955, y: 850, r: 90 }, { x: 150, y: 1411, r: 140 }]);
+}
+// 17: Leni close (62.06-63.16), then the window and the full bowl (x2.14 -> 2.3)
+export function shot17(x) {
+  const t = x.t;
+  if (t < 63.16) {
+    const idea = t >= 62.8, z = 2.15;
+    const sc = scene(t, { leniPose: idea ? "the-idea" : "eyes-to-sepp", leniSt: { look: t < 62.4 ? 0.4 : 1 }, perchta: { ...HOLD, bend: 1 } });
+    return out(dark(view(sc, z, 190, 1410, 540, 1000)), [{ x: 540, y: 1000, r: 280 }]);
+  }
+  const z = lerp(2.14, 2.3, ramp(t, 63.16, 64.46)), g = pulse(t, 63.9, 64.2);
+  const sc = wallBack(t) + `<g transform="translate(560,556) scale(${0.6 + g})" opacity="${g}"><path d="M-8,0 H8 M0,-8 V8 M-5,-5 L5,5 M-5,5 L5,-5" stroke="#fff" stroke-width="2.4"/></g>`;
+  return out(dark(view(sc, z, 545, 586, 540, 1150)), []);
+}

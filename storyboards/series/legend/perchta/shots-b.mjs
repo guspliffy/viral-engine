@@ -1,0 +1,143 @@
+// Shots 7-11 (kitchen, 14.40-43.06 s): board builder B. Contract: /tmp/claude-0/perchta/BOARD-CONTRACT.md
+import { L, S, P, standin, fin, cam, camFace, E, ramp, seg, pulse, breath, blinkAt, lerp, clamp, out, n, hash } from "./pe-kit.mjs";
+
+// ---- the supper table. The set draws only the table's front slab (y 1390-1426); the children sit behind it on the far bench. A table-top surface is added
+// in set px from the slab back to a far edge FE; the children (floor KFLOOR, k KK) are clipped at that edge, their hands lie on it.
+const FE = 1250, SEPPX = 750, LENIX = 890, KFLOOR = 1540, KK = 4.4;
+const PINE = S.OBJ.pineL, PINES = S.OBJ.pineS;
+const toSet = (c, p) => ({ x: c.x + (p.x - 540) / c.z, y: c.y + (p.y - 960) / c.z });
+const tableTop = (c, inner = "") => S.frame(c, `<path d="M392,${FE} L958,${FE} L1020,1426 L330,1426 Z" fill="${PINE}" stroke="#2a1d3e" stroke-width="${2.6 / c.z}" stroke-linejoin="round"/>`
+  + Array.from({ length: 6 }, (_, i) => `<path d="M${lerp(392, 958, (i + 1) / 7)},${FE} L${lerp(330, 1020, (i + 1) / 7)},1426" stroke="${PINES}" stroke-width="${3 / c.z}" opacity="0.7"/>`).join("")
+  + `<path d="M392,${FE} L958,${FE}" stroke="#f0d09a" stroke-width="${5 / c.z}" opacity="0.8"/>`
+  + `<path d="M330,1426 L1020,1426" stroke="#2a1d3e" stroke-width="${2.6 / c.z}"/>`
+  + `<circle cx="205" cy="1390" r="420" fill="url(#ppwarm)" opacity="0.5" style="mix-blend-mode:screen"/>`
+  + lamp(940, 1418) + inner);
+const lamp = (x, y) => `<g transform="translate(${x},${y}) scale(1.6)"><path d="M-14,0 L14,0 L10,-8 L-10,-8 Z" fill="#c9a24a" stroke="#2a1d3e" stroke-width="1.4"/><path d="M-9,-8 L-12,-34 Q0,-44 12,-34 L9,-8 Z" fill="#ffe8b0" opacity="0.95" stroke="#2a1d3e" stroke-width="1.4"/><path d="M0,-12 q-4,-8 0,-16 q4,8 0,16 Z" fill="#ffb040"/></g>`;
+const behind = (c, id, svg, fe = FE) => `<clipPath id="${id}"><rect x="-400" y="-400" width="2400" height="${960 + (fe + 3 - c.y) * c.z + 400}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`;
+const slotAt = (c, x, y, k) => ({ x: 540 + (x - c.x) * c.z, y: 960 + (y - c.y) * c.z, k: k * c.z });
+const sp = (c, p, k, st) => S.frame(c, ""), unused = null;
+// a prop drawn in set px inside the camera
+const prop = (c, fn, x, y, k, st = {}) => S.frame(c, fn(x, y, k, st));
+const fc = (p, r) => ({ x: p[0], y: p[1], r });
+
+export function shot7(x) {
+  const t = x.t, wide = t < 17.6, ladlePhase = t;
+  const c = wide ? { x: 675, y: 1127, z: 1.07 * lerp(1, 1.03, clamp((t - 14.4) / 3.2)) } : { x: 697, y: 1141, z: 3.1 };
+  const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
+  const mk = base.screen.mama;
+  const sp_ = slotAt(c, SEPPX, KFLOOR, KK), ln_ = slotAt(c, LENIX, KFLOOR, KK);
+  // --- Mama
+  let mpose = "pot-bang", mst = {};
+  if (t < 15.5) mst = { potBang: 1 - ramp(t, 14.45, 14.95) };
+  else if (t < 17.0) { // two scoops: dip in the pot, lift over Sepp's bowl
+    const ph = ((t - 15.6) / 0.7) % 1, dip = ph < 0.45;
+    mpose = dip ? "ladling" : "ladle-point"; mst = dip ? { ladle: 0.2 + 0.9 * (ph / 0.45) } : { point: 0.55, pointDrop: 0.55 };
+    if (t < 15.6) { mpose = "ladling"; mst = { ladle: 0.2 }; }
+  } else if (t < 17.6) { mpose = "ladling"; mst = { ladle: 0.3 }; }
+  else { const fl = pulse(t, 19.1, 19.45); mpose = "ladle-point"; mst = { point: 1, pointDrop: 0.35 * fl }; }
+  const mm = wide ? { x: mk.x, y: mk.y, k: mk.k } : { x: -540, y: 2760, k: 15 };
+  const m = P.mama({ ...mm, pose: mpose, ...mst, view: wide ? undefined : 130, blink: blinkAt(t, [15.3, 18.6]) }, t);
+  // --- Sepp and Leni
+  const seppLook = t < 17.0 ? { lookY: -0.7 } : t < 17.7 ? { lookY: 0.8, look: -0.6 } : { lookY: 0, look: -0.9 };
+  const se = P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, flip: -1, pose: (t > 15.85 && t < 16.4) ? "fish-poke" : "supper-slump", slump: 0.25, blink: blinkAt(t, [16.7, 18.9]), ...seppLook }, t);
+  const le = P.leni({ x: ln_.x, y: ln_.y, k: ln_.k, flip: -1, pose: "seated-supper", blink: blinkAt(t, [15.9, 19.4]) }, t);
+  // table things (set px): bowls and the fish plate under Sepp's poking hand
+  const bowlSt = t < 16.0 ? "clean" : t < 16.7 ? "half" : "full";
+  const wr = toSet(c, { x: se.anchors.wrR[0] ?? 0, y: se.anchors.wrR[1] ?? 0 });
+  const things = S.frame(c, S.bowl(SEPPX - 70, FE + 62, 4.6, { state: bowlSt }) + S.fishPlate(SEPPX + 62, FE + 60, 4.6, {}) + S.bowl(LENIX - 60, FE + 62, 4.6, { state: "full" }));
+  const faces = [fc([se.anchors.head[0], se.anchors.head[1]], 110), fc([le.anchors.head[0], le.anchors.head[1]], 110), fc([m.anchors.head[0], m.anchors.head[1]], 110)];
+  const potExtra = (mpose === "ladle-point") ? S.pot(m.anchors.hip[0] + 26 * mm.k, mm.y - 75 * mm.k, mm.k, { steam: 1, t }) : "";
+  return out(fin(base.svg + tableTop(c) + things + behind(c, "cl7", le.svg + se.svg) + potExtra + m.svg), faces);
+}
+
+// ---------------------------------------------------------------- shot 8
+export function shot8(x) {
+  const t = x.t;
+  if (t < 22.6) {
+    const c = { x: 740, y: 900, z: lerp(2.0, 2.06, clamp((t - 20.2) / 2.4)) };
+    const sb = seg(t, 20.5, 21.7);                                   // the bowl travels to the outer sill
+    const placed = t > 22.2;
+    const base = S.kitchen(c, t, { light: "stoveEve", pot: 0, sillBowl: placed ? "full" : null });
+    const mp = slotAt(c, 560, 1425, 4.6);
+    const m = P.mama({ x: mp.x, y: mp.y, k: mp.k, pose: placed ? "stand" : "set-bowl", setBowl: sb, shiver: 0, blink: blinkAt(t, [21.0, 22.3]), lookY: t > 21.9 ? 0.6 : -0.8, withdraw: ramp(t, 22.2, 22.5) }, t);
+    // window closing at 22.6: the sashes swing shut as a dark glass pane sliding in
+    const faces = [fc(m.anchors.head, 130)];
+    return out(fin(base.svg + m.svg), faces);
+  }
+  const u = t - 22.6, z = lerp(1.0, 1.1, clamp(u / 2.8));
+  const c = { x: 540 + (620 - 540) * (1 - 1 / z) * 0.0, y: 960, z };
+  const cx = 620 - (620 - 540) / z, cy = 1100 - (1100 - 960) / z;     // push toward the nearest print (620,1100)
+  const cc = { x: cx, y: cy, z };
+  const w = S.windowIn(cc, t, { light: "duskSill" });
+  // gust lifting snow dust off the prints at 23.5; two tiny eye glints in the tree line, one blink at 24.6
+  let ov = "";
+  const g = pulse(t, 23.3, 24.2);
+  for (let i = 0; i < 14; i++) { const a = hash(i * 3) * 6.28, px = 480 + hash(i) * 280, py = 1120 + hash(i + 7) * 120 - g * (30 + 70 * hash(i + 2)), op = g * 0.7; if (op > 0.02) ov += `<circle cx="${n(px + g * 60 * hash(i + 4))}" cy="${n(py)}" r="${n(3 + 3 * hash(i + 5))}" fill="#f6eaff" opacity="${n(op)}"/>`; }
+  const eyeOpen = 1 - pulse(t, 24.5, 24.7);
+  ov += `<circle cx="420" cy="770" r="${n(3 * eyeOpen + 0.01)}" fill="#f0d0ff"/><circle cx="450" cy="772" r="${n(3 * eyeOpen + 0.01)}" fill="#f0d0ff"/>`;
+  return out(fin(S.frame(cc, w.svg) + S.frame(cc, ov), 0.3), []);
+}
+
+// ---------------------------------------------------------------- shot 9
+export function shot9(x) {
+  const t = x.t;
+  const flakes = (cc, t0, seed) => { let o = ""; for (let i = 0; i < 8; i++) { const ph = clamp(((t - t0) * 0.5 + hash(i + seed) * 0.6) % 1.4); o += `<circle cx="${n(380 + hash(i * 3 + seed) * 300 + ph * 20)}" cy="${n(700 + ph * 160)}" r="${n(3 + 2 * hash(i + seed + 5))}" fill="#fff" opacity="${n((1 - ph) * 0.8)}"/>`; } return S.frame(cc, o); };
+  const sweep = (cc, t0) => { const u = (t - t0) / 0.4; if (u < 0 || u > 1) return ""; const sx = lerp(360, 720, u); return S.frame(cc, `<clipPath id="swp"><ellipse cx="540" cy="470" rx="190" ry="150"/></clipPath><g clip-path="url(#swp)"><path d="M${sx - 40},330 L${sx + 10},330 L${sx - 50},620 L${sx - 100},620 Z" fill="#fff" opacity="0.55"/></g>`); };
+  if (t < 31.4) {
+    const v = t < 27.6 ? 0 : t < 29.8 ? 1 : 2, t0 = [25.4, 27.6, 29.8][v], u = t - t0;
+    const cc = v === 0 ? { x: 540, y: 960, z: lerp(1, 1.05, clamp(u / 2.2)) } : v === 1 ? { x: 540 + 30 * seg(u, 0, 2.2), y: 960, z: 1 } : { x: 540, y: 960, z: lerp(1, 1.08, clamp(u / 1.6)) };
+    const w = S.sillOut(S.CAM.sillDown && cc, t, { bowl: "clean", night: [3, 7, 11][v], light: "dawnSill" });
+    return out(fin(w.svg ? S.frame(cc, w.svg) + flakes(cc, t0 + 0.2, v * 11) + sweep(cc, t0 + 1.0) : "", 0.28), []);
+  }
+  const u = t - 31.4, z = lerp(1.3, 1.43, clamp(u / 3.46));
+  const cc = { x: 540, y: 883, z };
+  const w = S.sillOut(cc, t, { bowl: "full", night: 3, light: "duskSill" });
+  return out(fin(w.svg, 0.34), []);
+}
+
+// ---------------------------------------------------------------- shot 10
+export function shot10(x) {
+  const t = x.t;
+  if (t < 37.26) {
+    const z = 4.3 * lerp(1, 1.04, clamp((t - 34.86) / 2.4)), hx = SEPPX - 6.1 * KK, hy = KFLOOR - 94.9 * KK;
+    const c = { x: hx - 20 / z, y: hy + 60 / z, z };
+    const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
+    const sp_ = slotAt(c, SEPPX, KFLOOR, KK);
+    const eyeUp = ramp(t, 36.6, 36.95);
+    const look = t < 36.1 ? { lookY: -0.8 } : t < 36.6 ? { lookY: -0.3 } : { lookY: -0.8 + 1.7 * eyeUp };
+    const se = P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, flip: -1, pose: "fish-poke", slump: 0.4, blink: blinkAt(t, [36.4]), ...look }, t);
+    const slide = 30 * seg(t, 35.4, 35.8), wr_ = toSet(c, { x: se.anchors.wrR[0], y: se.anchors.wrR[1] });
+    if (process.env.DBG) console.error('wrR', JSON.stringify(wr_), 'FE', FE, 'plate', SEPPX + 72 + slide / z);
+    const things = S.frame(c, S.bowl(SEPPX + 70, FE + 62, 4.6, { state: "full" }) + S.fishPlate(wr_.x - 40 - slide / z, FE + 50, 4.6, {}));
+    return out(fin(base.svg + tableTop(c) + things + behind(c, "cl10", se.svg), 0.34), [fc(se.anchors.head, 230)]);
+  }
+  const u = t - 37.26, z = lerp(1.15, 1.22, clamp(u / 2.6));
+  const c = { x: 280, y: 926 - 40 * seg(u, 0, 2.6) / z, z };
+  const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
+  const g = pulse(t, 39.0, 39.5);
+  const drip = g > 0 ? S.frame(c, `<ellipse cx="352" cy="${n(640 + 70 * (1 - g))}" rx="3.4" ry="5" fill="#ffe9a0" opacity="${n(g)}"/><circle cx="351" cy="${n(638 + 70 * (1 - g))}" r="1.6" fill="#fff"/>`) : "";
+  return out(fin(base.svg + drip, 0.34), []);
+}
+
+// ---------------------------------------------------------------- shot 11
+export function shot11(x) {
+  const t = x.t;
+  if (t < 42.55) {
+    const z = lerp(1.2, 1.25, clamp((t - 39.86) / 2.7)), c = { x: 245, y: 1217, z };
+    const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
+    const sp_ = slotAt(c, 262, 1660, 5.09);
+    const caught = t >= 41.9;
+    const se = caught
+      ? P.sepp({ x: sp_.x, y: sp_.y - 40 * sp_.k, k: sp_.k, pose: "caught", expr: t >= 42.3 ? "S-caught2" : "S-caught", blink: 0 }, t)
+      : P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, pose: "stool-tiptoe", blink: blinkAt(t, [41.2]), chew: t > 40.9 && t < 41.8 ? 0.5 + 0.5 * Math.sin((t - 40.9) * 14) : 0 }, t);
+    const sw = t > 40.8 ? 6 * Math.exp(-(t - 40.8) * 2) * Math.sin((t - 40.8) * 9) : 0;
+    const w = t > 40.8 ? S.frame(c, `<g transform="translate(286,588) rotate(${n(sw)}) translate(0,101) rotate(90)">${S.sausage(0, 0, 4.1, { bite: 1 })}</g>`) : "";
+    return out(fin(base.svg + w + se.svg, 0.34), [fc(se.anchors.head, 120)]);
+  }
+  const z = 3.5, c = { x: 967, y: 980, z };
+  const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
+  const lp = slotAt(c, 1010, 1470, 4.1);
+  const door = S.frame(c, `<rect x="1070" y="300" width="300" height="1300" fill="#241a38"/><rect x="1056" y="300" width="22" height="1300" fill="#4a2a20" stroke="#1b1a38" stroke-width="${3 / z}"/>`);
+  const le = P.leni({ x: lp.x, y: lp.y, k: lp.k, flip: -1, pose: "at-door", expr: "L-watch", mouth: "rest", face: { open: 1, look: -0.8, mouth: { type: "rest", w: 1, h: 1 } }, blink: blinkAt(t, [42.95]), lookY: 0, look: -0.8, browOut: 0.9 * ramp(t, 42.62, 42.72), headTilt: 5 * pulse(t, 42.7, 43.06) }, t);
+  return out(fin(base.svg + door + le.svg, 0.34), [fc(le.anchors.head, 150)]);
+}
