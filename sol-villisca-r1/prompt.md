@@ -1,0 +1,23 @@
+You are checking a rough draft of a short animated true-crime video for VISIBLE GLITCHES and LOGIC ISSUES. This is the ONLY check round, so be thorough. You cannot see the video; you get still frames. Everything you need is in this folder (paths relative to this folder):
+- sheet.jpg: one frame per shot of the whole draft
+- shot-<id>.jpg: one strip per shot, frames at about 12 fps, each frame labelled with its time (seconds, normal-speed timeline; the posted video is 1.05x faster)
+- beats.txt: one line per shot: time range | shot id | narrator lines over it | what the picture is meant to show
+
+THE PRODUCER'S WATCH LIST (his words, check these FIRST and hardest):
+"sol should look out for weird character movement and character design especially arms, feet and heads/necks, also for contact glitches and weird unnatural looking scenes or movements, but also generally for glitches"
+He also found on earlier drafts: heads not attached to bodies, hair drawn in front of the neck or face, too many still frames. So for every person in every shot: head attached on a visible neck (no gap, no floating, no head sliding off in a turn or nod), hair behind the face and neck (front hair only on the forehead and the sides), arms of real length with elbows (no tubes, clubs or stretching), simple hands attached to arms and really touching what they hold (lantern, key, door, quilt, sleeve, hat, paper, rail), feet planted on the floor (no floating, sinking or sliding without steps), legs under skirts and dresses, sleepers with bodies under their quilts, natural poses and movement (no puppet jerks, no frozen cutouts where a person should act). And scenes or movements that look unnatural or weird to a normal viewer.
+
+THE VIDEO: "The Villisca axe murders" (SomeOnesCrime channel). True case, Villisca, Iowa, night of 9-10 June 1912: someone (police believed) hid in the attic of the Moore family's house until the family (parents + four children) and two little girls sleeping over were asleep; eight people died, nobody woke. He turned the lamps down, covered every mirror and every face. Next morning the house was silent; a neighbour knocked; the father's brother unlocked the door and found the two girls in the downstairs bedroom; the marshal went upstairs; on the kitchen table an untouched plate and a bowl of bloody water; a slab of raw bacon by the axe; crowds walked through the house. A travelling preacher who had been at that evening's church service left on the 5:19 morning train, later confessed, took it back, two juries, walked free. A detective blamed a rich state senator; the town split. Days earlier a couple in Kansas was killed the same way; other families near the railroad; some think he rode the trains. The house still stands; people pay to sleep there. Look: old hand-inked cartoon cel style, flat card people in lit 3D rooms, word-by-word captions in the upper third. The producer approved the story.
+
+FIND, with exact times (use the frame labels, e.g. "S13 41.10-41.60 s"):
+1. The watch list above, worst first.
+2. Picture glitches: pops/flicker between frames, objects jumping place, things drawn in front that should be behind, shapes leaking through walls/doors/windows, near-black or broken/empty frames, a camera that stops dead, captions covering the key thing.
+3. Logic issues: something that contradicts the narration or the case, a prop that changes between shots (the house, the beds, the quilts, the axe, the mirror), a reaction to something not shown, readable text anywhere, gore or blood on people or beds.
+4. Clarity: shots where the important thing is too small or unreadable on a phone.
+
+KNOWN AND INTENDED (do not list): the killer is never shown whole on purpose (only a boot and shin, a gloved hand with a cigarette, a shadow, a sliver in the mirror before the dress covers it); hard cuts between shots; the dark rust-red water in the white basin in S17 is the "bloody water" (no other blood anywhere); the S06 shot shows only the sheet sliding over a pillow shape on purpose; S20a is a remembered church moment (sepia).
+KNOWN, ALREADY BEING FIXED (do not list): the hand fan in the church (S08 around 23-24 s) shows a picture-icon print.
+
+ANSWER FORMAT (write it to answer.md in this folder, and also print it): one item per line, numbered, each line starting with "FIX <n>" then shot id, time range, what is wrong, and the concrete fix, e.g.
+FIX 1 S16 49.10-49.60 s: the marshal's near forearm crosses his neck. Fix: elbow out to the side, forearm level at chest height.
+Order by how visible the problem is to a viewer. Skip taste notes that are not glitches, logic issues or weird-looking people/movement. Last line exactly: VERDICT: PASS or VERDICT: FIX <n>

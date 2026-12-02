@@ -1,0 +1,35 @@
+0.00-1.57 s | S01a | Someone was hiding in their attic. | FRAME 0: dark attic, the ember glows brighter at 0.2 s (an inhale), smoke curls; beside it a work boot shifts weight; lamplight stripes come up through the board gaps, dust drifting in them
+1.57-2.81 s | S01b | Waiting for the whole family to fall asleep. | below: the mother tucks a quilt round the youngest boy, the lamp on the chair; she kisses his head
+2.81-3.57 s | S02a | (continues previous line) | the lamplight under the gaps goes out (the lamp below blown out); only moonlight; the boot stays
+3.57-5.59 s | S03a | Eight people went to bed in that house. | four kids asleep in moonlight, breathing; one turns over
+5.59-7.44 s | S03b | None of them woke up. | the two little girls asleep side by side, braids on the pillow; the door behind them stands open on the dark hall
+7.44-9.65 s | S04a | After midnight, he came down. He turned every lamp down to a glow. | the attic hatch in the closet ceiling lifts a crack, darkness above
+9.65-11.60 s | S04b | (continues previous line) | a gloved simple hand lifts the glass chimney off the lamp, turns the wick down to a blue bead; the room sinks into blue
+11.60-14.12 s | S05 | Then he covered every mirror in the house. | a dress is thrown over the mirror; for 3-4 frames before it lands, the mirror shows a dark shape (no face)
+14.12-16.26 s | S06 | And every face. | a sheet slides up over a pillow shape (only the cloth moves, nothing shows)
+16.26-19.30 s | S07 | Villisca, Iowa. 1912. | the house under the elm, crickets; the one faintly lit upstairs window dims to dark (same night, cut TO the threat place)
+19.30-24.82 s | S08 | That evening, the family had been at church. The kids sang in the Children's Day program. | CALM: the kids sing in their white Sunday clothes, oil lamps flutter, paper fans; the mother smiles; in the back row the preacher watches (plant)
+24.82-28.05 s | S09 | Two little girls asked if they could sleep over. | Lena + Ina tug Sarah's sleeve, she laughs and nods yes
+28.05-30.31 s | S10a | They walked home at a quarter to ten. The father locked the doors. | the family + the two girls walk home on the plank sidewalk with a lantern, a sleepy kid carried
+30.31-31.86 s | S10b | (continues previous line) | the father turns the key, slides the bolt; the camera tilts up the stairs to the dark landing
+31.86-34.50 s | S11 | Upstairs, someone was already inside. | the boot on the boards; the ember glows once (rehook)
+34.50-40.96 s | S12 | The next morning, the house was silent. No smoke from the stove. No kids in the yard. | CREEPY CALM: sun, birds; the Moore house still, blinds down, no smoke from the chimney, toys in the yard untouched; the neighbor lowers a sheet and stares
+40.96-43.41 s | S13 | A neighbor knocked. Nobody answered. | her fist knocks three times; the drawn blind; she steps back, hand at her mouth
+43.41-45.59 s | S14 | The father's brother unlocked the door. | the key turns, the door swings into the dim hall; the mirror there is covered with a coat
+45.59-46.94 s | S15a | In the downstairs bedroom, he found the two little girls. | his face freezes in the doorway, his hat slips from his hand
+46.94-48.71 s | S15b | (continues previous line) | the bed: two small shapes under a sheet in pale light, the axe leaning at the foot (no blood)
+48.71-50.50 s | S16 | The town marshal went upstairs. | the marshal's boots climb, his hand on the rail; the upstairs door ajar, a covered mirror glimpsed
+50.50-55.22 s | S17 | On the kitchen table, a plate of food nobody touched. And a bowl of bloody water. | the untouched plate, then the enamel basin of dark rust-red water, one drip from the rim
+55.22-58.80 s | S18 | And next to the axe... a slab of raw bacon. | the wrapped slab of bacon on the floor beside the axe head; a fly
+58.80-62.52 s | S19 | Before police could close the house, hundreds of people walked through it. | crowds on the lawn and the porch, men squeezing in through the door, boots on the porch; the marshal shouting
+62.52-65.51 s | S20a | A traveling preacher had been at that church service. He left town on the 5:19 morning train. | the preacher in the back row, eyes on the family
+65.51-68.12 s | S20b | (continues previous line) | the steam train pulls out, his small shape at a window
+68.12-72.59 s | S21 | Years later, he confessed. Then he took it back. | his hands on a paper (no text), a pen; then he pushes it away and shakes his head
+72.59-75.30 s | S22 | Two juries. He walked free. | the doors open on daylight, he walks out small into the light
+75.30-82.13 s | S23a | A detective blamed someone else. A rich state senator. Josiah had quit working for him and opened his own store. | memory flash of the senator: a well-fed man in a good suit and watch chain on the steps of a big brick store, looking down the street at a smaller hardware store (no lettering)
+82.13-85.66 s | S23b | He said the senator paid a killer. The whole town split in two. | townspeople split into two knots arguing on the plank sidewalk, a man pokes another's chest; the senator turns away
+85.66-91.59 s | S24 | But there was another clue. Days earlier, in Kansas, a couple was killed in their bed. With an axe. | REHOOK: a different bed, a lamp turned low, a dress over a mirror (the same sign), no people visible; then outside, a railroad track in moonlight
+91.59-96.85 s | S25 | Months before that, other families. Other towns. All close to the railroad. | a steam train at night passing small towns, each a few lit windows that go dark one after another
+96.85-101.88 s | S26 | Some people think he rode the trains from town to town. And just... got off. | the train stops; a heavy boot steps down onto the planks (the attic boot); the train pulls away, the boot stays
+101.88-105.29 s | S27 | Nobody was ever convicted. The house still stands. | the same house today, porch light on, a lit upstairs window, a visitor's silhouette passing
+105.29-110.16 s | S28 | And people pay to sleep there... right under that attic. | LAST SHOT: a plain ceiling with a loft hatch, cool night; a faint creak and the hatch's edge darkens; hard cut
