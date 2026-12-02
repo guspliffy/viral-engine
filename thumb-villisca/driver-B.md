@@ -1,0 +1,7 @@
+Make ONE image with your built-in image tool. The built-in image tool IS the gpt-image-2 tool; call it as it is, with no model field.
+Set referenced_image_paths to these full paths (in this folder): ref-hatch.png, ref-attic.png, ref-ceiling.png (resolve them to absolute paths).
+Pass everything below the line "PROMPT START" to the image tool character for character, without rewriting it.
+Save the result in this folder as villisca-cover-B-clean.png. Do not add any text to the image.
+
+PROMPT START
+Vertical 9:16 cover painting for a creepy true-crime cartoon about the 1912 Villisca axe murders. Match the attached references exactly in style: flat 2D old-cartoon look, clean dark ink outlines, simple shapes, muted night blues with a few warm amber accents. Scene, seen from below: a plain board ceiling of a 1912 bedroom at night, painted pale blue-grey in moonlight. In the middle of the ceiling a square wooden attic hatch is lifted a crack. Four fingers of a dark leather glove curl over the edge of the hatch, and in the black slit above them glows one small orange cigarette ember with a thin curl of smoke drifting down. At the bottom edge of the picture, out of focus, the top of an old brass bed frame and the corner of a patchwork quilt, and an oil lamp turned down to a tiny blue flame. Quiet, cold and wrong: someone is up there. The top third of the picture is plain dark ceiling boards with no detail (space for a title), the hatch and glove sit in the middle third. No faces, no people below, no blood, no weapon, no gore, no text, no letters.

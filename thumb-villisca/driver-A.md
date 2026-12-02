@@ -1,0 +1,7 @@
+Make ONE image with your built-in image tool. The built-in image tool IS the gpt-image-2 tool; call it as it is, with no model field.
+Set referenced_image_paths to these full paths (in this folder): ref-house.png, ref-attic.png (resolve them to absolute paths).
+Pass everything below the line "PROMPT START" to the image tool character for character, without rewriting it.
+Save the result in this folder as villisca-cover-A-clean.png. Do not add any text to the image.
+
+PROMPT START
+Vertical 9:16 cover painting for a creepy true-crime cartoon about the 1912 Villisca axe murders. Match the attached references exactly in style: flat 2D old-cartoon look, clean dark ink outlines, simple shapes, muted night blues and slate greys with a few warm amber accents. Scene: a white two-storey wooden farmhouse from 1912 at night under a full moon, seen from the plank sidewalk past a white picket fence, a big dark elm on the left. Every window is black except one upstairs window glowing a dim amber. High in the gable, the small attic vent is open a crack: inside it, a single orange cigarette ember and, barely visible, the dark outline of a man's hat brim and shoulder watching the street. Thin smoke curls out of the vent. Quiet, cold and wrong. The top third of the picture is calm dark night sky with no detail (space for a title), the house and the attic vent sit in the middle third, the bottom fifth is dark sidewalk and fence. No people in the street, no blood, no weapon, no gore, no text, no letters, no signs.
