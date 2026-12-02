@@ -1,5 +1,5 @@
 // Selftest for headcheck.mjs: synthetic head entries, one per finding kind and one clean case.   node tools/svg2d/headcheck-selftest.mjs
-import { judge, popJudge } from "./headcheck.mjs";
+import { judge, popJudge, matchHeads } from "./headcheck.mjs";
 import { logHead, attachedNeck } from "./lib/limbs.mjs";
 const base = { owner: "t", head: [0, -100], rot: 0, headH: 40, jaw: [0, -80], neckTop: [0, -88], neckBase: [0, -70], k: 1, view: "front" };
 const kinds = (h) => judge(h).map((f) => f.kind).join(",");
@@ -19,6 +19,11 @@ eq("HEAD_POP", popJudge(A, B(60, 5)).map((f) => f.kind).join(","), "HEAD_POP");
 eq("body moves with the head: no HEAD_POP", popJudge(A, B(60, 60)).map((f) => f.kind).join(","), "");
 eq("NECK_POP", popJudge(A, B(80, 80)).map((f) => f.kind).join(","), "NECK_POP");
 eq("small move", popJudge(A, B(20, 20)).map((f) => f.kind).join(","), "");
+// two instances of one owner that swap draw order still pair by nearest neck base; a count change is skipped
+const e = (o, x) => ({ h: { owner: o, head: [x, -100], neckBase: [x, -70], k: 1 } }), pr = (A, B) => matchHeads(A, B).map(([a, b]) => `${a.h.neckBase[0]}>${b.h.neckBase[0]}`).sort().join(" ");
+eq("same-owner swap pairs by position", pr([e("m", 100), e("m", 800)], [e("m", 805), e("m", 102)]), "100>102 800>805");
+eq("count differs: skipped", pr([e("m", 100), e("m", 800)], [e("m", 102)]), "");
+eq("other owners pair on their own", pr([e("a", 0), e("b", 500)], [e("b", 504), e("a", 3)]), "0>3 500>504");
 // the logger: nothing without __HEADLOG, an entry with it; attachedNeck logs with an owner and its svg does not change
 const svg = attachedNeck({ base: { x: 0, y: 0 }, head: { x: 0, y: -30 }, rot: 5, jaw: 12 });
 eq("logHead off", String(logHead({ owner: "x" })), "null");

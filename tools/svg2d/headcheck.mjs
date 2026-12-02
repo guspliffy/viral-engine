@@ -12,12 +12,14 @@
 //   HEAD_POP   the head origin moves more than 45 px between two samples 1/12 s apart in one shot while the neck base moves less than a third of
 //              that (the head jumps alone)
 //   NECK_POP   the neck base moves more than 60 px between two samples 1/12 s apart in one shot
+// Pop pairs: each head is paired with the same owner's head in the previous sample by nearest neck base (greedy); an owner whose head count differs
+// between the two samples is skipped. A move over half the frame width (540 px) is a planned swap or a hard cut: one NOTE POSE_SWAP line per shot, no WARN.
 // Prints WARN lines and a summary; exit 0 (it warns, a person decides). "intended: <why>" goes in the pre-Sol list like the other checks.
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, POP_DT = 1 / 12;
+export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, POP_DT = 1 / 12;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
@@ -51,6 +53,20 @@ export function popJudge(a, b) {
   return out;
 }
 
+// pair the heads of two samples: per owner, greedy by nearest neck base (so two instances of one owner swapping draw order still pair right);
+// an owner whose count differs between the samples is skipped (a figure came or went). A = [{ key, h }] lists, one per sample.
+export function matchHeads(A, B) {
+  const by = (L) => { const m = new Map(); for (const e of L) { const o = e.h.owner ?? "head"; (m.get(o) ?? m.set(o, []).get(o)).push(e); } return m; };
+  const pa = by(A), pb = by(B), out = [];
+  for (const [o, la] of pa) {
+    const lb = pb.get(o); if (!lb || lb.length !== la.length) continue;
+    const c = []; for (const x of la) for (const y of lb) c.push([dist(x.h.neckBase ?? x.h.head, y.h.neckBase ?? y.h.head) * (x.h.k ?? 1), x, y]);
+    c.sort((p, q) => p[0] - q[0]); const ua = new Set(), ub = new Set();
+    for (const [, x, y] of c) if (!ua.has(x) && !ub.has(y)) { ua.add(x); ub.add(y); out.push([x, y]); }
+  }
+  return out;
+}
+
 // the heads one draw(t) logs, keyed owner#n (n-th head of that owner in the draw)
 function headsAt(S, t) {
   globalThis.__HEADLOG = [];
@@ -61,11 +77,11 @@ function headsAt(S, t) {
   return m;
 }
 
-export async function headcheck(boardPath, { fps = 12, libs = [] } = {}) {
+export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME_W } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
   if (S.SUBS && "on" in S.SUBS) S.SUBS.on = false;
-  const found = new Map(); let nHeads = 0, nSamples = 0;
+  const found = new Map(), swaps = new Map(); let nHeads = 0, nSamples = 0;
   const add = (id, t, kind, owner, text, v) => {
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
@@ -78,15 +94,20 @@ export async function headcheck(boardPath, { fps = 12, libs = [] } = {}) {
     for (const t of ts) {
       const A = headsAt(S, t); nSamples++;
       for (const [key, h] of A) { nHeads++; for (const f of judge(h)) add(sh.id, t, f.kind, key, f.text, f.v); }
-      if (prev && t - prev.t < dt * 1.5) for (const [key, h] of A) { const p = prev.A.get(key); if (p) for (const f of popJudge(p, h)) { add(sh.id, prev.t, f.kind, key, f.text, f.v); add(sh.id, t, f.kind, key, f.text, f.v); } }
+      if (prev && t - prev.t < dt * 1.5) for (const [x, y] of matchHeads([...prev.A].map(([key, h]) => ({ key, h })), [...A].map(([key, h]) => ({ key, h })))) {
+        const key = y.key, p = x.h, h = y.h, k = h.k ?? 1, mv = Math.max(h.neckBase && p.neckBase ? dist(p.neckBase, h.neckBase) * k : 0, h.head && p.head ? dist(p.head, h.head) * k : 0);
+        if (mv > SWAP_FRAC * frameW) { const n = swaps.get(sh.id) ?? swaps.set(sh.id, { t0: prev.t, t1: t, owners: new Set(), v: 0 }).get(sh.id); n.t0 = Math.min(n.t0, prev.t); n.t1 = Math.max(n.t1, t); n.owners.add(h.owner ?? key); n.v = Math.max(n.v, mv); continue; }
+        for (const f of popJudge(p, h)) { add(sh.id, prev.t, f.kind, key, f.text, f.v); add(sh.id, t, f.kind, key, f.text, f.v); }
+      }
       prev = { t, A };
     }
   }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
+  const notes = [...swaps].map(([id, n]) => `${n.t0.toFixed(2)}-${n.t1.toFixed(2)} s  NOTE POSE_SWAP  shot ${id}  ${[...n.owners].join(", ")}  moves up to ${f2(n.v)} px in 1/12 s (over ${SWAP_FRAC} frame width = ${frameW * SWAP_FRAC}): a planned swap or a hard cut inside the shot, not judged as a pop`);
   const drawsHead = /function\s+\w*[hH]ead\w*|\b\w*[hH]ead\w*\s*=\s*(?:async\s*)?(?:\(|function|\w+\s*=>)/;
   const mute = libs.filter((l) => { try { const src = readFileSync(l, "utf8"); return drawsHead.test(src) && !/logHead|attachedNeck/.test(src); } catch { return false; } });
-  return { rows, lines, nHeads, nSamples, mute };
+  return { rows, lines, notes, nHeads, nSamples, mute };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -95,6 +116,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!pos[0]) { console.log("usage: headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12]"); process.exit(2); }
   const r = await headcheck(pos[0], { fps: o.fps, libs: o.lib });
   for (const l of r.lines) console.log(l);
+  for (const l of r.notes) console.log(l);
   const shots = new Set(r.rows.map((f) => f.id)).size;
   console.log(`headcheck: ${r.rows.length} findings in ${shots} shots (${r.nHeads} heads judged in ${r.nSamples} samples at ${o.fps} fps)`);
   if (!r.nHeads) console.log("headcheck: NOTE no head was logged: the board draws none through limbs.mjs (attachedNeck with owner / logHead), so nothing was judged");
