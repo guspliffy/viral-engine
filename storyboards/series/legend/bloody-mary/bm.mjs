@@ -253,8 +253,9 @@ shot("3", "L02", () => LN("L02").at - 0.1, [1.28, 1.34, 830, 1050], (u, x) => ({
 // FIX 9: a 0.25 s blink on real Mia from 6.28 s (u 0.25 in shot 4), lid fully shut 0.12 s while the reflected eye stays open; a 9 px bead on the reflected
 // lower lid by the cut at 6.78 s, running 160 px down the cheek over 0.65 s into shot 4b (the trail stays into shot 5)
 const blinkAt = (u, u0, d = 0.25) => { const q = (u - u0) / d; return q <= 0 || q >= 1 ? 0 : q < 0.26 ? q / 0.26 : q < 0.74 ? 1 : (1 - q) / 0.26; };
-shot("4", "L03", () => LN("L03").at - 0.1, [1.0, 1.05, 540, 1050], (u, x) => ({ s: BM.reflTwo(x.t, { lag: 0, tear: 0.05 * E((u - 0.5) / 0.25), blinkReal: 1, blinkAmt: blinkAt(u, 0.25) }).svg, g: GR[40], f: [[830, 1000, 170], [250, 1100, 160]] }));
-shot("4b", "L03", () => WD("L03", "doesn't") - 0.1, [3.6, 3.7, 900, 880], (u, x) => ({ s: BM.reflTwo(x.t, { lag: 0, tear: lerp(0.05, 1, E(u / 0.65)), blinkReal: 1, blinkAmt: 0, pale: E((u - 0.55) / 0.5) }).svg, g: GR[40], f: [[830, 1000, 170]] }));
+/* draft 6b (openingcheck SAME vs shot 3): the candle dips on the name: over the first 0.25 s the flame drops to 40 %, the warm pools to half radius, the frame grades cold; held through 4; 4b returns over 0.3 s */
+shot("4", "L03", () => LN("L03").at - 0.1, [1.0, 1.05, 540, 1050], (u, x) => ({ s: BM.reflTwo(x.t, { lag: 0, tear: 0.05 * E((u - 0.5) / 0.25), blinkReal: 1, blinkAmt: blinkAt(u, 0.25), cold: E(u / 0.25) }).svg + OVER + `<rect width="${W}" height="${H}" fill="url(#bm-vig)" opacity="${n(0.15 * E(u / 0.25))}"/>`, g: GR[40], f: [[830, 1000, 170], [250, 1100, 160]] }));
+shot("4b", "L03", () => WD("L03", "doesn't") - 0.1, [3.6, 3.7, 900, 880], (u, x) => ({ s: BM.reflTwo(x.t, { lag: 0, tear: lerp(0.05, 1, E(u / 0.65)), blinkReal: 1, blinkAmt: 0, pale: E((u - 0.55) / 0.5), cold: 1 - E(u / 0.3) }).svg, g: GR[40], f: [[830, 1000, 170]] }));
 // 5 L04: over Mia's shoulder onto the glass, the reflection's hand rises big into frame toward the glass (no doorway Mary)
 const shot5 = (u, x) => { const tt = x.t, rise = E((u - 0.05) / 1.0); const palm = BM.glassPalm({ wrist: { x: 660 - 30 * rise, y: lerp(1760, 1200, rise) }, root: { x: 800, y: 2200 }, W: 240, ang: lerp(-14, -6, rise), press: 0.3 * E((u - 0.9) / 0.3), inGlass: 1, fore: 0 });
   /* FIX 18 (B1): the palm base tapers into a 50 px shaded wrist (43 px at its end) aimed down-left toward the reflected shoulder; its last 20+ px run behind the foreground head (drawn after) */
@@ -640,7 +641,7 @@ function phonePillow2(t = 0, o = {}) {
   let thumbs = "";
   if (rc > 0) {
     const g1 = loc(px + 34, py + 640), t1 = loc(px - 11, py + 474), g2 = loc(px + 306, py + 640), t2 = loc(px + 351, py + 483);
-    const a1 = { x: lerp(300, g1.x, rc), y: lerp(1800, g1.y, rc) }, a2 = { x: lerp(1000, g2.x, h2), y: lerp(1900, g2.y, h2) };
+    const a1 = { x: lerp(300, g1.x, rc), y: lerp(H + 120, g1.y, rc) }, a2 = { x: lerp(W + 120, g2.x, h2), y: lerp(1900, g2.y, h2) };
     s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.3 }, hand: a1, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
     if (h2 > 0.02) s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.85 }, hand: a2, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
     thumbs = (rc > 0.9 ? el(t1.x, t1.y, 20, 30) : "") + (h2 > 0.9 ? el(t2.x, t2.y, 20, 30) : "");
@@ -648,7 +649,9 @@ function phonePillow2(t = 0, o = {}) {
   s += BM.phone(px, py, 340, 620, { rot, screen: BM.glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${BM.headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4, neck: 15, collar: C.mPj }, t)}</g>`, wake: o.wake ?? 0 }) + thumbs;
   return { svg: s + BM.shade(540, 900, 1300, 0.3, C.night, 1) };
 }
-shot("28", "L24", () => LN("L24").end + 0.6, [1.0, 1.1, 400, 1000], (u, x) => ({ s: `<g transform="translate(${n(4 * Math.sin(u * 60) * (1 - E((u - 1) / 0.3)))},0)">${phonePillow2(x.t, { buzz: 1 - 0.8 * E((u - 1.2) / 0.3), reach: E((u - 0.55) / 0.6), lift: E((u - 1.22) / 0.38), hand2: E((u - 1.35) / 0.4) }).svg}</g>`, g: GR[57], f: [] }));
+/* draft 6b: both hands enter from off-frame over 0.30 s, ease-out, ending in the same pose at the same time as before (u 1.15 and 1.75): the first from 120 px
+   below the bottom edge, the second from 120 px past the right edge (no whole-hand pop into frame) */
+shot("28", "L24", () => LN("L24").end + 0.6, [1.0, 1.1, 400, 1000], (u, x) => ({ s: `<g transform="translate(${n(4 * Math.sin(u * 60) * (1 - E((u - 1) / 0.3)))},0)">${phonePillow2(x.t, { buzz: 1 - 0.8 * E((u - 1.2) / 0.3), reach: ease(clamp((u - 0.85) / 0.30), "out"), lift: E((u - 1.22) / 0.38), hand2: ease(clamp((u - 1.45) / 0.30), "out") }).svg}</g>`, g: GR[57], f: [] }));
 // 29 L25 HELD B: in the black screen Mary right behind her. The hold MOVES (draft 3): Mary leans in ~40 px, Mia's pupils slide up to her at
 // ~1.0 s, Mary's pale hand drifts ~20 px toward Mia's shoulder (never touching), the gloss band slides, the camera pushes 1.00 -> 1.06;
 // only the last 0.8 s is nearly still. Cut on "it" + 0.8 s. phoneHeldAnim is BM.phoneHeld with those four things on parameters.

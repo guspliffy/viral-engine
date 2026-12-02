@@ -684,10 +684,11 @@ export function maryIn(t = 0, o = {}) {
 // ================================================================ PROPS (px, placed by base point; k = px per cm)
 // a pillar candle on a saucer: wax drips (one frozen mid-run), a dark wick; flame lean (+ = toward screen right) and dip 0..1
 export function flame(x, y, k, t = 0, o = {}) {
-  const fl = Math.sin(t * 17.3) * 0.5 + Math.sin(t * 7.1 + 1) * 0.5, dip = o.dip ?? 0, fz = 1 + 0.75 * (o.flare ?? 0), h = k * (5.6 + fl * 0.5) * (1 - 0.55 * dip) * fz, w = k * 1.25 * (1 - 0.2 * dip) * (1 + 0.3 * (o.flare ?? 0)), ln = (o.lean ?? 0) * k * 2.4 + fl * k * 0.25;
+  const fl = Math.sin(t * 17.3) * 0.5 + Math.sin(t * 7.1 + 1) * 0.5, dip = o.dip ?? 0, sz = o.size ?? 1, bri = o.bright ?? 1, fz = (1 + 0.75 * (o.flare ?? 0)) * sz, h = k * (5.6 + fl * 0.5) * (1 - 0.55 * dip) * fz, w = k * 1.25 * (1 - 0.2 * dip) * (1 + 0.3 * (o.flare ?? 0)) * sz, ln = (o.lean ?? 0) * k * 2.4 + fl * k * 0.25;
   const out = `M${f(x - w)},${f(y)} Q${f(x - w * 1.1)},${f(y - h * 0.45)} ${f(x + ln)},${f(y - h)} Q${f(x + w * 1.1)},${f(y - h * 0.45)} ${f(x + w)},${f(y)} Q${f(x)},${f(y + w * 1.1)} ${f(x - w)},${f(y)} Z`;
   const inn = `M${f(x - w * 0.5)},${f(y - h * 0.05)} Q${f(x - w * 0.5)},${f(y - h * 0.45)} ${f(x + ln * 0.8)},${f(y - h * 0.72)} Q${f(x + w * 0.5)},${f(y - h * 0.45)} ${f(x + w * 0.5)},${f(y - h * 0.05)} Q${f(x)},${f(y + w * 0.5)} ${f(x - w * 0.5)},${f(y - h * 0.05)} Z`;
-  return glow(x + ln * 0.5, y - h * 0.5, k * 34 * (1 - 0.4 * dip) * (o.pool ?? 1), "warm", 0.55 * (1 - 0.4 * dip)) + glow(x + ln * 0.5, y - h * 0.45, k * 9, "hot", 0.9) + `<path d="${out}" fill="#ffa63c"/><path d="${inn}" fill="#fff3c4"/>` + E(x, y - k * 0.3, w * 0.42, k * 0.5, "#6b8ad8", `opacity="0.75"`);
+  if (o.coreOnly) return `<g opacity="${op(Math.min(1, 0.25 + 0.75 * bri))}"><path d="${out}" fill="#ffa63c"/><path d="${inn}" fill="#fff3c4"/></g>`;   // the flame shape alone (reflTwo's cold grade lays it over the graded picture)
+  return glow(x + ln * 0.5, y - h * 0.5, k * 34 * (1 - 0.4 * dip) * (o.pool ?? 1), "warm", 0.55 * (1 - 0.4 * dip) * bri) + glow(x + ln * 0.5, y - h * 0.45, k * 9 * sz, "hot", 0.9 * bri) + `<g opacity="${op(Math.min(1, 0.25 + 0.75 * bri))}"><path d="${out}" fill="#ffa63c"/><path d="${inn}" fill="#fff3c4"/></g>` + E(x, y - k * 0.3, w * 0.42, k * 0.5, "#6b8ad8", `opacity="0.75"`);
 }
 export function candle(x, y, k, t = 0, o = {}) {
   const w = k * 7, h = k * (o.h ?? 11), top = y - k * 1.2 - h, lit = o.lit ?? 1;
@@ -1409,17 +1410,22 @@ export function phonePillow(t = 0, o = {}) {
 // beats 3-5: real Mia (profile, left) and her reflection (right); the reflection lags, stares, cries a dark tear,
 // raises its own hand to the glass. o { lag 0..1, tear 0..1, blinkReal, hand 0..1 }
 export function reflTwo(t = 0, o = {}) {
-  const lag = o.lag ?? 0, ca = 1;
-  let inner = bathReflection(t, { cx: 760, doorX: -0.1, towelX: 0.5 }) + glow(700, 1450, 700, "warm", 0.55);
+  // draft 6b: o.cold 0..1, the candle dips on the name: the flame to 40 % size + brightness, the warm pools to 50 % radius, the whole
+  // picture graded toward the night violet / indigo (the lit pink goes a cool lilac at ~60 % brightness)
+  const lag = o.lag ?? 0, ca = 1, cd = clamp(o.cold ?? 0), pr = 1 - 0.5 * cd;
+  let inner = bathReflection(t, { cx: 760, doorX: -0.1, towelX: 0.5 }) + glow(700, 1450, 700 * pr, "warm", 0.55);
   inner += `<g filter="url(#bm-glass)">${fig({ who: "mia", x: 830, y: 900 + 133 * 15 + lag * 70, k: 15, turn: -0.55, nod: lag * 2, stare: 1, open: 1.05, look: [-0.7, 0.1], fear: 0.1, mouth: "line", tear: o.tear ?? 0, pale: o.pale ?? 0, lt: { dir: [-0.4, 1], col: "#ffb860", a: 0.6 }, wN: o.hand ? [lerp(-12, -15, o.hand), lerp(-70, -117, o.hand)] : undefined, hN: "palm", eN: -1 }, t).svg}</g>`;
   inner += shade(700, 1250, 1200, 0.5, C.night, 1);
   let s = R(0, 0, W, H, "#4f6f92") + mirror({ x: 520, y: 120, w: 650, h: 1420, frame: 34, col: TILE.wood, content: inner, sheenX: 0.4, wallShadow: 0 });
-  s += R(0, 1580, W, 340, TILE.counter) + R(0, 1580, W, 12, "#c7c3bb") + candle(900, 1700, 9, t, { lean: o.lean ?? 0.2 });
+  s += R(0, 1580, W, 340, TILE.counter) + R(0, 1580, W, 12, "#c7c3bb") + candle(900, 1700, 9, t, { lean: o.lean ?? 0.2, size: 1 - 0.6 * cd, bright: 1 - 0.6 * cd, pool: pr });
   // Fable R1 #3: the real girl from behind her shoulder in back-3/4 (hair and a cheek edge), never a profile
   // Fable R2 E: the blink beat compares two faces, so both are in view: the real girl in front-3/4, lids shut
   if (o.blinkReal) s += fig({ who: "mia", x: 250, y: 1000 + 133 * 14, k: 14, turn: 0.62, blink: o.blinkAmt ?? 1, fear: 0.2, mouth: "press", legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
   else s += fig({ who: "mia", x: 200, y: 980 + 133 * 14 - 12 * (o.up ?? 0), k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6 + 2.2 * (o.up ?? 0), tilt: 10 * (o.up ?? 0), legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
-  return { svg: s + glow(900, 1500, 700, "warm", 0.4) + shade(700, 1300, 1400, 0.45, C.night, 1) };
+  s += glow(900, 1500, 700 * pr, "warm", 0.4) + shade(700, 1300, 1400, 0.45, C.night, 1);
+  if (cd > 0) { const id = uid("cold"), M = (a, b) => f(lerp(a, b, cd)), m = [[0.42, 0.06, 0.12], [0.06, 0.4, 0.14], [0.1, 0.1, 0.66]];
+    s = `<defs><filter id="${id}" x="-200" y="-200" width="${W + 400}" height="${H + 400}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${m.map((r, i) => r.map((v, j) => M(i === j ? 1 : 0, v)).join(" ") + ` 0 ${M(0, [0.02, 0.01, 0.05][i])}`).join("  ")}  0 0 0 1 0"/></filter></defs><g filter="url(#${id})">${s}</g>` + `<g opacity="${op(cd)}">${flame(900.9, 1700 - 9 * 1.2 - 9 * 11 - 9 * 0.8, 9, t, { lean: o.lean ?? 0.2, size: 1 - 0.6 * cd, bright: 1 - 0.6 * cd, coreOnly: 1 })}</g>`; }   // the dipped flame itself stays a warm flame
+  return { svg: s };
 }
 // beat 12: the black window is a mirror: the lit room in it, and a pale palm pressing from the reflected side
 export function windowPalm(t = 0, o = {}) {
