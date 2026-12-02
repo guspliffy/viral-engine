@@ -41,6 +41,12 @@ PATTERNS = [
      "read: the friend that's brutally honest 0.3x"),
 ]
 
+# Hard block for TRUE CRIME (Jonny, 1 Dec 2026: "no episodes with child abuse! never", then "for folklore this is okay but
+# not for true crime since ths is true"): run with --crime; a real case that involves child abuse is never offered.
+# Name the case in the idea line so known cases are caught too. Folklore ideas are not blocked.
+BLOCK = re.compile(r"\b(abus\w*|molest\w*|grooming|groomed|paedo\w*|pedo\w*|sexual\w*|rape\w*|incest|mr\.? cruel|"
+                   r"maskenmann|martin ney|elizabeth smart|dutroux|jaycee dugard|natascha kampusch|fritzl)\b", re.I)
+
 STOP = set("a an the of to in on at for and or but if is are was were be been you your you're yourself i we he she "
            "it they them this that what who how why when where with from by as into than then so just can could "
            "would will do does did not no yes all every each one my our his her their its out up down".split())
@@ -53,8 +59,12 @@ def words(t):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    idea = " ".join(sys.argv[1:])
+    crime = "--crime" in sys.argv
+    idea = " ".join(a for a in sys.argv[1:] if a != "--crime")
     print(f"TOPIC CHECK (on trial, warns only): {idea}\n")
+    if crime and BLOCK.search(idea):
+        sys.exit("BLOCKED: true crime case with child abuse. Jonny 1 Dec 2026: \"no episodes with child abuse! never\". "
+                 "Drop it before the options list; do not offer it with an 'against' note.")
     hits = [(n, k, e) for n, rx, k, e in PATTERNS if re.search(rx, idea, re.I)]
     for kind in ("hop", "flop"):
         rows = [h for h in hits if h[1] == kind]
