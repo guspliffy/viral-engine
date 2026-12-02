@@ -462,7 +462,14 @@ function riderItems(R, r, Pj, C, iw, t, yaw) {
   // the neck (attachedNeck) + the head, 1.3x a human head. r.headFront: it is drawn over everything (on top of his hat)
   const hc = S(R.headC), nk = S(R.neck), hy = yaw + (r.face || 0), tilt = (r.tilt ?? 0) + (r.lean || 0) * (r.side ?? 1) * -8, hs = r.headS ?? AUW.head;
   const neck = attachedNeck({ base: { x: nk[0], y: nk[1] }, head: { x: hc[0], y: hc[1] }, rot: tilt, scale: 1, jaw: 70 * hs, wTop: 30, wBot: 40, skin: C.au, skinS: C.auS, lw: iw });
-  const torD = items[0].d; if (!r.noHead) items.push({ d: r.headFront ? 1e6 : Math.max(hc[2] + 3, torD + 0.5), svg: neck + `<g transform="translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt)}) scale(${f(hs)})">${auHead(hy, { ...r, lightSide: r.lightSide ?? 1 }, C, iw / hs, t)}</g>`, rider: 1, head: 1 });
+  // headFront (its head up over his hat): a long bony neck drawn over his hat, from the top of its hump behind his head,
+  // arching over the back of his head into its jaw, so the head always reads as growing out of its body
+  let neckF = neck;
+  if (r.headFront) { const nb = S(add(add(R.chest, scl(R.fwd, -70)), scl(R.up, 40))), nm = S(add(add(R.neck, scl(R.fwd, -60)), scl(R.up, 60))), nt = [hc[0] - (hc[0] - nm[0]) * 0.25, hc[1] + 70 * hs * 0.6];
+    const lb = bonyLimb([nb, nm, nt], [70, 58, 48], C.au, C.auS, iw); neckF = lb.fill + lb.ink;
+    for (let i = 1; i < 5; i++) { const u = i / 5, a = u < 0.5 ? nb : nm, b = u < 0.5 ? nm : nt, v = u < 0.5 ? u * 2 : (u - 0.5) * 2, q = [lerp(a[0], b[0], v), lerp(a[1], b[1], v)];
+      neckF += `<path d="M${f(q[0] - 26)},${f(q[1] + 6)} Q${f(q[0])},${f(q[1] - 10)} ${f(q[0] + 26)},${f(q[1] + 6)}" stroke="${C.auS}" stroke-width="${f(4 + iw * 0.5)}" fill="none" opacity="0.55"/>`; } }
+  const torD = items[0].d; if (!r.noHead) items.push({ d: r.headFront ? 1e6 : Math.max(hc[2] + 3, torD + 0.5), svg: neckF + `<g transform="translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt)}) scale(${f(hs)})">${auHead(hy, { ...r, lightSide: r.lightSide ?? 1 }, C, iw / hs, t)}</g>`, rider: 1, head: 1 });
   return { items, head: hc };
 }
 
