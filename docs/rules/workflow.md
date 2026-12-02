@@ -397,14 +397,16 @@ has passed it. The order:
    `codex exec --skip-git-repo-check --sandbox workspace-write -m gpt-6.2-sol -c model_reasoning_effort="xhigh" -o answer.md -`
    with the prompt on stdin. Sol has no checkout of the engine, so the prompt is self-contained: the story chain
    (one line per beat with its time), Jonny's story notes, and full paths to the draft's contact sheet, phone sheet,
-   cut strips and the 10-15 fps strips of every contact (`qa/contact.mjs`, step 5). Never the video file. Ask for
-   every visible glitch (pops, flicker, a hand or body through a prop, a prop in the air, a face lost) and every logic
-   issue (an effect before its cause, a prop that jumps place, a reaction to something not shown), each with its time,
-   and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
+   cut strips and the 10-15 fps strips of every contact (`qa/contact.mjs`, step 5). Never the video file. The prompt
+   is `docs/templates/SOL-PROMPT.md`, filled: it carries **Jonny's watch list** (2 Dec 2026: "sol should look out for
+   weird character movement and character design especially arms, feet and heads/necks, also for contact glitches and
+   weird unnatural looking scenes or movements, but also generally for glitches"), then logic issues, each item with
+   its time and phone-size weight, and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
    **One go for both rounds** (Jonny, 1 Dec 2026, ON TRIAL): the PC's safety check refuses `codex exec` unless the
    producer's own fresh ask is in the thread, and on 30 Nov - 1 Dec three videos sat for hours overnight waiting for a
    go per round. So each video's thread asks ONCE, early (in the message with the rough draft for the story check),
-   for one go that names both rounds of that video, e.g. "go sol r1 + r2 for El Coco". That message is passed as the
+   for one go that names both rounds of that video, e.g. "go sol r1 + r2 for El Coco" (round 2 runs only if step 5
+   calls for it). That message is passed as the
    `message_id` of the Remote Control session for round 1 AND round 2, with instructions saying it is his ask and to
    report a refusal, never work around it. The same ask gives the copy-paste fallback: the exact command and folder
    (`cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`, then
@@ -426,8 +428,13 @@ has passed it. The order:
    (target 15), taken out if it does not move. What no check can see (hands joined to arms, grips, what carries over
    a cut, light following its cause, in-between poses) is staged right from the start by Part B of
    `docs/rules/design-guide.md`; when round 1's answer arrives, sort its items into B1-B12 and add the new kinds there.
-5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
-   it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
+5. **One targeted round is the default** (Jonny, 2 Dec 2026: "some are good with one sol round ... we should tell sol
+   especially what to look out for then one round should be good"; ON TRIAL). After round 1's items are fixed and
+   confirmed on their strips, go to the full render. **Sol checks again (round 2)** only when round 1's fixes changed
+   how a character is built or moves (rig, arms, heads, walks, reaches) or an item cannot be confirmed on its strip;
+   the thread names the reason. Round 2 gets its previous list ("are these fixed, and is anything new?"), and every
+   item it lists is fixed. Judged on the next four videos: kept if no glitch from the watch list reaches Jonny on a
+   one-round video. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
    should be enough"). **Stop at good enough at phone size** (Jonny, 1 Dec 2026, ON TRIAL): third fix rounds brought
    little, so there is no third round and no extra fix pass after round 2. Fix what round 2 lists that shows at phone
    size, then render and deliver with an honest LEFT list in the gate report and DELIVERY.md (each open item, its time,
