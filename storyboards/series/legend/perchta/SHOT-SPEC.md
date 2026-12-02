@@ -15,10 +15,10 @@ worse; no cut away from the bedroom before 14.4 s; no lettering in the picture. 
 is named. Any camera move: ease inOut, never pull back in the first 2 s.
 
 ## Line timeline (start s, voice, duration s)
-L01 0.00 N 6.70 | L02 7.00 N 4.08 | L03 11.30 N 3.09 | L05 15.60 M 4.59 | L06 20.80 N 3.62 | L07 25.60 N 4.25 |
-L08 30.60 N 4.26 | L09 35.60 S 1.65 | L10 38.80 N 3.19 | L11 43.60 N 2.99 | L12 47.80 N 1.71 | L13 51.00 P 0.90 |
-L14 52.60 N 5.40 | L15 58.40 N 2.05 | L16 60.80 L 5.57 | L17 66.80 N 4.99 | L18 75.20 N 1.94 | L19 77.60 S 1.33 |
-L20 80.80 N 6.58 | END 88.40 (posted 84.2 s). Word times inside a line: out/legend-perchta/vo/<id>.words.json.
+L01 0.00 N 6.70 | L02 7.00 N 4.08 | L03 11.30 N 3.09 | L05 15.60 M 4.59 | L06 20.80 N 3.62 | L07 25.60 N 8.71 |
+L08 35.06 N 4.26 | L09 40.06 S 1.65 | L10 43.26 N 2.49 | L11 47.36 N 2.99 | L12 51.56 N 1.71 | L13 54.76 P 0.90 |
+L14 56.36 N 5.40 | L15 62.16 N 2.05 | L16 64.56 L 5.57 | L17 70.56 N 4.99 | L18 78.96 N 1.94 | L19 81.36 S 1.33 |
+L20 84.56 N 6.58 | END 92.16 (posted 87.8 s). Word times inside a line: out/legend-perchta/vo/<id>.words.json.
 
 ---------------------------------------------------------------------------------------------------------------------
 SHOT 1  0.00-2.30 s  (L01 "If you wake up to step... slap...")
@@ -154,12 +154,14 @@ LIGHT/LOOK: duskSill outside, stoveEve inside.
 SOUND: window latch; wind; one far "slap" 24.5 (very soft).
 CHECK: prints read as prints at 360 px.
 
-SHOT 9  25.40-30.40 s  (L07 "Every night of the Twelve Nights, the bowl came back licked clean.")
+SHOT 9  25.40-34.86 s  (L07 "Every night, the bowl came back licked clean. But tonight was her last night. The night she checks every belly.")
 STORY: night after night she came: the bowl is licked clean, a print beside the house.
 BEFORE NEXT BEAT: third version held 0.8 s.
 WHERE: S3 licked framing (item 13: camera at the window, down 55 deg; bowl (540,470); goose print 390 px at (400,1380);
-  shoe print (760,1400)). Three versions as quick cuts: dawn night 3 25.40-27.00; night 7 27.00-28.60 (sill cap 9,
-  pair -25 deg); night 11 28.60-30.40 (cap 15, pair +30 deg).
+  shoe print (760,1400)). Three versions as cuts: dawn night 3 25.40-27.60; night 7 27.60-29.80 (sill cap 9,
+  pair -25 deg); night 11 29.80-31.40 (cap 15, pair +30 deg). Then 31.40-34.86 on "But tonight was her last night.
+  The night she checks every belly.": DUSK of the last night, the S3 full framing (duskSill), the bowl full again on
+  the sill, the sky darkening, and the dark tree line far behind holds still; slow push 100 -> 110 % on the bowl.
 ACTING: each version: a crow's shadow crosses? NO (strangeness budget). Instead: snow sifts off the sill edge (8 flakes),
   the licked streaks glisten (one highlight sweep 0.4 s).
 CAMERA: each version a different slow move: v1 push 100 -> 105; v2 drift right 30 px; v3 push 100 -> 108.
@@ -167,173 +169,173 @@ LIGHT/LOOK: dawnSill (pink-orange dawn, teal snow shadows).
 SOUND: a different bird-less winter dawn tone per cut; a small bowl knock at 25.5.
 NOT: no figure.
 
-SHOT 10  30.40-35.40 s  (L08 "But Sepp hated fish. And the smoked sausage hung right over the stove.")
+SHOT 10  34.86-39.86 s  (L08 "But Sepp hated fish. And the smoked sausage hung right over the stove.")
 STORY: Sepp hates fish and stares at the sausages: the mischief starts.
 BEFORE NEXT BEAT: Sepp's eyes on the sausages 0.8 s.
-WHERE: S2 kitchen evening (the same supper evening; cut back): 30.40-32.80 Sepp close at the table (head 420 px
-  (560, 900)), fish on the plate in front; 32.80-35.40 his POV-ish low angle up at the sausages over the stove (the
+WHERE: S2 kitchen evening (the same supper evening; cut back): 34.86-37.26 Sepp close at the table (head 420 px
+  (560, 900)), fish on the plate in front; 37.26-39.86 his POV-ish low angle up at the sausages over the stove (the
   five curved sausages + horseshoe ring, 600 px wide group at (540, 700)), stove fire glow below.
-LOOKS: Sepp at the fish 30.4-31.6, eyes roll up to the sausages 32.4.
-ACTING: Sepp S-pout, pushes the fish away with one finger 31.0 (fish slides 30 px), sighs (shoulders drop) 31.8; in the
-  sausage shot the sausages sway 2 deg (warm air), a drip of fat glints 34.6.
+LOOKS: Sepp at the fish 34.9-36.1, eyes roll up to the sausages 36.9.
+ACTING: Sepp S-pout, pushes the fish away with one finger 35.5 (fish slides 30 px), sighs (shoulders drop) 36.3; in the
+  sausage shot the sausages sway 2 deg (warm air), a drip of fat glints 39.1.
 CAMERA: Sepp hold, push 104 %; sausages slow tilt-up 40 px + push 100 -> 106 %.
 LIGHT/LOOK: stoveEve.
-SOUND: plate scrape 31.0; stomach growl 34.0 (small laugh beat).
+SOUND: plate scrape 35.5; stomach growl 38.5 (small laugh beat).
 
-SHOT 11  35.40-38.60 s  (L09 Sepp: "Just one bite.")
+SHOT 11  39.86-43.06 s  (L09 Sepp: "Just one bite.")
 STORY: he climbs the stool and bites the sausage; Leni sees him.
 BEFORE NEXT BEAT: Leni's eyes meeting his, 0.5 s.
 WHERE: S2 kitchen, later that evening (stove lower): Sepp on the stool under the sausages (feet on the stool seat at
-  h 40, fingertips ON a sausage end at h 176-180), full figure 1100 px tall centred x 560; 37.30-38.60 cut to Leni in
+  h 40, fingertips ON a sausage end at h 176-180), full figure 1100 px tall centred x 560; 41.76-43.06 cut to Leni in
   the kitchen doorway (screen-right, medium, head 300 px at (760, 760)).
-LOOKS: Sepp at the sausage, then over his shoulder at camera-right (Leni) 37.4; Leni at Sepp.
-ACTING: Sepp on tiptoe 35.4, snaps a bite 36.3 (sausage swings back on its string), chews (cheek bulge) 36.4-37.3,
-  turns 37.4 (S-caught drawing 1, then the wink drawing 2 at 38.1). Leni L-watch, one brow up 37.6, slight head shake
-  38.2.
-PROPS: one sausage with a bite out of it (bite shape visible from 36.3).
+LOOKS: Sepp at the sausage, then over his shoulder at camera-right (Leni) 41.9; Leni at Sepp.
+ACTING: Sepp on tiptoe 39.9, snaps a bite 40.8 (sausage swings back on its string), chews (cheek bulge) 40.9-41.8,
+  turns 41.9 (S-caught drawing 1, then the wink drawing 2 at 42.6). Leni L-watch, one brow up 42.1, slight head shake
+  42.7.
+PROPS: one sausage with a bite out of it (bite shape visible from 40.8).
 CAMERA: Sepp hold push 100 -> 104 %; Leni hold.
-SOUND: bite snap 36.3; chewing.
+SOUND: bite snap 40.8; chewing.
 
-SHOT 12  38.60-43.50 s  (L10 "Now it was the last night. And Perchta was already at the door.")
+SHOT 12  43.06-47.26 s  (L10 "That night, Perchta was already at the door.")
 STORY: back to the night of the opening: she comes in.
 BEFORE NEXT BEAT: her full figure in the room, 1.0 s.
 WHERE: S1 bedroom wide (ceiling underside with beams converging on the door; Leni's bed side-on bottom-left; Sepp's bed
-  end-on right; door centre). Perchta enters through the door: at 40.5 s her hood under the lintel, 41.0-43.5 she walks
+  end-on right; door centre). Perchta enters through the door: at 45.0 s her hood under the lintel, 45.5-47.3 she walks
   2 steps into the room toward Sepp's bed, bend 0.45 under the beams (head clears 185 cm), figure 760 px tall.
-LOOKS: Perchta looks at the beds (Leni's first) from 42.0.
-ACTING: gait from the fixed gait strip (step at 41.0, slap at 41.8, step 42.6, slap 43.4); the straw sack bounces;
-  Leni in bed hold-breath (no breathing 41.0-43.5), eyes over the band; Sepp asleep breathing.
+LOOKS: Perchta looks at the beds (Leni's first) from 45.8.
+ACTING: gait from the fixed gait strip (step at 45.5, slap at 46.3, step 46.4, slap 47.2); the straw sack bounces;
+  Leni in bed hold-breath (no breathing 45.5-47.3), eyes over the band; Sepp asleep breathing.
 PROPS: knife low in her right hand (behind the skirt, item 8 "13" rule).
 CAMERA: wide hold, slow push 100 -> 104 % on (560, 1000).
 LIGHT/LOOK: moonBed; door open, hall pale.
-SOUND: door creak 38.8; step/slap synced to the gait; floorboard groan under the goose foot.
+SOUND: door creak 43.3; step/slap synced to the gait; floorboard groan under the goose foot.
 CHECK: goose foot reads (>= 34 px at 360 px wide); no foot skate (drift <= 1 cm).
 
-SHOT 13  43.50-47.70 s  (L11 "She sniffed at Leni's bed... and walked past.")
+SHOT 13  47.26-51.46 s  (L11 "She sniffed at Leni's bed... and walked past.")
 STORY: she bends over Leni and sniffs; Leni holds her breath; Perchta moves on.
 BEFORE NEXT BEAT: Perchta's back turned to Leni, 0.5 s.
 WHERE: S1 at Leni's bed: Leni propped profile facing screen-right, head 520 px (300, 1250); Perchta bending in from
   screen-right, bend 0.8, her hood and nose over Leni (nose ball at (560, 1000), 60 px from Leni's brow).
-LOOKS: Perchta's eyes shut while sniffing, open 45.8 looking past Leni toward Sepp; Leni eyes squeezed shut 44.0-46.0,
-  open a slit 46.4.
-ACTING: three sniffs 44.0, 44.5, 45.0 (nose ball lifts 4 px, nostril flare); a strand sways; 45.8 Perchta straightens to
-  bend 0.45 and turns away screen-right 46.2-47.2 (gait step). Leni: no breath, a tear-glint? NO; a tiny tremble of
-  the band (2 px, 8 Hz) 44.0-46.0.
+LOOKS: Perchta's eyes shut while sniffing, open 49.6 looking past Leni toward Sepp; Leni eyes squeezed shut 47.8-49.8,
+  open a slit 50.2.
+ACTING: three sniffs 47.8, 48.3, 48.8 (nose ball lifts 4 px, nostril flare); a strand sways; 49.6 Perchta straightens to
+  bend 0.45 and turns away screen-right 50.0-51.0 (gait step). Leni: no breath, a tear-glint? NO; a tiny tremble of
+  the band (2 px, 8 Hz) 47.8-49.8.
 CAMERA: hold, push 100 -> 105 %.
 SOUND: sniffs; Leni's held breath released silently.
 
-SHOT 14  47.70-50.80 s  (L12 "She stopped at Sepp.")
+SHOT 14  51.46-54.56 s  (L12 "She stopped at Sepp.")
 STORY: at Sepp's bed she pulls the quilt back.
 BEFORE NEXT BEAT: Sepp's round belly with the buttons revealed, 0.6 s.
 WHERE: S1 Sepp's bed end-on (as in item 17 but tighter: Sepp's head 220 px at (900, 820), belly dome 260 px), Perchta
   screen-left bending (bend 0.8), her left hand H6 on the quilt edge.
-ACTING: she pulls the quilt down to mid-thigh 48.4-49.6 (quilt rolls, slow, ease in-out); Sepp quilt-back pose,
+ACTING: she pulls the quilt down to mid-thigh 52.2-53.4 (quilt rolls, slow, ease in-out); Sepp quilt-back pose,
   breathing, belly rises 1.5 s cycle.
 CAMERA: hold, push 100 -> 106 % on the belly.
 SOUND: quilt slide.
 
-SHOT 15  50.80-52.50 s  (L13 Perchta: "Sausage.")
+SHOT 15  54.56-56.26 s  (L13 Perchta: "Sausage.")
 STORY: she smells it: the sausage is in his belly.
 BEFORE NEXT BEAT: her delighted grin, 0.4 s.
 WHERE: close side-on: Perchta's nose ball a hand above Sepp's belly: hood + face 700 px tall screen-left (her face
   centre (420, 820)), Sepp's belly dome bottom-right (dome top (700, 1240)); Sepp's face just in frame top-right.
 LOOKS: Perchta at the belly; Sepp asleep.
-ACTING: one long sniff 50.8-51.0 (eyes close), eyes open half 51.0, mouth curls into the grin on "Sausage" (P-delight),
-  a straw stalk falls off her sack across frame 51.8.
+ACTING: one long sniff 54.6-54.8 (eyes close), eyes open half 54.8, mouth curls into the grin on "Sausage" (P-delight),
+  a straw stalk falls off her sack across frame 55.6.
 CAMERA: hold, push 100 -> 103 %.
 SOUND: long sniff; the whispered line (+8 dB).
 
-SHOT 16  52.50-58.30 s  (L14 "She cuts it out of you. She fills you up with straw. And she sews you shut with a chain.")
+SHOT 16  56.26-62.06 s  (L14 "She cuts it out of you. She fills you up with straw. And she sews you shut with a chain.")
 STORY: what she will do, shown in three tools: knife, straw, chain.
 BEFORE NEXT BEAT: the held moment (item 17) complete with the chain paying out, 0.8 s.
 WHERE: three framings on the three phrases (word times from L14.words.json):
-  16a 52.50-54.40 the knife: Perchta's knife arm rises (item 8 "16 knife": fist at collar height, blade vertical over
+  16a 56.26-58.16 the knife: Perchta's knife arm rises (item 8 "16 knife": fist at collar height, blade vertical over
     the WALL), framed medium on her upper body + Sepp's belly bottom-right.
-  16b 54.40-56.20 the straw: item 8 "16 straw": the sack tipped over her left shoulder, straw stream falling to a pile on
+  16b 58.16-59.96 the straw: item 8 "16 straw": the sack tipped over her left shoulder, straw stream falling to a pile on
     the floor by Sepp's bed, framed low (straw pile 35 cm wide at the bottom, the stream through the frame).
-  16c 56.20-58.30 THE HELD MOMENT, exactly FABLE-CHECK.md item 17 (all px there are the spec): bend 1.0, knife at the
+  16c 59.96-62.06 THE HELD MOMENT, exactly FABLE-CHECK.md item 17 (all px there are the spec): bend 1.0, knife at the
     near shoulder, chain from the needle paying out link by link, Leni bottom-left watching over the band, the bowl in
     the window.
 LOOKS: Perchta at the belly throughout; Leni at Perchta (16c).
-ACTING: 16a fist rises 52.6-53.4, the blade glints 53.8; 16b straw pours 54.5-56.0, the pile grows; 16c chain pays out 6
-  links 56.4-58.0, Leni's band sinks 6 px 57.0.
+ACTING: 16a fist rises 56.4-57.2, the blade glints 57.6; 16b straw pours 58.3-59.8, the pile grows; 16c chain pays out 6
+  links 60.2-61.8, Leni's band sinks 6 px 60.8.
 CAMERA: 16a push 100 -> 104; 16b tilt down 60 px following the straw; 16c hold, push 100 -> 103.
-SOUND: knife scrape 52.7; straw hiss 54.5-56.0; chain links clink one by one.
+SOUND: knife scrape 56.5; straw hiss 58.3-59.8; chain links clink one by one.
 NOT: no blade touching skin; no blood.
 CHECK: held moment matches item 17 numbers (blade on the darker wall box, goose foot visible on the pale patch).
 
-SHOT 17  58.30-60.70 s  (L15 "But the bowl was still on the windowsill.")
+SHOT 17  62.06-64.46 s  (L15 "But the bowl was still on the windowsill.")
 STORY: Leni sees the full offering bowl outside: an idea.
 BEFORE NEXT BEAT: Leni's L-idea face, 0.4 s.
-WHERE: 58.30-59.40 Leni close (profile facing screen-right, head 560 px); 59.40-60.70 the window from inside: the full
+WHERE: 62.06-63.16 Leni close (profile facing screen-right, head 560 px); 63.16-64.46 the window from inside: the full
   blue-rim bowl on the outer sill (bowl 300 px at (540, 1150)), frost ferns, moon.
-LOOKS: Leni's eyes from Perchta to the window 58.6.
-ACTING: L-idea at 59.0 (brows level, lids narrow); the bowl: porridge steams faintly? NO (it is cold): a snow crystal
-  on its rim glints 60.2.
+LOOKS: Leni's eyes from Perchta to the window 62.4.
+ACTING: L-idea at 62.8 (brows level, lids narrow); the bowl: porridge steams faintly? NO (it is cold): a snow crystal
+  on its rim glints 64.0.
 CAMERA: Leni hold; window push 100 -> 108 % on the bowl.
-SOUND: score drops to one held note 58.3.
+SOUND: score drops to one held note 62.1.
 
-SHOT 18  60.70-66.60 s  (L16 Leni: "Here! It's yours! Please... he's only little!")
+SHOT 18  64.46-70.36 s  (L16 Leni: "Here! It's yours! Please... he's only little!")
 STORY: Leni leaps out of bed, grabs the bowl through the window and holds it up between Perchta and Sepp.
 BEFORE NEXT BEAT: the bowl held up in front of Perchta's face, 0.6 s.
-WHERE: 60.70-61.60 Leni out of bed (item 10 18a cells i then ii), wide-medium; 61.60-62.80 at the window (18b, 3/4 from
-  behind: belly on the sill, the window opens inward, cold air puff, snow dust); 62.80-63.40 18c bowl hugged; 63.40-66.60
+WHERE: 64.46-65.36 Leni out of bed (item 10 18a cells i then ii), wide-medium; 65.36-66.56 at the window (18b, 3/4 from
+  behind: belly on the sill, the window opens inward, cold air puff, snow dust); 66.56-67.16 18c bowl hugged; 67.16-70.36
   18d bowl up, 3/4 from the side facing Perchta (screen-right), Perchta screen-right bending, her head turned to the
   bowl (her face 300 px at (820, 760)), the bowl at (560, 780) 220 px; Sepp's bed corner bottom-right.
-LOOKS: Leni at Perchta; Perchta at the bowl from 64.0.
-ACTING: as item 10. "Here!" 63.4 duck + one eye shut; "Please" 65.0 head back 15 deg, second key pose (arms sink 6, a
-  small step, up again) 65.6. Perchta: P-surprise eyes open wide 63.6, nose sniffs the bowl 64.8.
+LOOKS: Leni at Perchta; Perchta at the bowl from 67.8.
+ACTING: as item 10. "Here!" 67.2 duck + one eye shut; "Please" 68.8 head back 15 deg, second key pose (arms sink 6, a
+  small step, up again) 69.4. Perchta: P-surprise eyes open wide 67.4, nose sniffs the bowl 68.6.
 PROPS: the bowl (full).
 CAMERA: each framing a hold with a 3-4 % push; 18d push 100 -> 104 % on the bowl.
-LIGHT/LOOK: moonBedWindowOpen from 61.9 (cold wash).
-SOUND: quilt throw; window bang open 61.9; wind; Leni's line.
+LIGHT/LOOK: moonBedWindowOpen from 65.7 (cold wash).
+SOUND: quilt throw; window bang open 65.7; wind; Leni's line.
 CHECK: hands ON the bowl (thumbs on rim) in every frame; no peg legs.
 
-SHOT 19  66.60-75.00 s  (L17 "Perchta looked at the bowl. Then at Sepp. Then she ate." + action)
+SHOT 19  70.36-78.76 s  (L17 "Perchta looked at the bowl. Then at Sepp. Then she ate." + action)
 STORY: Perchta takes the bowl, looks from it to Sepp, eats it all, taps his belly once, and leaves.
 BEFORE NEXT BEAT: the door closing behind her, 0.5 s.
 WHERE: S1 medium wide (Perchta centre, Leni screen-left, Sepp's bed screen-right):
-  19a 66.60-69.40 "looked at the bowl. Then at Sepp.": she takes the bowl (both hands H5), looks at it (67.0), at Sepp
-    (68.3), at the bowl again.
-  19b 69.40-72.20 "Then she ate.": close on her face + bowl: nose tip in the porridge (69.6), the slurp (bowl tilted 50
-    deg, rim on the lower lip, cheeks out, 70.4-71.4), the lick (bowl base to camera, eyes over the rim, 71.6-72.2).
-  19c 72.20-73.40 the tap: medium on Sepp's belly: the knife tip taps the gap between buttons 3 and 4 once (72.8), P-warn.
-  19d 73.40-75.00 she leaves: back view through the door with the step-slap gait, chain in loops over her left hand,
-    the empty bowl left on Leni's bed? NO: on the floor by the door (licked clean); door closes 74.6.
+  19a 70.36-73.16 "looked at the bowl. Then at Sepp.": she takes the bowl (both hands H5), looks at it (70.8), at Sepp
+    (72.1), at the bowl again.
+  19b 73.16-75.96 "Then she ate.": close on her face + bowl: nose tip in the porridge (73.4), the slurp (bowl tilted 50
+    deg, rim on the lower lip, cheeks out, 74.2-75.2), the lick (bowl base to camera, eyes over the rim, 75.4-76.0).
+  19c 75.96-77.16 the tap: medium on Sepp's belly: the knife tip taps the gap between buttons 3 and 4 once (76.6), P-warn.
+  19d 77.16-78.76 she leaves: back view through the door with the step-slap gait, chain in loops over her left hand,
+    the empty bowl left on Leni's bed? NO: on the floor by the door (licked clean); door closes 78.4.
 LOOKS: as above; Leni follows her with her eyes; Sepp asleep.
 ACTING: as item 8 (19a-19d fixed poses).
 CAMERA: 19a hold push 103; 19b hold push 100 -> 106; 19c hold; 19d hold.
-SOUND: slurps x3, lick, knife tick 72.8, step/slap, door latch 74.6.
+SOUND: slurps x3, lick, knife tick 76.6, step/slap, door latch 78.4.
 NOT: no blade into the belly; the tap is a tick.
 
-SHOT 20  75.00-77.40 s  (L18 "In the morning, Sepp was fine.")
+SHOT 20  78.76-81.16 s  (L18 "In the morning, Sepp was fine.")
 STORY: morning, relief: Sepp at the breakfast table, fine.
 WHERE: S4 kitchen sunMorning: Sepp on the bench at the table (head 380 px at (560, 860)), a full porridge bowl in front,
-  Leni screen-left edge (half figure) watching him, Mama's arm sets a spoon 75.6.
-ACTING: Sepp yawns 75.2-76.0, scratches his head 76.4; Leni relieved (shoulders drop) 75.8.
+  Leni screen-left edge (half figure) watching him, Mama's arm sets a spoon 79.4.
+ACTING: Sepp yawns 79.0-79.8, scratches his head 80.2; Leni relieved (shoulders drop) 79.6.
 CAMERA: hold, slow push 100 -> 103 %.
 SOUND: morning birds? NO birds in deep winter: a kettle hiss + spoon clink.
 
-SHOT 21  77.40-80.60 s  (L19 Sepp: "I'm not hungry." + the reveal)
+SHOT 21  81.16-84.36 s  (L19 Sepp: "I'm not hungry." + the reveal)
 STORY: he pushes the porridge away; a straw stalk pokes out between his buttons.
 BEFORE NEXT BEAT: the straw stalk insert held 1.0 s.
-WHERE: 77.40-78.90 Sepp medium (as shot 20, closer: head 480 px), pushes the bowl away (bowl-push) on "I'm not hungry",
-  calm smile; 78.90-80.60 insert ~60 cm wide (item 15/spec: buttons 3.6 cm, stalk 8 x 0.7 cm): his red suit front,
-  buttons 3 and 4, a single straw stalk (#ffd23f) poking out of the gap, then a second stalk pushes out 2 px at 79.9.
+WHERE: 81.16-82.66 Sepp medium (as shot 20, closer: head 480 px), pushes the bowl away (bowl-push) on "I'm not hungry",
+  calm smile; 82.66-84.36 insert ~60 cm wide (item 15/spec: buttons 3.6 cm, stalk 8 x 0.7 cm): his red suit front,
+  buttons 3 and 4, a single straw stalk (#ffd23f) poking out of the gap, then a second stalk pushes out 2 px at 83.7.
   Leni's reaction is NOT shown (the viewer is Leni).
-ACTING: Sepp S-calm (too calm), one slow blink 78.4.
+ACTING: Sepp S-calm (too calm), one slow blink 82.2.
 CAMERA: medium hold; insert push 100 -> 110 % on the gap.
-SOUND: score stops 78.9; one dry straw crackle 79.9.
+SOUND: score stops 82.7; one dry straw crackle 83.7.
 
-SHOT 22  80.60-88.40 s  (L20 "Her nights start again at Christmas. So whatever you ate tonight... I hope it was porridge.")
+SHOT 22  84.36-92.16 s  (L20 "Her nights start again at Christmas. So whatever you ate tonight... I hope it was porridge.")
 STORY: night outside the house; her prints lead from the empty bowl straight to YOU.
-BEFORE NEXT BEAT: (end) the last goose print filling the lower frame, hold 1.0 s, then cut to black at 88.4.
+BEFORE NEXT BEAT: (end) the last goose print filling the lower frame, hold 1.0 s, then cut to black at 92.2.
 WHERE: S5 house moonOutside: the farmhouse with one warm window, the empty bowl on its sill, the two print lines (goose
   screen-left, shoe screen-right) coming toward camera; the last goose print 430 px wide at the bottom.
-ACTING: the warm window light goes out 82.0 (they sleep); snow falls slowly; at 85.8 ("I hope it was porridge") a NEW
+ACTING: the warm window light goes out 85.8 (they sleep); snow falls slowly; at 89.6 ("I hope it was porridge") a NEW
   goose print presses into the snow at the very bottom edge of frame, nearer than the last one (the print forms over
   0.3 s: snow squeaks down), as if she just stepped toward the viewer.
-CAMERA: 80.6-85.6 slow push down the trail 100 -> 112 % toward the bottom; 85.6 hold.
+CAMERA: 84.4-89.4 slow push down the trail 100 -> 112 % toward the bottom; 89.4 hold.
 LIGHT/LOOK: moonOutside, big moon, violet sky.
-SOUND: wind; the final "slap" exactly with the new print 85.8; silence 86.5-88.4 except the narrator.
+SOUND: wind; the final "slap" exactly with the new print 89.6; silence 90.3-92.2 except the narrator.
 CHECK: the new print reads as a print, not a shape; the end frame mean luminance >= 22 %.
