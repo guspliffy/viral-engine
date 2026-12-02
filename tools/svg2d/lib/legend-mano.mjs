@@ -208,10 +208,11 @@ const blendPose = (A, B, u) => ({ body: Object.fromEntries(Object.keys(A.body).m
 const STRIDES = new Map();
 export function creepStride(g = 0.4) {
   if (STRIDES.has(g)) return STRIDES.get(g);
+  const u0 = UID;   // the measurement must not shift the frame's svg ids (frames render the same in any order)
   const P0 = (X, Y, Z) => ({ x: X * 1000, y: Z * 1000 - Y * 1000, s: 1000 }), N = 120, xs = [];
   for (let i = 0; i <= N; i++) xs.push(hand(0, 0, 1, { pose: "creep", gait: g, walk: i / N, world: { P: P0, X: 0, Z: 0, heading: 0, scale: 1 }, t: 0 }).tips.filter((q) => q.i < 4).map((q) => q.S[0]));
   let tot = 0; for (let f = 0; f < 4; f++) for (let i = 1; i <= N; i++) tot += Math.max(0, xs[i - 1][f] - xs[i][f]);
-  const v = tot / 4; STRIDES.set(g, v); return v;
+  const v = tot / 4; STRIDES.set(g, v); UID = u0; return v;
 }
 // hand(x, y, k, st) -> { svg, shadow, back, front, tips [{x,y}], wrist {x,y}, centre {x,y}, top {x,y}, stride (cm per walk cycle), bbox }
 //   x, y      screen point = the floor under the palm centre (or, ground "none", the palm centre itself)
@@ -625,7 +626,7 @@ export function legFoot(x, y, k, o = {}) {
   if ((o.rim ?? M.moon) > 0.02) s += ln("M" + shinF.slice(0, 4).map((p) => pa(tf([p[0] - 0.1, p[1]]))).join(" L"), M.rim, Math.max(1, k * 0.18), `opacity="${opa(0.5 * (o.rim ?? M.moon))}"`);
   const sockAt = (u) => { const q = tf(FP(lerp(-1, 11, clamp(u)), -1.9 + 1.6 * clamp(u) ** 2)); return { x: q[0], y: q[1] }; };
   const A2 = tf(ank), T2 = tf(FT(12.9, 1.8));
-  return { svg: s, ankle: { x: A2[0], y: A2[1] }, toe: { x: T2[0], y: T2[1] }, sockAt, sole: (u) => { const q = tf(FP(lerp(-1, 14, clamp(u)), 4)); return { x: q[0], y: q[1] }; } };
+  return { svg: s, tf, L, k, ankle: { x: A2[0], y: A2[1] }, toe: { x: T2[0], y: T2[1] }, sockAt, sole: (u) => { const q = tf(FP(lerp(-1, 14, clamp(u)), 4)); return { x: q[0], y: q[1] }; } };
 }
 // back-compat helper: the foot alone from its ankle (used by sets): draws legFoot with a short shin above the ankle
 export function foot(x, y, k, o = {}) { const L = o.shin ?? 8; return legFoot(x, y - L * k, k, { ...o, len: L, foot: o.foot ?? 38, rot: 0 }).svg; }
@@ -1204,8 +1205,10 @@ export function room(t = 0, o = {}) {
     back += ell(p.x, p.y, 16 * k2, 3 * k2, "#05040c", `opacity="0.45"`) + `<path d="M${T(-14, 4)} L${T(-14, 12)} L${T(2, 12)} L${T(4, 18)} L${T(12, 18)} L${T(15, 11)} L${T(15, 4)} Z" fill="${tc}" stroke="${INK}" stroke-width="1.2"/><path d="M${T(5, 16.5)} L${T(11, 16.5)} L${T(13, 11.5)} L${T(5, 11.5)} Z" fill="${L("#9ac8e8", -0.15, 0.15, 3.2, [0, 0.3, -1])}"/>` + [-9, 9].map((x2) => ell(p.x + x2 * k2, p.y - 3 * k2, 3.4 * k2, 3.4 * k2, "#1a1418", `stroke="${INK}" stroke-width="1"`) + ell(p.x + x2 * k2, p.y - 3 * k2, 1.3 * k2, 1.3 * k2, "#8a8a90")).join(""); }
   // the nightstand + the votive
   { const s = R.stand, cx = (s.x0 + s.x1) / 2, nc = L(PAL.bedPaintD, cx, 0.3, s.z0, [0, 0, -1]), topC = L(PAL.woodL, cx, s.h, s.z0, [0, 1, 0]);
+    back += Q([[s.x0 - 0.05, 0.001, s.z0 - 0.06], [s.x1 + 0.05, 0.001, s.z0 - 0.06], [s.x1 + 0.05, 0.001, s.z1], [s.x0 - 0.05, 0.001, s.z1]], "#06040e", `opacity="0.55" filter="url(#mBlur3)"`);   // Sol r1 #28: its contact shadow on the tiles
     back += Q([[s.x0, s.h, s.z0], [s.x1, s.h, s.z0], [s.x1, s.h, s.z1], [s.x0, s.h, s.z1]], topC, `stroke="${INK}" stroke-width="1.2"`);
     back += Q([[s.x0, 0, s.z0], [s.x1, 0, s.z0], [s.x1, s.h, s.z0], [s.x0, s.h, s.z0]], nc, `stroke="${INK}" stroke-width="1.4"`);
+    back += Q([[s.x0, 0, s.z0 - 0.003], [s.x1, 0, s.z0 - 0.003], [s.x1, 0.06, s.z0 - 0.003], [s.x0, 0.06, s.z0 - 0.003]], mix(nc, "#000000", 0.45), `stroke="${INK}" stroke-width="1.2"`);   // the plinth standing on the floor
     back += Q([[s.x0 + 0.04, s.h - 0.06, s.z0 - 0.002], [s.x1 - 0.04, s.h - 0.06, s.z0 - 0.002], [s.x1 - 0.04, s.h - 0.2, s.z0 - 0.002], [s.x0 + 0.04, s.h - 0.2, s.z0 - 0.002]], mix(nc, "#ffffff", 0.08), `stroke="${INK}" stroke-width="1"`);
     const kb = Pw(cx, s.h - 0.13, s.z0 - 0.004); back += ell(kb[0], kb[1], 2.4, 2.4, topC, `stroke="${INK}" stroke-width="0.8"`);
     back += votive(c, t);
@@ -1275,20 +1278,103 @@ export function tomiBumps(o = {}) {
 // foot past the toes). ank / toe = legFoot's ankle and toe points (draw the leg bare under it). o.slip 0..1: 0 on the foot, 1 off
 // (the cuff past the toes); o.stretch cm the toe end is pulled out beyond where it sits. The tube narrows where the hand pulls.
 export function sockOff(ank, toe, k, o = {}) {
-  const ax = toe.x - ank.x, ay = toe.y - ank.y, L = Math.hypot(ax, ay) || 1, u = [ax / L, ay / L], pl = o.pull ?? u, nr = [-u[1], u[0]];
-  const sl = clamp(o.slip ?? 0), st = (o.stretch ?? 0) * k, Lc = L / k;
-  const C = [ank.x + u[0] * sl * (L + 2 * k), ank.y + u[1] * sl * (L + 2 * k)];   // the cuff slides from the ankle past the toes
-  const E = [toe.x + u[0] * 1.5 * k + pl[0] * st, toe.y + u[1] * 1.5 * k + pl[1] * st];   // the toe end, pulled out
+  // Sol r1 #6/#7 (draft 4): sl 0..0.75 the cuff ROLLS down from the ankle over the heel to the toes (a rolled band), the toe end
+  // stretched out by o.stretch cm along o.pull; 0.75..1 it clears the toes and hangs from the pinch at full length, slack (o.sag cm
+  // bow). o.ret -> { svg, E (the pinch point), v (unit, pinch -> pull) }
+  const ax = toe.x - ank.x, ay = toe.y - ank.y, L = Math.hypot(ax, ay) || 1, u = [ax / L, ay / L], pl = o.pull ?? u;
+  const sl = clamp(o.slip ?? 0), st = (o.stretch ?? 0) * k, roll = clamp(sl / 0.75), clr = clamp((sl - 0.75) / 0.25), sm = (x) => x * x * (3 - 2 * x);
+  const E = [toe.x + u[0] * 1.5 * k + pl[0] * st, toe.y + u[1] * 1.5 * k + pl[1] * st];   // the toe end, pulled out (the pinch)
+  const Ls = L + 4 * k, hang0 = [-u[0], -u[1]], hang1 = (() => { const h = [-u[0] * 0.6, -u[1] * 0.6 + 0.8], l = Math.hypot(...h); return [h[0] / l, h[1] / l]; })();
+  const hg = [lerp(hang0[0], hang1[0], sm(clr)), lerp(hang0[1], hang1[1], sm(clr))], hl = Math.hypot(...hg) || 1;
+  const Con = [ank.x + u[0] * roll * (L - 1 * k), ank.y + u[1] * roll * (L - 1 * k)], Coff = [E[0] + hg[0] / hl * Ls, E[1] + hg[1] / hl * Ls];
+  const C = [lerp(Con[0], Coff[0], sm(clr)), lerp(Con[1], Coff[1], sm(clr))];
   const dx = E[0] - C[0], dy = E[1] - C[1], LL = Math.hypot(dx, dy) || 1, v = [dx / LL, dy / LL], m = [-v[1], v[0]];
-  const w0 = 4.6 * k, w1 = (4.2 - 1.6 * clamp(st / (8 * k))) * k, N = 10, top = [], bot = [];
-  for (let i = 0; i <= N; i++) { const f = i / N, w = lerp(w0, w1, f) * (i === N ? 0.55 : 1), q = [C[0] + dx * f, C[1] + dy * f]; top.push([q[0] + m[0] * w, q[1] + m[1] * w]); bot.push([q[0] - m[0] * w, q[1] - m[1] * w]); }
-  const out = [...top, [E[0] + v[0] * w1 * 0.8, E[1] + v[1] * w1 * 0.8], ...bot.reverse()], d = spline(out, true), id = uid("so"), sR = C_(PAL.sockR), sW = C_(PAL.sockW);
+  const sag = (o.sag ?? 0) * k + 5 * k * sm(clr), w0 = (4.6 + 0.6 * roll * (1 - clr)) * k * (1 - 0.25 * clr), w1 = (4.2 - 1.6 * clamp(st / (8 * k))) * k * (1 - 0.2 * clr), N = 12, top = [], bot = [], mid = [];
+  for (let i = 0; i <= N; i++) { const f = i / N, w = lerp(w0, w1, f) * (i === N ? 0.55 : 1), bo = sag * Math.sin(Math.PI * f), q = [C[0] + dx * f + m[0] * bo, C[1] + dy * f + m[1] * bo]; mid.push(q); top.push([q[0] + m[0] * w, q[1] + m[1] * w]); bot.push([q[0] - m[0] * w, q[1] - m[1] * w]); }
+  const out = [...top, [E[0] + v[0] * w1 * 0.8, E[1] + v[1] * w1 * 0.8], ...bot.slice().reverse()], d = spline(out, true), id = uid("so"), sR = C_(PAL.sockR), sW = C_(PAL.sockW);
   let s2 = flat(d, sW, `stroke="${INK}" stroke-width="${n(Math.max(1, k * 0.16))}" stroke-linejoin="round"`) + `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`;
   const nb = Math.max(4, Math.round(LL / (2.0 * k)));
-  for (let i = 1; i < nb; i++) { const f = i / nb, q = [C[0] + dx * f, C[1] + dy * f], hw = 8 * k; s2 += poly([[q[0] + m[0] * hw, q[1] + m[1] * hw], [q[0] - m[0] * hw, q[1] - m[1] * hw], [q[0] - m[0] * hw + v[0] * 0.5 * LL / nb, q[1] - m[1] * hw + v[1] * 0.5 * LL / nb], [q[0] + m[0] * hw + v[0] * 0.5 * LL / nb, q[1] + m[1] * hw + v[1] * 0.5 * LL / nb]], sR); }
-  s2 += `<path d="${d}" fill="#1a1020" opacity="0.18" transform="translate(${n(m[0] * 2 * k)},${n(m[1] * 2 * k)})"/>` + "</g>";
-  s2 += ln(`M${pa(top[0])} L${pa(bot[bot.length - 1] ?? top[0])}`, INK, Math.max(1, k * 0.2));   // the ribbed cuff edge
+  for (let i = 1; i < nb; i++) { const f = i / nb, j = Math.min(N - 1, Math.floor(f * N)), q = mid[j], q2 = mid[j + 1], tx = q2[0] - q[0], ty = q2[1] - q[1], tl = Math.hypot(tx, ty) || 1, mm = [-ty / tl, tx / tl], hw = 8 * k, bw = 0.5 * LL / nb;
+    const c0 = [lerp(q[0], q2[0], f * N - j), lerp(q[1], q2[1], f * N - j)];
+    s2 += poly([[c0[0] + mm[0] * hw, c0[1] + mm[1] * hw], [c0[0] - mm[0] * hw, c0[1] - mm[1] * hw], [c0[0] - mm[0] * hw + tx / tl * bw, c0[1] - mm[1] * hw + ty / tl * bw], [c0[0] + mm[0] * hw + tx / tl * bw, c0[1] + mm[1] * hw + ty / tl * bw]], sR); }
+  s2 += `<path d="${d}" fill="#1a1020" opacity="0.18" transform="translate(${n(m[0] * 2 * k)},${n(m[1] * 2 * k)})"/>`;
+  if (st > 2 * k && clr < 1) for (let j = 0; j < 3; j++) { const f = 0.62 + j * 0.1, q = mid[Math.round(f * N)]; s2 += ln(`M${n(q[0] + m[0] * w1 * 0.9)},${n(q[1] + m[1] * w1 * 0.9)} L${n(q[0] + v[0] * 2.5 * k)},${n(q[1] + v[1] * 2.5 * k)} L${n(q[0] - m[0] * w1 * 0.9)},${n(q[1] - m[1] * w1 * 0.9)}`, "#2a1020", Math.max(0.8, k * 0.16), `opacity="${opa(0.35 * (1 - clr))}" fill="none"`); }   // the knit stretched at the toes
+  s2 += "</g>";
+  if (roll > 0.05 && clr < 0.95) { const rw = w0 * 1.08, rt = 1.5 * k, c0 = C;   // the rolled cuff: a fat ring at the open end
+    s2 += `<path d="M${n(c0[0] + m[0] * rw)},${n(c0[1] + m[1] * rw)} Q${n(c0[0] - v[0] * rt * 1.4)},${n(c0[1] - v[1] * rt * 1.4)} ${n(c0[0] - m[0] * rw)},${n(c0[1] - m[1] * rw)} L${n(c0[0] - m[0] * rw + v[0] * rt)},${n(c0[1] - m[1] * rw + v[1] * rt)} Q${n(c0[0] + v[0] * rt * 0.2)},${n(c0[1] + v[1] * rt * 0.2)} ${n(c0[0] + m[0] * rw + v[0] * rt)},${n(c0[1] + m[1] * rw + v[1] * rt)} Z" fill="${sW}" stroke="${INK}" stroke-width="${n(Math.max(1, k * 0.18))}"/>`;
+    s2 += ln(`M${n(c0[0] + m[0] * rw * 0.9 + v[0] * rt * 0.5)},${n(c0[1] + m[1] * rw * 0.9 + v[1] * rt * 0.5)} Q${n(c0[0] - v[0] * rt * 0.4)},${n(c0[1] - v[1] * rt * 0.4)} ${n(c0[0] - m[0] * rw * 0.9 + v[0] * rt * 0.5)},${n(c0[1] - m[1] * rw * 0.9 + v[1] * rt * 0.5)}`, sR, Math.max(1, k * 0.5)); }
+  else s2 += ln(`M${pa(top[0])} L${pa(bot[0])}`, INK, Math.max(1, k * 0.2));   // the ribbed cuff edge
+  return o.ret ? { svg: s2, E, v } : s2;
+}
+// ---- Sol r1 (draft 4): the hand's CLOSED grips, drawn in 2D around a 2D limb so digits can pass behind and in front of it.
+// furDigit(pts, w, k, o): one thick furred finger along screen points pts (base .. tip), w cm wide, a dark curved nail at the tip.
+const HCa = () => Object.fromEntries(Object.entries(HC).map(([kk, v]) => [kk, mul(v, mix(M.amb, "#ffffff", 0.5))]));
+export function furDigit(pts, w, k, o = {}) {
+  const c = HCa(), N = pts.length, half = (i) => w * k * (i === N - 1 ? 0.42 : lerp(0.55, 0.47, i / (N - 1)));
+  const L = [], R2 = [];
+  for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, h = half(i); L.push([pts[i][0] + nx * h, pts[i][1] + ny * h]); R2.push([pts[i][0] - nx * h, pts[i][1] - ny * h]); }
+  const e = pts[N - 1], q = pts[N - 2], ux = (e[0] - q[0]), uy = (e[1] - q[1]), ul = Math.hypot(ux, uy) || 1, tip = [e[0] + ux / ul * w * k * 0.42, e[1] + uy / ul * w * k * 0.42];
+  let s2 = shp(spline([...L, tip, ...R2.reverse()], true), o.col ?? c.fur, Math.max(1, k * 0.18));
+  s2 += ln("M" + pts.slice(0, -1).map(pa).join(" L"), c.furM, w * k * 0.35, `opacity="0.45"`);   // the lit back of the digit
+  for (let i = 0; i < N - 1; i++) { const p0 = pts[i], h = hash(i * 7 + (o.seed ?? 0)); s2 += ln(`M${n(p0[0] + (h - 0.5) * w * k * 0.6)},${n(p0[1] + (hash(i * 7 + 3 + (o.seed ?? 0)) - 0.5) * w * k * 0.6)} l${n((o.fx ?? 0.6) * k)},${n((o.fy ?? -1.1) * k)}`, c.furL, Math.max(0.8, k * 0.16), `opacity="0.6"`); }   // bristles
+  if (o.rim) s2 += ln("M" + L.map(pa).join(" L"), mix(o.rimCol ?? LIGHT.MOON, c.furM, 0.4), Math.max(1, k * 0.25), `opacity="${opa(0.6 * o.rim)}"`);
+  // the nail: a dark curved hook past the tip, curling toward o.curlTo (screen dir) or onward
+  const cv = o.curl ?? [ux / ul, uy / ul], nb = [e[0] + ux / ul * w * k * 0.15, e[1] + uy / ul * w * k * 0.15], nt = [tip[0] + cv[0] * w * k * 0.55, tip[1] + cv[1] * w * k * 0.55];
+  s2 += `<path d="M${pa([nb[0] - uy / ul * w * k * 0.28, nb[1] + ux / ul * w * k * 0.28])} Q${pa(tip)} ${pa(nt)} Q${pa([tip[0] - cv[0] * w * k * 0.05, tip[1] - cv[1] * w * k * 0.05])} ${pa([nb[0] + uy / ul * w * k * 0.28, nb[1] - ux / ul * w * k * 0.28])} Z" fill="${c.nail}" stroke="${INK}" stroke-width="${n(Math.max(0.8, k * 0.1))}"/>`;
   return s2;
+}
+// a furred palm blob + the bandaged cut wrist trailing to dir (screen unit vector); centre c, rx/ry cm, rot deg
+export function furPalm(cx, cy, rx, ry, rot, dir, k, o = {}) {
+  const c = HCa(); let s2 = "";
+  const wl = (o.wrist ?? 9) * k, wb = [cx + dir[0] * rx * 0.7 * k, cy + dir[1] * ry * 0.7 * k], we = [wb[0] + dir[0] * wl, wb[1] + dir[1] * wl], nx = -dir[1], ny = dir[0], ww = (o.ww ?? 3.4) * k;
+  if (o.wristOn !== false) { s2 += shp(`M${n(wb[0] + nx * ww)},${n(wb[1] + ny * ww)} L${n(we[0] + nx * ww * 0.9)},${n(we[1] + ny * ww * 0.9)} Q${n(we[0] + dir[0] * ww * 0.5)},${n(we[1] + dir[1] * ww * 0.5)} ${n(we[0] - nx * ww * 0.9)},${n(we[1] - ny * ww * 0.9)} L${n(wb[0] - nx * ww)},${n(wb[1] - ny * ww)} Z`, c.linen, Math.max(1, k * 0.18));
+    for (let i = 1; i < 5; i++) { const f = i / 5, q = [lerp(wb[0], we[0], f), lerp(wb[1], we[1], f)]; s2 += ln(`M${n(q[0] + nx * ww)},${n(q[1] + ny * ww)} L${n(q[0] - nx * ww + dir[0] * 1.2 * k)},${n(q[1] - ny * ww + dir[1] * 1.2 * k)}`, c.linenD, Math.max(0.8, k * 0.18), `opacity="0.8"`); }
+    s2 += ln(`M${n(we[0])},${n(we[1])} q${n(dir[0] * 3 * k + nx * 2 * k)},${n(dir[1] * 3 * k + ny * 2 * k)} ${n(dir[0] * 5 * k - nx * 1 * k)},${n(dir[1] * 5 * k - ny * 1 * k)}`, c.linenS, Math.max(1, k * 0.9)); }   // the loose end
+  s2 += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx * k)}" ry="${n(ry * k)}" transform="rotate(${n(rot)} ${n(cx)} ${n(cy)})" fill="${c.fur}" stroke="${INK}" stroke-width="${n(Math.max(1, k * 0.2))}"/>`;
+  for (let i = 0; i < 26; i++) { const a = hash(i + 50) * Math.PI * 2, r = Math.sqrt(hash(i + 90)), px = cx + Math.cos(a) * r * rx * k * 0.9, py = cy + Math.sin(a) * r * ry * k * 0.9; s2 += ln(`M${n(px)},${n(py)} l${n((hash(i + 7) - 0.3) * 1.6 * k)},${n(-(0.6 + hash(i + 8)) * 1.4 * k)}`, i % 3 ? c.furM : c.furL, Math.max(0.8, k * 0.2), `opacity="0.7"`); }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + hash(i) * 0.2, px = cx + Math.cos(a) * rx * k, py = cy + Math.sin(a) * ry * k; s2 += ln(`M${n(px)},${n(py)} l${n(Math.cos(a) * 1.3 * k)},${n(Math.sin(a) * 1.3 * k)}`, c.fur, Math.max(1, k * 0.3)); }   // ragged fur silhouette
+  if (o.rim) s2 += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx * k)}" ry="${n(ry * k)}" transform="rotate(${n(rot)} ${n(cx)} ${n(cy)})" fill="none" stroke="${mix(o.rimCol ?? LIGHT.MOON, c.furM, 0.4)}" stroke-width="${n(Math.max(1, k * 0.35))}" stroke-dasharray="${n(rx * k * 1.2)} ${n(rx * k * 5)}" opacity="${opa(0.7 * o.rim)}"/>`;
+  return s2;
+}
+// gripAnkle(lf, o): the hand CLOSED round the ankle of a legFoot (lf from legFoot): palm and wrist behind the calf, four fingers
+// round the far side with their hooked tips over the shin's front edge, the thumb across the near face, the knit creased at both
+// edges of the grip. o.g 0..1 (0 = open, below; 1 = locked), o.pull (cm the knit is dragged down by the grip). -> { back, front }
+export function gripAnkle(lf, o = {}) {
+  const ease = (x) => x * x * (3 - 2 * x), tf = lf.tf, L = lf.L, k = lf.k, g = clamp(o.g ?? 1), gc = ease(clamp((g - 0.35) / 0.65)), dv = lerp(12, 0, ease(clamp(g / 0.5))), P = (u, v) => tf([u, v + dv]);
+  const dir = (() => { const a = P(6, L - 4), b = P(13, L + 6), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; })();
+  let back = "", front = "";
+  const pc = P(5.4, L - 4.6), ang = Math.atan2(dir[1], dir[0]) * 180 / Math.PI;
+  back += `<ellipse cx="${n(pc[0])}" cy="${n(pc[1] + 2 * k)}" rx="${n(7 * k)}" ry="${n(3 * k)}" fill="#06040e" opacity="0.4" filter="url(#mBlur3)"/>`;
+  back += furPalm(pc[0], pc[1], 5.6, 4.4, ang + 90, dir, k, { wrist: 10, rim: o.rim ?? 0.6 });
+  // the far-side finger roots, seen past the calf's back edge
+  [L - 8.6, L - 6.4, L - 4.2, L - 2.0].forEach((v, i) => { back += furDigit([P(5.5, v + 1.5), P(3.8, v), P(1.6 - 0.6 * gc, v - 0.2)], 2.1, k, { seed: i }); });
+  // the hooked tips over the shin's front edge (in front), closing in from the far side
+  [L - 8.6, L - 6.4, L - 4.2, L - 2.0].forEach((v, i) => { const reach = lerp(-0.5, 1.4 + 0.25 * (i % 2), gc); if (gc < 0.05) return;
+    front += `<ellipse cx="${n(P(-2.4 - reach * 0.5, v)[0])}" cy="${n(P(-2.4 - reach * 0.5, v)[1] + 0.8 * k)}" rx="${n(1.5 * k)}" ry="${n(0.8 * k)}" fill="#0a0612" opacity="0.45" filter="url(#mBlur1)"/>`;
+    front += furDigit([P(-1.2, v - 0.3), P(-2.3 - reach * 0.6, v - 0.1), P(-2.4 - reach, v + 0.5)], 1.9, k, { seed: i + 10, curl: (() => { const a = P(0, v), b = P(-1, v + 1.2); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l * 0.3 + (a[0] - b[0]) / l * 0.0, (b[1] - a[1]) / l]; })() }); });
+  // the thumb across the near face, from the palm's lower edge up and over to the front
+  if (gc > 0.02) { const t0 = P(3.4, L - 1.4), t1 = P(lerp(3.2, 0.6, gc), lerp(L - 1.6, L - 4.4, gc)), t2 = P(lerp(3.0, -1.6, gc), lerp(L - 1.8, L - 6.6, gc));
+    front += `<ellipse cx="${n(t1[0])}" cy="${n(t1[1] + 1.2 * k)}" rx="${n(2.6 * k)}" ry="${n(1.1 * k)}" fill="#0a0612" opacity="0.4" filter="url(#mBlur3)"/>`;
+    front += furDigit([t0, t1, t2], 2.6, k, { seed: 30, rim: 0.5 }); }
+  // the knit creased at the grip's edges (stripes bunch above and below the fingers)
+  if (gc > 0.1) for (const [v, sg] of [[L - 10.4, 1], [L - 0.4, -1]]) for (let j = 0; j < 3; j++) { const a = P(-2.2 + j * 0.2, v + sg * j * 0.5), m = P(0, v + sg * (0.9 + j * 0.5)), b = P(2.0 - j * 0.2, v + sg * j * 0.5); front += `<path d="M${pa(a)} Q${pa(m)} ${pa(b)}" fill="none" stroke="#2a1020" stroke-width="${n(Math.max(0.8, k * 0.22))}" opacity="${opa(0.45 * gc)}"/>`; }
+  const xs = [pc[0], P(-4, L - 9)[0], P(14, L + 8)[0]], ys = [pc[1], P(-4, L - 9)[1], P(14, L + 8)[1]];
+  return { back, front, bbox: [Math.min(...xs) - 6 * k, Math.min(...ys) - 6 * k, Math.max(...xs) + 6 * k, Math.max(...ys) + 6 * k] };
+}
+// pinch(E, v, k, o): thumb + index locked on one spot of the knit at E (screen), the pull direction v (unit, screen); the palm and
+// bandaged wrist beyond the pinch along v, the other three fingers curled into a fist. -> { back, front, bbox }
+export function pinch(E, v, k, o = {}) {
+  const m = [-v[1], v[0]], sd = o.side ?? 1, Q = (a, b) => [E[0] + v[0] * a * k + m[0] * b * k * sd, E[1] + v[1] * a * k + m[1] * b * k * sd];
+  let back = "", front = "";
+  const pc = Q(7.5, 1.5), ang = Math.atan2(v[1], v[0]) * 180 / Math.PI;
+  back += furDigit([Q(5.5, -2.5), Q(2.5, -2.8), Q(-0.4, -1.0)], 2.4, k, { seed: 41 });   // the thumb, under the knit
+  back += furPalm(pc[0], pc[1], 5.2, 4.6, ang, v, k, { wrist: 9, rim: o.rim ?? 0.5 });
+  for (let i = 0; i < 3; i++) back += furDigit([Q(8.5 - i * 0.5, 3.5 + i * 1.6), Q(5.8 - i * 0.4, 5.2 + i * 1.5), Q(5.0, 3.8 + i * 1.2)], 2.0, k, { seed: 50 + i });   // curled into the fist
+  front += `<ellipse cx="${n(E[0])}" cy="${n(E[1] + 0.8 * k)}" rx="${n(2.2 * k)}" ry="${n(1.0 * k)}" fill="#0a0612" opacity="0.4" filter="url(#mBlur1)"/>`;
+  front += furDigit([Q(6.5, 1.8), Q(3.0, 1.6), Q(0.2, 0.6)], 2.2, k, { seed: 61, rim: 0.6, curl: [-m[0] * sd, -m[1] * sd] });   // the index, over the knit, its nail pressed into it
+  front += `<path d="M${pa(Q(-1.5, -1.6))} Q${pa(Q(0.6, 0.2))} ${pa(Q(-1.4, 2.2))}" fill="none" stroke="#2a1020" stroke-width="${n(Math.max(0.8, k * 0.22))}" opacity="0.55"/>`;   // the knit puckers at the pinch
+  const xs = [E[0], pc[0] + v[0] * 18 * k], ys = [E[1], pc[1] + v[1] * 18 * k];
+  return { back, front, bbox: [Math.min(...xs) - 8 * k, Math.min(...ys) - 8 * k, Math.max(...xs) + 8 * k, Math.max(...ys) + 8 * k] };
 }
 // bareFeet(x, y, k, o) -> svg: two bare feet side by side seen from the foot of the bed (soles to us, toes up): x, y = between the
 // heels, k px per cm. o.curl 0..1 the toes curl (they tuck down), o.spread cm between the feet, o.light 0..1 the moon on them.
@@ -1304,8 +1390,8 @@ export function bareFeet(x, y, k, o = {}) {
     const fx = x + sd * sp / 2, tilt = sd * 7 * D2R, inn = -sd;   // inn: screen direction of the big-toe side
     const R2 = (u, v) => [fx + (u * Math.cos(tilt) - v * Math.sin(tilt)) * k, y + (u * Math.sin(tilt) + v * Math.cos(tilt)) * k];
     // behind the heel: the pyjama cuff going away up the bed, then the ankle with its two bones
-    s2 += shp(spline([R2(-4.6, -9), R2(-5.0, -14.5), R2(0, -16.2), R2(5.0, -14.5), R2(4.6, -9), R2(0, -8)], true), pj, lw);
-    s2 += ln(`M${pa(R2(-4.4, -12.5))} Q${pa(R2(0, -11.4))} ${pa(R2(4.4, -12.5))}`, pjS, lw * 1.2);
+    if (!o.noAnkle) s2 += shp(spline([R2(-4.6, -9), R2(-5.0, -14.5), R2(0, -16.2), R2(5.0, -14.5), R2(4.6, -9), R2(0, -8)], true), pj, lw);
+    if (!o.noAnkle) s2 += ln(`M${pa(R2(-4.4, -12.5))} Q${pa(R2(0, -11.4))} ${pa(R2(4.4, -12.5))}`, pjS, lw * 1.2);
     s2 += shp(spline([R2(-3.6, -2), R2(-4.3, -7.5), R2(-3.2, -11.8), R2(0, -12.6), R2(3.2, -11.8), R2(4.3, -7.5), R2(3.6, -2)], true), skS, lw);
     for (const e of [-1, 1]) s2 += ell(...R2(e * 3.3, -9.5 + (e === inn ? -0.8 : 0)), 1.0 * k, 1.4 * k, mix(skS, sk, 0.5), `stroke="${INK}" stroke-width="${n(lw * 0.6)}"`);   // the ankle bones
     s2 += ell(fx, y + 1.0 * k, 5.4 * k, 1.7 * k, "#06040e", `opacity="0.55" filter="url(#mBlur3)"`);   // the heel on the sheet
