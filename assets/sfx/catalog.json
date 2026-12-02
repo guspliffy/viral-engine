@@ -6208,6 +6208,280 @@
     "match"
    ]
   },
+  "ai/ax-chisel": {
+   "family": "unsorted",
+   "says": "chisel punches through a wooden door panel (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-chisel/ax-chisel-01.wav",
+    "ai/ax-chisel/ax-chisel-02.wav",
+    "ai/ax-chisel/ax-chisel-03.wav",
+    "ai/ax-chisel/ax-chisel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chisel",
+    "wood"
+   ]
+  },
+  "ai/ax-panel": {
+   "family": "unsorted",
+   "says": "a wooden panel falls on a floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-panel/ax-panel-01.wav",
+    "ai/ax-panel/ax-panel-02.wav",
+    "ai/ax-panel/ax-panel-03.wav",
+    "ai/ax-panel/ax-panel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "fall"
+   ]
+  },
+  "ai/ax-bolt": {
+   "family": "unsorted",
+   "says": "an iron slide bolt slides open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-bolt/ax-bolt-01.wav",
+    "ai/ax-bolt/ax-bolt-02.wav",
+    "ai/ax-bolt/ax-bolt-03.wav",
+    "ai/ax-bolt/ax-bolt-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bolt",
+    "door"
+   ]
+  },
+  "ai/ax-hook": {
+   "family": "unsorted",
+   "says": "an iron hook creaks as it swings (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-hook/ax-hook-01.wav",
+    "ai/ax-hook/ax-hook-02.wav",
+    "ai/ax-hook/ax-hook-03.wav",
+    "ai/ax-hook/ax-hook-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "creak"
+   ]
+  },
+  "ai/ax-creak": {
+   "family": "unsorted",
+   "says": "a floorboard creak (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-creak/ax-creak-01.wav",
+    "ai/ax-creak/ax-creak-02.wav",
+    "ai/ax-creak/ax-creak-03.wav",
+    "ai/ax-creak/ax-creak-04.wav",
+    "ai/ax-creak/ax-creak-05.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "floor",
+    "creak"
+   ]
+  },
+  "ai/ax-clock": {
+   "family": "unsorted",
+   "says": "a pendulum clock tick (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-clock/ax-clock-01.wav",
+    "ai/ax-clock/ax-clock-02.wav",
+    "ai/ax-clock/ax-clock-03.wav",
+    "ai/ax-clock/ax-clock-04.wav",
+    "ai/ax-clock/ax-clock-05.wav",
+    "ai/ax-clock/ax-clock-06.wav",
+    "ai/ax-clock/ax-clock-07.wav",
+    "ai/ax-clock/ax-clock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ]
+  },
+  "ai/ax-envelope": {
+   "family": "unsorted",
+   "says": "a letter knife slits an envelope (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-envelope/ax-envelope-01.wav",
+    "ai/ax-envelope/ax-envelope-02.wav",
+    "ai/ax-envelope/ax-envelope-03.wav",
+    "ai/ax-envelope/ax-envelope-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ]
+  },
+  "ai/ax-bell": {
+   "family": "unsorted",
+   "says": "one deep church bell (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-bell/ax-bell-01.wav",
+    "ai/ax-bell/ax-bell-02.wav",
+    "ai/ax-bell/ax-bell-03.wav",
+    "ai/ax-bell/ax-bell-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bell"
+   ]
+  },
+  "ai/ax-crackle": {
+   "family": "unsorted",
+   "says": "gramophone needle crackle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-crackle/ax-crackle-01.wav",
+    "ai/ax-crackle/ax-crackle-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "vinyl",
+    "crackle"
+   ]
+  },
+  "ai/ax-night": {
+   "family": "unsorted",
+   "says": "humid southern night insects (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-night/ax-night-01.wav",
+    "ai/ax-night/ax-night-02.wav",
+    "ai/ax-night/ax-night-03.wav",
+    "ai/ax-night/ax-night-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "insects"
+   ]
+  },
+  "ai/ax-door": {
+   "family": "unsorted",
+   "says": "a door creaks open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ax-door/ax-door-01.wav",
+    "ai/ax-door/ax-door-02.wav",
+    "ai/ax-door/ax-door-03.wav",
+    "ai/ax-door/ax-door-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ]
+  },
+  "ai/mp-tile-tap": {
+   "family": "unsorted",
+   "says": "a single fingernail tap on a ceramic floor tile (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-tile-tap/mp-tile-tap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "tile",
+    "nail"
+   ]
+  },
+  "ai/mp-purr": {
+   "family": "unsorted",
+   "says": "a cat purring softly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-purr/mp-purr-01.wav",
+    "ai/mp-purr/mp-purr-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "purr"
+   ]
+  },
+  "ai/mp-scratch": {
+   "family": "unsorted",
+   "says": "a cat scratching a wooden door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-scratch/mp-scratch-01.wav",
+    "ai/mp-scratch/mp-scratch-02.wav",
+    "ai/mp-scratch/mp-scratch-03.wav",
+    "ai/mp-scratch/mp-scratch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "scratch",
+    "door"
+   ]
+  },
+  "ai/mp-meow": {
+   "family": "unsorted",
+   "says": "a single cat meow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-meow/mp-meow-01.wav",
+    "ai/mp-meow/mp-meow-02.wav",
+    "ai/mp-meow/mp-meow-03.wav",
+    "ai/mp-meow/mp-meow-04.wav",
+    "ai/mp-meow/mp-meow-05.wav",
+    "ai/mp-meow/mp-meow-06.wav",
+    "ai/mp-meow/mp-meow-07.wav",
+    "ai/mp-meow/mp-meow-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "meow"
+   ]
+  },
+  "ai/mp-rustle": {
+   "family": "unsorted",
+   "says": "a blanket rustling as it is pulled (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-rustle/mp-rustle-01.wav",
+    "ai/mp-rustle/mp-rustle-02.wav",
+    "ai/mp-rustle/mp-rustle-03.wav",
+    "ai/mp-rustle/mp-rustle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "blanket",
+    "cloth",
+    "rustle"
+   ]
+  },
+  "ai/mp-fringe": {
+   "family": "unsorted",
+   "says": "a hanging cloth fringe swishing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-fringe/mp-fringe-01.wav",
+    "ai/mp-fringe/mp-fringe-02.wav",
+    "ai/mp-fringe/mp-fringe-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ]
+  },
   "ai/vl-smoke": {
    "family": "unsorted",
    "says": "a man inhales on a pipe, tobacco crackles (soundgen label, not yet measured)",
@@ -6695,183 +6969,6 @@
    ],
    "gain": 0.45,
    "anchor": "hit"
-  },
-  "ai/ax-chisel": {
-   "family": "unsorted",
-   "says": "chisel punches through a wooden door panel (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-chisel/ax-chisel-01.wav",
-    "ai/ax-chisel/ax-chisel-02.wav",
-    "ai/ax-chisel/ax-chisel-03.wav",
-    "ai/ax-chisel/ax-chisel-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "chisel",
-    "wood"
-   ]
-  },
-  "ai/ax-panel": {
-   "family": "unsorted",
-   "says": "a wooden panel falls on a floor (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-panel/ax-panel-01.wav",
-    "ai/ax-panel/ax-panel-02.wav",
-    "ai/ax-panel/ax-panel-03.wav",
-    "ai/ax-panel/ax-panel-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "wood",
-    "fall"
-   ]
-  },
-  "ai/ax-bolt": {
-   "family": "unsorted",
-   "says": "an iron slide bolt slides open (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-bolt/ax-bolt-01.wav",
-    "ai/ax-bolt/ax-bolt-02.wav",
-    "ai/ax-bolt/ax-bolt-03.wav",
-    "ai/ax-bolt/ax-bolt-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "bolt",
-    "door"
-   ]
-  },
-  "ai/ax-hook": {
-   "family": "unsorted",
-   "says": "an iron hook creaks as it swings (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-hook/ax-hook-01.wav",
-    "ai/ax-hook/ax-hook-02.wav",
-    "ai/ax-hook/ax-hook-03.wav",
-    "ai/ax-hook/ax-hook-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "metal",
-    "creak"
-   ]
-  },
-  "ai/ax-creak": {
-   "family": "unsorted",
-   "says": "a floorboard creak (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-creak/ax-creak-01.wav",
-    "ai/ax-creak/ax-creak-02.wav",
-    "ai/ax-creak/ax-creak-03.wav",
-    "ai/ax-creak/ax-creak-04.wav",
-    "ai/ax-creak/ax-creak-05.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "floor",
-    "creak"
-   ]
-  },
-  "ai/ax-clock": {
-   "family": "unsorted",
-   "says": "a pendulum clock tick (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-clock/ax-clock-01.wav",
-    "ai/ax-clock/ax-clock-02.wav",
-    "ai/ax-clock/ax-clock-03.wav",
-    "ai/ax-clock/ax-clock-04.wav",
-    "ai/ax-clock/ax-clock-05.wav",
-    "ai/ax-clock/ax-clock-06.wav",
-    "ai/ax-clock/ax-clock-07.wav",
-    "ai/ax-clock/ax-clock-08.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "clock",
-    "tick"
-   ]
-  },
-  "ai/ax-envelope": {
-   "family": "unsorted",
-   "says": "a letter knife slits an envelope (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-envelope/ax-envelope-01.wav",
-    "ai/ax-envelope/ax-envelope-02.wav",
-    "ai/ax-envelope/ax-envelope-03.wav",
-    "ai/ax-envelope/ax-envelope-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "paper"
-   ]
-  },
-  "ai/ax-bell": {
-   "family": "unsorted",
-   "says": "one deep church bell (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-bell/ax-bell-01.wav",
-    "ai/ax-bell/ax-bell-02.wav",
-    "ai/ax-bell/ax-bell-03.wav",
-    "ai/ax-bell/ax-bell-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "bell"
-   ]
-  },
-  "ai/ax-crackle": {
-   "family": "unsorted",
-   "says": "gramophone needle crackle (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-crackle/ax-crackle-01.wav",
-    "ai/ax-crackle/ax-crackle-02.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "vinyl",
-    "crackle"
-   ]
-  },
-  "ai/ax-night": {
-   "family": "unsorted",
-   "says": "humid southern night insects (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-night/ax-night-01.wav",
-    "ai/ax-night/ax-night-02.wav",
-    "ai/ax-night/ax-night-03.wav",
-    "ai/ax-night/ax-night-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "night",
-    "insects"
-   ]
-  },
-  "ai/ax-door": {
-   "family": "unsorted",
-   "says": "a door creaks open (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/ax-door/ax-door-01.wav",
-    "ai/ax-door/ax-door-02.wav",
-    "ai/ax-door/ax-door-03.wav",
-    "ai/ax-door/ax-door-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "door",
-    "creak"
-   ]
   }
  }
 }

@@ -17312,6 +17312,438 @@
    ]
   },
   {
+   "id": "mp-tile-tap",
+   "kind": "sfx",
+   "files": [
+    "mp-tile-tap/mp-tile-tap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "tile",
+    "nail"
+   ],
+   "durationSec": 0.589,
+   "prompt": [
+    "one hard fingernail tap on a glazed ceramic floor tile in a quiet bedroom at night, a tiny dry click, silence around it, close, realistic, no music, no voice",
+    "a single fingertip with a long nail tapping a smooth tile floor, sharp small tick, silence between taps, close microphone, realistic, no music"
+   ],
+   "seed": [
+    9101
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-tile-tap/mp-tile-tap-01.wav",
+     "take": "p1-s9101",
+     "prompt": "a single fingertip with a long nail tapping a smooth tile floor, sharp small tick, silence between taps, close microphone, realistic, no music",
+     "seed": 9101,
+     "startSec": 6.565,
+     "durationSec": 0.589,
+     "clap": 0.028,
+     "snrDb": 50.3,
+     "loudnessLUFS": -28.0
+    }
+   ]
+  },
+  {
+   "id": "mp-purr",
+   "kind": "sfx",
+   "files": [
+    "mp-purr/mp-purr-01.wav",
+    "mp-purr/mp-purr-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "purr"
+   ],
+   "durationSec": 4.662,
+   "prompt": [
+    "a cat purring softly and steadily, close, under a blanket, warm low rumble, quiet room, realistic, no music, no voice",
+    "a house cat purring contentedly, a soft steady purr, intimate close microphone, realistic, no music"
+   ],
+   "seed": [
+    9111,
+    9113
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-purr/mp-purr-01.wav",
+     "take": "p1-s9111",
+     "prompt": "a house cat purring contentedly, a soft steady purr, intimate close microphone, realistic, no music",
+     "seed": 9111,
+     "startSec": 0.38,
+     "durationSec": 6.0,
+     "clap": -0.046,
+     "snrDb": 29.1,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "mp-purr/mp-purr-02.wav",
+     "take": "p0-s9113",
+     "prompt": "a cat purring softly and steadily, close, under a blanket, warm low rumble, quiet room, realistic, no music, no voice",
+     "seed": 9113,
+     "startSec": 2.746,
+     "durationSec": 3.323,
+     "clap": -0.133,
+     "snrDb": 28.4,
+     "loudnessLUFS": -17.6
+    }
+   ]
+  },
+  {
+   "id": "mp-scratch",
+   "kind": "sfx",
+   "files": [
+    "mp-scratch/mp-scratch-01.wav",
+    "mp-scratch/mp-scratch-02.wav",
+    "mp-scratch/mp-scratch-03.wav",
+    "mp-scratch/mp-scratch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "scratch",
+    "door"
+   ],
+   "durationSec": 2.368,
+   "prompt": [
+    "a cat scratching its claws down a wooden door from the other side, several quick raking scratches, a quiet house at night, realistic, no music, no voice",
+    "cat claws scraping on an old wooden door, raking strokes, muffled hallway, realistic, no music"
+   ],
+   "seed": [
+    9123,
+    9123,
+    9123,
+    9121
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-scratch/mp-scratch-01.wav",
+     "take": "p1-s9123",
+     "prompt": "cat claws scraping on an old wooden door, raking strokes, muffled hallway, realistic, no music",
+     "seed": 9123,
+     "startSec": 0.65,
+     "durationSec": 2.389,
+     "clap": 0.13,
+     "snrDb": 51.1,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "mp-scratch/mp-scratch-02.wav",
+     "take": "p1-s9123",
+     "prompt": "cat claws scraping on an old wooden door, raking strokes, muffled hallway, realistic, no music",
+     "seed": 9123,
+     "startSec": 3.925,
+     "durationSec": 1.551,
+     "clap": 0.053,
+     "snrDb": 52.8,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "mp-scratch/mp-scratch-03.wav",
+     "take": "p0-s9123",
+     "prompt": "a cat scratching its claws down a wooden door from the other side, several quick raking scratches, a quiet house at night, realistic, no music, no voice",
+     "seed": 9123,
+     "startSec": 4.056,
+     "durationSec": 2.347,
+     "clap": -0.041,
+     "snrDb": 67.2,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "mp-scratch/mp-scratch-04.wav",
+     "take": "p0-s9121",
+     "prompt": "a cat scratching its claws down a wooden door from the other side, several quick raking scratches, a quiet house at night, realistic, no music, no voice",
+     "seed": 9121,
+     "startSec": 3.327,
+     "durationSec": 3.157,
+     "clap": -0.051,
+     "snrDb": 56.1,
+     "loudnessLUFS": -24.3
+    }
+   ]
+  },
+  {
+   "id": "mp-meow",
+   "kind": "sfx",
+   "files": [
+    "mp-meow/mp-meow-01.wav",
+    "mp-meow/mp-meow-02.wav",
+    "mp-meow/mp-meow-03.wav",
+    "mp-meow/mp-meow-04.wav",
+    "mp-meow/mp-meow-05.wav",
+    "mp-meow/mp-meow-06.wav",
+    "mp-meow/mp-meow-07.wav",
+    "mp-meow/mp-meow-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "meow"
+   ],
+   "durationSec": 0.948,
+   "prompt": [
+    "a single plaintive house cat meow behind a closed door in a hallway at night, realistic, no music, no voice",
+    "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music"
+   ],
+   "seed": [
+    9133,
+    9132,
+    9133,
+    9131,
+    9131,
+    9131,
+    9132,
+    9132
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-meow/mp-meow-01.wav",
+     "take": "p1-s9133",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9133,
+     "startSec": 2.374,
+     "durationSec": 0.764,
+     "clap": 0.191,
+     "snrDb": 51.2,
+     "loudnessLUFS": -8.9
+    },
+    {
+     "file": "mp-meow/mp-meow-02.wav",
+     "take": "p1-s9132",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9132,
+     "startSec": 3.489,
+     "durationSec": 0.85,
+     "clap": 0.184,
+     "snrDb": 48.3,
+     "loudnessLUFS": -12.3
+    },
+    {
+     "file": "mp-meow/mp-meow-03.wav",
+     "take": "p1-s9133",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9133,
+     "startSec": 3.62,
+     "durationSec": 1.047,
+     "clap": 0.178,
+     "snrDb": 50.4,
+     "loudnessLUFS": -8.5
+    },
+    {
+     "file": "mp-meow/mp-meow-04.wav",
+     "take": "p1-s9131",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9131,
+     "startSec": 0.138,
+     "durationSec": 1.124,
+     "clap": 0.168,
+     "snrDb": 47.7,
+     "loudnessLUFS": -7.1
+    },
+    {
+     "file": "mp-meow/mp-meow-05.wav",
+     "take": "p1-s9131",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9131,
+     "startSec": 4.67,
+     "durationSec": 0.7,
+     "clap": 0.16,
+     "snrDb": 37.9,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "mp-meow/mp-meow-06.wav",
+     "take": "p1-s9131",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9131,
+     "startSec": 2.342,
+     "durationSec": 0.833,
+     "clap": 0.11,
+     "snrDb": 45.0,
+     "loudnessLUFS": -11.1
+    },
+    {
+     "file": "mp-meow/mp-meow-07.wav",
+     "take": "p1-s9132",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9132,
+     "startSec": 0.53,
+     "durationSec": 1.09,
+     "clap": 0.076,
+     "snrDb": 51.1,
+     "loudnessLUFS": -9.0
+    },
+    {
+     "file": "mp-meow/mp-meow-08.wav",
+     "take": "p1-s9132",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9132,
+     "startSec": 5.846,
+     "durationSec": 1.257,
+     "clap": 0.041,
+     "snrDb": 46.1,
+     "loudnessLUFS": -12.7
+    }
+   ]
+  },
+  {
+   "id": "mp-rustle",
+   "kind": "sfx",
+   "files": [
+    "mp-rustle/mp-rustle-01.wav",
+    "mp-rustle/mp-rustle-02.wav",
+    "mp-rustle/mp-rustle-03.wav",
+    "mp-rustle/mp-rustle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "blanket",
+    "cloth",
+    "rustle"
+   ],
+   "durationSec": 2.865,
+   "prompt": [
+    "a thick cotton blanket being pulled slowly over a bed, soft fabric rustle and swish, quiet bedroom, close, realistic, no music, no voice",
+    "bed covers rustling as a child moves under a wool blanket, soft cloth movement, realistic, no music"
+   ],
+   "seed": [
+    9141,
+    9141,
+    9143,
+    9143
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-rustle/mp-rustle-01.wav",
+     "take": "p1-s9141",
+     "prompt": "bed covers rustling as a child moves under a wool blanket, soft cloth movement, realistic, no music",
+     "seed": 9141,
+     "startSec": 4.445,
+     "durationSec": 2.73,
+     "clap": 0.068,
+     "snrDb": 65.2,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "mp-rustle/mp-rustle-02.wav",
+     "take": "p0-s9141",
+     "prompt": "a thick cotton blanket being pulled slowly over a bed, soft fabric rustle and swish, quiet bedroom, close, realistic, no music, no voice",
+     "seed": 9141,
+     "startSec": 0.329,
+     "durationSec": 3.0,
+     "clap": 0.046,
+     "snrDb": 53.2,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "mp-rustle/mp-rustle-03.wav",
+     "take": "p0-s9143",
+     "prompt": "a thick cotton blanket being pulled slowly over a bed, soft fabric rustle and swish, quiet bedroom, close, realistic, no music, no voice",
+     "seed": 9143,
+     "startSec": 3.576,
+     "durationSec": 3.0,
+     "clap": 0.041,
+     "snrDb": 47.0,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "mp-rustle/mp-rustle-04.wav",
+     "take": "p1-s9143",
+     "prompt": "bed covers rustling as a child moves under a wool blanket, soft cloth movement, realistic, no music",
+     "seed": 9143,
+     "startSec": 4.04,
+     "durationSec": 1.364,
+     "clap": 0.038,
+     "snrDb": 51.9,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "mp-fringe",
+   "kind": "sfx",
+   "files": [
+    "mp-fringe/mp-fringe-01.wav",
+    "mp-fringe/mp-fringe-02.wav",
+    "mp-fringe/mp-fringe-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ],
+   "durationSec": 1.884,
+   "prompt": [
+    "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice"
+   ],
+   "seed": [
+    9152,
+    9151,
+    9151
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-fringe/mp-fringe-01.wav",
+     "take": "p0-s9152",
+     "prompt": "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice",
+     "seed": 9152,
+     "startSec": 0.038,
+     "durationSec": 3.0,
+     "clap": 0.037,
+     "snrDb": 48.4,
+     "loudnessLUFS": -26.3
+    },
+    {
+     "file": "mp-fringe/mp-fringe-02.wav",
+     "take": "p0-s9151",
+     "prompt": "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice",
+     "seed": 9151,
+     "startSec": 2.844,
+     "durationSec": 1.884,
+     "clap": 0.002,
+     "snrDb": 46.4,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "mp-fringe/mp-fringe-03.wav",
+     "take": "p0-s9151",
+     "prompt": "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice",
+     "seed": 9151,
+     "startSec": 0.226,
+     "durationSec": 1.184,
+     "clap": -0.007,
+     "snrDb": 29.4,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
    "id": "vl-smoke",
    "kind": "sfx",
    "files": [
