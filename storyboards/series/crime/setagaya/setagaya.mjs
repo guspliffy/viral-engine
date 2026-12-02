@@ -75,9 +75,9 @@ const MOVE = {
 };
 // a NEW angle for the pieces k > 0 of a split shot: a different orbit side + a tighter lens
 const ANGLE = [{ o: 0, p: 0, z: 0 }, { o: 17, p: 0.12, z: 0.1 }, { o: -19, p: 0.2, z: 0.16 }, { o: 11, p: 0.3, z: 0.22 }];
-function cameraOf(D, u, mv, r, k = 0, flip = 1) {
+function cameraOf(D, u, mv, r, k = 0, flip = 1, alt = null) {
   const a = D.cam[0], b = D.cam[1] || a, e = ease(u), A = ANGLE[k % ANGLE.length];
-  const C0 = l3(a.C, b.C, e), T = l3(a.T, b.T, e), f0 = lerp(a.f3, b.f3, e);
+  const C0 = alt ? alt.C : l3(a.C, b.C, e), T = alt ? alt.T : l3(a.T, b.T, e), f0 = alt ? alt.f : lerp(a.f3, b.f3, e);   // alt: a different camera position for a piece (a real new angle, not a punch-in)
   const m = (k) => lerp(mv[k][0], mv[k][1], r);
   const ang = (flip * m("o") + A.o) * Math.PI / 180, sc = 1 - m("p") - A.p;
   let vx = C0[0] - T[0], vy = C0[1] - T[1], vz = C0[2] - T[2];
@@ -87,10 +87,10 @@ function cameraOf(D, u, mv, r, k = 0, flip = 1) {
 }
 const mkCamLocal = (C, T, f3) => SGL.mkCam(C, T, f3);
 // the lib's shot(id, u, t, ov) with our camera: same set / o / over, so the picture is exactly the designed one
-function drawShot(id, u, t, ov, mv, r, k, flip) {
+function drawShot(id, u, t, ov, mv, r, k, flip, alt) {
   const D = SGL.SHOTS[id]; if (!D) return `<rect width="1080" height="1920" fill="#333"/>`;
   if (D.draw) return D.draw(u, t);   // READ: three lib shots draw their own camera (S22 door, S26 inserts, S27 board): the 2D punch-in in zoomed() travels them instead
-  const K = cameraOf(D, u, mv, r, k, flip);
+  const K = cameraOf(D, u, mv, r, k, flip, alt);
   return D.set(K, t, { ...(D.o ? D.o(u, t) : {}), ...(ov || {}) }) + (D.over && !(ov && ov.noOver) ? D.over(K, u, t) : "");
 }
 
@@ -129,8 +129,8 @@ const MVS = ["push", "orbit", "crane", "drift"];
 shot("S01a", "L01", () => 0, { mv: "push", kind: "blue", flip: 1 });                   // window slides at 0.3 s, glove lands, the hat brim rises
 shot("S01b", "L01", () => 1.2, { mv: "orbit", kind: "blue", flip: -1 });                // his sneaker steps down past the cup of toothbrushes
 shot("S02", "L02", L("L02", 0.06), { mv: "drift", kind: "blue", flip: 1 });             // his shadow slides over the two doors
-shot("S03", "L03", L("L03", 0.06), { mv: "push", kind: "warm", pieces: 2 });
-shot("S04", "L04", L("L04", 0.06), { mv: "orbit", kind: "warm", pieces: 2, flip: -1 });  // cups appear one by one
+shot("S03", "L03", L("L03", 0.06), { mv: "push", kind: "warm", pieces: 2, alt: { 1: { C: [2.3, 1.05, 2.2], T: [1.45, 1.2, 3.0], f: 1100 } } });   // piece 2: from the right, low, at the spoon hand
+shot("S04", "L04", L("L04", 0.06), { mv: "orbit", kind: "warm", pieces: 2, flip: -1, alt: { 1: { C: [-0.1, 0.95, 1.5], T: [0.0, 0.8, 2.0], f: 2200 } } });  // cups appear one by one
 shot("S05", "L05", L("L05", 0.06), { mv: "slow", kind: "blue" });                       // crane up the dark stairs (lib camera)
 shot("S05b", "L05", W_("L05", /^and$/, 0.06), { mv: "side", kind: "warm", flip: -1 });  // the photo's four faces
 shot("S06", "L06", L("L06", 0.1), { mv: "drift", kind: "blue" });
@@ -167,7 +167,7 @@ shot("S29", "L29", L("L29", 0.1), { mv: "push", kind: "tube", flip: -1 });
 shot("S30", "L30", L("L30", 0.1), { mv: "drift", kind: "warm" });
 shot("S31", "L31", L("L31", 0.1), { mv: "crane", kind: "warm" });
 shot("S32", "L32", L("L32", 0.1), { mv: "push", kind: "tube" });
-shot("S33", "L33", L("L33", 0.1), { mv: "orbit", kind: "day", pieces: 2, capY: 230 });
+shot("S33", "L33", L("L33", 0.1), { mv: "orbit", kind: "day", pieces: 2, capY: 230, flip: -1 });
 shot("S34", "L34", L("L34", 0.1), { mv: "slow", kind: "tube" });
 shot("S35", "L35", L("L35", 0.1), { mv: "push", kind: "blue" });
 
@@ -195,7 +195,7 @@ function picture(s, t) {
   const D = SGL.SHOTS[id];
   // the camera travels over the piece (linear), the angle changes with k; the 3D lib shots that draw their own camera get a 2D punch-in instead
   const pieceR = s.k ? pr : r;
-  let body = drawShot(id, u, tt, ov, mv, s.restart || s.k ? pr : r, s.k, flip);
+  let body = drawShot(id, u, tt, ov, mv, s.restart || s.k ? pr : r, s.k, flip, s.alt && s.alt[s.k] ? s.alt[s.k] : null);
   if (D && D.draw) { const P = PIECE2D[s.k % PIECE2D.length], z0 = Math.max(1.03, P.z0), zz = z0 + 0.1 * pieceR * (s.mv === "slow" ? 0.6 : 1); body = zoomed(body, zz, s.k ? P.piv : [540, 1000], [flip * (-18 + 36 * pieceR), 0]); }
   return body + life(t, s.kind || "blue", s.si);
 }
