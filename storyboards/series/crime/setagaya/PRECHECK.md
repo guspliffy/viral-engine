@@ -1,8 +1,28 @@
-# PRECHECK, Setagaya family murder, rough draft 2 (2 Dec 2026)
+# PRECHECK, Setagaya family murder, FINAL (Sol r1 fixes done; 2 Dec 2026)
 
 Run: `node tools/svg2d/precheck.mjs --scene storyboards/series/crime/setagaya/setagaya.mjs --video out/sg-draft/finish.mp4 --speed 1 --lib tools/svg2d/lib/crime-setagaya.mjs`
-on the 1x old-cel-finished render (the board's TIMELINE is 1x; the posted file `setagaya-rough-draft-2.mp4`, 117.93 s, is the same picture at 1.05x). hookcheck: PASS as in draft 1 (lines.json + SHOTS.md unchanged).
-Totals draft 2: 14 findings = scalecheck 0, framecheck 0, motioncheck 14 (SNAP 7, CUT_POP 7, DEAD_HOLD 0), openingcheck 0 (PASS). Draft 1 had 17 (scalecheck 2, motioncheck 15). All 14 left are "intended" below. 0 THROW lines in the three render logs.
+on the 1x old-cel-finished render (the board's TIMELINE is 1x; the posted file `final/setagaya-final.mp4`, 117.93 s, is the same picture at 1.05x). hookcheck unchanged (lines.json + SHOTS.md untouched).
+Totals final: 16 findings = scalecheck 0, framecheck 0, motioncheck 16 (SNAP 8, CUT_POP 8, DEAD_HOLD 0), openingcheck 0 (PASS). Draft 2 had 14. 0 THROW lines in the three render logs.
+
+## Final-round findings (new vs draft 2), all intended
+- 39.97-40.10 SNAP S12.3: the caption swaps "He ran up" -> "the" and the climbing foot swings up in one frame (the step); no camera or object pop (checked on 30 fps frames).
+- 46.90-47.03 SNAP S14: the light under the parents' door goes out on "over" (Sol #20, 0.15 s ramp, with its switch click).
+- 50.43-50.47 SNAP S16: the caption swaps "So he opened" -> "their" over a big close-up (the S16 arm work of 03bf582, not part of this round).
+- 71.97-72.00 SNAP S22: the front door starts to swing open (Sol #28): the panel is redrawn plain brown with a dark gap behind it.
+- CUT_POP 41.30 (cut@41.47) and 47.83-47.93 (cut@48): the new knife-pieces insert (Sol #18) and the S14 -> S15 cut, the camera keeps travelling through the cut as everywhere.
+- gone since draft 2: SNAP S04 6.87 / 7.43 (cups), CUT_POP 7.97, 64.80, SNAP S17 55.47 (the checks no longer trip on them in this render).
+
+## Heads-attached check, every person shot (frames at 360 px, full size where a face is shown)
+- S01a (0.0-1.14 s): hat-and-shoulders silhouette behind the frosted glass, head on the shoulders. OK
+- S03 / S03.2: hat, covered face, neck into the scarf and collar, spoon hand at the chin. OK
+- S06: the lit-window shape, head on shoulders. OK
+- S10a: head + hat on the neck, the body bent on the fence. OK
+- S10c: head turned to the sash, neck into the scarf. OK
+- S12 / S12.2 / S12.3, S13, S15, S16, S17, S19, S26, S30: arms / legs only, no head in frame. n/a
+- S22: Grandma in profile, head on the neck + scarf, brow clear of the wall plate (moved up). OK
+- S27: both detectives, heads on necks (collar + tie). OK
+- S29.2: the detective, head on the neck, hanky at the nose. OK
+- S33 / S33.2: three officers, heads on necks, caps clear of each other (staggered bow, back officer moved). OK
 
 ## Draft 1 findings, what was done (2 Dec, fix list 1-7)
 1. scalecheck lib 802 / 1604: scale(${n()}) -> ns(). FIXED (scalecheck 0).
@@ -36,21 +56,23 @@ framecheck storyboards/series/crime/setagaya/setagaya.mjs: 1238 samples, 0 FAIL,
 ## motioncheck (exit 0)
 
 ```
-6.87-6.90 s  WARN SNAP  shot S04  diff 7.81 = 6.9 x 1.14 (median before)
-7.43-7.47 s  WARN SNAP  shot S04  diff 7.90 = 8.9 x 0.89 (median before)
-7.97-8.00 s  WARN CUT_POP  shot cut@7.93  2 frames after the cut at 7.93 s: diff 6.03 = 2.9 x
-25.60-25.63 s  WARN CUT_POP  shot cut@25.73  3 frames before the cut at 25.73 s: diff 0.97 = 2.2 x
-44.70-44.73 s  WARN CUT_POP  shot cut@44.83  3 frames before the cut at 44.83 s: diff 0.93 = 2.5 x
-52.93-52.97 s  WARN CUT_POP  shot cut@52.9  2 frames after the cut at 52.9 s: diff 0.86 = 3.1 x
-55.47-55.50 s  WARN SNAP  shot S17  diff 0.91 = 4.2 x 0.22 (median before)
-59.77-59.83 s  WARN CUT_POP  shot cut@59.87  2 frames before the cut at 59.87 s: diff 1.61 = 3.4 x
-60.10-60.13 s  WARN CUT_POP  shot cut@60.17  1 frame before the cut at 60.17 s: diff 1.08 = 2.3 x
-60.13-60.17 s  WARN SNAP  shot S19  diff 25.16 = 44.9 x 0.56 (median before)
-64.80-64.83 s  WARN CUT_POP  shot cut@64.97  4 frames before the cut at 64.97 s: diff 0.83 = 2.6 x
-79.77-79.90 s  WARN SNAP  shot S25a  diff 7.52 = 6.1 x 1.24 (median before)
-81.07-81.13 s  WARN SNAP  shot S25b  diff 2.98 = 4.6 x 0.64 (median before)
-82.00-82.03 s  WARN SNAP  shot S25c  diff 3.24 = 4.5 x 0.73 (median before)
-motioncheck: 14 findings (7 SNAP, 0 DEAD_HOLD, 7 CUT_POP) over 123.8 s, 49 shots, 11.0 s
+25.67-25.70 s  WARN CUT_POP  shot cut@25.73  1 frame before the cut at 25.73 s: diff 1.08 = 2.3 x
+39.97-40.10 s  WARN SNAP  shot S12.3  diff 5.64 = 8.3 x 0.68 (median before)
+41.30-41.33 s  WARN CUT_POP  shot cut@41.47  4 frames before the cut at 41.47 s: diff 1.03 = 2.6 x
+44.70-44.73 s  WARN CUT_POP  shot cut@44.83  3 frames before the cut at 44.83 s: diff 0.93 = 2.9 x
+46.90-47.03 s  WARN SNAP  shot S14  diff 3.12 = 9.4 x 0.33 (median before)
+47.83-47.87 s  WARN CUT_POP  shot cut@48  4 frames before the cut at 48 s: diff 0.80 = 2.2 x
+47.90-47.93 s  WARN CUT_POP  shot cut@48  2 frames before the cut at 48 s: diff 0.81 = 2.2 x
+50.43-50.47 s  WARN SNAP  shot S16  diff 11.94 = 12.0 x 1.00 (median before)
+52.93-52.97 s  WARN CUT_POP  shot cut@52.9  2 frames after the cut at 52.9 s: diff 0.88 = 3.2 x
+59.77-59.83 s  WARN CUT_POP  shot cut@59.87  2 frames before the cut at 59.87 s: diff 1.64 = 3.1 x
+60.10-60.13 s  WARN CUT_POP  shot cut@60.17  1 frame before the cut at 60.17 s: diff 1.07 = 2.2 x
+60.13-60.17 s  WARN SNAP  shot S19  diff 24.88 = 47.2 x 0.53 (median before)
+71.97-72.00 s  WARN SNAP  shot S22  diff 3.09 = 4.1 x 0.75 (median before)
+79.77-79.90 s  WARN SNAP  shot S25a  diff 7.63 = 6.1 x 1.24 (median before)
+81.07-81.17 s  WARN SNAP  shot S25b  diff 2.94 = 4.7 x 0.62 (median before)
+81.97-82.03 s  WARN SNAP  shot S25c  diff 3.24 = 4.7 x 0.69 (median before)
+motioncheck: 16 findings (8 SNAP, 0 DEAD_HOLD, 8 CUT_POP) over 123.8 s, 52 shots, 11.1 s
 ```
 
 ## openingcheck (exit 0)

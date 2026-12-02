@@ -75,7 +75,7 @@ const MOVE = {
 };
 // a NEW angle for the pieces k > 0 of a split shot: a different orbit side + a tighter lens
 const ANGLE = [{ o: 0, p: 0, z: 0 }, { o: 17, p: 0.12, z: 0.1 }, { o: -19, p: 0.2, z: 0.16 }, { o: 11, p: 0.3, z: 0.22 }];
-function cameraOf(D, u, mv, r, k = 0, flip = 1, alt = null) {
+function cameraOf(D, u, mv, r, k = 0, flip = 1, alt = null, clampX = null) {
   const a = D.cam[0], b = D.cam[1] || a, e = ease(u), A = ANGLE[k % ANGLE.length];
   const C0 = alt ? alt.C : l3(a.C, b.C, e), T = alt ? alt.T : l3(a.T, b.T, e), f0 = alt ? alt.f : lerp(a.f3, b.f3, e);   // alt: a different camera position for a piece (a real new angle, not a punch-in)
   const m = (k) => lerp(mv[k][0], mv[k][1], r);
@@ -83,14 +83,15 @@ function cameraOf(D, u, mv, r, k = 0, flip = 1, alt = null) {
   let vx = C0[0] - T[0], vy = C0[1] - T[1], vz = C0[2] - T[2];
   const cs = Math.cos(ang), sn = Math.sin(ang), rx = vx * cs + vz * sn, rz = -vx * sn + vz * cs;   // orbit around the vertical axis through T
   const C = [T[0] + rx * sc + flip * m("s"), T[1] + vy * sc + m("c"), T[2] + rz * sc];
+  if (clampX) C[0] = clamp(C[0], clampX[0], clampX[1]);   // a camera in a narrow room (the stairs) stays inside its walls: no black wedge beyond them (Sol r1 #17)
   return mkCamLocal(C, T, f0 * (1 + m("z") + A.z));
 }
 const mkCamLocal = (C, T, f3) => SGL.mkCam(C, T, f3);
 // the lib's shot(id, u, t, ov) with our camera: same set / o / over, so the picture is exactly the designed one
-function drawShot(id, u, t, ov, mv, r, k, flip, alt) {
+function drawShot(id, u, t, ov, mv, r, k, flip, alt, clampX) {
   const D = SGL.SHOTS[id]; if (!D) return `<rect width="1080" height="1920" fill="#333"/>`;
   if (D.draw) return D.draw(u, t);   // READ: three lib shots draw their own camera (S22 door, S26 inserts, S27 board): the 2D punch-in in zoomed() travels them instead
-  const K = cameraOf(D, u, mv, r, k, flip, alt);
+  const K = cameraOf(D, u, mv, r, k, flip, alt, clampX);
   return D.set(K, t, { ...(D.o ? D.o(u, t) : {}), ...(ov || {}) }) + (D.over && !(ov && ov.noOver) ? D.over(K, u, t) : "");
 }
 
@@ -141,9 +142,12 @@ shot("S10a", "L10", L("L10", 0.1), { mv: "orbit", kind: "blue" });
 shot("S10b", "L10", W_("L10", /^stepped$/, 0.1), { mv: "push", kind: "blue", flip: -1 });
 shot("S10c", "L10", W_("L10", /^and$/, 0.1), { mv: "drift", kind: "blue" });
 shot("S11", "L11", L("L11", 0.1), { mv: "crane", kind: "warm" });
-shot("S12", "L12", L("L12", 0.1), { mv: "orbit", kind: "blue", pieces: 3, t0: 0.5, restart: true });   // READ: the climb is one step up; three angles, each restarts the climb: strings rush
-shot("S13", "L13", L("L13", 0.1), { mv: "push", kind: "warm", ov: (c) => ({ knifePull: ease(ramp(c.u, c.tTook - 0.5, c.tTook + 0.5)) }) });
-shot("S14", "L14", L("L14", 0.1), { mv: "drift", kind: "warm", ov: (c) => ({ gap: 1 - ramp(c.u, c.d - 0.7, c.d - 0.55) }) });   // the light under the door goes out on "over"
+shot("S12", "L12", L("L12", 0.1), { mv: "orbit", kind: "blue", pieces: 3, t0: 0.5, restart: true, clampX: [-0.4, 0.4] });   // READ: the climb is one step up; three angles, each restarts the climb: strings rush
+// Sol r1 #18: the block alone ("The killer's"), then a 1.0 s insert of the broken knife halves on the hall floor on "own knife broke" (lib S13b), then the block
+// and his glove on "So he took one" (the hand slides in after the insert and closes on the handle; the pull is unchanged). One camera push runs through the two block pieces.
+shot("S13", "L13", L("L13", 0.1), { mv: "push", kind: "warm", cut: (s) => { const a = wordT("L13", /^own$/) - 0.02 - s.at; return [a, a + 1.0]; }, libs: [null, "S13b", null],
+  ov: (c) => ({ knifePull: ease(ramp(c.u, c.tTook - 0.5, c.tTook + 0.5)), handIn: ease(ramp(c.u, c.cutEnd + 0.02, c.tTook - 0.55)) }) });
+shot("S14", "L14", L("L14", 0.1), { mv: "drift", kind: "warm", ov: (c) => ({ gap: 1 - ramp(c.u, c.tOver + 0.05, c.tOver + 0.2) }) });   // Sol r1 #20: the light under the parents' door goes out ON "over" (and the threshold is in frame)   // the light under the door goes out on "over"
 shot("S15", "L15", L("L15", 0.05), { mv: "push", kind: "blue" });
 shot("S16", "L16", L("L16", 0.1), { mv: "orbit", kind: "warm", flip: -1 });
 shot("S17", "L17", L("L17", 0.1), { mv: "crane", kind: "blue" });
@@ -163,7 +167,8 @@ shot("S26", "L26", W_("L26", /^blood$/, 0.12), { mv: "drift", kind: "tube", inse
 shot("S26", "L26", W_("L26", /^dna$/, 0.12), { mv: "push", kind: "tube", insert: 2, tag: "S26.3", flip: -1 });
 shot("S27", "L27", L("L27", 0.1), { mv: "push", kind: "tube" });
 shot("S28", "L28", L("L28", 0.1), { mv: "orbit", kind: "tube" });
-shot("S29", "L29", L("L29", 0.1), { mv: "push", kind: "tube", flip: -1 });
+// Sol r1 #33: opens on the plaster shoe-print cast (lib S29b) over "His shoes were made in South Korea", cut to the detective just before "His handkerchief"; the detective's own clock (the hanky lift on "smelled") keeps running from the shot start
+shot("S29", "L29", L("L29", 0.1), { mv: "push", kind: "tube", flip: -1, cut: (s) => [wordT("L29", /^handkerchief$/) - 0.1 - s.at], libs: ["S29b", null] });
 shot("S30", "L30", L("L30", 0.1), { mv: "drift", kind: "warm" });
 shot("S31", "L31", L("L31", 0.1), { mv: "crane", kind: "warm" });
 shot("S32", "L32", L("L32", 0.1), { mv: "push", kind: "tube" });
@@ -174,10 +179,18 @@ shot("S35", "L35", L("L35", 0.1), { mv: "push", kind: "blue" });
 // ---------------------------------------------------------------- timeline
 SHOTS.forEach((s) => { s.at = s.start(); });
 SHOTS.forEach((s, i) => { s.end = i + 1 < SHOTS.length ? SHOTS[i + 1].at : DUR; s.d = s.end - s.at; });
+SHOTS.forEach((s) => { if (s.cut) s.split = s.cut(s); });
+// cue times for the lib's shots, in shot time (seconds since the shot's own start), from the voice words
+{ const at = (id) => SHOTS.find((q) => q.id === id).at; SGL.CUE.ate = wordT("L03", /^ate$/) - at("S03"); SGL.CUE.melon = wordT("L18", /^ate$/) - at("S18"); SGL.CUE.went = wordT("L19", /^went$/) - at("S19"); }
 const PIECES = [];
 SHOTS.forEach((s, si) => {
   // opening rule: every shot of the hook (up to S05b) is cut into pieces of at most 2.6 s, each a new camera angle
   const opening = si <= SHOTS.findIndex((q) => q.id === "S05b"), np = Math.max(s.pieces || 1, opening && s.d > 2.6 ? Math.ceil(s.d / 2.6 - 1e-9) : 1);
+  if (s.split) {   // a shot cut at given shot-times: the same camera path runs through it, a piece may show another lib shot (a cutaway) on its own clock
+    const b = [0, ...s.split, s.d];
+    for (let i = 0; i < b.length - 1; i++) PIECES.push({ ...s, tag: s.tag || s.id, pid: i ? `${s.tag || s.id}.${i + 1}` : (s.tag || s.id), at: s.at + b[i], end: s.at + b[i + 1], d: b[i + 1] - b[i], k: 0, n: b.length - 1, sat: s.at, sd: s.d, si, lib: s.libs[i], own: !!s.libs[i], cutEnd: s.split[s.split.length - 1] });
+    return;
+  }
   for (let k = 0; k < np; k++) PIECES.push({ ...s, tag: s.tag || s.id, pid: k ? `${s.tag || s.id}.${k + 1}` : (s.tag || s.id), at: s.at + s.d * k / np, end: s.at + s.d * (k + 1) / np, d: s.d / np, k, n: np, sat: s.at, sd: s.d, si });
 });
 export const TIMELINE = PIECES.map(({ pid, first, at, end }) => ({ id: pid, first, at, end }));
@@ -186,16 +199,16 @@ const shotAt = (t) => { let s = PIECES[0]; for (const q of PIECES) if (t >= q.at
 // ---------------------------------------------------------------- one frame of a shot
 function picture(s, t) {
   const sh = t - s.sat, r = clamp(sh / Math.max(1e-6, s.sd)), pr = clamp((t - s.at) / Math.max(1e-6, s.d));   // whole-shot progress, progress in the piece
-  const restart = s.restart ? (t - s.at) : sh, tt = restart + (s.t0 || 0);
+  const restart = s.restart || s.own ? (t - s.at) : sh, tt = restart + (s.t0 || 0);
   const mv = MOVE[s.mv] || MOVE.push, flip = s.flip || 1;
-  const c = { u: tt, d: s.sd, tTook: s.first === "L13" ? wordT("L13", /^took$/) - s.sat : 0 };
+  const c = { u: tt, d: s.sd, tTook: s.first === "L13" ? wordT("L13", /^took$/) - s.sat : 0, cutEnd: s.cutEnd, tOver: s.first === "L14" ? wordT("L14", /^over$/) - s.sat : 0 };
   const ov = s.ov ? s.ov(c) : null;
   const u = s.insert != null ? [0.15, 0.5, 0.85][s.insert] : r;
-  const id = s.id.replace(/^S26\..*/, "S26");
+  const id = s.lib || s.id.replace(/^S26\..*/, "S26");
   const D = SGL.SHOTS[id];
   // the camera travels over the piece (linear), the angle changes with k; the 3D lib shots that draw their own camera get a 2D punch-in instead
   const pieceR = s.k ? pr : r;
-  let body = drawShot(id, u, tt, ov, mv, s.restart || s.k ? pr : r, s.k, flip, s.alt && s.alt[s.k] ? s.alt[s.k] : null);
+  let body = drawShot(id, u, tt, ov, mv, s.restart || s.k || s.own ? pr : r, s.k, flip, s.alt && s.alt[s.k] ? s.alt[s.k] : null, s.clampX);
   if (D && D.draw) { const P = PIECE2D[s.k % PIECE2D.length], z0 = Math.max(1.03, P.z0), zz = z0 + 0.1 * pieceR * (s.mv === "slow" ? 0.6 : 1); body = zoomed(body, zz, s.k ? P.piv : [540, 1000], [flip * (-18 + 36 * pieceR), 0]); }
   return body + life(t, s.kind || "blue", s.si);
 }

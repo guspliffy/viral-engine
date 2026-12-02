@@ -60,12 +60,13 @@ S("sg-window", sAt("S10c") + 0.18, 0.75, 1.5, 0.3, 1);              // the sash 
 M("sg-musicbox", at("L11") - 0.1, end("L11") + 0.15, 0.4, 0.3, 0.4);
 M("sg-rush", at("L12") - 0.05, end("L12") + 0.1, MG, 0.15, 0.1);
 for (let t = at("L12") + 0.9, i = 0; t < end("L12") - 0.05; t += 0.3, i++) S("sg-step", t, 0.4, 0.4, 0.08, i + 2);
+one("assets/sfx/kenney/rpg/creak1.ogg", sAt("S12") - 0.3, 0.4, 0.66, 0.25);   // Sol r1 #15: a soft creak of the boy's door 0.3 s before the father runs (kenney rpg creak, CC0)
 MS("sg-hit", at("L13") - 0.05, 0.4, 1.0, 0.4, 0);
 S("sg-knife", w("L13", /^took$/) - 0.5, 0.75, 1.6, 0.3);
 M("sg-koto", at("L13") + 0.8, end("L13") + 0.15, 0.3, 0.4, 0.2, 0);
 // ---- L14: SILENCE (the music, the wind: dead). Only the clock and the click of the light under the door.
 ticks(at("L14") - 0.05, end("L14") + 0.7, 0.8, 0.3, 9);
-S("sg-switch", at("L15") - 0.05 - 0.62, 0.7, 0.5, 0.1, 3);   // S14: the gap ramp of the lib runs d-0.7 .. d-0.55 (setagaya.mjs)
+S("sg-switch", w("L14", /^over$/) + 0.05, 0.7, 0.5, 0.1, 3);   // S14: the light under the door goes out on "over" (setagaya.mjs: gap ramp tOver+0.05 .. +0.2)
 // ---- L15 breath hiss; L16 tape tears; L17 drawers, papers + drips; L18 glug, crunch
 M("sg-koto", at("L15") - 0.1, end("L16") + 0.1, 0.34, 0.3, 0.3, 1);
 S("sg-breath", at("L15") + 0.05, 0.7, 1.4, 0.3);
