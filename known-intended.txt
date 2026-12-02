@@ -1,0 +1,10 @@
+30.20-31.30  FAIL FACE_EDGE     f1 face up to 99% outside the frame  [shot 7b]  intended: 7b is a hands-only side insert (her fist closing on his forearm); the faces are left out of frame on purpose
+31.50-31.60  FAIL FACE_EDGE     f1 face up to 99% outside the frame  [shot 7b]  intended: same 7b hands-only insert
+2.10-2.20 s  WARN CUT_POP  shot cut@2.4  6 frames before the cut at 2.4 s: diff 7.17 = 2.1 x  intended: 0b: planted walk (Sol #16): a finger lifts and the palm advances in one step just before the cut
+2.63-2.67 s  WARN CUT_POP  shot cut@2.4  8 frames after the cut at 2.4 s: diff 2.81 = 2.8 x  intended: 1a: the index and middle finger start to lift toward the sock
+6.63-6.77 s  WARN SNAP  shot 2a  diff 5.45 = 10.7 x 0.51 (median before)  intended: 2a: the drum strike on the tiles (as in draft 3)
+10.40-10.43 s  WARN SNAP  shot 3a  diff 1.92 = 4.5 x 0.42 (median before)  intended: 3a: the index starts to uncurl toward the sock (small, 1.92)
+12.47-12.73 s  WARN SNAP  shot 3b  diff 15.73 = 60.6 x 0.26 (median before)  intended: 3b: the hand's shadow sweeps in fast on "drags" (as in draft 3)
+12.57-12.67 s  WARN CUT_POP  shot cut@12.57  3 frames after the cut at 12.57 s: diff 7.61 = 14.8 x  intended: 3b: the same shadow sweep, right after the cut
+25.80-25.97 s  WARN SNAP  shot 6a  diff 10.20 = 4.6 x 2.22 (median before)  intended: 6a: the hard yank on "grabbed"
+45.60-45.77 s  WARN SNAP  shot 12a  diff 1.49 = 8.3 x 0.18 (median before)  intended: 12a: her feet recoil as the fingers appear behind the rail (Sol #36; small, 1.49)
