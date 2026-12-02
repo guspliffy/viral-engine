@@ -71,11 +71,15 @@ const lin = (pts, close = false) => "M" + pts.map((p) => `${f2(p[0])},${f2(p[1])
 const shape = (d, fill, o = {}) => `<path d="${d}" fill="${fill}"${o.stroke === false ? "" : ` stroke="${o.ink ?? INK}" stroke-width="${o.w ?? OW}" stroke-linejoin="round" stroke-linecap="round"`}${o.extra ? " " + o.extra : ""}/>`;
 const line = (d, col = INK, w = IW, extra = "") => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 function clipShade(outD, shadeD, fill, op = 1) { const id = uid("sc"); return `<clipPath id="${id}"><path d="${outD}"/></clipPath><path d="${shadeD}" fill="${fill}" opacity="${op}" clip-path="url(#${id})"/>`; }
-function rimClip(outD, lkSide, bbox, col = RIMCOL, w = 1.3, frac = 0.35) {   // a cold rim: the outline, kept only on the key side of the bbox
-  const [x0, y0, x1, y1] = bbox, wd = (x1 - x0) * frac, id = uid("rc");
+let KPX = 8;   // px per cm of the figure being drawn (set in figureCore): the rim is sized in px
+// a cold rim, INSIDE the shape only (FIX 1, 2 Dec 2026): the shape path itself clips a stroke of ink width + 2 x vis, kept to the key side of the bbox,
+// drawn after the fill and BEFORE the ink line, so the ink covers the outer part and only vis (<= 1.5 px at 1080 wide) shows just inside the contour.
+function rimClip(outD, lkSide, bbox, col = RIMCOL, inkW = OW, frac = 0.35) {
+  const [x0, y0, x1, y1] = bbox, wd = (x1 - x0) * frac, id = uid("rc"), id2 = uid("rd"), vis = Math.max(0.05, Math.min(0.3, 1.4 / KPX));
   const rx = lkSide < 0 ? x0 - 2 : x1 - wd, rw = wd + 2;
-  return `<clipPath id="${id}"><rect x="${f2(rx)}" y="${f2(y0 - 2)}" width="${f2(rw)}" height="${f2(y1 - y0 + 4)}"/></clipPath><path d="${outD}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" clip-path="url(#${id})"/>`;
+  return `<clipPath id="${id2}"><path d="${outD}"/></clipPath><clipPath id="${id}"><rect x="${f2(rx)}" y="${f2(y0 - 2)}" width="${f2(rw)}" height="${f2(y1 - y0 + 4)}"/></clipPath><g clip-path="url(#${id2})"><path d="${outD}" fill="none" stroke="${col}" stroke-width="${f2(inkW + 2 * vis)}" stroke-linejoin="round" clip-path="url(#${id})"/></g>`;
 }
+const inkOf = (d, w = OW) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 
 // a tapered continuous tube along pts (2D) with half-widths ws: one closed path (round caps optional)
 function tubeEdges(pts, ws) {
@@ -105,9 +109,9 @@ function limbSvg(pts, ws, c, sh, o = {}) {
     return [p[0] + nx * ws[i] * 0.42, p[1] + ny * ws[i] * 0.42];
   });
   const sd = tubeD(sp, ws.map((w) => w * 0.7), true, true);
-  let s = shape(d, c.f, { w: o.w ?? OW }) + clipShade(d, sd, c.s);
-  if (o.rim) s += rimClip(d, -sh, bboxOf(pts, Math.max(...ws)), RIMCOL, 1.3, 0.4);
-  return s;
+  let s = shape(d, c.f, { stroke: false }) + clipShade(d, sd, c.s);
+  if (o.rim) s += rimClip(d, -sh, bboxOf(pts, Math.max(...ws)), RIMCOL, o.w ?? OW, 0.4);
+  return s + inkOf(d, o.w ?? OW);
 }
 const bboxOf = (pts, m = 0) => [Math.min(...pts.map((p) => p[0])) - m, Math.min(...pts.map((p) => p[1])) - m, Math.max(...pts.map((p) => p[0])) + m, Math.max(...pts.map((p) => p[1])) + m];
 
@@ -125,43 +129,33 @@ function ik3(S, T, l1, l2, pole) {
 }
 const rotPt = (p, c, deg) => { const a = deg * D, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; };
 
-// ---------------------------------------------------------------- hands (rule 0: one silhouette, rounded palm, clear thumb, mitten mass or 3 short lobes)
-// H1 rest, H2 fist-grip (thumb on top), H3 over-edge (lobes curl over a band, thumb hidden), H4 flat palm, H5 carry (thumb on the rim, lobes under),
-// H6 pinch (thumb under, lobes on top), H7 one lobe up from a fist, H8 open reach.  Frame: wrist at 0,0, fingers up (-y), thumb on +x; units cm for a 8 wide palm.
+// ---------------------------------------------------------------- hands (FIX 2, 2 Dec 2026): the APPROVED simple hand of limbs.mjs simpleHand(), ported into the rig frame
+// ONE silhouette (all ink first, then all skin, no inner lines): a rounded palm + FOUR short round finger lobes side by side (joined, no gaps) + a clear thumb + ONE soft crease in the skin shade.
+// H1 rest, H2 fist-grip (thumb folded across the front, on top), H3 over-edge (lobes curl over a band, thumb hidden), H4 flat palm, H5 carry (thumb on the rim, lobes under),
+// H6 pinch (thumb under, lobes on top), H7 one lobe up from a fist, H8 open reach.  Frame: wrist at 0,0, fingers up (-y), the thumb at -x (o.side -1 mirrors it); units cm for a 9.8 wide hand (palm 8.6 + ink).
+//   lens: lobe lengths cm (index nearest the thumb first); fan: lobe angle deg; th: thumb [base, ctrl, tip] (a curved capsule); thw: thumb width; fist: crease across the finger bases; up: one lobe stands up.
 const HAND = {
-  H1: { mass: [[0.3, -5.5], [1.2, -9.5]], mw: 7, lobes: [[-2.4, 3.2, -4], [0, 4.4, 0], [2.4, 3.6, 5]], th: [[-3.2, -2.5], [-4.6, -5.8]] },
-  H2: { mass: [[0, -5], [0, -7.6]], mw: 7.6, lobes: [[-2.4, 1.6, 0], [0, 2.0, 0], [2.4, 1.6, 0]], th: [[-3.4, -6.4], [1.8, -8.6]], thw: 2.7 },
-  H3: { mass: [[0, -5.2], [0, -8.2]], mw: 7.2, lobes: [[-2.4, 3.4, 0], [0, 3.8, 0], [2.4, 3.4, 0]], th: null },
-  H4: { mass: [[0, -5], [0, -12]], mw: 7.2, lobes: [[-2.4, 6, -3], [0, 7, 0], [2.4, 6, 3]], th: [[-3.4, -2.5], [-7.2, -7.8]] },
-  H5: { mass: [[0.6, -5], [1.4, -8.4]], mw: 7.2, lobes: [[-2.4, 3.4, 8], [0, 3.8, 9], [2.4, 3.4, 10]], th: [[-3.2, -3.5], [-4.4, -10]] },
-  H6: { mass: [[0, -5], [0, -8]], mw: 6.2, lobes: [[-2.0, 3.2, 0], [0.2, 3.6, 0], [2.4, 3.2, 0]], th: [[-3.0, -3.2], [-1.4, -8.8]] },
-  H7: { mass: [[0, -5], [0, -7.2]], mw: 7.4, lobes: [[-2.4, 1.6, 0], [0, 1.9, 0], [2.4, 1.6, 0]], th: [[-3.4, -5.8], [1.0, -7.4]], thw: 2.5, up: [1.6, -6.6, -12] },
-  H8: { mass: [[0, -5], [0, -11.2]], mw: 7.2, lobes: [[-2.6, 6, -9], [0, 6.8, 0], [2.6, 6, 9]], th: [[-3.4, -2.5], [-8.2, -6.5]] },
+  H1: { lens: [3.2, 4.0, 3.6, 2.8], fan: [-4, 0, 3, 6], th: [[-3.6, -2.2], [-5.6, -3.2], [-5.4, -6.0]] },
+  H2: { lens: [1.1, 1.4, 1.3, 1.0], fan: [0, 0, 0, 0], th: [[-3.5, -1.7], [-5.4, -4.7], [-2.4, -4.9], [-0.2, -4.5]], thw: 2.3, fist: 1 },
+  H3: { lens: [3.0, 3.6, 3.4, 2.8], fan: [0, 0, 0, 0], th: null },
+  H4: { lens: [5.8, 6.8, 6.2, 5.0], fan: [-3, -1, 1, 3], th: [[-3.6, -2.4], [-6.6, -3.4], [-7.4, -7.8]] },
+  H5: { lens: [3.0, 3.6, 3.4, 3.0], fan: [0, 0, 0, 0], th: [[-3.6, -3.0], [-6.6, -5.8], [-8.6, -4.6]] },   // carry: held sideways (ang +-90) the lobes lie under the bowl, the thumb climbs the wall and ends over the rim
+  H6: { lens: [2.4, 3.0, 2.8, 2.4], fan: [0, 0, 0, 0], th: [[-3.4, -2.6], [-7.0, -5.4], [-3.4, -9.0]] },
+  H7: { lens: [1.1, 1.4, 1.3, 1.0], fan: [0, 0, 0, 0], th: [[-3.5, -1.7], [-5.4, -4.7], [-2.4, -4.9], [-0.2, -4.5]], thw: 2.3, fist: 1, up: [1.07, 5.2, -12] },
+  H8: { lens: [5.6, 6.8, 6.4, 5.2], fan: [-9, -3, 3, 9], th: [[-3.6, -2.4], [-7.0, -3.2], [-8.4, -6.8]] },
 };
-// hand(type, { w palm width cm, ang deg, side +1 thumb on +x / -1 mirrored, style mitten|lobes, skin {f,s}, at [x,y], lk key side (in the hand's screen frame), rim })
-function hand(type, o) {
-  const H = HAND[type] || HAND.H1, sc = (o.w ?? 7.5) / 9.8,   // outer silhouette (palm + ink) is 9.8 at scale 1: Leni 7.5, Sepp 7, Mama 9 across
-    style = o.style ?? "mitten", sk = o.skin;
-  const parts = [];   // each: [d, width]
-  const cap = (a, b, w) => [`M${f2(a[0])},${f2(a[1])} L${f2(b[0])},${f2(b[1])}`, w];
-  const palm = `M-4,0.4 Q-4.7,-3.5 -3.7,-6.2 Q0,-7.4 3.7,-6.2 Q4.7,-3.5 4,0.4 Q0,2 -4,0.4 Z`;
-  if (style === "lobes" && H.lobes) {
-    H.lobes.forEach(([x, l, fan]) => { const tx = x + Math.sin(fan * D) * l; parts.push(cap([x, -5.6], [tx, -5.6 - Math.cos(fan * D) * l], 2.7)); });
-    if (H.up) parts.push(cap([H.up[0], -6.6], [H.up[0] + Math.sin(H.up[2] * D) * 5, H.up[1] - 4.6], 2.4));
-  } else {
-    parts.push(cap(H.mass[0], H.mass[1], H.mw));
-    if (H.up) parts.push(cap([H.up[0], -6.6], [H.up[0] + Math.sin(H.up[2] * D) * 5, H.up[1] - 4.6], 2.4));
-  }
-  if (H.th) parts.push(cap(H.th[0], H.th[1], H.thw ?? 2.8));
-  const g = (col, w0) => `<path d="${palm}" fill="${col}" stroke="${col}" stroke-width="${w0 ? 1.2 : 0}" stroke-linejoin="round"/>` + parts.map(([d, w]) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f2(w + w0)}" stroke-linecap="round"/>`).join("");
+// hand(type, { w palm width cm, ang deg, side +1 / -1 mirrors, skin {f,s}, at [x,y] }); no rim on hands (FIX 1): the skin is the character's skin under the scene light
+export function hand(type, o) {
+  const H = HAND[type] || HAND.H1, sc = (o.w ?? 7.5) / 9.8, sk = o.skin;   // outer silhouette (palm + ink) is 9.8 at scale 1: Leni 7.5, Sepp 7, Mama 9 across
+  const LW = 2.3, FX = [-3.2, -1.07, 1.07, 3.2], FY = -5.5, parts = [];   // each: [d, width]
+  H.lens.forEach((l, i) => { const a = (H.fan[i] || 0) * D; parts.push([`M${FX[i]},${FY} L${f2(FX[i] + Math.sin(a) * l)},${f2(FY - Math.cos(a) * l)}`, LW]); });
+  if (H.up) { const [ux, ul, ua] = H.up, a = ua * D; parts.push([`M${ux},${FY} L${f2(ux + Math.sin(a) * ul)},${f2(FY - Math.cos(a) * ul)}`, LW]); }
+  if (H.th) { const T = H.th; parts.push([T.length === 3 ? `M${T[0]} Q${T[1]} ${T[2]}` : `M${T[0]} Q${T[1]} ${T[2]} L${T[3]}`, H.thw ?? 2.4]); }
+  const palm = `M-4.3,0.3 Q-5,-2.5 -4.35,-5.9 L4.35,-5.9 Q5.05,-2.5 4.2,0.3 Q0,1.5 -4.3,0.3 Z`;
+  const g = (col, w0) => `<path d="${palm}" fill="${col}" stroke="${col}" stroke-width="${w0 ? 1.2 : 0}" stroke-linejoin="round"/>` + parts.map(([d, w]) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f2(w + w0)}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
   let s = g(INK, 1.2) + g(sk.f, 0);
-  // one shade shape on the shade side (a sliver on the palm), clipped by the palm
-  const sd = o.side < 0 ? 1 : -1;
-  if (o.rim) {   // cold rim: the silhouette strip on the key side, drawn by a mask-shifted skin pass
-    const id = uid("hm"), dx = (o.lkHand ?? -1) * -1.0;
-    s += `<mask id="${id}">${g("#fff", 0)}</mask><g mask="url(#${id})"><path d="${palm}" fill="${RIMCOL}"/>${parts.map(([d, w]) => `<path d="${d}" fill="none" stroke="${RIMCOL}" stroke-width="${w}" stroke-linecap="round"/>`).join("")}<g transform="translate(${f2(-(o.lkHand ?? -1) * 1.1)},0)">${g(sk.f, 0)}</g></g>`;
-  }
-  s += `<path d="M${sd * 1.6},-1 Q${sd * 3.4},-4 ${sd * 3.0},-6.4" fill="none" stroke="${sk.s}" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>`;
+  s += H.fist ? `<path d="M-2.6,-5.2 Q0.6,-4.5 3.4,-5.3" fill="none" stroke="${sk.s}" stroke-width="0.35" stroke-linecap="round" opacity="0.55"/>`
+    : `<path d="M-2.7,-1.6 Q-0.2,-0.3 2.3,-1.5" fill="none" stroke="${sk.s}" stroke-width="0.35" stroke-linecap="round" opacity="0.6"/>`;
   return `<g transform="translate(${f2(o.at[0])},${f2(o.at[1])}) rotate(${f2(o.ang ?? 0)}) scale(${f2((o.side ?? 1) * sc)},${f2(sc)})">${s}</g>`;
 }
 
@@ -208,9 +202,9 @@ function torsoSvg(B, h0, h1, c, ctx, hem) {
   // shade polygon: edge on the shade side, inner edge at 33 % of the width in
   const L = B.hs(h0, h1).map((h) => { const w = B.edge(h, 1) - B.edge(h, -1), e = B.edge(h, ctx.sh); return [e, -h, e - ctx.sh * w * 0.3]; });
   const shp = [...L.map((q) => [q[0] + ctx.sh * 3, q[1]]), ...L.slice().reverse().map((q) => [q[2], q[1]])];
-  let s = shape(d, c.f) + clipShade(d, spath(shp, true), c.s);
-  if (ctx.moon) s += rimClip(d, ctx.lk, bboxOf(pts), RIMCOL, 1.4, 0.3);
-  return { svg: s, d, pts };
+  let s = shape(d, c.f, { stroke: false }) + clipShade(d, spath(shp, true), c.s);
+  if (ctx.moon) s += rimClip(d, ctx.lk, bboxOf(pts), RIMCOL, OW, 0.3);
+  return { svg: s + inkOf(d, OW), d, pts };
 }
 
 // ---------------------------------------------------------------- faces
@@ -272,10 +266,11 @@ function faceFront(spec, ctx, F, c) {
   if (H.underEye && F.under) s += [-1, 1].map((sd) => `<path d="M${f2((sd < 0 ? eL : eR) - 0.8)},${f2(ey + H.eh * 0.9 + 0.9)} Q${f2(sd < 0 ? eL : eR)},${f2(ey + H.eh * 0.9 + 1.3)} ${f2((sd < 0 ? eL : eR) + 0.8)},${f2(ey + H.eh * 0.9 + 0.9)}" stroke="${c.skinS}" stroke-width="0.5" fill="none" opacity="0.4"/>`).join("");   // 1.6 long at 40 %, only M-tired and M-shiver
   // nose: a small hook stroke
   const nx = exC + fx * 1.4;
-  s += `<path d="M${f2(nx - fx * 0.2)},${f2(ey + 1.6)} q${f2(0.9 + fx * 1.2)},${f2(H.noseL ?? 2.2)} ${f2(-0.7 + fx * 0.3)},${f2(H.noseL ?? 2.2) + 0.6}" stroke="${c.noseLine}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
+  if (H.softNose) s += `<path d="M${f2(nx - fx * 0.2)},${f2(ey + 2.2)} q${f2(0.5 + fx * 0.5)},${f2(0.9)} ${f2(-0.3 + fx * 0.2)},${f2(1.5)}" stroke="${c.noseLine}" stroke-width="0.5" fill="none" stroke-linecap="round" opacity="0.8"/>`;   // Leni (FIX 3): one short soft line in the skin shade
+  else s += `<path d="M${f2(nx - fx * 0.2)},${f2(ey + 1.6)} q${f2(0.9 + fx * 1.2)},${f2(H.noseL ?? 2.2)} ${f2(-0.7 + fx * 0.3)},${f2(H.noseL ?? 2.2) + 0.6}" stroke="${c.noseLine}" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
   // blush + freckles + extras
   const cb = uid("fb"); s += `<clipPath id="${cb}"><path d="${ctx.skullD}"/></clipPath><g clip-path="url(#${cb})">`;
-  if (H.blush && (F.blush ?? 1) > 0.02) s += [-1, 1].map((sd) => `<ellipse cx="${f2(exC + sd * (H.sep + 1.0) )}" cy="${f2(ey + 4.0)}" rx="${H.blush.rx}" ry="${H.blush.ry}" fill="${c.blush}" opacity="${f2(H.blush.op * (F.blush ?? 1))}"/>`).join("");
+  if (H.blush && (F.blush ?? 1) > 0.02) s += [-1, 1].map((sd) => `<ellipse cx="${f2(exC + sd * (H.sep + 1.0 - (H.farBlushIn && fx * sd > 0.3 ? H.farBlushIn * Math.abs(fx) : 0)))}" cy="${f2(ey + 4.0)}" rx="${H.blush.rx}" ry="${H.blush.ry}" fill="${c.blush}" opacity="${f2(H.blush.op * (F.blush ?? 1))}"/>`).join("");
   if (H.freckles) s += [-1, 1].map((sd) => Array.from({ length: 5 }, (_, i) => `<circle cx="${f2(exC + sd * (H.sep + 0.6 + (hash(i * 3 + 1 + (sd > 0 ? 40 : 0)) - 0.5) * 3.4))}" cy="${f2(ey + 2.8 + hash(i * 7 + 5 + (sd > 0 ? 40 : 0)) * 2.6)}" r="0.34" fill="${c.freckle}" opacity="0.85"/>`).join("")).join("");
   s += `</g>` + mouthSvg(F.mouth || { type: "rest" }, exC + fx * 0.6, ctx.mouthY + nod, c, ctx);
   return s;
@@ -307,7 +302,9 @@ function headSvg(spec, ctx, F, c) {
     const eh = H.earH / 2, ex = rx * (0.985 - 0.04 * Math.abs(fx)) + (H.earOut || 0);
     [-1, 1].forEach((sd) => { if (fx * sd > 0.38) return; s += `<path d="M${f2(sd * (ex - 0.6))},${f2(-eh * 0.9 + 0.5)} Q${f2(sd * (ex + 1.7))},${f2(-eh + 0.2)} ${f2(sd * (ex + 1.6))},${f2(0.6)} Q${f2(sd * (ex + 1.2))},${f2(eh + 0.8)} ${f2(sd * (ex - 0.6))},${f2(eh * 0.9 + 0.8)} Z" fill="${c.skin}" stroke="${INK}" stroke-width="${IW + 0.2}" stroke-linejoin="round"/><path d="M${f2(sd * (ex + 0.3))},${f2(-eh * 0.35)} Q${f2(sd * (ex + 1.0))},${f2(0.3)} ${f2(sd * (ex + 0.3))},${f2(eh * 0.5)}" stroke="${c.skinS}" stroke-width="0.5" fill="none"/>`; });
     skullD = H.roundChin ? roundHead(wide, ry, hx.fx, chin) : L.headPath(0, 0, wide, ry, hx.fx, chin); hx.skullD = skullD;
-    s += `<path d="${skullD}" fill="url(#${gid})" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
+    s += `<path d="${skullD}" fill="url(#${gid})"/>`;
+    if (ctx.moon) s += rimClip(skullD, hx.lk, [-rx - 2, -ry * 1.1, rx + 2, ry * chin], RIMCOL, OW, 0.3);
+    s += inkOf(skullD, OW);
     s += faceFront(spec, hx, F, c);
   } else if (mode === "side") {
     const g = psi < 0 ? "scale(-1,1)" : "";
@@ -324,10 +321,11 @@ function headSvg(spec, ctx, F, c) {
   } else {
     skullD = H.roundChin ? roundHead(rx, ry, 0, chin) : L.headPath(0, 0, rx, ry, 0, chin);
     if (H.backEars) s += [-1, 1].map((sd) => `<path d="M${f2(sd * (rx - 0.4))},-1.6 Q${f2(sd * (rx + 2.2))},-1.4 ${f2(sd * (rx + 2.0))},1.2 Q${f2(sd * (rx + 1.4))},3.2 ${f2(sd * (rx - 0.4))},2.6 Z" fill="${c.skin}" stroke="${INK}" stroke-width="${IW + 0.2}" stroke-linejoin="round"/>`).join("");
-    s += `<path d="${skullD}" fill="url(#${gid})" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
+    s += `<path d="${skullD}" fill="url(#${gid})"/>`;
+    if (ctx.moon) s += rimClip(skullD, hx.lk, [-rx - 2, -ry * 1.1, rx + 2, ry * chin], RIMCOL, OW, 0.3);
+    s += inkOf(skullD, OW);
   }
   s += spec.hair.front(hx, c, F);
-  if (ctx.moon && skullD) s += rimClip(skullD, hx.lk, [-rx - 2, -ry * 1.1, rx + 2, ry * chin], RIMCOL, 1.4, 0.3);
   return { svg: s, mode, hx };
 }
 function faceSide(spec, ctx, F, c) {
@@ -359,7 +357,7 @@ function figure(spec, st = {}, t = 0) {
   return figureCore(spec, st, t);
 }
 function figureCore(spec, st = {}, t = 0) {
-  const light = st.light === "moon" ? "moon" : "warm"; RIMCOL = st.rim || RIM; const moon = light === "moon" || !!st.rim,  fl = st.flip < 0 ? -1 : 1, key = st.key ?? -1, lk = key * fl, sh = -lk, k = st.k ?? 8;
+  const light = st.light === "moon" ? "moon" : "warm"; RIMCOL = st.rim || RIM; KPX = st.k ?? 8; const moon = light === "moon" || !!st.rim,  fl = st.flip < 0 ? -1 : 1, key = st.key ?? -1, lk = key * fl, sh = -lk, k = st.k ?? 8;
   const c = spec.col(light), skinO = { f: c.skin, s: c.skinS };
   const P = (spec.poses[st.pose || "stand"] || spec.poses.stand)(st, t, spec) || {};
   const nv = st.view, phi = typeof nv === "number" ? nv : nv != null ? VIEWS[nv] : P.view ?? 0, cs = Math.cos(phi * D), sn = Math.sin(phi * D);
@@ -433,8 +431,8 @@ function figureCore(spec, st = {}, t = 0) {
     const dir = handFrame(a.pts[2], a.pts[3]);
     const ang = o.ang != null ? o.ang : dir, thumb = o.thumb ?? (side === "L" ? -1 : 1);
     const style = st.hands ?? o.style ?? P.hands ?? spec.handStyle;
-    const rim = moon, lkHand = (() => { const r = rotPt([lk, 0], [0, 0], -ang); return r[0] * thumb; })();
-    const hsvg = hand(a.hand, { w: spec.handW, ang, side: thumb, style, skin: skinO, at: a.pts[3], rim, lkHand });
+    const sv = o.shove ?? 0, hat = sv ? [a.pts[3][0] + Math.sin(ang * D) * sv, a.pts[3][1] - Math.cos(ang * D) * sv] : a.pts[3];   // shove: the palm slides along its fingers so it covers the sleeve's end cap (no gap, no knob)
+    const hsvg = hand(a.hand, { w: spec.handW, ang, side: thumb, style, skin: skinO, at: hat });
     return mode === "hand" ? hsvg : mode === "sleeve" || (mode === "all" && a.A.holds) ? spec.arm(ctx, a, side) : spec.arm(ctx, a, side) + hsvg;
   };
   // ---- legs
@@ -699,10 +697,9 @@ const LENI_HAIR = {
       // the hair behind the near ear (3/4) and the shade side
       const nearSd = fx > 0.2 ? -1 : fx < -0.2 ? 1 : 0;
       if (nearSd) s += `<path d="M${f2(nearSd * rx * 0.88)},-3 Q${f2(nearSd * (rx + 1.2))},2 ${f2(nearSd * (rx * 0.9))},7.6 Q${f2(nearSd * rx * 0.8)},4 ${f2(nearSd * rx * 0.84)},0 Z" fill="${c.hair}" stroke="${INK}" stroke-width="${IW}"/>`;
-      s += line(`M${f2(fx * 3.2)},${f2(-ry * 0.62)} Q${f2(fx * 3.4 + 0.4)},${f2(-ry * 0.9)} ${f2(fx * 2.4)},${f2(-ry - 1.2)}`, c.hairS, IW + 0.2);
-      s += line(`M${f2(-rx * 0.5 + fx * 3)},${f2(-ry * 0.82)} Q${f2(fx * 3)},${f2(-ry * 0.98 - 0.4)} ${f2(rx * 0.5 + fx * 3)},${f2(-ry * 0.82)}`, c.sheen, 1.0, 'opacity="0.8"');
-      const wx = rx * 0.82 + fx * 2.0; // two wisps 0.4 thick, 2.5 long, in the sheen colour, starting on the hairline
-      s += line(`M${f2(wx)},-3.5 q${f2(0.6)},${f2(1.3)} ${f2(-0.2)},${f2(2.5)}`, c.sheen, 0.4) + line(`M${f2(wx - 1.0)},-3.7 q${f2(0.5)},${f2(1.2)} ${f2(-0.2)},${f2(2.5)}`, c.sheen, 0.4);
+      // FIX 3: at most 2 soft strand lines in the hair SHADE colour, fanning round the head from a side parting (clipped to the cap); no sheen bar, no wisps
+      const px = fx * 3.2 - 3.4, cid = uid("hc");
+      s += `<clipPath id="${cid}"><path d="${d2}"/></clipPath><g clip-path="url(#${cid})">` + line(`M${f2(px)},${f2(-ry * 0.66)} Q${f2(px - 3.6)},${f2(-ry * 0.98)} ${f2(px - 8.2)},${f2(-ry * 0.84)}`, c.hairS, 0.55, 'opacity="0.75"') + line(`M${f2(px)},${f2(-ry * 0.66)} Q${f2(px + 3.2)},${f2(-ry * 1.04)} ${f2(px + 9.0)},${f2(-ry * 0.9)}`, c.hairS, 0.55, 'opacity="0.75"') + `</g>`;
     } else if (mode === "side") {
       const d = `M${f2(rx * 0.9)},${f2(-ry * 0.46)} C${f2(rx * 0.96)},${f2(-ry * 1.2)} ${f2(-rx * 1.1)},${f2(-ry * 1.5)} ${f2(-rx * 1.05)},${f2(-ry * 0.1)} Q${f2(-rx * 1.06)},${f2(ry * 0.3)} ${f2(-rx * 0.82)},${f2(ry * 0.5)} L${f2(-rx * 0.46)},${f2(ry * 0.34)} Q${f2(-rx * 0.5)},${f2(-ry * 0.02)} ${f2(-rx * 0.46)},${f2(-ry * 0.16)} Q${f2(rx * 0.1)},${f2(-ry * 0.22)} ${f2(rx * 0.28)},${f2(-ry * 0.5)} Q${f2(rx * 0.6)},${f2(-ry * 0.62)} ${f2(rx * 0.9)},${f2(-ry * 0.46)} Z`;
       s += `<path d="${d}" fill="${c.hair}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>` + line(`M${f2(-rx * 0.6)},${f2(-ry * 0.95)} Q${f2(rx * 0.1)},${f2(-ry * 1.12)} ${f2(rx * 0.6)},${f2(-ry * 0.82)}`, c.sheen, 1.0, 'opacity="0.8"');
@@ -721,7 +718,7 @@ const LENI_HAIR = {
 
 const LENI = {
   name: "leni", hipH: 70, collarH: 116.5, neckLen: 4, shX: 11.2, shY: 112.4, up: 24, fo: 24, handW: 7.5, hipX: 5, ankH: 3, thigh: 34, shin: 33, shadowW: 21, breatheT: 3.2, breathCm: 0.6, handStyle: "mitten",
-  neck: [2.5, 3.0], head: { rx: 10.7, ry: 12.3, chin: 1.08, ew: 2.9, eh: 2.6, sep: 5.8, ey: -1.5, browGap: 1.0, browW: 1.2, mouthY: 6.4, earH: 3.4, earC: true, noseOut: 1.6, noseL: 2.2, blush: { rx: 2.0, ry: 1.1, op: 0.45 }, freckles: true },
+  neck: [2.5, 3.0], head: { rx: 10.7, ry: 12.3, chin: 1.08, ew: 2.9, eh: 2.6, sep: 5.8, ey: -1.5, browGap: 1.0, browW: 1.2, mouthY: 6.4, earH: 3.4, earC: true, noseOut: 1.6, noseL: 2.2, blush: { rx: 2.0, ry: 1.1, op: 0.45 }, freckles: false, softNose: true, farBlushIn: 4.2 },
   keys: [[116.5, 3.4, 3.4, 0.3], [115, 8.5, 5, 0.3], [112.4, 12.0, 6.4, 0.4], [108, 12.2, 6.9, 0.8], [100, 12, 7.1, 1.2], [90, 13, 7.5, 1.2], [60, 16.5, 9.5, 0.8], [30, 20.5, 11.5, 0.4], [14, 22, 12, 0.3], [8, 22.3, 12, 0.3]],
   col: LCOL, poses: LP, hair: LENI_HAIR,
   adj(h, r, o) { const w = clamp((h - 84) / 26) * clamp((118 - h) / 10); return [r[0], r[1] + o.amt * 0.5 * w, r[2] + o.amt * 0.5 * w]; },
@@ -913,8 +910,9 @@ const seppBed = (o) => (st, t) => ({
 Object.assign(SP, {
   stand: () => ({ view: 0, hands: "mitten" }),
   asleep: (st, t) => seppBed({ kind: "end", expr: "S-asleep", turn: 30,
-    arms: (g, a) => { const H = a.headC, C = a.collarC; return { L: { s2: [H[0] + 15.5, H[1] + 2.5], hand: "H2", ang: 20, thumb: 1, pole: [1, -0.1, 0] }, R: { s2: [-13, C[1] + 20], hand: "H1", pole: [-1, 0, 0] } }; },
-    pillowExtra: (H) => `<path d="M${f2(H[0] + 17)},${f2(H[1] + 3)} q6,-2 9,1 t8,1 t7,-1" fill="none" stroke="#efe6d6" stroke-width="0.5" stroke-linecap="round"/>` })(st, t),
+    arms: (g, a) => { const H = a.headC, C = a.collarC; return { L: { s2: [H[0] + 15.5 + (st.fistDx ?? 0), H[1] + 2.5 + (st.fistDy ?? 0)], hand: "H2", ang: 20, thumb: 1, pole: [1, -0.1, 0] }, R: { s2: [-13, C[1] + 20], hand: "H1", pole: [-1, 0, 0] } }; },
+    // the sausage string (FIX 4): white #efe6d6 on a thin ink line, 0.8 cm thick (11 px at k 14), looping out of the fist (st.fistDx/fistDy move the fist; the string follows) across the pillow
+    pillowExtra: (H) => { const F = [H[0] + 14.4 + (st.fistDx ?? 0), H[1] - 3.2 + (st.fistDy ?? 0)], d = `M${f2(F[0])},${f2(F[1])} c1,4 4,6 7,5 c3,-1 4,-4 2,-6 c-2,-2 -5,-1 -4,2 c1,3 6,5 11,3 l4,-2`; return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#efe6d6" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>`; } })(st, t),
   "quilt-back": (st, t) => seppBed({ kind: "end", expr: "S-terror", turn: 30, bare: true, rolled: true, dome: 14, gap: 0.8,
     arms: (g, a) => { const C = a.collarC; return { L: { along: 36, out: 3, hand: "H6", ang: 180, pole: [1, 0, 0.2] }, R: { along: 36, out: 3, hand: "H6", ang: 180, thumb: 1, pole: [-1, 0, 0.2] } }; } })(st, t),
   "belly-close": (st, t) => seppBed({ kind: "side", expr: "S-terror", turn: 30, nod: 24, bare: true, rolled: true, dome: st.dome ?? 14, gap: st.dome === 9 ? 0.3 : 0.8, face: { cross: 0.5, lookY: -0.7, open: 1.2 },
@@ -1104,7 +1102,7 @@ Object.assign(MP, {
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 7], pole: [0, 0.1, 1] } } }; },
   // 8: hands H5 UNDER the bowl, thumbs on the rim, the bowl set down on the outer sill
   "set-bowl": (st, t) => { const sb = st.setBowl ?? 0, bx = (a) => a.hipC[0] + 30 + 14 * sb, by = 92 + (1 - sb) * 5; return { view: 38, lean: 4 + 18 * sb, hip: [0, 82, 0], hands: "mitten", expr: sb > 0.7 ? "M-shiver" : "M-careful", head: {}, shrug: st.shiver ?? 0 ? 3 : 0,
-    armsFn: (g, a) => ({ L: { s2: [bx(a) + 13.2, -(by - 4)], hand: "H5", thumb: -1, ang: 0, holds: true, pole: [0.8, -0.5, -0.2] }, R: { s2: [bx(a) - 13.2, -(by - 4)], hand: "H5", thumb: 1, ang: 0, holds: true, pole: [-0.8, -0.5, -0.2] } }),
+    armsFn: (g, a) => ({ L: { s2: [bx(a) + 9.9, -(by - 1.96)], hand: "H5", thumb: -1, ang: -128, shove: -2.2, holds: true, pole: [0.8, -0.5, -0.2] }, R: { s2: [bx(a) - 9.9, -(by - 1.96)], hand: "H5", thumb: 1, ang: 128, shove: -2.2, holds: true, pole: [-0.8, -0.5, -0.2] } }),
     props: (ctx) => [{ type: "bowl", at: [ctx.hipC[0] + 30 + 14 * sb, -by], st: { state: "full" } }],
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], pole: [0, 0.1, 1] } } }; },
 });

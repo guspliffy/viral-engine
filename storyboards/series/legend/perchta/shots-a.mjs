@@ -144,7 +144,7 @@ export function shot6(x) {
   }
   // insert: Sepp asleep, head 420 px centre (330,1000), fist (about 620,1080) on the pillow with the string; her shadow edge creeps in from screen-left 13.4-14.4
   const K = pushK(t - 12.8, 1.6, 1.0, 1.08), smack = pulse(t, 13.3, 13.45);
-  const q = P.sepp({ x: 330, y: 1000 + 54 * 14, k: 14, pose: "asleep", view: -90, light: "moon", key: 1, mouth: smack > 0.3 ? "press" : undefined }, t);
+  const q = P.sepp({ x: 330, y: 1000 + 54 * 14, k: 14, pose: "asleep", view: -90, light: "moon", key: 1, fistDx: 3.9, fistDy: 6.4, mouth: smack > 0.3 ? "press" : undefined }, t);
   const cell = 9 * 14, qid = "sq6";
   const quilt = `<pattern id="${qid}" width="${cell * 2}" height="${cell * 2}" patternUnits="userSpaceOnUse"><rect width="${cell * 2}" height="${cell * 2}" fill="#8fd0d8"/><rect width="${cell}" height="${cell}" fill="#2f8a9a"/><rect x="${cell}" y="${cell}" width="${cell}" height="${cell}" fill="#2f8a9a"/></pattern>` +
     `<path d="M-60,1290 Q150,1170 330,1236 Q560,1210 760,1236 Q980,1200 1140,1290 V2000 H-60 Z" fill="url(#${qid})" stroke="#15111d" stroke-width="4" stroke-linejoin="round"/><path d="M-60,1290 Q150,1170 330,1236 Q560,1210 760,1236 Q980,1200 1140,1290 V2000 H-60 Z" fill="#0b0716" opacity="0.2"/>`;

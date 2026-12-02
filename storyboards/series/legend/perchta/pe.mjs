@@ -71,7 +71,7 @@ function capBox(ph, y) {
 }
 const hit = (b, f) => { const dx = Math.max(b.x0 - f.x, 0, f.x - b.x1), dy = Math.max(b.y0 - f.y, 0, f.y - b.y1); return dx * dx + dy * dy < (f.r * 0.62 + 10) ** 2; };
 // per-time caption slot override (director): lower area (y 1560-1700, above the app buttons) if no face is there, else y 260
-const CAP_LOW = [[22.2, 22.5], [58.2, 59.9], [64.9, 67.1]];
+const CAP_LOW = [[22.2, 22.5], [54.5, 56.3], [58.2, 59.9], [64.9, 67.1]];
 function capPick(ph, faces, time = -1) { const low = CAP_LOW.some(([a, b]) => time >= a - 0.05 && time <= b + 0.05); let best = CAPY[0], bs = 1e9; for (const y of low ? [1630, 260] : CAPY) { const b = capBox(ph, y), bad = faces.filter((f) => hit(b, f)).length; if (!bad) return y; if (bad < bs) { bs = bad; best = y; } } return best; }
 function phraseAt(ln, t) { const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi; }
 export function parts(time) {

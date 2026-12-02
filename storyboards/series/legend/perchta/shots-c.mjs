@@ -167,7 +167,7 @@ export function shot14(x) {
 // 15: x2.6 close: whole hood and face left, belly dome bottom-right, head top-right
 export function shot15(x) {
   const t = x.t, z = lerp(2.6, 2.68, ramp(t, 54.56, 56.26)), sniff = pulse(t, 54.6, 54.8), grin = seg(t, 55.3, 55.7);
-  const c = { perchta: { ...HOLD, bend: 1, face: "P-sniff", sniff, eyeOpen: t < 54.8 ? 0.12 : lerp(0.5, 1, grin), smile: grin, mouth: grin > 0.3 ? "smile" : "o", knife: "low" }, leni: false };
+  const c = { perchta: { ...HOLD, bend: 1, face: "P-sniff", sniff, eyeOpen: t < 54.8 ? 0.12 : lerp(0.5, 1, grin), smile: grin, mouth: grin > 0.3 ? "smile" : "o", knife: "low" }, leni: false, seppSt: { expr: "S-asleep" } };   // FIX 7: Sepp asleep, eyes shut (the shot-6 closed-eye curve)
   const sc = scene(t, c);
   const straw = t > 55.6 ? `<g transform="translate(${lerp(700, 680, ramp(t, 55.6, 56.2))},${lerp(600, 1100, seg(t, 55.6, 56.2))}) rotate(${lerp(-20, 30, ramp(t, 55.6, 56.2))})"><path d="M0,0 L90,8 M6,6 L86,-6" stroke="#f4d35e" stroke-width="7" stroke-linecap="round"/></g>` : "";
   return out(dark(view(sc, z, 842, 992, 480, 1080) + straw), [{ x: 480, y: 800, r: 330 }, { x: 790, y: 700, r: 200 }]);
