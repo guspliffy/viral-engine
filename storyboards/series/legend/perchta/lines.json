@@ -21,10 +21,9 @@
   },
   "S": {
    "ref": "engine/voice/targets/legend-kid-ref.wav",
-   "style": "a small boy of seven, whispering, cheeky, later flat and empty",
-   "steps": 30,
-   "cfg": 2.6,
-   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+   "style": "a seven-year-old boy from a film, natural child actor, clearly a small boy, speaks clearly with crisp diction",
+   "steps": 25,
+   "cfg": 3.0
   },
   "P": {
    "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
@@ -36,9 +35,8 @@
  },
  "say": {
   "L01": "If you wake up to step... slap... step... slap... don't move. Frau Pairkhta is already in your house.",
-  "L02": "Frau Pairkhta only wants to know one thing. What did you eat tonight?",
-  "L05": "Porridge and fish tonight. Nothing else. Or Pairkhta cuts it out of you.",
-  "L10": "Now it was Pairkhta's night. And she was already at the door."
+  "L10": "Now it was the last night. And Pairkhta was already at the door.",
+  "L17": "Pairkhta looked at the bowl. Then at Sepp. Then she ate."
  },
  "lines": [
   [
@@ -87,7 +85,7 @@
    "L09",
    "S",
    "Just one bite.",
-   "a cheeky whisper"
+   "cheeky, quiet, conspiratorial"
   ],
   [
    "L10",
