@@ -31,6 +31,14 @@
 //        46 u long (K = 5: 230 px). Reference scale for sheets K = 4 (184 px).
 //   eyeEcu(st)    Sela's eye close-up, FULL FRAME 1080 x 1920 px (NOT u): the 900 x 520 almond box x1.4 about the iris, iris centre (540,1000), iris r 238,
 //        pupil r = pupil x 1.4. st: { grow 0..1 (Lola's reflection 240 -> 270 px tall), pupil px (70; 52 = the squeezed 73 px), drift 0..1 (iris 6 px toward Lola), twitch 0..1, lola (true) }
+//   ---- ADDED 2 Dec 2026 (MISSING list in SHOT-SPEC; every new param is off by default, old calls draw exactly as before) ----
+//   clawHand(st)         the held-face hand free-standing (item 1): st { t, grip 0..1 (0.5), rot deg (0), arm u (22) }. Origin = wrist, fingers +y, forearm up. See its comment (below the creature).
+//   eyeEcu({ blink 0..1 (0), night false })   item 3: blink = upper lid closes (1 = shut); night = nipa leaf ends frame all four sides + no day-sky reflection in the iris.
+//   walkLegs(phase, view = "q", o)   item 5: legsJ for a walk cycle (q, s, b, f views), feet planted in stance. person(..., { weight: 0, legsJ: walkLegs(...) }); root moves J.vel per cycle.
+//   climbLegs(u, o)      item 6: legsJ for one ladder step (rung n -> n+1), u 0..1; o { alt 0|1, rise, rung 15 }. u 0 = the castD pose exactly.
+//   lyingLia({ headTurn deg })   item 9 (0): rolls the head on the pillow about its centre, neck stays joined; + clockwise on screen (both poses).
+//   person arms { n|f: { white 0..1 } }   item 10 (0): knuckle blanch on a grip / hold / any pose (paler skin on the four knuckle spots).
+//   heldFace({ k })      item 11: k px per u (default 24 = the full frame with roof and hand). With k: the face group alone, origin = face centre, hair mass included, no roof / back / hand.
 //   setLineScale(v)  multiplier on every ink / line stroke (1 default; heldFace uses 0.3 at 24 px/u)
 //   PEOPLE   the colour / size table per person. SEAT_BENCH/SEAT_STOOL/SEAT_BED seat presets (spec section 1-2 numbers).
 // Hand: a hand is always the limbs.mjs attachedArm 'simple' look (cuff:false for bare forearms), heads always sit on
@@ -229,6 +237,12 @@ export function ARM(S, Wt, o) {
   if (pose === "hold") ao.bar = { d: (o.bar?.d ?? 2.6) * 5, fill: o.bar?.fill ?? "#8a8794" };
   const ang = Math.atan2(W[0] - root.x / 5, -(W[1] - root.y / 5)) * 180 / Math.PI, cid = uid("hc");
   s += `<clipPath id="${cid}"><rect x="-40" y="-45" width="80" height="45.3" transform="translate(${f(W[0])},${f(W[1])}) rotate(${f(ang)})"/></clipPath><g clip-path="url(#${cid})"><g transform="scale(0.2)">${attachedArm(ao)}</g></g>`;
+  if (o.white > 0.01) {   // MISSING 10: knuckle blanch. A paler copy of the same hand, shown only over the four knuckle spots (soft: a wide faint ring + a core), cut at the wrist like the hand
+    const wk = clamp(o.white), kk = clamp(ao.scale, 0.15, Math.max(0.15, Math.hypot(W[0] * 5 - root.x, W[1] * 5 - root.y) / 300)), pale = attachedArm({ ...ao, skin: mix(skin, "#f4ece0", 0.7) });
+    const tf = `translate(${f(W[0] * 5)},${f(W[1] * 5)}) rotate(${f(ang)}) scale(${f(kk)})`, dH = clamp((ao.bar?.d ?? 30) / kk, 18, 90), ky = pose === "hold" ? -120 - dH / 2 - 8 : -165;
+    const ells = (m) => [-66, -22, 22, 66].map((fx) => `<ellipse transform="${tf}" cx="${fx}" cy="${f(ky)}" rx="${f(30 * m)}" ry="${f(26 * m)}"/>`).join(""), c1 = uid("wk"), c2 = uid("wk");
+    s += `<g clip-path="url(#${cid})"><g transform="scale(0.2)"><clipPath id="${c1}">${ells(1.45)}</clipPath><clipPath id="${c2}">${ells(1)}</clipPath><g clip-path="url(#${c1})" opacity="${f(0.45 * wk)}">${pale}</g><g clip-path="url(#${c2})" opacity="${f(0.92 * wk)}">${pale}</g></g></g>`;
+  }
   if (o.bandage) {
     const bc = "#f4efe6", bs = "#cfc8ba", u = 1 / 0.036, palm = "M-96,60 L-92,-130 Q0,-166 92,-130 L96,60 Z";
     let b = `<g transform="translate(${f(W[0])},${f(W[1])}) rotate(${f(ang)}) scale(0.036)">`;
@@ -277,6 +291,38 @@ function legs(c, st, view, band, o = {}) {
     return body([part], { rim: false, ink: 2.0 }); };
   const ft = (j, out) => foot(j[2][0], j[2][1] + 5 + heel, view, band, c, heel, out);
   return { far: leg(J.f) + ft(J.f, outF), near: leg(J.n) + ft(J.n, outN), J };
+}
+
+// ------------------------------------------------------------------ MISSING 5 and 6: leg cycles (legsJ for person(); build on the leg drawing above, nothing new drawn)
+// walkLegs(phase, view = "q", o = {}) -> legsJ { n, f, vel, kz }. phase 0..1 = one full cycle (two steps), wraps; the near leg heel-strikes at 0, the far leg at 0.5.
+//   view "q" / "s" (facing screen-RIGHT, like person()) | "b" (walking away) | "f" (toward the camera). Call person(..., { weight: 0, legsJ }).
+//   o { who "sela" (leg lengths), stride D = 40 u * hipY/84 (the stance foot travels D under the hip), stance 0.6 (share of the cycle a foot is down), lift 8 (u, swing clearance), depth 0.12 (b/f: screen y per u of forward travel), knee 7 (u: the knee stands at most this far in front of the hip-ankle line) }.
+//   PLANTED: in stance the ankle stays at y -5 and moves back under the hip at D / stance per cycle; move the figure root FORWARD by J.vel * phase (u; screen x in q/s,
+//   in b/f the root goes up (b) / down (f) the screen by J.vel * depth * phase and its scale follows your camera) and the foot does not slide. The foot is never turned (flat in swing).
+export function walkLegs(phase, view = "q", o = {}) {
+  const c = PEOPLE[o.who ?? "sela"], D = o.stride ?? 40 * (-c.hipY) / 84, B = o.stance ?? 0.6, H = o.lift ?? 8, kz = o.depth ?? 0.12, kmax = o.knee ?? 7, L1 = (c.kneeY - c.hipY) * 1.04, L2 = (-5 - c.kneeY) * 1.04;
+  const ph = ((phase % 1) + 1) % 1, hx = c.hipX, side = view === "b" || view === "f", dir = view === "f" ? -1 : 1;
+  const lat = view === "s" ? { n: [-0.5, 0.5, 0], f: [0.8, 2, 3] } : side ? { n: [-hx, -hx - 0.5, -hx - 1], f: [hx, hx + 0.5, hx + 1] } : { n: [-hx, -6, -c.ankX], f: [hx, 5, c.ankX - 1] };
+  const leg = (off, L) => {
+    const p = (ph - off + 1) % 1; let x, lift = 0;
+    if (p < B) x = D / 2 - D * p / B;                                                      // stance: the foot goes back under the hip at the body's speed
+    else { const s = (p - B) / (1 - B); x = -D / 2 + D * s * s * (3 - 2 * s); lift = H * Math.sin(Math.PI * s); }   // swing: forward, lifted
+    const A = [x, -5 - lift], hip = [0, c.hipY], E = ik(hip, A, L1, L2, [x + 100, (c.hipY + A[1]) / 2]).E, M = [(hip[0] + A[0]) / 2, (hip[1] + A[1]) / 2], dE = Math.hypot(E[0] - M[0], E[1] - M[1]) || 1e-6, kk = Math.min(1, kmax / dE), K = [M[0] + (E[0] - M[0]) * kk, M[1] + (E[1] - M[1]) * kk];   // knee forward of the hip-ankle chord, at most kmax (the shin / thigh shorten a little instead of the knee poking out of a skirt)
+    const sc = (q, i) => side ? [L[i], q[1] - dir * q[0] * kz] : [L[i] + q[0], q[1]];
+    return [sc(hip, 0), sc(K, 1), sc(A, 2)];
+  };
+  return { n: leg(0, lat.n), f: leg(0.5, lat.f), vel: D / B, kz };
+}
+// climbLegs(u, o = {}) -> legsJ { n, f, rise, rung }: ONE ladder step (rung n -> n+1), u 0..1, the castD pose at u 0: near foot on the upper rung (ankle -20), far foot on the lower (ankle -5).
+//   The far foot (alt 0) lifts two rungs (30 u) over u 0.1-0.9 and ends where the near one was; the near foot is pinned to its rung. o { alt 0 (1 = the near foot moves; use it
+//   for the next step: the end pose of alt 0 is the start pose of alt 1 with the roles swapped), rise (0..1, how far the root has climbed; default smoothstep(u): raise the figure root by
+//   J.rise * J.rung u = 15 u = the porch ladder's 0.15 m, and the pinned foot stays on its rung), rung 15 }. Feet flat; both soles on a rung at u 0 and u 1.
+export function climbLegs(u, o = {}) {
+  const uu = clamp(u, 0, 1), ss = (v) => v * v * (3 - 2 * v), rung = o.rung ?? 15, rise = o.rise ?? ss(uu), alt = o.alt ? 1 : 0;
+  const s = clamp((uu - 0.1) / 0.8, 0, 1), hw = 2 * rung * ss(s), R = rung * rise, bulge = Math.sin(Math.PI * s);
+  const pose = (sg, up, bul) => { const p = clamp(up / rung, 0, 1); return [[sg * 7, -84], [lerp(5, 10, p) + 8 * bul, lerp(-44, -52, p) - 8 * bul], [lerp(5, 6, p), -5 - up]]; };   // sg -1 near, +1 far
+  const mv = pose(alt ? -1 : 1, hw - R, bulge), st = pose(alt ? 1 : -1, rung - R, 0);
+  return alt ? { n: mv, f: st, rise, rung } : { n: st, f: mv, rise, rung };
 }
 
 // ------------------------------------------------------------------ garments
@@ -440,7 +486,7 @@ export function person(who, st = {}) {
   const sub = seat && st.armsAbs ? [0, -seat.dy] : [0, 0];
   const restW = (S, side) => view === "s" ? [S[0] + 0.5, S[1] + c.lu + c.lf - 1] : side < 0 ? [S[0] + 5, S[1] + (c.lu + c.lf) * 0.985] : [S[0] + 1.2, S[1] + (c.lu + c.lf) * 0.995];   // near arm bent 15 deg, hand 4 u in front of the thigh; far arm 6 deg
   const armO = (side, a) => {
-    const base = armOpts(c, { pose: a?.pose ?? "open", bar: a?.bar, bandage: a?.bandage, hint: a?.E ? [a.E[0] + sub[0], a.E[1] + sub[1]] : [(side < 0 ? SN : SF)[0] + (side * 3), (side < 0 ? SN : SF)[1] + c.lu] });
+    const base = armOpts(c, { pose: a?.pose ?? "open", bar: a?.bar, bandage: a?.bandage, white: a?.white, hint: a?.E ? [a.E[0] + sub[0], a.E[1] + sub[1]] : [(side < 0 ? SN : SF)[0] + (side * 3), (side < 0 ? SN : SF)[1] + c.lu] });
     if (who === "sela") Object.assign(base, { sleeve: "puff", puff: SELA.blouse, puffS: SELA.blouseS });
     if (who === "lola") Object.assign(base, { sleeve: "lola", col: LOLA.blouse, colS: LOLA.blouseS });
     if (who === "lia") Object.assign(base, { cap: LIA.duster, capS: LIA.dusterS });
@@ -513,7 +559,7 @@ export function garlicBraid(cx, cy, L = 32) {   // hangs from a nail at (cx, cy)
 
 // ------------------------------------------------------------------ Lia in bed (origin: mattress top under the crown, x toward the feet)
 export function lyingLia(st = {}) {
-  const c = PEOPLE.lia, pose = st.pose ?? "back", t = st.t || 0, br = (st.breath ?? 1) * 0.5 * (1 + Math.sin(2 * Math.PI * t / 4.8)), B = { c: "#e8553d", s: "#bf3d2c", stripe: "#f6dfae" };
+  const c = PEOPLE.lia, pose = st.pose ?? "back", t = st.t || 0, turn = st.headTurn || 0, br = (st.breath ?? 1) * 0.5 * (1 + Math.sin(2 * Math.PI * t / 4.8)), B = { c: "#e8553d", s: "#bf3d2c", stripe: "#f6dfae" };
   const pillowD = "M-8,0 Q-8,-9 0,-9 Q13,-6 28,-9 Q36,-9 36,0 Z";
   let s = bedProp();
   const pillowBack = form(pillowD, "#d8d2ea", "#b5aed0", { sw: 0.9 });
@@ -521,8 +567,8 @@ export function lyingLia(st = {}) {
   const hair = (cx, cy, rot, fx) => `<g transform="translate(${f(cx)},${f(cy)}) rotate(${rot})">${headSvg("lia", { ...face, fx })}</g>`;
   if (pose === "back") {
     s += pillowBack;
-    s += attachedNeck({ base: { x: 33, y: -10 }, head: { x: 13, y: -11 }, rot: -72, scale: 1, jaw: 11, wTop: c.nT, wBot: c.nB, skin: c.skin, skinS: c.skinS, lw: 1 });
-    s += hair(13, -11, -72, 0.75);
+    s += attachedNeck({ base: { x: 33, y: -10 }, head: { x: 13, y: -11 }, rot: -72 + turn, scale: 1, jaw: 11, wTop: c.nT, wBot: c.nB, skin: c.skin, skinS: c.skinS, lw: 1 });
+    s += hair(13, -11, -72 + turn, 0.75);
     s += clipRect(form(pillowD, "#d8d2ea", "#b5aed0", { sw: 0.9 }), -20, -3, 40, 4);   // head sunk 30 % into the pillow
     const top = (x) => { const P_ = [[39, -18], [46, -19], [56, -18], [66, -26], [76, -34], [84, -36], [92, -34], [100, -26], [108, -17], [118, -14], [130, -15], [150, -17], [166, -12]]; for (let i = 1; i < P_.length; i++) if (x <= P_[i][0]) return lerp(P_[i - 1][1], P_[i][1], (x - P_[i - 1][0]) / (P_[i][0] - P_[i - 1][0])); return -12; };
     const bd = `M38,-6 Q35,-13 39,-18 ${curve([[39, -18], [46, -19], [56, -18]])}C66,-20 70,-36 84,-36 C98,-36 102,-20 108,-17 ${curve([[108, -17], [118, -14], [130, -15]])}Q158,-20 166,-12 L172,4 L38,4 Z`;
@@ -539,8 +585,8 @@ export function lyingLia(st = {}) {
     s += pillowBack;
     const bd = `M36,0 Q36,-14 40,-24 Q44,-30 50,-29 Q60,-28 70,-23 Q86,-24 100,-31 Q110,-28 118,-24 Q124,-22 130,-20 Q142,-16 152,-12 Q166,-12 168,4 L94,4 Q80,6 66,4 L36,4 Z`;
     const hw = [ARM([40, -10], [16, -5], armOpts(c, { hint: [28, -26], pose: "palm", handAng: 300 })).svg];
-    s += attachedNeck({ base: { x: 34, y: -12 }, head: { x: 14, y: -13 }, rot: -90, scale: 1, jaw: 11, wTop: c.nT, wBot: c.nB, skin: c.skin, skinS: c.skinS, lw: 1 });
-    s += hw[0] + hair(14, -13, -90, 0.2) + clipRect(form(pillowD, "#d8d2ea", "#b5aed0", { sw: 0.9 }), -20, -2, 40, 4);
+    s += attachedNeck({ base: { x: 34, y: -12 }, head: { x: 14, y: -13 }, rot: -90 + turn, scale: 1, jaw: 11, wTop: c.nT, wBot: c.nB, skin: c.skin, skinS: c.skinS, lw: 1 });
+    s += hw[0] + hair(14, -13, -90 + turn, 0.2) + clipRect(form(pillowD, "#d8d2ea", "#b5aed0", { sw: 0.9 }), -20, -2, 40, 4);
     s += form(bd, B.c, B.s, { noInk: true });
     s += clipTo(bd, Array.from({ length: 11 }, (_, i) => { const x = 46 + i * 11, bend = 9 * clamp(1 - Math.abs(x - 80) / 24); return lineP(`M${x},-34 Q${f(x + 2)},${f(-12 - bend)} ${x},3`, B.stripe, 2.5); }).join(""));
     const belly = `M63,-13 C63,-26 97,-26 97,-13 C97,-2 90,5 80,5 C70,5 63,-2 63,-13 Z`;   // the belly lies forward and sags 5 u over the mattress edge
@@ -575,7 +621,7 @@ export function newborn(st = {}) {
 // ------------------------------------------------------------------ the eye close-up, FULL FRAME 1080 x 1920 px: the almond box (900 x 520, centre of the iris (450,255)) is scaled x1.4 about the iris
 // and the iris centre sits at (540,1000): iris r 238, pupil r = pupil px x 1.4, both corners 35 px outside the frame; Lola upside down in the pupil (light on dark)
 export function eyeEcu(st = {}) {
-  const { grow = 0, pupil = 70, drift = 0, twitch = 0, lola = true } = st, K = 1.4, F = (x, y) => [540 + (x - 450) * K, 1000 + (y - 255) * K];
+  const { grow = 0, pupil = 70, drift = 0, twitch = 0, lola = true, blink = 0, night = false } = st, K = 1.4, F = (x, y) => [540 + (x - 450) * K, 1000 + (y - 255) * K];
   const almond = "M40,290 Q380,40 860,236 Q520,470 40,290 Z", upper = "M40,290 Q380,40 860,236", lower = `M40,290 Q520,${470 - 6 * twitch} 860,236`;
   const aid = uid("a"), iid = uid("i"), cx = 450 - 4.5 * drift, cy = 255 + 4 * drift, sk = SELA_SKIN;
   let s = fillP("M0,0 H1080 V1920 H0 Z", sk);
@@ -599,7 +645,7 @@ export function eyeEcu(st = {}) {
   let ir = circ(cx, cy, 170, "#5a3418") + `<circle cx="${f(cx)}" cy="${f(cy)}" r="164" fill="none" stroke="#2e1a0e" stroke-width="12"/>`;
   for (let i = 0; i < 18; i++) { const a = (i * 20 + hash(i) * 8) * Math.PI / 180; ir += lineP(`M${f(cx + Math.cos(a) * 78)},${f(cy + Math.sin(a) * 78)} L${f(cx + Math.cos(a) * 150)},${f(cy + Math.sin(a) * 150)}`, "#7a4a22", 4); }
   ir += circ(cx, cy, pupil, "#0b0710");
-  ir += `<rect x="${cx - 200}" y="100" width="400" height="70" fill="#9fd0e8" opacity="0.5"/><rect x="${cx - 200}" y="350" width="400" height="120" fill="#3a2416" opacity="0.6"/>`;
+  ir += (night ? "" : `<rect x="${cx - 200}" y="100" width="400" height="70" fill="#9fd0e8" opacity="0.5"/>`) + `<rect x="${cx - 200}" y="350" width="400" height="120" fill="#3a2416" opacity="0.6"/>`;   // night: no day sky in the eye
   if (lola) {
     // Lola upside down, light on dark, 240 px tall x 100 px wide growing to 270 (frame px, so drawn at 1 / 1.4 inside the scaled box)
     const g = 1 + grow * 30 / 240, R = "#fff3d6";
@@ -614,14 +660,35 @@ export function eyeEcu(st = {}) {
   }
   s += `<g clip-path="url(#${iid})">${ir}</g>`;
   s += fillP("M505,152 h54 a8,8 0 0 1 8,8 v20 a8,8 0 0 1 -8,8 h-54 a8,8 0 0 1 -8,-8 v-20 a8,8 0 0 1 8,-8 Z", "#ffffff", `opacity="0.92" transform="translate(${f(-4.5 * drift)},${f(4 * drift)})"`) + circ(392 - 4.5 * drift, 318 + 4 * drift, 10, "#ffffff", `opacity="0.6"`);
+  // blink 0..1 (MISSING 3): the upper lid comes down on the lower lid's curve (skin over the eye, inside the almond); 1 = shut
+  const bl = clamp(blink, 0, 1), lq = [lerp(380, 520, bl), lerp(40, 470 - 6 * twitch, bl)], lidD = `M40,290 Q${f(lq[0])},${f(lq[1])} 860,236`;
+  if (bl > 0.001) s += fillP(`M40,290 Q380,40 860,236 Q${f(lq[0])},${f(lq[1])} 40,290 Z`, sk) + lineP(lidD, "#a36a48", 26, `opacity="${f(0.45 * bl)}"`);
   s += `</g>`;
-  s += lineP(upper, INK, 14);
+  s += lineP(bl > 0.001 ? lidD : upper, INK, 14);
+  if (bl > 0.001) {
+    s += lineP(upper, "#a36a48", 7, `opacity="${f(0.55 * bl)}"`);   // the lid fold stays where the open lid was
+    for (let i = 0; i < 8 && bl > 0.5; i++) { const u = 0.1 + i * 0.1, w = 1 - u, bx = w * w * 40 + 2 * w * u * lq[0] + u * u * 860, by = w * w * 290 + 2 * w * u * lq[1] + u * u * 236; s += lineP(`M${f(bx)},${f(by)} l${f((hash(i + 60) - 0.5) * 5)},${f((11 + 6 * hash(i + 70)) * bl)}`, INK, 4); }
+  }
   for (const [k, L] of [[0, 40], [1, 34], [2, 26]]) { const a = (-30 - k * 16) * Math.PI / 180; s += lineP(`M${f(860 - k * 9)},${f(236 + k * 6)} l${f(Math.cos(a) * L)},${f(Math.sin(a) * L)}`, INK, 9); }
   s += lineP(lower, "#7a4a3a", 5) + fillP("M40,290 L74,278 L72,306 Z", "#e59a8a");
   s += `</g>`;
   // lower lashes (8, 14-20 px) and the 3 laugh lines from the outer corner (80 / 100 / 70 px, 7 px wide, box px)
   for (let i = 0; i < 8; i++) { const u = 0.14 + i * 0.1, w = 1 - u, bx = w * w * 40 + 2 * w * u * 520 + u * u * 860, by = w * w * 290 + 2 * w * u * (470 - 6 * twitch) + u * u * 236, p = F(bx, by); s += lineP(`M${f(p[0])},${f(p[1])} l${f((hash(i + 40) - 0.5) * 6)},${f(14 + 6 * hash(i))}`, "#241620", 4); }
   { const p0 = F(872, 236); [[80, -30], [100, 0], [70, 28]].forEach(([L, a]) => { s += lineP(`M${f(p0[0])},${f(p0[1])} l${f(Math.cos(a * Math.PI / 180) * L)},${f(Math.sin(a * Math.PI / 180) * L)}`, "#a36a48", 7, `opacity="0.5"`); }); }
+  if (night) s += ecuThatch();
+  return s;
+}
+// night = the eye seen through the gap: torn nipa leaf ends frame the picture on all four sides (the held-face thatch colours; leaf tips point into the picture,
+// <= 200 px at the top, 170 at the bottom, 90 at the sides; the eye box, brow and laugh-line area stay clear), a few amber lamp-rim strokes on the leaf tips
+function ecuThatch() {
+  const LC = ["#4a1c58", "#5e2468", "#3a1448", "#6a2a70"], leaf = (x, y, dx, dy, w, i, rim) => {   // base centre (x, y), tip at (x + dx, y + dy), base width w across the leaf
+    const L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, tx = x + dx, ty = y + dy;
+    return `<path d="M${f(x - nx * w / 2)},${f(y - ny * w / 2)} L${f(x + nx * w / 2)},${f(y + ny * w / 2)} L${f(tx + nx * 4 - dx * 0.1)},${f(ty + ny * 4 - dy * 0.1)} L${f(tx)},${f(ty)} L${f(tx - nx * 7 - dx * 0.2)},${f(ty - ny * 7 - dy * 0.2)} Z" fill="${LC[i % 4]}"/>` + (rim ? lineP(`M${f(tx - nx * 7 - dx * 0.2)},${f(ty - ny * 7 - dy * 0.2)} L${f(tx)},${f(ty)}`, "#ffb45a", 3, `opacity="0.75"`) : "");
+  };
+  let s = `<path d="M0,0 H1080 V70 L0,84 Z" fill="#3a1448"/><path d="M0,1920 H1080 V1850 L0,1860 Z" fill="#3a1448"/><path d="M0,0 V1920 H26 V0 Z M1080,0 V1920 H1054 V0 Z" fill="#3a1448"/>`;
+  for (let i = 0; i < 16; i++) { const x = i * 70 - 12 + (hash(i + 5200) - 0.5) * 16; s += leaf(x, 40, 12 + (hash(i + 5240) - 0.5) * 16, 100 + 100 * hash(i + 5220), 56 + 28 * hash(i + 5260), i, i % 3 === 0); }
+  for (let i = 0; i < 16; i++) { const x = i * 70 + 10 + (hash(i + 5300) - 0.5) * 16; s += leaf(x, 1880, -10 + (hash(i + 5340) - 0.5) * 16, -(90 + 80 * hash(i + 5320)), 56 + 28 * hash(i + 5360), i + 1, i % 3 === 1); }
+  for (let i = 0; i < 8; i++) { const y = 150 + i * 215 + (hash(i + 5400) - 0.5) * 30; s += leaf(14, y, 40 + 50 * hash(i + 5420), 8 + (hash(i + 5440) - 0.5) * 20, 70 + 24 * hash(i + 5460), i + 2, i % 3 === 2) + leaf(1066, y + 100, -(40 + 50 * hash(i + 5480)), 8 + (hash(i + 5500) - 0.5) * 20, 70 + 24 * hash(i + 5520), i + 3, i % 3 === 0); }
   return s;
 }
 const SELA_SKIN = "#c48a60";
@@ -1335,26 +1402,38 @@ function hfClaw(x, y, dir, L, rw, hook, turn) {
   return `<path d="${polyD(poly)}" fill="${TK.claw}" stroke="${INK}" stroke-width="0.12" stroke-linejoin="round"/>` + rimRuns(poly, [], { w: 0.16, off: 0.12, color: HF.amber, dir: nrm([-0.4, 1]), cos: 0.2 });
 }
 // the hand gripping the eave pole: a thin long grey hand (palm + 4 finger lobes with knuckle bumps + thumb), long hooked black claws over the edge
-function hfHand(t) {
-  const fl = 0.5 + 0.5 * Math.sin(t * 2), parts = [];
-  parts.push({ pts: taperPoly([[0.4, -16], [0.1, -11], [0, -7.2]], [3.9, 3.5, 3.3], { n: 6 }), fill: TK.skin });
+function hfHand(t, o = {}) {
+  // o (clawHand only; heldFace calls hfHand(t) and draws exactly as before): grip 0..1 (0.5 = the held-face hand), arm = extra forearm length in u
+  const fl = 0.5 + 0.5 * Math.sin(t * 2), parts = [], G = o.grip ?? 0.5;
+  const splay = 1 + (0.5 - G) * 0.8, lenK = 1 - (G - 0.5) * 0.4, curl = Math.max(0, G - 0.5) * 60, hookAdd = (G - 0.5) * 44;
+  parts.push({ pts: o.arm ? taperPoly([[0.7, -16 - o.arm], [0.4, -16], [0.1, -11], [0, -7.2]], [4.2, 3.9, 3.5, 3.3], { n: 6 }) : taperPoly([[0.4, -16], [0.1, -11], [0, -7.2]], [3.9, 3.5, 3.3], { n: 6 }), fill: TK.skin });
   parts.push({ pts: crDense([[-1.8, -7.6], [1.8, -7.6], [2.7, -4.2], [3.5, -0.9], [2.6, 0.5], [0, 0.7], [-2.6, 0.5], [-3.6, -0.9], [-2.8, -4.2]], 5, true), fill: TK.skin, shade: TK.shade, frac: 0.36 });
   const fingers = [[-2.55, 0.86, -7], [-0.85, 1, -2], [0.85, 0.96, 3], [2.55, 0.78, 8]], tips = [];
-  fingers.forEach(([x0, k, a]) => {
-    const v = [Math.sin(rad(a)), Math.cos(rad(a))], j1 = [x0 + v[0] * 1.9 * k, -0.4 + v[1] * 1.9 * k], j2 = [j1[0] + v[0] * 1.5 * k, j1[1] + v[1] * 1.5 * k], tp = [j2[0] + v[0] * 1.1 * k, j2[1] + v[1] * 1.1 * k];
+  fingers.forEach(([x0, k, a0]) => {
+    const a = a0 * splay, kk = k * lenK, v = [Math.sin(rad(a)), Math.cos(rad(a))], v2 = [Math.sin(rad(a - curl * 0.5)), Math.cos(rad(a - curl * 0.5))], v3 = [Math.sin(rad(a - curl)), Math.cos(rad(a - curl))];
+    const j1 = [x0 + v[0] * 1.9 * kk, -0.4 + v[1] * 1.9 * kk], j2 = [j1[0] + v2[0] * 1.5 * kk, j1[1] + v2[1] * 1.5 * kk], tp = [j2[0] + v3[0] * 1.1 * kk, j2[1] + v3[1] * 1.1 * kk];
     parts.push({ pts: taperPoly([[x0, -1.2], [x0 + v[0] * 0.8, -0.2 + v[1] * 0.8], j1, lerp2(j1, j2, 0.5), j2, tp], [1.5, 1.32, 1.42, 1.22, 1.3, 1.05], { n: 5 }), fill: TK.skin });
-    tips.push({ p: add2(tp, v, 0.35), a: 90 - a, j1, j2, v });
+    tips.push({ p: add2(tp, v3, 0.35), a: 90 - (a - curl), j1, j2, v, v2 });
   });
   parts.push({ pts: taperPoly([[-2.4, -5.0], [-3.9, -3.2], [-4.7, -1.2]], [2.0, 1.5, 1.15], { n: 5 }), fill: TK.skin });
   let deco = "";
-  tips.forEach(({ j1, j2, v }) => { const n_ = [-v[1], v[0]]; for (const j of [j1, j2]) deco += lineP(lineD([add2(j, n_, -0.45), add2(add2(j, n_, 0.45), v, 0.15)]), TK.shade, 0.12); });
+  tips.forEach(({ j1, j2, v, v2 }) => { for (const [j, w] of [[j1, v], [j2, v2]]) { const n_ = [-w[1], w[0]]; deco += lineP(lineD([add2(j, n_, -0.45), add2(add2(j, n_, 0.45), w, 0.15)]), TK.shade, 0.12); } });
   fingers.forEach(([x0]) => { deco += ellp(x0, -1.0, 0.5, 0.3, TK.sheen, `opacity="0.6"`); });
   deco += lineP("M-1.7,-6.4 L-2.5,-1.6 M-0.4,-6.6 L-0.85,-1.6 M0.9,-6.6 L0.85,-1.6", TK.shade, 0.12, `opacity="0.55"`);
   parts[1].deco = deco;
   let s = body(parts, { rim: false, ink: 0.3 });
-  tips.forEach(({ p, a }, i) => { s += hfClaw(p[0], p[1], a, 4.2, 1.0, 85 + fl * 6, 1); });
-  s += hfClaw(-4.9, -0.8, 115, 3.4, 1.0, 70, -1);
+  tips.forEach(({ p, a }, i) => { s += hfClaw(p[0], p[1], a, 4.2, 1.0, 85 + fl * 6 + hookAdd, 1); });
+  s += hfClaw(-4.9, -0.8, 115, 3.4, 1.0, 70 + hookAdd, -1);
   return s;
+}
+// ---- MISSING 1: the held-face hand as a free-standing hand (same drawing). Origin = the wrist (palm top), fingers +y, the forearm runs up (-y) arm u (22) so it can
+// pass through the gap. st { t (claw flex 0.32 Hz), grip 0..1 (0.5 = the held-face hand; 0 open: fingers fanned and long, claws near straight; 1 hooked: fingers
+// short, curled, claws hooked), rot deg about the wrist (0; + clockwise on screen), arm u (22) }. Size: palm 6.5 u wide, fingers 4.5 u, claws 4.2 u (K = 12: hand 150 px long).
+export function clawHand(st = {}) {
+  const prev = LWS; setLineScale(1);
+  const g = `<g transform="rotate(${f(st.rot || 0)}) translate(0,7.4)">${hfHand(st.t || 0, { grip: clamp(st.grip ?? 0.5, 0, 1), arm: st.arm ?? 22 })}</g>`;
+  setLineScale(prev);
+  return g;
 }
 // stand-in roof (SET 1 `silence` replaces it): back = roof underside + the sky in the gap; front = the torn thatch edge with the gap, two poles
 function hfRoofBack() {
@@ -1381,11 +1460,13 @@ function hfRoofFront() {
   return s + pole(-40, 330, 425, 226, 46) + pole(1120, 150, 700, 236, 40);
 }
 export function heldFace(st = {}) {
-  const t = st.t || 0, K = 24, YC = st.yc ?? 1010, swing = 2.5 * Math.sin(2 * Math.PI * (t - 0.2) / 2.2), swingH = 2.5 * Math.sin(2 * Math.PI * t / 2.2), lift = st.lift || 0, salt = st.salt || 0;
+  // st.k (MISSING 11): px per u. Given, it returns the face group ALONE (hair mass, neck, face, tongue, flower), no back / roof / hand, origin = the face centre
+  // (the point the swing turns about; the face hangs upside down, the neck runs up (-y), the hair mass down (+y): neck top y -46 u, hair end +36 u). Default 24, full frame.
+  const t = st.t || 0, K = st.k ?? 24, YC = st.yc ?? 1010, swing = 2.5 * Math.sin(2 * Math.PI * (t - 0.2) / 2.2), swingH = 2.5 * Math.sin(2 * Math.PI * t / 2.2), lift = st.lift || 0, salt = st.salt || 0;
   const blink = st.blink ?? (t > 1.2 && t < 1.5 ? Math.sin((t - 1.2) / 0.3 * Math.PI) : 0), lens = Math.max(st.lens ?? 2.6, 3.4 * salt), open = (st.open ?? 0.62) * (1 - blink) * (1 - salt), GY = HF_GY;
-  const roof = st.bg !== false && st.roof !== false, y0 = f(YC - lift * K);
+  const alone = st.k != null, roof = !alone && st.bg !== false && st.roof !== false, y0 = f(YC - lift * K);
   setLineScale(1);
-  let g = `<g transform="translate(540,${y0}) scale(${K})">`;
+  let g = alone ? `<g transform="scale(${f(K)})">` : `<g transform="translate(540,${y0}) scale(${K})">`;
   g += `<g transform="rotate(${f(swingH)} 0 ${GY}) rotate(${f(swing - swingH)} 0 0)">${hfHairBack(t)}</g>`;
   g += `<g transform="rotate(${f(swingH)} 0 ${GY})">${hfNeck()}</g>`;
   const fc = hfFace({ open, lens, look: st.look ?? 0.15, lookY: st.lookY ?? 0 });
@@ -1395,6 +1476,7 @@ export function heldFace(st = {}) {
   g += `<g transform="translate(${pt(fc.root)}) rotate(${f(-(180 + swingH))})">${tg}</g>${fc.upperTeeth}</g>`;
   g += `<g transform="rotate(${f(swingH)} 0 ${GY}) rotate(${f(swing - swingH)} 0 0)">${hfCheekStrands()}${wilted(14.0, -1.2, -24, 2, 1.3, 0.55)}</g>`;
   g += `</g>`;
+  if (alone) return g;
   const hand = `<g transform="translate(192,${f(250 - lift * K)}) rotate(-13) scale(${K})">${hfHand(t)}</g>`;
   return (st.bg !== false ? hfRoofBack() : "") + g + (roof ? hfRoofFront() : "") + hand;
 }

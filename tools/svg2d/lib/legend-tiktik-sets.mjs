@@ -22,6 +22,9 @@
 //   garlic 0 (0 = not hung yet, rises onto the nail by 1), flame 1 (0..1), bend 0 (-1..1, + leans toward the gap = to +X), lamp 1 (0..1 pool + flame),
 //   cradle 4 (swing amplitude in degrees; 0 = still, as in shot 24), flash 0 (0..1 white sparkle band from the stool to the gap), sun 0 (0..1 gold shaft
 //   from the window), opening 1 (1 = net front panel tied back, 0 = closed), rim (default = max(0, threat): cold rim on gap + window), base true.
+//   ADDED 2 Dec 2026 (MISSING 2, 7, 8; all off by default): blood 0 (0..1: a dried smear, #a3122e mixed toward nipaS, on the gap leaf at the gap's left edge (-X), over the rim
+//   and a drip streak onto the thatch; needs gap > 0; the board keeps passing it in later shots), winMoon 0 (0..1: the moon disc crosses the window sky left -> right behind the tree line;
+//   0 = not drawn, night only), flashFrom null ([X, Y, Z] metres: where the salt band starts; default the stool side [-1.2, 1.0, 2.9]; Lia's hand about [-0.25, 1.0, 3.0]).
 //   Returns { back, light, front, flame:{x,y,s} } ; the room is open on the camera side (Z < 1.0).
 // ---- SET 2 cutaway(c, t, st): section through the house (frame 0). st as room() + moon [x,y,r]. CAM.cutaway. Returns { back (sky + section + room), light, front,
 //   ridge: {x, y} screen px of the thatch top where the creature crouches (feet; y 603), ridgeUnder: {x, y 728} the ridge line under the thatch, gapPx: {x, y} the gap }.
@@ -349,10 +352,18 @@ function banana(x, y, h, col, colS, sw, seed = 1) {
 // a far-away flat tree line with seeded bumps (y base, amp px)
 function treeLine(x0, x1, yb, amp, col, seed) { let d = `M${n(x0)},${n(yb + 80)} L${n(x0)},${n(yb)}`; for (let x = x0; x <= x1; x += 18) d += ` L${n(x)},${n(yb - amp * (0.3 + 0.7 * hash(seed + Math.floor(x / 18))) - amp * 0.35 * Math.sin(x / 90 + seed))}`; return `<path d="${d} L${n(x1)},${n(yb + 80)} Z" fill="${col}"/>`; }
 // the night seen through a window opening wq (screen polygon)
-function outsideView(wq, t) {
+function outsideView(wq, t, moon = 0) {
   const xs = wq.map((p) => p.x), ys = wq.map((p) => p.y), bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys), w = bx1 - bx0, h = by1 - by0;
   let s = skyRect(bx0 - 2, by0 - 2, w + 4, h + 4);
   if (MODE === "night") for (let i = 0; i < 9; i++) s += star4(bx0 + hash(i + 40) * w, by0 + hash(i + 60) * h * 0.55, 2 + 3 * hash(i + 80), "#fff6e0", 0.35 + 0.5 * hash(i + 70));
+  // winMoon (MISSING 7): the moon disc crosses the window sky left -> right (0 = not drawn, > 0 = centre at that fraction of the window width + one radius each side), behind the tree line
+  if (MODE === "night" && moon > 0.001) {
+    const R = h * 0.2, u = clamp(moon), mx = lerp(bx0 - R * 1.3, bx1 + R * 1.3, u), my = by0 + h * (0.5 - 0.22 * Math.sin(Math.PI * u)), ms = mix(M.moon, M.sky3, 0.3);
+    const ring = (r, seed) => blob(Array.from({ length: 18 }, (_, i) => { const a = i / 18 * Math.PI * 2, rr = r * (1 + jit(seed + i, 0.016)); return { x: mx + Math.cos(a) * rr, y: my + Math.sin(a) * rr }; }));
+    s += `<path d="${ring(R * 1.7, 31)}" fill="${M.moon}" opacity="0.05"/><path d="${ring(R * 1.3, 32)}" fill="${M.moon}" opacity="0.08"/><path d="${ring(R, 33)}" fill="${M.moon}"/>`;
+    s += `<path d="M${n(mx + R * 0.2)},${n(my - R * 0.97)} Q${n(mx + R * 1.3)},${n(my)} ${n(mx + R * 0.15)},${n(my + R * 0.98)} Q${n(mx + R * 0.8)},${n(my)} ${n(mx + R * 0.2)},${n(my - R * 0.97)} Z" fill="${ms}" opacity="0.7"/>`;
+    for (const [ax, ay, r] of [[-0.32, -0.3, 0.17], [0.2, 0.34, 0.12], [-0.42, 0.36, 0.08]]) s += `<ellipse cx="${n(mx + ax * R)}" cy="${n(my + ay * R)}" rx="${n(r * R)}" ry="${n(r * R * 0.85)}" fill="${ms}" opacity="0.8"/>`;
+  }
   s += treeLine(bx0 - 4, bx1 + 4, by1 - h * 0.26, h * 0.14, mix(M.foliage, M.sky3, 0.22), 5);
   s += palm(bx0 + w * 0.28, by1 + 4, h * 0.95, M.foliage, M.foliageS, 2, 3, 0.1);
   s += palm(bx0 + w * 0.78, by1 + 4, h * 0.62, M.foliage, M.foliageS, 2, 7, -0.12);
@@ -392,6 +403,19 @@ function thatch(c, o, zn, zb) {
 }
 // the gap: sized by o.gap (see header). returns { svg, pts } ; pts = screen polygon
 export function gapSize(g) { g = clamp(g); return g <= 0 ? { w: 0, h: 0 } : g <= 0.4 ? { w: lerp(0, 0.08, g / 0.4), h: lerp(0, 0.02, g / 0.4) } : { w: lerp(0.08, 0.4, (g - 0.4) / 0.6), h: lerp(0.02, 0.3, (g - 0.4) / 0.6) }; }
+// a dried smear on one gap leaf (A, B = the two ring points, T = the leaf tip, screen px): a crust blob across the leaf that runs over the rim onto the thatch,
+// a darker core, 3 hairline cracks and a thin drip streak. Colour #a3122e mixed toward nipaS. k 0..1 = size and strength.
+function bloodSmear(A, B, T, k) {
+  const BL = mix("#a3122e", M.nipaS, 0.35), BD = mix(BL, M.dark, 0.4), g = 0.55 + 0.45 * k;
+  const lp = (u, v) => ({ x: lerp(lerp(A.x, B.x, u), T.x, v), y: lerp(lerp(A.y, B.y, u), T.y, v) });
+  const outer = [[-0.15, -0.5], [0.3, -0.8], [0.8, -0.55], [1.12, -0.05], [1.0, 0.5], [0.72, 0.8], [0.42, 0.62], [0.12, 0.42], [-0.2, 0.0]];
+  const inner = [[0.12, -0.3], [0.55, -0.4], [0.86, -0.1], [0.78, 0.3], [0.5, 0.42], [0.2, 0.18]];
+  const shp = (pts, seed, sc) => blob(pts.map(([u, v], j) => lp(0.5 + (u - 0.5) * sc + jit(seed + j, 0.04), v * sc + jit(seed + j + 0.5, 0.04))));
+  let s = `<path d="${shp(outer, 900, g)}" fill="${BL}" opacity="${n(0.5 + 0.5 * k)}"/><path d="${shp(inner, 920, g)}" fill="${BD}" opacity="${n(0.55 + 0.4 * k)}"/>`;
+  for (let j = 0; j < 3; j++) { const a = lp(0.35 + 0.15 * j + jit(940 + j, 0.04), -0.1 * g), b = lp(0.38 + 0.15 * j + jit(950 + j, 0.05), 0.26 * g); s += `<path d="M${pt(a)} L${pt(b)}" stroke="${mix(BD, INK, 0.5)}" stroke-width="1.1" stroke-linecap="round" opacity="${n(0.7 * k)}"/>`; }
+  const d0 = lp(0.5, -0.5 * g), d1 = lp(0.47 + jit(960, 0.04), -0.8 - 0.9 * g);
+  return s + `<path d="M${pt(d0)} L${pt(d1)}" stroke="${BL}" stroke-width="${n(2.2 + 1.6 * k)}" stroke-linecap="round" opacity="${n(0.6 * k)}"/>`;
+}
 function gapShape(c, o, t) {
   const { w, h } = gapSize(o.gap); if (w < 0.004) return { svg: "", poly: null };
   const N = 14, ring = [], w3 = (a, b) => { const X = GAP.X + b * 0.861; return P(c, X, slopeY(X), GAP.Z + a); };
@@ -405,6 +429,7 @@ function gapShape(c, o, t) {
     const A = w3(r.a, r.b), B = w3(q.a, q.b), Tp = w3(tip.a, tip.b), dd = dipk * 100 * 0.01 * P(c, 0, 0, GAP.Z).s * 0.01;
     const T2 = { x: Tp.x, y: Tp.y + dipk * Tp.s };
     s += poly([A, B, T2], (i / 2) % 2 ? M.nipaS : M.nipa, sk(1.8));
+    if (i === 10 && o.blood > 0.01) s += bloodSmear(A, B, T2, clamp(o.blood));   // MISSING 2: leaf at the gap's left edge (-X)
   }
   if (o.rim > 0.02) s += `<path d="${lineD(poly3.slice(2, 9))}" fill="none" stroke="${M.rim}" stroke-width="${n(3 + o.rim)}" stroke-linecap="round" opacity="${n(0.9 * o.rim)}"/>`;
   return { svg: s, poly: poly3 };
@@ -450,7 +475,7 @@ function netTent(c, t, o) {
 }
 
 export function room(c, t, st = {}) {
-  const o = { gap: 0, dip: 0, dust: 0, sway: 1, salt: 0, garlic: 0, flame: 1, bend: 0, lamp: 1, cradle: 4, flash: 0, sun: 0, opening: 1, rim: Math.max(0, TH), base: true, ...st };
+  const o = { gap: 0, dip: 0, dust: 0, sway: 1, salt: 0, garlic: 0, flame: 1, bend: 0, lamp: 1, cradle: 4, flash: 0, sun: 0, opening: 1, rim: Math.max(0, TH), base: true, blood: 0, winMoon: 0, flashFrom: null, ...st };
   const R = ROOM, zn = o.zn ?? Math.max(c.z + 0.35, -3), zb = R.back, sb = P(c, 0, 0, zb).s;
   const flick = 0.94 + 0.06 * hash(Math.floor(t * 12) + 11), lamp = clamp(o.lamp) * flick;
   // interior base is warm (walls #c87a40, shade #8a4a2a, floor #b0683a) in calm + threat; violet/teal only enters through the window and the gap
@@ -478,7 +503,7 @@ export function room(c, t, st = {}) {
   for (const Z of [1.6, 3.1, 4.55]) B += tube(c, [R.x0, 2.1, Z], [R.x1, 2.1, Z], 0.04, { seed: Z * 5 });
   // ---- window (back wall right): the night outside, frame, propped shutter stick, sill, salt line + bowl, garlic braid on a nail
   { const Wn = WINDOW, wq = [P(c, Wn.x0, Wn.y1, zb), P(c, Wn.x1, Wn.y1, zb), P(c, Wn.x1, Wn.y0, zb), P(c, Wn.x0, Wn.y0, zb)], id = `tsw${UID++}`;
-    B += `<clipPath id="${id}"><polygon points="${pts(wq)}"/></clipPath><g clip-path="url(#${id})">${outsideView(wq, t)}`;
+    B += `<clipPath id="${id}"><polygon points="${pts(wq)}"/></clipPath><g clip-path="url(#${id})">${outsideView(wq, t, o.winMoon)}`;
     { const a = P(c, 1.75, 0.78, 4.55), b = P(c, 1.75, 1.78, 5.3); B += `<path d="M${pt(a)} L${pt(b)}" stroke="${INK}" stroke-width="${n(0.05 * a.s + 3)}" stroke-linecap="round"/><path d="M${pt(a)} L${pt(b)}" stroke="${M.bamboo}" stroke-width="${n(0.05 * a.s)}" stroke-linecap="round"/>`; }
     B += `</g>`;
     for (const [x0, x1, y0, y1, sd] of [[Wn.x0 - 0.06, Wn.x0, Wn.y0 - 0.04, Wn.y1 + 0.06, 1], [Wn.x1, Wn.x1 + 0.06, Wn.y0 - 0.04, Wn.y1 + 0.06, 2], [Wn.x0, Wn.x1, Wn.y1, Wn.y1 + 0.06, 3]]) B += shape(c, [[x0, y1, zb - 0.02], [x1, y1, zb - 0.02], [x1, y0, zb - 0.02], [x0, y0, zb - 0.02]], M.bamboo, sd + 600, 0.004, 3, 0.4);
@@ -542,7 +567,7 @@ export function room(c, t, st = {}) {
   for (let i = 0; i < 20; i++) { const a = hash(i + 870) * 6.28 + t * (0.1 + 0.15 * hash(i + 880)), rr = 0.15 + 0.8 * hash(i + 890), p = P(c, LAMP.X + Math.cos(a) * rr * 1.4 + Math.sin(t * 0.5 + i) * 0.04, LAMP.Y + 0.3 + Math.sin(a * 1.3 + i) * rr * 0.7 - ((t * 0.03 * (0.5 + hash(i))) % 0.3), LAMP.Z - 0.2 - 0.9 * hash(i + 900)); L += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(Math.max(1.1, (0.004 + 0.006 * hash(i + 910)) * p.s))}" fill="${M.room}" opacity="${n(lamp * (0.25 + 0.5 * hash(i + 920)) * (0.6 + 0.4 * Math.sin(t * 2 + i)))}" ${scr}/>`; }
   { const from = SILL.salt.from, to = SILL.salt.to, N = 36; for (let i = 0; i <= N * o.salt; i += 2) { const X = lerp(from, to, i / N) + jit(i + 600, 0.006), p = P(c, X, SILL.Y + 0.01, SILL.Z), tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 1.7); L += star4(p.x, p.y - 2, 2.5 + 4 * hash(i + 610) * tw, "#fff3d0", lamp * (0.35 + 0.65 * tw) * (i % 4 ? 0.6 : 1), 0).replace("<path ", `<path ${scr} `); } }
   if (o.flash > 0.01) {
-    const S = [-1.2, 1.0, 2.9], G = [GAP.X, GAP.Y, GAP.Z], band = [];
+    const S = o.flashFrom ?? [-1.2, 1.0, 2.9], G = [GAP.X, GAP.Y, GAP.Z], band = [];   // flashFrom [X, Y, Z] (MISSING 8): where the band starts (default: the stool side)
     for (let u = 0; u <= 1.001; u += 0.1) { const wd = 0.1 + 0.32 * Math.sin(Math.PI * Math.min(1, u * 1.1)); band.push([lerp(S[0], G[0], u), lerp(S[1], G[1], u) + wd, lerp(S[2], G[2], u) - wd * 0.4]); }
     const lo = []; for (let u = 1; u >= -0.001; u -= 0.1) { const wd = 0.1 + 0.32 * Math.sin(Math.PI * Math.min(1, Math.max(0, u) * 1.1)); lo.push([lerp(S[0], G[0], u), lerp(S[1], G[1], u) - wd, lerp(S[2], G[2], u) + wd * 0.4]); }
     L += `<polygon points="${pts(band.concat(lo).map((p) => P(c, p[0], p[1], p[2])))}" fill="#ffffff" opacity="${n(0.22 * o.flash)}" ${scr}/>`;
