@@ -116,19 +116,31 @@ function towelArm(a, sw = 0, sc = 1) {
   const d = `M${a.x - 70},${a.y - 8} Q${a.x - 30},${a.y - 22} ${a.x + 10},${a.y - 10} L${a.x + 22},${a.y + 230} Q${a.x - 6},${a.y + 250} ${a.x - 24},${a.y + 236} L${a.x - 30},${a.y + 40} L${a.x - 52},${a.y + 196} Q${a.x - 76},${a.y + 210} ${a.x - 96},${a.y + 190} Z`;
   return `<g transform="translate(${n(a.x)},${n(a.y)}) scale(${sc.toFixed(3)}) rotate(${n(sw)}) translate(${n(-a.x)},${n(-a.y)})"><path d="${d}" fill="#e8e0d0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${a.x - 92},${a.y + 160} L${a.x - 54},${a.y + 166} M${a.x - 20},${a.y + 196} L${a.x + 18},${a.y + 200}" stroke="#4f8fae" stroke-width="9"/><path d="M${a.x - 74},${a.y - 12} Q${a.x - 30},${a.y - 26} ${a.x + 12},${a.y - 14} L${a.x + 12},${a.y + 10} Q${a.x - 30},${a.y - 2} ${a.x - 74},${a.y + 10} Z" fill="#d9ccb4" stroke="${INK}" stroke-width="2.4"/></g>`;   /* FIX 36: the top fold wraps the forearm by 22 px */
 }
-// Sol r2 FIX 15: ONE folded towel over the forearm (replaces the split tails): a = the forearm point it hangs from, x0 = its inner edge (20-30 px
-// outboard of the thigh), out = +1 hangs to screen-right (24) / -1 to screen-left (25), H = Mia's head height in the same units, sw = swing deg.
-// 0.8H wide, 0.9H long; the top 0.15H folds over the forearm; the back layer (muted lilac underside) shows 0.235H higher behind the front panel;
-// one hem line with a 0.075H sag; a warm cream face; one continuous pair of blue stripes across the visible hem
-function towelFold(a, x0, out, H, sw = 0) {
-  const w = 0.8 * H, top = a.y - 0.09 * H, fb = a.y + 0.06 * H, hem = top + 0.9 * H, sag = 0.075 * H, bk = 0.235 * H, X = (q) => x0 + out * q * w, P = (x, y) => `${n(x)},${n(y)}`, fl = 0.04;   // fl: the outer edge flares 4 % toward the hem
-  const front = `M${P(X(0), fb)} L${P(X(1), fb)} L${P(X(1 + fl), hem)} Q${P(X(0.5 + fl / 2), hem + 2 * sag)} ${P(X(0), hem)} Z`;
-  let g = `<path d="M${P(X(0.2), fb)} L${P(X(1.03), fb)} L${P(X(1.03 + fl + 0.06), hem - bk)} Q${P(X(0.62), hem - bk + 2 * sag)} ${P(X(0.2), hem - bk)} Z" fill="#a996b8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;   // the back layer: lilac underside, 0.235H higher
-  g += `<clipPath id="bmTw"><path d="${front}"/></clipPath><path d="${front}" fill="#eddcbf" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#bmTw)">`;
-  for (const y0 of [hem - 0.15 * H, hem - 0.085 * H]) g += `<path d="M${P(X(-0.05), y0)} Q${P(X(0.5 + fl / 2), y0 + 2 * sag)} ${P(X(1.1), y0)}" fill="none" stroke="#4f8fae" stroke-width="${n(0.035 * H)}"/>`;
-  g += `<path d="M${P(X(0.8), fb)} L${P(X(0.84), hem + sag)} L${P(X(1.1), hem + sag)} L${P(X(1.1), fb)} Z" fill="#c9b596" opacity="0.4"/><path d="M${P(X(0.33), fb + 0.05 * H)} Q${P(X(0.36), fb + 0.4 * H)} ${P(X(0.31), hem - 0.2 * H)}" fill="none" stroke="#cbb898" stroke-width="${n(0.03 * H)}" opacity="0.6"/></g>`;   // shade side + one soft fold
-  g += `<path d="M${P(X(-0.01), fb)} L${P(X(-0.01), top + 0.06 * H)} Q${P(X(0), top)} ${P(X(0.1), top + 0.01 * H)} Q${P(X(0.5), top - 0.012 * H)} ${P(X(0.9), top + 0.01 * H)} Q${P(X(1), top)} ${P(X(1.01), top + 0.06 * H)} L${P(X(1.01), fb)} Z" fill="#dccab0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;   // the top 0.15H folded over the forearm
-  return `<g transform="rotate(${n(sw)} ${n(X(0.5))} ${n(top)})">${g}</g>`;
+// Draft 5b (director): the towel as soft cloth DRAPED over a visible forearm (E = elbow, Wr = wrist, same units as H = Mia's head height).
+// The cloth covers the forearm from 12 % of its length for min(0.8H, 0.75 x forearm), so the sleeve shows at the elbow end and the mitten past
+// the cloth; its top is the round fold over the arm; two layers hang 0.9H: the front (warm cream, one pair of blue stripes on its lower hem) is
+// 0.19H (~40 px) shorter than the back (muted lilac underside); each hem is ONE wavy line with 2 soft dips of 0.05H (~10 px); the sides taper
+// 10 % toward the hem; sw = the hanging layers' sway (deg) about the fold
+function towelDrape(E, Wr, H, sw = 0) {
+  const P = (q) => `${n(q[0])},${n(q[1])}`, smooth = (q) => { let d = `M${P(q[0])}`; for (let i = 0; i < q.length - 1; i++) { const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], e = q[Math.min(q.length - 1, i + 2)]; d += ` C${P([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6])} ${P([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6])} ${P(c)}`; } return d; }, dx = Wr.x - E.x, dy = Wr.y - E.y, Lf = Math.hypot(dx, dy) || 1, ux = dx / Lf, uy = dy / Lf, nx = uy * (ux >= 0 ? 1 : -1), ny = -Math.abs(ux);   // n: the arm's upward normal
+  const sp = Math.min(0.46 * H, 0.55 * Lf), s0 = 0.52 * Lf - sp / 2, s1 = s0 + sp, rA = 0.085 * H,   /* the cloth sits mid-forearm: sleeve shows at both ends */ at = (s, o) => [E.x + ux * s + nx * o, E.y + uy * s + ny * o];
+  // the round fold over the forearm: an arc from one rounded end over the arm (apex 1.7 x the sleeve radius) to the other
+  const eL = at(s0 - 0.3 * rA, -0.2 * rA), eR = at(s1 + 0.3 * rA, -0.2 * rA), roll = [eL, at(s0 - 0.15 * rA, 0.8 * rA), at(s0 + 0.25 * sp, 1.25 * rA), at(s0 + 0.55 * sp, 1.32 * rA), at(s1 - 0.1 * sp, 1.15 * rA), at(s1 + 0.15 * rA, 0.7 * rA), eR];
+  const xl = Math.min(eL[0], eR[0]), xr = Math.max(eL[0], eR[0]), w = xr - xl, yt = (eL[1] + eR[1]) / 2, cx = (xl + xr) / 2;
+  const side = (len, ox, dd) => { const hy = yt + len, a = xl + ox, b = xr + ox, il = a + 0.05 * w, ir = b - 0.05 * w, hem = `Q${P([lerp(il, ir, 0.22), hy + 2 * dd])} ${P([lerp(il, ir, 0.52), hy - 0.2 * dd])} Q${P([lerp(il, ir, 0.8), hy + 1.7 * dd])} ${P([ir, hy - 0.4 * dd])}`;   /* sides taper 5% each (10%) to a hem of 2 soft dips */
+    return { hy, il, ir, dd, fill: `M${P([a, yt - 0.04 * H])} L${P([il, hy])} ${hem} L${P([b, yt - 0.04 * H])} Z`, line: `M${P([a, yt])} L${P([il, hy])} ${hem} L${P([b, yt])}` }; };
+  const back = side(0.9 * H, -0.1 * w, 0.045 * H), front = side(0.9 * H - 0.19 * H, 0, 0.05 * H);   // the back layer hangs 0.19H (~40 px) below the front
+  const wave = (y0) => `M${P([front.il - 6, y0])} Q${P([lerp(front.il, front.ir, 0.25), y0 + 2 * front.dd])} ${P([lerp(front.il, front.ir, 0.5), y0])} Q${P([lerp(front.il, front.ir, 0.75), y0 + 2 * front.dd])} ${P([front.ir + 6, y0])}`;
+  let hang = `<path d="${back.fill}" fill="#a996b8"/><path d="${back.line}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  hang += `<clipPath id="bmTd"><path d="${front.fill}"/></clipPath><path d="${front.fill}" fill="#eddcbf"/><g clip-path="url(#bmTd)">` +
+    `<path d="${wave(front.hy - 0.12 * H)} ${wave(front.hy - 0.075 * H)}" fill="none" stroke="#4f8fae" stroke-width="${n(0.03 * H)}"/>` +
+    `<path d="M${P([cx + 0.18 * w, yt + 0.1 * H])} Q${P([cx + 0.24 * w, yt + 0.35 * H])} ${P([cx + 0.2 * w, front.hy - 0.05 * H])}" fill="none" stroke="#cbb898" stroke-width="${n(0.024 * H)}" opacity="0.7"/>` +   /* two soft creases, no cylinder shading */
+    `<path d="M${P([xl - 5, yt + 2])} Q${P([cx, yt + 0.09 * H])} ${P([xr + 5, yt + 2])}" fill="none" stroke="#cdb995" stroke-width="${n(0.035 * H)}" opacity="0.8"/>` +   /* the shadow under the fold */
+    `<path d="M${P([cx - 0.12 * w, yt + 0.12 * H])} Q${P([cx - 0.07 * w, yt + 0.38 * H])} ${P([cx - 0.14 * w, front.hy - 0.18 * H])}" fill="none" stroke="#cbb898" stroke-width="${n(0.028 * H)}" opacity="0.7"/></g>` +
+    `<path d="${front.line}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  const rollD = `${smooth(roll)} L${P([eR[0], yt + 0.02 * H])} L${P([eL[0], yt + 0.02 * H])} Z`;
+  return `<g transform="rotate(${n(sw)} ${n(cx)} ${n(yt)})">${hang}</g><path d="${rollD}" fill="#eddcbf"/><path d="${smooth(roll)}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="${smooth([at(s0 + 0.05 * sp, 0.9 * rA), at(s0 + 0.5 * sp, 1.15 * rA), at(s0 + 0.95 * sp, 0.9 * rA)])}" fill="none" stroke="#fff3dc" stroke-width="${n(0.025 * H)}" opacity="0.6"/>`;   // a highlight along the fold
 }
 // one-point view down the hall: walls, boards, the runner, a side door, the hall mirror (coat over it), the far doorway.
 // o.far "bath" (dark, a faint mirror glint, the door leaf open) | "living" (warm, o.inDoor drawn inside the opening)
@@ -527,9 +539,9 @@ const shutP = (t0, t1, t) => { const g = (q) => BM.gaitAt("shut", q, 73.9).x; re
 shot("24", "L22", () => LN("L22").at - 0.3, [1.0, 1.16, 540, 860], (u, x) => { const tt = x.t, gt = tt - 64.10, g0 = x.s.at - 64.10, w = shutP(g0, g0 + x.dur, gt), mk = lerp(9.5, 5.2, w), K0 = 8, sc = mk / K0, mx = lerp(245, 430, w), my = lerp(2150, 1330, w);
   const hd = hallDeep(tt, { coat: 1, far: "bath" }), wallX = (1920 - my) / (1920 - hd.e.y1) * hd.e.x0, G8 = BM.gaitAt("shut", gt, 73.9), cs = 1.5 * G8.arm[0] / 5;
   const wnx = (wallX + 9 - mx) / (K0 * sc) + 2.2, H8 = 21.2 * K0;   // the wrist sits ~2 cm inside the palm's outer edge
-  const m = BM.fig({ who: "mia", x: mx, y: my, k: K0, view: "back", turn: 0.08, walk: { gait: "shut", t: gt, root: "fixed", lead: "F", tune: { lat: 0.041, bob: 0.012, clear: 0.038 } }, blink: 1, wN: [wnx, -96], hN: "open", wF: [19 + cs, -84], elF: [13 + 0.5 * cs, -89], hF: "open", lt: { dir: [0, -1], col: C.moon, a: 0.35 } }, tt);
-  const hN = m.hand.N, th = m.walk.root.x + (12.3 * K0 + 25 / sc);   // the towel's inner edge: 25 px (screen) outboard of her right hip / thigh
-  return { s: hd.s + `<g transform="translate(${mx.toFixed(2)},${my.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${(-mx).toFixed(2)},${(-my).toFixed(2)})"><ellipse cx="${n(hN.x - 22)}" cy="${n(hN.y + 4)}" rx="${n(5 / sc)}" ry="${n(16 / sc)}" fill="#000" opacity="0.45"/>` + m.svg + towelFold({ x: m.hand.F.x, y: Math.min(m.hand.F.y, m.hand.Ftip.y) - 0.14 * H8 }, th, 1, H8, 1.5 * SIN(tt, 2.8)) + "</g>", g: GR[66], f: [] }; });
+  const m = BM.fig({ who: "mia", x: mx, y: my, k: K0, view: "back", turn: 0.08, walk: { gait: "shut", t: gt, root: "fixed", lead: "F", tune: { lat: 0.041, bob: 0.012, clear: 0.038 } }, blink: 1, wN: [wnx, -96], hN: "open", wF: [34 + cs, -89], elF: [14, -91], hF: "open", lt: { dir: [0, -1], col: C.moon, a: 0.35 } }, tt);   /* 5b: the towel forearm held out at her side, elbow ~90 deg */
+  const hN = m.hand.N, tsw = 4 * Math.cos(2 * Math.PI * ((gt - 0.1) / 1.42 - 0.3));   // the cloth sways 4 deg with her step, 0.1 s behind the pelvis
+  return { s: hd.s + `<g transform="translate(${mx.toFixed(2)},${my.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${(-mx).toFixed(2)},${(-my).toFixed(2)})"><ellipse cx="${n(hN.x - 22)}" cy="${n(hN.y + 4)}" rx="${n(5 / sc)}" ry="${n(16 / sc)}" fill="#000" opacity="0.45"/>` + m.svg + towelDrape(m.elbow.F, m.hand.F, H8, tsw) + "</g>", g: GR[66], f: [] }; });
 // 25 L23 + L23a: reverse, Mia walks toward us eyes shut, the towel over her forearm; Zoe in the lit living-room doorway behind her
 // RIG-API (FIX 6): framing pulled back 12 % so the feet show; the rig's "shut" gait clock puts her right foot down at 75.46 s and her left at 76.17 s; the board scales the wrapper (fig at a fixed k, see below)
 // Sol r2 FIX 7 + 33 + 15: the "shut" clock (her right foot = gait leg A plants on 69.78 + 1.42 j), no root sway or turn wobble, so each planted shoe
@@ -542,14 +554,15 @@ shot("25", "L23", () => LN("L23").at - 0.2, [1.0, 1.1, 1010, 1780], (u, x) => { 
   const z = BM.fig({ who: "zoe", x: ZX, y: 1060, k: 2.9, turn: -0.3, legs: "stand", wN: [-24, -96], hN: "open", eN: -1, fear: 0.6, talk: TALK(x, "Z"), lean: 4 + 3 * TALK(x, "Z"), look: [0.4, 0], lt: { dir: [0, -1], col: "#ffc070", a: 0.5 } }, tt).svg;
   const hd = hallDeep(tt, { far: "living", ex: EX, doorDx: DD, coat: 1, mirSide: 1, inDoor: `<clipPath id="bmZc"><rect x="${EX + DD - 74}" y="640" width="148" height="420"/></clipPath><g clip-path="url(#bmZc)">${z}</g>` });
   const wallX = lerp(1080, hd.e.x1, (1920 - YE) / (1920 - hd.e.y1)), G8 = BM.gaitAt("shut", gt, 73.9), cs = 1.5 * G8.arm[0] / 5, H10 = 21.2 * KF;
-  const base = { who: "mia", x: mx, y: YE - BM.gaitAt("shut", g0, 73.9).x * KF * DZ, k: KF, turn: 0.04, walk: { gait: "shut", t: gt, lead: "N", dz: DZ, tune: { lat: 0.028, clear: 0.03, kneeOut: 0.5 } }, blink: 1, fear: 0.6, mouth: "press", hF: "open", wN: [-19 + cs, -84], elN: [-13 + 0.5 * cs, -89], hN: "open", lt: { dir: [0.5, -0.5], col: "#ffb860", a: 0.4 } };
+  const base = { who: "mia", x: mx, y: YE - BM.gaitAt("shut", g0, 73.9).x * KF * DZ, k: KF, turn: 0.04, walk: { gait: "shut", t: gt, lead: "N", dz: DZ, tune: { lat: 0.028, clear: 0.03, kneeOut: 0.5 } }, blink: 1, fear: 0.6, mouth: "press", hF: "open", wN: [7 + cs, -88], elN: [-12, -91], hN: "open", lt: { dir: [0.5, -0.5], col: "#ffb860", a: 0.4 } };   /* 5b: the towel forearm across the front of her waist */
   const m0 = BM.fig({ ...base, wF: [40, -112] }, tt), X0 = m0.walk.root.x, Y0 = m0.walk.root.y, tipL = Math.hypot(m0.hand.Ftip.x - m0.hand.F.x, m0.hand.Ftip.y - m0.hand.F.y);
   const loc = (wx) => ((wx - mx) / rs + mx - X0) / KF, Sx = (m0.shoulder.F.x - X0) / KF, Sy = (m0.shoulder.F.y - Y0) / KF;
   const Wx = loc(wallX + 9) - tipL * 0.92 / KF, Wy = Sy + 10 + 0.8 * SIN(tt, 3.3), dl = Math.hypot(Wx - Sx, Wy - Sy), ux = (Wx - Sx) / dl, uy = (Wy - Sy) / dl, c20 = Math.cos(20 * Math.PI / 180), s20 = Math.sin(20 * Math.PI / 180), ue = Math.min(24, dl * 0.55);
   const m = BM.fig({ ...base, wF: [Wx, Wy], elF: [Sx + (ux * c20 - uy * s20) * ue, Sy + (ux * s20 + uy * c20) * ue] }, tt);
   const hxp = mx + (m.head.x - mx) * rs, hyp = YE + (m.head.y - YE) * rs, hF = { x: mx + (m.hand.F.x - mx) * rs, y: YE + (m.hand.F.y - YE) * rs };
-  const th = X0 - 12.3 * KF - 25 / rs;   // the towel's inner edge, 25 px outboard of her right thigh (screen-left)
-  return { s: hd.s + `<ellipse cx="${n(wallX + 11)}" cy="${n(hF.y - 2)}" rx="3" ry="15" fill="#000" opacity="0.45"/>` + `<g transform="translate(${n(mx)},${n(YE)}) scale(${rs.toFixed(4)}) translate(${n(-mx)},${n(-YE)})">${m.svg}${towelFold({ x: m.hand.N.x, y: Math.min(m.hand.N.y, m.hand.Ntip.y) - 0.14 * H10 }, th, -1, H10, 1.5 * SIN(tt, 3.3))}</g>`, g: GR[66], f: [[hxp, hyp, m.head.r * rs], [ZX, 680, 40]] }; });
+  const tsw = 4 * Math.cos(2 * Math.PI * ((gt - 0.1) / 1.42 - 0.3)), DN = 98;   // 5b: the hair top stays >= 40 px under the L23 caption box (measured on pixels, not the face circle)   // the cloth sways 4 deg, 0.1 s behind the pelvis; 5b: the picture sits 64 px lower (camera tilted up) so her head stays 40+ px under the L23 caption
+  const pic = `<rect x="-200" y="-200" width="1480" height="260" fill="#20263f"/>` + hd.s + `<ellipse cx="${n(wallX + 11)}" cy="${n(hF.y - 2)}" rx="3" ry="15" fill="#000" opacity="0.45"/>` + `<g transform="translate(${n(mx)},${n(YE)}) scale(${rs.toFixed(4)}) translate(${n(-mx)},${n(-YE)})">${m.svg}${towelDrape(m.elbow.N, m.hand.N, H10, tsw)}</g>`;
+  return { s: `<g transform="translate(0,${DN})">${pic}</g>`, g: GR[66], f: [[hxp, hyp + DN, m.head.r * rs], [ZX, 680 + DN, 40]] }; });
 // 25b: low on her bare feet on the runner, the towel end swinging from her forearm
 // RIG-API (FIX 6): the 3x foot insert (L 1320, k 17.86) of the same "shut" gait clock as shot 25, so the right foot is down at 75.46 s and the left ball finds the floor at 76.17 s
 shot("25b", "L23a", () => WD("L23a", "whatever") - 0.15, [1.0, 1.1, 540, 1300], (u, x) => { const tt = x.t;
