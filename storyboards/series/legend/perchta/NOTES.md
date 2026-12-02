@@ -27,4 +27,10 @@ Fable 5.2 = people + creature design spec + one check. Sonnet builders = ALL cod
 lines.json "voices": N reaper-ref, M legend-woman-ref, L drude-kid-2-clean, S legend-kid-ref, P drude-grandma-1-clean.
 "say" spells Perchta "Pairkhta" for the TTS.
 
-## Design (phase 2): see DESIGN-PEOPLE.md (Fable) + DESIGN-SETS.md (Opus) when written.
+## Design (phase 2, 2 Dec)
+- DESIGN-PEOPLE.md (Fable 5.2 spec, 560 lines) + DESIGN-SETS.md (Opus). Accepted Fable calls: kids wear night clothes at
+  supper (plants Sepp's button front, red union suit); beams 185 / lintel 172 / mattress 55 cm; knife only to shoulder
+  height; shot 19 cut to sniff, eyes over the bowl rim, eat, tap between buttons 3-4, leave; shot 21 needs an insert
+  ~60 cm wide for the straw stalk.
+- Builders: T1 sets (legend-perchta-sets.mjs), T2 voices (out/legend-perchta/vo), T3 family (legend-perchta.mjs),
+  T4 Perchta (legend-perchta-hag.mjs). Then ONE Fable check of the combined sheets.
