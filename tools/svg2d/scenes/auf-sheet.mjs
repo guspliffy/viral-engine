@@ -352,7 +352,7 @@ const shots = [
     const om0 = AU.oma({ ...oo, ...omo }, t), ear = om0.ear;
     // the receiver: earpiece at her ear, mouthpiece toward her jaw; her hand holds it at the middle, the elbow folded down inside her panel (one arm: shoulder -> elbow -> wrist)
     const E = { x: ear.x + 8, y: ear.y - 4 }, M = { x: ear.x + 62, y: ear.y + 196 }, G = { x: lerp(E.x, M.x, 0.5), y: lerp(E.y, M.y, 0.5) };
-    const om = AU.oma({ ...oo, ...omo, wR: reachTo(oo, G.x - 34 + 1.5 * tight * Math.sin(t * 43), G.y + 52, 60), elbowR: reachTo(oo, 108, 1452, 40), poseR: "hold", barR: { d: 46, fill: "#2a2530" }, wL: (J) => [10, J.neck[1] + 220, J.neck[2] + 140], poseL: "palm" }, t);
+    const om = AU.oma({ ...oo, ...omo, wR: reachTo(oo, G.x - 34 + 1.5 * tight * Math.sin(t * 43), G.y + 52, 60), elbowR: reachTo(oo, 108, 1452, 40), poseR: "hold", barR: { d: 46, fill: "#2a2530" }, wL: (J) => [10, J.neck[1] + 220, J.neck[2] + 140], poseL: "palm", foreFrontL: 1 }, t);
     const mixHex = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(lerp(v, B[i], clamp(u))).toString(16).padStart(2, "0")).join(""); };
     const ax = M.x - E.x, ay = M.y - E.y, al = Math.hypot(ax, ay), ux = ax / al, uy = ay / al, nx = -uy, ny = ux, skinO = AU.tone(AU.A.oSkin, 0), hs = `${f(E.x)},${f(E.y)} ${f(M.x)},${f(M.y)}`;
     let rcv = `<path d="M${hs.replace(" ", " L")}" stroke="${AU.INK}" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M${hs.replace(" ", " L")}" stroke="#2a2530" stroke-width="32" stroke-linecap="round" fill="none"/>`;
@@ -367,7 +367,7 @@ const shots = [
     const L = ST.laneSide(t, { rim: 520, floor: 1700, lampX: 1180, lampH: 1100, trunks: [[640, 1]] });
     // Lukas strains: jaw tight, eyes open with a blink or two, small breath puffs, a dark phone with a light edge and the fingers round it
     const blink = Math.max(0, 1 - Math.abs(t - 1.0) / 0.1, 1 - Math.abs(t - 2.7) / 0.1, 1 - Math.abs(t - 3.9) / 0.1);
-    const lk = { k: 11, yaw: -90, pose: "walk", step: 0.3, bend: 1, lean: 55, nod: 6, pack: "off", wL: (J) => [120, J.head[1] + 50, J.head[2] + 10], elL: [1, 0.6, 0.2], poseL: "hold", barL: { d: 30, fill: "#171a30" }, wR: (J) => [-110, J.kR[1] - 60, J.kR[2] + 40], poseR: "palm", strain: 1, blink, rider: { arms: "shoulders", slide: 1, noHead: 1, side: 1 }, night: 0.25, light: 1 };
+    const lk = { k: 11, yaw: -90, pose: "walk", step: 0.3, bend: 1, lean: 55, nod: 6, pack: "off", wL: (J) => [120, J.head[1] + 50, J.head[2] + 10], elL: [0.3, 1, 0], poseL: "hold", barL: { d: 30, fill: "#171a30" }, wR: (J) => [-110, J.kR[1] - 60, J.kR[2] + 40], poseR: "palm", strain: 1, blink, rider: { arms: "shoulders", slide: 1, noHead: 1, side: 1 }, night: 0.25, light: 1 };
     const h0 = AU.lukas({ x: 0, y: 0, ...lk }, t).head, me = AU.lukas({ x: 800 - h0.x, y: 1000 - h0.y, ...lk }, t);
     const pe = me.ear, sk2 = AU.tone(AU.A.skin, 0.25), tilt = -10;
     let ph = `<g transform="translate(${f(pe.x + 6)},${f(pe.y + 2)}) rotate(${tilt})"><rect x="-27" y="-66" width="54" height="132" rx="14" fill="#14162c" stroke="${AU.INK}" stroke-width="4"/><rect x="-23" y="-62" width="46" height="124" rx="11" fill="none" stroke="#b8c8f4" stroke-width="2.6" opacity="0.9"/><rect x="-22" y="-56" width="9" height="112" rx="4" fill="#8fb4ff" opacity="${f(0.55 + 0.15 * Math.sin(t * 3))}"/><circle cx="2" cy="-54" r="3" fill="#2a2f55"/>`;
@@ -402,17 +402,16 @@ const shots = [
     const pg = (a, b2, p0, p1) => { const pr = ACT.p ?? clamp((t - 0.3) / 3.16); const u = clamp((pr - p0) / (p1 - p0)); return lerp(a, b2, u * u * (3 - 2 * u)); };
     const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sc3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
     const ku = pg(0, 1, 0, 0.3), pr = ACT.p ?? clamp((t - 0.3) / 3.16);
-    const base = { x: 480, y: 1900, k: 7.4, yaw: 48, pose: "kneel", kneelU: ku, bend: 1, lean: lerp(40, 30, ku) + 6 * Math.sin(t * 4.2) * ku, pack: "off", fear: 1, strain: 0.6 + 0.4 * Math.abs(Math.sin(t * 2.1)), look: 0.5, lookY: -0.3,
+    const pulse = (c) => { const u = (pr - c) / 0.1; return Math.abs(u) < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * u) : 0; };   // braced shoulder strain: three small rise / fall pulses
+    const base = { x: 480, y: 1900, k: 7.4, yaw: 48, pose: "kneel", kneelU: ku, bend: 1, lean: lerp(40, 30, ku) + 6 * Math.sin(t * 4.2) * ku, pack: "off", fear: 1, strain: 0.6 + 0.4 * Math.abs(Math.sin(t * 2.1)), look: 0.5, lookY: -0.3, shrug: 0.6 * (pulse(0.36) + pulse(0.6) + pulse(0.84)),
       wL: (J) => add3(add3(sc3(J.hL, 0.42), sc3(J.kL, 0.58)), [70, -75, 10]), poseL: "palm", elL: [0.7, 0.5, -0.6],   // the low hand braces on the front thigh
       rider: { lean: 0.3, side: -1, arms: "throat", grip: 1, face: 10, look: [0.4, 0.4], rise: 240, headFront: 1, grin: 1, weight: 0.8 }, night: 0.2, light: 1 };
     const R0 = AU.lukas(base, t).R, mid = [(R0.eL[0] + R0.wL[0] * 2) / 3, (R0.eL[1] + R0.wL[1] * 2) / 3 + 20, (R0.eL[2] + R0.wL[2] * 2) / 3 + 30];
     const me = AU.lukas({ ...base, wR: mid, poseR: "hold", barR: { d: 40, fill: AU.A.au } }, t);
-    // his high hand: four fingers wrap OVER the grey forearm at his throat (laid across it, tips past the far edge)
-    const gp = me.toS(mid), e1 = me.toS(R0.eL), w1 = me.toS(R0.wL), ax = w1.x - e1.x, ay = w1.y - e1.y, al = Math.hypot(ax, ay) || 1, du = [ax / al, ay / al], nv = [-du[1], du[0]], skin = AU.tone(AU.A.skin, 0.2), hw = 24;
-    let fing = "";
-    for (let i = 0; i < 4; i++) { const o = (i - 1.5) * 15, cx = gp.x + du[0] * o, cy = gp.y + du[1] * o, bulge = (i === 0 || i === 3 ? 0.7 : 1), x0 = cx - nv[0] * (hw + 6), y0 = cy - nv[1] * (hw + 6), x1 = cx + nv[0] * (hw + 12 * bulge), y1 = cy + nv[1] * (hw + 12 * bulge);
-      const d = `M${f(x0)},${f(y0)} Q${f(cx + du[0] * 6)},${f(cy + du[1] * 6)} ${f(x1)},${f(y1)}`;
-      fing += `<path d="${d}" stroke="${AU.INK}" stroke-width="20" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${skin}" stroke-width="14.5" stroke-linecap="round" fill="none"/>`; }
+    // his high hand: four fingers wrap OVER the grey forearm at his throat (tips past the far edge), the thumb comes round the far side of the arm
+    const gp = me.toS(mid), e1 = me.toS(R0.eL), w1 = me.toS(R0.wL), ax = w1.x - e1.x, ay = w1.y - e1.y, al = Math.hypot(ax, ay) || 1, du = [ax / al, ay / al], skin = AU.tone(AU.A.skin, 0.2);
+    const ln = (gp.x - w1.x) * -du[1] + (gp.y - w1.y) * du[0], gq = { x: gp.x + du[1] * ln * 0.7, y: gp.y - du[0] * ln * 0.7 };   // the grip sits 70 % of the way onto the forearm's centre line
+    const fing = AU.gripOverArm(gq, du, skin, { hw: 26 });
     // the knee hits the snow: a burst of flecks out of the rear knee at contact (P 0.22-0.6)
     const kn = me.toS(me.J.kR), bu = clamp((pr - 0.22) / 0.38); let burst = "";
     for (let i = 0; i < 9; i++) { const an = -Math.PI * (0.1 + 0.8 * hash(i * 3.3 + 1)), sp = 90 + 130 * hash(i * 1.7 + 2), r = 14 + 16 * hash(i * 5.1), e = 1 - (1 - bu) * (1 - bu);
@@ -423,21 +422,41 @@ const shots = [
   (t) => { const C = ST.churchyard(t, { wallY: 1180, floor: 1460, clock: [12, 0], tower: { x: 860, y: 120, s: 0.9 }, graveLight: 0 });
     // the same kneel as shot 19 (rear knee in the snow, forward thigh, shin, planted boot). The release: the mouth opens (the bell, P 0-0.12), the grip
     // opens (arms lift off his coat, P 0.15-0.45), the body peels up and away (P 0.12-0.85) and dissolves to snow by P 0.85; his shoulders rebound as the weight goes (P 0.4-0.9)
-    const sm = (u) => u * u * (3 - 2 * u);
-    const me = AU.lukas({ x: 560, y: 1860, k: 7.4, yaw: 80, pose: "kneel", lean: P(46, 37, 0.4, 0.9), shrug: P(0, 0.7, 0.4, 0.9), nod: P(-30, -22, 0.4, 0.9), wL: (J) => [140, -30, 560], wR: (J) => [-150, J.hip[1] + 60, 300], poseL: "palm", poseR: "open", fear: 1, talk: 1, look: 0.5, lookY: -0.6, pack: "off", rider: { lift: P(0, 0.9, 0.12, 0.85), upright: 1, shriek: P(0, 1, 0, 0.12), arms: "throat", armsTo: "up", armsU: sm(P(0, 1, 0.15, 0.45)), grip: 1, lean: 0, face: -50, tilt: -18, hairUp: 1, dissolve: P(0, 1, 0.25, 0.85), fade: sm(P(0, 1, 0.45, 0.8)), headFront: 1 }, night: 0.25, light: -1 }, t);
+    const sm = (u) => u * u * (3 - 2 * u), Q = (a, b, p0, p1) => (ACT.p == null ? b : lerp(a, b, sm(clamp((ACT.p - p0) / (p1 - p0)))));   // Q: a smoothstep ramp over P p0..p1 (the end state on a still)
+    // the cut 19 -> 20: the shot STARTS in shot 19's last pose (same kneel, his upper hand on its forearm, its head over his shoulder, the hair hanging), then recoils over P 0-0.25
+    // (the body turns to the new camera, the hand lets go, the grey arm / hair / head swing up). Later (P 0.55-1): the shoulders rebound, his low hand presses on the planted
+    // thigh and he starts to rise (the torso comes up ~15 deg by the cut).
+    const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sc3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k], mx3 = (a, b, u) => add3(sc3(a, 1 - u), sc3(b, u));
+    const thigh = (J) => add3(add3(sc3(J.hL, 0.42), sc3(J.kL, 0.58)), [70, -75, 10]);
+    const rc = Q(0, 1, 0, 0.22), onT = Q(0, 1, 0.58, 0.8), letgo = Q(0, 1, 0.02, 0.25);
+    const base = { x: Q(480, 560, 0, 0.25), y: Q(1900, 1860, 0, 0.25), k: 7.4, yaw: Q(48, 80, 0, 0.25), pose: "kneel", bend: 1, lean: Q(35.1, 46, 0, 0.25) + Q(0, -9, 0.4, 0.9) + Q(0, -15, 0.78, 1), shrug: Q(0, 0.7, 0.4, 0.58) + Q(0, -0.45, 0.58, 0.9), nod: Q(0, -30, 0, 0.2) + Q(0, 8, 0.4, 0.9),
+      wL: (J) => mx3(thigh(J), mx3([140, -30, 560], thigh(J), onT), rc), elL: [lerp(0.7, 0.5, rc), lerp(0.5, 0.4, rc), lerp(-0.6, -1, rc)], poseL: "palm", fear: 1, strain: Q(0.95, 0, 0, 0.12), talk: Q(0, 1, 0.05, 0.16), look: 0.5, lookY: Q(-0.3, -0.6, 0, 0.2), pack: "off",
+      rider: { lift: P(0, 0.9, 0.12, 0.85), uprightU: Q(0, 1, 0, 0.25), shriek: P(0, 1, 0, 0.12), arms: "throat", armsTo: "up", armsU: sm(P(0, 1, 0.15, 0.45)), grip: 1, lean: Q(0.3, 0, 0, 0.25), side: -1, face: Q(10, -50, 0, 0.25), look: [Q(0.4, 0, 0, 0.25), Q(0.4, 0, 0, 0.25)], rise: Q(240, 0, 0, 0.25), weight: Q(0.8, 0.5, 0, 0.25), tilt: Q(0, -18, 0, 0.25), hairUp: Q(0, 1, 0.03, 0.25), dissolve: P(0, 1, 0.25, 0.85), fade: sm(P(0, 1, 0.45, 0.8)), headFront: 1 }, night: 0.25, light: -1 };
+    const R0 = AU.lukas(base, t).R, mid = [(R0.eL[0] + R0.wL[0] * 2) / 3, (R0.eL[1] + R0.wL[1] * 2) / 3 + 20, (R0.eL[2] + R0.wL[2] * 2) / 3 + 30];
+    // the upper hand: on the forearm at the cut; the fingers open and the hand drops away to hang forward (P 0.02-0.25)
+    const me = AU.lukas({ ...base, wR: (J) => mx3(mid, [-150, J.hip[1] + 60, 300], letgo), poseR: letgo < 0.3 ? "hold" : "open", barR: { d: 40, fill: AU.A.au } }, t);
+    let fing = "";
+    if (letgo < 0.999) { const gp = me.toS(mid), hp = me.toS(mx3(mid, [-150, me.J.hip[1] + 60, 300], letgo)), e1 = me.toS(R0.eL), w1 = me.toS(R0.wL), ax = w1.x - e1.x, ay = w1.y - e1.y, al = Math.hypot(ax, ay) || 1, du = [ax / al, ay / al], skin = AU.tone(AU.A.skin, 0.2);
+      const ln = (gp.x - w1.x) * -du[1] + (gp.y - w1.y) * du[0], gq = { x: hp.x + du[1] * ln * 0.7 * (1 - letgo), y: hp.y - du[0] * ln * 0.7 * (1 - letgo) };
+      fing = AU.gripOverArm(gq, du, skin, { hw: 26, open: letgo }); }
     let s = C.back + ST.glow(860, 480, 300, "warm", 0.5 + 0.3 * Math.sin(t * 9));
-    return s + contact(600, 1866, 240) + rim(me.svg, "lampL") + YO.mist(420, 1300, 220, t, 0.8, 3) + C.light + flakes(t, { seed: 20, cnt: 160 }); },
+    return s + contact(600, 1866, 240) + rim(me.svg + fing, "lampL") + YO.mist(420, 1300, 220, t, 0.8, 3) + C.light + flakes(t, { seed: 20, cnt: 160 }); },
   // 21 "Safe": both on her step at one scale; she pulls him in by the sleeve and the collar, the leaf swung in behind her
   (t) => { const Hh = ST.houseFront(t, { door: 1, doorX: 780, ground: 1700, wallTop: 80, winX: 120, winY: 820, stick: 0, leafRight: 1, hallIn: 1, nightWall: 1 });
     // the pull: shot progress from the board's P when driven, else the shot clock (t = 0.3 at the cut, 1.16 s long; the sheet still = the end state)
     const pr = ACT.p ?? clamp((t - 0.3) / 1.16), sm = (u) => u * u * (3 - 2 * u), pu = sm(clamp(pr)), bx = 400 + 46 * pu;
     // her hands go round his upper sleeve and shoulder; she shifts her weight back (leans away, slides back) and he is drawn in: his lead boot crosses the sill onto the hall floor
-    const me = AU.lukas({ x: bx, y: 1680 - 30 * pu, k: 5.5, yaw: 64, pose: "walk", step: lerp(1.2, 1.2 + 2.3, pu), bend: 0.4, lean: lerp(20, 27, pu), pack: "off", fear: 0.7, look: 0.5, lookY: -0.2, night: 0.15, light: 1 }, t);
+    const Q21 = (a, b, p0, p1) => { const q = clamp((pr - p0) / (p1 - p0)); return lerp(a, b, q * q * (3 - 2 * q)); };
+    // his boots shuffle on the step; the near boot is lifted over the sill and PLANTED on the hall rug (footR: it sits higher on screen = deeper in the hall) by the end
+    const me = AU.lukas({ x: bx, y: 1680 - 30 * pu, k: 5.5, yaw: 64, pose: "walk", step: lerp(1.2, 1.2 + 2.3, pu), footR: Q21(0, 112, 0.4, 0.95), bend: 0.4, lean: lerp(20, 27, pu), pack: "off", fear: 0.7, look: 0.5, lookY: -0.2, night: 0.15, light: 1 }, t);
     const aS = (a, b2, u) => me.toS([lerp(a[0], b2[0], u), lerp(a[1], b2[1], u), lerp(a[2], b2[2], u)]);
-    const shd = aS(me.J.shL, me.J.eL, 0.12), slv = aS(me.J.shL, me.J.eL, 0.7), shr = aS(me.J.shR, me.J.eR, 0.5);
-    const oo = { x: 690 + 22 * pu, y: 1660, k: 5.5, yaw: -64, lean: lerp(8, -16, pu), nod: 0 };
-    const om = AU.oma({ ...oo, wL: reachTo(oo, shd.x + 4, shd.y - 6, 300), wR: reachTo(oo, slv.x + 6, slv.y, 340), poseL: "hold", poseR: "hold", elL: [1, 0.5, 0.2], elR: [0.6, 0.6, 0.2], fear: 0.6, talk: 0.6, night: 0, light: 1 }, t);
-    return view(Hh.back, { x: 780, y: 1253, z: 1.72 }) + om.svg + contact(bx, 1684 - 30 * pu, 110) + rim(me.svg, "lampR") + view(Hh.light, { x: 780, y: 1253, z: 1.72 }) + flakes(t, { seed: 21 }); },
+    const shd = aS(me.J.shL, me.J.eL, 0.2), slv = aS(me.J.shL, me.J.eL, 0.58);
+    // she steps back (a real backward step, the lean away grows); both fists close on his upper sleeve and on the parka shoulder below the scarf
+    const oo = { x: 690 + 46 * pu, y: 1660, k: 5.5, yaw: -64, lean: lerp(8, -16, pu), nod: 0, pose: "walk", step: lerp(0.4, 0.4 - 2.3, pu) };
+    const om = AU.oma({ ...oo, wL: reachTo(oo, shd.x + 30 + 22 * pu, shd.y + 20, 300), wR: reachTo(oo, slv.x + 40 + 20 * pu, slv.y + 6, 340), poseL: "grip", poseR: "grip", elL: [1, 0.5, 0.2], elR: [0.6, 0.6, 0.2], fear: 0.6, talk: 0.6, night: 0, light: 1 }, t);
+    // bunched fabric under each fist
+    const fold = (q, a) => `<path d="M${f(q.x - 40)},${f(q.y + 22)} q18,-14 40,-4 M${f(q.x - 34)},${f(q.y + 40)} q20,-12 44,-2" stroke="#1d3a2c" stroke-width="4" fill="none" stroke-linecap="round" opacity="${a}"/>`;
+    return view(Hh.back, { x: 780, y: 1253, z: 1.72 }) + contact(bx, 1684 - 30 * pu, 110) + rim(me.svg, "lampR") + fold(shd, 0.6) + fold(slv, 0.6) + om.svg + view(Hh.light, { x: 780, y: 1253, z: 1.72 }) + flakes(t, { seed: 21 }); },
   // 22 Oma brushes the snow off his coat and stops: two hand impressions pressed into his shoulders (palm dent + four short finger troughs, a light line on the
   // compressed rim). Her hand rises to his left shoulder (p .08-.22), her wrist and sleeve sweep the snow off along his shoulders to the right (p .22-.62);
   // the impressions show only behind the sweep; she stops beside the right one and looks at them (face: fear grows, hand lifts away a little)
@@ -446,44 +465,52 @@ const shots = [
     const J2 = me.J, at = (h, lat, z) => me.toS([J2.sp(h)[0] + lat + J2.fwd[0] * z, J2.sp(h)[1] + J2.fwd[1] * z, J2.sp(h)[2] + J2.fwd[2] * z]);
     const p22 = ACT.p ?? 1, sm = (a, b, x0, x1) => { const q = clamp((p22 - x0) / (x1 - x0)); return a + (b - a) * q * q * (3 - 2 * q); };
     const dL = at(380, 112, -68), dR = at(380, -112, -68);          // his left shoulder is the one nearer Oma (screen left)
-    const hxs = sm(dL.x - 30, dR.x + 100, 0.3, 0.66), hy0 = (dL.y + dR.y) / 2 + 22 + 8 * Math.sin(sm(0, 1, 0.3, 0.66) * Math.PI * 3), away = sm(0, 1, 0.78, 0.97), rise = sm(0, 1, 0.03, 0.3), armed = sm(0, 1, 0.26, 0.32);
-    // after the sweep the hand draws back toward her chest, off the marks (the snow edge hx stays where the sweep ended)
-    const hx = hxs + (dL.x - 120 - hxs) * away, hy = hy0 + (dL.y + 190 - hy0) * away, hxm = hxs;
+    const hxs = sm(dL.x + 40, dR.x + 120, 0.3, 0.66), hy0 = (dL.y + dR.y) / 2 + 22 + 8 * Math.sin(sm(0, 1, 0.3, 0.66) * Math.PI * 3), away = sm(0, 1, 0.78, 0.97), rise = sm(0, 1, 0.03, 0.3), armed = sm(0, 1, 0.26, 0.32);
+    // after the sweep the arm drops back DOWN to her side in one piece (shoulder, elbow below the shoulder, wrist), off the marks
+    const hx = hxs, hy = hy0, hxm = hxs;
     // the snow on his shoulders and back: each clump is pushed on along the sweep, falls and fades once the hand has passed it
     let snow = ""; for (let i = 0; i < 46; i++) { const l = lerp(-190, 190, hash(i * 1.7)), h = lerp(300, 520, hash(i * 2.9)); const q = me.toS([l, J2.sp(h)[1], J2.sp(h)[2] - 150]); const sw = clamp((hxm + 20 - q.x) / 90) * armed, r = 4 + 5 * hash(i * 4.1);
       if (sw >= 1) continue; snow += `<circle cx="${f(q.x + 70 * sw)}" cy="${f(q.y + 150 * sw * sw)}" r="${f(r * (1 - 0.4 * sw))}" fill="#eef3ff" stroke="${AU.INK}" stroke-width="1" opacity="${f(1 - sw)}"/>`; }
     [[-150, 470], [-40, 540], [90, 500]].forEach(([l, h], i) => { const q = me.toS([l, J2.sp(h)[1], J2.sp(h)[2] - 150]), sw = clamp((hxm + 20 - q.x) / 90) * armed; if (sw >= 1) return; snow += `<g opacity="${f(1 - sw)}" transform="translate(${f(70 * sw)},${f(150 * sw * sw)})"><path d="M${f(q.x - 40)},${f(q.y + 8)} Q${f(q.x - 30)},${f(q.y - 22)} ${f(q.x)},${f(q.y - 18)} Q${f(q.x + 34)},${f(q.y - 26)} ${f(q.x + 40)},${f(q.y + 6)} Q${f(q.x)},${f(q.y + 18)} ${f(q.x - 40)},${f(q.y + 8)} Z" fill="#eef3ff" stroke="${AU.INK}" stroke-width="2"/></g>`; });
     // the impressions: lit rim (parkaL, offset down-right), the hollow (parkaS), a dark lip on the upper-left wall; masked to the swept side (left of the hand)
     const hollow = [[0, -6, 44, 50, 0], [-30, 62, 12, 30, 6], [-10, 74, 12, 36, 2], [11, 74, 12, 36, -2], [31, 62, 12, 30, -6], [-52, 12, 14, 30, 50]].map(([cx, cy, rx, ry, rt]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rt} ${cx} ${cy})"/>`).join("");
-    const dent = (q, g) => `<g transform="translate(${f(q.x)},${f(q.y - 14)}) scale(${g},1)"><g fill="${AU.A.parkaL}" transform="translate(4,5)" opacity="0.75">${hollow}</g><g fill="${AU.A.parkaS}" opacity="0.9">${hollow}</g><g fill="none" stroke="#1d3a2c" stroke-width="5" opacity="0.55" transform="translate(-2,-3)" clip-path="url(#au-dc22)">${hollow}</g></g>`;
+    // + a thin pale fabric highlight along the upper rim (palm top and thumb) and a small displaced fold of cloth pushed up beside the palm
+    const rimHi = `<path d="M-42,-18 C-40,-52 -18,-66 0,-67 C20,-66 42,-52 44,-18" stroke="#d3ebdc" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9"/><path d="M-60,-6 C-66,6 -62,22 -54,30" stroke="#d3ebdc" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.8"/>`
+      + `<path d="M50,-40 q22,-12 34,6 q-14,-6 -34,-6 Z" fill="#7fb08f" stroke="#1d3a2c" stroke-width="2.4" stroke-linejoin="round"/><path d="M54,-44 q18,-8 28,2" stroke="#d3ebdc" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.9"/><path d="M52,-34 q14,6 30,6" stroke="#1d3a2c" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+    const dent = (q, g) => `<g transform="translate(${f(q.x)},${f(q.y - 14)}) scale(${g},1)"><g fill="${AU.A.parkaL}" transform="translate(4,5)" opacity="0.75">${hollow}</g><g fill="${AU.A.parkaS}" opacity="0.9">${hollow}</g><g fill="none" stroke="#1d3a2c" stroke-width="5" opacity="0.55" transform="translate(-2,-3)" clip-path="url(#au-dc22)">${hollow}</g>${rimHi}</g>`;
     const mid = "au-dm22";
     const marks = `<defs><linearGradient id="${mid}g" gradientUnits="userSpaceOnUse" x1="${f(hxm - 100)}" y1="0" x2="${f(hxm - 60)}" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${mid}" maskUnits="userSpaceOnUse" x="-100" y="0" width="1300" height="2400"><rect x="-100" y="0" width="1300" height="2400" fill="url(#${mid}g)"/></mask><clipPath id="au-dc22"><rect x="-200" y="-200" width="400" height="400"/></clipPath></defs><g mask="url(#${mid})">${dent(dL, 1)}${dent(dR, -1)}</g>`;
-    const dl = { x: hx - 70, y: hy };
+    const dl = { x: hx - 40, y: hy };
     const oo = { x: 300, y: 2270, k: 9.2, yaw: 22 }, lowW = (J) => [J.shL[0] + 34, J.shL[1] + 460, J.shL[2] + 40];
-    const wL = (J) => lowW(J).map((x, i) => x + (reachTo(oo, dl.x, dl.y, 80)[i] - x) * rise);
-    const om = AU.oma({ ...oo, wL, poseL: "palm", fear: sm(0.2, 0.85, 0.64, 0.88), stern: 1, look: sm(0.3, 0.7, 0.05, 0.3), lookY: 0.9, blink: clamp(1 - Math.abs(p22 - 0.76) / 0.02), night: 0, light: -1 }, t);
+    const wL = (J) => lowW(J).map((x, i) => x + (reachTo(oo, dl.x, dl.y, 80)[i] - x) * rise * (1 - away));
+    const om = AU.oma({ ...oo, wL, elL: [-0.6, 1, 0.5], foreFrontL: 1, noHandL: 1, poseL: "palm", fear: sm(0.2, 0.85, 0.64, 0.88), stern: 1, look: sm(0.3, 0.7, 0.05, 0.3) + sm(0, 0.3, 0.5, 0.64), turn: sm(0, 26, 0.6, 0.88), nod: sm(0, 5, 0.62, 0.9), lookY: 0.9, blink: clamp(1 - Math.abs(p22 - 0.76) / 0.02), night: 0, light: -1 }, t);
     // her flat open hand: fingers lead along the sweep, 150 px, thumb showing
-    const hw = { x: om.hand.L.x, y: om.hand.L.y }, ha = -28 + 28 * rise * 0 + 10 * away;
+    const hw = { x: om.hand.L.x, y: om.hand.L.y }, el22 = om.toS(om.J.eL), ha = Math.atan2(hw.y - el22.y, hw.x - el22.x) * 180 / Math.PI * (1 - 0.5 * rise * (1 - away));   // the hand lies along her forearm, wrist at the cuff
     const flat = `<g transform="translate(${f(hw.x)},${f(hw.y)}) rotate(${f(ha)})"><path d="M-6,-30 L70,-36 Q112,-40 146,-30 Q156,-20 146,-14 L112,-14 Q150,-10 154,2 Q150,12 112,6 Q148,12 150,22 Q144,32 108,24 Q136,32 134,40 Q128,48 100,40 L62,38 Q40,48 22,62 Q8,66 10,54 Q22,40 30,30 L-6,30 Z" fill="${AU.A.oSkin}" stroke="${AU.INK}" stroke-width="3" stroke-linejoin="round"/>` + strokeP("M100,-14 L66,-12 M98,6 L64,6 M96,24 L62,22", 2.5, AU.A.oSkinS, `opacity="0.7"`) + `</g>`;
-    return Hl.back + `<ellipse cx="560" cy="2490" rx="200" ry="30" fill="#3a2a20" opacity="0.3"/>` + me.svg + marks + snow + om.svg + flat + Hl.light; },
+
+    const pk22 = AU.packOnHook(520, 520, t, { snow: 1 });   // his backpack already hangs by its loop on the fifth hook (23 / 23b: the same bag on the same hook)
+    return Hl.back + pk22.svg + `<ellipse cx="560" cy="2490" rx="200" ry="30" fill="#3a2a20" opacity="0.3"/>` + me.svg + marks + snow + om.svg + flat + Hl.light; },
   // 23 Oma turns to the coat hooks: his backpack hangs there by its grab loop, snow melting off it
   (t) => { const Hl = ST.hall(t, { floorY: 1380, hookX: 120, hookY: 560 });
-    let s = Hl.back + `<ellipse cx="${f(590 + 124 * 0.77)}" cy="1420" rx="80" ry="16" fill="#3a2414" opacity="0.5"/><ellipse cx="${f(590 + 124 * 0.77)}" cy="1418" rx="50" ry="8" fill="#ffe2a0" opacity="0.35"/>`;
-    s += `<g transform="translate(590,${f(600 + 0.77 * 290)}) scale(0.77)">${AU.backpack("hang", { snow: 1, drip: (1415 - 600 - 0.77 * 290) / 0.77 }, t)}</g>`;
+    const pk = AU.packOnHook(120, 560, t, { snow: 1, drip: (1415 - (560 + 41 + 0.77 * 252.5)) / 0.77 });   // the loop sits ON the fifth hook (no gap), the bag hangs from it
+    let s = Hl.back + `<ellipse cx="${f(pk.x + 124 * 0.77)}" cy="1420" rx="80" ry="16" fill="#3a2414" opacity="0.5"/><ellipse cx="${f(pk.x + 124 * 0.77)}" cy="1418" rx="50" ry="8" fill="#ffe2a0" opacity="0.35"/>`;
+    s += pk.svg + trail23();
     // ACT.v 0 = 23 (she turns her head to the hooks and speaks: "you brought your backpack?"), 1 = 23b (starts in 23's last pose: no reset; her mouth closes while he
     // answers, her head and eyes come back round toward him; drops fall from the bag onto the puddle throughout)
     const q23 = ACT.p ?? 1, e23 = (a, b, x0, x1) => { const q = clamp((q23 - x0) / (x1 - x0)); return a + (b - a) * q * q * (3 - 2 * q); }, v23 = ACT.v === 1;
     const speak = v23 ? 0 : e23(0, 1, 0.17, 0.24) * (1 - e23(0, 1, 0.93, 0.99)), talk23 = speak * (0.15 + 0.2 * (0.5 + 0.5 * Math.sin(t * 9)));
-    const turn23 = v23 ? e23(60, 34, 0.12, 0.5) : e23(0, 60, 0.04, 0.34), look23 = v23 ? e23(-0.8, 0.7, 0.15, 0.5) : -0.8, lookY23 = v23 ? e23(-0.4, 0.1, 0.15, 0.5) : -0.4;
+    const turn23 = 60, look23 = v23 ? e23(-0.8, -1, 0.15, 0.5) : -0.8, lookGain23 = v23 ? e23(4, 12, 0.15, 0.5) : 4, tilt23 = v23 ? 0 : e23(9, 0, 0.04, 0.34), lookY23 = v23 ? e23(-0.4, 0.1, 0.15, 0.5) : -0.4;
     const blink23 = clamp(1 - Math.abs(q23 - (v23 ? 0.1 : 0.62)) / 0.025);
-    // the head model changes drawing (back of head -> face) at a turn of ~23.5 deg: the turn is drawn twice, the back-view clamped below it and the face-view
-    // clamped above it, and cross-faded between turn 14 and 34 so the change is a 0.1 s dissolve, not a one-frame pop
-    const mkOma = (tn) => AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: tn, fear: v23 ? e23(1, 0.55, 0.1, 0.6) : 1, look: look23, lookY: lookY23, talk: talk23, blink: blink23, night: 0, light: -1, wL: (J) => [140, J.neck[1] + 340, 220], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
-    const xf = clamp((turn23 - 14) / 20), om = v23 || xf >= 1 ? mkOma(turn23) : { svg: mkOma(Math.min(turn23, 23)).svg.replace(/^/, `<g opacity="${f(clamp(2 * (1 - xf)))}">`) + `</g><g opacity="${f(clamp(2 * xf))}">` + mkOma(Math.max(turn23, 24.5)).svg + `</g>` };
+    // ONE head drawing per frame (no cross-fade, no back-view -> face switch at all): she is already turned to the hooks (head in profile, facing the bag) when the shot begins, so the turn
+    // never crosses the switch between the head's back-of-head and face drawings. The turn is carried by the head's roll (headTilt 9 -> 0 deg over P 0.04-0.34); in 23b her eyes slide
+    // back toward him (screen right: the pupil moves to the back corner of the profile eye, lookGain 12), the head stays put.
+    const lower23 = v23 ? e23(0, 1, 0.1, 0.42) : 0, mouthF23 = v23 ? 0 : 1 - e23(0, 1, 0.17, 0.24);   // the free hand comes down off the banister; the mouth is closed whenever she is not speaking
+    const om = AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: turn23, headTilt: tilt23, lookGain: lookGain23, fear: v23 ? e23(1, 0.55, 0.1, 0.6) : 1, mouthFear: mouthF23, look: look23, lookY: lookY23, talk: talk23, blink: blink23, night: 0, light: -1,
+      wL: (J) => [lerp(140, 80, lower23), J.neck[1] + lerp(340, 600, lower23), lerp(220, 80, lower23)], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
     // the drops: one forms at the bag's bottom edge, stretches, falls 230 px and splashes into the puddle (a ring spreads and fades); every 1.3 s
-    let dr = ""; [0, 0.65].forEach((off, i) => { const ph = (((t * 1 + off + (v23 ? 0.35 : 0)) % 1.3) / 1.3), f0 = 0.35, f1 = 0.62, u = clamp((ph - f0) / (f1 - f0)), x0 = 666 + 8 * i, y0 = 1066;
+    let dr = ""; [0, 0.65].forEach((off, i) => { const ph = (((t * 1 + off + (v23 ? 0.35 : 0)) % 1.3) / 1.3), f0 = 0.35, f1 = 0.62, u = clamp((ph - f0) / (f1 - f0)), x0 = f(pk.x + 76 + 8 * i), y0 = f(pk.y + 243);
       if (ph < f0) { const g = ph / f0; dr += `<ellipse cx="${x0}" cy="${f(y0 + 4 + 8 * g)}" rx="${f(4 + 5 * g)}" ry="${f(5 + 11 * g * g)}" fill="#cfe8ff" stroke="#6c8ac0" stroke-width="2" opacity="0.95"/>`; }
-      else if (ph < f1) { const y = y0 + 12 + 330 * u * u; dr += `<path d="M${x0},${f(y - 22)} q-10,22 0,30 q10,-8 0,-30 Z" fill="#dff0ff" stroke="#6c8ac0" stroke-width="2.4"/><circle cx="${x0 - 2}" cy="${f(y)}" r="2.6" fill="#fff"/>`; }
+      else if (ph < f1) { const y = y0 + 12 + (1417 - y0 - 12 - 9) * u * u; dr += `<path d="M${x0},${f(y - 22)} q-10,22 0,30 q10,-8 0,-30 Z" fill="#dff0ff" stroke="#6c8ac0" stroke-width="2.4"/><circle cx="${x0 - 2}" cy="${f(y)}" r="2.6" fill="#fff"/>`; }
       else { const g = clamp((ph - f1) / 0.22); dr += `<ellipse cx="${x0}" cy="1417" rx="${f(10 + 60 * g)}" ry="${f(2 + 9 * g)}" fill="none" stroke="#e8f4ff" stroke-width="3.5" opacity="${f(0.9 * (1 - g))}"/>` + [-1, 1].map((d2) => `<ellipse cx="${f(x0 + d2 * 16 * g)}" cy="${f(1413 - 30 * Math.sin(Math.PI * g))}" rx="3" ry="4.5" fill="#cfe8ff" opacity="${f(1 - g)}"/>`).join(""); } });
     return s + dr + om.svg + Hl.light; },
   // 24 the last shot: under the backpack, small wet paw prints lead across the hall and up the dark stairs
@@ -508,6 +535,13 @@ function hangingPack(x, y, s, t) {
 }
 // paw prints: four toe beans + a pad, wet (a dark blot with a glint)
 const paw = (x, y, s, rot, a = 1) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(s)},${f(s * 0.62)})" opacity="${f(a)}"><ellipse cx="0" cy="12" rx="30" ry="24" fill="#2a1810" opacity="0.62"/>` + [[-30, -20], [-11, -36], [11, -36], [30, -20]].map(([px, py]) => `<ellipse cx="${px}" cy="${py}" rx="11" ry="13" fill="#2a1810" opacity="0.62"/>`).join("") + `<ellipse cx="-8" cy="4" rx="10" ry="6" fill="#f0dcae" opacity="0.9"/><circle cx="-14" cy="-40" r="4" fill="#f0dcae" opacity="0.8"/></g>`;
+// a wet print: near-black pad and toes with a pale rim and a bright glint, so it reads on the rug, the boards and the treads. gr: the print lies on a horizontal
+// surface (rotate in the floor plane, then squash vertically by sq = foreshortening) - used for the stair treads
+const pawH = (x, y, s2, rot, a, gr = 0, sq = 0.45) => `<g transform="translate(${f(x)},${f(y)}) ${gr ? `scale(1,${f(sq)}) rotate(${f(rot)}) scale(${f(s2)},${f(s2)})` : `rotate(${f(rot)}) scale(${f(s2)},${f(s2 * 0.62)})`}" opacity="${f(a)}"><ellipse cx="0" cy="12" rx="32" ry="26" fill="#f6e2b0" opacity="0.8"/><ellipse cx="0" cy="12" rx="27" ry="21" fill="#160a06" opacity="0.92"/>` + [[-30, -20], [-11, -36], [11, -36], [30, -20]].map(([px, py]) => `<ellipse cx="${px}" cy="${py}" rx="14" ry="16" fill="#f6e2b0" opacity="0.8"/><ellipse cx="${px}" cy="${py}" rx="10" ry="12" fill="#160a06" opacity="0.92"/>`).join("") + `<ellipse cx="-8" cy="6" rx="11" ry="6" fill="#fff4d0" opacity="0.95"/><circle cx="-14" cy="-40" r="4" fill="#fff4d0" opacity="0.9"/></g>`;
+// the first print of shot 24's trail (the puddle's), placed so that it sits at the SAME screen spot on 23b's last frame (camera 1.32 about y 1000, no pan) as it does on
+// 24's first frame (camera 1.0, shot 24's own 1.2 zoom about (540, 887)); drawn in 23 and 23b alike so the trail is already there when the cut comes
+const TRAIL0 = { X: 540 + (440 - 26 - 540) * 1.2, Y: 960 + (1420 - 887) * 1.2 };
+function trail23() { return pawH(540 + (TRAIL0.X - 540) / 1.32, 1000 + (TRAIL0.Y - 1000) / 1.32, 1.25 * 1.2 / 1.32, -30, 1); }
 function endShot(t) {
   // the camera low on the hall floor (0.5 m up, 1.2 m from the first print, pitched down 15 deg): the melt puddle under
   // the hung pack at the left, a staggered line of small wet paw prints across the boards and the runner to the stairs
@@ -518,7 +552,7 @@ function endShot(t) {
   // the stairs at the back right, rising away; the last five treads fall off warm into the dark (#4a3038 -> #1c1626)
   const sx = 640, tread = (i) => ({ y: fy - i * 62, x0: sx + i * 6, x1: W + 20 });
   let st = "";
-  for (let i = 9; i >= 0; i--) { const q = tread(i), dk = clamp((i - 4) / 5); st += rect0(q.x0, q.y - 62, q.x1 - q.x0, 62, AU.tone(mixc("#9a6a44", "#1c1626", dk * 0.95)), `stroke="${AU.INK}" stroke-width="1.6"`) + rect0(q.x0, q.y - 62, q.x1 - q.x0, 12, mixc("#c08a5a", "#4a3038", dk), ""); }
+  for (let i = 9; i >= 0; i--) { const q = tread(i), dk = clamp((i - 4) / 5); st += rect0(q.x0, q.y - 62, q.x1 - q.x0, 62, AU.tone(mixc("#9a6a44", "#1c1626", dk * 0.95)), `stroke="${AU.INK}" stroke-width="1.6"`) + rect0(q.x0, q.y - 62, q.x1 - q.x0, 28, mixc("#c08a5a", "#4a3038", dk), "") + rect0(q.x0, q.y - 34, q.x1 - q.x0, 3, mixc("#7a4c30", "#1c1626", dk), `opacity="0.7"`); }
   s += `<defs><linearGradient id="au-sw24" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4a3038"/><stop offset="1" stop-color="#1c1626"/></linearGradient></defs>` + rect0(sx - 20, 0, W - sx + 40, fy - 9 * 62, "url(#au-sw24)", "") + st;
   s += `<path d="M${sx - 10},${fy} L${sx + 80},0" stroke="#4a2c1c" stroke-width="20"/><path d="M${sx - 40},${fy - 160} L${sx + 50},-60" stroke="#6a4028" stroke-width="18"/>` + rect0(sx - 54, fy - 230, 36, 230, "#6a4028", `stroke="${AU.INK}" stroke-width="2"`);
   // the floor in perspective: boards converging, the red runner, a sheen from the lamp
@@ -528,10 +562,11 @@ function endShot(t) {
   s += ST.glow(320, 1200, 500, "warm", 0.35);
   s += `<ellipse cx="270" cy="1270" rx="230" ry="46" fill="#3a2414" opacity="0.55"/><ellipse cx="250" cy="1262" rx="150" ry="18" fill="#f0dcae" opacity="0.35"/>`;
   // the trail: one staggered line from the puddle, near and big -> small and up four treads
-  const P = [[440, 1420, 1.0], [560, 1290, 0.82], [600, 1170, 0.68], [700, 1080, 0.56], [730, 1010, 0.47], [800, tread(1).y - 30, 0.42], [840, tread(2).y - 30, 0.39], [880, tread(3).y - 30, 0.37], [910, tread(4).y - 30, 0.36]];
-  // each print: a near-black wet pad and toes with a pale rim and a bright glint, so it reads on the rug, the boards and the treads; the stair prints are larger and keep full strength
-  const pawH = (x, y, s2, rot, a) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(s2)},${f(s2 * 0.62)})" opacity="${f(a)}"><ellipse cx="0" cy="12" rx="32" ry="26" fill="#f6e2b0" opacity="0.8"/><ellipse cx="0" cy="12" rx="27" ry="21" fill="#160a06" opacity="0.92"/>` + [[-30, -20], [-11, -36], [11, -36], [30, -20]].map(([px, py]) => `<ellipse cx="${px}" cy="${py}" rx="14" ry="16" fill="#f6e2b0" opacity="0.8"/><ellipse cx="${px}" cy="${py}" rx="10" ry="12" fill="#160a06" opacity="0.92"/>`).join("") + `<ellipse cx="-8" cy="6" rx="11" ry="6" fill="#fff4d0" opacity="0.95"/><circle cx="-14" cy="-40" r="4" fill="#fff4d0" opacity="0.9"/></g>`;
-  P.forEach(([x, y, k2], i) => { s += pawH(x + (i % 2 ? 26 : -26) * k2, y, Math.max(k2, i > 4 ? 0.52 : 0) * 1.25 * (i > 4 ? 1.2 : 1), -30 + i * 4, 1); });
+  const P = [[440, 1420, 1.0], [560, 1290, 0.82], [600, 1170, 0.68], [700, 1080, 0.56], [730, 1010, 0.47]];
+  // each print: a near-black wet pad and toes with a pale rim and a bright glint, so it reads on the rug, the boards and the treads (pawH, above)
+  P.forEach(([x, y, k2], i) => { s += pawH(x + (i % 2 ? 26 : -26) * k2, y, k2 * 1.25, -30 + i * 4, 1); });
+  // the stair prints lie ON the treads (centre of the 28 px tread band, foreshortened 0.45), a foot on every step, the top ones sinking into the dark
+  for (let i = 1; i <= 8; i++) { const q = tread(i), a = i <= 4 ? 1 : Math.max(0.12, 1 - (i - 4) * 0.22); s += pawH(800 + i * 22 + (i % 2 ? 18 : -18), q.y - 62 + 15, 0.56 - 0.014 * i, -8 + (i % 2 ? 10 : -6), a, 1, 0.45); }
   // 20 % closer: the first print lands near y 1600 at about 130 px
   s = view(s + Hl24light(), { x: 540, y: 887, z: 1.2 });
   // the hung pack, whole, on its peg rail at the top left (60 px in from the edge), its drips falling to the puddle
