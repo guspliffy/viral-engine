@@ -29,7 +29,7 @@
 // STAMPS (px, for the sets builder):  footShadowPair({ x, y, k, stretch 3, shear 0, web 1, fill, toes "down"|"up", flip })  goosePrint({ x, y, k, ang deg (0 = toes up), web 1, fill, rim })
 //   shoePrint({ x, y, k, ang, fill, rim }).  Shoe stamp: sole 19 x 9, round toe, 2 break, heel 6 x 7. Goose: the 34 x 34 fan + three claw dots.
 import * as L from "./legend.mjs";
-import { attachedNeck } from "./limbs.mjs";
+import { attachedNeck, neckPoints, logHead } from "./limbs.mjs";
 const { INK, lerp, clamp, hash, mix, talkMouth, headPath } = L;
 const RAD = Math.PI / 180;
 const f2 = (v) => Math.round(v * 100) / 100;
@@ -576,6 +576,11 @@ function headSvg(S, K, t) {
   // ---- neck drawn first (the head and the collar cover its ends)
   const up = T0(0, 0, 1), ul = Math.hypot(up.x, up.y), rotN = Math.atan2(up.x, -up.y) / RAD, cp = pr(C, [K.collar.lat, K.collar.f, K.collar.h - 1]);
   const neck = attachedNeck({ base: { x: cp.x, y: cp.y }, head: { x: hc.x, y: hc.y }, rot: rotN, scale: 1, jaw: 13 * Math.max(0.3, ul), wTop: 4.5, wBot: 4.9, skin: P.skin, skinS: P.skinS, lw: 1 });
+  if (globalThis.__HEADLOG) {   // headcheck (geometry only): head origin, chin, neck top and collar point in px (local cm -> S.x/S.y, S.k, S.flip); the picture is unchanged
+    const nj = 13 * Math.max(0.3, ul), ra = rotN * RAD, nk = neckPoints({ base: { x: cp.x, y: cp.y }, head: { x: hc.x, y: hc.y }, rot: rotN, scale: 1, jaw: nj }), kx = S.k * S.flip, ky = S.k;
+    const px = (x, y) => [S.x + kx * x, S.y + ky * y], hP = px(hc.x, hc.y), jP = px(hc.x - Math.sin(ra) * nj, hc.y + Math.cos(ra) * nj), yw = Math.abs(((yawh + 540) % 360) - 180);
+    logHead({ owner: "perchta", head: hP, rot: Math.atan2(hP[0] - jP[0], jP[1] - hP[1]) * 180 / Math.PI, headH: (SK_UP + SK_DN) * S.k, headW: 2 * SK_RX * S.k, jaw: jP, neckTop: px(nk.tx, nk.ty), neckBase: px(nk.bx, nk.by), k: 1, view: yw <= 72 ? "front" : yw <= 108 ? "side" : "back" });
+  }
   // ---- collar overlay: the shawl's top rings over the neck root
   const rings = shawlGeom(S, K), col = hull([...ringPts(C, rings[6], 16), ...ringPts(C, rings[7], 14), ...ringPts(C, rings[8], 12)]);
   const collar = `<path d="${smoothD(thin(col, 0.6))}" fill="${P.shawl}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
