@@ -77,7 +77,7 @@ shot("0", 0, "L00", () => 0, { push: [1.0, 1.08], f0: 1 });                     
 shot("1", 1, "L01", () => LN("L01").at - 0.1, { push: [1.0, 1.12], pan: [-20, 20], act: 1 });   // the hands slide over his shoulders
 shot("2", 2, "L02", () => LN("L02").at - 0.1, { push: [1.0, 1.14], pan: [30, -30] });              // the prints get deeper
 shot("3", 3, "L03", () => LN("L03").at - 0.1, { push: [1.0, 1.08], v: 1380, act: 1 });             // he can't turn his head; its head above his
-shot("3b", 3, "L03", () => WE("L03", "aufhocker") + 0.05, { push: [1.3, 1.42], fy: 780, pan: [-100, -150], v: 1381, act: 1 }); // punch-in on the two heads
+shot("3b", 3, "L03", () => WE("L03", "aufhocker") + 0.05, { push: [1.3, 1.42], fy: 780, pan: [-100, -150], v: () => 10000 * Math.round(100 * (SHOTS.find((q) => q.id === "3b").at - SHOTS.find((q) => q.id === "3").at)) + 1381, act: 1 }); // punch-in on the two heads; v (read per frame) carries shot 3's length so the lane/lamp scroll CONTINUES from 3's last frame
 shot("4", 4, "L04", () => LN("L04").at - 0.1, { push: [1.0, 1.1], v: 500, pan: [-25, 25], act: 1 });  // the churchyard, the clock at 11:56
 shot("4b", 4, "L04", () => WD("L04", "by") - 0.1, { push: [1.3, 1.42], fy: 700, v: 501, act: 1 });          // up to the crosses and the clock: "By bridges. By churchyards."
 shot("5", 5, "L05", () => LN("L05").at - 0.1, { push: [1.0, 1.14], pan: [20, -20], act: 1 });      // the backpack drops ... his knees stay bent
