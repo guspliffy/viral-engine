@@ -1766,7 +1766,7 @@ const wallpaperFlat = (col, fl, leaf, seed, y0 = 0, y1 = 1920, sp = 90) => { let
 // S04b: THE LAMP on the dresser, close. The gloved hand lifts the glass chimney off (u 0-0.45), then turns the wick knob
 // down: the flame sinks to a blue bead and the room's warm pool goes with it (u 0.45-1)
 function lampClose(t, o = {}) {
-  const u = o.u ?? 0, lift = ease(ramp(u, 0.05, 0.42)), turn = ease(ramp(u, 0.5, 0.92)), fl = lampFlick(t, 6), fk = (1 - 0.92 * turn) * fl, warm = 1 - 0.85 * turn;
+  const u = o.u ?? 0, lift = ease(ramp(u, 0.13, 0.34)), turn = ease(ramp(u, 0.5, 0.92)), fl = lampFlick(t, 6), fk = (1 - 0.92 * turn) * fl, warm = 1 - 0.85 * turn;
   let s = wallpaperFlat(mix("#46588a", "#8a6a5a", 0.5 * warm), mix("#5e6aa0", "#b07a6a", 0.5 * warm), "#40587e", 93400, 0, 1380);
   s += `<rect y="1240" width="1080" height="140" fill="${mix("#3a4870", "#7a5a48", warm * 0.6)}"/><path d="M0,1240H1080" stroke="${PAL.ink}" stroke-width="4"/>`;
   s += poly(pp(-40, 1380, 1120, 1380, 1120, 1960, -40, 1960), mix("#3a2418", "#6a4028", warm * 0.7), { seed: 93401, w: 4 }) + grain(0, 1400, 1080, 500, { seed: 93402, dens: 0.6 }) + `<path d="M0,1392H1080" stroke="${mix("#8a6a5a", "#e8b070", warm)}" stroke-width="5" opacity="0.6"/>`;
@@ -1787,11 +1787,11 @@ function lampClose(t, o = {}) {
   s += poly(pp(fx - 40, fy, fx + 40, fy, fx + 36, fy - 10, fx - 36, fy - 10), "#2a2220", { seed: 93416, w: 2 }) + pool(fx, fy - fh * 0.5, 160 * fk + 30, 180 * fk + 30, turn > 0.6 ? "#8ab0ff" : "#ffd070", 0.6);
   s += `<path d="M${fx - fw},${fy - 8} Q${fx - fw * 1.2},${n(fy - fh * 0.5)} ${fx},${n(fy - fh)} Q${fx + fw * 1.2},${n(fy - fh * 0.5)} ${fx + fw},${fy - 8}Z" fill="${fc}"/><path d="M${fx - fw * 0.5},${fy - 8} Q${fx - fw * 0.5},${n(fy - fh * 0.4)} ${fx},${n(fy - fh * 0.65)} Q${fx + fw * 0.5},${n(fy - fh * 0.4)} ${fx + fw * 0.5},${fy - 8}Z" fill="${turn > 0.7 ? "#cfe0ff" : "#fff6d8"}"/>`;
   // the glass chimney: on its gallery, then lifted up and away by the gloved hand from the right edge
-  const out = ease(ramp(u, 0.4, 0.52)), cx = 540 + 220 * lift + 700 * out, cy = 990 - 520 * lift - 200 * out, cr = -8 * lift - 20 * out;
+  const out = ease(ramp(u, 0.31, 0.4)), cx = 540 + 220 * lift + 700 * out, cy = 990 - 520 * lift - 200 * out, cr = -8 * lift - 20 * out;
   const chim = `<path d="M-70,0 Q-96,-110 -64,-230 Q-50,-300 -56,-420 L56,-420 Q50,-300 64,-230 Q96,-110 70,0Z" fill="#f2f8ff" opacity="0.32" stroke="${PAL.ink}" stroke-width="4"/>` + ink(pp(-48, -380, -40, -260, -70, -120), { w: 7, col: "#ffffff", op: 0.75 }) + ink(pp(40, -400, 46, -300), { w: 4, col: "#ffffff", op: 0.5 }) + shape(ell(0, -420, 56, 12, 14), "#e8f0f8", { seed: 93417, w: 2.4 });
   s += g(chim, { x: cx, y: cy, r: cr });
-  if (u < 0.53) { const hx = cx + 70, hy = cy - 170, rk = ease(ramp(u, 0, 0.06)); s += arm({ edge: "right", at: clamp((hy + 60) / 1920, 0.05, 0.9) }, { x: hx + 60 + (1 - rk) * 420, y: hy }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 1.6, frame: true, inkW: 4, pose: "hold", side: 1, bar: { d: 110, fill: "#e8f0f8", bare: true }, seed: 93418 }); }
-  if (u > 0.44) { const rk = ease(ramp(u, 0.44, 0.52)), pull = ease(ramp(u, 0.86, 0.99)), hx = kn[0] + 150 + (1 - rk) * 500 + 190 * pull, hy = kn[1] + 150 + 90 * pull;   // FIX 17: a smaller glove pinches the side knob (the knob is redrawn over the fist, so it stays visible), and pulls back to the right at the end so the flame settles to a bead in the clear
+  if (u < 0.41) { const wa = cr * PI / 180, hx = cx + 170 * Math.sin(wa) + 70, hy = cy - 170 * Math.cos(wa), rk = ease(ramp(u, 0, 0.17)); s += arm({ edge: "right", at: clamp((hy + 60) / 1920, 0.05, 0.9) }, { x: hx + 60 + (1 - rk) * 420, y: hy }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 1.6, frame: true, inkW: 4, pose: "hold", side: 1, bar: { d: 110, fill: "#e8f0f8", bare: true }, seed: 93418 }); }
+  if (u > 0.4) { const rk = 1 - Math.pow(1 - ramp(u, 0.4, 0.528), 3), pull = ease(ramp(u, 0.86, 0.99)), hx = kn[0] + 150 + (1 - rk) * 500 + 190 * pull, hy = kn[1] + 150 + 90 * pull;   // FIX 17: a smaller glove pinches the side knob (the knob is redrawn over the fist, so it stays visible), and pulls back to the right at the end so the flame settles to a bead in the clear
     s += arm({ edge: "right", at: 0.86 }, { x: hx, y: hy }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 1.0, frame: true, inkW: 4, pose: u > 0.5 ? "grip" : "open", side: 1, seed: 93419 }); if (u > 0.5) s += knob(); }
   s += `<rect width="1080" height="1920" fill="#2a3c70" opacity="${ns(0.38 * turn)}" style="mix-blend-mode:multiply"/>`;
   return s; }
