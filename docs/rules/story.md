@@ -273,6 +273,7 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **The narrator leads** (15 Nov): in narrated series a narrator line on nearly every scene; "without it the story
   feels pointless". Voices: `engine/voice/voices.json`; voice 1 "deep storyteller" (`narrator`) for commentator and
   voiceover, voice 5 "trailer narrator" (`narrator-trailer`) for others.
+- **Voice refs have a verdict** (2 Dec): every ref in `lines.json` must be `ok` in `engine/voice/refs.json`; `hookcheck.mjs` FAILs a rejected one (legend-kid-ref came back after two rejections), so add each new ref with Jonny's verdict.
 - **Never two voices at once** (12 Nov): a character speaks only after the narrator's line ends (+ a breath). Time the
   cut list from the MEASURED speech lengths (`node qa/lines.mjs <sb>`), then place picture on it. Length follows the
   lines; never squeeze lines to fit. Queue narrate items BEFORE `c.beats()` (after it they are dropped) and check the
