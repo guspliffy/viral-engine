@@ -426,6 +426,9 @@ has passed it. The order:
    from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
    the board is built, before the first draft render (Jonny, 2 Dec 2026: "the arms should be checked even before the draft
    so we dont waste token on double checks"); the precheck run here only confirms nothing came back.
+   PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
+   blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
+   director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.
    Fix each finding, or mark it "intended: <why>"; the intended ones go into
    the Sol prompt as known so Sol spends no items on them. Goal: **Sol round 1 under 15 items** (17 videos 28 Nov -
    1 Dec: 39 on average, 667 items: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light and colour jumps 22 %,
