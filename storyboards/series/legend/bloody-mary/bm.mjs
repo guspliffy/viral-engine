@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from "node:fs";
 import * as L from "../../../../tools/svg2d/lib/legend.mjs";
 import * as BM from "../../../../tools/svg2d/lib/legend-mary.mjs";
 import * as SC from "../../../../tools/svg2d/scenes/mary-sheet.mjs";
+import { attachedArm } from "../../../../tools/svg2d/lib/limbs.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 const { lerp, clamp, ease, n } = L;
 
@@ -147,7 +148,17 @@ const lit = (tt) => ({ dir: [0.5, 1], col: "#ffb860", a: 0.7, sh: 0.4 });
 shot("1", "L00", () => 0, [1.0, 1.06, 560, 1000], (u) => { const r = BM.frame0(u); return { s: r.svg + OVER + r.over, g: GR[37], f: [[330, 870, 190]] }; });
 // 2 L01 reverse past Mia's shoulder: Zoe in phone light whispering in the door crack; the palm slides back into the dark at the mirror edge
 shot("2", "L01", () => LN("L01").at - 0.1, [1.0, 1.05, 600, 900], (u, x) => ({ s: BM.bathDoor(x.t, { crack: 1, sliver: BM.glassPalm({ wrist: { x: 1060 + 120 * E(u / 1.4), y: 900 }, root: { x: 1200, y: 1400 }, k: 0.9, halo: 0.6 }).svg }), g: GR[38], f: [[590, 860, 170]] }));
-shot("2b", "L01", () => WD("L01", "her") - 0.1, [1.22, 1.3, 590, 980], (u, x) => ({ s: BM.bathDoor(x.t, { crack: 1 }), g: GR[38], f: [[590, 860, 170]] }));
+// 2b: a new framing, a tight close on Zoe's face in the crack (BM.bathDoor's door, her head redrawn here so the lips whisper on L01)
+function zoeCrack(t, o = {}) {
+  const dx = 400, gap = 410, zk = 14.3, zx = dx + gap * 0.5, zy = 860, tk = o.talk ?? 0, wob = 5 * Math.sin(t * 1.9);
+  let z = `<path d="M${zx - 260},${zy + 640} Q${zx - 240},${zy + 300} ${zx},${zy + 290} Q${zx + 240},${zy + 300} ${zx + 260},${zy + 640} Z" fill="${C.zPj}" stroke="${INK}" stroke-width="3"/>`;
+  z += BM.headAt("zoe", zx + wob, zy, zk, { th: 12, mouth: "talk", talk: 0.12 + 0.5 * tk, smile: 1, look: [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
+  z += BM.glow(zx + 10 + wob, zy + 150, 250, "phone", 0.55) + BM.glow(zx + wob, zy + 20, 150, "phone", 0.22);
+  const ph = 0.6 * 24 * zk, pw2 = ph * 0.52, hx = zx + 40, hy = zy + 330 + ph * 0.55;
+  z += BM.phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 150, y: 2000 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
+  return BM.bathDoor(t, { crack: 1, zoe: 0 }) + `<clipPath id="bmZk"><rect x="300" y="0" width="${dx + gap - 300}" height="2000"/></clipPath><g clip-path="url(#bmZk)">${z}${BM.shade(700, 900, 1300, 0.5, C.night, 1)}</g>`;
+}
+shot("2b", "L01", () => WD("L01", "her") - 0.1, [1.62, 1.72, 600, 1000], (u, x) => ({ s: zoeCrack(x.t, { talk: x.ln.id === "L01" ? talkAt(x.ln, x.lu) : 0 }), g: GR[38], f: [[600, 880, 130]] }));
 // 3 L02 mirror close from behind: she lifts her head, the reflection lifts its head a beat LATE
 shot("3", "L02", () => LN("L02").at - 0.1, [1.28, 1.34, 830, 1050], (u, x) => ({ s: BM.reflTwo(x.t, { lag: 1 - E((u - 0.75) / 0.5), tear: 0 }).svg, g: GR[39], f: [[830, 1000, 170]] }));
 // 4 L03 ECU both faces: Mia blinks, the reflection does not; a dark tear runs
@@ -157,7 +168,7 @@ shot("4b", "L03", () => WD("L03", "doesn't") - 0.1, [3.2, 3.3, 870, 930], (u, x)
 const shot5 = (u, x) => { const tt = x.t, rise = E((u - 0.05) / 1.0); const palm = BM.glassPalm({ wrist: { x: 860 - 40 * rise, y: lerp(1760, 1200, rise) }, root: { x: 900, y: 2200 }, W: 300, ang: lerp(-14, -6, rise), press: 0.3 * E((u - 0.9) / 0.3), inGlass: 1 }); const r = BM.bathClose(tt, { mia: { x: 400, fear: 0.6, look: [0.1, 0], mouth: "press" }, candle: { lit: 1, lean: 0.3 + 0.2 * SIN(tt, 3) }, door: {}, maryPalm: palm }); const fg = BM.fig({ who: "mia", x: 400 + 8 * SIN(tt, 1.6), y: 1380 + 133 * 24, k: 24, view: "back", legs: "none", tilt: 3 * SIN(tt, 1.2), lt: { dir: [0.6, -0.3], col: "#ffb860", a: 0.5 } }, tt).svg; return { s: r.svg + fg, g: GR[42], f: [[430, 880, 190], [400, 1380, 250]] }; };
 shot("5", "L04", () => LN("L04").at - 0.1, [1.6, 1.72, 800, 900], shot5);
 // 5b: ECU, Mia's real eyes slide toward the door (no mirror)
-shot("5b", "L04", () => WD("L04", "look") - 0.15, [1.0, 1.08, 540, 900], (u, x) => { const tt = x.t, sl = E((u - 0.2) / 0.45); return { s: `<rect width="${W}" height="${H}" fill="#202842"/>` + BM.glow(1000, 500, 900, "warm", 0.6) + BM.headAt("mia", 600 - 40 * sl, 980, 64, { look: [lerp(-0.15, 1, sl), 0.05], fear: lerp(0.6, 1, sl), mouth: "press", th: 14 * sl, rot: -8 + 4 * sl, blink: pulse(u, 1.0, 0.07) }, tt), g: [900, 600, 0.5, 1100], f: [[580, 980, 600]] }; });
+shot("5b", "L04", () => WD("L04", "look") - 0.15, [1.0, 1.08, 540, 900], (u, x) => { const tt = x.t, sl = E((u - 0.1) / 0.95); return { s: `<rect width="${W}" height="${H}" fill="#202842"/>` + BM.glow(1000, 500, 900, "warm", 0.6) + BM.headAt("mia", 600 - 40 * sl, 980, 64, { look: [lerp(-0.15, 1, sl), 0.05], fear: lerp(0.6, 1, sl), mouth: "press", th: 14 * sl, rot: -8 + 4 * sl, blink: E(pulse(u, 1.0, 0.13)) }, tt), g: [900, 600, 0.5, 1100], f: [[580, 980, 430]] }; });
 // 6 L05 the candle flame leans TOWARD the mirror, the glass fogs from inside
 shot("6", "L05", () => LN("L05").at - 0.1, [1.0, 1.08, 600, 1100], (u, x) => { const fg = E(u / 3.5); return { s: BM.bathClose(x.t, { mia: { x: 400, fear: 0.6, look: [0.4, 0] }, candle: { lit: 1, lean: 0.2 + 0.8 * E(u / 2) }, fog: [{ x: 300, y: 500, r: 200 + 180 * fg, a: 0.5 * fg }, { x: 860, y: 700, r: 220 + 200 * fg, a: 0.5 * fg }, { x: 600, y: 1200, r: 160 + 140 * fg, a: 0.35 * fg }], door: {} }).svg, g: GR[42], f: [[400, 870, 190]] }; });
 // 7 L06 EARLIER: Zoe scrolls and grins, Mia hugs her knees and glances at the hall
@@ -177,13 +188,13 @@ shot("9", "L08", () => LN("L08").at - 0.3, [1.0, 1.1, 640, 950], (u, x) => { con
   const m = BM.fig({ who: "mia", x: 300 + 40 * li, y: 900 + 133 * 13, k: 13, turn: 0.72, hturn: 0.3, legs: "none", lean: 6 + 10 * li, talk: tk, fear: 0.25, look: [1, -0.05], wN: [44, -78], hN: "grip", eN: 1, tilt: 2 * SIN(tt, 1.4), lt: { dir: [1, 0.3], col: "#ffb860", a: 0.6 } }, tt);
   return { s: sinkSide(tt, { dip: d, fig: m.svg, talk: tk, rx: 850 - 20 * li }), g: null, f: [[m.head.x, m.head.y, m.head.r]] }; });
 // 10 L09 the same moment, wider: she laughs nervously and steps back from the sink
-shot("10", "L09", () => LN("L09").at - 0.1, [1.12, 0.96, 560, 1000], (u, x) => { const tt = x.t, tk = TALK(x, "M"), bk = E((u - 0.15) / 0.9);
+shot("10", "L09", () => LN("L09").at - 0.1, [1.12, 0.96, 560, 1000], (u, x) => { const tt = x.t, tk = TALK(x, "M"), bk = E(u / 1.7);
   const m = BM.fig({ who: "mia", x: lerp(340, 230, bk), y: 900 + 20 * bk + 133 * 13, k: 13, turn: lerp(0.72, 0.4, bk), hturn: 0.2, legs: "none", lean: lerp(16, -4, bk), talk: tk, smile: 0.5, fear: 0.45, look: [lerp(1, 0.2, bk), 0], wN: [lerp(44, 20, bk), lerp(-78, -110, bk)], hN: "open", eN: 1, tilt: -4 + 5 * SIN(tt, 6) * (1 - bk * 0.5), lt: { dir: [1, 0.3], col: "#ffb860", a: 0.6 } }, tt);
   return { s: sinkSide(tt, { fig: m.svg, talk: tk, smile: 0.5, rx: lerp(830, 900, bk), flLean: 0.3 * SIN(tt, 2) }), g: null, f: [[m.head.x, m.head.y, m.head.r]] }; });
 // 11 L10 the door crack: Zoe's grin in phone light, whispering the third name
 shot("11", "L10", () => LN("L10").at - 0.2, [1.0, 1.12, 590, 900], (u, x) => ({ s: BM.bathDoor(x.t, { crack: 1 }), g: GR[45], f: [[590, 860, 170]] }));
 // 11b L11: close on the flame: it dips a third time and goes blue
-shot("11b", "L11", () => LN("L11").at - 0.1, [1.0, 1.16, 540, 1300], (u, x) => { const tt = x.t, b = E((u - 0.35) / 0.6), dp = Math.max(pulse(u, 0.22, 0.25), 0.5 * b + 0.1 * b * SIN(tt, 9)), k = 46, cx = 540, cy = 2240, top = cy - k * 12.2, fx = cx + k * 0.1, fy = top - k * 0.8;
+shot("11b", "L11", () => LN("L11").at - 0.1, [1.0, 1.16, 540, 1300], (u, x) => { const tt = x.t, b = E((u - 0.35) / 0.6), dp = Math.max(E(pulse(u, 0.55, 0.55)), 0.5 * b + 0.1 * b * SIN(tt, 9)), k = 46, cx = 540, cy = 2240, top = cy - k * 12.2, fx = cx + k * 0.1, fy = top - k * 0.8;
   let s = `<defs><filter id="bmBlue"><feColorMatrix type="hueRotate" values="200"/></filter></defs><rect width="${W}" height="${H}" fill="#2c2f4c"/>` + `<g filter="url(#bm-b16)" opacity="0.55">${BM.headAt("mia", 330, 780, 20, { fear: 0.8, look: [0.4, 0.2] }, tt)}</g>` + BM.glow(700, 1250, 160, "warm", 0.4 * (1 - b));
   s += BM.candle(cx, cy, k, tt, { lit: 0 }) + `<g opacity="${n(1 - b)}">${BM.flame(fx, fy, k, tt, { dip: dp })}</g><g opacity="${n(b)}" filter="url(#bmBlue)">${BM.flame(fx, fy, k, tt, { dip: dp })}</g>` + `<rect width="${W}" height="${H}" fill="#4060c0" opacity="${n(0.22 * b)}" style="mix-blend-mode:multiply"/>`;
   return { s, g: null, f: [] }; });
@@ -240,9 +251,10 @@ shot("24", "L22", () => LN("L22").at - 0.3, [1.0, 1.16, 540, 860], (u, x) => { c
 // 25 L23 + L23a: reverse, Mia walks toward us eyes shut, the towel over her forearm; Zoe in the lit living-room doorway behind her
 shot("25", "L23", () => LN("L23").at - 0.2, [1.0, 1.1, 560, 900], (u, x) => { const tt = x.t, mk = lerp(9.4, 10.8, E(u / 4.6)), bob = 12 * Math.abs(Math.sin(tt * 3.3)), mx = 330 + 16 * SIN(tt, 1.65), hy = 760 + bob;
   const z = BM.fig({ who: "zoe", x: 660, y: 1060, k: 2.9, turn: -0.3, legs: "stand", wN: [-24, -96], hN: "open", eN: -1, fear: 0.6, talk: TALK(x, "Z"), lean: 4 + 3 * TALK(x, "Z"), look: [-0.4, 0], lt: { dir: [0, -1], col: "#ffc070", a: 0.5 } }, tt).svg;
-  const m = BM.fig({ who: "mia", x: mx, y: hy + 133 * mk, k: mk, turn: 0.1 + 0.06 * SIN(tt, 1.65), legs: "none", blink: 1, fear: 0.6, mouth: "press", tilt: 3 * SIN(tt, 1.65), wN: [30, -104 + 4 * SIN(tt, 3.3)], hN: "open", eN: 1, wF: [-6, -84], hF: "open", eF: -1, lt: { dir: [0.5, -0.5], col: "#ffb860", a: 0.4 } }, tt);
+  const KF = 10, rs = mk / KF;   // fig at a fixed k, grown by a wrapper: fig() rounds its inner scale(1/k) to 0.01, so a growing k popped the arms twice (71.70, 74.13)
+  const m = BM.fig({ who: "mia", x: mx, y: hy + 133 * KF, k: KF, turn: 0.1 + 0.06 * SIN(tt, 1.65), legs: "none", blink: 1, fear: 0.6, mouth: "press", tilt: 3 * SIN(tt, 1.65), wN: [30, -104 + 4 * SIN(tt, 3.3)], hN: "open", eN: 1, wF: [-6, -84], hF: "open", eF: -1, lt: { dir: [0.5, -0.5], col: "#ffb860", a: 0.4 } }, tt);
   const hd = hallDeep(tt, { far: "living", ex: 640, coat: 1, mirSide: 1, inDoor: `<clipPath id="bmZc"><rect x="566" y="640" width="148" height="420"/></clipPath><g clip-path="url(#bmZc)">${z}</g>` });
-  return { s: hd.s + m.svg + towelArm(m.hand.F, 4 * SIN(tt, 3.3), mk / 7.6), g: GR[66], f: [[m.head.x, m.head.y, m.head.r], [660, 680, 40]] }; });
+  return { s: hd.s + `<g transform="translate(${n(mx)},${n(hy)}) scale(${rs.toFixed(4)}) translate(${n(-mx)},${n(-hy)})">${m.svg}${towelArm(m.hand.F, 4 * SIN(tt, 3.3), KF / 7.6)}</g>`, g: GR[66], f: [[mx + (m.head.x - mx) * rs, hy + (m.head.y - hy) * rs, m.head.r * rs], [660, 680, 40]] }; });
 // 25b: low on her bare feet on the runner, the towel end swinging from her forearm
 shot("25b", "L23a", () => WD("L23a", "whatever") - 0.15, [1.0, 1.1, 540, 1300], (u, x) => { const tt = x.t, st = E((u - 0.25) / 0.6);
   let s = `<rect width="${W}" height="${H}" fill="#2e3658"/>` + `<rect x="500" y="760" width="90" height="240" fill="#f2c27a"/>` + BM.glow(545, 880, 300, "warm", 0.7) + poly([[0, 1000], [1080, 1000], [1080, 1920], [0, 1920]], "#4f3a33");
@@ -259,8 +271,33 @@ shot("26", "L23b", () => LN("L23b").at - 0.2, [1.0, 1.16, 620, 820], (u, x) => {
 shot("27", "L24", () => LN("L24").at - 0.2, [2.6, 1.0, 270, 655], (u, x) => ({ s: BM.view(SC.livingAt(x.t, "covered", { relief: true }), { x: 400, y: 1050, z: 1.25 }), g: null, f: [] }));
 // 28 after L24: the phone buzzes on the pillow; she lifts it
 shot("28", "L24", () => LN("L24").end + 0.6, [1.0, 1.1, 400, 1000], (u, x) => ({ s: `<g transform="translate(${n(4 * Math.sin(u * 60) * (1 - E((u - 1) / 0.3)))},0)">${BM.phonePillow(x.t, { buzz: 1, reach: E((u - 0.8) / 1.2) }).svg}</g>`, g: GR[57], f: [] }));
-// 29 L25 HELD B: in the black screen Mary right behind her; dead still, then a tiny push; cut on "it" + 0.8 s
-shot("29", "L25", () => LN("L25").at - 0.3, [1.0, 1.04, 540, 1000], (u, x) => ({ s: BM.phoneHeld(x.t, { blink: Math.max(pulse(u, 1.3, 0.1), pulse(u, 3.4, 0.1)) }).svg, g: GR[58], f: [[600, 1100, 220], [400, 700, 160]] }));
+// 29 L25 HELD B: in the black screen Mary right behind her. The hold MOVES (draft 3): Mary leans in ~40 px, Mia's pupils slide up to her at
+// ~1.0 s, Mary's pale hand drifts ~20 px toward Mia's shoulder (never touching), the gloss band slides, the camera pushes 1.00 -> 1.06;
+// only the last 0.8 s is nearly still. Cut on "it" + 0.8 s. phoneHeldAnim is BM.phoneHeld with those four things on parameters.
+const f2 = (v) => +v.toFixed(2), RR = (x, y, w, h, fill, ex = "") => `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" fill="${fill}" ${ex}/>`;
+const LL = (d, w, col, ex = "") => `<path d="${d}" stroke="${col}" stroke-width="${f2(w)}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+function phoneScreenAnim(w, h, t, o) {
+  let s = RR(0, 0, w, h, "#14141f") + BM.glow(w * 0.8, h * 0.06, 300, "warm", 0.25);
+  const mk = 19, mxh = w * 0.6, myh = h * 0.64, ak = 18, ax = w * 0.3 + 24 * o.lean, ay = h * 0.355 + 28 * o.lean;
+  s += `<g filter="url(#bm-mary)">${BM.fig({ who: "mary", x: ax, y: ay + (168 - 13 * 0.86) * ak, k: ak, turn: 0.3, hturn: 0.05, tilt: 8 + 4 * o.lean, legs: "none", stare: 1, open: 1, tear: 1, look: [0.5, 0.35], lt: { dir: [1, -0.5], col: "#e8e4ff", a: 0.25 } }, t).svg}</g>`;
+  s += `<g transform="translate(${f2(mxh - 205 + 14 * o.hand)},${f2(myh + 70 + 14 * o.hand)}) rotate(205)">${BM.maryHandLocal(150, { press: 0 }).svg}</g>`;
+  s += `<g filter="url(#bm-dim)">` + BM.headAt("mia", mxh, myh, mk, { th: -8, fear: 1, open: 1.2, mouth: "terror", look: [lerp(-0.15, -0.55, o.eyes), lerp(0.15, -0.95, o.eyes)], blink: o.blink ?? 0, neck: 16, collar: C.mPj, lt: { dir: [0.4, -1], col: "#ffc070", a: 0.45 } }, t) + `</g>`;
+  s += `<path transform="translate(${f2(70 * o.gloss)},0)" d="M${f2(w * 0.62)},0 L${f2(w * 0.62 + 60)},0 L${f2(w * 0.08 + 60)},${f2(h)} L${f2(w * 0.08)},${f2(h)} Z" fill="#ffffff" opacity="0.12"/>`;
+  return s;
+}
+function phoneHeldAnim(t, o) {
+  let s = RR(0, 0, W, H, "#c76f8a") + RR(0, 0, W, 560, "#d8c6a8") + RR(0, 0, W, 560, "url(#bm-paper)") + RR(0, 0, W, 560, "url(#bm-paper)") + BM.glow(540, 200, 900, "warm", 0.45);
+  for (let i = 1; i < 6; i++) s += LL(`M0,${640 + i * 230} Q540,${600 + i * 230 + 40} 1080,${640 + i * 230}`, 3, "#9c4f6a", `opacity="0.8"`);
+  s += RR(0, 560, W, H - 560, "url(#bm-stitch)") + BM.pillow(540, 470, 980, 330, "#f2ece0") + `<g opacity="0.35"><path d="M70,330 Q540,280 1010,330 L1010,610 Q540,660 70,610 Z" fill="url(#bm-moonmia)"/></g>`;
+  const px = 150, py = 370, pw = 780, ph = 1400, rot = -2, arm = (at, x, y) => attachedArm({ root: { edge: "bottom", at }, hand: { x, y }, scale: 1.15, sleeve: C.mPj, skin: "#e9b99a", pose: "grip", look: "simple", mitt: true });
+  s += `<g filter="url(#bm-ol2)">${arm(0.05, px + 90, py + ph - 40)}${arm(0.98, px + pw + 10, py + ph - 20)}</g>`;
+  s += BM.contact(px + pw / 2 + 20, py + ph + 10, pw * 0.5, 0.6, 0.06);
+  s += BM.phone(px, py, pw, ph, { rot, screen: `<g transform="translate(${px + 34},${py + 34})">${phoneScreenAnim(pw - 68, ph - 68, t, o)}</g>`, case: "#3b4a6e", wake: 0 });
+  const thumb = (x, y, a) => `<g transform="translate(${f2(x)},${f2(y)}) rotate(${f2(a)})"><path d="M-34,70 L-34,-40 Q-34,-84 0,-84 Q34,-84 34,-40 L34,70 Z" fill="#e9b99a" stroke="${INK}" stroke-width="5"/>${LL(`M-18,-52 Q0,-64 18,-52`, 3, "#c98f74", `opacity="0.7"`)}</g>`;
+  return s + thumb(px + 30, py + ph - 330, 10) + thumb(px + pw - 26, py + ph - 310, -10) + BM.shade(540, 900, 1400, 0.28, C.night, 1);
+}
+shot("29", "L25", () => LN("L25").at - 0.3, [1.0, 1.06, 540, 1000], (u, x) => { const T = x.dur - 0.8, m = E(u / T);
+  return { s: phoneHeldAnim(x.t, { lean: m, hand: E((u - 0.3) / (T - 0.3)), eyes: E((u - 0.85) / 0.5), gloss: E(u / T), blink: Math.max(pulse(u, 1.3, 0.1), pulse(u, 3.4, 0.1)) }), g: GR[58], f: [[600, 1100, 220], [400 + 24 * m, 700 + 28 * m, 160]] }; });
 
 // ---------------------------------------------------------------- timeline
 for (const s of SHOTS) { const ln = LINE[s.line]; let a = s.off(); if (a < ln.at - 0.4) a = ln.at - 0.4; s.at = Math.max(0, a); }
@@ -302,14 +339,16 @@ function capBox(ph, y) {
 }
 const hit = (b, f) => { const dx = Math.max(b.x0 - f.x, 0, f.x - b.x1), dy = Math.max(b.y0 - f.y, 0, f.y - b.y1); return dx * dx + dy * dy < (f.r * 0.62 + 10) ** 2; };
 const facesAt = (t) => { bodyAt(t); return FACES.slice(); };
-const CAPCACHE = new Map();
+const CAPCACHE = new Map(), CAPTOP = 250;
 function capY(ln, pi, ph, time) {
   const sg = shotAt(time), key = ln.id + ":" + pi + ":" + sg.id;
+  if (ln.id === "L04" && (sg.id === "5" || sg.id === "5b")) return CAPTOP;   // free band at the top (y < 380) over both shots
   if (CAPCACHE.has(key)) return CAPCACHE.get(key);
   const t0 = Math.max(ln.at + ph.at, sg.at), t1 = Math.min(pi + 1 < ln.phrases.length ? ln.at + ln.phrases[pi + 1].at : ln.end + 0.3, sg.end);
   const fs = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.08].map((t) => facesAt(Math.min(t, DUR - 0.01))).flat();
   let best = null, bs = 1e9;
   for (const y of CAPY) { const b = capBox(ph, y); const bad = fs.filter((f) => hit(b, f)).length; if (!bad) { best = y; break; } if (bad < bs) { bs = bad; best = y; } }
+  if (sg.id === "29") best -= 25;   // L25 caption 25 px up: clear of Mary's face
   CAPCACHE.set(key, best); return best;
 }
 function captions(t) {
