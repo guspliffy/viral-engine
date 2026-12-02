@@ -8,9 +8,15 @@
 //          cam(o) -> { P(X, Y, Z) metres, poly(pts, fill), k(Z) px per cm }      C = palette, CH = cast
 // CAST     fig(st, t) one rig for all four: st.who "mia" | "zoe" | "mom" | "mary"
 //            body: turn -1..1 (0 front, 0.5 true 3/4, 1 profile), view "back", lean deg, breath 0..1 (auto), weight -1..1,
-//                  legs "stand" | "run" | "none", step (run phase, rad), sit 0..1 (seated in a sleeping bag: legs hidden)
-//            arms: wN / wF [x, y] the near / far wrist in local cm (default hanging), hN / hF hand pose (limbs.mjs:
-//                  open grip palm point hold), barN / barF (hold), eN / eF elbow side +-1
+//                  legs "stand" | "run" | "walk" | "none", step (old run phase, rad), sit 0..1 (seated: legs hidden)
+//            walk: { gait "run"|"quiet"|"shut"|"back" (GAITS), t s, steps, lead "N"|"F", gap L, dz 0.3, root "auto"|"fixed",
+//                  arms, tune } = a gait with each planted ball LOCKED in floor coordinates (gaitAt, footSvg; Sol r1 FIX 5/6/24;
+//                  API + examples: videos/folklore-legend/bloody-mary/sol-r1/RIG-API.md)
+//            arms: wN / wF [x, y] the near / far wrist in local cm (default hanging, or the gait's swing), hN / hF hand pose
+//                  (limbs.mjs: open grip palm point hold), barN / barF (hold), eN / eF elbow side +-1 (default: down and
+//                  out), elN / elF [x, y] an exact elbow
+//            join: neckGeo / neckline (Sol r1 FIX 1): neckline 0.10H under the chin, 13 deg shoulders, the head pivots at the
+//                  neck axis behind the jaw; -> also { elbow, shoulder, neck: { pivot, base }, walk }
 //            head: hturn (extra turn), tilt deg, nod cm; face: look [x, y], open, blink 0..1, fear, smile, talk, mouth
 //                  "o" | "press" | "grin" | "line" | "shh", brow, tear 0..1 (Mary / the bad reflection), stare 1 (no blink)
 //            light: lt { dir [x, y] (where the key light comes FROM, screen), col, a, sh }; glass 1 (in-glass tint)
@@ -221,6 +227,16 @@ function hairOf(ch, th, sn, cs, o, t, layer) {
   }
   return s2;
 }
+// the skull + face outline in head units (shared by headSvg and the jaw shadow on the neck)
+function facePts(ch, o = {}) {
+  const th = (o.th ?? 0) * D2R, sn = Math.sin(th), Rr = ch.rx ?? 11.4, chin = ch.chin ?? 11, a = Math.abs(sn), F = sn >= 0 ? 1 : -1;
+  const sh = (y) => sn * 4.4 * clamp((y + 3) / 14);
+  const jd = o.mouth === "terror" ? 0.75 : 0, pf = 1 + 0.06 * (o.puff ?? 0), hu = ch.style !== "mary";
+  const half = ch.adult ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.95 * pf, 1.6], [Rr * 0.72 * pf, 7 + jd * 0.5], [Rr * 0.36, chin - 1.1 + jd]] : hu ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.97 * pf, 1.4], [Rr * 0.77 * pf, 6.8 + jd * 0.5], [Rr * 0.4, chin - 1.15 + jd]] : [[Rr * 0.72, -11.2], [Rr, -4], [Rr * 0.98 * pf, 2.4], [Rr * 0.8 * pf, 7.2 + jd * 0.5], [Rr * 0.42, chin - 0.6 + jd]];
+  const pts = [[0, -13 - (hu ? 0 : 0.6)], ...half, [0, chin + jd], ...half.map(([x, y]) => [-x, y]).reverse()]
+    .map(([x, y]) => [x + sh(y) - (x * F < 0 ? F * a * 0.9 * clamp((-y + 2) / 12) : 0) - (x * F > 0 ? F * a * 1.1 * clamp((y + 2) / 8) : 0), y]);
+  return { pts, hd: smooth(pts) };
+}
 export function headSvg(ch, o = {}, t = 0) {
   const th = (o.th ?? 0) * D2R, sn = Math.sin(th), cs = Math.cos(th), Rr = ch.rx ?? 11.4, chin = ch.chin ?? 11, back = cs < -0.15, a = Math.abs(sn), F = sn >= 0 ? 1 : -1;
   let s = hairOf(ch, th, sn, cs, o, t, "back");
@@ -230,12 +246,8 @@ export function headSvg(ch, o = {}, t = 0) {
   if (eL && Math.abs(eL.x) > Rr - 2.2) s += eL.svg; if (eR && Math.abs(eR.x) > Rr - 2.2) s += eR.svg;
   // the skull + face outline: round back, the lower face slides toward the turn
   const sh = (y) => sn * 4.4 * clamp((y + 3) / 14);
-  const jd = o.mouth === "terror" ? 0.75 : 0, pf = 1 + 0.06 * (o.puff ?? 0);
   const hu = ch.style !== "mary";   // v5: the three humans get a softer skull (full cheeks, a small rounded chin) and a modelled face
-  const half = ch.adult ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.95 * pf, 1.6], [Rr * 0.72 * pf, 7 + jd * 0.5], [Rr * 0.36, chin - 1.1 + jd]] : hu ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.97 * pf, 1.4], [Rr * 0.77 * pf, 6.8 + jd * 0.5], [Rr * 0.4, chin - 1.15 + jd]] : [[Rr * 0.72, -11.2], [Rr, -4], [Rr * 0.98 * pf, 2.4], [Rr * 0.8 * pf, 7.2 + jd * 0.5], [Rr * 0.42, chin - 0.6 + jd]];
-  const pts = [[0, -13 - (hu ? 0 : 0.6)], ...half, [0, chin + jd], ...half.map(([x, y]) => [-x, y]).reverse()]
-    .map(([x, y]) => [x + sh(y) - (x * F < 0 ? F * a * 0.9 * clamp((-y + 2) / 12) : 0) - (x * F > 0 ? F * a * 1.1 * clamp((y + 2) / 8) : 0), y]);
-  const hd = smooth(pts);
+  const { pts, hd } = facePts(ch, o);
   s += hp(hd, ch.skin);
   const fcId = uid("fc");
   if (hu && !back) { const fc = fcId, sdn = S.ldx ? -Math.sign(S.ldx) : -F, hd2 = smooth(pts.map(([x, y]) => [x - sdn * 1.7, y - 0.7]));
@@ -299,9 +311,17 @@ function ik(a, b, l1, l2, side = 1) {
   const ex = a[0] + dx / dl * u - dy / dl * h * side, ey = a[1] + dy / dl * u + dx / dl * h * side;
   return [ex, ey, a[0] + dx / dl * d, a[1] + dy / dl * d];
 }
+// the elbow (Sol r1 FIX 3/23/31): o.el = an explicit elbow (local cm); o.side +-1 forces one IK side; with neither,
+// the elbow bends DOWN and OUT (the IK solution with the lower elbow, outward breaking near ties; o.out = outward sign)
+function elbowIK(sh, wr0, P, o) {
+  if (o.el) { const d = Math.hypot(wr0[0] - o.el[0], wr0[1] - o.el[1]) || 1, l = Math.min(d, P.fo); return [o.el[0], o.el[1], o.el[0] + (wr0[0] - o.el[0]) / d * l, o.el[1] + (wr0[1] - o.el[1]) / d * l]; }
+  if (o.side === 1 || o.side === -1) return ik(sh, wr0, P.up, P.fo, o.side);
+  const A = ik(sh, wr0, P.up, P.fo, 1), B = ik(sh, wr0, P.up, P.fo, -1), sc = (q) => q[1] + 0.35 * (q[0] - sh[0]) * (o.out ?? -1);
+  return sc(A) >= sc(B) ? A : B;
+}
 // one arm: upper sleeve (stroke) + limbs.attachedArm forearm and simple hand, in px (inside the figure's scale(1/k))
 function armSvg(sh, wr0, P, k, o) {
-  const [ex, ey, wx, wy] = ik(sh, wr0, P.up, P.fo, o.side ?? 1), sc = P.palm * k / 176, sp = (p) => ({ x: p[0] * k, y: p[1] * k });
+  const [ex, ey, wx, wy] = elbowIK(sh, wr0, P, o), sc = P.palm * k / 176, sp = (p) => ({ x: p[0] * k, y: p[1] * k });
   const el = sp([ex, ey]), wr = sp([wx, wy]), shp = sp(sh), w = 196 * Math.max(0.15, sc), ang = Math.atan2(wr.x - el.x, -(wr.y - el.y)) * 180 / Math.PI, Lf = Math.hypot(wr.x - el.x, wr.y - el.y);
   const pz = o.pose === "hold" ? "grip" : o.pose || "open", r = o.ol, fore = attachedArm({ root: { x: 0, y: Lf }, hand: { x: 0, y: 0 }, scale: sc, sleeve: o.sleeve, skin: o.skin, pose: pz, look: "simple", mitt: ["grip", "point", "pinch"].includes(pz) });
   const g = `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)}) scale(${o.mir ? -1 : 1},1)">${fore}</g>`;
@@ -312,9 +332,9 @@ function armSvg(sh, wr0, P, k, o) {
   return { svg: s, wrist: wr, tip, el };
 }
 // a tapered limb as one silhouette: all ink first, then all fill (no inner lines)
-function limb(pts, ws, fill, lw, shadeCol) {
-  const seg = (i, grow) => { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], w0 = ws[i] / 2 + grow, w1 = ws[i + 1] / 2 + grow, l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l;
-    return `<path d="M${f(x0 + nx * w0)},${f(y0 + ny * w0)} L${f(x1 + nx * w1)},${f(y1 + ny * w1)} L${f(x1 - nx * w1)},${f(y1 - ny * w1)} L${f(x0 - nx * w0)},${f(y0 - ny * w0)} Z"/>` + `<circle cx="${f(x1)}" cy="${f(y1)}" r="${f(w1)}"/>` + (i === 0 ? `<circle cx="${f(x0)}" cy="${f(y0)}" r="${f(w0)}"/>` : ""); };
+function limb(pts, ws, fill, lw, shadeCol, flatEnd = false) {   // flatEnd: a square hem at the last point (trouser leg), no round knob
+  const seg = (i, grow) => { const [x0, y0] = pts[i], l = Math.hypot(pts[i + 1][0] - x0, pts[i + 1][1] - y0) || 1, last = flatEnd && i === pts.length - 2, ex = last ? grow / l : 0, x1 = pts[i + 1][0] + (pts[i + 1][0] - x0) * ex, y1 = pts[i + 1][1] + (pts[i + 1][1] - y0) * ex, w0 = ws[i] / 2 + grow, w1 = ws[i + 1] / 2 + grow, nx = -(y1 - y0) / l, ny = (x1 - x0) / l;
+    return `<path d="M${f(x0 + nx * w0)},${f(y0 + ny * w0)} L${f(x1 + nx * w1)},${f(y1 + ny * w1)} L${f(x1 - nx * w1)},${f(y1 - ny * w1)} L${f(x0 - nx * w0)},${f(y0 - ny * w0)} Z"/>` + (last ? "" : `<circle cx="${f(x1)}" cy="${f(y1)}" r="${f(w1)}"/>`) + (i === 0 ? `<circle cx="${f(x0)}" cy="${f(y0)}" r="${f(w0)}"/>` : ""); };
   let ink = "", fl = "";
   for (let i = 0; i < pts.length - 1; i++) { ink += seg(i, lw); fl += seg(i, 0); }
   let s = `<g fill="${INK}">${ink}</g><g fill="${fill}">${fl}</g>`;
@@ -326,15 +346,127 @@ const sockF = (x, y, P, col, side, a, lw) => {   // a foot in a sock: front view
   return `<path d="M${f(x - P.ankle)},${f(y - h)} L${f(x + P.ankle)},${f(y - h)} L${f(x + P.ankle * 0.9 + l * 0.55 * a)},${f(y - h * 0.35)} Q${f(x + P.ankle + l * 0.7 * a + 1)},${f(y)} ${f(x + l * 0.62 * a + P.ankle * 0.6)},${f(y)} L${f(x - P.ankle * 1.1 - l * 0.1)},${f(y)} Q${f(x - P.ankle * 1.3)},${f(y - h * 0.3)} ${f(x - P.ankle)},${f(y - h)} Z" fill="${col}" stroke="${INK}" stroke-width="${f(lw)}" stroke-linejoin="round"/>`;
 };
 
+// ---------------------------------------------------------------- the head / neck / shirt join (Sol r1 FIX 1, 2 Dec 2026)
+// ONE construction for fig() and headAt(), in head units (head centre 0,0, chin at +ch.chin): H = crown to chin, W = skull
+// width. Sol's numbers as fractions of H and W for front / 3/4 / profile, blended by the turn (u: 0 front, 0.5 = the 3/4 at
+// 40 deg, 1 = profile at 80 deg). The neck runs up BEHIND the jaw (the head hides its top), the shirt hides its base, one
+// 0.03H shadow under the jaw; the head pivots at pv = the neck axis behind the jaw, so a tilt or nod never opens a gap.
+const B3 = (fr, q, pr, u) => u <= 0.5 ? lerp(fr, q, u / 0.5) : lerp(q, pr, (u - 0.5) / 0.5);
+export function neckGeo(ch, thDeg = 0, bodyU = null) {
+  const chin = ch.chin ?? 11, Hh = (ch.style === "mary" ? 13.6 : 13) + chin, Wh = 2 * (ch.rx ?? 11.4);
+  const th = thDeg * D2R, sn = Math.sin(th), cs = Math.cos(th), F = sn >= 0 ? 1 : -1, back = cs < -0.15;
+  const u = back ? 0 : clamp(Math.atan2(Math.abs(sn), Math.abs(cs)) / D2R / 80), b = clamp(bodyU ?? u);
+  // head side: front 0.32W at the jaw, 0.06H hidden behind it; 3/4 neck centre 0.08H from the chin toward the visible
+  // ear; profile axis 0.18H behind the chin, throat from 0.11H behind it, the nape up behind the ear and hair
+  const hide = B3(0.06, 0.055, 0.05, u) * Hh, chinX = back ? 0 : 4.4 * sn, axT = chinX - F * B3(0, 0.08, 0.18, u) * Hh, wT = B3(0.32, 0.30, 0.31, u) * Wh;
+  const thr = chinX - F * 0.11 * Hh, tF = [lerp(axT + F * wT / 2, thr, clamp((u - 0.5) / 0.5)), chin - hide], tB = [axT - F * wT / 2 * (1 + 0.3 * u), chin - hide - B3(0, 0.12, 0.22, u) * Hh];
+  // body side: visible chin -> neckline centre, waist / base widths, the neckline (near half, far half, depth), shoulder drops
+  const vis = (back ? 0.06 : B3(0.10, 0.09, 0.075, b)) * Hh, wW = B3(0.28, 0.25, 0.29, b) * Wh, wB = B3(0.41, 0.37, 0.36, b) * Wh;
+  const nearH = B3(0.235, 0.235, 0.30, b) * Wh, farH = B3(0.235, 0.153, 0, b) * Wh, stern = B3(0, 0.05, 0.15, b) * Wh, dep = (back ? 0.015 : B3(0.035, 0.032, 0.045, b)) * Hh;
+  return { Hh, Wh, F, u, b, back, chin, hide, pv: [axT, chin - hide], tF, tB, vis, wW, wB, tiltAx: B3(0, 5, 10, b), nearH, farH, stern, dep, drop: [B3(13, 14, 15, b), B3(13, 10, 15, b)], shade: 0.03 * Hh };
+}
+// the neck: tF / tB (head space, mapped by HT into the drawing), base = the axis point at the neckline centre's height;
+// s = drawing units per head unit; o { lw, skin, skinS, face (head outline path, head units), headTf (head units -> drawing) }
+function neckSvg(g, HT, base, s, o) {
+  const tF = HT(g.tF), tB = HT(g.tB), tm = [(tF[0] + tB[0]) / 2, (tF[1] + tB[1]) / 2], dx = tm[0] - base[0], dy = tm[1] - base[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy * g.F, ny = ux * g.F;
+  const lv = Math.max(l * 0.4, l - g.hide * s), ext = 0.14 * g.Hh * s, P = (d, w) => [base[0] + ux * d + nx * w * s / 2, base[1] + uy * d + ny * w * s / 2];
+  const side = (sd, top) => [P(-ext, sd * g.wB * 1.08), P(0, sd * g.wB), P(lv * 0.3, sd * lerp(g.wB, g.wW, 0.6)), P(lv * 0.62, sd * g.wW), top];
+  const dF = smooth(side(1, tF), false), dB = smooth(side(-1, tB).reverse(), false), fill = `${dF} L${dB.slice(1)} Z`, id = uid("nk");
+  let r = `<path d="${fill}" fill="${o.skin}"/>`;
+  if (o.face) r += `<clipPath id="${id}"><path d="${fill}"/></clipPath><g clip-path="url(#${id})"><g transform="${o.headTf} translate(0,${f(g.shade)})"><path d="${o.face}" fill="${o.skinS}" opacity="0.75"/></g></g>`;
+  return `<g class="neck">${r}${L(dF, o.lw, INK)}${L(dB, o.lw, INK)}</g>`;
+}
+// the shirt's top in any units: neckline ends (near nE, far fE), centre c (the sternum), shoulder caps, collar points.
+// x0 = the neck axis at the base, y0 = the neckline centre's height, s = units per head unit, shX = [near, far] cap x
+function neckline(g, x0, y0, s, shX) {
+  const cX = x0 + g.stern * s, nE = [cX - g.nearH * s, y0 - g.dep * s], r = g.farH / g.nearH, fE = [cX + g.farH * s, y0 - g.dep * s * clamp(r * 1.5)];
+  const capN = [Math.min(shX[0], nE[0] - 0.6 * s), 0], capF = [Math.max(shX[1], fE[0] + 0.6 * s), 0];
+  capN[1] = nE[1] + Math.tan(g.drop[0] * D2R) * Math.abs(capN[0] - nE[0]); capF[1] = fE[1] + Math.tan(g.drop[1] * D2R) * Math.abs(capF[0] - fE[0]);
+  const plk = [cX, y0 + 4.0 * s], ptN = [nE[0] - 2.8 * s, nE[1] + 4.6 * s], ptF = [cX + r * (cX - ptN[0]), ptN[1] + (fE[1] - nE[1])];
+  return { c: [cX, y0], nE, fE, r, capN, capF, plk, ptN, ptF };
+}
+
+// ---------------------------------------------------------------- the walk rig (Sol r1 FIX 5 / 6 / 24, 2 Dec 2026)
+// fig({ ..., walk: { gait, t, steps, lead, gap, dz, root, arms, tune } }) -> legs, feet, bob, lean, arm swing, travel.
+// Lengths are fractions of L = hip to floor (Sol's unit); Sol's px numbers given at one L are converted (bob 18 px at
+// L = 420 -> 0.043L). Per foot: contact (BALL first; the ball is the lock point, fixed in floor coordinates until toe
+// off), heel settles over `settle`, heel rises about the ball for `heelUp` before toe off, swing (clearance `clear`
+// at the pass). Pelvis: constant speed step / (T/2) with a 0.3 s ease-in from the first toe off and out after the last
+// contact; it settles over the mid of the feet. Times in s, angles in deg. dir -1 = backward (backpedal).
+export const GAITS = {
+  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.18, heelUp: 0.08, settle: 0.05, land: 6, push: 30, bob: 0.043, bobPh: 0.09, lean: 13, clear: 0.13, arm: [28, -25], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
+  quiet: { T: 0.80, step: 0.28, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.022, bobPh: 0.04, lean: 5, clear: 0.051, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
+  shut:  { T: 1.42, step: 0.27, stance: 0.95, heelUp: 0.08, settle: 0.10, land: 10, push: 15, bob: 0.016, bobPh: 0.08, lean: 4, clear: 0.055, arm: [5, -5], elbow: 10, width: 0.22, lat: 0.023, yaw: 3, chin: 6 },
+  back:  { T: 1.20, step: 0.25, stance: 0.80, heelUp: 0.05, settle: 0.10, land: 12, push: 10, bob: 0.019, bobPh: 0.05, lean: 0, clear: 0.05, arm: [4, -4], elbow: 10, width: 0, lat: 0, yaw: 0, chin: 0, dir: -1, steps: 2 },
+};
+const sstep = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, sInt = (u) => { u = clamp(u); return u * u * u - u * u * u * u / 2; };
+// the gait at time t (s) for hip-to-floor L (any unit): contacts at j * T/2 (j even = foot A, odd = B); the first foot to
+// lift is B, landing at T/2 (so t = T/2 - (T - stance) is the first toe off; before it the figure stands, A ahead)
+export function gaitAt(name, t, L, o = {}) {
+  const G = { ...(GAITS[name] ?? GAITS.quiet), ...(o.tune ?? {}) }, half = G.T / 2, sw = G.T - G.stance, dir = G.dir ?? 1, step = G.step * L, v = step / half;
+  const n = o.steps ?? G.steps ?? Infinity, tl = half - sw, rin = Math.min(0.3, half), rout = 0.3, tn = n * half, fin = Number.isFinite(n);
+  const Fr = (x, x0, r) => x <= x0 ? 0 : x < x0 + r ? r * sInt((x - x0) / r) : r * 0.5 + (x - x0 - r);
+  const X = (x) => dir * v * (Fr(x, tl, rin) - (fin ? Fr(x, tn, rout) : 0)), sp = clamp(sstep((t - tl) / rin) * (fin ? 1 - sstep((t - tn) / rout) : 1));
+  const bo = 0.11 * L, ahead = G.ahead != null ? dir * G.ahead * L : dir * step / 2 + bo;   // ball ahead of the pelvis at contact
+  const P = (j) => j <= 0 ? X(0) + ahead - (j < 0 ? dir * step : 0) : (j === n && o.gap != null ? P(j - 1) + dir * o.gap * L : X(j * half) + ahead);
+  const rest = fin ? (P(n) + P(n - 1)) / 2 - bo : 0, Xt = fin && t > tn ? lerp(X(t), rest, sstep((t - tn) / 0.45)) : X(t);
+  const foot = (p) => {
+    let jc = Math.floor(t / half); if ((((jc % 2) + 2) % 2) !== p) jc -= 1; if (fin) while (jc > n) jc -= 2; jc = Math.max(jc, p ? -1 : 0);   // before the start: A on P(0), B on P(-1)
+    const jn = jc + 2, tc = jc * half, ts = jn * half - sw, moving = !fin || jn <= n;
+    if (moving && t >= ts) {   // swing: ball eased from plant to plant, lifted on a sine (peak at the pass), pitch push -> land
+      const u = (t - ts) / sw, e = sstep(u);
+      return { x: lerp(P(jc), P(jn), e), lift: G.clear * L * Math.sin(Math.PI * u), pitch: lerp(G.push, G.land, sstep(u * 1.4)), planted: false, scale: 1 + 0.05 * sstep((u - 0.5) / 0.5), u };
+    }
+    let pitch = 0, scale = 1;
+    if (jc >= 1 && t - tc < G.settle) { const q = sstep((t - tc) / G.settle); pitch = G.land * (1 - q); scale = 1 + 0.05 * (1 - q); }   // ball first, the heel settles
+    if (moving && t > ts - G.heelUp) pitch = Math.max(pitch, G.push * sstep((t - ts + G.heelUp) / G.heelUp));   // the heel rises about the locked ball
+    return { x: P(jc), lift: 0, pitch, planted: true, scale, u: 0 };
+  };
+  const th = (q) => (q * (G.arm[0] - G.arm[1]) / 2 + (G.arm[0] + G.arm[1]) / 2) * sp, cy = Math.cos(TAU * t / G.T);
+  return { x: Xt, sp, bob: G.bob * L / 2 * Math.cos(TAU * (t - G.bobPh) / half) * sp, lat: G.lat * L / 2 * Math.cos(TAU * (t / G.T - 0.3)) * sp, yaw: G.yaw * Math.sin(TAU * t / G.T) * sp,
+    lean: G.lean * sp, chin: G.chin, feet: [foot(0), foot(1)], arm: [th(-cy), th(cy)], elbow: G.elbow, width: G.width * L, G };
+}
+// a foot in a sock (Sol r1 FIX 5 / 6), drawn in the figure's local cm through pj (lat, fw, y) -> local:
+//   side  rounded heel and toe, fl = 0.24L heel to toe, the ball (lock point) 0.72 from the heel; a planted foot keeps
+//         its toes flat while the heel lifts about the ball
+//   front a short rounded wedge from a tapered ankle: 0.132L ankle to toe, 0.12L across the toes (58 x 53 px at
+//         L = 440), the big-toe side longer, ONE shallow toe arc, toes out 6 deg; heel up 15 deg -> 72 % long; o.scale
+//         (+5 % as the advancing foot nears contact)
+//   back  the heel cup; the sole shows as the heel lifts
+const SIDEF = [[-0.6, 0], [-0.7, -0.04], [-0.74, -0.13], [-0.71, -0.25], [-0.63, -0.36], [-0.61, -0.56], [-0.35, -0.56], [-0.31, -0.37], [-0.13, -0.26], [0.09, -0.18], [0.23, -0.13], [0.3, -0.06], [0.27, 0], [0, 0]];
+function footSvg(o) {
+  const { ball, fl, L: Lc, lat, pj, col, lw } = o, p = o.pitch * D2R, c = Math.cos(p), sn = Math.sin(p), R2 = ([x, y], keep) => keep && x > 0 ? [x, y] : [x * c - y * sn, x * sn + y * c];
+  const at = (q, keep = o.planted) => { const r = R2(q, keep); return pj(lat, ball[0] + r[0] * fl, ball[1] + r[1] * fl); }, st = `stroke="${INK}" stroke-width="${f(lw)}" stroke-linejoin="round"`;
+  if (o.view === "side") return `<path d="${smooth(SIDEF.map((q) => at(q)), true, 0.45)}" fill="${col}" ${st}/>`;
+  const A = at([-0.47, -0.28], false), sc = o.scale ?? 1, wa = o.ankle * 1.9 * sc;
+  if (o.view === "back") {
+    let s = "";
+    if (o.pitch > 2) { const hb = at([-0.68, 0.02], false), bl = pj(lat, ball[0], ball[1]), w = 0.05 * Lc * sc; s += `<path d="M${f(hb[0] - w)},${f(hb[1])} Q${f(hb[0])},${f(hb[1] + w * 0.8)} ${f(hb[0] + w)},${f(hb[1])} L${f(bl[0] + w * 1.15)},${f(bl[1])} Q${f(bl[0])},${f(bl[1] - w * 0.9)} ${f(bl[0] - w * 1.15)},${f(bl[1])} Z" fill="${mix(col, "#000000", 0.2)}" ${st}/>`; }
+    const hb = at([-0.68, 0], false), w = 0.043 * Lc * sc;
+    return s + `<path d="M${f(A[0] - wa / 2)},${f(A[1] - 0.02 * Lc)} L${f(A[0] + wa / 2)},${f(A[1] - 0.02 * Lc)} Q${f(hb[0] + w * 1.05)},${f(hb[1] - w * 0.6)} ${f(hb[0] + w * 0.7)},${f(hb[1] - w * 0.1)} Q${f(hb[0])},${f(hb[1] + w * 0.25)} ${f(hb[0] - w * 0.7)},${f(hb[1] - w * 0.1)} Q${f(hb[0] - w * 1.05)},${f(hb[1] - w * 0.6)} ${f(A[0] - wa / 2)},${f(A[1] - 0.02 * Lc)} Z" fill="${col}" ${st}/>`;
+  }
+  const lf = 0.132 * Lc * (1 - 0.28 * clamp(o.pitch / 15)) * sc, wf = 0.12 * Lc * sc, to = 6 * D2R, sd = o.sd ?? 1, d = [sd * Math.sin(to), Math.cos(to)], u = [d[1], -d[0]], inner = -sd;
+  const Q = (uu, vv) => [A[0] + u[0] * uu + d[0] * vv, A[1] + u[1] * uu + d[1] * vv], tip = (uu) => lf * (0.97 - 0.12 * (uu / (wf / 2)) ** 2 + 0.06 * clamp(uu * inner / (wf / 2)));
+  const pts = [Q(-wa * 0.42, -0.02 * Lc), Q(-wa * 0.45, 0.2 * lf), Q(-lerp(wa, wf, 0.75) / 2, 0.52 * lf), Q(-wf / 2, 0.78 * lf)];
+  for (let i = -2; i <= 2; i++) { const uu = i / 2.5 * wf / 2; pts.push(Q(uu, tip(uu))); }
+  pts.push(Q(wf / 2, 0.78 * lf), Q(lerp(wa, wf, 0.75) / 2, 0.52 * lf), Q(wa * 0.45, 0.2 * lf), Q(wa * 0.42, -0.02 * Lc));
+  const a0 = Q(-0.34 * wf, tip(-0.34 * wf) - 0.17 * lf), a1 = Q(0.34 * wf, tip(0.34 * wf) - 0.17 * lf), am = Q(0, tip(0) - 0.1 * lf), sh0 = Q(-sd * wf * 0.34, 0.7 * lf), sh1 = Q(-sd * wa * 0.3, 0.12 * lf);
+  return `<path d="${smooth(pts, true, 0.4)}" fill="${col}" ${st}/>` + L(`M${f(sh1[0])},${f(sh1[1])} L${f(sh0[0])},${f(sh0[1])}`, wf * 0.16, mix(col, INK, 0.12), `opacity="0.35"`) + L(`M${f(a0[0])},${f(a0[1])} Q${f(am[0])},${f(am[1])} ${f(a1[0])},${f(a1[1])}`, lw * 0.8, mix(col, INK, 0.35));
+}
+
 // ---------------------------------------------------------------- the figure
 export function fig(st = {}, t = 0) {
-  const ch = CH[st.who ?? "mia"], P = ch.P, k = st.k ?? 4.4, s0 = clamp(st.turn ?? 0.5, -1, 1), sg = s0 < 0 ? -1 : 1, a = Math.abs(s0), back = st.view === "back";
+  const ch = CH[st.who ?? "mia"], P = ch.P, k = st.k ?? 4.4, Lcm = P.Hh * (P === KID ? 0.52 : 0.49) - 2;   // L = hip to floor (cm)
+  const W8 = st.walk ? gaitAt(st.walk.gait ?? "quiet", st.walk.t ?? 0, Lcm, st.walk) : null;
+  const s0 = clamp((st.turn ?? 0.5) + (W8 ? W8.yaw / 90 * Math.sign(st.turn ?? 0.5) : 0), -1, 1), sg = s0 < 0 ? -1 : 1, a = Math.abs(s0), back = st.view === "back";
+  const a0 = clamp(Math.abs(st.turn ?? 0.5)), sPh = Math.sin(a0 * Math.PI / 2), cPh = Math.cos(a0 * Math.PI / 2), vsg = back ? -1 : 1, dz = st.walk?.dz ?? 0.3;   // walk projection (from the turn WITHOUT the gait's yaw, so feet stay locked): forward -> x * sin, depth -> y * cos * dz
+  if (W8) W8.latX = W8.lat * (st.walk.lead === "F" ? 1 : -1) * cPh;   // the pelvis shifts over the stance foot (front / back views)
   const lwPx = clamp(0.9 + 0.11 * k, 1.5, 4), r = lwPx < 2.6 ? 1 : lwPx < 3.6 ? 1.5 : lwPx < 5 ? 2 : 3;
   S = { lw: lwPx / k, hlw: lwPx / k / P.hs, lg: null, hg: null };
   const id = uid("f"), seed = (st.seed ?? (st.who === "zoe" ? 7 : st.who === "mary" ? 13 : st.who === "mom" ? 21 : 3));
   const br = st.breath ?? (0.5 + 0.5 * Math.sin(t * TAU / 3.4 + seed)), breathY = -br * 0.7;
   const headC = -(P.Hh - 13 * P.hs), chinY = headC + (ch.chin ?? 11) * P.hs, collar = chinY + 4.4, shY = collar + 2.2 + breathY * 0.6, waY = shY + P.Hh * 0.16, hiY = -P.Hh * (ch.P === KID ? 0.52 : 0.49);
-  const lean = (st.lean ?? 0) * D2R, piv = [0, hiY];
+  const lean = (st.lean ?? (W8 ? W8.lean * sPh : 0)) * D2R, piv = [0, hiY];
   const rot = (p) => { const dx = p[0] - piv[0], dy = p[1] - piv[1]; return [piv[0] + dx * Math.cos(lean) - dy * Math.sin(lean), piv[1] + dx * Math.sin(lean) + dy * Math.cos(lean)]; };
   // torso key views (facing right): near side = -x
   const K3 = (fr, q, sd) => a <= 0.5 ? lerp(fr, q, a / 0.5) : lerp(q, sd, (a - 0.5) / 0.5);
@@ -346,22 +478,64 @@ export function fig(st = {}, t = 0) {
   if (st.lt) { const d = st.lt.dir, dl = Math.hypot(d[0], d[1]) || 1, dx = d[0] / dl * sg, dy = d[1] / dl, cy = (headC + 0) / 2, Lh = P.Hh * 0.45, g1 = lgrad(dx * Lh, cy + dy * Lh, -dx * Lh, cy - dy * Lh, st.lt.col ?? C.warm, st.lt.a ?? 0.45, st.lt.sh ?? 0.35), g2 = lgrad(dx * 13, dy * 13, -dx * 13, -dy * 13, st.lt.col ?? C.warm, (st.lt.a ?? 0.45) * 0.9, (st.lt.sh ?? 0.35) * 0.9); defsS = g1.def + g2.def; S.lg = g1.id; S.hg = g2.id; S.ldx = dx; }
   let s = `<defs>${defsS}</defs>`;
   const dressHem = 0;
+  // the head / neck / shirt join (neckGeo, Sol r1 FIX 1): the head pivots at pv (the neck axis behind the jaw); the
+  // neckline sits 0.10H under the chin (front) and the shoulders drop 13 deg from it to the sleeve caps
+  const hturn = clamp(s0 * sg + (st.hturn ?? 0) * sg, -1, 1), tilt = (st.tilt ?? 0) * sg + (W8 ? W8.chin * sPh : 0), nod = (st.nod ?? 0) + (W8 ? W8.chin / 6 * 0.6 * cPh : 0);
+  const ho = { ...st, th: st.th ?? (back ? 180 : hturn * 80), sway: st.sway };
+  const NG = neckGeo(ch, ho.th, back ? 0 : a), hsc = P.hs, hAng = tilt + lean / D2R * 0.6;
+  const pv = rot([neckX + (st.headX ?? 0) + lerp(0, 1.4, a) + NG.pv[0] * hsc, headC + nod + breathY * 0.3 + NG.pv[1] * hsc]);
+  const HT = (p) => { const x = (p[0] - NG.pv[0]) * hsc, y = (p[1] - NG.pv[1]) * hsc, c = Math.cos(hAng * D2R), q = Math.sin(hAng * D2R); return [pv[0] + x * c - y * q, pv[1] + x * q + y * c]; };
+  const nlY = chinY + NG.vis * hsc + breathY * 0.6, bX = neckX + lerp(0, 1.4, a) + NG.pv[0] * hsc - Math.tan(NG.tiltAx * D2R) * (nlY - headC - NG.pv[1] * hsc);
+  const NL = neckline(NG, bX, nlY, hsc, [shN + 2.2, shF - 2.2]), shYN = NL.capN[1] + 0.4, shYF = NL.capF[1] + 0.4;
   // arms (wrists in local cm, before lean; defaults hang at the sides)
-  const ji = P.palm * 0.66, shNp = rot([shN + ji, shY + ji]), shFp = rot([shF - ji, shY + ji]);
-  const hang = (sd) => ch.dress ? [sd < 0 ? shN + ji - 1.2 - a * 2 : shF - ji + 1.2 + a, shY + ji + P.up + P.fo - 1.2] : [sd < 0 ? shN + ji - 1.6 + a * 3.2 - wsh * 0.8 : shF - ji + 1.6 * (1 - a) + a * 2.4 - wsh * 0.8, shY + ji + P.up + P.fo - 0.35 - (sd * wsh > 0 ? 0.5 : 0.1)];
-  const armO = (sd) => ({ sleeve: ch.top, skin: ch.style === "mary" ? mix(ch.skin, ch.skinS, 0.4) : ch.skin, ol: r, lace: ch.dress, pose: sd < 0 ? st.hN : st.hF, bar: sd < 0 ? st.barN : st.barF, side: sd < 0 ? (st.eN ?? 1) : (st.eF ?? -1), mir: sd > 0 ? !back : back });
-  const armN = armSvg(shNp, st.wN ?? hang(-1), P, k, armO(-1)), armF = armSvg(shFp, st.wF ?? hang(1), P, k, armO(1));
+  // the shoulder joint sits one sleeve half-width inside the torso edge, so the sleeve cap lies over the bodice's
+  // shoulder (no bodice sliver outside it, no round cap below the shoulder line; Sol FIX 3: ~12 px overlap at H = 210)
+  const ji = P.palm * 0.557 - 0.2, shNp = rot([shN + ji, shYN + ji]), shFp = rot([shF - ji, shYF + ji]);
+  const leadS = st.walk?.lead === "F" ? 1 : -1;   // the side of gait leg A (the first to plant)
+  const swing = (sd, shp) => { if (!W8 || st.walk.arms === false || (sd < 0 ? st.wN : st.wF)) return null;   // walk: the arm swings opposite its leg
+    // armIn [near, far] deg (run): the forearms swing in across the body, the far one behind the torso (foreshortened)
+    // armRoot (run): in a side view both shoulders hang from the torso's mid-depth (the rig's profile spreads them front /
+    // back, so the near arm crossed the chest and both hands read as reaching forward)
+    if (W8.G.armRoot != null) shp = rot([lerp(sd < 0 ? shN + ji : shF - ji, lerp(shN, shF, W8.G.armRoot) + sd * 0.5, sPh), (sd < 0 ? shYN : shYF) + ji]);
+    const th = W8.arm[sd === leadS ? 0 : 1] * D2R + lean * (W8.G.armLean ?? 1), e = th + W8.elbow * D2R, pj = (fw, y) => [fw * sPh, y + fw * cPh * dz * vsg];
+    const u = pj(Math.sin(th) * P.up, Math.cos(th) * P.up), el = [shp[0] + u[0], shp[1] + u[1]], ci = Math.cos((W8.G.armIn?.[sd < 0 ? 0 : 1] ?? 0) * D2R), w = pj(Math.sin(e) * P.fo * ci, Math.cos(e) * P.fo); return { sh: shp, el, wr: [el[0] + w[0], el[1] + w[1]] }; };
+  const swN = swing(-1, shNp), swF = swing(1, shFp);
+  const hang = (sd) => { const shY = sd < 0 ? shYN : shYF; return ch.dress ? [sd < 0 ? shN + ji - 1.2 - a * 2 : shF - ji + 1.2 + a, shY + ji + P.up + P.fo - 1.2] : [sd < 0 ? shN + ji - 1.6 + a * 3.2 - wsh * 0.8 : shF - ji + 1.6 * (1 - a) + a * 2.4 - wsh * 0.8, shY + ji + P.up + P.fo - 0.35 - (sd * wsh > 0 ? 0.5 : 0.1)]; };
+  const armO = (sd) => ({ sleeve: ch.top, skin: ch.style === "mary" ? mix(ch.skin, ch.skinS, 0.4) : ch.skin, ol: r, lace: ch.dress, pose: (sd < 0 ? st.hN : st.hF) ?? (W8 && !(sd < 0 ? st.wN : st.wF) ? W8.G.hand : undefined), bar: sd < 0 ? st.barN : st.barF, side: sd < 0 ? st.eN : st.eF, out: sd < 0 ? -1 : 1, el: sd < 0 ? (st.elN ?? swN?.el) : (st.elF ?? swF?.el), mir: sd > 0 ? !back : back });
+  const armN = armSvg(swN?.sh ?? shNp, st.wN ?? swN?.wr ?? hang(-1), P, k, armO(-1)), armF = armSvg(swF?.sh ?? shFp, st.wF ?? swF?.wr ?? hang(1), P, k, armO(1));
   const inPx = (x) => `<g transform="scale(${f(1 / k)})">${x}</g>`;
   if (!back && a > 0.15) s += inPx(armF.svg);
   // head placement (computed early: Mary's hair hangs behind the body)
-  const hturn = clamp(s0 * sg + (st.hturn ?? 0) * sg, -1, 1), tilt = (st.tilt ?? 0) * sg, nod = st.nod ?? 0;
-  const neckTop = rot([neckX + Math.sin(tilt * D2R) * 2, collar - 1]), hc = rot([neckX + 0.6 * sg * 0 + (st.headX ?? 0) + lerp(0, 1.4, a), headC + nod + breathY * 0.3]);
-  const ho = { ...st, th: st.th ?? (back ? 180 : hturn * 80), sway: st.sway };
-  const headG = (inner) => `<g transform="translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt + lean / D2R * 0.6)}) scale(${P.hs})">${inner}</g>`;
+  const hc = HT([0, 0]), headTf = `translate(${f(pv[0])},${f(pv[1])}) rotate(${f(hAng)}) scale(${hsc}) translate(${f(-NG.pv[0])},${f(-NG.pv[1])})`;
+  const headG = (inner) => `<g transform="${headTf}">${inner}</g>`;
   if (ch.style === "mary" && !back) s += headG(hairOf(ch, hturn * 80 * D2R, Math.sin(hturn * 80 * D2R), Math.cos(hturn * 80 * D2R), ho, t, "back"));
   // legs
-  const legs = st.legs ?? (ch.dress ? "dress" : "stand");
-  if (legs === "stand" || legs === "run") {
+  const legs = st.legs ?? (W8 ? "walk" : ch.dress ? "dress" : "stand");
+  if (legs === "walk" && W8) {
+    // gait legs: each foot's ball is locked in floor coordinates; the leg is solved in the body's side plane (fw forward,
+    // y up) with the knee forward, then projected: x = lateral + fw * sin, y = y + fw * cos * dz (back view: -dz)
+    // leg = 1.012 x hip-to-ankle standing: a soft stance knee (the stand rig's 2-bone lengths would crouch it 40 deg)
+    const hipL = (sd) => sd < 0 ? lerp(hiN, hiF, 0.28) : lerp(hiN, hiF, 0.72), hy = hiY + 2, fl = 0.24 * Lcm, hem = 0.027 * Lcm, lt = (Lcm - 0.3 * fl) * 1.012, l1 = lt * 0.51, l2 = lt * 0.49;
+    const pj = (lat, fw, y) => [lat + fw * sPh, y + fw * cPh * dz * vsg];
+    const LG = [-1, 1].map((sd) => {
+      const ft = W8.feet[sd === leadS ? 0 : 1], hl = hipL(sd), lat = (W8.width ? sd * W8.width / 2 * cPh + (hiN + hiF) / 2 * (1 - cPh) : hl) - W8.latX;
+      const fw = ft.x - W8.x, yb = -W8.bob - ft.lift, p = ft.pitch * D2R, R2 = ([x, y]) => [x * Math.cos(p) - y * Math.sin(p), x * Math.sin(p) + y * Math.cos(p)];
+      const an = R2([-0.47 * fl, -0.28 * fl]), ank = [fw + an[0], yb + an[1]];
+      const A = ik([0, hy], ank, l1, l2, 1), B = ik([0, hy], ank, l1, l2, -1), K = A[0] >= B[0] ? A : B;   // knee forward
+      return { sd, ft, lat, hl, fw, yb, p, ank, kn: [K[0], K[1]], depth: fw * cPh * vsg + (sd < 0 ? 1 : 0) * sPh * 30 };
+    });
+    for (const g of LG) {   // the floor shadow under each sole, moving with the foot's floor projection, fading as it lifts
+      const fade = clamp(1 - g.ft.lift / (0.09 * Lcm)), c = pj(g.lat, g.fw - 0.22 * fl * Math.cos(g.p), -W8.bob);
+      if (fade > 0.02) s += contact(c[0], c[1], Math.max(P.ankle * 1.6, fl * 0.5 * sPh + 0.07 * Lcm * cPh), 0.9 * fade, (0.0167 * Lcm) / Math.max(P.ankle * 1.6, fl * 0.5 * sPh + 0.07 * Lcm * cPh));
+    }
+    for (const g of LG.slice().sort((u, v) => u.depth - v.depth)) {
+      const H = pj(g.hl, 0, hy), Kp = pj(lerp(g.hl, g.lat, 0.5), g.kn[0], g.kn[1]), Ap = pj(g.lat, g.ank[0], g.ank[1]);
+      s += footSvg({ view: sPh > 0.72 ? "side" : back ? "back" : "front", ball: [g.fw, g.yb], pitch: g.ft.pitch, planted: g.ft.planted, fl, L: Lcm, lat: g.lat, sd: g.sd, pj, scale: g.ft.scale, col: ch.sock, lw: S.lw, ankle: P.ankle });
+      const sx = Ap[0] - Kp[0], sy = Ap[1] - Kp[1], sl = Math.hypot(sx, sy) || 1, hx = sPh > 0.72 ? 0 : hem, He = [Ap[0] + sx / sl * hx, Ap[1] + sy / sl * hx];   // front / back: the hem over the top of the foot by 0.027L
+      s += limb([H, Kp, He], [P.thigh * 2, P.thigh * 1.45, P.ankle * 2.4], g.sd > 0 ? mix(ch.pants, "#000000", 0.12) : ch.pants, S.lw, null, true);
+      s += L(`M${f(He[0] + sy / sl * P.ankle * 1.25)},${f(He[1] - sx / sl * P.ankle * 1.25)} L${f(He[0] - sy / sl * P.ankle * 1.25)},${f(He[1] + sx / sl * P.ankle * 1.25)}`, S.lw * 1.4, ch.pantsS);
+    }
+  } else if (legs === "stand" || legs === "run") {
     const hip = (sd) => [sd < 0 ? lerp(hiN, hiF, 0.28) : lerp(hiN, hiF, 0.72), hiY + 2], wsd = (sd) => (sd < 0 ? -1 : 1);
     const leg = (sd) => { const h = hip(sd); let ft, kn;
       if (legs === "run") { const ph = (st.step ?? 0) + (sd < 0 ? 0 : Math.PI), sw = Math.sin(ph), lift = Math.max(0, Math.cos(ph)); ft = [h[0] + sw * 26 * lerp(0.3, 1, a), -lift * 16]; kn = ik(h, ft, -hiY * 0.5, -hiY * 0.5 - 2, 1); }
@@ -375,49 +549,55 @@ export function fig(st = {}, t = 0) {
     }
   }
   if (back && a > 0.15) s += inPx(armF.svg);
-  // the neck (limbs.attachedNeck: follows the head on any tilt)
-  const nb = rot([neckX, collar + 1.6]);
-  s += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hc[0], y: hc[1] }, rot: tilt, scale: P.hs, jaw: 9, wTop: P.neck * 0.9, wBot: P.neck * 1.05, skin: ch.skin, skinS: ch.skinS, lw: S.lw });
-  // torso: shirt / nightshirt / dress bodice + skirt
+  // the neck: from under the shirt (which hides its base) up behind the jaw (which hides its top), one jaw shadow on it
+  s += neckSvg(NG, HT, rot([bX, nlY]), hsc, { lw: S.lw, skin: ch.skin, skinS: ch.skinS, face: back ? null : facePts(ch, ho).hd, headTf });
+  // torso: shirt / nightshirt / dress bodice + skirt; the top edge = the neckline (centre NL.c dips 0.035H) and the shoulders
   const hemY = ch.dress ? 0 : hiY + (ch.P === KID ? 7 : 9), hemN = ch.dress ? hiN - 9 : hiN - 1, hemF = ch.dress ? hiF + 9 : hiF + 1;
-  const tp = [[neckX - P.neck * 1.3, collar + 0.4], [shN + 2.2, shY - 0.4], [shN, shY + 3], [shN + 0.6, shY + 10], [waN - 0.4, waY], [hiN - 0.6, hiY], [hemN, hemY], [lerp(hemN, hemF, 0.5), hemY + (ch.dress ? 1.2 : 0.8)], [hemF, hemY], [hiF + 0.6, hiY], [waF + 0.4, waY], [shF - 0.4, shY + 10], [shF, shY + 3], [shF - 2.2, shY - 0.4], [neckX + P.neck * 1.3, collar + 0.4]].map(rot);
+  const nE = NL.nE, fE = NL.fE, cN = NL.capN, cF = NL.capF, shY2 = cF[1] + 0.4;
+  const tp = [nE, [lerp(nE[0], cN[0], 0.4), lerp(nE[1], cN[1], 0.4) - 0.12 * hsc], cN, [shN, cN[1] + 3.4], [shN + 0.6, cN[1] + 10.4], [waN - 0.4, waY], [hiN - 0.6, hiY], [hemN, hemY], [lerp(hemN, hemF, 0.5), hemY + (ch.dress ? 1.2 : 0.8)], [hemF, hemY], [hiF + 0.6, hiY], [waF + 0.4, waY], [shF - 0.4, cF[1] + 10.4], [shF, cF[1] + 3.4], cF, [lerp(fE[0], cF[0], 0.4), lerp(fE[1], cF[1], 0.4) - 0.12 * hsc], ...(NL.r > 0.2 ? [fE, NL.c] : [NL.c])].map(rot);
   const tD = smooth(tp, true, 0.35), clip = uid("tc");
   s += `<clipPath id="${clip}"><path d="${tD}"/></clipPath>` + pth(tD, ch.top, false);
   if (!back) {
-    const plk = rot([neckX + K3(0, 3.2, 6), 0]), px = (y) => rot([neckX + K3(0, 3.2, 6.4) + (y - collar) * 0, y]);
+    const px = (y) => rot([NL.c[0], y]);
     s += `<g clip-path="url(#${clip})">`;
-    if (ch.print === "moon" || ch.print === "dot") s += R(-40, collar - 4, 80, 140, `url(#bm-${ch.print}${st.who})`);
-    s += R(-40, collar - 4, 80, 140, "none");
+    if (ch.print === "moon" || ch.print === "dot") s += R(-40, nlY - 6, 80, 140, `url(#bm-${ch.print}${st.who})`);
+    s += R(-40, nlY - 6, 80, 140, "none");
     // side shading (the far side and under the arms) and fold wedges
-    s += `<path d="${smooth([[shF - 4, shY + 4], [waF - 2, waY], [hiF - 2, hiY], [hemF, hemY], [hemF + 4, hemY], [hiF + 3, hiY], [shF + 3, shY]].map(rot))}" fill="${ch.topS}" opacity="0.55"/>`;
+    s += `<path d="${smooth([[shF - 4, shY2 + 4], [waF - 2, waY], [hiF - 2, hiY], [hemF, hemY], [hemF + 4, hemY], [hiF + 3, hiY], [shF + 3, shY2]].map(rot))}" fill="${ch.topS}" opacity="0.55"/>`;
     s += `<path d="M${f(rot([waN + 3, waY + 2])[0])},${f(rot([waN + 3, waY + 2])[1])} q2,4 1,${f(hemY - waY - 3)} l2.4,0 q-1,-6 -3.4,${f(-(hemY - waY - 3))} Z" fill="${ch.topS}" opacity="0.45"/>`;
     if (ch.dress) {
       // bodice seam at the waist, skirt folds, a row of small covered buttons, the high lace collar + cameo
       const wy = rot([0, waY + 2]); s += L(`M${f(rot([waN, waY + 2])[0])},${f(rot([waN, waY + 2])[1])} Q${f(wy[0])},${f(wy[1] + 2)} ${f(rot([waF, waY + 2])[0])},${f(rot([waF, waY + 2])[1])}`, S.lw * 1.2, ch.topS);
       [-0.55, -0.15, 0.25, 0.62].forEach((u, i) => { const x0 = lerp(hiN, hiF, (u + 1) / 2), p0 = rot([x0, hiY + 4]), p1 = rot([lerp(hemN, hemF, (u + 1) / 2) + u * 3, -2]); s += `<path d="M${f(p0[0])},${f(p0[1])} L${f(p1[0] - 2.4)},${f(p1[1])} L${f(p1[0] + 2.4)},${f(p1[1])} Z" fill="${ch.topS}" opacity="${i % 2 ? 0.55 : 0.4}"/>`; });
       s += L(`M${f(rot([hiN + 4, hiY + 3])[0])},${f(rot([hiN + 4, hiY + 3])[1])} L${f(rot([hemN + 3, -3])[0])},${f(rot([hemN + 3, -3])[1])}`, 2.4, ch.topHi, `opacity="0.35"`);
-      for (let i = 0; i < 6; i++) { const p = px(collar + 5 + i * 3.4); s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="0.75" fill="${ch.topHi}" stroke="${INK}" stroke-width="${f(S.lw * 0.5)}"/>`; }
+      for (let i = 0; i < 6; i++) { const p = px(nlY + 5 + i * 3.4); s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="0.75" fill="${ch.topHi}" stroke="${INK}" stroke-width="${f(S.lw * 0.5)}"/>`; }
     } else {
       // pyjama placket with buttons + piped collar; the hem band
-      for (let i = 0; i < 4; i++) { const p = px(collar + 6 + i * ((hemY - collar - 9) / 3.4)); s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(0.95)}" fill="${ch.topHi}" stroke="${INK}" stroke-width="${f(S.lw * 0.6)}"/>`; }
-      const p0 = px(collar + 3), p1 = px(hemY - 1); s += L(`M${f(p0[0] - 1.4)},${f(p0[1])} L${f(p1[0] - 1.4)},${f(p1[1])}`, S.lw * 0.9, ch.topS);
+      const b0 = NL.plk[1] + 0.8;
+      for (let i = 0; i < 4; i++) { const p = px(b0 + i * ((hemY - b0 - 3) / 3.4)); s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(0.95)}" fill="${ch.topHi}" stroke="${INK}" stroke-width="${f(S.lw * 0.6)}"/>`; }
+      const p0 = px(NL.plk[1] - 0.6), p1 = px(hemY - 1); s += L(`M${f(p0[0] - 1.4)},${f(p0[1])} L${f(p1[0] - 1.4)},${f(p1[1])}`, S.lw * 0.9, ch.topS);
       s += L(`M${f(rot([hemN + 1, hemY - 1.6])[0])},${f(rot([hemN + 1, hemY - 1.6])[1])} L${f(rot([hemF - 1, hemY - 1.6])[0])},${f(rot([hemF - 1, hemY - 1.6])[1])}`, S.lw * 1.6, ch.topHi, `opacity="0.75"`);
     }
     s += "</g>";
     if (S.lg) s += `<path d="${tD}" fill="url(#${S.lg})"/>`;
     // collar
-    const nl = rot([neckX - P.neck * 1.35, collar]), nr = rot([neckX + P.neck * 1.35, collar]), nb = rot([neckX + K3(0, 1.4, 2.4), collar + 5.4]);
+    const nl = rot(nE), nr = rot(NL.r > 0.2 ? fE : [NL.c[0] + 0.8, NL.c[1]]);
     if (ch.dress) {
-      const c0 = rot([neckX - P.neck * 1.1, collar - 6.4]), c1 = rot([neckX + P.neck * 1.1, collar - 6.4]);
+      const c0 = rot([nE[0] + 0.6, chinY - 2]), c1 = rot([(NL.r > 0.2 ? fE[0] : NL.c[0]) - 0.6, chinY - 2]);
       s += pth(`M${f(nl[0])},${f(nl[1] + 1)} L${f(c0[0])},${f(c0[1])} Q${f((c0[0] + c1[0]) / 2)},${f(c0[1] + 1.4)} ${f(c1[0])},${f(c1[1])} L${f(nr[0])},${f(nr[1] + 1)} Q${f((nl[0] + nr[0]) / 2)},${f(nl[1] + 2.6)} ${f(nl[0])},${f(nl[1] + 1)} Z`, ch.top);
       s += L(`M${f(c0[0])},${f(c0[1] + 0.3)} Q${f((c0[0] + c1[0]) / 2)},${f(c0[1] + 1.7)} ${f(c1[0])},${f(c1[1] + 0.3)}`, 1.1, C.yLace, `stroke-dasharray="1.1 0.5"`);
-      const cm = rot([neckX + K3(0, 1.2, 2), collar + 2.2]);   // the cameo brooch: an oval with a pale profile relief
+      const cm = rot([NL.c[0], nlY + 2.2]);   // the cameo brooch: an oval with a pale profile relief
       s += E(cm[0], cm[1], 1.9, 2.4, "#c9a36a", `stroke="${INK}" stroke-width="${f(S.lw * 0.7)}"`) + E(cm[0], cm[1], 1.35, 1.85, "#8a5a5e") + `<path d="M${f(cm[0] - 0.2)},${f(cm[1] - 1.3)} q0.9,0.2 0.8,1 q0.5,0.4 0,0.6 q0.2,0.7 -0.6,1.2 q-0.6,-0.5 -0.6,-1.6 Z" fill="#efe3d4"/>`;
     } else {
-      s += `<path d="M${f(nl[0])},${f(nl[1])} L${f(nl[0] - 2.6)},${f(nl[1] + 4.2)} L${f(nb[0])},${f(nb[1])} Z M${f(nr[0])},${f(nr[1])} L${f(nr[0] + 2.4)},${f(nr[1] + 4.2)} L${f(nb[0])},${f(nb[1])} Z" fill="${mix(ch.top, "#ffffff", 0.14)}" stroke="none"/>`;
-      s += `<path d="M${f(nl[0])},${f(nl[1])} L${f(nl[0] - 2.6)},${f(nl[1] + 4.2)} L${f(nb[0])},${f(nb[1])} Z M${f(nr[0])},${f(nr[1])} L${f(nr[0] + 2.4)},${f(nr[1] + 4.2)} L${f(nb[0])},${f(nb[1])} Z" fill="none" stroke="${INK}" stroke-width="${f(S.lw)}" stroke-linejoin="round"/>`;
+      // the two pyjama collar points meet at the placket (3/4: the far one at 65 %, profile: one point)
+      const nb = rot(NL.plk), P1 = (p) => `${f(p[0])},${f(p[1])}`, fl = `M${P1(nl)} L${P1(rot(NL.ptN))} L${P1(nb)} Z` + (NL.r > 0.2 ? ` M${P1(nr)} L${P1(rot(NL.ptF))} L${P1(nb)} Z` : "");
+      s += `<path d="${fl}" fill="${mix(ch.top, "#ffffff", 0.14)}" stroke="${INK}" stroke-width="${f(S.lw)}" stroke-linejoin="round"/>`;
     }
-  } else if (S.lg) s += `<path d="${tD}" fill="url(#${S.lg})"/>`;
+  } else {   // back view: the shirt's back collar band along the neckline, the nape above it
+    if (S.lg) s += `<path d="${tD}" fill="url(#${S.lg})"/>`;
+    const bb = [nE, NL.c, ...(NL.r > 0.2 ? [fE] : [])], bd = 0.9 * hsc;
+    s += pth(smooth([...bb, ...bb.slice().reverse().map(([x, y]) => [x, y + bd])].map(rot), true, 0.3), mix(ch.top, "#ffffff", 0.1), false);
+  }
   // Mary's long locks (Fable R2 A): each grows from under the hair cap (top hidden behind the head, drawn first),
   // ~1.8 units (26-30 px at hero size) at the root, one soft S-bend, a point at the tip; one wet dark red-brown,
   // solid fills only (no light overlay: stays opaque under the glass filter)
@@ -433,10 +613,14 @@ export function fig(st = {}, t = 0) {
     });
   }
   EYEP = []; s += headG(headSvg(ch, ho, t)); const eyeP = EYEP.slice();
-  if (back || a <= 0.15) s += inPx(armN.svg + (back ? "" : armF.svg)); else s += inPx(armN.svg);
-  const X0 = st.x ?? 540, Y0 = st.y ?? 1700, M = (p) => ({ x: X0 + sg * p.x, y: Y0 + p.y });
+  if (back || a <= 0.15) s += inPx(armN.svg + (back && a > 0.15 ? "" : armF.svg)); else s += inPx(armN.svg);   // a square back view keeps its far arm
+  // walk root: the pelvis travels (root "auto": fig moves the figure along x by the side component and along y by the
+  // depth component * dz; root "fixed": the caller moves the root through its own camera by walk.travel), bobs, shifts
+  const rAuto = W8 && st.walk.root !== "fixed", tX = rAuto ? W8.x * sPh : 0, tY = rAuto ? W8.x * cPh * dz * vsg : 0;
+  const X0 = (st.x ?? 540) + (W8 ? sg * k * (tX + W8.latX) : 0), Y0 = (st.y ?? 1700) + (W8 ? k * (W8.bob + tY) : 0), M = (p) => ({ x: X0 + sg * p.x, y: Y0 + p.y });
   const svg = `<g transform="translate(${f(X0)},${f(Y0)}) scale(${f(sg * k)},${f(k)})">${s}</g>`;
-  return { svg, k, head: { x: X0 + sg * hc[0] * k, y: Y0 + hc[1] * k, r: (ch.rx ?? 11.4) * P.hs * k }, hand: { N: M(armN.wrist), F: M(armF.wrist), Ntip: M(armN.tip), Ftip: M(armF.tip) }, top: Y0 + (headC - 16 * P.hs) * k, P, eyeClip: eyeP.map((d) => `<path d="${d}" transform="translate(${f(X0)},${f(Y0)}) scale(${f(sg * k)},${f(k)}) translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt + lean / D2R * 0.6)}) scale(${P.hs})"/>`).join("") };
+  const Mc = (p) => M({ x: p[0] * k, y: p[1] * k });
+  return { svg, k, walk: W8 ? { travel: W8.x, travelPx: W8.x * k, L: Lcm * k, speed: W8.sp, planted: W8.feet.map((q) => q.planted), root: { x: X0, y: Y0 } } : null, head: { x: X0 + sg * hc[0] * k, y: Y0 + hc[1] * k, r: (ch.rx ?? 11.4) * P.hs * k }, hand: { N: M(armN.wrist), F: M(armF.wrist), Ntip: M(armN.tip), Ftip: M(armF.tip) }, elbow: { N: M(armN.el), F: M(armF.el) }, shoulder: { N: Mc(shNp), F: Mc(shFp) }, neck: { pivot: Mc(pv), base: Mc(rot([bX, nlY])) }, top: Y0 + (headC - 16 * P.hs) * k, P, eyeClip: eyeP.map((d) => `<path d="${d}" transform="translate(${f(X0)},${f(Y0)}) scale(${f(sg * k)},${f(k)}) ${headTf}"/>`).join("") };
 }
 // print tiles: scattered (never in rows), drawn in local cm
 export function printDefs() {
@@ -456,14 +640,16 @@ export const maryGlass = (svg) => `<g filter="url(#bm-mary)">${svg}</g>`;
 // ================================================================ PROPS (px, placed by base point; k = px per cm)
 // a pillar candle on a saucer: wax drips (one frozen mid-run), a dark wick; flame lean (+ = toward screen right) and dip 0..1
 export function flame(x, y, k, t = 0, o = {}) {
-  const fl = Math.sin(t * 17.3) * 0.5 + Math.sin(t * 7.1 + 1) * 0.5, dip = o.dip ?? 0, h = k * (5.6 + fl * 0.5) * (1 - 0.55 * dip), w = k * 1.25 * (1 - 0.2 * dip), ln = (o.lean ?? 0) * k * 2.4 + fl * k * 0.25;
+  const fl = Math.sin(t * 17.3) * 0.5 + Math.sin(t * 7.1 + 1) * 0.5, dip = o.dip ?? 0, fz = 1 + 0.75 * (o.flare ?? 0), h = k * (5.6 + fl * 0.5) * (1 - 0.55 * dip) * fz, w = k * 1.25 * (1 - 0.2 * dip) * (1 + 0.3 * (o.flare ?? 0)), ln = (o.lean ?? 0) * k * 2.4 + fl * k * 0.25;
   const out = `M${f(x - w)},${f(y)} Q${f(x - w * 1.1)},${f(y - h * 0.45)} ${f(x + ln)},${f(y - h)} Q${f(x + w * 1.1)},${f(y - h * 0.45)} ${f(x + w)},${f(y)} Q${f(x)},${f(y + w * 1.1)} ${f(x - w)},${f(y)} Z`;
   const inn = `M${f(x - w * 0.5)},${f(y - h * 0.05)} Q${f(x - w * 0.5)},${f(y - h * 0.45)} ${f(x + ln * 0.8)},${f(y - h * 0.72)} Q${f(x + w * 0.5)},${f(y - h * 0.45)} ${f(x + w * 0.5)},${f(y - h * 0.05)} Q${f(x)},${f(y + w * 0.5)} ${f(x - w * 0.5)},${f(y - h * 0.05)} Z`;
   return glow(x + ln * 0.5, y - h * 0.5, k * 34 * (1 - 0.4 * dip) * (o.pool ?? 1), "warm", 0.55 * (1 - 0.4 * dip)) + glow(x + ln * 0.5, y - h * 0.45, k * 9, "hot", 0.9) + `<path d="${out}" fill="#ffa63c"/><path d="${inn}" fill="#fff3c4"/>` + E(x, y - k * 0.3, w * 0.42, k * 0.5, "#6b8ad8", `opacity="0.75"`);
 }
 export function candle(x, y, k, t = 0, o = {}) {
   const w = k * 7, h = k * (o.h ?? 11), top = y - k * 1.2 - h, lit = o.lit ?? 1;
-  let s = contact(x, y + k * 0.2, k * 9, 0.8) + E(x, y - k * 0.4, k * 8.6, k * 1.4, "#d9cfc4", `stroke="${INK}" stroke-width="2.4"`) + E(x, y - k * 0.9, k * 7.2, k * 1.0, "#efe7dc");
+  const sauc = contact(x, y + k * 0.2, k * 9, 0.8) + E(x, y - k * 0.4, k * 8.6, k * 1.4, "#d9cfc4", `stroke="${INK}" stroke-width="2.4"`) + E(x, y - k * 0.9, k * 7.2, k * 1.0, "#efe7dc");
+  if (o.onlySaucer) return sauc;
+  let s = o.noSaucer ? "" : sauc;
   s += `<path d="M${f(x - w / 2)},${f(y - k * 1.2)} L${f(x - w / 2)},${f(top + k * 0.8)} Q${f(x)},${f(top - k * 0.4)} ${f(x + w / 2)},${f(top + k * 0.8)} L${f(x + w / 2)},${f(y - k * 1.2)} Q${f(x)},${f(y - k * 0.2)} ${f(x - w / 2)},${f(y - k * 1.2)} Z" fill="#f3e6cf" stroke="${INK}" stroke-width="2.6"/>`;
   s += R(x + w * 0.18, top + k * 1, w * 0.3, h - k * 1.6, "#d9c6a6", `opacity="0.55"`);
   // drips: one long one frozen mid-run with a bead at its tip, two short
@@ -549,7 +735,7 @@ export function maryHandLocal(Wd, o = {}) {
   s += L(`M${f(-0.3 * Wd)},${f(-0.42 * Wd)} Q${f(0)},${f(-0.3 * Wd)} ${f(0.3 * Wd)},${f(-0.48 * Wd)}`, lw * 0.8, sh, `opacity="0.6"`);
   // pressed on the glass: six flattened contact pads
   const pads = [...L4.map((l) => l.tip), thumb.tip, [0, -0.2 * Wd]];
-  if (press > 0) pads.forEach(([x, y], i) => { const fl = o.flat ? 1.35 : 1; s += E(x, y + (i === 5 ? 0 : th * (o.flat ? 0.2 : 0.12)), (i === 5 ? 0.2 : i === 4 ? 0.1 : 0.11) * Wd * fl, (i === 5 ? 0.08 : 0.075) * Wd * (o.flat ? 0.8 : 1), C.yPad, `opacity="${op(0.9 * press)}"`); });
+  if (press > 0) pads.forEach(([x, y], i) => { const fl = o.flat ? 0.81 : 1; /* FIX 7: pad highlights flattened to 60 % of their width (1.35 x 0.6) */ s += E(x, y + (i === 5 ? 0 : th * (o.flat ? 0.2 : 0.12)), (i === 5 ? 0.2 : i === 4 ? 0.1 : 0.11) * Wd * fl, (i === 5 ? 0.08 : 0.075) * Wd * (o.flat ? 0.8 : 1), C.yPad, `opacity="${op(0.9 * press)}"`); });
   return { svg: s, pads, outline: [palm, ...strokes] };
 }
 // the pressed hand in screen px: wrist {x,y}, ang (deg, fingers' direction, 0 = up), W palm width, root {x,y} where
@@ -570,8 +756,8 @@ export function glassPalm(o = {}) {
   arm += L(`M${f(cuff.x + nx * cw * 0.95 - ux * 14)},${f(cuff.y + ny * cw * 0.95 - uy * 14)} L${f(cuff.x - nx * cw * 0.95 - ux * 14)},${f(cuff.y - ny * cw * 0.95 - uy * 14)}`, Wd * 0.09, C.yLace, `stroke-dasharray="${f(Wd * 0.05)} ${f(Wd * 0.025)}"`) + L(`M${f(cuff.x + nx * cw * 0.5 - ux * 60)},${f(cuff.y + ny * cw * 0.5 - uy * 60)} L${f(rt.x + nx * rw * 0.4)},${f(rt.y + ny * rw * 0.4)}`, Wd * 0.05, C.yDressHi, `opacity="0.5"`);
   const pads = h.pads.map(toS), pc = toS([0, -0.55 * Wd]);
   if (o.inGlass) {
-    const gid = uid("fa"), aw = Wd * 0.3, rw2 = Wd * 0.2;
-    let fa = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(wr.x)}" y1="${f(wr.y)}" x2="${f(rt.x)}" y2="${f(rt.y)}"><stop offset="0" stop-color="#b9b6d6" stop-opacity="0.85"/><stop offset="0.45" stop-color="#5d6390" stop-opacity="0.5"/><stop offset="1" stop-color="#1c2140" stop-opacity="0"/></linearGradient></defs>`;
+    const gid = uid("fa"), aw = Wd * 0.27, rw2 = Wd * 0.1;   // FIX 7: the wrist tapers and goes dark into the glass depth
+    let fa = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(wr.x)}" y1="${f(wr.y)}" x2="${f(rt.x)}" y2="${f(rt.y)}"><stop offset="0" stop-color="#8f8cb4" stop-opacity="0.9"/><stop offset="0.25" stop-color="#4a4f80" stop-opacity="0.75"/><stop offset="0.6" stop-color="#262b52" stop-opacity="0.45"/><stop offset="1" stop-color="#1c2140" stop-opacity="0"/></linearGradient></defs>`;
     fa += `<path d="M${f(wr.x + nx * aw)},${f(wr.y + ny * aw)} Q${f((wr.x + rt.x) / 2 + nx * aw * 1.05)},${f((wr.y + rt.y) / 2 + ny * aw * 1.05)} ${f(rt.x + nx * rw2)},${f(rt.y + ny * rw2)} L${f(rt.x - nx * rw2)},${f(rt.y - ny * rw2)} Q${f((wr.x + rt.x) / 2 - nx * aw * 1.05)},${f((wr.y + rt.y) / 2 - ny * aw * 1.05)} ${f(wr.x - nx * aw)},${f(wr.y - ny * aw)} Z" fill="url(#${gid})"/>`;
     const rim = `<g filter="url(#bm-b8)" opacity="0.7">` + g(h.outline.map((d) => typeof d === "string" ? `<path d="${d}" fill="none" stroke="#8fa6d8" stroke-width="${f(Wd * 0.06)}"/>` : `<path d="${d[0]}" fill="none" stroke="#8fa6d8" stroke-width="${f(d[1] + Wd * 0.06)}" stroke-linecap="round"/>`).join("")) + `</g>`;
     const top = toS([0, -1.5 * Wd]), sheen = `<path d="M${f(top.x + 40)},${f(top.y - 80)} L${f(top.x + 110)},${f(top.y - 80)} L${f(pc.x - 120)},${f(wr.y + 160)} L${f(pc.x - 190)},${f(wr.y + 160)} Z" fill="#ffffff" opacity="0.13"/>`;
@@ -664,9 +850,9 @@ export function matchbox(x, y, k) {
 }
 // a towel over a mirror: hangs from the top, folds, its hem; push 0..1 = a hand shape pushing it out from behind
 export function towelOver(x, y, w, h, t = 0, o = {}) {
-  const p = o.push ?? 0, px = o.px ?? x + w * 0.5, py = o.py ?? y + h * 0.5, hem = y + h * 0.92, k = 1.0 * p, sd = o.litSide ?? 1;
+  const p = o.push ?? 0, px = o.px ?? x + w * 0.5, py = o.py ?? y + h * 0.5, hem = o.long ? y + h + 44 : y + h * 0.92, k = 1.0 * p, sd = o.litSide ?? 1, out = o.out ?? 0, ap = (i) => clamp(p * 1.6 - 0.14 * i);   // FIX 37: o.long = the drape reaches 44 px past the lower glass rail
   // Fable R2 I: four fingertips on a 300 px arc and a heel; no outline anywhere on the bulge
-  const tips = [-58, -20, 20, 58].map((d) => [px + 176 * Math.sin(d * D2R) * k, py - 40 * k - 176 * Math.cos(d * D2R) * k]), heel = [px, py + 200 * k], hang = [[x - 30, y], [x + w + 30, y]];
+  const tips = o.long ? [0, 1, 2, 3].map((i) => [px + (i - 1.5) * 44, py - 54 - 14 * (1 - ((i - 1.5) / 1.5) ** 2) + 18 * Math.abs(i - 1.5)]) : [-58, -20, 20, 58].map((d) => [px + 176 * Math.sin(d * D2R) * k, py - 40 * k - 176 * Math.cos(d * D2R) * k]), heel = [px, py + 200 * k], hang = [[x - 30, y], [x + w + 30, y]];
   // the cloth outline: where the hand pushes, the hem edge pulls in toward the bulge
   const pull = 46 * p;
   let s = `<path d="M${f(x - 30)},${f(y)} L${f(x + w + 30)},${f(y)} L${f(x + w + 20 - pull * 0.4)},${f(hem)} Q${f(x + w * 0.7)},${f(hem + 30 - pull)} ${f(x + w * 0.45)},${f(hem + 6 - pull)} Q${f(x + w * 0.2)},${f(hem + 34 - pull)} ${f(x - 24 + pull * 0.4)},${f(hem + 10)} Z" fill="#e7d9b8" stroke="${INK}" stroke-width="3"/>`;
@@ -681,8 +867,15 @@ export function towelOver(x, y, w, h, t = 0, o = {}) {
   s += `<defs><radialGradient id="${gd}" cx="${0.5 + 0.22 * sd}" cy="0.32" r="0.72"><stop offset="0" stop-color="#fff6e2"/><stop offset="0.5" stop-color="#eadbb8"/><stop offset="1" stop-color="#a8946c"/></radialGradient><radialGradient id="${gm}" cx="${0.5 + 0.15 * sd}" cy="0.4" r="0.6"><stop offset="0" stop-color="#efe2c2" stop-opacity="0.9"/><stop offset="1" stop-color="#efe2c2" stop-opacity="0"/></radialGradient></defs>`;
   s += `<ellipse cx="${f(px - 40 * sd)}" cy="${f(py + 30)}" rx="${f(190 * k)}" ry="${f(270 * k)}" fill="#3a3248" opacity="${op(0.3 * p)}" filter="url(#bm-b16)"/><ellipse cx="${f(px)}" cy="${f(py + 40 * k)}" rx="${f(170 * k)}" ry="${f(220 * k)}" fill="url(#${gm})"/>`;
   const dome = (cx, cy, r) => `<ellipse cx="${f(cx - sd * r * 0.25)}" cy="${f(cy + r * 0.3)}" rx="${f(r * 1.05)}" ry="${f(r)}" fill="#5a4a50" opacity="${op(0.3 * p)}" filter="url(#bm-b16)"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="url(#${gd})"/>`;
-  tips.forEach(([cx, cy], i) => { s += dome(cx, cy, (i === 1 || i === 2 ? 42 : 37) * k); });
-  s += dome(heel[0], heel[1] - 30 * k, 78 * k);
+  if (o.long) {   // four 42-52 px fingertip domes in a shallow arc at 44 px spacing, a 60 px thumb 115 px down and to the left, one broad low palm bulge; the whole shape comes 25 px toward the camera by the 4th beat
+    const g = 1 + 0.1 * out;
+    s += `<ellipse cx="${f(px - 20 * sd)}" cy="${f(py + 80)}" rx="${f(150 * ap(0) * g)}" ry="${f(130 * ap(0) * g)}" fill="url(#${gm})"/>`;
+    tips.forEach(([cx, cy], i) => { s += dome(cx, cy + 4 * out, (i === 1 || i === 2 ? 26 : 22) * ap(i) * g); });
+    s += dome(px - 90, py - 54 + 115, 30 * ap(4) * g);
+  } else {
+    tips.forEach(([cx, cy], i) => { s += dome(cx, cy, (i === 1 || i === 2 ? 42 : 37) * k); });
+    s += dome(heel[0], heel[1] - 30 * k, 78 * k);
+  }
   return s;
 }
 
@@ -841,27 +1034,49 @@ export function blanketDrape(x, y, w, h, col, colS, t = 0, slide = 0, side = 0) 
   return s;
 }
 
-// a head alone (close-ups that need no body logic): head + neck stub at (x, y) = head centre, k px per cm, rot deg
-// Fable R2 C/D: a camera in on a head keeps the neck and the collar: chin shadow on the neck, shoulders with one
-// shoulder line, two collar wedges, the placket with the top button, a few print dots
-function collarSvg(n, col, dots, ch, lw) {
-  const hi = mix(col, "#ffffff", 0.28), sh = mix(col, INK, 0.3);
-  let s = `<ellipse cx="0" cy="${f(n - 3.6)}" rx="4.4" ry="1.5" fill="${ch.skinS}" opacity="0.75"/>`;
-  s += `<path d="M-34,${f(n + 22)} Q-31,${f(n + 2.4)} -6.4,${f(n - 0.6)} L6.4,${f(n - 0.6)} Q31,${f(n + 2.4)} 34,${f(n + 22)} Z" fill="${col}" stroke="${INK}" stroke-width="${f(lw)}"/>`;
-  s += `<path d="M-11,${f(n + 1)} Q-14,${f(n + 3)} -15.5,${f(n + 8)}" fill="none" stroke="${sh}" stroke-width="${f(lw * 0.8)}"/>`;
-  for (let i = 0; i < dots; i++) { const a = hash(i * 7.1 + 3), b = hash(i * 3.7 + 11), x = (i % 2 ? 1 : -1) * (2.5 + a * 9.5), y = n + 3.5 + b * 6; s += `<circle cx="${f(x)}" cy="${f(y)}" r="0.75" fill="#fff4d6" stroke="${INK}" stroke-width="${f(lw * 0.5)}"/>`; }
-  s += L(`M0,${f(n + 3.6)} L0,${f(n + 22)}`, lw * 0.8, sh) + `<circle cx="0" cy="${f(n + 5.4)}" r="0.8" fill="${hi}" stroke="${INK}" stroke-width="${f(lw * 0.6)}"/>`;
-  s += `<path d="M-6.4,${f(n - 0.8)} L-10.5,${f(n + 1.2)} L-1.2,${f(n + 4.4)} Z" fill="${hi}" stroke="${INK}" stroke-width="${f(lw * 0.8)}" stroke-linejoin="round"/><path d="M6.4,${f(n - 0.8)} L10.5,${f(n + 1.2)} L1.2,${f(n + 4.4)} Z" fill="${hi}" stroke="${INK}" stroke-width="${f(lw * 0.8)}" stroke-linejoin="round"/>`;
-  return s;
+// a head alone (close-ups that need no body logic) at (x, y) = head centre, k px per cm. Sol r1 FIX 1: the same
+// head / neck / shirt join as fig() (neckGeo). o.neck (truthy; the old number is ignored) draws the neck, o.collar
+// (shirt colour) the shirt top: neckline, shoulders dropping 13 deg, collar points meeting at the placket, top button,
+// o.collarDots print dots. o.body = the bust's turn in deg (default 0 = front; 35-40 = a 3/4 chest, far collar at 65 %).
+// o.rot tilts the HEAD about the neck axis behind the jaw (the bust stays; o.bodyRot tilts the bust); without o.neck the
+// head turns about its centre as before.
+function collarSvg(g, x0, y0, col, dots, ch, lw, bodyDeg) {
+  const Fb = bodyDeg < 0 ? -1 : 1, bu = clamp(Math.abs(bodyDeg) / 80), K = (fr, q, sd) => B3(fr, q, sd, bu), hs = ch.P.hs;
+  const shN = -ch.P.shW / hs * K(1, 0.96, 0.42), shF = ch.P.shW / hs * K(1, 0.7, 0.46), X = Fb * x0;
+  const NL = neckline(g, X, y0, 1, [shN + 2.6, shF - 2.6]), { nE, fE, capN, capF } = NL, hi = mix(col, "#ffffff", 0.14), sh = mix(col, INK, 0.3), bot = y0 + 46;
+  const pts = [nE, [lerp(nE[0], capN[0], 0.4), lerp(nE[1], capN[1], 0.4) - 0.12], capN, [shN, capN[1] + 4.2], [shN + 0.8, bot], [shF - 0.8, bot], [shF, capF[1] + 4.2], capF, [lerp(fE[0], capF[0], 0.4), lerp(fE[1], capF[1], 0.4) - 0.12], ...(NL.r > 0.2 ? [fE, NL.c] : [NL.c])];
+  const d = smooth(pts, true, 0.35), id = uid("bc");
+  let s = `<path d="${d}" fill="${col}" stroke="${INK}" stroke-width="${f(lw)}" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`;
+  s += `<path d="${smooth([[shF - 5, capF[1] + 3], [shF - 3.4, bot], [shF + 4, bot], [shF + 4, capF[1]]])}" fill="${sh}" opacity="0.35"/>`;   // the far side in shade
+  for (const [cx, cy, sd] of [[capN[0] + 3, capN[1] + 2.4, -1], [capF[0] - 3 * K(1, 0.7, 0.5), capF[1] + 2.4, 1]]) s += L(`M${f(cx)},${f(cy)} Q${f(cx - sd * 0.9)},${f(cy + 7)} ${f(cx + sd * 0.4)},${f(cy + 16)}`, lw * 0.8, sh, `opacity="0.8"`);   // sleeve seams: the arms hang from the caps
+  for (let i = 0; i < dots; i++) { const a = hash(i * 7.1 + 3), b = hash(i * 3.7 + 11), x = NL.c[0] + (i % 2 ? 1 : -1) * (3.5 + a * 9.5), y = y0 + 2.5 + b * 9; s += `<circle cx="${f(x)}" cy="${f(y)}" r="0.75" fill="#fff4d6" stroke="${INK}" stroke-width="${f(lw * 0.5)}"/>`; }
+  s += L(`M${f(NL.c[0])},${f(NL.plk[1] - 0.6)} L${f(NL.c[0])},${f(bot)}`, lw * 0.8, sh) + `</g><circle cx="${f(NL.c[0])}" cy="${f(NL.plk[1] + 1.4)}" r="0.8" fill="${mix(col, "#ffffff", 0.28)}" stroke="${INK}" stroke-width="${f(lw * 0.6)}"/>`;
+  if (ch.dress) s += `<path d="M${f(nE[0])},${f(nE[1] + 1)} L${f(nE[0] + 0.7)},${f(g.chin - 2.4)} Q${f(NL.c[0])},${f(g.chin - 0.8)} ${f(fE[0] - 0.7)},${f(g.chin - 2.4)} L${f(fE[0])},${f(fE[1] + 1)} Q${f(NL.c[0])},${f(y0 + 2.4)} ${f(nE[0])},${f(nE[1] + 1)} Z" fill="${col}" stroke="${INK}" stroke-width="${f(lw)}"/>`;
+  else s += `<path d="M${f(nE[0])},${f(nE[1])} L${f(NL.ptN[0])},${f(NL.ptN[1])} L${f(NL.plk[0])},${f(NL.plk[1])} Z${NL.r > 0.2 ? ` M${f(fE[0])},${f(fE[1])} L${f(NL.ptF[0])},${f(NL.ptF[1])} L${f(NL.plk[0])},${f(NL.plk[1])} Z` : ""}" fill="${hi}" stroke="${INK}" stroke-width="${f(lw)}" stroke-linejoin="round"/>`;
+  return Fb < 0 ? `<g transform="scale(-1,1)">${s}</g>` : s;
+}
+// where headAt's join lands on screen (px), for a body drawn by the caller under a headAt head: put the shirt's
+// neckline centre at .neckline (its ends at .ends, shoulder caps at .caps); the neck reaches .neckBottom under it
+export function headJoin(who, x, y, k, o = {}) {
+  const ch = CH[who], sc = k * ch.P.hs, body = o.body ?? 0, g = neckGeo(ch, o.th ?? 0, clamp(Math.abs(body) / 80)), gb = neckGeo(ch, body), y0 = g.chin + g.vis, x0 = gb.pv[0] - Math.tan(g.tiltAx * D2R) * (y0 - g.pv[1]) * (body < 0 ? -1 : 1);
+  const hs = ch.P.hs, Fb = body < 0 ? -1 : 1, K = (fr, q, sd) => B3(fr, q, sd, clamp(Math.abs(body) / 80)), NL = neckline(g, Fb * x0, y0, 1, [-ch.P.shW / hs * K(1, 0.96, 0.42) + 2.6, ch.P.shW / hs * K(1, 0.7, 0.46) - 2.6]);
+  const S2 = ([u, v]) => ({ x: x + Fb * u * sc, y: y + v * sc });
+  return { neckline: S2(NL.c), ends: [S2(NL.nE), S2(NL.fE)], caps: [S2(NL.capN), S2(NL.capF)], pivot: { x: x + g.pv[0] * sc, y: y + g.pv[1] * sc }, neckBottom: y + (y0 + 0.14 * g.Hh) * sc, scale: sc };
 }
 export function headAt(who, x, y, k, o = {}, t = 0) {
   const ch = CH[who], lwPx = o.lwAbs ?? clamp(0.9 + 0.11 * k, 1.5, 4), S0 = S; S = { lw: lwPx / k, hlw: lwPx / k / ch.P.hs, lg: null, hg: null };
   let d = "";
   if (o.lt) { const g = lgrad(o.lt.dir[0] * 13, o.lt.dir[1] * 13, -o.lt.dir[0] * 13, -o.lt.dir[1] * 13, o.lt.col ?? C.warm, o.lt.a ?? 0.45, o.lt.sh ?? 0.35); d = g.def; S.hg = g.id; S.ldx = o.lt.dir[0]; }
-  const out = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(o.rot ?? 0)}) scale(${f(k * ch.P.hs)})"><defs>${d}</defs>${o.neck ? `<path d="M-4,6 L-4.6,${o.neck} L4.6,${o.neck} L4,6 Z" fill="${ch.skin}" stroke="${INK}" stroke-width="${f(S.hlw)}"/>` + (o.collar ? collarSvg(o.neck, o.collar, o.collarDots ?? 0, ch, S.hlw) : "") : ""}${headSvg(ch, o, t)}</g>`;
+  const sc = k * ch.P.hs, rot = o.rot ?? 0;
+  if (!o.neck) { const out = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(sc)})"><defs>${d}</defs>${headSvg(ch, o, t)}</g>`; S = S0; return out; }
+  const th = o.th ?? 0, body = o.body ?? 0, g = neckGeo(ch, th, clamp(Math.abs(body) / 80)), gb = neckGeo(ch, body), pv = g.pv, c = Math.cos(rot * D2R), q = Math.sin(rot * D2R);
+  const HT = (p) => { const dx = p[0] - pv[0], dy = p[1] - pv[1]; return [pv[0] + dx * c - dy * q, pv[1] + dx * q + dy * c]; }, headTf = `rotate(${f(rot)},${f(pv[0])},${f(pv[1])})`;
+  const y0 = g.chin + g.vis, x0 = gb.pv[0] - Math.tan(g.tiltAx * D2R) * (y0 - pv[1]) * (body < 0 ? -1 : 1);
+  let inner = neckSvg(g, HT, [x0, y0], 1, { lw: S.hlw, skin: ch.skin, skinS: ch.skinS, face: facePts(ch, o).hd, headTf });
+  if (o.collar) inner += collarSvg(g, x0, y0, o.collar, o.collarDots ?? 0, ch, S.hlw, body);
+  const out = `<g transform="translate(${f(x)},${f(y)}) scale(${f(sc)})"><defs>${d}</defs><g transform="rotate(${f(o.bodyRot ?? 0)},${f(pv[0])},${f(pv[1])})">${inner}</g><g transform="${headTf}">${headSvg(ch, o, t)}</g></g>`;
   S = S0; return out;
 }
-// map a box (0..bw, 0..bh) drawn content onto a parallelogram (a door seen at an angle): p0 top-left, p1 top-right, p3 bottom-left
 export const onQuad = (svg, bw, bh, p0, p1, p3) => `<g transform="matrix(${f((p1.x - p0.x) / bw)},${f((p1.y - p0.y) / bw)},${f((p3.x - p0.x) / bh)},${f((p3.y - p0.y) / bh)},${f(p0.x)},${f(p0.y)})">${svg}</g>`;
 
 // ================================================================ SET 5: MOM'S BEDROOM (night: moon through the window, the hall light from the door)
@@ -986,29 +1201,47 @@ export function hallReflection(m, t, o = {}) {
 // ================================================================ SET 1b: THE BATHROOM, REVERSE (from the mirror toward the door)
 // Mia's back + shoulder big in the foreground (left), the door ajar, Zoe's face in the crack lit by her phone;
 // a sliver of mirror at the right edge (the palm slides back into the dark there). o.zoe 0..1, o.dark (candle out)
+// FIX 2 (Sol R1): the door the way Sol set it: left jamb x 390, free leaf edge x 650 (a 260 px gap), Zoe 0.45 H behind the threshold,
+// torso turned 38 deg: the near shoulder (462, 1080), a 62 px stripe of dark hall to its left, the leaf hides the far shoulder, arm and hip;
+// the phone-side arm shows its elbow: shoulder (462,1080) -> elbow (474,1280) -> wrist (534,1150), phone 76 x 132 at (556,1135) tilted 8 deg.
+export const DOOR = { dx: 390, dw: 570, gap: 260, dy: 180, dh: 1500 };
+export function zoeBody(hx, t = 0, o = {}) {
+  const sw = o.sw ?? 0, gid = uid("zb"), px = hx - 530, J = headJoin("zoe", hx, o.zy ?? 860, 14.3, { th: 12, body: 38 }), e0 = J.ends[0], e1 = J.ends[1], nl = J.neckline;   // the neckline comes from headJoin (new neck + shoulders)
+  const P = (x, y) => `${f(x + px)},${f(y)}`;
+  let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="1250" x2="0" y2="1800"><stop offset="0" stop-color="#121a36" stop-opacity="0"/><stop offset="1" stop-color="#121a36" stop-opacity="0.9"/></linearGradient></defs>`;
+  // the torso: shoulder cap rounds out of the neck, tapered into the hall shadow below (the leaf masks everything right of x 650)
+  s += `<path d="M${f(e0.x)},${f(e0.y - 2)} C${P(472, 1032)} ${P(452, 1054)} ${P(450, 1100)} C${P(446, 1180)} ${P(450, 1300)} ${P(462, 1500)} L${P(492, 1800)} L${P(500, 2100)} L${P(780, 2100)} L${P(740, 1300)} C${P(736, 1180)} ${P(730, 1100)} ${P(700, 1076)} C${P(660, 1052)} ${f(e1.x + 30)},${f(e1.y + 6)} ${f(e1.x)},${f(e1.y - 2)} Z" fill="${C.zPj}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  s += `<path d="M${f(e0.x)},${f(e0.y - 1)} Q${f(nl.x)},${f(nl.y + 34)} ${f(e1.x)},${f(e1.y - 1)} Z" fill="${C.zSkin}"/>`;
+  s += `<path d="M${f(e0.x)},${f(e0.y)} Q${f(nl.x)},${f(nl.y + 34)} ${f(e1.x)},${f(e1.y)}" fill="none" stroke="${C.zPjS}" stroke-width="6"/><path d="M${f(e0.x)},${f(e0.y)} L${f(e0.x - 12)},${f(e0.y + 22)} L${f(nl.x - 40)},${f(nl.y + 34)} Z M${f(e1.x)},${f(e1.y)} L${f(e1.x + 12)},${f(e1.y + 22)} L${f(nl.x + 36)},${f(nl.y + 34)} Z" fill="${C.zPjHi}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 9; i++) s += `<circle cx="${f(px + 470 + 120 * hash(i * 3.3) + 40 * (i % 3))}" cy="${f(1130 + 40 * i + 30 * hash(i))}" r="6" fill="#fff4d6" opacity="0.8"/>`;
+  s += `<rect x="${f(px + 380)}" y="1250" width="460" height="860" fill="url(#${gid})"/>`;
+  // the phone-side arm: upper arm hangs from the shoulder, the elbow tucks in front of the ribs, the forearm comes up to the phone
+  const sh = [462, 1080], el = [474 + 2 * sw, 1280], wr = [534, 1150 + 3 * sw], seg = (a, b, w) => `<path d="M${P(a[0], a[1])} L${P(b[0], b[1])}" stroke="${INK}" stroke-width="${w + 7}" stroke-linecap="round" fill="none"/><path d="M${P(a[0], a[1])} L${P(b[0], b[1])}" stroke="${C.zPj}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  s += seg(sh, el, 76) + seg(el, wr, 62) + `<path d="M${P(el[0] - 18, el[1] - 26)} Q${P(el[0] + 6, el[1] - 12)} ${P(el[0] + 22, el[1] - 34)}" fill="none" stroke="${C.zPjS}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<ellipse cx="${f(px + 548)}" cy="1156" rx="38" ry="30" transform="rotate(-24 ${f(px + 548)} 1156)" fill="${C.zSkin}" stroke="${INK}" stroke-width="3.5"/>`;
+  s += glow(px + 594, 1090, 230, "phone", 0.5) + phone(px + 556, 1135, 76, 132, { glass: "#e6f1ff", rot: 8 });
+  s += `<ellipse cx="${f(px + 566)}" cy="1196" rx="13" ry="24" transform="rotate(-14 ${f(px + 566)} 1196)" fill="${C.zSkin}" stroke="${INK}" stroke-width="3"/>`;
+  return s;
+}
 export function bathDoor(t = 0, o = {}) {
   const dark = o.dark ?? 0, ca = 1 - dark;
   let s = R(0, 0, W, H, "#5f7fa6") + tiles(0, 900, W, 1920, 120, TILE.mid, TILE.grout, 9);
   // the door frame + leaf (ajar), the dark hall in the crack, Zoe's face in it, lit cold from below by her phone
-  const dx = 400, dw = 560, dy = 180, dh = 1500, gap = 380 + 30 * (o.crack ?? 0);
+  const { dx, dw, dy, dh } = DOOR, gap = o.gap ?? DOOR.gap;
   s += R(dx - 30, dy - 30, dw + 60, dh + 30, TILE.wood, `stroke="${INK}" stroke-width="2.6"`) + R(dx, dy, dw, dh, "#121a36");
   if (o.zoe !== 0) {
-    const zk = 14.3, zx = dx + gap * 0.5, zy = 860, zz = o.zoe ?? 1, cg = uid("cg");
-    // head with its own neck + collar (the collar = the shoulders); the body block continues from the collar's bottom edge, clipped to the crack
-    const zs = zk * CH.zoe.P.hs, zyb = zy + 37 * zs, zbw = 34 * zs, zcl = uid("zk");
-    s += `<clipPath id="${zcl}"><rect x="${dx - 30}" y="0" width="${gap + 30}" height="2000"/></clipPath><g clip-path="url(#${zcl})">`;
-    s += headAt("zoe", zx, zy, zk, { th: 12, mouth: "grin", smile: 1, look: [-0.6, 0.1], neck: 15, collar: CH.zoe.top, collarDots: 7, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
-    s += R(zx - zbw, zyb - 3, 2 * zbw, 2100 - zyb, C.zPj) + L(`M${f(zx - zbw)},${f(zyb - 3)} L${f(zx - zbw)},2100 M${f(zx + zbw)},${f(zyb - 3)} L${f(zx + zbw)},2100`, 3, INK) + `</g>`;
-    s += `<defs><radialGradient id="${cg}"><stop offset="0" stop-color="#cfe6ff" stop-opacity="${op(0.55 * zz)}"/><stop offset="0.5" stop-color="#cfe6ff" stop-opacity="${op(0.25 * zz)}"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(zx)}" cy="${f(zy + 130)}" rx="250" ry="210" fill="url(#${cg})"/>`;
-    const ph = 0.6 * 24 * zk, pw2 = ph * 0.52, hx = zx + 40, hy = zy + 330 + ph * 0.55;
-    s += phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 150, y: 2000 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
+    const zk = 14.3, zx = dx + 140, zy = 860, zz = o.zoe ?? 1, cg = uid("cg"), zcl = uid("zk");
+    s += `<clipPath id="${zcl}"><rect x="${dx}" y="0" width="${gap}" height="2000"/></clipPath><g clip-path="url(#${zcl})">`;
+    const zw = o.zw ?? {}; s += zoeBody(zx, t) + headAt("zoe", zx, zy + (zw.dy ?? 0), zk, { th: 12, body: 38, rot: 3, mouth: zw.talk != null ? "talk" : "grin", talk: zw.talk ?? 0, smile: zw.talk != null ? 0.3 : 1, look: zw.look ?? [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t) + `</g>`;
+    s += `<defs><radialGradient id="${cg}"><stop offset="0" stop-color="#cfe6ff" stop-opacity="${op(0.55 * zz)}"/><stop offset="0.5" stop-color="#cfe6ff" stop-opacity="${op(0.25 * zz)}"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(zx)}" cy="${f(zy + 130)}" rx="250" ry="210" fill="url(#${cg})" clip-path="url(#${zcl})"/>`;
   }
   s += `<path d="M${dx + gap},${dy} L${dx + dw + 10},${dy - 40} L${dx + dw + 10},${dy + dh + 60} L${dx + gap},${dy + dh} Z" fill="#6f7aa8" stroke="${INK}" stroke-width="2.6"/>` + L(`M${dx + gap + 4},${dy + 10} L${dx + gap + 4},${dy + dh - 10}`, 8, "#cfe6ff", `opacity="0.75"`) + R(dx + gap + 30, 930, 22, 60, "#8f8a6a", `rx="6" stroke="${INK}" stroke-width="2"`);
   s += `<path d="M${dx + gap + 40},${dy + 60} L${dx + dw - 30},${dy + 30} L${dx + dw - 30},${dy + 700} L${dx + gap + 40},${dy + 700} Z" fill="none" stroke="#5d6794" stroke-width="5"/>`;
   // the floor + bath mat, the towel ring by the door
   s += R(0, 1740, W, 180, "#4a6676") + `<path d="M520,1760 L980,1760 L1040,1900 L470,1900 Z" fill="#7aa6c9" stroke="${INK}" stroke-width="2.4"/>`;
   // the mirror sliver at the right edge (its frame + the glass), with the palm sliding away into the dark
-  s += R(1000, 0, 80, 1500, "#2a3a52") + (o.sliver ?? "") + R(984, 0, 22, 1520, TILE.wood, `stroke="${INK}" stroke-width="2.4"`);
+  // FIX 7: the bathroom mirror's edge at screen right (glass x >= 906): the palm and its glow are clipped to the glass, a 10 px fog edge stays on the pane
+  { const gc = uid("gl"); s += `<clipPath id="${gc}"><rect x="906" y="0" width="190" height="1500"/></clipPath>` + R(900, 0, 190, 1500, "#2a3a52") + `<g clip-path="url(#${gc})">` + R(900, 0, 190, 1500, "#9fd0d8", `opacity="0.07"`) + `<path d="M930,0 L990,0 L930,1500 L880,1500 Z" fill="#fff" opacity="0.06"/>` + (o.sliver ?? "") + (o.sliver ? `<rect x="906" y="0" width="10" height="1500" fill="#dde3ef" opacity="0.28" filter="url(#bm-b4)"/>` : "") + `</g>` + R(884, 0, 22, 1520, TILE.wood, `stroke="${INK}" stroke-width="2.4"`); }
   // Mia from behind: big, left, the candle light on her shoulder and hair
   s += fig({ who: "mia", x: 140, y: 1290 + 133 * 11.5, k: 11.5, view: "back", turn: 0.3, legs: "none", lt: { dir: [1, 0.6], col: "#ffb860", a: 0.6 * ca + 0.1 } }, t).svg;
   s += glow(1040, 1500, 600, "warm", 0.45 * ca) + shade(700, 900, 1300, 0.5 + 0.25 * dark, C.night, 1);
@@ -1026,7 +1259,7 @@ export function lensScene(l, t = 0, o = {}) {
   const id = uid("ln"), cx = l.x, cy = 0.8, near = o.near ?? 1, lw = 0.06, sx = l.rx / 4.5;
   let s = `<clipPath id="${id}"><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(l.rx)}" ry="${f(l.ry)}"/></clipPath><g clip-path="url(#${id})">`;
   s += E(cx, cy, l.rx, l.ry, "#4e4466") + R(cx - 6, cy + 2.6, 12, 4, "#5c4450") + glow(cx - l.rx * 0.6, cy - l.ry * 0.55, 2.2, "warm", 0.8) + E(cx - l.rx * 0.6, cy - l.ry * 0.5, 0.4, 0.3, "#f6d08a");
-  const mx = cx - 1.5 * sx, my = cy + 1.5, mk = 0.105, ak = lerp(0.105, 0.33, near), ax = cx + lerp(1.4, 2.2, near) * sx, ay = cy + lerp(-0.5, -0.1, near);
+  const mx = cx - 1.5 * sx, my = cy + 1.5, mk = 0.105, ak = lerp(0.105, 0.33, near), ax = cx + lerp(1.4, 2.2, near) * sx + (1 - (o.settle ?? 1)) * 6 * sx, ay = cy + lerp(-0.5, -0.1, near);
   // Mary first (behind Mia's shoulder): dark dress shoulders, the head, two wet locks
   s += `<path d="M${f(ax - 3.4 * ak / 0.2)},${f(cy + 5)} Q${f(ax - 2.6 * ak / 0.2)},${f(ay + 2.4 * ak / 0.2)} ${f(ax)},${f(ay + 2.2 * ak / 0.2)} Q${f(ax + 2.8 * ak / 0.2)},${f(ay + 2.4 * ak / 0.2)} ${f(ax + 3.6 * ak / 0.2)},${f(cy + 5)} Z" fill="${C.yDress}" stroke="${INK}" stroke-width="${lw}"/>`;
   s += `<g filter="url(#bm-mary)">` + key("mary", headAt("mary", ax, ay, ak, { th: -16, tilt: 0, rot: -10, tear: 1, wet: 1, open: 1, stare: 1, look: [-0.6, 0.25], lwAbs: lw, neck: 13, collar: C.yDress, lt: { dir: [-1, -0.4], col: "#ffd9b0", a: 0.3 } }, t)) + `</g>`;
@@ -1042,7 +1275,7 @@ export function glassesHeld(t = 0, o = {}) {
   { let fl = L(`M-20,120 Q300,330 620,170 Q820,80 1100,210`, 3, "#2b2233"); for (let i = 0; i < 15; i++) { const u = i / 14, x = lerp(-10, 1090, u), y = u < 0.58 ? 120 + Math.sin(u / 0.58 * Math.PI) * 150 - u * 60 : 170 + Math.sin((u - 0.58) / 0.42 * Math.PI) * -40 + (u - 0.58) * 90; fl += glow(x, y + 16, 46, "warm", 0.55) + `<ellipse cx="${f(x)}" cy="${f(y + 14)}" rx="7" ry="10" fill="${i % 3 ? "#ffd590" : "#ffb070"}" stroke="${INK}" stroke-width="2"/>`; } s += fl; }
   s += `<path d="M900,0 L1080,0 L1080,1920 L960,1920 Q920,900 900,0 Z" fill="#2f6f73" stroke="${INK}" stroke-width="2.4"/>` + L(`M970,0 Q980,900 1020,1920`, 14, "#245a5e", `opacity="0.8"`);
   const near = o.near ?? 1, k = 40, blink = o.blink ?? 0;
-  s += key("face", headAt("zoe", 560, 1000, k, { th: 20, fear: 0.9, open: 1.15, mouth: "o", look: [0, 0.05], blink, neck: 15, collar: C.zPj, collarDots: 7, lt: { dir: [-0.8, -0.5], col: "#ffc070", a: 0.45, sh: 0.4 }, lensContent: (l) => lensScene(l, t, { near }) }, t));
+  s += key("face", headAt("zoe", 560, 1000, k, { th: lerp(-10, 20, o.turn ?? 1), rot: -4 * (1 - (o.turn ?? 1)), fear: 0.9, open: 1.15, mouth: "o", look: [0, 0.05], blink, neck: 15, collar: C.zPj, collarDots: 7, lt: { dir: [-0.8, -0.5], col: "#ffc070", a: 0.45, sh: 0.4 }, lensContent: (l) => lensScene(l, t, { near, settle: o.turn ?? 1 }) }, t));
   return { svg: s + shade(540, 980, 1300, 0.4, C.night, 1) };
 }
 // ================================================================ HERO: HELD MOMENT B (story beat 18): THE PHONE SCREEN
@@ -1083,11 +1316,18 @@ export function phoneHeld(t = 0, o = {}) {
 }
 // the phone on the pillow (story beat 17): face up, black glass with the ceiling light in it, buzzing
 export function phonePillow(t = 0, o = {}) {
-  const bz = (o.buzz ?? 1) * (Math.sin(t * 90) * 4), px = 200 + bz, py = 760;
-  let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 }) + `<defs><filter id="bm-dk35"><feComponentTransfer><feFuncR type="linear" slope="0.65"/><feFuncG type="linear" slope="0.65"/><feFuncB type="linear" slope="0.65"/></feComponentTransfer></filter></defs><g filter="url(#bm-dk35)" transform="translate(1010,1700) rotate(-84)">${bunny(0, 0, 26)}</g>`;   // Fable R2 K: one phone length, lying down, 35 % darker
-  s += contact(px + 170, py + 620, 220, 0.7, 0.12) + phone(px, py, 340, 620, { rot: 8, screen: glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4, neck: 15, collar: C.mPj }, t)}</g>`, wake: o.wake ?? 0 });
-  // Mia's hand reaching in from the bottom
-  if (o.reach) s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.3 }, hand: { x: 300, y: 1700 - o.reach * 120 }, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "open", look: "simple" })}</g>`;
+  // FIX 39: the hand hooks its fingers under the case with the thumb 9 px over the bezel (by 84.40 s), the pillow dents 12 px under it, the wrist lifts the phone 85 px and turns it 18 deg
+  // toward her eyes (0.38 s), the second hand comes onto the other bezel by 85.05 s; the pillow shadow separates from the case as it clears
+  const bz = (o.buzz ?? 1) * (Math.sin(t * 90) * 4), lift = o.lift ?? 0, rc = o.reach ?? 0, h2 = o.hand2 ?? 0, px = 200 + bz, py = 760 - 85 * lift, rot = 8 + 18 * lift, cxp = px + 170, cyp = py + 310;
+  const loc = (x, y) => { const a = rot * D2R, dx = x - cxp, dy = y - cyp; return { x: cxp + dx * Math.cos(a) - dy * Math.sin(a), y: cyp + dx * Math.sin(a) + dy * Math.cos(a) }; };
+  let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 + 12 * rc * (1 - lift) }) + `<defs><filter id="bm-dk35"><feComponentTransfer><feFuncR type="linear" slope="0.65"/><feFuncG type="linear" slope="0.65"/><feFuncB type="linear" slope="0.65"/></feComponentTransfer></filter></defs><g filter="url(#bm-dk35)" transform="translate(1010,1700) rotate(-84)">${bunny(0, 0, 26)}</g>`;
+  s += contact(px + 170, 760 + 620 + 20 * lift, 220 + 40 * lift, 0.7 - 0.3 * lift, 0.12) + phone(px, py, 340, 620, { rot, screen: glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4, neck: 15, collar: C.mPj }, t)}</g>`, wake: o.wake ?? 0 });
+  if (rc > 0) {
+    const g1 = loc(px + 60, py + 580), t1 = loc(px + 14, py + 520), g2 = loc(px + 320, py + 470), t2 = loc(px + 330, py + 420);
+    const a1 = { x: lerp(300, g1.x, rc), y: lerp(1800, g1.y, rc) }, a2 = { x: lerp(1000, g2.x, h2), y: lerp(1900, g2.y, h2) };
+    s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.3 }, hand: a1, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "grip", look: "simple", mitt: true })}</g>` + (rc > 0.9 ? E(t1.x, t1.y, 26, 18, C.mSkin, `stroke="${INK}" stroke-width="3"`) : "");
+    if (h2 > 0.02) s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.85 }, hand: a2, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "grip", look: "simple", mitt: true })}</g>` + (h2 > 0.9 ? E(t2.x, t2.y, 26, 18, C.mSkin, `stroke="${INK}" stroke-width="3"`) : "");
+  }
   return { svg: s + shade(540, 900, 1300, 0.3, C.night, 1) };
 }
 // beats 3-5: real Mia (profile, left) and her reflection (right); the reflection lags, stares, cries a dark tear,
@@ -1102,7 +1342,7 @@ export function reflTwo(t = 0, o = {}) {
   // Fable R1 #3: the real girl from behind her shoulder in back-3/4 (hair and a cheek edge), never a profile
   // Fable R2 E: the blink beat compares two faces, so both are in view: the real girl in front-3/4, lids shut
   if (o.blinkReal) s += fig({ who: "mia", x: 250, y: 1000 + 133 * 14, k: 14, turn: 0.62, blink: o.blinkAmt ?? 1, fear: 0.2, mouth: "press", legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
-  else s += fig({ who: "mia", x: 200, y: 980 + 133 * 14, k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6, legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
+  else s += fig({ who: "mia", x: 200, y: 980 + 133 * 14 - 12 * (o.up ?? 0), k: 14, view: "back", turn: 0.5, th: 148, nod: (o.blinkReal ?? 0) * 0.6 + 2.2 * (o.up ?? 0), tilt: 10 * (o.up ?? 0), legs: "none", lt: { dir: [1, 0.8], col: "#ffb860", a: 0.6 } }, t).svg;
   return { svg: s + glow(900, 1500, 700, "warm", 0.4) + shade(700, 1300, 1400, 0.45, C.night, 1) };
 }
 // beat 12: the black window is a mirror: the lit room in it, and a pale palm pressing from the reflected side
@@ -1111,7 +1351,7 @@ export function windowPalm(t = 0, o = {}) {
   let room = R(wx, wy, ww, wh, "#2a2f55") + R(wx, wy + wh * 0.62, ww, wh * 0.38, "#3a2f3a") + glow(wx + 150, wy + 430, 300, "warm", 0.9);
   room += `<path d="M${wx + 120},${wy + 470} L${wx + 150},${wy + 380} L${wx + 210},${wy + 380} L${wx + 240},${wy + 470} Z" fill="#f6d08a" stroke="${INK}" stroke-width="2.4"/>` + L(`M${wx + 180},${wy + 470} L${wx + 180},${wy + wh * 0.66}`, 6, "#3a3a4a");
   room += `<path d="M${wx + 40},${wy + wh * 0.7} Q${wx + ww / 2},${wy + wh * 0.6} ${wx + ww - 40},${wy + wh * 0.7} L${wx + ww - 40},${wy + wh * 0.86} L${wx + 40},${wy + wh * 0.86} Z" fill="#4f5f8a" stroke="${INK}" stroke-width="2.4"/>`;
-  room += fig({ who: "mia", x: wx + ww * 0.3, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: 0.25, legs: "none", fear: 0.2, lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg + fig({ who: "zoe", x: wx + ww * 0.68, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: -0.2, legs: "none", lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg;
+  room += fig({ who: "mia", x: wx + ww * 0.3, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: 0.25, legs: "none", fear: 0.5, look: [0.15, -0.9], lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg + fig({ who: "zoe", x: wx + ww * 0.68, y: wy + wh * 0.66 + 133 * 5.2, k: 5.2, turn: -0.2, legs: "none", wN: [24, -124], hN: "point", eN: 1, fear: 0.7, look: [-0.6, -0.8], lt: { dir: [-1, -0.4], a: 0.4 } }, t).svg;
   room += R(wx, wy + wh * 0.84, ww, wh * 0.16, "#c76f8a", `opacity="0.8"`) + R(wx + ww * 0.5, wy + wh * 0.84, ww * 0.5, wh * 0.16, "#3f8f86", `opacity="0.8"`);
   let inner = R(wx, wy, ww, wh, "#121733") + `<g opacity="0.5">${room}</g>`;
   const pl = glassPalm({ wrist: { x: 540, y: 1060 - 40 * u }, root: { x: 600, y: 1300 }, W: 300, ang: -8, press: u, ring: 30 + 40 * u, taper: 0.2 });
@@ -1129,11 +1369,11 @@ export function windowPalm(t = 0, o = {}) {
 export function blanketSlip(t = 0, o = {}) {
   const m = { x: 120, y: 220, w: 840, h: 1180 }, sl = o.slide ?? 1;
   let inner = livingMirrorView(m, "night", t) + glow(m.x + 200, m.y + 400, 500, "warm", 0.5);
-  inner += `<g filter="url(#bm-glass)">${fig({ who: "zoe", x: 700, y: 1000 + 133 * 9.5, k: 9.5, turn: -0.1, legs: "none", smile: 0.7, mouth: "smile", lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}${fig({ who: "mia", x: 380, y: 1000 + 133 * 9.5, k: 9.5, turn: 0.67, legs: "none", stare: 1, look: [1, 0.05], mouth: "line", tear: o.tear ?? 1, lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}</g>`;
+  inner += `<g filter="url(#bm-glass)">${fig({ who: "zoe", x: 700, y: 1000 + 133 * 9.5, k: 9.5, turn: -0.1, legs: "none", smile: 0.7, mouth: "smile", lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}${fig({ who: "mia", x: 420, y: 1000 + 133 * 9.5, k: 9.5, turn: lerp(0.67, 0.3, o.mHT ?? 0), hturn: 0.39 * (o.mHT ?? 0), legs: "none", stare: 1, look: [1, 0.05], mouth: "line", tear: o.tear ?? 1, lt: { dir: [-1, -0.3], a: 0.4 } }, t).svg}</g>`;
   let s = R(0, 0, W, H, "#5d6896") + mirror({ ...m, frame: 26, col: "#b08a50", content: inner, sheenX: 0.3 });
   s += blanketDrape(m.x - 20, m.y - 24 + sl * (m.h - 40), m.w + 40, 120 + (1 - sl) * m.h, "#8f4f6a", "#6f3a52", t, 0);
   s += R(0, 1480, W, 440, "#8a6a4c") + R(0, 1460, W, 26, "#a0805e", `stroke="${INK}" stroke-width="2"`);
-  s += fig({ who: "mia", x: 360, y: 1560 + 133 * 12, k: 12, view: "back", turn: 0.1, legs: "none", lt: { dir: [-1, -0.5], a: 0.4 } }, t).svg + fig({ who: "zoe", x: 720, y: 1560 + 133 * 12, k: 12, view: "back", turn: -0.1, legs: "none", lt: { dir: [-1, -0.5], a: 0.4 } }, t).svg;
+  s += fig({ who: "mia", x: 360, y: 1560 + 133 * 12, k: 12, view: "back", turn: 0.1, legs: "none", lt: { dir: [-1, -0.5], a: 0.4 } }, t).svg + fig({ who: "zoe", x: 720, y: 1560 + 133 * 12 - (o.zy ?? 0), k: 12, view: "back", turn: -0.1, legs: "none", tilt: o.ztilt ?? 0, lt: { dir: [-1, -0.5], a: 0.4 } }, t).svg;
   return { svg: s + glow(150, 500, 700, "warm", 0.3) + shade(540, 900, 1300, 0.4, C.night, 1) };
 }
 // night grade (A8: night mean 22-40 %): a multiply pass that keeps the one warm pool at (cx, cy) and pushes the rest
