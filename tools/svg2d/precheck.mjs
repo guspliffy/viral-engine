@@ -9,6 +9,10 @@
 // from the arms the board draws, no render), openingcheck. Writes <out>/PRECHECK.md (default: next to the
 // video) with every finding; each is fixed before the Sol pack, or the line gets "intended: <why>" and goes into the Sol
 // prompt as known, so Sol does not spend items on it. Exit 1 when any check FAILs.
+// LOOK FIRST (2 Dec 2026, from Frau Perchta): the 10 biggest pose jumps INSIDE shots (motioncheck SNAP, diff 3-35: a
+// bigger diff is a planned hard cut to a new picture) are listed at the top of PRECHECK.md, each with a burst sheet
+// (solcheck.mjs, frames before / at / after) in <out>/look-first/. On Perchta draft 4 they sat among 51 SNAP warns and
+// went to Sol unseen; 7 of the top 10 were in Sol's round-1 list (incl. the blocking jump to the window, FIX 1).
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -40,6 +44,15 @@ const md = [`# Pre-Sol check: ${o.video}`, "", `${total} findings (${steps.map((
 for (const s of steps) md.push(`## ${s.name} (exit ${s.code})`, "", "```", s.text || "(no output)", "```", "");
 const out = resolve(o.out || dirname(resolve(o.video)), "PRECHECK.md");
 mkdirSync(dirname(out), { recursive: true });   // a new --out dir (Axeman 1 Dec: ENOENT after every check had run)
+const snaps = [...(steps.find((s) => s.name === "motioncheck").text.matchAll(/^\s*([\d.]+)-([\d.]+) s\s+WARN SNAP\s+shot (\S+)\s+diff ([\d.]+)/gm))]
+  .map((m) => ({ a: +m[1], b: +m[2], shot: m[3], d: +m[4] })).filter((x) => x.d >= 3 && x.d <= 35).sort((p, q) => q.d - p.d).slice(0, 10);
+if (snaps.length) {
+  const dir = join(dirname(out), "look-first"), list = join(dir, "snaps.md");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(list, snaps.map((x, i) => `FIX ${i + 1} shot ${x.shot} ${(x.a * speed).toFixed(2)}-${(x.b * speed).toFixed(2)} s pose jump, diff ${x.d}`).join("\n") + "\n");
+  const r = spawnSync("node", [join(here, "solcheck.mjs"), list, o.video, dir], { encoding: "utf8" });
+  md.splice(4, 0, "## LOOK FIRST: the 10 biggest pose jumps inside shots", "", `Burst sheets: ${dir}/item-FIX<n>.jpg${r.status ? " (solcheck failed: " + (r.stderr || "").trim().split("\n").pop() + ")" : ""}. Each is a real in-between to add, a planned cut (mark the motioncheck line "intended"), or fine.`, "", ...snaps.map((x, i) => `${i + 1}. ${x.a.toFixed(2)}-${x.b.toFixed(2)} s  shot ${x.shot}  diff ${x.d}`), "");
+}
 writeFileSync(out, md.join("\n"));
 for (const s of steps) console.log(`${s.name.padEnd(12)} exit ${s.code}  ${s.n} findings`);
 console.log(`precheck: ${total} findings -> ${out}${fail ? "  (FAIL: fix before the Sol pack)" : ""}`);
