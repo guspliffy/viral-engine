@@ -4,6 +4,7 @@
 //   measuring: MARY_KEY=mary | face floods that layer pure green; diff against the normal still = its pixel box
 // cells: CELLS below, grouped by sheet (people / mary / sets / hands / shots); the sheet builder montages them.
 import * as BM from "../lib/legend-mary.mjs";
+const lerp = (a, b, u) => a + (b - a) * u;
 import { attachedArm } from "../lib/limbs.mjs";
 export const W = 1080, H = 1920, FPS = 30, DUR = 103;
 if (process.env.MARY_KEY) BM.setKey(process.env.MARY_KEY);
@@ -76,10 +77,13 @@ function blanketSag(A, B, k, col = "#8f4f6a", colS = "#6f3550") {
 }
 // b8 angle B, inside the wardrobe mirror: the same headboard, a dented empty pillow, Mom sitting up (face 220 px) with the
 // shh, the dotted quilt bunched at her waist over a knee mound with 3 fold wedges
-function momB(bw, bh, pose = { wN: [6, -139], hN: "point", eN: 1, whiteTop: 1 }) {
+// mary 0..1 (MARY-V7 C11 / D21): Mary leans out from behind mirror-Mom's head (0 = hidden, nothing drawn; 1 = leaned out,
+// k 9.6, head (405, 395), the 15c end pose); Q4: the shh finger is on Mom's lips
+function momB(bw, bh, pose = { wN: [5, -146.5], hN: "point", eN: 1, whiteTop: 1 }, mary = 0) {
   const I = BM.INK, k = 10.6, q = 1110, kn = bw * 0.72;
   let s = R(0, 0, bw, bh, "#3f4c7e") + BM.glow(bw * 0.3, 300, 600, "cool", 0.4) + R(-10, 760, bw + 20, 46, "#a0805e", `stroke="${I}" stroke-width="2"`) + R(-10, 806, bw + 20, 400, "#7a5a40", `stroke="${I}" stroke-width="2"`);
   s += `<path d="M${bw * 0.62},960 Q${bw * 0.62},860 ${bw * 0.75},865 L${bw + 10},865 L${bw + 10},1050 L${bw * 0.68},1050 Q${bw * 0.6},1040 ${bw * 0.62},960 Z" fill="#f4efe6" stroke="${I}" stroke-width="3"/><path d="M${bw * 0.74},950 Q${bw * 0.86},990 ${bw},952" stroke="#cfc6b6" stroke-width="10" fill="none"/>`;
+  if (mary > 0) s += BM.maryIn(T, { hx: lerp(248, 405, mary), hy: lerp(469, 395, mary), k: 9.6, veil: [0.1, 0.1], look: [-1, 0.2], lean: 12 * mary, tilt: -24 * mary }).svg;
   s += `<g filter="url(#bm-glass)">${BM.fig({ who: "mom", x: bw * 0.4, y: 2101, k, turn: -0.1, legs: "none", wF: [3, -99], hF: "open", eF: 1, ...pose, stare: 1, look: [-0.4, 0.1], lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 } }, T).svg}</g>`;
   const d = `M-10,${q} Q${bw * 0.2},${q - 40} ${bw * 0.42},${q - 10} Q${kn - 80},${q - 30} ${kn},${q - 120} Q${kn + 90},${q - 40} ${bw + 10},${q - 20} L${bw + 10},${bh + 10} L-10,${bh + 10} Z`;
   let dots = ""; for (let i = 0; i < 70; i++) { const x = (i % 10) * bw / 9.5 + ((i / 10 | 0) % 2) * 30, y = q - 90 + (i / 10 | 0) * 62; dots += `<circle cx="${x.toFixed(0)}" cy="${y}" r="7" fill="#f2eefa"/>`; }
@@ -202,3 +206,11 @@ export const NCELLS = CELLS.length;
 // the board (storyboards/series/legend/bloody-mary/bm.mjs) draws the approved cells at its own time
 export const cell = (i, t = 1.3) => { T = t; const s = CELLS[i](); T = 1.3; return s; };
 export { GR, OVER, blanketSag, momB, livingSvg };
+// MARY-V7 D22 / C10: the shot-15c close (mirror-Mom's shh, Q4: the finger on her lips) with Mary leaning out from behind
+// her head at m 0..1 (head (540, 790) -> (770, 700), torso lean 0 -> 12 deg to screen-right, tilt 0 -> -24), drawn first
+export function momClose(t, m = 0) {
+  T = t;
+  const mary = BM.maryIn(t, { hx: lerp(540, 770, m), hy: lerp(790, 700, m), k: 14, veil: [0.1, 0.1], look: [0, 0], grin: 0, lean: 12 * m, tilt: -24 * m });
+  const s = `<rect width="${W}" height="${H}" fill="#3a4a86"/>` + mary.svg + `<g filter="url(#bm-glass)">${BM.fig({ who: "mom", x: 540, y: 760 + 152 * 14, k: 14, turn: -0.1, legs: "none", wN: [2.6, -141.5], hN: "point", eN: 1, whiteTop: 1, stare: 1, look: [-0.4, 0.1], lt: { dir: [-0.6, -0.6], col: C.moon, a: 0.4 } }, t).svg}</g>`;
+  T = 1.3; return s;
+}
