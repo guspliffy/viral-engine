@@ -7,9 +7,10 @@
 import { readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { LINE, DUR, TIMELINE, wordT } from "./setagaya.mjs";
-const [mixPath = "out/sg-mix.wav"] = process.argv.slice(2), VO = "out/sg-voice", missing = [], CUES = [];
+const [mixPath = "out/sg-mix.wav"] = process.argv.slice(2), VO = "out/sg-voice", missing = [], standin = [], CUES = [];
 const files = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.(wav|ogg)$/.test(f)).sort().map((f) => `${dir}/${f}`) : []);
-const sfx = (id, k = 0) => { const fs = files(`assets/sfx/ai/${id}`); if (!fs.length) { missing.push(id); return null; } return fs[k % fs.length]; };
+const ALT = { "sg-switch": "sg-pin" };   // READ: the generator found no clean single click for the light switch: the thumbtack click stands in (listed in the report)
+const sfx = (id, k = 0) => { let fs = files(`assets/sfx/ai/${id}`); if (!fs.length && ALT[id]) { standin.push(`${id} -> ${ALT[id]}`); fs = files(`assets/sfx/ai/${ALT[id]}`); } if (!fs.length) { missing.push(id); return null; } return fs[k % fs.length]; };
 const mus = (id, k = 0) => { const fs = files(`assets/music/ai/${id}`); if (!fs.length) { missing.push(id); return null; } return fs[k % fs.length]; };
 const ins = [], f = [];
 const add = (file, t0, gain, extra = "") => { if (!file) return; if (!Number.isFinite(t0)) console.log("NaN t0", file); ins.push("-i", file); const k = ins.length / 2 - 1; f.push(`[${k}:a]${extra}volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); };
@@ -109,4 +110,4 @@ MS("sg-note", at("L35") - 0.05, 0.3, 2.0, 0.6, 0);
 const k = ins.length / 2;
 execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,atrim=0:${DUR.toFixed(2)},loudnorm=I=-14:TP=-1.5[out]`, "-map", "[out]", "-ar", "44100", "-ac", "2", mixPath]);
 console.log("CUES", JSON.stringify({ silence1: [+silA.toFixed(2), +silB.toFixed(2)], silence2: [+sil2A.toFixed(2), +sil2B.toFixed(2)], bell: +(w("L06", /^setagaya$/) - 0.12).toFixed(2), modem: +(sAt("S19") + 0.28).toFixed(2), dead: DUR }));
-console.log("mix", mixPath, "inputs", k, "dur", DUR, missing.length ? "MISSING: " + [...new Set(missing)].join(",") : "all own sounds present");
+console.log("mix", mixPath, "inputs", k, "dur", DUR, missing.length ? "MISSING: " + [...new Set(missing)].join(",") : (standin.length ? "STAND-INS: " + [...new Set(standin)].join(", ") : "all own sounds present"));
