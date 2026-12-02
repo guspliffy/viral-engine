@@ -1,5 +1,5 @@
 // Render an svg2d board to silent mp4 (+ optional no-subtitles twin), re-rendering only the shots whose frames changed.
-//   node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache]
+//   node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache] [--snap <id> | --live]
 // Why (cost thread, 2 Dec 2026): every Sol fix round re-rendered the whole 90-110 s video (20-60 min) although 3 shots had
 // changed, and a render taken while code was being edited cost a second full render. This replaces the per-board *-render.mjs copies.
 // Picture is the same as the per-board renderers: same page setup, fonts wait, PNG screenshot per frame, ffmpeg image2pipe
@@ -12,25 +12,74 @@
 // re-renders exactly the shots whose SVG it touches, and nothing else. Hit: <key>.subs.mp4 (+ .nosubs.mp4) exist -> reused.
 // Miss: segment rendered to .tmp, renamed. Segments are joined with the ffmpeg concat demuxer, -c copy. Each output's frame
 // count is then checked with ffprobe -count_packets; a mismatch prints FAIL and exits 1.
+// Snapshot (default): the board's module graph (the board file + every .mjs/.js it imports with a relative path, recursively; static
+// parse of `import .. from "x"`, `export .. from "x"`, `import("x")` with literal strings) is copied to out/.snap/<sha of the files'
+// contents, 12 chars>/ mirroring repo-relative paths, and the board is imported from that copy, so editing the working tree during
+// or after a render (or between chunked runs) cannot change the picture. cwd stays the repo root: data files the board reads by
+// repo-relative path (lines.json, vo words, fonts) still resolve to the LIVE tree, only code is frozen. (import.meta.url paths
+// point into the snapshot.) Writes <out-subs>.snap.json { snap, files: [{ path, sha }], gitHead, dirty }.
+//   --snap <id>  reuse an existing snapshot (chunked renders of one version);  --live  render from the working tree.
+// At the end lengthcheck.mjs runs on each output (FAIL = exit 1).
 import { createRequire } from "node:module";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { resolve, basename } from "node:path";
+import { resolve, basename, dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { mkdirSync, existsSync, renameSync, writeFileSync, rmSync, mkdtempSync } from "node:fs";
+import { mkdirSync, existsSync, renameSync, writeFileSync, readFileSync, rmSync, mkdtempSync } from "node:fs";
+import { lengthcheck } from "./lengthcheck.mjs";
 import { tmpdir } from "node:os";
 
 const argv = process.argv.slice(2), pos = [];
-let from = 0, to = 1e9, cacheDir = null, useCache = true;
+let from = 0, to = 1e9, cacheDir = null, useCache = true, snapId = null, live = false;
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === "--from") from = +argv[++i]; else if (argv[i] === "--to") to = +argv[++i];
-  else if (argv[i] === "--cache") cacheDir = argv[++i]; else if (argv[i] === "--no-cache") useCache = false; else pos.push(argv[i]);
+  else if (argv[i] === "--cache") cacheDir = argv[++i]; else if (argv[i] === "--no-cache") useCache = false; else if (argv[i] === "--snap") snapId = argv[++i]; else if (argv[i] === "--live") live = true; else pos.push(argv[i]);
 }
 const [boardArg, outSubs, outNo] = pos;
 if (!boardArg || !outSubs) { console.error("usage: board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache]"); process.exit(2); }
 const require = createRequire(resolve("tools/svg2d/render.mjs"));
 const { chromium } = require("playwright");
-const S = await import(pathToFileURL(resolve(boardArg)).href);
+// ---- snapshot of the board's module graph
+const IMP = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g;
+const graph = (entry) => {
+  const seen = new Map(), todo = [resolve(entry)];
+  while (todo.length) {
+    const f = todo.pop(); if (seen.has(f)) continue;
+    const src = readFileSync(f); seen.set(f, src);
+    if (!/\.(mjs|js)$/.test(f)) continue;
+    for (const m of src.toString().matchAll(IMP)) {
+      const base = resolve(dirname(f), m[1]);
+      const hit = [base, base + ".mjs", base + ".js"].find((c) => existsSync(c) && !existsSync(c + "/"));
+      if (hit) todo.push(hit);
+    }
+  }
+  return seen;
+};
+let snapInfo = null, boardPath = resolve(boardArg);
+if (!live) {
+  const rel = (f) => relative(process.cwd(), f);
+  let root, files;
+  if (snapId) {
+    root = resolve("out/.snap", snapId);
+    if (!existsSync(root)) { console.error(`FAIL no snapshot ${root}`); process.exit(1); }
+    files = JSON.parse(readFileSync(resolve(root, ".manifest.json"), "utf8"));
+  } else {
+    const g = graph(boardArg);
+    files = [...g].map(([f, b]) => ({ path: rel(f), sha: createHash("sha256").update(b).digest("hex").slice(0, 16) })).sort((a, b) => (a.path < b.path ? -1 : 1));
+    snapId = createHash("sha256").update(files.map((x) => x.path + ":" + x.sha).join("\n")).digest("hex").slice(0, 12);
+    root = resolve("out/.snap", snapId);
+    if (!existsSync(resolve(root, ".manifest.json"))) {
+      for (const [f, b] of g) { const d = resolve(root, rel(f)); mkdirSync(dirname(d), { recursive: true }); writeFileSync(d, b); }
+      writeFileSync(resolve(root, ".manifest.json"), JSON.stringify(files));
+    }
+  }
+  boardPath = resolve(root, rel(resolve(boardArg)));
+  let gitHead = null, dirty = null;
+  try { gitHead = execFileSync("git", ["rev-parse", "HEAD"]).toString().trim(); dirty = !!execFileSync("git", ["status", "--porcelain", "--", ...files.map((x) => x.path)]).toString().trim(); } catch {}
+  snapInfo = { snap: snapId, files, gitHead, dirty };
+  console.log(`snapshot ${snapId} (${files.length} files)`);
+}
+const S = await import(pathToFileURL(boardPath).href);
 const hasParts = typeof S.parts === "function", twoOut = hasParts && !!outNo;
 if (outNo && !hasParts) console.log("board has no parts(): single output, ignoring", outNo);
 const sha = (...x) => { const h = createHash("sha256"); for (const s of x) h.update(String(s)).update("\0"); return h.digest("hex"); };
@@ -99,6 +148,12 @@ concat("A", outSubs); if (twoOut) concat("B", outNo);
 const count = (f) => +execFileSync("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", f]).toString().trim();
 let bad = false;
 for (const o of twoOut ? [outSubs, outNo] : [outSubs]) { const n = count(o); if (n !== total) { console.log(`FAIL ${o}: ${n} frames, requested ${total}`); bad = true; } }
+if (snapInfo) writeFileSync(outSubs + ".snap.json", JSON.stringify(snapInfo, null, 1));
+for (const o of twoOut ? [outSubs, outNo] : [outSubs]) {
+  const r = lengthcheck(S, o, { from, to });
+  for (const w of r.warns) console.log("WARN " + w);
+  for (const f of r.fails) { console.log("FAIL " + f); bad = true; }
+}
 const m = (ms) => ms >= 60000 ? `${Math.floor(ms / 60000)} min ${Math.round(ms % 60000 / 1000)} s` : `${(ms / 1000).toFixed(0)} s`;
 console.log(`rendered ${nRendered} of ${segs.length} shots, ${m(renderMs)}; hashing ${m(hashMs)} (${(hashMs / total).toFixed(1)} ms/frame)` + (renderedFrames ? `; ${(renderMs / renderedFrames).toFixed(0)} ms/frame rendered` : "") + `; total ${m(Date.now() - t00)}`);
 rmSync(tmpDir, { recursive: true, force: true });
