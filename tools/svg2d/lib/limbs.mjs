@@ -15,6 +15,7 @@
 //            square to the arm, through the point 120 hand units beyond the wrist (barAt() gives that point in the
 //            frame): draw the prop first, aim the arm so the prop crosses there, and the fist redraws its middle with
 //            the fingers curled over its front, the thumb across them and contact shadows at both sides.
+//     owner / headH  (optional, for tools/svg2d/armcheck.mjs only) a name for the arm in its report; the head height in px
 //     look   'simple' (the default: one smooth silhouette, short joined finger lobes, a clear thumb, one soft crease; no
 //            knuckle / joint lines, so nothing can fan or cross in motion) | 'detailed' (four separate jointed fingers)
 // The detailed hand look is LL.meHand's (legend-llorona.mjs), drawn in the arm's own frame: wrist at the origin, fingers up (-y).
@@ -25,6 +26,22 @@ const INK = "#14100c";
 const lerp_ = (a, b, u) => a + (b - a) * u;
 export const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
 const POSE = { open: { curl: 0.1, thumb: 0.5, index: 1 }, grip: { curl: 0.9, thumb: 0.3, index: 0 }, palm: { curl: 0, thumb: 0.8, index: 1 }, point: { curl: 0.95, thumb: 0.2, index: 1 }, pinch: { curl: 0.85, thumb: 1, index: 0 } };
+
+// Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
+// Only when globalThis.__ARMLOG is an array (armcheck sets it); otherwise nothing runs and nothing changes. A rig that draws its own
+// arms (shoulder -> elbow -> wrist) calls logArm() once per arm drawn, in ITS OWN units, and says how big a unit is on screen:
+//   logArm({ owner: "man.R", shoulder: [x, y], elbow: [x, y] | null, wrist: [x, y], k: px per unit (1 = already px),
+//            headH, headW (head height / width, same units), handLen, sleeveW (at the shoulder), cuff: [x, y] (where the sleeve /
+//            cuff ends), glove: [x, y] | null (where the hand drawing starts), midX (x of the torso midline), side (a profile view:
+//            no midline), holding (a prop in the hand), fore (1 = full length; < 1 = pointing at the camera), edge (the shoulder is
+//            off frame, so no limb length can be judged), under (set after the call: the arm is drawn behind the torso) })
+export function logArm(e) {
+  const L = globalThis.__ARMLOG;
+  if (!Array.isArray(L)) return null;
+  const entry = { k: 1, fore: 1, ...e };
+  L.push(entry);
+  return entry;   // a rig may set entry.under = true later (the arm ended up drawn behind its torso)
+}
 
 // where the arm enters: a point outside the frame edge, or the given body point
 export function rootPoint(root, W = 1080, H = 1920) {
@@ -113,6 +130,7 @@ export function attachedArm(o = {}) {
   const k = clamp(o.scale ?? 1, 0.15, Math.max(0.15, len / 300));                 // the hand can never outgrow its arm
   const sleeve = o.sleeve ?? "#8a2e3a", skin = o.skin ?? "#c48a5e", skinS = mixc(skin, "#3a1a10", 0.38), sleeveS = mixc(sleeve, "#000000", 0.35);
   const P = POSE[o.pose] ?? POSE.open, cl = P.curl, th = P.thumb, L = len / k;     // L = arm length in the hand's own units
+  if (globalThis.__ARMLOG) logArm({ owner: o.owner ?? "attachedArm", shoulder: [r.x, r.y], elbow: null, wrist: [w.x, w.y], headH: o.headH ?? null, handLen: 300 * k, sleeveW: 2 * (r.body ? 118 : 120) * k, cuff: [w.x, w.y], glove: [w.x, w.y], holding: o.pose === "hold" || o.pose === "pinch", edge: !r.body });
   const wr = 85, ro = r.body ? 118 : 120;                                          // half-widths at the wrist and at the root
   let s = `<g transform="translate(${n(w.x)},${n(w.y)}) rotate(${n(ang)}) scale(${n(k)})">`;
   // ONE tapered shape: root -> wrist (a body root gets a round shoulder cap), a cuff band at the wrist, creases
