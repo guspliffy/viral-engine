@@ -223,7 +223,7 @@ shot("4", "L02", () => WD("L02", "right") - 0.1, (u, x) => {
   const tt = x.t, gp = 0.4 * ease((tt - 8.01) / 0.4, "out");
   TS.lightState("night-threat"); TS.mood(0.6);
   const r = TS.roofClose(tt, { gap: gp, eye: clamp(gp / 0.4), dip: lerp(0.3, 0.6, E(u / 1.0)), dust: 0.15 });
-  return push(lerp(1, 1.4, E(u / 2.62)), 540, 960, () => r.back + r.front);
+  return push(lerp(1.35, 1.6, E(u / 2.62)), 540, 640, () => r.back + r.front);   // precheck ASK 1 (approved): opens tight on the gap so it is not shot 3's composition
 }, cap(330));
 // ---- 5 / 5b L03 the eye in the roof is a woman's; a wet drop falls toward the belly
 shot("5", "L02", () => LN("L03").at - 0.3, (u, x) => {
@@ -450,7 +450,7 @@ const FROZEN = { pose: "back", lookY: -1, open: 1.2 };
 shot("24", "L14", () => WD("L14", "and") - 0.1, (u, x) => {
   const tt = x.t; TS.lightState("silence");
   const r = TS.roofClose(tt, { gap: 1, dip: 0.3, dust: 0.3 });
-  return r.back + rcClip(r, tongueRc(r, 1.02 * E(u / x.dur), tt)) + r.front;
+  return push(lerp(1, 1.06, E(u / x.dur)), 540, 760, () => r.back + rcClip(r, tongueRc(r, 1.02 * E(u / x.dur), tt)) + r.front);   // precheck ASK 2 (approved): push as shot 23
 }, cap(330));
 shot("24b", "L14", () => WD("L14", "toward") - 0.1, (u, x) => {
   const c = camAt(-0.41, 1.25, 3.0, 650, 900), tt = x.t;
@@ -535,10 +535,10 @@ shot("30", "L16", () => LN("L17").at - 0.2, (u, x) => {
 shot("30b", "L17", () => WD("L17", "her") - 0.1, (u, x) => {
   const c = camAt(-1.55, 0.3, 2.6, 1300, 960), tt = x.t, k = E((u - 0.3) / 0.6), held = u < 0.4;
   const arms = { n: { W: [lerp(-6, -12, k), lerp(-45, -30, k)], E: [-17, -52], pose: u < 0.3 ? "hold" : "open", bar: { d: 2.6, fill: "#5a4636" } }, f: BOLO_ARMS.f };
-  const ben = BEN(c, tt, { tilt: -40, open: 0.3, look: 0.5, lookY: 0.3, blink: clamp((tt - 68.49) / 0.1), arms }, { bolo: held });
+  const ben = BEN(c, tt, { tilt: -40, open: 0.3, look: 0.5, lookY: 0.3, blink: clamp((tt - 68.49) / 0.1), arms }, { bolo: false });   // precheck ASK 3 (approved): the world bolo is drawn from u 0 (no midAbs -> prop switch at u 0.4)
   const r = rm("night-calm", c, tt, night2());
   let bolo = "";
-  if (!held) {
+  {
     const q = E3((u - 0.4) / 0.5), X = lerp(-1.66, BOLO_FLOOR.X, q), Y = lerp(0.44, BOLO_FLOOR.Y, q), Z = lerp(2.55, BOLO_FLOOR.Z, q), bounce = u > 0.9 && u < 1.05 ? 4 * Math.sin(2 * Math.PI * (u - 0.9) / 0.15) : 0;
     bolo = at(c, X, Y, Z, prop("bolo", 0, 0, {}, tt, lerp(35, 8, q) + bounce));
   }

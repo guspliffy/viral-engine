@@ -528,7 +528,7 @@ export function person(who, st = {}) {
   if (who === "lia" && view === "b") br = braid([[-6, -148], [-9, -130], [-9, -116], [-8, -104]], st, sway * 0.6);
   // ---- assemble
   const tf = `translate(${f(dxW)},${f(dyU - bre * 0.8)}) rotate(${f(lean)} 0 ${f(hipY)})`;
-  const chest = `scale(1,${f(1 + 0.015 * bre)})`;
+  const chest = `scale(1,${+(1 + 0.015 * bre).toFixed(4)})`;   // 4 decimals (precheck 2 Dec: 2 decimals made the breath step 1.00/1.01/1.02 = a 3-4 px jump of the torso)
   const body = `<g transform="${tf}">${farArm}<g transform="translate(0,${f(1.5 * bre)}) ${chest}">${upper}</g>${st.mid || ""}${neck}${head}${br}${lap ? "" : ""}${nearArm}${st.front || ""}</g>`;
   let out = `${st.back || ""}${lg.far}${lg.near}${under}${lower}${lap}${st.midAbs || ""}${body}`;
   const g = c.g;
@@ -602,7 +602,7 @@ export function newborn(st = {}) {
   const t = st.t || 0, bre = 1 + 0.02 * Math.sin(2 * Math.PI * t / 2.2), yawn = st.yawn || 0, fist = st.fist ?? 0, turn = st.turn ?? 0;
   const sw = "M-22,0 C-22,-11 -6,-12 8,-10 C18,-9 24,-5 24,0 C24,6 16,10 6,10 C-8,11 -22,9 -22,0 Z";
   const cloth = "#f8eed8", shade = "#e3d2b0", skin = "#d79a70";
-  let s = `<g transform="scale(1,${f(bre)})">`;
+  let s = `<g transform="scale(1,${+bre.toFixed(4)})">`;   // 4 decimals: the newborn breath was stepping 0.01
   s += form(sw, cloth, shade, { noInk: true });
   s += flowerGrid(sw, 8, -12, 12, -24, 26, (x, y, i) => { let r = ""; for (let k = 0; k < 5; k++) { const a = k * 72 * Math.PI / 180; r += circ(x + Math.sin(a) * 1.3, y - Math.cos(a) * 1.3, 0.9, "#f2b33d"); } return r + circ(x, y, 0.55, "#e2483a"); }, 4);
   s += lineP("M-4,-11 L10,9 M2,-11 L-14,8", shade, 0.8) + fillP("M-22,0 C-22,5 -21,8 -18,9.2 L-14,6 L-17,2 Z", shade, `opacity="0.8"`) + inkP(sw, 0.9);
