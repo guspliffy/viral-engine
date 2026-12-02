@@ -1,0 +1,9 @@
+PROMPT START
+Paint ONE vertical 1080x1920 cover image (9:16) for a short animated video of the Mexican folklore legend "La Mano Peluda" (the hairy hand). Use the attached reference images for the look, the characters, the colours and the room: referenced_image_paths = frame0-v3.jpg, heldmoment-v3.jpg, people-v3.jpg. Keep exactly this flat, clean 2D vector-cartoon style with soft painted night light (not 3D, not photo, not anime), but make it richer and more polished than the references, lovingly detailed.
+
+Scene: view from the pillow down the length of a girl's bed at night. In the middle ground, Valeria (11, brown skin, dark braid with a red ribbon, purple pyjamas with small stars, as in the references) lies on her back, her striped Mexican sarape blanket pulled up to her nose, only her wide terrified eyes visible over it, looking down toward the end of her bed. At the foot end the blanket has slid away and her two bare feet stick out into a cold blue moonbeam. Over the wooden footboard, between her feet, five long hairy fingers of a severed hairy human hand (dark brown, coarse bristly hair, dark nails) rise up slowly, rimmed by moonlight. It must read instantly as a human hand. Simple clean hand shapes, no knuckle lines. Warm candle glow from one side, cold moonlight from the other.
+
+Composition: her face and eyes in the upper middle, the feet and the fingers over the footboard in the lower middle, big and clear. Keep the top 30 percent darker and calm (a title will be added later). Nothing important in the bottom 350 px. Creepy, tense, appealing, strong at phone size.
+No text, no letters, no logo, no watermark anywhere in the image.
+The built-in image tool IS the gpt-image-2 tool; call it as it is, no model field.
+Save the result as mano-peluda-cover-B-clean.png in this folder.
