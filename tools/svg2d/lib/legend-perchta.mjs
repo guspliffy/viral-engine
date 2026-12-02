@@ -571,7 +571,7 @@ const bandAt = (g, x) => edgeAt(g.band, x);
 const handsOnBand = (mode) => (g) => {
   if (!g) return {};
   const x0 = g.Bc[0];
-  if (mode === "one") return { L: { s2: [x0 + 0.5 * g.span, bandAt(g, x0 + 0.5 * g.span) - 2.2], hand: "H3", ang: 180, onQuilt: true, pole: [0.3, -1, 0] }, R: { s2: [x0 + g.span * 0.8, g.Bc[1] + 10], hand: "H1", ang: 90, pole: [0.3, -1, 0] } };
+  if (mode === "one") return { L: { s2: [x0 + 0.5 * g.span, bandAt(g, x0 + 0.5 * g.span) - 2.2], hand: "H3", ang: 180, onQuilt: true, pole: [0.3, -1, 0] }, R: { s2: [x0 + g.span * 0.98, bandAt(g, x0 + g.span * 0.98) - 2.0], hand: "H3", ang: 168, onQuilt: true, pole: [0.3, -1, 0] } };   // FIX 30: the far hand is a small simple hand gripping the band beside the near one (no stump)
   return { L: { s2: [x0 - 7, bandAt(g, x0 - 7) - 2.2], hand: "H3", ang: 180, onQuilt: true, pole: [0.3, -1, 0] }, R: { s2: [x0 + 7, bandAt(g, x0 + 7) - 2.2], hand: "H3", ang: 180, onQuilt: true, pole: [0.3, -1, 0] } };
 };
 Object.assign(LP, {
@@ -892,9 +892,11 @@ function bedSepp(ctx, st, P) {
 function seppDome(ctx, D, o) {
   const { c, moon } = ctx, w = D.w / 2, h = D.h, R = (w * w + h * h) / (2 * h), yb = D.baseY, cx = D.cx, ink = `stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"`;
   const d = `M${f2(cx - w)},${f2(yb)} A${f2(R)},${f2(R)} 0 0 1 ${f2(cx + w)},${f2(yb)} Z`, id = uid("dm");
-  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${c.suit}" ${ink}/>`;
+  // FIX 15 (Sol r1): the belly bulge is part of the shirt, not a pasted piece: same fill, NO ink arc and NO pale rim crescent across the cloth (the ink stays only on the hem chord);
+  // the shade patch stays on the far side; the button placket is one seam line that follows the curve of the bulge
+  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${c.suit}"/><path d="M${f2(cx - w)},${f2(yb)} L${f2(cx + w)},${f2(yb)}" fill="none" ${ink}/>`;
   s += `<g clip-path="url(#${id})"><path d="M${f2(cx + w * 0.15)},${f2(yb - h - 1)} Q${f2(cx + w * 0.55)},${f2(yb - h * 0.5)} ${f2(cx + w * 0.3)},${f2(yb + 1)} L${f2(cx + w + 2)},${f2(yb + 1)} L${f2(cx + w + 2)},${f2(yb - h - 1)} Z" fill="${c.suitS}"/></g>`;   // shade side 33 %
-  s += `<path d="M${f2(cx - w)},${f2(yb)} A${f2(R)},${f2(R)} 0 0 1 ${f2(cx - w * 0.2)},${f2(yb - h * 0.98)}" fill="none" stroke="${RIM}" stroke-width="1.3" stroke-linecap="round"/>`;   // the lit rim on the window side
+  s += `<path d="M${f2(cx)},${f2(yb - h - 12)} Q${f2(cx + 1.8)},${f2(yb - h * 0.6)} ${f2(cx + 0.4)},${f2(yb)}" fill="none" stroke="${c.seam}" stroke-width="${IW + 0.1}" stroke-linecap="round"/>`;
   s += `<ellipse cx="${f2(cx + w * 0.6)}" cy="${f2(yb + 0.9)}" rx="${f2(w * 0.7)}" ry="1.1" fill="#0b0716" opacity="0.4"/>`;   // contact shadow on the far side
   const dent = o.dent ?? 0, bys = [yb - h - 6.4, yb - h - 3.4, yb - h - 0.4, null, yb - h + 3.8 + (D.gap - 0.8), yb - h + 7.8];
   [yb - D.h - 9.2, yb - D.h - 6.4, yb - D.h - 3.6, yb - D.h + 2.6 + D.gap, yb - D.h + 5.8 + D.gap].forEach((by, i) => { s += `<ellipse cx="${f2(cx)}" cy="${f2(by)}" rx="1.6" ry="1.1" fill="${c.button}" stroke="${INK}" stroke-width="${IW}"/>`; });
@@ -924,12 +926,47 @@ Object.assign(SP, {
   "supper-slump": (st, t) => { const sl = st.slump ?? 0.7; return { view: 30, hip: [0, 43, -3], seat: true, lean: 24 * sl, hands: "mitten", expr: "S-pout", breathe: 0.4,
     legs: seatLegs(26, 3 * Math.sin(t * 0.8 * 6.283), 3 * Math.sin(t * 0.8 * 6.283 + 3.1)),
     arms: { L: { wr: [6, 68, 30], hand: "H1", ang: 90, pole: [0.6, -0.8, -0.3] }, R: { wr: [-6, 68, 30], hand: "H1", ang: 90, pole: [-0.6, -0.8, -0.3] } }, head: { nod: 14 * sl } }; },
-  "fish-poke": (st, t) => ({ view: 32, hip: [0, 43, -3], seat: true, lean: 10, hands: "mitten", expr: "S-pout", face: { openL: 0.5 },
-    legs: seatLegs(26, 0, 0),
-    arms: { L: { wr: [7.5, 93, 14], hand: "H2", ang: 0, thumb: -1, pole: [0.3, -1, 1.4] }, R: { wr: [-8, 68, 30 + 3 * Math.sin(t * 8)], hand: "H2", ang: 40, pole: [-0.5, -0.8, -0.3] } }, head: { tilt: 8 } }),
+  // FIX 27 (Sol r1): st.pk 0..1 mixes "supper-slump" (0, with st.slump) into the poke (1, default): the elbow, hand, lean, view and head move in eased in-betweens, never a pose swap
+  "fish-poke": (st, t) => { const pk = st.pk ?? 1, sl = st.slump ?? 0.7, m = (a, b) => lerp(a, b, pk), sw = 3 * Math.sin(t * 0.8 * 6.283) * (1 - pk), sw2 = 3 * Math.sin(t * 0.8 * 6.283 + 3.1) * (1 - pk);
+    return { view: m(30, 32), hip: [0, 43, -3], seat: true, lean: m(24 * sl, 10), hands: "mitten", expr: "S-pout", breathe: m(0.4, 0.35), face: { openL: 0.5 * pk },
+    legs: seatLegs(26, sw, sw2),
+    arms: { L: { wr: [m(6, 7.5), m(68, 93), m(30, 14)], hand: pk > 0.5 ? "H2" : "H1", ang: m(90, 0), thumb: pk > 0.5 ? -1 : -1, pole: [m(0.6, 0.3), m(-0.8, -1), m(-0.3, 1.4)] }, R: { wr: [m(-6, -8), 68, m(30, 30 + 3 * Math.sin(t * 8))], hand: pk > 0.5 ? "H2" : "H1", ang: m(90, 40), pole: [m(-0.6, -0.5), -0.8, -0.3] } }, head: { tilt: m(0, 8), nod: m(14 * sl, 0) } }; },
   "stool-tiptoe": (st, t) => ({ view: 155, hip: [0, 96, 0], lean: 2, hands: "mitten", expr: "S-asleep", face: { shut: 0, open: 1.1, look: 0, lookY: 0.9, mouth: { type: "wide", w: 1.3, h: 2.2 } }, tiptoe: 1, head: { nod: -35 },
     legs: { L: { ank: [5.6, 46 + 6, 0], toe: [5.6, 41, 7], pole: [0, 0.1, 1] }, R: { ank: [-5.6, 46 + 6, 0], toe: [-5.6, 41, 7], pole: [0, 0.1, 1] } },
     arms: { R: { wr: [-6, 172, 3], hand: "H6", ang: 0, thumb: 1, pole: [-0.8, 0, -0.5] }, L: { wr: [12, 90, 4], hand: "H1" } } }),
+  // FIX 2 (Sol round 1, 2 Dec 2026): shot 11 whole move in the FLOOR frame (stool seat h 40), st.cT = clip seconds (39.86-42.55).
+  //   39.86 left foot on the seat, right foot on its toes on the floor; 39.9-40.2 the back foot lifts, 40.2-40.3 it lands on the seat, 40.28-40.55 the weight rises to tiptoe;
+  //   40.45-40.8 the right arm reaches, the open hand closes (H2) on the link at 40.72; 40.8 bite (head snaps forward 0.1 s, hand pulls 3 cm); 40.9-41.8 chew (head nod, small);
+  //   41.9-42.3 one eased turn view 155 -> 25 (heels down, arm to the cheek, face values lerped), ends exactly on the "caught" pose (+40 cm: it stands on the seat).
+  "stool-climb": (st, t) => {
+    const T = st.cT ?? t, ez = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, rp = (a, b) => ez((T - a) / (b - a)), mx = (a, b, u) => a + (b - a) * u;
+    const mv = (A, B, u) => A.map((v, i) => mx(v, B[i], u));
+    const lift = rp(39.9, 40.2), land = rp(40.2, 40.3), rise = rp(40.28, 40.55), tip = rp(40.42, 40.55), reach = rp(40.45, 40.8), turn = rp(41.9, 42.3);
+    const bt = T < 40.8 ? 0 : T < 40.9 ? ez((T - 40.8) / 0.1) : 1 - ez((T - 40.9) / 0.2), chew = T > 40.95 && T < 41.85 ? Math.sin((T - 40.95) * 5 * 6.283) : 0;
+    // hip + lean
+    const hipY = mx(mx(52, 62, lift), 96, rise), hipH = mx(hipY, 90, turn), lean = mx(mx(10, 2, rise), 0, turn);
+    // feet: right (back) foot toes on the floor -> apex over the seat -> flat on the seat; both rise to tiptoe, then heels down on the turn. toe = ank + rel (foot shape)
+    const flatRel = [0, -2.6, 11], tipRel = [0, -11, 7];
+    const Rap = mv(mv([-9, 6, -6], [-7, 56, 4], lift), [-5.6, 44, 0], land);
+    const Rank = [mx(Rap[0], -5.8, turn), mx(Rap[1] + 8 * tip, 44, turn), Rap[2]], Lank = [mx(5.6, 5.8, turn), mx(44 + 8 * tip, 44, turn), 0];
+    const relOf = (r0) => mv(mv(mv(r0, tipRel, tip), flatRel, turn), flatRel, 0);
+    const Rrel = relOf(mv([0, -4.6, 8], flatRel, lift)), Lrel = relOf(flatRel);
+    // arms (abs rig cm)
+    const hang = [-10, hipY + 6, 12], haveR = mv(hang, [-6, 172, 3], reach), pull = 3 * bt;
+    const Rw = turn > 0 ? mv([-6, 172, 3], [-3, 123, 17], turn) : [haveR[0], haveR[1] - pull, haveR[2]];
+    const Rhand = turn > 0.02 ? "H7" : T < 40.45 ? "H1" : T < 40.72 ? "H8" : "H2";
+    const Rpole = mv(mv([-0.25, -0.35, -1], [-0.8, 0, -0.5], reach), [-0.7, -0.6, -0.4], turn);
+    const Lw = mv([14, hipY - 4, 8], [12, 90, 4], rise), Lw2 = mv(Lw, [12, 92, 4], turn);
+    const view = mx(155, 25, turn), uu = turn;
+    const face = { shut: 0, open: mx(1.1, 1.3, uu), look: mx(0, 0.8, uu), lookY: mx(0.9, 0, uu), lift: mx(0.5, 0.3, uu), inUp: mx(0, 0.5, uu), puff: mx(0, 0.5, uu) };
+    if (T < 41.9) face.mouth = T < 40.62 ? { type: "wide", w: 1.3, h: 2.2 } : { type: "rest", w: 1.1 };
+    else if (uu < 0.5) face.mouth = { type: "rest", w: 1.1 };
+    else face.mouth = { type: "bliss", w: 1.0, off: 0.8, chew: T < 42.3 ? 0.4 * Math.sin((T - 41.9) * 14) : 0 };
+    return { view, hip: [0, hipH, 0], lean, hands: "mitten", expr: T < 42.1 ? (uu > 0.5 ? "S-caught" : "S-asleep") : T < 42.3 ? "S-caught" : "S-caught2", face, cheekFull: 1,
+      tiptoe: tip * (1 - turn) > 0.5 ? 1 : 0, head: { nod: mx(-35 - 14 * bt + 3 * chew, 0, turn) },
+      legs: { L: { ank: Lank, toe: [Lank[0] + Lrel[0], Lank[1] + Lrel[1], Lank[2] + Lrel[2]], pole: [0, 0.1, 1] }, R: { ank: Rank, toe: [Rank[0] + Rrel[0], Rank[1] + Rrel[1], Rank[2] + Rrel[2]], pole: [0, 0.1, 1] } },
+      arms: { R: { wr: Rw, hand: Rhand, ang: mx(0, 8, turn), thumb: 1, over: turn > 0.5, pole: Rpole }, L: { wr: Lw2, hand: "H1" } } };
+  },
   caught: (st, t) => ({ view: 25, hip: [0, 50, 0], hands: "mitten", expr: "S-caught", face: { mouth: { type: "bliss", w: 1.0, off: 0.8 } }, cheekFull: 1,
     arms: { R: { wr: [-3, 83, 17], hand: "H7", ang: 8, thumb: 1, over: true, pole: [-0.7, -0.6, -0.4] }, L: { wr: [12, 52, 4], hand: "H1" } } }),
   morning: (st, t) => ({ view: 30, hip: [0, 43, -3], seat: true, hands: "mitten", expr: "S-empty", breathe: 0.2, head: { turn: st.headTurn ?? 20 },
@@ -1095,14 +1132,24 @@ Object.assign(MP, {
     armsFn: (g, a) => ({ L: { s2: [hx(a) + 4 + 17, -100], hand: "H2", ang: 0, thumb: -1, holds: true, pole: [0.9, -0.2, -0.6] }, R: { s2: [hx(a) + 7 + 3 * l - 12.6, -116 + 2 * Math.sin(l * 3)], hand: "H2", ang: -35, thumb: 1, holds: true, pole: [-0.5, -0.8, -0.2] } }),
     props: (ctx) => [{ type: "pot", at: [potX(ctx) + 4, -75], st: { steam: 1, t: ctx.t } }, { type: "ladle", at: [potX(ctx) + 7 + 3 * l, -98 + 2 * Math.sin(l * 3)], st: { rot: -35 } }],
     legs: { L: { ank: [8 * w + 4, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], toe: [-6, 1.4, 14], pole: [0, 0.4, 1] } } }; },
+  // FIX 27 (Sol r1): "ladle-scoop" = ladling (st.m 0: the ladle in the pot, st.ladle stirs) eased into ladle-point (st.m 1, point .55, drop .55); the pot is her prop here, no pose swap
+  "ladle-scoop": (st, t) => { const m = st.m ?? 0, l = st.ladle ?? 0.3, hx = (a) => a.hipC[0] + 28, mm = (a, b) => lerp(a, b, m);
+    return { view: 40, hip: [4, 82, 0], roll: -3 * (1 - m), lean: mm(2, 10), hands: "mitten", expr: m > 0.5 ? "M-strict" : "M-tired", face: { lookY: mm(-0.8, 0) }, head: { nod: mm(0, 8) }, strand: mm(20, 10),
+    armsFn: (g, a) => ({ L: { s2: [mm(hx(a) + 21, a.hipC[0] + 15.7), mm(-100, -98)], hand: "H2", ang: mm(0, 90), thumb: -1, holds: true, pole: [0.9, mm(-0.2, -0.2), mm(-0.6, -0.6)] }, R: { s2: [mm(hx(a) + 7 + 3 * l - 12.6, a.hipC[0] + 12.1), mm(-116 + 2 * Math.sin(l * 3), -93)], hand: "H2", ang: mm(-35, 21), thumb: 1, holds: true, pole: [mm(-0.5, -0.7), -0.8, -0.2] } }),
+    props: (ctx) => { const a = ctx.arms.R, u = unit2(a.pts[2], a.pts[3]), th = Math.atan2(-u[0], u[1]) / D;
+      return [{ type: "pot", at: [potX(ctx) + 4, -75], st: { steam: 1, t: ctx.t } }, { type: "ladle", at: [mm(potX(ctx) + 7 + 3 * l, a.pts[3][0] + u[0] * 30), mm(-98 + 2 * Math.sin(l * 3), a.pts[3][1] + u[1] * 30)], rot: undefined, st: { rot: mm(-35, th) } }]; },
+    legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], toe: [-6, 1.4, 14], pole: [0, 0.4, 1] } } }; },
   // 6c: the arm three-quarters out toward Sepp (elbow about 150 deg), the ladle's bowl at its far end, pointing; the left hand on the apron
   "ladle-point": (st, t) => { const pt = st.point ?? 1, dp = st.pointDrop ?? 0; return { view: 40, lean: 10, hip: [0, 82, 0], hands: "mitten", expr: "M-strict", head: { nod: 8 }, strand: 10,
     arms: { R: { wr: [-9.5, lerp(100, 116, pt) - dp * 24, 6 + 44 * pt], hand: "H2", ang: lerp(10, 80, pt) - dp * 50, thumb: 1, holds: true, pole: [-0.7, -0.7, -0.2] }, L: { wr: [18, 98, 3], hand: "H2", ang: 90, thumb: -1, pole: [0.9, -0.2, -0.6] } },
     props: (ctx) => { const a = ctx.arms.R, u = unit2(a.pts[2], a.pts[3]), th = Math.atan2(-u[0], u[1]) / D; return [{ type: "ladle", at: [a.pts[3][0] + u[0] * 30, a.pts[3][1] + u[1] * 30], st: { rot: th } }]; },
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 7], pole: [0, 0.1, 1] } } }; },
   // 8: hands H5 UNDER the bowl, thumbs on the rim, the bowl set down on the outer sill
-  "set-bowl": (st, t) => { const sb = st.setBowl ?? 0, bx = (a) => a.hipC[0] + 30 + 14 * sb, by = 92 + (1 - sb) * 5; return { view: 38, lean: 4 + 18 * sb, hip: [0, 82, 0], hands: "mitten", expr: sb > 0.7 ? "M-shiver" : "M-careful", head: {}, shrug: st.shiver ?? 0 ? 3 : 0,
-    armsFn: (g, a) => ({ L: { s2: [bx(a) + 9.9, -(by - 1.96)], hand: "H5", thumb: -1, ang: -128, shove: -2.2, holds: true, pole: [0.8, -0.5, -0.2] }, R: { s2: [bx(a) - 9.9, -(by - 1.96)], hand: "H5", thumb: 1, ang: 128, shove: -2.2, holds: true, pole: [-0.8, -0.5, -0.2] } }),
+  // FIX 9 (Sol r1): st.rel 0..1 = the hands open and lift off the rim (0.2 s), st.up 0..1 = she straightens and the arms come down (0.4 s); the bowl (prop) never moves after sb = 1
+  "set-bowl": (st, t) => { const sb = st.setBowl ?? 0, rel = st.rel ?? 0, up = st.up ?? 0, bx = (a) => a.hipC[0] + 30 + 14 * sb, by = 92 + (1 - sb) * 5, hy = (a, x0, y0, x1, y1) => [lerp(x0, x1, up), lerp(y0, y1, up)];
+    const hand = up > 0.5 ? "H1" : rel > 0.02 ? "H8" : "H5";
+    return { view: 38, lean: 4 + 18 * sb * (1 - 0.85 * up), hip: [0, 82, 0], hands: "mitten", expr: sb > 0.7 ? "M-shiver" : "M-careful", head: {}, shrug: st.shiver ?? 0 ? 3 : 0,
+    armsFn: (g, a) => ({ L: { s2: hy(a, bx(a) + 9.9 + 3 * rel, -(by - 1.96) - 4 * rel, a.hipC[0] + 9, -76), hand, thumb: -1, ang: lerp(-128, -10, rel * 0.5 + up * 0.5), shove: -2.2 * (1 - up), holds: true, pole: [0.8, -0.5, -0.2] }, R: { s2: hy(a, bx(a) - 9.9 - 3 * rel, -(by - 1.96) - 4 * rel, a.hipC[0] - 7, -76), hand, thumb: 1, ang: lerp(128, 10, rel * 0.5 + up * 0.5), shove: -2.2 * (1 - up), holds: true, pole: [-0.8, -0.5, -0.2] } }),
     props: (ctx) => [{ type: "bowl", at: [ctx.hipC[0] + 30 + 14 * sb, -by], st: { state: "full" } }],
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], pole: [0, 0.1, 1] } } }; },
 });

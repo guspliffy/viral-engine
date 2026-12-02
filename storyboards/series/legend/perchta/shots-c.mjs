@@ -89,9 +89,15 @@ function seppFig(t, o = {}) {
   return { r, svg: `<g transform="translate(${cx},1053) skewX(${sk}) translate(${-cx},-1053)">${body}</g>` };
 }
 const seppQuilt = (r) => quilt(r, [OB.sepp, OB.seppC], 1500, { k: K6 });
+// shot 17 only (FIX 10): the two hand groups of r.over, the braid left out (when her head rises it would lie across her mouth)
+const handsNoBraid = (r) => { const hs = r.over.match(/<g transform="translate\([-\d.]+,[-\d.]+\) rotate\(180\) scale\([^)]*\)">.*?<\/g>/g) || []; return r.over.slice(0, r.over.indexOf(">") + 1) + hs.join("") + "</g>"; };
 function leniFig(t, o = {}) {
   const r = P.leni({ x: o.x ?? 200, y: o.y ?? 1850, k: KL, pose: o.pose ?? "eyes-to-sepp", light: "moon", view: o.view ?? "side", ...o.st }, t);
-  return { r, svg: r.pillow + r.svg + `<g transform="translate(0,26)">${quilt(r, [OB.leni, OB.leniC], 2200, { k: KL, maxX: 340 })}</g>` + handsOnly(r) };
+  // FIX 13: the rig clips her face at the quilt edge and the stand-in quilt sits 26 px lower (to keep her hair clear), which left a strip of wall across the lower face:
+  // a complete lower face (jaw/chin ellipse in her skin colour) goes under the rig, then the quilt band and the braid/hands are drawn IN FRONT of it
+  const hx = r.anchors.head[0], ey = Math.max(...r.quiltEdge.filter((p) => Math.abs(p[0] - hx) < 30).map((p) => p[1]));
+  const chin = `<ellipse cx="${f1(hx + 12)}" cy="${f1(ey - 12)}" rx="50" ry="58" fill="#cdbfe0"/>`;
+  return { r, svg: r.pillow + chin + r.svg + `<g transform="translate(0,26)">${quilt(r, [OB.leni, OB.leniC], 2200, { k: KL, maxX: 340 })}</g>` + (o.noBraid ? handsNoBraid(r) : handsOnly(r)) };
 }
 
 
@@ -115,7 +121,7 @@ function scene(t, c = {}) {
     const pe = PH.perchta({ x: px, y: py, k, ...pst }, t);
     s += `<clipPath id="pcl"><rect x="-300" y="-300" width="2000" height="${py + 294}"/></clipPath><g clip-path="url(#pcl)">${pe.svg}</g>` + (c.foot ? FOOT(470, 1500, 5.1) : "");
   }
-  if (c.leni !== false) { const le = leniFig(t, { pose: c.leniPose ?? "eyes-to-sepp", st: c.leniSt }); s += le.svg; }
+  if (c.leni !== false) { const le = leniFig(t, { pose: c.leniPose ?? "eyes-to-sepp", st: c.leniSt, noBraid: c.noBraid }); s += le.svg; }
   return s;
 }
 const coverQuilt = (ey) => { const id = `cq${QID++}`, kk = 9 * K6; return `<pattern id="${id}" width="${kk * 2}" height="${kk * 2}" patternUnits="userSpaceOnUse"><rect width="${kk * 2}" height="${kk * 2}" fill="${OB.seppC}"/><rect width="${kk}" height="${kk}" fill="${OB.sepp}"/><rect x="${kk}" y="${kk}" width="${kk}" height="${kk}" fill="${OB.sepp}"/></pattern><path d="M770,${ey} Q925,${ey - 22} 1085,${ey} L1090,1500 L765,1500 Z" fill="url(#${id})" ${ink(3.4)}/><path d="M770,${ey} Q925,${ey - 22} 1085,${ey}" fill="none" stroke="${OB.seppC}" stroke-width="22" stroke-linecap="round" opacity="0.6"/>`; };
@@ -130,13 +136,14 @@ export function shot12(x) {
   let s = r.svg;
   const g = clamp((t - 45.02) / 1.6, 0, 1.5), A = 60, b = lerp(20, 45, clamp((t - 45.02) / 2.2));
   const sc = 715 / (715 - b), yawD = 72, kk = 3.6 * sc * z, bx = 580 + (( -72 + 3.6 * 181) - 580) * sc;
-  const adv = A * g * Math.sin(yawD * Math.PI / 180) * 3.6 * sc;   // set px
+  const adv = A * g * Math.sin(yawD * Math.PI / 180) * 3.6 * sc - 115;   // set px (FIX 5: her start is 115 px left of the old one, so hood and fist are inside the doorway behind the slab)
   const p = fr({ x: bx + adv, y: 1068 + (1500 - 1068) * sc });
-  const hallOpen = t > 44.6;
-  if (hallOpen) {
-    const pe = PH.perchta({ x: p.x, y: p.y, k: kk, pose: "comes-in", yaw: yawD, gait: t < 45.02 ? 0 : g, stride: A, bend: 0.45, knife: "low", light: t < 45.2 ? "door" : "moon", hoodShade: 0.6 }, t);
-    s += pe.svg;
-  }
+  // FIX 5: she is already standing in the doorway BEHIND the door slab from the first frame; the swinging slab (free edge x2 = hinge + 295 cos a, the door lib's own maths) is what hides her,
+  // so the open door reveals her from the right edge leftward; then the shoe steps over the threshold (45.02-45.5) and the goose foot plants (46.3) and the body only moves with the gait
+  const dA = seg(t, 43.3, 44.9) * 1.15, x2f = 540 + (432 + 295 * Math.cos(dA) - cx) * z, clipX = lerp(x2f, -400, seg(t, 45.5, 46.3));
+  const wgt = t < 45.02 ? 0 : t < 46.0 ? lerp(0, 1.5, seg(t, 45.02, 45.5)) : lerp(1.5, -1.5, seg(t, 46.0, 46.5));   // weight on the shoe as it plants, rolling onto the goose foot as it slaps (46.3)
+  const pe = PH.perchta({ x: p.x, y: p.y, k: kk, pose: "comes-in", yaw: yawD, gait: t < 45.02 ? 0 : g, stride: A, bend: 0.45, knife: "low", light: t < 45.2 ? "door" : "moon", hoodShade: 0.6, weight: wgt }, t);
+  s += `<clipPath id="pe12c"><rect x="${f1(clipX)}" y="0" width="${W + 800}" height="${H}"/></clipPath><g clip-path="url(#pe12c)">${pe.svg}</g>`;
   // Leni and Sepp on their beds (set slots)
   const ls = r.screen.leniPillow, ss = r.screen.seppPillow;
   const hold = t > 45.5 && t < 47.3;
@@ -149,25 +156,33 @@ export function shot12(x) {
 // 13: x2 on Leni: only hood, face and bent shoulders come in; arms hang out of frame. Three sniffs, straightens, turns away to screen-right
 export function shot13(x) {
   const t = x.t, u = t - 47.26, z = 2 + 0.1 * (u / 4.2), turn = ramp(t, 50.0, 51.0), up = ramp(t, 49.6, 50.0), mv = seg(t, 50.0, 51.4);
-  const sn = [47.8, 48.3, 48.8].map((a) => pulse(t, a, a + 0.25)).reduce((m, v) => Math.max(m, v), 0);
+  // FIX 22: two sniffs of 0.5 s (47.70-48.20, 48.50-49.00), each an eased forward dip of head and shoulders (bend, crouch, head bow: the feet stay put) and a recoil
+  const sn = [47.7, 48.5].map((a) => E(pulse(t, a, a + 0.5))).reduce((m, v) => Math.max(m, v), 0);
   const yaw = lerp(-90, 90, E(turn));
-  const hood = [lerp(335, 760, mv), lerp(1210, 960, up) + (t < 49.6 ? -4 * sn : 0)];
-  const c = { hood, perchta: { ...HOLD, yaw, view: undefined, bend: lerp(0.95, 0.5, up), crouch: lerp(0.7, 0.2, up), headNod: lerp(22, 5, up), face: "P-sniff", eyesShut: t < 49.6 ? "crescent" : null, sniff: sn, nostril: sn, knife: "behind", hoodShade: 0.5, gait: t > 50.0 ? ((t - 50) / 1.6) : null, stride: 50 },
-    handLabs: [hood[0] + 40, 2100], handRabs: [hood[0] - 40, 2100], foot: false, leniPose: "eyes-to-sepp", leniSt: { tremble: t > 47.8 && t < 49.8 ? 0.4 : 0, eyeOpen: t > 47.8 && t < 49.8 ? 0.0 : 0.25 } };
+  const hood = [lerp(335, 760, mv), lerp(1210, 960, up)];
+  const pst = { ...HOLD, yaw, view: undefined, bend: lerp(0.9, 0.5, up) + (t < 49.6 ? 0.05 * sn : 0), crouch: lerp(0.7, 0.2, up) + (t < 49.6 ? 0.07 * sn : 0), headNod: lerp(22, 5, up) + (t < 49.6 ? 7 * sn : 0), face: "P-sniff", eyesShut: t < 49.6 ? "crescent" : null, sniff: sn, nostril: sn, knife: "behind", hoodShade: 0.5, gait: t > 50.0 ? ((t - 50) / 1.6) : null, stride: 50 };
+  // her feet stay where the 47.26 pose puts them until she straightens (the hood is pinned only after 49.0, eased in), so the dips move head and shoulders, never the floor point
+  const base = { ...pst, bend: 0.9, crouch: 0.7, headNod: 22, yaw: -90, gait: null }, m0 = PH.measure({ x: 0, y: 0, k: K6, ...base }, 47.26), m1 = PH.measure({ x: 0, y: 0, k: K6, ...pst }, t);
+  const fx = 335 - m0.head.x * K6, fy = 1210 - m0.head.y * K6, hx = hood[0] - m1.head.x * K6, hy = hood[1] - m1.head.y * K6, pin = seg(t, 49.0, 49.6);
+  const px = lerp(fx, hx, pin), py = lerp(fy, hy, pin), hd = [px + m1.head.x * K6, py + m1.head.y * K6];
+  const c = { px, py, perchta: pst, handLabs: [hd[0] + 40, 2100], handRabs: [hd[0] - 40, 2100], foot: false, leniPose: "eyes-to-sepp", leniSt: { tremble: t > 47.8 && t < 49.8 ? 0.4 : 0, eyeOpen: t > 47.8 && t < 49.8 ? 0.0 : 0.25 } };
   const sc = scene(t, c);
   return out(dark(view(sc, z, 190, 1410, 300, 1250)), [{ x: 300, y: 1250, r: 250 }, { x: 690, y: 800, r: 200 }]);
 }
 // 14: Sepp's head 220 at (900,820), Perchta hood 300 at (330,650); her left hand H6 pulls the quilt down 52.2-53.4
 export function shot14(x) {
   const t = x.t, z = lerp(1.5, 1.58, ramp(t, 51.46, 54.56)), pull = seg(t, 52.2, 53.4), ey = lerp(985, 1255, pull);
-  const c = { hood: [575, 737], perchta: { ...HOLD, bend: 0.8, crouch: 0.5, knife: "behind", face: "P-search", eyeOpen: 0.65 }, handLabs: [800, ey - 6], cover: ey, seppPose: "stiff", leni: false };
+  // FIX 14: her shoulder follows the quilt edge down toward the bed (hood eased 575,737 -> 665,812, bend and crouch up) so the 35 + 34 cm arm never reaches straight: the elbow stays bent the whole pull
+  const lean = pull, c = { hood: [lerp(575, 665, lean), lerp(737, 812, lean)], perchta: { ...HOLD, bend: lerp(0.8, 0.95, lean), crouch: lerp(0.5, 0.7, lean), knife: "behind", face: "P-search", eyeOpen: 0.65 }, handLabs: [800, ey - 6], cover: ey, seppPose: "stiff", leni: false };
   const sc = scene(t, c);
   return out(dark(view(sc, z, 955, 850, 900, 820)), [{ x: 900, y: 820, r: 120 }, { x: 330, y: 650, r: 150 }]);
 }
 // 15: x2.6 close: whole hood and face left, belly dome bottom-right, head top-right
 export function shot15(x) {
-  const t = x.t, z = lerp(2.6, 2.68, ramp(t, 54.56, 56.26)), sniff = pulse(t, 54.6, 54.8), grin = seg(t, 55.3, 55.7);
-  const c = { perchta: { ...HOLD, bend: 1, face: "P-sniff", sniff, eyeOpen: t < 54.8 ? 0.12 : lerp(0.5, 1, grin), smile: grin, mouth: grin > 0.3 ? "smile" : "o", knife: "low" }, leni: false, seppSt: { expr: "S-asleep" } };   // FIX 7: Sepp asleep, eyes shut (the shot-6 closed-eye curve)
+  // FIX 21: 54.56-54.96 her head dips from Sepp's cheek to a hand above his belly (hips lower, head bows; feet stay), 54.96-55.32 two small sniff pulses, eyes lift on "Sausage." (L13 word time 54.76)
+  const t = x.t, z = lerp(2.6, 2.68, ramp(t, 54.56, 56.26)), dip = seg(t, 54.56, 54.96), sn = Math.max(pulse(t, 54.96, 55.14), pulse(t, 55.14, 55.32)), grin = seg(t, 55.3, 55.7);
+  const lift = seg(t, x.WD("L13", "sausage"), x.WD("L13", "sausage") + 0.3), sniff = dip > 0 && t < 55.34 ? Math.max(sn, 0.5 * pulse(t, 54.56, 54.96)) : 0;
+  const c = { perchta: { ...HOLD, bend: 1, crouch: lerp(0.78, 1, dip) - 0.03 * E(sn), headNod: lerp(18, 30, dip) + 2 * E(sn), face: "P-sniff", sniff, nostril: sniff, eyeOpen: lerp(0.12, 0.6, lift) + 0.4 * grin, lookY: -0.5 * lift, smile: grin, mouth: grin > 0.3 ? "smile" : "o", knife: "low" }, leni: false, seppSt: { expr: "S-asleep" } };   // FIX 7: Sepp asleep, eyes shut (the shot-6 closed-eye curve)
   const sc = scene(t, c);
   const straw = t > 55.6 ? `<g transform="translate(${lerp(700, 680, ramp(t, 55.6, 56.2))},${lerp(600, 1100, seg(t, 55.6, 56.2))}) rotate(${lerp(-20, 30, ramp(t, 55.6, 56.2))})"><path d="M0,0 L90,8 M6,6 L86,-6" stroke="#f4d35e" stroke-width="7" stroke-linecap="round"/></g>` : "";
   return out(dark(view(sc, z, 842, 992, 480, 1080) + straw), [{ x: 480, y: 800, r: 330 }, { x: 790, y: 700, r: 200 }]);
@@ -194,8 +209,10 @@ export function shot16(x) {
 export function shot17(x) {
   const t = x.t;
   if (t < 63.16) {
-    const idea = t >= 62.8, z = 2.15;
-    const sc = scene(t, { leniPose: idea ? "the-idea" : "eyes-to-sepp", leniSt: { look: t < 62.4 ? 0.4 : 1 }, perchta: { ...HOLD, bend: 1 } });
+    // FIX 10: 62.1-62.6 her eyes travel to the window (head still); 62.6-63.16 (the cut) her head rises from behind the quilt (the rig's quilt-up value 1 -> 0 lowers the band and
+    // the two hands ride it down) and turns into the side profile: one continuous pose, no switch to the-idea
+    const z = 2.15, look = lerp(0.4, 1, seg(t, 62.1, 62.6)), rise = seg(t, 62.6, 63.16);
+    const sc = scene(t, { leniPose: "eyes-to-sepp", leniSt: { look, lookY: 0.1 * rise, quiltUp: 1 - rise, headTurn: 15 * rise }, perchta: { ...HOLD, bend: 1 }, noBraid: true });
     return out(dark(view(sc, z, 190, 1410, 540, 1000)), [{ x: 540, y: 1000, r: 280 }]);
   }
   const z = lerp(2.14, 2.3, ramp(t, 63.16, 64.46)), g = pulse(t, 63.9, 64.2);

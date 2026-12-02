@@ -4,6 +4,7 @@
 import { L, S, P, PH, lerp, clamp, n, hash, INK, E, ramp, seg, pulse, breath, blinkAt, cam, camFace, pushK, fin, out, W, H } from "./pe-kit.mjs";
 
 const f1 = (v) => Math.round(v * 10) / 10;
+const r2 = (v) => Math.round(v * 100) / 100;
 // set point -> screen through a set camera {x,y,z}; k is px per cm in the set
 const sp = (c, x, y, k = 0) => S.camPt(c, { x, y, k });
 // a window of a given length: 0 before a, 1 after b (linear) / eased
@@ -14,10 +15,28 @@ const clipOut = (id, poly) => `<clipPath id="${id}"><path fill-rule="evenodd" cl
 // the bedroom for shots 18-19 (window open from 65.7: the cold wash fades in with st.window)
 function room(c, t, st = {}) { return S.bedroom(c, t, { light: "moonBedWindowOpen", ...st }); }
 
+// ---- raw Leni poses (FIX 1/3, Sol round 1). The family rig (legend-perchta.mjs, builder A's file) only has fixed presets; its pose lookup is spec.poses[st.pose],
+//   and pose "constructor" returns Object(st) = st itself, so a whole pose object (view, hip, legs, arms, head, face, props ...) can be passed in st and animated key by key.
+//   ASKED of the rig owner: a real hook (st.pv merged over the preset) so this workaround can go. With the preset's own numbers the output is identical (checked).
+const RAW = "constructor";
+const mixO = (a, b, u) => {
+  if (typeof a === "number" && typeof b === "number") return a + (b - a) * u;
+  if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => mixO(v, b[i], u));
+  if (a && b && typeof a === "object" && typeof b === "object") { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = k in a && k in b ? mixO(a[k], b[k], u) : k in b ? b[k] : a[k]; return o; }
+  return u < 0.5 ? a : b;
+};
+// key poses [[t, obj], ...]: eased between neighbours, held before the first and after the last
+const track = (t, ks) => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return mixO(ks[i - 1][1], ks[i][1], seg(t, ks[i - 1][0], ks[i][0])); return ks[ks.length - 1][1]; };
+// a foot that stays where it is, then moves to its next plant: events [{t0,t1,to,lift}] from x0 (set px along screen x); returns { X, h } (px, cm)
+function footAt(x0, evs, t) { let X = x0, h = 0; for (const e of evs) { if (t >= e.t1) { X = e.to; continue; } if (t > e.t0) { const u = seg(t, e.t0, e.t1); X = lerpA(X, e.to, u); h = (e.lift ?? 9) * Math.sin(Math.PI * clamp((t - e.t0) / (e.t1 - e.t0))); } break; } return { X, h }; }
+const DEG = Math.PI / 180;
+
 // ================================================================================================================ SHOT 18
-// 18a 64.46-65.36 out of bed | 18b 65.36-66.56 at the window | 18c 66.56-67.16 bowl hugged | 18d 67.16-70.36 bowl up, facing Perchta
+// 18a 64.46-65.36 out of bed | 18b 65.36-66.56 at the window | 18c 66.56-67.16 bowl hugged, lifted | 18d 67.16-70.36 bowl up, facing Perchta
+// One continuous move across the cuts (Sol FIX 1 + 3): 64.5-65.0 quilt shoved off, legs swing out, feet plant | 65.0-65.6 stand, two alternating steps (the second lands in 18b) |
+// 65.6-65.9 hands open the sash (it swings in) | 65.9-66.3 hands reach through and lift the bowl off the sill | 66.3-66.6 turn | 66.6-67.1 bowl up between Perchta and Sepp.
 export function shot18(x) {
-  const t = x.t, u = x.u;
+  const t = x.t;
   if (t < 65.36) return s18a(x);
   if (t < 66.56) return s18b(x);
   if (t < 67.16) return s18c(x);
@@ -27,34 +46,112 @@ export function shot18(x) {
 function s18a(x) {
   const t = x.t, u = x.u;
   const c = { x: 540, y: 1690, z: 1.6 + 0.04 * ramp(u, 0, 0.9) };
-  const b = room(c, t, { light: "moonBed", window: 0 });
-  const sit = t < 64.9;
-  const bx = 505, by = 2175, bk = 5.55;
-  // the first step carries her out and a little to the right
-  const stepU = sit ? 0 : seg(t, 64.9, 65.36);
-  const p = sp(c, bx + 40 * stepU, by + (sit ? 0 : 24), bk);
-  const lh = P.leni({ x: p.x, y: p.y, k: p.k, pose: "out-of-bed", part: sit ? "sit" : "step", light: "moon", blink: blinkAt(u, [0.55]), breatheT: 1.4 }, t);
-  const face = { x: lh.anchors.head[0], y: lh.anchors.head[1], r: 120 };
-  return out(fin(b.svg + lh.svg, 0.34), [face]);
+  const b = room(c, t, { light: "moonBed", window: 0, qpush: seg(t, 64.5, 64.95) });
+  const K = 5.55, FY = 2175, X0 = 505, sn = Math.sin(40 * DEG), cs = Math.cos(40 * DEG);
+  const zP = 31, xL = 6.4, xR = -6.4;
+  const xLp = X0 + (xL * cs + zP * sn) * K, xRp = X0 + (xR * cs + (zP + 3) * sn) * K;   // where the feet land on the floor (65.0)
+  const fl = footAt(xLp, [{ t0: 65.2, t1: 65.36, to: xLp + 150, lift: 9 }], t), fr = footAt(xRp, [], t);
+  const arms = track(t, [
+    [64.46, { R: { wr: [-12, 54, 10], hand: "H4", ang: 90, thumb: 1, pole: [-0.5, -0.8, 0.2] }, L: { wr: [8, 58, 26], hand: "H1", ang: 90, pole: [0.5, -0.8, -0.2] } }],
+    [64.9, { R: { wr: [-12, 54, 12], hand: "H4", ang: 90, thumb: 1, pole: [-0.5, -0.8, 0.2] }, L: { wr: [8, 50, 44], hand: "H1", ang: 90, pole: [0.5, -0.8, -0.2] } }],
+    [65.15, { R: { wr: [-24, 82, 26], hand: "H8", pole: [-0.3, 0.6, 0.8] }, L: { wr: [22, 84, 26], hand: "H8", pole: [1, 0.3, -0.2] } }],
+    [65.36, { R: { wr: [-24, 60, 8], hand: "H1", pole: [-0.3, 0.6, 0.8] }, L: { wr: [18, 66, 22], hand: "H1", pole: [1, 0.3, -0.2] } }],
+  ]);
+  const base = { view: 40, hands: "mitten", expr: "L-idea", breathe: 0.45, light: "moon", blink: blinkAt(u, [0.55]), breatheT: 1.4 };
+  // A: seated on the bed edge (seat drawing: gown over the knees, socks). Shoves the quilt, legs swing out, the feet plant at 65.0; held as it is from 65.04 while B fades in
+  const tA = Math.min(t, 65.05);
+  const seatA = () => {
+    const sw = seg(tA, 64.5, 64.8), dn = seg(tA, 64.8, 65.0), m = (a2, b2, c2) => lerpA(lerpA(a2, b2, sw), c2, dn);
+    const legs = { L: { ank: [xL, m(34, 22, 3), m(16, 30, zP)], toe: [xL, m(29, 17, 1.2), m(24, 38, zP + 8)], pole: [0, 0.2, 1] },
+                   R: { ank: [xR, m(36, 20, 3), m(18, 33, zP + 3)], toe: [xR, m(31, 15, 1.2), m(26, 41, zP + 11)], pole: [0, 0.2, 1] } };
+    const p = sp(c, X0, FY, K);
+    return P.leni({ x: p.x, y: p.y, k: p.k, pose: RAW, ...base, hip: [0, 52, -3], lean: track(tA, [[64.46, 6], [64.95, 4]]), hemH: 62, seat: true, socks: true, face: { open: 1.2 }, head: { turn: 20 }, legs, arms: track(tA, [[64.46, arms], [65.04, arms]]) , blink: base.blink }, t);
+  };
+  // B: standing (long gown). Feet keep their place on the floor; the body follows them
+  const standB = () => {
+    const rise = seg(t, 65.04, 65.26), tB = t;
+    const rootX = lerpA(X0, (fl.X + fr.X) / 2 - 18, rise), rootY = FY + 24 * seg(t, 65.0, 65.36);
+    const zOf = (Xf, xr) => (Xf - rootX) / (K * sn) - xr * cs / sn;
+    const zl = zOf(fl.X, xL), zr = zOf(fr.X, xR);
+    const legs = { L: { ank: [xL, 3 + fl.h, zl], toe: [xL, 1.2 + fl.h * 0.4, zl + 8], pole: [0, 0.2, 1] }, R: { ank: [xR, 3 + fr.h, zr], toe: [xR, 1.2 + fr.h * 0.4, zr + 8], pole: [0, 0.2, 1] } };
+    const p = sp(c, rootX, rootY, K);
+    return P.leni({ x: p.x, y: p.y, k: p.k, pose: RAW, ...base, hip: [0, lerpA(52, 66, rise), lerpA(-3, 10, rise)], lean: track(t, [[65.04, 4], [65.24, 17], [65.36, 12]]), hemH: lerpA(40, 14, rise), socks: true, face: { open: 1.2 }, head: { turn: lerpA(20, 0, seg(t, 64.9, 65.3)) }, legs, arms }, t);
+  };
+  const A = t < 65.14 ? seatA() : null, B = t >= 65.05 ? standB() : null;
+  const fade = ramp(t, 65.06, 65.13);
+  const svg = (A ? (B ? `<g opacity="${r2(1 - fade)}">${A.svg}</g>` : A.svg) : "") + (B ? (A ? `<g opacity="${r2(fade)}">${B.svg}</g>` : B.svg) : "");
+  const head = (B || A).anchors.head;
+  return out(fin(b.svg + svg, 0.34), [{ x: head[0], y: head[1], r: 120 }]);
 }
 
+// 18b (3/4 from behind, she faces screen-right and away): sill centre (871,1165) in set px, Leni's root (800..830, 1493), k 3.6.
+const SILL = { x: 871, y: 1165 };
+const V18 = 125;   // she faces the window from the left: 3/4 from behind, toward screen-right
+const viewAt = (t) => (t < 66.3 ? V18 : t < 66.56 ? lerpA(V18, 62, seg(t, 66.3, 66.56)) : lerpA(62, 68, seg(t, 66.56, 67.16)));
+// a hand key at time T: wrist at screen offset Xs (cm from the root, screen x), height h, lateral xl (+ her left); z is solved for the view at T so the key lands where asked
+const hk = (T, Xs, h, xl, pole) => { const v = viewAt(T) * DEG; return { wr: [xl, h, (Xs - xl * Math.cos(v)) / Math.sin(v)], pole }; };
 function s18b(x) {
   const t = x.t, u = x.u;
-  const wopen = seg(t, 65.45, 65.82);
   const c = { x: 850, y: 1240, z: 2.0 + 0.08 * ramp(u, 0, 1.2) };
-  const b = room(c, t, { window: wopen, puff: ramp(t, 65.72, 65.9) * (1 - ramp(t, 66.3, 66.56)) });
-  const p = sp(c, 830, 1493, 3.6);
-  const reach = 0.35 + 0.65 * seg(t, 65.82, 66.2) - 0.25 * seg(t, 66.3, 66.56);
-  const lh = P.leni({ x: p.x, y: p.y, k: p.k, pose: "window-reach", reach, light: "moon" }, t);
+  const K = 3.6, RY = 1493, RXe = 795;
+  const sash = seg(t, 65.68, 65.9), gripped = t >= 66.05;
+  const b = room(c, t, { window: sash, puff: ramp(t, 65.72, 65.9) * (1 - ramp(t, 66.3, 66.56)), sillBowl: gripped ? 0 : 1 });
+  const rootX = lerpA(765, RXe, seg(t, 65.36, 65.58)), view = viewAt(t), vr = view * DEG, sn = Math.sin(vr), cs = Math.cos(vr);
+  // feet: the front (left) foot is down, the right foot comes up beside it on the second step; after that both stay, then a pivot with the turn
+  const zOf = (Xf, xr) => (Xf - rootX) / (K * Math.sin(V18 * DEG)) - xr * Math.cos(V18 * DEG) / Math.sin(V18 * DEG);
+  const fL = footAt(765 + 14, [], t), fR = footAt(765 - 20, [{ t0: 65.4, t1: 65.58, to: RXe + 4, lift: 8 }], t);
+  const legsW = { L: { ank: [6, 3, zOf(fL.X, 6)], toe: [6, 1.2, zOf(fL.X, 6) + 8], pole: [0, 0.2, 1] }, R: { ank: [-6, 3 + fR.h, zOf(fR.X, -6)], toe: [-6, 1.2 + fR.h * 0.4, zOf(fR.X, -6) + 8], pole: [0, 0.2, 1] } };
+  const legsT = { L: { ank: [5.8, 9, 2], toe: [5.8, 1.2, 8], pole: [0, 0.2, 1] }, R: { ank: [-6.5, 3, 6], toe: [-6.5, 1.2, 14], pole: [0, 0.2, 1] } };
+  const legs = t < 66.3 ? legsW : mixO(legsW, legsT, seg(t, 66.3, 66.56));
+  // the sash leaf is hinged on the left: its mullion (leaf centre) swings from the window centre in to 14 cm left of it; both hands hold the mullion at two heights
+  const edgeX = (sh) => SILL.x + (-22 + 22 * Math.cos(1.2 * sh)) * 3.6;
+  const relX = (px) => (px - RXe) / K, relH = (py) => (RY - py) / K;
+  const eh1 = relH(SILL.y - 40 * 3.6), eh2 = relH(SILL.y - 22 * 3.6);
+  const bowlBaseH = relH(SILL.y - 1), wrH = bowlBaseH - 4;            // wrists 4 cm under the bowl's base (thumbs on the rim)
+  const sideScr = 10.5 * Math.abs(Math.cos(V18 * DEG));
+  const bowlX = relX(SILL.x);
+  const chX = 17 * Math.sin(V18 * DEG);                                // the chest hold: bowl centre 17 cm forward of the body line
+  const polesR = [-0.5, -0.4, -0.2], polesL = [0.5, -0.4, -0.2];
+  const hg = [[-9, 50, 4], [9, 50, 4]];
+  const L = track(t, [
+    [65.36, { wr: [9, 50, 4], pole: polesL }], [65.52, { wr: [9, 50, 4], pole: polesL }],
+    [65.7, hk(65.7, relX(edgeX(0)) - 3, eh2, 9, polesL)], [65.9, hk(65.9, relX(edgeX(1)) - 3, eh2, 9, polesL)],
+    [66.05, hk(66.05, bowlX - sideScr, wrH, 10.5, polesL)], [66.3, hk(66.3, chX - sideScr, 92, 10.5, polesL)], [66.56, { wr: [10.5, 92, 17], pole: [0.6, -0.9, -0.2] }],
+  ]);
+  const R = track(t, [
+    [65.36, { wr: [-9, 50, 4], pole: polesR }], [65.52, { wr: [-9, 50, 4], pole: polesR }],
+    [65.7, hk(65.7, relX(edgeX(0)) + 3, eh1, -9, polesR)], [65.9, hk(65.9, relX(edgeX(1)) + 3, eh1, -9, polesR)],
+    [66.05, hk(66.05, bowlX + sideScr, wrH, -10.5, polesR)], [66.3, hk(66.3, chX + sideScr, 92, -10.5, polesR)], [66.56, { wr: [-10.5, 92, 17], pole: [-0.6, -0.9, -0.2] }],
+  ]);
+  const arms = { L: { ...L, hand: t < 65.52 ? "H1" : t < 66.0 ? "H8" : "H5", thumb: -1, ang: t < 66.0 ? undefined : 0, holds: t >= 66.0 }, R: { ...R, hand: t < 65.52 ? "H1" : t < 66.0 ? "H8" : "H5", thumb: 1, ang: t < 66.0 ? undefined : 0, holds: t >= 66.0 } };
+  const lean = track(t, [[65.36, 12], [65.6, 8], [65.9, 16], [66.05, 26], [66.3, 6], [66.56, 4]]);
+  // the bowl rides on her hands from the grasp: base = wrist height + 4 cm, centre between the hands
+  const props = gripped ? (ctx) => { const a = ctx.arms; const w1 = a.L.pts[3], w2 = a.R.pts[3]; return [{ type: "bowl", at: [(w1[0] + w2[0]) / 2, (w1[1] + w2[1]) / 2 - 4], st: { state: "full", snow: lerpA(1, 0, lift18(t)), tilt: 0.1 * seg(t, 66.3, 66.56) }, rot: 10 * seg(t, 66.3, 66.56) }]; } : undefined;
+  const face = { open: 1.2, look: lerpA(0.9, 0.4, seg(t, 66.3, 66.56)), mouth: { type: "rest", w: 1.1 } };
+  const raw = { pose: RAW, view, hip: [0, 66, 0], lean, hemH: 14, socks: true, hands: "mitten", expr: t < 66.3 ? "L-idea" : "L-freeze", face, breathe: 0.5, head: { turn: 28 * seg(t, 66.3, 66.56), nod: 0 }, legs, arms, props,
+    hemBlow: 3 * seg(t, 66.3, 66.56), braidSwing: 22 * seg(t, 66.3, 66.56), braidFixed: view > 120, light: "moon" };
+  const p = sp(c, rootX, RY, K);
+  const lh = P.leni({ x: p.x, y: p.y, k: p.k, ...raw }, t);
   return out(fin(b.svg + lh.svg, 0.34), [{ x: lh.anchors.head[0], y: lh.anchors.head[1], r: 110 }]);
 }
+const lift18 = (t) => seg(t, 66.05, 66.3);
 
+// 18c: the turn finished, bowl hugged (66.56), then lifted between Perchta and Sepp (66.6-67.1) into the 18d hold (bowl-up preset, say "here")
 function s18c(x) {
   const t = x.t;
   const c = { x: 850, y: 1330, z: 2.0 + 0.08 * ramp(x.u, 0, 3) };
   const b = room(c, t, { window: 1 });
-  const p = sp(c, 824, 1493, 3.6);
-  const lh = P.leni({ x: p.x, y: p.y, k: p.k, pose: "turn", light: "moon" }, t);
+  const K = 3.6, p = sp(c, 824, 1493, K);
+  const g = seg(t, 66.6, 67.1);
+  const arms = { L: { wr: [lerpA(10.5, 10, g), lerpA(92, 148, g), lerpA(17, 40, g)], hand: "H5", thumb: -1, ang: 0, holds: true, pole: [lerpA(0.6, 0.8, g), lerpA(-0.9, -0.3, g), -0.2] },
+                 R: { wr: [lerpA(-10.5, -10, g), lerpA(92, 148, g), lerpA(17, 40, g)], hand: "H5", thumb: 1, ang: 0, holds: true, pole: [lerpA(-0.6, -0.8, g), lerpA(-0.9, -0.3, g), -0.2] } };
+  const legs = { L: { ank: [lerpA(5.8, 12.5, seg(t, 66.56, 66.75)), lerpA(9, 3, seg(t, 66.56, 66.7)), lerpA(2, 5, seg(t, 66.56, 66.75))], toe: [lerpA(5.8, 12.5, seg(t, 66.56, 66.75)), lerpA(1.2, 1.2, 0), lerpA(8, 13, seg(t, 66.56, 66.75))], pole: [0, 0.3, 1] },
+                 R: { ank: [lerpA(-6.5, -12.5, seg(t, 66.8, 67.1)), 3 + 6 * Math.sin(Math.PI * seg(t, 66.8, 67.1)), lerpA(6, -9, seg(t, 66.8, 67.1))], toe: [lerpA(-6.5, -12.5, seg(t, 66.8, 67.1)), 1.2 + 2 * Math.sin(Math.PI * seg(t, 66.8, 67.1)), lerpA(14, -1, seg(t, 66.8, 67.1))], pole: [0, 0.3, 1] } };
+  const here = seg(t, 66.7, 67.1);
+  const raw = { pose: RAW, view: viewAt(t), hip: [0, lerpA(68, 65.5, g), lerpA(0, -2, g)], lean: lerpA(4, 3, g), hands: "mitten", expr: here > 0.5 ? "L-plead" : "L-freeze", shrug: 3 * g, hemBlow: 3 * (1 - g), armsUp: g, braidSwing: 22 * (1 - g),
+    head: { turn: 28 * (1 - g), nod: 20 * here, dy: 0.5 * g }, face: { open: 1.2, look: lerpA(0.4, 0, g), shutR: here, mouth: { type: "rest", w: 1.1 } }, legs, arms, light: "moon", socks: true, hemH: 14,
+    props: (ctx) => { const a = ctx.arms, w1 = a.L.pts[3], w2 = a.R.pts[3]; return [{ type: "bowl", at: [(w1[0] + w2[0]) / 2, (w1[1] + w2[1]) / 2 - 4], st: { state: "full", tilt: 0.1 * (1 - g) }, rot: 10 * (1 - g) }]; } };
+  const lh = P.leni({ x: p.x, y: p.y, k: p.k, ...raw }, t);
   return out(fin(b.svg + lh.svg, 0.34), [{ x: lh.anchors.head[0], y: lh.anchors.head[1], r: 110 }]);
 }
 
@@ -70,8 +167,10 @@ function s18d(x) {
   return out(fin(b.svg + lh.svg + pe.svg, 0.34), [{ x: 291, y: 890, r: 130 }, { x: 820, y: 760, r: 150 }]);
 }
 
-// ================================================================================================================ SHOT 19..22 (later)
 // ================================================================================================================ SHOT 19
+// 19a 70.36-73.16 the handover + her two looks | 19b 73.16-75.96 she eats | 19c 75.96-77.16 the tap | 19d 77.16-78.76 she leaves
+// Sol round 1: FIX 4 (both hands on one real bowl, full until she tips it), FIX 16 (look down at the bowl, then Sepp's pillow, then eat on "ate"),
+// FIX 7 + 8 (feet on the floor, robe behind the rail, the free hand's one touch), FIX 6 (alternating foot plants, door after both feet).
 export function shot19(x) {
   const t = x.t;
   if (t < 73.16) return s19a(x);
@@ -79,57 +178,107 @@ export function shot19(x) {
   if (t < 77.16) return s19c(x);
   return s19d(x);
 }
+const C35 = Math.cos(35 * DEG), S35 = Math.sin(35 * DEG);
+// Perchta hand target (her cm from her floor point) for a screen point, view "3q" (yaw 35), flip -1 (faces screen-left) or 1
+function pHand(root, flip, px, py, lat, yaw = 35) { const xcm = (px - root.x) / (root.k * flip); return { lat, f: (xcm - lat * Math.cos(yaw * DEG)) / Math.sin(yaw * DEG), h: (root.y - py) / root.k }; }
+// the real bowl (sets lib), base at (x,y), optionally turned about its centre; state full | half | clean
+const bowlAt = (x, y, k, o = {}) => { const cx = x, cy = y - 6 * k, r = o.rot ? ` transform="rotate(${r2(o.rot)} ${r2(cx)} ${r2(cy)})"` : ""; return `<g${r}>${S.bowl(x, y, k, { state: o.state || "full" })}</g>`; };
+// Leni's two stances in 19a: the bowl held up (18d "please") and the wait (hands pinched)
+const LUP = { view: 68, hip: [0, 65.5, -2], lean: 3, hands: "mitten", expr: "L-plead", shrug: 3, tremble: 0.8, head: { nod: -15, dy: 0.5 }, face: { lookY: -0.9, open: 1.3, mouth: { type: "tremble", w: 1.1, h: 0.8 } }, armsUp: 1,
+  legs: { L: { ank: [12.5, 3, 5], toe: [12.5, 1.4, 13], pole: [0, 0.3, 1] }, R: { ank: [-12.5, 3, -9], toe: [-12.5, 1.4, -1], pole: [0, 0.3, 1] } },
+  arms: { L: { wr: [10, 148, 40], hand: "H5", thumb: -1, ang: 0, holds: true, pole: [0.8, -0.3, -0.3] }, R: { wr: [-10, 148, 40], hand: "H5", thumb: 1, ang: 0, holds: true, pole: [-0.8, -0.3, -0.3] } } };
+const LOPEN = { ...LUP, tremble: 0.8, arms: { L: { wr: [11, 138, 34], hand: "H8", thumb: -1, ang: 0, holds: false, pole: [0.8, -0.3, -0.3] }, R: { wr: [-11, 138, 34], hand: "H8", thumb: 1, ang: 0, holds: false, pole: [-0.8, -0.3, -0.3] } } };
+const LWAIT = { view: 28, hip: [0, 70, 0], hands: "mitten", expr: "L-plead", tremble: 0.3, head: { nod: 8, dy: 0 }, face: { open: 1.1, lookY: 0, mouth: { type: "tremble", w: 1.0, h: 0.8 } }, armsUp: 0, shrug: 0, lean: 0,
+  legs: { L: { ank: [5.8, 3, 0], toe: [5.8, 1.4, 8.5], pole: [0, 0.1, 1] }, R: { ank: [-5.8, 3, 0], toe: [-5.8, 1.4, 8.5], pole: [0, 0.1, 1] } },
+  arms: { L: { wr: [8, 66, 12], hand: "H6", ang: 8, thumb: -1, holds: false, pole: [0.5, -0.4, -1] }, R: { wr: [-8, 66, 12], hand: "H6", ang: -8, thumb: 1, holds: false, pole: [-0.5, -0.4, -1] } } };
+
 function s19a(x) {
   const t = x.t, u = x.u;
   const c = { x: 800, y: 1360, z: 1.7 + 0.05 * ramp(u, 0, 2.8) };
   const b = room(c, t, { window: 1 });
   const lp = sp(c, 520, 1545, 3.6), pp = sp(c, 790, 1545, 3.6);
-  const lh = P.leni({ x: lp.x, y: lp.y, k: lp.k, pose: "the-wait", stage: "pinch", light: "moon", tremble: 0.3 }, t);
-  const grab = 1 - seg(t, 70.36, 70.9);
-  const look = t < 71.6 ? 0 : t < 72.1 ? seg(t, 71.6, 72.1) : 1 - seg(t, 72.4, 72.9);
-  const pe = PH.perchta({ x: pp.x, y: pp.y, k: pp.k * 1.0, flip: -1, pose: "weigh", light: "moon", knife: "belt", handPoseL: "H5", handPoseR: "H5",
-    handL: { lat: 10, f: 20 + 8 * grab, h: 86 + 28 * grab }, handR: { lat: -10, f: 20 + 8 * grab, h: 86 + 28 * grab }, bowl: { lat: 0, f: 20 + 8 * grab, h: 86 + 28 * grab, tilt: 0 },
-    headTurn: 25 - 55 * look, headNod: 8 * (1 - look) }, t);
-  return out(fin(b.svg + lh.svg + pe.svg, 0.34), [{ x: lh.anchors.head[0], y: lh.anchors.head[1], r: 90 }, { x: pp.x, y: pp.y - 540, r: 110 }]);
+  // Leni: bowl held up (till 70.78), hands open and let go (70.78-71.0), then the pinched wait
+  const lraw = track(t, [[70.36, LUP], [70.78, LUP], [71.0, LOPEN], [71.6, LWAIT]]);
+  const leniSvg = (tt) => P.leni({ x: lp.x, y: lp.y, k: lp.k, pose: RAW, light: "moon", ...track(tt, [[70.36, LUP], [70.78, LUP], [71.0, LOPEN], [71.6, LWAIT]]), blink: blinkAt(u, [1.6]) }, tt);
+  const lh = leniSvg(t);
+  // the bowl: held where Leni's wrists meet (base 4 cm above them) until 70.78, then Perchta draws it down to her waist (70.78-71.3) and holds it there
+  const wh = (r) => [(r.anchors.wrL[0] + r.anchors.wrR[0]) / 2, (r.anchors.wrL[1] + r.anchors.wrR[1]) / 2 - 4 * lp.k];
+  const B0 = t <= 70.78 ? wh(lh) : wh(leniSvg(70.78));
+  const Bw = [pp.x - 24 * pp.k, pp.y - 84 * pp.k];
+  const dn = seg(t, 70.78, 71.3);
+  let B = [lerpA(B0[0], Bw[0], dn), lerpA(B0[1], Bw[1], dn)];
+  // Perchta's hands rise to the rim (70.36-70.5), then both hands sit on the sides of the bowl (70.5-70.85 with Leni's below) and follow it down.
+  // From 71.3 the hands are fixed in her own body coordinates (the bowl is carried), so it turns with her when she turns to Sepp (72.6-73.1)
+  const rise = 1 - seg(t, 70.36, 70.5), rimY = B[1] - 5 * lp.k + 22 * pp.k * rise;
+  const F0 = 24 / S35;
+  let hL = pHand(pp, -1, B[0] - 11 * pp.k, rimY, 10), hR = pHand(pp, -1, B[0] + 11 * pp.k, rimY, -10);
+  const yaw = track(t, [[72.6, 35], [73.1, -30]]);
+  if (t >= 71.3) { hL = { lat: 10, f: F0, h: 89 }; hR = { lat: -10, f: F0, h: 89 }; B = [pp.x - pp.k * F0 * Math.sin(yaw * DEG), pp.y - 84 * pp.k]; }
+  const headNod = track(t, [[70.36, 4], [71.0, 6], [71.4, 22], [72.65, 22], [73.05, 4]]), lookY = track(t, [[70.36, 0.4], [71.0, 0.3], [71.4, -1], [72.65, -1], [73.05, 0.1]]);
+  const pe = PH.perchta({ x: pp.x, y: pp.y, k: pp.k, flip: -1, yaw, pose: "weigh", light: "moon", knife: "belt", handPoseL: "H5", handPoseR: "H5", handL: hL, handR: hR,
+    bend: track(t, [[70.36, 0.32], [70.9, 0.34], [71.35, 0.55]]), headTurn: 0, headNod, lookY, look: 0, mouth: "rest", mouthShift: 0 }, t);
+  return out(fin(b.svg + lh.svg + pe.svg + bowlAt(B[0], B[1], pp.k, { state: "full" }), 0.34), [{ x: lh.anchors.head[0], y: lh.anchors.head[1], r: 90 }, { x: pp.x, y: pp.y - 540, r: 110 }]);
 }
+
+// 19b: close on her face + the bowl, side view facing screen-right (toward Sepp). Held up to Sepp's pillow until "ate" (L17 75.03), then the bowl rises, tips (porridge hidden by the tilt) and she slurps; the lick from 75.65.
 function s19b(x) {
   const t = x.t, u = x.u;
   const c = { x: 760, y: 1330, z: 3 };
   const b = room(c, t, { window: 1 });
-  let pose, k = 14, X0, Y0, o = {};
-  if (t < 75.4) {
-    pose = "eat-slurp"; const tilt = -50 * seg(t, 73.95, 74.3) * (1 - seg(t, 75.0, 75.3));
-    const nose = t < 73.95 ? 1 : 0;
-    o = { bowl: { hf: 1, df: lerpA(10, 13.5, seg(t, 73.95, 74.3)), dh: lerpA(-2.5, 4.5, seg(t, 73.95, 74.3)), tilt }, cheek: 0.2 + 0.8 * pulse(t, 74.2, 75.2) * 1.6, headNod: lerpA(26, 14, seg(t, 73.95, 74.3)) };
-    if (t < 73.95) { pose = "eat"; o = { bowl: { hf: 1, df: lerpA(14, 10, seg(t, 73.16, 73.45)), dh: -2.5, tilt: 0 }, headNod: lerpA(8, 26, seg(t, 73.16, 73.45)) }; }
-    X0 = 540 - 14 * 64; Y0 = 1000 + 14 * 157;
-  } else { pose = "eat-lick"; X0 = 540; Y0 = 1000 + 14 * 166; o = { tongue: pulse(t, 75.55, 75.8) }; }
-  const pe = PH.perchta({ x: X0, y: Y0, k, pose, light: "moon", ...o }, t);
-  return out(fin(b.svg + pe.svg, 0.34), [{ x: 540, y: 1000, r: 200 }]);
+  const lick = t >= 75.65, k = 14, X0 = lick ? 540 : 540 - 14 * 64, Y0 = lick ? 1000 + 14 * 166 : 1000 + 14 * 157;
+  const ate = x.WD("L17", "ate") - 0.12;        // she starts to raise the bowl just before "ate"
+  const rz = seg(t, ate, ate + 0.3), tip = seg(t, ate + 0.3, ate + 0.55), tipBack = seg(t, 75.5, 75.65);
+  const base = { x: X0, y: Y0, k, light: "moon", knife: "belt", handPoseL: "H5", handPoseR: "H5", hoodShade: 0.25 };
+  let st, spec, tilt = 0, state = "full", nose = rz;
+  if (!lick) {
+    spec = { hf: 1, df: lerpA(9, lerpA(10, 13.5, tip), rz), dh: lerpA(-14, lerpA(-2.5, 4.5, tip), rz) };
+    tilt = -50 * tip * (1 - tipBack);
+    state = tip > 0.3 ? "half" : "full";
+    st = { ...base, pose: "eat", view: "side", bend: 0.6, eyeOpen: 0.8, lookY: lerpA(0.15, 0, rz), mouth: "rest", smile: 0, eyesShut: rz > 0.6 ? "crescent" : null, face: rz > 0.6 ? "P-bliss" : "P-search",
+      headNod: lerpA(3, lerpA(26, 14, tip), rz), cheek: lerpA(0.2, 0.2 + 0.8 * pulse(t, 75.3, 75.5) * 1.6, tip) };
+  } else {
+    spec = { hf: 1, df: 6, dh: -2, kind: "base", rel: "mouth", dx: 0, dy: 3.5 };
+    st = { ...base, pose: "eat-lick", view: "front", bend: 0.5, eyeOpen: 0.9, mouth: "rest", tongue: pulse(t, 75.7, 75.9) };
+  }
+  const r0 = PH.perchta({ ...st, bowl: spec }, t), K = r0.K, mr = K.mouthRig, { fw, up } = K.hf;
+  const cf = mr[1] + fw[0] * spec.df + up[0] * spec.dh, ch = mr[2] + fw[1] * spec.df + up[1] * spec.dh;
+  const pe = PH.perchta({ ...st, bowl: null, handL: { lat: 11, f: cf, h: ch }, handR: { lat: -11, f: cf, h: ch } }, t);
+  let bowl;
+  if (!lick) bowl = bowlAt(X0 + k * cf, Y0 - k * ch + 6 * k, k, { state, rot: tilt });   // centre of the rig's bowl = (cf, ch); S.bowl wants the base
+  else { const m = K.m.mouthP, px = X0 + k * (m.x + 0), py = Y0 + k * (m.y + 3.5); bowl = `<g transform="translate(${r2(px)},${r2(py)}) scale(${k})"><circle r="12" fill="${S.OBJ.bowl}" stroke="${L.INK}" stroke-width="0.9"/><circle r="12" fill="none" stroke="${S.OBJ.rim}" stroke-width="2.2" transform="scale(0.92)"/><circle r="5.2" fill="${S.OBJ.bowlS}" stroke="${L.INK}" stroke-width="0.6"/></g>`; }
+  return out(fin(b.svg + pe.svg + bowl, 0.34), [{ x: 540, y: 1000, r: 200 }]);
 }
+
+// 19c: she stands on the floor beside Sepp's bed (robe behind the near rail), leans over the mattress; the free (left) hand lifts from the quilt, touches his shirt ONCE (76.46-76.66), lifts off
 function s19c(x) {
   const t = x.t;
   const c = { x: 1010, y: 1250, z: 2.6 };
   const b = room(c, t, { window: 1 });
   const s = b.screen;
   const sp2 = P.sepp({ x: s.seppPillow.x, y: s.seppPillow.y, k: s.seppPillow.k, pose: "the-tap", light: "moon" }, t);
-  const lift = clamp((Math.abs(t - 76.56) - 0.075) / 0.25);   // tip on the gap 76.485-76.635 (tick), lifted either side
-  const pe = PH.perchta({ x: 178 + 18 * lift, y: 1272 - 22 * lift, k: 7.5, pose: "tap", light: "moon" }, t);
-  return out(fin(b.svg + (sp2.pillow || "") + sp2.svg + (sp2.over || "") + pe.svg, 0.34), [{ x: sp2.anchors.head[0], y: sp2.anchors.head[1], r: 110 }]);
+  const root = { x: 20, y: 1785, k: 10.4 };
+  const hold = track(t, [[75.96, [640, 960]], [76.3, [640, 960]], [76.46, [705, 765]], [76.66, [705, 765]], [76.88, [690, 640]]]);   // free hand, screen px: on the quilt, to the shirt, touch, up
+  const pe = PH.perchta({ x: root.x, y: root.y, k: root.k, yaw: 66, pose: "tap", light: "moon", handL: pHand(root, 1, hold[0], hold[1], 12, 66), handPoseL: "H1" }, t);
+  const rail = S.bedroom(c, 0, { window: 1 }).slots.seppRail.poly.map(([qx, qy]) => { const q = S.camPt(c, { x: qx, y: qy }); return [q.x, q.y]; });
+  const per = `${clipOut("cl19c", rail)}<g clip-path="url(#cl19c)">${pe.svg}</g>`;
+  return out(fin(b.svg + (sp2.pillow || "") + sp2.svg + (sp2.over || "") + per, 0.34), [{ x: sp2.anchors.head[0], y: sp2.anchors.head[1], r: 110 }]);
 }
+
+// 19d: back view, the step-slap gait. The gait phase runs 0 -> 1.3 cycles (shoe, goose, shoe) and the body is carried exactly 50 cm per cycle (the rig's own drift), so it moves only with the feet.
 function s19d(x) {
   const t = x.t;
   const c = { x: 650, y: 1290, z: 1.35 };
-  const door = seg(t, 76.9, 77.4) * (1 - seg(t, 78.0, 78.4));
+  const tc = 0.7, g = clamp((t - 77.2) / tc, 0, 1.3), yaw = 234;
+  const door = seg(t, 76.9, 77.3) * (1 - seg(t, 78.12, 78.42));
   const b = room(c, t, { window: 1, door, latch: 1 - seg(t, 78.3, 78.4) });
-  const walk = seg(t, 77.16, 78.05);
-  const p = sp(c, lerpA(900, 640, walk), lerpA(1560, 1500, walk), 3.6);
+  const kk = 3.6, dxCyc = 50 * Math.sin(yaw * DEG) * kk;          // set px per gait cycle (screen x)
+  const x0 = 800, p = sp(c, x0 + dxCyc * g, lerpA(1532, 1472, g / 1.3), kk);
   const D = { x: 432, y: 880, w: 295, h: 549 }, a = clamp(door) * 1.15, x2 = D.x + D.w * Math.cos(a), dh = 38 * Math.sin(a);
   const slab = [[D.x, D.y], [x2, D.y - dh], [x2, D.y + D.h + dh], [D.x, D.y + D.h]].map(([qx, qy]) => { const q = sp(c, qx, qy); return [q.x, q.y]; });
-  const pe = PH.perchta({ x: p.x, y: p.y, k: p.k, pose: "leave", light: "moon" }, t);
+  const pe = PH.perchta({ x: p.x, y: p.y, k: p.k, yaw, pose: "leave", light: "moon", gait: g }, t);
   const bp = sp(c, 780, 1540, 3.6);
   const bowl = S.bowl(bp.x, bp.y, bp.k, { state: "clean" });
-  const per = door > 0.02 ? `${clipOut("cl19", slab)}<g clip-path="url(#cl19)">${pe.svg}</g>` : (t < 78.1 ? pe.svg : "");
+  const per = door > 0.02 ? `${clipOut("cl19", slab)}<g clip-path="url(#cl19)">${pe.svg}</g>` : (t < 78.2 ? pe.svg : "");
   return out(fin(b.svg + bowl + per, 0.34), []);
 }
 
@@ -163,13 +312,22 @@ export function shot20(x) {
 export function shot21(x) {
   const t = x.t, u = x.u;
   if (t < 82.66) {
-    const z = 5.9 + 0.15 * ramp(u, 0, 1.5);
-    const { c, k, SX, SY } = kitchenScene(t, z, [540, 800], { pose: "bowl-push" });
-    const q = sp(c, SX, SY, 4.1);
-    const push = seg(t, x.WD("L19", "not"), x.WD("L19", "not") + 0.5);
-    const se = P.sepp({ x: q.x, y: q.y, k: q.k, pose: "bowl-push", light: "warm", blink: blinkAt(t, [82.2]) }, t);
-    const tb = sp(c, SX + 10 + 90 * push, 1392 + 12 * push, 5.09);
-    return out(fin(k.svg + se.svg + S.bowl(tb.x, tb.y, tb.k, { state: "full" }), 0.28), [{ x: 540, y: 800, r: 240 }]);
+    // FIX 17 (Sol round 1): the whole table in frame (tabletop + bowl), Sepp at the table plane scale (5.09 px/cm, floor y 1772) so his hands really are on the tabletop (h 75 = y 1390);
+    // both palms on the back of the bowl, which slides away across the table from "not" (L19); his mouth follows the word times of "I'm not hungry."
+    const z = 3.77 + 0.1 * ramp(u, 0, 1.5), SXs = 740, SYs = 1772, KK = 5.09;
+    const c = { x: SXs + 250 / z, y: 1263 + 440 / z, z };
+    const k = S.kitchen(c, t, { light: "sunMorning", tableBowl: null, sillBowl: null });
+    const q = sp(c, SXs, SYs, KK), vw = 40 * DEG, sv = Math.sin(vw), cv = Math.cos(vw);
+    const n0 = x.WD("L19", "not"), push = seg(t, n0, n0 + 0.5);
+    const zb = 31 + 10 * push;                               // the bowl's centre, cm forward of him
+    const wd = (id, i) => { const w = x.LINE[id].words[i]; return [x.LINE[id].at + w[1], x.LINE[id].at + w[2], i === 2 ? 2 : 1]; };
+    let talk = 0; for (let i = 0; i < 3; i++) { const [a0, b0, ns] = wd("L19", i); if (t >= a0 && t < b0) talk = 0.65 * Math.abs(Math.sin(Math.PI * ns * (t - a0) / (b0 - a0))); }
+    const dyb = -14 + 4 * push, arm = (sg) => ({ wr: [sg * 7, 77 + dyb, zb - 11], hand: "H4", ang: 90, thumb: sg, pole: [sg * 0.5, -0.8, -0.3] });
+    const seatLegs = { L: { ank: [5.8, 16, 26], toe: [5.8, 11.2, 39.2], pole: [0, 0.2, 1] }, R: { ank: [-5.8, 16, 26], toe: [-5.8, 11.2, 39.2], pole: [0, 0.2, 1] } };
+    const se = P.sepp({ x: q.x, y: q.y, k: q.k, pose: RAW, view: 40, hip: [0, 43, -3], seat: true, lean: 10, hands: "mitten", expr: "S-empty", straw: 1, breathe: 0.2, legs: seatLegs, arms: { L: arm(1), R: arm(-1) },
+      talk, mouth: talk > 0.12 ? "wide" : "rest", light: "warm", blink: blinkAt(t, [82.2]) }, t);
+    const bx = q.x + q.k * zb * sv, by = q.y - (75 + dyb) * q.k;
+    return out(fin(k.svg + se.svg + S.bowl(bx, by, q.k, { state: "full" }), 0.28), [{ x: 290, y: 520, r: 240 }]);
   }
   // the insert: a flat close-up of the suit front at 30 px/cm (36 cm across), no rig; sunMorning light from screen-left
   const ph = t - 82.66, zz = 1 + 0.1 * clamp(ph / 1.7), bob = 6 * Math.sin(t / 1.6 * Math.PI * 2);

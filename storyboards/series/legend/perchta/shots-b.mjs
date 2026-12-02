@@ -23,23 +23,23 @@ const fc = (p, r) => ({ x: p[0], y: p[1], r });
 export function shot7(x) {
   const t = x.t, wide = t < 17.6, ladlePhase = t;
   const c = wide ? { x: 675, y: 1127, z: 1.07 * lerp(1, 1.03, clamp((t - 14.4) / 3.2)) } : { x: 697, y: 1141, z: 3.1 };
-  const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
+  const base = S.kitchen(c, t, { light: "stoveEve", pot: 0, sillBowl: null });   // FIX 19: the sill is empty until Mama sets the bowl in shot 8
   const mk = base.screen.mama;
   const sp_ = slotAt(c, SEPPX, KFLOOR, KK), ln_ = slotAt(c, LENIX, KFLOOR, KK);
   // --- Mama
   let mpose = "pot-bang", mst = {};
   if (t < 15.5) mst = { potBang: 1 - ramp(t, 14.45, 14.95) };
-  else if (t < 17.0) { // two scoops: dip in the pot, lift over Sepp's bowl
-    const ph = ((t - 15.6) / 0.7) % 1, dip = ph < 0.45;
-    mpose = dip ? "ladling" : "ladle-point"; mst = dip ? { ladle: 0.2 + 0.9 * (ph / 0.45) } : { point: 0.55, pointDrop: 0.55 };
-    if (t < 15.6) { mpose = "ladling"; mst = { ladle: 0.2 }; }
-  } else if (t < 17.6) { mpose = "ladling"; mst = { ladle: 0.3 }; }
+  else if (t < 17.6) { // two scoops, ONE continuous pose (FIX 27): dip in the pot, ease up over Sepp's bowl (0.2 s), hold, ease down (0.2 s); the ladle stirs smoothly; 17.0-17.6 stays in the pot
+    const v = (((t - 15.6) % 0.7) + 0.7) % 0.7, mix = t < 17.0 ? E((v - 0.2) / 0.2) * (1 - E((v - 0.5) / 0.2)) : 0;
+    mpose = "ladle-scoop"; mst = { m: mix, ladle: t < 15.6 ? 0.2 : t < 17.0 ? 0.2 + 0.9 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (t - 15.6) / 0.7)) : lerp(0.2, 0.3, ramp(t, 17.0, 17.2)) };
+  }
   else { const fl = pulse(t, 19.1, 19.45); mpose = "ladle-point"; mst = { point: 1, pointDrop: 0.35 * fl }; }
   const mm = wide ? { x: mk.x, y: mk.y, k: mk.k } : { x: -540, y: 2760, k: 15 };
   const m = P.mama({ ...mm, pose: mpose, ...mst, view: wide ? undefined : 130, blink: blinkAt(t, [15.3, 18.6]) }, t);
   // --- Sepp and Leni
   const seppLook = t < 17.0 ? { lookY: -0.7 } : t < 17.7 ? { lookY: 0.8, look: -0.6 } : { lookY: 0, look: -0.9 };
-  const se = P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, flip: -1, pose: (t > 15.85 && t < 16.4) ? "fish-poke" : "supper-slump", slump: 0.25, blink: blinkAt(t, [16.7, 18.9]), ...seppLook }, t);
+  const se = P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, flip: -1, pose: "fish-poke", pk: E((t - 16.0) / 0.2) * (1 - E((t - 16.3) / 0.2)), slump: 0.25,   // FIX 27: Sepp's elbow eased in/out, 0.2 s after Mama's moves
+       blink: blinkAt(t, [16.7, 18.9]), ...seppLook }, t);
   const le = P.leni({ x: ln_.x, y: ln_.y, k: ln_.k, flip: -1, pose: "seated-supper", blink: blinkAt(t, [15.9, 19.4]) }, t);
   // table things (set px): bowls and the fish plate under Sepp's poking hand
   const bowlSt = t < 16.0 ? "clean" : t < 16.7 ? "half" : "full";
@@ -55,11 +55,11 @@ export function shot8(x) {
   const t = x.t;
   if (t < 22.6) {
     const c = { x: 740, y: 900, z: lerp(2.0, 2.06, clamp((t - 20.2) / 2.4)) };
-    const sb = seg(t, 20.5, 21.7);                                   // the bowl travels to the outer sill
-    const placed = t > 22.2;
-    const base = S.kitchen(c, t, { light: "stoveEve", pot: 0, sillBowl: placed ? "full" : null });
+    const sb = seg(t, 20.5, 22.0);                                   // the bowl travels to the outer sill, the last 0.3 s down onto the ledge (FIX 9)
+    const rel = seg(t, 22.0, 22.2), up = seg(t, 22.2, 22.6);          // hands open and come off 0.2 s, then she straightens and lowers her arms 0.4 s; the held bowl prop never moves after sb = 1
+    const base = S.kitchen(c, t, { light: "stoveEve", pot: 0, sillBowl: null });
     const mp = slotAt(c, 560, 1425, 4.6);
-    const m = P.mama({ x: mp.x, y: mp.y, k: mp.k, pose: placed ? "stand" : "set-bowl", setBowl: sb, shiver: 0, blink: blinkAt(t, [21.0, 22.3]), lookY: t > 21.9 ? 0.6 : -0.8, withdraw: ramp(t, 22.2, 22.5) }, t);
+    const m = P.mama({ x: mp.x, y: mp.y, k: mp.k, pose: "set-bowl", setBowl: sb, rel, up, shiver: 0, blink: blinkAt(t, [21.0, 22.3]), lookY: t > 21.9 ? 0.6 : -0.8 }, t);
     // window closing at 22.6: the sashes swing shut as a dark glass pane sliding in
     const faces = [fc(m.anchors.head, 130)];
     return out(fin(base.svg + m.svg), faces);
@@ -126,10 +126,8 @@ export function shot11(x) {
     const z = lerp(1.2, 1.25, clamp((t - 39.86) / 2.7)), c = { x: 245, y: 1217, z };
     const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
     const sp_ = slotAt(c, 262, 1660, 5.09);
-    const caught = t >= 41.9;
-    const se = caught
-      ? P.sepp({ x: sp_.x, y: sp_.y - 40 * sp_.k, k: sp_.k, pose: "caught", expr: t >= 42.3 ? "S-caught2" : "S-caught", blink: 0 }, t)
-      : P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, pose: "stool-tiptoe", blink: blinkAt(t, [41.2]), chew: t > 40.9 && t < 41.8 ? 0.5 + 0.5 * Math.sin((t - 40.9) * 14) : 0 }, t);
+    // FIX 2: one pose "stool-climb" for the whole shot (step up 39.9-40.5, reach, bite 40.8, chew, eased turn 41.9-42.3); the rig keeps it in the floor frame
+    const se = P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, pose: "stool-climb", cT: t, blink: t > 42.3 ? blinkAt(t, [42.45]) : 0 }, t);
     const sw = t > 40.8 ? 6 * Math.exp(-(t - 40.8) * 2) * Math.sin((t - 40.8) * 9) : 0;
     const w = t > 40.8 ? S.frame(c, `<g transform="translate(286,588) rotate(${n(sw)}) translate(0,101) rotate(90)">${S.sausage(0, 0, 4.1, { bite: 1 })}</g>`) : "";
     return out(fin(base.svg + w + se.svg, 0.34), [fc(se.anchors.head, 120)]);

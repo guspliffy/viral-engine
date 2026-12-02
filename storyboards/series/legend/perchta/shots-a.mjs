@@ -48,7 +48,8 @@ export function shot1(x) {
 export function shot2(x) {
   const t = x.t, u = x.u, K = pushK(u, x.dur, 1.0, 1.06);
   const room = S.bedFloor({ x: 540, y: 960, z: 1 }, t, { shadows: 0, straw: t - 0.6 });
-  const g = 40 * E((t - 2.6) / 0.8), sh = 20 * E((t - 3.9) / 0.25);
+  // FIX 28: they alternate on the words of L01 (step 2.23-2.50, slap 2.80-3.03): the shoe moves on "step" while the goose foot holds, the goose foot slides on "slap" while the shoe holds; the shoe's second 10 px at 3.9 (spec) with the goose holding
+  const g = 40 * E((t - 2.8) / 0.6), sh = 10 * E((t - 2.35) / 0.3) + 10 * E((t - 3.9) / 0.25);
   const flex = 1 - 0.22 * pulse(t, 3.05, 3.4);                       // the toe flex
   const BY = 510, KK = 10.66, fan = `<clipPath id="fan2"><polygon points="70,${BY} 1010,${BY} 1190,1960 -110,1960"/></clipPath>`;
   const goose = PH.gooseShadow({ x: 540 - 18 * KK, y: BY + g, k: KK, stretch: 1.45, web: flex, toes: "down" }), shoe = PH.shoeShadow({ x: 540 + 18 * KK, y: BY + sh, k: KK, stretch: 1.45, toes: "down" });
@@ -69,7 +70,8 @@ export function shot3(x) {
   if (t < 5.7) {                                                         // latch close: latch centre (600,880); z 4.3 gives the spec's 460 px latch-to-heart rise
     const K = pushK(t - 4.5, 1.2, 1.0, 1.0 + 0.05 * (1.2 / x.dur) * 0 + 0.05 * (1.2 / 2.5));
     const r = S.bedroom({ x: 630, y: 1123.6, z: 4.3, zf: 0.001 }, t, { door: 0, latch: latchLift(t), heartGlow: 0.9, dim: 0.4, footShadow: null });
-    return out(cam(K, 600, 880, fin(r.svg, 0.3)), []);
+    const svg = r.svg;   // FIX 29: the latch bar pivots up in the sets lib (latchIron)
+    return out(cam(K, 600, 880, fin(svg, 0.3)), []);
   }
   const a = t - 5.8, qu = 0.85 * E(a / 0.6), wide = t >= 6.4;                  // hands pull the band from the chin to the nose bridge 5.8-6.4; eyes widen at 6.4; breath held 6.4-7.0
   const c = leniClose(t, { quiltUp: qu, hold: t >= 6.4, expr: wide ? "L-over-edge" : "L-freeze", look: 1, blink: 0 });
@@ -91,11 +93,15 @@ export function shot4(x) {
   const door = S.OBJ.door, doorS = S.OBJ.doorS;
   const leaf = e < 786 - 0.5 ? `<rect x="466" y="450" width="${f(e - 466)}" height="1500" fill="${door}" stroke="${INK}" stroke-width="3"/><rect x="${f(e - 20)}" y="450" width="20" height="1500" fill="${doorS}" stroke="${INK}" stroke-width="3"/>` : "";
   const clipId = "pg4", body = `<clipPath id="${clipId}"><rect x="${f(e - 36)}" y="0" width="${f(786 - e + 36)}" height="1920"/></clipPath><g clip-path="url(#${clipId})">${per.svg}</g>`;
-  // her left hand ON the door edge (y 975, 150 px wide): flat lobes curled over the leaf's thick edge, a contact shadow under it. Slides on at 7.3-7.6.
-  const hx = e - 18 + 30 * (1 - slide), hy = 975 - 40 * (1 - slide), sk = "#b9b3da", skS = "#8d86bd";
-  const hand = g > 4 ? `<g><ellipse cx="${f(hx - 30)}" cy="${f(hy + 62)}" rx="82" ry="12" fill="#0b0716" opacity="0.28"/>` +
-    [0, 1, 2, 3].map((i2) => `<rect x="${f(hx - 112)}" y="${f(hy - 56 + i2 * 30)}" width="${130 - (i2 % 2) * 12}" height="27" rx="13" fill="${sk}" stroke="${INK}" stroke-width="3.2"/>`).join("") +
-    `<rect x="${f(hx - 150)}" y="${f(hy - 62)}" width="62" height="130" rx="24" fill="${sk}" stroke="${INK}" stroke-width="3.2"/><path d="M${f(hx - 140)},${f(hy + 40)} q24,12 50,0" stroke="${skS}" stroke-width="5" fill="none" stroke-linecap="round"/></g>` : "";
+  // FIX 20: her left hand ON the door edge (y 975): the wrist and a bit of sleeve come out of the gap behind the leaf, the four lobes curl OVER the leaf's edge (H3 over-edge, thumb hidden
+  // behind the leaf, no palm on the panel), a contact shadow on the panel. Slides on at 7.3-7.6 (the lobes and wrist come from behind the leaf).
+  const hy = 975 - 30 * (1 - slide), sk = "#b9b3da", skS = "#8d86bd", SL = "#6a3084", SLS = "#4a2060", hxo = 34 * (1 - slide);
+  const lobe = (i2) => { const y = hy - 46 + i2 * 30, len = 56 - (i2 % 2) * 8, x0 = e + 10 + hxo; return `<path d="M${f(x0)},${f(y - 12)} L${f(x0 - len + 12)},${f(y - 12)} Q${f(x0 - len - 4)},${f(y - 12)} ${f(x0 - len - 4)},${f(y + 0.5)} Q${f(x0 - len - 4)},${f(y + 13)} ${f(x0 - len + 12)},${f(y + 13)} L${f(x0)},${f(y + 13)} Z" fill="${sk}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/><path d="M${f(x0 - 14)},${f(y + 8)} L${f(x0 - len + 14)},${f(y + 8)}" stroke="${skS}" stroke-width="3" stroke-linecap="round" fill="none"/>`; };
+  const hand = g > 4 ? `<clipPath id="hc4"><rect x="0" y="0" width="786" height="1920"/></clipPath><g clip-path="url(#hc4)">` +
+    `<rect x="${f(e + 36 + hxo)}" y="${f(hy - 46)}" width="130" height="92" rx="20" fill="${SL}" stroke="${INK}" stroke-width="3.2"/><rect x="${f(e + 36 + hxo)}" y="${f(hy - 46)}" width="22" height="92" rx="8" fill="#9a86c8" stroke="${INK}" stroke-width="3.2"/>` +
+    `<rect x="${f(e + 8 + hxo)}" y="${f(hy - 24)}" width="40" height="52" rx="14" fill="${sk}" stroke="${INK}" stroke-width="3.2"/>` +
+    `<ellipse cx="${f(e - 22 + hxo)}" cy="${f(hy + 62)}" rx="60" ry="9" fill="#0b0716" opacity="0.28"/>` + [0, 1, 2, 3].map(lobe).join("") +
+    `<rect x="${f(e - 2 + hxo)}" y="${f(hy - 62)}" width="18" height="128" rx="9" fill="${sk}" stroke="${INK}" stroke-width="3.2"/></g>` : "";
   // the one eye glint that reads in the hood shade (looks screen-right-down from 8.2 s)
   const gl = g > 200 ? `<ellipse cx="${f(715 + 22 * look)}" cy="${f(770 + 14 * look)}" rx="13" ry="6.5" fill="#f3e9b0" stroke="${INK}" stroke-width="1.6" opacity="0.95"/>` : "";
   const cover = hand + gl;
@@ -124,10 +130,13 @@ export function shot5(x) {
   const per = PH.perchta({ x: 0, y: 0, k: 1, pose: "long-shadow", silhouette: { color: SHADOW5, stretch: [1, 1] } }, t);
   const X0 = 0, Y0 = 1690, LX = 820 * grow, A = LX / 204, B = 2.6, C = -0.28;
   const mat = `matrix(0,${B},${-A},${-C},${X0},${Y0})`;   // x' = X0 + height*A ; y' = Y0 + width*B - height*C
-  const shadowFloor = grow > 0.02 ? `<g transform="${mat}" opacity="0.9">${per.svg}</g>` : "";
-  const lh = ramp(grow, 0.8, 1), hx = lerp(640, 760, lh), hy = lerp(1300, 1180, lh);
-  const headSh = lh > 0 ? `<g opacity="${0.88 * lh}" fill="${SHADOW5}"><ellipse cx="${f(hx)}" cy="${f(hy)}" rx="58" ry="66"/><path d="M${f(hx - 170)},${f(hy + 100)} Q${f(hx - 80)},${f(hy - 20)} ${f(hx)},${f(hy + 50)} Q${f(hx + 80)},${f(hy - 20)} ${f(hx + 170)},${f(hy + 100)} Z"/></g>` : "";
-  const svg = r.svg + q.pillow + q.svg + handsOnly(q.over) + quilt + foot + shadowFloor + headSh;
+  // FIX 18: ONE shadow shape, one fill, one group opacity: the long floor shadow continues up the footboard front (x 600-810) and bends at the footboard's top edge (y 1350)
+  // into the shoulders + head on the quilt; it climbs with the clip line (0.72-1.0 of the growth), never a second head shape.
+  const hx = 760, hy = 1180, climb = E(ramp(grow, 0.72, 1)), yTop = lerp(1770, 1050, climb);
+  const wall = `<path d="M600,1745 L600,1352 L${hx - 170},${hy + 100} Q${hx - 80},${hy - 20} ${hx},${hy + 50} Q${hx + 80},${hy - 20} ${hx + 170},${hy + 100} L810,1352 L810,1745 Z"/><ellipse cx="${hx}" cy="${hy}" rx="58" ry="66"/>`;
+  const wallC = climb > 0.01 ? `<clipPath id="cw5"><rect x="0" y="${f(yTop)}" width="1200" height="2000"/></clipPath><g clip-path="url(#cw5)" fill="${SHADOW5}">${wall}</g>` : "";
+  const shadowFloor = grow > 0.02 ? `<g opacity="0.9"><g transform="${mat}">${per.svg}</g>${wallC}</g>` : "";
+  const svg = r.svg + q.pillow + q.svg + handsOnly(q.over) + quilt + foot + shadowFloor;
   return out(cam(K, 820, 1150, fin(svg, 0.3)), []);
 }
 
@@ -139,7 +148,7 @@ export function shot6(x) {
     const swallow = pulse(t, 12.1, 12.35);
     const c = leniClose(t, { quiltUp: 0.85, expr: "L-over-edge", look: lerp(1, 0.45, lk), lookY: 0.8 * lk, blink: blinkAt(t, [13.0]), st: { headNod: 7 * swallow } });
     const K = pushK(t - 11.3, 1.5, 1.04, 1.07);
-    const room = S.bedroom({ x: 383, y: 1585, z: 1.22, zf: 0.001 }, t, { footShadow: null });
+    const room = S.bedroom({ x: 383, y: 1585, z: 1.22, zf: 0.001 }, t, { door: 1, latch: 1, footShadow: null });
     return out(cam(K, 520, 1150, fin(room.svg + c.svg, 0.3) + dim(0.4)), [camFace(K, 520, 1150, { x: 520, y: 1150, r: 330 })]);
   }
   // insert: Sepp asleep, head 420 px centre (330,1000), fist (about 620,1080) on the pillow with the string; her shadow edge creeps in from screen-left 13.4-14.4

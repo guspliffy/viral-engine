@@ -63,20 +63,24 @@ function body(time) {
 // captions: upper third (y 380-560), first slot clear of every face
 const CAPY = [470, 400, 540, 380, 560];
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true };
-function capBox(ph, y) {
-  const ws = ph.ws.map((q) => q[0]), len = (a) => a.join(" ").length; let k = ws.length;
-  if (len(ws) > OPT.wrapAt && ws.length > 1) { let best = 1e9; for (let i = 1; i < ws.length; i++) { const d = Math.abs(len(ws.slice(0, i)) - len(ws.slice(i))); if (d < best) { best = d; k = i; } } }
-  const rows = k < ws.length ? [ws.slice(0, k), ws.slice(k)] : [ws], mx = Math.max(...rows.map(len)), fs = Math.min(OPT.maxFs, Math.round(OPT.width / Math.max(1, mx * 0.6)));
-  const w = mx * fs * 0.6 + 24, h = rows.length * fs * 1.08 + 12; return { x0: 540 - w / 2, x1: 540 + w / 2, y0: y - h / 2, y1: y + h / 2 };
+function capBox(ph, y, o = {}) {
+  const ws = ph.ws.map((q) => q[0]), len = (a) => a.join(" ").length; let k = ws.length, wrapAt = o.wrapAt ?? OPT.wrapAt, x = o.x ?? 540, width = o.width ?? OPT.width;
+  if (len(ws) > wrapAt && ws.length > 1) { let best = 1e9; for (let i = 1; i < ws.length; i++) { const d = Math.abs(len(ws.slice(0, i)) - len(ws.slice(i))); if (d < best) { best = d; k = i; } } }
+  const rows = k < ws.length ? [ws.slice(0, k), ws.slice(k)] : [ws], mx = Math.max(...rows.map(len)), fs = Math.min(OPT.maxFs, Math.round(width / Math.max(1, mx * 0.6)));
+  const w = mx * fs * 0.6 + 24, h = rows.length * fs * 1.08 + 12; return { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 };
 }
 const hit = (b, f) => { const dx = Math.max(b.x0 - f.x, 0, f.x - b.x1), dy = Math.max(b.y0 - f.y, 0, f.y - b.y1); return dx * dx + dy * dy < (f.r * 0.62 + 10) ** 2; };
 // per-time caption slot override (director): lower area (y 1560-1700, above the app buttons) if no face is there, else y 260
-const CAP_LOW = [[22.2, 22.5], [54.5, 56.3], [58.2, 59.9], [64.9, 67.1]];
-function capPick(ph, faces, time = -1) { const low = CAP_LOW.some(([a, b]) => time >= a - 0.05 && time <= b + 0.05); let best = CAPY[0], bs = 1e9; for (const y of low ? [1630, 260] : CAPY) { const b = capBox(ph, y), bad = faces.filter((f) => hit(b, f)).length; if (!bad) return y; if (bad < bs) { bs = bad; best = y; } } return best; }
+const CAP_LOW = [[22.2, 22.5], [54.5, 56.3], [64.9, 67.1]];
+// Sol round 1 fixed anchors [t0, t1, y] (win over the face search): FIX 23 shot 9 clear band under the sill, above the tracks; FIX 26 one height for all of shot 16;
+// FIX 24 shot 13 "and walked past" in the open wall left of her head; FIX 25 shot 20 up in the window area above both children
+const CAP_Y = [[25.4, 31.4, 1000], [56.26, 62.06, 260], [78.76, 81.16, 170], [49.01, 51.46, 650, { x: 180, width: 312, wrapAt: 9 }]];
+const capOpt = (time) => { const f = CAP_Y.find(([a, b]) => time >= a - 0.05 && time < b); return f && f[3] ? f[3] : {}; };
+function capPick(ph, faces, time = -1) { const fx = CAP_Y.find(([a, b]) => time >= a - 0.05 && time < b); if (fx) return fx[2]; const low = CAP_LOW.some(([a, b]) => time >= a - 0.05 && time <= b + 0.05); let best = CAPY[0], bs = 1e9; for (const y of low ? [1630, 260] : CAPY) { const b = capBox(ph, y), bad = faces.filter((f) => hit(b, f)).length; if (!bad) return y; if (bad < bs) { bs = bad; best = y; } } return best; }
 function phraseAt(ln, t) { const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi; }
 export function parts(time) {
   const b = body(time), ln = lineAtTime(time); let cap = "", box = null;
-  if (ln) { const pi = phraseAt(ln, time); if (pi >= 0) { const ph = ln.phrases[pi], y = capPick(ph, b.faces, time); cap = captionSvg(ln.phrases, time - ln.at, { ...OPT, y }); box = { ...capBox(ph, y), line: ln.id }; } }
+  if (ln) { const pi = phraseAt(ln, time); if (pi >= 0) { const ph = ln.phrases[pi], y = capPick(ph, b.faces, time); const co = capOpt(time); cap = captionSvg(ln.phrases, time - ln.at, { ...OPT, ...co, y }); box = { ...capBox(ph, y, co), line: ln.id }; } }
   return { pic: b.pic, cap, shot: b.shot, faces: b.faces, box };
 }
 export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end }));

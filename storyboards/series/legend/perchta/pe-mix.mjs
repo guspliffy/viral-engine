@@ -66,8 +66,8 @@ lp("dry-rustle", 58.3, 59.8, 0.55, 0.1, 0.2);                                   
 for (let i = 0; i < 6; i++) one("wa-chain", 60.1 + i * 0.28, 0.55, 0.45, i);         // chain links clink one by one
 // the bowl 62-79
 one("cushion-poof", 65.0, 0.7, 0.7, 1); one("wl-window", 65.7, 0.9, 1.0); lp("winter-wind", 65.7, 70.3, 0.3, 0.2, 0.4);   // quilt throw, window bang open, wind
-for (const tt of [72.6, 73.5, 74.4]) one("sip", tt, 0.8, 0.6, Math.round(tt));       // slurps x3
-one("blep", 75.2, 0.6, 0.4); one("sd-ring", 76.6, 0.3, 0.3);                          // lick, knife tick 76.6 (ring as tick)
+for (const tt of [75.15, 75.45]) one("sip", tt, 0.8, 0.6, Math.round(tt));           // slurps: she eats on "ate" (75.03), Sol r1 FIX 16
+one("blep", 75.7, 0.6, 0.4); one("sd-ring", 76.6, 0.3, 0.3);                          // lick, knife tick 76.6 (ring as tick)
 step(77.4, 0.7, 5); slap(77.95, 0.75, 5); one("dr-keyhole-click", 78.4, 0.9, 0.5, 1);   // leaves: step/slap, door latch 78.4
 // morning, you
 one("cl-kettle", 78.9, 0.5, 2.2); one("plates-clink", 80.4, 0.55, 0.6, 1);           // kettle hiss + spoon clink

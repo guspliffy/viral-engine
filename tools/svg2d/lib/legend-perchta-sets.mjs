@@ -16,6 +16,8 @@
 //      cam.zf (default 1) enlarges Leni's foreground bed about its head end: frame 0 = z 1.22, zf 2.5 (raked stage); the held moment = z 1.35, zf 1.6.
 //      st { door 0..1 (0 shut, 0.45 = a hand wide), latch 0..1, window 0..1 (opens inward), puff 0..1, light "moonBed" ("moonBedWindowOpen" for shots 18-19),
 //      footShadow px|null (null = no shadows; a number = both shadows slide that many px), straw t|null, heartGlow 0..1 (0.5), flame t, dim 0..1 (0) }.
+//      Sol round 1 additions: qpush 0..1 (Leni shoves her quilt toward the footboard: the cloth slides + bunches there, the mattress shows; default 0), sillBowl 1|0 (the full offering bowl, snow-dusted, on the outer sill of Sepp's window; default 0;
+//      drawn in front of the pane with the closed glass tint laid over it). slots.seppRail = { poly: [[x,y]x4] } Sepp's west side rail in set px: clip people standing beside the bed out of it so their robes pass behind it.
 //      North wall: prayer corner x 30-80 (crucifix + red holy lamp on its shelf h 150), door x 140-222 (lintel h 172), window x 232-292 (sill h 93). Ceiling underside h 185:
 //      boards + two beams (x 85, 255; faces 14 wide, #3a2f55) converge on the door. Leni's bed along the fourth wall SIDE-ON, head west (170 x 85, mattress 55, headboard 95,
 //      footboard 65, side board 30 with the heart, pillow 60 x 60), foreground 5.55 px/cm, floor y 2175. Sepp's bed on the east wall x 258-338, END-ON, head north under the window
@@ -401,7 +403,7 @@ function horse(x, y, s) {
 }
 // iron thumb latch on the door. cx,cy = pivot; lift 0..1
 function latchIron(cx, cy, lift, glowCol) {
-  const a = -26 * lift;
+  const a = 26 * lift;   // the free end pivots UP and clears the keeper (Sol r1 FIX 29)
   return `<path d="M${cx + 14},${cy - 18} L${cx + 26},${cy} L${cx + 14},${cy + 18} L${cx - 10},${cy + 8} L${cx - 10},${cy - 8} Z" fill="${OBJ.iron}" ${ik(2.4)}/>` +
     `<g transform="rotate(${n(a)} ${cx} ${cy})"><path d="M${cx - 62},${cy - 6} L${cx + 6},${cy - 7} L${cx + 6},${cy + 7} L${cx - 62},${cy + 4} Z" fill="${OBJ.iron}" ${ik(2.6)}/><path d="M${cx - 58},${cy - 3} L${cx + 2},${cy - 4}" stroke="${OBJ.ironHi}" stroke-width="${n3(2 / ZK)}" stroke-linecap="round"/><circle cx="${cx - 66}" cy="${cy}" r="9" fill="none" stroke="${INK}" stroke-width="${n3(8 / ZK)}"/><circle cx="${cx - 66}" cy="${cy}" r="9" fill="none" stroke="${OBJ.iron}" stroke-width="${n3(5 / ZK)}"/><path d="M${cx - 72},${cy - 3} q3,-5 8,-3" fill="none" stroke="${OBJ.ironHi}" stroke-width="${n3(1.6 / ZK)}"/></g>` +
     `<circle cx="${cx}" cy="${cy}" r="5" fill="${OBJ.ironHi}" ${ik(1.8)}/>` + [[cx + 14, cy - 12], [cx + 14, cy + 12], [cx - 4, cy]].map(([a1, b1]) => `<circle cx="${a1}" cy="${b1}" r="3" fill="${OBJ.ironHi}"/>`).join("") +
@@ -520,6 +522,8 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
   if (!open) s += doorBand(D.x + D.w / 2, D.y + D.h + D.gap * 3.5, 3.6, { w: D.w / 3.6, gap: D.gap, light: S.light, off: S.footShadow ?? 0, shadows: S.footShadow != null });
   // Sepp's window (x 232-292, sill h 93, its west 26 cm clear of his bed so Leni can stand at it) with the carved horse on the sill
   s += windowPanes(cmX(262), hY(93), 3.6, { open: S.window, puff: S.puff, sky: "night", t });
+  // FIX 3 (Sol round 1): sillBowl = the offering bowl standing on the outer sill (drawn in front of the pane; the closed pane's glass tint is laid over it); the bowl is gone once Leni's hands lift it
+  if (S.sillBowl) { s += bowl(cmX(262), hY(93) - 1, 3.6, { state: "full", snow: 1 }); if (S.window < 0.02) s += `<rect x="${n(cmX(262) - 22 * 3.6)}" y="${n(hY(93) - 62 * 3.6)}" width="${n(44 * 3.6)}" height="${n(58 * 3.6)}" fill="#9fb8f0" opacity="0.32"/>`; }
   s += horse(cmX(243), hY(93) - 2, 0.62);
   s += `<path d="M${n(cmX(279))},${n(hY(93) - 4)} q8,-8 16,0" fill="none" stroke="#c9a24a" stroke-width="${n3(3 / ZK)}"/>`;
   // the shelf + holy lamp (red glass #e06a2a) on its shelf at h 150, prayer corner
@@ -559,7 +563,9 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
   // ---- Leni's bed along the fourth wall, SIDE-ON, head end west: 170 x 85, mattress top 55, headboard 95, footboard 65, side board 30 with the heart, pillow 60 x 60
   { const FGx = lbX(0) + 40, FGy = LB.YB - 60, zf = S.zf;
     s += `<g transform="translate(${n(FGx)},${n(FGy)}) scale(${n3(zf)}) translate(${n(-FGx)},${n(-FGy)})">`;
-    const lq = (u, v) => lbP(u, v, lenZ(u, v));
+    // FIX 1 (Sol round 1): qpush 0..1 = Leni shoves the quilt toward the footboard (the cloth slides and bunches there; the mattress shows where it left)
+    const qp = clamp(S.qpush ?? 0), um = (u) => 162 - (162 - u) * (1 - 0.55 * qp);
+    const lq = (u, v) => lbP(um(u), v, lenZ(u, v) + 7 * qp * gauss(um(u), 150, 14) * (v < 0 ? 0.4 : 1));
     // the far rail + legs hide under the quilt; headboard (95 high, arched) and its post, side-on
     s += rect(lbX(0), lbY(95), 8 * LB.k, 95 * LB.k, L.wood, ik(3)) + path(`M${n(lbX(0))},${n(lbY(95))} Q${n(lbX(4))},${n(lbY(106))} ${n(lbX(8))},${n(lbY(95))} Z`, L.woodS, ik(2.6)) + `<circle cx="${n(lbX(4))}" cy="${n(lbY(106))}" r="${n(5 * LB.k * 0.5)}" fill="${L.wood}" ${ik(2.4)}/>` + `<path d="M${n(lbX(0.5))},${n(lbY(70))} h${n(7 * LB.k)} M${n(lbX(0.5))},${n(lbY(82))} h${n(7 * LB.k)}" stroke="${L.woodS}" stroke-width="${n3(3 / ZK)}"/>`;
     // the side board (30 high, h 22-52) facing the room, heart cut-out; legs
@@ -567,6 +573,7 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
     s += rect(lbX(8), lbY(22), 8 * LB.k, 22 * LB.k, L.woodS, ik(2.4)) + rect(lbX(154), lbY(22), 8 * LB.k, 22 * LB.k, L.woodS, ik(2.4));
     s += `<path d="${heartPath(lbX(85), lbY(29), 26)}" fill="#1c2a4a" ${ik(2.6)}/><path d="${heartPath(lbX(85), lbY(29), 26)}" fill="none" stroke="#8fa6d8" stroke-width="${n3(3 / ZK)}" opacity="0.5" transform="translate(0,3)"/>`;
     // the square pillow 60 x 60 against the headboard (soft, lying flat: top 69)
+    if (qp > 0.01) { const mt = [lbP(8, -2, 52), lbP(162, -2, 52), lbP(162, 82, 55), lbP(8, 82, 55)]; s += poly([lbP(8, 0, 51), lbP(162, 0, 51), lbP(162, 0, 56), lbP(8, 0, 56)], "#b9b4dc", ik(2.4)) + poly([lbP(8, 0, 56), lbP(162, 0, 56), lbP(162, 82, 56), lbP(8, 82, 56)], "#ddd8f0", ik(2.4)) + `<path d="M${pt(lbP(70, 6, 56))} q30,-6 60,2 M${pt(lbP(30, 40, 56))} q40,6 90,-4" fill="none" stroke="#aaa4d0" stroke-width="${n3(3 / ZK)}" stroke-linecap="round"/>`; void mt; }
     const pil = lbP(0, 0, 0); void pil;
     const pp = []; for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, ca = Math.cos(an), sa = Math.sin(an), c2 = 38 + 30 * Math.sign(ca) * Math.pow(Math.abs(ca), 0.5), v2 = 42 + 30 * Math.sign(sa) * Math.pow(Math.abs(sa), 0.5); pp.push(lbP(c2, v2, 56 + 12 * (1 - 0.55 * (Math.abs(c2 - 38) / 30 + Math.abs(v2 - 42) / 30) / 1))); }
     s += `<path d="${blobPath(pp.map(([x, y]) => ({ x, y })))}" fill="#e8e4f0" ${ik(3)}/>` + cut(lbX(36), lbY(66) - 40, 96, 22, 14, "#a8a4c8", `opacity="0.55"`, 10, 0.1) + `<path d="M${n(lbX(10))},${n(lbY(63))} q30,-10 70,-8 M${n(lbX(46))},${n(lbY(60))} q40,5 78,18" fill="none" stroke="#a8a4c8" stroke-width="${n3(3 / ZK)}" stroke-linecap="round"/>`;
@@ -574,7 +581,7 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
     const U = range(56, 162, 8.8), V = range(-10, 80, 10);
     const qm = quiltMesh(lq, U, V, OBJ.leni, OBJ.leniC, OBJ.leniS, OBJ.leniS, (u, v) => clamp(0.12 + (lenZ(u + 3, v) - lenZ(u - 3, v)) * -0.04 + (v < 0 ? 0.3 : 0) + (lenZ(u, v + 3) - lenZ(u, v - 3)) * -0.02));
     s += qm.svg + `<path d="M${qm.outline.map(pt).join(" L")} Z" fill="none" ${ik(3.2)}/>`;
-    s += `<path d="M${range(58, 160, 6).map((u) => pt(lbP(u, -1, lenZ(u, -1) + 1))).join(" L")}" fill="none" stroke="${OBJ.leniC}" stroke-width="${n3(8 / ZK)}" stroke-linecap="round" opacity="0.5"/>`;
+    s += `<path d="M${range(58, 160, 6).map((u) => pt(lbP(um(u), -1, lenZ(u, -1) + 1))).join(" L")}" fill="none" stroke="${OBJ.leniC}" stroke-width="${n3(8 / ZK)}" stroke-linecap="round" opacity="0.5"/>`;
     for (const [c0, v0, c1, v1, c2, v2] of [[70, 20, 62, 44, 80, 40], [100, 24, 112, 48, 92, 46], [122, 18, 134, 42, 116, 40], [140, 30, 152, 52, 134, 56]]) s += poly([lq(c0, v0), lq(c1, v1), lq(c2, v2)], OBJ.leniS, `opacity="0.32"`);
     // footboard (65 high) with its knob, in front of the quilt's end
     s += rect(lbX(162), lbY(65), 8 * LB.k, 65 * LB.k, L.wood, ik(3)) + `<circle cx="${n(lbX(166))}" cy="${n(lbY(65) - 6)}" r="${n(3.4 * LB.k * 0.5)}" fill="${L.wood}" ${ik(2.4)}/>` + `<path d="M${n(lbX(162.5))},${n(lbY(40))} h${n(7 * LB.k)}" stroke="${L.woodS}" stroke-width="${n3(3 / ZK)}"/>`;
@@ -605,6 +612,7 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
     leniPillow: { x: lbX(38), y: lbY(66), k: LB.k, rot: -78, note: "Leni propped on the square pillow (head end west, side-on), foreground plane 5.55 px/cm; frame 0 = cam.zf 2.5" },
     seppPillow: { ...(() => { const p = sepP(40, 24, 68); return { x: p[0], y: p[1] }; })(), k: 3.6 * sepS(24), rot: -90, note: "Sepp asleep end-on, head north on the pillow under the window; belly dome at b 74 cm (see seppBelly)" },
     seppBelly: { ...(() => { const p = sepP(40, 74, 74); return { x: p[0], y: p[1] }; })(), k: 3.6 * sepS(74), note: "the belly dome top (quilt h 74)" },
+    seppRail: { x: sepP(0, 4, 18)[0], y: sepP(0, 4, 18)[1], k: 0, poly: [sepP(0, 4, 18), sepP(0, 160, 18), sepP(0, 160, 50), sepP(0, 4, 50)], note: "Sepp's west side rail (set px polygon): draw people standing beside the bed UNDER it (clip them out of this polygon)" },
     perchta: { x: 600, y: 1505, k: 3.6, bent: 1, note: "Perchta standing in the room, bent under the beams (underside h 173); feet on the floor" },
     perchtaHold: { x: lerp(900, 1060, 0.1), y: 1560, k: 3.6 * 1.15, note: "Perchta bent over Sepp's bed at the held moment" },
     doorHall: { x: 580, y: 1500, k: 3.6, note: "Perchta in the hall behind the door (visible only through the crack)" },
@@ -957,8 +965,9 @@ export function houseOut(cam = CAM.houseOut, t = 0, st = {}) {
   const HX = 70, HW = 700;
   s += rect(HX, 1020, HW, 240, "#aab4e0", ik(3)) + rect(HX, 1020, HW, 34, "#8f9bd0") + rect(HX, 1236, HW, 28, "#5a6aa8", ik(2.4));
   s += rect(HX - 20, 900, HW + 40, 130, "#5a4468", ik(3)) + Array.from({ length: 12 }, (_, i) => `<path d="M${HX + i * 60},900 v130" stroke="#3a2a4a" stroke-width="${n3(4 / ZK)}"/>`).join("") + rect(HX - 30, 1018, HW + 60, 16, "#3a2a4a", ik(2.6));
+  // FIX 12 (Sol round 1): the chimney is drawn BEFORE the roof and runs down to y 840, so its base sits behind the roof slope (no sky under it) at every zoom
+  s += rect(HX + HW - 140, 600, 54, 240, "#6a5a7a", ik(2.6)) + rect(HX + HW - 148, 588, 70, 22, "#f4f8ff", ik(2.2));
   s += path(`M${HX - 80},900 L${HX + HW / 2},640 L${HX + HW + 80},900 Z`, "#4a3a5e", ik(3.2)) + path(`M${HX - 80},900 L${HX + HW / 2},640 L${HX + HW + 80},900 L${HX + HW + 50},880 L${HX + HW / 2},672 L${HX - 50},880 Z`, "#f4f8ff", ik(2.6)) + `<path d="M${HX - 70},896 q60,24 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t100,0" fill="#f4f8ff" ${ik(2.4)}/>`;
-  s += rect(HX + HW - 140, 600, 54, 130, "#6a5a7a", ik(2.6)) + rect(HX + HW - 148, 588, 70, 22, "#f4f8ff", ik(2.2));
   for (let i = 0; i < 4; i++) { const ph = t * 0.35 + i / 4, u = ph - Math.floor(ph); s += `<circle cx="${n(HX + HW - 113 + Math.sin(u * 6 + i) * 14 + u * 30)}" cy="${n(580 - u * 150)}" r="${n(12 + u * 26)}" fill="#cfd8f0" opacity="${op(0.5 * (1 - u))}"/>`; }
   s += `<path d="M${HX + HW / 2 - 40},820 L${HX + HW / 2},770 L${HX + HW / 2 + 40},820 L${HX + HW / 2 + 40},880 L${HX + HW / 2 - 40},880 Z" fill="#2a2450" ${ik(2.4)}/><path d="M${HX + HW / 2},770 v110 M${HX + HW / 2 - 40},830 h80" stroke="#8fa6d8" stroke-width="${n3(3 / ZK)}"/>`;
   // windows: dark ones catch the moon, ONE is warm (the kitchen window with the bowl)
