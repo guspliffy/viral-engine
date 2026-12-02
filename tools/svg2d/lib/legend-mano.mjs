@@ -1340,20 +1340,21 @@ export function furPalm(cx, cy, rx, ry, rot, dir, k, o = {}) {
 // round the far side with their hooked tips over the shin's front edge, the thumb across the near face, the knit creased at both
 // edges of the grip. o.g 0..1 (0 = open, below; 1 = locked), o.pull (cm the knit is dragged down by the grip). -> { back, front }
 export function gripAnkle(lf, o = {}) {
-  const ease = (x) => x * x * (3 - 2 * x), tf = lf.tf, L = lf.L, k = lf.k, g = clamp(o.g ?? 1), gc = ease(clamp((g - 0.35) / 0.65)), dv = lerp(12, 0, ease(clamp(g / 0.5))), P = (u, v) => tf([u, v + dv]);
+  const ease = (x) => x * x * (3 - 2 * x), tf = lf.tf, L = lf.L, k = lf.k, g = clamp(o.g ?? 1), gc0 = ease(clamp((g - 0.35) / 0.65)), GD = [0, 2 / 30, 4 / 30, 6 / 30, 8 / 30], stg = o.gt != null, gcI = (i) => (stg ? ease(clamp((o.gt - GD[i]) / (o.gdur ?? 0.16))) : gc0), gc = stg ? gcI(4) : gc0,   // R2 4.1: o.gt (s since the grip began) staggers the fingers: index, +2, +4, +6, thumb +8 frames
+   dv = lerp(12, 0, ease(clamp(g / 0.5))), P = (u, v) => tf([u, v + dv + (o.al ?? 0)]);   // o.al (cm): the grip slides down the foot with the cuff (R2 4.6)
   const dir = (() => { const a = P(6, L - 4), b = P(13, L + 6), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; })();
   let back = "", front = "";
   const pc = P(5.4, L - 4.6), ang = Math.atan2(dir[1], dir[0]) * 180 / Math.PI;
   back += `<ellipse cx="${n(pc[0])}" cy="${n(pc[1] + 2 * k)}" rx="${n(7 * k)}" ry="${n(3 * k)}" fill="#06040e" opacity="0.4" filter="url(#mBlur3)"/>`;
   back += furPalm(pc[0], pc[1], 5.6, 4.4, ang + 90, dir, k, { wrist: 10, rim: o.rim ?? 0.6 });
   // the far-side finger roots, seen past the calf's back edge
-  [L - 8.6, L - 6.4, L - 4.2, L - 2.0].forEach((v, i) => { back += furDigit([P(5.5, v + 1.5), P(3.8, v), P(1.6 - 0.6 * gc, v - 0.2)], 2.1, k, { seed: i }); });
+  [L - 8.6, L - 6.4, L - 4.2, L - 2.0].forEach((v, i) => { back += furDigit([P(5.5, v + 1.5), P(3.8, v), P(1.6 - 0.6 * gcI(i), v - 0.2)], 2.1, k, { seed: i }); });
   // the hooked tips over the shin's front edge (in front), closing in from the far side
-  [L - 8.6, L - 6.4, L - 4.2, L - 2.0].forEach((v, i) => { const reach = lerp(-0.5, 1.4 + 0.25 * (i % 2), gc); if (gc < 0.05) return;
+  [L - 8.6, L - 6.4, L - 4.2, L - 2.0].forEach((v, i) => { const gi = gcI(i), reach = lerp(-0.5, 1.4 + 0.25 * (i % 2), gi); if (stg ? o.gt < GD[i] : gi < 0.05) return; const fo = stg ? clamp((o.gt - GD[i]) / 0.07) : 1, f0len = front.length;
     front += `<ellipse cx="${n(P(-2.4 - reach * 0.5, v)[0])}" cy="${n(P(-2.4 - reach * 0.5, v)[1] + 0.8 * k)}" rx="${n(1.5 * k)}" ry="${n(0.8 * k)}" fill="#0a0612" opacity="0.45" filter="url(#mBlur1)"/>`;
-    front += furDigit([P(-1.2, v - 0.3), P(-2.3 - reach * 0.6, v - 0.1), P(-2.4 - reach, v + 0.5)], 1.9, k, { seed: i + 10, curl: (() => { const a = P(0, v), b = P(-1, v + 1.2); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l * 0.3 + (a[0] - b[0]) / l * 0.0, (b[1] - a[1]) / l]; })() }); });
+    front += furDigit([P(-1.2, v - 0.3), P(-2.3 - reach * 0.6, v - 0.1), P(-2.4 - reach, v + 0.5)], 1.9, k, { seed: i + 10, curl: (() => { const a = P(0, v), b = P(-1, v + 1.2); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l * 0.3 + (a[0] - b[0]) / l * 0.0, (b[1] - a[1]) / l]; })() }); ; if (fo < 1) front = front.slice(0, f0len) + `<g opacity="${fo.toFixed(2)}">` + front.slice(f0len) + `</g>`; });
   // the thumb across the near face, from the palm's lower edge up and over to the front
-  if (gc > 0.02) { const t0 = P(3.4, L - 1.4), t1 = P(lerp(3.2, 0.6, gc), lerp(L - 1.6, L - 4.4, gc)), t2 = P(lerp(3.0, -1.6, gc), lerp(L - 1.8, L - 6.6, gc));
+  if (stg ? o.gt >= GD[4] : gc > 0.02) { const t0 = P(3.4, L - 1.4), t1 = P(lerp(3.2, 0.6, gc), lerp(L - 1.6, L - 4.4, gc)), t2 = P(lerp(3.0, -1.6, gc), lerp(L - 1.8, L - 6.6, gc));
     front += `<ellipse cx="${n(t1[0])}" cy="${n(t1[1] + 1.2 * k)}" rx="${n(2.6 * k)}" ry="${n(1.1 * k)}" fill="#0a0612" opacity="0.4" filter="url(#mBlur3)"/>`;
     front += furDigit([t0, t1, t2], 2.6, k, { seed: 30, rim: 0.5 }); }
   // the knit creased at the grip's edges (stripes bunch above and below the fingers)
@@ -1426,7 +1427,7 @@ export function kidHead(x, y, k, o = {}) {
   const who = o.who ?? "V", [sk0, skS0, skL0] = SKIN[who], amb = o.amb ?? M.ambC, sk = mul(sk0, amb), skS = mul(skS0, amb), skL = mul(skL0, amb);
   const hair = mul(PAL.hair, mix(amb, "#ffffff", 0.2)), hairL = mix(mul(PAL.hairL, amb), M.rim, 0.25);
   const turn = clamp((o.turn ?? 0) * 0.5 + 0.5) * 2 - 1, th = turn * 0.72, blink = clamp(o.blink ?? 0), fear = clamp(o.fear ?? 0), hold = clamp(o.hold ?? 0);
-  const rel = clamp(o.relief ?? 0), sleep = !!o.sleep, talk = clamp(o.talk ?? 0), lx = clamp((o.lookX ?? 0) * 0.5 + 0.5) * 2 - 1, ly = clamp((o.lookY ?? 0) * 0.5 + 0.5) * 2 - 1;
+  const frown = clamp(o.frown ?? 0), press = clamp(o.press ?? 0), rel = clamp(o.relief ?? 0), sleep = !!o.sleep, talk = clamp(o.talk ?? 0), lx = clamp((o.lookX ?? 0) * 0.5 + 0.5) * 2 - 1, ly = clamp((o.lookY ?? 0) * 0.5 + 0.5) * 2 - 1;
   const rx = who === "V" ? 7.4 : 7.6, ry = who === "V" ? 9.2 : 8.6, F = (u, v) => `${n(u * k)},${n(v * k)}`, P2 = (u, v) => [u * k, v * k];
   const warm = o.light?.warm ?? M.candle, key = o.light?.key ?? [1, -0.4], kl = Math.hypot(key[0], key[1]) || 1, kd = [key[0] / kl, key[1] / kl];
   const fx = (phi, r = rx) => r * Math.sin(phi + th), vis = (phi) => Math.cos(phi + th);
@@ -1499,8 +1500,8 @@ export function kidHead(x, y, k, o = {}) {
     s += `<path d="M${F(ex - w * 0.6, bot - hh * 0.05)} Q${F(ex, bot + hh * 0.18)} ${F(ex + w * 0.75, bot - hh * 0.25)}" stroke="${skS}" stroke-width="${n(lwF)}" fill="none" opacity="0.9" stroke-linecap="round"/>`;
   }
   // ---- brows: thick, soft; fear lifts the inner ends, relief relaxes them
-  for (const sd of [-1, 1]) { const phi = sd * 0.44, v2 = vis(phi); if (v2 < 0.12) continue; const ex = fx(phi, rx * 0.97), w = EW * (0.5 + 0.5 * v2), by = -1.35 - (who === "T" ? -0.2 : 0), inn = ex - sd * Math.sign(Math.cos(th) || 1) * w * 0.9, out = ex + sd * Math.sign(Math.cos(th) || 1) * w * 1.05;
-    const iy2 = by - 0.45 * fear + 0.2 * rel + (sleep ? 0.2 : 0), oy2 = by + 0.15 + 0.25 * fear;
+  for (const sd of [-1, 1]) { const phi = sd * 0.44, v2 = vis(phi); if (v2 < 0.12) continue; const ex = fx(phi, rx * 0.97), w = EW * (0.5 + 0.5 * v2), by = -1.35 - (who === "T" ? -0.2 : 0), sg = Math.sign(Math.cos(th) || 1), shF = 0.7 * frown * sg * sd, inn = ex - sd * sg * w * 0.9 - shF, out = ex + sd * sg * w * 1.05 - shF * 0.4;   // R2 3.4: frown draws the brow toward the middle and lowers its inner end
+    const iy2 = by - 0.45 * fear + 0.2 * rel + (sleep ? 0.2 : 0) + 0.7 * frown, oy2 = by + 0.15 + 0.25 * fear - 0.15 * frown;
     s += `<path d="M${F(inn, iy2 + 0.15)} Q${F((inn + out) / 2, Math.min(iy2, oy2) - 0.55)} ${F(out, oy2)} Q${F((inn + out) / 2, Math.min(iy2, oy2) - 0.05)} ${F(inn, iy2 + 0.15)} Z" fill="${hair}" stroke="${hair}" stroke-width="${n(lwF * 1.4)}" stroke-linejoin="round"/>`; }
   // ---- nose: a small soft button, the shadow on the far side, a light on the tip
   { const nx2 = Math.sin(th) * rx * 0.95, ny2 = 3.4, sd = th >= 0 ? -1 : 1;
@@ -1509,7 +1510,7 @@ export function kidHead(x, y, k, o = {}) {
     s += ell((nx2 - sd * 0.3) * k, (ny2 - 0.2) * k, 0.55 * k, 0.4 * k, skL, `opacity="0.6" filter="url(#mBlur1)"`); }
   // ---- mouth: pressed (hold), a whisper (talk), fear (a small open o), relief (a small soft smile), asleep (slightly open)
   { const mx = Math.sin(th) * rx * 0.86, my = 5.1 - (who === "T" ? 0.1 : 0), mw = 1.55 * (1 - 0.2 * hold) * (1 - 0.38 * fear * (1 - hold)) * (0.7 + 0.3 * Math.cos(th));
-    const op = sleep ? 0.25 : Math.max(talk * (0.5 + 0.5 * Math.abs(Math.sin((o.t ?? 0) * 13))), fear * 0.75) * (1 - hold);
+    const op = sleep ? 0.25 * (1 - press) : Math.max(talk * (0.5 + 0.5 * Math.abs(Math.sin((o.t ?? 0) * 13))), fear * 0.75) * (1 - hold);
     const lipC = mul(who === "V" ? "#8a4a44" : "#a85a50", amb);
     if (op > 0.08) { s += `<path d="M${F(mx - mw * 0.8, my)} Q${F(mx, my - 0.35)} ${F(mx + mw * 0.8, my)} Q${F(mx, my + 0.4 + op * 1.6)} ${F(mx - mw * 0.8, my)} Z" fill="${mul("#4a1a22", amb)}" stroke="${INK}" stroke-width="${n(lwF)}"/>`; if (op > 0.3) s += `<path d="M${F(mx - mw * 0.5, my - 0.1)} Q${F(mx, my - 0.25)} ${F(mx + mw * 0.5, my - 0.1)} L${F(mx + mw * 0.45, my + 0.25)} Q${F(mx, my + 0.15)} ${F(mx - mw * 0.45, my + 0.25)} Z" fill="${mul("#f2ece6", amb)}" opacity="0.9"/>`; }
     else { const smile = rel * 0.45 - fear * 0.25, curve = `M${F(mx - mw, my + 0.05 - smile * 0.3)} Q${F(mx, my + 0.3 + smile * 0.7 - hold * 0.25)} ${F(mx + mw, my + 0.05 - smile * 0.3)}`; s += `<path d="${curve}" stroke="${INK}" stroke-width="${n(lw * (1 + 0.2 * hold))}" fill="none" stroke-linecap="round"/>`; }
