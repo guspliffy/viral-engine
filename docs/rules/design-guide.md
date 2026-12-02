@@ -563,3 +563,10 @@ newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fabl
 not have this paper yet). Villisca's Fable round 1, WITH the paper: A1 head sizes (15 shots 30-140 px), A4.3 no true 3/4 or back view +
 plank arms, A5 cloth over bodies shows no body, A10 stage-flat exteriors, A8 no light landing, A2 inserts without naming parts;
 the measuring pass covered hero stills only, never head sizes.
+
+**NEW kinds from Villisca's Sol round 1 (2 Dec), one how-to line each (both fixed and confirmed on the final strips):**
+- **Crowd copies of a main character:** no crowd figure may share a main character's hair, collar, belt or skirt
+  colour; vary every crowd figure by seed (hair colour, coat or skirt colour, moustache, hat) and check the crowd
+  shots side by side with the cast sheet.
+- **A prop seen from two angles** (the bacon by the axe, the girls' quilt under the sheet): the prop keeps its place,
+  colour and pattern in every angle of the same moment; list each such prop with its spot once and draw it from that list.
