@@ -41,6 +41,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 1. Topic and story
 
+- **Story locked shot by shot before any build** (Jonny, 2 Dec: "build the story out properly before starting the video creation ... we redo a lot after the first rough draft"): the full shot list with lines, timings and a SHOT-SPEC block per shot goes to Jonny and is OK'd before design or board work starts; after that only fixes, no story rewrites [m:cost-per-video-read; ON TRIAL since 2 Dec: no story rewrite after the rough draft on the next 2 videos]
+- **Swipe-risk pass on the locked story** (Jonny, 2 Dec): mark every moment a viewer could get bored and swipe, and fix it before the build: no long still frames (max hold 2.5 s, real motion in every shot), no run of calm beats in a row, no calm beat right after a high that does not build tension for the next one; each calm beat must set up the next scare [m:cost-per-video-read; m:bored-check-tension-sandwich; IN FORCE since 2 Dec]
 - A title line a stranger can picture; a topic our viewers already know, with physical action; else change the idea [S1; IN FORCE]
 - Topic check `python3 tools/topic-check.py "<title>"` into the outline; it warns, never decides [S1; ON TRIAL since 19 Nov: 30 posts]
 - Data, 2 Dec: winners open on a person at home at night, danger already inside; far, outdoor and object tales stay low [m-file retention-read-2026-12-02 (memory only); DATA]
