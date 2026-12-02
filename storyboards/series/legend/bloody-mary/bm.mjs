@@ -127,7 +127,7 @@ function sinkSide(t, o = {}) {
   s += `<path d="${gl}" stroke="#73596a" stroke-width="3"/>`;
   const M = [[610, 300], [1080, 150], [1080, 1470], [610, 1350]], Mi = [[634, 330], [1080, 192], [1080, 1432], [634, 1322]];
   s += poly(M, "#8a6a44", `stroke="${INK}" stroke-width="3"`) + `<clipPath id="bmSS"><polygon points="${pts(Mi)}"/></clipPath><g clip-path="url(#bmSS)">` + poly(Mi, "#2e2f4c") + BM.glow(960, 1230, 340, "warm", 0.55 * (1 - 0.4 * d));
-  s += `<g opacity="0.8" filter="url(#bm-glass)">${BM.headAt("mia", o.rx ?? 860, 820, 8.6, { look: [-0.7, 0], th: -25, fear: o.fear ?? 0.3, mouth: o.talk > 0.2 ? "o" : "press", smile: o.smile ?? 0 }, t)}</g>`;
+  s += `<g opacity="0.8" filter="url(#bm-glass)">${BM.headAt("mia", o.rx ?? 860, 820, 8.6, { look: [-0.7, 0], th: -25, fear: o.fear ?? 0.3, mouth: o.talk > 0.2 ? "o" : "press", smile: o.smile ?? 0, neck: 15, collar: BM.CH.mia.top }, t)}</g>`;
   s += BM.candle(985, 1330, 6, t + 0.05, { lit: 1, dip: d }) + poly([[634, 330], [760, 290], [700, 1340], [634, 1322]], "#ffffff", `opacity="0.06"`) + `</g>`;
   s += poly([[0, 1380], [1080, 1470], [1080, 1580], [0, 1500]], "#ddd6ca", `stroke="${INK}" stroke-width="3"`) + poly([[0, 1500], [1080, 1580], [1080, 1920], [0, 1920]], "#7d6c78", `stroke="${INK}" stroke-width="3"`);
   s += `<ellipse cx="690" cy="1460" rx="190" ry="34" fill="#c9cdd2" stroke="${INK}" stroke-width="3"/><ellipse cx="690" cy="1466" rx="150" ry="20" fill="#9aa2ac"/>`;
@@ -220,7 +220,7 @@ shot("19", "L18", () => LN("L18").at - 0.2, [1.0, 1.26, 540, 900], (u, x) => ({ 
 // 20: close two-shot, their faces on the pillows, breathing; Zoe's eyes go to the curtains
 shot("20", "L18", () => LN("L18").end + 0.5, [1.0, 1.1, 560, 1000], (u, x) => { const tt = x.t, bM = SIN(tt, 3.1), bZ = SIN(tt, 2.2, 1), zl = E((u - 0.45) / 0.35);
   let s = `<rect width="${W}" height="${H}" fill="#3a3050"/>` + BM.pillow(330, 1090 + 4 * bM, 480, 330, "#e6deef") + BM.pillow(760, 1090 + 4 * bZ, 480, 330, "#dfe8e4");
-  s += BM.headAt("mia", 330, 950 + 6 * bM, 15, { rot: -10 + 2 * bM, look: [0.1, -0.35], fear: 0.55, mouth: "press", blink: pulse(u, 1.25, 0.08) }, tt) + BM.headAt("zoe", 760, 950 + 6 * bZ, 15, { rot: 10 - 6 * zl, th: 22 * zl, look: [lerp(-0.2, 1, zl), lerp(0, -0.55, zl)], fear: lerp(0.15, 0.7, zl) }, tt);
+  s += BM.headAt("mia", 330, 950 + 6 * bM, 15, { rot: -10 + 2 * bM, look: [0.1, -0.35], fear: 0.55, mouth: "press", blink: pulse(u, 1.25, 0.08), neck: 15, collar: BM.CH.mia.top }, tt) + BM.headAt("zoe", 760, 950 + 6 * bZ, 15, { neck: 15, collar: BM.CH.zoe.top, rot: 10 - 6 * zl, th: 22 * zl, look: [lerp(-0.2, 1, zl), lerp(0, -0.55, zl)], fear: lerp(0.15, 0.7, zl) }, tt);
   s += `<path d="M-20,${n(1190 + 14 * bM)} Q330,${n(1120 + 16 * bM)} 580,${n(1210 + 10 * bM)} L580,1940 L-20,1940 Z" fill="#c76f8a" stroke="${INK}" stroke-width="3"/><path d="M520,${n(1215 + 10 * bZ)} Q760,${n(1130 + 16 * bZ)} 1100,${n(1195 + 14 * bZ)} L1100,1940 L520,1940 Z" fill="#3f8f86" stroke="${INK}" stroke-width="3"/>`;
   s += `<path d="M960,0 L1080,0 L1080,1300 L${n(990 + 14 * SIN(tt, 1.3))},1300 Q${n(1010 + 10 * SIN(tt, 1.1))},650 960,0 Z" fill="#2f6f73" stroke="${INK}" stroke-width="3"/>` + BM.glow(1040, 500, 800, "cool", 0.35);
   return { s, g: [760, 700, 0.45, 1150], f: [[330, 950, 160], [760, 950, 160]] }; });
