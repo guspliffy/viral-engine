@@ -27,6 +27,10 @@ directors wrote everything themselves in their big threads.
   strips and sheets and sends numbered fixes that say what is wrong and how to fix it (shot, what, number).
 - **Fable 5.2 instructs and reviews designs:** it designs the people and creatures as a written spec plus the
   reference sheet the builder draws to, and does the one check of the built sheets; it writes no rig code.
+- **Clear instructions (Jonny, 2 Dec: "the instructions for the builders must be clear enough for them to execute
+  properly"):** every board build goes out as a filled shot spec and every fix as a numbered fix list, both from
+  `docs/templates/SHOT-SPEC.md`, sent with `docs/templates/BRIEF.md`. No line left empty; a builder that would have
+  to guess stops and asks.
 - **Quality guard (8 Nov lesson, "the story logic was delegated"):** the logic lives in the director's shot spec,
   never in the builder's head. A builder that has to guess asks instead of choosing. Two builder rounds on one item,
   then the Opus senior builder takes it (rig, new checks, hard engine work); a third, the director.
