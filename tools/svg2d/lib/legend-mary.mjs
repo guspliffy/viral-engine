@@ -994,8 +994,11 @@ export function bathDoor(t = 0, o = {}) {
   s += R(dx - 30, dy - 30, dw + 60, dh + 30, TILE.wood, `stroke="${INK}" stroke-width="2.6"`) + R(dx, dy, dw, dh, "#121a36");
   if (o.zoe !== 0) {
     const zk = 14.3, zx = dx + gap * 0.5, zy = 860, zz = o.zoe ?? 1, cg = uid("cg");
-    s += `<path d="M${f(zx - 260)},${f(zy + 640)} Q${f(zx - 240)},${f(zy + 300)} ${f(zx)},${f(zy + 290)} Q${f(zx + 240)},${f(zy + 300)} ${f(zx + 260)},${f(zy + 640)} Z" fill="${C.zPj}" stroke="${INK}" stroke-width="3"/>`;
-    s += headAt("zoe", zx, zy, zk, { th: 12, mouth: "grin", smile: 1, look: [-0.6, 0.1], neck: 15, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
+    // head with its own neck + collar (the collar = the shoulders); the body block continues from the collar's bottom edge, clipped to the crack
+    const zs = zk * CH.zoe.P.hs, zyb = zy + 37 * zs, zbw = 34 * zs, zcl = uid("zk");
+    s += `<clipPath id="${zcl}"><rect x="${dx - 30}" y="0" width="${gap + 30}" height="2000"/></clipPath><g clip-path="url(#${zcl})">`;
+    s += headAt("zoe", zx, zy, zk, { th: 12, mouth: "grin", smile: 1, look: [-0.6, 0.1], neck: 15, collar: CH.zoe.top, collarDots: 7, lt: { dir: [0.1, 1], col: "#cfe6ff", a: 0.65, sh: 0.55 } }, t);
+    s += R(zx - zbw, zyb - 3, 2 * zbw, 2100 - zyb, C.zPj) + L(`M${f(zx - zbw)},${f(zyb - 3)} L${f(zx - zbw)},2100 M${f(zx + zbw)},${f(zyb - 3)} L${f(zx + zbw)},2100`, 3, INK) + `</g>`;
     s += `<defs><radialGradient id="${cg}"><stop offset="0" stop-color="#cfe6ff" stop-opacity="${op(0.55 * zz)}"/><stop offset="0.5" stop-color="#cfe6ff" stop-opacity="${op(0.25 * zz)}"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(zx)}" cy="${f(zy + 130)}" rx="250" ry="210" fill="url(#${cg})"/>`;
     const ph = 0.6 * 24 * zk, pw2 = ph * 0.52, hx = zx + 40, hy = zy + 330 + ph * 0.55;
     s += phone(hx - pw2 / 2, hy - ph, pw2, ph, { glass: "#e6f1ff", rot: -6 }) + `<g filter="url(#bm-ol2)">${attachedArm({ root: { x: hx + 150, y: 2000 }, hand: { x: hx, y: hy + 10 }, scale: 6.4 * zk / 176, sleeve: C.zPj, skin: C.zSkin, pose: "grip", look: "simple", mitt: true })}</g>`;
@@ -1082,7 +1085,7 @@ export function phoneHeld(t = 0, o = {}) {
 export function phonePillow(t = 0, o = {}) {
   const bz = (o.buzz ?? 1) * (Math.sin(t * 90) * 4), px = 200 + bz, py = 760;
   let s = R(0, 0, W, H, "#c76f8a") + glow(540, 300, 1000, "warm", 0.4) + pillow(540, 900, 1200, 900, "#f2ece0", { dent: 60 }) + `<defs><filter id="bm-dk35"><feComponentTransfer><feFuncR type="linear" slope="0.65"/><feFuncG type="linear" slope="0.65"/><feFuncB type="linear" slope="0.65"/></feComponentTransfer></filter></defs><g filter="url(#bm-dk35)" transform="translate(1010,1700) rotate(-84)">${bunny(0, 0, 26)}</g>`;   // Fable R2 K: one phone length, lying down, 35 % darker
-  s += contact(px + 170, py + 620, 220, 0.7, 0.12) + phone(px, py, 340, 620, { rot: 8, screen: glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4 }, t)}</g>`, wake: o.wake ?? 0 });
+  s += contact(px + 170, py + 620, 220, 0.7, 0.12) + phone(px, py, 340, 620, { rot: 8, screen: glow(px + 240, py + 130, 100, "warm", 0.3) + `<g filter="url(#bm-dim)" opacity="0.8">${headAt("mia", px + 150, py + 360, 6.4, { th: 0, look: [0, -0.3], fear: 0.2, lwAbs: 2.4, neck: 15, collar: C.mPj }, t)}</g>`, wake: o.wake ?? 0 });
   // Mia's hand reaching in from the bottom
   if (o.reach) s += `<g filter="url(#bm-ol2)">${attachedArm({ root: { edge: "bottom", at: 0.3 }, hand: { x: 300, y: 1700 - o.reach * 120 }, scale: 1.1, sleeve: C.mPj, skin: C.mSkin, pose: "open", look: "simple" })}</g>`;
   return { svg: s + shade(540, 900, 1300, 0.3, C.night, 1) };
