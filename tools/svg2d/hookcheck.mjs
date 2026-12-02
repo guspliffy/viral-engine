@@ -21,7 +21,28 @@
 // picture, so their SHOTS.md decides. Missed: Pandora (backstory as dialogue, "He had just stolen fire").
 // Every finding is a WARN (exit 0; --strict exits 1): move the line or the picture after 10 s, or keep it over the
 // threat in the same place and write that next to the shot.
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Voice refs (Jonny, 2 Dec 2026: legend-kid-ref came back in Bloody Mary after he had rejected it twice): every "ref" a
+// lines.json names (any depth: "voices": {"K": {"ref": "engine/voice/targets/x.wav"}}, "targets/x.wav", absolute paths)
+// is looked up by file name in engine/voice/refs.json. rejected = FAIL VOICE (exit 1), trial or not listed = NOTE VOICE.
+export function voiceRefs(d, out = new Set()) {
+  if (Array.isArray(d)) for (const x of d) voiceRefs(x, out);
+  else if (d && typeof d === "object") for (const [k, v] of Object.entries(d)) { if (k === "ref" && typeof v === "string" && /\.wav$/i.test(v)) out.add(basename(v)); else voiceRefs(v, out); }
+  return out;
+}
+export function checkVoices(d, refsPath = join(dirname(fileURLToPath(import.meta.url)), "../../engine/voice/refs.json")) {
+  const reg = existsSync(refsPath) ? JSON.parse(readFileSync(refsPath, "utf8")) : {}, out = [];
+  for (const f of [...voiceRefs(d)].sort()) {
+    const e = reg[f];
+    if (!e || f === "_about") out.push({ fail: false, msg: `NOTE VOICE ${f} not in engine/voice/refs.json: add it with Jonny's verdict` });
+    else if (e.status === "rejected") out.push({ fail: true, msg: `FAIL VOICE ${f}: ${e.note}` });
+    else if (e.status === "trial") out.push({ fail: false, msg: `NOTE VOICE ${f} is on trial: ${e.note}` });
+  }
+  return out;
+}
 
 const MARKS = [
   ["PLACE", /\bIn (old |ancient )?[A-Z][a-zA-ZÀ-ſ]+(?:,? [A-Z][a-zA-Z]+)?[,.]/],
@@ -82,5 +103,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const len = estLength(lines);
   const posted = len.s / POSTED;
   console.log(`length: ~${len.s.toFixed(0)} s at normal speed (~${posted.toFixed(0)} s posted at ${POSTED}x) from ${len.words} words + 0.3 s between lines${posted < SHORT_S ? ` -> NOTE SHORT: words alone reach under the ${SHORT_S}-${LONG_S} s aim; add the planned silent and action beats from the shot table, and if it still falls short add a real scene (a rehook, another scare, a rule tested), never padding` : posted > LONG_S ? ` -> NOTE LONG: over ${LONG_S} s posted from words alone; cut a line that repeats a beat` : ""}`);
-  process.exit(n && a.includes("--strict") ? 1 : 0);
+  const vc = checkVoices(d); for (const v of vc) console.log(v.msg);
+  process.exit((n && a.includes("--strict")) || vc.some((v) => v.fail) ? 1 : 0);
 }
