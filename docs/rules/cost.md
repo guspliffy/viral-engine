@@ -1,4 +1,4 @@
-# Cost per video: small threads, one design, builders fix (Jonny, 2 Dec 2026, ON TRIAL)
+# Cost per video: builders build, small threads, one design (Jonny, 2 Dec 2026, ON TRIAL)
 
 Why: measured on 2 Dec 2026 (each thread's own usage record, list-price dollars), a video made the 1 Dec way cost
 about twice an older one: Axeman $110 against $36-78 for the seven videos of 29-30 Nov. Three causes:
@@ -11,26 +11,31 @@ about twice an older one: Axeman $110 against $36-78 for the seven videos of 29-
 Read with all numbers: https://claude.ai/artifact/3Hj6i1yN9LLW1Lokz8VC8M. Length (90-120 s) is Jonny's quality call
 and is not cut here. No fixed budget per video (Jonny, 10 Nov); the trial compares cost and quality.
 
-## Builders are back (Jonny, 2 Dec 2026: "we should use the builders again ... build our workflow around quality and efficiency")
+## Builders build, the big models instruct and review (Jonny, 2 Dec 2026)
 
-Why they vanished: a builder never writes the clip, the camera or the acting (8 Nov), and in an svg2d video every
-shot is one board file holding all three, so directors stopped handing work out. The line stays where quality needs
-it, and the mechanical work goes back to builders:
-- **Director (Opus) keeps:** story, staging, camera, acting, timing of beats, which Sol items to fix and how, every
-  look decision, the check of each builder result on strips and sheets.
-- **Builder (Sonnet 5.5 high) does, from a numbered list with exact numbers:** Sol items the director has turned into
-  a fix (shot, what, number), contacts and grips, pops at cuts, positions and timings already decided, precheck
-  clean-up, a set, prop or plate from the Opus spec, sound picks, strips and sheets. It may edit the board file for
-  exactly those items and nothing else, and reports in under 30 lines.
-- **Senior builder (Opus, high):** rig items (arms, heads, bodies) and new checks or tools, in its own fresh context.
-- Quality guard: a builder's change that touches acting or camera is sent back; two builder rounds on one item,
-  then the director takes it.
+Jonny: "we should use the builders again" and "builders should build the bigger models should instruct and review
+then tell the builders what needs fixing and how to do this". Why they had vanished: a builder never wrote the clip,
+the camera or the acting (8 Nov), and in an svg2d video every shot is one board file holding all three, so the
+directors wrote everything themselves in their big threads.
+
+- **Builder (Sonnet 5.5 high) writes all the code:** the board (every shot), the character and creature rig code
+  from Fable's design spec, sets, props and light from the Opus spec, sound, the fixes, precheck clean-up, strips
+  and sheets. One task per brief, in its own fresh context, report under 30 lines.
+- **Director (Opus) instructs and reviews:** it decides story, staging, camera, acting and timing and writes them
+  as a shot spec the builder can follow without guessing (per shot: who is where, who looks where and why, what the
+  viewer must see before the next beat, cause and effect, camera numbers, beat times). It reviews the builder's
+  strips and sheets and sends numbered fixes that say what is wrong and how to fix it (shot, what, number).
+- **Fable 5.2 instructs and reviews designs:** it designs the people and creatures as a written spec plus the
+  reference sheet the builder draws to, and does the one check of the built sheets; it writes no rig code.
+- **Quality guard (8 Nov lesson, "the story logic was delegated"):** the logic lives in the director's shot spec,
+  never in the builder's head. A builder that has to guess asks instead of choosing. Two builder rounds on one item,
+  then the Opus senior builder takes it (rig, new checks, hard engine work); a third, the director.
 
 ## The four rules
 
 1. **A fresh, small context per phase.** The phases are: story (options, script, first-10-s check), design, board build
    and rough draft, each Sol fix round, delivery (final, cover, post pack, PRs, improvement loop). The director hands
-   the board build and every Sol fix round to a subagent that starts fresh with the clip's `NOTES.md`, the brief or
+   the board build, the design code and every Sol fix round to a builder that starts fresh with the clip's `NOTES.md`, the brief or
    list for that phase and the files to touch, and gets back a short report (under 30 lines: what changed, what is
    still open, where the sheets are). The director keeps only decisions in its own thread and reads sheets, not code.
    Keep `NOTES.md` current at each phase end: it is the hand-over.
@@ -38,11 +43,10 @@ it, and the mechanical work goes back to builders:
    Fable check of the combined sheets (`docs/rules/design-brief.md`), all before the board is built. After the rough
    draft exists: no restyle, redesign or people redraw, only fixes of something truly broken (a Sol item, a blocking
    glitch, Jonny's own note). A new look idea goes to the next video.
-3. **Builders fix the Sol lists.** Each Sol round's numbered list goes to a builder subagent in its own context:
-   Sonnet 5.5 high for measured or mechanical items (positions, timings, contacts, pops), the Opus senior builder for
-   rig items. It gets the list, `NOTES.md`, the files and design-guide Part B. Items that change acting, camera or
-   story stay with the director. The director checks the builder's strips and precheck, then drafts. Max 2 Sol
-   rounds stays.
+3. **Builders fix the Sol lists.** The director reads each Sol round, decides how every item is fixed (acting,
+   camera and story items included) and sends the builder a numbered fix list with the how. The builder fixes in
+   its own context with `NOTES.md`, the files and design-guide Part B; the director checks its strips and precheck,
+   then drafts. Max 2 Sol rounds stays.
 4. **Read only what the phase needs.** Not whole rule files at the start; each phase reads its card below, and a
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
@@ -53,8 +57,8 @@ it, and the mechanical work goes back to builders:
 |---|---|---|
 | Story | `story.md` 1 and 2, `workflow.md` "First 10 seconds", the topic check | options picked, script passes hookcheck, voices read |
 | Design | `design-brief.md` (the process + checklist), `design-guide.md` A0 + the sections the subjects need | one Fable check passed; look frozen from the rough draft on |
-| Board + rough draft (subagent) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
-| Sol round (subagent) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
+| Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
+| Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
 | Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
 
 ## The trial
