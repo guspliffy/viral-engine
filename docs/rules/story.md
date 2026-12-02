@@ -121,6 +121,8 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
   Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
   the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
+- **Story first** (Jonny, 2 Dec 2026, ON TRIAL): the whole story is written, reviewed and locked before anything is
+  built: `docs/rules/story-first.md`.
 - **Curiosity chain** (Jonny, 2 Dec 2026, IN FORCE; makes T1 below a standing rule): retention is won by the hook and
   the telling, not by length. The hook opens a strong curiosity gap; the outline carries a chain table (question opened,
   where answered, the BIGGER question that answer opens) and no answer lands without a bigger open question right after it.
