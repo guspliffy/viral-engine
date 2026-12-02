@@ -9,7 +9,7 @@ On a fork, "Jonny" in every rule means that fork's producer: read `START-HERE.md
 
 | Task | Read |
 |---|---|
-| Any clip: the order of work, roles, gates, briefs, delivery | `docs/rules/workflow.md` |
+| Any clip: the order of work, roles, gates, briefs, delivery; cost: phases, builders, phase cards (trial) | `docs/rules/workflow.md`, `docs/rules/cost.md` |
 | What the video must be: story, opening, narrator, captions, music, cast (every clip) | `docs/rules/story.md` |
 | Before staging: what cost draft rounds before (holds, sets, moves, process) | `docs/rules/clip-lessons.md` |
 | Panel sheets, reference images, design order; a new design: who designs what (the brief) and the how-to guide; each series' format | `docs/rules/images.md`, `docs/rules/design-brief.md`, `docs/rules/design-guide.md`, `docs/series/README.md` |
