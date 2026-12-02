@@ -1,0 +1,645 @@
+{
+ "_note": "The Villisca axe murders (SomeOnesCrime, Iowa, June 1912): real recorded orchestra in scary scenes, NO drones/hum/synth pads; reed pump organ hymn for church; realistic SFX only. Cue 5 (morning silence bed) is an ambience sfx, id vl-m-morning.",
+ "sfx": [
+  {
+   "id": "vl-smoke",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "smoke",
+    "inhale"
+   ],
+   "prompts": [
+    "a man drawing on a lit pipe, tobacco crackling softly as it burns, a slow inhale, close, quiet room, realistic, no music",
+    "a cigarette tip crackling as someone inhales, soft tobacco burn, realistic, no music"
+   ],
+   "seeds": [
+    11011,
+    11012
+   ],
+   "gain": 0.5,
+   "label": "a man inhales on a pipe, tobacco crackles"
+  },
+  {
+   "id": "vl-attic-creak",
+   "kind": "split",
+   "len": [
+    0.4,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "floor",
+    "creak",
+    "wood"
+   ],
+   "prompts": [
+    "old attic floorboards creaking slowly under careful footsteps, single long creaks, quiet old farmhouse, realistic, no music",
+    "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music"
+   ],
+   "seeds": [
+    11021,
+    11022
+   ],
+   "gain": 0.5,
+   "label": "a single attic floorboard creak"
+  },
+  {
+   "id": "vl-hatch",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "hatch",
+    "wood"
+   ],
+   "prompts": [
+    "a wooden attic hatch panel being lifted and pushed aside, wood scraping on wood, dust, close, quiet, realistic, no music",
+    "a ceiling trapdoor lifted slowly with a creak and a soft wooden thud, realistic, no music"
+   ],
+   "seeds": [
+    11031,
+    11032
+   ],
+   "gain": 0.5,
+   "label": "a wooden attic hatch lifts"
+  },
+  {
+   "id": "vl-lamp",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "lamp",
+    "glass"
+   ],
+   "prompts": [
+    "a kerosene lamp glass chimney lifted off its brass burner with a glass clink, then the wick wheel turning with a small metal ratchet, close, quiet, realistic, no music",
+    "a glass lamp chimney clinking on a brass oil lamp, a small brass wick knob turning, close, realistic, no music"
+   ],
+   "seeds": [
+    11041,
+    11042
+   ],
+   "gain": 0.5,
+   "label": "a kerosene lamp chimney lifted, wick turned"
+  },
+  {
+   "id": "vl-cloth-throw",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "cloth",
+    "swish"
+   ],
+   "prompts": [
+    "a heavy cloth thrown quickly over a mirror, fabric swish and a soft flap, close, realistic, no music",
+    "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    11051,
+    11052
+   ],
+   "gain": 0.5,
+   "label": "cloth thrown over a mirror"
+  },
+  {
+   "id": "vl-sheet-slide",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "sheet",
+    "cloth"
+   ],
+   "prompts": [
+    "a soft cotton bed sheet slowly sliding over a surface, gentle fabric rustle, close, quiet, realistic, no music",
+    "linen sheet dragged softly across a mattress, slow cloth friction, realistic, no music"
+   ],
+   "seeds": [
+    11061,
+    11062
+   ],
+   "gain": 0.5,
+   "label": "a sheet slid slowly over something"
+  },
+  {
+   "id": "vl-crickets",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "prompts": [
+    "crickets chirping on a warm summer night in a small country town, far away dog, soft breeze, quiet, realistic, no music",
+    "summer night ambience with crickets and tree frogs, distant, quiet, realistic, no music"
+   ],
+   "seeds": [
+    11071,
+    11072
+   ],
+   "gain": 0.5,
+   "label": "crickets on a June night"
+  },
+  {
+   "id": "vl-key-lock",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "key",
+    "lock",
+    "door"
+   ],
+   "prompts": [
+    "an old brass door key turning in a heavy iron lock with a metallic clunk, then an iron bolt sliding, close, quiet, realistic, no music",
+    "a skeleton key turning in an old door lock, a dull click, then a slide bolt scraping, realistic, realistic, no music"
+   ],
+   "seeds": [
+    11081,
+    11082
+   ],
+   "gain": 0.5,
+   "label": "a key turns in an old lock, a bolt slides"
+  },
+  {
+   "id": "vl-knock3",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "knock",
+    "door"
+   ],
+   "prompts": [
+    "three firm slow knocks on a wooden door, knock knock knock, close, quiet hallway, realistic, no music",
+    "someone knocking three times on an old wooden door, realistic, no music"
+   ],
+   "seeds": [
+    11091,
+    11092
+   ],
+   "gain": 0.5,
+   "label": "three knocks on a wooden door"
+  },
+  {
+   "id": "vl-door-creak",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "door",
+    "creak"
+   ],
+   "prompts": [
+    "an old wooden door slowly swinging open with a long hinge creak, quiet house, close, realistic, no music",
+    "a squeaky old door hinge opening slowly, realistic, no music"
+   ],
+   "seeds": [
+    11101,
+    11102
+   ],
+   "gain": 0.5,
+   "label": "an old door swings open with a creak"
+  },
+  {
+   "id": "vl-boots-stairs",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.9
+   ],
+   "duration": 10,
+   "tags": [
+    "boots",
+    "stairs",
+    "steps"
+   ],
+   "prompts": [
+    "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+    "heavy boot steps on a wooden staircase, one step at a time, dry wood, realistic, no music"
+   ],
+   "seeds": [
+    11111,
+    11112
+   ],
+   "gain": 0.5,
+   "label": "one boot step on wooden stairs"
+  },
+  {
+   "id": "vl-drip",
+   "kind": "split",
+   "len": [
+    0.15,
+    1.2
+   ],
+   "duration": 10,
+   "tags": [
+    "drip",
+    "water"
+   ],
+   "prompts": [
+    "a slow single drip falling into a metal basin of water, long pauses between drops, close, quiet room, realistic, no music",
+    "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music"
+   ],
+   "seeds": [
+    11121,
+    11122
+   ],
+   "gain": 0.5,
+   "label": "a drip into a basin"
+  },
+  {
+   "id": "vl-fly",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "fly",
+    "insect"
+   ],
+   "prompts": [
+    "a single housefly buzzing around a quiet room, circling, landing and taking off, close, realistic, no music",
+    "a fly buzzing near a window, close, quiet, realistic, no music"
+   ],
+   "seeds": [
+    11131,
+    11132
+   ],
+   "gain": 0.5,
+   "label": "a fly buzzing"
+  },
+  {
+   "id": "vl-crowd-outdoor",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "crowd",
+    "murmur"
+   ],
+   "prompts": [
+    "a crowd of townspeople murmuring outdoors on a street, low indistinct chatter, shuffling feet, no clear words, realistic, no music",
+    "a small crowd gathered outside a house talking quietly, outdoor murmur, no clear words, realistic, no music"
+   ],
+   "seeds": [
+    11141,
+    11142
+   ],
+   "gain": 0.5,
+   "label": "a crowd murmurs outdoors"
+  },
+  {
+   "id": "vl-train-whistle",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "train",
+    "whistle"
+   ],
+   "prompts": [
+    "a steam locomotive whistle blowing, then the steam train chuffing as it leaves a small town station, bell ringing, realistic, no music",
+    "an old steam train whistle and the engine pulling away from a station, chuff chuff, steam hiss, realistic, no music"
+   ],
+   "seeds": [
+    11151,
+    11152
+   ],
+   "gain": 0.5,
+   "label": "a steam train whistle and leaving the station"
+  },
+  {
+   "id": "vl-train-night",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "train",
+    "rails"
+   ],
+   "prompts": [
+    "a steam train passing by at night, steady rhythmic clatter on rails, chuffing engine, far whistle, wheels on rail joints, realistic, no music",
+    "a long freight train rushing past in the dark, rhythmic wheels on rails, steam locomotive, realistic, no music"
+   ],
+   "seeds": [
+    11161,
+    11162,
+    11781,
+    11782
+   ],
+   "gain": 0.5,
+   "label": "a steam train passes at night"
+  },
+  {
+   "id": "vl-platform-step",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.9
+   ],
+   "duration": 10,
+   "tags": [
+    "boot",
+    "platform",
+    "wood"
+   ],
+   "prompts": [
+    "a heavy boot stepping down hard on wooden railway platform planks, single thud, close, hollow wood, realistic, no music",
+    "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music"
+   ],
+   "seeds": [
+    11171,
+    11172
+   ],
+   "gain": 0.5,
+   "label": "a heavy boot steps on platform planks"
+  },
+  {
+   "id": "vl-gavel",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "gavel",
+    "court"
+   ],
+   "prompts": [
+    "a wooden gavel banging on a judge's bench in a courtroom, one sharp knock, echoing room, realistic, no music",
+    "a courtroom door closing with a heavy wooden thud, then a gavel strike, realistic, no music"
+   ],
+   "seeds": [
+    11181,
+    11182
+   ],
+   "gain": 0.5,
+   "label": "a gavel bangs, courtroom"
+  },
+  {
+   "id": "vl-house-creak",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "house",
+    "creak"
+   ],
+   "prompts": [
+    "a quiet modern house at night, a ceiling beam creaking softly, a slow settling creak, close, still room, realistic, no music",
+    "a modern house settling, a soft wooden ceiling creak above, very quiet, realistic, no music"
+   ],
+   "seeds": [
+    11191,
+    11192
+   ],
+   "gain": 0.5,
+   "label": "a modern house ceiling creaks"
+  },
+  {
+   "id": "vl-paper-push",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "slide"
+   ],
+   "prompts": [
+    "a sheet of paper pushed slowly across a wooden table, soft paper slide, close, quiet, realistic, no music",
+    "a page slid across a table surface, light paper friction, realistic, no music"
+   ],
+   "seeds": [
+    11201,
+    11202
+   ],
+   "gain": 0.5,
+   "label": "a page pushed across a table"
+  },
+  {
+   "id": "vl-m-morning",
+   "kind": "oneshot",
+   "len": [
+    6,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "birds",
+    "morning",
+    "ambience"
+   ],
+   "prompts": [
+    "a continuous dawn chorus of songbirds in a small Iowa town in June, a distant rooster crowing now and then, light wind in the leaves, steady outdoor ambience, realistic, no music",
+    "steady morning birdsong with a far away rooster and a gentle breeze through trees, small town countryside, long continuous ambience, realistic, no music"
+   ],
+   "seeds": [
+    11291,
+    11292,
+    11293
+   ],
+   "gain": 0.5,
+   "label": "a small-town June morning: birds, a far rooster, light wind"
+  }
+ ],
+ "music": [
+  {
+   "id": "vl-m-dread",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. Low bowed cellos and basses in a dark cluster slowly rising, a slow timpani heartbeat, dread, a quiet small town in 1912. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Tremolo violas and cellos creeping upward, soft low timpani pulse like a heartbeat, something terrible is coming. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12011
+   ],
+   "label": "opening dread: rising low strings + slow timpani heartbeat",
+   "free": true
+  },
+  {
+   "id": "vl-m-sting",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM. One sudden loud orchestral stab, sharp string chord and brass blast, then a short ringing decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A shock hit: violins shrieking on a sharp accent with low brass and timpani, then silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12021
+   ],
+   "label": "sharp string and brass stab",
+   "free": true
+  },
+  {
+   "id": "vl-m-hymn",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "60 BPM, F major. A gentle slow 1900s American church hymn on a wheezy reed pump organ, with a small group of children softly singing along, unclear words, oohs, small country church, 1912. No orchestra. Real instruments, warm room sound. No synth pad, no electronic hum, no held drone.",
+    "60 BPM, F major. Old harmonium reed organ playing a slow simple Protestant hymn, a few young children singing quietly, humming, Sunday school, early 1900s. Real instruments, warm room sound. No synth pad, no electronic hum, no held drone."
+   ],
+   "seeds": [
+    12031
+   ],
+   "label": "church hymn: reed pump organ and children softly singing",
+   "free": true
+  },
+  {
+   "id": "vl-m-walk",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "72 BPM, G major turning to G minor. Warm gentle strings that slowly turn uneasy, light pizzicato cellos and basses, a walk home at dusk. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM. Warm string quartet melody that darkens, plucked pizzicato underneath, unsettling, small town evening. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12041
+   ],
+   "label": "walk home: warm strings turning uneasy, pizzicato",
+   "free": true
+  },
+  {
+   "id": "vl-m-discovery",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "60 BPM, D minor. Tense rising strings, a long held solo cello note, then a low brass hit, horror discovery. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Violins rising in tension over a sustained cello line, a low horn blast, dread. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12051
+   ],
+   "label": "discovery: tense rising strings, held cello, low brass hit",
+   "free": true
+  },
+  {
+   "id": "vl-m-weird",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "72 BPM. High thin violin harmonics floating over low pizzicato basses, strange and unsettling, sparse. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM. Eerie solo violin flautando harmonics, low plucked cello pizzicato, odd and uncanny, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12061
+   ],
+   "label": "investigation weird: thin violin harmonics over low pizzicato",
+   "free": true
+  },
+  {
+   "id": "vl-m-crowd",
+   "bpm": 132,
+   "bars": 8,
+   "mood": "horror",
+   "prompts": [
+    "132 BPM, D minor. Agitated fast orchestral strings, driving staccato violins and cellos, panic and commotion, building. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "132 BPM, D minor. Frantic spiccato strings, urgent and anxious, a crowd in uproar. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12071
+   ],
+   "label": "crowd agitation: fast agitated strings"
+  },
+  {
+   "id": "vl-m-suspects",
+   "bpm": 84,
+   "bars": 6,
+   "mood": "tense",
+   "prompts": [
+    "84 BPM, C minor. Low suspenseful strings with a ticking pulse, col legno ticks of the bows on the strings, a clock-like pulse, suspicion. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "84 BPM, C minor. Low sustained cellos and a steady ticking pizzicato, a tense interrogation, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12081
+   ],
+   "label": "suspects: low strings with a ticking pulse"
+  },
+  {
+   "id": "vl-m-train",
+   "bpm": 108,
+   "bars": 8,
+   "mood": "horror",
+   "prompts": [
+    "108 BPM, E minor. Driving low strings and timpani in a chugging train rhythm, relentless and building, brass entering. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "108 BPM, E minor. Rhythmic low cellos and basses ostinato like a locomotive, timpani rolls, crescendo, urgent. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12091
+   ],
+   "label": "railroad climax: driving low strings + timpani train rhythm, building"
+  },
+  {
+   "id": "vl-m-end",
+   "bpm": 60,
+   "bars": 5,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. Slow low strings rising to an unresolved dissonant chord that hangs, dark and open-ended. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. Cellos and violas rising slowly, ending on an unresolved chord, doubt, no resolution. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    12101
+   ],
+   "label": "ending: slow rising low strings to an unresolved chord",
+   "free": true
+  }
+ ]
+}

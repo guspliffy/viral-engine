@@ -138,6 +138,8 @@ zigzag. No outlined haunch circles or leg segments (jointed puppet), no square s
 
 **Any person in a shot.** Default view is a true 3/4 (A4.3). Frontal, symmetrical and dead centre is a doll.
 
+**A ceiling seen from below** (Villisca, Fable r1 NEW, confirmed r2 on S28 + S04a). Its near edge is at the TOP of the frame and about 1.25x wider than the far edge (hatch trim 810 px against 655 px); the side walls come in from the lower corners, the far wall with a window top fills the bottom 15 %, and one thing hangs toward the camera (cord 140 px, pendant ring 270 px). A hatch has a 40 px trim, a ring pull, hinges on the far side, and opens as a near-black slot of about 520x34 px. Wider at the bottom, it reads as a picture frame on a table.
+
 ## A3. Frame the shot
 
 - Write every camera as **height, distance, pitch**. Positions that passed: a floor creature, camera 0.40 m high and
@@ -365,6 +367,7 @@ How to get there:
 - **Frame 0 at t 0.00 already holds the question and a sign of the threat** (a moon band under the door broken by two
   boot shadows; a hand on the floor under a hanging foot). A flat door with a small crack has no question.
 - The threat at the size in A1, in its naming view (A2), on the brightest patch, the top of it clear of the captions.
+- **A threat shown only as parts** (Villisca, Fable r1 NEW, confirmed r3): draw only the parts (boot + shin ~28 % of frame height, a gloved hand WITH its cuff and ~100 px of sleeve, an ember that travels 150 px+) and hide the rest behind a solid dark thing the set really has (a chimney stack, an eave, a door edge). A see-through shadow blob reads as a ghost, a lit glove with no cuff as a head on a pillar.
 - **It moves from 0.3 s and never freezes:** the subject travels 150 px or more toward its target in the first 1.8 s
   (a hand "walking on the spot" in the strip does not count); no frozen stretch (the Axeman's first strip stood
   still, with no threat in it, from 1.58 to 2.50 s).
@@ -529,7 +532,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 | The Axeman (1 Dec) | Opus | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
 | The Aufhocker (1 Dec) | Opus | yes | 13 (3 blocking) -> GUIDE FAILED | yes, 10 | 42 (Sol r2: 40, mostly acting) | 5: rider's head, reflection, hollows, nature sets, A8 cap word |
 | Bloody Mary (1 Dec) | Opus | yes | 15 | yes | ? | ? |
-| Villisca (1 Dec) | Opus | yes | 8 | yes | ? | ? |
+| Villisca (1 Dec) | Opus | yes | 8 (merged by root cause; item 2 alone spans 15 shots), FAIL by the trial rule | yes, 2 | 34 (one round; walks without steps 4, hand on prop 7, sleepers propped up 3, crowd copies of a main character 2 NEW, prop not matching between angles 2 NEW, caption over the action 2) | 2 (A11 threat as parts only, A2 ceiling from below), added after the fix is confirmed |
 | Setagaya (1 Dec) | Opus (Fable faces pass after r2) | yes | 15 (all 6 models + every opening angle) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) | 40 (one round; 17 arms/legs/body joins, 9 picture vs line timing, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
 
 From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
@@ -556,4 +559,14 @@ backpack back on him). Lesson for the trial: the paper was read but the creature
 out as capsules; the designer's self-check said YES. The self-check needs Fable's eye, not more text.
 
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
-newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them.
+newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
+not have this paper yet). Villisca's Fable round 1, WITH the paper: A1 head sizes (15 shots 30-140 px), A4.3 no true 3/4 or back view +
+plank arms, A5 cloth over bodies shows no body, A10 stage-flat exteriors, A8 no light landing, A2 inserts without naming parts;
+the measuring pass covered hero stills only, never head sizes.
+
+**NEW kinds from Villisca's Sol round 1 (2 Dec), one how-to line each (both fixed and confirmed on the final strips):**
+- **Crowd copies of a main character:** no crowd figure may share a main character's hair, collar, belt or skirt
+  colour; vary every crowd figure by seed (hair colour, coat or skirt colour, moustache, hat) and check the crowd
+  shots side by side with the cast sheet.
+- **A prop seen from two angles** (the bacon by the axe, the girls' quilt under the sheet): the prop keeps its place,
+  colour and pattern in every angle of the same moment; list each such prop with its spot once and draw it from that list.
