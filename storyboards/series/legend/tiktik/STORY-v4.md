@@ -74,7 +74,7 @@ and two reference scores before the sound is made.)
 | 31 | 67.9 | Lia awake on her back, the salt bowl by her pillow, listening; the lamp burning low | "Lia lay awake, waiting for the ticking." | crickets only | 4 | when will it start? |
 | 32 | 70.2 | the lamp flame shrinks; the moon moves across the window; her eyes still open (time passing in one shot) | "It never came. All night... nothing." | crickets stop one by one, then silence | 5 | (the viewer gets it first: it's been there all along) |
 | 33 | 73.6 | a grain of dust falls past her face; low angle: she slowly turns her face up | "She looked up." | silence | 5 | |
-| 34 | 73.4 | HELD MOMENT: the neighbour's face hanging UPSIDE DOWN through the roof gap, right above the net; hair hanging down, sickly skin, the too-wide smile, tongue tip out; she breathes | "Shh. Don't wake him." (sweet whisper) | a breath | 5 | what can Lia do alone? |
+| 34 | 74.8 | HELD MOMENT: the neighbour's face hanging UPSIDE DOWN through the roof gap, right above the net; hair hanging down, sickly skin, the too-wide smile, tongue tip out; she breathes | "Shh. Don't wake him." (sweet whisper) | a breath | 5 | what can Lia do alone? |
 | 35 | 76.4 | this time she moves: her hand closes on the salt bowl by her pillow | "Lia grabbed the salt..." | | 5 | |
 | 36 | 78.0 | she throws it straight up; salt sparkles in the lamp light into the face | "...and threw it straight into that face." | salt hiss | 5 | |
 | 37 | 80.3 | the face shrieks and jerks up out of the gap; outside, lamps light up in the other houses one by one; the husband jolts awake | "The scream woke the whole village." | shriek, dogs barking | 5 | was it really her? |
