@@ -87,7 +87,11 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **A new turn about every 45 s in long films** (15 Nov, on trial): in a film over ~2 minutes, each block or part
   opens on a new twist, fact or question that re-hooks the viewer (MrBeast: one storyline can't hold a long video
   alone). Put them at the block joins, and say in the outline what each one is.
-- **Plan new ideas at about 80 s** (20 Nov, producer's rule, FUTURE videos only, not ones already in work): finished
+- **Aim for 90-120 s** (1 Dec 2026, producer: "generally we still should aim for 90-120sec for the video but we would
+  still need them to be interesting so the story needs to be told well"): posted length (1.05x) of new videos; reached
+  with real scenes (a second act, a rule tested and broken, escalating scares), each passing the bored check. Script
+  check: `tools/svg2d/hookcheck.mjs` notes a script under 90 s or over 120 s posted from its words.
+- **Plan new ideas at about 80 s** (20 Nov, older; the 90-120 s aim above wins): finished
   videos were sped up 10-25 % then; since 1 Dec 2026 the posted speed is 1.05x (`docs/rules/posting.md`), and length
   is fine when every beat is interesting (30 Nov: "the story just needs to be packed properly"). The extra length
   comes from real beats (another turn, a plant and payback), never padding, slow holds or repeated lines: a drop is a story problem, not a length problem.
@@ -118,6 +122,10 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   allowed and wanted (calm before the storm), but each one sits between two higher-tension moments, never two lows in
   a row. The outline carries the check as a table: spot, why bored, fix.
 
+- **Never child abuse in true crime** (Jonny 1 Dec 2026: "no episodes with child abuse! never"; same day: "for
+  folklore this is okay but not for true crime since ths is true"): no real case that involves child abuse is ever
+  offered as a true crime option, not even with an "against" note (Mr Cruel was). Legend figures that beat or eat
+  children are fine for folklore. `tools/topic-check.py --crime` blocks known words and cases; name the case.
 - **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
   Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
   the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
@@ -274,6 +282,7 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **The narrator leads** (15 Nov): in narrated series a narrator line on nearly every scene; "without it the story
   feels pointless". Voices: `engine/voice/voices.json`; voice 1 "deep storyteller" (`narrator`) for commentator and
   voiceover, voice 5 "trailer narrator" (`narrator-trailer`) for others.
+- **Voice refs have a verdict** (2 Dec): every ref in `lines.json` must be `ok` in `engine/voice/refs.json`; `hookcheck.mjs` FAILs a rejected one (legend-kid-ref came back after two rejections), so add each new ref with Jonny's verdict.
 - **Never two voices at once** (12 Nov): a character speaks only after the narrator's line ends (+ a breath). Time the
   cut list from the MEASURED speech lengths (`node qa/lines.mjs <sb>`), then place picture on it. Length follows the
   lines; never squeeze lines to fit. Queue narrate items BEFORE `c.beats()` (after it they are dropped) and check the

@@ -5,9 +5,14 @@
 //   node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
 // --speed is the speed of the video file (a 1x draft: 1; a posted 1.05x file: 1.05); the opening check always judges
 // the posted 1.05x opening. Runs: scalecheck (the scene + --lib files), framecheck (the scene's probe), motioncheck
-// (SNAP, DEAD_HOLD, CUT_POP, with the scene's TIMELINE), openingcheck. Writes <out>/PRECHECK.md (default: next to the
+// (SNAP, DEAD_HOLD, CUT_POP, with the scene's TIMELINE), armcheck (ARM_RATIO, ARM_LONG / SHORT, ELBOW_UP, CROSS, CUFF_GAP, ARM_POP
+// from the arms the board draws, no render), openingcheck. Writes <out>/PRECHECK.md (default: next to the
 // video) with every finding; each is fixed before the Sol pack, or the line gets "intended: <why>" and goes into the Sol
 // prompt as known, so Sol does not spend items on it. Exit 1 when any check FAILs.
+// LOOK FIRST (2 Dec 2026, from Frau Perchta): the 10 biggest pose jumps INSIDE shots (motioncheck SNAP, diff 3-35: a
+// bigger diff is a planned hard cut to a new picture) are listed at the top of PRECHECK.md, each with a burst sheet
+// (solcheck.mjs, frames before / at / after) in <out>/look-first/. On Perchta draft 4 they sat among 51 SNAP warns and
+// went to Sol unseen; 7 of the top 10 were in Sol's round-1 list (incl. the blocking jump to the window, FIX 1).
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -20,7 +25,7 @@ const speed = +(o.speed || 1), POSTED = 1.05;
 const run = (name, cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
   const text = ((r.stdout || "") + (r.stderr || "")).trim();
-  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck)\b/.test(l)).length };
+  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck)\b/.test(l)).length };
 };
 // the board's cut times in the file's own seconds, so openingcheck also sees cuts between shots of one palette
 const { TIMELINE = [] } = await import(pathToFileURL(resolve(o.scene)).href);
@@ -28,6 +33,8 @@ const cuts = TIMELINE.map((s) => +(s.at / speed).toFixed(3)).filter((t) => t > 0
 const steps = [
   run("scalecheck", "node", [join(here, "scalecheck.mjs"), o.scene, ...o.lib]),
   run("framecheck", "node", [join(here, "framecheck.mjs"), o.scene]),
+  // arms and body joins (2 Dec 2026, from Setagaya): ratio, length, elbow over the shoulder, sleeve across the chest, glove off the cuff, arm pops
+  run("armcheck", "node", [join(here, "armcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   run("motioncheck", "node", [join(here, "motioncheck.mjs"), o.video, "--board", o.scene, "--speed", String(speed)]),
   // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
@@ -37,6 +44,15 @@ const md = [`# Pre-Sol check: ${o.video}`, "", `${total} findings (${steps.map((
 for (const s of steps) md.push(`## ${s.name} (exit ${s.code})`, "", "```", s.text || "(no output)", "```", "");
 const out = resolve(o.out || dirname(resolve(o.video)), "PRECHECK.md");
 mkdirSync(dirname(out), { recursive: true });   // a new --out dir (Axeman 1 Dec: ENOENT after every check had run)
+const snaps = [...(steps.find((s) => s.name === "motioncheck").text.matchAll(/^\s*([\d.]+)-([\d.]+) s\s+WARN SNAP\s+shot (\S+)\s+diff ([\d.]+)/gm))]
+  .map((m) => ({ a: +m[1], b: +m[2], shot: m[3], d: +m[4] })).filter((x) => x.d >= 3 && x.d <= 35).sort((p, q) => q.d - p.d).slice(0, 10);
+if (snaps.length) {
+  const dir = join(dirname(out), "look-first"), list = join(dir, "snaps.md");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(list, snaps.map((x, i) => `FIX ${i + 1} shot ${x.shot} ${(x.a * speed).toFixed(2)}-${(x.b * speed).toFixed(2)} s pose jump, diff ${x.d}`).join("\n") + "\n");
+  const r = spawnSync("node", [join(here, "solcheck.mjs"), list, o.video, dir], { encoding: "utf8" });
+  md.splice(4, 0, "## LOOK FIRST: the 10 biggest pose jumps inside shots", "", `Burst sheets: ${dir}/item-FIX<n>.jpg${r.status ? " (solcheck failed: " + (r.stderr || "").trim().split("\n").pop() + ")" : ""}. Each is a real in-between to add, a planned cut (mark the motioncheck line "intended"), or fine.`, "", ...snaps.map((x, i) => `${i + 1}. ${x.a.toFixed(2)}-${x.b.toFixed(2)} s  shot ${x.shot}  diff ${x.d}`), "");
+}
 writeFileSync(out, md.join("\n"));
 for (const s of steps) console.log(`${s.name.padEnd(12)} exit ${s.code}  ${s.n} findings`);
 console.log(`precheck: ${total} findings -> ${out}${fail ? "  (FAIL: fix before the Sol pack)" : ""}`);

@@ -131,7 +131,8 @@ are in "The story chain" and "Check windows" below. Fable stays the creative dir
   when every check on the head is green.
   **One go per video for both pull requests** (Jonny, 1 Dec 2026: "sounds good"): the delivery asks once, and his
   go for that video ("merge it", "add them", or both) covers the clip's PR and its improvement-loop fix PR. Each still
-  merges only with main merged in first and every check on its head green; one that is red waits and is reported.
+  merges only with main merged in first (conflicts only in a manifest.json: `node tools/merge-manifests.mjs`) and
+  every check on its head green; one that is red waits and is reported.
 
 ## Look a name up once (10 Nov 2026, trial)
 
@@ -420,7 +421,15 @@ has passed it. The order:
    **Before every Sol pack, the pre-Sol check** (Jonny, 1 Dec 2026: catch glitches before Sol, not after; ON TRIAL):
    `node tools/svg2d/precheck.mjs --scene <board.mjs> --video <draft.mp4> --lib <clip lib.mjs>` runs every automatic
    check in one go (scalecheck, framecheck, motioncheck with SNAP / DEAD_HOLD / CUT_POP, openingcheck at 1.05x, ~15 s)
-   and writes PRECHECK.md next to the draft. Fix each finding, or mark it "intended: <why>"; the intended ones go into
+   and writes PRECHECK.md next to the draft. It also runs `tools/svg2d/armcheck.mjs` (2 Dec, from Setagaya: 17 of Sol's
+   40 were arm and body joins): ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS (sleeve across the chest), CUFF_GAP, ARM_POP
+   from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
+   the board is built, before the first draft render (Jonny, 2 Dec 2026: "the arms should be checked even before the draft
+   so we dont waste token on double checks"); the precheck run here only confirms nothing came back.
+   PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
+   blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
+   director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.
+   Fix each finding, or mark it "intended: <why>"; the intended ones go into
    the Sol prompt as known so Sol spends no items on them. Goal: **Sol round 1 under 15 items** (17 videos 28 Nov -
    1 Dec: 39 on average, 667 items: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light and colour jumps 22 %,
    small or cropped figures 18 %, sliding feet 13 %). Each video's round-1 count goes in its ledger row; a repeat kind

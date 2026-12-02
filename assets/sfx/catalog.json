@@ -6385,6 +6385,459 @@
     "creak"
    ]
   },
+  "ai/mp-tile-tap": {
+   "family": "unsorted",
+   "says": "a single fingernail tap on a ceramic floor tile (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-tile-tap/mp-tile-tap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "tile",
+    "nail"
+   ]
+  },
+  "ai/mp-purr": {
+   "family": "unsorted",
+   "says": "a cat purring softly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-purr/mp-purr-01.wav",
+    "ai/mp-purr/mp-purr-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "purr"
+   ]
+  },
+  "ai/mp-scratch": {
+   "family": "unsorted",
+   "says": "a cat scratching a wooden door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-scratch/mp-scratch-01.wav",
+    "ai/mp-scratch/mp-scratch-02.wav",
+    "ai/mp-scratch/mp-scratch-03.wav",
+    "ai/mp-scratch/mp-scratch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "scratch",
+    "door"
+   ]
+  },
+  "ai/mp-meow": {
+   "family": "unsorted",
+   "says": "a single cat meow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-meow/mp-meow-01.wav",
+    "ai/mp-meow/mp-meow-02.wav",
+    "ai/mp-meow/mp-meow-03.wav",
+    "ai/mp-meow/mp-meow-04.wav",
+    "ai/mp-meow/mp-meow-05.wav",
+    "ai/mp-meow/mp-meow-06.wav",
+    "ai/mp-meow/mp-meow-07.wav",
+    "ai/mp-meow/mp-meow-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "meow"
+   ]
+  },
+  "ai/mp-rustle": {
+   "family": "unsorted",
+   "says": "a blanket rustling as it is pulled (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-rustle/mp-rustle-01.wav",
+    "ai/mp-rustle/mp-rustle-02.wav",
+    "ai/mp-rustle/mp-rustle-03.wav",
+    "ai/mp-rustle/mp-rustle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "blanket",
+    "cloth",
+    "rustle"
+   ]
+  },
+  "ai/mp-fringe": {
+   "family": "unsorted",
+   "says": "a hanging cloth fringe swishing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mp-fringe/mp-fringe-01.wav",
+    "ai/mp-fringe/mp-fringe-02.wav",
+    "ai/mp-fringe/mp-fringe-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ]
+  },
+  "ai/vl-smoke": {
+   "family": "unsorted",
+   "says": "a man inhales on a pipe, tobacco crackles (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-smoke/vl-smoke-01.wav",
+    "ai/vl-smoke/vl-smoke-02.wav",
+    "ai/vl-smoke/vl-smoke-03.wav",
+    "ai/vl-smoke/vl-smoke-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "smoke",
+    "inhale"
+   ]
+  },
+  "ai/vl-attic-creak": {
+   "family": "unsorted",
+   "says": "a single attic floorboard creak (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-attic-creak/vl-attic-creak-01.wav",
+    "ai/vl-attic-creak/vl-attic-creak-02.wav",
+    "ai/vl-attic-creak/vl-attic-creak-03.wav",
+    "ai/vl-attic-creak/vl-attic-creak-04.wav",
+    "ai/vl-attic-creak/vl-attic-creak-05.wav",
+    "ai/vl-attic-creak/vl-attic-creak-06.wav",
+    "ai/vl-attic-creak/vl-attic-creak-07.wav",
+    "ai/vl-attic-creak/vl-attic-creak-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "floor",
+    "creak",
+    "wood"
+   ]
+  },
+  "ai/vl-hatch": {
+   "family": "unsorted",
+   "says": "a wooden attic hatch lifts (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-hatch/vl-hatch-01.wav",
+    "ai/vl-hatch/vl-hatch-02.wav",
+    "ai/vl-hatch/vl-hatch-03.wav",
+    "ai/vl-hatch/vl-hatch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hatch",
+    "wood"
+   ]
+  },
+  "ai/vl-lamp": {
+   "family": "unsorted",
+   "says": "a kerosene lamp chimney lifted, wick turned (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-lamp/vl-lamp-01.wav",
+    "ai/vl-lamp/vl-lamp-02.wav",
+    "ai/vl-lamp/vl-lamp-03.wav",
+    "ai/vl-lamp/vl-lamp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lamp",
+    "glass"
+   ]
+  },
+  "ai/vl-cloth-throw": {
+   "family": "unsorted",
+   "says": "cloth thrown over a mirror (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-cloth-throw/vl-cloth-throw-01.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-02.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-03.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-04.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-05.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-06.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-07.wav",
+    "ai/vl-cloth-throw/vl-cloth-throw-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ]
+  },
+  "ai/vl-sheet-slide": {
+   "family": "unsorted",
+   "says": "a sheet slid slowly over something (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-sheet-slide/vl-sheet-slide-01.wav",
+    "ai/vl-sheet-slide/vl-sheet-slide-02.wav",
+    "ai/vl-sheet-slide/vl-sheet-slide-03.wav",
+    "ai/vl-sheet-slide/vl-sheet-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sheet",
+    "cloth"
+   ]
+  },
+  "ai/vl-crickets": {
+   "family": "unsorted",
+   "says": "crickets on a June night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-crickets/vl-crickets-01.wav",
+    "ai/vl-crickets/vl-crickets-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crickets",
+    "night"
+   ]
+  },
+  "ai/vl-key-lock": {
+   "family": "unsorted",
+   "says": "a key turns in an old lock, a bolt slides (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-key-lock/vl-key-lock-01.wav",
+    "ai/vl-key-lock/vl-key-lock-02.wav",
+    "ai/vl-key-lock/vl-key-lock-03.wav",
+    "ai/vl-key-lock/vl-key-lock-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "key",
+    "lock",
+    "door"
+   ]
+  },
+  "ai/vl-knock3": {
+   "family": "unsorted",
+   "says": "three knocks on a wooden door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-knock3/vl-knock3-01.wav",
+    "ai/vl-knock3/vl-knock3-02.wav",
+    "ai/vl-knock3/vl-knock3-03.wav",
+    "ai/vl-knock3/vl-knock3-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "door"
+   ]
+  },
+  "ai/vl-door-creak": {
+   "family": "unsorted",
+   "says": "an old door swings open with a creak (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-door-creak/vl-door-creak-01.wav",
+    "ai/vl-door-creak/vl-door-creak-02.wav",
+    "ai/vl-door-creak/vl-door-creak-03.wav",
+    "ai/vl-door-creak/vl-door-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ]
+  },
+  "ai/vl-boots-stairs": {
+   "family": "unsorted",
+   "says": "one boot step on wooden stairs (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-boots-stairs/vl-boots-stairs-01.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-02.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-03.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-04.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-05.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-06.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-07.wav",
+    "ai/vl-boots-stairs/vl-boots-stairs-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "boots",
+    "stairs",
+    "steps"
+   ]
+  },
+  "ai/vl-drip": {
+   "family": "unsorted",
+   "says": "a drip into a basin (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-drip/vl-drip-01.wav",
+    "ai/vl-drip/vl-drip-02.wav",
+    "ai/vl-drip/vl-drip-03.wav",
+    "ai/vl-drip/vl-drip-04.wav",
+    "ai/vl-drip/vl-drip-05.wav",
+    "ai/vl-drip/vl-drip-06.wav",
+    "ai/vl-drip/vl-drip-07.wav",
+    "ai/vl-drip/vl-drip-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "drip",
+    "water"
+   ]
+  },
+  "ai/vl-fly": {
+   "family": "unsorted",
+   "says": "a fly buzzing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-fly/vl-fly-01.wav",
+    "ai/vl-fly/vl-fly-02.wav",
+    "ai/vl-fly/vl-fly-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fly",
+    "insect"
+   ]
+  },
+  "ai/vl-crowd-outdoor": {
+   "family": "unsorted",
+   "says": "a crowd murmurs outdoors (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-crowd-outdoor/vl-crowd-outdoor-01.wav",
+    "ai/vl-crowd-outdoor/vl-crowd-outdoor-02.wav",
+    "ai/vl-crowd-outdoor/vl-crowd-outdoor-03.wav",
+    "ai/vl-crowd-outdoor/vl-crowd-outdoor-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crowd",
+    "murmur"
+   ]
+  },
+  "ai/vl-train-whistle": {
+   "family": "unsorted",
+   "says": "a steam train whistle and leaving the station (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-train-whistle/vl-train-whistle-01.wav",
+    "ai/vl-train-whistle/vl-train-whistle-02.wav",
+    "ai/vl-train-whistle/vl-train-whistle-03.wav",
+    "ai/vl-train-whistle/vl-train-whistle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "train",
+    "whistle"
+   ]
+  },
+  "ai/vl-train-night": {
+   "family": "unsorted",
+   "says": "a steam train passes at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-train-night/vl-train-night-01.wav",
+    "ai/vl-train-night/vl-train-night-02.wav",
+    "ai/vl-train-night/vl-train-night-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "train",
+    "rails"
+   ]
+  },
+  "ai/vl-platform-step": {
+   "family": "unsorted",
+   "says": "a heavy boot steps on platform planks (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-platform-step/vl-platform-step-01.wav",
+    "ai/vl-platform-step/vl-platform-step-02.wav",
+    "ai/vl-platform-step/vl-platform-step-03.wav",
+    "ai/vl-platform-step/vl-platform-step-04.wav",
+    "ai/vl-platform-step/vl-platform-step-05.wav",
+    "ai/vl-platform-step/vl-platform-step-06.wav",
+    "ai/vl-platform-step/vl-platform-step-07.wav",
+    "ai/vl-platform-step/vl-platform-step-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "boot",
+    "platform",
+    "wood"
+   ]
+  },
+  "ai/vl-gavel": {
+   "family": "unsorted",
+   "says": "a gavel bangs, courtroom (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-gavel/vl-gavel-01.wav",
+    "ai/vl-gavel/vl-gavel-02.wav",
+    "ai/vl-gavel/vl-gavel-03.wav",
+    "ai/vl-gavel/vl-gavel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gavel",
+    "court"
+   ]
+  },
+  "ai/vl-house-creak": {
+   "family": "unsorted",
+   "says": "a modern house ceiling creaks (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-house-creak/vl-house-creak-01.wav",
+    "ai/vl-house-creak/vl-house-creak-02.wav",
+    "ai/vl-house-creak/vl-house-creak-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "house",
+    "creak"
+   ]
+  },
+  "ai/vl-paper-push": {
+   "family": "unsorted",
+   "says": "a page pushed across a table (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-paper-push/vl-paper-push-01.wav",
+    "ai/vl-paper-push/vl-paper-push-02.wav",
+    "ai/vl-paper-push/vl-paper-push-03.wav",
+    "ai/vl-paper-push/vl-paper-push-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "slide"
+   ]
+  },
+  "ai/vl-m-morning": {
+   "family": "unsorted",
+   "says": "a small-town June morning: birds, a far rooster, light wind (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/vl-m-morning/vl-m-morning-01.wav",
+    "ai/vl-m-morning/vl-m-morning-02.wav",
+    "ai/vl-m-morning/vl-m-morning-03.wav",
+    "ai/vl-m-morning/vl-m-morning-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "birds",
+    "morning",
+    "ambience"
+   ]
+  },
   "ai/tk-thatch-tear": {
    "family": "unsorted",
    "says": "dry thatch torn open, crackle, realistic, no music (soundgen label, not yet measured)",
@@ -6493,6 +6946,35 @@
    "gain": 0.5,
    "tags": [
     "dogs"
+   ]
+  },
+  "ai/tk-tik": {
+   "family": "unsorted",
+   "says": "a sharp dry tick of a claw on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-tik/tk-tik-01.wav",
+    "ai/tk-tik/tk-tik-02.wav",
+    "ai/tk-tik/tk-tik-03.wav",
+    "ai/tk-tik/tk-tik-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tick",
+    "tap"
+   ]
+  },
+  "ai/tk-bolo-swing": {
+   "family": "unsorted",
+   "says": "a fast blade swish through the air (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-bolo-swing/tk-bolo-swing-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whoosh",
+    "blade"
    ]
   },
   "ai-package/cardboard-rustle": {

@@ -1,0 +1,158 @@
+{
+ "_about": "Legend: Frau Perchta (Alps: Bavaria, Austria; Twelve Nights / Rauhnaechte, her night = eve of 6 Jan). COST TRIAL video (docs/rules/cost.md, 2 Dec 2026). Picks L1 + O1 + E1 (starred, options in /mnt/project-files/videos/folklore-legend/perchta/options-v1.md). Facts: Grimm, Deutsche Mythologie (slits the belly of rule breakers, stuffs it with straw, sews it shut with a chain); fish + gruel on her night; food left out for her; one big goose foot. Speakers: N narrator, M Mama, L Leni (~12), S Sepp (~7), P Perchta.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a tired Alpine farm mother, firm and serious, a warning",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "L": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a twelve-year-old girl, scared but brave, breathless",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "S": {
+   "ref": "engine/voice/targets/legend-kid-ref.wav",
+   "style": "a seven-year-old boy from a film, natural child actor, clearly a small boy, speaks clearly with crisp diction",
+   "steps": 25,
+   "cfg": 3.0,
+   "af": "highpass=f=110,equalizer=f=650:t=q:w=1.2:g=-5,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4"
+  },
+  "P": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an ancient woman, a dry slow whisper, close, sniffing",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  }
+ },
+ "say": {
+  "L01": "If you wake up to step... slap... step... slap... don't move. Frau Pairkhta is already in your house.",
+  "L10": "That night, Pairkhta was already at the door.",
+  "L17": "Pair-khta looked at the bowl. Then at Sepp. Then she ate."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If you wake up to step... slap... step... slap... don't move. Frau Perchta is already in your house.",
+   "low, close, a warning; the two step-slaps slow and even"
+  ],
+  [
+   "L02",
+   "N",
+   "She only wants to know one thing. What did you eat tonight?",
+   "quiet, almost kind, the question cold"
+  ],
+  [
+   "L03",
+   "N",
+   "Leni knew. Her little brother had eaten something else.",
+   "a secret, dread"
+  ],
+  [
+   "L05",
+   "M",
+   "Porridge and fish tonight. Nothing else. Or she cuts it out of you.",
+   "firm, serious, not a joke"
+  ],
+  [
+   "L06",
+   "N",
+   "Then she filled one more bowl and set it outside on the windowsill. For her.",
+   "quiet, careful"
+  ],
+  [
+   "L07",
+   "N",
+   "Every night, the bowl came back licked clean. But tonight was her last night. The night she checks every belly.",
+   "slow, uneasy, then low and close on the last sentence"
+  ],
+  [
+   "L08",
+   "N",
+   "But Sepp hated fish. And the smoked sausage hung right over the stove.",
+   "lighter, a small smile, then a tease"
+  ],
+  [
+   "L09",
+   "S",
+   "Just one bite.",
+   "cheeky, quiet, conspiratorial"
+  ],
+  [
+   "L10",
+   "N",
+   "That night, Perchta was already at the door.",
+   "low, the dread back"
+  ],
+  [
+   "L11",
+   "N",
+   "She sniffed at Leni's bed... and walked past.",
+   "a breath, slow"
+  ],
+  [
+   "L12",
+   "N",
+   "She stopped at Sepp.",
+   "flat, cold"
+  ],
+  [
+   "L13",
+   "P",
+   "Sausage.",
+   "a dry, slow, delighted whisper, sniffing first"
+  ],
+  [
+   "L14",
+   "N",
+   "She cuts it out of you. She fills you up with straw. And she sews you shut with a chain.",
+   "matter-of-fact, the worst said quietly"
+  ],
+  [
+   "L15",
+   "N",
+   "But the bowl was still on the windowsill.",
+   "quick, a sudden idea"
+  ],
+  [
+   "L16",
+   "L",
+   "Here! It's yours! Please... he's only little!",
+   "breathless, pleading, brave"
+  ],
+  [
+   "L17",
+   "N",
+   "Perchta looked at the bowl. Then at Sepp. Then she ate.",
+   "slow, held breath"
+  ],
+  [
+   "L18",
+   "N",
+   "In the morning, Sepp was fine.",
+   "relief, warm"
+  ],
+  [
+   "L19",
+   "S",
+   "I'm not hungry.",
+   "calm and clear, oddly cheerful, a little too calm"
+  ],
+  [
+   "L20",
+   "N",
+   "Her nights start again at Christmas. So whatever you ate tonight... I hope it was porridge.",
+   "close, a smile you can hear, a warning"
+  ]
+ ]
+}

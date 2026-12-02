@@ -17312,6 +17312,2234 @@
    ]
   },
   {
+   "id": "mp-tile-tap",
+   "kind": "sfx",
+   "files": [
+    "mp-tile-tap/mp-tile-tap-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tap",
+    "tile",
+    "nail"
+   ],
+   "durationSec": 0.589,
+   "prompt": [
+    "one hard fingernail tap on a glazed ceramic floor tile in a quiet bedroom at night, a tiny dry click, silence around it, close, realistic, no music, no voice",
+    "a single fingertip with a long nail tapping a smooth tile floor, sharp small tick, silence between taps, close microphone, realistic, no music"
+   ],
+   "seed": [
+    9101
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-tile-tap/mp-tile-tap-01.wav",
+     "take": "p1-s9101",
+     "prompt": "a single fingertip with a long nail tapping a smooth tile floor, sharp small tick, silence between taps, close microphone, realistic, no music",
+     "seed": 9101,
+     "startSec": 6.565,
+     "durationSec": 0.589,
+     "clap": 0.028,
+     "snrDb": 50.3,
+     "loudnessLUFS": -28.0
+    }
+   ]
+  },
+  {
+   "id": "mp-purr",
+   "kind": "sfx",
+   "files": [
+    "mp-purr/mp-purr-01.wav",
+    "mp-purr/mp-purr-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "purr"
+   ],
+   "durationSec": 4.662,
+   "prompt": [
+    "a cat purring softly and steadily, close, under a blanket, warm low rumble, quiet room, realistic, no music, no voice",
+    "a house cat purring contentedly, a soft steady purr, intimate close microphone, realistic, no music"
+   ],
+   "seed": [
+    9111,
+    9113
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-purr/mp-purr-01.wav",
+     "take": "p1-s9111",
+     "prompt": "a house cat purring contentedly, a soft steady purr, intimate close microphone, realistic, no music",
+     "seed": 9111,
+     "startSec": 0.38,
+     "durationSec": 6.0,
+     "clap": -0.046,
+     "snrDb": 29.1,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "mp-purr/mp-purr-02.wav",
+     "take": "p0-s9113",
+     "prompt": "a cat purring softly and steadily, close, under a blanket, warm low rumble, quiet room, realistic, no music, no voice",
+     "seed": 9113,
+     "startSec": 2.746,
+     "durationSec": 3.323,
+     "clap": -0.133,
+     "snrDb": 28.4,
+     "loudnessLUFS": -17.6
+    }
+   ]
+  },
+  {
+   "id": "mp-scratch",
+   "kind": "sfx",
+   "files": [
+    "mp-scratch/mp-scratch-01.wav",
+    "mp-scratch/mp-scratch-02.wav",
+    "mp-scratch/mp-scratch-03.wav",
+    "mp-scratch/mp-scratch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "scratch",
+    "door"
+   ],
+   "durationSec": 2.368,
+   "prompt": [
+    "a cat scratching its claws down a wooden door from the other side, several quick raking scratches, a quiet house at night, realistic, no music, no voice",
+    "cat claws scraping on an old wooden door, raking strokes, muffled hallway, realistic, no music"
+   ],
+   "seed": [
+    9123,
+    9123,
+    9123,
+    9121
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-scratch/mp-scratch-01.wav",
+     "take": "p1-s9123",
+     "prompt": "cat claws scraping on an old wooden door, raking strokes, muffled hallway, realistic, no music",
+     "seed": 9123,
+     "startSec": 0.65,
+     "durationSec": 2.389,
+     "clap": 0.13,
+     "snrDb": 51.1,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "mp-scratch/mp-scratch-02.wav",
+     "take": "p1-s9123",
+     "prompt": "cat claws scraping on an old wooden door, raking strokes, muffled hallway, realistic, no music",
+     "seed": 9123,
+     "startSec": 3.925,
+     "durationSec": 1.551,
+     "clap": 0.053,
+     "snrDb": 52.8,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "mp-scratch/mp-scratch-03.wav",
+     "take": "p0-s9123",
+     "prompt": "a cat scratching its claws down a wooden door from the other side, several quick raking scratches, a quiet house at night, realistic, no music, no voice",
+     "seed": 9123,
+     "startSec": 4.056,
+     "durationSec": 2.347,
+     "clap": -0.041,
+     "snrDb": 67.2,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "mp-scratch/mp-scratch-04.wav",
+     "take": "p0-s9121",
+     "prompt": "a cat scratching its claws down a wooden door from the other side, several quick raking scratches, a quiet house at night, realistic, no music, no voice",
+     "seed": 9121,
+     "startSec": 3.327,
+     "durationSec": 3.157,
+     "clap": -0.051,
+     "snrDb": 56.1,
+     "loudnessLUFS": -24.3
+    }
+   ]
+  },
+  {
+   "id": "mp-meow",
+   "kind": "sfx",
+   "files": [
+    "mp-meow/mp-meow-01.wav",
+    "mp-meow/mp-meow-02.wav",
+    "mp-meow/mp-meow-03.wav",
+    "mp-meow/mp-meow-04.wav",
+    "mp-meow/mp-meow-05.wav",
+    "mp-meow/mp-meow-06.wav",
+    "mp-meow/mp-meow-07.wav",
+    "mp-meow/mp-meow-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cat",
+    "meow"
+   ],
+   "durationSec": 0.948,
+   "prompt": [
+    "a single plaintive house cat meow behind a closed door in a hallway at night, realistic, no music, no voice",
+    "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music"
+   ],
+   "seed": [
+    9133,
+    9132,
+    9133,
+    9131,
+    9131,
+    9131,
+    9132,
+    9132
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-meow/mp-meow-01.wav",
+     "take": "p1-s9133",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9133,
+     "startSec": 2.374,
+     "durationSec": 0.764,
+     "clap": 0.191,
+     "snrDb": 51.2,
+     "loudnessLUFS": -8.9
+    },
+    {
+     "file": "mp-meow/mp-meow-02.wav",
+     "take": "p1-s9132",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9132,
+     "startSec": 3.489,
+     "durationSec": 0.85,
+     "clap": 0.184,
+     "snrDb": 48.3,
+     "loudnessLUFS": -12.3
+    },
+    {
+     "file": "mp-meow/mp-meow-03.wav",
+     "take": "p1-s9133",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9133,
+     "startSec": 3.62,
+     "durationSec": 1.047,
+     "clap": 0.178,
+     "snrDb": 50.4,
+     "loudnessLUFS": -8.5
+    },
+    {
+     "file": "mp-meow/mp-meow-04.wav",
+     "take": "p1-s9131",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9131,
+     "startSec": 0.138,
+     "durationSec": 1.124,
+     "clap": 0.168,
+     "snrDb": 47.7,
+     "loudnessLUFS": -7.1
+    },
+    {
+     "file": "mp-meow/mp-meow-05.wav",
+     "take": "p1-s9131",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9131,
+     "startSec": 4.67,
+     "durationSec": 0.7,
+     "clap": 0.16,
+     "snrDb": 37.9,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "mp-meow/mp-meow-06.wav",
+     "take": "p1-s9131",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9131,
+     "startSec": 2.342,
+     "durationSec": 0.833,
+     "clap": 0.11,
+     "snrDb": 45.0,
+     "loudnessLUFS": -11.1
+    },
+    {
+     "file": "mp-meow/mp-meow-07.wav",
+     "take": "p1-s9132",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9132,
+     "startSec": 0.53,
+     "durationSec": 1.09,
+     "clap": 0.076,
+     "snrDb": 51.1,
+     "loudnessLUFS": -9.0
+    },
+    {
+     "file": "mp-meow/mp-meow-08.wav",
+     "take": "p1-s9132",
+     "prompt": "one short questioning cat meow, a domestic cat calling, slightly muffled, realistic, no music",
+     "seed": 9132,
+     "startSec": 5.846,
+     "durationSec": 1.257,
+     "clap": 0.041,
+     "snrDb": 46.1,
+     "loudnessLUFS": -12.7
+    }
+   ]
+  },
+  {
+   "id": "mp-rustle",
+   "kind": "sfx",
+   "files": [
+    "mp-rustle/mp-rustle-01.wav",
+    "mp-rustle/mp-rustle-02.wav",
+    "mp-rustle/mp-rustle-03.wav",
+    "mp-rustle/mp-rustle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "blanket",
+    "cloth",
+    "rustle"
+   ],
+   "durationSec": 2.865,
+   "prompt": [
+    "a thick cotton blanket being pulled slowly over a bed, soft fabric rustle and swish, quiet bedroom, close, realistic, no music, no voice",
+    "bed covers rustling as a child moves under a wool blanket, soft cloth movement, realistic, no music"
+   ],
+   "seed": [
+    9141,
+    9141,
+    9143,
+    9143
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-rustle/mp-rustle-01.wav",
+     "take": "p1-s9141",
+     "prompt": "bed covers rustling as a child moves under a wool blanket, soft cloth movement, realistic, no music",
+     "seed": 9141,
+     "startSec": 4.445,
+     "durationSec": 2.73,
+     "clap": 0.068,
+     "snrDb": 65.2,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "mp-rustle/mp-rustle-02.wav",
+     "take": "p0-s9141",
+     "prompt": "a thick cotton blanket being pulled slowly over a bed, soft fabric rustle and swish, quiet bedroom, close, realistic, no music, no voice",
+     "seed": 9141,
+     "startSec": 0.329,
+     "durationSec": 3.0,
+     "clap": 0.046,
+     "snrDb": 53.2,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "mp-rustle/mp-rustle-03.wav",
+     "take": "p0-s9143",
+     "prompt": "a thick cotton blanket being pulled slowly over a bed, soft fabric rustle and swish, quiet bedroom, close, realistic, no music, no voice",
+     "seed": 9143,
+     "startSec": 3.576,
+     "durationSec": 3.0,
+     "clap": 0.041,
+     "snrDb": 47.0,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "mp-rustle/mp-rustle-04.wav",
+     "take": "p1-s9143",
+     "prompt": "bed covers rustling as a child moves under a wool blanket, soft cloth movement, realistic, no music",
+     "seed": 9143,
+     "startSec": 4.04,
+     "durationSec": 1.364,
+     "clap": 0.038,
+     "snrDb": 51.9,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "mp-fringe",
+   "kind": "sfx",
+   "files": [
+    "mp-fringe/mp-fringe-01.wav",
+    "mp-fringe/mp-fringe-02.wav",
+    "mp-fringe/mp-fringe-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ],
+   "durationSec": 1.884,
+   "prompt": [
+    "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice"
+   ],
+   "seed": [
+    9152,
+    9151,
+    9151
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mp-fringe/mp-fringe-01.wav",
+     "take": "p0-s9152",
+     "prompt": "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice",
+     "seed": 9152,
+     "startSec": 0.038,
+     "durationSec": 3.0,
+     "clap": 0.037,
+     "snrDb": 48.4,
+     "loudnessLUFS": -26.3
+    },
+    {
+     "file": "mp-fringe/mp-fringe-02.wav",
+     "take": "p0-s9151",
+     "prompt": "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice",
+     "seed": 9151,
+     "startSec": 2.844,
+     "durationSec": 1.884,
+     "clap": 0.002,
+     "snrDb": 46.4,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "mp-fringe/mp-fringe-03.wav",
+     "take": "p0-s9151",
+     "prompt": "a hanging bedspread fringe swaying and brushing softly, a faint fabric swish, quiet, realistic, no music, no voice",
+     "seed": 9151,
+     "startSec": 0.226,
+     "durationSec": 1.184,
+     "clap": -0.007,
+     "snrDb": 29.4,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "vl-smoke",
+   "kind": "sfx",
+   "files": [
+    "vl-smoke/vl-smoke-01.wav",
+    "vl-smoke/vl-smoke-02.wav",
+    "vl-smoke/vl-smoke-03.wav",
+    "vl-smoke/vl-smoke-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "smoke",
+    "inhale"
+   ],
+   "durationSec": 1.739,
+   "prompt": [
+    "a man drawing on a lit pipe, tobacco crackling softly as it burns, a slow inhale, close, quiet room, realistic, no music",
+    "a cigarette tip crackling as someone inhales, soft tobacco burn, realistic, no music"
+   ],
+   "seed": [
+    11012,
+    11011,
+    11012,
+    11012
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-smoke/vl-smoke-01.wav",
+     "take": "p0-s11012",
+     "prompt": "a man drawing on a lit pipe, tobacco crackling softly as it burns, a slow inhale, close, quiet room, realistic, no music",
+     "seed": 11012,
+     "startSec": 0.678,
+     "durationSec": 1.844,
+     "clap": -0.001,
+     "snrDb": 44.8,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "vl-smoke/vl-smoke-02.wav",
+     "take": "p0-s11011",
+     "prompt": "a man drawing on a lit pipe, tobacco crackling softly as it burns, a slow inhale, close, quiet room, realistic, no music",
+     "seed": 11011,
+     "startSec": 0.868,
+     "durationSec": 1.576,
+     "clap": -0.02,
+     "snrDb": 48.4,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "vl-smoke/vl-smoke-03.wav",
+     "take": "p0-s11012",
+     "prompt": "a man drawing on a lit pipe, tobacco crackling softly as it burns, a slow inhale, close, quiet room, realistic, no music",
+     "seed": 11012,
+     "startSec": 3.846,
+     "durationSec": 2.299,
+     "clap": -0.022,
+     "snrDb": 35.0,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "vl-smoke/vl-smoke-04.wav",
+     "take": "p1-s11012",
+     "prompt": "a cigarette tip crackling as someone inhales, soft tobacco burn, realistic, no music",
+     "seed": 11012,
+     "startSec": 3.474,
+     "durationSec": 1.634,
+     "clap": -0.072,
+     "snrDb": 61.1,
+     "loudnessLUFS": -41.6
+    }
+   ]
+  },
+  {
+   "id": "vl-attic-creak",
+   "kind": "sfx",
+   "files": [
+    "vl-attic-creak/vl-attic-creak-01.wav",
+    "vl-attic-creak/vl-attic-creak-02.wav",
+    "vl-attic-creak/vl-attic-creak-03.wav",
+    "vl-attic-creak/vl-attic-creak-04.wav",
+    "vl-attic-creak/vl-attic-creak-05.wav",
+    "vl-attic-creak/vl-attic-creak-06.wav",
+    "vl-attic-creak/vl-attic-creak-07.wav",
+    "vl-attic-creak/vl-attic-creak-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "floor",
+    "creak",
+    "wood"
+   ],
+   "durationSec": 0.685,
+   "prompt": [
+    "old attic floorboards creaking slowly under careful footsteps, single long creaks, quiet old farmhouse, realistic, no music",
+    "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music"
+   ],
+   "seed": [
+    11022,
+    11021,
+    11021,
+    11021,
+    11022,
+    11021,
+    11022,
+    11022
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-attic-creak/vl-attic-creak-01.wav",
+     "take": "p0-s11022",
+     "prompt": "old attic floorboards creaking slowly under careful footsteps, single long creaks, quiet old farmhouse, realistic, no music",
+     "seed": 11022,
+     "startSec": 7.376,
+     "durationSec": 0.553,
+     "clap": 0.148,
+     "snrDb": 43.1,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-02.wav",
+     "take": "p0-s11021",
+     "prompt": "old attic floorboards creaking slowly under careful footsteps, single long creaks, quiet old farmhouse, realistic, no music",
+     "seed": 11021,
+     "startSec": 5.625,
+     "durationSec": 1.759,
+     "clap": 0.116,
+     "snrDb": 38.5,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-03.wav",
+     "take": "p1-s11021",
+     "prompt": "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music",
+     "seed": 11021,
+     "startSec": 3.798,
+     "durationSec": 0.689,
+     "clap": 0.114,
+     "snrDb": 57.0,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-04.wav",
+     "take": "p1-s11021",
+     "prompt": "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music",
+     "seed": 11021,
+     "startSec": 6.23,
+     "durationSec": 0.681,
+     "clap": 0.105,
+     "snrDb": 52.6,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-05.wav",
+     "take": "p1-s11022",
+     "prompt": "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music",
+     "seed": 11022,
+     "startSec": 4.921,
+     "durationSec": 0.42,
+     "clap": 0.1,
+     "snrDb": 69.0,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-06.wav",
+     "take": "p1-s11021",
+     "prompt": "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music",
+     "seed": 11021,
+     "startSec": 0.132,
+     "durationSec": 0.739,
+     "clap": 0.078,
+     "snrDb": 58.6,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-07.wav",
+     "take": "p0-s11022",
+     "prompt": "old attic floorboards creaking slowly under careful footsteps, single long creaks, quiet old farmhouse, realistic, no music",
+     "seed": 11022,
+     "startSec": 4.526,
+     "durationSec": 1.381,
+     "clap": 0.071,
+     "snrDb": 40.6,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "vl-attic-creak/vl-attic-creak-08.wav",
+     "take": "p1-s11022",
+     "prompt": "a wooden floorboard groaning and creaking as someone steps, dry old wood, close, realistic, no music",
+     "seed": 11022,
+     "startSec": 7.319,
+     "durationSec": 0.448,
+     "clap": 0.063,
+     "snrDb": 72.1,
+     "loudnessLUFS": -19.2
+    }
+   ]
+  },
+  {
+   "id": "vl-hatch",
+   "kind": "sfx",
+   "files": [
+    "vl-hatch/vl-hatch-01.wav",
+    "vl-hatch/vl-hatch-02.wav",
+    "vl-hatch/vl-hatch-03.wav",
+    "vl-hatch/vl-hatch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hatch",
+    "wood"
+   ],
+   "durationSec": 1.367,
+   "prompt": [
+    "a wooden attic hatch panel being lifted and pushed aside, wood scraping on wood, dust, close, quiet, realistic, no music",
+    "a ceiling trapdoor lifted slowly with a creak and a soft wooden thud, realistic, no music"
+   ],
+   "seed": [
+    11032,
+    11031,
+    11031,
+    11031
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-hatch/vl-hatch-01.wav",
+     "take": "p0-s11032",
+     "prompt": "a wooden attic hatch panel being lifted and pushed aside, wood scraping on wood, dust, close, quiet, realistic, no music",
+     "seed": 11032,
+     "startSec": 5.244,
+     "durationSec": 1.618,
+     "clap": 0.06,
+     "snrDb": 63.6,
+     "loudnessLUFS": -19.2
+    },
+    {
+     "file": "vl-hatch/vl-hatch-02.wav",
+     "take": "p0-s11031",
+     "prompt": "a wooden attic hatch panel being lifted and pushed aside, wood scraping on wood, dust, close, quiet, realistic, no music",
+     "seed": 11031,
+     "startSec": 0.638,
+     "durationSec": 1.518,
+     "clap": 0.054,
+     "snrDb": 72.7,
+     "loudnessLUFS": -24.7
+    },
+    {
+     "file": "vl-hatch/vl-hatch-03.wav",
+     "take": "p1-s11031",
+     "prompt": "a ceiling trapdoor lifted slowly with a creak and a soft wooden thud, realistic, no music",
+     "seed": 11031,
+     "startSec": 0.597,
+     "durationSec": 0.872,
+     "clap": 0.05,
+     "snrDb": 81.7,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "vl-hatch/vl-hatch-04.wav",
+     "take": "p0-s11031",
+     "prompt": "a wooden attic hatch panel being lifted and pushed aside, wood scraping on wood, dust, close, quiet, realistic, no music",
+     "seed": 11031,
+     "startSec": 5.429,
+     "durationSec": 1.215,
+     "clap": -0.004,
+     "snrDb": 62.5,
+     "loudnessLUFS": -23.4
+    }
+   ]
+  },
+  {
+   "id": "vl-lamp",
+   "kind": "sfx",
+   "files": [
+    "vl-lamp/vl-lamp-01.wav",
+    "vl-lamp/vl-lamp-02.wav",
+    "vl-lamp/vl-lamp-03.wav",
+    "vl-lamp/vl-lamp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lamp",
+    "glass"
+   ],
+   "durationSec": 1.589,
+   "prompt": [
+    "a kerosene lamp glass chimney lifted off its brass burner with a glass clink, then the wick wheel turning with a small metal ratchet, close, quiet, realistic, no music",
+    "a glass lamp chimney clinking on a brass oil lamp, a small brass wick knob turning, close, realistic, no music"
+   ],
+   "seed": [
+    11041,
+    11042,
+    11042,
+    11041
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-lamp/vl-lamp-01.wav",
+     "take": "p0-s11041",
+     "prompt": "a kerosene lamp glass chimney lifted off its brass burner with a glass clink, then the wick wheel turning with a small metal ratchet, close, quiet, realistic, no music",
+     "seed": 11041,
+     "startSec": 0.557,
+     "durationSec": 5.0,
+     "clap": 0.137,
+     "snrDb": 67.1,
+     "loudnessLUFS": -30.4
+    },
+    {
+     "file": "vl-lamp/vl-lamp-02.wav",
+     "take": "p1-s11042",
+     "prompt": "a glass lamp chimney clinking on a brass oil lamp, a small brass wick knob turning, close, realistic, no music",
+     "seed": 11042,
+     "startSec": 0.903,
+     "durationSec": 0.827,
+     "clap": 0.057,
+     "snrDb": 66.6,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "vl-lamp/vl-lamp-03.wav",
+     "take": "p0-s11042",
+     "prompt": "a kerosene lamp glass chimney lifted off its brass burner with a glass clink, then the wick wheel turning with a small metal ratchet, close, quiet, realistic, no music",
+     "seed": 11042,
+     "startSec": 4.32,
+     "durationSec": 1.9,
+     "clap": -0.013,
+     "snrDb": 62.7,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "vl-lamp/vl-lamp-04.wav",
+     "take": "p1-s11041",
+     "prompt": "a glass lamp chimney clinking on a brass oil lamp, a small brass wick knob turning, close, realistic, no music",
+     "seed": 11041,
+     "startSec": 1.177,
+     "durationSec": 1.278,
+     "clap": -0.041,
+     "snrDb": 51.3,
+     "loudnessLUFS": -25.0
+    }
+   ]
+  },
+  {
+   "id": "vl-cloth-throw",
+   "kind": "sfx",
+   "files": [
+    "vl-cloth-throw/vl-cloth-throw-01.wav",
+    "vl-cloth-throw/vl-cloth-throw-02.wav",
+    "vl-cloth-throw/vl-cloth-throw-03.wav",
+    "vl-cloth-throw/vl-cloth-throw-04.wav",
+    "vl-cloth-throw/vl-cloth-throw-05.wav",
+    "vl-cloth-throw/vl-cloth-throw-06.wav",
+    "vl-cloth-throw/vl-cloth-throw-07.wav",
+    "vl-cloth-throw/vl-cloth-throw-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "swish"
+   ],
+   "durationSec": 0.337,
+   "prompt": [
+    "a heavy cloth thrown quickly over a mirror, fabric swish and a soft flap, close, realistic, no music",
+    "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music"
+   ],
+   "seed": [
+    11052,
+    11051,
+    11052,
+    11051,
+    11051,
+    11051,
+    11051,
+    11052
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-01.wav",
+     "take": "p1-s11052",
+     "prompt": "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music",
+     "seed": 11052,
+     "startSec": 6.22,
+     "durationSec": 0.342,
+     "clap": -0.082,
+     "snrDb": 47.2,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-02.wav",
+     "take": "p0-s11051",
+     "prompt": "a heavy cloth thrown quickly over a mirror, fabric swish and a soft flap, close, realistic, no music",
+     "seed": 11051,
+     "startSec": 1.821,
+     "durationSec": 0.344,
+     "clap": -0.091,
+     "snrDb": 70.3,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-03.wav",
+     "take": "p1-s11052",
+     "prompt": "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music",
+     "seed": 11052,
+     "startSec": 2.872,
+     "durationSec": 0.32,
+     "clap": -0.136,
+     "snrDb": 66.6,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-04.wav",
+     "take": "p1-s11051",
+     "prompt": "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music",
+     "seed": 11051,
+     "startSec": 0.659,
+     "durationSec": 0.383,
+     "clap": -0.14,
+     "snrDb": 52.2,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-05.wav",
+     "take": "p1-s11051",
+     "prompt": "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music",
+     "seed": 11051,
+     "startSec": 1.897,
+     "durationSec": 0.469,
+     "clap": -0.177,
+     "snrDb": 43.2,
+     "loudnessLUFS": -27.9
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-06.wav",
+     "take": "p1-s11051",
+     "prompt": "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music",
+     "seed": 11051,
+     "startSec": 6.397,
+     "durationSec": 0.311,
+     "clap": -0.182,
+     "snrDb": 48.6,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-07.wav",
+     "take": "p0-s11051",
+     "prompt": "a heavy cloth thrown quickly over a mirror, fabric swish and a soft flap, close, realistic, no music",
+     "seed": 11051,
+     "startSec": 4.736,
+     "durationSec": 0.332,
+     "clap": -0.219,
+     "snrDb": 73.2,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "vl-cloth-throw/vl-cloth-throw-08.wav",
+     "take": "p1-s11052",
+     "prompt": "a blanket whipped through the air and landing, cloth swish, quiet room, realistic, no music",
+     "seed": 11052,
+     "startSec": 4.755,
+     "durationSec": 0.307,
+     "clap": -0.254,
+     "snrDb": 66.2,
+     "loudnessLUFS": -23.4
+    }
+   ]
+  },
+  {
+   "id": "vl-sheet-slide",
+   "kind": "sfx",
+   "files": [
+    "vl-sheet-slide/vl-sheet-slide-01.wav",
+    "vl-sheet-slide/vl-sheet-slide-02.wav",
+    "vl-sheet-slide/vl-sheet-slide-03.wav",
+    "vl-sheet-slide/vl-sheet-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sheet",
+    "cloth"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a soft cotton bed sheet slowly sliding over a surface, gentle fabric rustle, close, quiet, realistic, no music",
+    "linen sheet dragged softly across a mattress, slow cloth friction, realistic, no music"
+   ],
+   "seed": [
+    11062,
+    11061,
+    11062,
+    11061
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-sheet-slide/vl-sheet-slide-01.wav",
+     "take": "p0-s11062",
+     "prompt": "a soft cotton bed sheet slowly sliding over a surface, gentle fabric rustle, close, quiet, realistic, no music",
+     "seed": 11062,
+     "startSec": 3.01,
+     "durationSec": 4.0,
+     "clap": 0.071,
+     "snrDb": 44.9,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "vl-sheet-slide/vl-sheet-slide-02.wav",
+     "take": "p1-s11061",
+     "prompt": "linen sheet dragged softly across a mattress, slow cloth friction, realistic, no music",
+     "seed": 11061,
+     "startSec": 1.167,
+     "durationSec": 4.0,
+     "clap": 0.04,
+     "snrDb": 40.0,
+     "loudnessLUFS": -27.1
+    },
+    {
+     "file": "vl-sheet-slide/vl-sheet-slide-03.wav",
+     "take": "p1-s11062",
+     "prompt": "linen sheet dragged softly across a mattress, slow cloth friction, realistic, no music",
+     "seed": 11062,
+     "startSec": 0.86,
+     "durationSec": 4.0,
+     "clap": 0.022,
+     "snrDb": 38.9,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "vl-sheet-slide/vl-sheet-slide-04.wav",
+     "take": "p0-s11061",
+     "prompt": "a soft cotton bed sheet slowly sliding over a surface, gentle fabric rustle, close, quiet, realistic, no music",
+     "seed": 11061,
+     "startSec": 2.366,
+     "durationSec": 0.969,
+     "clap": -0.014,
+     "snrDb": 51.3,
+     "loudnessLUFS": -26.0
+    }
+   ]
+  },
+  {
+   "id": "vl-crickets",
+   "kind": "sfx",
+   "files": [
+    "vl-crickets/vl-crickets-01.wav",
+    "vl-crickets/vl-crickets-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crickets",
+    "night"
+   ],
+   "durationSec": 6.522,
+   "prompt": [
+    "crickets chirping on a warm summer night in a small country town, far away dog, soft breeze, quiet, realistic, no music",
+    "summer night ambience with crickets and tree frogs, distant, quiet, realistic, no music"
+   ],
+   "seed": [
+    11072,
+    11072
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-crickets/vl-crickets-01.wav",
+     "take": "p1-s11072",
+     "prompt": "summer night ambience with crickets and tree frogs, distant, quiet, realistic, no music",
+     "seed": 11072,
+     "startSec": 4.18,
+     "durationSec": 5.045,
+     "clap": 0.019,
+     "snrDb": 26.1,
+     "loudnessLUFS": -11.4
+    },
+    {
+     "file": "vl-crickets/vl-crickets-02.wav",
+     "take": "p0-s11072",
+     "prompt": "crickets chirping on a warm summer night in a small country town, far away dog, soft breeze, quiet, realistic, no music",
+     "seed": 11072,
+     "startSec": 0.116,
+     "durationSec": 8.0,
+     "clap": -0.003,
+     "snrDb": 28.0,
+     "loudnessLUFS": -15.5
+    }
+   ]
+  },
+  {
+   "id": "vl-key-lock",
+   "kind": "sfx",
+   "files": [
+    "vl-key-lock/vl-key-lock-01.wav",
+    "vl-key-lock/vl-key-lock-02.wav",
+    "vl-key-lock/vl-key-lock-03.wav",
+    "vl-key-lock/vl-key-lock-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "key",
+    "lock",
+    "door"
+   ],
+   "durationSec": 0.832,
+   "prompt": [
+    "an old brass door key turning in a heavy iron lock with a metallic clunk, then an iron bolt sliding, close, quiet, realistic, no music",
+    "a skeleton key turning in an old door lock, a dull click, then a slide bolt scraping, realistic, realistic, no music"
+   ],
+   "seed": [
+    11082,
+    11082,
+    11081,
+    11082
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-key-lock/vl-key-lock-01.wav",
+     "take": "p1-s11082",
+     "prompt": "a skeleton key turning in an old door lock, a dull click, then a slide bolt scraping, realistic, realistic, no music",
+     "seed": 11082,
+     "startSec": 3.791,
+     "durationSec": 0.771,
+     "clap": 0.106,
+     "snrDb": 69.1,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "vl-key-lock/vl-key-lock-02.wav",
+     "take": "p1-s11082",
+     "prompt": "a skeleton key turning in an old door lock, a dull click, then a slide bolt scraping, realistic, realistic, no music",
+     "seed": 11082,
+     "startSec": 0.798,
+     "durationSec": 0.702,
+     "clap": 0.074,
+     "snrDb": 62.0,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "vl-key-lock/vl-key-lock-03.wav",
+     "take": "p0-s11081",
+     "prompt": "an old brass door key turning in a heavy iron lock with a metallic clunk, then an iron bolt sliding, close, quiet, realistic, no music",
+     "seed": 11081,
+     "startSec": 3.731,
+     "durationSec": 1.102,
+     "clap": 0.068,
+     "snrDb": 57.9,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "vl-key-lock/vl-key-lock-04.wav",
+     "take": "p0-s11082",
+     "prompt": "an old brass door key turning in a heavy iron lock with a metallic clunk, then an iron bolt sliding, close, quiet, realistic, no music",
+     "seed": 11082,
+     "startSec": 3.832,
+     "durationSec": 0.893,
+     "clap": 0.017,
+     "snrDb": 74.3,
+     "loudnessLUFS": -23.1
+    }
+   ]
+  },
+  {
+   "id": "vl-knock3",
+   "kind": "sfx",
+   "files": [
+    "vl-knock3/vl-knock3-01.wav",
+    "vl-knock3/vl-knock3-02.wav",
+    "vl-knock3/vl-knock3-03.wav",
+    "vl-knock3/vl-knock3-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "door"
+   ],
+   "durationSec": 1.234,
+   "prompt": [
+    "three firm slow knocks on a wooden door, knock knock knock, close, quiet hallway, realistic, no music",
+    "someone knocking three times on an old wooden door, realistic, no music"
+   ],
+   "seed": [
+    11092,
+    11092,
+    11091,
+    11092
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-knock3/vl-knock3-01.wav",
+     "take": "p0-s11092",
+     "prompt": "three firm slow knocks on a wooden door, knock knock knock, close, quiet hallway, realistic, no music",
+     "seed": 11092,
+     "startSec": 6.098,
+     "durationSec": 1.01,
+     "clap": 0.046,
+     "snrDb": 69.5,
+     "loudnessLUFS": -24.6
+    },
+    {
+     "file": "vl-knock3/vl-knock3-02.wav",
+     "take": "p0-s11092",
+     "prompt": "three firm slow knocks on a wooden door, knock knock knock, close, quiet hallway, realistic, no music",
+     "seed": 11092,
+     "startSec": 3.322,
+     "durationSec": 1.27,
+     "clap": 0.044,
+     "snrDb": 69.8,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "vl-knock3/vl-knock3-03.wav",
+     "take": "p1-s11091",
+     "prompt": "someone knocking three times on an old wooden door, realistic, no music",
+     "seed": 11091,
+     "startSec": 1.87,
+     "durationSec": 1.903,
+     "clap": 0.042,
+     "snrDb": 67.3,
+     "loudnessLUFS": -23.4
+    },
+    {
+     "file": "vl-knock3/vl-knock3-04.wav",
+     "take": "p1-s11092",
+     "prompt": "someone knocking three times on an old wooden door, realistic, no music",
+     "seed": 11092,
+     "startSec": 3.528,
+     "durationSec": 1.197,
+     "clap": 0.037,
+     "snrDb": 71.2,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "vl-door-creak",
+   "kind": "sfx",
+   "files": [
+    "vl-door-creak/vl-door-creak-01.wav",
+    "vl-door-creak/vl-door-creak-02.wav",
+    "vl-door-creak/vl-door-creak-03.wav",
+    "vl-door-creak/vl-door-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ],
+   "durationSec": 3.554,
+   "prompt": [
+    "an old wooden door slowly swinging open with a long hinge creak, quiet house, close, realistic, no music",
+    "a squeaky old door hinge opening slowly, realistic, no music"
+   ],
+   "seed": [
+    11102,
+    11101,
+    11101,
+    11102
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-door-creak/vl-door-creak-01.wav",
+     "take": "p1-s11102",
+     "prompt": "a squeaky old door hinge opening slowly, realistic, no music",
+     "seed": 11102,
+     "startSec": 0.07,
+     "durationSec": 4.0,
+     "clap": 0.048,
+     "snrDb": 56.1,
+     "loudnessLUFS": -14.2
+    },
+    {
+     "file": "vl-door-creak/vl-door-creak-02.wav",
+     "take": "p1-s11101",
+     "prompt": "a squeaky old door hinge opening slowly, realistic, no music",
+     "seed": 11101,
+     "startSec": 0.331,
+     "durationSec": 2.995,
+     "clap": 0.015,
+     "snrDb": 19.3,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "vl-door-creak/vl-door-creak-03.wav",
+     "take": "p1-s11101",
+     "prompt": "a squeaky old door hinge opening slowly, realistic, no music",
+     "seed": 11101,
+     "startSec": 3.518,
+     "durationSec": 3.109,
+     "clap": 0.008,
+     "snrDb": 20.9,
+     "loudnessLUFS": -14.2
+    },
+    {
+     "file": "vl-door-creak/vl-door-creak-04.wav",
+     "take": "p0-s11102",
+     "prompt": "an old wooden door slowly swinging open with a long hinge creak, quiet house, close, realistic, no music",
+     "seed": 11102,
+     "startSec": 0.474,
+     "durationSec": 4.0,
+     "clap": -0.029,
+     "snrDb": 56.7,
+     "loudnessLUFS": -11.2
+    }
+   ]
+  },
+  {
+   "id": "vl-boots-stairs",
+   "kind": "sfx",
+   "files": [
+    "vl-boots-stairs/vl-boots-stairs-01.wav",
+    "vl-boots-stairs/vl-boots-stairs-02.wav",
+    "vl-boots-stairs/vl-boots-stairs-03.wav",
+    "vl-boots-stairs/vl-boots-stairs-04.wav",
+    "vl-boots-stairs/vl-boots-stairs-05.wav",
+    "vl-boots-stairs/vl-boots-stairs-06.wav",
+    "vl-boots-stairs/vl-boots-stairs-07.wav",
+    "vl-boots-stairs/vl-boots-stairs-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "boots",
+    "stairs",
+    "steps"
+   ],
+   "durationSec": 0.286,
+   "prompt": [
+    "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+    "heavy boot steps on a wooden staircase, one step at a time, dry wood, realistic, no music"
+   ],
+   "seed": [
+    11111,
+    11111,
+    11112,
+    11111,
+    11111,
+    11112,
+    11111,
+    11112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-01.wav",
+     "take": "p0-s11111",
+     "prompt": "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+     "seed": 11111,
+     "startSec": 1.58,
+     "durationSec": 0.268,
+     "clap": 0.07,
+     "snrDb": 66.6,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-02.wav",
+     "take": "p0-s11111",
+     "prompt": "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+     "seed": 11111,
+     "startSec": 2.778,
+     "durationSec": 0.351,
+     "clap": 0.06,
+     "snrDb": 59.5,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-03.wav",
+     "take": "p0-s11112",
+     "prompt": "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+     "seed": 11112,
+     "startSec": 2.102,
+     "durationSec": 0.255,
+     "clap": 0.058,
+     "snrDb": 65.6,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-04.wav",
+     "take": "p1-s11111",
+     "prompt": "heavy boot steps on a wooden staircase, one step at a time, dry wood, realistic, no music",
+     "seed": 11111,
+     "startSec": 2.969,
+     "durationSec": 0.278,
+     "clap": 0.052,
+     "snrDb": 64.7,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-05.wav",
+     "take": "p0-s11111",
+     "prompt": "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+     "seed": 11111,
+     "startSec": 4.773,
+     "durationSec": 0.413,
+     "clap": 0.05,
+     "snrDb": 62.9,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-06.wav",
+     "take": "p0-s11112",
+     "prompt": "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+     "seed": 11112,
+     "startSec": 3.324,
+     "durationSec": 0.298,
+     "clap": 0.045,
+     "snrDb": 60.8,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-07.wav",
+     "take": "p1-s11111",
+     "prompt": "heavy boot steps on a wooden staircase, one step at a time, dry wood, realistic, no music",
+     "seed": 11111,
+     "startSec": 0.817,
+     "durationSec": 0.295,
+     "clap": 0.026,
+     "snrDb": 59.8,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "vl-boots-stairs/vl-boots-stairs-08.wav",
+     "take": "p0-s11112",
+     "prompt": "a man in leather boots walking slowly up wooden stairs, heavy single footsteps, each step creaks, close, old house, realistic, no music",
+     "seed": 11112,
+     "startSec": 1.501,
+     "durationSec": 0.243,
+     "clap": 0.023,
+     "snrDb": 66.1,
+     "loudnessLUFS": -22.6
+    }
+   ]
+  },
+  {
+   "id": "vl-drip",
+   "kind": "sfx",
+   "files": [
+    "vl-drip/vl-drip-01.wav",
+    "vl-drip/vl-drip-02.wav",
+    "vl-drip/vl-drip-03.wav",
+    "vl-drip/vl-drip-04.wav",
+    "vl-drip/vl-drip-05.wav",
+    "vl-drip/vl-drip-06.wav",
+    "vl-drip/vl-drip-07.wav",
+    "vl-drip/vl-drip-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "drip",
+    "water"
+   ],
+   "durationSec": 0.507,
+   "prompt": [
+    "a slow single drip falling into a metal basin of water, long pauses between drops, close, quiet room, realistic, no music",
+    "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music"
+   ],
+   "seed": [
+    11122,
+    11122,
+    11121,
+    11121,
+    11121,
+    11122,
+    11122,
+    11122
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-drip/vl-drip-01.wav",
+     "take": "p1-s11122",
+     "prompt": "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music",
+     "seed": 11122,
+     "startSec": 4.311,
+     "durationSec": 0.89,
+     "clap": 0.037,
+     "snrDb": 47.3,
+     "loudnessLUFS": -21.8
+    },
+    {
+     "file": "vl-drip/vl-drip-02.wav",
+     "take": "p1-s11122",
+     "prompt": "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music",
+     "seed": 11122,
+     "startSec": 2.619,
+     "durationSec": 0.449,
+     "clap": 0.028,
+     "snrDb": 39.8,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "vl-drip/vl-drip-03.wav",
+     "take": "p1-s11121",
+     "prompt": "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music",
+     "seed": 11121,
+     "startSec": 6.44,
+     "durationSec": 0.709,
+     "clap": 0.011,
+     "snrDb": 41.4,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "vl-drip/vl-drip-04.wav",
+     "take": "p1-s11121",
+     "prompt": "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music",
+     "seed": 11121,
+     "startSec": 7.736,
+     "durationSec": 0.565,
+     "clap": 0.003,
+     "snrDb": 40.7,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "vl-drip/vl-drip-05.wav",
+     "take": "p1-s11121",
+     "prompt": "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music",
+     "seed": 11121,
+     "startSec": 5.76,
+     "durationSec": 0.64,
+     "clap": -0.017,
+     "snrDb": 43.3,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "vl-drip/vl-drip-06.wav",
+     "take": "p1-s11122",
+     "prompt": "water dripping slowly into a porcelain washbasin, one drop at a time, quiet, realistic, no music",
+     "seed": 11122,
+     "startSec": 3.721,
+     "durationSec": 0.337,
+     "clap": -0.03,
+     "snrDb": 41.2,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "vl-drip/vl-drip-07.wav",
+     "take": "p0-s11122",
+     "prompt": "a slow single drip falling into a metal basin of water, long pauses between drops, close, quiet room, realistic, no music",
+     "seed": 11122,
+     "startSec": 0.805,
+     "durationSec": 0.17,
+     "clap": -0.05,
+     "snrDb": 51.0,
+     "loudnessLUFS": -21.3
+    },
+    {
+     "file": "vl-drip/vl-drip-08.wav",
+     "take": "p0-s11122",
+     "prompt": "a slow single drip falling into a metal basin of water, long pauses between drops, close, quiet room, realistic, no music",
+     "seed": 11122,
+     "startSec": 9.293,
+     "durationSec": 0.164,
+     "clap": -0.148,
+     "snrDb": 46.7,
+     "loudnessLUFS": -21.8
+    }
+   ]
+  },
+  {
+   "id": "vl-fly",
+   "kind": "sfx",
+   "files": [
+    "vl-fly/vl-fly-01.wav",
+    "vl-fly/vl-fly-02.wav",
+    "vl-fly/vl-fly-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fly",
+    "insect"
+   ],
+   "durationSec": 3.266,
+   "prompt": [
+    "a single housefly buzzing around a quiet room, circling, landing and taking off, close, realistic, no music",
+    "a fly buzzing near a window, close, quiet, realistic, no music"
+   ],
+   "seed": [
+    11132,
+    11132,
+    11131
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-fly/vl-fly-01.wav",
+     "take": "p1-s11132",
+     "prompt": "a fly buzzing near a window, close, quiet, realistic, no music",
+     "seed": 11132,
+     "startSec": 3.43,
+     "durationSec": 3.266,
+     "clap": -0.101,
+     "snrDb": 44.6,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "vl-fly/vl-fly-02.wav",
+     "take": "p0-s11132",
+     "prompt": "a single housefly buzzing around a quiet room, circling, landing and taking off, close, realistic, no music",
+     "seed": 11132,
+     "startSec": 4.113,
+     "durationSec": 3.265,
+     "clap": -0.11,
+     "snrDb": 56.9,
+     "loudnessLUFS": -27.7
+    },
+    {
+     "file": "vl-fly/vl-fly-03.wav",
+     "take": "p0-s11131",
+     "prompt": "a single housefly buzzing around a quiet room, circling, landing and taking off, close, realistic, no music",
+     "seed": 11131,
+     "startSec": 2.36,
+     "durationSec": 4.992,
+     "clap": -0.126,
+     "snrDb": 49.3,
+     "loudnessLUFS": -25.1
+    }
+   ]
+  },
+  {
+   "id": "vl-crowd-outdoor",
+   "kind": "sfx",
+   "files": [
+    "vl-crowd-outdoor/vl-crowd-outdoor-01.wav",
+    "vl-crowd-outdoor/vl-crowd-outdoor-02.wav",
+    "vl-crowd-outdoor/vl-crowd-outdoor-03.wav",
+    "vl-crowd-outdoor/vl-crowd-outdoor-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crowd",
+    "murmur"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a crowd of townspeople murmuring outdoors on a street, low indistinct chatter, shuffling feet, no clear words, realistic, no music",
+    "a small crowd gathered outside a house talking quietly, outdoor murmur, no clear words, realistic, no music"
+   ],
+   "seed": [
+    11141,
+    11142,
+    11142,
+    11141
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-crowd-outdoor/vl-crowd-outdoor-01.wav",
+     "take": "p1-s11141",
+     "prompt": "a small crowd gathered outside a house talking quietly, outdoor murmur, no clear words, realistic, no music",
+     "seed": 11141,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.056,
+     "snrDb": 0.0,
+     "loudnessLUFS": -15.8
+    },
+    {
+     "file": "vl-crowd-outdoor/vl-crowd-outdoor-02.wav",
+     "take": "p1-s11142",
+     "prompt": "a small crowd gathered outside a house talking quietly, outdoor murmur, no clear words, realistic, no music",
+     "seed": 11142,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.088,
+     "snrDb": 0.0,
+     "loudnessLUFS": -17.6
+    },
+    {
+     "file": "vl-crowd-outdoor/vl-crowd-outdoor-03.wav",
+     "take": "p0-s11142",
+     "prompt": "a crowd of townspeople murmuring outdoors on a street, low indistinct chatter, shuffling feet, no clear words, realistic, no music",
+     "seed": 11142,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.127,
+     "snrDb": 0.0,
+     "loudnessLUFS": -15.6
+    },
+    {
+     "file": "vl-crowd-outdoor/vl-crowd-outdoor-04.wav",
+     "take": "p0-s11141",
+     "prompt": "a crowd of townspeople murmuring outdoors on a street, low indistinct chatter, shuffling feet, no clear words, realistic, no music",
+     "seed": 11141,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.144,
+     "snrDb": 0.0,
+     "loudnessLUFS": -15.3
+    }
+   ]
+  },
+  {
+   "id": "vl-train-whistle",
+   "kind": "sfx",
+   "files": [
+    "vl-train-whistle/vl-train-whistle-01.wav",
+    "vl-train-whistle/vl-train-whistle-02.wav",
+    "vl-train-whistle/vl-train-whistle-03.wav",
+    "vl-train-whistle/vl-train-whistle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "train",
+    "whistle"
+   ],
+   "durationSec": 5.58,
+   "prompt": [
+    "a steam locomotive whistle blowing, then the steam train chuffing as it leaves a small town station, bell ringing, realistic, no music",
+    "an old steam train whistle and the engine pulling away from a station, chuff chuff, steam hiss, realistic, no music"
+   ],
+   "seed": [
+    11152,
+    11151,
+    11152,
+    11151
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-train-whistle/vl-train-whistle-01.wav",
+     "take": "p1-s11152",
+     "prompt": "an old steam train whistle and the engine pulling away from a station, chuff chuff, steam hiss, realistic, no music",
+     "seed": 11152,
+     "startSec": 0.003,
+     "durationSec": 6.902,
+     "clap": 0.138,
+     "snrDb": 34.6,
+     "loudnessLUFS": -14.3
+    },
+    {
+     "file": "vl-train-whistle/vl-train-whistle-02.wav",
+     "take": "p1-s11151",
+     "prompt": "an old steam train whistle and the engine pulling away from a station, chuff chuff, steam hiss, realistic, no music",
+     "seed": 11151,
+     "startSec": 0.012,
+     "durationSec": 7.38,
+     "clap": 0.102,
+     "snrDb": 45.5,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "vl-train-whistle/vl-train-whistle-03.wav",
+     "take": "p0-s11152",
+     "prompt": "a steam locomotive whistle blowing, then the steam train chuffing as it leaves a small town station, bell ringing, realistic, no music",
+     "seed": 11152,
+     "startSec": 3.46,
+     "durationSec": 3.759,
+     "clap": -0.004,
+     "snrDb": 29.7,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "vl-train-whistle/vl-train-whistle-04.wav",
+     "take": "p0-s11151",
+     "prompt": "a steam locomotive whistle blowing, then the steam train chuffing as it leaves a small town station, bell ringing, realistic, no music",
+     "seed": 11151,
+     "startSec": 3.271,
+     "durationSec": 4.258,
+     "clap": -0.004,
+     "snrDb": 29.8,
+     "loudnessLUFS": -17.8
+    }
+   ]
+  },
+  {
+   "id": "vl-train-night",
+   "kind": "sfx",
+   "files": [
+    "vl-train-night/vl-train-night-01.wav",
+    "vl-train-night/vl-train-night-02.wav",
+    "vl-train-night/vl-train-night-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "train",
+    "rails"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "a steam train passing by at night, steady rhythmic clatter on rails, chuffing engine, far whistle, wheels on rail joints, realistic, no music",
+    "a long freight train rushing past in the dark, rhythmic wheels on rails, steam locomotive, realistic, no music"
+   ],
+   "seed": [
+    11161,
+    11782,
+    11781
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-train-night/vl-train-night-01.wav",
+     "take": "p0-s11161",
+     "prompt": "a steam train passing by at night, steady rhythmic clatter on rails, chuffing engine, far whistle, wheels on rail joints, realistic, no music",
+     "seed": 11161,
+     "startSec": 0.38,
+     "durationSec": 8.0,
+     "clap": -0.037,
+     "snrDb": 29.8,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "vl-train-night/vl-train-night-02.wav",
+     "take": "p0-s11782",
+     "prompt": "a steam train passing by at night, steady rhythmic clatter on rails, chuffing engine, far whistle, wheels on rail joints, realistic, no music",
+     "seed": 11782,
+     "startSec": 0.084,
+     "durationSec": 8.0,
+     "clap": -0.074,
+     "snrDb": 29.0,
+     "loudnessLUFS": -19.2
+    },
+    {
+     "file": "vl-train-night/vl-train-night-03.wav",
+     "take": "p0-s11781",
+     "prompt": "a steam train passing by at night, steady rhythmic clatter on rails, chuffing engine, far whistle, wheels on rail joints, realistic, no music",
+     "seed": 11781,
+     "startSec": 0.163,
+     "durationSec": 7.998,
+     "clap": -0.109,
+     "snrDb": 39.8,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "vl-platform-step",
+   "kind": "sfx",
+   "files": [
+    "vl-platform-step/vl-platform-step-01.wav",
+    "vl-platform-step/vl-platform-step-02.wav",
+    "vl-platform-step/vl-platform-step-03.wav",
+    "vl-platform-step/vl-platform-step-04.wav",
+    "vl-platform-step/vl-platform-step-05.wav",
+    "vl-platform-step/vl-platform-step-06.wav",
+    "vl-platform-step/vl-platform-step-07.wav",
+    "vl-platform-step/vl-platform-step-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "boot",
+    "platform",
+    "wood"
+   ],
+   "durationSec": 0.413,
+   "prompt": [
+    "a heavy boot stepping down hard on wooden railway platform planks, single thud, close, hollow wood, realistic, no music",
+    "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music"
+   ],
+   "seed": [
+    11171,
+    11171,
+    11171,
+    11171,
+    11172,
+    11172,
+    11171,
+    11172
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-platform-step/vl-platform-step-01.wav",
+     "take": "p1-s11171",
+     "prompt": "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music",
+     "seed": 11171,
+     "startSec": 5.02,
+     "durationSec": 0.294,
+     "clap": -0.207,
+     "snrDb": 54.8,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-02.wav",
+     "take": "p0-s11171",
+     "prompt": "a heavy boot stepping down hard on wooden railway platform planks, single thud, close, hollow wood, realistic, no music",
+     "seed": 11171,
+     "startSec": 4.842,
+     "durationSec": 0.344,
+     "clap": -0.208,
+     "snrDb": 69.2,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-03.wav",
+     "take": "p1-s11171",
+     "prompt": "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music",
+     "seed": 11171,
+     "startSec": 1.629,
+     "durationSec": 0.641,
+     "clap": -0.211,
+     "snrDb": 52.7,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-04.wav",
+     "take": "p1-s11171",
+     "prompt": "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music",
+     "seed": 11171,
+     "startSec": 6.359,
+     "durationSec": 0.43,
+     "clap": -0.215,
+     "snrDb": 50.8,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-05.wav",
+     "take": "p1-s11172",
+     "prompt": "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music",
+     "seed": 11172,
+     "startSec": 5.547,
+     "durationSec": 0.363,
+     "clap": -0.218,
+     "snrDb": 63.6,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-06.wav",
+     "take": "p1-s11172",
+     "prompt": "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music",
+     "seed": 11172,
+     "startSec": 1.533,
+     "durationSec": 0.553,
+     "clap": -0.222,
+     "snrDb": 67.3,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-07.wav",
+     "take": "p0-s11171",
+     "prompt": "a heavy boot stepping down hard on wooden railway platform planks, single thud, close, hollow wood, realistic, no music",
+     "seed": 11171,
+     "startSec": 0.329,
+     "durationSec": 0.396,
+     "clap": -0.225,
+     "snrDb": 65.7,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "vl-platform-step/vl-platform-step-08.wav",
+     "take": "p1-s11172",
+     "prompt": "heavy boots on a wooden station platform, slow stomping footsteps, planks creaking, realistic, no music",
+     "seed": 11172,
+     "startSec": 6.898,
+     "durationSec": 0.445,
+     "clap": -0.231,
+     "snrDb": 65.3,
+     "loudnessLUFS": -26.0
+    }
+   ]
+  },
+  {
+   "id": "vl-gavel",
+   "kind": "sfx",
+   "files": [
+    "vl-gavel/vl-gavel-01.wav",
+    "vl-gavel/vl-gavel-02.wav",
+    "vl-gavel/vl-gavel-03.wav",
+    "vl-gavel/vl-gavel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gavel",
+    "court"
+   ],
+   "durationSec": 1.274,
+   "prompt": [
+    "a wooden gavel banging on a judge's bench in a courtroom, one sharp knock, echoing room, realistic, no music",
+    "a courtroom door closing with a heavy wooden thud, then a gavel strike, realistic, no music"
+   ],
+   "seed": [
+    11181,
+    11181,
+    11182,
+    11182
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-gavel/vl-gavel-01.wav",
+     "take": "p0-s11181",
+     "prompt": "a wooden gavel banging on a judge's bench in a courtroom, one sharp knock, echoing room, realistic, no music",
+     "seed": 11181,
+     "startSec": 2.866,
+     "durationSec": 1.215,
+     "clap": -0.061,
+     "snrDb": 82.6,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "vl-gavel/vl-gavel-02.wav",
+     "take": "p0-s11181",
+     "prompt": "a wooden gavel banging on a judge's bench in a courtroom, one sharp knock, echoing room, realistic, no music",
+     "seed": 11181,
+     "startSec": 4.662,
+     "durationSec": 1.245,
+     "clap": -0.075,
+     "snrDb": 83.0,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "vl-gavel/vl-gavel-03.wav",
+     "take": "p0-s11182",
+     "prompt": "a wooden gavel banging on a judge's bench in a courtroom, one sharp knock, echoing room, realistic, no music",
+     "seed": 11182,
+     "startSec": 2.378,
+     "durationSec": 1.34,
+     "clap": -0.076,
+     "snrDb": 78.3,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "vl-gavel/vl-gavel-04.wav",
+     "take": "p0-s11182",
+     "prompt": "a wooden gavel banging on a judge's bench in a courtroom, one sharp knock, echoing room, realistic, no music",
+     "seed": 11182,
+     "startSec": 0.556,
+     "durationSec": 1.302,
+     "clap": -0.123,
+     "snrDb": 78.6,
+     "loudnessLUFS": -20.6
+    }
+   ]
+  },
+  {
+   "id": "vl-house-creak",
+   "kind": "sfx",
+   "files": [
+    "vl-house-creak/vl-house-creak-01.wav",
+    "vl-house-creak/vl-house-creak-02.wav",
+    "vl-house-creak/vl-house-creak-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "house",
+    "creak"
+   ],
+   "durationSec": 4.982,
+   "prompt": [
+    "a quiet modern house at night, a ceiling beam creaking softly, a slow settling creak, close, still room, realistic, no music",
+    "a modern house settling, a soft wooden ceiling creak above, very quiet, realistic, no music"
+   ],
+   "seed": [
+    11192,
+    11191,
+    11191
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-house-creak/vl-house-creak-01.wav",
+     "take": "p0-s11192",
+     "prompt": "a quiet modern house at night, a ceiling beam creaking softly, a slow settling creak, close, still room, realistic, no music",
+     "seed": 11192,
+     "startSec": 1.055,
+     "durationSec": 5.0,
+     "clap": -0.048,
+     "snrDb": 57.9,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "vl-house-creak/vl-house-creak-02.wav",
+     "take": "p0-s11191",
+     "prompt": "a quiet modern house at night, a ceiling beam creaking softly, a slow settling creak, close, still room, realistic, no music",
+     "seed": 11191,
+     "startSec": 0.881,
+     "durationSec": 4.982,
+     "clap": -0.063,
+     "snrDb": 49.3,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "vl-house-creak/vl-house-creak-03.wav",
+     "take": "p1-s11191",
+     "prompt": "a modern house settling, a soft wooden ceiling creak above, very quiet, realistic, no music",
+     "seed": 11191,
+     "startSec": 2.0,
+     "durationSec": 1.317,
+     "clap": -0.247,
+     "snrDb": 61.9,
+     "loudnessLUFS": -25.3
+    }
+   ]
+  },
+  {
+   "id": "vl-paper-push",
+   "kind": "sfx",
+   "files": [
+    "vl-paper-push/vl-paper-push-01.wav",
+    "vl-paper-push/vl-paper-push-02.wav",
+    "vl-paper-push/vl-paper-push-03.wav",
+    "vl-paper-push/vl-paper-push-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "slide"
+   ],
+   "durationSec": 2.32,
+   "prompt": [
+    "a sheet of paper pushed slowly across a wooden table, soft paper slide, close, quiet, realistic, no music",
+    "a page slid across a table surface, light paper friction, realistic, no music"
+   ],
+   "seed": [
+    11202,
+    11201,
+    11202,
+    11202
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-paper-push/vl-paper-push-01.wav",
+     "take": "p1-s11202",
+     "prompt": "a page slid across a table surface, light paper friction, realistic, no music",
+     "seed": 11202,
+     "startSec": 0.742,
+     "durationSec": 3.0,
+     "clap": 0.034,
+     "snrDb": 67.6,
+     "loudnessLUFS": -20.9
+    },
+    {
+     "file": "vl-paper-push/vl-paper-push-02.wav",
+     "take": "p1-s11201",
+     "prompt": "a page slid across a table surface, light paper friction, realistic, no music",
+     "seed": 11201,
+     "startSec": 1.068,
+     "durationSec": 3.0,
+     "clap": -0.01,
+     "snrDb": 54.3,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "vl-paper-push/vl-paper-push-03.wav",
+     "take": "p0-s11202",
+     "prompt": "a sheet of paper pushed slowly across a wooden table, soft paper slide, close, quiet, realistic, no music",
+     "seed": 11202,
+     "startSec": 0.981,
+     "durationSec": 1.172,
+     "clap": -0.095,
+     "snrDb": 54.6,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "vl-paper-push/vl-paper-push-04.wav",
+     "take": "p0-s11202",
+     "prompt": "a sheet of paper pushed slowly across a wooden table, soft paper slide, close, quiet, realistic, no music",
+     "seed": 11202,
+     "startSec": 2.53,
+     "durationSec": 1.64,
+     "clap": -0.108,
+     "snrDb": 52.0,
+     "loudnessLUFS": -15.1
+    }
+   ]
+  },
+  {
+   "id": "vl-m-morning",
+   "kind": "sfx",
+   "files": [
+    "vl-m-morning/vl-m-morning-01.wav",
+    "vl-m-morning/vl-m-morning-02.wav",
+    "vl-m-morning/vl-m-morning-03.wav",
+    "vl-m-morning/vl-m-morning-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "birds",
+    "morning",
+    "ambience"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "a continuous dawn chorus of songbirds in a small Iowa town in June, a distant rooster crowing now and then, light wind in the leaves, steady outdoor ambience, realistic, no music",
+    "steady morning birdsong with a far away rooster and a gentle breeze through trees, small town countryside, long continuous ambience, realistic, no music"
+   ],
+   "seed": [
+    11293,
+    11291,
+    11292,
+    11293
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "vl-m-morning/vl-m-morning-01.wav",
+     "take": "p0-s11293",
+     "prompt": "a continuous dawn chorus of songbirds in a small Iowa town in June, a distant rooster crowing now and then, light wind in the leaves, steady outdoor ambience, realistic, no music",
+     "seed": 11293,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.192,
+     "snrDb": 0.0,
+     "loudnessLUFS": -15.5
+    },
+    {
+     "file": "vl-m-morning/vl-m-morning-02.wav",
+     "take": "p0-s11291",
+     "prompt": "a continuous dawn chorus of songbirds in a small Iowa town in June, a distant rooster crowing now and then, light wind in the leaves, steady outdoor ambience, realistic, no music",
+     "seed": 11291,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": 0.125,
+     "snrDb": 0.0,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "vl-m-morning/vl-m-morning-03.wav",
+     "take": "p0-s11292",
+     "prompt": "a continuous dawn chorus of songbirds in a small Iowa town in June, a distant rooster crowing now and then, light wind in the leaves, steady outdoor ambience, realistic, no music",
+     "seed": 11292,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.048,
+     "snrDb": 0.0,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "vl-m-morning/vl-m-morning-04.wav",
+     "take": "p1-s11293",
+     "prompt": "steady morning birdsong with a far away rooster and a gentle breeze through trees, small town countryside, long continuous ambience, realistic, no music",
+     "seed": 11293,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.191,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.1
+    }
+   ]
+  },
+  {
    "id": "tk-thatch-tear",
    "kind": "sfx",
    "files": [

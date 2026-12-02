@@ -138,6 +138,8 @@ zigzag. No outlined haunch circles or leg segments (jointed puppet), no square s
 
 **Any person in a shot.** Default view is a true 3/4 (A4.3). Frontal, symmetrical and dead centre is a doll.
 
+**A ceiling seen from below** (Villisca, Fable r1 NEW, confirmed r2 on S28 + S04a). Its near edge is at the TOP of the frame and about 1.25x wider than the far edge (hatch trim 810 px against 655 px); the side walls come in from the lower corners, the far wall with a window top fills the bottom 15 %, and one thing hangs toward the camera (cord 140 px, pendant ring 270 px). A hatch has a 40 px trim, a ring pull, hinges on the far side, and opens as a near-black slot of about 520x34 px. Wider at the bottom, it reads as a picture frame on a table.
+
 ## A3. Frame the shot
 
 - Write every camera as **height, distance, pitch**. Positions that passed: a floor creature, camera 0.40 m high and
@@ -199,6 +201,10 @@ Realistic within the style means: the simple shapes keep true human relations.
    a still that passed review, held for 3.5 s with one boot in the air, was "a cutout hung in the doorway" (*).
 8. **Bodies that overlap.** Each arm joins its own shoulder and stays on its own torso's layer (a dancer crossing
    another gave her two right arms). A foreground elbow or sleeve never covers another person's head (*).
+9. **One body, one outline (Setagaya r1, NEW).** A figure seen through glass or a gap is drawn once and continues
+   across the edge; its shadow moves with it (a sharp figure in the window gap plus his own unmoved shadow 220 px
+   beside it = two men). Clothing details (buttons, belt ends, scarf tail, coat tabs, hip bag) are children of their
+   body part: test them at the pose's extreme bend and turn, never left floating where the body was.
 
 ## A5. A body in bed, cloth, and things under cloth
 
@@ -206,7 +212,9 @@ The repeat fault of both videos: a head on a pillow above a flat rug. Build a sl
 
 1. **Pillow** dented under the head; the head sunk 30 % into it and tilted 15-25 degrees.
 2. **Neck and collar visible.** The blanket's hem CURVES round the neck. A straight hem under a round head is a ball
-   on a shelf (or a head on a plate).
+   on a shelf (or a head on a plate). Draw the neck and collar BEHIND the blanket and let the hem sag in a shallow
+   soft U under the chin (0.55 head wide, 0.07 head deep, sides blending over 0.15 head, no outline). A neck painted
+   on the cloth below the hem reads as a stalk, and a deep narrow U reads as a keyhole (La Mano Peluda, 2 Dec).
 3. **Shoulders** lift the blanket 6-8 cm on each side of the neck.
 4. **Body mound** from shoulders to feet, 8-12 cm high, a rounded ridge with a lit side and a shadow side, the feet a
    small bump at the end. Two sleepers = two mounds with a valley.
@@ -244,6 +252,12 @@ cutting across a child (the fixed version was still "bolt upright" for Sol) (*).
   the forehead to a bobble it is a nightcap). Old hair: parted, pulled back, an ear visible, 5-6 lighter streaks (two
   flaps are a nun's veil). Thinning hair: tufts above the ears and 4-5 strands over a skin-coloured crown (a grey dome
   is a helmet or a skullcap).
+- **Fear is never a smile** (Bloody Mary): 450 px head: brows 12 px up, 6-8 px white above the iris, open oval mouth
+  50x35 px, no tongue (terror 70x55). **Wet locks** grow from under the hair cap, 26-30 px at the root, tapering.
+- **A face cover is in shadow (Setagaya r1, NEW).** A mask or scarf over a hidden face is never lighter than the
+  hat above it and sits inside the brim's shadow (a pale handkerchief under a dark brim read as a white kite/beak).
+- **Age has its own marks (Setagaya r1, NEW).** One face kit for every age makes a 70-year-old a 30-year-old with grey
+  hair: older faces get a softer jaw line, 2-3 cheek/eye lines, thinner lips, lower brows, a slight forward neck.
 
 ## A7. Poses must say what the line says
 
@@ -344,12 +358,21 @@ How to get there:
   chimneys. Flat fronts with house-shaped cut-outs and half a frame of empty ground are a stage flat.
 - **Paper props:** handwriting = pen strokes slanted 12-15 degrees with word gaps, loops, uneven line ends, one blot,
   ink dark enough to read as ink (#2a1a12, 5-6 px). Identical zigzags are a graph. No real letters anywhere (brief).
+- **Glass** (Bloody Mary): a mirror shows off-floor hanging, 10 px bevel, gloss bands, the flipped room. A hand from
+  INSIDE sits wholly in the glass, no cuff, forearm fading into the reflected room, fog + sheen OVER it. Black glass
+  reflections at ~55 % value (else a selfie); the ghost is the brightest shape. Compared faces both in view.
+- **One plan for the house (Setagaya r1, NEW).** Before any shot, draw a floor plan + one elevation (windows, outdoor
+  units, fences, stairs, doors) and place every shot's camera on it; the AC box at second-floor height in one shot
+  and at the ground in another, or a hall with two side doors that becomes a double door at the stairs, is a new set.
+- **Turning flat cards get thickness (Setagaya r1, NEW).** A card that rotates (chair back, falling sheet, open
+  door) becomes a hairline edge-on: give it a side face of 8-14 px or keep the turn under 60 degrees.
 
 ## A11. Frame 0, the opening and the held moment
 
 - **Frame 0 at t 0.00 already holds the question and a sign of the threat** (a moon band under the door broken by two
   boot shadows; a hand on the floor under a hanging foot). A flat door with a small crack has no question.
 - The threat at the size in A1, in its naming view (A2), on the brightest patch, the top of it clear of the captions.
+- **A threat shown only as parts** (Villisca, Fable r1 NEW, confirmed r3): draw only the parts (boot + shin ~28 % of frame height, a gloved hand WITH its cuff and ~100 px of sleeve, an ember that travels 150 px+) and hide the rest behind a solid dark thing the set really has (a chimney stack, an eave, a door edge). A see-through shadow blob reads as a ghost, a lit glove with no cuff as a head on a pillar.
 - **It moves from 0.3 s and never freezes:** the subject travels 150 px or more toward its target in the first 1.8 s
   (a hand "walking on the spot" in the strip does not count); no frozen stretch (the Axeman's first strip stood
   still, with no threat in it, from 1.58 to 2.50 s).
@@ -374,6 +397,8 @@ were wrong on the still (a figure "900 px" tall measured 565).
 - **The measuring pass**, written into SELF-CHECK next to each hero still, read off the PNG and not off the code:
   subject height and width in px and % (A1), eye line y, mean luminance and near-black share (A8), dead area %,
   distance of the subject from each frame edge, feet against the floor line. A line that says only YES is not a check.
+- **A close-up keeps 40-60 px of neck and the collar; bumps under cloth break the outline with light and shadow**
+  (Bloody Mary r2: heads on mounds, pale ovals on a sleeping bag made a face).
 
 ## A13. Fix rounds without new faults
 
@@ -390,6 +415,9 @@ braid, a toilet-like tub, a door colour jump, a stepped haft ...).
 - **When a design fix does not fix the read, the staging is wrong.** The hand design passed in round 2; the shots still
   hid it. Go back to A2 and A3 before touching the design again.
 - Re-run the phone sheet and the measuring pass for every changed shot. A fix is confirmed on its still, not claimed.
+- **Confirm a Sol fix at Sol's own time range.** On La Mano Peluda 26 of the 41 round-1 items marked FIXED came back
+  STILL in round 2: each was checked on some frame, not on the frames Sol named. Cut a 12 fps strip of Sol's exact
+  range (start-end +- 0.2 s), look at it at 360 px wide, and write the frame you checked next to each FIXED.
 - **"Checked by the director" is the same pass, plus a 12 fps strip of every pose held over 1 s.** On the Axeman
   there was no third review, and 7 of Sol's 29 round-1 items repeated 6 of Fable's 8 round-2 fixes (the cornet, the
   sleeping family, the gun on the lap, the newspaper, the jamb hand and clock, the box coat, the pillow hand).
@@ -423,6 +451,9 @@ Each row is a real misread. Before handing over, look for these on your own shee
 | two right arms, headless children | dancers, kids behind an elbow | limbs on the wrong layer | A4.8 |
 | someone at the door | a still shadow on the runner | a person-shaped shadow as mood | A8 |
 | a white flash | a chisel tip | glint bigger than the outline | A9 |
+| a waving oven mitt, a white cartoon glove | a palm pressed on a mirror from inside | puffy lobes, cuff band, forearm from the frame edge, glow outline | A11 |
+| a girl with a beard | a girl's profile | far side of the bob under the jaw, beak mouth outside the face line | A4.3, A6 |
+| a selfie; a doorway with a twin | a face in a black phone; a hall mirror | reflection as bright as the real thing; frame to the floor | A11 |
 
 # Part B. Glitches to design out before Sol
 
@@ -509,13 +540,44 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 |---|---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | Opus | no | 13 | yes, 9 | ? | source of v1 |
 | The Axeman (1 Dec) | Opus | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
-| The Aufhocker (1 Dec) | Opus | yes | 13 | yes | ? | ? |
-| Bloody Mary (1 Dec) | Opus | yes | 15 | yes | ? | ? |
-| Villisca (1 Dec) | Opus | yes | 8 | yes | ? | ? |
-| Setagaya (1 Dec) | Opus | yes | 15 | yes | ? | ? |
-| Tiktik (2 Dec) | Fable people (Sol creature ref), Opus sets | yes | 15 (people 10, sets 4, combined 1) | no (one check) | ? | ? |
+| The Aufhocker (1 Dec) | Opus | yes | 13 (3 blocking) -> GUIDE FAILED | yes, 10 | 42 (Sol r2: 40, mostly acting) | 5: rider's head, reflection, hollows, nature sets, A8 cap word |
+| Bloody Mary (1 Dec) | Opus (Fable people v5-v7 after Jonny's notes) | yes | 15 (7 blocking): FAILED the 7-or-fewer line | yes, 12 (then v3 + v4 by the director) | 40 (31 blocking; r2 37, 20 blocking) | 6 lines (fear face, wet locks, glass + mirrors, neck on close heads, bumps under cloth) + 5 read-as rows |
+| Villisca (1 Dec) | Opus | yes | 8 (merged by root cause; item 2 alone spans 15 shots), FAIL by the trial rule | yes, 2 | 34 (one round; walks without steps 4, hand on prop 7, sleepers propped up 3, crowd copies of a main character 2 NEW, prop not matching between angles 2 NEW, caption over the action 2) | 2 (A11 threat as parts only, A2 ceiling from below), added after the fix is confirmed |
+| Setagaya (1 Dec) | Opus (Fable faces pass after r2) | yes | 15 (all 6 models + every opening angle) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) | 40 (one round; 17 arms/legs/body joins, 9 picture vs line timing, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
+| Tiktik (2 Dec) | Fable people (Sol creature ref), Opus sets | yes | 15 (people 10, sets 4, combined 1) | no (Sonnet r2 + Opus senior r3 for the held face) | 26 (one round, 3 blocking: floating blade, elbow flip, salt path) | 0 |
 
 From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
 
+**NEW kinds from the Aufhocker's Fable round 1 (1 Dec), one how-to line each:**
+- **A rider on a carrier** (back-rider, a child on shoulders): the rider's head never sits behind the carrier's head; put
+  it above or beside it, at least half its face clear, and when it speaks its lips are within one head-width of the ear.
+- **A reflection in water** needs ripple offsets (slices shifted 4-12 px) and a ground darker than the sky above it;
+  wavy outlines alone read as a second drawing style.
+- **Hollows** (footprints, dents, prints): draw the hollow, not a bump: the shadow sits on the side facing the light,
+  the lit rim on the far side, and the outline has the shape of what made it (sole, paw, hand).
+- **Nature sets** (banks, roots, trees): no straight edges or constant widths, taper every branch and root and make
+  edges uneven, or the set reads as built (fences, ribbons).
+
+- **Fable round 2 on the Aufhocker (1 Dec), five more lines:** a prop's state follows STORY time, not shot number,
+  when a film has a flashback (B3); when a figure grows taller, re-frame so the carrier's body and the named thing stay
+  in frame (A13); seen from the front, someone held from behind shows forearms and hands only, never upper arms; a
+  reflection never gets straight full-width lines or hard offsets; the wrong thing in frame 0 stays above y 1560 as well
+  as below the caption band. Reviewer numbers are targets, not literal recipes: three round-1 numbers made new faults.
+
+**Came back although the designer had this paper (the Aufhocker):** A4.2 limbs as constant-width capsules (the
+creature), A1, A3 layer order, A4.7, A7, A8 rim width, A9 blur, A10, A11 frame 0 read, B3 prop continuity (the dropped
+backpack back on him). Lesson for the trial: the paper was read but the creature, the one fully new body, still came
+out as capsules; the designer's self-check said YES. The self-check needs Fable's eye, not more text.
+
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
-newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them.
+newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
+not have this paper yet). Villisca's Fable round 1, WITH the paper: A1 head sizes (15 shots 30-140 px), A4.3 no true 3/4 or back view +
+plank arms, A5 cloth over bodies shows no body, A10 stage-flat exteriors, A8 no light landing, A2 inserts without naming parts;
+the measuring pass covered hero stills only, never head sizes. Bloody Mary (with the paper): A1, A2, A4.2, A4.3, A4.6, A5, A6, A7, A9.
+
+**NEW kinds from Villisca's Sol round 1 (2 Dec), one how-to line each (both fixed and confirmed on the final strips):**
+- **Crowd copies of a main character:** no crowd figure may share a main character's hair, collar, belt or skirt
+  colour; vary every crowd figure by seed (hair colour, coat or skirt colour, moustache, hat) and check the crowd
+  shots side by side with the cast sheet.
+- **A prop seen from two angles** (the bacon by the axe, the girls' quilt under the sheet): the prop keeps its place,
+  colour and pattern in every angle of the same moment; list each such prop with its spot once and draw it from that list.
