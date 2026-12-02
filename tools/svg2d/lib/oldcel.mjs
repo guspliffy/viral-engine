@@ -38,7 +38,12 @@ export const ring = (dt, k = 10, w = 30) => (dt < 0 ? 0 : Math.exp(-k * dt) * Ma
 // ink scale: a flat character card drawn at scale k calls setInk(1 / k) first, so its lines keep a constant width on screen
 let INK_K = 1;
 export const setInk = (k) => { INK_K = k; };
+// stable ink (opt-in, a shot whose camera drifts): the pressure / wobble noise of ink() gets a knot count from the seed only, not from the
+// line's length on screen, so an outline no longer re-jitters in one frame each time a line's length crosses a knot step (Setagaya S08)
+let INK_STABLE = false;
+export const setInkStable = (on) => { INK_STABLE = !!on; };
 export function smooth(p, closed = false, step = 14) {
+  if (!p) return [];   // a null / missing path (a projected shape off the near plane): nothing to draw, never a throw (Setagaya S33)
   const N = p.length; if (N < 2) return p.slice();
   const out = [], at = (i) => (closed ? p[((i % N) + N) % N] : p[clamp(i, 0, N - 1)]), segs = closed ? N : N - 1;
   for (let i = 0; i < segs; i++) {
@@ -58,7 +63,7 @@ export function ink(pts, o = {}) {
   const d = raw ? pts : smooth(pts, closed), N = d.length; if (N < 2) return "";
   const L = [0]; for (let i = 1; i < N; i++) L[i] = L[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]);
   const T = (closed ? L[N - 1] + Math.hypot(d[0][0] - d[N - 1][0], d[0][1] - d[N - 1][1]) : L[N - 1]) || 1;
-  const nw = noise1(seed * 7 + 1, Math.max(3, Math.round(T / 55)), closed), nb = noise1(seed * 7 + 2, Math.max(3, Math.round(T / 85)), closed);
+  const nw = noise1(seed * 7 + 1, INK_STABLE ? 5 : Math.max(3, Math.round(T / 55)), closed), nb = noise1(seed * 7 + 2, INK_STABLE ? 4 : Math.max(3, Math.round(T / 85)), closed);
   const A = [], B = [];
   for (let i = 0; i < N; i++) {
     const a = closed ? d[(i - 1 + N) % N] : d[Math.max(0, i - 1)], b = closed ? d[(i + 1) % N] : d[Math.min(N - 1, i + 1)];
@@ -76,6 +81,7 @@ export const fine = (pts, o = {}) => ink(pts, { w: 2.4, col: PAL.red, op: 0.8, .
 // smooth closed flat shape, hand-cut jitter, inked outline. o: seed, jit, line (false = fill only), w, col
 export function shape(pts, fill, o = {}) {
   const { seed = 1, jit = 0, line = true } = o; let p = pts;
+  if (!pts || pts.length < 2) return "";   // an empty / degenerate / null outline draws nothing (was a throw in smooth(null))
   if (jit) { const r = rng(seed * 13 + 5); p = pts.map(([x, y]) => [x + (r() - 0.5) * 2 * jit, y + (r() - 0.5) * 2 * jit]); }
   const d = smooth(p, true);
   return `<path d="${toPath(d)}Z" fill="${fill}"/>` + (o.plaid ? plaid(o.plaid.id, d, o.plaid) : "") + (line ? ink(d, { ...o, closed: true, raw: true }) : "");
@@ -91,6 +97,7 @@ export function plaid(id, d, o = {}) {
 // straight-edged shape: each edge is its own tapered pen stroke that overshoots the corner a touch (hand-ruled)
 export function poly(pts, fill, o = {}) {
   const { seed = 1, jit = 0, line = true, over = 4, w = 3.6 } = o, r = rng(seed * 17 + 3);
+  if (!pts || pts.length < 2) return "";
   const p = jit ? pts.map(([x, y]) => [x + (r() - 0.5) * 2 * jit, y + (r() - 0.5) * 2 * jit]) : pts;
   let s = `<path d="${toPath(p)}Z" fill="${fill}"/>`;
   if (line) p.forEach((a, i) => { const b = p[(i + 1) % p.length], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / m * over, uy = (b[1] - a[1]) / m * over; s += ink([[a[0] - ux, a[1] - uy], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [b[0] + ux, b[1] + uy]], { ...o, w, seed: seed * 31 + i, taper: 0.12 }); });
@@ -98,6 +105,7 @@ export function poly(pts, fill, o = {}) {
 }
 // limb / finger / braid: an axis and a list of widths (spread evenly along it) -> padded tube with a round tip
 export function tube(axis, widths, fill, o = {}) {
+  if (!axis || axis.length < 2) return "";
   const d = smooth(axis, false, 12), N = d.length, A = [], B = [];
   for (let i = 0; i < N; i++) {
     const a = d[Math.max(0, i - 1)], b = d[Math.min(N - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;

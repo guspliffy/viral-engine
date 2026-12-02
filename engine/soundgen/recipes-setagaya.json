@@ -1,0 +1,747 @@
+{
+ "_note": "Setagaya family murder (SomeOnesCrime, Tokyo 2000): real orchestra, Japanese colour (koto, shakuhachi, temple bell), no synth pads, no drones (rough draft 1, 1 Dec 2026). Music map: project files videos/old-cartoon/crime-setagaya/options-v1.md; mix in storyboards/series/crime/setagaya/sg-mix.mjs.",
+ "sfx": [
+  {
+   "id": "sg-window",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "window"
+   ],
+   "prompts": [
+    "an aluminium bathroom window frame sliding open on a dry track, a long dry scrape and a soft stop, close, quiet night, realistic, no music",
+    "a small frosted sliding window pushed open slowly from outside, dry metal scrape on its rail, realistic, no music"
+   ],
+   "seeds": [
+    7001,
+    7002
+   ],
+   "gain": 0.5,
+   "label": "a window slides open on a dry rail"
+  },
+  {
+   "id": "sg-step",
+   "kind": "split",
+   "len": [
+    0.2,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "step"
+   ],
+   "prompts": [
+    "a single soft sneaker footstep on a bathroom tile floor in a silent house at night, realistic, no music",
+    "slow careful rubber sole steps on a hard floor, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    7011,
+    7012
+   ],
+   "gain": 0.5,
+   "label": "a sneaker step on tile"
+  },
+  {
+   "id": "sg-stair",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "stair"
+   ],
+   "prompts": [
+    "a single old wooden stair creaking under a slow careful footstep in a silent house at night, realistic, no music",
+    "slow creaky wooden stair steps in a dark house, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7021
+   ],
+   "gain": 0.5,
+   "label": "a stair creak"
+  },
+  {
+   "id": "sg-fridge",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "fridge"
+   ],
+   "prompts": [
+    "a quiet old refrigerator motor running softly in a dark kitchen at night, gentle compressor rattle, close, realistic, no music",
+    "a kitchen fridge cycling on, soft low mechanical buzz and a small click, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    7031
+   ],
+   "gain": 0.5,
+   "label": "a fridge motor in a quiet kitchen"
+  },
+  {
+   "id": "sg-fridgeopen",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "fridgeopen"
+   ],
+   "prompts": [
+    "a refrigerator door pulled open, rubber seal peeling and a soft thud, quiet kitchen at night, realistic, no music",
+    "a fridge door seal unsticks as the door opens, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7041
+   ],
+   "gain": 0.5,
+   "label": "a fridge door opens"
+  },
+  {
+   "id": "sg-lid",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "lid"
+   ],
+   "prompts": [
+    "the paper lid of an ice cream cup being peeled slowly off, a soft sticky peel, close, realistic, no music",
+    "a thin foil and paper lid peeled from a plastic cup, small tearing sound, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7051,
+    7052
+   ],
+   "gain": 0.5,
+   "label": "a cup lid peels off"
+  },
+  {
+   "id": "sg-spoon",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "spoon"
+   ],
+   "prompts": [
+    "a metal spoon tapping against a paper ice cream cup, one small tap at a time, quiet kitchen, realistic, no music",
+    "a small spoon clinking against a plastic cup on a wooden table, single taps, realistic, no music"
+   ],
+   "seeds": [
+    7061,
+    7062
+   ],
+   "gain": 0.5,
+   "label": "spoon taps on a cup"
+  },
+  {
+   "id": "sg-clock",
+   "kind": "split",
+   "len": [
+    0.2,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "clock"
+   ],
+   "prompts": [
+    "a quiet wall clock ticking in a silent room, single tick tock, close, realistic, no music",
+    "a small analogue clock ticking slowly in a silent house at night, realistic, no music"
+   ],
+   "seeds": [
+    7071,
+    7072
+   ],
+   "gain": 0.5,
+   "label": "a clock tick"
+  },
+  {
+   "id": "sg-switch",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "switch"
+   ],
+   "prompts": [
+    "a single plastic light switch click in a silent house, realistic, no music",
+    "one small wall switch flicked off, click, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7081
+   ],
+   "gain": 0.5,
+   "label": "a light switch click"
+  },
+  {
+   "id": "sg-drawers",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "drawers"
+   ],
+   "prompts": [
+    "wooden kitchen drawers pulled open one after another and left open, cutlery rattling, hurried but quiet, realistic, no music",
+    "a desk drawer yanked open and papers shuffled, wood sliding on runners, realistic, no music"
+   ],
+   "seeds": [
+    7091
+   ],
+   "gain": 0.5,
+   "label": "drawers pulled open"
+  },
+  {
+   "id": "sg-paper",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "paper"
+   ],
+   "prompts": [
+    "a handful of papers dropped and rustling, then slow water drips into a bathtub, quiet room, realistic, no music",
+    "papers fluttering down onto a bathroom floor, rustle and a few water drips, realistic, no music"
+   ],
+   "seeds": [
+    7101
+   ],
+   "gain": 0.5,
+   "label": "papers rustle, drips"
+  },
+  {
+   "id": "sg-tape",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "tape"
+   ],
+   "prompts": [
+    "adhesive medical tape torn off a roll, a short ripping sound, close, quiet, realistic, no music",
+    "sticking plaster tape ripped and torn, small crisp rip, realistic, no music"
+   ],
+   "seeds": [
+    7111
+   ],
+   "gain": 0.5,
+   "label": "tape torn off a roll"
+  },
+  {
+   "id": "sg-glug",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "glug"
+   ],
+   "prompts": [
+    "someone drinking from a plastic bottle, three slow gulps, close, quiet room, realistic, no music",
+    "pouring tea from a plastic bottle and gulping it down, liquid glug, realistic, no music"
+   ],
+   "seeds": [
+    7121
+   ],
+   "gain": 0.5,
+   "label": "a bottle is gulped"
+  },
+  {
+   "id": "sg-crunch",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "crunch"
+   ],
+   "prompts": [
+    "biting into a cold juicy melon, a wet crunch and chewing, close, realistic, no music",
+    "a spoon scraping melon flesh from a rind, wet scrape and a bite, realistic, no music"
+   ],
+   "seeds": [
+    7131
+   ],
+   "gain": 0.5,
+   "label": "a melon is bitten"
+  },
+  {
+   "id": "sg-modem",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "modem"
+   ],
+   "prompts": [
+    "an old dial-up modem handshake: dialling tones, screeching and hissing, from a computer in a quiet room, realistic, no music",
+    "1990s telephone modem connecting, beeps and a rising screech, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    7141,
+    7142
+   ],
+   "gain": 0.5,
+   "label": "a dial-up modem connects"
+  },
+  {
+   "id": "sg-slam",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "slam"
+   ],
+   "prompts": [
+    "a thick paper case file dropped flat on a metal table, a dull slap, quiet room, realistic, no music",
+    "a cardboard evidence box set down hard on a wooden table, one thud, realistic, no music"
+   ],
+   "seeds": [
+    7151
+   ],
+   "gain": 0.5,
+   "label": "a folder slams on a table"
+  },
+  {
+   "id": "sg-sand",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "sand"
+   ],
+   "prompts": [
+    "dry sand poured slowly onto a metal tray, a soft long hiss, close, realistic, no music",
+    "fine desert sand trickling and hissing onto a tray, quiet lab, realistic, no music"
+   ],
+   "seeds": [
+    7161
+   ],
+   "gain": 0.5,
+   "label": "dry sand hisses onto a tray"
+  },
+  {
+   "id": "sg-wind",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "wind"
+   ],
+   "prompts": [
+    "cold winter night wind blowing softly across empty open land, distant, very quiet, no voices, realistic, no music",
+    "a low gentle wind in bare winter trees at night, steady, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7171
+   ],
+   "gain": 0.5,
+   "label": "a winter night wind"
+  },
+  {
+   "id": "sg-fence",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "fence"
+   ],
+   "prompts": [
+    "a person climbing a metal garden fence at night, a short rattle and a creak, close, realistic, no music",
+    "a metal fence rattling as someone pulls themselves over, quiet street, realistic, no music"
+   ],
+   "seeds": [
+    7181
+   ],
+   "gain": 0.5,
+   "label": "a fence rattles as it is climbed"
+  },
+  {
+   "id": "sg-ac",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "ac"
+   ],
+   "prompts": [
+    "a sneaker stepping onto a thin metal air conditioner box, a hollow metal thump and a small flex, realistic, no music",
+    "a foot landing on a hollow metal outdoor unit, dull boom and rattle, quiet night, realistic, no music"
+   ],
+   "seeds": [
+    7191
+   ],
+   "gain": 0.5,
+   "label": "a shoe lands on a metal box"
+  },
+  {
+   "id": "sg-key",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "key"
+   ],
+   "prompts": [
+    "a house key turning in a front door lock and the door opening, cold morning, quiet street, realistic, no music",
+    "a key pushed into a door lock, a click and a door swinging open, realistic, no music"
+   ],
+   "seeds": [
+    7201
+   ],
+   "gain": 0.5,
+   "label": "a key in a lock, a door opens"
+  },
+  {
+   "id": "sg-birds",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "birds"
+   ],
+   "prompts": [
+    "small birds chirping in a quiet winter morning neighbourhood, distant, sparse, realistic, no music",
+    "a few sparrows singing on a cold calm morning, quiet street, realistic, no music"
+   ],
+   "seeds": [
+    7211
+   ],
+   "gain": 0.5,
+   "label": "winter morning birds"
+  },
+  {
+   "id": "sg-breath",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "breath"
+   ],
+   "prompts": [
+    "a slow breath hissing in through clenched teeth, close, a person in pain, realistic, no music",
+    "a held breath released slowly through teeth, short hiss, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7221
+   ],
+   "gain": 0.5,
+   "label": "a breath hiss through teeth"
+  },
+  {
+   "id": "sg-knife",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "knife"
+   ],
+   "prompts": [
+    "a steel kitchen knife slid slowly out of a wooden knife block, a long thin metallic scrape, realistic, no music",
+    "a chef knife drawn from a wooden block, steel on wood, close, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7231
+   ],
+   "gain": 0.5,
+   "label": "a knife slides from its block"
+  },
+  {
+   "id": "sg-bell",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "bell"
+   ],
+   "prompts": [
+    "one low Japanese temple bell strike, a deep bronze bonsho bell with a long slow ringing decay, outdoors at night, realistic, no music",
+    "a single deep temple bell hit, big bronze bell, slow beating decay, quiet distance, realistic, no music"
+   ],
+   "seeds": [
+    7241,
+    7242
+   ],
+   "gain": 0.5,
+   "label": "a temple bell strike"
+  },
+  {
+   "id": "sg-pin",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "pin"
+   ],
+   "prompts": [
+    "a thumbtack pressed into a cork board, a small soft click, quiet office, realistic, no music",
+    "a drawing pin pushed into a corkboard, tiny pop and click, realistic, no music"
+   ],
+   "seeds": [
+    7251
+   ],
+   "gain": 0.5,
+   "label": "a pin pressed into a board"
+  }
+ ],
+ "music": [
+  {
+   "id": "sg-dread",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM. Low bowed cellos and basses in a dark cluster slowly rising, soft timpani rolls, a single koto pluck now and then, a sense of someone in the house at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. Tremolo low strings creeping upward, deep timpani, sparse Japanese koto plucks, quiet dread. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7801
+   ],
+   "label": "low strings + timpani + koto"
+  },
+  {
+   "id": "sg-koto",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "66 BPM. Sparse Japanese koto plucks in a minor pentatonic scale over low pizzicato double basses and cellos, careful and quiet, a stranger inside a sleeping house. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "66 BPM. A lone koto plucking slow notes over quiet cello pizzicato, tense, hollow, Japanese colour. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7802
+   ],
+   "label": "koto over pizzicato"
+  },
+  {
+   "id": "sg-cello",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "sad",
+   "prompts": [
+    "56 BPM. One solo cello playing a slow low mournful phrase, rubato, quiet room feeling. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "56 BPM. A single cello, slow and grave, gentle on the high notes, nothing else. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7803
+   ],
+   "label": "one solo cello",
+   "free": true
+  },
+  {
+   "id": "sg-shaku",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "eerie",
+   "prompts": [
+    "60 BPM. A shakuhachi bamboo flute with breathy long notes, very soft low strings far behind, wide quiet space, Japanese. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. Solo shakuhachi, airy breath tones and slow falling phrases, sparse, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7804
+   ],
+   "label": "shakuhachi breath",
+   "free": true
+  },
+  {
+   "id": "sg-musicbox",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "eerie",
+   "prompts": [
+    "60 BPM. A small music box lullaby slightly out of tune, slow, a child's night room, a wrong note now and then. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. An old wind-up music box playing a slow simple tune, a little detuned and wobbly, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7805
+   ],
+   "label": "out of tune music box",
+   "free": true
+  },
+  {
+   "id": "sg-celesta",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "eerie",
+   "prompts": [
+    "66 BPM. A celesta playing slow sparse notes out of tune with itself, cold and uneasy, soft low strings beneath, a dark room with a glowing screen. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "66 BPM. Detuned celesta bells, slow sparse notes, a wrong note, thin high strings, unsettling. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7806
+   ],
+   "label": "out of tune celesta"
+  },
+  {
+   "id": "sg-rush",
+   "bpm": 120,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "120 BPM. Violins and violas rushing in fast staccato figures rising, timpani running, panic, then a cut. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "120 BPM. Frantic string runs climbing, snapping low brass stabs and timpani, a man running up stairs. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7807
+   ],
+   "label": "strings rush"
+  },
+  {
+   "id": "sg-hit",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM. One sudden loud orchestral stinger: low brass blast with a timpani strike and a bass drum, then ringing decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A shock hit: low brass and timpani, a deep taiko drum thud, then silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7808
+   ],
+   "label": "brass + timpani sting",
+   "free": true
+  },
+  {
+   "id": "sg-climb",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "72 BPM. Strings climbing step by step in a rising ostinato, low brass joins, tension building, a police investigation begins. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM. A rising string line over a steady low pulse, cellos and violas climbing, brass swell. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7809
+   ],
+   "label": "strings climb"
+  },
+  {
+   "id": "sg-pulse",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "66 BPM. A slow low pulse of double basses and soft timpani like a heartbeat, sparse, a laboratory, a lone koto note now and then. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "66 BPM. Quiet low heartbeat pulse on basses and timpani, dry, with a few distant strings. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7810
+   ],
+   "label": "low pulse"
+  },
+  {
+   "id": "sg-warm",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "72 BPM. Warm gentle low strings, cellos and violas, a soft steady pulse, a flicker of false hope, a few koto notes. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM. Calm warm string quartet with a soft pulse, hopeful but uncertain, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7811
+   ],
+   "label": "warm string pulse"
+  },
+  {
+   "id": "sg-slow",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "sad",
+   "prompts": [
+    "56 BPM. Slow sad strings with a koto playing sparse notes, a quiet memorial at a gate in winter, respectful. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "56 BPM. Slow solemn violas and cellos, a koto and a faint shakuhachi, mourning, quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7812
+   ],
+   "label": "slow memorial strings"
+  },
+  {
+   "id": "sg-note",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "60 BPM. One single held string note with a koto pluck on top that decays, then space, sparse. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A long single cello note and one koto pluck, quiet, hollow. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    7813
+   ],
+   "label": "one note and a koto pluck",
+   "free": true
+  }
+ ]
+}

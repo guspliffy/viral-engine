@@ -4,6 +4,8 @@ Adopted from Jonny's motion studio kit on 8 Nov 2026 (copy: `/mnt/project-files/
 adapted to this engine. Files are the shared memory: every agent starts empty, so anything not in a file is
 re-explained and re-paid. Keep CLAUDE.md <= 60 lines and docs/STATE.md <= 40 lines.
 
+**Cost per video (Jonny, 2 Dec 2026, ON TRIAL): read `docs/rules/cost.md` first.** Builders build all the code while Opus and Fable instruct and review, a fresh, small context per phase, design once and freeze the look after the rough draft, and phase cards instead of whole rule files. Where this file says otherwise, cost.md wins for the trial.
+
 ## The eight rules: every video cheaper or better than the last (Jonny, 10 Nov 2026)
 
 Jonny: "our videos just get more and more expensive without significant rise in quality, this should change". No
@@ -43,29 +45,30 @@ counted the same way every time. Where a section below says otherwise, these eig
 
 | Role | Who | Model, effort | Does |
 |---|---|---|---|
-| Director | the thread's own session | Opus 5.5, **xhigh** (project setting) | plan, PANELS.md, **the clip generator (staging, camera, acting, timing)**, briefs, integration, checks, review, PR, delivery |
-| Creative director | `creative-director` | Fable 5.2, **xhigh** | new designs (character, set, prop, look) from the drawn panel sheet (`docs/rules/images.md`); reviews A and B, BOARD numbers when asked; never code |
-| Builder | `builder` | Sonnet 5.5, high (Jonny, 8 Nov) | one specced task with exact numbers: a props file + its bench, a painted plate or env set, a grip test, a sound pick list, a mechanical fix the director measured. **Never a clip generator, a camera or the acting** |
+| Director | the thread's own session | Opus 5.5, **xhigh** (project setting) | plan, PANELS.md, **the decisions for staging, camera, acting, timing, written as a shot spec** (from 2 Dec 2026 trial a builder writes the code, `docs/rules/cost.md`), briefs, integration, checks, review, PR, delivery |
+| Creative director | `creative-director` | Fable 5.2, **xhigh** | new character and creature designs from the drawn panel sheet, and the one check of the combined design sheets (`docs/rules/design-brief.md`; sets, props and light are the Opus director's); reviews A and B, BOARD numbers when asked; never code |
+| Builder | `builder` | Sonnet 5.5, high (Jonny, 8 Nov) | one specced task with exact numbers: a props file + its bench, a painted plate or env set, a grip test, a sound pick list, a mechanical fix the director measured. 2 Dec 2026 trial (`docs/rules/cost.md`): builds all the code, the board too, from the director's shot spec and Fable's design spec, and fixes from numbered lists; makes no creative choice of its own |
 | Senior builder | `builder` with model opus, effort high | Opus 5.5 | rig, physics, shaders, VFX, render pipeline, timeline, new checks, bug fixes in existing systems |
 | Reviewer | `reviewer` | Opus 5.5 | fresh-eyes review of engine PRs only (engine/, qa/, render.yml, storyboards/lib/) |
 | Code locator | `Explore` | Haiku 5.5 | sweeps across many files |
 
 **Model split** (Jonny, standing rule since 14 Nov 2026, after a three-video trial): every thread, video directors
-included, runs on Opus 5.5. Fable 5.2 is used only for new designs: a thread that needs a design it cannot reuse hands
-just that design to a Fable 5.2 subagent. Sonnet builders only build and make no creative decisions.
-The Opus design trial (1 Dec 2026: Opus designs, Fable reviews the sheet early) is judged on cost too (Jonny, 1 Dec:
-"sounds reasonable"): each trial video's ledger row counts its Fable review rounds and the design's redo passes. If a
-second Fable round becomes the norm (La Mano Peluda's first design came back with 13 fixes), Fable designing directly
-is cheaper and the trial ends.
-**The design guide** (Jonny, 1 Dec 2026, ON TRIAL: "let fable create a written design paper ... and let opus then
-execute"): `docs/rules/design-guide.md`, written by Fable from the four fix lists of the first two trial videos and
-from Sol's items on 15 earlier videos. The Opus designer gets it with the brief (Part A, how to draw it so it reads);
-the builder gets Part B (glitches to design out before Sol) with the board brief. It is a living paper: right after
-Fable's design round 1 and right after Sol's round 1, the director adds each new kind of item as one how-to line with
-the number that fixed it, tallies the kinds that came back, and fills the video's scoreboard row (the guide's Part C;
-ten minutes, in the video's own pull request, copy to the project files). Judged on the next Opus-designed video:
-kept if Fable's round 1 has 7 fixes or fewer and no second round is needed (baseline 13 and 15, a second round both
-times); 13 or more, or a second round, and Fable designs directly again.
+included, runs on Opus 5.5. Fable 5.2 is used only for design work (the design split below): a thread hands just
+that to a Fable 5.2 subagent. Sonnet builders only build and make no creative decisions.
+**Design split** (Jonny's pick, 1 Dec 2026: "Fable designs people, Opus sets"; from the next new video): Fable 5.2
+designs the characters and creatures, Opus designs the sets, props and light, and Fable checks the combined sheets
+once before anything is built (`docs/rules/design-brief.md`). Why: in the Opus design trial of 1 Dec (Opus designs
+everything, Fable reviews the sheet early) Fable's first round came back with 13 and 15 fixes, then, with the design
+guide, with 13, 15, 8 and 15, a second round every time. Sets, rooms and light came out well; people and creatures
+did not. Videos already in production finish the way they started. Each video's ledger row counts the items of
+Fable's check, people and sets apart.
+**The design guide** (Jonny, 1 Dec 2026: "let fable create a written design paper ... and let opus then execute"):
+`docs/rules/design-guide.md`. It missed its trial mark (7 fixes or fewer, no second round) and stays as the living
+how-to for the Opus set work and for the Sol glitch kinds: the designers get it with the brief (Part A), the builder
+gets Part B (glitches to design out before Sol) with the board brief. Right after Fable's check and right after
+Sol's round 1, the director adds each new kind of item as one how-to line with the number that fixed it, tallies the
+kinds that came back, and fills the video's scoreboard row (the guide's Part C; ten minutes, in the video's own pull
+request, copy to the project files).
 
 Spawning: when the repo's agent types are loaded, use them by name (`subagent_type: "creative-director"` etc.). When
 they aren't (the repo root isn't registered), spawn a general-purpose agent with the role's model and effort
@@ -163,7 +166,7 @@ Jonny's MrBeast playbook already says to reuse sets (approved 8 Nov). So, before
 - **Reuse, but never instead of a needed design** (Jonny, 1 Dec 2026: "we can reuse yes but new designs should also be
   created if needed"). Rooms, props and side characters from the series' earlier clip libs (`tools/svg2d/lib/<series>-*.mjs`)
   are reused where they fit the story, which saves a design and review pass. When the video needs something the
-  library hasn't got, or a reused piece would weaken the story or the look, it gets a new design (Fable 5.2, the model
+  library hasn't got, or a reused piece would weaken the story or the look, it gets a new design (by the design
   split above). Reuse is never a reason to skip a needed design; PANELS.md names what is reused and what is new.
 
 ## Briefs and the work loop with builders
@@ -394,14 +397,16 @@ has passed it. The order:
    `codex exec --skip-git-repo-check --sandbox workspace-write -m gpt-6.2-sol -c model_reasoning_effort="xhigh" -o answer.md -`
    with the prompt on stdin. Sol has no checkout of the engine, so the prompt is self-contained: the story chain
    (one line per beat with its time), Jonny's story notes, and full paths to the draft's contact sheet, phone sheet,
-   cut strips and the 10-15 fps strips of every contact (`qa/contact.mjs`, step 5). Never the video file. Ask for
-   every visible glitch (pops, flicker, a hand or body through a prop, a prop in the air, a face lost) and every logic
-   issue (an effect before its cause, a prop that jumps place, a reaction to something not shown), each with its time,
-   and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
+   cut strips and the 10-15 fps strips of every contact (`qa/contact.mjs`, step 5). Never the video file. The prompt
+   is `docs/templates/SOL-PROMPT.md`, filled: it carries **Jonny's watch list** (2 Dec 2026: "sol should look out for
+   weird character movement and character design especially arms, feet and heads/necks, also for contact glitches and
+   weird unnatural looking scenes or movements, but also generally for glitches"), then logic issues, each item with
+   its time and phone-size weight, and a last line `VERDICT: PASS` or `VERDICT: FIX <n>`. Sol may write its answer to its own file: collect both.
    **One go for both rounds** (Jonny, 1 Dec 2026, ON TRIAL): the PC's safety check refuses `codex exec` unless the
    producer's own fresh ask is in the thread, and on 30 Nov - 1 Dec three videos sat for hours overnight waiting for a
    go per round. So each video's thread asks ONCE, early (in the message with the rough draft for the story check),
-   for one go that names both rounds of that video, e.g. "go sol r1 + r2 for El Coco". That message is passed as the
+   for one go that names both rounds of that video, e.g. "go sol r1 + r2 for El Coco" (round 2 runs only if step 5
+   calls for it). That message is passed as the
    `message_id` of the Remote Control session for round 1 AND round 2, with instructions saying it is his ask and to
    report a refusal, never work around it. The same ask gives the copy-paste fallback: the exact command and folder
    (`cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`, then
@@ -423,8 +428,13 @@ has passed it. The order:
    (target 15), taken out if it does not move. What no check can see (hands joined to arms, grips, what carries over
    a cut, light following its cause, in-between poses) is staged right from the start by Part B of
    `docs/rules/design-guide.md`; when round 1's answer arrives, sort its items into B1-B12 and add the new kinds there.
-5. **Sol checks again (round 2)**, with its previous list ("are these fixed, and is anything new?"), and every item
-   it lists is fixed. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
+5. **One targeted round is the default** (Jonny, 2 Dec 2026: "some are good with one sol round ... we should tell sol
+   especially what to look out for then one round should be good"; ON TRIAL). After round 1's items are fixed and
+   confirmed on their strips, go to the full render. **Sol checks again (round 2)** only when round 1's fixes changed
+   how a character is built or moves (rig, arms, heads, walks, reaches) or an item cannot be confirmed on its strip;
+   the thread names the reason. Round 2 gets its previous list ("are these fixed, and is anything new?"), and every
+   item it lists is fixed. Judged on the next four videos: kept if no glitch from the watch list reaches Jonny on a
+   one-round video. **Two Sol rounds per video, no more** (Jonny, 20 Nov 2026: "2 rounds of finding bugs with sol
    should be enough"). **Stop at good enough at phone size** (Jonny, 1 Dec 2026, ON TRIAL): third fix rounds brought
    little, so there is no third round and no extra fix pass after round 2. Fix what round 2 lists that shows at phone
    size, then render and deliver with an honest LEFT list in the gate report and DELIVERY.md (each open item, its time,
