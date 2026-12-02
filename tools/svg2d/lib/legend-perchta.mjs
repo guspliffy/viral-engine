@@ -477,7 +477,9 @@ function figureCore(spec, st = {}, t = 0) {
   const wrap = (inner) => `<g transform="translate(${f2(st.x)},${f2(st.y)}) scale(${f2(fl * k)},${f2(k)})">${inner}</g>`;
   // held props (the sets lib's own bowl / pot / ladle) sit between the sleeves and the gripping hands; placed in px with the rig's k, mirrored with the rig
   const PR = P.props ? P.props({ ...ctx, headC, collarC }) : [];
-  const propSvg = PR.map((o) => { const px = toPx(o.at); return `<g transform="translate(${px[0]},0) scale(${fl},1) translate(${-px[0]},0)${o.rot ? ` rotate(${o.rot} ${px[0]} ${px[1]})` : ""}">${S[o.type](px[0], px[1], k * (o.scale ?? 1), o.st || {})}</g>`; }).join("");
+  const propSvg = PR.map((o) => { const px = toPx(o.at); let inner = S[o.type](px[0], px[1], k * (o.scale ?? 1), o.st || {});
+    if (o.clip) { const [c0, c1, cy] = o.clip, p0 = toPx([c0, cy]), p1 = toPx([c1, cy]), cid = "pclip" + o.type + Math.round(p0[0]); inner = `<clipPath id="${cid}"><path clip-rule="evenodd" d="M-9999,-9999 H9999 V9999 H-9999 Z M${f2(Math.min(p0[0], p1[0]))},${f2(p0[1])} H${f2(Math.max(p0[0], p1[0]))} V9999 H${f2(Math.min(p0[0], p1[0]))} Z"/></clipPath><g clip-path="url(#${cid})">${inner}</g>`; }   // SOL2 NEW 10: o.clip = [x0, x1, y] cm: nothing of this prop shows inside x0..x1 below y (the spoon goes behind the pot's near wall)
+    return `<g transform="translate(${px[0]},0) scale(${fl},1) translate(${-px[0]},0)${o.rot ? ` rotate(${o.rot} ${px[0]} ${px[1]})` : ""}">${inner}</g>`; }).join("");
   const handsHeld = QL ? "" : ["L", "R"].filter((sd) => arms[sd].A.holds).map((sd) => wrap(armSvg(sd, "hand"))).join("");
   const q = quiltEdge ? quiltEdge.map((p) => toPx(p)) : null;
   const bedOut = BD ? { pillow: BD.pillow ? wrap(BD.pillow) : "", quilt: BD.quiltData(toPx, k) } : {};
@@ -941,7 +943,7 @@ Object.assign(SP, {
   "stool-climb": (st, t) => {
     const T = st.cT ?? t, ez = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, rp = (a, b) => ez((T - a) / (b - a)), mx = (a, b, u) => a + (b - a) * u;
     const mv = (A, B, u) => A.map((v, i) => mx(v, B[i], u));
-    const lift = rp(39.9, 40.2), land = rp(40.2, 40.3), rise = rp(40.28, 40.55), tip = rp(40.42, 40.55), reach = rp(40.45, 40.8), turn = rp(41.9, 42.3);
+    const lift = rp(39.9, 40.2), land = rp(40.2, 40.3), rise = rp(40.28, 40.55), tip = rp(40.42, 40.55), reach = rp(40.35, 40.62), pulld = rp(40.72, 40.86), relz = rp(41.02, 41.5), turn = rp(41.9, 42.3);   // SOL2 R1-2: the hand rises ON the link (closes 40.6-40.8), pulls it to the mouth 40.72-40.86, bite 40.8-41.0, lets go 41.0
     const bt = T < 40.8 ? 0 : T < 40.9 ? ez((T - 40.8) / 0.1) : 1 - ez((T - 40.9) / 0.2), chew = T > 40.95 && T < 41.85 ? Math.sin((T - 40.95) * 5 * 6.283) : 0;
     // hip + lean
     const hipY = mx(mx(52, 62, lift), 96, rise), hipH = mx(hipY, 90, turn), lean = mx(mx(10, 2, rise), 0, turn);
@@ -952,9 +954,9 @@ Object.assign(SP, {
     const relOf = (r0) => mv(mv(mv(r0, tipRel, tip), flatRel, turn), flatRel, 0);
     const Rrel = relOf(mv([0, -4.6, 8], flatRel, lift)), Lrel = relOf(flatRel);
     // arms (abs rig cm)
-    const hang = [-10, hipY + 6, 12], haveR = mv(hang, [-6, 172, 3], reach), pull = 3 * bt;
-    const Rw = turn > 0 ? mv([-6, 172, 3], [-3, 123, 17], turn) : [haveR[0], haveR[1] - pull, haveR[2]];
-    const Rhand = turn > 0.02 ? "H7" : T < 40.45 ? "H1" : T < 40.72 ? "H8" : "H2";
+    const hang = [-10, hipY + 6, 12], haveR = mv(hang, [-6, 181, 3], reach);
+    const Rw = mv(mv(mv(haveR, [-12, 143, 7], pulld), [-4, 134, 13], relz), [-3, 123, 17], turn);
+    const Rhand = turn > 0.02 ? "H7" : T < 40.35 ? "H1" : T < 40.58 ? "H8" : T < 41.0 ? "H2" : T < 41.1 ? "H8" : "H1";
     const Rpole = mv(mv([-0.25, -0.35, -1], [-0.8, 0, -0.5], reach), [-0.7, -0.6, -0.4], turn);
     const Lw = mv([14, hipY - 4, 8], [12, 90, 4], rise), Lw2 = mv(Lw, [12, 92, 4], turn);
     const view = mx(155, 25, turn), uu = turn;
@@ -1130,14 +1132,14 @@ Object.assign(MP, {
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 0], pole: [0, 0.1, 1] } }, shrug: d * -1.5 }; },
   ladling: (st, t) => { const l = st.ladle ?? 0.3, w = st.weight ?? 1, hx = (a) => a.hipC[0] + 28; return { view: 40, hip: [4 * w, 82, 0], roll: -3 * w, lean: 2, hands: "mitten", expr: "M-tired", face: { lookY: -0.8 }, strand: 20,
     armsFn: (g, a) => ({ L: { s2: [hx(a) + 4 + 17, -100], hand: "H2", ang: 0, thumb: -1, holds: true, pole: [0.9, -0.2, -0.6] }, R: { s2: [hx(a) + 7 + 3 * l - 12.6, -116 + 2 * Math.sin(l * 3)], hand: "H2", ang: -35, thumb: 1, holds: true, pole: [-0.5, -0.8, -0.2] } }),
-    props: (ctx) => [{ type: "pot", at: [potX(ctx) + 4, -75], st: { steam: 1, t: ctx.t } }, { type: "ladle", at: [potX(ctx) + 7 + 3 * l, -98 + 2 * Math.sin(l * 3)], st: { rot: -35 } }],
+    props: (ctx) => [{ type: "pot", at: [potX(ctx) + 4, -75], st: { steam: 1, t: ctx.t } }, { type: "ladle", at: [potX(ctx) + 7 + 3 * l, -98 + 2 * Math.sin(l * 3)], st: { rot: -35 }, clip: [potX(ctx) + 4 - 17, potX(ctx) + 4 + 17, -101] }],
     legs: { L: { ank: [8 * w + 4, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], toe: [-6, 1.4, 14], pole: [0, 0.4, 1] } } }; },
   // FIX 27 (Sol r1): "ladle-scoop" = ladling (st.m 0: the ladle in the pot, st.ladle stirs) eased into ladle-point (st.m 1, point .55, drop .55); the pot is her prop here, no pose swap
   "ladle-scoop": (st, t) => { const m = st.m ?? 0, l = st.ladle ?? 0.3, hx = (a) => a.hipC[0] + 28, mm = (a, b) => lerp(a, b, m);
     return { view: 40, hip: [4, 82, 0], roll: -3 * (1 - m), lean: mm(2, 10), hands: "mitten", expr: m > 0.5 ? "M-strict" : "M-tired", face: { lookY: mm(-0.8, 0) }, head: { nod: mm(0, 8) }, strand: mm(20, 10),
     armsFn: (g, a) => ({ L: { s2: [mm(hx(a) + 21, a.hipC[0] + 15.7), mm(-100, -98)], hand: "H2", ang: mm(0, 90), thumb: -1, holds: true, pole: [0.9, mm(-0.2, -0.2), mm(-0.6, -0.6)] }, R: { s2: [mm(hx(a) + 7 + 3 * l - 12.6, a.hipC[0] + 12.1), mm(-116 + 2 * Math.sin(l * 3), -93)], hand: "H2", ang: mm(-35, 21), thumb: 1, holds: true, pole: [mm(-0.5, -0.7), -0.8, -0.2] } }),
     props: (ctx) => { const a = ctx.arms.R, u = unit2(a.pts[2], a.pts[3]), th = Math.atan2(-u[0], u[1]) / D;
-      return [{ type: "pot", at: [potX(ctx) + 4, -75], st: { steam: 1, t: ctx.t } }, { type: "ladle", at: [mm(potX(ctx) + 7 + 3 * l, a.pts[3][0] + u[0] * 30), mm(-98 + 2 * Math.sin(l * 3), a.pts[3][1] + u[1] * 30)], rot: undefined, st: { rot: mm(-35, th) } }]; },
+      return [{ type: "pot", at: [potX(ctx) + 4, -75], st: { steam: 1, t: ctx.t } }, { type: "ladle", at: [mm(potX(ctx) + 7 + 3 * l, a.pts[3][0] + u[0] * 30), mm(-98 + 2 * Math.sin(l * 3), a.pts[3][1] + u[1] * 30)], rot: undefined, st: { rot: mm(-35, th) }, clip: [potX(ctx) + 4 - 17, potX(ctx) + 4 + 17, -99.5] }]; },
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], toe: [-6, 1.4, 14], pole: [0, 0.4, 1] } } }; },
   // 6c: the arm three-quarters out toward Sepp (elbow about 150 deg), the ladle's bowl at its far end, pointing; the left hand on the apron
   "ladle-point": (st, t) => { const pt = st.point ?? 1, dp = st.pointDrop ?? 0; return { view: 40, lean: 10, hip: [0, 82, 0], hands: "mitten", expr: "M-strict", head: { nod: 8 }, strand: 10,
@@ -1147,9 +1149,10 @@ Object.assign(MP, {
   // 8: hands H5 UNDER the bowl, thumbs on the rim, the bowl set down on the outer sill
   // FIX 9 (Sol r1): st.rel 0..1 = the hands open and lift off the rim (0.2 s), st.up 0..1 = she straightens and the arms come down (0.4 s); the bowl (prop) never moves after sb = 1
   "set-bowl": (st, t) => { const sb = st.setBowl ?? 0, rel = st.rel ?? 0, up = st.up ?? 0, bx = (a) => a.hipC[0] + 30 + 14 * sb, by = 92 + (1 - sb) * 5, hy = (a, x0, y0, x1, y1) => [lerp(x0, x1, up), lerp(y0, y1, up)];
-    const hand = up > 0.5 ? "H1" : rel > 0.02 ? "H8" : "H5";
+    // SOL2 NEW 8: carry pose: the L palm (H4, fingers pointing in) lies FLAT under the bowl's base, the R hand (H5) on its side with the thumb over the rim; the palm slides out as the base touches the ledge (sb 0.9-1)
+    const po = (() => { const u = clamp((sb - 0.9) / 0.1); return u * u * (3 - 2 * u); })(), handR = up > 0.5 ? "H1" : rel > 0.02 ? "H8" : "H5", handL = up > 0.5 ? "H1" : rel > 0.02 ? "H8" : (po > 0.02 ? "H4" : "H4");
     return { view: 38, lean: 4 + 18 * sb * (1 - 0.85 * up), hip: [0, 82, 0], hands: "mitten", expr: sb > 0.7 ? "M-shiver" : "M-careful", head: {}, shrug: st.shiver ?? 0 ? 3 : 0,
-    armsFn: (g, a) => ({ L: { s2: hy(a, bx(a) + 9.9 + 3 * rel, -(by - 1.96) - 4 * rel, a.hipC[0] + 9, -76), hand, thumb: -1, ang: lerp(-128, -10, rel * 0.5 + up * 0.5), shove: -2.2 * (1 - up), holds: true, pole: [0.8, -0.5, -0.2] }, R: { s2: hy(a, bx(a) - 9.9 - 3 * rel, -(by - 1.96) - 4 * rel, a.hipC[0] - 7, -76), hand, thumb: 1, ang: lerp(128, 10, rel * 0.5 + up * 0.5), shove: -2.2 * (1 - up), holds: true, pole: [-0.8, -0.5, -0.2] } }),
+    armsFn: (g, a) => ({ L: { s2: hy(a, bx(a) + 7.5 + 3 * rel + 12 * po, -(by - 5.8) + 2 * po - 4 * rel, a.hipC[0] + 9, -76), hand: handL, thumb: -1, ang: lerp(-90, -10, rel * 0.5 + up * 0.5), shove: -2.2 * (1 - up), holds: true, pole: [0.8, -0.5, -0.2] }, R: { s2: hy(a, bx(a) - 9.9 - 3 * rel, -(by - 1.96) - 4 * rel, a.hipC[0] - 7, -76), hand: handR, thumb: 1, ang: lerp(128, 10, rel * 0.5 + up * 0.5), shove: -2.2 * (1 - up), holds: true, pole: [-0.8, -0.5, -0.2] } }),
     props: (ctx) => [{ type: "bowl", at: [ctx.hipC[0] + 30 + 14 * sb, -by], st: { state: "full" } }],
     legs: { L: { ank: [6, 4, 0], pole: [0, 0.1, 1] }, R: { ank: [-6, 4, 6], pole: [0, 0.1, 1] } } }; },
 });

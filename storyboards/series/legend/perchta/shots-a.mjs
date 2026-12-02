@@ -128,14 +128,15 @@ export function shot5(x) {
   const foot = `<rect x="560" y="1300" width="560" height="400" fill="${Lm.wood}" stroke="${INK}" stroke-width="4"/><rect x="560" y="1300" width="560" height="40" fill="${Lm.woodS}" stroke="${INK}" stroke-width="3"/><rect x="545" y="1255" width="42" height="460" fill="${Lm.woodS}" stroke="${INK}" stroke-width="4"/><path d="M990,1530 C960,1500 970,1470 990,1480 C1010,1470 1020,1500 990,1530 Z" fill="#2a1a2e" stroke="${INK}" stroke-width="3"/>`;
   // her cast shadow: the long-shadow silhouette laid along the floor, over the footboard and up onto the quilt
   const per = PH.perchta({ x: 0, y: 0, k: 1, pose: "long-shadow", silhouette: { color: SHADOW5, stretch: [1, 1] } }, t);
-  const X0 = 0, Y0 = 1690, LX = 820 * grow, A = LX / 204, B = 2.6, C = -0.28;
+  // SOL2 R1-18: ONE silhouette. The floor shadow (same long-shadow outline, ground-plane matrix) is clipped at the footboard's base line (screen x XB); the rest of the SAME outline is drawn
+  // ON the footboard and then the quilt (same scale, sheared up with the light from the door), so the head shadow exists once (on the quilt, top y 1114) and no rectangle grows.
+  const X0 = 0, Y0 = 1690, XB = 600, YB = 1700, TOP = 1114, HS = 186, BW = 3.6, LXF = XB - X0 + (YB - TOP), LX = LXF * grow, A = LX / HS, B = 2.6, C = -0.28;
+  const hb = (XB - X0) / A, SH = 0.1, XC = 680;                  // hb = silhouette height (cm) where the floor ends; local y is negative up
   const mat = `matrix(0,${B},${-A},${-C},${X0},${Y0})`;   // x' = X0 + height*A ; y' = Y0 + width*B - height*C
-  // FIX 18: ONE shadow shape, one fill, one group opacity: the long floor shadow continues up the footboard front (x 600-810) and bends at the footboard's top edge (y 1350)
-  // into the shoulders + head on the quilt; it climbs with the clip line (0.72-1.0 of the growth), never a second head shape.
-  const hx = 760, hy = 1180, climb = E(ramp(grow, 0.72, 1)), yTop = lerp(1770, 1050, climb);
-  const wall = `<path d="M600,1745 L600,1352 L${hx - 170},${hy + 100} Q${hx - 80},${hy - 20} ${hx},${hy + 50} Q${hx + 80},${hy - 20} ${hx + 170},${hy + 100} L810,1352 L810,1745 Z"/><ellipse cx="${hx}" cy="${hy}" rx="58" ry="66"/>`;
-  const wallC = climb > 0.01 ? `<clipPath id="cw5"><rect x="0" y="${f(yTop)}" width="1200" height="2000"/></clipPath><g clip-path="url(#cw5)" fill="${SHADOW5}">${wall}</g>` : "";
-  const shadowFloor = grow > 0.02 ? `<g opacity="0.9"><g transform="${mat}">${per.svg}</g>${wallC}</g>` : "";
+  const fid = "cf5", wid = "cw5";
+  const floorPart = grow > 0.02 ? `<g transform="${mat}"><clipPath id="${fid}"><rect x="-300" y="${f(-Math.min(hb, HS))}" width="600" height="${f(Math.min(hb, HS) + 200)}"/></clipPath><g clip-path="url(#${fid})">${per.svg}</g></g>` : "";
+  const wallPart = hb < HS ? `<g transform="matrix(${BW},0,${n(-SH * A)},${n(A)},${n(XC - SH * A * hb)},${n(YB + A * hb)})"><clipPath id="${wid}"><rect x="-300" y="-400" width="600" height="${f(400 - hb)}"/></clipPath><g clip-path="url(#${wid})">${per.svg}</g></g>` : "";
+  const shadowFloor = grow > 0.02 ? `<g opacity="0.9">${floorPart}${wallPart}</g>` : "";
   const svg = r.svg + q.pillow + q.svg + handsOnly(q.over) + quilt + foot + shadowFloor;
   return out(cam(K, 820, 1150, fin(svg, 0.3)), []);
 }

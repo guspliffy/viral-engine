@@ -74,7 +74,7 @@ const hit = (b, f) => { const dx = Math.max(b.x0 - f.x, 0, f.x - b.x1), dy = Mat
 const CAP_LOW = [[22.2, 22.5], [54.5, 56.3], [64.9, 67.1]];
 // Sol round 1 fixed anchors [t0, t1, y] (win over the face search): FIX 23 shot 9 clear band under the sill, above the tracks; FIX 26 one height for all of shot 16;
 // FIX 24 shot 13 "and walked past" in the open wall left of her head; FIX 25 shot 20 up in the window area above both children; shot 19 on the rug below the figures, shot 21 below the bowl (director, off the faces)
-const CAP_Y = [[70.36, 78.76, 1420], [81.16, 84.36, 1700], [25.4, 31.4, 1000], [56.26, 62.06, 260], [78.76, 81.16, 170], [49.01, 51.46, 650, { x: 180, width: 312, wrapAt: 9 }]];
+const CAP_Y = [[70.36, 78.76, 1420], [81.16, 84.36, 1700], [25.4, 31.4, 1000], [56.26, 62.06, 260], [78.76, 81.16, 170], [49.01, 51.46, 650, { x: 180, width: 312, wrapAt: 9 }], [22.23, 23.02, 1630]];   // Sol R2 NEW 11: "and set it outside" keeps ONE height (the low band) from its first word to the next phrase
 const capOpt = (time) => { const f = CAP_Y.find(([a, b]) => time >= a - 0.05 && time < b); return f && f[3] ? f[3] : {}; };
 function capPick(ph, faces, time = -1) { const fx = CAP_Y.find(([a, b]) => time >= a - 0.05 && time < b); if (fx) return fx[2]; const low = CAP_LOW.some(([a, b]) => time >= a - 0.05 && time <= b + 0.05); let best = CAPY[0], bs = 1e9; for (const y of low ? [1630, 260] : CAPY) { const b = capBox(ph, y), bad = faces.filter((f) => hit(b, f)).length; if (!bad) return y; if (bad < bs) { bs = bad; best = y; } } return best; }
 function phraseAt(ln, t) { const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi; }

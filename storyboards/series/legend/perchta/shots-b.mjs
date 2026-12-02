@@ -120,17 +120,48 @@ export function shot10(x) {
 }
 
 // ---------------------------------------------------------------- shot 11
+// SOL2 R1-2: the sausage link at x 286 of the set (hook (286,578), top 588, chord 138, ink 34 / meat 28 / shade 8 / red 5 widths over the cam zoom), redrawn in shot 11 because the hand has to carry it.
+// It hangs LINK_DY lower on a longer string there (Sepp's arm tops out at 167 cm, the set link ends at 183). The fist holds it at 0.8 of its length (the end sticks out below the fist, hidden by the forearm);
+// pulled, the link swings round that grip until its end points at the mouth (behind the head), the string stretches; after the release it springs back on the string.
+const LINK_DX = 8, LINK_DY = 100, HOOK = [286, 578], LB = [[0, 0], [-19.6, 48.3], [14, 99.4], [-8.4, 138]], GF = 0.7, A0 = Math.atan2(138, -8.4) * 180 / Math.PI;
+const bz = (P, u) => { const a = [0, 1, 2].map((i) => [lerp(P[i][0], P[i + 1][0], u), lerp(P[i][1], P[i + 1][1], u)]), b = [0, 1].map((i) => [lerp(a[i][0], a[i + 1][0], u), lerp(a[i][1], a[i + 1][1], u)]); return [P[0], a[0], b[0], [lerp(b[0][0], b[1][0], u), lerp(b[0][1], b[1][1], u)]]; };
+const lerpA = (a, b, u) => a + (b - a) * u;
+// the link's pose while held: top T and rotation th (deg), from the fist G and the mouth M (set px) and the pull u 0..1
+function linkHeld(G, M, u) {
+  const am = Math.atan2(M[1] - G[1], M[0] - G[0]) * 180 / Math.PI, a = lerpA(A0, am, u), Lc = Math.hypot(LB[3][0], LB[3][1]), r = a * Math.PI / 180;
+  return { T: [G[0] - GF * Lc * Math.cos(r), G[1] - GF * Lc * Math.sin(r)], th: a - A0 };
+}
+const linkSvg = (c, t, hold, relSt) => {
+  const zk = Math.max(0.7, c.z), rest = [286 + LINK_DX, 588 + LINK_DY], bitten = t >= 40.86, wi = (v) => n(v / zk);
+  const grab = ramp(t, 40.55, 40.65), tau = Math.max(0, t - 41.0);
+  let T, th;
+  if (t < 41.0) { T = [lerp(rest[0], hold.T[0], grab), lerp(rest[1], hold.T[1], grab)]; th = hold.th * grab; }
+  else { const d = Math.exp(-5 * tau) * Math.cos(10 * tau), dec = d < 0 ? d * 0.5 : d; T = [rest[0] + (relSt.T[0] - rest[0]) * dec, rest[1] + (relSt.T[1] - rest[1]) * dec]; th = relSt.th * dec + 7 * Math.exp(-2.2 * tau) * Math.sin(9 * tau) * (1 - Math.exp(-tau * 30)); }
+  const P = bitten ? bz(LB, 0.9) : LB, d = `M0,0 C${n(P[1][0])},${n(P[1][1])} ${n(P[2][0])},${n(P[2][1])} ${n(P[3][0])},${n(P[3][1])}`;
+  const taut = Math.hypot(T[0] - HOOK[0], T[1] - HOOK[1]) > 120, ln = `M${HOOK[0]},${HOOK[1]} L${n(T[0])},${n(T[1])}`;
+  let g = (taut ? `<path d="${ln}" stroke="#15111d" stroke-width="${wi(5.4)}" stroke-linecap="round"/>` : "") + `<path d="${ln}" stroke="#efe6d6" stroke-width="${wi(3)}" stroke-linecap="round"/>`;
+  g += `<g transform="translate(${n(T[0])},${n(T[1])}) rotate(${n(th)})"><path d="${d}" fill="none" stroke="#15111d" stroke-width="${wi(34)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${S.OBJ.wurst}" stroke-width="${wi(28)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${S.OBJ.wurstS}" stroke-width="${wi(8)}" stroke-linecap="round" transform="translate(8,4)" opacity="0.8"/><path d="${d}" fill="none" stroke="#c0583e" stroke-width="${wi(5)}" stroke-linecap="round" transform="translate(-7,0)"/>`;
+  if (bitten) { const e = P[3]; g += `<ellipse cx="${n(e[0])}" cy="${n(e[1])}" rx="${wi(17)}" ry="${wi(12)}" fill="#d98a7a" stroke="#15111d" stroke-width="${wi(3)}" transform="rotate(8 ${n(e[0])} ${n(e[1])})"/><circle cx="${n(e[0] - 5)}" cy="${n(e[1] + 1)}" r="${wi(3)}" fill="#f3e6dc"/><circle cx="${n(e[0] + 6)}" cy="${n(e[1] - 1)}" r="${wi(2.4)}" fill="#f3e6dc"/>`; }
+  else g += `<path d="M${n(LB[3][0])},${LB[3][1] + 6} q4,14 -2,22" fill="none" stroke="#efe6d6" stroke-width="${wi(3)}" stroke-linecap="round"/>`;
+  return g + `<path d="M-12,6 h24" stroke="#efe6d6" stroke-width="${wi(4)}"/></g>`;
+};
+const c11 = (t) => ({ x: 245, y: 1217, z: lerp(1.2, 1.25, clamp((t - 39.86) / 2.7)) });
+const sepp11 = (t) => { const c = c11(t), sp_ = slotAt(c, 262, 1660, 5.09); return P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, pose: "stool-climb", cT: t, blink: t > 42.3 ? blinkAt(t, [42.45]) : 0 }, t); };
+const heldAt = (t) => { const c = c11(t), se = sepp11(t), h = toSet(c, { x: se.anchors.wrR[0], y: se.anchors.wrR[1] }), m = toSet(c, { x: se.anchors.mouth[0], y: se.anchors.mouth[1] }); return linkHeld([h.x - 6, h.y - 25], [m.x, m.y], seg(t, 40.72, 40.86)); };
+let relSt = null;
+
 export function shot11(x) {
   const t = x.t;
   if (t < 42.55) {
-    const z = lerp(1.2, 1.25, clamp((t - 39.86) / 2.7)), c = { x: 245, y: 1217, z };
+    const c = c11(t);
     const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
-    const sp_ = slotAt(c, 262, 1660, 5.09);
     // FIX 2: one pose "stool-climb" for the whole shot (step up 39.9-40.5, reach, bite 40.8, chew, eased turn 41.9-42.3); the rig keeps it in the floor frame
-    const se = P.sepp({ x: sp_.x, y: sp_.y, k: sp_.k, pose: "stool-climb", cT: t, blink: t > 42.3 ? blinkAt(t, [42.45]) : 0 }, t);
-    const sw = t > 40.8 ? 6 * Math.exp(-(t - 40.8) * 2) * Math.sin((t - 40.8) * 9) : 0;
-    const w = t > 40.8 ? S.frame(c, `<g transform="translate(286,588) rotate(${n(sw)}) translate(0,101) rotate(90)">${S.sausage(0, 0, 4.1, { bite: 1 })}</g>`) : "";
-    return out(fin(base.svg + w + se.svg, 0.34), [fc(se.anchors.head, 120)]);
+    const se = sepp11(t);
+    // SOL2 R1-2: the set's link at x 286 is cut out of the base svg and redrawn by linkSvg (fist closes on it, pulls it to the mouth, bite 40.86, release 41.0, springs back)
+    const bs = base.svg.replace(/<path d="M286,664 C[^"]*"[^>]*>/g, "").replace(/<path d="M286,652 L286,668"[^>]*>/, "").replace(/<path d="M274,670 h24"[^>]*>/, "").replace(/<path d="M277\.\d*,808 q4,14 -2,22"[^>]*>/, "");
+    if (t >= 41.0 && !relSt) relSt = heldAt(41.0);
+    const w = S.frame(c, linkSvg(c, t, t < 41.0 ? heldAt(t) : null, relSt));
+    return out(fin(bs + w + se.svg, 0.34), [fc(se.anchors.head, 120)]);
   }
   const z = 3.5, c = { x: 967, y: 980, z };
   const base = S.kitchen(c, t, { light: "stoveEve", pot: 0 });
