@@ -1,0 +1,184 @@
+{
+ "_about": "Legend: Tiktik (Philippines, a kind of aswang: loud = far, quiet = right above you; tongue through the roof at a pregnant woman; human neighbour by day; upside-down reflection test; salt/garlic). Cost trial 2 (2 Dec 2026). Starred L1 + O1 + E1 (options-v1.md), built unless Jonny names others. Speakers: N narrator, S neighbour (sweet, then cold), G grandmother, L Lia (no lines yet). v2 2 Dec 13:50 Berlin: curiosity chain per Jonny (every answer opens a bigger question), see STORY.md.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "S": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a friendly Filipino woman in her forties, sweet and warm, too sweet",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old Filipino grandmother, firm, quiet, certain",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  }
+ },
+ "say": {
+  "L01": "If the tapping on your roof gets quieter... the Tick-tick is already above your bed."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If the tapping on your roof gets quieter... the Tiktik is already above your bed.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "Far away, it ticks loud. Right above you, it goes quiet.",
+   "slow, cold, each half its own breath"
+  ],
+  [
+   "L03",
+   "N",
+   "And in the daytime... it's someone you know.",
+   "a whisper, a secret"
+  ],
+  [
+   "L04",
+   "N",
+   "Lia was eight months pregnant when the nicest woman in the village brought her soup.",
+   "lighter, warm, a little too normal"
+  ],
+  [
+   "L05",
+   "S",
+   "When is the little one coming?",
+   "sweet, warm, too interested"
+  ],
+  [
+   "L06",
+   "N",
+   "Lia's grandmother looked into the woman's eyes... and saw her own reflection. Upside down.",
+   "slowing down, uneasy"
+  ],
+  [
+   "L07",
+   "G",
+   "That's a Tiktik. She'll come for the baby tonight.",
+   "firm, low, certain"
+  ],
+  [
+   "L08",
+   "G",
+   "Salt on the window. And when it goes quiet... it's on your roof.",
+   "firm, slower on the last words"
+  ],
+  [
+   "L09",
+   "N",
+   "So Lia's husband sat up all night with his knife.",
+   "calm, tense"
+  ],
+  [
+   "L10",
+   "N",
+   "Near midnight it started. Loud. Far away.",
+   "hushed"
+  ],
+  [
+   "L11",
+   "N",
+   "They breathed again.",
+   "relief, soft"
+  ],
+  [
+   "L12",
+   "N",
+   "Then it got softer. And softer.",
+   "slow, dropping to a whisper"
+  ],
+  [
+   "L13",
+   "N",
+   "Then nothing.",
+   "a whisper"
+  ],
+  [
+   "L14",
+   "N",
+   "Something long and wet slid down through the roof. Toward Lia's belly.",
+   "very slow, close"
+  ],
+  [
+   "L15",
+   "N",
+   "Her husband swung. Something on the roof screamed... and was gone.",
+   "fast, then a breath"
+  ],
+  [
+   "L16",
+   "N",
+   "But a Tiktik never gives up a baby it has chosen.",
+   "low, ominous"
+  ],
+  [
+   "L17",
+   "N",
+   "And the next night, her husband couldn't keep his eyes open.",
+   "tired, quiet"
+  ],
+  [
+   "L18",
+   "N",
+   "Lia heard it again. Loud. Far away. Then it stopped.",
+   "slow, the last three words a whisper"
+  ],
+  [
+   "L19",
+   "N",
+   "She looked up.",
+   "a whisper"
+  ],
+  [
+   "L20",
+   "S",
+   "Shh. Don't wake him.",
+   "sweet whisper from above, upside down, cold underneath"
+  ],
+  [
+   "L21",
+   "N",
+   "Lia grabbed the salt and threw it straight into that face.",
+   "fast, fierce"
+  ],
+  [
+   "L22",
+   "N",
+   "The scream woke the whole village.",
+   "big, then letting go"
+  ],
+  [
+   "L23",
+   "N",
+   "In the morning, the nice neighbour waved from her gate. Her hand was wrapped in a bandage.",
+   "light, then slow on the last words"
+  ],
+  [
+   "L24",
+   "N",
+   "Lia's baby was born healthy. The neighbour still smiles at every pregnant woman she meets.",
+   "warm, then cold on the last half"
+  ],
+  [
+   "L25",
+   "N",
+   "So tonight, if you hear tapping far away... sleep.",
+   "close, almost kind"
+  ],
+  [
+   "L26",
+   "N",
+   "It's the silence you should worry about.",
+   "a whisper, final"
+  ]
+ ]
+}
