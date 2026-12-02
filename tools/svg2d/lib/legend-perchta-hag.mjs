@@ -46,7 +46,7 @@ export function resetIds() { CID = 0; L.resetIds(); }
 // ---------------------------------------------------------------- colours (DESIGN-PEOPLE.md 4, "Colours"): [base/warm, moonlit]
 const TAB = {
   skin: ["#c9c0d8", "#b9b3da"], skinS: ["#9d92b8", "#8d86bd"], blush: ["#d08aa8", "#c886b4"],
-  cloth: ["#f1eee6", "#dfe9fb"], clothS: ["#c9c2b8", "#9fb0e4"], hood: ["#3a2a5a", "#2c2466"],
+  cloth: ["#f1eee6", "#dfe9fb"], clothS: ["#c9c2b8", "#9fb0e4"], hood: ["#3a2a5a", "#2c2466"], hoodM: ["#8a7fb0", "#6a62b0"], eyeDim: ["#a9a6cc", "#9aa3d6"],
   hair: ["#f4f1ea", "#eef2ff"], hairS: ["#cfc8c0", "#b4bfe8"],
   shawl: ["#96308c", "#8a2f8f"], shawlS: ["#6a2068", "#5f2070"],
   dress: ["#17606a", "#135a6e"], dressS: ["#0f434e", "#0d3e54"], frost: ["#dff3f5", "#9fd6e6"],
@@ -66,7 +66,7 @@ const EXEMPT = new Set(["blade", "bladeS", "glint", "straw", "strawS", "goose", 
 function palette(light) {
   const idx = light === "warm" ? 0 : 1, o = {};
   for (const k in TAB) { const c = TAB[k][idx]; o[k] = light === "door" && !EXEMPT.has(k) ? mix(c, "#2a2466", 0.35) : c; }
-  o.rim = "#bfe0ff"; o.rimW = light === "door" ? 1.5 : 1.3; o.useRim = light !== "warm";
+  o.rim = "#bfe0ff"; o.rimW = 1.5; o.useRim = light !== "warm";
   return o;
 }
 
@@ -114,7 +114,7 @@ const DEF = {
   headTurn: 0, headTilt: 0, headNod: 0, hoodShade: 1, eyeOpen: 0.65, look: 0, lookY: 0, blink: 0, autoBlink: 1, browIn: 0, browOut: 0, browLow: 0, browAsym: 0,
   sniff: 0, sniffRate: 4, noseTwitch: 0, nostril: 0, smile: 0, talk: 0, mouth: "rest", cheek: 0, gulp: 0, tongue: 0, tongueAng: 0, squint: 0, eyesShut: null, noseDot: 0, mouthShift: 0,
   knife: "low", knifeRaise: 0, glint: 0.3, sparkle: 0, chainOut: 0, chainSwing: 0, needleOut: 0, sackTip: 0, spill: 0, strawRate: 0.3, breathe: 1, hairSway: 1, tailSway: 0, fringeWag: 0,
-  bowl: null, silhouette: null, strawBits: null,
+  bowl: null, silhouette: null, strawBits: null, weight: 1,
 };
 export const FACES = {   // DESIGN-PEOPLE.md 4 "Face" table
   "P-search": { eyeOpen: 0.65, mouth: "rest", browIn: 0, browOut: 0 },
@@ -130,19 +130,21 @@ export const FACES = {   // DESIGN-PEOPLE.md 4 "Face" table
 export const POSES = {
   "foot-shadows": { kind: "shadows" },
   "door-gap": { view: "front", light: "door", bend: 0.45, hoodShade: 1, face: "P-search", eyeOpen: 0.3, knife: "low", glint: 0.5, sparkle: 1, handL: { lat: 25, f: 8, h: 130 }, handPoseL: "H3", handR: { lat: -17, f: 8, h: 95 }, handPoseR: "H2" },
-  "long-shadow": { view: "side", bend: 0.5, knife: "low", handR: { lat: -15, f: 26, h: 80 }, handPoseR: "H2", silhouette: { color: "#0b0716", stretch: [1.8, 1] } },
+  "long-shadow": { view: "side", bend: 0.5, knife: "low", handR: { lat: -15, f: 38, h: 80 }, handPoseR: "H2", silhouette: { color: "#0b0716", stretch: [1.8, 1] } },
   "comes-in": { view: "3q", bend: 0.45, gait: 0.82, hoodShade: 0.6, face: "P-search", headTurn: 18, knife: "low", handR: { lat: -17, f: 10, h: 82 }, handPoseR: "H2", webSpread: 1.15 },
   "sniff-leni": { view: "3q", yaw: 55, bend: 0.9, crouch: 0.4, hoodShade: 0.5, face: "P-sniff", knife: "behind", handR: { lat: -16, f: -14, h: 70 }, handPoseR: "H2", handL: { lat: 20, f: 46, h: 72 }, handPoseL: "H3", sniff: 1, headTurn: -10 },
   "quilt-back": { view: "3q", bend: 0.7, crouch: 0.15, hoodShade: 0.4, eyeOpen: 0.65, lookY: -1, knife: "low", handR: { lat: -17, f: 10, h: 70 }, handPoseR: "H2", handL: { lat: 10, f: 46, h: 62 }, handPoseL: "H6", glint: 0.6 },
   "sausage": { view: "side", bend: 1.0, crouch: 0.65, hoodShade: 0.1, face: "P-sniff", knife: "low", handR: { lat: -17, f: 14, h: 50 }, handPoseR: "H2", chainSwing: 10 },
-  "verdict-knife": { view: "3q", bend: 0.5, hoodShade: 0.35, face: "P-verdict", knife: "up", knifeRaise: 1, glint: 0.9, sparkle: 1, handR: { lat: -20, f: 22, h: 150 }, handPoseR: "H2" },
+  "verdict-knife": { view: "3q", bend: 0.5, hoodShade: 0.35, face: "P-verdict", knife: "up", knifeRaise: 1, glint: 0.9, sparkle: 1, handR: { lat: -26, f: 8, h: 150 }, handPoseR: "H2" },
   "verdict-straw": { view: "3q", bend: 0.5, hoodShade: 0.35, face: "P-verdict", knife: "up", knifeRaise: 1, sackTip: 0.8, spill: 1, strawRate: 6, handR: { lat: -20, f: 22, h: 150 }, handPoseR: "H2", handL: "sack", handPoseL: "H6" },
-  "verdict-chain": { view: "3qL", bend: 0.5, hoodShade: 0.35, face: "P-verdict", knife: "up", knifeRaise: 1, chainOut: 1, chainSwing: 12, handL: { lat: 14, f: 18, h: 112 }, handPoseL: "H2", handR: { lat: -20, f: 22, h: 150 }, handPoseR: "H2" },
-  "the-hold": { view: "3qL", bend: 0.45, hoodShade: 0.3, eyeOpen: 0.65, squint: 1, needleOut: 1, chainOut: 1, chainSwing: 8, knife: "belt", handL: { lat: 12, f: 26, h: 166 }, handPoseL: "H6" },
+  "verdict-chain": { view: "3qL", bend: 0.5, hoodShade: 0.35, face: "P-verdict", knife: "up", knifeRaise: 1, chainOut: 1, chainSwing: 0, handL: { lat: 14, f: 25, h: 110 }, handPoseL: "H5", handR: { lat: -26, f: 8, h: 150 }, handPoseR: "H2" },
+  "the-hold": { view: "3qL", bend: 0.45, hoodShade: 0.3, eyeOpen: 0.65, shutL: 1, headNod: -10, needleOut: 1, chainOut: 1, chainSwing: 4, knife: "belt", handL: { lat: 16, f: 50, h: 175 }, handPoseL: "H6", glint: 0.6 },
   "bowl-arrives": { view: "3q", bend: 0.5, hoodShade: 0.35, headNod: -10, browIn: 0.8, browOut: 0.9, eyeOpen: 0.95, noseTwitch: 1, nostril: 1, sniff: 0.6, knife: "low", handR: { lat: -17, f: 10, h: 82 }, handPoseR: "H2", handL: { lat: 17, f: 12, h: 90 }, handPoseL: "H1" },
-  "weigh": { view: "3q", bend: 0.55, hoodShade: 0.35, face: "P-weigh", headTurn: 25, knife: "low", handR: { lat: -17, f: 8, h: 62 }, handPoseR: "H2", handL: { lat: 18, f: 12, h: 96 }, handPoseL: "H1" },
-  "eat": { view: "side", bend: 0.6, hoodShade: 0.25, face: "P-bliss", headNod: 20, knife: "belt", handL: { lat: 5, f: 30, h: 108 }, handPoseL: "H5", handR: { lat: -5, f: 30, h: 108 }, handPoseR: "H5", bowl: { lat: 0, f: 32, h: 106, tilt: 0 }, cheek: 0.9 },
-  "tap": { view: "3q", bend: 0.9, crouch: 0.4, hoodShade: 0.1, face: "P-warn", knife: "tap", handR: { lat: -10, f: 36, h: 96 }, handPoseR: "H2", glint: 0.5 },
+  "weigh": { view: "3q", bend: 0.55, hoodShade: 0.35, face: "P-weigh", headTurn: 25, knife: "low", handR: { lat: -17, f: 8, h: 42 }, handPoseR: "H2", handL: { lat: 9, f: 14, h: 124 }, handPoseL: "H1" },
+  "eat": { view: "side", bend: 0.6, hoodShade: 0.25, face: "P-bliss", headNod: 20, knife: "belt", handPoseL: "H5", handPoseR: "H5", bowl: { hf: 1, df: 10, dh: -2.5, tilt: 0 }, cheek: 0.2 },
+  "eat-slurp": { view: "side", bend: 0.6, hoodShade: 0.25, face: "P-bliss", headNod: 14, knife: "belt", handPoseL: "H5", handPoseR: "H5", bowl: { hf: 1, df: 13.5, dh: 4.5, tilt: -50 }, cheek: 1 },
+  "eat-lick": { view: "front", bend: 0.5, hoodShade: 0.2, eyeOpen: 0.9, mouth: "rest", knife: "belt", handPoseL: "H5", handPoseR: "H5", bowl: { hf: 1, df: 6, dh: -2, tilt: 0, kind: "base", rel: "mouth", dx: 0, dy: 3.5 }, tongue: 0 },
+  "tap": { view: "3q", bend: 0.9, crouch: 0.4, hoodShade: 0.1, face: "P-warn", knife: "tap", handR: { lat: -12, f: 34, h: 90 }, handPoseR: "H2", glint: 0.5 },
   "leave": { view: "back", bend: 0.7, crouch: 0.1, gait: 0.87, hoodShade: 1, headTurn: 25, knife: "belt", chainOut: 0.45, chainSwing: 8, strawRate: 5, handL: { lat: 16, f: 12, h: 108 }, handPoseL: "H2" },
 };
 function norm(st) {
@@ -169,32 +171,33 @@ function ik2(hip, tgt, L1, L2, pole) {
 }
 
 // ---------------------------------------------------------------- skeleton (side plane f, h; lat for lean) + gait
-function gaitState(S) {
-  const g = ((S.gait % 1) + 1) % 1, A = S.stride, sS = 0.7 * A, Sg = S.gSwing, o = { lean: 0, sink: 0, nod: 0, bounce: 0, wag: 0, chainSw: 0, web: S.webSpread };
-  // shoe: steps 0..0.3 (35 relative), then slides back at the floor's speed
-  let sf, sh = 0, sp = 0;
-  if (g < 0.3) { const s = g / 0.3, e = sm(0, 1, s); sf = lerp(-sS / 2, sS / 2, e); sh = 6 * Math.sin(Math.PI * s); sp = 22 * sm(0.15, 0.6, s) * (1 - sm(0.8, 1, s)); }
-  else { sf = sS / 2 - A * (g - 0.3); }
-  // goose: swings 0.5..0.8 with the knee to hip height, lands flat at 0.8 (slap), slides back
-  let gf, gh = 2, gp = 0, gweb = 1, knee = 0;
-  if (g >= 0.5 && g < 0.8) { const s = (g - 0.5) / 0.3, e = sm(0, 1, s); gf = lerp(-Sg / 2, Sg / 2, e); knee = Math.sin(Math.PI * s) ** 0.8; gh = 2 + 60 * knee; gp = -58 * knee; gweb = 1 - sm(0, 0.25, s) * (1 - 0) ; gweb = Math.max(0, gweb); if (s > 0.22 && s < 0.9) gweb = 0; }
-  else { const gw = g >= 0.8 ? g : g + 1; gf = Sg / 2 - (Sg / 0.7) * (gw - 0.8); const slapAge = (gw - 0.8) * 1.6 * 12; gweb = slapAge < 3 ? 1.15 : 1; }
-  o.shoe = { f: sf, h: sh, pitch: sp }; o.goose = { f: gf, h: gh, pitch: gp, knee };
-  o.web = gweb;
-  o.lean = 6 * Math.sin(Math.PI * clamp((g - 0.3) / 0.2)) * (g >= 0.3 && g <= 0.5 ? 1 : 0);
-  o.sink = g >= 0.8 ? 2 * Math.sin(Math.PI * (g - 0.8) / 0.2) : 0;
-  o.nod = g >= 0.84 ? 4 * Math.sin(Math.PI * (g - 0.84) / 0.16) : 0;
+function gaitState(S) {   // FABLE-CHECK 9: both feet travel 50 per cycle and slide back at the floor's speed (planted drift 0); the limp is in time and height
+  const g = ((S.gait % 1) + 1) % 1, A = S.stride, sS = 0.7 * A, o = { lean: 0, sink: 0, nod: 0, bounce: 0, wag: 0, chainSw: 0, web: S.webSpread };
+  let sf, sh = 0, sp = 0;   // shoe: swing 0.00-0.30 with a lift of 4, then planted
+  if (g < 0.3) { const s = g / 0.3, e = sm(0, 1, s); sf = lerp(-sS / 2, sS / 2, e); sh = 4 * Math.sin(Math.PI * s); sp = 14 * Math.sin(Math.PI * s) * (s < 0.5 ? 1 : -0.5); }
+  else sf = sS / 2 - A * (g - 0.3);
+  let gf, gh = 0, gp = 0, gweb = 1, knee = 0;   // goose: swing 0.50-0.80 with a lift of 26 and a 2-frame hang at the top, folded foot toes-down 30 deg
+  if (g >= 0.5 && g < 0.8) { const s = (g - 0.5) / 0.3; gf = lerp(-sS / 2, sS / 2, sm(0, 1, s)); knee = s < 0.34 ? sm(0, 0.34, s) : s < 0.66 ? 1 : 1 - sm(0.66, 1, s); gh = 26 * knee; gp = -30 * knee; gweb = s < 0.75 ? 1 - sm(0, 0.25, s) : lerp(0, 1.15, (s - 0.75) / 0.25); }
+  else { const gw = g >= 0.8 ? g : g + 1; gf = sS / 2 - A * (gw - 0.8); gweb = (gw - 0.8) * 19.2 < 3 ? 1.15 : 1; }
+  o.shoe = { f: sf, h: sh, pitch: sp }; o.goose = { f: gf, h: gh, pitch: gp, knee }; o.web = gweb;
+  const gw2 = g >= 0.8 ? g : g + 1, kn = (gg) => { const q = ((gg % 1) + 1) % 1; if (q < 0.5 || q >= 0.8) return 0; const s = (q - 0.5) / 0.3; return s < 0.34 ? sm(0, 0.34, s) : s < 0.66 ? 1 : 1 - sm(0.66, 1, s); };
+  const con = (c) => { const d = Math.abs(((g - c + 0.5) % 1 + 1) % 1 - 0.5); return d < 0.08 ? Math.cos(d / 0.08 * Math.PI / 2) ** 2 : 0; };
+  o.sink = 2 * (con(0.8) + con(0.3)) - 3 * knee;   // hips down 2 at each contact, up 3 at the goose leg's mid-swing
+  o.pitch = 3 * knee;   // trunk pitches 3 deg forward as the leg lifts, back on the slap
+  o.lean = 0;
+  o.nod = g >= 0.8 + 0.104 || g < 0.1 ? 4 * Math.sin(Math.PI * clamp(((g - 0.904 + 1) % 1) / 0.16)) : 0;   // two frames after the slap
   const ga = ((g - 0.8 + 1) % 1) * 1.6;   // seconds since the slap
   const pulse = (lag, amp, fall) => { const a = ga - lag; return a > 0 ? amp * Math.exp(-a * fall) * Math.cos(a * 22) : 0; };
   o.bounce = Math.max(0, pulse(3 / 12, 2, 5)); o.wag = pulse(0.05, 10, 4); o.chainSw = 8 * Math.exp(-ga * 1.5) * (ga < 1.4 ? 1 : 0.2);
+  o.swing = clamp(gf / (sS / 2), -1, 1); o.trail = 6;   // the knife hand swings 8 fore and aft against the goose leg; the back hem trails 6
   o.age = ga;
   return o;
 }
 function skeleton(S, t) {
   const gs = S.gait != null ? gaitState(S) : null;
-  const bend = S.bend, th = bend * 70 * RAD, hunch = 20 * RAD, cr = S.crouch;
+  const bend = S.bend, th = (bend * 70 + (S.gait != null ? gaitState(S).pitch : 0)) * RAD, hunch = 20 * RAD, cr = S.crouch;
   const lean = (S.lean + (gs ? gs.lean : 0)) * RAD;
-  const hipH = 104 - 30 * cr - (gs ? gs.sink : 0) + (S.breathe ? 0.4 * Math.sin(t * 2 * Math.PI / 4.5) * S.breathe : 0);
+  const hipH = 104 + 0 - 30 * cr - (gs ? gs.sink : 0) + (S.breathe ? 0.4 * Math.sin(t * 2 * Math.PI / 4.5) * S.breathe : 0);
   const hipF = -cr * 6;
   const sp = [], N = 16; let f = hipF, h = hipH, lat = 0;
   sp.push({ lat, f, h, df: Math.sin(th), dh: Math.cos(th) });
@@ -209,8 +212,9 @@ function skeleton(S, t) {
   const phi = (4 + 0.3 * ThD + S.headNod + (gs ? gs.nod : 0)) * RAD;
   const HC = 15.4, headC = [neckTop[0], neckTop[1] + HC * Math.sin(phi), neckTop[2] + HC * Math.cos(phi)];
   const K = { sp, at, hipH, hipF, collar, Th, neckTop, phi, headC, gs, belt: at(10), waist: at(10), N };
-  const shoulder = (side) => { const p = at(60); return [p.lat + side * 14.5, p.f - 1, p.h - 1]; };
+  const shoulder = (side) => { const p = at(60); return [p.lat + side * 14.5, p.f - 1, p.h - 1 - side * 1.0 * S.weight]; };   // weight on the shoe: shoulders tilted 4 deg (left lower)
   K.sh = { l: shoulder(1), r: shoulder(-1) };
+  { const fw = [Math.cos(phi), -Math.sin(phi)], up = [Math.sin(phi), Math.cos(phi)]; K.hf = { fw, up }; K.mouthRig = [headC[0], headC[1] + 10 * fw[0] - 8.6 * up[0], headC[2] + 10 * fw[1] - 8.6 * up[1]]; }
   return K;
 }
 
@@ -219,19 +223,21 @@ function bbox(P) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of
 // pts = silhouette points (screen cm). side: rig sign of the LIT side (shade goes to the other)
 function blob(S, P, fill, shadeCol, o = {}) {
   const Hh = thin(hull(P), o.gap ?? 0.6), d = smoothD(Hh), b = bbox(Hh), ol = o.ol ?? 1.2;
-  let s = `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${ol}" stroke-linejoin="round"/>`;
+  let s = `<path d="${d}" fill="${fill}"/>`;
   const lit = S.litSide;
   if (shadeCol && o.shade !== false) {
     const id = rid("cs"), w = b.w * (o.shadeW ?? 0.33), x0 = lit > 0 ? b.x0 - 2 : b.x1 + 2, xe = lit > 0 ? b.x0 + w : b.x1 - w, bulge = (lit > 0 ? 1 : -1) * b.w * 0.06;
     s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="M${f2(x0)},${f2(b.y0 - 2)} L${f2(xe)},${f2(b.y0 - 2)} Q${f2(xe + bulge)},${f2((b.y0 + b.y1) / 2)} ${f2(xe)},${f2(b.y1 + 2)} L${f2(x0)},${f2(b.y1 + 2)} Z" transform="" fill="${shadeCol}" clip-path="url(#${id})"/>`.replace("<path d=\"M", "<path d=\"M");
   }
   if (S.P.useRim && o.rim !== false) s += rimOf(S, d, b, o.rimFrac);
+  s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${ol}" stroke-linejoin="round"/>`;   // INK last: the rim lies INSIDE the contour (no second pale outline)
   return { svg: s, d, hull: Hh, b };
 }
 // lit side = where the key light is: shade on the other. the shade polygon above is drawn on the side away from litSide
 function rimOf(S, d, b, frac = 0.16) {
   const id = rid("cr"), lit = S.litSide, w = Math.max(1.5, b.w * frac), x = lit > 0 ? b.x1 - w : b.x0 - 1;
-  return `<clipPath id="${id}"><rect x="${f2(x)}" y="${f2(b.y0 - 2)}" width="${f2(w + 1)}" height="${f2(b.h + 4)}"/></clipPath><path d="${d}" fill="none" stroke="${S.P.rim}" stroke-width="${S.P.rimW}" stroke-linejoin="round" clip-path="url(#${id})"/>`;
+  const id2 = rid("cq");
+  return `<clipPath id="${id}"><rect x="${f2(x)}" y="${f2(b.y0 - 2)}" width="${f2(w + 1)}" height="${f2(b.h + 4)}"/></clipPath><clipPath id="${id2}"><path d="${d}"/></clipPath><g clip-path="url(#${id2})"><path d="${d}" fill="none" stroke="${S.P.rim}" stroke-width="${f2(S.P.rimW * 2 + 1.2)}" stroke-linejoin="round" clip-path="url(#${id})"/></g>`;
 }
 const poly = (P, fill, o = {}) => `<path d="${smoothD(P, true)}" fill="${fill}" ${o.noline ? "" : `stroke="${INK}" stroke-width="${o.ol ?? 0.7}"`} stroke-linejoin="round"${o.op ? ` opacity="${o.op}"` : ""}/>`;
 const line = (P, col, w, o = {}) => `<path d="${o.straight ? "M" + P.map(pt).join(" L") : smoothD(P, false)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o.op ? ` opacity="${o.op}"` : ""}/>`;
@@ -241,11 +247,13 @@ const ell = (c, rx, ry, fill, o = {}) => `<ellipse cx="${f2(c.x)}" cy="${f2(c.y)
 // ---------------------------------------------------------------- skirt, belt, apron, shawl, sack
 function skirtGeom(S, K, t) {
   const bc = K.belt, hemH = 8 - 5 * S.crouch, hemF = K.hipF * 0.2 - 3 + S.crouch * 4, M = [];
-  const rings = [], N = 10, kn = K.goose?.kneeP;
+  const rings = [], N = 10, kn = K.goose?.kneeP, trail = K.gs ? K.gs.trail : 0, knAmt = K.gs ? K.gs.goose.knee : 0, crb = S.crouch;
   for (let i = 0; i <= N; i++) {
-    const u = i / N, cf = lerp(bc.f, hemF, u ** 1.4), ch = lerp(bc.h, hemH + 0.5, u), rx = (18 + 14 * u ** 1.5) * (1 + 0.12 * S.crouch * u), rz0 = 10.5 + 14 * u ** 1.3 + S.crouch * 6 * u;
+    const u = i / N, cf = lerp(bc.f, hemF, u ** 1.4), ch = lerp(bc.h, hemH + 0.5, u), rx = (18 + 14 * (1 - (1 - u) ** 4)) * (1 + 0.12 * S.crouch * u), rz0 = 10.5 + 14 * u ** 1.3 + S.crouch * 6 * u;
     let f = cf, rz = rz0;
-    if (kn) { const push = Math.max(0, kn.f + 5 - (cf + rz0)) * Math.exp(-(((ch - kn.h) / 16) ** 2)); f += push / 2; rz += push / 2; }
+    if (knAmt > 0.02) { const push = 18 * knAmt * Math.exp(-(((ch - 67) / 11) ** 2)) + 14 * knAmt * u ** 3; f += push / 2; rz += push / 2; }   // the knee is the skirt's CONTOUR: front out by up to 18 at h 60-75, hem swinging forward
+    if (trail) { f -= trail / 2 * u ** 3; rz += trail / 2 * u ** 3; }
+    if (crb > 0.02) { const kp = (8 + 22 * crb) * Math.exp(-(((ch - 58) / 14) ** 2)) + 10 * crb / 0.65 * u ** 6; f += kp / 2; rz += kp / 2; }   // crouch: knees push the front line out 8 + 22 x crouch; the hem pools 10 past the feet
     rings.push({ c: [0, f, ch], a: [rx, 0, 0], b: [0, rz, 0], u, rx, rz, f, h: ch });
   }
   return { rings, hemH, hemF, at: (u, lat) => { const i = Math.min(N - 1, Math.floor(u * N)), w = u * N - i, a = rings[i], b = rings[i + 1], rx = lerp(a.rx, b.rx, w), rz = lerp(a.rz, b.rz, w), f = lerp(a.f, b.f, w), h = lerp(a.h, b.h, w); return [lat, f + rz * Math.sqrt(Math.max(0, 1 - (lat / rx) ** 2)), h]; } };
@@ -254,12 +262,18 @@ function skirtSvg(S, K, SK, t) {
   const C = S.C, P = S.P; let pts = ringsHull(C, SK.rings, 20);
   if (Math.abs(C.s) > 0.3) pts.push(pr(C, [0, SK.hemF - SK.rings[10].rz - 6, 5]), pr(C, [0, SK.hemF - SK.rings[10].rz - 5, SK.hemH + 4]));
   const b = blob(S, pts, P.dress, P.dressS, { shadeW: 0.33 });
-  // scalloped hem: 5 shallow scallops along the lower edge, frost line above
-  const hb = b.b, y = -SK.hemH + 0.5, x0 = hb.x0 + 0.5, x1 = hb.x1 - 0.5, nS = 5, w = (x1 - x0) / nS;
-  let d = `M${f2(x0)},${f2(y - 1)} L${f2(x0)},${f2(y)}`, fr = `M${f2(x0)},${f2(y - 1.2)}`;
-  for (let i = 0; i < nS; i++) { d += ` Q${f2(x0 + w * (i + 0.5))},${f2(y + 3.6)} ${f2(x0 + w * (i + 1))},${f2(y)}`; fr += ` Q${f2(x0 + w * (i + 0.5))},${f2(y + 2.3)} ${f2(x0 + w * (i + 1))},${f2(y - 1.2)}`; }
-  d += ` L${f2(x1)},${f2(y - 1)} Z`;
+  // scalloped hem: 5 shallow scallops along the lower edge, frost line above; over the goose foot the hem is worn up to 16 (12 in the side view), the others stay 8 (FABLE-CHECK 5)
+  const hb = b.b, x0 = hb.x0 + 0.5, x1 = hb.x1 - 0.5, nS = 5, w = (x1 - x0) / nS, gx = (x0 + x1) / 2 - 18 * C.c, worn = Math.max(lerp(16, 12, C.s * C.s) * (1 - S.crouch * 0.5), K.gs ? 8 + 14 * K.gs.goose.knee : 0);
+  const yi = Array.from({ length: nS }, (_, i) => -Math.max(SK.hemH, Math.abs(x0 + w * (i + 0.5) - gx) < 21 + 6 * Math.abs(C.s) ? worn : 0) + 0.5);
+  let d = `M${f2(x0)},${f2(yi[0] - 1)} L${f2(x0)},${f2(yi[0])}`, fr = `M${f2(x0)},${f2(yi[0] - 1.2)}`, cl = `M${f2(x0 - 30)},-400 L${f2(x1 + 30)},-400 L${f2(x1 + 30)},${f2(yi[nS - 1] + 3)} L${f2(x1)},${f2(yi[nS - 1] + 3)}`;
+  for (let i = 0; i < nS; i++) { const y = yi[i], yn = yi[Math.min(nS - 1, i + 1)], xa = x0 + w * i, xb = x0 + w * (i + 1); if (i) { d += ` L${f2(xa)},${f2(y)}`; fr += ` L${f2(xa)},${f2(y - 1.2)}`; }
+    d += ` Q${f2(xa + w * 0.5)},${f2(y + 3.6)} ${f2(xb)},${f2(y)}`; fr += ` Q${f2(xa + w * 0.5)},${f2(y + 2.3)} ${f2(xb)},${f2(y - 1.2)}`; }
+  for (let i = nS - 1; i >= 0; i--) cl += ` L${f2(x0 + w * (i + 1))},${f2(yi[i] + 1.5)} L${f2(x0 + w * i)},${f2(yi[i] + 1.5)}`;
+  d += ` L${f2(x1)},${f2(yi[nS - 1] - 1)} Z`;
+  const cid = rid("ch"); b.svg = `<clipPath id="${cid}"><path d="${cl}Z"/></clipPath><g clip-path="url(#${cid})">${b.svg}</g>`;
   b.svg += `<path d="${d}" fill="${P.dress}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="${P.frost}" stroke-width="0.8" stroke-linecap="round"/>`;
+  // tension folds from the knee bulge to the hem (lifted goose leg, crouch)
+  { const kk = Math.max(K.gs ? K.gs.goose.knee : 0, S.crouch * 1.4); if (kk > 0.1) for (const lat of [-4, 5]) b.svg += line([0.38, 0.55, 0.78, 0.96].map((u) => pr(C, SK.at(u, lat * (1 + u * 0.4)))), P.dressS, 0.7, { op: Math.min(0.9, kk) }); }
   // two long fold lines
   for (const lat of [-9, 8]) b.svg += line([0.12, 0.4, 0.7, 0.92].map((u) => pr(C, SK.at(u, lat * (1 + u)))), P.dressS, 0.6, { op: 0.8 });
   return b;
@@ -286,18 +300,15 @@ function apronSvg(S, K, SK) {
   return s;
 }
 function shawlGeom(S, K) {
-  const a = K.at, rs = [[8, 14, 9], [12, 15.8, 10], [26, 19, 10.6], [40, 23.2, 10.4], [50, 21.5, 10], [57, 15, 9], [61, 9.5, 7.5], [64, 6.5, 6]];
+  const a = K.at, rs = [[8, 14, 9], [12, 15.8, 10], [26, 20.5, 10.6], [44, 24.6, 10.4], [52, 25, 10.2], [56, 22, 9.6], [60, 15, 8.4], [62.5, 9.8, 7.2], [64, 6.5, 6]];
   return rs.map(([cm, rx, rz]) => ringAt(a(cm), rx, rz));
 }
 function shawlSvg(S, K, t) {
   const C = S.C, P = S.P, rings = shawlGeom(S, K), b = blob(S, ringsHull(C, rings, 20), P.shawl, P.shawlS, { shadeW: 0.33 });
   let s = b.svg;
-  if (C.c > 0.05) {   // the X: two crossed wool bands tucked under the belt
-    const surf = (cm, lat) => { const sp = K.at(cm); const rx = 20, rz = 10.6; return pr(C, [sp.lat + lat, sp.f + rz * sp.dh * Math.sqrt(Math.max(0, 1 - (lat / rx) ** 2)), sp.h - rz * sp.df * Math.sqrt(Math.max(0, 1 - (lat / rx) ** 2))]); };
-    const band = (la, lb, col) => poly([surf(52, la - 4), surf(52, la + 4), surf(14, lb + 4), surf(14, lb - 4)].map((p) => p), col, { ol: 0.8 });
-    s += band(-17, 14, P.shawl) + line([surf(50, -17), surf(14, 14)], P.shawlS, 0.7);
-    s += band(17, -14, P.shawl) + line([surf(50, 17), surf(14, -14)], P.shawlS, 0.7);
-    s += line([surf(30, -4), surf(30, 4)], P.shawlS, 0.6, { op: 0.0 });
+  if (C.c > 0.05) {   // the X: two fold LINES (0.6, shade #5f2070), not outlined bands
+    const surf = (cm, lat) => { const sp = K.at(cm); const rx = 22, rz = 10.6; return pr(C, [sp.lat + lat, sp.f + rz * sp.dh * Math.sqrt(Math.max(0, 1 - (lat / rx) ** 2)), sp.h - rz * sp.df * Math.sqrt(Math.max(0, 1 - (lat / rx) ** 2))]); };
+    s += line([surf(52, -17), surf(34, -5), surf(14, 14)], P.shawlS, 0.6) + line([surf(52, 17), surf(34, 5), surf(14, -14)], P.shawlS, 0.6);
   }
   return { svg: s, b };
 }
@@ -340,10 +351,11 @@ function sackSvg(S, K, t) {
   }
   // rope tie at the mouth + the straw tuft: 7 stalks fanned above her left shoulder
   const m = R[9], tie = pr(C, lp3(R[8].c, R[9].c, 0.55)), top = pr(C, m.c), dirp = pr(C, A3(m.c, M3(m.dir, 12)));
-  s += ell(tie, 5.6 * Math.max(0.35, Math.abs(C.c) * 0.7 + 0.3), 1.5, P.twine, { ol: 0.6 });
+  s += ell(tie, 4.5 * Math.max(0.35, Math.abs(C.c) * 0.7 + 0.3), 1.5, P.twine, { ol: 0.6 });
   const dx = dirp.x - top.x, dy = dirp.y - top.y, dl = Math.hypot(dx, dy) || 1, base = Math.atan2(dy, dx);
-  for (let i = 0; i < 7; i++) {
-    const a = base + (i - 3) * 0.2 * (0.6 + 0.4 * Math.abs(C.c)), len = 14 + hash(i + 3) * 8;
+  const nSp = S.silhouette ? 5 : 7;
+  if (S.sackTip < 0.3) for (let i = 0; i < nSp; i++) {
+    const a = base + (S.silhouette ? (i - 2) * 25 / 2 * RAD : (i - 3) * 0.2 * (0.6 + 0.4 * Math.abs(C.c))), len = S.silhouette ? 12 : 14 + hash(i + 3) * 8;
     s += inkLine([top, { x: top.x + Math.cos(a) * len * 0.5 + (i - 3) * 0.2, y: top.y + Math.sin(a) * len * 0.5 }, { x: top.x + Math.cos(a) * len, y: top.y + Math.sin(a) * len }], P.straw, 0.7, {});
   }
   // the patch round the mouse hole at the lower right corner (her right), cross-stitched
@@ -359,67 +371,92 @@ function sackSvg(S, K, t) {
   return { svg: s, b, R };
 }
 
-// ---------------------------------------------------------------- goose foot (shared by the foot, the shadow and the print): foot frame (a lateral, b along the toes), cm
-export function gooseGeom(web = 1) {
-  const ang = lerp(11.2, 38, web) * RAD, tips = [[-27 * Math.sin(ang), 3 + 27 * Math.cos(ang)], [0, 33], [27 * Math.sin(ang), 3 + 27 * Math.cos(ang)]];
-  const q = (a, b, c, u) => [(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * b[0] + u * u * c[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * b[1] + u * u * c[1]];
-  const dip = (a, c) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], v = [-m[0], 3 - m[1]], l = Math.hypot(v[0], v[1]) || 1; return [m[0] + v[0] / l * 8, m[1] + v[1] / l * 8]; };
-  const c1 = dip(tips[0], tips[1]), c2 = dip(tips[1], tips[2]), W = [[-3, 3]];
-  W.push(tips[0]); for (let i = 1; i < 8; i++) W.push(q(tips[0], c1, tips[1], i / 8)); W.push(tips[1]); for (let i = 1; i < 8; i++) W.push(q(tips[1], c2, tips[2], i / 8)); W.push(tips[2], [3, 3], [2, 0.6], [0, -0.2], [-2, 0.6]);
-  const creases = [];
-  for (const [a, c, cc] of [[tips[0], tips[1], c1], [tips[1], tips[2], c2]]) for (const u of [0.3, 0.7]) { const p = q(a, cc, c, u); creases.push([p, [p[0] * 0.55, 3 + (p[1] - 3) * 0.5]]); }
-  return { tips, web: W, creases, toes: tips.map((t) => ({ a0: 0, b0: 3, a1: t[0], b1: t[1] })), dips: [c1, c2] };
+// ---------------------------------------------------------------- THE ONE FOOT STAMP (FABLE-CHECK items 5, 6, 14): goose + shoe, foot frame (a lateral, b along the toes), cm, origin = heel back
+// Goose (top view): heel pad dia 8 at b 4; three tapered toes from it: middle 40, outer 36 at 38 deg (x webSpread), 3 wide at the root, 4.5 from 80 %, round tip;
+// web between neighbours, concave front edge 12 behind the line joining two tips; claw nub 2 beyond each tip (the figure), 46 long (heel back to the middle tip's cap), 48.8 across the outer tip caps at webSpread 1.
+// Shoe: ONE closed sole 27 x 9 (round toe, waist 6.5 at 40 % from the heel, rounded square heel 7 wide, ball 9 at 70 %).
+export const STAMP = { gooseLen: 46, gooseAcross: 48, heel: 8, toeMid: 40, toeOut: 36, toeAng: 38, toeW0: 3, toeW1: 4.5, webDip: 12, nub: 2, shank: 7, shoeLen: 27, shoeW: 9, shoeWaist: 6.5, shoeHeel: 7 };
+const arcPts = (c, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+function toePoly(root, th, L) {
+  const u = [Math.sin(th), Math.cos(th)], n = [Math.cos(th), -Math.sin(th)], at = (s, w) => [root[0] + u[0] * s + n[0] * w, root[1] + u[1] * s + n[1] * w], R = 2.25, tipC = at(L, 0);
+  const left = [at(0, 1.5), at(0.8 * L, R), at(L, R)], capA = Math.atan2(n[1], n[0]);
+  const cap = arcPts(tipC, R, capA, capA + Math.PI, 8).slice(1, -1), right = [at(L, -R), at(0.8 * L, -R), at(0, -1.5)];
+  return [...left, ...cap, ...right];
 }
-const toeD = (g) => g.toes.map((t) => `M${f2(t.a0)},${f2(t.b0)} L${f2(t.a1)},${f2(t.b1)}`).join(" ");
-function footFrame(S, side, f, h, pitch, nu) {   // returns a (a,b,up)->world function; heel centre at (side*11, f, h)
+export function gooseGeom(web = 1) {
+  const ang = (web <= 1 ? lerp(11.2, 38, web) : 38 + (web - 1) * 47) * RAD, root = [0, 4], toes = [-1, 0, 1].map((sg) => {
+    const th = sg * ang, L = sg ? STAMP.toeOut : STAMP.toeMid, u = [Math.sin(th), Math.cos(th)];
+    return { th, L, u, root, tip: [root[0] + u[0] * L, root[1] + u[1] * L], poly: toePoly(root, th, L) };
+  });
+  const curve = (A, B) => { const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], d = [B[0] - A[0], B[1] - A[1]], l = Math.hypot(...d) || 1; let nn = [-d[1] / l, d[0] / l]; if (nn[0] * (root[0] - m[0]) + nn[1] * (root[1] - m[1]) < 0) nn = [-nn[0], -nn[1]];
+    const c = [m[0] + nn[0] * 2 * STAMP.webDip, m[1] + nn[1] * 2 * STAMP.webDip]; return Array.from({ length: 11 }, (_, i) => { const u = i / 10; return [(1 - u) ** 2 * A[0] + 2 * u * (1 - u) * c[0] + u * u * B[0], (1 - u) ** 2 * A[1] + 2 * u * (1 - u) * c[1] + u * u * B[1]]; }); };
+  const c1 = curve(toes[0].tip, toes[1].tip), c2 = curve(toes[1].tip, toes[2].tip);
+  const webP = [root, ...c1, ...c2.slice(1)], heel = arcPts([0, 4], STAMP.heel / 2, 0, 2 * Math.PI, 20).slice(0, -1);
+  const dipLow = [c1[5], c2[5]];   // the web's low points (the concave front edge)
+  return { toes, web: webP, heel, tips: toes.map((t) => t.tip), dipLow, polys: [heel, webP, ...toes.map((t) => t.poly)], root };
+}
+const SOLE_HW = [[0, 2.6], [0.7, 3.25], [1.6, 3.5], [6, 3.4], [10.8, 3.25], [15, 3.9], [19, 4.5], [22.5, 4.2], [24.8, 3.3], [26.3, 1.9], [27, 0]];
+export function shoeGeom() {
+  const hw = (b) => { let i = 0; while (i < SOLE_HW.length - 2 && SOLE_HW[i + 1][0] < b) i++; const [b0, w0] = SOLE_HW[i], [b1, w1] = SOLE_HW[i + 1]; return lerp(w0, w1, sm(b0, b1, b)); };
+  const bs = Array.from({ length: 55 }, (_, i) => i * 0.5), L = bs.map((b) => [-hw(b), b]), R = bs.map((b) => [hw(b), b]).reverse();
+  return { poly: [...L, ...R], hw, waist: hw(0.4 * STAMP.shoeLen) * 2, ball: hw(19) * 2 };
+}
+const polyD = (P, sx = 1, sy = -1, k = 1) => `M${P.map(([a, b]) => `${f2(a * sx * k)},${f2(b * sy * k)}`).join(" L")}Z`;
+const FOOT_X = 18;   // each foot sits 18 off the centre line: the two foot lines 36 apart (FABLE-CHECK item 5; spec said 22)
+function footFrame(S, side, f, h, pitch, nu) {   // (a lateral, b along the toes, z up) -> world; HEEL BACK at (side*18, f, h); nu = turn-out deg (+ = toes to her left)
   const sn = Math.sin(nu * RAD), cs = Math.cos(nu * RAD), p = pitch * RAD, ea = [cs, -sn, 0], eb0 = [sn, cs, 0];
   const eb = [eb0[0] * Math.cos(p), eb0[1] * Math.cos(p), Math.sin(p)];
-  return (a, b, z = 0) => [side * 11 + a * ea[0] + b * eb[0], f + a * ea[1] + b * eb[1], h + a * ea[2] + b * eb[2] + z];
+  return (a, b, z = 0) => [side * FOOT_X + a * ea[0] + b * eb[0], f + a * ea[1] + b * eb[1], h + a * ea[2] + b * eb[2] + z];
 }
-function footScreen(S, W3, pts3) {   // floor-plane items: the camera looks 22 deg down, so the near end sits on the floor line and the far end rises
-  const C = S.C, P = pts3.map((p) => pr(C, p)), cmax = S._ref ?? Math.max(...P.map((q) => q.d)), e = Math.sin(25 * RAD);
-  return P.map((q) => ({ x: q.x, y: q.y + (q.d - cmax) * e - 0 }));
-}
+// floor items seen from 30 deg above: the camera pitch is 30 deg in the front views (e = sin 30 = 0.5) and 0 in the side view (a flat wedge ON the floor line, never a fan stacked in the air)
+const footE = (S) => 0.5 * Math.abs(S.C.c);
+function footScreen(S, K, pts3) { const C = S.C, e = footE(S); return pts3.map((p) => { const q = pr(C, p); return { x: q.x, y: q.y + (q.d - K.dref) * e }; }); }
+const areaP = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p.x * q.y - q.x * p.y; } return Math.abs(a) / 2; };
+const polyP = (P) => "M" + P.map(pt).join(" L") + "Z";
+const inkFill = (polys, fill, dy = 0, sw = 2.4) => `<g transform="translate(0,${dy})">${polys.map((P) => `<path d="${polyP(P)}" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`).join("")}${polys.map((P) => `<path d="${polyP(P)}" fill="${fill}"/>`).join("")}</g>`;
+const WEDGE = [[0, 1.6], [0.5, 0.4], [1.8, 0], [38, 0], [43, 0.2], [46.3, 1.2], [46.3, 3.4], [44, 3.7], [38, 3.9], [25, 4.7], [12, 5.7], [5, 6.1], [1.5, 5.4]];   // side profile (b, z): 6 thick at the heel, 2.5 at the tips, tips up 1
 function gooseSvg(S, K, t) {
-  const P = S.P, gs = K.gs, g = K.feet.goose, web = gs ? gs.web : S.webSpread, G = gooseGeom(web), F = footFrame(S, -1, g.f, g.h, g.pitch, -8);
-  const wp = G.web.map(([a, b]) => F(a, b)), up = G.web.map(([a, b]) => F(a, b, 2));
-  S._ref = Math.max(...wp.map((p) => pr(S.C, p).d));
-  const all = footScreen(S, null, [...wp, ...up]), lo = all.slice(0, wp.length), hi = all.slice(wp.length);
-  let s = `<path d="${smoothD(thin(lo, 0.4))}" fill="${P.gooseS}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round" transform="translate(0,0.6)"/>`;
-  s += `<path d="${smoothD(thin(hi, 0.4))}" fill="${P.goose}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
-  // toes (ridges) + web creases + claw nubs
-  for (let i = 0; i < 3; i++) { const t3 = G.toes[i], a = footScreen(S, null, [F(t3.a0, t3.b0, 2), F(t3.a1, t3.b1, 2)]); s += `<path d="M${pt(a[0])} L${pt(a[1])}" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M${pt(a[0])} L${pt(a[1])}" stroke="${P.goose}" stroke-width="3.5" stroke-linecap="round"/>`; }
-  for (const [p, q] of G.creases) { const a = footScreen(S, null, [F(p[0], p[1], 2), F(q[0], q[1], 2)]); s += `<path d="M${pt(a[0])} L${pt(a[1])}" stroke="${P.gooseLine}" stroke-width="0.5" stroke-linecap="round"/>`; }
-  for (let i = 0; i < 3; i++) { const t3 = G.toes[i], dx = t3.a1 - t3.a0, dy = t3.b1 - t3.b0, l = Math.hypot(dx, dy), a = footScreen(S, null, [F(t3.a1 + dx / l * 1.2, t3.b1 + dy / l * 1.2, 2), F(t3.a1 + dx / l * 3.2, t3.b1 + dy / l * 3.2, 2)]); s += `<path d="M${pt(a[0])} L${pt(a[1])}" stroke="${P.claw}" stroke-width="1.5" stroke-linecap="round"/>`; }
-  K.gooseFoot = lo; return s;
+  const P = S.P, C = S.C, gs = K.gs, g = K.feet.goose, web = gs ? gs.web : S.webSpread, G = gooseGeom(web), F = footFrame(S, -1, g.f, g.h, g.pitch, g.turn ?? -20);
+  let s = "";
+  if (Math.abs(C.c) > 0.3) {   // fan, from above
+    const polys = G.polys.map((Q) => footScreen(S, K, Q.map(([a, b]) => F(a, b, 0.4)))), all = polys.flat();
+    s += inkFill(polys, P.gooseS, 0.9) + inkFill(polys, P.goose, 0);
+    for (const tt of G.toes) { const a = footScreen(S, K, [F(tt.root[0], tt.root[1], 0.4), F(tt.tip[0], tt.tip[1], 0.4)]); s += `<path d="M${pt(a[0])} L${pt(a[1])}" stroke="${P.gooseLine}" stroke-width="0.6" stroke-linecap="round"/>`;
+      const n = footScreen(S, K, [F(tt.tip[0] + tt.u[0] * 1.8, tt.tip[1] + tt.u[1] * 1.8, 0.4), F(tt.tip[0] + tt.u[0] * 4.3, tt.tip[1] + tt.u[1] * 4.3, 0.4)]); s += `<path d="M${pt(n[0])} L${pt(n[1])}" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/><path d="M${pt(n[0])} L${pt(n[1])}" stroke="${P.claw}" stroke-width="1" stroke-linecap="round"/>`; }
+    K.gooseFoot = all; K.gooseTips = G.tips.map(([a, b]) => footScreen(S, K, [F(a, b, 0.4)])[0]); K.gooseDip = G.dipLow.map(([a, b]) => footScreen(S, K, [F(a, b, 0.4)])[0]);
+  } else {   // wedge on the floor line
+    const wp = WEDGE.map(([b, z]) => footScreen(S, K, [F(0, b, z)])[0]), id = rid("cw");
+    s += `<ellipse cx="${f2(footScreen(S, K, [F(0, 23, 0)])[0].x)}" cy="${f2(footScreen(S, K, [F(0, 23, 0)])[0].y + 0.4)}" rx="25" ry="2.5" fill="${INK}" opacity="0.28"/>`;
+    s += `<path d="${smoothD(wp)}" fill="${P.goose}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><clipPath id="${id}"><path d="${smoothD(wp)}"/></clipPath><g clip-path="url(#${id})">`;
+    const r0 = footScreen(S, K, [F(0, 4, 5.4)])[0], tip = footScreen(S, K, [F(0, 46, 2.4)])[0], ba = Math.atan2(tip.y - r0.y, tip.x - r0.x);
+    for (const da of [-6, 0, 6]) { const a = ba + da * RAD; s += `<path d="M${pt(r0)} L${f2(r0.x + Math.cos(a) * 48)},${f2(r0.y + Math.sin(a) * 48)}" stroke="${P.gooseLine}" stroke-width="0.6" stroke-linecap="round"/>`; }
+    s += `<path d="M${pt(footScreen(S, K, [F(0, 0, 0)])[0])} L${pt(footScreen(S, K, [F(0, 46, 0)])[0])}" stroke="${P.gooseS}" stroke-width="2.4"/></g>`;
+    const nb = footScreen(S, K, [F(0, 45.6, 2.4), F(0, 48.4, 2.9)]); s += `<path d="M${pt(nb[0])} L${pt(nb[1])}" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/><path d="M${pt(nb[0])} L${pt(nb[1])}" stroke="${P.claw}" stroke-width="1" stroke-linecap="round"/>`;
+    K.gooseFoot = wp; K.gooseTips = [footScreen(S, K, [F(0, 46.3, 2)])[0]];
+  }
+  return s;
 }
-// the shank (orange, 6 thick, 3 curved scale lines): from the ankle up; 5 shows standing, 20 when the leg lifts
+// the shank (orange, 7 wide, 3 curved scale lines): from the ankle up; 6 shows under the worn hem standing, 20 when the leg lifts
 function gooseShank(S, K) {
-  const P = S.P, C = S.C, g = K.feet.goose, lift = K.gs ? K.gs.goose.knee : 0, len = lerp(7, 20 + 2, lift), nu = -8, ank = [-11, g.f + 2.2, g.h + 2.5];
-  const top = K.legG.up(len), a = footScreen(S, null, [ank, top]);
+  const P = S.P, g = K.feet.goose, lift = K.gs ? K.gs.goose.knee : 0, len = lerp(14, 22, lift), Fa = footFrame(S, -1, g.f, g.h, 0, g.turn ?? -20), ank = Fa(0, 4.5, 4.5);
+  const top = K.legG ? K.legG.up(len) : [ank[0], ank[1], ank[2] + len], a = footScreen(S, K, [ank, top]);
   const p0 = a[0], p1 = a[1], dx = p1.x - p0.x, dy = p1.y - p0.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
-  let s = `<path d="M${pt(p0)} L${pt(p1)}" stroke="${INK}" stroke-width="7.2" stroke-linecap="butt"/><path d="M${pt(p0)} L${pt(p1)}" stroke="${P.goose}" stroke-width="6" stroke-linecap="butt"/>`;
-  s += `<path d="M${f2(p0.x + nx * 1.6 + dx * 0.0)},${f2(p0.y + ny * 1.6)} L${f2(p1.x + nx * 1.6)},${f2(p1.y + ny * 1.6)}" stroke="${P.gooseS}" stroke-width="1.6" opacity="0.8"/>`;
-  for (const u of [0.3, 0.55, 0.8]) { const x = lerp(p0.x, p1.x, u), y = lerp(p0.y, p1.y, u); s += `<path d="M${f2(x - nx * 2.3)},${f2(y - ny * 2.3)} q${f2(dx / l * 0.9 + nx * 2.3)},${f2(dy / l * 0.9 + ny * 2.3)} ${f2(nx * 4.6)},${f2(ny * 4.6)}" stroke="${P.gooseLine}" stroke-width="0.5" fill="none"/>`; }
+  let s = `<path d="M${pt(p0)} L${pt(p1)}" stroke="${INK}" stroke-width="9.4" stroke-linecap="butt"/><path d="M${pt(p0)} L${pt(p1)}" stroke="${P.goose}" stroke-width="7" stroke-linecap="butt"/>`;
+  s += `<path d="M${f2(p0.x + nx * 2)},${f2(p0.y + ny * 2)} L${f2(p1.x + nx * 2)},${f2(p1.y + ny * 2)}" stroke="${P.gooseS}" stroke-width="1.8" opacity="0.8"/>`;
+  for (const u of [0.3, 0.55, 0.8]) { const x = lerp(p0.x, p1.x, u), y = lerp(p0.y, p1.y, u); s += `<path d="M${f2(x - nx * 2.6)},${f2(y - ny * 2.6)} q${f2(dx / l * 1 + nx * 2.6)},${f2(dy / l * 1 + ny * 2.6)} ${f2(nx * 5.2)},${f2(ny * 5.2)}" stroke="${P.gooseLine}" stroke-width="0.5" fill="none"/>`; }
   K.shankTop = p1; return s;
 }
 function shoeSvg(S, K, t) {
-  const P = S.P, C = S.C, sh = K.feet.shoe, F = footFrame(S, 1, sh.f, sh.h + 3, sh.pitch, 8), W = (a, b, z) => F(a, b, z);
-  const body = [], rows = [[0, 3.6, 3.4, 9], [8, 4.3, 3.2, 9.2], [14, 4.5, 3.2, 8.4], [21, 4.5, 3, 6.2], [26.4, 3.3, 2.2, 3.4]];
-  for (const [b, w, z0, z1] of rows) for (const sg of [-1, 1]) body.push(W(sg * w, b, z0), W(sg * w * 0.9, b, z1), W(sg * w, b, z0 - 0.5));
-  body.push(W(0, 27, 2.5), W(0, 0, 9.5));
-  S._ref = Math.max(...body.map((p) => pr(C, p).d));
-  const ank = footScreen(S, null, [W(0, 4, 6), W(0, 3, 24)]);
+  const P = S.P, sh = K.feet.shoe, F = footFrame(S, 1, sh.f, sh.h, sh.pitch, 8), So = shoeGeom(), W = (a, b, z) => F(a, b, z), scr = (pts) => footScreen(S, K, pts);
+  const ank = scr([W(0, 6, 7), W(0, 5, 24)]);   // the stocking only ABOVE the shoe (drawn first, the shoe covers its foot)
   let s = `<path d="M${pt(ank[0])} L${pt(ank[1])}" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M${pt(ank[0])} L${pt(ank[1])}" stroke="${P.stock}" stroke-width="5.2" stroke-linecap="round"/><path d="M${f2(ank[0].x + 1.4)},${f2(ank[0].y)} L${f2(ank[1].x + 1.4)},${f2(ank[1].y)}" stroke="${P.stockS}" stroke-width="1.6"/>`;
-  const sole = footScreen(S, null, body), Hh = thin(hull(sole), 0.4);
-  // heel block (3 high, 6 long) under the heel
-  const hb = footScreen(S, null, [W(-3.4, 0, -3), W(3.4, 0, -3), W(-3.4, 6.5, -3), W(3.4, 6.5, -3), W(-3.4, 0, 3.4), W(3.4, 6.5, 3.4)]);
-  s += `<path d="${smoothD(thin(hull(hb), 0.3))}" fill="${P.shoeLine}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
-  s += `<path d="${smoothD(Hh)}" fill="${P.shoe}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
-  const bk = footScreen(S, null, [W(-1.7, 12.4, 8.6), W(1.7, 12.4, 8.6), W(1.7, 15.2, 8.2), W(-1.7, 15.2, 8.2)]);
+  const sole = scr(So.poly.map(([a, b]) => W(a, b, 0))), up0 = So.poly.map(([a, b]) => [a * 0.88, 1.2 + b * 0.97]);
+  const upper = hull([...scr(up0.map(([a, b]) => W(a, b, 3))), ...scr([[-2.9, 3], [2.9, 3], [-2.6, 16], [2.6, 16]].map(([a, b]) => W(a, b, 8.4))), ...scr([[-2.2, 22], [2.2, 22]].map(([a, b]) => W(a, b, 5.2)))]);
+  s += `<path d="${smoothD(thin(sole, 0.4))}" fill="${P.shoeLine}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
+  s += `<path d="${smoothD(thin(upper, 0.4))}" fill="${P.shoe}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
+  const bk = scr([W(-1.7, 12.2, 8.2), W(1.7, 12.2, 8.2), W(1.7, 15, 7.8), W(-1.7, 15, 7.8)]);
   s += `<path d="${bk.map((p, i) => (i ? "L" : "M") + pt(p)).join(" ")}Z" fill="${P.buckle}" stroke="${INK}" stroke-width="0.5"/>`;
-  const dx = (bk[0].x + bk[1].x) / 2, dy = (bk[0].y + bk[2].y) / 2; s += `<path d="M${f2(dx)},${f2(bk[0].y)} L${f2(dx)},${f2(bk[2].y)}" stroke="${P.shoeLine}" stroke-width="0.5"/>`;
-  K.shoeFoot = Hh; return s;
+  K.shoeFoot = upper; return s;
 }
 
 // ---------------------------------------------------------------- hands (H1..H8): one silhouette, rounded palm 12 x 11, thumb lobe, 3 lobes 3.4 x 9 or a mitten mass. no knuckles, nails, creases
@@ -455,11 +492,10 @@ function handSvg(S, o) {
 }
 // knife in the hand's local frame (grip axis = the hand's local -y): handle 12 (1.5 below the wrist to 10.5 up), blade 34
 function knifeSvg(S, o) {
-  const P = S.P, bl = 34, hy0 = 1.5, hy1 = -10.5, by = hy1;
+  const P = S.P, bl = o.bl ?? 34, hy0 = 1.5, hy1 = -10.5, by = hy1;
   let s = `<g transform="translate(${f2(o.x)},${f2(o.y)}) rotate(${f2(o.ang)})">`;
   s += `<path d="M-1.55,${hy0} L1.55,${hy0} L1.55,${hy1} L-1.55,${hy1} Z" fill="${P.handle}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
   s += `<circle cx="0" cy="-2.5" r="0.45" fill="${P.steelH}"/><circle cx="0" cy="-8" r="0.45" fill="${P.steelH}"/>`;
-  s += `<path d="M-2.6,${hy1} L2.6,${hy1} L2.6,${hy1 - 0.9} L-2.6,${hy1 - 0.9} Z" fill="${P.steel}" stroke="${INK}" stroke-width="0.6"/>`;   // guard
   // straight back on the local left, curved belly on the right, fine tip
   s += `<path d="M-2.5,${by - 0.9} L-2.5,${by - bl + 3} L0.4,${by - bl} Q3,${by - bl * 0.55} 2.5,${by - 0.9} Z" fill="${P.blade}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/>`;
   s += `<path d="M0.4,${by - bl + 1.2} Q2.5,${by - bl * 0.55} 2.2,${by - 1.2} L0.9,${by - 1.2} Q1,${by - bl * 0.55} 0.1,${by - bl + 4} Z" fill="${P.bladeS}" opacity="0.8"/>`;
@@ -503,7 +539,11 @@ function solveArm(S, K, side, tgt, pose, t) {
   let T;
   if (tgt === "sack") { const m = K.sackR[9]; T = A3(m.c, [0, -2, -4]); }
   else if (tgt) T = [tgt.lat, tgt.f, tgt.h];
-  else T = [sh[0] + side * 3, sh[1] + 4 + 2 * S.bend, sh[2] - 66.5];
+  else {   // hanging (FABLE-CHECK 2): upper arm 8 deg out, elbow ~6 outside the trunk, forearm 6 deg back in, hands in FRONT of the thighs; left hand 6 higher than the knife hand
+    const sw8 = K.gs ? 8 * K.gs.swing * (side < 0 ? -1 : 1) : 0, el = [sh[0] + side * 35 * Math.sin(8 * RAD), sh[1] + 3 + 3 * S.bend + sw8 * 0.5, sh[2] - 35 * Math.cos(8 * RAD)], fd = side > 0 ? U3([-side * 0.1, 0.55, -0.83]) : U3([-side * 0.105, 0.26, -0.96]), wr = A3(el, M3(fd, 34)); wr[1] += sw8 * 0.5;
+    const C0 = S.C, wx = pr(C0, wr).x, cx0 = pr(C0, [0, K.sh.l[1], 0]).x, th0 = Math.abs(C0.c) < 0.35 ? (C0.s > 0 ? 1 : -1) : (wx > cx0 ? -1 : 1);
+    return { pts: [sh, el, wr], hand: { pose, side: th0 }, under: C0.c > 0.45, side, T: wr };
+  }
   const dir0 = U3(S3(T, sh)), W = S3(T, M3(dir0, 7.5)), r = ik2(sh, W, L1, L2, [side * 0.55, -0.35, -0.75]);
   // the hand's thumb side: toward the body centre line on screen, in a side view toward the front
   const C = S.C, wx = pr(C, r.end).x, cx = pr(C, [0, K.sh.l[1], 0]).x;
@@ -519,65 +559,66 @@ function eyeP(S, x, y, w, h0, o) {
   if (o.shut === "crescent") return `<path d="M${f2(x - w)},${f2(y + 0.4)} Q${f2(x)},${f2(y - 2.4)} ${f2(x + w)},${f2(y + 0.4)}" stroke="${INK}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
   if (open < 0.25) return `<path d="M${f2(x - w * dir)},${f2(y)} Q${f2(x)},${f2(y + 1)} ${f2(x + w * dir)},${f2(y - 0.3)}" stroke="${INK}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
   const shape = `M${f2(x - w * dir)},${f2(y + h * 0.1)} Q${f2(x - w * 0.25 * dir)},${f2(y - h * 1.05)} ${f2(x + w * dir)},${f2(y - h * 0.25)} Q${f2(x + w * 0.2 * dir)},${f2(y + h * 0.75)} ${f2(x - w * dir)},${f2(y + h * 0.1)} Z`;
-  const ir = w * 0.42, ix = x + o.look * w * 0.45, iy = y - h * 0.15 - o.lookY * h * 0.3, white = o.dim ? mix(P.eyeW, P.hood, o.dim) : P.eyeW, iris = o.dim ? mix(P.iris, P.irisShade, 1) : P.iris;
-  return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${white}"/><g clip-path="url(#${id})"><circle cx="${f2(ix)}" cy="${f2(iy)}" r="${f2(ir)}" fill="${iris}"/><circle cx="${f2(ix)}" cy="${f2(iy)}" r="${f2(ir * 0.4)}" fill="#0b0710"/><circle cx="${f2(ix + ir * 0.4 * S.litSide)}" cy="${f2(iy - ir * 0.4)}" r="${f2(ir * 0.28)}" fill="#fff"/></g>` +
-    `<path d="M${f2(x - w * dir)},${f2(y + h * 0.1)} Q${f2(x - w * 0.25 * dir)},${f2(y - h * 1.05)} ${f2(x + w * dir)},${f2(y - h * 0.25)}" stroke="${INK}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`;
+  const ir = 1.3, ix = x + o.look * w * 0.45, iy = y - h * 0.15 - o.lookY * h * 0.3, white = o.dim ? mix(P.eyeW, P.eyeDim, Math.min(1, o.dim * 1.3)) : P.eyeW, iris = P.iris;
+  return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${white}"/><g clip-path="url(#${id})"><circle cx="${f2(ix)}" cy="${f2(iy)}" r="${f2(ir)}" fill="${iris}"/><circle cx="${f2(ix)}" cy="${f2(iy)}" r="0.55" fill="#0b0710"/><circle cx="${f2(ix + ir * 0.4 * S.litSide)}" cy="${f2(iy - ir * 0.4)}" r="0.25" fill="#fff"/></g>` +
+    `<path d="M${f2(x - w * dir)},${f2(y + h * 0.1)} Q${f2(x - w * 0.25 * dir)},${f2(y - h * 1.05)} ${f2(x + w * dir)},${f2(y - h * 0.25)}" stroke="${INK}" stroke-width="0.6" fill="none" stroke-linecap="round"/><path d="M${f2(x - w * dir)},${f2(y + h * 0.1)} Q${f2(x - w * 0.2 * dir)},${f2(y + h * 0.75)} ${f2(x + w * dir)},${f2(y - h * 0.25)}" stroke="${INK}" stroke-width="0.3" fill="none" stroke-linecap="round"/>`;
 }
 function headSvg(S, K, t) {
-  const P = S.P, C = S.C, hc = pr(C, K.headC), yawh = S.yaw + S.headTurn, C2 = camOf(yawh), rho = S.headTilt * RAD, phi = K.phi;
+  const P = S.P, C = S.C, hc = pr(C, K.headC), yawh = S.yaw + S.headTurn, C2 = camOf(yawh), rho = (S.headTilt - 6 * S.weight) * RAD, phi = K.phi;
   const T0 = (a, z, v) => { const a1 = a * Math.cos(rho) + v * Math.sin(rho), v1 = -a * Math.sin(rho) + v * Math.cos(rho), z2 = z * Math.cos(phi) + v1 * Math.sin(phi), v2 = -z * Math.sin(phi) + v1 * Math.cos(phi); return { x: a1 * C2.c + z2 * C2.s, y: -v2, d: z2 * C2.c - a1 * C2.s }; };
   const T = (a, z, v) => { const q = T0(a, z, v); return { x: hc.x + q.x, y: hc.y + q.y, d: q.d }; };
   const surf = (a, v, out = 0) => T(a, zs(a, v) + out, v);
   const nvis = (a, v) => { const z = zs(a, v), rx2 = SK_RX ** 2, ry = v >= 0 ? SK_UP : SK_DN, n = [a / rx2, z / SK_RZ ** 2, v / ry ** 2], l = Math.hypot(...n) || 1; return T0(n[0] / l, n[1] / l, n[2] / l).d; };
-  const eyeV = 1.5, hs = S.hoodShade, vEdge0 = hs <= 0.35 ? lerp(7, -0.5, hs / 0.35) : lerp(-0.5, -10.5, (hs - 0.35) / 0.65), vEdge = (a) => vEdge0 + 0.045 * a * a;
+  const eyeV = 1.5, hs = S.hoodShade, vEdge0 = hs <= 0.2 ? 11 : hs <= 0.35 ? lerp(11, 2.2, (hs - 0.2) / 0.15) : lerp(2.2, -11, (hs - 0.35) / 0.65), vEdge = (a) => vEdge0 + 0.045 * a * a;
   let behind = "", out = "";
   // ---- neck drawn first (the head and the collar cover its ends)
   const up = T0(0, 0, 1), ul = Math.hypot(up.x, up.y), rotN = Math.atan2(up.x, -up.y) / RAD, cp = pr(C, [K.collar.lat, K.collar.f, K.collar.h - 1]);
   const neck = attachedNeck({ base: { x: cp.x, y: cp.y }, head: { x: hc.x, y: hc.y }, rot: rotN, scale: 1, jaw: 13 * Math.max(0.3, ul), wTop: 4.5, wBot: 4.9, skin: P.skin, skinS: P.skinS, lw: 1 });
   // ---- collar overlay: the shawl's top rings over the neck root
-  const rings = shawlGeom(S, K), col = hull([...ringPts(C, rings[5], 16), ...ringPts(C, rings[6], 14), ...ringPts(C, rings[7], 12)]);
+  const rings = shawlGeom(S, K), col = hull([...ringPts(C, rings[6], 16), ...ringPts(C, rings[7], 14), ...ringPts(C, rings[8], 12)]);
   const collar = `<path d="${smoothD(thin(col, 0.6))}" fill="${P.shawl}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
   // ---- hair strands (3 each side): far side behind the hood, near side in front
   const strands = (sideSel) => {
     let s = "";
     for (const side of [-1, 1]) {
       const nearSide = T0(side * 10, 0, 0).d >= 0; if ((sideSel === "near") !== nearSide) continue;
-      for (let i = 0; i < 3; i++) {
-        const a = T(side * (10.6 + i * 0.2), 0.5 + i * 0.4, 3.5 - i * 2.2), e = pr(C, [K.collar.lat + side * (13 + i * 2.8), K.collar.f + 1, K.collar.h - 7 - i * 2.4]);
-        const sw = S.hairSway * Math.sin(t * 2 * Math.PI * 0.4 + i * 1.3 + side) * 1.1, mid = { x: (a.x + e.x) / 2 + side * 1.6 + sw, y: (a.y + e.y) / 2 };
-        const pts = [a, { x: (a.x + mid.x) / 2 + sw * 0.3, y: (a.y + mid.y) / 2 }, mid, { x: (mid.x + e.x) / 2 + sw, y: (mid.y + e.y) / 2 }, { x: e.x + sw * 1.6, y: e.y }];
-        s += line(pts, INK, 1.4) + line(pts, P.hair, 0.8) + line([pts[1], pts[2], pts[3]], P.hairS, 0.3, { op: 0.8 });
+      for (let i = 0; i < 2; i++) {
+        const a = T(side * (12.6 + i * 0.9), -1.5 + i * 0.3, 5.5 - i * 1.4), e = pr(C, [K.collar.lat + side * (12.2 + i * 2.2), K.collar.f + 2.5, K.collar.h - 3 - i * 1.2]);
+        const sw = S.hairSway * Math.sin(t * 2 * Math.PI * 0.4 + i * 1.3 + side) * 0.7, k0 = { x: a.x + (e.x - a.x) * 0.5 + side * 2.4 + sw, y: a.y + (e.y - a.y) * 0.5 };
+        const pts = [a, { x: lerp(a.x, k0.x, 0.5), y: lerp(a.y, k0.y, 0.5) }, k0, { x: lerp(k0.x, e.x, 0.5) + sw * 0.6, y: lerp(k0.y, e.y, 0.5) }, { x: e.x + sw, y: e.y }];
+        s += line(pts, INK, 1.7) + line(pts, P.hair, 0.7);
       }
     }
     return s;
   };
   // ---- hood hull
-  const hp = [], cz = -1, cv = 2.5;
-  for (let la = -90; la <= 90; la += 22.5) for (let mu = 0; mu < 360; mu += 22.5) { const a = 15 * Math.cos(la * RAD) * Math.sin(mu * RAD), z = cz + 14 * Math.cos(la * RAD) * Math.cos(mu * RAD), v = Math.max(-13.5, cv + 16.5 * Math.sin(la * RAD)); hp.push(T(a, z, v)); }
-  hp.push(T(0, 12.2, 13.8), T(0, -17, -3), T(-7, 5, -14), T(7, 5, -14));
+  const hp = [], cz = -1, cv = -0.5;
+  for (let la = -90; la <= 90; la += 15) for (let mu = 0; mu < 360; mu += 15) { const a = 14.5 * Math.cos(la * RAD) * Math.sin(mu * RAD), z = cz + 11.8 * Math.cos(la * RAD) * Math.cos(mu * RAD), v = cv + 18.5 * Math.sin(la * RAD); hp.push(T(a, z, v)); }
+  hp.push(T(0, 13.4, 14.2), T(0, -17, -3), T(-7, 5, -14), T(7, 5, -14));
   { const dr = pr(C, [K.collar.lat, K.collar.f - 4, K.collar.h - 2]), dr2 = pr(C, [K.collar.lat + 5, K.collar.f - 2, K.collar.h - 1]), dr3 = pr(C, [K.collar.lat - 5, K.collar.f - 2, K.collar.h - 1]); hp.push(dr, dr2, dr3); }
-  const peak = T(0, 12.2, 13.8);
+  const peak = T(0, 13.4, 14.2);
   const hood = blob(S, hp, P.cloth, P.clothS, { shadeW: 0.3 });
   K.hoodHull = hood.hull;
   // ---- face window (skin) on the skull surface: an upright oval 17 x 22 (visible part only)
   const win = [], shadeP = [];
-  for (let a = -8.5; a <= 8.51; a += 1.0) for (let v = -13; v <= 9.01; v += 1.0) {
-    if ((a / 8.5) ** 2 + ((v + 2) / 11) ** 2 > 1.001) continue;
+  for (let a = -10.5; a <= 10.51; a += 1.0) for (let v = -13; v <= 13.01; v += 1.0) {
+    if ((a / 10.5) ** 2 + (v / 13) ** 2 > 1.001) continue;
     if (nvis(a, v) < 0.06) continue;
     win.push(surf(a, v)); if (v > vEdge(a) && hs > 0.001) shadeP.push(surf(a, v));
   }
   // thin boundary points so the hull is the oval
-  for (let k = 0; k < 28; k++) { const tt = k / 28 * 2 * Math.PI, a = 8.5 * Math.sin(tt), v = -2 + 11 * Math.cos(tt); if (nvis(a, v) >= 0.06) { win.push(surf(a, v)); if (v > vEdge(a) && hs > 0.001) shadeP.push(surf(a, v)); } }
+  for (let k = 0; k < 28; k++) { const tt = k / 28 * 2 * Math.PI, a = 10.5 * Math.sin(tt), v = 13 * Math.cos(tt); if (nvis(a, v) >= 0.06) { win.push(surf(a, v)); if (v > vEdge(a) && hs > 0.001) shadeP.push(surf(a, v)); } }
   let face = "";
+  const shadeCol = mix(P.hoodM, "#2c2466", sm(0.8, 1, hs));
   if (win.length > 3) {
-    const wd = smoothD(thin(hull(win), 0.4)), gid = rid("cg"), wb = bbox(win), l = S.litSide;
+    const wd = smoothD(thin(hull(win), 0.4)), gid = rid("cg"), wcl = rid("cw"), wb = bbox(win), l = S.litSide; face += `<clipPath id="${wcl}"><path d="${wd}"/></clipPath>`; K.m = K.m || {}; K.m.faceArea = areaP(hull(win));
     face += `<linearGradient id="${gid}" x1="${l > 0 ? 1 : 0}" y1="0" x2="${l > 0 ? 0 : 1}" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.2"/><stop offset="1" stop-color="${P.skinS}" stop-opacity="0.45"/></linearGradient>`;
     face += `<path d="${wd}" fill="${P.skin}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/><path d="${wd}" fill="url(#${gid})"/>`;
     // cheeks: blush + the apple arc under each eye
     for (const sd of [-1, 1]) {
       if (nvis(sd * 7, -4.2) < 0.15) continue;
-      const bl = []; for (let k = 0; k < 12; k++) { const tt = k / 12 * 6.283; bl.push(surf(sd * 7 + 2.8 * Math.cos(tt), -4.4 + 2.5 * Math.sin(tt))); }
-      face += `<path d="${smoothD(hull(bl))}" fill="${P.blush}" opacity="0.5"/>`;
+      const bl = []; for (let k = 0; k < 12; k++) { const tt = k / 12 * 6.283; bl.push(surf(sd * 7.2 + 1.75 * Math.cos(tt), -4.4 + 1.1 * Math.sin(tt))); }
+      face += `<g clip-path="url(#${wcl})"><path d="${smoothD(hull(bl))}" fill="${P.blush}" opacity="0.45"/></g>`;
       const arc = [3.4, 5.2, 7.2].map((a, i) => surf(sd * a, -1.0 - [0.6, 1.4, 0.7][i] - 0.3 * Math.max(0, S.smile)));
       face += line(arc, P.skinS, 0.55, { op: 0.9 });
       if (S.cheek > 0.05) { const r = []; for (let k = 0; k < 8; k++) { const tt = k / 7 * Math.PI; r.push(surf(sd * 7.2 + 3.1 * Math.cos(tt) * 1.0, -5.6 - 2.6 * Math.sin(tt) + 0.6)); } face += line(r, P.skinS, 0.6, { op: 0.8 }); }
@@ -589,59 +630,66 @@ function headSvg(S, K, t) {
     const chin = []; for (let k = 0; k < 14; k++) { const tt = k / 14 * 6.283, a = 3 * Math.cos(tt), v = -13.1 + 2.7 * Math.sin(tt); chin.push(surf(a, v, 0.9)); }
     if (nvis(0, -13) > 0.05) face += `<path d="${smoothD(thin(hull(chin), 0.3))}" fill="${P.skin}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>` + line([surf(-2.4, -10.9, 0.4), surf(0, -11.3, 0.5), surf(2.4, -10.9, 0.4)], P.skinS, 0.55);
     // the hood shadow inside the window: from the peak down to a curved lower edge
-    if (shadeP.length > 3) face += `<path d="${smoothD(thin(hull(shadeP), 0.4))}" fill="${P.hood}" stroke="none"/>`;
+    if (shadeP.length > 3) face += `<path d="${smoothD(thin(hull(shadeP), 0.4))}" fill="${shadeCol}" stroke="none"/>`;
   }
   // ---- eyes, brows (above the shade; eyes dim when they sit in it)
   let eyes = "";
   const blinkAuto = S.autoBlink && S.sniff < 0.1 ? Math.max(0, 1 - Math.abs(((t % 6) - 2.2)) / 0.2) : 0, blink = Math.max(S.blink, blinkAuto);
   for (const sd of [-1, 1]) {
-    const a = sd * 5.4, vis = nvis(a, eyeV); if (vis < 0.12) continue;
+    const a = sd * 5.5, vis = nvis(a, eyeV); if (vis < 0.12) continue;
     const e = surf(a, eyeV, 0.15), sx = clamp(vis, 0.18, 1), inShade = hs > 0.001 && eyeV + 1 > vEdge(a) ? 1 : 0, dim = inShade ? clamp(0.25 + hs * 0.7) : 0;
     if (hs >= 0.95 && !S.showEyes) continue;
     const dir = Math.abs(C2.c) > 0.3 ? sd * (C2.c > 0 ? 1 : -1) : (C2.s > 0 ? 1 : -1);
-    const shut = S.eyesShut || (sd < 0 && S.squint > 0.5 ? "line" : null);
+    const shut = S.eyesShut || ((sd < 0 && S.squint > 0.5) || (sd > 0 && S.shutL) ? "line" : null);
     let open = S.eyeOpen * (1 - blink * 0.9) * (sd < 0 ? 1 - S.squint * 0.8 : 1), smileRise = Math.max(0, S.smile * 0.6 + Math.max(0, S.cheek) * 0.4);
-    eyes += `<g transform="translate(${f2(e.x)},${f2(e.y)}) scale(${f2(sx)},1) translate(${f2(-e.x)},${f2(-e.y)})">${eyeP(S, e.x, e.y, 2.7, 1.9 / 0.65, { open: shut === "line" ? 0.1 : open, shut: S.eyesShut, dir, look: S.look, lookY: S.lookY, dim })}`;
+    eyes += `<g transform="translate(${f2(e.x)},${f2(e.y)}) scale(${f2(sx)},1) translate(${f2(-e.x)},${f2(-e.y)})">${eyeP(S, e.x, e.y, 3.0, 2.2 / 0.65, { open: shut === "line" ? 0.1 : open, shut: S.eyesShut, dir, look: S.look, lookY: S.lookY, dim })}`;
     if (!shut && smileRise > 0.05) eyes += `<path d="M${f2(e.x - 2.9)},${f2(e.y + 0.9)} Q${f2(e.x)},${f2(e.y + 1.2 - smileRise * 2.6)} ${f2(e.x + 2.9)},${f2(e.y + 0.9)} Q${f2(e.x)},${f2(e.y + 3.6)} ${f2(e.x - 2.9)},${f2(e.y + 0.9)} Z" fill="${P.skin}"/><path d="M${f2(e.x - 2.9)},${f2(e.y + 0.9)} Q${f2(e.x)},${f2(e.y + 1.2 - smileRise * 2.6)} ${f2(e.x + 2.9)},${f2(e.y + 0.9)}" stroke="${INK}" stroke-width="0.7" fill="none"/>`;
     eyes += "</g>";
     // two short crow's-feet lines at the outer corner
     for (const dv of [0.7, -0.5]) { const p0 = surf(sd * 8.2, eyeV + dv), p1 = surf(sd * 9.8, eyeV + dv * 2.2); if (nvis(sd * 9, eyeV) > 0.1) eyes += `<path d="M${pt(p0)} L${pt(p1)}" stroke="${P.skinS}" stroke-width="0.45" stroke-linecap="round"/>`; }
-    // brow: white tuft 6 long, 1.6 thick, three feathery strokes; very mobile
-    const inner = sd * 2.4, outer = sd * 8.4, bv = 5.0 - 1.7 * S.browLow + (sd > 0 ? S.browAsym * 1.8 : 0), bi = S.browIn * 1.8 - S.browLow * 0.6 + (sd > 0 ? S.browAsym * 0.6 : 0), bo = S.browOut * 1.6 - S.browLow * 0.3 - (sd > 0 ? 0 : 0) + (sd > 0 ? S.browAsym * 0.6 : 0);
-    for (let j = 0; j < 3; j++) {
-      const dv = j * 0.7 - 0.5, p = [surf(inner, bv + bi + dv * 0.7), surf((inner + outer) / 2, bv + 0.7 + (bi + bo) / 2 + dv * 0.6 + (j - 1) * 0.2), surf(outer + sd * j * 0.4, bv + bo + dv * 1.1 - j * 0.3)];
-      if (nvis(sd * 5.4, bv) > 0.1) eyes += line(p, INK, 0.95) + line(p, P.hair, 0.5);
+    // brow: ONE white leaf-shaped tuft, 6 long, 1.6 thick at the inner end, three short nicks at the outer end, INK 0.5, 1.2 above the lid, inside the window
+    const inner = sd * 2.6, outer = sd * 8.6, bv = eyeV + 3.2 - 1.5 * S.browLow + (sd > 0 ? S.browAsym * 1.6 : 0), bi = S.browIn * 1.6 - S.browLow * 0.6 + (sd > 0 ? S.browAsym * 0.5 : 0), bo = S.browOut * 1.5 - S.browLow * 0.3 + (sd > 0 ? S.browAsym * 0.5 : 0);
+    if (nvis(sd * 5.5, bv) > 0.1) {
+      const N = 8, mid = (u) => surf(lerp(inner, outer, u), bv + lerp(bi, bo, u) + 0.9 * Math.sin(Math.PI * u) - 0.2 * u * u * 1.0), wd = (u) => 0.8 * (1 - u) ** 0.8 + 0.12;
+      const top = [], bot = [];
+      for (let q = 0; q <= N; q++) { const u = q / N, a0 = mid(Math.max(0, u - 0.05)), a1 = mid(Math.min(1, u + 0.05)), dx = a1.x - a0.x, dy = a1.y - a0.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, c = mid(u); top.push({ x: c.x + nx * wd(u), y: c.y + ny * wd(u) }); bot.push({ x: c.x - nx * wd(u), y: c.y - ny * wd(u) }); }
+      const tp = top[N], bt = bot[N], c = mid(1), c0 = mid(0.9), dd = Math.hypot(c.x - c0.x, c.y - c0.y) || 1, ux = (c.x - c0.x) / dd, uy = (c.y - c0.y) / dd, nicks = [[-0.7, 1.2], [0, 1.9], [0.7, 1.2]].map(([o, l2]) => ({ x: c.x + ux * l2 - uy * o * 0.9, y: c.y + uy * l2 + ux * o * 0.9 }));
+      const outline = [...top.slice(0, N), tp, nicks[0], { x: (nicks[0].x + nicks[1].x) / 2 - ux * 0.6, y: (nicks[0].y + nicks[1].y) / 2 - uy * 0.6 }, nicks[1], { x: (nicks[1].x + nicks[2].x) / 2 - ux * 0.6, y: (nicks[1].y + nicks[2].y) / 2 - uy * 0.6 }, nicks[2], bt, ...bot.slice(0, N).reverse()];
+      eyes += `<path d="M${outline.map(pt).join(" L")}Z" fill="${P.hair}" stroke="${INK}" stroke-width="0.5" stroke-linejoin="round"/>`;
     }
   }
-  // ---- nose, the actor: 9.5 down from between the brows; big, human, rounded
-  const tipUp = 1.2 * S.sniff * Math.max(0, Math.sin(t * 2 * Math.PI * S.sniffRate)) * 1, tw = 0.6 * S.noseTwitch;
-  const prof = [[0.3, 4.6, 0.9], [2.4, 2.0, 1.2], [4.3, 0.4, 1.4], [6.5, -1.6, 1.7], [8.3, -3.5, 2.1], [9.0, -5.3, 1.8], [7.8, -6.3, 1.5], [4.8, -6.6, 1.3], [1.5, -6.8, 1.0]];
-  const nz = [], nzS = []; let tip = null;
-  prof.forEach(([o, v, w], i) => { const lift = i >= 4 && i <= 7 ? tipUp * (i === 5 ? 1 : 0.7) : 0, tx = i >= 4 && i <= 7 ? tw : 0, wd = w * (i >= 3 && i <= 6 ? 1 + 0.15 * S.nostril : 1); for (const sg of [-1, 1]) { const p = T(sg * wd * (i === 0 ? 0.6 : 1) + tx, zs(0, v) + o - (sg !== 0 && i > 2 ? 0.6 : 0), v + lift); nz.push(p); nzS.push(T(sg * wd + tx, zs(0, v) + o - 0.6, Math.max(v + lift, vEdge(0) + 0.0) )); } if (i === 5) tip = T(tx, zs(0, v) + o, v + lift); });
+  // ---- nose: a soft S bridge 0.7 thick, a round tip ball 4.6 across drooping 1.5 below the nostril wing, one comma nostril, the blush spot inside the ball; 9 out in profile
+  const tipUp = 1.2 * S.sniff * Math.max(0, Math.sin(t * 2 * Math.PI * S.sniffRate)) * 1, tw = 0.6 * S.noseTwitch, tipV = -4.2 + tipUp * 0.5;
+  const R0 = 2.3, bc = [tw, zs(0, tipV) + (S.silhouette ? 12 : 9) - R0, tipV], ballPts = [];
+  for (let la = -90; la <= 90; la += 30) for (let mu = 0; mu < 360; mu += 45) ballPts.push(T(bc[0] + R0 * Math.cos(la * RAD) * Math.sin(mu * RAD), bc[1] + R0 * Math.cos(la * RAD) * Math.cos(mu * RAD), bc[2] + R0 * Math.sin(la * RAD)));
+  const bridge = [[1.8, 0.2], [0.8, 0.9], [-0.4, 2.4], [-1.4, 4.6], [-2.4, 6.2]].map(([v, o]) => [v, o]), bPts = [];
+  for (const [v, o] of bridge) for (const sg of [-1, 1]) bPts.push(T(sg * (0.7 + 0.5 * (1.8 - v) / 4.2) + tw * (1.8 - v) / 4.2, zs(0, v) + o, v));
+  bPts.push(T(0, zs(0, -6.4) + 1.6, -6.4), T(-1, zs(0, -6.4) + 1.2, -6.4), T(1, zs(0, -6.4) + 1.2, -6.4));
   let nose = "";
-  const nb = blob(S, nz, P.skin, P.skinS, { shadeW: 0.3, ol: 0.9, rim: false }); nose += nb.svg;
-  if (hs > 0.001) {   // the part of the nose above the shade edge sits in the hood shade; the tip sticks out
-    const clamped = prof.flatMap(([o, v, w], i) => [-1, 1].map((sg) => T(sg * w, zs(0, v) + o - 0.6, Math.max(v, vEdge(0) - 0.0)))).filter((_, i) => prof[i >> 1][1] > vEdge(0));
-    if (clamped.length > 2 && hs < 0.97) { /* partial shade drawn as a darker cap */ const cap = prof.flatMap(([o, v, w]) => v > vEdge(0) ? [-1, 1].map((sg) => T(sg * w, zs(0, v) + o - 0.4, v)) : []); if (cap.length > 3) nose += `<path d="${smoothD(thin(hull(cap), 0.3))}" fill="${P.hood}" opacity="0.88"/>`; }
-    if (hs >= 0.97) { const cap = prof.flatMap(([o, v, w], i) => i < 4 ? [-1, 1].map((sg) => T(sg * w, zs(0, v) + o - 0.2, v)) : []); nose += `<path d="${smoothD(thin(hull(cap), 0.3))}" fill="${P.hood}"/>`; }
-  }
-  if (tip) { nose += `<ellipse cx="${f2(tip.x)}" cy="${f2(tip.y + 0.1)}" rx="${f2(1.9 * Math.max(0.5, Math.abs(C2.c)))}" ry="1.7" fill="${P.blush}" opacity="0.55"/>`; if (S.noseDot) nose += `<circle cx="${f2(tip.x + 0.3)}" cy="${f2(tip.y - 0.1)}" r="0.9" fill="${P.porridge}" stroke="${P.skinS}" stroke-width="0.3"/>`; }
-  for (const sg of [-1, 1]) { const wp = T(sg * 1.9, zs(0, -5.4) + 7.0, -5.4 + tipUp * 0.6); const nvv = T0(0, 1, 0).d; if (Math.abs(C2.c) > 0.25 && nvv > 0.1) nose += `<path d="M${f2(wp.x - sg * 0.5 * (1 + 0.5 * S.nostril))},${f2(wp.y - 0.3)} q${f2(sg * 0.9 * (1 + 0.5 * S.nostril))},0.2 ${f2(sg * 0.6)},1.2" stroke="${P.claw}" stroke-width="0.7" fill="none" stroke-linecap="round"/>`; }
+  const nb = blob(S, [...ballPts, ...bPts], P.skin, P.skinS, { shadeW: 0.3, ol: 0.9, rim: false }); nose += nb.svg;
+  const tip = T(bc[0], bc[1] + R0, bc[2]), ballC = T(bc[0], bc[1] + R0 * 0.55, bc[2]);
+  const sline = [3.4, 1.6, 0, -1.6, -3.1].map((v, i) => T(tw * (3.4 - v) / 6.5 + (i % 2 ? 0.15 : -0.15) * 0.7, zs(0, v) + [0.5, 1.2, 2.7, 4.8, 6.5][i], v));
+  if (Math.abs(C2.c) > 0.15) for (const sg of [-1, 1]) { if (Math.abs(C2.c) < 0.5 && sg !== (C2.s > 0 ? 1 : -1) * 0 + sg * 0 + sg && false) continue; }
+  if (Math.abs(C2.c) > 0.5) for (const sg of [-1, 1]) nose += line([3.4, 1.6, 0, -1.6].map((v, i) => T(sg * (1.1 + 0.05 * i) + tw * (3.4 - v) / 6.5, zs(0, v) + [0.5, 1.2, 2.8, 4.9][i], v)), P.skinS, 0.7, { op: 0.9 });
+  else nose += line(sline, P.skinS, 0.7, { op: 0.9 });
+  nose += `<ellipse cx="${f2(ballC.x)}" cy="${f2(ballC.y)}" rx="${f2(1.4 * Math.max(0.55, Math.abs(C2.c)))}" ry="1.2" fill="${P.blush}" opacity="0.55"/>`;
+  if (S.noseDot) nose += `<circle cx="${f2(tip.x + 0.3)}" cy="${f2(tip.y - 0.1)}" r="0.9" fill="${P.porridge}" stroke="${P.skinS}" stroke-width="0.3"/>`;
+  { const sg = Math.abs(C2.c) > 0.3 ? 1 : (C2.s > 0 ? 1 : 1), wp = T(sg * 2.2, bc[1] + 0.6, tipV + 0.9), nvv = T0(0, 1, 0).d; if (nvv > 0.1 || Math.abs(C2.s) > 0.5) nose += `<path d="M${f2(wp.x - 0.7)},${f2(wp.y - 0.3)} q${f2(0.9 + 0.4 * S.nostril)},-0.2 ${f2(0.9)},1.1" stroke="${P.claw}" stroke-width="0.7" fill="none" stroke-linecap="round"/>`; }
   if (S.sniff > 0.3) for (const dv of [0, 0.9]) nose += `<path d="M${pt(T(-1.2, zs(0, 3 - dv) + 2.4, 3 - dv))} L${pt(T(1.2, zs(0, 3 - dv) + 2.4, 3 - dv))}" stroke="${P.skinS}" stroke-width="0.45" stroke-linecap="round"/>`;
-  // ---- chin knot of the headcloth ON the collar (the visible join) and its two tails
-  const kn = T(0, 6.2, -16), ks = Math.max(0.55, Math.abs(C2.c) * 0.55 + 0.45), tailS = S.tailSway * Math.sin(t * 7) * RAD;
+  // ---- chin knot of the headcloth: a soft bow 5 x 3.5 in the cloth's SHADE colour, one crease, no arc, tails 7 x 2 flat on the shawl's V; 2 below the chin ball, which stays skin
+  const kn = T(0, 6.0, -19.4), ks = Math.max(0.55, Math.abs(C2.c) * 0.55 + 0.45), tailS = S.tailSway * Math.sin(t * 7) * RAD;
   let tails = "";
-  for (const sd of [-1, 1]) { const a0 = { x: kn.x + sd * 1.2, y: kn.y + 1 }, ang = (sd * 11 * RAD) + tailS, e = { x: a0.x + Math.sin(ang) * 10, y: a0.y + Math.cos(ang) * 10 }, nx = Math.cos(ang) * 1.6, ny = -Math.sin(ang) * 1.6;
-    tails += `<path d="M${f2(a0.x - nx)},${f2(a0.y - ny)} L${f2(e.x - nx * 0.5)},${f2(e.y - ny * 0.5)} Q${f2(e.x + Math.sin(ang) * 1.2)},${f2(e.y + 1.6)} ${f2(e.x + nx * 0.5)},${f2(e.y + ny * 0.5)} L${f2(a0.x + nx)},${f2(a0.y + ny)} Z" fill="${P.cloth}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
-    tails += `<path d="M${f2(a0.x)},${f2(a0.y)} L${f2(e.x)},${f2(e.y)}" stroke="${P.clothS}" stroke-width="0.5" opacity="0.8"/>`; }
-  const knot = tails + ell(kn, 4.8 * ks, 3.1, P.cloth, { ol: 0.9 }) + `<path d="M${f2(kn.x - 2.4 * ks)},${f2(kn.y + 0.4)} Q${f2(kn.x)},${f2(kn.y - 1.2)} ${f2(kn.x + 2.4 * ks)},${f2(kn.y + 0.4)}" stroke="${P.clothS}" stroke-width="0.6" fill="none"/>`;
+  for (const sd of [-1, 1]) { const a0 = { x: kn.x + sd * 0.8, y: kn.y + 1 }, ang = (sd * 9 * RAD) + tailS, e = { x: a0.x + Math.sin(ang) * 7, y: a0.y + Math.cos(ang) * 7 }, nx = Math.cos(ang) * 1, ny = -Math.sin(ang) * 1;
+    tails += `<path d="M${f2(a0.x - nx)},${f2(a0.y - ny)} L${f2(e.x - nx)},${f2(e.y - ny)} Q${f2(e.x + Math.sin(ang) * 0.9)},${f2(e.y + 1.1)} ${f2(e.x + nx)},${f2(e.y + ny)} L${f2(a0.x + nx)},${f2(a0.y + ny)} Z" fill="${P.clothS}" stroke="${INK}" stroke-width="0.7" stroke-linejoin="round"/>`; }
+  const bw = 2.5 * ks, bow = `<path d="M${f2(kn.x)},${f2(kn.y)} C${f2(kn.x - bw * 0.5)},${f2(kn.y - 1.9)} ${f2(kn.x - bw)},${f2(kn.y - 1.8)} ${f2(kn.x - bw)},${f2(kn.y)} C${f2(kn.x - bw)},${f2(kn.y + 1.8)} ${f2(kn.x - bw * 0.5)},${f2(kn.y + 1.9)} ${f2(kn.x)},${f2(kn.y)} C${f2(kn.x + bw * 0.5)},${f2(kn.y - 1.9)} ${f2(kn.x + bw)},${f2(kn.y - 1.8)} ${f2(kn.x + bw)},${f2(kn.y)} C${f2(kn.x + bw)},${f2(kn.y + 1.8)} ${f2(kn.x + bw * 0.5)},${f2(kn.y + 1.9)} ${f2(kn.x)},${f2(kn.y)} Z" fill="${P.clothS}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
+  const knot = tails + bow + `<path d="M${f2(kn.x - 0.2)},${f2(kn.y - 1)} q0.5,1 0,2" stroke="${INK}" stroke-width="0.5" fill="none" stroke-linecap="round"/>`;
   // ---- assemble
   const faceFront = C2.c > -0.1;
   const rimHood = "";
   const svg = strands("far") + neck + collar + hood.svg + (faceFront ? face + eyes + nose : "") + knot + strands("near");
   // measurements (cm above the floor / screen)
   const sk = []; for (let la = -90; la <= 90; la += 30) for (let mu = 0; mu < 360; mu += 30) sk.push(T(SK_RX * Math.cos(la * RAD) * Math.sin(mu * RAD), SK_RZ * Math.cos(la * RAD) * Math.cos(mu * RAD), (la >= 0 ? SK_UP : SK_DN) * Math.sin(la * RAD)));
-  K.m = { skullTop: -Math.min(...sk.map((p) => p.y)), peakTop: -peak.y, noseTip: tip, headC: hc, neckBase: cp, hoodHull: hood.hull };
+  K.m = { mouthP: surf(0, -8.6, 0.25), chinP: surf(0, -13.1, 0.9), faceArea: K.m?.faceArea, hoodArea: areaP(hood.hull), skullTop: -Math.min(...sk.map((p) => p.y)), peakTop: -peak.y, noseTip: tip, headC: hc, neckBase: cp, hoodHull: hood.hull };
   return svg;
 }
 function mouthSvg(S, P, surf, nvis, T0) {
@@ -702,16 +750,28 @@ function strawSvg(S, K, t) {
 }
 function spillSvg(S, K, t) {
   if (S.spill <= 0.01) return "";
-  const C = S.C, P = S.P, n = Math.round(36 * S.spill); let s = "";
+  const C = S.C; let s = "";
+  if (S.sackTip >= 0.3) {   // the sack's neck swung forward, mouth down in front of the chest: a stream 10 wide (36 stalks) falling to a pile 10 high and 35 wide
+    const m = pr(C, K.sackR[9].c), n = Math.round(36 * S.spill);
+    for (let i = 0; i < n; i++) {
+      if (i % 3 === 2) { const u = hash(i + 90), x = m.x + (hash(i + 91) - 0.5) * 35 * (1 - (1 - u) ** 2 * 0.3), top = -10 * (1 - ((x - m.x) / 17.5) ** 2) ** 0.8, y = top * hash(i + 92); s += strawBit(S, { x, y: y - 0.5 }, hash(i + 93) * 140 - 70, 6 + hash(i + 94) * 3, i + 100); }
+      else { const x = m.x + (hash(i + 95) - 0.5) * 10, y = lerp(m.y + 2, -9, hash(i + 96)); s += strawBit(S, { x, y }, 80 + hash(i + 97) * 20, 6 + hash(i + 98) * 3, i + 200); }
+    }
+    return s;
+  }
+  const P = S.P, n = Math.round(36 * S.spill);
   for (let i = 0; i < n; i++) {
     const u = (hash(i + 90) - 0.5) * 2, lat = 20 + u * 19, f = K.hipF + 28 + (hash(i + 91) - 0.5) * 14, hmax = 10 * (1 - u * u) ** 0.8, h = hash(i + 92) * hmax, p = pr(C, [lat, f, h + 0.5]);
     s += strawBit(S, p, hash(i + 93) * 150 - 75, 6 + hash(i + 94) * 3, i + 100);
   }
   return s;
 }
+// the bowl (FABLE-CHECK 14: 24 across, 11 high, rim band 2.2 #2f5bd0; the sets lib owns the final one, this is the people-sheet copy). screen cm. kind "side" | "base" (its base to the camera)
 function bowlSvg(S, K) {
-  const b = S.bowl, P = S.P, p = pr(S.C, [b.lat, b.f, b.h]);
-  return `<g transform="translate(${f2(p.x)},${f2(p.y)}) rotate(${f2((b.tilt || 0))})"><path d="M-7.2,-3 Q-7,4 0,4.4 Q7,4 7.2,-3 Z" fill="${P.bowl}" stroke="${INK}" stroke-width="0.9"/><path d="M2,-2 Q6,-1 5.6,1.6 Q3,3.6 0,4.2 Q5,2 2,-2 Z" fill="${P.bowlS}"/><ellipse cx="0" cy="-3" rx="7.2" ry="1.9" fill="${P.bowl}" stroke="${INK}" stroke-width="0.9"/><ellipse cx="0" cy="-2.8" rx="5.6" ry="1.2" fill="${P.porridge}"/></g>`;
+  const b = S.bowl, P = S.P, m = K.m;
+  let p = b.rel === "mouth" ? { x: m.mouthP.x + b.dx, y: m.mouthP.y + b.dy } : pr(S.C, [b.lat, b.f, b.h]);
+  if (b.kind === "base") return `<g transform="translate(${f2(p.x)},${f2(p.y)})"><circle r="12" fill="${P.bowl}" stroke="${INK}" stroke-width="0.9"/><circle r="12" fill="none" stroke="#2f5bd0" stroke-width="2.2" transform="scale(0.92)"/><circle r="5.2" fill="${P.bowlS}" stroke="${INK}" stroke-width="0.6"/></g>`;
+  return `<g transform="translate(${f2(p.x)},${f2(p.y)}) rotate(${f2(b.tilt || 0)})"><path d="M-12,-5.5 Q-11.5,5.5 0,5.5 Q11.5,5.5 12,-5.5 Z" fill="${P.bowl}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/><path d="M4,-4 Q10,-2 9.4,2.2 Q5,5 0,5.2 Q8,3 4,-4 Z" fill="${P.bowlS}"/><path d="M-12,-5.5 L12,-5.5 L11.7,-3.3 L-11.7,-3.3 Z" fill="#2f5bd0" stroke="${INK}" stroke-width="0.6"/><ellipse cx="0" cy="-5.5" rx="12" ry="2.6" fill="${P.bowl}" stroke="${INK}" stroke-width="0.9"/><ellipse cx="0" cy="-5.4" rx="9.6" ry="1.8" fill="${P.porridge}"/></g>`;
 }
 
 // ---------------------------------------------------------------- assemble
@@ -722,11 +782,13 @@ export function perchta(st = {}, t = 0) {
   const C = S.C, P = S.P, K = skeleton(S, t), gs = K.gs;
   if (gs) { S.fringeWag = S.fringeWag || gs.wag; S.chainSwing = S.chainSwing + gs.chainSw; S.bounceNow = gs.bounce; }
   // feet
-  K.feet = gs ? { shoe: { f: 7 + gs.shoe.f, h: gs.shoe.h, pitch: gs.shoe.pitch }, goose: { f: 6 + gs.goose.f, h: gs.goose.h, pitch: gs.goose.pitch } } : { shoe: { f: 7, h: 0, pitch: 0 }, goose: { f: 6, h: 2, pitch: 0 } };
-  const gA = [-11, K.feet.goose.f + 2, K.feet.goose.h + 3.5], hipG = [-8, K.hipF, K.hipH], ik = ik2(hipG, gA, 50, 52, [0, 1, 0]);
+  K.feet = gs ? { shoe: { f: 6 + gs.shoe.f, h: gs.shoe.h, pitch: gs.shoe.pitch }, goose: { f: 6 + gs.goose.f, h: gs.goose.h, pitch: gs.goose.pitch } } : { shoe: { f: 6, h: 0, pitch: 0 }, goose: { f: 6, h: 0, pitch: 0 } };
+  const gA = footFrame(S, -1, K.feet.goose.f, K.feet.goose.h, 0, -20)(0, 4.5, 4.5), hipG = [-8, K.hipF, K.hipH], ik = ik2(hipG, gA, 50, 52, [0, 1, 0]);
   K.legG = { up: (len) => A3(gA, M3(U3(S3(ik.mid, gA)), len)), knee: ik.mid };
-  const lift = gs ? gs.goose.knee : 0; K.goose = { kneeP: lift > 0.05 ? { f: ik.mid[1], h: ik.mid[2] } : null };
+  const lift = gs ? gs.goose.knee : 0; K.goose = { kneeP: lift > 0.05 ? { f: ik.mid[1], h: 67 } : null };
   const SK = skirtGeom(S, K, t);
+  if (S.bowl && S.bowl.hf) { const b0 = S.bowl, mr = K.mouthRig, { fw, up } = K.hf, cf = mr[1] + fw[0] * b0.df + up[0] * b0.dh, ch = mr[2] + fw[1] * b0.df + up[1] * b0.dh; S.bowl = { ...b0, lat: 0, f: cf, h: ch, hf: 0 }; S.handL = { lat: 11, f: cf, h: ch }; S.handR = { lat: -11, f: cf, h: ch }; }
+  K.dref = (SK.hemF + SK.rings[10].rz + 9) * C.c;   // the floor line sits under the hem's front edge; items in front of it drop toward the camera
   K.sackR = sackRings(S, K);
   const parts = [], add = (pri, svg, name) => parts.push({ pri, svg, name });
   const front = C.c > 0.25, back = C.c < -0.25;
@@ -734,11 +796,10 @@ export function perchta(st = {}, t = 0) {
   const sk = sackSvg(S, K, t); const humpTop = -sk.b.b.y0;
   add(back ? 6 : 1, sk.svg, "sack");
   add(0, spillSvg(S, K, t), "spill");
-  add(2, gooseSvg(S, K, t) + gooseShank(S, K), "goose");
+  add(C.s > 0.2 ? (K.goose.kneeP ? 3.3 : 2.2) : 2, gooseSvg(S, K, t) + gooseShank(S, K), "goose");
   add(2.1, shoeSvg(S, K, t), "shoe");
   const skirt = skirtSvg(S, K, SK, t);
   add(3, skirt.svg + beltSvg(S, K, SK) + apronSvg(S, K, SK), "skirt");
-  if (K.goose.kneeP) { const kn = pr(C, [-9, K.goose.kneeP.f, K.goose.kneeP.h]), st3 = K.shankTop, d = `M${pt(kn)} L${pt(st3)}`; add(3.5, `<path d="${d}" stroke="${INK}" stroke-width="10.2" stroke-linecap="round"/><path d="${d}" stroke="${P.dress}" stroke-width="9" stroke-linecap="round"/><path d="M${f2(st3.x - 4.5)},${f2(st3.y)} q1.5,2.2 3,0 q1.5,2.2 3,0 q1.5,2.2 3,0" fill="none" stroke="${INK}" stroke-width="0.7"/>` + ell(kn, 6.4, 6.4, P.dress, { ol: 0.9 }) + `<path d="M${f2(kn.x - 3)},${f2(kn.y + 2)} q3,3 6,0" stroke="${P.dressS}" stroke-width="0.6" fill="none"/>`, "knee"); }
   if (!front) add(3.6, shawlPoint(S, K, SK, t), "shawlpoint");
   const shw = shawlSvg(S, K, t); add(5, shw.svg, "shawl");
   // arms
@@ -748,17 +809,18 @@ export function perchta(st = {}, t = 0) {
     const mode = S.knife, fwd = C.s > 0.15 ? 1 : C.s < -0.15 ? -1 : 0;
     if (!isL) {   // the knife hand
       const holding = mode !== "belt";
-      let th = 180 - 12 * fwd; if (mode === "up") th = lerp(168 - 12 * fwd, 6 * (fwd || 1), S.knifeRaise); else if (mode === "behind") th = 180 + 14 * (fwd || 1); else if (mode === "tap") th = 180;
-      A.hand.ang = holding ? th : undefined; A.holding = holding; A.th = th;
+      let th = 180 - 12 * fwd; if (mode === "up") th = lerp(168 - 12 * fwd, 0, S.knifeRaise); else if (mode === "behind") th = 180 + 14 * (fwd || 1); else if (mode === "tap") th = 120 * (fwd || 1);
+      A.hand.ang = holding ? th : undefined; A.holding = holding; A.th = th; A.behind = mode === "behind";
     }
     return A;
   };
-  const arms = [armSet(1), armSet(-1)].map((A) => ({ A, R: armSvg(S, K, A.side, A, t) }));
+  const arms = [armSet(1), armSet(-1)].filter((_, i) => !(S.silhouette && i === 0)).map((A) => ({ A, R: armSvg(S, K, A.side, A, t) }));
   const needleAt = pr(C, [K.at(44).lat + 8, K.at(44).f + 10.8 * K.at(44).dh, K.at(44).h - 10.8 * K.at(44).df]);
   for (const { A, R } of arms) {
     const isL = A.side > 0, near = (isL ? -1 : 1) * C.s >= 0;   // the near arm in a side view
     let s = R.svg;
-    if (!isL && A.holding) { let kf = knifeSvg(S, { x: R.wrist.x, y: R.wrist.y, ang: A.th }); s += kf; }
+    if (!isL && A.holding && A.behind) add(2.9, knifeSvg(S, { x: R.wrist.x, y: R.wrist.y, ang: A.th, bl: 10 }), "knifeBehind");
+    else if (!isL && A.holding) { let kf = knifeSvg(S, { x: R.wrist.x, y: R.wrist.y, ang: A.th }); s += kf; }
     if (isL && S.needleOut) s += needleSvg(S, R.wrist.x + Math.sin(R.ang * RAD) * -6, R.wrist.y - Math.cos(R.ang * RAD) * 9 * 0 - 9, 8, true);
     s += R.hand;
     const pri = back ? 5.2 : front ? (A.under ? 4.5 : 6) : (near ? 6.5 : 2.5);
@@ -787,12 +849,13 @@ export function perchta(st = {}, t = 0) {
   }
   if (S.chainOut > 0.02) {
     const E = S.needleOut && arms[0] ? { x: arms[0].R.wrist.x + 1, y: arms[0].R.wrist.y - 8 } : { x: needleAt.x, y: needleAt.y - 4.6 };
+    if (S.handL && S.chainOut > 0.9 && !S.needleOut && S.silhouette == null) { const wl = arms.find((q) => q.A.side > 0)?.R.wrist; if (wl) { const pts = [E, { x: lerp(E.x, wl.x, 0.5) + 1, y: lerp(E.y, wl.y, 0.5) }, { x: wl.x, y: wl.y - 1 }, { x: wl.x + 0.4, y: lerp(wl.y, -8, 0.4) }, { x: wl.x + 0.2, y: lerp(wl.y, -8, 0.75) }, { x: wl.x, y: -8 }]; ndl += chainLinks(S, pts, 3.7); } } else {
     const Ltot = 125 * S.chainOut, Lh = Math.min(Ltot, E.y * -1 + K.sackTop.c[2] * 0 + (-E.y) - 3), th = (S.chainSwing || 0) * Math.sin(t * 2 * Math.PI * 0.6) * RAD, n = 14, pts = [];
     const maxLen = Math.max(8, -E.y - 3);
     const len = Math.min(Ltot, maxLen);
     for (let i = 0; i <= n; i++) { const d = len * i / n, sw = Math.sin(th) * d * (0.6 + 0.4 * i / n); pts.push({ x: E.x + sw + Math.sin(th) * 0, y: E.y + Math.cos(th * 0.5) * d }); }
     ndl += chainLinks(S, pts, 3.7);
-  }
+  } }
   add(S.needleOut ? 6.8 : 5.5, ndl, "chain");
   // head last (in a back view it sits behind the shawl, the hump and the sack)
   const head = headSvg(S, K, t);
@@ -809,36 +872,41 @@ export function perchta(st = {}, t = 0) {
   const T = `translate(${f2(S.x)},${f2(S.y)}) scale(${f2(S.k * S.flip * (sil ? sil.stretch[0] : 1))},${f2(S.k * (sil ? sil.stretch[1] : 1))})`;
   if (sil) { const id = rid("sil"); defs = `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feFlood flood-color="${sil.color}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`; wrapOpen = `<g filter="url(#${id})">`; wrapClose = "</g>"; }
   const shoeToe = K.feet.shoe.f + 27;
-  const m = { humpTop, skullTop: K.m.skullTop, peakTop: K.m.peakTop, collar: { h: K.collar.h, f: K.collar.f }, nose: K.m.noseTip && { x: K.m.noseTip.x, h: -K.m.noseTip.y }, noseAheadOfShoe: K.m.noseTip && S.yaw === 90 ? K.m.noseTip.x - shoeToe : null, head: { x: K.m.headC.x, y: K.m.headC.y }, join: { gap: join, neckInShawl: inPoly(nb, shHull), ok: joinOk }, hipH: K.hipH };
+  const m = { humpTop, skullTop: K.m.skullTop, peakTop: K.m.peakTop, collar: { h: K.collar.h, f: K.collar.f }, nose: K.m.noseTip && { x: K.m.noseTip.x, h: -K.m.noseTip.y }, noseAheadOfShoe: K.m.noseTip && S.yaw === 90 ? K.m.noseTip.x - shoeToe : null, head: { x: K.m.headC.x, y: K.m.headC.y }, faceArea: K.m.faceArea, hoodArea: K.m.hoodArea, hoodW: bbox(K.m.hoodHull).w, hoodH: bbox(K.m.hoodHull).h, shawlW: shw.b.b.w, goose: K.gooseFoot ? bbox(K.gooseFoot) : null, armL: [35, 34, 21], join: { gap: join, neckInShawl: inPoly(nb, shHull), ok: joinOk }, hipH: K.hipH };
   return { svg: `${defs}<g transform="${T}"><g class="perchta" stroke-linejoin="round">${wrapOpen}${body}${wrapClose}</g></g>`, m, K };
 }
 export function measure(st = {}, t = 0) { return perchta(st, t).m; }
 
-// ---------------------------------------------------------------- stamps (px): the shoe print, the goose print, the shadow pair stretched along the light
-const gooseD = (G, k = 1) => `M${G.web.map(([a, b]) => `${f2(a * k)},${f2(-b * k)}`).join(" L")}Z`;
-const shoeD = () => `M-4.5,11 Q-4.5,27 0,27 Q4.5,27 4.5,11 Q4.5,8 3,8 L-3,8 Q-4.5,8 -4.5,11 Z M-3.5,0 L3.5,0 L3.5,6 L-3.5,6 Z`;
-function toesUp(ang, k, x, y) { return `translate(${f2(x)},${f2(y)}) rotate(${f2(ang || 0)}) scale(${f2(k)})`; }
+// ---------------------------------------------------------------- stamps (px): the shoe + goose SHADOW, the shoe + goose SNOW PRINT (FABLE-CHECK item 6). EXPORTED FOR THE SETS LIB.
+// Frame of every stamp: x, y = the HEEL BACK of the foot in px, k px per cm, toes up (-y) at ang 0; ang = deg clockwise.
+const SHADOW = "#1b1a3a", SNOW = { night: "#8fa6d8", dawn: "#b9c9e8" }, CRESC = "#5f74b8";
+export function footShadowPair(st = {}) {   // SHADOW: fill #1b1a3a, crisp edge, no stems, no drips, no claw dots. Goose screen-left (her right foot), lines `sep` cm apart (36).
+  const { x = 0, y = 0, k = 6, stretch = 1, shear = 0, web = 1, fill = SHADOW, opacity = 1, toes = "down", flip = 1, sep = 36, shank = 0 } = st, G = gooseGeom(web), So = shoeGeom();
+  const dir = toes === "down" ? 1 : -1, tf = (cx) => `translate(${f2(x + cx * k)},${f2(y)}) matrix(${k},0,${f2(shear * dir)},${f2(k * stretch * dir)},0,0)`, ps = (P) => `<path d="${polyD(P, 1, 1)}" fill="${fill}"/>`;
+  const bar = shank > 0 ? `<path d="M${-STAMP.shank / 2},${-shank} L${STAMP.shank / 2},${-shank} L${STAMP.shank / 2},4 L${-STAMP.shank / 2},4Z" fill="${fill}"/>` : "";
+  return `<g opacity="${opacity}"><g transform="${tf(-sep / 2 * flip)}">${G.polys.map(ps).join("")}${bar}</g><g transform="${tf(sep / 2 * flip)}">${ps(So.poly)}${bar}</g></g>`;
+}
+export function gooseShadow(st = {}) { const { x = 0, y = 0, k = 6, stretch = 1, shear = 0, web = 1, fill = SHADOW, toes = "down", shank = 0 } = st, G = gooseGeom(web), dir = toes === "down" ? 1 : -1;
+  return `<g transform="translate(${f2(x)},${f2(y)}) matrix(${k},0,${f2(shear * dir)},${f2(k * stretch * dir)},0,0)">${G.polys.map((P) => `<path d="${polyD(P, 1, 1)}" fill="${fill}"/>`).join("")}${shank > 0 ? `<path d="M${-STAMP.shank / 2},${-shank} L${STAMP.shank / 2},${-shank} L${STAMP.shank / 2},4 L${-STAMP.shank / 2},4Z" fill="${fill}"/>` : ""}</g>`; }
+export function shoeShadow(st = {}) { const { x = 0, y = 0, k = 6, stretch = 1, shear = 0, fill = SHADOW, toes = "down", shank = 0 } = st, So = shoeGeom(), dir = toes === "down" ? 1 : -1;
+  return `<g transform="translate(${f2(x)},${f2(y)}) matrix(${k},0,${f2(shear * dir)},${f2(k * stretch * dir)},0,0)"><path d="${polyD(So.poly, 1, 1)}" fill="${fill}"/>${shank > 0 ? `<path d="M${-STAMP.shank / 2},${-shank} L${STAMP.shank / 2},${-shank} L${STAMP.shank / 2},4 L${-STAMP.shank / 2},4Z" fill="${fill}"/>` : ""}</g>`; }
+// SNOW PRINT: no INK outline. Pressed in: inside = snow shade (#8fa6d8 night, #b9c9e8 dawn), toe grooves 20 % darker than the web, a crescent 1.5 wide of #5f74b8 along the edge
+// nearest the light, a white lit rim 1.2 on the far edge; claw dots 1.5 (goose only) 1.5 ahead of each tip. light = screen deg TOWARD the light (SVG angle: 0 right, 90 down; default 225 = upper left).
+function snowPrint(st, polys, extra, groove, line) {
+  const { x = 0, y = 0, k = 6, ang = 0, tone = "night", shade, light = 225, rim = "#ffffff", crescent = CRESC } = st, sh = shade || SNOW[tone] || SNOW.night;
+  const la = (light - ang) * RAD, lx = Math.cos(la), ly = Math.sin(la);   // light direction in the stamp's own frame (screen-up y)
+  const shapes = (fill, ps = polys) => ps.map((P) => `<path d="${polyD(P)}" fill="${fill}"/>`).join(""), cp = (id, dx, dy) => `<clipPath id="${id}">${polys.map((P) => `<path d="${polyD(P)}" transform="translate(${f2(dx)},${f2(dy)})"/>`).join("")}</clipPath>`;
+  const i0 = rid("sp"), i1 = rid("sp"), i2 = rid("sp"), d1 = [1.2 * lx, 1.2 * ly], d2 = [-0.3 * lx, -0.3 * ly];
+  return `<g transform="translate(${f2(x)},${f2(y)}) rotate(${f2(ang)}) scale(${k})">${cp(i0, 0, 0)}${cp(i1, d1[0], d1[1])}${cp(i2, d2[0], d2[1])}<g clip-path="url(#${i0})">${shapes(rim)}<g clip-path="url(#${i1})">${shapes(crescent)}<g clip-path="url(#${i2})">${shapes(sh)}${groove ? groove(mix(sh, "#000000", 0.2)) : ""}${line ? line(mix(sh, "#000000", 0.2)) : ""}</g></g></g>${extra || ""}</g>`;
+}
 export function goosePrint(st = {}) {
-  const { x = 0, y = 0, k = 6, ang = 0, web = 1, fill = "#8fa4cc", rim = "#e8f1ff", edge = "#6e84b4" } = st, G = gooseGeom(web);
-  const claws = G.tips.map((t) => { const l = Math.hypot(t[0], t[1] - 3) || 1; return [t[0] + (t[0]) / l * 3, t[1] + (t[1] - 3) / l * 3]; });
-  return `<g transform="${toesUp(ang, k, x, y)} translate(0,17) translate(0,-17)"><g transform="translate(0,0)"><path d="${gooseD(G)}" fill="${fill}" stroke="${edge}" stroke-width="0.6" stroke-linejoin="round"/><g transform="scale(1,-1)"><path d="${toeD(G)}" stroke="${fill}" stroke-width="3.5" stroke-linecap="round" fill="none"/></g><path d="${gooseD(G)}" fill="none" stroke="${rim}" stroke-width="0.5" transform="translate(0.5,0.5)" opacity="0.8"/>${claws.map(([a, b]) => `<circle cx="${f2(a)}" cy="${f2(-b)}" r="0.8" fill="${edge}"/>`).join("")}</g></g>`;
+  const G = gooseGeom(st.web ?? 1), dots = G.toes.map((t) => `<circle cx="${f2(t.tip[0] + t.u[0] * 3.75)}" cy="${f2(-(t.tip[1] + t.u[1] * 3.75))}" r="0.75" fill="${CRESC}"/>`).join("");
+  return snowPrint(st, G.polys, dots, (dk) => G.toes.map((t) => `<path d="${polyD(t.poly)}" fill="${dk}"/>`).join(""));
 }
 export function shoePrint(st = {}) {
-  const { x = 0, y = 0, k = 6, ang = 0, fill = "#8fa4cc", rim = "#e8f1ff", edge = "#6e84b4" } = st;
-  const d = `M-4.5,${-8 - 0} L-4.5,${-26} Q-4.5,${-28.5} 0,${-28.5} Q4.5,${-28.5} 4.5,${-26} L4.5,-9 Q4.5,-8 3.6,-8 L-3.6,-8 Q-4.5,-8 -4.5,-9 Z M-3.5,0 L3.5,0 L3.5,-6 L-3.5,-6 Z`;
-  return `<g transform="${toesUp(ang, k, x, y)}"><path d="${d}" fill="${fill}" stroke="${edge}" stroke-width="0.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${rim}" stroke-width="0.5" transform="translate(0.5,0.5)" opacity="0.8"/></g>`;
+  const So = shoeGeom(), bb = 5.5, w = So.hw(bb) + 0.2;
+  return snowPrint(st, [So.poly], "", null, (dk) => `<path d="M${-w},${-bb} L${w},${-bb}" stroke="${dk}" stroke-width="0.8"/>`);
 }
-export function footShadowPair(st = {}) {
-  const { x = 0, y = 0, k = 6, stretch = 3, shear = 0, web = 1, fill = "#0b0716", opacity = 0.92, toes = "down", flip = 1 } = st, G = gooseGeom(web);
-  const dir = toes === "down" ? 1 : -1, gx = -11 * flip, sx = 11 * flip;
-  const shoe = `M-4.5,${-27} Q-4.5,${-28.5} 0,${-28.5} Q4.5,${-28.5} 4.5,-26 L4.5,-9 Q4.5,-8 3.6,-8 L-3.6,-8 Q-4.5,-8 -4.5,-9 Z M-3.5,0 L3.5,0 L3.5,-6 L-3.5,-6 Z`;
-  // top view, toes toward +y (down) or -y; stretched along the light by `stretch`, sheared by `shear` px per cm of length
-  const tf = (cx) => `translate(${f2(x + cx * k)},${f2(y)}) matrix(${k},0,${f2(shear * dir)},${f2(k * stretch * dir)},0,0)`;
-  const gooseP = `M${G.web.map(([a, b]) => `${f2(a)},${f2(b)}`).join(" L")}Z`, shoeP = `M-4.5,27 Q-4.5,28.5 0,28.5 Q4.5,28.5 4.5,26 L4.5,9 Q4.5,8 3.6,8 L-3.6,8 Q-4.5,8 -4.5,9 Z M-3.5,0 L3.5,0 L3.5,6 L-3.5,6 Z`;
-  const claws = G.tips.map((t) => { const l = Math.hypot(t[0], t[1] - 3) || 1; return [t[0] + t[0] / l * 3, t[1] + (t[1] - 3) / l * 3]; });
-  return `<g opacity="${opacity}"><g transform="${tf(gx)}"><path d="${gooseP}" fill="${fill}"/><path d="${toeD(G)}" stroke="${fill}" stroke-width="3.5" stroke-linecap="round" fill="none"/>${claws.map(([a, b]) => `<circle cx="${f2(a)}" cy="${f2(b)}" r="0.9" fill="${fill}"/>`).join("")}</g><g transform="${tf(sx)}"><path d="${shoeP}" fill="${fill}"/></g></g>`;
-}
-
 // ---------------------------------------------------------------- props alone (sheets): px placement, k px per cm, st.light as for the rig
 const propS = (st) => ensure(Object.assign({}, DEF, { glint: 0.3, sparkle: 0 }, st));
 export function propKnife(st = {}) { const S = propS(st); return `<g transform="translate(${f2(S.x)},${f2(S.y)}) scale(${S.k})">${knifeSvg(S, { x: 0, y: 0, ang: S.ang ?? 90 })}</g>`; }   // lying: ang 90 = blade to the right

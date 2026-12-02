@@ -36,7 +36,7 @@
  },
  "say": {
   "L01": "If you wake up to step... slap... step... slap... don't move. Frau Pairkhta is already in your house.",
-  "L10": "Now it was the last night. And Pairkhta was already at the door.",
+  "L10": "That night, Pairkhta was already at the door.",
   "L17": "Pair-khta looked at the bowl. Then at Sepp. Then she ate."
  },
  "lines": [
@@ -73,8 +73,8 @@
   [
    "L07",
    "N",
-   "Every night of the Twelve Nights, the bowl came back licked clean.",
-   "slow, uneasy"
+   "Every night, the bowl came back licked clean. But tonight was her last night. The night she checks every belly.",
+   "slow, uneasy, then low and close on the last sentence"
   ],
   [
    "L08",
@@ -91,7 +91,7 @@
   [
    "L10",
    "N",
-   "Now it was the last night. And Perchta was already at the door.",
+   "That night, Perchta was already at the door.",
    "low, the dread back"
   ],
   [

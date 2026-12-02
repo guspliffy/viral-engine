@@ -24,23 +24,23 @@ function turnaround(t) {
   [["moon", 1220], ["warm", 2380]].forEach(([light, fy]) => views.forEach(([v, name], i) => {
     const cx = i * cw + cw / 2;
     b += PH.perchta({ x: cx, y: fy - 150, k: 4.4, view: v, bend: 0.3, hoodShade: 0.25, face: "P-search", light, strawRate: 0.5 }, 4.2).svg;
-    b += floorLine(i * cw + 60, i * cw + cw - 60, fy - 150) + label(cx, fy - 100, `${name} · ${light === "moon" ? "moonlit" : "base (warm)"} · bend 0.3`, 30);
+    b += floorLine(i * cw + 60, i * cw + cw - 60, fy - 150) + label(cx, fy - 58, `${name} · ${light === "moon" ? "moonlit" : "base (warm)"} · bend 0.3`, 30);
   }));
   return b;
 }
-const POSE_LABEL = { "foot-shadows": "1, 2 foot shadows", "door-gap": "4 door gap (backlit)", "long-shadow": "5 long shadow", "comes-in": "12 comes in (slap)", "sniff-leni": "13 sniff at Leni", "quilt-back": "14 quilt back", sausage: "15 \"Sausage.\"", "verdict-knife": "16 knife", "verdict-straw": "16 straw", "verdict-chain": "16 chain", "the-hold": "17 the hold", "bowl-arrives": "18 bowl arrives", weigh: "19a weighing", eat: "19b eating", tap: "19c the tap", leave: "19d she leaves" };
+const POSE_LABEL = { "foot-shadows": "1, 2 foot shadows", "door-gap": "4 door gap (backlit)", "long-shadow": "5 long shadow", "comes-in": "12 comes in (slap)", "sniff-leni": "13 sniff at Leni", "quilt-back": "14 quilt back", sausage: "15 \"Sausage.\"", "verdict-knife": "16 knife", "verdict-straw": "16 straw", "verdict-chain": "16 chain", "the-hold": "17 the hold", "bowl-arrives": "18 bowl arrives", weigh: "19a weighing", eat: "19b nose in porridge", "eat-slurp": "19b the slurp", "eat-lick": "19b the lick", tap: "19c the tap", leave: "19d she leaves" };
 function poses(t) {
   let b = "";
-  const names = Object.keys(PH.POSES), cw = 400;
+  const names = Object.keys(PH.POSES), cw = 3200 / 9;
   names.forEach((nm, i) => {
-    const col = i % 8, row = Math.floor(i / 8), cx = col * cw + cw / 2, fy = 640 + row * 700;
+    const col = i % 9, row = Math.floor(i / 9), cx = col * cw + cw / 2, fy = 640 + row * 700;
     if (nm === "foot-shadows") {
-      b += `<rect x="${col * cw + 20}" y="${fy - 540}" width="${cw - 40}" height="450" fill="#2a2230"/><rect x="${col * cw + 20}" y="${fy - 400}" width="${cw - 40}" height="160" fill="#b9cdf0"/>` + PH.footShadowPair({ x: cx, y: fy - 400, k: 5, stretch: 1.2, web: 1, fill: "#0b0716", opacity: 0.95 });
+      b += `<rect x="${col * cw + 20}" y="${fy - 540}" width="${cw - 40}" height="450" fill="#2a2230"/><rect x="${col * cw + 20}" y="${fy - 400}" width="${cw - 40}" height="40" fill="#cfe6ff"/><rect x="${col * cw + 20}" y="${fy - 360}" width="${cw - 40}" height="270" fill="#9fb0e4"/>` + PH.footShadowPair({ x: cx, y: fy - 400, k: 2.4, stretch: 1.3, web: 1, shank: 12 });
     } else {
       b += PH.perchta({ x: cx, y: fy - 90, k: 2.5, pose: nm, strawRate: 0.5, hoodShade: nm === "door-gap" ? 1 : undefined }, 2.2).svg;
       b += floorLine(col * cw + 30, col * cw + cw - 30, fy - 90);
     }
-    b += label(cx, fy - 40, POSE_LABEL[nm] || nm, 30);
+    b += label(cx, fy - 40, POSE_LABEL[nm] || nm, 26);
   });
   // the bend sweep 0 -> 1 under the ceiling beam at 185 cm
   const k = 3.1, fy = 2290, bends = [0, 0.15, 0.3, 0.45, 0.6, 0.8, 1.0], cw2 = 3200 / 7, rows = [];
@@ -63,16 +63,16 @@ function details(t) {
   const hv = [["hoodShade 1 (opening)", { view: "3q", hoodShade: 1, face: "P-search", showEyes: 0 }], ["hoodShade 0.35 (eyes in shade)", { view: "3q", hoodShade: 0.35, face: "P-search" }], ["hoodShade 0 (band under the peak)", { view: "3q", hoodShade: 0, face: "P-search" }], ["front, hoodShade 0.2", { view: "front", hoodShade: 0.2, face: "P-search", smile: 0.7, mouth: "smile" }], ["side", { view: "side", hoodShade: 0.2, face: "P-sniff" }], ["back (cloth point over the sack)", { view: "back", hoodShade: 0.2 }], ["nose dot (after eating)", { view: "3q", hoodShade: 0.1, face: "P-bliss", noseDot: 1, smile: 0.35 }], ["tongue out (6)", { view: "3q", hoodShade: 0.1, face: "P-sausage", tongue: 1, tongueAng: 20, mouth: "o" }]];
   hv.forEach(([name, st], i) => { const cx = i * 400 + 200; b += faceCell({ bend: 0.3, light: "moon", ...st }, cx, 960, 392, 520, 10, 3.1) + label(cx, 1270, name, 25); });
   // row C: goose foot + shoe big
-  const ft = [["goose foot, front", { view: "front" }, -11, 0], ["goose foot, 3/4", { view: "3q" }, -11, 0], ["goose foot, side", { view: "side" }, -11, 0], ["slap: webSpread 1.15", { view: "3q", gait: 0.82 }, -11, 0], ["in the air: webSpread 0, leg lifted", { view: "side", gait: 0.65, bend: 0.45 }, -11, 0], ["shoe, front", { view: "front" }, 11, 0], ["shoe, 3/4 with stocking", { view: "3q" }, 11, 0], ["shoe, side (heel 3, buckle)", { view: "side" }, 11, 0]];
+  const ft = [["goose foot, front", { view: "front" }, -18, 0], ["goose foot, 3/4", { view: "3q" }, -18, 0], ["goose foot, side", { view: "side" }, -18, 0], ["slap: webSpread 1.15", { view: "3q", gait: 0.82 }, -18, 0], ["in the air: folded foot toes-down, shoe on the line", { view: "side", gait: 0.65, bend: 0.45 }, -18, 0], ["shoe, front", { view: "front" }, 18, 0], ["shoe, 3/4 with stocking", { view: "3q" }, 18, 0], ["shoe, side (heel 3, buckle)", { view: "side" }, 18, 0]];
   ft.forEach(([name, st, lat, _], i) => {
-    const cx = i * 400 + 200, id = `ft${CL++}`, yy = 1730, kk = 11, yaw = st.view === "front" ? 0 : st.view === "3q" ? 35 : 90, sx = lat * Math.cos(yaw * Math.PI / 180) + 14 * Math.sin(yaw * Math.PI / 180);
+    const cx = i * 400 + 200, id = `ft${CL++}`, yy = 1600, kk = 9, yaw = st.view === "front" ? 0 : st.view === "3q" ? 35 : 90, sx = lat * Math.cos(yaw * Math.PI / 180) + 14 * Math.sin(yaw * Math.PI / 180);
     const air = st.gait != null && st.gait < 0.8 && st.gait > 0.5;
-    b += clipRect(id, i * 400 + 4, 1300, 392, 490) + `<rect x="${i * 400 + 4}" y="1300" width="392" height="490" fill="#8d8f97"/><g clip-path="url(#${id})">` + PH.perchta({ x: cx - sx * kk, y: yy - (air ? -60 : 0), k: kk, bend: 0.3, light: "moon", hoodShade: 0.3, ...st }, 3.1).svg + floorLine(i * 400 + 4, i * 400 + 396, yy) + "</g>" + label(cx, 1830, name, 25);
+    b += clipRect(id, i * 400 + 4, 1300, 392, 490) + `<rect x="${i * 400 + 4}" y="1300" width="392" height="490" fill="#8d8f97"/><g clip-path="url(#${id})">` + PH.perchta({ x: cx - sx * kk, y: yy, k: kk, bend: 0.3, light: "moon", hoodShade: 0.3, ...st }, 3.1).svg + floorLine(i * 400 + 4, i * 400 + 396, yy) + "</g>" + label(cx, 1830, name, 25);
   });
   // row D: stamps and props
   const fy = 2060;
-  b += `<rect x="12" y="1880" width="600" height="400" fill="#2a2230"/><rect x="12" y="1950" width="600" height="190" fill="#b9cdf0"/>` + PH.footShadowPair({ x: 312, y: 1950, k: 4.2, stretch: 1.4, web: 1, fill: "#0b0716" }) + label(312, 2320, "foot shadows on the moon band #b9cdf0", 24);
-  b += `<rect x="630" y="1880" width="400" height="400" fill="#e4edf8"/>` + PH.goosePrint({ x: 760, y: 2200, k: 7, fill: "#aebfdc", rim: "#ffffff", edge: "#7d92bd" }) + PH.shoePrint({ x: 940, y: 2200, k: 7, fill: "#aebfdc", rim: "#ffffff", edge: "#7d92bd" }) + label(830, 2320, "goose + shoe print in snow", 24);
+  b += `<rect x="12" y="1880" width="600" height="400" fill="#2a2230"/><rect x="12" y="1950" width="600" height="190" fill="#b9cdf0"/>` + PH.footShadowPair({ x: 312, y: 1950, k: 4.2, stretch: 1.4, web: 1, shank: 14 }) + label(312, 2320, "shadow stamp #1b1a3a on the moon band", 24);
+  b += `<rect x="630" y="1880" width="400" height="400" fill="#e4edf8"/>` + PH.goosePrint({ x: 740, y: 2080, k: 4.2, tone: "night" }) + PH.shoePrint({ x: 920, y: 2080, k: 4.2, tone: "night" }) + `<rect x="630" y="2080" width="400" height="200" fill="#f1f5fb"/>` + PH.goosePrint({ x: 740, y: 2272, k: 4.2, tone: "dawn" }) + PH.shoePrint({ x: 920, y: 2272, k: 4.2, tone: "dawn" }) + label(830, 2320, "snow prints: night above, dawn below", 24);
   b += `<rect x="1050" y="1880" width="320" height="400" fill="#8d8f97"/>` + PH.propKnife({ x: 1090, y: 2080, k: 6.2, glint: 0.45, sparkle: 1, ang: 90 }) + label(1210, 2320, "knife 46, glint + sparkle", 24);
   b += `<rect x="1390" y="1880" width="420" height="400" fill="#8d8f97"/>` + PH.propChain({ x: 1480, y: 1960, k: 11, out: 0 }) + PH.propChain({ x: 1640, y: 1900, k: 2.6, out: 1, swing: 8 }) + label(1600, 2320, "chain: coil / chainOut 1", 24);
   b += `<rect x="1830" y="1880" width="260" height="400" fill="#8d8f97"/>` + PH.propNeedle({ x: 1960, y: 2080, k: 12, ang: 24 }) + label(1960, 2320, "sack needle 12", 24);
@@ -82,18 +82,24 @@ function details(t) {
   return b;
 }
 const GAIT_N = 19;
+let GAIT_DRIFT = null;
 function gaitStrip(t) {
-  let b = "", worst = 0;
+  let b = "", worst = 0; const runs = { shoe: [], gA: [], gB: [] }, A = 50;
   for (let i = 0; i < GAIT_N; i++) {
     const g = i / (1.6 * 12), col = i % 7, row = Math.floor(i / 7), cw = 457, cx = col * cw + cw / 2, fy = 720 + row * 760, tt = i / 12;
     const r = PH.perchta({ x: cx, y: fy - 80, k: 2.45, view: "side", bend: 0.45, hoodShade: 0.35, face: "P-search", gait: g, stride: 50, webSpread: 1, light: "moon", strawRate: 0, autoBlink: 0 }, tt);
     worst = Math.max(worst, r.m.join.gap);
+    if (g >= 0.3) runs.shoe.push(A * g + r.K.feet.shoe.f);
+    if (g < 0.5) runs.gA.push(A * (g + 1) + r.K.feet.goose.f); else if (g >= 0.8) runs.gB.push(A * g + r.K.feet.goose.f);
     b += r.svg + floorLine(col * cw + 20, col * cw + cw - 20, fy - 80);
     const tag = g >= 0.3 && g < 0.3 + 1 / 19.2 ? " STEP" : g >= 0.8 && g < 0.8 + 1 / 19.2 ? " SLAP" : "";
     b += label(cx, fy - 30, `f${i} g ${g.toFixed(2)}${tag}${r.m.join.ok ? "" : " HEAD OFF"}`, 26);
   }
-  b += label(1600, 2350, "gait: one step-slap cycle, 1.6 s at 12 fps, 19 frames (stride 50: shoe step 35, goose swing 70). The head stays on in every frame: worst hood-to-shawl gap " + worst.toFixed(2) + " cm.", 30);
-  console.log("gait worst join gap", worst);
+  const dr = (a) => a.length ? Math.max(...a) - Math.min(...a) : 0, drift = Math.max(dr(runs.shoe), dr(runs.gA), dr(runs.gB));
+  GAIT_DRIFT = drift;
+  b += label(1600, 2320, "gait: one step-slap cycle, 1.6 s at 12 fps, 19 frames. Both feet travel 50 per cycle (shoe swing 0.00-0.30, lift 4; goose swing 0.50-0.80, lift 26, 2-frame hang).", 30);
+  b += label(1600, 2370, `Planted-foot drift against the floor line, measured over all planted frames: ${drift.toFixed(2)} cm (shoe ${dr(runs.shoe).toFixed(2)}, goose ${Math.max(dr(runs.gA), dr(runs.gB)).toFixed(2)}). Head stays on: worst gap ${worst.toFixed(2)} cm.`, 30);
+  console.log("gait worst join gap", worst, "planted drift cm", drift);
   return b;
 }
 const JOIN = [
