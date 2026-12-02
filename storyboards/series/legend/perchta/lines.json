@@ -23,7 +23,8 @@
    "ref": "engine/voice/targets/legend-kid-ref.wav",
    "style": "a seven-year-old boy from a film, natural child actor, clearly a small boy, speaks clearly with crisp diction",
    "steps": 25,
-   "cfg": 3.0
+   "cfg": 3.0,
+   "af": "highpass=f=110,equalizer=f=650:t=q:w=1.2:g=-5,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4"
   },
   "P": {
    "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
@@ -36,7 +37,7 @@
  "say": {
   "L01": "If you wake up to step... slap... step... slap... don't move. Frau Pairkhta is already in your house.",
   "L10": "Now it was the last night. And Pairkhta was already at the door.",
-  "L17": "Pairkhta looked at the bowl. Then at Sepp. Then she ate."
+  "L17": "Pair-khta looked at the bowl. Then at Sepp. Then she ate."
  },
  "lines": [
   [
@@ -145,7 +146,7 @@
    "L19",
    "S",
    "I'm not hungry.",
-   "flat, empty, a little too calm"
+   "calm and clear, oddly cheerful, a little too calm"
   ],
   [
    "L20",
