@@ -131,7 +131,8 @@ are in "The story chain" and "Check windows" below. Fable stays the creative dir
   when every check on the head is green.
   **One go per video for both pull requests** (Jonny, 1 Dec 2026: "sounds good"): the delivery asks once, and his
   go for that video ("merge it", "add them", or both) covers the clip's PR and its improvement-loop fix PR. Each still
-  merges only with main merged in first and every check on its head green; one that is red waits and is reported.
+  merges only with main merged in first (conflicts only in a manifest.json: `node tools/merge-manifests.mjs`) and
+  every check on its head green; one that is red waits and is reported.
 
 ## Look a name up once (10 Nov 2026, trial)
 

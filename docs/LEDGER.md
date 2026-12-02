@@ -282,6 +282,13 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   `fix rounds`. Proof: Setagaya at fedc733 flags S03 and S03.2 (elbow 81-167 px over the shoulder, sleeve 1.25 head
   widths across the chest), at the head neither; S10a, S10c and S16 are not flagged at fedc733 (what failed there is
   contact and prop, not arm numbers); needs a 3-line logArm hook in a rig that draws its own arms (PR #429).
+- manifest merge (2 Dec, from SomeOnesCrime Villisca; waits for Jonny's "add them"): merging main into crime-villisca
+  conflicted in assets/music/ai/manifest.json (20 markers) and assets/sfx/ai/manifest.json (6) because two video
+  branches each appended soundgen entries to the end of the same "sounds" array; it was resolved by hand with a script.
+  `node tools/merge-manifests.mjs` after a conflicted merge keeps main's order, appends our new ids, keeps ours with a
+  WARN when an id differs, writes the repo's JSON format (literals kept: -16.0 stays), stages it and leaves any other
+  conflicted file alone. Should bring hand-resolved manifest conflicts to 0. Proof: e045f9e + `git merge cd29aed`
+  (3 conflicts) -> music added 10, total 180 and sfx added 21, total 252, both byte-identical to e7f1d18's; design-guide.md stays conflicted.
 
 ## Rows
 
