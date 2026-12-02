@@ -9,13 +9,13 @@
 // (bath panel + hall spill, range-hood lamp, fridge light, CRT glow, night light), no lettering except clock faces and
 // the calendar's 30. Hands: one clean silhouette, a thumb, 3-4 short joined lobes (the limbs.mjs 'simple' look).
 // Deterministic: seeds + h2() + t only (no Math.random, no wall clock).
-import { PAL, n, lerp, clamp, mix, rng, pp, ell, g, ink, fine, shape, poly, tube, dots, ticks, glint, setInk, smooth } from "./oldcel.mjs";
+import { PAL, n, lerp, clamp, mix, rng, pp, ell, g, ink, fine, shape, poly, tube, dots, ticks, glint, setInk, setInkStable, smooth, ns } from "./oldcel.mjs";
 import { mkCam, toCam, proj, P3, L3, onScr, pth, h2, cen, vsub, vdot, vnorm, vadd, vcross, face3, line3, card } from "./oldcel3d.mjs";
 import { attachedArm, attachedNeck } from "./limbs.mjs";
 import { kettle, riceCooker, magnet, teapot, pottedPlant } from "./crime-closet.mjs";
 export { mkCam };
 PAL.ink = "#1b1826";   // this episode: a blue-black ink (process-local, set after the imports so it wins)
-const PI = Math.PI, abs = Math.abs;
+const PI = Math.PI, abs = Math.abs, NEAR_P = 0.25;   // NEAR_P = the near plane of oldcel3d.mjs (NEAR)
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const ramp = (v, a, b) => clamp((v - a) / (b - a));
 const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
@@ -75,6 +75,9 @@ const circ3 = (C, U, V, r, k = 24, ry = r) => Array.from({ length: k }, (_, i) =
 // a soft light pool on a plane through c (U, V span it): radial gradient (5 stops) mapped to the projected ellipse
 export function pool3(K, c, U, V, r, col, op = 0.5, blend = "screen", clipQ = null, ry = r) {
   const C = proj(K, c), A = proj(K, vadd(c, U, r)), B = proj(K, vadd(c, V, ry)); if (!C || !A || !B) return "";
+  // Sol pre-check fix 6 (S35 SNAP): a pool whose edge point reaches the near plane used to vanish in one frame; it now eases out over the last ~8 frames before
+  op *= ease(clamp((Math.min(toCam(K, c)[2], toCam(K, vadd(c, U, r))[2], toCam(K, vadd(c, V, ry))[2]) - NEAR_P) / 0.025));
+  if (op < 0.004) return "";
   const id = uid("pl"), m = [A[0] - C[0], A[1] - C[1], B[0] - C[0], B[1] - C[1], C[0], C[1]].map(n).join(",");
   const shp = clipQ || P3(K, circ3(c, U, V, r * 1.02, 28, ry * 1.02)); if (!shp) return "";
   return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(${m})"><stop offset="0" stop-color="${col}" stop-opacity="${n(op * 100) / 100}"/><stop offset="0.3" stop-color="${col}" stop-opacity="${n(op * 70) / 100}"/><stop offset="0.55" stop-color="${col}" stop-opacity="${n(op * 36) / 100}"/><stop offset="0.8" stop-color="${col}" stop-opacity="${n(op * 11) / 100}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><path d="${pth(shp)}Z" fill="url(#${id})" style="mix-blend-mode:${blend}"/>`;
@@ -733,11 +736,13 @@ export function bath3(K, t = 0, o = {}) {
   // HIM, outside: his hatted head + shoulders and his pressed palm, dark and soft through the frosted glass; when his
   // head moves into the open gap (o.hat) it is sharp there: the crown, the band, the drooping brim, the moon on its rim
   const hk = ease(o.hat || 0), hx = wx0 + gap + 0.2 - 0.32 * hk, hy = wy1 - 1.68 + 0.006 * Math.sin(t * 1.3), hz = zb + 0.12, Tn = (x) => mix(x, "#1b1a26", 0.86);
-  const himSil = (blur) => { if (o.empty) return ""; const c = card(K, [hx, hy, hz], 0.001, () => figure("man", { still: true, view: 0.1, head: { nod: 30, tilt: -4 + 8 * hk }, T: () => "#3a3c66" }), { minZ: 0.3 }); return c ? `<g filter="url(#sgb4)" opacity="0.85">${c.svg}</g>` : ""; };
-  const palm = (ox) => { if (o.empty) return ""; const pp0 = proj(K, [ox, wy0 + 0.2, zb + 0.02]), k = K.f3 / toCam(K, [ox, wy0, zb])[2] * 0.00095; return pp0 ? `<g filter="url(#sgb4)" opacity="${n(0.85 * (1 - ease(ramp(o.glove || 0, 0.05, 0.3))))}">${handAt([pp0[0], pp0[1] + 60 * k * 1.4], 8, k, "open", "#141a30", { flip: true })}</g>` : ""; };
+  // ONE body at every frame (Sol pre-check fix 2): while the sash opens (o.hat set) the frosted-glass shadow fades out over 0.70-0.77 s as the figure card in the open gap fades in
+  const gA = o.hat != null ? ramp(t, 0.70, 0.77) : 1, shA = o.hat != null ? 1 - gA : 1;
+  const himSil = (blur) => { if (o.empty) return ""; const c = card(K, [hx, hy, hz], 0.001, () => figure("man", { still: true, view: 0.1, head: { nod: 30, tilt: -4 + 8 * hk }, T: () => "#3a3c66" }), { minZ: 0.3 }); return c && shA > 0.003 ? `<g filter="url(#sgb4)" opacity="${n(0.85 * shA * 100) / 100}">${c.svg}</g>` : ""; };
+  const palm = (ox) => { if (o.empty) return ""; const pp0 = proj(K, [ox, wy0 + 0.2, zb + 0.02]), k = K.f3 / toCam(K, [ox, wy0, zb])[2] * 0.00095; return pp0 ? `<g filter="url(#sgb4)" opacity="${n(0.85 * shA * (1 - ease(ramp(o.glove || 0, 0.05, 0.3))))}">${handAt([pp0[0], pp0[1] + 60 * k * 1.4], 8, k, "open", "#141a30", { flip: true })}</g>` : ""; };
   const winQ = (x0, x1, z) => P3(K, [[x0, wy0, z], [x1, wy0, z], [x1, wy1, z], [x0, wy1, z]]);
   const clipQ = (q, inner) => { if (!q) return ""; const id = uid("wc"); return `<clipPath id="${id}"><path d="${pth(q)}Z"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
-  if (gap > 0.04 && !o.empty) s += clipQ(winQ(wx0, wx0 + gap, zb + 0.03), (() => { const c = card(K, [hx, hy, hz], 0.001, () => figure("man", { still: true, view: 0.1, head: { nod: 30, tilt: -4 + 8 * hk }, T: Tn, rim: 1 }), { minZ: 0.3 }); return c ? c.svg : ""; })());
+  if (gap > 0.04 && !o.empty && gA > 0.003) s += clipQ(winQ(wx0, wx0 + gap, zb + 0.03), (() => { const c = card(K, [hx, hy, hz], 0.001, () => figure("man", { still: true, view: 0.1, head: { nod: 30, tilt: -4 + 8 * hk }, T: Tn, rim: 1 }), { minZ: 0.3 }); return c ? (gA < 0.997 ? `<g opacity="${n(gA * 100) / 100}">${c.svg}</g>` : c.svg) : ""; })());
   // frosted panes: the moon makes them glow pale blue (brighter toward the top); his silhouette shows through them
   const pane = (x0, x1, z, seed) => { const q = winQ(x0, x1, z); if (!q) return ""; const id = uid("fr"), a = proj(K, [x0, wy1, z]), b = proj(K, [x0, wy0, z]);
     return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(a[1])}" x2="0" y2="${n(b[1])}"><stop offset="0" stop-color="#d2e0fa"/><stop offset="0.55" stop-color="#a9bde6"/><stop offset="1" stop-color="#8aa0d2"/></linearGradient><path d="${pth(q)}Z" fill="url(#${id})"/>` + clipQ(q, himSil(8) + (seed === 5111 ? palm(x0 + 0.04) : "")) + dots(Math.min(q[0][0], q[2][0]), Math.min(q[0][1], q[2][1]), abs(q[2][0] - q[0][0]), abs(q[2][1] - q[0][1]), 70, { seed, r0: 2.2, col: "#eef4ff", op: 0.35 }) + poly(q, "none", { seed, w: 2.6 }); };
@@ -799,7 +804,7 @@ export function bath3(K, t = 0, o = {}) {
       const cid = uid("ac"), cf = [lerp(el[0], w[0], 0.86), lerp(el[1], w[1], 0.86)];
       s += `<clipPath id="${cid}"><path d="M${n(sl[0])},${n(sl[1])} L${n(sr[0])},${n(sr[1])} L${n(sr[0])},-10 L${n(sl[0])},-10Z"/></clipPath><g clip-path="url(#${cid})">` + tube([el, w], [170 * k, 128 * k], mul(SG.coat, [0.7, 0.8, 1.2]), { seed: 5600, w: 4 }) + ink([[el[0] + 50 * k, el[1]], [w[0] + 50 * k, w[1]]], { w: 6, col: SG.coatR, op: 0.85, seed: 5601 }) + "</g>";
       s += tube([cf, w], [112 * k, 106 * k], mul(SG.sleeve, [0.6, 0.66, 0.95]), { seed: 5602, w: 3 });
-      const hw2 = proj(K, [wp[0], wy0 + 0.02, zb - 0.075]); s += `<g transform="translate(${n(hw2[0])},${n(hw2[1] - 52 * k)}) rotate(${n(178 + 6 * Math.sin(t * 2))}) scale(${n(k * 0.8)},${n(k * 0.8 * 0.62)})">${handShape("relax", SG.glove, { glove: "#6a7494" })}</g>`;   // gripping the sill: back of the glove on top, the fingers over the inner edge
+      const hw2 = proj(K, [wp[0], wy0 + 0.02, zb - 0.075]); s += `<g transform="translate(${n(hw2[0])},${n(hw2[1] - 52 * k)}) rotate(${n(178 + 6 * Math.sin(t * 2))}) scale(${ns(k * 0.8)},${ns(k * 0.8 * 0.62)})">${handShape("relax", SG.glove, { glove: "#6a7494" })}</g>`;   // gripping the sill: back of the glove on top, the fingers over the inner edge
       s += contact(K, [wp[0], wy0 + 0.001, wp[2] - 0.03], 0.06, 0.03, 0.5); } }
   return s;
 }
@@ -1000,7 +1005,14 @@ export function kitchen3(K, t = 0, o = {}) {
     for (const [R0, H0, d] of [[0.04 * 1080, A, 1], [0.96 * 1080, B ? [B[0] + 30, B[1]] : null, -1]]) if (H0) { const L = Math.hypot(H0[0] - R0, H0[1]), ux = (H0[0] - R0) / L, uy = H0[1] / L; s += ink(pp(R0 + uy * 46 * d, -10 - ux * 46 * d, H0[0] - ux * 150 + uy * 40 * d, H0[1] - uy * 150 - ux * 40 * d), { w: 16, col: "#4a4a5e", seed: 6995 + d, taper: 0.3 }); }   // the lit side of each dark sleeve
     for (const [x, dx] of [[0.34, -1], [0.5, 1]]) s += `<path d="M${n(x * 1080)},-10 q${n(dx * 30)},120 ${n(dx * 10)},${n(220 + 20 * Math.sin(wind * 3 + x * 9))}" fill="none" stroke="${lit(LS, "#7d6c44", pa, [0, 1, 0])}" stroke-width="54" stroke-linecap="round"/>`; }
   if (o.ots) { const i = Math.min(3, Math.floor(o.ots.t / 0.55)), lift = 1 - ease(ramp(o.ots.t - i * 0.55, 0, 0.3)), p = [-0.36 + i * 0.13, th + 0.07 + 0.06 * lift, 1.82], wp = proj(K, p);
-    if (wp) s += attachedArm({ root: { edge: "right", at: 0.66 }, hand: { x: wp[0] + 20, y: wp[1] - 10 }, pose: "grip", sleeve: lit(LS, SG.coat, p, [0.3, 0.6, -0.7]), skin: lit(LS, mix(SG.glove, "#5a5468", 0.3), p, [0.3, 0.6, -0.7]), scale: 0.95 }) + (lift > 0.02 ? "" : ""); }
+    // his arm over the table (S04, Sol pre-check fix 3): shoulder (off the right edge) -> elbow (40 % along, lifted off the straight line) -> wrist; a sleeve with a bend, a lit edge on the top side, the glove on the cup lid
+    if (wp) { const sl = lit(LS, SG.coat, p, [0.3, 0.6, -0.7]), wr = [wp[0] + 20, wp[1] - 10], sh = [1080 + 170, 0.66 * 1920], dx = wr[0] - sh[0], dy = wr[1] - sh[1], L = Math.hypot(dx, dy) || 1;
+      let nx = dy / L, ny = -dx / L; if (ny > 0) { nx = -nx; ny = -ny; }   // the up side of the arm on screen
+      const el = [sh[0] + dx * 0.4 + nx * 0.12 * L, sh[1] + dy * 0.4 + ny * 0.12 * L], edge = mix(sl, "#8fa6d8", 0.6), side = (a, b, w, u) => { const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let qx = (b[1] - a[1]) / m, qy = -(b[0] - a[0]) / m; if (qy > 0) { qx = -qx; qy = -qy; } return [a[0] + (b[0] - a[0]) * u + qx * w, a[1] + (b[1] - a[1]) * u + qy * w]; };
+      s += tube([sh, el], [250, 226], sl, { seed: 6980, w: 3.4 });   // the upper arm, then the forearm + glove from the elbow (a round joint cap)
+      s += attachedArm({ root: { x: el[0], y: el[1] }, hand: { x: wr[0], y: wr[1] }, pose: "grip", sleeve: sl, skin: lit(LS, mix(SG.glove, "#5a5468", 0.3), p, [0.3, 0.6, -0.7]), scale: 0.95 });
+      for (const [a, b, w0, w1] of [[sh, el, 125, 113], [el, wr, 112, 84]]) s += ink([0.04, 0.35, 0.7, 0.94].map((u) => side(a, b, lerp(w0, w1, u) * 0.86, u)), { w: 9, col: edge, op: 0.85, seed: 6981 + (a === sh ? 0 : 1) });   // the lit edge, top side
+      for (let k = 0; k < 3; k++) { const u = 0.3 + k * 0.12, q = [el[0] - nx * (60 - 18 * k), el[1] - ny * (60 - 18 * k)]; s += fine(pp(q[0] - 70, q[1] + 30 * (k - 1), q[0] - 10, q[1] + 8 * (k - 1) + 14, q[0] + 50, q[1] + 30 * (k - 1)), { seed: 6990 + k, w: 3.4, op: 0.7 }); } } }
   return s;
 }
 export function chair3(K, LS, p, f) { const [x, , z] = p, c = "#8a5e38", sh = 0.44; let s = box(K, LS, [x - 0.2, sh - 0.04, z - 0.2], [x + 0.2, sh, z + 0.2], "#9a6a40", 6600, { w: 2.2 }) + F(K, LS, [[x - 0.19, sh + 0.002, z - 0.19], [x + 0.19, sh + 0.002, z - 0.19], [x + 0.19, sh + 0.002, z + 0.19], [x - 0.19, sh + 0.002, z + 0.19]], [0, 1, 0], "#c8a87a", 6601, { w: 1.6 });
@@ -1379,7 +1391,8 @@ export function ext3(K, t = 0, o = {}) {
   return s; }
 // --- shots outside
 SHOTS.S06 = { set: ext3, cam: [cam([-4.6, 1.5, 4.6], [-1.55, 1.5, 10], 1300), cam([-4.3, 1.5, 4.9], [-1.55, 1.5, 10], 1300)], o: (u, t) => ({ him: true, lit: 4 }) };
-SHOTS.S08 = { set: ext3, cam: [cam([7, 5.5, -1], [0.2, 2.0, 13], 1050), cam([7.3, 6.5, -1.8], [0.2, 2.0, 13], 1050)], o: () => ({ him: true, lit: 4 }) };
+SHOTS.S08 = { set: (K, t, o) => { setInkStable(true); try { return ext3(K, t, o); } finally { setInkStable(false); } },   // outline noise keyed on the seed only: it stays still while the camera drifts
+   cam: [cam([7, 5.5, -1], [0.2, 2.0, 13], 1050), cam([7.3, 6.5, -1.8], [0.2, 2.0, 13], 1050)], o: () => ({ him: true, lit: 4 }) };
 SHOTS.S09 = { set: ext3, cam: [cam([0.5, 10, -2], [0.5, 0, 21], 1000), cam([0.5, 10.5, -2.4], [0.5, 0, 21], 1000)], o: (u, t) => ({ noNeigh: [2], lit: 4 - Math.min(3, Math.floor(t / 0.7)) }) };
 //S10a moved
 //S10b moved
@@ -1387,7 +1400,7 @@ SHOTS.S09 = { set: ext3, cam: [cam([0.5, 10, -2], [0.5, 0, 21], 1000), cam([0.5,
 SHOTS.S22 = { set: ext3, cam: [cam([1.95, 1.3, 8.55], [1.05, 1.15, 9.95], 1500), cam([1.92, 1.3, 8.62], [1.05, 1.15, 9.95], 1500)], o: (u, t) => ({ day: true, actors: [{ who: "grandma", pos: [1.42, 0.14, 9.68], f: { view: -0.72, t, e: { mouth: "soft", look: [-0.9, 0.1] }, arms: { R: { wr: [-200, -900], pose: "pinch", bend: 1, front: true, prop: HELD.key((c) => c) }, L: { wr: [120, -700], pose: "hold", d: 40, bar: "#4a2c1e", prop: HELD.bag((c) => c) } } }, bias: -0.3 }], over: (K) => breath(K, [1.27, 1.5, 9.82], t) }) };
 // S33: the officers bow at the gate, seen from the side (a little in front) so the bent waists and the faces read; the
 // legs stay straight; the white flowers lean on the near gate post, in clear view; both posts of the gate in frame.
-SHOTS.S33 = { set: ext3, cam: [cam([4.0, 1.35, 7.75], [0.6, 0.85, 8.0], 1000), cam([3.95, 1.35, 7.8], [0.6, 0.85, 8.0], 1000)], o: (u, t) => ({ day: true, flowerK: 0.0015, actors: [[1.95, 6.95], [1.1, 7.35], [0.25, 7.75]].map(([x, z], i) => ({ who: "officer", pos: [x, 0, z], f: { vary: i, view: 0.88, pose: "bow", lean: [30, 38, 45][i] * ease(ramp(t, 0.2 + i * 0.3, 0.8 + i * 0.3)), t, e: { blink: 1 }, arms: { L: "bow", R: "bow" } } })), flowers: [[1.48, 0, 8.36], [1.4, 0, 8.4]] }) };
+SHOTS.S33 = { set: ext3, cam: [cam([4.0, 1.35, 7.75], [0.6, 0.85, 8.0], 1000), cam([3.95, 1.35, 7.8], [0.6, 0.85, 8.0], 1000)], o: (u, t) => ({ day: true, flowerK: 0.0015, actors: [[2.402, 6.737], [1.1, 7.35], [-0.202, 7.963]].map(([x, z], i) => ({ who: "officer", pos: [x, 0, z], f: { vary: i, view: 0.88, pose: "bow", lean: [30, 38, 45][i] * ease(ramp(t, 0.2 + i * 0.3, 0.8 + i * 0.3)), t, e: { blink: 1 }, arms: { L: "bow", R: "bow" } } })), flowers: [[1.48, 0, 8.36], [1.4, 0, 8.4]] }) };
 // breath in the cold: three soft puffs drifting up and out from a world point (her mouth), fading (deterministic in t)
 // S22 (hero still): grandma from behind her right shoulder, 3/4 back, at the front door: elbow down at her waist, the
 // forearm level, the key level with its tip in the brass lock at 1.0 m, the lever under it; her breath leaves her lips
@@ -1601,7 +1614,7 @@ export function leg3(K, LS, hip, knee, ank, o = {}) { const P = [hip, knee, ank]
   let s = tube(P, W, J, { seed: 98100, w: 4 }) + ink(P.map((q, i) => [q[0] + W[i] * 0.38, q[1]]), { w: 5, col: mix(J, "#8fa6d8", 0.5), seed: 98101 });
   for (let i = 0; i < (o.noCrease ? 0 : 3); i++) { const c = P[1], r = W[1] * 0.5; s += shape(pp(c[0] - r * 0.6, c[1] - r * (0.5 - i * 0.4), c[0] + r * 0.1, c[1] - r * (0.38 - i * 0.4), c[0] - r * 0.4, c[1] - r * (0.2 - i * 0.4)), mix(J, "#000000", 0.35), { seed: 98110 + i, line: false }); }
   const a = P[2], kk = k(ank) * (o.shoeK ?? 0.00075), dir = o.dir ?? 1;
-  if (!o.noShoe) s += `<g transform="translate(${n(a[0] + dir * 30 * kk)},${n(a[1] + 70 * kk)}) scale(${n(kk)})">${sneaker({ T: o.shoeT || ((c) => lit(LS, c, ank, [0.3, 0.6, -0.7])), d: dir })}</g>`;
+  if (!o.noShoe) s += `<g transform="translate(${n(a[0] + dir * 30 * kk)},${n(a[1] + 70 * kk)}) scale(${ns(kk)})">${sneaker({ T: o.shoeT || ((c) => lit(LS, c, ank, [0.3, 0.6, -0.7])), d: dir })}</g>`;
   s += ink([[a[0] - W[2] * 0.6, a[1] - 6], [a[0], a[1] + 4], [a[0] + W[2] * 0.6, a[1] - 6]], { w: 5, col: mix(J, "#000000", 0.3), seed: 98120 });   // the hem bunching over the shoe
   return s; }
 // S01b: low by the cup; his leg comes THROUGH the open pane: thigh foreshortened in the gap, knee over the sill, the

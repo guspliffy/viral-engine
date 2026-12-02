@@ -1,50 +1,29 @@
-# PRECHECK, Setagaya family murder, rough draft 1 (2 Dec 2026)
+# PRECHECK, Setagaya family murder, rough draft 2 (2 Dec 2026)
 
 Run: `node tools/svg2d/precheck.mjs --scene storyboards/series/crime/setagaya/setagaya.mjs --video out/sg-draft/finish.mp4 --speed 1 --lib tools/svg2d/lib/crime-setagaya.mjs`
-on the 1x old-cel-finished render (the board's TIMELINE is 1x: on the posted 1.05x file every cut sits 1-2 frames off the timeline and motioncheck
-reports 55 false SNAPs at the cuts). The posted file `setagaya-rough-draft-1.mp4` (117.93 s) is the same picture at 1.05x. hookcheck on lines.json + SHOTS.md: PASS (0 findings).
-Totals: scalecheck 2, framecheck 0, motioncheck 15 (SNAP 7, CUT_POP 8, DEAD_HOLD 0), openingcheck 0 (PASS, 7 shots in the first 10 posted s, none over 2.5 s).
+on the 1x old-cel-finished render (the board's TIMELINE is 1x; the posted file `setagaya-rough-draft-2.mp4`, 117.93 s, is the same picture at 1.05x). hookcheck: PASS as in draft 1 (lines.json + SHOTS.md unchanged).
+Totals draft 2: 14 findings = scalecheck 0, framecheck 0, motioncheck 14 (SNAP 7, CUT_POP 7, DEAD_HOLD 0), openingcheck 0 (PASS). Draft 1 had 17 (scalecheck 2, motioncheck 15). All 14 left are "intended" below. 0 THROW lines in the three render logs.
 
-## Fixed in the board during the build
-- openingcheck: S03 and S04 were one image (HOLD 3.0 s): their second pieces now use a real second camera (S03 low from the right at the cup; S04 a close-up of one cup with the fridge photo behind).
-- DEAD_HOLD on S09 (3.6 s): the high wide shot gets a long orbit + push; S08 an orbit + crane; S05b (camera against the fridge door blanked at +16 % push) a sideways truck.
-- first motioncheck run (1x file): 88 SNAP, 1 DEAD_HOLD, 31 CUT_POP; the SNAPs at the fluorescent shots S25-S34 came from my tube flicker (a hard on/off); it is now a slow shimmer.
-- S33 threw in the lib (see lib list) at one camera angle: the orbit direction is flipped, 0 THROW lines in the last render.
+## Draft 1 findings, what was done (2 Dec, fix list 1-7)
+1. scalecheck lib 802 / 1604: scale(${n()}) -> ns(). FIXED (scalecheck 0).
+2. S01a 0.77-0.85 s (two silhouettes behind the frosted glass): the frosted-glass shadow (and the blurred palm) fade out over 0.70-0.77 s while the figure card in the open gap fades in; one body per frame (checked on the 12 fps strip). FIXED. Side effect: before 0.70 s the gap shows the sky only, the shadow body is seen through the panes.
+3. S04 arm (6.4-7.5 s): shoulder (off the right edge) -> elbow at 40 % along, lifted 12 % of the arm length off the straight line -> wrist; a sleeve with a bend, a lit edge stroke on the top side, a few elbow creases, the glove on the cup lid. FIXED. The bend is on screen only while the hand is at the left cups (6.4-6.9 s); later the elbow is past the right edge. Visible arm length about 1.1-1.25 x the four-cup row width.
+4. S08 ink outline re-jitter: NOT REPRODUCED as outline jitter. A second-difference of 40 consecutive frames (21.5-22.8 s) has no spike before or after; the diff spikes of draft 1 (21.57, 22.03, 22.40, 22.63 s) are one-level global brightness steps of the life-layer flicker rect (8-bit alpha steps), invisible. Done anyway as asked: S08 draws with `setInkStable(true)` (new opt-in in oldcel.mjs: the ink noise knot count comes from the seed, not from the line length on screen).
+5. S33 officers: 0.5 m further apart along the gate line (0.25 m was tried: caps still touched at 115.6-116.5 s). Residual: in the second piece the camera looks nearly along the line, so officer 3's cap sits against officer 2's chin / cap at 115.6-116.5 s (touching, not covering the mouth). Bow phases were already staggered by 0.3 s.
+6. S35 122.07 s SNAP: traced to the counter's warm light pool (pool3 at the counter) vanishing in one frame when its edge point reached the camera near plane; pool3 now eases out over the last ~8 frames. FIXED (motioncheck: no S35 line).
+7. smooth(null) throw in S33: smooth(null) returns [], shape / poly / tube return "" for a null or <2 point path (oldcel.mjs, shared). Checked with the S33 orbit flipped back (flip 1): 0 THROW. FIXED, the orbit choice no longer matters.
 
 ## intended (goes into the Sol prompt as known)
 - SNAP S04 6.87 / 7.43 s: the cups appear one by one (table: "cups appear one by one").
-- SNAP S19 60.13 s: the monitor wakes (screen on at 0.3 s of the shot), S25a/b/c 79.8 / 81.1 / 82.0 s: each evidence item is laid on the sheet, SNAP S17 55.47 s: a paper lands in the tub.
-- CUT_POP at 7.93, 25.73, 44.83, 52.9, 59.87, 60.17, 64.97 s: the camera keeps travelling through the cut (every shot moves, no ease to rest); no object pops.
-- SNAP S35 122.07 s (diff 5.2): the last shot, curtain / sash of the lib; not looked into further, listed for the designer.
-
-## Design lib items (tools/svg2d/lib/crime-setagaya.mjs, not edited)
-- scalecheck: lines 802 and 1604 use scale(${n(...)}) that rounds to 0.1, use ns().
-- THROW in S33 (oldcel.mjs smooth(null) via shape()) at about t 113.47-113.53 s of the timeline with my camera orbit around -1..+1 deg and a 4 % push (the lib's own camera path alone does not throw): some officer/flower shape gets a null path at that angle.
-- Ink outline boil: in S08 (diff image of 21.53 vs 21.57 s) every outline changes in single frames about every 9 frames (4-10x the shot median) while the camera drifts slowly; the outline jitter looks keyed on screen coordinates. Seen on S08 only (I did not diff the other shots); Sol may see it as flicker.
-- S01a 0.77-0.85 s: behind the frosted glass the silhouette changes (glove ghost vs hat ghost, two overlapping silhouettes at 0.85 s) as the sash opens.
-- S33 piece 2 (116.4-116.6 s): the second officer's face overlaps the first one's mouth (occlusion only, not detached).
-
-## Heads attached (12 fps strips of every person shot, head + neck + torso cropped, 8 shots, 278 frames viewed)
-- S01a window silhouette (0-1.2 s): head and shoulders move as one silhouette; only the ghost change at 0.77-0.85 s above.
-- S03 man at the fridge (3.14-6.33 s, both pieces): hat, masked head, scarf and coat joined in all 38 frames, no gap, no overlap jump. OK
-- S10a man sitting on the fence (29.4-30.44 s): head bowed and attached through the scarf in all 13 frames. OK
-- S10c man at the window, from behind (32.34-34.4 s): hat, head, scarf, shoulders joined in 25 frames. OK
-- S22 grandma at the door (69.48-72.64 s): head, scarf, coat joined in 38 frames, small breath sway only. OK
-- S27 two detectives (87.4-89.81 s): detective A (back) and B (front, mug) heads sit on their collars in 29 frames. OK
-- S29 detective with the handkerchief (94.2-98.53 s): head, glasses, collar joined in 52 frames; the fist covers the chin. OK
-- S33 three officers bowing (110.93-116.7 s): during the bow the heads follow the torsos in all 69 frames, neck joined; only the face overlap noted above. OK
-- No head in frame (legs, hands, objects): S01b, S02, S05, S10b, S12 (legs), S13, S15, S16, S25a-d, S26 (gloved hand + forearm), S30 (forearm), S35: nothing to check.
-- Gaps from the board's acting params: none found; the board sets no head/neck parameters (acting comes from the lib shot definitions).
-
-## Raw precheck output (1x file)
-17 findings (scalecheck 2, framecheck 0, motioncheck 15, openingcheck 0). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.
+- SNAP S19 60.13 s: the monitor wakes (screen on at 0.3 s of the shot); S25a/b/c 79.8 / 81.1 / 82.0 s: each evidence item is laid on the sheet; SNAP S17 55.47 s: a paper lands in the tub.
+- CUT_POP at 7.97, 25.60, 44.70, 52.93, 59.77, 60.10, 64.80 s: the camera keeps travelling through the cut (every shot moves, no ease to rest); no object pops.
+- S33 second piece 115.6-116.5 s: officer 3's cap touches officer 2's chin / cap (camera nearly along the gate line).
+- S08: no outline boil found; the 1-level brightness steps are the life-layer flicker.
 
 ## scalecheck (exit 0)
 
 ```
-WARN tools/svg2d/lib/crime-setagaya.mjs:802  scale(${n(k * 0.8)}) rounds to 0.1, use ns()
-WARN tools/svg2d/lib/crime-setagaya.mjs:1604  scale(${n(kk)}) rounds to 0.1, use ns()
-scalecheck: 2 scale() call(s) rounded to 0.1 in 2 file(s)
+scalecheck: 0 scale() call(s) rounded to 0.1 in 2 file(s)
 ```
 
 ## framecheck (exit 0)
@@ -57,10 +36,10 @@ framecheck storyboards/series/crime/setagaya/setagaya.mjs: 1238 samples, 0 FAIL,
 ## motioncheck (exit 0)
 
 ```
-6.87-6.90 s  WARN SNAP  shot S04  diff 9.20 = 9.8 x 0.94 (median before)
-7.43-7.47 s  WARN SNAP  shot S04  diff 8.78 = 11.8 x 0.74 (median before)
-7.97-8.00 s  WARN CUT_POP  shot cut@7.93  2 frames after the cut at 7.93 s: diff 5.99 = 2.8 x
-25.60-25.63 s  WARN CUT_POP  shot cut@25.73  3 frames before the cut at 25.73 s: diff 1.00 = 2.2 x
+6.87-6.90 s  WARN SNAP  shot S04  diff 7.81 = 6.9 x 1.14 (median before)
+7.43-7.47 s  WARN SNAP  shot S04  diff 7.90 = 8.9 x 0.89 (median before)
+7.97-8.00 s  WARN CUT_POP  shot cut@7.93  2 frames after the cut at 7.93 s: diff 6.03 = 2.9 x
+25.60-25.63 s  WARN CUT_POP  shot cut@25.73  3 frames before the cut at 25.73 s: diff 0.97 = 2.2 x
 44.70-44.73 s  WARN CUT_POP  shot cut@44.83  3 frames before the cut at 44.83 s: diff 0.93 = 2.5 x
 52.93-52.97 s  WARN CUT_POP  shot cut@52.9  2 frames after the cut at 52.9 s: diff 0.86 = 3.1 x
 55.47-55.50 s  WARN SNAP  shot S17  diff 0.91 = 4.2 x 0.22 (median before)
@@ -71,8 +50,7 @@ framecheck storyboards/series/crime/setagaya/setagaya.mjs: 1238 samples, 0 FAIL,
 79.77-79.90 s  WARN SNAP  shot S25a  diff 7.52 = 6.1 x 1.24 (median before)
 81.07-81.13 s  WARN SNAP  shot S25b  diff 2.98 = 4.6 x 0.64 (median before)
 82.00-82.03 s  WARN SNAP  shot S25c  diff 3.24 = 4.5 x 0.73 (median before)
-122.07-122.10 s  WARN SNAP  shot S35  diff 5.18 = 5.1 x 1.02 (median before)
-motioncheck: 15 findings (8 SNAP, 0 DEAD_HOLD, 7 CUT_POP) over 123.8 s, 49 shots, 10.9 s
+motioncheck: 14 findings (7 SNAP, 0 DEAD_HOLD, 7 CUT_POP) over 123.8 s, 49 shots, 11.0 s
 ```
 
 ## openingcheck (exit 0)

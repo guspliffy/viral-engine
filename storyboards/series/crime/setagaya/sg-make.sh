@@ -28,11 +28,11 @@ LEN=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $D/final.mp4)
 node -e "const d=$DUR/1.05,l=$LEN; if(Math.abs(d-l)>0.2){console.error('LENGTH MISMATCH: final '+l+' vs DUR/1.05 '+d.toFixed(2));process.exit(4)} console.log('length ok',l,'expected',d.toFixed(2))"
 mkdir -p "$(dirname "$OUT")/" && cp $D/final.mp4 "$OUT"
 # contact sheet (one still per shot, label = shot + posted start time) and the 12 fps strip of the first 10 posted seconds
-SH="$(dirname "$OUT")"; T=$D/tiles; rm -rf $T; mkdir -p $T
+SH="$(dirname "$OUT")"; TAG=$(basename "$OUT" .mp4 | sed "s/.*rough-//"); T=$D/tiles; rm -rf $T; mkdir -p $T
 node -e 'import("./'$CL'/setagaya.mjs").then(s=>console.log(s.TIMELINE.map(x=>x.id+" "+(x.at/1.05).toFixed(2)).join("\n")))' > $T/list.txt
 ARGS=(); while read -r id st; do ts=$(node -e "console.log(Math.min($LEN-0.05,$st+0.35))"); ffmpeg -nostdin -v error -y -ss $ts -i $D/final.mp4 -frames:v 1 -vf scale=270:480 $T/$id.png; ARGS+=("$id ${st}s|$T/$id.png"); done < $T/list.txt
-python3 $CL/sg-contact.py "$SH/shots-draft-1.jpg" 10 190 "${ARGS[@]}"
+python3 $CL/sg-contact.py "$SH/shots-$TAG.jpg" 10 190 "${ARGS[@]}"
 rm -f $T/f-*.png; ffmpeg -v error -y -t 10 -i $D/final.mp4 -vf fps=12,scale=135:240 $T/f-%03d.png
 ARGS=(); i=0; for fr in $T/f-*.png; do ARGS+=("$(node -e "console.log(($i/12).toFixed(2))")|$fr"); i=$((i+1)); done
-python3 $CL/sg-contact.py "$SH/opening-strip-draft-1.jpg" 12 130 "${ARGS[@]}"
+python3 $CL/sg-contact.py "$SH/opening-strip-$TAG.jpg" 12 130 "${ARGS[@]}"
 echo "draft $OUT timeline ${DUR}s final ${LEN}s"
