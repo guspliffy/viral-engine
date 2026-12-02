@@ -91,7 +91,7 @@ function seppFig(t, o = {}) {
 const seppQuilt = (r) => quilt(r, [OB.sepp, OB.seppC], 1500, { k: K6 });
 function leniFig(t, o = {}) {
   const r = P.leni({ x: o.x ?? 200, y: o.y ?? 1850, k: KL, pose: o.pose ?? "eyes-to-sepp", light: "moon", view: o.view ?? "side", ...o.st }, t);
-  return { r, svg: r.pillow + r.svg + `<g transform="translate(0,26)">${quilt(r, [OB.leni, OB.leniC], 2200, { k: KL, maxX: 400 })}</g>` + handsOnly(r) };
+  return { r, svg: r.pillow + r.svg + `<g transform="translate(0,26)">${quilt(r, [OB.leni, OB.leniC], 2200, { k: KL, maxX: 340 })}</g>` + handsOnly(r) };
 }
 
 
@@ -106,8 +106,14 @@ function scene(t, c = {}) {
   s += `<g transform="translate(925,1053) skewX(-10) translate(-925,-1053)">${body}</g>`;
   s += seppFront();
   if (c.perchta) {
-    const pe = PH.perchta({ x: c.px ?? 314, y: c.py ?? 1500, k: c.pk ?? K6, ...c.perchta }, t);
-    s += `<clipPath id="pcl"><rect x="-300" y="-300" width="2000" height="${(c.py ?? 1500) + 294}"/></clipPath><g clip-path="url(#pcl)">${pe.svg}</g>` + (c.foot === false ? "" : FOOT(c.fx ?? 470, c.py ?? 1500, 5.1));
+    const k = c.pk ?? K6, pst = { ...c.perchta }; let px = c.px ?? 314, py = c.py ?? 1500;
+    const sg = (pst.yaw ?? 90) < 0 ? -1 : 1;
+    if (c.hood) { const m = PH.measure({ x: 0, y: 0, k, ...pst }, t); px = c.hood[0] - m.head.x * k; py = c.hood[1] - m.head.y * k; }
+    const hp = (a) => ({ lat: 8, f: sg * (a[0] - px) / k, h: (py - a[1]) / k });
+    if (c.handLabs) pst.handL = hp(c.handLabs);
+    if (c.handRabs) pst.handR = { ...hp(c.handRabs), lat: -26 };
+    const pe = PH.perchta({ x: px, y: py, k, ...pst }, t);
+    s += `<clipPath id="pcl"><rect x="-300" y="-300" width="2000" height="${py + 294}"/></clipPath><g clip-path="url(#pcl)">${pe.svg}</g>` + (c.foot ? FOOT(470, 1500, 5.1) : "");
   }
   if (c.leni !== false) { const le = leniFig(t, { pose: c.leniPose ?? "eyes-to-sepp", st: c.leniSt }); s += le.svg; }
   return s;
@@ -140,49 +146,48 @@ export function shot12(x) {
   s += se.pillow + se.svg + seppQuilt({ ...se, k: ss.k }) + se.over;
   return out(dark(s), [{ x: p.x, y: p.y - 3 * kk * 40, r: 70 }]);
 }
-// 13: x2 on Leni; she sniffs three times, straightens and turns away to screen-right
+// 13: x2 on Leni: only hood, face and bent shoulders come in; arms hang out of frame. Three sniffs, straightens, turns away to screen-right
 export function shot13(x) {
-  const t = x.t, u = t - 47.26, z = 2 + 0.1 * (u / 4.2), turn = ramp(t, 50.0, 51.0), up = ramp(t, 49.6, 50.0);
+  const t = x.t, u = t - 47.26, z = 2 + 0.1 * (u / 4.2), turn = ramp(t, 50.0, 51.0), up = ramp(t, 49.6, 50.0), mv = seg(t, 50.0, 51.4);
   const sn = [47.8, 48.3, 48.8].map((a) => pulse(t, a, a + 0.25)).reduce((m, v) => Math.max(m, v), 0);
-  const px = lerp(660, 900, seg(t, 50.0, 51.4)), yaw = lerp(-55, 90, E(turn));
-  const c = { leni: true, perchta: { ...HOLD, yaw, view: undefined, bend: lerp(0.9, 0.45, up), crouch: lerp(0.9, 0.2, up), headNod: lerp(25, 5, up), face: "P-sniff", eyesShut: t < 49.6 ? "crescent" : null, sniff: sn, knife: "behind", handL: { lat: 8, f: 40, h: 40 }, handR: { lat: -17, f: 14, h: 50 }, gait: t > 50 ? ((t - 50) / 1.6) : null, stride: 50 },
-    px, py: 1830, pk: 9, foot: false, leniPose: "eyes-to-sepp", leniSt: { tremble: t > 47.8 && t < 49.8 ? 0.4 : 0, hold: 1, eyeOpen: t > 47.8 && t < 49.8 ? 0.0 : 0.3 } };
+  const yaw = lerp(-90, 90, E(turn));
+  const hood = [lerp(335, 760, mv), lerp(1210, 960, up) + (t < 49.6 ? -4 * sn : 0)];
+  const c = { hood, perchta: { ...HOLD, yaw, view: undefined, bend: lerp(0.95, 0.5, up), crouch: lerp(0.7, 0.2, up), headNod: lerp(22, 5, up), face: "P-sniff", eyesShut: t < 49.6 ? "crescent" : null, sniff: sn, nostril: sn, knife: "behind", hoodShade: 0.5, gait: t > 50.0 ? ((t - 50) / 1.6) : null, stride: 50 },
+    handLabs: [hood[0] + 40, 2100], handRabs: [hood[0] - 40, 2100], foot: false, leniPose: "eyes-to-sepp", leniSt: { tremble: t > 47.8 && t < 49.8 ? 0.4 : 0, eyeOpen: t > 47.8 && t < 49.8 ? 0.0 : 0.25 } };
   const sc = scene(t, c);
-  return out(dark(view(sc, z, 190, 1410, 300, 1250)), [{ x: 300, y: 1250, r: 250 }, { x: 700, y: 900, r: 200 }]);
+  return out(dark(view(sc, z, 190, 1410, 300, 1250)), [{ x: 300, y: 1250, r: 250 }, { x: 690, y: 800, r: 200 }]);
 }
-// 14: x1.37 on Sepp; she pulls the quilt down 52.2-53.4
+// 14: Sepp's head 220 at (900,820), Perchta hood 300 at (330,650); her left hand H6 pulls the quilt down 52.2-53.4
 export function shot14(x) {
-  const t = x.t, z = lerp(1.375, 1.46, ramp(t, 51.46, 54.56)), pull = seg(t, 52.2, 53.4), ey = lerp(985, 1255, pull);
-  const handL = { lat: 8, f: (790 - 314) / K6, h: (1500 - ey - 10) / K6 };
-  const c = { perchta: { ...HOLD, bend: 0.8, handL, knife: "behind", face: "P-search", eyeOpen: 0.65 }, cover: pull >= 1 ? ey : ey, seppPose: "stiff", leniPose: "hold-breath" };
+  const t = x.t, z = lerp(1.5, 1.58, ramp(t, 51.46, 54.56)), pull = seg(t, 52.2, 53.4), ey = lerp(985, 1255, pull);
+  const c = { hood: [575, 737], perchta: { ...HOLD, bend: 0.8, crouch: 0.5, knife: "behind", face: "P-search", eyeOpen: 0.65 }, handLabs: [800, ey - 6], cover: ey, seppPose: "stiff", leni: false };
   const sc = scene(t, c);
-  return out(dark(view(sc, z, 955, 850, 900, 820)), [{ x: 900, y: 820, r: 120 }, { x: 560, y: 900, r: 150 }]);
+  return out(dark(view(sc, z, 955, 850, 900, 820)), [{ x: 900, y: 820, r: 120 }, { x: 330, y: 650, r: 150 }]);
 }
-// 15: x3 close side-on on her face and his belly; one long sniff, then the grin on "Sausage"
+// 15: x2.6 close: whole hood and face left, belly dome bottom-right, head top-right
 export function shot15(x) {
-  const t = x.t, z = lerp(3, 3.09, ramp(t, 54.56, 56.26)), sniff = pulse(t, 54.6, 54.8), grin = seg(t, 55.3, 55.7);
-  const c = { perchta: { ...HOLD, bend: 1, face: "P-sniff", sniff: sniff, eyeOpen: t < 54.8 ? 0.15 : lerp(0.5, 1, grin), smile: grin, mouth: grin > 0.3 ? "smile" : "o", handL: { lat: 8, f: 63, h: 52 }, knife: "low" }, seppPose: "belly-close", leniPose: "hold-breath", leni: false };
+  const t = x.t, z = lerp(2.6, 2.68, ramp(t, 54.56, 56.26)), sniff = pulse(t, 54.6, 54.8), grin = seg(t, 55.3, 55.7);
+  const c = { perchta: { ...HOLD, bend: 1, face: "P-sniff", sniff, eyeOpen: t < 54.8 ? 0.12 : lerp(0.5, 1, grin), smile: grin, mouth: grin > 0.3 ? "smile" : "o", knife: "low" }, leni: false };
   const sc = scene(t, c);
-  const straw = t > 55.6 ? `<g transform="translate(${lerp(620, 600, ramp(t, 55.6, 56.2))},${lerp(780, 1120, seg(t, 55.6, 56.2))}) rotate(${lerp(-20, 30, ramp(t, 55.6, 56.2))})"><path d="M0,0 L60,6 M4,4 L58,-4" stroke="#f4d35e" stroke-width="5" stroke-linecap="round"/></g>` : "";
-  return out(dark(view(sc, z, 790, 890, 420, 820) + straw), [{ x: 420, y: 820, r: 300 }, { x: 1000, y: 500, r: 120 }]);
+  const straw = t > 55.6 ? `<g transform="translate(${lerp(700, 680, ramp(t, 55.6, 56.2))},${lerp(600, 1100, seg(t, 55.6, 56.2))}) rotate(${lerp(-20, 30, ramp(t, 55.6, 56.2))})"><path d="M0,0 L90,8 M6,6 L86,-6" stroke="#f4d35e" stroke-width="7" stroke-linecap="round"/></g>` : "";
+  return out(dark(view(sc, z, 842, 992, 480, 1080) + straw), [{ x: 480, y: 800, r: 330 }, { x: 790, y: 700, r: 200 }]);
 }
-// 16a knife (x1.4), 16b straw (x1.5 low, tilt down 60 px), 16c the held moment
+// 16a knife (x1.6 hip up), 16b straw (x1.5, tilt down 60 px), 16c the held moment (item 17, hood centred (745,885))
 export function shot16(x) {
   const t = x.t;
   if (t < 58.16) {
-    const z = lerp(1.4, 1.46, ramp(t, 56.26, 58.16)), rise = seg(t, 56.4, 57.2);
-    const c = { perchta: { ...HOLD, bend: 0.85, face: "P-verdict", knife: "up", knifeRaise: rise, glint: t > 57.6 ? 0.9 : 0.4, sparkle: pulse(t, 57.5, 57.9), handR: { lat: -26, f: 45, h: lerp(60, 97, rise) } } };
-    return out(dark(view(scene(t, c), z, 650, 900, 540, 930)), [{ x: 540 + 95 * z, y: 930, r: 160 }, { x: 540 + 300 * z, y: 930, r: 110 }]);
+    const z = lerp(1.6, 1.66, ramp(t, 56.26, 58.16)), rise = seg(t, 56.4, 57.2);
+    const c = { perchta: { ...HOLD, face: "P-verdict", knife: "up", knifeRaise: rise, glint: t > 57.6 ? 0.9 : 0.4, sparkle: pulse(t, 57.5, 57.9) }, handRabs: [600, lerp(1130, 885, rise)] };
+    return out(dark(view(scene(t, c), z, 560, 1060, 420, 880)), [{ x: 420 + 185 * z * 0.9, y: 880 - 150, r: 150 }, { x: 1004, y: 1000, r: 110 }]);
   }
   if (t < 59.96) {
     const z = 1.5, ty = 60 * ramp(t, 58.16, 59.96), sp = ramp(t, 58.3, 59.8);
-    const c = { perchta: { ...HOLD, bend: 0.6, crouch: 0.3, headNod: 5, face: "P-verdict", knife: "up", knifeRaise: 1, sackTip: 0.8, spill: sp, strawRate: 6, handL: "sack", handPoseL: "H6", handR: { lat: -20, f: 25, h: 120 } } };
-    return out(dark(view(scene(t, c), z, 560, 1180, 540, 960 - ty)), [{ x: 540, y: 700, r: 160 }]);
+    const c = { perchta: { ...HOLD, bend: 0.6, crouch: 0.3, headNod: 5, face: "P-verdict", knife: "up", knifeRaise: 1, sackTip: 0.8, spill: sp, strawRate: 6, handL: "sack", handPoseL: "H6", handR: { lat: -20, f: 25, h: 120 } }, leni: false };
+    return out(dark(view(scene(t, c), z, 500, 1000, 540, 860 - ty)), [{ x: 700, y: 700, r: 140 }]);
   }
   const u = t - 59.96, links = ramp(t, 60.2, 61.8), z = lerp(1, 1.03, ramp(u, 0, 2.1));
-  const c = { perchta: { view: "side", bend: 1, crouch: 0.78, knife: "up", knifeRaise: 1, needleOut: 0, chainOut: 0.03 + 0.15 * links, chainSwing: 3, handL: { lat: 8, f: 63, h: 52 }, handPoseL: "H6", handR: { lat: -26, f: 45, h: 97 }, handPoseR: "H2", headNod: 18, glint: 0.7, face: "P-verdict" }, leniSt: { y: 0 } };
-  let sc = scene(t, c);
-  // Leni's band sinks 6 px at 60.8
+  const c = { hood: [745, 885], foot: true, perchta: { ...HOLD, knife: "up", knifeRaise: 1, chainOut: 0.03 + 0.15 * links, chainSwing: 3, glint: 0.7, face: "P-verdict" }, handLabs: [700, 1175], handRabs: [600, 885] };
+  const sc = scene(t, c);
   return out(dark(view(sc, z, 540, 960)), [{ x: 745, y: 885, r: 130 }, { x: 955, y: 850, r: 90 }, { x: 150, y: 1411, r: 140 }]);
 }
 // 17: Leni close (62.06-63.16), then the window and the full bowl (x2.14 -> 2.3)

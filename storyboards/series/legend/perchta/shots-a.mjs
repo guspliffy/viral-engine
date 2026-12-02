@@ -114,19 +114,23 @@ function sepp5(t, o = {}) {
 export function shot5(x) {
   const t = x.t, u = x.u, K = pushK(u, x.dur, 1.0, 1.06);
   const { r, q } = sepp5(t);
-  const grow = E((t - 9.3) / 1.7);
-  // her cast shadow: the long-shadow silhouette laid along the floor: figure height -> screen x, figure width -> floor depth, a small rise
+  const grow = E((t - 9.3) / 1.7), Lm = S.LIGHT.moonBed;
+  // closer framing (director fix): Sepp's own footboard in the foreground, x 560-1080, y 1300-1700, the quilt rises from it to his chin (the set's footboard is drawn far behind)
+  const cell = 52, qid = "sq5";
+  const quilt = `<pattern id="${qid}" width="${cell * 2}" height="${cell * 2}" patternUnits="userSpaceOnUse" patternTransform="skewX(-4)"><rect width="${cell * 2}" height="${cell * 2}" fill="#8fd0d8"/><rect width="${cell}" height="${cell}" fill="#2f8a9a"/><rect x="${cell}" y="${cell}" width="${cell}" height="${cell}" fill="#2f8a9a"/></pattern>` +
+    `<path d="M520,1180 Q640,1130 740,1112 Q840,1092 940,1112 Q1030,1130 1100,1170 V1340 H520 Z" fill="url(#${qid})" stroke="#15111d" stroke-width="4" stroke-linejoin="round"/><path d="M520,1180 Q640,1130 740,1112 Q840,1092 940,1112 Q1030,1130 1100,1170 V1340 H520 Z" fill="#0b0716" opacity="0.18"/>`;
+  const foot = `<rect x="560" y="1300" width="560" height="400" fill="${Lm.wood}" stroke="${INK}" stroke-width="4"/><rect x="560" y="1300" width="560" height="40" fill="${Lm.woodS}" stroke="${INK}" stroke-width="3"/><rect x="545" y="1255" width="42" height="460" fill="${Lm.woodS}" stroke="${INK}" stroke-width="4"/><path d="M990,1530 C960,1500 970,1470 990,1480 C1010,1470 1020,1500 990,1530 Z" fill="#2a1a2e" stroke="${INK}" stroke-width="3"/>`;
+  // her cast shadow: the long-shadow silhouette laid along the floor, over the footboard and up onto the quilt
   const per = PH.perchta({ x: 0, y: 0, k: 1, pose: "long-shadow", silhouette: { color: SHADOW5, stretch: [1, 1] } }, t);
-  const X0 = 150, Y0 = 1650, LX = 640 * grow, A = LX / 204, B = 2.4, C = -0.32;
-  // matrix(a,b,c,d,e,f): x' = a x + c y + e ; y' = b x + d y + f.  figure (x = width cm, y = -height cm):  x' = X0 + height*A ; y' = Y0 + width*B - height*C
-  const mat = `matrix(${0},${B},${-A},${-C},${X0},${Y0})`;
+  const X0 = 0, Y0 = 1690, LX = 820 * grow, A = LX / 204, B = 2.6, C = -0.28;
+  const mat = `matrix(0,${B},${-A},${-C},${X0},${Y0})`;   // x' = X0 + height*A ; y' = Y0 + width*B - height*C
   const shadowFloor = grow > 0.02 ? `<g transform="${mat}" opacity="0.9">${per.svg}</g>` : "";
-  // the head and shoulders land on the quilt (the last 0.3 of the growth)
-  const lh = ramp(grow, 0.8, 1), hx = lerp(700, 790, lh), hy = lerp(1160, 1060, lh);
-  const headSh = lh > 0 ? `<g opacity="${0.85 * lh}" fill="${SHADOW5}"><ellipse cx="${f(hx)}" cy="${f(hy)}" rx="46" ry="54"/><path d="M${f(hx - 130)},${f(hy + 70)} Q${f(hx - 60)},${f(hy - 10)} ${f(hx)},${f(hy + 40)} Q${f(hx + 60)},${f(hy - 10)} ${f(hx + 130)},${f(hy + 70)} Z"/></g>` : "";
-  const svg = r.svg + shadowFloor + q.pillow + q.svg + handsOnly(q.over) + headSh;
+  const lh = ramp(grow, 0.8, 1), hx = lerp(640, 760, lh), hy = lerp(1300, 1180, lh);
+  const headSh = lh > 0 ? `<g opacity="${0.88 * lh}" fill="${SHADOW5}"><ellipse cx="${f(hx)}" cy="${f(hy)}" rx="58" ry="66"/><path d="M${f(hx - 170)},${f(hy + 100)} Q${f(hx - 80)},${f(hy - 20)} ${f(hx)},${f(hy + 50)} Q${f(hx + 80)},${f(hy - 20)} ${f(hx + 170)},${f(hy + 100)} Z"/></g>` : "";
+  const svg = r.svg + q.pillow + q.svg + handsOnly(q.over) + quilt + foot + shadowFloor + headSh;
   return out(cam(K, 820, 1150, fin(svg, 0.3)), []);
 }
+
 // ---------------------------------------------------------------- SHOT 6 (11.30-14.40): 11.30-12.80 Leni close (eyes over the band), 12.80-14.40 Sepp's pillow insert
 export function shot6(x) {
   const t = x.t, u = x.u;

@@ -47,7 +47,9 @@ export const TIMELINE = [
   T("18", 64.46, 70.36, D.shot18), T("19", 70.36, 78.76, D.shot19), T("20", 78.76, 81.16, D.shot20), T("21", 81.16, 84.36, D.shot21), T("22", 84.36, DUR, D.shot22),
 ];
 export const shotAt = (t) => { let s = TIMELINE[0]; for (const q of TIMELINE) if (t >= q.at - 1e-9) s = q; return s; };
-const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3);
+// a caption ends at the next cut unless the line itself is still being said over the cut (L01 runs over shots 1-3)
+const cutAfter = (te) => { const c = TIMELINE.find((q) => q.at >= te - 1e-6 && q.at <= te + 0.3); return c ? c.at : 1e9; };
+const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, cutAfter(LINE[ORDER[i]].end));
 const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 // ---------------------------------------------------------------- one frame
 export const SUBS = { on: true };
@@ -68,11 +70,13 @@ function capBox(ph, y) {
   const w = mx * fs * 0.6 + 24, h = rows.length * fs * 1.08 + 12; return { x0: 540 - w / 2, x1: 540 + w / 2, y0: y - h / 2, y1: y + h / 2 };
 }
 const hit = (b, f) => { const dx = Math.max(b.x0 - f.x, 0, f.x - b.x1), dy = Math.max(b.y0 - f.y, 0, f.y - b.y1); return dx * dx + dy * dy < (f.r * 0.62 + 10) ** 2; };
-function capPick(ph, faces) { let best = CAPY[0], bs = 1e9; for (const y of CAPY) { const b = capBox(ph, y), bad = faces.filter((f) => hit(b, f)).length; if (!bad) return y; if (bad < bs) { bs = bad; best = y; } } return best; }
+// per-time caption slot override (director): lower area (y 1560-1700, above the app buttons) if no face is there, else y 260
+const CAP_LOW = [[22.2, 22.5], [58.2, 59.9], [64.9, 67.1]];
+function capPick(ph, faces, time = -1) { const low = CAP_LOW.some(([a, b]) => time >= a - 0.05 && time <= b + 0.05); let best = CAPY[0], bs = 1e9; for (const y of low ? [1630, 260] : CAPY) { const b = capBox(ph, y), bad = faces.filter((f) => hit(b, f)).length; if (!bad) return y; if (bad < bs) { bs = bad; best = y; } } return best; }
 function phraseAt(ln, t) { const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi; }
 export function parts(time) {
   const b = body(time), ln = lineAtTime(time); let cap = "", box = null;
-  if (ln) { const pi = phraseAt(ln, time); if (pi >= 0) { const ph = ln.phrases[pi], y = capPick(ph, b.faces); cap = captionSvg(ln.phrases, time - ln.at, { ...OPT, y }); box = { ...capBox(ph, y), line: ln.id }; } }
+  if (ln) { const pi = phraseAt(ln, time); if (pi >= 0) { const ph = ln.phrases[pi], y = capPick(ph, b.faces, time); cap = captionSvg(ln.phrases, time - ln.at, { ...OPT, y }); box = { ...capBox(ph, y), line: ln.id }; } }
   return { pic: b.pic, cap, shot: b.shot, faces: b.faces, box };
 }
 export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end }));

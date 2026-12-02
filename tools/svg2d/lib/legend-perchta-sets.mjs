@@ -480,7 +480,7 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
    // moon glow thrown up on the boards
   s += `<path d="M${n(XW0)},${n(yW)} L${n(XW1)},${n(yW)}" stroke="${L.beamS}" stroke-width="${n3(12 / ZK)}"/>`;   // the plate line where the wall meets the ceiling
   // a bunch of dried herbs hangs from the near beam (a detail out of love)
-  { const hp = rayP(cmX(85), yB, 1.6), hs = 1.6 * 0.6; s += `<g transform="translate(${n(hp[0])},${n(hp[1])}) scale(${n(hs * 1.1)})"><path d="M0,0 L0,38" stroke="${INK}" stroke-width="${n3(3 / ZK / hs)}"/>` + [[-12, 0], [0, 6], [12, 0], [-6, 12], [7, 12]].map(([a, b], i) => `<path d="M${a * 0.4},38 q${a},${34 + b} ${a * 1.2},${60 + b}" fill="none" stroke="${["#6a9a4a", "#8aaa5a", "#5a8a5a", "#9aa85a", "#6a9a4a"][i]}" stroke-width="${n3(6 / ZK / hs)}" stroke-linecap="round"/>`).join("") + `<circle cx="-6" cy="98" r="4" fill="#cfa0e0"/><circle cx="10" cy="92" r="4" fill="#cfa0e0"/></g>`; }
+  { const hp = rayP(cmX(85), yB, 1.6), hs = 1.6 * 0.6; s += `<g transform="translate(${n(hp[0])},${n(hp[1])}) scale(${Math.round(hs * 1.1 * 1e4) / 1e4})"><path d="M0,0 L0,38" stroke="${INK}" stroke-width="${n3(3 / ZK / hs)}"/>` + [[-12, 0], [0, 6], [12, 0], [-6, 12], [7, 12]].map(([a, b], i) => `<path d="M${a * 0.4},38 q${a},${34 + b} ${a * 1.2},${60 + b}" fill="none" stroke="${["#6a9a4a", "#8aaa5a", "#5a8a5a", "#9aa85a", "#6a9a4a"][i]}" stroke-width="${n3(6 / ZK / hs)}" stroke-linecap="round"/>`).join("") + `<circle cx="-6" cy="98" r="4" fill="#cfa0e0"/><circle cx="10" cy="92" r="4" fill="#cfa0e0"/></g>`; }
   // the prayer corner (x 30-80): crucifix on the wall, the red holy lamp on its shelf at h 150
   s += `<g transform="translate(${n(cmX(42))},${n(hY(158))}) scale(0.58)"><path d="M0,-70 L0,70 M-38,-30 L38,-30" stroke="${INK}" stroke-width="${n3(22 / ZK / 0.58)}" stroke-linecap="square"/><path d="M0,-70 L0,70 M-38,-30 L38,-30" stroke="#7a4a30" stroke-width="${n3(16 / ZK / 0.58)}" stroke-linecap="square"/><path d="M-3,-24 L-3,50" stroke="#a06a3a" stroke-width="${n3(4 / ZK / 0.58)}"/><circle cx="0" cy="-30" r="9" fill="#d6a870" ${ik(2.4)}/><path d="M-12,-30 q-4,50 6,92 M12,-30 q4,50 -6,92" fill="none" stroke="#c9a24a" stroke-width="${n3(3 / ZK / 0.58)}" stroke-dasharray="5 5"/></g>`;
   // the hall behind the door (visible when the door is open)
@@ -504,7 +504,7 @@ export function bedroom(cam = CAM.bedroom, t = 0, st = {}) {
     g += panel(0.12, 0.88, 0.44, 0.93, OBJ.doorS) + panel(0.16, 0.84, 0.47, 0.9, OBJ.door);
     const hc = q(0.5, 0.215), hr = 24 * Math.cos(a) + 6;
     // the cut-out heart: the hall's moon light shows through, glows faint moon-blue
-    g += `<g transform="translate(${n(hc[0])},${n(hc[1])}) scale(${n(Math.cos(a) * 0.98 + 0.02)},1)"><path d="${heartPath(0, 0, 30)}" fill="#8fa6d8" ${ik(2.6)}/><path d="${heartPath(2, 3, 20)}" fill="#cfe0ff" opacity="${op(0.35 + 0.65 * S.heartGlow)}"/></g>`;
+    g += `<g transform="translate(${n(hc[0])},${n(hc[1])}) scale(${Math.round((Math.cos(a) * 0.98 + 0.02) * 1e4) / 1e4},1)"><path d="${heartPath(0, 0, 30)}" fill="#8fa6d8" ${ik(2.6)}/><path d="${heartPath(2, 3, 20)}" fill="#cfe0ff" opacity="${op(0.35 + 0.65 * S.heartGlow)}"/></g>`;
     g += `<g ${SCR}><path d="${heartPath(hc[0], hc[1], 56)}" fill="#8fb4ff" opacity="${op(S.heartGlow * 0.38)}" transform="translate(0,0)"/></g>`;
     // wear: bare wood by the latch + the kick rail, placed by hand
     g += `<path d="M${pt(q(0.62, 0.5))} q10,-20 34,-10 q10,24 -6,40 q-24,0 -28,-30 Z" fill="#6a9a8a" opacity="0.5"/>`;

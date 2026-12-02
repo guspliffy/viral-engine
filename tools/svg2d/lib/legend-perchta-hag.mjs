@@ -375,7 +375,7 @@ function sackSvg(S, K, t) {
 // Goose (top view): heel pad dia 8 at b 4; three tapered toes from it: middle 40, outer 36 at 38 deg (x webSpread), 3 wide at the root, 4.5 from 80 %, round tip;
 // web between neighbours, concave front edge 12 behind the line joining two tips; claw nub 2 beyond each tip (the figure), 46 long (heel back to the middle tip's cap), 48.8 across the outer tip caps at webSpread 1.
 // Shoe: ONE closed sole 27 x 9 (round toe, waist 6.5 at 40 % from the heel, rounded square heel 7 wide, ball 9 at 70 %).
-export const STAMP = { gooseLen: 46, gooseAcross: 48, heel: 8, toeMid: 40, toeOut: 36, toeAng: 38, toeW0: 3, toeW1: 4.5, webDip: 12, nub: 2, shank: 7, shoeLen: 27, shoeW: 9, shoeWaist: 6.5, shoeHeel: 7 };
+export const STAMP = { gooseLen: 46, gooseAcross: 48, heel: 8, toeMid: 40, toeOut: 36, toeAng: 38, toeW0: 5.5, toeW1: 8, webDip: 12, nub: 2, shank: 7, shoeLen: 27, shoeW: 9, shoeWaist: 6.5, shoeHeel: 7 };
 const arcPts = (c, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
 function toePoly(root, th, L) {
   const u = [Math.sin(th), Math.cos(th)], n = [Math.cos(th), -Math.sin(th)], at = (s, w) => [root[0] + u[0] * s + n[0] * w, root[1] + u[1] * s + n[1] * w], R = 2.25, tipC = at(L, 0);

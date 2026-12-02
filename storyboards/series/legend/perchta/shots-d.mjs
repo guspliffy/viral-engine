@@ -171,32 +171,34 @@ export function shot21(x) {
     const tb = sp(c, SX + 10 + 90 * push, 1392 + 12 * push, 5.09);
     return out(fin(k.svg + se.svg + S.bowl(tb.x, tb.y, tb.k, { state: "full" }), 0.28), [{ x: 540, y: 800, r: 240 }]);
   }
-  // the insert: a flat close-up of the suit front, 60 cm = 1080 px (18 px/cm), no rig; sunMorning light from screen-left
+  // the insert: a flat close-up of the suit front at 30 px/cm (36 cm across), no rig; sunMorning light from screen-left
   const ph = t - 82.66, zz = 1 + 0.1 * clamp(ph / 1.7), bob = 6 * Math.sin(t / 1.6 * Math.PI * 2);
   const SU = "#e2453c", SS = "#b52d33", BT = "#fff0d2", BS = "#efc993", GI = "#7d1d36";
-  let g = `<rect x="-200" y="-300" width="1480" height="2500" fill="${SU}"/>`;
-  g += `<rect x="-200" y="-300" width="420" height="2500" fill="#f0603f" opacity="0.5"/>`;                          // warm light on the left third
-  g += `<rect x="760" y="-300" width="520" height="2500" fill="${SS}" opacity="0.55"/><rect x="900" y="-300" width="380" height="2500" fill="${SS}" opacity="0.5"/><rect x="-200" y="-300" width="120" height="2500" fill="${SS}" opacity="0.35"/>`;   // belly curve: darker toward the edges
-  for (const fy of [180, 500, 810, 1130, 1450, 1760]) g += `<path d="M-200,${fy} Q300,${fy + 50} 540,${fy + 20} T1280,${fy - 30}" fill="none" stroke="${SS}" stroke-width="10" opacity="0.5" stroke-linecap="round"/><path d="M-200,${fy + 14} Q300,${fy + 64} 540,${fy + 34} T1280,${fy - 16}" fill="none" stroke="#f26a4a" stroke-width="5" opacity="0.4"/>`;
-  // the placket: a vertical band through x 540, seam each side
-  g += `<rect x="496" y="-300" width="88" height="2500" fill="#cf3b38" stroke="${INK}" stroke-width="4"/>`;
-  g += `<path d="M496,-300 V2200 M584,-300 V2200" stroke="${SS}" stroke-width="5"/>`;
-  // the gap: the placket opens 14 px between buttons 3 and 4
-  g += `<ellipse cx="540" cy="1160" rx="7" ry="62" fill="${GI}" stroke="${INK}" stroke-width="3"/>`;
-  // the stalk: 144 x 13 px, 30 deg up-right, split fibres at the tip
-  const stalk = (ang, len, shown) => `<g transform="translate(540,1160) rotate(${ang})"><rect x="-6.5" y="${-shown}" width="13" height="${shown}" rx="2" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M3,${-shown + 6} V-4" stroke="#c9983a" stroke-width="4"/><path d="M-3,${-shown} l-6,-16 M4,${-shown} l9,-14" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></g>`;
-  g += stalk(30, 144, 144);
-  if (t >= 83.7) g += stalk(52, 36, 18 + 18 * seg(t, 83.7, 83.78));
-  // buttons 2, 3, 4: 65 px, cream with two holes
-  for (const by of [560, 960, 1360]) g += `<circle cx="540" cy="${by}" r="33" fill="${BT}" stroke="${INK}" stroke-width="4"/><circle cx="540" cy="${by + 3}" r="30" fill="none" stroke="${BS}" stroke-width="5" opacity="0.8"/><circle cx="530" cy="${by - 7}" r="4.5" fill="${GI}"/><circle cx="550" cy="${by - 7}" r="4.5" fill="${GI}"/><ellipse cx="540" cy="${by + 8}" rx="16" ry="7" fill="${INK}" opacity="0.12"/>`;
-  return out(fin(`<g transform="translate(0,${f1(bob)})">${cam(zz, 540, 1160, g)}</g>`, 0.18), []);
+  let g = `<rect x="-300" y="-400" width="1680" height="2700" fill="${SU}"/>`;
+  g += `<rect x="-300" y="-400" width="480" height="2700" fill="#f0603f" opacity="0.5"/>`;
+  g += `<rect x="780" y="-400" width="600" height="2700" fill="${SS}" opacity="0.5"/><rect x="930" y="-400" width="450" height="2700" fill="${SS}" opacity="0.5"/><rect x="-300" y="-400" width="150" height="2700" fill="${SS}" opacity="0.35"/>`;
+  for (const fy of [150, 520, 880, 1230, 1580, 1900]) g += `<path d="M-300,${fy} Q300,${fy + 60} 540,${fy + 24} T1380,${fy - 36}" fill="none" stroke="${SS}" stroke-width="12" opacity="0.5" stroke-linecap="round"/><path d="M-300,${fy + 16} Q300,${fy + 76} 540,${fy + 40} T1380,${fy - 20}" fill="none" stroke="#f26a4a" stroke-width="6" opacity="0.4"/>`;
+  g += `<rect x="470" y="-400" width="140" height="2700" fill="#cf3b38" stroke="${INK}" stroke-width="5"/><path d="M470,-400 V2300 M610,-400 V2300" stroke="${SS}" stroke-width="6"/>`;
+  g += `<ellipse cx="540" cy="1050" rx="12" ry="100" fill="${GI}" stroke="${INK}" stroke-width="4"/>`;
+  const stalk = (ang, shown) => `<g transform="translate(540,1050) rotate(${ang})"><rect x="-13" y="${-shown}" width="26" height="${shown}" rx="3" fill="#ffd23f" stroke="${INK}" stroke-width="7"/><path d="M6,${-shown + 10} V-6" stroke="#c9983a" stroke-width="7"/><path d="M-6,${-shown} l-10,-30 M8,${-shown} l16,-26" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/></g>`;
+  g += stalk(30, 300);
+  if (t >= 83.7) g += stalk(52, 54 + 6 * seg(t, 83.7, 83.78));
+  for (const by of [700, 1400]) g += `<circle cx="540" cy="${by}" r="54" fill="${BT}" stroke="${INK}" stroke-width="6"/><circle cx="540" cy="${by + 5}" r="49" fill="none" stroke="${BS}" stroke-width="8" opacity="0.8"/><circle cx="522" cy="${by - 12}" r="7.5" fill="${GI}"/><circle cx="558" cy="${by - 12}" r="7.5" fill="${GI}"/><ellipse cx="540" cy="${by + 14}" rx="26" ry="11" fill="${INK}" opacity="0.12"/>`;
+  return out(fin(`<g transform="translate(0,${f1(bob)})">${cam(zz, 540, 1050, g)}</g>`, 0.18), []);
 }
 
 // ================================================================================================================ SHOT 22 (S5 house)
 export function shot22(x) {
   const t = x.t, u = x.u;
   const push = ramp(t, 84.4, 89.4), cz = lerp(1, 1.12, E(push)), c = { x: 540, y: lerp(960, 1090, E(push)), z: cz };
-  const h = S.houseOut(c, t, { prints: 1 });
+  const h = S.houseOut(c, t, { prints: 0 });
+  // all 8 prints redrawn here: the lib's pressed-in stamp (no ink, inner shade, dark crescent, white lit rim) but deeper shade and less squash so they read as feet
+  const ff = (430 / 48.8) * 130, Hh = (1560 - 1110) / (430 / 48.8);
+  let trail = "";
+  for (let i = 0; i < 8; i++) { const dd = 130 + 35 * (7 - i), kk = ff / dd, goose = i % 2 === 1, X = -(dd - 130) * 0.2 + (goose ? -18 : 18), qx = 540 + X * kk, qy = 1110 + Hh * kk;
+    const o = { web: 1.15, ang: 180, tone: "night", light: 310, shade: "#8aa0d8", crescent: "#1f2f78", rim: "#ffffff" };
+    trail += `<g transform="translate(${n(qx)},${n(qy)}) scale(1,1) translate(${n(-qx)},${n(-qy)})">` + (goose ? S.goosePrint(qx, qy, kk, o) : S.shoePrint(qx, qy, kk, o)) + `</g>`; }
+  const trailSvg = S.frame(c, trail);
   const out1 = seg(t, 85.6, 86.0);
   const winDark = S.frame(c, `<g opacity="${out1}"><rect x="288" y="1058" width="168" height="150" fill="#2a3470"/><path d="M372,1058 V1208 M288,1133 H456" stroke="#e8eeff" stroke-width="5"/></g>`);
   // snow falls slowly
@@ -206,8 +208,8 @@ export function shot22(x) {
   const f = (430 / 48.8) * 130, Hc = (1560 - 1110) / (430 / 48.8), d = 88, k2 = f / d, px = 540 + (-(d - 130) * 0.2 - 18) * k2, py = 1110 + Hc * k2, fy = 0.85;
   const form = seg(t, 89.6, 89.9);
   let print = "";
-  if (t >= 89.6) print = S.frame(c, `<g opacity="${f1(form * 100) / 100}" transform="translate(${f1(px)},${f1(py)}) scale(${f1(lerp(1.06, 1, form) * 1000) / 1000}) translate(${-f1(px)},${-f1(py)})"><g transform="translate(${f1(px)},${f1(py)}) scale(1,${fy}) translate(${-f1(px)},${-f1(py)})">${S.goosePrint(px, py, k2, { ang: 180, tone: "night", light: 310 })}</g></g>`);
+  if (t >= 89.6) print = S.frame(c, `<g opacity="${f1(form * 100) / 100}" transform="translate(${f1(px)},${f1(py)}) scale(${f1(lerp(1.06, 1, form) * 1000) / 1000}) translate(${-f1(px)},${-f1(py)})"><g transform="translate(${f1(px)},${f1(py)}) scale(1,1) translate(${-f1(px)},${-f1(py)})">${S.goosePrint(px, py, k2, { ang: 180, tone: "night", light: 310, web: 1.15, shade: "#8aa0d8", crescent: "#1f2f78" })}</g></g>`);
   const fl = t >= 89.55 ? `<rect width="${W}" height="${H}" fill="#fff" opacity="${f1(0.05 * pulse(t, 89.6, 89.75) * 100) / 100}"/>` : "";
   const end = t > 92.14 ? dark(1) : "";
-  return out(fin(h.svg + winDark + snow + print + fl, 0.3) + end);
+  return out(fin(h.svg + trailSvg + winDark + snow + print + fl, 0.3) + end);
 }
