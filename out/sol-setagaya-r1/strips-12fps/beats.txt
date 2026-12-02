@@ -1,0 +1,49 @@
+0.00-1.14 | shot S01a | L01: "He killed a whole family in their home." | picture: the window slides open, a glove on the sill
+1.14-2.07 | shot S01b | L01: "He killed a whole family in their home." | picture: a sneaker steps down past the toothbrushes
+2.07-3.00 | shot S02 | L02: "Then he didn't leave." | picture: his shadow slides past two closed doors
+3.00-4.51 | shot S03 | L03: "He opened their fridge. And ate their ice cream." | picture: a masked man eats ice cream at the open fridge
+4.51-6.03 | shot S03.2 | L03: "He opened their fridge. And ate their ice cream." | picture: a masked man eats ice cream at the open fridge
+6.03-7.54 | shot S04 | L04: "Four of them. Right at their kitchen table." | picture: over his shoulder: four empty cups
+7.54-9.05 | shot S04.2 | L04: "Four of them. Right at their kitchen table." | picture: over his shoulder: four empty cups
+9.05-11.11 | shot S05 | L05: "Upstairs, the mom, the dad, and their two little kids were already dead." | picture: dark stairs up to the closed doors
+11.11-13.06 | shot S05b | L05: "Upstairs, the mom, the dad, and their two little kids were already dead." | picture: the family photo on the fridge
+13.06-15.67 | shot S06 | L06: "Japan calls it the Setagaya family murder." | picture: the house from the park, one lit window, a shape
+15.67-19.96 | shot S07 | L07: "Tokyo. The 30th of December, 2000. Just before midnight." | picture: calendar, 30 crossed; clock 11:30; New Year pine
+19.96-24.48 | shot S08 | L08: "Their house stood at the edge of a dark park. Almost every house around it was gone." | picture: the lone house among empty lots
+24.48-28.00 | shot S09 | L09: "Only four were left. Nobody close enough to hear." | picture: four lit houses, the lights go out
+28.00-28.99 | shot S10a | L10: "He climbed the fence. Stepped onto the air conditioner. And slid open the bathroom window." | picture: he climbs the fence
+28.99-30.80 | shot S10b | L10: "He climbed the fence. Stepped onto the air conditioner. And slid open the bathroom window." | picture: his shoe on the AC box
+30.80-32.77 | shot S10c | L10: "He climbed the fence. Stepped onto the air conditioner. And slid open the bathroom window." | picture: the bathroom window from outside, a glove
+32.77-35.29 | shot S11 | L11: "The little boy was asleep in his room." | picture: the boy's door ajar, night light, toy train
+35.29-36.47 | shot S12 | L12: "Downstairs, the father must have heard it. He ran up the stairs." | picture: legs running up the stairs, hand on the rail
+36.47-37.65 | shot S12.2 | L12: "Downstairs, the father must have heard it. He ran up the stairs." | picture: legs running up the stairs, hand on the rail
+37.65-38.83 | shot S12.3 | L12: "Downstairs, the father must have heard it. He ran up the stairs." | picture: legs running up the stairs, hand on the rail
+38.83-42.68 | shot S13 | L13: "The killer's own knife broke. So he took one from their kitchen." | picture: the knife block, one knife lifts out
+42.68-45.70 | shot S14 | L14: "By five past midnight, it was over." | picture: hall clock 12:05, the light under a door goes out
+45.70-47.19 | shot S15 | L15: "But he'd cut his own hand." | picture: his gloved fist, clenched
+47.19-50.37 | shot S16 | L16: "So he opened their first aid kit. And patched himself up." | picture: he patches himself from their first aid kit
+50.37-53.54 | shot S17 | L17: "Then he went through their drawers. And dumped their papers in the bathtub." | picture: papers dumped in the bathtub
+53.54-57.00 | shot S18 | L18: "He drank four bottles of their tea. And ate a melon." | picture: the table: cups, tea bottles, melon rind
+57.00-61.86 | shot S19 | L19: "At 1:18 in the morning, someone went online on the family computer." | picture: the computer wakes in the dark study
+61.86-63.35 | shot S20 | L20: "For five minutes." | picture: screen glow on the empty chair, 1:23
+63.35-66.17 | shot S21 | L21: "Then he stayed. Maybe until morning." | picture: dawn: the dent in the sofa
+66.17-69.18 | shot S22 | L22: "At 10:40 the next morning, Grandma came to visit." | picture: grandma at the door with her key
+69.18-73.05 | shot S23 | L23: "The house was silent. The ice cream cups were still on the table." | picture: her view: the cups still on the table
+73.05-75.90 | shot S24 | L24: "And the killer had left almost everything behind." | picture: police tape, the table from above
+75.90-77.10 | shot S25a | L25: "His jacket. His hat. His gloves. His knife." | picture: evidence: his jacket
+77.10-77.98 | shot S25b | L25: "His jacket. His hat. His gloves. His knife." | picture: evidence: his hat
+77.98-78.91 | shot S25c | L25: "His jacket. His hat. His gloves. His knife." | picture: evidence: his gloves
+78.91-79.56 | shot S25d | L25: "His jacket. His hat. His gloves. His knife." | picture: evidence: his broken knife
+79.56-81.18 | shot S26 | L26: "His fingerprints. His blood. His DNA." | picture: the lab: a lifted print, a swab
+81.18-82.41 | shot S26.2 | L26: "His fingerprints. His blood. His DNA." | picture: the lab: a lifted print, a swab
+82.41-83.24 | shot S26.3 | L26: "His fingerprints. His blood. His DNA." | picture: the lab: a lifted print, a swab
+83.24-85.54 | shot S27 | L27: "Police were sure they'd have him in weeks." | picture: detectives pin photos, coffee
+85.54-89.71 | shot S28 | L28: "His sweatshirt? Only 130 like it were ever sold in Japan." | picture: a rack of sweatshirts, one grey with purple sleeves
+89.71-93.84 | shot S29 | L29: "His shoes were made in South Korea. His handkerchief smelled of cologne." | picture: a detective sniffs the handkerchief
+93.84-97.04 | shot S30 | L30: "In his bag, there was sand. From a desert in America." | picture: sand poured on a tray
+97.04-101.51 | shot S31 | L31: "His DNA said his mother was European. And his father, East Asian." | picture: two DNA printouts slide together
+101.51-105.65 | shot S32 | L32: "Every clue pointed somewhere. Not one pointed to a name." | picture: the board: every string ends at one empty card
+105.65-108.40 | shot S33 | L33: "Every year, police still go back to that house. The reward is twenty million yen." | picture: officers bow at the gate, flowers
+108.40-111.15 | shot S33.2 | L33: "Every year, police still go back to that house. The reward is twenty million yen." | picture: officers bow at the gate, flowers
+111.15-114.68 | shot S34 | L34: "And still, nobody knows who he is." | picture: the empty card
+114.68-117.88 | shot S35 | L35: "So tonight... check your bathroom window." | picture: the window open a crack, the toothbrushes
