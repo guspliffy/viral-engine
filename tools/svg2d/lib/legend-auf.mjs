@@ -122,6 +122,7 @@ function foreArm(E, Wr, o) {
   const dx = Wr[0] - E[0], dy = Wr[1] - E[1], L = Math.max(30, Math.hypot(dx, dy)), ang = Math.atan2(dx, -dy) * 180 / Math.PI;
   let s = attachedArm({ root: { x: 0, y: 0 }, hand: { x: 0, y: -L }, scale: o.scale, sleeve: o.sleeve, skin: o.skin, pose: o.pose ?? "open", bar: o.bar, look: "simple" });
   if (o.bare) s = s.replace(/<path d="M-9\d,26 Q0,48[^>]*\/>/, "").replace(/<path d="M-40,[^>]*opacity="0.7"\/>/, "");
+  if (o.noHand) { const id = uid("nh"); s = `<clipPath id="${id}"><rect x="-2000" y="${f(-L + 2)}" width="4000" height="4000"/></clipPath><g clip-path="url(#${id})">${s}</g>`; }   // the sleeve and cuff only (the scene draws its own hand at the wrist)
   if (o.handOnly) { const id = uid("hn"); s = `<clipPath id="${id}"><rect x="-2000" y="${f(-L - 2000)}" width="4000" height="${f(2000 + Math.min(L * 0.12, 22))}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; }
   return `<g transform="translate(${f(E[0])},${f(E[1])}) rotate(${f(ang)}) scale(${f((o.mirror ? -1 : 1) * (o.sq ?? 1))},1)">${s}</g>`;
 }
@@ -204,11 +205,11 @@ function headLukas(hy, st, C, iw) {
     const open = clamp(1 - (st.blink || 0)), fr = clamp(st.fear || 0), eh = R.eh * (1 + 0.22 * fr) * Math.max(0.05, open) * (1 - 0.3 * clamp(st.strain || 0)), ey = eyeY;
     if (open < 0.18) p += strokeP(`M52,${ey + 1} Q66,${ey + 7} 80,${ey}`, 4.5, INK);
     else { const id = uid("ae"), topD = `M52,${f(ey + 2)} Q64,${f(ey - eh * 1.3)} 81,${f(ey - eh * 0.4)}`, sh = `${topD} Q82,${f(ey + eh * 0.7)} 68,${f(ey + eh * 0.85)} Q58,${f(ey + eh * 0.7)} 52,${f(ey + 2)} Z`, ir = R.eh * 0.9 * (1 - fr * 0.14);
-      p += `<clipPath id="${id}"><path d="${sh}"/></clipPath><path d="${sh}" fill="#f8f4ee"/><g clip-path="url(#${id})"><ellipse cx="${f(72 + Math.max(-1, Math.min(1, st.look || 0)) * 4)}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.72)}" ry="${f(ir)}" fill="${R.iris}"/><ellipse cx="${f(74 + Math.max(-1, Math.min(1, st.look || 0)) * 4)}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.38)}" ry="${f(ir * 0.56)}" fill="#141021"/><circle cx="76" cy="${f(ey - ir * 0.45)}" r="${f(ir * 0.28)}" fill="#fff"/></g>` + strokeP(topD, 4.5, INK); }
+      p += `<clipPath id="${id}"><path d="${sh}"/></clipPath><path d="${sh}" fill="#f8f4ee"/><g clip-path="url(#${id})"><ellipse cx="${f(72 + Math.max(-1, Math.min(1, st.look || 0)) * (st.lookGain ?? 4))}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.72)}" ry="${f(ir)}" fill="${R.iris}"/><ellipse cx="${f(74 + Math.max(-1, Math.min(1, st.look || 0)) * (st.lookGain ?? 4))}" cy="${f(ey - eh * 0.08 + (st.lookY || 0) * eh * 0.35)}" rx="${f(ir * 0.38)}" ry="${f(ir * 0.56)}" fill="#141021"/><circle cx="76" cy="${f(ey - ir * 0.45)}" r="${f(ir * 0.28)}" fill="#fff"/></g>` + strokeP(topD, 4.5, INK); }
     const lift = fr * 9 + clamp(st.brow || 0) * 11, knit = clamp(st.strain || 0) * 8 + clamp(st.stern || 0) * 6;
     p += strokeP(`M48,${f(ey - 21 - lift * 0.3)} Q64,${f(ey - 31 - lift)} 86,${f(ey - 24 - lift * 1.2 + knit)}`, R.bw, hairS);
     // mouth in profile: the line runs back from the lips
-    const op_ = Math.max(clamp(st.talk || 0), fr * 0.7), sm = clamp(st.smile || 0) - 0.5 * clamp(st.stern || 0), my = 70;
+    const op_ = Math.max(clamp(st.talk || 0), clamp(st.mouthFear ?? st.fear ?? 0) * 0.7), sm = clamp(st.smile || 0) - 0.5 * clamp(st.stern || 0), my = 70;
     if ((st.strain || 0) > 0.3) p += `<path d="M97,${my - 3} L78,${my - 2} L80,${my + 6} L96,${my + 5} Z" fill="#f4eee6" stroke="${R.lip}" stroke-width="3" stroke-linejoin="round"/>`;
     else if (op_ > 0.12) p += `<path d="M98,${my - 3} Q88,${my - 2} 80,${my} Q86,${f(my + 4 + op_ * 14)} 96,${f(my + 5 + op_ * 9)} Z" fill="#5c2129" stroke="${R.lip}" stroke-width="3" stroke-linejoin="round"/>`;
     else p += strokeP(`M96,${my} Q87,${f(my + 2 + sm * 2)} 79,${f(my - 1 - sm * 5)}`, 4.5, R.lip);
@@ -247,7 +248,7 @@ function headLukas(hy, st, C, iw) {
   // the nose: a small soft underside, the bridge line fades in as the head turns
   o += strokeP(`M${f(nx - nd * 9)},${R.noseY - 2} Q${f(nx + nd * a * 4)},${R.noseY + 8} ${f(nx + nd * (9 + a * 8))},${R.noseY - 2}`, 4, lineC) + strokeP(`M${f(nx + nd * (2 + a * 4))},${R.noseY - 26} Q${f(nx + nd * (7 + a * 11))},${R.noseY - 10} ${f(nx + nd * (9 + a * 8))},${R.noseY - 2}`, 3.5, lineC, `opacity="${op((a - 0.1) * 2.5)}"`);
   if (!oma) o += `<circle cx="${f(nx + nd * a * 6)}" cy="${R.noseY - 2}" r="9" fill="${A.blush}" opacity="0.2"/>`;
-  o += mouthF(mx, R.mouthY, R.mw * (0.8 + 0.2 * Math.abs(c)), { ...fe, lip: R.lip, lw: 4.5 });
+  o += mouthF(mx, R.mouthY, R.mw * (0.8 + 0.2 * Math.abs(c)), { ...fe, fear: st.mouthFear ?? fe.fear, lip: R.lip, lw: 4.5 });   // mouthFear: the mouth's own fear (default = the face's fear), so the eyes can stay wide while the lips close
   if (oma) {
     // round glasses; the grey hair parted in the middle and pulled back behind the ears
     eyes.forEach(({ g, e, far }) => { o += `<ellipse cx="${f(e[0])}" cy="${eyeY}" rx="${f(25 * far)}" ry="24" fill="#ffffff" fill-opacity="0.12" stroke="${C.glass}" stroke-width="4"/>` + (g * s > 0.3 ? "" : strokeP(`M${f(e[0] + g * 25 * far)},${eyeY - 3} L${f(P(g * (rx - 4), 0, 4)[0])},${eyeY - 6}`, 3.5, C.glass)); });
@@ -283,7 +284,7 @@ function auHead(hy, r, C, iw, t) {
   let o = "";
   // lank hair behind the head (sways)
   const hair = (front) => { let h = ""; for (let i = 0; i < 15; i++) { const u = -1 + i / 7, l = u * 70, base = P(l, -96 + Math.abs(u) * 30, -20 - 40 * (1 - Math.abs(u))); if ((base[2] > 0) !== front) continue;
-    const sw = Math.sin(t * 1.3 + i * 0.7) * 10 + jit(i * 3.3, 6), L = (150 + 70 * hash(i * 1.7)) * (r.hairUp ? -1.1 : 1), x0 = base[0], y0 = base[1] - (r.hairUp ? 60 : 0), dx = x0 * 0.22 + sw;
+    const hu = clamp(+r.hairUp || 0), sw = Math.sin(t * 1.3 + i * 0.7) * 10 + jit(i * 3.3, 6), L = (150 + 70 * hash(i * 1.7)) * (1 - 2.1 * hu), x0 = base[0], y0 = base[1] - 60 * hu, dx = x0 * 0.22 + sw;   // hairUp 0..1: the hair lifts from hanging to streaming up
     h += strokeP(`M${f(x0)},${f(y0)} C${f(x0 * 1.25)},${f(y0 + 50)} ${f(x0 * 1.3 + dx)},${f(y0 + L * 0.6)} ${f(x0 * 1.15 + dx * 1.6)},${f(y0 + L)}`, 7 + 3 * hash(i), i % 3 ? C.auHair : C.auHairS, `opacity="0.92"`); } return h; };
   o += hair(false);
   if (c >= -0.25 && Math.abs(s) > 0.82) {   // profile: the long skull, a deep socket, the grin cut back toward the ear
@@ -363,6 +364,8 @@ function rigJoints(B, st, t) {
     hipY = lerp(-650, -480, ku) + (st.sink || 0) * 60; lean = st.lean ?? 30; ankL = [130, -B.ank, 300]; ankR = [-110, lerp(-B.ank, -40, ku), lerp(-250, -420, ku)]; poleR = [0, lerp(0.1, 1, ku), lerp(1, 0.6, ku)]; }
   else if (pose === "fall") { hipY = -470; lean = st.lean ?? 62; ankL = [120, -40, -380]; ankR = [-120, -40, -390]; poleL = poleR = [0, 1, 0.6]; hipZ = 40; }
   else { ankL = [B.hipW + 14, -B.ank, 10 + (st.wt || 0) * 30]; ankR = [-B.hipW - 14, -B.ank, -10]; hipY += 10; }
+  if (st.footL) ankL = [ankL[0], ankL[1] - st.footL, ankL[2]];   // footL / footR (mm): the boot sits higher on screen = planted deeper into the scene (a step through a door)
+  if (st.footR) ankR = [ankR[0], ankR[1] - st.footR, ankR[2]];
   const L = rad(lean), Tl = rad(st.tilt || 0), hip = [Math.sin(Tl) * 20, hipY, hipZ];
   const sp = (h) => [hip[0] + h * Math.sin(Tl), hip[1] - h * Math.cos(L) * Math.cos(Tl), hip[2] + h * Math.sin(L)];
   const up = [Math.sin(Tl) * 0, -Math.cos(L), Math.sin(L)], fwd = [0, Math.sin(L), Math.cos(L)];
@@ -387,11 +390,12 @@ function rigJoints(B, st, t) {
 // always come OVER his shoulders and the legs always wrap round his waist.
 function riderJoints(J, B, r, t) {
   const sec = B.sec, bb = sec[3][2], packed = r.packed ?? true, PK = packed ? 112 : 0;
-  const O = J.sp(400), up = r.upright ? [0, -1, 0] : J.up, fwd = r.upright ? [0, 0, 1] : J.fwd, lat = [1, 0, 0];
+  const upU = clamp(r.uprightU ?? (r.upright ? 1 : 0)), nrm = (v) => scl(v, 1 / (len(v) || 1));   // upright 0..1 (a ramp: the creature straightens from lying along his back to standing over it)
+  const O = J.sp(400), up = upU >= 1 ? [0, -1, 0] : upU <= 0 ? J.up : nrm(add(scl(J.up, 1 - upU), scl([0, -1, 0], upU))), fwd = upU >= 1 ? [0, 0, 1] : upU <= 0 ? J.fwd : nrm(add(scl(J.fwd, 1 - upU), scl([0, 0, 1], upU))), lat = [1, 0, 0];
   const lift = clamp(r.lift || 0), wgt = clamp(r.weight ?? 0.5), lean = clamp(r.lean || 0), g = r.side ?? 1, grip = clamp(r.grip ?? 0.6);
   const F = (x, u, w) => add(add(add(O, scl(lat, x)), scl(up, u + lift * 520)), scl(fwd, w - lift * 300));
   const brC = Math.sin(t * 1.7 + 1) * 8, hun = wgt * 24;
-  const arch = r.upright ? 1 : 0, pelvis = F(0, -150 - hun, -(bb + PK + 40)), mid = F(0, 20 - hun, -(bb + PK + 66 + hun + arch * 40)), chest = F(g * 10 * lean, 150 - hun + brC * 0.3, -(bb + 70 + PK * 0.45 + hun + arch * 90)), neck = F(g * (40 * lean + (r.dx || 0) * 0.5), 246 - hun + (r.rise || 0) * 0.55, lerp(-(bb * 0.55), 10, lean));
+  const arch = upU, pelvis = F(0, -150 - hun, -(bb + PK + 40)), mid = F(0, 20 - hun, -(bb + PK + 66 + hun + arch * 40)), chest = F(g * 10 * lean, 150 - hun + brC * 0.3, -(bb + 70 + PK * 0.45 + hun + arch * 90)), neck = F(g * (40 * lean + (r.dx || 0) * 0.5), 246 - hun + (r.rise || 0) * 0.55, lerp(-(bb * 0.55), 10, lean));
   const rise = r.rise || 0, hdx = r.dx || 0, headC = F(g * (lerp(-26, 152, lean) + hdx), lerp(372, 318, lean) + brC * 0.2 - hun + rise, lerp(-86, 64, lean));
   const sL = F(98, 170 - hun, -(bb + 56)), sR = F(-98, 170 - hun, -(bb + 56));
   const arms = r.arms ?? "chest", sl = clamp(r.slide ?? 1), gp = 1 - grip * 0.3;
@@ -456,6 +460,9 @@ function riderItems(R, r, Pj, C, iw, t, yaw) {
     const pose = "palm";
     const hand = foreArm(e, w, { scale: 0.5, sleeve: C.au, skin: C.au, pose, sq: 0.6, bare: 1, handOnly: 1, mirror: (g > 0) !== (s >= 0) });
     items.push({ d: (a[2] + e[2] + w[2]) / 3 + 1, svg: lb.fill + lb.ink + hand, rider: 1 });
+    // handsOnly 3 (the grey hands on his chest): the wrist + forearm from his shoulder tip to the hand is drawn again OVER his sleeves, so the hand is never cut off from its arm
+    if (r.handsOnly === 3) { const p0 = S(R.F(gx * 40, r.armUp ?? 190, -40)), p1 = S(R.F(gx * 215, 70, 0)), q0 = [lerp(p0[0], p1[0], 0.8), lerp(p0[1], p1[1], 0.8)], fr = bonyLimb([q0, p1, w], [45.6, 44, 34], C.au, C.auS, iw);
+      items.push({ d: 5e3, svg: fr.fill + fr.ink + hand, rider: 1 }); }
   });
   // legs folded round his waist: one bony limb hip -> knee -> ankle, the long foot hooked forward round his belly
   const dsv = clamp(r.dissolve || 0);
@@ -498,7 +505,7 @@ function person(kind, st, t) {
     let o = th.ink + sh.ink + th.fill + sh.fill;
     if (!oma) o += strokeP(`M${f(kk[0] - 30)},${f(kk[1] - 12)} q20,14 46,4 M${f(kk[0] - 22)},${f(kk[1] + 10)} q16,8 36,0`, 4, legS, `opacity="0.8"`) + strokeP(`M${f(a[0])},${f(a[1])} L${pp(kk)} L${pp(b)}`, 3, "#e0b04a", `opacity="${c < -0.2 ? 0 : 0.35}" stroke-dasharray="8 10"`);
     // boot or slipper: profile or front shape
-    const fl = an[1] > -B.ank - 10, side = Math.abs(s) > 0.45, gs = s >= 0 ? 1 : -1, footRot = J.pose === "kneel" && g < 0 ? 60 * J.ku : J.pose === "fall" ? 70 : 0;
+    const fl = an[1] > -B.ank - 10 - ((g > 0 ? st.footL : st.footR) || 0), side = Math.abs(s) > 0.45, gs = s >= 0 ? 1 : -1, footRot = J.pose === "kneel" && g < 0 ? 60 * J.ku : J.pose === "fall" ? 70 : 0;
     const bc = oma ? C.slip : C.boot, bs = oma ? C.slip : C.bootS, kb = oma ? 0.62 : 0.8;
     let bt;
     if (side) { const pts = BOOT.map(([z, yy]) => [z * gs * kb, yy * kb]); bt = `<g transform="translate(${f(b[0])},${f(b[1] + (oma ? 30 : 0))}) rotate(${f(gs * footRot)})"><path d="${loop(oma ? [[-60 * gs, 10], [60 * gs, -12], [130 * gs, 10], [140 * gs, 44], [-64 * gs, 44]] : pts)}" fill="${bc}" ${sk(iw)}/>` + (oma ? `<path d="M${f(10 * gs)},-6 Q${f(70 * gs)},-14 ${f(120 * gs)},10" stroke="${C.fur}" stroke-width="16" fill="none" stroke-linecap="round"/>` : `<path d="M${f(-72 * gs)},60 L${f(162 * gs)},60 L${f(158 * gs)},80 L${f(-72 * gs)},80 Z" fill="${C.sole}"/><path d="M${f(-58 * gs)},-100 L${f(48 * gs)},-100" stroke="${bs}" stroke-width="10"/>` + strokeP(`M${f(60 * gs)},-10 Q${f(110 * gs)},10 ${f(150 * gs)},50`, 10, C.snow, `opacity="0.85"`)) + `</g>`; }
@@ -580,15 +587,21 @@ function person(kind, st, t) {
     items.push({ d: -(bb + 56) * c + 0.8, svg: pk });
   }
   // arms
-  const sleeve = cloth, armSvg = (sh, el, wr, g, pose, bar) => {
+  const sleeve = cloth, armSvg = (sh, el, wr, g, pose, bar, ff) => {
     const a0 = S(sh), a = [a0[0], a0[1] + B.upW * 0.34, a0[2]], e = S(el), w = S(wr), up = seg(a, e, B.upW, B.upW * 0.86, sleeve, iw, [0, 0]);
-    const fa = foreArm(e, w, { scale: B.palm, sleeve, skin: C.skin === undefined ? A.skin : (oma ? C.oSkin : C.skin), pose, bar, mirror: (g > 0) !== (s >= 0 ? c >= 0 : c < 0) });
+    const fa = foreArm(e, w, { scale: B.palm, sleeve, skin: C.skin === undefined ? A.skin : (oma ? C.oSkin : C.skin), pose, bar, noHand: g > 0 ? st.noHandL : st.noHandR, mirror: (g > 0) !== (s >= 0 ? c >= 0 : c < 0) });
     const ec = `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(B.upW * 0.43 + iw / 2)}" fill="${INK}"/>`, ef = `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(B.upW * 0.43)}" fill="${sleeve}"/>`;
     const dx2 = w[0] - e[0], dy2 = w[1] - e[1], dd = Math.hypot(dx2, dy2) || 1, cr = strokeP(`M${f(e[0] - dy2 / dd * 20 + dx2 / dd * 6)},${f(e[1] + dx2 / dd * 20 + dy2 / dd * 6)} q${f(dx2 / dd * 18)},${f(dy2 / dd * 18)} ${f(-dy2 / dd * 26)},${f(dx2 / dd * 26)}`, 4, clothS, `opacity="0.8"`);
     const cap = [`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.5 + iw / 2)}" fill="${INK}"/>`, `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(B.upW * 0.5)}" fill="${sleeve}"/>`];   // a round shoulder the width of the sleeve (no puff, no plank corner)
-    return { d: (a[2] + e[2] + w[2]) / 3 + 1, svg: cap[0] + up.ink + ec + fa + up.fill + cap[1] + ef + cr + strokeP(`M${f(a[0])},${f(a[1])} L${f((a[0] + e[0]) / 2)},${f((a[1] + e[1]) / 2)}`, B.upW * 0.25, clothS, `opacity="0.35"`) };
+    // the elbow's outer arc (ink on the outside of the bend only; a straight arm gets none)
+    const rr = B.upW * 0.43, ua = [(e[0] - a[0]), (e[1] - a[1])], ul = Math.hypot(ua[0], ua[1]) || 1, ob = [ua[0] / ul - dx2 / dd, ua[1] / ul - dy2 / dd], obl = Math.hypot(ob[0], ob[1]), od = obl > 1e-3 ? [ob[0] / obl, ob[1] / obl] : [0, 1];
+    const p1 = [e[0] - od[1] * rr, e[1] + od[0] * rr], p2 = [e[0] + od[1] * rr, e[1] - od[0] * rr], mid2 = [e[0] + od[0] * rr, e[1] + od[1] * rr];
+    const elbowArc = `<path d="M${pp(p1)} A${f(rr)},${f(rr)} 0 0 ${(p1[0] - e[0]) * (mid2[1] - e[1]) - (p1[1] - e[1]) * (mid2[0] - e[0]) > 0 ? 1 : 0} ${pp(p2)}" fill="none" ${sk(iw)} opacity="${op(obl * 1.6)}"/>`;
+    const shade = strokeP(`M${f(a[0])},${f(a[1])} L${f((a[0] + e[0]) / 2)},${f((a[1] + e[1]) / 2)}`, B.upW * 0.25, clothS, `opacity="0.35"`);
+    // ff (st.foreFrontL / R): the forearm + cuff + hand drawn OVER the upper arm (the elbow stays round on top), so a folded arm shows its cuff
+    return { d: (a[2] + e[2] + w[2]) / 3 + 1, svg: ff ? cap[0] + up.ink + ec + up.fill + cap[1] + ef + cr + shade + fa + `<circle cx="${f(e[0])}" cy="${f(e[1])}" r="${f(rr + iw / 2)}" fill="${sleeve}"/>` + elbowArc : cap[0] + up.ink + ec + fa + up.fill + cap[1] + ef + cr + shade };
   };
-  items.push(armSvg(J.shL, J.eL, J.wL, 1, st.poseL ?? "open", st.barL), armSvg(J.shR, J.eR, J.wR, -1, st.poseR ?? "open", st.barR));
+  items.push(armSvg(J.shL, J.eL, J.wL, 1, st.poseL ?? "open", st.barL, st.foreFrontL), armSvg(J.shR, J.eR, J.wR, -1, st.poseR ?? "open", st.barR, st.foreFrontR));
   // neck + scarf ring + head
   const hc = S(J.head), nb = S(J.sp(B.spine + 10)), hy = yaw + (st.turn || 0), tilt = (st.headTilt || 0) + (st.strain || 0) * Math.sin(t * 30) * 0.8;
   const HK = B.headK, skin = oma ? C.oSkin : C.skin, skinS = oma ? C.oSkinS : C.skinS;
@@ -727,6 +740,34 @@ export function shadowOf(inner, o) {
 }
 // the Aufhocker's head alone (head mm, centre 0,0), for the ear ECU and the face sheet
 export const auHeadSvg = (hy, r = {}, t = 0, iw = 4, night = 0) => auHead(hy, r, T(A, night), iw, t);
+
+// ---------------------------------------------------------------- his hand laid across the creature's forearm (shots 19, 20)
+// gp = the grip point (screen px), du = unit vector along the forearm, skin colour, hw = half the forearm's width (px).
+// Four fingers lie over the arm and past its far edge; the THUMB comes round the other way (from the near edge, over the arm, its tip
+// curling round the far side beside the index finger). open 0..1 lets go: fingers lift and uncurl away from the arm.
+export function gripOverArm(gp, du, skin, o = {}) {
+  const nv = [-du[1], du[0]], hw = o.hw ?? 24, open = clamp(o.open || 0), fw = 14.5, ow = 20, fade = op(1 - open);
+  const P2 = (a, b) => [gp.x + du[0] * a + nv[0] * b, gp.y + du[1] * a + nv[1] * b];
+  const line = (d, w, col) => `<path d="${d}" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" fill="none"/>`;
+  let thumb = "", fing = "";
+  // the thumb: base at the palm side (near edge), running diagonally over the arm, its tip round the far edge
+  { const b0 = P2(-50 + open * 14, -(hw + 8) - open * 30), b1 = P2(-44, hw * 0.1), b2 = P2(-26 + open * 8, hw + 8 - open * 36), d = `M${pp(b0)} Q${pp(b1)} ${pp(b2)}`;
+    thumb = line(d, 27, INK) + line(d, 21, skin) + line(`M${pp(P2(-40, hw * 0.3))} L${pp(P2(-34, hw * 0.75))}`, 3, mix(skin, "#8a5a46", 0.4)); }
+  for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 15, bulge = i === 0 || i === 3 ? 0.7 : 1, lift = open * (10 + 4 * i), x0 = P2(a, -(hw + 6) + open * (hw * 0.9)), x1 = P2(a - open * 12 * (i - 1.5), hw + 12 * bulge - open * (hw * 1.2)), cc = P2(a + 6, open * -6),
+      d = `M${pp(x0)} Q${pp(cc)} ${pp([x1[0] + nv[0] * -lift * 0.0, x1[1]])}`;
+    fing += line(d, ow, INK) + line(d, fw, skin); }
+  return `<g opacity="${fade}">${thumb}${fing}</g>`;
+}
+
+// ---------------------------------------------------------------- the pack on its coat hook (shots 22, 23, 23b)
+// The hall's hooks (legend-auf-sets hall): hook i at x = hookX + 30 + 110 i, drawn M x,hookY q0,40 22,40. The bag's grab loop sits ON the
+// hook (the loop's apex touches the underside of the hook's curve, the iron drawn over it again), the bag hangs from there. Returns { svg, x, y, sc }
+// (x, y = the bag's origin on screen; sc = its scale).
+export function packOnHook(hookX, hookY, t, o = {}) {
+  const x = hookX + 30 + 110 * (o.i ?? 4), sc = o.s ?? 0.77, ty = hookY + 41 + sc * 252.5;
+  const hook = `<path d="M${x},${hookY} q0,40 22,40" stroke="#2a2a3a" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  return { svg: `<g transform="translate(${f(x + 13)},${f(ty)}) scale(${sc})">${backpack("hang", { snow: o.snow ?? 1, drip: o.drip }, t)}</g>` + hook, x: x + 13, y: ty, sc };
+}
 
 // ---------------------------------------------------------------- Lukas's backpack, the title prop (mm, origin = bag centre)
 // rounded top, a 14 cm deep side panel with a shade side, a top grab loop (it hangs from THIS), a zip arc with the red felt
