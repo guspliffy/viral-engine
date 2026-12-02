@@ -513,6 +513,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 | Bloody Mary (1 Dec) | Opus | yes | 15 | yes | ? | ? |
 | Villisca (1 Dec) | Opus | yes | 8 | yes | ? | ? |
 | Setagaya (1 Dec) | Opus | yes | 15 | yes | ? | ? |
+| Tiktik (2 Dec) | Fable people (Sol creature ref), Opus sets | yes | 15 (people 10, sets 4, combined 1) | no (one check) | ? | ? |
 
 From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
 
