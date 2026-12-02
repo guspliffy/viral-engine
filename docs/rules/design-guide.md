@@ -519,7 +519,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 |---|---|---|---|---|---|
 | La Mano Peluda (1 Dec) | no | 13 | yes, 9 | ? | source of v1 |
 | The Axeman (1 Dec) | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
-| Setagaya (1 Dec) | yes | 15 (all 6 models + every opening angle touched) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) after a director push to v3 | ? | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
+| Setagaya (1 Dec) | yes | 15 (all 6 models + every opening angle touched) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) after a director push to v3 | 40 (17 arms/legs/body joins, 9 timing of picture vs line, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
 
 **Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
 newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
