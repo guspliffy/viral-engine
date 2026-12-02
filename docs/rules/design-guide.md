@@ -199,6 +199,10 @@ Realistic within the style means: the simple shapes keep true human relations.
    a still that passed review, held for 3.5 s with one boot in the air, was "a cutout hung in the doorway" (*).
 8. **Bodies that overlap.** Each arm joins its own shoulder and stays on its own torso's layer (a dancer crossing
    another gave her two right arms). A foreground elbow or sleeve never covers another person's head (*).
+9. **One body, one outline (Setagaya r1, NEW).** A figure seen through glass or a gap is drawn once and continues
+   across the edge; its shadow moves with it (a sharp figure in the window gap plus his own unmoved shadow 220 px
+   beside it = two men). Clothing details (buttons, belt ends, scarf tail, coat tabs, hip bag) are children of their
+   body part: test them at the pose's extreme bend and turn, never left floating where the body was.
 
 ## A5. A body in bed, cloth, and things under cloth
 
@@ -244,6 +248,10 @@ cutting across a child (the fixed version was still "bolt upright" for Sol) (*).
   the forehead to a bobble it is a nightcap). Old hair: parted, pulled back, an ear visible, 5-6 lighter streaks (two
   flaps are a nun's veil). Thinning hair: tufts above the ears and 4-5 strands over a skin-coloured crown (a grey dome
   is a helmet or a skullcap).
+- **A face cover is in shadow (Setagaya r1, NEW).** A mask or scarf over a hidden face is never lighter than the
+  hat above it and sits inside the brim's shadow (a pale handkerchief under a dark brim read as a white kite/beak).
+- **Age has its own marks (Setagaya r1, NEW).** One face kit for every age makes a 70-year-old a 30-year-old with grey
+  hair: older faces get a softer jaw line, 2-3 cheek/eye lines, thinner lips, lower brows, a slight forward neck.
 
 ## A7. Poses must say what the line says
 
@@ -344,6 +352,11 @@ How to get there:
   chimneys. Flat fronts with house-shaped cut-outs and half a frame of empty ground are a stage flat.
 - **Paper props:** handwriting = pen strokes slanted 12-15 degrees with word gaps, loops, uneven line ends, one blot,
   ink dark enough to read as ink (#2a1a12, 5-6 px). Identical zigzags are a graph. No real letters anywhere (brief).
+- **One plan for the house (Setagaya r1, NEW).** Before any shot, draw a floor plan + one elevation (windows, outdoor
+  units, fences, stairs, doors) and place every shot's camera on it; the AC box at second-floor height in one shot
+  and at the ground in another, or a hall with two side doors that becomes a double door at the stairs, is a new set.
+- **Turning flat cards get thickness (Setagaya r1, NEW).** A card that rotates (chair back, falling sheet, open
+  door) becomes a hairline edge-on: give it a side face of 8-14 px or keep the turn under 60 degrees.
 
 ## A11. Frame 0, the opening and the held moment
 
@@ -512,7 +525,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 | The Aufhocker (1 Dec) | Opus | yes | 13 (3 blocking) -> GUIDE FAILED | yes, 10 | 42 (Sol r2: 40, mostly acting) | 5: rider's head, reflection, hollows, nature sets, A8 cap word |
 | Bloody Mary (1 Dec) | Opus | yes | 15 | yes | ? | ? |
 | Villisca (1 Dec) | Opus | yes | 8 | yes | ? | ? |
-| Setagaya (1 Dec) | Opus | yes | 15 | yes | ? | ? |
+| Setagaya (1 Dec) | Opus (Fable faces pass after r2) | yes | 15 (all 6 models + every opening angle) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) | 40 (one round; 17 arms/legs/body joins, 9 picture vs line timing, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
 
 From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
 
