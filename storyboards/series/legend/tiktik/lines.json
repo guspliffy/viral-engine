@@ -21,7 +21,8 @@
   }
  },
  "say": {
-  "L01": "If the tapping on your roof gets quieter... the Tick-tick is already above your bed."
+  "L01": "If the tapping on your roof gets quieter... the Tick-tick is already above your bed.",
+  "L02": "Far away, it ticks loud. Right above you... it goes quiet."
  },
  "lines": [
   [
