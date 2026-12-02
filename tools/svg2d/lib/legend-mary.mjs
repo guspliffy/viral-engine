@@ -50,7 +50,7 @@ const E = (cx, cy, rx, ry, fill, ex = "") => `<ellipse cx="${f(cx)}" cy="${f(cy)
 const L = (d, w, col, ex = "") => `<path d="${d}" stroke="${col}" stroke-width="${f(w)}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
 
 export const C = {
-  night: "#1f2756", night2: "#2c3a78", deep: "#16203f", warm: "#ffb45a", warmHi: "#ffe2a8", flame: "#fff4cf", moon: "#a9c4f2", moonHi: "#dfeaff",
+  night: "#2a1c6e", night2: "#43309a", deep: "#1d1450", warm: "#ff9a4a", warmHi: "#ffe2a8", flame: "#fff4cf", moon: "#a9c4f2", moonHi: "#dfeaff",
   // MIA (11): rose pyjamas with cream moons, chestnut bob with a side fringe, a yellow star clip
   mSkin: "#f4ceb0", mSkinS: "#d9a287", mHair: "#5c3320", mHairS: "#3d2014", mHairHi: "#8d5735", mPj: "#c97a88", mPjS: "#a35a6b", mPjHi: "#f6e3cf", mIris: "#7a522c", mSock: "#efe4d2",
   // ZOE (11): mustard pyjamas with cream dots, two curly puffs, red round glasses
@@ -83,7 +83,7 @@ export function shade(x, y, r, a = 0.7, col = C.night, sq = 1) {
   return `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" gradientTransform="translate(${f(x)},${f(y)}) scale(1,${sq}) translate(${f(-x)},${f(-y)})"><stop offset="0.15" stop-color="${col}" stop-opacity="0"/><stop offset="0.6" stop-color="${col}" stop-opacity="${op(a * 0.55)}"/><stop offset="1" stop-color="${col}" stop-opacity="${op(a)}"/></radialGradient></defs><rect x="-50" y="-50" width="${W + 100}" height="${H + 100}" fill="url(#${id})"/>`;
 }
 export const tint = (a, col = C.night) => a > 0.004 ? R(-50, -50, W + 100, H + 100, col, `opacity="${op(a)}"`) : "";
-export const vignette = (a = 0.7) => `<rect width="${W}" height="${H}" fill="url(#bm-vig)" opacity="${op(a)}"/>`;
+export const vignette = (a = 0.7) => `<rect width="${W}" height="${H}" fill="#ff0000" opacity="0.24" style="mix-blend-mode:saturation"/><rect width="${W}" height="${H}" fill="#8f2cff" opacity="0.22" style="mix-blend-mode:soft-light"/><rect width="${W}" height="${H}" fill="url(#bm-vig)" opacity="${op(a)}"/>`;
 export const view = (svg, v = {}) => `<g transform="translate(${W / 2},${H / 2}) scale(${(v.z ?? 1).toFixed(4)}) translate(${f(-(v.x ?? W / 2))},${f(-(v.y ?? H / 2))})">${svg}</g>`;
 export const contact = (x, y, rx, a = 1, sq = 0.22) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(rx * sq)}" fill="url(#bm-soft)" opacity="${op(a)}"/>`;
 // linear gradient overlay (soft light across a form): from the lit side (col, a) to the shadow side (deep, sh)
@@ -105,13 +105,13 @@ export function cam(o = {}) {
 
 // ---------------------------------------------------------------- the cast
 // P: proportions in cm. Children 146 cm with a 24 cm head (1 : 6.1); adults 166 cm, head 26 cm (1 : 6.4).
-const KID = { Hh: 146, hs: 1, shW: 14.3, waW: 10.7, hiW: 12, up: 24, fo: 21, palm: 6.4, neck: 3.9, thigh: 6.4, ankle: 3.4, foot: 18 };
-const ADULT = { Hh: 166, hs: 1.08, shW: 17.6, waW: 12.2, hiW: 15.4, up: 28.5, fo: 25, palm: 7.4, neck: 3.7, thigh: 7.6, ankle: 3.8, foot: 23 };
+const KID = { Hh: 146, hs: 0.86, shW: 12.8, waW: 9.4, hiW: 10.6, up: 24, fo: 21, palm: 6.4, neck: 3.3, thigh: 5.5, ankle: 3.1, foot: 18 };
+const ADULT = { Hh: 166, hs: 1.08, shW: 15.8, waW: 10.8, hiW: 13.6, up: 28.5, fo: 25, palm: 7.4, neck: 3.5, thigh: 6.6, ankle: 3.5, foot: 23 };
 export const CH = {
-  mia: { P: KID, skin: C.mSkin, skinS: C.mSkinS, hair: C.mHair, hairS: C.mHairS, hairHi: C.mHairHi, iris: C.mIris, top: C.mPj, topS: C.mPjS, topHi: C.mPjHi, pants: C.mPj, pantsS: C.mPjS, sock: C.mSock, print: "moon", style: "mia", freckles: 1, chin: 11, rx: 10.7 },
-  zoe: { P: KID, skin: C.zSkin, skinS: C.zSkinS, hair: C.zHair, hairS: C.zHairS, hairHi: C.zHairHi, iris: C.zIris, top: C.zPj, topS: C.zPjS, topHi: C.zPjHi, pants: "#4f7f7a", pantsS: "#3b625e", sock: C.zSock, print: "dot", style: "zoe", glasses: 1, chin: 11, rx: 10.7 },
-  mom: { P: { ...ADULT, hs: 0.9, neck: 4.3 }, eyeS: 0.84, blush: 0.55, skin: C.oSkin, skinS: C.oSkinS, hair: C.oHair, hairS: C.oHairS, hairHi: C.oHairHi, iris: C.oIris, top: C.oPj, topS: C.oPjS, topHi: C.oPjHi, pants: "#5d6f86", pantsS: "#46566c", sock: "#d9cdbd", print: "none", style: "mom", chin: 12.2, rx: 10.5, adult: 1 },
-  mary: { P: { ...ADULT, Hh: 168, hs: 0.86, shW: 16.4, waW: 10.6 }, eyeS: 0.9, blush: 0, skin: C.ySkin, skinS: C.ySkinS, hair: C.yHair, hairS: C.yHairS, hairHi: C.yHairHi, iris: C.yIris, top: C.yDress, topS: C.yDressS, topHi: C.yDressHi, dress: 1, style: "mary", chin: 14, rx: 9.7, almond: 1 },
+  mia: { P: KID, skin: C.mSkin, skinS: C.mSkinS, hair: C.mHair, hairS: C.mHairS, hairHi: C.mHairHi, iris: C.mIris, top: C.mPj, topS: C.mPjS, topHi: C.mPjHi, pants: C.mPj, pantsS: C.mPjS, sock: C.mSock, print: "moon", style: "mia", freckles: 1, chin: 11.6, rx: 9.9 },
+  zoe: { P: KID, skin: C.zSkin, skinS: C.zSkinS, hair: C.zHair, hairS: C.zHairS, hairHi: C.zHairHi, iris: C.zIris, top: C.zPj, topS: C.zPjS, topHi: C.zPjHi, pants: "#4f7f7a", pantsS: "#3b625e", sock: C.zSock, print: "dot", style: "zoe", glasses: 1, chin: 11.6, rx: 9.9 },
+  mom: { P: { ...ADULT, hs: 0.84, neck: 3.6 }, eyeS: 0.9, blush: 0.6, skin: C.oSkin, skinS: C.oSkinS, hair: C.oHair, hairS: C.oHairS, hairHi: C.oHairHi, iris: C.oIris, top: C.oPj, topS: C.oPjS, topHi: C.oPjHi, pants: "#5d6f86", pantsS: "#46566c", sock: "#d9cdbd", print: "none", style: "mom", chin: 12.6, rx: 9.7, adult: 1 },
+  mary: { P: { ...ADULT, Hh: 168, hs: 0.84, shW: 14.8, waW: 9.6 }, eyeS: 0.9, blush: 0, skin: C.ySkin, skinS: C.ySkinS, hair: C.yHair, hairS: C.yHairS, hairHi: C.yHairHi, iris: C.yIris, top: C.yDress, topS: C.yDressS, topHi: C.yDressHi, dress: 1, style: "mary", chin: 14, rx: 9.7, almond: 1 },
 };
 
 // per-figure drawing state: line width (local units) and the light gradients
@@ -120,26 +120,18 @@ const pth = (d, fill, lit = true, ex = "") => `<path d="${d}" fill="${fill}" str
 const hp = (d, fill, lit = true, ex = "") => `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${f(S.hlw)}" stroke-linejoin="round" ${ex}/>` + (lit && S.hg ? `<path d="${d}" fill="url(#${S.hg})"/>` : "");
 
 // ------------------------------------------------ the head (head units: width ~23, crown -13, chin +11; turn th deg)
-// the human eye (v5, Fable): wider than tall, the iris fills the opening (no ring of white when calm), a thick upper
-// lid with one lash flick, a lid crease, a soft lower lid. Fear opens it and shrinks the iris: white shows above.
+// the human eye (v6, the first legend look: legend.mjs eye()): an upturned almond, a dark iris that fills it, one
+// white glint, one lid line with a flick. Fear opens it and shrinks the iris: white shows round it.
+let EYEP = [];
 function eyeH(ch, x, y, wf, o, side) {
-  const es = ch.eyeS ?? 1, fear = o.fear || 0, lw = S.hlw, rx = es * 2.4 * (0.42 + 0.58 * wf), ry0 = es * 2.05;
-  const open = clamp((o.open ?? 1) * (1 + 0.16 * fear) * (1 - (o.blink || 0)), 0, 1.35);
-  const xi = x - side * rx, xo = x + side * rx, yi = y + 0.35, yo = y + 0.05;
-  if (open < 0.2) return L(`M${f(xi)},${f(yi)} Q${f(x)},${f(y + 1.5)} ${f(xo)},${f(yo + 0.3)}`, lw * 1.5, INK) + L(`M${f(xo)},${f(yo + 0.3)} l${f(side * 0.8)},-0.45`, lw, INK);
-  const ry = ry0 * Math.min(1.3, open), id = uid("e");
-  const up = `C${f(xi + side * rx * 0.38)},${f(y - ry * 1.38)} ${f(xo - side * rx * 0.5)},${f(y - ry * 1.42)} ${f(xo)},${f(yo)}`;
-  const shape = `M${f(xi)},${f(yi)} ${up} C${f(xo - side * rx * 0.45)},${f(y + ry * 0.98)} ${f(xi + side * rx * 0.6)},${f(y + ry * 0.9)} ${f(xi)},${f(yi)} Z`;
-  const lx = o.look?.[0] ?? 0, ly = o.look?.[1] ?? 0, ir = es * 1.62 * (1 - 0.14 * fear) * (0.6 + 0.4 * wf);
-  const ix = x + lx * rx * 0.4, iy = y - 0.25 * es + ly * ry * 0.3 + 0.32 * Math.max(fear, o.whiteTop ?? 0);
-  let s = `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${o.whites ? o.whites[side < 0 ? 0 : 1] : "#fbf6ee"}"/><g clip-path="url(#${id})">`;
-  s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${mix(ch.iris, INK, 0.5)}"/><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir * 0.86)}" fill="${ch.iris}"/><ellipse cx="${f(ix)}" cy="${f(iy + ir * 0.42)}" rx="${f(ir * 0.6)}" ry="${f(ir * 0.36)}" fill="${mix(ch.iris, "#ffffff", 0.35)}" opacity="0.55"/><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir * 0.47)}" fill="#1a0f12"/><circle cx="${f(ix + ir * 0.36)}" cy="${f(iy - ir * 0.4)}" r="${f(ir * 0.27)}" fill="#fff"/>`;
-  // the lid's shadow on the eyeball
-  s += `<path d="M${f(xi)},${f(yi)} ${up} L${f(xo)},${f(yo + ry * 0.2)} Q${f(x)},${f(y - ry * 0.72)} ${f(xi)},${f(yi + ry * 0.2)} Z" fill="#5a4050" opacity="${op(0.2 * (1 - 0.6 * fear))}"/></g>`;
-  s += L(`M${f(xi)},${f(yi)} ${up}`, lw * 1.7, INK) + L(`M${f(xo)},${f(yo)} l${f(side * 0.75)},-0.5`, lw * 1.1, INK);
-  s += L(`M${f(xo - side * rx * 0.08)},${f(yo + ry * 0.4)} Q${f(x + side * rx * 0.3)},${f(y + ry * 0.84)} ${f(x - side * rx * 0.4)},${f(y + ry * 0.74)}`, lw * 0.7, mix(ch.skinS, INK, 0.25), `opacity="0.7"`);
-  if (fear < 0.6) s += L(`M${f(xi + side * rx * 0.45)},${f(y - ry * 1.42)} Q${f(x + side * rx * 0.2)},${f(y - ry * 1.74)} ${f(xo - side * rx * 0.05)},${f(y - ry * 0.95)}`, lw * 0.7, ch.skinS, `opacity="${op(0.8 * (1 - fear))}"`);
-  return s;
+  const es = ch.eyeS ?? 1, fear = o.fear || 0, lw = S.hlw, w = es * 2.55 * (0.42 + 0.58 * wf), d = side;
+  const open = clamp((o.open ?? 1) * (1 + 0.3 * fear) * (1 - (o.blink || 0)), 0, 1.6);
+  if (open < 0.2) return L(`M${f(x - w * d)},${f(y + 0.2)} Q${f(x)},${f(y + 1.2)} ${f(x + w * d)},${f(y - 0.1)} l${f(0.8 * d)},-0.5`, lw * 1.4, INK);
+  const h = es * 2.05 * open, id = uid("e"), top = `M${f(x - w * d)},${f(y + h * 0.1)} Q${f(x - w * 0.25 * d)},${f(y - h * 1.05)} ${f(x + w * d)},${f(y - h * 0.25)}`;
+  const shape = `${top} Q${f(x + w * 0.2 * d)},${f(y + h * 0.75)} ${f(x - w * d)},${f(y + h * 0.1)} Z`;
+  EYEP.push(shape);
+  const lx = o.look?.[0] ?? 0, ly = o.look?.[1] ?? 0, ir = es * 1.5 * (1 - 0.3 * fear) * (0.6 + 0.4 * wf), ix = x + lx * w * 0.42, iy = y - h * 0.12 + ly * h * 0.3 + 0.25 * Math.max(fear, o.whiteTop ?? 0);
+  return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${o.whites ? o.whites[side < 0 ? 0 : 1] : "#f3ede6"}"/><g clip-path="url(#${id})"><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${mix(ch.iris, "#150c12", 0.6)}"/><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir * 0.45)}" fill="#0b0710"/><circle cx="${f(ix + ir * 0.35)}" cy="${f(iy - ir * 0.35)}" r="${f(ir * 0.28)}" fill="#fff"/></g>` + L(`${top} l${f(0.9 * d)},-0.7`, lw * 1.6, INK);
 }
 function eyeSvg(ch, x, y, wf, o, side) {
   if (!ch.almond) return eyeH(ch, x, y, wf, o, side);
@@ -240,15 +232,14 @@ export function headSvg(ch, o = {}, t = 0) {
   const sh = (y) => sn * 4.4 * clamp((y + 3) / 14);
   const jd = o.mouth === "terror" ? 0.75 : 0, pf = 1 + 0.06 * (o.puff ?? 0);
   const hu = ch.style !== "mary";   // v5: the three humans get a softer skull (full cheeks, a small rounded chin) and a modelled face
-  const half = ch.adult ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.965 * pf, 1.6], [Rr * 0.79 * pf, 6.8 + jd * 0.5], [Rr * 0.45, chin - 1.25 + jd]] : hu ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.99 * pf, 1.4], [Rr * 0.85 * pf, 6.4 + jd * 0.5], [Rr * 0.5, chin - 1.15 + jd]] : [[Rr * 0.72, -11.2], [Rr, -4], [Rr * 0.98 * pf, 2.4], [Rr * 0.8 * pf, 7.2 + jd * 0.5], [Rr * 0.42, chin - 0.6 + jd]];
+  const half = ch.adult ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.95 * pf, 1.6], [Rr * 0.72 * pf, 7 + jd * 0.5], [Rr * 0.36, chin - 1.1 + jd]] : hu ? [[Rr * 0.7, -11.4], [Rr, -4.8], [Rr * 0.97 * pf, 1.4], [Rr * 0.77 * pf, 6.8 + jd * 0.5], [Rr * 0.4, chin - 1.15 + jd]] : [[Rr * 0.72, -11.2], [Rr, -4], [Rr * 0.98 * pf, 2.4], [Rr * 0.8 * pf, 7.2 + jd * 0.5], [Rr * 0.42, chin - 0.6 + jd]];
   const pts = [[0, -13 - (hu ? 0 : 0.6)], ...half, [0, chin + jd], ...half.map(([x, y]) => [-x, y]).reverse()]
     .map(([x, y]) => [x + sh(y) - (x * F < 0 ? F * a * 0.9 * clamp((-y + 2) / 12) : 0) - (x * F > 0 ? F * a * 1.1 * clamp((y + 2) / 8) : 0), y]);
   const hd = smooth(pts);
   s += hp(hd, ch.skin);
-  if (hu && !back) { const fc = uid("fc"), g1 = uid("fs"), g2 = uid("fr"), sdn = S.ldx ? -Math.sign(S.ldx) : -F;
-    // one soft gradient from the light side, the fringe's shadow on the forehead, a little weight under the jaw
-    s += `<defs><clipPath id="${fc}"><path d="${hd}"/></clipPath><linearGradient id="${g1}" gradientUnits="userSpaceOnUse" x1="${f(-sdn * Rr * 0.1 + sh(0))}" y1="-3" x2="${f(sdn * Rr * 1.05 + sh(0))}" y2="4"><stop offset="0" stop-color="${ch.skinS}" stop-opacity="0"/><stop offset="1" stop-color="${ch.skinS}" stop-opacity="0.55"/></linearGradient><radialGradient id="${g2}"><stop offset="0" stop-color="${ch.skinS}" stop-opacity="0.6"/><stop offset="1" stop-color="${ch.skinS}" stop-opacity="0"/></radialGradient></defs>`;
-    s += `<g clip-path="url(#${fc})"><path d="${hd}" fill="url(#${g1})"/>${E(sh(-11), -11.8, Rr * 1.1, 3.8, `url(#${g2})`)}${E(sh(10), chin + 0.9, Rr * 0.6, 2.4, `url(#${g2})`, `opacity="0.7"`)}</g>`; }
+  const fcId = uid("fc");
+  if (hu && !back) { const fc = fcId, sdn = S.ldx ? -Math.sign(S.ldx) : -F, hd2 = smooth(pts.map(([x, y]) => [x - sdn * 1.7, y - 0.7]));
+    s += `<clipPath id="${fc}"><path d="${hd}"/></clipPath><path d="${hd} ${hd2}" fill-rule="evenodd" fill="${ch.skinS}" opacity="0.6" clip-path="url(#${fc})"/>`; }
   if (o.under) { const ui = uid("ul"), uc = uid("uc"); s += `<defs><radialGradient id="${ui}" cx="0.5" cy="0.85" r="0.6"><stop offset="0" stop-color="${o.under.col ?? "#f0b890"}" stop-opacity="${op(o.under.a ?? 0.35)}"/><stop offset="0.6" stop-color="${o.under.col ?? "#f0b890"}" stop-opacity="${op((o.under.a ?? 0.35) * 0.5)}"/><stop offset="1" stop-color="${o.under.col ?? "#f0b890"}" stop-opacity="0"/></radialGradient><clipPath id="${uc}"><path d="${hd}"/></clipPath></defs><g clip-path="url(#${uc})">${E(sh(8), 9, Rr * 1.1, 9, `url(#${ui})`)}</g>`; }
   if (back) return s + hairOf(ch, th, sn, cs, o, t, "front");
   if (ch.style === "mary") { const gs = uid("ms"), gr = uid("mr"), cl = uid("mc"), sd0 = o.shadeSide ?? 1, sock = (sd) => { const phi = sd * 28 * D2R + th; return [9.4 * Math.sin(phi) + sh(0.8), Math.cos(phi)]; };
@@ -261,8 +252,8 @@ export function headSvg(ch, o = {}, t = 0) {
   if (a > 0.55) s += hp(`M${f(nx - F * 0.6)},0.2 Q${f(nx + F * 1.4 * a)},3 ${f(nx + F * 0.9 * a)},4.4 Q${f(nx)},5.4 ${f(nx - F * 0.8)},5`, ch.skin);
   // cheeks, freckles
   const fy = 0.8, ex = (side) => { const phi = side * 28 * D2R + th; return { x: 9.4 * Math.sin(phi) + sh(fy), v: Math.cos(phi) }; };
-  const blg = uid("bl"); if (hu) s += `<defs><radialGradient id="${blg}"><stop offset="0" stop-color="#ee8468" stop-opacity="0.8"/><stop offset="1" stop-color="#ee8468" stop-opacity="0"/></radialGradient></defs>`;
-  for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3) continue; if ((ch.blush ?? 1) > 0) s += hu ? E(e.x + sd * 1.3 * e.v, 4.5, 3.1 * e.v, 2.2, `url(#${blg})`, `opacity="${op(0.62 * (ch.blush ?? 1) * (1 - 0.5 * clamp(o.fear || 0)))}"`) : E(e.x + sd * 0.6, 5, 2.4 * e.v, 1.5, "#f08f7a", `opacity="${op(0.32 * (ch.blush ?? 1) * (1 - 0.5 * clamp(o.fear || 0)))}"`);
+  const blg = 0;
+  for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3) continue; if ((ch.blush ?? 1) > 0) s += hu ? E(e.x + sd * 1.5 * e.v, 4.6, 2.2 * e.v, 1.35, "#f0788a", `opacity="${op(0.42 * (ch.blush ?? 1) * (1 - 0.5 * clamp(o.fear || 0)))}" clip-path="url(#${fcId})"`) : E(e.x + sd * 0.6, 5, 2.4 * e.v, 1.5, "#f08f7a", `opacity="${op(0.32 * (ch.blush ?? 1) * (1 - 0.5 * clamp(o.fear || 0)))}"`);
     if (ch.freckles) [[-1.2, 3.8], [0.2, 3.3], [1.4, 3.9], [-0.4, 4.7], [0.9, 4.8], [-1.6, 4.9]].forEach(([u, v]) => { s += `<circle cx="${f(e.x + sd * 0.4 + u * e.v)}" cy="${v}" r="0.3" fill="#b9775a" opacity="0.7"/>`; }); }
   // eyes (the far one narrows and hides behind the nose bridge)
   const eyes = [];
@@ -270,11 +261,9 @@ export function headSvg(ch, o = {}, t = 0) {
   // brows: fear lifts the inner ends; Mary's are straight and level (the stare)
   const fear = o.fear || 0, by = (hu ? -3.7 : -4.6) - fear * 1.2 - (o.brow || 0);
   for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.28 || (a > 0.82 && sd * F > 0)) continue; const w = 2.9 * (0.4 + 0.6 * e.v), inner = e.x - sd * w, outer = e.x + sd * w * 1.05;
-    s += ch.style === "mary" ? L(`M${f(inner)},${f(by + 0.2)} Q${f(e.x)},${f(by - 0.7)} ${f(outer)},${f(by + 0.5)}`, S.hlw * 1.3, ch.hairS) : L(`M${f(inner)},${f(by + 0.4 - fear * 2.2)} Q${f(e.x - sd * fear * 0.6)},${f(by - 1.1 - fear * 0.6)} ${f(outer)},${f(by + 0.7 + fear * 0.4)}`, S.hlw * (1.7 + 0.4 * fear), ch.hairS); }
+    s += ch.style === "mary" ? L(`M${f(inner)},${f(by + 0.2)} Q${f(e.x)},${f(by - 0.7)} ${f(outer)},${f(by + 0.5)}`, S.hlw * 1.3, ch.hairS) : L(`M${f(inner)},${f(by + 0.4 - fear * 2.2)} Q${f(e.x - sd * fear * 0.6)},${f(by - 1.1 - fear * 0.6)} ${f(outer)},${f(by + 0.7 + fear * 0.4)}`, S.hlw * (1.5 + 0.4 * fear), mix(ch.hairS, INK, 0.5)); }
   // nose (front / 3/4): a small soft hook
-  if (a <= 0.55 && hu) { const x = 9 * sn + sh(3.8), nc = mix(ch.skinS, INK, 0.28);   // v5: the tip's underside + one wing, a soft shadow under it
-    s += E(x - F * 0.1, 4.95, 1.25, 0.55, ch.skinS, `opacity="0.5"`) + L(`M${f(x - F * 0.95)},4.25 Q${f(x - F * 0.5)},4.95 ${f(x + F * 0.25)},4.75 Q${f(x + F * 1.15)},4.5 ${f(x + F * 0.85)},3.4`, S.hlw * 0.95, nc);
-    if (a > 0.25) s += L(`M${f(x + F * 0.45)},0.9 Q${f(x + F * 0.95)},2.2 ${f(x + F * 0.85)},3.4`, S.hlw * 0.6, ch.skinS, `opacity="0.75"`); }
+  if (a <= 0.55 && hu) { const x = 8.6 * sn + sh(3.6); s += L(`M${f(x + F * 0.5)},1 L${f(x + F * 0.9)},3.9 Q${f(x + F * 0.6)},4.7 ${f(x - F * 0.5)},4.5`, S.hlw * 1.1, mix(ch.skinS, INK, 0.45)); }
   else if (a <= 0.55) { const x = 10.6 * sn + sh(3.6); s += L(`M${f(x - F * 0.2)},1.6 Q${f(x + F * 1.2)},3.6 ${f(x - F * 0.2)},4.4`, S.hlw * 0.9, ch.skinS); }
   // tears (Mary, the bad reflection): dark-red tracks from the lower lid down the cheek, a drop at the end
   if (o.tear > 0) for (const sd of [-1, 1]) { const e = ex(sd); if (e.v < 0.3 || (a > 0.82 && sd * F > 0)) continue; const x = e.x - sd * 1.5 * e.v, y0 = fy + 1.4, len = (chin - 1.5 - y0) * clamp(o.tear) * (sd < 0 ? 1 : 0.72), tw = 0.6 * Math.max(0.5, Rr / 11.4);
@@ -290,8 +279,7 @@ export function headSvg(ch, o = {}, t = 0) {
   else if (m === "smile") s += L(`M${f(mx - mw)},${f(my - 0.3)} Q${f(mx)},${f(my + 1.8 * (o.smile || 0.6))} ${f(mx + mw)},${f(my - 0.3)}`, S.hlw * 1.2, lipC);
   else if (ch.style === "mary") s += L(`M${f(mx - mw * 0.72)},${f(my + 0.9)} Q${f(mx)},${f(my + 1.1)} ${f(mx + mw * 0.72)},${f(my + 0.9)}`, S.hlw * 1.5, lipC);
   else s += L(`M${f(mx - mw * 0.8)},${f(my + 0.15)} Q${f(mx)},${f(my + 0.8)} ${f(mx + mw * 0.8)},${f(my + 0.15)}`, S.hlw * 1.2, lipC);
-  if (ch.adult && ["line", "smile", "press"].includes(m)) { const dy = m === "smile" ? 0.9 * (o.smile || 0.6) : m === "press" ? 0 : 0.35; s += `<path d="M${f(mx - mw * 0.62)},${f(my + 0.25 + dy * 0.45)} Q${f(mx)},${f(my + 0.5 + dy)} ${f(mx + mw * 0.62)},${f(my + 0.25 + dy * 0.45)} Q${f(mx)},${f(my + 1.75 + dy)} ${f(mx - mw * 0.62)},${f(my + 0.25 + dy * 0.45)} Z" fill="#b5645e" opacity="0.6"/>`; }
-  if (hu && ["line", "smile", "press"].includes(m)) s += L(`M${f(mx - mw * 0.36)},${f(my + 1.65 + (m === "smile" ? 0.5 : 0))} Q${f(mx)},${f(my + 1.98 + (m === "smile" ? 0.5 : 0))} ${f(mx + mw * 0.36)},${f(my + 1.65 + (m === "smile" ? 0.5 : 0))}`, S.hlw * 0.7, ch.skinS, `opacity="0.75"`);
+  if (ch.adult && ["line", "smile", "press"].includes(m)) { const dy = m === "smile" ? 0.9 * (o.smile || 0.6) : m === "press" ? 0 : 0.35; s += `<path d="M${f(mx - mw * 0.62)},${f(my + 0.25 + dy * 0.45)} Q${f(mx)},${f(my + 0.5 + dy)} ${f(mx + mw * 0.62)},${f(my + 0.25 + dy * 0.45)} Q${f(mx)},${f(my + 1.75 + dy)} ${f(mx - mw * 0.62)},${f(my + 0.25 + dy * 0.45)} Z" fill="#7a2f3c"/>`; }
   s += hairOf(ch, th, sn, cs, o, t, "front");
   // round glasses (Zoe): big lenses (a reflection fits in each), a glare arc, the bridge over the nose
   if (ch.glasses && o.glasses !== 0) {
@@ -314,7 +302,7 @@ function ik(a, b, l1, l2, side = 1) {
 // one arm: upper sleeve (stroke) + limbs.attachedArm forearm and simple hand, in px (inside the figure's scale(1/k))
 function armSvg(sh, wr0, P, k, o) {
   const [ex, ey, wx, wy] = ik(sh, wr0, P.up, P.fo, o.side ?? 1), sc = P.palm * k / 176, sp = (p) => ({ x: p[0] * k, y: p[1] * k });
-  const el = sp([ex, ey]), wr = sp([wx, wy]), shp = sp(sh), w = 236 * Math.max(0.15, sc), ang = Math.atan2(wr.x - el.x, -(wr.y - el.y)) * 180 / Math.PI, Lf = Math.hypot(wr.x - el.x, wr.y - el.y);
+  const el = sp([ex, ey]), wr = sp([wx, wy]), shp = sp(sh), w = 196 * Math.max(0.15, sc), ang = Math.atan2(wr.x - el.x, -(wr.y - el.y)) * 180 / Math.PI, Lf = Math.hypot(wr.x - el.x, wr.y - el.y);
   const pz = o.pose === "hold" ? "grip" : o.pose || "open", r = o.ol, fore = attachedArm({ root: { x: 0, y: Lf }, hand: { x: 0, y: 0 }, scale: sc, sleeve: o.sleeve, skin: o.skin, pose: pz, look: "simple", mitt: ["grip", "point", "pinch"].includes(pz) });
   const g = `<g transform="translate(${f(wr.x)},${f(wr.y)}) rotate(${f(ang)}) scale(${o.mir ? -1 : 1},1)">${fore}</g>`;
   const up = `M${f(shp.x)},${f(shp.y)} L${f(el.x)},${f(el.y)}`;
@@ -341,7 +329,7 @@ const sockF = (x, y, P, col, side, a, lw) => {   // a foot in a sock: front view
 // ---------------------------------------------------------------- the figure
 export function fig(st = {}, t = 0) {
   const ch = CH[st.who ?? "mia"], P = ch.P, k = st.k ?? 4.4, s0 = clamp(st.turn ?? 0.5, -1, 1), sg = s0 < 0 ? -1 : 1, a = Math.abs(s0), back = st.view === "back";
-  const lwPx = clamp(1.3 + 0.19 * k, 2, 6.5), r = lwPx < 2.6 ? 1 : lwPx < 3.6 ? 1.5 : lwPx < 5 ? 2 : 3;
+  const lwPx = clamp(0.9 + 0.11 * k, 1.5, 4), r = lwPx < 2.6 ? 1 : lwPx < 3.6 ? 1.5 : lwPx < 5 ? 2 : 3;
   S = { lw: lwPx / k, hlw: lwPx / k / P.hs, lg: null, hg: null };
   const id = uid("f"), seed = (st.seed ?? (st.who === "zoe" ? 7 : st.who === "mary" ? 13 : st.who === "mom" ? 21 : 3));
   const br = st.breath ?? (0.5 + 0.5 * Math.sin(t * TAU / 3.4 + seed)), breathY = -br * 0.7;
@@ -444,11 +432,11 @@ export function fig(st = {}, t = 0) {
       s += `<path d="${d}" fill="url(#${gid})" stroke="${INK}" stroke-width="${f(S.hlw)}" stroke-linejoin="round"/>` + L(`M${f(x0 + sd * 0.2)},${f(Y + 3)} C${f(x0 + wv * 0.5)},${f(Y + len * 0.3)} ${f(tip[0] - sd * 0.5 - wv)},${f(Y + len * 0.55)} ${f(tip[0] - sd * 0.1)},${f(tip[1] - 4)}`, S.hlw * 0.6, "#8a4a3a", `opacity="0.5"`);
     });
   }
-  s += headG(headSvg(ch, ho, t));
+  EYEP = []; s += headG(headSvg(ch, ho, t)); const eyeP = EYEP.slice();
   if (back || a <= 0.15) s += inPx(armN.svg + (back ? "" : armF.svg)); else s += inPx(armN.svg);
   const X0 = st.x ?? 540, Y0 = st.y ?? 1700, M = (p) => ({ x: X0 + sg * p.x, y: Y0 + p.y });
   const svg = `<g transform="translate(${f(X0)},${f(Y0)}) scale(${f(sg * k)},${f(k)})">${s}</g>`;
-  return { svg, k, head: { x: X0 + sg * hc[0] * k, y: Y0 + hc[1] * k, r: (ch.rx ?? 11.4) * P.hs * k }, hand: { N: M(armN.wrist), F: M(armF.wrist), Ntip: M(armN.tip), Ftip: M(armF.tip) }, top: Y0 + (headC - 16 * P.hs) * k, P };
+  return { svg, k, head: { x: X0 + sg * hc[0] * k, y: Y0 + hc[1] * k, r: (ch.rx ?? 11.4) * P.hs * k }, hand: { N: M(armN.wrist), F: M(armF.wrist), Ntip: M(armN.tip), Ftip: M(armF.tip) }, top: Y0 + (headC - 16 * P.hs) * k, P, eyeClip: eyeP.map((d) => `<path d="${d}" transform="translate(${f(X0)},${f(Y0)}) scale(${f(sg * k)},${f(k)}) translate(${f(hc[0])},${f(hc[1])}) rotate(${f(tilt + lean / D2R * 0.6)}) scale(${P.hs})"/>`).join("") };
 }
 // print tiles: scattered (never in rows), drawn in local cm
 export function printDefs() {
@@ -716,8 +704,8 @@ export function frame0(t = 0, o = {}) {
   const r = bathClose(t, { maryPalm: P1, fog: fogs, fogIn, trailsIn: trails, candle: { lit: 1, lean: 0.25 + 0.35 * u }, door: {}, darkCounter: 1, palmOver: 1, ...o, mia });
   // Fable R2 B: the eye whites are drawn after the glass tint and the night grade (an ungraded copy of her eyes,
   // clipped to the two eye openings), so they read #ece6e0 on the candle side, #cfd3ea on the far side
-  const cid = uid("ey"), copy = fig({ who: "mia", x: 430, y: 3064, k: 16.5, turn: -0.2, ...mia }, t).svg;
-  r.over = `<defs><clipPath id="${cid}"><ellipse cx="218" cy="859" rx="30" ry="27"/><ellipse cx="357" cy="873" rx="38" ry="28"/></clipPath></defs><g clip-path="url(#${cid})">${copy}</g>` + r.over;
+  const cid = uid("ey"), cf = fig({ who: "mia", x: 430, y: 3064, k: 16.5, turn: -0.2, ...mia }, t), copy = cf.svg;
+  r.over = `<defs><clipPath id="${cid}">${cf.eyeClip}</clipPath></defs><g clip-path="url(#${cid})">${copy}</g>` + r.over;
   return r;
 }
 
@@ -867,7 +855,7 @@ function collarSvg(n, col, dots, ch, lw) {
   return s;
 }
 export function headAt(who, x, y, k, o = {}, t = 0) {
-  const ch = CH[who], lwPx = o.lwAbs ?? clamp(1.3 + 0.19 * k, 2, 6.5), S0 = S; S = { lw: lwPx / k, hlw: lwPx / k / ch.P.hs, lg: null, hg: null };
+  const ch = CH[who], lwPx = o.lwAbs ?? clamp(0.9 + 0.11 * k, 1.5, 4), S0 = S; S = { lw: lwPx / k, hlw: lwPx / k / ch.P.hs, lg: null, hg: null };
   let d = "";
   if (o.lt) { const g = lgrad(o.lt.dir[0] * 13, o.lt.dir[1] * 13, -o.lt.dir[0] * 13, -o.lt.dir[1] * 13, o.lt.col ?? C.warm, o.lt.a ?? 0.45, o.lt.sh ?? 0.35); d = g.def; S.hg = g.id; S.ldx = o.lt.dir[0]; }
   const out = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(o.rot ?? 0)}) scale(${f(k * ch.P.hs)})"><defs>${d}</defs>${o.neck ? `<path d="M-4,6 L-4.6,${o.neck} L4.6,${o.neck} L4,6 Z" fill="${ch.skin}" stroke="${INK}" stroke-width="${f(S.hlw)}"/>` + (o.collar ? collarSvg(o.neck, o.collar, o.collarDots ?? 0, ch, S.hlw) : "") : ""}${headSvg(ch, o, t)}</g>`;
@@ -1147,4 +1135,4 @@ export function blanketSlip(t = 0, o = {}) {
 }
 // night grade (A8: night mean 22-40 %): a multiply pass that keeps the one warm pool at (cx, cy) and pushes the rest
 // of the frame down into saturated blue; one call per frame (fixed id)
-export const grade = (cx, cy, a = 1, r = 1150) => `<defs><radialGradient id="bm-grade" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="#ffffff"/><stop offset="0.2" stop-color="#f6eee8"/><stop offset="0.55" stop-color="#a3acd6"/><stop offset="1" stop-color="#7680b8"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#bm-grade)" opacity="${op(a)}" style="mix-blend-mode:multiply"/>`;
+export const grade = (cx, cy, a = 1, r = 1150) => `<defs><radialGradient id="bm-grade" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="#ffffff"/><stop offset="0.2" stop-color="#ffe2d2"/><stop offset="0.5" stop-color="#d79be6"/><stop offset="1" stop-color="#7a66dc"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#bm-grade)" opacity="${op(a)}" style="mix-blend-mode:multiply"/>`;
