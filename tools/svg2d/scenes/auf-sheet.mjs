@@ -227,7 +227,7 @@ const shots = [
     const Ex = K.x + (Hend.x - K.x) * tail, Ey = K.y + (Hend.y - K.y) * tail, cx = (K.x + Ex) / 2, cy = (K.y + Ey) / 2 + sag * Math.min(1, Math.hypot(Ex - K.x, Ey - K.y) / 120), rd = `M${f(K.x)},${f(K.y)} Q${f(cx)},${f(cy)} ${f(Ex)},${f(Ey)}`;
     const rib = `<path d="${rd}" fill="none" stroke="${AU.INK}" stroke-width="${f(68 + 5)}" stroke-linecap="butt"/><path d="${rd}" fill="none" stroke="#c8403a" stroke-width="68"/><path d="${rd}" fill="none" stroke="#f2e4c6" stroke-width="68" stroke-dasharray="12 ${f(Math.max(40, Math.hypot(Ex - K.x, Ey - K.y) * 0.4))}" stroke-dashoffset="-30"/>` + [-24, -8, 8, 24].map((d2) => `<path d="M${f(Ex + d2)},${f(Ey)} l${f(sw7 * 0.3)},22" stroke="#c8403a" stroke-width="6" stroke-linecap="round"/>`).join("");
     // her hands: upper = on the fold under the chin (hold: thumb over, fingers behind the red cloth), lower = on the loose end; at the end she smooths the scarf flat
-    const pat = Math.sin(clamp((w - 0.78) / 0.14) * Math.PI * 2) * 0.5 + 0.5, drop = rg(0, 1, 0.9, 1), drp = warn ? 1 : drop;
+    const pat = Math.sin(clamp((w - 0.74) / 0.12) * Math.PI * 2) * 0.5 + 0.5, drop = rg(0, 1, 0.86, 1), drp = warn ? 1 : drop;
     const Rtar = { x: Fd.x + 4 + 6 * Math.sin(t * 3.1) * (1 - rg(0, 1, 0.74, 0.8)), y: Fd.y + 6 + 14 * pat * rg(0, 1, 0.74, 0.8) };
     const Ltar = { x: Hend.x + 24, y: Hend.y + 20 };
     const lowL = (J) => [J.shL[0] + 34, J.shL[1] + 460, J.shL[2] + 40], lowR = (J) => [J.shR[0] - 34, J.shR[1] + 460, J.shR[2] + 40];
@@ -276,9 +276,12 @@ const shots = [
     const sm = (a, b, p0, p1) => { const q = clamp((((ACT.p ?? 1) - p0) / (p1 - p0))); return a + (b - a) * q * q * (3 - 2 * q); };
     // dog: x, size, sit (ramped through the pose swap), a little hop that hides the swap
     const dx = v1 ? sm(175, 300, 0.12, 0.72) : sm(70, 175, 0.1, 0.6), dk = v1 ? sm(4.6, 5.2, 0.12, 0.72) : sm(4.0, 4.6, 0.1, 0.6);
-    const g0 = v1 ? 0.12 : 0.1, g1 = v1 ? 0.72 : 0.6, sit = (ACT.p ?? 1) < (g0 + g1) / 2 ? 1 - clamp((((ACT.p ?? 1) - (g0 - 0.02)) / 0.04)) : clamp((((ACT.p ?? 1) - (g1 - 0.02)) / 0.04)), hop = 12 * Math.sin(Math.PI * clamp(sit * (1 - sit) * 4));
-    const dph = (dx - (v1 ? 175 : 70)) / 20 + (v1 ? 5.2 : 0);
-    const d = AU.dog({ x: dx, y: 1640 - hop, k: dk, sit: sit > 0.5 ? 1 : 0, step: dph, flip: 1, wag: 1, tilt: 8, night: 0.15, look: 1 }, t);
+    // the stand/sit change is a 0.3 s cross-fade of the two poses (never one frame): sit-ness a, 1 -> 0 around g0 (stands up), 0 -> 1 around g1 (sits down)
+    const g0 = v1 ? 0.12 : 0.1, g1 = v1 ? 0.72 : 0.6, hw = 0.15 / (v1 ? 2.88 : 1.95), pq = ACT.p ?? 1, sst = (x) => { const q = clamp(x); return q * q * (3 - 2 * q); };
+    const aS = pq < (g0 + g1) / 2 ? 1 - sst((pq - (g0 - hw)) / (2 * hw)) : sst((pq - (g1 - hw)) / (2 * hw)), hop = 6 * Math.sin(Math.PI * aS * (1 - aS) * 4 * 0.5 + 0) * 1;
+    const dph = (dx - (v1 ? 175 : 70)) / 20 + (v1 ? 5.2 : 0), dOne = { x: dx, y: 1640 - hop, k: dk, step: dph, flip: 1, wag: 1, tilt: 8, night: 0.15, look: 1 };
+    const dSit = AU.dog({ ...dOne, sit: 1 }, t), dWalk = AU.dog({ ...dOne, sit: 0 }, t);
+    const d = { svg: `<g opacity="${f(clamp(2 * (1 - aS)))}">${dWalk.svg}</g><g opacity="${f(clamp(2 * aS))}">${dSit.svg}</g>` };
     // Lukas: the step phase 2.6 -> 2.6 + pi over 11 p .12-.7 (hips advance 32 px/rad * sin(yaw) so the planted boot is fixed to the snow), then he stands
     const ph = v1 ? 2.6 + Math.PI : sm(2.6, 2.6 + Math.PI, 0.12, 0.7), yaw = v1 ? sm(118, 104, 0.1, 0.55) : sm(128, 118, 0.2, 0.7), turn = v1 ? sm(-110, -152, 0.15, 0.6) : sm(-96, -110, 0.3, 0.9);
     const mx = 660 + 0.5 * 233.55 / (0.58 * TAU) * Math.sin(128 * Math.PI / 180) * (ph - 2.6);
@@ -420,13 +423,13 @@ const shots = [
     const J2 = me.J, at = (h, lat, z) => me.toS([J2.sp(h)[0] + lat + J2.fwd[0] * z, J2.sp(h)[1] + J2.fwd[1] * z, J2.sp(h)[2] + J2.fwd[2] * z]);
     const p22 = ACT.p ?? 1, sm = (a, b, x0, x1) => { const q = clamp((p22 - x0) / (x1 - x0)); return a + (b - a) * q * q * (3 - 2 * q); };
     const dL = at(380, 112, -68), dR = at(380, -112, -68);          // his left shoulder is the one nearer Oma (screen left)
-    const hxs = sm(dL.x - 30, dR.x + 100, 0.22, 0.62), hy0 = (dL.y + dR.y) / 2 + 22 + 8 * Math.sin(sm(0, 1, 0.22, 0.62) * Math.PI * 3), away = sm(0, 1, 0.72, 0.95), rise = sm(0, 1, 0.08, 0.22);
+    const hxs = sm(dL.x - 30, dR.x + 100, 0.3, 0.66), hy0 = (dL.y + dR.y) / 2 + 22 + 8 * Math.sin(sm(0, 1, 0.3, 0.66) * Math.PI * 3), away = sm(0, 1, 0.78, 0.97), rise = sm(0, 1, 0.03, 0.3), armed = sm(0, 1, 0.26, 0.32);
     // after the sweep the hand draws back toward her chest, off the marks (the snow edge hx stays where the sweep ended)
     const hx = hxs + (dL.x - 120 - hxs) * away, hy = hy0 + (dL.y + 190 - hy0) * away, hxm = hxs;
     // the snow on his shoulders and back: each clump is pushed on along the sweep, falls and fades once the hand has passed it
-    let snow = ""; for (let i = 0; i < 46; i++) { const l = lerp(-190, 190, hash(i * 1.7)), h = lerp(300, 520, hash(i * 2.9)); const q = me.toS([l, J2.sp(h)[1], J2.sp(h)[2] - 150]); const sw = clamp((hxm + 20 - q.x) / 90) * (p22 > 0.2 ? 1 : 0), r = 4 + 5 * hash(i * 4.1);
+    let snow = ""; for (let i = 0; i < 46; i++) { const l = lerp(-190, 190, hash(i * 1.7)), h = lerp(300, 520, hash(i * 2.9)); const q = me.toS([l, J2.sp(h)[1], J2.sp(h)[2] - 150]); const sw = clamp((hxm + 20 - q.x) / 90) * armed, r = 4 + 5 * hash(i * 4.1);
       if (sw >= 1) continue; snow += `<circle cx="${f(q.x + 70 * sw)}" cy="${f(q.y + 150 * sw * sw)}" r="${f(r * (1 - 0.4 * sw))}" fill="#eef3ff" stroke="${AU.INK}" stroke-width="1" opacity="${f(1 - sw)}"/>`; }
-    [[-150, 470], [-40, 540], [90, 500]].forEach(([l, h], i) => { const q = me.toS([l, J2.sp(h)[1], J2.sp(h)[2] - 150]), sw = clamp((hxm + 20 - q.x) / 90) * (p22 > 0.2 ? 1 : 0); if (sw >= 1) return; snow += `<g opacity="${f(1 - sw)}" transform="translate(${f(70 * sw)},${f(150 * sw * sw)})"><path d="M${f(q.x - 40)},${f(q.y + 8)} Q${f(q.x - 30)},${f(q.y - 22)} ${f(q.x)},${f(q.y - 18)} Q${f(q.x + 34)},${f(q.y - 26)} ${f(q.x + 40)},${f(q.y + 6)} Q${f(q.x)},${f(q.y + 18)} ${f(q.x - 40)},${f(q.y + 8)} Z" fill="#eef3ff" stroke="${AU.INK}" stroke-width="2"/></g>`; });
+    [[-150, 470], [-40, 540], [90, 500]].forEach(([l, h], i) => { const q = me.toS([l, J2.sp(h)[1], J2.sp(h)[2] - 150]), sw = clamp((hxm + 20 - q.x) / 90) * armed; if (sw >= 1) return; snow += `<g opacity="${f(1 - sw)}" transform="translate(${f(70 * sw)},${f(150 * sw * sw)})"><path d="M${f(q.x - 40)},${f(q.y + 8)} Q${f(q.x - 30)},${f(q.y - 22)} ${f(q.x)},${f(q.y - 18)} Q${f(q.x + 34)},${f(q.y - 26)} ${f(q.x + 40)},${f(q.y + 6)} Q${f(q.x)},${f(q.y + 18)} ${f(q.x - 40)},${f(q.y + 8)} Z" fill="#eef3ff" stroke="${AU.INK}" stroke-width="2"/></g>`; });
     // the impressions: lit rim (parkaL, offset down-right), the hollow (parkaS), a dark lip on the upper-left wall; masked to the swept side (left of the hand)
     const hollow = [[0, -6, 44, 50, 0], [-30, 62, 12, 30, 6], [-10, 74, 12, 36, 2], [11, 74, 12, 36, -2], [31, 62, 12, 30, -6], [-52, 12, 14, 30, 50]].map(([cx, cy, rx, ry, rt]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rt} ${cx} ${cy})"/>`).join("");
     const dent = (q, g) => `<g transform="translate(${f(q.x)},${f(q.y - 14)}) scale(${g},1)"><g fill="${AU.A.parkaL}" transform="translate(4,5)" opacity="0.75">${hollow}</g><g fill="${AU.A.parkaS}" opacity="0.9">${hollow}</g><g fill="none" stroke="#1d3a2c" stroke-width="5" opacity="0.55" transform="translate(-2,-3)" clip-path="url(#au-dc22)">${hollow}</g></g>`;
@@ -435,7 +438,7 @@ const shots = [
     const dl = { x: hx - 70, y: hy };
     const oo = { x: 300, y: 2270, k: 9.2, yaw: 22 }, lowW = (J) => [J.shL[0] + 34, J.shL[1] + 460, J.shL[2] + 40];
     const wL = (J) => lowW(J).map((x, i) => x + (reachTo(oo, dl.x, dl.y, 80)[i] - x) * rise);
-    const om = AU.oma({ ...oo, wL, poseL: "palm", fear: sm(0.2, 0.85, 0.6, 0.85), stern: 1, look: sm(0.3, 0.7, 0.05, 0.3), lookY: 0.9, blink: clamp(1 - Math.abs(p22 - 0.74) / 0.02), night: 0, light: -1 }, t);
+    const om = AU.oma({ ...oo, wL, poseL: "palm", fear: sm(0.2, 0.85, 0.64, 0.88), stern: 1, look: sm(0.3, 0.7, 0.05, 0.3), lookY: 0.9, blink: clamp(1 - Math.abs(p22 - 0.76) / 0.02), night: 0, light: -1 }, t);
     // her flat open hand: fingers lead along the sweep, 150 px, thumb showing
     const hw = { x: om.hand.L.x, y: om.hand.L.y }, ha = -28 + 28 * rise * 0 + 10 * away;
     const flat = `<g transform="translate(${f(hw.x)},${f(hw.y)}) rotate(${f(ha)})"><path d="M-6,-30 L70,-36 Q112,-40 146,-30 Q156,-20 146,-14 L112,-14 Q150,-10 154,2 Q150,12 112,6 Q148,12 150,22 Q144,32 108,24 Q136,32 134,40 Q128,48 100,40 L62,38 Q40,48 22,62 Q8,66 10,54 Q22,40 30,30 L-6,30 Z" fill="${AU.A.oSkin}" stroke="${AU.INK}" stroke-width="3" stroke-linejoin="round"/>` + strokeP("M100,-14 L66,-12 M98,6 L64,6 M96,24 L62,22", 2.5, AU.A.oSkinS, `opacity="0.7"`) + `</g>`;
@@ -448,9 +451,12 @@ const shots = [
     // answers, her head and eyes come back round toward him; drops fall from the bag onto the puddle throughout)
     const q23 = ACT.p ?? 1, e23 = (a, b, x0, x1) => { const q = clamp((q23 - x0) / (x1 - x0)); return a + (b - a) * q * q * (3 - 2 * q); }, v23 = ACT.v === 1;
     const speak = v23 ? 0 : e23(0, 1, 0.17, 0.24) * (1 - e23(0, 1, 0.93, 0.99)), talk23 = speak * (0.15 + 0.2 * (0.5 + 0.5 * Math.sin(t * 9)));
-    const turn23 = v23 ? e23(60, 34, 0.12, 0.5) : P(0, 60, 0, 0.3), look23 = v23 ? e23(-0.8, 0.7, 0.15, 0.5) : -0.8, lookY23 = v23 ? e23(-0.4, 0.1, 0.15, 0.5) : -0.4;
+    const turn23 = v23 ? e23(60, 34, 0.12, 0.5) : e23(0, 60, 0.04, 0.34), look23 = v23 ? e23(-0.8, 0.7, 0.15, 0.5) : -0.8, lookY23 = v23 ? e23(-0.4, 0.1, 0.15, 0.5) : -0.4;
     const blink23 = clamp(1 - Math.abs(q23 - (v23 ? 0.1 : 0.62)) / 0.025);
-    const om = AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: turn23, fear: v23 ? e23(1, 0.55, 0.1, 0.6) : 1, look: look23, lookY: lookY23, talk: talk23, blink: blink23, night: 0, light: -1, wL: (J) => [140, J.neck[1] + 340, 220], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
+    // the head model changes drawing (back of head -> face) at a turn of ~23.5 deg: the turn is drawn twice, the back-view clamped below it and the face-view
+    // clamped above it, and cross-faded between turn 14 and 34 so the change is a 0.1 s dissolve, not a one-frame pop
+    const mkOma = (tn) => AU.oma({ x: 910, y: 2030, k: 8.6, yaw: -128, turn: tn, fear: v23 ? e23(1, 0.55, 0.1, 0.6) : 1, look: look23, lookY: lookY23, talk: talk23, blink: blink23, night: 0, light: -1, wL: (J) => [140, J.neck[1] + 340, 220], wR: (J) => [-60, J.neck[1] + 160, 300], poseR: "palm" }, t);
+    const xf = clamp((turn23 - 14) / 20), om = v23 || xf >= 1 ? mkOma(turn23) : { svg: mkOma(Math.min(turn23, 23)).svg.replace(/^/, `<g opacity="${f(clamp(2 * (1 - xf)))}">`) + `</g><g opacity="${f(clamp(2 * xf))}">` + mkOma(Math.max(turn23, 24.5)).svg + `</g>` };
     // the drops: one forms at the bag's bottom edge, stretches, falls 230 px and splashes into the puddle (a ring spreads and fades); every 1.3 s
     let dr = ""; [0, 0.65].forEach((off, i) => { const ph = (((t * 1 + off + (v23 ? 0.35 : 0)) % 1.3) / 1.3), f0 = 0.35, f1 = 0.62, u = clamp((ph - f0) / (f1 - f0)), x0 = 666 + 8 * i, y0 = 1066;
       if (ph < f0) { const g = ph / f0; dr += `<ellipse cx="${x0}" cy="${f(y0 + 4 + 8 * g)}" rx="${f(4 + 5 * g)}" ry="${f(5 + 11 * g * g)}" fill="#cfe8ff" stroke="#6c8ac0" stroke-width="2" opacity="0.95"/>`; }
