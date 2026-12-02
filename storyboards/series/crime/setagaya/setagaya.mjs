@@ -68,6 +68,9 @@ const MOVE = {
   orbit: { o: [-8, 8], p: [0, 0.05], c: [0, 0], s: [0, 0], z: [0, 0.02] },
   crane: { o: [0, 0], p: [0, 0.07], c: [-0.07, 0.12], s: [0, 0], z: [0, 0.02] },
   drift: { o: [3, -3], p: [0, 0.05], c: [0, 0], s: [-0.07, 0.07], z: [0, 0.03] },
+  wide: { o: [-14, 14], p: [0, 0.24], c: [0, 0], s: [0, 0], z: [0, 0.06] },   // the high wide shots (S09): a long travel, the lib's camera barely moves
+  crane2: { o: [-10, 10], p: [0, 0.09], c: [0, 0.5], s: [0, 0], z: [0, 0.04] },   // S08: orbit + a rising crane over the lots
+  side: { o: [0, 0], p: [0, 0], c: [0, 0], s: [-0.07, 0.07], z: [0, 0.05] },   // a truck sideways with a slow zoom, for shots whose camera is already against a surface (S05b)
   slow: { o: [-1.5, 1.5], p: [0, 0.07], c: [0, 0], s: [0, 0], z: [0, 0.02] },   // shots whose lib camera already travels a lot
 };
 // a NEW angle for the pieces k > 0 of a split shot: a different orbit side + a tighter lens
@@ -104,7 +107,7 @@ function life(t, kind, seed) {
     }
   }
   const fl = kind === "warm" ? [255, 190, 110, 0.035 * (0.5 + 0.5 * Math.sin(t * 7.3)) * (0.6 + 0.4 * Math.sin(t * 2.1 + 1))]   // fridge / lamp breathing
-    : kind === "tube" ? [210, 235, 255, 0.05 * (hh(Math.floor(t * 14), 9 + seed) > 0.86 ? 0.2 : 1) * (0.5 + 0.5 * Math.sin(t * 5))]   // fluorescent tube
+    : kind === "tube" ? [210, 235, 255, 0.02 * (0.55 + 0.25 * Math.sin(t * 9.1 + seed) * Math.sin(t * 2.3) + 0.2 * Math.sin(t * 4.1))]   // fluorescent tube: a slow shimmer (a hard flicker read as a SNAP)
       : kind === "blue" ? [120, 170, 255, 0.03 * (0.5 + 0.5 * Math.sin(t * 3.1))] : null;   // moonlight / screen glow
   if (fl) s += `<rect width="${W}" height="${H}" fill="rgb(${fl[0]},${fl[1]},${fl[2]})" opacity="${n(fl[3] * 1000) / 1000}" style="mix-blend-mode:screen"/>`;
   return s;
@@ -129,11 +132,11 @@ shot("S02", "L02", L("L02", 0.06), { mv: "drift", kind: "blue", flip: 1 });     
 shot("S03", "L03", L("L03", 0.06), { mv: "push", kind: "warm", pieces: 2 });
 shot("S04", "L04", L("L04", 0.06), { mv: "orbit", kind: "warm", pieces: 2, flip: -1 });  // cups appear one by one
 shot("S05", "L05", L("L05", 0.06), { mv: "slow", kind: "blue" });                       // crane up the dark stairs (lib camera)
-shot("S05b", "L05", W_("L05", /^and$/, 0.06), { mv: "push", kind: "warm", flip: -1 });  // the photo's four faces
+shot("S05b", "L05", W_("L05", /^and$/, 0.06), { mv: "side", kind: "warm", flip: -1 });  // the photo's four faces
 shot("S06", "L06", L("L06", 0.1), { mv: "drift", kind: "blue" });
 shot("S07", "L07", L("L07", 0.1), { mv: "push", kind: "warm" });
-shot("S08", "L08", L("L08", 0.1), { mv: "slow", kind: "blue" });
-shot("S09", "L09", L("L09", 0.1), { mv: "slow", kind: "none" });
+shot("S08", "L08", L("L08", 0.1), { mv: "crane2", kind: "blue", flip: -1 });
+shot("S09", "L09", L("L09", 0.1), { mv: "wide", kind: "blue" });
 shot("S10a", "L10", L("L10", 0.1), { mv: "orbit", kind: "blue" });
 shot("S10b", "L10", W_("L10", /^stepped$/, 0.1), { mv: "push", kind: "blue", flip: -1 });
 shot("S10c", "L10", W_("L10", /^and$/, 0.1), { mv: "drift", kind: "blue" });
@@ -164,7 +167,7 @@ shot("S29", "L29", L("L29", 0.1), { mv: "push", kind: "tube", flip: -1 });
 shot("S30", "L30", L("L30", 0.1), { mv: "drift", kind: "warm" });
 shot("S31", "L31", L("L31", 0.1), { mv: "crane", kind: "warm" });
 shot("S32", "L32", L("L32", 0.1), { mv: "push", kind: "tube" });
-shot("S33", "L33", L("L33", 0.1), { mv: "orbit", kind: "day", pieces: 2 });
+shot("S33", "L33", L("L33", 0.1), { mv: "orbit", kind: "day", pieces: 2, capY: 230 });
 shot("S34", "L34", L("L34", 0.1), { mv: "slow", kind: "tube" });
 shot("S35", "L35", L("L35", 0.1), { mv: "push", kind: "blue" });
 
