@@ -34,3 +34,7 @@ lines.json "voices": N reaper-ref, M legend-woman-ref, L drude-kid-2-clean, S le
   ~60 cm wide for the straw stalk.
 - Builders: T1 sets (legend-perchta-sets.mjs), T2 voices (out/legend-perchta/vo), T3 family (legend-perchta.mjs),
   T4 Perchta (legend-perchta-hag.mjs). Then ONE Fable check of the combined sheets.
+
+## Sol (Jonny 2 Dec 13:21 Berlin, via coordinator): plan ONE Sol round
+Put his watch list at the TOP of the Sol prompt: weird character movement and character design, especially arms, feet
+and heads/necks; contact glitches; weird unnatural-looking scenes or movements; and glitches in general.
