@@ -4,6 +4,8 @@ Adopted from Jonny's motion studio kit on 8 Nov 2026 (copy: `/mnt/project-files/
 adapted to this engine. Files are the shared memory: every agent starts empty, so anything not in a file is
 re-explained and re-paid. Keep CLAUDE.md <= 60 lines and docs/STATE.md <= 40 lines.
 
+**Cost per video (Jonny, 2 Dec 2026, ON TRIAL): read `docs/rules/cost.md` first.** Builders build all the code while Opus and Fable instruct and review, a fresh, small context per phase, design once and freeze the look after the rough draft, and phase cards instead of whole rule files. Where this file says otherwise, cost.md wins for the trial.
+
 ## The eight rules: every video cheaper or better than the last (Jonny, 10 Nov 2026)
 
 Jonny: "our videos just get more and more expensive without significant rise in quality, this should change". No
@@ -43,9 +45,9 @@ counted the same way every time. Where a section below says otherwise, these eig
 
 | Role | Who | Model, effort | Does |
 |---|---|---|---|
-| Director | the thread's own session | Opus 5.5, **xhigh** (project setting) | plan, PANELS.md, **the clip generator (staging, camera, acting, timing)**, briefs, integration, checks, review, PR, delivery |
+| Director | the thread's own session | Opus 5.5, **xhigh** (project setting) | plan, PANELS.md, **the decisions for staging, camera, acting, timing, written as a shot spec** (from 2 Dec 2026 trial a builder writes the code, `docs/rules/cost.md`), briefs, integration, checks, review, PR, delivery |
 | Creative director | `creative-director` | Fable 5.2, **xhigh** | new character and creature designs from the drawn panel sheet, and the one check of the combined design sheets (`docs/rules/design-brief.md`; sets, props and light are the Opus director's); reviews A and B, BOARD numbers when asked; never code |
-| Builder | `builder` | Sonnet 5.5, high (Jonny, 8 Nov) | one specced task with exact numbers: a props file + its bench, a painted plate or env set, a grip test, a sound pick list, a mechanical fix the director measured. **Never a clip generator, a camera or the acting** |
+| Builder | `builder` | Sonnet 5.5, high (Jonny, 8 Nov) | one specced task with exact numbers: a props file + its bench, a painted plate or env set, a grip test, a sound pick list, a mechanical fix the director measured. 2 Dec 2026 trial (`docs/rules/cost.md`): builds all the code, the board too, from the director's shot spec and Fable's design spec, and fixes from numbered lists; makes no creative choice of its own |
 | Senior builder | `builder` with model opus, effort high | Opus 5.5 | rig, physics, shaders, VFX, render pipeline, timeline, new checks, bug fixes in existing systems |
 | Reviewer | `reviewer` | Opus 5.5 | fresh-eyes review of engine PRs only (engine/, qa/, render.yml, storyboards/lib/) |
 | Code locator | `Explore` | Haiku 5.5 | sweeps across many files |
