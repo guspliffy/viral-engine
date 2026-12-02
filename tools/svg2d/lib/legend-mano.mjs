@@ -1053,9 +1053,11 @@ export function cloth(c, o, t = 0) {
     s += `<g clip-path="url(#${cl})" style="mix-blend-mode:multiply"><g filter="url(#${id})">${sS}</g></g>` + (sH ? `<g clip-path="url(#${cl})" style="mix-blend-mode:screen"><g filter="url(#${id})">${sH}</g></g>` : "");
   }
   // the top edge turned down (its plain reverse side shows as a band), so the blanket ends in a soft fold, not a cut
+  let hemA = null;   // the hem's top edge in screen px (for a cut-out under a chin, R2 1.8)
   if (o.hemTop !== false) {
     const N2 = 24, A = [], B2 = [];
     for (let i = 0; i <= N2; i++) { const X = x0 + (x1 - x0) * i / N2; A.push(Pw(X, y + hAt(X, z1) + 0.012, z1 + 0.004)); B2.push(Pw(X, y + hAt(X, z1 - (o.hemW ?? 0.08)) + 0.014, z1 - (o.hemW ?? 0.08))); }
+    hemA = A.map(([ax, ay], i) => { const X = x0 + (x1 - x0) * i / N2; let yy = Math.min(ay, B2[i][1]); for (let j = 1; j <= 7; j++) { const Z = z1 - 0.35 * j / 7; yy = Math.min(yy, Pw(X, y + hAt(X, Z), Z)[1]); } return { x: ax, y: yy }; });   // the highest silhouette point of the blanket's top (band or the mound behind it)
     const hc = lit(o.hemCol ?? "#d8ccb0", (x0 + x1) / 2, y + 0.1, z1, [0, 1, -0.4]);
     s += `<path d="M${A.map(pa).join(" L")} L${B2.slice().reverse().map(pa).join(" L")} Z" fill="${hc}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>` + ln("M" + B2.map(pa).join(" L"), mix(hc, "#000000", 0.35), 2, `opacity="0.6"`);
   }
@@ -1085,7 +1087,7 @@ export function cloth(c, o, t = 0) {
     const sc = Pc(c, (Xa + Xb) / 2, y, (Za + Zb) / 2).s, Wp = 20 + 20 * clamp((sc - 600) / 1400), w = pts.map((_, i) => { const u = i / M2; return Wp * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * u)), 0.6) * (1 - 0.55 * u); });
     s += `<g filter="url(#mBlur8)">` + flat(ribbon(pts, w), "#0a0818", `opacity="0.2"`) + `</g>`;
   }
-  return { svg: s, hAt, top: (X, Z) => y + hAt(X, Z) };
+  return { svg: s, hAt, top: (X, Z) => y + hAt(X, Z), hemA };
 }
 // a painted wooden bed: posts, headboard with a painted flower, footboard, side rail, mattress, pillow
 function bed(c, B, o, t) {

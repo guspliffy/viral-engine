@@ -143,22 +143,35 @@ const blanketT = (cam, t, o = {}) => { const B = { x0: R.bedT.x0 - 0.04, x1: R.b
 // CUT is set by the head that is drawn (valeriaInBed / held) and used by quilt(bv, cam, z1, x).
 let CUT = null;
 function chinCut(p, k, tilt, turn, wm = 1) {
-  const th = ((clamp((turn ?? 0) * 0.5 + 0.5) * 2) - 1) * 0.72, xc = 7.4 * Math.sin(th) * 0.8, K2 = (u, v) => `${(u * k).toFixed(2)},${(v * k).toFixed(2)}`;
-  const w = 2.2 * Math.max(0.02, wm), yT = 1.0, yB = 11.8, tr = `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${(tilt ?? 0).toFixed(1)})`;
-  const U = `M${K2(xc - w, yT)} L${K2(xc - w, 9.4)} Q${K2(xc - w, yB)} ${K2(xc, yB)} Q${K2(xc + w, yB)} ${K2(xc + w, 9.4)} L${K2(xc + w, yT)}`;
-  const pj = MN.mul(MN.PAL.pjV, MN.M.ambC), pjS = MN.mul(MN.PAL.pjVS, MN.M.ambC), sk = MN.mul(MN.PAL.skinVS, MN.M.ambC), ink = "#1a1328", lw = Math.max(0.8, 0.16 * k).toFixed(1);
-  const behind = `<g transform="${tr}"><path d="M${K2(xc - 1.9, 6.5)} L${K2(xc + 1.9, 6.5)} L${K2(xc + 2.1, 11.2)} L${K2(xc - 2.1, 11.2)} Z" fill="${sk}" stroke="${ink}" stroke-width="${lw}"/>`
-    + `<path d="M${K2(xc - 4.2, 9.4)} Q${K2(xc, 11.4)} ${K2(xc + 4.2, 9.4)} L${K2(xc + 4.6, 15)} L${K2(xc - 4.6, 15)} Z" fill="${pj}" stroke="${ink}" stroke-width="${lw}" stroke-linejoin="round"/>`
-    + `<path d="M${K2(xc - 3.6, 9.9)} Q${K2(xc, 11.9)} ${K2(xc + 3.6, 9.9)}" stroke="${pjS}" stroke-width="${(0.9 * k).toFixed(1)}" fill="none" stroke-linecap="round"/></g>`;
-  const cut = (quiltSvg, hemY) => {
+  // R2 1.8 v3 (coordinator, 2 Dec): a shallow soft sag, not a slot: 0.55 head wide (11 k), 0.07 head deep (1.5 k), the sides blend into the hem over
+  // 0.15 head (3 k) each side, no vertical walls and no dark outline. Only the neck (a little) and a thin purple collar sliver show in it, with a
+  // soft 20 % shadow on the collar under the cloth edge. The sag follows the blanket's top edge (edge = screen samples of it), so it moves with the hem.
+  const th = ((clamp((turn ?? 0) * 0.5 + 0.5) * 2) - 1) * 0.72, xc = 7.4 * Math.sin(th) * 0.8;
+  const hw = 5.5 * Math.max(0.02, wm), sB = Math.min(3, hw * 0.55), d = 1.5, f = (v) => (v * k).toFixed(2), n1 = (v) => v.toFixed(1);
+  const prof = (x) => { const a = Math.abs(x); return a >= hw ? 0 : a <= hw - sB ? d : d * 0.5 * (1 + Math.cos(Math.PI * (a - (hw - sB)) / sB)); };
+  const pj = MN.mul(MN.PAL.pjV, MN.M.ambC), pjS = MN.mul(MN.PAL.pjVS, MN.M.ambC), sk = MN.mul(MN.PAL.skinVS, MN.M.ambC);
+  const cut = (quiltSvg, edge) => {
     if (wm <= 0.02) return quiltSvg;
-    const m = `<mask id="mCut" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="2500"><rect x="-300" y="-300" width="1700" height="2500" fill="#fff"/><path transform="${tr}" d="${U} Z" fill="#000" filter="url(#mBlur1)"/></mask>`;
-    const edge = `<clipPath id="mCutC"><rect x="-300" y="${(hemY - 0.3 * k).toFixed(1)}" width="1700" height="2500"/></clipPath><g clip-path="url(#mCutC)"><g transform="${tr}"><path d="${U}" stroke="#1a1020" stroke-width="${(0.9 * k).toFixed(1)}" fill="none" opacity="0.55" filter="url(#mBlur1)"/><path d="${U}" stroke="#ecdcb8" stroke-width="${(0.45 * k).toFixed(1)}" fill="none" opacity="0.45" transform="translate(${(0.35 * k).toFixed(1)},${(0.5 * k).toFixed(1)})"/></g></g>`;
-    return m + `<g mask="url(#mCut)">${quiltSvg}</g>` + edge;
+    const eY = (x) => { if (x <= edge[0].x) return edge[0].y; for (let i = 1; i < edge.length; i++) if (x <= edge[i].x) return edge[i - 1].y + (edge[i].y - edge[i - 1].y) * (x - edge[i - 1].x) / Math.max(1e-6, edge[i].x - edge[i - 1].x); return edge[edge.length - 1].y; };
+    const cx = p.x + xc * k, yc = eY(cx), pts = []; for (let i = 0; i <= 40; i++) { const x = -hw + 2 * hw * i / 40, X = cx + x * k; pts.push([X, eY(X) + prof(x) * k]); }
+    const line = pts.map(([X, Y], i) => `${i ? "L" : "M"}${n1(X)},${n1(Y)}`).join(" ");
+    const region = `M${n1(pts[0][0])},${n1(pts[0][1] - 3 * k)} ` + pts.map(([X, Y]) => `L${n1(X)},${n1(Y)}`).join(" ") + ` L${n1(pts[40][0])},${n1(pts[40][1] - 3 * k)} Z`;
+    const tr = `translate(${n1(cx)},${n1(yc)}) rotate(${(tilt ?? 0).toFixed(1)})`;
+    const nTop = Math.max(-0.3, (p.y + 8.1 * k - yc) / k);   // the neck starts under the chin and fades in (a chin shadow), never a flat edge over the face
+    const m = `<mask id="mCut" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="2500"><rect x="-300" y="-300" width="1700" height="2500" fill="#fff"/><path d="${region}" fill="#000" filter="url(#mBlur1)"/></mask>`;
+    const grad = `<linearGradient id="mNeckG" gradientUnits="userSpaceOnUse" x1="0" y1="${f(nTop)}" x2="0" y2="${f(nTop + 0.5)}"><stop offset="0" stop-color="${sk}" stop-opacity="0"/><stop offset="1" stop-color="${sk}" stop-opacity="1"/></linearGradient>`;
+    const neck = `<path d="M${f(-1.9)},${f(nTop)} L${f(1.9)},${f(nTop)} L${f(2.1)},${f(4)} L${f(-2.1)},${f(4)} Z" fill="url(#mNeckG)"/>`;
+    const cT = Math.max(0.76 * d, nTop + 0.35);   // the collar sits under the chin; where the chin is lower than the sag (the far shot) it is clipped away
+    const col = `<path d="M${f(-4.6)},${f(cT)} Q${f(0)},${f(cT + 0.12)} ${f(4.6)},${f(cT)} L${f(4.8)},${f(4)} L${f(-4.8)},${f(4)} Z" fill="${pj}"/>`
+      + `<path d="M${f(-4.4)},${f(cT + 0.01)} Q${f(0)},${f(cT + 0.13)} ${f(4.4)},${f(cT + 0.01)}" stroke="${pjS}" stroke-width="${f(0.3)}" fill="none" stroke-linecap="round"/>`;
+    const inside = `<clipPath id="mCutC"><path d="${region}"/></clipPath><g clip-path="url(#mCutC)"><defs>${grad}</defs><g transform="${tr}">${neck}${col}</g>`
+      + `<path d="${line}" stroke="#0e0818" stroke-width="${f(1.4)}" fill="none" opacity="0.2" transform="translate(0,${f(0.7)})" filter="url(#mBlur1)"/></g>`
+      + `<path d="${line}" stroke="#ecdcb8" stroke-width="${f(0.16)}" fill="none" opacity="0.3" stroke-linecap="round"/>`;
+    return m + `<g mask="url(#mCut)">${quiltSvg}</g>` + inside;
   };
-  return { behind, cut };
+  return { behind: "", cut };
 }
-const quilt = (bv, cam, z1, xW) => { if (!CUT) return bv.svg; const q = MN.Pc(cam, xW, bv.top(xW, z1), z1); return CUT.cut(bv.svg, q.y); };
+const quilt = (bv, cam, z1, xW) => { if (!CUT) return bv.svg; if (!bv.hemA) return bv.svg; const edge = bv.hemA.slice().sort((a, b) => a.x - b.x); return CUT.cut(bv.svg, edge); };
 // Valeria's head on the pillow (lying on her side, facing the gap), the braid across the pillow
 function valeriaInBed(r, t, o = {}) {
   const cx = (R.bedV.x0 + R.bedV.x1) / 2, p = r.P(cx + (o.onBack ? 0 : 0.03), R.top + 0.15, 5.66), k = p.s / 100;
