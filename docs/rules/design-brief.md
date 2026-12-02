@@ -51,7 +51,7 @@ and every video's review rounds update it (step 5).
 
 Look at these before drawing a line (producer's project files, videos/folklore-legend/):
 - **Tiger at the Door** (`tiger-door/design/korea-sheet.jpg`): warm, coherent palette per scene (dusk purple, moonlit
-  blue, lamp amber), clean appealing faces, the creature readable and charming-scary, sets with real architecture.
+  blue, lamp amber), clean appealing faces, the creature readable, sets with real architecture. Creatures since 2 Dec (Jonny: "rich in detail and look scary like real danger"): real danger by design (silhouette, eyes, posture, claws, wet texture), the film's biggest detail budget, never charming and never scary by looking broken.
 - **Sandman** (`sandman/design/sandman-sheet.jpg`): one strong light idea per shot (gold sand glow in blue night),
   simple shapes that read instantly on a phone.
 - **Baba Yaga** (`baba-yaga/design/`): rich props and set dressing (bone fence, skull lanterns, log house detail).
