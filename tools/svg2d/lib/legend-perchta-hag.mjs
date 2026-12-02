@@ -14,7 +14,7 @@
 //   pose = a preset from POSES (see below; every row of "Poses by shot"); any key you pass overrides the preset
 // BODY  bend 0..1 (0.3) trunk about the hip x 70 deg + fixed 20 deg hunch | crouch 0..1 (0) hips down 30, knees push the skirt | lean deg (0, + = to her left)
 //   handL, handR = { lat, f, h } hand target in rig cm from the floor point (lat + = her left, f + = forward, h up); null = hangs | reach is clamped to the arm
-//   handPoseL / handPoseR "H1".."H8" (H1) | handStyle "lobes" (3 lobes, close shots) | "mitt" (one mass, wide shots); default lobes when k >= 7
+//   handPoseL / handPoseR "H1".."H8" (H1) | handStyle (ignored since FIX 1: one simple hand, 4 joined lobes + thumb, in every shot)
 // FEET  gait 0..1 | null (null = standing) | stride cm (50: the shoe steps 0.7*stride = 35; the goose swings gSwing = 70) | webSpread 0..1.15 (1; 0 = folded to 14 wide)
 // HEAD  headTurn -50..50 (+ = to her left) | headTilt -20..20 | headNod -15..40 (+ = bows) | hoodShade 0..1 (1) | eyeOpen 0..1.1 (0.65) | look, lookY -1..1
 //   blink 0..1 (auto slow blink every 6 s when autoBlink 1; never during a sniff) | browIn, browOut 0..1 (inner / outer ends up) | browLow 0..1 | browAsym -1..1 (her left brow up)
@@ -459,36 +459,38 @@ function shoeSvg(S, K, t) {
   K.shoeFoot = upper; return s;
 }
 
-// ---------------------------------------------------------------- hands (H1..H8): one silhouette, rounded palm 12 x 11, thumb lobe, 3 lobes 3.4 x 9 or a mitten mass. no knuckles, nails, creases
-// local frame: wrist at the origin, fingers up (-y), cm. side +1 = the thumb on the local right.
+// ---------------------------------------------------------------- hands (H1..H8), FIX 1 (2 Dec 2026): the APPROVED simple hand of the family (legend-perchta.mjs hand(), limbs.mjs simpleHand), ported here
+// ONE silhouette in every shot (no mitt / lobes split, handStyle is ignored): all ink first, then all skin, no inner lines = a rounded palm + FOUR short round finger lobes
+// side by side (joined, no gaps) + a clear thumb + ONE soft crease in her skin shade. No nails, knuckles, claws or finger lines. Hers: palm + ink 12 wide, lobes 15 % longer (an old bony hand).
+// Skin = P.skin / P.skinS (the scene light); no rim on hands (nothing pale outside the ink).  Local frame: wrist at 0,0, fingers up (-y), cm.  o.side +1 = the thumb on the local RIGHT (as before).
+// H1 rest, H2 fist-grip (thumb folded across the front), H3 over-edge (lobes curl over a band, thumb hidden), H4 flat palm, H5 carry (lobes under the bowl, thumb over the rim), H6 pinch, H7 one lobe up from a fist, H8 open reach.
+//   lens: lobe lengths (index nearest the thumb first); fan: lobe angle deg; th: thumb [base, ctrl, tip(, tip2)] (a curved capsule); thw: thumb width; fist: crease across the finger bases; up: one lobe stands up.
+const HAND = {
+  H1: { lens: [3.2, 4.0, 3.6, 2.8], fan: [-4, 0, 3, 6], th: [[-3.6, -2.2], [-5.6, -3.2], [-5.4, -6.0]] },
+  H2: { lens: [1.1, 1.4, 1.3, 1.0], fan: [0, 0, 0, 0], th: [[-3.5, -1.7], [-5.4, -4.7], [-2.4, -4.9], [-0.2, -4.5]], thw: 2.3, fist: 1 },
+  H3: { lens: [3.0, 3.6, 3.4, 2.8], fan: [0, 0, 0, 0], th: null },
+  H4: { lens: [5.8, 6.8, 6.2, 5.0], fan: [-3, -1, 1, 3], th: [[-3.6, -2.4], [-6.6, -3.4], [-7.4, -7.8]] },
+  H5: { lens: [3.0, 3.6, 3.4, 3.0], fan: [0, 0, 0, 0], th: [[-3.6, -3.0], [-6.6, -5.8], [-8.6, -4.6]] },
+  H6: { lens: [2.4, 3.0, 2.8, 2.4], fan: [0, 0, 0, 0], th: [[-3.4, -2.6], [-7.0, -5.4], [-3.4, -9.0]] },
+  H7: { lens: [1.1, 1.4, 1.3, 1.0], fan: [0, 0, 0, 0], th: [[-3.5, -1.7], [-5.4, -4.7], [-2.4, -4.9], [-0.2, -4.5]], thw: 2.3, fist: 1, up: [1.07, 5.2, -12] },
+  H8: { lens: [5.6, 6.8, 6.4, 5.2], fan: [-9, -3, 3, 9], th: [[-3.6, -2.4], [-7.0, -3.2], [-8.4, -6.8]] },
+};
+const HAND_W = 12, HAND_LEN = 1.15;
+// her old thumb sides are kept per pose (callers' wrist angles were tuned on them): the table's thumb is at -x, so mirror = -sd for H1 H4 H8 (thumb on +x), +sd for H2 H5 H6 H7
+const HAND_MIR = { H1: -1, H4: -1, H8: -1 };
 function handSvg(S, o) {
-  const P = S.P, skin = P.skin, skinS = P.skinS, k = 1, pose = o.pose || "H1", sd = o.side || 1, mitt = o.style === "mitt";
-  const caps = [], palmD = `M-3.5,1.2 Q-6.2,-2 -6,-7.5 Q-5.8,-11.4 -2,-11.6 L2,-11.6 Q5.8,-11.4 6,-7.5 Q6.2,-2 3.5,1.2 Z`;
-  const lobeX = [-3.5, 0, 3.5], L9 = 7.3;   // 9 long with the round end
-  const lobe = (i, len, ang = 0, y0 = -10.6) => { const x = lobeX[i] * sd * -1 * -1, a = ang * RAD; caps.push({ d: `M${f2(x)},${y0} L${f2(x + Math.sin(a) * len)},${f2(y0 - Math.cos(a) * len)}`, w: 3.4 }); };
-  const thumb = (x0, y0, ang, len) => { const a = ang * RAD; caps.push({ d: `M${f2(x0 * sd)},${y0} L${f2((x0 + Math.sin(a) * len) * sd)},${f2(y0 - Math.cos(a) * len)}`, w: 3.8 }); };
-  let extra = "", palm = palmD;
-  switch (pose) {
-    case "H2": palm = `M-4,1.2 Q-6.6,-2 -6,-7.5 Q-5.6,-11.8 -2,-12 L2,-12 Q5.6,-11.8 6,-7.5 Q6.6,-2 4,1.2 Z`; for (let j = 0; j < 3; j++) caps.push({ d: `M${5.2 * sd},${-3 - j * 3.4} l0.1,0`, w: 3.6 }); thumb(-3.5, -11.4, 90 * 0 + 70, 5); break;
-    case "H3": for (let i = 0; i < 3; i++) lobe(i, 5.6 - i * 0.2, 0 + 62 * -sd * 0 + 70 * sd * -1 * -1 * -1, -9.4 + i * 0.4); break;
-    case "H4": for (let i = 0; i < 3; i++) lobe(i, L9, (i - 1) * 3); thumb(5, -4, 52, 6.5); break;
-    case "H5": for (let i = 0; i < 3; i++) lobe(i, 5.5, (i - 1) * 4); thumb(-5.4, -6, -8, 7); break;
-    case "H6": lobe(0, 5.2, 10); lobe(1, 4.6, 6); lobe(2, 4, 2); thumb(-5, -5, 62, 8.5); break;
-    case "H7": palm = `M-4,1.2 Q-6.6,-2 -6,-7.5 Q-5.6,-11.8 -2,-12 L2,-12 Q5.6,-11.8 6,-7.5 Q6.6,-2 4,1.2 Z`; lobe(0, 9, 0, -10.6); thumb(-4, -10, 60, 4); break;
-    case "H8": for (let i = 0; i < 3; i++) lobe(i, L9, (i - 1) * 13); thumb(5, -4, 58, 7); break;
-    default: for (let i = 0; i < 3; i++) lobe(i, 6.2 - i * 0.3, (i - 1) * 2 + 6, -10.6); thumb(5, -4, 8, 5.4);   // H1 rest, slight curl
-  }
-  if (mitt && pose !== "H2" && pose !== "H7") {   // one mass instead of three lobes
-    const keep = caps.filter((c) => c.w === 3.8), lens = pose === "H3" ? 5.4 : pose === "H1" ? 6.2 : pose === "H5" ? 5.5 : pose === "H6" ? 4.8 : L9;
-    caps.length = 0; caps.push(...keep);
-    extra = `<path d="M-5.2,-9.5 Q-5.4,${f2(-10.6 - lens - 1.6)} 0,${f2(-10.6 - lens - 1.8)} Q5.4,${f2(-10.6 - lens - 1.6)} 5.2,-9.5 Z"/>`;
-  }
-  const inkW = 1.3;
-  let ink = `<path d="${palm}" fill="${INK}" stroke="${INK}" stroke-width="${inkW}" stroke-linejoin="round"/>` + (extra ? extra.replace("<path", `<path fill="${INK}" stroke="${INK}" stroke-width="${inkW}" stroke-linejoin="round"`) : "") + caps.map((c) => `<path d="${c.d}" stroke="${INK}" stroke-width="${c.w + inkW}" stroke-linecap="round" fill="none"/>`).join("");
-  let fill = `<path d="${palm}" fill="${skin}"/>` + (extra ? extra.replace("<path", `<path fill="${skin}"`) : "") + caps.map((c) => `<path d="${c.d}" stroke="${skin}" stroke-width="${c.w}" stroke-linecap="round" fill="none"/>`).join("");
-  let sh = `<path d="M${-5 * sd},0 Q${-5.6 * sd},-6 ${-4.6 * sd},-10.6" stroke="${skinS}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.8"/>`;
-  if (mitt && extra) sh += `<path d="M-1.8,${f2(-12)} l0,-3.4 M1.9,-12 l0,-3.4" stroke="${skinS}" stroke-width="0.5" opacity="0.8" stroke-linecap="round"/>`;
-  return `<g transform="translate(${f2(o.x)},${f2(o.y)}) rotate(${f2(o.ang)}) scale(${f2(o.s ?? 1)},${f2(o.s ?? 1)})">${ink}${fill}${sh}</g>`;
+  const P = S.P, pose = HAND[o.pose] ? o.pose : "H1", sd = o.side || 1, H = HAND[pose], sk = { f: P.skin, s: P.skinS }, sc = HAND_W / 9.8, mir = (HAND_MIR[pose] ?? 1) * sd;
+  const LW = 2.3, FX = [-3.2, -1.07, 1.07, 3.2], FY = -5.5, parts = [];   // each: [d, width]
+  H.lens.forEach((l, i) => { const a = (H.fan[i] || 0) * RAD, ll = l * HAND_LEN; parts.push([`M${FX[i]},${FY} L${f2(FX[i] + Math.sin(a) * ll)},${f2(FY - Math.cos(a) * ll)}`, LW]); });
+  if (H.up) { const [ux, ul, ua] = H.up, a = ua * RAD; parts.push([`M${ux},${FY} L${f2(ux + Math.sin(a) * ul * HAND_LEN)},${f2(FY - Math.cos(a) * ul * HAND_LEN)}`, LW]); }
+  if (H.th) { const T = H.th; parts.push([T.length === 3 ? `M${T[0]} Q${T[1]} ${T[2]}` : `M${T[0]} Q${T[1]} ${T[2]} L${T[3]}`, H.thw ?? 2.4]); }
+  const palm = `M-4.3,0.3 Q-5,-2.5 -4.35,-5.9 L4.35,-5.9 Q5.05,-2.5 4.2,0.3 Q0,1.5 -4.3,0.3 Z`;
+  const g = (col, w0) => `<path d="${palm}" fill="${col}" stroke="${col}" stroke-width="${w0 ? 1.2 : 0}" stroke-linejoin="round"/>` + parts.map(([d, w]) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f2(w + w0)}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  let s = g(INK, 1.2) + g(sk.f, 0);
+  s += H.fist ? `<path d="M-2.6,-5.2 Q0.6,-4.5 3.4,-5.3" fill="none" stroke="${sk.s}" stroke-width="0.35" stroke-linecap="round" opacity="0.55"/>`
+    : `<path d="M-2.7,-1.6 Q-0.2,-0.3 2.3,-1.5" fill="none" stroke="${sk.s}" stroke-width="0.35" stroke-linecap="round" opacity="0.6"/>`;
+  const k = (o.s ?? 1) * sc;
+  return `<g transform="translate(${f2(o.x)},${f2(o.y)}) rotate(${f2(o.ang)}) scale(${f2(mir * k)},${f2(k)})">${s}</g>`;
 }
 // knife in the hand's local frame (grip axis = the hand's local -y): handle 12 (1.5 below the wrist to 10.5 up), blade 34
 function knifeSvg(S, o) {
