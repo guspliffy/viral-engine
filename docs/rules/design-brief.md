@@ -51,7 +51,7 @@ and every video's review rounds update it (step 5).
 
 Look at these before drawing a line (producer's project files, videos/folklore-legend/):
 - **Tiger at the Door** (`tiger-door/design/korea-sheet.jpg`): warm, coherent palette per scene (dusk purple, moonlit
-  blue, lamp amber), clean appealing faces, the creature readable, sets with real architecture. Creatures since 2 Dec (Jonny: "rich in detail and look scary like real danger"): real danger by design (silhouette, eyes, posture, claws, wet texture), the film's biggest detail budget, never charming and never scary by looking broken. Recipe (Jonny's OK on the Tiktik v2, 2 Dec): corpse-like colour, never bright
+  blue, lamp amber), clean appealing faces, the creature readable, sets with real architecture. Creatures since 2 Dec (Jonny: "rich in detail and look scary like real danger"): real danger by design (silhouette, eyes, posture, claws, wet texture), the film's biggest detail budget, never charming and never scary by looking broken. Toolbox, picked to fit each monster (Jonny 2 Dec: "depending on the monster ... generally they should look very scary and dangerous"; first used on the Tiktik v2): corpse-like colour, never bright
   cartoon green; almost human but wrong anatomy (too-long arms or neck, joints bending wrong, bones through skin; hands
   stay simple); a predator crouch, never standing like a person; a mouth wider than human with needle teeth; nothing
   cute (no curls); eyes with little white and a pinpoint pupil, the face half in shadow; one day-vs-night detail that
