@@ -7,6 +7,7 @@ Rule for models: CC0 or self-made only, with the licence file next to them (`ass
 | Folder | What | Source | Licence | Detail |
 |---|---|---|---|---|
 | `fonts/` | Inter Black, ExtraBold (captions) | Inter by Rasmus Andersson | SIL Open Font License | `Inter-LICENSE.txt` |
+| `fonts/IMFeENsc28P.ttf`, `fonts/SpecialElite-Regular.ttf` | IM Fell English SC, Special Elite (cover titles, `tools/cover-title.py`) | Igino Marini; Astigmatic | SIL Open Font License; Apache 2.0 | `OFL-IMFell.txt`, `LICENSE-SpecialElite.txt` |
 | `geo/` | `ne_110m_land.geojson`: world land outline (spin what-if globe and disc) | Natural Earth 110m land, github.com/nvkelso/natural-earth-vector | public domain | `engine/page/props-spinspace.js` |
 | `sfx/kenney/` | UI, impact, RPG, sci-fi, jingles, digital, interface | Kenney | CC0 | `*/License.txt` |
 | `sfx/oga/` | single takes (e.g. "Gastric Distress" by LFA) | OpenGameArt | CC0 per manifest entry | `manifest.json` |

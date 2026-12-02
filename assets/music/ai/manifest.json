@@ -10544,6 +10544,536 @@
    ]
   },
   {
+   "id": "ax-dread",
+   "kind": "music",
+   "files": [
+    "ax-dread/ax-dread-01.ogg",
+    "ax-dread/ax-dread-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 65.8,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.605,
+   "prompt": [
+    "60 BPM, D minor. Low bowed strings in a dark cluster slowly rising, soft timpani roll, a sense of someone outside the door at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Tremolo cellos and violas creeping upward, low timpani, dread, a killer is coming. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9801,
+    9801
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-dread/ax-dread-01.ogg",
+     "seed": 9801,
+     "durationSec": 14.663,
+     "bars": 4,
+     "bpm": 65.5,
+     "beatSpread": 0.075,
+     "steadyBeat": false,
+     "clap": -0.04,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-dread/ax-dread-02.ogg",
+     "seed": 9801,
+     "durationSec": 14.547,
+     "bars": 4,
+     "bpm": 66.0,
+     "beatSpread": 0.094,
+     "steadyBeat": false,
+     "clap": -0.077,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-pizz",
+   "kind": "music",
+   "files": [
+    "ax-pizz/ax-pizz-01.ogg",
+    "ax-pizz/ax-pizz-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": true,
+   "durationSec": 9.979,
+   "prompt": [
+    "72 BPM, D minor. Sneaking plucked double bass and cello pizzicato, careful footsteps in the dark, sparse. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM, D minor. Creeping pizzicato strings, a stalker moving through a dark house, quiet and tense. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9811,
+    9811
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-pizz/ax-pizz-01.ogg",
+     "seed": 9811,
+     "durationSec": 6.653,
+     "bars": 2,
+     "bpm": 72.2,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": -0.095,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "ax-pizz/ax-pizz-02.ogg",
+     "seed": 9811,
+     "durationSec": 13.305,
+     "bars": 4,
+     "bpm": 72.2,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.017,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-hit",
+   "kind": "music",
+   "files": [
+    "ax-hit/ax-hit-01.ogg",
+    "ax-hit/ax-hit-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "60 BPM. One sudden loud orchestral stinger, low horns and timpani hit, then ringing decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A shock hit: low brass blast with a timpani strike and a cymbal swell, then silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9821,
+    9821
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-hit/ax-hit-01.ogg",
+     "seed": 9821,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.185,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-hit/ax-hit-02.ogg",
+     "seed": 9821,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.124,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-cello",
+   "kind": "music",
+   "files": [
+    "ax-cello/ax-cello-01.ogg",
+    "ax-cello/ax-cello-02.ogg"
+   ],
+   "tags": [
+    "sad"
+   ],
+   "mood": "sad",
+   "bpm": 58.6,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 56,
+   "loopable": false,
+   "durationSec": 8.214,
+   "prompt": [
+    "56 BPM, D minor. A single slow sad cello line, alone, grey morning after a tragedy. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "56 BPM, D minor. Lonely solo cello, slow and quiet, mournful. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9831,
+    9831
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-cello/ax-cello-01.ogg",
+     "seed": 9831,
+     "durationSec": 7.779,
+     "bars": 2,
+     "bpm": 61.7,
+     "beatSpread": 0.088,
+     "steadyBeat": false,
+     "clap": -0.119,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-cello/ax-cello-02.ogg",
+     "seed": 9831,
+     "durationSec": 8.649,
+     "bars": 2,
+     "bpm": 55.5,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.053,
+     "loudnessLUFS": -17.1
+    }
+   ]
+  },
+  {
+   "id": "ax-violin",
+   "kind": "music",
+   "files": [
+    "ax-violin/ax-violin-01.ogg",
+    "ax-violin/ax-violin-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "60 BPM. One thin high violin note held very quietly, trembling, a tired man keeping watch at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A quiet high violin harmonic, fragile and uneasy, almost silent. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9841,
+    9841
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-violin/ax-violin-01.ogg",
+     "seed": 9841,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.046,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-violin/ax-violin-02.ogg",
+     "seed": 9841,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.028,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-celesta",
+   "kind": "music",
+   "files": [
+    "ax-celesta/ax-celesta-01.ogg",
+    "ax-celesta/ax-celesta-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 52.8,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 13.258,
+   "prompt": [
+    "66 BPM, 3/4 waltz, D minor. A slightly out-of-tune celesta and music box playing a slow creepy little waltz, with soft pizzicato strings under it, polite and sinister. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "66 BPM, waltz time. A sinister music box melody on celesta, detuned and slow, a villain's polite letter. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9851,
+    9851
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-celesta/ax-celesta-01.ogg",
+     "seed": 9851,
+     "durationSec": 10.658,
+     "bars": 2,
+     "bpm": 45.0,
+     "beatSpread": 0.018,
+     "steadyBeat": true,
+     "clap": -0.036,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-celesta/ax-celesta-02.ogg",
+     "seed": 9851,
+     "durationSec": 15.859,
+     "bars": 4,
+     "bpm": 60.5,
+     "beatSpread": 0.067,
+     "steadyBeat": false,
+     "clap": 0.005,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-climb",
+   "kind": "music",
+   "files": [
+    "ax-climb/ax-climb-01.ogg",
+    "ax-climb/ax-climb-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 82.6,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 11.645,
+   "prompt": [
+    "72 BPM, D minor. Strings climbing in pitch with rising horns, a city in panic, building suspense. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM, D minor. Fast tremolo violins rising, horns swelling, urgent dread. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9861,
+    9861
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-climb/ax-climb-01.ogg",
+     "seed": 9861,
+     "durationSec": 11.273,
+     "bars": 4,
+     "bpm": 85.2,
+     "beatSpread": 0.089,
+     "steadyBeat": false,
+     "clap": -0.084,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-climb/ax-climb-02.ogg",
+     "seed": 9861,
+     "durationSec": 12.016,
+     "bars": 4,
+     "bpm": 79.9,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-jazz",
+   "kind": "music",
+   "files": [
+    "ax-jazz/ax-jazz-01.ogg",
+    "ax-jazz/ax-jazz-02.ogg"
+   ],
+   "tags": [
+    "happy"
+   ],
+   "mood": "happy",
+   "bpm": 106.0,
+   "bars": 8,
+   "key": null,
+   "askedBpm": 112,
+   "loopable": true,
+   "durationSec": 18.175,
+   "prompt": [
+    "112 BPM. Hot early New Orleans jazz band from 1919: cornet lead, clarinet, trombone, banjo, upright piano and drums, a lively dance tune, old acoustic recording feel. No vocals.",
+    "112 BPM. Dixieland jazz, a small brass band playing a fast happy dance, cornet and clarinet trading lines, trombone slides, banjo strumming, vintage. No vocals."
+   ],
+   "seed": [
+    9871,
+    9871
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-jazz/ax-jazz-01.ogg",
+     "seed": 9871,
+     "durationSec": 19.203,
+     "bars": 8,
+     "bpm": 100.0,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": 0.276,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-jazz/ax-jazz-02.ogg",
+     "seed": 9871,
+     "durationSec": 17.148,
+     "bars": 8,
+     "bpm": 112.0,
+     "beatSpread": 0.012,
+     "steadyBeat": true,
+     "clap": 0.12,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-dawn",
+   "kind": "music",
+   "files": [
+    "ax-dawn/ax-dawn-01.ogg",
+    "ax-dawn/ax-dawn-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 59.8,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.161,
+   "prompt": [
+    "60 BPM, F major. Warm soft strings, relief at dawn after a terrible night, gentle and slow. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, F major. Gentle warm string quartet, morning light, quiet relief. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9881,
+    9881
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-dawn/ax-dawn-01.ogg",
+     "seed": 9881,
+     "durationSec": 14.872,
+     "bars": 4,
+     "bpm": 64.5,
+     "beatSpread": 0.064,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-dawn/ax-dawn-02.ogg",
+     "seed": 9881,
+     "durationSec": 17.45,
+     "bars": 4,
+     "bpm": 55.0,
+     "beatSpread": 0.081,
+     "steadyBeat": false,
+     "clap": -0.202,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ax-brass",
+   "kind": "music",
+   "files": [
+    "ax-brass/ax-brass-01.ogg",
+    "ax-brass/ax-brass-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 76.0,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 12.655,
+   "prompt": [
+    "60 BPM, D minor. Low menacing brass with urgent string tremolo, an intruder running through a house. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Dark horns and trombones, fast tremolo strings, danger and panic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seed": [
+    9891,
+    9891
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ax-brass/ax-brass-01.ogg",
+     "seed": 9891,
+     "durationSec": 13.317,
+     "bars": 4,
+     "bpm": 72.1,
+     "beatSpread": 0.069,
+     "steadyBeat": false,
+     "clap": -0.005,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "ax-brass/ax-brass-02.ogg",
+     "seed": 9891,
+     "durationSec": 11.993,
+     "bars": 4,
+     "bpm": 80.0,
+     "beatSpread": 0.012,
+     "steadyBeat": true,
+     "clap": -0.033,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
    "id": "vl-m-dread",
    "kind": "music",
    "files": [

@@ -1,0 +1,26 @@
+// Self-test for tools/svg2d/armcheck.mjs: synthetic arms with known faults.  node tools/svg2d/armcheck-selftest.mjs
+import { judge, popJudge } from "./armcheck.mjs";
+const base = { k: 1, headH: 100, headW: 80, midX: 0, side: false, holding: false, shoulder: [40, 0], elbow: [50, 140], wrist: [60, 280], sleeveW: 50 };
+const kinds = (a) => judge({ ...base, ...a }).map((f) => f.kind).join(" ");
+const cases = [
+  [{}, ""],                                                                                       // a hanging arm, 2.8 heads, ratio 1
+  [{ elbow: [50, 80] }, "ARM_RATIO"],                                                             // upper 82 / fore 201
+  [{ elbow: [50, 200], wrist: [60, 400] }, "ARM_LONG"],                                           // 4 heads
+  [{ elbow: [50, 90], wrist: [60, 180] }, "ARM_SHORT"],                                           // 1.8 heads
+  [{ elbow: [60, -60], wrist: [60, 100], shoulder: [40, 0] }, "ARM_RATIO ELBOW_UP"],              // elbow over the shoulder, wrist below
+  [{ elbow: [-40, 140], wrist: [-60, 270] }, "CROSS"],                                            // sleeve and forearm over the midline
+  [{ elbow: [-40, 140], wrist: [-60, 270], holding: true }, ""],                                  // a prop held at the chest: the pose
+  [{ elbow: [-40, 140], wrist: [-60, 270], under: true }, ""],                                    // drawn behind the torso
+  [{ elbow: [-40, 140], wrist: [-60, 270], side: true }, ""],                                     // a profile has no midline
+  [{ cuff: [60, 280], glove: [60, 300] }, "CUFF_GAP"],                                            // the glove starts 20 px past the cuff
+  [{ cuff: [60, 280], glove: [60, 270] }, ""],                                                    // the glove overlaps the cuff
+  [{ fore: 0.5, elbow: [50, 70], wrist: [55, 140] }, ""],                                         // pointing at the camera: no length judged
+  [{ edge: true, elbow: null }, ""],                                                              // shoulder off frame
+];
+let bad = 0;
+for (const [a, want] of cases) { const got = kinds(a); if (got !== want) { bad++; console.error(`FAIL: ${JSON.stringify(a)} got "${got}", want "${want}"`); } }
+const pop = popJudge({ elbow: [0, 0], wrist: [0, 100], k: 1 }, { elbow: [0, 10], wrist: [90, 100], k: 1 }).map((f) => f.kind).join(" ");
+if (pop !== "ARM_POP") { bad++; console.error(`FAIL: popJudge got "${pop}"`); }
+if (popJudge({ elbow: [0, 0], wrist: [0, 0], k: 0.5 }, { elbow: [100, 0], wrist: [0, 100], k: 0.5 }).length) { bad++; console.error("FAIL: popJudge ignores k"); }
+console.log(bad ? `armcheck selftest: ${bad} FAIL` : "armcheck selftest ok");
+process.exit(bad ? 1 : 0);

@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -16435,6 +16435,879 @@
      "clap": -0.013,
      "snrDb": 49.1,
      "loudnessLUFS": -25.4
+    }
+   ]
+  },
+  {
+   "id": "ax-chisel",
+   "kind": "sfx",
+   "files": [
+    "ax-chisel/ax-chisel-01.wav",
+    "ax-chisel/ax-chisel-02.wav",
+    "ax-chisel/ax-chisel-03.wav",
+    "ax-chisel/ax-chisel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chisel",
+    "wood"
+   ],
+   "durationSec": 2.466,
+   "prompt": [
+    "a steel chisel forced through an old wooden door panel at night, wood cracking and splintering, close, realistic, no music",
+    "a chisel prying and splitting thin wood, sharp crack and splinters, realistic, no music"
+   ],
+   "seed": [
+    9902,
+    9901,
+    9901,
+    9902
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-chisel/ax-chisel-01.wav",
+     "take": "p0-s9902",
+     "prompt": "a steel chisel forced through an old wooden door panel at night, wood cracking and splintering, close, realistic, no music",
+     "seed": 9902,
+     "startSec": 2.859,
+     "durationSec": 3.117,
+     "clap": 0.103,
+     "snrDb": 86.8,
+     "loudnessLUFS": -27.2
+    },
+    {
+     "file": "ax-chisel/ax-chisel-02.wav",
+     "take": "p1-s9901",
+     "prompt": "a chisel prying and splitting thin wood, sharp crack and splinters, realistic, no music",
+     "seed": 9901,
+     "startSec": 4.661,
+     "durationSec": 1.4,
+     "clap": -0.035,
+     "snrDb": 73.8,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "ax-chisel/ax-chisel-03.wav",
+     "take": "p0-s9901",
+     "prompt": "a steel chisel forced through an old wooden door panel at night, wood cracking and splintering, close, realistic, no music",
+     "seed": 9901,
+     "startSec": 3.471,
+     "durationSec": 2.549,
+     "clap": -0.059,
+     "snrDb": 87.6,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "ax-chisel/ax-chisel-04.wav",
+     "take": "p1-s9902",
+     "prompt": "a chisel prying and splitting thin wood, sharp crack and splinters, realistic, no music",
+     "seed": 9902,
+     "startSec": 4.604,
+     "durationSec": 2.383,
+     "clap": -0.139,
+     "snrDb": 72.6,
+     "loudnessLUFS": -23.2
+    }
+   ]
+  },
+  {
+   "id": "ax-panel",
+   "kind": "sfx",
+   "files": [
+    "ax-panel/ax-panel-01.wav",
+    "ax-panel/ax-panel-02.wav",
+    "ax-panel/ax-panel-03.wav",
+    "ax-panel/ax-panel-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wood",
+    "fall"
+   ],
+   "durationSec": 1.141,
+   "prompt": [
+    "a loose wooden door panel tips over and falls flat on a wooden floor, one hollow clatter, quiet room, realistic, no music",
+    "a thin wooden board dropping onto floorboards, single clack, realistic, no music"
+   ],
+   "seed": [
+    9912,
+    9911,
+    9912,
+    9911
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-panel/ax-panel-01.wav",
+     "take": "p0-s9912",
+     "prompt": "a loose wooden door panel tips over and falls flat on a wooden floor, one hollow clatter, quiet room, realistic, no music",
+     "seed": 9912,
+     "startSec": 3.957,
+     "durationSec": 0.808,
+     "clap": -0.028,
+     "snrDb": 70.4,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "ax-panel/ax-panel-02.wav",
+     "take": "p0-s9911",
+     "prompt": "a loose wooden door panel tips over and falls flat on a wooden floor, one hollow clatter, quiet room, realistic, no music",
+     "seed": 9911,
+     "startSec": 5.153,
+     "durationSec": 1.378,
+     "clap": -0.054,
+     "snrDb": 64.8,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "ax-panel/ax-panel-03.wav",
+     "take": "p0-s9912",
+     "prompt": "a loose wooden door panel tips over and falls flat on a wooden floor, one hollow clatter, quiet room, realistic, no music",
+     "seed": 9912,
+     "startSec": 1.05,
+     "durationSec": 1.429,
+     "clap": -0.074,
+     "snrDb": 55.2,
+     "loudnessLUFS": -30.1
+    },
+    {
+     "file": "ax-panel/ax-panel-04.wav",
+     "take": "p0-s9911",
+     "prompt": "a loose wooden door panel tips over and falls flat on a wooden floor, one hollow clatter, quiet room, realistic, no music",
+     "seed": 9911,
+     "startSec": 1.731,
+     "durationSec": 0.904,
+     "clap": -0.118,
+     "snrDb": 69.7,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "ax-bolt",
+   "kind": "sfx",
+   "files": [
+    "ax-bolt/ax-bolt-01.wav",
+    "ax-bolt/ax-bolt-02.wav",
+    "ax-bolt/ax-bolt-03.wav",
+    "ax-bolt/ax-bolt-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bolt",
+    "door"
+   ],
+   "durationSec": 1.787,
+   "prompt": [
+    "an old iron slide bolt on a wooden door slowly scraping open, metal on metal, close, quiet, realistic, no music",
+    "a rusty door bolt sliding back, slow metallic scrape, realistic, no music"
+   ],
+   "seed": [
+    9921,
+    9921,
+    9921,
+    9922
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-bolt/ax-bolt-01.wav",
+     "take": "p1-s9921",
+     "prompt": "a rusty door bolt sliding back, slow metallic scrape, realistic, no music",
+     "seed": 9921,
+     "startSec": 4.033,
+     "durationSec": 2.933,
+     "clap": 0.187,
+     "snrDb": 85.2,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "ax-bolt/ax-bolt-02.wav",
+     "take": "p1-s9921",
+     "prompt": "a rusty door bolt sliding back, slow metallic scrape, realistic, no music",
+     "seed": 9921,
+     "startSec": 0.542,
+     "durationSec": 1.773,
+     "clap": 0.186,
+     "snrDb": 83.1,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "ax-bolt/ax-bolt-03.wav",
+     "take": "p0-s9921",
+     "prompt": "an old iron slide bolt on a wooden door slowly scraping open, metal on metal, close, quiet, realistic, no music",
+     "seed": 9921,
+     "startSec": 0.581,
+     "durationSec": 1.801,
+     "clap": 0.134,
+     "snrDb": 69.7,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "ax-bolt/ax-bolt-04.wav",
+     "take": "p1-s9922",
+     "prompt": "a rusty door bolt sliding back, slow metallic scrape, realistic, no music",
+     "seed": 9922,
+     "startSec": 5.708,
+     "durationSec": 1.217,
+     "clap": 0.123,
+     "snrDb": 91.0,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "ax-hook",
+   "kind": "sfx",
+   "files": [
+    "ax-hook/ax-hook-01.wav",
+    "ax-hook/ax-hook-02.wav",
+    "ax-hook/ax-hook-03.wav",
+    "ax-hook/ax-hook-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "metal",
+    "creak"
+   ],
+   "durationSec": 0.613,
+   "prompt": [
+    "an empty iron wall hook swinging and creaking slightly after something heavy is lifted off it, quiet kitchen, realistic, no music",
+    "a small metal hook rattling and squeaking on a nail, quiet, realistic, no music"
+   ],
+   "seed": [
+    9932,
+    9931,
+    9932,
+    9932
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-hook/ax-hook-01.wav",
+     "take": "p0-s9932",
+     "prompt": "an empty iron wall hook swinging and creaking slightly after something heavy is lifted off it, quiet kitchen, realistic, no music",
+     "seed": 9932,
+     "startSec": 0.089,
+     "durationSec": 1.411,
+     "clap": 0.105,
+     "snrDb": 52.8,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "ax-hook/ax-hook-02.wav",
+     "take": "p1-s9931",
+     "prompt": "a small metal hook rattling and squeaking on a nail, quiet, realistic, no music",
+     "seed": 9931,
+     "startSec": 7.028,
+     "durationSec": 0.536,
+     "clap": 0.016,
+     "snrDb": 50.6,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "ax-hook/ax-hook-03.wav",
+     "take": "p1-s9932",
+     "prompt": "a small metal hook rattling and squeaking on a nail, quiet, realistic, no music",
+     "seed": 9932,
+     "startSec": 6.908,
+     "durationSec": 0.685,
+     "clap": 0.002,
+     "snrDb": 36.8,
+     "loudnessLUFS": -23.5
+    },
+    {
+     "file": "ax-hook/ax-hook-04.wav",
+     "take": "p0-s9932",
+     "prompt": "an empty iron wall hook swinging and creaking slightly after something heavy is lifted off it, quiet kitchen, realistic, no music",
+     "seed": 9932,
+     "startSec": 2.002,
+     "durationSec": 0.541,
+     "clap": -0.002,
+     "snrDb": 45.4,
+     "loudnessLUFS": -18.9
+    }
+   ]
+  },
+  {
+   "id": "ax-creak",
+   "kind": "sfx",
+   "files": [
+    "ax-creak/ax-creak-01.wav",
+    "ax-creak/ax-creak-02.wav",
+    "ax-creak/ax-creak-03.wav",
+    "ax-creak/ax-creak-04.wav",
+    "ax-creak/ax-creak-05.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "floor",
+    "creak"
+   ],
+   "durationSec": 0.626,
+   "prompt": [
+    "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+    "slow creaky wooden floor steps in a dark house, realistic, no music"
+   ],
+   "seed": [
+    9941,
+    9941,
+    9941,
+    9942,
+    9942
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-creak/ax-creak-01.wav",
+     "take": "p0-s9941",
+     "prompt": "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+     "seed": 9941,
+     "startSec": 4.621,
+     "durationSec": 0.74,
+     "clap": -0.063,
+     "snrDb": 65.9,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "ax-creak/ax-creak-02.wav",
+     "take": "p0-s9941",
+     "prompt": "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+     "seed": 9941,
+     "startSec": 2.81,
+     "durationSec": 0.917,
+     "clap": -0.064,
+     "snrDb": 54.8,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "ax-creak/ax-creak-03.wav",
+     "take": "p0-s9941",
+     "prompt": "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+     "seed": 9941,
+     "startSec": 3.795,
+     "durationSec": 0.336,
+     "clap": -0.1,
+     "snrDb": 53.9,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "ax-creak/ax-creak-04.wav",
+     "take": "p0-s9942",
+     "prompt": "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+     "seed": 9942,
+     "startSec": 2.03,
+     "durationSec": 0.626,
+     "clap": -0.106,
+     "snrDb": 62.4,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "ax-creak/ax-creak-05.wav",
+     "take": "p0-s9942",
+     "prompt": "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+     "seed": 9942,
+     "startSec": 3.524,
+     "durationSec": 0.33,
+     "clap": -0.148,
+     "snrDb": 56.4,
+     "loudnessLUFS": -22.3
+    }
+   ]
+  },
+  {
+   "id": "ax-clock",
+   "kind": "sfx",
+   "files": [
+    "ax-clock/ax-clock-01.wav",
+    "ax-clock/ax-clock-02.wav",
+    "ax-clock/ax-clock-03.wav",
+    "ax-clock/ax-clock-04.wav",
+    "ax-clock/ax-clock-05.wav",
+    "ax-clock/ax-clock-06.wav",
+    "ax-clock/ax-clock-07.wav",
+    "ax-clock/ax-clock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "tick"
+   ],
+   "durationSec": 0.233,
+   "prompt": [
+    "a pendulum wall clock ticking slowly in a quiet parlor, close, realistic, no music",
+    "mechanical wall clock ticks, steady, old house, realistic, no music"
+   ],
+   "seed": [
+    9951,
+    9951,
+    9951,
+    9952,
+    9951,
+    9952,
+    9952,
+    9951
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-clock/ax-clock-01.wav",
+     "take": "p1-s9951",
+     "prompt": "mechanical wall clock ticks, steady, old house, realistic, no music",
+     "seed": 9951,
+     "startSec": 4.086,
+     "durationSec": 0.48,
+     "clap": 0.042,
+     "snrDb": 58.6,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "ax-clock/ax-clock-02.wav",
+     "take": "p1-s9951",
+     "prompt": "mechanical wall clock ticks, steady, old house, realistic, no music",
+     "seed": 9951,
+     "startSec": 3.091,
+     "durationSec": 0.473,
+     "clap": 0.015,
+     "snrDb": 58.7,
+     "loudnessLUFS": -21.3
+    },
+    {
+     "file": "ax-clock/ax-clock-03.wav",
+     "take": "p1-s9951",
+     "prompt": "mechanical wall clock ticks, steady, old house, realistic, no music",
+     "seed": 9951,
+     "startSec": 0.091,
+     "durationSec": 0.504,
+     "clap": 0.002,
+     "snrDb": 58.7,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "ax-clock/ax-clock-04.wav",
+     "take": "p1-s9952",
+     "prompt": "mechanical wall clock ticks, steady, old house, realistic, no music",
+     "seed": 9952,
+     "startSec": 0.024,
+     "durationSec": 0.205,
+     "clap": -0.027,
+     "snrDb": 60.0,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "ax-clock/ax-clock-05.wav",
+     "take": "p0-s9951",
+     "prompt": "a pendulum wall clock ticking slowly in a quiet parlor, close, realistic, no music",
+     "seed": 9951,
+     "startSec": 3.028,
+     "durationSec": 0.229,
+     "clap": -0.069,
+     "snrDb": 50.7,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "ax-clock/ax-clock-06.wav",
+     "take": "p1-s9952",
+     "prompt": "mechanical wall clock ticks, steady, old house, realistic, no music",
+     "seed": 9952,
+     "startSec": 2.025,
+     "durationSec": 0.204,
+     "clap": -0.076,
+     "snrDb": 59.4,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "ax-clock/ax-clock-07.wav",
+     "take": "p1-s9952",
+     "prompt": "mechanical wall clock ticks, steady, old house, realistic, no music",
+     "seed": 9952,
+     "startSec": 3.024,
+     "durationSec": 0.201,
+     "clap": -0.108,
+     "snrDb": 59.8,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "ax-clock/ax-clock-08.wav",
+     "take": "p0-s9951",
+     "prompt": "a pendulum wall clock ticking slowly in a quiet parlor, close, realistic, no music",
+     "seed": 9951,
+     "startSec": 0.027,
+     "durationSec": 0.237,
+     "clap": -0.127,
+     "snrDb": 49.0,
+     "loudnessLUFS": -19.2
+    }
+   ]
+  },
+  {
+   "id": "ax-envelope",
+   "kind": "sfx",
+   "files": [
+    "ax-envelope/ax-envelope-01.wav",
+    "ax-envelope/ax-envelope-02.wav",
+    "ax-envelope/ax-envelope-03.wav",
+    "ax-envelope/ax-envelope-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ],
+   "durationSec": 1.895,
+   "prompt": [
+    "a letter opener slitting a paper envelope, then a letter unfolded, close, quiet office, realistic, no music",
+    "paper envelope torn open with a knife, paper rustle, realistic, no music"
+   ],
+   "seed": [
+    9962,
+    9962,
+    9961,
+    9961
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-envelope/ax-envelope-01.wav",
+     "take": "p1-s9962",
+     "prompt": "paper envelope torn open with a knife, paper rustle, realistic, no music",
+     "seed": 9962,
+     "startSec": 0.435,
+     "durationSec": 3.0,
+     "clap": -0.069,
+     "snrDb": 67.9,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "ax-envelope/ax-envelope-02.wav",
+     "take": "p0-s9962",
+     "prompt": "a letter opener slitting a paper envelope, then a letter unfolded, close, quiet office, realistic, no music",
+     "seed": 9962,
+     "startSec": 0.31,
+     "durationSec": 1.637,
+     "clap": -0.078,
+     "snrDb": 67.5,
+     "loudnessLUFS": -27.3
+    },
+    {
+     "file": "ax-envelope/ax-envelope-03.wav",
+     "take": "p0-s9961",
+     "prompt": "a letter opener slitting a paper envelope, then a letter unfolded, close, quiet office, realistic, no music",
+     "seed": 9961,
+     "startSec": 1.99,
+     "durationSec": 0.88,
+     "clap": -0.106,
+     "snrDb": 68.5,
+     "loudnessLUFS": -27.4
+    },
+    {
+     "file": "ax-envelope/ax-envelope-04.wav",
+     "take": "p1-s9961",
+     "prompt": "paper envelope torn open with a knife, paper rustle, realistic, no music",
+     "seed": 9961,
+     "startSec": 0.487,
+     "durationSec": 2.154,
+     "clap": -0.151,
+     "snrDb": 59.8,
+     "loudnessLUFS": -21.0
+    }
+   ]
+  },
+  {
+   "id": "ax-bell",
+   "kind": "sfx",
+   "files": [
+    "ax-bell/ax-bell-01.wav",
+    "ax-bell/ax-bell-02.wav",
+    "ax-bell/ax-bell-03.wav",
+    "ax-bell/ax-bell-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bell"
+   ],
+   "durationSec": 2.771,
+   "prompt": [
+    "one deep distant church bell strike at night, long ringing decay, realistic, no music",
+    "a single low iron bell toll, reverberating, realistic, no music"
+   ],
+   "seed": [
+    9972,
+    9971,
+    9971,
+    9972
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-bell/ax-bell-01.wav",
+     "take": "p0-s9972",
+     "prompt": "one deep distant church bell strike at night, long ringing decay, realistic, no music",
+     "seed": 9972,
+     "startSec": 0.087,
+     "durationSec": 2.273,
+     "clap": 0.188,
+     "snrDb": 22.1,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ax-bell/ax-bell-02.wav",
+     "take": "p0-s9971",
+     "prompt": "one deep distant church bell strike at night, long ringing decay, realistic, no music",
+     "seed": 9971,
+     "startSec": 0.078,
+     "durationSec": 2.136,
+     "clap": 0.18,
+     "snrDb": 22.7,
+     "loudnessLUFS": -17.0
+    },
+    {
+     "file": "ax-bell/ax-bell-03.wav",
+     "take": "p1-s9971",
+     "prompt": "a single low iron bell toll, reverberating, realistic, no music",
+     "seed": 9971,
+     "startSec": 0.0,
+     "durationSec": 4.101,
+     "clap": 0.154,
+     "snrDb": 39.2,
+     "loudnessLUFS": -18.8
+    },
+    {
+     "file": "ax-bell/ax-bell-04.wav",
+     "take": "p1-s9972",
+     "prompt": "a single low iron bell toll, reverberating, realistic, no music",
+     "seed": 9972,
+     "startSec": 0.026,
+     "durationSec": 3.268,
+     "clap": 0.104,
+     "snrDb": 28.2,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "ax-crackle",
+   "kind": "sfx",
+   "files": [
+    "ax-crackle/ax-crackle-01.wav",
+    "ax-crackle/ax-crackle-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "vinyl",
+    "crackle"
+   ],
+   "durationSec": 6.184,
+   "prompt": [
+    "an old gramophone needle crackling and hissing on a turning shellac record, close, quiet, realistic, no music",
+    "vintage record surface noise, crackles and pops, realistic, no music"
+   ],
+   "seed": [
+    9992,
+    9991
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-crackle/ax-crackle-01.wav",
+     "take": "p1-s9992",
+     "prompt": "vintage record surface noise, crackles and pops, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.003,
+     "durationSec": 7.151,
+     "clap": 0.291,
+     "snrDb": 65.8,
+     "loudnessLUFS": -29.8
+    },
+    {
+     "file": "ax-crackle/ax-crackle-02.wav",
+     "take": "p1-s9991",
+     "prompt": "vintage record surface noise, crackles and pops, realistic, no music",
+     "seed": 9991,
+     "startSec": 0.026,
+     "durationSec": 5.216,
+     "clap": 0.212,
+     "snrDb": 40.6,
+     "loudnessLUFS": -25.9
+    }
+   ]
+  },
+  {
+   "id": "ax-night",
+   "kind": "sfx",
+   "files": [
+    "ax-night/ax-night-01.wav",
+    "ax-night/ax-night-02.wav",
+    "ax-night/ax-night-03.wav",
+    "ax-night/ax-night-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "night",
+    "insects"
+   ],
+   "durationSec": 7.112,
+   "prompt": [
+    "a humid southern city night outside, crickets and cicadas, far away dog, quiet, realistic, no music",
+    "warm night ambience with crickets and katydids, distant, realistic, no music"
+   ],
+   "seed": [
+    10002,
+    10002,
+    10001,
+    10001
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-night/ax-night-01.wav",
+     "take": "p0-s10002",
+     "prompt": "a humid southern city night outside, crickets and cicadas, far away dog, quiet, realistic, no music",
+     "seed": 10002,
+     "startSec": 0.0,
+     "durationSec": 7.326,
+     "clap": 0.181,
+     "snrDb": 37.0,
+     "loudnessLUFS": -26.6
+    },
+    {
+     "file": "ax-night/ax-night-02.wav",
+     "take": "p1-s10002",
+     "prompt": "warm night ambience with crickets and katydids, distant, realistic, no music",
+     "seed": 10002,
+     "startSec": 0.0,
+     "durationSec": 7.056,
+     "clap": 0.151,
+     "snrDb": 73.0,
+     "loudnessLUFS": -24.0
+    },
+    {
+     "file": "ax-night/ax-night-03.wav",
+     "take": "p0-s10001",
+     "prompt": "a humid southern city night outside, crickets and cicadas, far away dog, quiet, realistic, no music",
+     "seed": 10001,
+     "startSec": 1.759,
+     "durationSec": 4.711,
+     "clap": 0.112,
+     "snrDb": 23.6,
+     "loudnessLUFS": -17.0
+    },
+    {
+     "file": "ax-night/ax-night-04.wav",
+     "take": "p1-s10001",
+     "prompt": "warm night ambience with crickets and katydids, distant, realistic, no music",
+     "seed": 10001,
+     "startSec": 0.0,
+     "durationSec": 7.169,
+     "clap": 0.078,
+     "snrDb": 48.1,
+     "loudnessLUFS": -12.2
+    }
+   ]
+  },
+  {
+   "id": "ax-door",
+   "kind": "sfx",
+   "files": [
+    "ax-door/ax-door-01.wav",
+    "ax-door/ax-door-02.wav",
+    "ax-door/ax-door-03.wav",
+    "ax-door/ax-door-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "creak"
+   ],
+   "durationSec": 3.514,
+   "prompt": [
+    "an old wooden door slowly creaking open in a dark hallway, realistic, no music",
+    "a squeaky door hinge opening slowly, realistic, no music"
+   ],
+   "seed": [
+    10012,
+    10012,
+    10011,
+    10011
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ax-door/ax-door-01.wav",
+     "take": "p1-s10012",
+     "prompt": "a squeaky door hinge opening slowly, realistic, no music",
+     "seed": 10012,
+     "startSec": 3.306,
+     "durationSec": 3.027,
+     "clap": 0.046,
+     "snrDb": 22.8,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "ax-door/ax-door-02.wav",
+     "take": "p1-s10012",
+     "prompt": "a squeaky door hinge opening slowly, realistic, no music",
+     "seed": 10012,
+     "startSec": 0.221,
+     "durationSec": 2.908,
+     "clap": 0.009,
+     "snrDb": 25.3,
+     "loudnessLUFS": -12.1
+    },
+    {
+     "file": "ax-door/ax-door-03.wav",
+     "take": "p1-s10011",
+     "prompt": "a squeaky door hinge opening slowly, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.026,
+     "durationSec": 4.0,
+     "clap": -0.007,
+     "snrDb": 33.8,
+     "loudnessLUFS": -11.4
+    },
+    {
+     "file": "ax-door/ax-door-04.wav",
+     "take": "p0-s10011",
+     "prompt": "an old wooden door slowly creaking open in a dark hallway, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.544,
+     "durationSec": 4.0,
+     "clap": -0.025,
+     "snrDb": 67.6,
+     "loudnessLUFS": -13.5
     }
    ]
   },

@@ -1,0 +1,423 @@
+{
+ "_note": "The Axeman of New Orleans (SomeOnesCrime, 1918-1919): real orchestra in scary scenes, NO drones/hum (Jonny 30 Nov); a hot 1919 jazz band as the diegetic release; an out-of-tune music-box waltz for the letter. Music map: project files videos/old-cartoon/crime-axeman/options-v1.md.",
+ "sfx": [
+  {
+   "id": "ax-chisel",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "chisel",
+    "wood"
+   ],
+   "prompts": [
+    "a steel chisel forced through an old wooden door panel at night, wood cracking and splintering, close, realistic, no music",
+    "a chisel prying and splitting thin wood, sharp crack and splinters, realistic, no music"
+   ],
+   "seeds": [
+    9901,
+    9902
+   ],
+   "gain": 0.5,
+   "label": "chisel punches through a wooden door panel"
+  },
+  {
+   "id": "ax-panel",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "wood",
+    "fall"
+   ],
+   "prompts": [
+    "a loose wooden door panel tips over and falls flat on a wooden floor, one hollow clatter, quiet room, realistic, no music",
+    "a thin wooden board dropping onto floorboards, single clack, realistic, no music"
+   ],
+   "seeds": [
+    9911,
+    9912
+   ],
+   "gain": 0.5,
+   "label": "a wooden panel falls on a floor"
+  },
+  {
+   "id": "ax-bolt",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "bolt",
+    "door"
+   ],
+   "prompts": [
+    "an old iron slide bolt on a wooden door slowly scraping open, metal on metal, close, quiet, realistic, no music",
+    "a rusty door bolt sliding back, slow metallic scrape, realistic, no music"
+   ],
+   "seeds": [
+    9921,
+    9922
+   ],
+   "gain": 0.5,
+   "label": "an iron slide bolt slides open"
+  },
+  {
+   "id": "ax-hook",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "metal",
+    "creak"
+   ],
+   "prompts": [
+    "an empty iron wall hook swinging and creaking slightly after something heavy is lifted off it, quiet kitchen, realistic, no music",
+    "a small metal hook rattling and squeaking on a nail, quiet, realistic, no music"
+   ],
+   "seeds": [
+    9931,
+    9932
+   ],
+   "gain": 0.5,
+   "label": "an iron hook creaks as it swings"
+  },
+  {
+   "id": "ax-creak",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "floor",
+    "creak"
+   ],
+   "prompts": [
+    "a single old wooden floorboard creaking under a slow footstep in a silent house at night, realistic, no music",
+    "slow creaky wooden floor steps in a dark house, realistic, no music"
+   ],
+   "seeds": [
+    9941,
+    9942
+   ],
+   "gain": 0.5,
+   "label": "a floorboard creak"
+  },
+  {
+   "id": "ax-clock",
+   "kind": "split",
+   "len": [
+    0.2,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "clock",
+    "tick"
+   ],
+   "prompts": [
+    "a pendulum wall clock ticking slowly in a quiet parlor, close, realistic, no music",
+    "mechanical wall clock ticks, steady, old house, realistic, no music"
+   ],
+   "seeds": [
+    9951,
+    9952
+   ],
+   "gain": 0.5,
+   "label": "a pendulum clock tick"
+  },
+  {
+   "id": "ax-envelope",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "paper"
+   ],
+   "prompts": [
+    "a letter opener slitting a paper envelope, then a letter unfolded, close, quiet office, realistic, no music",
+    "paper envelope torn open with a knife, paper rustle, realistic, no music"
+   ],
+   "seeds": [
+    9961,
+    9962
+   ],
+   "gain": 0.5,
+   "label": "a letter knife slits an envelope"
+  },
+  {
+   "id": "ax-bell",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "bell"
+   ],
+   "prompts": [
+    "one deep distant church bell strike at night, long ringing decay, realistic, no music",
+    "a single low iron bell toll, reverberating, realistic, no music"
+   ],
+   "seeds": [
+    9971,
+    9972
+   ],
+   "gain": 0.5,
+   "label": "one deep church bell"
+  },
+  {
+   "id": "ax-newsboys",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "crowd",
+    "street"
+   ],
+   "prompts": [
+    "boys shouting to sell newspapers on a busy old city street in the morning, crowd murmur, horse hooves, realistic, no music",
+    "street crowd murmuring and newspaper sellers calling out, 1910s city morning, realistic, no music"
+   ],
+   "seeds": [
+    9981,
+    9982
+   ],
+   "gain": 0.5,
+   "label": "newsboys shouting on a busy street"
+  },
+  {
+   "id": "ax-crackle",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "vinyl",
+    "crackle"
+   ],
+   "prompts": [
+    "an old gramophone needle crackling and hissing on a turning shellac record, close, quiet, realistic, no music",
+    "vintage record surface noise, crackles and pops, realistic, no music"
+   ],
+   "seeds": [
+    9991,
+    9992
+   ],
+   "gain": 0.5,
+   "label": "gramophone needle crackle"
+  },
+  {
+   "id": "ax-night",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "night",
+    "insects"
+   ],
+   "prompts": [
+    "a humid southern city night outside, crickets and cicadas, far away dog, quiet, realistic, no music",
+    "warm night ambience with crickets and katydids, distant, realistic, no music"
+   ],
+   "seeds": [
+    10001,
+    10002
+   ],
+   "gain": 0.5,
+   "label": "humid southern night insects"
+  },
+  {
+   "id": "ax-door",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "door",
+    "creak"
+   ],
+   "prompts": [
+    "an old wooden door slowly creaking open in a dark hallway, realistic, no music",
+    "a squeaky door hinge opening slowly, realistic, no music"
+   ],
+   "seeds": [
+    10011,
+    10012
+   ],
+   "gain": 0.5,
+   "label": "a door creaks open"
+  }
+ ],
+ "music": [
+  {
+   "id": "ax-dread",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. Low bowed strings in a dark cluster slowly rising, soft timpani roll, a sense of someone outside the door at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Tremolo cellos and violas creeping upward, low timpani, dread, a killer is coming. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9801
+   ],
+   "label": "rising low string cluster + timpani"
+  },
+  {
+   "id": "ax-pizz",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "72 BPM, D minor. Sneaking plucked double bass and cello pizzicato, careful footsteps in the dark, sparse. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM, D minor. Creeping pizzicato strings, a stalker moving through a dark house, quiet and tense. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9811
+   ],
+   "label": "stalking bass pizzicato"
+  },
+  {
+   "id": "ax-hit",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM. One sudden loud orchestral stinger, low horns and timpani hit, then ringing decay. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A shock hit: low brass blast with a timpani strike and a cymbal swell, then silence. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9821
+   ],
+   "label": "brass + timpani sting",
+   "free": true
+  },
+  {
+   "id": "ax-cello",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "sad",
+   "prompts": [
+    "56 BPM, D minor. A single slow sad cello line, alone, grey morning after a tragedy. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "56 BPM, D minor. Lonely solo cello, slow and quiet, mournful. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9831
+   ],
+   "label": "lone slow cello"
+  },
+  {
+   "id": "ax-violin",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "60 BPM. One thin high violin note held very quietly, trembling, a tired man keeping watch at night. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM. A quiet high violin harmonic, fragile and uneasy, almost silent. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9841
+   ],
+   "label": "thin held violin + clock",
+   "free": true
+  },
+  {
+   "id": "ax-celesta",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "66 BPM, 3/4 waltz, D minor. A slightly out-of-tune celesta and music box playing a slow creepy little waltz, with soft pizzicato strings under it, polite and sinister. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "66 BPM, waltz time. A sinister music box melody on celesta, detuned and slow, a villain's polite letter. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9851
+   ],
+   "label": "out-of-tune music box waltz"
+  },
+  {
+   "id": "ax-climb",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "72 BPM, D minor. Strings climbing in pitch with rising horns, a city in panic, building suspense. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "72 BPM, D minor. Fast tremolo violins rising, horns swelling, urgent dread. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9861
+   ],
+   "label": "strings climb, horns"
+  },
+  {
+   "id": "ax-jazz",
+   "bpm": 112,
+   "bars": 8,
+   "mood": "happy",
+   "prompts": [
+    "112 BPM. Hot early New Orleans jazz band from 1919: cornet lead, clarinet, trombone, banjo, upright piano and drums, a lively dance tune, old acoustic recording feel. No vocals.",
+    "112 BPM. Dixieland jazz, a small brass band playing a fast happy dance, cornet and clarinet trading lines, trombone slides, banjo strumming, vintage. No vocals."
+   ],
+   "seeds": [
+    9871
+   ],
+   "label": "hot 1919 New Orleans jazz band"
+  },
+  {
+   "id": "ax-dawn",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "60 BPM, F major. Warm soft strings, relief at dawn after a terrible night, gentle and slow. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, F major. Gentle warm string quartet, morning light, quiet relief. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9881
+   ],
+   "label": "warm strings relief"
+  },
+  {
+   "id": "ax-brass",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. Low menacing brass with urgent string tremolo, an intruder running through a house. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Dark horns and trombones, fast tremolo strings, danger and panic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9891
+   ],
+   "label": "low brass + urgent strings"
+  }
+ ]
+}

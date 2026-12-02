@@ -9,10 +9,10 @@ On a fork, "Jonny" in every rule means that fork's producer: read `START-HERE.md
 
 | Task | Read |
 |---|---|
-| Any clip: the order of work, roles, gates, briefs, delivery | `docs/rules/workflow.md` |
+| Any video: START HERE, all rules in one place by phase (trial); then the phase card | `docs/rules/playbook.md`, `docs/rules/cost.md`; detail in `docs/rules/workflow.md` |
 | What the video must be: story, opening, narrator, captions, music, cast (every clip) | `docs/rules/story.md` |
 | Before staging: what cost draft rounds before (holds, sets, moves, process) | `docs/rules/clip-lessons.md` |
-| Panel sheets, reference images, design order; a new design: the brief and the how-to guide (on trial); each series' format | `docs/rules/images.md`, `docs/rules/design-brief.md`, `docs/rules/design-guide.md`, `docs/series/README.md` |
+| Panel sheets, reference images, design order; a new design: who designs what (the brief) and the how-to guide; each series' format | `docs/rules/images.md`, `docs/rules/design-brief.md`, `docs/rules/design-guide.md`, `docs/series/README.md` |
 | Post pack on every delivery; posting; judging by audience data | `docs/rules/posting.md` |
 | What the checks fail, warn or note; publishing; house style; sound | `docs/rules/output.md` |
 | Cast, contact and grip rules (grip rule n = rule n there) | `docs/rules/characters-grips.md` |
