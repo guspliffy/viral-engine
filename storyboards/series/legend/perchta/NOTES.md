@@ -38,3 +38,15 @@ lines.json "voices": N reaper-ref, M legend-woman-ref, L drude-kid-2-clean, S le
 ## Sol (Jonny 2 Dec 13:21 Berlin, via coordinator): plan ONE Sol round
 Put his watch list at the TOP of the Sol prompt: weird character movement and character design, especially arms, feet
 and heads/necks; contact glitches; weird unnatural-looking scenes or movements; and glitches in general.
+
+## Phase 3 board (2 Dec ~13:10 UTC)
+- Jonny's rule (2 Dec 13:50 Berlin, Tiktik thread): length is not the problem, hook + storytelling are; every answered
+  question opens a bigger one. Checked: ladder hook -> "what did you eat" -> Leni knew -> rule (cuts it out) -> bowl ->
+  licked clean -> NEW L07 "But tonight was her last night. The night she checks every belly." (answer + bigger
+  question) -> sausage -> "Sausage." -> knife/straw/chain -> the bowl idea -> she eats -> "Sepp was fine" (false close)
+  -> straw -> YOU. L10 now "That night, Perchta was already at the door." Timeline END 92.16 s (posted ~87.8 s).
+- Voices: L10 narrator 0.45 % above 3 kHz (limit 0.5): borderline, kept, flag for Jonny's ear.
+- SHOT-SPEC.md v1 (director). Board builders A (pe.mjs framework, shots 1-6, pe-mix.mjs, draft render), B 7-11,
+  C 12-17, D 18-22; common brief /tmp/claude-0/perchta/BOARD-COMMON.md.
+- Design open items accepted for the rough draft (fix only if visible): Perchta back-line/sack corners, hem folds;
+  Leni braid arch (board hides it); Sepp tap-pose sleeve.
