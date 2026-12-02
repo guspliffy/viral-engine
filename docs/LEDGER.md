@@ -281,7 +281,7 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   precheck runs it as one more section. Should lower Sol round 1's arm and body-join items (17 of 40 on Setagaya) and
   `fix rounds`. Proof: Setagaya at fedc733 flags S03 and S03.2 (elbow 81-167 px over the shoulder, sleeve 1.25 head
   widths across the chest), at the head neither; S10a, S10c and S16 are not flagged at fedc733 (what failed there is
-  contact and prop, not arm numbers); needs a 3-line logArm hook in a rig that draws its own arms (PR #).
+  contact and prop, not arm numbers); needs a 3-line logArm hook in a rig that draws its own arms (PR #429).
 
 ## Rows
 
