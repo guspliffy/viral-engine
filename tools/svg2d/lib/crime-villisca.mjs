@@ -269,9 +269,20 @@ const HD = {
   // townspeople (mid-ground; the same rig, simpler dress)
   manA: { hw: 51, hh: 61, hair: "#2b2125", style: "hat", hat: "bowler", hatCol: "#2e2a2e", seed: 62200, iris: "#3a2a20", mous: "full", sk: "#d99c76", jaw: 0.9 },
   manB: { hw: 50, hh: 61, hair: "#5c4231", style: "short", seed: 62310, iris: "#3f566a", sk: "#f0c4a2", jaw: 0.88 },
-  womanA: { hw: 47, hh: 58, hair: "#2b2127", style: "pin", seed: 62400, fem: 1, iris: "#4a3020", sk: "#e8b08a", lipK: 0.5, jaw: 0.84, pouf: 0.11 },
+  womanA: { hw: 47, hh: 58, hair: "#8a8078", style: "pin", lowBun: 1, seed: 62400, fem: 1, iris: "#4a3020", sk: "#e8b08a", lipK: 0.5, jaw: 0.86, pouf: 0.1 },   // FIX 8: grey-brown low bun (was Sarah's bun); grey shawl, brown skirt, small dark hat in W_
   womanB: { hw: 47, hh: 58, hair: "#a8743a", style: "pin", seed: 62500, fem: 1, iris: "#4a6a8a", lipK: 0.5, jaw: 0.84, blush: 0.3, pouf: 0.12 },
+  // FIX 8 + 12: more townspeople (each a different face + outfit; none shares Sarah's brown bun / high collar / dark violet skirt); the crowds pick from tm0-tm6 / tw0-tw4
+  tm2: { hw: 50, hh: 61, hair: "#8a6a40", style: "hat", hat: "stetson", hatCol: "#7a6a54", seed: 62610, iris: "#4a3a2a", mous: "handle", sk: "#e8b896", jaw: 0.9 },
+  tm3: { hw: 52, hh: 61, hair: "#b9b4ae", style: "side", seed: 62710, iris: "#4a5a6a", mous: "walrus", sk: "#efbf9c", jaw: 0.92, age: 2 },
+  tm4: { hw: 51, hh: 61, hair: "#7a4a2a", style: "hat", hat: "bowler", hatCol: "#5a3a2a", seed: 62810, iris: "#3f566a", mous: "droop", sk: "#e0a680", jaw: 0.9 },
+  tm5: { hw: 49, hh: 60, hair: "#1c1818", style: "short", seed: 62910, iris: "#3a2a20", sk: "#c98c66", jaw: 0.88 },
+  tm6: { hw: 50, hh: 61, hair: "#c9a860", style: "short", seed: 63010, iris: "#4a6a8a", mous: "full", sk: "#f0c4a2", jaw: 0.9 },
+  tw1: { hw: 47, hh: 58, hair: "#c9a24a", style: "pin", lowBun: 1, seed: 63110, fem: 1, iris: "#4a6a8a", lipK: 0.5, jaw: 0.84, blush: 0.3, pouf: 0.12, sk: "#f0c0a0" },
+  tw2: { hw: 47, hh: 58, hair: "#a8442a", style: "pin", seed: 63210, fem: 1, iris: "#4a6a4a", lipK: 0.5, jaw: 0.86, pouf: 0.09, sk: "#f4cdb0", freckles: 1 },
+  tw3: { hw: 48, hh: 58, hair: "#cfc8c0", style: "pin", lowBun: 1, seed: 63310, fem: 1, iris: "#6a4a34", lipK: 0.35, jaw: 0.95, pouf: 0.12, sk: "#efc6a8", age: 2 },
+  tw4: { hw: 46, hh: 57, hair: "#1c1620", style: "pin", seed: 63410, fem: 1, iris: "#3a2a20", lipK: 0.6, jaw: 0.86, pouf: 0.1, sk: "#d99c76" },
 };
+export const TOWN_M = ["manA", "manB", "tm2", "tm3", "tm4", "tm5", "tm6"], TOWN_F = ["womanA", "womanB", "tw1", "tw2", "tw3", "tw4"];
 // the skull: a soft egg (x in hw, y in hh; right half, crown -> chin). t = the turn -1..1 (+ = toward screen right): the
 // cheek on the facing side flattens, the back of the skull swells on the other side, the chin swings with the face
 const SKULL = [[0, -1.13], [0.5, -1.06], [0.87, -0.76], [1.0, -0.32], [0.99, 0.1], [0.9, 0.46], [0.7, 0.78], [0.36, 0.98]];
@@ -666,6 +677,7 @@ export function fig(o) {
   } else if (pants) {
     const cr = waist + H * 0.085, Lg = [-1, 1].map((sd) => { let lift = wk ? Math.max(0, -sd * sw) * 30 : 0, so = 0; const rel = rl === sd ? ws : 0, sup = rl === -sd ? ws : 0;
       if (wk && o.stride) { const pp_ = (o.walk + 0.25 + (sd > 0 ? 0.5 : 0)) % 1, A_ = o.stride * (Math.sign(q) || 1); if (pp_ < 0.5) { so = A_ * (1 - 4 * pp_); lift = 0; } else { const u_ = (pp_ - 0.5) * 2; so = A_ * (-1 + 2 * ease(u_)); lift = 36 * Math.sin(u_ * PI); } }   // Josiah's walk (FIX 13): a planted stance foot slides back at body speed, the other foot lifts and swings forward
+      if (o.feetH) lift = o.feetH[sd > 0 ? 1 : 0];   // FIX 2: each foot's own height (px) above the card's floor: boots on separate treads
       const fx0 = sd * hip * 0.56 + rel * sd * hip * 0.3 - sup * sd * hip * 0.1 + so, ky = waist * 0.5 + rel * 8 - lift * 0.6; return { sd, lift, rel, fx: X(fx0, 0), kx: X(sd * hip * 0.54 + rel * sd * hip * 0.03 - sup * sd * hip * 0.04 + so * 0.5, ky), ky }; });
     const kq = hip * 0.39 * kw, hq = hip * (o.knee ? 0.36 : 0.33) * kw, hemY = (G_) => (o.knee ? G_.ky + 24 : -30 - G_.lift), [Lf, Rt] = Lg;
     for (const G_ of Lg) lo += shoe(G_.fx, G_.lift, G_.sd) + (o.knee ? limb([[G_.kx, G_.ky + 10], [G_.fx, -32 - G_.lift]], [hip * 0.56 * kw, hip * 0.44 * kw], o.socks || legs, 2.8) : "");
@@ -688,7 +700,7 @@ export function fig(o) {
     else if (a === "lap" && chair) { const mx = (Kn[0].kx + Kn[1].kx) / 2; E = { x: S0.x + sd * aw * 0.16, y: S0.y + L1 * 0.9 }; W = { x: mx + sd * hip * (o.still ? 0.13 : 0.42), y: waist + (o.still ? 40 : 36) + (sd < 0 ? 0 : 5) }; pose = "palm"; front = !back; }   // hands in the lap, the elbows by the ribs (the forearm comes at us)
     else if (a === "lap") { W = { x: X(sd * hip * 0.9, 0), y: waist + 26 }; E = ik2(S0, W, L1, L2, { x: S0.x + sd * L1, y: S0.y + L1 * 0.7 }, sd); pose = "palm"; front = !back; }
     else if (a === "hip") { W = { x: X(sd * hip * 1.06, waist) + sd * 8, y: wy + tH * 0.16 }; E = ik2(S0, W, L1 * 0.84, L2 * 0.7, { x: S0.x + sd * L1, y: S0.y + L1 * 0.5 }, sd); pose = "grip"; front = !back; }   // the elbow goes back a little: both bones shorter on screen
-    else { const swg = wk ? -sd * sw : 0, ab = (o.armBend || 0) * (1 + 0.25 * Math.sin(TT * 0.9 + sd + seed)); E = { x: S0.x + sd * aw * 0.2 + rl * ws * 2 + sd * ab, y: S0.y + L1 * (1 - 0.03 * Math.abs(swg)) - ab * 0.4 }; W = { x: E.x - sd * aw * 0.12 + swg * 5 + rl * ws * 2 - sd * ab * 1.6, y: E.y + L2 * (1 - 0.12 * Math.max(0, swg)) - ab * 0.6 }; pose = a === "fist" ? "grip" : "open"; front = !(aq > 0.25 && sd === fs); }
+    else { const swg = wk ? -sd * sw : 0, ab = (o.armBend || 0) * (1 + 0.25 * Math.sin(TT * 0.9 + sd + seed)), asw = (o.armSw || 0) * swg; E = { x: S0.x + sd * aw * 0.2 + rl * ws * 2 + sd * ab, y: S0.y + L1 * (1 - 0.03 * Math.abs(swg)) - ab * 0.4 - asw * 0.35 }; W = { x: E.x - sd * aw * 0.12 + swg * 5 + rl * ws * 2 - sd * ab * 1.6, y: E.y + L2 * (1 - 0.12 * Math.max(0, swg)) - ab * 0.6 - asw * 0.65 }; /* armSw (px): the arms swing opposite the legs (FIX 15) */ pose = a === "fist" ? "grip" : "open"; front = !(aq > 0.25 && sd === fs); }
     return { front, svg: o.noArms ? "" : armS(S0, E, W, { aw, hs, sleeve: (a && a.sleeve) || sleeve, skin: o.handCol || sk, pose, sd: back ? -sd : sd, bar: a && a.bar, mirror: a && a.mirror, pat: sleeve === col ? o.pat : null, cuff: o.cuff, roll: o.roll, garter: o.garter, capY: shY + sl, bx: X(0, shB) }) }; });
   if (o.part === "arms") return arms.map((A) => A.svg).join("");
   s += lo; for (const A of arms) if (!A.front) s += A.svg;
@@ -779,11 +791,24 @@ const W_ = {
   senator: () => ({ H: 800, bw: 262, kind: "pants", col: "#3a3a4c", coat: true, coatOpen: true, under: "#f4f0e6", collar: "shirt", vest: "#6a5a3a", tie: "#7a2a2a", legs: "#3a3a4c", shoe: "#141418", chain: true, cuff: "#f4f0e6", waistK: 1.0, hipK: 0.86, hanky: true }),
   manA: () => ({ H: 795, bw: 206, kind: "pants", col: "#f0eadc", collar: "shirt", under: "#f0eadc", vest: "#3a4a5a", tie: "#8a2a2a", legs: "#3a3a44", shoe: "#2a2220" }),
   manB: () => ({ H: 790, bw: 204, kind: "pants", col: "#c8b890", collar: "shirt", braces: "on", legs: "#5a4a3a", shoe: "#2a2220", roll: true }),
-  womanA: () => ({ H: 735, bw: 162, kind: "long", waisted: true, hem: 0.045, col: "#f0e8dc", skirtCol: "#5a3a4a", collar: "high", belt: "#3a2030", legs: "#3a2a30", shoe: "#2a1a1a" }),
+  womanA: () => ({ H: 735, bw: 162, kind: "long", waisted: true, hem: 0.045, col: "#d8d0c0", skirtCol: "#6a4a30", collar: "peter", belt: "#4a3020", legs: "#3a2a20", shoe: "#2a1a1a", shawl: "#9a9aa2", smallHat: "#2a2228" }),
   womanB: () => ({ H: 735, bw: 162, kind: "long", waisted: true, hem: 0.045, col: "#e8eef0", skirtCol: "#3a5a6a", collar: "peter", belt: "#1e3a4a", legs: "#2a3a4a", shoe: "#2a1a1a" }),
+  tm2: () => ({ H: 790, bw: 206, kind: "pants", col: "#d8d0b8", collar: "shirt", vest: "#5a4a3a", tie: "#3a3a2a", legs: "#4a3e32", shoe: "#2a2220" }),
+  tm3: () => ({ H: 785, bw: 212, kind: "pants", col: "#5a4a3a", coat: true, under: "#e8e0d0", collar: "shirt", tie: "#2a2a2a", legs: "#3e3a34", shoe: "#2a2220" }),
+  tm4: () => ({ H: 795, bw: 206, kind: "pants", col: "#e0d8c4", collar: "shirt", under: "#e0d8c4", vest: "#6a3a3a", tie: "#2a2a2a", legs: "#2e3238", shoe: "#2a2220" }),
+  tm5: () => ({ H: 785, bw: 200, kind: "pants", col: "#7a8a9a", collar: "shirt", braces: "on", legs: "#4a4a54", shoe: "#2a2220", roll: true }),
+  tm6: () => ({ H: 800, bw: 208, kind: "pants", col: "#efe8da", collar: "shirt", under: "#efe8da", vest: "#4a5a3a", tie: "#6a4a2a", legs: "#5a4a3a", shoe: "#2a2220" }),
+  tw1: () => ({ H: 735, bw: 162, kind: "long", waisted: true, hem: 0.045, col: "#c8d8e4", skirtCol: "#3a5a4a", collar: "peter", belt: "#5a4030", legs: "#2a3a30", shoe: "#2a1a1a" }),
+  tw2: () => ({ H: 735, bw: 162, kind: "long", waisted: true, hem: 0.045, col: "#e8d8c8", skirtCol: "#7a3a3a", collar: "peter", belt: "#2a2020", legs: "#3a2020", shoe: "#2a1a1a" }),
+  tw3: () => ({ H: 730, bw: 164, kind: "long", waisted: true, hem: 0.045, col: "#d8d8e0", skirtCol: "#4a4a56", collar: "peter", belt: "#2a2a34", legs: "#2a2a34", shoe: "#2a1a1a", shawl: "#8a6a5a" }),
+  tw4: () => ({ H: 735, bw: 160, kind: "long", waisted: true, hem: 0.045, col: "#f0d8c0", skirtCol: "#4a3a2a", collar: "peter", belt: "#7a5a3a", legs: "#3a2a20", shoe: "#2a1a1a" }),
 };
 export function cast(who, o = {}) { if (o.side) { const sf = sideFig({ who, ...o }); return o.side < 0 ? g(sf, { sx: -1, sy: 1 }) : sf; }   // a profile figure (side 1 faces screen right, -1 left)
-  const w = W_[who](o); return fig({ who, ...w, ...o, e: { ...(w.e || {}), ...(o.e || {}) } }); }
+  const w = W_[who](o); let held = o.held || "", front = o.front || "";
+  if (w.shawl || w.smallHat) { const G = figGeo(who, w.H), d = HD[who], sho = w.bw / 2;   // FIX 8: a grey shawl over the shoulders and a small dark hat (overlays in card px)
+    if (w.shawl) held += blob([[-sho * 0.4, G.shY - 2], [-sho * 1.0, G.shY + 16], [-sho * 1.08, G.shY + G.tH * 0.5], [-sho * 0.5, G.shY + G.tH * 1.0], [0, G.shY + G.tH * 1.14], [sho * 0.5, G.shY + G.tH * 1.0], [sho * 1.08, G.shY + G.tH * 0.5], [sho * 1.0, G.shY + 16], [sho * 0.4, G.shY - 2], [0, G.shY + (o.back ? 4 : 30)]], w.shawl, 3) + [-0.6, -0.2, 0.2, 0.6].map((k) => lnS([[k * sho * 0.9, G.shY + G.tH * 0.4], [k * sho * 0.7, G.shY + G.tH * 1.0]], 1.6, mix(w.shawl, "#000000", 0.35), 0.5)).join("");
+    if (w.smallHat && o.pose !== "chair") front += blob([[-d.hw * 1.0, G.hc - d.hh * 0.98], [-d.hw * 0.4, G.hc - d.hh * 1.06], [d.hw * 0.5, G.hc - d.hh * 1.06], [d.hw * 1.05, G.hc - d.hh * 0.98], [d.hw * 0.4, G.hc - d.hh * 0.9], [-d.hw * 0.4, G.hc - d.hh * 0.9]], w.smallHat, 2.6) + blob([[-d.hw * 0.6, G.hc - d.hh * 1.0], [-d.hw * 0.5, G.hc - d.hh * 1.32], [0, G.hc - d.hh * 1.44], [d.hw * 0.5, G.hc - d.hh * 1.3], [d.hw * 0.62, G.hc - d.hh * 1.0]], w.smallHat, 2.6) + lnS([[-d.hw * 0.58, G.hc - d.hh * 1.06], [0, G.hc - d.hh * 1.1], [d.hw * 0.6, G.hc - d.hh * 1.06]], 4, "#6a4a58", 0.9); }
+  return fig({ who, ...w, ...o, held, front, e: { ...(w.e || {}), ...(o.e || {}) } }); }
 export const castH = (who, o = {}) => W_[who](o).H;
 
 
@@ -800,7 +825,7 @@ function castIn(K, S, Ls, list, def = {}) {
     if (!p.noShadow && Math.abs(p.pos[1] || 0) < 0.02) { if (p.pose === "sit") { const dx = p.pos[0] - K.C[0], dz = p.pos[2] - K.C[2], dl = Math.hypot(dx, dz) || 1, q = vadd(p.pos, [dx / dl * 0.07, 0, dz / dl * 0.07]); S.add(p.pos, floorShadow(K, q, 0.36, 0.13, 0.36) + floorShadow(K, q, 0.24, 0.08, 0.5), 2.5); } else S.add(p.pos, floorShadow(K, p.pos, 0.26, 0.15, 0.28), 2.5); }
     const shoeSh = p.shoeSh ? (() => { const Wk = W_[p.who](o), hipP = Wk.bw / 2 * (Wk.H < 660 ? 0.7 : HD[p.who].fem ? 0.8 : 0.7), fx = hipP * (Wk.kind === "pants" ? 0.56 : 0.42); return [-1, 1].map((sd) => `<ellipse cx="${n(sd * fx + (p.q || 0) * 8)}" cy="3" rx="34" ry="10" fill="#1a0e06" opacity="0.5"/><ellipse cx="${n(sd * fx + (p.q || 0) * 8)}" cy="2" rx="22" ry="6" fill="#0e0803" opacity="0.45"/>`).join(""); })() : "";   // a tight contact shadow under each shoe (S08)
     const c = cardAt(S, K, Ls, p.pos, MPP, () => { let s = shoeSh + (p.side && p.who !== "axeman" ? `<g transform="scale(${p.side < 0 ? -1 : 1},1)">${sideFig(o)}</g>` : cast(p.who, p.side && p.who === "axeman" ? { ...o, view: 1 } : o));
-      if (lean) { const id = uid("ln"); s = `<clipPath id="${id}a"><rect x="-900" y="${n(piv - 24)}" width="1800" height="2400"/></clipPath><clipPath id="${id}b"><rect x="-900" y="-2400" width="1800" height="${n(2400 + piv + 34)}"/></clipPath><g clip-path="url(#${id}a)">${cast(p.who, { ...o, noArms: true })}</g><g transform="rotate(${n(lean)} 0 ${n(piv)})"><g clip-path="url(#${id}b)">${s}</g></g>`; } if (p.side < 0 && p.who === "axeman") s = `<g transform="scale(-1,1)">${s}</g>`; if (sxk < 0.999) s = `<g transform="scale(${ns(sxk)},1)">${s}</g>`; if (p.k) s = `<g transform="scale(${p.k})">${s}</g>`; return p.blur ? `<g style="filter:blur(${n(p.blur * AK)}px)">${s}</g>` : s; }, p.bias || 0, { lit: p.lit, lo: p.lo ?? 0.7, flip: p.flip ? -1 : 1 });
+      if (lean) { const id = uid("ln"); s = `<clipPath id="${id}a"><rect x="-900" y="${n(piv - 24)}" width="1800" height="2400"/></clipPath><clipPath id="${id}b"><rect x="-900" y="-2400" width="1800" height="${n(2400 + piv + 34)}"/></clipPath><g clip-path="url(#${id}a)">${cast(p.who, { ...o, noArms: true })}</g><g transform="rotate(${n(lean)} 0 ${n(piv)})"><g clip-path="url(#${id}b)">${s}</g></g>`; } if (p.side < 0 && p.who === "axeman") s = `<g transform="scale(-1,1)">${s}</g>`; if (sxk < 0.999) s = `<g transform="scale(${ns(sxk)},1)">${s}</g>`; if (p.k) s = `<g transform="scale(${p.k})">${s}</g>`; if (p.alpha != null && p.alpha < 0.999) s = `<g opacity="${ns(p.alpha)}">${s}</g>`; return p.blur ? `<g style="filter:blur(${n(p.blur * AK)}px)">${s}</g>` : s; }, p.bias || 0, { lit: p.lit, lo: p.lo ?? 0.7, flip: p.flip ? -1 : 1 });
     out.push(c);
     // v2 measuring pass: the head's height on screen (px) and the eye line y, per person in the shot
     { const cc = toCam(K, p.pos); if (cc[2] > 0.3 && HD[p.who]) { const Hh = castH(p.who, o), Gg = figGeo(p.who, Hh, p.pose === "chair" ? "chair" : p.pose === "sit", p.seat ?? 215), k = (p.k || 1) * K.f3 * MPP / cc[2], eye = proj(K, vadd(p.pos, [0, -Gg.hc * MPP * (p.k || 1), 0])), q0 = proj(K, p.pos);
@@ -1285,11 +1310,15 @@ export function boot(o = {}) { const { seed = 90100, lift = 0, leg = 520, rim = 
   // the trouser leg, dark wool, a soft break over the boot top; up to the knee (o.leg), then the thigh runs back up-left
   // into the dark (the hunched shape behind takes it over)
   const kn = -200 - leg;
-  const legS = shape(pp(-136, -200, -146, kn + 120, -150, kn + 20, -120, kn - 40, -60, kn - 60, 0, kn - 40, 40, kn + 10, 44, kn + 120, 34, -260, 12, -196, -20, -180, -70, -186), "#1e1c28", { seed: seed + 5, w: 3.4 })
+  let legS = shape(pp(-136, -200, -146, kn + 120, -150, kn + 20, -120, kn - 40, -60, kn - 60, 0, kn - 40, 40, kn + 10, 44, kn + 120, 34, -260, 12, -196, -20, -180, -70, -186), "#1e1c28", { seed: seed + 5, w: 3.4 })
     + ink(pp(30, -240, 40, kn + 40, 0, kn - 40), { w: 3.4, col: "#ffb860", op: 0.55 * rim }) + ink(pp(-148, kn + 60, -120, kn - 40, -40, kn - 62), { w: 3, col: "#5d7fa8", op: 0.8 })
     + fine(pp(-100, -230, -60, -250, -20, -226), { w: 2.6, col: "#0c0a12", op: 0.8 }) + fine(pp(-110, kn + 40, -70, kn + 10, -30, kn + 30), { w: 2.4, col: "#0c0a12", op: 0.7 });
+  // FIX 30 (o.stub): a short, solid trouser leg that rises up-left from the boot top and ends behind the crate (drawn as its own card, behind the crate)
+  if (o.stub) legS = shape(pp(-130, -215, -85, -165, -320, -233, -290, -372, -60, -330, 0, -225), "#1e1c28", { seed: seed + 6, w: 3.4 }) + ink(pp(-30, -320, -150, -352, -280, -366), { w: 3, col: "#ffb860", op: 0.5 * rim }) + ink(pp(-90, -172, -200, -205, -318, -238), { w: 3, col: "#5d7fa8", op: 0.7 }) + fine(pp(-120, -250, -160, -290, -220, -300), { w: 2.4, col: "#0c0a12", op: 0.7 });
+  if (o.part === "leg") return g(legS, { x: -150, y: hl, r: ang, px: -150, py: 18 });
   // v2: o.fadeTop = the shin dissolves upward into the room's shadow (no knee cap, no outline at the top)
-  if (o.fadeTop) { const id = uid("bf"); f = `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${n(kn - 40)}" x2="0" y2="${n(kn + o.fadeTop)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="${n(kn - 200)}" width="800" height="${n(-kn + 400)}"><rect x="-400" y="${n(kn - 200)}" width="800" height="${n(-kn + 400)}" fill="url(#${id}g)"/></mask><g mask="url(#${id})">${legS}</g>` + f; } else f = legS + f;
+  if (o.part === "foot") f = f;
+  else if (o.fadeTop && !o.stub) { const id = uid("bf"); f = `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${n(kn - 40)}" x2="0" y2="${n(kn + o.fadeTop)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="${n(kn - 200)}" width="800" height="${n(-kn + 400)}"><rect x="-400" y="${n(kn - 200)}" width="800" height="${n(-kn + 400)}" fill="url(#${id}g)"/></mask><g mask="url(#${id})">${legS}</g>` + f; } else f = legS + f;
   s += g(f, { x: -150, y: hl, r: ang, px: -150, py: 18 });
   return s; }
 // the cigarette ember + its smoke (origin = the ember), glow k 0..1 (an inhale brightens it)
@@ -1385,7 +1414,7 @@ function attic3(K, t, o = {}) {
   S.add([1.75, 0.2, 3.25], bx(K, Ls, [1.45, 0, 3.0], [2.05, 0.42, 3.5], "#9a7a54", 91610, { grain: true, w: 2.2 }) + segs3(K, [[[1.45, 0.14, 2.998], [2.05, 0.14, 2.998]], [[1.45, 0.28, 2.998], [2.05, 0.28, 2.998]]], "#5a3e2c", 0.008, 0.9), 0);
   cardAt(S, K, Ls, [0.9, 0, 5.6], 0.001, () => formSheet(t), 0, { lo: 0.75 });
   cardAt(S, K, Ls, [-0.95, 0, 4.9], 0.001, () => oldChair(), 0, { lo: 0.6 });
-  cardAt(S, K, Ls, [1.9, 0.42, 3.2], 0.0008, () => jarsRow(), -0.1, { lo: 0.7 });
+  if (!o.stub) cardAt(S, K, Ls, [1.9, 0.42, 3.2], 0.0008, () => jarsRow(), -0.1, { lo: 0.7 });   // FIX 30: no jars behind the cuff in S11
   // the crate he sits on
   { const [cx, , cz] = A.crate; S.add([cx, 0.2, cz], bx(K, Ls, [cx - 0.28, 0, cz - 0.22], [cx + 0.28, 0.42, cz + 0.22], "#5e4e3a", 91620, { grain: true, w: 2.2 }), 0.2); }
   // v3 (Fable r2 fix A): THE STOVE'S BRICK CHIMNEY STACK rising behind the crate from the floor to the roof slope. Its camera
@@ -1397,7 +1426,8 @@ function attic3(K, t, o = {}) {
     S.add([(x0 + x1) / 2, 0.6, z0 + 0.25], r, 0.3); }
   if (!hide && o.boot !== false) { const bp = o.bootPos || A.boot, lift = o.lift ?? 0;
     S.add(bp, floorShadow(K, [bp[0] - 0.02, 0, bp[2] + 0.02], 0.2, 0.09, 0.6), 0.5);
-    cardAt(S, K, Ls, bp, 0.001, () => boot({ lift, leg: o.leg ?? 400, rim: 0.4 + 0.6 * LK, warm: 0.9 * LK + 0.1, fadeTop: o.fadeTop ?? 110 }) + (o.dust ? Array.from({ length: 10 }, (_, i) => `<circle cx="${n(-150 + i * 34 + 10 * Math.sin(i * 3))}" cy="${n(-10 - o.dust * (30 + 60 * h2(91900, i)))}" r="${n(4 + 3 * h2(91901, i))}" fill="#ffc070" opacity="${ns(0.8 * o.dust)}"/>`).join("") : ""), -0.05, { lit: 1 }); }
+    if (o.stub) cardAt(S, K, Ls, bp, 0.001, () => boot({ lift, rim: 0.4 + 0.6 * LK, warm: 0.9 * LK + 0.1, stub: true, part: "leg" }), 1.1, { lit: 1 });
+    cardAt(S, K, Ls, bp, 0.001, () => boot({ lift, leg: o.leg ?? 400, rim: 0.4 + 0.6 * LK, warm: 0.9 * LK + 0.1, fadeTop: o.fadeTop ?? 110, ...(o.stub ? { part: "foot" } : {}) }) + (o.dust ? Array.from({ length: 10 }, (_, i) => `<circle cx="${n(-150 + i * 34 + 10 * Math.sin(i * 3))}" cy="${n(-10 - o.dust * (30 + 60 * h2(91900, i)))}" r="${n(4 + 3 * h2(91901, i))}" fill="#ffc070" opacity="${ns(0.8 * o.dust)}"/>`).join("") : ""), -0.05, { lit: 1 }); }
   s += grade(K, Ls, "attic", (o.amt ?? 0.26) - 0.14 * (1 - lk), [], true);
   // THE GAPS: each finger-wide gap between the boards glows amber over the lamp below (crisp lines, brightest at the
   // lamp, fading to nothing 2 m away); a thin warm wash on the board edges beside them
@@ -1468,7 +1498,7 @@ Object.assign(CAMS, {
   // FRAME 0: low across the boards (0.22 m), the boot big in front, the ember above it in the dark; slow push
   S01a: { set: "attic", from: C_([0.42, 0.3, 0.12], [-0.1, 0.6, 1.45], 820), to: C_([0.36, 0.31, 0.3], [-0.1, 0.62, 1.45], 850), o: { lampK: 1, ember: (u, t) => 0.25 + 0.75 * ramp(t, 0.12, 0.45) * (1 - 0.6 * ramp(t, 0.6, 1.0)) + 0.6 * Math.exp(-(((t - 2.1) / 0.18) ** 2)), hand: (u, t) => ease(ramp(t, 0.6, 1.4)), lift: (u, t) => 0.6 * Math.sin(PI * ramp(t, 1.5, 1.9)), dust: (u, t) => Math.sin(PI * ramp(t, 1.8, 2.3)) } },
 });
-export const SHOT_IDS = ["S01a", "S01b", "S02a", "S03a", "S03b", "S04a", "S04b", "S05", "S06", "S07", "S08", "S09", "S10a", "S10b", "S11", "S12", "S13", "S14", "S15a", "S15b", "S16", "S17", "S18", "S19", "S20a", "S20b", "S21", "S22", "S23a", "S23b", "S24", "S25", "S26", "S27", "S28"];
+export const SHOT_IDS = ["S01a", "S01b", "S02a", "S03a", "S03b", "S04a", "S04b", "S05", "S06", "S07", "S08", "S09", "S10a", "S10b", "S11", "S12", "S13", "S14", "S15a", "S15b", "S16", "S17", "S18", "S19", "S20a", "S20b", "S21", "S22", "S23a", "S23a2", "S23b", "S24", "S25", "S26", "S27", "S28"];
 export const T0 = Object.fromEntries(SHOT_IDS.map((id, i) => [id, i * 2.8]));
 export const READ_AS = {};
 export const SET_VIEWS = [];
@@ -1493,7 +1523,7 @@ function bedAt(K, Ls, S, b, t) {
   mid += quiltDrape(K, Ls, x0 - 0.05, x1 + 0.05, z0 + 0.04, qz1, 0.54, bodies, qc, seed + 30);
   mid += dashRow3(K, [[x0 - 0.05, 0.6, z0 + 0.04], [x0 - 0.05, 0.6, qz1]], seed + 32);
   for (const sl of b.sleepers || []) { if (sl.hidden) continue; const pos = [sl.x + (sl.dx || 0), 0.62 - (sl.dy || 0) * MPP, z1 - 0.27]; const c = card(K, pos, MPP, (S_, kk) => { AK = clamp(1 / kk, 0.3, 5); const r = sleeperArm(sl.who, { wear: "night", ...sl }); AK = 1; return r; }); if (c) mid += dimG(c.svg, sl.lit ?? clamp(litK(Ls, pos, 0.7) + 0.05, 0.7, 1.08)); }   // draft-2: the arm lies ON the quilt
-  if (b.sheet) { const zt = lerp(z0 + 0.1, z1 - 0.06, clamp(b.sheet)); mid += b.softSheet ? quiltDrape(K, Ls, x0 - 0.07, x1 + 0.07, b.sheetZ0 ?? z0 + 0.02, zt, 0.565, (b.sleepers || []).map((sl) => ({ x: sl.x, w: (sl.w ?? 0.15) * 1.1, h: (sl.h ?? 0.1) + 0.05, head: z1 - 0.27, pillow: 0.09, len: sl.len, headH: sl.headH, headW: sl.headW })), b.sheetCol || ["#f2efe6"], seed + 40, 0, { soft: true, dark: b.sheetDark || "#cfc9bb", stripes: b.stripes || [], skew: 0.5 })
+  if (b.sheet) { const zt = lerp(z0 + 0.1, z1 - 0.06, clamp(b.sheet)); mid += b.softSheet ? quiltDrape(K, Ls, x0 - 0.07 + (b.sheetInset || 0), x1 + 0.07 - (b.sheetInset || 0), b.sheetZ0 ?? z0 + 0.02, zt, 0.565, (b.sleepers || []).map((sl) => ({ x: sl.x, w: (sl.w ?? 0.15) * 1.1, h: (sl.h ?? 0.1) + 0.05, head: z1 - 0.27, pillow: 0.09, len: sl.len, headH: sl.headH, headW: sl.headW })), b.sheetCol || ["#f2efe6"], seed + 40, 0, { soft: true, dark: b.sheetDark || "#cfc9bb", stripes: b.stripes || [], skew: 0.5 })
       + (b.hem ? quiltDrape(K, Ls, x0 - 0.075, x1 + 0.075, Math.max(z0 + 0.02, zt - 0.045), zt + 0.004, 0.568, (b.sleepers || []).map((sl) => ({ x: sl.x, w: (sl.w ?? 0.15) * 1.1, h: (sl.h ?? 0.1) + 0.053, head: z1 - 0.27, pillow: 0.09, len: sl.len, headH: sl.headH && sl.headH + 0.004, headW: sl.headW })), [b.hem], seed + 44, 0, { soft: true, dark: mix(b.hem, "#6f7fb4", 0.5), stripes: [], skew: 0.5 }) : "")
     : quiltDrape(K, Ls, x0 - 0.07, x1 + 0.07, z0 + 0.02, zt, 0.565, (b.sleepers || []).map((sl) => ({ x: sl.x, w: (sl.w ?? 0.15) * 1.1, h: (sl.h ?? 0.1) + 0.05, head: z1 - 0.27, pillow: 0.09 })), ["#eef0f2", "#e6e8ee"], seed + 40); }
   S.add([(x0 + x1) / 2, 0.5, (z0 + z1) / 2], K.C[2] < z1 ? hb + mid + fb : fb + mid + hb, b.bias || 0);
@@ -1606,9 +1636,11 @@ Object.assign(CAMS, {
 // kerosene lamp on it (S04b), the washstand + pitcher, the wardrobe, his shoes by the bed. o.kansas = the Kansas farmhouse
 // room of S24 (green paper, a wooden bed made up flat, a vanity with a dress over its glass, the lamp turned low)
 export const PR = { x0: -2.2, x1: 2.2, z0: 0, z1: 4.0, Y: 2.5, bed: [-2.0, -0.62, 1.95, 3.95], dresser: [0.3, 1.4, 3.5], mirror: [0.52, 1.18, 0.98, 1.92], lamp: [0.46, 0.82, 3.72], win: [1.4, 2.3, 0.85, 1.95] };
+const W2k = (K, mx0, mx1, my1, MZ) => (proj(K, [mx1, my1, MZ])[0] - proj(K, [mx0, my1, MZ])[0]) / 600;   // px per fling-dress unit of the old scale (only the glove's size uses it)
+const DRK_V = 2.2;   // FIX 9: the dress over the Villisca mirror is drawn 2.2x wide (px -> m), so its folds cover the whole glass, window reflection included
 function parents3(K, t, o = {}) {
   enter(); const Rm = PR, ks = !!o.kansas, mode = o.mode || "moon", lampK = o.lampK ?? 0.12, fk = lampSlow(t, 4), [w0, w1, wy0, wy1] = Rm.win, [mx0, mx1, my0, my1] = Rm.mirror, MZ = Rm.dresser[2] + 0.06;
-  const winP = [Rm.x1 - 0.1, 1.5, Rm.z1 - (w0 + w1) / 2], Ls = [Lt(mode, winP, { R: 3.0, k: 1.0, hot: SC.moon, gr: 480 }), Lt(mode, vadd(Rm.lamp, [0, 0.3, -0.1]), { R: 1.4, k: 1.3 * lampK * fk, hot: lampK > 0.3 ? "#ffcf7a" : "#9ab8ff", gr: 320 })];
+  const LP = ks ? [-0.38, 0.5, 3.64] : Rm.lamp, winP = [Rm.x1 - 0.1, 1.5, Rm.z1 - (w0 + w1) / 2], Ls = [Lt(mode, winP, { R: 3.0, k: 1.0, hot: SC.moon, gr: 480 }), Lt(mode, vadd(LP, [0, 0.3, -0.1]), { R: 1.4, k: 1.3 * lampK * fk, hot: lampK > 0.3 ? "#ffcf7a" : "#9ab8ff", gr: 320 })];
   const paper = paperOf(mode, ks ? "kansas" : "parents"), wain = { h: 0.85, col: ks ? "#3a5260" : "#3e4a78", cover: "panel", rail: "#2e3a5a" };
   let s = `<rect width="1080" height="1920" fill="${SC.night}"/>`;
   s += shell(K, Ls, Rm, [{ ...paper, wain }, { ...paper, wain }, { ...paper, wain }, { ...paper, wain, holes: [[w0, w1, wy0, wy1]] }], { floor: "boards", ceil: "#323e66", floorCol: "#5a4440" });
@@ -1616,24 +1648,28 @@ function parents3(K, t, o = {}) {
   s += moonStripes(K, [Rm.x1, wy0, Rm.z1 - w1], [Rm.x1, wy1, Rm.z1 - w0], [-0.95, -0.6, 0.1], 6, 0.16, 93100, 0.3);
   s += ragRug(K, Ls, [0.4, 0, 2.4], 0.55, 0.7, (ks ? ["#6a7a5a", "#c8a060", "#5a6a8a", "#d8c8a8"] : ["#8a5a7a", "#d8c090", "#5a7aa8", "#a86a5a"]).map((c) => mix(c, "#34467a", 0.3)));
   const S = bin(K), [bx0, bx1, bz0, bz1] = Rm.bed;
-  bedAt(K, Ls, S, { x0: bx0, x1: bx1, z0: bz0, z1: bz1, frame: ks ? "wood" : "brass", hb: ks ? 1.15 : 1.35, fb: ks ? 0.7 : 1.0, sleepers: o.sleepers ?? (ks ? [] : [{ who: "sarah", x: -1.62, tilt: 14 }, { who: "josiah", x: -1.0, tilt: -10, h: 0.13 }]), qc: NIGHTQ(ks ? ["#7a8a6a", "#e8dcc0", "#a85a4a", "#5a6a8a"] : ["#8a3a4a", "#e8d0a0", "#3a5a8a", "#f0e4cc", "#5a7a4a"], 0.3), seed: 93200, wood: "#5a3a24", sheet: o.sheet }, t);
+  bedAt(K, Ls, S, { x0: bx0, x1: bx1, z0: bz0, z1: bz1, frame: ks ? "wood" : "brass", hb: ks ? 1.15 : 1.35, fb: ks ? 0.7 : 1.0, sleepers: o.sleepers ?? (ks ? [] : [{ who: "sarah", x: -1.62, tilt: 14 }, { who: "josiah", x: -1.0, tilt: -10, h: 0.13 }]), qc: NIGHTQ(ks ? ["#e4ecf6", "#3a5a98"] : ["#8a3a4a", "#e8d0a0", "#3a5a8a", "#f0e4cc", "#5a7a4a"], 0.3), seed: 93200, wood: "#5a3a24", sheet: o.sheet }, t);
   // the dresser (walnut, three drawers, brass pulls), its tall mirror on two posts, the lamp, a hairbrush + a photo
   const [dx0, dx1, dz] = Rm.dresser; S.add([(dx0 + dx1) / 2, 0.4, dz + 0.24], bx(K, Ls, [dx0, 0, dz], [dx1, 0.8, Rm.z1 - 0.02], ks ? "#8a6a48" : "#5a3422", 93210, { grain: true, w: 2.4 }) + bx(K, Ls, [dx0 - 0.03, 0.8, dz - 0.03], [dx1 + 0.03, 0.84, Rm.z1 - 0.01], ks ? "#9a7a58" : "#6a4028", 93211) + segs3(K, [0.25, 0.5].map((y) => [[dx0 + 0.04, y, dz - 0.003], [dx1 - 0.04, y, dz - 0.003]]), "#2a1810", 0.01, 0.9), 0.3);
   for (const [x, y] of [[0.6, 0.66], [1.1, 0.66], [0.6, 0.38], [1.1, 0.38], [0.6, 0.14], [1.1, 0.14]]) { const q = proj(K, [x, y, dz - 0.01]); if (q) S.add([x, y, dz - 0.02], `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(clamp(0.018 * K.f3 / toCam(K, [x, y, dz])[2], 1.5, 22))}" fill="${SC.brass}" stroke="${PAL.ink}" stroke-width="1.6"/>`, -0.1); }
-  S.add([(mx0 + mx1) / 2, 1.4, MZ + 0.05], bx(K, Ls, [mx0 - 0.06, 0.84, MZ], [mx0 - 0.02, my1 + 0.1, MZ + 0.04], ks ? "#8a6a48" : "#5a3422", 93212) + bx(K, Ls, [mx1 + 0.02, 0.84, MZ], [mx1 + 0.06, my1 + 0.1, MZ + 0.04], ks ? "#8a6a48" : "#5a3422", 93213) + bx(K, Ls, [mx0 - 0.03, my0 - 0.03, MZ + 0.005], [mx1 + 0.03, my1 + 0.06, MZ + 0.035], ks ? "#9a7a58" : "#6a4028", 93214, { w: 2.4 }), 0.25);
+  if (!ks) S.add([(mx0 + mx1) / 2, 1.4, MZ + 0.05], bx(K, Ls, [mx0 - 0.06, 0.84, MZ], [mx0 - 0.02, my1 + 0.1, MZ + 0.04], ks ? "#8a6a48" : "#5a3422", 93212) + bx(K, Ls, [mx1 + 0.02, 0.84, MZ], [mx1 + 0.06, my1 + 0.1, MZ + 0.04], ks ? "#8a6a48" : "#5a3422", 93213) + bx(K, Ls, [mx0 - 0.03, my0 - 0.03, MZ + 0.005], [mx1 + 0.03, my1 + 0.06, MZ + 0.035], ks ? "#9a7a58" : "#6a4028", 93214, { w: 2.4 }), 0.25);
   // THE GLASS: what it reflects (the dark room behind us, the window's blue, and for a few frames HIM: a hat-brim + shoulder sliver)
-  { const G = [[mx0, my0, MZ - 0.002], [mx1, my0, MZ - 0.002], [mx1, my1, MZ - 0.002], [mx0, my1, MZ - 0.002]], gq = P3(K, G);
+  if (!ks) { const G = [[mx0, my0, MZ - 0.002], [mx1, my0, MZ - 0.002], [mx1, my1, MZ - 0.002], [mx0, my1, MZ - 0.002]], gq = P3(K, G);
     if (gq) { const id = uid("mr"); let r = `<path d="${pth(gq)}Z" fill="#3a4c78"/>`;
       const P = (u, v) => proj(K, [lerp(mx0, mx1, u), lerp(my0, my1, v), MZ - 0.003]), W1 = [P(0.62, 0.3), P(0.92, 0.3), P(0.92, 0.75), P(0.62, 0.75)];
       if (W1.every(Boolean)) r += `<path d="${pth(W1)}Z" fill="#9ab8e8"/><path d="M${n((W1[0][0] + W1[1][0]) / 2)},${n(W1[0][1])}V${n(W1[2][1])}M${n(W1[0][0])},${n((W1[0][1] + W1[2][1]) / 2)}H${n(W1[1][0])}" stroke="#2a3a5a" stroke-width="5"/>`;
       const B = [P(0, 0), P(1, 1)];
       if (o.shape > 0.01 && B[0] && B[1]) { const w = B[1][0] - B[0][0], h = B[0][1] - B[1][1], x0 = B[0][0], y0 = B[1][1], k = o.shape; r += `<g opacity="${ns(k)}" transform="translate(${n(-w * 0.3)},0)">` + shape(pp(x0 - 10, y0 + h * 1.05, x0 - 10, y0 + h * 0.32, x0 + w * 0.12, y0 + h * 0.2, x0 + w * 0.3, y0 + h * 0.25, x0 + w * 0.42, y0 + h * 0.4, x0 + w * 0.46, y0 + h * 1.05), "#0e1018", { seed: 93220, w: 3 }) + shape(pp(x0 - 10, y0 + h * 0.13, x0 + w * 0.06, y0 + h * 0.05, x0 + w * 0.2, y0 + h * 0.035, x0 + w * 0.3, y0 + h * 0.07, x0 + w * 0.3, y0 + h * 0.12, x0 - 10, y0 + h * 0.15), "#12141c", { seed: 93222, w: 2.4 }) + shape(pp(x0 - 10, y0 + h * 0.19, x0 + w * 0.12, y0 + h * 0.12, x0 + w * 0.36, y0 + h * 0.115, x0 + w * 0.52, y0 + h * 0.2, x0 + w * 0.42, y0 + h * 0.215, x0 + w * 0.2, y0 + h * 0.19, x0 - 10, y0 + h * 0.25), "#12141c", { seed: 93221, w: 2.6 }) + ink(pp(x0 + w * 0.12, y0 + h * 0.2, x0 + w * 0.3, y0 + h * 0.25, x0 + w * 0.42, y0 + h * 0.4), { w: 4, col: "#6a8ac0", op: 0.9 }) + ink(pp(x0, y0 + h * 0.13, x0 + w * 0.4, y0 + h * 0.105), { w: 3, col: "#6a8ac0", op: 0.8 }) + "</g>"; }
       S.add([(mx0 + mx1) / 2, 1.4, MZ], `<clipPath id="${id}"><path d="${pth(gq)}Z"/></clipPath><g clip-path="url(#${id})">${r}</g>`, 0.2); } }
+  if (ks) {   // FIX 23: a plain oval mirror on the dresser under a grey wool blanket; a bedside table with the low lamp lit beside the bed
+    decalAt(S, K, Ls, [(mx0 + mx1) / 2, my1, MZ - 0.01], [1, 0, 0], [0, -1, 0], 0.00098, () => shape(ell(0, 490, 336, 486, 28), "#8a6a48", { seed: 93270, w: 3.4 }) + shape(ell(0, 490, 296, 446, 28), "#3a4c78", { seed: 93271, w: 2.4 }) + poly(pp(90, 380, 220, 360, 230, 520, 100, 540), "#9ab8e8", { seed: 93272, w: 0 }) + ink(pp(-170, 760, -80, 840), { w: 6, col: "#b9cdf0", op: 0.7 }), -0.1, { lo: 0.85 });
+    S.add([-0.38, 0.25, 3.64], bx(K, Ls, [-0.57, 0, 3.42], [-0.19, 0.48, 3.88], "#8a6a48", 93273, { grain: true, w: 2.4 }) + bx(K, Ls, [-0.6, 0.48, 3.39], [-0.16, 0.51, 3.91], "#9a7a58", 93274, { w: 2.4 }), 0.3); }
   // the dress over the glass (landed): hanging from the frame's top, its skirt over the lower frame (o.dressK 0..1 = landed)
-  if (o.dressOn) { const sw = o.dressSw || 0; decalAt(S, K, Ls, [(mx0 + mx1) / 2 - 0.02, my1 + 0.09, MZ - 0.03], [1.5, 0, 0], [0, -1, 0], 0.00098, () => `<g opacity="${ns(o.dressA ?? 1)}">${dress({ col: ks ? "#6a4a5a" : "#5a3a60", dr: 1, sw })}</g>`, -0.2, { lo: 0.85 }); }   // draft-2: o.dressA / o.flingA cross-fade the flung dress into the landed one (0.3 s)
+  if (o.dressOn && ks) { const sw = o.dressSw || 0, c = "#8e9096", d = mix(c, "#000000", 0.35); decalAt(S, K, Ls, [(mx0 + mx1) / 2 - 0.01, my1 + 0.09, MZ - 0.03], [1, 0, 0], [0, -1, 0], 0.00098, () => g(poly(pp(-372, -6, 372, -6, 396, 380, 384, 700, 300, 800 + sw * 0.3, 150, 770, 0, 806, -150, 772, -300, 802 - sw * 0.3, -388, 704, -398, 380), c, { seed: 93275, w: 3.4 }) + [-230, -90, 70, 210].map((x, i) => ink(pp(x, 40, x + 18 * (i % 2 ? 1 : -1), 380, x - 6, 740), { w: 5, col: d, op: 0.45 })).join("") + [660, 700].map((y) => ink(pp(-392, y, 392, y + 2), { w: 12, col: "#3a3c46", op: 0.9 })).join("") + ink(pp(-340, 26, 340, 26), { w: 7, col: "#b8bac0", op: 0.5 }), { x: 0 }), -0.2, { lo: 0.85 }); }
+  if (o.dressOn && !ks) { const sw = o.dressSw || 0, DRK = ks ? 1.5 : DRK_V; decalAt(S, K, Ls, [(mx0 + mx1) / 2 - 0.02, my1 + 0.09, MZ - 0.03], [DRK, 0, 0], [0, -1, 0], 0.00098, () => `<g opacity="${ns(o.dressA ?? 1)}">${dress({ col: ks ? "#6a4a5a" : "#5a3a60", dr: 1, sw })}</g>`, -0.2, { lo: 0.85 }); }   // draft-2: o.dressA / o.flingA cross-fade the flung dress into the landed one (0.3 s)
   // the lamp on the dresser (S04b leaves its wick at a blue bead)
-  const bead = !ks && lampK < 0.2; cardAt(S, K, Ls, [Rm.lamp[0], 0.84, Rm.lamp[2]], 0.0007, () => keroLamp({ t, low: lampK, bare: bead, bead }), -0.15, { lit: 1 });
-  S.add(Rm.lamp, halo3(K, vadd(Rm.lamp, [0, 0.22, 0]), bead ? 0.42 : 0.12 + 0.3 * lampK, lampK > 0.3 ? "#ffcf7a" : "#6fa8ff", bead ? 1.1 : 0.4 + lampK, 93230), -0.4);
+  const bead = !ks && lampK < 0.2; cardAt(S, K, Ls, [LP[0], ks ? 0.51 : 0.84, LP[2]], 0.0007, () => keroLamp({ t, low: lampK, bare: bead, bead }), -0.15, { lit: 1 });
+  S.add(LP, halo3(K, vadd(LP, [0, 0.22, 0]), bead ? 0.42 : ks ? 0.55 : 0.12 + 0.3 * lampK, lampK > 0.3 ? "#ffcf7a" : "#6fa8ff", bead ? 1.1 : ks ? 1.1 : 0.4 + lampK, 93230), -0.4);
   if (bead) { cardAt(S, K, Ls, [Rm.lamp[0] + 0.17, 0.845, Rm.lamp[2] - 0.08], 0.0007, () => g(`<path d="M-30,-262 Q-46,-330 -24,-380 L24,-380 Q46,-330 30,-262Z" fill="#dfeaff" opacity="0.5" stroke="${PAL.ink}" stroke-width="2.4"/>` + ink(pp(-20, -340, -14, -290), { w: 3, col: "#ffffff", op: 0.8 }), { y: 30, r: 84, px: 0, py: -262 }), -0.16, { lit: 1 });
     for (const [x, y] of [[0.6, 0.66], [1.1, 0.66], [0.6, 0.38]]) { const q = proj(K, [x, y, Rm.dresser[2] - 0.02]); if (q) S.add([x, y, Rm.dresser[2] - 0.03], `<circle cx="${n(q[0] - 3)}" cy="${n(q[1] - 3)}" r="3.5" fill="#cfe4ff" opacity="0.9"/>`, -0.5); } }
   { const [dx0, dx1, dz] = Rm.dresser; S.add([(dx0 + dx1) / 2, 0.8, dz - 0.04], fq(K, Ls, [[dx0 + 0.25, 0.842, dz - 0.03], [dx1 - 0.25, 0.842, dz - 0.03], [dx1 - 0.25, 0.815, dz - 0.035], [dx0 + 0.25, 0.815, dz - 0.035]], [0, 0, -1], "#8e96b4", 93260, { w: 1.2 }) + dashRow3(K, [[dx0 + 0.26, 0.812, dz - 0.04], [dx1 - 0.26, 0.812, dz - 0.04]], 93261), -0.35);
@@ -1658,16 +1694,17 @@ function parents3(K, t, o = {}) {
     s += `<g filter="url(#${bl})" style="mix-blend-mode:screen"><path d="${Q}" fill="url(#${id})"/></g><g filter="url(#${bl})"><path d="M700,410 L740,1440 L800,1430 L760,400Z M330,960 L1120,840 L1120,900 L345,1030Z" fill="#1e2648" opacity="0.38"/></g><path d="${Q}" fill="url(#${lc})" opacity="0.9" filter="url(#${bl})"/>`;
     s += `<rect width="1080" height="380" fill="url(#${id}c)"/>`; }
   // S05: the gloved hand flings the dress over the glass (screen space, from the right edge)
-  if (o.fling != null && o.fling <= 1 && (o.flingA ?? 1) > 0.002) { const f = o.fling, fa = o.flingA ?? 1, top = proj(K, [(mx0 + mx1) / 2, my1 + 0.07, MZ - 0.05]); if (top) { const W2 = (proj(K, [mx1, my1, MZ])[0] - proj(K, [mx0, my1, MZ])[0]);
-      const x = lerp(1250, top[0] + W2 * 0.05, ease(f)), y = lerp(top[1] + 500, top[1] - 40, Math.sin(f * PI * 0.5)) + (f > 0.8 ? (f - 0.8) * 200 : 0), sc = W2 / 600;
-      s += `<g opacity="${ns(fa)}" transform="translate(${n(x)},${n(y)}) rotate(${n(lerp(-50, 0, f))}) scale(${ns(sc)})">${dress({ col: ks ? "#6a4a5a" : "#5a3a60", dr: ease(ramp(f, 0.35, 1)), sw: (1 - f) * 120 })}</g>`;
-      if (f < 0.75) { const hx = x + 170 * sc + 300 * (ramp(f, 0.5, 0.75)), hy = y - 10; s += arm({ edge: "right", at: clamp(hy / 1920 + 0.04, 0.1, 0.9) }, { x: hx + 60, y: hy + 40 }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 0.3 * sc / 0.4, frame: true, inkW: 3.4, pose: f < 0.4 ? "grip" : "open", side: 1, seed: 93260 }); } } }
+  if (o.fling != null && o.fling <= 1 && (o.flingA ?? 1) > 0.002) { const f = o.fling, fa = o.flingA ?? 1, O_ = [(mx0 + mx1) / 2 - 0.02, my1 + 0.09, MZ - 0.03], q0 = proj(K, O_), qx = proj(K, vadd(O_, [1, 0, 0])), qy = proj(K, vadd(O_, [0, -1, 0])); if (q0 && qx && qy) {
+      // FIX 9: the flung dress ends exactly on the landed dress's place and size (same px -> screen scale), then the swap happens in one frame, opaque (no cross-fade, no jump in width)
+      const sx = (qx[0] - q0[0]) * 0.00098 * DRK_V, sy = (qy[1] - q0[1]) * 0.00098, x = lerp(1250, q0[0], ease(f)), y = lerp(q0[1] + 500, q0[1] - 40, Math.sin(f * PI * 0.5)) + (f > 0.8 ? (f - 0.8) * 200 : 0);
+      s += `<g opacity="${ns(fa)}" transform="translate(${n(x)},${n(y)}) rotate(${n(lerp(-50, 0, f))}) scale(${ns(sx)},${ns(sy)})">${dress({ col: ks ? "#6a4a5a" : "#5a3a60", dr: ease(ramp(f, 0.35, 1)), sw: (1 - f) * 120 })}</g>`;
+      if (f < 0.75) { const hx = x + 170 * sx + 300 * (ramp(f, 0.5, 0.75)), hy = y - 10; s += arm({ edge: "right", at: clamp(hy / 1920 + 0.04, 0.1, 0.9) }, { x: hx + 60, y: hy + 40 }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 0.3 * (W2k(K, mx0, mx1, my1, MZ)) / 0.4, frame: true, inkW: 3.4, pose: f < 0.4 ? "grip" : "open", side: 1, seed: 93260 }); } } }
   return leave(s); }
 SETS.parents = parents3;
 Object.assign(CAMS, {
   // S05: push on the dresser mirror; the dark shape shows in the glass while the dress is in the air, then the dress lands
-  S05: { set: "parents", from: C_([0.98, 1.46, 2.45], [0.92, 1.58, 4.0], 1100), to: C_([0.98, 1.47, 2.7], [0.92, 1.6, 4.0], 1150), o: { lampK: 0.04, pane: true, shape: (u) => (u >= 0.25 && u < 0.29 ? 1 : 0), fling: (u) => ramp(u, 0.26, 0.4), dressOn: (u) => u >= 0.4, dressA: (u) => ramp(u, 0.4, 0.52), flingA: (u) => 1 - ramp(u, 0.4, 0.52), dressSw: (u, t) => 40 * Math.exp(-(u - 0.56) * 8) * ramp(u, 0.4, 0.55) * Math.sin(t * 9) } },
-  S24a: { set: "parents", from: C_([1.4, 1.45, 0.6], [-0.4, 0.95, 3.6], 900), to: C_([1.3, 1.42, 0.95], [-0.4, 0.95, 3.6], 1060), o: { kansas: 1, lampK: 0.08, dressOn: true, sheet: 0, laceK: 4, dressSw: (u, t) => 7 * Math.sin(t * 1.3) } },   // draft-2: curtain stirs, the dress hem breathes, a slow push
+  S05: { set: "parents", from: C_([0.98, 1.46, 2.45], [0.92, 1.58, 4.0], 1100), to: C_([0.98, 1.47, 2.7], [0.92, 1.6, 4.0], 1150), o: { lampK: 0.04, pane: true, shape: (u) => (u >= 0.25 && u < 0.29 ? 1 : 0), fling: (u) => ramp(u, 0.26, 0.4), dressOn: (u) => u >= 0.4, dressA: 1, flingA: (u) => (u < 0.4 ? 1 : 0), dressSw: (u, t) => 40 * Math.exp(-(u - 0.4) * 9) * Math.sin(t * 9) * ramp(u, 0.4, 0.43) } },
+  S24a: { set: "parents", from: C_([1.4, 1.45, 0.6], [-0.4, 0.95, 3.6], 900), to: C_([1.3, 1.42, 0.95], [-0.4, 0.95, 3.6], 1060), o: { kansas: 1, lampK: 0.5, dressOn: true, sheet: 0, laceK: 4, dressSw: (u, t) => 7 * Math.sin(t * 1.3) } },   // draft-2: curtain stirs, the dress hem breathes, a slow push
 });
 // ---- the downstairs bedroom: one small walnut bed, the Stillinger girls (Lena 12, Ina 8) side by side, braids on the pillow;
 // the door in the left wall open on the dark hall; a window with a drawn roller blind (morning: pale light round it); a
@@ -1694,7 +1731,7 @@ function down3(K, t, o = {}) {
     if (day) s += scrP(P3(K, [Fr.P(w0, wy0, 0.05), Fr.P(w1, wy0, 0.05), [Rm.x1 - 1.6, 0.004, Rm.z1 - w1 + 0.4], [Rm.x1 - 1.4, 0.004, Rm.z1 - w0 + 0.6]]), "#fff6dc", 0.28); else s += laceWin(K, Ls, Fr, Rm.win, t); }
   s += ragRug(K, Ls, [0.55, 0, 2.2], 0.5, 0.62, ["#7a8a5a", "#d8b070", "#a8584a", "#e8dcc0"].map((c) => mix(c, "#34467a", day ? 0.05 : 0.3)));
   const S = bin(K), [bx0, bx1, bz0, bz1] = Rm.bed;
-  bedAt(K, Ls, S, { x0: bx0, x1: bx1, z0: bz0, z1: bz1, frame: "wood", wood: "#6a4028", hb: 1.1, fb: 0.78, sleepers: o.sleepers ?? [{ who: "lena", x: -0.92, tilt: 10, w: 0.15 }, { who: "ina", x: -0.4, tilt: -14, w: 0.14, h: 0.09 }], qc: day ? ["#f0ece4", "#e8e4dc"] : NIGHTQ(["#c84a4a", "#f2ece0", "#c84a4a", "#f2ece0", "#e8c070"], 0.3), pillow: "#f2f0ea", band: day ? "#f6f4ee" : "#e8eef4", seed: 93330, sheet: o.sheet, softSheet: day, stripes: [[bz0 + 0.35, 1], [bz0 + 0.7, 0.9], [bz0 + 1.05, 0.8], [bz0 + 1.4, 0.7]] }, t);
+  bedAt(K, Ls, S, { x0: bx0, x1: bx1, z0: bz0, z1: bz1, frame: "wood", wood: "#6a4028", hb: 1.1, fb: 0.78, sleepers: o.sleepers ?? [{ who: "lena", x: -0.92, tilt: 10, w: 0.15 }, { who: "ina", x: -0.4, tilt: -14, w: 0.14, h: 0.09 }], qc: o.patch ? ["#c84a4a", "#f2ece0", "#c84a4a", "#f2ece0", "#e8c070"].map((c) => mix(c, "#34467a", 0.06)) : day ? ["#f0ece4", "#e8e4dc"] : NIGHTQ(["#c84a4a", "#f2ece0", "#c84a4a", "#f2ece0", "#e8c070"], 0.3), pillow: "#f2f0ea", band: day ? "#f6f4ee" : "#e8eef4", seed: 93330, sheet: o.sheet, sheetInset: o.sheetInset, sheetZ0: o.sheetZ0, softSheet: day, stripes: [[bz0 + 0.35, 1], [bz0 + 0.7, 0.9], [bz0 + 1.05, 0.8], [bz0 + 1.4, 0.7]] }, t);
   // the chair with the girls' two white Sunday dresses, their shoes side by side; a dresser with a pitcher, a clock
   S.add([0.95, 0.3, 3.25], chair3(K, Ls, 0.95, 3.25, 93340, 0)); cardAt(S, K, Ls, [0.95, 0.5, 3.2], 0.0009, () => g(dress({ col: "#f6f2ea", dr: 1 }), { sx: 0.5, sy: 0.4, r: 80, y: -200 }) + g(dress({ col: "#f8f4ec", dr: 1 }), { sx: 0.42, sy: 0.34, r: 70, y: -260, x: 40 }), -0.2, { lo: 0.8 });
   for (const [dx, c] of [[0, "#2a1e1a"], [0.12, "#2a1e1a"], [0.3, "#3a2a22"], [0.4, "#3a2a22"]]) cardAt(S, K, Ls, [0.55 + dx, 0, 3.0 + dx * 0.2], 0.0008, () => shape(pp(-44, 0, -50, -40, -20, -60, 30, -54, 52, -20, 46, 0), c, { seed: 93350, w: 2.4 }) + ink(pp(-20, -50, 20, -56), { w: 4, col: "#5a4a3a" }), 0, { lo: 0.6 });
@@ -1703,7 +1740,7 @@ function down3(K, t, o = {}) {
   decalAt(S, K, Ls, [0.3, 1.75, Rm.z1 - 0.012], [1, 0, 0], [0, -1, 0], 0.0009, () => wallClock({ t, hm: day ? [7, 40] : [0, 20] }), 0.2, { lo: 0.7 });
   // THE AXE leaning against the bed's foot (head on the boards, blade away from the camera, no blood) + the bacon by it
   if (o.axe) { const [ax, , az] = Rm.axe; cardAt(S, K, Ls, [ax, 0.02, az], 0.00125, () => g(axe({ shine: 0.6 }), { r: 162, y: -60 }), -0.25, { lo: 0.85 }); S.add([ax, 0, az], floorShadow(K, [ax - 0.05, 0, az], 0.16, 0.05, 0.5), 0.2); }
-  if (o.bacon) { cardAt(S, K, Ls, [Rm.axe[0] + 0.3, 0, Rm.axe[2] - 0.12], 0.0009, () => bacon(), -0.2, { lo: 0.8 }); S.add([Rm.axe[0] + 0.3, 0, Rm.axe[2] - 0.12], floorShadow(K, [Rm.axe[0] + 0.3, 0, Rm.axe[2] - 0.12], 0.2, 0.06, 0.45), 0.2); }
+  if (o.bacon) { const bp_ = [Rm.axe[0] + 0.3, 0, Rm.axe[2] + 0.1]; cardAt(S, K, Ls, bp_, 0.0009, () => bacon(), -0.2, { lo: 0.8 }); S.add(bp_, floorShadow(K, bp_, 0.2, 0.06, 0.45), 0.2); }   // FIX 22: the bacon lies to the right of the axe head, with a gap, in both angles (S18 close-up draws the same layout)
   castIn(K, S, Ls, o.people || []);
   s += S.out() + grade(K, Ls, mode, o.amt ?? (day ? 0.08 : 0.46), [[[-0.66, 0.7, 3.3], 0.4]]);
   s += motes(K, t, [1.0, 1.2, 2.2], [0.5, 0.7, 0.8], 18, 93370, day ? "#ffffff" : "#dfeeff");
@@ -1719,7 +1756,7 @@ Object.assign(CAMS, {
       return [{ who: "ross", q: 0.45, pos: [-2.05, 0, 2.58], lo: 0.85, e: { shock: 0.85 * fr, brow: 0.8 * fr, look: [0.5, 0.4 * fr], mouth: fr > 0.5 ? "o" : "line", blink: u > 0.3 && u < 0.33 ? 1 : 0 }, arms: ["down", { to: [150, G.shY + 300 + 40 * fr], elbow: [140, G.shY + 160], pose: drop > 0 ? "open" : "hold", bar: { d: 12, fill: "#4a4038" } }],
         front: `<g transform="translate(${n(hx)},${n(lerp(G.shY + 300, -60, drop * drop))}) rotate(${n(drop * 160)}) scale(0.7)">${feltHat()}</g>` }]; } } },
   // S15b: the reverse: from the door, the bed in pale light: two small shapes under a sheet, the axe leaning at the foot
-  S15b: { set: "down", from: C_([0.45, 1.45, 1.0], [-0.65, 0.5, 2.75], 1000), to: C_([0.42, 1.43, 1.08], [-0.65, 0.5, 2.75], 1040), o: { mode: "morning", sheet: 1, axe: true, sleepers: [{ who: "lena", x: -0.9, hidden: true, h: 0.19, w: 0.18, len: 1.5 }, { who: "ina", x: -0.38, hidden: true, h: 0.17, w: 0.16, len: 1.25 }] } },
+  S15b: { set: "down", from: C_([0.45, 1.45, 1.0], [-0.65, 0.5, 2.75], 1000), to: C_([0.42, 1.43, 1.08], [-0.65, 0.5, 2.75], 1040), o: { mode: "morning", sheet: 1, patch: true, sheetInset: 0.13, sheetZ0: 0.42, axe: true, bacon: true, sleepers: [{ who: "lena", x: -0.9, hidden: true, h: 0.19, w: 0.18, len: 1.5 }, { who: "ina", x: -0.38, hidden: true, h: 0.17, w: 0.16, len: 1.25 }] } },
 });
 // ================================================================ 2D INSERTS (frame px, drawn for their one read)
 // a soft vertical gradient background
@@ -1742,7 +1779,8 @@ function lampClose(t, o = {}) {
   s += ink(pp(...L(-150, -340), ...L(-176, -250), ...L(-140, -130)), { w: 7, col: "#ffffff", op: 0.6 }) + [0, 1, 2].map((i) => ink(pp(...L(-120 + i * 120, -360), ...L(-140 + i * 140, -110)), { w: 3, col: "#a8bcb8", op: 0.7 })).join("");
   s += poly(pp(...L(-120, -380), ...L(120, -380), ...L(110, -440), ...L(-110, -440)), SC.brass, { seed: 93412, w: 3 }) + poly(pp(...L(-80, -440), ...L(80, -440), ...L(90, -500), ...L(-90, -500)), mix(SC.brass, "#ffffff", 0.1), { seed: 93413, w: 3 }) + [-60, -30, 0, 30, 60].map((x) => ink(pp(...L(x, -446), ...L(x * 1.08, -494)), { w: 3, col: "#8a6a20", op: 0.8 })).join("");
   // the knob: a toothed wheel on a stem, it turns with the hand
-  const kn = L(150, -470), ka = turn * 260; s += ink(pp(kn[0] - 60, kn[1], kn[0], kn[1]), { w: 10, col: SC.brass }) + g(shape(Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 2 * PI, r = i % 2 ? 34 : 42; return [Math.cos(a) * r * 0.4, Math.sin(a) * r]; }), SC.brass, { seed: 93415, w: 2.6 }) + ink(pp(0, -36, 0, 36), { w: 4, col: "#8a6a20" }), { x: kn[0] + 8, y: kn[1], r: ka * 0.1 });
+  const kn = L(150, -470), ka = turn * 260, knob = () => ink(pp(kn[0] - 60, kn[1], kn[0], kn[1]), { w: 10, col: SC.brass }) + g(shape(Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 2 * PI, r = i % 2 ? 34 : 42; return [Math.cos(a) * r * 0.4, Math.sin(a) * r]; }), SC.brass, { seed: 93415, w: 2.6 }) + ink(pp(0, -36, 0, 36), { w: 4, col: "#8a6a20" }), { x: kn[0] + 8, y: kn[1], r: ka * 0.1 });
+  s += knob();
   // the wick + flame: a tall tulip of flame -> a blue bead
   const fh = lerp(170, 18, turn) * fl, fw = lerp(46, 14, turn), fc = mix("#ffd060", "#5a8aff", turn), fx = 540, fy = 1000;
   s += poly(pp(fx - 40, fy, fx + 40, fy, fx + 36, fy - 10, fx - 36, fy - 10), "#2a2220", { seed: 93416, w: 2 }) + pool(fx, fy - fh * 0.5, 160 * fk + 30, 180 * fk + 30, turn > 0.6 ? "#8ab0ff" : "#ffd070", 0.6);
@@ -1752,7 +1790,8 @@ function lampClose(t, o = {}) {
   const chim = `<path d="M-70,0 Q-96,-110 -64,-230 Q-50,-300 -56,-420 L56,-420 Q50,-300 64,-230 Q96,-110 70,0Z" fill="#f2f8ff" opacity="0.32" stroke="${PAL.ink}" stroke-width="4"/>` + ink(pp(-48, -380, -40, -260, -70, -120), { w: 7, col: "#ffffff", op: 0.75 }) + ink(pp(40, -400, 46, -300), { w: 4, col: "#ffffff", op: 0.5 }) + shape(ell(0, -420, 56, 12, 14), "#e8f0f8", { seed: 93417, w: 2.4 });
   s += g(chim, { x: cx, y: cy, r: cr });
   if (u < 0.53) { const hx = cx + 70, hy = cy - 170, rk = ease(ramp(u, 0, 0.06)); s += arm({ edge: "right", at: clamp((hy + 60) / 1920, 0.05, 0.9) }, { x: hx + 60 + (1 - rk) * 420, y: hy }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 1.6, frame: true, inkW: 4, pose: "hold", side: 1, bar: { d: 110, fill: "#e8f0f8", bare: true }, seed: 93418 }); }
-  if (u > 0.44) { const rk = ease(ramp(u, 0.44, 0.52)), hx = kn[0] + 70 + (1 - rk) * 500, hy = kn[1] + 30; s += arm({ edge: "right", at: 0.86 }, { x: hx, y: hy + 40 }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 1.4, frame: true, inkW: 4, pose: u > 0.5 ? "pinch" : "open", side: 1, seed: 93419 }); }
+  if (u > 0.44) { const rk = ease(ramp(u, 0.44, 0.52)), pull = ease(ramp(u, 0.86, 0.99)), hx = kn[0] + 150 + (1 - rk) * 500 + 190 * pull, hy = kn[1] + 150 + 90 * pull;   // FIX 17: a smaller glove pinches the side knob (the knob is redrawn over the fist, so it stays visible), and pulls back to the right at the end so the flame settles to a bead in the clear
+    s += arm({ edge: "right", at: 0.86 }, { x: hx, y: hy }, { sleeve: "#1b1a26", handCol: SC.glove, skin: SC.glove, scale: 1.0, frame: true, inkW: 4, pose: u > 0.5 ? "grip" : "open", side: 1, seed: 93419 }); if (u > 0.5) s += knob(); }
   s += `<rect width="1080" height="1920" fill="#2a3c70" opacity="${ns(0.38 * turn)}" style="mix-blend-mode:multiply"/>`;
   return s; }
 CLOSE.lamp = lampClose;
@@ -1815,8 +1854,8 @@ function baconClose(t, o = {}) {
   { const H = []; for (let x = 130; x <= 1140; x += 30) H.push([x, lerp(790, 720, (x - 120) / 1020) + 120 + 14 * Math.sin(x / 70) + 7 * Math.sin(x / 55 - t * 1.7) * ((x - 120) / 1020)]); s += `<path d="M120,${n(700 - 6)} L1140,634 ${pth(H.slice().reverse()).replace("M", "L")}Z" fill="#f2efe6" stroke="${PAL.ink}" stroke-width="3.4"/>` + [260, 480, 700, 920].map((x) => fine(pp(x, lerp(700, 640, (x - 120) / 1020) + 10, x + 14, lerp(790, 720, (x - 120) / 1020) + 110), { w: 3, col: "#cfc9bb" })).join(""); }
   s += `<rect x="62" y="1356" width="36" height="22" fill="#3a3a40" stroke="${PAL.ink}" stroke-width="3"/><circle cx="80" cy="1392" r="22" fill="#2a2a30" stroke="${PAL.ink}" stroke-width="3"/><circle cx="80" cy="1392" r="7" fill="#8a8a94"/>`;
   // the haft rising from the head up to the rail, the head on the boards
-  s += g(axe({ shine: 0.8 }), { x: 430, y: 1530, r: 168, sx: 1.25, sy: 1.25 }) + shape(ell(400, 1560, 260, 36, 16), "#3a2418", { line: false, seed: 93605 }).replace("<path", '<path opacity="0.35"');
-  s += g(bacon(), { x: 760, y: 1640, sx: 1.25, sy: 1.25 }) + shape(ell(770, 1648, 270, 30, 16), "#3a2418", { line: false, seed: 93606 }).replace("<path", '<path opacity="0.35"');
+  s += g(axe({ shine: 0.8 }), { x: 395, y: 1530, r: 168, sx: 1.25, sy: 1.25 }) + shape(ell(400, 1560, 260, 36, 16), "#3a2418", { line: false, seed: 93605 }).replace("<path", '<path opacity="0.35"');
+  s += g(bacon(), { x: 800, y: 1640, sx: 1.25, sy: 1.25 }) + shape(ell(810, 1648, 270, 30, 16), "#3a2418", { line: false, seed: 93606 }).replace("<path", '<path opacity="0.35"');
   // draft-2: the fly circles over the bacon (radius 60-90 px, a loop every 1.9 s), then eases down and lands on the cloth at u 0.7 and rubs its legs
   { const ph = 2 * PI * t / 1.9, r = 75 + 15 * Math.sin(t * 0.8), cxy = [740, 1500], lw = ease(ramp(u, 0.56, 0.7)), land = [800, 1585 + 3 * Math.sin(t * 9) * ramp(u, 0.7, 0.75)], loop = [cxy[0] + r * Math.cos(ph), cxy[1] + r * 0.62 * Math.sin(ph) - 14 * Math.abs(Math.sin(ph * 2.0))];
     s += g(fly(t), { x: lerp(loop[0], land[0], lw), y: lerp(loop[1], land[1], lw), sx: 3.6, sy: 3.6, r: lerp(18 * Math.cos(ph), 0, lw) }); }
@@ -1882,10 +1921,44 @@ function lockClose(t, o = {}) { const u = o.u ?? 0, tk = ease(ramp(u, 0.08, 0.4)
   s += `</g>`;
   s += poly(pp(1000, 560, 1080, 560, 1080, 700, 1000, 700), "#2a2a32", { seed: 93815, w: 3 }) + poly(pp(560, 590, 920, 590, 920, 670, 560, 670), "#30303a", { seed: 93816, w: 3 }) + poly(pp(lerp(600, 760, sl), 608, lerp(900, 1060, sl), 608, lerp(900, 1060, sl), 652, lerp(600, 760, sl), 652), "#8a8a96", { seed: 93817, w: 2.6 }) + ink(pp(lerp(700, 860, sl), 652, lerp(700, 860, sl), 720), { w: 18, col: PAL.ink }) + ink(pp(lerp(700, 860, sl), 652, lerp(700, 860, sl), 716), { w: 11, col: "#9a9aa6" });
   // his hand (bare, the Sunday cuff): on the key bow, then on the bolt's knob
-  const kx = 700 + 120 * Math.cos(-PI / 2 * (1 + tk)) * 0, hk = u < 0.48 ? { x: 668 + 110, y: 1140 + 50 } : { x: lerp(700, 860, sl) + 40 + (1 - ease(ramp(u, 0.45, 0.55))) * 120, y: 720 + 70 };
-  s += arm({ edge: "right", at: u < 0.48 ? 0.72 : 0.5 }, hk, { sleeve: "#2e3040", skin: "#e8b48e", scale: 1.15, frame: true, inkW: 4, pose: u < 0.48 ? "hold" : "grip", bar: u < 0.48 ? { d: 50, fill: "#a89a70", bare: true } : null, side: 1, seed: 93818 });
+  // FIX 20: the fist follows the key bow round its quarter turn (the wrist turns with it), lets go, REACHES to the bolt tab (open hand, 0.14 s) and keeps its fingers on the tab while the bolt slides home
+  const ka_ = -PI / 2 * tk, B1 = [620 + 0.6 * (80 + 120 * Math.sin(ka_)), 1140 + 0.6 * (10 - 120 * Math.cos(ka_))], tabX = lerp(700, 860, sl), B2 = [tabX + 6, 724], rm = ease(ramp(u, 0.4, 0.56)), rootAt = lerp(0.72, 0.5, rm);
+  const Bh = [lerp(B1[0], B2[0], rm), lerp(B1[1], B2[1], rm) - 40 * Math.sin(PI * rm)], R0 = [1080, rootAt * 1920], dl = Math.hypot(Bh[0] - R0[0], Bh[1] - R0[1]) || 1, wr = { x: Bh[0] - 138 * (Bh[0] - R0[0]) / dl, y: Bh[1] - 138 * (Bh[1] - R0[1]) / dl };
+  s += arm({ edge: "right", at: rootAt }, wr, { sleeve: "#2e3040", skin: "#e8b48e", scale: 1.15, frame: true, inkW: 4, pose: u < 0.4 ? "hold" : u < 0.56 ? "open" : "grip", bar: u < 0.4 ? { d: 50, fill: "#a89a70", bare: true } : null, side: 1, seed: 93818 });
   return s + `<rect width="1080" height="1920" fill="#3a4a7a" opacity="0.22" style="mix-blend-mode:multiply"/>`; }
 CLOSE.lock = lockClose;
+// S14 (FIX 7, Sol r1): the brother opens the front door from OUTSIDE. Starts on the CLOSED door (leaf fills the opening); his bare fist pinches the key's bow (the
+// key seen end-on at the keyhole: a brass ring that turns a quarter turn, the fist turning with it); then the leaf swings INWARD about its left hinge (the latch edge
+// sweeps left and shrinks with distance, a brass latch tongue on that edge, his palm on the leaf following it) and the dim hall (hall3, from the doorway) is
+// exposed only as the leaf moves; the whole picture pans to keep the latch edge in the right half of the frame.
+function doorOpenClose(t, o = {}) {
+  enter(); const u = o.u ?? 0, tk = ease(ramp(u, 0.1, 0.4)), op = ease(ramp(u, 0.44, 0.92)), a = 1.2 * op, f = 1 / (1 + 0.55 * Math.sin(a));
+  const HX = 70, RX = 1010, T0 = 60, B0 = 1900, xl = HX + (RX - HX) * Math.cos(a), tl = 980 - 920 * f, bl = 980 + 920 * f, pan = 0.62 * (RX - xl) + 20 * op;
+  const Pt = (uu, vv) => { const x = HX + (xl - HX) * uu, top = lerp(T0, tl, uu), bot = lerp(B0, bl, uu); return [x, top + (bot - top) * vv]; }, sc = (uu) => lerp(1, f, uu);
+  const K = mkCam([0.15, 1.3, lerp(3.08, 2.7, op)], [0.15, 1.25, -0.6], 800);
+  let s = `<rect x="-600" y="-200" width="2300" height="2400" fill="#a8a090"/>` + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `<path d="M-600,${n(i * 160 - 120)}H1700" stroke="#8a8272" stroke-width="3"/>`).join("");
+  const cid = uid("dr");
+  s += `<clipPath id="${cid}"><rect x="${HX}" y="${T0}" width="${RX - HX}" height="${B0 - T0}"/></clipPath><g clip-path="url(#${cid})">${hall3(K, t, { mode: "morning", coat: true, open: 1, amt: 0.14 })}</g>`;
+  // the leaf (closed -> swung in), panels by bilinear mapping, lit darker as it turns away
+  const shade = (c) => mix(c, "#1a1018", 0.38 * Math.sin(a)), q4 = (u0, u1, v0, v1) => [Pt(u0, v0), Pt(u1, v0), Pt(u1, v1), Pt(u0, v1)];
+  s += poly([[HX, T0], Pt(1, 0), Pt(1, 1), [HX, B0]], shade("#6a3e2a"), { seed: 93830, w: 4 });
+  for (const [v0, v1] of [[0.05, 0.45], [0.53, 0.95]]) for (const [u0, u1] of [[0.08, 0.47], [0.53, 0.92]]) { const Q = q4(u0, u1, v0, v1); s += poly(Q, shade("#74462e"), { seed: 93831 + u0 * 10 + v0 * 7, w: 3 }) + ink([Q[0], Q[1]], { w: 4, col: shade("#a8704a"), op: 0.6 }); }
+  { const k = Pt(0.86, 0.5), z = sc(0.86), kn = Pt(0.86, 0.6);   // the lock plate, the keyhole, the knob
+    s += `<g transform="translate(${n(kn[0])},${n(kn[1])}) scale(${ns(z * Math.cos(a) * 0.9 + 0.1)},${ns(z)})"><circle r="46" fill="${shade("#c9a64a")}" stroke="${PAL.ink}" stroke-width="4"/><circle cx="-12" cy="-12" r="14" fill="#fff2c0" opacity="0.7"/></g>`;
+    s += `<g transform="translate(${n(k[0])},${n(k[1])}) scale(${ns(z * Math.cos(a) * 0.9 + 0.1)},${ns(z)})"><path d="M-30,-46 Q0,-64 30,-46 L30,46 Q0,64 -30,46Z" fill="${shade("#b8913a")}" stroke="${PAL.ink}" stroke-width="4"/><circle cy="-12" r="9" fill="#12101a"/><path d="M-5,-8 L5,-8 L8,24 L-8,24Z" fill="#12101a"/></g>`;
+    // the key, end-on: a brass ring (the bow) on a round shaft, turning a quarter turn; a hand over its middle
+    if (op < 0.2) { const th = tk * 90, kz = z; s += `<g transform="translate(${n(k[0])},${n(k[1] - 12 * z)}) rotate(${n(th)}) scale(${ns(kz)})"><ellipse rx="22" ry="76" fill="none" stroke="${PAL.ink}" stroke-width="20"/><ellipse rx="22" ry="76" fill="none" stroke="${SC.brass}" stroke-width="12"/><circle r="15" fill="${SC.brass}" stroke="${PAL.ink}" stroke-width="3"/></g>`; }
+    if (u < 0.5) { const reach = ease(ramp(u, 0, 0.1)), out = ease(ramp(u, 0.4, 0.5)), B = [k[0] + 24 * Math.sin(tk * PI), k[1] - 12 * z], rootAt = lerp(0.62, 0.5, tk), R0 = [1080 + 460 * (1 - reach) + 460 * out, rootAt * 1920], dl = Math.hypot(B[0] - R0[0], B[1] - R0[1]) || 1, kk = 0.8, wr = { x: B[0] - 120 * kk * (B[0] - R0[0]) / dl, y: B[1] - 120 * kk * (B[1] - R0[1]) / dl };
+      s += arm({ edge: "right", at: rootAt }, { x: wr.x + 460 * (1 - reach) + 460 * out, y: wr.y }, { sleeve: "#2e3040", skin: "#e8b48e", scale: kk, frame: true, inkW: 4, pose: "grip", side: 1, seed: 93832 }); }
+    // the latch tongue on the leaf's free edge, brass (the edge shows as the leaf turns)
+    const e0 = Pt(1, 0.48), e1 = Pt(1, 0.54); s += poly([[e0[0] - 10 * op, e0[1]], [e0[0] + 26 * f, e0[1] + 4], [e1[0] + 26 * f, e1[1] - 4], [e1[0] - 10 * op, e1[1]]], SC.brass, { seed: 93833, w: 2.6 }) + poly([Pt(1, 0), [Pt(1, 0)[0] - 22 * Math.sin(a) * f, Pt(1, 0)[1]], [Pt(1, 1)[0] - 22 * Math.sin(a) * f, Pt(1, 1)[1]], Pt(1, 1)], "#c8a07a", { seed: 93834, w: 3 });
+    // his palm on the leaf, following the latch edge while it swings
+    if (u >= 0.4) { const inn = ease(ramp(u, 0.4, 0.5)), P = Pt(0.78, 0.5), rootAt = 0.5, R0 = [1080, rootAt * 1920], B = [P[0], P[1]], dl = Math.hypot(B[0] - R0[0], B[1] - R0[1]) || 1, kk = 0.8, wr = { x: B[0] - 140 * kk * (B[0] - R0[0]) / dl, y: B[1] - 140 * kk * (B[1] - R0[1]) / dl };
+      s += arm({ edge: "right", at: rootAt }, { x: wr.x + 500 * (1 - inn), y: wr.y }, { sleeve: "#2e3040", skin: "#e8b48e", scale: kk, frame: true, inkW: 4, pose: "open", side: 1, seed: 93835 }); } }
+  s += `<path d="M${HX},${T0}V${B0}M${RX},${T0}V${B0}M${HX},${T0}H${RX}" stroke="${PAL.ink}" stroke-width="6" fill="none"/>`;
+  s += `<rect x="${HX - 36}" y="${T0 - 36}" width="${RX - HX + 72}" height="36" fill="#d8ccb0" stroke="${PAL.ink}" stroke-width="4"/><rect x="${HX - 36}" y="${T0}" width="36" height="${B0 - T0}" fill="#d8ccb0" stroke="${PAL.ink}" stroke-width="4"/><rect x="${RX}" y="${T0}" width="36" height="${B0 - T0}" fill="#d8ccb0" stroke="${PAL.ink}" stroke-width="4"/>`;
+  return leave(g(s, { x: pan, y: 0 }) + vignette(0.3)); }
+CLOSE.doorOpen = doorOpenClose;
 // S04a: inside the closet off the children's room, looking straight up: plank walls, the Sunday clothes on pegs, the
 // ceiling with the attic hatch: it lifts a crack, the dark above, four gloved finger lobes curl over the edge
 export const CLO = { x0: -0.55, x1: 0.55, z0: 0, z1: 1.0, Y: 2.3 };
@@ -1937,14 +2010,14 @@ function calendar() { let s = poly(pp(-140, 0, 140, 0, 140, 420, -140, 420), "#f
   for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) s += `<rect x="${-120 + c * 34}" y="${215 + r * 38}" width="28" height="30" fill="none" stroke="#a89880" stroke-width="2"/>`; return s + `<circle cx="0" cy="-6" r="6" fill="#3a3a3a"/>`; }
 SETS.kitchen = kitchen3;
 Object.assign(CAMS, {
-  S02a: { set: "attic", from: C_([0.45, 0.55, 0.25], [0.02, 0.1, 1.05], 1000), to: C_([0.42, 0.52, 0.35], [0.02, 0.1, 1.05], 1050), o: { lampK: (u) => 1 - ease(ramp(u, 0.25, 0.55)), ember: 0.3, hand: 1, lift: 0 } },
-  S11: { set: "attic", from: C_([-0.55, 0.3, 0.35], [0.0, 0.62, 1.5], 900), to: C_([-0.5, 0.31, 0.45], [0.0, 0.64, 1.5], 930), o: { lampK: 0, handDX: -0.34, leg: 150, fadeTop: 70, hand: (u) => 1 - 0.8 * Math.sin(PI * ramp(u, 0.3, 0.7)), ember: (u, t) => 0.25 + 0.85 * Math.exp(-(((u - 0.5) / 0.12) ** 2)) } },
+  S02a: { set: "attic", from: C_([0.45, 0.55, 0.25], [0.02, 0.34, 1.05], 1000), to: C_([0.42, 0.52, 0.35], [0.02, 0.34, 1.05], 1050), o: { lampK: (u) => 1 - ease(ramp(u, 0.25, 0.55)), ember: 0.3, hand: 1, lift: 0 } },
+  S11: { set: "attic", from: C_([-0.55, 0.3, 0.35], [0.0, 0.62, 1.5], 900), to: C_([-0.5, 0.31, 0.45], [0.0, 0.64, 1.5], 930), o: { stub: true, lampK: 0, handDX: -0.34, leg: 150, fadeTop: 70, hand: (u) => 1 - 0.8 * Math.sin(PI * ramp(u, 0.3, 0.7)), ember: (u, t) => 0.25 + 0.85 * Math.exp(-(((u - 0.5) / 0.12) ** 2)) } },
   S04a: { set: "closet", from: C_([0.1, 1.05, -0.55], [0.0, 2.3, 0.55], 1000), to: C_([0.08, 1.12, -0.45], [0.0, 2.3, 0.55], 1060), o: { up: (u) => ease(ramp(u, 0.15, 0.85)) } },
   S10b: { split: [0.55, "S10b1", "S10b2"] }, S10b1: { set: "lock" },
   S10b2: { set: "hall", from: C_([0.5, 1.45, 3.05], [-0.4, 1.3, 1.4], 900), to: C_([0.48, 1.5, 3.0], [-0.45, 2.6, 0.5], 900), o: { lampK: 0.8 } },
   S14: { set: "hall", from: C_([0.45, 0.62, 0.6], [0.12, 1.05, 3.2], 900), to: C_([0.42, 0.62, 1.1], [0.12, 1.1, 3.2], 950), o: { mode: "morning", coat: true, open: (u) => ease(ramp(u, 0.2, 0.75)), people: (u) => (u > 0.5 ? [{ who: "ross", back: false, q: 0.2, pos: [0.15, 0, HL.z1 + 0.55], lit: 0.55, lo: 0.5, e: { look: [0, 0.2], brow: -0.3, mouth: "line" } }] : []) } },
   S16: { set: "hall", from: C_([-0.45, 0.42, 3.35], [-0.5, 2.0, 1.2], 820), to: C_([-0.45, 0.5, 3.2], [-0.5, 2.4, 0.8], 840), o: { mode: "morning", coat: true, amt: 0.14, people: (u, t) => { const z = lerp(2.2, 1.55, u), y = stairY(z); return [{ who: "marshal", back: true, walk: (t * 0.9) % 1, pos: [-0.38, y, z], noShadow: true, lo: 0.7, armsW: [null, [-0.06, y + 0.85, z + 0.15]], armsPose: [null, "hold"] }]; } } },
-  S17: { set: "kitchen", from: C_([-0.3, 1.05, 0.55], [0.0, 0.85, 2.3], 1000), to: C_([-0.2, 1.05, 0.8], [0.05, 0.85, 2.3], 1080) },
+  S17: { set: "kitchen", from: C_([-0.55, 1.15, 0.85], [-0.35, 0.78, 1.75], 1500), to: C_([-0.1, 1.05, 1.2], [0.15, 0.82, 2.05], 1750) },   // FIX 31: the push starts on the plate and ends close on the basin
 });
 // ================================================================ THE MOORE HOUSE OUTSIDE: a white clapboard two-storey front-gable house
 // (front wall z 6, x -3..3, eaves 5.4, ridge 7.6), the front porch (floor 0.55, four turned posts, its own roof), the door +
@@ -2018,7 +2091,8 @@ function house3(K, t, o = {}) {
     S.add([0, 3, z - 0.05], winX(K, Ls, [-1.85, 3.55, z], [1, 0, 0], [0, 0, -1], 0.9, 1.4, { glow: gl(up * fk), halo: up * 0.6, blind: o.blinds ? 0.85 : 0, seed: 94530 }) + winX(K, Ls, [0.95, 3.55, z], [1, 0, 0], [0, 0, -1], 0.9, 1.4, { glow: gl(o.up2 || 0), halo: (o.up2 || 0) * 0.6, blind: o.blinds ? 0.85 : 0, seed: 94531 }), 2);
     if (o.sil != null && o.sil > 0 && o.sil < 1) { const sx = 0.95 + 0.9 * o.sil, P_ = (dx, dy) => proj(K, [sx + dx, 3.55 + dy, z - 0.03]), pts = [[-0.26, 0], [-0.24, 0.3], [-0.12, 0.38], [-0.08, 0.46], [-0.1, 0.6], [0, 0.68], [0.1, 0.6], [0.08, 0.46], [0.12, 0.38], [0.24, 0.3], [0.26, 0]].map(([a, b]) => P_(a, b)); if (pts.every(Boolean)) S.add([sx, 3.3, z - 0.03], `<clipPath id="silw"><path d="${pth([P_(-sx + 0.95, 0), P_(-sx + 1.85, 0), P_(-sx + 1.85, 1.5), P_(-sx + 0.95, 1.5)])}Z"/></clipPath><path clip-path="url(#silw)" d="${pth(pts)}Z" fill="#2a1e2a"/>`, 1.3); }
     S.add([0, 3, z - 0.05], winX(K, Ls, [-2.1, 0.95, z], [1, 0, 0], [0, 0, -1], 1.0, 1.6, { glow: gl(o.downLamp || 0), blind: o.blinds ? 0.85 : 0, seed: 94532 }), 2);
-    S.add([0, 3, z - 0.04], fq(K, Ls, [[0.65, 0.55, z - 0.01], [1.6, 0.55, z - 0.01], [1.6, 2.7, z - 0.01], [0.65, 2.7, z - 0.01]], [0, 0, -1], day ? "#6a4a3a" : "#2a2a3a", 94533, { w: 2.4 }) + winX(K, Ls, [0.85, 1.6, z - 0.01], [1, 0, 0], [0, 0, -1], 0.55, 0.8, { glass: o.blinds ? "#e8d8a8" : "#2a3a5a", seed: 94534 }), 2); }
+    S.add([0, 3, z - 0.04], fq(K, Ls, [[0.65, 0.55, z - 0.01], [1.6, 0.55, z - 0.01], [1.6, 2.7, z - 0.01], [0.65, 2.7, z - 0.01]], [0, 0, -1], day ? "#6a4a3a" : "#2a2a3a", 94533, { w: 2.4 }) + winX(K, Ls, [0.85, 1.6, z - 0.01], [1, 0, 0], [0, 0, -1], 0.55, 0.8, { glass: o.blinds ? "#e8d8a8" : "#2a3a5a", seed: 94534 }), 2);
+    if (o.doorDark) S.add([1.1, 1.6, z - 0.05], fq(K, Ls, [[0.7, 0.55, z - 0.03], [1.55, 0.55, z - 0.03], [1.55, 2.65, z - 0.03], [0.7, 2.65, z - 0.03]], [0, 0, -1], "#14111a", 94535, { flat: true, w: 2.6 }) + fq(K, Ls, [[0.72, 0.55, z - 0.035], [1.53, 0.55, z - 0.035], [1.53, 0.9, z - 0.035], [0.72, 0.9, z - 0.035]], [0, 0, -1], "#2a2026", 94536, { flat: true, line: false }), 1.9); }   // FIX 14: the front door stands open on a dark hall
   // the porch: floor, steps, posts, rail, its roof; a swing chair, a broom
   { const [pz0, pz1] = H.porch, pf = H.pf; S.add([0, pf / 2, (pz0 + pz1) / 2], bx(K, Ls, [H.x0 - 0.1, 0, pz0], [H.x1 + 0.1, pf, pz1], day ? "#d8d0c0" : "#6a7088", 94540, { w: 2.4 }), 1.0);
     for (let i = 0; i < 3; i++) S.add([0, 0.1, pz0 - 0.15 - i * 0.28], bx(K, Ls, [-0.75, 0, pz0 - 0.3 - i * 0.28], [0.75, pf - (i + 1) * 0.16, pz0 - i * 0.28], day ? "#c8b898" : "#5a6078", 94541 + i, { w: 2 }), 0.9);
@@ -2091,7 +2165,7 @@ function church3(K, t, o = {}) {
 const vignette = (k) => { const id = uid("vn"); return `<radialGradient id="${id}" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#2a1a10" stop-opacity="0"/><stop offset="1" stop-color="#2a1a10" stop-opacity="${ns(k)}"/></radialGradient><rect width="1080" height="1920" fill="url(#${id})"/>`; };
 SETS.church = church3;
 // a paper fan held in a hand (design px): a fold-fan of card on a stick, fluttering
-const fanProp = (t, k = 1) => { const f = [-14, 0, 14][Math.floor(t * 7) % 3]; return g(`<rect x="-65" y="-240" width="130" height="150" rx="34" fill="#f2e6c8" stroke="${PAL.ink}" stroke-width="5"/><rect x="-48" y="-222" width="96" height="100" rx="16" fill="#c8d4c0" opacity="0.8"/><path d="M-40,-140 Q-10,-190 20,-160 Q34,-150 44,-170 L44,-128 L-40,-128Z" fill="#7a9a6a" opacity="0.8"/><circle cx="20" cy="-198" r="12" fill="#e8b070" opacity="0.8"/>` + ink(pp(0, -92, 0, 0), { w: 12, col: PAL.ink }) + ink(pp(0, -92, 0, 0), { w: 7, col: "#b89060" }), { r: f, sx: k, sy: k }); };
+const fanProp = (t, k = 1) => { const f = [-14, 0, 14][Math.floor(t * 7) % 3]; return g(`<rect x="-65" y="-240" width="130" height="150" rx="34" fill="#f1e4c0" stroke="${PAL.ink}" stroke-width="4"/><rect x="-57" y="-232" width="114" height="134" rx="27" fill="none" stroke="#7a5230" stroke-width="3.5"/>` + ink(pp(0, -92, 0, 0), { w: 12, col: PAL.ink }) + ink(pp(0, -92, 0, 0), { w: 7, col: "#b89060" }), { r: f, sx: k, sy: k }); };
 const singers = (u, t) => { const ph = CH.plat[2], kids = [["lena", -1.4, 0.25], ["herman", -0.85, 0.15], ["katherine", -0.3, 0.1], ["boyd", 0.25, -0.1], ["ina", 0.8, -0.15], ["paul", 1.3, -0.25]];
   return kids.map(([w, x, q], i) => { const op = Math.sin(t * 3.2 + i) > 0; return { who: w, wear: "sunday", q, pos: [x, ph, 7.6 + 0.25 * (i % 2)], lo: 0.95, e: { mouth: op ? "o" : "open", brow: 0.3, lid: 0.34, look: [-0.5, -0.2 + 0.1 * Math.sin(t + i)] }, tilt: 6 * Math.sin(t * 1.6 + i) }; }); };
 Object.assign(CAMS, {
@@ -2135,7 +2209,7 @@ function street3(K, t, o = {}) {
     const nW = Math.max(2, Math.floor(W / 2.6)), P_ = (u, y, d) => vadd(vadd(vadd(O, U, u), [0, y, 0]), nr, d); for (let i = 0; i < nW; i++) { const u = (i + 0.5) * W / nW - 0.6; f += winX(K, Ls, vadd(vadd(O, U, u), [0, 0.5, 0]), U, nr, 1.2, 1.8, { glass: "#5a6a7a", seed: 96050 + z0 * 10 + i, y0: 0 });
       for (let k = 0; k < 5; k++) { const a = u + 0.08 + k * 0.22, hh = 0.25 + 0.2 * h2(96055, z0 * 10 + i * 5 + k); f += fq(K, Ls, [P_(a, 0.56, 0.035), P_(a + 0.17, 0.56, 0.035), P_(a + 0.17, 0.56 + hh, 0.035), P_(a, 0.56 + hh, 0.035)], nr, ["#c84a3a", "#e8c070", "#4a6a9a", "#f2e6cc", "#6a8a5a"][(k + i) % 5], 96056 + k, { w: 1.4 }); }
       f += fq(K, Ls, [P_(u + 0.1, 1.2, 0.035), P_(u + 1.1, 1.2, 0.035), P_(u + 1.1, 1.24, 0.035), P_(u + 0.1, 1.24, 0.035)], nr, "#6a4a30", 96058, { w: 1 }) + fq(K, Ls, [P_(u + 0.2, 1.24, 0.035), P_(u + 0.5, 1.24, 0.035), P_(u + 0.45, 1.5, 0.035), P_(u + 0.25, 1.5, 0.035)], nr, "#c8b8d8", 96059, { w: 1.4 }); }
-    { const du = W / 2 - 0.5; f += fq(K, Ls, [P_(du, 0.26, -0.3), P_(du + 1.0, 0.26, -0.3), P_(du + 1.0, 2.5, -0.3), P_(du, 2.5, -0.3)], nr, "#2a2228", 96060 + z0, { w: 2.4 }) + fq(K, Ls, [P_(du, 0.26, 0.01), P_(du, 0.26, -0.3), P_(du, 2.5, -0.3), P_(du, 2.5, 0.01)], U.map((v) => v), mix(col, "#000000", 0.3), 96061, { w: 2, cull: false }) + fq(K, Ls, [P_(du + 0.12, 0.4, -0.29), P_(du + 0.88, 0.4, -0.29), P_(du + 0.88, 2.3, -0.29), P_(du + 0.12, 2.3, -0.29)], nr, "#5a3a28", 96062, { w: 2 }) + fq(K, Ls, [P_(du + 0.25, 1.4, -0.28), P_(du + 0.75, 1.4, -0.28), P_(du + 0.75, 2.15, -0.28), P_(du + 0.25, 2.15, -0.28)], nr, "#6a7a8a", 96063, { w: 1.6 }); }
+    { const du = W / 2 - 0.5; f += fq(K, Ls, [P_(du, 0.26, -0.3), P_(du + 1.0, 0.26, -0.3), P_(du + 1.0, 2.5, -0.3), P_(du, 2.5, -0.3)], nr, "#2a2228", 96060 + z0, { w: 2.4 }) + fq(K, Ls, [P_(du, 0.26, 0.01), P_(du, 0.26, -0.3), P_(du, 2.5, -0.3), P_(du, 2.5, 0.01)], U.map((v) => v), mix(col, "#000000", 0.3), 96061, { w: 2, cull: false }) + fq(K, Ls, [P_(du + 0.12, 0.4, -0.29), P_(du + 0.88, 0.4, -0.29), P_(du + 0.88, 2.3, -0.29), P_(du + 0.12, 2.3, -0.29)], nr, (kind === "hard" && o.hardOpen ? mix("#5a3a28", "#120e10", o.hardOpen) : "#5a3a28"), 96062, { w: 2 }) + fq(K, Ls, [P_(du + 0.25, 1.4, -0.28), P_(du + 0.75, 1.4, -0.28), P_(du + 0.75, 2.15, -0.28), P_(du + 0.25, 2.15, -0.28)], nr, (kind === "hard" && o.hardOpen ? mix("#6a7a8a", "#120e10", o.hardOpen) : "#6a7a8a"), 96063, { w: 1.6 }); }
     if (kind !== "brick") { const N = Math.round(W / 0.5); for (let i = 0; i < N; i++) { const a = 0.1 + i * (W - 0.2) / N, b = 0.1 + (i + 1) * (W - 0.2) / N; f += fq(K, Ls, [P_(a, 2.9, 0.02), P_(b, 2.9, 0.02), P_(b, 2.45, 1.7), P_(a, 2.45, 1.7)], vnorm([nr[0], 1, nr[2]]), i % 2 ? "#f2ece0" : "#b84a3a", 96064 + i, { w: 1.4, cull: false }); }
       f += fq(K, Ls, [P_(0.1, 0.262, 0.05), P_(W - 0.1, 0.262, 0.05), P_(W - 0.1, 0.262, 1.75), P_(0.1, 0.262, 1.75)], [0, 1, 0], "#3a2a28", 96066, { flat: true, line: false, cull: false }).replace("<path", '<path opacity="0.35"'); }
     if (h > 5) for (let i = 0; i < nW; i++) { const u = (i + 0.5) * W / nW - 0.4; f += winX(K, Ls, vadd(vadd(O, U, u), [0, h > 6 ? 4.6 : 3.4, 0]), U, nr, 0.8, 1.4, { glass: "#4a5a6a", blind: 0.4, blindCol: "#e8d8b0", seed: 96070 + z0 * 10 + i }); }
@@ -2264,16 +2338,17 @@ function depotNight(t, o = {}) { const u = o.u ?? 0; let s = vgrad(["#1e3260", "
   s += poly(pp(-80, 1300, 1160, 1300, 1160, 1990, -80, 1990), "#6e6a84", { seed: 97402, w: 3 });
   { let y = 1300, i = 0; while (y < 1990) { const gp = lerp(60, 170, (y - 1300) / 690); s += ink(pp(-80, y, 1160, y), { w: 4, col: "#2a2638", op: 0.9 }); for (let x = 60 + (i % 2) * 120; x < 1080; x += 260) s += `<circle cx="${x}" cy="${n(y + gp * 0.5)}" r="${n(2 + 3 * (y - 1300) / 690)}" fill="#3a3648"/><circle cx="${x + 18}" cy="${n(y + gp * 0.5)}" r="${n(2 + 3 * (y - 1300) / 690)}" fill="#3a3648"/>`; y += gp; i++; } }
   const gid = uid("lp"); s += `<radialGradient id="${gid}"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.55"/><stop offset="0.6" stop-color="#ffcf7a" stop-opacity="0.2"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><ellipse cx="560" cy="1700" rx="300" ry="160" fill="url(#${gid})" style="mix-blend-mode:screen"/>`;
-  if (!o.hide) { const d = ease(ramp(u, 0.08, 0.26)), d2 = ease(ramp(u, 0.34, 0.5)), heel = d2 > 0 && d2 < 1 ? 1 - d2 : 0;
-    const by = d2 > 0 ? lerp(1120, 1690, d2) : lerp(560, 1120, d), bx_ = d2 > 0 ? lerp(330, 500, d2) : 330, sc = 1.45, ky = Math.min(580, by - 760), kx = bx_ - 90 - 0.14 * (by - 230 * sc - ky);
+  if (!o.hide) { const SY = 1128, m = ease(ramp(u, 0.2, 0.5)), mx = ease(ramp(u, 0.24, 0.5)), d2 = m, heel = Math.sin(PI * ramp(u, 0.2, 0.5)), d = 1;   // FIX 11: the sole bears weight on the carriage step (u 0-0.2), rolls off its edge with the heel up, the knee bends, then heel + toe plant on the planks
+    if (u < 0.52) s += poly(pp(-80, SY + 2, 700, SY + 2, 700, SY + 40, -80, SY + 40), "#3a342e", { seed: 97430, w: 3.4 }) + poly(pp(40, SY + 40, 120, SY + 40, 140, 1260, 60, 1260), "#2a2622", { seed: 97431, w: 2.6 }) + poly(pp(520, SY + 40, 600, SY + 40, 620, 1260, 540, 1260), "#2a2622", { seed: 97432, w: 2.6 }) + ink(pp(-60, SY + 6, 690, SY + 6), { w: 4, col: "#6a645a", op: 0.8 });
+    const by = lerp(SY, 1690, m), bx_ = lerp(330, 500, mx), sc = 1.45, ky = Math.min(580, by - 760), kx = bx_ - 90 - 0.14 * (by - 230 * sc - ky) - 150 * Math.sin(PI * ramp(u, 0.2, 0.5));
     // the contact shadow: a soft ellipse, 1.15 x the sole
-    if (d2 > 0.6 || d < 1) s += `<ellipse cx="${n(bx_ + 10)}" cy="${n(by + 22)}" rx="${n(0.575 * 340 * sc * (d2 > 0 ? 1 : 0.7))}" ry="${n(26 * sc)}" fill="#0e0c18" opacity="${ns(d2 > 0 ? 0.5 * d2 : 0.35)}" style="filter:blur(6px)"/>`;
+    if (d2 > 0.6) s += `<ellipse cx="${n(bx_ + 10)}" cy="${n(by + 22)}" rx="${n(0.575 * 340 * sc * (d2 > 0 ? 1 : 0.7))}" ry="${n(26 * sc)}" fill="#0e0c18" opacity="${ns(d2 > 0 ? 0.5 * d2 : 0.35)}" style="filter:blur(6px)"/>`;
     // the trouser: thigh from out of frame, the knee bent ~25 deg, the shin tilted 8 deg, 270 -> 215 px, creases + a lamp rim
     const ax = bx_ - 90, ay = by - 230 * sc, hs = d2 > 0.95 ? 9 * Math.sin(t * 2.1) * ramp(u, 0.52, 0.6) : 0, P = pp(kx - 0.62 * (ky + 80) + hs * 0.5, -80, kx - 0.3 * (ky + 80) * 0.5 + hs * 0.8, ky - 0.5 * (ky + 80) * 0.5, kx + hs, ky, (kx + ax) / 2 + hs * 0.6, (ky + ay) / 2, ax, ay);   // draft-2: the trouser sways after the boot lands
     s += tube(P, [290, 280, 270, 245, 215], "#1e1c28", { seed: 97420, w: 3.6 });
     s += [[-30, 40], [10, 70], [-60, 90]].map(([dx, dy], i) => `<path d="M${n(kx + dx - 50)},${n(ky + dy)} L${n(kx + dx + 70)},${n(ky + dy - 30 - 8 * i)} L${n(kx + dx + 20)},${n(ky + dy + 12)}Z" fill="#0c0a14" opacity="0.6"/>`).join("") + fine(pp(ax - 90, ay - 30, ax, ay - 60, ax + 90, ay - 30), { w: 3, col: "#0c0a14", op: 0.8 });
     s += ink(pp(kx + 130, ky - 60, kx + 135, ky + 20, (kx + ax) / 2 + 120, (ky + ay) / 2, ax + 105, ay), { w: 3, col: "#c9a86a", op: 0.9 });
-    s += g(boot({ lift: heel * 0.5, leg: 30, rim: 1.2, mud: 1, warm: 0.6 }), { x: bx_, y: by, sx: sc, sy: sc });
+    s += g(boot({ lift: heel * 0.55, leg: 30, rim: 1.2, mud: 1, warm: 0.6 }), { x: bx_, y: by, sx: sc, sy: sc });
     if (d2 > 0.85) { const k = ramp(u, 0.48, 0.62); for (let i = 0; i < 9; i++) s += `<circle cx="${n(bx_ - 200 + i * 55 + 30 * k * (i - 4))}" cy="${n(by - 10 - 40 * k * Math.sin(i))}" r="${n(6 + 8 * k)}" fill="#a89a8a" opacity="${ns(0.6 * (1 - k))}"/>`; } }
   return s; }
 // a simple hand seen from above (fingers up), one silhouette: thumb + three soft lobes; side -1 mirrors
@@ -2286,9 +2361,16 @@ function tableClose(t, o = {}) { const u = o.u ?? 0, k = 1 + 0.12 * u; let s = `
   const push = ease(ramp(u, 0.42, 0.62)), back = ease(ramp(u, 0.66, 0.8)), px = 560 + 120 * push, py = 1180 - 420 * push, rot = -4 - 10 * push;
   w += g(poly(pp(-250, -330, 250, -330, 250, 330, -250, 330), "#f2ead6", { seed: 97602, w: 3 }) + Array.from({ length: 10 }, (_, i) => ink(pp(-200, -250 + i * 55, 200, -250 + i * 55), { w: 2, col: "#a8b0c8", op: 0.5 })).join(""), { x: px, y: py, r: rot });
   w += g(shape(ell(10, 26, 170, 10, 10), "#1a0e0a", { line: false }).replace("<path", '<path opacity="0.4"') + ink(pp(-160, 0, 160, 0), { w: 16, col: "#1a1a22" }) + shape(ell(160, 0, 14, 8, 8), "#c8a040", { line: false }), { x: 860, y: 1640, r: 30 });
-  const shk = 25 * Math.sin(2 * PI * 2 * ramp(u, 0.62, 0.92)), hsx = 1 - 0.12 * Math.abs(shk) / 25;
-  w += `<g opacity="0.45"><path d="M${n(340 + shk * 0.3)},2000 L${n(360 + shk * 0.3)},1480 Q${n(400 + shk * 0.4)},1330 ${n(560 + shk * 0.5)},1300 Q${n(720 + shk * 0.4)},1330 ${n(760 + shk * 0.3)},1480 L${n(780 + shk * 0.3)},2000Z" fill="#5a3a22"/><g transform="translate(${n(560 + shk)},1110) scale(${ns(hsx)},1)"><ellipse cx="0" cy="0" rx="120" ry="150" fill="#5a3a22"/><ellipse cx="-138" cy="10" rx="44" ry="66" fill="#5a3a22"/><ellipse cx="138" cy="10" rx="44" ry="66" fill="#5a3a22"/><rect x="-60" y="120" width="120" height="110" fill="#5a3a22"/></g></g>`;
-  const hy = 1340 - 380 * push + 330 * back, hx = 120 * push - 80 * back; w += sleeve(200, 2100, 400 + hx, hy + 200) + g(handTop(SK), { x: 400 + hx, y: hy + 190 }) + sleeve(980, 2100, 760 + hx, hy + 220) + g(handTop(SK, -1), { x: 760 + hx, y: hy + 210 });
+  // FIX 18: the shadow's head shakes "no" on "took it back" (u 0.78-0.93): a turn of the head on its neck + a sway, clearly visible; the hands GRIP the sheet's lower corners
+  // (palm under the edge, four fingers curled over it), the elbows bend out through the push, the hands let go on "took" (u 0.79) and slide back in
+  const shA = ramp(u, 0.78, 0.93), shk = 34 * Math.sin(2 * PI * 2.5 * shA) * Math.sin(PI * shA), hsx = 1 - 0.16 * Math.abs(shk) / 34;
+  w += `<g opacity="0.5"><path d="M${n(340 + shk * 0.3)},2000 L${n(360 + shk * 0.3)},1480 Q${n(400 + shk * 0.4)},1330 ${n(560 + shk * 0.5)},1300 Q${n(720 + shk * 0.4)},1330 ${n(760 + shk * 0.3)},1480 L${n(780 + shk * 0.3)},2000Z" fill="#5a3a22"/><g transform="translate(${n(560 + shk * 0.8)},1230) rotate(${n(shk * 0.5)}) translate(0,-120) scale(${ns(hsx)},1)"><ellipse cx="0" cy="0" rx="120" ry="150" fill="#5a3a22"/><ellipse cx="-138" cy="10" rx="44" ry="66" fill="#5a3a22"/><ellipse cx="138" cy="10" rx="44" ry="66" fill="#5a3a22"/><rect x="-60" y="120" width="120" height="110" fill="#5a3a22"/></g></g>`;
+  { const rad = rot * PI / 180, cs = Math.cos(rad), sn = Math.sin(rad), cor = (lx, ly) => [px + lx * cs - ly * sn, py + lx * sn + ly * cs], rel = u >= 0.79, bk = ease(ramp(u, 0.79, 0.95));
+    for (const sd of [-1, 1]) { const Gw = cor(sd * 170, 480), Ow = [sd < 0 ? 440 : 800, 1480], wr = rel ? [lerp(Gw[0], Ow[0], bk), lerp(Gw[1], Ow[1], bk)] : Gw, S0 = [sd < 0 ? 200 : 980, 2100], elb = sd * (40 + 110 * Math.sin(PI * push) * (1 - bk)) * (rel ? 1 : 1);
+      const mx = (S0[0] + wr[0]) / 2 + elb, my = (S0[1] + wr[1]) / 2 + 20;
+      w += tube(pp(S0[0], S0[1], mx, my, wr[0], wr[1] + 10), [120, 100, 86], "#1e1c28", { seed: 97510 + S0[0], w: 3 }) + shape(ell(wr[0], wr[1] + 10, 50, 20, 10), "#f0ece0", { seed: 97511 + S0[0], w: 2.4 });
+      if (rel) w += g(handTop(SK, sd < 0 ? 1 : -1), { x: wr[0], y: wr[1] });
+      else w += g(shape(pp(-54, 0, -58, -70, -40, -124, 40, -124, 58, -70, 54, 0), SK, { seed: 97520 + sd, w: 3 }) + [-39, -13, 13, 39].map((x, i) => shape(pp(x - 12, -108, x - 13, -160, x - 6, -172, x + 6, -172, x + 13, -160, x + 12, -108), SK, { seed: 97522 + i + sd * 7, w: 2.6 }) + ink(pp(x - 8, -150, x + 8, -150), { w: 2, col: mix(SK, "#7a3a50", 0.5), op: 0.6 })).join("") + shape(ell(-sd * 64, -86, 17, 34, 10), SK, { seed: 97530 + sd, w: 2.6 }), { x: wr[0], y: wr[1], r: rot * 0.6 }); } }
   s += g(w, { x: 540 - 540 * k, y: 960 - 960 * k, sx: k, sy: k });
   return s + vignette(0.6); }
 // S22: the courthouse hall from inside: the tall double doors swing open on white daylight; he walks out small, his long shadow back to us
@@ -2299,8 +2381,8 @@ function courtDoor(t, o = {}) { const u = o.u ?? 0; let s = `<rect width="1080" 
   s += poly(pp(300, 300, 780, 300, 780, 420, 300, 420), "#f0e8c8", { seed: 97707, w: 3 }) + ink(pp(540, 300, 540, 420), { w: 8, col: "#5a3a26" });
   for (const sd of [-1, 1]) { const hx = sd < 0 ? 300 : 780, w_ = 240 * (1 - op * 0.82); s += poly(pp(hx, 420, hx - sd * w_, 420 - 40 * op, hx - sd * w_, 1250 + 40 * op, hx, 1250), "#4a2c1c", { seed: 97708 + sd, w: 3.4 }) + (w_ > 80 ? poly(pp(hx - sd * w_ * 0.2, 520, hx - sd * w_ * 0.8, 520, hx - sd * w_ * 0.8, 860, hx - sd * w_ * 0.2, 860), "#5a3a26", { seed: 97710 + sd, w: 2 }) : ""); }
   s += `<path d="M300,1250 L780,1250 L1160,1980 L-80,1980Z" fill="#fff4d0" opacity="${ns(0.45 * op)}" style="mix-blend-mode:screen"/>` + halo(540, 840, 700, "#fff4d0", 0.8 * op);
-  if (!o.hide) { const w2 = ease(ramp(u, 0.25, 1)), sc = lerp(0.62, 0.34, w2), fy = lerp(1560, 1240, w2);
-    s += `<path d="M${n(540 - 50 * sc)},${n(fy)} L${n(540 + 50 * sc)},${n(fy)} L${n(600)},1980 L${n(480)},1980Z" fill="#2a1810" opacity="0.6"/>` + g(cast("preacher", { back: true, walk: (t * 0.9) % 1 }), { x: 540, y: fy, sx: sc, sy: sc }); }
+  if (!o.hide) { const w2 = ramp(u, 0.22, 0.99), sc = lerp(0.62, 0.3, w2), fy = lerp(1560, 1120, w2);   // FIX 15: steady pace, alternating plants + arm swing, the last stride carries him past the sill (y 1250) into the light
+    s += `<path d="M${n(540 - 50 * sc)},${n(fy)} L${n(540 + 50 * sc)},${n(fy)} L${n(600)},1980 L${n(480)},1980Z" fill="#2a1810" opacity="0.6"/>` + g(cast("preacher", { back: true, walk: w2 > 0 ? (w2 * 2.6) % 1 : 0, stride: w2 > 0 ? 10 : 0, armSw: 30, armBend: 10, noBob: false }), { x: 540, y: fy, sx: sc, sy: sc }); }
   return s; }
 // S24b: the railroad track in moonlight, from between the rails: ties, gravel, the poles and wires, the moon, prairie grass
 function trackMoon(t, o = {}) { const u = o.u ?? 0, k = 1 + 0.1 * u, hy = 1000; let s = vgrad(["#16234a", "#1e3260", "#2e4a7a", "#4a6a96"]), w = "";
@@ -2361,22 +2443,22 @@ function ceiling(t, o = {}) { const u = o.u ?? 0, k = 1 + 0.06 * u; let w = "";
   // a hairline plaster crack; the pendant shade from below (a ring with the bulb inside)
   w += ink(pp(120, 300, 170, 360, 160, 420, 220, 500, 230, 560), { w: 2, col: "#4a5270", op: 0.8 });
   { const cx = 560, cy = 1330; w += ink(pp(cx, 1250, cx, cy - 60), { w: 4, col: "#2a2e40" }) + shape(ell(cx, cy, 130, 112, 24), "#c8cede", { seed: 97945, w: 3.4 }) + shape(ell(cx, cy, 96, 82, 20), "#6a7090", { seed: 97946, w: 2.6 }) + shape(ell(cx, cy, 44, 40, 14), "#f4f0dc", { seed: 97947, w: 2.4 }) + `<circle cx="${cx - 12}" cy="${cy - 10}" r="12" fill="#ffffff"/>` + ""; }
-  if (!o.hide) { const cy = 800, h = 380, T = cy - h / 2, B = cy + h / 2, tw = 700 / 2, bw = 560 / 2, tr = 40, sink = 25 * ease(ramp(u, 0.6, 0.85)), dk = ease(ramp(u, 0.6, 0.8));
+  if (!o.hide) { const cy = 800, h = 380, T = cy - h / 2, B = cy + h / 2, tw = 700 / 2, bw = 560 / 2, tr = 40, sink = 34 * ease(ramp(u, 0.58, 0.9)), dk = ease(ramp(u, 0.58, 0.72)), ntw = tw * (1 - 0.06 * sink / 34);   // FIX 34: the lid pivots a few degrees on its far hinges: its near edge moves down and narrows (foreshortening), the black slot is what that edge uncovers
     // the trim (40 px), the lid (near edge wider), its panel line
     w += poly(pp(540 - tw - tr, T - tr, 540 + tw + tr, T - tr, 540 + bw + tr * 0.8, B + tr * 0.8, 540 - bw - tr * 0.8, B + tr * 0.8), "#c8d0e2", { seed: 97953, w: 3.4 }) + ink(pp(540 - tw - tr + 6, T - tr + 8, 540 + tw + tr - 6, T - tr + 8), { w: 4, col: "#ffffff", op: 0.6 });
-    w += poly(pp(540 - tw, T, 540 + tw, T, 540 + bw, B, 540 - bw, B), "#76829e", { seed: 97954, w: 3.4 }) + poly(pp(540 - tw + 40, T + 34, 540 + tw - 40, T + 34, 540 + bw - 32, B - 28, 540 - bw + 32, B - 28), "#808ca8", { seed: 97956, w: 1.8 });
-    // the slot: the near side of the lid sinks (lifted from above): 520 x 34, near-black
-    if (sink > 0.5) w += poly(pp(540 - 260, T + 2, 540 + 260, T + 2, 540 + 260, T + 2 + 34 * sink / 25, 540 - 260, T + 2 + 34 * sink / 25), "#0a0a1e", { seed: 97955, w: 2 }).replace("<path", `<path opacity="${ns(dk)}"`);
+    if (sink > 0.3) w += poly(pp(540 - tw, T, 540 + tw, T, 540 + bw, B, 540 - bw, B), "#0a0a1e", { seed: 97955, w: 2 }).replace("<path", `<path opacity="${ns(dk)}"`);
+    w += poly(pp(540 - ntw, T + sink, 540 + ntw, T + sink, 540 + bw, B, 540 - bw, B), "#76829e", { seed: 97954, w: 3.4 }) + poly(pp(540 - ntw + 40, T + sink + 34 * (1 - sink / 60), 540 + ntw - 40, T + sink + 34 * (1 - sink / 60), 540 + bw - 32, B - 28, 540 - bw + 32, B - 28), "#808ca8", { seed: 97956, w: 1.8 }) + (sink > 0.5 ? ink(pp(540 - ntw, T + sink + 2, 540 + ntw, T + sink + 2), { w: 3, col: "#a8b4cc", op: 0.7 }) : "");
     // two hinges on the far edge, a ring pull on the near side, the pull cord + its toggle swaying toward the camera
     w += [-150, 150].map((dx) => poly(pp(540 + dx - 34, B - 6, 540 + dx + 34, B - 6, 540 + dx + 34, B + 16, 540 + dx - 34, B + 16), "#5a5e6a", { seed: 97960 + dx, w: 2.4 }) + `<circle cx="${540 + dx}" cy="${B + 5}" r="5" fill="#2a2e3a"/>`).join("");
-    const sw = 6 * Math.sin(t * 1.3), rx = 540, ry = T + 60 + sink;
+    const kick = u > 0.58 ? 22 * Math.sin((u - 0.58) * 38) * Math.exp(-(u - 0.58) * 6) : 0, sw = 6 * Math.sin(t * 1.3) + kick, rx = 540 - 0.5 * sink * 0, ry = T + 60 + sink;
     w += `<ellipse cx="${rx}" cy="${ry}" rx="30" ry="24" fill="none" stroke="${PAL.ink}" stroke-width="10"/><ellipse cx="${rx}" cy="${ry}" rx="30" ry="24" fill="none" stroke="#b8a070" stroke-width="5"/>`;
     w += ink(pp(rx, ry + 24, rx + sw * 0.5, ry + 80, rx + sw, ry + 120), { w: 5, col: "#f4f4f0" }) + shape(ell(rx + sw, ry + 132, 11, 16, 10), "#f4f4f0", { seed: 97962, w: 2.4 });
     // a cobweb in the trim's corner
     { const cx = 540 + tw + tr - 4, cy_ = T - tr + 4; w += [0, 1, 2, 3].map((i) => ink(pp(cx, cy_, cx - 90 * Math.cos(i * 0.45), cy_ + 90 * Math.sin(i * 0.45 + 0.2)), { w: 1.4, col: "#dfe6f4", op: 0.7 })).join("") + [30, 55, 80].map((r) => `<path d="M${cx - r},${cy_ + 4} Q${cx - r * 0.7},${cy_ + r * 0.5} ${cx - r * 0.2},${cy_ + r * 0.98}" stroke="#dfe6f4" stroke-width="1.4" fill="none" opacity="0.6"/>`).join(""); } }
   return g(w, { x: 540 - 540 * k, y: 960 - 960 * k, sx: k, sy: k }) + vignette(0.4); }
 Object.assign(CLOSE, { depotDawn, depotNight, table: tableClose, court: courtDoor, track: trackMoon, prairie, ceiling });
-Object.assign(CAMS, { S20b: { set: "depotDawn" }, S26: { set: "depotNight" }, S21: { set: "table" }, S22: { set: "court" }, S24: { split: [0.6, "S24a", "S24b"] }, S24b: { set: "track" }, S25: { set: "prairie" }, S28: { set: "ceiling" } });
+Object.assign(CAMS, { S20b: { set: "depotDawn" }, S26: { set: "depotNight" }, S21: { set: "table" }, S22: { set: "court" }, S24: { split: [1.01, "S24a", "S24b"] }, S24b: { set: "track" }, S25: { split: [0.28, "S24b", "S25p"] }, S25p: { set: "prairie" },   // FIX 24: the Kansas bedroom holds through all of L26 (to "With an axe."); the tracks start with L27 (S25)
+   S28: { set: "ceiling" } });
 // ================================================================ THE SHEET DATA: the props board, what a stranger would call each shot (A14),
 // the sets in each light, and what the measuring pass hides to find the subject
 function propBoard() { let s = `<rect width="1080" height="1920" fill="#e8dcc4"/>` + grain(0, 0, 1080, 1920, { seed: 98000, ang: 0.05 });
@@ -2405,7 +2487,7 @@ Object.assign(READ_AS, {
   S13: "an old woman knocks on a door, then covers her mouth", S14: "a man opens the front door into a dim hall", S15a: "a man in a doorway drops his hat", S15b: "a bed with two small shapes under a sheet, an axe at the foot",
   S16: "the marshal climbs the stairs", S17: "a kitchen table with a plate and a bowl, morning", S18: "an axe head on the floor next to a slab of bacon, a fly", S19: "a crowd of townspeople outside the house, the marshal shouting",
   S20a: "the man from the back row, remembered (sepia)", S20b: "a train leaves at dawn, a small figure at a window", S21: "hands push a paper away under a lamp, a head shakes no",
-  S22: "a man walks out of big doors into bright daylight", S23a: "a well-dressed man on the steps of a brick store (memory)", S23b: "townspeople arguing on a main street", S24: "another bedroom with a dress over the mirror, then a railroad track in moonlight",
+  S22: "a man walks out of big doors into bright daylight", S23a: "a well-dressed man on the steps of a brick store (memory)", S23a2: "a man with a moustache walks along a plank sidewalk and into a small hardware store (memory)", S23b: "townspeople arguing on a main street", S24: "another bedroom with a dress over the mirror, then a railroad track in moonlight",
   S25: "a night train crossing the prairie, town lights going out", S26: "a heavy boot steps down onto a station platform at night", S27: "the same house today at dusk, porch light on", S28: "a bedroom ceiling hatch at night, its edge goes dark",
 });
 SET_VIEWS.push(["attic-lamp-below", "S01a", 0.5, 1.0], ["attic-lamp-out", "S11", 0.5, 30], ["kids-room-lamp", "S01b", 0.2, 3], ["kids-room-moon", "S03a", 0.5, 8], ["parents-room-lamp-low", "S05", 0.1, 20, { shape: 0, fling: 0 }], ["kansas-room", "S24a", 0.5, 79],
@@ -2436,11 +2518,11 @@ Object.assign(CAMS, {
   S08a: { set: "church", camAt: (u) => ({ C: [lerp(-0.02, 0.04, u), 1.3, 6.3], T: [lerp(-0.02, 0.04, u), 1.34, 8.0], f3: lerp(1000, 1030, u) }), /* draft-2: slow push on the four middle children (Lena + Paul fully out); the old pan cut Lena then Herman at the left edge */ o: { people: (u, t) => { const kids = [["lena", -0.98, 0.25], ["herman", -0.5, 0.15], ["katherine", -0.17, 0.1], ["boyd", 0.16, -0.1], ["ina", 0.48, -0.15], ["paul", 0.98, -0.25]];
     return kids.map(([w, x, q], i) => { const op = Math.sin(t * 3.2 + i) > 0; return { who: w, wear: "sunday", q, pos: [x, CH.plat[2], 7.55 + 0.22 * (i % 2)], lo: 1, e: { mouth: op ? "o" : "open", brow: 0.3, look: [-0.3, -0.2 + 0.1 * Math.sin(t + i)] }, tilt: 5 * Math.sin(t * 1.6 + i),
       shoeSh: true, breathP: [3.1, 3.5, 2.8, 3.3, 3.6, 3.0][i], breathK: 3.6, armBend: [10, 13, 9, 12, 11, 10][i] }; }); } } },   // FIX 25: a contact shadow under each shoe, staggered breaths (2.8-3.6 s) lift the shoulders, relaxed bent arms
-  S08b: { set: "church", from: C_([0.55, 1.2, 7.35], [0.1, 1.0, 2.0], 1000), to: C_([0.5, 1.2, 7.15], [0.1, 1.0, 2.0], 1050), o: { people: (u, t) => [
+  S08b: { set: "church", from: C_([0.55, 1.2, 7.35], [0.1, 1.0, 2.0], 1100), to: C_([0.5, 1.2, 7.15], [0.1, 1.0, 2.0], 1200), o: { people: (u, t) => { const gl = ease(ramp(u, 0.2, 0.7)); return [
     { who: "sarah", wear: "sunday", pose: "chair", seat: 210, q: -0.45, pos: [0.85, 0, 6.05], lo: 1, e: { mouth: "smile", look: [-0.2, -0.4], brow: 0.3 }, arms: ["lap", { to: [130, -560], elbow: [170, -440], pose: "hold", bar: { d: 10, fill: "#8a6a3a" } }], front: `<g transform="translate(130,-560)">${fanProp(t, 0.8)}</g>` },
     { who: "josiah", wear: "sunday", pose: "chair", seat: 210, q: -0.6, pos: [1.6, 0, 6.05], lo: 1, e: { mouth: "smile", look: [-0.3, -0.3] }, arms: ["lap", "lap"] },
     { who: "womanB", pose: "chair", seat: 210, q: 0.3, pos: [-1.6, 0, 4.4], lo: 0.9, e: { look: [0.2, -0.3], mouth: "line" }, arms: ["lap", "lap"] }, { who: "manA", pose: "chair", seat: 210, q: 0.5, pos: [1.7, 0, 3.55], lo: 0.9, e: { look: [-0.2, -0.3] }, arms: ["lap", "lap"] },
-    { who: "preacher", pose: "chair", seat: 210, q: 0.15, pos: [-0.15, 0, 0.95], lo: 0.95, still: true, e: { look: [0.25, 0.05], lid: 0.3, mouth: "line" }, arms: ["lap", "lap"] }] } },
+    { who: "preacher", pose: "chair", seat: 210, q: lerp(0.15, -0.45, gl), pos: [-0.85, 0, 3.75], lo: 1, still: true, tilt: -3 * gl, e: { look: [lerp(0.25, -0.85, gl), lerp(0.05, -0.15, gl)], lid: lerp(0.3, 0.05, gl), mouth: "line", brow: -0.2 * gl }, arms: ["lap", "lap"] }]; } } },   // FIX 32: the preacher sits two rows in (not at the far end) and glances toward the family: head + eyes turn, lids open
   S09: { set: "church", from: C_([0.0, 1.25, 3.9], [0.05, 1.32, 5.1], 1150), to: C_([0.02, 1.25, 4.05], [0.05, 1.32, 5.1], 1200), o: { people: (u, t) => { const tug = Math.sin(t * 9) * (u < 0.55 ? 1 : 0), pull = Math.max(0, tug), laugh = ease(ramp(u, 0.45, 0.65)), nod = u > 0.65 ? Math.sin(t * 6) : 0; return [
     // FIX 6: Lena (her right arm is the one that reaches, her left hangs, both drawn in front of her back) pinches Sarah's cuff and pulls a fold in it, Sarah looks down at her and nods from the shoulders (lean about the hips), Ina reaches up with her own open hand
     { who: "sarah", wear: "sunday", q: -0.55, pos: [0.32, 0, 5.2], lo: 1, lean: -1.2 * (1 - laugh) * Math.sin(t * 4) - 2.2 * nod * laugh, tilt: 8 * laugh + 3 * nod, e: { mouth: laugh > 0.3 ? "smile" : "line", look: [-0.5, 0.8], brow: 0.4 * laugh, lid: laugh > 0.5 ? 0.6 : 0 }, arms: ["down", { to: [112 + 4 * pull, -338 + 8 * pull], elbow: [124, -456], pose: "open" }],
@@ -2455,26 +2537,39 @@ Object.assign(CAMS, {
   S14: { set: "hall", from: C_([1.0, 1.2, 3.15], [1.3, 1.3, -0.6], 760), to: C_([1.0, 1.2, 3.0], [1.3, 1.3, -0.6], 780), o: { mode: "morning", coat: true, open: (u) => 0.55 + 0.45 * ease(ramp(u, 0.05, 0.3)), hand: 1,
     people: (u) => { const a = ease(ramp(u, 0.12, 0.6)) * 1.45, w = HL.door[1] - HL.door[0], ex = HL.door[1] - w * Math.cos(a), ez = HL.z1 - w * Math.sin(a); return u > 2 ? [{ who: "ross", q: -0.3, pos: [lerp(0.35, 0.15, ease(ramp(u, 0.5, 1))), 0, HL.z1 + lerp(0.45, 0.2, ease(ramp(u, 0.5, 1)))], lit: 0.6, lo: 0.55, e: { look: [0, 0.2], brow: -0.3, mouth: "line" }, armsW: [[ex + 0.02, 0.98, ez - 0.02], null], armsPose: ["grip"] }] : []; } } },
   S15a: { set: "down", from: C_([-1.0, 1.52, 2.05], [-2.05, 1.43, 2.62], 1420), to: C_([-1.05, 1.52, 2.15], [-2.05, 1.43, 2.62], 1460), o: { mode: "morning", sheet: 1, sleepers: [{ who: "lena", x: -0.92, hidden: true, h: 0.08 }, { who: "ina", x: -0.4, hidden: true, h: 0.07 }],
-    people: (u, t) => { const G = geo("ross"), fr = ease(ramp(u, 0.15, 0.4)), drop = ramp(u, 0.42, 0.8);
+    people: (u, t) => { const G = geo("ross"), fr = ease(ramp(u, 0.15, 0.4)), drop = ramp(u, 0.48, 0.85);
       return [{ who: "ross", q: 0.6, pos: [-2.12, 0, 2.62], lo: 0.9, tilt: 3 * fr, contra: -1, e: { shock: 0.85 * fr, brow: 0.8 * fr, look: [0.6, 0.35 * fr], mouth: fr > 0.5 ? "o" : "line", blink: u > 0.3 && u < 0.32 ? 1 : 0 },
-        arms: [{ to: [-120 - 30 * fr, G.shY + 330], elbow: [-150, G.shY + 170], pose: "open" }, { to: [150, G.shY + 300 + 30 * fr], elbow: [140, G.shY + 160], pose: drop > 0 ? "open" : "hold", bar: { d: 12, fill: "#4a4038" } }],
-        front: `<g transform="translate(${n(150 + 60 * drop)},${n(G.shY + 300 + 30 * fr + drop * drop * 520)}) rotate(${n(drop * 70)}) scale(0.62)">${feltHat()}</g>` }]; } } },
-  S16: { set: "hall", from: C_([-0.5, 0.5, 2.78], [-0.5, 5.6, 0.9], 640), to: C_([-0.5, 0.52, 2.74], [-0.5, 5.65, 0.85], 650), o: { mode: "morning", coat: true, amt: 0.14, people: (u, t) => { const z = lerp(1.45, 1.22, u), y = stairY(z); return [{ who: "marshal", back: true, walk: (t * 0.9) % 1, pos: [-0.38, y, z], noShadow: true, lo: 0.8, armsW: [null, [-0.1, y + 0.9, z - 0.1]], armsPose: [null, "palm"] }]; } } },
+        arms: [{ to: [-120 - 30 * fr, G.shY + 330], elbow: [-150, G.shY + 170], pose: "open" }, { to: [150, G.shY + 300 + 30 * fr], elbow: [140, G.shY + 160], pose: u > 0.4 ? "open" : "grip" }],
+        held: `<g transform="translate(${n(150 + 60 * drop)},${n(G.shY + 332 + 30 * fr + drop * drop * 520)}) rotate(${n(drop * 70)}) translate(-93,4) scale(0.62)">${feltHat()}</g>` }]; } } },   // FIX 19: no bar through the fist: the hat hangs from its brim (held = under the hand, so the fingers close over the brim), the fingers open first (u 0.4), then the hat tips about the grip and falls
+  S16: { set: "hall", from: C_([-0.5, 0.5, 2.78], [-0.5, 5.6, 0.9], 640), to: C_([-0.5, 0.52, 2.74], [-0.5, 5.65, 0.85], 650), o: { mode: "morning", coat: true, amt: 0.14, people: (u, t) => {   // FIX 2: two distinct steps (right boot to the next tread, then left boot to the one above it), the rail-side hand (screen left) closes on the banister, the far arm hangs bent
+    const ST = 2.3 / 13, TH = 2.7 / 13, pA = ease(ramp(u, 0.08, 0.42)), pB = ease(ramp(u, 0.52, 0.88)), pxT = TH / MPP, hR = pxT * pA + 26 * Math.sin(PI * pA) * (pA < 1 ? 1 : 0), hL = pxT * (pA * 0 + pB * 2) * 1 - 0 + 26 * Math.sin(PI * pB) * (pB < 1 ? 1 : 0);
+    const hLw = hL, base = Math.min(hLw, hR), z = 1.4 - ST * (pA + pB), y = stairY(1.4) + (TH / 1) * 0 + base * MPP * 0 + 0, yB = 7 * TH + base * MPP, zh = z - 0.08, rail = [-0.06, stairY(zh) + 0.88, zh];
+    return [{ who: "marshal", back: true, pos: [-0.38, yB, z], noShadow: true, lo: 0.8, feetH: [hLw - base, hR - base], walk: 0, noBob: true, armBend: 9, armsW: [rail, null], armsPose: ["grip"], armsFront: true }]; } } },
   S19: { set: "house", from: C_([1.2, 2.05, 5.75], [0.4, 1.25, 1.8], 1150), to: C_([1.18, 2.05, 5.6], [0.4, 1.25, 1.8], 1190), o: { mode: "day", blinds: true, people: (u, t) => { const P = [];
     for (let i = 0; i < 14; i++) P.push({ who: ["manA", "manB", "womanA", "womanB"][i % 4], q: (h2(95600, i) - 0.5) * 1.4, pos: [-2.2 + (i % 7) * 0.62 + 0.2 * h2(95601, i), 0, 1.0 + 1.1 * Math.floor(i / 7) + 0.3 * h2(95602, i)], lo: 0.9, e: { look: [0.1, -0.4], mouth: i % 3 ? "line" : "open" } });
     const push = 0.08 * Math.sin(t * 3);
     for (let i = 0; i < 6; i++) P.push({ who: ["manB", "manA", "womanA", "manA", "womanB", "manB"][i], q: [0.4, -0.3, 0.2, -0.5, 0.3, -0.2][i], pos: [-0.25 + (i % 3) * 0.48 + (i > 2 ? 0.22 : 0), i > 2 ? 0.16 : 0.39, (i > 2 ? 3.35 : 3.72) + push * (i % 2)], lo: 1, e: { look: [0.3, -0.5], brow: -0.5, mouth: i % 2 ? "open" : "line" }, arms: i % 2 ? [{ to: [-140, -600], elbow: [-130, -480], pose: "palm" }, "down"] : ["down", "down"] });
     P.push({ who: "marshal", q: -0.65, pos: [0.55, EX.pf, 4.6], lo: 1, e: { mouth: "open", brow: -0.7, look: [-0.6, 0.1] }, arms: [{ to: [-260, -640], elbow: [-170, -520], pose: "palm" }, "hip"] }); return P; } } },
-  S20a: { set: "church", from: C_([-1.55, 1.05, 2.85], [-1.6, 1.08, 0.95], 2050), to: C_([-1.58, 1.05, 2.7], [-1.6, 1.08, 0.95], 2140), o: { memory: 1, people: (u, t) => [
+  S20a: { set: "church", from: C_([-1.55, 1.16, 3.0], [-1.6, 1.08, 0.95], 2150), to: C_([-1.58, 1.24, 2.95], [-1.6, 1.08, 0.95], 2230), o: { memory: 1, people: (u, t) => [
     { who: "preacher", pose: "chair", seat: 210, q: 0.55, pos: [-1.6, 0, 0.95], lo: 0.95, still: true, tilt: -4, e: { look: [-0.7, 0.1], lid: 0.35, mouth: "line", brow: -0.2, blink: (t % 4.1) < 0.12 ? 1 : 0 }, arms: ["lap", "lap"] },
-    { who: "manA", pose: "chair", seat: 210, back: true, pos: [-1.82, 0, 1.85], lo: 0.5, lit: 0.62, arms: ["lap", "lap"] }, { who: "womanA", pose: "chair", seat: 210, back: true, pos: [-1.36, 0, 1.85], lo: 0.5, lit: 0.62, arms: ["lap", "lap"] }] } },
-  S23a: { set: "street", camAt: (u) => ({ C: [lerp(-2.9, -3.1, u), 1.0, lerp(7.2, 7.5, u)], T: [-4.8, 2.1, 9.7], f3: 1300 }), o: { memory: 1, people: (u, t) => [{ ...senatorP(u, t), q: 0.6, turnK: undefined }, { who: "manB", side: -1, walk: ((t * 0.85) % 1), pos: [-4.6, 0.27, lerp(16.0, 9.8, u)], lo: 0.9 }] } },   // draft-2: a passer-by walks the far sidewalk (mid-ground)
-  S23b: { set: "street", from: C_([-3.0, 1.5, 12.3], [-4.8, 1.45, 15.8], 1400), to: C_([-3.05, 1.5, 12.6], [-4.8, 1.45, 15.8], 1450), o: { people: (u, t) => { const poke = Math.max(0, Math.sin(t * 7)) * (u > 0.15 ? 1 : 0.3); return [
-    { who: "manA", q: 0.6, pos: [-5.0, 0.27, 14.4], lo: 1, e: { mouth: Math.sin(t * 8) > 0 ? "open" : "line", brow: -0.8, look: [0.7, 0] }, armsW: [[-4.6, 1.5, 14.45], null], armsPose: ["point"] },
-    { who: "manB", q: -0.6, pos: [-4.45, 0.27, 14.55], lo: 1, tilt: -5 * poke, e: { mouth: "open", brow: -0.5, look: [-0.7, 0] }, arms: ["hip", "down"] },
-    { who: "womanA", q: 0.3, pos: [-5.25, 0.27, 14.9], lo: 0.95, e: { mouth: "line", brow: 0.5, look: [0.6, 0] }, arms: [{ to: [40, -560], elbow: [90, -460], pose: "palm" }, "down"] },
-    { who: "manB", q: 0.4, pos: [-5.2, 0.27, 16.9], lo: 0.95, e: { mouth: Math.sin(t * 6 + 1) > 0 ? "open" : "line", brow: -0.6, look: [0.4, 0] }, arms: ["down", { to: [160, -600], elbow: [120, -480], pose: "fist" }] },
-    { who: "womanB", q: -0.3, pos: [-4.4, 0.27, 17.2], lo: 0.95, e: { mouth: "line", look: [-0.6, 0] } }, { who: "manA", q: -0.5, pos: [-4.8, 0.27, 17.5], lo: 0.95, e: { mouth: "open", brow: -0.7, look: [-0.7, 0] }, arms: ["hip", "down"] },
+    { who: "manA", pose: "chair", seat: 210, back: true, pos: [-1.82, 0, 1.85], lo: 0.5, lit: 0.62, belt: null, arms: ["down", "down"] }, { who: "womanA", pose: "chair", seat: 210, back: true, pos: [-1.36, 0, 1.85], lo: 0.5, lit: 0.62, belt: null, arms: ["down", "down"] }] } },
+  S23a: { set: "street", camAt: (u) => ({ C: [lerp(-2.9, -3.1, u), 1.0, lerp(7.2, 7.5, u)], T: [-4.8, 2.1, 9.7], f3: 1300 }), o: { memory: 1, people: (u, t) => [{ ...senatorP(u, t), q: 0.6, turnK: undefined }] } },   // FIX 27: the senator alone for "A detective blamed someone else. A rich state senator."
+  S23a2: { set: "street", from: C_([-2.0, 1.4, 13.2], [-5.6, 1.45, 17.6], 1600), to: C_([-2.3, 1.4, 13.8], [-5.6, 1.45, 17.9], 1700), o: { memory: 1, hardOpen: (u) => ease(ramp(u, 0.6, 0.8)), people: (u, t) => {   // FIX 27: Josiah (moustache, as S10a) walks along the plank sidewalk to his own smaller store and in at the door
+    const w = ease(ramp(u, 0.04, 0.8)), z = lerp(15.3, 18.25, w), inn = ease(ramp(u, 0.74, 0.92));
+    return [{ who: "josiah", wear: "sunday", side: -1, walk: (t * 0.95) % 1, pos: [lerp(-5.1, -5.75, inn), 0.27, z], lo: 1, alpha: 1 - ramp(u, 0.86, 0.95), e: { look: [-0.4, 0], mouth: "line" } }]; } } },
+  S23b: { set: "street", from: C_([-3.0, 1.5, 12.3], [-4.8, 1.45, 15.8], 1400), to: C_([-3.05, 1.5, 12.6], [-4.8, 1.45, 15.8], 1450), o: { people: (u, t) => {
+    // FIX 8 + 12: new faces and outfits; the groups turn in to each other (3/4); the foreground man pokes the other's chest: reach 0.3 s, contact 0.2 s, recoil 0.3 s, a rest, again
+    const ph = ((t - 82.35) % 1.3 + 1.3) % 1.3, reach = ease(ramp(ph, 0, 0.3)), back = ease(ramp(ph, 0.5, 0.8)), hit = ramp(ph, 0.28, 0.32) * (1 - ramp(ph, 0.48, 0.52)), env = (ph < 0.5 ? reach : 1 - back) * (t > 82.3 ? 1 : 0);
+    const bx0 = -4.4 + 0.07 * hit + 0.03 * (ph >= 0.5 ? 1 - back : 0), bz = 14.5, ch = [bx0 - 0.15, 1.36, bz - 0.04], rest = [-4.74, 1.12, 14.42];
+    const tgt = [lerp(rest[0], ch[0], env), lerp(rest[1], ch[1], env), lerp(rest[2], ch[2], env)];
+    return [
+    { who: "tm3", q: 0.85, pos: [-5.05, 0.27, 14.4], lo: 1, e: { mouth: Math.sin(t * 8) > 0 ? "open" : "line", brow: -0.8, look: [0.7, 0] }, armsW: [tgt, null], armsPose: ["point"], armsFront: true, arms: ["down", "hip"] },
+    { who: "manB", q: -0.85, pos: [bx0, 0.27, bz], lo: 1, tilt: -4 * hit - 1.5 * env, e: { mouth: hit > 0.5 ? "o" : "open", brow: hit > 0.5 ? 0.6 : -0.5, look: [-0.7, 0] }, arms: ["hip", "down"] },
+    { who: "tw2", q: 0.55, pos: [-5.55, 0.27, 15.1], lo: 0.95, e: { mouth: "line", brow: 0.5, look: [0.6, 0] }, arms: [{ to: [40, -560], elbow: [90, -460], pose: "palm" }, "down"] },
+    { who: "tm5", q: 0.8, pos: [-5.15, 0.27, 16.9], lo: 0.95, e: { mouth: Math.sin(t * 6 + 1) > 0 ? "open" : "line", brow: -0.6, look: [0.4, 0] }, arms: ["down", { to: [160, -600], elbow: [120, -480], pose: "fist" }] },
+    { who: "tm6", q: -0.8, pos: [-4.45, 0.27, 17.1], lo: 0.95, e: { mouth: "open", brow: -0.7, look: [-0.7, 0] }, arms: ["hip", "down"] },
+    { who: "tw4", q: -0.4, pos: [-4.1, 0.27, 17.7], lo: 0.95, e: { mouth: "line", look: [-0.6, 0] } },
+    { who: "tm2", q: 0.4, pos: [-5.5, 0.27, 17.9], lo: 0.95, e: { mouth: "line", brow: -0.4, look: [0.5, 0] }, arms: ["down", "hip"] },
     { ...senatorP(u, t, ease(ramp(u, 0.45, 0.8))), pos: [-5.3, 0.27, 22] }]; } } },
   S27: { set: "house", from: C_([1.3, 1.5, -2.6], [0.6, 3.5, 6], 1050), to: C_([1.25, 1.5, -2.2], [0.7, 3.6, 6], 1100), o: { mode: "dusk", today: true, porchLamp: 1, up2: 0.9, upLamp: 0, sil: (u) => ramp(u, 0.25, 0.75), people: [] } },
 });
@@ -2485,7 +2580,7 @@ Object.assign(CAMS, {
 // below (hems big, shoulders small); a shelf with two hat boxes. At u 0.6 the lid lifts 30 px: a black slot, then four
 // gloved finger lobes over its edge.
 function closetUp(t, o = {}) {
-  const u = o.u ?? 0, lift = 30 * ease(ramp(u, 0.55, 0.65)), fing = ease(ramp(u, 0.66, 0.84)), sw = 10 * Math.sin(t * 1.3);
+  const u = o.u ?? 0, lift = 30 * ease(ramp(u, 0.55, 0.65)) + 22 * ease(ramp(u, 0.74, 0.96)), fing = ease(ramp(u, 0.66, 0.84)), sw = 10 * Math.sin(t * 1.3);   // FIX 29: the lip keeps rising under the fingers (the hand pulls it)
   const C = [260, 410, 820, 830];   // the ceiling rect
   let s = `<rect width="1080" height="1920" fill="#3d426e"/>`;
   const wall = (P, col, seed, dir) => { let w = poly(P, col, { seed, w: 3 }); return w; };
@@ -2504,8 +2599,13 @@ function closetUp(t, o = {}) {
     for (const y of [L[1] + 60, L[3] - lift - 60]) s += poly(pp(L[0] + 20, y - 18, L[2] - 20, y - 18, L[2] - 20, y + 18, L[0] + 20, y + 18), "#4e5680", { seed: 93958 + y, w: 2.4 });
     for (let i = 1; i < 5; i++) s += ink(pp(L[0] + i * 80, L[1] + 4, L[0] + i * 80, L[3] - lift - 4), { w: 2, col: "#3a4068", op: 0.7 });
     s += shape(pp(510, L[3] - lift - 4, 570, L[3] - lift - 4, 562, L[3] - lift - 22, 518, L[3] - lift - 22), "#2a2e48", { seed: 93959, w: 2 }); }
-  // four gloved finger lobes come over the slot's edge (150 px across)
-  if (fing > 0) { let f = ""; for (let i = 0; i < 4; i++) { const x = 468 + i * 38, y = L[3] - lift + 10 * fing; f += shape(pp(x - 18, y - 30, x + 18, y - 30, x + 19, y + 4 + 22 * fing, x, y + 18 + 26 * fing, x - 19, y + 4 + 22 * fing), "#3a2a22", { seed: 93960 + i, w: 2.6 }) + ink(pp(x - 10, y + 6 + 16 * fing, x + 8, y + 6 + 16 * fing), { w: 2, col: "#6a5040", op: 0.8 }); } s += `<g opacity="${ns(clamp(fing * 3))}">${f}</g>`; }
+  // four gloved fingers, one at a time, curl up out of the slot and over the moving lip (FIX 29): each finger's own timing, its tip hooked onto the lid's face
+  if (fing > 0) { let f = ""; const yl = L[3] - lift;
+    for (let i = 0; i < 4; i++) { const a = ease(ramp(u, 0.62 + 0.032 * i, 0.8 + 0.032 * i)), x = 470 + i * 38, tipY = yl - 8 - 30 * a + (i === 0 || i === 3 ? 6 : 0), jx = x + (i - 1.5) * 3 * a, midY = yl + 18 * (1 - a * 0.5) + 6;
+      if (a <= 0.01) { f += `<path d="M${x},${n(Math.min(yl + 80, L[3] - 3))} L${x},${n(yl + 36)}" stroke="${PAL.ink}" stroke-width="34" stroke-linecap="round" opacity="0.9"/><path d="M${x},${n(Math.min(yl + 80, L[3] - 3))} L${x},${n(yl + 36)}" stroke="#3a2a22" stroke-width="27" stroke-linecap="round"/>`; continue; }
+      const yb = Math.min(yl + 90, L[3] - 3), d = `M${x},${n(yb)} L${x},${n(midY)} Q${n(jx)},${n(yl - 4)} ${n(jx)},${n(tipY)}`;
+      f += `<path d="${d}" fill="none" stroke="${PAL.ink}" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#3a2a22" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x - 7},${n(Math.min(yl + 60, L[3] - 6))} L${x - 7},${n(midY - 4)}" stroke="#6a5040" stroke-width="5" stroke-linecap="round" opacity="0.8"/><path d="M${x - 12},${n(yl + 2)} L${x + 12},${n(yl + 2)}" stroke="${PAL.ink}" stroke-width="2.4" opacity="0.7"/>`; }
+    s += `<g opacity="${ns(clamp(fing * 4))}">${f}</g>`; }
   // a shelf across the back wall with two hat boxes seen from below
   s += poly(pp(170, 905, 910, 905, 950, 950, 130, 950), "#6a5a50", { seed: 93961, w: 3 }) + [[330, "#b8a0b8"], [700, "#a8b8a0"]].map(([x, c], i) => shape(ell(x, 900, 110, 40, 18), mix(c, "#3d426e", 0.35), { seed: 93962 + i, w: 2.8 }) + ink(pp(x - 110, 900, x + 110, 900), { w: 3, col: "#2a2e48", op: 0.5 })).join("");
   // the rail (pole) across, and the clothes hanging toward us: Sarah's Sunday dress, the father's coat
@@ -2553,3 +2653,20 @@ export function facesCell(i = 0) { let s = `<rect width="1080" height="1920" fil
   Object.assign(CAMS, { S06: { set: "kids", from: C_([-2.15, 1.25, 3.0], [-0.6, 0.6, 3.6], 1300), to: C_([-2.1, 1.22, 3.05], [-0.6, 0.6, 3.6], 1360), o: {
     sleepA: (u) => [{ who: "herman", x: -0.9, hidden: true, h: 0.24 - 0.016 * sk_(u), w: 0.2, len: 1.15, headH: 0.15 - 0.012 * sk_(u), headW: 0.115 }], sleepB: [], sheetZ0A: KR.A[3] - 0.58, sheetA: (u) => lerp(0.93, 1.0, sk_(u)), softA: true, sheetColA: ["#aebbe0"], sheetDarkA: "#6f7fb4", hemA: "#d9d2c4",
     qcA: ["#e8c070", "#f2e6cc", "#4a6a9a", "#7a9a5a", "#8aa0c8"], qcB: ["#5a8ab0", "#f0e0c8", "#8aa0c8", "#e8c070", "#6a8a6a"], rabbitA: (u) => -10 * ease(ramp(u, 0.4, 0.6)) } } }); }
+Object.assign(CAMS, { S14: { set: "doorOpen" } });   // FIX 7: the door-opening close-up replaces the earlier hall camera
+// S19 (FIX 14 + FIX 8): the house front from the lawn: the marshal on the porch in front of the open (dark) door, ONE raised palm, his head turning to each person as they go by;
+// three townspeople, at different times (u 0.10 / 0.37 / 0.64, 0.3 of the shot each), leave the crowd, climb the three steps, step up onto the porch, squeeze past BEHIND him
+// and across the threshold into the dark (dimmed, then faded). The crowd = nine different townspeople (TOWN lists), backs and 3/4 turns toward the porch.
+{ const sm = (z, a, b) => ease(ramp(z, a, b)), sY = (z) => 0.07 * sm(z, 3.0, 3.1) + 0.16 * sm(z, 3.3, 3.4) + 0.16 * sm(z, 3.58, 3.68) + 0.16 * sm(z, 3.86, 3.96), PATH = [[0.1, 2.5], [0.25, 3.7], [0.55, 4.1], [1.5, 5.25], [1.55, 5.95], [1.55, 6.3]];
+  const LEN = [0]; for (let i = 1; i < PATH.length; i++) LEN.push(LEN[i - 1] + Math.hypot(PATH[i][0] - PATH[i - 1][0], PATH[i][1] - PATH[i - 1][1]));
+  const along = (pr) => { const d = pr * LEN[LEN.length - 1]; let i = 1; while (i < PATH.length - 1 && LEN[i] < d) i++; const k = clamp((d - LEN[i - 1]) / (LEN[i] - LEN[i - 1])); return [lerp(PATH[i - 1][0], PATH[i][0], k), lerp(PATH[i - 1][1], PATH[i][1], k), d]; };
+  const TRIPS = [{ who: "manB", t0: 0.1, sx: -0.3, hat: 0 }, { who: "tw4", t0: 0.37, sx: 0.5, hat: 0 }, { who: "tm2", t0: 0.64, sx: -0.6, hat: 0 }];
+  const CROWD = [["tw1", 1.75, 2.9], ["manA", 2.25, 3.55], ["womanA", -0.55, 3.5], ["tm3", -1.0, 2.9], ["tw3", 2.65, 2.8], ["tm4", 2.7, 3.95], ["womanB", -1.45, 3.7], ["tm6", 3.05, 3.3], ["tw2", -1.9, 2.7]];
+  Object.assign(CAMS, { S19: { set: "house", from: C_([1.15, 1.65, 1.0], [1.1, 1.45, 5.8], 960), to: C_([1.15, 1.65, 1.4], [1.1, 1.45, 5.8], 1040), o: { mode: "day", blinds: true, doorDark: true, people: (u, t) => {
+    const P = [], G = geo("marshal"), pr = TRIPS.map((q) => ramp(u, q.t0, q.t0 + 0.3)), bump = (p, a, b) => Math.sin(PI * ramp(p, a, b));
+    CROWD.forEach(([who, x, z], i) => P.push({ who, back: i % 2 === 0, q: i % 2 === 0 ? 0 : (x < 0.5 ? 0.75 : -0.75), pos: [x, 0, z], lo: 0.92, e: { look: [i % 2 ? 0.5 : 0, -0.3], mouth: i % 3 === 0 && Math.sin(t * 5 + i) > 0.2 ? "open" : "line" }, armBend: 8 }));
+    TRIPS.forEach((q, i) => { const p = pr[i]; if (p >= 1) return; const [x0, z0, d] = along(p), x = x0 + q.sx * (1 - ramp(p, 0, 0.35)), zin = ramp(z0, 5.6, 6.0), fade = 1 - ramp(z0, 5.95, 6.25);
+      P.push({ who: q.who, back: true, pos: [x, sY(z0), z0], walk: p > 0 ? (d / 1.5) % 1 : undefined, lo: 0.92, lit: lerp(0.95, 0.18, zin), alpha: fade, noShadow: z0 > 5.9, armBend: 8, armSw: p > 0 ? 18 : 0, e: { look: [0.3, -0.2], mouth: "line" } }); });
+    const pulse = Math.max(...pr.map((p) => bump(p, 0.55, 0.95)));
+    P.push({ who: "marshal", q: 0, pos: [1.1, EX.pf, 5.05], lo: 1, e: { turn: 0.6 * pulse, mouth: "open", brow: -0.7, look: [0.3 * pulse, 0.1] }, arms: [{ to: [-190, G.shY - 30 - 30 * pulse], elbow: [-200, G.shY + 130], pose: "palm" }, "hip"] });
+    return P; } } } }); }

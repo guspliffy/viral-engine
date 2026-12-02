@@ -83,6 +83,7 @@ shot("S20b", "L21", Wd("L21", /^left$/, 1));                            // "He l
 shot("S21", "L22", L("L22"));
 shot("S22", "L23", L("L23"));
 shot("S23a", "L24", L("L24"));
+shot("S23a2", "L24", Wd("L24", /^josiah$/));                           // FIX 27: "Josiah had quit working ..." (the senator is alone before it)
 shot("S23b", "L25", L("L25"));
 shot("S24", "L26", L("L26"));
 shot("S25", "L27", L("L27"));
@@ -110,6 +111,7 @@ function captions(t, y = 330, x = 540) {
 }
 const frame = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${DEPTH_DEFS}</defs>${inner}`;
 export const THROWN = [];
+const CAP_Y = { S02a: 270, S04b: 250 };   // Sol r1 FIX 28 + 17: the caption block up to y 250 on these two shots so it clears the cigarette hand + ember and the chimney lift
 export function parts(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t); setInk(1);
   // READ: a design-module frame can throw. Draw the nearest frame that works (<= 0.3 s away) but LOG every throw ("THROW ..." in the render log):
@@ -121,7 +123,7 @@ export function parts(time) {
     catch (e) { setInk(1); if (off === 0) { const m = `THROW t=${t.toFixed(2)} shot=${s.id}: ${String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")}`; THROWN.push(m); console.log(m); } }
   }
   if (body == null) throw new Error("no drawable frame near " + t); setInk(1);
-  return { pic: frame(body), cap: captions(t), shot: s.id };
+  return { pic: frame(body), cap: captions(t, CAP_Y[s.id] ?? 330), shot: s.id };
 }
 export const draw = (time) => { const p = parts(time); return p.pic + p.cap + "</svg>"; };
 export function probe(time) { const s = shotAt(time), ln = lineAtTime(time); let w = null; if (ln) { const u = time - ln.at; for (const q of ln.words) if (u >= q[1]) w = q[0]; } return { t: time, shot: s.id, shotAt: +s.at.toFixed(2), shotEnd: +s.end.toFixed(2), line: ln?.id ?? null, word: w }; }
