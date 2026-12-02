@@ -241,144 +241,156 @@ Skirt: A-line to y -30 (mid-calf), half-width 12.5 -> 18, 3 fold strokes. Bust +
 **Not:** no evil eyebrows, no fangs, no green skin by day; she is the nicest-looking person in the film. The smile is too
 wide by its width only. No lettering on anything.
 
-## 5. THE TIKTIK (night)
+## 5. THE TIKTIK (night) — version 2, target = Sol's paintings `tiktik-v2-*.png` (real danger, not charming)
 
-**Colours.** skin `#8a9a78` (Sela's skin pulled to green-grey), shade `#5f7460` · hair `#1a1022`, sheen `#3a5a5e` ·
-lips `#5a1f30`, teeth `#e9e4c8` · eyes: sclera `#e9e2b8`, iris `#f2c230`, pupil `#0b0710` (ratio 0.3), glint `#fff6a8` ·
-wing membrane `#5a2348`, shade `#3c1535`, bones and spars `#8a3a5e`, moon rim `#9fd0e8` (1 u line on the moon side of
-every outer edge) · claws `#2a1730` · blouse remnant `#8e2a5c` · tongue `#8e1228`, underside `#5c0a1e`, wet light `#ffd9d9`.
-**Face = Sela's, unchanged shapes:** the same `headPath`, the same high arched brows, the same eye shapes, **the beauty
-mark**, the same smile at w = 5.4 with the same single teeth band, now with two small pointed canines (triangles 1.2 u wide,
-1.6 u long) at the band's ends. The hibiscus clip is still in her hair above the same ear (`#a8324a`, darker), the ear
-stud still glints. Hair is LOOSE (the bun is undone), 34 u long, and always hangs by gravity in SCREEN space.
-Eye glint: a soft disc r 4.5 u `#f2c230` opacity 0.22 behind each iris.
+**Colours.** skin `#7d8580` (corpse ash-grey), shade `#565e5c`; sick tint `#5c6648` ONLY inside shade shapes that touch
+an eye socket, the mouth corners, the rib gaps and the armpits; eye socket `#3d4534` · hair `#1a1022`, strand lines `#3a2a44`
+· lips `#3a1626`, gums `#4a1626`, mouth inside `#1a0810`, teeth `#e6dfc0`, back-row teeth `#a89f86` · eye rim (the only
+"white") `#b9a85a`, iris `#e8b820`, iris ring `#a87a10`, pupil `#0b0710`, glint `#fff6a8` · wings unlit `#24121f`, shade
+`#160a14`, spars and arm bones `#3a1d30`; **blood-red `#a3122e` only where moonlight passes THROUGH a membrane** · rim light
+teal `#49c2b8` (1 u line on the moon side of every outer edge) · claws `#120a12` · tongue `#7a0f22`, wet light `#ffc9c9`
+· night hibiscus `#7a2a2e`, browned edges `#5a3a22`, stamen `#b8902a`. No cloth anywhere: bare grey skin; the folded wings
+and the hair cover the chest and hips in every view (no anatomy beyond bones).
+**Same woman:** Sela's `headPath`, her high arched brows (now `brow` -0.6, thinner 0.6 u), her eye positions, **her beauty
+mark** in the same place, her ear stud. **The hibiscus is still above the same ear but WILTED:** 4 limp teardrop petals
+4-5.5 u long hanging straight down the screen by gravity (one petal gone, one torn: a V notch 1.5 u), browned 1 u edge band,
+the stamen 4 u drooping with 5 dots, the whole flower crooked 35 deg, 2 crease strokes per petal. (By day it stays fresh.)
 
-**(a) Crouched on the ridge (frame 0, shots 1, 11).** Origin O = the ridge line under the body's centre; 3/4 right.
-Bounds x -38..46, y +5..-110: 84 x 115 u. **Frame 0 scale 4.7 px/u = 540 px tall (28 % of the frame), 395 px wide.**
-- Feet F1 (-12,0), F2 (16,0): wedge 12 x 5 u, heel behind the ridge; 3 claws each (tapered, curved, 6 u long, 2.2 u at the
-  root) hooking over the front of the ridge to y +5, one back claw 4 u. Shins up to knees KN1 (-24,-44), KN2 (26,-46)
-  (5.5 -> 4 u wide), thighs back down to hips (-4,-24), (6,-24). A gargoyle squat: knees higher than hips.
-- Torso from hips (0,-24) to collar C (8,-74), lean +9. At C a 10 u wide V of the blouse remnant.
-- Head centre (16,-90), **tilt +24** (nodding down toward the thatch, one ear to the roof), fx 0.75, lookY 1, open 0.7,
-  smile 1 closed (no teeth yet). Neck from C, wTop 3, wBot 3.8, length about 9 u.
-- Hair: from the scalp straight DOWN the screen on both sides of the face to y -58, the front lock hanging clear of the
-  cheek because the head tilts; 6 strand lines; the ends cut as 5 tapered points.
-- **Wings folded as a cloak** (one closed path; the near wing overlaps the far one). Wrist-hook peaks P1 (-20,-106),
-  P2 (34,-100), each ending in a hooked claw 5 u: they stand above the shoulders like a high collar (this is the
-  silhouette: two horn points either side of a small tilted head). Path: `M-20,-106 C-30,-80 -36,-40 -36,-6 Q-28,-12 -22,-3
-  Q-12,-10 -4,-2 Q8,-9 18,-3 Q26,-10 30,-3 Q38,-10 42,-5 C46,-40 42,-78 34,-100 Q28,-86 22,-80 L8,-70 Q-6,-84 -14,-88 Z`.
-  Bone ridges 2.2 u from C to (-14,-84) to P1 and from C to (26,-82) to P2. Three spars (1 u, shade colour) from each peak
-  to that wing's hem points. The knees push the cloak out: bumps at (-26,-44) and (28,-46), each with a 2 u shade arc under
-  it. A dark slit 4 u wide from the collar to (10,-20) where the arms come out.
-- Arms (long: upper 34 u, forearm 34 u, 5 u wide, hands at scale 0.22): the LEFT hand flat ('palm') on the thatch at
-  (36,-1), fingers forward, listening through it; the right hand grips the ridge at (2,-2) between the feet. Each finger
-  lobe and the thumb end in a HOOKED claw (see 5f), the tips sunk into the thatch.
-- Light: frame 0 is confirmed (cutaway, the creature on the ridge AGAINST THE MOON, Lia below): the moon disc sits behind
-  the head and both wing peaks, so the outline, the tears in the hem and the matted locks read as black shapes on the
-  bright disc, and the rim line `#9fd0e8` runs on every edge that leaves the disc (dark on dark, it is not there).
+**Wrong anatomy (the same in every view).** Torso short: hip to shoulder 44 u. Thigh 36, shin 36. **Arms: upper 34 u,
+forearm 36 u, hand 13 u = 83 u: the hands reach below the knees.** Arm widths 4.6 u (upper), 5 u then 3.2 u at the wrist;
+knobs at elbow and wrist (outline steps out 1 u). **Elbows bend slightly backwards:** a weight-bearing arm is never straight
+and never folded: the elbow sits 3.6 u in FRONT of the shoulder-wrist line (192 deg at the joint), like a hind leg put on
+the wrong way. Belly hollow, tucked up 6 u under the ribs. **Never stands, in any shot or sheet cell:** always the spider
+crouch below, or hanging, or flying.
 
-**(b) HELD MOMENT: the face upside down (shot 20).** G = centre of the roof gap, screen coords, y down. Face at least
-60 % of the frame width in the close-up: 31 px/u (head 650 px wide); eyes below y 780.
-- Head centre G + (0,30), head group rotate(180 + swing), fx 0 (front), chin UP. Neck: `attachedNeck` base G + (0,2) (drawn
-  before the front leaves, which overlap it by 4 u), 14 u visible, wTop 3, wBot 3.6, two tendon strokes in the shade colour.
-- Left hand over the gap's edge at G + (-20,3): 3 lobes and the thumb curling over the leaf from above, claw caps down.
-- Hair, in screen space relative to the head centre (not rotated with it), hanging from the hairline, which is now the
-  lowest edge of the face: `M-11.8,4 C-13,16 -11,32 -9,54 L-5,59 L-1,52 L3,60 L7,53 L10,58 C12,32 13,16 11.8,4 Q0,13 -11.8,4 Z`,
-  7 strand lines, the clip at (-8,9). It swings as a pendulum (+-2.5 deg, period 2.2 s) 0.2 s behind the head.
-- Face: open 1.15 (white all round the iris), no blink for the first 1.2 s, then ONE slow blink (0.3 s); pupils on Lia;
-  brows relaxed (kind); smile 1 at w 5.4 with the teeth band and canines. Tongue tip: lolls from the screen-right corner of
-  the mouth and hangs DOWN the screen over the cheek, 7 u long, 2.4 -> 1.2 u wide, a wet highlight stroke, a drop forming at
-  the tip (r 0 -> 1.2 u in 1.5 s). On "Shh" the tip flicks in and out (0.15 s); on "Don't wake him" the mouth moves on the
-  syllables while the smile's width stays; the eyes slide to Ben and back (0.3 s each way).
-- Light: the lamp from below: a warm rim `#ffb45a` 1.2 u along the lowest edges (forehead, hair ends, lower lids); shade
-  on the upper side (chin, neck). Skin stays `#8a9a78`: no new palette.
-- Salt hit (shots 21-22): eyes shut hard (crease strokes), mouth open 0.9 (teeth band splits), brows +1, head jerks up
-  26 u in 3 frames, the hair following 2 frames late, the neck staying attached all the way into the gap.
+**(a) Spider crouch on the ridge (frame 0, shots 1, 11).** Origin O = ridge line under the body's centre; 3/4 right.
+Bounds x -46..66, y +6..-128 = 112 x 134 u. **Frame 0 scale 4.3 px/u = 576 px tall (30 % of the frame), 482 px wide.**
+- Feet F1 (-22,0), F2 (-4,0): long foot 14 x 4 u, heel raised 3 u, 3 toe lobes each with a hooked claw 7 u, one dew claw
+  5 u. Knees high and splayed: KN1 (-32,-40), KN2 (6,-38). Hips (-14,-22). The rump is the LOW end of the back.
+- Spine: one tense arc from the hips up to the shoulder hump H (4,-70) (the highest point of the body), then DOWN to the
+  collar C (20,-58). Shoulders SN (10,-62), SF (22,-60); shoulder blades two sharp ridges 12 u long standing 3 u above the
+  back line at the wing roots.
+- **Head lower than the shoulders, always:** head centre (36,-54) at rest, tilt +38 (face down and forward), fx 0.75.
+  Neck from C through `attachedNeck` (wTop 2.6, wBot 3.4, two tendon strokes): 5 u visible at rest.
+- Arms planted wide, weight forward on the knuckles: near S (10,-62), E (31.6,-34.4), W (47,-3); far S (22,-60),
+  E (45.6,-33.9), W (62,-4). Hands 'open' at scale 0.24, TENTED: palm 3 u off the thatch, the 4 lobes angled down 35 deg
+  taking the weight, thumb out to the side. Each lobe and thumb ends in a long hooked claw: 8 u, 2 u at the root, hooked
+  through 80 deg, the tip sunk into the thatch; 3 snapped leaf strands and a 2 u contact shadow at each hand and foot.
+- Hair: 9 matted locks (2.5-4 u wide at the root, tapered, 28-40 u long, seed 70 + i) hanging straight down the screen
+  from the skull past the face to y -10; 4 stray hairs; one wet lock stuck across the cheek; 2 palm-leaf bits (`#6a8a3a`, 3 u).
+- **Wings half-folded, standing up from the back** (two tall blades, not a cloak over the front). Near wing: root (2,-68),
+  wrist peak P1 (-22,-124) with a hooked claw 7 u curling forward; leading edge `M2,-68 Q-8,-100 -22,-124`; trailing edge
+  `C-40,-96 -46,-50 -44,-10` then a hem of 3 scallops back to the hip `Q-36,-16 -30,-8 Q-22,-14 -16,-8 Q-10,-13 -6,-20`.
+  Far wing the same shape moved (+26,+8) and drawn behind the body: peak P2 (4,-116). 3 spars per wing from the peak to the
+  hem points; membrane panels between them. The wings drape down BEHIND the hips and knees; arms, ribs and head stay in front.
+- Light (frame 0 confirmed: the creature AGAINST THE MOON, Lia below): the disc behind both peaks, the hump and the head.
+  `backlit` 0..1 per wing: the two panels between the spars are filled `#a3122e` at opacity = backlit where they overlap
+  the moon disc (clip to the disc), veins black on the red; everywhere else `#24121f`. Frame 0: backlit 1 on both wings.
+  **Face half in shadow:** a hard-edged shade shape over the half of the face away from the moon, split down the nose line;
+  the teal rim on brow, cheekbone, nose and jaw of the lit half; the eyes and the teeth are the brightest things on the head.
+- `sink` 0..1 (it lowers itself to listen; hands and feet stay planted): the chest slings down between the fixed shoulder
+  blades: C (20,-58) -> (26,-46); head centre (36,-54) -> (44,-20), tilt 38 -> 52; the neck unfolds from 5 u to 20 u
+  visible; the rump rises 6 u; the claws drag 2 u through the thatch. Travel 35 u = 150 px at 4.3 px/u.
 
-**(c) The tongue (shots 15-16).** `tongue({ root, len, curl, wiggle, sway, hl, drip }, t)`; root = mouth point (at the gap).
-- Centreline by integration, 48 samples, total length `Lc = len * 150 u` (len 0..1). Heading at arc length s:
-  `theta(s) = 90deg (straight down) + sway*12deg*sin(2*PI*s/60 - 1.3*t) + curl*300deg*v^3 + wiggle*18deg*sin(9*t)*v`,
-  with `v = clamp((s - (Lc - 26)) / 26)`: only the last 26 u curls, like a fern tip or a chameleon's tongue.
-- Width `w(s) = lerp(3.4, 1.1, (s/Lc)^0.8)` u, a round tip. Draw: ink outline 0.8 u, fill `#8e1228`, an underside stripe
-  `#5c0a1e` 0.4 w wide offset +0.28 w (right), and the wet light: a dashed line `#ffd9d9` opacity 0.75, 0.22 w wide, offset
-  -0.25 w (left), dash 7 u / gap 5 u, the dash offset = `hl` (run it at 14 u/s so the shine slides down).
-- Defaults: len 0, curl 0.85, wiggle 0.3, sway 0.5. Shot 15: len 0 -> 0.92 over 3.6 s (ease in-out; it PAUSES for 0.4 s at
-  len 0.45), curl 0.85 -> 0.35 as it reaches (the tip uncurls toward the belly), wiggle 0.3 -> 0.7 over the last second
-  (tasting). `drip`: a bead at the tip r 0 -> 1.3 u every 1.6 s, then it falls (the drop of shot 5: r 1.3 u, a `#ffd9d9` dot).
-- Cut (shot 16): len 0.92 -> 0 in 0.2 s with curl 1 and one whip overshoot sideways (sway 2 for 3 frames).
-- In shot 15 the tongue is at least 40 % of the frame height on screen and never thinner than 6 px at its tip.
+**Turnaround (all four views in the SAME crouch, same height 134 u, never upright).**
+- Front: hands W (-24,0), (24,0); elbows bowed OUT and forward (-31,-35), (31,-35); shoulders (-12,-62), (12,-62); knees
+  (-21,-34), (21,-34) outside the arms' line and behind them; feet (-13,0), (13,0); head centre (0,-40), tilt 8, face to
+  camera from under the brow; hump (0,-70) seen above the head; peaks (-22,-124), (22,-124); hems to (-36,-8), (36,-8).
+- Side: the 3/4 numbers with the far limbs offset only 4 u; one wing blade overlapping the other by 80 %; 7 ribs in full.
+- Back: the spine down the centre from the nape (0,-58) over the hump (0,-70) to the tail bone (0,-22); wing roots either
+  side of it; the hair hangs forward so only the back of the skull shows at (0,-50) with the wilted flower; hands (-26,0),
+  (26,0) seen beyond the knees; feet (-14,0), (14,0) with the heels up.
 
-**(d) Flying silhouette and the tumble (shots 11, 16, 22).** Origin = body centre; span 192 u.
-- Body: head circle r 8 at (0,-14) with a 14 u hair streak trailing; torso teardrop to (0,26), 13 u wide; two thin legs
-  trailing to (-6,48), (6,50) with claw feet. Fill `#140c1c`.
-- Right wing (mirror for the left): shoulder (6,-4), elbow (38,-22), wrist (70,-12) with a hook claw to (70,-20), finger
-  tips T1 (96,-4), T2 (86,22), T3 (62,34), root (6,22). Outline: shoulder, elbow, wrist, T1, `Q84,6` T2, `Q70,18` T3,
-  `Q36,18` root. Arm bones and 3 spars (wrist to each tip) `#140c1c`, 2 u. **Membrane `#6a1838` at opacity 0.92: across the
-  moon the light glows dark red through the skin between black spars.**
-- `flap` -1..1: rotate elbow, wrist and tips about the shoulder by flap*28 deg and scale the wing's x by (1 - 0.25*|flap|);
-  downstroke 0.22 s, upstroke 0.28 s; the body rises 4 u on each downstroke; legs and hair lag 0.1 s.
-- Across the moon (shot 16): at least 40 % of the frame width, 2.5 flaps, banking 12 deg, one hand held to the chest.
-- Tumble (shot 22): rotates 540 deg in 1.1 s, left wing flap -0.6, right +0.3 (crumpled), salt grains (hash-placed white
-  dots r 0.5, 14 of them) trailing off the face, a slide down the thatch for 8 frames before it leaves the eave.
+**(b) HELD MOMENT: the face upside down (shot 20).** G = centre of the roof gap, screen coords, y down. 31 px/u (head
+650 px wide = 60 % of the frame width); eyes below y 780.
+- **Neck clearly too long:** head centre G + (0,48), head group rotate(180 + swing), fx 0, chin UP. `attachedNeck` base
+  G + (0,2) (drawn before the front leaves, which overlap it 4 u): **30 u visible** (a human neck is 9), wBot 5.2 at the gap
+  tapering to wTop 2.8 at the jaw, two long tendon strokes, a throat bump, 3 shade wedges; it widens into the jaw like a root.
+- Left hand over the gap's edge at G + (-24,4), scale 0.24: palm + 4 lobes + thumb from above, the 8 u claws hooked down
+  THROUGH the leaf, 3 snapped strands. (The right hand stays out of sight.)
+- Hair in screen space relative to the head centre (not rotated with it), hanging from the hairline, now the lowest edge
+  of the face: `M-11.8,4 C-14,18 -13,36 -10,58 L-6,64 L-2,55 L2,66 L6,56 L10,62 C13,36 14,18 11.8,4 Q0,13 -11.8,4 Z`, drawn
+  as the 9 matted locks with wavy edges, the wilted hibiscus at (9,10) hanging down, leaf bits; pendulum +-2.5 deg, 2.2 s,
+  0.2 s behind the head. The wet lock stays stuck UP the cheek (the one thing that does not hang).
+- **The smile (wider than Sol's):** half-width **w = 9.5 u** on a head of rx 10.8: the corners end 1.3 u from the face outline,
+  PAST the cheekbones, turned 3.5 u toward the eyes. Lips 0.7 u, thin, dark. Open lens 2.6 u high at the centre even at
+  rest, inside `#1a0810`. Gums: a 0.9 u band along both rows. **Needle teeth:** upper row 17, lower row 15, triangles
+  0.9 u wide at the root, 2.0-2.6 u long (seed 120 + i), interlocking, 0.2 u gaps; behind the lower row a second row of
+  9 smaller teeth 1.2 u long in the back-row colour. A crease stroke 3 u long past each corner. `smile` 1 = this; it never
+  closes fully at night (minimum: lens 0.8 u, teeth tips showing).
+- **Eyes:** openings as Sela's but the iris fills them: iris r 2.3 u `#e8b820`, ring 0.4 u, 8 short spokes; the rim colour
+  shows only as 0.4 u slivers at the two corners (almost no white); pupil a hard dot r 0.35 u (11 px here); glint dot r
+  0.3 u; glow disc r 5 u `#f2c230` opacity 0.18 behind each eye. Socket: ellipse rx 4.8, ry 3.3 in the socket colour around
+  each eye, a 0.6 u crease under it, upper lid cutting the iris flat. No blink for 1.2 s, then ONE slow blink (0.3 s).
+- Face modelling: a cheekbone ridge stroke and a hollow shade wedge under it on both sides, temple veins (3 strokes 0.5 u
+  `#4f5a5c`), nostrils as two dark commas, 12 mottling blotches (`#6c746f`, 2-4 u, seed 90 + i). **Half in shadow:** the
+  screen-right half shade `#565e5c` with the sick tint at the socket and mouth corner, hard edge down the nose. **Lit from
+  below** by the lamp: a warm rim `#ffb45a` 1.2 u along the lowest edges (forehead, lock ends, lower lids, the claw tips).
+- **The tongue thread** leaves the centre of the mouth and hangs straight DOWN the screen: over the nose bridge, between
+  the eyes, over the forehead and the hair, on down out of frame toward the bed (see c), a drop at its tip. A saliva
+  thread between two teeth snaps on "Shh"; on "Don't wake him" the jaw moves on the syllables, the width stays; the pupils
+  slide to Ben and back (0.3 s each way) while the head does not move at all.
+- Salt hit (shots 21-22): eyes shut hard (crease strokes), the mouth tears open to a lens 7 u high (all rows showing),
+  the head jerks up 30 u in 3 frames, hair 2 frames late, the tongue thread whipping up last; the neck attached all the way.
 
-**(e) Signature motion: the tik.** Driven by the tik times from the sound (`tikVol` 1 = loud and far .. 0 = silent, above you).
-- Each tik: the head bobs DOWN by `1 + 2*tikVol` deg in 2 frames and returns over 0.2 s; the throat under the jaw bumps
-  out 0.8 u for 2 frames; the tongue tip flicks 1.5 u out of the lips for 3 frames; the wing hem's scallop points shiver
-  +-1.2 u at 14 Hz, decaying over 0.25 s.
-- As tikVol falls the body gets MORE careful, not calmer: the bob shrinks, the eyes widen (open 0.7 -> 1.1), the smile
-  grows from closed to the teeth band, and it sinks: head and collar move down toward the thatch.
-- Between tiks: breath 5 s (the cloak swells 1 u), the hair sways, the listening hand's lobes lift and settle one by one
-  every 2.4 s. At tikVol 0: completely still for 0.5 s except the hair. That stillness is the scare.
-**(f) Detail budget: REAL DANGER (producer, 2 Dec: "rich in detail and look scary like real danger").** The Tiktik gets
-the most detail of the film. Everything below is still ink line + flat fill + ONE shade; detail = more drawn shapes, never
-gradients, blur or noise. All placements by hash(i) with the seeds given, so they never crawl between frames.
-- **Posture = a predator about to drop,** not a perched pet: weight forward over the hands, shoulder blades and wing peaks
-  ABOVE the head line, the head low between them, the spine one tense arc. Nothing about it is relaxed or symmetrical.
-- **Ridged spine:** in the side and back views, and in 3/4 above the collar where the cloak parts, 9 vertebra bumps along
-  the back from the nape to the hips: each a rounded triangle 3 u wide x 2.2 u high breaking the outline, largest between
-  the shoulder blades, each with a 0.6 u shade tick under it. Two shoulder-blade edges (strokes 0.9 u, 12 u long) at the wing roots.
-- **Wing membrane, leathery:** per wing 3 main veins (0.7 u, `#8a3a5e`) running beside the spars, each with 4-5 side
-  branches 4-9 u long at 35-50 deg (seed 40 + wing*10 + i); 4 crease strokes (0.6 u, shade colour) fanning from the wrist
-  hook; **3 small tears per wing** on the hem: V notches 2.5-5 u deep, 1.5-3 u wide, at hem positions 0.22, 0.55, 0.81 of
-  the hem length (left wing) and 0.3, 0.62, 0.9 (right), plus one hole (ellipse 2.4 x 1.4 u, showing what is behind) 9 u
-  above the left hem. Hem edge 0.5 u lighter line `#7a3560` (worn). The same veins, tears and hole in the spread wing (d):
-  across the moon the tears show as bright notches and the veins as black branches in the red glow.
-- **Sinewy long arms and legs:** upper arm 5 u wide, forearm 5.5 u at the muscle then 3.6 u at the wrist; a knob at the
-  elbow and at the wrist (the outline steps out 1 u); two tendon strokes (0.6 u, shade) along each forearm and each shin,
-  three on the back of each hand running to the claw roots. Collarbones: two strokes 7 u at the collar V. Ribs: 4 short
-  arcs (5 u, shade) on the flank where the cloak opens.
-- **Hooked claws** (replace the blunt caps on the creature only): on each finger lobe and thumb a curved tapered claw
-  5 u long, 2 u at the root, hooked through 70 deg, `#2a1730` with a 0.5 u `#9fd0e8` rim on the moon side; toes: 3 front
-  claws 7 u and a rear dew claw 5 u. **Grip:** claw tips disappear INTO the thatch, 3 leaf strands are bent or snapped up
-  around each foot and hand, a 2 u dark contact shadow under every claw. Hand = still ONE palm silhouette with 4 short
-  lobes + thumb (the claws are the taper), never thin separate bone fingers.
-- **Matted hair:** 9 clumped locks (2.5-4 u wide at the root, tapered to a point, lengths 26-36 u, seed 70 + i) instead of
-  a smooth mass, 3 of them stuck together in pairs by a cross strand, 4 stray single hairs (0.5 u) leaving the outline,
-  one wet lock stuck across the cheek; 2 bits of palm leaf (`#6a8a3a`, 3 u) caught in it. The hibiscus clip hangs crooked (30 deg).
-- **Skin, sickly sheen:** mottling = 14 flat blotches (ellipses 2-5 u, `#75876a`, seed 90 + i) on arms, shins, neck and
-  temple; a wet sheen = hard-edged highlight shapes `#c9d6a8` (opacity 0.8): a 1 u streak down each forearm and shin on
-  the moon side, a 3 x 1.2 u patch on each cheekbone, the brow ridge, the collarbones and each knuckle row. 5 thin veins
-  (0.5 u, `#4f5f6a`) at the temple, the neck and the back of the hands. Hollows: one shade wedge under each cheekbone and
-  one above each collarbone (her day face has neither: same shapes, less flesh).
-- **Eyes:** the yellow iris has a darker ring `#b8860b` 0.5 u and 8 short spokes; the pupil is a small hard dot that
-  tracks its target without drifting; the upper lid cuts the iris flat on top (a fixed stare), a 0.6 u red-brown rim
-  `#7a2a2a` along the lower lid. The glow disc stays. Blink almost never (see b).
-- **Mouth and wet:** lips dark and thin; the teeth band `#e9e4c8` with thin division strokes (0.4 u, 9 teeth) at night
-  only, the two canines 2.4 u long; gum line `#5a1f30` 0.6 u above the band when the smile is at 1. A saliva thread
-  (0.4 u, `#ffd9d9`, opacity 0.7) from the upper canine to the lower lip that stretches and snaps on the first word.
-  Tongue: add 5 fine ring creases (0.4 u, underside colour) over the last 26 u, a second thinner wet line on the far
-  side, 3 hash-timed gloss dots r 0.5 sliding with `hl`, and a slime thread (0.4 u) from the tip to the falling drop.
-- **Detail by size:** creature under 300 px tall: silhouette, peaks, tears, claws, eye glints, rim only. 300-700 px (frame 0):
-  add spine, main veins, tendons, locks, sheen streaks. Over 700 px and the held moment: everything.
-- **Held moment (b) additions:** the mottling and both cheekbone hollows on the face, the temple veins, the saliva
-  thread, 9 matted locks hanging with the leaf bits, the wet lock stuck up the cheek against gravity (it is stuck with
-  spit: the one thing in frame that does not hang), claws of the left hand through the leaf with 3 snapped strands, a
-  bead of drool running the wrong way up to the forehead before it drops.
-**Not:** no thin separate spider fingers (palm + 4 lobes + hooked claws), no stretched torso, no bat face or snout, no fangs
-beyond the two canines, no detached head on any tilt, no glitchy shake, no wings as flat triangles (scallops, spars, veins
-and tears always), never black on black, no blood or open wounds (the danger is in posture, stare, claws and wet), no
-gradients, blur or noise for "texture", and not cute: no round eyes, no head-tilt of a curious pet, no smile without the teeth
-band once tikVol is under 0.4.
+**(c) The tongue: a proboscis thread, NO curl (shots 15-16, 20).** `tongue({ root, len, sway, curl, hl, drop }, t)`.
+- Centreline by integration, 48 samples, length `Lc = len * 150 u` (len 0..1). Heading at arc length s:
+  `theta(s) = 90deg (straight down) + sway * 4deg * (s/Lc) * sin(2*PI*s/90 - 1.1*t) + curl * 25deg * v^2`, with
+  `v = clamp((s - (Lc - 10)) / 10)`. **Defaults: sway 0.4, curl 0** (curl max 0.15, used only for the last-second "taste").
+  It reads as a taut wet thread under its own weight: a plumb line, never a ribbon, never a spiral.
+- Width `w(s) = lerp(2.0, 0.9, (s/Lc)^0.6)` u, never under 6 px on screen. Ink 0.6 u, fill `#7a0f22`; ONE wet line `#ffc9c9`
+  opacity 0.8, 0.25 w wide, offset -0.25 w, dash 9 u / gap 4 u, dash offset = `hl` running down at 18 u/s; 3 gloss dots
+  r 0.4 u riding it (seed 130 + i).
+- **The drop:** `drop` 0..1 at the tip: a teardrop growing from r 0.9 to r 1.9 u, 4.2 u long, with a white dot r 0.4; at 1
+  it stretches on a 3 u hair of slime, falls, and the next one starts (period 1.6 s). This is the drop of shots 5 and 26.
+- Shot 15: len 0 -> 0.92 over 3.6 s (ease in-out, a 0.4 s pause at 0.45), dead straight; over the last second curl 0 -> 0.12
+  and back twice (it tastes the air above the belly). At least 40 % of the frame height. Cut (shot 16): len -> 0 in 0.2 s,
+  sway 3 for 3 frames (a snapped line whipping up).
+
+**(d) Flight and the tumble (shots 11, 16, 22).** Origin = body centre; span 192 u. It flies hunched, not like a bird.
+- Body `#160a14`: head circle r 8 at (0,-10) held LOW in front of the shoulders, 4 matted locks trailing 16 u; torso a bent
+  teardrop to (0,26) with the spine's bumps on its upper edge; legs folded under; **the long arms hang 40 u below the body**,
+  claws open, swinging 0.1 s behind each flap.
+- Right wing (mirror for the left): shoulder (6,-4), elbow (38,-22), wrist (70,-12) with the hook claw to (70,-21), tips
+  T1 (96,-4), T2 (86,22), T3 (62,34), root (6,22). Outline: shoulder, elbow, wrist, T1, `Q84,6` T2, `Q70,18` T3, `Q36,18` root.
+  Bones and spars `#160a14` 2 u. Membrane `#24121f`; **where a panel overlaps the moon disc it is `#a3122e`** (clip to the
+  disc) with black veins and the tears as bright notches. Off the disc the wing is a near-black shape with the teal rim.
+- `flap` -1..1: rotate elbow, wrist and tips about the shoulder by flap*28 deg, wing x-scale (1 - 0.25*|flap|); downstroke
+  0.22 s, upstroke 0.28 s; the body drops 4 u between strokes. Across the moon: 40 % of the frame width, 2.5 flaps.
+- Tumble (shot 22): 540 deg in 1.1 s, left wing flap -0.6, right +0.3, arms flailing, 14 salt grains (white dots r 0.5,
+  hash-placed) trailing off the face, 8 frames of claws scraping down the thatch before it leaves the eave.
+
+**(e) Signature motion: the tik.** Tik times from the sound; `tikVol` 1 = loud and far .. 0 = silent, right above you.
+- **The tik is a claw:** on each tik the index claw of the far hand lifts 3 u (2 frames) and taps the thatch (1 frame);
+  the head jerks down `1 + 2*tikVol` deg in 2 frames, back over 0.2 s; the throat bumps 0.8 u; the tongue thread slips 3 u
+  out between the teeth and back (3 frames); the wing hems shiver +-1.2 u at 14 Hz for 0.25 s.
+- As tikVol falls it gets more careful, not calmer: smaller taps, `sink` rises to 1, the smile's lens opens 0.8 -> 2.6 u.
+- Between tiks: breath 5 s (ribs spread 1 u), hair sways, the hooked wing claws flex. At tikVol 0: completely still for
+  0.5 s except the hair and the forming drop. That stillness is the scare.
+
+**(f) Detail budget (the biggest of the film; ink + flat fill + ONE shade, detail = drawn shapes, fixed hash seeds).**
+- **Bones pressing through:** 7 rib arcs on each flank (5-9 u long, the gaps between them filled with shade + the sick
+  tint), the lowest two floating free of the belly line; **spine: 11 vertebra bumps** from the nape to the tail bone, each
+  a rounded triangle 3 u wide x 2.4 u high breaking the outline, a 0.6 u shade tick under each; a hip-bone point breaking
+  the outline at the hips; collarbones two 7 u strokes; a sternum notch. Tendon strokes (0.6 u): 2 per forearm and shin,
+  3 on the back of each hand to the claw roots.
+- **Wing membrane, leathery:** per wing 3 main veins (0.7 u, `#3a1d30`; black on the red) beside the spars, each with 4-5
+  branches 4-9 u at 35-50 deg (seed 40 + wing*10 + i); 4 crease strokes from the wrist hook; 3 tears on the hem (V notches
+  2.5-5 u deep at hem positions 0.22, 0.55, 0.81 left, 0.3, 0.62, 0.9 right) and one hole (ellipse 2.4 x 1.4 u) 9 u above
+  the left hem: through tears and hole you see the moon or the sky. A worn hem line 0.5 u `#3a1d30`.
+- **Skin, dead and wet:** 14 mottling blotches on arms, shins and neck (`#6c746f`); sheen = hard-edged shapes `#aab3ab`
+  opacity 0.8: a 1 u streak down each forearm and shin on the moon side, the shoulder blades, each rib crest, the brow.
+- **Claws:** black, each with a 0.5 u teal rim on the moon side; never blunt caps, never thin bone fingers: the hand is
+  ONE palm silhouette + 4 short lobes + thumb, and the claws are the taper.
+- **By size:** under 300 px tall: silhouette, wing blades, claws, the smile's light band, two eye dots, rim. 300-700 px
+  (frame 0): add ribs, spine, main veins, tears, locks, tendons, the flower. Over 700 px and (b): everything.
+**Overrides in sections 7-8 (those sections stay as written otherwise):** sheet P4 tongue cells = len 0.25 / 0.5 / 0.75 /
+0.92, all straight, the last with curl 0.12 and a full drop; P4 crouch cells at 4.3 px/u and the turnaround above, never
+upright; the strip's head travel = `sink` 0 -> 1 (head centre (36,-54) -> (44,-20)), not the lean numbers given there.
+**Not:** never upright or standing; no cloth; no curl in the tongue; no round or white eyes; no closed-lip or human-width
+smile at night; no green skin (ash-grey; the tint lives only in shadows); no red wings off the moon; no thin spider fingers;
+no bat snout; no detached head; no glitchy shake; never black on black (the teal rim always); no blood or open wounds;
+no gradients, blur or noise as "texture".
 
 ## 6. NEWBORN (bundle 46 u long, K4 = 184 px; in shot 24 at least 220 px on its long side)
 
