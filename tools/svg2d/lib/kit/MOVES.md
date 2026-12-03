@@ -54,3 +54,11 @@ checked as CONFIRMED, so they cannot be plain HARVESTED.
 - `fall`: from stand the knees must land at the crawl's knee spots, so the left foot shuffles back 0.45 hh (0.05-0.35 s) and the topple (constant speed) is 11 hh/s at the neck: at k 65 the neck base is 17 % over the pop limit (the allowed fast moves are stumble and fall).
 - `recoil`: the wrists come up over 0.5 s and come down at a constant speed in the settle (a 0.3 s ease popped over the limit); not in the spec.
 - Sheet scale: kneel 120 / 150, crawl 100 / 150, stairs 110 / 120, hag 110, stumble 100, fall 65, recoil 130.
+
+## Fix log (character-kit.md section 7)
+
+One row per bug fixed in the kit, newest last: date, video, item (Sol r1 #n, a check, Fable, Jonny), what was wrong, what
+changed, the guard (selftest case or sheet shot). Kit 1 sheet review fixes (3 Dec) are in the PR #465 commits.
+
+| date | video | item | wrong | changed | guard |
+|---|---|---|---|---|---|
