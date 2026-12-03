@@ -33,7 +33,7 @@ function walkShot(id, gait, yaw, steps, { ch = MAN, k = 110, dur = 4, edge = 200
 walkShot("walk-quiet-side", "quiet", 90, 8);
 walkShot("walk-quiet-side-demo", "quiet", 90, 8, { ch: DEM });
 walkShot("walk-quiet-34", "quiet", 45, 8);
-walkShot("walk-shut-front", "shut", 0, 5);
+walkShot("walk-shut-34", "shut", 45, 5);   // a front walk cannot travel on screen with dz 0: the 3/4 view shows the shut gait and its travel
 walkShot("walk-back-side", "back", 90, 5);
 walkShot("walk-run-side", "run", 90, 4, { k: 80, dur: 2.5, edge: 120 });
 
@@ -47,7 +47,9 @@ for (const [id, yaw] of [["stand-front", 0], ["stand-side", 90]]) def(id, 2, (lt
 function chair(P, k, at, seat) {
   const q = (x, y, z) => project([x, y, z], at, at.yaw ?? 0), poly = (pts, col) => `<polygon points="${pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${col}" stroke="#2a2840" stroke-width="3" stroke-linejoin="round"/>`;
   const z0 = -0.35 * P.hip - 0.75, z1 = -0.35 * P.hip + 0.75, x0 = -0.75, x1 = 0.75, col = "#4a4668", back = "#3a3654";
-  return poly([q(x0, seat + 1.8, z0), q(x1, seat + 1.8, z0), q(x1, seat, z0), q(x0, seat, z0)], back) +
+  const side = (za, zb, ya, yb, c) => poly([q(0, ya, za), q(0, ya, zb), q(0, yb, zb), q(0, yb, za)], c);   // a profile face (x = 0 plane): the chair still reads in a pure side view
+  return side(z0 - 0.14, z0, seat, seat + 1.8, back) + side(z0, z1, seat - 0.16, seat, col) + side(z0, z0 + 0.1, 0, seat, back) + side(z1 - 0.1, z1, 0, seat, back) +
+    poly([q(x0, seat + 1.8, z0), q(x1, seat + 1.8, z0), q(x1, seat, z0), q(x0, seat, z0)], back) +
     [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => `<polygon points="${[q(x - 0.05, seat, z), q(x + 0.05, seat, z), q(x + 0.05, 0, z), q(x - 0.05, 0, z)].map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${back}"/>`).join("") +
     poly([q(x0, seat, z0), q(x1, seat, z0), q(x1, seat, z1), q(x0, seat, z1)], col);
 }
