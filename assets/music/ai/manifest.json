@@ -11602,6 +11602,695 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "kr-m01",
+   "kind": "music",
+   "files": [
+    "kr-m01/kr-m01-01.ogg",
+    "kr-m01/kr-m01-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Sparse chamber horror underscore, 100 BPM, 4/4, D with flat second and flat fifth (E-flat, A-flat). A short motif: cello and bass trombone in unison play D, A-flat, rest, E-flat, with a rusty iron bell struck and choked on the first notes, then long gaps of silence, one choked iron bell answering a short viola E-flat, cello bow strokes D, E-flat, A-flat with an iron chain rattling on alternate eighths, a dead silent gap in the middle, two soft cello and viola eighths at the end. Quiet, creeping, a creature on the stairs. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror cue, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Bass trombone and cello in unison on a three-note creeping motif, rusty iron hand bells choked short, short viola E-flat, iron chain links dragging, cello short bow strokes climbing, lots of rests and one full stop of silence, mezzo-piano. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8412,
+    8411
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m01/kr-m01-01.ogg",
+     "seed": 8412,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m01/kr-m01-02.ogg",
+     "seed": 8411,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.119,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m02",
+   "kind": "music",
+   "files": [
+    "kr-m02/kr-m02-01.ogg",
+    "kr-m02/kr-m02-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 18.8,
+   "prompt": [
+    "Gentle alpine Advent scene turning uneasy, 75 BPM, 3/4, D major. One mezzo-forte horn and viola open fifth D and A attack, then a close finger-plucked concert zither plays a small rising tune D, F-sharp, A, D, stopped on beat three, then sparse open D and A zither plucks with long silences, one soft chain stroke with a short horn D at the end. Piano, intimate. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet Alpine folk chamber music in D major, 75 BPM, slow waltz feel, close plucked concert zither carrying a tiny Advent tune, a single warm horn open fifth, soft viola, spaced plucks, a single metallic chain clink, room for narration. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8422,
+    8421
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m02/kr-m02-01.ogg",
+     "seed": 8422,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.098,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m02/kr-m02-02.ogg",
+     "seed": 8421,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.122,
+     "loudnessLUFS": -15.8
+    }
+   ]
+  },
+  {
+   "id": "kr-m03",
+   "kind": "music",
+   "files": [
+    "kr-m03/kr-m03-01.ogg",
+    "kr-m03/kr-m03-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 8.4,
+   "prompt": [
+    "One single distant rusty iron bell stroke over a clipped low cello E-flat bow stroke, 100 BPM, D with flat second and flat fifth (E-flat, A-flat), piano, dark, short decay and then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A lone far-away iron bell and a short cello E-flat note, then silence, horror sting, quiet. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8431,
+    8432
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m03/kr-m03-01.ogg",
+     "seed": 8431,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.041,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "kr-m03/kr-m03-02.ogg",
+     "seed": 8432,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m04",
+   "kind": "music",
+   "files": [
+    "kr-m04/kr-m04-01.ogg",
+    "kr-m04/kr-m04-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 18.8,
+   "prompt": [
+    "Sparse chamber music, 75 BPM, 3/4, D major then D minor then D major again. Strings drop out, a single soft concert zither D, one pizzicato viola F over a low cello D, then zither D and F as two separate plucks with silence between, then a falling zither line F-sharp, E, D over a soft cello A that releases. Pianissimo, guilt, gentle, a lantern walking away. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very quiet Alpine zither phrases with long rests, close finger-plucked, a pizzicato viola note, a low cello, 75 BPM, D major turning D minor and back to D major, solemn and tender. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8441,
+    8442
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m04/kr-m04-01.ogg",
+     "seed": 8441,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m04/kr-m04-02.ogg",
+     "seed": 8442,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.042,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m05",
+   "kind": "music",
+   "files": [
+    "kr-m05/kr-m05-01.ogg",
+    "kr-m05/kr-m05-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 10.8,
+   "prompt": [
+    "One loud full creature motif then a dry stop, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Cello and bass trombone in unison play D, A-flat, rest, E-flat with a rusty iron bell hit, mezzo-piano, then two short falling cello notes E-flat, D against two quiet iron chain strokes, dying away to silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror sting with bass trombone and cello in unison, rusty bell struck and choked, short dry tail, then two quiet chain clinks and two falling cello notes, 100 BPM. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8451,
+    8452
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m05/kr-m05-01.ogg",
+     "seed": 8451,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.201,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m05/kr-m05-02.ogg",
+     "seed": 8452,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.239,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m06",
+   "kind": "music",
+   "files": [
+    "kr-m06/kr-m06-01.ogg",
+    "kr-m06/kr-m06-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 9.2,
+   "prompt": [
+    "Two soft zither chords only, A dominant seventh then D major, 75 BPM, pianissimo, the D chord settles and stops. Close finger-plucked concert zither, tender reassurance. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A single quiet concert zither cadence, A7 chord resolving to a D major chord, gentle, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8461,
+    8462
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m06/kr-m06-01.ogg",
+     "seed": 8461,
+     "durationSec": 9.2,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m06/kr-m06-02.ogg",
+     "seed": 8462,
+     "durationSec": 9.2,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.033,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "kr-m07",
+   "kind": "music",
+   "files": [
+    "kr-m07/kr-m07-01.ogg",
+    "kr-m07/kr-m07-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 25.2,
+   "prompt": [
+    "Chamber horror build, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). The creature motif D, A-flat, rest, E-flat on cello with its upper octave on viola, saved iron, a rest at the threshold, bass clarinet and cello alternating short D and E-flat, two dry viola down-bows A-flat and E-flat spaced apart with silence, then cello D, A-flat answered by viola E-flat, alternating cello and viola eighths with rests, finally measured rising violin tremolo A-flat to A natural over cello D to E-flat, growing mezzo-forte. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Slow creeping string tension, 100 BPM, cello and viola trading short notes on D, E-flat and A-flat with rests between cells, bass clarinet shadowing the cello, dry down-bow viola attacks near the face, ending in a rising measured violin tremolo, a monster in the hall. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8471,
+    8472
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m07/kr-m07-01.ogg",
+     "seed": 8471,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m07/kr-m07-02.ogg",
+     "seed": 8472,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.114,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m08",
+   "kind": "music",
+   "files": [
+    "kr-m08/kr-m08-01.ogg",
+    "kr-m08/kr-m08-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 150.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 150,
+   "loopable": false,
+   "durationSec": 12.4,
+   "prompt": [
+    "Fast horror charge, 150 BPM, D with flat second and flat fifth (E-flat, A-flat). A compressed creature motif forte attack falling to piano: cello and bass trombone in unison, rusty bell strokes, viola octave on the final E-flat, then descending violin and viola spiccato sixteenth notes E-flat, D, A-flat, E-flat with a bass drum hit and a low bowed double bass E-flat on the first bow attack, a dry chain stroke, then rising cello and viola sixteenths, cut off mid-run. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Orchestral horror rush, 150 BPM, descending violin and viola spiccato sixteenths, bass drum, bowed double bass, bass trombone tongued attacks, rusty iron bells, chain stroke, rising cello run that stops abruptly. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8482,
+    8481
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m08/kr-m08-01.ogg",
+     "seed": 8482,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 150.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.177,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m08/kr-m08-02.ogg",
+     "seed": 8481,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 150.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.192,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "kr-m09",
+   "kind": "music",
+   "files": [
+    "kr-m09/kr-m09-01.ogg",
+    "kr-m09/kr-m09-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 13.2,
+   "prompt": [
+    "Uneven slow procession, 100 BPM, D with flat second and flat fifth (E-flat, A-flat) turning to D major. Pizzicato cello and soft horn trade two bars of the creature motif D, A-flat, rest, E-flat, one iron chain stroke and a short D timpani hit with a bowed viola on the jerk, then one soft viola and cello D, A, F-sharp chord, pianissimo, released within a second. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet stalking chamber music, pizzicato cello, soft horn answering, a single chain clank, one dull timpani hit, bowed viola, then a gentle D major chord fading out, 100 BPM. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8491,
+    8492
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m09/kr-m09-01.ogg",
+     "seed": 8491,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.031,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m09/kr-m09-02.ogg",
+     "seed": 8492,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.094,
+     "loudnessLUFS": -16.3
+    }
+   ]
+  },
+  {
+   "id": "kr-m10",
+   "kind": "music",
+   "files": [
+    "kr-m10/kr-m10-01.ogg",
+    "kr-m10/kr-m10-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 18.8,
+   "prompt": [
+    "Warm zither lullaby that breaks, 75 BPM, 3/4. Close concert zither plays one rising Advent tune D, F-sharp, A, D in D major, then the tune turned upside down in D minor, dry hand-damped plucks with a missing note, one short cello D, E-flat answer, then one dry iron chain stroke and silence. Pianissimo, a child holding a chain at night. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender Alpine zither tune in D major that turns minor and broken, dry damped plucks, a gap where a note should be, a low cello answer, a single chain clink, 75 BPM, sparse and quiet. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8502,
+    8501
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m10/kr-m10-01.ogg",
+     "seed": 8502,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.184,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m10/kr-m10-02.ogg",
+     "seed": 8501,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.251,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m11",
+   "kind": "music",
+   "files": [
+    "kr-m11/kr-m11-01.ogg",
+    "kr-m11/kr-m11-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 12.4,
+   "prompt": [
+    "One complete small Advent tune on close concert zither, D, F-sharp, A, D, 75 BPM, D major, warm, with a soft cello A arriving on the top D, the phrase finishes and rings, pink morning. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A single warm plucked zither phrase rising to a high D with a soft low cello note under it, gentle sunrise, D major, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8512,
+    8511
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m11/kr-m11-01.ogg",
+     "seed": 8512,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m11/kr-m11-02.ogg",
+     "seed": 8511,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.078,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m12",
+   "kind": "music",
+   "files": [
+    "kr-m12/kr-m12-01.ogg",
+    "kr-m12/kr-m12-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 10.8,
+   "prompt": [
+    "One distant rusty iron bell with a short cello E-flat and its viola octave, 100 BPM, D with flat second and flat fifth (E-flat, A-flat), pianissimo, the answer decays into stillness. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A far-off iron bell, a quiet bowed cello E-flat and viola octave, empty and cold, then decay into silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8521,
+    8522
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m12/kr-m12-01.ogg",
+     "seed": 8521,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.064,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m12/kr-m12-02.ogg",
+     "seed": 8522,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.109,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m13",
+   "kind": "music",
+   "files": [
+    "kr-m13/kr-m13-01.ogg",
+    "kr-m13/kr-m13-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 13.2,
+   "prompt": [
+    "Approaching rhythmic metal, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Rusty iron bells, an iron chain and pizzicato cello play the creature rhythm D, A-flat, rest, E-flat, attacks coming closer and louder, a short horn answer on E-flat, then two short viola D strokes, an E-flat answer, and one dry chain stroke with a clipped viola E-flat choked short. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror build outside a door, iron bells and chain links ringing on a creeping rhythm, pizzicato cello, a short horn answer, two short viola notes, then one clipped viola note and a chain clank, 100 BPM, piano rising to mezzo-piano. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8531,
+    8532
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m13/kr-m13-01.ogg",
+     "seed": 8531,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.276,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m13/kr-m13-02.ogg",
+     "seed": 8532,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.304,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }

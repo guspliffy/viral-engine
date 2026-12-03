@@ -6838,6 +6838,249 @@
     "ambience"
    ]
   },
+  "ai/kr-iron-bell": {
+   "family": "unsorted",
+   "says": "one rusty iron bell stroke, dull clank (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-iron-bell/kr-iron-bell-01.wav",
+    "ai/kr-iron-bell/kr-iron-bell-02.wav",
+    "ai/kr-iron-bell/kr-iron-bell-03.wav",
+    "ai/kr-iron-bell/kr-iron-bell-04.wav",
+    "ai/kr-iron-bell/kr-iron-bell-05.wav",
+    "ai/kr-iron-bell/kr-iron-bell-06.wav",
+    "ai/kr-iron-bell/kr-iron-bell-07.wav",
+    "ai/kr-iron-bell/kr-iron-bell-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bell",
+    "iron",
+    "rusty"
+   ]
+  },
+  "ai/kr-chain-wood": {
+   "family": "unsorted",
+   "says": "iron chain links dragging on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-chain-wood/kr-chain-wood-01.wav",
+    "ai/kr-chain-wood/kr-chain-wood-02.wav",
+    "ai/kr-chain-wood/kr-chain-wood-03.wav",
+    "ai/kr-chain-wood/kr-chain-wood-04.wav",
+    "ai/kr-chain-wood/kr-chain-wood-05.wav",
+    "ai/kr-chain-wood/kr-chain-wood-06.wav",
+    "ai/kr-chain-wood/kr-chain-wood-07.wav",
+    "ai/kr-chain-wood/kr-chain-wood-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chain",
+    "wood"
+   ]
+  },
+  "ai/kr-chain-snow": {
+   "family": "unsorted",
+   "says": "iron chain dragged in snow, muffled links (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-chain-snow/kr-chain-snow-01.wav",
+    "ai/kr-chain-snow/kr-chain-snow-02.wav",
+    "ai/kr-chain-snow/kr-chain-snow-03.wav",
+    "ai/kr-chain-snow/kr-chain-snow-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chain",
+    "snow"
+   ]
+  },
+  "ai/kr-chain-snap": {
+   "family": "unsorted",
+   "says": "one iron chain snapping taut, hard metal clank (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-chain-snap/kr-chain-snap-01.wav",
+    "ai/kr-chain-snap/kr-chain-snap-02.wav",
+    "ai/kr-chain-snap/kr-chain-snap-03.wav",
+    "ai/kr-chain-snap/kr-chain-snap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chain",
+    "taut"
+   ]
+  },
+  "ai/kr-hoof-stairs": {
+   "family": "unsorted",
+   "says": "a single hard hoof clop on a wooden stair (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-hoof-stairs/kr-hoof-stairs-01.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-02.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-03.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-04.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-05.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-06.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-07.wav",
+    "ai/kr-hoof-stairs/kr-hoof-stairs-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hoof",
+    "stairs",
+    "wood"
+   ]
+  },
+  "ai/kr-cowbells": {
+   "family": "unsorted",
+   "says": "cowbells shaking and clanging together (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-cowbells/kr-cowbells-01.wav",
+    "ai/kr-cowbells/kr-cowbells-02.wav",
+    "ai/kr-cowbells/kr-cowbells-03.wav",
+    "ai/kr-cowbells/kr-cowbells-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cowbell",
+    "bells"
+   ]
+  },
+  "ai/kr-door-burst": {
+   "family": "unsorted",
+   "says": "a heavy wooden door bursts open, wind rushes in (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-door-burst/kr-door-burst-01.wav",
+    "ai/kr-door-burst/kr-door-burst-02.wav",
+    "ai/kr-door-burst/kr-door-burst-03.wav",
+    "ai/kr-door-burst/kr-door-burst-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "wind",
+    "burst"
+   ]
+  },
+  "ai/kr-wind-door": {
+   "family": "unsorted",
+   "says": "cold winter wind at a door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-wind-door/kr-wind-door-01.wav",
+    "ai/kr-wind-door/kr-wind-door-02.wav",
+    "ai/kr-wind-door/kr-wind-door-03.wav",
+    "ai/kr-wind-door/kr-wind-door-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "wind",
+    "winter"
+   ]
+  },
+  "ai/kr-growl": {
+   "family": "unsorted",
+   "says": "a low animal growl, deep and throaty (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-growl/kr-growl-01.wav",
+    "ai/kr-growl/kr-growl-02.wav",
+    "ai/kr-growl/kr-growl-03.wav",
+    "ai/kr-growl/kr-growl-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "growl",
+    "creature"
+   ]
+  },
+  "ai/kr-roar": {
+   "family": "unsorted",
+   "says": "one loud beast roar (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-roar/kr-roar-01.wav",
+    "ai/kr-roar/kr-roar-02.wav",
+    "ai/kr-roar/kr-roar-03.wav",
+    "ai/kr-roar/kr-roar-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "roar",
+    "creature"
+   ]
+  },
+  "ai/kr-breath-wet": {
+   "family": "unsorted",
+   "says": "heavy wet steaming breath of a large animal (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-breath-wet/kr-breath-wet-01.wav",
+    "ai/kr-breath-wet/kr-breath-wet-02.wav",
+    "ai/kr-breath-wet/kr-breath-wet-03.wav",
+    "ai/kr-breath-wet/kr-breath-wet-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "wet",
+    "steam"
+   ]
+  },
+  "ai/kr-basket-creak": {
+   "family": "unsorted",
+   "says": "a wicker basket creaking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-basket-creak/kr-basket-creak-01.wav",
+    "ai/kr-basket-creak/kr-basket-creak-02.wav",
+    "ai/kr-basket-creak/kr-basket-creak-03.wav",
+    "ai/kr-basket-creak/kr-basket-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "basket",
+    "creak",
+    "wicker"
+   ]
+  },
+  "ai/kr-page-turn": {
+   "family": "unsorted",
+   "says": "one heavy book page turning (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-page-turn/kr-page-turn-01.wav",
+    "ai/kr-page-turn/kr-page-turn-02.wav",
+    "ai/kr-page-turn/kr-page-turn-03.wav",
+    "ai/kr-page-turn/kr-page-turn-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "page",
+    "book",
+    "paper"
+   ]
+  },
+  "ai/kr-church-bell": {
+   "family": "unsorted",
+   "says": "a church bell tolling far away (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/kr-church-bell/kr-church-bell-01.wav",
+    "ai/kr-church-bell/kr-church-bell-02.wav",
+    "ai/kr-church-bell/kr-church-bell-03.wav",
+    "ai/kr-church-bell/kr-church-bell-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "church",
+    "bell",
+    "far"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

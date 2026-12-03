@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
     }
    ]
   },
@@ -19536,6 +19536,1233 @@
      "clap": -0.191,
      "snrDb": 0.0,
      "loudnessLUFS": -14.1
+    }
+   ]
+  },
+  {
+   "id": "kr-iron-bell",
+   "kind": "sfx",
+   "files": [
+    "kr-iron-bell/kr-iron-bell-01.wav",
+    "kr-iron-bell/kr-iron-bell-02.wav",
+    "kr-iron-bell/kr-iron-bell-03.wav",
+    "kr-iron-bell/kr-iron-bell-04.wav",
+    "kr-iron-bell/kr-iron-bell-05.wav",
+    "kr-iron-bell/kr-iron-bell-06.wav",
+    "kr-iron-bell/kr-iron-bell-07.wav",
+    "kr-iron-bell/kr-iron-bell-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bell",
+    "iron",
+    "rusty"
+   ],
+   "durationSec": 0.726,
+   "prompt": [
+    "a single rusty iron hand bell struck once, dull clanking metal ring, dry old iron, close, realistic, no music",
+    "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music"
+   ],
+   "seed": [
+    8785,
+    8785,
+    8784,
+    8785,
+    8786,
+    8784,
+    8785,
+    8784
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-iron-bell/kr-iron-bell-01.wav",
+     "take": "p1-s8785",
+     "prompt": "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music",
+     "seed": 8785,
+     "startSec": 1.222,
+     "durationSec": 0.493,
+     "clap": 0.019,
+     "snrDb": 55.7,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-02.wav",
+     "take": "p1-s8785",
+     "prompt": "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music",
+     "seed": 8785,
+     "startSec": 0.289,
+     "durationSec": 0.547,
+     "clap": 0.013,
+     "snrDb": 56.0,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-03.wav",
+     "take": "p1-s8784",
+     "prompt": "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music",
+     "seed": 8784,
+     "startSec": 0.623,
+     "durationSec": 0.857,
+     "clap": -0.021,
+     "snrDb": 64.3,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-04.wav",
+     "take": "p1-s8785",
+     "prompt": "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music",
+     "seed": 8785,
+     "startSec": 5.066,
+     "durationSec": 0.666,
+     "clap": -0.021,
+     "snrDb": 63.9,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-05.wav",
+     "take": "p0-s8786",
+     "prompt": "a single rusty iron hand bell struck once, dull clanking metal ring, dry old iron, close, realistic, no music",
+     "seed": 8786,
+     "startSec": 0.115,
+     "durationSec": 1.113,
+     "clap": -0.046,
+     "snrDb": 81.9,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-06.wav",
+     "take": "p1-s8784",
+     "prompt": "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music",
+     "seed": 8784,
+     "startSec": 7.266,
+     "durationSec": 0.469,
+     "clap": -0.056,
+     "snrDb": 64.7,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-07.wav",
+     "take": "p0-s8785",
+     "prompt": "a single rusty iron hand bell struck once, dull clanking metal ring, dry old iron, close, realistic, no music",
+     "seed": 8785,
+     "startSec": 0.301,
+     "durationSec": 1.182,
+     "clap": -0.074,
+     "snrDb": 76.3,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "kr-iron-bell/kr-iron-bell-08.wav",
+     "take": "p0-s8784",
+     "prompt": "a single rusty iron hand bell struck once, dull clanking metal ring, dry old iron, close, realistic, no music",
+     "seed": 8784,
+     "startSec": 5.496,
+     "durationSec": 0.785,
+     "clap": -0.097,
+     "snrDb": 86.5,
+     "loudnessLUFS": -17.7
+    }
+   ]
+  },
+  {
+   "id": "kr-chain-wood",
+   "kind": "sfx",
+   "files": [
+    "kr-chain-wood/kr-chain-wood-01.wav",
+    "kr-chain-wood/kr-chain-wood-02.wav",
+    "kr-chain-wood/kr-chain-wood-03.wav",
+    "kr-chain-wood/kr-chain-wood-04.wav",
+    "kr-chain-wood/kr-chain-wood-05.wav",
+    "kr-chain-wood/kr-chain-wood-06.wav",
+    "kr-chain-wood/kr-chain-wood-07.wav",
+    "kr-chain-wood/kr-chain-wood-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chain",
+    "wood"
+   ],
+   "durationSec": 0.299,
+   "prompt": [
+    "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+    "an iron chain pulled link by link across a wooden stair, rattling and knocking, realistic, no music"
+   ],
+   "seed": [
+    8792,
+    8791,
+    8792,
+    8793,
+    8792,
+    8792,
+    8791,
+    8793
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-chain-wood/kr-chain-wood-01.wav",
+     "take": "p0-s8792",
+     "prompt": "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+     "seed": 8792,
+     "startSec": 4.737,
+     "durationSec": 0.311,
+     "clap": -0.079,
+     "snrDb": 52.6,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-02.wav",
+     "take": "p0-s8791",
+     "prompt": "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+     "seed": 8791,
+     "startSec": 1.776,
+     "durationSec": 0.673,
+     "clap": -0.106,
+     "snrDb": 64.7,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-03.wav",
+     "take": "p0-s8792",
+     "prompt": "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+     "seed": 8792,
+     "startSec": 5.567,
+     "durationSec": 0.284,
+     "clap": -0.122,
+     "snrDb": 46.9,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-04.wav",
+     "take": "p0-s8793",
+     "prompt": "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+     "seed": 8793,
+     "startSec": 1.078,
+     "durationSec": 0.243,
+     "clap": -0.141,
+     "snrDb": 56.4,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-05.wav",
+     "take": "p1-s8792",
+     "prompt": "an iron chain pulled link by link across a wooden stair, rattling and knocking, realistic, no music",
+     "seed": 8792,
+     "startSec": 6.989,
+     "durationSec": 0.316,
+     "clap": -0.152,
+     "snrDb": 40.4,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-06.wav",
+     "take": "p1-s8792",
+     "prompt": "an iron chain pulled link by link across a wooden stair, rattling and knocking, realistic, no music",
+     "seed": 8792,
+     "startSec": 0.439,
+     "durationSec": 0.306,
+     "clap": -0.161,
+     "snrDb": 47.8,
+     "loudnessLUFS": -21.3
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-07.wav",
+     "take": "p0-s8791",
+     "prompt": "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+     "seed": 8791,
+     "startSec": 4.447,
+     "durationSec": 0.293,
+     "clap": -0.161,
+     "snrDb": 67.3,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "kr-chain-wood/kr-chain-wood-08.wav",
+     "take": "p0-s8793",
+     "prompt": "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+     "seed": 8793,
+     "startSec": 2.325,
+     "durationSec": 0.247,
+     "clap": -0.166,
+     "snrDb": 48.6,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "kr-chain-snow",
+   "kind": "sfx",
+   "files": [
+    "kr-chain-snow/kr-chain-snow-01.wav",
+    "kr-chain-snow/kr-chain-snow-02.wav",
+    "kr-chain-snow/kr-chain-snow-03.wav",
+    "kr-chain-snow/kr-chain-snow-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chain",
+    "snow"
+   ],
+   "durationSec": 4.204,
+   "prompt": [
+    "a heavy iron chain dragged through crunchy snow, soft scraping and dull link clinks, quiet winter night, realistic, no music",
+    "an iron chain trailing and hissing across deep snow, muffled links, realistic, no music"
+   ],
+   "seed": [
+    8791,
+    8791,
+    8793,
+    8793
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-chain-snow/kr-chain-snow-01.wav",
+     "take": "p1-s8791",
+     "prompt": "an iron chain trailing and hissing across deep snow, muffled links, realistic, no music",
+     "seed": 8791,
+     "startSec": 5.37,
+     "durationSec": 4.405,
+     "clap": 0.023,
+     "snrDb": 61.5,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "kr-chain-snow/kr-chain-snow-02.wav",
+     "take": "p1-s8791",
+     "prompt": "an iron chain trailing and hissing across deep snow, muffled links, realistic, no music",
+     "seed": 8791,
+     "startSec": 0.3,
+     "durationSec": 4.289,
+     "clap": -0.002,
+     "snrDb": 55.8,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "kr-chain-snow/kr-chain-snow-03.wav",
+     "take": "p0-s8793",
+     "prompt": "a heavy iron chain dragged through crunchy snow, soft scraping and dull link clinks, quiet winter night, realistic, no music",
+     "seed": 8793,
+     "startSec": 5.987,
+     "durationSec": 2.236,
+     "clap": -0.022,
+     "snrDb": 46.2,
+     "loudnessLUFS": -22.7
+    },
+    {
+     "file": "kr-chain-snow/kr-chain-snow-04.wav",
+     "take": "p1-s8793",
+     "prompt": "an iron chain trailing and hissing across deep snow, muffled links, realistic, no music",
+     "seed": 8793,
+     "startSec": 0.161,
+     "durationSec": 4.12,
+     "clap": -0.031,
+     "snrDb": 53.7,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "kr-chain-snap",
+   "kind": "sfx",
+   "files": [
+    "kr-chain-snap/kr-chain-snap-01.wav",
+    "kr-chain-snap/kr-chain-snap-02.wav",
+    "kr-chain-snap/kr-chain-snap-03.wav",
+    "kr-chain-snap/kr-chain-snap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chain",
+    "taut"
+   ],
+   "durationSec": 0.556,
+   "prompt": [
+    "a heavy iron chain suddenly snapping taut, one sharp metallic clank and a short ring, close, realistic, no music",
+    "a loose iron chain pulled tight with a single hard metal jerk, realistic, no music"
+   ],
+   "seed": [
+    8791,
+    8793,
+    8791,
+    8792
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-chain-snap/kr-chain-snap-01.wav",
+     "take": "p0-s8791",
+     "prompt": "a heavy iron chain suddenly snapping taut, one sharp metallic clank and a short ring, close, realistic, no music",
+     "seed": 8791,
+     "startSec": 5.966,
+     "durationSec": 0.585,
+     "clap": 0.122,
+     "snrDb": 61.1,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "kr-chain-snap/kr-chain-snap-02.wav",
+     "take": "p0-s8793",
+     "prompt": "a heavy iron chain suddenly snapping taut, one sharp metallic clank and a short ring, close, realistic, no music",
+     "seed": 8793,
+     "startSec": 0.566,
+     "durationSec": 0.401,
+     "clap": 0.064,
+     "snrDb": 77.3,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-chain-snap/kr-chain-snap-03.wav",
+     "take": "p0-s8791",
+     "prompt": "a heavy iron chain suddenly snapping taut, one sharp metallic clank and a short ring, close, realistic, no music",
+     "seed": 8791,
+     "startSec": 0.546,
+     "durationSec": 0.528,
+     "clap": 0.045,
+     "snrDb": 57.9,
+     "loudnessLUFS": -18.4
+    },
+    {
+     "file": "kr-chain-snap/kr-chain-snap-04.wav",
+     "take": "p0-s8792",
+     "prompt": "a heavy iron chain suddenly snapping taut, one sharp metallic clank and a short ring, close, realistic, no music",
+     "seed": 8792,
+     "startSec": 3.969,
+     "durationSec": 1.563,
+     "clap": 0.019,
+     "snrDb": 69.0,
+     "loudnessLUFS": -23.6
+    }
+   ]
+  },
+  {
+   "id": "kr-hoof-stairs",
+   "kind": "sfx",
+   "files": [
+    "kr-hoof-stairs/kr-hoof-stairs-01.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-02.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-03.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-04.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-05.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-06.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-07.wav",
+    "kr-hoof-stairs/kr-hoof-stairs-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hoof",
+    "stairs",
+    "wood"
+   ],
+   "durationSec": 0.434,
+   "prompt": [
+    "hard cloven hooves clopping slowly up old wooden stairs, heavy hollow clacks, one step at a time, close, realistic, no music",
+    "a goat-like animal with hooves climbing creaking wooden steps, slow heavy clops on wood, realistic, no music"
+   ],
+   "seed": [
+    8800,
+    8798,
+    8798,
+    8798,
+    8800,
+    8799,
+    8800,
+    8798
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-01.wav",
+     "take": "p0-s8800",
+     "prompt": "hard cloven hooves clopping slowly up old wooden stairs, heavy hollow clacks, one step at a time, close, realistic, no music",
+     "seed": 8800,
+     "startSec": 2.776,
+     "durationSec": 0.451,
+     "clap": 0.124,
+     "snrDb": 62.7,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-02.wav",
+     "take": "p1-s8798",
+     "prompt": "a goat-like animal with hooves climbing creaking wooden steps, slow heavy clops on wood, realistic, no music",
+     "seed": 8798,
+     "startSec": 6.429,
+     "durationSec": 0.418,
+     "clap": 0.102,
+     "snrDb": 47.0,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-03.wav",
+     "take": "p1-s8798",
+     "prompt": "a goat-like animal with hooves climbing creaking wooden steps, slow heavy clops on wood, realistic, no music",
+     "seed": 8798,
+     "startSec": 8.992,
+     "durationSec": 0.337,
+     "clap": 0.09,
+     "snrDb": 48.2,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-04.wav",
+     "take": "p1-s8798",
+     "prompt": "a goat-like animal with hooves climbing creaking wooden steps, slow heavy clops on wood, realistic, no music",
+     "seed": 8798,
+     "startSec": 4.06,
+     "durationSec": 0.468,
+     "clap": 0.084,
+     "snrDb": 49.7,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-05.wav",
+     "take": "p0-s8800",
+     "prompt": "hard cloven hooves clopping slowly up old wooden stairs, heavy hollow clacks, one step at a time, close, realistic, no music",
+     "seed": 8800,
+     "startSec": 6.205,
+     "durationSec": 0.531,
+     "clap": 0.082,
+     "snrDb": 59.9,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-06.wav",
+     "take": "p0-s8799",
+     "prompt": "hard cloven hooves clopping slowly up old wooden stairs, heavy hollow clacks, one step at a time, close, realistic, no music",
+     "seed": 8799,
+     "startSec": 2.494,
+     "durationSec": 0.466,
+     "clap": 0.079,
+     "snrDb": 62.1,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-07.wav",
+     "take": "p1-s8800",
+     "prompt": "a goat-like animal with hooves climbing creaking wooden steps, slow heavy clops on wood, realistic, no music",
+     "seed": 8800,
+     "startSec": 2.784,
+     "durationSec": 0.405,
+     "clap": 0.071,
+     "snrDb": 47.3,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "kr-hoof-stairs/kr-hoof-stairs-08.wav",
+     "take": "p0-s8798",
+     "prompt": "hard cloven hooves clopping slowly up old wooden stairs, heavy hollow clacks, one step at a time, close, realistic, no music",
+     "seed": 8798,
+     "startSec": 2.291,
+     "durationSec": 0.266,
+     "clap": 0.067,
+     "snrDb": 55.7,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "kr-cowbells",
+   "kind": "sfx",
+   "files": [
+    "kr-cowbells/kr-cowbells-01.wav",
+    "kr-cowbells/kr-cowbells-02.wav",
+    "kr-cowbells/kr-cowbells-03.wav",
+    "kr-cowbells/kr-cowbells-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cowbell",
+    "bells"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "several cowbells shaken and clanking together, alpine festival costume, clanging metal bells, realistic, no music",
+    "a bunch of big brass cow bells rattling loudly as someone runs, realistic, no music"
+   ],
+   "seed": [
+    8779,
+    8777,
+    8779,
+    8778
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-cowbells/kr-cowbells-01.wav",
+     "take": "p1-s8779",
+     "prompt": "a bunch of big brass cow bells rattling loudly as someone runs, realistic, no music",
+     "seed": 8779,
+     "startSec": 0.45,
+     "durationSec": 5.0,
+     "clap": 0.054,
+     "snrDb": 47.6,
+     "loudnessLUFS": -16.7
+    },
+    {
+     "file": "kr-cowbells/kr-cowbells-02.wav",
+     "take": "p1-s8777",
+     "prompt": "a bunch of big brass cow bells rattling loudly as someone runs, realistic, no music",
+     "seed": 8777,
+     "startSec": 0.218,
+     "durationSec": 5.0,
+     "clap": 0.051,
+     "snrDb": 42.3,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "kr-cowbells/kr-cowbells-03.wav",
+     "take": "p0-s8779",
+     "prompt": "several cowbells shaken and clanking together, alpine festival costume, clanging metal bells, realistic, no music",
+     "seed": 8779,
+     "startSec": 0.97,
+     "durationSec": 5.0,
+     "clap": 0.011,
+     "snrDb": 38.5,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "kr-cowbells/kr-cowbells-04.wav",
+     "take": "p0-s8778",
+     "prompt": "several cowbells shaken and clanking together, alpine festival costume, clanging metal bells, realistic, no music",
+     "seed": 8778,
+     "startSec": 0.155,
+     "durationSec": 5.0,
+     "clap": -0.033,
+     "snrDb": 49.5,
+     "loudnessLUFS": -23.4
+    }
+   ]
+  },
+  {
+   "id": "kr-door-burst",
+   "kind": "sfx",
+   "files": [
+    "kr-door-burst/kr-door-burst-01.wav",
+    "kr-door-burst/kr-door-burst-02.wav",
+    "kr-door-burst/kr-door-burst-03.wav",
+    "kr-door-burst/kr-door-burst-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "door",
+    "wind",
+    "burst"
+   ],
+   "durationSec": 1.885,
+   "prompt": [
+    "a heavy wooden door bursting open with a bang and a gust of freezing winter wind rushing in, realistic, no music",
+    "a farmhouse door flung open hard against the wall, wood crash, icy wind howling in, realistic, no music"
+   ],
+   "seed": [
+    8793,
+    8791,
+    8792,
+    8792
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-door-burst/kr-door-burst-01.wav",
+     "take": "p0-s8793",
+     "prompt": "a heavy wooden door bursting open with a bang and a gust of freezing winter wind rushing in, realistic, no music",
+     "seed": 8793,
+     "startSec": 1.957,
+     "durationSec": 3.114,
+     "clap": 0.167,
+     "snrDb": 89.9,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "kr-door-burst/kr-door-burst-02.wav",
+     "take": "p1-s8791",
+     "prompt": "a farmhouse door flung open hard against the wall, wood crash, icy wind howling in, realistic, no music",
+     "seed": 8791,
+     "startSec": 1.52,
+     "durationSec": 1.652,
+     "clap": 0.102,
+     "snrDb": 90.5,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "kr-door-burst/kr-door-burst-03.wav",
+     "take": "p0-s8792",
+     "prompt": "a heavy wooden door bursting open with a bang and a gust of freezing winter wind rushing in, realistic, no music",
+     "seed": 8792,
+     "startSec": 1.365,
+     "durationSec": 2.118,
+     "clap": 0.071,
+     "snrDb": 81.4,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "kr-door-burst/kr-door-burst-04.wav",
+     "take": "p0-s8792",
+     "prompt": "a heavy wooden door bursting open with a bang and a gust of freezing winter wind rushing in, realistic, no music",
+     "seed": 8792,
+     "startSec": 7.739,
+     "durationSec": 1.032,
+     "clap": 0.065,
+     "snrDb": 88.9,
+     "loudnessLUFS": -16.7
+    }
+   ]
+  },
+  {
+   "id": "kr-wind-door",
+   "kind": "sfx",
+   "files": [
+    "kr-wind-door/kr-wind-door-01.wav",
+    "kr-wind-door/kr-wind-door-02.wav",
+    "kr-wind-door/kr-wind-door-03.wav",
+    "kr-wind-door/kr-wind-door-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "wind",
+    "winter"
+   ],
+   "durationSec": 8.498,
+   "prompt": [
+    "cold winter wind howling at a cracked open door, soft, steady, gusting, realistic, no music",
+    "freezing wind blowing through a doorway into a house at night, whistling, realistic, no music"
+   ],
+   "seed": [
+    8785,
+    8785,
+    8786,
+    8784
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-wind-door/kr-wind-door-01.wav",
+     "take": "p0-s8785",
+     "prompt": "cold winter wind howling at a cracked open door, soft, steady, gusting, realistic, no music",
+     "seed": 8785,
+     "startSec": 0.595,
+     "durationSec": 8.147,
+     "clap": 0.013,
+     "snrDb": 23.5,
+     "loudnessLUFS": -12.7
+    },
+    {
+     "file": "kr-wind-door/kr-wind-door-02.wav",
+     "take": "p1-s8785",
+     "prompt": "freezing wind blowing through a doorway into a house at night, whistling, realistic, no music",
+     "seed": 8785,
+     "startSec": 0.829,
+     "durationSec": 8.648,
+     "clap": -0.038,
+     "snrDb": 54.8,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "kr-wind-door/kr-wind-door-03.wav",
+     "take": "p1-s8786",
+     "prompt": "freezing wind blowing through a doorway into a house at night, whistling, realistic, no music",
+     "seed": 8786,
+     "startSec": 1.168,
+     "durationSec": 8.524,
+     "clap": -0.069,
+     "snrDb": 54.2,
+     "loudnessLUFS": -10.4
+    },
+    {
+     "file": "kr-wind-door/kr-wind-door-04.wav",
+     "take": "p1-s8784",
+     "prompt": "freezing wind blowing through a doorway into a house at night, whistling, realistic, no music",
+     "seed": 8784,
+     "startSec": 0.653,
+     "durationSec": 8.472,
+     "clap": -0.078,
+     "snrDb": 42.7,
+     "loudnessLUFS": -13.9
+    }
+   ]
+  },
+  {
+   "id": "kr-growl",
+   "kind": "sfx",
+   "files": [
+    "kr-growl/kr-growl-01.wav",
+    "kr-growl/kr-growl-02.wav",
+    "kr-growl/kr-growl-03.wav",
+    "kr-growl/kr-growl-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "growl",
+    "creature"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a low animal growl, deep throaty rumble of a large beast, close, realistic, no music",
+    "a big dangerous creature growling low and rough in the dark, realistic, no music"
+   ],
+   "seed": [
+    8756,
+    8758,
+    8757,
+    8758
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-growl/kr-growl-01.wav",
+     "take": "p0-s8756",
+     "prompt": "a low animal growl, deep throaty rumble of a large beast, close, realistic, no music",
+     "seed": 8756,
+     "startSec": 0.124,
+     "durationSec": 4.0,
+     "clap": 0.154,
+     "snrDb": 70.9,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "kr-growl/kr-growl-02.wav",
+     "take": "p0-s8758",
+     "prompt": "a low animal growl, deep throaty rumble of a large beast, close, realistic, no music",
+     "seed": 8758,
+     "startSec": 0.212,
+     "durationSec": 4.0,
+     "clap": 0.08,
+     "snrDb": 39.9,
+     "loudnessLUFS": -12.6
+    },
+    {
+     "file": "kr-growl/kr-growl-03.wav",
+     "take": "p0-s8757",
+     "prompt": "a low animal growl, deep throaty rumble of a large beast, close, realistic, no music",
+     "seed": 8757,
+     "startSec": 0.224,
+     "durationSec": 4.0,
+     "clap": 0.071,
+     "snrDb": 54.0,
+     "loudnessLUFS": -13.3
+    },
+    {
+     "file": "kr-growl/kr-growl-04.wav",
+     "take": "p1-s8758",
+     "prompt": "a big dangerous creature growling low and rough in the dark, realistic, no music",
+     "seed": 8758,
+     "startSec": 0.264,
+     "durationSec": 4.0,
+     "clap": 0.009,
+     "snrDb": 37.7,
+     "loudnessLUFS": -13.2
+    }
+   ]
+  },
+  {
+   "id": "kr-roar",
+   "kind": "sfx",
+   "files": [
+    "kr-roar/kr-roar-01.wav",
+    "kr-roar/kr-roar-02.wav",
+    "kr-roar/kr-roar-03.wav",
+    "kr-roar/kr-roar-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "roar",
+    "creature"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "one loud roar of a huge monstrous beast, deep and raw, close, realistic, no music",
+    "a short furious monster roar with deep guttural rasp, realistic, no music"
+   ],
+   "seed": [
+    8751,
+    8750,
+    8749,
+    8750
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-roar/kr-roar-01.wav",
+     "take": "p1-s8751",
+     "prompt": "a short furious monster roar with deep guttural rasp, realistic, no music",
+     "seed": 8751,
+     "startSec": 0.5,
+     "durationSec": 4.0,
+     "clap": -0.0,
+     "snrDb": 57.0,
+     "loudnessLUFS": -12.5
+    },
+    {
+     "file": "kr-roar/kr-roar-02.wav",
+     "take": "p1-s8750",
+     "prompt": "a short furious monster roar with deep guttural rasp, realistic, no music",
+     "seed": 8750,
+     "startSec": 0.443,
+     "durationSec": 4.0,
+     "clap": -0.03,
+     "snrDb": 64.9,
+     "loudnessLUFS": -13.7
+    },
+    {
+     "file": "kr-roar/kr-roar-03.wav",
+     "take": "p1-s8749",
+     "prompt": "a short furious monster roar with deep guttural rasp, realistic, no music",
+     "seed": 8749,
+     "startSec": 0.352,
+     "durationSec": 4.0,
+     "clap": -0.03,
+     "snrDb": 56.5,
+     "loudnessLUFS": -11.7
+    },
+    {
+     "file": "kr-roar/kr-roar-04.wav",
+     "take": "p1-s8750",
+     "prompt": "a short furious monster roar with deep guttural rasp, realistic, no music",
+     "seed": 8750,
+     "startSec": 5.044,
+     "durationSec": 3.936,
+     "clap": -0.073,
+     "snrDb": 63.4,
+     "loudnessLUFS": -16.7
+    }
+   ]
+  },
+  {
+   "id": "kr-breath-wet",
+   "kind": "sfx",
+   "files": [
+    "kr-breath-wet/kr-breath-wet-01.wav",
+    "kr-breath-wet/kr-breath-wet-02.wav",
+    "kr-breath-wet/kr-breath-wet-03.wav",
+    "kr-breath-wet/kr-breath-wet-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "wet",
+    "steam"
+   ],
+   "durationSec": 3.989,
+   "prompt": [
+    "a huge beast breathing slowly out through wet nostrils, steam snorting, heavy wet exhale, close, realistic, no music",
+    "slow heavy wet breaths of a large animal in the cold, snorts and moist exhales, realistic, no music"
+   ],
+   "seed": [
+    8792,
+    8791,
+    8791,
+    8792
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-breath-wet/kr-breath-wet-01.wav",
+     "take": "p1-s8792",
+     "prompt": "slow heavy wet breaths of a large animal in the cold, snorts and moist exhales, realistic, no music",
+     "seed": 8792,
+     "startSec": 5.22,
+     "durationSec": 3.978,
+     "clap": 0.181,
+     "snrDb": 47.1,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "kr-breath-wet/kr-breath-wet-02.wav",
+     "take": "p1-s8791",
+     "prompt": "slow heavy wet breaths of a large animal in the cold, snorts and moist exhales, realistic, no music",
+     "seed": 8791,
+     "startSec": 5.917,
+     "durationSec": 1.13,
+     "clap": 0.158,
+     "snrDb": 47.7,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "kr-breath-wet/kr-breath-wet-03.wav",
+     "take": "p0-s8791",
+     "prompt": "a huge beast breathing slowly out through wet nostrils, steam snorting, heavy wet exhale, close, realistic, no music",
+     "seed": 8791,
+     "startSec": 0.256,
+     "durationSec": 4.0,
+     "clap": 0.153,
+     "snrDb": 72.9,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "kr-breath-wet/kr-breath-wet-04.wav",
+     "take": "p1-s8792",
+     "prompt": "slow heavy wet breaths of a large animal in the cold, snorts and moist exhales, realistic, no music",
+     "seed": 8792,
+     "startSec": 0.416,
+     "durationSec": 4.0,
+     "clap": 0.136,
+     "snrDb": 42.2,
+     "loudnessLUFS": -19.7
+    }
+   ]
+  },
+  {
+   "id": "kr-basket-creak",
+   "kind": "sfx",
+   "files": [
+    "kr-basket-creak/kr-basket-creak-01.wav",
+    "kr-basket-creak/kr-basket-creak-02.wav",
+    "kr-basket-creak/kr-basket-creak-03.wav",
+    "kr-basket-creak/kr-basket-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "basket",
+    "creak",
+    "wicker"
+   ],
+   "durationSec": 1.345,
+   "prompt": [
+    "an old wicker basket creaking and straining as it is picked up, dry woven reed creak, close, realistic, no music",
+    "a large wicker basket on someone's back creaking, reed straps rubbing, realistic, no music"
+   ],
+   "seed": [
+    8805,
+    8805,
+    8807,
+    8806
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-basket-creak/kr-basket-creak-01.wav",
+     "take": "p1-s8805",
+     "prompt": "a large wicker basket on someone's back creaking, reed straps rubbing, realistic, no music",
+     "seed": 8805,
+     "startSec": 0.46,
+     "durationSec": 3.0,
+     "clap": 0.181,
+     "snrDb": 56.0,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "kr-basket-creak/kr-basket-creak-02.wav",
+     "take": "p0-s8805",
+     "prompt": "an old wicker basket creaking and straining as it is picked up, dry woven reed creak, close, realistic, no music",
+     "seed": 8805,
+     "startSec": 3.577,
+     "durationSec": 0.64,
+     "clap": 0.181,
+     "snrDb": 57.8,
+     "loudnessLUFS": -18.4
+    },
+    {
+     "file": "kr-basket-creak/kr-basket-creak-03.wav",
+     "take": "p1-s8807",
+     "prompt": "a large wicker basket on someone's back creaking, reed straps rubbing, realistic, no music",
+     "seed": 8807,
+     "startSec": 0.141,
+     "durationSec": 1.574,
+     "clap": 0.176,
+     "snrDb": 48.8,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "kr-basket-creak/kr-basket-creak-04.wav",
+     "take": "p0-s8806",
+     "prompt": "an old wicker basket creaking and straining as it is picked up, dry woven reed creak, close, realistic, no music",
+     "seed": 8806,
+     "startSec": 0.518,
+     "durationSec": 1.116,
+     "clap": 0.173,
+     "snrDb": 64.0,
+     "loudnessLUFS": -17.3
+    }
+   ]
+  },
+  {
+   "id": "kr-page-turn",
+   "kind": "sfx",
+   "files": [
+    "kr-page-turn/kr-page-turn-01.wav",
+    "kr-page-turn/kr-page-turn-02.wav",
+    "kr-page-turn/kr-page-turn-03.wav",
+    "kr-page-turn/kr-page-turn-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "page",
+    "book",
+    "paper"
+   ],
+   "durationSec": 1.317,
+   "prompt": [
+    "one thick old book page slowly turning, heavy paper rustle, quiet room, realistic, no music",
+    "a large book opened and a page turned, stiff parchment, close, realistic, no music"
+   ],
+   "seed": [
+    8785,
+    8785,
+    8785,
+    8786
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-page-turn/kr-page-turn-01.wav",
+     "take": "p0-s8785",
+     "prompt": "one thick old book page slowly turning, heavy paper rustle, quiet room, realistic, no music",
+     "seed": 8785,
+     "startSec": 4.968,
+     "durationSec": 1.202,
+     "clap": 0.154,
+     "snrDb": 51.5,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "kr-page-turn/kr-page-turn-02.wav",
+     "take": "p0-s8785",
+     "prompt": "one thick old book page slowly turning, heavy paper rustle, quiet room, realistic, no music",
+     "seed": 8785,
+     "startSec": 2.71,
+     "durationSec": 1.432,
+     "clap": 0.13,
+     "snrDb": 53.9,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "kr-page-turn/kr-page-turn-03.wav",
+     "take": "p1-s8785",
+     "prompt": "a large book opened and a page turned, stiff parchment, close, realistic, no music",
+     "seed": 8785,
+     "startSec": 5.353,
+     "durationSec": 1.552,
+     "clap": 0.107,
+     "snrDb": 75.5,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "kr-page-turn/kr-page-turn-04.wav",
+     "take": "p0-s8786",
+     "prompt": "one thick old book page slowly turning, heavy paper rustle, quiet room, realistic, no music",
+     "seed": 8786,
+     "startSec": 0.434,
+     "durationSec": 0.815,
+     "clap": 0.106,
+     "snrDb": 61.5,
+     "loudnessLUFS": -23.2
+    }
+   ]
+  },
+  {
+   "id": "kr-church-bell",
+   "kind": "sfx",
+   "files": [
+    "kr-church-bell/kr-church-bell-01.wav",
+    "kr-church-bell/kr-church-bell-02.wav",
+    "kr-church-bell/kr-church-bell-03.wav",
+    "kr-church-bell/kr-church-bell-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "church",
+    "bell",
+    "far"
+   ],
+   "durationSec": 5.579,
+   "prompt": [
+    "a church bell tolling once far away across a snowy valley, deep bronze toll with long fade, realistic, no music",
+    "a distant village chapel bell ringing slowly, soft, in cold air, realistic, no music"
+   ],
+   "seed": [
+    8800,
+    8799,
+    8799,
+    8798
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "kr-church-bell/kr-church-bell-01.wav",
+     "take": "p0-s8800",
+     "prompt": "a church bell tolling once far away across a snowy valley, deep bronze toll with long fade, realistic, no music",
+     "seed": 8800,
+     "startSec": 0.035,
+     "durationSec": 6.115,
+     "clap": -0.194,
+     "snrDb": 42.1,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "kr-church-bell/kr-church-bell-02.wav",
+     "take": "p0-s8799",
+     "prompt": "a church bell tolling once far away across a snowy valley, deep bronze toll with long fade, realistic, no music",
+     "seed": 8799,
+     "startSec": 0.093,
+     "durationSec": 6.548,
+     "clap": -0.198,
+     "snrDb": 48.2,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "kr-church-bell/kr-church-bell-03.wav",
+     "take": "p1-s8799",
+     "prompt": "a distant village chapel bell ringing slowly, soft, in cold air, realistic, no music",
+     "seed": 8799,
+     "startSec": 4.357,
+     "durationSec": 1.501,
+     "clap": -0.227,
+     "snrDb": 23.9,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "kr-church-bell/kr-church-bell-04.wav",
+     "take": "p0-s8798",
+     "prompt": "a church bell tolling once far away across a snowy valley, deep bronze toll with long fade, realistic, no music",
+     "seed": 8798,
+     "startSec": 0.012,
+     "durationSec": 5.042,
+     "clap": -0.244,
+     "snrDb": 41.1,
+     "loudnessLUFS": -15.2
     }
    ]
   }
