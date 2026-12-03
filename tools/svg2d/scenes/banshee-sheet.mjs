@@ -14,18 +14,19 @@ const label = (x, y, txt, sz = 22, fill = "#ffe8c8", anchor = "middle") => `<tex
 // look-at camera for the props cells: from [x,y,z] at [x,y,z], lens f; the target lands at (W/2, cy)
 const look = (from, to, f, cy) => { const dx = to[0] - from[0], dz = to[2] - from[2], yaw = Math.atan2(dx, dz) * 180 / Math.PI, d = Math.hypot(dx, dz), s = f / d; return { x: from[0], y: from[1], z: from[2], yaw, f, h0: cy - (from[1] - to[1]) * s }; };
 
-// ---- frame 0 placeholders (sheet only, NOT in the lib): the Banshee's face behind the glass, Nora in the bed
-function frame0(t) {
-  BS.resetIds(); const cam = BS.frame0Cam(0), p = BS.lightState("night-calm"), r = BS.room(cam, t, { ...p, fog: 0.1, shade: 0.5 }), w = r.window, fc = w.face;
-  const s = w.s, fw = 0.205 * s, fh = 0.30 * s;
-  // her: spread white hair across the panes (placeholder), a pale oval face (20.5 x 30 cm), the brightest area
-  let her = "";
-  for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 2.4 + 3.14 / 2 * 0, x1 = fc.x + Math.cos(a - 1.57) * 520 * 0.9, y1 = fc.y + Math.sin(a - 1.57) * 380 * 0.5; her += `<path d="M${fc.x},${fc.y - 40} Q${(fc.x + x1) / 2},${fc.y - 280 + i * 20} ${x1},${y1}" stroke="#e8ecf8" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.7"/>`; }
-  her += `<ellipse cx="${fc.x}" cy="${fc.y}" rx="${fw / 2}" ry="${fh / 2}" fill="#ffffff" stroke="${INK}" stroke-width="3"/><text x="${fc.x}" y="${fc.y + 10}" font-family="DejaVu Sans" font-size="26" fill="#6a6a90" text-anchor="middle">placeholder: her face</text>`;
-  her = `<g clip-path="url(#bsClipAp)">${her}</g>`;
-  const nr = r.slots.nora, ns = nr.s, nora = `<ellipse cx="${nr.x}" cy="${nr.y}" rx="${0.085 * ns}" ry="${0.105 * ns}" fill="#f0c8a0" stroke="${INK}" stroke-width="3"/><ellipse cx="${nr.x + 40}" cy="${nr.y + 0.2 * ns}" rx="${0.16 * ns}" ry="${0.07 * ns}" fill="#a07a60" opacity="0.8"/><circle cx="${nr.x - 0.03 * ns}" cy="${nr.y - 0.015 * ns}" r="9" fill="#fff"/><circle cx="${nr.x + 0.03 * ns}" cy="${nr.y - 0.015 * ns}" r="9" fill="#fff"/><text x="${nr.x}" y="${nr.y + 0.3 * ns}" font-family="DejaVu Sans" font-size="24" fill="#ffe8c8" text-anchor="middle">placeholder: Nora</text>`;
-  const clip = `<clipPath id="bsClipAp"><path d="${w.clip}"/></clipPath>`;
-  return svg(r.outside + clip + her + r.back + nora + r.front + r.light);
+// ---- frame 0 placeholders (sheet only, NOT in the lib): her face + hair curtain behind the glass, Nora in the bed, at the F0 numbers
+function frame0(name = "night-calm", over = {}) {
+  return (t) => {
+    BS.resetIds(); const cam = BS.frame0Cam(0), p = BS.lightState(name), r = BS.room(cam, t, { ...p, fog: 0.1, ...over }), w = r.window, fc = w.face;
+    // her: ONE hair curtain over the clear pane (765 x 654), a pale face 349 x 510 tilted 12 deg at (505, 830), crown y 575, chin y 1085 shut
+    let her = `<path d="M170,540 L910,540 L920,1250 L165,1250 Z" fill="#c8d2f0" opacity="0.5"/>`;
+    for (let i = 0; i < 26; i++) { const x = 175 + i * 29; her += `<path d="M${x},530 Q${x + 10 * Math.sin(i)},880 ${x + 14 * Math.cos(i * 2)},1230" stroke="#eef2ff" stroke-width="9" fill="none" opacity="0.75"/>`; }
+    her += `<g transform="rotate(12 ${fc.x} ${fc.y})"><ellipse cx="${fc.x}" cy="${fc.y}" rx="174" ry="255" fill="#ffffff" stroke="${INK}" stroke-width="3"/><circle cx="${fc.x - 70}" cy="${fc.y - 40}" r="14" fill="#2a3060"/><circle cx="${fc.x + 70}" cy="${fc.y - 40}" r="14" fill="#2a3060"/></g><text x="${fc.x}" y="${fc.y + 120}" font-family="DejaVu Sans" font-size="26" fill="#6a6a90" text-anchor="middle">placeholder: her face</text>`;
+    her = `<g clip-path="url(#bsClipAp)">${her}</g>`;
+    const nx = 300, ny = 1590, nora = `<g transform="rotate(-20 ${nx} ${ny})"><ellipse cx="${nx}" cy="${ny}" rx="330" ry="250" fill="#a84a28" opacity="0.9"/><ellipse cx="${nx}" cy="${ny}" rx="150" ry="180" fill="#f0c8a0" stroke="${INK}" stroke-width="3"/></g><circle cx="${nx - 40}" cy="${ny - 15}" r="11" fill="#fff"/><circle cx="${nx + 40}" cy="${ny - 15}" r="11" fill="#fff"/><ellipse cx="455" cy="1800" rx="54" ry="48" fill="#f0c8a0" stroke="${INK}" stroke-width="3"/><text x="${nx}" y="${ny + 230}" font-family="DejaVu Sans" font-size="24" fill="#ffe8c8" text-anchor="middle">placeholder: Nora</text>`;
+    const clip = `<clipPath id="bsClipAp"><path d="${w.clip}"/></clipPath>`;
+    return svg(r.outside + clip + her + r.back + nora + r.front + r.light, false);
+  };
 }
 const ext = (name, cam, over = {}) => (t) => { const p = BS.lightState(name); const r = BS.exterior(cam, t, { ...p, ...over }); return r.back + r.front + r.light; };
 const stile = (cam, over = {}) => (t) => { BS.mood("day"); const r = BS.stile(cam, t, over); return r.back + r.front + r.light; };
@@ -34,29 +35,31 @@ const street = (cam, over = {}, extra = () => "") => (t) => { BS.mood(0); const 
 export const CELLS = [
   { id: "s1-night-calm-wide", label: "SET1 cottage night-calm, wide", draw: room("night-calm", BS.CAM.wide) },
   { id: "s1-night-calm-hearth", label: "SET1 night-calm, hearth + chair", draw: room("night-calm", BS.CAM.hearth, { rock: 4 }) },
-  { id: "s1-night-calm-bed", label: "SET1 night-calm, bed + window (candle lit)", draw: room("night-calm", BS.CAM.bed, { shade: 0.34 }) },
-  { id: "s2-frame0", label: "SET2 frame 0 (no people, placeholders)", draw: null, special: frame0, grade: false },
+  { id: "s1-night-calm-bed", label: "SET1 night-calm, bed + window (candle lit)", draw: room("night-calm", BS.CAM.bed, {}) },
+  { id: "s2-frame0", label: "SET2 frame 0 W (placeholders at F0 numbers)", draw: null, special: frame0("night-calm"), grade: false },
+  { id: "s2-frame0-f", label: "SET2 frame 0 in F (candle out: cold pane patch)", draw: null, special: frame0("night-threat", { rim: 1 }), grade: false },
+  { id: "s2-frame0-e", label: "SET2 frame 0 in E (embers + moon)", draw: null, special: frame0("embers"), grade: false },
   { id: "s1-threat-bed", label: "SET1 night-threat, window shut, fog .4, latch up", draw: room("night-threat", BS.CAM.bed, { fog: 0.4, latch: 0.5, rattle: 0.6, swing: 1 }) },
   { id: "s1-threat-crack", label: "SET1 night-threat, open .12 (10 cm), streaks", draw: room("night-threat", BS.CAM.bed, { open: 0.12, latch: 1, streaks: 0.8, fog: 0.2, lean: 1, candle: 0.8, smoke: 0 }) },
   { id: "s1-threat-tongs", label: "SET1 open .3 (tongs gap), candle out + smoke", draw: room("night-threat", BS.CAM.bed, { open: 0.3, latch: 1, candle: 0, smoke: 0.4 }) },
   { id: "s1-threat-hearth", label: "SET1 night-threat, fire guttering", draw: room("night-threat", BS.CAM.hearth, { rock: 0 }) },
   { id: "s1-relief", label: "SET1 relief (shot 25), fire back up", draw: room("relief", BS.CAM.hearth, { rock: 3 }) },
   { id: "s1-silence", label: "SET1 silence (shots 31, 37), fire low red", draw: room("silence", BS.CAM.wide, { open: 0.3 }) },
-  { id: "s1-silence-bed", label: "SET1 silence, window, far shape in field (26)", draw: room("silence", BS.CAM.bed, { faraway: 1, mistW: 1.3, open: 0 }) },
+  { id: "s1-silence-bed", label: "SET1 silence, window, far shape in field (26)", draw: room("silence", BS.CAM.bed, { faraway: 1, mistW: 1.3, open: 0, noPatch: false }) },
+  { id: "s1-embers", label: "SET1 E embers + moon (end of 36-37)", draw: room("embers", BS.CAM.bed, { open: 0.3, latch: 1 }) },
   { id: "s1-morning", label: "SET1 morning (shots 38-39): sun shaft, empty chair", draw: room("morning", BS.CAM.chair, { rock: 5 }), grade: false },
   { id: "s1-morning-wide", label: "SET1 morning wide", draw: room("morning", BS.CAM.wide, { rock: 5 }), grade: false },
   { id: "s3-ext-wide", label: "SET3 exterior night-calm wide (13)", draw: ext("night-calm", BS.CAM.ext, { passes: 0 }) },
   { id: "s3-ext-passes", label: "SET3 exterior threat, passes 1.5", draw: ext("night-threat", BS.CAM.ext, { passes: 1.5 }) },
-  { id: "s3-ext-win", label: "SET3 window close (3), lit", draw: ext("night-calm", BS.CAM.extWin, { moon: [780, 330, 150], shade: 0.45 }) },
-  { id: "s3-ext-win-threat", label: "SET3 window close, threat", draw: ext("silence", BS.CAM.extWin, { moon: [780, 330, 150], shade: 0.2 }) },
+  { id: "s3-ext-win", label: "SET3 window close (3), lit", draw: ext("night-calm", BS.CAM.extWin, {}) },
+  { id: "s3-ext-win-threat", label: "SET3 window close, threat (mist tinted)", draw: ext("silence", BS.CAM.extWin, {}) },
   { id: "s4-stile", label: "SET4 stile in day mist (6-9)", draw: stile(BS.CAM.stile), grade: false },
   { id: "s4-comb", label: "SET4 top step close (6)", draw: stile(BS.CAM.comb), grade: false },
   { id: "s4-stream", label: "SET4 stream (8)", draw: stile(BS.CAM.stream), grade: false },
   { id: "s4-empty", label: "SET4 stile empty, hand spot (9)", draw: stile(BS.CAM.stileEmpty), grade: false },
   { id: "s5-street", label: "SET5 your street, wide (40)", draw: street(BS.CAM.street, {}), grade: false },
-  { id: "s5-street-shoes", label: "SET5 shoes walking", draw: street(BS.CAM.street, {}, (r) => BS.prop("shoes", r.slots.shoes.x, r.slots.shoes.y, r.slots.shoes.k, { step: 0.3, walking: true })), grade: false },
-  { id: "s5-street-comb", label: "SET5 comb spot + hair in the puddle (41)", draw: street({ ...BS.CAM.street, y: 1.0, f: 1500, h0: 760 }, { hair: 1 }, (r) => `<g opacity="0.9"><rect x="${r.slots.comb.x - 100}" y="${r.slots.comb.y - 12}" width="200" height="26" rx="6" fill="#e8ecf8" stroke="${INK}" stroke-width="3"/></g>`), grade: false },
-  { id: "s5-street-far", label: "SET5 far end, pale shape slot (42)", draw: street(BS.CAM.street, { far: 1 }, (r) => `<ellipse cx="${r.slots.far.x}" cy="${r.slots.far.y - 30}" rx="14" ry="30" fill="#e8ecf8" opacity="0.9"/>`), grade: false },
+  { id: "s5-street-comb", label: "SET5 comb spot + hair in the puddle (41)", draw: street(BS.CAM.streetClose, { hair: 1 }, (r) => `<g opacity="0.9"><rect x="${r.slots.comb.x - 165}" y="${r.slots.comb.y - 20}" width="330" height="40" rx="8" fill="#e8ecf8" stroke="${INK}" stroke-width="3"/></g>`), grade: false },
+  { id: "s5-street-far", label: "SET5 pale shape slot 220 px (42)", draw: street(BS.CAM.street, { far: 1 }, (r) => `<rect x="${r.slots.far.x - 30}" y="${r.slots.far.y - 220}" width="60" height="220" rx="26" fill="#e8ecf8" opacity="0.9"/>`), grade: false },
 ];
 const fn = (c) => c.special ? c.special : (t) => svg(c.draw(t), c.grade !== false);
 
@@ -76,15 +79,15 @@ function propsSheet(t) {
   cell(3, BS.prop("dresser", slots[3].cx, slots[3].y + 300, 1.45, { rattle: 0 }, t), "dresser: 6 plates, 4 cups on hooks");
   cell(4, BS.prop("dresser", slots[4].cx, slots[4].y + 300, 1.45, { rattle: 1 }, 1.37), "dresser rattling (cups jitter 2-3 px)");
   cell(5, BS.prop("cross", slots[5].cx - 70, slots[5].y + 20, 7.5, { swing: 0 }, t) + BS.prop("cross", slots[5].cx + 70, slots[5].y + 20, 7.5, { swing: 12 }, t), "Saint Brigid's cross: still | swinging");
-  cell(6, BS.prop("candle", slots[6].cx - 110, slots[6].y + 230, 8, { lit: 1, lean: 0 }, t) + BS.prop("candle", slots[6].cx, slots[6].y + 230, 8, { lit: 1, lean: 1 }, t) + BS.prop("candle", slots[6].cx + 110, slots[6].y + 230, 8, { lit: 0, smoke: 0.4 }, t), "candle in a jar: lit | leans | blown out");
+  cell(6, BS.prop("candle", slots[6].cx - 110, slots[6].y + 230, 17, { lit: 1, lean: 0 }, t) + BS.prop("candle", slots[6].cx, slots[6].y + 230, 17, { lit: 1, lean: 1 }, t) + BS.prop("candle", slots[6].cx + 110, slots[6].y + 230, 17, { lit: 0, smoke: 0.4 }, t), "tallow stub on tin saucer: lit | leans | out");
   cell(7, BS.prop("plate", slots[7].cx - 70, slots[7].cy - 10, 5.6, {}, t) + BS.prop("cup", slots[7].cx + 80, slots[7].cy - 40, 12, {}, t), "plate 24 cm | cup 7 cm");
-  cell(8, BS.prop("scarf", slots[8].cx - 10, slots[8].cy, 3.5, {}, t), "Granny's half-done red scarf + needles");
-  world(9, (cam) => BS.WORLD.chair(cam, t, { rock: 6 }), [BS.CHAIR.X + 1.5, 1.3, BS.CHAIR.Z - 2.6], [BS.CHAIR.X, 0.6, BS.CHAIR.Z], 750, "rocking chair + blanket (rock 6)");
-  world(10, (cam) => BS.WORLD.chair(cam, t, { rock: 0, empty: true }), [BS.CHAIR.X + 1.3, 1.3, BS.CHAIR.Z - 2.2], [BS.CHAIR.X, 0.55, BS.CHAIR.Z], 700, "empty chair: shawl + scarf (shot 38)");
+  cell(8, BS.prop("window", slots[8].cx - 80, slots[8].y + 30, 3.7, { latch: 0 }, t) + BS.prop("window", slots[8].cx + 95, slots[8].y + 30, 2.2, { latch: 1 }, t), "window wood: drop bar down | up");
+  world(9, (cam) => BS.WORLD.chair(cam, t, { rock: 6 }), [BS.CHAIR.X + 1.5, 1.3, BS.CHAIR.Z - 2.6], [BS.CHAIR.X, 0.6, BS.CHAIR.Z], 750, "rocking chair + knitted blanket (rock 6)");
+  world(10, (cam) => BS.WORLD.chair(cam, t, { rock: 0, empty: true }), [BS.CHAIR.X + 1.3, 1.3, BS.CHAIR.Z - 2.2], [BS.CHAIR.X, 0.55, BS.CHAIR.Z], 700, "empty chair (shot 38: people lib lays shawl + thread)");
   world(11, (cam) => BS.WORLD.bed(cam, t, {}), [0.4, 1.6, 1.4], [1.9, 0.55, 3.8], 480, "box bed: patchwork quilt, flat pillow");
   world(12, (cam) => BS.WORLD.bucket(cam, t, {}) + BS.WORLD.stool(cam, t, { X: BS.BUCKET.X + 0.55, Z: BS.BUCKET.Z }), [BS.BUCKET.X + 0.3, 1.3, BS.BUCKET.Z - 2.4], [BS.BUCKET.X + 0.27, 0.15, BS.BUCKET.Z], 420, "bucket | three-legged stool");
   world(13, (cam) => BS.WORLD.rug(cam, t, {}), [BS.RUG.X, 2.0, BS.RUG.Z - 2.2], [BS.RUG.X, 0, BS.RUG.Z], 380, "rag rug");
-  cell(14, BS.prop("shoes", slots[14].cx, slots[14].cy + 20, 3.4, { step: 0.3, walking: true }, t), "the trainers (street POV)");
+  world(14, (cam) => BS.WORLD.bed(cam, t, { part: "all" }), [2.3, 1.8, 2.2], [1.9, 0.6, 3.8], 330, "bed from the foot: quilt squares, pillow");
   { const c = slots[15], names = ["whitewash", "whitewashS", "stone", "stoneS", "thatch", "thatchS", "wood", "fire", "rim", "grass", "moon", "mist"]; let b = "";
     const col = (th, k) => { BS.mood(th); return BS.M[k]; };
     for (let r = 0; r < 3; r++) names.forEach((k, j) => { b += `<rect x="${c.x + 14 + (j % 6) * 55}" y="${c.y + 30 + r * 94 + (j >= 6 ? 0 : 0)}" width="50" height="40" rx="6" fill="${col([-1, 0, 1][r], k)}" stroke="${INK}" stroke-width="2"/>`; });
