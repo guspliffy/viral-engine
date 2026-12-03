@@ -125,7 +125,7 @@
    "L18",
    "E",
    "Lukas...",
-   "a whisper as they pass through him"
+   "a long soft whisper as they pass through him, the name drawn out, then silence"
   ],
   [
    "L19",
@@ -155,7 +155,7 @@
    "L23",
    "N",
    "So he rode like he had never ridden.",
-   "driving"
+   "driving, urgent, clear and bright"
   ],
   [
    "L24",
@@ -193,5 +193,8 @@
    "He had taken the gift.",
    "barely a whisper"
   ]
- ]
+ ],
+ "say": {
+  "L18": "Lukas."
+ }
 }
