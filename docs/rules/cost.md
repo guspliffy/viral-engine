@@ -71,7 +71,7 @@ phase, which comes after this money is spent.
   subject's line range in `DESIGN-PEOPLE.md` / `DESIGN-SETS.md`, `tools/svg2d/API.md` for the shared rigs, and
   nothing else. Board build: one builder per ~15 shots with the `SHOT-SPEC.md` line range of those shots
   (the Krampus and Banshee specs are 84-86 KB; no builder reads the whole file).
-- **Effort:** builders run at medium (they make no choices), the Fable designer at high (was xhigh).
+- **Effort:** the Fable designer runs at high (was xhigh); builders stay at high (Jonny, 3 Dec).
 - **Director thread compacts near ~190k** (environment setting `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, set by Jonny;
   was 384k). `NOTES.md` is the hand-over, so keep it current at each phase end as rule 1 says.
 
