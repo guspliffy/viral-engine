@@ -11,6 +11,8 @@ export function shots(K) {
   const { E, EH, EP, ED, EKP, LK, L, HAVE, lerp, clamp, LN, WD } = K;
   const TAU = Math.PI * 2, D2R = Math.PI / 180, E01 = (v) => L.ease(clamp(v)), tr = L.tr;
   const Mc = () => LK.M;
+  const EYE_DY = 60;   // SOL-P2 item 10: where the hand-cover tip lands relative to Lukas's head centre so the palm covers both eyes (fingertips toward the brow)
+  const NECK32 = 70, HR32 = 20;   // shot 32 neck angle (deg below horizontal) and head roll (the lib's 34 default 20)
   const S = [];
   const add = (id, at, draw, o = {}) => S.push({ id, at, draw, ...o });
   // ---- start guard: the block headers' numbers (1x s); the board stops if an anchor expression lands > 0.05 s off (P2-D2: 30 ends / 31 starts at WD(L15,cross)-0.1)
@@ -78,8 +80,12 @@ export function shots(K) {
     return K.cam(1.0, 540, 960, -80 * e, 0, () => {
       LK.mood(th);
       const r = E.willows(E.CAM.willows, tt, { view: "bank", light: "WF", threat: th, ph: 0 }); LK.mood(th);
-      const a = Math.PI * e, ring = (i, x0, y0, k, yaw0, fade) => { const yw = yaw0 + 30 * e;
-        const d = ED.daughter({ x: x0 + 60 * -Math.cos(a) + 60, y: y0 + 14 * Math.sin(a), k, i, yaw: yw, headYaw: 70 - yw, pose: "sway", threat: 0.3, flow: 0.8, fade }, tt); K.face(d.m.head[0], d.m.head[1], 60 * k / 4); return d.svg; };
+      // SOL-P2 item 1: the ring turns in STEPS of 0.6 s (no glide): travel advances per step (floor + ease), each hem sways +-6 deg at the step rate, and the hem lifts 8 px on alternate beats
+      const sp = u / 0.6, stp = Math.floor(sp) + E01(sp - Math.floor(sp)), es = clamp(stp / (x.d / 0.6));
+      const a = Math.PI * es, ring = (i, x0, y0, k, yaw0, fade) => { const yw = yaw0 + 30 * e, px = x0 + 60 * -Math.cos(a) + 60, py = y0 + 14 * Math.sin(a);
+        const d = ED.daughter({ x: px, y: py, k, i, yaw: yw, headYaw: 70 - yw, pose: "sway", threat: 0.3, flow: 0.8, fade }, tt); K.face(d.m.head[0], d.m.head[1], 60 * k / 4);
+        const sw = 6 * Math.sin(TAU * sp + i * 2.1), lift = (Math.floor(sp) + i) % 2 === 0 ? 8 * Math.sin(Math.PI * (sp - Math.floor(sp))) : 0;
+        return `<g transform="translate(0 ${(-lift).toFixed(1)}) rotate(${sw.toFixed(2)} ${px.toFixed(1)} ${py.toFixed(1)})">${d.svg}</g>`; };
       const fa = f(0.6, 0, 38.60, 39.30);
       return r.layers.back + ring(2, 1040, 1700, 4.35, 60, fa) + ring(1, 760, 1800, 5.3, -20, fa) + ring(0, 300, 2010, 7.0, 40, 0) + r.layers.front;
     });
@@ -97,7 +103,7 @@ export function shots(K) {
       const part = E01((u - 1.0) / 1.27) * 10, rot = (x0, y0, sg) => `transform="rotate(${(sg * part).toFixed(2)} ${x0} ${y0})"`;
       const d0 = ED.daughter({ x: -260, y: 1850, k: 8, i: 0, yaw: 40, pose: "cradle", threat: 0.5 }, tw), d3 = ED.daughter({ x: 1340, y: 1850, k: 8, i: 3, yaw: -40, pose: "cradle", threat: 0.5 }, tw);
       // the king's white hand comes down out of the fog band (MISSING 8 landed: armLook)
-      const tip = tr([[0.9, [800, -100]], [2.27, [600, 960]]], u), arm = kingArm({ arm: "reach", hand: "hand-cover", k: 2.0, armRot: 115 }, tip, tt, [220, 540]);
+      const tip = tr([[0.9, [800, -100]], [2.27, [rd.AL.head[0] + 50, rd.AL.head[1] + EYE_DY]]], u), arm = kingArm({ arm: "reach", hand: "hand-cover", k: 2.0, armRot: 115 }, tip, tt, [220, 540]);
       K.face(rd.AL.head[0], rd.AL.head[1], 130);
       // FIX 5 (3 Dec): the daughter hand (3 lobes + claws) reads as a fork at k 8 and the lib has no 4-finger hand: the fallback = only forearms + sleeves enter; each arm is masked off at the wrist (soft 70 px fade along the forearm) and a fog tongue closes the cut
       const wristCut = (d, id, seed) => { let defs = "", cuts = "", fog = "";
@@ -118,7 +124,7 @@ export function shots(K) {
     const m = HAVE2.recoil ? EP.recoilMotion(tt - t0, { carry: "C", hold: 0, deg: 12, open: [0.15, 1.3] }) : null;
     const lex = m ? { ...m.lukas, head: { ...m.lukas.head, yaw: ly, tilt: 0 }, expr: { ...m.lukas.expr, look: 0, lookY: lkY, brow: 0.7 } } : { head: { yaw: ly, tilt: 0 }, expr: { open: tt < t0 ? 0.15 : lerp(0.15, 1.3, clamp((tt - t0) * 15)), brow: 0.7, look: 0, lookY: lkY } };
     const rd = pair({ fAt: [1040, 800 + bob + jolt], fk: 500, lAt: [540, 1120 + bob + jolt], lk: 420, yaw: 70, poseL: { ...lex, talk: K.talk("L13", tt) }, o: { father: { light: "moon" }, lukas: { light: "moon" } } });
-    const tip = tr([[43.20, [590, 920]], [43.25, [590, 920]], [43.85, [760, -150], "in"]], tt), arm = kingArm({ arm: "reach", hand: "hand-cover", k: 2.0, armRot: 115 }, tip, tt, [220, 540]);
+    const tip = tr([[43.20, [rd.AL.head[0] + 50, rd.AL.head[1] + EYE_DY]], [43.25, [rd.AL.head[0] + 50, rd.AL.head[1] + EYE_DY]], [43.85, [760, -150], "in"]], tt), arm = kingArm({ arm: "reach", hand: "hand-cover", k: 2.0, armRot: 115 }, tip, tt, [220, 540]);
     const br = tt >= 43.40 && tt < 44.2 ? K.cam(1, 0, 0, 0, 0, () => [0, 1, 2].map((j) => { const a = (((tt - 43.40) / 0.8) + j / 3) % 1; return `<ellipse cx="${(rd.AL.head[0] + 70 + a * 90).toFixed(1)}" cy="${(rd.AL.head[1] + 130 - a * 60).toFixed(1)}" rx="${14 + a * 26}" ry="${10 + a * 18}" fill="#f4fbff" opacity="${(0.6 * Math.sin(Math.PI * a)).toFixed(2)}"/>`; }).join("")) : "";
     K.face(rd.AL.head[0], rd.AL.head[1], 130);
     return `<g transform="translate(0 ${jolt.toFixed(1)})">${rg.svg}</g>` + rd.fsvg + rd.lsvg + br + arm.svg + K.fogOver(0, 300, 25, 0.7) + K.fogOver(1750, 1920, 26, 0.4);
@@ -142,7 +148,7 @@ export function shots(K) {
 
   // ================================================================ 25  the fog and the crown stream down the road
   add("25", STARTS["25"][0], (u, x) => {
-    const tt = x.tt, th = 0.45, e = L.ease(clamp(u / x.d), "in"), cam = E.CAM.meadow;
+    const tt = x.tt, th = 0.45, e = lerp(clamp(u / x.d), E01(u / x.d), 0.5), cam = E.CAM.meadow;   // SOL-P2 item 2: one even ease over the whole shot (half linear, half L.ease): no hang, no last-frames dash
     LK.mood(th);
     const r = E.meadow(cam, tt, { view: "reverse", light: "MM", threat: th, ph: 0, crown: 0 }); LK.mood(th);   // MISSING 9 landed: st.crown 0 drops the static fogCrown
     // FIX 4: canter -> gallop with the gaitBlend (EH.horse { gait, from, blend, fromPh, d0 }): pure canter to the blend start 47.20, then 0.8 s blend with the canter's phase + ground travel carried over
@@ -160,14 +166,28 @@ export function shots(K) {
 
   // ================================================================ 26  old willows: the girls freeze
   add("26", STARTS["26"][0], (u, x) => {
-    const tt = x.tt, th = lerp(0.45, 0.6, E01((tt - 48.20) / 0.4)), FR = 48.20, fz = Math.round(clamp((tt - FR) / 0.4) * 11) / 11;
+    const tt = x.tt, th = lerp(0.45, 0.6, E01((tt - 48.20) / 0.4)), FR = 48.20;
     return K.push(lerp(1.0, 1.06, E01((tt - 49.0) / (x.d - 1.01))), 750, 1250, () => {
       LK.mood(th);
       const r = E.willows(E.CAM.willows, u, { view: "wide", light: "WF", threat: th, ph: 0, freeze: tt >= FR ? 1 : 0, freezeAt: FR - 47.99 }); LK.mood(th);
-      const dd = [0, 1, 2, 3].map((i) => ED.daughter({ x: [520, 660, 800, 940][i], y: 1420, k: 1.7, i, yaw: [40, -30, 60, -10][i], pose: "sway", threat: 0.6, freeze: fz }, u).svg).join("");
+      // SOL-P2 item 13: over 0.8 s (48.20-49.00, 12 frames of the freeze) each body stretches up 15 %, her arms rise into branch shoots, the colour goes bark brown-grey, the head flattens into a pollard top
+      const pe = E01((tt - FR) / 0.8), fz8 = Math.round(clamp((tt - FR) / 0.8) * 11) / 11, mix = (a, b, v) => a + (b - a) * v;
+      const B = [0.36, 0.60, 0.12, 0, 0.04, 0.30, 0.50, 0.10, 0, 0.02, 0.22, 0.36, 0.07, 0, 0.02, 0, 0, 0, 1, 0], I = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+      const fid = "p2bark26", filt = `<filter id="${fid}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${I.map((v, j) => mix(v, B[j], pe * 0.85).toFixed(3)).join(" ")}"/></filter>`;
+      const dd = filt + [0, 1, 2, 3].map((i) => { const d = ED.daughter({ x: [520, 660, 800, 940][i], y: 1420, k: 1.7, i, yaw: [40, -30, 60, -10][i], pose: "sway", threat: 0.6, freeze: fz8 }, u), g = d.m.ground ?? [[520, 660, 800, 940][i], 1420], hd = d.m.head, M = Mc();
+        let br = ""; if (pe > 0.03) { const sh = (p0, ang, len, w, j) => { const q = [p0[0] + Math.sin(ang) * len * 0.5 + 6 * Math.sin(j + tt * 2), p0[1] - Math.cos(ang) * len * 0.5], z = [p0[0] + Math.sin(ang) * len + 10 * Math.sin(j * 1.7 + tt * 2.3), p0[1] - Math.cos(ang) * len];
+            return `<path d="M${p0[0].toFixed(1)},${p0[1].toFixed(1)} Q${q[0].toFixed(1)},${q[1].toFixed(1)} ${z[0].toFixed(1)},${z[1].toFixed(1)}" fill="none" stroke="${LK.mix(M.bark, M.barkL, 0.25)}" stroke-width="${w}" stroke-linecap="round" opacity="0.95"/><path d="M${q[0].toFixed(1)},${q[1].toFixed(1)} l${(Math.sin(ang + 0.7) * len * 0.3).toFixed(1)},${(-Math.cos(ang + 0.7) * len * 0.3).toFixed(1)}" fill="none" stroke="${M.barkL}" stroke-width="${(w * 0.6).toFixed(1)}" stroke-linecap="round"/>`; };
+          for (const [wk, side] of [["wristN", -1], ["wristF", 1]]) if (d.m[wk]) br += sh(d.m[wk], side * 0.35, 120 * pe, 5, side + i);
+          for (let j = 0; j < 3; j++) br += sh([hd[0] + (j - 1) * 9, hd[1] - 20], (j - 1) * 0.45, (90 + 20 * j) * pe, 4, j + i * 3);
+          br += `<ellipse cx="${hd[0].toFixed(1)}" cy="${(hd[1] - 22).toFixed(1)}" rx="${(22 * pe).toFixed(1)}" ry="${(7 * pe).toFixed(1)}" fill="${LK.mix(M.bark, M.barkL, 0.3)}" stroke="${M.barkS ?? M.bark}" stroke-width="1.5"/>`; }
+        return `<g filter="url(#${fid})"><g transform="translate(${g[0].toFixed(1)} ${g[1].toFixed(1)}) scale(1 ${(1 + 0.15 * pe).toFixed(3)}) translate(${(-g[0]).toFixed(1)} ${(-g[1]).toFixed(1)})">${d.svg}${br}</g></g>`; }).join("");
       const gx = -400 + 1936 * u, ly = tr([[48.05, 0], [48.05 + 5 / 30, 40]], tt);
       const mp = mount({ x: gx, y: 1840, k: 2.2, yaw: 90, gait: "gallop", ph0: 0.5, light: pl(tt), lantern: 1 }, u, 90, "C", { lean: 14, head: { yaw: ly }, talk: K.talk("L14", tt), expr: { open: 1, brow: 0.3 } }, { head: { yaw: 0 }, expr: { open: 1, brow: 0.5, look: 0.8, lookY: 0 } });
-      return r.layers.back + dd + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + r.layers.front;
+      // item 11: the set's fixed pool (780, 1710) is cut out of its back layer; the warm pool is drawn again under the lantern's hook every frame, so it rides in with the lantern and leaves with it
+      const Lp = E.light("WF", th); LK.mood(th);
+      const fixedPool = E.lanternPool(Lp, 780, 1710, { seed: 38 }), hk = mp.h.hook, pool = hk && hk.x > -420 && hk.x < 1500 ? E.lanternPool(Lp, hk.x, hk.y + 200, { seed: 38 }) : "";
+      const back26 = fixedPool && r.layers.back.includes(fixedPool) ? r.layers.back.replace(fixedPool, "") : r.layers.back;
+      return back26 + pool + dd + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -227,15 +247,20 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.05, E01(u / x.d)), 320, 900, () => {
       LK.mood(th);
       const r = E.willows(E.CAM.willows, u, { view: "trunk", light: "WF", threat: th, ph: 0, freeze: 1, freezeAt: 0.21 }); LK.mood(th);
-      const hy = tr([[50.40, -60], [51.60, 30]], tt), knob = E01((tt - 51.40) / 0.5), fz = HAVE2.knobTurn === false ? lerp(1, 0.92, E01((tt - 51.40) / 0.5)) : 1;
+      // SOL-P2 item 15: the turn runs 50.40-51.10 while the riders are still in frame; the eyes open with it
+      const hy = tr([[50.40, -60], [51.10, 30]], tt), knob = E01((tt - 50.45) / 0.45), fz = HAVE2.knobTurn === false ? lerp(1, 0.92, E01((tt - 51.40) / 0.5)) : 1;
       const dst = { x: 300, y: 1760, k: 4.8, i: 2, yaw: -60, headYaw: hy, freeze: fz, knob, pose: "sway", threat: 0.6 }, hd0 = K.quiet(() => ED.daughter(dst, u)).m.head;   // the head lands in the moon patch (~(320, 900)): the block's x 300 is the foot, the lean puts the head 190 px left
       const d = ED.daughter({ ...dst, x: dst.x + 320 - hd0[0] }, u); K.face(d.m.head[0], d.m.head[1], 90);
-      const gx = 520 + 1320 * u, rp = E01((tt - 50.10) / 0.2);
-      const mp = mount({ x: gx, y: 1620, k: 1.5, yaw: 90, gait: "gallop", ph0: 0.5, light: pl(tt), lantern: 1 }, u, 90, "C", { lean: 14, head: { yaw: 0 }, talk: K.talk("L14", tt), expr: { open: 1, brow: 0.8 } }, { head: { yaw: 20 }, expr: { open: 1.1, brow: 0.5, look: 0.6, lookY: -0.4 } });
+      // SOL-P2 item 14: riders at 1.6 x their size (k 1.5 -> 2.4), ground y 1850 so they pass through the lower half, canter (1200 px/s = the gait's own ground speed at k 2.4, hooves planted) so they stay in view to ~51.0 (a gallop at 1.6 x would cross in 0.5 s); the father's R hand reaches Lukas's chest 50.10-50.30 and is held to 50.50
+      const gx = -120 + 1200 * u, rp = E01((tt - 50.10) / 0.2), hold = 1 - E01((tt - 50.50) / 0.2);
+      const mp = mount({ x: gx, y: 1850, k: 2.4, yaw: 90, gait: "canter", ph0: 0.5, light: pl(tt), lantern: 1 }, u, 90, "C", () => (c) => ({ lean: 14, head: { yaw: 0 }, talk: K.talk("L14", tt), expr: { open: 1, brow: 0.8 },
+        hands: { R: { px: [lerp(c.AL.head[0], c.AL.hip[0], 0.26 + 0.3 * rp * hold), lerp(c.AL.head[1], c.AL.hip[1], 0.26 + 0.3 * rp * hold)], pose: "palm", ang: 10 } } }), { head: { yaw: 20 }, expr: { open: 1.1, brow: 0.5, look: 0.6, lookY: -0.4 } });
+      // item 15: both eyes burn brighter as the face turns (kEye alpha 1.0 cores, glow radius x1.5)
+      const glow27 = tr([[50.40, 0.15], [51.10, 1]], tt), hx27 = d.m.head[0] + 34 * Math.sin(hy * D2R), eyeGlow = glow27 > 0.2 ? [-24, 24].map((ox, j) => LK.lightBlobs(hx27 + ox, d.m.head[1] - 6, [90 * 1.5, 52 * 1.5, 30 * 1.5], Mc().kEye, [0.1 * glow27, 0.18 * glow27, 0.32 * glow27], 77 + j, 1) + E.ell(hx27 + ox, d.m.head[1] - 6, 10, 6, Mc().kEye, `opacity="${glow27.toFixed(2)}"`)).join("") : "";
       // FIX 1 (3 Dec): the set's slab trunk + window patch are cut out of its back layer (from the first `esn` clipPath on: the trunk, the moon patch and the knot blob are the last things it appends) and a pollard willow trunk is painted in the board
       const bk = r.layers.back, cut = bk.indexOf('<clipPath id="esn'), back0 = cut > 0 ? bk.slice(0, cut) : bk;
       const trunk = pollardTrunk(tt, d.m.head), riders = gx < 1500 ? mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins : "";
-      return back0 + trunk.body + riders + d.svg + trunk.over + r.layers.front;
+      return back0 + trunk.body + riders + d.svg + eyeGlow + trunk.over + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -245,9 +270,14 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 540, 1300, () => {
       LK.mood(th);
       const r = E.ford(E.CAM.ford, tt, { view: "overBacks", light: "FD", threat: th, ph: 0 }); LK.mood(th);
-      const mp = mount({ x: 540, y: 1850, k: 5.7, view: "back", gait: "slide", light: pl(tt), lantern: 1 }, u, 178, "C", (h) => ({ lean: h.hint?.lean ?? -10, expr: { open: 1.1, brow: 0.5 } }), { head: { yaw: -20 }, expr: { open: 1.2, brow: 0.8, look: -0.6, lookY: 0.2 } });
+      // SOL-P2 item 3: the slide starts at 52.40 (the lib's slip at its t 0.3 -> clock +0.12 s), the haunches drop 12 px, the hind hooves leave a 40 px wet streak + spray while they slip (head up + hinds' bite from the gait)
+      const tg = u + 0.12, sl = clamp((tg - 0.3) / 0.35), sls = sl * sl * (3 - 2 * sl), bite = clamp((tg - 0.65) / 0.35), drop = 12 * sls * (1 - 0.6 * bite * bite * (3 - 2 * bite));
+      const mp = mount({ x: 540, y: 1850, k: 5.7, view: "back", gait: "slide", light: pl(tt), lantern: 1 }, tg, 178, "C", (h) => ({ lean: h.hint?.lean ?? -10, expr: { open: 1.1, brow: 0.5 } }), { head: { yaw: -20 }, expr: { open: 1.2, brow: 0.8, look: -0.6, lookY: 0.2 } });
       K.face(mp.rd.AL.head[0], mp.rd.AL.head[1], 90);
-      return r.layers.back + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + r.layers.front;
+      let slip = ""; if (sls > 0.02 && bite < 1) for (const f of mp.h.feet) { if (f.name[0] !== "H") continue; const hx = f.at[0], hy = f.at[1];
+        for (let j = 0; j < 3; j++) { const dx = (j - 1) * 14, len = 40 * sls * (1 - 0.15 * j); slip += `<path d="M${(hx + dx).toFixed(1)},${(hy + 6).toFixed(1)} q${(dx * 0.3).toFixed(1)},${(len * 0.5).toFixed(1)} ${(dx * 0.2).toFixed(1)},${len.toFixed(1)}" fill="none" stroke="#cfe6ff" stroke-width="${5 - j}" stroke-linecap="round" opacity="${(0.55 * (1 - bite)).toFixed(2)}"/>`; }
+        slip += E.droplets(hx, hy - 6, clamp(tg - 0.3, 0, 0.6) + 0.01) + E.rings(hx, hy + 8, 120 * (0.6 + 0.6 * sls), "#e8f6ff", 0.35 * (1 - bite), { sq: 0.2, seed: 61 + (hx % 5), steps: 3 }); }
+      return r.layers.back + `<g transform="translate(0 ${drop.toFixed(1)})">` + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + slip + `</g>` + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -274,23 +304,26 @@ export function shots(K) {
     const rd = pair({ fAt: [1060, 780], fk: 500, lAt: [540, 1150], lk: 420, yaw: 70,
       poseF: { lean: 4, expr: { open: 0.9, brow: 0.2 } },
       poseL: (c) => ({ head: { nod, tilt: 0 }, expr: { open: 1, brow: 0.3, smile, look: up ? 0.4 : 0, lookY: up ? -0.6 : 0 }, hands: { L: { on: "fEdge", pose: tt < 54.90 ? "grip" : "open" } } }), o: { father: { light: "lantern" }, lukas: { light: "lantern" } } });
-    // the mist group: 3 tongues rotating 8 deg/s about (300, 820), no drift
-    let mist = ""; for (let i = 0; i < 3; i++) mist += tongue(120 + i * 30, 780 + i * 36, 380, 120, 41 + i, 0.7, { curl: 1 });
+    // SOL-P2 item 16: the mist on the water is BIG (5 tongues spanning ~650 px = 60 % of the frame width) and gathers + turns into one upright column at the centre (540, 900) by 55.10 (the reveal setup)
+    const gg = E01(u / 0.79), turn = 8 * u; let mist = "";
+    for (let i = 0; i < 5; i++) { const p0 = [10 + i * 120, 560 + i * 45], p1 = [540 + (i - 2) * 34, 1060 - i * 8], px = lerp(p0[0], p1[0], gg), py = lerp(p0[1], p1[1], gg), rot = lerp(turn * (i % 2 ? 1 : -1) * 0.4, 90 + (i - 2) * 4, gg);
+      mist += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(-rot).toFixed(2)})">${tongue(0, 0, lerp(650, 780, gg), lerp(230, 190, gg), 41 + i, lerp(0.7, 0.85, gg), { curl: lerp(1, 0.5, gg) })}</g>`; }
     K.face(rd.AL.head[0], rd.AL.head[1], 140);
-    return rg.svg + `<g transform="rotate(${(8 * u).toFixed(2)} 300 820)">${mist}</g>` + rd.svg + K.fogOver(1750, 1920, 30, 0.4);
+    return rg.svg + mist + rd.svg + K.fogOver(1750, 1920, 30, 0.4);
   }, { capY: 420 });
 
   // ================================================================ 31  the mist parts: the king in the water (I7)
   add("31", STARTS["31"][0], (u, x) => {
-    const tt = x.tt, th = 0.65, d = x.d, cu = E01((u - 0.05) / 0.45);
+    const tt = x.tt, th = 0.65, d = x.d, cu = E01((u - 0.29) / 0.62);   // SOL-P2 item 12: the face stays hidden until 55.50 (u 0.29), then the four tongues drift apart
     return K.push(lerp(1.0, 1.12, E01((u - 0.7) / (d - 0.7))), 580, 808, () => {
       LK.mood(th);
       const r = E.ford(E.CAM.ford, tt, { view: "bankTop", light: "FD", threat: th, ph: 0, disc: 1 }); LK.mood(th);
-      const kg = K.king(aimHead({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", arm2: "hang", hand2: "hand-rest", k: 1.10, moon: [240, 620] }, [581, 808]));
+      // SOL-P2 item 4: the head lives: tilt +-3 deg (0.8 Hz), 1.5 % breath scale (0.4 Hz), a slow 8 deg turn toward the riders over the shot; hair + ribbons sway in the lib's LIFE
+      const kg = K.king(aimHead({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", arm2: "hang", hand2: "hand-rest", k: 1.10 * (1 + 0.015 * Math.sin(TAU * 0.4 * tt)), headRot: 3 * Math.sin(TAU * 0.8 * tt) + 8 * E01(u / d), moon: [240, 620] }, [581, 808]));
       K.face(581, 808, 120);
-      const c = (dir) => tongue(540, 1200, 760, 560, 95 + (dir > 0), lerp(0.95, 0.5, cu), { dir, curl: 0.8 });
-      return r.layers.back + kg.back + kg.ribbons + kg.arm + K.fogOver(1480, 1700, 31, 0.6, { speed: 10 }) + r.layers.front
-        + `<g transform="translate(${(-420 * cu).toFixed(1)} 0)">${c(-1)}</g><g transform="translate(${(420 * cu).toFixed(1)} 0)">${c(1)}</g>`;
+      // item 12: four soft fog tongues round his head and chest (a 0.8 -> 0.08), drifting apart (two left, two right, two rising) as the mist parts; no panels
+      const T4 = [[640, 760, -1, -150], [520, 720, 1, -120], [640, 1010, -1, 40], [520, 980, 1, 60]], c4 = T4.map(([cx, cy, dir, dy], j) => `<g transform="translate(${(dir * 470 * cu).toFixed(1)} ${(dy * cu).toFixed(1)})">${tongue(cx, cy, 480, 260, 95 + j * 3, lerp(0.8, 0.08, cu), { dir, curl: 0.9 })}</g>`).join("");
+      return r.layers.back + kg.back + kg.ribbons + kg.arm + K.fogOver(1480, 1700, 31, 0.6, { speed: 10 }) + r.layers.front + c4;
     });
   }, { capY: 420 });
 
@@ -301,7 +334,10 @@ export function shots(K) {
     const r = E.ford(E.CAM.ford, tt, { view: "across", light: "FD", threat: th, ph: 0 }); LK.mood(th);
     const z = lerp(1.0, 1.03, E01(u / x.d)), ar = lerp(28, 0, E01((tt - 57.60) / 0.7));
     return K.push(z, 540, 960, () => {
-      const base = aimHead({ view: "34", head: "head-cold", arm: "reach", hand: "hand-offer", k: 3.4, glow: false, moon: [240, 620] }, [560, 960]);
+      // SOL-P2 item 4: tilt +-3 deg, 1.5 % breath, an 8 deg turn toward the boy over the shot, one blink-like swap head-cold -> head-lure for 2 frames at the palm lift 57.60
+      // item 8: the neck drops (neckAngle) so the collar, shoulder and robe stand under the head inside the frame: no river between head and body
+      const blink = tt >= 57.60 && tt < 57.60 + 2 / 30;
+      const base = aimHead({ view: "34", head: blink ? "head-lure" : "head-cold", arm: "reach", hand: "hand-offer", k: 3.4 * (1 + 0.015 * Math.sin(TAU * 0.4 * tt)), neckAngle: NECK32, headRot: HR32 + 3 * Math.sin(TAU * 0.8 * tt) + 8 * E01(u / x.d), glow: false, moon: [240, 620] }, [560, 960]);
       const kg = K.king({ ...base, armRot: ar });
       K.face(560, 960, 200);
       return r.layers.back + kg.back + kg.ribbons + kg.arm + K.fogOver(1680, 1920, 32, 0.6) + r.layers.front;
@@ -326,12 +362,15 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.10, E01(u / x.d)), 700, 1300, () => {
       LK.mood(th);
       const r = E.ford(E.CAM.ford, tt, { view: "behind", light: "FD", threat: th, ph: 0, drops: dropS >= 0 && dropS < 0.5 ? dropS + 0.01 : 0 }); LK.mood(th);
-      const hs = { x: 420, y: 1620, k: 2.6, view: "3qb", gait: "plunge", drop: 60, light: pl(tt), lantern: 1, ...(pt >= 0.42 ? { water: 1560 } : {}) };
+      // SOL-P2 item 6: the horse travels 380 px forward across the shot (an arc: it leaps out over the edge, not a vertical drop) and a splash + rings burst at the landing point (fores in, plunge t 0.42)
+      const hs = { x: 420 + 380 * E01(u / x.d), y: 1620 - 46 * Math.sin(Math.PI * clamp(u / 0.5)), k: 2.6, view: "3qb", gait: "plunge", drop: 60, light: pl(tt), lantern: 1, ...(pt >= 0.42 ? { water: 1560 } : {}) };
       const sw = tt >= 60.55 ? 5 * Math.sin(Math.PI * clamp((tt - 60.55) / 0.3)) : 0;
       const mp = mount(hs, pt, 135, "C", (h) => ({ lean: (h.hint?.lean ?? 12) + 3, expr: { open: 1.1, brow: 0.4 }, hands: { L: { at: [5, 26 - sw, 34], pose: "grip", holds: "eh.reins" } } }), { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.5 } });
       const kg = K.king(aimHead({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", arm2: "hang", hand2: "hand-rest", k: 0.6, moon: [240, 620] }, [882, 926]));
       K.face(882, 926, 70);
-      return r.layers.back + kg.back + kg.ribbons + kg.arm + K.fogOver(1290, 1400, 34, 0.7, { clip: [700, 1100] }) + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + r.layers.front;
+      let spl = ""; const land = u - 0.42 / 0.89; if (land >= 0) for (const f of mp.h.feet) { if (f.name[0] !== "F") continue; const hx = f.at[0];
+        spl += E.rings(hx, 1566, 260 * (1 + 0.8 * land), "#e8f6ff", 0.6 * Math.max(0, 1 - land / 0.9), { sq: 0.2, seed: 12 + (hx % 5), steps: 4 }) + (land < 0.6 ? E.droplets(hx, 1550, land + 0.01) : ""); }
+      return r.layers.back + kg.back + kg.ribbons + kg.arm + K.fogOver(1290, 1400, 34, 0.7, { clip: [700, 1100] }) + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + spl + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -351,7 +390,9 @@ export function shots(K) {
     // the king passes: head path 1250 -> 640 -> 540 -> -500 along y 1060, mirrored, whisper head
     const kx = tr([[62.00, 1250], [62.25, 640], [62.50, 540], [62.95, -500]], tt), form = 1 - E01((tt - 62.50) / 0.45);   // FIX 4: EKP.king({ form }) 1 -> 0 over 62.50-62.95 (the banding: crown first)
     let kgv = "";
-    if (tt < 63.0) { const kg = K.king(aimHead({ view: "side", head: "head-whisper", arm: null, mirror: true, k: 2.2, moon: [240, 620], form }, [kx, 1060])); kgv = kg.back + kg.ribbons + kg.arm; }
+    // SOL-P2 item 9: ONE group (layers.back only: no ribbons / arm pieces round the father's shoulder); the banding (form) 1 -> 0 + soft fog tongues cover his lower half; no hard-edged clip
+    if (tt < 63.0) { const kg = K.king(aimHead({ view: "side", head: "head-whisper", arm: null, mirror: true, k: 2.2, moon: [240, 620], form }, [kx, 1060])); kgv = kg.back;
+      const bf = E01((tt - 62.25) / 0.4) * (1 - E01((tt - 62.80) / 0.2)); if (bf > 0.02) kgv += [[-260, 1330, 0], [20, 1420, 1], [260, 1300, 2], [-120, 1600, 3], [160, 1640, 4]].map(([ox, oy, j]) => tongue(kx + ox - 260, oy, 560, 300, 71 + j, 0.9 * bf, { dir: j % 2 ? 1 : -1, curl: 0.5 })).join(""); }
     K.face(rd.AL.head[0], rd.AL.head[1], 120); K.face(kx, 1060, 150);
     const fist = rd.AL.gripR ?? [560, 1330], fl = tt < 62.30 ? E.fistGlow(fist[0], fist[1], 14, 0.925 + 0.075 * Math.cos(TAU * (tt - 28.16))) : E.fistFlare(fist[0], fist[1], 0.5, tt - 62.30);
     return rg.svg + pool + saddle(rd) + rd.fsvg + kgv + rd.lsvg + lant + fl + K.fogOver(1700, 1920, 35, 0.6);   // the king passes between the father and Lukas: Lukas's face stays readable (spec geometry puts the whisper head on his head: OPEN)
