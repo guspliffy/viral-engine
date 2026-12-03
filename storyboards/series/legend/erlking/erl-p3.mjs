@@ -98,6 +98,12 @@ export function shots(K) {
   // FIX 1 (40): the king's body is on screen at the smaller scale: keep only a band round the arm (shoulder -> tip, 190 px wide, round hand end); the root hides in a fog tongue
   const armOnly = (svg, sh, tp, seed) => { const id = `erlao${seed}`, a = Math.atan2(tp[1] - sh[1], tp[0] - sh[0]), nx = -Math.sin(a) * 190, ny = Math.cos(a) * 190, ex = Math.cos(a) * 120, ey = Math.sin(a) * 120;
     return `<clipPath id="${id}"><path d="M${(sh[0] + nx).toFixed(0)},${(sh[1] + ny).toFixed(0)} L${(tp[0] + nx + ex).toFixed(0)},${(tp[1] + ny + ey).toFixed(0)} L${(tp[0] - nx + ex).toFixed(0)},${(tp[1] - ny + ey).toFixed(0)} L${(sh[0] - nx).toFixed(0)},${(sh[1] - ny).toFixed(0)} Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
+  // Sol P3 18 (LOCAL helper, should move into the puppet lib): the king's reach arm ALONE (EKP.arm) with its far end exactly on tipT, pointing deg (screen angle of shoulder->tip); the shoulder falls where the fixed arm length puts it (a fog tongue hides the root)
+  const armReach = (o, tipT, deg) => {
+    const m0 = K.quiet(() => EKP.arm({ ...o, x: 0, y: 0, armRot: 0, t: K.tt })), a0 = Math.atan2(m0.tip[1], m0.tip[0]), Ln = Math.hypot(m0.tip[0], m0.tip[1]), th = deg * Math.PI / 180;
+    const sh = [tipT[0] - Ln * Math.cos(th), tipT[1] - Ln * Math.sin(th)], r = EKP.arm({ ...o, x: sh[0], y: sh[1], armRot: (th - a0) * 180 / Math.PI, t: K.tt, moonDir: [-0.5, -0.87] });
+    return { svg: r.svg, sh, tip: r.tip, root: E.tongue(sh[0] - 420, sh[1] + 40, 560, 170, 52, [Mc().fogL, Mc().fog], { a: 0.95 }) + E.tongue(sh[0] - 300, sh[1] - 90, 460, 140, 53, [Mc().fogL, Mc().fog], { a: 0.9 }) };
+  };
   const fistK = (rd) => rd.atL.k / 22.7;
   const pulse = (tt, f = 1, lo = 0.55) => lo + (1 - lo) * (0.5 + 0.5 * Math.cos(TAU * f * tt));
 
@@ -269,14 +275,15 @@ export function shots(K) {
     const tt = x.tt, th = 0.8;
     LK.mood(th);
     const r = E.forest(E.CAM.lowfront, tt, { view: "lowfront", light: "DK", threat: th, ph: 0, lantern: 0 }); LK.mood(th);
-    const hk = Math.min(7.5, 0.9 * 12 / Math.max(1.44, 12 - 8.8 * u)), e = E01(u / x.d), G = [lerp(560, 640, e), lerp(1180, 2300, e * e)];
+    const hk = Math.min(5.5, 0.9 * 12 / Math.max(1.44, 12 - 8.8 * u)), e = E01(u / x.d), G = [lerp(560, 640, e), lerp(1180, 2300, e * e)];
     const m = mount({ tt, hk, view: "front", yaw: 0, ryaw: 5, gait: "gallop", gt: tt, carry: "B", g: G, poseF: { lean: 35, expr: { open: 1, brow: 0.5 } }, poseL: { faceVisible: false, head: { yaw: 150 }, expr: { open: 0.3 } }, ro: { father: fOpt(tt), lukas: lOpt(tt) } });
-    const hw = 60 * hk, kg = kfun({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", k: 0.28 * hk, x: G[0] - 0.75 * hw, y: G[1] - 88 * hk, moonDir: [-0.5, -0.87] });
+    const hw = 60 * hk, kg = kfun({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", k: 0.28 * hk * (1 + 0.02 * Math.sin(TAU * 0.9 * tt)), headRot: 5 * Math.sin(TAU * 1.3 * tt + 0.6), x: G[0] - 0.75 * hw, y: G[1] - 88 * hk, moonDir: [-0.5, -0.87] });
     K.face(m.rd.A.head[0], m.rd.A.head[1], 20 * hk);
     return r.layers.back + kg.back + m.horse(kg) + m.rd.svg + m.front + kg.arm + r.layers.front + K.fogOver(lerp(1500, 1900, e), lerp(1700, 2100, e), 44, 0.6, { speed: 120 });
   }, { capY: 420 });
 
   // ================================================================ 45 (puddle, frost trail)
+  const S45 = {};
   add("45", () => K.WD("L23", "never") - 0.2, (u, x) => {
     const tt = x.tt, th = 0.8;
     LK.mood(th);
@@ -286,12 +293,14 @@ export function shots(K) {
     // the puddle scrolls in and is under the fore hoof at 78.95
     const pud = E.puddle(px(fore[0], 78.95) + 0, 1560, 190, 30, 45, { warm: 0 });
     const stones = [[560, 78.95 - 0.1, 1610, 22], [940, 79.10, 1640, 26], [1250, 79.30, 1600, 20]].map(([x0, t0, y, rr], i) => [px(x0, t0 + (x0 - 560) / v * 0 ), y, rr, i]);
-    const st = [[1500, 1600, 22], [1850, 1650, 28], [2200, 1590, 20]].map(([x0, y, rr], i) => { const sx = x0 - v * (tt - 78.70); return E.stone(sx, y, rr, Mc().fogS, 450 + i) + (sx < 300 ? E.frost(sx, y - 6, 40 + 15 * i, clamp((300 - sx) / (v * 0.3)), 45 + i, { arms: 6 }) : ""); }).join("");
+    const st = [[1500, 1600, 22], [1850, 1650, 28], [2200, 1590, 20]].map(([x0, y, rr], i) => { const sx = x0 - v * (tt - 78.70); return E.stone(sx, y, rr, Mc().fogS, 450 + i) + E.frost(sx, y - 6, 40 + 15 * i, clamp((1000 - sx) / (v * 0.6)), 45 + i, { arms: 6 }); }).join("");   // Sol P3 12: frost forms on the stones over 0.6 s
     const rimF = (tt > 79.0) ? E.frost(px(fore[0], 78.95) + 160, 1560, 70, clamp((300 - px(fore[0], 78.95) - 160) / (v * 0.3)) , 455, { arms: 6 }) : "";
     const trainX = 300, train = [0, 1, 2, 3].map((i) => E.tongue(trainX - (600 + 100 * i), 1450 + i * 60, 600 + 100 * i, 120, 460 + i, [Mm.fogL, Mm.fog], { a: 0.85, curl: 0.8 })).join("");
     const hz = `<clipPath id="erl45c"><rect x="-50" y="1190" width="1200" height="800"/></clipPath><g clip-path="url(#erl45c)">${h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + h.layers.front}</g>`;
     const fogTop = E.fogBand(Lp, 1190, 110, 466, { count: 4, a: 0.95, off: tt * 80 }); LK.mood(th);
-    const dr = (tt >= 78.95 ? E.droplets(fore[0], 1500, tt - 78.95) : "") + (tt >= 79.10 ? E.droplets(hind[0], 1500, tt - 79.10) : "");
+    // Sol P3 12: a splash AT every hoof strike (planted false -> true in the horse's own feet log), carried on with the ground scroll
+    if (!S45.strikes) { S45.strikes = []; const prev = {}; for (let q = 78.20; q < 79.80; q += 1 / 60) { const hh = K.quiet(() => EH.horse({ x: 640, y: 1500, k: 6.5, view: "side", gait: "gallop", light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5, saddle: 0 }, q)); for (const ft of hh.feet) { if (ft.planted && prev[ft.name] === false) S45.strikes.push({ t: q, x: ft.at[0], y: ft.at[1], n: S45.strikes.length }); prev[ft.name] = ft.planted; } } }
+    const dr = S45.strikes.filter((q) => tt >= q.t && tt - q.t < 0.6).map((q) => E.droplets(q.x - v * (tt - q.t), q.y, (tt - q.t) * 1.2)).join("");
     return r.layers.back + pud + st + hz + fogTop + train + rimF + dr + r.layers.front;
   }, { capY: 420 });
 
@@ -301,12 +310,11 @@ export function shots(K) {
     const rg = rigDK(tt, th), Lp = dkL(th); LK.mood(th);
     const cut = clamp((tt - 80.19) / 0.5), snap = tt >= 80.19 ? 12 * bump(tt, 80.19, 80.26, 80.26, 80.36) : 0;
     const rd = K.riders({ x: 600, y: 1500, k: 480, yaw: 70, rot: 0 }, "B", { lean: 35, head: { nod: 10 + snap }, expr: { open: 0.6, brow: -0.2, cut: clamp(cut * 1.5), look: 0 } }, { faceVisible: false, head: { yaw: 150 } },
-      { fit: { who: "father", at: [640, 1050], k: 480, yaw: 70 }, father: fOpt(tt, { hat: tt < 80.54 }), lukas: lOpt(tt) });
+      { fit: { who: "father", at: [640, 1050], k: 480, yaw: 70 }, father: fOpt(tt, { hat: true }), lukas: lOpt(tt) });   // Sol P3 13: the hat stays on the head all shot (the fake lift-off blob is gone)
     const kg = kfun(aim({ view: "side", head: "head-profile", arm: null, k: 1.2, moonDir: [-0.5, -0.87] }, [220, 860], null, false));
     const ts = [79.80, 80.00, 80.09, 80.30, 80.50, 80.65], br = ts.map((t0, i) => { const sx = 1500 + 200 * hash(i) - 174 * 30 * (tt - t0) + 0; if (sx < -700 || sx > 2100) return ""; return `<g transform="translate(${sx.toFixed(1)} ${(-60 + 330 * hash(i * 3 + 1)).toFixed(0)}) rotate(${(-95 + 25 * hash(i + 4)).toFixed(0)})">${E.alder(Lp, 0, 0, 1000, 46, 600 + i, { lvl: 2, shade: Mc().bark })}</g>`; }).join("");
-    let hat = ""; if (tt >= 80.54 && tt < 80.74) { const p = (tt - 80.54) / 0.2, hp = rd.A.head; hat = `<g transform="translate(${(hp[0] + 80 * p).toFixed(0)} ${(hp[1] - 150 - 260 * p).toFixed(0)}) rotate(${(40 * p).toFixed(0)})">${E.blob(0, 0, 140, 60, 7, Mc().hood ?? "#2a2430", "", 12, 0.06)}</g>`; }
     K.face(640, 1050, 190);
-    return rg.svg + kg.back + rd.svg + hat + br + K.fogOver(1250, 1500, 46, 0.6, { speed: 160 });
+    return rg.svg + kg.back + rd.svg + br + K.fogOver(1250, 1500, 46, 0.6, { speed: 160 });
   }, { capY: 420 });
 
   // ================================================================ 47 (montage 2/3: the eye)
@@ -314,7 +322,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.8;
     return K.push(lerp(1.0, 1.03, E01(u / x.d)), 560, 1010, () => {
       const rg = rigDK(tt, th), ew = tr([[80.79, 0.6], [81.10, 0.6], [81.30, 0.9]], tt);
-      const hst = (px, py) => ({ x: px, y: py, k: 10.5, view: "side", gait: "gallop", light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5, headYaw: 10, ears: 60, ...(HAVE3.horseEye ? { eyeWhite: ew, foam: 0.8 } : {}) });
+      const hst = (px, py) => ({ x: px, y: py, k: 10.5, view: "side", gait: "gallop", light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5, headYaw: 10, ears: 60, ph: 0.125 * (1 - Math.cos(TAU * tt / 0.4)), ...(HAVE3.horseEye ? { eyeWhite: ew, foam: 0.8 } : {}) });
       const h0 = K.quiet(() => EH.horse(hst(0, 0), tt)), eye0 = [lerp(h0.poll.x, h0.nose.x, 0.3), lerp(h0.poll.y, h0.nose.y, 0.3) + 6], h = EH.horse(hst(560 - eye0[0], 1010 - eye0[1]), tt);
       const eye = [560, 1010];
       let fb = ""; if (!HAVE3.horseEye) { const M = Mc(); fb = `<path d="M${eye[0] - 34},${eye[1] + 4} Q${eye[0]},${eye[1] - 36 * ew} ${eye[0] + 34},${eye[1] + 4} Q${eye[0]},${eye[1] + 12} ${eye[0] - 34},${eye[1] + 4} Z" fill="#e8f2ff" opacity="${(0.9 * ew).toFixed(2)}"/>`; for (let i = 0; i < 6; i++) { const a = (((tt * 2.5 + i / 6) % 1)); fb += `<circle cx="${(h.bit.R.x + 20 - a * 60).toFixed(0)}" cy="${(h.bit.R.y + 10 + a * 40).toFixed(0)}" r="${(10 - a * 6).toFixed(1)}" fill="#f4fbff" opacity="${(0.8 * (1 - a)).toFixed(2)}"/>`; } }
@@ -329,12 +337,13 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.10, E01(u / x.d)), 560, 1500, () => {
       LK.mood(th);
       const r = E.forest(E.CAM.legs, tt, { view: "legs", light: "DK", threat: th, ph: 0, speed: 8.8 }); LK.mood(th);
-      const stu = u < 1.0;   // MISSING 5 fallback: stumble (1.0 s) then the gallop from 82.84
-      const g = u < 1.0 ? "stumble" : "gallop", h = EH.horse({ x: 560, y: 1700, k: 3.4, view: "side", gait: g, light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5, fog: 0 }, u < 1.0 ? u : tt), Lp = dkL(th); LK.mood(th);
+      // Sol P3 15 (BLOCKING): both riders aboard (carry B) in the profile gallop; 16: the drag = gait rate x0.7 under the fog, x1.3 as the bands fall (gait time integrated, no phase jump)
+      const rate = (q) => 0.7 + 0.6 * E01((q - 82.14) / 0.15); let gt = 0; for (let q = tt - u; q < tt - 1e-9;) { const dq = Math.min(1 / 120, tt - q); gt += rate(q + dq / 2) * dq; q += dq; }
+      const m = mount({ tt, hk: 3.4, view: "side", yaw: 90, ryaw: 90, gait: "gallop", gt, carry: "B", g: [560, 1700], poseF: { lean: 30, expr: { open: 0.8, brow: 0.3 } }, poseL: { faceVisible: false, head: { yaw: 150 } }, ro: { father: fOpt(tt), lukas: lOpt(tt) } }), h = m.h, Lp = dkL(th); LK.mood(th);
       const ft = (nm) => { const f = h.feet.find((q) => q.name === nm); return f ? { x: f.at[0], y: f.at[1] - 50 } : { x: 400, y: 1600 }; };
       const hands = u < 1.0 ? E.fogHands([ft("HR"), ft("HL"), ft("FL")], E01((tt - 82.14) / 0.15), 48, { fog: [Mc().fogL, Mc().fog] }) : "";
       const thr = u < 0.3 ? E.tongue(300, 1640, 260 * (1 - u / 0.3), 60, 49, [Mc().fogL, Mc().fog], { a: 0.8 }) : "";
-      return r.layers.back + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + h.layers.front + hands + thr + r.layers.front;
+      return r.layers.back + m.horse(null) + m.rd.svg + m.front + hands + thr + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -342,15 +351,15 @@ export function shots(K) {
   add("49", () => K.LN("L24").at - 0.25, (u, x) => {
     const tt = x.tt, th = 0.85;
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 560, 1100, () => {
-      const rg = rigDK(tt, th), bob = bobPx(tt, 3);
-      const rd = ridersDp({ x: 600, y: 1500, k: 520, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 }, hands: { R: { on: "jaw", pose: "palm", ang: 30 } }, expr: { open: 1, brow: 1.5, talk: 0.9 * K.talk("L24", tt) + 0.1, look: 0.2, lookY: 0.9 } },
-        { head: { nod: -35, tilt: LIE_TILT }, expr: { open: lerp(0.2, 0.7, E01((tt - 84.49) / 0.2)), lash: 5, look: -0.1, lookY: -0.6 }, hands: { R: fistFx(1) } },
-        { fit: { who: "father", at: [640, 900 + bob], k: 520, yaw: 30 }, kL: 470, father: fOpt(tt, { hat: false }), lukas: lOpt(tt) }, [500, 1300 + bob]);
-      const p = E01((tt - 84.39) / 0.98), tipT = tt < 84.39 ? [120, 1000] : [lerp(120, 330, p), lerp(1000, 1180, p)];
-      const kg = kfun(aim({ view: "34", head: "head-lure", arm: "reach", hand: "hand-cover", k: 1.8, headRot: 20 }, [-260, 420], tipT));
-      const lh = rd.AL.head, patch = E.rings(lh[0] - 20, lh[1] + 30, 260, "#cfe6ff", 0.42, { sq: 1.1, seed: 49 });
+      const rg = rigDK(tt, th), bob = bobPx(tt, 3), bobL = 15 * Math.sin(TAU * 2.1 * tt + 1.7) + 4 * Math.sin(TAU * 0.8 * tt + 0.4), br2 = (f, ph) => Math.sin(TAU * f * tt + ph);   // Sol P3 17: father and Lukas each bob / breathe on their own phase
+      const rd = ridersDp({ x: 600, y: 1500, k: 520, yaw: 30, rot: 0 }, "B", { lean: 20 + 1.5 * br2(0.9, 0), head: { nod: 30 + 3 * br2(1.1, 0.5) }, hands: { R: { on: "jaw", pose: "palm", ang: 30 } }, expr: { open: 1, brow: 1.5, talk: 0.9 * K.talk("L24", tt) + 0.1, look: 0.2, lookY: 0.9 } },
+        { head: { nod: -35 + 3 * br2(1.3, 2.2), tilt: LIE_TILT + 4 * br2(0.7, 1.1) }, expr: { open: lerp(0.2, 0.7, E01((tt - 84.49) / 0.2)), lash: 5, look: -0.1, lookY: -0.6 }, hands: { R: fistFx(1) } },
+        { fit: { who: "father", at: [640, 900 + bob], k: 520, yaw: 30 }, kL: 470, father: fOpt(tt, { hat: false }), lukas: lOpt(tt) }, [500, 1300 + bobL]);
+      const lh = rd.AL.head, p = E01((tt - 84.39) / 0.98), tipT = [lerp(-80, lh[0] - 150, p), lerp(lh[1] - 140, lh[1] - 60, p)];   // Sol P3 17: the hand comes in from the left edge to the boy's eyes
+      const kg = kfun(aim({ view: "34", head: "head-lure", arm: null, k: 1.8, headRot: 20 }, [-260, 420], null, false)), ar = armReach({ arm: "reach", hand: "cover", k: 1.8 }, tipT, 10);
+      const patch = E.rings(lh[0] - 20, lh[1] + 30, 260, "#cfe6ff", 0.42, { sq: 1.1, seed: 49 });
       K.face(rd.A.head[0], rd.A.head[1], 170); K.face(lh[0], lh[1], 150);
-      return rg.svg + kg.back + rd.svg + patch + kg.arm + K.fogOver(820, 1000, 49, 0.6, { clip: [-200, 330] });
+      return rg.svg + kg.back + rd.svg + patch + ar.svg + K.fogOver(820, 1000, 49, 0.6, { clip: [-200, 330] });
     });
   }, { capY: 420 });
 
@@ -365,10 +374,10 @@ export function shots(K) {
       const tip = tr([[85.37, [150, eyeY - 300]], [85.90, [190, eyeY - 16 * ku]], [86.40, [200, eyeY - 4 * ku]], [86.75, [200, eyeY - 4 * ku]], [87.35, [fist[0] - 10, fist[1] - 10]]], tt);
       const tip2 = tt > 86.75 && tt < 87.35 ? [tip[0] - 60 * Math.sin(Math.PI * (tt - 86.75) / 0.6) * 0, tip[1]] : tip;
       const hu = E01((tt - 87.10) / 0.3), sw = tt >= 86.75 ? (tt - 86.75) / (8 / 30) : -1, lure = sw >= 0.5;
-      const kg = kfun(aim({ view: "34", head: lure ? "head-lure" : "head-cold", arm: "reach", hand: "hand-cover", handTo: "rest", handU: hu, k: 1.6, headRot: 20 }, [40, 820], tip2));
+      const kg = kfun(aim({ view: "34", head: lure ? "head-lure" : "head-cold", arm: null, k: 1.6, headRot: 20 }, [40, 820], null, false)), ar = armReach({ arm: "reach", hand: "cover", handTo: "rest", handU: hu, k: 1.6 }, tip2, -25);   // Sol P3 18: the arm alone, its tip exactly on the target
       const tg = swapTongue(sw, 840, 560, 220, 50, -200, 500);
       K.face(lh[0], lh[1], 170);
-      return rg.svg + kg.back + tg + rd.svg + kg.arm + fg(fist[0], fist[1], ku, 0.85) + K.fogOver(1000, 1150, 50, 0.6, { clip: [-200, 330] });
+      return rg.svg + kg.back + tg + rd.svg + ar.svg + ar.root + fg(fist[0], fist[1], ku, 0.85) + K.fogOver(1000, 1150, 50, 0.6, { clip: [-200, 330] });
     });
   }, { capY: 420 });
 
@@ -380,9 +389,9 @@ export function shots(K) {
       const rd = K.riders({ x: 600, y: 1500, k: 600, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 } }, { head: { nod: -35, tilt: LIE_TILT }, talk: tt >= 88.85 && tt < 89.48 ? 0.4 + 0.4 * K.talk("L25", tt) : 0, expr: { open: 1.3, lookY: -0.7, look: 0, lash: 5 }, hands: { R: fistFx(1) } },
         { fit: { who: "lukas", at: [560, 960 + bob], k: 600 }, father: fOpt(tt, { hat: false }), lukas: lOpt(tt, { kL: 600 }) });
       const ku = rd.atL.k / 22.7, fist = rd.AL.gripR ?? [620, 1640 + bob];
-      const kg = kfun(aim({ view: "34", head: "head-lure", arm: "reach", hand: "hand-rest", k: 2.0, headRot: 20 }, [-380, 300], [fist[0] - 10, fist[1] - 20]));
+      const ar = armReach({ arm: "reach", hand: "rest", k: 2.0 }, [fist[0] - 10, fist[1] - 20], -25);   // Sol P3 18: lands ON the fist and rests there to the cut
       K.face(rd.AL.head[0], rd.AL.head[1], 190);
-      return rg.svg + kg.back + rd.svg + kg.arm + fg(fist[0], fist[1], ku, 0.9) + K.fogOver(1150, 1400, 51, 0.6, { clip: [-200, 330] });
+      return rg.svg + rd.svg + ar.svg + ar.root + fg(fist[0], fist[1], ku, 0.9) + K.fogOver(1150, 1400, 51, 0.6, { clip: [-200, 330] });
     });
   }, { capY: 420 });
 
