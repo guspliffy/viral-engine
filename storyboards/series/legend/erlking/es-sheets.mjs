@@ -1,5 +1,6 @@
 // Erlking legend: design sheets for the sets lib (tools/svg2d/lib/legend-erlking-sets.mjs). One browser, one pass, deterministic.
 //   node storyboards/series/legend/erlking/es-sheets.mjs [outDir/] [version] [workDir]
+// a local outDir (not under /mnt/project-files) always gets the JPGs (work files in outDir/work-vN/); project files only with ES_WRITE=1.
 // writes sets-sheet-vN.jpg (every set at its main camera, one cell per light state, then the other views; labels under), sets-phone-vN.jpg (the same cells at 360x640, no labels),
 // props-effects-vN.jpg (props at full size + the effects as frames) and gallop-parallax-vN.jpg (12 fps, 2 s of the forest side view at 8.8 m/s);
 // ES_ONLY=<regex on the cell name> renders only those cells (no props / gallop pages) for a quick luminance pass; v2 (FIX-SETS-1) also prints the pool centre:ground luminance ratio.
@@ -10,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import * as E from "../../../../tools/svg2d/lib/legend-erlking-sets.mjs";
 const require = createRequire(new URL("../../../../package.json", import.meta.url));
 const { chromium } = require("playwright");
-const OUT = process.argv[2] || "/mnt/project-files/videos/folklore-legend/erlking/design/", V = process.argv[3] || "v1", WORK = process.argv[4] || `/tmp/es-sheets-${V}/`;
+const OUT = process.argv[2] || "/mnt/project-files/videos/folklore-legend/erlking/design/", V = process.argv[3] || "v1", LOCAL = !OUT.startsWith("/mnt/project-files"), WORK = process.argv[4] || (LOCAL ? `${OUT}work-v${V}/` : `/tmp/es-sheets-${V}/`);   // a local OUT (not project files) gets the JPGs always
 mkdirSync(WORK, { recursive: true });
 const T0 = 1.0;
 // the cells: main camera of each set per light state first, then every other view (extra)
@@ -20,7 +21,8 @@ const ONLY = process.env.ES_ONLY ? new RegExp(process.env.ES_ONLY) : null;   // 
 const MAIN_N = CELLS.length;
 const lightOf = { forest: "LF", meadow: "MM", willows: "WF", ford: "FD", farm: "FL" };
 for (const [id, vs] of Object.entries(E.VIEWS)) { if (id === "rig") continue; for (const v of vs) { const S = E.SETS[id]; if (CELLS.some((c) => c.id === id && c.st.view === v)) continue; const st = { view: v, ...(id === "farm" && (v === "close") ? { light: "FC" } : {}), ...(id === "farm" && v === "gate" ? { light: "FC" } : {}) }; CELLS.push({ id, name: `${id} ${v}`, fn: S.fn, st, extra: true }); } }
-const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, T0, c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}${E.grade()}</svg>`; };
+// the set first (it sets LK.mood), then grain + grade + vignette, then defs() in that mood (T-L1: the La Lechuza / Night Marchers finish over every cell)
+const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, T0, c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.grade()}${E.vignette()}${E.defs()}</svg>`; };
 const browser = await chromium.launch();
 async function shot(svg, w, h, file) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
@@ -32,7 +34,7 @@ if (ONLY) { const keep = CELLS.filter((c) => ONLY.test(c.name)); CELLS.length = 
 for (let i = 0; i < CELLS.length; i++) await shot(full(CELLS[i]), 1080, 1920, `${WORK}cell-${String(i).padStart(2, "0")}.png`);
 // 2. props + effects page
 const PW = 360, PH = 470, PC = 6, G = 12, PAPER = "#ece4f2";
-const L = E.LIGHT;
+const L = { DK: E.light("DK"), LF: E.light("LF") };   // palettes from LK.M (light() sets the mood: LF last, so the props page draws in the LF mood)
 const props = [
   ["saddle lantern (hero 374 px, flame on)", "#3a2f7a", (g) => E.lantern(g.x, g.y + 40, 11, { flame: "on" })], ["saddle + horn + blanket", "#6a5a9a", (g) => E.saddle(g.x, g.y + 130, 6, {})], ["farm gate (right leaf open)", "#4a3a98", (g) => E.gate(g.x, g.y + 330, 0.72, {})],
   ["mother's hand lamp (24 u)", "#4a3a98", (g) => E.motherLamp(g.x, g.y + 330, 10, {})], ["wayside cross, one shingle gone", "#3a2f7a", (g) => E.cross(g.x, g.y + 400, 2.5, {})], ["brushwood bundles", "#3a2f7a", (g) => E.brushwood(g.x - 10, g.y + 300, 2.6)],
@@ -67,7 +69,7 @@ if (!ONLY) {
   writeFileSync(`${WORK}props-labels.json`, JSON.stringify({ w, h, PW, PH, PC, G, labels: [...props, ...effects].map((p) => p[0]), pr }));
 }
 // 3. gallop strip: 24 frames, 12 fps over 2 s
-for (let i = 0; i < (ONLY ? 0 : 24); i++) { E.resetIds(); const r = E.forest(E.CAM.forest, i / 12, { view: "side", light: "LF", speed: 8.8 }); await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}</svg>`, 1080, 1920, `${WORK}gallop-${String(i).padStart(2, "0")}.png`); }
+for (let i = 0; i < (ONLY ? 0 : 24); i++) { E.resetIds(); const r = E.forest(E.CAM.forest, i / 12, { view: "side", light: "LF", speed: 8.8 }); await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.grade()}${E.vignette()}${E.defs()}</svg>`, 1080, 1920, `${WORK}gallop-${String(i).padStart(2, "0")}.png`); }
 await browser.close();
 writeFileSync(`${WORK}cells.json`, JSON.stringify(CELLS.map((c) => ({ name: c.name, extra: c.extra, pools: c.pools }))));
 const py = `
@@ -117,5 +119,5 @@ for f, o in [("sets-sheet", "sets-sheet"), ("sets-phone", "sets-phone"), ("props
 `;
 writeFileSync(`${WORK}compose.py`, ONLY ? py.slice(0, py.indexOf("pe = Image.open")) : py);
 console.log(execFileSync("python3", ["-I", `${WORK}compose.py`], { encoding: "utf8" }));
-if (process.env.ES_WRITE) { mkdirSync(OUT, { recursive: true }); for (const [f, o] of [["sets-sheet", "sets-sheet"], ["sets-phone", "sets-phone"], ["props-effects", "props-effects"], ["gallop-parallax", "gallop-parallax"]]) execFileSync("cp", [`${WORK}${f}.jpg`, `${OUT}${o}-${V}.jpg`]); console.log("wrote", OUT); }
+if (process.env.ES_WRITE || LOCAL) { mkdirSync(OUT, { recursive: true }); const tag = ONLY ? "-only" : ""; for (const f of ["sets-sheet", "sets-phone", ...(ONLY ? [] : ["props-effects", "gallop-parallax"])]) execFileSync("cp", [`${WORK}${f}.jpg`, `${OUT}${f}${tag}-v${V}.jpg`]); console.log("wrote", OUT); }
 else console.log("work files in", WORK, "(set ES_WRITE=1 to copy the four JPGs to", OUT + ")");
