@@ -33,3 +33,11 @@ checked as CONFIRMED, so they cannot be plain HARVESTED.
 - `sitToStand`: seat = the set's knee height, `feetZ` default = seated hip z + 0.55 hip (the spec's 0.55 hip read as an absolute z put the shins 32 deg off vertical), dur 1.8.
 - `lieInBed` sets `pose.legPole` (knees fall outward) so the knees do not tent the quilt in a side view.
 - Sheet scale: walks k 110 (run 80), one figure crossing the frame; sits 140 / 90; reach, turn and stand 190 / 120. The run's wrist moves 64 px in 1/12 s at k 80 (limit 60): an expected ARM_POP in the selftest.
+
+## Fix log (character-kit.md section 7)
+
+One row per bug fixed in the kit, newest last: date, video, item (Sol r1 #n, a check, Fable, Jonny), what was wrong, what
+changed, the guard (selftest case or sheet shot). Kit 1 sheet review fixes (3 Dec) are in the PR #465 commits.
+
+| date | video | item | wrong | changed | guard |
+|---|---|---|---|---|---|

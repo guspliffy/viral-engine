@@ -7,7 +7,7 @@
 4. Brackets: source; status (IN FORCE, or ON TRIAL since <date>: what judges it). "(memory only)" = Jonny decided it, no repo file has it.
 5. When two lines disagree, Jonny's latest decision wins; open cases are listed at the end.
 
-Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB design-brief.md · DG design-guide.md · O output.md · P posting.md · CL clip-lessons.md · I images.md · WC writing-clips.md · CG characters-grips.md · M movement.md (all `docs/rules/`) · SR `docs/series/README.md` · SPEC, SOL, BRIEF, NOTES = `docs/templates/` · m: memory file (`feedback-` dropped) · IDX memory index. Draft 2 Dec 2026, main 35e8f81.
+Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB design-brief.md · DG design-guide.md · O output.md · P posting.md · CL clip-lessons.md · I images.md · WC writing-clips.md · CG characters-grips.md · M movement.md · CK character-kit.md (all `docs/rules/`) · SR `docs/series/README.md` · SPEC, SOL, BRIEF, NOTES = `docs/templates/` · m: memory file (`feedback-` dropped) · IDX memory index. Draft 2 Dec 2026, main 35e8f81.
 
 ## 0. Every video
 
@@ -166,6 +166,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - One targeted round by default; round 2 only if fixes changed how a character is built or moves, or an item can't be confirmed; reason named; round 2 gets the old list [W Sol 5; ON TRIAL since 2 Dec: no watch-list glitch reaches Jonny on a one-round video, 4 videos]
 - Max 2 rounds, no third, no extra pass: fix what shows at phone size, deliver with an honest LEFT list [W Sol 5; ON TRIAL since 1 Dec: he asks for a fix on <1 in 4 videos]
 - After round 1, sort items into DG B1-B12 or NEW; round-1 count into the ledger row [W; DG C; IN FORCE]
+- A movement or body bug on a kit figure (Sol, a check, Fable or Jonny) is fixed in the kit, never in the board, with a selftest or sheet guard and a MOVES.md fix-log row; a design cause any character could share becomes a line in kit/SKIN-RULES.md [CK 7; IN FORCE since 3 Dec]
 
 ## 6. Final render, cover, post pack, delivery
 
