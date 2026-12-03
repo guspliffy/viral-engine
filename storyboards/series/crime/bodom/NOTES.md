@@ -36,6 +36,9 @@
   bulge bands too faint (lit vs hot ladder too close); LAMPLIT sitting shadows need people sit outlines (o.sil) from the people lib.
 - B4 props done (bodom-s3-props.mjs; out/bodom/sets3/props/props-sheet.png; bikePoints contacts for kit ride). MARKS = no shoe on purpose
   (shot 19). FIX later: moss mat tilt over shoes (25), knot visible in EVIDENCE (29), binocular body + key tab rough, bike rods grey, shoes chunky.
+- Kit A done (headK, HK_SETS, pocketAt, glove, coat bottom, sleepingBag; selftest all ok; strips out/kit/hk/). OPEN kit: kneel family fails
+  on HK sets (needed: shot 33 kneel-up on hkKiller), turn-45/180 small speed overruns; crawl not needed. -> kit fix builder after kit B.
+  Sound DONE: SOUND-PICKS.md + 16 new library sounds (commit 2ebc1d8), cards sent to Jonny for takes. People skins builder (teens) running.
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
