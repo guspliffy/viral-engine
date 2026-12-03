@@ -15,9 +15,10 @@
 //   mouth 0..1 (0 closed hairline + seam, smile 0..1 curls it and shows small teeth, 1 split to the chest) | yaw 0..1 (3/4 -> frontal; pose sets it)
 //   feed 0..1 (chest, veins, mouth turn red; eyes stay) | burn 0..1 (fire runs into the mouth .0-.35, chest flares .5, ribs crack .5-.8, body tears apart .35-1)
 //   light "LAMP"|"GLOW"|"TRUE"|"FEED"|"FIRE"|"SMOKE"|"TORCH"... (LK.STATE key: lamp-warm states rim in rimAmber, the rest in bodyRim) | lightSide -1 (rim side)
-//   ceilingY screen px: the upper body squashes under it (antennae run along it) | glow 0..1 (1) chest light | wave 0..1 (ember veins' reach wave; 0 = idle shimmer)
+//   ceilingY screen px: the spine curls forward under it (upper body rotates down-left about the hips, never squashed; antennae run along it) | glow 0..1 (1) chest light | wave 0..1 (ember veins' reach wave; 0 = idle shimmer)
 //   trail (lag s) => st at t - lag : roots trail the wrist by .16 s, torso follows the head 6 frames late (unfold computes its own) | sweeps 3 (smoke sweeps along the back)
-//   target [x,y] model px (wrap) | drag [x,y] model px (scrape drag) | floorY 906 (model) | dust 36 (sparks off the hump) | stripes 0|1
+//   target [x,y] model px (wrap) | drag [x,y] model px (scrape drag) | floorY 958 (model, roots clamp to it) | dust 36 (sparks off the hump) | stripes 0|1
+//   outline col -> only the silhouette outlines (overlay checks) | onOutline(fn) gets the silhouette polygons in screen px | sweeps 3 = smoke tone layers per tail (1-3)
 // FLY    size px = the whole box (antenna tip to tail), default 220 (Sol's box; 70 = the yard's close fly) | glow px (tail disc diameter, overrides size)
 //   face "watch" (closed hairline, seam) | "smile" (teeth row) | "press" (flat on glass: mask squashed, wings and legs splayed) | feed 0..1 (tail green-gold -> red)
 //   wing 0..1 beat amount (0 = idle +-2 deg lean) | wings 0..1 spread scale (1; frame 0 uses .55: wings subordinate to the tail) | halo 1 (halo size multiplier)
@@ -30,8 +31,11 @@
 //   | wing cases: 3 rows of 18 ochre dots, 12 broken scallops, hair veins, torn wedges fraying to curls
 // THREE DETAILS OF LOVE (CREATURE-BRIEF): 1 lantern ribs (seven bars, the light hangs behind them, ribStripes() throws the stripes on a wall or a face)
 //   2 ember veins (hair cracks chest -> fingertips; a bright wave runs down them when the hand reaches) 3 wing-case cloak + spark dust (dots rise off the hump).
-// HANDS (Simple hands): one silhouette (all ink first, then all fill), no knuckles, no nails: palm 70 x 83, three blunt lobes + a thumb lobe, each running on as a
-//   75-130 px S-shaped root tendril, forked once at most. Arms: logArm per arm, hands logHand per hand (armcheck / handcheck see them).
+// SHAPE (fix round 1, 4 Dec): Sol's smoke body (neck (210,227), spine (325,155), hump (464,126), (690,310), kink (707,523), slim waist) + three S-twisting smoke tails to y912
+//   x350-690; thin forelegs 30 -> 16 px with #B7CB4B seams; chest = hollow window (Sol path) with seven bars clipped to it, one soft green light (screen .20, blur 14);
+//   open mouth = a long narrow split from inside the mask past its tip toward the chest, 2 x 9 paired needle teeth, dark interior.
+// HANDS (Simple hands): one silhouette (all ink first, then all fill), no knuckles, no nails: palm 70 x 83, three blunt lobes running on as 6-9 (st.roots) S-shaped
+//   root tendrils (75-130 px) spreading on the floor, a broken #6A55A3 rim on the outer edge. Arms: logArm per arm, hands logHand per hand (armcheck / handcheck see them).
 import * as LK from "./legend-adze-look.mjs";
 import { tr, ease } from "./legend.mjs";
 import { logArm, logHand } from "./limbs.mjs";
@@ -75,7 +79,7 @@ const BASE = {
   T: { rot: 0, s: 1, tx: 0, ty: 0 }, hc: [150, 262], ha: 0, hs: 1, yaw: 0, cr: 0, split: 0.12, stoop: 0,
   far: { el: [301, 588], wr: [169, 801], ang: 24, mode: "floor", spread: 1, thumb: 1, curl: 0 },
   near: { el: [523, 500], wr: [356, 788], ang: 16, mode: "floor", spread: 1, thumb: -1, curl: 0 },
-  tails: [[372, 906], [522, 910], [690, 906]], mouth: 0.0,
+  tails: [[358, 912], [522, 912], [690, 912]], mouth: 0.0,
 };
 const mk = (o) => {
   const r = JSON.parse(JSON.stringify(BASE));
@@ -248,8 +252,8 @@ export function swarm(c = {}, st = {}, t = 0) {
     if (d >= 5) s += `<circle cx="${f1(p[0])}" cy="${f1(p[1] + d * 0.12)}" r="${f1(d * 0.2)}" fill="${M.flyMask}" opacity=".8"/>`;
   }
   const tier = (list, i, size, near) => {
-    const p = list[i], a = clamp(0.76 + 0.24 * wv(t, 1 / 2.8, hash(i + size) * TAU) + boost);
-    return `<g opacity="${f1(a * 100) / 100}">` + fly({ x: p[0] + wv(t, 0.3, hash(i * 2) * TAU) * 1.5, y: p[1] + wv(t, 0.37, hash(i * 3) * TAU) * 1.5 }, { size, face: "watch", feed: red, look: focus, wing: 0, phase: hash(i * 1.7), halo: near ? 1 : 0.9 }, t) + `</g>`;
+    const p = list[i], a = near ? 1 : clamp(0.86 + 0.14 * wv(t, 1 / 2.8, hash(i + size) * TAU) + boost);   // near flies as bright as fly() itself (green-gold core + glow)
+    return `<g opacity="${f1(a * 100) / 100}">` + fly({ x: p[0] + wv(t, 0.3, hash(i * 2) * TAU) * 1.5, y: p[1] + wv(t, 0.37, hash(i * 3) * TAU) * 1.5 }, { size, face: "watch", feed: red, look: focus, wing: 0, phase: hash(i * 1.7), halo: near ? 1.15 : 0.95, pool: near, pulse: near ? 0.5 : 0 }, t) + `</g>`;
   };
   const mids = Array.from({ length: nn.mid }, (_, i) => pos(i, 31, 0.15)), sizeM = (i) => 18 + 26 * hash(i * 2.1 + 9);
   for (let i = 0; i < nn.mid; i++) s += tier(mids, i, sizeM(i), false);
@@ -258,58 +262,59 @@ export function swarm(c = {}, st = {}, t = 0) {
   return s;
 }
 
-// ==================================================================== THE TRUE SHAPE
-// ---- tendril roots: S-shaped tapered paths from the lobe tips; polyline in model px
+// ==================================================================== THE TRUE SHAPE (fix round 1, 4 Dec: Sol's silhouette, thin forelegs, root hands, split mouth)
+// ---- root hands: palm 70 x 83, three blunt lobes, 6-9 S-shaped roots 75-130 px; polylines in model px
+const LOBES = [[-22, 80], [0, 88], [22, 80]];
+// lobe, fan (rad, + = toward screen-left at ang 0): two or three roots per lobe
+const RPLAN = [[0, 0.95], [0, 0.55], [0, 0.22], [1, 0.07], [1, -0.12], [2, -0.3], [2, -0.62], [2, -1.0], [1, 0.35]];
 function rootPts(wr, ang, mode, o, t, seed) {
-  const hp = (p) => add(wr, rot2(p, ang)), th = o.thumb ?? 1, sp = o.spread ?? 1;
-  const lobes = [[-25, 100], [0, 108], [25, 100], [-th * 36, 62]], L = [132, 146, 112, 92], roots = [];
-  for (let i = 0; i < 4; i++) {
-    const len = L[i] * (0.9 + 0.2 * hash(seed + i * 3.1)), ph = hash(seed + i * 7.3) * TAU, a0 = ang * Math.PI / 180, start = hp(lobes[i]), pts = [], NS = 11;
-    const base = (i === 3 ? -th * 1.0 : (i - 1) * 0.42) * (mode === "scrape" ? 1.5 : mode === "open" ? 2.2 : mode === "reach" ? 0.12 : mode === "wrap" ? 0.5 : 1) * sp;
-    let p = start, al = a0 + base;
+  const hp = (p) => add(wr, rot2(p, ang)), sp = o.spread ?? 1, n = Math.round(Math.min(9, Math.max(6, o.roots ?? 8))), roots = [];
+  const mk = mode === "scrape" ? 1.15 : mode === "open" ? 1.25 : mode === "reach" ? 0.3 : mode === "wrap" ? 0.5 : 1;
+  for (let i = 0; i < n; i++) {
+    const [lb, fan0] = RPLAN[i], len = 75 + 55 * hash(seed + i * 3.1), ph = hash(seed + i * 7.3) * TAU, a0 = ang * Math.PI / 180, fan = fan0 * mk * sp, sg = fan0 >= 0 ? 1 : -1;
+    let p = hp(add(LOBES[lb], [fan0 * 8, 12])); const pts = [], NS = 12;
     for (let j = 0; j <= NS; j++) {
       const s = j / NS; pts.push(p);
       let a;
-      if (mode === "floor") { const tgt = [1.45, 0.5 * (hash(seed + i) > 0.5 ? 1 : -1), -1.45, th * 1.2][i]; a = lerp(a0 + base, tgt, ease(Math.min(1, s * 2.6))) + 0.6 * Math.sin(s * 5.4 + ph) * s * (1 - 0.3 * s); }
-      else if (mode === "reach") a = a0 + base + (o.curl ?? 1) * s * s + 0.14 * Math.sin(s * 4 + ph) * s;
-      else if (mode === "scrape") a = a0 + base * (0.5 + 0.7 * s) + 0.2 * Math.sin(s * 5 + ph) * s;
-      else if (mode === "open") a = a0 + base * (0.6 + 0.5 * s) + 0.3 * Math.sin(s * 4.2 + ph) * s;
-      else if (mode === "wrap") { const T = o.target || add(wr, [-80, 70]), to = Math.atan2(-(T[0] - p[0]), T[1] - p[1]); a = lerp(a0 + base, to + (i - 1.5) * 0.35, ease(Math.min(1, s * 1.5))) + 0.3 * Math.sin(s * 6 + ph) * s * (1 - s); }
-      else a = a0 + base;
+      if (mode === "floor") {
+        const fl = o.floor ?? 958, nearF = clamp(1 - (fl - p[1]) / 70);    // 0 high above the floor, 1 on it
+        a = lerp(a0 + fan * 0.6, sg * (1.25 + 0.25 * hash(seed + i)), ease(Math.max(nearF, s * 0.6))) + 0.42 * Math.sin(s * 6.2 + ph) * s;
+        if (s > 0.78) a += sg * 1.6 * (s - 0.78);                         // the tip curls back up
+      } else if (mode === "reach") a = a0 + fan + (o.curl ?? 1) * s * s * (0.8 + 0.4 * hash(seed + i)) + 0.18 * Math.sin(s * 5 + ph) * s;
+      else if (mode === "scrape") a = a0 + fan * (0.6 + 0.6 * s) + 0.32 * Math.sin(s * 6 + ph) * s;
+      else if (mode === "open") a = a0 + fan * (0.7 + 0.5 * s) + 0.4 * Math.sin(s * 5.2 + ph) * s;
+      else if (mode === "wrap") { const T = o.target || add(wr, [-80, 70]), to = Math.atan2(-(T[0] - p[0]), T[1] - p[1]); a = lerp(a0 + fan, to + fan * 0.6, ease(Math.min(1, s * 1.5))) + 0.3 * Math.sin(s * 6 + ph) * s * (1 - s); }
+      else a = a0 + fan;
       a += (o.sway ?? 0.1) * Math.pow(s, 1.5) * Math.sin(t * 1.7 + ph * 2 + s * 2);
-      const stp = len / NS; p = add(p, mul(dirA(a), stp * (mode === "wrap" ? 1.05 : 1)));
+      p = add(p, mul(dirA(a), len / NS));
       if (mode === "scrape" && o.drag) p = add(p, mul(o.drag, -0.012 * s * 6));
-      if (o.floor && p[1] > o.floor) p = [p[0], o.floor];
+      if (o.floor != null && p[1] > o.floor) p = [p[0], o.floor];
     }
-    roots.push({ pts, w0: [19, 21, 19, 15][i], len, i });
-    if (i === 0 || i === 2) {   // one fork
-      const j0 = 5, q = pts.slice(j0), d0 = nrm(sub(pts[j0 + 1], pts[j0])), sg = i === 0 ? 1 : -1, fk = [pts[j0]];
-      for (let j = 1; j <= 5; j++) { const dd = rot2(d0, sg * (24 + j * 4) + Math.sin(j + ph) * 10); fk.push(add(fk[j - 1], mul(dd, len * 0.07))); }
-      roots.push({ pts: fk, w0: 6.5, len: len * 0.4, fork: true });
-    }
+    roots.push({ pts, w0: lb === 1 ? 14 : 12.5, len, i });
   }
   return roots;
 }
 
+// thin foreleg: shoulder -> sharp elbow -> wrist (Sol: long thin forelegs), widths 30 -> 22 (knob) -> 16
 function limbShape(sh, el, wr, t, seed) {
-  const ctrl = sub(mul(el, 2), mul(add(sh, wr), 0.5)), N = 14, cen = [], wd = [];
+  const N = 20, base = spline([sh, add(lp2(sh, el, 0.5), mul(nrm([-(el[1] - sh[1]), el[0] - sh[0]]), 6)), el, lp2(el, wr, 0.5), wr], N), cen = [], wd = [];
   for (let i = 0; i <= N; i++) {
-    const s = i / N, p = quad(sh, ctrl, wr, s), br = Math.sin(s * Math.PI) * 1.5 * Math.sin(t * 0.8 + seed);
-    cen.push([p[0] + br, p[1]]);
-    wd.push((s < 0.5 ? lerp(54, 38, s / 0.5) : lerp(38, 20, (s - 0.5) / 0.5)) + 6 * Math.exp(-(((s - 0.5) / 0.09) ** 2)));
+    const s = i / N, br = Math.sin(s * Math.PI) * 1.2 * Math.sin(t * 0.8 + seed);
+    cen.push([base[i][0] + br, base[i][1]]);
+    wd.push((s < 0.5 ? lerp(30, 21, s / 0.5) : lerp(21, 16, (s - 0.5) / 0.5)) + 6 * Math.exp(-(((s - 0.5) / 0.06) ** 2)));
   }
   const L = [], R = [];
   for (let i = 0; i <= N; i++) { const a = cen[Math.max(0, i - 1)], b = cen[Math.min(N, i + 1)], d = nrm(sub(b, a)); L.push([cen[i][0] - d[1] * wd[i] / 2, cen[i][1] + d[0] * wd[i] / 2]); R.push([cen[i][0] + d[1] * wd[i] / 2, cen[i][1] - d[0] * wd[i] / 2]); }
   return { cen, wd, out: L.concat(R.reverse()), at: (s, o) => { const j = clamp(s) * N, i = Math.min(N - 1, Math.floor(j)), u = j - i, p = lp2(cen[i], cen[i + 1], u), d = nrm(sub(cen[i + 1], cen[i])), w = lerp(wd[i], wd[i + 1], u); return [p[0] - d[1] * w / 2 * o, p[1] + d[0] * w / 2 * o]; } };
 }
-// ember veins: seeded branching polylines in limb coordinates (s along, o across -1..1)
+// forearm seams (#B7CB4B, 2 px, branching): seeded polylines in limb coordinates (s along, o across -1..1); upper arm gets one, the forearm five forks
 function veins(seed) {
   const out = [], main = [];
-  for (let i = 0; i < 8; i++) main.push([0.34 + i * 0.09, 0.28 * Math.sin(i * 1.3 + seed * 2.1) * 0.9]);
-  out.push({ pts: main, w: 2.1 });
-  for (let f = 0; f < 5; f++) {
-    const j = 1 + Math.floor(hash(seed * 7 + f * 3.3) * 6), sg = hash(seed * 3 + f) > 0.5 ? 1 : -1, pts = [main[j]];
-    for (let q = 1; q <= 3; q++) pts.push([pts[q - 1][0] + 0.04 + 0.03 * hash(seed + f * 5 + q), clamp(pts[q - 1][1] + sg * (0.14 + 0.06 * hash(seed + f + q * 4)), -0.8, 0.8)]);
+  for (let i = 0; i < 9; i++) main.push([0.2 + i * 0.095, 0.3 * Math.sin(i * 1.3 + seed * 2.1)]);
+  out.push({ pts: main, w: 2 });
+  for (let f = 0; f < 6; f++) {
+    const j = 2 + Math.floor(hash(seed * 7 + f * 3.3) * 6), sg = hash(seed * 3 + f) > 0.5 ? 1 : -1, pts = [main[j]];
+    for (let q = 1; q <= 3; q++) pts.push([pts[q - 1][0] + 0.035 + 0.03 * hash(seed + f * 5 + q), Math.max(-0.85, Math.min(0.85, pts[q - 1][1] + sg * (0.2 + 0.08 * hash(seed + f + q * 4))))]);
     out.push({ pts, w: 1.5 });
   }
   return out;
@@ -318,148 +323,188 @@ function drawVeins(limb, seed, t, feed, boost, wave) {
   let s = ""; const col = mix(M.armSeam, M.spark2, feed * 0.8);
   for (const v of veins(seed)) for (let i = 1; i < v.pts.length; i++) {
     const a = limb.at(v.pts[i - 1][0], v.pts[i - 1][1]), b = limb.at(v.pts[i][0], v.pts[i][1]), sP = v.pts[i][0];
-    const shim = 0.55 + 0.3 * Math.sin(t * 2.1 - sP * 6 + seed), w = Math.max(0, 1 - Math.abs(sP - (wave * 1.3 - 0.1)) / 0.22) * (wave > 0 ? 1 : 0);
-    s += `<path d="M${P2(a)} L${P2(b)}" stroke="${w > 0.2 ? mix(col, M.eye, w * 0.5) : col}" stroke-width="${f1(v.w * (1 + w * 0.6))}" stroke-linecap="round" opacity="${f1(clamp(shim + w * 0.5 + boost) * 100) / 100}"/>`;
+    const shim = 0.7 + 0.25 * Math.sin(t * 2.1 - sP * 6 + seed), w = Math.max(0, 1 - Math.abs(sP - (wave * 1.3 - 0.1)) / 0.22) * (wave > 0 ? 1 : 0);
+    s += `<path d="M${P2(a)} L${P2(b)}" stroke="${w > 0.2 ? mix(col, M.eye, w * 0.5) : col}" stroke-width="${f1(v.w * (1 + w * 0.5))}" stroke-linecap="round" opacity="${f1(clamp(shim + w * 0.5 + boost) * 100) / 100}"/>`;
   }
   return s;
 }
 
-// one hand: all ink first, then all fill (one silhouette), roots trail the lagged wrist; returns { svg, tips, grip }
+// one hand: ink, broken rim (outer edge), fill: palm + lobes + roots read as ONE silhouette; roots trail the lagged wrist; returns { svg, tips, grip, out }
 function drawHand(wr, ang, mode, o, t, seed, lag, rimC) {
   const hp = (p) => add(wr, rot2(p, ang)), now = rootPts(wr, ang, mode, o, t, seed);
   let roots = now;
   if (lag) { const w2 = rootPts(lag.wr, lag.ang, lag.mode ?? mode, o, t, seed); roots = now.map((r, i) => ({ ...r, pts: r.pts.map((p, j) => lp2(p, w2[i].pts[j], Math.pow(j / (r.pts.length - 1), 1.1) * 0.9)) })); }
-  const palm = sm([[-12, -8], [-31, 20], [-37, 54], [-34, 88], [-12, 100], [12, 100], [34, 88], [37, 54], [31, 20], [12, -8]].map(hp), true, 0.45);
-  const shapes = [palm];
-  [[-25, 92], [0, 100], [25, 92]].forEach((p, i) => shapes.push(sm(ellPts(hp(p), 15, 24, ang, 12), true, 0.5)));
-  const th = o.thumb ?? 1; shapes.push(sm(ellPts(hp([-th * 33, 56]), 11, 26, ang - th * -35, 12), true, 0.5));
-  const rd = roots.map((r) => LK.taper(r.pts, r.w0, 2, 0, seed + r.len));
+  const palmPts = [[-9, -4], [-15, 14], [-26, 36], [-35, 58], [-30, 76], [0, 83], [30, 76], [35, 58], [26, 36], [15, 14], [9, -4]].map(hp);
+  const palm = sm(palmPts, true, 0.45), shapes = [palm];
+  LOBES.forEach((p) => shapes.push(sm(ellPts(hp(p), 13, 16, ang, 12), true, 0.5)));
+  const rd = roots.map((r) => LK.taper(r.pts, r.w0, 1.6, 0, seed + r.i)), all = shapes.concat(rd), rof = `translate(-3,-2)`;
   let s = `<g stroke-linejoin="round">`;
-  for (const d of shapes.concat(rd)) s += `<path d="${d}" fill="${M.armL}" stroke="${M.armL}" stroke-width="6"/>`;
-  for (const d of shapes.concat(rd)) s += `<path d="${d}" fill="${M.arm}"/>`;
-  s += `<path d="${shapes[0]}" fill="${M.armT}" opacity=".7" transform="translate(${f1(rot2([5, 0], ang)[0])},${f1(rot2([5, 0], ang)[1])})" clip-path="none"/>`;
-  for (const d of shapes.concat(rd)) s += `<path d="${d}" fill="${M.arm}" transform="translate(${f1(rot2([-1.5, -1], ang)[0])},${f1(rot2([-1.5, -1], ang)[1])})" opacity=".0"/>`;
-  [-12.5, 12.5].forEach((x) => { s += `<path d="M${P2(hp([x, 84]))} L${P2(hp([x * 1.1, 106]))}" stroke="${M.armL}" stroke-width="2.4" stroke-linecap="round"/>`; });
-  roots.forEach((r) => { if (r.pts.length > 4) s += `<path d="M${r.pts.slice(0, Math.ceil(r.pts.length * 0.75)).map(P2).join("L")}" fill="none" stroke="${rimC}" stroke-width="1.5" opacity=".42" stroke-linecap="round" stroke-dasharray="${f1(10 + hash(seed + r.len) * 14)} ${f1(5 + hash(seed + r.len * 2) * 8)}" transform="translate(-3,-2)"/>`; });
-  // ember seams on the back of the hand: three short hairlines from the wrist
-  [[-14, 22], [0, 40], [15, 24]].forEach((v, i) => { s += `<path d="M${P2(hp([v[0] * 0.2, 4]))} L${P2(hp([v[0], 20 + i * 5]))} L${P2(hp([v[0] * 1.2, 62 + (v[1] - 22)]))}" stroke="${M.armSeam}" stroke-width="1.4" fill="none" opacity="${f1(0.55 + 0.3 * Math.sin(t * 2.1 + i)) }" stroke-linecap="round"/>`; });
+  for (const d of all) s += `<path d="${d}" fill="${M.armL}" stroke="${M.armL}" stroke-width="5"/>`;
+  all.forEach((d, i) => { if (i === 0 || (i > 3 && (i - 4) % 3 !== 2)) s += `<path d="${d}" fill="${rimC}" transform="${rof}" opacity=".95"/>`; });
+  for (const d of all) s += `<path d="${d}" fill="${M.arm}"/>`;
+  rd.forEach((d, i) => { if (i % 2) s += `<path d="${LK.taper(roots[i].pts.slice(2), roots[i].w0 * 0.4, 0.8, 0, seed + i)}" fill="${M.armT}" opacity=".85"/>`; });
+  // ember seams on the back of the hand: three short hairlines from the wrist toward the lobes
+  [[-14, 22], [0, 40], [15, 24]].forEach((v, i) => { s += `<path d="M${P2(hp([v[0] * 0.2, 4]))} L${P2(hp([v[0], 20 + i * 5]))} L${P2(hp([v[0] * 1.2, 56 + (v[1] - 22) * 0.5]))}" stroke="${M.armSeam}" stroke-width="1.6" fill="none" opacity="${f1(0.6 + 0.3 * Math.sin(t * 2.1 + i))}" stroke-linecap="round"/>`; });
   s += `</g>`;
-  const tips = roots.filter((r) => !r.fork).map((r) => r.pts[r.pts.length - 1]);
-  return { svg: s, tips, grip: hp([0, 70]), tip: tips[1] ?? hp([0, 200]) };
+  const tips = roots.map((r) => r.pts[r.pts.length - 1]);
+  return { svg: s, tips, grip: hp([0, 42]), tip: roots[3].pts[roots[3].pts.length - 1], out: [palmPts].concat(roots.map((r) => LK.taperPts(r.pts, r.w0, 1.6, 0, seed + r.i))) };
 }
 
-// ---- wings: outer / inner curves (Sol 1), pattern in (u, v) space
+// ---- wing cases (Sol 1): outer arc + torn lower edge; pattern in (u, v) space
 const W1o = [[312, 194], [372, 128], [446, 91], [520, 88], [595, 111], [665, 180], [722, 262], [738, 330], [742, 410], [728, 470], [713, 520]];
-const W1i = [[690, 470], [668, 505], [650, 470], [638, 480], [618, 430], [580, 372], [525, 318], [465, 270], [405, 234], [350, 212]];
+const W1i = [[690, 476], [660, 468], [638, 480], [612, 428], [578, 376], [525, 322], [465, 274], [405, 238], [350, 212]];
 const W2o = [[360, 184], [430, 148], [505, 146], [565, 180], [600, 250], [612, 340], [605, 441]];
-const W2i = [[585, 418], [565, 392], [545, 372], [505, 340], [455, 296], [410, 250], [378, 214]];
+const W2i = [[590, 420], [566, 398], [545, 372], [505, 338], [455, 296], [410, 252], [378, 214]];
+// the lower edge torn into wedges: hanging teeth between the given points (first 60 % of the inner edge = the bottom of the case)
+function tornEdge(ii, seed, depth, t) {
+  const out = [], n = ii.length;
+  for (let i = 0; i < n - 1; i++) {
+    out.push(ii[i]);
+    const u = i / (n - 1); if (u > 0.62) continue;
+    const a = ii[i], b = ii[i + 1], d = sub(b, a), nv = nrm([d[1], -d[0]]), k = (1 - u / 0.62) * depth;
+    for (const q of [0.33, 0.66]) { const m = lp2(a, b, q), L = k * (0.5 + 0.8 * hash(seed + i * 3 + q * 7)), sw = 2 * Math.sin(t * 0.9 + i + q * 4); out.push(add(lp2(a, b, q - 0.12), mul(nv, 2)), add(m, add(mul(nv, L), [sw, 0])), add(lp2(a, b, q + 0.12), mul(nv, 2))); }
+  }
+  out.push(ii[n - 1]);
+  return out;
+}
 function wingDraw(P, tf, root, ang, o, t, seed, tag) {
   const outer = o.outer.map(tf), inner = o.inner.map(tf), rt = tf(root);
-  const rp = (p) => add(rt, rot2(sub(p, rt), ang)), oo = outer.map(rp), ii = inner.map(rp);
-  const wob = (p, i) => [p[0] + 1.8 * Math.sin(t * 0.9 + i * 1.9 + seed), p[1] + 1.4 * Math.sin(t * 1.1 + i * 2.3 + seed * 2)];
-  const out = oo.concat(ii).map(wob), id = nid(), d = sm(out, true, 0.42);
-  const O = spline(oo, 40), I = spline(ii.slice().reverse(), 40), at = (u, v) => lp2(O[Math.round(u * 40)], I[Math.round(u * 40)], v);
-  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.wingCaseT}"/><g clip-path="url(#${id})">`;
-  s += `<path d="${sm(oo.concat(oo.map((p, i) => lp2(p, ii.slice().reverse()[Math.min(ii.length - 1, i)], 0.55)).reverse()), true, 0.45)}" fill="${o.fill ?? M.wingCase}"/>`;
-  s += LK.patches([Math.min(...out.map((p) => p[0])), Math.min(...out.map((p) => p[1])), Math.max(...out.map((p) => p[0])), Math.max(...out.map((p) => p[1]))], [M.wingCaseT, M.head, M.wingCaseT], seed + 3, 4, 0.3);
-  // hair veins along u
-  for (const v of [0.12, 0.3, 0.5, 0.7, 0.88]) s += `<path d="M${spline(Array.from({ length: 9 }, (_, i) => at(i / 8, v)), 16).map(P2).join("L")}" fill="none" stroke="${M.wingCaseL}" stroke-width="1" opacity=".5"/>`;
-  // 3 rows of 18 ochre dots (4-9 px), 12 broken scallops
-  const rows = o.rows ?? [0.2, 0.4, 0.6], per = o.per ?? 18;
-  rows.forEach((v, r) => { for (let i = 0; i < per; i++) { const u = 0.07 + 0.86 * (i + (r % 2) * 0.5) / per, p = at(Math.min(0.97, u), v + 0.02 * Math.sin(i * 1.7)), rad = (5 + 5 * hash(seed + r * 40 + i * 1.3)) / 2; s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(rad)}" fill="${M.ochre}" opacity=".92"/>`; } });
-  const nS = o.scallops ?? 12;
-  for (let i = 0; i < nS; i++) { const u = 0.1 + 0.8 * (i % (nS / 2)) / (nS / 2), v = i < nS / 2 ? 0.3 : 0.5, p = at(u, v), q = at(Math.min(1, u + 0.03), v), a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI, w = 12 + 8 * hash(seed + i * 2.2);
-    s += `<path d="M${-w / 2},2 Q${-w / 4},${-w / 2.2} 0,0 Q${w / 4},${-w / 2.2} ${w / 2},2" transform="translate(${f1(p[0])},${f1(p[1])}) rotate(${f1(a)})" fill="none" stroke="${M.ochre}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${f1(w * 0.8)} ${f1(2 + 3 * hash(seed + i))}"/>`; }
-  // light edge and dark tone patch (hard-edged)
-  s += `<path d="M${spline(Array.from({ length: 9 }, (_, i) => at(i / 8, 0.04)), 20).map(P2).join("L")}" fill="none" stroke="${M.bodyRim}" stroke-width="4" opacity=".55" stroke-dasharray="40 9 22 11"/>`;
+  const rp = (p) => add(rt, rot2(sub(p, rt), ang)), oo = outer.map(rp), ii0 = inner.map(rp);
+  const wob = (p, i) => [p[0] + 1.4 * Math.sin(t * 0.9 + i * 1.9 + seed), p[1] + 1.1 * Math.sin(t * 1.1 + i * 2.3 + seed * 2)];
+  const ii = tornEdge(ii0, seed, o.tear ?? 44, t), out = oo.concat(ii).map(wob), id = nid(), d = sm(out, true, 0.3);
+  const O = spline(oo, 40), I = spline(ii0.slice().reverse(), 40), at = (u, v) => lp2(O[Math.round(clamp(u) * 40)], I[Math.round(clamp(u) * 40)], v);
+  const bx = [Math.min(...out.map((p) => p[0])), Math.min(...out.map((p) => p[1])), Math.max(...out.map((p) => p[0])), Math.max(...out.map((p) => p[1]))];
+  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${o.fill ?? M.wingCase}"/><g clip-path="url(#${id})">`;
+  s += LK.patches(bx, [M.wingCaseT, M.wingCase, M.wingCaseT], seed + 3, 4, 0.45);
+  // shade the lower third (hard edged), toward the torn edge
+  s += `<path d="${sm(Array.from({ length: 9 }, (_, i) => at(i / 8, 0.62)).concat(ii0.slice().reverse().map((p) => add(p, [0, 60])).reverse()), true, 0.4)}" fill="${M.wingCaseT}" opacity=".75"/>`;
+  for (const v of [0.18, 0.5, 0.82]) s += `<path d="M${spline(Array.from({ length: 9 }, (_, i) => at(i / 8, v)), 16).map(P2).join("L")}" fill="none" stroke="${M.wingCaseL}" stroke-width="1.2" opacity=".55"/>`;
+  // ochre edge band along the outer arc (dark dots in it), like Sol
+  const band = Array.from({ length: 17 }, (_, i) => at(0.02 + i / 16 * 0.94, 0.035)), band2 = Array.from({ length: 17 }, (_, i) => at(0.02 + i / 16 * 0.94, o.band ?? 0.12)).reverse();
+  s += `<path d="${sm(band.concat(band2), true, 0.4)}" fill="${M.ochre}" opacity=".9"/>`;
+  for (let i = 0; i < 22; i++) { const p = at(0.04 + 0.92 * i / 21, ((o.band ?? 0.12) + 0.035) / 2); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(1.8 + 1.2 * hash(seed + i * 5))}" fill="${M.wingCaseL}" opacity=".8"/>`; }
+  // 3 rows of 18 ochre dots (4-9 px), 12 broken scallops (12-20 px)
+  const rows = o.rows ?? [0.2, 0.3, 0.4], per = o.per ?? 18;
+  rows.forEach((v, r) => { for (let i = 0; i < per; i++) { const u = 0.05 + 0.9 * (i + (r % 2) * 0.5) / per, p = at(Math.min(0.97, u), v + 0.015 * Math.sin(i * 1.7)), rad = (4 + 5 * hash(seed + r * 40 + i * 1.3)) / 2; s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(rad)}" fill="${M.ochre}"/>`; } });
+  const nS = o.scallops ?? 12, half = Math.ceil(nS / 2);
+  for (let i = 0; i < nS; i++) { const u = 0.12 + 0.78 * (i % half + (i >= half ? 0.5 : 0)) / half, v = i < half ? 0.5 : 0.6, p = at(u, v), q = at(Math.min(1, u + 0.03), v), a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI, w = 12 + 8 * hash(seed + i * 2.2);
+    s += `<path d="M${-w / 2},3 Q${-w / 2},${-w * 0.55} 0,${-w * 0.55} Q${w / 2},${-w * 0.55} ${w / 2},3" transform="translate(${f1(p[0])},${f1(p[1])}) rotate(${f1(a)})" fill="none" stroke="${M.ochre}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${f1(w * 0.9)} ${f1(3 + 3 * hash(seed + i))}"/>`; }
+  // torn holes near the bottom (dark wedges through the case)
+  for (let i = 0; i < (o.holes ?? 6); i++) { const p = at(0.1 + 0.55 * hash(seed + i * 4.4), 0.72 + 0.2 * hash(seed + i * 2.9)), w = 10 + 14 * hash(seed + i), h = 16 + 22 * hash(seed + i * 3);
+    s += `<path d="M${P2(add(p, [-w / 2, -h * 0.4]))} L${P2(add(p, [w / 2, -h * 0.3]))} L${P2(add(p, [w * 0.1, h * 0.6]))}Z" fill="${M.bodyL}"/>`; }
+  s += `<path d="M${spline(Array.from({ length: 9 }, (_, i) => at(i / 8, 0.01)), 20).map(P2).join("L")}" fill="none" stroke="${M.bodyRim}" stroke-width="3" opacity=".6" stroke-dasharray="40 9 22 11"/>`;
   s += `</g>` + ink(d, 3, seed, M.wingCaseL, 0.25);
-  return { svg: s, outer: oo, inner: ii, tornEdge: ii };
+  return { svg: s, outer: oo, inner: ii0, tornEdge: ii, out };
 }
 
-// seeded smoke curl: a tapered spiral hook
+// seeded smoke curl: a tapered spiral hook (only the unfold's 90 px curl uses it)
 function curl(base, r, rot, dir, w, seed, t) {
   const pts = Array.from({ length: 12 }, (_, i) => { const s = i / 11, a = rot + dir * s * 4.4 + 0.12 * Math.sin(t * 0.8 + seed), rr = r * (1 - 0.62 * s); return [base[0] + Math.cos(a) * rr - Math.cos(rot) * r, base[1] + Math.sin(a) * rr - Math.sin(rot) * r]; });
   return LK.taper(pts, w, 1.5, 0, seed);
 }
-
-// the whole body outline (loom px), moved by the torso and pulled by the head
-const BODY = [[214, 224], [262, 190], [325, 158], [395, 138], [464, 128], [535, 140], [600, 176], [655, 236], [690, 312], [706, 420], [709, 523], [690, 600], [648, 650], [598, 690], [540, 708], [486, 690], [440, 650], [418, 598], [384, 548], [330, 508], [280, 468], [246, 414], [228, 356], [220, 318], [208, 282]];
-
-// ---- head: shield, antennae, eyes, mouth; frame hc / ha / hs / yaw
-const SH0 = [[-56, -6], [-28, -47], [38, -53], [62, -21], [46, 32], [15, 61], [-40, 32]], SH1 = [[-58, -14], [-34, -50], [34, -50], [58, -14], [48, 30], [0, 62], [-48, 30]];
-function headDraw(R, st, t, m, smile, burn) {
-  const { hc, ha, hs, yaw } = R, Hm = (p) => add(hc, mul(rot2(p, ha), hs)), shake = burn * 2.2 * Math.sin(t * 40);
-  const y = clamp(yaw), shield = SH0.map((p, i) => lp2(p, SH1[i], y));
-  const A = lp2([-51, 14], [-52, 18], y), Rm = lp2([55, 6], [52, 18], y), mc = lp2([0, 34], [0, 36], y);
-  const apex = lp2(mc, sub(R.zc, [0, 0]), 0);   // model space target below
-  const zl = R.zc, apexW = lp2(Hm(mc), zl, ease(m)), sh = shield.map((p, i) => { const q = Hm(p); if (i >= 4 && m > 0) return lp2(q, i === 5 ? apexW : lp2(q, apexW, 0.5), ease(m) * (i === 5 ? 1 : 0.7)); return q; });
-  const eyes = [lp2([-17, -10], [-30, -12], y), lp2([28, -13], [30, -12], y)].map(Hm);
-  let s = "";
-  // antennae: tapered 7 -> 1, ochre 8 px joints, sway with hash phase
-  const roots = [lp2([-49, -17], [-30, -48], y), lp2([29, -44], [30, -48], y)], tips = [lp2([71, -173], [-84, -165], y), lp2([202, -166], [96, -172], y)];
-  roots.forEach((r0, i) => {
-    const sw = Math.sin(t * 0.9 + i * 2.4) * 8 + Math.sin(t * 1.7 + i) * 3, a = Hm(r0), b0 = Hm(add(tips[i], [sw, Math.cos(t * 1.1 + i) * 4])), lim = R.ceil != null ? Math.max(b0[1], R.ceil) : b0[1], b = [b0[0], lim];
-    const d = sub(b, a), mid = add(lp2(a, b, 0.5), mul(nrm([d[1], -d[0]]), (i ? 0.22 : 0.3) * Math.hypot(d[0], d[1]) * (y > 0.5 ? (i ? -0.5 : 0.5) : 1))), pts = Array.from({ length: 12 }, (_, j) => quad(a, mid, b, j / 11));
-    s += `<path d="${LK.taper(pts, 7 * hs, 1, 0, i)}" fill="${M.headL}"/><path d="${LK.taper(pts, 5 * hs, 0.6, 0, i)}" fill="${M.head}"/>`;
-    [0.22, 0.4, 0.58, 0.76, 0.9].forEach((u, q) => { const p0 = quad(a, mid, b, u), p1 = quad(a, mid, b, u + 0.04); s += `<path d="M${P2(p0)} L${P2(p1)}" stroke="${M.ochre}" stroke-width="${f1(lerp(6, 2, u) * hs)}" stroke-linecap="round" opacity="${q % 2 ? 0.85 : 1}"/>`; });
-  });
-  // shield
-  const sd = LK.smoothPath(sh, true, 0.38), pid = nid();
-  s += LK.paint(sh, { id: pid, fill: M.head, shade: M.headL, rim: M.bodyRim, rimW: 3 * hs, side: -1, off: 3, cols: [M.headT, M.head], np: 3, pa: 0.5, seed: 91, ink: 0, ten: 0.38 });
-  s += ink(sd, 3, 17, M.headL, 0.25);
-  // closed mouth: hairline edge to edge, curls up with smile; watch seam when closed
-  const Aw = Hm(A), Rw = Hm(Rm), curlUp = smile * 9 * hs, mcw = Hm(mc);
-  if (m < 0.97) {
-    const mp = `M${P2(add(Aw, [0, -curlUp * 0.2]))} Q${P2(add(mcw, [0, 5 * hs - curlUp]))} ${P2(add(Rw, [0, -curlUp * 0.2]))}`;
-    s += `<path d="${mp}" fill="none" stroke="${M.headL}" stroke-width="${f1(2.2 * hs)}" stroke-linecap="round" opacity="${f1(1 - ease(m * 1.4))}"/>`;
-    if (smile > 0.05 || m > 0.02) {
-      const nT = 11, tw = 2.6 * hs, a = clamp(smile + m * 2);
-      for (let i = 0; i < nT; i++) { const u = (i + 0.5) / nT, p = quad(add(Aw, [0, -curlUp * 0.2]), add(mcw, [0, 5 * hs - curlUp]), add(Rw, [0, -curlUp * 0.2]), u), h = (3 + 2 * Math.sin(u * Math.PI) + m * 6) * hs; s += `<path d="M${f1(p[0] - tw / 2)},${f1(p[1] - 0.5)} L${f1(p[0] + tw / 2)},${f1(p[1] - 0.5)} L${f1(p[0])},${f1(p[1] + h)}Z" fill="${M.meat}" opacity="${f1(a)}"/>`; }
-    }
-    if (m < 0.2) { const t0 = Hm([lerp(10, 0, y), -50]), t1 = Hm([lerp(14, 0, y), lerp(-50, 22, 0.6) + 0]); s += `<path d="M${P2(t0)} Q${P2(add(lp2(t0, t1, 0.5), [2 * hs, 0]))} ${P2(t1)}" fill="none" stroke="${M.meat}" stroke-width="${f1(1.5 * hs)}" opacity="${f1(0.6 * (1 - m * 5) * (smile > 0.5 ? 0.3 : 1))}"/>`; }
-  }
-  // the split: V interior from the mouth ends to the chest, 16 paired needle teeth
-  if (m > 0.02) {
-    const e = ease(m), inner = mix(M.headL, M.feedT, 0.25 * (st.feed ?? 0) + 0.18 * e), poly3 = [Aw, add(mcw, mul(sub(apexW, mcw), 0.0)), Rw, apexW];
-    s += `<path d="${sm([Aw, lp2(Aw, Rw, 0.5), Rw, lp2(Rw, apexW, 0.55), apexW, lp2(Aw, apexW, 0.55)], true, 0.22)}" fill="${inner}" stroke="${M.headL}" stroke-width="${f1(2.4 * hs)}" stroke-linejoin="round"/>`;
-    const edges = [[Aw, apexW, 1], [Rw, apexW, -1]];
-    for (const [p0, p1, sg] of edges) { const dv = nrm(sub(p1, p0)), nv = [-dv[1] * sg, dv[0] * sg]; for (let i = 0; i < 8; i++) { const u = 0.06 + 0.88 * (i + 0.5) / 8, p = lp2(p0, p1, u), L = (4 + 6 * Math.sin(u * Math.PI)) * hs * (0.55 + 0.45 * e), w = 2.8 * hs; const b1 = add(p, mul(dv, -w / 2)), b2 = add(p, mul(dv, w / 2)), tp = add(p, mul(nv, L * (sg > 0 ? 1 : 1))); s += `<path d="M${P2(b1)} L${P2(b2)} L${P2(tp)}Z" fill="${M.meat}"/>`; } }
-    s += `<path d="M${P2(Aw)} L${P2(apexW)} L${P2(Rw)}" fill="none" stroke="${M.meat}" stroke-width="${f1(1.2 * hs)}" opacity=".5"/>`;
-  }
-  // eyes: pinpoints, never blink; ramp with the unfold
-  const eg = R.U.eyes, er = 2.6 * hs * (0.6 + 0.4 * eg);
-  eyes.forEach((e) => { s += `<circle cx="${f1(e[0] + shake)}" cy="${f1(e[1])}" r="${f1(er)}" fill="${mix(M.head, mix(M.eye, M.feedTongue, 0.5 * (st.feed ?? 0)), eg)}"/>`; });
-  return { svg: s, eyes, mouthApex: apexW, mouth: [Aw, Rw], center: hc };
+// soft smoke wisp: an S-curved tapered strand that drifts slowly (no hooks)
+function wisp(a, b, amp, w0, seed, t) {
+  const pts = Array.from({ length: 12 }, (_, i) => { const u = i / 11, p = lp2(a, b, u), d = nrm(sub(b, a)), nv = [-d[1], d[0]], o = amp * Math.sin(u * 5 + seed * 3 + t * 0.6) * Math.pow(u, 0.8); return add(p, mul(nv, o)); });
+  return { pts, d: LK.taper(pts, w0, 1.5, w0 * 0.15, seed) };
 }
 
-// ---- chest: opening, glow, tongue, seven bars; returns svg; frame cc / cr / size
-function chestDraw(R, st, t, o) {
-  const { cc, cr } = R, ro = o.ribs ?? 1, cs = o.scale ?? 1, feed = clamp(st.feed ?? 0), glow = (st.glow ?? 1) * (o.glowK ?? 1), fireK = o.fire ?? 0, a = o.alpha ?? 1;
-  const core = mix(mix(M.chest, M.feed, feed), M.fireHot, fireK), coreT = mix(mix(M.chestT, M.feedT, feed), M.fire, fireK), tongue = mix(mix(M.chestTongue, M.feedTongue, feed), M.fireCore, fireK);
-  const hl = 103, hw = 48 * ro, id = nid();
-  const opening = Array.from({ length: 18 }, (_, i) => { const p = i / 18 * TAU, u = -Math.cos(p), v = Math.sin(p); return [v * hw * (1 + 0.14 * -u) * (1 + 0.04 * Math.sin(p * 3 + 1)), u * hl]; });
-  const od = sm(opening, true, 0.5), pulse = 0.94 + 0.06 * Math.sin(t * 2.2);
-  let s = `<g opacity="${f1(a * 100) / 100}">`;
-  s += LK.lightBlobs(cc[0], cc[1], [150 * cs, 108 * cs, 76 * cs], mix(core, M.chestT, 0.5), [0.12 * glow, 0.16 * glow, 0.2 * glow], 5, 1.1);
-  s += `<g transform="translate(${P2(cc)}) rotate(${f1(cr)}) scale(${f1(cs * 100) / 100})">`;
-  s += `<path d="${od}" fill="${M.bodyL}" stroke="${M.bodyL}" stroke-width="7"/><clipPath id="${id}"><path d="${od}"/></clipPath><g clip-path="url(#${id})">`;
-  s += `<path d="${sm(opening.map((p) => mul(p, 0.93)), true, 0.5)}" fill="${mix(M.bodyL, core, clamp(glow * 0.95))}"/>`;
-  s += `<path d="${sm(opening.map((p) => add(mul(p, 0.74), [hw * 0.18, 12])), true, 0.5)}" fill="${mix(M.bodyL, coreT, clamp(glow))}" opacity=".9"/>`;
-  s += `<path d="${sm(opening.map((p) => add(mul(p, 0.55), [-hw * 0.12, -10])), true, 0.5)}" fill="${mix(core, tongue, 0.35)}" opacity="${f1(0.85 * glow * pulse * 100) / 100}"/>`;
-  // flame tongue, flickers
-  const fh = (68 + 14 * Math.sin(t * 5.1) + 8 * Math.sin(t * 8.3)) * (1 + fireK * 0.5), fw = 24 * ro, lean = 8 * Math.sin(t * 1.9) + 3 * Math.sin(t * 6);
-  s += `<path d="M${-fw},62 Q${-fw * 0.9},${62 - fh * 0.4} ${f1(lean)},${f1(62 - fh)} Q${fw * 0.9},${62 - fh * 0.4} ${fw},62 Q0,${f1(76)} ${-fw},62Z" fill="${tongue}" opacity="${f1(0.92 * glow * 100) / 100}"/>`;
-  if (fireK > 0.2) s += `<path d="M${-fw * 0.5},62 Q${-fw * 0.4},${62 - fh * 0.3} ${f1(lean)},${f1(62 - fh * 0.62)} Q${fw * 0.4},${62 - fh * 0.3} ${fw * 0.5},62Z" fill="${M.fireCore}"/>`;
-  s += `</g>`;
-  // seven bars
-  for (let i = 0; i < 7; i++) {
-    const u = (i - 3) * 24 + (i % 2 ? 1 : -1), hh = hw * Math.sqrt(Math.max(0.05, 1 - (u / hl) ** 2)) * (1 + 0.14 * (-u / hl)) + 7, th = 10 + 4 * hash(60 + i), bow = 10 + 3 * hash(70 + i);
-    const brk = clamp(((o.burn ?? 0) - (0.5 + 0.045 * i)) / 0.22), fade = (o.burn ?? 0) > 0.9 && i % 2 === 0 ? 1 - sstep(0.9, 1, o.burn) : 1;
-    const bar = (x0, x1, dx, dy, rot) => { const ctl = (x0 + x1) / 2; return `<g transform="translate(${f1(dx)},${f1(dy)}) rotate(${f1(rot)} ${f1(ctl)} ${f1(u)})" opacity="${f1(fade * 100) / 100}"><path d="M${f1(x0)},${f1(u - bow * 0.3)} Q${f1(ctl)},${f1(u + bow)} ${f1(x1)},${f1(u - bow * 0.3)}" fill="none" stroke="${M.ribsL}" stroke-width="${f1(th + 4)}" stroke-linecap="round"/><path d="M${f1(x0)},${f1(u - bow * 0.3)} Q${f1(ctl)},${f1(u + bow)} ${f1(x1)},${f1(u - bow * 0.3)}" fill="none" stroke="${M.ribs}" stroke-width="${f1(th)}" stroke-linecap="round"/><path d="M${f1(x0 + 6)},${f1(u - bow * 0.3 + th * 0.28)} Q${f1(ctl)},${f1(u + bow + th * 0.28)} ${f1(x1 - 6)},${f1(u - bow * 0.3 + th * 0.28)}" fill="none" stroke="${M.ribsT}" stroke-width="${f1(th * 0.34)}" opacity="${f1(0.45 + 0.4 * Math.sin(t * 2.2 - i * 0.55))}"/></g>`; };
-    if (brk <= 0) s += bar(-hh, hh, 0, 0, 0);
-    else { const d = ease(brk) * 150, up = ease(brk) * 70; s += bar(-hh, 0, -d, -up * (i % 2 ? 1 : 0.6), -ease(brk) * 38) + bar(0, hh, d, -up * (i % 2 ? 0.6 : 1), ease(brk) * 38); }
+// the smoke body (loom px): neck (210,227) -> spine (325,155) -> hump (464,126) -> (690,310) -> kink (707,523) -> slim waist -> chest front; the tails hang from the waist
+const BODY = [[206, 238], [238, 206], [280, 178], [325, 155], [395, 133], [464, 126], [540, 146], [606, 196], [660, 256], [690, 310], [706, 380], [712, 455], [707, 523],
+  [688, 572], [650, 600], [596, 606], [540, 594], [488, 566], [446, 540], [400, 526], [345, 504], [286, 466], [246, 426], [224, 374], [216, 320], [210, 274]];
+const TROOT = [[470, 548], [574, 590], [672, 548]], TW = [96, 118, 104];
+// a smoke ribbon: width falls fast from the root (w0 (1-u)^1.4 + w1), seeded swell
+const ribbonPts = (pts, w0, w1, seed) => { const N = pts.length, L = [], Rr = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], d = nrm(sub(b, a)), u = i / (N - 1), w = (w0 * Math.pow(1 - u, 1.4) + w1) * (0.9 + 0.2 * hash(seed + i * 1.7)) / 2; L.push([pts[i][0] - d[1] * w, pts[i][1] + d[0] * w]); Rr.push([pts[i][0] + d[1] * w, pts[i][1] - d[0] * w]); } return L.concat(Rr.reverse()); };
+// chest opening (Sol): hollow window inside the body; axis from the top edge to the bottom edge
+const CHEST = [[235, 314], [272, 304], [310, 310], [366, 376], [416, 454], [404, 486], [373, 501], [318, 470], [263, 423], [240, 370]];
+
+// ---- head: shield (Sol path), antennae, eyes, mouth; frame hc / ha / hs / yaw (0 = 3/4, 1 = frontal)
+const SH0 = [[-56, -6], [-28, -47], [38, -53], [62, -21], [46, 32], [15, 61], [-40, 32]], SH1 = [[-58, -14], [-34, -50], [34, -50], [58, -14], [48, 30], [0, 62], [-48, 30]];
+function headDraw(R, st, t, m, smile, burn) {
+  const { hc, ha, hs, yaw } = R, Hm = (p) => add(hc, mul(rot2(p, ha), hs)), shake = burn * 2.2 * Math.sin(t * 40), y = clamp(yaw), e = ease(clamp(m)), feed = clamp(st.feed ?? 0);
+  const sh = SH0.map((p, i) => Hm(lp2(p, SH1[i], y))), tipL = lp2([15, 61], [0, 62], y);
+  const eyes = [lp2([-22, -8], [-30, -12], y), lp2([24, -12], [30, -12], y)].map(Hm);
+  let s = "";
+  // antennae: tapered 8 -> 1.5, ochre 8 px joints, sway with hash phase
+  const roots = [lp2([-49, -17], [-30, -46], y), lp2([29, -44], [30, -46], y)], tips = [lp2([71, -173], [-84, -165], y), lp2([202, -166], [96, -172], y)];
+  roots.forEach((r0, i) => {
+    const sw = Math.sin(t * 0.9 + i * 2.4) * 8 + Math.sin(t * 1.7 + i) * 3, a = Hm(r0), b0 = Hm(add(tips[i], [sw, Math.cos(t * 1.1 + i) * 4])), b = [b0[0], R.ceil != null ? Math.max(b0[1], R.ceil) : b0[1]];
+    const d = sub(b, a), mid = add(lp2(a, b, 0.5), mul(nrm([d[1], -d[0]]), (i ? 0.22 : 0.3) * Math.hypot(d[0], d[1]) * (y > 0.5 ? (i ? -0.5 : 0.5) : 1))), pts = Array.from({ length: 14 }, (_, j) => quad(a, mid, b, j / 13));
+    s += `<path d="${LK.taper(pts, 9 * hs, 2.2, 0, i)}" fill="${M.headL}"/><path d="${LK.taper(pts, 6.5 * hs, 1, 0, i)}" fill="${M.head}"/>`;
+    [0.2, 0.36, 0.52, 0.66, 0.8, 0.92].forEach((u, q) => { const p0 = quad(a, mid, b, u), p1 = quad(a, mid, b, u + 0.035); s += `<path d="M${P2(p0)} L${P2(p1)}" stroke="${M.ochre}" stroke-width="${f1(lerp(7, 2.4, u) * hs)}" opacity="${q % 2 ? 0.85 : 1}"/>`; });
+  });
+  // the split (open mouth): a long narrow lens from inside the mask past its tip toward the chest; jaws around it are part of the head
+  let lens = null, jaw = null, Lp = [], Rp = [];
+  if (e > 0.12) {
+    const S = Hm(lp2([-6, 22], [0, 16], y)), Z = lp2(Hm(add(tipL, [0, 8])), R.zc, e), W = lerp(30, 46, y) * hs * e, d = nrm(sub(Z, S)), nv = [-d[1], d[0]], NQ = 14;
+    const bow = (u) => mul(nv, (y < 0.5 ? -10 : 0) * hs * Math.sin(Math.PI * u));
+    for (let i = 0; i <= NQ; i++) { const u = i / NQ, c0 = add(lp2(S, Z, u), bow(u)), h = W / 2 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.04)), 0.8) * (1 - 0.35 * u); Lp.push(add(c0, mul(nv, -h))); Rp.push(add(c0, mul(nv, h))); }
+    lens = Lp.concat(Rp.slice().reverse());
+    const jw = (i, sg) => { const u = i / NQ, c0 = add(lp2(S, Z, u), bow(u)), h = Math.max(W / 2 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.04)), 0.8) * (1 - 0.35 * u) + 7 * hs, lerp(lerp(40, 47, y), 9, Math.pow(u, 0.85)) * hs); return add(c0, mul(nv, sg * h)); };
+    jaw = Array.from({ length: NQ + 1 }, (_, i) => jw(i, -1)).concat([add(Z, mul(d, 10 * hs))], Array.from({ length: NQ + 1 }, (_, i) => jw(NQ - i, 1)));
   }
-  s += `</g></g>`;
+  // jaws + shield as one head silhouette: ink both, fill both, then the shield's painted detail
+  const sd = LK.smoothPath(sh, true, 0.38);
+  if (jaw) { const jd = sm(jaw, true, 0.4); s += `<path d="${jd}" fill="${M.headL}" stroke="${M.headL}" stroke-width="${f1(6 * hs)}" stroke-linejoin="round"/><path d="${sd}" fill="${M.headL}" stroke="${M.headL}" stroke-width="${f1(6 * hs)}"/><path d="${jd}" fill="${M.head}"/>`; }
+  s += LK.paint(sh, { id: nid(), fill: M.head, shade: M.headL, rim: M.bodyRim, rimW: 3 * hs, side: -1, off: 3, cols: [M.headT, M.head], np: 3, pa: 0.5, seed: 91, ink: 0, ten: 0.38 });
+  if (!jaw) s += ink(sd, 3, 17, M.headL, 0.25);
+  if (jaw) {   // the jaws continue the mask: refill the overlap so no outline crosses the mouth
+    const id = nid(); s += `<clipPath id="${id}"><path d="${sm(jaw, true, 0.4)}"/></clipPath><path d="${sd}" fill="${M.head}" clip-path="url(#${id})"/>`;
+    // interior dark, chest light seen down the throat, 2 x 9 paired needle teeth (off-white) lining both edges
+    const ld = sm(lens, true, 0.3), lid = nid(), Z = Lp[Lp.length - 1];
+    s += `<path d="${ld}" fill="${M.headL}" stroke="${M.headL}" stroke-width="${f1(2.5 * hs)}"/><clipPath id="${lid}"><path d="${ld}"/></clipPath>`;
+    s += `<ellipse cx="${f1(Z[0])}" cy="${f1(Z[1])}" rx="${f1(24 * hs)}" ry="${f1(60 * hs)}" transform="rotate(${f1(Math.atan2(Z[1] - Lp[0][1], Z[0] - Lp[0][0]) * 57.3 - 90)} ${f1(Z[0])} ${f1(Z[1])})" fill="${mix(M.chestT, M.feedT, feed)}" opacity="${f1(0.25 * e * 100) / 100}" clip-path="url(#${lid})"/>`;
+    const nT = 9;
+    for (const [E, O, ph] of [[Lp, Rp, 0], [Rp, Lp, 0.5]]) for (let i = 0; i < nT; i++) {
+      const u = 0.06 + 0.86 * (i + ph) / nT, j = u * (E.length - 1), i0 = Math.floor(j), q = j - i0, p = lp2(E[i0], E[Math.min(E.length - 1, i0 + 1)], q), o2 = lp2(O[i0], O[Math.min(O.length - 1, i0 + 1)], q);
+      const tg = nrm(sub(E[Math.min(E.length - 1, i0 + 1)], E[i0])), gap = dist(p, o2), L = Math.min(gap * 0.75 + 2 * hs, (5 + 6 * Math.sin(u * Math.PI)) * hs), w = (2.6 + 1.2 * Math.sin(u * Math.PI)) * hs, dn = nrm(sub(o2, p));
+      s += `<path d="M${P2(add(p, mul(tg, -w / 2)))} L${P2(add(p, mul(tg, w / 2)))} L${P2(add(p, mul(dn, L)))}Z" fill="${M.meat}"/>`;
+    }
+    s += ink(sm(jaw, true, 0.4), 2.5, 23, M.headL, 0.25);
+  }
+  // closed faces: watch = thin vertical seam down 60 % of the shield; smile = shallow 76 px curve with a short row of teeth
+  if (!jaw) {
+    if (smile > 0.05) {
+      const hw = lerp(30, 38, y), a = Hm([-hw + lerp(6, 0, y), 22]), b2 = Hm([hw + lerp(4, 0, y), 20]), cpt = Hm([lerp(4, 0, y), 22 + 16 * smile]);
+      s += `<path d="M${P2(a)} Q${P2(cpt)} ${P2(b2)}" fill="none" stroke="${M.headL}" stroke-width="${f1(3.4 * hs)}" stroke-linecap="round"/><path d="M${P2(a)} Q${P2(cpt)} ${P2(b2)}" fill="none" stroke="${M.meat}" stroke-width="${f1(1.1 * hs)}" opacity=".55" stroke-linecap="round"/>`;
+      for (let i = 0; i < 9; i++) { const u = 0.14 + 0.72 * i / 8, p = quad(a, cpt, b2, u), h = (4 + 2.5 * Math.sin(u * Math.PI)) * hs * smile, w = 2.6 * hs; s += `<path d="M${f1(p[0] - w / 2)},${f1(p[1] - 1)} L${f1(p[0] + w / 2)},${f1(p[1] - 1)} L${f1(p[0])},${f1(p[1] + h)}Z" fill="${M.meat}"/>`; }
+    } else {
+      const t0 = Hm([lerp(14, 0, y), -44]), t1 = Hm([lerp(18, 0, y), 22]);
+      s += `<path d="M${P2(t0)} Q${P2(add(lp2(t0, t1, 0.5), [1.5 * hs, 0]))} ${P2(t1)}" fill="none" stroke="${M.meat}" stroke-width="${f1(1.5 * hs)}" opacity=".75"/>`;
+    }
+  }
+  // eyes: 5 px pinpoints, never blink; ramp with the unfold
+  const eg = R.U.eyes, er = 2.6 * hs * (0.6 + 0.4 * eg);
+  eyes.forEach((p) => { s += `<circle cx="${f1(p[0] + shake)}" cy="${f1(p[1])}" r="${f1(er)}" fill="${mix(M.head, mix(M.eye, M.feedTongue, 0.5 * feed), eg)}"/>`; });
+  return { svg: s, eyes, mouthApex: lens ? Lp[Lp.length - 1] : Hm(tipL), mouth: lens ? [Lp[0], Rp[0]] : [Hm([-30, 24]), Hm([30, 24])], center: hc, out: [sh].concat(jaw ? [jaw] : []) };
+}
+
+// ---- chest: hollow window (poly, screen of the model), flat nested core + tongue, one soft light ellipse, seven arcing bars clipped to the window
+function chestDraw(poly, ax, st, t, o) {
+  const feed = clamp(st.feed ?? 0), glow = (st.glow ?? 1) * (o.glowK ?? 1), fireK = o.fire ?? 0, a = o.alpha ?? 1, ro = o.ribs ?? 1, cs = o.scale ?? 1;
+  const core = mix(mix(M.chest, M.feed, feed), M.fireHot, fireK), coreT = mix(mix(M.chestT, M.feedT, feed), M.fire, fireK), tongue = mix(mix(M.chestTongue, M.feedTongue, feed), M.fireCore, fireK);
+  const c = ax.c, u = ax.dir, v = [-u[1], u[0]], L = ax.len, P = poly.map((p) => add(c, mul(sub(p, c), cs))), id = nid(), fid = nid(), od = sm(P, true, 0.5);
+  const ang = Math.atan2(u[1], u[0]) * 180 / Math.PI, pulse = 0.94 + 0.06 * Math.sin(t * 2.2);
+  let s = `<g opacity="${f1(a * 100) / 100}">`;
+  s += `<filter id="${fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter><ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(L * 0.62 * cs)}" ry="${f1(L * 0.44 * cs)}" transform="rotate(${f1(ang)} ${f1(c[0])} ${f1(c[1])})" fill="${coreT}" opacity="${f1(clamp(0.2 * glow * (1 + fireK)) * 100) / 100}" filter="url(#${fid})" style="mix-blend-mode:screen"/>`;
+  s += `<path d="${od}" fill="${M.bodyL}" stroke="${M.bodyL}" stroke-width="8"/><clipPath id="${id}"><path d="${od}"/></clipPath><g clip-path="url(#${id})">`;
+  s += `<path d="${od}" fill="${mix(M.bodyL, coreT, clamp(glow))}"/>`;
+  s += `<path d="${sm(P.map((p) => add(lp2(c, p, 0.74 * ro + 0.1), mul(u, -6))), true, 0.5)}" fill="${mix(M.bodyL, core, clamp(glow * 0.97))}"/>`;
+  // flame tongue rising up the axis from the lower part, flickers
+  const fh = L * (0.5 + 0.08 * Math.sin(t * 5.1) + 0.05 * Math.sin(t * 8.3)) * (1 + fireK * 0.4), fw = L * 0.16 * (0.4 + 0.6 * ro), lean = L * 0.05 * Math.sin(t * 1.9), b0 = add(c, mul(u, L * 0.3));
+  const fp = (x, y2) => add(b0, add(mul(v, x), mul(u, -y2)));
+  s += `<path d="M${P2(fp(-fw, 0))} Q${P2(fp(-fw * 0.9, fh * 0.45))} ${P2(fp(lean, fh))} Q${P2(fp(fw * 0.9, fh * 0.45))} ${P2(fp(fw, 0))} Q${P2(fp(0, -fw * 0.5))} ${P2(fp(-fw, 0))}Z" fill="${tongue}" opacity="${f1(clamp(0.95 * glow * pulse) * 100) / 100}"/>`;
+  if (fireK > 0.2) s += `<path d="M${P2(fp(-fw * 0.5, 0))} Q${P2(fp(-fw * 0.4, fh * 0.3))} ${P2(fp(lean, fh * 0.62))} Q${P2(fp(fw * 0.4, fh * 0.3))} ${P2(fp(fw * 0.5, 0))}Z" fill="${M.fireCore}"/>`;
+  // seven bars, stagger 22-26 px, 10-14 px thick, arcing, clipped to the window; burn cracks them apart (odd ones survive to the end)
+  const sp = ro * cs;
+  for (let i = 0; i < 7; i++) {
+    const dd = ((i - 3) * 24 + (i % 2 ? 1.5 : -1.5)) * sp, th = (10 + 4 * hash(60 + i)) * cs, bow = (30 + 6 * hash(70 + i)) * cs, pc = add(c, mul(u, dd - 14 * cs)), W = L * 0.9 * cs;
+    const brk = clamp(((o.burn ?? 0) - (0.5 + 0.045 * i)) / 0.22), fade = (o.burn ?? 0) > 0.9 && i % 2 === 0 ? 1 - sstep(0.9, 1, o.burn) : 1;
+    const bar = (x0, x1, off) => { const A = add(add(pc, mul(v, x0)), off), B = add(add(pc, mul(v, x1)), off), C = add(add(add(pc, mul(v, (x0 + x1) / 2)), mul(u, bow)), off), dl = `M${P2(A)} Q${P2(C)} ${P2(B)}`, hi = mul(u, -th * 0.22);
+      return `<g opacity="${f1(fade * 100) / 100}"><path d="${dl}" fill="none" stroke="${M.ribsL}" stroke-width="${f1(th + 4)}" stroke-linecap="round"/><path d="${dl}" fill="none" stroke="${M.ribs}" stroke-width="${f1(th)}" stroke-linecap="round"/><path d="M${P2(add(A, hi))} Q${P2(add(C, hi))} ${P2(add(B, hi))}" fill="none" stroke="${M.ribsT}" stroke-width="${f1(th * 0.34)}" opacity="${f1(0.45 + 0.4 * Math.sin(t * 2.2 - i * 0.55))}"/></g>`; };
+    if (brk <= 0) s += bar(-W, W, [0, 0]);
+    else { const dk = ease(brk) * 90; s += bar(-W, -4, add(mul(v, -dk), mul(u, -dk * 0.5))) + bar(4, W, add(mul(v, dk), mul(u, -dk * 0.3))); }
+  }
+  s += `</g>` + ink(od, 3, 33, M.bodyL, 0.25) + `</g>`;
   return s;
 }
 // the bars' striped light on a wall or a face (screen px): seven angled stripes between the bar shadows
@@ -470,26 +515,32 @@ export function ribStripes(c = {}, st = {}, t = 0) {
   return s + "</g>";
 }
 
-// ---- wide helpers for burn: crescents, holes, sparks, flame
-function lune(c, w, rot, seed) { const h = w * 0.5, th = w * 0.22; return `M${-h},0 Q0,${-h * 0.9} ${h},0 Q0,${-h * 0.9 + th * 2.2} ${-h},0Z`; }
+// ---- burn: pieces break off the contour (bright ember rims, readable under the FIRE grade), sparks spiral up out of the chest
+function lune(w) { const h = w * 0.5, th = w * 0.22; return `M${-h},0 Q0,${-h * 0.9} ${h},0 Q0,${-h * 0.9 + th * 2.2} ${-h},0Z`; }
 function burnParts(R, st, t, b, body) {
   let s = "";
-  // crescents: 18 flat lunes detach from the wing + body contour, move up and right, fade at the end
-  for (let i = 0; i < 18; i++) {
-    const s0 = 0.4 + 0.32 * hash(i * 3.3 + 5), u = clamp((b - s0) / (1 - s0)); if (u <= 0) continue;
-    const src = body.edge[Math.floor(hash(i * 1.9 + 2) * body.edge.length)], w = 20 + 85 * hash(i * 2.7), e = ease(u), dir = nrm([0.55 + 0.4 * hash(i + 9), -(0.7 + 0.4 * hash(i + 4))]);
-    const p = add(src, mul(dir, e * (45 + 135 * hash(i * 4.1)))), a = 1 - sstep(0.75, 1, u) * 0.9;
-    s += `<g transform="translate(${P2(p)}) rotate(${f1(hash(i) * 360 + e * 90)})" opacity="${f1(a * 100) / 100}"><path d="${lune(0, w, 0, i)}" fill="${i % 2 ? M.smoke : M.smokeT}" stroke="${M.smokeL}" stroke-width="2"/></g>`;
+  for (let i = 0; i < 30; i++) {   // 18 crescents + 12 torn chunks of the contour, up and right
+    const s0 = 0.32 + 0.3 * hash(i * 3.3 + 5), u = clamp((b - s0) / (1 - s0)); if (u <= 0) continue;
+    const src = body.edge[Math.floor(hash(i * 1.9 + 2) * body.edge.length)], w = 20 + 85 * hash(i * 2.7), e = ease(u, "out"), dir = nrm([0.5 + 0.45 * hash(i + 9), -(0.7 + 0.5 * hash(i + 4))]);
+    const p = add(src, mul(dir, e * (60 + 220 * hash(i * 4.1)))), a = 1 - sstep(0.8, 1, u) * 0.85, rot = hash(i) * 360 + e * 140 * (i % 2 ? 1 : -1);
+    const d = i < 18 ? lune(w) : sm(ellPts([0, 0], w * 0.45, w * 0.28, 0, 7).map((q, j) => add(q, [(hash(i * 9 + j) - 0.5) * w * 0.35, (hash(i * 7 + j) - 0.5) * w * 0.3])), true, 0.2);
+    s += `<g transform="translate(${P2(p)}) rotate(${f1(rot)})" opacity="${f1(a * 100) / 100}"><path d="${d}" fill="${i % 3 ? M.smoke : M.body}" stroke="${i % 2 ? M.fireHot : M.fire}" stroke-width="3"/></g>`;
   }
-  // sparks out of the chest
-  const cc = R.cc, cols = [M.spark, M.spark2, M.spark3, M.spark4, M.fireHot];
-  for (let i = 0; i < 150; i++) {
-    const s0 = 0.3 + 0.42 * hash(i * 2.3 + 1), u = clamp((b - s0) / (1 - s0)); if (u <= 0) continue;
-    const e = ease(u, "out"), ang = (-90 + (hash(i * 5.1 + 3) - 0.5) * 220) * Math.PI / 180, d = (60 + 380 * hash(i * 3.7 + 6)) * e, sw = Math.sin(e * 5 + i) * 24 * e;
-    const x = cc[0] + Math.cos(ang) * d + sw, y = cc[1] + Math.sin(ang) * d * 0.9 - 40 * e, L = (hash(i * 7.9) < 0.7 ? 3 + 4 * hash(i * 6.3) : 8 + 8 * hash(i * 6.3)), a = Math.sin(Math.PI * Math.min(1, u * 1.05)) ** 0.6;
-    s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(L / 2)}" ry="${f1(L * 0.28)}" transform="rotate(${f1(ang * 57.3 + 90)} ${f1(x)} ${f1(y)})" fill="${cols[i % 5]}" opacity="${f1(a * 100) / 100}"/>`;
-  }
+  const cc = R.cc, tt = 0.5 + 2.5 * sstep(0.3, 1, b), sw = (x, y2) => add(cc, [x, y2]);
+  s += sparks({ x: 0, y: 0 }, { count: 320, path: [sw(0, 0), sw(-110, -150), sw(40, -330), sw(260, -420), sw(330, -600), sw(120, -720), sw(-160, -660), sw(-200, -860), sw(60, -1000)] }, tt);
   return s;
+}
+
+// ceiling: the spine curls forward under the beam (the upper body rotates down-left about the hips, more the higher it is); never a squash
+function bendRig(R, st, c, pl) {
+  if (st.ceilingY == null) return;
+  const want = (st.ceilingY - c.y) / pl.k + pl.oy + 6, tops = W1o.concat(BODY.slice(2, 8)).map((p) => R.tf(p)), top = Math.min(...tops.map((p) => p[1]));
+  R.ceil = (st.ceilingY - c.y) / pl.k + pl.oy + 4;
+  if (top >= want) return;
+  const H = R.tf([600, 640]), span = H[1] - top, warp = (th) => (p) => { const w = clamp((H[1] - p[1]) / span); return add(H, rot2(sub(p, H), -th * Math.pow(w, 1.4))); };
+  let th = 0; for (; th < 30; th += 1) { const wf = warp(th); if (Math.min(...tops.map((p) => wf(p)[1])) >= want) break; }
+  const wf = warp(th), drop = Math.max(0, want - Math.min(...tops.map((p) => wf(p)[1]))), W = (p) => { const q = wf(p), w = clamp((H[1] - p[1]) / span); return [q[0], q[1] + drop * w * w]; };
+  const tf0 = R.tf; R.tf = (p) => W(tf0(p)); R.hc = W(R.hc); R.cc = W(R.cc); R.zc = W(R.zc); R.shF = W(R.shF); R.shN = W(R.shN); R.bend = th;
 }
 
 // ==================================================================== ADZE
@@ -497,92 +548,93 @@ export function adze(c = {}, st = {}, t = 0) {
   const R = rig(st, t), P = R.P, U = R.U, pl = place(c, st), k = pl.k, b = clamp(st.burn ?? 0), feed = clamp(st.feed ?? 0), mouthIn = st.mouth ?? P.mouth ?? 0, light = st.light ?? "TRUE";
   const lamp = light === "LAMP" || light === "FIRE" || light === "TORCH", side = (st.lightSide ?? -1), rimC = lamp ? M.rimAmber : M.bodyRim;
   const mouth = clamp(Math.max(mouthIn, b > 0 ? 1 : 0)), smile = clamp(st.smile ?? 0);
-  // ceiling: squash the upper body under ceilingY
-  let hunch = 1;
-  if (st.ceilingY != null) { const topM = (P.T.ty + 128 * P.T.s) , want = (st.ceilingY - c.y) / k + pl.oy; if (topM < want) hunch = clamp((pl.oy - want) / (pl.oy - topM)); }
-  if (hunch < 1) { R.T = { ...R.T }; const fy = 906, sq = (p) => [p[0], fy + (p[1] - fy) * hunch]; const tf0 = R.tf; R.tf = (p) => sq(tf0(p)); R.hc = sq(R.hc); R.cc = sq(R.cc); R.zc = sq(R.zc); R.shF = sq(R.shF); R.shN = sq(R.shN); R.ceil = (st.ceilingY - c.y) / k + pl.oy + 4; }
-  // body points
+  bendRig(R, st, c, pl);
   const wob = (p, i) => [p[0] + 2.4 * Math.sin(t * 0.9 * TAU / 2 + i * 1.7) + 1.1 * Math.sin(t * 1.9 + i * 0.9), p[1] + 1.8 * Math.sin(t * 1.1 + i * 2.1)];
   const bodyPts = BODY.map((p, i) => { const q = R.tf(p), w = R.bw(p); return wob(add(q, mul(R.hd, w)), i); });
   const lagSt = st.trail ? st.trail(0.16) : (st.unfold != null ? { ...st, unfold: Math.max(0, st.unfold - 0.16 / 4) } : null);
   const RL = lagSt ? rig(lagSt, t - 0.16) : null;
-  const burnE = b;
+  const OUT = [];   // silhouette polygons (model px) for the overlay / onOutline
   let g = `<g transform="${pl.str}">`;
   const parts = { far: "", body: "", near: "" };
   let s = "";
-  // ---------- body smoke: sweeps, tails, outline
-  const sweeps = st.sweeps ?? 3;
-  for (let q = 0; q < sweeps; q++) {
-    const off = 34 + q * 38, pts = [[690, 330], [716, 440], [722, 560], [708, 680], [726, 790], [748, 900]].map((p, i) => [R.tf(p)[0] + off * (0.45 + 0.2 * i / 5) + (16 + 8 * i) * Math.sin(t * 0.7 + i * 1.5 + q * 1.1), R.tf(p)[1] + 3 * Math.sin(t + i)]);
-    s += `<path d="${LK.taper(spline(pts, 14), 54 - q * 12, 6, 14, q + 4)}" fill="${q % 2 ? M.bodyT : M.body}" stroke="${M.bodyL}" stroke-width="2.5" opacity="${0.92 - q * 0.08}"/>`;
-  }
-  const tAnch = [[470, 690], [534, 706], [600, 676]].map((p) => R.tf(p));
-  P.tails.forEach((e, i) => {
-    const a = tAnch[i], wd = 74 - i * 6, pts = Array.from({ length: 12 }, (_, j) => { const u = j / 11, base = lp2(a, e, u); return [base[0] + 22 * u * Math.sin(u * 5.2 + i * 1.8 + t * 0.85) * (1 - 0.3 * u), base[1] + 6 * Math.sin(t * 1.1 + i + u * 4) * u]; });
-    s += `<path d="${LK.taper(pts, wd, 5, 0, i * 5 + 1)}" fill="${i === 1 ? M.bodyT : M.body}" stroke="${M.bodyL}" stroke-width="3" stroke-linejoin="round"/>`;
-    s += `<path d="${curl(pts[11], 22 + 6 * i, 0.4 + i * 1.3, i % 2 ? 1 : -1, 12, 30 + i, t)}" fill="${M.body}" stroke="${M.bodyL}" stroke-width="2"/>`;
+  // ---------- body smoke: three S-twisting tails from the waist to the floor (2-3 layered tones + broken rim ribbons), then the body over their roots
+  const layers = Math.round(Math.min(3, Math.max(1, st.sweeps ?? 3))), tails = P.tails.map((e, i) => {
+    const a = R.tf(TROOT[i]), N = 18, d = nrm(sub(e, a)), nv = [-d[1], d[0]], amp = [40, 46, 38][i];
+    const pts = Array.from({ length: N + 1 }, (_, j) => { const u = j / N, base = lp2(a, e, u), o = amp * Math.sin(u * 10.5 + i * 1.9 + t * 0.55) * Math.min(1, u * 2.2) + 6 * Math.sin(t * 0.9 + i + u * 3) * u; return add(base, mul(nv, o)); });
+    return { pts, w: TW[i] * (st.unfold != null ? lerp(0.4, 1, U.body) : 1), i };
   });
-  // the body (smoke) painted: shade base, lit shape, tone patches, chest-lit patch, broken rim ribbons, ink
-  const bid = nid(), gl = (st.glow ?? 1) * U.glowK;
-  s += LK.paint(bodyPts, { id: bid, fill: M.body, shade: M.bodyT, rim: null, side: -side, off: 6, cols: [M.bodyT, M.head, M.body], np: 4, pa: 0.45, seed: 7, ink: 0, ten: 0.5,
-    extra: `<ellipse cx="${f1(R.cc[0])}" cy="${f1(R.cc[1])}" rx="140" ry="110" fill="${mix(M.body, mix(M.chestT, M.feedT, feed), 0.28)}" opacity="${f1(0.4 * gl * 100) / 100}"/>` });
-  const bd = sm(bodyPts, true, 0.5);
-  s += ink(bd, 3, 5, M.bodyL, 0.25);
-  // rim ribbons on the edges that face the light
+  const tailP = tails.map((tl) => ribbonPts(tl.pts, tl.w, 3, 3 + tl.i)), tailD = tailP.map((q) => sm(q, true, 0.4)), bd = sm(bodyPts, true, 0.5);
+  tailP.forEach((q) => OUT.push(q));
+  OUT.push(bodyPts);
+  for (const d of tailD.concat([bd])) s += `<path d="${d}" fill="${M.bodyL}" stroke="${M.bodyL}" stroke-width="6" stroke-linejoin="round"/>`;
+  tailD.forEach((d, i) => { s += `<path d="${d}" fill="${i === 1 ? M.bodyT : M.body}"/>`; });
+  const bid = nid();
+  s += LK.paint(bodyPts, { id: bid, fill: M.body, shade: M.bodyT, rim: null, side: -side, off: 6, cols: [M.bodyT, M.head, M.body], np: 4, pa: 0.45, seed: 7, ink: 0, ten: 0.5 });
+  tails.forEach((tl, i) => {   // inner tone ribbons (layered smoke), offset to one side, drifting
+    for (let q = 1; q < layers; q++) { const off = (q === 1 ? -0.18 : 0.2) * tl.w, pts = tl.pts.slice(2).map((p, j) => add(p, [off * (1 - j / 14) + 6 * Math.sin(t * 0.7 + j * 0.8 + q), 0]));
+      s += `<path d="${sm(ribbonPts(pts, tl.w * (q === 1 ? 0.5 : 0.3), 1, 11 + i + q), true, 0.4)}" fill="${q === 1 ? M.bodyT : M.smoke}" opacity="${q === 1 ? 0.9 : 0.8}"/>`; }
+    const half = tailP[i].slice(2, tl.pts.length - 3);
+    s += `<path d="${sm(half.map((p) => add(p, [2.5, 0])), false, 0.5)}" fill="none" stroke="${rimC}" stroke-width="3" stroke-dasharray="${f1(60 + 30 * hash(i))} ${f1(40 + 20 * hash(i + 3))}" stroke-linecap="round" opacity=".75"/>`;
+  });
+  // rim ribbons on the body edges that face the light (3 px visible, broken)
   {
     const N = bodyPts.length, Lv = nrm([side * 0.7, -0.5]); let area = 0; for (let i = 0; i < N; i++) { const a = bodyPts[i], q = bodyPts[(i + 1) % N]; area += a[0] * q[1] - q[0] * a[1]; }
     const sg = area > 0 ? 1 : -1; let run = [];
-    const flush = () => { if (run.length > 2) s += `<g clip-path="url(#${bid})"><path d="${sm(run, false, 0.5)}" fill="none" stroke="${rimC}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${f1(26 + hash(run.length) * 28)} ${f1(7 + hash(run.length + 4) * 10)} ${f1(14 + hash(run.length + 2) * 18)} 8" opacity=".9"/></g>`; run = []; };
+    const flush = () => { if (run.length > 2) s += `<g clip-path="url(#${bid})"><path d="${sm(run, false, 0.5)}" fill="none" stroke="${rimC}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${f1(26 + hash(run.length) * 28)} ${f1(7 + hash(run.length + 4) * 10)} ${f1(14 + hash(run.length + 2) * 18)} 8" opacity=".9"/></g>`; run = []; };
     for (let i = 0; i < N; i++) { const a = bodyPts[(i + N - 1) % N], q = bodyPts[(i + 1) % N], tg = nrm(sub(q, a)), nv = [tg[1] * sg, -tg[0] * sg], face = nv[0] * Lv[0] + nv[1] * Lv[1]; if (face > 0.3) run.push(bodyPts[i]); else flush(); }
     flush();
   }
-  // wings: far case + narrower overlay, split by the pose
+  // wings: far case + narrower overlay, split by the pose; the torn bottom frays into soft smoke wisps
   const wsp = P.split, tfw = (p) => R.tf(p);
   const w1 = wingDraw(P, tfw, [312, 200], -wsp * 14 + 1.6 * Math.sin(t * 0.8), { outer: W1o, inner: W1i }, t, 21, "w1");
-  const w2 = wingDraw(P, tfw, [360, 190], wsp * 10 + 1.2 * Math.sin(t * 0.9 + 1), { outer: W2o, inner: W2i, rows: [0.3, 0.55], per: 9, scallops: 6, fill: mix(M.wingCase, M.wingCaseT, 0.2) }, t, 43, "w2");
-  s += w1.svg + w2.svg;
-  // fraying edge: smoke curls off the torn wedges
-  const torn = w1.tornEdge.concat(w1.outer.slice(8));
-  for (let i = 0; i < 9; i++) { const p = torn[Math.floor(hash(i * 2.1 + 3) * torn.length)]; s += `<path d="${curl(p, 16 + 18 * hash(i + 7), -0.6 + hash(i) * 3, hash(i * 3) > 0.5 ? 1 : -1, 8 + 5 * hash(i * 5), 50 + i, t)}" fill="${i % 2 ? M.bodyT : M.body}" stroke="${M.bodyL}" stroke-width="2"/>`; }
-  // seeded smoke curls round the lower body
-  for (let i = 0; i < 6; i++) { const p = add(R.tf([430 + 260 * hash(i * 1.7 + 8), 640 + 220 * hash(i * 2.9 + 3)]), [0, 0]); s += `<path d="${curl(p, 20 + 20 * hash(i + 11), hash(i * 2) * 6, i % 2 ? 1 : -1, 14, 70 + i, t)}" fill="${M.bodyT}" stroke="${M.bodyL}" stroke-width="2" opacity=".9"/>`; }
+  const w2 = wingDraw(P, tfw, [360, 190], wsp * 10 + 1.2 * Math.sin(t * 0.9 + 1), { outer: W2o, inner: W2i, rows: [0.24, 0.36, 0.48], per: 12, scallops: 6, holes: 3, tear: 30, band: 0.14, fill: mix(M.wingCase, M.wingCaseT, 0.15) }, t, 43, "w2");
+  OUT.push(w1.out, w2.out);
+  const ws = []; for (let i = 0; i < 6; i++) { const p = w1.tornEdge[Math.floor((0.05 + 0.5 * hash(i * 2.1 + 3)) * w1.tornEdge.length)], wd = wisp(p, add(p, [10 + 30 * hash(i), 70 + 70 * hash(i + 5)]), 10, 12 + 8 * hash(i * 3), 50 + i, t); ws.push(`<path d="${wd.d}" fill="${i % 2 ? M.bodyT : M.body}" stroke="${M.bodyL}" stroke-width="2" opacity=".92"/>`); }
+  s += ws.join("") + w1.svg + w2.svg;
   parts.body = s;
-  // ---------- arms
-  const arm = (nm, sh, el, wr, hd, seed, front) => {
+  // ---------- arms: thin forelegs, root hands
+  const arm = (nm, sh, el, wr, hd, seed) => {
     const lm = limbShape(sh, el, wr, t, seed), hand = drawHand(wr, hd.ang, hd.mode, { ...hd, target: st.target, drag: st.drag ?? [0, 60], floor: R.floor, sway: 0.1 + 0.1 * (b > 0 ? 1 : 0) }, t, seed * 3, RL ? { wr: RL.P[nm].wr, ang: RL.P[nm].ang, mode: RL.P[nm].mode } : null, rimC);
-    const id = nid(); let o = "";
-    o += LK.paint(lm.out, { id, fill: M.arm, shade: M.armT, rim: rimC, rimW: 3.2, side: -side, off: 5, cols: [M.armT, M.head], np: 3, pa: 0.4, seed: seed, ink: 0, ten: 0.5 });
+    let o = "";
+    o += LK.paint(lm.out, { id: nid(), fill: M.arm, shade: M.armT, rim: rimC, rimW: 2.6, side: -side, off: 4, cols: [M.armT, M.head], np: 3, pa: 0.4, seed: seed, ink: 0, ten: 0.5 });
     o += ink(sm(lm.out, true, 0.5), 3, seed, M.armL, 0.2);
     o += drawVeins(lm, seed, t, feed, b * 0.3, st.wave ?? (st.pose === "reach" ? (0.5 + 0.5 * Math.sin(t * 1.4)) : 0));
     o += hand.svg;
-    // log
+    OUT.push(lm.out, ...hand.out);
     const scr = (p) => pl.tf(p), owner = "adze." + nm;
-    logArm({ owner, shoulder: scr(sh), elbow: scr(el), wrist: scr(wr), k: 1, headH: 114 * R.hs * k, headW: 118 * R.hs * k, handLen: 190 * k, sleeveW: 50 * k, cuff: scr(wr), glove: scr(wr), midX: scr(R.cc)[0], side: true, holding: false, fore: 1, edge: false });
+    logArm({ owner, shoulder: scr(sh), elbow: scr(el), wrist: scr(wr), k: 1, headH: 114 * R.hs * k, headW: 118 * R.hs * k, handLen: 190 * k, sleeveW: 26 * k, cuff: scr(wr), glove: scr(wr), midX: scr(R.cc)[0], side: true, holding: false, fore: 1, edge: false });
     logHand({ owner, wrist: scr(wr), tip: scr(hand.tip), grip: scr(hand.grip), pose: hd.mode, k: 1, arm: true, headH: 114 * R.hs * k });
     return { svg: o, tip: hand.tip, grip: hand.grip, cen: lm.cen };
   };
   const farA = arm("far", R.shF, P.far.el, P.far.wr, P.far, 11), nearA = arm("near", R.shN, P.near.el, P.near.wr, P.near, 12);
   parts.far = farA.svg; parts.near = nearA.svg;
   // ---------- chest, head
-  const chOpts = { ribs: U.ribs, glowK: U.glowK, scale: 1 + 0.25 * sstep(0.1, 0.5, b) - 0.85 * sstep(0.7, 1, b), fire: sstep(0.1, 0.45, b), alpha: 1 - sstep(0.85, 1, b) * 0.8, burn: b };
-  const chest = chestDraw(R, st, t, chOpts);
+  const cp = CHEST.map((p) => R.tf(p)), ctop = lp2(cp[0], cp[2], 0.5), cbot = lp2(cp[4], cp[6], 0.5), ccen = lp2(ctop, cbot, 0.5);
+  const chOpts = { ribs: U.ribs, glowK: U.glowK, scale: 1 + 0.25 * sstep(0.1, 0.5, b) - 0.6 * sstep(0.7, 1, b), fire: sstep(0.1, 0.45, b), alpha: 1 - sstep(0.88, 1, b) * 0.6, burn: b };
+  OUT.push(cp);
+  const chest = chestDraw(cp, { c: ccen, dir: nrm(sub(cbot, ctop)), len: dist(ctop, cbot) }, st, t, chOpts);
   const hd = headDraw(R, st, t, mouth, smile, b);
-  // ---------- assemble (front to back reversed: smoke, wings, far arm, chest, head, near arm)
+  OUT.push(...hd.out);
+  if (st.onOutline) st.onOutline(OUT.map((poly) => poly.map(pl.tf)));
+  // ---------- assemble (back to front: smoke body, wings, far arm, chest, head, near arm)
   const maskId = nid();
-  let defs = "";
-  if (b > 0.3) {   // holes cut into the body: curled openings that grow with the burn
+  let defs = "", rings = "";
+  if (b > 0.3) {   // holes eat into the body, their edges glow like embers
     let holes = "";
-    for (let i = 0; i < 22; i++) {
-      const s0 = 0.38 + 0.4 * hash(i * 3.1 + 1), u = ease((b - s0) / 0.3); if (u <= 0) continue;
-      const near = hash(i * 7.7) < 0.55 ? R.cc : R.tf([620, 330]), cpt = add(near, [(hash(i * 2.3) - 0.5) * 420, (hash(i * 4.7) - 0.5) * 380]), r = (24 + 70 * hash(i * 5.9)) * u * (1 + (b > 0.9 ? 0.6 : 0));
-      holes += `<path d="${sm(ellPts(cpt, r, r * (0.7 + 0.5 * hash(i)), hash(i) * 180, 10).map((p, j) => add(p, [(hash(i * 9 + j) - 0.5) * r * 0.5, (hash(i * 7 + j) - 0.5) * r * 0.5])), true, 0.5)}" fill="#000"/>`;
+    for (let i = 0; i < 26; i++) {
+      const s0 = 0.34 + 0.36 * hash(i * 3.1 + 1), u = ease(clamp((b - s0) / 0.3)); if (u <= 0) continue;
+      const near = hash(i * 7.7) < 0.45 ? R.cc : hash(i * 5.5) < 0.5 ? R.tf([600, 300]) : R.tf([600, 620]), cpt = add(near, [(hash(i * 2.3) - 0.5) * 420, (hash(i * 4.7) - 0.5) * 380]), r = (22 + 64 * hash(i * 5.9)) * u * (1 + 0.6 * sstep(0.85, 1, b));
+      const hd2 = sm(ellPts(cpt, r, r * (0.7 + 0.5 * hash(i)), hash(i) * 180, 10).map((p, j) => add(p, [(hash(i * 9 + j) - 0.5) * r * 0.5, (hash(i * 7 + j) - 0.5) * r * 0.5])), true, 0.5);
+      holes += `<path d="${hd2}" fill="#000"/>`; rings += `<path d="${hd2}" fill="none" stroke="${M.fire}" stroke-width="7"/><path d="${hd2}" fill="none" stroke="${M.fireHot}" stroke-width="3"/>`;
     }
-    defs = `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1800" height="1800"><rect x="-300" y="-300" width="1800" height="1800" fill="#fff"/>${holes}</mask>`;
+    defs = `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="-400" y="-600" width="2000" height="2000"><rect x="-400" y="-600" width="2000" height="2000" fill="#fff"/>${holes}</mask>`;
   }
-  const mk2 = (inner, a = 1) => (b > 0.3 ? `<g mask="url(#${maskId})" opacity="${f1(a * 100) / 100}">${inner}</g>` : inner);
-  const bodyA = Math.max(0, U.body) * (1 - sstep(0.88, 1, b) * 0.55);
-  g += defs + `<g opacity="${f1(bodyA * 100) / 100}" transform="translate(${P2(add([405, 884], mul([0, 0], 1)))}) scale(${f1(U.gscale * 1000) / 1000}) translate(-405,-884)">`;
-  g += mk2(parts.body + parts.far, 1);
+  const mk2 = (inner) => (b > 0.3 ? `<g mask="url(#${maskId})">${inner}</g>` : inner);
+  const bodyA = Math.max(0, U.body) * (1 - sstep(0.85, 1, b) * 0.6);
+  if (b > 0.2) g += LK.lightBlobs(R.cc[0], R.cc[1] + 120, [420, 280], M.firePool, [0.1 * sstep(0.2, 0.6, b), 0.14 * sstep(0.2, 0.6, b)], 9, 0.7);
+  g += defs + `<g opacity="${f1(bodyA * 100) / 100}" transform="translate(405,884) scale(${f1(U.gscale * 1000) / 1000}) translate(-405,-884)">`;
+  g += mk2(parts.body + parts.far);
+  if (b > 0.3) g += `<g clip-path="url(#${bid})" opacity="${f1(sstep(0.3, 0.6, b) * (1 - sstep(0.8, 0.97, b)) * 100) / 100}">${rings}</g><path d="${bd}" fill="none" stroke="${M.fire}" stroke-width="4" stroke-dasharray="${f1(lerp(60, 14, b))} ${f1(lerp(10, 40, b))}" opacity="${f1(sstep(0.35, 0.7, b) * 100) / 100}"/>`;
   g += chest + hd.svg + mk2(parts.near);
   // flame into the mouth, dust, burn pieces
   if (b > 0 && b < 0.95) {
@@ -590,53 +642,54 @@ export function adze(c = {}, st = {}, t = 0) {
     const fl = (sc, col) => `<path d="M${f1(fx - w * sc)},${f1(fy + 20)} Q${f1(fx - w * sc * 0.8)},${f1(fy - fh * sc * 0.4)} ${f1(fx + 6 * Math.sin(t * 9))},${f1(fy - fh * sc)} Q${f1(fx + w * sc * 0.9)},${f1(fy - fh * sc * 0.3)} ${f1(fx + w * sc)},${f1(fy + 20)}Z" fill="${col}"/>`;
     g += fl(1, M.fire) + fl(0.66, M.fireHot) + fl(0.32, M.fireCore) + LK.lightBlobs(fx, fy - fh * 0.3, [150, 100], M.firePool, [0.12, 0.16], 9, 1);
   }
-  if (b > 0.3) g += burnParts(R, st, t, b, { edge: w1.outer.concat(bodyPts.filter((_, i) => i % 2 === 0)) });
   const nd = st.dust ?? 36;
   for (let i = 0; i < nd; i++) {
-    const ph = hash(i * 1.7 + 2), u = ((t * 0.32 + ph) % 1 + 1) % 1, bp = R.tf(lp2([420, 150], [680, 330], hash(i * 2.9 + 4))), x = bp[0] + 18 * Math.sin(u * 6 + i), y = bp[1] - 150 * u, a = Math.sin(Math.PI * u) * 0.9;
+    const ph = hash(i * 1.7 + 2), u = ((t * 0.32 + ph) % 1 + 1) % 1, bp = R.tf(lp2([420, 120], [680, 300], hash(i * 2.9 + 4))), x = bp[0] + 18 * Math.sin(u * 6 + i), y = bp[1] - 150 * u, a = Math.sin(Math.PI * u) * 0.9;
     g += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1.2 + 1.8 * hash(i * 3.3 + 6))}" fill="${hash(i + 3) > 0.5 ? M.spark3 : M.glow}" opacity="${f1(a * (1 - b) * 100) / 100}"/>`;
   }
   g += `</g>`;
+  if (b > 0.3) g += burnParts(R, st, t, b, { edge: w1.outer.concat(bodyPts.filter((_, i) => i % 2 === 0)) });
   // unfold stage 1: a 12 px spark swells into a 70 px fly with a 90 px smoke curl (Sol keys 0 s / 0.65 s), the fly fades into the chest
   if (U.fly > 0.01) {
     const fp = [405, 884];
     g += `<g opacity="${f1(U.fly * 100) / 100}">` + `<path d="${curl([fp[0] + 10, fp[1] - 20], 45 * U.curl + 1, 3.6, 1, 16 * U.curl + 1, 80, t)}" fill="${M.body}" stroke="${M.bodyL}" stroke-width="2" opacity="${f1(U.curl)}"/>` + fly({ x: fp[0], y: fp[1] }, { size: Math.max(6, U.fsize), face: "watch", wing: 1, halo: 1.3, phase: 0.2 }, t) + `</g>`;
   }
   g += `</g>`;
+  if (st.outline) return `<g fill="none" stroke="${st.outline}" stroke-width="2.5" stroke-linejoin="round">` + OUT.map((poly) => `<path d="M${poly.map((p) => P2(pl.tf(p))).join("L")}Z"/>`).join("") + `</g>`;
   return g;
 }
 
 // screen points of the pieces (for sets, captions, contact checks)
 export function measure(c = {}, st = {}, t = 0) {
-  const R = rig(st, t), pl = place(c, st), P = R.P;
+  const R = rig(st, t), pl = place(c, st), P = R.P; bendRig(R, st, c, pl);
   return { head: pl.tf(R.hc), mouth: pl.tf(R.zc), chest: pl.tf(R.cc), hump: pl.tf(R.tf([464, 128])), farHand: pl.tf(P.far.wr), nearHand: pl.tf(P.near.wr), farShoulder: pl.tf(R.shF), nearShoulder: pl.tf(R.shN), tails: P.tails.map(pl.tf), k: pl.k };
 }
 
 // ==================================================================== BUST (face studies) and HAND study
 export function bust(c = {}, st = {}, t = 0) {
   const m = clamp(st.mouth ?? 0), k = st.k ?? 1.25, smile = clamp(st.smile ?? 0), feed = clamp(st.feed ?? 0);
-  const R = { hc: [0, -20], ha: 0, hs: 1, yaw: 1, zc: [0, 190], cc: [0, 130], cr: 0, U: { eyes: 1 } };
+  const R = { hc: [0, -30], ha: 0, hs: 1, yaw: 1, zc: [0, 158], cc: [0, 150], cr: 0, U: { eyes: 1 } };
   let s = `<g transform="translate(${f1(c.x)},${f1(c.y)}) scale(${k})">`;
-  // wing cases behind, symmetric, dotted
+  // wing cases behind, symmetric, dotted, ochre edge band
   for (const sd of [-1, 1]) {
-    const id = nid(), pts = [[sd * 38, -10], [sd * 78, 4], [sd * 112, 52], [sd * 128, 130], [sd * 118, 210], [sd * 82, 226], [sd * 52, 170], [sd * 40, 60]], d = sm(pts, true, 0.45);
-    s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.wingCase}"/><g clip-path="url(#${id})">${LK.patches([Math.min(0, sd * 130), -10, Math.max(0, sd * 130), 230], [M.wingCaseT, M.head], 5 + sd, 3, 0.35)}`;
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) s += `<circle cx="${f1(sd * (50 + r * 24 + (i % 2) * 5))}" cy="${f1(24 + i * 26 + r * 6)}" r="${f1(1.8 + 2 * hash(r * 9 + i + sd))}" fill="${M.ochre}"/>`;
+    const id = nid(), pts = [[sd * 36, -8], [sd * 80, 6], [sd * 114, 54], [sd * 128, 130], [sd * 120, 214], [sd * 96, 232], [sd * 84, 210], [sd * 70, 236], [sd * 56, 196], [sd * 40, 60]], d = sm(pts, true, 0.4);
+    s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.wingCase}"/><g clip-path="url(#${id})">${LK.patches([Math.min(0, sd * 130), -10, Math.max(0, sd * 130), 240], [M.wingCaseT, M.head], 5 + sd, 3, 0.35)}`;
+    s += `<path d="${sm(pts.slice(0, 5).concat(pts.slice(0, 5).reverse().map((p) => [p[0] - sd * 11, p[1] + 4])), true, 0.4)}" fill="${M.ochre}" opacity=".9"/>`;
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) s += `<circle cx="${f1(sd * (58 + r * 18 + (i % 2) * 4))}" cy="${f1(30 + i * 26 + r * 6)}" r="${f1(2 + 2.2 * hash(r * 9 + i + sd))}" fill="${M.ochre}"/>`;
     s += `</g><path d="${d}" fill="none" stroke="${M.wingCaseL}" stroke-width="3"/>`;
   }
-  // shoulders / torso
-  const tpts = [[-70, 28], [-40, -4], [40, -4], [70, 28], [78, 110], [56, 240], [-56, 240], [-78, 110]];
+  // slim thorax
+  const tpts = [[-54, 24], [-34, -4], [34, -4], [54, 24], [60, 110], [46, 240], [-46, 240], [-60, 110]];
   s += LK.paint(tpts, { id: nid(), fill: M.body, shade: M.bodyT, rim: M.bodyRim, rimW: 3, side: 1, off: 4, cols: [M.bodyT, M.head], seed: 3, ink: 0 }) + ink(sm(tpts), 3, 2, M.bodyL);
-  // chest light + upper ribs
-  const rr = { cc: [0, 150], cr: 0 };
-  s += chestDraw(rr, { feed, glow: 1 }, t, { ribs: 1, glowK: 1 }).replace(/translate\(0,150\) rotate\(0\) scale\(1\)/, "translate(0,150) rotate(0) scale(0.78,0.7)");
-  s += headDraw({ ...R, hc: [0, -30] }, { feed }, t, m, smile, 0).svg;
+  // chest window + bars (frontal: a tall oval, bars across)
+  s += chestDraw(ellPts([0, 152], 42, 78, 0, 16), { c: [0, 152], dir: [0, 1], len: 156 }, { feed, glow: 1 }, t, { ribs: 1, glowK: 1, scale: 1 });
+  s += headDraw(R, { feed }, t, m, smile, 0).svg;
   return s + `</g>`;
 }
 export function hand(c = {}, st = {}, t = 0) {
   const k = st.k ?? 2, wr = [0, 0], from = st.from ?? [-260, -40], ang = st.ang ?? -90, mode = st.mode ?? "open";
   const lm = limbShape(from, lp2(from, wr, 0.5), wr, t, 3), rimC = M.bodyRim;
-  const hd = drawHand(wr, ang, mode, { spread: st.spread ?? 1.1, thumb: st.thumb ?? 1, sway: 0.1, drag: st.drag ?? [0, 0], floor: st.floor }, t, 17, null, rimC);
+  const hd = drawHand(wr, ang, mode, { spread: st.spread ?? 1.1, thumb: st.thumb ?? 1, sway: 0.1, drag: st.drag ?? [0, 0], floor: st.floor, roots: st.roots ?? 7 }, t, 17, null, rimC);
   let s = `<g transform="translate(${f1(c.x)},${f1(c.y)}) scale(${k})">`;
   s += LK.paint(lm.out, { id: nid(), fill: M.arm, shade: M.armT, rim: rimC, rimW: 3, side: 1, off: 4, cols: [M.armT], seed: 6, ink: 0 }) + ink(sm(lm.out), 3, 8, M.armL) + drawVeins(lm, 11, t, 0, 0, st.wave ?? 0.5 + 0.5 * Math.sin(t * 1.3)) + hd.svg;
   return s + `</g>`;

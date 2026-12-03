@@ -1,9 +1,10 @@
-// The Adze creature sheets (T4, 3 Dec 2026): node storyboards/series/legend/adze/creature-sheets.mjs [model|unfold|poses|phone|all]
+// The Adze creature sheets (T4, 3 Dec 2026): node storyboards/series/legend/adze/creature-sheets.mjs [model|unfold|poses|phone|overlay|all]
+// -> creature-overlay.png (fix round 1): the coded silhouette outline (yellow) over Sol's ref scaled to 1080x1920, Sol's key points (red) with their distance to it
 // -> out/legend-adze/sheets/creature-model.png (Sol's layout), creature-unfold.png (12 fps strip of the 4.0 s unfold),
 //    creature-poses.png (every pose + burn at 0 .5 .8 1, each 360x640 = a 1080x1920 frame at 1/3, with grade + grain), creature-phone.png.
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 const require = createRequire(resolve("tools/svg2d/render.mjs"));
 const { chromium } = require("playwright");
 const LK = await import("../../../../tools/svg2d/lib/legend-adze-look.mjs");
@@ -73,15 +74,16 @@ const POSEL = [
   ["loom", { pose: "loom", mouth: 0.5 }, "TRUE"], ["turn", { pose: "turn", mouth: 0.9 }, "TRUE"], ["reach", { pose: "reach", mouth: 0.3, wave: 0.6 }, "GLOW"],
   ["scrape", { pose: "scrape", mouth: 0.2 }, "TRUE"], ["dragAnkle", { pose: "dragAnkle", mouth: 0.6, target: [140, 900], light: "LAMP" }, "LAMP"],
   ["crouchDrink", { pose: "crouchDrink", feed: 1, mouth: 1 }, "FEED"],
-  ["burn 0", { pose: "burn", burn: 0, feed: 1 }, "FIRE"], ["burn .5", { pose: "burn", burn: 0.5, feed: 1 }, "FIRE"], ["burn .8", { pose: "burn", burn: 0.8, feed: 1 }, "FIRE"], ["burn 1", { pose: "burn", burn: 1, feed: 1 }, "FIRE"],
+  ["loom ceiling 760", { pose: "loom", mouth: 0.3, ceilingY: 760 }, "TRUE"],
+  ["burn 0", { pose: "burn", burn: 0, feed: 1 }, "FIRE"], ["burn .5", { pose: "burn", burn: 0.5, feed: 1 }, "FIRE"], ["burn .65", { pose: "burn", burn: 0.65, feed: 1 }, "FIRE"], ["burn .8", { pose: "burn", burn: 0.8, feed: 1 }, "FIRE"], ["burn 1", { pose: "burn", burn: 1, feed: 1 }, "FIRE"],
 ];
 async function poses() {
   let s = ""; const cw = 360, chh = 640;
   POSEL.forEach(([nm, o, light], i) => {
-    const x = (i % 5) * cw, y = Math.floor(i / 5) * chh;
-    s += frame(x, y, cw, light, () => room(1080, 1920, 1560, { beamY: 180, beamH: 96 }) + AC.adze({ x: 470, y: 1600 }, { k: 1.18, light, ceilingY: 330, ...o }, 1.4 + (o.burn ?? 0) * 0.0)) + label(x + 8, y + 22, nm);
+    const x = (i % 6) * cw, y = Math.floor(i / 6) * chh, cy = o.ceilingY ?? 330;
+    s += frame(x, y, cw, light, () => room(1080, 1920, 1560, { beamY: cy - 150, beamH: 150 }) + AC.adze({ x: 470, y: 1600 }, { k: 1.18, light, ceilingY: 330, ...o }, 1.4 + (o.burn ?? 0) * 0.0)) + label(x + 8, y + 22, nm);
   });
-  await shot("creature-poses", cw * 5, chh * 2, s);
+  await shot("creature-poses", cw * 6, chh * 2, s);
 }
 // ---------------------------------------------------------------- phone: the 70 px fly at 360x640 (native + a 1080 frame at 1/3) and the true shape at 360x640
 async function phone() {
@@ -96,3 +98,24 @@ if (which === "model" || which === "all") await model();
 if (which === "unfold" || which === "all") await unfold();
 if (which === "poses" || which === "all") await poses();
 if (which === "phone" || which === "all") await phone();
+// ---------------------------------------------------------------- overlay: coded silhouette (yellow) over Sol's ref scaled x1.1477 to 1080x1920; Sol's key points + distance
+async function overlay() {
+  const ref = readFileSync("storyboards/series/legend/adze/ref/adze-look-1-creature.jpg").toString("base64");
+  LK.mood(LK.STATE.TRUE); AC.resetIds();
+  const st = { pose: "loom", k: 1, light: "TRUE", mouth: 0.75, ceilingY: 80 };
+  let polys = []; AC.adze({ x: 405, y: 912 }, { ...st, onOutline: (p) => { polys = p; } }, 1.3);
+  const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy); };
+  const near = (p) => Math.min(...polys.map((q) => Math.min(...q.map((a, i) => segD(p, a, q[(i + 1) % q.length])))));
+  const KP = { spine0: [210, 227], spine1: [325, 155], hump: [464, 126], back: [690, 310], kink: [707, 523], tail1: [358, 912], tail2: [522, 912], tail3: [690, 912],
+    head0: [94, 256], head1: [122, 215], head2: [188, 209], head3: [212, 241], head4: [196, 294], head5: [165, 323], head6: [110, 294], throat: [224, 434],
+    chest0: [235, 314], chest1: [310, 310], chest2: [416, 454], chest3: [373, 501], chest4: [263, 423],
+    wing0: [312, 194], wing1: [446, 91], wing2: [595, 111], wing3: [736, 321], wedge0: [713, 520], wedge1: [638, 480],
+    shF: [226, 329], elF: [301, 588], wrF: [169, 801], shN: [363, 234], elN: [523, 500], wrN: [356, 788] };
+  let s = `<image href="data:image/jpeg;base64,${ref}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="none" opacity=".8"/>`;
+  s += AC.adze({ x: 405, y: 912 }, { ...st, outline: "#ffe600" }, 1.3);
+  const rows = [];
+  for (const [nm, p] of Object.entries(KP)) { const d = near(p); rows.push(`${nm} ${d.toFixed(0)}`); s += `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="none" stroke="${d > 40 ? "#ff2020" : "#20ff60"}" stroke-width="2.5"/>` + `<text x="${p[0] + 8}" y="${p[1] - 6}" font-family="monospace" font-size="13" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${nm} ${d.toFixed(0)}</text>`; }
+  console.log("key point -> nearest coded outline px:", rows.join(", "), "| max", Math.max(...Object.values(KP).map(near)).toFixed(0));
+  await shot("creature-overlay", 1080, 1920, s);
+}
+if (which === "overlay" || which === "all") await overlay();
