@@ -257,3 +257,4 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-tiktik-people.mjs: 153 KB, 50 exports. Tiktik folklore video: PEOPLE drawing lib (Lia, Ben, Lola, Sela day form, the newborn, Sela's eye close-up).
 - lib/legend-tiktik-sets.mjs: 129 KB, 44 exports. Legend channel, Tiktik (Philippine folklore): the SETS, PROPS and LIGHT (prefix TS). Typed from
 - lib/legend-yuki.mjs: 173 KB, 42 exports. Legend channel, "Yuki-onna" (Japan; Lafcadio Hearn, Kwaidan 1904): the designs, code-drawn, prefix YO.
+- lib/plate25.mjs: 24 KB, 23 exports. plate25: traced vector set plates moved in 2.5D (parallax per depth layer), generic (Bodom plates, Erlking gallop, any …

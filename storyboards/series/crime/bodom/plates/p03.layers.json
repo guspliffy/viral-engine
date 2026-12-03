@@ -1,0 +1,176 @@
+{
+ "plate": "p03",
+ "note": "PLATES-PLAN a. p03 DAWN shore from the water: sky bands = sky, far forest line left = far, big pines + birches + bikes right = mid (d 0.6), bank + stones = mid, water + reflections + lily pads = near, cattails / blades = fg.",
+ "trace": {
+  "speckle": 12,
+  "layerDiff": 20
+ },
+ "lines": {
+  "sky|far": [
+   [
+    0,
+    0.36
+   ],
+   [
+    1,
+    0.36
+   ]
+  ],
+  "far|mid": [
+   [
+    0,
+    0.5
+   ],
+   [
+    0.55,
+    0.49
+   ],
+   [
+    0.62,
+    0.42
+   ],
+   [
+    1,
+    0.42
+   ]
+  ],
+  "mid|near": [
+   [
+    0,
+    0.585
+   ],
+   [
+    1,
+    0.585
+   ]
+  ]
+ },
+ "rects": [
+  {
+   "r": [
+    0.45,
+    0.7,
+    0.95,
+    0.91
+   ],
+   "layer": "near",
+   "note": "lily pads stay on the water (contain), before the reed rects"
+  },
+  {
+   "r": [
+    0.0,
+    0.58,
+    0.3,
+    1.01
+   ],
+   "layer": "fg",
+   "lum": [
+    60,
+    145
+   ],
+   "note": "left cattails + blades (olive / brown fills)"
+  },
+  {
+   "r": [
+    0.0,
+    0.58,
+    0.3,
+    1.01
+   ],
+   "layer": "fg",
+   "lum": [
+    0,
+    45
+   ],
+   "note": "their ink lines"
+  },
+  {
+   "r": [
+    0.55,
+    0.6,
+    1.01,
+    1.01
+   ],
+   "layer": "fg",
+   "mode": "centre",
+   "lum": [
+    60,
+    145
+   ],
+   "note": "right cattails + blades"
+  },
+  {
+   "r": [
+    0.55,
+    0.6,
+    1.01,
+    1.01
+   ],
+   "layer": "fg",
+   "mode": "contain",
+   "lum": [
+    0,
+    45
+   ],
+   "note": "their ink lines"
+  }
+ ],
+ "regions": {
+  "tentSpot": [
+   [
+    0.4,
+    0.46
+   ],
+   [
+    0.84,
+    0.46
+   ],
+   [
+    0.84,
+    0.58
+   ],
+   [
+    0.4,
+    0.58
+   ]
+  ],
+  "bikes": [
+   [
+    0.78,
+    0.38
+   ],
+   [
+    1.0,
+    0.38
+   ],
+   [
+    1.0,
+    0.5
+   ],
+   [
+    0.78,
+    0.5
+   ]
+  ],
+  "water": [
+   [
+    0,
+    0.585
+   ],
+   [
+    1,
+    0.585
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ "backfill": true,
+ "dilate": 6
+}

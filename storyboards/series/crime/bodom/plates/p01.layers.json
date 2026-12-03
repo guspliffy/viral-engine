@@ -1,0 +1,193 @@
+{
+ "plate": "p01",
+ "note": "PLATES-PLAN a. p01 DAWN tent interior: canvas + rings = far (d 0.6), ridge pole + lantern = mid (0.8), pillows + sheet = near, blanket + kit at the bottom edge = fg. No sky layer.",
+ "d": {
+  "far": 0.6,
+  "mid": 0.8
+ },
+ "lines": {
+  "sky|far": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ]
+  ],
+  "far|mid": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "mid|near": [
+   [
+    0,
+    0.585
+   ],
+   [
+    1,
+    0.585
+   ]
+  ]
+ },
+ "rects": [
+  {
+   "r": [
+    0.6,
+    0.0,
+    1.01,
+    0.4
+   ],
+   "layer": "mid",
+   "mode": "centre",
+   "note": "ridge pole, lantern, chain"
+  },
+  {
+   "r": [
+    0.0,
+    0.78,
+    0.2,
+    1.01
+   ],
+   "layer": "fg",
+   "note": "the folded blanket"
+  },
+  {
+   "r": [
+    0.5,
+    0.7,
+    1.01,
+    1.01
+   ],
+   "layer": "fg",
+   "lum": [
+    150,
+    255
+   ],
+   "note": "mugs, flask lid + light parts"
+  },
+  {
+   "r": [
+    0.5,
+    0.7,
+    1.01,
+    1.01
+   ],
+   "layer": "fg",
+   "lum": [
+    0,
+    55
+   ],
+   "note": "mug + flask ink lines (dark); the sheet's green folds are lighter"
+  }
+ ],
+ "assign": [
+  {
+   "at": [
+    0.5,
+    0.15
+   ],
+   "layer": "far",
+   "note": "canvas, left of the pole"
+  },
+  {
+   "at": [
+    0.82,
+    0.45
+   ],
+   "layer": "far",
+   "note": "canvas, right of the pole"
+  },
+  {
+   "at": [
+    0.92,
+    0.86
+   ],
+   "layer": "fg",
+   "note": "flask body"
+  }
+ ],
+ "regions": {
+  "canvas": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    0.57
+   ],
+   [
+    0,
+    0.57
+   ]
+  ],
+  "rings": [
+   [
+    0.0,
+    0.33
+   ],
+   [
+    0.26,
+    0.33
+   ],
+   [
+    0.26,
+    0.53
+   ],
+   [
+    0.0,
+    0.53
+   ]
+  ],
+  "lantern": [
+   [
+    0.58,
+    0.0
+   ],
+   [
+    0.85,
+    0.0
+   ],
+   [
+    0.85,
+    0.26
+   ],
+   [
+    0.58,
+    0.26
+   ]
+  ],
+  "pillows": [
+   [
+    0,
+    0.56
+   ],
+   [
+    1,
+    0.56
+   ],
+   [
+    1,
+    0.66
+   ],
+   [
+    0,
+    0.66
+   ]
+  ]
+ },
+ "backfill": true,
+ "dilate": 6
+}

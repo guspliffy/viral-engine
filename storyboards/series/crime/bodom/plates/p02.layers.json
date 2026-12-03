@@ -1,0 +1,174 @@
+{
+ "plate": "p02",
+ "note": "PLATES-PLAN a. p02 NIGHT tent, lamp on: the flap's night view = far, canvas = mid, pillows / rug / mug / radio / map = near, shoes + flap edge = fg (shoes backfill = rug colours). No sky layer (the stars + lake are the far view).",
+ "d": {
+  "far": 0.3
+ },
+ "lines": {
+  "sky|far": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ]
+  ],
+  "far|mid": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ]
+  ],
+  "mid|near": [
+   [
+    0,
+    0.5
+   ],
+   [
+    1,
+    0.5
+   ]
+  ]
+ },
+ "rects": [
+  {
+   "r": [
+    0.0,
+    0.0,
+    0.2,
+    0.85
+   ],
+   "layer": "fg",
+   "lum": [
+    110,
+    255
+   ],
+   "mode": "centre",
+   "note": "the flap panel + edge (light orange), left"
+  },
+  {
+   "r": [
+    0.02,
+    0.04,
+    0.32,
+    0.64
+   ],
+   "layer": "far",
+   "mode": "centre",
+   "note": "the night view through the flap"
+  },
+  {
+   "r": [
+    0.0,
+    0.62,
+    1.0,
+    1.01
+   ],
+   "layer": "fg",
+   "lum": [
+    0,
+    135
+   ],
+   "note": "shoes + laces (dark / leather), contained = not the floor or rug"
+  },
+  {
+   "r": [
+    0.52,
+    0.62,
+    0.68,
+    0.8
+   ],
+   "layer": "fg",
+   "lum": [
+    200,
+    255
+   ],
+   "note": "the sock"
+  },
+  {
+   "r": [
+    0.0,
+    0.0,
+    0.36,
+    0.75
+   ],
+   "layer": "mid",
+   "mode": "centre",
+   "note": "canvas folds beside the flap"
+  }
+ ],
+ "assign": [
+  {
+   "at": [
+    0.55,
+    0.05
+   ],
+   "layer": "mid",
+   "note": "the canvas, one big flat shape"
+  }
+ ],
+ "regions": {
+  "lantern": [
+   [
+    0.6,
+    0.04
+   ],
+   [
+    0.8,
+    0.04
+   ],
+   [
+    0.8,
+    0.3
+   ],
+   [
+    0.6,
+    0.3
+   ]
+  ],
+  "flap": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.33,
+    0.0
+   ],
+   [
+    0.33,
+    0.7
+   ],
+   [
+    0.0,
+    0.7
+   ]
+  ],
+  "shoes": [
+   [
+    0.04,
+    0.66
+   ],
+   [
+    0.96,
+    0.66
+   ],
+   [
+    0.96,
+    1.0
+   ],
+   [
+    0.04,
+    1.0
+   ]
+  ]
+ },
+ "backfill": true,
+ "dilate": 6
+}

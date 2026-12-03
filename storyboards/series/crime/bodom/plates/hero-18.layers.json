@@ -1,0 +1,23 @@
+{
+  "plate": "hero-18",
+  "note": "WORKED EXAMPLE (trace test on Sol's hero frame 18, p03's framing). Fractions of width / height, y from the top. Layer = where the path's BASE (lowest point) falls: below a line = nearer. sky | far trees | mid trees + bank | near = water | fg = reeds.",
+  "lines": {
+    "sky|far": [[0, 0.385], [0.5, 0.385], [1, 0.385]],
+    "far|mid": [[0, 0.47], [0.5, 0.44], [0.62, 0.40], [1, 0.36]],
+    "mid|near": [[0, 0.585], [1, 0.58]]
+  },
+  "rects": [
+    {"r": [0.55, 0.0, 1.01, 0.46], "layer": "mid", "mode": "centre", "note": "the big dark pines + birches right: mid trees (their feet are lost in the mist)"},
+    {"r": [0.0, 0.25, 0.55, 0.46], "layer": "far", "mode": "centre", "note": "the small far pines left"},
+    {"r": [0, 0.60, 0.30, 1.01], "layer": "fg", "mode": "centre", "note": "left cattails + blades"},
+    {"r": [0.78, 0.70, 1.01, 1.01], "layer": "fg", "mode": "centre", "note": "right cattails + blades"}
+  ],
+  "assign": [
+    {"at": [0.35, 0.50], "layer": "far", "note": "the one flat mist + water mass (same colour all through) rides with the far trees; a clean plate has bands and needs no assign"}
+  ],
+  "regions": {
+    "tentSpot": [[0.36, 0.43], [0.99, 0.43], [0.99, 0.56], [0.36, 0.56]]
+  },
+  "backfill": true,
+  "dilate": 6
+}

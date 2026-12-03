@@ -1,0 +1,2 @@
+# traced plates are generated: python3 tools/svg2d/plate-trace.py (needs pip vtracer); sources in src/
+*.json
