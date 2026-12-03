@@ -5,6 +5,8 @@ import { propOf, PROPS, torso, footFrame, solve, project, unproject, ik2, add, s
 import { gripTarget } from "../contacts.mjs";
 
 const TAU = Math.PI * 2;
+const CRAWL_NOD = -40, CRAWL_DY = 0.3;   // Sol r2 #44 (3 Dec): the crawl's head is lifted (nod -30 -> -40, +0.3 hh, hag +0.0025 x hunch) so the chin clears the far shoulder (>= 0.15 hh above its joint in 3/4), the far upper arm no longer runs into the head
+const G0 = 0.14;   // crawl: the share of a cycle in which all four contacts are down between two swings (0.14 of a 0.9 hh / 0.8 hh/s cycle = 0.16 s)
 
 // ================================================================ walk: PORTED from legend-mary.mjs (the GAITS table and gaitAt, numbers and comments as they were)
 // ---------------------------------------------------------------- the walk rig (Sol r1 FIX 5 / 6 / 24, 2 Dec 2026)
@@ -20,8 +22,8 @@ const TAU = Math.PI * 2;
 // 15 px clearance, 6 px bob; shut FIX 7 = heel release 0.14 s into double support; back FIX 16 = 15 px clearance, the hip
 // moves 12 px over the new stance foot at turn 0.55 (lat 0.059 x cos-projection). Shots override per shot via walk.tune.
 export const GAITS = {
-  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.15, heelUp: 0.07, settle: 0.05, land: 6, push: 30, bob: 0.033, bobPh: 0.075, lean: 13, clear: 0.13, liftPow: 0.6, arm: [28, -35], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
-  quiet: { T: 0.80, step: 0.23, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.02, bobPh: 0.04, lean: 5, clear: 0.048, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
+  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.15, heelUp: 0.07, settle: 0.05, land: 6, push: 30, bob: 0.125, bobPh: 0.075, lean: 13, clear: 0.13, liftPow: 0.6, arm: [28, -35], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
+  quiet: { T: 0.80, step: 0.23, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.075, bobPh: 0.04, lean: 5, clear: 0.048, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
   shut:  { T: 1.42, step: 0.27, stance: 0.95, heelUp: 0.10, settle: 0.10, land: 10, push: 15, bob: 0.016, bobPh: 0.08, lean: 4, clear: 0.055, arm: [5, -5], elbow: 10, width: 0.22, lat: 0.023, yaw: 3, chin: 6 },
   back:  { T: 1.20, step: 0.25, stance: 0.80, heelUp: 0.05, settle: 0.10, land: 12, push: 10, bob: 0.019, bobPh: 0.05, lean: 0, clear: 0.047, arm: [4, -4], elbow: 10, width: 0, lat: 0.059, yaw: 0, chin: 0, dir: -1, steps: 2 },
 };
@@ -32,11 +34,13 @@ export function gaitAt(name, t, L, o = {}) {
   const G = { ...(GAITS[name] ?? GAITS.quiet), ...(o.tune ?? {}) }, half = G.T / 2, sw = G.T - G.stance, dir = G.dir ?? 1, step = G.step * L, v = step / half;
   const n = o.steps ?? G.steps ?? Infinity, tl = half - sw, rin = Math.min(0.3, half), rout = 0.3, tn = n * half, fin = Number.isFinite(n);
   const Fr = (x, x0, r) => x <= x0 ? 0 : x < x0 + r ? r * sInt((x - x0) / r) : r * 0.5 + (x - x0 - r);
-  const X = (x) => dir * v * (Fr(x, tl, rin) - (fin ? Fr(x, tn, rout) : 0)), sp = clamp(sstep((t - tl) / rin) * (fin ? 1 - sstep((t - tn) / rout) : 1));
+  // Sol r1 #6 (3 Dec 2026): a finite gait's last two half-steps shrink to 0.6 and 0.3 of a step (speed ramps over rs at tn - 2 half and tn - half; each ramp keeps the plants P(j) = X(j half) + ahead, so the feet follow)
+  const rs = Math.min(0.2, half * 0.7), ta = fin ? Math.max(tn - 2 * half, tl + rin * 0.5) : 0, tb = fin ? Math.max(tn - half, ta + 0.1) : 0;
+  const X = (x) => dir * v * (Fr(x, tl, rin) - (fin ? 0.4 * Fr(x, ta, rs) + 0.3 * Fr(x, tb, rs) + 0.3 * Fr(x, tn, rout) : 0)), sp = clamp(sstep((t - tl) / rin) * (fin ? 1 - sstep((t - tn) / rout) : 1));
   const bo = 0.11 * L, ahead = G.ahead != null ? dir * G.ahead * L : dir * step / 2 + bo;   // ball ahead of the pelvis at contact
   const P = (j) => j <= 0 ? X(0) + ahead - (j < 0 ? dir * step : 0) : (j === n && o.gap != null ? P(j - 1) + dir * o.gap * L : X(j * half) + ahead);
   const rest = fin ? (P(n) + P(n - 1)) / 2 - bo : 0, sw0 = 0.03 * L, soft = (x) => { const a = dir * x, r = dir * rest; return dir * (a < r - sw0 ? a : r - sw0 * Math.exp(-(a - r + sw0) / sw0)); };   // Sol r2: the pelvis eases INTO its rest over the ankles, never past it and back
-  const Xt = fin && t > tn ? lerp(soft(X(t)), rest, sstep((t - tn) / 0.45)) : fin ? soft(X(t)) : X(t);
+  const Xt = fin && t > tn ? lerp(soft(X(t)), rest, sstep((t - tn) / SETTLE)) : fin ? soft(X(t)) : X(t);
   const foot = (p) => {
     let jc = Math.floor(t / half); if ((((jc % 2) + 2) % 2) !== p) jc -= 1; if (fin) while (jc > n) jc -= 2; jc = Math.max(jc, p ? -1 : 0);   // before the start: A on P(0), B on P(-1)
     const jn = jc + 2, tc = jc * half, ts = jn * half - sw, moving = !fin || jn <= n;
@@ -49,8 +53,9 @@ export function gaitAt(name, t, L, o = {}) {
     if (moving && t > ts - G.heelUp) pitch = Math.max(pitch, G.push * sstep((t - ts + G.heelUp) / G.heelUp));   // the heel rises about the locked ball
     return { x: P(jc), lift: 0, pitch, planted: true, scale, u: 0 };
   };
+  // bob = the DROP of the pelvis below its top (0 .. G.bob L): lowest at bobPh after each contact (walk: double support; run: mid-stance), highest half a step later (Sol r1 #1, #5)
   const th = (q) => (q * (G.arm[0] - G.arm[1]) / 2 + (G.arm[0] + G.arm[1]) / 2) * sp, cy = Math.cos(TAU * t / G.T);
-  return { x: Xt, sp, bob: G.bob * L / 2 * Math.cos(TAU * (t - G.bobPh) / half) * sp, lat: G.lat * L / 2 * Math.cos(TAU * (t / G.T - 0.3)) * sp, yaw: G.yaw * Math.sin(TAU * t / G.T) * sp,
+  return { x: Xt, sp, bob: G.bob * L * (0.5 + 0.5 * Math.cos(TAU * (t - G.bobPh) / half)) * sp, lat: G.lat * L / 2 * Math.cos(TAU * (t / G.T - 0.3)) * sp, yaw: G.yaw * Math.sin(TAU * t / G.T) * sp,
     lean: G.lean * sp, chin: G.chin, feet: [foot(0), foot(1)], arm: [th(-cy), th(cy)], elbow: G.elbow, width: G.width * L, G };
 }
 
@@ -72,8 +77,8 @@ function basePose(P) {
 function fitRoot(P, pose, cap = 0.985) {
   let y = pose.root[1];
   for (const [S, sd] of [["L", 1], ["R", -1]]) {
-    const a = footFrame(pose.feet[S], P).ankle, hx = pose.root[0] + sd * P.hw, dx = hx - a[0], dz = pose.root[2] - a[2], r = cap * (P.thigh + P.shin);
-    const q = r * r - dx * dx - dz * dz; if (q > 0) y = Math.min(y, a[1] + Math.sqrt(q));
+    const a = footFrame(pose.feet[S], P).ankle, hp = hipAt(P, { ...pose, root: [pose.root[0], 0, pose.root[2]] }, S), dx = hp[0] - a[0], dz = hp[2] - a[2], r = cap * (P.thigh + P.shin);   // roll-aware (the hip is sd x hw out and tilts with pose.roll)
+    const q = r * r - dx * dx - dz * dz; if (q > 0) y = Math.min(y, a[1] + Math.sqrt(q) - hp[1]);
   }
   pose.root = [pose.root[0], y, pose.root[2]];
   return pose;
@@ -113,34 +118,80 @@ export function blend(A, B, u) {
 
 // ================================================================ 1. stand
 // idle breath (3.4 s), blink at o.blinks, weight on one leg (o.contra -1 / 1), feet planted, arms hanging (crime-walls.mjs person: shoes on the floor line first, then legs, hips, torso)
+// Sol r1 #7 / #8 (3 Dec): the pelvis sits 0.12 hh over the standing foot, the hips tilt 4 deg (the free hip drops: pose.roll), the free foot a step forward and in so its knee is bent
+// more than the standing one, the shoulders tilt 2 deg the other way (pose.side); the chest rises 0.05 hh and the shoulders 0.03 hh (period 3.4 s), a slow sway of the pelvis 0.02 hh (period 5 s).
+export const STAND = { fin: 0.5, fwd: 0.2, shift: 0.18, side: 3.5, roll: 5.5, chest: 0.05, sh: 0.05 };   // Sol r2 #7 #8: the weight on one leg and the breath, tuned to read at phone size (see the comment above)
 export function stand(t, o = {}, prop = "adult") {
   const P = propOf(prop), c = o.contra ?? 1, p = basePose(P), free = c > 0 ? "R" : "L", fx = p.feet[free].ball[0];
-  p.feet[free] = planted(fx * 0.9, bz0(P) + 0.1);   // the free foot a little forward and in: its knee bends
-  p.root = [c * 0.08, standY(P), 0]; p.side = c * 2;
-  p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
+  p.feet[free] = planted(fx * STAND.fin, bz0(P) + STAND.fwd);   // the free foot forward and in: its knee bends
+  p.root = [c * STAND.shift + 0.02 * Math.sin(TAU * t / 5), standY(P), 0]; p.side = c * STAND.side; p.roll = -STAND.roll * c;
+  p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.breathAmp = STAND.chest; p.breathSh = STAND.sh; p.blink = blinkAt(t, o.blinks);
   fitRoot(P, p);
   return armsHang(p, P, [0, 0], [8, 8]);
 }
 
 // ================================================================ 2. walk (gaitAt ported above)
-// o: gait (run | quiet | shut | back), steps, gap, tune, from (start z). L = the set's hip height. Gait forward = +z. A finite walk ends with both feet planted.
+// o: gait (run | quiet | shut | back), steps, gap, tune, from (start z), blinks. L = the set's hip height. Gait forward = +z.
+// Track (Sol r1 #3, #4): every foot keeps a lateral track of +-(gapX + 0.12) hh (the stand's +-gapX plus 0.12, so the feet never superimpose in a 3/4 view); the swing foot passes beside the support foot.
+// Pelvis (Sol r1 #1, #2, #5): it drops by G.bob L at each contact (walk: double support, run: mid-stance), is at its top half a step later; the hip on the swing side sits 2 deg low (pose.roll); the head rides on the pelvis.
+// End (Sol r1 #6, #30): a FINITE walk or run ends with a settle. The last two half-steps shrink to 0.6 and 0.3 (gaitAt); from the last contact tn the trailing foot steps up beside the other (lift, SETTLE = 0.55 s), and the pelvis
+// (height, x, z), trunk and arms ease to stand() over the same SETTLE (0.55 s); from tn + SETTLE the pose IS stand(t, { contra }) moved to where the walk ended, so the idle breath goes on (selftest: within 0.02 hh at tn + 0.6).
+const VIEW_GAP = 0.45;   // hh: one foot width (0.4) and a little air, the least screen gap between the two foot centres (Sol r2 #3)
+const SETTLE = 0.55;   // merge r1: 0.55 s (was 0.45): the shut / back child's knee over the nearly straight stand leg moved 0.41-0.46 hh per 1/12 s, over the ceiling 0.4
+const shiftZ = (pose, dz) => {
+  pose.root = [pose.root[0], pose.root[1], pose.root[2] + dz];
+  for (const S of ["L", "R"]) { const f = pose.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] + dz]; const h = pose.hands[S]; if (h) { h.at = [h.at[0], h.at[1], h.at[2] + dz]; h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] + dz]; } }
+  return pose;
+};
 export function walk(t, o = {}, prop = "adult") {
-  const P = propOf(prop), name = o.gait ?? "quiet", L = P.hip, g = gaitAt(name, t, L, { steps: o.steps, gap: o.gap, tune: o.tune }), G = g.G, z0 = o.from ?? 0;
-  const gx = G.width > 0 ? G.width * L / 2 : gapX(P), p = basePose(P);
-  const foot = (f, sx) => ({ ball: [sx, f.lift, z0 + f.x], pitch: f.pitch, planted: f.planted, yaw: 0 });
-  p.feet = { R: foot(g.feet[0], -gx), L: foot(g.feet[1], gx) };
-  p.root = [g.lat, standY(P) + g.bob, z0 + g.x];
+  const P = propOf(prop), name = o.gait ?? "quiet", L = P.hip, g = gaitAt(name, t, L, { steps: o.steps, gap: o.gap, tune: o.tune }), G = g.G, z0 = o.from ?? 0, dir = G.dir ?? 1;
+  // Sol r2 #3 #4 (3 Dec): o.view = the yaw (deg) the figure is drawn at on the sheet. In a 3/4 view (|cos| > 0.3) two feet one step apart in z cover each other on screen unless the track is wide:
+  // the half track is raised until the screen gap between the two ball centres is at least VIEW_GAP (one foot width) at the plant (dx cos - step |sin| >= VIEW_GAP). Side views (cos ~ 0) and front views keep the plain track.
+  const vy = (o.view ?? 90) * D2R, vTrack = Math.abs(Math.cos(vy)) > 0.3 ? (G.step * L * Math.abs(Math.sin(vy)) + VIEW_GAP) / (2 * Math.abs(Math.cos(vy))) : 0;
+  const gs = gapX(P), gx = Math.max(G.width * L / 2, gs + 0.12, vTrack), p = basePose(P), sdI = (i) => (i === 0 ? -1 : 1);   // feet[0] = R, feet[1] = L
+  const n = o.steps ?? G.steps ?? Infinity, fin = Number.isFinite(n), half = G.T / 2, tn = n * half, e = fin && t > tn ? sstep((t - tn) / SETTLE) : 0;
+  // the end: which foot stays (the last plant, index n % 2), which steps up, where the stand puts the pelvis (the free foot of stand() is the one 0.1 hh ahead)
+  let stay = 0, mover = 1, zr = 0, zm = 0, zMove0 = 0, xs = 0, xm = 0, contra = 1;
+  if (fin) {
+    const ge = gaitAt(name, tn + 0.01, L, { steps: o.steps, gap: o.gap, tune: o.tune });
+    stay = n % 2; mover = 1 - stay; let freeI = dir > 0 ? stay : mover;
+    // 3/4 view: the stand's free foot (0.2 hh ahead) goes on the side that opens the screen gap: left foot (index 1) ahead when the view yaw is > 0, right foot when < 0 (Sol r2 #3: the settled stand overlapped)
+    if (Math.abs(Math.sin(vy)) > 0.3 && Math.abs(Math.cos(vy)) > 0.3) freeI = Math.sin(vy) > 0 ? 1 : 0;
+    contra = freeI === 0 ? 1 : -1;
+    const zS = z0 + ge.feet[stay].x; zMove0 = z0 + ge.feet[mover].x;
+    const S0 = stand(t, { contra }, prop).feet, key = (i) => (i === 0 ? "R" : "L");   // merge r1: the targets are read from stand() itself (its free foot is 0.45 hh forward), not copied constants
+    zr = zS - S0[key(stay)].ball[2]; zm = zr + S0[key(mover)].ball[2];
+    xs = S0[key(stay)].ball[0]; xm = S0[key(mover)].ball[0];
+  }
+  const foot = (f, i) => {
+    let x = sdI(i) * gx;
+    if (fin && i === stay) { if (f.u > 0 && t > tn - (G.T - G.stance) - 1e-9) x = lerp(x, xs, sstep(f.u)); else if (t >= tn - 1e-9) x = xs; }   // the last swing lands on the stand's track
+    if (fin && i === mover && t > tn) { const u = clamp((t - tn) / SETTLE), c = Math.min(G.clear, 0.045) * L; return { ball: [lerp(x, xm, sstep(u)), c * Math.sin(Math.PI * u) ** 2, lerp(zMove0, zm, sstep(u))], pitch: 25 * Math.sin(Math.PI * u) ** 2, planted: u >= 1, yaw: 0 }; }
+    return { ball: [x, f.lift, z0 + f.x], pitch: f.pitch, planted: f.planted, yaw: 0 };
+  };
+  p.feet = { R: foot(g.feet[0], 0), L: foot(g.feet[1], 1) };
+  const top = P.ankle + 0.975 * (P.hip - P.ankle);   // the highest the pelvis can be with the legs at 0.975 (fitRoot's cap)
+  p.root = [g.lat, lerp(standY(P), top, g.sp) - g.bob, z0 + g.x];
   p.pitch = g.lean; p.side = g.lat / L * 30; p.twist = g.yaw; p.head.nod = g.chin;
+  const swingW = (f) => (f.planted ? 0 : Math.sin(Math.PI * clamp(f.u))), rollA = 2 * g.sp * (swingW(g.feet[1]) - swingW(g.feet[0]));   // the pelvis drops 2 deg on the swing side
+  p.roll = rollA;
   fitRoot(P, p, 0.975);
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
-  return armsHang(p, P, [g.arm[1], g.arm[0]], [G.elbow, G.elbow], G.hand ?? "open");   // the arm opposite the leading foot swings forward
+  armsHang(p, P, [g.arm[1], g.arm[0]], [G.elbow, G.elbow], G.hand ?? "open");   // the arm opposite the leading foot swings forward
+  if (!fin || t <= tn) return p;
+  const F = shiftZ(stand(t, { contra, blinks: o.blinks }, prop), zr);
+  if (e >= 1) return F;
+  const feet = p.feet, q = mixVal(p, F, e);   // root, trunk, head, hands ease to the stand; the feet are the walk's own (stay planted, the mover steps up)
+  q.feet = feet; q.roll = rollA * (1 - e);
+  armsHang(q, P, [g.arm[1] * (1 - e), g.arm[0] * (1 - e)], [lerp(G.elbow, 8, e), lerp(G.elbow, 8, e)], e < 0.5 ? G.hand ?? "open" : "open");   // the arms hang from the mixed shoulders (a mix of two hand positions stretches the arm when the shoulders tilt differently, Sol r2 #7)
+  return fitRoot(P, q, 0.985);
 }
 
 // ================================================================ 3. sit to stand
 // o: seat (seat height, default the set's knee height: the thighs lie flat), t0, dur = 1.8, dir = "up" | "down", feetZ (ball z, default the seated hip's z + 0.55 hip: the shins stand about vertical). Feet planted the whole time.
 export function sitToStand(t, o = {}, prop = "adult") {
   const P = propOf(prop), seat = o.seat ?? P.knee, t0 = o.t0 ?? 0, dur = o.dur ?? 1.8, up = (o.dir ?? "up") === "up", u = ease((t - t0) / dur), v = up ? u : 1 - u;
-  const p = basePose(P), gx = gapX(P), F = P.foot, sit = [0, seat + 0.05, -0.35 * P.hip];
+  const p = basePose(P), gx = 0.15 + 0.2, F = P.foot, sit = [0, seat + 0.05, -0.35 * P.hip];   // feet 0.3 hh apart (edge to edge, gapX's convention: half the gap + half a foot) in every set (Sol r1 #9)
   // the feet as far forward as the legs allow from the seat (the bones never stretch)
   const dx = P.hw - gx, dy = sit[1] - P.ankle, r = 0.985 * (P.thigh + P.shin), dzMax = Math.sqrt(Math.max(0, r * r - dx * dx - dy * dy));
   const bz = Math.min(o.feetZ ?? sit[2] + 0.55 * P.hip, sit[2] + dzMax + 0.47 * F);
@@ -151,10 +202,17 @@ export function sitToStand(t, o = {}, prop = "adult") {
   p.head.nod = -0.55 * p.pitch;
   fitRoot(P, p);
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
-  // arms: hands to the knees from 0.2 to 0.6 (push), then hang
-  const w = ease((v - 0.2) / 0.2) * (1 - ease((v - 0.5) / 0.2)), Tt = torso(p, P), S = solve(p, P).J;
+  // each knee points straight ahead over its own foot (Sol r1 #9: knees flared over close-set feet): the pole x is found so the knee's x is its foot's x (as near as the circle of the leg allows)
+  p.legPoles = {};
+  for (const S of ["L", "R"]) {
+    const hip = hipAt(P, p, S), an = footFrame(p.feet[S], P).ankle, kneeX = (px) => ik2(hip, an, P.thigh, P.shin, add(hip, [px, 0, 1])).joint[0];
+    let lo = -3, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (kneeX(m) < an[0]) lo = m; else hi = m; }   // the knee's x grows with the pole's x
+    p.legPoles[S] = [(lo + hi) / 2, 0, 1];
+  }
+  // arms: hands to the knees from 0.2 to 0.7 (push; merge r1: each ease takes 0.25 of v, was 0.2: the hag elbows moved 0.88 hh per 1/12 s), then hang
+  const w = ease((v - 0.2) / 0.25) * (1 - ease((v - 0.5) / 0.25)), Tt = torso(p, P), S = solve(p, P).J;
   for (const [s, sd, sh] of [["L", 1, Tt.sL], ["R", -1, Tt.sR]]) {
-    const hang = armFK(P, sh, sd, 0, 14), kn = add(S["knee" + s], [0, 0.35, -0.1]), kd = sub(kn, sh), kl = len(kd), knee = kl > 0.97 * (P.ua + P.fa) ? add(sh, mul(kd, 0.97 * (P.ua + P.fa) / kl)) : kn, pole = add(sh, [sd * 0.6, -0.5, -0.5]);
+    const hang = armFK(P, sh, sd, 0, 14), kn = add(S["knee" + s], [sd * 0.6, 0.35, -0.1]), kd = sub(kn, sh), kl = len(kd), knee = kl > 0.97 * (P.ua + P.fa) ? add(sh, mul(kd, 0.97 * (P.ua + P.fa) / kl)) : kn, pole = add(sh, [sd * 0.35, -0.5, -0.5]);
     p.hands[s] = { at: mix3(hang.at, knee, w), elbow: mix3(hang.elbow, pole, w), pose: "open" };
   }
   return p;
@@ -163,7 +221,9 @@ export function sitToStand(t, o = {}, prop = "adult") {
 // ================================================================ 4. reach
 // o: hand "R", target [x, y, z] (wrist, figure space) | grip { px: [x, y], at } (a prop's grip point on screen, `at` = the figure's placement),
 // t0, dur = 0.6, back = null (when to return), lean = 20, pose = "grip", prop (id), hold (true: the hand holds the prop from the start),
-// release (time the hand opens), base (a pose to put the reach on; default stand), contra.
+// release (time the hand opens), base (a pose to put the reach on; default stand), contra,
+// above (a contacts.mjs surface, e.g. the table top the grip point stands on; Sol r1 #10 / #11: a hand that wraps a prop on a table swung through the tabletop): the wrist goes to a waypoint 0.3 hh
+// above the grip point (and never lower than 0.3 hh over the surface), then straight down onto the grip, and back up the same way on release; the hand is turned to its grip angle by the waypoint.
 export function reach(t, o = {}, prop = "adult") {
   const P = propOf(prop), S = o.hand ?? "R", sd = S === "L" ? 1 : -1, t0 = o.t0 ?? 0, dur = o.dur ?? 0.6, lean = o.lean ?? 20, gp = o.pose ?? "grip";
   const p = o.base ? JSON.parse(JSON.stringify(o.base)) : stand(t, { contra: o.contra ?? 1, blinks: o.blinks }, prop);
@@ -183,9 +243,19 @@ export function reach(t, o = {}, prop = "adult") {
   const hd2 = Math.atan2(Tg[0] - torso(p, P)[S === "L" ? "sL" : "sR"][0], Tg[2] - torso(p, P)[S === "L" ? "sL" : "sR"][2]);
   p.pitch += a * Math.cos(hd2) * eL; p.side += a * Math.sin(hd2) * eL; p.head.nod += -0.4 * a * Math.cos(hd2) * eL;
   const sh = torso(p, P)[S === "L" ? "sL" : "sR"], hang = armFK(P, sh, sd, 0, 14), pole = add(sh, [sd * 0.4, -1, -0.6]);
-  const at = mix3(hang.at, Tg, e), can = dist3(sh, Tg) <= REACH * (P.ua + P.fa), near = can && dist3(at, Tg) < 0.12 * P.hand && e > 0.5, held = (o.hold || near) && !(o.release != null && t >= o.release);
-  p.hands[S] = { at, elbow: mix3(hang.elbow, pole, e), pose: held ? gp : "open", holds: held ? o.prop : undefined, reach: !held && e > 0 ? o.prop : undefined };
-  if (o.grip && angT != null) p.hands[S].ang = lerp(180, 180 + wrap(angT - 180), e);
+  let at = mix3(hang.at, Tg, e), angE = e, descend = false;
+  if (o.above && e > 0 && e < 1) {   // hang -> waypoint W (0.3 hh over the grip, and over the surface) -> straight down onto the grip; the path is walked by arc length, so the hand never dips under the surface on the way
+    let wy = Tg[1] + 0.3;
+    if (o.grip) { const at0 = o.grip.at, Y0 = at0.yaw ?? 0, sf = o.above, sx = o.grip.px[0], ty = sf.a[1] + (sf.b[1] - sf.a[1]) * clamp((sx - sf.a[0]) / ((sf.b[0] - sf.a[0]) || 1)); wy = Math.max(wy, unproject([sx, ty], at0, Y0, 0)[1] + 0.3); }
+    const W = [Tg[0], wy, Tg[2]], L1 = dist3(hang.at, W), L2 = dist3(W, Tg), sL = e * (L1 + L2), ewp = L1 / (L1 + L2 || 1);
+    // leg 1 rises 0.45 hh over its straight line (merge r1: was 0.4, the new stand moved the hang) (a sine bump): a hand that still points down (fingers 0.65 hh below the wrist) must clear the tabletop before it is over it
+    at = sL < L1 ? add(mix3(hang.at, W, sL / (L1 || 1)), [0, 0.45 * Math.sin(Math.PI * sL / (L1 || 1)), 0]) : mix3(W, Tg, (sL - L1) / (L2 || 1));
+    angE = ewp > 0 ? smooth(e / (0.6 * ewp)) : e;   // the hand is turned to its grip angle by 0.6 of the way to the waypoint
+    descend = e > ewp;
+  }
+  const can = dist3(sh, Tg) <= REACH * (P.ua + P.fa), near = can && dist3(at, Tg) < 0.12 * P.hand && e > 0.5, held = (o.hold || near) && !(o.release != null && t >= o.release);
+  p.hands[S] = { at, elbow: mix3(hang.elbow, pole, e), pose: held || (descend && can) ? gp : "open", holds: held ? o.prop : undefined, reach: !held && e > 0 ? o.prop : undefined };   // above: the hand takes its grip shape for the way down (its tip is shorter: it stays over the tabletop)
+  if (o.grip && angT != null) p.hands[S].ang = lerp(180, 180 + wrap(angT - 180), angE);
   const other = S === "L" ? "R" : "L", osh = torso(p, P)[other === "L" ? "sL" : "sR"];
   if (!p.hands[other]) p.hands[other] = { ...armFK(P, osh, other === "L" ? 1 : -1, 0, 14), pose: "open" };
   return p;
@@ -204,13 +274,19 @@ export function handOver(t, o = {}, prop = "adult") {
 
 // ================================================================ 5. lie in bed
 // the body pose in figure space (the board turns it with at.rot): legs straight with knees a little bent, arms on the quilt (hands at the hips),
-// head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 lifts the chest (bend 25) and head (nod -20), eased over 0.5 s from o.peekAt.
+// head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 curls the upper back up (bend solved per set, the shoulders 0.4 hh above the lying pose, pelvis and waist stay on the mattress) and head (nod -30), eased over 0.5 s from o.peekAt.
+export const PEEK_LIFT = 0.7;   // hh the shoulders rise above the lying pose at full peek (Sol r2 #12: was 0.4, too small to read; the head comes ~1 hh up with it)
 export function lieInBed(t, o = {}, prop = "adult") {
-  const P = propOf(prop), p = basePose(P), pk = (o.peek ?? 0) * ease((t - (o.peekAt ?? 0)) / 0.5);
+  const P = propOf(prop), p = basePose(P), rise = o.peekRise ?? 0.8, pk = (o.peek ?? 0) * ease((t - (o.peekAt ?? 0)) / rise) * (o.peekHold == null ? 1 : 1 - ease((t - (o.peekAt ?? 0) - rise - o.peekHold) / (o.peekBack ?? 0.6)));   // peekRise s up; o.peekHold (s held at full) then eased back over o.peekBack (0.6 s); no peekHold = stays up
   p.root = [0, standY(P) - 0.02, 0]; p.feet = { L: planted(gapX(P) * 0.6, bz0(P) + 0.12), R: planted(-gapX(P) * 0.6, bz0(P) + 0.12) };
   p.legPole = [1, 0, 0.1];   // lying: the knees fall a little outward (sideways in a side view), so they do not tent the quilt
   fitRoot(P, p, 0.975);
-  p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -15 * pk }; p.bend = 25 * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
+  // the peek (Sol r1 #12; director review r1): the upper back curls up (bend, solved per set) until the shoulders are 0.4 hh above their lying height; the lower back and pelvis stay put (pitch 0:
+  // a pitch < 0 sank the waist, and the torso outline with it, 0.15 hh into the mattress, so a grey oval showed under the bed)
+  const lift = (bd) => torso({ ...p, bend: bd }, P).sL[2] - torso(p, P).sL[2];
+  let lo = 0, hi = 70; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (lift(m) < PEEK_LIFT) lo = m; else hi = m; }
+  const peekBend = lo;
+  p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + 10 * pk }; p.bend = peekBend * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
   armsHang(p, P, [-8, -8], [14, 14]);   // the upper arm a little back into the quilt, so the forearm lies flat
   for (const s of ["L", "R"]) p.hands[s].pose = "palm";
   return p;
@@ -218,19 +294,34 @@ export function lieInBed(t, o = {}, prop = "adult") {
 
 // ================================================================ 6. turn
 // o: { from, to (yaw deg), t0, dur = 0.5 }. The head leads (0.12 s early), the chest follows, the hips come last (Mary Sol r2 FIX 6: shoulders against hips).
-// Over 60 deg: two small steps in place (each foot lifts 0.06 hh and lands at the new stance); under 60 the feet pivot on their balls.
+// Head (Sol r1 #14): its yaw speed never passes 360 deg/s (its ease takes max(dur, 1.5 |turn| / 360) s, so a 180 turn takes the head 0.75 s) and it is never more than 60 deg ahead of the chest,
+// so every view between the start and the end is drawn (front, 3/4, side, back): the head cannot flip in one sample.
+// Over 60 deg: two small steps in place (each foot lifts 0.06 hh and lands at the new stance). Under 60 (Sol r1 #16): one foot at a time pivots on its ball, the foot on the turn side
+// over 0.0-0.9 of dur, the other over 0.4-1.3 (PIV); the pelvis shifts 0.06 hh over the foot that is NOT pivoting; each knee points the way its own foot does.
 // pose.yaw is the hips' ABSOLUTE yaw: set at.yaw = 0. Planted feet are held still in the world by counter-turning them in figure space.
+const HEAD_LEAD = 30;   // Sol r2 #14 (3 Dec): the head is never more than 30 deg ahead of the chest (was 60: it flipped from 3/4 to back in one sample)
+const PIV_SHIFT = 0.18, PIV_LIFT = 0.08;   // x hip / 3.6 (the adult's size)   // hh: the pelvis moves over the loaded foot, the pivoting foot lifts (Sol r2 #16)
+const PIV = 0.9;   // merge r1: a pivot takes 0.9 of dur (was 0.5): the heel of a 45 deg pivot travels 0.55 hh, at 0.5 it moved up to 0.24 hh per 1/12 s, over the speed ceiling of 0.15 (selftest 2c group C)
 export function turn(t, o = {}, prop = "adult") {
-  const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.5, tot = to - from;
-  const at = (delay) => from + tot * ease((t - t0 - delay) / dur), headA = at(-0.12), chestA = at(0), hipA = at(0.08);
+  const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.9, tot = to - from, sg = tot >= 0 ? 1 : -1;
+  const at = (delay, d = dur) => from + tot * ease((t - t0 - delay) / d), dh = Math.max(dur, 1.5 * Math.abs(tot) / 300), chestA = at(0), hipA = at(0.08);   // Sol r2 #14: the head's own ease takes >= 1.5 |turn| / 300 s (0.9 s for 180 deg): at most 25 deg per 1/12 s
+  const headA = chestA + sg * Math.min(sg * (at(-0.12, dh) - chestA), HEAD_LEAD);   // the lead over the chest is capped at 30 deg (a lag is not)
   p.yaw = hipA; p.twist = chestA - hipA; p.head.yaw = headA - chestA;
-  const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] };
+  const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] }, tau = (t - t0) / dur;
+  // Sol r2 #16 (3 Dec): under 60 deg the weight shifts first, then ONE foot at a time lifts 0.08 hh and pivots on its ball while the other leg carries the body (all windows in tau = (t - t0) / dur):
+  // the pelvis moves 0.18 hh over the non-turning foot O (0-0.25), the turn-side foot T pivots lifted (0.25-0.75), the weight crosses to T (0.75-1.1), O pivots lifted (1.1-1.7), the pelvis comes back to the middle (1.7-1.95): 1.75 s at the default dur 0.9.
+  const sT = sg > 0 ? "L" : "R", sO = other(sT), pivot = { [sT]: [0.25, 0.75], [sO]: [1.1, 1.7] }, e01 = (a, b) => ease((tau - a) / (b - a));
+  if (!two) { const wO = e01(0, 0.25) * (1 - e01(0.75, 1.1)), wT = e01(0.75, 1.1) * (1 - e01(1.7, 1.95)); p.root = [PIV_SHIFT * (P.hip / 3.6) * (sdOf(sO) * wO + sdOf(sT) * wT), p.root[1], p.root[2]]; }
   for (const S of ["L", "R"]) {
-    const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]), tau = (t - t0) / dur;
+    const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]);
     let wp = w0, wy = hipA, lift = 0, pl = true;
     if (two) {
       const s = clamp((tau - step[S][0]) / (step[S][1] - step[S][0])), es = ease(s);
       wp = mix3(w0, w1, es); wy = lerp(from, to, es); lift = 0.06 * Math.sin(Math.PI * s); pl = !(s > 0 && s < 1);
+    } else {
+      const s = clamp((tau - pivot[S][0]) / (pivot[S][1] - pivot[S][0]));
+      wy = lerp(from, to, ease(s)); lift = PIV_LIFT * (P.hip / 3.6) * Math.sin(Math.PI * s); pl = !(s > 0 && s < 1);   // the ball stays where it is (lifted 0.1 hh), the foot turns about it
+      (p.legPoles ??= {})[S] = mv(Ry(wy - hipA), [sdOf(S) * 0.2, -0.4, 1]);
     }
     p.feet[S] = { ball: add(mv(Ry(-hipA), wp), [0, lift, 0]), pitch: 0, planted: pl, yaw: wy - hipA };
   }
@@ -244,6 +335,8 @@ export function turn(t, o = {}, prop = "adult") {
 // pose.contacts = { kneeL, kneeR, handL, handR }: each { p: [x, y, z] the contact point on its surface, planted, on }. body.mjs logs them (logFoot, owner `${owner}.kneeL` ...).
 // A planted knee / palm is a TARGET the limbs are built to: the knee is exactly KNEE_Y above the floor point, the wrist PALM_Y above it (selftest checks the joints against p).
 const KNEE_Y = 0.12, PALM_Y = 0.1, TUCK = 70;
+// Sol r2 #18 (3 Dec): the kneel-over's bracing palm is drawn 0.28 hh over the floor (the flat palm is 0.54 hh wide on screen: at 0.1 its lower half dipped 0.19 hh below the floor line); its contact entry carries wy; the far hand rests higher on the thigh (0.35, was 0.6) so the two hands never merge
+const LEAN_Y = 0.28, LEAN_FAR = 0.35;
 const sdOf = (S) => (S === "L" ? 1 : -1), other = (S) => (S === "L" ? "R" : "L");
 const tuck = (P, ball, pitch = TUCK) => footFrame({ ball, pitch, planted: true }, P).ankle;                  // the ankle of a toe-tucked foot
 // the floor point a knee rests on when the foot (ball, pitch) is toe-tucked: the shin (fixed length) reaches from the ankle to the knee at KNEE_Y
@@ -309,24 +402,30 @@ export function kneel(t, o = {}, prop = "adult") {
   p.legPoles = { [N]: sub(Kn, hipAt(P, p, N)), [Fa]: sub(Kfar, hipAt(P, p, Fa)) };   // each knee bends toward its floor spot (the circle of the leg has one point there)
   // arms: hang; with lean the near hand reaches down and plants (palm, wrist PALM_Y above the floor, fingers forward)
   armsHang(p, P, [0, 0], [14, 14]);
+  // a hand never hangs in a kneel (Sol r1 #17: it dropped under the floor line): from the moment the hips leave standing height each hand rests on its thigh, the wrist at 0.6 of the way from hip to knee (+0.22 hh on top),
+  // the elbow below and behind the shoulder, the fingers along the thigh. u = 0 standing (the hanging arm) .. 1 resting.
+  const La = P.ua + P.fa, uR = ease(v / 0.3), Jr = solve(p, P).J;
+  const rest = (S, frac = 0.6) => {
+    const sh = torso(p, P)[S === "L" ? "sL" : "sR"], hg = armFK(P, sh, sdOf(S), 0, 14), hipF = Jr["hip" + S], knF = Jr["knee" + S], th = unit(sub(knF, hipF));
+    const onThigh = add(add(hipF, mul(sub(knF, hipF), frac)), [0, 0.22, 0]), pole = mix3(hg.elbow, add(sh, [sdOf(S) * 0.3, -1.2, -1.0]), uR);
+    const at = capReach(sh, mix3(hg.at, onThigh, uR), La), e = ik2(sh, at, P.ua, P.fa, pole), fd = unit(sub(e.end, e.joint));
+    return { at, elbow: pole, pose: "open", dir: unit(mix3(fd, th, 0.6 * uR)) };
+  };
+  if (!lean) for (const S of ["L", "R"]) p.hands[S] = rest(S);
   if (lean > 0) {
     const Tn = (vv) => { const q = { ...p, root: vv < 0.75 ? p.root : circle(lerp(thB, thF, ease((vv - 0.75) / 0.25))), pitch: lerp(20, pitchE, ease((vv - 0.75) / 0.25)) }; return torso(q, P)[N === "L" ? "sL" : "sR"]; };
-    const shE = Tn(1), La = P.ua + P.fa, dyh = shE[1] - PALM_Y, dz = Math.sqrt(Math.max(0, (0.9 * La) ** 2 - dyh * dyh)), wr = [shE[0], PALM_Y, shE[2] + dz];
+    const shE = Tn(1), dyh = shE[1] - PALM_Y, dz = Math.sqrt(Math.max(0, (0.9 * La) ** 2 - dyh * dyh)), wr = [shE[0], LEAN_Y, shE[2] + dz];
     let vp = 1; for (let vv = 0.75; vv <= 1.0001; vv += 0.01) if (dist3(Tn(vv), wr) <= 0.955 * La) { vp = vv; break; }
-    const sh = torso(p, P)[N === "L" ? "sL" : "sR"], hang = armFK(P, sh, sdOf(N), 0, 14), w = ease((v - 0.5) / Math.max(0.05, vp - 0.5)), planted = v >= vp;
-    const toward = mix3(hang.at, wr, w), dd = sub([toward[0], Math.max(toward[1], PALM_Y), toward[2]], sh), dl = len(dd), capd = 0.97 * La, tgt = planted ? wr : dl > capd ? add(sh, mul(dd, capd / dl)) : add(sh, dd);   // the wrist never goes under floor + PALM_Y (the hanging arm of a low shoulder would); the hand never goes past the reach of the arm on its way down
+    const sh = torso(p, P)[N === "L" ? "sL" : "sR"], hang = rest(N), w = ease((v - 0.5) / Math.max(0.05, vp - 0.5)), planted = v >= vp;   // the near hand starts from its thigh, never from a hanging arm
+    const toward = mix3(hang.at, wr, w), dd = sub([toward[0], Math.max(toward[1], LEAN_Y), toward[2]], sh), dl = len(dd), capd = 0.97 * La, tgt = planted ? wr : dl > capd ? add(sh, mul(dd, capd / dl)) : add(sh, dd);   // the wrist never goes under floor + PALM_Y (the hanging arm of a low shoulder would); the hand never goes past the reach of the arm on its way down
     // the hand turns flat over the last 0.25 s before the touch (and stays flat until 0.25 s after the lift): a = 0 along the forearm, 1 flat. Its fingers never go under the floor.
     const invS = (y) => { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ease(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; };
     const aF = down ? ease((t - (t0 + invS(vp) * dur - 0.25)) / 0.25) : 1 - ease((t - (t0 + invS(1 - vp) * dur)) / 0.25), pole = mix3(hang.elbow, add(sh, [sdOf(N) * 1, 0.1, -0.35]), w);
     const fd = (() => { const e = ik2(sh, tgt, P.ua, P.fa, pole); return unit(sub(e.end, e.joint)); })();
     let hd = unit(mix3(fd, palmDir, clamp(aF))); const minY = -(tgt[1] - 0.03) / P.hand; if (hd[1] < minY) { const h = Math.sqrt(Math.max(1e-9, 1 - hd[0] ** 2 - hd[2] ** 2)), hz = Math.sqrt(Math.max(0, 1 - minY * minY)) / (Math.hypot(hd[0], hd[2]) || 1); hd = [hd[0] * hz, minY, hd[2] * hz]; void h; }
     p.hands[N] = { at: tgt, elbow: pole, pose: planted || aF >= 0.5 ? "palm" : "open", dir: hd };
-    p.contacts["hand" + N] = { p: [wr[0], 0, wr[2] + 0.35 * P.hand], planted };
-    // the far arm rests: the wrist on top of the far thigh near the knee, the elbow below the shoulder, pointing down and back
-    const shF = torso(p, P)[Fa === "L" ? "sL" : "sR"], hgF = armFK(P, shF, sdOf(Fa), 0, 14), Jc = solve(p, P).J, hipF = Jc["hip" + Fa], knF = Jc["knee" + Fa], th = unit(sub(knF, hipF));
-    const onThigh = add(add(hipF, mul(sub(knF, hipF), 0.8)), [0, 0.22, 0]), uF = ease((v - 0.5) / 0.5), poleF = mix3(hgF.elbow, add(shF, [sdOf(Fa) * 0.3, -1.2, -1.0]), uF);
-    const tF2 = capReach(shF, mix3(hgF.at, onThigh, uF), La), eF = ik2(shF, tF2, P.ua, P.fa, poleF), fdF = unit(sub(eF.end, eF.joint));
-    p.hands[Fa] = { at: tF2, elbow: poleF, pose: "open", dir: unit(mix3(fdF, th, uF)) };
+    p.contacts["hand" + N] = { p: [wr[0], 0, wr[2] + 0.35 * P.hand], planted, wy: LEAN_Y };
+    p.hands[Fa] = rest(Fa, LEAN_FAR);   // the far arm rests on its thigh the whole way down
   }
   return p;
 }
@@ -334,7 +433,7 @@ export function kneel(t, o = {}, prop = "adult") {
 // ================================================================ 8. crawl
 // crawl(t, o): hands and knees along +z. o = { speed = 0.8 (hh/s), stride = 0.9 (hh per full cycle), steps = Infinity (strides; finite ends with all four contacts planted), z0 = 0, ramp = 0.5 (s) }.
 // The cycle phase is the DISTANCE travelled / stride (Yuki Sol FIX 27, 44): diagonal pairs, left hand with right knee, then right hand with left knee. Each contact is planted while the
-// body passes over it (0.5 of a cycle), then lifts (hands 0.12, knees 0.06 hh) and lands ahead. The planted knee is a point: the pelvis height follows from the thigh (a fixed bone),
+// body passes over it (0.5 + 0.14 of a cycle), then lifts (hand 0.15, knee foot 0.1 hh, sine arc) and lands ahead; 0.14 of a cycle with all four down separates two swings (Sol r1 #19 / #20). The planted knee is a point: the pelvis height follows from the thigh (a fixed bone),
 // so it dips and rises over the knee. Against the stiff torso (Yuki FIX 44): spine bend +-6 deg with every step, pelvis and shoulders roll opposite (+-4 deg), the head bobs 0.03 hh,
 // chest low (pitch 78 from upright). The feet trail on the toes (pitch 70) and lift WITH their knee.
 export function crawl(t, o = {}, prop = "adult") {
@@ -342,38 +441,44 @@ export function crawl(t, o = {}, prop = "adult") {
   // distance travelled: eased start, (finite) eased stop with all four planted at the end
   const tEnd = fin ? tot / v + 0.5 * (rin + rin) : Infinity;
   const dz = fin && t >= tEnd ? tot : fin && t > tEnd - rin ? tot - v * rin * sInt((tEnd - t) / rin) : t < rin ? v * rin * sInt(t / rin) : v * rin * 0.5 + v * (t - rin);
-  const ph = Math.round(Math.max(0, dz) / S * 1e9) / 1e9, fr = (x) => x - Math.floor(x), b = 0.25 * S, La = P.ua + P.fa;
-  const p = basePose(P), sw = Math.sin(TAU * ph), c2 = Math.cos(2 * TAU * ph);
-  p.pitch = 78 - 0.5 * P.hunch; p.bend = 6 * c2; p.side = 4 * sw; p.roll = -4 * sw; p.twist = 0; p.head.nod = -30 + 1.7 * c2; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
-  const rz = z0 + dz, rx = -0.05 * sw;
+  const ph = Math.round(Math.max(0, dz) / S * 1e9) / 1e9, fr = (x) => x - Math.floor(x), b = 0.25 * S + G0 * S / 2, La = P.ua + P.fa;
+  const p = basePose(P), c2 = Math.cos(2 * TAU * ph);
+  // the support shift (Sol r1 #19 / #20): +1 while the right-hand / left-knee pair swings (the weight is on the left hand and the right knee), -1 in the other half; it changes only in the gap
+  // where all four contacts are down, blended over 0.15 s (a smoothed square wave: the blend is centred on the gap, its ends faded in at the start and out at the stop)
+  const u2 = 2 * ph - G0, bnd = Math.round(u2), dd = u2 - bnd, hw = 0.15 * v / S, sgn = (j) => (((j % 2) + 2) % 2 === 0 ? 1 : -1);
+  let q = Math.abs(dd) < hw ? lerp(sgn(bnd - 1), sgn(bnd), sstep((dd + hw) / (2 * hw))) : sgn(dd < 0 ? bnd - 1 : bnd);
+  q *= sstep(ph / G0) * (fin ? sstep((N - ph) / G0) : 1);
+  p.pitch = 78 - 0.5 * P.hunch; p.bend = 6 * c2; p.side = 5 * q; p.roll = -0.6 * q; p.twist = 0; p.head.nod = CRAWL_NOD + 1.7 * c2; p.head.dy = CRAWL_DY + 0.0025 * P.hunch; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
+  const rz = z0 + dz, rx = -0.08 * q;
   p.root = [rx, 0, rz];
   // the shoulder's reach: where a hand lands in front of its shoulder (a fraction of the arm), at the neutral torso
-  const T0 = torso({ ...p, root: [0, 1.6, 0], bend: 0, side: 0, roll: 0 }, P), shz = T0.sL[2], hOff = shz + 0.24 * La + 0.35 * P.hand, hOff1 = shz + 0.06 * La + 0.35 * P.hand;
-  // a pair: L hand + R knee (A, lands at phase n), R hand + L knee (B, lands at n + 0.5). -> { planted, spotZ, lift }
+  const T0 = torso({ ...p, root: [0, 1.6, 0], bend: 0, side: 0, roll: 0 }, P), shz = T0.sL[2], hOff = shz + 0.24 * La + 0.35 * P.hand + G0 * S / 2, hOff1 = shz + 0.06 * La + 0.35 * P.hand;
+  // a pair: L hand + R knee (A, lands at phase n), R hand + L knee (B, lands at n + 0.5). Planted for 0.5 + G0 of a cycle since landing, then it swings for the rest (the other pair is down the whole time);
+  // after it lands, G0 of a cycle passes with all four down before the other pair starts. -> { planted, spotZ, lift }
   const pair = (l) => {
-    const m = Math.floor(ph - l), pl = m + l, s = ph - pl;   // s 0..1 since landing; planted for s < 0.5, swinging 0.5..1
-    if (s <= 0.5 + 1e-9) return { m, planted: true, s: 0, z: (k) => z0 + (pl) * S + k, k0: 0 };
-    const e = ease((s - 0.5) / 0.5);
-    return { m, planted: false, s: (s - 0.5) / 0.5, e, z: (k) => z0 + pl * S + k + S * e, k0: 0 };
+    const m = Math.floor(ph - l), pl = m + l, s = ph - pl;   // s 0..1 since landing
+    if (s <= 0.5 + G0 + 1e-9) return { m, planted: true, s: 0, z: (k) => z0 + (pl) * S + k, k0: 0 };
+    const u = (s - 0.5 - G0) / (0.5 - G0), e = ease(u);
+    return { m, planted: false, s: u, e, z: (k) => z0 + pl * S + k + S * e, k0: 0 };
   };
   const PA = pair(0), PB = pair(0.5), pairs = { L: PB, R: PA }, handP = { L: PA, R: PB };   // knee L / hand R in B; knee R / hand L in A
-  p.contacts = {}; let y = 1e9;
+  p.contacts = {}; const ys = [];
   for (const Sx of ["L", "R"]) {
-    const sd = sdOf(Sx), q = pairs[Sx], lift = q.planted ? 0 : 0.06 * Math.sin(Math.PI * q.s), kz = q.z(b), K = [sd * P.hw, KNEE_Y + lift, kz];
+    const sd = sdOf(Sx), q_ = pairs[Sx], lift = q_.planted ? 0 : 0.1 * Math.sin(Math.PI * q_.s), kz = q_.z(b), K = [sd * P.hw, KNEE_Y + lift, kz];   // the swing knee rises 0.1 hh at mid-swing (sine arc)
     const bx = sd * g, ball = ballFor(P, K, bx);
-    p.feet[Sx] = { ball, pitch: TUCK, planted: q.planted, flat: true, yaw: 0 };
-    p.contacts["knee" + Sx] = { p: [K[0], 0, K[2]], planted: q.planted };
+    p.feet[Sx] = { ball, pitch: TUCK, planted: q_.planted, flat: true, yaw: 0 };
+    p.contacts["knee" + Sx] = { p: [K[0], 0, K[2]], planted: q_.planted };
     (p.legPoles ??= {})[Sx] = K;   // fixed up below: the pole is K - hip
-    if (q.planted) y = Math.min(y, rootYFor(P, { ...p, root: [rx, 0, rz] }, Sx, K));
+    if (q_.planted) ys.push(rootYFor(P, { ...p, root: [rx, 0, rz] }, Sx, K));
   }
-  p.root[1] = y;
+  p.root[1] = ys.reduce((a, b) => a + b, 0) / ys.length;   // two planted knees (the gap between swings): the pelvis takes the mean height, each thigh is off by under 0.01 hh
   for (const Sx of ["L", "R"]) p.legPoles[Sx] = sub(p.legPoles[Sx], hipAt(P, p, Sx));
-  for (const Sx of ["L", "R"]) {   // hands: planted palm down, fingers forward; the swing hand lifts 0.12 hh and lands ahead
-    const q = handP[Sx], lift = q.planted ? 0 : 0.12 * Math.sin(Math.PI * q.s), sd = sdOf(Sx), hz = q.planted ? q.z(hOff) : q.z(hOff);
-    const pc = [sd * P.sw * 0.9, lift, hz]; pc[2] = hz + 0.0;
+  for (const Sx of ["L", "R"]) {   // hands: planted palm down, fingers forward; the swing hand rises 0.15 hh at mid-swing (sine arc) and lands ahead
+    const q_ = handP[Sx], lift = q_.planted ? 0 : 0.15 * Math.sin(Math.PI * q_.s), sd = sdOf(Sx), hz = q_.z(hOff);
+    const pc = [sd * P.sw * 0.9, lift, hz];
     const wr = [pc[0], PALM_Y + lift, hz - 0.35 * P.hand];
     handArm(P, p, Sx, wr, null, "palm", true);
-    p.contacts["hand" + Sx] = { p: [pc[0], 0, hz], planted: q.planted };
+    p.contacts["hand" + Sx] = { p: [pc[0], 0, hz], planted: q_.planted };
   }
   void hOff1;
   return p;
@@ -386,20 +491,32 @@ export function crawl(t, o = {}, prop = "adult") {
 // is `run` deep with its ball centre at bz0 + (j + 0.5) run and its top at +-j rise (down: below). Feet log `on: "tread<j>"` (the sheet draws and logs every tread as a surface).
 // rail: { sf: surface (contacts.mjs), at: the figure's placement, hand = "R" }: that hand holds the rail (pose "hold", wrist from gripTarget on the rail line, moving along it with the body).
 // A foot is 1.0 hh long: a tread shallower than the foot leaves the heel over the nosing (pass run >= the foot for the whole sole on the tread).
+// Sol r2 #23 (3 Dec): going down the first swing starts its drop earlier (a1 0.45 -> 0.35: the heel cleared the first nosing by 0.28 hh, now ~0.2) and every foot lands FLAT, heel down (Pland 10 -> 0); the other swings keep their proven path (heel 0.06-0.15 over the nosing)
+export const DN = { lift: 0.1, pit: 22, a1: 0.35, a2: 0.2 };
 export function climbStairs(t, o = {}, prop = "adult") {
   const P = propOf(prop), rise = o.rise ?? 0.5, run = o.run ?? 0.75, N = o.steps ?? 5, up = (o.dir ?? "up") === "up", T = o.T ?? 0.7, t0 = o.t0 ?? 0, sg = up ? 1 : -1, lead = o.lead ?? "R", g = gapX(P), sc = P.hip / 3.6;
-  const c = (j) => (j === 0 ? bz0(P) : bz0(P) + (j + 0.5) * run), h = (j) => sg * j * rise;
+  // Sol r1 #22 / #23 (3 Dec): a planted foot has its WHOLE SOLE on its tread. The ball stands 0.55 x run from the tread's back edge, kept where the heel (0.72 foot behind the ball) and the toe
+  // (0.28 foot ahead) are both on the tread (0.02 hh margin; a tread shallower than the foot cannot hold it, then the middle). Tread j >= 1 spans [bz0 + j run, bz0 + (j + 1) run].
+  const lo = 0.72 * P.foot + 0.02, hi = run - 0.28 * P.foot - 0.02, bOn = lo <= hi ? clamp(0.55 * run, lo, hi) : (lo + hi) / 2;
+  const c = (j) => (j === 0 ? bz0(P) : bz0(P) + j * run + bOn), h = (j) => sg * j * rise;
   const tc = clamp((t - t0) / T, 0, N), i = Math.min(Math.floor(tc), N - 1), s = tc - i, e = ease(s);
-  const p = basePose(P);
+  const p = basePose(P), Pland = 0, Tset = 0.1;   // going down: the swing foot lands toe first (pitch Pland), the heel settles within Tset s
+  const settle = (k) => Pland * (1 - sstep((t - t0 - (k + 0.95) * T) / Tset));   // pitch of a foot that touched down in step k (down only)
   for (const Sx of ["L", "R"]) {
     const par = Sx === lead ? 0 : 1, sd = sdOf(Sx);
     if (i % 2 === par) {   // swing from tread i-1 (or the floor) to i+1
-      const j0 = Math.max(i - 1, 0), j1 = i + 1, a = clamp((s - 0.05) / 0.9), peak = Math.max(h(j0), h(j1)) + 0.15, y = a < 0.5 ? lerp(h(j0), peak, ease(a / 0.5)) : lerp(peak, h(j1), ease((a - 0.5) / 0.5));
-      p.feet[Sx] = { ball: [sd * g, y, lerp(c(j0), c(j1), ease((a - 0.15) / 0.7))], pitch: 30 * Math.sin(Math.PI * a), planted: a <= 0 || a >= 1, flat: true, yaw: 0, on: `tread${a <= 0 ? j0 : j1}` };
-    } else p.feet[Sx] = { ball: [sd * g, h(i), c(i)], pitch: 0, planted: true, flat: true, yaw: 0, on: `tread${i}` };
+      const j0 = Math.max(i - 1, 0), j1 = i + 1, a = clamp((s - 0.05) / 0.9), zf = lerp(c(j0), c(j1), ease((a - 0.15) / 0.7));
+      if (up) {
+        const peak = Math.max(h(j0), h(j1)) + 0.15, y = a < 0.5 ? lerp(h(j0), peak, ease(a / 0.5)) : lerp(peak, h(j1), ease((a - 0.5) / 0.5));
+        p.feet[Sx] = { ball: [sd * g, y, zf], pitch: 30 * Math.sin(Math.PI * a) * ease(clamp((y - Math.max(h(j0), h(j1))) / 0.2)), planted: a <= 0 || a >= 1, flat: true, yaw: 0, on: `tread${a <= 0 ? j0 : j1}` };
+      } else {   // down: forward and DOWN, a lift of 0.1 hh at most over the line it drops along, toe-down; the drop starts at a1 of the swing (0.2 / 0.35 of it) because the heel must clear the nosing it leaves (scanned: no sole point under the stairs at run 1.3)
+        const a1 = j1 - j0 === 2 && j0 > 0 ? DN.a2 : DN.a1, y = lerp(h(j0), h(j1), ease((a - a1) / (1 - a1))) + DN.lift * Math.sin(Math.PI * a), pit = DN.pit * Math.sin(Math.PI * a) + 14 * a * (1 - sstep((a - 0.8) / 0.2)), land = a >= 1;   // the toe-down tilt keeps the heel over the nosing it passes (as the old Pland 10 did), and fades to FLAT by the landing
+        p.feet[Sx] = { ball: [sd * g, land ? h(j1) : y, zf], pitch: land ? settle(i) : pit, planted: a <= 0 || a >= 1, flat: true, yaw: 0, on: `tread${a <= 0 ? j0 : j1}` };
+      }
+    } else p.feet[Sx] = { ball: [sd * g, h(i), c(i)], pitch: !up && i >= 1 && (i - 1) % 2 === par ? settle(i - 1) : 0, planted: true, flat: true, yaw: 0, on: `tread${i}` };
   }
   const ft = clamp(tc / 0.4) * clamp((N - tc) / 0.4);
-  p.root = [0, standY(P) + sg * rise * (i + e) - 0.1 * sc, run * (i + e)];
+  p.root = [0, standY(P) + sg * rise * (i + e) - 0.1 * sc, run * (i + e) + (bOn - 0.5 * run) * clamp(tc)];   // the pelvis keeps its place over the stance foot (the ball moved from the tread's middle to bOn)
   p.pitch = (up ? 8 : -4) * ease(ft); p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
   fitRoot(P, p, 0.96);
   const sw = 14 * Math.cos(Math.PI * tc) * ease(ft);   // arms swing against the legs
@@ -419,23 +536,25 @@ export function climbStairs(t, o = {}, prop = "adult") {
 // toes down 30 deg; both feet slide back at the floor's speed when planted, so NOTHING glides (Perchta FIX 6: alternating plants, both feet down 0.3-0.5 and 0.8-1.0 of the cycle; FIX 28: one stride
 // per foot, each on its own beat). Hips 2 cm down at each contact, 3 cm up at the goose mid-swing, trunk pitch 3 deg with the lift, nod 4 deg two frames after the slap. Steady state: start / stop with blend().
 // o: { T = 0.8, g0 = 0.3 (the start phase: both feet down), from = 0 (start z), speed override none }. The hag set (hunch 34) is the default prop.
+// Sol r2 #24 (3 Dec): the load of each step: the pelvis dips (sink: limping leg's stance, sinkS: the shoe leg's) and moves sideways onto the support leg (shift), the head dips further (head, headS), all in hh
+export const HAG = { sink: 0.15, sinkS: 0.1, shift: 0.2, head: 0.06, headS: 0.03 };
 export function hagWalk(t, o = {}, prop = "hag") {
   const P = propOf(prop), U = P.hip / 104, T = o.T ?? 0.8, A = 50 * U, sS = 0.7 * A, g0 = o.g0 ?? 0.3, gt = t / T + g0, g = ((gt % 1) + 1) % 1, p = basePose(P);
   const sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
   let sf, sh = 0, sp = 0;   // the shoe: swing 0.00-0.30 with a lift of 4 cm
-  if (g < 0.3) { const s = g / 0.3, e = sm(0, 1, s); sf = lerp(-sS / 2, sS / 2, e); sh = 4 * U * Math.sin(Math.PI * s); sp = -14 * Math.sin(Math.PI * s) * (s < 0.5 ? 1 : -0.5); }
+  if (g < 0.3) { const s = g / 0.3, e = sm(0, 1, s); sf = lerp(-sS / 2, sS / 2, e); sh = Math.min(4 * U, 0.12) * Math.sin(Math.PI * s) ** 2; sp = -14 * Math.sin(2 * Math.PI * s) * (s < 0.5 ? 1 : 0.5); }   // Sol r2 #24: the shoe's pitch was -9 deg then +7 in one frame at s 0.5 (the swing knee jumped 0.3 hh): one continuous wave through 0 now
   else sf = sS / 2 - A * (g - 0.3);
   let gf, gh = 0, gp = 0, knee = 0;   // the goose foot: swing 0.50-0.80, lift 26 cm, a hang at the top, folded toes-down 30 deg
-  const kn = (q) => { q = ((q % 1) + 1) % 1; if (q < 0.5 || q >= 0.8) return 0; const s = (q - 0.5) / 0.3; return s < 0.34 ? sm(0, 0.34, s) : s < 0.66 ? 1 : 1 - sm(0.66, 1, s); };
-  if (g >= 0.5 && g < 0.8) { const s = (g - 0.5) / 0.3; gf = lerp(-sS / 2, sS / 2, sm(0, 1, s)); knee = kn(g); gh = 26 * U * knee; gp = 30 * knee; }
+  const kn = (q) => { q = ((q % 1) + 1) % 1; if (q < 0.5 || q >= 0.8) return 0; return Math.sin(Math.PI * (q - 0.5) / 0.3) ** 2; };   // Sol r1 #24: the swing lift is one sine squared (it leaves and lands with zero speed: no hang at the top, no jerk), max 0.12 hh
+  if (g >= 0.5 && g < 0.8) { const s = (g - 0.5) / 0.3; gf = lerp(-sS / 2, sS / 2, sm(0, 1, s)); knee = kn(g); gh = 0.12 * knee; gp = 30 * knee; }
   else { const gw = g >= 0.8 ? g : g + 1; gf = sS / 2 - A * (gw - 0.8); }
-  const con = (cc) => { const d = Math.abs(((g - cc + 0.5) % 1 + 1) % 1 - 0.5); return d < 0.08 ? Math.cos(d / 0.08 * Math.PI / 2) ** 2 : 0; };
-  const sink = (2 * (con(0.8) + con(0.3)) - 3 * knee) * U, ga = ((g - 0.8 + 1) % 1) * 1.6;
+  // the load (Sol r1 #24): on the limping (goose) leg's single stance (the shoe swings, g 0-0.3) the pelvis drops 0.05 hh, the head bobs 0.04 hh further with it, the torso dips 3 deg toward the bad leg
+  const load = g < 0.3 ? Math.sin(Math.PI * g / 0.3) : 0, loadS = g >= 0.5 && g < 0.8 ? Math.sin(Math.PI * (g - 0.5) / 0.3) : 0, sink = HAG.sink * load + HAG.sinkS * loadS, ga = ((g - 0.8 + 1) % 1) * 1.6;
   const nod = g >= 0.904 || g < 0.1 ? 4 * Math.sin(Math.PI * clamp(((g - 0.904 + 1) % 1) / 0.16)) : 0, z = (o.from ?? 0) + A * (gt - g0), gx = gapX(P);
   const foot = (f, lift, pitch, sx, kind) => ({ ball: [sx, lift, z + bz0(P) + f], pitch: Math.max(pitch, -Math.asin(clamp(lift / (0.72 * P.foot))) / D2R), planted: lift < 1e-9, flat: pitch < 0 || lift < 1e-9, yaw: 0, kind });
   p.feet = { L: foot(sf, sh, sp, gx), R: foot(gf, gh, gp, -gx, "goose") };
   if (gh > 0) p.feet.R.flat = false;
-  p.root = [0.1 * knee, standY(P) - sink, z]; p.pitch = 3 * knee; p.side = 2 * knee; p.head.nod = nod; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
+  p.root = [HAG.shift * (loadS - load), standY(P) - sink, z]; p.pitch = 3 * knee; p.side = -3 * load; p.head.nod = nod; p.head.dy = -HAG.head * load - HAG.headS * loadS; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
   fitRoot(P, p, 0.975);
   const swing = clamp(gf / (sS / 2), -1, 1);
   void ga;
@@ -450,25 +569,37 @@ export function stumble(t, o = {}, prop = "adult") {
   const P = propOf(prop), t0 = o.t0 ?? 0.64, gait = o.gait ?? "quiet", wo = { gait, steps: o.steps, from: o.from }, W = (tt) => walk(tt, wo, prop);
   if (t <= t0) return W(t);
   const W0 = W(t0), tau = t - t0, G = GAITS[gait] ?? GAITS.quiet, step = G.step * P.hip, Cf = o.foot ?? (W0.feet.L.planted ? (W0.feet.R.planted ? "R" : "R") : "L"), Of = other(Cf), sc = P.hip / 3.6, p = basePose(P);
-  const cb = W0.feet[Cf].ball, cz = cb[2], dropT = 0.05, tl = 0.35;
+  const cb = W0.feet[Cf].ball, cz = cb[2], dropT = 0.05, tOff = 0.1, tl = 0.35;   // Sol r1 #25: the catching foot drops at t0 + 0.05, the recovery foot leaves at t0 + 0.1 and lands at t0 + 0.35
   p.feet[Cf] = { ball: [cb[0], lerp(cb[1], 0, ease(tau / dropT)), cz], pitch: lerp(W0.feet[Cf].pitch, 0, ease(tau / dropT)), planted: tau >= dropT, flat: true, yaw: 0 };
-  const ob = W0.feet[Of].ball, land = [ob[0], 0, cz + 1.3 * step], sFt = clamp((tau - dropT) / (tl - dropT)), lift = 0.2 * sc * Math.sin(Math.PI * sFt);
-  p.feet[Of] = { ball: [ob[0], lift, lerp(ob[2], land[2], ease(sFt))], pitch: lerp(W0.feet[Of].pitch, 0, ease(sFt)), planted: tau < dropT || tau >= tl, flat: true, yaw: 0 };
-  if (tau < dropT) p.feet[Of] = { ...W0.feet[Of], ball: ob.slice() };
+  const contra = Of === "R" ? 1 : -1, S0 = stand(t, { contra }, prop).feet, xs = S0[Of].ball[0], xm = S0[Cf].ball[0];   // Sol r2 #33: the stumble ENDS in stand(): the landed foot (free foot of the stand, 0.2 hh ahead) lands on the stand's track
+  const ob = W0.feet[Of].ball, land = [xs, 0, cz + 1.3 * step], sFt = clamp((tau - tOff) / (tl - tOff)), lift = 0.2 * sc * Math.sin(Math.PI * sFt);
+  p.feet[Of] = { ball: [lerp(ob[0], xs, ease(sFt)), lift, lerp(ob[2], land[2], ease(sFt))], pitch: lerp(W0.feet[Of].pitch, 0, ease(sFt)), planted: tau < tOff || tau >= tl, flat: true, yaw: 0 };
+  if (tau < tOff) p.feet[Of] = { ...W0.feet[Of], ball: ob.slice() };
   // the body: carried on at the walking speed, then settles over the midpoint of the two feet
   const zRest = (cz - bz0(P) + land[2] - bz0(P)) / 2, v0 = (W(t0 + 0.01).root[2] - W0.root[2]) / 0.01, zl = W0.root[2] + v0 * tl, Td = 0.65, uu = clamp((tau - tl) / Td), h00 = 2 * uu ** 3 - 3 * uu ** 2 + 1, h10 = uu ** 3 - 2 * uu ** 2 + uu, h01 = -2 * uu ** 3 + 3 * uu ** 2;
   const rz = tau < tl ? W0.root[2] + v0 * tau : h00 * zl + h10 * v0 * Td + h01 * zRest;
   const rs = ease((tau - tl) / 0.9);
   p.root = [lerp(W0.root[0], 0, ease(tau / 0.4)), lerp(W0.root[1], standY(P) - 0.12 * sc, ease(tau / 0.3)), rz];
-  p.pitch = tau < tl + 0.15 ? lerp(W0.pitch, W0.pitch + 25, clamp(tau / 0.15)) : lerp(W0.pitch + 25, 0, rs);
+  p.pitch = tau < tl ? lerp(W0.pitch, W0.pitch + 25, ease(tau / tl)) : lerp(W0.pitch + 25, 0, ease((tau - tl) / 0.4));   // the pitch peaks AT the landing (25 deg) and returns over 0.4 s: no hold
   p.side = W0.side * (1 - ease(tau / 0.4)); p.twist = W0.twist * (1 - ease(tau / 0.4)); p.head.nod = lerp(W0.head.nod, 8, ease(tau / 0.2)) * (1 - rs); p.breath = W0.breath;
   fitRoot(P, p, 0.975);
   // arms forward and out, then back to hang
-  const w = ease(tau / 0.3) * (1 - ease((tau - 0.5) / 0.7)), Tt = torso(p, P), La = P.ua + P.fa;
+  const w = tau < tl ? ease(tau / tl) : 1 - ease((tau - tl) / 0.75), fromW = 1 - ease(tau / tl), Tt = torso(p, P), La = P.ua + P.fa;   // one swing out (peak at the landing) and back, no plateau
   for (const Sx of ["L", "R"]) {
     const sd = sdOf(Sx), shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sd, 0, 14), W0h = W0.hands[Sx], from = W0h ? add(shj, sub(W0h.at, add(torso(W0, P)[Sx === "L" ? "sL" : "sR"], [0, 0, 0]))) : hang.at;
-    const tg = add(shj, [sd * 0.55, -0.55, 0.8 * La]), fw = tau < 0.2 ? mix3(from, tg, w) : mix3(hang.at, tg, w), pole = add(shj, [sd * 0.9, -0.5, -0.2]);
+    const tg = add(shj, [sd * 0.55, -0.55, 0.8 * La]), fw = mix3(mix3(hang.at, from, fromW), tg, w), pole = add(shj, [sd * 0.9, -0.5, -0.2]);
     p.hands[Sx] = { at: fw, elbow: mix3(hang.elbow, pole, w), pose: "open" };
+  }
+  // Sol r2 #33: once the arms are down (tl + 0.75) the feet step together and the knees straighten into the stand: the catching foot steps up beside the landed one (lift, 0.7 s), the body eases to stand(t, { contra }) over the same 0.7 s;
+  // from tl + 1.45 the pose IS the stand moved to where the feet are (selftest: within 0.02 hh)
+  const tS = tl + 0.75, TS = 0.7;
+  if (tau > tS) {
+    const e = sstep((tau - tS) / TS), zr = land[2] - S0[Of].ball[2], zm = zr + S0[Cf].ball[2], u = clamp((tau - tS) / TS);
+    const F = shiftZ(stand(t, { contra }, prop), zr), feet = p.feet, q = mixVal(p, F, e);
+    q.feet = feet; q.feet[Cf] = { ball: [lerp(cb[0], xm, sstep(u)), 0.2 * sc * Math.sin(Math.PI * u) ** 2, lerp(cz, zm, sstep(u))], pitch: 25 * Math.sin(Math.PI * u) ** 2, planted: u >= 1, flat: true, yaw: 0 };
+    q.roll = (p.roll ?? 0) * (1 - e);
+    armsHang(q, P, [0, 0], [lerp(14, 8, e), lerp(14, 8, e)], "open");
+    return e >= 1 ? F : fitRoot(P, q, 0.985);
   }
   return p;
 }
@@ -476,14 +607,16 @@ export function stumble(t, o = {}, prop = "adult") {
 // ================================================================ 12. recoil
 // recoil(t, o): from stand: head and chest jerk back (pitch -12, nod -15) in 0.12 s, one foot (o.foot = "R") steps back 0.6 hh (lift, swing, plant), both wrists come up in front of the chest (pose "palm"),
 // hold 0.4 s, settle over 0.6 s (the foot stays where it landed). o: { t0 = 0, foot = "R" }
+const RECOIL_LIFT = 0.18;   // Sol r2 #29 (3 Dec): the back step lifts 0.18 hh at mid-swing (was 0.12, it read as a skim)
 export function recoil(t, o = {}, prop = "adult") {
   const P = propOf(prop), t0 = o.t0 ?? 0, tau = t - t0, Fs = o.foot ?? "R", sc = P.hip / 3.6, p = stand(t, { contra: 1, blinks: o.blinks }, prop);
   if (tau <= 0) return p;
   const jerk = ease(tau / 0.12), settle = ease((tau - 0.52) / 0.6), amt = jerk * (1 - settle);
   p.pitch = -12 * clamp(tau / 0.12) * (1 - settle); p.head.nod = -15 * clamp(tau / 0.12) * (1 - settle); void amt;
-  const sF = clamp((tau - 0.03) / 0.3), fb = p.feet[Fs].ball, back = ease(sF);
-  p.feet[Fs] = { ball: [fb[0], 0.15 * sc * Math.sin(Math.PI * sF), fb[2] - 0.6 * back], pitch: 25 * Math.sin(Math.PI * sF), planted: sF <= 0 || sF >= 1, flat: true, yaw: 0 };
-  p.root = [lerp(p.root[0], 0, back), p.root[1], -0.3 * back]; fitRoot(P, p, 0.985);
+  // Sol r1 #29: the back step LIFTS 0.12 hh at mid-swing (toe clear of the floor), lands 0.6 hh back toe first (pitch 10, the heel settles in 0.1 s), and is down at 0.33 s, before the hands peak (0.55 s)
+  const sF = clamp((tau - 0.03) / 0.3), fb = p.feet[Fs].ball, back = ease(sF), land = sF >= 1, pit = land ? 10 * (1 - sstep((tau - 0.33) / 0.1)) : 25 * Math.sin(Math.PI * sF) + 10 * sF;
+  p.feet[Fs] = { ball: [fb[0], RECOIL_LIFT * Math.sin(Math.PI * sF), fb[2] - 0.6 * back], pitch: pit, planted: sF <= 0 || land, flat: true, yaw: 0 };
+  p.root = [lerp(p.root[0], 0, back), p.root[1], -0.3 * back]; p.roll = lerp(p.roll ?? 0, 0, back); p.side = lerp(p.side ?? 0, 0, back); fitRoot(P, p, 0.985);
   const Tt = torso(p, P), w = ease((tau - 0.05) / 0.5) * (1 - clamp((tau - 0.52) / 0.6));   // the hands come down at a constant speed (an ease would pop at k 150)
   for (const Sx of ["L", "R"]) {
     const sd = sdOf(Sx), shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sd, 0, 14), tg = add(Tt.chest, [sd * 0.8, -0.25, 0.7]);
@@ -493,33 +626,53 @@ export function recoil(t, o = {}, prop = "adult") {
 }
 
 // ================================================================ 13. fall
-// fall(t, o): from stand (or from a stumble pose: o.from = a pose, or a function of t giving one) the body topples past recovery onto all fours and ENDS IN THE CRAWL START POSE (crawl(0), all four
-// contacts planted), so blend() into crawl moves no planted contact. o: { t0 = 0, dur = 1.2, from }. Knees hit the floor at 0.4 s (both, planted from then on), palms plant at 0.5 s with soft elbows
-// (the shoulders sink 0.15 hh after the plant and come back), the right foot stays planted, the left foot shuffles back to the crawl stance (0.05-0.35 s).
+// fall(t, o): from stand (or from a stumble pose: o.from = a pose, or a function of t giving one) the body topples past recovery onto all fours and ENDS IN A STILL HOLD on all fours (the crawl start pose,
+// all four contacts planted, breath only; Sol r1 #28), so blend() into crawl moves no planted contact. It goes on into the crawl only with o.then = "crawl" (o.crawl = the crawl's options, steps ...).
+// o: { t0 = 0, dur = 2.0, from, then }. Times scale with q = dur / 2. Sol r1 #26 / #27 (3 Dec): no joint moves more than 0.6 hh per 1/12 s, so the topple takes 1.1 s q to the knees (the head travels about 6
+// hh): the hips and the pitch move at a constant speed that eases off over the last 0.3 s (the knees ease down onto the floor, never snap), the knee poles stay forward (a mix of the default forward
+// pole and the pole toward the crawl's knee spot, never flipped), the hips and the roll arrive together with the knees (1.1 q). The palms plant at 1.3 q; their wrists never go below PALM_Y
+// and the hand turns flat as it comes down (dir), so no finger passes the floor; the impact is taken by the elbows bending as the shoulders sink 0.15 hh (1.3 q to the end). The right foot stays planted,
+// the left foot shuffles back to the crawl stance (0.1-0.6 q).
+const GRAV = 0.75;   // Sol r2 #34: the share of the topple that is u^2 (free fall)
 export function fall(t, o = {}, prop = "adult") {
-  const P = propOf(prop), t0 = o.t0 ?? 0, dur = o.dur ?? 1.2, tau = t - t0, from = o.from ?? ((tt) => stand(tt, { contra: 1 }, prop)), P0 = typeof from === "function" ? from(t0) : from;
-  const c00 = crawl(0, { z0: 0 }, prop), z0 = P0.feet.R.ball[2] - c00.feet.R.ball[2], C = crawl(0, { z0 }, prop);
-  if (tau >= dur) return C;
-  const sc = P.hip / 3.6, p = JSON.parse(JSON.stringify(C)), e4 = clamp(tau / 0.4), eM = ease((tau - 0.3) / (dur - 0.3));   // the topple is a constant-speed fall, not an ease
+  const P = propOf(prop), t0 = o.t0 ?? 0, dur = o.dur ?? 2.0, q = dur / 2, tau = t - t0, from = o.from ?? ((tt) => stand(tt, { contra: 1 }, prop)), P0 = typeof from === "function" ? from(t0) : from;
+  const c00 = crawl(0, { z0: 0 }, prop), z0 = P0.feet.R.ball[2] - c00.feet.R.ball[2], C = crawl(0, { z0 }, prop), tK = 1.1 * q, tP = 1.3 * q, breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
+  if (tau >= dur) {
+    if (o.then === "crawl") return crawl(tau - dur, { z0, ...(o.crawl ?? {}) }, prop);
+    const h = JSON.parse(JSON.stringify(C)); h.breath = breath; h.breathAmp = 0.05; h.breathSh = 0.03; return h;
+  }
+  const sc = P.hip / 3.6, p = JSON.parse(JSON.stringify(C));
+  // Sol r2 #34 (3 Dec): real gravity: the topple ACCELERATES (E = 0.25 u + 0.75 u^2: the speed at the knees is 1.75 x the average) and stops at the knees with an impact, no easing off
+  const uK = clamp(tau / tK), E = (1 - GRAV) * uK + GRAV * uK * uK;
   // the sink: the pitch that lowers the shoulders 0.15 hh
   const sh0 = torso(C, P).sL[1]; let dp = 0; for (let a = 0; a < 25; a += 0.5) { dp = a; if (sh0 - torso({ ...C, pitch: C.pitch + a }, P).sL[1] >= 0.15) break; }
-  p.root = tau < 0.4 ? mix3(P0.root, C.root, e4) : C.root.slice();
+  p.root = mix3(P0.root, C.root, E);
   const pe = C.pitch, mid = 0.8 * pe;
-  p.pitch = tau < 0.4 ? lerp(P0.pitch, mid, e4) : tau < 0.5 ? lerp(mid, pe, ease((tau - 0.4) / 0.1)) : pe + dp * Math.sin(Math.PI * clamp((tau - 0.5) / 0.7));
-  for (const k of ["bend", "side", "roll", "twist"]) p[k] = lerp(P0[k] ?? 0, C[k] ?? 0, eM);
-  p.head = { ...C.head, nod: lerp(P0.head.nod, C.head.nod, ease((tau - 0.1) / 0.5)) }; p.legPoles = {}; p.contacts = {};
+  const imp = (x, up, down) => (x <= 0 ? 0 : x < up ? ease(x / up) : 1 - ease((x - up) / down));   // an impact: fast compression, slower settle (0 -> 1 -> 0)
+  let dpK = 0; for (let a = 0; a < 25; a += 0.5) { dpK = a; if (sh0 - torso({ ...C, pitch: C.pitch + a }, P).sL[1] >= 0.12) break; }
+  p.pitch = (tau < tK ? lerp(P0.pitch, mid, E) : tau < tP ? lerp(mid, pe, ease((tau - tK) / (tP - tK))) : pe) + dpK * imp(tau - tK, 0.08, 0.3) + dp * imp(tau - tP, 0.1, 0.5);   // the knees land (shoulders drop 0.12 hh, 0.38 s), then the hands land (0.15 hh, 0.6 s); both settle
+  const eM = ease((tau - 0.3 * q) / (dur - 0.3 * q));
+  for (const k of ["bend", "side", "twist"]) p[k] = lerp(P0[k] ?? 0, C[k] ?? 0, eM);
+  p.roll = lerp(P0.roll ?? 0, C.roll ?? 0, E);   // the hips tilt with the root: done when the knees land
+  p.head = { ...C.head, nod: lerp(P0.head.nod, C.head.nod, ease((tau - 0.1 * q) / (0.5 * q))) }; p.legPoles = {}; p.contacts = {}; p.breath = breath; p.breathAmp = 0.05; p.breathSh = 0.03;
   // feet: R stays; L steps back to the crawl stance
-  const pit = (a) => lerp(a, TUCK, ease((tau - 0.1) / 0.3));
+  const pit = (a) => lerp(a, TUCK, ease((tau - 0.1 * q) / (0.5 * q)));
   p.feet.R = { ...C.feet.R, pitch: pit(P0.feet.R.pitch ?? 0), planted: true };
-  { const a = P0.feet.L.ball, b = C.feet.L.ball, sF = clamp((tau - 0.05) / 0.3), moved = dist3(a, b) > 1e-6;
+  { const a = P0.feet.L.ball, b = C.feet.L.ball, sF = clamp((tau - 0.1 * q) / (0.5 * q)), moved = dist3(a, b) > 1e-6;
     p.feet.L = moved ? { ball: [lerp(a[0], b[0], ease(sF)), 0.15 * sc * Math.sin(Math.PI * sF), lerp(a[2], b[2], ease(sF))], pitch: pit(P0.feet.L.pitch ?? 0), planted: sF <= 0 || sF >= 1, flat: true, yaw: 0 } : { ...C.feet.L, pitch: pit(0), planted: true }; }
-  // knees: the crawl's spots; they hit the floor at 0.4 s. Poles toward the spots.
-  for (const Sx of ["L", "R"]) { const K = C.contacts["knee" + Sx].p; p.contacts["knee" + Sx] = { p: K.slice(), planted: tau >= 0.4 }; p.legPoles[Sx] = sub([K[0], KNEE_Y, K[2]], hipAt(P, p, Sx)); }
-  // hands: from where they were to the crawl's palms, planted at 0.5 s
-  const w = clamp((tau - 0.1) / 0.4), Tt = torso(p, P);
+  // knees: the crawl's spots; they come down onto the floor (planted at tK). The pole: the default forward one, turning to the spot's direction as the knee comes down; always forward.
+  for (const Sx of ["L", "R"]) { const K = C.contacts["knee" + Sx].p, sd = sdOf(Sx); p.contacts["knee" + Sx] = { p: K.slice(), planted: tau >= tK }; p.legPoles[Sx] = mix3([sd * 0.2, -0.4, 1], sub([K[0], KNEE_Y, K[2]], hipAt(P, p, Sx)), ease(tau / tK)); }
+  // hands: from where they were to the crawl's palms, planted at tP. The wrist never below PALM_Y; the fingers turn flat on the way down (dir)
+  const w = clamp((tau - 0.3 * q) / (tP - 0.3 * q)), Tt = torso(p, P), T0 = torso(P0, P), La = P.ua + P.fa;
   for (const Sx of ["L", "R"]) {
-    const shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sdOf(Sx), 0, 14), a0 = P0.hands[Sx]?.at ?? hang.at, h1 = C.hands[Sx], pl = tau >= 0.5;
-    p.hands[Sx] = { at: pl ? h1.at.slice() : mix3(a0, h1.at, w), elbow: mix3(hang.elbow, h1.elbow, w), pose: w > 0.6 ? "palm" : "open", ...(pl ? { dir: palmDir } : {}) };
+    const sd = sdOf(Sx), shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sd, 0, 14), h1 = C.hands[Sx], pl = tau >= tP, h0 = P0.hands[Sx], sh0p = Sx === "L" ? T0.sL : T0.sR;
+    const a0 = h0 ? add(shj, sub(h0.at, sh0p)) : hang.at, e0 = h0?.elbow ? add(shj, sub(h0.elbow, sh0p)) : hang.elbow;   // the start hand and elbow ride WITH the shoulders (a hand left in the air stretches the arm as the body topples)
+    const at = pl ? h1.at.slice() : mix3(a0, h1.at, ease(w)), el = mix3(e0, h1.elbow, ease(w)); at[1] = Math.max(at[1], PALM_Y + (pl ? 0 : 0.3 * (1 - ease((tau - (tP - 0.3)) / 0.3))));   // Sol r2 #27: in flight the wrist stays up to 0.3 hh higher, easing down to PALM_Y over the last 0.3 s (the palm is 0.54 hh wide on screen: at PALM_Y it dipped 0.21 hh under the floor line while turning), down to PALM_Y at the touch
+    if (!pl) { const cp = capReach(shj, at, La); at[0] = cp[0]; at[1] = cp[1]; at[2] = cp[2]; }   // a hand in flight never past 0.97 of the arm (the shoulders run ahead of the blend)
+    const ik = ik2(shj, at, P.ua, P.fa, el), fd = unit(sub(ik.end, ik.joint)), r = ease((w - 0.35) / 0.65);
+    let dr = pl ? palmDir : r > 0 ? unit(mix3(fd, palmDir, r)) : null;
+    if (dr && dr[1] * P.hand + at[1] < 0.02) { const d1 = (0.02 - at[1]) / P.hand, hz = Math.hypot(dr[0], dr[2]) || 1, sc2 = Math.sqrt(Math.max(0, 1 - d1 * d1)) / hz; dr = [dr[0] * sc2, d1, dr[2] * sc2]; }   // no fingertip under the floor
+    p.hands[Sx] = { at, elbow: el, pose: w > 0.6 ? "palm" : "open", ...(dr ? { dir: dr } : {}) };
     p.contacts["hand" + Sx] = { p: C.contacts["hand" + Sx].p.slice(), planted: pl };
   }
   return p;
