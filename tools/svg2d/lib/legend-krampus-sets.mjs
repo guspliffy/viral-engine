@@ -35,6 +35,9 @@
 //     in a gap right of the leaf edge, 120 px at 0, 560 px at 1; slots resiLeafEdge {x, y 1000}, resiHandle, resiGap {x, w}.   5 hall st { finiHandle 0..1 }: a brass 20 cm lever on his door rose turns DOWN 40 deg; slots finiHandle (grip point, rot), finiHandleRose.
 //   10 windowLane pane: the cuff hook is wired to KP.cuffSvg (hand wipes r 180 px about the clear circle's centre, drawn over the window frame); slots.cuff = the hand.   11 frontStep view "wide" also returns layers { back, door, front } (each framed):
 //     back = sky, house, windows, snow ground + spill; door = lit doorway; front = jambs, lintel, the three step slabs; composite back + door + figure + front (svg = old order, jambs now above the door glow).
+//  FIX-SOL1 (3 Dec, round 1, builder B):  bench(x0, x1, top, { floor, threat, depth, shadow { cx, rx } }) -> svg (screen px; exported function, not a set): the wooden Stube bench Resi kneels on in shots 17-19 (seat top = her floor origin - 40 k, legs to the floor, contact shadow).
+//   hall st { swing 0..1 } (with crack): the leaf swings on its hinge (left, x -120): planks / rails compress with the leaf width, the free edge grows 10 % taller, a darker inside face widens at the edge; no swing = the old flat leaf.
+//   finiRoom st { wallShadow 0..1 }: the horned shadow on the wall above the bed, creeping up (fades out at the mattress line) + a soft darkening of bed and floor; use with shadow 0 (shadow = the old silhouette over the bed).
 //  PROPS (x, y, k, st) local cm. SETS-owned only:
 //   goldRute {}  gold-painted birch rod on the wall, red ribbon; origin = the tied end (low), up = -y     vaseShards {ring 1|0}  glued shards in a bowl (+ the pale dust ring on a shelf); origin = bowl base centre
 //   wreath {flame 0..1, t}  Advent wreath, ONE candle lit; origin = centre on the table     newelBell {}  the cowbell on the newel, 12 cm, hangs down from the strap loop (origin)
@@ -627,9 +630,18 @@ export function hall(cam = CAM.hall, t = 0, st = {}) {
   if (ck != null) {
     const dk = mix(M.timberS, "#000000", 0.55), lf = mix(M.timber, M.timberS, 0.25);
     s += rect(JX, -2400, 1700, 7000, dk) + rect(JX, -2400, 14, 7000, M.timberS, ik(3)) + `<path d="M${JX},-2400 V4600" stroke="${INK}" stroke-width="${n3(5 / ZK)}"/>`;
+    if (st.swing == null) {
     s += rect(-1200, -2400, 1200 + edgeX, 7000, lf, ik(3.6));
     for (let x = edgeX - 90, i = 0; x > -400; x -= 90, i++) s += `<path d="M${n(x)},-2400 V4600" stroke="${M.timberS}" stroke-width="${n3(4 / ZK)}"/>`;
     s += rect(-1200, 240, 1200 + edgeX, 26, M.timberS, ik(2.6)) + rect(-1200, 1560, 1200 + edgeX, 26, M.timberS, ik(2.6)) + rect(-1200, 640, 1200 + edgeX, 18, M.timber, "opacity=\"0.5\"");
+    } else {   // FIX-SOL1 12: st.swing 0..1 = the leaf swings on its hinge (left, x -120) toward the camera: the planks and rails keep their fractions of the leaf width (they compress, never slide), the free edge grows 10 % taller (nearer), a darker inside face widens along the free edge
+      const sw = clamp(st.swing), hx = -120, pf = 1 + 0.1 * sw, yy = (y, f) => 960 + (y - 960) * lerp(1, pf, f), lw = edgeX - hx, X = (f) => hx + lw * f;
+      s += rect(-1200, -2400, 1200 + hx, 7000, dk);
+      s += poly([[hx, yy(-1500, 0)], [edgeX, yy(-1500, 1)], [edgeX, yy(3500, 1)], [hx, yy(3500, 0)]], lf, ik(3.6));
+      for (let i = 1; i < 10; i++) { const f = i / 10; s += `<path d="M${n(X(f))},${n(yy(-1500, f))} L${n(X(f))},${n(yy(3500, f))}" stroke="${M.timberS}" stroke-width="${n3(4 / ZK)}"/>`; }
+      for (const [y, h, fill, ex] of [[240, 26, M.timberS, ik(2.6)], [1560, 26, M.timberS, ik(2.6)], [640, 18, M.timber, "opacity=\"0.5\""]]) s += poly([[hx, yy(y, 0)], [edgeX, yy(y, 1)], [edgeX, yy(y + h, 1)], [hx, yy(y + h, 0)]], fill, ex);
+      const fw = 14 + 46 * sw; s += poly([[edgeX - fw, yy(-1500, 1)], [edgeX, yy(-1500, 1)], [edgeX, yy(3500, 1)], [edgeX - fw, yy(3500, 1)]], mix(lf, "#000000", 0.55), `opacity="${op(0.35 + 0.5 * sw)}"`);
+    }
     const hg = uid("ksrim"); s += `<linearGradient id="${hg}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${M.lamp}" stop-opacity="${op(0.55 * M.lampK)}"/><stop offset="1" stop-color="${M.lamp}" stop-opacity="0"/></linearGradient><rect x="${n(edgeX - 260)}" y="-2400" width="260" height="7000" fill="url(#${hg})" ${SCR}/>`;
     s += rect(edgeX - 12, -2400, 12, 7000, M.lamp, `opacity="${op(0.95 * M.lampK + 0.05)}"`) + `<path d="M${n(edgeX)},-2400 V4600" stroke="${INK}" stroke-width="${n3(3 / ZK)}"/>`;
     const rx = edgeX - 70; s += `<path d="M${n(rx)},${HY} H${n(rx - 120)}" stroke="${INK}" stroke-width="${n3(26 / ZK)}" stroke-linecap="round"/><path d="M${n(rx)},${HY} H${n(rx - 120)}" stroke="${mix(M.timber, "#ffffff", 0.3)}" stroke-width="${n3(16 / ZK)}" stroke-linecap="round"/><circle cx="${n(rx)}" cy="${HY}" r="30" fill="${mix(M.timber, "#ffffff", 0.18)}" stroke="${INK}" stroke-width="${n3(3.4 / ZK)}"/><circle cx="${n(rx)}" cy="${HY}" r="12" fill="${mix(M.timber, "#ffffff", 0.34)}"/>`;
@@ -671,6 +683,12 @@ export function finiRoom(cam = CAM.finiRoom, t = 0, st = {}) {
   s += rect(0, 1400, 1080, 520, mix(M.timber, M.timberS, 0.45));
   for (let i = 0, y = 1400; y < 1920; i++) { const h = 40 + i * 14; s += `<path d="M0,${n(y)} L1080,${n(y)}" stroke="${INK}" stroke-width="${n3(3 / ZK)}"/>` + rect(0, y, 1080, h, mix(M.timber, M.timberS, 0.1 + hash(i + 9) * 0.5), "opacity=\"0.6\""); y += h; }
   // the horned shadow of the Krampus falls across the bed from the door light (0 none .. 1 full): head, horns, shoulders, thrown on the wall + bed
+  // FIX-SOL1 15: st.wallShadow 0..1 = the horned shadow falls on the WALL above the bed and creeps up it (clipped / faded out at the mattress line); the bed and floor get only a soft darkening, no silhouette
+  const ws = clamp(st.wallShadow ?? 0);
+  if (ws > 0) { const sx = lerp(820, 440, ws), sy = lerp(1010, 880, ws), sc = lerp(0.5, 1.15, ws), mid = uid("ksws"), gid = uid("ksw"), dgid = uid("ksd");
+    s += `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="820" x2="0" y2="940"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1000"><rect x="0" y="0" width="1080" height="1000" fill="url(#${gid})"/></mask>`;
+    s += `<g mask="url(#${mid})"><g opacity="${op(0.8 * clamp(ws * 3))}" ${MUL}>${HK("stoop", sx, sy, sc)}</g></g>`;
+    s += `<radialGradient id="${dgid}"><stop offset="0" stop-color="#1a0f3a" stop-opacity="${op(0.34 * ws)}"/><stop offset="1" stop-color="#1a0f3a" stop-opacity="0"/></radialGradient><ellipse cx="${n(lerp(700, 420, ws))}" cy="1260" rx="460" ry="250" fill="url(#${dgid})"/>`; }
   if (sh > 0) { const sx = lerp(900, 380, sh), sy = 1130, sc = 0.4 + sh * 0.8;
     s += `<g opacity="${op(0.78 * sh)}" ${MUL}>${HK("stoop", sx, sy, sc)}</g>` + `<path d="M${n(sx)},${n(sy)} L900,1100 L900,1400 Z" fill="#1a0f3a" opacity="${op(0.28 * sh)}"/>`; }
   const slots = { fini: { x: 250, y: 1150, k: 3, rot: -90, note: "Fini asleep, head on the pillow (left), the rabbit beside him" }, door: { x: 940, y: 1400 } };
@@ -778,6 +796,21 @@ const laneFigs = (map = (x, y, h) => ({ x, y, k: 1, h }), base = 1440) => ({
   nikolaus: map(470, base, 300), costumeA: map(330, base + 5, 300), costumeB: map(610, base + 5, 300),
   chainAFist: map(456, base - 150, 0), chainACollar: map(340, base - 168, 0), chainBFist: map(484, base - 150, 0), chainBCollar: map(606, base - 168, 0),
 });
+// FIX-SOL1 11: the Stube bench under the window (shots 17, 17b, 18b, 19). Screen / set px (the board places it by Resi's floor origin Y0: top = Y0 - 40 k, her "bench" pose kneels on a 40 cm seat).
+// bench(x0, x1, top, o) o { floor (y of the legs' feet, default top + 260), threat 0.3, depth 30 (the seat's top surface seen from just above), shadow { cx, rx } (her contact shadow on the seat) } -> svg
+export function bench(x0, x1, top, o = {}) {
+  const M = mood(o.threat ?? 0.3), fl = o.floor ?? top + 260, d = o.depth ?? 30, lit = mix(M.timber, "#b98a52", 0.5), mid = mix(M.timber, "#8a5f38", 0.5), dk = mix(M.timber, "#4a3020", 0.4), w = x1 - x0;
+  let s = `<ellipse cx="${n((x0 + x1) / 2)}" cy="${n(fl + 4)}" rx="${n(w / 2 + 20)}" ry="14" fill="#0a0614" opacity="0.4"/>`;
+  const legs = [x0 + 36, x1 - 76, ...(w > 700 ? [(x0 + x1) / 2 - 20] : [])];
+  for (const lx of legs) s += rect(lx, top + 30, 40, fl - top - 30, dk, ik(3)) + rect(lx + 3, top + 30, 8, fl - top - 30, mix(dk, "#ffffff", 0.12));
+  s += rect(x0 + 60, fl - 110, w - 120, 20, dk, ik(2.6));
+  s += poly([[x0 + 14, top - d], [x1 - 14, top - d], [x1, top], [x0, top]], lit, ik(3));
+  for (let i = 1; i < 5; i++) s += `<path d="M${n(lerp(x0 + 14, x1 - 14, i / 5) + jit(i, 6))},${n(top - d)} L${n(lerp(x0, x1, i / 5) + jit(i + 3, 10))},${n(top)}" stroke="${mix(lit, INK, 0.3)}" stroke-width="2" opacity="0.55"/>`;
+  s += rect(x0, top, w, 34, mid, ik(3)) + rect(x0 + 2, top + 2, w - 4, 6, mix(mid, "#ffffff", 0.18));
+  for (let i = 0; i < 6; i++) s += `<path d="M${n(x0 + 30 + hash(i * 7) * (w - 60))},${n(top + 10 + hash(i) * 14)} h${n(50 + hash(i + 2) * 90)}" stroke="${mix(mid, INK, 0.35)}" stroke-width="2" opacity="0.5"/>`;
+  if (o.shadow) { const { cx, rx } = o.shadow; s += `<ellipse cx="${n(cx)}" cy="${n(top - d * 0.4)}" rx="${n(rx)}" ry="${n(d * 0.5)}" fill="#0a0614" opacity="0.55"/><rect x="${n(cx - rx * 0.9)}" y="${n(top)}" width="${n(rx * 1.8)}" height="16" rx="8" fill="#0a0614" opacity="0.5"/>`; }
+  return s;
+}
 export function windowLane(cam = CAM.windowLane, t = 0, st = {}) {
   ZK = Math.max(0.7, cam.z ?? 1);
   const th = st.threat ?? 0.3, M = mood(th), Mo = M, wipe = clamp(st.wipe ?? 0), k3 = clamp(st.k3 ?? 0), empty = st.empty ?? 0, fl = flick(t, st.flicker ?? 1), view = st.view || "pane";

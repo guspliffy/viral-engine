@@ -56,6 +56,7 @@ const T = {
   plaster: ["#3f4fd8", "#2a35a0", "#3f4fd8", "#2a35a0"], pad: ["#fff8ea", "#fff8ea", "#fff8ea", "#fff8ea"],
   finiPj: ["#ffd23f", "#e0a12a", "#e6c86a", "#b3906c"], red: ["#e2453c", "#b8302a", "#b6417c", "#8a2a5c"],
   cardi: ["#1c8a5a", "#136a45", "#1f6f86", "#154f6a"], gown: ["#d6337a", "#a02260", "#a83a8c", "#7a2a70"],
+  gownM: ["#b9d2ec", "#8fb1d6", "#8e9fcb", "#6b7fb0"], hairM: ["#6a4430", "#4a2e20", "#4d3a58", "#33253f"],   // FIX-SOL1 23: Mama = pale blue nightgown, dark brown hair (not Resi's red)
   white: ["#fff8ea", "#e3d2c0", "#dfe6fa", "#aab4e4"], nred: ["#d6242e", "#9c1a2c", "#b02a6a", "#7c1f58"], gold: ["#f2b632", "#c98a1e", "#e0b25a", "#a87a4a"],
   steel: ["#cfd6e4", "#8f9bb4", "#cfd6e4", "#8f9bb4"],
   // not in the spec (picked, listed in the report): trousers, shoes, lips, leather ...
@@ -509,7 +510,7 @@ function bedFigure(C, S, t, V, k) {
   g += shp(sp(pp, true), pil[0], { shade: ptsD(pp.slice(0, 3).concat([[X(-14), 2]]), true), shadeCol: pil[1] });
   // plaits lying on the pillow (Resi two, Mama one long)
   if (isResi) { g += lyingPlait([[X(-8.5), hc[1] + 4], [X(-14), -P + 1.6], [X(-21), -P + 1.2], [X(-24.5), -P + 3.4]], 4.5, 20, Dd) + lyingPlait([[X(-5), hc[1] + 7.5], [X(-9.5), -P + 3.4], [X(-15), -P + 4], [X(-19), -P + 5]], 4.5, 20, Dd); }
-  if (C.id === "mama") g += lyingPlait([[X(-8.5), hc[1] + 5], [X(-15), -P + 1.2], [X(-22), -P + 1.8], [X(-27), -P + 0.6]], 5, 34, Dd);
+  if (C.id === "mama") g += mamaBun(X(-12.5), -P * 0.98 - 0.4, 5.2);
   // neck, collar (a neck with the cover hem over its lower end), head
   g += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hc[0], y: hc[1] }, rot, scale: 1, jaw: ry, wTop: C.neckW / 2, wBot: C.neckW / 2 * 1.1, skin: skF, skinS: skS, lw: OW, owner: C.id, headH: 2.05 * ry, headW: 2 * rx, k, view: "front" });
   const V2 = { kind: "3q", fx: 0.35 * Dd, facing: Dd, key, yaw: 0 };
@@ -567,7 +568,8 @@ const PX = (C, v) => +(v * 2 * C.ry / 450).toFixed(3);   // px on a 450 px head 
 // a sock sole seen from behind / below (the soles to camera on the bench)
 const soleSvg = (x, y) => { const [sk] = col("pipe"), [rd] = col("red"); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="3.2" ry="4.6" fill="${sk}" stroke="${INK}" stroke-width="${IW}"/><path d="M${n(x - 2.6)},${n(y - 3)} Q${n(x)},${n(y - 5.4)} ${n(x + 2.6)},${n(y - 3)} Q${n(x)},${n(y - 3.8)} ${n(x - 2.6)},${n(y - 3)} Z" fill="${rd}"/>`; };
 // Resi's hair colours: chestnut (her warm colour) when the lamp lights her (S.lamp) or S.hairWarm, else the night palette (3 Dec: no violet helmet under the lamp)
-const resiHair = (S) => (S.lamp || S.hairWarm) ? [mix(T.hairR[0], CST, 0.12), mix(T.hairR[1], CST, 0.12)] : col("hairR");
+let HAIRM = false;   // Mama borrows Resi's hair shapes in her own brown
+const resiHair = (S) => HAIRM ? col("hairM") : (S.lamp || S.hairWarm) ? [mix(T.hairR[0], CST, 0.12), mix(T.hairR[1], CST, 0.12)] : col("hairR");
 const RESI = {
   id: "resi", noseOut: 1.14, h: 132, collar: 103, shW: 28, hip: 62, hipX: 6, ua: 21, fa: 21, hw: 7, armW: [2.6, 2.1, 1.8], rx: 10.5, ry: 12.3, ew: 2.8, eh: 2.5, neckW: 6, ankle: 9, breathAmp: 0.6, breathT: 3.2, hairRole: "hairR", iris: "#3a2a22", winkSide: 0, wt: 1, shift: 2, ht: -18, seatH: 22,
   defaults: { armL: { pose: "H1" }, armR: { pose: "H1" } },
@@ -662,8 +664,17 @@ function floorRing(ctx) { const z = (ctx.S.ringZ ?? 40) * ctx.sn; return `<g tra
 
 // Resi hand overlays: the plaster (blue, X of two strips on the right palm), the wrapped fist (two tabs ON the outline), the chain
 const handPt = (W, u, lx, ly) => [W[0] + u[0] * ly - u[1] * lx, W[1] + u[1] * ly + u[0] * lx];   // lx across (+ = little-finger side), ly along the fingers
-function plasterOn(W, u, w, mode, show, prog = 1) {
+// FIX-SOL1 6: shards (Resi state `shards` 0|1, palm poses): 3 blue-white triangular vase shards lying on the open palm + a curled-finger lip at the palm edge; no strips, no pad (nothing round the wrist)
+function shardsOn(W, u, w, show) {
+  const [sk, sS] = col("skin"), c = [W[0] + u[0] * 0.56 * w, W[1] + u[1] * 0.56 * w], ang = Math.atan2(u[0], -u[1]) / D, q = w / 6.4, T = (pts, a, b) => { const P = pts.map(([x, y]) => `${n(x * q)},${n(y * q)}`);
+    return `<path d="M${P.join(" L")} Z" fill="${a}" stroke="${INK}" stroke-width="0.55" stroke-linejoin="round"/><path d="M${P[0]} L${P[1]} L${n((pts[0][0] + pts[1][0] + pts[2][0]) / 3 * q)},${n((pts[0][1] + pts[1][1] + pts[2][1]) / 3 * q)} Z" fill="${b}"/>`; };
+  return `<g opacity="${n(show)}" transform="translate(${n(c[0])},${n(c[1])}) rotate(${n(ang)})">` +
+    T([[-3.4, 0.9], [-0.6, -2.0], [0.4, 1.9]], "#eef4ff", "#3f4fd8") + T([[0.5, 1.4], [3.2, -1.2], [3.5, 2.6]], "#dfe9ff", "#2a35a0") + T([[-1.2, 3.4], [1.6, 2.4], [0.6, 4.4]], "#f6f9ff", "#3f4fd8") +
+    `<path d="M${n(-4.2 * q)},${n(-2.6 * q)} Q${n(-2.1 * q)},${n(-4.4 * q)} 0,${n(-3.0 * q)} Q${n(2.1 * q)},${n(-4.6 * q)} ${n(4.2 * q)},${n(-2.6 * q)}" fill="none" stroke="${INK}" stroke-width="${n(3.0 * q + 1)}" stroke-linecap="round"/><path d="M${n(-4.2 * q)},${n(-2.6 * q)} Q${n(-2.1 * q)},${n(-4.4 * q)} 0,${n(-3.0 * q)} Q${n(2.1 * q)},${n(-4.6 * q)} ${n(4.2 * q)},${n(-2.6 * q)}" fill="none" stroke="${sk}" stroke-width="${n(3.0 * q)}" stroke-linecap="round"/><path d="M${n(-1.0 * q)},${n(-3.3 * q)} v${n(1.1 * q)} M${n(1.6 * q)},${n(-3.4 * q)} v${n(1.1 * q)}" stroke="${sS}" stroke-width="0.4"/></g>`;
+}
+function plasterOn(W, u, w, mode, show, prog = 1, shards = 0) {
   if (show <= 0.02) return "";
+  if (shards && mode === "palm") return shardsOn(W, u, w, show);
   const [pf, ps] = col("plaster"), [pad] = col("pad"), c = [W[0] + u[0] * 0.42 * w, W[1] + u[1] * 0.42 * w], ang = Math.atan2(u[0], -u[1]) / D, strip = (a) => `<g transform="rotate(${a})"><rect x="-3.75" y="-1" width="7.5" height="2" rx="0.5" fill="${pf}" stroke="${INK}" stroke-width="0.8"/><path d="M-3.4,-0.4 H3.4" stroke="${ps}" stroke-width="0.4"/></g>`;
   if (mode === "tabs") { const xs = w * 0.465 * Math.sin((20 + 70 * clamp(prog)) * D);   // MISSING API 9: wrap 0..1 the two tabs slide in from the face of the fist to the outline (x 0.465 w at wrap 1), fading in over the first third
     return `<g opacity="${n(show * clamp(prog * 3))}" transform="translate(${n(c[0])},${n(c[1])}) rotate(${n(ang)})">` + [-1, 1].map((e) => `<rect x="${n(e * xs - 1)}" y="-1" width="2" height="2" fill="${pf}"/><path d="M${n(e * xs)},-1.9 L${n(e * xs)},1.9" stroke="${INK}" stroke-width="0.45" stroke-linecap="round"/>`).join("") + `</g>`; }   // 2 x 2 tabs centred ON the outline, cut by it
@@ -695,7 +706,7 @@ function chainAcross(W, u, w) {   // 32 close: 3 links across the blue X
 }
 RESI.armOver = (ctx, sg, a, sp) => {
   const S = ctx.S; let g = "";
-  if (sg === -1) { const pose = sp.pose ?? "H1", mode = pose === "H4" || pose === "H6" ? "palm" : (S.wrap ?? 0) > 0 ? "tabs" : "off"; if (mode !== "off") g += plasterOn(a.W, a.u, RESI.hw, mode, S.plasterShow ?? 1, clamp(S.wrap ?? 0)); }
+  if (sg === -1) { const pose = sp.pose ?? "H1", mode = pose === "H4" || pose === "H6" ? "palm" : (S.wrap ?? 0) > 0 ? "tabs" : "off"; if (mode !== "off") g += plasterOn(a.W, a.u, RESI.hw, mode, S.plasterShow ?? 1, clamp(S.wrap ?? 0), S.shards ?? 0); }
   if (sg === -1 && (S.wrap ?? 0) > 1) g += chainWrap(a.W, a.u, RESI.hw, (S.wrap ?? 0) - 1);
   if (sg === -1 && S.chainAcross) g += chainAcross(a.W, a.u, RESI.hw);
   { const fo = sp.fistOpen ?? S.fistOpen ?? 0;   // MISSING API 8, Hc: the chain through the stacked fists stays across the opened palm (3 links along the fist-to-fist line, fading in over 0..0.15)
@@ -835,15 +846,31 @@ const PAPA = {
     kneel: () => ({ stance: "kneel1", kneelSide: 1, view: "3q", eyeOpen: 1.35, whiteAbove: PX(PAPA, 7), sleeveTug: 0.75, mouth: { w: PX(PAPA, 50), h: PX(PAPA, 35) }, armR: { pose: "H3", to: [-30, -112, 8], holding: 1 }, armL: { pose: "H4", to: [18, -40, 14] } }),
   },
 };
+// FIX-SOL1 23: Mama must not read as Resi: no freckles, dark brown hair in a low bun with one grey strand, an older face (fuller cheeks, a crease under each eye), pale blue gown
+function mamaBun(x, y, r) { const [f, sh] = col("hairM");
+  return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * 0.92)}" fill="${f}" stroke="${INK}" stroke-width="${IW}"/><path d="M${n(x - r * 0.7)},${n(y - r * 0.1)} Q${n(x)},${n(y - r * 0.9)} ${n(x + r * 0.7)},${n(y + r * 0.1)} M${n(x - r * 0.5)},${n(y + r * 0.5)} Q${n(x + r * 0.1)},${n(y)} ${n(x + r * 0.6)},${n(y + r * 0.45)}" fill="none" stroke="${sh}" stroke-width="0.6" stroke-linecap="round"/>`; }
+function mamaHair(c) {
+  HAIRM = true; let g; try { g = RESI.hairFront(c); } finally { HAIRM = false; }
+  if (c.V.kind === "back") return g + mamaBun(0, 0.42 * c.ry, 4.4);
+  if (c.V.kind === "side") return g;
+  const rx = c.rx, ry = c.ry, fx = c.fx ?? 0;   // one grey strand from the parting down the hairline
+  return g + `<path d="M${n(fx * rx * 0.3 - 0.8)},${n(-ry * 1.02)} Q${n(-rx * 0.62)},${n(-ry * 0.82)} ${n(-rx * 0.9)},${n(-ry * 0.18)}" fill="none" stroke="#d8d8e2" stroke-width="0.75" stroke-linecap="round"/>`;
+}
+function mamaFace(c) {
+  const sk = mix(c.skS, "#7a4a3a", 0.3), ck = mix(c.skF, "#e07a7a", 0.4), xs = [c.xL ?? c.ex - 4.2, c.xR ?? c.ex + 4.2]; let g = "";
+  for (const x of xs) g += `<ellipse cx="${n(x + (x < c.ex ? -0.2 : 0.2))}" cy="${n(c.mY - 1.5)}" rx="2.9" ry="2.4" fill="${ck}" opacity="0.24"/>`;   // fuller cheeks
+  for (const x of xs) g += `<path d="M${n(x - 1.9)},${n(c.eyeY + 3.0)} Q${n(x)},${n(c.eyeY + 4.0)} ${n(x + 1.9)},${n(c.eyeY + 3.0)}" fill="none" stroke="${sk}" stroke-width="0.4" stroke-linecap="round"/>`;   // the crease under each eye
+  return g;
+}
 // ---------------------------------------------------------------- MAMA
 const MAMA = {
-  id: "mama", h: 166, collar: 134, shW: 35, hip: 84, hipX: 5.4, ua: 27, fa: 27, hw: 9, armW: [3.5, 2.8, 2.4], wt: -1, shift: 3, ht: 15, rx: 10.25, ry: 12.9, ew: 2.7, eh: 2.4, neckW: 6.5, shDrop: 5, ankle: 6, breathAmp: 0.8, breathT: 4.2, hairRole: "hairR", iris: "#3a2a22", mw: 2.1, cuffCol: () => col("gown")[1],
+  id: "mama", h: 166, collar: 134, shW: 35, hip: 84, hipX: 5.4, ua: 27, fa: 27, hw: 9, armW: [3.5, 2.8, 2.4], wt: -1, shift: 3, ht: 15, rx: 10.9, ry: 12.9, ew: 2.7, eh: 2.4, neckW: 6.5, shDrop: 5, ankle: 6, breathAmp: 0.8, breathT: 4.2, hairRole: "hairM", iris: "#3a2a22", mw: 2.1, cuffCol: () => col("gownM")[1],
   defaults: { armL: { pose: "H1" }, armR: { pose: "H1" } },
-  sleeve: () => col("gown"),
+  sleeve: () => col("gownM"),
   legSvg: (ctx, l) => { const [sk, ss] = col("skin"), [fe] = col("felt"); const side = ctx.kind === "side", fo = side ? ctx.facing * 3 : l.sg * 0.4;
-    return tubeS([l.hp, l.kn, [l.an[0], l.an[1] - 1]], [4.4, 3.4, 2.4], col("gown")[1], col("gown")[1], ctx.key, { caps: [1, 0] }) + tubeS([[l.an[0], l.an[1] - 6], [l.an[0], -1.5]], [2.2, 2], sk, ss, ctx.key, { caps: [0, 1] }) +
+    return tubeS([l.hp, l.kn, [l.an[0], l.an[1] - 1]], [4.4, 3.4, 2.4], col("gownM")[1], col("gownM")[1], ctx.key, { caps: [1, 0] }) + tubeS([[l.an[0], l.an[1] - 6], [l.an[0], -1.5]], [2.2, 2], sk, ss, ctx.key, { caps: [0, 1] }) +
       shp(`M${n(l.an[0] - 3.8 + fo)},-3.6 Q${n(l.an[0] - 4.4 + fo)},0 ${n(l.an[0] - 1.6 + fo)},0 L${n(l.an[0] + (side ? 7 * ctx.facing : 4) + fo)},0 Q${n(l.an[0] + (side ? 8 * ctx.facing : 4.8) + fo)},-2.4 ${n(l.an[0] + 3.4 + fo)},-3.6 Z`, fe, { w: IW }); },
-  torso: (ctx) => { const [f, s] = col("gown"), w = ctx.wsc, b = ctx.br, [sk, ss] = col("skin");
+  torso: (ctx) => { const [f, s] = col("gownM"), w = ctx.wsc, b = ctx.br, [sk, ss] = col("skin");
     const prof = [[-133, 7 * w], [-131, 17.6 * w], [-118, (16 + b * 0.5) * w], [-100, (16.6 + b * 0.4) * w], [-80, 19.5 * w], [-50, 22.5 * w], [-12, 25.8 * w]];
     let g = bodyS(prof, 0, f, s, ctx.key, 2.2);
     if (ctx.kind === "front" || ctx.kind === "3q") { g += shp(`M-5.8,-134 Q0,-129 5.8,-134 L1.6,-112 L-1.6,-112 Z`, sk, { w: IW });
@@ -851,12 +878,12 @@ const MAMA = {
     g += `<path d="M${n(-16.8 * w)},-96 Q0,-92.6 ${n(16.8 * w)},-96 L${n(16.8 * w)},-92 Q0,-88.6 ${n(-16.8 * w)},-92 Z" fill="${s}" stroke="${INK}" stroke-width="${IW}"/>`;
     if (ctx.kind === "front" || ctx.kind === "3q") g += shp(`M-1,-93 L-4.4,-82 L-1.8,-84 Z M1,-93 L4.6,-81.4 L1.8,-84 Z`, s, { w: 0.6 }) + dot(0, -93.6, 1.4, s);
     return g; },
-  over: (ctx) => { const [hx, hy] = ctx.hc; if (ctx.kind === "back" || ctx.kind === "side") return plait([hx - 1.5 * ctx.facing, hy + 8], 1, ctx.t, { len: 52, th: 5, rest: 0 }); return plait([hx + (ctx.rx - 1.4) * 0.9, hy + 5.5], 1, ctx.t, { len: 44, th: 5, rest: 4, swing: 0, bobble: 0 }); },
-  hairFront: (c) => RESI.hairFront({ ...c, rx: c.rx, ry: c.ry, S: c.S }),
-  faceExtra: RESI.faceExtra, faceExtraSide: RESI.faceExtraSide,
+  over: (ctx) => { const [hx, hy] = ctx.hc; if (ctx.kind === "back" || ctx.kind === "side") return mamaBun(hx - 1.2 * ctx.facing, hy + 0.9 * ctx.ry + 2.2, 4.4); return mamaBun(hx - ctx.rx * 0.55, hy + 0.9 * ctx.ry + 1.6, 3.9); },
+  hairFront: (c) => mamaHair(c),
+  faceExtra: (c) => mamaFace(c), faceExtraSide: () => "",
   poses: { stand: () => ({}), bed: () => ({ bed: true, eyeOpen: 0, mouth: "shut", breatheT: 4.2 }) },
 };
-MAMA.hairFront = (c) => { const [hf, hs] = col("hairR"); return RESI.hairFront(c); };
+
 for (const C of [FINI, PAPA, MAMA]) C.defaults = { ...C.defaults };
 export const fini = (st = {}, t = 0) => figure(FINI, st, t);
 export const papa = (st = {}, t = 0) => figure(PAPA, st, t);

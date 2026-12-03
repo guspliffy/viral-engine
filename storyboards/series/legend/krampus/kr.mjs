@@ -196,17 +196,21 @@ function c33(t, o = {}) {
 // shot 35: o { kr, set }
 function c35(t, o = {}) {
   reset();
-  const set = K.frontStep(K.CAM.frontStep, t, { view: "close", ph: 0, ...o.set }), st = { pose: "crouch", view: "3qL", light: "snow", steam: 1, speak: 0.7, headPitch: -15, ...o.kr };
+  const set = K.frontStep(K.CAM.frontStep, t, { view: "close", ph: 0, ...o.set }), st = { pose: "crouch", view: "3qL", light: "snow", steam: 1, speak: 0.7, headPitch: -15, chain: 0, ...o.kr };   // chain 0: its own few dangling links are off; the board draws ONE taut run (Sol R1 24)
   const r1 = KB.krampus({ ...st, x: 0, y: 0, k: 1 }, t), k = 600 / Math.hypot(r1.screen.nose[0] - r1.screen.nape[0], r1.screen.nose[1] - r1.screen.nape[1]);
   const r0 = KB.krampus({ ...st, x: 0, y: 0, k }, t), x = 240 - r0.screen.nose[0], y = 840 - (r0.screen.eyeL[1] + r0.screen.eyeR[1]) / 2;
-  const r = KB.krampus({ ...st, x, y, k }, t);
-  return { svg: set.svg + subj("kr", r.svg) + r.hands, r };
+  const r = KB.krampus({ ...st, x, y, k }, t), rg = pt2(r.screen.ring);
+  const chain = KB.chainSvg(sagPts(rg, [rg[0] + 900, rg[1] - 330], 8), k, { endRing: 0 });   // Sol R1 24: taut out of the frame edge toward Resi (up and right), no loose end
+  return { svg: set.svg + subj("kr", r.svg) + chain + r.hands, r };
 }
 // shot 39 morning, the set's collar view; o { cam, set }
 function c39(t, o = {}) {
   reset();
-  const set = K.frontStep(o.cam ?? K.CAM.frontStep, t, { view: "collar", morning: 1, ...o.set });
-  return { svg: set.svg, set };
+  const cam = o.cam ?? K.CAM.frontStep;
+  // Sol R1 28: the set's chain hook draws ONE chain, the collar's run continued on down-left past the frame edge (toward the house), no loose end; Sol R1 29: snow under the whole frame (the set's snow ends at y 2020)
+  const run = () => KB.chainSvg([[430, 1290], [330, 1450], [220, 1700], [100, 1960], [-140, 2480]], 3.4, { endRing: 0 });
+  const set = noSetChain(() => K.frontStep(cam, t, { view: "collar", morning: 1, ...o.set }), run);
+  return { svg: K.frame(cam, `<rect x="-3000" y="-1500" width="7000" height="6000" fill="${K.MORN.snow}"/>`) + set.svg, set };
 }
 
 // ---------------------------------------------------------------- the shots
@@ -228,9 +232,29 @@ const RS = (st) => ({ light: "warm", breathe: 1, ...st });   // Resi in the room
 // FIX-D1 3/7/8/9: a screen-blended light pool (ellipse + radial gradient) the board lays on a set or a figure
 const lampPool = (cx, cy, r, a, col = "#ffb347", sq = 1.3) => { const id = "krlp" + Math.round(cx + cy + r); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset="0.45" stop-color="${col}" stop-opacity="${(a * 0.5).toFixed(3)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${n(r * sq)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 
-// ---- 1 L01 FRAME 0 (frame0(T) exactly, K.push6 camera, 6 % push to the cut)
+// ---- 1 L01 FRAME 0 (frame0(T) at t < 0.3, K.push6 camera, 6 % push to the cut); FIX-SOL1 1: the climb = two hoof steps (rear 0.3-0.8, front 1.4-2.0), body one stair in two halves
+function frame0c(t) {
+  reset();
+  const cm = K.push6(t), DXs = 23.5, DYs = 50.15, trY = (i) => 922 + (i + 1) * DYs;
+  const sm = (a, b) => ease(clamp((t - a) / (b - a)));
+  const sR = sm(0.3, 0.8), sF = sm(1.4, 2.0), bod = 0.5 * sR + 0.5 * sF;
+  const set = K.cutaway(cm, t, { kr: 0, resi: 0, step: bod }), sl = set.slots, k = 3.5;
+  const OX = 590 + (sl.krampus.x - 583), OY = 922 + (sl.krampus.y - 800), Lc = (p) => [-(p.x - OX) / k, -(p.y - OY) / k];
+  const hoofAt = (tread, s) => { const a = [590 + tread * DXs + 14, trY(tread)], b = [a[0] - DXs, a[1] - DYs]; return { x: lerp(a[0], b[0], s), y: lerp(a[1], b[1], s) - 46 * Math.sin(Math.PI * s) }; };
+  const hv = [hoofAt(3, sF), hoofAt(5, sR)].map(Lc), hn = sl.hands.map(Lc);
+  const via = () => sl.chainPath.slice(1).map((q) => { const [x, h] = Lc({ x: q[0], y: q[1] }); return [x, h + 0.6, 6]; });
+  const lift = (s) => Math.sin(Math.PI * s);
+  const st = { x: OX, y: OY, k, pose: "climb", view: "sideL", light: "hall", key: [-0.9, 0.25], steam: 1, chainRing: 1, chainVia: via,
+    stance: { ...CLIMB_FIT, fL: [hv[0][0], hv[0][1], 15 + 20 * lift(sF)], fR: [hv[1][0], hv[1][1], -15 - 20 * lift(sR)] }, hl: [hn[0][0], hn[0][1] + 4, 9], hr: [hn[1][0], hn[1][1] + 4, 4], handPose: "rail" };
+  const r = KB.krampus(st, t);
+  const resi = KP.resi({ x: 160, y: 836, k: 2.6, pose: "bed", light: "warm", eyeOpen: step1(t) }, t);
+  const bedClip = `<clipPath id="kcbed"><rect x="0" y="0" width="344" height="${H}"/></clipPath>`;
+  const svg = set.layers.back + K.frame(cm, bedClip + subj("resi", `<g clip-path="url(#kcbed)">${resi.svg}</g>`)) + K.frame(cm, subj("kr", r.svg)) + set.layers.banister + K.frame(cm, r.hands);
+  const sp = (p) => [camX(cm, p[0]), camY(cm, p[1])], box = krBox(r, sp);
+  return { svg, r, resiA: resi.anchors, cam: cm, box, hoofSet: [hoofAt(3, sF), hoofAt(5, sR)], bod };
+}
 shot("1", () => 0, (u, x) => {
-  const f = frame0(x.t), r = f.r, hc = [(r.screen.nose[0] + r.screen.nape[0]) / 2, r.screen.eyeL[1]];
+  const f = frame0c(x.t), r = f.r, hc = [(r.screen.nose[0] + r.screen.nape[0]) / 2, r.screen.eyeL[1]];
   faceC(f.cam, hc, 80); faceC(f.cam, f.resiA.head, 36);
   return f.svg;
 }, cap(300));
@@ -245,7 +269,13 @@ function bedLift(r, up = 0) {
   const e = 0.2 - up * 0.04, A = P(-1.04, e - 0.04), M = P(0, e + 0.07), B = P(1.04, e - 0.04), C0 = pt2(q[0]), C6 = pt2(q[6]);
   const top = `L${n(A[0])},${n(A[1])} Q${n(M[0])},${n(M[1] + 18)} ${n(B[0])},${n(B[1])} L${n(C6[0])},${n(C6[1])}`;
   const blanket = `<path d="M${n(C0[0])},${n(C0[1])} ${top} L${n(C6[0])},${n(C6[1] + 500)} L${n(C0[0])},${n(C0[1] + 500)} Z" fill="#ffb347"/><path d="M${n(A[0])},${n(A[1])} Q${n(M[0])},${n(M[1] + 18)} ${n(B[0])},${n(B[1])}" fill="none" stroke="#d9822b" stroke-width="12" opacity="0.6" transform="translate(0,10)"/><path d="M${n(C0[0])},${n(C0[1])} ${top}" fill="none" stroke="#14100c" stroke-width="5" stroke-linejoin="round"/>`;
-  const sk = "#f3cdb0", sl = "#1fb5a8", hand = (side) => { const w = P(side * 0.98, e + 0.34); return ARM({ root: { edge: "bottom", at: (w[0] + side * 120) / W }, hand: { x: w[0], y: w[1] }, scale: 0.4, sleeve: sl, skin: sk, pose: "grip", look: "simple", owner: "resi.bed" + side, headH: 2 * ryp }); };
+  const sk = "#f3cdb0", sl = "#1fb5a8", hand = (side) => {
+    // FIX-SOL1 2: short bent forearm: fist -> elbow ~1.2 fist lengths (120 px fist), the elbow tucked under a bunched blanket fold (outlined lump, sleeve behind it)
+    const w = P(side * 0.98, e + 0.34), d = side < 0 ? [0.62, 0.78] : [-0.3, 0.95], FL = 120, C = [w[0] + d[0] * FL * 1.2, w[1] + d[1] * FL * 1.2], El = [w[0] + d[0] * FL * 1.35, w[1] + d[1] * FL * 1.35];
+    const arm = ARM({ root: { x: El[0], y: El[1] }, hand: { x: w[0], y: w[1] }, scale: 0.4, sleeve: sl, skin: sk, pose: "grip", look: "simple", owner: "resi.bed" + side, headH: 2 * ryp });
+    const lump = `<path d="M${n(C[0] - 60)},${n(C[1] + 100)} L${n(C[0] - 62)},${n(C[1] + 24)} Q${n(C[0] - 54)},${n(C[1] - 22)} ${n(C[0])},${n(C[1] - 26)} Q${n(C[0] + 54)},${n(C[1] - 22)} ${n(C[0] + 62)},${n(C[1] + 24)} L${n(C[0] + 60)},${n(C[1] + 100)} Z" fill="#ffb347"/><path d="M${n(C[0] - 60)},${n(C[1] + 100)} L${n(C[0] - 62)},${n(C[1] + 24)} Q${n(C[0] - 54)},${n(C[1] - 22)} ${n(C[0])},${n(C[1] - 26)} Q${n(C[0] + 54)},${n(C[1] - 22)} ${n(C[0] + 62)},${n(C[1] + 24)} L${n(C[0] + 60)},${n(C[1] + 100)}" fill="none" stroke="#14100c" stroke-width="5" stroke-linejoin="round"/><path d="M${n(C[0] - 22)},${n(C[1] + 10)} Q${n(C[0])},${n(C[1] + 40)} ${n(C[0] + 34)},${n(C[1] + 8)}" fill="none" stroke="#d9822b" stroke-width="6" opacity="0.6"/>`;
+    return arm + lump;
+  };
   return blanket + hand(-1) + hand(1);
 }
 shot("2", () => LN("L01").end + 0.2, (u, x) => {
@@ -294,8 +324,9 @@ shot("6", () => LN("L05").end + 0.35, (u, x) => {
   const t = x.t, set = K.stube(STUBE, t, { view: "stube", door: HAVE.stubeDoor ? lerp(0.4, 1, ease(clamp(u / 0.3), "out")) : 1, snow: lp(0, 1, u / 0.4), threat: -1 });
   const kA = 2.5, A = placeRef(KP.costumeA, { y: 1470, k: kA, pose: "lunge", view: 40, light: "warm", breathe: 1, lunge: lerp(0.3, 1, E(u / 0.5)), bellSwing: 1, tongueFlap: 1, tool: 1 }, { lunge: 1 }, "collar", [420, null], t);
   const B = KP.costumeB({ x: 200, y: 1440, k: 2.3, pose: "lunge", view: 40, light: "warm", breathe: 1, lunge: lerp(0, 0.8, E((u - 0.1) / 0.5)), bellSwing: 1, tool: 1 }, t);
-  const fx = lerp(640, 830, ease(clamp((u - 0.1) / 0.5), "out"));
-  const fini = KP.fini({ x: fx, y: 1462, k: 2.4, pose: "hide", flip: -1, view: 40, light: "warm", breathe: 1, hide: E((u - 0.3) / 0.3), lookY: 0, look: u < 0.5 ? -0.8 : 0 }, t);
+  // FIX-SOL1 3: Fini = two real KP walk steps over u 0-0.75 (feet alternate; body at stride per half cycle, constant speed = planted foot does not slide)
+  const FS = 34, fw = clamp(u / 0.75), fx = 640 + 2 * FS * 2.4 * fw;
+  const fini = KP.fini({ x: fx, y: 1462, k: 2.4, pose: "hide", flip: -1, view: 40, light: "warm", breathe: 1, walk: { phase: 0.25 + fw, stride: FS, back: 0 }, hide: E((u - 0.3) / 0.3), lookY: 0, look: u < 0.5 ? -0.8 : 0 }, t);
   const resi = KP.resi({ x: 770, y: 1460, k: 2.4, pose: "step", flip: -1, view: 40, light: "warm", breathe: 1, look: -0.8 }, t);
   const papa = KP.papa({ x: 960, y: 1440, k: 2.5, pose: "stand", flip: -1, light: "warm", breathe: 1, lean: -6, look: -0.8 }, t);
   const ca = pt2(A.anchors.collar), cb = pt2(B.anchors.collar);
@@ -327,7 +358,7 @@ const nikAt = (st, t) => KP.nikolaus({ x: 300, y: 1430, k: 2.2, pose: "fist", vi
 shot("7b", () => LN("L08").at - 0.15, (u, x) => {
   const t = x.t, cm = camF(lerp(520, 330, E(u / 1.02)), 1100, 2.2), set = K.stube(cm, t, { view: "stube", door: 1, threat: -1 });
   const nik = nikAt({ chains: 0 }, t), f = pt2(nik.anchors.fist), sag = TR([[0.5, 15], [0.7, 12]], u);
-  const chains = CH([600, 1180], f, 2.2, { sag, ring: 0 }) + CH([600, 1220], [f[0], f[1] + 6], 2.2, { sag, ring: 0 });
+  const chains = CH([980, 1190], f, 2.2, { sag, ring: 0 }) + CH([980, 1235], [f[0], f[1] + 6], 2.2, { sag, ring: 0 });   // FIX-SOL1 4: both run on to x 980 = off frame on the Krampus side
   return set.svg + K.frame(cm, nik.svg + chains);
 }, cap(1460));
 // ---- 7c L08 both chains end in Saint Nicholas's gloved fist (screen px, k 50)
@@ -372,7 +403,7 @@ shot("10b", () => WD("L10", "and") - 0.12, (u, x) => {
   const t = x.t, cm = camF(330, 1000, 3), set = K.stube(cm, t, { view: "stube", door: 1, threat: -0.6 }), sl = ease(clamp((u - 0.2) / 0.8), "out");
   const nik = placeBy(KP.nikolaus, { k: 24, pose: "book", view: 40, light: "warm", breathe: 1, bookOpen: 1, point: 1, armR: { pose: "H7", to: [18, -131 + 2.5 * sl, 8], holding: 1, pole: [0.2, 1] } }, "bookCentre", [540, 1060], t);
   return push(lerp(1, 1.06, E(u / x.dur)), 540, 1060, () => set.svg + nik.svg);
-}, cap(380));
+}, cap(1780));
 // ---- 11 L11 everyone looks at Fini; the masked Krampus shakes its empty basket in his face
 const CAM11 = camF(660, 1120, 1.7);
 shot("11", () => LN("L10").end + 0.35, (u, x) => {
@@ -392,7 +423,7 @@ shot("12", () => LN("L11").end + 0.3, (u, x) => {
 // ---- 12b L12 she hides her hand behind her back: the plaster on the palm (screen px, from behind)
 shot("12b", () => WD("L12", "and") - 0.12, (u, x) => {
   const t = x.t, cm = camF(600, 1100, 2.6), set = K.stube(cm, t, { view: "stube", door: 1, threat: -0.6 }), e = E(u / 0.4);
-  const resi = placeBy(KP.resi, { k: 16, pose: "shyPalm", view: 150, light: "warm", breathe: 1, plasterShow: 1 }, "handR", [lerp(700, 560, e), lerp(1000, 1120, e)], t);
+  const resi = placeBy(KP.resi, { k: 16, pose: "shyPalm", view: 150, light: "warm", breathe: 1, plasterShow: 1, shards: 1 }, "handR", [lerp(700, 560, e), lerp(1000, 1120, e)], t);
   return set.svg + resi.svg;
 }, cap(380));
 
@@ -423,11 +454,17 @@ const procFigs = (sl, t, o = {}) => {   // Nikolaus between the two costume Kram
 };
 // ---- 13 L13 Resi wipes a circle in the frosted window and watches the visitors leave
 shot("13", () => LN("L12").end + 0.4, (u, x) => {
+  // FIX-SOL1 7: the clear region = discs centred on the palm's own path (cuffAt), radius growing with the wiped arc; nothing opens ahead of the hand. Frost set (wipe 0) under, open set (wipe 1) clipped to the discs, the cuff drawn on top.
+  const t = x.t, wipe = HAVE.cuff ? lerp(0.3, 1, ease(clamp(u / 0.7), "out")) : 1;
+  K.useProps({ cuff: NOCUFF });
+  const frost = K.windowLane(LANE, t, ph0({ view: "pane", wipe: 0, threat: 0.3 })), open = K.windowLane(LANE, t, ph0({ view: "pane", wipe: 1, threat: 0.3 })), sl = open.slots;
   K.useProps({ cuff: WCUFF });
-  const t = x.t, wipe = HAVE.cuff ? lerp(0.3, 1, ease(clamp(u / 0.7), "out")) : 1, set = K.windowLane(LANE, t, ph0({ view: "pane", wipe, threat: 0.3 })), sl = set.slots;
-  const pf = procFigs(sl, t, { light: "snow" }), cid = `krc13`;
-  const clip = `<clipPath id="${cid}"><circle cx="${sl.circle.x}" cy="${sl.circle.y}" r="${sl.circle.r * wipe}"/></clipPath>`;
-  return set.svg.replace(/<\/g>\s*$/, "") + "</g>" + clip + K.frame(LANE, `<g clip-path="url(#${cid})">${pf.svg}</g>`);
+  const pf = procFigs(sl, t, { light: "snow" }), cid = "krc13", cid2 = "krc13o", cx = sl.circle.x, cy = sl.circle.y;
+  let discs = ""; const NS = Math.max(1, Math.ceil(wipe / 0.02));
+  for (let i = 0; i <= NS; i++) { const ws = wipe * i / NS, h = KP.cuffAt(cx, cy, ws); discs += `<circle cx="${n(h.x)}" cy="${n(h.y)}" r="${n(lerp(140, 200, ws))}"/>`; }
+  const clip = `<clipPath id="${cid2}"><circle cx="${cx}" cy="${cy}" r="${sl.circle.r}"/></clipPath><clipPath id="${cid}">${discs}</clipPath>`;
+  const reveal = (inner) => `<g clip-path="url(#${cid2})"><g clip-path="url(#${cid})">${inner}</g></g>`;
+  return frost.svg + clip + reveal(open.svg + K.frame(LANE, pf.svg)) + K.frame(LANE, KP.cuffSvg({ x: cx, y: cy, k: 16, wipe, t }));
 }, cap(1560));
 // ---- 13b L13 two chained costume Krampuses walk away down the lantern lane with Nikolaus
 shot("13b", () => WD("L13", "two", 1) - 0.12, (u, x) => {
@@ -443,32 +480,37 @@ const third = (t, k3, k3h, st) => {
 };
 // ---- 14 L14 a third, taller shape walks out of the pines, its chain dragging a groove
 shot("14", () => LN("L13").end + 0.3, (u, x) => {
+  // FIX-SOL1 8: KB walk, 2 steps/s (gait cycle = 1.0 s = two steps, hooves lift in turn), size 0.625 -> 1.0 of 640 px (growth 1.6x), the feet still reach the groove end (y 1008 -> 1128)
   const t = x.t, k3 = ease(clamp((u - 0.1) / 1.5), "out"), set = K.windowLane(LANE, t, ph0({ view: "through", k3, k3h: 640, trail: k3, threat: 0.6 }));
   const pf = procFigs(set.slots, t, { light: "snow", walk: HAVE.walk, shrink: 0.9 * 0.9, y: 1410 });
-  const r = third(t, k3, 640, { view: "front", light: "moon", gait: ((t - 36.35) / 0.7) % 1, eyeGlow: 1 });
+  const r = third(t, 0.5 + 0.5 * k3, 640, { view: "front", light: "moon", y: lerp(1008, 1128, k3), gait: ((t - 36.35) / 1.0) % 1, eyeGlow: 1 });
   faceS(r.screen.eyeL, 80);
   return set.svg + K.frame(LANE, `<g transform="translate(540,1000) scale(0.9) translate(-540,-1000)">${pf.svg}</g>` + r.svg + r.hands);
 }, cap(380));
 // ---- 15 L15 close on the chain end dragging through the snow: no hand on it
 shot("15", () => LN("L14").end + 0.3, (u, x) => {
   const t = x.t, cm = camF(lerp(700, 690, E(u / x.dur)), 1250, 3.2), set = K.windowLane(cm, t, ph0({ view: "through", k3: 1, k3h: 640, trail: 1, threat: 0.6 }));
-  const r = third(t, 1, 640, { view: "front", light: "moon", gait: ((t - 36.35) / 0.7) % 1, eyeGlow: 1 });
+  // FIX-SOL1 9: it STANDS (gait null): breath puffs, the chain end sways, one slow head tilt
+  const sw = Math.sin(2 * Math.PI * u / 2.4), r = third(t, 1, 640, { view: "front", light: "moon", gait: null, steam: 1, headTilt: lerp(0, 7, E(u / x.dur)), chainTo: [10 + 8 * sw, 60], eyeGlow: 1 });
   return set.svg + K.frame(cm, r.svg + r.hands);
 }, cap(380));
 // ---- 16 (silent) it stops, turns its head too far round, looks straight at her window
 shot("16", () => LN("L15").end + 0.3, (u, x) => {
   const t = x.t, set = K.windowLane(LANE, t, ph0({ view: "through", k3: 1, k3h: 900, trail: 1, turn: E((u - 0.3) / 1.0), threat: 0.6 }));
   const ph = u < 0.2 ? ((t - 36.35) / 0.7) % 1 : ((LINE.L14.end + 0.3 + 0.2 + 2.1 * 0 - 36.35 + 0) / 0.7) % 1;
-  const r = third(t, 1, 900, { view: "back", light: "moon", gait: u < 0.2 ? ((t - 36.35) / 0.7) % 1 : (((x.s.at + 0.2) - 36.35) / 0.7) % 1, headYaw: lerp(0, 160, E((u - 0.3) / 1.0)), eyeGlow: lerp(1, 1.6, E((u - 1.3) / 0.2)) });
+  // FIX-SOL1 10: same facing as shot 15 (front, toward the window, standing): the head is turned away down the lane and comes round to the window
+  const r = third(t, 1, 900, { view: "front", light: "moon", gait: null, headYaw: lerp(40, 0, E((u - 0.3) / 1.0)), eyeGlow: lerp(1, 1.6, E((u - 1.3) / 0.2)) });
   return push(lerp(1, 1.1, E(u / x.dur)), 700, 900, () => set.svg + K.frame(LANE, r.svg + r.hands));
 }, { nocap: true, capY: 380 });
 // ---- 17 L16 Resi jerks back from the glass and calls her father (pane, from behind)
 const resiBench = (st, pt, t) => placeBy(KP.resi, { k: 6.5, pose: "bench", view: 150, light: "night", breathe: 1, rimSide: 1, ...st }, "head", pt, t);
+// FIX-SOL1 11: the Stube bench she kneels on: seat top = her floor origin - 40 k (her "bench" pose is built for a 40 cm seat), legs to the floor, contact shadow under her knees; pt = her head target, k = her scale
+const benchFor = (k, pt, x0 = 70, x1 = 1010) => { const Y0 = pt[1] + 129.2 * k; return K.bench(x0, x1, Y0 - 40 * k, { floor: Y0, threat: 0.4, shadow: { cx: pt[0] + 1.85 * k, rx: 14.6 * k } }); };
 shot("17", () => LN("L16").at - 0.2, (u, x) => {
   K.useProps({ cuff: NOCUFF });
   const t = x.t, set = K.windowLane(LANE, t, ph0({ view: "pane", wipe: 1, threat: 0.4 })), e = E(u / 0.2);
   const r = resiBench({ pose: "benchJerk", lean: lerp(0, -6, e), eyeOpen: lerp(1, 1.45, e), headTurn: lerp(0, 25, E(u / 0.1)), talk: talkAt(LINE.L16, x.t - LINE.L16.at) }, [330, 1000], t);
-  return set.svg + r.svg + (faceS(r.anchors.head, 130), "");
+  return set.svg + benchFor(6.5, [330, 1000]) + r.svg + (faceS(r.anchors.head, 130), "");
 }, cap(380));
 // ---- 17b L16 she grabs Papa's sleeve
 const CAM17B = camF(640, 1150, 1.3);
@@ -480,7 +522,7 @@ shot("17b", () => WD("L16", "there's") - 0.15, (u, x) => {
   const r0 = placeBy(KP.resi, base, "head", [300, 1050], t), off = [300 - pt2(KP.resi({ ...base, x: 0, y: 0 }, t).anchors.head)[0], 1050 - pt2(KP.resi({ ...base, x: 0, y: 0 }, t).anchors.head)[1]];
   const to1 = solveArm(KP.resi, base, "armL", [24, -96, 4], "handL", [wr[0] - off[0], wr[1] - off[1]], t), e = E((u - 0.1) / 0.25);
   const r = placeBy(KP.resi, { ...base, armL: { pose: "H6", to: [lerp(24, to1[0], e), lerp(-96, to1[1], e), 4] }, talk: talkAt(LINE.L16, x.t - LINE.L16.at) }, "head", [300, 1050], t);
-  return set.svg + K.frame({ x: 540, y: 960, z: 1 }, "") + r.svg + papa.svg + (faceS(r.anchors.head, 130), "");
+  return set.svg + K.frame({ x: 540, y: 960, z: 1 }, "") + benchFor(6, [300, 1050], -260, 860) + r.svg + papa.svg + (faceS(r.anchors.head, 130), "");
 }, cap(380));
 // ---- 18 L17 Papa looks out: the lane is empty (his view, slow pan)
 shot("18", () => LN("L16").end + 0.3, (u, x) => {
@@ -494,13 +536,13 @@ shot("18b", () => WD("L17", "bed") - 0.15, (u, x) => {
   const papa = placeBy(KP.papa, { k: 6, pose: "window", view: 0, light: "night", breathe: 1, look: -0.5, lookY: 0.5, talk: talkAt(x.ln, x.lu) }, "head", [650, 820], t);
   const resi = placeBy(KP.resi, { k: 6, pose: "bench", view: 150, light: "night", breathe: 1, rimSide: 1 }, "head", [250, 1200], t);
   faceS(papa.anchors.head, 130); faceS(resi.anchors.head, 130);
-  return set.svg + resi.svg + papa.svg;
+  return set.svg + benchFor(6, [250, 1200]) + resi.svg + papa.svg;
 }, cap(1460));
 // ---- 19 L18 Resi stays at the glass alone
 shot("19", () => LN("L17").end + 0.4, (u, x) => {
   K.useProps({ cuff: NOCUFF });
   const t = x.t, set = K.windowLane(LANE, t, ph0({ view: "pane", wipe: 1, threat: 0.5 })), r = resiBench({ headNod: lerp(0, 10, E((u - 0.6) / 0.4)) }, [420, 1150], t);
-  return push(lerp(1, 1.08, E(u / x.dur)), 540, 1060, () => { faceS(r.anchors.head, 130); return set.svg + r.svg; });
+  return push(lerp(1, 1.08, E(u / x.dur)), 540, 1060, () => { faceS(r.anchors.head, 130); return set.svg + benchFor(6.5, [420, 1150]) + r.svg; });
 }, cap(380));
 // ---- 19b L18 the groove curves off the lane to their own front door (view "down")
 shot("19b", () => WD("L18", "led") - 0.12, (u, x) => {
@@ -532,13 +574,14 @@ const kbHall = (st, t) => KB.krampus({ x: HS.krampus.x, y: HS.krampus.y, k: HK, 
 // ---- 20 L19 through her door crack: the real Krampus from behind in the hall, horns on the beam, basket on its back, loose chain
 shot("20", () => LN("L18").end + 0.5, (u, x) => {
   const t = x.t, crack = HAVE.hallCrack ? ease(clamp(u / 0.5), "out") : 1;
-  const set = K.hall(HALL, t, { state: "night", threat: 0.6, kr: 0, ph: 0, crack, scrape: u >= 0.6 ? 1 : 0 });
+  const set = K.hall(HALL, t, { state: "night", threat: 0.6, kr: 0, ph: 0, crack, swing: crack, scrape: u >= 0.6 ? 1 : 0 });   // FIX-SOL1 12: swing = the leaf turns on its hinge (planks compress), never slides
   const r = kbHall({ pose: "stoop", view: "3qB", ice: 1, chain: 0, puffAge: u }, t), ft = [HS.krampus.x, HS.krampus.y];
   const chain = chainRun([[ft[0] - 10, ft[1] + 6], [ft[0] - 40, 1600], [520, 1760]], [HK, HK * 1.25, HK * 1.5], { ring: 1, ground: 0.6 });
   const edge = set.slots.resiLeafEdge?.x ?? 0, cid = "krc20";
   const body = `<clipPath id="${cid}"><rect x="${edge}" y="0" width="${1080 - edge}" height="${H}"/></clipPath><g clip-path="url(#${cid})">${chain + r.svg + r.hands}</g>`;
   // FIX-D1 8: a brighter hall lamp pool and a moon square on the floor (screen-blended, inside the door gap)
-  const moon = `<path d="M600,1500 L800,1500 L860,1640 L560,1640 Z" fill="#bfe0ff" opacity="0.3" style="mix-blend-mode:screen"/><path d="M600,1500 L800,1500 L860,1640 L560,1640 Z" fill="none" stroke="#dff0ff" stroke-width="3" opacity="0.4" style="mix-blend-mode:screen"/>`;
+  // FIX-SOL1 12: the floor patch lies BEHIND the door leaf: clipped to the hall side of the leaf's free edge
+  const moon = `<clipPath id="krm20"><rect x="${n(edge)}" y="0" width="${n(1080 - edge)}" height="${H}"/></clipPath><g clip-path="url(#krm20)"><path d="M600,1500 L800,1500 L860,1640 L560,1640 Z" fill="#bfe0ff" opacity="0.3" style="mix-blend-mode:screen"/><path d="M600,1500 L800,1500 L860,1640 L560,1640 Z" fill="none" stroke="#dff0ff" stroke-width="3" opacity="0.4" style="mix-blend-mode:screen"/></g>`;
   return push(lerp(1, 1.04, E(u / x.dur)), 560, 1100, () => set.svg + body + lampPool(620, 1050, 560, 0.4, "#ffb347", 1.5) + moon);
 }, cap(380));
 // ---- 21 L20 its real face in profile: wet nostrils flare, steam, the tongue hangs and drips, one pinpoint eye (c21)
@@ -560,8 +603,9 @@ shot("21b", () => WD("L20", "masks") - 0.12, (u, x) => {
 shot("22", () => LN("L20").end + 0.3, (u, x) => {
   const t = x.t, camx = lerp(700, 790, ease(clamp(u / 1.2), "out")), cm = camF(camx, 1150, 1.6);
   const set = K.hall(cm, t, { state: "night", threat: 0.6, kr: 0, ph: 0, finiHandle: 0 }), hd = set.slots.finiHandle;
-  const ox = lerp(560, 700, ease(clamp(u / 1.2), "in")), moving = u < 1.2;
-  const st = { pose: "stoop", view: "3q", x: ox, y: HS.krampus.y, k: HK, steam: 1, light: "hall", headPitch: 15, headYaw: moving ? 20 : 20, gait: moving ? ((x.t - x.s.at) / 0.7) % 1 : null, nostril: TR([[0.2, 0.6], [0.3, 1], [0.4, 0.6], [0.8, 0.6], [0.9, 1], [1.0, 0.6]], u), puffAge: u < 0.3 ? 9 : u < 0.9 ? u - 0.3 : u - 0.9 };
+  // FIX-SOL1 13: stepped walk: 3 strides (gait 0 -> 1.5, ends with both hooves down) at a constant speed; the body travels 3.855 px per cm of stride per gait unit, so a planted hoof stays fixed in the frame; the span (hooves 499-678) stays inside the rug (475-691)
+  const S22 = 7, g22 = 1.5 * clamp(u / 1.2), ox = 560 + 3.855 * S22 * g22;
+  const st = { pose: "stoop", view: "3q", x: ox, y: HS.krampus.y, k: HK, steam: 1, light: "hall", headPitch: 15, headYaw: 20, gait: g22, stride: S22, nostril: TR([[0.2, 0.6], [0.3, 1], [0.4, 0.6], [0.8, 0.6], [0.9, 1], [1.0, 0.6]], u), puffAge: u < 0.3 ? 9 : u < 0.9 ? u - 0.3 : u - 0.9 };
   let hr = null; const e = E((u - 1.3) / 0.4);
   if (u >= 1.3) { const p0 = pt2(KB.krampus(st, t).screen.wrists[1]), tg = [lerp(p0[0], hd.x, e), lerp(p0[1], hd.y, e)]; hr = reachKB(st, "hr", 1, tg, t); }
   const r = KB.krampus(hr ? { ...st, hr, handR: "lever" } : st, t);
@@ -569,20 +613,21 @@ shot("22", () => LN("L20").end + 0.3, (u, x) => {
   return set.svg + K.frame(cm, chain + r.svg + r.hands);
 }, cap(380));
 // ---- 23 / 23b L22 over its back: the old wicker basket fills the foreground, a child's mitten caught in the weave; beyond, the claw turns Fini's handle
-const PUSH23 = (t) => lerp(1, 1.5, E((t - 58.30) / (62.08 - 58.30)));
-const CAM23 = camF(800, 1000, 2.2), MIT = [905, 1620];
+// FIX-SOL1 14: ONE basket only: the camera is close on the Krampus's back (3/4 from behind, like 25-26): ITS basket on its back fills the lower frame (fur, the shoulder strap at its side, the red mitten hanging from the rim); the old foreground kraxe is gone
+const PUSH23 = (t) => lerp(1, 1.15, E((t - 58.30) / (62.08 - 58.30)));
+const CAM23 = camF(770, 640, 3.0);
 function frame23(u, x) {
   const t = x.t, hv = HAVE.finiHandle ? E((t - 58.30 - 0.5) / 0.8) : 0, set = K.hall(CAM23, t, { state: "night", threat: 0.7, kr: 0, ph: 0, finiHandle: hv }), hd = set.slots.finiHandle;
-  const st = { pose: "stoop", view: "3q", x: 700, y: HS.krampus.y, k: HK, steam: 1, light: "hall", headPitch: 15, headYaw: 20 };
+  const st = { pose: "stoop", view: "3qB", x: 760, y: HS.krampus.y, k: HK, steam: 1, light: "hall" };
   const hr = reachKB(st, "hr", 1, [hd.x, hd.y], t), r = KB.krampus({ ...st, hr, handR: "lever" }, t);
-  const sway = 2 * Math.sin(2 * Math.PI * t / 2.4), basket = `<g transform="rotate(${n(sway)} 380 2150)">${KB.kraxeSvg({ x: 380, y: 2150, k: 22, yaw: 20, ice: 1, bells: 1, mitten: 1 })}</g>`;
-  return push(PUSH23(t), MIT[0], MIT[1], () => set.svg + K.frame(CAM23, r.svg + r.hands) + basket);
+  return push(PUSH23(t), 540, 1500, () => set.svg + K.frame(CAM23, r.svg + r.hands));
 }
 shot("23", () => LN("L21").end + 0.3, frame23, cap(1250));
 shot("23b", () => WD("L22", "they") - 0.12, frame23, cap(1500));
 // ---- 24 L23 Fini's door creaks open: he is asleep; the horned shadow falls over his bed (c24)
 shot("24", () => LN("L22").end + 0.35, (u, x) => {
-  const c = c24(x.t, { set: { door: lerp(0.3, 1, ease(clamp(u / 0.6), "out")), shadow: ease(clamp((u - 0.3) / 1.1), "out") }, fini: { breatheT: 3.6 } });
+  // FIX-SOL1 15: the horned shadow lands on the WALL above the bed and creeps up it (wallShadow); no silhouette over the mattress (shadow 0), the bed / floor only darken softly
+  const c = c24(x.t, { set: { door: lerp(0.3, 1, ease(clamp(u / 0.6), "out")), shadow: 0, wallShadow: ease(clamp((u - 0.3) / 1.1), "out") }, fini: { breatheT: 3.6 } });
   // FIX-D1 7: the star night-light's pool on Fini's face and pillow (screen-blended, pale gold)
   return push(lerp(1, 1.06, E(u / x.dur)), 420, 1100, () => c.svg + lampPool(290, 1110, 340, 0.7, "#ffe08a", 0.9) + lampPool(766, 1120, 260, 0.3, "#ffe08a", 1));
 }, cap(380));
@@ -603,21 +648,23 @@ const FINI_DOOR = [HS.finiDoor.x + 30, 1150];   // the hand reaches toward Fini'
 shot("25", () => LN("L23").end + 0.4, (u, x) => {
   const t = x.t, crack = HAVE.hallCrack ? 1 - 0.06 * Math.sin(Math.PI * clamp((u - 0.6) / 0.8)) : 1, set = K.hall(HALL, t, { state: "night", threat: 0.6, kr: 0, ph: 0, crack });
   const kr = hallKrAtFini(t, FINI_DOOR), edge = set.slots.resiLeafEdge;
-  const resi = resiHall({ pose: "door", view: 40, k: 9, tremble: 0.6, look: 0.8, blink: blinkAt(t, [66.4]), breatheT: 1.6 }, [250, 860], t);
+  const resi = resiHall({ pose: "door", view: 40, k: 9, cape: 1, tremble: 0.6, look: 0.8, blink: blinkAt(t, [66.4]), breatheT: 1.6 }, [250, 860], t);   // FIX-SOL1 16: the orange cape (blanket) already in 25
   return push(lerp(1, 1.03, E(u / x.dur)), 300, 900, () => { faceS(resi.anchors.head, 100); return set.svg + `<clipPath id="krc25"><rect x="${edge.x}" y="0" width="${1080 - edge.x}" height="${H}"/></clipPath><g clip-path="url(#krc25)">${kr.svg}${kr.hands}</g>` + resi.svg; });
 }, cap(1500));
 // ---- 26 L25 she steps out into the hall and calls out to it
 shot("26", () => LN("L24").end + 0.5, (u, x) => {
   const t = x.t, set = K.hall(HALL, t, { state: "night", threat: 0.6, kr: 0, ph: 0, crack: 1 }), kr = hallKrAtFini(t, FINI_DOOR);
   const e = E(u / 0.4), a = E((u - 0.2) / 0.6);
-  const resi = resiHall({ pose: "oath", view: 150, k: 9, tremble: 0.5, talk: talkAt(x.ln, x.lu), armR: { pose: "H4", to: [lerp(-14, -12.5, a), lerp(-88, -150, a)] } }, [lerp(240, 300, e), 820], t);
-  faceS(resi.anchors.head, 100);
-  return set.svg + kr.svg + kr.hands + resi.svg;
+  // FIX-SOL1 17: the raised arm swings out a little on the way up (x - 26 sin(pi a)) so the elbow never flips and the hand stays on the sleeve end in every frame
+  const st26 = { pose: "oath", view: 150, k: 9, tremble: 0.5, talk: talkAt(x.ln, x.lu), armR: { pose: "H4", to: [lerp(-14, -12.5, a) - 26 * Math.sin(Math.PI * a), lerp(-88, -150, a)] } };
+  const resi = resiHall(st26, [lerp(240, 300, e), 820], t), sh = pt2(resiHall(st26, [300, 820], t).anchors.collar);
+  // FIX-SOL1 16: a clearly new angle: the camera 1.3x closer, centred on her shoulder (zoom about the collar point)
+  return push(1.3, sh[0], sh[1], () => { faceS(resi.anchors.head, 100); return set.svg + kr.svg + kr.hands + resi.svg; });
 }, cap(1500));
 // ---- 26b L25 her raised hand shows the plaster: the proof (screen px, front view)
 shot("26b", () => WD("L25", "i") - 0.12, (u, x) => {
   const t = x.t, cm = camF(600, 900, 2.0), set = K.hall(cm, t, { state: "night", threat: 0.7, kr: 0, ph: 0, crack: 1 });
-  const resi = resiHall({ pose: "oath", view: 0, k: 13, plasterShow: 1, eyeOpen: 1.3, tremble: 0.4, look: 0.7, talk: talkAt(x.ln, x.lu) }, [420, 1080], t);
+  const resi = resiHall({ pose: "oath", view: 0, k: 13, plasterShow: 1, shards: 1, eyeOpen: 1.3, tremble: 0.4, look: 0.7, talk: talkAt(x.ln, x.lu) }, [420, 1080], t);
   return push(lerp(1, 1.05, E(u / x.dur)), 420, 1000, () => { faceS(resi.anchors.head, 140); return set.svg + resi.svg; });
 }, cap(1560));
 // ---- 27 L26 it turns: its head swings all the way round to her on a wrong neck; the claw leaves Fini's blanket
@@ -639,21 +686,39 @@ shot("27", () => LN("L25").end + 0.3, (u, x) => {
 const CAM28 = camF(700, 1150, 2.45);
 shot("28", () => LN("L26").end + 0.45, (u, x) => {
   const t = x.t, set = K.hall(CAM28, t, { state: "attack", kr: 0, ph: 0, crack: 1 }), e = ease(clamp(u / x.dur), "in");
-  const r = KB.krampus({ pose: "run", yaw: -20, x: lerp(800, 790, e), y: lerp(1425, 1500, e), k: HK * lerp(1, 1.45, e), steam: 1, light: "hall", rimCol: HAVE.rimCol ? EMBER : undefined, gait: ((t - 71.93) / 0.45) % 1, jaw: 0.8, tongue: 1.2, tongueSwing: 0.6, eyeGlow: 1.2 }, t);
+  const st28 = { pose: "run", yaw: -20, x: lerp(800, 790, e), y: lerp(1425, 1500, e), k: HK * lerp(1, 1.45, e), steam: 1, light: "hall", rimCol: HAVE.rimCol ? EMBER : undefined, gait: ((t - 71.93) / 0.45) % 1, jaw: 0.8, tongue: 1.2, tongueSwing: 0.6, eyeGlow: 1.2 };
+  // FIX-SOL1 18: the hands stay >= 120 screen px (aimed 300 / zoom, the reach clamps ~121 at worst in set px; the tongue hangs plumb under the nose) left / right of the tongue line; the tongue is drawn in front of everything (the creature again, clipped to the tongue column)
+  const r0 = KB.krampus(st28, t), tx = r0.screen.nose[0], gapX = 300 / CAM28.z, w0 = pt2(r0.screen.wrists[0]), w1 = pt2(r0.screen.wrists[1]);
+  const hl = reachKB(st28, "hl", 0, [Math.max(w0[0], tx + gapX), w0[1]], t, 10), hr = reachKB(st28, "hr", 1, [Math.min(w1[0], tx - gapX), w1[1]], t, -10);
+  const r = KB.krampus({ ...st28, hl, hr }, t), tongueFront = `<clipPath id="krt28"><rect x="${n(tx - 45)}" y="${n(r0.screen.nose[1] - 10)}" width="90" height="900"/></clipPath><g clip-path="url(#krt28)">${r.svg}</g>`;
   if (process.env.DBG) { const ys = [r.screen.hornTop[1], r.screen.basketRim[1], ...r.screen.hooves.map((p) => p[1])]; console.error("28", e.toFixed(2), "frame height %", ((Math.max(...r.screen.hooves.map((p) => p[1])) - Math.min(...ys)) * CAM28.z / H * 100).toFixed(1)); }
   const s = 0.01 * W * Math.sin(2 * Math.PI * 3 * t), rs = resiShoulder(t);
-  return shakeG(s, s * 0.6, () => set.svg + K.frame(CAM28, r.svg + r.hands + lampPool(790, 1250, 420, 0.25)) + rs.svg);
+  return shakeG(s, s * 0.6, () => set.svg + K.frame(CAM28, r.svg + r.hands + tongueFront + lampPool(790, 1250, 420, 0.25)) + rs.svg);
 }, { nocap: true, capY: 380 });
 // ---- 29 L27 Resi dives for the loose chain end and grabs it with both hands
+// FIX-SOL1 19 / 20: Resi steps out of the doorway STANDING (stance walk: two real steps, the planted foot fixed), drops (stance kneel1: the knee lands and stays), then kneels (kneelR); each pose switch keeps the ground contact in screen px (the front foot, then the knee).
+// The end ring lies on the floor ahead until the grab, then it is IN her fist (hidden by the clip round the fists) and the chain runs from her fist, in front of her knee, to the Krampus's collar.
 const CAM29 = camF(480, 1500, 1.7);
+const K29 = 3.6, SN29 = Math.sin(40 * Math.PI / 180), CL29 = Math.cos(40 * Math.PI / 180), HX29 = 6 * CL29, STR29 = 62 * 0.34, X0F29 = 420, Y0F29 = 1720;
+const X0K29 = X0F29 + K29 * 3 * SN29;                                                   // kneel1 origin: its knee (x = -HX29) lands where the kneelR knee (-HX29 + 3 sn) stays
+const X0W29 = X0K29 + K29 * (1.15 * HX29 - (HX29 + STR29 / 2 * SN29));                  // walk origin at the end of the steps: its lead foot (HX29 + stride / 2 sn) sits at the kneel1 front foot (1.15 HX29)
+const TW29 = 2 * STR29 * K29 * SN29;                                                    // body travel per walk cycle (2 steps): the planted foot moves -TW29 in the body frame
 shot("29", () => LN("L27").at - 0.2, (u, x) => {
   const t = x.t, set = K.hall(CAM29, t, { state: "attack", kr: 0, ph: 0, crack: 1 });
-  const base = { k: 3.6, pose: "kneelRing", view: 40, light: "hall", rimSide: 1, breathe: 1 }, f1 = KP.resi({ ...base, x: 420, y: 1720 }, t), hf = pt2(f1.anchors.head), e = ease(clamp(u / 0.35), "out");
-  const resi = placeBy(KP.resi, base, "head", [lerp(300, hf[0], e), lerp(1250, hf[1], e)], t), g = [(pt2(resi.anchors.wrL)[0] + pt2(resi.anchors.wrR)[0]) / 2, (pt2(resi.anchors.wrL)[1] + pt2(resi.anchors.wrR)[1]) / 2], lift = 4 * 3.6 * E((u - 0.6) / 0.4);
-  const chain = chainRun([[1100, 1560], [(1100 + g[0]) / 2, (1560 + g[1]) / 2 - lift], g], [3.6, 3.6, 3.6], { ring: 0 });
+  const base = { k: K29, light: "hall", rimSide: 1, breathe: 1, view: 40, cape: 1 };
+  const UW = 0.32, UK = 0.40, UG0 = 0.55, UG1 = 0.78;   // end of the two steps, end of the drop, the grab (ring floor -> fist)
+  const fin = KP.resi({ ...base, pose: "kneelRing", ringFloor: 0, x: X0F29, y: Y0F29 }, t).anchors, fist = [(pt2(fin.handL)[0] + pt2(fin.handR)[0]) / 2, (pt2(fin.handL)[1] + pt2(fin.handR)[1]) / 2];
+  let resi;
+  if (u < UW) { const pr = clamp(u / UW); resi = KP.resi({ ...base, pose: "stand", lean: 12, walk: { phase: -0.5 + pr, stride: STR29 }, x: X0W29 - TW29 + TW29 * pr, y: Y0F29 }, t); }
+  else if (u < UK) resi = KP.resi({ ...base, pose: "kneelRing", stance: "kneel1", kneelSide: -1, ringFloor: 0, x: X0K29, y: Y0F29 }, t);
+  else resi = KP.resi({ ...base, pose: "kneelRing", ringFloor: 0, x: X0F29, y: Y0F29 }, t);
+  const RF = [X0F29 + K29 * 30 * SN29, Y0F29 - 3 * K29], gg = E((u - UG0) / (UG1 - UG0)), P = [lerp(RF[0], fist[0], gg), lerp(RF[1], fist[1], gg)], lift = 4 * K29 * E((u - 0.6) / 0.4) * (1 - gg);
+  const chain = chainRun([[1100, 1560], [(1100 + P[0]) / 2, (1560 + P[1]) / 2 - lift], P], [K29, K29, K29], { ring: 1 });
+  const hid = [pt2(fin.handL), pt2(fin.handR)].map((h) => `M${n(h[0] - 36)},${n(h[1])} a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0 Z`).join(" "), cid = "krc29";
+  const front = `<clipPath id="${cid}"><path clip-rule="evenodd" d="M-2400,-2400 H4600 V4600 H-2400 Z ${u >= UK ? hid : ""}"/></clipPath><g clip-path="url(#${cid})">${chain}</g>`;
   const [sx, sy] = shake(u, 0, 0.4, 0.01);
   faceC(CAM29, resi.anchors.head, 50);
-  return shakeG(sx, sy, () => set.svg + K.frame(CAM29, chain + resi.svg));
+  return shakeG(sx, sy, () => set.svg + K.frame(CAM29, resi.svg + front));
 }, cap(380));
 // ---- 30 L28 she yanks; the Krampus jerks to a stop mid-lunge, its face an inch from hers (held)
 shot("30", () => LN("L27").end + 0.1, (u, x) => {
@@ -674,26 +739,36 @@ const FSTEP = K.CAM.frontStep;
 const figK = (fn, st, h) => { const a = fn({ ...st, x: 0, y: 0, k: 1 }, 0).anchors; return h / (a.floorY - (a.head[1] - 12.3)); };   // k that makes a figure h px tall (floor to head top)
 const chainK = (resi) => (resi.anchors.chainGrip?.linkPx ?? 11 * 14.4) / 11;                                                           // px per cm of the board's chain beside the fist = the fist's own link size
 const stepLayers = (set) => HAVE.stepLayers && set.layers ? set.layers : null;
+// ---- Builder C helpers (Sol R1 21/22/24/25/28/30): ONE chain per shot, drawn by the board; the set's own chain hook is switched off while the set is built
+const noSetChain = (fn, hook = () => "") => { K.useProps({ chain: hook }); try { return fn(); } finally { K.useProps({ chain: K.WIRED.chain }); } };
+const sagPts = (a, b, sag, m = 14) => Array.from({ length: m + 1 }, (_, i) => { const q = i / m; return [lerp(a[0], b[0], q), lerp(a[1], b[1], q) + sag * 4 * q * (1 - q)]; });   // straight run with a parabola sag (px)
+const stepsY = (e, ys, t0) => ys.slice(1).reduce((y, y1, i) => y + (y1 - ys[i]) * E((e - t0 - i * 0.28) / 0.22), ys[0]);   // three eased drops, 0.22 of the shot each, 0.28 apart
+const STEPY = [1268, 1322, 1376, 1436];   // feet on the tread of stair 1, 2, 3, then the snow (set px; the stair slabs start at 1262, 1316, 1370)
+let RING_W = null;   // the Krampus's throat ring in the wide front-step set (crouch 3qB at slots.krampus = shot 33's place), set px
+const krRingW = () => RING_W ??= (() => { const sk = K.frontStep(K.CAM.frontStep, 0, { view: "wide", ph: 0, resi: 0, papa: 0 }).slots.krampus, m = KB.measure({ pose: "crouch", view: "3qB" }); return pt2(KB.krampus({ pose: "crouch", view: "3qB", x: sk.x, y: sk.y, k: sk.h / Math.max(m.hornTop, m.basketRim), light: "snow", steam: 1, chain: 0 }, 0).screen.ring); })();
 // ---- 32 L30 Resi backs out of the front door down the steps, chain in both fists; it follows her out on all fours
 const CAM32 = camF(798, 1180, 1.5);
 shot("32", () => LN("L29").end + 0.5, (u, x) => {
   const t = x.t, e = clamp(u / x.dur), set = K.frontStep(CAM32, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.4 }), ly = stepLayers(set);
-  const kst = { pose: "stalk", view: "front", x: 798, y: lerp(1250, 1290, e), k: 1.7, steam: 1, light: "snow", headPitch: 10, chain: 0, gait: ((t - 79.45) / 0.6) % 1 };
+  const kst = { pose: "stalk", view: "front", x: 798, y: stepsY(e, STEPY, 0.2), k: 1.7, steam: 1, light: "snow", headPitch: 10, chain: 0, gait: ((t - 79.45) / 0.6) % 1 };
   const kr = KB.krampus(kst, t);
   const rst = { pose: "stairs", view: 40, k: 1.9, light: "snow", breathe: 1, ...(HAVE.walk ? { walk: { back: 1 } } : {}) };
-  const resi = KP.resi({ ...rst, x: lerp(798, 760, e), y: lerp(1262, 1420, e) }, t), g = pt2(resi.anchors.chainGrip?.from ?? resi.anchors.handR), ring = kr.screen.ring ?? kr.screen.nose;
+  const resi = KP.resi({ ...rst, x: lerp(798, 760, e), y: stepsY(e, STEPY, 0.08) }, t), g = pt2(resi.anchors.chainGrip?.from ?? resi.anchors.handR), ring = kr.screen.ring ?? kr.screen.nose;
   const chain = chainRun([ring, [(ring[0] + g[0]) / 2, (ring[1] + g[1]) / 2 + 4], g], [1.7, 1.8, 1.9]);
   faceC(CAM32, resi.anchors.head, 30);
   const fig = K.frame(CAM32, kr.svg + kr.hands + chain + resi.svg);
-  return ly ? ly.back + ly.door + fig + ly.front : set.svg + fig;
+  return ly ? ly.back + ly.door + ly.front + fig : set.svg + fig;   // Sol R1 21: both are drawn IN FRONT of the stair slabs, feet on the treads
 }, cap(380));
 // ---- 32b L30 it yanks once; the chain bites her plastered palm; she wraps it twice round her fist (screen px)
 shot("32b", () => WD("L30", "and") - 0.35, (u, x) => {
-  const t = x.t, cm = camF(780, 1170, 1.3), set = K.frontStep(cm, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.4 });
+  const t = x.t, cm = camF(780, 1170, 1.3), set = noSetChain(() => K.frontStep(cm, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.4 }));
   const fx = u < 0.1 ? lerp(520, 540, E(u / 0.1)) : lerp(540, 560, E((u - 0.1) / 0.2));   // the fist is pulled 40 px left by the snap, then settles
-  const st = { k: 8, pose: "stairsClose", view: 40, light: "snow", breathe: 1, chainAcross: E((u - 0.1) / 0.2), wrap: HAVE.wrapT ? lerp(0, 2, E((u - 0.5) / 1.1)) : (u < 1.0 ? 0 : 2) };
-  const resi = placeBy(KP.resi, st, "wrR", [fx, 1250], t), g = pt2(resi.anchors.chainGrip?.from ?? resi.anchors.wrR), ck = 14.4 * 8 / 40;
-  const chain = KB.chainSvg([g, [g[0] - 700, g[1] - 800]], ck, { endRing: 0 });
+  const wr = HAVE.wrapT ? lerp(0, 2, E((u - 0.5) / 1.1)) : (u < 1.0 ? 0 : 2), st = { k: 8, pose: "stairsClose", view: 40, light: "snow", breathe: 1, chainAcross: E((u - 0.1) / 0.2), wrap: wr };
+  const resi = placeBy(KP.resi, st, "wrR", [fx, 1250], t), cg = resi.anchors.chainGrip, w0 = pt2(resi.anchors.wrR);
+  // Sol R1 22: ONE chain, from where the lib's wound stub ends (the stub grows with wrap - 1) down-left out of the frame toward the Krampus (link = 11 x Resi's k, like the links on her fist)
+  const sp = cg ? [cg.from[0] - cg.dir[0] * 21 * 8 * (1 - clamp(wr - 1)), cg.from[1] - cg.dir[1] * 21 * 8 * (1 - clamp(wr - 1))] : w0;
+  const chain = KB.chainSvg(sagPts(sp, [sp[0] - 1100, sp[1] + 900], 90), 8, { endRing: 0 });
+  if (process.env.DBG) console.error("32b stub", sp.map(Math.round), "tail ring px", cg ? Math.round(30 * 8) : 0);
   const [sx, sy] = shake(u, 0.1, 0.3, 0.02);
   return shakeG(sx, sy, () => set.svg + chain + resi.svg);
 }, cap(380));
@@ -705,19 +780,22 @@ shot("33", () => LN("L30").end + 0.4, (u, x) => {
 // ---- 34 L31 from the dark doorway behind her, Mama's warm voice; Resi half turns toward it
 const CAM34 = camF(798, 1150, 2.0);
 shot("34", () => LN("L31").at - 0.3, (u, x) => {
-  const t = x.t, set = K.frontStep(CAM34, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.3 }), sr = set.slots.resi;
+  const t = x.t, set = noSetChain(() => K.frontStep(CAM34, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.3 })), sr = set.slots.resi;
   const kr = figK(KP.resi, { pose: "seat", flip: -1, light: "snow" }, sr.h);
   const resi = KP.resi({ x: 798, y: 1262, k: kr, pose: "seat", flip: -1, light: "snow", breathe: 1, headTurn: lerp(0, 70, E((u - 0.2) / 0.8)), blink: blinkAt(t, [86.3]), brow: lerp(0, 0.5, E(u / 2.0)), ...(u >= 1.6 ? { mouth: "o" } : {}), ...(HAVE.fistOpen ? { fistOpen: lerp(0, 0.2, E((u - 2.0) / 0.5)) } : {}) }, t);
-  const g = pt2(resi.anchors.chainGrip.from), chain = chainRun([g, [g[0] - 120, g[1] + 90], [g[0] - 300, g[1] + 120]], [chainK(resi), chainK(resi), chainK(resi)]);
+  const g = pt2(resi.anchors.chainGrip.from), chain = KB.chainSvg(sagPts(g, krRingW(), 70), chainK(resi), { endRing: 0 });   // Sol R1 22: ONE chain, her fist -> the collar ring in the snow (set px)
+  if (process.env.DBG) console.error("34 tail ring px (screen)", Math.round(30 * kr * 2.0 * 1.05), "ring", krRingW().map(Math.round));
   return push(lerp(1, 1.05, E(u / x.dur)), 800, 1150, () => { faceC(CAM34, resi.anchors.head, 110); return set.svg + K.frame(CAM34, chain + resi.svg); });
 }, cap(1560));
 // ---- 34b L31 her grip opens a little (screen px, the fists in the lap)
 const seatClose = (t, o) => {
-  const kk = o.k ?? 34, cm = camF(800, o.z ? 1170 : 1330, o.z ?? 4 * kk / 34), set = K.frontStep(cm, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.3, ...o.set });
-  const st = { k: kk, pose: "seat", flip: -1, light: "snow", breathe: 1, ...(HAVE.fistOpen ? { fistOpen: o.open } : {}) };
-  const resi = placeBy(KP.resi, st, "wrR", [540, o.y ?? 1100], t), g = pt2(resi.anchors.chainGrip.from);
-  if (process.env.DBG) console.error("seatClose link px", (11 * chainK(resi)).toFixed(0));
-  const chain = KB.chainSvg([g, [g[0] - 420, g[1] + 380]], chainK(resi), { endRing: 0, phase: o.phase ?? 0 });
+  // Sol R1 25: Resi's seat origin (her hips) sits ON the top stair's tread (set y 1262); the camera zoom makes her k the same scale as the set's (k / set k), so the stair fronts are as tall as her legs
+  const kk = o.k ?? 34, st = { k: kk, pose: "seat", flip: -1, light: "snow", breathe: 1, ...(HAVE.fistOpen ? { fistOpen: o.open } : {}) };
+  const z = o.z ?? kk / figK(KP.resi, { pose: "seat", flip: -1, light: "snow" }, 300), w0 = pt2(KP.resi({ ...st, x: 0, y: 0 }, t).anchors.wrR), ox = 540 - w0[0], oy = (o.y ?? 1100) - w0[1];
+  const cm = camF(798 - (ox - 540) / z, 1262 - (oy - 960) / z, z), set = noSetChain(() => K.frontStep(cm, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.3, ...o.set }));
+  const resi = KP.resi({ ...st, x: ox, y: oy }, t), g = pt2(resi.anchors.chainGrip.from);
+  if (process.env.DBG) console.error("seatClose z", z.toFixed(2), "origin", Math.round(ox), Math.round(oy), "link px", (11 * chainK(resi)).toFixed(0), "tail ring px", Math.round(30 * kk));
+  const chain = KB.chainSvg(sagPts(g, [g[0] - 1100, g[1] + 950], 70), chainK(resi), { endRing: 0, phase: o.phase ?? 0 });   // one chain out of the frame toward the Krampus, no loose end
   return set.svg + chain + resi.svg;
 };
 // FIX-D1 4: a medium shot on the step from the yard side (shot 34's set, Resi, doorway behind her), face >= 220 px, fists on the chain at the frame bottom
@@ -727,8 +805,8 @@ shot("34b", () => WD("L31", "you'll") - 0.2, (u, x) => {
   const kr = figK(KP.resi, { pose: "seat", flip: -1, light: "snow" }, sr.h);
   const st = { x: 798, y: 1262, k: kr, pose: "seat", flip: -1, light: "snow", breathe: 1, headTurn: lerp(70, 76, E(u / x.dur)), mouth: "o", blink: blinkAt(t, [87.2]), brow: 0.5, fistOpen: lerp(0, 0.4, E((u - 0.1) / 0.6)) };
   const resi = KP.resi(st, t), hd = pt2(resi.anchors.head), fy = pt2(resi.anchors.chainGrip.from)[1];
-  const cm = camF(hd[0] + 20, hd[1] + 180 / Z34B, Z34B), set = K.frontStep(cm, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.3 });
-  const g = pt2(resi.anchors.chainGrip.from), chain = chainRun([g, [g[0] - 120, g[1] + 90], [g[0] - 300, g[1] + 120]], [chainK(resi), chainK(resi), chainK(resi)]);
+  const cm = camF(hd[0] + 20, hd[1] + 180 / Z34B, Z34B), set = noSetChain(() => K.frontStep(cm, t, { view: "wide", ph: 0, resi: 0, papa: 0, threat: 0.3 }));
+  const g = pt2(resi.anchors.chainGrip.from), chain = KB.chainSvg(sagPts(g, krRingW(), 70), chainK(resi), { endRing: 0 });   // Sol R1 22: the same ONE chain as shot 34
   if (process.env.DBG) console.error("34b head px", (21 * kr * Z34B).toFixed(0), "fist screen y", (960 + (fy - cm.y) * Z34B).toFixed(0), "link px", (11 * chainK(resi) * Z34B).toFixed(0));
   faceC(cm, resi.anchors.head, 110);
   return push(lerp(1, 1.03, E(u / x.dur)), 540, 1100, () => set.svg + K.frame(cm, chain + resi.svg));
@@ -759,28 +837,31 @@ const REV = (u, x, o) => {
 shot("36", () => LN("L33").at - 0.3, (u, x) => REV(u, x, { moon: 1, smile: lerp(1, 0, E((u - 0.8) / 0.6)), open: lerp(0.4, 0, E((u - 0.3) / 0.3)), turn: lerp(50, 0, E(u / 0.4)), nod: 0, push: lerp(1, 1.03, E(u / x.dur)) }), cap(380));
 shot("37", () => WD("L33", "for", 1) - 0.3, (u, x) => REV(u, x, { moon: lerp(1, 0.35, clamp(u / x.dur)), smile: 0, open: 0, turn: 0, nod: TR([[0.3, 0], [0.8, 12], [0.9, 6], [1.3, 18]], u), kr: { ear: E((u - 0.9) / 0.2), headLift: 6 * E((u - 0.9) / 0.2) }, push: 1.03 }), cap(380));
 // ---- 37b (silent) one finger slips; the chain slides one link (screen px)
-shot("37b", () => LN("L33").end + 0.1, (u, x) => seatClose(x.t, { k: 8, z: 1.3, y: 1250, set: { moon: 0.35, threat: 0.6 }, open: lerp(0, 0.6, E((u - 0.2) / 0.25)), phase: E((u - 0.45) / 0.15) }), { nocap: true, capY: 380 });
+shot("37b", () => LN("L33").end + 0.1, (u, x) => seatClose(x.t, { k: 8, y: 1250, set: { moon: 0.35, threat: 0.6 }, open: lerp(0, 0.6, E((u - 0.2) / 0.25)), phase: E((u - 0.45) / 0.15) }), { nocap: true, capY: 380 });
 
 // ---------------------------------------------------------------- 95-113 s: the morning and YOU
 // ---- 38 L34 pink-gold morning: Papa opens the front door; Resi asleep on the step against the post
 const CAM38 = camF(798, 1180, 1.5);
+// Sol R1 26/27/28: Resi sits ON the top stair's tread beside the left jamb (hips at set y 1268), Papa stands in the open doorway behind her; ONE chain from her fist to the collar in the snow, link = 11 x her k
+const RESI38 = (t) => KP.resi({ x: 735, y: 1268, k: 1.9, pose: "asleepSide", view: 40, light: "dawn", breathe: 1 }, t);
+const CHAIN38 = (g) => KB.chainSvg(sagPts(g, [440, 1620], 70), 1.9, { endRing: 0 });
+const PAPA38 = (t, u, sl) => KP.papa({ x: sl.papa?.x ?? 798, y: 1262, k: figK(KP.papa, { pose: "stand", light: "dawn" }, sl.papa?.h ?? 440), pose: "stand", light: "dawn", breathe: 1, lookY: 0.8, eyeOpen: lerp(1, 1.3, E((u - 0.8) / 0.2)) }, t);
 shot("38", () => LN("L33").end + 1.3, (u, x) => {
-  const t = x.t, set = K.frontStep(CAM38, t, { view: "wide", morning: 1, ph: 0, resi: 0, papa: 0 }), ly = stepLayers(set), sl = set.slots;
+  const t = x.t, set = noSetChain(() => K.frontStep(CAM38, t, { view: "wide", morning: 1, ph: 0, resi: 0, papa: 0 })), ly = stepLayers(set), sl = set.slots;
   const pk = figK(KP.papa, { pose: "stand", light: "dawn" }, sl.papa?.h ?? 440);
   const papa = KP.papa({ x: sl.papa?.x ?? 798, y: lerp(1240, 1262, ease(clamp(u / 0.5), "out")), k: pk, pose: "stand", light: "dawn", breathe: 1, lookY: 0.8, eyeOpen: lerp(1, 1.3, E((u - 0.8) / 0.2)) }, t);
-  const resi = KP.resi({ x: 700, y: 1290, k: 1.9, pose: "asleepSide", view: 40, light: "dawn", breathe: 1 }, t), g = pt2(resi.anchors.chainGrip?.from ?? resi.anchors.wrR);
-  const chain = chainRun([g, [g[0] - 140, g[1] + 25], [g[0] - 300, g[1] + 45]], [chainK(resi), chainK(resi), chainK(resi)]);
+  const resi = RESI38(t), g = pt2(resi.anchors.chainGrip?.from ?? resi.anchors.wrR);
   faceC(CAM38, papa.anchors.head, 28);
-  const fig = K.frame(CAM38, chain + resi.svg + papa.svg);
-  return push(lerp(1, 1.05, E(u / x.dur)), 760, 1250, () => (ly ? ly.back + ly.door + fig + ly.front : set.svg + fig));
+  const back = K.frame(CAM38, papa.svg), fore = K.frame(CAM38, resi.svg + CHAIN38(g));
+  return push(lerp(1, 1.05, E(u / x.dur)), 760, 1250, () => (ly ? ly.back + ly.door + back + ly.front + fore : set.svg + back + fore));
 }, cap(1560));
-// ---- 38b L34 the chain is still wrapped in her fist (screen px)
+// ---- 38b L34 the chain is still wrapped in her fist: the same place on the step as 38, 4.2x closer (camera zoom = 8 / 1.9); Papa still stands in the doorway behind her
 shot("38b", () => WD("L34", "the", 1) - 0.12, (u, x) => {
-  const t = x.t, cm = camF(700, 1170, 1.3), set = K.frontStep(cm, t, { view: "wide", morning: 1, ph: 0, resi: 0, papa: 0 });
-  const resi = placeBy(KP.resi, { k: 8, pose: "asleepSide", view: 40, light: "dawn", breathe: 1, wrap: 1, frost: 1 }, "wrR", [540, 1250], t), g = pt2(resi.anchors.chainGrip?.from ?? resi.anchors.wrR);
-  const chain = KB.chainSvg([g, [g[0] - 700, g[1] + 120]], 14.4 * 8 / 30, { endRing: 0 });
-  if (process.env.DBG) console.error("38b chain link px", (11 * 14.4 * 8 / 30).toFixed(0));
-  return push(lerp(1, 1.05, E(u / x.dur)), 540, 1050, () => set.svg + chain + resi.svg);
+  const t = x.t, Z = 8 / 1.9, resi = RESI38(t), w = pt2(resi.anchors.wrR), g = pt2(resi.anchors.chainGrip?.from ?? w);
+  const cm = camF(w[0], w[1] - 290 / Z, Z), set = noSetChain(() => K.frontStep(cm, t, { view: "wide", morning: 1, ph: 0, resi: 0, papa: 0 })), ly = stepLayers(set);
+  const papa = PAPA38(t, 2, set.slots), back = K.frame(cm, papa.svg), fore = K.frame(cm, resi.svg + CHAIN38(g));
+  if (process.env.DBG) console.error("38b link px", (11 * 1.9 * Z).toFixed(0), "fist", w.map(Math.round));
+  return push(lerp(1, 1.05, E(u / x.dur)), 540, 1050, () => (ly ? ly.back + ly.door + back + ly.front + fore : set.svg + back + fore));
 }, cap(380));
 // ---- 39 L35 we follow the chain across the snow up to the collar
 const CAM39A = camF(420, 1700, 1.7), CAM39B = camF(520, 1350, 1.7);
@@ -819,7 +900,21 @@ shot("41", () => LN("L36").end + 0.3, (u, x) => {
   return push(lerp(1, 1.06, E(u / x.dur)), 540, 1100, () => set.svg + figs);
 }, cap(1560));
 // ---- 42 / 42b / 42c L38 a free chain end slides in under your door toward you
-const gapDoor = (t, chainIn, cm) => K.yourDoor(cm, t, { view: "gap", chainIn, threat: 0.5 }).svg;
+// Sol R1 30: the gap chain is drawn link by link from its LEADING END back (ring centre, then a link centre every 9 + 7.2 j cm at the local perspective scale k), so the end ring always touches the last link and the chain slides in under the door (clip at the door's lower edge) ring first
+const gapChain = (pts, ks, st = {}) => {
+  const m = pts.length - 1, L = [0]; for (let i = 1; i <= m; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const at = (d) => { let i = 1; while (i < m && L[i] < d) i++; const a = pts[i - 1], b = pts[i], q = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1), kk = lerp(ks[i - 1], ks[Math.min(i, ks.length - 1)], clamp(q, 0, 1)); return { p: [lerp(a[0], b[0], q), lerp(a[1], b[1], q)], k: kk, d: [(b[0] - a[0]) / ((L[i] - L[i - 1]) || 1), (b[1] - a[1]) / ((L[i] - L[i - 1]) || 1)] }; };
+  const ground = clamp((1 - (st.flat ?? st.ringRy ?? 1)) / 0.55), YB = 973;
+  const e = at(L[m]); let s = KB.chainSvg([[e.p[0] - e.d[0], e.p[1] - e.d[1]], e.p], e.k, { endRing: 1, ground }), d = L[m] - 9 * e.k;
+  for (let j = 0; d > -400 && j < 80; j++) {
+    const c = at(Math.max(d, 0)), p = d < 0 ? [c.p[0] + c.d[0] * d, c.p[1] + c.d[1] * d] : c.p, h = 3.6 * c.k;
+    if (p[1] < YB - 20 * c.k) break;
+    s += KB.chainSvg([[p[0] - c.d[0] * h, p[1] - c.d[1] * h], [p[0] + c.d[0] * h, p[1] + c.d[1] * h]], c.k, { endRing: 0, ground, phase: j });
+    d -= 7.2 * c.k;
+  }
+  return `<clipPath id="krgapclip"><rect x="-600" y="${YB}" width="2400" height="2400"/></clipPath><g clip-path="url(#krgapclip)">${s}</g>`;
+};
+const gapDoor = (t, chainIn, cm) => noSetChain(() => K.yourDoor(cm, t, { view: "gap", chainIn, threat: 0.5 }), gapChain).svg;
 shot("42", () => LN("L37").end + 0.3, (u, x) => gapDoor(x.t, lerp(0, 0.45, ease(clamp((u - 0.3) / 1.41), "in")), K.CAM.doorGap), cap(380));
 shot("42b", () => WD("L38", "grab") - 0.2, (u, x) => gapDoor(x.t, lerp(0.45, 0.7, clamp(u / x.dur)), camF(540, 1350, 1.5)), cap(380));
 shot("42c", () => WD("L38", "and") - 0.12, (u, x) => push(lerp(1, 1.04, clamp(u / x.dur)), 540, 960, () => gapDoor(x.t, u < 1.9 ? lerp(0.7, 0.9, ease(clamp(u / 1.9), "out")) : 0.9, camF(540, 1600, 1.9))), cap(380));
