@@ -20,6 +20,10 @@
 //   headPitch deg added to 35 (70 when its face looks at us) | headTilt deg | headLift cm | headLevel 0..1 | look -1..1 | eyeGlow 0..2 | ear 0..1
 //   MOUTH jaw 0..1 (gape 12 at the tip) | speak 0..1 + speakShape "open"|"o"|"wide"|"m" (front 6.5 only) | smile 0..1 (corners back 4, lips part 1.2)
 //   | snarl 0..1 | tongue 0..1.2 (30 long, hangs plumb) + tongueSwing 0..1 (0.3) | drip null | s | nostril 0..1 | steam 0..1 (1) | puffAge s
+//   (3 Dec fixes) tongue = flat, 9 wide at the root -> 3 at the tip, slight S, centre groove, one highlight, a drop at the tip (drip null hides it);
+//   FRONT view (yaw under ~37): muzzle 22 wide at the eyes -> 11 at the nose, split lip line from under the pad to under the eyes, open states drop the jaw
+//   (speak o 5 / open 6 / wide 5 / m 0, snarl 4, jaw keeps gape 12); sockets = dark wedges; stalk: hands 70 ahead, elbows back.
+//   Basket: round body (bulge 6 %), rim drawn as an ellipse (minor >= 0.3 major), woven withies, two straps over the shoulders.
 // PROPS  collar 1|0 | chain 1|0 | chainLen 320 | chainTo [x, z] cm (the chain runs from the throat ring across the floor to that point)
 //   | chainVia (ringWorld) => [[x,y,z]...] (path after the throat ring, body cm) | chainPts | chainRing 0 hides the end ring | basket 1|0 | ice 1|0
 // SIZES (spec 6 + Fable): head 40 nose to nape, 19 brow to jaw, 18 wide at the eye line; arm 136 (upper 54, fore 50, hand 32) one tapering outline
@@ -168,6 +172,55 @@ function linksCm(pts, o = {}) {
 }
 export function chainSvg(ptsPx, k = 4, o = {}) { const p = ptsPx.map((q) => [q[0] / k, q[1] / k]); return `<g transform="scale(${F(k)})">${linksCm(p, { lw: Math.max(0.5, 1.2 / k), ...o })}</g>`; }
 
+// ================================================================ the Kraxe body (director fix 3, 3 Dec): a ROUND body, the radii bulge 6 % at mid height;
+// the rim reads as an ELLIPSE (minor axis at least 0.3 of the major, near half low); the weave = woven withies, staggered curved strokes over the dark stakes
+const BULGE = (v) => 1 + 0.06 * Math.sin(Math.PI * v);
+function rimEllipse(surf, prj, depF, A) {
+  const N = 48, ring = Array.from({ length: N }, (_, i) => surf(i / N * TAU, 1));
+  const c3 = ring.reduce((a, p) => v3.add(a, v3.mul(p, 1 / N)), [0, 0, 0]), c = prj(c3), up = prj(v3.add(c3, A)), ax = n2([up[0] - c[0], up[1] - c[1]]), pp = [-ax[1], ax[0]];
+  let major = 0, minor = 0;
+  for (const p3 of ring) { const p = prj(p3), d = [p[0] - c[0], p[1] - c[1]]; major = Math.max(major, Math.abs(d[0] * pp[0] + d[1] * pp[1])); minor = Math.max(minor, Math.abs(d[0] * ax[0] + d[1] * ax[1])); }
+  minor = Math.max(minor, 0.3 * major);
+  const at = (ph) => { const p3 = surf(ph, 1), p = prj(p3), d = [p[0] - c[0], p[1] - c[1]], x = d[0] * pp[0] + d[1] * pp[1], sg = depF(v3.sub(p3, c3)) >= 0 ? -1 : 1, yy = sg * minor * Math.sqrt(Math.max(0, 1 - (x / (major || 1)) ** 2)); return [c[0] + pp[0] * x + ax[0] * yy, c[1] + pp[1] * x + ax[1] * yy]; };
+  return { at, pts: Array.from({ length: N }, (_, i) => at(i / N * TAU)), c, ax };
+}
+function withiesSvg(surf, prj, facing, det, lw) {
+  const rows = 9, NS = 14, dph = TAU / NS, w = 55 / rows * 0.6; let s = "";
+  for (let j = 0; j < rows; j++) {
+    const v = 0.03 + (j + 0.5) / rows * 0.92, col = j < 3 ? C.basketS : C.basket, hi = mixc(col, "#ffffff", 0.2);
+    for (let i = 0; i < NS; i++) {
+      const ph0 = (i + 0.5 * (j % 2)) * dph; if (facing(ph0, v) < 0.02) continue;
+      const pts = Array.from({ length: 7 }, (_, q) => { const u = q / 6; return prj(surf(ph0 + (u - 0.5) * dph * 1.05, v + 0.014 * Math.sin(Math.PI * u) + jit(i * 31 + j, 0.004))); });
+      const d = `M${pts.map(pt).join("L")}`;
+      s += `<path d="${d}" stroke="${INK}" stroke-width="${F(w + 2 * lw)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${col}" stroke-width="${F(w)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (det) s += `<path d="M${pts.slice(1, 5).map((p) => pt([p[0], p[1] - w * 0.22])).join("L")}" stroke="${hi}" stroke-width="${F(w * 0.16)}" fill="none" stroke-linecap="round"/>`;
+    }
+  }
+  return s;
+}
+// the opening, the hoop, the loose withies arching over it and the ice lumps, all on the rim ellipse (shared by the body basket and kraxeSvg)
+function rimSvg(E, lwB, o = {}) {
+  let s = `<path d="${dpoly(E.pts)}" fill="${C.gap}"/>`;
+  s += `<path d="${dpoly(E.pts)}" fill="none" stroke="${INK}" stroke-width="${F(3 + 2 * lwB)}" stroke-linejoin="round"/><path d="${dpoly(E.pts)}" fill="none" stroke="${C.basketS}" stroke-width="3" stroke-linejoin="round"/>`;
+  if (o.withies !== 0) for (let i = 0; i < 5; i++) {
+    const a0 = (0.08 + i * 0.17 + 0.03 * hh(i + 9)) * TAU, a1 = a0 + Math.PI * (0.75 + 0.3 * hh(i + 19)), P0 = E.at(a0), P2 = E.at(a1), hgt = 5 + 4 * hh(i + 2), Pm = [(P0[0] + P2[0]) / 2 + E.ax[0] * hgt * 2, (P0[1] + P2[1]) / 2 + E.ax[1] * hgt * 2];
+    const pts = Array.from({ length: 10 }, (_, j) => { const u = j / 9; return [(1 - u) * (1 - u) * P0[0] + 2 * u * (1 - u) * Pm[0] + u * u * P2[0], (1 - u) * (1 - u) * P0[1] + 2 * u * (1 - u) * Pm[1] + u * u * P2[1]]; });
+    const rb = ribbonPts(pts, (u) => 0.75 * (1 - u * 0.75), (u) => 0.75 * (1 - u * 0.75), true);
+    s += `<path d="${dpoly(rb.poly)}" fill="${C.basket}" stroke="${INK}" stroke-width="${F(lwB * 0.7)}" stroke-linejoin="round"/>`;
+  }
+  if (o.ice ?? 1) {
+    // ice: 10 lumps 4-5 across with flat bottoms ON the hoop, in 3 groups; underside #a8c8f0; 3 icicles 6-10
+    const groups = [0.1, 0.42, 0.72], up = E.ax, sd = [-up[1], up[0]]; let n = 0;
+    for (let gI = 0; gI < 3; gI++) for (let j = 0; j < (gI === 0 ? 4 : 3); j++, n++) {
+      const ph = (groups[gI] + j * 0.035 + 0.01 * hh(n + 3)) * TAU, p = E.at(ph), r = 2 + 0.5 * hh(n + 31), base = [p[0] - up[0] * 0.6, p[1] - up[1] * 0.6];
+      const lump = [[base[0] - sd[0] * r, base[1] - sd[1] * r], [base[0] - sd[0] * r * 0.9 + up[0] * r * 0.9, base[1] - sd[1] * r * 0.9 + up[1] * r * 0.9], [base[0] + up[0] * r * 1.5 + sd[0] * jit(n, 0.6), base[1] + up[1] * r * 1.5 + sd[1] * jit(n, 0.6)], [base[0] + sd[0] * r * 0.9 + up[0] * r * 0.8, base[1] + sd[1] * r * 0.9 + up[1] * r * 0.8], [base[0] + sd[0] * r, base[1] + sd[1] * r]];
+      s += `<path d="${smoothD(lump, true, 0.5)}" fill="${C.ice}" stroke="${INK}" stroke-width="${F(lwB * 0.7)}" stroke-linejoin="round"/><path d="M${pt(lump[0])}L${pt(lump[4])}L${pt([lump[4][0] + up[0] * 1.1, lump[4][1] + up[1] * 1.1])}L${pt([lump[0][0] + up[0] * 1.1, lump[0][1] + up[1] * 1.1])}Z" fill="${C.iceS}"/>`;
+    }
+    [0.2, 0.47, 0.78].forEach((u, i) => { const p = E.at(u * TAU), L = 6 + 4 * hh(i + 3); if ((p[0] - E.c[0]) * up[0] + (p[1] - E.c[1]) * up[1] > 0) return; s += `<path d="M${F(p[0] - 1.1)},${F(p[1] + 0.6)}L${F(p[0] + 1.1)},${F(p[1] + 0.6)}L${F(p[0] + 0.2)},${F(p[1] + L)}Z" fill="${C.ice}" stroke="${INK}" stroke-width="${F(lwB * 0.6)}" stroke-linejoin="round"/>`; });
+  }
+  return s;
+}
+
 // ================================================================ the Kraxe weave: 6 bands 7 high over 14 stakes 4 wide (7 seen), offset rows of rounded "over" tiles;
 // lower third darker; gaps #3a2440 1.5 wide (the dark silhouette shows through). surf(ph, v) -> body point, prj -> screen, facing(ph, v) > 0 = seen
 function weaveSvg(surf, prj, facing, rz, det) {
@@ -226,7 +279,7 @@ function mk(o) {
 }
 const POLE_BACK = [-1, 0.35, 0.45], POLE_HANG = [-0.7, 0.05, 0.85];
 const ANCH = [
-  [0, mk({ hip: 38, th: 7.2, crown: 42, nd: 22, rim: 18, hock: 30, hfx: -10, hz: 14, fz: 16, wx: 62, wy: 6, wz: 22, pole: [-1, 0.7, 0.4], pitch: -22, kp: [1, 0.2, 0.25] })],
+  [0, mk({ hip: 38, th: 7.2, crown: 42, nd: 22, rim: 18, hock: 30, hfx: -10, hz: 14, fz: 16, wx: 70, wy: 6, wz: 22, pole: [-1, 0.7, 0.1], pitch: -22, kp: [1, 0.2, 0.25] })],   // Fable 3 stalk: hands 70 ahead of the shoulders, elbows pointing BACK (not out: no crab)
   [0.2, mk({ hip: 70, th: 7.9, crown: 75, nd: 22, rim: 14, hock: 34, hfx: 4, hz: 14, fz: 16, wx: 56, wy: 22, wz: 24, pole: POLE_BACK, pitch: -15, kp: [1, 0.5, 0.25] })],
   [0.5, mk({ hip: 103, th: 52, crown: 158, nd: 24, rim: 9, hock: 38, hfx: 8, hz: 14, fz: 21.5, wx: 22, wy: 30, wz: 34, pole: POLE_HANG })],
   [0.8, mk({ hip: 128, th: 64, crown: 190, nd: 25, rim: 12, hock: 41, hfx: -4, hz: 14, fz: 21.5, wx: 16, wy: 52, wz: 40, pole: POLE_HANG })],
@@ -265,7 +318,8 @@ const bendOf = (A, E, T) => { const u = nrm3(v3.sub(E, A)), w = nrm3(v3.sub(T, E
 
 // ================================================================ head model (head-local: x forward to the nose, y up, z its left; nape at the origin)
 // rings [x, yTop, yBot, halfWidth]: skull skin (bone), cranium fur (stops 2 behind the eye, above the eye line), neck in body code
-const SK = [[0, 7.5, -7.5, 7.5], [8, 9.5, -9, 8.6], [16, 10, -9, 9], [21.6, 8.6, -6.8, 9], [29, 6, -4.8, 6.25], [35, 4.4, -3.6, 5.6], [39, 3.4, -2.8, 5.4], [40.6, 2, -1.6, 3.4]];
+// director fix 2 (3 Dec): the muzzle TAPERS from 22 wide at the eye line to 11 at the nose (no more hourglass box from the front)
+const SK = [[0, 7.5, -7.5, 7.5], [8, 9.5, -9, 8.6], [16, 10, -9, 10], [21.6, 8.6, -6.8, 11], [29, 6, -4.8, 8.2], [35, 4.4, -3.6, 6.5], [39, 3.4, -2.8, 5.5], [40.6, 2, -1.6, 3.6]];
 const FR = [[-5, 8.5, -7.5, 8.8], [1, 11.6, -6.5, 10.8], [8, 12.8, -3.2, 11.4], [14, 12.6, 1.6, 11], [18.5, 11.2, 6.2, 10], [19.8, 10, 7.6, 8.6]];
 const EYE = [21.6, 5.4, 4];
 const ringPts = (r, n = 18) => { const cy = (r[1] + r[2]) / 2, ry = (r[1] - r[2]) / 2; return Array.from({ length: n }, (_, i) => { const a = i / n * TAU; return [r[0], cy + ry * Math.cos(a), r[3] * Math.sin(a)]; }); };
@@ -400,17 +454,21 @@ function build(st0, t, headOnly) {
   // ============================== HEAD (string), used alone or on the body
   const headSvg = () => {
     const jawA = cl(st.jaw ?? 0), spk = cl(st.speak ?? 0), smi = cl(st.smile ?? 0), snr = cl(st.snarl ?? 0), shape = st.speakShape ?? "open";
-    const gapAt = (x) => { let g = jawA * 12 * cl((x - 14) / 26); g = Math.max(g, smi * 1.2 * cl((x - 10) / 4)); const spW = shape === "m" ? 0.12 : shape === "o" ? 1.5 : shape === "wide" ? 1.1 : 1.7; g = Math.max(g, spk * spW * sm((x - 33.5) / 2.5)); return g; };
+    // director fix 2 (3 Dec): seen from the FRONT every open state drops the jaw (speak o 5, open 6, wide 5, m 0; snarl 4 cm at the tip; jaw keeps its
+    // gape 12); fw = weight of the front view (0 at the true 3/4), so profile and 3/4 keep their mouths
+    const fw = cl((headVis - 0.8) / 0.15), Dm = fw * Math.max(jawA * 12, spk * ({ o: 5, open: 6, wide: 5, m: 0 }[shape] ?? 6), 4 * snr);
+    const gapAt = (x) => { let g = Math.max(jawA * 12, Dm) * cl((x - 14) / 26); g = Math.max(g, smi * 1.2 * cl((x - 10) / 4)); const spW = shape === "m" ? 0.12 : shape === "o" ? 1.5 : shape === "wide" ? 1.1 : 1.7; g = Math.max(g, spk * spW * sm((x - 33.5) / 2.5)); return g; };
     const liftAt = (x) => snr * 1.8 * cl((x - 16) / 10);
     const xBack = 14 - 4 * smi;                                   // smile: the rear corners draw BACK 4 toward the ears (not up)
     const upY = (x) => lipY(x) + liftAt(x), loY = (x) => lipY(x) - gapAt(x);
     const faceN = (sgz) => { const n = rotH([0, 0, sgz]); return n[0] * cy - n[2] * sy; };   // a side of the muzzle facing us (> 0)
     const nearZ = faceN(1) >= faceN(-1) ? 1 : -1;
+    const hsL = hs;
     // ---- muzzle as a union of segment hulls (concave outline: the hourglass from the front)
-    const segHulls = (rings, clampFn) => { const out = []; for (let i = 0; i < rings.length - 1; i++) { const pts = []; for (const r of [rings[i], rings[i + 1]]) for (const q of ringPts(r, 20)) pts.push(hs(clampFn(q))); out.push(hull2(pts)); } return out; };
+    const segHulls = (rings, clampFn, prj = hs) => { const out = []; for (let i = 0; i < rings.length - 1; i++) { const pts = []; for (const r of [rings[i], rings[i + 1]]) for (const q of ringPts(r, 20)) pts.push(prj(clampFn(q))); out.push(hull2(pts)); } return out; };
     const upperH = segHulls(SK, (q) => q[0] < 11.5 ? q : [q[0], Math.max(q[1], upY(q[0]) + 0.05), q[2]]);
     const lowerR = [[11.5, 9.8, -9, 8.8]].concat(SK.filter((r) => r[0] > 12)).map((r) => [r[0], Math.min(r[1], lipY(r[0])), r[2], r[3]]);
-    const lowerH = segHulls(lowerR, (q) => { const yl = lipY(q[0]); return [q[0], Math.min(q[1], yl) - gapAt(q[0]) * cl((yl - q[1]) / 2 + 1, 0, 1), q[2]]; });
+    const lowerH = segHulls(lowerR, (q) => { const yl = lipY(q[0]); return [q[0], Math.min(q[1], yl) - gapAt(q[0]) * cl((yl - q[1]) / 2 + 1, 0, 1), q[2]]; }, hsL);
     const furH = segHulls(FR, (q) => q);
     const hornSvg = (sg, far) => {
       const pts = hornScreen(sg), sp = bentSpine(pts, 40, 0.5).pts;
@@ -438,6 +496,9 @@ function build(st0, t, headOnly) {
     // ---- head parts
     let s = "";
     const away = hd([30, 0, 0]) < hd([8, 2, 0]) - 2;   // its muzzle points away from us
+    // where the tongue is drawn: away = before the muzzle; front / 3-4 = under the upper muzzle (it hangs out below the nose pad), or in the
+    // open mouth seen from the front; profile = last
+    const tongueAt = away ? "away" : headVis > 0.3 ? (fw > 0 && Dm > 0.5 ? "cavity" : "under") : "late";
     const earOrder = [1, -1].sort((a, b) => hd([12, 6, a * 14]) - hd([12, 6, b * 14]));
     const hornOrder = [1, -1].sort((a, b) => hd([4, 30, a * 8]) - hd([4, 30, b * 8]));
     s += earSvg(earOrder[0]);
@@ -460,6 +521,7 @@ function build(st0, t, headOnly) {
           for (let i = 0; i < 16; i++) m += tooth(true, i, 16); for (let i = 0; i < 14; i++) m += tooth(false, i, 14);
         }
       }
+      if (tongueAt === "under") m += tongueSvg();
       m += unionSvg(upperH.map((p) => dpoly(p)), C.skin, lw);
       return m;
     };
@@ -470,15 +532,40 @@ function build(st0, t, headOnly) {
       if (q34 > 0.05) { const side = []; for (let x = 20; x <= 39; x += 1.5) side.push(hs([x, skTop(x) * 0.55 + upY(x) * 0.45, nearZ * skHW(x, skTop(x) * 0.55 + upY(x) * 0.45) * 0.98])); for (let x = 39; x >= 20; x -= 1.5) side.push(hs([x, upY(x) + 0.3, nearZ * skHW(x, upY(x) + 0.3)])); m += `<path d="${dpoly(side)}" fill="${C.skinS}" opacity="${F(0.75 * q34)}"/>`; }
       // nasal ridge shade plane (front / 3-4): the side away from the light
       if (headVis > 0.15) { const lz = (hs([30, 3, 1])[0] - hs([30, 3, -1])[0]) * R.key[0] > 0 ? -1 : 1, pl = []; for (let x = 21; x <= 38; x += 1.7) pl.push(hs([x, skTop(x) - 0.1, 0])); for (let x = 38; x >= 21; x -= 1.7) pl.push(hs([x, skTop(x) * 0.6, lz * skHW(x, skTop(x) * 0.6) * 0.85])); m += `<path d="${dpoly(pl)}" fill="${C.skinS}" opacity="${F(0.7 * cl(headVis * 1.5))}"/>`;
-        for (const sgz of [1, -1]) { const w0 = [hs([22.5, 1.2, sgz * 8.6]), hs([27.5, 0.2, sgz * 6.9]), hs([23, -1.6, sgz * 8.4])]; m += `<path d="${dpoly(w0)}" fill="${C.skinS}" opacity="${F(0.8 * cl(headVis * 1.5))}"/>`; } }
+        // the cheekbone shade plane under each eye (director fix 2): from under the outer eye corner down the cheek to the lip line; stronger on the side away from the light
+        for (const sgz of [1, -1]) { const on = (x, y, f) => hs([x, y, sgz * skHW(x, y) * f]), w0 = [on(21, 2.6, 1), on(26, 2.2, 0.97), on(31.5, 0.4, 0.95), on(31, upY(31) + 0.5, 0.98), on(23, upY(23) + 0.8, 1.0)], awayS = sgz === lz ? 1 : 0.5; m += `<path d="${smoothD(w0, true, 0.2)}" fill="${C.skinS}" opacity="${F(0.85 * awayS * cl(headVis * 1.5))}"/>`; } }
       // 5 crack lines
       if (detail) for (let i = 0; i < 5; i++) { const sgz = i % 2 ? nearZ : (headVis > 0.3 ? -nearZ : nearZ), x0 = 20.5 + i * 3.4; const pts = [0, 1, 2, 3].map((j) => { const x = x0 + j * 1.5, y = 3.4 - j * 1.1 + jit(i * 9 + j, 0.8); return hs([x, y, sgz * skHW(x, y) * 0.97]); }); if (faceN(sgz) > -0.1 || headVis > 0.3) m += `<path d="M${pts.map(pt).join("L")}" stroke="${C.crack}" stroke-width="${F(Math.max(0.35, 0.5))}" fill="none" stroke-linecap="round"/>`; }
+      // the FRONT mouth (director fix 2): the split lip line runs from under the nose pad out and back to under the eyes; open states drop the
+      // lower lip line by fDrop (cavity, gum strip, needles); closed = a dark slit under the ink line
+      if (fw > 0.01) {
+        const xs = Array.from({ length: 16 }, (_, i) => lerp(xBack, 40.2, i / 15)), zf = (x, y) => skHW(x, y) * 0.84;
+        const U = [1, -1].map((sg) => xs.map((x) => hs([x, lipY(x), sg * zf(x, lipY(x))]))), Lo = [1, -1].map((sg) => xs.map((x) => hsL([x, loY(x), sg * zf(x, loY(x))])));
+        const open = Math.max(...xs.map((x) => gapAt(x))) > 0.3;
+        if (open) {
+          const band = U[0].concat(U[1].slice().reverse(), Lo[1], Lo[0].slice().reverse());
+          m += `<path d="${dpoly(band)}" fill="${C.mouth}" stroke="${C.mouth}" stroke-width="${F(lw * 0.5)}" stroke-linejoin="round"/>`;
+          for (const j of [0, 1]) {
+            const G = U[j].map((p, i) => { const q = Lo[j][i], d = Math.hypot(q[0] - p[0], q[1] - p[1]), g = Math.min(1.2 + 0.6 * liftAt(xs[i]), d * 0.45) / (d || 1); return [p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g]; });
+            m += `<path d="${dpoly(U[j].concat(G.slice().reverse()))}" fill="${C.gums}"/>`;
+            for (let i = 1; i < 15; i++) {
+              const p = U[j][i], q = Lo[j][i], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < 0.6) continue;
+              const u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d], tg = n2([U[j][i + 1][0] - U[j][i - 1][0], U[j][i + 1][1] - U[j][i - 1][1]]), w = 0.5 + 0.15 * hh(i * 3 + j);
+              const lu = Math.min(2.6, d * 0.55) * (0.8 + 0.4 * hh(i + 7 * j)), ll = Math.min(2.2, d * 0.4) * (0.8 + 0.4 * hh(i + 9 * j + 3));
+              m += `<path d="${dpoly([[p[0] - tg[0] * w, p[1] - tg[1] * w], [p[0] + u[0] * lu, p[1] + u[1] * lu], [p[0] + tg[0] * w, p[1] + tg[1] * w]])}" fill="${C.teeth}"/>`;
+              if (i % 2) m += `<path d="${dpoly([[q[0] - tg[0] * w, q[1] - tg[1] * w], [q[0] - u[0] * ll, q[1] - u[1] * ll], [q[0] + tg[0] * w, q[1] + tg[1] * w]])}" fill="${C.teeth}"/>`;
+            }
+            m += `<path d="M${Lo[j].map(pt).join("L")}" stroke="${INK}" stroke-width="${F(lw * 0.85)}" fill="none" stroke-linecap="round"/>`;
+          }
+          if (tongueAt === "cavity") m += tongueSvg();
+        } else for (const j of [0, 1]) m += `<path d="M${U[j].map(pt).join("L")}" stroke="${C.mouth}" stroke-width="${F(Math.max(lw * 1.6, 0.9) * fw)}" fill="none" stroke-linecap="round"/>`;
+      }
       // nose pad: a dark heart wrapping the tip, 7 x 4; 2 slit nostrils 3 x 1 at 30 deg
       const pad = []; for (const r of [[37.3, 3.9, -0.4, 5.2], [39.2, 3.3, -0.2, 4.8], [40.7, 2, -0.6, 3.3]]) for (const q of ringPts(r, 18)) if (q[1] >= lipY(q[0]) + liftAt(q[0]) + 0.1) pad.push(hs(q));
       const padH = hull2(pad); m += `<path d="${smoothD(padH, true, 0.3)}" fill="${C.nose}" stroke="${INK}" stroke-width="${F(lw * 0.8)}" stroke-linejoin="round"/>`;
       if (headVis > 0.1) { const a = hs([39.6, 3.2, 0]), b = hs([40.6, 1.2, 0]); m += `<path d="M${pt(a)}L${pt(b)}" stroke="${INK}" stroke-width="${F(lw * 0.9)}" stroke-linecap="round" opacity="${F(cl(headVis * 2))}"/>`; }
       const nf = 1 + 0.8 * cl(st.nostril ?? (0.5 + 0.5 * Math.sin(TAU * T / 2.6)));
-      for (const sgz of [1, -1]) { const c0 = [39.4, 1.6, sgz * 2.4], vis = faceN(sgz) * 0.6 + headVis * 0.6; if (vis < 0) continue; const a = hs(v3.add(c0, [-1.3 * nf, 0.75 * nf, 0])), b = hs(v3.add(c0, [1.3 * nf, -0.75 * nf, 0])); m += `<path d="M${pt(a)}L${pt(b)}" stroke="${C.pit}" stroke-width="${F(Math.max(0.45, 0.9 * nf * 0.6))}" stroke-linecap="round"/>`; }
+      for (const sgz of [1, -1]) { const c0 = [39.4, 1.6, sgz * 2.4], vis = faceN(sgz) * 0.6 + headVis * 0.6; if (vis < 0) continue; const fv = cl(headVis * 1.3), dA = v3.add(v3.mul([-1.3, 0.75, 0], 1 - fv), v3.mul([-0.35, 0.75, sgz * 1.3], fv)), a = hs(v3.add(c0, v3.mul(dA, nf))), b = hs(v3.sub(c0, v3.mul(dA, nf))); m += `<path d="M${pt(a)}Q${pt(hs(v3.add(c0, [0.3, 0, 0])))} ${pt(b)}" stroke="${C.pit}" stroke-width="${F(Math.max(0.4, 0.55 * lerp(1, nf, 0.5)))}" stroke-linecap="round" fill="none"/>`;   /* a slit 3 x 1 at 30 deg (director fix 2: slits, not bars) */ }
       // lip lines: both sides, drawn only where that side of the muzzle faces us (near side the full 26, far side its front)
       for (const sgz of [1, -1]) { let seg = []; const flush = () => { if (seg.length > 1) m += `<path d="M${seg.map(pt).join("L")}" stroke="${INK}" stroke-width="${F(lw * 0.85)}" fill="none" stroke-linecap="round"/>`; seg = []; };
         for (let i = 0; i <= 20; i++) { const x = lerp(xBack, 40.2, i / 20), y = upY(x), z = sgz * skHW(x, y) * lerp(1, 0.84, cl(headVis * 1.5)), nz = rotH([0.25 * (x / 40), 0, sgz]), vis = nz[0] * cy - nz[2] * sy + (x > 36 ? 0.5 : 0) + (headVis > 0.5 ? 1 : 0); if (vis > -0.05) seg.push(hs([x, y, z])); else flush(); } flush(); }
@@ -486,14 +573,20 @@ function build(st0, t, headOnly) {
     };
     const tongueSvg = () => {
       const tl = 30 * (st.tongue ?? 1); if (tl < 1) return "";
-      const root = hs([37, lipY(37) - gapAt(37) * 0.55 - 0.6, 0]), amp = (st.tongueSwing ?? 0.3) * 25 * D, ang = amp * Math.sin(TAU * T / 0.9), dir = [Math.sin(ang), Math.cos(ang)], pn = [-dir[1], dir[0]];
+      const root = (tongueAt === "cavity" ? hsL : hs)([37, lipY(37) - gapAt(37) * 0.55 - 0.6, 0]), amp = (st.tongueSwing ?? 0.3) * 25 * D, ang = amp * Math.sin(TAU * T / 0.9), dir = [Math.sin(ang), Math.cos(ang)], pn = [-dir[1], dir[0]];
       const p = (u, w) => [root[0] + dir[0] * (tl * u - 2) + pn[0] * w, root[1] + dir[1] * (tl * u - 2) + pn[1] * w];
-      const tip = p(1, 0);
-      // a leaf: 4.5 wide at 20 % of its length, tapering to 1.5, a round tip, slightly convex edges
-      const d = `M${pt(p(0, 1.9))}Q${pt(p(0.1, 2.35))} ${pt(p(0.2, 2.25))}Q${pt(p(0.6, 1.95))} ${pt(p(0.95, 0.75))}Q${pt(p(1.02, 0))} ${pt(p(0.95, -0.75))}Q${pt(p(0.6, -1.95))} ${pt(p(0.2, -2.25))}Q${pt(p(0.1, -2.35))} ${pt(p(0, -1.9))}Z`;
-      let g = `<path d="${d}" fill="${C.tongue}" stroke="${INK}" stroke-width="${F(lw)}" stroke-linejoin="round"/>`;
-      g += `<path d="M${pt(p(0.05, -0.4))}Q${pt(p(0.5, -1.4))} ${pt(p(0.9, -0.5))}L${pt(p(0.9, -0.7))}Q${pt(p(0.5, -2.1))} ${pt(p(0.05, -1.9))}Z" fill="${C.tongueS}" opacity="0.85"/>`;
-      g += `<path d="M${pt(p(0.03, 0.25))}L${pt(p(0.72, 0.1))}" stroke="${C.stripe}" stroke-width="1" stroke-linecap="round"/>`;
+      // director fix 1 (3 Dec): a FLAT tapering wet tongue, 9 wide at the root -> 3 at the tip, a slight S hang (no curl), a darker centre groove,
+      // ONE highlight streak, a drop at the tip. hw(u) = half width, sOff(u) = the S (1.2 each way, zero at root and tip)
+      const hw = (u) => lerp(4.5, 1.5, Math.pow(u, 0.9)) + 0.35 * Math.sin(Math.PI * u), sOff = (u) => 1.2 * Math.sin(TAU * u) * (1 - 0.3 * u);
+      const q = (u, w) => p(u, sOff(u) + w), N = 12, Lft = [], Rgt = [];
+      for (let i = 0; i <= N; i++) { const u = i / N * 0.96; Lft.push(q(u, hw(u))); Rgt.push(q(u, -hw(u))); }
+      const tip = q(1, 0), tipR = [q(0.99, 1.1), tip, q(0.99, -1.1)];
+      const outline = Lft.concat([tipR[0], tip, tipR[2]], Rgt.slice().reverse());
+      let g = `<path d="${smoothD(outline, true, 0.35)}" fill="${C.tongue}" stroke="${INK}" stroke-width="${F(lw)}" stroke-linejoin="round"/>`;
+      // the centre groove (darker), ONE highlight streak on the lit half
+      g += `<path d="M${Array.from({ length: 9 }, (_, i) => pt(q(0.04 + i / 8 * 0.74, 0))).join("L")}" stroke="${C.tongueS}" stroke-width="${F(Math.max(0.5, 0.7))}" fill="none" stroke-linecap="round"/>`;
+      g += `<path d="M${Array.from({ length: 6 }, (_, i) => pt(q(0.1 + i / 5 * 0.42, hw(0.1 + i / 5 * 0.42) * 0.48))).join("L")}" stroke="${mixc(C.tongue, "#ffffff", 0.55)}" stroke-width="${F(0.8)}" fill="none" stroke-linecap="round"/>`;
+      if (st.drip !== null) g += `<path d="M${F(tip[0] - 0.7)},${F(tip[1] - 0.2)}Q${F(tip[0] - 0.9)},${F(tip[1] + 1.2)} ${F(tip[0])},${F(tip[1] + 1.8)}Q${F(tip[0] + 0.9)},${F(tip[1] + 1.2)} ${F(tip[0] + 0.7)},${F(tip[1] - 0.2)}Z" fill="${mixc(C.tongue, "#ffffff", 0.2)}" stroke="${INK}" stroke-width="${F(lw * 0.6)}"/>`;
       const dripT = st.drip === undefined ? ((T + 0.9) % 2.6) : st.drip;
       if (dripT !== null && dripT >= 0) { const grow = cl(dripT / 1.6), r = 1.4 * Math.pow(grow, 0.6), fall = Math.max(0, dripT - 1.6), dy = 150 * fall * fall; if (r > 0.15) g += `<path d="M${F(tip[0])},${F(tip[1] - 0.4 + dy)}Q${F(tip[0] + r)},${F(tip[1] + r * 1.3 + dy)} ${F(tip[0])},${F(tip[1] + r * 2.3 + dy)}Q${F(tip[0] - r)},${F(tip[1] + r * 1.3 + dy)} ${F(tip[0])},${F(tip[1] - 0.4 + dy)}Z" fill="${C.tongue}" stroke="${INK}" stroke-width="${F(lw * 0.7)}"/>`; }
       return g;
@@ -542,8 +635,10 @@ function build(st0, t, headOnly) {
         const sl = 20 * D, ax = nrm3([Math.cos(sl) * 0.25, Math.sin(sl), sgz * Math.cos(sl)]), ay = nrm3(v3.cross(nrm3([0.55, 0.5, sgz * 0.67]), ax));
         const P_ = (u, v) => hs(v3.add(E, v3.add(v3.mul(ax, u), v3.mul(ay, v))));
         const wsc = cl(0.6 + vis * 0.8, 0.6, 1);
-        const pit = [P_(-3.25 * wsc, 0), P_(-1.5 * wsc, 1.6), P_(1.5 * wsc, 1.75), P_(3.25 * wsc, 0.6), P_(1.6 * wsc, -1.6), P_(-1.6 * wsc, -1.3)];
-        e += `<path d="${smoothD(pit, true, 0.35)}" fill="${C.pit}"/>`;
+        // director fix 2: a DEEP socket = a dark wedge (sharp inner corner, straight upper edge rising to the outer corner) inside a larger shade wedge
+        const sock = [P_(-4.4 * wsc, -0.9), P_(4.6 * wsc, 2.3), P_(3.4 * wsc, -2.4), P_(-1.6 * wsc, -2.6)];
+        const pit = [P_(-3.4 * wsc, -0.4), P_(3.4 * wsc, 1.5), P_(2.2 * wsc, -1.6), P_(-1.2 * wsc, -1.5)];
+        e += `<path d="${dpoly(sock)}" fill="${mixc(C.skinS, C.pit, 0.5)}" opacity="${F(cl(0.4 + vis))}"/><path d="${dpoly(pit)}" fill="${C.pit}" stroke="${C.pit}" stroke-width="${F(lw * 0.6)}" stroke-linejoin="miter"/>`;
         const dc = P_(look * 1.1 * sgz, 0.1); dots.push({ dc, vis });
       }
       // far away: the two dots stay 24 px apart or more
@@ -566,7 +661,7 @@ function build(st0, t, headOnly) {
     s += earSvg(earOrder[1]);
     s += forelockSvg();
     s += eyesSvg();
-    if (!away) s += tongueSvg();
+    if (tongueAt === "late") s += tongueSvg();
     s += steamSvg();
     return s;
   };
@@ -678,35 +773,14 @@ function build(st0, t, headOnly) {
   };
   const BG = basketGeo();
   const basketSvgFn = (geo, lwB, det, prj, depF, viewC) => {
-    const { A, e1, Fp } = geo, rx = (v) => lerp(14, 20, v), rz = (v) => lerp(19, 26, v);
+    const { A, e1, Fp } = geo, rx = (v) => lerp(14, 20, v) * BULGE(v), rz = (v) => lerp(19, 26, v) * BULGE(v);
     const surf = (ph, v) => v3.add(v3.add(v3.add(Fp, v3.mul(A, 55 * v)), v3.mul(e1, rx(v) * Math.cos(ph))), [0, 0, rz(v) * Math.sin(ph)]);
     const facing = (ph, v = 0.5) => { const nn = v3.add(v3.mul(e1, Math.cos(ph) / rx(v)), [0, 0, Math.sin(ph) / rz(v)]); return depF(nn) - depF([0, 0, 0]); };
-    const silh = hull2([].concat(...[0, 1].map((v) => Array.from({ length: 32 }, (_, i) => prj(surf(i / 32 * TAU, v))))));
-    let s = `<path d="${dpoly(silh)}" fill="${C.gap}" stroke="${INK}" stroke-width="${F(2 * lwB)}" stroke-linejoin="round"/>`;
-    s += weaveSvg(surf, prj, facing, rz, det);
-    // the rim: open top shows the dark inside; hoop
-    const rimPts = Array.from({ length: 32 }, (_, i) => prj(surf(i / 32 * TAU, 1)));
-    s += `<path d="${dpoly(rimPts)}" fill="${C.gap}"/>`;
-    s += `<path d="${dpoly(rimPts)}" fill="none" stroke="${INK}" stroke-width="${F(3 + 2 * lwB)}" stroke-linejoin="round"/><path d="${dpoly(rimPts)}" fill="none" stroke="${C.basketS}" stroke-width="3" stroke-linejoin="round"/>`;
-    // withies: 4-5 loose, 1.5 thick, tapering, arching over the open top
-    if (st.withies !== 0) for (let i = 0; i < 5; i++) {
-      const a0 = (0.08 + i * 0.17 + 0.03 * hh(i + 9)) * TAU, a1 = a0 + Math.PI * (0.75 + 0.3 * hh(i + 19)), A0 = surf(a0, 1), A1 = surf(a1, 1), mid = v3.add(v3.mul(v3.add(A0, A1), 0.5), v3.mul(A, 5 + 4 * hh(i + 2)));
-      const pts = Array.from({ length: 10 }, (_, j) => { const u = j / 9; return prj([(1 - u) * (1 - u) * A0[0] + 2 * u * (1 - u) * mid[0] + u * u * A1[0], (1 - u) * (1 - u) * A0[1] + 2 * u * (1 - u) * mid[1] + u * u * A1[1], (1 - u) * (1 - u) * A0[2] + 2 * u * (1 - u) * mid[2] + u * u * A1[2]]); });
-      const rb = ribbonPts(pts, (u) => 0.75 * (1 - u * 0.75), (u) => 0.75 * (1 - u * 0.75), true);
-      s += `<path d="${dpoly(rb.poly)}" fill="${C.basket}" stroke="${INK}" stroke-width="${F(lwB * 0.7)}" stroke-linejoin="round"/>`;
-    }
-    // ice: 10 lumps 4-5 across with flat bottoms ON the hoop, in 3 groups; underside #a8c8f0; 3 icicles 6-10
-    if (st.ice ?? 1) {
-      const groups = [0.1, 0.42, 0.72]; let n = 0;
-      for (let gI = 0; gI < 3; gI++) for (let j = 0; j < (gI === 0 ? 4 : 3); j++, n++) {
-        const ph = (groups[gI] + j * 0.035 + 0.01 * hh(n + 3)) * TAU; if (facing(ph, 1) < -0.04 && hh(n) > 0.4) continue;
-        const p = prj(surf(ph, 1)), r = 2 + 0.5 * hh(n + 31), up = n2([prj(v3.add(surf(ph, 1), A))[0] - p[0], prj(v3.add(surf(ph, 1), A))[1] - p[1]]);
-        const sd = [-up[1], up[0]], base = [p[0] - up[0] * 0.6, p[1] - up[1] * 0.6];
-        const lump = [[base[0] - sd[0] * r, base[1] - sd[1] * r], [base[0] - sd[0] * r * 0.9 + up[0] * r * 0.9, base[1] - sd[1] * r * 0.9 + up[1] * r * 0.9], [base[0] + up[0] * r * 1.5 + sd[0] * jit(n, 0.6), base[1] + up[1] * r * 1.5 + sd[1] * jit(n, 0.6)], [base[0] + sd[0] * r * 0.9 + up[0] * r * 0.8, base[1] + sd[1] * r * 0.9 + up[1] * r * 0.8], [base[0] + sd[0] * r, base[1] + sd[1] * r]];
-        s += `<path d="${smoothD(lump, true, 0.5)}" fill="${C.ice}" stroke="${INK}" stroke-width="${F(lwB * 0.7)}" stroke-linejoin="round"/><path d="M${pt(lump[0])}L${pt(lump[4])}L${pt([lump[4][0] + up[0] * 1.1, lump[4][1] + up[1] * 1.1])}L${pt([lump[0][0] + up[0] * 1.1, lump[0][1] + up[1] * 1.1])}Z" fill="${C.iceS}"/>`;
-      }
-      [0.2, 0.47, 0.78].forEach((u, i) => { const ph = u * TAU; if (facing(ph, 1) < 0) return; const p = prj(surf(ph, 1)), L = 6 + 4 * hh(i + 3); s += `<path d="M${F(p[0] - 1.1)},${F(p[1] + 0.6)}L${F(p[0] + 1.1)},${F(p[1] + 0.6)}L${F(p[0] + 0.2)},${F(p[1] + L)}Z" fill="${C.ice}" stroke="${INK}" stroke-width="${F(lwB * 0.6)}" stroke-linejoin="round"/>`; });
-    }
+    const E = rimEllipse(surf, prj, depF, A);
+    const silh = hull2([].concat(...[0, 0.25, 0.5, 0.75].map((v) => Array.from({ length: 32 }, (_, i) => prj(surf(i / 32 * TAU, v)))), E.pts));
+    let s = `<path d="${smoothD(silh, true, 0.3)}" fill="${C.gap}" stroke="${INK}" stroke-width="${F(2 * lwB)}" stroke-linejoin="round"/>`;
+    s += withiesSvg(surf, prj, facing, det, lwB * 0.6);
+    s += rimSvg(E, lwB, { withies: st.withies, ice: st.ice });
     // rim light on the basket's lit outline, in dashes
     for (let i = 0; i < silh.length; i++) { const a = silh[i], b = silh[(i + 1) % silh.length], c2 = cen2(silh); let nx = b[1] - a[1], ny = -(b[0] - a[0]); if (nx * ((a[0] + b[0]) / 2 - c2[0]) + ny * ((a[1] + b[1]) / 2 - c2[1]) < 0) { nx = -nx; ny = -ny; } if (i % 2 === 0 && R.rimN(nx, ny)) s += `<path d="M${pt(a)}L${pt(b)}" stroke="${rimC}" stroke-width="${F(R.rw)}" stroke-linecap="round" fill="none"/>`; }
     // bells (3 round on 4 cm thongs at the rear lower corner) + the mitten beside them: back view = bells centre-left, mitten right; profile = near side
@@ -721,8 +795,21 @@ function build(st0, t, headOnly) {
   };
   const BK = st.basket === 0 ? null : basketSvgFn(BG, lw, detail, pr, dep, { sy, cy });
   const strapsSvg = () => {
+    // director fix 3 (3 Dec): TWO leather straps 4 wide, each from the basket's upper front edge over its shoulder and down the chest side to under
+    // the arm; a strap is drawn only where the surface under it faces us (front and back views show both, a side view the near one)
     if (!BK) return ""; let s = "";
-    for (const sgz of [1, -1]) { const vis = -sgz * sy; if (vis < 0.3) continue; const a = pr(BK.surf(sgz > 0 ? 1.2 : TAU - 1.2, 0.3)), m = pr(flank(0.8, 92, sgz, 1.02)), b = pr(flank(0.92, 150, sgz, 1.02)); s += `<path d="M${pt(a)}Q${pt(m)} ${pt(b)}" fill="none" stroke="${INK}" stroke-width="${F(4 + 2 * lw)}" stroke-linecap="round"/><path d="M${pt(a)}Q${pt(m)} ${pt(b)}" fill="none" stroke="${C.strap}" stroke-width="4" stroke-linecap="round"/>`; if (detail) s += `<path d="M${pt(a)}Q${pt(m)} ${pt(b)}" fill="none" stroke="${mixc(C.strap, "#000000", 0.35)}" stroke-width="0.5" stroke-dasharray="1.5 2.5" transform="translate(0,0.9)"/>`; }
+    const cr = (p0, p1, p2, p3, u) => [0, 1, 2].map((i) => 0.5 * (2 * p1[i] + (-p0[i] + p2[i]) * u + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * u * u + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * u * u * u));
+    for (const sgz of [1, -1]) {
+      const bph = sgz > 0 ? 0.9 : TAU - 0.9, P0 = BK.surf(bph, 0.8), bc = BK.surf(0, 0.8), n0 = v3.sub(P0, v3.add(bc, v3.mul(v3.sub(BK.surf(Math.PI, 0.8), bc), 0.5)));
+      const ctl = [[P0, n0], ...[[0.99, 30, 1.08], [0.93, 100, 1.06], [0.8, 160, 1.04]].map(([u, ph, sh]) => { const p = flank(u, ph, sgz, sh); return [p, v3.sub(p, cc(u))]; })];
+      const C4 = [ctl[0], ...ctl, ctl[3]]; const runs = []; let run = [];
+      for (let g = 1; g < 4; g++) for (let q = 0; q <= 6; q++) {
+        if (q === 0 && g > 1) continue; const u = q / 6, p = cr(C4[g - 1][0], C4[g][0], C4[g + 1][0], C4[g + 2][0], u), nn = v3.add(v3.mul(C4[g][1], 1 - u), v3.mul(C4[g + 1][1], u));
+        if (dep(nrm3(nn)) > -0.12) run.push(pr(p)); else { if (run.length > 1) runs.push(run); run = []; }
+      }
+      if (run.length > 1) runs.push(run);
+      for (const r of runs) { const d = `M${r.map(pt).join("L")}`; s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${F(4 + 2 * lw)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.strap}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; if (detail) s += `<path d="${d}" fill="none" stroke="${mixc(C.strap, "#000000", 0.35)}" stroke-width="0.5" stroke-dasharray="1.5 2.5"/>`; }
+    }
     return s;
   };
 
@@ -1049,17 +1136,15 @@ export function collarSvg({ x = 0, y = 0, k = 4, open = 0, rot = 0, chain = 1 } 
 export function kraxeSvg({ x = 0, y = 0, k = 4, yaw = 20, ice = 1, bells = 1, mitten = 1 } = {}) {
   const sy = Math.sin((180 + yaw) * D), cy = Math.cos((180 + yaw) * D), pr = (p) => [p[0] * sy + p[2] * cy, -p[1], 0], dep = (p) => p[0] * cy - p[2] * sy;
   const lwB = Math.max(0.35, 1.6 / k), tilt = 0, A = [-Math.sin(tilt), Math.cos(tilt), 0], e1 = [Math.cos(tilt), Math.sin(tilt), 0], Fp = [0, 0, 0];
-  const rx = (v) => lerp(14, 20, v), rz = (v) => lerp(19, 26, v);
+  const rx = (v) => lerp(14, 20, v) * BULGE(v), rz = (v) => lerp(19, 26, v) * BULGE(v);
   const surf = (ph, v) => v3.add(v3.add(v3.add(Fp, v3.mul(A, 55 * v)), v3.mul(e1, rx(v) * Math.cos(ph))), [0, 0, rz(v) * Math.sin(ph)]);
-  const facing = (ph) => { const nn = v3.add(v3.mul(e1, Math.cos(ph)), [0, 0, Math.sin(ph)]); return dep(nn); };
-  // same weave/ice code path as on the body: reuse via a tiny standalone builder
-  const silh = hull2([].concat(...[0, 1].map((v) => Array.from({ length: 32 }, (_, i) => pr(surf(i / 32 * TAU, v))))));
-  let s = `<path d="${dpoly(silh)}" fill="${C.gap}" stroke="${INK}" stroke-width="${F(2 * lwB)}" stroke-linejoin="round"/>`;
-  s += weaveSvg(surf, pr, (ph) => facing(ph), rz, 1);
-  const rimPts = Array.from({ length: 32 }, (_, i) => pr(surf(i / 32 * TAU, 1)));
-  s += `<path d="${dpoly(rimPts)}" fill="${C.gap}"/><path d="${dpoly(rimPts)}" fill="none" stroke="${INK}" stroke-width="${F(3 + 2 * lwB)}"/><path d="${dpoly(rimPts)}" fill="none" stroke="${C.basketS}" stroke-width="3"/>`;
-  for (let i = 0; i < 5; i++) { const a0 = (0.08 + i * 0.17) * TAU, a1 = a0 + Math.PI * (0.75 + 0.3 * hh(i + 19)), A0 = surf(a0, 1), A1 = surf(a1, 1), mid = v3.add(v3.mul(v3.add(A0, A1), 0.5), [0, 9 + 7 * hh(i + 2), 0]); const pts = Array.from({ length: 10 }, (_, j) => { const u = j / 9; return pr(v3.add(v3.add(v3.mul(A0, (1 - u) * (1 - u)), v3.mul(mid, 2 * u * (1 - u))), v3.mul(A1, u * u))); }); const rb = ribbonPts(pts, (u) => 0.75 * (1 - u * 0.75), (u) => 0.75 * (1 - u * 0.75), true); s += `<path d="${dpoly(rb.poly)}" fill="${C.basket}" stroke="${INK}" stroke-width="${F(lwB * 0.7)}"/>`; }
-  if (ice) { const groups = [0.1, 0.42, 0.72]; let n = 0; for (let gI = 0; gI < 3; gI++) for (let j = 0; j < (gI === 0 ? 4 : 3); j++, n++) { const ph = (groups[gI] + j * 0.035) * TAU, p = pr(surf(ph, 1)), r = 2 + 0.5 * hh(n + 31); s += `<path d="M${F(p[0] - r)},${F(p[1] + 0.6)}Q${F(p[0] - r)},${F(p[1] - r * 1.4)} ${F(p[0])},${F(p[1] - r * 1.5)}Q${F(p[0] + r)},${F(p[1] - r * 1.3)} ${F(p[0] + r)},${F(p[1] + 0.6)}Z" fill="${C.ice}" stroke="${INK}" stroke-width="${F(lwB * 0.7)}"/><rect x="${F(p[0] - r)}" y="${F(p[1] - 0.5)}" width="${F(2 * r)}" height="1.1" fill="${C.iceS}"/>`; } [0.2, 0.47, 0.78].forEach((u, i) => { const ph = u * TAU; if (facing(ph) < 0) return; const p = pr(surf(ph, 1)), L = 6 + 4 * hh(i + 3); s += `<path d="M${F(p[0] - 1.1)},${F(p[1] + 0.6)}L${F(p[0] + 1.1)},${F(p[1] + 0.6)}L${F(p[0] + 0.2)},${F(p[1] + L)}Z" fill="${C.ice}" stroke="${INK}" stroke-width="${F(lwB * 0.6)}"/>`; }); }
+  const facing = (ph, v = 0.5) => { const nn = v3.add(v3.mul(e1, Math.cos(ph) / rx(v)), [0, 0, Math.sin(ph) / rz(v)]); return dep(nn); };
+  // the same round body, withies and rim ellipse as on the creature (director fix 3)
+  const E = rimEllipse(surf, pr, dep, A);
+  const silh = hull2([].concat(...[0, 0.25, 0.5, 0.75].map((v) => Array.from({ length: 32 }, (_, i) => pr(surf(i / 32 * TAU, v)))), E.pts));
+  let s = `<path d="${smoothD(silh, true, 0.3)}" fill="${C.gap}" stroke="${INK}" stroke-width="${F(2 * lwB)}" stroke-linejoin="round"/>`;
+  s += withiesSvg(surf, pr, facing, 1, lwB * 0.6);
+  s += rimSvg(E, lwB, { ice });
   if (bells) { const b0 = pr(surf(Math.PI * 0.85, 0.25)), b2 = pr(surf(Math.PI * 1.15, 0.25)); s += `<path d="M${pt(b0)}L${pt(b2)}" stroke="${C.strap}" stroke-width="1.3"/>`; for (let i = 0; i < 3; i++) { const p = [lerp(b0[0], b2[0], i / 2), lerp(b0[1], b2[1], i / 2)]; s += bellCm(p[0], p[1], lwB); } }
   if (mitten) { const p = pr(surf(Math.PI * 1.38, 0.55)); s += mittenCm(p[0], p[1], lwB, 0); }
   void dep;

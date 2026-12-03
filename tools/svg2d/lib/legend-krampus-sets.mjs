@@ -34,11 +34,15 @@
 //   stove {}  tiled stove, white tiles, blue rosettes (px, see tiledStove)     rabbit {}  Fini's knitted rabbit (px)     drawing {}  Fini's crayon drawing, flat
 //   hoofprints {n 14, ang 0, stride 60, shrink 0.5, snow, snowS, moon [1,-1]}  paired cloven prints made from the creature's hoof (toes 12 long, cleft 1.2) as hollows: shade on the moon side, lit far rim; origin = the first print, walking up (-y)
 //  HOOKS (item 10: owned by CREATURE / PEOPLE; the set calls them where they lie)  useProps({ chain, collar, hoof, stoop, lightChain, cuff })
+//   WIRED (3 Dec): chain, collar, hoof, stoop -> legend-krampus-beast.mjs (chainSvg, collarSvg open, hoofGapSvg, krampus stoop 3qB flattened); lightChain -> legend-krampus.mjs chainBetween;
+//   cuff stays the grey placeholder (PEOPLE export no cuff). WIRED = these functions; a board may still override any hook with useProps().
 //   chain(pts, ks, st)    creature chain along a set-px polyline; ks = px per cm (number or one per point); st { ring 1 (end ring on the last point), ringRy (flat-ring squash 0..1) } ; links 11 x 7, ring 16, #d47a2c
 //   collar(x, y, w)       the open collar in snow, w px across (220 or more in shot 39)       hoof(cx, y, w)  the hoof in the door gap: w 216 px, toes down at y, cuff blades hanging up to the door
 //   stoop(sx, sy, sc)     the hall-stoop shadow outline (arched horns, basket hump), origin = between the feet     lightChain(pts, w)  Nikolaus's chain, a bright 7 px line #cfd6e4      cuff(x, y, k)  Resi's sleeve cuff
 import { n, mix as mix0, lerp, clamp, ease, hash, INK, W, H } from "./legend.mjs";
 import { windowPanes, resetIds as perchtaReset } from "./legend-perchta-sets.mjs";
+import * as KB from "./legend-krampus-beast.mjs";   // item 10: the creature owns chain, collar, hoof, stoop outline
+import * as KP from "./legend-krampus.mjs";          // item 10: PEOPLE own Nikolaus's steel chains
 
 const ex6 = (c) => (c.length === 4 ? "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c);
 const mix = (a, b, u) => mix0(ex6(a), ex6(b), u);   // legend.mjs mix needs 6-digit hex
@@ -188,6 +192,30 @@ const PH = {
   cuff(x, y, k = 1) { return `<g transform="translate(${n(x)},${n(y)}) scale(${n3(k)})" opacity="0.55"><path d="M-40,0 Q-46,-60 -30,-110 L36,-110 Q50,-60 44,0 Z" fill="${PH_GREY}"/><rect x="-46" y="-40" width="96" height="40" rx="12" fill="#e8e0f4"/></g>`; },
 };
 const HK = (name, ...a) => (EXT[name] || PH[name])(...a);
+
+// ---- the hooks WIRED (3 Dec, integration round; FABLE item 10: one source per prop). cuff stays the placeholder: PEOPLE export no cuff drawing yet.
+const chainHook = (pts, ks = 3, st = {}) => {   // KB.chainSvg (links 11 x 7, iron 2, ring 16); flat / ringRy squash -> the lib's `ground`; per-point ks = one run per segment, link phase carried on
+  const ring = st.ring ?? 1, sq = st.flat ?? st.ringRy, ground = sq == null ? 0 : clamp((1 - sq) / 0.55);
+  if (!Array.isArray(ks)) return KB.chainSvg(pts, ks, { endRing: ring, ground });
+  let s = "", ph = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const k = (ks[i] + ks[Math.min(i + 1, ks.length - 1)]) / 2, L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) / k;
+    s += KB.chainSvg([pts[i], pts[i + 1]], k, { endRing: ring && i === pts.length - 2 ? 1 : 0, ground, phase: ph }); ph += Math.max(0, Math.floor((L - 3.6) / 7.2) + 1);
+  }
+  return s;
+};
+const stoopHook = (sx, sy, sc) => {   // the creature's own hall-stoop outline (pose stoop, seen 3/4 from behind = from the hall light) as one flat shape, same box as the old placeholder: 562 sc tall, feet at sy + 260 sc
+  const k = 562 * sc / 205, fid = uid("ksst");
+  return `<filter id="${fid}" x="-0.2" y="-0.2" width="1.4" height="1.4"><feFlood flood-color="#1a0f3a"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#${fid})">${KB.krampus({ pose: "stoop", view: "3qB", x: sx, y: sy + 260 * sc, k, steam: 0, chain: 0, detail: 0 }, 0).svg}</g>`;
+};
+export const WIRED = {   // the wired hooks themselves (a board that wraps one, e.g. to measure it, calls these)
+  chain: chainHook,
+  collar: (x, y, w) => KB.collarSvg({ x, y, k: w / 26, open: 1, chain: 0 }),
+  hoof: (cx, y, w) => KB.hoofGapSvg({ x: cx, y, k: w * 20.7 / 216 }),
+  stoop: stoopHook,
+  lightChain: (pts, w = 7) => pts.slice(1).map((p, i) => KP.chainBetween(pts[i][0], pts[i][1], p[0], p[1], w / 2.6, { sag: 1.5, ring: 0 })).join(""),
+};
+useProps(WIRED);
 
 // ---- the gold-painted Rute on the wall by the front door: seven twigs fanned at the tip, gold, red ribbon. origin = the tied end (low), up = -y
 export function goldRute(x = 0, y = 0, k = 4, st = {}) {
