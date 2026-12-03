@@ -2,6 +2,7 @@
 //   node storyboards/series/legend/erlking/es-sheets.mjs [outDir/] [version] [workDir]
 // writes sets-sheet-vN.jpg (every set at its main camera, one cell per light state, then the other views; labels under), sets-phone-vN.jpg (the same cells at 360x640, no labels),
 // props-effects-vN.jpg (props at full size + the effects as frames) and gallop-parallax-vN.jpg (12 fps, 2 s of the forest side view at 8.8 m/s);
+// ES_ONLY=<regex on the cell name> renders only those cells (no props / gallop pages) for a quick luminance pass; v2 (FIX-SETS-1) also prints the pool centre:ground luminance ratio.
 // prints mean luminance + near-black % (pixels under 16 %, design guide A8: PIL 'L', histogram[:40]) of every cell, measured on the 1080x1920 render.
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
@@ -15,16 +16,18 @@ const T0 = 1.0;
 // the cells: main camera of each set per light state first, then every other view (extra)
 const CELLS = [];
 for (const [id, S] of Object.entries(E.SETS)) for (const [sn, st] of Object.entries(S.states)) CELLS.push({ id, name: `${id} ${sn}${st.view ? " / " + st.view : ""}`, fn: S.fn, st, main: id === "rig" || sn === Object.keys(S.states)[0] || true, extra: false });
+const ONLY = process.env.ES_ONLY ? new RegExp(process.env.ES_ONLY) : null;   // ES_ONLY=regex: only the matching cells, no props / gallop pages (a fast measuring pass)
 const MAIN_N = CELLS.length;
 const lightOf = { forest: "LF", meadow: "MM", willows: "WF", ford: "FD", farm: "FL" };
 for (const [id, vs] of Object.entries(E.VIEWS)) { if (id === "rig") continue; for (const v of vs) { const S = E.SETS[id]; if (CELLS.some((c) => c.id === id && c.st.view === v)) continue; const st = { view: v, ...(id === "farm" && (v === "close") ? { light: "FC" } : {}), ...(id === "farm" && v === "gate" ? { light: "FC" } : {}) }; CELLS.push({ id, name: `${id} ${v}`, fn: S.fn, st, extra: true }); } }
-const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, T0, c.st); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}${E.grade()}</svg>`; };
+const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, T0, c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}${E.grade()}</svg>`; };
 const browser = await chromium.launch();
 async function shot(svg, w, h, file) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.setContent(`<body style="margin:0;background:#15101f">${svg}</body>`);
   writeFileSync(file, await page.screenshot({ clip: { x: 0, y: 0, width: w, height: h } })); await page.close();
 }
+if (ONLY) { const keep = CELLS.filter((c) => ONLY.test(c.name)); CELLS.length = 0; CELLS.push(...keep); }
 // 1. every cell at 1080x1920
 for (let i = 0; i < CELLS.length; i++) await shot(full(CELLS[i]), 1080, 1920, `${WORK}cell-${String(i).padStart(2, "0")}.png`);
 // 2. props + effects page
@@ -55,7 +58,7 @@ const GRD = "#2a2470", effects = [
   ["roadside flowers opening (chest passes)", "#3a5a6e", (g) => `<g transform="translate(${g.x - 180},${g.y + 40}) scale(0.9)">${E.roadsideFlowers(380, 3, 330, 0)}</g>`], ["moon patch (shaped by a gap)", "#3a3a88", (g) => E.moonPatch([[g.x - 80, g.y + 140], [g.x + 70, g.y + 130], [g.x + 90, g.y + 280], [g.x - 20, g.y + 330], [g.x - 90, g.y + 250]])],
   ["flower halo r 30/45/60", "#25205a", (g) => E.flowerHalo(g.x, g.y + 235, 1.6) + E.bloom(g.x, g.y + 235, 36, 10)], ["far farm window dot (18)", "#25205a", (g) => E.farWindow(g.x, g.y + 235, 3)], ["droplets off the horse", "#1f3f88", (g) => E.droplets(g.x, g.y + 150, 0.5)],
 ];
-{
+if (!ONLY) {
   const pr = Math.ceil(props.length / PC), er = Math.ceil(effects.length / PC), w = G + PC * (PW + G), h = G + (pr + er) * (PH + G);
   E.resetIds(); let b = `<rect width="${w}" height="${h}" fill="${PAPER}"/>`;
   const cell = (list, row0) => list.forEach(([label, bg, f], i) => { const x = G + (i % PC) * (PW + G), y = G + (row0 + Math.floor(i / PC)) * (PH + G); b += `<svg x="${x}" y="${y}" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}" overflow="hidden"><rect width="${PW}" height="${PH}" fill="${bg}"/>${f({ x: PW / 2, y: 0 })}</svg>`; });
@@ -64,12 +67,12 @@ const GRD = "#2a2470", effects = [
   writeFileSync(`${WORK}props-labels.json`, JSON.stringify({ w, h, PW, PH, PC, G, labels: [...props, ...effects].map((p) => p[0]), pr }));
 }
 // 3. gallop strip: 24 frames, 12 fps over 2 s
-for (let i = 0; i < 24; i++) { E.resetIds(); const r = E.forest(E.CAM.forest, i / 12, { view: "side", light: "LF", speed: 8.8 }); await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}</svg>`, 1080, 1920, `${WORK}gallop-${String(i).padStart(2, "0")}.png`); }
+for (let i = 0; i < (ONLY ? 0 : 24); i++) { E.resetIds(); const r = E.forest(E.CAM.forest, i / 12, { view: "side", light: "LF", speed: 8.8 }); await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}</svg>`, 1080, 1920, `${WORK}gallop-${String(i).padStart(2, "0")}.png`); }
 await browser.close();
-writeFileSync(`${WORK}cells.json`, JSON.stringify(CELLS.map((c) => ({ name: c.name, extra: c.extra }))));
+writeFileSync(`${WORK}cells.json`, JSON.stringify(CELLS.map((c) => ({ name: c.name, extra: c.extra, pools: c.pools }))));
 const py = `
 import json
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageStat
 W = "${WORK}"; OUT = "${OUT}"; V = "${V}"
 cells = json.load(open(W + "cells.json"))
 def meas(im):
@@ -79,7 +82,13 @@ res = []
 ims = []
 for i, c in enumerate(cells):
     im = Image.open(W + "cell-%02d.png" % i).convert("RGB"); ims.append(im); m, nb = meas(im); res.append((c["name"], m, nb))
-    print("%-30s mean %5.1f %%  near-black %5.1f %%%s" % (c["name"], m, nb, "  (extra view)" if c["extra"] else ""))
+    pr = ""
+    if c.get("pools"):
+        g = im.convert("L"); p = c["pools"][0]; cx, cy, rx, ry = p["x"], p["y"], p["w"] / 2, p["w"] / 2 * p["sq"]
+        a = Image.new("L", im.size, 0); ImageDraw.Draw(a).ellipse((cx - rx * .3, cy - ry * .3, cx + rx * .3, cy + ry * .3), fill=255)
+        b = Image.new("L", im.size, 0); d = ImageDraw.Draw(b); d.ellipse((cx - rx * 1.9, cy - ry * 1.9, cx + rx * 1.9, cy + ry * 1.9), fill=255); d.ellipse((cx - rx * 1.3, cy - ry * 1.3, cx + rx * 1.3, cy + ry * 1.3), fill=0)
+        pr = "  pool centre:ground %.2f : 1 (%d px wide)" % (ImageStat.Stat(g, a).mean[0] / max(1, ImageStat.Stat(g, b).mean[0]), p["w"])
+    print("%-30s mean %5.1f %%  near-black %5.1f %%%s%s" % (c["name"], m, nb, "  (extra view)" if c["extra"] else "", pr))
 def grid(w, h, cols, lab):
     rows = (len(ims) + cols - 1) // cols; G = 10; LB = 34 if lab else 0
     sh = Image.new("RGB", (G + cols * (w + G), G + rows * (h + G + LB)), (236, 228, 242)); d = ImageDraw.Draw(sh)
@@ -106,7 +115,7 @@ st.save(W + "gallop-parallax.jpg", quality=88)
 for f, o in [("sets-sheet", "sets-sheet"), ("sets-phone", "sets-phone"), ("props-effects", "props-effects"), ("gallop-parallax", "gallop-parallax")]:
     pass
 `;
-writeFileSync(`${WORK}compose.py`, py);
+writeFileSync(`${WORK}compose.py`, ONLY ? py.slice(0, py.indexOf("pe = Image.open")) : py);
 console.log(execFileSync("python3", ["-I", `${WORK}compose.py`], { encoding: "utf8" }));
 if (process.env.ES_WRITE) { mkdirSync(OUT, { recursive: true }); for (const [f, o] of [["sets-sheet", "sets-sheet"], ["sets-phone", "sets-phone"], ["props-effects", "props-effects"], ["gallop-parallax", "gallop-parallax"]]) execFileSync("cp", [`${WORK}${f}.jpg`, `${OUT}${o}-${V}.jpg`]); console.log("wrote", OUT); }
 else console.log("work files in", WORK, "(set ES_WRITE=1 to copy the four JPGs to", OUT + ")");
