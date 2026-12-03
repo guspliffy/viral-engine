@@ -1,6 +1,6 @@
 # Shared character kit and movement base (trial design, 3 Dec 2026)
 
-Status: DESIGN, waits for Jonny's "add them" before anything is built. Asked by Jonny in the cost thread, 3 Dec 2026:
+Status: BUILT, PR #465 (kit 1) and kit 2; build spec `tools/svg2d/lib/kit/SPEC.md`, moves list `tools/svg2d/lib/kit/MOVES.md`. Asked by Jonny in the cost thread, 3 Dec 2026:
 "most of the characters are the same base anyways right just a bit different design so their movement could be from the
 same base", "also since we have created so many videos already cant we use the data from these for the future
 movements? so we dont need to figure out everything new again", and "sounds good" to computed contacts.
@@ -87,3 +87,25 @@ then only picks a move, its timing and its path, so the in-betweens are no longe
 - A creature that is not a biped: stays custom, with logs.
 - The first video costs more (the kit is built once); the saving starts with the second.
 - Old-cel and legend looks differ in line work: the look adapter, not two kits.
+
+## 7. The kit learns from every bug (Jonny, 3 Dec 2026, IN FORCE)
+
+Jonny: "this should be updated when we or sol find bugs in the movement and design so we steadily improve so we dont
+need that much of bug fixing for future videos". So a bug is fixed once, in the kit, and every later video has the fix.
+
+- **Where the fix goes.** A bug in how a kit figure moves or is built (bones, joints, IK, feet, hands, necks, draw
+  order, a garment hanging on its bones, a move's timing or in-betweens) is fixed in `tools/svg2d/lib/kit/`, never
+  patched in the video's board or clip lib. A bug in one character's design (head, hair, a garment shape) is fixed in
+  that skin; when its cause would hit any character, it also becomes a rule line in `tools/svg2d/lib/kit/SKIN-RULES.md`,
+  which Fable gets with every kit design brief.
+- **Who and when.** The director, in the same step the item is fixed: a Sol item, a check WARN, Fable's check or
+  Jonny's note. The builder's fix list names the kit file; the fix ships in that video's PR.
+- **A guard so it cannot come back.** Each kit fix adds a numbers case to `tools/svg2d/kit-selftest.mjs` or a shot to
+  the motion sheet (`tools/svg2d/scenes/kit-moves.mjs`), and one row to the fix log in `MOVES.md` (date, video, item,
+  what was wrong, what changed, the guard).
+- **Proven moves stay proven.** A fix that changes how a PROVEN move moves puts its sheet shot into the running
+  video's next Sol check (no extra round); its row in MOVES.md names that check.
+- **One owner.** Kit files are edited by one thread at a time; a second video that needs a kit fix asks that thread or
+  merges main in after it, as with the props3d registry.
+- **Measured.** The improvement loop's ledger row counts kit fixes and Sol round-1 items on kit figures; they should
+  fall from video to video.

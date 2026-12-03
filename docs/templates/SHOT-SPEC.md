@@ -9,6 +9,7 @@ disagree, the builder stops and asks; it never picks a look, a pose, a camera or
 ```
 SHOT <id>  <start>-<end> s  (line(s): <lines.json ids and the words said>)
 STORY: <what the viewer must understand by the end of this shot, one sentence>
+THREAT SIGN: <shots that start before 10 s posted: the threat or its sign in frame (eyes, cap, hand, shadow, monitor), and where; the place/name/date caption only over such a shot (story.md, 3 Dec)>
 BEFORE NEXT BEAT: <what must be on screen before the cut, e.g. "the hand on the blanket edge, 0.6 s clear">
 WHERE: <set/room id>; <character id> at <x, y, scale>, facing <left/right/3-4/back>; ... (every person and creature)
 LOOKS: <who looks at what and WHY, with the time: "Ana looks to the door 2.1 s, because the knock"> 
