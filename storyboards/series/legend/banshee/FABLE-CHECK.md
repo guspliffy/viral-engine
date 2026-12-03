@@ -492,3 +492,8 @@ Count: 35 items; 27 BLOCKING (F0, 7 sets, 10 Nora and Granny, 9 Banshee), 8 nice
 shared 1 (F0).
 
 DESIGN: FIX 27
+
+## Director's decisions on the open points (3 Dec 2026)
+All four defaults accepted: firelit room luminance 36-50 % allowed (inside only; outside stays 22-40 %); shot 13 a travelling
+frame 2.8 m wide; the far shape 220 px; shot 38 without the scarf. Posture: per-state targets (C5) win over the stoop formula.
+Builders: A sets (sections F0 + A) and C the Banshee run in parallel; B Nora + Granny runs after C (same file).
