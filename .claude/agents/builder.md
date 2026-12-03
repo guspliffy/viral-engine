@@ -33,6 +33,10 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
 - svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` (seconds, no render;
   Jonny, 2 Dec 2026: arms are checked before the draft, not by Sol after it). Rig code that draws its own arms calls `logArm`
   (limbs.mjs) once per arm, or armcheck can't see them. Put every WARN line under CHECKS; don't fix arms by your own choice.
+- Self-check once (Jonny, 3 Dec 2026): before you report, look at your own strips ONCE against the brief's watch list
+  and design-guide Part B, fix what you find in ONE pass, then report. Whatever is still wrong goes under NOTES as
+  OPEN (shot, time, what). Never a second self-check round. Body moves come from the proven moves the spec names;
+  a move that isn't proven: report BLOCKED instead of inventing an in-between.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.
 - Don't refactor, rename or "improve" anything outside the brief. Don't commit or push.
 
