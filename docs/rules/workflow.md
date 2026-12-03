@@ -448,6 +448,9 @@ has passed it. The order:
    does the same for hands (3 Dec, Sol's most common kind, 36 %): HAND_ALONE (no arm meets the wrist), HAND_EDGE (fingers at
    the frame edge, arm out of shot), HAND_SIZE, WRIST_BEND, HAND_IN_FACE, HAND_POP, HAND_SNAP; attachedArm and mittHand log
    their hands, a rig with its own hands calls `logHand` (limbs.mjs) once per hand, in the same units as its `logArm`.
+   `tools/svg2d/contactcheck.mjs` does it for contacts (3 Dec, 33 % of Sol items, sliding feet 13 %): GRIP_GAP, HELD_NO_HAND,
+   REACH_SHORT, PROP_FLOAT / SINK / SLIDE / POP, OFF_EDGE, NO_SUPPORT, FOOT_FLOAT / SINK / SLIDE / GLIDE; the board logs each
+   movable prop (`logProp`), each surface it rests on (`logSurface`) and each foot (`logFoot`), lib/contacts.mjs.
    PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
    blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
    director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.

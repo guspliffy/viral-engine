@@ -20,6 +20,13 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 70 fn titleSlot(box, { captionY = 560, maxFs = 74, rows = 2, top = 190, gap = 20, x = 540, maxW = 960 } =…)
 ```
 
+### lib/contacts.mjs (2 KB)
+```
+13 afn logSurface(e)
+14 afn logProp(e)
+15 afn logFoot(e)
+```
+
 ### lib/limbs.mjs (23 KB)
 ```
 27 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
@@ -161,6 +168,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - armcheck.mjs: node tools/svg2d/armcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache] [--snap <id> | --live]
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
+- contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
 - handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)

@@ -31,7 +31,8 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   before you report, and name the sheet under CHECKS. A book gripped at its spine because that was its origin
   (What if EP02) is caught here in a minute.
 - svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` and the same with
-  `handcheck.mjs` (3 Dec: hands; a rig with its own hands calls `logHand` (limbs.mjs) once per hand) (seconds, no render;
+  `handcheck.mjs` (3 Dec: hands; a rig with its own hands calls `logHand` (limbs.mjs) once per hand) and `contactcheck.mjs`
+  (3 Dec: held props, props on surfaces, planted feet; `logProp` / `logSurface` / `logFoot`, lib/contacts.mjs) (seconds, no render;
   Jonny, 2 Dec 2026: arms are checked before the draft, not by Sol after it). Rig code that draws its own arms calls `logArm`
   (limbs.mjs) once per arm, or armcheck can't see them. Put every WARN line under CHECKS; don't fix arms by your own choice.
 - Self-check once (Jonny, 3 Dec 2026): before you report, look at your own strips ONCE against the brief's watch list
