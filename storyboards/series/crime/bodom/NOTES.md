@@ -1,21 +1,24 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
-## BUILD STATE (build thread, 3 Dec 2026 ~14:50 Berlin) - read first after a compaction
+## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
-- Step (~15:45-16:40 Berlin): Fable check = FIX 15 (FABLE-CHECK.md, defaults taken). Fix round running: Opus senior = F1-F3 + P1-P5
-  (people lib + new scene tools/svg2d/scenes/bodom-frame0.mjs), Sonnet = S1-S7 (sets lib). Voices DONE: 32 lines, 109.2 s spoken.
-- 16:40 Berlin: frame 0 composite good (tools/svg2d/scenes/bodom-frame0.mjs; /mnt/project-files/videos/old-cartoon/crime-bodom/design/frame0-v1.png).
-  OPEN people: F3 shadow shape/blade (752,822), F2 Maila arm short (hand 0.44 head), P1 seated/astride/prone + moves M1-M11, P2-P5 not started.
-  Sets T4b DONE (S3 18/33/12/32/34 + 30 deg spit swing, shots 3/28/12/29 means OK). OPEN sets: 28 rings (sheet ts 0.5+2.0),
-  11 shoes at y~950 not 1250, 25 shoes only ~80 px peek (need ~300), 18 mist faint + collapse snap frame unseen, 12 hummock
-  invisible; S5 forest floor, S6 bikes, S7 rooms not started.
-  Lesson: Sonnet builders hit the 120k cap after ~3 items of a 30 KB spec -> give each builder 3-4 items max.
-  Thread cost $30.5 at 16:40 (design still open). Hand-off: a fresh build thread starts from this block.
-- Earlier: DESIGN running. Fable 5.2 -> DESIGN-PEOPLE.md, Opus -> DESIGN-SETS.md (parallel, written once). Next: Sonnet builders code
-  libs `tools/svg2d/lib/crime-bodom-people.mjs` + `crime-bodom-sets.mjs` + sheets `out/bodom/design/` -> ONE Fable check -> shot spec by part.
-- Voices: `out/bodom/vo/` (read-lines.py, logs out/bodom/vo-*.log). S (Nils L21) = teo-ref, soft/flat direction (build pick).
-- Decided: no Sol reference sheets for designs (the series look exists in heist-rio/Villisca; saves a PC round + a Fable rewrite);
-  Sol is used per part before the draft. Character kit PRs #465/#467 still open, not merged -> own libs, limbs.mjs + contacts.mjs.
+- Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
+  Jonny card 15:47 Berlin "Keep building, fresh thread". Look freeze: ask Jonny's OK on the v2 sheets in the first reply (no redesign after).
+- NEXT, in order: (1) moves M1-M11 on a motion sheet (DESIGN-PEOPLE moves section; only proven moves on the board), (2) sound: library
+  first (`node tools/sound/find.mjs --music --mood horror`: cl-strings, wl-creep, wl-hit, wl-relief, cl-swell, wl-dark, wl-sting fit),
+  new only kantele motif + jouhikko scrape + missing sfx (engine/soundgen), sound cards for Jonny's ear, (3) SHOT-SPEC by part
+  (helper per ~12 shots, from STORY.md shot lines + DESIGN-* + bodom-sets-sheet SHOTS cameras), (4) board tools/svg2d/scenes/bodom.mjs
+  (contract = heist-rio NOTES "Board contract"), arm/hand/contact/cut/precheck, (5) Sol per part on Jonny's PC (RC; his story go covered
+  Sol), same builder fixes, (6) draft = final at 1.05x, (7) Codex cover (no weapon on thumbnail), post pack, ledger + improvement loop.
+- Voices DONE: out/bodom/vo/L01-L32.wav + .words.json (at x1.15), 109.2 s spoken; saved
+  copy: /mnt/project-files/videos/old-cartoon/crime-bodom/vo/ -> cp into out/bodom/vo/ in a new container). S (Nils L21) = teo-ref.
+- Libs: PEOPLE tools/svg2d/lib/crime-bodom-people.mjs (cast, K1-K6 killer pieces, lyingInBag, KNEEL_OUT, bikePH, proneFeet, rig/POSE);
+  SETS tools/svg2d/lib/crime-bodom-sets.mjs (S1-S11, 9 light states, tent states + collapse, bikes, shoes, binocular mask, rooms);
+  cameras per story shot: tools/svg2d/scenes/bodom-sets-sheet.mjs SHOTS (+ CAMLOG for departures); frame 0 composite:
+  tools/svg2d/scenes/bodom-frame0.mjs. Sheets: bodom-people-sheet.mjs (BOSHEET=people|people-b|faces|killer|frame0|strip|motion|phone|feet|strips|poses).
+  API: `node tools/svg2d/apiindex.mjs <lib>` then line ranges; never read a lib whole.
+- OPEN design leftovers (fix only if they show at phone size): hospital bandage reads hood-like; K1 elbow moves 60 px not 150;
+  K5 eye halos overlap; 3/4 heads turn only slightly; kit shoulder ticks; 23/24 window+cabinet on the back wall; 30 light off-frame.
 - DESIGN DECISIONS (director, 3 Dec ~15:20 Berlin; win over both specs):
   D1 sleeping order from the LAKE-side wall: Maila, Nils, Seppo, Anja (couples together; Fable's order); the killer works at the
      lake-side wall (Opus's sun), so the blade comes in above Maila (STORY shot 1). Anja + Seppo may lie turned away in frame 0.
@@ -29,8 +32,9 @@
      8 the gold lake opening up (beauty before the low at 14-23 s); 11 Maila asleep on his shoulder + the shoes; 12 dawn wide with
      the glint; 18 tent falls flat, mist rolls over; 21 the boy's chest moves (warm chord); 24 red-eyes figure in the pines;
      25 hand parts moss -> the shoes; 28 ripples close on the dark lake; 30 handcuffs on grey old Nils; 33 binocular POV.
-- Music: library first (`node tools/sound/find.mjs --music --mood horror`: cl-strings, wl-creep, wl-hit, wl-relief, cl-swell,
-  wl-dark, wl-sting fit); only a kantele motif + jouhikko scrape are new (engine/soundgen).
+- Lessons for this video: Sonnet builders hit the 120k cap after ~3 items of a 30 KB spec -> 3-4 items per builder; people needed the
+  Opus senior builder (2 Sonnet rounds failed). Repo agent types load only after register_repo_root (first spawns used type "claude").
+- Cost: design thread $42.5 at 16:15 Berlin (story thread $3.11). Target ~$75 total (~113 s posted); weekly limit at WARNING.
 
 ## STATE (story thread report, 3 Dec 2026 14:35 Berlin) - the build thread starts from this block + STORY.md only
 
