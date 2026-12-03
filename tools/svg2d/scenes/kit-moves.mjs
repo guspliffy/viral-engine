@@ -1,7 +1,7 @@
 // Character kit motion sheet (SPEC.md, 3 Dec 2026): one test shot per move x view, drawn on a dark plain ground with the contact overlay.
 // A test sheet, not a video: no faces, no captions. The MANNEQUIN in the legend look (k 190, owner "man") and, for walk / sit / reach, the DEMO skin
 // in the oldcel look beside it (k 120, owner "demo"). Every shot is a new test (cut: "time"), so cutcheck does not compare across them.
-import { drawFigure, joints, handOf, project, propOf, MANNEQUIN, DEMO, stand, walk, sitToStand, reach, handOver, lieInBed, turn, solve } from "../lib/kit.mjs";
+import { drawFigure, joints, handOf, project, propOf, MANNEQUIN, DEMO, stand, walk, sitToStand, reach, handOver, lieInBed, turn, solve, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil } from "../lib/kit.mjs";
 import { surface, restOn, heldProp } from "../lib/contacts.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -106,6 +106,87 @@ for (const [id, to] of [["turn-0-180", 180], ["turn-0-45", 45]]) def(id, 2, (lt,
   const a = place(MAN, KM, 540, 0, { floor }), pose = turn(lt, { from: 0, to, t0: 0.3, dur: 0.5 }, MAN.prop);
   return drawFigure(MAN, pose, a.at) + footDots(a, pose);
 });
+
+
+// ================================================================ PR 2 shots: kneel, crawl, stairs, hag walk, stumble, fall, recoil
+// orange dot on each planted knee / palm (from the pose's contacts, the same points the contact log gets)
+const contactDots = (a, pose) => Object.values(pose.contacts ?? {}).filter((c) => c.planted).map((c) => dot(project(c.p, a.at, a.at.yaw + (pose.yaw ?? 0)), "#ffb02e")).join("");
+const allDots = (a, pose) => footDots(a, pose) + contactDots(a, pose);
+const sinY = (yaw) => Math.sin(yaw * Math.PI / 180);
+// x of the figure origin so that screen x of figure z = zA lands at `edge`
+const originX = (edge, zA, yaw, k) => edge - zA * sinY(yaw) * k;
+function moveShot(id, dur, yaw, k, zA, edge, posef, { ch = MAN, extra = null } = {}) {
+  def(id, dur, (lt, floor) => {
+    const a = place(ch, k, originX(edge, zA, yaw, k), yaw, { floor }), pose = posef(lt);
+    return ticks(k) + (extra ? extra(a, lt) : "") + drawFigure(ch, pose, a.at) + allDots(a, pose);
+  });
+}
+moveShot("kneel-down-side", 3.0, 90, 120, -1.2, 130, (lt) => kneel(lt, { t0: 0.3, dur: 2.0, dir: "down" }, MAN.prop));
+moveShot("kneel-over-34", 3.0, 45, 150, -1.2, 150, (lt) => kneel(lt, { t0: 0.3, dur: 2.0, dir: "down", lean: 1 }, MAN.prop));
+moveShot("crawl-side", 3.9, 90, 100, -2.0, 60, (lt) => crawl(lt, { steps: 3 }, MAN.prop));
+moveShot("crawl-34", 2.8, 45, 150, -2.0, 80, (lt) => crawl(lt, { steps: 2 }, MAN.prop));
+
+// ---- stairs: every tread is its own surface (tread0 = the floor / landing before the first riser), the feet log `on` the tread they stand on
+const SRUN = 1.1, SRISE = 0.5, SN = 5;   // the sole (1.0 hh) fits the tread; the move's default run is 0.75
+function stairsShot(id, dir, yaw, k, edge, rail = false) {
+  const sg = dir === "up" ? 1 : -1, dur = 0.2 + SN * 0.7 + 0.2, z0 = 0.47 * MAN.prop.length;   // placeholder, replaced below
+  void z0;
+  def(id, dur, (lt, floor) => {
+    const P = propOf(MAN.prop), zb = 0.47 * P.foot, sn = sinY(yaw), a = place(MAN, k, originX(edge, zb - 0.5, yaw, k), yaw, { floor }), X = (z) => a.at.x + z * sn * k, Yh = (hh) => FLOOR - hh * k;
+    let svg = "", edgeZ = zb + SRUN;
+    surface("tread0", [X(-6), FLOOR], [X(edgeZ), FLOOR]);
+    for (let j = 1; j <= SN; j++) {
+      const z0_ = zb + j * SRUN, z1 = z0_ + SRUN, y = Yh(sg * j * SRISE), yb = Yh(sg > 0 ? 0 : sg * SN * SRISE) + (sg > 0 ? 0 : 0);
+      surface(`tread${j}`, [X(z0_), y], [X(z1), y]);
+      svg += `<polygon points="${n(X(z0_))},${n(y)} ${n(X(z1))},${n(y)} ${n(X(z1))},${n(Math.max(y, FLOOR))} ${n(X(z0_))},${n(Math.max(y, FLOOR))}" fill="#34324a" stroke="${LINE}" stroke-width="3"/>`;
+      if (sg < 0) svg += `<polygon points="${n(X(z0_))},${n(y)} ${n(X(z0_))},${n(Yh(sg * (j - 1) * SRISE))} ${n(X(z0_ - 0.02))},${n(Yh(sg * (j - 1) * SRISE))}" fill="none"/>`;
+      void yb;
+    }
+    if (sg < 0) { const yEnd = Yh(-SN * SRISE); svg += `<polygon points="${n(X(zb + SRUN))},${n(FLOOR)} ${n(X(zb + SRUN))},${n(yEnd)} ${n(X(zb + (SN + 1) * SRUN + 0.5))},${n(yEnd)} ${n(X(zb + (SN + 1) * SRUN + 0.5))},${n(FLOOR)}" fill="#1f1e2e" stroke="none"/>`; for (let j = 1; j <= SN; j++) { const z0_ = zb + j * SRUN, z1 = z0_ + SRUN, y = Yh(sg * j * SRISE); svg += `<polygon points="${n(X(z0_))},${n(y)} ${n(X(z1))},${n(y)} ${n(X(z1))},${n(yEnd)} ${n(X(z0_))},${n(yEnd)}" fill="#34324a" stroke="${LINE}" stroke-width="3"/>`; } }
+    let o = { dir, steps: SN, run: SRUN, rise: SRISE, t0: 0.2 };
+    if (rail) {   // a rail 4.0 hh above the nosings, parallel to the stairs
+      const za = zb + SRUN - 1.0, zz = zb + (SN + 1) * SRUN, ha = sg * 0 + 4.0, hb = sg * SN * SRISE + 4.0 + (sg > 0 ? 0 : 0), ya = Yh(ha), yz = Yh(hb);
+      const sf = surface("rail", [X(za), ya], [X(zz), yz]); o = { ...o, rail: { sf, at: a.at, hand: "R" } };
+      svg += `<line x1="${n(X(za))}" y1="${n(ya)}" x2="${n(X(zz))}" y2="${n(yz)}" stroke="#b8b4d8" stroke-width="8" stroke-linecap="round"/>`;
+    }
+    const pose = climbStairs(lt, o, MAN.prop);
+    return ticks(k) + svg + drawFigure(MAN, pose, a.at) + footDots(a, pose);
+  });
+}
+stairsShot("stairs-up-side", "up", 90, 110, 70, true);
+stairsShot("stairs-down-34", "down", 45, 120, 80);
+
+moveShot("hag-walk-side", 3.2, 90, 110, -0.5, 80, (lt) => hagWalk(lt, {}, "hag"), { ch: { name: "hag", prop: "hag", skin: MANNEQUIN, look: "legend" } });
+moveShot("stumble-side", 3.2, 90, 100, -0.8, 150, (lt) => stumble(lt, { t0: 0.64 }, MAN.prop));
+// fall from stand, then the crawl takes over from the crawl start pose (no pop: the contacts are the same points)
+{
+  const f0 = 0.3, fdur = 1.2;
+  moveShot("fall-side", 3.0, 90, 65, -1.2, 200, (lt) => {
+    const P0 = stand(f0, { contra: 1 }, MAN.prop), z0 = P0.feet.R.ball[2] - crawl(0, { z0: 0 }, MAN.prop).feet.R.ball[2];
+    return lt < f0 + fdur ? fall(lt, { t0: f0, dur: fdur, from: (tt) => stand(tt, { contra: 1 }, MAN.prop) }, MAN.prop) : crawl(lt - f0 - fdur, { z0, steps: 1 }, MAN.prop);
+  });
+}
+moveShot("recoil-34", 2.5, 45, 130, -1.0, 200, (lt) => recoil(lt, { t0: 0.4 }, MAN.prop));
+
+// ---- the slim folklore sets (SPEC "Proportion sets"): legend look, mannequin skin
+const SLIMS = [["slim", "slim"], ["slimWoman", "slimWoman"], ["slimChild", "slimChild"]].map(([name, prop]) => ({ name, prop, skin: MANNEQUIN, look: "legend" }));
+// three rows on the sheet: the bottom row stands on the sheet floor line, the other two on a floor line of their own (every one logged as a surface)
+{
+  const KW = 56, ROWS = [FLOOR - 2 * 490, FLOOR - 490, FLOOR], dur = 3.5, o = { gait: "quiet", steps: 6 };
+  def("slim-walk-side", dur, (lt, floor) => {
+    let s = "";
+    SLIMS.forEach((ch, i) => {
+      const y = ROWS[i], fl = i === 2 ? floor : surface(`floor.${ch.name}`, [0, y], [W, y]), z0 = walk(0, o, ch.prop).root[2], x = 120 - z0 * KW, a = { x, y, k: KW, yaw: 90, dz: 0, owner: ch.name, floor: fl }, pose = walk(lt, o, ch.prop);
+      let tk = ""; for (let xx = 0; xx <= W; xx += 0.5 * KW) tk += `<line x1="${n(xx)}" y1="${y}" x2="${n(xx)}" y2="${y + 10}" stroke="${LINE}" stroke-width="3"/>`;
+      s += (i === 2 ? "" : `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${LINE}" stroke-width="4"/>`) + tk + drawFigure(ch, pose, a) + footDots({ ch, at: a }, pose);
+    });
+    return s;
+  });
+  def("slim-stand-front", 2, (lt, floor) => SLIMS.map((ch, i) => {
+    const a = place(ch, 150, [200, 540, 880][i], 0, { floor }), pose = stand(lt, { contra: i % 2 ? -1 : 1, blinks: [0.8 + 0.4 * i] }, ch.prop);
+    return drawFigure(ch, pose, a.at) + footDots(a, pose);
+  }).join(""));
+}
 
 // ---- timeline, draw, probe
 let t = 0;

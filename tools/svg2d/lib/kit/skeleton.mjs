@@ -16,7 +16,12 @@ export const PROPS = {
   elder: mk(6.8, 3.5, 1.9, 0.27, 5.55, 5.7, 6.25, 0.88, 0.6, 1.3, 1.15, 0.72, 0.95, 14),
   hag: mk(6.4, 3.3, 1.8, 0.26, 5.2, 5.3, 5.75, 0.8, 0.58, 1.3, 1.15, 0.75, 1.0, 34),
   tall: mk(9.5, 5.0, 2.7, 0.36, 7.9, 8.05, 8.75, 1.1, 0.7, 1.95, 1.75, 1.0, 1.3, 0),
+  // the folklore first look (SKIN-RULES): slim bodies, longer limbs, smaller heads; slimmer drawing widths
+  slim: mk(7.8, 4.05, 2.2, 0.3, 6.55, 6.7, 7.3, 0.92, 0.56, 1.55, 1.35, 0.75, 1.05, 0),
+  slimWoman: mk(7.6, 3.95, 2.15, 0.29, 6.38, 6.52, 7.1, 0.8, 0.62, 1.5, 1.3, 0.7, 0.95, 0),
+  slimChild: mk(6.4, 3.2, 1.75, 0.26, 5.15, 5.28, 5.9, 0.72, 0.5, 1.2, 1.08, 0.62, 0.85, 0),
 };
+for (const k of ["slim", "slimWoman", "slimChild"]) Object.assign(PROPS[k], { armW: 0.3, legW: 0.42, neckW: 0.28 });
 const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55 };
 // a set by name, or a board's own object with the same fields; defaults for the drawing widths; derived bones
 export function propOf(prop = "adult") {
@@ -73,7 +78,7 @@ export function footFrame(foot, P) {
   // local (forward, up) offsets from the ball; the heel rises about the ball
   const loc = (a, b) => [a * c + b * s, -a * s + b * c];
   let heel = loc(-0.72 * F, 0), ank = loc(-0.47 * F, P.ankle), toe = loc(0.28 * F, 0);
-  if (foot.planted !== false) toe = [0.28 * F, 0];                      // a planted foot keeps ball and toe on the floor
+  if (foot.planted !== false || foot.flat) toe = [0.28 * F, 0];         // a planted foot keeps ball and toe on the floor (foot.flat: a free foot keeps its forefoot flat too, e.g. a crawling toe-trail)
   else if (toe[1] + 0 < 0) { const lift = -toe[1]; ball[1] += lift; }  // a free foot never sinks its toe
   const at = (q) => [ball[0] + f[0] * q[0], ball[1] + q[1], ball[2] + f[2] * q[0]];
   return { ball, heel: at(heel), ankle: at(ank), toe: at(toe), f };
@@ -99,8 +104,8 @@ export function solve(pose, prop) {
   const feet = pose.feet ?? {}, hands = pose.hands ?? {};
   for (const [S, sd] of [["L", 1], ["R", -1]]) {
     // leg
-    const hip = add(T.root, [sd * P.hw, 0, 0]), ft = footFrame(feet[S] ?? { ball: [sd * 0.3, 0, 0], planted: true }, P);
-    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, pose.legPole ? [sd * pose.legPole[0], pose.legPole[1], pose.legPole[2]] : [sd * 0.2, -0.4, 1]));   // pose.legPole: where the knees bend toward (x mirrored per leg; default forward)
+    const hip = add(T.root, mv(Rz(-(pose.roll ?? 0)), [sd * P.hw, 0, 0])), ft = footFrame(feet[S] ?? { ball: [sd * 0.3, 0, 0], planted: true }, P);
+    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, pose.legPoles?.[S] ?? (pose.legPole ? [sd * pose.legPole[0], pose.legPole[1], pose.legPole[2]] : [sd * 0.2, -0.4, 1])));   // pose.legPole: where the knees bend toward (x mirrored per leg; default forward)
     if (k.short) short.push("leg" + S);
     // the ankle that came out of the IK may be short of the target: the foot follows the ankle, so the shoe never floats off the leg
     const dA = sub(k.end, ft.ankle);
