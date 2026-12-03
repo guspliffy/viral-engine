@@ -1,5 +1,24 @@
 # NOTES: legend-erlking
 
+## STATE (restyle thread "Restyle and finish Erlking video", 3 Dec ~19:50 Berlin; the next thread reads THIS block)
+- Phase: DESIGN almost done -> next: shot spec by part (helper) -> board (builder) -> Sol per part -> draft = final.
+- Look: folklore painterly (Lechuza/NM), look module tools/svg2d/lib/legend-erlking-look.mjs (LK.M by mood(threat)).
+  Sets + mother + riders restyled; sets at bar (Jonny). Combined sheets v3 (0bdaff0): /home/user/erlking-look/combined/
+  (copy: project files videos/folklore-legend/erlking/design/restyle/combined-sheet-v3.jpg). Known: frame 0 crowded on
+  the left (king body off-edge, near trunk crosses the hand at t>=2 s, no ribbons in front of the hind legs), gift cell
+  too dark (nb 54 %), neck tube a beige plank next to the lilac face.
+- KING = TRACED SOL PUPPET (Jonny picked 3 Dec 18:10): Sol painted parts on green in our style -> traced by
+  tools/svg2d/trace-parts.py -> assets/svg2d/erlking/ (41 SVG) -> tools/svg2d/lib/legend-erlking-puppet.mjs (EKP.king:
+  view 34/front/side, 8 heads, arm reach/hang, 6 hands, neck hook, ribbon fan; always moving; mood tint, moon rim,
+  grain, fog band). Route: king(..., look:'trace'). Jonny rule 18:48: traced art never looks imported, never still.
+- Targets: Sol round 3 in our style, project files design/erlking-style-{1-king,2-faces,3-frame0,4-gift}.jpg; spec
+  FABLE-SOL-FIT.md (37 items; the code-king items are superseded by the puppet).
+- Daughters + flower + gift hand: code (legend-erlking-daughters.mjs, EP.giftHand). Decision card (19:50): trace the
+  daughters from Sol too (prompt ready: design/SOL-DAUGHTERS-PARTS-PROMPT.md) or keep code.
+- PC hand-off: folder tools often don't come back after an RC session; Jonny can drop PNGs into the thread. A leftover
+  unpushed clone D:\viral engine\codex-image-trial\tmp-sol-parts-wt can be deleted.
+- Rule PR #474 (monster = shadow or Sol design; Sol paints in OUR style) waits "add them", docs green.
+
 ## STATE (build thread report, 3 Dec ~16:05 Berlin; the next build thread reads this)
 - Phase: DESIGN, restyle pending. Jonny 3 Dec 15:58 Berlin: folklore goes back to the La Lechuza / Night Marchers look,
   "designed from a human, a bit more paintery and artistic", "is there a way to implement this into the current myth
