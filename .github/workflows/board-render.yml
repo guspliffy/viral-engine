@@ -1,0 +1,71 @@
+# Render an svg2d board (tools/svg2d/board-render.mjs) on many runners at once, then join the chunks.
+# Why (Jonny, 3 Dec 2026, Erlking: "how can these video take so long? thats also not acceptable"): a board frame costs
+# ~3 s in one Chromium, so a 106 s video is ~2.6 h on one machine. Split over up to 20 runners it is ~10-15 min.
+# Trigger: push a branch named render/<anything> whose root holds render-job.json:
+#   { "board": "storyboards/.../x.mjs", "chunks": [[0, 5.2], [5.2, 10.8], ...] }   (seconds; cut chunks at shot starts)
+# Files the board reads that git ignores (voices under out/...) are committed on that throwaway branch with `git add -f`.
+# Result: artifact "board" = board.mp4 (captions) + board-nosubs.mp4, silent; mux the mix + speed-up afterwards.
+name: Board render
+run-name: "Board render ${{ github.ref_name }}"
+on:
+  push:
+    branches: ["render/**"]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      chunks: ${{ steps.p.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "chunks=$(node -e 'const j=require("./render-job.json");console.log(JSON.stringify(j.chunks.map((c,i)=>({i:String(i).padStart(2,"0"),from:c[0],to:c[1]}))))')" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        c: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # the svg2d renderers require('playwright') (the cloud sessions have it globally); same version as playwright-core
+      - run: npm i --no-save --no-audit --no-fund playwright@$(node -p "require('playwright-core/package.json').version")
+      - name: Render chunk ${{ matrix.c.i }} (${{ matrix.c.from }}-${{ matrix.c.to }} s)
+        run: |
+          B=$(node -p 'require("./render-job.json").board')
+          node tools/svg2d/board-render.mjs "$B" out/chunk-${{ matrix.c.i }}.mp4 out/chunk-${{ matrix.c.i }}-nosubs.mp4 \
+            --from ${{ matrix.c.from }} --to ${{ matrix.c.to }} --live --no-cache --force "farm chunk; framecheck read before the push"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.c.i }}
+          path: |
+            out/chunk-${{ matrix.c.i }}.mp4
+            out/chunk-${{ matrix.c.i }}-nosubs.mp4
+          retention-days: 3
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: c
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+          ls c/chunk-??.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > subs.txt
+          ls c/chunk-??-nosubs.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > nosubs.txt
+          ffmpeg -v error -f concat -safe 0 -i subs.txt -c copy board.mp4
+          ffmpeg -v error -f concat -safe 0 -i nosubs.txt -c copy board-nosubs.mp4
+          ffprobe -v error -count_packets -show_entries stream=nb_read_packets -of csv=p=0 board.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: board
+          path: |
+            board.mp4
+            board-nosubs.mp4
+          retention-days: 7

@@ -45,6 +45,10 @@ Moved out of CLAUDE.md on 8 Nov 2026 (motion studio workflow); the text is uncha
   split works by hand: `--shard 3/12` on each machine, `--stitch 12` where the shards are collected. The farm keeps
   spoken lines between runs on a branch (10 Nov 2026), so only a new or changed line is read again; before, every run
   of a clip with a VoxCPM2 voice spent 6 to 14 minutes on the same lines.
+- **Board farm** (svg2d boards, Jonny 3 Dec 2026: a 2.6 h one-machine Erlking render was "not acceptable"): every full
+  board render (draft or final) goes on `.github/workflows/board-render.yml` via `node tools/svg2d/farm.mjs <board.mjs>
+  --name <video> --extra out/<video>/vo`: 20 runners, ~10 min for a 106 s board. Fetch the `board` artifact, mux the
+  mix, run speed.mjs. Only window renders for strips stay in the cloud session.
 - **Engine changes**: after changing anything in `engine/`, `characters/` or `assets/`, run `node qa/golden.mjs`
   (also runs on every pull request). It draws 12 approved stills (`qa/golden/golden.json`) with your working tree and
   with `origin/main` on the same machine (2.5 minutes each; main's are kept per commit) and fails on any changed pixel,
