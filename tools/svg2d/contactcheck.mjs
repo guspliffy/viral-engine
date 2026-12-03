@@ -100,9 +100,9 @@ export function popJudge(A, B, w = 1080, h = 1920) {
       if (sa != null && sb != null && Math.abs(sb - sa) > SLIDE_PX) out.push({ kind: "PROP_SLIDE", key: a.id, text: `slides ${f2(Math.abs(sb - sa))} px along ${a.on} in 1/12 s with no hand on it (limit ${SLIDE_PX})`, v: Math.abs(sb - sa) });
     }
   }
-  const owners = new Set(A.feet.map((f) => f.owner));
+  const owners = new Set(A.feet.map((f) => first(f.owner)));   // a figure's feet: "leni.L" and "leni.R" are both leni's
   for (const o of owners) {
-    const fa = A.feet.filter((f) => f.owner === o), fb = B.feet.filter((f) => f.owner === o);
+    const fa = A.feet.filter((f) => first(f.owner) === o), fb = B.feet.filter((f) => first(f.owner) === o);
     if (fa.length !== fb.length || !fa.some((f) => inFrame(f.at, w, h))) continue;
     let moved = 0, n = 0;
     fa.forEach((x, i) => {

@@ -34,6 +34,8 @@ want("thrown", pk(L({ props: [bowl({ free: "thrown" })] }), L({ props: [bowl({ f
 want("Perchta FIX 28: planted foot creeps", pk(L({ feet: [ft()] }), L({ feet: [ft({ at: [406, 1700] })] })), "FOOT_SLIDE");
 want("Perchta FIX 6: glides in a held mid-step pose", pk(L({ feet: [ft({ planted: false }), ft({ at: [480, 1700], planted: false })] }), L({ feet: [ft({ at: [410, 1700], planted: false }), ft({ at: [490, 1700], planted: false })] })), "FOOT_GLIDE");
 want("a step: one foot planted, one swinging", pk(L({ feet: [ft(), ft({ at: [480, 1690], planted: false })] }), L({ feet: [ft(), ft({ at: [500, 1688], planted: false })] })), "");
+const fl = (o, x, p) => ft({ owner: o, at: [x, 1700], planted: p });
+want("feet named leni.L / leni.R: one swings while the other is planted", pk(L({ feet: [fl("leni.L", 400, true), fl("leni.R", 480, false)] }), L({ feet: [fl("leni.L", 400, true), fl("leni.R", 500, false)] })), "");
 const r = onSurface([10, -5], { a: [0, 0], b: [100, 0] });
 want("onSurface: up is up the screen", `${r.up} ${r.s}`, "5 10");
 console.log(bad ? `contactcheck selftest: ${bad} FAIL` : "contactcheck selftest ok");
