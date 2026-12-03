@@ -23,6 +23,15 @@
 //   8b 2.65 s HERO: from behind Nils + Maila; gold lake above their heads; camera pulls back and right; helmet swings once at 0.6, gust 1.0, Maila's head
 //              turns to Nils 1.9 (holds); glitter twinkling, swallows crossing the sun.
 //   8c 2.30 s: Seppo + Anja walk in from bike B (kit walk quiet, tune step 0.30), Seppo calls (laugh 0.5-0.8), Anja smiles at him 1.2, pushes her kerchief back 1.75.
+//   9  2.90 s GOLD (PLATES-PLAN row 9, planned on p07, now p06): the tent PITCHED on the ring (tent2d 'A' STANDING, light GOLD, scale 0.5, breath), Nils at its front
+//              pole (left), Maila + Anja at the flap (right), backs to us, hd ~85 (small); Seppo FOREGROUND left (hd 190 plate px = head ~285 px on screen), bike B
+//              behind him (painted); his right hand + key (~150 px on screen): pinch 0-0.5, into the right trouser pocket 0.5-1.1 (kit pocketAt, one pat 1.2), key gone in
+//              the pocket; looks: key 0-0.5, the trees 1.6 (the half smile goes), back to the tent 2.2. Camera tilts up 0.61 -> 0.40 to the dark crown fringe (deep violet
+//              shade deepens on the forest edge), the birch branch (top, cut out) dips at 1.4 s. Reeds sway, swallows, glints.
+//   13 2.45 s DAWN: the standing tent (DAWN, scale 0.5) far, the K2 rubber boots (cast drawKiller 'k2', walk quiet 2 steps, knee to ground ~700 px on screen, never above the
+//              knee: a dark pine bough fringe hangs over the cut) walk left -> right from the pines toward the tent on the wet grass; mist bands drift, dew glints.
+//   14 2.15 s DAWN: plate behind blurred (3 px), a code insert in screen space: handlebar, speedo + nacelle in bike B's navy, the ignition with a key in; a gloved hand (cast
+//              gloveHand, 330 px) enters from the top right, pinches 0.5, pulls the key straight out 0.6-1.2, the ring tag swings twice 1.2-1.6, the fist closes + leaves 1.5-2.0.
 //   People = HK teens (drawTeen, light "dusk", shadeSide -1 = key light from the right), kit stand / walk / helmetOff, feet on the grass with a
 //   contact shadow + a long soft violet cast shadow to the left (multiply). Plate px; they live on slot weight 1.0 (between near and fg).
 // Never still: camera drift (cam25 life), kit breath, glitter, swallows.
@@ -31,7 +40,10 @@ import { drawTeen, teen, SETS } from "./crime-bodom-hk-people.mjs";
 import { stand, walk, reach, helmetOff, propOf, project, joints, torso } from "./kit.mjs";
 import { surface, heldProp } from "./contacts.mjs";
 import { mittHand } from "./limbs.mjs";
+import { drawKiller, gloveHand } from "./crime-bodom-hk-cast.mjs";
+import { pocketAt, blend } from "./kit.mjs";
 import { mix } from "./oldcel.mjs";
+import { warps } from "./plate25.mjs";
 import { LIGHT as L3 } from "./crime-bodom-sets3.mjs";
 
 const { Q, T2call, clamp, ez, f2, hash, wob } = H;
@@ -162,6 +174,7 @@ function personSvg(pr, t) {
   if (ho) o.helmet = !!ho.worn;
   let s = shadowSvg(pr.x, pr.y, pr.hd, pr.shLen ?? 3.4, pr.shOp ?? 0.34) + contactSvg(pr.x, pr.y, pr.hd);
   s += drawTeen(pr.id, pose, at, o);
+  if (pr.after) s += pr.after(t, pose, at, k);   // shot 9: the key in Seppo's pinch (drawn over his hand)
   if (ho && !ho.worn) {   // the carried helmet, hung from the keeper's hand (heldProp), hands drawn over it
     const ch = teen(pr.id, { light: LIGHTN, owner: pr.id }), Y = (at.yaw ?? 0) + (pose.yaw ?? 0), keep = ho.held.includes("R") ? "R" : ho.held[0] ?? "R";
     const g = project(ho.grips[keep] || ho.c, at, Y), hp = heldProp({ id: "helmet", hand: drawnHand(ch, pose, at, keep), by: ho.held.map((S) => `${pr.id}.${S}`), grip: [0, 0], turn: false });
@@ -233,6 +246,7 @@ export const shotDur = (id) => SHOTS[id].s;
 // ================================================================ the frame
 const COV = {};
 export function shotFrame(id, t, o = {}) {
+  if (BUILD[id]) return BUILD[id](t, o);   // 9 / 13 / 14 (below)
   const S = SHOTS[id], P = goldPlate(S.d), seed = `gold${id}`, opts = { P, seed, life: S.life ?? "drift" };
   const cam = Q.cam25(S.keys, t, opts);
   if (!COV[id]) { COV[id] = Q.coverage(P, S.keys, opts); process.stderr.write(`gold ${id} coverage min ${COV[id].min.px} px (${COV[id].min.layer} ${COV[id].min.axis} @ ${COV[id].min.t} s)\n`); }
@@ -244,4 +258,163 @@ export function shotFrame(id, t, o = {}) {
   slots.push({ at: 1.0, svg: peopleSvg(S, t) });
   return Q.svgFrame(Q.drawPlate(P, cam, slots, { bg: o.bg }), { defs: defsOf("gold") });
 }
+
+// ================================================================ shots 9 / 13 / 14 (PLATES-PLAN rows 9 / 13 / 14 on p06; SHOT-SPEC-P1 for the acting)
+const D2 = L3.DAWN, sm01 = (t, a, b) => c01((t - a) / (b - a));
+const TENT = { x: 630, y: 1050, scale: 0.46 };   // the pitched tent on the ring: anchor = the near bottom edge centre, canvas ~450 plate px wide
+const tentAt = (t, light) => T2call("tentPiece", "A", "STANDING", t, { x: TENT.x, y: TENT.y, scale: TENT.scale, light, ground: false });
+const tentShadow = (kind) => kind === "gold"
+  ? `<g style="mix-blend-mode:multiply" opacity="0.34" fill="${G.shadow.col}"><path d="M${TENT.x - 250},${TENT.y - 4}L${TENT.x - 70},${TENT.y - 150}L${TENT.x + 250},${TENT.y - 8}L${TENT.x + 200},${TENT.y + 28}L${TENT.x - 300},${TENT.y + 34}Z"/></g>`
+  : `<g style="mix-blend-mode:multiply" opacity="0.28" fill="${D.shadow.col}"><ellipse cx="${TENT.x - 10}" cy="${TENT.y + 8}" rx="270" ry="22"/></g>`;
+const KEY_COL = "#d6a845", KEY_INK = "#170b08";
+// the bike key at origin = the bow centre, the blade up (-y), units = px; rot deg
+function keySvg(x, y, rot, ks) {
+  const P2 = (v) => f2(v * ks);
+  return `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(rot)})"><rect x="${P2(-0.2)}" y="${P2(-3.2)}" width="${P2(0.4)}" height="${P2(2.7)}" fill="${KEY_COL}" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.4, 0.2 * ks))}" stroke-linejoin="round"/>`
+    + `<rect x="${P2(0.2)}" y="${P2(-3.2)}" width="${P2(0.3)}" height="${P2(0.5)}" fill="${KEY_COL}" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.2, 0.16 * ks))}"/>`
+    + `<circle cx="0" cy="0" r="${P2(1.1)}" fill="${KEY_COL}" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.6, 0.24 * ks))}"/><circle cx="0" cy="0" r="${P2(0.4)}" fill="#8a7a58" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.2, 0.14 * ks))}"/></g>`;
+}
+// Seppo 9: R hand key up (pinch) -> pocket (kit pocketAt mouth, the fingers dip in) -> hangs; head: key, trees, back to the tent
+function seppo9(t) {
+  const base = stand(t, { contra: 1, blinks: [1.1, 2.5] }, SETS.seppo), pk = pocketAt(base, SETS.seppo, "R");
+  const up = [pk.wrist[0] - 0.05, pk.wrist[1] + 1.35, pk.wrist[2] + 0.95];
+  const A = reach(t, { base, target: up, t0: -9, dur: 0.1, hand: "R", pose: "pinch", lean: 0 }, SETS.seppo);
+  const B = reach(t, { base, target: pk.wrist, t0: -9, dur: 0.1, hand: "R", pose: "pinch" }, SETS.seppo);
+  let p = blend(A, B, sm01(t, 0.5, 1.1));
+  if (t > 1.45) p = blend(p, base, sm01(t, 1.45, 2.05));
+  const pat = (t > 1.15 && t < 1.4) ? Math.sin(Math.PI * (t - 1.15) / 0.25) : 0;   // one pat on the pocket
+  if (pat && p.hands.R.at) p.hands.R.at = [p.hands.R.at[0], p.hands.R.at[1] - 0.07 * pat, p.hands.R.at[2]];
+  p.hands.R.pose = t < 0.85 ? "pinch" : t < 1.5 ? "grip" : "open";
+  p.head.nod = 9 * (1 - sm01(t, 0.4, 0.8)) + 3 * Math.sin(6.283 * 0.3 * t);
+  return headYaw(p, lerp(lerp(lerp(-8, 0, sm01(t, 0.4, 0.8)), -32, sm01(t, 1.6, 1.95)), 26, sm01(t, 2.2, 2.55)));
+}
+const seppoKey = (t, pose, at, k) => {
+  if (t > 0.98) return "";   // in the pocket
+  const ch = teen("seppo", { light: LIGHTN, owner: "seppo" }), hp = heldProp({ id: "key", hand: drawnHand(ch, pose, at, "R"), by: ["seppo.R"], grip: [0, 0], turn: true, rot0: 0 });
+  return keySvg(hp.x, hp.y, hp.rot, k * 0.2);
+};
+const backTo = (id, x, y, hd, yaw, c, y0, y1, a, b) => ({ id, x, y, hd, yaw, pose: (t) => headYaw(stand(t, { contra: c, blinks: [1.3 + 0.5 * hash(id)] }, SETS[id]), lerp(y0, y1, sm(t, a, b))), o: id === "anja" ? { kerchief: true } : {}, shLen: 3.0, shOp: 0.3 });
+
+SHOTS["9"] = {
+  plate: "p06", s: 2.90, light: LIGHTN, d: DEP,
+  keys: [[0, 0.56, 0.61, 1.30], [2.9, 0.56, 0.40, 1.28]],
+  people: [
+    { id: "seppo", x: 0.31 * PW, y: 0.855 * PH, hd: 180, yaw: 24, pose: seppo9, shLen: 2.6, shOp: 0.30, after: seppoKey,
+      face: (t) => (t < 1.6 ? { lid: 0.34, brow: 0.06, shock: 0, mouth: "smile", cheekUp: 0.08 } : { lid: 0.2, brow: 0.0, shock: 0.1, mouth: "rest" }) },
+    backTo("nils", 436, 1072, 84, 176, 1, -10, 14, 1.2, 1.7),
+    backTo("maila", 770, 1098, 86, 188, -1, 6, -12, 1.5, 2.0),
+    backTo("anja", 826, 1090, 85, 178, 1, -4, 16, 0.8, 1.3),
+  ],
+  birds: { from: [900, 330], to: [250, 300], dur: 5, n: 3, size: 20, seed: 15 },
+  glints: { rect: [430, 488, 940, 548], n: 14, hz: 0.7, seed: 8, size: 15 },
+  branch: { rect: { x: 425, y: 0, w: 270, h: 200 }, pivot: [425, 150], dip: 1.4 },
+};
+function frame9(t, o = {}) {
+  const S = SHOTS["9"], P0 = goldPlate(S.d), seed = "gold9", opts = { P: P0, seed, life: S.life ?? "drift" };
+  const cam = Q.cam25(S.keys, t, opts);
+  if (!COV["9"]) { COV["9"] = Q.coverage(P0, S.keys, opts); process.stderr.write(`gold 9 coverage min ${COV["9"].min.px} px (${COV["9"].min.layer} ${COV["9"].min.axis} @ ${COV["9"].min.t} s)\n`); }
+  Q.inkShot("gold9", S.keys, { P: P0, seed });
+  const br = Q.cutout(P0, S.branch.rect, { layer: ["near", "mid", "fg"] }), rd = Q.cutout(br.P, { x: 395, y: 540, w: 546, h: 172 }, { layer: ["mid"], by: "all" }), PP = rd.P;
+  const dip = 5 * (t > S.branch.dip ? Math.sin(Math.PI * c01((t - S.branch.dip) / 0.9)) ** 1.5 : 0) + 0.8 * Math.sin(6.283 * 0.45 * t);
+  const slots = [];
+  slots.push({ at: br.layer, svg: br.svg({ pivot: S.branch.pivot, rot: dip }) });
+  slots.push({ at: rd.layer, svg: rd.svg({ pivot: [0, 760], warp: warps.sway({ base: 712, top: 545, amp: 5, hz: 0.33, t }) }) });
+  slots.push({ at: "mid", svg: T2call("glints", t, { ...S.glints, col: "#fff6cc" }) });
+  slots.push({ at: 0.95, svg: T2call("birds", t, { light: "GOLD", ...S.birds, flap: 6.5, col: "#3a2c3c" }) });
+  const shade = 0.5 + 0.3 * (t / S.s);   // the forest edge goes deeper into shade as the camera climbs
+  slots.push({ at: 1.0, svg: `<defs><radialGradient id="sh9" gradientUnits="userSpaceOnUse" cx="190" cy="230" r="620"><stop offset="0" stop-color="#2a1a40" stop-opacity="${f2(shade)}"/><stop offset="0.6" stop-color="#3a2650" stop-opacity="${f2(shade * 0.55)}"/><stop offset="1" stop-color="#3a2650" stop-opacity="0"/></radialGradient></defs><g style="mix-blend-mode:multiply"><rect x="0" y="0" width="760" height="760" fill="url(#sh9)"/></g>` });
+  slots.push({ at: 1.0, svg: tentShadow("gold") + tentAt(t, "GOLD") });
+  slots.push({ at: 1.0, svg: peopleSvg(S, t) });
+  return Q.svgFrame(Q.drawPlate(PP, cam, slots, { bg: o.bg }), { defs: defsOf("gold") });
+}
+
+// ---- shot 13: K2 boots walk from the pines to the tent (DAWN)
+SHOTS["13"] = {
+  plate: "p06", s: 2.45, light: "dawn", d: DEP,
+  keys: [[0, 0.50, 0.61, 1.30], [2.45, 0.48, 0.58, 1.22]],
+  boots: { x: 215, y: 1395, k: 230 },
+};
+const boughSvg = (x0, x1, y, col, seed) => {   // a hanging pine bough fringe (flat, dark): a ragged band above y with drooping needle spikes
+  let top = `M${x0},${y - 400}`, bot = "";
+  const n = Math.round((x1 - x0) / 26), pts = [];
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, edge = Math.min(i, n - i) / 6, len = (30 + 46 * Math.abs(Math.sin(i * 1.7 + seed)) + 20 * hash(`b${seed}${i}`)) * Math.min(1, 0.35 + edge * 0.65); pts.push([x, y + len * (i % 2 ? 1 : 0.55)]); }
+  bot = pts.map((p, i) => `L${f2(p[0])},${f2(p[1])}${i < pts.length - 1 ? `L${f2((p[0] + pts[i + 1][0]) / 2)},${f2(y + 6)}` : ""}`).join("");
+  return `<path d="${top}${bot}L${x1},${y - 400}Z" fill="${col}"/>`;
+};
+function frame13(t, o = {}) {
+  const S = SHOTS["13"], P = dawnPlate(S.d), seed = "gold13", opts = { P, seed, life: "drift" };
+  const cam = Q.cam25(S.keys, t, opts);
+  if (!COV["13"]) { COV["13"] = Q.coverage(P, S.keys, opts); process.stderr.write(`gold 13 coverage min ${COV["13"].min.px} px (${COV["13"].min.layer} ${COV["13"].min.axis} @ ${COV["13"].min.t} s)\n`); }
+  Q.inkShot("gold13", S.keys, { P, seed });
+  const B = S.boots, fl = surface("floor.k2", [B.x - 600, B.y], [B.x + 900, B.y]);
+  const pose = walk(t, { gait: "quiet", steps: 2, view: 90, tune: { T: 2.3, stance: 1.5 }, blinks: [] }, "hkKiller");
+  const clipTop = B.y - 2.02 * B.k * 1.10, cid = "k2c13";
+  const boots = `<clipPath id="${cid}"><rect x="${B.x - 500}" y="${f2(clipTop)}" width="1500" height="${f2(B.y - clipTop + 40)}"/></clipPath><g clip-path="url(#${cid})">${drawKiller("k2", pose, { x: B.x, y: B.y, k: B.k, yaw: 90, owner: "k2", floor: fl }, { light: "dawn", t })}</g>`;
+  const mb = (oo) => T2call("mistBands", t, { x0: 0, x1: P.w, light: "DAWN", ...oo });
+  const slots = [];
+  slots.push({ at: 0.95, svg: mb({ y: 0.50 * P.h, h: 150, n: 1, steps: 5, speed: 9, seed: 21, op: [0, 0.5] }) });
+  slots.push({ at: 1.0, svg: tentShadow("dawn") + tentAt(t, "DAWN") });
+  slots.push({ at: 1.0, svg: mb({ y: 0.66 * P.h, h: 90, n: 1, steps: 4, speed: 12, seed: 22, op: [0, 0.36] }) });
+  slots.push({ at: 1.0, svg: T2call("glints", t, { rect: [60, 1180, 900, 1480], n: 26, hz: 0.5, seed: 31, size: 7, col: D.water.glit }) });
+  slots.push({ at: 1.0, svg: `<ellipse cx="${f2(B.x + 160)}" cy="${B.y + 6}" rx="230" ry="16" fill="#101820" opacity="0.28"/>` + boots });
+  slots.push({ at: 1.0, svg: boughSvg(B.x - 360, B.x + 420, clipTop - 10, "#141c24", 3) + mb({ y: clipTop + 40, h: 70, n: 1, steps: 3, speed: 10, seed: 23, op: [0, 0.4] }) });
+  return Q.svgFrame(Q.drawPlate(P, cam, slots, { bg: o.bg }), { defs: defsOf("dawn") });
+}
+
+// ---- shot 14: the key leaves bike B's ignition (DAWN); the painted bike is ~300 px at max zoom, so the insert is code, matched to bike B's navy + DAWN
+SHOTS["14"] = {
+  plate: "p06", s: 2.15, light: "dawn", d: DEP,
+  keys: [[0, 0.40, 0.43, 1.25], [2.15, 0.37, 0.42, 1.50]],
+  ign: { x: 640, y: 1130 },   // the ignition slot (screen px at scale 1, centre of the key's blade line)
+};
+const NAVY = "#33415e", NAVY_S = "#232d44", CHROME = "#b7c2cf", CHROME_H = "#e8eff6", DARK = "#141922", DIAL = "#cfd5da", INK2 = "#10131a";
+const iw = (w) => `stroke="${INK2}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+function insert14(t) {
+  const ig = SHOTS["14"].ign, pull = sm(t, 0.6, 1.2), out = 230 * pull;
+  // bike parts: handlebar tube across, speedo dial + chrome ring + nacelle (navy), ignition housing right, dew beads on the chrome
+  let s = `<path d="M-60,640 Q220,560 520,610 L1160,700 L1160,800 Q760,720 520,712 Q220,690 -60,760Z" fill="#1c222d" ${iw(7)}/><path d="M-60,650 Q220,572 520,622 L1160,708" fill="none" stroke="#586577" stroke-width="10" opacity="0.8"/>`;
+  s += `<path d="M120,980 Q120,720 440,700 Q780,690 800,960 L820,1260 Q800,1360 460,1370 Q150,1360 130,1240Z" fill="${NAVY}" ${iw(8)}/><path d="M520,720 Q780,720 800,960 L820,1260 Q800,1360 560,1368 Q700,1200 690,960 Q680,780 520,720Z" fill="${NAVY_S}" opacity="0.85"/>`;
+  s += `<circle cx="440" cy="1000" r="262" fill="${CHROME}" ${iw(9)}/><circle cx="440" cy="1000" r="236" fill="${DARK}" ${iw(6)}/><circle cx="440" cy="1000" r="206" fill="${DIAL}" ${iw(5)}/>`;
+  for (let i = 0; i < 17; i++) { const a = (-215 + i * 14.5) * Math.PI / 180, r1 = 196, r2 = i % 4 === 0 ? 160 : 176; s += `<line x1="${f2(440 + r1 * Math.cos(a))}" y1="${f2(1000 + r1 * Math.sin(a))}" x2="${f2(440 + r2 * Math.cos(a))}" y2="${f2(1000 + r2 * Math.sin(a))}" stroke="${INK2}" stroke-width="${i % 4 === 0 ? 7 : 4}" stroke-linecap="round"/>`; }
+  s += `<path d="M440,1000 L${f2(440 + 150 * Math.cos(-2.35))},${f2(1000 + 150 * Math.sin(-2.35))}" stroke="#b03a30" stroke-width="7" stroke-linecap="round"/><circle cx="440" cy="1000" r="16" fill="${DARK}"/>`;
+  s += `<path d="M300,820 Q440,740 600,800 Q470,790 300,820Z" fill="${CHROME_H}" opacity="0.75"/>`;
+  for (const [bx, by, br] of [[300, 790, 6], [560, 760, 5], [215, 930, 5], [640, 905, 4]]) s += `<circle cx="${bx}" cy="${by}" r="${br}" fill="#e6eef6" stroke="${INK2}" stroke-width="1.6"/>`;
+  // the ignition: a chrome ring with the dark slot, in the navy housing's right face; the key axis is horizontal, the blade runs into the slot
+  s += `<rect x="${ig.x - 150}" y="${ig.y - 130}" width="260" height="260" rx="40" fill="${NAVY}" ${iw(8)}/><rect x="${ig.x - 150}" y="${ig.y - 130}" width="70" height="260" rx="30" fill="${NAVY_S}" opacity="0.9"/>`;
+  s += `<circle cx="${ig.x}" cy="${ig.y}" r="86" fill="${CHROME}" ${iw(8)}/><circle cx="${ig.x}" cy="${ig.y}" r="62" fill="${DARK}" ${iw(5)}/><path d="M${ig.x - 62},${ig.y - 62} Q${ig.x},${ig.y - 100} ${ig.x + 62},${ig.y - 62}" fill="none" stroke="${CHROME_H}" stroke-width="7" opacity="0.8"/>`;
+  s += `<circle cx="${ig.x - 40}" cy="${ig.y - 96}" r="5" fill="#e6eef6" stroke="${INK2}" stroke-width="1.6"/>`;
+  return s;
+}
+// the key: axis +x (the bow to the right), blade length 190 from the bow, tip pushed into the slot until `out` px have come out
+function key14(t, ox, oy, ang, swing) {
+  const sl = `<rect x="-180" y="-17" width="190" height="34" fill="${KEY_COL}" ${iw(5)}/>`, teeth = `<path d="M-170,17 L-170,36 L-140,36 L-140,17 M-110,17 L-110,28 L-86,28 L-86,17" fill="${KEY_COL}" ${iw(4)}/>`;
+  const bow = `<ellipse cx="46" cy="0" rx="52" ry="58" fill="${KEY_COL}" ${iw(6)}/><ellipse cx="50" cy="0" rx="22" ry="24" fill="#6f6048" ${iw(4)}/>`;
+  const tag = `<g transform="rotate(${f2(swing)} 60 40)"><circle cx="60" cy="66" r="24" fill="none" stroke="#8a8f98" stroke-width="7"/><path d="M42,86 L78,86 L84,176 Q60,190 36,176Z" fill="#7a3f30" ${iw(5)}/><circle cx="60" cy="104" r="7" fill="#e3d6b8" stroke="${INK2}" stroke-width="2"/></g>`;
+  return `<g transform="translate(${f2(ox)} ${f2(oy)}) rotate(${f2(ang)})">${tag}${sl}${teeth}${bow}</g>`;
+}
+function frame14(t, o = {}) {
+  const S = SHOTS["14"], P = dawnPlate(S.d), seed = "gold14", opts = { P, seed, life: "drift" };
+  const cam = Q.cam25(S.keys, t, opts);
+  if (!COV["14"]) { COV["14"] = Q.coverage(P, S.keys, opts); process.stderr.write(`gold 14 coverage min ${COV["14"].min.px} px (${COV["14"].min.layer} ${COV["14"].min.axis} @ ${COV["14"].min.t} s)\n`); }
+  Q.inkShot("gold14", S.keys, { P, seed });
+  const mb = (oo) => T2call("mistBands", t, { x0: 0, x1: P.w, light: "DAWN", ...oo });
+  const bg = Q.drawPlate(P, cam, [{ at: 0.95, svg: mb({ y: 0.42 * P.h, h: 200, n: 1, steps: 5, speed: 8, seed: 41, op: [0, 0.55] }) }], { bg: o.bg });
+  const ig = S.ign, pull = sm(t, 0.6, 1.2), out = 230 * pull, gone = sm(t, 1.5, 2.0);
+  const kx = ig.x + out, ky = ig.y;
+  // the hand: comes in 0-0.5 from the top right (grip lands on the bow), pulls with the key, closes round it 1.5 and leaves top right
+  const enter = sm(t, 0.0, 0.5), grip = [kx + 62 + (1 - enter) * 330 + gone * 520, ky + 4 - (1 - enter) * 450 - gone * 640 + 10 * Math.sin(6.283 * 0.5 * t)];
+  const swing = t > 1.2 ? 26 * Math.exp(-2.4 * (t - 1.2)) * Math.sin(6.283 * 1.7 * (t - 1.2)) : 0;
+  const clip = `<clipPath id="slot14"><rect x="${ig.x - 150}" y="0" width="${230 + 150}" height="1920"/></clipPath>`;
+  const bladeIn = out < 190;
+  let ins = insert14(t);
+  // the part of the blade still inside the housing is hidden (clip at the slot face x = ig.x + 62, plus a dark slot mouth drawn over it)
+  const faceX = ig.x + 62;
+  ins += `<clipPath id="face14"><rect x="${faceX}" y="0" width="1200" height="1920"/></clipPath><g clip-path="url(#face14)">${key14(t, kx, ky, 0, swing)}</g>`;
+  ins += bladeIn ? "" : "";
+  const hand = gloveHand({ grip, pose: t < 1.5 ? "pinch" : "grip", ang: -140, owner: "killer.hand", seed: 8200 });
+  const k = 1 + 0.10 * ez(t / S.s), jit = [3 * Math.sin(6.283 * 0.7 * t + 1), 3 * Math.sin(6.283 * 0.5 * t)], cx = 520, cy = 1020;
+  const grp = `<g transform="translate(${f2(cx + jit[0])} ${f2(cy + jit[1])}) scale(${f2(k)}) translate(${-cx} ${-cy})">${ins}${hand}</g>`;
+  return Q.svgFrame(`<g filter="url(#blur14)">${bg}</g><rect x="0" y="0" width="1080" height="1920" fill="#101a28" opacity="0.22"/>${grp}${clip}`, { defs: defsOf("dawn") + `<filter id="blur14" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>` });
+}
+const BUILD = { "9": frame9, "13": frame13, "14": frame14 };
 void BL;

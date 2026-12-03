@@ -368,8 +368,16 @@ function carpSvg(t, light) {
 
 // ---------------------------------------------------------------- the frame
 const INK = {};
+// p01's painted sun-ring disc (left edge, x 0-215 y 613-822 plate px) read as an odd glow left of the blade: its paths painted in the canvas colour
+// (same rule as bodom-p25-tent.mjs noRing for 4 / 15 / 16)
+const RINGC = new Set(["#a7a1a5", "#d5c0a7", "#e9d9c3", "#f8e3be"]);
+let NR1 = null;
+function noRing1(P) {
+  const isRing = (p) => RINGC.has(p.fill) && p.layer !== "near" && p.bbox[0] >= -5 && p.bbox[1] >= 600 && p.bbox[2] <= 262 && p.bbox[3] <= 832;
+  return (NR1 ??= { ...P, paths: P.paths.map((p) => (isRing(p) ? { ...p, fill: "#858ea4", raw: undefined, band: undefined } : p)), _c: new Map() });
+}
 export function shotFrame(id, t, o = {}) {
-  const S = SHOTS[id], P = plateOf(S, id), seed = `shot${id}`;
+  const S = SHOTS[id], P = id === 1 ? noRing1(plateOf(S, id)) : plateOf(S, id), seed = `shot${id}`;
   const cam = Q.cam25(S.keys, t, { P, seed, life: S.life ?? "drift" });
   if (!INK[id]) Q.coverage(P, S.keys, { P, seed, life: S.life ?? "drift" });   // throws on a gap
   const zMid = (INK[id] ??= Q.inkShot(`shot${id}`, S.keys, { P, seed }));   // near zoom at mid-shot, logged once
