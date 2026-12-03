@@ -1,5 +1,22 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
+## HAND-OFF for build thread 3 (written 3 Dec 2026 ~17:25 Berlin; thread 2 cost $63.6 + $45.6 before = ~$109)
+- LOOK: Hinterkaifeck (Jonny 16:22, full restyle 16:24; rule docs/rules/design-guide.md "The crime look", PR #473 merged).
+- SPECS: DESIGN-PEOPLE-HK.md (people, kit skins), DESIGN-SETS-HK.md (3D sets, cameras sect. 7, chunks sect. 8), SHOT-SPEC-P1.md (1-17,
+  ends 46.05 s board) + SHOT-SPEC-P2.md (18-34; its times SHIFT -2.52 s), SOUND-PICKS.md (Jonny 17:07: all sounds good, take 1).
+- BUILT (all committed on crime-bodom): kit headK + HK sets + moves ride/pillion/helmetOff/lieSide/lieProne (97df0e3);
+  sets3 libs: crime-bodom-sets3 (B1 light/camKeys), bodom-s3-shore, -tent, -props, -2004, -rooms, -shots (+ sheets under out/bodom/sets3/);
+  people: crime-bodom-hk-people.mjs drawTeen (c80fc75). Voices out/bodom/vo (L05 cut at 2.10 s; copy in project files vo/).
+- RUNNING at hand-off time: kit fix (kneel on HK sets for 33, turn timing, prone head cap, binoc stop, helmetOff dur, selftest expected);
+  teens fix round 1 (face shade curve, sleeve shade hue, Seppo cap peak + cap-off resting, bandage sling, no raised finger);
+  cast builder (crime-bodom-hk-cast.mjs: killerOutline K1-K6, Nils 62, carpenter, police, crowd, searcher, kiosk, judges, boys).
+- B6 far sets (bodom-s3-far.mjs: track 7, spit 32-34, forest floor 25; cameras 7, 8a-c, 25, 32-34) running.
+- NEXT: (1) people sheets to Jonny for the look OK (teens turn/faces + cast); (2) one Fable check of combined sheets vs HK v3 sheet;
+  (3) B5 hero pass (1, 2, 3, 11, 12, 18, 21 + the FIX lists below for shore/tent/props/2004/rooms/shots); (4) board
+  tools/svg2d/scenes/bodom.mjs per heist-rio NOTES "Board contract", people swapped into PEOPLE/placeholders, oldcel-finish pass,
+  arm/hand/contact/cut/precheck; (5) Sol per part on Jonny's PC (his story go covers Sol); (6) draft = final 1.05x; (7) cover + post pack + loop.
+- Note: qa/contact.mjs fails in this container (no `three`); builders used PIL/ImageMagick montage.
+
 ## BUILD STATE part 2 (build thread 2, 3 Dec 2026 from 16:15 Berlin)
 - 16:20 main merged in (kit #465/#467/#471: tools/svg2d/lib/kit, docs/rules/character-kit.md, kit/MOVES.md). Look-freeze card sent to Jonny (v2 sheets).
 - Motion sheet read 16:25: only M5 roughly reads; M1 walk no stride, M2 riders stand on a box, M4 is arms out, M8/M9/M11 tip the whole
