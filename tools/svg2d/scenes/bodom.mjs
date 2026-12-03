@@ -121,7 +121,7 @@ function route(id, t, lt) {
       if (id === "34" && lt >= FAR.LEN["34"]) return dark();                                  // picture cut on "away", black to the end
       return open(FAR.farFrame(id, lt));
     case "11": return p25(11, lt, real);
-    case "12": return hero(2, lt, 2.0, real);
+    case "12": return open(FAR.shot12(Math.min(lt * FAR.LEN12 / real, FAR.LEN12)));              // Fable check 2: the plates' look, unrotated far camera (bodom-s3-far shot12)
     case "18": return p25(18, lt, real);
     case "21": return p25Has(21) ? p25(21, lt, real) : hero(4, lt, 3.2, real);
     case "28": return wrap(RM.shot(28, lt, { s: real / RM.DUR[28] }));

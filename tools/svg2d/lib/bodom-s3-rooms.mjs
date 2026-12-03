@@ -431,6 +431,19 @@ export function darkLake(K, t, o = {}) {
   return s + S.grade(K, name, { Ls, holes: bq ? [{ x: bq[0], y: bq[1], r: 160, k: 0.45 }] : [] });
 }
 
+// K5 (shot 24), Fable check 2 fix 5: rounded shoulders (r 60), arms hung clear of the body (18 gap), head, legs lost in the mist from the knee down. Flat #0c0d12 card, units ~ px at 1.85 m.
+function killerFig(K, pos, H = 1.85) {
+  const C = "#0c0d12", ID_ = "k5leg";
+  const build = () => `<defs><linearGradient id="${ID_}" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="-110"><stop offset="0" stop-color="${C}" stop-opacity="1"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></linearGradient></defs>`
+    + `<path d="M-115,-470 L-115,-770 A60,60 0 0 1 -55,-830 L55,-830 A60,60 0 0 1 115,-770 L115,-470 Z" fill="${C}"/>`
+    + `<path d="M-189,-770 A28,28 0 0 1 -133,-770 L-133,-470 L-189,-470 Z" fill="${C}"/>`
+    + `<path d="M133,-770 A28,28 0 0 1 189,-770 L189,-470 L133,-470 Z" fill="${C}"/>`
+    + `<ellipse cx="-161" cy="-440" rx="32" ry="38" fill="${C}"/><ellipse cx="161" cy="-440" rx="32" ry="38" fill="${C}"/>`
+    + `<rect x="-24" y="-870" width="48" height="50" fill="${C}"/><ellipse cx="0" cy="-935" rx="62" ry="78" fill="${C}"/>`
+    + `<path d="M-100,-480 L-8,-480 L-6,0 L-84,0 Z M100,-480 L8,-480 L6,0 L84,0 Z" fill="url(#${ID_})"/>`;
+  const c = card(K, pos, H / 1000, build, {}); return c ? { z: c.z, svg: c.svg } : null;
+}
+
 // ================================================================ the flash of 24: the DAWN shore + K5 between the east pines
 function mistBandX(K, name, t, x, y0, y1, z0, z1, kind, seed) {   // a camera-facing hand-cut band at world x (the camera looks along +x here), 2 flat opacities
   const S_ = LIGHT[name], M = S_.mist, op = kind === "low" ? M.low : M.mid, h = y1 - y0, dr = 0.06 * t, zs = []; for (let z = z0; z <= z1 + 0.01; z += 1.5) zs.push(z);
@@ -441,12 +454,13 @@ function mistBandX(K, name, t, x, y0, y1, z0, z1, kind, seed) {   // a camera-fa
 }
 export function flashPines(K, t, o = {}) {
   const name = "DAWN", B = S.bin(K), Ls = S.lights(name), red0 = o.red0 ?? 1.1, fp = [o.fig ? o.fig[0] : 8.5, 0, o.fig ? o.fig[1] : -1.55]; fp[1] = groundY(fp[0], fp[2]);
-  const under = shoreInto(K, t, { light: name, mist: false, skipPine: o.skipPine }, B);
+  const under = shoreInto(K, t, { light: name, mist: false, skipPine: o.skipPine, plate: true }, B);
   for (const [x, y0, y1, kind, sd] of [[8.9, 0, 0.5, "low", 3], [11.5, 0, 6.5, "mid", 5], [16, 0, 8, "mid", 6]]) { const m = mistBandX(K, name, t, x, y0, y1, -14, 12, kind, sd); if (m) B.put(m.z, m.svg); }
-  const fc = person(K, Ls, fp, { h: 1.85, flat: "#0c0d12" });
+  const fc = killerFig(K, fp, 1.85);
   const mf = mistBandX(K, name, t, 7.3, 0, 0.45, -14, 12, "low", 7); if (mf) B.put(mf.z, mf.svg);   // the low mist in front of the feet
   const a = clamp((t - red0) / (4 / 30)), eyes = [[fp[0], fp[1] + 1.7, fp[2] + 0.034], [fp[0], fp[1] + 1.7 - 0.02 * 0.30, fp[2] - 0.034]];
-  let red = ""; if (a > 0) for (const e of eyes) { const q = proj(K, e); if (q) red += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="48" fill="#c81e14" opacity="${n(0.4 * a * 100) / 100}"/><circle cx="${n(q[0])}" cy="${n(q[1])}" r="19" fill="#ff2a1c" opacity="${n(a * 100) / 100}"/><circle cx="${n(q[0])}" cy="${n(q[1])}" r="6" fill="#ffd8c8" opacity="${n(a * 100) / 100}"/>`; }
+  // Fable check 2 fix 5: no white pupils; core 14 px #ff2a1c, halo 26 px at 35 %
+  let red = ""; if (a > 0) for (const e of eyes) { const q = proj(K, e); if (q) red += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="26" fill="#ff2a1c" opacity="${n(0.35 * a * 100) / 100}"/><circle cx="${n(q[0])}" cy="${n(q[1])}" r="14" fill="#ff2a1c" opacity="${n(a * 100) / 100}"/>`; }
   if (fc) B.put(fc.z - 0.02, fc.svg + red);
   return under + B.out() + shoreGrade(K, { light: name });
 }

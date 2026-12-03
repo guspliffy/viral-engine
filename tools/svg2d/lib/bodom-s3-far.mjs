@@ -44,6 +44,10 @@ const vsc = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 const sstep = (a, b, u) => { u = clamp((u - a) / (b - a)); return u * u * (3 - 2 * u); };
 const dark = (c, k) => mix(c, "#0e1218", k);
 const DEFS = S.DEPTH_DEFS;
+// Fable check 2 (3 Dec): 4 px #1a1420 ink on the big set solids (SH.inked = a dilated-alpha filter), the plates' red + blue bikes (a luminance tint of the grey-white bike svg), ground toward #9a8f38 + dark olive hatch.
+const inked = SH.inked, PLATE_GROUND = "#9a8f38";
+const BD_TINT = `<filter id="bdRed" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.285 0.56 0.105 0 0  0.06 0.118 0.022 0 0  0.051 0.1 0.019 0 0  0 0 0 1 0"/></filter><filter id="bdBlue" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.057 0.112 0.021 0 0  0.135 0.265 0.05 0 0  0.234 0.46 0.086 0 0  0 0 0 1 0"/></filter>`;
+const bikeTint = (svg, w) => `<g filter="url(#${w === "A" ? "bdRed" : "bdBlue"})">${svg}</g>`;
 
 // ================================================================ the spit turn (30 deg east round the tent, CAMLOG R30)
 export const SPIT_ROT = 30;
@@ -238,7 +242,7 @@ function groundTrack(K, Ls, name, t) {
   const M = S.LIGHT[name].mat, nu = TX.length - 1, nv = TZ.length - 1;
   const colAt = (i, j) => {
     const xc = (TX[i] + TX[i + 1]) / 2, zc = (TZ[j] + TZ[j + 1]) / 2, ax = abs(xc), d = Math.hypot(xc - K.C[0], zc - K.C[2]);
-    const base = ax > 0.525 && ax < 0.775 ? mix("#9a7a50", M.path.shade, 0.12 * h2(i, j, 2)) : ax >= 0.775 && ax < 1.0 ? mix(M.grass.shade, M.path.shade, 0.22) : mix(M.grass.lit, M.grass.shade, 0.1 + 0.3 * h2(i, j, 3));
+    const gr = (c) => mix(c, PLATE_GROUND, 0.5), base = ax > 0.525 && ax < 0.775 ? mix("#9a7a50", M.path.shade, 0.12 * h2(i, j, 2)) : ax >= 0.775 && ax < 1.0 ? gr(mix(M.grass.shade, M.path.shade, 0.22)) : gr(mix(M.grass.lit, M.grass.shade, 0.1 + 0.3 * h2(i, j, 3)));
     return S.hazeCol(name, base, d);
   };
   const mesh = S.mesh3(K, Ls, nu, nv, (i, j) => [TX[i], trackY(TX[i], TZ[j]), TZ[j]], colAt, { outline: false });
@@ -247,9 +251,9 @@ function groundTrack(K, Ls, name, t) {
   const buckets = new Map(), add = (col, w, dd) => { const key = col + "|" + w; buckets.set(key, (buckets.get(key) || "") + dd); };
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
     const x0 = TX[i], x1 = TX[i + 1], z0 = TZ[j], z1 = TZ[j + 1], xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, ax = abs(xc); if (ax > 0.525 && ax < 0.775) continue;
-    const dp = Math.hypot(xc - K.C[0], zc - K.C[2]); if (dp > 9 || ax > 3.6) continue; const cnt = Math.min(70, Math.round(260 * (1 - dp / 9) ** 2 * (x1 - x0) * (z1 - z0)));
-    const lt = S.tone(Ls, mix(M.grass.lit, S.LIGHT[name].hot, 0.15), [xc, trackY(xc, zc), zc], [0, 1, 0]), dk = S.tone(Ls, mix(M.grass.shade, M.grass.lit, 0.3), [xc, trackY(xc, zc), zc], [0, 1, 0]);
-    for (let k = 0; k < cnt; k++) { const x = x0 + (x1 - x0) * h2(i * 31 + k, j, 61), z = z0 + (z1 - z0) * h2(i, j * 29 + k, 62), y = trackY(x, z), hh = 0.07 + 0.1 * h2(k, i, j + 3), a = proj(K, [x, y, z]), b = proj(K, [x + (h2(k, j, i) - 0.5) * 0.05, y + hh, z]); if (!a || !b || a[1] > 1950) continue; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.5) continue; add(k % 3 === 0 ? lt : dk, dp < 4 ? 2.4 : 1.6, `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`); }
+    const dp = Math.hypot(xc - K.C[0], zc - K.C[2]); if (dp > 9 || ax > 3.6) continue; const cnt = Math.min(90, Math.round(380 * (1 - dp / 9) ** 2 * (x1 - x0) * (z1 - z0)));
+    const lt = S.tone(Ls, mix(M.grass.lit, S.LIGHT[name].hot, 0.15), [xc, trackY(xc, zc), zc], [0, 1, 0]), dk = S.tone(Ls, mix(mix(M.grass.shade, M.grass.lit, 0.3), "#3c3a14", 0.5), [xc, trackY(xc, zc), zc], [0, 1, 0]);
+    for (let k = 0; k < cnt; k++) { const x = x0 + (x1 - x0) * h2(i * 31 + k, j, 61), z = z0 + (z1 - z0) * h2(i, j * 29 + k, 62), y = trackY(x, z), hh = 0.07 + 0.1 * h2(k, i, j + 3), a = proj(K, [x, y, z]), b = proj(K, [x + (h2(k, j, i) - 0.5) * 0.05, y + hh, z]); if (!a || !b || a[1] > 1950) continue; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.5) continue; add(k % 3 === 0 ? lt : dk, dp < 4 ? 3.2 : 2, `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`); }
   }
   for (const [key, d] of buckets) { const [col, w] = key.split("|"); s += `<path d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`; }
   // pebbles in the ruts (hard dots)
@@ -258,14 +262,14 @@ function groundTrack(K, Ls, name, t) {
 }
 function fenceSvg(K, Ls, name, B) {
   const M = S.LIGHT[name].mat, rail = "#b6b2a6", post = "#9a9488", z0 = FENCE.z0, N = Math.round((FENCE.z1 - z0) / FENCE.step), sagSpan = 2;
-  for (let i = 0; i <= N; i++) { const z = z0 + i * FENCE.step, y = trackY(FENCE.x, z); B.add([FENCE.x, y + 0.5, z], S.boxL(K, Ls, [FENCE.x - 0.06, y - 0.02, z - 0.06], [FENCE.x + 0.06, y + 1.1, z + 0.06], post, 400 + i, { w: 2.2 }), 0); }
+  for (let i = 0; i <= N; i++) { const z = z0 + i * FENCE.step, y = trackY(FENCE.x, z); B.add([FENCE.x, y + 0.5, z], inked(S.boxL(K, Ls, [FENCE.x - 0.06, y - 0.02, z - 0.06], [FENCE.x + 0.06, y + 1.1, z + 0.06], post, 400 + i, { w: 2.2 })), 0); }
   for (let i = 0; i < N; i++) {
     const za = z0 + i * FENCE.step, zb = za + FENCE.step;
     for (const hy of [0.45, 0.85]) {
       const sag = i === sagSpan && hy === 0.85 ? -0.2 : 0, A = [FENCE.x + 0.07, trackY(FENCE.x, za) + hy, za], Bp = [FENCE.x + 0.07, trackY(FENCE.x, zb) + hy + sag, zb], mid = [FENCE.x + 0.07, (A[1] + Bp[1]) / 2 + (sag ? -0.12 : 0), (za + zb) / 2];
       let s = S.boxL ? "" : ""; s += mkRail(K, Ls, A, mid, rail, 500 + i * 3) + mkRail(K, Ls, mid, Bp, rail, 520 + i * 3);
       const lq = proj(K, vadd(A, vsub(Bp, A), 0.3)); if (lq && dep(K, A) < 25) { for (let l = 0; l < 3; l++) { const p = proj(K, vadd(A, vsub(Bp, A), 0.2 + 0.25 * l + 0.07 * h2(l, i, hy * 10))), rr = Math.max(2, 0.05 * K.f3 / dep(K, A)); if (p) s += `<ellipse cx="${n(p[0])}" cy="${n(p[1] - rr * 0.4)}" rx="${n(rr)}" ry="${n(rr * 0.45)}" fill="#c8b040" opacity="0.85"/>`; } }
-      B.add(mid, s, 0.2);
+      B.add(mid, inked(s), 0.2);
     }
   }
 }
@@ -284,7 +288,7 @@ function milkStand(K, Ls, name, B) {
 function boulder(K, Ls, name, B) {
   const c = [-1.8, trackY(-1.8, 2.5), 2.5], r = 0.6, NU = 10, NV = 6;
   const F = (i, j) => { const th = i / NU * TAU, ph = j / NV * PI / 2, k = 1 + 0.1 * sin(th * 3 + 1) + 0.06 * sin(th * 5 + j); return [c[0] + r * 1.1 * k * cos(ph) * cos(th), c[1] - 0.05 + r * 0.85 * sin(ph), c[2] + r * k * cos(ph) * sin(th)]; };
-  B.add(vadd(c, [0, 0.3, 0]), S.mesh3(K, Ls, NU, NV, F, (i, j) => mix("#8a8a90", "#6a6a74", 0.4 * h2(i, j, 4)), { outline: false }).svg, 0);
+  B.add(vadd(c, [0, 0.3, 0]), inked(S.mesh3(K, Ls, NU, NV, F, (i, j) => mix("#8a8a90", "#6a6a74", 0.4 * h2(i, j, 4)), { outline: false }).svg), 0);
 }
 export function trackInto(K, t, o = {}, B) {
   ID = 0; const name = "GOLD", Ls = S.lights(name), M = S.LIGHT[name].mat; let shd = [];
@@ -293,7 +297,7 @@ export function trackInto(K, t, o = {}, B) {
   { const q = P3(K, [[-70, -3, -52], [70, -3, -52], [70, 26, -52], [-70, 26, -52]]); if (q) s += `<path d="${pth(q)}Z" fill="${S.hazeCol(name, dark(M.pine.shade, 0.2), 52)}"/>`; }
   s += groundTrack(K, Ls, name, t);
   const sh0 = s.length; void sh0;
-  for (const tr of TREES) { const sv = treeAt(K, Ls, name, t, tr, shd); if (sv) B.add([tr.x, trackY(tr.x, tr.z) + 1, tr.z], sv, 0); }
+  for (const tr of TREES) { const sv = treeAt(K, Ls, name, t, tr, shd); if (sv) B.add([tr.x, trackY(tr.x, tr.z) + 1, tr.z], inked(sv), 0); }
   fenceSvg(K, Ls, name, B); milkStand(K, Ls, name, B); boulder(K, Ls, name, B);
   // hard trunk shadows lie as stripes across the ruts (one flat opacity group)
   const sd = shd.filter(Boolean).join(""); s += shadowG(name, sd);
@@ -346,7 +350,7 @@ function bikesTrack(K, Ls, name, t, o, B) {
   specs.forEach(({ w, x, z }, bi) => {
     const bump = 0.03 * sin(TAU * 3 * (t + bi * 0.1)), gy = trackY(x, z), bodyBump = 0.03 * sin(TAU * 3 * (t + bi * 0.1 - 2 / 30)), shiftY = gy + bump;
     const Ks = mkCam([K.C[0], K.C[1] - shiftY, K.C[2]], [K.C[0] + K.f[0], K.C[1] - shiftY + K.f[1], K.C[2] + K.f[2]], K.f3);
-    const r = PR.bike(K === Ks ? K : Ks, name, w, { x, z, yaw: 0, key: "in", t }); B.put(r.z, r.svg); B.put(r.z + 3, "");
+    const r = PR.bike(K === Ks ? K : Ks, name, w, { x, z, yaw: 0, key: "in", t }); B.put(r.z, inked(bikeTint(r.svg, w))); B.put(r.z + 3, "");
     shadowBike.push(r.shadow);
     if (o.riders !== false) {
       const hk = hkRiders(K, name, t, bi, w, x, z, gy), a = hk.pillion, b2 = hk.rider;
@@ -369,16 +373,16 @@ const humpY = (x, z) => { const rho = Math.hypot((x - HUM.c[0]) / (HUM.r * 1.15)
 const spitLocal = (u, z) => [SX + u * spitW(z), spitH(u), z];
 function spitSvg(K, Ls, name, t, o, B) {
   const M = S.LIGHT[name].mat, nu = SU.length - 1, nv = SZN.length - 1, RT = spitRot;
-  const colAt = (i, j) => { const z = (SZN[j] + SZN[j + 1]) / 2, ua = abs((SU[i] + SU[i + 1]) / 2), p = RT(spitLocal(0, z)), dd = dep(K, p); const base = ua >= 0.75 ? "#4a4038" : mix(M.grass.lit, M.grass.shade, 0.1 + 0.35 * h2(i, j, 5)); return S.hazeCol(name, base, dd); };
-  let s = S.mesh3(K, Ls, nu, nv, (i, j) => RT(spitLocal(SU[i], SZN[j])), colAt, { outline: false }).svg;
+  const colAt = (i, j) => { const z = (SZN[j] + SZN[j + 1]) / 2, ua = abs((SU[i] + SU[i + 1]) / 2), p = RT(spitLocal(0, z)), dd = dep(K, p); const base = ua >= 0.75 ? "#4a4038" : mix(mix(M.grass.lit, M.grass.shade, 0.1 + 0.35 * h2(i, j, 5)), PLATE_GROUND, 0.6); return S.hazeCol(name, base, dd); };
+  let s = inked(S.mesh3(K, Ls, nu, nv, (i, j) => RT(spitLocal(SU[i], SZN[j])), colAt, { outline: false }).svg);
   // sedge ticks near the lens
-  const bk = new Map(), add = (c, w, d) => { const k = c + "|" + w; bk.set(k, (bk.get(k) || "") + d); }, lt = S.tone(Ls, mix(M.grass.lit, S.LIGHT[name].hot, 0.12), [0, 0, 0], [0, 1, 0]), dk = S.tone(Ls, M.grass.shade, [0, 0, 0], [0, 1, 0]);
-  for (let k = 0; k < 520; k++) { const z = 66.3 + 9 * h2(k, 1, 77) ** 1.3, u = (h2(k, 2, 77) - 0.5) * 1.5, p0 = spitLocal(u, z); if (z < 66.8 && abs(u) * spitW(z) > spitW(z) * 0.7) continue; const hh = 0.1 + 0.16 * h2(k, 3, 77), lean = (h2(k, 4, 77) - 0.5) * 0.12, a = proj(K, RT(p0)), b = proj(K, RT([p0[0] + lean, p0[1] + hh, p0[2] + lean * 0.4])); if (!a || !b || dep(K, RT(p0)) > 14) continue; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.5) continue; add(k % 3 ? dk : lt, dep(K, RT(p0)) < 5 ? 2.4 : 1.6, `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`); }
+  const bk = new Map(), add = (c, w, d) => { const k = c + "|" + w; bk.set(k, (bk.get(k) || "") + d); }, lt = S.tone(Ls, mix(M.grass.lit, S.LIGHT[name].hot, 0.12), [0, 0, 0], [0, 1, 0]), dk = S.tone(Ls, mix(M.grass.shade, "#3c3a14", 0.55), [0, 0, 0], [0, 1, 0]);
+  for (let k = 0; k < 760; k++) { const z = 66.3 + 9 * h2(k, 1, 77) ** 1.3, u = (h2(k, 2, 77) - 0.5) * 1.5, p0 = spitLocal(u, z); if (z < 66.8 && abs(u) * spitW(z) > spitW(z) * 0.7) continue; const hh = 0.1 + 0.16 * h2(k, 3, 77), lean = (h2(k, 4, 77) - 0.5) * 0.12, a = proj(K, RT(p0)), b = proj(K, RT([p0[0] + lean, p0[1] + hh, p0[2] + lean * 0.4])); if (!a || !b || dep(K, RT(p0)) > 14) continue; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.5) continue; add(k % 3 ? dk : lt, dep(K, RT(p0)) < 5 ? 3.2 : 2.2, `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`); }
   for (const [key, d] of bk) { const [c, w] = key.split("|"); s += `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`; }
   // the hummock: lofted mound r 1.4, h 0.35, a wet dark side toward the tip (local -z)
   const NA = 18, NR = 5, Fh = (i, j) => { const a = i / NA * TAU, rho = j / NR, rr = HUM.r * rho * (1 + 0.06 * sin(a * 3 + 1)); return RT([HUM.c[0] + rr * cos(a) * 1.15, 0.05 + HUM.h * (1 - rho * rho) ** 0.9 + 0.012 * sin(a * 5 + j), HUM.c[1] + rr * sin(a)]); };
-  const hum = S.mesh3(K, Ls, NA, NR, Fh, (i, j) => { const a = (i + 0.5) / NA * TAU, wet = sin(a) < -0.35 && j >= 2; return S.hazeCol(name, wet ? "#2a3a40" : mix(M.grass.lit, "#6a7a58", 0.3 + 0.3 * h2(i, j, 8)), 4); }, { outline: false });
-  B.add(RT([HUM.c[0], 0.2, HUM.c[1]]), hum.svg, 0);
+  const hum = S.mesh3(K, Ls, NA, NR, Fh, (i, j) => { const a = (i + 0.5) / NA * TAU, wet = sin(a) < -0.35 && j >= 2; return S.hazeCol(name, wet ? "#2a3a40" : mix(mix(M.grass.lit, "#6a7a58", 0.3 + 0.3 * h2(i, j, 8)), PLATE_GROUND, 0.5), 4); }, { outline: false });
+  B.add(RT([HUM.c[0], 0.2, HUM.c[1]]), inked(hum.svg), 0);
   // sedge on the hummock
   { let tk = ""; for (let k = 0; k < 150; k++) { const a = h2(k, 1, 31) * TAU, rho = Math.sqrt(h2(k, 2, 31)), p = [HUM.c[0] + HUM.r * rho * cos(a) * 1.1, 0.05 + HUM.h * (1 - rho * rho) ** 0.9, HUM.c[1] + HUM.r * rho * sin(a)], hh = 0.12 + 0.12 * h2(k, 3, 31), p0 = proj(K, RT(p)), p1 = proj(K, RT([p[0] + (h2(k, 4, 31) - 0.5) * 0.12, p[1] + hh, p[2]])); if (p0 && p1) tk += `M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}`; }
     B.add(RT([HUM.c[0], 0.5, HUM.c[1]]), `<path d="${tk}" stroke="${S.tone(Ls, mix(M.grass.lit, "#8a9a60", 0.4), [0, 0, 0], [0, 1, 0])}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`, -0.3); }
@@ -460,6 +464,22 @@ function hkBoys32(K, name, t, pBino, sw, pose, B) {
   B.add(RT([2.3, 0.2, 68.5]), card("boy2", "boy2.lie", p2, w2), -0.8); B.add(RT([1.7, 0.2, 68.5]), card("boy1", "boy1.lie", p1, w1), -0.8);   // the hump is in the bin at its centre: the boys sort like the grey ones did
 }
 
+// 32 (Fable check 2 fix 4): the boys PRONE and ~420 px long: screen-space profile cards (yaw 90, heads to the right = toward the lake) anchored on the projected spit point of each boy, scaled by its depth, so they ride the real camera.
+// BOY 1 (nearer, lower) holds the binoculars; BOY 2 lies a body-width behind and to the right. BOY 2's L arm points at 3.3-3.7 s, BOY 1's binoculars swing after it. Returns { svg, rim: the binoculars' front rim in px (the glint) }.
+const SIDE_KK = 0.2;
+function hkBoysSide(K, name, t, pose) {
+  const A1 = proj(K, spitRot([1.9, 0.12, 68.3])), d1 = dep(K, spitRot([1.9, 0.12, 68.3])); if (!A1 || d1 < 0.4) return { svg: "", rim: null };
+  const k1 = SIDE_KK * K.f3 / d1, sw = pose.swing ?? 0, pt = pose.point ?? 0, light = { light: "dawnOut", shadeSide: -1 };
+  const p1 = KIT.lieProne(t, { blinks: [1.2, 3.1], look: -22 * sw }, "hkBoy"), p2 = KIT.lieProne(t, { noBinoc: true, blinks: [0.9, 2.6] }, "hkBoy"), P = KIT.propOf("hkBoy");
+  if (pt > 0) { const E = p2.hands.L.elbow, d = KIT.unit([0.7, 0.12, 1]), w0 = p2.hands.L.at, w1 = KIT.add(E, KIT.mul(d, P.fa)); p2.hands.L = { ...p2.hands.L, at: [w0[0] + (w1[0] - w0[0]) * pt, w0[1] + (w1[1] - w0[1]) * pt, w0[2] + (w1[2] - w0[2]) * pt], dir: KIT.unit([d[0] * pt, 0.15 * pt, 1]), pose: "open" }; }
+  const place = (id, owner, k, ax, ay, pz) => { const ch = HC.castMember(id, { owner, light: "dawnOut" }), at = { x: 0, y: 0, k, yaw: 90, dz: 0, owner }, pel = KIT.joints(ch, pz, at).Jp.pelvis; at.x = ax - pel[0]; at.y = ay - pel[1]; return { at, ch, svg: HC.drawCast(id, pz, at, { ...light, face: "rest" }) }; };
+  const b2 = place("boy2", "boy2.lie", k1 * 0.93, A1[0] + 0.2 * k1 * 4.2, A1[1] - 0.62 * k1 * 2.0, p2), b1 = place("boy1", "boy1.lie", k1, A1[0], A1[1], p1);
+  const B = p1.binoc, gp = KIT.project(B.grips.R, b1.at, 90), hp = heldProp({ id: "binoc32", hand: drawnHandC(b1.ch, p1, b1.at, "R"), by: ["boy1.lie.R", "boy1.lie.L"], grip: [0, 0], turn: false }), off = [hp.x - gp[0], hp.y - gp[1]];
+  const gl = KIT.project(B.grips.L, b1.at, 90), dl = [gl[0] + off[0], gl[1] + off[1]]; logProp({ id: "binoc32.L", at: dl, grip: dl, heldBy: "boy1.lie.L" });
+  const fr = KIT.project(KIT.add(B.grips.R, KIT.mul(B.F, 0.5 * B.len)), b1.at, 90), rim = [fr[0] + off[0], fr[1] + off[1]];
+  return { svg: b2.svg + b1.svg + HC.binocSvg(B, b1.at, KIT.project, off), rim };
+}
+
 // 34: the two boys' faces in PROFILE at the bottom of the frame (DEP: ~260 px), screen-space cards (yaw 90) that ride the real camera's move (offset and scale of the real heads' projection since t = 0), so the arc up leaves them below the frame.
 // BOY 1 right and higher (binoculars lowered 0-0.5 s, shock, no blink), BOY 2 lower left (pushes up 0-0.4 s, looks at BOY 1 0.9-1.2).
 function hkBoys34(K, name, t) {
@@ -470,8 +490,8 @@ function hkBoys34(K, name, t) {
     const ch = HC.castMember(id, { owner, light: "dawnOut" }), at = { x: 0, y: 0, k: k0 * sc, yaw: 90, dz: 0, owner }, h0 = KIT.joints(ch, pose, at).Jp.head;
     at.x = hx + dx - h0[0]; at.y = hy + dy - h0[1]; return { at, ch, svg: HC.drawCast(id, pose, at, { ...light, ...o2 }) };
   };
-  const p2 = KIT.lieProne(t, { noBinoc: true, pushAt: 0, look: -32 * lk, blinks: [0.5, 1.5] }, "hkBoy"), b2 = card("boy2", "boy2.lie", 121, 400, 1690, p2, { face: "rest" });
-  const p1 = KIT.lieProne(t, { lowerAt: 0, blinks: [] }, "hkBoy"), b1 = card("boy1", "boy1.lie", 130, 770, 1470, p1, { face: "fear" });
+  const p2 = KIT.lieProne(t, { noBinoc: true, pushAt: 0, look: -32 * lk, blinks: [0.5, 1.5] }, "hkBoy"), b2 = card("boy2", "boy2.lie", 121, 380, 1330, p2, { face: "rest" });
+  const p1 = KIT.lieProne(t, { lowerAt: 0, blinks: [] }, "hkBoy"), b1 = card("boy1", "boy1.lie", 130, 740, 1090, p1, { face: "fear" });
   const B = p1.binoc, gp = KIT.project(B.grips.R, b1.at, 90), hp = heldProp({ id: "binoc34", hand: drawnHandC(b1.ch, p1, b1.at, "R"), by: ["boy1.lie.R", "boy1.lie.L"], grip: [0, 0], turn: false }), off = [hp.x - gp[0], hp.y - gp[1]];
   const gl = KIT.project(B.grips.L, b1.at, 90), dl = [gl[0] + off[0], gl[1] + off[1]]; logProp({ id: "binoc34.L", at: dl, grip: dl, heldBy: "boy1.lie.L" });
   return b1.svg + HC.binocSvg(B, b1.at, KIT.project, off) + b2.svg;
@@ -504,7 +524,7 @@ function grebes(K, Ls, name, t, B, tShot) {
 }
 export function spitInto(K, t, o = {}, B) {
   ID = 0; const name = "DAWN", Ls = S.lights(name, { lamp: 0 }); shadowBino.length = 0;
-  const under = SH.shoreInto(K, t, { light: name, farBlur: false, ...(o.farPines ? { farShore: false } : {}), ...(o.shore || {}) }, B), st = o.tent ?? "STANDING", tentO = { light: name };
+  const under = SH.shoreInto(K, t, { light: name, farBlur: false, plate: true, backdrop: !!o.backdrop, ...(o.farPines ? { farShore: false } : {}), ...(o.shore || {}) }, B), st = o.tent ?? "STANDING", tentO = { light: name };
   if (st === "FLAT") tentO.state = "FLAT"; else if (st === "SHAKE") { tentO.state = "STANDING"; tentO.amp = o.amp ?? 1; } else if (st === "COLLAPSE") tentO.tc = o.tc ?? 0; else tentO.state = "STANDING";
   let tentFx = "";
   if (st !== "NONE") {
@@ -543,7 +563,7 @@ function floorTree(K, Ls, name, t, tr, shd) {
   return s;
 }
 function floorGround(K, Ls, name, t) {
-  const M = S.LIGHT[name].mat, nu = FX.length - 1, nv = FZ.length - 1, MOSS = "#6a8a3a";
+  const M = S.LIGHT[name].mat, nu = FX.length - 1, nv = FZ.length - 1, MOSS = mix("#6a8a3a", PLATE_GROUND, 0.55);
   const colAt = (i, j) => { const xc = (FX[i] + FX[i + 1]) / 2, zc = (FZ[j] + FZ[j + 1]) / 2, d = Math.hypot(xc - K.C[0], zc - K.C[2]), r = h2(i, j, 3); const base = r > 0.82 ? mix(MOSS, "#a8c060", 0.08) : r > 0.45 ? mix(MOSS, M.grass.shade, 0.08) : MOSS; return S.hazeCol(name, base, d); };
   let s = S.mesh3(K, Ls, nu, nv, (i, j) => [FX[i], floorY(FX[i], FZ[j]), FZ[j]], colAt, { outline: false }).svg;
   // star-tipped moss with dew near the lens: 3 rays on a tip, a dew bead with a dark rim, a glint on 1 in 12 (<= 2 pulses/s)
@@ -551,6 +571,10 @@ function floorGround(K, Ls, name, t) {
   for (let k = 0; k < 380; k++) { const a = h2(k, 1, 41) * TAU, rr = 1.3 * Math.sqrt(h2(k, 2, 41)), x = MAT.x + rr * cos(a) * 1.2 + (h2(k, 3, 41) - 0.5) * 0.4, z = rr * sin(a); if (abs(x - MAT.x) < 0.33 && abs(z) < 0.23) continue; const p = [x, floorY(x, z) + 0.01, z], dp = Math.hypot(p[0] - K.C[0], p[2] - K.C[2]); if (dp > 2.6) continue; const q = proj(K, p); if (!q) continue;
     const L = clamp(0.045 * K.f3 / dep(K, p), 3, 12); for (let r = 0; r < 3; r++) { const an = -PI / 2 + (r - 1) * 0.8; st += `M${n(q[0])},${n(q[1])}l${n(cos(an) * L)},${n(sin(an) * L)}`; }
     if (k % 3 === 0) { dw += `<circle cx="${n(q[0])}" cy="${n(q[1] - L)}" r="${n(clamp(0.011 * K.f3 / dep(K, p), 1.6, 3.4))}"/>`; if (k % 36 === 0 && ge < 4) { ge++; if (((t * 0.5 + h2(k, 4, 8)) % 1) < 0.14) gl += glint(q[0], q[1] - L, 9, "#ffffff"); } } }
+  // the plates' grass hatch: short dark olive strokes in 3-stroke tufts across the ground near the lens
+  { let hx = ""; for (let k = 0; k < 520; k++) { const x = K.C[0] - 7 + 14 * h2(k, 1, 91) + 4 * h2(k, 7, 91), z = K.C[2] - 6 + 12 * h2(k, 2, 91), p = [x, floorY(x, z), z], d = dep(K, p); if (d < 0.5 || d > 12 || (abs(x - MAT.x) < 0.4 && abs(z) < 0.3)) continue; const q = proj(K, p); if (!q || q[1] > 1960 || q[0] < -20 || q[0] > 1100) continue; const L = clamp(0.1 * K.f3 / d, 7, 34);
+      for (let r = -1; r <= 1; r++) hx += `M${n(q[0])},${n(q[1])}l${n(r * L * 0.32)},${n(-L * (r === 0 ? 1 : 0.78))}`; }
+    s += `<path d="${hx}" stroke="${S.hazeCol(name, "#4a4818", 6)}" stroke-width="3" stroke-linecap="round" fill="none"/>`; }
   s += `<path d="${st}" stroke="${S.tone(Ls, mix(MOSS, "#c8e090", 0.35), [0, 0, 0], [0, 1, 0])}" stroke-width="1.8" stroke-linecap="round" fill="none"/><g fill="${M.dew || "#e8f4ff"}" stroke="${rim}" stroke-width="1">${dw}</g>` + gl;
   return s;
 }
@@ -570,12 +594,12 @@ function floorPlants(K, Ls, name, t, B) {
 }
 function logAndStump(K, Ls, name, B) {
   const M = S.LIGHT[name].mat, y = 0.22, z = FLOGZ, x0 = FLOGX[0], x1 = FLOGX[1];
-  for (let k = 0; k < 4; k++) { const xa = lerp(x0, x1, k / 4), xb = lerp(x0, x1, (k + 1) / 4); B.add([(xa + xb) / 2, y, z], tube(K, Ls, name, [xa, y, z + 0.02 * k], [xb, y, z + 0.02 * (k + 1)], 0.22, 0.22 - 0.01 * k, "#7a6a58", 80 + k, { N: 10, w: 3 }), 0); }
+  for (let k = 0; k < 4; k++) { const xa = lerp(x0, x1, k / 4), xb = lerp(x0, x1, (k + 1) / 4); B.add([(xa + xb) / 2, y, z], inked(tube(K, Ls, name, [xa, y, z + 0.02 * k], [xb, y, z + 0.02 * (k + 1)], 0.22, 0.22 - 0.01 * k, "#7a6a58", 80 + k, { N: 10, w: 3 })), 0); }
   // bracket fungus shelves on the camera side of the log
   let f = ""; for (let k = 0; k < 4; k++) { const x = -0.6 + 0.42 * k + 0.1 * h2(k, 1, 90), p = [x, y + 0.05 + 0.06 * h2(k, 2, 90), z - 0.2], q = proj(K, p), d = dep(K, p); if (!q) continue; const w = clamp(0.1 * K.f3 / d, 5, 80), hh = w * 0.35, cc = S.tone(Ls, "#c8a878", p, [0, 0, -1]); f += `<path d="M${n(q[0] - w)},${n(q[1])}Q${n(q[0])},${n(q[1] - hh * 1.4)} ${n(q[0] + w)},${n(q[1])}Q${n(q[0])},${n(q[1] + hh * 0.5)} ${n(q[0] - w)},${n(q[1])}Z" fill="${cc}" stroke="${INK}" stroke-width="2"/><path d="M${n(q[0] - w * 0.8)},${n(q[1] - hh * 0.3)}Q${n(q[0])},${n(q[1] - hh * 0.9)} ${n(q[0] + w * 0.8)},${n(q[1] - hh * 0.3)}" fill="none" stroke="${dark(cc, 0.4)}" stroke-width="1.6"/>`; }
   B.add([0, y, z - 0.2], f, -0.1);
   // the rotten stump r 0.3 at (1.4, -0.6)
-  B.add([1.4, 0.2, -0.6], S.cylinder(K, Ls, [1.4, floorY(1.4, -0.6), -0.6], 0.3, 0.42, "#6a5a48", 85, {}), 0);
+  B.add([1.4, 0.2, -0.6], inked(S.cylinder(K, Ls, [1.4, floorY(1.4, -0.6), -0.6], 0.3, 0.42, "#6a5a48", 85, {})), 0);
 }
 // the web + twigs in the shaft
 function spiderWeb(K, t) {
@@ -600,15 +624,15 @@ export function floorHand(K, t, tShot = t) {
 }
 export function floorInto(K, t, o = {}, B) {
   ID = 0; const name = "MORNING", Ls = S.lights(name), M = S.LIGHT[name].mat, tShot = o.tShot ?? t; let shd = [];
-  let s = S.sky(K, name, t) + `<rect x="0" y="1180" width="1080" height="760" fill="${S.hazeCol(name, "#6a8a3a", 3)}"/>`;
+  let s = S.sky(K, name, t) + `<rect x="0" y="1180" width="1080" height="760" fill="${S.hazeCol(name, mix("#6a8a3a", PLATE_GROUND, 0.55), 3)}"/>`;
   { const q = P3(K, [[-70, -3, -52], [70, -3, -52], [70, 26, -52], [-70, 26, -52]]), q2 = P3(K, [[-52, -3, -70], [-52, -3, 70], [-52, 26, 70], [-52, 26, -70]]); const c = mix(S.hazeCol(name, dark(M.pine.shade, 0.1), 52), S.LIGHT[name].haze, 0.45); if (q) s += `<path d="${pth(q)}Z" fill="${c}"/>`; if (q2) s += `<path d="${pth(q2)}Z" fill="${c}"/>`; }
   s += floorGround(K, Ls, name, t);
-  for (const tr of FTREES) { const sv = floorTree(K, Ls, name, t, tr, shd); if (sv) B.add([tr.x, floorY(tr.x, tr.z) + 1, tr.z], sv, 0); }
+  for (const tr of FTREES) { const sv = floorTree(K, Ls, name, t, tr, shd); if (sv) B.add([tr.x, floorY(tr.x, tr.z) + 1, tr.z], inked(sv), 0); }
   s += shadowG(name, shd.filter(Boolean).join(""));
   logAndStump(K, Ls, name, B); floorPlants(K, Ls, name, t, B);
   // the moss mat + the shoes (HIDDEN, half under it)
   const u = o.u ?? (tShot >= 4.45 ? 1 : matU(tShot)), mat = PR.mossMat(K, name, { ...MAT, hinge: "-z", u }), shoes = PR.shoePair(K, name, "HIDDEN", { x: 0.0, z: -0.1, gap: 0.16, y: 0, t });
-  s += mat.shadow + shoes.shadow; B.put(mat.z, mat.svg); B.put(shoes.z + 0.05, shoes.svg);
+  s += mat.shadow + shoes.shadow; B.put(mat.z, inked(mat.svg)); B.put(shoes.z + 0.05, shoes.svg);
   // shafts: 3 (#fff6d8 22 %), one landing on the mat; pools on the ground
   const SHF = [[0.1, 0.0], [-3.6, 2.6], [-6.5, -2.8]];
   for (let i = 0; i < 3; i++) { const [x, z] = SHF[i], g = [x, floorY(x, z), z]; s += pool(K, [x, z], i === 0 ? 0.5 : 0.65, floorY, "#fff6d8", 0.26); B.add(g, shaft(K, name, g, i === 0 ? 0.8 : 1.0, 8, "#fff6d8", 0.22, t, 11 + i), 0.5); }
@@ -632,10 +656,41 @@ export function floorInto(K, t, o = {}, B) {
   return s;
 }
 
+// ================================================================ SHOT 12 (Fable check 2): the DAWN lake from the far reed side, in the plates' look (SH.plateBackdrop, grey-blue bands + one apricot band at the horizon).
+// The tiny tent (the 3D STANDING tent at 100 m, f3 6800, ~150 px wide) on the far shore under a low inked pine row; two flat mist strips drift at different speeds; the reeds low left with a gap; the glint (4-point star)
+// pulses at 0.6 and 1.5 s (0.3 s each, one star at ~(115, 1180)); a slow linear push 0 -> 2 s. farFrame-free: shot12(t) returns the full <svg>. Deterministic (t only).
+export const LEN12 = 2.0;
+const SKY12 = [[0, 0.2, "#7f8fae"], [0.2, 0.42, "#97a5c0"], [0.42, 0.5, "#8793ae"], [0.5, 0.72, "#b0b9cf"], [0.72, 0.86, "#c6c3cf"], [0.86, 1.0, "#ecc5a4"]];
+export function shot12(t) {
+  S.resetIds(); TN.resetTentIds(); ID = 0;
+  const K = S.camKeys(CAMS12_PLAIN, 1, Math.min(t, 2), { sway: 1 }), B = S.bin(K), name = "DAWN";
+  B.add([0, 0.7, 0], inked(TN.tent(K, t, { light: name, state: "STANDING" }).svg), 0);
+  const bd = SH.plateBackdrop(K, t, { sky: SKY12, cloud: "#6f7f9c", pine: [95, 175], pineCol: ["#44525a", "#34424a"], ys: true }), yS = bd.yS, push = 1 + 0.06 * Math.min(t, 2) / 2;
+  // two mist strips (soft gradients, flat, drifting at different speeds and directions)
+  const strip = (y, h, sp, ph, op) => { const x = ((t * sp + ph) % 1400) - 300; return `<rect x="${n(x)}" y="${n(y)}" width="1700" height="${n(h)}" fill="url(#m12)" opacity="${op}"/>`; };
+  const mist = `<defs><linearGradient id="m12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e8f0" stop-opacity="0"/><stop offset="0.5" stop-color="#e4e8f0" stop-opacity="1"/><stop offset="1" stop-color="#e4e8f0" stop-opacity="0"/></linearGradient></defs>` + strip(yS - 70, 120, 14, 0, 0.5) + strip(yS + 60, 150, -9, 700, 0.4);
+  const far = `<g transform="translate(540 ${n(yS)}) scale(${n(push)}) translate(-540 ${n(-yS)})">${bd.svg}${B.out()}${mist}</g>`;
+  // the reeds, low left (the plate's olive blades + cattail heads, 4 px ink); the gap at x 90-150 y 1110-1250 keeps the glint findable
+  const rr = rng(1212); let reeds = "", heads = ""; const pv = 1 + 0.1 * Math.min(t, 2) / 2;
+  for (let i = 0; i < 30; i++) {
+    const x0 = -20 + 360 * rr(), top = 1060 + 420 * rr() * rr() + 40 * rr(), lean = (rr() - 0.5) * 120 - (x0 > 90 && x0 < 150 ? 0 : 0), sway = 5 * sin(TAU * 0.4 * t + i), x1 = x0 + lean + sway;
+    if (x1 > 70 && x1 < 170 && top < 1260) continue;
+    const w = 7 + 5 * rr(), c = i % 3 ? "#6f6b36" : "#8a8140";
+    reeds += `<path d="M${n(x0 - w)},1940Q${n((x0 + x1) / 2 - w)},${n((1940 + top) / 2)} ${n(x1)},${n(top)}Q${n((x0 + x1) / 2 + w)},${n((1940 + top) / 2)} ${n(x0 + w)},1940Z" fill="${c}" stroke="${INK4_}" stroke-width="4" stroke-linejoin="round"/>`;
+    if (i % 4 === 0) heads += `<ellipse cx="${n(x1)}" cy="${n(top - 30)}" rx="11" ry="34" fill="#5a3f2c" stroke="${INK4_}" stroke-width="4"/><path d="M${n(x1)},${n(top + 2)}L${n(x1)},${n(top - 4)}" stroke="${INK4_}" stroke-width="4"/>`;
+  }
+  const gOn = [0.6, 1.5].reduce((m, t0) => Math.max(m, t >= t0 && t < t0 + 0.3 ? sin((t - t0) / 0.3 * PI) : 0), 0);
+  const gl = gOn > 0.02 ? `<circle cx="115" cy="1180" r="${n(20 * gOn)}" fill="#fffdf4" opacity="0.5"/>` + glint(115, 1180, 34 * gOn, "#fffdf4") + glint(115, 1180, 15 * gOn, "#ffffff") : "";
+  const fg = `<g transform="translate(115 1940) scale(${n(pv)}) translate(-115 -1940)">${reeds}${heads}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>${DEFS}${SH.BD_INK}</defs>${far}${fg}${gl}</svg>`;
+}
+const INK4_ = "#1a1420";
+const CAMS12_PLAIN = [{ at: 0, C: [-0.6, 1.4, 100], T: [0, 1.1, 0], f3: 6800, ease: "lin" }, { at: 2.0, C: [0.0, 1.45, 100], T: [0, 1.1, 0], f3: 7000, ease: "lin" }];   // shot 12, unrotated (the camera sits on the far side straight across from the tent)
+
 // ================================================================ the whole shot
 const NILS = [-7.0, 0, -1.2], MAILA = [-6.45, 0, -0.95], BIKE_A8 = { x: -5.6, z: -0.7, yaw: 14 }, BIKE_B8 = { x: 3.3, z: 0, yaw: 28 };
 const matUAt = (T) => (T >= 4.45 ? lerp(1, 0.85, easeIO((T - 4.45) / 0.6)) : matU(T));
-const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>${DEFS}</defs>${inner}</svg>`;
+const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>${DEFS}${SH.BD_INK}${BD_TINT}</defs>${inner}</svg>`;
 const SHD = (name, p, h, gy = 0) => { const d = cardShadow(null, name, p, h, gy); return d; };
 export function farFrame(id, t, o = {}) {
   S.resetIds(); TN.resetTentIds(); ID = 0; shadowBike = [];
@@ -659,11 +714,11 @@ export function farFrame(id, t, o = {}) {
   }
   if (id === "32" || id === "34") {
     const pose = id === "32" ? { up: 0, point: clamp((t - 3.3) / 0.4), swing: easeIO((t - 3.8) / 0.5) } : { up: easeIO((t - 0.3) / 0.6), point: 0, swing: 0 };
-    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - (t - 0.35) / 0.45) : 0, boys: people && id === "32", hk: true, farPines: id === "34", tShot: t }, B);
+    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: 0, boys: false, hk: true, backdrop: true, tShot: t }, B);
     const ps = id === "32" ? S.passer(K, "DAWN", t, { kind: "reeds", t0: 0.5, dur: 0.55, dir: 1, d: 0.6, zone: "low", seed: 3 }) : "";
-    // the rim glint rides ON TOP of the boys (a flare, never hidden): the same circle + 4-point star as the props lib draws on the rim (shot 12's glint), size 38 px x g
-    let gfx = ""; if (id === "32" && glintPt) { const rp = proj(K, glintPt.p), g = glintPt.g; if (rp) gfx = `<circle cx="${n(rp[0])}" cy="${n(rp[1])}" r="${n(7 + 14 * g)}" fill="#fff8e2" opacity="${n(0.5 * g)}"/>${glint(rp[0], rp[1], 38 * g, "#fffaf0")}`; }
-    return wrap(under + B.out() + (id === "34" && people ? hkBoys34(K, name, t) : "") + gfx + ps + SH.shoreGrade(K, { light: "DAWN" }));
+    // 32: the boys are screen-space prone cards (hkBoysSide); the rim glint rides ON TOP of them (a flare, never hidden): the circle + 4-point star of shot 12's glint, size 38 px x g
+    let boys = "", gfx = ""; if (id === "32" && people) { const r = hkBoysSide(K, name, t, pose), g = clamp(1 - (t - 0.35) / 0.45); boys = r.svg; if (r.rim && g > 0) gfx = `<circle cx="${n(r.rim[0])}" cy="${n(r.rim[1])}" r="${n(7 + 14 * g)}" fill="#fff8e2" opacity="${n(0.5 * g)}"/>${glint(r.rim[0], r.rim[1], 38 * g, "#fffaf0")}`; }
+    return wrap(under + B.out() + boys + (id === "34" && people ? hkBoys34(K, name, t) : "") + gfx + ps + SH.shoreGrade(K, { light: "DAWN" }));
   }
   if (id === "33") {
     const tc = t - 0.8, st = t < 0.8 ? "SHAKE" : "COLLAPSE", under = spitInto(K, t, { tent: st, amp: 1, tc, boys: false, tShot: t, shore: {} }, B);

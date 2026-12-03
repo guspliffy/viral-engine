@@ -46,7 +46,8 @@ const pushed = (key, at, m = 0.02) => { const d = unit(key.C, key.T); return { .
 const k16 = k(1.3, [-0.25, 0.42, -0.55], [-0.85, 0.18, -0.84], 1000);
 // 23: the director's fix: the camera turned so the window (x -1.7, z -1.7..-0.6, y 0.9..2.5: the light source) is in frame with the head. Azimuth measured from -z toward -x.
 const aim = (C, az, f3, dy = -0.1, d = 1.6) => { const a = az * PI / 180; return { C, T: [C[0] - sin(a) * d, C[1] + dy, C[2] - cos(a) * d], f3 }; };
-const a23a = aim([0.75, 1.30, 0.35], 41, 1000), a23b = aim([0.45, 1.22, -0.05], 46, 1050, -0.1);
+// Fable check 2 fix 8: the face ~330 px at about (380, 900): measured with proj on the head point (hp + 0.12 m up); the window drops out of the corner.
+const a23a = aim([0.75, 1.30, 0.35], 29, 1450, -0.28), a23b = aim([0.68, 1.28, 0.2], 28.5, 1500, -0.29);
 // 27: pushed in: the kiosk man (flat placeholder at (0.05, 0, 0.45), 1.75 m) head + shoulders ~250 px at the end (measured, see the sheet scene's `measure`).
 export const CAMS = {
   4: { dur: 3.2, keys: [k(0, [0.85, 0.75, -0.8], [-0.4, 0.85, 1.0], 900), k(3.2, [0.3, 0.72, -0.6], [-0.6, 0.9, 1.0], 950)] },
