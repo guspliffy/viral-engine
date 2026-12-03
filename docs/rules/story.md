@@ -157,8 +157,9 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **Channel read 3 Dec 2026** (Jonny 3 Dec 13:50 Berlin "agree"; data and curves in
   `analytics/2026-12-03-channel-read/README.md` in project files). IN FORCE for folklore AND true crime:
   - **Ending inside the story:** the last shot is the story's own final beat (the creature's last move, the victim's
-    or the killer's fate in that night), then cut. No closing turn to a new time or situation: no "So tonight...",
-    no YOU line over a new image, no epilogue. Tiktik (door, "So tonight, if...") and Setagaya (case board, then
+    or the killer's fate in that night), then cut. It is a bit surprising but still fits the story (a last turn
+    the story planted, never a new time or situation). No "So tonight...", no YOU moment at all for now (Jonny 3 Dec
+    14:06 Berlin; Yuki-onna's in-story YOU window held, so it may come back after a test), no epilogue. Tiktik (door, "So tonight, if...") and Setagaya (case board, then
     "check your bathroom window") lost about a third to half of their remaining viewers in the last ~6 s on BOTH
     TikTok and Instagram; videos that end inside the story stay flat to the last frame. Replaces the 2 Dec read's
     "the threat comes back to the viewer's house tonight".
