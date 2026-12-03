@@ -1,5 +1,4 @@
 # viral-engine
-
 Characters + storyboards in, 1080x1920 30 fps MP4s out (1920x1080 with `"frame": "wide"`): Three.js in headless Chromium (CPU, Mesa llvmpipe) + ffmpeg.
 Background music `puppet/beat.mjs`, voices `engine/voice/` (VoxCPM2 / Kokoro). Jonny (producer) owns the premise,
 characters, look, new art, rights and money (zero paid AI). State: `docs/STATE.md`. Roadmap: `docs/PLAN.md`.
@@ -24,8 +23,11 @@ On a fork, "Jonny" in every rule means that fork's producer: read `START-HERE.md
 | Assets and their licences; agent roles | `docs/ASSETS.md`, `.claude/agents/*.md` |
 
 ## Commands
-
 ```bash
+# Folklore + crime (svg2d boards; all tools: tools/svg2d/API.md)
+node tools/svg2d/armcheck.mjs <board> --lib <lib>; node tools/svg2d/precheck.mjs --scene <board> --video <mp4> --lib <lib>  # board built; each part + draft
+node tools/svg2d/farm.mjs <board.mjs> --name <video>; node tools/svg2d/speed.mjs <final-1x.mp4>  # full render on the GitHub farm (~10 min); posted 1.05x
+# 3D potato clips (Three.js engine)
 node storyboards/<topic>/make-<clip>.mjs                       # generator -> storyboard JSON
 node qa/preflight.mjs <sb>                                     # one verdict before any render; FAIL blocks
 node qa/clear.mjs <sb>                                         # floor plan: bodies in each other or furniture (1-2 s)
@@ -41,7 +43,6 @@ node qa/golden.mjs; node qa/regress.mjs; node qa/selftest.mjs   # after engine/c
 ```
 
 ## Rules that apply to every task
-
 - Renders are deterministic: the same storyboard gives the same video, any frame in any order (frame cache and farm
   shards depend on it). No `Math.random`, no wall clock; page code that keeps a mesh between frames keys it on exact inputs.
 - New clips start from `storyboards/templates/clip-template.mjs`; Jonny's brief and panels are the target and win
@@ -54,7 +55,6 @@ node qa/golden.mjs; node qa/regress.mjs; node qa/selftest.mjs   # after engine/c
 - Write agent-facing text in English; talk to Jonny in the language he writes in.
 
 ## Folder map
-
 `engine/` renderer (page/ = browser side) · `characters/` cast JSON · `storyboards/` generators, `lib/` (clip.mjs,
 acting.mjs, grips.mjs, moves), `templates/`, `series/` · `qa/` checks · `assets/` models, envs, sfx, music, mocap ·
 `tools/` one-off builders · `docs/` plans, rules, templates · `experiments/` A/B tests · `puppet/` music.
