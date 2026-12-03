@@ -1,0 +1,187 @@
+{
+ "_about": "Legend: Banshee (Ireland, bean si: keens outside a house before a death; her silver comb: never pick one up, she comes to the window for it; pass it back on iron tongs, never by hand, tongs come back crushed). Picks S1 the comb + O1 + E1 (Jonny 3 Dec 01:35 Berlin). Speakers: N narrator, G Granny (~80, Irish), O Nora (~11, Irish girl). Story: STORY.md v1. Voices not read yet: story lock first.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "an old Irish grandmother, soft, firm, certain"
+  },
+  "O": {
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "an eleven-year-old Irish girl, bright, then scared"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If you hear a woman crying outside your window tonight... someone in your house won't see the morning.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "In Ireland, they call her the Banshee.",
+   "slow, cold"
+  ],
+  [
+   "L03",
+   "N",
+   "And Nora knew exactly why she'd come.",
+   "quiet, certain"
+  ],
+  [
+   "L04",
+   "N",
+   "Because that afternoon... she'd found it lying on a stile.",
+   "lighter, a memory"
+  ],
+  [
+   "L05",
+   "O",
+   "Real silver. Perfect for Granny's long hair.",
+   "delighted whisper to herself"
+  ],
+  [
+   "L06",
+   "N",
+   "She never heard the crying start behind her.",
+   "cold, slow"
+  ],
+  [
+   "L07",
+   "N",
+   "Granny knew that sound.",
+   "low"
+  ],
+  [
+   "L08",
+   "G",
+   "Nora. Did you pick something up today?",
+   "very quiet, afraid"
+  ],
+  [
+   "L09",
+   "G",
+   "That's hers.",
+   "flat, frightened"
+  ],
+  [
+   "L10",
+   "N",
+   "Take the Banshee's comb, and she comes to your window every night until she gets it back.",
+   "steady, building"
+  ],
+  [
+   "L11",
+   "G",
+   "And you never, ever give it back with your hand.",
+   "firm, urgent"
+  ],
+  [
+   "L12",
+   "G",
+   "Iron. Quick.",
+   "sharp"
+  ],
+  [
+   "L13",
+   "G",
+   "Slowly, pet.",
+   "whisper"
+  ],
+  [
+   "L14",
+   "N",
+   "That would have been her hand.",
+   "slow, each word"
+  ],
+  [
+   "L15",
+   "N",
+   "Then... silence. It was over.",
+   "relieved breath"
+  ],
+  [
+   "L16",
+   "N",
+   "Then the crying started again.",
+   "cold"
+  ],
+  [
+   "L17",
+   "O",
+   "But she has her comb!",
+   "panicked"
+  ],
+  [
+   "L18",
+   "N",
+   "She had her comb. So who was she crying for now?",
+   "slow, the big question"
+  ],
+  [
+   "L19",
+   "N",
+   "Nora had held it all day long.",
+   "quiet dread"
+  ],
+  [
+   "L20",
+   "N",
+   "But she wasn't looking at Nora.",
+   "hushed"
+  ],
+  [
+   "L21",
+   "G",
+   "She's not crying for you, pet.",
+   "calm, tender"
+  ],
+  [
+   "L22",
+   "G",
+   "She's been crying for my family for a thousand years.",
+   "calm, almost fond"
+  ],
+  [
+   "L23",
+   "G",
+   "Tonight, she came for me.",
+   "soft, at peace"
+  ],
+  [
+   "L24",
+   "N",
+   "Nora held her hand all night. And the Banshee waited.",
+   "slow"
+  ],
+  [
+   "L25",
+   "N",
+   "In the morning, Granny's chair was empty.",
+   "quiet"
+  ],
+  [
+   "L26",
+   "N",
+   "And on the windowsill lay the silver comb... full of Granny's grey hair.",
+   "slow, cold"
+  ],
+  [
+   "L27",
+   "N",
+   "So if you find a comb on your way home tonight...",
+   "close, to you"
+  ],
+  [
+   "L28",
+   "N",
+   "...leave it there.",
+   "a whisper"
+  ]
+ ]
+}
