@@ -35,15 +35,15 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const CAMS = {
   6: { dur: 2.8, state: "COURT", keys: [
     { at: 0, C: [-1.3, 0.30, 0.05], T: [-1.3, 0.15, 0.85], f3: 1100 }, { at: 1.3, C: [-1.3, 0.30, 0.07], T: [-1.3, 0.15, 0.85], f3: 1100 },
-    { at: 2.8, C: [-0.55, 1.45, 2.2], T: [0.15, 1.15, 5.1], f3: 2200 }] },
+    { at: 2.8, C: [0.0, 1.45, 4.05], T: [0.15, 1.2, 5.1], f3: 2600 }] },   // B8 fix: pushed in from 3.1 m to 1.1 m so the gavel head reads ~250 px (was ~90 px)
   29: { dur: 6.6, state: "LAB", keys: [
     { at: 0, C: [-0.9, 1.45, -1.1], T: [0, 0.95, 0.1], f3: 1000 }, { at: 2.5, C: [0, 1.55, -0.45], T: [0, 0.93, 0.05], f3: 1050 },
     { at: 6.6, C: [0.18, 1.15, -0.38], T: [0.05, 0.93, 0.08], f3: 1300 }] },
   30: { dur: 2.4, state: "STAIR", keys: [
     { at: 0, C: [0.12, 1.28, 1.25], T: [0, 1.45, 0], f3: 1300 }, { at: 2.4, C: [0.08, 1.32, 0.98], T: [0, 1.45, 0], f3: 1350 }] },
   31: { dur: 6.0, state: "COURT", keys: [
-    { at: 0, C: [-2.6, 1.4, -1.2], T: [0.6, 1.55, 4.6], f3: 1050 }, { at: 2.6, C: [-1.9, 1.3, -0.4], T: [0.9, 1.5, 4.6], f3: 1250 },
-    { at: 6.0, C: [-1.75, 1.22, -0.1], T: [0.6, 1.3, 4.6], f3: 1350 }] },
+    { at: 0, C: [-2.6, 1.45, -1.6], T: [1.5, 1.55, 4.6], f3: 1050 }, { at: 2.6, C: [-2.1, 1.38, -0.9], T: [1.6, 1.5, 4.6], f3: 1200 },
+    { at: 6.0, C: [-2.0, 1.3, -0.7], T: [1.5, 1.3, 4.6], f3: 1300 }] },   // B8 fix: axis turned toward the door so Nils (left) no longer hides its shaft
 };
 export const camera = (shot, s, t, o = {}) => camKeys(CAMS[shot].keys, s, t, o);
 export const gavelLift = (t, s = 1) => (t < 2.1 * s ? 55 : 55 * (1 - clamp((t - 2.1 * s) / (0.1 * s))));          // shot 6: held up, lands on the block at 2.2 s
@@ -111,10 +111,10 @@ const lampDisc = (K, p, r, col) => { const q = proj(K, p), c = toCam(K, p); if (
 // ================================================================ S9 LAB 2004 (shot 29)
 const BT = 0.92, PT = 0.924;
 export function lab(K, t, o = {}) {
-  ID = 0; const Nm = "LAB", Ls = lights(Nm, { lamp: o.lamp ?? 1 }), B = bin(K), head = [-0.15, 1.45, 0.12]; let s = `<rect width="1080" height="1920" fill="${LIGHT.LAB.dark}"/>`;
+  ID = 0; const Nm = "LAB", Ls = lights(Nm, { lamp: o.lamp ?? 1 }), B = bin(K), LsW = Ls.map((L) => ({ ...L, k: L.k * 0.4 })), head = [-0.15, 1.45, 0.12]; let s = `<rect width="1080" height="1920" fill="${LIGHT.LAB.dark}"/>`;
   // shell: vinyl floor, walls, ceiling with the tube fixture
-  s += litPlane(K, Ls, Yq(0, -2.6, 2.6, -2.6, 1.4), UP, "#b8b4ac", 101) + litPlane(K, Ls, Zq(-2.6, 2.6, 0, 3, 1.4), [0, 0, -1], "#b8c8d8", 102) + litPlane(K, Ls, Zq(-2.6, 2.6, BT, 1.3, 1.395), [0, 0, -1], "#dfe8ee", 103)
-    + litPlane(K, Ls, Xq(-2.6, 0, 3, -2.6, 1.4), [1, 0, 0], "#b8c8d8", 104) + litPlane(K, Ls, Xq(2.6, 0, 3, 1.4, -2.6), [-1, 0, 0], "#b8c8d8", 105) + litPlane(K, Ls, Yq(3, -2.6, 2.6, 1.4, -2.6), [0, -1, 0], "#cdd6de", 106);
+  s += litPlane(K, LsW, Yq(0, -2.6, 2.6, -2.6, 1.4), UP, "#b8b4ac", 101) + litPlane(K, LsW, Zq(-2.6, 2.6, 0, 3, 1.4), [0, 0, -1], "#b8c8d8", 102) + litPlane(K, LsW, Zq(-2.6, 2.6, BT, 1.3, 1.395), [0, 0, -1], "#dfe8ee", 103)
+    + litPlane(K, LsW, Xq(-2.6, 0, 3, -2.6, 1.4), [1, 0, 0], "#b8c8d8", 104) + litPlane(K, LsW, Xq(2.6, 0, 3, 1.4, -2.6), [-1, 0, 0], "#b8c8d8", 105) + litPlane(K, LsW, Yq(3, -2.6, 2.6, 1.4, -2.6), [0, -1, 0], "#cdd6de", 106);
   { const d = []; for (let x = -1.8; x <= 1.81; x += 0.15) d.push([[x, BT, 1.395], [x, 1.3, 1.395]]); for (let y = BT; y <= 1.301; y += 0.095) d.push([[-1.8, y, 1.395], [1.8, y, 1.395]]); for (const [a, b] of d) s += ink3(K, [a, b], { w: 1.4, col: "#9ab0c4", op: 0.7 }); }
   s += boxL(K, Ls, [-0.7, 2.76, 0.62], [0.7, 2.82, 1.78], "#eef2f4", 107, { w: 2.2 });                                // the tube fixture over (0, 2.8, 1.2)
   // shelves on the back wall: boards, unlabelled jars and bottles
@@ -161,7 +161,11 @@ export function lab(K, t, o = {}) {
   // the shoes (props lib) on the paper: heels at x -0.18, toes +x, a hand apart in z
   const shoes = [];
   for (const [side, z] of [["L", 0.15], ["R", -0.04]]) {
-    if (PR.shoe) { const r = PR.shoe(K, Nm, "EVIDENCE", [-0.18, PT, z], { side, yaw: side === "L" ? 0.05 : -0.04, t, lamp: o.lamp }); if (r) { s += r.shadow || ""; B.put(r.z ?? Z(K, [-0.16, PT + 0.05, z]), r.svg); shoes.push(r); } }
+    if (PR.shoe) { const r = PR.shoe(K, Nm, "EVIDENCE", [-0.18, PT, z], { side, yaw: side === "L" ? 0.05 : -0.04, t, lamp: o.lamp }); if (r) { s += r.shadow || ""; B.put(r.z ?? Z(K, [-0.16, PT + 0.05, z]), r.svg); shoes.push(r);
+      if (side === "L" && r.pts && r.pts.lace) {   // B8 fix: the knot must read: a chunky ink-outlined lace knot + two tails, drawn over the props lib's 8 mm lump (colour = the evidence lace)
+        const q = proj(K, r.pts.lace), zz = Z(K, r.pts.lace);
+        if (q && zz > 0.2) { const u = K.f3 / zz, kr = clamp(0.017 * u, 5, 60), lc = "#c4b89a", ln = "#2a1a12", x = n(q[0]), y = n(q[1]), tl = kr * 2.3;
+          B.put(zz - 0.06, `<g stroke="${ln}" stroke-width="${n(clamp(0.003 * u, 2, 6))}" stroke-linejoin="round" stroke-linecap="round"><path d="M${x},${y}q${n(-tl * 0.5)},${n(-tl * 0.5)} ${n(-tl * 0.95)},${n(-tl * 0.2)}q${n(-tl * 0.1)},${n(tl * 0.45)} ${n(tl * 0.9)},${n(tl * 0.22)}Z" fill="${lc}"/><path d="M${x},${y}q${n(tl * 0.3)},${n(-tl * 0.6)} ${n(tl * 0.8)},${n(-tl * 0.5)}q${n(tl * 0.1)},${n(tl * 0.5)} ${n(-tl * 0.75)},${n(tl * 0.5)}Z" fill="${lc}"/><ellipse cx="${x}" cy="${y}" rx="${n(kr)}" ry="${n(kr * 0.8)}" fill="#d8ceb0"/></g>`); } } } }
     else { const x0 = -0.18, P0 = [x0, PT, z - 0.05], P1 = [x0 + 0.28, PT + 0.11, z + 0.05]; s += sh(boxPts(P0, P1)); B.add([x0 + 0.14, PT + 0.05, z], boxL(K, Ls, P0, [x0 + 0.28, PT + 0.07, z + 0.05], "#4a3828", 230 + (z > 0 ? 1 : 0), { w: 2.4 }) + boxL(K, Ls, [x0 + 0.02, PT + 0.07, z - 0.045], [x0 + 0.2, PT + 0.11, z + 0.045], "#5a4430", 232 + (z > 0 ? 1 : 0), { w: 2 })); }
   }
   // the swab: a white stick with a cotton tip, from over the toe down to the lace (tip touches at u = 1)
@@ -239,8 +243,8 @@ export function doorway(K, t, o = {}) {
   { const x0 = -0.4, x1 = 0.4, z0 = 0.16, z1 = 0.62, m = boxL(K, Ls, [x0, 0, z0], [x1, 0.022, z1], "#6a4a2a", 460, { w: 2.2 }); let br = ""; for (let i = 0; i < 90; i++) { const x = lerp(x0 + 0.02, x1 - 0.02, h2(i, 1, 60)), z = lerp(z0 + 0.02, z1 - 0.02, h2(i, 2, 60)), a = proj(K, [x, 0.022, z]), b = proj(K, [x + 0.004 * (h2(i, 3, 60) - 0.5), 0.036, z]), c = Z(K, [x, 0, z]); if (a && b && c > 0.4) br += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`; }
     B.add([0, 0.01, 0.4], m + `<path d="${br}" stroke="#a88858" stroke-width="2" stroke-linecap="round" fill="none"/>`); }
   // Nils on the threshold (grey placeholder), the cuffs at his wrists
-  if (o.cards !== false) putCard(K, B, Ls, [0, 0, 0.02], dude("#9a9aa4"), { bias: 0.6 });   // bias: the card is sorted by its feet, the cuffs at his wrists must draw over it
-  { const cp = o.cuffP || [0, 0.98, 0.14], ck = o.cuff ?? 0, r = PR.cuffs ? PR.cuffs(K, Nm, cp, { yaw: 0, k: ck, since: o.cuffSince ?? 0 }) : null;
+  if (o.cards !== false) putCard(K, B, Ls, [-0.2, 0, 0.02], dude("#9a9aa4"), { bias: 0.6 });   // B8 fix: stands left of the opening centre so the hall + pendant + door read on the right   // bias: the card is sorted by its feet, the cuffs at his wrists must draw over it
+  { const cp = o.cuffP || [-0.2, 0.98, 0.14], ck = o.cuff ?? 0, r = PR.cuffs ? PR.cuffs(K, Nm, cp, { yaw: 0, k: ck, since: o.cuffSince ?? 0 }) : null;
     if (r) { s += r.shadow || ""; B.put(r.z ?? Z(K, cp) - 0.02, r.svg); } else { const q = proj(K, cp), z = Z(K, cp); if (q && z > 0.3) B.put(z - 0.02, `<circle cx="${n(q[0] - 0.05 * K.f3 / z)}" cy="${n(q[1])}" r="${n(0.032 * K.f3 / z)}" fill="none" stroke="#c8ccd4" stroke-width="${n(0.008 * K.f3 / z)}"/><circle cx="${n(q[0] + 0.05 * K.f3 / z)}" cy="${n(q[1])}" r="${n(0.032 * K.f3 / z)}" fill="none" stroke="#c8ccd4" stroke-width="${n(0.008 * K.f3 / z)}"/>`); } }
   s += B.out();
   { const q = proj(K, pend); if (q) s += ""; }
@@ -320,7 +324,7 @@ export function court(K, t, o = {}) {
   if (o.cards !== false) {
     putCard(K, B, Ls, [-1.3, 0.46, 0.58], dude("#9a9aa4"), { seat: 94, below: 0 });
     for (const x of [-1.42, -1.18]) putCard(K, B, Ls, [x, 0, 0.98], shin);
-    for (const x of [-1.25, 0, 1.25]) putCard(K, B, Ls, [x, 0.2, 5.72], dude("#7a7a88", 172));
+    for (const x of [-1.25, 0, 1.25]) putCard(K, B, Ls, [x, 0.2, 5.86], dude("#7a7a88", 172));
   }
   s += B.out();
   s += motes(t, 31, 22, { x0: 100, y0: 300, w: 900, h: 1300, col: "#fffaf0" });

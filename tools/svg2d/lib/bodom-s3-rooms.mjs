@@ -397,7 +397,7 @@ export function flashPines(K, t, o = {}) {
   const fc = person(K, Ls, fp, { h: 1.85, flat: "#0c0d12" });
   const mf = mistBandX(K, name, t, 7.3, 0, 0.45, -14, 12, "low", 7); if (mf) B.put(mf.z, mf.svg);   // the low mist in front of the feet
   const a = clamp((t - red0) / (4 / 30)), eyes = [[fp[0], fp[1] + 1.7, fp[2] + 0.034], [fp[0], fp[1] + 1.7 - 0.02 * 0.30, fp[2] - 0.034]];
-  let red = ""; if (a > 0) for (const e of eyes) { const q = proj(K, e); if (q) red += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="31" fill="#c81e14" opacity="${n(0.35 * a * 100) / 100}"/><circle cx="${n(q[0])}" cy="${n(q[1])}" r="12" fill="#ff2a1c" opacity="${n(a * 100) / 100}"/>`; }
+  let red = ""; if (a > 0) for (const e of eyes) { const q = proj(K, e); if (q) red += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="48" fill="#c81e14" opacity="${n(0.4 * a * 100) / 100}"/><circle cx="${n(q[0])}" cy="${n(q[1])}" r="19" fill="#ff2a1c" opacity="${n(a * 100) / 100}"/><circle cx="${n(q[0])}" cy="${n(q[1])}" r="6" fill="#ffd8c8" opacity="${n(a * 100) / 100}"/>`; }
   if (fc) B.put(fc.z - 0.02, fc.svg + red);
   return under + B.out() + shoreGrade(K, { light: name });
 }

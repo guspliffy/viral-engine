@@ -56,8 +56,8 @@ export const CAMS = {
   "8a": { light: "GOLD", s: 2.55 / 2.6, sway: 1, keys: [{ at: 0, ...K8[0] }, { at: 2.6, ...K8[1] }] },                           // row 8, first segment (0 -> 2.6)
   "8b": { light: "GOLD", s: 2.65 / 2.8, sway: 1, keys: [{ at: 0, ...K8[1] }, { at: 2.8, ...K8[2] }] },                          // row 8, second segment (2.6 -> 5.4); the hero is row 4.5 = 8b 1.8 s
   "8c": { light: "GOLD", s: 1, sway: 1, keys: [{ at: 0, C: [5.2, 1.25, 2.6], T: [3.3, 1.1, -0.2], f3: 1250 }, { at: 2.3, C: [4.2, 1.25, 2.9], T: [3.1, 1.1, -0.2], f3: 1250 }] },   // ASSUMED (no row): slow lateral track along bike B
-  "25a": { light: "MORNING", s: 4.45 / 4.6, sway: 1, keys: [{ at: 0, C: [1.6, 1.6, 0.4], T: [-10, 1.2, 0.5], f3: 1000 }, { at: 2.0, C: [0.9, 0.7, -0.4], T: [0, 0.08, 0], f3: 1200 }, { at: 4.6, C: [0.66, 0.3, -0.3], T: [0.05, 0.09, -0.07], f3: 1450 }] },
-  "25b": { light: "MORNING", s: 1, sway: 1, keys: [{ at: 0, C: [0.66, 0.3, -0.3], T: [0.05, 0.09, -0.07], f3: 1450 }, { at: 1.78, C: [0.52, 0.17, -0.26], T: [0.05, 0.08, -0.07], f3: 1550, ease: "push" }] },   // ASSUMED: continues the last key, lower, slow push
+  "25a": { light: "MORNING", s: 4.45 / 4.6, sway: 1, keys: [{ at: 0, C: [1.6, 1.6, 0.4], T: [-10, 1.2, 0.5], f3: 1000 }, { at: 2.0, C: [1.1, 0.85, -0.55], T: [0, 0.08, 0], f3: 1150 }, { at: 4.6, C: [1.0, 0.6, -0.55], T: [0.05, 0.1, -0.04], f3: 1250 }] },
+  "25b": { light: "MORNING", s: 1, sway: 1, keys: [{ at: 0, C: [1.0, 0.6, -0.55], T: [0.05, 0.1, -0.04], f3: 1250 }, { at: 1.78, C: [0.8, 0.4, -0.45], T: [0.05, 0.09, -0.05], f3: 1400, ease: "push" }] },   // ASSUMED: continues the last key, lower, slow push
   "32": { light: "DAWN", s: 4.47 / 4.0, sway: 1, keys: rk([{ at: 0, C: [2.6, 0.75, 70.6], T: [2.0, 0.3, 68.5], f3: 1100 }, { at: 1.8, C: [3.6, 1.6, 71.8], T: [1.6, 0.3, 67.8], f3: 1100 }, { at: 4.0, C: [3.9, 1.7, 72.2], T: [1.4, 0.3, 67.6], f3: 1100 }]) },
   "33": { light: "DAWN", s: 1, sway: 0, keys: rk([{ at: 0, C: [2.0, 0.45, 69], T: [-0.2, 0.7, 0], f3: 16000 }, { at: 3.0, C: [2.0, 0.45, 69], T: [-0.2, 0.7, 0], f3: 16000 }, { at: 4.5, C: [2.0, 0.45, 69], T: [-0.6, 1.0, -3.0], f3: 16000 }]) },
   "34": { light: "DAWN", s: 1, sway: 1, keys: rk([{ at: 0, C: [2.3, 0.35, 66.9], T: [2.0, 0.40, 68.5], f3: 1100 }, { at: 1.2, C: [3.4, 0.7, 67.4], T: [1.8, 0.4, 68.4], f3: 1100 }, { at: 2.45, C: [2.4, 1.4, 70.2], T: [0, 1.0, 0], f3: 2400 }]) },   // P2 timing 0 / 1.2 / 2.45 (row: 0 / 1.4 / 3.2)
@@ -234,7 +234,7 @@ function groundTrack(K, Ls, name, t) {
   const M = S.LIGHT[name].mat, nu = TX.length - 1, nv = TZ.length - 1;
   const colAt = (i, j) => {
     const xc = (TX[i] + TX[i + 1]) / 2, zc = (TZ[j] + TZ[j + 1]) / 2, ax = abs(xc), d = Math.hypot(xc - K.C[0], zc - K.C[2]);
-    const base = ax > 0.525 && ax < 0.775 ? mix("#9a7a50", M.path.shade, 0.12 * h2(i, j, 2)) : ax >= 0.775 && ax < 1.0 ? mix(M.grass.lit, M.path.shade, 0.18) : mix(M.grass.lit, M.grass.shade, 0.1 + 0.3 * h2(i, j, 3));
+    const base = ax > 0.525 && ax < 0.775 ? mix("#9a7a50", M.path.shade, 0.12 * h2(i, j, 2)) : ax >= 0.775 && ax < 1.0 ? mix(M.grass.shade, M.path.shade, 0.22) : mix(M.grass.lit, M.grass.shade, 0.1 + 0.3 * h2(i, j, 3));
     return S.hazeCol(name, base, d);
   };
   const mesh = S.mesh3(K, Ls, nu, nv, (i, j) => [TX[i], trackY(TX[i], TZ[j]), TZ[j]], colAt, { outline: false });
@@ -408,8 +408,9 @@ function boysSvg(K, Ls, name, t, o, B) {
   // satchel by their knees (canvas, a flap, a strap loop)
   B.add(RT([2.75, 0.1, 69.2]), solid(K, Ls, name, boxCorners([2.8, 0.05, 69.3], 0.3, 0.2, 0.14, 10, tf), "#8a7a50", 9) + solid(K, Ls, name, boxCorners([2.8, 0.2, 69.3], 0.3, 0.03, 0.16, 10, tf), "#76683f", 10), 0);
   // binoculars (BOY 1 holds them; swings to the point at 3.8-4.3 s in 32)
-  if (o.bino !== false) { const sw = pose.swing ?? 0, p = RT([lerp(1.7, 1.45, sw), hyBino(up), 67.12]), r = PR.binoculars(K, name, p, { yaw: 180 + SPIT_ROT + 22 * sw, pitch: lerp(0, 6, up) * 0, glint: o.glint ?? 0, knot: true }); B.put(r.z, r.svg); if (r.shadow) shadowBino.push(r.shadow); }
+  if (o.bino !== false) { const sw = pose.swing ?? 0, p = RT([lerp(1.7, 1.45, sw), hyBino(up), 67.12]), r = PR.binoculars(K, name, p, { yaw: 180 + SPIT_ROT + 22 * sw, pitch: lerp(0, 6, up) * 0, glint: o.glint ?? 0, knot: true }); B.put(r.z, r.svg); if (r.shadow) shadowBino.push(r.shadow); glintPt = (o.glint ?? 0) > 0 && r.pts ? { p: r.pts.rimGlint, g: o.glint } : null; }
 }
+let glintPt = null;
 const hyBino = (up) => humpY(1.7, 67.1) + lerp(0.1, 0.3, up), shadowBino = [];
 // two grebes at (6, -0.25, 58): one dives at 2 s
 function grebes(K, Ls, name, t, B, tShot) {
@@ -426,11 +427,22 @@ export function spitInto(K, t, o = {}, B) {
   ID = 0; const name = "DAWN", Ls = S.lights(name, { lamp: 0 }); shadowBino.length = 0;
   const under = SH.shoreInto(K, t, { light: name, farBlur: false, ...(o.shore || {}) }, B), st = o.tent ?? "STANDING", tentO = { light: name };
   if (st === "FLAT") tentO.state = "FLAT"; else if (st === "SHAKE") { tentO.state = "STANDING"; tentO.amp = o.amp ?? 1; } else if (st === "COLLAPSE") tentO.tc = o.tc ?? 0; else tentO.state = "STANDING";
-  if (st !== "NONE") { TN.resetTentIds(); B.add([0, 0.7, 0], TN.tent(K, t, tentO).svg, 0); }
+  let tentFx = "";
+  if (st !== "NONE") {
+    TN.resetTentIds(); B.add([0, 0.7, 0], TN.tent(K, t, tentO).svg, 0);
+    // the tent's cast shadow on the shore ground + its reflection in the lake (mirrored about the water plane, dark, rippled)
+    const hs = st === "FLAT" ? 0.08 : st === "COLLAPSE" ? 1 - 0.78 * easeIO((o.tc ?? 0) / 1.5) : 1, tv = (x, y, z) => [x, y * hs, z];
+    const hull = [tv(-1.1, 1.45, 0), tv(1.1, 1.45, 0), tv(-1.1, 0.35, 1.15), tv(1.1, 0.35, 1.15), tv(-1.1, 0.35, -1.15), tv(1.1, 0.35, -1.15), [-1.1, 0, 1.15], [1.1, 0, 1.15], [-1.1, 0, -1.15], [1.1, 0, -1.15]];
+    tentFx += shadowG(name, shadowOn(K, name, hull, () => 0));
+    const WL = -0.25, mir = hull.map(([x, y, z]) => [x, 2 * WL - y, z]), hl = hullXZ(mir.map(([x, y, z]) => [x, y * 0 + (y + 2) * 0 + z]));   // z-extent only; the y of each point is kept below
+    void hl; const q = P3(K, [[-1.1, 2 * WL - 1.45 * hs, 0], [1.1, 2 * WL - 1.45 * hs, 0], [1.1, 2 * WL - 0.35 * hs, 1.15], [-1.1, 2 * WL - 0.35 * hs, 1.15]]), q2 = P3(K, [[-1.1, 2 * WL, 1.15], [1.1, 2 * WL, 1.15], [1.1, 2 * WL - 1.45 * hs, 0], [-1.1, 2 * WL - 1.45 * hs, 0]]);
+    if (q2) { let rp = ""; for (let k = 0; k < 7; k++) { const a = q2[0], b = q2[3], yy = lerp(a[1], b[1], k / 6) + 3 * sin(t * 2 + k), x0 = lerp(a[0], b[0], k / 6) - 8, x1 = lerp(q2[1][0], q2[2][0], k / 6) + 8; rp += `<path d="M${n(x0)},${n(yy)}L${n(x1)},${n(yy)}" stroke="#7f9ccc" stroke-width="4" opacity="0.7" stroke-dasharray="${40 + 17 * k} ${16 + 5 * k}"/>`; }
+      tentFx += `<g opacity="0.6"><path d="${pth(q2)}Z" fill="#d6dcec" stroke="#8a9cc0" stroke-width="3"/></g>` + rp; }
+  }
   const ground = spitSvg(K, Ls, name, t, o, B) + spitWater(K, name, t);
   spitReeds(K, Ls, name, t, B); grebes(K, Ls, name, t, B, o.tShot ?? t);
   if (o.boys !== false) boysSvg(K, Ls, name, t, o, B);
-  return under + ground + shadowBino.join("");
+  return under + tentFx + ground + shadowBino.join("");
 }
 
 // ================================================================ S5 FOREST FLOOR (MORNING)
@@ -453,7 +465,7 @@ function floorTree(K, Ls, name, t, tr, shd) {
 }
 function floorGround(K, Ls, name, t) {
   const M = S.LIGHT[name].mat, nu = FX.length - 1, nv = FZ.length - 1, MOSS = "#6a8a3a";
-  const colAt = (i, j) => { const xc = (FX[i] + FX[i + 1]) / 2, zc = (FZ[j] + FZ[j + 1]) / 2, d = Math.hypot(xc - K.C[0], zc - K.C[2]), r = h2(i, j, 3); const base = r > 0.82 ? mix(MOSS, "#a8c060", 0.18) : r > 0.45 ? mix(MOSS, M.grass.shade, 0.16) : MOSS; return S.hazeCol(name, base, d); };
+  const colAt = (i, j) => { const xc = (FX[i] + FX[i + 1]) / 2, zc = (FZ[j] + FZ[j + 1]) / 2, d = Math.hypot(xc - K.C[0], zc - K.C[2]), r = h2(i, j, 3); const base = r > 0.82 ? mix(MOSS, "#a8c060", 0.08) : r > 0.45 ? mix(MOSS, M.grass.shade, 0.08) : MOSS; return S.hazeCol(name, base, d); };
   let s = S.mesh3(K, Ls, nu, nv, (i, j) => [FX[i], floorY(FX[i], FZ[j]), FZ[j]], colAt, { outline: false }).svg;
   // star-tipped moss with dew near the lens: 3 rays on a tip, a dew bead with a dark rim, a glint on 1 in 12 (<= 2 pulses/s)
   let st = "", dw = "", gl = "", ge = 0; const rim = dark(MOSS, 0.55);
@@ -498,7 +510,7 @@ const easeIO = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const matU = (t) => easeIO((t - 2.75) / 0.7);   // the lift 2.75 -> 3.45 (25a); 25b keeps it up
 // the grey arm from the frame top (placeholder): enters 2.3, slides flat under the edge 2.5, lifts with the mat 2.75-3.45, fingers pull back 3.6 (25a)
 export function floorHand(K, t, tShot = t) {
-  const T = tShot; if (T < 2.3) return ""; const mp = PR.mossMat(K, "MORNING", { ...MAT, hinge: "+z", u: T >= 4.45 ? 1 : matU(T) }).pts, lp = mp.liftPt;
+  const T = tShot; if (T < 2.3) return ""; const mp = PR.mossMat(K, "MORNING", { ...MAT, hinge: "-z", u: T >= 4.45 ? 1 : matU(T) }).pts, lp = mp.liftPt;
   const away = T >= 3.6 ? easeIO((T - 3.6) / 0.35) * 0.1 : 0, enter = 1 - easeIO((T - 2.3) / 0.2), under = easeIO((T - 2.5) / 0.25), hp = vadd(lp, [0, 0.0, 0], 1), hand = vadd(vadd(vadd(hp, [0, 0.12 * (1 - under) + 0.02, 0], 1), K.f, -0.0), [0, 0, 0.06 * under + away]);
   const ph = proj(K, hand); if (!ph) return ""; const d = dep(K, hand), k = K.f3 / d, ang = -PI / 2 + 0.25, L = Math.max(900, 2100 - ph[1] * 0);
   const top = [ph[0] + Math.cos(ang) * 0 + 120, -160 - 400 * enter]; const dx = top[0] - ph[0], dy = top[1] - ph[1], m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m;
@@ -522,7 +534,7 @@ export function floorInto(K, t, o = {}, B) {
   s += shadowG(name, shd.filter(Boolean).join(""));
   logAndStump(K, Ls, name, B); floorPlants(K, Ls, name, t, B);
   // the moss mat + the shoes (HIDDEN, half under it)
-  const u = o.u ?? (tShot >= 4.45 ? 1 : matU(tShot)), mat = PR.mossMat(K, name, { ...MAT, hinge: "+z", u }), shoes = PR.shoePair(K, name, "HIDDEN", { x: 0.0, z: -0.1, gap: 0.16, y: 0, t });
+  const u = o.u ?? (tShot >= 4.45 ? 1 : matU(tShot)), mat = PR.mossMat(K, name, { ...MAT, hinge: "-z", u }), shoes = PR.shoePair(K, name, "HIDDEN", { x: 0.0, z: -0.1, gap: 0.16, y: 0, t });
   s += mat.shadow + shoes.shadow; B.put(mat.z, mat.svg); B.put(shoes.z + 0.05, shoes.svg);
   // shafts: 3 (#fff6d8 22 %), one landing on the mat; pools on the ground
   const SHF = [[0.1, 0.0], [-3.6, 2.6], [-6.5, -2.8]];
@@ -557,7 +569,9 @@ export function farFrame(id, t, o = {}) {
     else if (id === "8b") who.push([[-6.6, 0, 0.3], 1.78], [[-6.0, 0, 0.5], 1.62]);
     else who.push([NILS, 1.78], [MAILA, 1.62]);
     let shd = ""; if (people) { for (const [p, h] of who) { const J = standJ(K, p, { h }); B.add(p, figure(K, Ls, name, J, { col: GREY }), 0.1); } shd = gshadow(K, who.map(([p, h]) => [p, h, 0])); }
-    return wrap(under + r.shadow + shd + B.out() + SH.shoreGrade(K, { light: name }));
+    // 8c: the forest edge sat too dark: a warm gold haze over the trunks only (fades out to the ground), under the people and the bike
+    const lift = id === "8c" ? `<defs><linearGradient id="fl8c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cf8a" stop-opacity="0.34"/><stop offset="0.62" stop-color="#f6cf8a" stop-opacity="0.3"/><stop offset="1" stop-color="#f6cf8a" stop-opacity="0"/></linearGradient></defs><rect x="0" y="0" width="1080" height="1120" fill="url(#fl8c)"/>` : "";
+    return wrap(under + lift + r.shadow + shd + B.out() + SH.shoreGrade(K, { light: name }));
   }
   if (id === "25a" || id === "25b") {
     const tShot = id === "25b" ? 4.45 + t : t, under = floorInto(K, t, { tShot, ...o }, B), hand = people && id === "25a" && o.hand !== false ? floorHand(K, t, tShot) : "";
@@ -565,19 +579,24 @@ export function farFrame(id, t, o = {}) {
   }
   if (id === "32" || id === "34") {
     const pose = id === "32" ? { up: 0, point: clamp((t - 3.3) / 0.4), swing: easeIO((t - 3.8) / 0.5) } : { up: easeIO((t - 0.3) / 0.6), point: 0, swing: 0 };
-    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - abs(t - 0.3) / 0.3) : 0, boys: people, tShot: t }, B);
+    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - (t - 0.35) / 0.45) : 0, boys: people, tShot: t }, B);
     const ps = id === "32" ? S.passer(K, "DAWN", t, { kind: "reeds", t0: 0.5, dur: 0.55, dir: 1, d: 0.6, zone: "low", seed: 3 }) : "";
-    return wrap(under + B.out() + ps + SH.shoreGrade(K, { light: "DAWN" }));
+    // the rim glint rides ON TOP of the boys (a flare, never hidden): the same circle + 4-point star as the props lib draws on the rim (shot 12's glint), size 38 px x g
+    let gfx = ""; if (id === "32" && glintPt) { const rp = proj(K, glintPt.p), g = glintPt.g; if (rp) gfx = `<circle cx="${n(rp[0])}" cy="${n(rp[1])}" r="${n(7 + 14 * g)}" fill="#fff8e2" opacity="${n(0.5 * g)}"/>${glint(rp[0], rp[1], 38 * g, "#fffaf0")}`; }
+    return wrap(under + B.out() + gfx + ps + SH.shoreGrade(K, { light: "DAWN" }));
   }
   if (id === "33") {
-    const tc = t - 0.8, st = t < 0.8 ? "SHAKE" : "COLLAPSE", under = spitInto(K, t, { tent: st, amp: 1, tc, boys: false, tShot: t }, B);
+    const tc = t - 0.8, st = t < 0.8 ? "SHAKE" : "COLLAPSE", under = spitInto(K, t, { tent: st, amp: 1, tc, boys: false, tShot: t, shore: {} }, B);
     if (people) {   // K6: kneels up 1.7-2.4 (back to us), then walks calmly toward the west birches, 0.6 s a step; grey placeholder, blond hair the one light note
       const p0 = [-1.7, 0, -1.4], dv = vnorm([-2.7, 0, -2.2]), tw = Math.max(0, t - 2.4), p = vadd(p0, dv, 1.15 * tw), kn = 1 - easeIO((t - 1.7) / 0.7), a = clamp((t - 1.0) / 0.7) * 0.65 + 0.35 * clamp((t - 1.7) / 0.7);
       const J = standJ(K, p, { h: 1.84, kneel: kn, walk: t > 2.4 ? tw / 0.6 * PI : null, dir: [dv[0], dv[2]] });
-      if (t > 1.0) B.add(p, `<g opacity="${n(a)}">${figure(K, Ls, name, J, { col: GREY, hair: true })}</g>`, -0.2);
+      // dark navy jacket against the pale mist, a big bright blond head: the one dark + one bright note in the mask
+      if (t > 1.0) B.add(p, `<g opacity="${n(Math.max(a, 0.9) * clamp((t - 1.0) / 0.4))}">${figure(K, Ls, name, J, { col: "#26324c", hair: true, hairCol: "#ffe27a" })}</g>`, -0.2);
     }
     const dx = 10 * sin(TAU * 7 * t) + 20 * sin(TAU * 0.31 * t + 1), dy = 10 * sin(TAU * 7 * t + 2) + 20 * sin(TAU * 0.23 * t), inner = under + B.out() + SH.shoreGrade(K, { light: "DAWN" });
-    return wrap(PR.binoMask(`<g transform="translate(${n(dx)},${n(dy)})">${inner}</g>`));
+    // 33: the mask read pale: pull contrast and add a cool haze at the horizon only, so the dark figure + blond hair carry at phone size
+    const cf = `<defs><filter id="c33" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.55" intercept="-0.3"/><feFuncG type="linear" slope="1.55" intercept="-0.3"/><feFuncB type="linear" slope="1.5" intercept="-0.22"/></feComponentTransfer></filter></defs>`;
+    return wrap(cf + PR.binoMask(`<g filter="url(#c33)" transform="translate(${n(dx)},${n(dy)})">${inner}</g>`));
   }
   return wrap("");
 }

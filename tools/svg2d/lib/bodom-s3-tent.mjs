@@ -92,7 +92,7 @@ const LNAME = (s) => (s === "NIGHT_BLUE" || !s ? (s ? "NIGHT" : "DAWN") : s);
 function ladder(name) { const M = LIGHT[name].mat?.canvas || { lit: "#ece8e0", shade: "#8e9ec0" }; return name === "NIGHT" ? { lit: mix("#4a5888", "#a8b8e8", 0.25), shade: "#4a5888" } : M; }
 function outTone(Ls, name, P, nr, c0) {   // 5 bands: hot / lit / lit->shade 35 % / 70 % / shade
   const M = ladder(name), L = Ls[0], e = lum(Ls, cen(P), nr), lit = c0 || M.lit;
-  return e > TH[3] ? mix(lit, L.hot, 0.38) : e > TH[2] ? mix(lit, L.hot, 0.1) : e > TH[1] ? mix(lit, M.shade, 0.35) : e > TH[0] ? mix(lit, M.shade, 0.7) : mix(M.shade, L.dark, 0.25);
+  return e > TH[3] ? mix(lit, L.hot, 0.7) : e > TH[2] ? lit : e > TH[1] ? mix(lit, M.shade, 0.5) : e > TH[0] ? mix(lit, M.shade, 0.88) : mix(M.shade, L.dark, 0.35);   // B5 fix b: hot / lit / 50 / 88 / dark (was 0.38 / 0.1 / 0.35 / 0.7): a 15 cm dent steps 2-3 visible bands
 }
 const IN = {
   DAWN: { lakeS: "#d8dcea", forestS: "#7a8cc0", gE: "#9aaad8", gW: "#9aaad8", lakeW: mix("#d8dcea", "#2a3050", 0.3), forestW: mix("#7a8cc0", "#2a3050", 0.3) },
@@ -124,7 +124,7 @@ function ringPoly(K, D, kind, centre, r, seed) {   // a hand-cut circle round `c
   const B = planeBasis(kind), h = vdot(vsub(centre, B.a), B.nr), rr2 = r * r - h * h; if (rr2 <= 0.0004) return null; const rr = Math.sqrt(rr2), c0 = vadd(centre, B.nr, -h);
   return P3(K, Array.from({ length: 28 }, (_, k) => { const a = k / 28 * TAU, q = rr * (1 + 0.04 * (h2(seed, k, 5) - 0.5)); return D(vadd(vadd(c0, B.U, cos(a) * q), B.V, sin(a) * q), kind); }));
 }
-const grid = (D, kind) => { const [nu, nv] = GRID[kind], V = []; for (let j = 0; j <= nv; j++) { V[j] = []; for (let i = 0; i <= nu; i++) V[j][i] = D(SP(kind, i / nu, j / nv), kind); } return V; };
+const grid = (D, kind, m = 1) => { const [nu, nv] = GRID[kind].map((v) => v * m), V = []; for (let j = 0; j <= nv; j++) { V[j] = []; for (let i = 0; i <= nu; i++) V[j][i] = D(SP(kind, i / nu, j / nv), kind); } return V; };
 const loop = (V) => { const nv = V.length - 1, nu = V[0].length - 1, L = []; for (let i = 0; i <= nu; i++) L.push(V[0][i]); for (let j = 1; j <= nv; j++) L.push(V[j][nu]); for (let i = nu - 1; i >= 0; i--) L.push(V[nv][i]); for (let j = nv - 1; j > 0; j--) L.push(V[j][0]); return L; };
 
 // ================================================================ the tent
@@ -136,7 +136,7 @@ export function tent(K, t, o = {}) {
   const panels = [], pool = [];   // pool: global cell list (collapse), panels: grouped
   const sunLs = LsO;
   for (const kind of KINDS) {
-    const [nu, nv] = GRID[kind], V = grid(D, kind), nomC = D(SP(kind, 0.5, 0.5), kind), ref = vnorm(vadd(vsc(NOM[kind], 1 - sRef), [0, 1, 0], sRef));
+    const [nu, nv] = GRID[kind].map((v) => v * (collapsed ? 2 : 1)), V = grid(D, kind, collapsed ? 2 : 1), nomC = D(SP(kind, 0.5, 0.5), kind), ref = vnorm(vadd(vsc(NOM[kind], 1 - sRef), [0, 1, 0], sRef));
     if (!collapsed && vdot(NOM[kind], vsub(K.C, SP(kind, 0.5, 0.5))) * (inside ? -1 : 1) <= -0.35 && !(kind === "lakeS" && false)) { /* back side of the volume: skip entirely when well behind */ }
     const cells = [], sod = [];
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
@@ -144,10 +144,10 @@ export function tent(K, t, o = {}) {
       const face = inside ? vsc(nr, -1) : nr; if (vdot(face, vsub(K.C, c)) <= 0) continue; const q = P3(K, P); if (!q) continue;
       const isSod = kind.endsWith("W") && j === 1; let col;
       if (inside) {
-        const base = isSod ? mix(SODC, "#2a2438", 0.55) : inCol[kind], e1 = lum(sunLs, c, nr), e0 = lum(sunLs, c, NOM[kind]), dd = collapsed ? 0 : e1 - e0, step = dd > 0.3 ? 2 : dd > 0.12 ? 1 : dd < -0.3 ? -2 : dd < -0.12 ? -1 : 0;
-        col = step > 0 ? mix(base, sunLs[0].hot, 0.16 * step) : step < 0 ? mix(base, dk, 0.2 * -step) : base;
+        const base = isSod ? mix(SODC, "#2a2438", 0.55) : inCol[kind], e1 = lum(sunLs, c, nr), e0 = lum(sunLs, c, NOM[kind]), dd = collapsed ? 0 : e1 - e0, step = dd > 0.2 ? 2 : dd > 0.06 ? 1 : dd < -0.2 ? -2 : dd < -0.06 ? -1 : 0;   // B5 fix b: wider ladder (thresholds .2 / .06, steps .28 hot / .34 dark)
+        col = step > 0 ? mix(base, sunLs[0].hot, 0.28 * step) : step < 0 ? mix(base, dk, 0.34 * -step) : base;
         if (kind === "lakeW" || kind === "forestW") col = mix(col, dk, 0.1 * j);
-      } else col = isSod ? tone(sunLs, SODC, P, nr) : outTone(sunLs, name, P, nr);
+      } else col = isSod ? tone(sunLs, SODC, P, nr) : outTone(sunLs, name, P, collapsed ? nr : vnorm(vadd(NOM[kind], vsc(vsub(nr, NOM[kind]), 2.4))));   // B5 fix b: the dent / ripple tilt counts 2.4 x in the band choice
       const item = [toCam(K, c)[2], fillQ(q, col, 1.2)]; (isSod ? sod : cells).push(item); if (collapsed) pool.push(item);
     }
     panels.push({ kind, V, cells, sod, key: toCam(K, nomC)[2], nu, nv });
@@ -232,8 +232,12 @@ export function tent(K, t, o = {}) {
 }
 
 // ================================================================ lamp shadows of the sitting people on the canvas (placeholder outlines until the people lib supplies them)
-const SIT_OUT = (ph) => (t) => { const b = 0.01 * sin(TAU * 0.3 * t + ph); return [[-0.2, 0], [-0.22, 0.35], [-0.16, 0.6 + b], [-0.1, 0.72], [-0.1, 0.8], [-0.07, 0.9 + b], [0, 0.94], [0.07, 0.9 + b], [0.1, 0.8], [0.1, 0.72], [0.16, 0.6 - b], [0.22, 0.35], [0.2, 0]]; };
-const SIT_DEFAULT = [[-0.45, 0.55], [-0.45, 0.2], [-0.45, -0.2], [-0.45, -0.55]].map((at, i) => ({ at, fig: SIT_OUT(i * 1.3) }));
+// B5 fix c: the four sitting outlines from the HK people's own proportions (hkTeen / hkGirl: head 2.05-2.1 hh = 0.22 m, shoulders 0.40 m, sat on the ground sheet, knees up, back bent over): Nils (helmet-hair crown), Maila (ponytail), Anja (long braid), Seppo (wide, cap). The people lib has no sit-outline export yet: swap `o.sil` when it does.
+const SIT_PRO = { nils: { sh: 0.2, hh: 0.115, hair: [[0.0, 0.07], [0.05, 0.05]], bk: 0.2 }, maila: { sh: 0.18, hh: 0.108, hair: [[-0.11, -0.02], [-0.16, -0.14], [-0.13, -0.3]], bk: 0.18 }, anja: { sh: 0.18, hh: 0.108, hair: [[-0.1, -0.06], [-0.14, -0.3], [-0.12, -0.52]], bk: 0.2 }, seppo: { sh: 0.25, hh: 0.125, hair: [[0.0, 0.085], [0.11, 0.075]], bk: 0.28 } };
+const SIT_OUT = (ph, who = "nils") => (t) => { const P = SIT_PRO[who], b = 0.012 * sin(TAU * 0.3 * t + ph), hy = 0.84 + b, sh = P.sh, hh = P.hh;
+  const head = Array.from({ length: 11 }, (_, i) => { const a = PI * (1 - i / 10); return [hh * 0.85 * cos(a) * -1, hy + 0.04 + hh * 1.15 * sin(a)]; }).reverse();
+  return [[-0.34, 0], [-0.3, 0.3], [-0.2, 0.42], [-sh - 0.04, 0.56 + b], [-sh, 0.74], [-0.06, 0.78], [-0.05, hy - 0.02], ...head.map(([x, y]) => [x, y]), ...P.hair.map(([x, y]) => [x, hy + 0.1 + y]), [0.05, hy - 0.02], [0.06, 0.78], [sh, 0.74], [sh + 0.04, 0.56 - b], [0.2, 0.42], [0.3, 0.3], [0.34, 0]]; };
+const SIT_DEFAULT = [["maila", [-0.45, 0.55]], ["nils", [-0.45, 0.2]], ["seppo", [-0.45, -0.2]], ["anja", [-0.45, -0.55]]].map(([w, at], i) => ({ at, fig: SIT_OUT(i * 1.3, w) }));
 function hitTent(src, d) {
   let best = null;
   const pl = [[0, 1, KS, RIDGE, "s", 1], [0, 1, -KS, RIDGE, "s", -1]];   // y + KS z = RIDGE (lake slope), y - KS z = RIDGE (forest)
@@ -267,6 +271,28 @@ export function shadowOnCanvas(K, fig, pose, t, o = {}) {
   const s = (cut ? `<clipPath id="${id}"><path d="${pth(cut)}Z"/></clipPath><g clip-path="url(#${id})">` : "<g>") + `<path d="${pth(q)}Z" fill="${col}" stroke="${col}" stroke-width="${o.edge ?? 2}" stroke-linejoin="round" opacity="0.93"/></g>`;
   let tip = q[0]; for (const p of q) if (p[1] < tip[1]) tip = p; return { svg: s, tip, pts };
 }
+// ---------------------------------------------------------------- frame-0 killer: ONE big man's shadow (B5 fix a; the old bodom-frame0.mjs remap)
+// The read silhouette is laid out in SCREEN px of the frame-0 camera (hip 675,1005 / crown 330,580 / knife arm raised, fist at the blade entry 735,812),
+// taken back to the lake slope's card by inv() (Newton on the real projection) and projected by shadowOnCanvas: it lands on the same px = one man, no shards.
+//   frame0Fig(t) -> fig fn for shadowOnCanvas / o.shadow.fig (pose ignored);  F0_AT = o.shadow.at;  F0_ENTRY = the blade entry on screen at t 0.
+const F0_K = S3.mkCam([0.75, 0.85, -0.70], [-0.70, 0.50, 0.70], 1500), F0_AT = [-0.88, 1.28], F0_ENTRY = [725, 820];
+const f0fwd = (u, v) => { const r = shadowOnCanvas(F0_K, () => [[u, v], [u + 1e-4, v], [u, v + 1e-4]], null, 0, { at: F0_AT, light: "DAWN" }); return proj(F0_K, r.pts[0]); };
+const f0inv = (S) => { let u = 0, v = 0.6; for (let i = 0; i < 30; i++) { const f = f0fwd(u, v), fu = f0fwd(u + 1e-4, v), fv = f0fwd(u, v + 1e-4), a = (fu[0] - f[0]) / 1e-4, b = (fv[0] - f[0]) / 1e-4, c = (fu[1] - f[1]) / 1e-4, d = (fv[1] - f[1]) / 1e-4, det = a * d - b * c, ex = S[0] - f[0], ey = S[1] - f[1]; u += (d * ex - b * ey) / det; v += (-c * ex + a * ey) / det; } return [u, v]; };
+const f0sil = (grow, arm, t) => { const Hh = [675, 1005], C = [330, 580], A = [(C[0] - Hh[0]) / 547, (C[1] - Hh[1]) / 547], Sd = (() => { const pa = [-A[1], A[0]], c = Math.cos(15 * PI / 180), sn = Math.sin(15 * PI / 180); return [pa[0] * c - pa[1] * sn, pa[0] * sn + pa[1] * c]; })(), S = [Hh[0] + A[0] * 345, Hh[1] + A[1] * 345], br = 3 * sin(TAU * t / 4.2);
+  const P = (p, x, y) => [p[0] + Sd[0] * x + A[0] * y, p[1] + Sd[1] * x + A[1] * y], head = [], nr = (v) => { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }, add = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
+  const hc = P(C, 0, -76); for (let i = 0; i <= 16; i++) { const th = PI + 0.15 + (i / 16) * (PI - 0.3); head.push(P(hc, 66 * Math.cos(th) * -1, 76 * Math.sin(th) * -1)); }
+  const SH = [600, 760], el = [825 - 20 * arm, 660 + 57 * arm], fi = [735, 812], u = nr([el[0] - SH[0], el[1] - SH[1]]), nu = [u[1], -u[0]], w = nr([fi[0] - el[0], fi[1] - el[1]]), wo = [w[1], -w[0]];
+  const arc = (c, r, a0, a1, m = 6) => { const q = []; for (let i = 0; i <= m; i++) { const a = a0 + (a1 - a0) * i / m; q.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return q; };
+  let aN = Math.atan2(nu[1], nu[0]), aW = Math.atan2(wo[1], wo[0]); while (aW < aN) aW += TAU;
+  let fA = Math.atan2(wo[1], wo[0]), fB = Math.atan2(-wo[1], -wo[0]); while (fB < fA) fB += TAU;
+  const crease = add(el, nr([-wo[0] - nu[0], -wo[1] - nu[1]]), 44);
+  const pts = [P(Hh, -125, 40), P(Hh, -124, -20), P(S, -128, -150), P(S, -146, -90), P(S, -150, -40 + br), P(S, -140, -8 + br), P(S, -118, 14 + br), P(S, -88, 26), P(S, -56, 30), P(S, -48, 50), P(S, -36, 38), ...head.reverse(), P(S, 36, 38), P(S, 48, 50), P(S, 58, 30), P(S, 100, 22 + br), P(S, 132, 8 + br),
+    ...arc(el, 47.5, aN, aW, 7), ...arc(fi, 40, fA, fB, 7), crease, add(SH, nu, -47.5), [604, 806], P(Hh, 92, -60), P(Hh, 100, 40)];
+  const g = 1 + 0.06 * grow; return pts.map((p) => [Hh[0] + (p[0] - Hh[0]) * g, Hh[1] + (p[1] - Hh[1]) * g]); };
+export const F0_SHADOW_AT = F0_AT, F0_BLADE_ENTRY = F0_ENTRY;
+export const F0_SLIT = (() => { let x = -0.6, z = 0.8; const f = (a, b) => proj(F0_K, [a, RIDGE - KS * b, b]); for (let i = 0; i < 30; i++) { const p = f(x, z), pu = f(x + 1e-4, z), pv = f(x, z + 1e-4), a = (pu[0] - p[0]) / 1e-4, b = (pv[0] - p[0]) / 1e-4, c = (pu[1] - p[1]) / 1e-4, d = (pv[1] - p[1]) / 1e-4, det = a * d - b * c, ex = F0_ENTRY[0] - p[0], ey = F0_ENTRY[1] - p[1]; x += (d * ex - b * ey) / det; z += (-c * ex + a * ey) / det; } return [x, z]; })();   // the lake-slope (x, z) under the fist
+export const frame0Fig = (t) => { const lean = ease((t - 0.3) / 0.1), arm = ease((t - 0.4) / 2.2), card = f0sil(lean, arm, t).map(f0inv); return () => card; };
+
 export function blade(K, tipW, t, o = {}) {   // shot 1: only the tip, never more than 0.18 m showing, 0.4-0.9 s push; steel sliver + spine + glint once at 0.9 s
   const u = ease(ramp(t, 0.4, 0.9)); if (u <= 0) return ""; const d = o.dir || vnorm([0.04, -0.09, -0.09]), q = proj(K, tipW), b = proj(K, vadd(tipW, d, 0.18 * u * 1.0 / Math.hypot(...d) * 0.18 / 0.18)); if (!q || !b) return "";
   const dx = b[0] - q[0], dy = b[1] - q[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * 7, ny = dx / m * 7;
@@ -315,7 +341,7 @@ export function tentInterior(K, t, o = {}) {
   // ridge pole under the ridge
   B.add([0, 1.42, 0], boxL(K, Ls, [-HX, 1.405, -0.0175], [HX, 1.445, 0.0175], "#c89a5a", 320, { w: 2 }), 0);
   const lanes = [["maila", 0.84, CANV.rust, "#a02a22", "#d8c8a8"], ["nils", 0.28, CANV.olive, "#4a6a8a", "#3b2a22"], ["seppo", -0.28, CANV.navy, "#a02a22", "#7a8a9a"], ["anja", -0.84, CANV.mustard, "#d8d0b0", "#9aa07a"]];
-  if (o.bags ?? true) lanes.forEach(([nm, z, col, fl, pc], i) => { B.add([0, 0.1, z], sleepingBag(K, Ls, z, col, fl, 330 + i * 40), 0.1); B.add([-0.93, 0.05, z], pillow(K, Ls, z, pc, 400 + i), 0.05); });
+  if (o.bags ?? true) lanes.forEach(([nm, z, col, fl, pc], i) => { if (!(o.bagSkip || []).includes(nm)) B.add([0, 0.1, z], sleepingBag(K, Ls, z, col, fl, 330 + i * 40), 0.1); B.add([-0.93, 0.05, z], pillow(K, Ls, z, pc, 400 + i), 0.05); });
   if (o.stuff ?? true) {   // at Seppo's feet (0.85, 0, -0.3): thermos, 2 enamel mugs, radio, bun bag
     const z = -0.3;
     B.add([0.95, 0.1, z - 0.35], cylinder(K, Ls, [0.95, 0, z - 0.4], 0.055, 0.28, "#a83a30", 500) + cylinder(K, Ls, [0.95, 0.28, z - 0.4], 0.05, 0.04, "#d8dee6", 501), 0.1);

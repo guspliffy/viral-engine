@@ -310,24 +310,26 @@ export function shoePair(K, name, state, o = {}) {
 
 // ================================================================ MOSS MAT (0.6 x 0.4, torn edge, 2 cm brown underlayer, white root threads, lifted by a hand)
 export function mossMat(K, name, o = {}) {
-  const Ls = lights(name, { lamp: o.lamp }), Q = [], x0 = o.x ?? 0.1, z0 = o.z ?? 0, y0 = o.y ?? 0, u = clamp(o.u ?? 0), th = u * 70 * PI / 180, hing = (o.hinge ?? "-z") === "-z" ? -1 : 1, T = frame([x0, y0, z0], o.yaw ?? 0), NU = 12, NV = 8;
+  const Ls = lights(name, { lamp: o.lamp }), Q = [], x0 = o.x ?? 0.1, z0 = o.z ?? 0, y0 = o.y ?? 0, u = clamp(o.u ?? 0), th = u * 62 * PI / 180, hing = (o.hinge ?? "-z") === "-z" ? -1 : 1, T = frame([x0, y0, z0], o.yaw ?? 0), NU = 20, NV = 14;
   const loc = (i, j, top) => { let x = -0.3 + 0.6 * i / NU, z = -0.2 + 0.4 * j / NV; const edge = i === 0 || j === 0 || i === NU || j === NV; if (edge) { x += (h2(i, j, 5) - 0.5) * 0.04 * (i === 0 ? -1 : i === NU ? 1 : 0.3); z += (h2(i, j, 6) - 0.5) * 0.04 * (j === 0 ? -1 : j === NV ? 1 : 0.3); }
     let y = top ? 0.024 + 0.011 * h2(i, j, 7) - (edge ? 0.006 : 0) : 0.004; const zh = hing * -0.2, rz = (z - zh) * hing, ry = y; // rotate about the hinge edge
-    const ny = ry * cos(th) + rz * sin(th), nz = zh + hing * (rz * cos(th) - ry * sin(th)); return T(x, ny, nz); };
+    const qd = clamp(rz / 0.4), thp = th * qd * qd * (3 - 2 * qd) ** 0.8, ny = ry * cos(thp) + rz * sin(thp), nz = zh + hing * (rz * cos(thp) - ry * sin(thp)); return T(x, ny, nz); };
   const Tp = (i, j) => loc(i, j, true), Bp = (i, j) => loc(i, j, false), ctr = T(0, 0.012, 0); let cnt = 0;
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const P = [Tp(i, j), Tp(i, j + 1), Tp(i + 1, j + 1), Tp(i + 1, j)]; let nr = vnorm(vcross(vsub(P[1], P[0]), vsub(P[3], P[0]))); if (nr[1] < 0 && u === 0) nr = vn(nr);
-    const up = vnorm(vsub(vadd(cen(P), [0, 0, 0]), cen([Bp(i, j), Bp(i + 1, j + 1)]))); if (vdot(nr, up) < 0) nr = vn(nr); const c = h2(i, j, 9) > 0.62 ? mix(SC.moss, SC.mossD, 0.55) : h2(i, j, 10) > 0.8 ? mix(SC.moss, "#9ac860", 0.5) : SC.moss; faceQ(K, Ls, Q, P, nr, c, {}); cnt++;
+    const up = vnorm(vsub(vadd(cen(P), [0, 0, 0]), cen([Bp(i, j), Bp(i + 1, j + 1)]))); if (vdot(nr, up) < 0) nr = vn(nr); const wv = 0.5 + 0.5 * sin(i * 0.9 + j * 0.5) * sin(j * 1.1 - i * 0.4 + 1), c = mix(mix(SC.moss, "#4e7a34", 0.3), SC.mossD, 0.38 * wv + (h2(i, j, 9) > 0.8 ? 0.15 : 0)); faceQ(K, Ls, Q, P, nr, c, {}); cnt++;
     const B = [Bp(i, j), Bp(i + 1, j), Bp(i + 1, j + 1), Bp(i, j + 1)]; let nb = vnorm(vcross(vsub(B[1], B[0]), vsub(B[3], B[0]))); if (vdot(nb, vnorm(vsub(cen(B), cen(P)))) < 0) nb = vn(nb); faceQ(K, Ls, Q, B, nb, SC.under, { bias: 0.002 }); }
   const sides = [], rim = []; for (let i = 0; i <= NU; i++) { rim.push([i, 0]); } for (let j = 1; j <= NV; j++) rim.push([NU, j]); for (let i = NU - 1; i >= 0; i--) rim.push([i, NV]); for (let j = NV - 1; j > 0; j--) rim.push([0, j]);
   for (let k = 0; k < rim.length; k++) { const [i, j] = rim[k], [i2, j2] = rim[(k + 1) % rim.length], P = [Bp(i, j), Bp(i2, j2), Tp(i2, j2), Tp(i, j)]; let nr = vnorm(vcross(vsub(P[1], P[0]), vsub(P[3], P[0]))); if (vdot(nr, vsub(cen(P), ctr)) < 0) nr = vn(nr); if (faceQ(K, Ls, Q, P, nr, SC.under, {})) inkQ(K, Q, [Tp(i, j), Tp(i2, j2)], dep(K, cen(P)) - 0.01, 2, 60 + k); }
-  // moss tufts: short dark ticks on the top
-  let tf = ""; for (let k = 0; k < 40; k++) { const i = Math.floor(h2(k, 1, 12) * NU), j = Math.floor(h2(k, 2, 12) * NV), a = proj(K, Tp(i, j)), b = proj(K, vadd(Tp(i, j), T.Y, 0.012)); if (a && b) tf += `M${n(a[0])},${n(a[1])}L${n(b[0] + 4)},${n(b[1] - 3)}`; }
-  Q.push([dep(K, ctr) - 0.05, `<path d="${tf}" stroke="#2e5a24" stroke-width="2" fill="none"/>`]);
+  // moss tufts (HK ink): small 3-stroke ink fans over the top, a lit fan beside every third; the close ones bigger
+  let tf = "", tl = ""; for (let k = 0; k < 170; k++) { const i = Math.floor(h2(k, 1, 12) * NU), j = Math.floor(h2(k, 2, 12) * NV), P0 = Tp(i, j), a = proj(K, P0); if (!a) continue; if (u > 0.05 && vdot(vcross(vsub(Tp(i + 1, j), P0), vsub(Tp(i, j + 1), P0)), vsub(K.C, P0)) > 0) continue;   // top faces the lens only (the lifted underside carries no moss)
+    const L = clamp(0.03 * K.f3 / dep(K, P0), 3, 13);
+    for (let r = 0; r < 3; r++) { const an = -PI / 2 + (r - 1) * 0.75 + (h2(k, r, 13) - 0.5) * 0.3, d = `M${n(a[0])},${n(a[1])}l${n(cos(an) * L)},${n(sin(an) * L)}`; tf += d; if (k % 3 === 0) tl += `M${n(a[0] + 4)},${n(a[1] + 1)}l${n(cos(an) * L * 0.8)},${n(sin(an) * L * 0.8)}`; } }
+  Q.push([dep(K, ctr) - 0.05, `<path d="${tf}" stroke="#1e3a1c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="${tl}" stroke="#b4d878" stroke-width="2" fill="none" stroke-linecap="round"/>`]);
   // white root threads (5 px) hang from the underside when lifted
   if (u > 0.15) { let rt = ""; for (let k = 0; k < 16; k++) { const i = 1 + Math.floor(h2(k, 1, 14) * (NU - 1)), j = 1 + Math.floor(h2(k, 2, 14) * (NV - 1)), a = Bp(i, j), dn = vadd(vadd(a, [0, -1, 0], 0.05 + 0.04 * h2(k, 3, 14)), T.X, (h2(k, 4, 14) - 0.5) * 0.03), A = proj(K, a), B2 = proj(K, dn), M = proj(K, vadd(vadd(a, dn), [0, 0, 0], 0)); if (A && B2) rt += `M${n(A[0])},${n(A[1])}Q${n((A[0] + B2[0]) / 2 + 6 * (k % 3 - 1))},${n((A[1] + B2[1]) / 2)} ${n(B2[0])},${n(B2[1])}`; }
     Q.push([dep(K, ctr) - 0.04, `<path d="${rt}" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${rt}" stroke="#f2efe6" stroke-width="5" fill="none" stroke-linecap="round"/>`]); }
   const verts = []; for (let i = 0; i <= NU; i++) for (const j of [0, NV]) verts.push(Tp(i, j)); for (let j = 0; j <= NV; j++) for (const i of [0, NU]) verts.push(Tp(i, j));
-  return { svg: outQ(Q), shadow: shadowOf(K, name, verts.concat(verts.map((v) => [v[0], y0 + 0.001, v[2]])), groundOf(name), y0, o), z: dep(K, ctr), pts: { liftPt: Tp(NU >> 1, hing > 0 ? 0 : NV), centre: ctr, cornerL: Tp(0, hing > 0 ? 0 : NV), cornerR: Tp(NU, hing > 0 ? 0 : NV) } };
+  return { svg: outQ(Q), shadow: shadowOf(K, name, verts.concat(verts.map((v) => [v[0], y0 + 0.001, v[2]])), groundOf(name), y0, o), z: dep(K, ctr), pts: { liftPt: Tp(NU >> 1, hing > 0 ? NV : 0), centre: ctr, cornerL: Tp(0, hing > 0 ? NV : 0), cornerR: Tp(NU, hing > 0 ? NV : 0) } };
 }
 
 // ================================================================ BINOCULARS 7x50 porro + the mask

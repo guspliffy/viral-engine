@@ -125,6 +125,42 @@ function cloud(K, name, cpos, w, h, cols, seed, o = {}) {
   return s;
 }
 
+
+// ================================================================ B5 hero pass helpers
+// sets3 paints sky + water as stacked flat rects (8 / 36 px bands). Fold each run of them into ONE rect with a soft vertical gradient (smaller, no steps).
+function smoothBands(svg) {
+  const re = /<rect x="-10" y="(-?[\d.]+)" width="1100" height="([\d.]+)" fill="(#[0-9a-fA-F]{6})"\/>/g, hits = []; let m;
+  while ((m = re.exec(svg))) hits.push({ i: m.index, e: re.lastIndex, y: +m[1], h: +m[2], c: m[3] });
+  const runs = []; let cur = [];
+  for (const q of hits) { const pv = cur[cur.length - 1]; if (pv && abs(q.y - (pv.y + pv.h - 1)) < 2.5 && pv.e === q.i) cur.push(q); else { if (cur.length) runs.push(cur); cur = [q]; } }
+  if (cur.length) runs.push(cur);
+  let out = "", at = 0;
+  for (const r of runs) {
+    if (r.length < 5) continue;
+    const y0 = r[0].y, y1 = r[r.length - 1].y + r[r.length - 1].h, id = uid("sg");
+    const stops = r.map((q) => `<stop offset="${n(clamp((q.y + q.h / 2 - y0) / (y1 - y0)))}" stop-color="${q.c}"/>`).join("");
+    out += svg.slice(at, r[0].i) + `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(y0)}" x2="0" y2="${n(y1)}">${stops}</linearGradient><rect x="-10" y="${n(y0)}" width="1100" height="${n(y1 - y0)}" fill="url(#${id})"/>`;
+    at = r[r.length - 1].e;
+  }
+  return out + svg.slice(at);
+}
+// a mist plane (sets3 mistPlane geometry) with soft edges: the sheet fades in under its wavy top and out above its foot, so a low plane lifts off the grass instead of reading as a bright stripe
+function mistP(K, name, t, p) {
+  const Mi = S.LIGHT[name].mist; if (!Mi) return null;
+  const kind = p.kind || "mid"; if (Mi.farOnly && kind !== "far") return null;
+  const op = (kind === "low" ? Mi.low * 0.8 : Mi.mid) * (p.fade ?? 1); if (op <= 0) return null;
+  const { z, x0 = -40, x1 = 40, speed = 0.06, seed = 1 } = p, y0 = p.y0 + (kind === "low" ? 0.1 : 0), y1 = p.y1 + (kind === "low" ? 0.15 : 0), h = y1 - y0, dr = speed * t, xs = [];
+  for (let x = x0; x <= x1 + 0.01; x += 1.5) xs.push(x);
+  const topAt = (x, f) => { const w = 0.5 * sin((x - dr) * 0.9 + seed * 1.7) + 0.35 * sin((x - dr) * 2.3 + seed * 3.1) + 0.2 * h2(Math.round((x - dr) / 1.5), seed, 4), wob = 0.05 * h * sin(TAU * 0.15 * t + x * 0.4 + seed); return y0 + h * f * (0.78 + 0.22 * w) + wob; };
+  const mk = (f) => xs.map((x) => [x, topAt(x, f), z]).concat([[x1, y0, z], [x0, y0, z]]);
+  const qe = P3(K, mk(1)), qc = P3(K, mk(0.6)); if (!qe) return null;
+  const key = toCam(K, [K.C[0], (y0 + y1) / 2, z])[2]; if (key < 0.3) return null;
+  const g1 = uid("mg"), g2 = uid("mg"), col = Mi.col, st = (a) => a.map(([o, v]) => `<stop offset="${o}" stop-color="${col}" stop-opacity="${n(v * op)}"/>`).join("");
+  const svg = `<linearGradient id="${g1}" x1="0" y1="0" x2="0" y2="1">${st([[0, 0], [0.28, 0.62], [0.7, 0.55], [1, 0]])}</linearGradient><linearGradient id="${g2}" x1="0" y1="0" x2="0" y2="1">${st([[0, 0], [0.35, 0.5], [0.65, 0.5], [1, 0]])}</linearGradient>`
+    + `<path d="${pth(qe)}Z" fill="url(#${g1})"/>` + (qc ? `<path d="${pth(qc)}Z" fill="url(#${g2})"/>` : "");
+  return { z: key, svg };
+}
+
 // ================================================================ ground, path, bank, grass ticks, dew
 const GX = (() => { const a = []; for (let x = -60; x < -12; x += 2) a.push(x); for (let x = -12; x < 12; x += 0.5) a.push(x); for (let x = 12; x <= 60; x += 2) a.push(x); return a; })();
 const GZ = (() => { const a = []; for (let z = -46; z < -12; z += 2) a.push(z); for (let z = -12; z < 3.5; z += 0.5) a.push(z); a.push(3.5, 3.6, 4.0); return a; })();
@@ -135,8 +171,8 @@ export function groundSvg(K, Ls, name, t, o = {}) {
     const x0 = GX[i], x1 = GX[i + 1], z0 = GZ[j], z1 = GZ[j + 1], xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
     const q = P3(K, [[x0, G(x0, z0), z0], [x1, G(x1, z0), z0], [x1, G(x1, z1), z1], [x0, G(x0, z1), z1]]); if (!q || !onScr(q, 30)) return null;
     const c = [xc, G(xc, zc), zc], d = depth(K, c); vis.push({ i, j, x0, x1, z0, z1, d });
-    const base = j === nv - 1 ? LIP : mix(M.grass.lit, M.grass.shade, 0.12 + 0.28 * h2(i, j, 3));
-    return S.hazeCol(name, base, d);
+    const pat = 0.5 + 0.25 * sin(xc * 0.37 + zc * 0.21 + 1) + 0.15 * sin(xc * 0.91 - zc * 0.67) + 0.1 * (h2(i, j, 3) - 0.5), base = j === nv - 1 ? LIP : mix(M.grass.lit, M.grass.shade, 0.1 + 0.3 * clamp(pat));
+    return o.far && S.LIGHT[name].haze ? mix(base, S.LIGHT[name].haze, 0.26) : S.hazeCol(name, base, d);
   };
   const mesh = S.mesh3(K, Ls, nu, nv, (i, j) => [GX[i], G(GX[i], GZ[j]), GZ[j]], colAt, { outline: false });
   let s = mesh.svg;
@@ -193,7 +229,7 @@ export function birchSvg(K, Ls, name, t, x, z, seed, o = {}) {
       const p0 = [c[0] + nrm[0] * r, y, c[2] + nrm[2] * r], p1 = vadd(p0, nrm, 0.045), p2 = vadd(vadd(p0, nrm, 0.07), [0, 1, 0], 0.09), p3 = vadd(vadd(p0, nrm, 0.02), [0, 1, 0], 0.13), q = [p0, p1, p2, p3].map((p) => proj(K, p)); if (q.every(Boolean)) cu += `<path d="M${n(q[0][0])},${n(q[0][1])}Q${n(q[1][0])},${n(q[1][1] - 2)} ${n(q[2][0])},${n(q[2][1])}Q${n(q[3][0])},${n(q[3][1])} ${n(q[0][0] + 2)},${n(q[0][1] - 3)}Z" fill="${S.tone(Ls, M.birch.lit, p2, nrm)}" stroke="${darker(M.birch.shade, 0.5)}" stroke-width="1.6" stroke-linejoin="round"/>`; }
     s += cu; }
   // crown: 6-9 hanging leaf-cluster cards from y 5, on thin branches
-  const nC = 6 + Math.floor(3.99 * h2(seed, 1, 17)), leaf = mix(M.pine.lit, M.grass.lit, 0.5), leafS = mix(M.pine.shade, M.grass.shade, 0.5), cols = { lit: leaf, shade: leafS }, sh = [];
+  const nC = 6 + Math.floor(3.99 * h2(seed, 1, 17)), leafK = name === "GOLD" || name === "MORNING" ? 0.22 : 0, leaf = darker(mix(M.pine.lit, M.grass.lit, 0.5), leafK), leafS = darker(mix(M.pine.shade, M.grass.shade, 0.5), leafK), cols = { lit: leaf, shade: leafS }, sh = [];
   const cards = [];
   for (let i = 0; i < nC; i++) {
     const u = i / (nC - 1), y = y0 + 5 + u * 8.4, th = i * 2.399 + seed, rad = 0.5 + 1.4 * (1 - abs(u - 0.4)) * (0.6 + 0.4 * h2(i, seed, 19)), { c } = ringAt(rg, y);
@@ -219,6 +255,21 @@ export function pineSvg(K, Ls, name, t, x, z, seed, o = {}) {
   if (full) {
     const mk = []; for (let i = 0; i < 60; i++) mk.push([y0 + H * 0.9 * rd(), rd() * TAU, 0.05 + 0.16 * rd()]);
     s += wrapMarks(K, rg, mk, darker(M.bark.lit, 0.5), 3, 0.8);
+    // bark (near pines): long broken fissures up the stem + scale plates between them (ink), a lit edge on the sun side of each
+    const dN = depth(K, [x, y0 + 2, z]);
+    if (dN < 16) {
+      const nF = dN < 8 ? 20 : 10, ink2 = darker(M.bark.lit, 0.62), hi = mix(M.bark.lit, M.bark.hot || "#ffffff", 0.35);
+      for (let i = 0; i < nF; i++) {
+        const th = rd() * TAU, yb = y0 + 0.1 + 6.5 * rd(), len = 0.5 + 1.6 * rd(), pts = [];
+        for (let k = 0; k <= 4; k++) { const yy = yb + len * k / 4, { c, r } = ringAt(rg, yy), a = th + 0.07 * sin(k * 1.7 + i) + 0.03 * k * (rd() - 0.5); pts.push([c[0] + r * 1.015 * cos(a), yy, c[2] + r * 1.015 * sin(a)]); }
+        const mid = pts[2], nrm = [cos(th), 0, sin(th)]; if (vdot(nrm, vsub(K.C, mid)) <= 0.1) continue;
+        s += S.ink3(K, pts, { w: dN < 8 ? 4.2 : 2.8, seed: seed + 50 + i, col: ink2, taper: 0.6 });
+        if (dN < 8 && i % 4 === 0) s += S.ink3(K, pts.map((q) => [q[0] + 0.012 * cos(th + 1.5), q[1], q[2] + 0.012 * sin(th + 1.5)]), { w: 2.2, seed: seed + 90 + i, col: hi, taper: 0.5 });
+      }
+      const pl = []; for (let i = 0; i < (dN < 8 ? 100 : 40); i++) pl.push([y0 + 6.5 * rd() ** 1.2, rd() * TAU, 0.05 + 0.1 * rd()]);
+      s += wrapMarks(K, rg, pl, ink2, dN < 8 ? 2.6 : 2, 0.7);
+      if (dN < 8) { const b = [rg[0].c[0], y0, rg[0].c[2]]; s += wrapMarks(K, rg, Array.from({ length: 10 }, (_, i) => [y0 + 0.05 + 0.5 * rd(), rd() * TAU, 0.18 + 0.15 * rd()]), mix(M.grass.shade, "#102010", 0.3), 6, 0.75); void b; }   // moss at the foot
+    }
     for (let i = 0; i < 7; i++) {   // dead branch stubs (boxes 0.3 m) y 2-8
       const y = y0 + 2 + 6 * rd(), th = rd() * TAU, { c, r } = ringAt(rg, y), nrm = [cos(th), 0.25, sin(th)]; if (vdot(nrm, vsub(K.C, c)) <= 0.1) continue;
       s += S.ink3(K, [[c[0] + nrm[0] * r, y, c[2] + nrm[2] * r], vadd([c[0] + nrm[0] * r, y, c[2] + nrm[2] * r], nrm, 0.3)], { w: 5, seed: seed + i, col: darker(M.bark.lit, 0.45), taper: 0.3 });
@@ -240,13 +291,14 @@ export function pineSvg(K, Ls, name, t, x, z, seed, o = {}) {
 function reedBeds(K, Ls, name, t, B, o = {}) {
   const M = matOf(name), Mi = o.mirror ? mirrorY : ID3, dry = M.reeds.lit, grn = M.reeds.shade;
   let out = "";
-  for (const bed of REED_BEDS) {
+  for (const bed of o.beds || REED_BEDS) {
     const near = Math.hypot(clamp(K.C[0], bed.x0, bed.x1) - K.C[0], clamp(K.C[2], bed.z0, bed.z1) - K.C[2]);
     const items = [];
-    if (near < 15) {
+    const LIM = o.beds ? 80 : 15;
+    if (near < LIM) {
       const nx = Math.round((bed.x1 - bed.x0) / 0.5), nz = Math.round((bed.z1 - bed.z0) / 0.5);
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
-        const cx = bed.x0 + (a + 0.5 + 0.8 * (h2(a, b, bed.seed) - 0.5)) * 0.5, cz = bed.z0 + (b + 0.5 + 0.8 * (h2(a, b, bed.seed + 1) - 0.5)) * 0.5, dp = Math.hypot(cx - K.C[0], cz - K.C[2]); if (dp > 15) continue;
+        const cx = bed.x0 + (a + 0.5 + 0.8 * (h2(a, b, bed.seed) - 0.5)) * 0.5, cz = bed.z0 + (b + 0.5 + 0.8 * (h2(a, b, bed.seed + 1) - 0.5)) * 0.5, dp = Math.hypot(cx - K.C[0], cz - K.C[2]); if (dp > LIM) continue;
         const by = Math.max(-0.25, G(cx, cz)), sd = bed.seed * 1000 + a * 37 + b, rd = rng(sd), nS = 5 + Math.floor(rd() * 4.99), ph = rd() * TAU, hz0 = [cx, by + 1, cz], dpt = depth(K, hz0); if (dpt < 0.3 || dpt > 400) continue;
         const sx = scrK(K, toCam(K, hz0))[0], m = 3 * K.f3 / dpt + 60; if (sx < -m || sx > 1080 + m) continue;
         let g = "", sg = ""; const sway = 4 * DEG * sin(TAU * 0.4 * t + ph);
@@ -275,14 +327,15 @@ function reedBeds(K, Ls, name, t, B, o = {}) {
     for (const [d, svg] of items) B.put(d, svg);
     // beyond 15 m (and as a filler behind the near clumps): ONE stepped band card with plume ticks
     const bz = (bed.z0 + bed.z1) / 2, bc = [(bed.x0 + bed.x1) / 2, 0, bz], dB = depth(K, bc);
-    if (near >= 14 || items.length < 20) {
-      const pts = [], N = Math.max(4, Math.round((bed.x1 - bed.x0) / 0.8));
-      for (let i = 0; i <= N; i++) { const xx = bed.x0 + (bed.x1 - bed.x0) * i / N, hh = 1.3 + 0.7 * h2(i, bed.seed, 9); pts.push([xx, -0.25 + hh, bz], [xx + (bed.x1 - bed.x0) / N * 0.95, -0.25 + hh, bz]); }
+    if (near >= LIM - 1 || items.length < 20) {
+      const pts = [], N = Math.max(8, Math.round((bed.x1 - bed.x0) / 0.22));
+      for (let i = 0; i <= N; i++) { const xx = bed.x0 + (bed.x1 - bed.x0) * i / N, hh = 1.1 + 0.5 * h2(i, bed.seed, 9) + (i % 3 === 0 ? 0.55 * h2(i, bed.seed, 10) : 0); pts.push([xx, -0.25 + hh, bz]); }
       const poly = pts.concat([[bed.x1, -0.25, bz], [bed.x0, -0.25, bz]]).map(Mi), q = P3(K, poly);
       if (q && onScr(q, 60)) {
-        const col = S.tone(Ls, S.hazeCol(name, dry, dB), bc, [0, 0, -1]); let tk = "";
-        for (let i = 0; i < N * 3; i++) { const xx = bed.x0 + (bed.x1 - bed.x0) * h2(i, bed.seed, 21), p0 = proj(K, Mi([xx, -0.25 + 1.2 + 0.7 * h2(i, bed.seed, 22), bz])), p1 = proj(K, Mi([xx + 0.04, -0.25 + 1.6 + 0.8 * h2(i, bed.seed, 22), bz])); if (p0 && p1) tk += `M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}`; }
-        B.put(dB + (items.length ? 3 : 0), `<path d="${pth(q)}Z" fill="${col}"${o.mirror ? "" : ` stroke="${darker(col, 0.4)}" stroke-width="2" stroke-linejoin="round"`}/><path d="${tk}" stroke="${mix(col, "#ffffff", 0.22)}" stroke-width="2.4" stroke-linecap="round"/>`);
+        const col = S.tone(Ls, S.hazeCol(name, mix(dry, grn, 0.3), dB), bc, [0, 0, K.C[2] > bz ? 1 : -1]); let tk = ""; const gi = uid("rg");
+        for (let i = 0; i < N * 2; i++) { const xx = bed.x0 + (bed.x1 - bed.x0) * h2(i, bed.seed, 21), p0 = proj(K, Mi([xx, -0.25 + 0.5 + 0.9 * h2(i, bed.seed, 22), bz])), p1 = proj(K, Mi([xx + 0.03, -0.25 + 1.5 + 0.7 * h2(i, bed.seed, 22), bz])); if (p0 && p1) tk += `M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}`; }
+        const ys = q.map((v) => v[1]), yt = Math.min(...ys), yb = Math.max(...ys);
+        B.put(dB + (items.length ? 3 : 0), `<linearGradient id="${gi}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(yt)}" x2="0" y2="${n(yb)}"><stop offset="0" stop-color="${mix(col, "#ffffff", 0.2)}"/><stop offset="0.5" stop-color="${col}"/><stop offset="1" stop-color="${darker(col, 0.35)}"/></linearGradient><path d="${pth(q)}Z" fill="url(#${gi})"${o.mirror ? "" : ` stroke="${darker(col, 0.45)}" stroke-width="1.6" stroke-linejoin="round"`}/><path d="${tk}" stroke="${darker(col, 0.4)}" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>`);
       }
     }
   }
@@ -318,18 +371,32 @@ export function farShoreSvg(K, Ls, name, t, o = {}) {
 // the stepped haze over the water: concentric bands along the camera heading (12 / 30 / 70 m), clipped to the water
 export function hazeWater(K, name) {
   const Hc = S.LIGHT[name].haze; if (!Hc) return "";
-  const fx = K.f[0], fz = K.f[2], m = Math.hypot(fx, fz); if (m < 0.2) return "";
-  const f = [fx / m, fz / m], r = [f[1], -f[0]], C = K.C, y = -0.25, wq = P3(K, [[-250, y, 4], [250, y, 4], [250, y, 100], [-250, y, 100]]); if (!wq) return "";
-  const id = uid("hw"); let s = `<clipPath id="${id}"><path d="${pth(wq)}Z"/></clipPath><g clip-path="url(#${id})">`;
-  for (const [a, b] of [[12, 30], [30, 70], [70, 400]]) { const q = P3(K, [[C[0] + f[0] * a - r[0] * 300, y, C[2] + f[1] * a - r[1] * 300], [C[0] + f[0] * a + r[0] * 300, y, C[2] + f[1] * a + r[1] * 300], [C[0] + f[0] * b + r[0] * 300, y, C[2] + f[1] * b + r[1] * 300], [C[0] + f[0] * b - r[0] * 300, y, C[2] + f[1] * b - r[1] * 300]]); if (q) s += `<path d="${pth(q)}Z" fill="${Hc}" opacity="0.15"/>`; }
-  return s + "</g>";
+  const y = -0.25, wq = P3(K, [[-250, y, 4], [250, y, 4], [250, y, 100], [-250, y, 100]]); if (!wq) return "";
+  const ys = wq.map((q) => q[1]), top = Math.min(...ys), bot = Math.max(...ys), id = uid("hw"), gi = uid("hg");
+  return `<linearGradient id="${gi}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(top)}" x2="0" y2="${n(bot)}"><stop offset="0" stop-color="${Hc}" stop-opacity="0.5"/><stop offset="0.35" stop-color="${Hc}" stop-opacity="0.22"/><stop offset="1" stop-color="${Hc}" stop-opacity="0"/></linearGradient>`
+    + `<clipPath id="${id}"><path d="${pth(wq)}Z"/></clipPath><rect x="-10" y="${n(top)}" width="1100" height="${n(bot - top)}" fill="url(#${gi})" clip-path="url(#${id})"/>`;
+}
+// NIGHT: the moon low over the far shore, half drowned in haze (sets3's sky has no disc for NIGHT)
+function moon(K, name) {
+  if (name !== "NIGHT") return "";
+  const sp = S.sunPoint(K, name); if (!sp || sp[0] < -200 || sp[0] > 1280 || sp[1] < -200 || sp[1] > 2100) return "";
+  const gi = uid("mo"), r = 30, y = sp[1];
+  return `<circle cx="${n(sp[0])}" cy="${n(y)}" r="${r * 3.2}" fill="#8a9ac8" opacity="0.10"/><circle cx="${n(sp[0])}" cy="${n(y)}" r="${r * 1.8}" fill="#a8b8dc" opacity="0.16"/><circle cx="${n(sp[0])}" cy="${n(y)}" r="${r}" fill="#d8dff0"/>`
+    + `<circle cx="${n(sp[0] - 9)}" cy="${n(y - 6)}" r="8" fill="#b8c2de" opacity="0.7"/><circle cx="${n(sp[0] + 10)}" cy="${n(y + 9)}" r="5" fill="#b8c2de" opacity="0.6"/>`
+    + `<linearGradient id="${gi}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(y - 90)}" x2="0" y2="${n(y + 120)}"><stop offset="0" stop-color="#4a5a88" stop-opacity="0"/><stop offset="0.6" stop-color="#4a5a88" stop-opacity="0.55"/><stop offset="1" stop-color="#4a5a88" stop-opacity="0.75"/></linearGradient><rect x="-10" y="${n(y - 90)}" width="1100" height="${n(210)}" fill="url(#${gi})"/>`;
+}
+
+// far camera (shot 12): a dark foot + ink flare where each trunk meets the ground, so the strip reads as ground with trunks standing on it
+function trunkFoot(K, M, b, d) {
+  const q = proj(K, b); if (!q) return ""; const w = clamp(0.2 * K.f3 / d, 3, 40), c = darker(M.grass.shade, 0.55);
+  return `<ellipse cx="${n(q[0] + w * 0.5)}" cy="${n(q[1])}" rx="${n(w * 1.9)}" ry="${n(Math.max(2, w * 0.28))}" fill="${c}" opacity="0.8"/><path d="M${n(q[0] - w)},${n(q[1] - w * 0.9)}L${n(q[0] - w * 1.15)},${n(q[1] + 1)}L${n(q[0] + w * 1.15)},${n(q[1] + 1)}L${n(q[0] + w)},${n(q[1] - w * 0.9)}Z" fill="${darker(M.bark.lit, 0.25)}" stroke="${darker(M.bark.lit, 0.65)}" stroke-width="2" stroke-linejoin="round"/>`;
 }
 
 // ================================================================ the shore
 function lightsFor(name, o) { return o.Ls || S.lights(name, { lamp: o.lamp ?? 0 }); }
 export function shoreInto(K, t, o = {}, B) {
   ID = 0; const name = o.light || "DAWN", Ls = lightsFor(name, o), M = matOf(name), L = S.LIGHT[name];
-  const wantTrees = o.trees !== false, wantReeds = o.reeds !== false;
+  const wantTrees = o.trees !== false, wantReeds = o.reeds !== false, farCam = Math.abs(K.C[2]) > 50;   // shot 12: the camera is 100 m off, the whole shore is a thin strip
   // trees -> bin; the shadows are collected for ONE flat opacity group on the ground
   let shd = "";
   const skipB = new Set(o.skipBirch || []), skipP = new Set(o.skipPine || []), cl = [...(o.clear || []), [K.C[0], K.C[2], 1.1]];
@@ -350,18 +417,19 @@ export function shoreInto(K, t, o = {}, B) {
       const b = [x, G(x, z2), z2], d = depth(K, b); if (d < 0.3 && !named) { if (d < -2) continue; } if (!treeVisible(K, b, 19, 3)) continue;
       const full = d < 30 && (named || row2 <= 2), r = pineSvg(K, Ls, name, t, x, z2, sd, { full, dark: !named && row2 > 2, shadow: row2 <= 4 });
       B.add(b, r.svg, 0); shd += r.shadows.join("");
+      if (farCam && d > 45) B.add(b, trunkFoot(K, M, b, d), 0);
     }
   }
   if (wantReeds) reedBeds(K, Ls, name, t, B);
-  if (o.mist !== false) S.mist(K, name, t, MIST_PLANES, B);
+  if (o.mist !== false) for (const p of MIST_PLANES) { const m = mistP(K, name, t, farCam && (p.kind === "low" || p.z <= 25) ? { ...p, fade: p.kind === "low" ? 0.35 : 0.55 } : p); if (m) B.put(m.z, m.svg); }
   // under layer
-  let s = S.sky(K, name, t), mirror = "";
+  let s = smoothBands(S.sky(K, name, t)) + moon(K, name), mirror = "";
   const far = o.farShore !== false;
   if (far) { s += farShoreSvg(K, Ls, name, t, { farBlur: o.farBlur }); mirror += farShoreSvg(K, Ls, name, t, { mirror: true, farBlur: o.farBlur }); }
   if (wantReeds) { const Bm = S.bin(K); reedBeds(K, Ls, name, t, Bm, { mirror: true }); mirror += Bm.out(); }
-  s += S.water(K, name, t, { x0: -250, x1: 250, z0: 4, z1: 100, mirror }) + hazeWater(K, name);
+  s += smoothBands(S.water(K, name, t, { x0: -250, x1: 250, z0: 4, z1: 100, mirror })) + hazeWater(K, name);
   const sh = L.shadow, shd2 = shd && sh ? `<g fill="${sh.col}" opacity="${sh.op}"><path d="${shd}"/></g>` : "";
-  s += groundSvg(K, Ls, name, t, { shadows: shd2 });
+  s += groundSvg(K, Ls, name, t, { shadows: shd2, far: farCam });
   return s;
 }
 function treeVisible(K, b, h, rad) {
@@ -379,3 +447,15 @@ export function shore(K, t, o = {}) {
   return under + B.out() + shoreGrade(K, o);
 }
 void PAL; void n;
+
+// ================================================================ shot 12 / 32: the spit reeds + the glint (the plant that pays in 32)
+// SPIT_BED: a reed clump on the far spit, low left of the shot-12 frame; GLINT_AT: the world point of the binocular rim in it (32 starts its camera here).
+export const SPIT_BED = { x0: 0.7, x1: 1.8, z0: 68, z1: 74, seed: 12 };
+export const GLINT_AT = [1.25, 1.05, 71];
+export function spitReeds(K, Ls, name, t, B) { return reedBeds(K, Ls, name, t, B, { beds: [SPIT_BED] }); }
+// the glint: a four-point star, pulses at 0.6 and 1.5 s (0.3 s each, raised-cosine), never more than 2. Returns { svg, spot: [x, y] screen px, on 0..1 }.
+export function glint12(K, t, o = {}) {
+  const p = proj(K, GLINT_AT); if (!p) return { svg: "", spot: null, on: 0 };
+  const on = [0.6, 1.5].reduce((m, t0) => Math.max(m, t >= t0 && t < t0 + 0.3 ? sin((t - t0) / 0.3 * PI) : 0), 0), r = o.r ?? 34;
+  return { spot: p, on, svg: on > 0.02 ? `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(r * 0.55 * on)}" fill="#fffdf4" opacity="0.5"/>` + glint(p[0], p[1], r * on, "#fffdf4") + glint(p[0], p[1], r * 0.45 * on, "#ffffff") : "" };
+}

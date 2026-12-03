@@ -64,8 +64,8 @@ export const CAMS = {
   26: { dur: 2.8, keys: [k(0, [3.4, 1.38, -0.5], [3.34, 1.0, 0.2], 1500), k(2.8, [3.05, 1.38, -0.45], [3.34, 1.0, 0.2], 1500)] },
   // ---- the director's fixes (CAMS_FIXED): same shot, new keys
   23: { dur: 2.6, keys: [{ at: 0, ...a23a }, { at: 2.6, ...a23b }] },
-  24: { dur: 2.8, cut: 0.9, skipPine: [0], fig: [8.5, -1.1], keysA: R.CAMS[24].keysA, keysB: R.CAMS[24].keysB },
-  27: { dur: 2.8, keys: [k(0, [-1.7, 1.5, 5.2], [0, 1.5, 0.9], 1300), k(2.8, [-0.8, 1.5, 2.9], [0, 1.5, 0.9], 1600)] },
+  24: { dur: 2.8, cut: 0.9, skipPine: [0, 1], fig: [8.5, -1.1], keysA: R.CAMS[24].keysA, keysB: [{ at: 0.9, C: [6.4, 1.3, -0.5], T: [8.4, 1.25, -1.6], f3: 1200 }, { at: 2.8, C: [6.9, 1.28, -0.75], T: [8.4, 1.25, -1.6], f3: 1200 }] },   // B8 fix: pines 0 + 1 out so K5 stands clear; pushed in ~25%
+  27: { dur: 2.8, keys: [k(0, [-1.4, 1.55, 4.6], [0.05, 1.45, 0.9], 1300), k(2.8, [-0.5, 1.57, 2.6], [0.05, 1.43, 0.9], 1650)] },   // B8 fix: pushed in again (end 2.6 m, f3 1650): keeper shoulders ~ 400 px wide, head + shoulders ~ 330 px tall at 2.1 s
 };
 export const CAMS_FIXED = { 23: "turned: window in frame (az 41 -> 46 deg off -z toward the window wall, f3 1000 -> 1050)", 24: "flash: skipPine [0] + K5 moved to (8.5, -1.1) so pine 1 (9.4, -1.9) is not behind its head", 27: "pushed in 7.4 -> 5.2 / 5.9 -> 2.9 m, f3 1300 -> 1600" };
 export const DUR = { 4: 3.2, 5: 2.4, 9: 3.0, 10: 3.0, 13: 2.5, 14: 2.4, 15: 1.6, 16: 2.2, 17: 2.2, 19: 3.0, 20: 2.6, 22: 4.2, 26: 2.8, 23: 2.6, 24: 2.8, 27: 2.8 };
