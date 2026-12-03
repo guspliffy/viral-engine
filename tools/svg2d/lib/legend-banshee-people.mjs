@@ -180,7 +180,8 @@ function palNora(light, costume) {
   const day = costume === "day" || light === "D";
   return {
     skin: g(["#f3cdb0", "#cdbfe0", "#f6dcc4", "#efd2bd"]), skinS: g(["#d99f7e", "#a394c8", "#e0b79c", "#d2a892"], 1),
-    hair: g(["#a8452a", "#6e3f70", "#b3573a", "#9a4630"]), hairS: g(["#74291f", "#4c2a58", "#84382a", "#6c2c24"], 1), sheen: g(["#e0824e", "#9a6aa2", "#e8a070", "#c97a58"]),
+    // D1 fix 5 (3 Dec 2026): her hair stays auburn in every light state: the cold E / N column is at most 25 % of the purple tint over her own warm colours
+    hair: g(["#a8452a", mix("#a8452a", "#6e3f70", 0.25), "#b3573a", "#9a4630"]), hairS: g(["#74291f", mix("#74291f", "#4c2a58", 0.25), "#84382a", "#6c2c24"], 1), sheen: g(["#e0824e", mix("#e0824e", "#9a6aa2", 0.25), "#e8a070", "#c97a58"]),
     gown: g(["#fff0d2", "#cdd9f7", "#fff6e2", "#fff0d2"]), gownS: g(["#efc993", "#9aaae0", "#f0d9b0", "#efc993"], 1),
     shawl: g(["#4f8a48", "#2f6a78", "#5c9a5c", "#4f8a48"]), shawlS: g(["#2f5c38", "#1f4a62", "#3d7446", "#2f5c38"], 1), darn: g(["#e0a43a", "#a89ac0", "#e6b85a", "#e0a43a"]),
     dress: "#cf4630", dressS: deep2("#9c2b28", light), apron: "#ece4cf", apronS: "#c4bda8", sock: "#b9b3a0", sockS: "#948e7e", boot: "#5a3626", bootS: "#3a2118", tie: "#3f7d4c",
