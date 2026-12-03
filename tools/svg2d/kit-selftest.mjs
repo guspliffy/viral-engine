@@ -389,23 +389,37 @@ const MOVE_CASES = [
 }
 
 // ---- 2d. Sol r2 joints (3 Dec 2026, MOVES.md Fix log "Sol r2 #35-#48"): where the body parts attach, every move x 9 sets x 3 yaws x every 1/6 s
-//   (a) hips: the thigh's first edge (two corners) lies inside the dome of radius legW/2 about the hip joint (no squared tab), the cover polygon holds the pelvis, the clip covers one thigh length, and the SVG of a leg
+//   (a) hips: the thigh's first edge (two corners) lies inside the pelvis bean (see e; was the hip dome, which bulged as knobs), the cover polygon holds the pelvis, the clip covers one thigh length, and the SVG of a leg
 //       carries its clip path (the thigh root hides under the hem at any leg angle)
 //   (b) shoulders: each sleeve root (the shoulder joint) is inside the torso outline (or within the cap radius of it) AND the outline's shoulder point on its side is at most 0.34 hh from it (the outline's shoulder points ARE the projected joints plus a yaw-ellipse margin, at every yaw / twist)
 //   (c) waist (yaw 45 and 90, the views the shots use; an end-on prone body at yaw 0 is degenerate and was before): the torso outline is one simple polygon whose turn at the waist vertices is at most the spine's own bend + WAIST_OVER deg (no diagonal seam / step when the chest folds)
+//   (e) pelvis (3 Dec, Jonny "the hips look weird"): both corners of each thigh's first edge lie inside the pelvis bean (+0.03 hh) or the torso (no knob, no flat thigh top), the torso hem corners sit inside it
+//       (stand / walk front views: no step at the hip), the hips at most 0.05 hh a side wider than the waist (stand / walk front, Jonny), and in side views of stand / walk / sit the seat reaches 0.25 hh behind the hip joint
 //   (d) elbows: the elbow disc is at least as wide as the tube there (round outer contour at a tight bend), the tight axis points sit within 0.25 of a bone from the elbow
 {
   const WAIST_OVER = 30, ch = { name: "g", skin: MANNEQUIN, look: "legend" };
-  let bad = 0, nHip = 0, nSh = 0, nEl = 0, tightN = 0, maxShGap = 0, maxWaist = 0, minTight = 999, worstWaistWho = "";
+  let bad = 0, nHip = 0, nPel = 0, minSeat = 9, maxHipOver = -9, nSh = 0, nEl = 0, tightN = 0, maxShGap = 0, maxWaist = 0, minTight = 999, worstWaistWho = "";
   const seen = new Set(), say = (m) => { bad++; const key = m.replace(/[\d.-]+/g, "#"); if (!seen.has(key) && seen.size < 30) { seen.add(key); console.log("  2d: " + m); } };
   const segX = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
   for (const [name, f] of MOVE_CASES) for (const set of SETS) for (const yaw of [0, 45, 90]) for (let i = 0; i <= 18; i++) {
     const t = i / 6, pose = f(t, set), at = { x: 500, y: 900, k: 100, yaw, dz: 0, owner: "g" }, c = { ...ch, prop: set }, svg = drawFigure(c, pose, at), who = `${name} ${set} yaw ${yaw} t ${t.toFixed(2)}`;
     const nClip = (svg.match(/<clipPath id="kj-/g) || []).length; if (nClip !== 2) say(`${who}: ${nClip} hip clip paths (need 2)`);
     for (const h of JOINTS.hips) {
-      nHip++; if (!(h.startHalf < h.r)) say(`${who} ${h.owner}: the thigh's first edge (half ${h.startHalf.toFixed(1)}) is not inside the dome (r ${h.r.toFixed(1)})`);
+      nHip++; { const P_ = h.pelvisPoly, cx = P_.reduce((t, q) => t + q[0], 0) / P_.length, cy = P_.reduce((t, q) => t + q[1], 0) / P_.length, g = P_.map((q) => { const dx = q[0] - cx, dy = q[1] - cy, m = Math.hypot(dx, dy) || 1; return [q[0] + dx / m * 0.03 * h.k, q[1] + dy / m * 0.03 * h.k]; });
+        for (const q of h.corners) if (!inPoly(q, g) && !inPoly(q, h.cover)) say(`${who} ${h.owner}: a corner of the thigh's first edge lies over 0.03 hh outside the pelvis bean and the torso (a knob or a flat thigh top shows)`); }
       if (yaw > 0 && !inPoly(h.pelvis, h.cover)) say(`${who} ${h.owner}: the hip cover does not hold the pelvis`);
       if (h.R < 0.9 * h.k * propOf(set).thigh) say(`${who} ${h.owner}: the hip clip is shorter than the thigh`);
+    }
+    // (e) the pelvis (Fable 5.2, 3 Dec 2026, Jonny "the hips look weird" on the Lake Bodom draft): no knob, no step, a seat
+    for (const p of JOINTS.pelvis) {
+      nPel++; const f = Math.hypot(p.fw[0], p.fw[1]), side = f > 0.9;
+      // the torso hem corners sit inside the pelvis bean grown 0.04 hh (the waist runs into the hip with no step, no thigh wider than the hips)
+      const cx = p.poly.reduce((t, q) => t + q[0], 0) / p.poly.length, cy = p.poly.reduce((t, q) => t + q[1], 0) / p.poly.length, grown = p.poly.map((q) => { const dx = q[0] - cx, dy = q[1] - cy, m = Math.hypot(dx, dy) || 1; return [q[0] + dx / m * 0.04 * p.k, q[1] + dy / m * 0.04 * p.k]; });
+      if (yaw === 0 && name.startsWith("stand") || yaw === 0 && name.startsWith("walk")) for (const q of p.hem) if (!inPoly(q, grown)) say(`${who} ${p.owner}: a torso hem corner stands outside the pelvis (a step at the hip)`);
+      // Jonny 3 Dec ("sometimes they are wider than the body they are attached to"): in front views of stand / walk the hips are at most 0.05 hh wider than the waist on each side
+      if (yaw === 0 && /^(stand|walk)/.test(name)) { const xs = p.poly.map((q) => q[0]), over = ((Math.max(...xs) - Math.min(...xs)) - Math.abs(p.waist[1][0] - p.waist[0][0])) / 2 / p.k; maxHipOver = Math.max(maxHipOver, over); if (over > 0.05) say(`${who} ${p.owner}: the hips are ${over.toFixed(2)} hh wider than the waist on each side (limit 0.05)`); }
+      // side views of upright moves: the seat reaches at least 0.25 hh behind the pelvis joint (adult 0.31, slim 0.27; the old torso slab reached 0.14 at most)
+      if (side && yaw === 90 && /^(stand|walk|sit)/.test(name)) { const ux = p.fw[0] / f, uy = p.fw[1] / f, back = Math.max(...p.poly.map((q) => -((q[0] - p.pelvis[0]) * ux + (q[1] - p.pelvis[1]) * uy))) / p.k; minSeat = Math.min(minSeat, back); if (back < 0.25) say(`${who} ${p.owner}: the seat reaches only ${back.toFixed(2)} hh behind the hip joint (need 0.25)`); }
     }
     for (const a of SHOULDERS) {
       nSh++; const g = Math.hypot(a.edge[0] - a.joint[0], a.edge[1] - a.joint[1]) / a.k; maxShGap = Math.max(maxShGap, g);
@@ -425,7 +439,7 @@ const MOVE_CASES = [
     }
   }
   ok(bad === 0, `2d joints: ${bad} problems`); ok(tightN > 20, `2d joints: only ${tightN} tight elbow bends sampled`);
-  console.log(`2d joints: ${nHip} thigh roots, ${nSh} sleeve roots (max outline-to-joint ${maxShGap.toFixed(2)} hh), waist turn over the spine bend max ${maxWaist.toFixed(0)} deg (${worstWaistWho}), ${nEl} elbows (${tightN} bends under 60 deg, tightest ${minTight.toFixed(0)} deg) ${bad ? "FAIL" : "ok"}`);
+  console.log(`2d joints: ${nHip} thigh roots in ${nPel} pelvis beans (seat min ${minSeat.toFixed(2)} hh, hips over the waist max ${maxHipOver.toFixed(2)} hh a side), ${nSh} sleeve roots (max outline-to-joint ${maxShGap.toFixed(2)} hh), waist turn over the spine bend max ${maxWaist.toFixed(0)} deg (${worstWaistWho}), ${nEl} elbows (${tightN} bends under 60 deg, tightest ${minTight.toFixed(0)} deg) ${bad ? "FAIL" : "ok"}`);
 }
 
 // ---- 3. determinism

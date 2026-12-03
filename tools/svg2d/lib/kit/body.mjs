@@ -1,7 +1,7 @@
 // Character kit: drawFigure(ch, pose, at) -> svg. Solves the pose, projects every joint, draws the body from the joints in the look and skin of
 // `ch`, and logs arms, hands, the head and the planted feet, so armcheck / handcheck / headcheck / contactcheck judge a kit figure with no extra code.
 //   ch = { name, prop: "adult" | { ... }, skin, look: "legend" | "oldcel" }     at = { x, y, k, yaw, rot, dz, floor, owner }   (SPEC.md)
-import { propOf, solve, project, n, clamp, D2R, mv, add } from "./skeleton.mjs";
+import { propOf, solve, project, n, clamp, smooth as smoothstep, D2R, mv, add } from "./skeleton.mjs";
 import { LOOKS } from "./looks.mjs";
 import { MANNEQUIN } from "./skins.mjs";
 import { mittHand, attachedNeck, logArm } from "../limbs.mjs";
@@ -16,8 +16,33 @@ const mixHex = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i,
 
 // the shoulder fix (Sol r1 #15, #21): every sleeve starts INSIDE the torso outline; SHOULDERS logs, per drawFigure call, each arm's start point and the torso polygon it must lie in (kit-selftest point-in-polygon)
 export const SHOULDERS = [];
-// the joint log (Sol r2, kit-selftest "2d joints"): per drawFigure call, hips = every thigh root (dome centre / radius, half width of the tube's first edge, the cover polygon it hides under), elbows = every elbow disc (radius, half width of the tube there, the bend between the bones, the distance of the tight axis points)
-export const JOINTS = { hips: [], elbows: [] };
+// the joint log (Sol r2, kit-selftest "2d joints"): per drawFigure call, hips = every thigh root (the two corners of the tube's first edge, the pelvis polygon they hide in, the cover polygon), pelvis = every pelvis bean (polygon, forward axis on screen, torso hem points), elbows = every elbow disc (radius, half width of the tube there, the bend between the bones, the distance of the tight axis points)
+export const JOINTS = { hips: [], elbows: [], pelvis: [] };
+// the pelvis (Fable 5.2 design, 3 Dec 2026, Jonny on the Lake Bodom draft: "the hips of the characters look weird"): ONE rounded bean in the bottom garment colour,
+// rigid with the pelvis (not the thighs), that covers both thigh roots: half width hipX + legW * 0.44 + 0.03, front pelvisFront 0.28, seat pelvisBack 0.31 (slim 0.27) behind the joint,
+// top 0.12 above the joint, 0.85 wide (under the torso: Fable's 0.22 poked out beside the waist taper), bottom 0.32 below at the centre and 0.26 at the sides (fuller than Fable's 0.30 / 0.20, so the bean holds
+// the thigh root at any leg angle); a thigh lifted past 35-55 deg (sitting) flattens the bottom to 0.26.
+// Built in figure space (superellipse rings, exponent 3.2 in front, 2.2 at the rear; the rear top slopes from 0.55 of the depth into the back, Fable check: no square seat block / shelf), projected, convex hull -> screen polygon. Replaces the hip discs and the crotch triangle.
+const PELVIS_N = 3.2, PELVIS_N_REAR = 2.2, sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nrm3 = (v) => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const hull2 = (pts) => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); };
+export function pelvisShape(J, P, at, Y) {
+  const ax = nrm3(sub3(J.hipL, J.hipR)), u0 = sub3(J.waist, J.pelvis), up = nrm3(sub3(u0, ax.map((x) => x * dot3(u0, ax)))), fw = cross3(ax, up);
+  const lift = Math.max(...["L", "R"].map((S) => Math.acos(clamp(-dot3(nrm3(sub3(J["knee" + S], J["hip" + S])), up), -1, 1)) / D2R)), sit = smoothstep((lift - 35) / 20);
+  const a = P.hipX + P.legW * 0.44 + 0.03, zf = P.pelvisFront, zb = -P.pelvisBack, zc = (zf + zb) / 2, d = (zf - zb) / 2, top = 0.12, botS = 0.26, botC = 0.32 + (0.26 - 0.32) * sit, pw = (c, n_) => Math.sign(c) * Math.abs(c) ** (2 / n_), pts = [];
+  for (let i = 0; i <= 12; i++) { const v = i / 12, s = v <= 0.6 ? 0.85 + 0.15 * Math.min(1, v / 0.2) : (1 - ((v - 0.6) / 0.4) ** PELVIS_N) ** (1 / PELVIS_N);   // the top edge 0.85 wide (it tucks under the torso hem), the bottom rounded
+    for (let j = 0; j < 32; j++) { const th = (j / 32) * 2 * Math.PI, rear = Math.sin(th) < 0, n_ = rear ? PELVIS_N_REAR : PELVIS_N, sr = rear && v < 0.45 ? s * (0.55 + 0.45 * smoothstep(v / 0.45)) : s, x = a * pw(Math.cos(th), n_) * s, z = zc + d * pw(Math.sin(th), n_) * sr, yb = -(botS + (botC - botS) * (1 - (x / a) ** 2)), y = top - v * (top - yb);
+      const q = [J.pelvis[0] + ax[0] * x + up[0] * y + fw[0] * z, J.pelvis[1] + ax[1] * x + up[1] * y + fw[1] * z, J.pelvis[2] + ax[2] * x + up[2] * y + fw[2] * z], r = project(q, at, Y, J.pelvis); pts.push([r[0], r[1]]); } }
+  // plus a round disc on each drawn thigh root (radius legW * 0.44 + 0.02): the hull then holds both thigh roots at any leg angle and yaw (a 3/4 far thigh, a lifted thigh) and stays ONE convex bean, never a knob
+  for (const S of ["L", "R"]) { const c = project(add(J.pelvis, sub3(J["hip" + S], J.pelvis).map((v) => v * P.hipX / P.hw)), at, Y, J.pelvis), r = (P.legW * 0.44 + 0.02) * at.k; for (let j = 0; j < 16; j++) pts.push([c[0] + r * Math.cos(j * Math.PI / 8), c[1] + r * Math.sin(j * Math.PI / 8)]); }
+  const h = hull2(pts), cx = h.reduce((t, q) => t + q[0], 0) / h.length, cy = h.reduce((t, q) => t + q[1], 0) / h.length, out = [];
+  for (let j = 0; j < 20; j++) { const A = (j / 20) * 2 * Math.PI, dx = Math.cos(A), dy = Math.sin(A); let best = null, bd = -1e9; for (const q of h) { const dd = (q[0] - cx) * dx + (q[1] - cy) * dy; if (dd > bd) { bd = dd; best = q; } } if (!out.length || out[out.length - 1] !== best) out.push(best); }
+  if (out[0] === out[out.length - 1]) out.pop();
+  return { poly: h, pts: out, half: a, sit, fw: (() => { const p0 = project(J.pelvis, at, Y, J.pelvis), p1 = project(add(J.pelvis, fw), at, Y, J.pelvis); return [(p1[0] - p0[0]) / at.k, (p1[1] - p0[1]) / at.k]; })() };
+}
 export const inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 
 // Mary's side-view shoe profile (legend-mary.mjs SIDEF): ball at 0,0, x forward, y up = negative, units of the foot length
@@ -37,7 +62,7 @@ export function handOf(ch, pose, at, S) {
 }
 
 export function drawFigure(ch, pose, at) {
-  SHOULDERS.length = 0; JOINTS.hips.length = 0; JOINTS.elbows.length = 0;
+  SHOULDERS.length = 0; JOINTS.hips.length = 0; JOINTS.elbows.length = 0; JOINTS.pelvis.length = 0;
   const { J, Jp, T, Y, P } = joints(ch, pose, at), sk = ch.skin ?? MANNEQUIN, look = LOOKS[ch.look ?? "legend"], k = at.k, rot = at.rot ?? 0;
   const owner = at.owner ?? ch.name ?? "fig", sd0 = 100 + hashStr(owner), skin = sk.skinCol ?? "#c48a5e", skinS = mixHex(skin, "#3a1a10", 0.38);
   const top = sk.top ?? { col: "#8a2e3a", sleeve: 1 }, bot = sk.bottom ?? { kind: "trousers", col: "#4a4a6a" }, shoeS = sk.shoe ?? { col: "#2a2020", kind: "shoe" };
@@ -52,7 +77,7 @@ export function drawFigure(ch, pose, at) {
   const u1 = upv(pel, wai), u2 = upv(wai, che), rightOf = (u) => [-u[1], u[0]], R1 = rightOf(u1), R2 = rightOf(u2);
   const ex = (a, b) => Math.sqrt((a * cY) ** 2 + (b * sY) ** 2), nearLeft = sY > 0, asym = 1 + 0.15 * Math.abs(Math.sin(2 * Y * D2R));
   const half = (a) => { const e = ex(a, P.torsoDepth / 2) * k; return nearLeft ? [e * asym, e] : [e, e * asym]; };   // [screen-left, screen-right]; the near half is wider in 3/4
-  const sSh = half(P.sw + 0.12), sW = half(P.hw * 0.95), sH = half(P.hw + 0.08), at2 = (c, d, a) => [c[0] + d[0] * a, c[1] + d[1] * a];
+  const sSh = half(P.sw + 0.12), sW = half(P.hw * 0.95), sH = half(P.hipX + P.legW * 0.44 + 0.03), at2 = (c, d, a) => [c[0] + d[0] * a, c[1] + d[1] * a];
   const lvl = (c, R, e) => [at2(c, R, -e[0]), at2(c, R, e[1])];   // [left point, right point] in screen
 
   // ---- skin hook: back (long hair, a cape), drawn first
@@ -66,7 +91,7 @@ export function drawFigure(ch, pose, at) {
   // Sol r2 #42: the waist level sits on the BISECTOR of the lower and upper spine segments (mitred, factor <= 1.5): the outline of the pelvis-waist and waist-chest segments bends as one line, so a chest folded forward (kneel-over, crawl) opens no diagonal seam and no step at the rear waist
   const bv = [u1[0] + u2[0], u1[1] + u2[1]], bm = Math.hypot(bv[0], bv[1]), ub = bm > 1e-6 ? [bv[0] / bm, bv[1] / bm] : u1, Rb = rightOf(ub), mit = Math.min(1.5, 1 / Math.max(0.01, ub[0] * u1[0] + ub[1] * u1[1]));
   const [wl, wr] = lvl(wai, Rb, [sW[0] * mit, sW[1] * mit]), [hl, hr] = lvl(pel, R1, sH);
-  const torsoPts = [at2(sl, u2, 0.02 * k), at2(mid(sl, sr, 0.28), u2, 0.14 * k), at2(mid(sl, sr, 0.72), u2, 0.14 * k), at2(sr, u2, 0.02 * k), wr, hr, at2(mid(hr, hl, 0.15), u1, -0.14 * k), at2(mid(hr, hl, 0.85), u1, -0.14 * k), hl, wl];
+  const torsoPts = [at2(sl, u2, 0.02 * k), at2(mid(sl, sr, 0.28), u2, 0.14 * k), at2(mid(sl, sr, 0.72), u2, 0.14 * k), at2(sr, u2, 0.02 * k), wr, hr, at2(mid(hr, hl, 0.15), u1, -0.06 * k), at2(mid(hr, hl, 0.85), u1, -0.06 * k), hl, wl];   // the hem 0.06 hh below the joint (was 0.14): the pelvis below it carries the hip
   // what the waist turn of this outline would be with a straight spine (kit-selftest 2d: the bend adds only the spine's own bend to it): [right, left] from the offsets of the shoulder / waist / hip points along their own level lines
   const straight0 = [[sr, che, R2, wr, wai, Rb, hr, pel, R1], [sl, che, R2, wl, wai, Rb, hl, pel, R1]].map(([a_, ca, Ra, b_, cb, Rb_, c_, cc, Rc]) => { const ea = (a_[0] - ca[0]) * Ra[0] + (a_[1] - ca[1]) * Ra[1], eb = ((b_[0] - cb[0]) * Rb_[0] + (b_[1] - cb[1]) * Rb_[1]) / mit, ec = (c_[0] - cc[0]) * Rc[0] + (c_[1] - cc[1]) * Rc[1], L2_ = d2(wai, che), L1_ = d2(pel, wai); return Math.abs(Math.atan2(ec - eb, L1_) - Math.atan2(eb - ea, L2_)) / D2R; });
   // the hip cover: the torso outline grown 1.5 px, as a path (the legs are clipped by it near the hip)
@@ -74,14 +99,18 @@ export function drawFigure(ch, pose, at) {
   const hipCover = (() => { const cx = torsoPts.reduce((a_, q) => a_ + q[0], 0) / torsoPts.length, cy = torsoPts.reduce((a_, q) => a_ + q[1], 0) / torsoPts.length, g = torsoPts.map((q) => { const dx = q[0] - cx, dy = q[1] - cy, m = Math.hypot(dx, dy) || 1; return [q[0] + dx / m * 1.5, q[1] + dy / m * 1.5]; }); coverPts = ocSmooth(g, true, 10); return "M" + coverPts.map((q) => `${n(q[0])},${n(q[1])}`).join("L") + "Z"; })();
   // ---- legs
   const legCol = bot.kind === "trousers" ? bot.col : (bot.legCol ?? skin), under = bot.kind !== "trousers";
+  // ---- the pelvis bean (pelvisShape above): bottom garment colour (the hem colour under a skirt / robe), outlined under both legs, fill-only over each thigh root, under the torso
+  const pelv = pelvisShape(J, P, at, Y), pelCol = under ? bot.col : legCol, pcx = pelv.pts.reduce((t, q) => t + q[0], 0) / pelv.pts.length, pcy = pelv.pts.reduce((t, q) => t + q[1], 0) / pelv.pts.length;
+  const pelInset = pelv.pts.map((q) => { const dx = q[0] - pcx, dy = q[1] - pcy, m = Math.hypot(dx, dy) || 1; return [q[0] - dx / m * 2, q[1] - dy / m * 2]; });
+  JOINTS.pelvis.push({ owner, poly: pelv.poly, pelvis: pel, fw: pelv.fw, half: pelv.half, sit: pelv.sit, hem: [hl, hr], waist: [wl, wr], k });
   const frontish = Math.abs(sY) < 0.5;
   for (const S of ["R", "L"]) {
-    const hip = xy(Jp["hip" + S]), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
-    // Sol r2 #35-#48: the thigh root is a DOME of radius legW/2 about the hip joint (never a square top), and the part of the leg that lies inside the torso outline (grown 1.5 px) within one thigh length of the hip is clipped away: the thigh comes out from under the hem at any leg angle, yaw or lean
-    const rr = P.legW * k / 2, disc = (r_) => Array.from({ length: 16 }, (_, i) => [hip[0] + r_ * Math.cos(i * Math.PI / 8), hip[1] + r_ * Math.sin(i * Math.PI / 8)]);
-    // circle (outlined) under the tube, then the tube, then a fill-only disc over the tube's flat top edge: the root reads as a round hip
-    let s = look.shape(disc(rr), legCol, { seed: sd0 + (S === "L" ? 3 : 4) }) + look.tube([hip, kn, an], [P.legW * 0.88 * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) }) + look.shape(disc(rr * 0.97), legCol, { seed: sd0 + (S === "L" ? 3 : 4), line: false });
-    JOINTS.hips.push({ owner: `${owner}.${S}`, hip, r: rr, startHalf: P.legW * 0.88 * k / 2, R: P.thigh * k * 0.95, cover: coverPts, pelvis: pel, k });
+    const hip = xy(project(add(J.pelvis, sub3(J["hip" + S], J.pelvis).map((v) => v * P.hipX / P.hw)), at, Y, J.pelvis)), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
+    // Sol r2 #35-#48 (dome replaced by the pelvis bean, 3 Dec): the thigh root never shows a square top, and the part of the leg that lies inside the torso outline (grown 1.5 px) within one thigh length of the hip is clipped away: the thigh comes out from under the hem at any leg angle, yaw or lean
+    // the thigh is DRAWN from hipX (inside the hip joint, so the hips stay as narrow as the waist + 0.03 hh; the joint and every move stay as they are) so the pelvis bean stays narrow; the hip discs are gone (they bulged past the hem as two knobs): the leg tube, then the pelvis bean fill-only (inset 2 px) over its root, so pelvis + near thigh read as one silhouette
+    const tdir = upv(hip, kn), sh = P.legW * 0.88 * k / 2, corners = [[hip[0] - tdir[1] * sh, hip[1] + tdir[0] * sh], [hip[0] + tdir[1] * sh, hip[1] - tdir[0] * sh]];
+    let s = look.tube([hip, kn, an], [P.legW * 0.88 * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) }) + look.shape(pelInset, pelCol, { seed: sd0 + 23, line: false });
+    JOINTS.hips.push({ owner: `${owner}.${S}`, hip, corners, startHalf: sh, R: P.thigh * k * 0.95, cover: coverPts, pelvis: pel, pelvisPoly: pelv.poly, k });
     const cid = `kj-${String(owner).replace(/[^A-Za-z0-9]/g, "_")}-${S}`, R_ = P.thigh * k * 0.95, BIG = "M-9999,-9999H9999V9999H-9999Z";
     s = `<clipPath id="${cid}"><path clip-rule="evenodd" d="${BIG}${hipCover}"/><path clip-rule="evenodd" d="${BIG}M${n(hip[0] + R_)},${n(hip[1])}A${n(R_)},${n(R_)} 0 1 0 ${n(hip[0] - R_)},${n(hip[1])}A${n(R_)},${n(R_)} 0 1 0 ${n(hip[0] + R_)},${n(hip[1])}Z"/></clipPath><g clip-path="url(#${cid})">${s}</g>`;
     if (shoeS.kind === "boot") s += look.tube([an, mid(an, kn, 0.4)], [P.legW * 0.62 * k, P.legW * 0.7 * k], shoeS.col, { seed: sd0 + 5 });
@@ -114,7 +143,8 @@ export function drawFigure(ch, pose, at) {
     const x0 = Math.min(hl[0], hr[0], ...kx) - 0.3 * k, x1 = Math.max(hl[0], hr[0], ...kx) + 0.3 * k, hy = h3[1];
     const hem = [0, 0.25, 0.5, 0.75, 1].map((u) => [x0 + (x1 - x0) * u, hy + Math.sin(u * Math.PI) * 0.05 * k]);
     put(Jp.pelvis[2] - 0.2, look.shape([hl, hr, ...hem.slice().reverse()], bot.col, { seed: sd0 + 20 }));
-  } else put(Jp.pelvis[2] - 0.1, look.shape([at2(hl, u1, -0.05 * k), at2(hr, u1, -0.05 * k), at2(mid(hr, hl, 0.5), u1, -0.3 * k)], bot.col, { seed: sd0 + 21, line: false }));
+  }
+  put(Math.min(Jp.pelvis[2] - 0.5, Jp.kneeL[2], Jp.kneeR[2]) - 0.01, look.shape(pelv.pts, pelCol, { seed: sd0 + 21 }));   // UNDER both legs: each leg group lays the bean fill-only (inset) over its own root, so only the outer contour of pelvis + thighs is inked (no line across the thighs)
   put(Jp.waist[2], look.shape(torsoPts, top.col, { seed: sd0 + 22 }));
   hook("over", hookCtx, Jp.waist[2] + 0.001);
 
