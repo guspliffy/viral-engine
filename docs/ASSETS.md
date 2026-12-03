@@ -26,6 +26,7 @@ Rule for models: CC0 or self-made only, with the licence file next to them (`ass
 | `plates/` | painted backdrops | same models (`engine/plates/paint.py`), prompt + seed per file | CreativeML Open RAIL++-M | `README.md` |
 | `screens/` | phone screen pictures (car crash) | not recorded yet: fill in before reuse | unknown | |
 | `mocap/` | walks, runs, sits, sneak, fights | CMU Graphics Lab Motion Capture Database (`c<subject>_<trial>`) and own retargets | CMU: free to use, commercial included | `storyboards/lib/moves/` |
+| `svg2d/erlking/` | Erlking cut-out puppet parts (traced SVG) | Sol (Codex image tool, Jonny's ChatGPT plan) part sheets, traced by `tools/svg2d/trace-parts.py` (vtracer, MIT) | Jonny's generated art | `README.md` |
 | (code) characters | the cast's bodies, faces, costumes | built in code from Jonny's design sheets | Jonny's designs | `characters/` |
 | (code) voices | spoken lines | Kokoro TTS, VoxCPM2 (local) | Apache 2.0 both; OmniVoice weights are non-commercial, never use them | `engine/voice/voices.json` |
 | (not in repo) VFX | Effekseer sample effects | `tools/vfx/fetch-effects.sh` (pinned commit) | terms not written down: kept out of the repo until settled | the script's header |

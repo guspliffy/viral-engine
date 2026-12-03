@@ -1,0 +1,371 @@
+{
+ "arm-hang": {
+  "box": [
+   349,
+   480,
+   222,
+   584
+  ],
+  "sheet": "arms.png"
+ },
+ "arm-reach": {
+  "box": [
+   50,
+   38,
+   839,
+   437
+  ],
+  "sheet": "arms.png"
+ },
+ "body-34": {
+  "box": [
+   163,
+   36,
+   546,
+   771
+  ],
+  "sheet": "body.png"
+ },
+ "body-front": {
+  "box": [
+   43,
+   856,
+   375,
+   683
+  ],
+  "sheet": "body.png"
+ },
+ "body-side": {
+  "box": [
+   489,
+   868,
+   381,
+   670
+  ],
+  "sheet": "body.png"
+ },
+ "frost1": {
+  "box": [
+   51,
+   1211,
+   115,
+   111
+  ],
+  "sheet": "fog.png"
+ },
+ "frost2": {
+  "box": [
+   207,
+   1178,
+   162,
+   145
+  ],
+  "sheet": "fog.png"
+ },
+ "frost3": {
+  "box": [
+   406,
+   1152,
+   208,
+   171
+  ],
+  "sheet": "fog.png"
+ },
+ "frost4": {
+  "box": [
+   649,
+   1115,
+   259,
+   211
+  ],
+  "sheet": "fog.png"
+ },
+ "gfog1": {
+  "box": [
+   34,
+   831,
+   872,
+   96
+  ],
+  "sheet": "fog.png"
+ },
+ "gfog2": {
+  "box": [
+   41,
+   938,
+   859,
+   96
+  ],
+  "sheet": "fog.png"
+ },
+ "gfog3": {
+  "box": [
+   41,
+   1044,
+   857,
+   94
+  ],
+  "sheet": "fog.png"
+ },
+ "hand-cover": {
+  "box": [
+   614,
+   1413,
+   322,
+   155
+  ],
+  "sheet": "arms.png"
+ },
+ "hand-frost": {
+  "box": [
+   311,
+   1377,
+   277,
+   227
+  ],
+  "sheet": "arms.png"
+ },
+ "hand-grip": {
+  "box": [
+   654,
+   1081,
+   282,
+   265
+  ],
+  "sheet": "arms.png"
+ },
+ "hand-offer": {
+  "box": [
+   11,
+   1138,
+   321,
+   168
+  ],
+  "sheet": "arms.png"
+ },
+ "hand-reach": {
+  "box": [
+   330,
+   1107,
+   311,
+   213
+  ],
+  "sheet": "arms.png"
+ },
+ "hand-rest": {
+  "box": [
+   9,
+   1454,
+   301,
+   118
+  ],
+  "sheet": "arms.png"
+ },
+ "head-cold": {
+  "box": [
+   131,
+   765,
+   337,
+   360
+  ],
+  "sheet": "heads.png"
+ },
+ "head-crack": {
+  "box": [
+   578,
+   385,
+   350,
+   368
+  ],
+  "sheet": "heads.png"
+ },
+ "head-end": {
+  "box": [
+   133,
+   1141,
+   338,
+   373
+  ],
+  "sheet": "heads.png"
+ },
+ "head-front": {
+  "box": [
+   552,
+   1137,
+   373,
+   378
+  ],
+  "sheet": "heads.png"
+ },
+ "head-lure": {
+  "box": [
+   136,
+   6,
+   344,
+   364
+  ],
+  "sheet": "heads.png"
+ },
+ "head-profile": {
+  "box": [
+   592,
+   7,
+   318,
+   360
+  ],
+  "sheet": "heads.png"
+ },
+ "head-turn": {
+  "box": [
+   571,
+   764,
+   339,
+   364
+  ],
+  "sheet": "heads.png"
+ },
+ "head-whisper": {
+  "box": [
+   129,
+   387,
+   348,
+   377
+  ],
+  "sheet": "heads.png"
+ },
+ "ice1": {
+  "box": [
+   80,
+   1369,
+   57,
+   151
+  ],
+  "sheet": "fog.png"
+ },
+ "ice2": {
+  "box": [
+   220,
+   1358,
+   71,
+   294
+  ],
+  "sheet": "fog.png"
+ },
+ "ice3": {
+  "box": [
+   373,
+   1370,
+   65,
+   198
+  ],
+  "sheet": "fog.png"
+ },
+ "ice4": {
+  "box": [
+   512,
+   1368,
+   57,
+   126
+  ],
+  "sheet": "fog.png"
+ },
+ "ice5": {
+  "box": [
+   650,
+   1368,
+   72,
+   255
+  ],
+  "sheet": "fog.png"
+ },
+ "ice6": {
+  "box": [
+   807,
+   1368,
+   58,
+   143
+  ],
+  "sheet": "fog.png"
+ },
+ "rib1": {
+  "box": [
+   63,
+   17,
+   125,
+   395
+  ],
+  "sheet": "fog.png"
+ },
+ "rib2": {
+  "box": [
+   241,
+   16,
+   122,
+   395
+  ],
+  "sheet": "fog.png"
+ },
+ "rib3": {
+  "box": [
+   420,
+   17,
+   120,
+   394
+  ],
+  "sheet": "fog.png"
+ },
+ "rib4": {
+  "box": [
+   588,
+   17,
+   124,
+   397
+  ],
+  "sheet": "fog.png"
+ },
+ "rib5": {
+  "box": [
+   767,
+   17,
+   120,
+   397
+  ],
+  "sheet": "fog.png"
+ },
+ "rib6": {
+  "box": [
+   119,
+   424,
+   118,
+   391
+  ],
+  "sheet": "fog.png"
+ },
+ "rib7": {
+  "box": [
+   320,
+   424,
+   122,
+   392
+  ],
+  "sheet": "fog.png"
+ },
+ "rib8": {
+  "box": [
+   511,
+   425,
+   121,
+   392
+  ],
+  "sheet": "fog.png"
+ },
+ "rib9": {
+  "box": [
+   707,
+   425,
+   118,
+   392
+  ],
+  "sheet": "fog.png"
+ }
+}
