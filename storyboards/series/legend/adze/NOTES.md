@@ -35,7 +35,9 @@
     and lying cells), handcheck 81 HAND_SIZE.
   - T4 creature (f54b720): fly() GOOD; true shape far from Sol -> FIX-CREATURE-1.md (9 items) given to an Opus senior
     builder (round 1 running at 00:35).
-  - T5 door outside + yard (appended to legend-adze-sets.mjs) running at 00:35.
+  - T5 doorOutside + yard DONE (241acea; sets-out.png, L 25-37 %). OPEN: palms read as bushy trees (want oil palms),
+    mud wall vs yard earth too close in tone, mango canopy sparse on the right, keyhole ribbon a bit noodle-like.
+  - Sheets (jpg copies) for anyone: /mnt/project-files/videos/folklore-legend/adze/design/sheets/.
 - NEXT THREAD (part 2) does, in order: read the T4-FIX1 + T5 commits' sheets; one people pose fix round (Sonnet builder,
   numbered list from the OPEN above); sets polish items above; combined sheets (people IN the room per light state,
   frame 0, the held moment I5, the yard final) -> ONE Fable check (creative-director, model fable) -> fixes -> voices
