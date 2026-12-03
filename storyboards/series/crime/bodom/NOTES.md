@@ -31,6 +31,9 @@
   for the B5 hero round: sky bands too stepped (smooth to 12+ steps or a soft gradient under the ink); shot 12 needs a ground strip +
   trunk bases; low mist planes read as bright stripes on grass (lift/feather them); passer pine in 17 needs bark + ink texture;
   birch leaves too bright in GOLD/MORNING; grass patch steps; NIGHT moon low behind haze; SVG 1.8 MB/frame (watch render time).
+- B3 tent done (bodom-s3-tent.mjs; out/bodom/sets3/tent/sheet-final.png): lamplit tent + lantern interior read warm (good). FIX for B5:
+  frame-0 killer shadow reads as shards (use the old bodom-frame0 outline remap inv + at, big man's shadow over Maila, blade at 0.4 s);
+  bulge bands too faint (lit vs hot ladder too close); LAMPLIT sitting shadows need people sit outlines (o.sil) from the people lib.
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
