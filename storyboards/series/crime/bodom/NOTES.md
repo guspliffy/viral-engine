@@ -42,6 +42,11 @@
 - B8 2004 done (bodom-s3-2004.mjs; out/bodom/sets3/2004/sheet.png; lab/doorway/court read as HK rooms). FIX later: shot 6 gavel tiny
   + judge crowds table; 31 door shaft hidden behind Nils; light-pool rings blobby on lab walls.
 - 17:07 Berlin Jonny: "all sounds are good" -> take 1 of every new sound unless the mix needs another; kantele/jouhikko trimmed in the mix.
+- B7 rooms done (bodom-s3-rooms.mjs: hospital, kiosk, darkLake, flashPines; out/bodom/sets3/rooms/rooms-sheet.png). DIRECTOR FIX for the
+  camera pass: 23 turn the camera so the window (light source) is in frame, clock optional; 24 flash: skipPine [0], K5 figure clear between
+  two pines, red points read; 27 push in until the kiosk man's head+shoulders read ~250 px; lily pads/reeds as placed OK.
+- Kit B done (ride, pillion, helmetOff, lieSide, lieProne; strips out/kit/hk-moves/strips). Kit fix builder running (kneel on HK sets for
+  33, turn timing, prone head cap, binoc stop, helmetOff dur 1.2 s, selftest expected list).
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
