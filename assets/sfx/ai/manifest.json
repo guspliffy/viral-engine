@@ -23135,6 +23135,2691 @@
      "loudnessLUFS": -15.2
     }
    ]
+  },
+  {
+   "id": "hr-siren-police",
+   "kind": "sfx",
+   "files": [
+    "hr-siren-police/hr-siren-police-01.wav",
+    "hr-siren-police/hr-siren-police-02.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "siren",
+    "police"
+   ],
+   "durationSec": 2.129,
+   "prompt": [
+    "Argentine police car sirens wailing outside, several sirens arriving and stacking up, loud wailing rising and falling, outdoors, realistic",
+    "police cars screaming past with sirens, then more sirens joining from different directions, city street, realistic recording"
+   ],
+   "seed": [
+    15011,
+    15011
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -9.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-siren-police/hr-siren-police-01.wav",
+     "take": "p0-s15011",
+     "prompt": "Argentine police car sirens wailing outside, several sirens arriving and stacking up, loud wailing rising and falling, outdoors, realistic",
+     "seed": 15011,
+     "startSec": 4.505,
+     "durationSec": 2.087,
+     "clap": -0.045,
+     "snrDb": 19.2,
+     "loudnessLUFS": -8.7
+    },
+    {
+     "file": "hr-siren-police/hr-siren-police-02.wav",
+     "take": "p1-s15011",
+     "prompt": "police cars screaming past with sirens, then more sirens joining from different directions, city street, realistic recording",
+     "seed": 15011,
+     "startSec": 1.927,
+     "durationSec": 2.171,
+     "clap": -0.2,
+     "snrDb": 19.3,
+     "loudnessLUFS": -11.2
+    }
+   ]
+  },
+  {
+   "id": "hr-siren-muffled",
+   "kind": "sfx",
+   "files": [
+    "hr-siren-muffled/hr-siren-muffled-01.wav",
+    "hr-siren-muffled/hr-siren-muffled-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "siren",
+    "muffled",
+    "underground"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "muffled police sirens heard from far above through an iron grate in an underground tunnel, distant wailing, echoing, realistic",
+    "distant police sirens above a storm drain, muffled and reverberant, water dripping, realistic"
+   ],
+   "seed": [
+    15020,
+    15021
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-siren-muffled/hr-siren-muffled-01.wav",
+     "take": "p0-s15020",
+     "prompt": "muffled police sirens heard from far above through an iron grate in an underground tunnel, distant wailing, echoing, realistic",
+     "seed": 15020,
+     "startSec": 0.087,
+     "durationSec": 8.0,
+     "clap": 0.048,
+     "snrDb": 63.5,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "hr-siren-muffled/hr-siren-muffled-02.wav",
+     "take": "p0-s15021",
+     "prompt": "muffled police sirens heard from far above through an iron grate in an underground tunnel, distant wailing, echoing, realistic",
+     "seed": 15021,
+     "startSec": 0.245,
+     "durationSec": 8.0,
+     "clap": -0.065,
+     "snrDb": 63.3,
+     "loudnessLUFS": -14.2
+    }
+   ]
+  },
+  {
+   "id": "hr-car-doors",
+   "kind": "sfx",
+   "files": [
+    "hr-car-doors/hr-car-doors-01.wav",
+    "hr-car-doors/hr-car-doors-02.wav",
+    "hr-car-doors/hr-car-doors-03.wav",
+    "hr-car-doors/hr-car-doors-04.wav",
+    "hr-car-doors/hr-car-doors-05.wav",
+    "hr-car-doors/hr-car-doors-06.wav",
+    "hr-car-doors/hr-car-doors-07.wav",
+    "hr-car-doors/hr-car-doors-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "car",
+    "door",
+    "police"
+   ],
+   "durationSec": 0.647,
+   "prompt": [
+    "police car doors slamming one after another, heavy metal car door thuds, street, realistic",
+    "several car doors slammed shut outside, tyres screeching to a stop, realistic"
+   ],
+   "seed": [
+    15030,
+    15031,
+    15031,
+    15030,
+    15031,
+    15030,
+    15030,
+    15030
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-car-doors/hr-car-doors-01.wav",
+     "take": "p1-s15030",
+     "prompt": "several car doors slammed shut outside, tyres screeching to a stop, realistic",
+     "seed": 15030,
+     "startSec": 3.063,
+     "durationSec": 0.733,
+     "clap": 0.057,
+     "snrDb": 79.9,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-02.wav",
+     "take": "p0-s15031",
+     "prompt": "police car doors slamming one after another, heavy metal car door thuds, street, realistic",
+     "seed": 15031,
+     "startSec": 6.679,
+     "durationSec": 0.56,
+     "clap": 0.006,
+     "snrDb": 58.8,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-03.wav",
+     "take": "p1-s15031",
+     "prompt": "several car doors slammed shut outside, tyres screeching to a stop, realistic",
+     "seed": 15031,
+     "startSec": 3.018,
+     "durationSec": 0.8,
+     "clap": 0.005,
+     "snrDb": 50.6,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-04.wav",
+     "take": "p0-s15030",
+     "prompt": "police car doors slamming one after another, heavy metal car door thuds, street, realistic",
+     "seed": 15030,
+     "startSec": 5.273,
+     "durationSec": 0.464,
+     "clap": -0.003,
+     "snrDb": 75.1,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-05.wav",
+     "take": "p0-s15031",
+     "prompt": "police car doors slamming one after another, heavy metal car door thuds, street, realistic",
+     "seed": 15031,
+     "startSec": 8.443,
+     "durationSec": 0.549,
+     "clap": -0.012,
+     "snrDb": 60.7,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-06.wav",
+     "take": "p0-s15030",
+     "prompt": "police car doors slamming one after another, heavy metal car door thuds, street, realistic",
+     "seed": 15030,
+     "startSec": 3.062,
+     "durationSec": 0.427,
+     "clap": -0.012,
+     "snrDb": 61.3,
+     "loudnessLUFS": -22.4
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-07.wav",
+     "take": "p1-s15030",
+     "prompt": "several car doors slammed shut outside, tyres screeching to a stop, realistic",
+     "seed": 15030,
+     "startSec": 8.081,
+     "durationSec": 0.8,
+     "clap": -0.018,
+     "snrDb": 69.7,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "hr-car-doors/hr-car-doors-08.wav",
+     "take": "p1-s15030",
+     "prompt": "several car doors slammed shut outside, tyres screeching to a stop, realistic",
+     "seed": 15030,
+     "startSec": 2.177,
+     "durationSec": 0.737,
+     "clap": -0.024,
+     "snrDb": 82.4,
+     "loudnessLUFS": -28.8
+    }
+   ]
+  },
+  {
+   "id": "hr-heels-marble",
+   "kind": "sfx",
+   "files": [
+    "hr-heels-marble/hr-heels-marble-01.wav",
+    "hr-heels-marble/hr-heels-marble-02.wav",
+    "hr-heels-marble/hr-heels-marble-03.wav",
+    "hr-heels-marble/hr-heels-marble-04.wav",
+    "hr-heels-marble/hr-heels-marble-05.wav",
+    "hr-heels-marble/hr-heels-marble-06.wav",
+    "hr-heels-marble/hr-heels-marble-07.wav",
+    "hr-heels-marble/hr-heels-marble-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "steps",
+    "marble",
+    "shoes"
+   ],
+   "durationSec": 0.28,
+   "prompt": [
+    "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+    "a man in leather dress shoes walking slowly on hard polished stone floor, clear heel clicks with room echo"
+   ],
+   "seed": [
+    15142,
+    15040,
+    15141,
+    15142,
+    15040,
+    15141,
+    15142,
+    15040
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-heels-marble/hr-heels-marble-01.wav",
+     "take": "p1-s15142",
+     "prompt": "a man in leather dress shoes walking slowly on hard polished stone floor, clear heel clicks with room echo",
+     "seed": 15142,
+     "startSec": 0.044,
+     "durationSec": 0.533,
+     "clap": -0.047,
+     "snrDb": 44.7,
+     "loudnessLUFS": -27.0
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-02.wav",
+     "take": "p0-s15040",
+     "prompt": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+     "seed": 15040,
+     "startSec": 7.504,
+     "durationSec": 0.524,
+     "clap": -0.059,
+     "snrDb": 41.0,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-03.wav",
+     "take": "p0-s15141",
+     "prompt": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+     "seed": 15141,
+     "startSec": 6.996,
+     "durationSec": 0.266,
+     "clap": -0.073,
+     "snrDb": 64.6,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-04.wav",
+     "take": "p0-s15142",
+     "prompt": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+     "seed": 15142,
+     "startSec": 5.338,
+     "durationSec": 0.272,
+     "clap": -0.076,
+     "snrDb": 50.5,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-05.wav",
+     "take": "p0-s15040",
+     "prompt": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+     "seed": 15040,
+     "startSec": 7.133,
+     "durationSec": 0.28,
+     "clap": -0.087,
+     "snrDb": 46.6,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-06.wav",
+     "take": "p0-s15141",
+     "prompt": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+     "seed": 15141,
+     "startSec": 2.997,
+     "durationSec": 0.28,
+     "clap": -0.088,
+     "snrDb": 57.6,
+     "loudnessLUFS": -27.9
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-07.wav",
+     "take": "p1-s15142",
+     "prompt": "a man in leather dress shoes walking slowly on hard polished stone floor, clear heel clicks with room echo",
+     "seed": 15142,
+     "startSec": 5.339,
+     "durationSec": 0.516,
+     "clap": -0.09,
+     "snrDb": 46.3,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "hr-heels-marble/hr-heels-marble-08.wav",
+     "take": "p0-s15040",
+     "prompt": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+     "seed": 15040,
+     "startSec": 2.436,
+     "durationSec": 0.269,
+     "clap": -0.094,
+     "snrDb": 48.1,
+     "loudnessLUFS": -27.5
+    }
+   ]
+  },
+  {
+   "id": "hr-sob",
+   "kind": "sfx",
+   "files": [
+    "hr-sob/hr-sob-01.wav",
+    "hr-sob/hr-sob-02.wav",
+    "hr-sob/hr-sob-03.wav",
+    "hr-sob/hr-sob-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "sob",
+    "cry",
+    "voice"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a woman quietly sobbing and sniffling in a big quiet room, muffled crying, close recording, realistic",
+    "someone crying softly, shaky breaths and quiet sobs, indoors"
+   ],
+   "seed": [
+    15051,
+    15050,
+    15051,
+    15050
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-sob/hr-sob-01.wav",
+     "take": "p0-s15051",
+     "prompt": "a woman quietly sobbing and sniffling in a big quiet room, muffled crying, close recording, realistic",
+     "seed": 15051,
+     "startSec": 0.705,
+     "durationSec": 4.0,
+     "clap": 0.174,
+     "snrDb": 44.2,
+     "loudnessLUFS": -18.5
+    },
+    {
+     "file": "hr-sob/hr-sob-02.wav",
+     "take": "p0-s15050",
+     "prompt": "a woman quietly sobbing and sniffling in a big quiet room, muffled crying, close recording, realistic",
+     "seed": 15050,
+     "startSec": 1.161,
+     "durationSec": 4.0,
+     "clap": 0.106,
+     "snrDb": 72.5,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "hr-sob/hr-sob-03.wav",
+     "take": "p1-s15051",
+     "prompt": "someone crying softly, shaky breaths and quiet sobs, indoors",
+     "seed": 15051,
+     "startSec": 0.011,
+     "durationSec": 4.0,
+     "clap": 0.104,
+     "snrDb": 49.0,
+     "loudnessLUFS": -14.8
+    },
+    {
+     "file": "hr-sob/hr-sob-04.wav",
+     "take": "p1-s15050",
+     "prompt": "someone crying softly, shaky breaths and quiet sobs, indoors",
+     "seed": 15050,
+     "startSec": 4.058,
+     "durationSec": 2.278,
+     "clap": -0.048,
+     "snrDb": 43.9,
+     "loudnessLUFS": -16.9
+    }
+   ]
+  },
+  {
+   "id": "hr-screams",
+   "kind": "sfx",
+   "files": [
+    "hr-screams/hr-screams-01.wav",
+    "hr-screams/hr-screams-02.wav",
+    "hr-screams/hr-screams-03.wav",
+    "hr-screams/hr-screams-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "voice",
+    "crowd"
+   ],
+   "durationSec": 3.192,
+   "prompt": [
+    "several people screaming in panic inside a bank hall, short startled screams and gasps, echoing room, realistic",
+    "a group of frightened hostages screaming and crying out, indoors, brief, realistic"
+   ],
+   "seed": [
+    15060,
+    15060,
+    15061,
+    15061
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-screams/hr-screams-01.wav",
+     "take": "p1-s15060",
+     "prompt": "a group of frightened hostages screaming and crying out, indoors, brief, realistic",
+     "seed": 15060,
+     "startSec": 0.263,
+     "durationSec": 3.133,
+     "clap": 0.236,
+     "snrDb": 86.4,
+     "loudnessLUFS": -11.0
+    },
+    {
+     "file": "hr-screams/hr-screams-02.wav",
+     "take": "p1-s15060",
+     "prompt": "a group of frightened hostages screaming and crying out, indoors, brief, realistic",
+     "seed": 15060,
+     "startSec": 4.09,
+     "durationSec": 2.881,
+     "clap": 0.158,
+     "snrDb": 85.0,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "hr-screams/hr-screams-03.wav",
+     "take": "p0-s15061",
+     "prompt": "several people screaming in panic inside a bank hall, short startled screams and gasps, echoing room, realistic",
+     "seed": 15061,
+     "startSec": 0.508,
+     "durationSec": 3.729,
+     "clap": 0.151,
+     "snrDb": 71.0,
+     "loudnessLUFS": -13.0
+    },
+    {
+     "file": "hr-screams/hr-screams-04.wav",
+     "take": "p1-s15061",
+     "prompt": "a group of frightened hostages screaming and crying out, indoors, brief, realistic",
+     "seed": 15061,
+     "startSec": 0.248,
+     "durationSec": 3.252,
+     "clap": 0.138,
+     "snrDb": 88.3,
+     "loudnessLUFS": -12.3
+    }
+   ]
+  },
+  {
+   "id": "hr-street-noon",
+   "kind": "sfx",
+   "files": [
+    "hr-street-noon/hr-street-noon-01.wav",
+    "hr-street-noon/hr-street-noon-02.wav",
+    "hr-street-noon/hr-street-noon-03.wav",
+    "hr-street-noon/hr-street-noon-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "street",
+    "ambience",
+    "city"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "busy suburban street at noon in Buenos Aires, traffic passing, distant voices, birds, hot summer day, outdoors ambience, realistic",
+    "city street traffic and passers-by on a sunny day, steady ambience, realistic recording"
+   ],
+   "seed": [
+    15071,
+    15070,
+    15071,
+    15070
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-street-noon/hr-street-noon-01.wav",
+     "take": "p1-s15071",
+     "prompt": "city street traffic and passers-by on a sunny day, steady ambience, realistic recording",
+     "seed": 15071,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.045,
+     "snrDb": 0.0,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "hr-street-noon/hr-street-noon-02.wav",
+     "take": "p0-s15070",
+     "prompt": "busy suburban street at noon in Buenos Aires, traffic passing, distant voices, birds, hot summer day, outdoors ambience, realistic",
+     "seed": 15070,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.08,
+     "snrDb": 0.0,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "hr-street-noon/hr-street-noon-03.wav",
+     "take": "p0-s15071",
+     "prompt": "busy suburban street at noon in Buenos Aires, traffic passing, distant voices, birds, hot summer day, outdoors ambience, realistic",
+     "seed": 15071,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.092,
+     "snrDb": 0.0,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "hr-street-noon/hr-street-noon-04.wav",
+     "take": "p1-s15070",
+     "prompt": "city street traffic and passers-by on a sunny day, steady ambience, realistic recording",
+     "seed": 15070,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.11,
+     "snrDb": 0.0,
+     "loudnessLUFS": -14.4
+    }
+   ]
+  },
+  {
+   "id": "hr-pigeons",
+   "kind": "sfx",
+   "files": [
+    "hr-pigeons/hr-pigeons-01.wav",
+    "hr-pigeons/hr-pigeons-02.wav",
+    "hr-pigeons/hr-pigeons-03.wav",
+    "hr-pigeons/hr-pigeons-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "pigeons",
+    "birds",
+    "wings"
+   ],
+   "durationSec": 2.58,
+   "prompt": [
+    "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic",
+    "a flock of pigeons taking off with loud wing flaps and cooing, city"
+   ],
+   "seed": [
+    15081,
+    15081,
+    15081,
+    15080
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-pigeons/hr-pigeons-01.wav",
+     "take": "p0-s15081",
+     "prompt": "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic",
+     "seed": 15081,
+     "startSec": 1.01,
+     "durationSec": 2.395,
+     "clap": -0.017,
+     "snrDb": 18.7,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "hr-pigeons/hr-pigeons-02.wav",
+     "take": "p1-s15081",
+     "prompt": "a flock of pigeons taking off with loud wing flaps and cooing, city",
+     "seed": 15081,
+     "startSec": 3.701,
+     "durationSec": 2.714,
+     "clap": -0.047,
+     "snrDb": 31.9,
+     "loudnessLUFS": -21.8
+    },
+    {
+     "file": "hr-pigeons/hr-pigeons-03.wav",
+     "take": "p0-s15081",
+     "prompt": "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic",
+     "seed": 15081,
+     "startSec": 3.596,
+     "durationSec": 2.798,
+     "clap": -0.072,
+     "snrDb": 29.1,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "hr-pigeons/hr-pigeons-04.wav",
+     "take": "p0-s15080",
+     "prompt": "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic",
+     "seed": 15080,
+     "startSec": 0.012,
+     "durationSec": 2.447,
+     "clap": -0.076,
+     "snrDb": 24.4,
+     "loudnessLUFS": -22.6
+    }
+   ]
+  },
+  {
+   "id": "hr-drill",
+   "kind": "sfx",
+   "files": [
+    "hr-drill/hr-drill-01.wav",
+    "hr-drill/hr-drill-02.wav",
+    "hr-drill/hr-drill-03.wav",
+    "hr-drill/hr-drill-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "drill",
+    "tool"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "an electric hammer drill boring through a concrete wall, muffled behind a wall, rhythmic grinding and pounding, realistic",
+    "a heavy power drill drilling into a steel vault wall, loud grinding whine, realistic close recording"
+   ],
+   "seed": [
+    15091,
+    15090,
+    15090,
+    15091
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-drill/hr-drill-01.wav",
+     "take": "p1-s15091",
+     "prompt": "a heavy power drill drilling into a steel vault wall, loud grinding whine, realistic close recording",
+     "seed": 15091,
+     "startSec": 0.445,
+     "durationSec": 8.0,
+     "clap": -0.025,
+     "snrDb": 50.3,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "hr-drill/hr-drill-02.wav",
+     "take": "p1-s15090",
+     "prompt": "a heavy power drill drilling into a steel vault wall, loud grinding whine, realistic close recording",
+     "seed": 15090,
+     "startSec": 0.206,
+     "durationSec": 8.0,
+     "clap": -0.053,
+     "snrDb": 51.1,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "hr-drill/hr-drill-03.wav",
+     "take": "p0-s15090",
+     "prompt": "an electric hammer drill boring through a concrete wall, muffled behind a wall, rhythmic grinding and pounding, realistic",
+     "seed": 15090,
+     "startSec": 0.341,
+     "durationSec": 8.0,
+     "clap": -0.125,
+     "snrDb": 39.6,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "hr-drill/hr-drill-04.wav",
+     "take": "p0-s15091",
+     "prompt": "an electric hammer drill boring through a concrete wall, muffled behind a wall, rhythmic grinding and pounding, realistic",
+     "seed": 15091,
+     "startSec": 3.622,
+     "durationSec": 4.937,
+     "clap": -0.127,
+     "snrDb": 38.2,
+     "loudnessLUFS": -14.7
+    }
+   ]
+  },
+  {
+   "id": "hr-drill-faint",
+   "kind": "sfx",
+   "files": [
+    "hr-drill-faint/hr-drill-faint-01.wav",
+    "hr-drill-faint/hr-drill-faint-02.wav",
+    "hr-drill-faint/hr-drill-faint-03.wav",
+    "hr-drill-faint/hr-drill-faint-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "drill",
+    "muffled",
+    "faint"
+   ],
+   "durationSec": 7.722,
+   "prompt": [
+    "a faint muffled drill whirring through a thick wall in the next room, quiet distant vibration, realistic",
+    "distant power drill heard through a wall, dull and faint, indoors"
+   ],
+   "seed": [
+    15202,
+    15201,
+    15101,
+    15100
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-drill-faint/hr-drill-faint-01.wav",
+     "take": "p1-s15202",
+     "prompt": "distant power drill heard through a wall, dull and faint, indoors",
+     "seed": 15202,
+     "startSec": 0.363,
+     "durationSec": 7.805,
+     "clap": -0.096,
+     "snrDb": 20.2,
+     "loudnessLUFS": -8.6
+    },
+    {
+     "file": "hr-drill-faint/hr-drill-faint-02.wav",
+     "take": "p1-s15201",
+     "prompt": "distant power drill heard through a wall, dull and faint, indoors",
+     "seed": 15201,
+     "startSec": 0.305,
+     "durationSec": 7.639,
+     "clap": -0.11,
+     "snrDb": 20.5,
+     "loudnessLUFS": -10.5
+    },
+    {
+     "file": "hr-drill-faint/hr-drill-faint-03.wav",
+     "take": "p1-s15101",
+     "prompt": "distant power drill heard through a wall, dull and faint, indoors",
+     "seed": 15101,
+     "startSec": 0.38,
+     "durationSec": 7.073,
+     "clap": -0.122,
+     "snrDb": 25.2,
+     "loudnessLUFS": -10.7
+    },
+    {
+     "file": "hr-drill-faint/hr-drill-faint-04.wav",
+     "take": "p1-s15100",
+     "prompt": "distant power drill heard through a wall, dull and faint, indoors",
+     "seed": 15100,
+     "startSec": 0.075,
+     "durationSec": 8.0,
+     "clap": -0.144,
+     "snrDb": 35.3,
+     "loudnessLUFS": -13.0
+    }
+   ]
+  },
+  {
+   "id": "hr-box-pop",
+   "kind": "sfx",
+   "files": [
+    "hr-box-pop/hr-box-pop-01.wav",
+    "hr-box-pop/hr-box-pop-02.wav",
+    "hr-box-pop/hr-box-pop-03.wav",
+    "hr-box-pop/hr-box-pop-04.wav",
+    "hr-box-pop/hr-box-pop-05.wav",
+    "hr-box-pop/hr-box-pop-06.wav",
+    "hr-box-pop/hr-box-pop-07.wav",
+    "hr-box-pop/hr-box-pop-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "metal",
+    "pop",
+    "crowbar"
+   ],
+   "durationSec": 0.349,
+   "prompt": [
+    "a crowbar forcing open a steel safe deposit box, sharp metal pop and snap, then the drawer sliding out, one at a time, realistic close up",
+    "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up"
+   ],
+   "seed": [
+    15110,
+    15111,
+    15110,
+    15110,
+    15111,
+    15111,
+    15110,
+    15110
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-box-pop/hr-box-pop-01.wav",
+     "take": "p1-s15110",
+     "prompt": "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up",
+     "seed": 15110,
+     "startSec": 7.176,
+     "durationSec": 0.538,
+     "clap": 0.152,
+     "snrDb": 86.1,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-02.wav",
+     "take": "p1-s15111",
+     "prompt": "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up",
+     "seed": 15111,
+     "startSec": 4.885,
+     "durationSec": 0.696,
+     "clap": 0.119,
+     "snrDb": 86.5,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-03.wav",
+     "take": "p0-s15110",
+     "prompt": "a crowbar forcing open a steel safe deposit box, sharp metal pop and snap, then the drawer sliding out, one at a time, realistic close up",
+     "seed": 15110,
+     "startSec": 4.466,
+     "durationSec": 0.143,
+     "clap": 0.115,
+     "snrDb": 104.4,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-04.wav",
+     "take": "p1-s15110",
+     "prompt": "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up",
+     "seed": 15110,
+     "startSec": 4.87,
+     "durationSec": 0.336,
+     "clap": 0.107,
+     "snrDb": 82.0,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-05.wav",
+     "take": "p1-s15111",
+     "prompt": "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up",
+     "seed": 15111,
+     "startSec": 5.752,
+     "durationSec": 0.558,
+     "clap": 0.105,
+     "snrDb": 84.4,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-06.wav",
+     "take": "p1-s15111",
+     "prompt": "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up",
+     "seed": 15111,
+     "startSec": 4.004,
+     "durationSec": 0.361,
+     "clap": 0.093,
+     "snrDb": 77.5,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-07.wav",
+     "take": "p1-s15110",
+     "prompt": "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up",
+     "seed": 15110,
+     "startSec": 9.412,
+     "durationSec": 0.241,
+     "clap": 0.091,
+     "snrDb": 82.3,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "hr-box-pop/hr-box-pop-08.wav",
+     "take": "p0-s15110",
+     "prompt": "a crowbar forcing open a steel safe deposit box, sharp metal pop and snap, then the drawer sliding out, one at a time, realistic close up",
+     "seed": 15110,
+     "startSec": 9.24,
+     "durationSec": 0.193,
+     "clap": 0.067,
+     "snrDb": 106.4,
+     "loudnessLUFS": -19.8
+    }
+   ]
+  },
+  {
+   "id": "hr-vault-hinge",
+   "kind": "sfx",
+   "files": [
+    "hr-vault-hinge/hr-vault-hinge-01.wav",
+    "hr-vault-hinge/hr-vault-hinge-02.wav",
+    "hr-vault-hinge/hr-vault-hinge-03.wav",
+    "hr-vault-hinge/hr-vault-hinge-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "vault",
+    "hinge",
+    "door"
+   ],
+   "durationSec": 2.512,
+   "prompt": [
+    "a massive steel vault door swinging open on heavy hinges, deep metallic groan and clunk, echoing room, realistic",
+    "heavy bank vault door opening slowly, metal squeal of the hinge and a deep thud"
+   ],
+   "seed": [
+    15121,
+    15120,
+    15120,
+    15121
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-vault-hinge/hr-vault-hinge-01.wav",
+     "take": "p1-s15121",
+     "prompt": "heavy bank vault door opening slowly, metal squeal of the hinge and a deep thud",
+     "seed": 15121,
+     "startSec": 0.006,
+     "durationSec": 2.319,
+     "clap": 0.051,
+     "snrDb": 37.7,
+     "loudnessLUFS": -13.2
+    },
+    {
+     "file": "hr-vault-hinge/hr-vault-hinge-02.wav",
+     "take": "p1-s15120",
+     "prompt": "heavy bank vault door opening slowly, metal squeal of the hinge and a deep thud",
+     "seed": 15120,
+     "startSec": 2.911,
+     "durationSec": 2.705,
+     "clap": 0.004,
+     "snrDb": 38.7,
+     "loudnessLUFS": -16.7
+    },
+    {
+     "file": "hr-vault-hinge/hr-vault-hinge-03.wav",
+     "take": "p0-s15120",
+     "prompt": "a massive steel vault door swinging open on heavy hinges, deep metallic groan and clunk, echoing room, realistic",
+     "seed": 15120,
+     "startSec": 5.239,
+     "durationSec": 1.614,
+     "clap": -0.023,
+     "snrDb": 47.2,
+     "loudnessLUFS": -14.7
+    },
+    {
+     "file": "hr-vault-hinge/hr-vault-hinge-04.wav",
+     "take": "p0-s15121",
+     "prompt": "a massive steel vault door swinging open on heavy hinges, deep metallic groan and clunk, echoing room, realistic",
+     "seed": 15121,
+     "startSec": 0.078,
+     "durationSec": 4.0,
+     "clap": -0.031,
+     "snrDb": 42.8,
+     "loudnessLUFS": -18.5
+    }
+   ]
+  },
+  {
+   "id": "hr-boots",
+   "kind": "sfx",
+   "files": [
+    "hr-boots/hr-boots-01.wav",
+    "hr-boots/hr-boots-02.wav",
+    "hr-boots/hr-boots-03.wav",
+    "hr-boots/hr-boots-04.wav",
+    "hr-boots/hr-boots-05.wav",
+    "hr-boots/hr-boots-06.wav",
+    "hr-boots/hr-boots-07.wav",
+    "hr-boots/hr-boots-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "boots",
+    "steps",
+    "marble"
+   ],
+   "durationSec": 0.187,
+   "prompt": [
+    "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+    "heavy combat boots stamping on hard stone floor, special forces, close recording"
+   ],
+   "seed": [
+    15131,
+    15130,
+    15130,
+    15130,
+    15131,
+    15131,
+    15131,
+    15131
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-boots/hr-boots-01.wav",
+     "take": "p0-s15131",
+     "prompt": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+     "seed": 15131,
+     "startSec": 0.862,
+     "durationSec": 0.145,
+     "clap": 0.043,
+     "snrDb": 62.1,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "hr-boots/hr-boots-02.wav",
+     "take": "p0-s15130",
+     "prompt": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+     "seed": 15130,
+     "startSec": 2.738,
+     "durationSec": 0.214,
+     "clap": 0.023,
+     "snrDb": 60.0,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "hr-boots/hr-boots-03.wav",
+     "take": "p0-s15130",
+     "prompt": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+     "seed": 15130,
+     "startSec": 2.327,
+     "durationSec": 0.193,
+     "clap": 0.022,
+     "snrDb": 66.5,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "hr-boots/hr-boots-04.wav",
+     "take": "p0-s15130",
+     "prompt": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+     "seed": 15130,
+     "startSec": 1.25,
+     "durationSec": 0.311,
+     "clap": 0.021,
+     "snrDb": 61.4,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "hr-boots/hr-boots-05.wav",
+     "take": "p1-s15131",
+     "prompt": "heavy combat boots stamping on hard stone floor, special forces, close recording",
+     "seed": 15131,
+     "startSec": 7.277,
+     "durationSec": 0.189,
+     "clap": 0.004,
+     "snrDb": 67.7,
+     "loudnessLUFS": -26.9
+    },
+    {
+     "file": "hr-boots/hr-boots-06.wav",
+     "take": "p1-s15131",
+     "prompt": "heavy combat boots stamping on hard stone floor, special forces, close recording",
+     "seed": 15131,
+     "startSec": 8.6,
+     "durationSec": 0.185,
+     "clap": -0.009,
+     "snrDb": 68.3,
+     "loudnessLUFS": -26.6
+    },
+    {
+     "file": "hr-boots/hr-boots-07.wav",
+     "take": "p1-s15131",
+     "prompt": "heavy combat boots stamping on hard stone floor, special forces, close recording",
+     "seed": 15131,
+     "startSec": 7.689,
+     "durationSec": 0.171,
+     "clap": -0.013,
+     "snrDb": 66.3,
+     "loudnessLUFS": -27.0
+    },
+    {
+     "file": "hr-boots/hr-boots-08.wav",
+     "take": "p0-s15131",
+     "prompt": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+     "seed": 15131,
+     "startSec": 2.429,
+     "durationSec": 0.102,
+     "clap": -0.019,
+     "snrDb": 42.6,
+     "loudnessLUFS": -24.1
+    }
+   ]
+  },
+  {
+   "id": "hr-glass-windows",
+   "kind": "sfx",
+   "files": [
+    "hr-glass-windows/hr-glass-windows-01.wav",
+    "hr-glass-windows/hr-glass-windows-02.wav",
+    "hr-glass-windows/hr-glass-windows-03.wav",
+    "hr-glass-windows/hr-glass-windows-04.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "glass",
+    "smash",
+    "windows"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "large shop front windows smashed inward all at once, huge crash of glass bursting and falling on a marble floor, realistic",
+    "big plate glass windows shattering, loud crash and long tinkling fall of glass shards"
+   ],
+   "seed": [
+    15141,
+    15141,
+    15242,
+    15241
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-glass-windows/hr-glass-windows-01.wav",
+     "take": "p0-s15141",
+     "prompt": "large shop front windows smashed inward all at once, huge crash of glass bursting and falling on a marble floor, realistic",
+     "seed": 15141,
+     "startSec": 0.079,
+     "durationSec": 3.0,
+     "clap": -0.159,
+     "snrDb": 71.4,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "hr-glass-windows/hr-glass-windows-02.wav",
+     "take": "p1-s15141",
+     "prompt": "big plate glass windows shattering, loud crash and long tinkling fall of glass shards",
+     "seed": 15141,
+     "startSec": 0.047,
+     "durationSec": 3.0,
+     "clap": -0.165,
+     "snrDb": 70.5,
+     "loudnessLUFS": -14.6
+    },
+    {
+     "file": "hr-glass-windows/hr-glass-windows-03.wav",
+     "take": "p1-s15242",
+     "prompt": "big plate glass windows shattering, loud crash and long tinkling fall of glass shards",
+     "seed": 15242,
+     "startSec": 0.095,
+     "durationSec": 3.0,
+     "clap": -0.17,
+     "snrDb": 69.1,
+     "loudnessLUFS": -15.6
+    },
+    {
+     "file": "hr-glass-windows/hr-glass-windows-04.wav",
+     "take": "p0-s15241",
+     "prompt": "large shop front windows smashed inward all at once, huge crash of glass bursting and falling on a marble floor, realistic",
+     "seed": 15241,
+     "startSec": 0.353,
+     "durationSec": 3.0,
+     "clap": -0.174,
+     "snrDb": 66.5,
+     "loudnessLUFS": -14.2
+    }
+   ]
+  },
+  {
+   "id": "hr-plastic-click",
+   "kind": "sfx",
+   "files": [
+    "hr-plastic-click/hr-plastic-click-01.wav",
+    "hr-plastic-click/hr-plastic-click-02.wav",
+    "hr-plastic-click/hr-plastic-click-03.wav",
+    "hr-plastic-click/hr-plastic-click-04.wav",
+    "hr-plastic-click/hr-plastic-click-05.wav",
+    "hr-plastic-click/hr-plastic-click-06.wav",
+    "hr-plastic-click/hr-plastic-click-07.wav",
+    "hr-plastic-click/hr-plastic-click-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "plastic",
+    "toy"
+   ],
+   "durationSec": 0.113,
+   "prompt": [
+    "a hollow plastic click of a toy pistol trigger pulled, dry, hollow, single click, close up foley, realistic",
+    "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up"
+   ],
+   "seed": [
+    15150,
+    15151,
+    15150,
+    15151,
+    15151,
+    15150,
+    15150,
+    15150
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-plastic-click/hr-plastic-click-01.wav",
+     "take": "p1-s15150",
+     "prompt": "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up",
+     "seed": 15150,
+     "startSec": 0.348,
+     "durationSec": 0.133,
+     "clap": 0.019,
+     "snrDb": 72.9,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-02.wav",
+     "take": "p1-s15151",
+     "prompt": "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up",
+     "seed": 15151,
+     "startSec": 6.117,
+     "durationSec": 0.123,
+     "clap": 0.006,
+     "snrDb": 72.9,
+     "loudnessLUFS": -25.6
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-03.wav",
+     "take": "p1-s15150",
+     "prompt": "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up",
+     "seed": 15150,
+     "startSec": 6.99,
+     "durationSec": 0.106,
+     "clap": -0.003,
+     "snrDb": 74.2,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-04.wav",
+     "take": "p1-s15151",
+     "prompt": "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up",
+     "seed": 15151,
+     "startSec": 0.359,
+     "durationSec": 0.12,
+     "clap": -0.004,
+     "snrDb": 76.7,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-05.wav",
+     "take": "p1-s15151",
+     "prompt": "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up",
+     "seed": 15151,
+     "startSec": 3.242,
+     "durationSec": 0.107,
+     "clap": -0.004,
+     "snrDb": 73.8,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-06.wav",
+     "take": "p1-s15150",
+     "prompt": "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up",
+     "seed": 15150,
+     "startSec": 3.054,
+     "durationSec": 0.132,
+     "clap": -0.019,
+     "snrDb": 74.1,
+     "loudnessLUFS": -24.0
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-07.wav",
+     "take": "p0-s15150",
+     "prompt": "a hollow plastic click of a toy pistol trigger pulled, dry, hollow, single click, close up foley, realistic",
+     "seed": 15150,
+     "startSec": 0.408,
+     "durationSec": 0.076,
+     "clap": -0.048,
+     "snrDb": 82.2,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "hr-plastic-click/hr-plastic-click-08.wav",
+     "take": "p0-s15150",
+     "prompt": "a hollow plastic click of a toy pistol trigger pulled, dry, hollow, single click, close up foley, realistic",
+     "seed": 15150,
+     "startSec": 5.363,
+     "durationSec": 0.05,
+     "clap": -0.057,
+     "snrDb": 76.8,
+     "loudnessLUFS": -25.9
+    }
+   ]
+  },
+  {
+   "id": "hr-cupboard-creak",
+   "kind": "sfx",
+   "files": [
+    "hr-cupboard-creak/hr-cupboard-creak-01.wav",
+    "hr-cupboard-creak/hr-cupboard-creak-02.wav",
+    "hr-cupboard-creak/hr-cupboard-creak-03.wav",
+    "hr-cupboard-creak/hr-cupboard-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cupboard",
+    "creak",
+    "wood"
+   ],
+   "durationSec": 3.563,
+   "prompt": [
+    "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up",
+    "a tall wooden wardrobe swinging open with a long groaning creak"
+   ],
+   "seed": [
+    15160,
+    15161,
+    15161,
+    15160
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-cupboard-creak/hr-cupboard-creak-01.wav",
+     "take": "p0-s15160",
+     "prompt": "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up",
+     "seed": 15160,
+     "startSec": 3.605,
+     "durationSec": 2.45,
+     "clap": 0.108,
+     "snrDb": 35.3,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "hr-cupboard-creak/hr-cupboard-creak-02.wav",
+     "take": "p0-s15161",
+     "prompt": "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up",
+     "seed": 15161,
+     "startSec": 0.502,
+     "durationSec": 4.0,
+     "clap": -0.032,
+     "snrDb": 44.0,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "hr-cupboard-creak/hr-cupboard-creak-03.wav",
+     "take": "p1-s15161",
+     "prompt": "a tall wooden wardrobe swinging open with a long groaning creak",
+     "seed": 15161,
+     "startSec": 0.727,
+     "durationSec": 4.0,
+     "clap": -0.093,
+     "snrDb": 67.0,
+     "loudnessLUFS": -14.6
+    },
+    {
+     "file": "hr-cupboard-creak/hr-cupboard-creak-04.wav",
+     "take": "p0-s15160",
+     "prompt": "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up",
+     "seed": 15160,
+     "startSec": 0.308,
+     "durationSec": 3.126,
+     "clap": -0.121,
+     "snrDb": 31.4,
+     "loudnessLUFS": -15.9
+    }
+   ]
+  },
+  {
+   "id": "hr-tunnel-scrape",
+   "kind": "sfx",
+   "files": [
+    "hr-tunnel-scrape/hr-tunnel-scrape-01.wav",
+    "hr-tunnel-scrape/hr-tunnel-scrape-02.wav",
+    "hr-tunnel-scrape/hr-tunnel-scrape-03.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "tunnel",
+    "scrape",
+    "crawl"
+   ],
+   "durationSec": 6.0,
+   "prompt": [
+    "someone crawling through a narrow earth tunnel, scraping of clothes and a bag on dirt and clay walls, heavy breathing, close, realistic",
+    "dragging a heavy bag through a tight underground tunnel, scraping on rough earth, muffled, echo"
+   ],
+   "seed": [
+    15170,
+    15170,
+    15171
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-tunnel-scrape/hr-tunnel-scrape-01.wav",
+     "take": "p0-s15170",
+     "prompt": "someone crawling through a narrow earth tunnel, scraping of clothes and a bag on dirt and clay walls, heavy breathing, close, realistic",
+     "seed": 15170,
+     "startSec": 0.0,
+     "durationSec": 4.406,
+     "clap": 0.192,
+     "snrDb": 32.8,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "hr-tunnel-scrape/hr-tunnel-scrape-02.wav",
+     "take": "p1-s15170",
+     "prompt": "dragging a heavy bag through a tight underground tunnel, scraping on rough earth, muffled, echo",
+     "seed": 15170,
+     "startSec": 1.118,
+     "durationSec": 6.0,
+     "clap": -0.086,
+     "snrDb": 84.0,
+     "loudnessLUFS": -27.4
+    },
+    {
+     "file": "hr-tunnel-scrape/hr-tunnel-scrape-03.wav",
+     "take": "p1-s15171",
+     "prompt": "dragging a heavy bag through a tight underground tunnel, scraping on rough earth, muffled, echo",
+     "seed": 15171,
+     "startSec": 0.946,
+     "durationSec": 6.0,
+     "clap": -0.173,
+     "snrDb": 37.2,
+     "loudnessLUFS": -29.9
+    }
+   ]
+  },
+  {
+   "id": "hr-drip-drain",
+   "kind": "sfx",
+   "files": [
+    "hr-drip-drain/hr-drip-drain-01.wav",
+    "hr-drip-drain/hr-drip-drain-02.wav",
+    "hr-drip-drain/hr-drip-drain-03.wav",
+    "hr-drip-drain/hr-drip-drain-04.wav",
+    "hr-drip-drain/hr-drip-drain-05.wav",
+    "hr-drip-drain/hr-drip-drain-06.wav",
+    "hr-drip-drain/hr-drip-drain-07.wav",
+    "hr-drip-drain/hr-drip-drain-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "drip",
+    "water",
+    "drain"
+   ],
+   "durationSec": 0.7,
+   "prompt": [
+    "single water drops dripping into dark water in a large brick storm drain, slow echoing plink, long reverb, realistic",
+    "slow water drips echoing in a big underground tunnel, one drop at a time, realistic"
+   ],
+   "seed": [
+    15181,
+    15180,
+    15181,
+    15180,
+    15181,
+    15180,
+    15181,
+    15181
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-drip-drain/hr-drip-drain-01.wav",
+     "take": "p0-s15181",
+     "prompt": "single water drops dripping into dark water in a large brick storm drain, slow echoing plink, long reverb, realistic",
+     "seed": 15181,
+     "startSec": 0.044,
+     "durationSec": 0.432,
+     "clap": -0.016,
+     "snrDb": 38.4,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-02.wav",
+     "take": "p1-s15180",
+     "prompt": "slow water drips echoing in a big underground tunnel, one drop at a time, realistic",
+     "seed": 15180,
+     "startSec": 5.451,
+     "durationSec": 0.975,
+     "clap": -0.049,
+     "snrDb": 39.6,
+     "loudnessLUFS": -24.6
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-03.wav",
+     "take": "p1-s15181",
+     "prompt": "slow water drips echoing in a big underground tunnel, one drop at a time, realistic",
+     "seed": 15181,
+     "startSec": 2.401,
+     "durationSec": 0.983,
+     "clap": -0.056,
+     "snrDb": 44.6,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-04.wav",
+     "take": "p1-s15180",
+     "prompt": "slow water drips echoing in a big underground tunnel, one drop at a time, realistic",
+     "seed": 15180,
+     "startSec": 2.586,
+     "durationSec": 0.36,
+     "clap": -0.049,
+     "snrDb": 26.9,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-05.wav",
+     "take": "p1-s15181",
+     "prompt": "slow water drips echoing in a big underground tunnel, one drop at a time, realistic",
+     "seed": 15181,
+     "startSec": 7.48,
+     "durationSec": 0.967,
+     "clap": -0.076,
+     "snrDb": 43.4,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-06.wav",
+     "take": "p1-s15180",
+     "prompt": "slow water drips echoing in a big underground tunnel, one drop at a time, realistic",
+     "seed": 15180,
+     "startSec": 0.0,
+     "durationSec": 0.984,
+     "clap": -0.085,
+     "snrDb": 37.9,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-07.wav",
+     "take": "p1-s15181",
+     "prompt": "slow water drips echoing in a big underground tunnel, one drop at a time, realistic",
+     "seed": 15181,
+     "startSec": 0.868,
+     "durationSec": 0.316,
+     "clap": -0.086,
+     "snrDb": 16.5,
+     "loudnessLUFS": -15.4
+    },
+    {
+     "file": "hr-drip-drain/hr-drip-drain-08.wav",
+     "take": "p0-s15181",
+     "prompt": "single water drops dripping into dark water in a large brick storm drain, slow echoing plink, long reverb, realistic",
+     "seed": 15181,
+     "startSec": 1.094,
+     "durationSec": 0.279,
+     "clap": -0.236,
+     "snrDb": 19.5,
+     "loudnessLUFS": -18.7
+    }
+   ]
+  },
+  {
+   "id": "hr-water-drain",
+   "kind": "sfx",
+   "files": [
+    "hr-water-drain/hr-water-drain-01.wav",
+    "hr-water-drain/hr-water-drain-02.wav",
+    "hr-water-drain/hr-water-drain-03.wav",
+    "hr-water-drain/hr-water-drain-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "water",
+    "drain",
+    "ambience"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "slow dark water flowing and lapping in a huge round brick storm drain, hollow echoing ambience, realistic",
+    "water gently lapping inside a large underground sewer tunnel, echo, quiet, realistic"
+   ],
+   "seed": [
+    15190,
+    15191,
+    15190,
+    15191
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-water-drain/hr-water-drain-01.wav",
+     "take": "p0-s15190",
+     "prompt": "slow dark water flowing and lapping in a huge round brick storm drain, hollow echoing ambience, realistic",
+     "seed": 15190,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.032,
+     "snrDb": 0.0,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "hr-water-drain/hr-water-drain-02.wav",
+     "take": "p1-s15191",
+     "prompt": "water gently lapping inside a large underground sewer tunnel, echo, quiet, realistic",
+     "seed": 15191,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.075,
+     "snrDb": 0.0,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "hr-water-drain/hr-water-drain-03.wav",
+     "take": "p1-s15190",
+     "prompt": "water gently lapping inside a large underground sewer tunnel, echo, quiet, realistic",
+     "seed": 15190,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.095,
+     "snrDb": 0.0,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "hr-water-drain/hr-water-drain-04.wav",
+     "take": "p0-s15191",
+     "prompt": "slow dark water flowing and lapping in a huge round brick storm drain, hollow echoing ambience, realistic",
+     "seed": 15191,
+     "startSec": 0.0,
+     "durationSec": 10.0,
+     "clap": -0.097,
+     "snrDb": 0.0,
+     "loudnessLUFS": -22.5
+    }
+   ]
+  },
+  {
+   "id": "hr-outboard",
+   "kind": "sfx",
+   "files": [
+    "hr-outboard/hr-outboard-01.wav",
+    "hr-outboard/hr-outboard-02.wav",
+    "hr-outboard/hr-outboard-03.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "motor",
+    "boat",
+    "outboard"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "a small outboard boat motor purring quietly at low idle on water, steady soft putter, inside an echoing tunnel, realistic",
+    "small rubber boat with a quiet outboard engine running slowly, low purr, water lapping, realistic"
+   ],
+   "seed": [
+    15200,
+    15200,
+    15201
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-outboard/hr-outboard-01.wav",
+     "take": "p1-s15200",
+     "prompt": "small rubber boat with a quiet outboard engine running slowly, low purr, water lapping, realistic",
+     "seed": 15200,
+     "startSec": 2.27,
+     "durationSec": 7.523,
+     "clap": 0.028,
+     "snrDb": 22.0,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "hr-outboard/hr-outboard-02.wav",
+     "take": "p0-s15200",
+     "prompt": "a small outboard boat motor purring quietly at low idle on water, steady soft putter, inside an echoing tunnel, realistic",
+     "seed": 15200,
+     "startSec": 0.366,
+     "durationSec": 8.0,
+     "clap": 0.0,
+     "snrDb": 30.3,
+     "loudnessLUFS": -13.4
+    },
+    {
+     "file": "hr-outboard/hr-outboard-03.wav",
+     "take": "p0-s15201",
+     "prompt": "a small outboard boat motor purring quietly at low idle on water, steady soft putter, inside an echoing tunnel, realistic",
+     "seed": 15201,
+     "startSec": 0.328,
+     "durationSec": 8.0,
+     "clap": -0.024,
+     "snrDb": 23.4,
+     "loudnessLUFS": -13.1
+    }
+   ]
+  },
+  {
+   "id": "hr-outboard-start",
+   "kind": "sfx",
+   "files": [
+    "hr-outboard-start/hr-outboard-start-01.wav",
+    "hr-outboard-start/hr-outboard-start-02.wav",
+    "hr-outboard-start/hr-outboard-start-03.wav",
+    "hr-outboard-start/hr-outboard-start-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "motor",
+    "boat",
+    "pull cord"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "pulling the starter cord of a small outboard motor, rip of the cord then the engine catches and purrs, realistic",
+    "a small boat engine starting on a pull cord and settling to a quiet idle, close up"
+   ],
+   "seed": [
+    15211,
+    15210,
+    15211,
+    15210
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-outboard-start/hr-outboard-start-01.wav",
+     "take": "p1-s15211",
+     "prompt": "a small boat engine starting on a pull cord and settling to a quiet idle, close up",
+     "seed": 15211,
+     "startSec": 0.532,
+     "durationSec": 4.0,
+     "clap": 0.035,
+     "snrDb": 46.2,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "hr-outboard-start/hr-outboard-start-02.wav",
+     "take": "p1-s15210",
+     "prompt": "a small boat engine starting on a pull cord and settling to a quiet idle, close up",
+     "seed": 15210,
+     "startSec": 0.595,
+     "durationSec": 4.0,
+     "clap": -0.04,
+     "snrDb": 36.0,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "hr-outboard-start/hr-outboard-start-03.wav",
+     "take": "p0-s15211",
+     "prompt": "pulling the starter cord of a small outboard motor, rip of the cord then the engine catches and purrs, realistic",
+     "seed": 15211,
+     "startSec": 0.625,
+     "durationSec": 4.0,
+     "clap": -0.194,
+     "snrDb": 70.2,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "hr-outboard-start/hr-outboard-start-04.wav",
+     "take": "p0-s15210",
+     "prompt": "pulling the starter cord of a small outboard motor, rip of the cord then the engine catches and purrs, realistic",
+     "seed": 15210,
+     "startSec": 1.339,
+     "durationSec": 4.0,
+     "clap": -0.242,
+     "snrDb": 58.0,
+     "loudnessLUFS": -19.0
+    }
+   ]
+  },
+  {
+   "id": "hr-manhole",
+   "kind": "sfx",
+   "files": [
+    "hr-manhole/hr-manhole-01.wav",
+    "hr-manhole/hr-manhole-02.wav",
+    "hr-manhole/hr-manhole-03.wav",
+    "hr-manhole/hr-manhole-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "manhole",
+    "scrape",
+    "iron"
+   ],
+   "durationSec": 3.078,
+   "prompt": [
+    "a heavy cast iron manhole cover lifted and scraped aside on asphalt, grinding metal scrape and clunk, street, realistic",
+    "an iron manhole lid sliding across a road with a harsh metal scrape"
+   ],
+   "seed": [
+    15221,
+    15220,
+    15221,
+    15220
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-manhole/hr-manhole-01.wav",
+     "take": "p1-s15221",
+     "prompt": "an iron manhole lid sliding across a road with a harsh metal scrape",
+     "seed": 15221,
+     "startSec": 0.831,
+     "durationSec": 3.934,
+     "clap": 0.131,
+     "snrDb": 52.7,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "hr-manhole/hr-manhole-02.wav",
+     "take": "p1-s15220",
+     "prompt": "an iron manhole lid sliding across a road with a harsh metal scrape",
+     "seed": 15220,
+     "startSec": 4.001,
+     "durationSec": 2.616,
+     "clap": 0.116,
+     "snrDb": 63.7,
+     "loudnessLUFS": -11.7
+    },
+    {
+     "file": "hr-manhole/hr-manhole-03.wav",
+     "take": "p0-s15221",
+     "prompt": "a heavy cast iron manhole cover lifted and scraped aside on asphalt, grinding metal scrape and clunk, street, realistic",
+     "seed": 15221,
+     "startSec": 0.809,
+     "durationSec": 1.94,
+     "clap": 0.108,
+     "snrDb": 45.5,
+     "loudnessLUFS": -17.8
+    },
+    {
+     "file": "hr-manhole/hr-manhole-04.wav",
+     "take": "p1-s15220",
+     "prompt": "an iron manhole lid sliding across a road with a harsh metal scrape",
+     "seed": 15220,
+     "startSec": 0.187,
+     "durationSec": 3.539,
+     "clap": 0.081,
+     "snrDb": 60.2,
+     "loudnessLUFS": -18.4
+    }
+   ]
+  },
+  {
+   "id": "hr-van-door",
+   "kind": "sfx",
+   "files": [
+    "hr-van-door/hr-van-door-01.wav",
+    "hr-van-door/hr-van-door-02.wav",
+    "hr-van-door/hr-van-door-03.wav",
+    "hr-van-door/hr-van-door-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "van",
+    "door",
+    "slide"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a van side sliding door rolling open on its rail and clunking, metal rumble then a thud, street, realistic",
+    "a sliding van door opened fast, roller track rumble and a latch clack"
+   ],
+   "seed": [
+    15230,
+    15231,
+    15231,
+    15230
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-van-door/hr-van-door-01.wav",
+     "take": "p0-s15230",
+     "prompt": "a van side sliding door rolling open on its rail and clunking, metal rumble then a thud, street, realistic",
+     "seed": 15230,
+     "startSec": 0.475,
+     "durationSec": 4.0,
+     "clap": -0.028,
+     "snrDb": 51.8,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "hr-van-door/hr-van-door-02.wav",
+     "take": "p0-s15231",
+     "prompt": "a van side sliding door rolling open on its rail and clunking, metal rumble then a thud, street, realistic",
+     "seed": 15231,
+     "startSec": 0.495,
+     "durationSec": 4.0,
+     "clap": -0.04,
+     "snrDb": 50.1,
+     "loudnessLUFS": -23.1
+    },
+    {
+     "file": "hr-van-door/hr-van-door-03.wav",
+     "take": "p1-s15231",
+     "prompt": "a sliding van door opened fast, roller track rumble and a latch clack",
+     "seed": 15231,
+     "startSec": 0.325,
+     "durationSec": 4.0,
+     "clap": -0.065,
+     "snrDb": 87.6,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "hr-van-door/hr-van-door-04.wav",
+     "take": "p1-s15230",
+     "prompt": "a sliding van door opened fast, roller track rumble and a latch clack",
+     "seed": 15230,
+     "startSec": 0.328,
+     "durationSec": 4.0,
+     "clap": -0.089,
+     "snrDb": 85.8,
+     "loudnessLUFS": -21.6
+    }
+   ]
+  },
+  {
+   "id": "hr-dial",
+   "kind": "sfx",
+   "files": [
+    "hr-dial/hr-dial-01.wav",
+    "hr-dial/hr-dial-02.wav",
+    "hr-dial/hr-dial-03.wav",
+    "hr-dial/hr-dial-04.wav",
+    "hr-dial/hr-dial-05.wav",
+    "hr-dial/hr-dial-06.wav",
+    "hr-dial/hr-dial-07.wav",
+    "hr-dial/hr-dial-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "phone",
+    "dial",
+    "click"
+   ],
+   "durationSec": 0.204,
+   "prompt": [
+    "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic",
+    "pressing the buttons of an old landline telephone, soft mechanical clicks, one at a time, close up"
+   ],
+   "seed": [
+    15241,
+    15241,
+    15241,
+    15240,
+    15241,
+    15240,
+    15241,
+    15240
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-dial/hr-dial-01.wav",
+     "take": "p0-s15241",
+     "prompt": "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic",
+     "seed": 15241,
+     "startSec": 2.245,
+     "durationSec": 0.443,
+     "clap": 0.059,
+     "snrDb": 47.1,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "hr-dial/hr-dial-02.wav",
+     "take": "p1-s15241",
+     "prompt": "pressing the buttons of an old landline telephone, soft mechanical clicks, one at a time, close up",
+     "seed": 15241,
+     "startSec": 3.027,
+     "durationSec": 0.354,
+     "clap": 0.034,
+     "snrDb": 69.6,
+     "loudnessLUFS": -27.4
+    },
+    {
+     "file": "hr-dial/hr-dial-03.wav",
+     "take": "p1-s15241",
+     "prompt": "pressing the buttons of an old landline telephone, soft mechanical clicks, one at a time, close up",
+     "seed": 15241,
+     "startSec": 2.547,
+     "durationSec": 0.277,
+     "clap": 0.006,
+     "snrDb": 61.7,
+     "loudnessLUFS": -24.0
+    },
+    {
+     "file": "hr-dial/hr-dial-04.wav",
+     "take": "p0-s15240",
+     "prompt": "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic",
+     "seed": 15240,
+     "startSec": 0.551,
+     "durationSec": 0.081,
+     "clap": -0.005,
+     "snrDb": 48.8,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "hr-dial/hr-dial-05.wav",
+     "take": "p1-s15241",
+     "prompt": "pressing the buttons of an old landline telephone, soft mechanical clicks, one at a time, close up",
+     "seed": 15241,
+     "startSec": 1.52,
+     "durationSec": 0.396,
+     "clap": -0.005,
+     "snrDb": 65.8,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "hr-dial/hr-dial-06.wav",
+     "take": "p1-s15240",
+     "prompt": "pressing the buttons of an old landline telephone, soft mechanical clicks, one at a time, close up",
+     "seed": 15240,
+     "startSec": 2.94,
+     "durationSec": 0.122,
+     "clap": -0.023,
+     "snrDb": 41.5,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "hr-dial/hr-dial-07.wav",
+     "take": "p0-s15241",
+     "prompt": "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic",
+     "seed": 15241,
+     "startSec": 5.361,
+     "durationSec": 0.131,
+     "clap": -0.023,
+     "snrDb": 47.2,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "hr-dial/hr-dial-08.wav",
+     "take": "p0-s15240",
+     "prompt": "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic",
+     "seed": 15240,
+     "startSec": 5.863,
+     "durationSec": 0.116,
+     "clap": -0.037,
+     "snrDb": 50.5,
+     "loudnessLUFS": -23.7
+    }
+   ]
+  },
+  {
+   "id": "hr-bag-rip",
+   "kind": "sfx",
+   "files": [
+    "hr-bag-rip/hr-bag-rip-01.wav",
+    "hr-bag-rip/hr-bag-rip-02.wav",
+    "hr-bag-rip/hr-bag-rip-03.wav",
+    "hr-bag-rip/hr-bag-rip-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "bag",
+    "rip",
+    "money"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a heavy canvas sports bag ripping open at the seam, loud tear, then bundles of paper money thudding onto pavement, realistic",
+    "a full bag splitting with a tearing rip and heavy bundles spilling out on a street"
+   ],
+   "seed": [
+    15250,
+    15250,
+    15251,
+    15251
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-bag-rip/hr-bag-rip-01.wav",
+     "take": "p1-s15250",
+     "prompt": "a full bag splitting with a tearing rip and heavy bundles spilling out on a street",
+     "seed": 15250,
+     "startSec": 1.018,
+     "durationSec": 3.0,
+     "clap": 0.06,
+     "snrDb": 49.6,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "hr-bag-rip/hr-bag-rip-02.wav",
+     "take": "p0-s15250",
+     "prompt": "a heavy canvas sports bag ripping open at the seam, loud tear, then bundles of paper money thudding onto pavement, realistic",
+     "seed": 15250,
+     "startSec": 1.354,
+     "durationSec": 3.0,
+     "clap": 0.033,
+     "snrDb": 75.7,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "hr-bag-rip/hr-bag-rip-03.wav",
+     "take": "p0-s15251",
+     "prompt": "a heavy canvas sports bag ripping open at the seam, loud tear, then bundles of paper money thudding onto pavement, realistic",
+     "seed": 15251,
+     "startSec": 1.3,
+     "durationSec": 3.0,
+     "clap": 0.008,
+     "snrDb": 61.0,
+     "loudnessLUFS": -23.5
+    },
+    {
+     "file": "hr-bag-rip/hr-bag-rip-04.wav",
+     "take": "p1-s15251",
+     "prompt": "a full bag splitting with a tearing rip and heavy bundles spilling out on a street",
+     "seed": 15251,
+     "startSec": 1.127,
+     "durationSec": 3.0,
+     "clap": -0.004,
+     "snrDb": 38.7,
+     "loudnessLUFS": -23.5
+    }
+   ]
+  },
+  {
+   "id": "hr-phone-ring",
+   "kind": "sfx",
+   "files": [
+    "hr-phone-ring/hr-phone-ring-01.wav",
+    "hr-phone-ring/hr-phone-ring-02.wav",
+    "hr-phone-ring/hr-phone-ring-03.wav",
+    "hr-phone-ring/hr-phone-ring-04.wav",
+    "hr-phone-ring/hr-phone-ring-05.wav",
+    "hr-phone-ring/hr-phone-ring-06.wav",
+    "hr-phone-ring/hr-phone-ring-07.wav",
+    "hr-phone-ring/hr-phone-ring-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "phone",
+    "ring",
+    "office"
+   ],
+   "durationSec": 1.357,
+   "prompt": [
+    "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic",
+    "a landline telephone ringing and ringing unanswered in an empty room, realistic recording"
+   ],
+   "seed": [
+    15260,
+    15260,
+    15260,
+    15260,
+    15260,
+    15261,
+    15260,
+    15261
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-phone-ring/hr-phone-ring-01.wav",
+     "take": "p0-s15260",
+     "prompt": "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic",
+     "seed": 15260,
+     "startSec": 3.511,
+     "durationSec": 2.332,
+     "clap": 0.123,
+     "snrDb": 54.8,
+     "loudnessLUFS": -10.4
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-02.wav",
+     "take": "p0-s15260",
+     "prompt": "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic",
+     "seed": 15260,
+     "startSec": 0.202,
+     "durationSec": 2.375,
+     "clap": 0.121,
+     "snrDb": 53.4,
+     "loudnessLUFS": -10.5
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-03.wav",
+     "take": "p0-s15260",
+     "prompt": "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic",
+     "seed": 15260,
+     "startSec": 6.61,
+     "durationSec": 2.3,
+     "clap": 0.121,
+     "snrDb": 54.0,
+     "loudnessLUFS": -10.7
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-04.wav",
+     "take": "p1-s15260",
+     "prompt": "a landline telephone ringing and ringing unanswered in an empty room, realistic recording",
+     "seed": 15260,
+     "startSec": 6.308,
+     "durationSec": 1.087,
+     "clap": 0.093,
+     "snrDb": 40.9,
+     "loudnessLUFS": -12.6
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-05.wav",
+     "take": "p1-s15260",
+     "prompt": "a landline telephone ringing and ringing unanswered in an empty room, realistic recording",
+     "seed": 15260,
+     "startSec": 7.581,
+     "durationSec": 0.572,
+     "clap": 0.041,
+     "snrDb": 39.3,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-06.wav",
+     "take": "p0-s15261",
+     "prompt": "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic",
+     "seed": 15261,
+     "startSec": 0.596,
+     "durationSec": 1.595,
+     "clap": 0.027,
+     "snrDb": 78.3,
+     "loudnessLUFS": -8.3
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-07.wav",
+     "take": "p1-s15260",
+     "prompt": "a landline telephone ringing and ringing unanswered in an empty room, realistic recording",
+     "seed": 15260,
+     "startSec": 0.438,
+     "durationSec": 1.12,
+     "clap": 0.015,
+     "snrDb": 42.1,
+     "loudnessLUFS": -12.4
+    },
+    {
+     "file": "hr-phone-ring/hr-phone-ring-08.wav",
+     "take": "p1-s15261",
+     "prompt": "a landline telephone ringing and ringing unanswered in an empty room, realistic recording",
+     "seed": 15261,
+     "startSec": 3.483,
+     "durationSec": 0.926,
+     "clap": 0.012,
+     "snrDb": 51.0,
+     "loudnessLUFS": -8.3
+    }
+   ]
+  },
+  {
+   "id": "hr-scope-click",
+   "kind": "sfx",
+   "files": [
+    "hr-scope-click/hr-scope-click-01.wav",
+    "hr-scope-click/hr-scope-click-02.wav",
+    "hr-scope-click/hr-scope-click-03.wav",
+    "hr-scope-click/hr-scope-click-04.wav",
+    "hr-scope-click/hr-scope-click-05.wav",
+    "hr-scope-click/hr-scope-click-06.wav",
+    "hr-scope-click/hr-scope-click-07.wav",
+    "hr-scope-click/hr-scope-click-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "scope",
+    "click",
+    "rifle"
+   ],
+   "durationSec": 0.123,
+   "prompt": [
+    "a sniper rifle scope adjustment click and a slow calm breath, quiet, close up, realistic",
+    "a rifle bolt and scope dial turning with small precise metal clicks, close up foley"
+   ],
+   "seed": [
+    15271,
+    15270,
+    15270,
+    15271,
+    15270,
+    15271,
+    15271,
+    15270
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-scope-click/hr-scope-click-01.wav",
+     "take": "p1-s15271",
+     "prompt": "a rifle bolt and scope dial turning with small precise metal clicks, close up foley",
+     "seed": 15271,
+     "startSec": 6.622,
+     "durationSec": 0.161,
+     "clap": 0.107,
+     "snrDb": 78.2,
+     "loudnessLUFS": -24.4
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-02.wav",
+     "take": "p1-s15270",
+     "prompt": "a rifle bolt and scope dial turning with small precise metal clicks, close up foley",
+     "seed": 15270,
+     "startSec": 6.616,
+     "durationSec": 0.111,
+     "clap": 0.048,
+     "snrDb": 81.6,
+     "loudnessLUFS": -22.4
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-03.wav",
+     "take": "p0-s15270",
+     "prompt": "a sniper rifle scope adjustment click and a slow calm breath, quiet, close up, realistic",
+     "seed": 15270,
+     "startSec": 6.593,
+     "durationSec": 0.22,
+     "clap": 0.046,
+     "snrDb": 41.3,
+     "loudnessLUFS": -28.5
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-04.wav",
+     "take": "p1-s15271",
+     "prompt": "a rifle bolt and scope dial turning with small precise metal clicks, close up foley",
+     "seed": 15271,
+     "startSec": 3.163,
+     "durationSec": 0.175,
+     "clap": 0.032,
+     "snrDb": 68.3,
+     "loudnessLUFS": -24.0
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-05.wav",
+     "take": "p1-s15270",
+     "prompt": "a rifle bolt and scope dial turning with small precise metal clicks, close up foley",
+     "seed": 15270,
+     "startSec": 3.226,
+     "durationSec": 0.085,
+     "clap": 0.005,
+     "snrDb": 79.1,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-06.wav",
+     "take": "p1-s15271",
+     "prompt": "a rifle bolt and scope dial turning with small precise metal clicks, close up foley",
+     "seed": 15271,
+     "startSec": 0.416,
+     "durationSec": 0.075,
+     "clap": -0.047,
+     "snrDb": 73.2,
+     "loudnessLUFS": -26.9
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-07.wav",
+     "take": "p0-s15271",
+     "prompt": "a sniper rifle scope adjustment click and a slow calm breath, quiet, close up, realistic",
+     "seed": 15271,
+     "startSec": 2.499,
+     "durationSec": 0.087,
+     "clap": -0.041,
+     "snrDb": 23.5,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "hr-scope-click/hr-scope-click-08.wav",
+     "take": "p1-s15270",
+     "prompt": "a rifle bolt and scope dial turning with small precise metal clicks, close up foley",
+     "seed": 15270,
+     "startSec": 4.22,
+     "durationSec": 0.136,
+     "clap": -0.082,
+     "snrDb": 64.9,
+     "loudnessLUFS": -27.0
+    }
+   ]
+  },
+  {
+   "id": "hr-suit-breath",
+   "kind": "sfx",
+   "files": [
+    "hr-suit-breath/hr-suit-breath-01.wav",
+    "hr-suit-breath/hr-suit-breath-02.wav",
+    "hr-suit-breath/hr-suit-breath-03.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "breath",
+    "suit",
+    "muffled"
+   ],
+   "durationSec": 5.215,
+   "prompt": [
+    "slow heavy breathing inside a thick bomb disposal suit helmet, muffled, claustrophobic, realistic close up",
+    "a man breathing loudly inside a sealed protective helmet, slow in and out"
+   ],
+   "seed": [
+    15281,
+    15280,
+    15280
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-suit-breath/hr-suit-breath-01.wav",
+     "take": "p0-s15281",
+     "prompt": "slow heavy breathing inside a thick bomb disposal suit helmet, muffled, claustrophobic, realistic close up",
+     "seed": 15281,
+     "startSec": 4.078,
+     "durationSec": 2.327,
+     "clap": 0.041,
+     "snrDb": 54.5,
+     "loudnessLUFS": -19.2
+    },
+    {
+     "file": "hr-suit-breath/hr-suit-breath-02.wav",
+     "take": "p0-s15280",
+     "prompt": "slow heavy breathing inside a thick bomb disposal suit helmet, muffled, claustrophobic, realistic close up",
+     "seed": 15280,
+     "startSec": 1.275,
+     "durationSec": 5.215,
+     "clap": 0.016,
+     "snrDb": 56.3,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "hr-suit-breath/hr-suit-breath-03.wav",
+     "take": "p1-s15280",
+     "prompt": "a man breathing loudly inside a sealed protective helmet, slow in and out",
+     "seed": 15280,
+     "startSec": 0.071,
+     "durationSec": 6.0,
+     "clap": -0.011,
+     "snrDb": 54.6,
+     "loudnessLUFS": -15.2
+    }
+   ]
+  },
+  {
+   "id": "hr-paper-bags",
+   "kind": "sfx",
+   "files": [
+    "hr-paper-bags/hr-paper-bags-01.wav",
+    "hr-paper-bags/hr-paper-bags-02.wav",
+    "hr-paper-bags/hr-paper-bags-03.wav",
+    "hr-paper-bags/hr-paper-bags-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "paper",
+    "bags",
+    "food"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "brown paper grocery bags set down and dragged across a floor, crinkling paper rustle, realistic close up",
+    "paper food bags handed through a door and rustling"
+   ],
+   "seed": [
+    15290,
+    15291,
+    15291,
+    15290
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-paper-bags/hr-paper-bags-01.wav",
+     "take": "p0-s15290",
+     "prompt": "brown paper grocery bags set down and dragged across a floor, crinkling paper rustle, realistic close up",
+     "seed": 15290,
+     "startSec": 0.181,
+     "durationSec": 3.0,
+     "clap": 0.199,
+     "snrDb": 51.6,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "hr-paper-bags/hr-paper-bags-02.wav",
+     "take": "p0-s15291",
+     "prompt": "brown paper grocery bags set down and dragged across a floor, crinkling paper rustle, realistic close up",
+     "seed": 15291,
+     "startSec": 0.158,
+     "durationSec": 3.0,
+     "clap": 0.16,
+     "snrDb": 45.7,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "hr-paper-bags/hr-paper-bags-03.wav",
+     "take": "p1-s15291",
+     "prompt": "paper food bags handed through a door and rustling",
+     "seed": 15291,
+     "startSec": 0.598,
+     "durationSec": 3.0,
+     "clap": 0.132,
+     "snrDb": 62.7,
+     "loudnessLUFS": -27.2
+    },
+    {
+     "file": "hr-paper-bags/hr-paper-bags-04.wav",
+     "take": "p1-s15290",
+     "prompt": "paper food bags handed through a door and rustling",
+     "seed": 15290,
+     "startSec": 1.206,
+     "durationSec": 3.0,
+     "clap": 0.111,
+     "snrDb": 64.1,
+     "loudnessLUFS": -24.4
+    }
+   ]
+  },
+  {
+   "id": "hr-splash-echo",
+   "kind": "sfx",
+   "files": [
+    "hr-splash-echo/hr-splash-echo-01.wav",
+    "hr-splash-echo/hr-splash-echo-02.wav",
+    "hr-splash-echo/hr-splash-echo-03.wav",
+    "hr-splash-echo/hr-splash-echo-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "splash",
+    "echo",
+    "water"
+   ],
+   "durationSec": 3.665,
+   "prompt": [
+    "a heavy bag dropped into water far below in a deep dark shaft, one splash with a long echo, realistic",
+    "a thud and splash echoing up a deep well, long reverb"
+   ],
+   "seed": [
+    15301,
+    15301,
+    15300,
+    15300
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "hr-splash-echo/hr-splash-echo-01.wav",
+     "take": "p0-s15301",
+     "prompt": "a heavy bag dropped into water far below in a deep dark shaft, one splash with a long echo, realistic",
+     "seed": 15301,
+     "startSec": 0.168,
+     "durationSec": 3.329,
+     "clap": -0.204,
+     "snrDb": 66.0,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "hr-splash-echo/hr-splash-echo-02.wav",
+     "take": "p1-s15301",
+     "prompt": "a thud and splash echoing up a deep well, long reverb",
+     "seed": 15301,
+     "startSec": 0.0,
+     "durationSec": 4.0,
+     "clap": -0.244,
+     "snrDb": 57.1,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "hr-splash-echo/hr-splash-echo-03.wav",
+     "take": "p0-s15300",
+     "prompt": "a heavy bag dropped into water far below in a deep dark shaft, one splash with a long echo, realistic",
+     "seed": 15300,
+     "startSec": 0.765,
+     "durationSec": 2.035,
+     "clap": -0.259,
+     "snrDb": 63.1,
+     "loudnessLUFS": -23.4
+    },
+    {
+     "file": "hr-splash-echo/hr-splash-echo-04.wav",
+     "take": "p1-s15300",
+     "prompt": "a thud and splash echoing up a deep well, long reverb",
+     "seed": 15300,
+     "startSec": 0.015,
+     "durationSec": 4.0,
+     "clap": -0.353,
+     "snrDb": 61.0,
+     "loudnessLUFS": -20.1
+    }
+   ]
   }
  ]
 }

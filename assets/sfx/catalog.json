@@ -6838,6 +6838,511 @@
     "ambience"
    ]
   },
+  "ai/tk-thatch-tear": {
+   "family": "unsorted",
+   "says": "dry thatch torn open, crackle, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-thatch-tear/tk-thatch-tear-01.wav",
+    "ai/tk-thatch-tear/tk-thatch-tear-02.wav",
+    "ai/tk-thatch-tear/tk-thatch-tear-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thatch",
+    "tear"
+   ]
+  },
+  "ai/tk-wet-slide": {
+   "family": "unsorted",
+   "says": "slow wet slimy slide, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-wet-slide/tk-wet-slide-01.wav",
+    "ai/tk-wet-slide/tk-wet-slide-02.wav",
+    "ai/tk-wet-slide/tk-wet-slide-03.wav",
+    "ai/tk-wet-slide/tk-wet-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wet"
+   ]
+  },
+  "ai/tk-shriek": {
+   "family": "unsorted",
+   "says": "inhuman shrill creature shriek, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-shriek/tk-shriek-01.wav",
+    "ai/tk-shriek/tk-shriek-02.wav",
+    "ai/tk-shriek/tk-shriek-03.wav",
+    "ai/tk-shriek/tk-shriek-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "creature"
+   ]
+  },
+  "ai/tk-wings": {
+   "family": "unsorted",
+   "says": "heavy leathery wing flaps, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-wings/tk-wings-01.wav",
+    "ai/tk-wings/tk-wings-02.wav",
+    "ai/tk-wings/tk-wings-03.wav",
+    "ai/tk-wings/tk-wings-04.wav",
+    "ai/tk-wings/tk-wings-05.wav",
+    "ai/tk-wings/tk-wings-06.wav",
+    "ai/tk-wings/tk-wings-07.wav",
+    "ai/tk-wings/tk-wings-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wings",
+    "flap"
+   ]
+  },
+  "ai/tk-salt": {
+   "family": "unsorted",
+   "says": "coarse salt grains thrown, scatter and hiss, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-salt/tk-salt-01.wav",
+    "ai/tk-salt/tk-salt-02.wav",
+    "ai/tk-salt/tk-salt-03.wav",
+    "ai/tk-salt/tk-salt-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "salt",
+    "hiss"
+   ]
+  },
+  "ai/tk-rooster": {
+   "family": "unsorted",
+   "says": "one rooster crow, morning, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-rooster/tk-rooster-01.wav",
+    "ai/tk-rooster/tk-rooster-02.wav",
+    "ai/tk-rooster/tk-rooster-03.wav",
+    "ai/tk-rooster/tk-rooster-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rooster"
+   ]
+  },
+  "ai/tk-dogs": {
+   "family": "unsorted",
+   "says": "distant dogs barking at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-dogs/tk-dogs-01.wav",
+    "ai/tk-dogs/tk-dogs-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dogs"
+   ]
+  },
+  "ai/tk-tik": {
+   "family": "unsorted",
+   "says": "a sharp dry tick of a claw on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-tik/tk-tik-01.wav",
+    "ai/tk-tik/tk-tik-02.wav",
+    "ai/tk-tik/tk-tik-03.wav",
+    "ai/tk-tik/tk-tik-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tick",
+    "tap"
+   ]
+  },
+  "ai/tk-bolo-swing": {
+   "family": "unsorted",
+   "says": "a fast blade swish through the air (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-bolo-swing/tk-bolo-swing-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whoosh",
+    "blade"
+   ]
+  },
+  "ai/bs-keen-close": {
+   "family": "unsorted",
+   "says": "a woman's wordless mournful keening cry, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-keen-close/bs-keen-close-01.wav",
+    "ai/bs-keen-close/bs-keen-close-02.wav",
+    "ai/bs-keen-close/bs-keen-close-03.wav",
+    "ai/bs-keen-close/bs-keen-close-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "keen",
+    "voice",
+    "close"
+   ]
+  },
+  "ai/bs-keen-far": {
+   "family": "unsorted",
+   "says": "a distant woman's wordless wail far away at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-keen-far/bs-keen-far-01.wav",
+    "ai/bs-keen-far/bs-keen-far-02.wav",
+    "ai/bs-keen-far/bs-keen-far-03.wav",
+    "ai/bs-keen-far/bs-keen-far-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "keen",
+    "voice",
+    "far"
+   ]
+  },
+  "ai/bs-sob": {
+   "family": "unsorted",
+   "says": "a short wet sob of a crying woman, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-sob/bs-sob-01.wav",
+    "ai/bs-sob/bs-sob-02.wav",
+    "ai/bs-sob/bs-sob-03.wav",
+    "ai/bs-sob/bs-sob-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sob",
+    "voice"
+   ]
+  },
+  "ai/bs-shriek": {
+   "family": "unsorted",
+   "says": "a fierce piercing woman's shriek, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-shriek/bs-shriek-01.wav",
+    "ai/bs-shriek/bs-shriek-02.wav",
+    "ai/bs-shriek/bs-shriek-03.wav",
+    "ai/bs-shriek/bs-shriek-04.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "scream",
+    "voice"
+   ]
+  },
+  "ai/bs-nails-glass": {
+   "family": "unsorted",
+   "says": "fingernails dragged squealing down window glass, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-nails-glass/bs-nails-glass-01.wav",
+    "ai/bs-nails-glass/bs-nails-glass-02.wav",
+    "ai/bs-nails-glass/bs-nails-glass-03.wav",
+    "ai/bs-nails-glass/bs-nails-glass-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "nails",
+    "glass"
+   ]
+  },
+  "ai/bs-nails-wood": {
+   "family": "unsorted",
+   "says": "fingernails scratching on rough wood, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-nails-wood/bs-nails-wood-01.wav",
+    "ai/bs-nails-wood/bs-nails-wood-02.wav",
+    "ai/bs-nails-wood/bs-nails-wood-03.wav",
+    "ai/bs-nails-wood/bs-nails-wood-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "nails",
+    "wood"
+   ]
+  },
+  "ai/bs-knock": {
+   "family": "unsorted",
+   "says": "a single knock on a wooden door, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-knock/bs-knock-01.wav",
+    "ai/bs-knock/bs-knock-02.wav",
+    "ai/bs-knock/bs-knock-03.wav",
+    "ai/bs-knock/bs-knock-04.wav",
+    "ai/bs-knock/bs-knock-05.wav",
+    "ai/bs-knock/bs-knock-06.wav",
+    "ai/bs-knock/bs-knock-07.wav",
+    "ai/bs-knock/bs-knock-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knock",
+    "door"
+   ]
+  },
+  "ai/bs-cups": {
+   "family": "unsorted",
+   "says": "cups rattling on a shelf, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-cups/bs-cups-01.wav",
+    "ai/bs-cups/bs-cups-02.wav",
+    "ai/bs-cups/bs-cups-03.wav",
+    "ai/bs-cups/bs-cups-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cups",
+    "rattle"
+   ]
+  },
+  "ai/bs-coals": {
+   "family": "unsorted",
+   "says": "a fire roaring up with crackling sparks, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-coals/bs-coals-01.wav",
+    "ai/bs-coals/bs-coals-02.wav",
+    "ai/bs-coals/bs-coals-03.wav",
+    "ai/bs-coals/bs-coals-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fire",
+    "coals",
+    "sparks"
+   ]
+  },
+  "ai/bs-latch": {
+   "family": "unsorted",
+   "says": "one iron latch click, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-latch/bs-latch-01.wav",
+    "ai/bs-latch/bs-latch-02.wav",
+    "ai/bs-latch/bs-latch-03.wav",
+    "ai/bs-latch/bs-latch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "latch",
+    "click"
+   ]
+  },
+  "ai/bs-creak": {
+   "family": "unsorted",
+   "says": "a small slow creak of an old wooden casement, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-creak/bs-creak-01.wav",
+    "ai/bs-creak/bs-creak-02.wav",
+    "ai/bs-creak/bs-creak-03.wav",
+    "ai/bs-creak/bs-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "creak",
+    "window"
+   ]
+  },
+  "ai/bs-breath": {
+   "family": "unsorted",
+   "says": "a slow close breath, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-breath/bs-breath-01.wav",
+    "ai/bs-breath/bs-breath-02.wav",
+    "ai/bs-breath/bs-breath-03.wav",
+    "ai/bs-breath/bs-breath-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "breath",
+    "voice"
+   ]
+  },
+  "ai/bs-snuff": {
+   "family": "unsorted",
+   "says": "a candle blown out with a breath, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-snuff/bs-snuff-01.wav",
+    "ai/bs-snuff/bs-snuff-02.wav",
+    "ai/bs-snuff/bs-snuff-03.wav",
+    "ai/bs-snuff/bs-snuff-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "candle",
+    "snuff"
+   ]
+  },
+  "ai/bs-snap": {
+   "family": "unsorted",
+   "says": "a hard snap and yank of iron tongs, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-snap/bs-snap-01.wav",
+    "ai/bs-snap/bs-snap-02.wav",
+    "ai/bs-snap/bs-snap-03.wav",
+    "ai/bs-snap/bs-snap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snap",
+    "tongs"
+   ]
+  },
+  "ai/bs-clang": {
+   "family": "unsorted",
+   "says": "iron tongs clanging on a stone floor, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-clang/bs-clang-01.wav",
+    "ai/bs-clang/bs-clang-02.wav",
+    "ai/bs-clang/bs-clang-03.wav",
+    "ai/bs-clang/bs-clang-04.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "clang",
+    "iron",
+    "flagstone"
+   ]
+  },
+  "ai/bs-wind": {
+   "family": "unsorted",
+   "says": "wind blowing around a cottage at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-wind/bs-wind-01.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "wind",
+    "night",
+    "ambience"
+   ]
+  },
+  "ai/bs-day": {
+   "family": "unsorted",
+   "says": "a stream and birdsong in daylight, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-day/bs-day-01.wav",
+    "ai/bs-day/bs-day-02.wav",
+    "ai/bs-day/bs-day-03.wav",
+    "ai/bs-day/bs-day-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "stream",
+    "birds",
+    "day",
+    "ambience"
+   ]
+  },
+  "ai/bs-room": {
+   "family": "unsorted",
+   "says": "quiet room tone of a cottage at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-room/bs-room-01.wav",
+    "ai/bs-room/bs-room-02.wav"
+   ],
+   "gain": 0.25,
+   "tags": [
+    "room",
+    "ambience"
+   ]
+  },
+  "ai/bs-rain": {
+   "family": "unsorted",
+   "says": "steady rain on a wet street at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-rain/bs-rain-01.wav",
+    "ai/bs-rain/bs-rain-02.wav",
+    "ai/bs-rain/bs-rain-03.wav",
+    "ai/bs-rain/bs-rain-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "rain",
+    "street",
+    "ambience"
+   ]
+  },
+  "ai/bs-chair": {
+   "family": "unsorted",
+   "says": "a rocking chair creaking slowly, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-chair/bs-chair-01.wav",
+    "ai/bs-chair/bs-chair-02.wav",
+    "ai/bs-chair/bs-chair-03.wav",
+    "ai/bs-chair/bs-chair-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "chair",
+    "rock",
+    "creak"
+   ]
+  },
+  "ai/bs-steps": {
+   "family": "unsorted",
+   "says": "a single wet footstep on a cobbled street, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-steps/bs-steps-01.wav",
+    "ai/bs-steps/bs-steps-02.wav",
+    "ai/bs-steps/bs-steps-03.wav",
+    "ai/bs-steps/bs-steps-04.wav",
+    "ai/bs-steps/bs-steps-05.wav",
+    "ai/bs-steps/bs-steps-06.wav",
+    "ai/bs-steps/bs-steps-07.wav",
+    "ai/bs-steps/bs-steps-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "steps",
+    "wet",
+    "street"
+   ]
+  },
+  "ai/bs-fire": {
+   "family": "unsorted",
+   "says": "a quiet fire crackling in a hearth, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bs-fire/bs-fire-01.wav",
+    "ai/bs-fire/bs-fire-02.wav",
+    "ai/bs-fire/bs-fire-03.wav",
+    "ai/bs-fire/bs-fire-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "fire",
+    "crackle",
+    "ambience"
+   ]
+  },
   "ai/kr-iron-bell": {
    "family": "unsorted",
    "says": "one rusty iron bell stroke, dull clank (soundgen label, not yet measured)",
@@ -7081,143 +7586,541 @@
     "far"
    ]
   },
-  "ai/tk-thatch-tear": {
+  "ai/hr-siren-police": {
    "family": "unsorted",
-   "says": "dry thatch torn open, crackle, realistic, no music (soundgen label, not yet measured)",
+   "says": "Argentine police car sirens wailing outside, several sirens arriving and stacking up, loud wailing rising and falling, outdoors, realistic (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-thatch-tear/tk-thatch-tear-01.wav",
-    "ai/tk-thatch-tear/tk-thatch-tear-02.wav",
-    "ai/tk-thatch-tear/tk-thatch-tear-03.wav"
+    "ai/hr-siren-police/hr-siren-police-01.wav",
+    "ai/hr-siren-police/hr-siren-police-02.wav"
    ],
-   "gain": 0.5,
+   "gain": 0.6,
    "tags": [
-    "thatch",
-    "tear"
+    "siren",
+    "police"
    ]
   },
-  "ai/tk-wet-slide": {
+  "ai/hr-siren-muffled": {
    "family": "unsorted",
-   "says": "slow wet slimy slide, realistic, no music (soundgen label, not yet measured)",
+   "says": "muffled police sirens heard from far above through an iron grate in an underground tunnel, distant wailing, echoing, realistic (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-wet-slide/tk-wet-slide-01.wav",
-    "ai/tk-wet-slide/tk-wet-slide-02.wav",
-    "ai/tk-wet-slide/tk-wet-slide-03.wav",
-    "ai/tk-wet-slide/tk-wet-slide-04.wav"
+    "ai/hr-siren-muffled/hr-siren-muffled-01.wav",
+    "ai/hr-siren-muffled/hr-siren-muffled-02.wav"
    ],
-   "gain": 0.5,
+   "gain": 0.4,
    "tags": [
-    "wet"
+    "siren",
+    "muffled",
+    "underground"
    ]
   },
-  "ai/tk-shriek": {
+  "ai/hr-car-doors": {
    "family": "unsorted",
-   "says": "inhuman shrill creature shriek, realistic, no music (soundgen label, not yet measured)",
+   "says": "police car doors slamming one after another, heavy metal car door thuds, street, realistic (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-shriek/tk-shriek-01.wav",
-    "ai/tk-shriek/tk-shriek-02.wav",
-    "ai/tk-shriek/tk-shriek-03.wav",
-    "ai/tk-shriek/tk-shriek-04.wav"
+    "ai/hr-car-doors/hr-car-doors-01.wav",
+    "ai/hr-car-doors/hr-car-doors-02.wav",
+    "ai/hr-car-doors/hr-car-doors-03.wav",
+    "ai/hr-car-doors/hr-car-doors-04.wav",
+    "ai/hr-car-doors/hr-car-doors-05.wav",
+    "ai/hr-car-doors/hr-car-doors-06.wav",
+    "ai/hr-car-doors/hr-car-doors-07.wav",
+    "ai/hr-car-doors/hr-car-doors-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "car",
+    "door",
+    "police"
+   ]
+  },
+  "ai/hr-heels-marble": {
+   "family": "unsorted",
+   "says": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-heels-marble/hr-heels-marble-01.wav",
+    "ai/hr-heels-marble/hr-heels-marble-02.wav",
+    "ai/hr-heels-marble/hr-heels-marble-03.wav",
+    "ai/hr-heels-marble/hr-heels-marble-04.wav",
+    "ai/hr-heels-marble/hr-heels-marble-05.wav",
+    "ai/hr-heels-marble/hr-heels-marble-06.wav",
+    "ai/hr-heels-marble/hr-heels-marble-07.wav",
+    "ai/hr-heels-marble/hr-heels-marble-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "steps",
+    "marble",
+    "shoes"
+   ]
+  },
+  "ai/hr-sob": {
+   "family": "unsorted",
+   "says": "a woman quietly sobbing and sniffling in a big quiet room, muffled crying, close recording, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-sob/hr-sob-01.wav",
+    "ai/hr-sob/hr-sob-02.wav",
+    "ai/hr-sob/hr-sob-03.wav",
+    "ai/hr-sob/hr-sob-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "sob",
+    "cry",
+    "voice"
+   ]
+  },
+  "ai/hr-screams": {
+   "family": "unsorted",
+   "says": "several people screaming in panic inside a bank hall, short startled screams and gasps, echoing room, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-screams/hr-screams-01.wav",
+    "ai/hr-screams/hr-screams-02.wav",
+    "ai/hr-screams/hr-screams-03.wav",
+    "ai/hr-screams/hr-screams-04.wav"
    ],
    "gain": 0.5,
    "tags": [
     "scream",
-    "creature"
+    "voice",
+    "crowd"
    ]
   },
-  "ai/tk-wings": {
+  "ai/hr-street-noon": {
    "family": "unsorted",
-   "says": "heavy leathery wing flaps, realistic, no music (soundgen label, not yet measured)",
+   "says": "busy suburban street at noon in Buenos Aires, traffic passing, distant voices, birds, hot summer day, outdoors ambience, realistic (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-wings/tk-wings-01.wav",
-    "ai/tk-wings/tk-wings-02.wav",
-    "ai/tk-wings/tk-wings-03.wav",
-    "ai/tk-wings/tk-wings-04.wav",
-    "ai/tk-wings/tk-wings-05.wav",
-    "ai/tk-wings/tk-wings-06.wav",
-    "ai/tk-wings/tk-wings-07.wav",
-    "ai/tk-wings/tk-wings-08.wav"
+    "ai/hr-street-noon/hr-street-noon-01.wav",
+    "ai/hr-street-noon/hr-street-noon-02.wav",
+    "ai/hr-street-noon/hr-street-noon-03.wav",
+    "ai/hr-street-noon/hr-street-noon-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "street",
+    "ambience",
+    "city"
+   ]
+  },
+  "ai/hr-pigeons": {
+   "family": "unsorted",
+   "says": "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-pigeons/hr-pigeons-01.wav",
+    "ai/hr-pigeons/hr-pigeons-02.wav",
+    "ai/hr-pigeons/hr-pigeons-03.wav",
+    "ai/hr-pigeons/hr-pigeons-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "pigeons",
+    "birds",
+    "wings"
+   ]
+  },
+  "ai/hr-drill": {
+   "family": "unsorted",
+   "says": "an electric hammer drill boring through a concrete wall, muffled behind a wall, rhythmic grinding and pounding, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-drill/hr-drill-01.wav",
+    "ai/hr-drill/hr-drill-02.wav",
+    "ai/hr-drill/hr-drill-03.wav",
+    "ai/hr-drill/hr-drill-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "drill",
+    "tool"
+   ]
+  },
+  "ai/hr-drill-faint": {
+   "family": "unsorted",
+   "says": "a faint muffled drill whirring through a thick wall in the next room, quiet distant vibration, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-drill-faint/hr-drill-faint-01.wav",
+    "ai/hr-drill-faint/hr-drill-faint-02.wav",
+    "ai/hr-drill-faint/hr-drill-faint-03.wav",
+    "ai/hr-drill-faint/hr-drill-faint-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "drill",
+    "muffled",
+    "faint"
+   ]
+  },
+  "ai/hr-box-pop": {
+   "family": "unsorted",
+   "says": "a crowbar forcing open a steel safe deposit box, sharp metal pop and snap, then the drawer sliding out, one at a time, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-box-pop/hr-box-pop-01.wav",
+    "ai/hr-box-pop/hr-box-pop-02.wav",
+    "ai/hr-box-pop/hr-box-pop-03.wav",
+    "ai/hr-box-pop/hr-box-pop-04.wav",
+    "ai/hr-box-pop/hr-box-pop-05.wav",
+    "ai/hr-box-pop/hr-box-pop-06.wav",
+    "ai/hr-box-pop/hr-box-pop-07.wav",
+    "ai/hr-box-pop/hr-box-pop-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "metal",
+    "pop",
+    "crowbar"
+   ]
+  },
+  "ai/hr-vault-hinge": {
+   "family": "unsorted",
+   "says": "a massive steel vault door swinging open on heavy hinges, deep metallic groan and clunk, echoing room, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-vault-hinge/hr-vault-hinge-01.wav",
+    "ai/hr-vault-hinge/hr-vault-hinge-02.wav",
+    "ai/hr-vault-hinge/hr-vault-hinge-03.wav",
+    "ai/hr-vault-hinge/hr-vault-hinge-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "vault",
+    "hinge",
+    "door"
+   ]
+  },
+  "ai/hr-boots": {
+   "family": "unsorted",
+   "says": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-boots/hr-boots-01.wav",
+    "ai/hr-boots/hr-boots-02.wav",
+    "ai/hr-boots/hr-boots-03.wav",
+    "ai/hr-boots/hr-boots-04.wav",
+    "ai/hr-boots/hr-boots-05.wav",
+    "ai/hr-boots/hr-boots-06.wav",
+    "ai/hr-boots/hr-boots-07.wav",
+    "ai/hr-boots/hr-boots-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "boots",
+    "steps",
+    "marble"
+   ]
+  },
+  "ai/hr-glass-windows": {
+   "family": "unsorted",
+   "says": "large shop front windows smashed inward all at once, huge crash of glass bursting and falling on a marble floor, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-glass-windows/hr-glass-windows-01.wav",
+    "ai/hr-glass-windows/hr-glass-windows-02.wav",
+    "ai/hr-glass-windows/hr-glass-windows-03.wav",
+    "ai/hr-glass-windows/hr-glass-windows-04.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "glass",
+    "smash",
+    "windows"
+   ]
+  },
+  "ai/hr-plastic-click": {
+   "family": "unsorted",
+   "says": "a hollow plastic click of a toy pistol trigger pulled, dry, hollow, single click, close up foley, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-plastic-click/hr-plastic-click-01.wav",
+    "ai/hr-plastic-click/hr-plastic-click-02.wav",
+    "ai/hr-plastic-click/hr-plastic-click-03.wav",
+    "ai/hr-plastic-click/hr-plastic-click-04.wav",
+    "ai/hr-plastic-click/hr-plastic-click-05.wav",
+    "ai/hr-plastic-click/hr-plastic-click-06.wav",
+    "ai/hr-plastic-click/hr-plastic-click-07.wav",
+    "ai/hr-plastic-click/hr-plastic-click-08.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "wings",
-    "flap"
+    "click",
+    "plastic",
+    "toy"
    ]
   },
-  "ai/tk-salt": {
+  "ai/hr-cupboard-creak": {
    "family": "unsorted",
-   "says": "coarse salt grains thrown, scatter and hiss, realistic, no music (soundgen label, not yet measured)",
+   "says": "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-salt/tk-salt-01.wav",
-    "ai/tk-salt/tk-salt-02.wav",
-    "ai/tk-salt/tk-salt-03.wav",
-    "ai/tk-salt/tk-salt-04.wav"
+    "ai/hr-cupboard-creak/hr-cupboard-creak-01.wav",
+    "ai/hr-cupboard-creak/hr-cupboard-creak-02.wav",
+    "ai/hr-cupboard-creak/hr-cupboard-creak-03.wav",
+    "ai/hr-cupboard-creak/hr-cupboard-creak-04.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "salt",
-    "hiss"
+    "cupboard",
+    "creak",
+    "wood"
    ]
   },
-  "ai/tk-rooster": {
+  "ai/hr-tunnel-scrape": {
    "family": "unsorted",
-   "says": "one rooster crow, morning, realistic, no music (soundgen label, not yet measured)",
+   "says": "someone crawling through a narrow earth tunnel, scraping of clothes and a bag on dirt and clay walls, heavy breathing, close, realistic (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-rooster/tk-rooster-01.wav",
-    "ai/tk-rooster/tk-rooster-02.wav",
-    "ai/tk-rooster/tk-rooster-03.wav",
-    "ai/tk-rooster/tk-rooster-04.wav"
+    "ai/hr-tunnel-scrape/hr-tunnel-scrape-01.wav",
+    "ai/hr-tunnel-scrape/hr-tunnel-scrape-02.wav",
+    "ai/hr-tunnel-scrape/hr-tunnel-scrape-03.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "tunnel",
+    "scrape",
+    "crawl"
+   ]
+  },
+  "ai/hr-drip-drain": {
+   "family": "unsorted",
+   "says": "single water drops dripping into dark water in a large brick storm drain, slow echoing plink, long reverb, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-drip-drain/hr-drip-drain-01.wav",
+    "ai/hr-drip-drain/hr-drip-drain-02.wav",
+    "ai/hr-drip-drain/hr-drip-drain-03.wav",
+    "ai/hr-drip-drain/hr-drip-drain-04.wav",
+    "ai/hr-drip-drain/hr-drip-drain-05.wav",
+    "ai/hr-drip-drain/hr-drip-drain-06.wav",
+    "ai/hr-drip-drain/hr-drip-drain-07.wav",
+    "ai/hr-drip-drain/hr-drip-drain-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "drip",
+    "water",
+    "drain"
+   ]
+  },
+  "ai/hr-water-drain": {
+   "family": "unsorted",
+   "says": "slow dark water flowing and lapping in a huge round brick storm drain, hollow echoing ambience, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-water-drain/hr-water-drain-01.wav",
+    "ai/hr-water-drain/hr-water-drain-02.wav",
+    "ai/hr-water-drain/hr-water-drain-03.wav",
+    "ai/hr-water-drain/hr-water-drain-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "water",
+    "drain",
+    "ambience"
+   ]
+  },
+  "ai/hr-outboard": {
+   "family": "unsorted",
+   "says": "a small outboard boat motor purring quietly at low idle on water, steady soft putter, inside an echoing tunnel, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-outboard/hr-outboard-01.wav",
+    "ai/hr-outboard/hr-outboard-02.wav",
+    "ai/hr-outboard/hr-outboard-03.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "motor",
+    "boat",
+    "outboard"
+   ]
+  },
+  "ai/hr-outboard-start": {
+   "family": "unsorted",
+   "says": "pulling the starter cord of a small outboard motor, rip of the cord then the engine catches and purrs, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-outboard-start/hr-outboard-start-01.wav",
+    "ai/hr-outboard-start/hr-outboard-start-02.wav",
+    "ai/hr-outboard-start/hr-outboard-start-03.wav",
+    "ai/hr-outboard-start/hr-outboard-start-04.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "rooster"
+    "motor",
+    "boat",
+    "pull cord"
    ]
   },
-  "ai/tk-dogs": {
+  "ai/hr-manhole": {
    "family": "unsorted",
-   "says": "distant dogs barking at night, realistic, no music (soundgen label, not yet measured)",
+   "says": "a heavy cast iron manhole cover lifted and scraped aside on asphalt, grinding metal scrape and clunk, street, realistic (soundgen label, not yet measured)",
    "source": "ai",
    "files": [
-    "ai/tk-dogs/tk-dogs-01.wav",
-    "ai/tk-dogs/tk-dogs-02.wav"
+    "ai/hr-manhole/hr-manhole-01.wav",
+    "ai/hr-manhole/hr-manhole-02.wav",
+    "ai/hr-manhole/hr-manhole-03.wav",
+    "ai/hr-manhole/hr-manhole-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "manhole",
+    "scrape",
+    "iron"
+   ]
+  },
+  "ai/hr-van-door": {
+   "family": "unsorted",
+   "says": "a van side sliding door rolling open on its rail and clunking, metal rumble then a thud, street, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-van-door/hr-van-door-01.wav",
+    "ai/hr-van-door/hr-van-door-02.wav",
+    "ai/hr-van-door/hr-van-door-03.wav",
+    "ai/hr-van-door/hr-van-door-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "van",
+    "door",
+    "slide"
+   ]
+  },
+  "ai/hr-dial": {
+   "family": "unsorted",
+   "says": "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-dial/hr-dial-01.wav",
+    "ai/hr-dial/hr-dial-02.wav",
+    "ai/hr-dial/hr-dial-03.wav",
+    "ai/hr-dial/hr-dial-04.wav",
+    "ai/hr-dial/hr-dial-05.wav",
+    "ai/hr-dial/hr-dial-06.wav",
+    "ai/hr-dial/hr-dial-07.wav",
+    "ai/hr-dial/hr-dial-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "phone",
+    "dial",
+    "click"
+   ]
+  },
+  "ai/hr-bag-rip": {
+   "family": "unsorted",
+   "says": "a heavy canvas sports bag ripping open at the seam, loud tear, then bundles of paper money thudding onto pavement, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-bag-rip/hr-bag-rip-01.wav",
+    "ai/hr-bag-rip/hr-bag-rip-02.wav",
+    "ai/hr-bag-rip/hr-bag-rip-03.wav",
+    "ai/hr-bag-rip/hr-bag-rip-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "bag",
+    "rip",
+    "money"
+   ]
+  },
+  "ai/hr-phone-ring": {
+   "family": "unsorted",
+   "says": "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-phone-ring/hr-phone-ring-01.wav",
+    "ai/hr-phone-ring/hr-phone-ring-02.wav",
+    "ai/hr-phone-ring/hr-phone-ring-03.wav",
+    "ai/hr-phone-ring/hr-phone-ring-04.wav",
+    "ai/hr-phone-ring/hr-phone-ring-05.wav",
+    "ai/hr-phone-ring/hr-phone-ring-06.wav",
+    "ai/hr-phone-ring/hr-phone-ring-07.wav",
+    "ai/hr-phone-ring/hr-phone-ring-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "phone",
+    "ring",
+    "office"
+   ]
+  },
+  "ai/hr-scope-click": {
+   "family": "unsorted",
+   "says": "a sniper rifle scope adjustment click and a slow calm breath, quiet, close up, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-scope-click/hr-scope-click-01.wav",
+    "ai/hr-scope-click/hr-scope-click-02.wav",
+    "ai/hr-scope-click/hr-scope-click-03.wav",
+    "ai/hr-scope-click/hr-scope-click-04.wav",
+    "ai/hr-scope-click/hr-scope-click-05.wav",
+    "ai/hr-scope-click/hr-scope-click-06.wav",
+    "ai/hr-scope-click/hr-scope-click-07.wav",
+    "ai/hr-scope-click/hr-scope-click-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "scope",
+    "click",
+    "rifle"
+   ]
+  },
+  "ai/hr-suit-breath": {
+   "family": "unsorted",
+   "says": "slow heavy breathing inside a thick bomb disposal suit helmet, muffled, claustrophobic, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-suit-breath/hr-suit-breath-01.wav",
+    "ai/hr-suit-breath/hr-suit-breath-02.wav",
+    "ai/hr-suit-breath/hr-suit-breath-03.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "breath",
+    "suit",
+    "muffled"
+   ]
+  },
+  "ai/hr-paper-bags": {
+   "family": "unsorted",
+   "says": "brown paper grocery bags set down and dragged across a floor, crinkling paper rustle, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-paper-bags/hr-paper-bags-01.wav",
+    "ai/hr-paper-bags/hr-paper-bags-02.wav",
+    "ai/hr-paper-bags/hr-paper-bags-03.wav",
+    "ai/hr-paper-bags/hr-paper-bags-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "paper",
+    "bags",
+    "food"
+   ]
+  },
+  "ai/hr-splash-echo": {
+   "family": "unsorted",
+   "says": "a heavy bag dropped into water far below in a deep dark shaft, one splash with a long echo, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-splash-echo/hr-splash-echo-01.wav",
+    "ai/hr-splash-echo/hr-splash-echo-02.wav",
+    "ai/hr-splash-echo/hr-splash-echo-03.wav",
+    "ai/hr-splash-echo/hr-splash-echo-04.wav"
    ],
    "gain": 0.5,
    "tags": [
-    "dogs"
-   ]
-  },
-  "ai/tk-tik": {
-   "family": "unsorted",
-   "says": "a sharp dry tick of a claw on wood (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/tk-tik/tk-tik-01.wav",
-    "ai/tk-tik/tk-tik-02.wav",
-    "ai/tk-tik/tk-tik-03.wav",
-    "ai/tk-tik/tk-tik-04.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "tick",
-    "tap"
-   ]
-  },
-  "ai/tk-bolo-swing": {
-   "family": "unsorted",
-   "says": "a fast blade swish through the air (soundgen label, not yet measured)",
-   "source": "ai",
-   "files": [
-    "ai/tk-bolo-swing/tk-bolo-swing-01.wav"
-   ],
-   "gain": 0.5,
-   "tags": [
-    "whoosh",
-    "blade"
+    "splash",
+    "echo",
+    "water"
    ]
   },
   "ai-package/cardboard-rustle": {
