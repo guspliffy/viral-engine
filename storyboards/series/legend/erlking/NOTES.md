@@ -1,14 +1,22 @@
 # NOTES: legend-erlking
 
-## STATE (part 3 thread "Finish Erlking folklore video", 3 Dec ~20:00 Berlin; read THIS first)
-- Spec: SHOT-SPEC.md (header 1-198 + part 1, cfa0463); parts 2/3 -> SHOT-SPEC-P2.md / -P3.md (helpers). DUR 105.89 s 1x = 100.85 s posted.
-- Board split: erl.mjs (core, kit K, ERL_PART filter) + erl-p1/p2/p3.mjs + erl-mix.mjs; recipes engine/soundgen/recipes-erlking.json.
-- Lib fixes r1 (363c73d): puppet FIX 1/3/5 + headTurn, sets FIX 2. DIRECTOR DECISIONS: (D1) `afterFan: [-35,-50,-65]` ON
-  for every king-over-rider shot (ribbons cross the hind legs); (D2) FIX 1 left: robe 39 % off the left edge and the reach
-  tip at the hood's left edge = intended (king too big for the frame; fingers at the hood edge); (D3) flip HAVE.headTurn
-  + HAVE.kingLayers in the part-1 fix round. Sheets: project files design/restyle/fixlibs1-*.jpg.
-- SOL GO: Jonny tapped "Go Sol part checks (3 parts)" 3 Dec 20:19 Berlin (card cmsg_01YCKTvBCTSRKePBnonvhTQZ26tkKDm8ZCuiJqC9Dt7nDw); pass it as the RC message_id for every part check.
-- Fix on test (ledger): board framecheck gate + THREAT SIGN line in the shot spec (count shots w/o threat in first 10 s).
+## STATE (part 3 thread "Finish Erlking folklore video", 3 Dec ~21:55 Berlin; read THIS first)
+- Spec: SHOT-SPEC.md (header 1-198 + part 1), SHOT-SPEC-P2.md, SHOT-SPEC-P3.md (DIRECTOR DECISIONS at their tops bind).
+  DUR 105.87 s 1x = ~100.8 s posted. Board: erl.mjs (core, kit K, HAVE, ERL_PART filter) + erl-p1/p2/p3.mjs; mix erl-mix.mjs.
+- Libs: rounds 1+2 + frost look landed (puppet: layers/afterFan, headTurn, neck, armLook, mirror, handPose, form;
+  people: cover, giftClose, foldMotion, recoil, crush, dismount; horse: gaitBlend, eyeWhite/foam; sets: crownOff,
+  leashFrom, frost ferns; daughters: knobTurn, flowerMist). Sheets: project files design/restyle/fixlibs1-6-*.jpg.
+- Fix rounds from director sheet checks: FIX-P1-1 (done), FIX-P2-1 (done), FIX-P3-1 + FIX-P3-2 (P3-2 builder running:
+  shot 42 POV, cradle carry 52-54, 40 sleeve grip, then part-3 strips).
+- SOL per part (go: card cmsg_01YCKTvBCTSRKePBnonvhTQZ26tkKDm8ZCuiJqC9Dt7nDw, Jonny 20:19 Berlin): pack = orphan branch
+  tmp-sol-erlking-p<n> (prompt.md + strips + contact sheet), RC clones it into D:\viral engine\codex-image-trial\out\
+  sol-erlking-p<n> and runs codex (full paths, -C, no cd); worked twice with no block. P1: 22 items -> SOL-P1.md (fixer
+  running); P2: 16 items -> SOL-P2.md (fixer running); P3: pack after the P3-2 strips.
+- Then: whole-film precheck, board-render draft (crf 17; ~3 s/frame, use the shot cache; framecheck FAILs at 35 FACE_EDGE
+  intended + 43/44 to fix), mix, speed 1.05x -> Jonny. Post pack #folklore #animation #erlking; improvement loop.
+- Sound builder (score er-m01..14, sfx, erl-mix) still running at 21:55; extra cues P2/P3 sent to it.
+- Fix on test (ledger): board framecheck gate + THREAT SIGN line. Cost: this thread $47 at 21:55 Berlin, context 310k
+  (over hand-off line: next thread starts from here).
 
 ## STATE (restyle thread "Restyle and finish Erlking video", 3 Dec ~19:50 Berlin; the next thread reads THIS block)
 - Phase: DESIGN almost done -> next: shot spec by part (helper) -> board (builder) -> Sol per part -> draft = final.
