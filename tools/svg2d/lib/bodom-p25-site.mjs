@@ -51,7 +51,7 @@ export const SHOTS = {
   20: {
     plate: "p06", s: 2.76, light: "site", d: D,
     keys: [[0, 0.395, 0.60, 1.30], [1.6, 0.44, 0.60, 1.32, "soft"], [2.76, 0.445, 0.597, 1.40]],
-    fx: { carp: { x: 235, y: 1262, hd: 127, yaw: 80 }, gulls: GULLS([500, 540], [980, 500], 14, 4, 22) },   // no tent in frame (spec NOT: 21 is the reveal)
+    fx: { carp: { x: 235, y: 1262, hd: 190, yaw: 80 }, gulls: GULLS([500, 540], [980, 500], 14, 4, 22) },   // no tent in frame (spec NOT: 21 is the reveal)
   },
   22: {
     plate: "p06", s: 4.89, light: "site", d: D,
@@ -96,22 +96,20 @@ function soleFoot(L, sx, skin, curl, seed) {   // one sole, origin = the heel's 
 }
 function feetSvg(F, t, light) {
   const L = F.len, I = PLATE_INK, K = "#1a1218", br = Math.sin(6.283 * t / 3.4), curl = bump(t, 2.0, 2.3), fade = clamp((t - 0.75) / 0.5, 0, 1);
-  const skin = litc(light, "#f7a99d"), trs = litc(light, "#6a4a30"), cuff = mix(trs, "#e6d8b8", 0.3), sh = (c) => mix(c, "#1a1420", 0.25), canvas = "#cdb396";
+  const skin = litc(light, "#f7a99d"), trs = "#6b4a32", sh = (c) => mix(c, "#1a1420", 0.25), canvas = "#cdb396";
   const dy = 0.008 * L * br, feet = [[-1, -0.29, -6, 8310], [1, 0.29, 6, 8330]];   // [sx (left foot: big toe on its right), x centre, rotation, seed]
   let s = `<g opacity="${f2(fade)}">`;
   s += `<ellipse cx="0" cy="${f2(-0.4 * L)}" rx="${f2(0.62 * L)}" ry="${f2(0.75 * L)}" fill="#3a3220" opacity="0.14"/>`;   // contact shadow on the canvas
-  for (const [sx, cx, rot] of feet) {   // legs: trousers toward the lens, a turned-up cuff at the ankle, a short bare ankle above it
-    const c = cx * L, w = 0.36 * L;
-    s += tube([[c, 0.2 * L + dy], [c, 0.4 * L + dy], [c, 0.6 * L + dy]], [0.34 * L, 0.38 * L, 0.4 * L], trs, { col: K, w: I, seed: 340 + sx });
-    s += tube([[c + 0.08 * L, 0.3 * L + dy], [c + 0.08 * L, 0.45 * L + dy], [c + 0.08 * L, 0.6 * L + dy]], [0.1 * L, 0.1 * L, 0.1 * L], sh(trs), { line: false });
-    s += shape([[c - 0.23 * L, 0.2 * L + dy], [c + 0.23 * L, 0.2 * L + dy], [c + 0.26 * L, 0.36 * L + dy], [c - 0.26 * L, 0.36 * L + dy]], cuff, { w: I, col: K, jit: 0, seed: 350 + sx });   // the rolled hem
-    s += ink([[c - 0.24 * L, 0.28 * L + dy], [c, 0.3 * L + dy], [c + 0.24 * L, 0.28 * L + dy]], { w: 0.6 * I, col: sh(cuff), seed: 352, taper: 0.3 });
-    s += shape([[c - 0.09 * L, 0.0 + dy], [c + 0.09 * L, 0.0 + dy], [c + 0.1 * L, 0.22 * L + dy], [c - 0.1 * L, 0.22 * L + dy]], skin, { w: I, col: K, jit: 0, seed: 360 + sx });   // ankle (drawn under the sole + cuff)
-    void w;
+  for (const [sx, cx, rot] of feet) {   // legs (Fable fix 2: trousers #6b4a32, no pale cuff block): a short bare ankle, then the trouser leg with a dark hem line, running under the fold
+    const c = cx * L, hem = mix(trs, "#1a1420", 0.25);
+    s += shape([[c - 0.09 * L, 0.0 + dy], [c + 0.09 * L, 0.0 + dy], [c + 0.1 * L, 0.2 * L + dy], [c - 0.1 * L, 0.2 * L + dy]], skin, { w: I, col: K, jit: 0, seed: 360 + sx });   // ankle (drawn under the sole)
+    s += shape([[c - 0.2 * L, 0.17 * L + dy], [c + 0.2 * L, 0.17 * L + dy], [c + 0.25 * L, 0.8 * L + dy], [c - 0.25 * L, 0.8 * L + dy]], trs, { w: I, col: K, jit: 0, seed: 340 + sx });
+    s += shape([[c + 0.08 * L, 0.2 * L + dy], [c + 0.2 * L, 0.17 * L + dy], [c + 0.25 * L, 0.8 * L + dy], [c + 0.1 * L, 0.8 * L + dy]], sh(trs), { line: false });
+    s += shape([[c - 0.2 * L, 0.17 * L + dy], [c + 0.2 * L, 0.17 * L + dy], [c + 0.2 * L, 0.22 * L + dy], [c - 0.2 * L, 0.22 * L + dy]], hem, { line: false });   // the hem
   }
   for (const [sx, cx, rot, sd] of feet) s += `<g transform="translate(${f2(cx * L)},${f2(dy)}) rotate(${f2(rot - (sx > 0 ? 5 : -5) * curl)})">${soleFoot(L, sx, skin, curl, sd)}</g>`;
   // the canvas fold over the legs (the collapsed tent lies on him below the calves): a wavy top edge, a shaded underside band, crease lines
-  const fy = 0.44 * L, top = [[-1.5, 0.12], [-1.0, 0.04], [-0.55, -0.02], [-0.2, 0.03], [0.2, -0.03], [0.6, 0.03], [1.0, 0.05], [1.5, 0.14]].map(([x, y]) => [x * L, fy + y * L]);
+  const fy = 0.62 * L, top = [[-1.5, 0.12], [-1.0, 0.04], [-0.55, -0.02], [-0.2, 0.03], [0.2, -0.03], [0.6, 0.03], [1.0, 0.05], [1.5, 0.14]].map(([x, y]) => [x * L, fy + y * L]);
   const fold = [...top, ...[[1.55, 0.42], [1.1, 0.4], [0.6, 0.36], [0.1, 0.42], [-0.4, 0.37], [-0.95, 0.41], [-1.55, 0.42]].map(([x, y]) => [x * L, fy + y * L])];
   s += shape(fold, canvas, { w: I, col: K, jit: 0, seed: 370 });
   s += shape([...top.map(([x, y]) => [x, y + 0.01 * L]), ...top.slice().reverse().map(([x, y]) => [x, y + 0.14 * L])], mix(canvas, "#6a5440", 0.3), { line: false });
@@ -170,6 +168,21 @@ function walker(c, t, light) {
   const pel = joints(castMember(id, { owner, light }), p, at).Jp.pelvis;
   return { y, svg: shadow(pel[0], y, 0.8 * hd, 0.2) + drawCast(id, p, at, { face: "rest", light }) };
 }
+// Last fix (coordinator): P1 (the notebook officer, full body, ~900 px on screen) walks left to right across the near foreground, cropped by the frame
+// edges, at 0.5-1.5 s and 2.5-3.5 s (replaces the fg trouser columns + stepping shoes). x = pelvis (plate px) at the start / end, hd, floor y (plate px).
+const PASSES = [{ t0: 0.5, t1: 1.5, x0: -60, x1: 900, y: 1500, hd: 200 }, { t0: 2.5, t1: 3.5, x0: -80, x1: 940, y: 1600, hd: 172 }];
+function passSvg(t, light) {
+  let s = "";
+  for (const A of PASSES) {
+    if (t < A.t0 || t > A.t1) continue;
+    const id = "p1", k = kOf(id, A.hd), yaw = 90, owner = "pass22." + A.t0, T = 0.62, tune = { T, stance: T * 0.65, step: 0.34 };
+    const wk = (u) => walk(u, { gait: "quiet", view: yaw, tune, blinks: [] }, castSet(id));
+    const u = (t - A.t0) / (A.t1 - A.t0), x = A.x0 + (A.x1 - A.x0) * u, z0 = wk(0).root[2], p = wk(t - A.t0 + 0.3);
+    const at = { x: x - z0 * k, y: A.y, k, yaw, owner }, pel = joints(castMember(id, { owner, light }), p, at).Jp.pelvis;
+    s += shadow(pel[0], A.y, 0.8 * A.hd, 0.24) + drawCast(id, p, at, { face: "rest", light });
+  }
+  return s;
+}
 function policeSvg(t, light) {
   let s = "";
   { const id = "p1", c = POLICE.p1, k = kOf(id, c.hd), owner = "p1.22", P = propOf(castSet(id));   // writes in the notebook, looks up at 2.0 (too late)
@@ -217,10 +230,9 @@ function stepsSvg(t) {
     const u1 = (t - a + 0.4) / 0.4, u2 = (t - (a + 0.3)) / 0.45;
     if (u1 <= 0 || u2 >= 1) continue;
     const [px, py, , plen] = PRINTS[pi], e1 = u1 < 1 ? ez(u1) : 1, e2 = u2 > 0 ? ez(u2) : 0, off = d * (-480 * (1 - e1) + 480 * e2), lift = 60 * Math.sin(Math.PI * clamp(u1, 0, 1)) * (u2 > 0 ? 0 : 1) + 60 * Math.sin(Math.PI * clamp(u2, 0, 1));
-    const y = py - lift, id = "p25st" + pi, shoe = crowdShoe(kind, { x: px + d * 0.22 * 140 + off, y, len: 140, dir: d, leg: 520, seed: 8340 + Math.round(a * 10) });
-    // the trouser leg fades out above the knee (a soft top, not a pole): mask gradient from 110 px to 420 px above the shoe
-    s += `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${f2(y - 110)}" x2="0" y2="${f2(y - 420)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`
-      + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="4000" height="4000"><rect x="-1000" y="-1000" width="4000" height="4000" fill="url(#${id}g)"/></mask><g mask="url(#${id}m)">${shoe}</g>`;
+    const y = py - lift, shoe = crowdShoe(kind, { x: px + d * 0.22 * 140 + off, y, len: 140, dir: d, leg: 1300, legCol: "#5a5560", seed: 8340 + Math.round(a * 10) });
+    // Fable fix 7: the leg is an opaque inked #5a5560 trouser (no fade mask), shoe on the print
+    s += shoe;
   }
   return s;
 }
@@ -262,8 +274,7 @@ export function shotFrame(id, t, o = {}) {
     const W = CROWD.map((c) => walker(c, t, light));
     const front = [...W.map((w) => ({ y: w.y, svg: w.svg })), { y: 1430, svg: policeSvg(t, light) }].sort((a, b) => a.y - b.y);
     slots.push({ at: 1.0, svg: front.map((w) => w.svg).join("") });
-    slots.push({ at: 1.0, svg: stepsSvg(t) });
-    slots.push({ at: "fg", space: "screen", svg: LEGS.map((L) => legsSvg(t, L)).join("") });
+    slots.push({ at: 1.0, svg: passSvg(t, light) });
   }
   return Q.svgFrame(Q.drawPlate(P, cam, slots, { bg: o.bg }));
 }

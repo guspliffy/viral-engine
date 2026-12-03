@@ -278,28 +278,34 @@ function handOpen(o) {
   let s = shape([[X(-0.2), Y(-0.04)], [X(-0.27), Y(-0.34)], [X(-0.22), Y(-0.52)], [X(0.22), Y(-0.52)], [X(0.27), Y(-0.34)], [X(0.2), Y(-0.04)]], skin, { w: I, col: K, jit: 0, seed: 811 });
   s += shape([[X(0.27), Y(-0.34)], [X(0.22), Y(-0.52)], [X(0.1), Y(-0.5)], [X(0.14), Y(-0.1)], [X(0.2), Y(-0.04)]], shd, { line: false });
   const fing = [[-0.165, -0.14, 0.50], [-0.055, -0.04, 0.56], [0.055, 0.05, 0.52], [0.165, 0.15, 0.42]];
+  const rnd = (pts, w, fill, ln) => {   // a finger / thumb with a ROUND end: ink stroke, then the skin stroke on top (round caps), one quadratic through the three points
+    const [p0, pm, p1] = pts, c = [2 * pm[0] - 0.5 * (p0[0] + p1[0]), 2 * pm[1] - 0.5 * (p0[1] + p1[1])], d = `M${f2(p0[0])},${f2(p0[1])}Q${f2(c[0])},${f2(c[1])} ${f2(p1[0])},${f2(p1[1])}`;
+    return `<path d="${d}" fill="none" stroke="${K}" stroke-width="${f2(w + 2 * I * 0.9)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${f2(w)}" stroke-linecap="round"/>` + (ln ? `<path d="${d}" fill="none" stroke="${shd}" stroke-width="${f2(w * 0.28)}" stroke-linecap="round" transform="translate(${f2(fl * 0.03 * L)},0)" opacity="0.8"/>` : "");
+  };
   for (const [bx, a, len] of fing) {
     const ang = (a * 1.7 - curl * 0.1 * Math.sign(bx)) , ln = len * (1 - 0.5 * curl), dx = Math.sin(ang), dy = -Math.cos(ang), base = [X(bx), Y(-0.48)], w0 = 0.125 * L;
     const mid = [base[0] + fl * dx * ln * L * 0.5, base[1] + dy * ln * L * 0.5 + curl * 0.07 * L], tip = [base[0] + fl * dx * ln * L, base[1] + dy * ln * L + curl * 0.16 * L];
-    s += tube([base, mid, tip], [w0, 0.92 * w0, 0.78 * w0], skin, { col: K, w: I * 0.9, seed: 820 + Math.round(bx * 100) });
-    s += tube([[base[0] + fl * 0.03 * L, base[1]], [mid[0] + fl * 0.03 * L, mid[1]], [tip[0] + fl * 0.02 * L, tip[1]]], [0.03 * L, 0.03 * L, 0.02 * L], shd, { line: false });
+    s += rnd([base, mid, tip], 0.85 * w0, skin, true);
   }
   const tb = [X(-0.2), Y(-0.2)], tt = [X(-0.52), Y(-0.42 + 0.1 * curl)];
-  s += tube([tb, [(tb[0] + tt[0]) / 2, (tb[1] + tt[1]) / 2 - 0.02 * L], tt], [0.15 * L, 0.13 * L, 0.11 * L], skin, { col: K, w: I * 0.9, seed: 830 });
+  s += rnd([tb, [(tb[0] + tt[0]) / 2, (tb[1] + tt[1]) / 2 - 0.02 * L], tt], 0.13 * L, skin, false);
   return `<g transform="translate(${f2(o.x)},${f2(o.y)}) rotate(${f2(o.ang)})">${s}</g>`;
 }
 // shot 3: Nils PRONE on the canvas, seen from the high side: trousers + bare feet toward the left, white shirt, head right, the left arm stretched
 // forward with the open hand on the canvas. Origin = the hip (plate px), hd = head height; x right toward the head, y down. No limb under the canvas.
 function proneSvg(F, t, light) {
   const h = F.hd, br = Math.sin(6.283 * t / 3.4), up = 0.018 * h * (0.5 + 0.5 * br);
-  const cu = (a, b) => clamp((t - a) / (b - a), 0, 1), bump = (a, b) => Math.sin(Math.PI * cu(a, b)), curl = Math.max(bump(1.0, 1.3), bump(1.7, 2.0));
-  const slide = -0.07 * h * curl, trs = litc(light, "#6a4a30"), shirt = litc(light, "#f2eee6"), skin = litc(light, "#f7a99d"), sh = (c) => mix(c, "#1a1420", 0.22), P = ([x, y]) => [x * h, y * h], I = PLATE_INK;
+  const cu = (a, b) => clamp((t - a) / (b - a), 0, 1), bump = (a, b) => Math.sin(Math.PI * cu(a, b)), curl = Math.max(bump(1.0, 1.3), bump(1.7, 2.0)), hcurl = 0.4 + 0.5 * curl;
+  const slide = -0.07 * h * curl, trs = "#6b4a32", shirt = "#efe9dc", skin = litc(light, "#f7a99d"), sh = (c) => mix(c, "#1a1420", 0.22), P = ([x, y]) => [x * h, y * h], I = PLATE_INK;
   const pts = (a) => a.map(P);
   let s = `<ellipse cx="${f2(0.9 * h)}" cy="${f2(0.62 * h)}" rx="${f2(3.2 * h)}" ry="${f2(0.28 * h)}" fill="#3a3220" opacity="0.18"/>`;   // contact shadow on the canvas
-  s += bareFoot({ x: -2.78 * h, y: 0.72 * h, len: 0.95 * h, dir: -1, leg: 0, skin, seed: 8310 }) + bareFoot({ x: -2.72 * h, y: 0.48 * h, len: 0.95 * h, dir: -1, leg: 0, skin, seed: 8330 });
+  const KB = 25 * Math.PI / 180, th0 = Math.atan2(0.12, 1.05), sh0 = th0 - KB, kn = [-1.1, 0.10], an = [kn[0] - 1.0 * Math.cos(sh0), kn[1] + 1.0 * Math.sin(sh0)];
+  s += bareFoot({ x: -2.78 * h, y: 0.72 * h, len: 0.95 * h, dir: -1, leg: 0, skin, seed: 8310 }) + bareFoot({ x: (-2.72 + (an[0] + 2.1)) * h, y: (0.48 + (an[1] - 0.33)) * h, len: 0.95 * h, dir: -1, leg: 0, skin, seed: 8330 });
+  // Fable fix 2: the far leg (dy -0.12) bent 25 deg at the knee (thigh 6.5 deg down, shin 18.5 deg up), the near leg straight
   for (const [dy, sd] of [[-0.12, 301], [0.2, 311]]) {
-    s += tube(pts([[-0.05, 0.1 + dy], [-1.1, 0.22 + dy], [-2.1, 0.45 + dy]]), [0.62 * h, 0.5 * h, 0.4 * h], trs, { col: INKC, w: I, seed: sd });
-    s += tube(pts([[-0.05, 0.16 + dy], [-1.1, 0.32 + dy], [-2.1, 0.55 + dy]]), [0.12 * h, 0.1 * h, 0.08 * h], sh(trs), { line: false });
+    const ax = dy < 0 ? [[-0.05, 0.1 + dy], kn, an] : [[-0.05, 0.1 + dy], [-1.1, 0.22 + dy], [-2.1, 0.45 + dy]];
+    s += tube(pts(ax), [0.62 * h, 0.5 * h, 0.4 * h], trs, { col: INKC, w: I, seed: sd });
+    s += tube(pts(ax.map(([x, y]) => [x, y + 0.06])), [0.12 * h, 0.1 * h, 0.08 * h], sh(trs), { line: false });
   }
   s += ink(pts([[-1.05, 0.0], [-1.0, 0.2], [-1.08, 0.4]]), { w: 0.7 * I, col: sh(trs), seed: 312, taper: 0.4 }) + ink(pts([[-1.0, 0.3], [-0.95, 0.5], [-1.03, 0.66]]), { w: 0.6 * I, col: sh(trs), seed: 313, taper: 0.4 });   // the fold behind each knee
   s += tube(pts([[0, 0.05 - up / h], [0.7, -0.08 - up / h], [1.35, -0.28 - 1.4 * up / h]]), [0.8 * h + 2 * up, 0.9 * h + 3 * up, 0.92 * h + 3 * up], shirt, { col: INKC, w: I, seed: 320 });
@@ -310,8 +316,9 @@ function proneSvg(F, t, light) {
   s += tube([[sx, sy], [ex, ey], [wx - 0.25 * h, wy - 0.02 * h]], [0.4 * h, 0.34 * h, 0.3 * h], shirt, { col: INKC, w: I, seed: 330 });
   s += ink([[ex - 0.1 * h, ey - 0.12 * h], [ex - 0.02 * h, ey + 0.02 * h], [ex + 0.06 * h, ey - 0.1 * h]], { w: 0.7 * I, col: sh(shirt), seed: 331, taper: 0.3 });   // the crease at the elbow
   s += shape([[wx - 0.34 * h, wy - 0.16 * h], [wx - 0.12 * h, wy - 0.12 * h], [wx - 0.12 * h, wy + 0.12 * h], [wx - 0.34 * h, wy + 0.15 * h]], mix(shirt, "#ffffff", 0.2), { w: 0.8 * I, col: INKC, jit: 0, seed: 332 });   // the cuff
-  s += handOpen({ x: wx - 0.12 * h, y: wy, ang: 90, L: 1.0 * h, curl, skin, flip: true, w: I });
-  s += `<g transform="translate(${f2(1.95 * h)},${f2(-0.62 * h - 1.6 * up)}) rotate(${f2(6 + 0.8 * br)})">${teenHead("nils", "sleep", { HD: 0.98 * h, yaw: 72, light })}</g>`;
+  s += handOpen({ x: wx - 0.12 * h, y: wy, ang: 90, L: 1.0 * h, curl: hcurl, skin, flip: true, w: I });
+  // Fable fix 2: the head rolled ~80 deg, the cheek on the canvas (Sol hero 03): crown toward the right, the face turned down the picture, 3/4 view
+  s += `<g transform="translate(${f2(2.0 * h)},${f2(-0.42 * h - 1.6 * up)}) rotate(${f2(80 + 0.8 * br)})">${teenHead("nils", "sleep", { HD: 0.98 * h, yaw: 30, light })}</g>`;
   return s;
 }
 // shot 21: Nils on his side (kit lieSide, head left, knees up, bare feet right), the HK teen; the finger twitch at F.twitch, the breath from the move
@@ -393,10 +400,11 @@ export function shotFrame(id, t, o = {}) {
   if (fx.flat) {
     slots.push({ at: "near", svg: tentOn(fx.flat, t, S.light) });
     const nid = "p25cv" + id, F = fx.flat, bb = T2 ? T2.tentBox("flatHigh", { x: F.x, y: F.y, scale: F.scale }) : [0, 0, 0, 0];
+    // Fable fix 2: the sun patches lie UNDER Nils (he is opaque)
+    if (fx.sun) slots.push({ at: 1.0, svg: sunSvg(fx.sun, t, null) });
     if (fx.prone) slots.push({ at: 1.0, svg: `<g opacity="0.4" fill="#8a7050"><ellipse cx="735" cy="930" rx="60" ry="17"/><ellipse cx="775" cy="985" rx="38" ry="13"/></g>` });
     if (fx.prone) slots.push({ at: 1.0, svg: `<g transform="translate(${fx.prone.x},${fx.prone.y})">${proneSvg(fx.prone, t, S.light)}</g>` });
     if (fx.side) slots.push({ at: 1.0, svg: sideSvg(fx.side, t, S.light) });
-    if (fx.sun) slots.push({ at: 1.0, svg: sunSvg(fx.sun, t, null) });
     if (fx.carp) slots.push({ at: "fg", space: "screen", svg: carpSvg(t, S.light) });
     void nid; void bb;
   }

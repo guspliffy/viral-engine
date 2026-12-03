@@ -249,7 +249,15 @@ const HAIRDEF = {
     const behind = o.capOff ? lying() : "";
     if (v === "back") return { behind, front: o.capOff ? "" : S(U(-1.08, -0.46, -1.02, -1.0, -0.2, -1.22, 0.7, -1.14, 1.08, -0.86, 1.08, -0.46, 0, -0.55), TW, { seed: sk + 91 }) + FN(U(-0.9, -0.62, -0.05, -1.17, 0.9, -0.66), { col: dk(TW, 0.4) }), nape: true };
     const mx = q ? f : 1;
-    if (v !== "side") front += crop(-1) + crop(1);
+    if (o.capOff) {   // Fable fix 3: the cap off = a short brown hair cap #4a3426 (hero-01), hairline ~0.45 hh above the brows, sideburns the same colour, no grey crop patches
+      const HC = T.S("#4a3426"), HCS = mix(HC, "#000000", 0.28), S2 = (pts, op = {}) => S(pts, HC, { seed: sk + 120, ...op });
+      let hr;
+      if (v === "side") hr = S2(U(0.84, -0.8, 0.6, -0.86, 0.1, -0.8, -0.3, -0.6, -0.5, -0.3, -0.58, 0.1, -0.62, 0.5, -0.85, 0.5, -0.98, 0.0, -1.06, -0.5, -0.95, -0.98, -0.3, -1.22, 0.5, -1.14, 0.9, -0.9));
+      else hr = S2(UH(-1.0, -0.5, -1.06, -0.85, -0.75, -1.15, 0, -1.26, 0.75, -1.15, 1.06, -0.85, 1.0, -0.5, 0.97, -0.1, 0.84, -0.14, 0.82, -0.5, 0.82, -0.78, 0.5, -0.88, 0, -0.84, -0.5, -0.88, -0.82, -0.78, -0.82, -0.5, -0.84, -0.14, -0.97, -0.1));
+      hr += F(v === "side" ? U(-0.2, -1.2, 0.5, -1.12, 0.85, -0.9, 0.5, -0.98, -0.1, -1.04) : UH(0.3, -1.22, 0.75, -1.12, 1.02, -0.85, 0.7, -0.98, 0.3, -1.06), HCS);
+      for (let i = 0; i < 5; i++) { const x0 = -0.6 + i * 0.3; hr += FN(UH(x0, -0.95, x0 * 0.8 - 0.05, -1.1, x0 * 0.6 - 0.12, -1.22), { col: HCS, op: 0.8, seed: sk + 122 + i }); }
+      front += hr;
+    } else if (v !== "side") front += crop(-1) + crop(1);
     else front += F(U(-0.15, -0.52, -0.02, -0.5, 0.02, -0.2, -0.16, -0.16), HAIR) + F(U(-0.98, -0.2, -0.7, -0.1, -0.6, 0.55, -0.85, 0.5), HAIR);
     if (!o.capOff) {
       const crown = v === "side" ? U(-1.05, -0.45, -1.0, -0.95, -0.3, -1.2, 0.5, -1.12, 0.88, -0.84, 0.92, -0.56, 0, -0.52)
@@ -420,8 +428,8 @@ function garment(id, c, G, o, T) {
       free += legShade(T.C(dk("#5e5868")));
       if (tex && Math.abs(G.sY) < 0.6) for (const S_ of ["L", "R"]) free += FN([lp(J["hip" + S_], J["knee" + S_], 0.35), lp(J["hip" + S_], J["knee" + S_], 0.95)], sk + 70);   // trouser crease to the knee
     } else if (out === "tent") {
-      const SH = T.C("#dfe3ee");
-      clip += shadeSide(T.C(dk("#dfe3ee")));
+      const SH = T.C("#efe9dc");
+      clip += shadeSide(T.C(dk("#efe9dc")));
       clip += [[-0.5, 0.75, -0.2, 0.55], [0.45, 0.8, 0.2, 0.6], [-0.6, 0.35, -0.3, 0.2], [0.5, 0.3, 0.25, 0.12]].map(([a, b, c2, d], i) => FN([Tp(a, b), Tp((a + c2) / 2 + 0.05, (b + d) / 2), Tp(c2, d)], sk + 80 + i)).join("");   // 4 creases
       if (front) { clip += L([Tp(fx(0), 0.98), Tp(fx(0.02), -0.2)], INK, IW, sk + 85); for (const v of [0.78, 0.52, 0.26]) clip += btn(Tp(fx(0.05), v), 0.032 * k, T.C("#f4f0ea"), INK, sk + 86); for (const s of [-1, 1]) clip += S([Tp(fx(s * 0.04), 1.02), Tp(fx(s * 0.42), 0.99), Tp(fx(s * 0.2), 0.84)], SH, IW, sk + 88 + s); }
       clip += L([Tp(0.15, 0.02), Tp(0.45, -0.06), Tp(0.8, 0.02)], INK, IW, sk + 90);   // one tail out (its hem line)
@@ -505,7 +513,7 @@ function highLayer(id, c, G, o, T) {
   let s = "", depth = -1e9;
   const far = ["L", "R"].sort((a, b) => sd * (J["shoulder" + b][0] - J["shoulder" + a][0]))[0];
   const sleeveFrac = id === "seppo" ? 0.6 : 1;
-  const cloth = id === "nils" ? (o.outfit === "tent" ? "#dfe3ee" : o.outfit === "hospital" ? "#f0eee6" : "#4a3028") : id === "seppo" ? "#4f66b0" : id === "maila" ? "#cb4a30" : "#6f9a6a";
+  const cloth = id === "nils" ? (o.outfit === "tent" ? "#efe9dc" : o.outfit === "hospital" ? "#f0eee6" : "#4a3028") : id === "seppo" ? "#4f66b0" : id === "maila" ? "#cb4a30" : "#6f9a6a";
   const hand = (S) => { const sh = J["shoulder" + S], el = J["elbow" + S], wr = J["wrist" + S], l1 = d2(sh, el), l2 = d2(el, wr), tot = l1 + l2 || 1; const at = (u) => { const L_ = u * tot; return L_ <= l1 ? lp(sh, el, L_ / (l1 || 1)) : lp(el, wr, (L_ - l1) / (l2 || 1)); }; const wid = (u) => { const e = l1 / tot; return u <= e ? aw * (1 - 0.15 * u / e) : aw * (0.85 - 0.15 * (u - e) / (1 - e)); }; return { sh, el, wr, at, wid, l1, tot }; };
   if (!o.bag) for (const S of ["L", "R"]) {
     if (!seen(S)) continue;
@@ -570,7 +578,7 @@ export function teen(id, o = {}) {
   const T = toner(o.light), hosp = id === "nils" && o.outfit === "hospital";
   const SKC = T.S(hosp ? "#f6bdb2" : "#f7a99d");
   const cloth = {
-    nils: o.outfit === "tent" ? { top: "#dfe3ee", bot: "#5e5868", shoe: o.feet === "socks" ? ["#8a8f96", "shoe"] : ["#f7a99d", "bare"] } : hosp ? { top: "#f0eee6", bot: "#f0eee6", shoe: ["#f6bdb2", "bare"] } : { top: "#4a3028", bot: "#5e5868", shoe: ["#8a5a36", "shoe"] },
+    nils: o.outfit === "tent" ? { top: "#efe9dc", bot: "#6b4a32", shoe: o.feet === "socks" ? ["#8a8f96", "shoe"] : ["#f7a99d", "bare"] } : hosp ? { top: "#f0eee6", bot: "#f0eee6", shoe: ["#f6bdb2", "bare"] } : { top: "#4a3028", bot: "#5e5868", shoe: ["#8a5a36", "shoe"] },
     seppo: { top: "#4f66b0", bot: "#5e3729", shoe: ["#2a1d1a", "boot"], sleeve: 0.6 },
     maila: { top: "#cb4a30", bot: "#3d4f7a", shoe: ["#f4e6c6", "shoe"] },
     anja: { top: "#6f9a6a", bot: "#7f8fc4", shoe: ["#34405a", "shoe"] },
