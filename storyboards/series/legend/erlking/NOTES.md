@@ -19,7 +19,7 @@
 - Libs so far (current look, BELOW the new bar): legend-erlking-sets.mjs ES (154b556, FIX-SETS-1 done: crooked alders,
   curling fog, rose sky steps; only P-FOREST plate has new alders), legend-erlking-people.mjs EP (kit skins, ab697ba,
   stiff), legend-erlking-king.mjs EK (d233b94, king only, crude: box torso, tube train; daughters + flower NOT built),
-  legend-erlking-horse.mjs EH (builder running at hand-off). Sheets: project files videos/folklore-legend/erlking/design/.
+  legend-erlking-horse.mjs EH (8ab0006: 10 gaits, seat/horn/hook/bit anchors, contactcheck 5 intended; OPEN: front + 3/4-front views weak, slide hind slip, mane spiky, legs angular, EP needs anchors().gripL for the reins). Sheets: project files videos/folklore-legend/erlking/design/.
 - If the restyle is picked: people = legend.mjs construction (woman/kid/keeper base), drop the kit skins; sets get a
   MOODS table + mood(threat) + grade + lightBlobs from legend-mexico.mjs and painterly marks; king to the Lechuza owl's
   detail (lechuza() in legend-mexico.mjs is the bar); layouts, cameras and the shot map stay.
