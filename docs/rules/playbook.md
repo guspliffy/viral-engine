@@ -152,6 +152,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 5. Sol round(s)
 
+- **Since 3 Dec (ON TRIAL from the next new video): Sol checks each part (~15 shots) right after it is built, the same builder fixes it, no Sol round after the draft unless Jonny asks, and the draft (board-render crf 17, final mix, 1.05x) is the final; details `workflow.md` "The Sol check" top box.** The lines below apply to older videos and to a round he asks for. [W Sol; ON TRIAL since 3 Dec]
+
 - Sol = GPT-6.2 Sol xhigh in Codex on Jonny's PC, own Remote Control session, never the video file [W Sol 3; IN FORCE]
 - The prompt is SOL filled: story chain with times, his notes, KNOWN AND INTENDED from PRECHECK.md, sheet and strip paths, his watch list (movement; arms, feet, heads, necks; contacts; unnatural scenes; glitches; logic), last line VERDICT [SOL; IN FORCE since 2 Dec]
 - Sol on medium/high for images and design help, xhigh only for glitch checks [m:design-questions-to-sol (memory only); IN FORCE]
@@ -163,7 +165,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 6. Final render, cover, post pack, delivery
 
-- One full render after Sol's PASS or the last fixes; a second needs a reason in DELIVERY.md; start it in the background and end the turn [W rule 7; IN FORCE]
+- New videos (3 Dec trial): his OK on the draft is the delivery, no separate full render. Older videos: one full render after Sol's PASS or the last fixes; a second needs a reason in DELIVERY.md; start it in the background and end the turn [W rule 7; IN FORCE]
 - Look at the final's contact and phone sheets yourself; no review B unless the cut changed [W 7; IN FORCE]
 - Posted speed 1.05x: `node tools/svg2d/speed.mjs <final-1x.mp4>` [P; IN FORCE since 1 Dec]
 - Covers painted in Codex from a prompt + 2-3 clean frames, never a render frame; deliver lettered + clean [P; IN FORCE since 28 Nov]
