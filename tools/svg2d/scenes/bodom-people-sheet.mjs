@@ -4,7 +4,7 @@
 // Deterministic: clip time only. Labels on the margin only.
 import * as B from "../lib/crime-bodom-people.mjs";
 const MODE = process.env.BOSHEET || "people";
-const SZ = { people: [2000, 3000], "people-b": [3400, 3000], strip: [3040, 760], faces: [3000, 2300], killer: [3000, 2000], frame0: [1080, 1920], motion: [3000, 2900], phone: [1440, 1280], feet: [2400, 1500], strips: [3000, 3000] };
+const SZ = { poses: [3000, 1400], people: [2000, 3000], "people-b": [3400, 3000], strip: [3040, 760], faces: [3000, 2300], killer: [3000, 2000], frame0: [1080, 1920], motion: [3000, 2900], phone: [1440, 1280], feet: [2400, 1500], strips: [3000, 3000] };
 export const [W, H] = SZ[MODE] || [3000, 2000];
 export const FPS = 30, DUR = 1;
 let BODY = "", TT = 0;
@@ -34,6 +34,9 @@ if (MODE === "killer") { let s = "";
   s += `<svg x="1500" y="1100" width="500" height="800" viewBox="0 0 500 800">${B.K3({ t: 0.7, x: 250, y: 500, W: 500, H: 800 })}</svg>` + lab("K3 glove", 1500, 1810, 20);
   s += at(B.K4({ t: 0 }), 2200, 1150, 0.8) + at(B.K5({ push: 0 }), 2500, 1100, 0.7) + at(B.K5({ push: 1 }), 2700, 1100, 0.7) + at(B.K5({ push: 0 }), 2900, 1100, 0.2) + at(B.K6({ px: 340 }), 2400, 1940, 1) + at(B.cast("nils", { k: 0.45, e: e0, pose: "rest" }), 2650, 1940, 0.45) + lab("K4 / K5 820+273 / K6 340 beside Nils (same scale)", 2000, 1990, 20);
   BODY = wrap(s); }
+if (MODE === "poses") { let s = ""; const cells = [["nils", "stand", B.POSE.stand], ["carpenter", "walk 0.0", B.POSE.walk(0)], ["carpenter", "walk 0.25", B.POSE.walk(0.25)], ["judge2", "seated (6, 31)", B.POSE.seated], ["nils", "62 cuffed, bowed (30, 31)", B.POSE.cuffedBow, { variant: "old62suit" }], ["nils", "astride (7)", B.POSE.astride], ["maila", "pillion (7)", B.POSE.pillion], ["conscript", "kneel (M9, K1)", B.POSE.kneel], ["boy1", "prone on elbows (32, 34)", B.POSE.prone], ["nils", "lie-side (3, 21)", B.POSE.lieSide, { variant: "tent", bare: 1 }], ["nils", "M8 start: on the elbow", B.POSE.elbow, { variant: "tent" }], ["nils", "M8 end: on his back", B.POSE.lieBack, { variant: "tent" }]];
+  cells.forEach(([id, l, J, o = {}], i) => { const x = 150 + (i % 6) * 480, y = 620 + Math.floor(i / 6) * 700, k = 0.55; s += `<line x1="${x - 220}" x2="${x + 220}" y1="${y}" y2="${y}" stroke="#8a7a6a" stroke-width="3"/><g transform="translate(${x},${y}) scale(${k})">${B.rig(id, { ...J, x: 0, y: J.y ?? -0.51 * B.H(id) }, { k, at: [x, y], ground: true, ...o })}</g>` + lab(id + ": " + l, x - 200, y + 50, 22); });
+  BODY = wrap(s + lab("P1 jointed poses (bones constant, joints bend; the lowest point on the floor line)", 20, 40, 28)); }
 if (MODE === "motion") { let s = ""; for (let m = 1; m <= 11; m++) { const i = m - 1, col = i % 2, row = Math.floor(i / 2), ox = col * 1500, oy = row * 480; B.setTime(0.5);
     for (let f = 0; f < 8; f++) s += at(B.M[m](f / 7), ox + 90 + f * 175, oy + 440, 0.22);
     s += lab(`M${m} ${B.MOVES[m].name} (${B.MOVES[m].dur}s, ${B.MOVES[m].who}) 8 frames`, ox + 10, oy + 30, 22) + `<line x1="${ox}" x2="${ox + 1480}" y1="${oy + 442}" y2="${oy + 442}" stroke="#8a7a6a"/>`; }
@@ -75,4 +78,5 @@ if (MODE === "strips") { let s = ""; const N = 9, CW = 330, T = (i) => (i / (N -
   return BODY; };
 export function draw(t) { TT = t; return build(); }
 export const TIMELINE = [{ id: MODE, at: 0, end: 0.99 }];
+// T3: BOSHEET=poses = P1 jointed pose cells (rig / POSE in the people lib)
 export const probe = () => null;

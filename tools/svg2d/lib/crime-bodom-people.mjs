@@ -282,3 +282,154 @@ const M10 = (u, o = {}) => { const a = sw(0, 1, u); return `<g transform="transl
 const M11 = (u, o = {}) => { const a = sw(0.1, 0.9, u); return `<g transform="rotate(-82) translate(0,0)"><g transform="translate(${n(-0.1 * H("boy1") * 0)},0)">${cast("boy1", { q: 0.4, arms: [{ fk: [80, 100, 1], pose: "grip" }, { fk: [80, 100, -1], pose: "grip" }], still: true })}</g></g><g transform="translate(240,${n(-60 + a * 0.14 * H("boy1"))})">${ph(110, 60, "binocs")}</g>`; };
 export const M = { 1: M1, 2: M2, 3: M3, 4: M4, 5: M5, 6: M6, 7: M7, 8: M8, 9: M9, 10: M10, 11: M11 };
 export const MOVES = { 1: { name: "walk", dur: 1.1, who: "carpenter" }, 2: { name: "ride + pillion", dur: 2.3, who: "all four" }, 3: { name: "climb off", dur: 0.9, who: "nils" }, 4: { name: "jump down", dur: 0.7, who: "maila" }, 5: { name: "helmet off", dur: 0.7, who: "nils" }, 6: { name: "push a bike", dur: 1.2, who: "seppo+anja" }, 7: { name: "stand up", dur: 0.7, who: "K6 / judges" }, 8: { name: "lie down", dur: 0.9, who: "nils" }, 9: { name: "kneel", dur: 0.5, who: "searcher" }, 10: { name: "head bows", dur: 0.8, who: "nils 62" }, 11: { name: "prone, binoculars lower", dur: 0.5, who: "boys" } };
+
+// ================================================================ T3 (Opus senior builder, 3 Dec 2026): FABLE-CHECK F2 + F3 (people side) + P1
+// USAGE (added; the director reads this)
+//   head2(id, e, o) -> svg: the head at o.px (chin to crown), origin = skull centre; e.prof 1 = profile (faces +x), e.back 1 = back of the head;
+//     hat / quiff / braid parts follow the view. o.variant as cast().
+//   lyingInBag(id, o) -> svg in FRAME px: a sleeper drawn ALONG A BODY AXIS (never an upright fig). o: head [x,y] = head centre, hip [x,y],
+//     hpx (chin-to-crown px) [180], roll (deg from upright, crown toward the axis start) [50], e (face fields) [asleep], wS / wH (bag width px at
+//     the shoulder / hip) [1.25 / 1.65 hpx], col (bag fill) [BAGC[id]], dark 0..1 (DAWN shade on the bag) [0.42], sink (head in the pillow) [0.3],
+//     pillow colour [rolled clothes of id], t (clip time), ph (breath offset s) [0], breath px [5] period 4.2 s, band true (turned-back flannel
+//     #d9cdb4, 45 px, U under the chin), arm { elbow, wrist } a forearm lying on top of the bag (attachedArm), hand { root, wrist, ang } an open
+//     hand reaching out of the bag (attachedArm), hairLock (Maila: hair across the cheek + red clip) [id === maila], quilt [6] lines.
+//     Returns { svg, top } (top = the bag's upper edge polyline, for the valley / rim). Logs arms + hands (armcheck / handcheck).
+//   KNEEL_OUT(pose, t) -> [[u, v]] metres: the killer (one heavy body, D3) kneeling on one knee outside the lake wall, bent over it, the knife
+//     arm on +u (door side), elbow out, a light gap between forearm and torso. pose = { lean deg [0], g size [1], wk width squeeze [1] (true proportions;
+//     the frame-0 scene fits it to the slope so the shadow READS as a man on screen), grow 0..1 (+6 % lean-in), arm 0..1 (elbow travels down-forward), el / elD / fi (elbow start, its travel, fist; body metres) }. For SETS shadowOnCanvas(K, KNEEL_OUT, pose, t, { at }).
+//   rig(id, J, o) -> svg card (y 0 = floor, x 0 = under the hip joint at J.x): THE JOINTED PROFILE BODY (faces +x; o.fs -1 mirrors).
+//     J = { x, y (hip joint, card px; y negative = above the floor), R (deg, whole-body roll about the hip, + clockwise), trunk (deg from up,
+//     + forward), neck (deg, + chin down), legs [[thigh deg from down + forward, knee bend deg, foot deg], far, near], arms [[shoulder deg from
+//     down + forward, elbow bend deg, hand pose], far, near], e (face), back (head seen from behind) }. Bones are constant (thigh 0.245 H,
+//     shin 0.235, upper arm 0.185, forearm 0.16, trunk 0.29, neck 0.04; hand 0.09). o.k scale, o.at [x,y] frame origin of the card (logs),
+//     o.ground true = the lowest point lands on y 0, o.bare bare feet, o.variant, o.owner. Logs both arms + hands.
+//   POSE.stand | walk(ph) | seated | astride | pillion | kneel | prone | lieSide | lieBack | elbow (M8 start) -> J ;  mixJ(A, B, u) blends joint by joint.
+const T3 = { };
+const v2 = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, s) => [a[0] * s, a[1] * s], len: (a) => Math.hypot(a[0], a[1]),
+  nrm: (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; }, rot: (a, deg) => { const c = Math.cos(deg * PI / 180), s = Math.sin(deg * PI / 180); return [a[0] * c - a[1] * s, a[0] * s + a[1] * c]; } };
+const dn = (deg) => [Math.sin(deg * PI / 180), Math.cos(deg * PI / 180)];      // a limb direction: deg from straight down, + toward +x
+const pd = (pts, close = true) => { if (pts.length < 3) return ""; let d = `M${n(pts[0][0])},${n(pts[0][1])}`; for (let i = 1; i < pts.length; i++) d += `L${n(pts[i][0])},${n(pts[i][1])}`; return d + (close ? "Z" : ""); };
+// a smooth closed path through pts (quadratic through the mid points)
+const sd = (pts) => { const m = pts.length; if (m < 3) return ""; const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let s = mid(pts[m - 1], pts[0]), d = `M${n(s[0])},${n(s[1])}`;
+  for (let i = 0; i < m; i++) { const p = pts[i], q = mid(p, pts[(i + 1) % m]); d += `Q${n(p[0])},${n(p[1])} ${n(q[0])},${n(q[1])}`; } return d + "Z"; };
+const chaikin = (P, it = 2) => { let A = P; for (let k = 0; k < it; k++) { const B = [A[0]]; for (let i = 0; i < A.length - 1; i++) { const a = A[i], b = A[i + 1]; B.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25, a[2] * 0.75 + b[2] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75, a[2] * 0.25 + b[2] * 0.75]); } B.push(A[A.length - 1]); A = B; } return A; };
+// a tapered tube through joints [[x,y,w],...] with round ends -> closed outline points
+const tubeP = (J) => { const C = chaikin(J, 2), L = [], Rr = [];
+  for (let i = 0; i < C.length; i++) { const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)], t = v2.nrm([b[0] - a[0], b[1] - a[1]]), nn = [-t[1], t[0]], w = C[i][2] / 2; L.push([C[i][0] + nn[0] * w, C[i][1] + nn[1] * w]); Rr.push([C[i][0] - nn[0] * w, C[i][1] - nn[1] * w]); }
+  const cap = (c, t, w, s) => { const out = []; for (let k = 1; k < 6; k++) { const a = (k / 6) * PI, d = v2.add(v2.mul([-t[1], t[0]], Math.cos(a) * s), v2.mul(t, Math.sin(a))); out.push([c[0] + d[0] * w, c[1] + d[1] * w]); } return out; };
+  const e = C[C.length - 1], te = v2.nrm([e[0] - C[C.length - 2][0], e[1] - C[C.length - 2][1]]), s0 = C[0], ts = v2.nrm([C[1][0] - s0[0], C[1][1] - s0[1]]);
+  return [...L, ...cap(e, te, e[2] / 2, 1), ...Rr.reverse(), ...cap(s0, [-ts[0], -ts[1]], s0[2] / 2, 1)]; };
+const fillP = (pts, fill, w, ex = "") => `<path d="${sd(pts)}" fill="${fill}" stroke="${INK}" stroke-width="${n(w)}" stroke-linejoin="round" ${ex}/>`;
+const BAGC2 = { maila: "#c4562a", nils: "#4e7a3a", seppo: "#2e4e8e", anja: "#d0a032" };   // SETS line 30: one object, one colour
+
+export function head2(id, e = {}, o = {}) { const v = o.variant || "", r = R[id], hh = (H(id) * (v.startsWith("old62") ? 0.98 : 1)) / 13.12, hv = headVar(id, v), hw = hh * (hv.hwr || r.hwr), k = (o.px || headPx(id)) / (2.05 * hh); K = k; HR.setScale(k);
+  const car = r.car, svv = HR.HDATA[car]; HR.HDATA[car] = { ...headRec(id, hv), hw, hh };
+  try { const ee = { sway: 0, ...e }; if (ee.asleep) ee.blink = 1; const part = o.noPart ? "" : ee.prof ? hatSide(id, v, hw, hh, o) : ee.back ? hatBack(id, v, hw, hh, o) : hat(id, v, hw, hh, o);
+    const br = id === "anja" && o.hat !== false ? braid(id, H(id), hh, hw, ee.prof ? "side" : ee.back ? "back" : "front") : "";
+    const L = HR.headL(car, ee); return `<g transform="scale(${n(k)})">${L.back}${br}${L.mid}${L.face}${part}</g>`; } finally { HR.HDATA[car] = svv; } }
+
+// ---- F2: the sleeper along a body axis
+const PILLOW = { nils: "#3b2a22", maila: "#7a3a30", seppo: "#56687a", anja: "#8fa58a" };
+export function lyingInBag(id, o = {}) {
+  const hp = o.hpx ?? 180, Hd = o.head, Hp = o.hip, ax = v2.nrm(v2.sub(Hp, Hd)), nr = [ax[1], -ax[0]], Lh = v2.len(v2.sub(Hp, Hd)), t = o.t ?? 0, roll = o.roll ?? 50;
+  const col = o.col || BAGC2[id], dk = o.dark ?? 0.42, lit = mix(col, "#1c2850", dk), shd_ = mix(col, "#0e1430", Math.min(1, dk + 0.25)), wS = o.wS ?? 1.25 * hp, wH = o.wH ?? 1.65 * hp;
+  const br = (o.breath ?? 5) * Math.sin(2 * PI * (t + (o.ph ?? 0)) / 4.2), P_ = (s, w) => v2.add(v2.add(Hd, v2.mul(ax, s)), v2.mul(nr, w));
+  const s0 = 0.42 * hp, sS = s0 + 0.35 * hp, sEnd = Lh + 900, W = (s) => s < sS ? lerp(wS * 0.82, wS, (s - s0) / (sS - s0)) : s < Lh ? lerp(wS, wH, (s - sS) / (Lh - sS)) : wH * (1 + 0.15 * Math.min(1, (s - Lh) / 600));
+  const lift = (s) => 0.10 * hp * Math.exp(-(((s - sS) / (0.5 * hp)) ** 2)) + 0.12 * hp * Math.exp(-(((s - Lh) / (0.7 * hp)) ** 2));
+  const up = [], lo = [], N = 40; for (let i = 0; i <= N; i++) { const s = s0 + (sEnd - s0) * i / N, w = W(s) / 2; up.push(P_(s, w + lift(s) + br * Math.exp(-(((s - sS) / hp) ** 2)))); lo.push(P_(s, -w)); }
+  const gid = uid("bag"), g0 = P_(sS, wS / 2), g1 = P_(sS, -wS / 2);
+  let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${n(g0[0])}" y1="${n(g0[1])}" x2="${n(g1[0])}" y2="${n(g1[1])}"><stop offset="0" stop-color="${mix(lit, "#c4d3e0", 0.1)}"/><stop offset="0.45" stop-color="${lit}"/><stop offset="1" stop-color="${shd_}"/></linearGradient></defs>`;
+  // pillow (rolled clothes) behind the head, dented
+  const pc = mix(o.pillow || PILLOW[id], "#1c2850", 0.25), pC = P_(-0.28 * hp, -0.08 * hp), ang = Math.atan2(nr[1], nr[0]) * 180 / PI;
+  s += `<g transform="translate(${n(pC[0])},${n(pC[1])}) rotate(${n(ang)})"><path d="M${n(-0.95 * hp)},0 C${n(-0.95 * hp)},${n(-0.42 * hp)} ${n(0.95 * hp)},${n(-0.42 * hp)} ${n(0.95 * hp)},0 C${n(0.95 * hp)},${n(0.36 * hp)} ${n(-0.95 * hp)},${n(0.36 * hp)} ${n(-0.95 * hp)},0Z" fill="${pc}" stroke="${INK}" stroke-width="3.5"/>`
+    + `<path d="M${n(-0.7 * hp)},${n(0.05 * hp)}Q0,${n(0.3 * hp)} ${n(0.7 * hp)},${n(0.05 * hp)}" stroke="${mix(pc, "#000", 0.35)}" stroke-width="3" fill="none"/>` + (id === "nils" ? `<path d="M${n(-0.5 * hp)},${n(-0.2 * hp)}q${n(0.2 * hp)},${n(-0.06 * hp)} ${n(0.4 * hp)},0M${n(0.2 * hp)},${n(-0.24 * hp)}q${n(0.2 * hp)},${n(-0.04 * hp)} ${n(0.4 * hp)},${n(0.02 * hp)}" stroke="#6b5444" stroke-width="5" fill="none" stroke-linecap="round"/>` : "") + `</g>`;
+  // neck + day collar under the head, then the bag over them
+  const r = R[id], skin = r.sk, nk = P_(0.55 * hp, 0), W_ = WEAR[id] || {};
+  s += line(`M${n(Hd[0])},${n(Hd[1])}L${n(nk[0])},${n(nk[1])}`, 0.36 * hp + 5, INK) + line(`M${n(Hd[0])},${n(Hd[1])}L${n(nk[0])},${n(nk[1])}`, 0.36 * hp, mix(skin, "#3a4a7a", 0.18));
+  const cA = P_(0.5 * hp, 0.3 * hp), cB = P_(0.5 * hp, -0.3 * hp), cM = P_(0.64 * hp, 0), cc = mix(W_.under || W_.col || "#e0d8c8", "#2a3a6a", 0.25);
+  s += `<path d="M${n(cA[0])},${n(cA[1])}L${n(cM[0])},${n(cM[1])}L${n(cB[0])},${n(cB[1])}L${n(P_(0.8 * hp, -0.36 * hp)[0])},${n(P_(0.8 * hp, -0.36 * hp)[1])}L${n(P_(0.8 * hp, 0.36 * hp)[0])},${n(P_(0.8 * hp, 0.36 * hp)[1])}Z" fill="${cc}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  s += `<path d="${sd([...up, ...lo.slice().reverse()])}" fill="url(#${gid})" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  // quilt lines across, bowed 15-40 px toward the feet
+  const nq = o.quilt ?? 6; for (let i = 1; i <= nq; i++) { const sq = sS + (sEnd - sS) * (i / (nq + 1)) * 0.55, w = W(sq) / 2, a = P_(sq, w + lift(sq) * 0.8), b = P_(sq, -w), m = P_(sq + 15 + 25 * i / nq, 0); s += line(`M${n(a[0])},${n(a[1])}Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}`, 3, mix(shd_, "#000", 0.25), 0.8); }
+  // rim on the canvas side of the mound (3 px #c4d3e0)
+  s += `<path d="${pd(up.slice(0, 30), false)}" fill="none" stroke="#c4d3e0" stroke-width="3" opacity="0.85" transform="translate(${n(-nr[0] * 4)},${n(-nr[1] * 4)})"/>`;
+  // the turned-back flannel band: 45 px, a soft U under the chin (0.55 head wide, 0.07 head deep)
+  if (o.band !== false) { const bw = 45, u0 = P_(s0, wS * 0.41 + lift(s0)), u1 = P_(s0, -wS * 0.41), uc = P_(s0 + 0.07 * hp * 2, 0), d0 = P_(s0 + bw, wS * 0.43 + lift(s0 + bw)), d1 = P_(s0 + bw, -wS * 0.43), dc = P_(s0 + bw + 0.07 * hp * 1.6, 0);
+    s += `<path d="M${n(u0[0])},${n(u0[1])}Q${n(uc[0])},${n(uc[1])} ${n(u1[0])},${n(u1[1])}L${n(d1[0])},${n(d1[1])}Q${n(dc[0])},${n(dc[1])} ${n(d0[0])},${n(d0[1])}Z" fill="${mix("#d9cdb4", "#2a3a6a", dk * 0.55)}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`; }
+  // the head: rolled, sunk into the pillow (a lip of the pillow over the far edge)
+  const e = { asleep: 1, mouth: "sleep", turn: 0.2, ...(o.e || {}) };
+  s += `<g transform="translate(${n(Hd[0])},${n(Hd[1])}) rotate(${n(-roll)})">${head2(id, e, { px: hp })}</g>`;
+  if (o.hairLock ?? id === "maila") { const hc = R[id].hair, a = v2.add(Hd, v2.rot([-0.15 * hp, -0.42 * hp], -roll)), b = v2.add(Hd, v2.rot([-0.42 * hp, 0.22 * hp + (t > 0.6 ? -4 * Math.exp(-(((t - 0.75) / 0.25) ** 2)) : 0)], -roll)), c = v2.add(Hd, v2.rot([-0.2 * hp, 0.05 * hp], -roll));
+    s += `<path d="M${n(a[0])},${n(a[1])}Q${n(c[0] - 18)},${n(c[1])} ${n(b[0])},${n(b[1])}Q${n(c[0] + 6)},${n(c[1] + 6)} ${n(a[0] + 22)},${n(a[1] + 4)}Z" fill="${hc}" stroke="${INK}" stroke-width="2.5"/>`;
+    const cl = v2.add(Hd, v2.rot([-0.12 * hp, -0.36 * hp], -roll)); s += `<g transform="translate(${n(cl[0])},${n(cl[1])}) rotate(${n(-roll - 20)})"><rect x="-9" y="-4" width="18" height="8" rx="3" fill="#d23a2a" stroke="${INK}" stroke-width="2"/></g>`; }
+  const sleeve = mix(W_.under || W_.col, "#2a3a6a", 0.3), sk2 = mix(skin, "#3a4a7a", 0.15), hH = hp;
+  if (o.arm) { const A = o.arm; s += attachedArm({ root: { x: A.elbow[0], y: A.elbow[1] }, hand: { x: A.wrist[0], y: A.wrist[1] }, scale: A.scale ?? hp / 470, sleeve, skin: sk2, pose: A.pose || "open", owner: id + ".L", headH: hH, cuff: true });
+    const m = v2.add(v2.mul(A.elbow, 0.6), v2.mul(A.wrist, 0.4)), d = v2.nrm(v2.sub(A.wrist, A.elbow)); for (const k2 of [-1, 0, 1]) { const c = v2.add(m, v2.mul(d, k2 * 22)); s += line(`M${n(c[0] - d[1] * 18)},${n(c[1] + d[0] * 18)}q${n(d[0] * 8)},${n(d[1] * 8)} ${n(d[1] * 22)},${n(-d[0] * 22)}`, 2.2, mix(sleeve, "#000", 0.35)); } }
+  if (o.hand) { const A = o.hand; s += attachedArm({ root: { x: A.root[0], y: A.root[1] }, hand: { x: A.wrist[0], y: A.wrist[1] }, scale: A.scale ?? hp / 330, sleeve: mix(W_.col, "#2a3a6a", 0.3), skin: sk2, pose: "open", owner: id + ".R", headH: hH }); }
+  return { svg: s, top: up, lo }; }
+
+// ---- F3: the killer kneeling, bent over the lake wall (metres; u + = door side, v up). One body (D3): shoulders 0.54, jacket, heavy.
+export const KNEEL_OUT = (pose = {}, t = 0) => { const p = typeof pose === "object" ? pose : {}, g = (p.g ?? 1) * (1 + 0.06 * (p.grow ?? 0)), wk = p.wk ?? 1, a = p.arm ?? 0, lean = (p.lean ?? 0) * PI / 180, br = 0.006 * Math.sin(2 * PI * t / 4.2);
+  const e0 = p.el || [0.625, 1.058], eD = p.elD || [-0.05, -0.183], el = [e0[0] + eD[0] * a, e0[1] + eD[1] * a], fi = p.fi || [0.42, 0.833], hd = []; for (let i = 0; i <= 10; i++) { const th = (200 - 220 * i / 10) * PI / 180; hd.push([0.097 * Math.cos(th), 0.905 + 0.09 * Math.sin(th)]); }
+  const P0 = [[-0.25, 0.3], [-0.23, 0.52], [-0.27, 0.66], [-0.29, 0.76], [-0.25, 0.82 + br], [-0.14, 0.85 + br], [-0.115, 0.89], [-0.095, 0.85],
+    ...hd, [0.095, 0.85], [0.115, 0.89], [0.14, 0.85 + br], [0.25, 0.835 + br],
+    [el[0] - 0.03, el[1] + 0.07], [el[0] + 0.05, el[1] + 0.05], [el[0] + 0.08, el[1] - 0.02], [fi[0] + 0.09, fi[1] + 0.01], [fi[0] + 0.06, fi[1] - 0.06], [fi[0] - 0.01, fi[1] - 0.08],
+    [fi[0] - 0.06, fi[1] - 0.03], [el[0] - 0.04, el[1] - 0.1], [el[0] - 0.12, el[1] - 0.12], [0.27, 0.7], [0.24, 0.66], [0.22, 0.52], [0.25, 0.3]];
+  return P0.map(([u, v]) => { const x = u * g * wk, y = 0.3 + (v - 0.3) * g; return [x * Math.cos(lean) - (y - 0.3) * Math.sin(lean), 0.3 + x * Math.sin(lean) + (y - 0.3) * Math.cos(lean)]; }); };
+KNEEL_OUT.parts = { hip: [0, 0.3], shoulder: [0, 0.84], crown: [0, 0.995], fist: [0.42, 0.833], elbow: [0.625, 1.058] };
+
+// ---- P1: THE JOINTED PROFILE BODY (bones constant; every pose is joint angles, never a rotated plank)
+const BONE = { th: 0.245, sh: 0.235, ua: 0.185, fa: 0.16, tr: 0.29, nk: 0.04, hand: 0.09, foot: 0.152 };
+export function rig(id, J, o = {}) {
+  const r = R[id], Hh = H(id), hh = hhOf(id), k = o.k ?? 1, fs = o.fs ?? 1, at = o.at || [0, 0], W_ = { ...WEAR[id], ...(VAR[o.variant] || {}) }, sk = r.sk, owner = o.owner || id;
+  K = k; HR.setScale(k);
+  const B_ = (x) => x * Hh, Rr = J.R || 0, hip0 = [J.x || 0, J.y ?? -0.51 * Hh], X = (p) => { const q = v2.rot([p[0] * fs, p[1]], Rr * fs); return [hip0[0] + q[0], hip0[1] + q[1]]; };
+  const up = (deg) => [Math.sin(deg * PI / 180), -Math.cos(deg * PI / 180)], tA = J.trunk || 0, sh = v2.mul(up(tA), B_(BONE.tr)), nA = tA + (J.neck || 0), nkT = v2.add(sh, v2.mul(up(nA), B_(BONE.nk)));
+  const hc = v2.add(nkT, v2.add(v2.mul(up(nA), 0.82 * hh), v2.mul(up(nA + 90), 0.12 * hh)));
+  const legs = (J.legs || [[3, 4, 0], [-3, 4, 0]]).map(([a, kb, ft = 0], i) => { const kn = v2.mul(dn(a), B_(BONE.th)), a2 = a - kb, an = v2.add(kn, v2.mul(dn(a2), B_(BONE.sh))), fd = v2.rot([Math.cos(a2 * PI / 180), -Math.sin(a2 * PI / 180)], -ft); return { kn, an, a2, toe: v2.add(an, v2.mul(fd, B_(BONE.foot) * 0.8)), heel: v2.add(an, v2.mul(fd, -B_(BONE.foot) * 0.2)), fd, far: i === 0 }; });
+  const arms = (J.arms || [[-4, 8, "open"], [4, 8, "open"]]).map(([a, eb, pose = "open"], i) => { const S = v2.add(sh, v2.mul(up(tA + 90), 0.005 * Hh)), E = v2.add(S, v2.mul(dn(a), B_(BONE.ua))), Wr = v2.add(E, v2.mul(dn(a + eb), B_(BONE.fa))); return { S, E, Wr, ang: a + eb, pose, far: i === 0 }; });
+  // pelvis / torso outline (profile; chest depth 0.11 H, girls 0.10; back near straight)
+  const dep = r.fem ? 0.10 : 0.11, prof = [[0, -0.062, 0.05], [0.15, -0.058, 0.055], [0.4, -0.048, 0.047], [0.65, -0.052, dep - 0.045], [0.85, -0.055, dep - 0.04], [1, -0.045, 0.035]];
+  const fwd = up(tA + 90), axn = up(tA), tp = (s_, x) => v2.add(v2.mul(axn, s_ * B_(BONE.tr)), v2.mul(fwd, x * Hh)), torso = [...prof.map(([s_, , f]) => tp(s_, f)), tp(1.04, 0), ...prof.slice().reverse().map(([s_, b]) => tp(s_, b)), tp(-0.08, -0.02)];
+  // the ground: the lowest point lands on y 0
+  let dy = 0; if (o.ground) { const pts = [...torso, ...legs.flatMap((l) => [l.kn, l.an, l.toe, l.heel]), ...arms.flatMap((a) => [a.E, a.Wr]), v2.add(hc, [0, 1.1 * hh])].map(X); dy = -Math.max(...pts.map((p) => p[1])) - 0.02 * Hh; }
+  const Y = (p) => { const q = X(p); return [q[0], q[1] + dy]; };
+  const top = W_.col, low = W_.legs || "#4a4640", shoe = W_.shoe === "bare" || o.bare ? null : (W_.shoe || "#2a2420"), lw = cw(hh), sleeve = top, shF = (c, far) => far ? shd(c) : c;
+  let s = "";
+  const leg = (l) => { const c = shF(low, l.far), pts = tubeP([[...Y([0, 0]), B_(0.1)], [...Y(l.kn), B_(0.068)], [...Y(l.an), B_(0.05)]]); let g = fillP(pts, c, lw);
+    const fp = [Y(l.heel), Y(v2.add(l.heel, v2.rot(l.fd, -90 * fs * 0 - 90).map((v) => v * B_(0.035)))), Y(v2.add(l.toe, [0, 0])), Y(v2.add(l.toe, v2.mul(v2.rot(l.fd, 90), B_(0.03))))];
+    const fc = shoe ? shF(shoe, l.far) : shF(sk, l.far); g += fillP([Y(v2.add(l.an, v2.mul(v2.rot(l.fd, -90), B_(0.03)))), Y(l.heel), Y(v2.add(l.heel, v2.mul(v2.rot(l.fd, 90), B_(0.028)))), Y(v2.add(l.toe, v2.mul(v2.rot(l.fd, 90), B_(0.02)))), Y(l.toe), Y(v2.add(l.toe, v2.mul(v2.rot(l.fd, -90), B_(0.02)))), Y(v2.add(l.an, v2.mul(v2.rot(l.fd, -90), B_(0.035))))], fc, lw);
+    if (!shoe) for (const u of [0.55, 0.7, 0.85]) { const p = Y(v2.add(l.an, v2.mul(l.fd, B_(BONE.foot) * u))); g += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(B_(0.004))}" fill="${shd(sk)}"/>`; }
+    if (Y(l.an)[1] > -B_(0.08)) { const a2 = Y(l.an); g = `<ellipse cx="${n(a2[0] + fs * B_(0.03))}" cy="${n(-1)}" rx="${n(B_(0.09))}" ry="${n(B_(0.012))}" fill="#1a1030" opacity="0.3"/>` + g; } return g; };
+  const handG = (a) => { const w = Y(a.Wr), dir = v2.nrm(v2.sub(Y(a.Wr), Y(a.E))), ang = Math.atan2(dir[0], -dir[1]) * 180 / PI, L = B_(BONE.hand), c = shF(sk, a.far), grip = a.pose === "grip" || a.pose === "hold";
+    const lobes = grip ? `<path d="M${n(-L * 0.26)},${n(-L * 0.45)}Q${n(-L * 0.3)},${n(-L * 0.85)} 0,${n(-L * 0.82)}Q${n(L * 0.3)},${n(-L * 0.85)} ${n(L * 0.26)},${n(-L * 0.45)}" fill="${c}" stroke="${INK}" stroke-width="${n(lw)}"/>`
+      : `<path d="M${n(-L * 0.25)},${n(-L * 0.4)}L${n(-L * 0.26)},${n(-L * 0.9)}Q${n(-L * 0.17)},${n(-L * 1.02)} ${n(-L * 0.09)},${n(-L * 0.92)}Q0,${n(-L * 1.06)} ${n(L * 0.08)},${n(-L * 0.94)}Q${n(L * 0.18)},${n(-L * 1.0)} ${n(L * 0.24)},${n(-L * 0.86)}L${n(L * 0.25)},${n(-L * 0.4)}Z" fill="${c}" stroke="${INK}" stroke-width="${n(lw)}"/>`;
+    const g = `<g transform="translate(${n(w[0])},${n(w[1])}) rotate(${n(ang)})"><path d="M${n(-L * 0.22)},${n(L * 0.05)}L${n(-L * 0.27)},${n(-L * 0.45)}L${n(L * 0.27)},${n(-L * 0.45)}L${n(L * 0.22)},${n(L * 0.05)}Z" fill="${c}" stroke="${INK}" stroke-width="${n(lw)}"/>${lobes}<ellipse cx="${n(L * 0.27 * fs)}" cy="${n(-L * 0.38)}" rx="${n(L * 0.1)}" ry="${n(L * 0.2)}" transform="rotate(${n(-25 * fs)} ${n(L * 0.27 * fs)} ${n(-L * 0.38)})" fill="${c}" stroke="${INK}" stroke-width="${n(lw)}"/></g>`;
+    const tip = v2.add(w, v2.mul(dir, L * (grip ? 0.8 : 1)));
+    logHand({ owner: `${owner}.${a.far ? "far" : "near"}`, wrist: w, tip, grip: v2.add(w, v2.mul(dir, L * 0.55)), pose: a.pose, k, o: at, headH: headPx(id), arm: true }); return g; };
+  const armG = (a) => { const c = shF(sleeve, a.far), pts = tubeP([[...Y(a.S), B_(0.062)], [...Y(a.E), B_(0.052)], [...Y(a.Wr), B_(0.044)]]);
+    logArm({ owner: `${owner}.${a.far ? "far" : "near"}`, shoulder: Y(a.S), elbow: Y(a.E), wrist: Y(a.Wr), k, headH: headPx(id), headW: 2 * hh * r.hwr, handLen: B_(BONE.hand), sleeveW: B_(0.062), cuff: Y(a.Wr), glove: Y(a.Wr), side: true, o: at });
+    return handG(a) + fillP(pts, c, lw) + line(`M${n(Y(a.E)[0])},${n(Y(a.E)[1])}l${n(B_(0.012) * fs)},${n(-B_(0.012))}`, lw * 0.8, mix(c, "#000", 0.3)); };
+  // head (profile; o.back / J.back = back of the head)
+  const hp = Y(hc), tilt = (nA + Rr) * fs, e = { prof: J.back ? 0 : 1, back: J.back ? 1 : 0, mouth: "line", lid: 0.1, ...(J.e || {}), ...(o.e || {}) };
+  const headS = `<g transform="translate(${n(hp[0])},${n(hp[1])}) rotate(${n(tilt)}) scale(${fs / k},${1 / k})">${head2(id, e, { px: headPx(id) * k, variant: o.variant })}</g>`;
+  const neck = tubeP([[...Y(v2.add(sh, v2.mul(fwd, 0.01 * Hh))), B_(0.055)], [...Y(v2.add(nkT, v2.mul(up(nA), 0.3 * hh))), B_(0.05)]]);
+  s += armG(arms[0]) + leg(legs[0]) + leg(legs[1]) + fillP(neck, sk, lw) + fillP(torso.map(Y), top, lw);
+  // jacket details: collar point, zip / button line, waistband (P4 parts that survive a profile)
+  const cA = Y(tp(0.97, 0.02)), cB = Y(tp(0.86, dep - 0.03)); s += `<path d="M${n(cA[0])},${n(cA[1])}L${n(cB[0])},${n(cB[1])}L${n(Y(tp(0.9, dep - 0.06))[0])},${n(Y(tp(0.9, dep - 0.06))[1])}Z" fill="${mix(top, "#000", 0.2)}" stroke="${INK}" stroke-width="${n(lw * 0.8)}"/>`;
+  s += line(`M${n(Y(tp(0.03, -0.058))[0])},${n(Y(tp(0.03, -0.058))[1])}L${n(Y(tp(0.03, 0.05))[0])},${n(Y(tp(0.03, 0.05))[1])}`, B_(0.012), mix(top, "#000", 0.3), 0.7);
+  s += headS + armG(arms[1]);
+  return `<g>${s}</g>`; }
+export const mixJ = (A, B2, u) => { const m = (a, b) => (typeof a === "number" && typeof b === "number" ? lerp(a, b, u) : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => m(v, b[i])) : u < 0.5 ? a : b); const out = {}; for (const k2 of new Set([...Object.keys(A), ...Object.keys(B2)])) out[k2] = A[k2] === undefined ? B2[k2] : B2[k2] === undefined ? A[k2] : m(A[k2], B2[k2]); return out; };
+export const POSE = {
+  stand: { trunk: 0, neck: 0, legs: [[4, 6, 0], [-3, 3, 0]], arms: [[-6, 10, "open"], [5, 12, "open"]] },
+  walk: (ph) => { const c = Math.cos(2 * PI * ph), sN = Math.sin(2 * PI * ph), A = 23; return { trunk: 3, neck: -2, legs: [[A * c, 6 + 34 * Math.max(0, sN), Math.max(0, -sN) * 10], [-A * c, 6 + 34 * Math.max(0, -sN), Math.max(0, sN) * 10]], arms: [[-18 * c, 14, "open"], [18 * c, 14, "open"]], y: -(0.51 - 0.012 * Math.abs(sN)) * 760 }; },
+  seated: { trunk: -4, neck: 4, legs: [[88, 88, 0], [84, 82, 0]], arms: [[12, 62, "open"], [18, 58, "open"]] },
+  cuffedBow: { trunk: 14, neck: 22, legs: [[86, 86, 0], [82, 82, 0]], arms: [[22, 50, "grip"], [26, 46, "grip"]], e: { blink: 1 } },
+  astride: { trunk: 15, neck: -12, legs: [[62, 78, 8], [58, 72, 8]], arms: [[52, 22, "grip"], [56, 25, "grip"]] },
+  pillion: { trunk: 10, neck: -6, legs: [[60, 84, 6], [56, 80, 6]], arms: [[28, 60, "grip"], [34, 56, "grip"]] },
+  kneel: { trunk: 30, neck: 6, legs: [[-6, 96, 70], [82, 84, 0]], arms: [[18, 30, "open"], [40, 20, "open"]] },
+  prone: { R: 78, trunk: 0, neck: -62, legs: [[-6, 14, 30], [-2, 52, 40]], arms: [[84, 92, "open"], [90, 88, "open"]] },
+  lieSide: { R: 80, trunk: 0, neck: 10, legs: [[25, 40, -10], [32, 46, -10]], arms: [[84, 8, "open"], [172, 140, "open"]], back: 1 },
+  lieBack: { R: -88, trunk: 0, neck: 4, legs: [[6, 12, 0], [2, 18, 0]], arms: [[-6, 10, "open"], [14, 40, "open"]] },
+  elbow: { R: -60, trunk: 0, neck: -24, legs: [[30, 40, 0], [24, 34, 0]], arms: [[-62, 66, "open"], [16, 50, "open"]] } };
