@@ -6,7 +6,10 @@
 // --speed is the speed of the video file (a 1x draft: 1; a posted 1.05x file: 1.05); the opening check always judges
 // the posted 1.05x opening. Runs: scalecheck (the scene + --lib files), framecheck (the scene's probe), motioncheck
 // (SNAP, DEAD_HOLD, CUT_POP, with the scene's TIMELINE), armcheck (ARM_RATIO, ARM_LONG / SHORT, ELBOW_UP, CROSS, CUFF_GAP, ARM_POP
-// from the arms the board draws, no render), headcheck (NECK_GAP, NECK_LONG / SHORT, HEAD_TILT, HEAD_POP, NECK_POP from the heads the board draws, no render; a pose jump gets " + HEAD <kind>" in LOOK FIRST when headcheck sees a head or neck jump in the same shot and time), openingcheck. Writes <out>/PRECHECK.md (default: next to the
+// from the arms the board draws, no render), headcheck (NECK_GAP, NECK_LONG / SHORT, HEAD_TILT, HEAD_POP, NECK_POP from the heads the board draws, no render; a pose jump gets " + HEAD <kind>" in LOOK FIRST when headcheck sees a head or neck jump in the same shot and time), handcheck (HAND_ALONE, HAND_EDGE, HAND_SIZE, WRIST_BEND, HAND_IN_FACE,
+// HAND_POP, HAND_SNAP from the hands the board draws, no render), contactcheck (GRIP_GAP, REACH_SHORT, PROP_FLOAT / SINK /
+// SLIDE / POP, NO_SUPPORT, FOOT_FLOAT / SINK / SLIDE / GLIDE from lib/contacts.mjs logs, no render), cutcheck (CUT_HOLDER, CUT_STATE,
+// CUT_GONE / NEW, CUT_POSE, CUT_REACH, CUT_TILT: both sides of every cut from the same logs, no render), openingcheck. Writes <out>/PRECHECK.md (default: next to the
 // video) with every finding; each is fixed before the Sol pack, or the line gets "intended: <why>" and goes into the Sol
 // prompt as known, so Sol does not spend items on it. Exit 1 when any check FAILs.
 // LOOK FIRST (2 Dec 2026, from Frau Perchta): the 10 biggest pose jumps INSIDE shots (motioncheck SNAP, diff 3-35: a
@@ -28,7 +31,7 @@ const speed = +(o.speed || 1), POSTED = 1.05;
 const run = (name, cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
   const text = ((r.stdout || "") + (r.stderr || "")).trim();
-  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|headcheck|soundcheck)\b/.test(l)).length };
+  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|headcheck|handcheck|contactcheck|cutcheck|soundcheck)\b/.test(l)).length };
 };
 // sound: an audio stream that is not silent (ffprobe + ffmpeg volumedetect; no audio = FAIL)
 function soundcheck(video) {
@@ -48,9 +51,16 @@ const steps = [
   run("armcheck", "node", [join(here, "armcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // heads and necks (2 Dec 2026, from Perchta / Strigoi / Villisca): neck gap, length, head tilt, head or neck pops
   run("headcheck", "node", [join(here, "headcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
+  // hands (3 Dec 2026, Sol's most common kind, 36 %): a hand with no arm, fingers at the frame edge, size, wrist bend, hand in a face, pops
+  run("handcheck", "node", [join(here, "handcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
+  // contacts (3 Dec 2026, 33 % of Sol items + sliding feet 13 %): grip gaps, floating / sinking / sliding props, planted feet that float or slide
+  run("contactcheck", "node", [join(here, "contactcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
+  // continuity across cuts (3 Dec 2026, pops at cuts 25 %: CUT_POP only sees one-frame spikes): holder, state, gone / new props, hand pose and reach, head tilt
+  run("cutcheck", "node", [join(here, "cutcheck.mjs"), o.scene]),
   run("motioncheck", "node", [join(here, "motioncheck.mjs"), o.video, "--board", o.scene, "--speed", String(speed)]),
-  // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
+  // sound (3 Dec 2026, Tiktik drafts 1c + 2 were silent): an audio stream that is not silent
   soundcheck(o.video),
+  // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
 ];
 const fail = steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);

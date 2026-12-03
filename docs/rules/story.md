@@ -335,6 +335,12 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   effects only). Every beat must still read and hold on picture and sound alone; a beat that dies gets a real sound,
   a music change or a clearer picture. Say in the delivery which beats failed and what changed.
 - **Wind and room sound far under the mix** (`sound.ambience` ~0.06 with a voiceover, 0.1 without).
+- **Library first** (Jonny, 3 Dec 2026, ON TRIAL: "we should start reusing sounds for different videos if they fit
+  the scene"): every SOUND line and music cue is first searched in the library, `node tools/sound/find.mjs <words>`
+  (`--music --mood horror`, `--used` for sounds a merged video already used, so they passed Jonny's ear). A fit is
+  used as it is; soundgen makes only what has no fit, and `NOTES.md` lists each new sound with why none fit (a
+  scenario's own instruments, a creature's voice). New recipes get plain ids and tags (`night-crickets-barn`, not
+  `kr-crickets`) so the next video finds them. Seven cricket-night beds and four clock sounds were generated before this.
 - The producer judges sound by ear: name the timestamps `qa/risky.mjs` picks.
 
 ## 5. Picture and cast

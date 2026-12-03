@@ -444,7 +444,19 @@ has passed it. The order:
    40 were arm and body joins): ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS (sleeve across the chest), CUFF_GAP, ARM_POP
    from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
    the board is built, before the first draft render (Jonny, 2 Dec 2026: "the arms should be checked even before the draft
-   so we dont waste token on double checks"); the precheck run here only confirms nothing came back.
+   so we dont waste token on double checks"); the precheck run here only confirms nothing came back. `tools/svg2d/handcheck.mjs`
+   does the same for hands (3 Dec, Sol's most common kind, 36 %): HAND_ALONE (no arm meets the wrist), HAND_EDGE (fingers at
+   the frame edge, arm out of shot), HAND_SIZE, WRIST_BEND, HAND_IN_FACE, HAND_POP, HAND_SNAP; attachedArm and mittHand log
+   their hands, a rig with its own hands calls `logHand` (limbs.mjs) once per hand, in the same units as its `logArm`.
+   `tools/svg2d/contactcheck.mjs` does it for contacts (3 Dec, 33 % of Sol items, sliding feet 13 %): GRIP_GAP, HELD_NO_HAND,
+   REACH_SHORT, PROP_FLOAT / SINK / SLIDE / POP, OFF_EDGE, NO_SUPPORT, FOOT_FLOAT / SINK / SLIDE / GLIDE; the board logs each
+   movable prop (`logProp`), each surface it rests on (`logSurface`) and each foot (`logFoot`), lib/contacts.mjs.
+   Contacts are computed, not placed (Jonny 3 Dec): `gripTarget` (wrist from the prop's grip point), `heldProp` (prop from the
+   hand's grip point), `restOn` (base on a `surface`), `plantFeet` (feet from the body's travel; `stopAt` ends a walk with both
+   feet down). They log themselves, so contactcheck judges them with no extra call. `tools/svg2d/cutcheck.mjs` compares both
+   sides of every cut from the same logs (3 Dec; pops at cuts 25 %, and motioncheck's CUT_POP only sees one-frame spikes):
+   CUT_HOLDER, CUT_STATE (give a prop `state`), CUT_GONE / CUT_NEW, CUT_POSE, CUT_REACH, CUT_TILT; a cut to a new moment gets
+   `cut: "time"` on its TIMELINE shot. Give every hand, arm and head an owner, or nothing pairs across the cut.
    PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
    blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
    director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.

@@ -30,13 +30,25 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   (`node storyboards/lookdev/make-grip-tests.mjs --prop <kind> --hold <hold>`): look at the front and the side still
   before you report, and name the sheet under CHECKS. A book gripped at its spine because that was its origin
   (What if EP02) is caught here in a minute.
-- svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` (seconds, no render;
+- svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` and the same with
+  `handcheck.mjs` (3 Dec: hands; a rig with its own hands calls `logHand` (limbs.mjs) once per hand) and `contactcheck.mjs`
+  (3 Dec: held props, props on surfaces, planted feet; `logProp` / `logSurface` / `logFoot`, lib/contacts.mjs) (seconds, no render;
+  Contacts are COMPUTED, never placed by eye (Jonny 3 Dec): `gripTarget` puts the wrist so the hand's grip lands on the prop,
+  `heldProp` hangs a held prop from the hand's grip, `restOn` sets a prop's base on a `surface`, `plantFeet` steps the feet
+  from how far the body travelled (end a walk at `stopAt`). They log themselves, so contactcheck sees them.
   Jonny, 2 Dec 2026: arms are checked before the draft, not by Sol after it). Rig code that draws its own arms calls `logArm`
   (limbs.mjs) once per arm, or armcheck can't see them. Put every WARN line under CHECKS; don't fix arms by your own choice.
 - Self-check once (Jonny, 3 Dec 2026): before you report, look at your own strips ONCE against the brief's watch list
   and design-guide Part B, fix what you find in ONE pass, then report. Whatever is still wrong goes under NOTES as
   OPEN (shot, time, what). Never a second self-check round. Body moves come from the proven moves the spec names;
   a move that isn't proven: report BLOCKED instead of inventing an in-between.
+- Long jobs (3 Dec 2026, `docs/rules/cost.md` "Common waste"): a render, soundgen or voice job runs with
+  `run_in_background: true`; check it in steps of at most 270 s (`timeout 270 bash -c 'until <done>; do sleep 15; done'`).
+  A longer foreground wait lets your 5-min cache expire and the next step re-writes your whole context; the
+  `no-long-wait` hook refuses it.
+- Context cap: when the agent-context note says you passed 120k, finish the item you are on and report (each item
+  PASS or OPEN, how far you got). The director gives the rest to a fresh builder with your report.
+- Images: open each sheet or strip once per batch; after a fix, open only the sheet of the item that changed.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.
 - Don't refactor, rename or "improve" anything outside the brief. Don't commit or push.
 
@@ -50,4 +62,5 @@ ASSUMPTIONS: <each one>
 NOTES: <risks, follow-ups>
 ```
 
-Fixes arrive as a numbered list in a follow-up message. Answer with the same report.
+Fixes arrive as a numbered list in a follow-up message while your context is under ~120k and was used in the
+last 5 minutes; otherwise the director gives them to a fresh builder with your report. Answer with the same report.
