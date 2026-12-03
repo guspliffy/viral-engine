@@ -1,0 +1,30 @@
+{
+ "plate": "p06",
+ "note": "PLATES-PLAN a. p06 MORNING site, high three-quarter: sky = sky, far forest line + grey lake = far, pines + birches + bikes + reeds = mid (bases 0.37-0.46), meadow + flattened ring + path + stones = near, leafy bushes bottom-left / bottom-right = fg. Tree canopies go to mid by the rect (their own bases sit in the sky band).",
+ "trace": {"speckle": 10, "layerDiff": 18},
+ "lines": {
+  "sky|far": [[0, 0.215], [1, 0.215]],
+  "far|mid": [[0, 0.34], [1, 0.34]],
+  "mid|near": [[0, 0.47], [1, 0.47]]
+ },
+ "rects": [
+  {"r": [0.0, 0.0, 0.69, 0.47], "layer": "mid", "note": "pines, birches, canopies, bikes (whole bbox inside)"},
+  {"r": [0.40, 0.31, 1.01, 0.47], "layer": "mid", "mode": "centre", "note": "reeds + cattails + the stone at the reeds"},
+  {"r": [0.0, 0.73, 0.34, 1.01], "layer": "fg", "note": "leafy bush bottom-left"},
+  {"r": [0.71, 0.865, 1.01, 1.01], "layer": "fg", "note": "leafy bush bottom-right"}
+ ],
+ "assign": [
+  {"at": [0.85, 0.10], "layer": "sky"},
+  {"at": [0.85, 0.255], "layer": "far"},
+  {"at": [0.70, 0.31], "layer": "far"},
+  {"at": [0.50, 0.52], "layer": "near"}
+ ],
+ "regions": {
+  "site": [[0.07, 0.545], [0.94, 0.545], [0.94, 0.705], [0.07, 0.705]],
+  "bikes": [[0.0, 0.33], [0.43, 0.33], [0.43, 0.47], [0.0, 0.47]],
+  "path": [[0.0, 0.66], [0.37, 0.66], [0.37, 0.80], [0.0, 0.80]],
+  "water": [[0.42, 0.29], [1.0, 0.29], [1.0, 0.42], [0.42, 0.42]]
+ },
+ "backfill": true,
+ "dilate": 6
+}
