@@ -538,7 +538,12 @@ function hairNora(P, view, fx, st, D, day) {
       const bm = sh(BACK_MASS, -fx * 2.4);
       back += mass(bm);
       const Lm = MASS_L, Rm = mir(MASS_L);
-      if (near === 0) front += mass(sh(Lm, 0)) + massStrands(1, P) + mass(sh(Rm, 0)) + massStrands(-1, P);
+      const aN = clamp((Math.abs(fx) - 0.1) / 0.5), nr = fx > 0 ? -1 : 1;   // Sol r1 item 6 (31b): the far lock dissolves from in front of the shoulder to behind it over fx 0.1-0.6 (was a one-frame switch at 0.3)
+      if (aN > 0.001 && aN < 0.999) {
+        const nearM = nr < 0 ? Lm : Rm, farM = nr < 0 ? Rm : Lm;
+        back += `<g opacity="${f(aN)}">` + mass(sh(farM.map(([x, y]) => [x * 0.82, y]), fx * 2.6)) + `</g>`;
+        front += mass(sh(nearM, fx * 1.2 * aN)) + massStrands(-nr, P, fx * 1.2 * aN) + `<g opacity="${f(1 - aN)}">` + mass(sh(farM, 0)) + massStrands(nr, P) + `</g>`;
+      } else if (near === 0 || aN <= 0.001) front += mass(sh(Lm, 0)) + massStrands(1, P) + mass(sh(Rm, 0)) + massStrands(-1, P);
       else { const nearM = near < 0 ? Lm : Rm, farM = near < 0 ? Rm : Lm; back += mass(sh(farM.map(([x, y]) => [x * 0.82, y]), fx * 2.6)); front += mass(sh(nearM, fx * 1.2)) + massStrands(-near, P, fx * 1.2); }
     } else {
       // the tail tied at the nape: behind, tie strip in green, loose tail to h 100
@@ -1255,10 +1260,10 @@ export function noraPalms(st = {}) {
 // ================================================================== YOU (feet only, shots 40-41): the viewer's trainers seen from above; origin = between the feet, up the screen = forward
 export function feet(st = {}) {
   const S = { ...st }, k = S.k ?? 20, step = clamp(S.step ?? 0), c = { can: "#2a2f4a", canS: "#1a1e36", rub: "#f0d9b0", rubS: "#b9a27c", den: "#27336b", denS: "#1a2250" };
-  const foot = (x, y, rot, lead) => {
+  const foot = (x, y, rot, lead, sc = 1) => {
     const o = [[0, 13.5], [-3.6, 12.4], [-4.6, 8], [-4.6, 0], [-5.1, -5], [-4.6, -9.5], [-2.8, -12.7], [0, -13.5], [2.8, -12.7], [4.6, -9.5], [5.1, -5], [4.6, 0], [4.6, 8], [3.6, 12.4]];
     const d = smoothD(o, true), id = uid("ft");
-    let s = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})">`;
+    let s = `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})${sc !== 1 ? ` scale(${f(sc)})` : ""}">`;
     s += `<path d="${smoothD(o.map(([a, b]) => [a * 1.07, b * 1.03]), true)}" fill="${c.rub}" stroke="${INK}" stroke-width="1"/>`;   // the sole's edge, pale rubber
     s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${c.can}" stroke="${INK}" stroke-width="0.8"/><g clip-path="url(#${id})"><path d="M0,-14 L5.5,-14 L5.5,14 L2,14 Q2.4,0 0,-14 Z" fill="${c.canS}"/><path d="M-6,-13.4 L6,-13.4 L6,-6.3 Q0,-7.4 -6,-6.3 Z" fill="${c.rub}"/></g>`;   // toe cap: pale rubber
     s += `<path d="M-6,-6.3 Q0,-7.5 6,-6.3" stroke="${INK}" stroke-width="0.5" fill="none" opacity="0.8"/>`;
@@ -1270,7 +1275,8 @@ export function feet(st = {}) {
     return s + `</g>`;
   };
   let s = "";
-  if (S.pose === "stop") s = foot(-6.5, -6, -2, true) + foot(6.5, 5, 4, false);
+  if (S.fy) s = foot(-6, S.fy[0], S.rot?.[0] ?? 0, true, 1 + 0.1 * (S.lift?.[0] ?? 0)) + foot(6, S.fy[1], S.rot?.[1] ?? 0, false, 1 + 0.1 * (S.lift?.[1] ?? 0));   // Sol r1 item 4 (shot 40): fy [left, right] = each shoe's y in cm (planted shoes slide back with the pavement), lift [l, r] 0-1 swells the shoe in the swing
+  else if (S.pose === "stop") s = foot(-6.5, -6, -2, true) + foot(6.5, 5, 4, false);
   else { const a = step * 2 - 1; s = foot(-6, 9 + 11 * a, -2 * a, true) + foot(6, 9 - 11 * a, 2 * a, false); }
   return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${inkPx(s, k)}</g>`, A: {} };
 }
@@ -2290,7 +2296,7 @@ const strawLight = (light) => { const m = light === "E" ? 0.55 : light === "F" ?
 export function noraFist(st = {}) {
   const S = { ...st }, k = S.k ?? 30, light = S.light ?? "W", P = palNora(light, "night"), t = S.t ?? 0, open = clamp(S.open ?? 0), tre = S.tremble ?? 0.3, ang = S.ang ?? 0;
   setLight(light, S.key ?? -1, false, k);
-  const roll = ease(clamp(open / 0.6)), cur = (i) => 1 - ease(clamp((open - (0.12 + 0.11 * (3 - i))) / 0.22)), thumb = 1 - ease(clamp((open - 0.68) / 0.26));
+  const roll = clamp(open / 0.6), cur = (i) => 1 - ease(clamp((open - (0.12 + 0.11 * (3 - i))) / 0.22)), thumb = 1 - ease(clamp((open - 0.68) / 0.26));
   const dx = Math.sin(t * Math.PI * 2 * 6) * 0.12 * tre, dy = Math.cos(t * Math.PI * 2 * 7.8) * 0.1 * tre;
   const hand = nrHand({ curl: [0, 1, 2, 3].map(cur), thumb, roll, marks: S.palmMarks ?? 0, pose: "open" }, P);
   let g = "";
@@ -2300,7 +2306,7 @@ export function noraFist(st = {}) {
   g += lineP([0.7, 1.5, 2.3].map((o) => `M-2.9,${f(3.9 + o)} Q0,${f(3.9 + o + 0.25)} 2.9,${f(3.9 + o)}`).join(" "), P.gownS, 0.3, `opacity="0.9"`) + lineP(`M-3.2,${f(3.9 + 8)} Q0,${f(3.9 + 8.5)} 3.3,${f(3.9 + 8)}`, P.gownS, 0.5, `opacity="0.85"`);
   g += hand.svg;
   // a few wet white hair ends escaping between the lobes of the closed fist (they fade as the comb shows)
-  const peek = clamp(1 - open / 0.3);
+  const peek = 0;   // Sol r1 item 5: the comb's own long hairs show from frame 1 (clipped to the fist's width until it opens), no separate short tufts
   if (peek > 0.02) g += [[-1.4, -3.6, -2.6, -6.6], [-0.2, -3.9, -0.9, -7.4], [1.0, -3.8, 1.6, -6.9], [2.2, -3.4, 3.6, -5.8]].map(([a, b, c, d], i) => { const p = `M${a},${b} Q${f((a + c) / 2 + 0.6)},${f((b + d) / 2)} ${c},${d}`; return `<g opacity="${f(peek)}">` + lineP(p, HAIRS.whiteEdge, 0.34) + lineP(p, HAIRS.white, 0.18) + `</g>`; }).join("");
   // the lifted pillow corner: straw cloth, edge curve, the cloth's thickness, the cave shadow on the hand and the sheet under it
   const e = S.pillowY ?? -8, [fS, fD, fK] = strawLight(light), edge = [[-34, e + 3.2], [-20, e + 1.5], [-8, e - 0.4], [2, e - 1.2], [12, e - 0.3], [22, e + 1.7], [34, e + 3.6]];
@@ -2319,6 +2325,10 @@ export function noraFist(st = {}) {
   if (S.comb !== false && cs > 0.01) {
     const co = { light: ({ W: "W", F: "W", E: "N" })[light] ?? "W", hairs: "white", hairLen: 30, wet: 1, glint: 0.4, reach: 0.3, reachDeg: (S.reachDeg ?? -60) - combRot - ang, ...(typeof S.comb === "object" ? S.comb : {}) };
     g += `<g opacity="${f(cs)}" transform="translate(${f(cp[0])},${f(cp[1])}) rotate(${f(combRot)})">${silverComb(co)}</g>`;
+  }
+  if (S.comb !== false && S.hairsFrom1 && open < 0.6) {   // closed fist: the comb's hairs rise out of the fist from frame 1 (clip: fist width, above its top), the body stays hidden; the clip opens with the hand
+    const oo = ease(clamp((open - 0.15) / 0.35)), cid2 = uid("hc"), co = { light: ({ W: "W", F: "W", E: "N" })[light] ?? "W", hairs: "white", hairLen: 30, wet: 1, glint: 0.4, reach: 0.3, reachDeg: (S.reachDeg ?? -60) - combRot - ang, ...(typeof S.comb === "object" ? S.comb : {}) };
+    g += `<clipPath id="${cid2}"><rect x="${f(-lerp(2.6, 40, oo))}" y="-70" width="${f(2 * lerp(2.6, 40, oo))}" height="${f(70 + lerp(-3.4, 20, oo))}"/></clipPath><g clip-path="url(#${cid2})"><g transform="translate(${f(cp[0])},${f(cp[1])}) rotate(${f(combRot)})">${silverComb(co)}</g></g>`;
   }
   const R = ang * D2R, to = (p) => ({ x: +((S.x ?? 0) + (p[0] * Math.cos(R) - p[1] * Math.sin(R) + dx) * k).toFixed(1), y: +((S.y ?? 0) + (p[0] * Math.sin(R) + p[1] * Math.cos(R) + dy) * k).toFixed(1) });
   const wr = to([0, 3.9]);

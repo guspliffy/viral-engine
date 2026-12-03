@@ -218,7 +218,7 @@ shot("3b", 6.35, 7.95, (u, x) => {
   const r = BS.exterior(BS.CAM.extWin, T, { mist: 1, glow: 1, figure: true });
   const hs = E((u - 0.3) / 0.4), bs = E((u - 0.5) / 0.5), op = E((u - 1.0) / 0.55);
   const cu = [0, 1, 2].map((i) => -0.8 * E((u - 1.0 - 0.1 * i) / 0.15));   // lobes open one by one, 0.1 s apart (negative = less flex)
-  const b = B.banshee({ x: 439, y: 1560, k: 4.3, view: 110, trueSide: true, state: "window", light: "N", t: T, W: { R: [-15, lerp(213, 160, op), lerp(29.9, 31, op)], L: [15, 60, 49] }, E: SH3.E,
+  const b = B.banshee({ x: 439, y: 1560, k: 4.3, view: 110, trueSide: true, state: "window", light: "N", t: T, W: { R: [-15, lerp(213, 146, op), lerp(29.9, 96, op)], L: [15, 60, 49] }, E: SH3.E,
     hand: { R: u >= 1.40 ? "BH1" : "BH2", L: "BH9" }, handTurn: SH3.handTurn, HA: SH3.HA, warmRim: "#ffb061", warmSide: 1, warmArms: ["R"], mist: 0.3, hairDrift: 1,
     posture: { head: [61 + 15 * hs, 127], hump: [40 + 15 * bs, 158] }, curl: { R: cu }, owner: "bs3b" });
   return push(lerp(1.0, 1.03, E(u / x.dur)), 600, 900, () => r.back + b.svg + r.front + r.light);
@@ -228,11 +228,14 @@ const K4 = { x: 2, y: 1.25, z: 3.8, yaw: 90, f: 1700, h0: 800 };
 shot("4", 7.95, 10.35, (u, x) => {
   const T = x.t, p = BS.lightState("night-calm");
   const d1 = 200 * E((u - 0.20) / 0.35), d2 = 160 * tr([[0.8, 0], [1.0, 0.62], [1.1, 0.62], [1.2, 1]], u), d3 = 280 * E((u - 1.30) / 0.60), sink = 300 * E((u - 2.0) / 0.30);
-  const wy = 1000 + d1 + d2 + d3 + sink, dragging = (u > 0.2 && u < 0.55) || (u > 0.8 && u < 1.0) || (u > 1.1 && u < 1.2) || (u > 1.3 && u < 1.9);
-  const arch = clamp(dragging ? 1 : 0), cl = [0, 1, 2].map((i) => E((u - 2.0 - 0.1 * i) / 0.15));
-  const r = BS.room(K4, T, { ...p, streaks: (d1 + d2 + d3) / 640 });
+  const wy = 1000 + d1 + d2 + d3 + sink;
+  // Sol r1 item 3 (shot 4): the arch eases in and out over 0.12 s (no upward jump of the tips); the streaks are drawn here from the nails' PAST positions
+  const arch = Math.max(...[[0.2, 0.55], [0.8, 1.0], [1.1, 1.2], [1.3, 1.9]].map(([a0, b0]) => E(Math.min((u - a0) / 0.12, (b0 - u) / 0.12)))), cl = [0, 1, 2].map((i) => E((u - 2.0 - 0.1 * i) / 0.15));
+  const r = BS.room(K4, T, { ...p, streaks: 0 });
   const hand = B.bansheeHand({ pose: "BH1", light: "G", press: 1 - 0.8 * E((u - 2.0) / 0.3), rose: true, ts: 1, fore: 30, ang: 0, k: 20, x: 520, y: wy, arch, curl: cl, owner: "bs4" });
-  return push(lerp(1.0, 1.04, E(u / x.dur)), 540, 1100, () => r.outside + apClip(r, hand.svg) + r.back + r.front + r.light);
+  const D = d1 + d2 + d3, tips = [[-145, -545], [-75, -580], [5, -525], [-160, -235]];   // nail offsets from the wrist (px, measured at k 20): three lobes + the thumb
+  const stk = tips.map(([dx, dy], i) => { const yA = 1000 + dy + 20 * (i === 3 ? 0 : 0), yB = yA + D + (i === 3 ? 0 : 28), xs = 520 + dx + (i - 1.5) * 1.5; return D > 2 ? `<path d="M${f1(xs)},${f1(yA)} Q${f1(xs + 5 - 3 * i)},${f1((yA + yB) / 2)} ${f1(xs + 1)},${f1(yB)}" stroke="#ffffff" stroke-width="${6 + (i % 2)}" fill="none" stroke-linecap="round" opacity="0.34"/><path d="M${f1(xs)},${f1(yA)} Q${f1(xs + 5 - 3 * i)},${f1((yA + yB) / 2)} ${f1(xs + 1)},${f1(yB)}" stroke="#9fb4d8" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>` : ""; }).join("");
+  return push(lerp(1.0, 1.04, E(u / x.dur)), 540, 1100, () => r.outside + apClip(r, hand.svg) + r.back + apClip(r, stk) + r.front + r.light);
 }, cap(300));
 // ---- 5 L04 under the pillow Nora's fist opens: the silver comb, white hairs, wet
 // the firelit quilt under the pillow (shot 5): 14 cm patches at 30 px/cm drawn full frame (the set's flat frame-0 layout ends under the bed), warm key from the fire at screen left, stitches, one mended patch
@@ -251,7 +254,7 @@ const hash01 = (n) => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
 // ---- 5 L04 under the pillow Nora's fist opens: the silver comb, white hairs, wet. D1 fix 1: pillow + quilt fill the whole frame, comb 330 px
 shot("5", 10.35, 11.95, (u, x) => {
   const T = x.t;
-  const fist = B.noraFist({ x: 540, y: 1180, k: 30, light: "W", open: clamp((u - 0.25) / 0.33), tremble: 0.3, palmMarks: 0.5, armLen: 60, t: T, owner: "bs5" });
+  const fist = B.noraFist({ x: 540, y: 1180, k: 30, light: "W", hairsFrom1: true, open: clamp((u - 0.25) / 0.30), tremble: 0.3, palmMarks: 0.5, armLen: 60, t: T, owner: "bs5" });
   return push(lerp(1.0, 1.03, E(u / x.dur)), 540, 1150, () => quiltBg(T) + fist.svg);
 }, cap(300));
 // ---- 6 L04 day, mist: on the stile's top step a silver comb glints
@@ -292,18 +295,34 @@ shot("8", 16.55, 18.45, (u, x) => {
 }, NOCAP);
 // ---- 9a L06 Nora skips off with the comb in her pocket
 const K9a = { x: -0.3, y: 1.2, z: 0.6, yaw: 19.7, f: 1822, h0: 778 };
+// Sol r1 item 4: planted feet. gaitFeet(u, D, init, steps): D(u) = how far the body has travelled (cm); each foot has a world position W that stays fixed while it is planted,
+// a step (swing) s0..s1 moves it to a new plant at body-relative forward `land` (eased, lifted `lift` cm); the ankle target is W - D(u). Returns { R, L } = [lat, h, fwd] ankle targets.
+function gaitFeet(u, D, init, steps, o = {}) {
+  const out = {}, lat = { R: -(o.lat ?? 7), L: o.lat ?? 7 };
+  for (const ft of ["R", "L"]) {
+    let W = init[ft], h = 0;
+    for (const st of steps.filter((q) => q.foot === ft)) {
+      const We = st.land + D(st.s1);
+      if (u >= st.s1) { W = We; continue; }
+      if (u > st.s0) { const q = (u - st.s0) / (st.s1 - st.s0); h = (st.lift ?? 10) * Math.sin(Math.PI * q); W = lerp(W, We, E(q)); }
+      break;
+    }
+    out[ft] = [lat[ft], (o.ankle ?? 4.5) + h, W - D(u)];
+  }
+  return out;
+}
 shot("9a", 18.45, 19.75, (u, x) => {
   const T = x.t; BS.mood("day");
-  const r = BS.stile(K9a, T), p0 = at(K9a, 0.5, 3.4), p1 = at(K9a, 1.9, 2.3), q = E2(u);
-  function E2(v) { return clamp((v - 0.35) / 0.95); }   // linear travel u 0.35-1.30
+  const r = BS.stile(K9a, T), p0 = at(K9a, 0.5, 3.4), p1 = at(K9a, 1.9, 2.3), q = clamp((u - 0.35) / 0.95);   // linear travel u 0.35-1.30
   const c3 = { x: lerp(p0.x, p1.x, q), y: lerp(p0.y, p1.y, q), k: lerp(p0.k, p1.k, q) };
-  const A = pose("nora", "n9-skip", { view: 60, key: -1 }), Bp = mirrorPose(A);
+  // three planted steps at 0.317 s (the 0.95 s travel): L, R, L; 178 cm of path; each foot stays locked to the stones until it lifts
+  const D = (uu) => 178 * clamp((uu - 0.35) / 0.95), sw = 0.22, st3 = [0.35, 0.667, 0.983].map((s0) => [s0, s0 + sw]);
+  const fe = gaitFeet(u, D, { R: 20, L: -20 }, [{ foot: "L", s0: st3[0][0], s1: st3[0][1], land: 39 }, { foot: "R", s0: st3[1][0], s1: st3[1][1], land: 39 }, { foot: "L", s0: st3[2][0], s1: st3[2][1], land: 39 }], { lat: 7 });
+  const A = pose("nora", "n9-skip", { view: 60, key: -1 }), Bp = mirrorPose(A), wA = clamp(0.5 + (fe.R[2] - fe.L[2]) / 78);
   let st;
   if (u < 0.35) st = { ...A, W: { ...A.W, R: [-8, 75 + (u > 0.2 ? 2.5 * Math.sin(Math.PI * clamp((u - 0.2) / 0.16) * 2) : 0), 8] }, hip: [0, 2.5, 0], hairSwing: 0 };
-  else {
-    const ph = (u - 0.35) / 0.5, w = 1 - Math.abs(1 - (ph % 2)), g = lerpPose(A, Bp, E(w));
-    st = { ...g, hip: [0, 2.5 + 6 * Math.sin(Math.PI * frac(ph)), 0], hairSwing: 14 * Math.sin(Math.PI * (ph - 0.2)) };
-  }
+  else { const g = lerpPose(Bp, A, E(wA)), ph = (u - 0.35) / 0.317; st = { ...g, hip: [0, 2.5 + 3 * Math.abs(Math.sin(Math.PI * ph)), 0], hairSwing: 14 * Math.sin(Math.PI * (ph - 0.2)) }; }
+  st.legs = { R: { A: fe.R }, L: { A: fe.L } };
   const nr = NO(c3, { ...st, view: 60 }, T);
   return r.back + nr.svg + r.front + r.light;
 }, cap(300));
@@ -347,11 +366,20 @@ shot("10", 21.50, 23.30, (u, x) => {
 }, cap(330));
 // ---- 11a L08 Granny turns slowly to the bed
 const K11a = { x: 0.15, y: 1.1, z: 2.4, yaw: -49.58, f: 2282, h0: 756 };
+// Sol r1 item 6: the head art swaps from the 3/4 face to the profile at head yaw 62. turnFade draws the figure at yaw just under and just over the swap and dissolves between them over
+// +-w deg of the turn (>= 8 frames at the turn's speed): mk(headYaw) -> svg; yh = the head's real yaw now.
+const turnFade = (yh, mk, thr = 62, w = 7) => {
+  if (Math.abs(yh - thr) >= w) return mk(yh);
+  const b = E((yh - (thr - w)) / (2 * w));
+  return mk(Math.min(yh, thr - 0.1)) + `<g opacity="${f2(b)}">${mk(Math.max(yh, thr + 0.1))}</g>`;
+};
 shot("11a", 23.30, 24.50, (u, x) => {
   const T = x.t, p = BS.lightState("night-calm");
   const r = BS.room(K11a, T, p), c3 = at(K11a, -1.03, 3.3), sk = E((u - 0.2) / 0.8);
-  const gr = GR(c3, pose("granny", "g11-turn", { key: 1, knit: true, headTurn: 35 * E(u / 1.2), twist: 20 * E((u - 0.2) / 1.0), talk: tGran(T), W: { R: [-6, lerp(62, 48, sk), 21] }, t: 21.65 }), T);
-  return push(lerp(1.0, 1.04, E(u / x.dur)), 470, 834, () => r.outside + r.back + gr.svg + r.front + r.light);
+  const ht = 35 * E(u / 1.2), yh = 45 + 1.3 * ht;   // shoulders follow 30 % of the head turn (twist 0.3 * turn); head yaw = 45 + twist + turn
+  const mk = (yy) => { const h = (yy - 45) / 1.3; return GR(c3, pose("granny", "g11-turn", { key: 1, knit: true, headTurn: h, twist: 0.3 * h, talk: tGran(T), W: { R: [-6, lerp(62, 48, sk), 21] }, t: 21.65 }), T).svg; };
+  const gsvg = turnFade(yh, mk);
+  return push(lerp(1.0, 1.04, E(u / x.dur)), 470, 834, () => r.outside + r.back + gsvg + r.front + r.light);
 }, cap(330));
 // ---- 11b L08 Nora in bed, guilty: yes, she did
 shot("11b", 24.50, 26.40, (u, x) => {
@@ -386,7 +414,7 @@ shot("13a", 28.15, 30.00, (u, x) => {
   const glow = (r.windows ?? []).map((w, i) => `<defs><radialGradient id="bs13g${i}"><stop offset="0" stop-color="#ffb061" stop-opacity="0.75"/><stop offset="0.55" stop-color="#ff9a3a" stop-opacity="0.35"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f1(w.x)}" cy="${f1(w.y)}" rx="${f1(w.w * 1.5)}" ry="${f1(w.h * 1.3)}" fill="url(#bs13g${i})" opacity="${i === 2 ? 0 : 0.8}"/>`).join("");
   return cam(1.45, r.figure.x, r.figure.y - 180 * k, 0, 150, () => r.back + glow + b.svg + r.front + r.light);
 }, cap(300));
-const HT13 = 1;
+const HT13 = 0;   // Sol r1 item 6: one view (profile, hair down her back) for the whole glide, no head lock back (it swapped to the hair curtain)
 // ---- 13b L10 inside: her shadow crosses the walls; Granny's eyes follow it
 shot("13b", 30.00, 31.80, (u, x) => {
   const T = x.t, p = BS.lightState("night-calm");
@@ -411,7 +439,7 @@ shot("14a", 31.80, 33.35, (u, x) => {
   const comb = `<g transform="translate(${nh.x},${nh.y - 40}) scale(${k * 0.72})" opacity="${f2(1 - 0.4 * close)}">${B.silverComb({ light: "W", hairs: "white", hairLen: 22, tremble: 0.3 })}</g>`;
   const g1 = armHand({ edge: "left", at: 0.62 }, { x: lerp(-60, 505, come) + tre, y: lerp(1260, 1175, come) }, { who: "granny", pose: come > 0.9 ? "hold" : "open", owner: "bs14a.g1", scale: hs });
   const g2 = armHand({ edge: "left", at: 0.28 }, { x: lerp(-60, 600, come) + tre, y: lerp(900, 1085, come) }, { who: "granny", pose: come > 0.9 ? "hold" : "open", owner: "bs14a.g2", scale: hs });
-  return push(lerp(1.0, 1.05, E(u / x.dur)), 560, 1150, () => r.outside + r.back + nora + comb + g1 + g2 + r.front + r.light);
+  return push(lerp(1.0, 1.05, E(u / x.dur)), 560, 1150, () => r.outside + r.back + r.front + nora + comb + g1 + g2 + r.light);   // Sol r1 item 7: the hands and the comb are drawn AFTER the chair (in front of the rail)
 }, cap(300));
 // ---- 14b L11 the rule: never give it back with your hand
 shot("14b", 33.35, 35.75, (u, x) => {
@@ -426,7 +454,7 @@ shot("14b", 33.35, 35.75, (u, x) => {
 // wy = the forearm's screen y at the gap, k = px per cm. Draws what lies in the gap too (call between r.back and r.front).
 function gapArm(r, handSvg, wy, k, T, o = {}) {
   const c = r.window.crack, gx0 = Math.min(c[0].x, c[3].x), gx1 = Math.max(c[1].x, c[2].x), id = `bsGa${GID++}`, ink = "#1b1626", S = o.shift ?? 0;
-  const x0 = gx0 - 170 * k / 15, h0 = 9 * k, h1 = 14 * k, xr = gx1 + 20;
+  const x0 = gx0 - 170 * k / 15, h0 = 9 * k, h1 = 14 * k, xr = gx1;   // Sol r1 item 3: the sleeve ends AT the gap's right edge (nothing pale crosses the stone jamb)
   const top = (x) => wy - lerp(h0, h1, clamp((x - x0) / (xr - x0))) / 2, bot = (x) => wy + lerp(h0, h1, clamp((x - x0) / (xr - x0))) / 2;
   const rag = [[x0, 0.5], [x0 + 10, 0.18], [x0 + 5, 0.62], [x0 + 22, 0.9], [x0 + 12, 1.02]].map(([x, v]) => [x, top(x) + (bot(x) - top(x)) * v]);
   const pts = [[x0, top(x0)], [(x0 + xr) / 2, top((x0 + xr) / 2)], [xr, top(xr)], [xr, bot(xr)], [(x0 + xr) / 2, bot((x0 + xr) / 2) + 6], ...[...rag].reverse()];
@@ -439,7 +467,8 @@ function gapArm(r, handSvg, wy, k, T, o = {}) {
   const dr = [0.2, 0.42, 0.66, 0.9].map((v, i) => { const x = x0 + (xr - x0) * v, ph = frac(T * 0.9 + i * 0.37), y = bot(x) + (30 + 12 * i) * k / 15 + 120 * ph * ph; return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(4 * k / 15)}" ry="${f1(7 * k / 15)}" fill="#dcecff" opacity="${f2(0.9 * (1 - ph))}" stroke="#8fb2e0" stroke-width="1.5"/>`; }).join("");
   const wet = [0.15, 0.3, 0.5, 0.7, 0.9].map((v, i) => { const x = x0 + (xr - x0) * v; return `<ellipse cx="${f1(x)}" cy="${f1(top(x) + 14 + 9 * (i % 2))}" rx="${f1(5 * k / 15)}" ry="${f1(3.5 * k / 15)}" fill="#e8f2ff" opacity="0.75"/>`; }).join("");
   const skinDrops = (o.dropsFrom != null ? [0, 1, 2, 3].map((i) => `<ellipse cx="${f1(o.dropsFrom + 70 + 85 * i)}" cy="${f1(wy + (i % 2 ? 14 : -16))}" rx="${f1(4 * k / 15)}" ry="${f1(5.5 * k / 15)}" fill="#e8f2ff" opacity="0.85" stroke="#9fb4d8" stroke-width="1.2"/>`).join("") : "");
-  return `<clipPath id="${id}"><rect x="-2000" y="-400" width="${f1(gx1 + 2020)}" height="3200"/></clipPath><g clip-path="url(#${id})">${handSvg}${skinDrops}${g}${wet}</g><g>${dr}</g>`;
+  const rot = o.rot ?? 0;   // deg about the gap's sill point: the arm lies along the sill top (it recedes along the wall at this camera)
+  return `<clipPath id="${id}"><rect x="-2000" y="-400" width="${f1(gx1 + 2000)}" height="3200"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${f2(rot)} ${f1(gx1)} ${f1(wy)})">${handSvg}${skinDrops}${g}${wet}${dr}</g></g>`;
 }
 // ---- 15a three knocks on the glass
 const K15a = { x: 2.2, y: 1.1, z: 3.62, yaw: 90, f: 1430, h0: 956 };
@@ -471,20 +500,19 @@ const K16 = { x: 0.3, y: 1.05, z: 2.6, yaw: -42.7, f: 1876, h0: 849 };
 shot("16", 37.20, 39.60, (u, x) => {
   const T = x.t, p = BS.lightState("night-calm");
   const r = BS.room(K16, T, { ...p, fire: 1, gutter: 0, sparks: tr([[1.0, 0.001], [1.8, 1]], u) }), cg = at(K16, -1.3, 4.0), g0 = B.GRANNY_POSES["g16-hearth"];
-  const reach = E((u - 0.25) / 0.2), jab = E((u - 0.90) / 0.4), tw = u >= 0.9 && u < 1.3 ? 20 * Math.sin(2 * Math.PI * (u - 0.9) / 0.4) : 0;
-  const wr = u < 0.25 ? [-5, 60, 30] : [-5, lerp(60, 38, reach), lerp(30, 50, reach) + 20 * jab];
-  // D1 fix 9: the prop is empty here; the board draws the iron tongs from her hold point, jaws walking from the stand into the turf
-  const gr = GR(cg, pose("granny", "g16-hearth", { key: 1, lean: u < 0.3 ? 0 : 45 * E((u - 0.3) / 0.6), headTurn: -40 * E((u - 1.4) / 0.3), expr: "G-quick", W: { R: wr }, HA: { R: tw },
-    prop: u < 0.25 ? {} : { R: { ...g0.prop.R, svg: " " } } }), T);
+  // Sol r1 item 1: she leans to the tongs and her fist meets the handle by u 0.20 (W solved so the hold point lands on the handle, 10 % down from its top); 3 frames closed grip; then the tongs move WITH the hand
+  const WG = [14.3, 68, 60], LG = 55, W0 = [-5, 60, 30], rc = E(u / 0.20), jab = E((u - 0.90) / 0.4), tw = u >= 0.9 && u < 1.3 ? 20 * Math.sin(2 * Math.PI * (u - 0.9) / 0.4) : 0;
+  const lift = E((u - 0.30) / 0.45), lean = u < 0.3 ? LG * rc : lerp(LG, 45, E((u - 0.3) / 0.6));
+  const wr = u < 0.3 ? [lerp(W0[0], WG[0], rc), lerp(W0[1], WG[1], rc), lerp(W0[2], WG[2], rc)] : [lerp(WG[0], -5, lift), lerp(WG[1], 38, lift), lerp(WG[2], 50, lift) + 20 * jab];
+  const gr = GR(cg, pose("granny", "g16-hearth", { key: 1, lean, headTurn: -40 * E((u - 1.4) / 0.3), expr: "G-quick", under: { L: true }, W: { R: wr, L: [8, 74, 12] }, HA: { R: tw }, prop: { R: { ...g0.prop.R, svg: " " } } }), T);
   const st = r.slots.tongs, turf = at(K16, -1.6, 4.65, 0.30), kk = st.s / 100;
   let tongs = "";
-  if (u < 0.25) tongs = tongsStand(r, T);
+  if (u < 0.2) tongs = tongsStand(r, T);
   else {
-    const hd = gr.A.R.hold ?? gr.A.R, w = E((u - 0.3) / 0.6), tip = { x: lerp(st.x, turf.x, w), y: lerp(st.y, turf.y + 10 * kk * 0 , w) }, d = Math.hypot(tip.x - hd.x, tip.y - hd.y) || 1, Lp = 62 * kk * 0.72;
-    const ux = (tip.x - hd.x) / d, uy = (tip.y - hd.y) / d, tx = hd.x + ux * Lp * 0.7, ty = hd.y + uy * Lp * 0.7;
-    tongs = ironTongs(hd.x - ux * Lp * 0.3, hd.y - uy * Lp * 0.3, tx, ty, Lp / 62, { heat: tr([[1.0, 0], [2.4, 1]], u), spread: 2.2 - 0.8 * jab, sparks: u > 1.0 ? clamp((u - 1.0) / 0.9) : 0 });
+    const hd = gr.A.R.hold ?? gr.A.R, w = E((u - 0.3) / 0.6), L = 62 * kk, d0 = [-4 * kk, 62 * kk], n0 = Math.hypot(d0[0], d0[1]), a0 = Math.atan2(d0[1] / n0, d0[0] / n0), aT = Math.atan2(turf.y - hd.y, turf.x - hd.x), an = lerp(a0, aT, w), ux = Math.cos(an), uy = Math.sin(an);
+    tongs = ironTongs(hd.x - ux * 0.10 * L, hd.y - uy * 0.10 * L, hd.x + ux * 0.90 * L, hd.y + uy * 0.90 * L, kk, { heat: tr([[1.0, 0], [2.4, 1]], u), spread: lerp(1.8, 2.2, w) - 0.8 * jab, sparks: u > 1.0 ? clamp((u - 1.0) / 0.9) : 0 });
   }
-  return push(lerp(1.0, 1.06, E(u / x.dur)), 560, 1150, () => r.outside + r.back + gr.svg + tongs + r.front + r.light);
+  return push(lerp(1.0, 1.06, E(u / x.dur)), 560, 1150, () => r.outside + r.back + tongs + gr.svg + r.front + r.light);
 }, cap(330));
 // ---- 17 the latch lifts BY ITSELF; the window creaks open; the candle blows out; the crying stops
 const K17 = { x: 1.6, y: 1.25, z: 3.5, yaw: 75.82, f: 1671, h0: 809 };
@@ -500,6 +528,8 @@ shot("17", 39.60, 41.70, (u, x) => {
 }, NOCAP);
 // ---- 18 long white fingers curl in through the gap and feel along the sill toward Nora's bed
 const K18 = { x: 2.05, y: 1.55, z: 3.6, yaw: 88.24, f: 975, h0: 307 };
+// Sol r1 item 3: at K18 the sill top recedes along the wall (its back edge runs (18,1008) -> (640,1124): slope 0.187 = 10.6 deg). The arm lies ON the sill top: 55 px in front of that edge at the gap (y 1181 at x 677), rotated 10.8 deg about the gap, clipped at the gap's right edge.
+const YG = 1181, ROT18 = 10.8, palmAt = (dx) => { const a = ROT18 * Math.PI / 180, d = 677 - (600 + dx); return { x: 677 - d * Math.cos(a), y: YG - d * Math.sin(a) }; };
 shot("18", 41.70, 43.70, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K18, T, { ...p, open: 0.12 });
@@ -507,9 +537,9 @@ shot("18", 41.70, 43.70, (u, x) => {
   const reach = 90 * (E((u - 1.0) / 0.25) + E((u - 1.25) / 0.25) + E((u - 1.5) / 0.3)), lobes = [0, 1, 2].map((i) => 1.5 * 15 * Math.sin(Math.PI * clamp(((u - 1.0) % 0.25) / 0.25 + 0.0 - 0.1 * i)));
   const tap = Math.max(Math.sin(Math.PI * clamp((u - 1.80) / 0.1)), Math.sin(Math.PI * clamp((u - 1.90) / 0.1))) * 0.6;
   let hand, wx, wyy;
-  if (u < 0.7) { wx = lerp(760, 600, E(u / 0.7)); wyy = lerp(950, 985, E(u / 0.7)); hand = B.bansheeHand({ pose: "BH2", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 42, curl: [E((u - 0.4) / 0.3), E((u - 0.45) / 0.3), E((u - 0.5) / 0.3)].map((v) => 0.6 * v), owner: "bs18a" }); }
-  else { wx = 600 - reach; wyy = lerp(985, 992, E((u - 0.7) / 0.3)); hand = B.bansheeHand({ pose: "BH3", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 42, lift: lobes.map((v) => v / 15), curl: [tap, 0, 0], owner: "bs18b" }); }
-  return push(lerp(1.0, 1.03, E(u / x.dur)), 640, 940, () => r.outside + r.back + gapArm(r, hand.svg, wyy, 15, T, { dropsFrom: wx }) + r.front + r.light);
+  if (u < 0.7) { wx = lerp(760, 600, E(u / 0.7)); wyy = YG; hand = B.bansheeHand({ pose: "BH2", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 42, curl: [E((u - 0.4) / 0.3), E((u - 0.45) / 0.3), E((u - 0.5) / 0.3)].map((v) => 0.6 * v), owner: "bs18a" }); }
+  else { wx = 600 - reach; wyy = YG + 7 * E((u - 0.7) / 0.3); hand = B.bansheeHand({ pose: "BH3", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 42, lift: lobes.map((v) => v / 15), curl: [tap, 0, 0], owner: "bs18b" }); }
+  return push(lerp(1.0, 1.03, E(u / x.dur)), 640, 940, () => r.outside + r.back + gapArm(r, hand.svg, wyy, 15, T, { dropsFrom: wx, rot: ROT18 }) + r.front + r.light);
 }, NOCAP);
 // the iron tongs with the comb at their tips: tips at (tx, ty), pointing along (dx, dy); k px per cm
 const tongsAt = (tx, ty, dx, dy, k, o = {}) => {
@@ -528,17 +558,20 @@ shot("19", 43.70, 45.90, (u, x) => {
   const np = pose("nora", "n19-tongs", { key: -1, W: { R: [-5, 90 - dip, 34], L: [4, 80 - dip, 34] }, expr: "N-brave" });
   np.prop = { R: { ...np.prop.R, o: { heat: 0.8, squeeze: E((u - 0.9) / 0.4) } } };
   const nr = NO(cn, np, T);
-  const hold = nr.A.R.hold ?? nr.A.R, comb = u >= 0.9 ? `<g transform="translate(${f2(hold.x + 56 * cn.k)},${f2(hold.y)}) rotate(0) scale(${f2(cn.k)})">${B.silverComb({ light: "W", hairs: "white", hairLen: 22 })}</g>` : "";
-  return cam(lerp(1.0, 1.04, E(u / x.dur)), 540, 960, 0, 0, () => r.outside + r.back + r.front + gr.svg + nr.svg + comb + r.light);
+  // Sol r1 item 1 (19): the comb comes down between the open jaws from u 0.5 (no pop at 0.9), the jaws close on it u 0.90-1.30; the frame is panned left (dx -815, scale 1.04-1.08) so both jaws + the comb are inside with >= 60 px, comb >= 120 px wide
+  const hold = nr.A.R.hold ?? nr.A.R, ci = E((u - 0.5) / 0.4), comb = u >= 0.5 ? `<g transform="translate(${f2(hold.x + 56 * cn.k)},${f2(hold.y - 6 * cn.k * (1 - ci))}) rotate(0) scale(${f2(cn.k)})">${B.silverComb({ light: "W", hairs: "white", hairLen: 22 })}</g>` : "";
+  return cam(lerp(1.04, 1.08, E(u / x.dur)), 540, 960, -815, 0, () => r.outside + r.back + r.front + gr.svg + nr.svg + comb + r.light);
 }, cap(280));
 // ---- 20a Nora inches toward the window, arms out straight, the comb shaking at the tips
 const K20a = { x: 1.55, y: 1, z: 1, yaw: 11.83, f: 1311, h0: 1045 };
 shot("20a", 45.90, 47.30, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
-  const r = BS.room(K20a, T, p), s1 = E(u / 0.5), s2 = E((u - 0.8) / 0.5), nX = 1.45 + 0.08 * s1 + 0.08 * s2, nZ = 2.75 + 0.03 * (s1 + s2) / 2 * 1;
+  // Sol r1 item 4 (20a): weight goes onto the front foot (hip shifts, u 0-0.15) BEFORE the torso moves (D 0 -> 8 cm u 0.10-0.50, again 0.80-1.30); both feet stay locked to the floor
+  // while it does; the back foot lifts only after (swing u 0.50-0.70) and lands beside the front foot; no scissor
+  const r = BS.room(K20a, T, p), D = (uu) => 8 * E((uu - 0.10) / 0.40) + 8 * E((uu - 0.80) / 0.50), nX = 1.45 + D(u) / 100, nZ = 2.75 + 0.03 * (E((u - 0.10) / 0.4) + E((u - 0.8) / 0.5)) / 2;
   const cn = at(K20a, nX, nZ), gu = u - 0.133, g1 = E(gu / 0.5), g2 = E((gu - 0.8) / 0.5), cg = at(K20a, 1.45 + 0.08 * g1 + 0.08 * g2 - 0.30, nZ - 0.12);
-  const A0 = pose("nora", "n20-inch", { key: -1 }), Bp = mirrorPose(A0), w = s2 > 0 ? 1 - s2 : s1;
-  const np = lerpPose(A0, Bp, w * 0 + (w > 0.5 ? 1 : w * 2 > 1 ? 1 : 0) * 0 + w);
+  const A0 = pose("nora", "n20-inch", { key: -1 }), fe = gaitFeet(u, D, { R: 17, L: -17 }, [{ foot: "L", s0: 0.50, s1: 0.70, land: -1, lift: 6 }], { lat: 7 });
+  const np = { ...A0, hip: [-1.5 * E(u / 0.15) * (1 - E((u - 0.7) / 0.2)), 0, 0], legs: { R: { A: fe.R }, L: { A: fe.L, out: 70 } } };
   np.prop = { R: { ...A0.prop.R, o: { heat: 0.6 } } };
   const gr = GR(cg, pose("granny", "g20-behind", { key: -1 }), T);
   const nr = NO(cn, np, T), hold = nr.A.R.hold ?? nr.A.R, sh = 1.5 * cn.k * Math.sin(2 * Math.PI * 6 * T);
@@ -550,19 +583,20 @@ shot("20b", 47.30, 48.42, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K18, T, { ...p, open: 0.12 });
   const rip = [0, 1, 2].map((i) => Math.sin(Math.PI * clamp((u - 0.6 - i * 0.04) / 0.27)) * 0.5);
-  const hand = B.bansheeHand({ pose: "BH4", light: "O", ts: -1, fore: 42, sleeve: false, k: 15, ang: -90, x: 600, y: 985, curl: rip, owner: "bs20b" });
-  const e = u / 1.12, tx = lerp(477, 557, e), ty = lerp(1700, 1080, e), tg = 1.5 * 15 * Math.sin(2 * Math.PI * 6 * T);
-  const tg2 = tongsAt(tx + tg * 0.3, ty + tg, 80 / 620, -1, 15, { heat: 0.6 });
-  return push(1.03, 640, 940, () => r.outside + r.back + gapArm(r, hand.svg, 985, 15, T, { dropsFrom: 600 }) + tg2 + r.front + r.light);
+  const hand = B.bansheeHand({ pose: "BH4", light: "O", ts: -1, fore: 42, sleeve: false, k: 15, ang: -90, x: 600, y: YG, curl: rip, owner: "bs20b" });
+  const e = u / 1.12, pa = palmAt(0), tx = lerp(477, pa.x - 43, e), ty = lerp(1700, pa.y + 95, e), tg = 1.5 * 15 * Math.sin(2 * Math.PI * 6 * T);
+  const tg2 = tongsAt(tx + tg * 0.3, ty + tg, 80 / 620, -1, 15, { heat: 0.6 });   // the comb stays in the tong tips (same state in 21a); drawn before the hand so the fingers close over it
+  return push(1.03, 640, 940, () => r.outside + r.back + tg2 + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600, rot: ROT18 }) + r.front + r.light);
 }, NOCAP);
 // ---- 21a the hand snaps shut on the comb, faster than anything, and yanks
 shot("21a", 48.42, 48.97, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const op = tr([[0.23, 0.12], [0.33, 0.32]], u), r = BS.room(K18, T, { ...p, open: op });
   const sn = E((u - 0.13) / 0.10), out = 35 * 15 * E((u - 0.23) / 0.10), shk = u >= 0.13 && u < 0.13 + 4 / 30 ? 6 * Math.sin(u * 120) : 0;
-  const hand = B.bansheeHand({ pose: "BH4", snap: sn, light: "O", ts: -1, fore: 42, sleeve: false, k: 15, ang: -90, x: 600 + out * 0.2, y: 985 - out * 0.1, comb: { light: "W", hairs: "white", hairLen: 14 }, combRot: -12, owner: "bs21a" });
-  const tg2 = tongsAt(557 + out * 0.4, 1080 - out * 0.15, 80 / 620, -1, 15, { comb: false });
-  return cam(1.03, 640, 940, shk, 0, () => r.outside + r.back + gapArm(r, hand.svg, 985 - out * 0.1, 15, T, { dropsFrom: 600 + out * 0.2 }) + tg2 + r.front + r.light);
+  const hand = B.bansheeHand({ pose: "BH4", snap: sn, light: "O", ts: -1, fore: 42, sleeve: false, k: 15, ang: -90, x: 600 + out * 0.2, y: YG, owner: "bs21a" });
+  const pa = palmAt(out * 0.2), pa0 = palmAt(0), tgc = 1.5 * 15 * Math.sin(2 * Math.PI * 6 * T) * (1 - E(u / 0.13));   // the comb stays clamped in the tong tips across the cut (jaws closed, tips on the palm); the fist then closes over it and the tips follow the fist
+  const tg2 = tongsAt(pa.x - 43 + tgc * 0.3 * 0, pa.y + 95 + tgc * 0, 80 / 620, -1, 15, { heat: 0.6 });
+  return cam(1.03, 640, 940, shk, 0, () => r.outside + r.back + tg2 + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600 + out * 0.2, rot: ROT18 }) + r.front + r.light);
 }, NOCAP);
 // ---- 21b Nora is pulled toward the window; Granny grabs her round the waist
 const K21b = { x: 1, y: 1.05, z: 1.3, yaw: 31.5, f: 1309, h0: 970 };
@@ -570,11 +604,16 @@ shot("21b", 48.97, 50.07, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K21b, T, { ...p, open: 0.32 }), dX = 0.2 * E((u - 0.1) / 0.2) - 0.25 * E((u - 0.6) / 0.5);
   const cn = at(K21b, 2.05 + dX, 2.85), cg = at(K21b, 1.7 + dX, 2.6), shk = u < 0.15 ? 8 * Math.sin(u * 150) : 0;
-  const np = pose("nora", "n21-pulled", { key: -1, lean: 35 * E((u - 0.1) / 0.2), headNod: -6, hairSwing: -30 });
+  const ls = E((u - 0.1) / 0.2), lean = 35 * ls;
+  // Sol r1 item 4: heels up, toes SKID on the floor (ankle 7.5 cm, never both feet in the air; the feet lag the body by 15 %); item 4/21b: Granny's hands (W solved) are on Nora's belly, her arm round her waist (drawn over Nora in a circle round the belly)
+  const sk = -100 * dX * 0.85;
+  const np = pose("nora", "n21-pulled", { key: -1, lean, headNod: -6, hairSwing: -30, legs: { R: { A: [-7, 7.5, 6 + sk] }, L: { A: [7, 7.5, -4 + sk] } } });
   if (u < 0.17) np.prop = { R: { make: "tongs", rot: -90, o: { heat: 0.6 }, bar: 3.2, barFill: "#cfae7c" } }; else np.H = { R: "open", L: "open" };
-  const gr = GR(cg, pose("granny", "g21-strain", { key: -1 }), T), nr = NO(cn, np, T);
+  const gp = pose("granny", "g21-strain", { key: -1, W: { R: [lerp(-5, 16.4, ls), lerp(92, 86, ls), lerp(38.3, 19, ls)], L: [lerp(-5, 4, ls), lerp(94.6, 86, ls), lerp(29.1, 48.9, ls)] } });
+  const gr = GR(cg, gp, T), nr = NO(cn, np, T);
+  const g2 = B.granny({ ...gp, x: cg.x, y: cg.y, k: cg.k, t: T, breathe: 1 }, T).svg, bel = { x: cn.x + (17 * Math.sin(lean * Math.PI / 180) + 6) * cn.k, y: cn.y - (68 + 17 * Math.cos(lean * Math.PI / 180)) * cn.k };
   const hold = nr.A.R.hold ?? nr.A.R, fly = u >= 0.17 && u < 0.30 ? `<g opacity="${f2(1 - (u - 0.17) / 0.13)}" transform="translate(${f2(300 * E((u - 0.17) / 0.13))},0)">${tongsAt(hold.x + 58 * cn.k, hold.y, 1, 0, cn.k, { comb: false })}</g>` : "";
-  return cam(1, 540, 960, shk, 0, () => r.outside + r.back + r.front + gr.svg + nr.svg + fly + r.light);
+  return cam(1, 540, 960, shk, 0, () => r.outside + r.back + r.front + gr.svg + nr.svg + overlayHand(g2, bel.x, bel.y, 95) + fly + r.light);
 }, NOCAP);
 // ---- 22 one beat: her face in the gap, jaw dropped too far, the scream
 const K22 = { x: 2.25, y: 1.22, z: 3.4, yaw: 74.47, f: 1925, h0: 898 };
@@ -609,10 +648,11 @@ const K24b = { x: 2.1, y: 0.5, z: 3.05, yaw: -128.81, f: 762, h0: 1010 };
 shot("24b", 53.42, 54.67, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K24b, T, p), cn = at(K24b, 1.5, 2.5), ct = at(K24b, 1.68, 2.72);
-  const cl = E((u - 0.70) / 0.55), wr = u < 0.4 ? [-9, lerp(26, 46, E(u / 0.4)), 30] : [lerp(-9, -4, cl), lerp(46, 90, cl), lerp(30, 12, cl)];
+  const cl = E((u - 0.70) / 0.55), WS = [2.6, 10.9, 14.9], WA = [-9, 22, 10], ez = E(u / 0.4), wr = u < 0.4 ? WS.map((v, i) => lerp(WA[i], v, ez)) : [lerp(WS[0], -4, cl), lerp(WS[1], 90, cl), lerp(WS[2], 12, cl)];
   const nr = NO(cn, pose("nora", "n24-kneel", { view: 20, key: 1, W: { R: wr }, H: { R: cl > 0.4 ? "grip" : "palm" }, expr: ["N-hollow", u >= 1.0 ? 1 : 0] }), T);
-  const tg = `<g transform="translate(${f2(ct.x)},${f2(ct.y)}) rotate(-10) scale(${f2(ct.k)},${f2(0.45 * ct.k)})">${B.tongs({ state: "crushed", light: "W", heat: 0, cool: 0.6, steam: true })}</g>`;
-  return r.outside + r.back + r.front + tg + nr.svg + r.light;   // people after r.front: the set puts the bed's front board in r.front, over anyone standing nearer than the bed
+  // Sol r1 item 1 (24b): the crushed jaws sit right below her stopped palm (the hand stops at hold (559, 1390) at u 0.4, W solved from the figure; the jaws ~150 px under it), at Nora's own depth (k = hers), drawn over her knees, fully in frame
+  const tg = `<g transform="translate(${f2(570)},${f2(1650)}) rotate(-10) scale(${f2(cn.k)},${f2(0.45 * cn.k)})">${B.tongs({ state: "crushed", light: "W", heat: 0, cool: 0.6, steam: true })}</g>`;
+  return r.outside + r.back + r.front + nr.svg + tg + r.light;   // people after r.front: the set puts the bed's front board in r.front, over anyone standing nearer than the bed
 }, cap(290));
 // ---- 25a L15 the open window, mist, nothing. Calm
 shot("25a", 54.67, 56.85, (u, x) => {
@@ -625,17 +665,27 @@ const K25b = { x: 0.55, y: 1.25, z: 1.65, yaw: 43.12, f: 1582, h0: 823 };
 shot("25b", 56.85, 58.57, (u, x) => {
   const T = x.t, p = BS.lightState("relief");
   const r = BS.room(K25b, T, p), cg = at(K25b, 1.65, 2.85), cn = at(K25b, 1.5, 2.65), sh = u > 0.4 && u < 1.0 ? 0.4 * Math.sin(2 * Math.PI * 4 * (u - 0.4)) : 0;
-  const gr = GR({ ...cg, y: cg.y + sh * cg.k }, pose("granny", "g25-hug", { key: -1 }), T), nr = NO({ ...cn, y: cn.y - sh * cn.k }, pose("nora", "n25-hug", { key: -1, hairStuck: u < 1.4 ? 1 : 0 }), T);
-  return push(lerp(1.0, 1.04, E(u / x.dur)), 540, 960, () => r.outside + r.back + r.front + gr.svg + nr.svg + r.light);
+  // Sol r1 item 8: Granny three-quarter behind Nora (x -60 px, 80 px higher so her head clears Nora's); her far (left) arm over Nora's back, hand on the shoulder blade; her near (right) arm round Nora's waist
+  // (drawn over Nora in a circle), then the ear tuck u 1.00-1.60 with the RIGHT hand (W solved: waist -> ear -> waist)
+  const gc = { ...cg, x: cg.x - 60, y: cg.y - 80 + sh * cg.k }, tk = E((u - 1.0) / 0.3) * (1 - E((u - 1.3) / 0.3)), WRw = [-19.2, 70.8, 19.9], WRe = [-3.4, 115.7, 3.4];
+  const gst = pose("granny", "g25-hug", { key: -1, W: { R: WRw.map((v, i) => lerp(v, WRe[i], tk)), L: [10, 92.3, 20.7] } });
+  const gr = GR(gc, gst, T), nr = NO({ ...cn, y: cn.y - sh * cn.k }, pose("nora", "n25-hug", { key: -1, hairStuck: u < 1.4 ? 1 : 0 }), T);
+  const g2 = B.granny({ ...gst, x: gc.x, y: gc.y, k: gc.k, t: T, breathe: 1 }, T).svg, hr = gr.A.R.hold ?? gr.A.R;
+  return push(lerp(1.0, 1.04, E(u / x.dur)), 540, 960, () => r.outside + r.back + r.front + gr.svg + nr.svg + overlayHand(g2, hr.x, hr.y, lerp(110, 58, tk)) + r.light);
 }, cap(300));
+// Sol r1 item 10: the iron drop bar of the casement, enlarged and rim-lit, drawn on top (nothing in front of it). lat 1 = lifted (horizontal), 0 = down in its keeper; len px; pivot = the top of the bar on the sash's screen-right stile
+const latchOv = (r, lat, len) => {
+  const q = r.window.sash, bil = (a, b) => { const top = [lerp(q[0].x, q[1].x, a), lerp(q[0].y, q[1].y, a)], bot = [lerp(q[3].x, q[2].x, a), lerp(q[3].y, q[2].y, a)]; return [lerp(top[0], bot[0], b), lerp(top[1], bot[1], b)]; }, pv = bil(0.9, 0.52);
+  return `<g transform="translate(${f1(pv[0])},${f1(pv[1])}) rotate(${f1(-75 * clamp(lat))})"><rect x="-6" y="-4" width="12" height="${len + 4}" rx="4" fill="#3a2c3c" stroke="#120c18" stroke-width="3"/><path d="M-4,2 L-4,${len - 4}" stroke="#d7e4ff" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/><path d="M-6,${len} q6,12 12,0" fill="none" stroke="#120c18" stroke-width="7" stroke-linecap="round"/><path d="M-5,${len + 1} q5,9 10,0" fill="none" stroke="#3a2c3c" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-4" r="6" fill="#4a3a4c" stroke="#120c18" stroke-width="3"/><circle cx="-1.5" cy="-5.5" r="1.8" fill="#e8f0ff"/></g>`;
+};
 // ---- 26 L16 Granny shuts the window and drops the latch; over her shoulder, far across the field, a pale shape stands still
 const K26 = { x: 1.35, y: 1.5, z: 2.3, yaw: 43.88, f: 1844, h0: 595 };
 shot("26", 58.57, 60.87, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
-  const r = BS.room(K26, T, { ...p, open: tr([[0, 0.3], [0.25, 0]], u), latch: tr([[0.3, 1], [0.4, 0]], u), faraway: 1, far: [12, 41 + 9] }), cg = at(K26, 1.95, 2.7);
+  const r = BS.room(K26, T, { ...p, open: u < 0.25 ? 0.3 : u < 0.60 ? 0.3 * (1 - E((u - 0.25) / 0.35)) : 0.04 * Math.sin(Math.PI * clamp((u - 0.60) / 0.07)), latch: tr([[0.65, 1], [0.75, 0]], u), faraway: 1, far: [12, 41 + 9] }), cg = at(K26, 1.95, 2.7);
   const gp = pose("granny", "g26-latch", { key: 1, view: 145, headTurn: -15, H: { R: u < 0.3 ? "palm" : "pinch" }, hip: [0, -1.5 * E((u - 1.5) / 0.6), 0] });
   const gr = GR(cg, gp, T);
-  return push(lerp(1.0, 1.05, E(u / x.dur)), 700, 700, () => r.outside + r.back + r.front + gr.svg + r.light);
+  return push(lerp(1.0, 1.05, E(u / x.dur)), 700, 700, () => r.outside + r.back + r.front + gr.svg + latchOv(r, tr([[0.65, 1], [0.75, 0]], u), 58) + r.light);
 }, cap(300));
 // ---- 27 L17 the crying is all round the house now; the fire gutters; Nora protests
 const K27 = { x: -0.15, y: 1.1, z: 1.95, yaw: 46.2, f: 1478, h0: 945 };
@@ -644,8 +694,11 @@ shot("27", 60.87, 63.32, (u, x) => {
   const sh = u >= 0.2 && u <= 0.8 ? { shadowPass: E((u - 0.2) / 0.6), shadow: { plane: "back", dir: 1, part: "locks" } } : u >= 1.2 && u <= 1.8 ? { shadowPass: E((u - 1.2) / 0.6), shadow: { plane: "right", dir: -1, part: "locks" } } : {};
   const r = BS.room(K27, T, { ...p, gutter: 1, ...sh }), cn = at(K27, 1.0, 3.3), cg = at(K27, 2.0, 2.95);
   const ht = u < 0.3 ? 25 : u < 0.35 ? 25 : tr([[0.30, 25], [0.35, 60], [0.65, 60], [0.70, -60], [0.95, -60], [1.0, 25]], u);
-  const sit = u < 0.15, hp = sit ? lerp(-40, 0, E(u / 0.3)) : lerp(-40, 0, E(u / 0.3));
-  const nr = NO(cn, pose("nora", "n27-protest", { key: -1, seated: sit, hip: [0, hp, 0], headTurn: ht, talk: tNora(T), lean: 10, H: { R: "open", L: "open" } }), T);
+  // Sol r1 item 4 (27): sitting -> standing in 3 in-between keys over 0.45 s (lean forward, hands push off the knees, knees extend); the feet stay where they were (ankles fixed), no seated/standing swap
+  const rs = clamp(u / 0.45), key3 = [0, 0.2, 0.55, 1].map((v) => v), kk = rs < 1 / 3 ? lerp(0, 0.2, E(rs * 3)) : rs < 2 / 3 ? lerp(0.2, 0.55, E(rs * 3 - 1)) : lerp(0.55, 1, E(rs * 3 - 2)), hp = lerp(-40, 0, kk);
+  const push2 = Math.sin(Math.PI * Math.min(1, rs * 1.25)), leanN = 10 + 28 * push2, wk = clamp(rs * 1.5);
+  const nr = NO(cn, pose("nora", "n27-protest", { key: -1, seated: false, hip: [0, hp, 0], headTurn: ht, talk: tNora(T), lean: leanN, legs: { R: { A: [-7, 4.5, 12] }, L: { A: [7, 4.5, 12] } },
+    W: { R: [lerp(-12, -14, wk), lerp(46, 68, wk), lerp(26, 20, wk)], L: [lerp(12, 14, wk), lerp(46, 68, wk), lerp(26, 20, wk)] }, H: { R: "open", L: "open" } }), T);
   const gr = GR(cg, pose("granny", "g27-pocket", { key: 1, tremble: 0.3 * (1 - E(u / 1.5)) }), T);
   return push(lerp(1.0, 1.05, E(u / x.dur)), 540, 960, () => r.outside + r.back + r.front + gr.svg + nr.svg + r.light);
 }, cap(330));
@@ -669,10 +722,10 @@ shot("28b", 64.87, 67.02, (u, x) => {
 const K29 = { x: 1, y: 1.2, z: 3, yaw: 33.69, f: 379, h0: 160 };
 shot("29", 67.02, 69.02, (u, x) => {
   // D1 fix 6: the forearms enter from the bottom corners at +-28 deg (elbows out of frame, gathered nightdress sleeves at the wrists), palms up (Nora's own hand), comb marks in red, the broken tooth's gap in the left row, the tear
-  const T = x.t, p = BS.lightState("night-threat"), r = BS.room(K29, T, p), PN = B.PAL.nora("F", "night"), k = 52, ang = 24;
+  const T = x.t, p = BS.lightState("night-threat"), r = BS.room(K29, T, p), PN = B.PAL.nora("F", "night"), k = 44, ang = 18, X0 = 222;   // Sol r1 item 7 (29): k 52 -> 44, hands 636 px apart (were 510), ang 24 -> 18: palms >= 40 px apart, each thumb stays on its own palm's inner edge (no crossing)
   const hand = (X, Y, own) => B.noraFist({ x: X, y: Y, k, light: "F", open: 1, comb: false, pillow: false, palmMarks: 1, armLen: 60, ang, tremble: 0.3, t: T, owner: own });
-  const L = hand(285, 1200, "bs29.L"), R = hand(285, 1200, "bs29.R");
-  const gap = `<g transform="translate(285,1200) rotate(${ang}) scale(${k})"><rect x="-0.42" y="-1.62" width="0.44" height="1.2" fill="${PN.skin}"/><path d="M0.1,-0.2 q0.45,0.7 0.1,1.25 q-0.55,-0.6 -0.1,-1.25 Z" fill="#cfe6ff" opacity="0.9"/><path d="M0.12,0.1 q0.1,0.4 0.12,0.7" stroke="#fff" stroke-width="0.07" fill="none" opacity="0.8"/></g>`;
+  const L = hand(X0, 1200, "bs29.L"), R = hand(X0, 1200, "bs29.R");
+  const gap = `<g transform="translate(${X0},1200) rotate(${ang}) scale(${k})"><rect x="-0.42" y="-1.62" width="0.44" height="1.2" fill="${PN.skin}"/><path d="M0.1,-0.2 q0.45,0.7 0.1,1.25 q-0.55,-0.6 -0.1,-1.25 Z" fill="#cfe6ff" opacity="0.9"/><path d="M0.12,0.1 q0.1,0.4 0.12,0.7" stroke="#fff" stroke-width="0.07" fill="none" opacity="0.8"/></g>`;
   const pl = `<g transform="translate(${f2(1.5 * Math.sin(2 * Math.PI * 6 * T))},${f2(1.2 * Math.cos(2 * Math.PI * 7.8 * T))})">${L.svg}${gap}<g transform="translate(1080,0) scale(-1,1)">${R.svg}</g></g>`;
   return push(lerp(1.0, 1.05, E(u / x.dur)), 540, 1150, () => r.outside + r.back + r.front + pl + r.light);
 }, cap(300));
@@ -682,7 +735,10 @@ shot("30", 69.02, 71.32, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K30, T, { ...p, fog: 0.2 }), cn = at(K30, 0.95, 2.95);
   const rec = u < 0.27 ? 1 : 1 - E((u - 0.27) / 0.8), press = E((u - 1.07) / 0.2), gl = u < 0.27 ? 0 : 0.6 * E((u - 0.27) / 0.8);
-  const her = glassHer(r, T, { op: u < 0.27 ? 0.25 : 0.25 + 0.75 * E((u - 0.27) / 0.8), wail: 0, fog: 0.15, hairSpread: tr([[0, 0.2], [2.3, 1.0]], u), tear: u < 1.3 ? [-1, -1] : [0.95 * E((u - 1.3) / 1.0), -1], her: { press, recede: rec, tendrils: true, glassLight: gl, lookY: -0.2, look: 0.4, expr: "B-watch" } });
+  const her0 = glassHer(r, T, { op: u < 0.27 ? 0.25 : 0.25 + 0.75 * E((u - 0.27) / 0.8), wail: 0, fog: lerp(0.15, 0.75, press), hairSpread: tr([[0, 0.2], [2.3, 1.0]], u), tear: u < 1.3 ? [-1, -1] : [0.95 * E((u - 1.3) / 1.0), -1], her: { press, recede: rec, tendrils: true, glassLight: gl, lookY: -0.2, look: 0.4, expr: "B-watch" } });
+  // Sol r1 item 9 (30): pressed, not pasted: hair + shoulders sit behind the glass, the lower edge fades into hair and mist over 160 px (soft mask, no hard line), the glass fog grows round her mouth with the press (fog 0.15 -> 0.75)
+  const wf = r.window.face, gid = `bsM30${GID++}`, her = `<defs><linearGradient id="${gid}g" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(wf.y + 130)}" x2="0" y2="${f1(wf.y + 300)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${gid}m" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="2100"><rect x="-100" y="-100" width="1300" height="2100" fill="url(#${gid}g)"/></mask></defs><g mask="url(#${gid}m)">${her0}</g>`
+    + apClip(r, `<ellipse cx="${f1(wf.x)}" cy="${f1(wf.y + 300)}" rx="340" ry="120" fill="url(#bsFog)" opacity="${f2(0.55 + 0.25 * press)}"/>`);
   const nr = NO(cn, pose("nora", "n30-caught", { view: 150, key: -1 }), T);
   // FALLBACK: at K30 room() draws the window wall without the window (no hole, no glass), so the aperture is filled with the night view and a frame stroke
   const ap = `<clipPath id="bsK30"><path d="${r.window.clip}"/></clipPath><g clip-path="url(#bsK30)"><rect width="${W}" height="${H}" fill="#18204a"/><rect y="700" width="${W}" height="500" fill="#2a3468" opacity="0.6"/></g><path d="${r.window.clip}" fill="none" stroke="#3a2a2c" stroke-width="18"/>`;
@@ -718,7 +774,7 @@ shot("33", 75.47, 77.92, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K11a, T, p), c3 = at(K11a, -1.03, 3.3);
   const pk = E((u - 1.0) / 0.6), out = E((u - 1.6) / 0.6), wr = u < 1.6 ? [lerp(-6, -9, pk), lerp(74, 54, pk), lerp(24, 10, pk)] : [lerp(-9, -6, out), lerp(54, 74, out), lerp(10, 24, out)];
-  const gp = pose("granny", "g33-comb", { key: 1, unbind: lerp(0.6, 1, E(u / 0.9)), headTurn: 30 + (u >= 0.4 && u < 1.2 ? 8 * Math.sin(2 * Math.PI * (u - 0.4) / 0.8) : 0), talk: tGran(T), W: { R: wr }, H: { R: u < 1.6 ? "pinch" : "hold" } });
+  const gp = pose("granny", "g33-comb", { key: 1, unbind: 0.6, plaitSwing: 6 * Math.sin(2 * Math.PI * u / 1.6), headTurn: 30 + (u >= 0.4 && u < 1.2 ? 8 * Math.sin(2 * Math.PI * (u - 0.4) / 0.8) : 0), talk: tGran(T), W: { R: wr }, H: { R: u < 1.6 ? "pinch" : "hold" } });
   if (u < 1.6) gp.prop = {}; else gp.prop = { R: { ...B.GRANNY_POSES["g33-comb"].prop.R, thread: 10 } };
   const gr = GR(c3, gp, T);
   return push(lerp(1.0, 1.04, E(u / x.dur)), 470, 834, () => r.outside + r.back + gr.svg + r.front + r.light);
@@ -729,9 +785,13 @@ const stroke34 = (u) => u < 1.4 ? tr([[0, 0], [0.8, 0.57], [0.9, 0.57], [1.4, 1]
 shot("34a", 77.92, 79.87, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K34a, T, p), c3 = at(K34a, -1.03, 3.3), s = stroke34(u), lift = E((u - 1.4) / 0.5);
-  const wr = [lerp(-5, -6, s) , lerp(104, 60, s), lerp(26, 24, s)], wr2 = [lerp(wr[0], -5, lift), lerp(wr[1], 104, lift), lerp(wr[2], 26, lift)];
-  const gr = GR(c3, pose("granny", "g34-combing", { key: 1, W: { R: wr2 }, talk: tGran(T), hairComb: { at: lerp(0.15, 0.75, s), smooth: 1 - lift }, prop: { R: { make: "woodenComb", rot: 20 + 40 * lift, off: [-0.5, 1.0] } } }), T);
-  return push(lerp(1.0, 1.04, E(u / x.dur)), 540, 960, () => r.outside + r.back + gr.svg + r.front + r.light);
+  // Sol r1 item 7 (34a): the comb starts AT the hair above the ear (never over eye or cheek: the face is on the screen-right of the head) and strokes down the lock to the lap; the free hand
+  // closes round the lock the whole time (grip, W solved for hold points head -70, +150 px); both hands + the comb are drawn again over the chair rail (clipped circles)
+  const WS = [-14.5, 110.3, 17.5], WM = [-17.3, 85.3, 20], WE = [-23.2, 81.5, 26], WL = [-4.8, 86, 11.6];
+  const w0 = s < 0.57 ? WS.map((v, i) => lerp(v, WM[i], s / 0.57)) : WM.map((v, i) => lerp(v, WE[i], (s - 0.57) / 0.43)), wr2 = w0.map((v, i) => lerp(v, WS[i], lift));
+  const gst = pose("granny", "g34-combing", { key: 1, W: { R: wr2, L: WL }, H: { R: "hold", L: "grip" }, talk: tGran(T), hairComb: { at: lerp(0.15, 0.75, s), smooth: 1 - lift }, prop: { R: { make: "woodenComb", rot: 20 + 40 * lift, off: [-0.5, 1.0] } } });
+  const gr = GR(c3, gst, T), g2 = B.granny({ ...gst, x: c3.x, y: c3.y, k: c3.k, t: T, breathe: 1 }, T).svg, hr = gr.A.R.hold ?? gr.A.R, hl = gr.A.L.hold ?? gr.A.L;
+  return push(lerp(1.0, 1.04, E(u / x.dur)), 540, 960, () => r.outside + r.back + gr.svg + r.front + overlayHand(g2, hr.x, hr.y, 120) + overlayHand(g2, hl.x, hl.y, 100) + r.light);
 }, cap(330));
 // ---- 34b L22 at the window the Banshee combs hers with the silver comb: the same stroke (match cut)
 const K34b = { x: 1.9, y: 1.25, z: 3.8, yaw: 90, f: 1330, h0: 838 };
@@ -746,24 +806,33 @@ shot("34b", 79.87, 81.52, (u, x) => {
 const K35a = { x: 0.95, y: 1.1, z: 1.6, yaw: -43.88, f: 1579, h0: 948 };
 shot("35a", 81.52, 82.75, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
-  const r = BS.room(K35a, T, p), cg = at(K35a, -1.03, 3.3), q = E(u / 0.6), p0 = at(K35a, 0.7, 2.6), p1 = at(K35a, -0.7, 3.2);
-  const c3 = { x: lerp(p0.x, p1.x, q) + (u > 0.6 ? -0.1 * 6 * E((u - 0.6) / 0.2) : 0), y: lerp(p0.y, p1.y, q), k: lerp(p0.k, p1.k, q) };
-  const A = pose("nora", "n35-run", { key: -1 }), Bp = mirrorPose(A), kn = pose("nora", "n24-kneel", { key: -1, expr: "N-no", light: "E" });
+  const r = BS.room(K35a, T, p), cg = at(K35a, -1.03, 3.3), q = clamp(u / 0.5), p0 = at(K35a, 0.7, 2.6), p1 = at(K35a, -0.7, 3.2);
+  const c3 = { x: lerp(p0.x, p1.x, q), y: lerp(p0.y, p1.y, q), k: lerp(p0.k, p1.k, q) };
+  // Sol r1 item 4 (35a): two planted steps (L u 0-0.20, R u 0.22-0.42, 152 cm of path in 0.5 s), then the drop to kneeling over 0.4 s: the REAR knee (L) first (u 0.5-0.7), then the front one (0.7-0.9); no skid after the stop
+  const D = (uu) => 152 * clamp(uu / 0.5), fe = gaitFeet(u, D, { R: 38, L: -38 }, [{ foot: "L", s0: 0, s1: 0.20, land: 38, lift: 14 }, { foot: "R", s0: 0.22, s1: 0.42, land: 38, lift: 14 }], { lat: 6 });
+  const A = pose("nora", "n35-run", { key: -1 }), Bp = mirrorPose(A), kn = pose("nora", "n24-kneel", { key: -1, expr: "N-no", light: "E" }), k1 = E((u - 0.5) / 0.2), k2 = E((u - 0.7) / 0.2);
   let st;
-  if (u < 0.6) st = lerpPose(A, Bp, 1 - Math.abs(1 - ((u / 0.2) % 2)));
-  else { st = lerpPose(lerpPose(A, kn, E((u - 0.6) / 0.2)), { W: { R: [-3, 60, 25], L: [3, 60, 25] }, H: { R: "grip", L: "grip" } }, E((u - 0.8) / 0.43)); }
+  if (u < 0.5) { const g = lerpPose(Bp, A, E(clamp(0.5 + (fe.R[2] - fe.L[2]) / 90))); st = { ...g, legs: { R: { A: fe.R }, L: { A: fe.L } } }; }
+  else {
+    const g = lerpPose(lerpPose(A, kn, E((u - 0.5) / 0.4)), { W: { R: [-3, 60, 25], L: [3, 60, 25] }, H: { R: "grip", L: "grip" } }, E((u - 0.8) / 0.43));
+    st = { ...g, seated: u >= 0.7, hip: [0, -24 * k1 - 24 * k2, -8 * k2], legs: { R: { A: [-6, 4.5, lerp(fe.R[2], -12, k2)] }, L: { A: [6, 4.5, lerp(fe.L[2], -12, k1)] } } };
+  }
   const gr = GR(cg, pose("granny", "g35-hold", { key: 1 }), T), nr = NO(c3, { ...st, key: -1, light: "E" }, T);
   return r.outside + r.back + r.front + gr.svg + nr.svg + r.light;
 }, cap(330));
 // ---- 35b L23 Granny holds Nora's hands tight: she is at peace
 const K35b = { x: -0.05, y: 1, z: 2.35, yaw: -43.38, f: 1682, h0: 955 };
+// Sol r1 item 2: the handhold. overlayHand(svg, cx, cy, r) = the same Granny figure drawn again over Nora, clipped to a circle round the joined hands (her left hand then closes OVER both of Nora's)
+const overlayHand = (svg, cx, cy, r) => { const id = `bsOv${GID++}`; return `<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
 shot("35b", 82.75, 84.27, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K35b, T, p), cg = at(K35b, -1.03, 3.3), cn = at(K35b, -0.7, 3.2), up = 5 * Math.sin(Math.PI * clamp((u - 1.35) / 0.3) * 0.5 + 0) ;
-  const gp = pose("granny", "g35-hold", { key: 1, lean: lerp(14, 24, E(u / 0.8)), talk: tGran(T), W: { L: [8, 62 + up, 32] } });
+  // Granny's left hand (W.L solved so its hold point lands on Nora's joined fists at lean 20) closes over both of Nora's; the joined hands lift together by `up`
+  const gp = pose("granny", "g35-hold", { key: 1, lean: 20, talk: tGran(T), W: { L: [21.3, 55.3 + up, 33.4] } });
   const gr = GR(cg, gp, T);
   const nr = NO(cn, pose("nora", "n24-kneel", { key: -1, light: "E", expr: ["N-no", 1], W: { R: [-3, 60 + up, 25], L: [3, 60 + up, 25] }, H: { R: "grip", L: "grip" } }), T);
-  return push(lerp(1.0, 1.04, E(u / x.dur)), 550, 1100, () => r.outside + r.back + r.front + gr.svg + nr.svg + r.light);
+  const hh = nr.A.L.hold ?? nr.A.L, g2 = B.granny({ ...gp, x: cg.x, y: cg.y, k: cg.k, t: T, breathe: 1 }, T).svg;
+  return cam(lerp(1.0, 1.04, E(u / x.dur)), 550, 1100, -190, 0, () => r.outside + r.back + r.front + gr.svg + nr.svg + overlayHand(g2, hh.x + 4, hh.y + 8, 92) + r.light);   // panned left 190 px so the joined hands are >= 60 px inside the right edge
 }, cap(330));
 // ---- 36 L24 one shot, time passing: Nora on the floor holding Granny's hand, the fire burning down, the face at the window never leaving
 const K36 = { x: -2.45, y: 1, z: 2.6, yaw: 73.99, f: 1308, h0: 970 };
@@ -771,12 +840,19 @@ shot("36", 84.27, 88.17, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
   const r = BS.room(K36, T, { ...p, fire: lerp(0.8, 0.15, u / 3.9), gutter: 0, rock: 3 * Math.sin(2 * Math.PI * T / 3) * (1 - u / 3.9) }), cg = at(K36, -1.03, 3.3), cn = at(K36, -0.75, 3.25);
   const her = glassHer(r, T, { wail: 0, fog: 0.2, hairSpread: 0.6, tear: [frac(T / 4), -1], her: { press: 0.4, recede: 0, glassLight: lerp(0.5, 0, u / 3.9), moonRim: u / 3.9, look: -0.3 } });
-  const A = pose("granny", "g34-combing", { key: 1, W: { R: [-5, 104 - 20 * Math.abs(Math.sin(Math.PI * u / 1.3)), 26] }, prop: { R: { make: "woodenComb", rot: 20, off: [-0.5, 1.0] } } });
-  const b = lerpPose(A, pose("granny", "g34-combing", { key: 1, W: { R: [-6, 34 + 4 * Math.sin(2 * Math.PI * (u - 1.3) / 0.65), 30] }, prop: {} }), E((u - 1.3) / 0.4));
-  const g = u < 2.6 ? b : lerpPose(b, pose("granny", "g36-rest", { key: 1 }), E((u - 2.6) / 0.4));
-  const gr = GR(cg, { ...g, expr: u < 1.3 ? "G-fond" : u < 2.6 ? ["G-rest", 0] : ["G-rest", 1] }, T);
-  const nr = NO(cn, pose("nora", "n36-floor", { key: -1, expr: u < 1.3 ? "N-guard" : ["N-vigil", u < 2.6 ? 0 : u < 3.25 ? 1 : 2], lean: lerp(8, 24, E((u - 1.3) / 0.4)), shawlSlip: u >= 1.3 ? 1 : 0, hip: [0, -61, 0] }), T);
-  return push(lerp(1.0, 1.12, E(u / x.dur)), 450, 1100, () => r.outside + her + r.back + r.front + gr.svg + nr.svg + r.light);
+  // Sol r1 item 2: Granny combs with her RIGHT hand only; her LEFT (W.L solved: hold point on her knee) holds Nora's joined hands the whole shot (they are the same hands as 35b's)
+  const WL = [9.8, 47.6, 27.9];
+  const A = pose("granny", "g34-combing", { key: 1, W: { R: [-5, 104 - 20 * Math.abs(Math.sin(Math.PI * u / 1.3)), 26], L: WL }, H: { R: "hold", L: "grip" }, prop: { R: { make: "woodenComb", rot: 20, off: [-0.5, 1.0] } } });
+  const b = lerpPose(A, pose("granny", "g34-combing", { key: 1, W: { R: [-6, 34 + 4 * Math.sin(2 * Math.PI * (u - 1.3) / 0.65), 30], L: WL }, H: { R: "hold", L: "grip" }, prop: {} }), E((u - 1.3) / 0.4));
+  const g = u < 2.6 ? b : lerpPose(b, pose("granny", "g36-rest", { key: 1, W: { L: WL }, H: { L: "grip" } }), E((u - 2.6) / 0.4));
+  const gst = { ...g, expr: u < 1.3 ? "G-fond" : u < 2.6 ? ["G-rest", 0] : ["G-rest", 1] }, gr = GR(cg, gst, T);
+  // Nora KNEELS on the flagstones (shins + feet on the floor, upright in (a), bent to Granny's knee in (b) u 1.3-1.7); her joined hands stay on Granny's knee (W solved per lean)
+  const kb = E((u - 1.3) / 0.4), ln = lerp(8, 45, kb), Wn = (i, a0, b0) => lerp(a0, b0, kb);
+  const nst = pose("nora", "n36-floor", { key: -1, seated: true, hip: [0, -48, -8], legs: { R: { A: [-7, 4.5, -12] }, L: { A: [7, 4.5, -12] } }, expr: u < 1.3 ? "N-guard" : ["N-vigil", u < 2.6 ? 0 : u < 3.25 ? 1 : 2], lean: ln, shawlSlip: u >= 1.3 ? 1 : 0,
+    W: { R: [lerp(-24.4, -28.3, kb), lerp(38.7, 35.3, kb), lerp(43.7, 43, kb)], L: [lerp(-16, -14.9, kb), lerp(38, 36, kb), lerp(40.3, 45.8, kb)] }, H: { R: "grip", L: "grip" } });
+  const nr = NO(cn, nst, T);
+  const g2 = B.granny({ ...gst, x: cg.x, y: cg.y, k: cg.k, t: T, breathe: 1 }, T).svg, hh = nr.A.L.hold ?? nr.A.L;
+  return push(lerp(1.0, 1.12, E(u / x.dur)), 450, 1100, () => r.outside + her + r.back + r.front + gr.svg + nr.svg + overlayHand(g2, hh.x + 6, hh.y + 6, 80) + r.light);
 }, cap(330));
 // ---- 37 Nora's eyes close; behind her the face leaves the glass... and the latch lifts by itself
 const K37 = { x: -2.2, y: 0.75, z: 3, yaw: 83.19, f: 2879, h0: 1150 };
@@ -786,7 +862,7 @@ shot("37", 88.17, 90.42, (u, x) => {
   const pw = (() => { const g = r.window.glass, xs = g.map((q) => q.x); return Math.max(...xs) - Math.min(...xs); })();
   const her = glassHer(r, T, { wail: 0, fog: 0.2, hairSpread: 0.6, dx: pw * E((u - 0.30) / 0.9), her: { press: lerp(0.4, 0, E(u / 0.6)), glassLight: 0, moonRim: 1 } });
   const gr = GR(cg, pose("granny", "g36-rest", { key: 1, light: "E" }), T), nr = NO(cn, pose("nora", "n37-asleep", { key: -1, light: "E", hip: [0, -61 - 2 * E(u / 0.3), 0] }), T);
-  return push(lerp(1.0, 1.25, E((u - 1.2) / 1.05)), 564, 895, () => r.outside + her + r.back + r.front + gr.svg + nr.svg + r.light);
+  return push(lerp(1.0, 1.25, E((u - 1.2) / 1.05)), 564, 895, () => r.outside + her + r.back + r.front + gr.svg + nr.svg + latchOv(r, tr([[1.85, 0], [2.25, 1]], u), 74) + r.light);   // the latch (>= 70 px, rim-lit) is drawn over everything: nothing in front of it, it lifts over 0.4 s
 }, NOCAP);
 // ---- 38a L25 morning: Nora wakes on the floor; her hand is empty
 const K38a = { x: -0.2, y: 0.6, z: 2.5, yaw: -39.87, f: 1567, h0: 690 };
@@ -794,7 +870,7 @@ shot("38a", 90.42, 91.42, (u, x) => {
   const T = x.t, p = BS.lightState("morning");
   const r = BS.room(K38a, T, p), cn = at(K38a, -0.8, 3.2);
   const nr = NO(cn, { pose: "n38-wake", light: "M", expr: ["N-wake", u < 0.6 ? 0 : 1], grip: E((u - 0.30) / 0.30), lift: E((u - 0.60) / 0.40), palmMarks: 0.2 }, T);
-  return r.outside + r.back + nr.svg + r.front + r.light;
+  return r.outside + r.back + r.front + nr.svg + r.light;   // Sol r1 item 7 (38a): her forearm and shoulder are drawn IN FRONT of the chair's front leg (nothing threaded through the frame)
 }, cap(330));
 // ---- 38b L25 Granny's chair rocks, empty; her shawl folded on it
 const K38b = { x: 0.4, y: 1.05, z: 2, yaw: -45, f: 1810, h0: 800 };
@@ -823,8 +899,12 @@ shot("39b", 95.07, 97.07, (u, x) => {
 const C40 = { x: 3.2, y: 0.5, z: 30, yaw: 180, f: 1500, h0: 1030 };
 shot("40", 97.07, 99.62, (u, x) => {
   const T = x.t; BS.mood(0);
-  const c = { ...C40, h0: 1030 + 6 * Math.sin(2 * Math.PI * 1.7 * T) }, r = BS.street(c, T, { walking: true });
-  const ft = B.feet({ x: 540, y: 1700, k: 16, step: frac(1.7 * T) });
+  // Sol r1 item 4 (40): 0.7 m per step (1.4 m/s, a step every 0.5 s): the camera travels with the walker, so the pavement, kerb, reflections and puddles scroll past; each shoe is PLANTED for 62 % of its 1.0 s cycle and
+  // slides back down the frame at the pavement's speed at its depth (32.5 cm of shoe-space = 520 px in 0.62 s), then swings forward 0.38 s, lifted; no swap of positions
+  const c = { ...C40, z: C40.z - 1.4 * u, h0: 1030 + 3 * Math.sin(2 * Math.PI * 2 * T) }, r = BS.street(c, T, { walking: true });
+  const fyl = (off) => { const ph = frac(u / 1.0 + off); return ph < 0.62 ? [lerp(-20, 12.5, ph / 0.62), 0] : [lerp(12.5, -20, E((ph - 0.62) / 0.38)), Math.sin(Math.PI * (ph - 0.62) / 0.38)]; };
+  const fl = fyl(0), fr = fyl(0.5);
+  const ft = B.feet({ x: 540, y: 1700, k: 16, fy: [fl[0], fr[0]], lift: [fl[1], fr[1]] });
   return r.back + ft.svg + r.front + r.light;
 }, cap(330));
 // ---- 41 L28 a silver comb with long white hair on the pavement; your feet stop
