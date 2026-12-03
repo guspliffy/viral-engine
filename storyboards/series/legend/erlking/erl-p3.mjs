@@ -185,11 +185,11 @@ export function shots(K) {
       const jerk = (tt >= 71.0 && tt < 71.1 ? 8 * Math.sin(Math.PI * (tt - 71.0) / 0.1) : 0) * SC, tug = (tt > 71.09 ? 3 * Math.sin(TAU * 6 * (tt - 71.09)) * Math.exp(-(tt - 71.09) * 4) : 0) * SC;
       const lu = EP.lukas({ light: "dark", cold: coldAt(tt), hoodFrost: 1, t: tt }), F0 = [420, 1250], d0 = [F0[0] - 420, F0[1] - 930];   // the old picture moved by d0, then scaled 0.55 about the fist
       const sc = (x0, y0) => [F0[0] + (x0 - 420) * SC, F0[1] + (y0 - 930) * SC];
-      const pose = { ...EP.stand(0), only: "arms", hands: { R: { px: [F0[0] - jerk, F0[1]], pose: "grip", elbow: 1, fx: { fist: 1, glow: 1, frost: 0.5 } }, L: { hide: true } }, expr: {} };
+      const pose = { ...EP.stand(0), only: "arms", hands: { R: { px: [F0[0] - jerk, F0[1]], pose: "grip", elbow: 1, fx: { fist: 1, glow: 1, frost: 0 } }, L: { hide: true } }, expr: {} };   // FIX 8: no lib star-snowflake on the fist (the 4 fern bunches from the lobe tips are the frost)
       const at = placeFig(lu, pose, { x: F0[0] + 740 * SC, y: F0[1] + 970 * SC, k: KK, yaw: 20, owner: "lukas40" }, "gripR", [F0[0] - jerk, F0[1]]);
       const fig = EP.drawFigure(lu, pose, at), J = K.quiet(() => EP.joints(lu, pose, at).Jp);
       const slide = 60 * SC * E01((tt - 70.76) / 0.2), hu = E01((tt - 70.96) / 0.13);
-      const t0 = sc(640 - 60, 1040), tipT = [t0[0] + slide + tug, t0[1] + slide * 0.2], o0 = sc(-700, 2300);
+      const wr = J.wristR ?? [F0[0], F0[1] - 70], el = J.elbowR ?? [F0[0], F0[1] - 700], ed = [el[0] - wr[0], el[1] - wr[1]], en = Math.hypot(ed[0], ed[1]) || 1, t0 = [wr[0] + ed[0] / en * 60, wr[1] + ed[1] / en * 60], tipT = [t0[0] + slide + tug, t0[1] + slide * 0.2], o0 = sc(-700, 2300);
       const kg = kfun(aimOrigin({ view: "34", head: "head-cold", arm: "reach", hand: "hand-reach", handTo: "grip", handU: hu, k: 2.6 * SC, x: o0[0], y: o0[1], headRot: 20, moonDir: [-0.5, -0.87] }, tipT));
       const tips = [[-34, -50], [-12, -22], [14, 8], [36, 34]].map(([a, b]) => [tipT[0] + 30 * SC + a * 0.6 * SC, tipT[1] + b * SC]);
       const fp = E01((tt - 70.90) / 1.0), frost = tips.map((p, i) => E.frost(p[0], p[1], 300 * 0.8, fp, 40 + i, { arms: 4 })).join("");   // 4 fern bunches from the lobe tips over the knit
@@ -216,24 +216,33 @@ export function shots(K) {
   }, { capY: 420 });
 
   // ================================================================ 42 (the father's own view)
+  // FIX 2 (FIX-P3-2): FINAL screen targets mapped back through the POV wrapper (roll -25, z 1.25, shift) so Lukas lands at head (520,1200) 340 px/head;
+  // the father's R forearm is drawn alone at 1.3 x the boy's scale (nearer the lens), shoulder below the bottom-right edge, hand reaching to the jaw 75.20-75.55.
   add("42", () => K.LN("L22").at - 0.15, (u, x) => {
-    const tt = x.tt, th = 0.85, pz = lerp(1.0, 1.05, E01(u / x.d));
+    const tt = x.tt, th = 0.85, pz = lerp(1.0, 1.05, E01(u / x.d)), WS = 1.25, WT = [-130, -190], WA = 25 * Math.PI / 180;
+    const toC = (fx, fy) => { const dx = fx - 540, dy = fy - 960, qx = dx * Math.cos(WA) - dy * Math.sin(WA), qy = dx * Math.sin(WA) + dy * Math.cos(WA); return [540 - WT[0] + qx / WS, 960 - WT[1] + (qy + 80) / WS]; };
     LK.mood(th);
-    const inner = K.push(pz, 520, 1200, () => {
+    const hc = toC(520, 1200), kL = 340 / WS;
+    const inner = K.push(pz, hc[0], hc[1], () => {
       const rg = rigDK(tt, th), M = Mc();
-      const h = EH.horse({ x: 560, y: 2150, k: 3.2, view: "3qb", gait: "gallop", light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5 }, tt);
+      const h = EH.horse({ x: toC(560, 2150)[0], y: toC(560, 2150)[1], k: 3.2, view: "3qb", gait: "gallop", light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5 }, tt);
       const jerk = (tt >= 74.50 && tt < 74.70 ? 20 * Math.sin(Math.PI * (tt - 74.50) / 0.2) : 0) + (tt >= 74.95 && tt < 75.15 ? 20 * Math.sin(Math.PI * (tt - 74.95) / 0.2) : 0), tw = 12 * Math.sin(TAU * 1.6 * tt);
-      const poseL = { twist: tw, head: { yaw: 0, nod: -30 }, expr: { open: 1.2, brow: 1, scream: 1, look: 0, lookY: -0.5 }, hands: { R: { px: [120 + jerk, 1250], pose: "grip", ...fistFx(1) }, L: { at: [6, 4, 14], pose: "open" } } };
-      const rd = K.riders({ x: 560, y: 1500, k: 340 * 27 / 22.7 * 0.85, yaw: 20, rot: 0 }, "B", { lean: 10, hands: { R: { on: "jaw", pose: "palm", ang: 30 } } }, poseL, { fit: { who: "lukas", at: [520, 1200], k: 340 }, only: "lukas", father: fOpt(tt), lukas: lOpt(tt) });
-      const rr = E01((tt - 75.20) / 0.35), jaw = [rd.AL.head[0] + 25, rd.AL.head[1] + 0.35 * rd.atL.k];
-      const fp = { ...rd.fp, hands: { ...rd.fp.hands, R: { px: [lerp(1150, jaw[0], rr), lerp(2000, jaw[1], rr)], pose: "palm", ang: 30, touch: "lukas" }, L: { hide: true } }, only: "arms" };
-      const fa = tt >= 75.10 ? EP.drawFigure(rd.fa, fp, rd.atF) : "";
-      const slots = { x: 0 };
+      const fist = toC(120 + jerk, 1250);
+      const poseL = { twist: tw, head: { yaw: 0, nod: -30 }, expr: { open: 1.2, brow: 1, scream: 1, look: 0, lookY: -0.5 }, hands: { R: { px: fist, pose: "grip", ...fistFx(1) }, L: { at: [6, 4, 14], pose: "open" } } };
+      const rd = K.riders({ x: 560, y: 1500, k: kL * 27 / 22.7, yaw: 20, rot: 0 }, "B", { lean: 10 }, poseL, { fit: { who: "lukas", at: hc, k: kL }, at: { drot: 84 }, only: "lukas", father: fOpt(tt), lukas: lOpt(tt) });
+      const rr = E01((tt - 75.20) / 0.35), ra = rd.atL.rot * Math.PI / 180, jaw = [rd.AL.head[0] - Math.sin(ra) * 0.45 * kL, rd.AL.head[1] + Math.cos(ra) * 0.45 * kL];   // chin side of the head: down in the head's own frame
+      // the father's arm alone: shoulder below-right of the frame, pulled to the reach distance of the hand
+      const kF = kL * 27 / 22.7 * 1.3, fa = EP.father({ light: "dark", hat: false, t: tt, wind: 1 });
+      const hs0 = toC(1000, 2150), hand = [lerp(hs0[0], jaw[0], rr), lerp(hs0[1], jaw[1], rr)];
+      const base = { ...EP.stand(tt), only: "arms", hands: { R: { px: hand, pose: "palm", ang: 30, touch: "lukas", elbow: -1 }, L: { hide: true } }, expr: {} };
+      const sh0 = K.quiet(() => EP.joints(fa, base, { x: 0, y: 0, k: kF, yaw: 90, rot: 0, owner: "father42" }).Jp.shoulderR), shT = toC(1000, 2200);
+      const atF = { x: shT[0] - sh0[0], y: shT[1] - sh0[1], k: kF, yaw: 90, rot: 0, owner: "father42" };
+      const fa2 = tt >= 75.10 ? EP.drawFigure(fa, base, atF) : "";
       const fog = E.fogBand(dkL(th), 1200, 600, 42, { count: 5, a: 0.8, off: tt * 40 }); LK.mood(th);
       K.face(rd.AL.head[0], rd.AL.head[1], 150);
-      return rg.svg + fog + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + h.layers.front + rd.lsvg + fa + fg(120 + jerk, 1250, fistK(rd), 0.85);
+      return rg.svg + fog + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + h.layers.front + rd.lsvg + fa2 + fg(fist[0], fist[1], fistK(rd), 0.85);
     });
-    return `<g transform="rotate(-25 540 960) translate(0 -80) scale(1.25)" transform-origin="540 960"><g transform="translate(-130 -190)">${inner}</g></g>`;
+    return `<g transform="translate(540 960) rotate(-25) translate(0 -80) scale(1.25) translate(-540 -960)"><g transform="translate(-130 -190)">${inner}</g></g>`;
   }, { capY: 420 });
 
   // ================================================================ 43 (frost on his fingers; the crush)
@@ -404,10 +413,18 @@ export function shots(K) {
   }, { capY: 420 });
 
   // ================================================================ 52 (down from the saddle, the fog crown)
+  // FIX 5 (FIX-P3-2): the cradle carry on foot. Lukas lies back diagonally (rot 32 instead of holdAt's 74 plank), his head centre at father-head + want * (father head heights) on the chest / shoulder,
+  // body sagging (head tilted toward the chest); the father's hands stay the lib's solved ones (R under the shoulders, L under the knees). Returns the `at` for Lukas.
+  const cradleAt = (fa, fp, atF, lu, lp, o = {}) => {
+    const ku = atF.k / 27, rot = o.rot ?? 32, atL0 = { x: atF.x, y: atF.y - 120 * ku, k: 22.7 * ku, yaw: -50, rot, owner: atF.lukasOwner ?? "lukas", carry: "B" };
+    const fh = K.quiet(() => EP.joints(fa, fp, atF).Jp.head), lh = K.quiet(() => EP.joints(lu, lp, atL0).Jp.head), hh = 27 * ku, w = o.want ?? [0.40, 1.15];
+    return { ...atL0, x: atL0.x + fh[0] + w[0] * hh - lh[0], y: atL0.y + fh[1] + w[1] * hh - lh[1] };
+  };
+  const SAG = { head: { nod: -20, tilt: -24 } };   // dead weight: the head rolls toward the father's chest
   const holdGroup = (tt, th, atF, mt, o = {}) => {   // the standing father (landing pose) with the boy across both forearms; returns svg + anchors
     const fa = EP.father({ light: "farm", hat: false, t: tt, wind: 0 }), lu = EP.lukas({ light: "farm", cold: 1, hoodFrost: 1, t: tt, ...(o.lukas ?? {}) });
-    const m = HAVE3.dismount ? EP.dismountMotion(mt) : EP.dismountMotion(1.3), fp = { ...m.father, ...(o.fp ?? {}) }, lp = { ...m.lukas, ...(o.lp ?? {}) };
-    const atL = EP.holdAt(fa, fp, atF, lu, lp, { lrot: o.lrot ?? 0, bury: o.bury });
+    const m = HAVE3.dismount ? EP.dismountMotion(mt) : EP.dismountMotion(1.3), fp = { ...m.father, ...(o.fp ?? {}) }, lp = { ...m.lukas, ...SAG, ...(o.lp ?? {}) };
+    const atL = cradleAt(fa, fp, atF, lu, lp, { want: o.want });
     return { svg: EP.drawFigure(fa, fp, atF) + EP.drawFigure(lu, lp, atL), fa, lu, fp, lp, atL, atF };
   };
   add("52", () => K.WD("L26", "and") - 0.1, (u, x) => {
@@ -434,9 +451,9 @@ export function shots(K) {
     const sh = (tt >= 93.55 && tt < 93.85) || (tt >= 94.00 && tt < 94.30) ? 1.5 * Math.sin(TAU * 5 * tt) : 0, rot = 5 * Math.sin(TAU * (tt - 93.46) / 1.4);
     const k = 250, fa = EP.father({ light: "farm", hat: false, t: tt, wind: 0 }), lu = EP.lukas({ light: "farm", cold: 1, hoodFrost: 1, t: tt });
     const m = EP.dismountMotion(1.3), fp = { ...m.father, expr: { open: 0.1, shut: 1, laugh: tr([[93.5, 0], [93.7, 1]], tt), tear: 1, brow: 0.6 }, head: { nod: 20, yaw: -10 }, root: [m.father.root[0], m.father.root[1] + sh * 0.3, m.father.root[2]] };
-    const lp = { ...m.lukas, expr: { open: 0.85, look: -0.2, lookY: -0.6 }, breath: 1 };
+    const lp = { ...m.lukas, ...SAG, expr: { open: 0.85, look: -0.2, lookY: -0.6 }, breath: 1 };
     const a0 = { x: 0, y: 0, k, yaw: 60, rot, owner: "father53" }, hd = K.quiet(() => EP.joints(fa, fp, a0).Jp.head), atF = { ...a0, x: 600 - hd[0], y: 880 - hd[1] };
-    const atL = EP.holdAt(fa, fp, atF, lu, lp, { bury: true });
+    const atL = cradleAt(fa, fp, atF, lu, lp, { want: [(560 - 600) / 250, (1050 - 880) / 250] });
     const crown = E.fogCrown(120, 1650, 520, E01((tt - 93.46) / 0.74), 52, { fog: [Mc().fogL, Mc().fog] }), curl = E.tongue(lerp(-100, 420, E01((tt - 93.46) / 1.05)) - 300, 1850, 360, 80, 53, [Mc().fogL, Mc().fog], { a: 0.9 });
     const pool = E.rings(640, 1180, lerp(220, 280, E01(u / 1.05)), Mc().lamp, 0.3, { sq: 0.9, seed: 53 });
     K.face(600, 880, 120);
@@ -447,8 +464,8 @@ export function shots(K) {
   // father + boy, mirrored (the father stands at screen-right): unmirrored space has the father at left facing right, the boy to his right; targets are given in screen space
   const closeGroup = (tt, o) => {
     const k = o.k, fa = EP.father({ light: o.light ?? "farm", hat: false, t: tt, wind: 0 }), lu = EP.lukas({ light: o.light ?? "farm", cold: 1, hoodFrost: 1, t: tt, ...(o.lukas ?? {}) });
-    const m = EP.dismountMotion(1.3), fp = { ...m.father, ...(o.fp ?? {}) }, lp = { ...m.lukas, ...(o.lp ?? {}) };
-    const a0 = { x: 0, y: 0, k, yaw: o.yaw ?? 60, rot: o.rot ?? 0, owner: "fatherG" }, atL0 = EP.holdAt(fa, fp, a0, lu, lp, { lrot: o.lrot ?? 0 }), lh = K.quiet(() => EP.joints(lu, lp, atL0).Jp.head);
+    const m = EP.dismountMotion(1.3), fp = { ...m.father, ...(o.fp ?? {}) }, lp = { ...m.lukas, ...SAG, ...(o.lp ?? {}) };
+    const a0 = { x: 0, y: 0, k, yaw: o.yaw ?? 60, rot: o.rot ?? 0, owner: "fatherG" }, atL0 = cradleAt(fa, fp, a0, lu, lp, { want: o.want ?? [0.6, 0.55], rot: o.lrot }), lh = K.quiet(() => EP.joints(lu, lp, atL0).Jp.head);
     const tx = 1080 - o.boy[0], dx = tx - lh[0], dy = o.boy[1] - lh[1], atF = { ...a0, x: dx, y: dy }, atL = { ...atL0, x: atL0.x + dx, y: atL0.y + dy };
     const fh = K.quiet(() => EP.joints(fa, fp, atF).Jp.head), fist = K.quiet(() => EP.joints(lu, lp, atL).Jp.gripR ?? [0, 0]);
     return { svg: mirrorG(EP.drawFigure(fa, fp, atF) + EP.drawFigure(lu, lp, atL)), boy: [1080 - lh[0] - dx + 0, lh[1] + dy], boyS: [o.boy[0], o.boy[1]], fatherS: [1080 - fh[0], fh[1]], fist: [1080 - fist[0], fist[1]], atF, atL, fa, lu, fp, lp };
