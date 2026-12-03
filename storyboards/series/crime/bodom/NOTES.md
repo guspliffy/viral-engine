@@ -39,6 +39,8 @@
 - Kit A done (headK, HK_SETS, pocketAt, glove, coat bottom, sleepingBag; selftest all ok; strips out/kit/hk/). OPEN kit: kneel family fails
   on HK sets (needed: shot 33 kneel-up on hkKiller), turn-45/180 small speed overruns; crawl not needed. -> kit fix builder after kit B.
   Sound DONE: SOUND-PICKS.md + 16 new library sounds (commit 2ebc1d8), cards sent to Jonny for takes. People skins builder (teens) running.
+- B8 2004 done (bodom-s3-2004.mjs; out/bodom/sets3/2004/sheet.png; lab/doorway/court read as HK rooms). FIX later: shot 6 gavel tiny
+  + judge crowds table; 31 door shaft hidden behind Nils; light-pool rings blobby on lab walls.
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
