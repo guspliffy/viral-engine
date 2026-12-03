@@ -24,7 +24,7 @@ const footDots = (a, pose) => { const { Jp } = joints(a.ch, pose, a.at); return 
 const ticks = (k) => { let t = ""; for (let x = 0; x <= W; x += 0.5 * k) t += `<line x1="${n(x)}" y1="${FLOOR}" x2="${n(x)}" y2="${FLOOR + 12}" stroke="${LINE}" stroke-width="3"/>`; return t; };
 function walkShot(id, gait, yaw, steps, { ch = MAN, k = 110, dur = 4, edge = 200 } = {}) {
   def(id, dur, (lt, floor) => {
-    const o = { gait, steps }, sn = Math.sin(yaw * Math.PI / 180), z0 = walk(0, o, ch.prop).root[2], z1 = walk(dur, o, ch.prop).root[2];
+    const o = { gait, steps, view: yaw }, sn = Math.sin(yaw * Math.PI / 180), z0 = walk(0, o, ch.prop).root[2], z1 = walk(dur, o, ch.prop).root[2];
     const x = (z1 >= z0 ? edge : edge + (z0 - z1) * sn * k) - z0 * sn * k;   // forward: starts at the left edge mark; backing up: ends at it
     const a = place(ch, k, x, yaw, { floor }), pose = walk(lt, o, ch.prop);
     return ticks(k) + drawFigure(ch, pose, a.at) + footDots(a, pose);
@@ -64,12 +64,14 @@ for (const [id, dir, yaw] of [["sit-up-34", "up", 45], ["sit-down-side", "down",
 
 // ---- reach: a cup on a table, then in the hand
 const CUP_H = 0.45;
+const GRIP_F = 0.8;   // Sol r2 #10: the hand holds the cup under the rim (0.8 of its height): the fist hangs 0.33 hh below its grip point, at the middle it dipped below the tabletop
 const cupSvg = (p, k) => `<g transform="translate(${n(p.x)},${n(p.y)}) rotate(${n(p.rot)})"><path d="M${n(-0.15 * k)},${n(-CUP_H * k)} L${n(0.15 * k)},${n(-CUP_H * k)} L${n(0.11 * k)},0 L${n(-0.11 * k)},0 Z" fill="#e8d8b0" stroke="#2a2840" stroke-width="3" stroke-linejoin="round"/><path d="M${n(0.15 * k)},${n(-0.35 * k)} q${n(0.16 * k)},${n(0.05 * k)} ${n(0.02 * k)},${n(0.2 * k)}" fill="none" stroke="#2a2840" stroke-width="3"/></g>`;
 // the reaching figure's placement, table and reach options (the selftest samples the same setup: exported). far = the cup is out of reach
+export const FAR_FWD = 3.9;   // Sol r2 #32: the far cup stands 3.9 (was 3.4) hip / 3.6 ahead, so the fingertips stop at least 0.15 hh short of its rim in profile
 export function reachSetup(ch, k, x, yaw, floor, far) {
-  const a = place(ch, k, x, yaw, { floor }), P = propOf(ch.prop), fwd = (far ? 3.4 : 1.6) * P.hip / 3.6, sn = Math.sin(yaw * Math.PI / 180);
+  const a = place(ch, k, x, yaw, { floor }), P = propOf(ch.prop), fwd = (far ? FAR_FWD : 1.6) * P.hip / 3.6, sn = Math.sin(yaw * Math.PI / 180);
   const tableY = FLOOR - 3.0 * P.hip / 3.6 * k, cupX = a.at.x + sn * fwd * k, table = surface(`table.${ch.name}`, [cupX - 0.7 * k, tableY], [cupX + 0.7 * k, tableY]);
-  const gripPx = [cupX, tableY - CUP_H * k * 0.5], id = `cup.${ch.name}`;
+  const gripPx = [cupX, tableY - CUP_H * k * GRIP_F], id = `cup.${ch.name}`;
   return { a, P, tableY, cupX, table, gripPx, id, o: { hand: "R", grip: { px: gripPx, at: a.at }, t0: 0.3, dur: 0.6, back: far ? null : 1.4, lean: 20, prop: id, above: table } };
 }
 // one reaching figure + its table and cup. far = the cup is out of reach (the hand stops short: contactcheck REACH_SHORT is right)
@@ -79,8 +81,8 @@ function reachActor(ch, k, x, yaw, lt, floor, far, o2 = {}) {
   const pose = reach(lt, { ...o, ...o2 }, ch.prop), h = pose.hands.R;
   const tb = `<line x1="${n(cupX - 0.8 * k)}" y1="${n(tableY)}" x2="${n(cupX + 0.8 * k)}" y2="${n(tableY)}" stroke="${LINE}" stroke-width="8" stroke-linecap="round"/><line x1="${n(cupX)}" y1="${n(tableY)}" x2="${n(cupX)}" y2="${FLOOR}" stroke="${LINE}" stroke-width="8"/>`;
   let cup;
-  if (h.holds) { const hd = handOf(ch, pose, a.at, "R"), r = heldProp({ id, hand: hd, by: `${ch.name}.R`, grip: [0, -CUP_H * k * 0.5], turn: false }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * 0.5], "#ff9a2e"); }
-  else { const r = restOn({ id, on: table, x: cupX, base: [0, 0], grip: [0, -CUP_H * k * 0.5] }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * 0.5], "#ff9a2e"); }
+  if (h.holds) { const hd = handOf(ch, pose, a.at, "R"), r = heldProp({ id, hand: hd, by: `${ch.name}.R`, grip: [0, -CUP_H * k * GRIP_F], turn: false }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * GRIP_F], "#ff9a2e"); }
+  else { const r = restOn({ id, on: table, x: cupX, base: [0, 0], grip: [0, -CUP_H * k * GRIP_F] }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * GRIP_F], "#ff9a2e"); }
   return tb + drawFigure(ch, pose, a.at) + cup + footDots(a, pose);
 }
 def("reach-side", 2, (lt, floor) => reachActor(MAN, KM, 150, 90, lt, floor, false) + reachActor(DEM, KD, 720, 90, lt, floor, false));
@@ -114,15 +116,15 @@ export const quiltOf = (J, k) => {
   return `<path d="${d}" fill="#a8586a" stroke="#2a2840" stroke-width="4" stroke-linejoin="round"/><path d="M${n(top[1][0])},${n(top[1][1] + 0.3 * k)} L${n(top[4][0])},${n(top[4][1] + 0.34 * k)}" stroke="#7e3f4e" stroke-width="3" fill="none"/>`;
 };
 export const BED = { ...MAN, skin: { ...MANNEQUIN, over: (c) => ({ depth: Math.max(c.J.kneeL[2], c.J.kneeR[2], c.J.pelvis[2], c.J.waist[2]) + 0.01, svg: quiltOf(c.J, c.k) }) } };
-def("bed-peek", 2, (lt) => {
-  const k = 130, ax = 520, a = { x: ax, y: BED_Y + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.5, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
+def("bed-peek", 3, (lt) => {
+  const k = 130, ax = 520, a = { x: ax, y: BED_Y + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.2, peekRise: 0.8, peekHold: 1.0, peekBack: 0.6, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
   const mat = `<rect x="30" y="${n(BED_Y + 0.4 * k)}" width="1020" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`, pillow = `<ellipse cx="${n(J.head[0] - 0.1 * k)}" cy="${n(BED_Y + 0.25 * k)}" rx="${n(0.9 * k)}" ry="${n(0.2 * k)}" fill="#8a86b0" stroke="#2a2840" stroke-width="4"/>`;
   return mat + pillow + drawFigure(BED, pose, a);
 });
 
 // ---- turn
 for (const [id, to] of [["turn-0-180", 180], ["turn-0-45", 45]]) def(id, 2, (lt, floor) => {
-  const a = place(MAN, KM, 540, 0, { floor }), pose = turn(lt, { from: 0, to, t0: 0.3, dur: 0.5 }, MAN.prop);
+  const a = place(MAN, KM, 540, 0, { floor }), pose = turn(lt, { from: 0, to, t0: to > 90 ? 0.3 : 0.2, dur: 0.9 }, MAN.prop)   // Sol r2 #14 #16: dur 0.9 (the half turn: the head and chest at most 25 deg per frame; the 45 turn: weight shift, then one foot at a time, 1.75 s);
   return drawFigure(MAN, pose, a.at) + footDots(a, pose);
 });
 
