@@ -23,9 +23,26 @@
 - Libs (planned, prefix): tools/svg2d/lib/legend-adze-look.mjs (LK), legend-adze-sets.mjs (AS), legend-adze-people.mjs (AP),
   legend-adze-creature.mjs (AC). Sheets: storyboards/series/legend/adze/*-sheets.mjs -> out/legend-adze/sheets/.
 - Cost: thread ~$? at 23:45 (fill from get_session at the next STATE).
-- Design code status (~00:10 Berlin 4 Dec): T1 look module DONE 71a46e5. T2 room+props DONE 6ec76d4 (sets-room.png 4 views x 5
-  states, L 19-45 %, nb <=16 %); OPEN for the Fable check: glow/feed pools muddy (want Sol's flat nested discs), net view veil
-  reads as a big sail, dark scalloped shape by the door in 'floor' view, walls sparser than Sol (finger strokes, pots, tiles).
-  T3 people first pass 4d33e6c REJECTED by director (stick figures far below bar) -> T3b re-port of the Erlking people rig
-  (origin/legend-erlking legend-erlking-people.mjs) running. T4 creature running. T5 door-outside + yard NOT briefed yet.
+- Design code status (~00:35 Berlin 4 Dec):
+  - T1 look module legend-adze-look.mjs DONE (71a46e5).
+  - T2 room + props legend-adze-sets.mjs DONE (6ec76d4): sets-room.png 4 views x 5 states, L 19-45 %, nb <=16 %. OPEN: glow/feed
+    pools muddy (want Sol's flat nested discs), 'net' view veil reads as a big sail, dark scalloped shape by the door in
+    'floor' view, walls sparser than Sol (finger strokes, tiles, pots, shutter detail).
+  - T3 people: first pass rejected (stick figures); T3b PORTED the Erlking people rig (e7ff1c8): standing turn sheet reads
+    as Sol's people (director looked: good base). PARTIAL: pose sheet not signed off. OPEN: lying cells too high/scale,
+    kneel_slam hands miss jar, jar_up hides face, burst torch off-frame, wrap/sit_hold/two-figure positions, sweep/door
+    broom + basket grips, hands too small (F.hand up), boy hair back bare in profile; armcheck 75 WARN (CROSS on pair
+    and lying cells), handcheck 81 HAND_SIZE.
+  - T4 creature (f54b720): fly() GOOD; true shape far from Sol -> FIX-CREATURE-1.md (9 items) given to an Opus senior
+    builder (round 1 running at 00:35).
+  - T5 door outside + yard (appended to legend-adze-sets.mjs) running at 00:35.
+- NEXT THREAD (part 2) does, in order: read the T4-FIX1 + T5 commits' sheets; one people pose fix round (Sonnet builder,
+  numbered list from the OPEN above); sets polish items above; combined sheets (people IN the room per light state,
+  frame 0, the held moment I5, the yard final) -> ONE Fable check (creative-director, model fable) -> fixes -> voices
+  (narrator + mother echo; Erlking route engine/voice) -> shot spec by part (helper; 3 parts ~ shots 1-12, 13-24,
+  25-34) -> board by part (builders) -> arm/hand/contact/cut checks -> Sol check per part on Jonny's PC (RC, then
+  fetch with connect_device read + device_stage_files from D:\viral engine\out\sol-adze-p<n>) -> draft = final on
+  the board farm -> 1.05x -> post pack (#folklore #animation + 1 legend tag e.g. #adze) -> improvement loop.
+- Cost so far: thread ~? (see get_session); builders: T2 200k, T3 194k, T3b 203k, T4 220k tokens (Sonnet ran past the
+  120k hand-back each time: a lesson for the improvement loop).
 - Next (old line): T1 look module -> T2 sets, T3 people, T4 creature in parallel -> combined sheets -> one Fable check -> shot spec.
