@@ -54,51 +54,63 @@ export function frame0(t) {
     stance: { ...CLIMB_FIT, fL: [hv[0][0], hv[0][1], 15], fR: [hv[1][0], hv[1][1], -15] }, hl: [hn[0][0], hn[0][1] + 4, 9], hr: [hn[1][0], hn[1][1] + 4, 4], handPose: "rail" };
   const r = KB.krampus(st, t);
   const resi = KP.resi({ x: 160, y: 836, k: 2.6, pose: "bed", light: "warm", eyeOpen: step1(t) }, t);
-  const svg = film(set.layers.back + K.frame(cam, subj("resi", resi.svg)) + K.frame(cam, subj("kr", r.svg)) + set.layers.banister + K.frame(cam, r.hands));
+  const bedClip = `<clipPath id="kcbed"><rect x="0" y="0" width="344" height="${H}"/></clipPath>`;   // director v3: the blanket stays on the bed (foot post at x 344, set px)
+  const svg = film(set.layers.back + K.frame(cam, bedClip + subj("resi", `<g clip-path="url(#kcbed)">${resi.svg}</g>`)) + K.frame(cam, subj("kr", r.svg)) + set.layers.banister + K.frame(cam, r.hands));
   const sp = (p) => [camX(cam, p[0]), camY(cam, p[1])], box = krBox(r, sp);
   const wr = r.screen.wrists.map(sp), lower = wr[0][1] > wr[1][1] ? 0 : 1;
   return { svg, meas: [{ name: "creature", box }, { name: "Resi", id: "resi" }], wrists: wr, lower, eyeOpen: step1(t) };
 }
 
 // ---------------------------------------------------------------- the held moment (30-31)
-const RESI_RX = 10.5, KR = 290 / (2 * RESI_RX), KC = 550 / 40, GAP = 110;
+const RESI_RX = 10.5, KR = 290 / (2 * RESI_RX), KC = 550 / 40, GAP = 110, LINK_K = 70 / 11;   // director v3 (d): links at most 70 px in this close-up
 function heldLayout() {
-  // Resi first (eyes: the higher one at y 790), then the creature: same floor, its eye line on hers (solve `rear`), nose GAP right of her face
+  // Resi first (eyes: the higher one at y 790), then the creature in the RUN (lunge) stance on the same floor: `headLift` solved so its eye line
+  // meets hers, which puts its collar ring below its jaw (director v3 c: the chain runs from the throat DOWN to her fists); nose GAP right of her face
   const r0 = KP.resi({ x: 0, y: 0, k: KR, pose: "yank", light: "hall" }, 0).anchors;
   const nape = 1080, noseX = nape - 550, faceX = noseX - GAP, rx = faceX - RESI_RX * KR - r0.head[0];
   const ry = 790 - Math.min(r0.eyeL[1], r0.eyeR[1]), eyeY = ry + (r0.eyeL[1] + r0.eyeR[1]) / 2, floorY = ry;
-  const eyeH = (floorY - eyeY) / KC; let lo = 0.2, hi = 0.6;
-  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (KB.measure({ rear: m, view: "sideL" }).eye < eyeH) lo = m; else hi = m; }
-  const rear = (lo + hi) / 2;
-  return { rx, ry, rear, floorY, eyeY, faceX, noseX };
+  const eyeH = (floorY - eyeY) / KC; let lo = 0, hi = 90;
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (KB.measure({ pose: "run", headLift: m, view: "sideL" }).eye < eyeH) lo = m; else hi = m; }
+  return { rx, ry, headLift: (lo + hi) / 2, floorY, eyeY, faceX, noseX };
 }
 const HELD = heldLayout();
 export function held(t) {
   reset();
-  const { rx, ry, rear, floorY, eyeY, faceX, noseX } = HELD;
-  const st = { rear, view: "sideL", k: KC, light: "hall", steam: 1, chain: 0 };
+  const { rx, ry, headLift, floorY, eyeY, faceX, noseX } = HELD;
+  const st = { pose: "run", headLift, view: "sideL", k: KC, light: "hall", steam: 1, chain: 0 };
   const r0 = KB.krampus({ ...st, x: 0, y: floorY }, t), dx = noseX - r0.screen.nose[0];
   const r = KB.krampus({ ...st, x: dx, y: floorY }, t);
-  const resi = KP.resi({ x: rx, y: ry, k: KR, pose: "yank", light: "hall" }, t), a = resi.anchors;
-  const set = K.hall(K.CAM.hall, t, { state: "held", kr: 0, heldAt: { x: (faceX + noseX) / 2, y: eyeY } });
+  const resi = KP.resi({ x: rx, y: ry, k: KR, pose: "yank", light: "hall", linkScale: LINK_K / KR, linkOut: 8 }, t), a = resi.anchors;
+  const pc = [(faceX + noseX) / 2, eyeY];
+  const set = K.hall(K.CAM.hall, t, { state: "held", kr: 0, heldAt: { x: pc[0], y: pc[1] } });
+  // director v3 (e): the hall behind darker (multiply, outside the faces), one warm lamp pool between the two faces over everything (screen)
+  const dark = `<radialGradient id="kcheldD" gradientUnits="userSpaceOnUse" cx="${pc[0]}" cy="${pc[1]}" r="900"><stop offset="0.3" stop-color="#1a0f30" stop-opacity="0"/><stop offset="1" stop-color="#1a0f30" stop-opacity="0.6"/></radialGradient><rect width="${W}" height="${H}" fill="url(#kcheldD)" style="mix-blend-mode:multiply"/>`;
+  const pool = `<radialGradient id="kcheldP" gradientUnits="userSpaceOnUse" cx="${pc[0]}" cy="${pc[1]}" r="420"><stop offset="0" stop-color="#ffb347" stop-opacity="0.42"/><stop offset="0.45" stop-color="#ffb347" stop-opacity="0.2"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#kcheldP)" style="mix-blend-mode:screen"/>`;
   const ring = r.screen.ring, g = a.chainGrip.from;
-  const chain = KB.chainSvg([ring, g], KC, { endRing: 0 });
-  const svg = film(set.svg + subj("kr", r.svg) + chain + subj("resi", resi.svg) + r.hands);
+  const chain = KB.chainSvg([ring, g], LINK_K, { endRing: 0 });   // throat ring -> the upper fist; the end ring is in her fists (people lib, same link size)
+  const svg = film(set.svg + dark + subj("kr", r.svg) + chain + subj("resi", resi.svg) + r.hands + pool);
   const nn = Math.hypot(r.screen.nose[0] - r.screen.nape[0], r.screen.nose[1] - r.screen.nape[1]);
-  return { svg, meas: [{ name: "creature", box: krBox(r) }, { name: "Resi", id: "resi" }],
-    numbers: `Resi head ${Math.round(2 * RESI_RX * KR)} px wide | gap ${Math.round(r.screen.nose[0] - faceX)} px (nose to her face front) | its head ${Math.round(nn)} px nose to nape, nape x ${Math.round(r.screen.nape[0])} | eye y Resi ${Math.round(a.eyeL[1])}/${Math.round(a.eyeR[1])}, creature ${Math.round(r.screen.eyeL[1])}/${Math.round(r.screen.eyeR[1])} | stance rear ${rear.toFixed(2)} (run 0.2 .. stoop 0.5)` };
+  const faces = { resi: a.head, kr: [(r.screen.nose[0] + r.screen.nape[0]) / 2, r.screen.eyeL[1]] };
+  return { svg, faces, meas: [{ name: "creature", box: krBox(r) }, { name: "Resi", id: "resi" }],
+    numbers: `Resi head ${Math.round(2 * RESI_RX * KR)} px wide | gap ${Math.round(r.screen.nose[0] - faceX)} px | its head ${Math.round(nn)} px nose to nape, nape x ${Math.round(r.screen.nape[0])} | eye y Resi ${Math.round(a.eyeL[1])}/${Math.round(a.eyeR[1])}, creature ${Math.round(r.screen.eyeL[1])} | ring ${Math.round(ring[0])},${Math.round(ring[1])} | links ${Math.round(11 * LINK_K)} px | run + headLift ${headLift.toFixed(0)} cm` };
 }
 
 // ---------------------------------------------------------------- cast in sets (six cells)
 const flat = (svg, col) => { const id = `kcflat${col.slice(1)}`; return `<filter id="${id}" x="-0.2" y="-0.2" width="1.4" height="1.4"><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#${id})">${svg}</g>`; };
-function cell9(t) {   // shot 9: the lane-walk FRONT silhouette #0e0a24, 450 px (the set's gap slot: feet (700, 930)), eye dots 8 px >= 24 px apart; Nikolaus: not placed (no size given)
+// shot 9 Nikolaus (director v3): foreground right edge, from behind, a dark warm silhouette #3a1a2a with an amber rim from the room, in x 700-1080, y 900-1920:
+// back view without staff / book / chains (top 208 cm above the floor): mitre top y 900, the frame bottom at his hip; x = 700 + 20.3 cm puts the
+// mitre + head at x ~960 (his full robe/arm width would reach x 1600, so the figure is clipped to the x 700-1080, y 900-1920 box)
+const NIK = { dx: 20.3, top: 208 };
+function cell9(t) {   // shot 9: the lane-walk FRONT silhouette #0e0a24, 450 px (the set's gap slot: feet (700, 930)), eye dots 8 px >= 24 px apart
   reset();
   const set = K.stube(K.CAM.stube, t, { view: "door", eyes: 0, snow: 0.6 }), g = set.slots.gap, m = KB.measure({ pose: "lane", view: "front" }), k = g.h / m.hornTop;
   const r = KB.krampus({ pose: "lane", view: "front", x: g.x, y: g.y, k, light: "moon", steam: 0, detail: 0 }, t);
   let [e1, e2] = [r.screen.eyeL, r.screen.eyeR]; const d = Math.hypot(e2[0] - e1[0], e2[1] - e1[1]);
   if (d < 24) { const c = [(e1[0] + e2[0]) / 2, (e1[1] + e2[1]) / 2], u = d > 0.01 ? [(e2[0] - e1[0]) / d, (e2[1] - e1[1]) / d] : [1, 0]; e1 = [c[0] - u[0] * 12, c[1] - u[1] * 12]; e2 = [c[0] + u[0] * 12, c[1] + u[1] * 12]; }
   const eyes = [e1, e2].map((e) => `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="9" fill="#ffd83a" opacity="0.35"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4" fill="#ffd83a"/>`).join("");
-  return { svg: film(set.svg + subj("kr", flat(r.svg, "#0e0a24")) + eyes), meas: [{ name: "creature", box: krBox(r) }], label: "9 eyes in the lane (Nikolaus's shoulder NOT placed: no size)" };
+  const kn = (H - 900) / (NIK.top - 86), nk = KP.nikolaus({ x: 700 + NIK.dx * kn, y: 900 + NIK.top * kn, k: kn, view: "back", light: "warm", staff: 0, book: 0, chains: 0 }, t);
+  const nik = `<clipPath id="kcnik"><rect x="700" y="900" width="380" height="1020"/></clipPath><g clip-path="url(#kcnik)"><g transform="translate(-5,-4)" opacity="0.9">${flat(nk.svg, "#ffb347")}</g>${flat(nk.svg, "#3a1a2a")}</g>`;
+  return { svg: film(set.svg + subj("kr", flat(r.svg, "#0e0a24")) + eyes + subj("nik", nik)), meas: [{ name: "creature", box: krBox(r) }, { name: "Nikolaus", id: "nik" }], label: "9 eyes in the lane over Nikolaus's shoulder" };
 }
 function cell21(t) {   // shot 21: hall, profile close: head 430 px nose to nape, eye y 850 (800-900), creature on the set's krampus slot (3.607 px/cm at z 3.05)
   reset();
@@ -127,9 +139,9 @@ function cell33(t) {   // shot 33 wide: crouch 3/4 from behind 570 px tall at th
   return { svg: film(set.svg + subj("kr", r.svg) + chain + subj("resi", resi.svg) + r.hands), meas: [{ name: "creature", box: krBox(r) }, { name: "Resi", id: "resi" }], label: "33 wide on the step" };
 }
 function cell35(t) {   // shot 35 close: crouch 3/4 front (faces left: 3qL), 600 px nose to nape (screen), nose x 240, eye line y 840 (FABLE 17: 800-880), speaking (the kb-sheets shot-33 speak 0.7).
-  // The set's slot also gives nose (240, 1010) and nape (840, 930), i.e. a LEVEL head; the lib's crouch head pitches down 35, so both cannot hold: FABLE's eye line wins here (asked)
+  // head pitch 20 deg down (director v3 answer); the eye line stays at 840
   reset();
-  const set = K.frontStep(K.CAM.frontStep, t, { view: "close", ph: 0 }), st = { pose: "crouch", view: "3qL", light: "snow", steam: 1, speak: 0.7 };
+  const set = K.frontStep(K.CAM.frontStep, t, { view: "close", ph: 0 }), st = { pose: "crouch", view: "3qL", light: "snow", steam: 1, speak: 0.7, headPitch: -15 };   // director v3: head 20 deg down (35 - 15)
   const r1 = KB.krampus({ ...st, x: 0, y: 0, k: 1 }, t), k = 600 / Math.hypot(r1.screen.nose[0] - r1.screen.nape[0], r1.screen.nose[1] - r1.screen.nape[1]);
   const r0 = KB.krampus({ ...st, x: 0, y: 0, k }, t), x = 240 - r0.screen.nose[0], y = 840 - (r0.screen.eyeL[1] + r0.screen.eyeR[1]) / 2;
   const r = KB.krampus({ ...st, x, y, k }, t);

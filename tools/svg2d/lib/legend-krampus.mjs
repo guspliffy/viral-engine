@@ -60,7 +60,8 @@ const T = {
   horn: ["#e8d9b8", "#bfae88", null], leather: ["#8a5a34", "#5e3c20", null], brass: ["#f2b632", "#b8841c", null], sneak: ["#f4f1ea", "#cfc8d8", null], tongue: ["#e2453c", "#b8302a", null],
   wicker: ["#e0a24a", "#b87a2a", null], birch: ["#e8e0d0", "#b0a690", null], black: ["#2a2030", "#1a1328", null],
 };
-let LC = { nm: "warm", dawn: false, rim: [] };   // light context of the figure being drawn
+let LC = { nm: "warm", dawn: false, rim: [] };
+const ry0 = (ctx) => ctx.ry;   // light context of the figure being drawn
 const CST = "#3a2466";
 function col(role) {
   const r = T[role]; let f, s;
@@ -196,8 +197,8 @@ function mouthSvg(x, y, hw, S, tm) {
   return line(`M${n(x - hw)},${n(y)} L${n(x + hw)},${n(y - (S.corner ?? 0))}`, lc, 0.8);
 }
 // a side-view head path (facing +x, mirror with sg): ry, depth r
-function profilePath(rx, ry, sg) {
-  const r = rx * 0.94, P = [[-r, -0.1], [-r * 0.92, -0.78], [-r * 0.1, -1.05], [r * 0.78, -0.82], [r * 0.99, -0.3], [r * 1.0, 0.04], [r * 1.26, 0.3], [r * 1.02, 0.42], [r * 0.94, 0.6], [r * 0.82, 0.88], [r * 0.4, 1.0], [-r * 0.34, 0.86], [-r * 0.88, 0.4]].map(([x, y]) => [x * sg, y * ry]);
+function profilePath(rx, ry, sg, nose = 1.26) {
+  const r = rx * 0.94, P = [[-r, -0.1], [-r * 0.92, -0.78], [-r * 0.1, -1.05], [r * 0.78, -0.82], [r * 0.99, -0.3], [r * 1.0, 0.04], [r * nose, 0.3], [r * 1.02, 0.42], [r * 0.94, 0.6], [r * 0.82, 0.88], [r * 0.4, 1.0], [-r * 0.34, 0.86], [-r * 0.88, 0.4]].map(([x, y]) => [x * sg, y * ry]);
   return sp(P, true);
 }
 // the head: origin = the head centre, y down.  C: rx ry chin ew eh eyeCol; hooks C.hairBack / C.hairFront / C.faceExtra ({svg}) ; V = view
@@ -206,7 +207,7 @@ function headSvg(C, S, V, tm) {
   const ctxo = { C, S, V, tm, skF, skS, rx, ry, fx, sg };
   let s = C.hairBack ? C.hairBack(ctxo) : "";
   const front = V.kind === "front" || V.kind === "3q";
-  let dPath = V.kind === "side" ? profilePath(rx, ry, sg) : C.headPathFn && V.kind !== "back" ? C.headPathFn(rx, ry, fx) : L.headPath(0, 0, rx, ry, V.kind === "back" ? 0 : fx, chin);
+  let dPath = V.kind === "side" ? profilePath(rx, ry, sg, C.noseOut ?? 1.26) : C.headPathFn && V.kind !== "back" ? C.headPathFn(rx, ry, fx) : L.headPath(0, 0, rx, ry, V.kind === "back" ? 0 : fx, chin);
   const bb = [-rx * 1.3, -ry * 1.1, rx * 1.3, ry * chin];
   if (front && Math.abs(fx) > 0.25) s += `<path d="M${n(-fx * rx * 0.92)},-2 q${n(-fx * 3.4)},-0.5 ${n(-fx * 3)},4 q${n(fx * 0.3)},2.6 ${n(fx * 3)},2.4 Z" fill="${skF}" stroke="${INK}" stroke-width="${IW}"/>`;
   if (front && Math.abs(fx) <= 0.25 && !C.noEars) s += ell(-rx * 1.0, 1.6, 1.7, 2.6, skF) + ell(rx * 1.0, 1.6, 1.7, 2.6, skF);
@@ -223,7 +224,11 @@ function headSvg(C, S, V, tm) {
     const r = rx * 0.94, ex = r * 0.66 * sg, open = S.eyeOpen ?? 1;
     s += eye(ex, eyeY, ew * 0.8, eh, { open: open * (1 - (S.blink ?? 0)), dir: sg, look: (S.look ?? 0) * sg + 0.4, lookY: S.lookY ?? 0, iris: C.iris, arc: S.winkArc, wing: C.id === "mama", pupDx: S.pupDx, pupDy: S.pupDy, whiteAbove: S.whiteAbove }) ;
     s += line(`M${n(ex - 3.4 * sg)},${n(eyeY - eh * 1.2 - 1.2 - (S.browY ?? 0))} L${n(ex + 2 * sg)},${n(eyeY - eh * 1.2 - 1.6 - (S.browY ?? 0) - (S.brow ?? 0) * 0.8)}`, C.browCol ?? col("hairP")[1], 1.1);
-    s += mouthSvg(r * 0.78 * sg, mY, rx * 0.15, { ...S, mouth: S.mouth }, tm);
+    if (S.mouth && typeof S.mouth === "object" && S.mouth.kind === "teeth") {   // 3 Dec (held moment): the open, fearful mouth in PROFILE = a dark wedge at the face front + the upper teeth line
+      const lc = lipCol(), a = [r * 0.6 * sg, mY + 0.2], b = [r * 0.97 * sg, mY - 0.9], c = [r * 0.9 * sg, mY + 1.9];
+      s += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])} Q${n(r * 1.0 * sg)},${n(mY + 0.6)} ${n(c[0])},${n(c[1])} Z" fill="#5a1f30" stroke="${lc}" stroke-width="0.6" stroke-linejoin="round"/>`;
+      s += `<path d="M${n(r * 0.7 * sg)},${n(mY - 0.15)} L${n(r * 0.95 * sg)},${n(mY - 0.7)} L${n(r * 0.95 * sg)},${n(mY - 0.1)} L${n(r * 0.72 * sg)},${n(mY + 0.35)} Z" fill="#f3ede6"/>`;
+    } else s += mouthSvg(r * 0.78 * sg, mY, rx * 0.15, { ...S, mouth: S.mouth }, tm);
     s += (C.faceExtraSide ? C.faceExtraSide(ctxo) : "") + (C.hairFront ? C.hairFront(ctxo) : "");
     return s;
   }
@@ -378,9 +383,9 @@ function figure(C, st = {}, t = 0) {
   else if (stance === "bench") pelvisY = -((S.benchH ?? 40) + 3 + L1 * 0.94);
   else if (stance === "kneelR") pelvisY = -(L1 * 0.97 + 3.5);
   else if (stance === "lunge") pelvisY = -hip * 0.86;
-  else if (stance === "yank") {   // feet 35 apart, front leg straight, back knee bent 40 deg: the hip height and the two foot distances follow from the leg lengths
-    const tot = L1 + L2, d2 = Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * Math.cos(140 * D)), F = (S.feet ?? 35) * hip / 62, a = (tot * tot - d2 * d2 + F * F) / (2 * F);
-    yk = { a, b: F - a }; pelvisY = -(ankle + Math.sqrt(Math.max(1, tot * tot - a * a)));
+  else if (stance === "yank") {   // 3 Dec (held moment fix b): both feet planted FORWARD, knees bent kneeBend (35) deg, hips low; feet staggered +-4
+    const dk = Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * Math.cos((180 - (S.kneeBend ?? 35)) * D)), fw = (S.feetFwd ?? 0.45) * dk;
+    yk = { a: fw + 4, b: -(fw - 4) }; pelvisY = -(ankle + Math.sqrt(Math.max(1, dk * dk - fw * fw)));
   }
   const dy = pelvisY + hip, lean = (S.lean ?? 0) * facing + 3 * wt, pivot = [0, -hip];
   const upperTf = `translate(${n(shiftX)},${n(dy)}) rotate(${n(lean)} 0 ${n(-hip)})`;
@@ -505,7 +510,7 @@ function capHair(o) {   // a cap over the skull: hl = hairline height above the 
 }
 // the shared plait chain: 4 segments, each lagging 2 frames behind the one above (30 fps), red bobble; start = [x, y] hidden behind the ear, ang = rest angle from straight down (deg, + toward +x)
 function plait(start, sg, t, o) {
-  const [f, sh] = col(o.role ?? "hairR"), N = 4, segL = o.len / N, A = (o.swing ?? 0) + 2.5, blow = o.blow ?? 0;
+  const [f, sh] = o.cols ?? col(o.role ?? "hairR"), N = 4, segL = o.len / N, A = (o.swing ?? 0) + 2.5, blow = o.blow ?? 0;
   let x = start[0], y = start[1], s = "", ends = [];
   const base = sg * (o.rest ?? 4) + sg * blow * 25, cs = Math.cos(blow * 25 * D);
   for (let j = 0; j < N; j++) {
@@ -523,8 +528,10 @@ const sleeveOf = (role) => (ctx, sg) => col(role);
 const PX = (C, v) => +(v * 2 * C.ry / 450).toFixed(3);   // px on a 450 px head -> cm of this head (Fable 13 gives the face numbers in px)
 // a sock sole seen from behind / below (the soles to camera on the bench)
 const soleSvg = (x, y) => { const [sk] = col("pipe"), [rd] = col("red"); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="3.2" ry="4.6" fill="${sk}" stroke="${INK}" stroke-width="${IW}"/><path d="M${n(x - 2.6)},${n(y - 3)} Q${n(x)},${n(y - 5.4)} ${n(x + 2.6)},${n(y - 3)} Q${n(x)},${n(y - 3.8)} ${n(x - 2.6)},${n(y - 3)} Z" fill="${rd}"/>`; };
+// Resi's hair colours: chestnut (her warm colour) when the lamp lights her (S.lamp) or S.hairWarm, else the night palette (3 Dec: no violet helmet under the lamp)
+const resiHair = (S) => (S.lamp || S.hairWarm) ? [mix(T.hairR[0], CST, 0.12), mix(T.hairR[1], CST, 0.12)] : col("hairR");
 const RESI = {
-  id: "resi", h: 132, collar: 103, shW: 28, hip: 62, hipX: 6, ua: 21, fa: 21, hw: 7, armW: [2.6, 2.1, 1.8], rx: 10.5, ry: 12.3, ew: 2.8, eh: 2.5, neckW: 6, ankle: 9, breathAmp: 0.6, breathT: 3.2, hairRole: "hairR", iris: "#3a2a22", winkSide: 0, wt: 1, shift: 2, ht: -18, seatH: 22,
+  id: "resi", noseOut: 1.14, h: 132, collar: 103, shW: 28, hip: 62, hipX: 6, ua: 21, fa: 21, hw: 7, armW: [2.6, 2.1, 1.8], rx: 10.5, ry: 12.3, ew: 2.8, eh: 2.5, neckW: 6, ankle: 9, breathAmp: 0.6, breathT: 3.2, hairRole: "hairR", iris: "#3a2a22", winkSide: 0, wt: 1, shift: 2, ht: -18, seatH: 22,
   defaults: { armL: { pose: "H1" }, armR: { pose: "H1" } },
   sleeve: (c) => col("pjR"), cuffCol: () => col("pipe")[0],
   legSvg: (ctx, l) => { const [f, s] = col("pjR"), [sk] = col("pipe"), [rd] = col("red"), sg = l.sg, side = ctx.kind === "side";
@@ -543,11 +550,16 @@ const RESI = {
     if (ctx.kind !== "back") { g += `<path d="M${n(-6.8 * w)},-103.6 Q0,-99.2 ${n(6.8 * w)},-103.6" fill="none" stroke="${INK}" stroke-width="3.8"/><path d="M${n(-6.8 * w)},-103.6 Q0,-99.2 ${n(6.8 * w)},-103.6" fill="none" stroke="${pp}" stroke-width="2.6"/>`;
       if (ctx.kind !== "side") for (const y of [-95, -87.5, -80]) g += `<circle cx="${n(0.4 * w)}" cy="${y}" r="1" fill="${pp}" stroke="${INK}" stroke-width="0.5"/>`; }
     return g; },
-  behind: (ctx) => ctx.S.cape && ctx.kind !== "back" ? capeBack(ctx) : "",
+  behind: (ctx) => ctx.S.cape && ctx.kind !== "back" ? (ctx.S.capePlumb ? `<g transform="rotate(${n(-ctx.lean)} 0 -101)">${capeBack(ctx)}</g>` : capeBack(ctx)) : "",   // capePlumb: hangs world-down from the shoulders
   preBody: (ctx) => (ctx.S.cape && ctx.stance === "seat" ? lapCape(ctx) : "") + (ctx.S.ringFloor ? floorRing(ctx) : ""),
   over: (ctx) => {
     let g = "", [hx, hy] = ctx.hc; const S = ctx.S, t = ctx.t, sw = (S.plaitSwing ?? 0) + (S.capeSway ?? 0) * 4;
     if (ctx.kind === "back") return (S.cape ? capeBack(ctx) : "") + g + plaitBack(ctx);   // from behind the cape hangs over her back, the two plaits over it
+    if (ctx.kind === "side" && S.plaitsBack) {   // 3 Dec (held moment): both plaits from the back of the head, hanging plumb in the world (the lean and head tilt undone)
+      const rot = (S.headTilt ?? 0) * D;
+      for (const [ox, oy, sg] of [[-0.78, 0.35, -1], [-0.62, 0.55, 1]]) { const lx = ox * ctx.rx * ctx.facing, ly = oy * ry0(ctx); g += plait([hx + lx * Math.cos(rot) - ly * Math.sin(rot), hy + lx * Math.sin(rot) + ly * Math.cos(rot)], sg, t, { len: 28, th: 4.5, rest: 0, swing: sw, blow: S.plaitBlow ?? 0, bobble: 1, lag: ctx.lean, cols: resiHair(S) }); }
+      return g;
+    }
     for (const sg of [-1, 1]) {
       if (ctx.kind === "side" && sg !== ctx.nearSg) continue;
       const x0 = ctx.kind === "side" ? 0.5 * -ctx.facing : sg * (ctx.rx - 1.4) * Math.max(0.55, Math.abs(ctx.cl));
@@ -556,8 +568,17 @@ const RESI = {
     return g; },
   hairBack: (c) => "",
   hairFront: (c) => {
-    const [hf, hs] = col("hairR");
-    if (c.V.kind === "side") return shp(`M${n(-c.rx * 0.94 * c.sg)},${n(0.3 * c.ry)} C${n(-c.rx * 1.2 * c.sg)},${n(-c.ry * 1.6)} ${n(c.rx * 1.2 * c.sg)},${n(-c.ry * 1.55)} ${n(c.rx * 0.98 * c.sg)},${n(-0.35 * c.ry)} Q${n(c.rx * 0.5 * c.sg)},${n(-0.75 * c.ry)} ${n(-c.rx * 0.15 * c.sg)},${n(-0.2 * c.ry)} Q${n(-c.rx * 0.7 * c.sg)},${n(0.35 * c.ry)} ${n(-c.rx * 0.94 * c.sg)},${n(0.3 * c.ry)} Z`, hf);
+    const [hf, hs] = resiHair(c.S);
+    if (c.V.kind === "side") {   // 3 Dec (held moment fix a): the hair covers the WHOLE skull to the nape, hairline in front of the ear, a parting on top, the ear drawn over it
+      const r = c.rx * 0.94, ry = c.ry, sg = c.sg, X = (x) => n(x * r * sg), Y = (y) => n(y * ry);
+      const d = `M${X(0.74)},${Y(-0.5)} C${X(0.9)},${Y(-0.95)} ${X(0.2)},${Y(-1.22)} ${X(-0.35)},${Y(-1.12)} C${X(-1.08)},${Y(-0.95)} ${X(-1.2)},${Y(-0.1)} ${X(-1.0)},${Y(0.62)} L${X(-0.42)},${Y(0.5)} Q${X(-0.3)},${Y(0.05)} ${X(-0.12)},${Y(-0.18)} Q${X(0.3)},${Y(-0.42)} ${X(0.74)},${Y(-0.5)} Z`;
+      let g = shp(d, hf);
+      g += `<path d="M${X(-0.95)},${Y(-0.2)} Q${X(-0.7)},${Y(-0.85)} ${X(-0.05)},${Y(-1.0)} M${X(-0.98)},${Y(0.25)} Q${X(-0.8)},${Y(-0.4)} ${X(-0.4)},${Y(-0.75)}" fill="none" stroke="${hs}" stroke-width="0.7" stroke-linecap="round"/>`;   // two strand lines
+      g += `<path d="M${X(0.62)},${Y(-0.78)} Q${X(0.25)},${Y(-1.05)} ${X(-0.2)},${Y(-1.1)}" fill="none" stroke="${mix(c.skF, hf, 0.25)}" stroke-width="0.8" stroke-linecap="round"/>`;   // the parting
+      const ex = -0.15 * r * sg;   // the ear (same place as headSvg's), now over the hairline
+      g += `<ellipse cx="${n(ex)}" cy="1.2" rx="1.6" ry="2.6" fill="${c.skF}" stroke="${INK}" stroke-width="${IW}"/><path d="M${n(ex + 0.5 * sg)},-0.4 Q${n(ex - 0.7 * sg)},0.6 ${n(ex + 0.2 * sg)},2.6" fill="none" stroke="${c.skS}" stroke-width="0.6"/>`;
+      return g;
+    }
     if (c.V.kind === "back") return shp(`M${n(-c.rx - 0.7)},${n(0.45 * c.ry)} C${n(-c.rx * 1.14)},${n(-c.ry * 1.5)} ${n(c.rx * 1.14)},${n(-c.ry * 1.5)} ${n(c.rx + 0.7)},${n(0.45 * c.ry)} Q0,${n(0.8 * c.ry)} ${n(-c.rx - 0.7)},${n(0.45 * c.ry)} Z`, hf) + line(`M0,${n(-c.ry)} L0,${n(0.7 * c.ry)}`, hs, 0.6);
     return capHair({ rx: c.rx, ry: c.ry, fx: c.fx, hl: 0.74 * c.ry, fill: hf, shade: hs, key: c.V.key, part: 1 });
   },
@@ -637,12 +658,13 @@ RESI.mid = (ctx) => {
   const S = ctx.S, knot = S.cape && ctx.kind !== "back" ? capeKnot(ctx) : "";   // the knot and its two front edges lie UNDER the arms and fists
   if (S.gripKind !== "Hc") return knot;
   const p = fistC(ctx.A.R, RESI.hw), q = fistC(ctx.A.L, RESI.hw), up = p[1] <= q[1] ? p : q, lo = up === p ? q : p, d = Math.hypot(up[0] - lo[0], up[1] - lo[1]) || 1, dir = [(up[0] - lo[0]) / d, (up[1] - lo[1]) / d];
-  return knot + ironRun([lo[0] - dir[0] * 27, lo[1] - dir[1] * 27], [up[0] + dir[0] * 40, up[1] + dir[1] * 40], { ring: "a", seed: 40 });
+  const ls = S.linkScale ?? 1, A0 = [lo[0] - dir[0] * 27, lo[1] - dir[1] * 27];   // linkScale: smaller links in a close-up, scaled about the lower fist
+  return knot + (ls === 1 ? ironRun(A0, [up[0] + dir[0] * 40, up[1] + dir[1] * 40], { ring: "a", seed: 40 }) : `<g transform="translate(${n(lo[0])},${n(lo[1])}) scale(${n(ls)}) translate(${n(-lo[0])},${n(-lo[1])})">${ironRun(A0, [lo[0] + (up[0] + dir[0] * (S.linkOut ?? 40) * ls - lo[0]) / ls, lo[1] + (up[1] + dir[1] * (S.linkOut ?? 40) * ls - lo[1]) / ls], { ring: "a", seed: 40 })}</g>`);
 };
 RESI.anchors = (ctx, toPx) => {
   const S = ctx.S, A = ctx.A, w = RESI.hw; let o = {};
   if (S.gripKind === "Hc") {   // the board attaches the real chain: from[0..1] = the upper fist (where the chain leaves), dir = unit vector (px) toward the creature, hold = both fist centres, ring = the ring centre under the lower fist
-    const p = fistC(A.R, w), q = fistC(A.L, w), up = p[1] <= q[1] ? p : q, lo = up === p ? q : p, d = Math.hypot(up[0] - lo[0], up[1] - lo[1]) || 1, dir = [(up[0] - lo[0]) / d, (up[1] - lo[1]) / d], U = toPx(up), Lw = toPx(lo), r0 = toPx([lo[0] - dir[0] * 19, lo[1] - dir[1] * 19]);
+    const p = fistC(A.R, w), q = fistC(A.L, w), up = p[1] <= q[1] ? p : q, lo = up === p ? q : p, d = Math.hypot(up[0] - lo[0], up[1] - lo[1]) || 1, dir = [(up[0] - lo[0]) / d, (up[1] - lo[1]) / d], U = toPx(up), Lw = toPx(lo), r0 = toPx([lo[0] - dir[0] * 19 * (S.linkScale ?? 1), lo[1] - dir[1] * 19 * (S.linkScale ?? 1)]);
     const dpx = Math.hypot(U[0] - Lw[0], U[1] - Lw[1]) || 1;
     o.chainGrip = { kind: "Hc", from: U, dir: [(U[0] - Lw[0]) / dpx, (U[1] - Lw[1]) / dpx], hold: [U, Lw], ring: r0, linkPx: 11 * ctx.k };
   } else if ((S.wrap ?? 0) >= 2) {   // Hw: the chain enters under the little finger of the right fist and leaves 24 out; the ring end hangs from the thumb side
@@ -666,7 +688,7 @@ RESI.poses = {
   oathSink: () => ({ cape: 1, eyeOpen: 1.3, whiteAbove: PX(RESI, 7), browInCm: PX(RESI, 12), headNod: 10, mouth: { w: PX(RESI, 60), h: PX(RESI, 46) }, tremble: 0.7, plasterShow: 1, armR: { pose: "H4", to: [-14, -140] }, armL: { pose: "H2", to: [1.5, -94], holding: 1 } }),
   kneelRing: () => ({ cape: 1, stance: "kneelR", kneelSide: -1, view: 40, lean: 28, headNod: 8, eyeOpen: 1.2, ringFloor: 1, ringZ: 44, capeHem: -20, armR: { pose: "H2", toW: [-3.2, -8, 33], holding: 1 }, armL: { pose: "H2", toW: [3.2, -8, 36], holding: 1 } }),
   // 30-31: feet 35 apart, front leg straight, back knee bent 40, hips 12 behind the front foot, trunk 25 back, arms straight to the chain (Hc stand-in), chin down
-  yank: () => ({ cape: 1, stance: "yank", view: 80, lean: -25, eyeOpen: 1.3, headNod: -10, headTilt: 24, whiteAbove: PX(RESI, 8), mouth: { kind: "teeth", w: PX(RESI, 54), h: PX(RESI, 20), cd: PX(RESI, 6) }, lamp: 1, gripKind: "Hc", armR: { pose: "Hc", toW: [0, -90, 24.3], centre: 1 }, armL: { pose: "Hc", toW: [0, -76, 18], centre: 1 } }),
+  yank: () => ({ cape: 1, capePlumb: 1, plaitsBack: 1, stance: "yank", view: 80, lean: -20, eyeOpen: 1.3, headNod: -10, headTilt: 24, whiteAbove: PX(RESI, 8), mouth: { kind: "teeth", w: PX(RESI, 54), h: PX(RESI, 20), cd: PX(RESI, 6) }, lamp: 1, gripKind: "Hc", armR: { pose: "Hc", to: [0, -86, 19], centre: 1 }, armL: { pose: "Hc", to: [0, -78, 16], centre: 1 } }),   // 3 Dec: elbows ~70 deg, fists stacked at the chest
   stairs: () => ({ cape: 1, view: 40, lean: -12, eyeOpen: 1.3, mouth: { w: 4.6, h: 1.3 }, gripKind: "Hc", armR: { pose: "Hc", toW: [-1, -98, 20], centre: 1 }, armL: { pose: "Hc", toW: [1, -88, 14], centre: 1 } }),
   stairsClose: () => ({ cape: 1, wink: 1, winkSide: -1, plasterShow: 1, eyeOpen: 1.2, mouth: { w: 4.6, h: 1.3 }, chainAcross: 1, armR: { pose: "H4", toW: [-27, -100] }, armL: { pose: "H2", toW: [6, -92], holding: 1 } }),
   // 33-36: seated on the top step, 3/4: thighs 0.38 (in the 3/4 view), knees 22 ahead of the hips, fists ON the lap, socks flat on the lower step, the cape bulging over the knees
