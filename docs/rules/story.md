@@ -306,6 +306,17 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   C1 opening (the worst minute first, staying in that night), which passed on Axeman (10 s 37 % = 64 % of 3 s
   viewers) and Sodder.
 
+- **Image ladder: strong images on the tension curve** (Jonny 3 Dec 2026 15:09 Berlin, IN FORCE: "stories that work
+  well on tiktok and insta have very strong images. and scenes. just images that are hooking and touching this then
+  combined with a good story telling is what we need. especially we should work in the first 10 seconds with strong
+  images and then like the tension curve work them in before points the viewer could get bored"; 15:05: "a story that is
+  close to impossible to swipe away"): every shot list opens with an IMAGE LADDER of 8-10 signature images, each one
+  line a stranger could picture and marked HOOKING (strange, dangerous) or TOUCHING (love, loss, a small hand in a big
+  one), with its time and the dip it sits in front of: 2-3 inside 0-10 s, then one just BEFORE every dip (each calm
+  beat, each explaining line, the 4-7 s and 10-20 s leak zones, after the climax). The table stages them big (subject
+  >= 1/3 of the frame height, the brightest thing). The story pairs it with a hope/twist ladder: each hope the viewer
+  is given is crushed by a worse twist about every 10 s. First use: Erlking (`storyboards/series/legend/erlking/STORY-v4.md`).
+
 ## 3. Narrator, voices and text
 
 - **The narrator leads** (15 Nov): in narrated series a narrator line on nearly every scene; "without it the story
