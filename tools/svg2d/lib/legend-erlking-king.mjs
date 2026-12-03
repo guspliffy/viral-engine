@@ -125,7 +125,7 @@ function palette(st) {
 // pose table: curl a1 / a2 (rad, first 60 % / last 40 %), spread (1 = side by side, lower = overlapped band), thumb { th rad from up, a1, a2 } mir -1 flips the curl side (palm up)
 export const POSES = {
   reach: { a1: 0.1, a2: 0.34, spread: 1, thumb: { th: 1.05, a1: 0.2, a2: 0.4 }, mir: 1, roll: 0, pole: "up" },
-  offer: { a1: 0.62, a2: 0.78, spread: 0.55, thumb: { th: 0.75, a1: 0.5, a2: 0.5 }, mir: -1, roll: 8, pole: "up" },
+  offer: { a1: 0.55, a2: 1.05, spread: 0.7, thumb: { th: 0.75, a1: 0.5, a2: 0.5 }, mir: -1, roll: 8, pole: "up" },
   grip: { a1: 0.12, a2: 1.5, spread: 0.85, thumb: { th: 0.95, a1: 0.1, a2: 0.2 }, mir: 1, roll: 0, pole: "up", over: 6 },
   cover: { a1: 0.04, a2: 0.22, spread: 1, thumb: { th: 0.7, a1: 0.1, a2: 0.2 }, mir: 1, roll: 0, pole: "up" },
   close: { a1: 1.05, a2: 1.5, spread: 0.5, thumb: { th: 0.55, a1: 0.8, a2: 0.7 }, mir: -1, roll: 8, pole: "up" },
@@ -137,21 +137,21 @@ const LOBES = [19, 21, 19, 15];
 function handShape(o = {}) {
   const P = POSES[o.pose ?? "reach"] ?? POSES.reach, mir = (o.mir ?? P.mir) * (o.flip ?? 1), lobes = o.lobes ?? LOBES, nl = lobes.length, gr = o.gripR ?? 4;
   const skin = o.skin, skinS = o.skinS, sp = P.spread, shapes = [];   // shapes: { pts, kind, tipFrom }
-  const palmL = o.palmL ?? 10, pw = o.palmW ?? 7, pr = o.palmRoot ?? 9.2;
-  const palm = [[-2.2, 0], [-pw / 2, -palmL * 0.5], [-pw * 0.36, -palmL], [pw * 0.36, -palmL], [pw / 2, -palmL * 0.5], [2.2, 0]].map((p) => [p[0] * mir, p[1]]);
+  const palmL = o.palmL ?? 8.5, pw = o.palmW ?? 6.2, pr = o.palmRoot ?? 7.4;
+  const palm = [[-1.8, 0.3], [-pw * 0.5, -palmL * 0.35], [-pw * 0.5, -palmL * 0.75], [-pw * 0.3, -palmL - 0.6], [pw * 0.3, -palmL - 0.6], [pw * 0.5, -palmL * 0.75], [pw * 0.5, -palmL * 0.35], [1.8, 0.3]].map((p) => [p[0] * mir, p[1]]);
   shapes.push({ pts: palm, kind: "palm" });
   const fing = [];
   let a1 = P.a1, a2 = P.a2;
   if (o.pose === "grip") { const R = gr + 1.3; a1 = Math.max(0.12, 2 * Math.asin(cl((o.gripSpan ?? 8) / 2 / R, 0, 0.99)) * 0.1); a2 = 1.45; }
   for (let i = 0; i < nl; i++) {
-    const x0 = (((nl - 1) / 2) - i) * (o.pitch ?? 2.0) * sp, th0 = -(((nl - 1) / 2) - i) * 0.02 * sp, Lg = lobes[i] * (o.lobeK ?? 1), c = 1 + 0.12 * i / (nl - 1);   // the little one curls more
+    const x0 = (((nl - 1) / 2) - i) * (o.pitch ?? 1.65) * sp, th0 = -(((nl - 1) / 2) - i) * 0.02 * sp, Lg = lobes[i] * (o.lobeK ?? 1), c = 1 + 0.12 * i / (nl - 1);   // the little one curls more
     const pts = bent([x0 * mir, -pr], th0 * mir, Lg, a1 * c * mir, a2 * c * mir, 9);
     fing.push({ pts, Lg, i });
-    const tl = (s) => lerp(o.w0 ?? 2.4, o.w1 ?? 1.2, s);
+    const tl = (s) => lerp(o.w0 ?? 3.1, o.w1 ?? 1.4, s ** 0.8);
     shapes.push({ pts: ribbon(pts, tl), kind: "lobe", cl: pts, Lg, tipFrom: Lg - 5 });
   }
-  const thL = o.thumbL ?? 13, tp = P.thumb, tpts = bent([(pw * 0.42 + 0.4) * mir, -3.6], tp.th * mir, thL, tp.a1 * mir, tp.a2 * mir, 7);
-  const thumb = ribbon(tpts, (s) => lerp(3.0, 1.4, s));
+  const thL = o.thumbL ?? 13, tp = P.thumb, tpts = bent([(pw * 0.42 + 0.2) * mir, -2.6], tp.th * mir, thL, tp.a1 * mir, tp.a2 * mir, 7);
+  const thumb = ribbon(tpts, (s) => lerp(3.6, 1.6, s));
   shapes.push({ pts: thumb, kind: "thumb", cl: tpts, Lg: thL, tipFrom: thL - 4 });
   // the grip: the lobes go round the forearm and overlap the thumb by `over` u (drawn after: the thumb lies over the lobe tips)
   const tips = fing.map((f) => f.pts[f.pts.length - 1]), mid = fing[Math.floor(nl / 2)].pts;
@@ -166,16 +166,14 @@ function handSvg(h, o, pal) {
   let s = "";
   if (o.rim) s += h.shapes.map((sh) => `<path d="${poly(sh.pts)}" transform="translate(${F(side * o.rim)} ${F(-o.rim * 0.4)})" fill="${o.rimCol ?? COL.rim}" stroke="${o.rimCol ?? COL.rim}" stroke-width="1"/>`).join("");
   s += h.shapes.map((sh) => `<path d="${poly(sh.pts)}" fill="${INK}" stroke="${INK}" stroke-width="${F(ink * 2)}" stroke-linejoin="round"/>`).join("");
-  s += h.shapes.map((sh) => `<path d="${poly(sh.pts)}" fill="${skin}"/>`).join("");
+  s += h.shapes.map((sh) => `<path d="${poly(sh.pts)}" fill="${skin}" stroke="${skin}" stroke-width="0.5" stroke-linejoin="round"/>`).join("");
   // palm: the shade half
   const palm = h.shapes[0].pts, m = h.mir;
   s += `<path d="${poly([palm[0], palm[1], palm[2], [palm[2][0] * 0.2, palm[2][1]], [palm[0][0] * 0.1, palm[0][1]]])}" fill="${skinS}"/>`;
-  // hairlines between the lobes (one soft line each, no creases)
-  for (let i = 0; i < h.shapes.length - 2; i++) { const a = h.shapes[1 + i].cl, b = h.shapes[2 + i]?.cl; if (b && h.shapes[2 + i].kind === "lobe") { const e = Math.floor(a.length * 0.7); s += strokeP(`M${pt(v2.mul(v2.add(a[0], b[0]), 0.5))}L${pt(v2.mul(v2.add(a[e], b[e]), 0.5))}`, 0.3, skinS); } }
   // the last 5 u of each lobe (and the thumb's last 4): the shade tone, frost-bitten
   for (const sh of h.shapes) if (sh.cl) {
     const n = sh.cl.length, k0 = Math.max(1, Math.floor(n * (1 - (sh.Lg - sh.tipFrom) / sh.Lg))), seg = sh.cl.slice(k0 - 1);
-    if (seg.length > 1) s += `<path d="${poly(ribbon(seg, (u) => lerp(1.9, 1.15, u) * (sh.kind === "thumb" ? 1.15 : 1)))}" fill="${o.tipCol ?? skinS}"/>`;
+    if (seg.length > 1) s += `<path d="${poly(ribbon(seg, (u) => lerp(1.7, 1.25, u) * (sh.kind === "thumb" ? 1.2 : 1)))}" fill="${o.tipCol ?? skinS}"/>`;
   }
   return s;
 }
@@ -192,7 +190,7 @@ export function handPoints(pose, wrist, ang = 0, k = 10, o = {}) { const h = han
 
 // ================================================================ THE HEAD (long narrow face, crown, hair)
 // head-local 3D: x screen-right at yaw 0, y DOWN, z toward the face front. Level table: y, half-width w, front depth zf, back depth zb
-const LV = [[-14, 0.2, 0.3, 0.3], [-12.8, 4.6, 4.2, 4.6], [-10, 7.8, 7.6, 8.6], [-5, 9.3, 8.9, 10.2], [-1, 9.5, 8.4, 10.2], [2.5, 9.0, 8.0, 9.6], [6, 8.3, 7.2, 8.4], [9, 7.5, 6.0, 6.6], [11.5, 5.6, 4.9, 4.2], [13.2, 2.8, 3.3, 1.8], [14, 0.6, 1.8, 0.8]];
+const LV = [[-14, 0.2, 0.3, 0.3], [-12.8, 4.6, 4.2, 4.6], [-10, 7.8, 7.6, 8.6], [-5, 9.0, 9.6, 10.2], [-1, 9.3, 8.0, 10.2], [2.5, 8.4, 7.4, 9.4], [6, 7.2, 6.8, 8.0], [9, 5.6, 6.2, 6.0], [11.5, 3.8, 5.4, 3.6], [13.2, 2.2, 4.4, 1.8], [14, 0.6, 2.4, 0.8]];
 const lvAt = (y) => { y = cl(y, -14, 14); let i = 0; while (i < LV.length - 2 && LV[i + 1][0] < y) i++; const a = LV[i], b = LV[i + 1], u = (y - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; };
 function headFrame(o) {
   const yw = (o.yaw ?? 0) * D, cy = Math.cos(yw), sy = Math.sin(yw), pit = (o.pitch ?? 0) * D, cp = Math.cos(pit), sp = Math.sin(pit);
@@ -206,6 +204,7 @@ function headOutline(F_) {
   for (let l = 0; l < LV.length; l++) for (let j = 0; j < 20; j++) {
     const th = (j / 20) * TAU, [, w, zf, zb] = [0, ...lvAt(LV[l][0])], x = Math.cos(th) * w, z = Math.sin(th) * (Math.sin(th) > 0 ? zf : zb), q = F_.T(x, LV[l][0], z); pts.push([q[0], q[1]]);
   }
+  { const nz = lvAt(4.6)[1] + 2.6, cz = lvAt(12.6)[1] + 0.3; for (const q of [F_.T(0, 4.6, nz), F_.T(0, 12.6, cz), F_.T(0, -6.2, lvAt(-6.2)[1] + 0.5)]) pts.push([q[0], q[1]]); }   // nose tip, chin point, brow ridge: the profile
   return hull2(pts);
 }
 // ellipse (or closed lens) on the face surface, sampled and projected: -> { d, vis }
@@ -228,12 +227,12 @@ function crownParts(F_, pal, o) {
     const dir0 = (a, b, c) => nrm3([Math.sin(a), -Math.cos(a) * Math.cos(b), Math.sin(b)]);
     const proj = (p3) => { const q = F_.T(p3[0], p3[1], p3[2]); return { p: [q[0], q[1]], dp: q[2] }; };
     const stem = [root]; let p = root.slice(); const nseg = 8;
-    for (let s = 1; s <= nseg; s++) { const u = s / nseg, a = ax * (1 + u * 0.6) + Math.sin(u * 3 + i) * 0.12, b = az * (1 + u * 0.4) + Math.cos(u * 2.2 + i) * 0.1, d = dir0(a, b); p = v3.add(p, v3.mul(d, Lg / nseg)); stem.push(p); }
+    for (let s = 1; s <= nseg; s++) { const u = s / nseg, a = ax * (1 + u * 0.6) + Math.sin(u * 3 + i) * 0.12, b = az * 1.8 * (1 + u * 0.4) + Math.cos(u * 2.2 + i) * 0.1, d = dir0(a, b); p = v3.add(p, v3.mul(d, Lg / nseg)); stem.push(p); }
     const branches = [];
     [[0.42, 0.7 * (i % 2 ? 1 : -1), 0.46], [0.68, -0.8 * (i % 2 ? 1 : -1), 0.34]].forEach(([at, da, bl], j) => { if (j === 1 && i % 3 === 0) return; const k0 = Math.round(at * nseg), base = stem[k0], d0 = nrm3(v3.sub(stem[k0 + 1], stem[k0])); const br = [base]; let q = base.slice(); const a2 = Math.atan2(d0[0], -d0[1]) + da; for (let s = 1; s <= 5; s++) { const u = s / 5, a = a2 + u * 0.25 * Math.sign(da); q = v3.add(q, [Math.sin(a) * Lg * bl / 5, -Math.cos(a) * Lg * bl / 5, d0[2] * Lg * bl / 5 + Math.sin(i + j) * 0.2]); br.push(q); } branches.push(br); if (j === 0 && k0 < stem.length) nodes.push(base); });
     const dpAvg = proj(stem[Math.floor(nseg / 2)]).dp, bucket = dpAvg < 0.1 ? back : front;
-    const draw = (pts3, w0) => { const pp = pts3.map((q) => proj(q).p), rib = ribbon(pp, (u) => lerp(w0, 0.35, u)); let s = ""; if (iceW) s += `<path d="${poly(ribbon(pp, (u) => lerp(w0 + 1.1, 0.9, u) * 1))}" fill="${ice}" opacity="${F(0.55 + iceW * 0.45)}"/>`; s += `<path d="${poly(rib)}" fill="${twig}"/>`; s += strokeP(poly(pp.slice(0, Math.ceil(pp.length * 0.8)), false), 0.28, lit, `transform="translate(${F(side * 0.45)} -0.2)"`); return s; };
-    let s = draw(stem, 1.3); branches.forEach((b) => { s += draw(b, 0.8); });
+    const draw = (pts3, w0) => { const pp = pts3.map((q) => proj(q).p), rib = ribbon(pp, (u) => lerp(w0, w0 * 0.5, u)); let s = ""; if (iceW) s += `<path d="${poly(ribbon(pp, (u) => lerp(w0 + 1.1, 0.9, u) * 1))}" fill="${ice}" opacity="${F(0.55 + iceW * 0.45)}"/>`; s += `<path d="${poly(rib)}" fill="${twig}"/>`; s += strokeP(poly(pp.slice(0, Math.ceil(pp.length * 0.8)), false), 0.28, lit, `transform="translate(${F(side * 0.45)} -0.2)"`); return s; };
+    let s = draw(stem, 2.0); branches.forEach((b) => { s += draw(b, 1.3); });
     [5, 7].forEach((q) => anc.push(proj(stem[q]).p)); branches.forEach((b) => { anc.push(proj(b[3]).p); anc.push(proj(b[5]).p); });
     bucket.push(s);
     if (iceW) { const tipP = proj(stem[nseg]).p; const nI = i < 6 ? 1 : 0; if (nI) { const L = lerp(3, 9, night) * (0.7 + hh(i * 3) * 0.6); const q = proj(stem[Math.floor(nseg * 0.78)]).p; bucket.push(`<path d="${poly([[q[0] - 0.9, q[1]], [q[0] + 0.9, q[1]], [q[0] + 0.1, q[1] + L]])}" fill="${ice}" stroke="${COL.iceS}" stroke-width="0.35"/>`); } }
@@ -334,7 +333,7 @@ function hairLocks(st, pal, F_, headC, endY, t) {
     const a = th * D, w = 9.0, x = Math.cos(a) * w, z = Math.sin(a) * (Math.sin(a) > 0 ? 7.2 : 8.8), y = -3.2 + (j % 3) * 1.1, q = F_.T(x, y, z), rx = q[0] * cr - q[1] * sr, ry = q[0] * sr + q[1] * cr;
     const root = [headC[0] + rx, headC[1] + ry], Lg = (endY + (hh(j * 5) - 0.5) * 16) - root[1], dir = Math.sign(rx) || 1, N = 11, pts = [], ph = t * TAU * 0.5 * flow;
     for (let i = 0; i <= N; i++) { const s = i / N; pts.push([root[0] + dir * 5.5 * Math.sin(s * 1.5) * (0.6 + hh(j + 3) * 0.8) + drift * s * s + Math.sin(ph + s * 1.9 + j * 0.9) * 1.8 * s ** 1.4 * (st.hairSway ?? 1), root[1] + Lg * s]); }
-    const wd = (s) => lerp(1.7, 0.3, s ** 0.8), rib = ribbon(pts, wd);
+    const wd = (s) => lerp(2.5, 0.45, s ** 0.75), rib = ribbon(pts, wd);
     out.push({ depth: q[2], d: poly(rib), cl: pts, j, w: wd });
   });
   return out;
@@ -386,11 +385,11 @@ function bodyFrame(st) {
 // one fog tongue: a 3D centreline (body space) with a vertical-ish width vector; 3 flat tones (last 40 % steps down: no alpha)
 function tongueSvg(B, st, i, t, pal) {
   const seed = (st.seed ?? 0) * 11 + i, L = (st.trainLen ?? 420) * (0.62 + 0.38 * hh(seed * 7.3 + 1)), flow = st.flow ?? 1, ph = t * 0.5 * flow * TAU * 0.25 + i * 0.9;
-  const h0 = PH - 2 - i * (128 / 6) + (hh(seed + 5) - 0.5) * 6, xs0 = (i - 3) * 3.0, z0 = 3 + (i % 3) * 1.2, hEnd = 24 + i * 7 + hh(seed + 2) * 10, wroot = 22 + hh(seed + 9) * 6;
-  const phi = (i % 3 === 0 ? 0 : (i % 3 === 1 ? 0.7 : -0.7)), N = 16, amp = 12 + hh(seed + 3) * 10, side = i % 2 ? 1 : -1;
+  const h0 = PH - 2 - i * (128 / 6) + (hh(seed + 5) - 0.5) * 6, xs0 = (i - 3) * 3.0, z0 = 3 + (i % 3) * 1.2, hEnd = 24 + i * 7 + hh(seed + 2) * 10, wroot = 14 + hh(seed + 9) * 3;
+  const phi = (i % 3 === 0 ? 0 : (i % 3 === 1 ? 0.7 : -0.7)), N = 16, amp = 9 + hh(seed + 3) * 7, side = i % 2 ? 1 : -1;
   const C = [];
   for (let j = 0; j <= N; j++) {
-    const s = j / N, z = z0 - L * s ** 1.05, curl = Math.max(0, s - 0.82), h = lerp(h0, hEnd, s ** 0.85) + Math.sin(TAU * (1.1 * s) - ph) * 7 * s + curl * curl * 260, xs = xs0 * (1 + 1.5 * s) + side * Math.sin(TAU * (1.3 * s) - ph * 1.1) * amp * s + (st.drift ?? 0) * s * 40;
+    const s = j / N, z = z0 - L * s ** 1.05, curl = Math.max(0, s - 0.82), h = lerp(h0, hEnd, s ** 0.85) + Math.sin(TAU * (1.1 * s) - ph) * 7 * s + curl * curl * 620, xs = xs0 * (1 + 1.5 * s) + side * Math.sin(TAU * (1.3 * s) - ph * 1.1) * amp * s + (st.drift ?? 0) * s * 40;
     C.push([xs, h, z]);
   }
   const tones = [[COL.fog[2], 1.0, 1.0], [COL.fog[1], 0.8, 0.78], [COL.fog[0], 0.58, 0.5]];
@@ -398,7 +397,7 @@ function tongueSvg(B, st, i, t, pal) {
   for (const [col, send, wsc] of tones) {
     const n = Math.max(3, Math.round(N * send)), L1 = [], R1 = [];
     for (let j = 0; j <= n; j++) {
-      const s = j / N, w = (wroot * (1 - 0.9 * s ** 1.4) + 1.2) * wsc * (j === 0 ? 0.92 : 1), c = C[j], V = [Math.sin(phi) * 0.9, Math.cos(phi), 0];
+      const s = j / N, w = (wroot * (1 - 0.93 * s ** 0.85) + 1.0) * wsc * (j === 0 ? 0.92 : 1), c = C[j], V = [Math.sin(phi) * 0.9, Math.cos(phi), 0];
       L1.push(B.P(c[0] + V[0] * w / 2, c[1] + V[1] * w / 2, c[2])); R1.push(B.P(c[0] - V[0] * w / 2, c[1] - V[1] * w / 2, c[2]));
     }
     const tip = L1[n], pts = L1.map((p) => [p[0], p[1]]).concat(R1.reverse().map((p) => [p[0], p[1]]));
@@ -443,37 +442,25 @@ function solveArm(B, st, sd, spec, x0, y0, k) {
   return { S, E, W, C: C3, fs, ang: baseAng + roll, flip: spec.flip ?? (fs[0] >= -0.05 ? 1 : -1), pose: poseName, spec, depth: S[2] };
 }
 function armSvg(B, st, A, sd, pal, side, who) {
-  const { S, E, W, C, fs } = A, rim = st.rimW ?? 1.0;
+  const { S, E, W, C } = A, rim = st.rimW ?? 1.0, P2 = (p) => [p[0], p[1]], mixp = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
   let s = "";
   const sk = (d) => shaded(d, pal.skin, pal.skinS, { side, off: 1.1, rim, rimCol: st.rimCol, ink: 1 });
-  // bare arm under the sleeve + the visible forearm from the cuff to the wrist
-  const upper = ribbon([S, v3.add(S, v3.mul(v3.sub(E, S), 0.5)), E].map((p) => [p[0], p[1]]), [5, 4.8, 4.6]);
-  const fore = ribbon([[E[0], E[1]], [lerp(E[0], W[0], 0.5), lerp(E[1], W[1], 0.5)], [W[0], W[1]]], [4.6, 3.9, 3.0]);
-  s += sk(poly(upper)) + sk(poly(fore));
-  // sleeve: S -> E -> C trumpet, hem hanging 40 u and fraying into fog
-  const u = v2.nrm([C[0] - E[0], C[1] - E[1]]), n = [-u[1], u[0]], nLow = n[1] > 0 ? n : [-n[0], -n[1]], nUp = [-nLow[0], -nLow[1]];
-  const hang = Math.max(7, (st.hang ?? 40) * (1 - Math.abs(u[1]))) * (1), cw = 7.6;
-  const Cu = [C[0] + nUp[0] * cw, C[1] + nUp[1] * cw], Cl = [C[0] + nLow[0] * cw, C[1] + nLow[1] * cw];
-  const su = v2.nrm([E[0] - S[0], E[1] - S[1]]), sn = [-su[1], su[0]], sUp = sn[1] > 0 ? [-sn[0], -sn[1]] : sn, sLo = [-sUp[0], -sUp[1]];
-  const top = [[S[0] + sUp[0] * 4.4, S[1] + sUp[1] * 4.4], [lerp(S[0], E[0], 0.5) + sUp[0] * 4.2, lerp(S[1], E[1], 0.5) + sUp[1] * 4.2], [E[0] + sUp[0] * 4.4, E[1] + sUp[1] * 4.4], [lerp(E[0], C[0], 0.6) + nUp[0] * 5.2, lerp(E[1], C[1], 0.6) + nUp[1] * 5.2], Cu];
-  const D0 = [Cl[0] + 1.2 * u[0], Cl[1] + hang * (0.55 + 0.45 * Math.abs(nLow[1])) + 0.6];
-  const hem = [];   // from the cuff low corner down to the hanging point and back along a sagging hem toward the elbow
-  const Eb = [E[0] + sLo[0] * 4.4, E[1] + sLo[1] * 4.4], mid = [(D0[0] + Eb[0]) / 2, (D0[1] + Eb[1]) / 2 + hang * 0.18 * (1 - Math.abs(u[1]))];
-  for (let j = 0; j <= 6; j++) { const q = j / 6, a1 = [lerp(D0[0], mid[0], q), lerp(D0[1], mid[1], q)], a2 = [lerp(mid[0], Eb[0], q), lerp(mid[1], Eb[1], q)]; hem.push([lerp(a1[0], a2[0], q), lerp(a1[1], a2[1], q)]); }
-  const frays = [];
-  hem.forEach((p, j) => { const L = 4 + hh(j * 3.3 + (who === "R" ? 1 : 2)) * 9 * (j === 0 ? 1.4 : 1); const tipx = [p[0] - u[0] * 1.2 * (j % 2) + 1.0, p[1] + L]; if (j > 0 && j < hem.length) { frays.push([p[0] + 1.4, p[1] - 0.6], tipx); } else frays.push(tipx); });
-  const low = [[E[0] + sLo[0] * 4.4, E[1] + sLo[1] * 4.4], [lerp(S[0], E[0], 0.5) + sLo[0] * 4.2, lerp(S[1], E[1], 0.5) + sLo[1] * 4.2], [S[0] + sLo[0] * 4.4, S[1] + sLo[1] * 4.4]];
-  const outline = top.concat([Cl, D0]).concat(frays.slice(0, 0)).concat(hem.slice(1).flatMap((p, j) => [[p[0] + 1.6, p[1] - 0.8], [p[0] - 0.6 * (j % 2), p[1] + 3 + hh(j * 2.3 + sd) * 8]])).concat(low);
-  // fog frays first (behind the sleeve): from the hanging corner and the hem
-  hem.filter((_, j) => j % 2 === 0).forEach((p, j) => { s += frayTongue([p[0], p[1] + 4], v2.nrm([-0.35 * Math.sign(B.sy || 1) * 0.4, 1]), 12 + hh(j + 7) * 10, j); });
-  s += shaded(smoothD(outline, true, 0.18), pal.mant, pal.mantS, { side, off: 2.2, rim, rimCol: st.rimCol, ink: 1 });
-  // lining + gold trim on the cuff mouth
-  const mouth = []; for (let q = 0; q < 14; q++) { const th = (q / 14) * TAU; mouth.push([C[0] + nLow[0] * cw * Math.cos(th) + u[0] * 2.4 * Math.sin(th), C[1] + nLow[1] * cw * Math.cos(th) + u[1] * 2.4 * Math.sin(th)]); }
+  s += sk(poly(ribbon([E, mixp(E, W, 0.5), W].map(P2), [4.6, 3.9, 3.0])));   // the forearm (the sleeve covers its first 28 u)
+  // sleeve = ONE ribbon S -> E -> C that opens into a trumpet, + a drape triangle hanging off the lower edge of the forearm part
+  const Sp = P2(S), Ep = P2(E), Cp = P2(C), u = v2.nrm([Cp[0] - Ep[0], Cp[1] - Ep[1]]), n0 = [-u[1], u[0]], nLow = n0[1] > 0 ? n0 : (Math.abs(n0[1]) < 0.15 ? [Math.abs(n0[0]), 0] : [-n0[0], -n0[1]]);
+  const cw = 7.6, Cl = [Cp[0] + nLow[0] * cw, Cp[1] + nLow[1] * cw], Cu = [Cp[0] - nLow[0] * cw, Cp[1] - nLow[1] * cw];
+  const hang = Math.max(13, (st.hang ?? 40) * (1 - 0.55 * Math.abs(u[1]))), Q = [lerp(Ep[0], Cp[0], 0.3) + nLow[0] * 4.6, lerp(Ep[1], Cp[1], 0.3) + nLow[1] * 4.6];
+  const D0 = [Cl[0] + u[0] * 2 + 1.2, Cl[1] + hang];
+  const dCtl = [lerp(Q[0], D0[0], 0.5) + nLow[0] * -3 + (Cl[0] - Q[0]) * 0.12, lerp(Q[1], D0[1], 0.5) - 1 + (Cl[1] - Q[1]) * 0.12];
+  const dpath = `M${pt(Q)}L${pt(Cl)}L${pt(D0)}Q${pt(dCtl)} ${pt(Q)}Z`;
+  [[D0, 18, 0], [mixp(D0, Q, 0.4), 13, 1], [mixp(D0, Cl, 0.35), 11, 2]].forEach(([p, L, j]) => { s += frayTongue([p[0], p[1] - 1], v2.nrm([-0.3 - 0.2 * j, 1]), L + hh(j * 2.1 + (who === "R" ? 1 : 2)) * 6, j); });
+  s += shaded(dpath, pal.mant, pal.mantS, { side, off: 2, rim, rimCol: st.rimCol, ink: 1 });
+  const cl0 = [Sp, mixp(Sp, Ep, 0.5), Ep, mixp(Ep, Cp, 0.5), Cp];
+  s += shaded(poly(ribbon(cl0, [5.2, 6.4, 7.2, 11, cw * 2.1], 0)), pal.mant, pal.mantS, { side, off: 2.2, rim, rimCol: st.rimCol, ink: 1 });
+  // the cuff mouth: lining ellipse + gold trim line; the bare forearm over the lining
+  const mouth = []; for (let q = 0; q < 14; q++) { const th = (q / 14) * TAU; mouth.push([Cp[0] + nLow[0] * cw * Math.cos(th) + u[0] * 2.4 * Math.sin(th), Cp[1] + nLow[1] * cw * Math.cos(th) + u[1] * 2.4 * Math.sin(th)]); }
   s += `<path d="${poly(mouth)}" fill="${COL.lining}" stroke="${pal.trim}" stroke-width="1.2" stroke-linejoin="round"/>`;
-  s += strokeP(poly([Cl, D0], false), 1.2, pal.trim);
-  // bare forearm from the cuff to the wrist over the lining
-  const bare = ribbon([[C[0], C[1]], [lerp(C[0], W[0], 0.5), lerp(C[1], W[1], 0.5)], [W[0], W[1]]], [4.0, 3.5, 3.0]);
-  s += shaded(poly(bare), pal.skin, pal.skinS, { side, off: 1.0, rim, rimCol: st.rimCol, ink: 1 });
+  s += shaded(poly(ribbon([Cp, mixp(Cp, P2(W), 0.5), P2(W)], [4.0, 3.5, 3.0])), pal.skin, pal.skinS, { side, off: 1.0, rim, rimCol: st.rimCol, ink: 1 });
   return s;
 }
 
@@ -543,10 +530,11 @@ export function king(st = {}, t = 0) {
   if (st.log !== 0) logHead({ owner: "king", head: [x + Hd[0] * k, y + Hd[1] * k], rot: tilt, headH: 28 * k, headW: 19 * k, jaw: [x + chin[0] * k, y + chin[1] * k], neckTop: [x + np.tx * k, y + np.ty * k], neckBase: [x + base[0] * k, y + base[1] * k], k: 1, view: Math.abs(F_.sy) > 0.7 ? "side" : F_.cy < -0.5 ? "back" : "front", hidden: false });
   const hcap = hairCap(F_, pal, hst);
   const headG = `<g transform="translate(${F(Hd[0])} ${F(Hd[1])}) rotate(${F(tilt)})">${H.under}${cr.back}${H.skin}${hcap}${H.outline}${H.feat}${cr.front}</g>`;
+  const skirt = (() => { const L1 = [], R1 = []; for (let q = 0; q <= 8; q++) { const h = PH - q * (PH - 20) / 8, w = lerp(12.2, 6.2, (q / 8) ** 0.8); L1.push(B.P(-w, h, 0)); R1.push(B.P(w, h, 0)); } const pts = L1.map((p) => [p[0], p[1]]).concat(R1.reverse().map((p) => [p[0], p[1]])); return shaded(smoothD(pts, true, 0.3), COL.fog[1], COL.fog[2], { side, off: 3, rim: 0, ink: 0 }); })();
   const tongueOrder = [6, 5, 4, 2], frontT = [3, 1, 0];
   const solidParts = () => `${lockBack}${collarSvg(B, pal, st, side)}${torsoSvg(B, pal, st, side)}`;
   const bandsK = cl(st.bands ?? 0);
-  let backS = tongueOrder.map((i) => tongueSvg(B, st, i, t, pal)).join("");
+  let backS = tongueOrder.map((i) => tongueSvg(B, st, i, t, pal)).join("") + skirt;
   let body = far.map((a) => a.svg).join("") + solidParts() + frontT.map((i) => tongueSvg(B, st, i, t, pal)).join("") + neck + tendons + lockFront + near.map((a) => a.svg).join("");
   if (bandsK > 0) {
     // shot 35 / 38: the solid zone parts into 5 horizontal fog bands (the face stays whole); band i slides sideways, gaps get fog

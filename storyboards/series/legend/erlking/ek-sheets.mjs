@@ -1,0 +1,72 @@
+// Erlking legend: design sheets for the creature lib (tools/svg2d/lib/legend-erlking-king.mjs), KING sheets (DESIGN-PEOPLE section 9, 10.2).
+//   node storyboards/series/legend/erlking/ek-sheets.mjs [--only file-stem] [--write] [workDir] [version]
+// Renders every sheet in SHEETS to <workDir>/<file>.jpg (default /tmp/ek-sheets-v1/); --write copies each JPG ONCE to
+// /mnt/project-files/videos/folklore-legend/erlking/design/ (network mount, trailing slash, nothing searched). Background #2a2466, no lettering.
+// Also exports draw(t) (the poses sheet, kings logged) so armcheck / handcheck / precheck can read the arms: node tools/svg2d/armcheck.mjs <this file> --lib <lib>
+// SLOT for the daughters / flower builder: push { file: "daughters-turnaround-v1", w, h, svg: () => "<svg ...>" } onto SHEETS in your own file that imports this one,
+// or add the entries in the marked block at the bottom of this file. Sheets are independent: this file never calls a daughter or flower function.
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import * as EK from "../../../../tools/svg2d/lib/legend-erlking-king.mjs";
+export const W = 3920, H = 1100, FPS = 30, DUR = 1;
+export const TIMELINE = [{ id: "poses", at: 0, end: 1 }];
+export const probe = () => ({ faces: [], captions: [] });
+const BG = "#2a2466", svgOf = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${BG}"/>${body}</svg>`;
+const forearm = (x, y, k, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M${-1.6 * k},0L${-2 * k},${6 * k}L${2 * k},${6 * k}L${1.6 * k},0Z" fill="#e6eef5" stroke="#1a1328" stroke-width="${k * 0.1}"/></g>`;
+
+// 1. turnaround: front, 3/4, side, 3/4 back, back
+const turnaround = () => { EK.resetIds(); let b = ""; const base = { y: 1100, k: 3.4, trainLen: 230 };
+  [0, 40, 90, 135, 180].forEach((yaw, i) => { b += EK.king({ ...base, x: 300 + i * 520, yaw }, 1).svg; });
+  return svgOf(2700, 1200, b); };
+// 2. heads: sweet tilted, speaking 3/4, mid-turn, cold, lit from below, profile + 3 crowns
+const heads = () => { EK.resetIds(); let b = ""; const k = 16, hy = 900, o = { k, hairEnd: 22 };
+  const H6 = [{ yaw: 0, tilt: 12, cold: 0 }, { yaw: 40, talk: 1, smile: 0.3, night: 0 }, { yaw: 40, cold: EK.coldAt(0.1, 0), night: 0.5 }, { yaw: 0, cold: 1, night: 1 }, { yaw: 20, cold: 1, night: 1, below: 1 }, { yaw: 90, cold: 0 }];
+  H6.forEach((h, i) => { const cx = 380 + (i % 3) * 760, cy = hy + Math.floor(i / 3) * 1280; b += EK.head({ ...o, ...h, x: cx, y: cy }, 1).svg; });
+  [0, 0.5, 1].forEach((n, i) => { b += EK.crown({ x: 380 + i * 760, y: 2560 + 640, k: 10, night: n, yaw: 40 }); });
+  return svgOf(2280, 3260, b); };
+// 3. hands at 300 px (30 u at k 10)
+const hands = () => { EK.resetIds(); let b = ""; const L = [["reach", 0], ["offer", 62], ["grip", 0], ["cover", 0], ["close", 0]];
+  L.forEach(([pose, ang], i) => { const x = 280 + i * 400, y = 460; b += forearm(x, y, 10, ang) .replace("translate", "translate").replace(/rotate\(.*?\)/, `rotate(${ang})`); b += EK.hand({ x, y, k: 10, pose, ang }).svg; });
+  return svgOf(2000, 560, b); };
+// 4. poses (section 10.2 + frame 0). cells 560 x 1100
+export const POSES = [
+  { yaw: 0, lean: 0, tilt: 12, armR: { pose: "offer" }, armL: { pose: "hang" } },                                   // 9 at the boy's ear (front reading)
+  { yaw: 90, lean: 28, tilt: 12, armR: { pose: "reach" }, armL: { pose: "hang" } },                                  // 1 / 5C reach
+  { yaw: 40, lean: 28, armR: { pose: "cover" }, armL: { pose: "hang" }, cold: 1, night: 1 },                          // 28 cover, cold
+  { yaw: 40, lean: 28, armR: { pose: "grip", w: [-18, 56, 70] }, armL: { pose: "hang" }, cold: 1, night: 1 },         // 24 grip
+  { yaw: 0, lean: 0, tilt: 12, armR: { pose: "reach", w: [-34, 4, 44] }, armL: { pose: "reach", w: [34, 4, 44] } },   // 19 arms open 20 deg
+  { yaw: 90, lean: 0, armR: { pose: "offer" }, armL: { pose: "hang" }, bands: 0.6, cold: 0, night: 0.5 },             // 21 / 35 banding
+  { yaw: 40, lean: 28, armR: { pose: "rest" }, armL: { pose: "hang" }, cold: 1, night: 1 },                           // 50B rest on the fist
+];
+export function draw(t = 0) { EK.resetIds(); let b = ""; POSES.forEach((p, i) => { b += EK.king({ y: 1040, k: 3.3, trainLen: 230, ...p, x: 280 + i * 560 }, t).svg; }); return svgOf(W, H, b); }
+const poses = () => { EK.resetIds(); let b = draw(1).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/^<rect[^>]*\/>/, "");
+  [0, 1.8, 2.6].forEach((tt, i) => { const f = EK.frame0(tt), r = EK.king({ ...f }, tt); b += `<svg x="${20 + i * 1100}" y="1120" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#3a2f7a"/>${r.svg}${i < 2 ? `<circle cx="${r.m.tipR[0]}" cy="${r.m.tipR[1]}" r="6" fill="none" stroke="#ff4040"/>` : ""}</svg>`; });
+  return svgOf(3920, 3060, b); };
+// 5. phone: 5 cells 360 x 640
+const phone = () => { EK.resetIds(); let b = ""; const cell = (i, body) => `<svg x="${i * 360}" y="0" width="360" height="640" viewBox="0 0 360 640" overflow="hidden">${body}</svg>`;
+  b += cell(0, EK.king({ x: 180, y: 600, k: 2, yaw: 0, tilt: 12, trainLen: 150 }, 1).svg);
+  b += cell(1, EK.king({ x: 120, y: 600, k: 2, yaw: 90, lean: 28, tilt: 12, trainLen: 150, armR: { pose: "reach" } }, 1).svg);
+  b += cell(2, EK.king({ x: 180, y: 600, k: 2, yaw: 40, lean: 28, trainLen: 150, cold: 1, night: 1, armR: { pose: "grip", w: [-18, 56, 70] } }, 1).svg);
+  b += cell(3, EK.head({ x: 180, y: 380, k: 7, yaw: 20, cold: 1, night: 1, below: 1, hairEnd: 22 }, 1).svg);
+  b += cell(4, EK.hand({ x: 180, y: 520, k: 8, pose: "offer", ang: 40 }).svg + forearm(180, 520, 8, 40));
+  return svgOf(1800, 640, b); };
+export const SHEETS = [
+  { file: "creature-turnaround-v1", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v1", w: 2280, h: 3260, svg: heads },
+  { file: "king-hands-v1", w: 2000, h: 560, svg: hands }, { file: "king-poses-v1", w: 3920, h: 3060, svg: poses }, { file: "king-phone-v1", w: 1800, h: 640, svg: phone },
+  // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
+];
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null, write = args.includes("--write");
+  const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--only"), WORK = pos[0] || "/tmp/ek-sheets-v1/";
+  mkdirSync(WORK, { recursive: true });
+  const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch();
+  for (const S of SHEETS) { if (only && !S.file.includes(only)) continue;
+    const pg = await br.newPage({ viewport: { width: S.w, height: S.h } }); await pg.setContent(`<body style="margin:0">${S.svg()}</body>`);
+    writeFileSync(`${WORK}${S.file}.png`, await pg.screenshot({ clip: { x: 0, y: 0, width: S.w, height: S.h } })); await pg.close();
+    execFileSync("python3", ["-I", "-c", `from PIL import Image; Image.open("${WORK}${S.file}.png").convert("RGB").save("${WORK}${S.file}.jpg", quality=90)`]);
+    console.log("rendered", S.file); }
+  await br.close();
+  if (write) for (const S of SHEETS) { if (only && !S.file.includes(only)) continue; execFileSync("cp", [`${WORK}${S.file}.jpg`, `/mnt/project-files/videos/folklore-legend/erlking/design/${S.file}.jpg`]); console.log("wrote", S.file); }
+}
