@@ -177,6 +177,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Same file to TikTok, Reels, Shorts [P; IN FORCE, see end #20]
 - Titles, merges and post packs in a short thread; open the PR when the final passed [W 7; IN FORCE]
 - The PotatoBrawl account carries the potato cast only [IDX (memory only); IN FORCE]
+- **Chores go to the clerk (Jonny, 3 Dec 2026, ON TRIAL):** cover lettering, the post pack draft, the ledger row, covers/INDEX.md, merge prep and NOTES/memory notes run in a `clerk` subagent (`.claude/agents/clerk.md`, Sonnet, medium) from a short checklist with the exact titles, numbers and paths, not in the director's thread. The director checks the post pack and posts the delivery message. [C; ON TRIAL since 3 Dec]
 
 ## 7. Improvement loop and ledger
 
