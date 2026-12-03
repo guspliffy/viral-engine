@@ -12,9 +12,12 @@ section 7), so a new design does not repeat it. Format: rule, then [date, video,
   goes through `skin.hand` and must still call `logHand`. [3 Dec, kit 1]
 - Garments hang on joints (ctx.J), never on fixed points, so they move with every move; a hem follows the knees.
   [3 Dec, kit 1]
-- Thigh roots are hidden under the hip cover at any leg angle: the kit draws a round hip disc and clips the leg by the
+- Thigh roots are hidden under the hip cover at any leg angle: the kit lays the pelvis bean over each thigh root and clips the leg by the
   torso outline near the hip. A skin must not draw its own hem, belt or bottom garment over the hip with a square edge
   or a flat leg top; its `over` hook may draw a belt line only. [3 Dec, Sol r2 #35-#48]
+- The hips are ONE kit pelvis bean in the bottom garment colour (Fable 5.2, Jonny "the hips look weird"): a skin draws
+  nothing at the hips wider than, or separate from, it: no hip discs, knobs, side bulges or cleft lines; belts and hems
+  follow the pelvis outline. [3 Dec, Lake Bodom draft, Jonny + Fable]
 - The sleeve root sits on the torso's projected shoulder point at every yaw: the kit puts the chest outline's shoulder
   points on the projected joints and starts every sleeve inside a round shoulder cap. A skin must not add shoulder pads,
   collars or epaulettes wider than that cap, and must not draw a second shoulder contour. [3 Dec, Sol r2 #38 #40]
