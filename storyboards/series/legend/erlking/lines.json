@@ -1,37 +1,197 @@
 {
- "_about": "Legend: the Erlking (Germany; Goethe's ballad 1782 after a Danish elf-king ballad via Herder; Schubert's song 1815). Story v2, 3 Dec 2026 (thread 'Make Erlking folklore video'), from options-v1 of 30 Nov reworked to the 3 Dec channel read: threat in every shot to 10 s, danger on the boy, ending inside the night (no cut to today, no YOU). Starred O1 + F1 + A1 + E1 in STORY.md, built unless Jonny names others. Speakers: N narrator, L Lukas (~7, feverish), F father, E the Erlking (soft, sweet, then cold). The father never sees him.",
+ "_about": "Legend: the Erlking (Germany; Goethe's ballad 1782 after a Danish elf-king ballad via Herder; Schubert's song 1815). Story v2, 3 Dec 2026 (thread 'Make Erlking folklore video'), from options-v1 of 30 Nov reworked to the 3 Dec channel read: threat in every shot to 10 s, danger on the boy, ending inside the night (no cut to today, no YOU). Starred O1 + F1 + A1 + E1 in STORY.md, built unless Jonny names others. Speakers: N narrator, L Lukas (~7, feverish), F father, E the Erlking (soft, sweet, then cold). The father never sees him. v4 3 Dec ~15:15 Berlin (Jonny: 'a story close to impossible to swipe away'): hope/twist ladder: running water hope (Lukas) -> the king stands IN the river; sleep rule (the daughters) -> Lukas stays awake to the farm -> dead anyway -> the gift. 29 lines.",
  "voices": {
-  "N": {"ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious storyteller, low and close, steady pace"},
-  "L": {"ref": "engine/voice/targets/drude-kid-2-clean.wav", "style": "a seven-year-old boy with a fever, small, scared, breathy"},
-  "F": {"ref": "engine/voice/targets/dad-ref.wav", "style": "a farmer father riding hard, calm for his son, then afraid"},
-  "E": {"ref": "engine/voice/targets/wizard-ref.wav", "style": "soft, sweet, close whisper, very slow; cold and flat on the last line"}
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "L": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a seven-year-old boy with a fever, small, scared, breathy"
+  },
+  "F": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a farmer father riding hard, calm for his son, then afraid"
+  },
+  "E": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "soft, sweet, close whisper, very slow; cold and flat on the last line"
+  }
  },
  "lines": [
-  ["L01", "N", "In Germany, they call him the Erlking.", "low, close, the name slow"],
-  ["L02", "N", "Take one gift from him... and he keeps you.", "anchor: a warning, quiet"],
-  ["L03", "L", "Father... who is that?", "whisper, staring past the shoulder"],
-  ["L04", "F", "There's no one there, Lukas. Sleep.", "warm, tired, not turning"],
-  ["L05", "N", "Lukas was burning with fever. His father rode through the night to get him home to his mother.", "steady, the want"],
-  ["L06", "E", "Come with me, little one. I know such games. Golden clothes... flowers by the water.", "sweet, slow, too close"],
-  ["L07", "L", "They're so pretty...", "dreamy, reaching"],
-  ["L08", "F", "Hands inside, son. It's only the wind in the leaves.", "firm, pulls the hand back"],
-  ["L09", "F", "See? Nothing there. We're almost home.", "relief, a little laugh"],
-  ["L10", "N", "But the fog had started to sing.", "low"],
-  ["L11", "E", "My daughters will dance with you... and rock you to sleep.", "a lullaby"],
-  ["L12", "L", "Father, look! His daughters!", "urgent"],
-  ["L13", "F", "Those are old grey willows, son.", "short, tense now"],
-  ["L14", "N", "But to get home, they had to cross the river. And the Erlking was already standing in it.", "slow, then cold on the last words"],
-  ["L15", "F", "Go on! Go!", "shouting at the horse"],
-  ["L16", "E", "Lukas...", "a whisper as they pass through him"],
-  ["L17", "L", "Father... my hand. I can't open it.", "scared, small"],
-  ["L18", "E", "I love you, Lukas. And if you won't come... I'll take you.", "sweet, then flat and cold on the last three words"],
-  ["L19", "L", "Father! He's got me!", "a scream"],
-  ["L20", "N", "The father couldn't see him. But he felt his son go ice cold.", "fast, low"],
-  ["L21", "N", "So he rode like he had never ridden.", "driving"],
-  ["L22", "F", "Stay awake, Lukas! Look at me!", "desperate"],
-  ["L23", "L", "I'm so tired...", "fading"],
-  ["L24", "N", "He reached the farm. He held his boy close.", "quiet, calm before the hit"],
-  ["L25", "N", "But in his arms... the child was dead.", "very slow, the poem's line"],
-  ["L26", "N", "He had taken the gift.", "barely a whisper"]
+  [
+   "L01",
+   "N",
+   "In Germany, they call him the Erlking.",
+   "low, close, the name slow"
+  ],
+  [
+   "L02",
+   "N",
+   "Take one gift from him... and he keeps you.",
+   "anchor: a warning, quiet"
+  ],
+  [
+   "L03",
+   "L",
+   "Father... who is that?",
+   "whisper, staring past the shoulder"
+  ],
+  [
+   "L04",
+   "F",
+   "There's no one there, Lukas. Sleep.",
+   "warm, tired, not turning"
+  ],
+  [
+   "L05",
+   "N",
+   "Lukas had a fever. His father rode hard to get him home.",
+   "steady, the want"
+  ],
+  [
+   "L06",
+   "E",
+   "Come with me, little one. I know such games. Golden clothes... flowers by the water.",
+   "sweet, slow, too close"
+  ],
+  [
+   "L07",
+   "L",
+   "They're so pretty...",
+   "dreamy, reaching"
+  ],
+  [
+   "L08",
+   "F",
+   "Hands inside, son. It's only the wind.",
+   "firm, pulls the hand back"
+  ],
+  [
+   "L09",
+   "L",
+   "Father... Mother says they can't cross running water.",
+   "small, urgent, a hope"
+  ],
+  [
+   "L10",
+   "F",
+   "Then we'll cross the river. Hold on.",
+   "humouring him, kind"
+  ],
+  [
+   "L11",
+   "N",
+   "But the fog had started to sing.",
+   "low"
+  ],
+  [
+   "L12",
+   "E",
+   "My daughters will dance with you... and rock you to sleep.",
+   "a lullaby"
+  ],
+  [
+   "L13",
+   "L",
+   "Father, if I fall asleep... he gets me.",
+   "scared, sure"
+  ],
+  [
+   "L14",
+   "F",
+   "Just old willows, son. Stay awake.",
+   "short, tense now"
+  ],
+  [
+   "L15",
+   "N",
+   "They reached the river. Running water. Nothing evil can cross it.",
+   "hope, steady"
+  ],
+  [
+   "L16",
+   "N",
+   "But the Erlking was already standing in it.",
+   "slow, cold"
+  ],
+  [
+   "L17",
+   "F",
+   "Go on! Go!",
+   "shouting at the horse"
+  ],
+  [
+   "L18",
+   "E",
+   "Lukas...",
+   "a whisper as they pass through him"
+  ],
+  [
+   "L19",
+   "L",
+   "Father... my hand. I can't open it.",
+   "scared, small"
+  ],
+  [
+   "L20",
+   "E",
+   "I love you, Lukas. And if you won't come... I'll take you.",
+   "sweet, then flat and cold on the last three words"
+  ],
+  [
+   "L21",
+   "L",
+   "Father! He's got me!",
+   "a scream"
+  ],
+  [
+   "L22",
+   "N",
+   "The father felt his son go ice cold.",
+   "fast, low"
+  ],
+  [
+   "L23",
+   "N",
+   "So he rode like he had never ridden.",
+   "driving"
+  ],
+  [
+   "L24",
+   "F",
+   "Stay awake, Lukas! Look at me!",
+   "desperate"
+  ],
+  [
+   "L25",
+   "L",
+   "I'm awake... I'm awake...",
+   "fighting sleep, teeth chattering"
+  ],
+  [
+   "L26",
+   "N",
+   "He reached the farm. And Lukas was still awake.",
+   "relief, almost warm"
+  ],
+  [
+   "L27",
+   "L",
+   "Father... we're home.",
+   "a tiny smile"
+  ],
+  [
+   "L28",
+   "N",
+   "But in his arms... the child was dead.",
+   "very slow, the poem's line"
+  ],
+  [
+   "L29",
+   "N",
+   "He had taken the gift.",
+   "barely a whisper"
+  ]
  ]
 }
