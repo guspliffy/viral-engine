@@ -1,0 +1,14 @@
+/home/user/viral-engine/engine/voice/.venv-vox/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+voxcpm_model_path: /root/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd, zipenhancer_model_path: None, enable_denoiser: False
+/home/user/viral-engine/engine/voice/.venv-vox/lib/python3.13/site-packages/torch/nn/utils/weight_norm.py:145: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Loading AudioVAE from pytorch: /root/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/audiovae.pth
+Running on device: cpu, dtype: bfloat16
+Loading model from safetensors: /root/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors
+Loaded VoxCPM2Model
+  L18: whispered line, +8 dB over the narrator (set the voice's gain_db to change it)
+L18 E 0.73s seed 1126 miss 2 hi 18.93% | Lucas.
+  CUT: L18 (E) ends while the voice still sounds; re-read it (qa/voicecut.py), and end any later trim at voicecut.quiet_after()
+L23 N 2.18s seed 1161 miss 0 hi 0.64% | So he rode like he had never ridden.
+L18: last 90 ms (a -45 dB breath tail after the whispered name) faded out; the word ends ~200 ms before. voicecut PASS all 29.
