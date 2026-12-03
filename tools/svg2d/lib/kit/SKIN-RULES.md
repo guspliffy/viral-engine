@@ -15,4 +15,17 @@ section 7), so a new design does not repeat it. Format: rule, then [date, video,
 
 ## Learned from videos
 
-(none yet: the first kit video adds them)
+The two series look different on purpose, so their design rules are kept apart; a rule that holds for both goes in
+"Both".
+
+### Both
+
+(none yet)
+
+### Folklore (legend look, `look: "legend"`)
+
+(none yet: the first kit folklore video adds them)
+
+### Crime (old hand-inked cel look, `look: "oldcel"`)
+
+(none yet: the first kit crime video adds them)
