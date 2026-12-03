@@ -1,48 +1,220 @@
 {
- "_about": "Legend: Krampus (Alps, night of 5 Dec). Chains = St Nicholas keeps the devil bound; basket carries bad children off; golden book. Starred K1 loose chain + O1 + E1 (options-v1.md), Jonny 3 Dec 01:32 Berlin 'i like your picks'. Speakers: N narrator, K Nikolaus (old, warm, theatrical), L Leni (9), P Papa. Story v1 = STORY.md.",
+ "_about": "Legend: Krampus (Alps, night of 5 Dec). Chains = St Nicholas keeps the devil bound; basket carries bad children off; golden book. Starred K1 loose chain + O1 + E1 (options-v1.md), Jonny 3 Dec 01:32 Berlin 'i like your picks'. Speakers: N narrator, K Nikolaus (old, warm, theatrical), L Leni (9), P Papa, M Mama-voice (the Krampus mimics her). Story v1 = STORY.md. v2 3 Dec ~02:00 Berlin: swipe pass per Jonny (third Krampus planted in the visit, no hook re-run, voice-trick test in the long night).",
  "voices": {
-  "N": {"ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious storyteller, low and close, steady pace"},
-  "K": {"ref": "engine/voice/targets/wizard-ref.wav", "style": "an old Alpine village man playing Saint Nicholas, warm, deep, theatrical"},
-  "L": {"ref": "engine/voice/targets/drude-kid-2-clean.wav", "style": "a nine-year-old girl, scared, shaking but brave"},
-  "P": {"ref": "engine/voice/targets/dad-ref.wav", "style": "a tired father, calm, a bit annoyed"}
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "K": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old Alpine village man playing Saint Nicholas, warm, deep, theatrical"
+  },
+  "L": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a nine-year-old girl, scared, shaking but brave"
+  },
+  "P": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a tired father, calm, a bit annoyed"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a warm mother calling softly from the door, too sweet, slightly wrong"
+  }
  },
- "say": {"L08": "And the other end is always in Saint Nicholas's hand."},
+ "say": {
+  "L08": "And the other end is always in Saint Nicholas's hand."
+ },
  "lines": [
-  ["L01", "N", "If a Krampus walks into your house tonight..."],
-  ["L02", "N", "look who's holding his chain."],
-  ["L03", "N", "Because the one nobody holds..."],
-  ["L04", "N", "is real."],
-  ["L05", "N", "And tonight, it wasn't coming for Leni."],
-  ["L06", "N", "Earlier that night, the village Nikolaus came to visit."],
-  ["L07", "N", "Every Krampus wears a chain."],
-  ["L08", "N", "And the other end is always in Saint Nicholas's hand."],
-  ["L09", "K", "Whoever holds the chain... the devil obeys."],
-  ["L10", "K", "Someone broke Grandma's vase... and lied about it."],
-  ["L11", "N", "Everyone looked at Fini."],
-  ["L12", "N", "But Leni had broken it. And she said nothing."],
-  ["L13", "N", "Leni watched them go. Two chains. Two Krampuses."],
-  ["L14", "N", "And a third one behind them."],
-  ["L15", "N", "Nobody was holding its chain."],
-  ["L16", "L", "Papa! There's a third one!"],
-  ["L17", "P", "There's nobody there. Bed."],
-  ["L18", "N", "But the line in the snow led to their door."],
-  ["L19", "N", "Now it was on the stairs."],
-  ["L20", "N", "It wasn't a mask. Masks don't breathe."],
-  ["L21", "N", "It stopped at Fini's door."],
-  ["L22", "N", "That basket is for bad children. In the old tales, they never come back."],
-  ["L23", "N", "And the book had said... Fini."],
-  ["L24", "N", "Leni could have closed her door."],
-  ["L25", "L", "It was me! I broke the vase!"],
-  ["L26", "N", "It turned."],
-  ["L27", "N", "Leni grabbed the end of its chain..."],
-  ["L28", "N", "and pulled. Like Nikolaus did."],
-  ["L29", "N", "It obeyed."],
-  ["L30", "N", "She led it down the stairs and out into the snow."],
-  ["L31", "N", "And she held on. All night."],
-  ["L32", "N", "Because it was waiting for one thing. For her to let go."],
-  ["L33", "N", "In the morning, Papa found her asleep, the chain still in her fist."],
-  ["L34", "N", "On the other end... an empty collar."],
-  ["L35", "N", "So if a Krampus comes to your door tonight, look who's holding his chain."],
-  ["L36", "N", "If nobody is... grab it. And never let go."]
+  [
+   "L01",
+   "N",
+   "If a Krampus walks into your house tonight..."
+  ],
+  [
+   "L02",
+   "N",
+   "look who's holding his chain."
+  ],
+  [
+   "L03",
+   "N",
+   "Because the one nobody holds..."
+  ],
+  [
+   "L04",
+   "N",
+   "is real."
+  ],
+  [
+   "L05",
+   "N",
+   "And tonight, it wasn't coming for Leni."
+  ],
+  [
+   "L06",
+   "N",
+   "Earlier that night, the village Nikolaus came to visit."
+  ],
+  [
+   "L07",
+   "N",
+   "Every Krampus wears a chain."
+  ],
+  [
+   "L08",
+   "N",
+   "And the other end is always in Saint Nicholas's hand."
+  ],
+  [
+   "L09",
+   "K",
+   "Whoever holds the chain... the devil obeys."
+  ],
+  [
+   "L10",
+   "K",
+   "Someone broke Grandma's vase... and lied about it."
+  ],
+  [
+   "L11",
+   "N",
+   "Everyone looked at Fini."
+  ],
+  [
+   "L12",
+   "N",
+   "But Leni had broken it. And she said nothing."
+  ],
+  [
+   "L13",
+   "N",
+   "Two chains. Two Krampuses."
+  ],
+  [
+   "L14",
+   "N",
+   "And a third one behind them."
+  ],
+  [
+   "L15",
+   "N",
+   "Nobody was holding its chain."
+  ],
+  [
+   "L16",
+   "L",
+   "Papa! There's a third one!"
+  ],
+  [
+   "L17",
+   "P",
+   "There's nobody there. Bed."
+  ],
+  [
+   "L18",
+   "N",
+   "But the line in the snow led to their door."
+  ],
+  [
+   "L19",
+   "N",
+   "Now it was in the hall."
+  ],
+  [
+   "L20",
+   "N",
+   "It wasn't a mask. Masks don't breathe."
+  ],
+  [
+   "L21",
+   "N",
+   "It stopped at Fini's door."
+  ],
+  [
+   "L22",
+   "N",
+   "That basket is for bad children. They never come back."
+  ],
+  [
+   "L23",
+   "N",
+   "And the book had said... Fini."
+  ],
+  [
+   "L24",
+   "N",
+   "Leni could have closed her door."
+  ],
+  [
+   "L25",
+   "L",
+   "It was me! I broke the vase!"
+  ],
+  [
+   "L26",
+   "N",
+   "It turned."
+  ],
+  [
+   "L27",
+   "N",
+   "Leni grabbed the end of its chain..."
+  ],
+  [
+   "L28",
+   "N",
+   "and pulled. Like Nikolaus did."
+  ],
+  [
+   "L29",
+   "N",
+   "It obeyed."
+  ],
+  [
+   "L30",
+   "N",
+   "She led it out into the snow. And she held on."
+  ],
+  [
+   "L31",
+   "M",
+   "Leni? Come inside, sweetheart. You'll freeze."
+  ],
+  [
+   "L32",
+   "N",
+   "But Mama was asleep."
+  ],
+  [
+   "L33",
+   "N",
+   "It was waiting for one thing. For her to let go."
+  ],
+  [
+   "L34",
+   "N",
+   "In the morning, the chain was still in her fist."
+  ],
+  [
+   "L35",
+   "N",
+   "On the other end... an empty collar."
+  ],
+  [
+   "L36",
+   "N",
+   "So if a Krampus comes to your door tonight..."
+  ],
+  [
+   "L37",
+   "N",
+   "look who's holding his chain."
+  ],
+  [
+   "L38",
+   "N",
+   "If nobody is... grab it. And never let go."
+  ]
  ]
 }
