@@ -1,5 +1,5 @@
 {
- "_about": "SomeOnesCrime: the Gardner Museum heist (Boston, 18 Mar 1990). No murder (Jonny 3 Dec). Story v1 LOCKED 3 Dec 01:33 Berlin (STORY.md, 38 shots). Speakers: N narrator, C the shorter fake cop (calm, cold). The guard is never named or accused.",
+ "_about": "SomeOnesCrime: the Gardner Museum heist (Boston, 18 Mar 1990). No murder (Jonny 3 Dec). Story v1 LOCKED 3 Dec 01:33 Berlin (STORY.md, 38 shots). Speakers: N narrator, C the shorter fake cop (calm, cold). The guard is never named or accused. v2 3 Dec ~01:45 Berlin (Jonny: weak points): L19 + L33 cut, L18/L21/L31/L32/L35 rewritten, L28 moved after L34 (order in file = play order).",
  "tempo": 1.15,
  "say": {},
  "voices": {
@@ -31,7 +31,7 @@
   [
    "L03",
    "N",
-   "In the next eighty-one minutes, half a billion dollars disappeared.",
+   "In the next eighty-one minutes, half a billion dollars disappeared from a Boston museum.",
    "tense, quick, weight on 'half a billion'"
   ],
   [
@@ -103,7 +103,7 @@
   [
    "L15",
    "N",
-   "Boston, nineteen ninety. Down in the basement, the guards could only listen.",
+   "Down in the basement, the guards could only listen.",
    "hushed"
   ],
   [
@@ -121,14 +121,8 @@
   [
    "L18",
    "N",
-   "Rembrandt's only sea painting. Gone.",
-   "quiet, a loss"
-  ],
-  [
-   "L19",
-   "N",
-   "A Vermeer. There are fewer than forty in the world.",
-   "quick, weight on 'forty'"
+   "One forty-eight. With every crash, the guards wondered... are we next?",
+   "low, tense, a held breath before 'are we next'"
   ],
   [
    "L20",
@@ -139,8 +133,8 @@
   [
    "L21",
    "N",
-   "Upstairs hung the most valuable painting in the building. They never went up.",
-   "puzzled, low"
+   "They took their time. How did they know nobody would come?",
+   "slow, suspicious, weight on 'nobody'"
   ],
   [
    "L22",
@@ -179,12 +173,6 @@
    "low, suspicious, slow"
   ],
   [
-   "L28",
-   "N",
-   "He always said he had nothing to do with it.",
-   "neutral, fair"
-  ],
-  [
    "L29",
    "C",
    "You guys comfortable?",
@@ -199,20 +187,14 @@
   [
    "L31",
    "N",
-   "At two forty-five, the door closed behind them.",
+   "At two forty-five, they drove away.",
    "calm, final"
   ],
   [
    "L32",
    "N",
-   "In the morning, nobody answered the door.",
-   "quiet"
-  ],
-  [
-   "L33",
-   "N",
-   "The guards were still in the basement.",
-   "low"
+   "In the morning, the guards were found still taped to the pipe. The walls upstairs: empty.",
+   "quiet, then cold on 'empty'"
   ],
   [
    "L34",
@@ -221,10 +203,16 @@
    "matter of fact, then low"
   ],
   [
+   "L28",
+   "N",
+   "The guard always said he had nothing to do with it.",
+   "neutral, fair"
+  ],
+  [
    "L35",
    "N",
-   "Not one painting has ever been found. The reward: ten million dollars.",
-   "tense, weight on 'ten million'"
+   "Not one painting has ever been found. Remember the reward they promised? Today it's ten million dollars... for whoever finds them.",
+   "slow, a payoff, weight on 'ten million'"
   ],
   [
    "L36",

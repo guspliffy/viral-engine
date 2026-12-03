@@ -1,4 +1,6 @@
-# The Gardner Museum heist: the full story, shot by shot (v1, 3 Dec 2026)
+# The Gardner Museum heist: the full story, shot by shot (v2, 3 Dec 2026)
+
+v2 (Jonny 01:37 Berlin: weak points?): art-fact lines cut, the guards' fear + the clock carry the middle; Titian line -> "How did they know nobody would come?"; no date line at 29 s; the cops' promised reward (shot 14) paid off by the $10M reward; the guard's denial moved to the end; felt basement calm before "comfortable?"; exit + morning squeezed to 2 shots; ending = question ladder.
 
 Starred picks (C1 Gardner 1990, H1, F1, E1). To LOCK before anything is built: after your OK, designs, voices and the board follow it exactly; the rough draft only checks pictures and timing. Times = posted speed (voices at x1.15, est. ~2.9 words/s), total ~97 s. T = tension 1-5. "?" = the question the viewer is holding.
 
@@ -14,7 +16,7 @@ Starred picks (C1 Gardner 1990, H1, F1, E1). To LOCK before anything is built: a
 |---|---|---|---|---|---|---|
 | 1 | 0.0 | FRAME 0: the guard desk at night, close. Bell light blinks red; small grey monitor: two police caps under a street lamp. The guard's thumb hovers over the door buzzer, presses at 0.4 s. One wrong thing: one cop's moustache sits a little crooked on the monitor. | "Never open the door to police at night." | doorbell buzz x2, clock-tick snare starts | 4 | why not? |
 | 2 | 2.3 | low angle from inside: the side door swings in, wet street + lamp behind, two cop silhouettes step in, their shadows stretch across the floor to the camera | "He did." | door creak, wet steps | 4 | who are they? |
-| 3 | 3.4 | the taller cop's gloved hand closes the door behind them; push past his shoulder onto the guard's uneasy smile | "In the next 81 minutes, half a billion dollars disappeared." | lock click, trumpet motif (muted, low) | 5 | how? |
+| 3 | 3.4 | the taller cop's gloved hand closes the door behind them; push past his shoulder onto the guard's uneasy smile | "In the next 81 minutes, half a billion dollars disappeared from a Boston museum." | lock click, trumpet motif (muted, low) | 5 | how? |
 | 4 | 6.6 | FLASH-FORWARD: a flashlight sweeps a gold frame on a dark wall; inside it only cut canvas edges stir | "And the strangest part still hangs on the wall today." (ANCHOR, paid in shot 38) | one high string note | 5 | what part? |
 
 ### 9-29 s: the trap (the danger walks in)
@@ -34,15 +36,14 @@ Starred picks (C1 Gardner 1990, H1, F1, E1). To LOCK before anything is built: a
 ### 29-54 s: the gallery (the guards can only listen)
 | # | t | picture | words | sound | T | ? |
 |---|---|---|---|---|---|---|
-| 15 | 29.5 | wide: the courtyard at night, moonlight through the glass roof, statues; two flashlight cones cross the upper balconies | "Boston, 1990. Down in the basement, the guards could only listen." | music box waltz, far away, slowed | 3 | |
+| 15 | 29.5 | wide: the courtyard at night, moonlight through the glass roof, statues; two flashlight cones cross the upper balconies | "Down in the basement, the guards could only listen." (the place is in shot 3 now, the year goes in the post pack) | music box waltz, far away, slowed | 3 | |
 | 16 | 32.4 | basement: the guard's head jerks up, dust sifts from the ceiling | "Glass. Breaking. Right above them." | glass smash from above | 5 | |
 | 17 | 34.4 | Dutch Room: a big gold frame face-down on marble, glass shattered; a blade runs along the canvas edge | "They didn't even take the frames. They cut the paintings out with a knife." | knife through canvas | 5 | |
-| 18 | 37.6 | the Rembrandt storm painting peels off the stretcher like a sheet: a tiny boat in huge waves, the flashlight on it | "Rembrandt's only sea painting. Gone." | wave crash in the music | 4 | |
-| 19 | 39.6 | basement cutaway: the second guard twists against his cuff, the pipe clanks; silence answers | (no words) | clank, silence | 4 | |
-| 20 | 40.8 | a Vermeer (girl at a harpsichord) lifted out of its frame into the flashlight | "A Vermeer. There are fewer than 40 in the world." | | 4 | |
+| 18 | 37.6 | the Rembrandt storm painting peels off the stretcher like a sheet (tiny boat, huge wave) in the flashlight; hard cut on each crash to the basement: the guard's taped head flinches, the second guard twists, the pipe clanks | "One forty-eight. With every crash, the guards wondered... are we next?" | wave-crash hits in the music, clank | 5 | will they come back down? |
+| 20 | 41.4 | a Vermeer (girl at a harpsichord) lifted out of its frame into the flashlight; a gloved hand already reaches for the next frame | (no words, 1.2 s) | clock snare speeds up | 4 | |
 | 21 | 43.3 | the huge Rembrandt self-portrait lifted off the wall and leaned on a cabinet; a gloved hand takes a stamp-sized etching from under it instead | "Then they did something strange. They left a giant Rembrandt behind... and took a tiny one, the size of a stamp." | music stops on "strange" | 4 | why?? |
-| 22 | 48.0 | the third-floor staircase, dark; far up a big glowing painting (Titian); a flashlight beam stops at the bottom step and turns away | "Upstairs hung the most valuable painting in the building. They never went up." | one low note | 4 | what did they want? |
-| 23 | 51.2 | Short Gallery: screws drop one by one from a Napoleon flag frame; they give up and snap off only the little bronze eagle from the pole | "Instead they unscrewed a flag... and took only the little eagle on top." | screws on marble | 4 | |
+| 22 | 47.4 | the courtyard balcony: the two thieves walk, not run; the taller one checks his watch and keeps going; cut to the guard desk: the phone sits silent, the bell light dark | "They took their time. How did they know nobody would come?" | clock snare, muted trumpet | 5 | inside help? |
+| 23 | 50.6 | Short Gallery: screws drop one by one from a Napoleon flag frame; they give up and snap off only the little bronze eagle from the pole | "Instead they unscrewed a flag... and took only the little eagle on top." | screws on marble | 4 | |
 
 ### 54-69 s: the room nobody entered
 | # | t | picture | words | sound | T | ? |
@@ -52,24 +53,24 @@ Starred picks (C1 Gardner 1990, H1, F1, E1). To LOCK before anything is built: a
 | 26 | 59.0 | a paper sensor log scrolls: one quiet line... then two tiny blips, labelled PATROL | "But the motion sensors say the thieves never walked in here." | printer chatter | 5 | then who? |
 | 27 | 62.0 | FLASHBACK (cooler colours): earlier that night, the guard on his round walks through the Blue Room with his flashlight, the Manet still on the wall, he glances at it | "The only footsteps in that room all night... were the guard's. On his round." | single footsteps, low strings rise | 5 | |
 | 28 | 65.6 | FLASHBACK: the guard opens the side door to the dark street for a moment, looks out, shuts it | "Earlier that night, he had opened that same side door. Just for a moment." | door, wind | 5 | was he in on it? |
-| 29 | 68.6 | the guard's face in the dark, tape marks on his cheeks, shakes his head slowly | "He always said he had nothing to do with it." | | 3 | |
+| 29 | 68.6 | CALM BEFORE THE STORM: basement, the two taped guards; only the drip and their breathing; above them the footsteps STOP. Slow push on the guard's taped face, 2 s | (no words) | drip, breath, music drops out | 4 | why did it stop? |
 
 ### 70-84 s: the exit
 | # | t | picture | words | sound | T | ? |
 |---|---|---|---|---|---|---|
 | 30 | 70.8 | basement: a flashlight comes back down the stairs; the two thieves lean over the taped guards | COP: "You guys comfortable?" | steps, trumpet motif, close | 5 | will they kill them? |
 | 31 | 73.2 | security office: a gloved hand pulls the tape out of the video recorder and tears off the sensor printout; on the desk lies the Manet's EMPTY frame | "They took the camera tapes. And left the Manet's empty frame on the security chief's desk." | VHS eject, paper rip | 5 | why there? |
-| 32 | 78.0 | outside, 2:45: the side door opens, two silhouettes carry rolled canvases to a small hatchback, tail lights fade down the wet street | "At 2:45, the door closed behind them." | car door, engine fades, ticking stops | 4 | |
-| 33 | 80.6 | morning: the next guard rings and rings; through the glass, the desk is empty, the chair turned | "In the morning, nobody answered the door." | bell, birds | 3 | |
-| 34 | 82.4 | basement: police flashlights find the guards, still taped to the pipe | "The guards were still in the basement." | | 4 | |
+| 32 | 78.0 | outside, 2:45: two silhouettes carry rolled canvases to a small hatchback, tail lights fade down the wet street | "At two forty-five, they drove away." | car door, engine fades, ticking stops | 4 | |
+| 33 | 80.0 | morning: the next guard's flashlight comes down the basement stairs and finds them, still taped to the pipe; whip to the empty walls upstairs | "In the morning, the guards were found still taped to the pipe. The walls upstairs: empty." | bell, then one string hit on "empty" | 4 | who did it? |
 
 ### 84-97 s: the mystery + the ending
 | # | t | picture | words | sound | T | ? |
 |---|---|---|---|---|---|---|
-| 35 | 84.2 | two shadow figures in caps dissolve into two rain-soaked gravestones (one push, no cut) | "The FBI says it knows who the two men were. Both are dead." | rain, low cello | 4 | |
-| 36 | 87.6 | the dark Dutch Room today: empty frames on the walls, a small brass plaque, a reward poster of the storm painting | "Not one painting has ever been found. The reward: 10 million dollars." | | 4 | where are they? |
-| 37 | 91.0 | Isabella's painted portrait in the dark, black dress, candlelight across her eyes | "And Isabella Gardner's will says nothing in her museum may ever be moved." | music box waltz, clear | 4 | |
-| 38 | 94.0 | slow push into the empty frame from shot 4, the flashlight passes over it once; on the wall next to it, the motion sensor's red light blinks ONCE | "So the empty frames still hang there... waiting." | the sensor beep, cut to black | 5 | who's there? (loop) |
+| 35 | 83.6 | two shadow figures in caps dissolve into two rain-soaked gravestones (one push, no cut) | "The FBI says it knows who the two men were. Both are dead." | rain, low cello | 4 | then where is the art? |
+| 35b | 87.0 | the young guard today-ish in shadow, shakes his head slowly (tape marks gone, older) | "The guard always said he had nothing to do with it." | | 3 | |
+| 36 | 89.0 | the dark Dutch Room today: empty frames on the walls, a reward-poster idea with the storm painting (no readable text), push in | "Not one painting has ever been found. Remember the reward they promised? Today it's ten million dollars... for whoever finds them." (pays off shot 14) | clock snare returns, faint | 4 | where are they? |
+| 37 | 93.4 | Isabella's painted portrait in the dark, black dress, candlelight across her eyes | "And Isabella Gardner's will says nothing in her museum may ever be moved." | music box waltz, clear | 4 | |
+| 38 | 96.4 | slow push into the empty frame from shot 4, the flashlight passes over it once; on the wall next to it, the motion sensor's red light blinks ONCE | "So the empty frames still hang there... waiting." | the sensor beep, cut to black | 5 | who's there? (loop) |
 
 ## Swipe-risk pass (mine)
 | spot | risk | fix in v1 |
