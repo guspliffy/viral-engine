@@ -17,7 +17,7 @@
 //              feed feedT feedTongue (the glow turned red)  fire fireHot fireCore firePool spark spark2 spark3 spark4  flyYard flyYardHalo (.26) flyRed flyRedHalo
 //              (yard fireflies; the red state is ONE frame switch)  frond~ (ash basket + palm-frond torch) ash~ (cold ash, #95869C)
 //              smoke~  vig (vignette indigo, max .17)
-//     YARD     yard~ yardLit (.31) mud~ (mud wall, door seen from outside) dawn dawn2 skyD (three flat pre-dawn bands, no orange) palm palmS mango mangoS leaf leafS fruit
+//     YARD     yard~ yardLit (.31) mud~ (mud wall, door seen from outside) dawn dawn2 skyD (three flat pre-dawn bands, no orange) palm palmS mango mangoS leaf leafS fruit mangoL (mango outline #1A2041)
 //     PEOPLE   skinB~ (boy) skinS~ (sister) skinM~ (mother) skinAmber skinAmberS rimAmber backEdge (children lit by the lamp) hairB (boy crop) puff puffTie (sister)
 //              shirt~ stripe (boy) shorts~ dress~ (sister) scarf~ blouse~ blouseStrip wrapper~ (mother) mitten~ lime (cheek light)
 //     CREATURE body~ bodyRim wingCase~ ribs~ head~ arm~ armSeam cracks eye teeth  flyWing~ flyTail flyTailT flyTailHi flyMask flyMaskL (frame-0 fly; feeding tail = feed / flyRed)
@@ -77,7 +77,7 @@ const SRC = {
   // yard at pre-dawn (DESIGN-SETS 1c/1d)
   yard: ["w", "#685778"], yardT: ["w", "#59486F"], yardL: ["d", "#3E335E"], yardLit: ["w", "#88945D"], mud: ["w", "#614782"], mudT: ["w", "#493967"], mudL: ["d", "#322951"],
   dawn: ["w", "#485E8C"], dawn2: ["w", "#3D4D86"], skyD: ["w", "#36428A"], palm: ["w", "#23365D"], palmS: ["w", "#1D2B51"], mango: ["w", "#353059"], mangoS: ["w", "#281F48"],
-  leaf: ["w", "#1C5067"], leafS: ["w", "#173B57"], fruit: ["w", "#7E6642"],
+  leaf: ["w", "#1C5067"], leafS: ["w", "#173B57"], fruit: ["w", "#7E6642"], mangoL: ["d", "#1A2041"],
   // people (SOL-BUILD-PROMPTS 3, 5)
   skinB: ["k", "#784A41"], skinBT: ["k", "#593541"], skinBL: ["d", "#201629"], skinS: ["k", "#985649"], skinST: ["k", "#663744"], skinSL: ["d", "#201629"],
   skinM: ["k", "#79463F"], skinMT: ["k", "#5D3542"], skinML: ["d", "#23182E"],
@@ -114,7 +114,8 @@ export const STATE = { LAMP: -0.25, GLOW: 0.1, FEED: 1, TRUE: 0.5, FIRE: 0.7, SM
 export const defs = () => baseDefs("adze").replace(/<radialGradient id="vig"[^]*?<\/radialGradient>/, `<radialGradient id="vig" cx="0.5" cy="0.5" r="0.78"><stop offset="0.5" stop-color="${M.vig}" stop-opacity="0"/><stop offset="1" stop-color="${M.vig}" stop-opacity="0.17"/></radialGradient>`);
 // the beat tint over the whole picture (cast included), last layer before the vignette. Cold = multiply with the net-veil lavender, warm = screen with the lamp-warm wall colour.
 export function grade() {
-  if (TH > 0.02) return `<rect width="${W}" height="${H}" fill="${mix("#ffffff", M.net, TH * 0.8)}" style="mix-blend-mode:multiply"/>`;
+  // FABLE-CHECK-1 item 1 (4 Dec): the multiply was TH * 0.8 (a boy's shirt lost 45 per channel at feeding); now TH * 0.3 so every figure stays within +-20 per channel of its mood row
+  if (TH > 0.02) return `<rect width="${W}" height="${H}" fill="${mix("#ffffff", M.net, TH * 0.3)}" style="mix-blend-mode:multiply"/>`;
   if (TH < -0.02) return `<rect width="${W}" height="${H}" fill="${M.wallWarm}" opacity="${n(-TH * 0.2)}" style="mix-blend-mode:screen"/>`;
   return "";
 }

@@ -41,8 +41,9 @@ import { heldProp, logFoot } from "./contacts.mjs";
 
 const { M, INK, hash, mix, lerp } = LK;
 const D2R = Math.PI / 180, f = (v) => Math.round(v * 100) / 100, cl = (v, a, b) => Math.min(b, Math.max(a, v));
-let UID = 0, IS = 1;   // IS: ink scale of the figure being drawn (bodies 1.0 u, faces 0.8 u), pinned to 2.2 px (far) .. 8 px (close-up) on screen
-const inkScale = (ku) => Math.min(8 / ku, Math.max(2.2 / ku, 1));
+let UID = 0, IS = 1, CUR = { who: 'boy' };   // IS: ink scale of the figure being drawn (bodies 1.0 u, faces 0.8 u), pinned to 2.2 px (far) .. 8 px (close-up) on screen
+const inkScale = (ku) => Math.min(4.5, Math.max(2.5, 0.4 * ku)) / ku;   // body outline = 0.4 u x px/u, clamped 2.5-4.5 px (Fable check 1 item 17); face lines are 60 % of it (FW)
+const FW = () => 0.7 * IS;
 const uid = (p) => `ap${p}${UID++}`;
 export function resetIds() { UID = 0; resetLegend(); }
 export const hashSeed = hash;
@@ -92,10 +93,25 @@ function paint(pts, col, colS, L, o = {}) {
   if (o.tones !== false) s += LK.patches(b, o.tones ?? [mix(col, M.rimAmber, 0.18), mix(col, colS, 0.55), mix(col, M.backEdge, 0.16)], seed * 3 + 1, 3, o.pa ?? 0.28);
   if (o.dabs) s += LK.dabs(b, o.dabs, seed * 7 + 2, o.dabCols ?? [mix(col, colS, 0.6), mix(col, M.rimAmber, 0.25)], o.dabLen ?? Math.max(2, bw * 0.12), o.dabW ?? 0.9, 0.45);
   if (o.extra) s += o.extra;
-  if (L.warm > 0 && o.warm !== false) s += `<ellipse cx="${f(L.side > 0 ? b[2] : b[0])}" cy="${f(b[3] - bh * 0.15)}" rx="${f(bw * 0.55)}" ry="${f(bh * 0.5)}" fill="${L.tint ?? M.rimAmber}" opacity="${f(0.32 * L.warm)}" style="mix-blend-mode:screen"/>`;
-  if (L.rim > 0 && o.rim !== false) { const rid = uid("r"), x0 = L.side > 0 ? b[0] - 2 : b[0] + bw * 0.62; s += `<clipPath id="${rid}"><rect x="${f(x0)}" y="${f(b[1] - 2)}" width="${f(bw * 0.38 + 2)}" height="${f(bh + 4)}"/></clipPath><g clip-path="url(#${rid})"><path d="${d}" fill="none" stroke="${L.rimCol ?? M.backEdge}" stroke-width="2" opacity="${f(0.9 * L.rim)}"/></g>`; }
+  if (o.rim !== false) s += rimSvg(d, b, L, o);
   s += `</g>` + (o.ink === false ? "" : inkD(d, (o.inkW ?? 1) * IS, seed));
   return s;
+}
+
+// RIM LIGHT as flat strips on the light-facing edge (Fable check 1 item 1). GLOW / TRUE: lime strip 1.3-1.7 u (cloth alpha .6). FEED: red .5 on the sister's neck, jaw, near shoulder only (o.rimBox / o.feedOK),
+// a 1 u red rim on the others. FIRE / TORCH / LAMP: 0.45 u amber rim on the lit edge, #3E3A70 on the back edge. Other states: the old moon rim on the far edge.
+function rimSvg(d, b, L, o = {}) {
+  const st = L.state, bw = b[2] - b[0], bh = b[3] - b[1], sd = L.side, skin = !!o.skin, k = skin ? 1 : 0.6;
+  const edge = (col, w, a, frac, lit) => {
+    const right = lit ? sd > 0 : sd < 0, x0 = right ? b[2] - bw * frac : b[0] - 2, rid = uid("r");
+    let g = `<clipPath id="${rid}"><rect x="${f(x0)}" y="${f(b[1] - 2)}" width="${f(bw * frac + 2)}" height="${f(bh + 4)}"/></clipPath><g clip-path="url(#${rid})"><path d="${d}" fill="none" stroke="${col}" stroke-width="${f(2 * w)}" opacity="${f(a)}"/></g>`;
+    if (o.rimBox) { const bx = o.rimBox, cid = uid("rb"); g = `<clipPath id="${cid}"><rect x="${f(bx[0])}" y="${f(bx[1])}" width="${f(bx[2] - bx[0])}" height="${f(bx[3] - bx[1])}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
+    return g;
+  };
+  if (st === "GLOW" || st === "TRUE") return edge(M.lime, o.face ? 1.7 : 1.3, k, 0.4, true);
+  if (st === "FEED") { if (CUR.who === "sister") return o.rimBox || o.feedOK ? edge(M.feed, 1.4, 0.5, 0.5, true) : ""; return edge(M.feed, 1, k, 0.4, true); }
+  if (st === "FIRE" || st === "TORCH" || st === "LAMP") return edge(M.rimAmber, 0.45, k, 0.4, true) + edge(M.backEdge, 0.45, 0.9 * k, 0.35, false);
+  return L.rim > 0 ? edge(L.rimCol ?? M.backEdge, 1, 0.9 * L.rim, 0.38, false) : "";
 }
 // a tapered round-capped tube a -> b (limb segment), points for paint()
 function tube(a, b, wa, wb) {
@@ -127,7 +143,7 @@ function ik(S, T, a, b, pick) {
 // ---- light per state: lamp side on screen (+1 right), warm amount, rim amount
 const lightOf = (o) => {   // light state -> { side (+1 light on screen-right), warm (tint alpha), rim, rimCol, tint, amber (skin pulled toward the lamp skin) }; M is the board's LK.mood
   const S = { NIGHT: [0, 0.7, M.backEdge, null, 0], LAMP: [0.8, 0.8, M.rimAmber, M.rimAmber, 1], TORCH: [0.8, 0.9, M.rimAmber, M.rimAmber, 1], FIRE: [0.8, 0.9, M.rimAmber, M.fire, 1], GLOW: [0.7, 1, M.lime, M.glow, 0], TRUE: [0.6, 1, M.lime, M.chest, 0], FEED: [0.7, 1, M.feed, M.feed, 0], DAWN: [0, 0.6, M.dawn, null, 0], YARD: [0.35, 0.8, M.flyYard, M.flyYard, 0], DOOR: [0.2, 0.7, M.lime, M.lime, 0] }[o.light ?? "NIGHT"] ?? [0, 0.7, M.backEdge, null, 0];
-  return { side: o.lampSide ?? 1, warm: S[0], rim: S[1], rimCol: S[2], tint: S[3] ?? M.rimAmber, amber: S[4], ...(o.lit ?? {}) };
+  return { state: o.light ?? "NIGHT", side: o.lampSide ?? 1, warm: S[0], rim: S[1], rimCol: S[2], tint: S[3] ?? M.rimAmber, amber: S[4], ...(o.lit ?? {}) };
 };
 
 // =====================================================================================================================================================
@@ -211,14 +227,15 @@ function logHeadOf(R) {
 // HANDS: simple mitten shapes in hand space (wrist 0,0, fingers to -y), L = open length; th = thumb side (+1 / -1)
 function handSvg(A, L, col, colS, Lt, o = {}) {
   const pose = A.pose, th = o.thumb ?? 1, X = (q) => add(A.W, rot2([q[0] * L * th, q[1] * L], A.ang)), seed = o.seed ?? 3;
-  const pp = { seed, amp: 0.12, per: 3, tones: false, inkW: 1, shX: 0.16, rimW: 1.2 };
+  const pp = { seed, amp: 0.12, per: 3, tones: false, inkW: 1, shX: 0.16, skin: true, feedOK: true };
   let s = "";
   const fist = pose === "grip" || pose === "hold" || pose === "point" || pose === "pinch";
   if (!fist) {
-    const sp = pose === "palm" ? 1.25 : 1;   // thumb lobe, then the mitten (palm + 4 fingers as one lobe)
-    s += paint([[0.16, -0.22], [0.34 * sp, -0.42 * sp], [0.4 * sp, -0.56 * sp], [0.3 * sp, -0.58 * sp], [0.16, -0.46]].map(X), col, colS, Lt, pp);
-    s += paint([[-0.22, 0], [-0.26, -0.42], [-0.25, -0.82], [-0.14, -0.98], [0.04, -1.0], [0.19, -0.9], [0.25, -0.55], [0.22, 0]].map(X), col, colS, Lt, pp);
-    if (!o.mitten) s += line(X([0.0, -0.62]), X([0.01, -0.94]), 0.5, mix(colS, INK, 0.4), 0.8) + line(X([-0.12, -0.6]), X([-0.13, -0.88]), 0.45, mix(colS, INK, 0.4), 0.6);
+    // open hand (Fable check 1 item 18): length L = 0.62 head heights, width .55 L, far edge cut into 3 round lobes by 2 notches .25 L deep, thumb lobe at 45 deg; A.h.spread = lobes fan out (deg)
+    const sp = (A.h.spread ?? 0) * D2R, lb = (a, b, w) => tube(a, b, w, w * 0.9).map(X);
+    s += paint(lb([th * 0.2 * 0, -0.2], [th * 0.5, -0.53], 0.21).map((q) => q), col, colS, Lt, { ...pp, seed: seed + 1, wob: false });
+    for (const i of [-1, 0, 1]) { const a = i * sp * th; s += paint(lb([0.185 * i, -0.7], [0.185 * i + Math.sin(a) * 0.3, -0.7 - Math.cos(a) * 0.3 + (i === 0 ? 0 : 0.03)], 0.175), col, colS, Lt, { ...pp, seed: seed + 2 + i, wob: false }); }
+    s += paint([[-0.19, 0], [-0.26, -0.3], [-0.28, -0.55], [-0.275, -0.78], [0.275, -0.78], [0.28, -0.55], [0.26, -0.3], [0.19, 0]].map(X), col, colS, Lt, pp);
   } else {
     s += paint([[-0.24, 0], [-0.28, -0.38], [-0.26, -0.66], [-0.1, -0.76], [0.12, -0.76], [0.27, -0.66], [0.29, -0.36], [0.24, 0]].map(X), col, colS, Lt, pp);
     if (pose === "point") s += paint([[0.1, -0.62], [0.12, -1.04], [0.24, -1.06], [0.27, -0.64]].map(X), col, colS, Lt, pp);
@@ -251,8 +268,7 @@ function headBase(R, sk, skS, Lt, o = {}) {
   if (Math.abs(fx) <= 0.25 && !R.hback) [-1, 1].forEach((sg) => { const ex = sg * (F.rx - 0.4), e = F.ear ?? 2.6; s += `<path d="M${f(ex)},-2.6 q${f(sg * e * 1.5)},-0.4 ${f(sg * e * 1.3)},${f(e * 1.9)} q${f(-sg * 0.2)},${f(e * 1.3)} ${f(-sg * e * 1.1)},${f(e * 1.2)} Z" fill="${sk}" stroke="${INK}" stroke-width="0.8"/><path d="M${f(ex + sg * e * 0.7)},-0.6 q${f(sg * 0.5)},${f(e)} ${f(-sg * 0.1)},${f(e * 1.5)}" stroke="${skS}" stroke-width="0.6" fill="none"/>`; });
   if (Math.abs(fx) > 0.25 && !R.hback) { const ex = hx - fx * F.rx * 0.93; s += `<path d="M${f(ex)},${f(-3)} q${f(-fx * 4.2)},-0.4 ${f(-fx * 3.6)},5 q${f(fx * 0.6)},3.4 ${f(fx * 3.6)},2.8 Z" fill="${sk}" stroke="${INK}" stroke-width="0.8"/><path d="M${f(ex - fx * 1.6)},-0.6 q${f(-fx * 1.2)},0.8 ${f(-fx * 0.6)},2.6" stroke="${skS}" stroke-width="0.6" fill="none"/>`; }
   s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${skS}"/><g clip-path="url(#${id})"><path d="${d}" fill="${sk}" transform="translate(${f(2.6 * sd)},-0.8)"/>`;
-  if (Lt.warm > 0 && !o.cold) s += `<ellipse cx="${f(sd * F.rx)}" cy="${f(F.ry * 0.4)}" rx="${f(F.rx * 0.6)}" ry="${f(F.ry * 0.8)}" fill="${Lt.tint ?? M.rimAmber}" opacity="${f(0.3 * Lt.warm)}" style="mix-blend-mode:screen"/>`;
-  if (!o.noRim) { const rid = uid("hr"), x0 = sd > 0 ? -F.rx - 3 : F.rx * 0.45; s += `<clipPath id="${rid}"><rect x="${f(x0)}" y="${f(-F.ry * 1.4)}" width="${f(F.rx * 0.55 + 3)}" height="${f(F.ry * 2.6)}"/></clipPath><g clip-path="url(#${rid})"><path d="${d}" fill="none" stroke="${(Lt.rimCol ?? M.backEdge)}" stroke-width="2" opacity="${f(0.9 * Lt.rim)}"/></g>`; }
+  if (!o.noRim) s += rimSvg(d, [-F.rx, -F.ry, F.rx, F.ry], Lt, { skin: true, face: true, rimBox: CUR.who === "sister" && Lt.state === "FEED" ? [-F.rx * 1.3, F.ry * 0.2, F.rx * 1.3, F.ry * 1.3] : null });
   s += `</g>`;
   return { s, d, id, hx, ex: hx + fx * 4.5 };
 }
@@ -356,7 +372,7 @@ function headSvg(R, E, Lt) {
 const torsoPts = (R, from = 0, to = 99, grow = 0) => { const L = R.levels.slice(from, to + 1), r = [], l = []; L.forEach((v) => { const nn = perp(v.u), w = v.w + grow; r.push(add(v.c, mul(nn, -w))); l.push(add(v.c, mul(nn, w))); }); return { r, l, pts: [...r, ...l.reverse()] }; };
 function neckSvg(R, Lt) {
   const S = R.S, jaw = add(R.headC, rot2([R.fx * 1.5, R.F.ry * 0.55], R.tilt)), w = R.F.neckW;
-  let s = paint(tube(R.neckB, jaw, w * 1.15, w), S.sk, S.skS, Lt, { seed: 61, tones: false, inkW: 1, shX: 0.3 });
+  let s = paint(tube(R.neckB, jaw, w * 1.15, w), S.sk, S.skS, Lt, { seed: 61, tones: false, inkW: 1, shX: 0.3, skin: true, feedOK: true });
   if (R.ch.name === "sister" && R.ch.o?.mark && !R.hback) {   // the ONE mark: a round dot 1.2 u with a 0.5 u paler ring, on the camera side of the neck
     const c = add(lp(R.neckB, jaw, 0.42), [(R.face || 1) * w * 0.2, 0]);
     s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="1.55" fill="${mix(M.spark2, S.skS, 0.5)}" opacity="0.7"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="0.95" fill="${M.spark2}" stroke="${mix(M.spark2, INK, 0.4)}" stroke-width="0.25"/>`;
@@ -365,8 +381,8 @@ function neckSvg(R, Lt) {
 }
 function legSvg(R, S, cols, Lt, o = {}) {   // thigh (trouser / skin), shin, the foot
   const g = R.legs[S], F = R.F, w = F.legW, far = R.depthOf(S) < -0.2, dk = (c) => (far ? mix(c, INK, 0.22) : c);
-  let s = paint(limbPts([lp(g.H, g.K, 0.55), g.K, g.A], [lerp(w[0], w[1], 0.55), w[1], w[2]]), dk(cols.shin), dk(cols.shinS), Lt, { seed: 73 + (S === "L" ? 0 : 5), inkW: 1, dabs: cols.shinDabs ?? 5, dabCols: [dk(cols.shinS)], shX: 0.3 });
-  s += paint(limbPts([add(g.H, mul(unit(sub(g.H, g.K)), 3)), g.K, lp(g.K, g.A, cols.thighTo ?? 0.35)], [w[0], w[1], w[1] * 0.92]), dk(cols.thigh), dk(cols.thighS), Lt, { seed: 71 + (S === "L" ? 0 : 5), inkW: 1, shX: 0.3 });
+  let s = paint(limbPts([lp(g.H, g.K, 0.55), g.K, g.A], [lerp(w[0], w[1], 0.55), w[1], w[2]]), dk(cols.shin), dk(cols.shinS), Lt, { seed: 73 + (S === "L" ? 0 : 5), skin: cols.shin === R.S.sk, inkW: 1, dabs: cols.shinDabs ?? 5, dabCols: [dk(cols.shinS)], shX: 0.3 });
+  s += paint(limbPts([add(g.H, mul(unit(sub(g.H, g.K)), 3)), g.K, lp(g.K, g.A, cols.thighTo ?? 0.35)], [w[0], w[1], w[1] * 0.92]), dk(cols.thigh), dk(cols.thighS), Lt, { seed: 71 + (S === "L" ? 0 : 5), skin: cols.thigh === R.S.sk, inkW: 1, shX: 0.3 });
   const up = unit(sub(g.K, g.A)), fwd = unit(sub(g.toe, g.heel)), hU = mul(up, F.ankle * 0.9);
   const ft = [add(g.heel, mul(fwd, -0.5)), add(add(g.heel, hU), mul(fwd, 0.4)), add(g.A, mul(fwd, F.foot * 0.12)), add(add(g.ball, mul(up, F.ankle * 0.55)), mul(fwd, 1)), add(g.toe, mul(up, 1.2)), add(g.toe, mul(fwd, 0.6)), g.ball];
   if (Math.abs(fwd[0]) < 0.35 && !o.seated) { const c = lp(g.heel, g.toe, 0.5); s += paint([[c[0] - w[2] * 0.62, g.A[1] - 1], [c[0] + w[2] * 0.62, g.A[1] - 1], [c[0] + w[2] * 0.78, g.heel[1] + 0.5], [c[0] - w[2] * 0.78, g.heel[1] + 0.5]], dk(cols.foot), dk(cols.footS), Lt, { seed: 77, tones: false, inkW: 1 }); }
@@ -377,7 +393,7 @@ function legSvg(R, S, cols, Lt, o = {}) {   // thigh (trouser / skin), shin, the
 function armSvg(R, A, cols, Lt, o = {}) {
   const F = R.F, w = F.armW, far = o.far, dk = (c) => (far ? mix(c, INK, 0.25) : c), sd = A.side === "L" ? 0 : 9, S = R.S;
   const sg0 = Math.sign(A.S[0] - R.mid[0]) || 0, S0 = add(A.S, [-sg0 * 2.6, 1.6]);
-  let s = paint(limbPts([lp(S0, A.E, 0.0), A.E, A.W], [w[0] * 0.95, w[1] * 0.95, w[2]]), dk(S.sk), dk(S.skS), Lt, { seed: 85 + sd, tones: false, inkW: 1, shX: 0.28 });
+  let s = paint(limbPts([lp(S0, A.E, 0.0), A.E, A.W], [w[0] * 0.95, w[1] * 0.95, w[2]]), dk(S.sk), dk(S.skS), Lt, { seed: 85 + sd, tones: false, inkW: 1, shX: 0.28, skin: true, rimBox: R.ch.name === "sister" ? [A.S[0] - 7, A.S[1] - 7, A.S[0] + 7, A.S[1] + 9] : null });
   const uF = unit(sub(A.W, A.E)), nn = perp(uF);
   if (cols.sleeve) {
     const se = cols.sleeveEnd ?? 0.8, pts = se <= 1 ? [lp(S0, A.E, 0.0), lp(A.S, A.E, se)] : [lp(S0, A.E, 0.0), A.E, lp(A.E, A.W, se - 1)], ws = se <= 1 ? [w[0] * 1.12, w[0] * 1.06] : [w[0] * 1.2, w[1] * 1.18, w[2] * 1.15];
@@ -476,7 +492,7 @@ function group(R, inner) { const at = R.at; return `<g transform="translate(${f(
 function setup(ch, pose, at) {
   at = { ...(pose.at ?? {}), ...at };
   const R = rig(ch, pose, at);
-  IS = inkScale(R.ku); R.Lt = lightOf(ch.o ?? {}); R.S = skinOf(R); arms(R);
+  IS = inkScale(R.ku); CUR = { who: ch.name }; R.Lt = lightOf(ch.o ?? {}); R.S = skinOf(R); arms(R);
   return R;
 }
 function drawFigureRaw(ch, pose = {}, at = {}) {

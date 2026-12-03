@@ -373,6 +373,66 @@ function boxNet(cam, o) {
   return s;
 }
 
+
+// net3d(cam, o): FABLE-CHECK-1 item 6 (DESIGN-SETS 1a). The net as a HUNG VEIL, no box, no flat lid: a cord from the middle beam to a 60 u ring at h 205; the veil falls from the ring to a hem that lies
+//   5 u (4-6) onto the mat in 5-7 small waves; 4 ridge seams run from the ring to the mat corners, each bowed inward 12 u at mid-length; side walls bow inward 10-14 u at mid-height; between the seams
+//   the veil falls in 6-8 seeded soft folds (shade bands #8A7CB4 .18). Every edge is a curve. Veil #BDB2DF alpha .26 (front-facing and back-facing strips are two groups at .26), seams #CFC5E8 2 px .34.
+//   The hole (9 u, ragged, real: a mask) at (122, 150, 35) and the old darned ochre patch 18 u from it sit ON the veil surface. o { hole 0..1 size, torn 0..1, seed }. Returns { svg, hole: {x, y, s} }.
+function net3d(cam, o) {
+  const seed = o.seed ?? 7, tn = o.torn ?? 0, CX = 65, CY = 125, RR = 30, RH = 205, HX = 55, HY = 90, NS = 120, NV = 9;
+  const nf = 6 + Math.floor(hash(seed) * 3), fph = hash(seed + 1) * 6.283, nw = 5 + Math.floor(hash(seed + 2) * 3), wph = hash(seed + 3) * 6.283;
+  const P = (p) => { const q = cam.project(p); return [q.x, q.y]; };
+  const g = (ph) => nf * ph + fph + 0.7 * Math.sin(3 * ph);
+  const bow = (ph) => 12 + 2 * Math.sin(2 * ph + seed);   // 10-14 u
+  const hemT = (ph) => { const c = Math.cos(ph), s = Math.sin(ph); return Math.min(HX / Math.max(1e-4, Math.abs(c)), HY / Math.max(1e-4, Math.abs(s))) + 1.2 * Math.sin(nw * ph + wph); };
+  const S = (ph, v) => {   // a point of the veil surface, v 0 (ring) .. 1 (hem)
+    const c = Math.cos(ph), s = Math.sin(ph), t = hemT(ph), top = [CX + RR * c, CY + RR * s, RH], bot = [CX + t * c, CY + t * s, 1.5];
+    const sv = Math.sin(Math.PI * v), r = -bow(ph) * sv + 2.3 * Math.sin(g(ph)) * Math.pow(sv, 0.7);   // inward bow + the folds (radial, in u)
+    return [lerp(top[0], bot[0], v) + r * c, lerp(top[1], bot[1], v) + r * s, lerp(top[2], bot[2], v)];
+  };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sb = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const grp = [[], []], shade = [[], []];   // [outer face seen, inner face seen] x strips
+  for (let i = 0; i < NS; i++) {
+    const p0 = i / NS * 6.283, p1 = (i + 1) / NS * 6.283, pm = (p0 + p1) / 2, L = [], R = [];
+    for (let j = 0; j <= NV; j++) { L.push(S(p0 - 0.002, j / NV)); R.push(S(p1 + 0.002, j / NV)); }
+    const q = cam.poly(L.concat(R.reverse()), 20); if (q.length < 3) continue;
+    const m = S(pm, 0.5), nrm = cr(sb(S(pm + 0.01, 0.5), S(pm - 0.01, 0.5)), sb(S(pm, 0.6), S(pm, 0.4))), toC = sb(cam.C, m), side = dot(nrm, toC) < 0 ? 0 : 1;
+    grp[side].push(D(q)); if (Math.cos(g(pm)) < 0) shade[side].push(D(q));
+  }
+  const cid = uid("nv"), mid = uid("nm"), hs = [];
+  // ---- the hole and the darn sit on the surface: the surface point nearest to (122, 150, 35) and (121, 132, 42)
+  const near = (T) => { let best = [1e9, 0, 0]; for (let i = 0; i < 360; i++) for (let j = 1; j < 60; j++) { const ph = i / 360 * 6.283, v = j / 60, p = S(ph, v), d = Math.hypot(p[0] - T[0], p[1] - T[1], p[2] - T[2]); if (d < best[0]) best = [d, ph, v]; } return S(best[1], best[2]); };
+  const hp3 = near([122, 150, 35]), dp3 = near([121, 132, 42]), hq = cam.project(hp3), dq = cam.project(dp3), hr = (o.hole ?? 1) * 4.5 * hq.s, h = { x: hq.x, y: hq.y, r: hr };
+  const rag = (cx, cy, r, sd, N = 9) => Array.from({ length: N }, (_, i) => { const a = i / N * 6.283 + jit(sd + i, 0.3), rr = r * (0.55 + 0.9 * hash(sd + i * 3)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.9]; });
+  if (hr > 0.5) { hs.push(rag(h.x, h.y, h.r, seed + 1));
+    if (tn > 0) { hs.push([[h.x - h.r * 2.6, h.y - h.r * 1.1], [h.x - h.r * 1.8, h.y + h.r * 0.4 + tn * h.r * 5], [h.x - h.r * 1.2, h.y - h.r * 0.9]], [[h.x + h.r * 1.8, h.y - h.r * 2.4], [h.x + h.r * 2.6 + tn * h.r, h.y + h.r * 1.2 + tn * h.r * 4], [h.x + h.r * 3.1, h.y - h.r * 1.6]]); hs.push(rag(h.x - h.r * 3.4, h.y + h.r * 2.8, h.r * 0.55, seed + 5, 6), rag(h.x + h.r * 0.4, h.y + h.r * 3.4, h.r * 0.7, seed + 6, 7)); } }
+  let s = `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1900" height="2800"><rect x="-400" y="-400" width="1900" height="2800" fill="#fff"/>${hs.map((p) => `<path d="${D(p)}" fill="#000"/>`).join("")}</mask><g mask="url(#${mid})">`;
+  for (let side = 0; side < 2; side++) {
+    if (grp[side].length) s += `<g opacity=".26"><path d="${grp[side].join("")}" fill="${M.net}" stroke="${M.net}" stroke-width=".8" stroke-linejoin="round"/></g>`;
+    if (shade[side].length) s += `<g opacity=".18"><path d="${shade[side].join("")}" fill="${M.netT}" stroke="${M.netT}" stroke-width=".8" stroke-linejoin="round"/></g>`;
+  }
+  s += "</g>";
+  // ---- seams: 4 ridges from the ring to the mat corners (bowed 12 u), the fold crests, the hem, the ring, the cord
+  const poly3 = (pts3, zn = 20) => { const out = []; let cur = []; pts3.forEach((p) => { if (cam.depth(p) > zn) cur.push(P(p)); else { if (cur.length > 1) out.push(cur); cur = []; } }); if (cur.length > 1) out.push(cur); return out; };
+  const stroke = (pts, w, a, col = M.netFold) => `<path d="${LK.smoothPath(pts, false, 0.5)}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${a}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const cors = [Math.atan2(-HY, HX), Math.atan2(HY, HX), Math.atan2(HY, -HX), Math.atan2(-HY, -HX)].map((a) => (a + 6.283) % 6.283);
+  for (const ph of cors) for (const seg of poly3(Array.from({ length: 15 }, (_, j) => S(ph, j / 14)))) s += stroke(seg, 2, 0.34);
+  const crests = []; for (let i = 0; i < 720; i++) { const a = i / 720 * 6.283, b = (i + 1) / 720 * 6.283; if (Math.cos(g(a)) > 0 && Math.cos(g(b)) <= 0 && Math.sin(g(a)) > 0) crests.push((a + b) / 2); }
+  for (const ph2 of crests) for (const seg of poly3(Array.from({ length: 11 }, (_, jj) => S(ph2, 0.06 + 0.9 * jj / 10)))) s += stroke(seg, 1.6, 0.26);
+  const hem = Array.from({ length: 121 }, (_, i) => S(i / 120 * 6.283, 1)), hemSegs = poly3(hem);
+  for (const seg of hemSegs) s += stroke(seg, 6, 0.18, M.netT) + stroke(seg, 2.2, 0.34);
+  const ring = Array.from({ length: 49 }, (_, i) => [CX + RR * Math.cos(i / 48 * 6.283), CY + RR * Math.sin(i / 48 * 6.283), RH]);
+  for (const seg of poly3(ring)) s += stroke(seg, 3, 0.34);
+  // cord: from the middle beam (65, 150, 215) to two ring points
+  const bm = [CX, 150, 215], bp = cam.depth(bm) > 20 ? P(bm) : null;
+  if (bp) for (const a of [0.9, 2.2]) { const rp = [CX + RR * Math.cos(a), CY + RR * Math.sin(a), RH]; if (cam.depth(rp) > 20) { const q = P(rp); s += `<path d="M${n(bp[0])},${n(bp[1])} L${n(q[0])},${n(q[1])}" stroke="${M.ochre}" stroke-width="3" opacity=".8" stroke-linecap="round"/>`; } }
+  // loose threads at the hole and the old darn (ochre thread, square, 8 u) 18 u from it
+  if (hr > 0.5) for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4, p0 = [h.x + Math.cos(a) * h.r * 0.9, h.y + Math.sin(a) * h.r * 0.8]; s += `<path d="M${n(p0[0])},${n(p0[1])} q${n(Math.cos(a) * h.r * 0.5)},${n(Math.sin(a) * h.r * 0.5 + h.r * 0.5)} ${n(jit(seed + i, h.r * 0.6))},${n(h.r * (0.8 + hash(seed + i)))}" fill="none" stroke="${M.netFold}" stroke-width="2" opacity=".34" stroke-linecap="round"/>`; }
+  { const z = 4 * dq.s, sq = D([[dq.x - z, dq.y - z], [dq.x + z, dq.y - z + 2], [dq.x + z - 1, dq.y + z], [dq.x - z + 2, dq.y + z - 1]]); let dl = ""; for (let i = 0; i < 7; i++) dl += `<path d="M${n(dq.x - z)},${n(dq.y - z + (i + 0.5) * 2 * z / 7)} L${n(dq.x + z)},${n(dq.y - z + (i + 0.5) * 2 * z / 7 + jit(seed + i, 2))}" stroke="${M.ochre}" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>`; s += `<path d="${sq}" fill="${M.net}" opacity=".3"/>${dl}<path d="${sq}" fill="none" stroke="${M.ochreT}" stroke-width="2" opacity=".8"/>`; }
+  return { svg: s, hole: { x: hq.x, y: hq.y, s: hq.s }, ring: P([CX, CY, RH]) };
+}
+
 // ---------------------------------------------------------------- the room
 const inBox = (x, y, bs) => (bs ?? []).some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]);
 function thatch(poly, ang, seed) {   // 65-ish tapered diagonals over the dark underlay; ang = deg of the strip direction on screen
@@ -476,21 +536,21 @@ const planEll = (cx, cy, rx, ry, z, N = 24) => Array.from({ length: N }, (_, i) 
 
 export function room(c, t, opts = {}) {
   const o = { view: "wide", light: "LAMP", seed: 1, marks: 1, ...opts }, LI = o.light, TH = o.threat ?? LK.STATE[LI] ?? 0; LK.mood(TH);
-  const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) }, V = VIEWS[o.view], cam = camera(V), sd = o.seed, A = o.avoid ?? [];
+  const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) }, V = typeof o.view === "object" ? o.view : VIEWS[o.view], vn = typeof o.view === "object" ? (o.view.name ?? "custom") : o.view, cam = camera(V), sd = o.seed, A = o.avoid ?? [];
   const burnt = LI === "FIRE" || LI === "SMOKE" || LI === "DAWN" || LI === "TORCH", smashed = o.lamp ? o.lamp === "smashed" : burnt, lampOn = o.lamp ? o.lamp === "lit" : !burnt;
   const ash = o.ash ?? (LI === "FIRE" ? 0.4 : burnt ? 1 : 0), run = o.run ?? (LI === "FIRE" ? 1 : burnt ? 1 : 0), spark = o.spark ?? (LI === "SMOKE" ? 0.9 : LI === "DAWN" ? 0.8 : 0);
   const at = {}, P3 = (X, Y, Z = 0) => cam.project([X, Y, Z]), place = (key, X, Y) => { const p = P3(X, Y); at[key] = { x: p.x, y: p.y, k: p.s }; return at[key]; };
   let B = `<rect width="${W}" height="${H}" fill="${M.wallL}"/>`, F = "", L = "";
   // ---- ceiling: two thatch slopes + three palm-rib beams W-E at y 75 / 150 / 225 (underside 215 u)
   const slopes = [[[0, 0, 215], [340, 0, 215], [340, 150, 260], [0, 150, 260]], [[0, 150, 260], [340, 150, 260], [340, 300, 215], [0, 300, 215]]];
-  slopes.forEach((s3, i) => { const q = cam.poly(s3, 20); if (q.length < 3) return; const e = cam.project(i ? [200, 300, 215] : [200, 0, 215]), r = cam.project([200, 150, 260]); B += thatch(q, Math.atan2(r.y - e.y, r.x - e.x) * 180 / Math.PI + 90 * 0, sd * 10 + i * 7); });
+  const thatchQ = [];
+  slopes.forEach((s3, i) => { const q = cam.poly(s3, 20); if (q.length < 3) return; thatchQ.push(q); const e = cam.project(i ? [200, 300, 215] : [200, 0, 215]), r = cam.project([200, 150, 260]); B += thatch(q, Math.atan2(r.y - e.y, r.x - e.x) * 180 / Math.PI + 90 * 0, sd * 10 + i * 7); });
   // ---- walls, far to near (the gable ends E / W carry the peak)
   const wallOrder = ["N", "E", "S", "W"].map((w) => ({ w, z: cam.depth(WALL[w](WLEN[w] / 2, 100)) })).sort((a, b) => b.z - a.z).map((e) => e.w);
   for (const w of wallOrder) {
     const Lw = WLEN[w], gable = w === "E" || w === "W", top = gable ? [[Lw, 215], [Lw / 2, 260], [0, 215]] : [[Lw, 215], [0, 215]];
     const q = cam.poly([WALL[w](0, 0), WALL[w](Lw, 0), ...top.map(([u, v]) => WALL[w](u, v))], 20); if (q.length < 3) continue;
-    const lit = (LI === "SMOKE" || LI === "TRUE") ? `<path d="${D(q)}" fill="${M.wallLit}" opacity="${LI === "SMOKE" ? 0.8 : 0.45}"/>` : "";
-    let inn = LK.dabs(bbox(q), 26, sd + w.charCodeAt(0), [M.wallT, M.wallL], 60, 7, 0.28) + lit;
+    let inn = LK.dabs(bbox(q), 26, sd + w.charCodeAt(0), [M.wallT, M.wallL], 60, 7, 0.28);
     inn += plaster(cam, w, 26, sd * 5 + w.charCodeAt(0), A) + marks(cam, w, 30 * o.marks, sd * 7 + w.charCodeAt(0), A);
     if (w === "E" || w === "S") inn += tileBand(cam, w, 0, w === "E" ? 140 : 250, 120, 132, sd + 3) + (w === "E" ? tileBand(cam, w, 220, 300, 120, 132, sd + 4) : tileBand(cam, w, 320, 340, 120, 132, sd + 5));
     if (w === "N") inn += shelfOn(cam, { seed: sd + 2 });
@@ -507,6 +567,7 @@ export function room(c, t, opts = {}) {
   B += thresholdIn(cam, sd + 5);
   // ---- beams (W-E, 215 u)
   for (const y of [75, 150, 225]) { const sg = clipSeg(cam, [0, y, 215], [340, y, 215]); if (!sg) continue; const a = cam.project(sg[0]), b = cam.project(sg[1]); B += beamS([a.x, a.y], [b.x, b.y], 12 * a.s, 12 * b.s, sd + y); }
+  const Rm = B; B = "";   // the room is done; what follows are the props (the light pool goes between the two)
   // ---- floor props, far to near
   const items = [], add = (z, f) => items.push({ z, f });
   const flat = (X, Y, f) => { const p = P3(X, Y); if (cam.depth([X, Y, 0]) > 25) add(p.z, () => f(p)); };
@@ -516,53 +577,63 @@ export function room(c, t, opts = {}) {
   if (o.bowl !== false) flat(315, 100, (p) => { place("bowl", 315, 100); B += prop("bowl", p.x, p.y, p.s, { oil: o.bowl ?? 1 }); });
   if (o.coconut !== false) flat(315, 120, (p) => { place("coconut", 315, 120); B += prop("coconut", p.x, p.y, p.s, { state: o.coconut ?? "whole" }); });
   place("lamp", 322, 238); place("ash", 285, 237); place("door", 340, 180); place("mat", 65, 125); place("jar", 45, 45);
-  if (o.lamp !== "none") flat(322, 238, (p) => { if (smashed) { const fdir = o.view === "floor" ? 1 : -1; B += prop("lampSmash", p.x, p.y, p.s, { run, flame: LI === "FIRE" ? run : 0, dir: fdir, rise: o.view === "floor" ? 8 : -8.5, t }); } else B += prop("lamp", p.x, p.y, p.s, { flame: lampOn ? (o.flame ?? 0.45) : 0, lit: lampOn, t }); });
+  if (o.lamp !== "none") flat(322, 238, (p) => { if (smashed) { const fdir = vn === "floor" ? 1 : -1; B += prop("lampSmash", p.x, p.y, p.s, { run, flame: LI === "FIRE" ? run : 0, dir: fdir, rise: vn === "floor" ? 8 : -8.5, t }); } else B += prop("lamp", p.x, p.y, p.s, { flame: lampOn ? (o.flame ?? 0.45) : 0, lit: lampOn, t }); });
   if (ash > 0) flat(285, 237, (p) => { B += prop("ashPile", p.x, p.y, p.s, { w: 46, spark, halo: o.sparkHalo ?? 90 }); });
   // wall pegs (S wall): broom by its tie, ash basket hanging beside
-  if (o.broom ?? o.view === "floor") { const pb = P3(70, 300, 84), pk = P3(104, 300, 106); if (cam.depth([70, 300, 84]) > 25) add(pb.z, () => { B += prop("broom", pb.x, pb.y, pb.s, { seed: sd + 5 }) + `<circle cx="${n(pb.x)}" cy="${n(pb.y - 37 * pb.s)}" r="${n(Math.max(3, 0.8 * pb.s))}" fill="${M.beamL}"/>`; at.broom = { x: pb.x, y: pb.y, k: pb.s }; B += prop("ashBasket", pk.x, pk.y, pk.s, { ash: ash > 0 ? 0.7 : 0.2, seed: sd + 6 }); at.basket = { x: pk.x, y: pk.y, k: pk.s }; }); }
+  if (o.broom ?? vn === "floor") { const pb = P3(70, 300, 84), pk = P3(104, 300, 106); if (cam.depth([70, 300, 84]) > 25) add(pb.z, () => { B += prop("broom", pb.x, pb.y, pb.s, { seed: sd + 5 }) + `<circle cx="${n(pb.x)}" cy="${n(pb.y - 37 * pb.s)}" r="${n(Math.max(3, 0.8 * pb.s))}" fill="${M.beamL}"/>`; at.broom = { x: pb.x, y: pb.y, k: pb.s }; B += prop("ashBasket", pk.x, pk.y, pk.s, { ash: ash > 0 ? 0.7 : 0.2, seed: sd + 6 }); at.basket = { x: pk.x, y: pk.y, k: pk.s }; }); }
   // the mat + net (views that see them)
-  const matQ = [[5, 30, 1], [125, 30, 1], [125, 220, 1], [5, 220, 1]], mp = cam.poly(matQ, 14), showMat = mp.length === 4 && o.view !== "corner";
+  const matQ = [[5, 30, 1], [125, 30, 1], [125, 220, 1], [5, 220, 1]], mp = cam.poly(matQ, 14), showMat = mp.length === 4 && vn !== "corner";
   if (showMat) add(cam.depth([65, 125, 0]) + 400, () => { B += mat(mp, { far: false, seed: sd + 9 }); });
   if (o.jar) { const p = P3(o.jarAt?.[0] ?? 130, o.jarAt?.[1] ?? 120); add(p.z - 100, () => { B += prop("jar", p.x, p.y, p.s, { state: o.jar === "shards" ? "cracked" : o.jar, glow: LI === "GLOW" ? 1 : 0, part: "all" }); if (o.jar === "shards") B += prop("shards", p.x, p.y, p.s, {}); }); }
   items.sort((a, b) => b.z - a.z).forEach((it) => it.f());
-  // ---- the net (front: it lies over the people at alpha .26)
-  const netMode = o.net ?? ((o.view === "wide" || o.view === "net") ? "whole" : false);
+  // ---- the net (front: it lies over the people; FABLE-CHECK-1 item 6: a hung veil from a ring, see net3d)
+  const netMode = o.net ?? ((vn === "wide" || vn === "net") ? "whole" : false);
   if (netMode) {
-    const hp = P3(122, 150, 35), dp = P3(122, 128, 46), hr = (o.hole ?? 1) * 4.5 * hp.s;
-    if (o.view === "wide") F += net({ full: true, hole: { x: hp.x, y: hp.y, r: hr }, darn: { x: hp.x - 15 * hp.s, y: hp.y + 4 * hp.s, s: 8 * hp.s }, torn: netMode === "torn" ? 1 : 0, seed: sd + 7 });
-    else {
-      const ring3 = planEll(65, 125, 30, 30, 205, 18), bm3 = [65, 150, 215], he = P3(128.4, 150, 35), da = P3(128.4, 126, 42);   // the hole + darn sit on the box's E face (the door side, the sister's side)
-      F += boxNet(cam, { top: [[6, 30], [124, 30], [124, 220], [6, 220]], hTop: 150, base: [[-2, 24], [130, 24], [130, 226], [-2, 226]], ring: ring3, beam: bm3, hole: { x: he.x, y: he.y, r: (o.hole ?? 1) * 4.5 * he.s }, darn: { x: da.x, y: da.y, s: 8 * da.s }, torn: netMode === "torn" ? 1 : 0, seed: sd + 7 });
-      hp.x = he.x; hp.y = he.y; hp.s = he.s;
-    }
-    at.hole = { x: hp.x, y: hp.y, k: hp.s }; at.net = { x: P3(65, 125, 205).x, y: P3(65, 125, 205).y, k: hp.s };
+    const nt = net3d(cam, { hole: o.hole, torn: netMode === "torn" ? 1 : 0, seed: sd + 7 }); F += nt.svg;
+    at.hole = { x: nt.hole.x, y: nt.hole.y, k: nt.hole.s }; at.net = { x: nt.ring[0], y: nt.ring[1], k: nt.hole.s };
   }
   if (o.torch) F += prop("torch", o.torch.x, o.torch.y, o.torch.k ?? 4.7, { rot: o.torch.rot ?? 0, t });
-  // ---- light (screen blend). One warm source per room shot: lamp OR fire OR torch
-  const lamp = P3(322, 238, 8), glow = o.glow ?? { x: ({ wide: 330, net: P3(45, 45, 12).x, floor: 540, corner: 540 })[o.view], y: ({ wide: 1180, net: P3(45, 45, 12).y, floor: 1180, corner: 1230 })[o.view], r: 220 };
-  const lampPool = () => { const s = lamp.s; return discs(lamp.x, lamp.y + 8 * s, [27 * s, 17 * s], M.lampPool, [0.28, 0.4], sd + 11, 0.24) + (o.view === "floor" || lamp.x > -100 ? discs(lamp.x, lamp.y - 12 * s, [24 * s, 15 * s], M.wallWarm, [0.1, 0.16], sd + 12, 1) : ""); };
-  const blur = (inner, px_) => `<g filter="url(#asb${px_})">${inner}</g>`;
+  // ---- light. FABLE-CHECK-1 item 1 (Sol's layer order): the pools sit directly above the ROOM and BELOW props, people, creature and net (they are part of r.back); above the figures only ONE flat screen disc at alpha <= .12.
+  //      A pool = at most 3 flat nested ellipses, screen blend, alpha .20 / .33 / .43 from the outside in, blur 1.6 on the inner two. One warm source per room shot: lamp OR fire OR torch.
+  const lamp = P3(322, 238, 8), kDef = vn === "wide" ? P3(340, 140).s : vn === "net" ? P3(45, 45, 12).s : vn === "floor" ? P3(285, 237).s : vn === "corner" ? P3(315, 100).s : P3(130, 120, 10).s;
+  const gd = vn === "wide" ? [330, 1180] : vn === "net" ? [P3(45, 45, 12).x, P3(45, 45, 12).y] : vn === "floor" ? [540, 1180] : vn === "corner" ? [540, 1230] : [P3(130, 120, 10).x, P3(130, 120, 10).y];
+  const glow = o.glow ?? { x: gd[0], y: gd[1], r: 10 * kDef };   // r = the firefly's HALO radius px (W 47, M 90, C 220); the glow pool is 2 x halo
+  const lampPool = () => { const s = lamp.s; return discs(lamp.x, lamp.y + 8 * s, [27 * s, 17 * s], M.lampPool, [0.28, 0.4], sd + 11, 0.24) + (vn === "floor" || lamp.x > -100 ? discs(lamp.x, lamp.y - 12 * s, [24 * s, 15 * s], M.wallWarm, [0.1, 0.16], sd + 12, 1) : ""); };
+  const pool3 = (x, y, R, sq, col, sdp) => [[R, 0.2, 0], [R * 0.62, 0.33, 1], [R * 0.32, 0.43, 1]].map(([rr, a, bl], j) => { const pth = `<path d="${blobD(ell(x, y, rr, rr * sq, sdp + j * 31, 18, 0.03))}" fill="${col}" opacity="${a}" style="mix-blend-mode:screen"/>`; return bl ? `<g filter="url(#asb13)">${pth}</g>` : pth; }).join("");
+  const topDisc = (x, y, r, col, a, sdp, sq = 1) => `<path d="${blobD(ell(x, y, r, r * sq, sdp, 18, 0.03))}" fill="${col}" opacity="${n(Math.min(0.12, a))}" style="mix-blend-mode:screen"/>`;   // the ONE disc above the figures, alpha <= .12
   const softDefs = `<defs><filter id="asb13" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="asb5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter><filter id="asb16" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter></defs>`;
-  if (LI === "LAMP") L += lampPool();
-  const poolOn = (col, r, al, sdp) => blur(discs(glow.x, glow.y, [r * 1.5, r * 1.0, r * 0.62, r * 0.34], col, al, sdp, 0.9), 13) + blur(discs(glow.x, glow.y + r * 0.8, [r * 1.7, r * 1.15, r * 0.7], col, [al[0] * 0.8, al[1] * 0.8, al[2] * 0.8], sdp + 5, 0.24), 13);   // nested discs on the wall + a flat floor pool under them
-  if (LI === "GLOW") L += lampPool() + poolOn(M.glow, glow.r * 1.1, [0.2, 0.26, 0.32, 0.38], sd + 13);
-  if (LI === "FEED") L += lampPool() + poolOn(M.feed, 160, [0.2, 0.26, 0.32, 0.38], sd + 14);
-  if (LI === "TRUE") { const f = P3(185, 125); L += lampPool() + blur(discs(f.x, f.y, [290 * 1.6, 290, 290 * 0.6], M.chest, [0.1, 0.16, 0.2], sd + 15, 105 / 290), 13) + discs(f.x, f.y - 420, [330, 220], M.chest, [0.07, 0.09], sd + 16, 1.3); }
-  if (LI === "FIRE") { const p = P3(322, 238), s = p.s, d = o.view === "floor" ? 1 : -1; L += blur(discs(p.x + d * 37 * s, p.y - 4 * s, [475, 330, 200], M.firePool, [0.2, 0.26, 0.3], sd + 17, 235 / 475), 16); }
-  if (LI === "TORCH" && o.torch) L += blur(discs(o.torch.x, o.torch.y - 40 * (o.torch.k ?? 4.7), [300, 200, 110], M.firePool, [0.2, 0.26, 0.32], sd + 18, 1), 13);
-  if (LI === "SMOKE" || LI === "DAWN") { const g = P3(285, 237); if (spark > 0) L += discs(g.x + 1.2 * g.s, g.y - 7 * g.s, [(o.sparkHalo ?? 90), (o.sparkHalo ?? 90) * 0.5], M.glow, [0.14, 0.22], sd + 19, 1); }
+  let PL = "";
+  const lift = o.lift ?? (TH > 0.2 ? 0.12 + 0.86 * clamp((TH - 0.25) / 0.75) : 0);   // a violet haze (Sol's #2F2A6E) keeps the drained states off near-black (A8); it sits on the ROOM only now (under the figures)
+  if (lift > 0.01) PL += `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>`;
+  const gk = o.pool === false ? 0 : 1;
+  if (LI === "LAMP") PL += lampPool();
+  if (gk && LI === "GLOW") { PL += lampPool() + pool3(glow.x, glow.y + 0.3 * glow.r, 2 * glow.r, 0.55, M.glow, sd + 13); L += topDisc(glow.x, glow.y, glow.r, M.glow, 0.1, sd + 14); }
+  if (gk && LI === "FEED") { PL += lampPool() + pool3(glow.x, glow.y + 0.3 * glow.r, 0.73 * glow.r, 0.55, M.feed, sd + 14); L += topDisc(glow.x, glow.y, 0.36 * glow.r, M.feed, 0.1, sd + 15); }
+  if (gk && LI === "TRUE") {
+    const f = P3(185, 125), ad = o.adze ?? { x: P3(185, 125, 105).x, y: P3(185, 125, 105).y, rx: 1.15 * 60 * f.s, ry: 1.15 * 95 * f.s };
+    // item 5: ONE flat lit-clay patch #6E467E behind the Adze (an ellipse on the chest, radii 1.15 x its half width / height) + a second ring 12 % larger at alpha .5; over the thatch #2F2A6E
+    const pa = blobD(ell(ad.x, ad.y, ad.rx, ad.ry, sd + 15, 20, 0.03)), pb = blobD(ell(ad.x, ad.y, ad.rx * 1.12, ad.ry * 1.12, sd + 16, 20, 0.03)), tid = uid("tc");
+    PL += `<path d="${pb}" fill="${M.wallLit}" opacity=".5"/><path d="${pa}" fill="${M.wallLit}"/>`;
+    if (thatchQ.length) PL += `<clipPath id="${tid}">${thatchQ.map((q) => `<path d="${D(q)}"/>`).join("")}</clipPath><g clip-path="url(#${tid})"><path d="${pb}" fill="${M.wallBack}" opacity=".5"/><path d="${pa}" fill="${M.wallBack}" opacity=".9"/></g>`;
+    PL += lampPool() + pool3(f.x, f.y, 13.2 * f.s, 105 / 290, M.chest, sd + 17);
+    L += topDisc(ad.x, ad.y, ad.rx * 0.55, M.chest, 0.08, sd + 18);
+  }
+  if (gk && LI === "FIRE") { const p = P3(322, 238), s = p.s, d = vn === "floor" ? 1 : -1; PL += pool3(p.x + d * 37 * s, p.y - 4 * s, 21.6 * s, 0.5, M.firePool, sd + 17); L += topDisc(p.x + d * 37 * s, p.y - 4 * s, 9 * s, M.firePool, 0.08, sd + 19); }
+  if (gk && LI === "TORCH" && o.torch) { const tk = o.torch.k ?? 4.7, tx = o.torch.x, ty = o.torch.y - 40 * tk; PL += pool3(tx, ty, 33 * (tk / 4.7) * 4.7 * (9 / 9), 0.8, M.firePool, sd + 18); L += topDisc(tx, ty, 14 * tk, M.firePool, 0.12, sd + 20); }
+  if (LI === "SMOKE" || LI === "DAWN") { const g = P3(285, 237); if (spark > 0) PL += pool3(g.x + 1.2 * g.s, g.y - 7 * g.s, (o.sparkHalo ?? 90) * 1.2, 0.8, M.glow, sd + 19); }
   if (LI === "SMOKE") {
     const g = P3(285, 237); let sm = "";
     for (let i = 0; i < 16; i++) { const cx = g.x + jit(sd + i * 3, 240) + i * 18, cy = g.y - 150 - hash(sd + i * 5) * 700 - i * 14, r = 24 + hash(sd + i * 7) * 70, a = hash(sd + i) * 6.28; sm += shape([[cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.6], [cx + Math.cos(a + 1.9) * r * 1.1, cy + Math.sin(a + 1.9) * r * 0.7], [cx + Math.cos(a + 3.3) * r * 0.5, cy + Math.sin(a + 3.3) * r * 0.3], [cx + Math.cos(a + 4.4) * r * 0.9, cy + Math.sin(a + 4.4) * r * 0.5]], M.smoke, M.smokeT, M.smokeL, sd + i, { raw: true, smooth: true, ink: 2, np: 1 }); }
     for (let i = 0; i < 46; i++) { const x = g.x + jit(sd + i * 9, 160) + (i % 7) * 12, y = g.y - 60 - hash(sd + i * 11) * 900, r = 2 + hash(sd + i * 13) * 3.5; sm += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * 1.8)}" fill="${[M.spark, M.spark2, M.spark3, M.spark4][i % 4]}" opacity="${n(0.5 + 0.5 * hash(sd + i))}"/>`; }
     F += sm;
   }
-  if (LI === "DAWN") for (let i = 0; i < 5; i++) { const u = 254 + i * 14, q = cam.poly([[u, 296, 0], [u + 7, 296, 0], [u - 24, 196, 0], [u - 31, 196, 0]], 14); if (q.length > 2) L += `<path d="${D(q)}" fill="${M.dawn}" opacity=".5" style="mix-blend-mode:screen"/>`; }
-  const lift = o.lift ?? (TH > 0.2 ? 0.12 + 0.86 * clamp((TH - 0.25) / 0.75) : 0);   // a violet haze (Sol's #2F2A6E) keeps the drained states off near-black (A8)
-  if (lift > 0.01) L = `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>` + L;
+  if (LI === "DAWN") for (let i = 0; i < 5; i++) { const u = 254 + i * 14, q = cam.poly([[u, 296, 0], [u + 7, 296, 0], [u - 24, 196, 0], [u - 31, 196, 0]], 14); if (q.length > 2) PL += `<path d="${D(q)}" fill="${M.dawn}" opacity=".5" style="mix-blend-mode:screen"/>`; }
+  // FABLE-CHECK-1 item 3 of the spec (MISSING 3): opts.keyRibbon { u 0..1, to [x, y] px } = the light pouring out of the keyhole into the room (seen from INSIDE), drawn in front of the door
+  if (o.keyRibbon && o.keyRibbon.u > 0) F += keyRibbon(cam, o.keyRibbon, sd);
+  if (PL) PL = softDefs + PL;
   if (L) L = softDefs + L;
   const tf = (s) => cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`;
-  return { back: tf(B), light: tf(L), front: tf(F), cam, at, k: P3(185, 125).s, view: o.view };
+  return { back: tf(Rm + PL + B), light: tf(L), front: tf(F), layers: { room: tf(Rm), pool: tf(PL), props: tf(B) }, cam, at, k: P3(185, 125).s, view: vn };
 }
 export const VIEW_NAMES = Object.keys(VIEWS);
 
