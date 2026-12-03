@@ -7,11 +7,13 @@
   },
   "G": {
    "ref": "engine/voice/targets/legend-grandma-ref.wav",
-   "style": "an old Irish grandmother, soft, firm, certain"
+   "style": "an old Irish grandmother, soft, firm, certain",
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
   },
   "O": {
    "ref": "engine/voice/targets/zoe-girl-D3.wav",
-   "style": "an eleven-year-old Irish girl, bright, then scared"
+   "style": "an eleven-year-old Irish girl, bright, then scared",
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
   }
  },
  "lines": [
@@ -183,5 +185,8 @@
    "...leave it there.",
    "a whisper"
   ]
- ]
+ ],
+ "say": {
+  "L17": "But, she has her comb!"
+ }
 }
