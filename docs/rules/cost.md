@@ -53,6 +53,28 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 - **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
   small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.
 
+## Before Sol is where the money goes now (3 Dec 2026 read, ON TRIAL)
+
+Measured 3 Dec 2026 07:58 UTC from each thread's usage record (list price): Banshee $109 and Krampus $102 at the rough
+draft, before any Sol round (Perchta cost $109 for the whole video). Split for the two: Opus director $39-53, Sonnet
+builders $31-35 (12-16 builders, each loading ~290k), Fable $21-31 (two runs at effort xhigh, ~70 % thinking).
+About 40 % of it is re-reading contexts of 280-380k. The engine tools #440-#444 are used, but they shrink the Sol fix
+phase, which comes after this money is spent.
+
+- **A cost line per phase.** At each phase end the director calls `get_session` on its own session and writes one
+  line in `NOTES.md`: phase, cost so far, context size. Not a budget stop (Jonny, 10 Nov): it makes the spend visible
+  while the video is made, and the delivery ledger row takes the lines from there.
+- **One Fable check means one.** Its numbered fix list goes to a builder; the director checks the fixed sheets.
+  Fable looks again only when Jonny asks or a blocking item is still open after two builder rounds (Banshee ran the
+  check, two fix rounds and a third design fix).
+- **One builder per subject, reading by range.** One builder per character, creature or set, its brief naming that
+  subject's line range in `DESIGN-PEOPLE.md` / `DESIGN-SETS.md`, `tools/svg2d/API.md` for the shared rigs, and
+  nothing else. Board build: one builder per ~15 shots with the `SHOT-SPEC.md` line range of those shots
+  (the Krampus and Banshee specs are 84-86 KB; no builder reads the whole file).
+- **Effort:** the Fable designer runs at high (was xhigh); builders stay at high (Jonny, 3 Dec).
+- **Director thread compacts near ~190k** (environment setting `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, set by Jonny;
+  was 384k). `NOTES.md` is the hand-over, so keep it current at each phase end as rule 1 says.
+
 ## The four rules
 
 1. **A fresh, small context per phase.** The phases are: story (options, script, first-10-s check), design, board build
