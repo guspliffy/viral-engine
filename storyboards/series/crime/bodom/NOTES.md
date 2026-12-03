@@ -1,5 +1,19 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
+## BUILD STATE part 2 (build thread 2, 3 Dec 2026 from 16:15 Berlin)
+- 16:20 main merged in (kit #465/#467/#471: tools/svg2d/lib/kit, docs/rules/character-kit.md, kit/MOVES.md). Look-freeze card sent to Jonny (v2 sheets).
+- Motion sheet read 16:25: only M5 roughly reads; M1 walk no stride, M2 riders stand on a box, M4 is arms out, M8/M9/M11 tip the whole
+  body as a plank, M10 not visible. NOT PROVEN.
+- D6 MOVES CUT BY STAGING (director): no M3 climb-off, M4 jump-down, M6 push, M8 lie-down, M9 kneel, M7 judges. Shot 8 starts with all
+  four already off the bikes (Nils mid-helmet-off M5, Maila beside him, Seppo + Anja walk in from the second bike); shot 11 Nils
+  already lying, only the eyes close; shot 25 the searcher's arm enters from frame top (arm + hand only, line walks behind);
+  shot 31 judges already standing.
+- D7 WALKERS ON THE KIT (oldcel look): carpenter (20), police + crowd (22), searchers (25), K6 blond man (33: kneel-up + walk away),
+  K2 boots close (13) use kit skeleton + kit walk/stand/kneel moves with skins from DESIGN-PEOPLE 5-6 colours. Teens + K1/K3-K5
+  stay on the bodom rig (frozen look).
+- D8 BODOM-RIG MOVES to prove: M2 ride + pillion (seated astride, bumps), M5 helmet off, M10 head bow (readable at phone size),
+  M11 binoculars lower (close faces, shot 34), Seppo pockets key (9). Bag kick (4) + finger twitch (3) are acting on the board.
+
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
