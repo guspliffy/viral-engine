@@ -29,7 +29,7 @@ Starred picks (C1 Gardner 1990, H1, F1, E1). To LOCK before anything is built: a
 | 9 | 16.8 | a flashlight comes down the dark corridor: the second guard back from patrol; the taller cop turns him to the wall too | "Then his partner came back from his round." | footsteps, cuffs | 4 | |
 | 10 | 19.0 | over the guards' heads: the shorter cop leans in to their ears | COP: "This is a robbery." | silence, then trumpet motif | 5 | |
 | 11 | 20.6 | guard POV: grey duct tape wraps across the view, the world goes dark in 3 stripes | "They taped over their eyes..." | tape rips | 4 | |
-| 12 | 22.4 | basement: steam pipe, drip, both guards cuffed to the pipe and a workbench, tape around their heads | "...and cuffed them to pipes in the basement." | pipe drip, low hum of boiler, cellos | 4 | |
+| 12 | 22.4 | basement: steam pipe, drip, both guards cuffed to the pipe and a workbench, tape around their heads | "...and handcuffed them to pipes in the basement." | pipe drip, low hum of boiler, cellos | 4 | |
 | 13 | 25.0 | a gloved hand flips open the guard's wallet; flashlight on his ID card and home address | COP: "We know where you live." | wallet flap | 5 | will they hurt him? |
 | 14 | 27.0 | close on the taped face, sweat runs down from the tape | COP: "Keep quiet... and in a year, you get a reward." | breath | 5 | a reward?! |
 
