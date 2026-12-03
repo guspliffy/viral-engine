@@ -476,6 +476,19 @@ function hkBoys34(K, name, t) {
   const gl = KIT.project(B.grips.L, b1.at, 90), dl = [gl[0] + off[0], gl[1] + off[1]]; logProp({ id: "binoc34.L", at: dl, grip: dl, heldBy: "boy1.lie.L" });
   return b1.svg + HC.binocSvg(B, b1.at, KIT.project, off) + b2.svg;
 }
+
+// 34: looking along the spit the far shore (world z 100) is the shore\'s stepped-card rows, which read as tower blocks at this height. Here: the same dark ridge line, with real pines (the shore lib\'s pineSvg, dark background rows) standing on it.
+function farPines(K, Ls, name, t, B) {
+  const M = S.LIGHT[name].mat, col = S.hazeCol(name, mix(M.pine.lit, M.pine.shade, 0.5), 100), top = [];
+  for (let x = -250; x <= 250.01; x += 4) top.push([x, 1.8 + 1.3 * (0.5 + 0.5 * sin(x * 0.07 + 1)) + 0.9 * h2(Math.round(x), 4, 6), 100]);
+  const q = P3(K, top.concat([[250, -0.25, 100], [-250, -0.25, 100]])); let s = q ? `<path d="${pth(q)}Z" fill="${col}"/>` : "";
+  for (let r = 0; r < 2; r++) for (let x = -200; x <= 200; x += 3.4) {
+    const px = x + 1.4 * (h2(x * 3, r, 9) - 0.5) + 1.7 * r, pz = 101 + 3 * r + h2(x * 5, r, 3), b = [px, 1.5, pz], d = dep(K, b); if (d < 5) continue;
+    const sx = 540 + K.f3 * toCam(K, b)[0] / d; if (sx < -260 || sx > 1340) continue;
+    B.add(b, SH.pineSvg(K, Ls, name, t, px, pz, 700 + Math.round(x * 2) + 91 * r, { full: false, dark: true, shadow: false }).svg, 0);
+  }
+  return s;
+}
 let glintPt = null;
 const hyBino = (up) => humpY(1.7, 67.1) + lerp(0.1, 0.3, up), shadowBino = [];
 // two grebes at (6, -0.25, 58): one dives at 2 s
@@ -491,7 +504,7 @@ function grebes(K, Ls, name, t, B, tShot) {
 }
 export function spitInto(K, t, o = {}, B) {
   ID = 0; const name = "DAWN", Ls = S.lights(name, { lamp: 0 }); shadowBino.length = 0;
-  const under = SH.shoreInto(K, t, { light: name, farBlur: false, ...(o.shore || {}) }, B), st = o.tent ?? "STANDING", tentO = { light: name };
+  const under = SH.shoreInto(K, t, { light: name, farBlur: false, ...(o.farPines ? { farShore: false } : {}), ...(o.shore || {}) }, B), st = o.tent ?? "STANDING", tentO = { light: name };
   if (st === "FLAT") tentO.state = "FLAT"; else if (st === "SHAKE") { tentO.state = "STANDING"; tentO.amp = o.amp ?? 1; } else if (st === "COLLAPSE") tentO.tc = o.tc ?? 0; else tentO.state = "STANDING";
   let tentFx = "";
   if (st !== "NONE") {
@@ -505,7 +518,7 @@ export function spitInto(K, t, o = {}, B) {
     if (q2) { let rp = ""; for (let k = 0; k < 7; k++) { const a = q2[0], b = q2[3], yy = lerp(a[1], b[1], k / 6) + 3 * sin(t * 2 + k), x0 = lerp(a[0], b[0], k / 6) - 8, x1 = lerp(q2[1][0], q2[2][0], k / 6) + 8; rp += `<path d="M${n(x0)},${n(yy)}L${n(x1)},${n(yy)}" stroke="#7f9ccc" stroke-width="4" opacity="0.7" stroke-dasharray="${40 + 17 * k} ${16 + 5 * k}"/>`; }
       tentFx += `<g opacity="0.6"><path d="${pth(q2)}Z" fill="#d6dcec" stroke="#8a9cc0" stroke-width="3"/></g>` + rp; }
   }
-  const ground = spitSvg(K, Ls, name, t, o, B) + spitWater(K, name, t);
+  const ground = spitSvg(K, Ls, name, t, o, B) + spitWater(K, name, t) + (o.farPines ? farPines(K, Ls, name, t, B) : "");
   spitReeds(K, Ls, name, t, B); grebes(K, Ls, name, t, B, o.tShot ?? t);
   if (o.boys !== false) boysSvg(K, Ls, name, t, o, B);
   return under + tentFx + ground + shadowBino.join("");
@@ -581,7 +594,7 @@ export function floorHand(K, t, tShot = t) {
   const ph = proj(K, hand); if (!ph) return ""; const d = dep(K, hand), k = K.f3 / d, ang = -PI / 2 + 0.25, L = Math.max(900, 2100 - ph[1] * 0);
   const top = [ph[0] + Math.cos(ang) * 0 + 120, -160 - 400 * enter]; const dx = top[0] - ph[0], dy = top[1] - ph[1], m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m;
   let s = "";
-  const fing = T >= 3.6 ? 1 : 0, dd = Math.hypot(top[0] - ph[0], top[1] - ph[1]), sc = 0.12 * k / 280, angD = Math.atan2(-ux, uy) * 180 / PI, shp = HC.searchHand({ grip: [ph[0], ph[1]], ang: angD, w: sc * 260, pose: fing ? "pinch" : "open", forearm: dd * 0.55, sleeve: { col: "#5e5868", len: dd, cuff: "rolled" }, owner: "search.hand" });
+  const fing = T >= 3.6 ? 1 : 0, dd = Math.hypot(top[0] - ph[0], top[1] - ph[1]), sc = 0.15 * k / 280, angD = Math.atan2(-ux, uy) * 180 / PI, shp = HC.searchHand({ grip: [ph[0], ph[1]], ang: angD, w: sc * 260, pose: fing ? "pinch" : "palm", forearm: 0, sleeve: { col: "#7a6e84", len: dd, cuff: "rolled" }, owner: "search.hand" });
   s = `<g>${shp}</g>`;
   void L; return s;
 }
@@ -646,7 +659,7 @@ export function farFrame(id, t, o = {}) {
   }
   if (id === "32" || id === "34") {
     const pose = id === "32" ? { up: 0, point: clamp((t - 3.3) / 0.4), swing: easeIO((t - 3.8) / 0.5) } : { up: easeIO((t - 0.3) / 0.6), point: 0, swing: 0 };
-    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - (t - 0.35) / 0.45) : 0, boys: people && id === "32", hk: true, tShot: t }, B);
+    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - (t - 0.35) / 0.45) : 0, boys: people && id === "32", hk: true, farPines: id === "34", tShot: t }, B);
     const ps = id === "32" ? S.passer(K, "DAWN", t, { kind: "reeds", t0: 0.5, dur: 0.55, dir: 1, d: 0.6, zone: "low", seed: 3 }) : "";
     // the rim glint rides ON TOP of the boys (a flare, never hidden): the same circle + 4-point star as the props lib draws on the rim (shot 12's glint), size 38 px x g
     let gfx = ""; if (id === "32" && glintPt) { const rp = proj(K, glintPt.p), g = glintPt.g; if (rp) gfx = `<circle cx="${n(rp[0])}" cy="${n(rp[1])}" r="${n(7 + 14 * g)}" fill="#fff8e2" opacity="${n(0.5 * g)}"/>${glint(rp[0], rp[1], 38 * g, "#fffaf0")}`; }
