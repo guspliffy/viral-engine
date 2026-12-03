@@ -12554,6 +12554,630 @@
    ]
   },
   {
+   "id": "bs-p01",
+   "kind": "music",
+   "files": [
+    "bs-p01/bs-p01-01.ogg",
+    "bs-p01/bs-p01-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "Close-recorded acoustic cello and viola with a single D uilleann-pipe chanter. Quarter = 80, D Phrygian, p to mp and back to p. Immediate dry bowed G3, short staggered notes, cold and urgent. Thin sharply at 7.0 s. At 9.2 s play one detached chanter D5 for 0.30 s, followed by open space. Chanter only with drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8501,
+    8504
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p01/bs-p01-01.ogg",
+     "seed": 8501,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.08,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p01/bs-p01-02.ogg",
+     "seed": 8504,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.124,
+     "loudnessLUFS": -15.9
+    }
+   ]
+  },
+  {
+   "id": "bs-p02",
+   "kind": "music",
+   "files": [
+    "bs-p02/bs-p02-01.ogg",
+    "bs-p02/bs-p02-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8511,
+    8513
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p02/bs-p02-01.ogg",
+     "seed": 8511,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.079,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p02/bs-p02-02.ogg",
+     "seed": 8513,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.077,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p03",
+   "kind": "music",
+   "files": [
+    "bs-p03/bs-p03-01.ogg",
+    "bs-p03/bs-p03-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close acoustic cello, viola and D uilleann-pipe chanter, quarter = 80, D Phrygian, pp to p. Two low short string responses with air between them, as if someone has recognised a sound. At 5.0 s play chanter D5 eighth then E-flat5 eighth with clean tongueless breaks and a dry stop. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8522,
+    8521
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p03/bs-p03-01.ogg",
+     "seed": 8522,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.013,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p03/bs-p03-02.ogg",
+     "seed": 8521,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.056,
+     "loudnessLUFS": -15.7
+    }
+   ]
+  },
+  {
+   "id": "bs-p04",
+   "kind": "music",
+   "files": [
+    "bs-p04/bs-p04-01.ogg",
+    "bs-p04/bs-p04-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close acoustic chamber strings, cello and viola leading with short low bows. Quarter = 80, D Phrygian, pp to mp. Something is circling the cottage. Move through D4, E-flat4, C4 and A3. Start with about 1.2 s between attacks and compress to about 0.5 s, then release into a clean gap by 6.4 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8531,
+    8534
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p04/bs-p04-01.ogg",
+     "seed": 8531,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.081,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p04/bs-p04-02.ogg",
+     "seed": 8534,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.07,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p05",
+   "kind": "music",
+   "files": [
+    "bs-p05/bs-p05-01.ogg",
+    "bs-p05/bs-p05-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic viola and cello, quarter = 80, D Phrygian, p to mp. Two short, agitated strokes on G3 and E-flat4 in the first second, as hands rush to the fire. Give the strokes distinct attacks and choke all resonance by 1.1 s. Leave empty edit space after the phrase. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8544,
+    8543
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p05/bs-p05-01.ogg",
+     "seed": 8544,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.058,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p05/bs-p05-02.ogg",
+     "seed": 8543,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.081,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p06",
+   "kind": "music",
+   "files": [
+    "bs-p06/bs-p06-01.ogg",
+    "bs-p06/bs-p06-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8551,
+    8554
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p06/bs-p06-01.ogg",
+     "seed": 8551,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.125,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p06/bs-p06-02.ogg",
+     "seed": 8554,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.138,
+     "loudnessLUFS": -15.9
+    }
+   ]
+  },
+  {
+   "id": "bs-p07",
+   "kind": "music",
+   "files": [
+    "bs-p07/bs-p07-01.ogg",
+    "bs-p07/bs-p07-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close dry acoustic chamber strings, first and second violins, viola and cello. Quarter = 80, D Phrygian, f for one menacing 0.20 s down-bow stab at the start. Voice D4, E-flat4, A4 and D5 across the quartet. Cut the bow and room hard, leaving silence after the stab. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8564,
+    8562
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p07/bs-p07-01.ogg",
+     "seed": 8564,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.008,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p07/bs-p07-02.ogg",
+     "seed": 8562,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p08",
+   "kind": "music",
+   "files": [
+    "bs-p08/bs-p08-01.ogg",
+    "bs-p08/bs-p08-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Solo acoustic Irish fiddle, 3/4, quarter = 80, D major, p. A warm, relieved lullaby, with the first note played against open D4. Start at the head with D5 eighth, E5 eighth, F-sharp5 quarter, D5 quarter. Release gently by 2.25 s and leave clean space. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8571,
+    8574
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p08/bs-p08-01.ogg",
+     "seed": 8571,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.045,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p08/bs-p08-02.ogg",
+     "seed": 8574,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.061,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p09",
+   "kind": "music",
+   "files": [
+    "bs-p09/bs-p09-01.ogg",
+    "bs-p09/bs-p09-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "Close acoustic viola and cello, quarter = 80, D Phrygian, pp to mp back to pp. Leave space at the head for a far sound, then short, changing-pitch phrases gain urgency after about 2.4 s. Thin by 4.2 s as the feeling turns inward. At 7.0 s play only a short cello A3 and let it go. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8583,
+    8582
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p09/bs-p09-01.ogg",
+     "seed": 8583,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.021,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "bs-p09/bs-p09-02.ogg",
+     "seed": 8582,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.019,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p10",
+   "kind": "music",
+   "files": [
+    "bs-p10/bs-p10-01.ogg",
+    "bs-p10/bs-p10-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Dry acoustic cello, D uilleann-pipe chanter and solo Irish fiddle, 3/4, quarter = 80, pp to p to pp. Tender and grave. Short cello entrance. At 0.60 s play chanter D5 eighth, E-flat5 eighth, A4 quarter in D Phrygian. At 4.20 s both soloists play D5 eighth together, chanter releases, and fiddle alone plays E5 eighth, F-sharp5 quarter, D5 quarter in D major. Leave a gap, then offer a separate soft fiddle D5 and two spaced quiet cello notes for the vigil. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8594,
+    8591
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p10/bs-p10-01.ogg",
+     "seed": 8594,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.097,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p10/bs-p10-02.ogg",
+     "seed": 8591,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.1,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p11",
+   "kind": "music",
+   "files": [
+    "bs-p11/bs-p11-01.ogg",
+    "bs-p11/bs-p11-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic viola and D uilleann-pipe chanter, 3/4, quarter = 80, D Phrygian, pp. Cold evidence at daybreak. Start with a dry viola A4, about 0.18 s. At 0.25 s enter with chanter D5 eighth, E-flat5 eighth, A4 quarter, D5 quarter. One statement, then clean space. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8604,
+    8602
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p11/bs-p11-01.ogg",
+     "seed": 8604,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p11/bs-p11-02.ogg",
+     "seed": 8602,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.059,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p12",
+   "kind": "music",
+   "files": [
+    "bs-p12/bs-p12-01.ogg",
+    "bs-p12/bs-p12-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic cello pizzicato and one viola bow stroke, quarter = 80, D Phrygian, pp to p. Bare and uneasy, with the space of a wet street. Two isolated plucks on A3 and E-flat4, then a short detached viola D4 at about 2.6 s. Release promptly and leave room for the final spoken warning. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8612,
+    8614
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p12/bs-p12-01.ogg",
+     "seed": 8612,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.116,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "bs-p12/bs-p12-02.ogg",
+     "seed": 8614,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.159,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
    "id": "kr-m01",
    "kind": "music",
    "files": [

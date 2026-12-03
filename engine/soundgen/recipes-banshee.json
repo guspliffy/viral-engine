@@ -1,0 +1,763 @@
+{
+ "_note": "Banshee (3 Dec 2026): 12 music pieces P01-P12 from storyboards/series/legend/banshee/SOL-MUSIC.md section 4 (prompt verbatim + acoustic suffix; free-time cues: whole takes, bars fractional only to set the take length: bars*3+6 s = the source length) + sfx named in SHOT-SPEC.md. No synth/drone/pad/hum (Jonny 30 Nov + 2 Dec).",
+ "sfx": [
+  {
+   "id": "bs-keen-close",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "keen",
+    "voice",
+    "close"
+   ],
+   "prompts": [
+    "a woman's wordless keening wail close to a window, a caught inhale then a sudden open cry that breaks as it falls into a ragged release, one voice, dry, night, realistic, no music",
+    "close mic wordless woman crying out a long mournful cry, voice cracking and falling, unpitched, Irish folk lament, no words, night, realistic, no music"
+   ],
+   "seeds": [
+    8411,
+    8412,
+    8413
+   ],
+   "gain": 0.5,
+   "label": "a woman's wordless mournful keening cry, close, realistic, no music"
+  },
+  {
+   "id": "bs-keen-far",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "keen",
+    "voice",
+    "far"
+   ],
+   "prompts": [
+    "a distant woman's wordless keening cry across a dark field at night, far away, faint, breaking and falling, one voice, windy, realistic, no music",
+    "far away wordless woman wail outdoors at night, thin and distant, ragged end, no words, realistic, no music"
+   ],
+   "seeds": [
+    8421,
+    8422,
+    8423
+   ],
+   "gain": 0.5,
+   "label": "a distant woman's wordless wail far away at night, realistic, no music"
+  },
+  {
+   "id": "bs-sob",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "sob",
+    "voice"
+   ],
+   "prompts": [
+    "one short wet sob of a woman, a caught breath and a broken sob, close, dry, no words, quiet, realistic, no music",
+    "a single short sobbing gasp of a crying woman, close mic, wordless, realistic, no music"
+   ],
+   "seeds": [
+    8431,
+    8432,
+    8433
+   ],
+   "gain": 0.5,
+   "label": "a short wet sob of a crying woman, realistic, no music"
+  },
+  {
+   "id": "bs-shriek",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "scream",
+    "voice"
+   ],
+   "prompts": [
+    "a fierce woman's shriek, a sudden piercing scream that breaks and cracks at the top, wordless, very close, furious and terrifying, dry, realistic, no music",
+    "one furious high wild woman's scream, raw and ragged, close, no words, night, realistic, no music"
+   ],
+   "seeds": [
+    8441,
+    8442,
+    8443
+   ],
+   "gain": 0.6,
+   "label": "a fierce piercing woman's shriek, realistic, no music"
+  },
+  {
+   "id": "bs-nails-glass",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2.5
+   ],
+   "duration": 10,
+   "tags": [
+    "nails",
+    "glass"
+   ],
+   "prompts": [
+    "long fingernails dragged slowly down a pane of window glass, a thin squeal, close, three slow drags with pauses, realistic, no music",
+    "fingernails scraping and squealing down a glass window pane, slow, creepy, close, realistic, no music"
+   ],
+   "seeds": [
+    8451,
+    8452,
+    8453
+   ],
+   "gain": 0.5,
+   "label": "fingernails dragged squealing down window glass, realistic, no music"
+  },
+  {
+   "id": "bs-nails-wood",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "nails",
+    "wood"
+   ],
+   "prompts": [
+    "fingernails scratching and scraping along a rough wooden door, slow searching dry scratches, close, realistic, no music",
+    "fingers feeling and scrabbling along wood grain, scratching nails on an old wooden window frame, close, realistic, no music"
+   ],
+   "seeds": [
+    8461,
+    8462,
+    8463
+   ],
+   "gain": 0.5,
+   "label": "fingernails scratching on rough wood, realistic, no music"
+  },
+  {
+   "id": "bs-knock",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.7
+   ],
+   "duration": 10,
+   "tags": [
+    "knock",
+    "door"
+   ],
+   "prompts": [
+    "three slow loud knocks with a fist on a heavy old wooden cottage door, dry, close, a pause between each, realistic, no music",
+    "a single hard knock on an oak door, dry, close, then silence, realistic, no music"
+   ],
+   "seeds": [
+    8471,
+    8472,
+    8473
+   ],
+   "gain": 0.5,
+   "label": "a single knock on a wooden door, realistic, no music"
+  },
+  {
+   "id": "bs-cups",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "cups",
+    "rattle"
+   ],
+   "prompts": [
+    "clay and tin cups rattling on a wooden dresser shelf, shaking, close, a short rattle and settle, realistic, no music",
+    "crockery cups rattling together on a shelf as the table shakes, short, realistic, no music"
+   ],
+   "seeds": [
+    8481,
+    8482,
+    8483
+   ],
+   "gain": 0.5,
+   "label": "cups rattling on a shelf, realistic, no music"
+  },
+  {
+   "id": "bs-coals",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "fire",
+    "coals",
+    "sparks"
+   ],
+   "prompts": [
+    "a turf fire flaring up as coals are stirred, a sudden roar of flames and a spray of crackling sparks, close, realistic, no music",
+    "poker stirring red hot coals, embers crackle and spark and a gust of fire roars, cottage hearth, realistic, no music"
+   ],
+   "seeds": [
+    8491,
+    8492,
+    8493
+   ],
+   "gain": 0.5,
+   "label": "a fire roaring up with crackling sparks, realistic, no music"
+  },
+  {
+   "id": "bs-latch",
+   "kind": "oneshot",
+   "len": [
+    0.05,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "latch",
+    "click"
+   ],
+   "prompts": [
+    "a single metallic click of an iron door latch lifting, dry, close, sharp, one click then silence, realistic, no music",
+    "an old iron thumb latch on a cottage door clicks once, close, dry, realistic, no music"
+   ],
+   "seeds": [
+    8501,
+    8502,
+    8503
+   ],
+   "gain": 0.5,
+   "label": "one iron latch click, realistic, no music"
+  },
+  {
+   "id": "bs-creak",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "creak",
+    "window"
+   ],
+   "prompts": [
+    "a small slow creak of a wooden window casement opening a crack, old hinge, close, quiet, realistic, no music",
+    "an old wooden casement window creaking open an inch, dry hinge, quiet, realistic, no music"
+   ],
+   "seeds": [
+    8511,
+    8512,
+    8513
+   ],
+   "gain": 0.5,
+   "label": "a small slow creak of an old wooden casement, realistic, no music"
+  },
+  {
+   "id": "bs-breath",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "breath",
+    "voice"
+   ],
+   "prompts": [
+    "a close slow breath of a woman right outside a window, a long inhale and a soft exhale, quiet, wet, no words, realistic, no music",
+    "a woman breathing slowly close to the glass, a cold exhale, quiet, no words, realistic, no music"
+   ],
+   "seeds": [
+    8521,
+    8522,
+    8523
+   ],
+   "gain": 0.4,
+   "label": "a slow close breath, realistic, no music"
+  },
+  {
+   "id": "bs-snuff",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "candle",
+    "snuff"
+   ],
+   "prompts": [
+    "a candle flame being blown out, a short puff of breath and a tiny hiss, close, dry, realistic, no music",
+    "one breath blowing out a candle with a soft hiss, quiet, close, realistic, no music"
+   ],
+   "seeds": [
+    8531,
+    8532,
+    8533
+   ],
+   "gain": 0.4,
+   "label": "a candle blown out with a breath, realistic, no music"
+  },
+  {
+   "id": "bs-snap",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "snap",
+    "tongs"
+   ],
+   "prompts": [
+    "a sudden hard snap of a hand grabbing iron tongs and yanking, metal clack and a snap, dry, close, realistic, no music",
+    "a metallic snap and clack of iron tongs gripped and yanked hard, short, dry, realistic, no music"
+   ],
+   "seeds": [
+    8541,
+    8542,
+    8543
+   ],
+   "gain": 0.5,
+   "label": "a hard snap and yank of iron tongs, realistic, no music"
+  },
+  {
+   "id": "bs-clang",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "clang",
+    "iron",
+    "flagstone"
+   ],
+   "prompts": [
+    "a heavy iron tongs falling and clanging on stone flagstones, a loud metallic clang with a ringing bounce, close, realistic, no music",
+    "a big iron tool dropped hard on a stone floor, clang and ring, cottage, realistic, no music"
+   ],
+   "seeds": [
+    8551,
+    8552,
+    8553
+   ],
+   "gain": 0.6,
+   "label": "iron tongs clanging on a stone floor, realistic, no music"
+  },
+  {
+   "id": "bs-wind",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "wind",
+    "night",
+    "ambience"
+   ],
+   "prompts": [
+    "cold wind blowing around a stone cottage at night, steady gusts, whistling gently in the eaves, outdoors, no voices, realistic, no music",
+    "night wind in dry grass and around a thatch roof, gusting, no voices, realistic, no music"
+   ],
+   "seeds": [
+    8561,
+    8562,
+    8563
+   ],
+   "gain": 0.3,
+   "label": "wind blowing around a cottage at night, realistic, no music"
+  },
+  {
+   "id": "bs-day",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "stream",
+    "birds",
+    "day",
+    "ambience"
+   ],
+   "prompts": [
+    "a small stream babbling over stones with songbirds singing in a misty Irish morning, gentle, no wind, realistic, no music",
+    "a brook flowing and robins and blackbirds chirping, quiet daylight countryside, realistic, no music"
+   ],
+   "seeds": [
+    8571,
+    8572,
+    8573
+   ],
+   "gain": 0.3,
+   "label": "a stream and birdsong in daylight, realistic, no music"
+  },
+  {
+   "id": "bs-room",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "room",
+    "ambience"
+   ],
+   "prompts": [
+    "quiet room tone of a small stone cottage at night, a faint low fire crackle, a clock ticking softly, very quiet, no voices, realistic, no music",
+    "very quiet indoor night room ambience, tiny creaks and a soft distant fire, no voices, realistic, no music"
+   ],
+   "seeds": [
+    8581,
+    8582,
+    8583
+   ],
+   "gain": 0.25,
+   "label": "quiet room tone of a cottage at night, realistic, no music"
+  },
+  {
+   "id": "bs-dawn",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "birds",
+    "morning",
+    "ambience"
+   ],
+   "prompts": [
+    "morning birdsong at dawn, blackbirds and wrens singing outside a cottage, quiet, cool air, no voices, realistic, no music",
+    "early morning birds chirping softly, daybreak, countryside, no wind, realistic, no music"
+   ],
+   "seeds": [
+    8591,
+    8592,
+    8593
+   ],
+   "gain": 0.3,
+   "label": "birdsong at dawn, realistic, no music"
+  },
+  {
+   "id": "bs-rain",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "rain",
+    "street",
+    "ambience"
+   ],
+   "prompts": [
+    "steady rain falling on a wet cobbled street at night, drops on stone and puddles, no thunder, no voices, realistic, no music",
+    "night rain on a village street, gutters trickling, quiet, no voices, realistic, no music"
+   ],
+   "seeds": [
+    8601,
+    8602,
+    8603
+   ],
+   "gain": 0.35,
+   "label": "steady rain on a wet street at night, realistic, no music"
+  },
+  {
+   "id": "bs-chair",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "chair",
+    "rock",
+    "creak"
+   ],
+   "prompts": [
+    "a wooden rocking chair rocking slowly and creaking a little, then settling still, close, quiet, realistic, no music",
+    "a small slow creak of an old rocker moving once and stopping, wood on a stone floor, realistic, no music"
+   ],
+   "seeds": [
+    8611,
+    8612,
+    8613
+   ],
+   "gain": 0.4,
+   "label": "a rocking chair creaking slowly, realistic, no music"
+  },
+  {
+   "id": "bs-steps",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.9
+   ],
+   "duration": 10,
+   "tags": [
+    "steps",
+    "wet",
+    "street"
+   ],
+   "prompts": [
+    "slow footsteps of one person in boots walking on a wet cobblestone street, puddle splashes, close, evenly spaced, realistic, no music",
+    "wet shoe footsteps splashing in puddles on stone road at night, slow walking, realistic, no music"
+   ],
+   "seeds": [
+    8621,
+    8622,
+    8623
+   ],
+   "gain": 0.5,
+   "label": "a single wet footstep on a cobbled street, realistic, no music"
+  },
+  {
+   "id": "bs-fire",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "fire",
+    "crackle",
+    "ambience"
+   ],
+   "prompts": [
+    "a quiet turf fire crackling steadily in a cottage hearth, soft pops and settling embers, close, no voices, realistic, no music",
+    "a small hearth fire burning low, gentle crackle and pops, indoors, realistic, no music"
+   ],
+   "seeds": [
+    8631,
+    8632,
+    8633
+   ],
+   "gain": 0.3,
+   "label": "a quiet fire crackling in a hearth, realistic, no music"
+  }
+ ],
+ "music": [
+  {
+   "id": "bs-p01",
+   "bpm": 80,
+   "bars": 2.0,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close-recorded acoustic cello and viola with a single D uilleann-pipe chanter. Quarter = 80, D Phrygian, p to mp and back to p. Immediate dry bowed G3, short staggered notes, cold and urgent. Thin sharply at 7.0 s. At 9.2 s play one detached chanter D5 for 0.30 s, followed by open space. Chanter only with drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8501,
+    8502,
+    8503,
+    8504
+   ]
+  },
+  {
+   "id": "bs-p02",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "warm",
+   "free": true,
+   "prompts": [
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8511,
+    8512,
+    8513,
+    8514
+   ]
+  },
+  {
+   "id": "bs-p03",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close acoustic cello, viola and D uilleann-pipe chanter, quarter = 80, D Phrygian, pp to p. Two low short string responses with air between them, as if someone has recognised a sound. At 5.0 s play chanter D5 eighth then E-flat5 eighth with clean tongueless breaks and a dry stop. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8521,
+    8522,
+    8523,
+    8524
+   ]
+  },
+  {
+   "id": "bs-p04",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close acoustic chamber strings, cello and viola leading with short low bows. Quarter = 80, D Phrygian, pp to mp. Something is circling the cottage. Move through D4, E-flat4, C4 and A3. Start with about 1.2 s between attacks and compress to about 0.5 s, then release into a clean gap by 6.4 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8531,
+    8532,
+    8533,
+    8534
+   ]
+  },
+  {
+   "id": "bs-p05",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Dry acoustic viola and cello, quarter = 80, D Phrygian, p to mp. Two short, agitated strokes on G3 and E-flat4 in the first second, as hands rush to the fire. Give the strokes distinct attacks and choke all resonance by 1.1 s. Leave empty edit space after the phrase. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8541,
+    8542,
+    8543,
+    8544
+   ]
+  },
+  {
+   "id": "bs-p06",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8551,
+    8552,
+    8553,
+    8554
+   ]
+  },
+  {
+   "id": "bs-p07",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close dry acoustic chamber strings, first and second violins, viola and cello. Quarter = 80, D Phrygian, f for one menacing 0.20 s down-bow stab at the start. Voice D4, E-flat4, A4 and D5 across the quartet. Cut the bow and room hard, leaving silence after the stab. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8561,
+    8562,
+    8563,
+    8564
+   ]
+  },
+  {
+   "id": "bs-p08",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "warm",
+   "free": true,
+   "prompts": [
+    "Solo acoustic Irish fiddle, 3/4, quarter = 80, D major, p. A warm, relieved lullaby, with the first note played against open D4. Start at the head with D5 eighth, E5 eighth, F-sharp5 quarter, D5 quarter. Release gently by 2.25 s and leave clean space. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8571,
+    8572,
+    8573,
+    8574
+   ]
+  },
+  {
+   "id": "bs-p09",
+   "bpm": 80,
+   "bars": 2.0,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close acoustic viola and cello, quarter = 80, D Phrygian, pp to mp back to pp. Leave space at the head for a far sound, then short, changing-pitch phrases gain urgency after about 2.4 s. Thin by 4.2 s as the feeling turns inward. At 7.0 s play only a short cello A3 and let it go. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8581,
+    8582,
+    8583,
+    8584
+   ]
+  },
+  {
+   "id": "bs-p10",
+   "bpm": 80,
+   "bars": 3.3333,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Dry acoustic cello, D uilleann-pipe chanter and solo Irish fiddle, 3/4, quarter = 80, pp to p to pp. Tender and grave. Short cello entrance. At 0.60 s play chanter D5 eighth, E-flat5 eighth, A4 quarter in D Phrygian. At 4.20 s both soloists play D5 eighth together, chanter releases, and fiddle alone plays E5 eighth, F-sharp5 quarter, D5 quarter in D major. Leave a gap, then offer a separate soft fiddle D5 and two spaced quiet cello notes for the vigil. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8591,
+    8592,
+    8593,
+    8594
+   ]
+  },
+  {
+   "id": "bs-p11",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Dry acoustic viola and D uilleann-pipe chanter, 3/4, quarter = 80, D Phrygian, pp. Cold evidence at daybreak. Start with a dry viola A4, about 0.18 s. At 0.25 s enter with chanter D5 eighth, E-flat5 eighth, A4 quarter, D5 quarter. One statement, then clean space. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8601,
+    8602,
+    8603,
+    8604
+   ]
+  },
+  {
+   "id": "bs-p12",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Dry acoustic cello pizzicato and one viola bow stroke, quarter = 80, D Phrygian, pp to p. Bare and uneasy, with the space of a wet street. Two isolated plucks on A3 and E-flat4, then a short detached viola D4 at about 2.6 s. Release promptly and leave room for the final spoken warning. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    8611,
+    8612,
+    8613,
+    8614
+   ]
+  }
+ ]
+}
