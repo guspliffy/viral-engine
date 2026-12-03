@@ -291,9 +291,9 @@ export function shots(K) {
     // FIX 5: no empty saddle: the riders sit it (FIX-P1-1 option 2: the riders' legs + stirrups; the whole pair, Lukas covered, so the crop still reads horse-with-riders)
     const rd = K.riders({ x: sd.x, y: sd.y, k: 27 * 6.5, yaw: 75, rot: sd.rot * 0.5 }, "A", { lean: 14, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, { lukas: { cover: 1 } });
     const lift = E01((tt - 22.40) / 1.2), fx = lerp(420, 620, lift), fy = lerp(1500, 900, lift) - 140 * Math.sin(Math.PI * lift) * 0.6;
-    const fl = ED.flower(fx, fy, 19.2, { floating: 1, open: 1, t: tt }), halo = E.flowerHalo(fx, fy, 1);   // item 17: flower k x1.6, halo alpha 0.5 of before (petals read)
+    const fl = ED.flower(fx, fy, 14, { floating: 1, open: 1, t: tt, glow: 0.6, frost: 0.4 }), halo = E.flowerHalo(fx, fy, 0.7);   // item 17: flower k x1.6, halo alpha 0.5 of before (petals read)
     let motes = ""; if (tt > 22.40) for (let i = 0; i < 3; i++) { const a = clamp((tt - 22.40 - i * 0.18) / 0.9); if (a > 0 && a < 1) motes += `<circle cx="${(fx - 20 + 30 * i - 40 * a).toFixed(1)}" cy="${(fy + 60 + 120 * a).toFixed(1)}" r="${6 - 2 * i}" fill="${Mc().flowerL}" opacity="${(0.8 * (1 - a)).toFixed(2)}"/>`; }
-    return r.layers.back + E.frame(cam, h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>` + halo + fl + motes) + r.layers.front;
+    return r.layers.back + E.frame(cam, h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>` + halo + fl.svg + motes) + r.layers.front;
   }, { capY: 420 });
 
   // ================================================================ 12
@@ -301,11 +301,11 @@ export function shots(K) {
     const tt = x.tt, th = 0.5;
     return K.push(lerp(1.0, 1.06, E01(u / x.d)), 500, 1150, () => {
       const rg = rigBack(tt, th), re = E01((tt - 23.80) / 0.80);
-      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -15 }, talk: K.talk("L07", tt), expr: { open: 0.75, brow: 0.3, look: -0.7, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(600, 440, re), lerp(1300, 1080, re)], pose: tt < 24.0 ? "hold" : "open", elbow: 1, front: true } } }, { fit: { who: "lukas", at: [720, 1000], k: 300 }, lukas: { cover: 1, gap: 1 } });
-      const fl = ED.flower(380, 1050, 10, { floating: 1, open: 1, t: tt });
+      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -15 }, talk: K.talk("L07", tt), expr: { open: 0.75, brow: 0.3, look: -0.7, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(600, 440, re), lerp(1300, 1140, re)], pose: tt < 24.0 ? "hold" : "open", elbow: 1, front: true } } }, { fit: { who: "lukas", at: [720, 1000], k: 300 }, lukas: { cover: 1, gap: 1 } });
+      const fl = ED.flower(370, 1010, 11, { floating: 1, open: 1, t: tt, glow: 0.6, frost: 0.4 });
       K.face(rd.AL.head[0], rd.AL.head[1], 110);
       // item 11 (SOL-P1): glow radius 0.6 of before (rings 150 -> 90, halo k 2 -> 1.2) so the hand and the petals read; the arm (hands.R.front) comes out over the cloak opening
-      return rg.svg + rd.svg + E.rings(400, 1050, 90, "#cfe6ff", 0.3) + E.flowerHalo(380, 1050, 1.2) + fl;
+      return rg.svg + rd.svg + E.rings(380, 1010, 70, "#cfe6ff", 0.15) + E.flowerHalo(370, 1010, 0.6) + fl.svg;
     });
   }, { capY: 420 });
 

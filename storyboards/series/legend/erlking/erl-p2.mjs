@@ -56,7 +56,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.3;
     return K.push(lerp(1.0, 1.08, E01(u / x.d)), 540, 1400, () => {
       LK.mood(th);
-      const r = E.willows(E.CAM.willows, tt, { view: "low", light: "WF", threat: th, ph: 0 }); LK.mood(th);
+      const r = E.willows(E.CAM.willows, tt, { view: "low", light: "WF", threat: th, ph: 0, pool: false }); LK.mood(th);
       const e = E01(u / x.d), tg = tongue(230 - 40 * (1 - e), 1500 - 20 * e, 120 + 420 * e, 120, 91, 0.85, { curl: 1.3 });   // one tongue curling round the 3rd trunk
       return r.svg + tg;
     });
@@ -138,7 +138,7 @@ export function shots(K) {
       const rd = pair({ fAt: [690, 880 + bob], fk: 330, lAt: [480, 1180 + bob], lk: 277, yaw: 70,
         poseF: { lean: 6, head: { nod: 14 * E01((tt - 46.20) / 0.25) }, expr: { open: 1, brow: 0.2, look: 0.6 } },
         poseL: (c) => ({ head: { tilt: -14, nod: -25 }, talk: K.talk("L13", tt), expr: { open: 1.1, brow: 0.5, look: 0.4, lookY: -0.6 },
-          hands: { L: (() => { const a = c.fAnchor("fEdge"), kU = c.atL.k / 22.7, dip = 4 * kU * Math.max(tug(45.30), tug(46.40)); return { on: undefined, px: [a[0] + 120 * (1 - reach), a[1] + 200 * (1 - reach) + dip], pose: "grip" }; })() } }),
+          hands: { L: { px: [480 + 20 * c.atL.k / 22.7, 1180 + 14.5 * c.atL.k], pose: "rest" } } }),
         o: { father: { light: "moon" }, lukas: { light: "moon" } } });
       K.face(rd.A.head[0], rd.A.head[1], 100); K.face(rd.AL.head[0], rd.AL.head[1], 100);
       const fe = rd.A.gripL ?? rd.A.head;
@@ -272,14 +272,14 @@ export function shots(K) {
       const r = E.ford(E.CAM.ford, tt, { view: "overBacks", light: "FD", threat: th, ph: 0 }); LK.mood(th);
       // SOL-P2 item 3: the slide starts at 52.40 (the lib's slip at its t 0.3 -> clock +0.12 s), the haunches drop 12 px, the hind hooves leave a 40 px wet streak + spray while they slip (head up + hinds' bite from the gait)
       const tg = u + 0.12, sl = clamp((tg - 0.3) / 0.35), sls = sl * sl * (3 - 2 * sl), bite = clamp((tg - 0.65) / 0.35), drop = 12 * sls * (1 - 0.6 * bite * bite * (3 - 2 * bite));
-      const mp = mount({ x: 540, y: 1850, k: 5.7, view: "back", gait: "slide", light: pl(tt), lantern: 1 }, tg, 178, "C", (h) => ({ lean: h.hint?.lean ?? -10, expr: { open: 1.1, brow: 0.5 } }), { head: { yaw: -20 }, expr: { open: 1.2, brow: 0.8, look: -0.6, lookY: 0.2 } });
+      const mp = mount({ x: 540, y: 1770, k: 5.7, view: "back", gait: "slide", light: pl(tt), lantern: 1 }, tg, 178, "C", (h) => ({ lean: h.hint?.lean ?? -10, expr: { open: 1.1, brow: 0.5 } }), { head: { yaw: -20 }, expr: { open: 1.2, brow: 0.8, look: -0.6, lookY: 0.2 } });
       K.face(mp.rd.AL.head[0], mp.rd.AL.head[1], 90);
       let slip = ""; if (sls > 0.02 && bite < 1) for (const f of mp.h.feet) { if (f.name[0] !== "H") continue; const hx = f.at[0], hy = f.at[1];
         for (let j = 0; j < 3; j++) { const dx = (j - 1) * 14, len = 40 * sls * (1 - 0.15 * j); slip += `<path d="M${(hx + dx).toFixed(1)},${(hy + 6).toFixed(1)} q${(dx * 0.3).toFixed(1)},${(len * 0.5).toFixed(1)} ${(dx * 0.2).toFixed(1)},${len.toFixed(1)}" fill="none" stroke="#cfe6ff" stroke-width="${5 - j}" stroke-linecap="round" opacity="${(0.55 * (1 - bite)).toFixed(2)}"/>`; }
         slip += E.droplets(hx, hy - 6, clamp(tg - 0.3, 0, 0.6) + 0.01) + E.rings(hx, hy + 8, 120 * (0.6 + 0.6 * sls), "#e8f6ff", 0.35 * (1 - bite), { sq: 0.2, seed: 61 + (hx % 5), steps: 3 }); }
       return r.layers.back + `<g transform="translate(0 ${drop.toFixed(1)})">` + mp.h.layers.under + mp.h.layers.tail + mp.h.layers.back + mp.h.layers.mid + mp.rd.svg + mp.h.layers.front + mp.reins + slip + `</g>` + r.layers.front;
     });
-  }, { capY: 420 });
+  }, { capY: 330 });
 
   // ================================================================ 29  the fores step into the water
   add("29", STARTS["29"][0], (u, x) => {
@@ -322,7 +322,7 @@ export function shots(K) {
       const kg = K.king(aimHead({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", arm2: "hang", hand2: "hand-rest", k: 1.10 * (1 + 0.015 * Math.sin(TAU * 0.4 * tt)), headRot: 3 * Math.sin(TAU * 0.8 * tt) + 8 * E01(u / d), moon: [240, 620] }, [581, 808]));
       K.face(581, 808, 120);
       // item 12: four soft fog tongues round his head and chest (a 0.8 -> 0.08), drifting apart (two left, two right, two rising) as the mist parts; no panels
-      const T4 = [[640, 760, -1, -150], [520, 720, 1, -120], [640, 1010, -1, 40], [520, 980, 1, 60]], c4 = T4.map(([cx, cy, dir, dy], j) => `<g transform="translate(${(dir * 470 * cu).toFixed(1)} ${(dy * cu).toFixed(1)})">${tongue(cx, cy, 480, 260, 95 + j * 3, lerp(0.8, 0.08, cu), { dir, curl: 0.9 })}</g>`).join("");
+      const T4 = [[640, 760, -1, -150], [520, 720, 1, -120], [640, 1010, -1, 40], [520, 980, 1, 60]], c4 = T4.map(([cx, cy, dir, dy], j) => `<g transform="translate(${(dir * 470 * cu).toFixed(1)} ${(dy * cu).toFixed(1)})">${tongue(cx, cy, 420, 170, 95 + j * 3, lerp(0.8, 0.05, cu), { dir, curl: 0.4 })}</g>`).join("");
       return r.layers.back + kg.back + kg.ribbons + kg.arm + K.fogOver(1480, 1700, 31, 0.6, { speed: 10 }) + r.layers.front + c4;
     });
   }, { capY: 420 });
@@ -349,7 +349,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.7, pull = Math.max(Math.sin(Math.PI * clamp((tt - 59.30) / 0.25)), Math.sin(Math.PI * clamp((tt - 59.70) / 0.25)));
     LK.mood(th);
     const r = E.ford(E.CAM.ford, tt, { view: "side", light: "FD", threat: th, ph: 0 }); LK.mood(th);
-    const hs = { x: 420, y: 1650, k: 3.4, view: "side", gait: "rear", ears: 60, head: 15, light: pl(tt), lantern: 1, ...(HAVE2.eyeWhite ? { eyeWhite: 1 } : {}) };
+    const hs = { x: 420, y: 1650, k: 3.4, view: "side", gait: "rear", paw: { L: 0, R: 0.2, amp: 1.6 }, ears: 60, head: 15, light: pl(tt), lantern: 1, ...(HAVE2.eyeWhite ? { eyeWhite: 1 } : {}) };
     const mp = mount(hs, u, 90, "C", (h) => ({ lean: h.hint?.lean ?? 10, expr: { open: 1.2, brow: 0.8 }, hands: { L: { at: [5, 26, 34 - 6 * pull], pose: "grip", holds: "eh.reins" } } }), { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.4 } });
     const kg = K.king(aimHead({ view: "front", head: "head-front", arm: "hang", hand: "hand-rest", arm2: "hang", hand2: "hand-rest", k: 0.42, moon: [240, 620] }, [897, 1122]));
     K.face(897, 1122, 50);
@@ -388,10 +388,10 @@ export function shots(K) {
     const pool = tt < 62.45 + 2 / 30 ? `<g opacity="${(tt < 62.45 ? 1 : 0.4).toFixed(2)}">${E.lanternPool(Lp, 930, 1745, { seed: 41, sq: 0.3 })}${LK.lightBlobs(930, ly0 + 156, [260, 170, 95], Mc().lamp, [0.1, 0.14, 0.2], 43)}</g>` : "";
     const lant = E.blowout(930, ly0, 6.5, s);
     // the king passes: head path 1250 -> 640 -> 540 -> -500 along y 1060, mirrored, whisper head
-    const kx = tr([[62.00, 1250], [62.25, 640], [62.50, 540], [62.95, -500]], tt), form = 1 - E01((tt - 62.50) / 0.45);   // FIX 4: EKP.king({ form }) 1 -> 0 over 62.50-62.95 (the banding: crown first)
+    const kx = tr([[62.00, 920], [62.25, 640], [62.50, 540], [62.95, -500]], tt), form = 1 - E01((tt - 62.50) / 0.45);   // FIX 4: EKP.king({ form }) 1 -> 0 over 62.50-62.95 (the banding: crown first)
     let kgv = "";
     // SOL-P2 item 9: ONE group (layers.back only: no ribbons / arm pieces round the father's shoulder); the banding (form) 1 -> 0 + soft fog tongues cover his lower half; no hard-edged clip
-    if (tt < 63.0) { const kg = K.king(aimHead({ view: "side", head: "head-whisper", arm: null, mirror: true, k: 2.2, moon: [240, 620], form }, [kx, 1060])); kgv = kg.back;
+    if (tt < 63.0) { const kg = K.king(aimHead({ view: "side", head: "head-whisper", arm: null, mirror: true, k: 2.2, moon: [240, 620], form, formFeather: 70 }, [kx, 1060])); kgv = kg.back;
       const bf = E01((tt - 62.25) / 0.4) * (1 - E01((tt - 62.80) / 0.2)); if (bf > 0.02) kgv += [[-260, 1330, 0], [20, 1420, 1], [260, 1300, 2], [-120, 1600, 3], [160, 1640, 4]].map(([ox, oy, j]) => tongue(kx + ox - 260, oy, 560, 300, 71 + j, 0.9 * bf, { dir: j % 2 ? 1 : -1, curl: 0.5 })).join(""); }
     K.face(rd.AL.head[0], rd.AL.head[1], 120); K.face(kx, 1060, 150);
     const fist = rd.AL.gripR ?? [560, 1330], fl = tt < 62.30 ? E.fistGlow(fist[0], fist[1], 14, 0.925 + 0.075 * Math.cos(TAU * (tt - 28.16))) : E.fistFlare(fist[0], fist[1], 0.5, tt - 62.30);
