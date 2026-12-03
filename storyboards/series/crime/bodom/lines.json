@@ -1,5 +1,5 @@
 {
- "_about": "SomeOnesCrime: Lake Bodom murders, Espoo, Finland, 5 June 1960. Jonny picked the case 3 Dec 14:22 Berlin. Story v1b (hook H-C 'Only you wake up', Jonny card 3 Dec 14:30 Berlin) = STORY.md (34 shots). Speakers: N narrator, S Nils in hospital (one line). Waiting Jonny's story lock before voices.",
+ "_about": "SomeOnesCrime: Lake Bodom murders, Espoo, Finland, 5 June 1960. Jonny picked the case 3 Dec 14:22 Berlin. Story v1b (hook H-C 'Only you wake up', Jonny card 3 Dec 14:30 Berlin) = STORY.md (34 shots). Speakers: N narrator, S Nils in hospital (one line). Story locked 3 Dec 14:32 Berlin. S voice = teo-ref (build thread pick 3 Dec: slightly raspy young man; flat/soft direction).",
  "tempo": 1.15,
  "say": {},
  "voices": {
@@ -8,8 +8,8 @@
    "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
   },
   "S": {
-   "ref": "TBD",
-   "style": "hoarse young man, 18, flat and scared, through a bandaged jaw"
+   "ref": "engine/voice/targets/teo-ref.wav",
+   "style": "hoarse young man, 18, flat and scared, quiet, through a bandaged jaw, soft"
   }
  },
  "lines": [

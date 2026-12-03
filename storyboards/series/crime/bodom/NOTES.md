@@ -1,5 +1,15 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
+## BUILD STATE (build thread, 3 Dec 2026 ~14:50 Berlin) - read first after a compaction
+
+- Step: DESIGN running. Fable 5.2 -> DESIGN-PEOPLE.md, Opus -> DESIGN-SETS.md (parallel, written once). Next: Sonnet builders code
+  libs `tools/svg2d/lib/crime-bodom-people.mjs` + `crime-bodom-sets.mjs` + sheets `out/bodom/design/` -> ONE Fable check -> shot spec by part.
+- Voices: `out/bodom/vo/` (read-lines.py, logs out/bodom/vo-*.log). S (Nils L21) = teo-ref, soft/flat direction (build pick).
+- Decided: no Sol reference sheets for designs (the series look exists in heist-rio/Villisca; saves a PC round + a Fable rewrite);
+  Sol is used per part before the draft. Character kit PRs #465/#467 still open, not merged -> own libs, limbs.mjs + contacts.mjs.
+- Music: library first (`node tools/sound/find.mjs --music --mood horror`: cl-strings, wl-creep, wl-hit, wl-relief, cl-swell,
+  wl-dark, wl-sting fit); only a kantele motif + jouhikko scrape are new (engine/soundgen).
+
 ## STATE (story thread report, 3 Dec 2026 14:35 Berlin) - the build thread starts from this block + STORY.md only
 
 - Step: STORY LOCKED (Jonny "good" 14:32 Berlin after reading the full story in chat; lock card closed on "Go, story and Sol").
