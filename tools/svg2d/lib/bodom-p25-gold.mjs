@@ -29,7 +29,7 @@
 //              the pocket; looks: key 0-0.5, the trees 1.6 (the half smile goes), back to the tent 2.2. Camera tilts up 0.61 -> 0.40 to the dark crown fringe (deep violet
 //              shade deepens on the forest edge), the birch branch (top, cut out) dips at 1.4 s. Reeds sway, swallows, glints.
 //   13 2.45 s DAWN: the standing tent (DAWN, scale 0.5) far, the K2 rubber boots (cast drawKiller 'k2', walk quiet 2 steps, knee to ground ~700 px on screen, never above the
-//              knee: a dark pine bough fringe hangs over the cut) walk left -> right from the pines toward the tent on the wet grass; mist bands drift, dew glints.
+//              knee: the trousers fade into a mist band) walk left -> right from the pines toward the tent on the wet grass; mist bands drift, dew glints.
 //   14 2.15 s DAWN: plate behind blurred (3 px), a code insert in screen space: handlebar, speedo + nacelle in bike B's navy, the ignition with a key in; a gloved hand (cast
 //              gloveHand, 330 px) enters from the top right, pinches 0.5, pulls the key straight out 0.6-1.2, the ring tag swings twice 1.2-1.6, the fist closes + leaves 1.5-2.0.
 //   People = HK teens (drawTeen, light "dusk", shadeSide -1 = key light from the right), kit stand / walk / helmetOff, feet on the grass with a
@@ -297,11 +297,11 @@ const backTo = (id, x, y, hd, yaw, c, y0, y1, a, b) => ({ id, x, y, hd, yaw, pos
 
 SHOTS["9"] = {
   plate: "p06", s: 2.90, light: LIGHTN, d: DEP,
-  keys: [[0, 0.56, 0.61, 1.30], [2.9, 0.56, 0.40, 1.28]],
+  keys: [[0, 0.56, 0.61, 1.30], [2.9, 0.56, 0.365, 1.42]],
   people: [
-    { id: "seppo", x: 0.31 * PW, y: 0.855 * PH, hd: 180, yaw: 24, pose: seppo9, shLen: 2.6, shOp: 0.30, after: seppoKey,
+    { id: "seppo", x: 0.275 * PW, y: 0.855 * PH, hd: 172, yaw: 24, pose: seppo9, shLen: 2.6, shOp: 0.30, after: seppoKey,
       face: (t) => (t < 1.6 ? { lid: 0.34, brow: 0.06, shock: 0, mouth: "smile", cheekUp: 0.08 } : { lid: 0.2, brow: 0.0, shock: 0.1, mouth: "rest" }) },
-    backTo("nils", 436, 1072, 84, 176, 1, -10, 14, 1.2, 1.7),
+    backTo("nils", 462, 1074, 84, 176, 1, -10, 14, 1.2, 1.7),
     backTo("maila", 770, 1098, 86, 188, -1, 6, -12, 1.5, 2.0),
     backTo("anja", 826, 1090, 85, 178, 1, -4, 16, 0.8, 1.3),
   ],
@@ -334,13 +334,6 @@ SHOTS["13"] = {
   keys: [[0, 0.50, 0.61, 1.30], [2.45, 0.48, 0.58, 1.22]],
   boots: { x: 215, y: 1395, k: 230 },
 };
-const boughSvg = (x0, x1, y, col, seed) => {   // a hanging pine bough fringe (flat, dark): a ragged band above y with drooping needle spikes
-  let top = `M${x0},${y - 400}`, bot = "";
-  const n = Math.round((x1 - x0) / 26), pts = [];
-  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, edge = Math.min(i, n - i) / 6, len = (30 + 46 * Math.abs(Math.sin(i * 1.7 + seed)) + 20 * hash(`b${seed}${i}`)) * Math.min(1, 0.35 + edge * 0.65); pts.push([x, y + len * (i % 2 ? 1 : 0.55)]); }
-  bot = pts.map((p, i) => `L${f2(p[0])},${f2(p[1])}${i < pts.length - 1 ? `L${f2((p[0] + pts[i + 1][0]) / 2)},${f2(y + 6)}` : ""}`).join("");
-  return `<path d="${top}${bot}L${x1},${y - 400}Z" fill="${col}"/>`;
-};
 function frame13(t, o = {}) {
   const S = SHOTS["13"], P = dawnPlate(S.d), seed = "gold13", opts = { P, seed, life: "drift" };
   const cam = Q.cam25(S.keys, t, opts);
@@ -349,23 +342,27 @@ function frame13(t, o = {}) {
   const B = S.boots, fl = surface("floor.k2", [B.x - 600, B.y], [B.x + 900, B.y]);
   const pose = walk(t, { gait: "quiet", steps: 2, view: 90, tune: { T: 2.3, stance: 1.5 }, blinks: [] }, "hkKiller");
   const clipTop = B.y - 2.02 * B.k * 1.10, cid = "k2c13";
-  const boots = `<clipPath id="${cid}"><rect x="${B.x - 500}" y="${f2(clipTop)}" width="1500" height="${f2(B.y - clipTop + 40)}"/></clipPath><g clip-path="url(#${cid})">${drawKiller("k2", pose, { x: B.x, y: B.y, k: B.k, yaw: 90, owner: "k2", floor: fl }, { light: "dawn", t })}</g>`;
+  const fadeH = 150, mid13 = "k2m13";
+  const boots = `<linearGradient id="k2g13" gradientUnits="userSpaceOnUse" x1="0" y1="${f2(clipTop)}" x2="0" y2="${f2(clipTop + fadeH)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>`
+    + `<mask id="${mid13}" maskUnits="userSpaceOnUse" x="${B.x - 500}" y="${f2(clipTop)}" width="1500" height="${f2(B.y - clipTop + 40)}"><rect x="${B.x - 500}" y="${f2(clipTop)}" width="1500" height="${f2(B.y - clipTop + 40)}" fill="url(#k2g13)"/></mask>`
+    + `<g mask="url(#${mid13})">${drawKiller("k2", pose, { x: B.x, y: B.y, k: B.k, yaw: 90, owner: "k2", floor: fl }, { light: "dawn", t })}</g>`;
+  const prints = [-70, -250, -430].map((dx, i) => `<g fill="#0e151c" opacity="${0.5 - 0.08 * i}"><ellipse cx="${B.x + dx}" cy="${B.y + 8 - 3 * i}" rx="62" ry="10"/><ellipse cx="${B.x + dx - 100}" cy="${B.y + 10 - 3 * i}" rx="22" ry="9"/></g>`).join("");
   const mb = (oo) => T2call("mistBands", t, { x0: 0, x1: P.w, light: "DAWN", ...oo });
   const slots = [];
   slots.push({ at: 0.95, svg: mb({ y: 0.50 * P.h, h: 150, n: 1, steps: 5, speed: 9, seed: 21, op: [0, 0.5] }) });
   slots.push({ at: 1.0, svg: tentShadow("dawn") + tentAt(t, "DAWN") });
   slots.push({ at: 1.0, svg: mb({ y: 0.66 * P.h, h: 90, n: 1, steps: 4, speed: 12, seed: 22, op: [0, 0.36] }) });
   slots.push({ at: 1.0, svg: T2call("glints", t, { rect: [60, 1180, 900, 1480], n: 26, hz: 0.5, seed: 31, size: 7, col: D.water.glit }) });
-  slots.push({ at: 1.0, svg: `<ellipse cx="${f2(B.x + 160)}" cy="${B.y + 6}" rx="230" ry="16" fill="#101820" opacity="0.28"/>` + boots });
-  slots.push({ at: 1.0, svg: boughSvg(B.x - 360, B.x + 420, clipTop - 10, "#141c24", 3) + mb({ y: clipTop + 40, h: 70, n: 1, steps: 3, speed: 10, seed: 23, op: [0, 0.4] }) });
+  slots.push({ at: 1.0, svg: prints + `<ellipse cx="${f2(B.x + 160)}" cy="${B.y + 6}" rx="230" ry="16" fill="#101820" opacity="0.28"/>` + boots });
+  slots.push({ at: 1.0, svg: mb({ y: clipTop + 50, h: 110, n: 1, steps: 4, speed: 10, seed: 23, op: [0, 0.5] }) });
   return Q.svgFrame(Q.drawPlate(P, cam, slots, { bg: o.bg }), { defs: defsOf("dawn") });
 }
 
 // ---- shot 14: the key leaves bike B's ignition (DAWN); the painted bike is ~300 px at max zoom, so the insert is code, matched to bike B's navy + DAWN
 SHOTS["14"] = {
   plate: "p06", s: 2.15, light: "dawn", d: DEP,
-  keys: [[0, 0.40, 0.43, 1.25], [2.15, 0.37, 0.42, 1.50]],
-  ign: { x: 640, y: 1130 },   // the ignition slot (screen px at scale 1, centre of the key's blade line)
+  keys: [[0, 0.42, 0.44, 1.25], [2.15, 0.38, 0.42, 1.48]],
+  ign: { x: 590, y: 1130 },   // the ignition slot (screen px at scale 1, centre of the key's blade line)
 };
 const NAVY = "#33415e", NAVY_S = "#232d44", CHROME = "#b7c2cf", CHROME_H = "#e8eff6", DARK = "#141922", DIAL = "#cfd5da", INK2 = "#10131a";
 const iw = (w) => `stroke="${INK2}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -400,9 +397,9 @@ function frame14(t, o = {}) {
   const mb = (oo) => T2call("mistBands", t, { x0: 0, x1: P.w, light: "DAWN", ...oo });
   const bg = Q.drawPlate(P, cam, [{ at: 0.95, svg: mb({ y: 0.42 * P.h, h: 200, n: 1, steps: 5, speed: 8, seed: 41, op: [0, 0.55] }) }], { bg: o.bg });
   const ig = S.ign, pull = sm(t, 0.6, 1.2), out = 230 * pull, gone = sm(t, 1.5, 2.0);
-  const kx = ig.x + out, ky = ig.y;
+  const kx = ig.x + out + gone * 520, ky = ig.y - gone * 640 + 10 * Math.sin(6.283 * 0.5 * t) * gone;   // after 1.5 the key leaves in the fist
   // the hand: comes in 0-0.5 from the top right (grip lands on the bow), pulls with the key, closes round it 1.5 and leaves top right
-  const enter = sm(t, 0.0, 0.5), grip = [kx + 62 + (1 - enter) * 330 + gone * 520, ky + 4 - (1 - enter) * 450 - gone * 640 + 10 * Math.sin(6.283 * 0.5 * t)];
+  const enter = sm(t, 0.0, 0.5), grip = [kx + 62 + (1 - enter) * 330, ky + 4 - (1 - enter) * 450];
   const swing = t > 1.2 ? 26 * Math.exp(-2.4 * (t - 1.2)) * Math.sin(6.283 * 1.7 * (t - 1.2)) : 0;
   const clip = `<clipPath id="slot14"><rect x="${ig.x - 150}" y="0" width="${230 + 150}" height="1920"/></clipPath>`;
   const bladeIn = out < 190;
