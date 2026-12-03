@@ -46,7 +46,7 @@
 //   lanternPool(L,x,y,{w 250,sq,seed}) the warm pool on the ground: painted lightBlobs (screen) over a dim shade, centre 2:1 (POOLS logs each one for the sheet's measure)   fogBank(L,y0,y1,seed)   rings(x,y,r,col,aPeak,{steps,sq,seed}) a painted light (screen blobs)
 //   frost(x,y,R,prog,seed,{skin})   FROST SPREAD ferns (arms, 35-55 deg branches, 6-point stars at the tips)    FROST_T  the eight timings of DESIGN-SETS
 //   leash(a,b,{t,slack,pulse})   FOG LEASH 10 -> 40 px, 3 strands    floatingFlowers(cx,cy,rx,ry,t,k)   goldCarousel(cx,cy,t,{wrist,prog})   blowout(x,y,k,s)   fistGlow(x,y,k,pulse)   fistFlare(x,y,k,s)
-//   moonPatch(poly,{seed})   MOON PATCH crisp #cfe6ff shaped by a gap    flowerHalo(x,y,k)   fogCrown(x,y,hPx,slump,seed)   fogHands(pts,s,seed)   roadsideFlowers(x0,y,k,chestX,t)   farWindow(x,y,wPx)   droplets(x,y,s)
+//   moonPatch(poly,{seed})   MOON PATCH moonlit painted bark (T-C2; was a flat #cfe6ff)    flowerHalo(x,y,k)   fogCrown(x,y,hPx,slump,seed)   fogHands(pts,s,seed)   roadsideFlowers(x0,y,k,chestX,t)   farWindow(x,y,wPx)   droplets(x,y,s)
 //  HOOKS  the people / horse / king / daughters / flower are the other builders'; useProps({ horse, rider, king, girl, flower }) registers a drawer (x, y, h, st) that replaces the grey placeholder (none wired yet).
 import { n, mix, lerp, clamp, ease, hash, INK, W, H } from "./legend.mjs";
 import * as LK from "./legend-erlking-look.mjs";
@@ -600,8 +600,14 @@ export function fistFlare(x, y, k, s) {
 }
 // MOON PATCH (I5 19, I9 49): crisp patch #cfe6ff, rings to #9fb8f0, the shape of a gap; poly = [[x,y],...] the opening's outline
 export function moonPatch(poly, o = {}) {
-  const c = poly.reduce((a, p) => [a[0] + p[0] / poly.length, a[1] + p[1] / poly.length], [0, 0]), grow = (f) => poly.map((p) => [c[0] + (p[0] - c[0]) * f, c[1] + (p[1] - c[1]) * f]);
-  return shp(wpts(grow(1.35), o.seed ?? 3, 2), "#9fb8f0", { ink: 0, op: 0.55 }) + shp(wpts(grow(1.15), (o.seed ?? 3) + 1, 2), "#b9cdf0", { ink: 0, op: 0.8 }) + shp(wpts(poly, (o.seed ?? 3) + 2, 2), "#cfe6ff", { ink: 0 });
+  // T-C2 (FABLE-CHECK-1 item 24): the patch was a flat #cfe6ff screen; now MOONLIT BARK: a soft two-step glow, the bark lit pale (barkL pulled to the moon) with its tone patches, dabs and vertical furrows still reading through, a broken barkL rim on the moon side
+  const sd = o.seed ?? 3, c = poly.reduce((a, p) => [a[0] + p[0] / poly.length, a[1] + p[1] / poly.length], [0, 0]), grow = (f) => poly.map((p) => [c[0] + (p[0] - c[0]) * f, c[1] + (p[1] - c[1]) * f]);
+  const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], cid = "esm" + UID++, lit = mk(mk(M.bark, M.barkL, 0.7), M.moon, 0.62), lit2 = mk(M.barkL, M.moon, 0.8), shade = mk(mk(M.bark, M.barkL, 0.55), M.moon, 0.3), pr = wpts(poly, sd + 2, 2);
+  let g = shp(wpts(grow(1.3), sd, 2), mk(M.barkL, M.moon, 0.3), { ink: 0, op: 0.3 }) + shp(wpts(grow(1.14), sd + 1, 2), mk(M.barkL, M.moon, 0.55), { ink: 0, op: 0.55 });
+  g += `<clipPath id="${cid}"><path d="${D(pr)}"/></clipPath>` + shp(pr, lit, { ink: 0 }) + `<g clip-path="url(#${cid})">` + LK.patches(box, [lit2, shade, mk(lit, M.lining, 0.25), lit], sd + 5, 7, 0.45) + LK.dabs(box, 70, sd + 9, [mk(M.bark, M.barkL, 0.35), shade, mk(M.bark, M.barkS, 0.3)], 52, 5, 0.5);
+  for (let i = 0; i < 5; i++) { const x = lerp(box[0], box[2], (i + 0.5) / 5); g += ln(wpts([[x, box[1]], [x + jit(sd + i, 14), (box[1] + box[3]) / 2], [x + jit(sd + i + 7, 14), box[3]]], sd + 20 + i, 3, 1, false), mk(M.bark, M.barkL, 0.3), 3, { op: 0.6 }); }
+  g += `</g>` + rimLn(wpts([[box[0] + 10, box[3] - 40], [box[0] - 4, (box[1] + box[3]) / 2], [box[0] + 8, box[1] + 30]], sd + 30, 2, 1, false), lit2, 5, sd + 31, { op: 0.85 });
+  return g;
 }
 // FLOWER event light (13; 11-12, 57): halo rings #e8f6ff #cfe6ff #bfe9ff r 30 / 45 / 60 px (at k = 1; scale with k)
 export const flowerHalo = (x, y, k = 1) => [["#bfe9ff", 60], ["#cfe6ff", 45], ["#e8f6ff", 30]].map(([c, r], i) => blob(x, y, r * k, r * k, 90 + i, c, `opacity="0.6"`, 12, 0.04)).join("");
@@ -863,28 +869,32 @@ export function forest(cam, t = 0, st = {}) {
   const wk = (mx, mr = L.moonR) => ({ ...WK, clear: [mx - mr * 1.12 - 8, mx + mr * 1.12 + 8], moonX: mx });
   const lanternGlow = (x, y, k) => lanternOn ? LK.lightBlobs(x, y + 24 * k, [44 * k, 28 * k, 15 * k], M.lamp, [0.12, 0.16, 0.24], 71) : "";
   if (view === "side" || view === "wide") {
-    const wide = view === "wide", hy = wide ? 1180 : 1150, gy = wide ? 1560 : 1500, rt = wide ? 1500 : 1440, k = wide ? 3.4 : 3.0, hx = wide ? 440 : 480;
-    const mx = wide ? 300 : 130;   // side (king fix round, 3 Dec): the moon sits behind the king's head (frame-0 head (207, 648) on its lower-right edge), was (320, 800)
-    back += sky(hy, mx, wide ? 760 : 530);
-    back += alderWood(L, seedF, { ...wk(mx), yb: rt - 25, off: woodOff(off), far: { yb: rt - 90, ht: wide ? [250, 340] : [400, 540] }, afterFar: fogBank(L, wide ? 1130 : 1170, rt + 80, 21, { body: 0.5 }) });
+    // st.f0 (T-C2, FABLE-CHECK-1 FRAME 0, side view only): { horse: { x, y, k }, moon: { x, y, r }, pool: { x, y }, king: { x, y, h } } = the frame-0 layout (k 4.6 px/u, moon disc 14 % of the frame height centred behind the king's crown)
+    const F0 = view === "side" && st.f0 ? st.f0 : null;
+    const wide = view === "wide", gy = F0 ? F0.horse.y : wide ? 1560 : 1500, rt = F0 ? gy - 60 : wide ? 1500 : 1440, hy = F0 ? 1150 + 0.5 * (gy - 1500) : wide ? 1180 : 1150, k = F0 ? F0.horse.k : wide ? 3.4 : 3.0, hx = F0 ? F0.horse.x : wide ? 440 : 480;
+    const mx = F0 ? F0.moon.x : wide ? 300 : 130, my0 = F0 ? F0.moon.y : wide ? 760 : 530, mr0 = F0 ? F0.moon.r : L.moonR;   // side (king fix round, 3 Dec): the moon sits behind the king's head (frame-0 head (207, 648) on its lower-right edge), was (320, 800)
+    back += sky(hy, mx, my0, mr0);
+    back += alderWood(L, seedF, { ...wk(mx, mr0), yb: rt - 25, off: woodOff(off), far: { yb: rt - 90, ht: wide ? [250, 340] : [400, 540] }, afterFar: fogBank(L, wide ? 1130 : 1170, rt + 80, 21, { body: 0.5 }) });
     back += tongue(-200 - (off.bank % 2000), rt - 60, 900, 120, 6, L.fog, { a: 0.8 }) + tongue(620 - (off.bank % 2000), rt - 90, 700, 90, 8, L.fog, { a: 0.7, dir: -1 });
     back += verge(L, rt - 40, 14, off.ground);
     const cx = wrap(900, off.mid, 2600, -150);
     back += vergeStory(L, rt - 40, off.ground, 120);
     if (wide) back += cross(cx, rt + 10, 2.4, {});
     back += road(L, rt, seedF + 90, { off: off.ground, ruts: ruts2(rt), lanternX: lanternOn ? 1 : null });
-    if (lanternOn) back += lanternPool(L, hx + 70 * k + sw * 3, gy + 60, { seed: 31 });
+    if (lanternOn) back += lanternPool(L, F0?.pool ? F0.pool.x : hx + 70 * k + sw * 3, F0?.pool ? F0.pool.y : gy + 60, { seed: 31 });
     back += fogBand(L, gy - 10, 100, 55, { off: off.fog + off.bank, count: 6, a: 0.85, tones: L.fog });
     const hook = { x: hx + 70 * k, y: gy - 86 * k + 60 };
-    slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: wide ? { x: 830, y: 1180, h: 150 } : { x: 100, y: 1390, h: 230 * 3.3 }, lantern: hook, chest: { x: hx + 70 * k }, cross: { x: cx, y: rt + 10 } };
+    slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: wide ? { x: 830, y: 1180, h: 150 } : F0?.king ?? { x: 100, y: 1390, h: 230 * 3.3 }, lantern: hook, chest: { x: hx + 70 * k }, cross: { x: cx, y: rt + 10 } };
     const lk = wide ? 4.4 : 3.8;
     mid = (ph ? phKing(slots.king.x, slots.king.y, slots.king.h) + phHorse(hx, gy, k) : "") + (lanternOn ? lantern(hook.x, hook.y, lk, { swing: sw }) + lanternGlow(hook.x, hook.y, lk) : "");
     const HA = [{ x: 100, w: 98, ht: 1560, yb: rt + 40 }, { x: 990, w: 82, ht: 1480, yb: rt + 20 }, { x: 1780, w: 90, ht: 1520, yb: rt + 30 }];
     if (wide) front += heroAlders(L, seedF, HA, off.mid, { moonX: mx });
+    else if (F0) back += heroAlders(L, seedF, [{ ...HA[0], x: -110 }, ...HA.slice(1)], off.mid, { moonX: mx, only: [0, 1, 2] });   // frame 0: every hero trunk BEHIND the horse and the king (the muzzle at the right edge must not be hidden)
     else { back += heroAlders(L, seedF, [{ ...HA[0], x: -110 }, ...HA.slice(1)], off.mid, { moonX: mx, only: [0] }); front += heroAlders(L, seedF, HA, off.mid, { moonX: mx, only: [1, 2] }); }   // side: the near-left hero trunk moves to the frame edge (x -110, leaning in) and BEHIND the king (last in the back layer)
-    front += alder(L, wrap(2000, off.near, 7830, -400), 1800, 3000, 190, seedF + 77, { lvl: 2, shade: mk(M.bark, M.barkS, 0.35) });
-    front += fogBand(L, 1640, 90, 66, { off: off.ground, count: 3, a: 0.72 });
-    front += nearBank(1850, off.near, 500) + fgBand(1700, 540, off.near);
+    front += alder(L, wrap(F0 ? 4400 : 2000, off.near, 7830, -400), 1800, 3000, 190, seedF + 77, { lvl: 2, shade: mk(M.bark, M.barkS, 0.35) });
+    const fy = F0 ? Math.round(0.5 * (gy - 1500)) : 0;   // frame 0: the foreground bands sink with the ground line, so the hooves stand on lit road and the bottom is not a black bar
+    front += fogBand(L, 1640 + fy, 90, 66, { off: off.ground, count: 3, a: 0.72 });
+    front += nearBank(1850 + fy, off.near, 500) + fgBand(1700 + fy, 540, off.near);
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "roadside" || view === "verge") {
@@ -1084,7 +1094,8 @@ export function meadow(cam, t = 0, st = {}) {
 
 // ---------------------------------------------------------------- SET 4: WILLOWS BY THE STREAM
 export function willows(cam, t = 0, st = {}) {
-  const L = begin(cam, st, "WF"), view = st.view ?? "low", ph = phOn(st), tt = st.freeze ? (st.freezeAt ?? 1.3) : t, wo = { freeze: st.freeze, freezeAt: 1.3 };
+  // T-C2 (FABLE-CHECK-1 item 24): the willow set was muted grey-blue (threat 0.55 pulls every tone to the silver-teal end); its PALETTE now stays in the film's violet / rose night (threat 0.22 unless st.threat says otherwise); the daughters keep their own colder threat
+  const L = begin(cam, { ...st, threat: st.threat ?? 0.22 }, "WF"), view = st.view ?? "low", ph = phOn(st), tt = st.freeze ? (st.freezeAt ?? 1.3) : t, wo = { freeze: st.freeze, freezeAt: 1.3 };
   let back = "", mid = "", front = "", slots = {};
   const stream = (y0, y1, seed) => waterPaint(L, y0, y1, seed, t * 40, t, { mx: 230, band: 40 });
   const bk = (y, seed, fill, o = {}) => bankPaint(L, [...waveY(y, seed, o.amp ?? 8), [W + 100, H + 50], [-100, H + 50]], waveY(y, seed, o.amp ?? 8), seed, { fill, ...o });
@@ -1153,8 +1164,8 @@ export function ford(cam, t = 0, st = {}) {
     back += bankPaint(L, [[-100, 1700], ...waveY(1690, 6, 10).slice(1), [W + 100, H + 50], [-100, H + 50]], [[-100, 1700], ...waveY(1690, 6, 10).slice(1)], 6, { bh: 56, nb: 100 }) + bankPaint(L, [[-100, 1790], ...waveY(1790, 7, 8).slice(1), [W + 100, H + 50], [-100, H + 50]], [[-100, 1790], ...waveY(1790, 7, 8).slice(1)], 7, { fill: L.bank[1], ink: 0, bh: 60, nb: 60 });
     back += [0, 1, 2, 3].map((i) => `<path d="${LK.taper([[120 + i * 250, 1730], [150 + i * 250, 1830], [190 + i * 250, 1920]], 14, 4, 3, 50 + i)}" fill="${mk(M.dirtS, M.bark, 0.3)}" opacity="0.8"/>`).join("") + reeds(80, 1730, 2.2) + reeds(990, 1740, 2.6);
     if (L.poolOn) back += [0, 1, 2, 3, 4, 5].map((i) => ln([[780 + i * 14 + jit(i, 18), 1560 + i * 20], [830 + i * 14 + jit(i, 18), 1560 + i * 20]], L.pool, 6)).join("");
-    slots = { horse: { x: 540, y: 1880, k: 4.2, back: 1 }, mist: { x: 540, y: 1300, w: 700 }, king: { x: 560, y: 1340, h: 360 } };
-    mid = ph ? `<g opacity="0.5">${sk([[540, 1900], [540, 1500]], 330)}${dsc(470, 1280, 70)}${dsc(610, 1280, 80)}${sk([[470, 1420], [470, 1560]], 110)}${sk([[610, 1420], [610, 1560]], 120)}</g>` : "";
+    slots = { horse: { x: 540, y: 1850, k: 5.7, back: 1 }, mist: { x: 540, y: 1300, w: 700 }, king: { x: 560, y: 1340, h: 360 } };
+    mid = ph ? `<g opacity="0.5">${sk([[540, 1860], [540, 1000]], 420)}${dsc(470, 1280, 70)}${dsc(610, 1280, 80)}${sk([[470, 1420], [470, 1560]], 110)}${sk([[610, 1420], [610, 1560]], 120)}</g>` : "";
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "waterline") {
@@ -1167,7 +1178,7 @@ export function ford(cam, t = 0, st = {}) {
   if (view === "bankTop" || view === "across") {
     const bt = view === "bankTop";
     back += sky(1000) + farWood(1080, 9) + fogBank(L, 1150, 1450, 35) + water(1300, 5) + foam(180, 1420, 100, 13) + foam(930, 1500, 110, 14);
-    if (bt) back += blob(540, 1640, 480, 140, 40, L.disc, ik(2), 18, 0.03) + ((st.disc ?? 1) ? floatingFlowers(540, 1640, 440, 100, t, 3) : "") + tongue(300, 1560, 520, 260, 73, L.fog, { a: 0.9 });
+    if (bt) back += blob(540, 1640, 480, 140, 40, L.disc, ik(2), 18, 0.03) + ((st.disc ?? 1) ? floatingFlowers(540, 1640, 440, 100, t, 3) : "") + tongue(620, 1500, 700, 90, 73, L.fog, { a: 0.6 });   // T-C2: a thin tongue streaming away behind him to the right (the 520 x 260 one read as an ice slab at his feet)
     else back += tongue(100, 1250, 900, 300, 74, L.fog, { a: 0.9 });
     slots = bt ? { king: { x: 540, y: 1640, h: 1080 }, disc: { x: 540, y: 1640, rx: 480, ry: 140 } } : { face: { x: 540, y: 900, w: 650 } };
     mid = ph ? (bt ? phKing(540, 1640, 1080) : `<g opacity="0.5">${dsc(540, 900, 330)}</g>`) : "";

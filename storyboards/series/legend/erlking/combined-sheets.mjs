@@ -1,6 +1,6 @@
-// Erlking legend: COMBINED DESIGN SHEETS (T-C1): the cast composited into the sets, 8 cells at 1080x1920, one design check against the La Lechuza / Night Marchers refs.
-//   node storyboards/series/legend/erlking/combined-sheets.mjs [outDir/] [version]        (default /home/user/erlking-look/combined/, v1)
-// writes cell-1..8.png, combined-sheet-v1.jpg (grid, labels under), combined-phone-v1.jpg (360x640, no labels), refs-side-by-side-v1.jpg (cells 1 3 4 8 + 2 frames of each ref sheet).
+// Erlking legend: COMBINED DESIGN SHEETS (T-C1; v2 = T-C2: frame 0 built to FABLE-CHECK-1 FRAME 0, riders at their real size, ford backs 30 %, WF violet, gift cell = EP.giftHand): the cast composited into the sets, 8 cells at 1080x1920, one design check against the La Lechuza / Night Marchers refs.
+//   node storyboards/series/legend/erlking/combined-sheets.mjs [outDir/] [version]        (default /home/user/erlking-look/combined/, v2)
+// writes cell-1..8.png, combined-sheet-v2.jpg (grid, labels under), combined-phone-v2.jpg (360x640, no labels), frame0-strip-v2.jpg (cell 1 at t 0 / 0.5 / 1.0 / 1.8 s), refs-side-by-side-v2.jpg (cells 1 4 6 8 + 2 frames of each ref sheet). ONLY=1,4 renders just those cells (no sheets).
 // Cells (mood = LK.STATE of the light key unless a threat is given): 1 frame 0 (forest side LF) | 2 shot 5 (rig P-FOREST, king head 960 px over the riders) | 3 riding close (rig P-FOREST) |
 // 4 willows bank (WF, three daughters) | 5 ford over backs (FD, slide) | 6 ford bank top (FD 0.75, the king as the mist column, still disc + flowers) | 7 farm shoulder (FL, mother with lamp, riders in the foreground) |
 // 8 I10 the gift (farm gate FC 0.95, the open hand with the flower). Layer order: set back, horse under/tail/back/mid, father, Lukas, horse front, king / daughters, set front, grade, vignette.
@@ -16,11 +16,12 @@ import * as EK from "../../../../tools/svg2d/lib/legend-erlking-king.mjs";
 import * as ED from "../../../../tools/svg2d/lib/legend-erlking-daughters.mjs";
 const require = createRequire(new URL("../../../../package.json", import.meta.url));
 const { chromium } = require("playwright");
-const OUT = process.argv[2] || "/home/user/erlking-look/combined/", V = process.argv[3] || "v1", WORK = `${OUT}work-${V}/`;
+const OUT = process.argv[2] || "/home/user/erlking-look/combined/", V = process.argv[3] || "v2", WORK = `${OUT}work-${V}/`;
 mkdirSync(WORK, { recursive: true });
 
 const resetAll = () => { E.resetIds(); EH.resetIds(); EP.resetIds(); EK.resetIds(); ED.resetIds(); };
-const page = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${body}${E.grade()}${E.vignette()}${E.defs()}</svg>`;
+// o.lift = a violet "moon haze" over the picture (screen blend, lifts the near-black of a dark horse / sky; board-level, 0 = none), o.vig = the vignette (default 0.19)
+const page = (body, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${body}${o.lift ? `<rect width="1080" height="1920" fill="#3a3086" opacity="${o.lift}" style="mix-blend-mode:screen"/>` : ""}${E.grade()}${E.vignette(o.vig)}${E.defs()}</svg>`;
 
 // both riders on a seat point: father first, Lukas right after (EP.rideAt carry A). at = { x, y, k (px per head height of the father = 27 u * kU), yaw, rot }
 function riders(at, o = {}) {
@@ -29,26 +30,40 @@ function riders(at, o = {}) {
   const fp = EP.ride("father", { carry: "A", lean: o.lean ?? 18, bounce: 0, expr: { open: 1, brow: -0.15 }, ...(o.father ?? {}) });
   const lp = EP.ride("lukas", { carry: "A", head: { yaw: 10 }, expr: { open: 1.2, brow: 0.6, look: -0.8 }, hands: { R: { fx: { fist: 1 }, pose: "grip" } }, ...(o.lukas ?? {}) });
   const A = EP.anchors(fa, fp, atF), atL = EP.rideAt(atF, "A");
-  return { svg: EP.drawFigure(fa, fp, atF) + EP.drawFigure(lu, lp, atL), A, atF };
+  return { svg: EP.drawFigure(fa, fp, atF) + EP.drawFigure(lu, lp, atL), A, AL: EP.anchors(lu, lp, atL), atF };
 }
 // the same on a horse (horse seat); returns the layered composite up to the horse's front layer
 function ridden(st, t, kU, o = {}) {
   LK.mood(o.threat ?? LK.threat());
-  const h = EH.horse(st, t), s = h.seat, r = riders({ x: s.x, y: s.y, k: 27 * kU, yaw: o.yaw ?? st.yaw, rot: s.rot * 0.5 }, o);
+  const h = EH.horse(st, t), s = h.seat, r = riders({ x: s.x, y: s.y, k: 27 * kU, yaw: o.yaw ?? st.yaw, rot: o.rot ?? s.rot * 0.5 }, o);   // o.rot 0 for an end-on view (seat.rot is -90 there: the back line has no screen tilt)   // kU = px per u (the horse's k): the father's head is 27 u
   const g = r.A.wristL;
   return h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + r.svg + h.layers.front + (o.reins === false ? "" : "") + `<g>${h.reins(g, { by: "father.L" })}</g>`;
 }
 const CELLS = [];
 const cell = (name, f) => CELLS.push({ name, f });
 
-// 1 FRAME 0: the forest side view at t 0; the horse in stride (K2, yaw 60), father + Lukas, the king reaches from the left in front of the moon
-cell("1 frame 0 (forest side, LF)", () => {
-  const r = E.forest(E.CAM.side, 0, { light: "LF", ph: 0 }), hs = r.slots.horse, th = LK.STATE.LF;
-  const horse = ridden({ x: hs.x, y: hs.y, k: hs.k, yaw: 60, gait: "gallop", ph: 0.5, light: "lantern", lantern: 1 }, 0, hs.k / 3, { threat: th, yaw: 60 });
-  LK.mood(th); const kg = EK.king({ ...EK.frame0(0), threat: th }, 0).svg;
+// 1 FRAME 0 (FABLE-CHECK-1 FRAME 0): 4.6 px/u; the horse 3/4 (yaw 45) in gallop key K1 (ph0 0.25 = K1 at t 0, then it gallops on); the horse is placed so the FATHER's head (6.5 % of the frame
+// height) lands on (58 % w, 34 % h); Lukas's hood (5.5 %) sits at the seat as the rig puts it; the king (EK.frame0: head 7 % at (24 % w, 37 % h), the hook, claws, fog tongues) is drawn BEHIND the horse
+// layers; the moon (14 % of the frame height) is centred behind his crown (st.f0 of the forest side view). Lukas turns back and up to him.
+const F0 = { k: 4.6, gy: 1735, moon: { x: 259, y: 585, r: 134.5 }, father: [0.58 * 1080, 0.34 * 1920], lukas: [0.47 * 1080, 0.38 * 1920], king: [0.24 * 1080, 0.37 * 1920] };
+function f0parts(t, hx) {
+  const th = LK.STATE.LF, st = { x: hx, y: F0.gy, k: F0.k, yaw: 45, gait: "gallop", ph0: 0.25, light: "lantern", lantern: 1 };
+  LK.mood(th); const h = EH.horse(st, t);
+  const r = E.forest(E.CAM.side, t, { light: "LF", ph: 0, f0: { horse: { x: hx, y: F0.gy, k: F0.k }, moon: F0.moon, pool: { x: h.hook[0] ?? h.hook.x, y: F0.gy + 30 }, king: { x: F0.king[0], y: F0.king[1], h: 7 / 100 * 1920 } } });
+  LK.mood(th); const s = h.seat;
+  const rd = riders({ x: s.x, y: s.y, k: 27 * F0.k, yaw: 50, rot: s.rot * 0.5 }, { threat: th, lean: 18, father: { expr: { open: 1, brow: 0.1 } }, lukas: { head: { yaw: -105, tilt: 0, nod: -14 }, expr: { open: 1.2, brow: 0.6, look: -1, lookY: -0.8 } } });
+  return { r, h, rd, th };
+}
+function frame0(t = 0) {
+  // pass 1 finds where the father's head lands; the horse then moves in x so it is at 58 % w
+  resetAll(); const p0 = f0parts(t, 600); const hx = 600 + (F0.father[0] - p0.rd.A.head[0]);
+  resetAll(); const { r, h, rd, th } = f0parts(t, hx);
+  LK.mood(th); const kg = EK.king({ ...EK.frame0(t), threat: th }, t);
   LK.mood(th);
-  return page(r.layers.back + horse + kg + r.layers.front);
-});
+  frame0.m = { head: rd.A.head, hood: rd.AL.head, kingHead: kg.m.head, crownTip: kg.m.crownTip, tipR: kg.m.tipR, withers: h.withers, feet: h.feet, hx, seat: h.seat };
+  return page(r.layers.back + kg.svg + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.wristL, { by: "father.L" })}</g>` + r.layers.front, { lift: 0.3, vig: 0.1 });
+}
+cell("1 frame 0 (forest side, LF, K1)", () => frame0(0));
 // the riding-close rig (shots 2-5): riders on the saddle, P-FOREST plate; kU 4.0 puts the father's head near the rig slot (640, 1000)
 const RIG_SEAT = { x: 560, y: 1625 }, KU_RIG = 4.0;
 const rigRiders = () => { LK.mood(LK.STATE.LF); return riders({ x: RIG_SEAT.x, y: RIG_SEAT.y, k: 27 * KU_RIG, yaw: 70, rot: 0 }, { lean: 12 }); };
@@ -66,26 +81,39 @@ cell("3 riding close (rig P-FOREST, LF)", () => {
   return page(r.svg + sad + rigRiders().svg);
 });
 // 4 willows bank (22): three daughters in the fog at the slot heights (184 u -> h px)
-cell("4 willows bank (WF, 3 daughters)", () => {
+cell("4 willows bank (WF, 3 daughters + riders)", () => {
   const r = E.willows(E.CAM.willows, 0, { view: "bank", light: "WF", ph: 0 }), th = LK.STATE.WF;
   LK.mood(th);
   const sts = r.slots.girls.map((g, i) => ({ x: g.x, y: g.y + 330, k: g.h / 184, i: [0, 1, 2][i], yaw: [40, 30, 20][i], pose: "sway", threat: th, owner: `bd${i}` }));
-  const d = ED.daughters(sts, 1.2).svg; LK.mood(th);
-  return page(r.layers.back + d + r.layers.front);
+  const d = ED.daughters(sts, 1.2).svg;
+  // the riders pass on the lane in the gap between the first two daughters (small, far: 1.15 px/u, canter, side view, behind the daughters)
+  const rid = ridden({ x: 640, y: 1590, k: 1.15, yaw: 90, gait: "canter", ph0: 0.3, light: "lantern", lantern: 1 }, 0, 1.15, { threat: 0.3, yaw: 90, lean: 12 });
+  LK.mood(0.22);   // the grade of the set = the set's own violet night
+  return page(r.layers.back + rid + d + r.layers.front, { lift: 0.08 });
 });
 // 5 ford over the backs (28): the horse from behind slides into the water, riders' backs
 cell("5 ford over backs (FD, slide)", () => {
   const r = E.ford(E.CAM.ford, 0.5, { view: "overBacks", light: "FD", ph: 0 }), hs = r.slots.horse, th = LK.STATE.FD;
-  const horse = ridden({ x: hs.x, y: hs.y, k: hs.k, yaw: 180, gait: "slide", light: "lantern", lantern: 0 }, 0.65, hs.k / 3, { threat: th, yaw: 180, lean: -10, father: { lean: -15, expr: { open: 1.2, brow: 0.6, talk: 0.5 } }, lukas: { expr: { open: 1.25, brow: 0.9 } } });
   LK.mood(th);
-  return page(r.layers.back + horse + r.layers.front);
+  const hh = EH.horse({ x: hs.x, y: hs.y, k: hs.k, yaw: 180, gait: "slide", light: "lantern", lantern: 0 }, 0.65), g = riders({ x: hh.seat.x, y: hh.seat.y, k: 27 * hs.k, yaw: 180, rot: 0 }, { lean: 0 });
+  cells5.m = { rot: hh.seat.rot, seatY: hh.seat.y, headY: g.A.head[1], k: hs.k };
+  resetAll();
+  const horse = ridden({ x: hs.x, y: hs.y, k: hs.k, yaw: 180, gait: "slide", light: "lantern", lantern: 0 }, 0.65, hs.k, { threat: th, yaw: 180, rot: 0, lean: 0, father: { lean: 0, expr: { open: 1.2, brow: 0.6, talk: 0.5 } }, lukas: { expr: { open: 1.25, brow: 0.9 } } });
+  LK.mood(th);
+  return page(r.layers.back + horse + r.layers.front, { lift: 0.22, vig: 0.1 });
 });
+const cells5 = { m: null };
 // 6 bank top (31): the king as the mist column standing in the still disc, facing the camera, flowers floating (the set draws the 11)
 cell("6 bank top (FD 0.75, king + disc)", () => {
   const th = 0.75, r = E.ford(E.CAM.ford, 1.0, { view: "bankTop", light: "FD", threat: th, disc: 1, ph: 0 }), ks = r.slots.king;
-  LK.mood(th); const kg = EK.king({ x: ks.x, y: ks.y, k: ks.h / 250, yaw: 0, lean: 0, cold: 0.5, night: 0.3, threat: th, trainLen: 420 }, 1.0).svg; LK.mood(th);
-  return page(r.layers.back + kg + r.layers.front);
+  // FABLE-CHECK-1 item 10 (ford king): 2/3 of the frame height (crown tip to mist ground), head tilted 12 deg, one hand offer, the other hanging with the claws showing, never symmetric
+  const st = { x: ks.x, y: ks.y, k: 4, yaw: 0, lean: 0, tilt: 12, cold: 0.5, night: 0.3, threat: th, trainLen: 420, armR: { pose: "offer" }, armL: { pose: "hang" } };
+  LK.mood(th); const m0 = EK.king(st, 1.0).m, k = 4 * (0.6667 * 1920) / (m0.ground[1] - m0.crownTip[1]); resetAll(); LK.mood(th);
+  const kk = EK.king({ ...st, k }, 1.0); LK.mood(th);
+  cell6.m = { k, crownTip: kk.m.crownTip, ground: kk.m.ground, frac: (kk.m.ground[1] - kk.m.crownTip[1]) / 1920 };
+  return page(r.layers.back + kk.svg + r.layers.front, { lift: 0.08 });
 });
+const cell6 = { m: null };
 // 7 farm shoulder (51): the warm window, the mother with the lamp walks out, the riders' shoulders fill the right foreground (cropped, seen from behind)
 cell("7 farm shoulder (FL, mother + riders)", () => {
   const r = E.farm(E.CAM.farm, 0, { view: "shoulder", light: "FL", ph: 0 }), th = LK.STATE.FL, m = r.slots.mother;
@@ -103,24 +131,28 @@ cell("7 farm shoulder (FL, mother + riders)", () => {
 });
 // 8 I10 the gift (farm gate FC 0.95): Lukas's open hand (pose palm) with the flower, the flower the only glow
 cell("8 I10 the gift (farm gate, FC 0.95)", () => {
-  const th = LK.STATE.FC, r = E.farm(E.CAM.farm, 0, { view: "gate", light: "FC", ph: 0, crown: 0.3 }), hs = r.slots.hand;
+  // FABLE-CHECK-1 item 18: the boy's bare hand 300 px wide (k 20.7), palm up on the father's forearm, lobes fallen open, cold skin; the frosted bloom IN the palm; the mitten hanging (EP.giftHand)
+  const th = LK.STATE.FC, r = E.farm(E.CAM.farm, 0, { view: "gate", light: "FC", ph: 0, crown: 0 }), hs = r.slots.hand;   // no fog crown: the flower is the only glow
   LK.mood(th);
-  const ch = EP.lukas({ light: "dark", swing: -10, cold: 0.35 }), ku = hs.w / 14.5, at0 = { x: 0, y: 0, k: 22.7 * ku, yaw: 20, owner: "lukas58" };
-  const pose = { ...EP.stand(0), only: "arms", hands: { R: { at: [-6, 124, 14], pose: "palm", ang: -10 }, L: { hide: true } }, expr: {} };
-  const g = EP.joints(ch, pose, at0).Jp.gripR, at = { ...at0, x: hs.x - g[0], y: hs.y - g[1] };
-  const hand = EP.drawFigure(ch, pose, at);
-  LK.mood(th); const fl = ED.flower(hs.x - 10, hs.y - 10, 20, { open: 1, glow: 1, frost: 0.5, t: 1.2 }).svg;
-  return page(r.layers.back + hand + fl + r.layers.front);
+  const gh = EP.giftHand(hs.x, hs.y + 150, 300 / 14.5, { cold: 0.85, light: "dark", swing: -16, bloom: (px, py, k) => ED.flower(px, py - 1.4 * k, k * 0.9, { open: 1, glow: 1, frost: 0.6, t: 1.2, floating: 0 }).svg });
+  LK.mood(th);
+  return page(r.layers.back + gh.svg + r.layers.front, { lift: 0.06 });
 });
 
 const browser = await chromium.launch();
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",").map(Number) : null;   // ONLY=1,4 renders just those cells (no sheets)
+const shot = async (svg, file) => { const pg = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); await pg.setContent(`<body style="margin:0;background:#15101f">${svg}</body>`); writeFileSync(file, await pg.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 } })); await pg.close(); };
 for (let i = 0; i < CELLS.length; i++) {
+  if (ONLY && !ONLY.includes(i + 1)) continue;
   resetAll(); let svg;
   try { svg = CELLS[i].f(); } catch (e) { console.log(`cell ${i + 1} BLOCKED: ${e.stack.split("\n").slice(0, 3).join(" | ")}`); svg = page(""); CELLS[i].err = e.message; }
-  const pg = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-  await pg.setContent(`<body style="margin:0;background:#15101f">${svg}</body>`);
-  writeFileSync(`${OUT}cell-${i + 1}.png`, await pg.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 } })); await pg.close();
+  await shot(svg, `${OUT}cell-${i + 1}.png`);
+  if (i === 5) console.log("cell 6 " + JSON.stringify(cell6.m));
+  if (i === 4) console.log("cell 5 " + JSON.stringify(cells5.m));
+  if (i === 0) console.log("frame 0 measures: " + JSON.stringify(frame0.m));
 }
+// the frame-0 strip: cell 1 at t = 0, 0.5, 1.0, 1.8 s (the king's hand lifts out of the fog at 0.5 s; the horse gallops on)
+if (!ONLY || ONLY.includes(1)) for (const [q, tt] of [0, 0.5, 1.0, 1.8].entries()) { resetAll(); await shot(frame0(tt), `${WORK}f0-${q}.png`); }
 await browser.close();
 writeFileSync(`${WORK}cells.json`, JSON.stringify(CELLS.map((c) => ({ name: c.name, err: c.err ?? null }))));
 const py = `
@@ -148,13 +180,18 @@ grid(360, 640, 4, False).save(O + "combined-phone-" + V + ".jpg", quality=90)
 L = Image.open("/mnt/project-files/videos/folklore-legend/ep02/ep02-lechuza-final-sheet.jpg").convert("RGB"); N = Image.open("/mnt/project-files/videos/folklore-legend/night-marchers/final/night-marchers-final-sheet.jpg").convert("RGB")
 def crop(im, cw, ch, col, row): return im.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch)).resize((360, 640), Image.LANCZOS)
 refs = [crop(L, 240, 427, 5, 0), crop(L, 240, 427, 1, 1), crop(N, 180, 320, 2, 0), crop(N, 180, 320, 1, 1)]
-mine = [ims[0], ims[2], ims[3], ims[7]]
+mine = [ims[0], ims[3], ims[5], ims[7]]
 G = 10; sh = Image.new("RGB", (G + 4 * (360 + G), G + 2 * (640 + G + 20)), (236, 228, 242)); d = ImageDraw.Draw(sh)
-for j, (im, nm) in enumerate(zip(mine, ["cell 1", "cell 3", "cell 4", "cell 8"])):
+for j, (im, nm) in enumerate(zip(mine, ["cell 1", "cell 4", "cell 6", "cell 8"])):
     sh.paste(im.resize((360, 640), Image.LANCZOS), (G + j * 370, G)); d.text((G + j * 370, G + 644), nm, fill=(40, 30, 60))
 for j, (im, nm) in enumerate(zip(refs, ["Lechuza", "Lechuza", "Night Marchers", "Night Marchers"])):
     sh.paste(im, (G + j * 370, G + 660 + G)); d.text((G + j * 370, G + 660 + G + 644), nm, fill=(40, 30, 60))
 sh.save(O + "refs-side-by-side-" + V + ".jpg", quality=90)
+fr = [Image.open("${WORK}f0-%d.png" % q).convert("RGB") for q in range(4)]
+st = Image.new("RGB", (G + 4 * (405 + G), G + 720 + G + 20), (236, 228, 242)); d = ImageDraw.Draw(st)
+for q, (im, tt) in enumerate(zip(fr, ["t = 0.0 s (K1)", "t = 0.5 s (the hand lifts out of the fog)", "t = 1.0 s", "t = 1.8 s (hand 8 u from the hood)"])):
+    st.paste(im.resize((405, 720), Image.LANCZOS), (G + q * 415, G)); d.text((G + q * 415, G + 724), tt, fill=(40, 30, 60))
+st.save(O + "frame0-strip-" + V + ".jpg", quality=90)
 `;
 writeFileSync(`${WORK}compose.py`, py);
 console.log(execFileSync("python3", ["-I", `${WORK}compose.py`], { encoding: "utf8" }));
