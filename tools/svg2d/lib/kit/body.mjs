@@ -54,14 +54,14 @@ export function drawFigure(ch, pose, at) {
   const legCol = bot.kind === "trousers" ? bot.col : (bot.legCol ?? skin), under = bot.kind !== "trousers";
   const frontish = Math.abs(sY) < 0.5;
   for (const S of ["R", "L"]) {
-    const hip = xy(Jp["hip" + S]), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false;
+    const hip = xy(Jp["hip" + S]), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
     let s = look.tube([hip, kn, an], [P.legW * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) });
     if (shoeS.kind === "boot") s += look.tube([an, mid(an, kn, 0.4)], [P.legW * 0.62 * k, P.legW * 0.7 * k], shoeS.col, { seed: sd0 + 5 });
     const ball = xy(Jp["ball" + S]), heel = xy(Jp["heel" + S]), toe = xy(Jp["toe" + S]), vy = Y + (ft.yaw ?? 0), sv = Math.sin(vy * D2R), cv = Math.cos(vy * D2R);
     const col = shoeS.kind === "bare" ? skin : shoeS.col, F = P.foot * k;
     if (Math.abs(sv) > 0.75) {   // side view: Mary's profile, heel up about the ball (a planted foot keeps its forefoot flat)
       const sg = (toe[0] - heel[0]) >= 0 ? 1 : -1, p = pitch * D2R, c = Math.cos(p), sn = Math.sin(p);
-      const pts = SIDEF.map(([x, y]) => { const keep = planted && x > 0, r = keep ? [x, y] : [x * c - y * sn, x * sn + y * c], o = rotv(sg * r[0] * F, r[1] * F); return [ball[0] + o[0], ball[1] + o[1]]; });
+      const pts = SIDEF.map(([x, y]) => { const keep = keepFlat && x > 0, r = keep ? [x, y] : [x * c - y * sn, x * sn + y * c], o = rotv(sg * r[0] * F, r[1] * F); return [ball[0] + o[0], ball[1] + o[1]]; });
       s += look.shape(pts, col, { seed: sd0 + 7 });
     } else if (cv > 0) {   // front: a rounded wedge from the ankle down to the toes
       const lo = [ball[0], Math.max(ball[1], toe[1])], w1 = 0.17 * k, w2 = 0.22 * k, a = an;
@@ -72,11 +72,14 @@ export function drawFigure(ch, pose, at) {
       const a = an, hb = [heel[0], Math.max(heel[1], an[1] + 0.12 * k)], w1 = 0.15 * k, p = (c, dx, dy) => { const r = rotv(dx, dy); return [c[0] + r[0], c[1] + r[1]]; };
       s += look.shape([p(a, -w1, -0.03 * k), p(a, w1, -0.03 * k), p(hb, w1 * 1.1, 0), p(hb, 0, 0.05 * k), p(hb, -w1 * 1.1, 0)], col, { seed: sd0 + 9 });
     }
+    if (ft.kind && sk.foot) { const c = sk.foot({ S, kind: ft.kind, ball, heel, toe, ankle: an, k, pitch, planted, view: sv, owner, look, shoe: shoeS }); if (c) s += typeof c === "string" ? c : c.svg; }   // a creature's own foot (feet.X.kind = "goose"); a skin with no hook gets the normal shoe
     // the leg is drawn before the torso when it is a front / back view of trousers or a skirt (a hip tube must not cross the body)
     const dep = under || frontish ? Jp.pelvis[2] - 0.5 : Jp["knee" + S][2];
     put(dep, s);
-    if (at.floor) logFoot({ owner: `${owner}.${S}`, at: [Jp["ball" + S][0], Jp["ball" + S][1] - Jp["ball" + S][2] * k * (at.dz ?? 0)], planted, on: at.floor.id });
+    if (at.floor) logFoot({ owner: `${owner}.${S}`, at: [Jp["ball" + S][0], Jp["ball" + S][1] - Jp["ball" + S][2] * k * (at.dz ?? 0)], planted, on: ft.on ?? at.floor.id });
   }
+  // knees and palms that touch the floor (or a ledge): pose.contacts.{kneeL, kneeR, handL, handR} = { p: [x, y, z] the contact point, planted, on }
+  if (at.floor) for (const [key, c] of Object.entries(pose.contacts ?? {})) { const q = project(c.p, at, Y, J.pelvis); logFoot({ owner: `${owner}.${key}`, at: [q[0], q[1] - q[2] * k * (at.dz ?? 0)], planted: !!c.planted, on: c.on ?? at.floor.id }); }
 
   // ---- torso (one closed shape) and the bottom garment
   const [sl, sr] = lvl(che, R2, sSh), [wl, wr] = lvl(wai, R1, sW), [hl, hr] = lvl(pel, R1, sH);
@@ -94,7 +97,7 @@ export function drawFigure(ch, pose, at) {
   const sleeve = top.sleeve ?? 1, ctxHeadH = k, handScale = P.hand * k / 280;
   for (const S of ["L", "R"]) {
     const sh = xy(Jp["shoulder" + S]), el = xy(Jp["elbow" + S]), wr_ = xy(Jp["wrist" + S]), h = pose.hands?.[S] ?? {}, own = `${owner}.${S}`;
-    const aw = P.armW * k, l1 = d2(sh, el), l2 = d2(el, wr_), tot = l1 + l2 || 1, fa = ang(el, wr_), hang = h.ang ?? fa, handSkin = skin;
+    const aw = P.armW * k, l1 = d2(sh, el), l2 = d2(el, wr_), tot = l1 + l2 || 1, fa = ang(el, wr_), hang = h.ang ?? (h.dir ? ang(Jp["wrist" + S], project(add(J["wrist" + S], h.dir), at, Y, J.pelvis)) : fa), handSkin = skin;
     let s = "";
     if (sk.hand) s += sk.hand({ ...hookCtx, x: wr_[0], y: wr_[1], ang: hang, scale: handScale, pose: h.pose ?? "open", owner: own, hand: h });
     else s += mittHand({ hand: { x: wr_[0], y: wr_[1] }, ang: hang, scale: handScale, skin: handSkin, pose: h.pose ?? "open", owner: own, headH: k, holds: h.holds, reach: h.reach, touch: h.touch, bar: h.bar });

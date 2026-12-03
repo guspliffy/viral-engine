@@ -73,7 +73,7 @@ export function footFrame(foot, P) {
   // local (forward, up) offsets from the ball; the heel rises about the ball
   const loc = (a, b) => [a * c + b * s, -a * s + b * c];
   let heel = loc(-0.72 * F, 0), ank = loc(-0.47 * F, P.ankle), toe = loc(0.28 * F, 0);
-  if (foot.planted !== false) toe = [0.28 * F, 0];                      // a planted foot keeps ball and toe on the floor
+  if (foot.planted !== false || foot.flat) toe = [0.28 * F, 0];         // a planted foot keeps ball and toe on the floor (foot.flat: a free foot keeps its forefoot flat too, e.g. a crawling toe-trail)
   else if (toe[1] + 0 < 0) { const lift = -toe[1]; ball[1] += lift; }  // a free foot never sinks its toe
   const at = (q) => [ball[0] + f[0] * q[0], ball[1] + q[1], ball[2] + f[2] * q[0]];
   return { ball, heel: at(heel), ankle: at(ank), toe: at(toe), f };
@@ -99,8 +99,8 @@ export function solve(pose, prop) {
   const feet = pose.feet ?? {}, hands = pose.hands ?? {};
   for (const [S, sd] of [["L", 1], ["R", -1]]) {
     // leg
-    const hip = add(T.root, [sd * P.hw, 0, 0]), ft = footFrame(feet[S] ?? { ball: [sd * 0.3, 0, 0], planted: true }, P);
-    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, pose.legPole ? [sd * pose.legPole[0], pose.legPole[1], pose.legPole[2]] : [sd * 0.2, -0.4, 1]));   // pose.legPole: where the knees bend toward (x mirrored per leg; default forward)
+    const hip = add(T.root, mv(Rz(-(pose.roll ?? 0)), [sd * P.hw, 0, 0])), ft = footFrame(feet[S] ?? { ball: [sd * 0.3, 0, 0], planted: true }, P);
+    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, pose.legPoles?.[S] ?? (pose.legPole ? [sd * pose.legPole[0], pose.legPole[1], pose.legPole[2]] : [sd * 0.2, -0.4, 1])));   // pose.legPole: where the knees bend toward (x mirrored per leg; default forward)
     if (k.short) short.push("leg" + S);
     // the ankle that came out of the IK may be short of the target: the foot follows the ankle, so the shoe never floats off the leg
     const dA = sub(k.end, ft.ankle);

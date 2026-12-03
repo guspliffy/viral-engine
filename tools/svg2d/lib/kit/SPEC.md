@@ -63,7 +63,14 @@ under the hip): ball z = 0 made every stand lean with bent knees. A child has a 
   head: { yaw: 0, tilt: 0, nod: 0 },   // relative to the chest (deg); clamp yaw to +-80, nod to -40..50
   feet: { L: { ball: [x, y, z], pitch: 0, planted: true }, R: {...} },   // pitch = heel up about the ball (deg)
   hands: { L: { at: [x, y, z], elbow: [x, y, z] | null, pose: "open", ang: null, holds, reach, touch }, R: {...} },
-  breath: 0..1, blink: 0..1, expr: "calm", talk: 0..1 }
+  breath: 0..1, blink: 0..1, expr: "calm", talk: 0..1,
+  // optional, added in PR 2 (a move that does not use them leaves them out):
+  roll: 0,                   // pelvis roll about the forward axis (deg, + = the left hip down); the shoulders roll with `side`, so a crawl rolls them opposite
+  legPoles: { L, R },        // per leg: the point (offset from that hip, NOT mirrored) its knee bends toward; a knee that must land on a floor spot points at it
+  contacts: { kneeL, kneeR, handL, handR },   // each { p: [x, y, z] contact point (knee: the floor point under it, joint KNEE_Y 0.12 above; palm: the palm centre, wrist PALM_Y 0.1 above and 0.35 hand behind), planted, on }; drawFigure logs them as feet (owner `${owner}.kneeL`)
+}
+// feet.X also takes: flat (a free foot keeps its forefoot flat: toe trail, stairs), on ("tread3": the surface the foot stands on, default at.floor), kind ("goose": a skin hook skin.foot(ctx) draws it, else the normal shoe)
+// hands.X also takes: dir [x, y, z] (figure-space direction the fingers point; the hand is drawn along it, e.g. flat palms on the floor), holds ("rail")
 ```
 
 Hand `at` is the WRIST target. `elbow` is a pole point the elbow bends toward (default: behind and out from the
@@ -164,10 +171,31 @@ PR 1 moves (sources: read only the named ranges; find lines with `node tools/svg
    hips last (Mary Sol r2 FIX 6: shoulders turn against the hips). Turns over 60 deg take two small steps in place
    (each foot lifts 0.06 hh and lands at the new stance); under 60 deg the feet pivot on the balls (planted).
 
-PR 2 moves (a second builder, after PR 1 is reviewed): kneel / lean over (legend-yuki.mjs `kneelOver`), crawl
-(`crawlPose`), climb stairs (crime-setagaya.mjs `climbLegs` + `leg3`, Sol r1 #2 and #16), climb out / over
-(crime-bus.mjs `climbOut3`), hag gait (legend-perchta-hag.mjs `gaitState` / `footFrame`, Perchta FIX 6 and 28),
-stumble, fall, recoil (new: no proven source).
+PR 2 moves (built 3 Dec 2026, sheet shots in kit-moves.mjs; every number below is a default in `o`; all feet / knees / palms that touch a surface are logged with logFoot as `${owner}.L`, `.R`, `.kneeL`,
+`.kneeR`, `.handL`, `.handR`, and a planted contact never moves while planted: the selftest checks knees and palms too, and that the joint IS at its contact):
+
+7. `kneel(t, o)`: o = { t0, dur = 1.2, dir: "down" | "up", knees: "both" | "one", lean = 0, near = "R" }. From stand the balls of both feet stay planted. Phases of the eased progress v: 0-0.4 hips go back
+   and down (pitch 20); 0.4-0.75 the near knee lowers to the floor (knee y 0.12 hh, foot onto the toes, pitch up to 70); 0.75-1 ("both") the other knee comes down and the hips settle back over the heels, torso
+   upright; ("one") the far foot stays flat with the shin vertical, a proposal kneel. "up" = reversed. `lean` 0..1 (Yuki `kneelOver`): torso pitch 55, the near hand plants PALM-DOWN on the floor ahead of the
+   knees (wrist 0.1 hh above it, fingers forward, contact `handR`), the other hand rests on its thigh, the head stays up (nod -25). Yuki FIX 2, 6, 10. DEVIATIONS (fixed bones): the shin lies along the floor, so
+   the knees land 1.7 hh AHEAD of the toes and the hips travel 2 hh forward and 2.8 hh down (the move is fast: the sheet runs it at dur 2.0); "one": the near foot must step back (lift, swing, plant on the
+   toes, 0-0.4) because a proposal kneel puts the knee 3.5 hh from the front foot, which stays flat as asked.
+8. `crawl(t, o)`: o = { speed = 0.8, stride = 0.9, steps = Infinity, z0 = 0, ramp = 0.5 }. Hands and knees along +z; phase = distance / stride (Yuki FIX 27, 44); diagonal pairs (left hand + right knee, then
+   right hand + left knee), each planted for half a cycle while the body passes over it, then lifted (hands 0.12, knees 0.06 hh) and landed ahead; the planted knee fixes the pelvis height (a fixed thigh),
+   so the pelvis dips and rises over it. Torso (Yuki FIX 44): bend +-6 deg per step, pelvis `roll` and shoulder `side` +-4 deg opposite, head nod bob, pitch 78 (78 - hunch/2 for a hunched set). Feet trail on
+   the toes (pitch 70, `flat`) and lift with their knee. A finite `steps` ends with all four planted; crawl(0) is the all-planted start pose.
+9. `climbStairs(t, o)`: o = { rise = 0.5, run = 0.75, steps = 5, dir, T = 0.7, t0, lead = "R", rail }. One foot per tread, the swing foot lifts over the nosing (arc top = destination + 0.15) and comes down
+   (Setagaya #16), pelvis rises by `rise` per step, pitch +8 up / -4 down, knee bent (#2). `rail` = { sf, at, hand }: that hand holds the rail line (pose "hold", gripTarget, `holds: "rail"`). The sheet draws
+   every tread and logs it as a surface `tread0`...; feet log `on` the tread. DEVIATION: a foot is 1.0 hh long, a 0.75 tread is shorter: the sheet runs run = 1.1 so the whole sole fits.
+10. `hagWalk(t, o)`: PORT of legend-perchta-hag.mjs `gaitState` (numbers in cm, x hip / 104): the shoe (L) steps in 0.0-0.3 of the cycle, the goose foot (R, `feet.R.kind = "goose"`) in 0.5-0.8 with a 26 cm
+    lift, both feet slide back at the floor's speed (no glide, Perchta FIX 6; one stride per foot, FIX 28), hips down 2 cm at each contact, trunk pitch 3 deg, nod 4 deg after the slap. T = 0.8 s. Steady
+    state only (no start / stop ramp: blend in and out).
+11. `stumble(t, o)`: o = { t0, gait = "quiet", steps, from, foot }. A walk until t0; the swing foot drops and is planted for good from t0 + 0.05, pitch +25 in 0.15 s, arms forward and out ("open"), the other
+    foot's recovery step (1.3 x the gait's step, lands t0 + 0.35), then the body settles to stand over both feet. `after: "gait"` is NOT built (the new feet are off the walk's grid): blend into a new walk.
+12. `fall(t, o)`: o = { t0 = 0, dur = 1.2, from (a pose or a function of t, default stand) }. Toppling at constant speed, knees planted at 0.4 s, palms at 0.5 s, shoulders sink 0.15 hh after the plant and
+    come back, ends EXACTLY in crawl(0) (the right foot stays planted, the left shuffles back), so crawl takes over with no pop.
+13. `recoil(t, o)`: o = { t0 = 0, foot = "R" }. Pitch -12 and nod -15 in 0.12 s, one foot steps back 0.6 hh (lift, swing, plant), wrists up in front of the chest over 0.5 s (palm), hold 0.4 s, settle over 0.6 s.
+14. `climbOver(t, o)`: NOT BUILT in PR 2 (lowest priority; see MOVES.md).
 
 ## Harvest honesty
 
