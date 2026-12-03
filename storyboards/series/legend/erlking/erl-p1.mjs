@@ -62,18 +62,19 @@ export function shots(K) {
   }, { capY: 420 });
 
   // ================================================================ 2
-  const headSeq = (tt) => (tt < 2.30 ? "head-profile" : tt < 2.80 ? "head-turn" : "head-lure");
+  // SOL-P1 item 1 (3 Dec): ONE swap head-profile -> head-lure on a single frame (no head-turn middle drawing), hidden under an E.tongue (a 0.85) crossing the face for 4 frames; the profile's
+  // headRot carries the lib's ring offset (HEAD_TURN_RING: profile ring -1.9 deg, lure +5.9 deg = 7.8 deg) so the neck rings line up through the swap.
+  const SW2 = 2.55, RING = EKP.HEAD_TURN_RING[1] - EKP.HEAD_TURN_RING[0];
   add("2", () => WD("L01", "erlking") + 0.25, (u, x) => {
     const tt = x.tt, th = 0.45;
     return K.push(lerp(1.0, 1.05, E01(u / x.d)), 560, 1010, () => {
-      const rg = rigBack(tt, th);
-      const hn = HAVE.headTurn ? undefined : headSeq(tt), hr = lerp(10, 20, E01((tt - 2.11) / 0.79));
-      const hu = clamp(0.25 + (tt - 2.30), 0, 1);   // headTurn u: the two swaps (u 0.25, 0.75) land on 2.30 and 2.80
-      const base = { view: "34", head: hn ?? "head-lure", ...(HAVE.headTurn ? { headTurn: hu } : {}), headRot: hr, arm: "reach", hand: "hand-reach", k: 2.2, glow: true, moon: [230, 560] };
+      const rg = rigBack(tt, th), pre = tt < SW2;
+      const hr = lerp(10, 20, E01((tt - 2.11) / 0.79)) - (pre ? RING : 0);
+      // item 8: neck 0.45 (was 0.55) bending up out of the collar and hooking forward; the tube sits behind the body so the leaf collar covers the joint
+      const base = { view: "34", head: pre ? "head-profile" : "head-lure", headRot: hr, arm: "reach", hand: "hand-reach", k: 2.2, glow: true, moon: [230, 560], neckLen: 0.45, neckBend: 0.22, neckUnder: true };
       const kg = K.king(aim(base, [560, 1010], [980, 1700]));
       const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: 130 }, faceVisible: false, expr: { open: 1.1, brow: 0.5 } }, { fit: { who: "lukas", at: [1000, 1380], k: 300 } });
-      // MISSING 1 fallback: each head swap (2.30, 2.80) hides under an E.tongue crossing the face for 4 frames (a 0.85, 3 tones)
-      let tg = ""; if (!HAVE.headTurn) for (const sw of [2.30, 2.80]) { const p = (tt - (sw - 2 / 30)) / (4 / 30); if (p >= 0 && p <= 1) tg += E.tongue(lerp(300, 900, p), 1010, 620, 240, 5 + sw, [Mc().fogL, Mc().fog], { a: 0.85 }); }
+      const p = (tt - (SW2 - 2 / 30)) / (4 / 30), tg = p >= 0 && p <= 1 ? E.tongue(lerp(300, 900, p), 1010, 620, 240, 7, [Mc().fogL, Mc().fog], { a: 0.85 }) : "";
       K.face(560, 1010, 190);
       return rg.svg + rd.svg + kg.back + tg + kg.ribbons + kg.arm + K.fogOver(1520, 1900, 9, 0.6);
     });
@@ -107,8 +108,12 @@ export function shots(K) {
   add("4", () => K.LN("L03").at - 0.25, (u, x) => {
     const tt = x.tt, th = 0.45;
     return K.push(lerp(1.0, 1.06, E01(u / x.d)), 560, 1060, () => {
-      const rg = rigBack(tt, th), bob = bobPx(tt, 3), pe = E01((tt - 7.30) / 0.40);
-      const rd = K.riders({ x: 560, y: 1500, k: 452, yaw: 95, rot: 0 }, "A", { lean: 12, expr: { open: 1, brow: 0.2 } }, (c) => ({ head: { yaw: 0, tilt: 1.5 * Math.sin(TAU * 4.2 * tt), nod: 0 }, expr: { open: 1.2, brow: 0.6, look: -1, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(c.AL.head[0] + 120, 60, pe), lerp(c.AL.head[1] + 330, 930, pe)], pose: pe > 0.25 ? "point" : "grip" } } }),
+      // item 3 (SOL-P1): the point is a polar reach about the boy's R shoulder (= head + (-144, +324) px at k 380): radius 240 -> 830-836 px (grip target; wrist ~740) over the first 45 % of 7.30-7.65, the direction swings 150 -> 240 deg (screen, 0 = +x, y down):
+      // the elbow stays 150-165 deg (never 90); the hand comes up out of the cloak edge at the lower left and ends at ~(46, 743), the arm in line with the king's tips (90, 900).
+      // items 2 (SOL-P1): afraid face: brows 0.9, smile 0, the mouth follows the voice (K.talk L03), a blink at 7.0
+      const rg = rigBack(tt, th), bob = bobPx(tt, 3), pe = E01((tt - 7.30) / 0.35), rr = lerp(240, 830 + 6 * pe, E01(pe / 0.45)), ph = lerp(150, 240, pe) * Math.PI / 180;
+      const blink = Math.max(0, 1 - Math.abs(tt - 7.0) / 0.07);
+      const rd = K.riders({ x: 560, y: 1500, k: 452, yaw: 95, rot: 0 }, "A", { lean: 12, expr: { open: 1, brow: 0.2 } }, (c) => ({ head: { yaw: 0, tilt: 1.5 * Math.sin(TAU * 4.2 * tt), nod: 0 }, talk: tt >= 6.0 ? K.talk("L03", tt) : 0, blink, expr: { open: 1.2, brow: 0.9, smile: 0, look: -1, lookY: 0 }, hands: { R: { on: undefined, px: [c.AL.head[0] - 144 + rr * Math.cos(ph), c.AL.head[1] + 324 + rr * Math.sin(ph)], pose: pe > 0.2 ? "point" : "grip" } } }),
         { fit: { who: "lukas", at: [560, 1060 + bob], k: 380, yaw: -30 }, at: { dp: [0, 0, -30] }, lukas: { hoodFrost: 0.4, swing: -14 } });
       const arm = armTo({ arm: "reach", hand: "hand-reach", k: 2.0 }, [90, 900 + 8 * Math.sin(TAU * 0.6 * tt)], 10);
       K.face(rd.AL.head[0], rd.AL.head[1], 120);
@@ -136,7 +141,11 @@ export function shots(K) {
     const kk = 0.22 * 1920 / (EKP.part("head-lure").h * EKP.SHEET.head), tipT = [hood[0], topY - hover * kU];
     LK.mood(th);
     // the king is drawn mirrored (faces left to the riders): the group is flipped about x = 800; the moon rim flips with it
-    const kg = K.king(aim({ view: "34", head: "head-lure", arm: "reach", hand: tt < 9.88 ? "hand-reach" : "hand-rest", k: kk, glow: true, moonDir: [0.5, -0.87], headRot: 20, afterFan: [-35, -50, -65] }, [800, 1000], [2 * 800 - tipT[0], tipT[1]]));
+    // item 10 (SOL-P1): the arm has a fixed length, so aimed along its ray it stopped short of the mound (the gap); the king is now shifted (whole figure, <= 100 px) so the fingertips land EXACTLY on tipT;
+    // from 9.88 hand-rest = the tip on the mound's top (dent 1.5 u); the king group is drawn after the riders + cover, so the hand is always in FRONT of the cover layer
+    const k5 = { view: "34", head: "head-lure", arm: "reach", hand: tt < 9.88 ? "hand-reach" : "hand-rest", k: kk, glow: true, moonDir: [0.5, -0.87], headRot: 20, afterFan: [-35, -50, -65] }, tM = [2 * 800 - tipT[0], tipT[1]];
+    let ko = aim(k5, [800, 1000], tM); { const mm = K.quiet(() => EKP.king({ ...ko, t: tt }).m), dd = [tM[0] - mm.tip[0], tM[1] - mm.tip[1]], cap = Math.min(1, 100 / (Math.hypot(dd[0], dd[1]) || 1)); ko = { ...ko, x: ko.x + dd[0] * cap, y: ko.y + dd[1] * cap }; }
+    const kg = K.king(ko);
     K.face(1080 - rd.A.head[0], rd.A.head[1], 70); K.face(800, 1000, 190);
     const pool = E.rings(230, 1650, 200, Mc().lamp, 0.4);
     return rg.svg + pool + `<g transform="translate(1080 0) scale(-1 1)">${h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>`}</g>` + `<g transform="translate(1600 0) scale(-1 1)">${kg.back + kg.ribbons + kg.arm}</g>`;
@@ -184,7 +193,7 @@ export function shots(K) {
     const r = E.forest(wideCam, tt, { view: "wide", light: "LF", threat: th, ph: 0, speed: 8.8 }); LK.mood(th);
     const hx = 440, gy = 1560, k = 3.4, h = EH.horse({ x: hx, y: gy, k, yaw: 90, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 }, tt), s = h.seat;
     const rd = K.riders({ x: s.x, y: s.y, k: 27 * k, yaw: 90, rot: s.rot * 0.5 }, "A", { lean: 15, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, { lukas: { cover: 1 } });
-    const hp = EKP.part("head-profile"), kk = 0.46, crown = [(970 - 540) / 1.1 + 540, (960 - 960) / 1.1 + 883], headT = [crown[0], crown[1] + 0.55 * hp.h * EKP.SHEET.head * kk];
+    const kk = 0.46, headT = [(760 - 540) / 1.1 + 540, (600 - 960) / 1.1 + 883];   // item 19 (SOL-P1): the face centre at screen (760, 600): crown + head above the treeline in the upper third (head 146 px tall)
     const kg = K.king(aim({ view: "side", head: "head-profile", arm: null, k: kk, moon: [300, 760], glow: true }, headT, null, false));
     const Lp = E.light("LF", th); LK.mood(th);
     const band = E.fogBank(Lp, (1230 - 960) / 1.1 + 883, (1400 - 960) / 1.1 + 883, 6, { a: 0.9 });
@@ -210,11 +219,14 @@ export function shots(K) {
 
   // ================================================================ 9 / 9b (the whisper)
   add("9", () => K.LN("L06").at - 0.15, (u, x) => {
-    const tt = x.tt, th = 0.45, bob = bobPx(tt, 3), g = E01((tt - 15.08) / 0.82), peek = E01((tt - 15.90) / 0.35);
+    // item 9 (SOL-P1): the boy's turn runs 15.70-16.00 under the cloak, the face opening grows 0 -> 1 over 0.3 s from 15.90 (eased) and the cloak edge folds back with it (cover 1 -> 0.85);
+    // the face is drawn from the first frame of the opening (it used to switch on at half-open = the pop)
+    const tt = x.tt, th = 0.45, bob = bobPx(tt, 3), g = E01((tt - 15.08) / 0.82), turn = E01((tt - 15.70) / 0.30), peek = E01((tt - 15.90) / 0.30);
     const rg = rigBack(tt, th);
-    const rd = K.riders({ x: 560, y: 1625 + bob, k: 108, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: lerp(-115, -20, peek) }, faceVisible: peek > 0.5, expr: { open: 1, brow: 0.5, look: -0.6, lookY: -0.8 } }, { fit: { who: "lukas", at: [620, 1040 + bob], k: 230 }, lukas: { cover: 1, gap: peek } });
+    const rd = K.riders({ x: 560, y: 1625 + bob, k: 108, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: lerp(-115, -20, turn) }, faceVisible: tt >= 15.90, expr: { open: 1, brow: 0.5, look: -0.6, lookY: -0.8 } }, { fit: { who: "lukas", at: [620, 1040 + bob], k: 230 }, lukas: { cover: lerp(1, 0.85, peek), gap: peek } });
     const hd = rd.AL.head;
-    const kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.1, headRot: 12 * peek + 20, moon: [230, 560], afterFan: [-35, -50, -65] }, [lerp(300, 520, g), lerp(800, 920, g)], null, false));
+    // item 8: neck 0.45 (was 0.55), bent (hook), the joint behind the collar
+    const kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, neckLen: 0.45, neckBend: 0.2, neckUnder: true, k: 1.1, headRot: 12 * peek + 20, moon: [230, 560], afterFan: [-35, -50, -65] }, [lerp(300, 520, g), lerp(800, 920, g)], null, false));
     K.face(520, 920, 130); K.face(hd[0], hd[1], 70);
     return rg.svg + kg.back + saddle(rd) + rd.svg + kg.ribbons + kg.arm + K.fogOver(1500, 1900, 6, 0.5);
   }, { capY: 420 });
@@ -223,13 +235,27 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 500, 1050, () => {
       const rg = rigBack(tt, th), sw = tr([[17.3, 0], [17.4, 1], [17.55, 0]], tt), nod = tr([[16.88, 0], [17.05, 4], [17.4, 0]], tt), sl = E01((tt - 16.80) / 0.25);
       const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -10, tilt: 0, nod: 3 * sw }, expr: { open: 0.7, brow: 0.5, look: lerp(0.3, -0.9, sl), lookY: 0 } }, { fit: { who: "lukas", at: [640, 1150], k: 360 }, lukas: { cover: 1, gap: 1 } });
-      const hd = rd.AL.head, kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.8, headRot: 32 + nod, moon: [230, 560], afterFan: [-35, -50, -65] }, [360, 950], null, false));
+      // item 4 (SOL-P1): the mouth works on the words: head-whisper <-> head-lure swapped on one frame at each word onset (lure for 0.18 s, then whisper; ring tilts 6.5 vs 5.9 deg -> headRot +0.6 on the whisper),
+      // head tilt +-3 deg (0.8 Hz) and a 1.5 % breath scale at 0.4 Hz; the body is placed once from the whisper's face centre so a swap never shifts it; hair + ribbons keep their own sway
+      const onsets = ["little", "one"].map((w) => K.WD("L06", w)), lureNow = onsets.some((o) => tt >= o && tt < o + 0.18);
+      const o9 = aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.8 * (1 + 0.015 * Math.sin(TAU * 0.4 * tt)), headRot: 32 + nod + 3 * Math.sin(TAU * 0.8 * tt) + 0.6, moon: [230, 560], afterFan: [-35, -50, -65] }, [360, 950], null, false);
+      const hd = rd.AL.head, kg = K.king(lureNow ? { ...o9, head: "head-lure", headRot: o9.headRot - 0.6 } : o9);
       K.face(360, 950, 170); K.face(hd[0], hd[1], 120);
       return rg.svg + rd.svg + kg.back + kg.ribbons + kg.arm + puff(hd[0] + 60, hd[1] + 120, tt, 1.3, 2.2, "#f4fbff");
     });
   }, { capY: 420 });
 
   // ================================================================ 10 / 10b (gold)
+  // items 15 + 16 (SOL-P1): board-drawn gold. goldRing = the carousel's 9 lights on an ellipse (the set's: 180 x 55 px, phase t * PI) at scale k, drawn by the board IN FRONT of cape + trees;
+  // goldWrap = 3 loose spiral ribbons round the wrist (axis along the forearm, 2.2 turns, amplitude 30 -> 100 px), growing over 0.8 s from `t0`
+  const goldRing = (cx, cy, t, k) => Array.from({ length: 9 }, (_, i) => { const th = t * Math.PI + i * TAU / 9; return { x: cx + 180 * k * Math.cos(th), y: cy + 55 * k * Math.sin(th), z: Math.sin(th), i }; }).sort((a, b) => a.z - b.z)
+    .map((d) => { const r = (18 + (d.z + 1) * 4) * k; return `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(r * 2.1).toFixed(1)}" fill="#ffd46a" opacity="0.2"/><circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(r * 1.5).toFixed(1)}" fill="#ffd46a" opacity="0.3"/><circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${r.toFixed(1)}" fill="#ffd46a"/><circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${(r * 0.45).toFixed(1)}" fill="#fff0b0"/>`; }).join("");
+  const goldWrap = (wx, wy, g, tt) => { if (g <= 0) return ""; let o = ""; const ax = [-0.788, -0.616], nx = [0.616, -0.788];
+    for (let j = 0; j < 3; j++) { const pts = [], N = 36; for (let i = 0; i <= N; i++) { const u = i / N * g, a = j * 2.09 + u * 2.2 * TAU + 0.8 * tt, amp = (30 + 70 * u) * (1 + 0.15 * Math.sin(3 * tt + j)), along = (u - 0.45) * 420, off = amp * Math.sin(a);
+        pts.push([wx + ax[0] * along + nx[0] * off, wy + ax[1] * along + nx[1] * off]); }
+      const d = "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L");
+      o += `<path d="${d}" fill="none" stroke="#e8b84a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/><path d="${d}" fill="none" stroke="#fff0b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>`; }
+    return o; };
   const ramp = (u) => (u < 0.4 ? u * u / 0.8 : 0.2 + (u - 0.4));   // carousel clock: spin 0 -> 0.5 rev/s in 0.4 s, then constant (goldCarousel turns 0.5 rev/s per unit of t)
   add("10", () => K.WD("L06", "i") - 0.15, (u, x) => {
     const tt = x.tt, th = 0.35;
@@ -242,17 +268,17 @@ export function shots(K) {
       const h = EH.horse({ x: sx, y: sy, k: kU, yaw: 55, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 }, tt), sd = h.seat;
       const rr = K.riders({ x: sd.x, y: sd.y, k: 27 * kU, yaw: 60, rot: sd.rot * 0.5 }, "A", { lean: 12 }, { head: { yaw: -20 }, expr: { open: 1, brow: 0.3, look: -0.8 + 0.3 * Math.sin(TAU * 0.5 * u), lookY: 0 } }, { lukas: { cover: 1, gap: 1 } });
       K.face(rr.AL.head[0], rr.AL.head[1], 90);
-      return r.layers.back + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rr.svg + h.layers.front + r.layers.front;
+      return r.layers.back + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rr.svg + h.layers.front + r.layers.front + goldRing(400, 700, 40 + ramp(u), 1.4);   // item 15: the ring in front of the cape + trees, in the clear sky, 1.4x
     });
   }, { capY: 420 });
   add("10b", () => K.WD("L06", "golden") - 0.3, (u, x) => {
     const tt = x.tt, th = 0.4, z = lerp(1.0, 1.03, E01(u / x.d)), prog = E01((tt - 19.92) / 1.28);
     return K.push(z, 500, 1250, () => {
       const rg = rigBack(tt, th);
-      const gh = EP.giftHand(500, 1250, 32.2, { cloak: true, t: tt, id: "g10" });
+      const gh = EP.giftHand(500, 1250, 32.2, { cloak: true, t: tt, id: "g10", bloom: () => "" });   // item 18: no flower on the palm before 23.6 s (gold only)
       LK.mood(th);
-      const gc = E.goldCarousel(200, 620, 40 + ramp(0.4 + u), { wrist: { x: gh.wrist[0], y: gh.wrist[1] }, prog });
-      return rg.svg + gh.svg + gc;
+      const gc = E.goldCarousel(200, 620, 40 + ramp(0.4 + u), { prog: 0 });   // item 16: no tether threads from the set; the wrap = 3 loose spiral ribbons round the wrist, growing over 0.8 s
+      return rg.svg + gh.svg + gc + goldWrap(gh.wrist[0], gh.wrist[1], E01((tt - 19.92) / 0.8), tt);
     });
   }, { capY: 420 });
 
@@ -265,7 +291,7 @@ export function shots(K) {
     // FIX 5: no empty saddle: the riders sit it (FIX-P1-1 option 2: the riders' legs + stirrups; the whole pair, Lukas covered, so the crop still reads horse-with-riders)
     const rd = K.riders({ x: sd.x, y: sd.y, k: 27 * 6.5, yaw: 75, rot: sd.rot * 0.5 }, "A", { lean: 14, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, { lukas: { cover: 1 } });
     const lift = E01((tt - 22.40) / 1.2), fx = lerp(420, 620, lift), fy = lerp(1500, 900, lift) - 140 * Math.sin(Math.PI * lift) * 0.6;
-    const fl = ED.flower(fx, fy, 12, { floating: 1, open: 1, t: tt }), halo = E.flowerHalo(fx, fy, 2);
+    const fl = ED.flower(fx, fy, 19.2, { floating: 1, open: 1, t: tt }), halo = E.flowerHalo(fx, fy, 1);   // item 17: flower k x1.6, halo alpha 0.5 of before (petals read)
     let motes = ""; if (tt > 22.40) for (let i = 0; i < 3; i++) { const a = clamp((tt - 22.40 - i * 0.18) / 0.9); if (a > 0 && a < 1) motes += `<circle cx="${(fx - 20 + 30 * i - 40 * a).toFixed(1)}" cy="${(fy + 60 + 120 * a).toFixed(1)}" r="${6 - 2 * i}" fill="${Mc().flowerL}" opacity="${(0.8 * (1 - a)).toFixed(2)}"/>`; }
     return r.layers.back + E.frame(cam, h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>` + halo + fl + motes) + r.layers.front;
   }, { capY: 420 });
@@ -275,26 +301,30 @@ export function shots(K) {
     const tt = x.tt, th = 0.5;
     return K.push(lerp(1.0, 1.06, E01(u / x.d)), 500, 1150, () => {
       const rg = rigBack(tt, th), re = E01((tt - 23.80) / 0.80);
-      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -15 }, talk: K.talk("L07", tt), expr: { open: 0.75, brow: 0.3, look: -0.7, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(600, 440, re), lerp(1300, 1080, re)], pose: tt < 24.0 ? "hold" : "open", elbow: 1 } } }, { fit: { who: "lukas", at: [720, 1000], k: 300 }, lukas: { cover: 1, gap: 1 } });
+      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -15 }, talk: K.talk("L07", tt), expr: { open: 0.75, brow: 0.3, look: -0.7, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(600, 440, re), lerp(1300, 1080, re)], pose: tt < 24.0 ? "hold" : "open", elbow: 1, front: true } } }, { fit: { who: "lukas", at: [720, 1000], k: 300 }, lukas: { cover: 1, gap: 1 } });
       const fl = ED.flower(380, 1050, 10, { floating: 1, open: 1, t: tt });
       K.face(rd.AL.head[0], rd.AL.head[1], 110);
-      return rg.svg + rd.svg + E.rings(400, 1050, 150, "#cfe6ff", 0.3) + E.flowerHalo(380, 1050, 2) + fl;
+      // item 11 (SOL-P1): glow radius 0.6 of before (rings 150 -> 90, halo k 2 -> 1.2) so the hand and the petals read; the arm (hands.R.front) comes out over the cloak opening
+      return rg.svg + rd.svg + E.rings(400, 1050, 90, "#cfe6ff", 0.3) + E.flowerHalo(380, 1050, 1.2) + fl;
     });
   }, { capY: 420 });
 
   // ================================================================ 13 (the grab)
   add("13", () => K.LN("L08").at - 0.25, (u, x) => {
     const tt = x.tt, th = 0.55, k = 32.2;
-    const pull = E01((tt - 25.60) / 0.70), desc = E01((tt - 25.19) / 0.26), pulse = Math.max(0, Math.sin(Math.PI * clamp((tt - 25.19) / 0.3)));
-    const dx = 270 * pull * pull, dy = 270 * pull * pull;   // ease-in: 380 px down-right
+    // item 5 (SOL-P1): the pull 25.45-26.10 is one eased move of the boy's wrist AND the father's grip on it (his R elbow is fixed, elbow 1: the IK used to flip sides at 25.93-26.10, the forearm snap)
+    const pull = E01((tt - 25.45) / 0.65), desc = E01((tt - 25.19) / 0.26), pulse = Math.max(0, Math.sin(Math.PI * clamp((tt - 25.19) / 0.3)));
+    const dx = 270 * pull, dy = 270 * pull;   // 270 px down-right, eased
     LK.mood(th);
     const gh = EP.giftHand(520 + dx, 1200 + dy, k, { cloak: true, t: tt, id: "g13", close: E01((tt - 25.45) / 0.2), bloom: (px, py, kk) => E.flowerHalo(px, py, kk / 12 * (1 + 0.25 * pulse)) + ED.flower(px, py - 60 * (1 - desc), kk, { open: 1, glow: 0, frost: 0.3, floating: 0, t: tt }).svg });
     LK.mood(th);
     // the father (seated, off frame 872 px per head): his R hand grips the boy's wrist (px target) from 25.45
-    const fa = EP.father({ hat: true, light: "dark", wind: 0, t: tt }), fp = EP.ride("father", { carry: "A", t: tt, lean: 0, hands: { R: { on: undefined, px: [gh.wrist[0] + 10, gh.wrist[1] + 10], pose: tt >= 25.45 ? "grip" : "open" } } });
+    const fa = EP.father({ hat: true, light: "dark", wind: 0, t: tt }), fp = EP.ride("father", { carry: "A", t: tt, lean: 0, hands: { R: { on: undefined, px: [gh.wrist[0] + 10, gh.wrist[1] + 10], pose: tt >= 25.45 ? "grip" : "open", elbow: 1 } } });
     const fig = EP.drawFigure(fa, fp, { x: 1350, y: 2350, k: 872, yaw: 90, owner: "father13" });
+    // item 13 (SOL-P1): no alpha-faded straight-edged overlay: the father's cloak is an OPAQUE drawn shape with a curved top edge that sweeps up over the arms 26.00-26.35 (translation only)
     const flap = E01((tt - 26.0) / 0.35), M = Mc();
-    const flapSvg = flap > 0 ? `<path d="M-100,500 L${(1200 + 0).toFixed(0)},1000 L${(lerp(260, 900, 1 - flap) + 900).toFixed(0)},${(lerp(900, 1500, flap) + 300).toFixed(0)} L-100,${(lerp(700, 1900, flap)).toFixed(0)} Z" fill="${M.cloak}" opacity="${flap.toFixed(2)}"/>` : "";
+    const cl0 = "M-140,560 C 260,470 760,720 1240,1000 L1240,2300 L-140,2300 Z", cl1 = "M-140,640 C 300,600 780,780 1240,1060";
+    const flapSvg = flap > 0 ? `<g transform="translate(0 ${(1500 * (1 - flap)).toFixed(0)})"><path d="${cl0}" fill="${M.cloak}"/><path d="${cl1}" fill="none" stroke="${M.cloakS}" stroke-width="26" stroke-linecap="round" opacity="0.7"/><path d="${cl0}" fill="none" stroke="${LK.INK ?? "#0b0e1a"}" stroke-width="8" stroke-linejoin="round"/></g>` : "";
     const glow = tt >= 26.30 ? LK.lightBlobs(520 + 270, 1200 + 270, [200, 130, 70], "#cfe6ff", [0.12, 0.18, 0.28].map((a) => a * E01((tt - 26.30) / 0.2)), 17, 1) : "";
     return `<rect width="1080" height="1920" fill="${M.sky1}"/>` + gh.svg + fig + E.moonPatch([[260, 1050], [760, 1050], [780, 1350], [300, 1400]], { seed: 4 }).slice(0, 0) + flapSvg + glow;
   }, { capY: 420 });
@@ -305,9 +335,11 @@ export function shots(K) {
     const rg = rigBack(tt, th), e = E01((tt - 26.90) / 1.2);
     const rd = K.riders({ x: 560, y: 1500, k: 300, yaw: 40, rot: 0 }, "A", { lean: 14, head: { nod: 18 }, expr: { open: 0.9, brow: 0.2, smile: lerp(0, 0.4, E01((tt - 27.2) / 0.3)) } }, { head: { yaw: 150 }, faceVisible: false },
       { fit: { who: "father", at: [640, 1050 + bob], k: 300 }, father: { wind: 1 }, lukas: { cover: 1 } });
-    const kg = K.king(aim({ view: "34", head: "head-lure", arm: "hang", hand: "hand-rest", k: 0.9, headRot: lerp(20, 0, e), moon: [230, 560] }, [lerp(260, 200, e), lerp(880, 820, e)], null, false));
+    // item 6 (SOL-P1): the fog band lies BELOW his chin only (top edge >= face y + 140 px), from 26.7; he straightens (head pitch 18 -> 0) over 26.80-27.40 with head-lure (the smile) clear above the fog
+    const fyy = lerp(880, 820, e), pr = E01((tt - 26.80) / 0.60), fe = E01((tt - 26.70) / 0.40);
+    const kg = K.king(aim({ view: "34", head: "head-lure", arm: "hang", hand: "hand-rest", k: 0.9, headRot: lerp(18, 0, pr), moon: [230, 560] }, [lerp(260, 200, e), fyy], null, false));
     let leaves = ""; const gu = tt - 27.00; if (gu > 0 && gu < 0.8) for (let i = 0; i < 12; i++) { const a = gu / 0.8, lx = 1200 - (1400 * a + 60 * i) + 40 * Math.sin(i), ly = 700 + 90 * i % 700 + 40 * Math.sin(a * 8 + i); leaves += E.leaf(lx, ly, 14, 40 * i + 300 * a, [Mc().dirt2, Mc().barkL, Mc().grass2][i % 3]); }
-    let tg = ""; for (let i = 0; i < 3; i++) tg += E.tongue(60 + 90 * i, 1000 + 60 * i - 140 * e, 360, 110, 31 + i, [Mc().fogL, Mc().fog], { a: 0.85 * e });
+    let tg = ""; for (let i = 0; i < 3; i++) tg += E.tongue(60 + 90 * i, fyy + 140 + 130 + 70 * i, 360, 110, 31 + i, [Mc().fogL, Mc().fog], { a: 0.85 * fe });
     K.face(rd.A.head[0], rd.A.head[1], 100); K.face(lerp(260, 200, e), lerp(880, 820, e), 120);
     return rg.svg + kg.back + tg + rd.svg + kg.ribbons + kg.arm + leaves;
   }, { capY: 420 });
@@ -352,7 +384,10 @@ export function shots(K) {
         (c) => ({ head: { tilt: -14, nod: -25 }, talk: K.talk("L09", tt), expr: { open: 1.1, brow: 0.5, look: 0.4, lookY: -0.6 }, hands: { L: (() => { const a = c.fAnchor("fEdge"); return { on: undefined, px: [a[0], a[1] + 4 * (c.atL.k / 22.7) * dip], pose: "grip" }; })() } }),
         { fit: { who: "father", at: [690, 880 + bob], k: 330 } });
       K.face(rd.A.head[0], rd.A.head[1], 100); K.face(rd.AL.head[0], rd.AL.head[1], 100);
-      return rg.svg + saddle(rd) + rd.svg + E.fistGlow(rd.AL.gripR?.[0] ?? 520, rd.AL.gripR?.[1] ?? 1200, 6, 0.3);
+      // item 20 (SOL-P1): the pale fist sits UNDER a cloak fold drawn after it (the father's cloak lapping over the boy's chest, a curved edge just above the fist); only the glow leaks at the fold edge
+      const gx = rd.AL.gripR?.[0] ?? 893, gy = rd.AL.gripR?.[1] ?? 1464, M = Mc(), fd = `M${gx - 150},${gy + 320} C${gx - 130},${gy - 20} ${gx - 40},${gy - 52} ${gx + 70},${gy - 44} C${gx + 140},${gy - 38} ${gx + 190},${gy - 20} ${gx + 240},${gy + 10} L${gx + 240},${gy + 320} Z`;
+      const fold = `<path d="${fd}" fill="${M.cloak}"/><path d="M${gx - 118},${gy + 40} C${gx - 90},${gy - 10} ${gx - 20},${gy - 24} ${gx + 90},${gy - 14}" fill="none" stroke="${M.cloakS}" stroke-width="18" stroke-linecap="round" opacity="0.6"/><path d="${fd}" fill="none" stroke="${LK.INK}" stroke-width="6" stroke-linejoin="round"/>`;
+      return rg.svg + saddle(rd) + rd.svg + fold + E.fistGlow(gx, gy - 52, 6, 0.3);
     });
   }, { capY: 420 });
 
@@ -362,7 +397,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.15;
     return K.push(lerp(1.0, 1.10, E01(u / x.d)), 430, 1150, () => {
       LK.mood(th);
-      const r = E.meadow(E.CAM.shoulder, tt, { view: "shoulder", light: "MM", threat: th, ph: 0, window: 1 }); LK.mood(th);
+      const r = E.meadow(E.CAM.shoulder, tt, { view: "shoulder", light: "MM", threat: th, ph: 0, window: 0 }); LK.mood(th);   // item 21: the set's bare window off, the board draws a farmhouse around it
       const M = Mc(), pt = E01((tt - 33.30) / 0.30), bob = 5 * Math.sin(TAU * 2 * tt);
       const rd = K.riders({ x: 900, y: 2300 + bob, k: 700, yaw: 160, rot: 0 }, "C", (c) => ({ lean: 6, hands: { R: { on: undefined, px: [lerp(900, 650, pt), lerp(1500, 1330, pt)], pose: pt > 0.5 ? "point" : "palm" } } }), { head: { yaw: 150 } },
         { fit: { who: "father", at: [1100, 880 + bob], k: 700, yaw: 160 }, father: { wind: 1 } });
@@ -370,7 +405,8 @@ export function shots(K) {
       const xs = Array.from({ length: 14 }, (_, i) => -60 + i * 90);
       riv += `<path d="M${xs.map((xx) => xx + "," + top(xx).toFixed(1)).join(" L")} L${xs.slice().reverse().map((xx) => xx + "," + bot(xx).toFixed(1)).join(" L")} Z" fill="${M.waterL}" opacity="0.8"/>`;
       for (let i = 0; i < 9; i++) { const xx = 20 + i * 120 + 30 * Math.sin(i * 2.1 + tt * 1.5), yy = 1195 + 40 * ((i * 37) % 10) / 10; riv += `<path d="M${xx},${yy} l${50 + 20 * (i % 3)},0" stroke="${M.moon}" stroke-width="4" stroke-linecap="round" opacity="${(0.5 + 0.4 * Math.sin(tt * 3 + i) ** 2).toFixed(2)}"/>`; }
-      const win = E.farWindow(430, 1150) + E.rings(430, 1150, 40, "#ffb040", 0.5);
+      const hc = LK.mix ? LK.mix(M.sky2, LK.INK, 0.45) : M.sky2, house = `<path d="M370,1184 L370,1128 L430,1088 L490,1128 L490,1184 Z" fill="${hc}" stroke="${LK.INK}" stroke-width="3" stroke-linejoin="round"/><path d="M362,1130 L430,1084 L498,1130" fill="none" stroke="${LK.INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;   // 120 px wide: wall + gable roof, M.sky2 dark, on the far bank (item 21)
+      const win = house + E.farWindow(430, 1156) + E.rings(430, 1156, 40, "#ffb040", 0.5);
       return r.layers.back + riv + win + rd.svg + r.layers.front;
     });
   }, { capY: 420 });
@@ -381,13 +417,17 @@ export function shots(K) {
     const rg = E.rig(E.CAM.rig, tt, { plate: "P-MEADOW", props: 0, threat: th, ph: 0 }); LK.mood(th);
     // 10.2 E19 = EP.foldMotion("E19", t from 34.74): the father's L hand presses the boy's L palm on the cap, closes over it (thumb + red cuff), squeeze, smiles; high angle = the group turned 25 deg
     const fm = EP.foldMotion("E19", tt - 34.74);
-    const rd = K.riders({ x: 560, y: 1500, k: 380, yaw: -70, rot: 25 }, "C", { ...fm.father }, { talk: 0, ...fm.lukas }, { fit: { who: "lukas", at: [600, 860], k: 320 }, lukas: { cover: fm.cover, gap: fm.gap } });
+    // item 12 (SOL-P1): 34.8 the boy's FIST on the horn; the father's L hand waits 30 px (2 u) off it, then 35.30-35.70 moves over it from the right (eased) and closes (grip from 35.55)
+    const mv = E01((tt - 35.30) / 0.40), fh = fm.father.hands.L, farU = lerp(2.1, 0, mv);
+    const fatherP = { ...fm.father, hands: { L: { ...fh, pose: tt < 35.55 ? "palm" : "grip", off: [-(farU + 7 * (1 - mv)), -1.5 * (1 - mv) + (fh.off?.[1] ?? 0) * mv] } } };
+    const lukasP = { ...fm.lukas, hands: { L: { on: "fHorn", pose: tt >= 34.8 ? "grip" : "palm", ang: 10 } } };
+    const rd = K.riders({ x: 560, y: 1500, k: 380, yaw: -70, rot: 25 }, "C", fatherP, { talk: 0, ...lukasP }, { fit: { who: "lukas", at: [600, 860], k: 320 }, lukas: { cover: fm.cover, gap: fm.gap } });
     // the horn cap is drawn where the boy's L hand is computed to grip it (EP.fatherAnchor fHorn): the saddle prop horn (brass cap at 25, -27.5 u of its origin), cap 260 px = k 35
     const hp = EP.fatherAnchor("fHorn") ?? [540, 1250], kh = 35, horn = E.saddle(hp[0] - 25 * kh, hp[1] + 27.5 * kh, kh, { hornOnly: 1 });
-    const br = (x0, y0, t0, dir) => (tt >= t0 && tt < t0 + 0.7 ? puff(x0, y0, tt - t0, 0.7, 1.8, "#f4fbff", dir) : "");
+    const br = (x0, y0, t0, dir) => (tt >= t0 && tt < t0 + 0.6 ? puff(x0, y0, tt - t0, 0.6, 1.8, "#f4fbff", dir) : "");   // item 14: puffs from the MOUTH point (head + (70, 80) px), drifting forward-up, faded in 0.6 s
     K.face(rd.AL.head[0], rd.AL.head[1], 120); K.face(rd.A.head[0] - 55, rd.A.head[1] + 10, 65);   // the father's face is cut by the right edge (spec): the circle covers the part in frame
     const patch = E.moonPatch([[hp[0] - 260, hp[1] - 160], [hp[0], hp[1] - 260], [hp[0] + 260, hp[1] - 160], [hp[0] + 280, hp[1] + 140], [hp[0], hp[1] + 240], [hp[0] - 250, hp[1] + 130]], { seed: 6 });
-    return rg.svg + patch + horn + rd.svg + E.rings(hp[0], hp[1], 330, "#cfe6ff", 0.45, { cols: ["#9fb8f0", "#cfe6ff"] }) + br(rd.AL.head[0] + 30, rd.AL.head[1] + 120, 35.59, 1) + br(rd.AL.head[0] + 30, rd.AL.head[1] + 120, 35.94, 1) + br(rd.A.head[0] - 40, rd.A.head[1] + 140, 35.14, -1) + br(rd.A.head[0] - 40, rd.A.head[1] + 140, 35.34, -1);
+    return rg.svg + patch + horn + rd.svg + E.rings(hp[0], hp[1], 330, "#cfe6ff", 0.45, { cols: ["#9fb8f0", "#cfe6ff"] }) + br(rd.AL.head[0] + 70, rd.AL.head[1] + 80, 35.59, 1) + br(rd.AL.head[0] + 70, rd.AL.head[1] + 80, 35.94, 1) + br(rd.A.head[0] - 40, rd.A.head[1] + 140, 35.14, -1) + br(rd.A.head[0] - 40, rd.A.head[1] + 140, 35.34, -1);
   }, { capY: 420 });
 
   return S;

@@ -14,6 +14,7 @@
 //     headRot (deg about the head's neck point, + = clockwise = the face tips forward/down for a king facing right; default NECK[view].rot with a neck
 //                                                (34: 20 = the face ~20 deg down), HEADROT[view] without one)
 //     neckLen (34 / side 0.55, front 0)          the bare neck tube, x the head part's height; 0 = the head sits on the body's ring as before
+//     neckBend 0 (Sol P1 item 8: x the tube length, the curve's control point pushed UP: 0.25 = a hook that rises out of the collar and bends forward); neckUnder false (true: tube drawn behind the body so the collar covers the joint)
 //     neckAngle (34: 10, side: 45, front: -)     deg BELOW horizontal toward the facing side (side = shot 9: bending to the ear); see NECK below
 //     arm "reach" | "hang" | null ("reach")      the PRIMARY arm: view 34 = the near shoulder (drawn over the head), front = the viewer's right
 //                                                shoulder, side = the one shoulder. armRot 0 (deg about the shoulder, + = clockwise)
@@ -259,6 +260,29 @@ function neckTube(a, b, w0, w1, kh) {
     + `<path d="${hi}" stroke="${NECK.goldL}" stroke-width="${F(gw * 0.3)}" stroke-linecap="round"/></g>`;
 }
 
+// BENT NECK (Sol P1 item 8, 3 Dec): o.neckBend (default 0 = the straight tube above; unchanged for every caller): the tube follows a quadratic curve from the collar a to the head end b whose control
+// point is pushed `bend` x the length UP (screen -y side of the a->b direction for a king facing right): it rises out of the collar and hooks forward to the head. o.neckUnder true draws the tube
+// BEHIND the body (the leaf collar covers the joint) instead of after it. Same skin / shade / tendons / ink / gold ring as neckTube.
+function neckTubeBent(a, b, w0, w1, kh, bend) {
+  const Ln = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / Ln, (b[1] - a[1]) / Ln], n0 = [-u[1], u[0]], c = [(a[0] + b[0]) / 2 - n0[0] * bend * Ln, (a[1] + b[1]) / 2 - n0[1] * bend * Ln];
+  const gw = 0.3 * w1, r1 = w1 / 2, N = 18, bz = (s) => [(1 - s) * (1 - s) * a[0] + 2 * s * (1 - s) * c[0] + s * s * b[0], (1 - s) * (1 - s) * a[1] + 2 * s * (1 - s) * c[1] + s * s * b[1]];
+  const tg = (s) => { const dx = 2 * (1 - s) * (c[0] - a[0]) + 2 * s * (b[0] - c[0]), dy = 2 * (1 - s) * (c[1] - a[1]) + 2 * s * (b[1] - c[1]), l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  const wd = (s) => w0 + (w1 - w0) * s, off = (s, q) => { const p = bz(s), t = tg(s); return [p[0] - t[1] * q, p[1] + t[0] * q]; };   // q = signed distance along the normal [-t.y, t.x]
+  const ss = Array.from({ length: N + 1 }, (_, i) => i / N), t0 = tg(0), a0 = [a[0] - t0[0] * 0.4 * gw, a[1] - t0[1] * 0.4 * gw], pt = (q) => q.map(F).join(",");
+  const side = (k) => ss.map((s) => pt(off(s, k * wd(s) / 2)));
+  const cap = (q) => `A${F(r1)},${F(r1)} 0 0 1 ${pt(q)}`;
+  const outline = `M${pt([a0[0] + t0[1] * w0 / 2, a0[1] - t0[0] * w0 / 2])}L${side(-1).join("L")}${cap(off(1, r1))}L${side(1).reverse().join("L")}L${pt([a0[0] - t0[1] * w0 / 2, a0[1] + t0[0] * w0 / 2])}Z`;
+  const shade = `M${ss.map((s) => pt(off(s, 0.12 * wd(s)))).join("L")}L${pt(off(1, r1))}L${side(1).reverse().join("L")}Z`;
+  const ten = [-0.2, 0.05].map((q) => `M${ss.filter((s) => s >= 0.15 && s <= 0.88).map((s) => pt(off(s, q * wd(s) * 0.9))).join("L")}`).join("");
+  const rr = (d, sg) => pt([a[0] + t0[0] * d - t0[1] * sg * (w0 / 2 + 2 * kh), a[1] + t0[1] * d + t0[0] * sg * (w0 / 2 + 2 * kh)]);
+  const ring = `M${rr(-gw * 0.5, -1)}L${rr(gw * 0.5, -1)}L${rr(gw * 0.5, 1)}L${rr(-gw * 0.5, 1)}Z`, hi = `M${rr(-gw * 0.15, -0.9)}L${rr(-gw * 0.15, 0.9)}`;
+  const cid = nid(), ang = Math.atan2(u[1], u[0]) / D, pw = Math.max(w0, w1) * 1.1;
+  const pat = `<clipPath id="${cid}"><path d="${outline}"/></clipPath><g clip-path="url(#${cid})"><g transform="translate(${F(a[0])} ${F(a[1])}) rotate(${F(ang)})">${LK.patches([0, -pw / 2 - Ln * bend, Ln, pw / 2 + Ln * bend], NECK.patch, 17, 2, 0.4)}</g></g>`;
+  return `<g stroke-linejoin="round"><path d="${outline}" fill="${NECK.skin}"/><path d="${shade}" fill="${NECK.shade}"/>${pat}<path d="${ten}" fill="none" stroke="${NECK.tendon}" stroke-width="${F(1.6 * kh)}" stroke-linecap="round"/>`
+    + `<path d="${outline}" fill="none" stroke="${NECK.ink}" stroke-width="${F(3.5 * kh)}"/><path d="${ring}" fill="${NECK.gold}" stroke="${NECK.ink}" stroke-width="${F(3 * kh)}"/>`
+    + `<path d="${hi}" stroke="${NECK.goldL}" stroke-width="${F(gw * 0.3)}" stroke-linecap="round"/></g>`;
+}
+
 // the head on the neck point `at`: bottom 18 % faded (linear alpha mask), the neck column stays solid down to the ring bottom, nothing under the ring
 function headAt(headName, at, rot, kh, solid) {
   const hp = part(headName), Hp = PIVOTS[headName], P = place(at, rot, kh, kh, Hp.neck), id = nid(), gid = nid(), y0 = hp.h * (solid ? 0.9 : 0.82), [rx0, , rx1, rb] = Hp.ring;
@@ -306,7 +330,7 @@ export function king(o = {}) {
   const tw = tu == null ? null : ts < 1 ? [0, sm((ts - 0.35) / 0.3)] : [1, sm((ts - 1.35) / 0.3)];   // [lower drawing index, weight of the next one over it]
   const hn = tu == null ? nm("head-", o.head ?? (view === "front" ? "front" : "lure")) : TS[tw[0] + (tw[1] >= 0.5 ? 1 : 0)], hnN = tu == null ? hn : "head-lure", neck = Bp.map(Bv.neck), NK = NECK[view] ?? NECK[34];
   const nLen = (o.neckLen ?? NK.len) * part(hnN).h * kh, nA = (o.neckAngle ?? NK.angle) * D, nEnd = [neck[0] + nLen * Math.cos(nA), neck[1] + nLen * Math.sin(nA)], rw1 = (PIVOTS[hnN].ring[2] - PIVOTS[hnN].ring[0]) * kh;
-  const tube = nLen > 0 ? neckTube(neck, nEnd, NECK.w0 * rw1, NECK.w1 * rw1, kh) : "";
+  const tube = nLen > 0 ? ((o.neckBend ?? 0) ? neckTubeBent(neck, nEnd, NECK.w0 * rw1, NECK.w1 * rw1, kh, o.neckBend) : neckTube(neck, nEnd, NECK.w0 * rw1, NECK.w1 * rw1, kh)) : "";
   const hr0 = (o.headRot ?? (nLen > 0 ? NK.rot : HEADROT[view])) + (tu == null ? 0 : (HEAD_TURN_RING[0] - HEAD_TURN_RING[1]) * (1 - sm(tu))), hr = hr0 + 1.5 * wav(t, 4.3, hash(hn));
   const headOf = (h) => { const rh = (PIVOTS[h].ring[3] - PIVOTS[h].ring[1]) * kh / 2;   // with a neck: the ring's CENTRE on the tube's end
     return headAt(h, nLen > 0 ? [nEnd[0] - rh * Math.sin(hr * D), nEnd[1] + rh * Math.cos(hr * D)] : neck, hr, kh, nLen > 0); };
@@ -345,7 +369,7 @@ export function king(o = {}) {
   const wrapG = (inner, extra = "", haze = false) => formWrap(lookWrap(inner, extra, o, k, x, y, md), haze);
   // FIX 3 layers: back = ribbons behind + far arm + body + front ribbons + band + neck + head (+ eye glow, frost drops); ribbons = RIB.after (3 of the 9, below the hem line);
   // arm = the primary arm + hand. svg = back + ribbons + arm in the one group (the look of every old caller)
-  const bk = `${back}${A2 ? A2.svg : ""}${body}${RB ? RB.front + RB.fog : ""}${band}${tube}${glow}${Hd.svg}${under}`, rl = RB ? RB.rib : "", am = A1 ? A1.svg : "", ex = eyes + drops;
+  const bk = `${back}${A2 ? A2.svg : ""}${o.neckUnder ? tube : ""}${body}${RB ? RB.front + RB.fog : ""}${band}${o.neckUnder ? "" : tube}${glow}${Hd.svg}${under}`, rl = RB ? RB.rib : "", am = A1 ? A1.svg : "", ex = eyes + drops;
   const svg = wrapG(mir(bk + rl + am), mir(ex), true), layers = { back: wrapG(mir(bk), mir(ex), true), ribbons: wrapG(mir(rl)), arm: wrapG(mir(am)) };
   const P2 = (p) => p ? mp(p).map(F) : null;
   const m = { head: P2(Hd.face), neck: P2(neck), shoulder: A1 ? P2(Bp.map(Bv.sh[s1][PIVOTS[a1].anchor])) : null, wrist: A1 ? P2(A1.wrist) : null, tip: A1 ? P2(A1.tip) : null,
