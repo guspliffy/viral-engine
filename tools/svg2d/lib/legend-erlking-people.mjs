@@ -1,399 +1,709 @@
-// Erlking folklore video: the three human skins on the character kit (father, Lukas, mother), look "legend". Prefix EP.
-// Typed from storyboards/series/legend/erlking/DESIGN-PEOPLE.md sections 0, 3, 4, 5 and "Three details added out of love".
+// Erlking folklore video: the three people (father, Lukas, mother) drawn THE LEGEND.MJS WAY in the La Lechuza / Night Marchers look. Prefix EP.
+// (design-guide "The folklore look": people copy legend.mjs woman() / kid() / keeper(): headPath, the almond eye(), talkMouth, limbs as round-capped
+// tubes; kit skins are for crime only.) Spec: storyboards/series/legend/erlking/DESIGN-PEOPLE.md sections 0, 3, 4, 5, 8, 10. Colours: LK.M only (after
+// LK.mood(threat), set by the board), ink LK.INK. Painterly: every big shape = flat fill + ONE hand-cut shade crescent (the shape minus a copy shifted
+// toward the light) + 2-3 tone patches + wool / leather dabs + a swelling ink line (LK.ink); moon rim on the moon side, warm lamp light on the lamp side.
+// Deterministic: hash() seeds only, no Math.random, no clock (time comes in as o.t / pose.t).
 //
-// USAGE (all pure functions of their inputs; no Math.random, no clock; time comes in as `t` / `o.t`)
-//   const ch = EP.father({ light: "lantern", hat: true, wind: 1, t });   // -> { name, prop, skin, look: "legend" } for kit drawFigure(ch, pose, at)
-//   const ch = EP.lukas({ light, cold: 0, frost: 0, wrap: "A" | "B" | false, swing: deg });  const ch = EP.mother({ light: "farm" });
-//   drawFigure(ch, pose, at)            at = { x, y, k, yaw, rot, owner }; k = px per HEAD HEIGHT (father 27 u, Lukas 22.7 u, mother 25.6 u)
-//   Sets (EP.SETS): father 6.67 hh (180 u), lukas 5.2 hh (118 u), mother 6.4 hh (164 u); the kit's slim set scaled to the spec's head ratios.
-//   Light states: "lantern" | "moon" | "dark" | "farm" (DESIGN-PEOPLE section 0 table). Skin opts: light, t (breath / mouth clock), swing (mitten deg).
-//   FACE (pose.expr is an OBJECT here): { open (1; Lukas 0.8), brow -1..1, smile -1..1, look -1..1, lookY -1..1, talk 0..1, cold 0..1,
-//     sweat 0..1, tear 0..1, t } plus pose.blink, pose.talk as in the kit. Father: beard, hat (opt hat), heavy brows. Lukas: red hood, flush, fever.
-//   RIDERS: EP.SADDLE_U = 156 (saddle line, u above ground, derived from frame 0: head centre 235 u). A mounted figure's origin = the seat point ON the
-//   saddle line (at.y = saddle line px); EP.ride("father"|"lukas", o) -> pose; EP.rideAt(atFather, who, carry) -> at for Lukas (carry "A" upright against
-//   the right of the chest, "B" cradle across the lap). EP.anchors(ch, pose, at) -> { seat, hip, wristL, wristR, head } px (the horse builder attaches here).
-//   EP.saddleLine(x, y, k) -> grey placeholder saddle (seat, cantle at the back, horn at the front, flap, blanket; horse faces screen right), origin = seat point, k = px per u.
-//   Props: EP.mitten(x, y, k, o) (red, cream band, on a string from the right cuff; drawn by the Lukas hand hook, also free), EP.lamp(x, y, k, o) (the mother's
-//   farm lamp, origin = ring, k px per u, o.glow), EP.fistOverlay is inside the Lukas hand hook: pose.hands.R.fx = { fist: 1, frost: 0..1, glow: 0..1 }.
-//   Hands: pose "open" | "grip" | "palm" | "point" | "hold"; Lukas R hand is bare, L hand wears its mitten (red). Hand set.hand = 0.64 hh for all three (open length 0.64 hh = ~0.78 of chin-to-hairline; a fist is 0.46 hh, over handcheck's 0.45 floor), drawn 0.8 as wide (skin.hand squashes the kit mitten across its axis: width = 0.5 of its length).
-//   Dressing (FIX-PEOPLE-1): sleeves get cuffs, elbow folds and a shade strip from the joints (drawn in the head hook, above the arms; far arms hidden behind the torso skip it);
-//   father: cloak behind (back hook) + mantle over both shoulders and upper arms + lining at the open front edges and the turned hem; full cloak over the body in back views; boot tops.
-//   Lamp: EP.lampHeld(ch, pose, at, o) -> { glow, body, x, y }: the ring hangs in the grip point of the R hand (contacts.mjs heldProp); draw glow BEFORE the figure, body after.
-import { drawFigure as kitDraw, joints, project, propOf, stand, PROPS, handOf } from "./kit.mjs";
-import { heldProp } from "./contacts.mjs";
-import { LOOKS } from "./kit/looks.mjs";
-import { mittHand } from "./limbs.mjs";
-import { eye, headPath, talkMouth, mix, INK, hash, resetIds } from "./legend.mjs";
-export { joints, project, stand, hash, resetIds };
+// USAGE
+//   const fa = EP.father({ light: "lantern" | "moon" | "dark" | "farm", hat: true, wind: 0..1, t });   const lu = EP.lukas({ light, cold 0..1, t, swing deg, hoodFrost 0..1 });
+//   const mo = EP.mother({ light: "farm" });          ch = { name, prop: SETS[name], o }
+//   svg = EP.drawFigure(ch, pose, at)                  at = { x, y, k, yaw, rot, owner, on }: x, y = the origin in px (standing: the ground point under the
+//        figure; riding: the seat point on the saddle), k = px per HEAD HEIGHT (father 27 u, Lukas 22.7 u, mother 25.6 u; 1 u = 1 cm), yaw deg (0 = facing
+//        the camera, +90 = facing screen-right, 180 = back), rot = deg the whole figure turns on screen, owner = log name, on = the floor surface id (feet log).
+//   pose = EP.stand(t, o, prop) | EP.ride(who, o) | your own: { root [X, Y, Z] (pelvis, u; figure space Y up, X = the figure's LEFT, Z forward), pitch (deg
+//        torso lean forward), bend (upper spine), side (deg), twist (deg, chest yaw), head { yaw, tilt, nod }, legs { L|R: { hip, knee, splay, foot } } (deg;
+//        hip = thigh forward from hanging, knee = bend back), seated, carry "A" | "B" | "C" (father), expr { ... }, blink, talk, breath, t,
+//        hands { L|R: { at [X, Y, Z] (figure space u: where the hand's GRIP lands), px [x, y] (screen target), on "<anchor of the other rider>", pose
+//        "open" | "grip" | "palm" | "point" | "hold", ang (deg extra), elbow 1 | -1, touch "<head owner>", holds, fx { fist, frost, glow }, hide } } }
+//   EXPR (pose.expr): { open, brow (-1 anger .. +1 fear, inner ends up), smile, look, lookY, talk, scream, shut, laugh, tear, cut (father 46), cold, flush,
+//        sweat, dead (Lukas 55: glints out, pupils x1.6), glint 0..1, lash (frost ticks per eye) }.
+// RIDERS (computed contacts): EP.SADDLE_U = 156. EP.ride(who, o) -> pose; EP.rideAt(atFather, carry "A" | "B" | "C", kL) -> at for Lukas. Draw the father
+//   FIRST and Lukas right after: the father's hands that touch the boy (pose.hands.R.on = "back" | "hood" | "jaw" | "cheek" | "wristL" | "hip", any hand with
+//   `on`) are solved and drawn in Lukas's call, over the cloak wrap, from the boy's computed anchors (and Lukas's `on` = "fChest" | "fEdge" | "fShoulder"
+//   from the father's). EP.anchors(ch, pose, at) -> { seat, hip, head, wristL, wristR, gripL, gripR } px (horse lib: reins end = gripL).
+// PROPS: EP.lamp(x, y, k, o) the mother's farm lamp (origin = the ring, k = px per u), EP.lampGlow, EP.lampHeld(ch, pose, at, o) -> { glow, body, x, y }
+//   (ring on the R hand's grip point via contacts.mjs heldProp), EP.mitten(x, y, k, o), EP.saddleLine(x, y, k) (sheet placeholder saddle, horn at EP.HORN).
+// LOGS: every arm logArm, every hand logHand, every head logHead (limbs.mjs), standing feet logFoot (contacts.mjs): armcheck / handcheck / contactcheck see them.
+import * as LK from "./legend-erlking-look.mjs";
+import { headPath, talkMouth, resetIds as resetLegend } from "./legend.mjs";
+import { logArm, logHand, logHead } from "./limbs.mjs";
+import { heldProp, logFoot } from "./contacts.mjs";
 
-// drawFigure = the kit's, plus one thing: an arm whose elbow pole gives a projected upper/forearm ratio far from the set's own (foreshortened forearm, armcheck ARM_RATIO)
-// gets another pole from a small grid (the pole is a hint; the bone lengths never change). A pole you set that already gives a fair ratio is kept.
-export function fitElbows(ch, pose, at) {
-  const P = propOf(ch.prop), want = P.ua / P.fa, out = { ...pose, hands: { ...(pose.hands ?? {}) } }, dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const ratio = (S, el) => { const { Jp } = joints(ch, { ...out, hands: { ...out.hands, [S]: { ...out.hands[S], elbow: el } } }, at); return dd(Jp["shoulder" + S], Jp["elbow" + S]) / (dd(Jp["elbow" + S], Jp["wrist" + S]) || 1e-6); };
-  for (const S of ["L", "R"]) {
-    const h = out.hands[S]; if (!h?.at) continue;
-    const sh = joints(ch, out, at).J["shoulder" + S];
-    if (h.elbow && Math.abs(Math.log(ratio(S, h.elbow) / want)) < 0.2) continue;
-    let best = null;
-    for (const x of [-1, -0.5, 0, 0.5, 1]) for (const y of [-1, -0.4, 0.5]) for (const z of [-1, -0.4, 0.4, 1]) { const el = [sh[0] + x, sh[1] + y, sh[2] + z], sc = Math.abs(Math.log(ratio(S, el) / want)) + (y > -0.5 ? 0.12 : 0) + (z > 0.5 ? 0.04 : 0); if (!best || sc < best.sc) best = { sc, el }; }
-    out.hands[S] = { ...h, elbow: best.el };
-  }
-  return out;
-}
-export const drawFigure = (ch, pose, at) => kitDraw(ch, fitElbows(ch, pose, at), at);
+const { M, INK, hash, mix, lerp } = LK;
+const D2R = Math.PI / 180, f = (v) => Math.round(v * 100) / 100, cl = (v, a, b) => Math.min(b, Math.max(a, v));
+let UID = 0, IS = 1;   // IS: ink scale of the figure being drawn (thinner lines in close-ups: ink stays near 3-6 px on screen)
+const uid = (p) => `ep${p}${UID++}`;
+export function resetIds() { UID = 0; resetLegend(); LAST.father = null; }
+export const hashSeed = hash;
+export { hash };
 
-const D2R = Math.PI / 180, f = (v) => Math.round(v * 100) / 100, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export const SADDLE_U = 156;
-
-// ---- proportion sets: the kit's slim set scaled so H matches the spec's head ratio (hh = head height); widths from the spec
-const mk = (H, hip, knee, ankle, shoulder, head, sw, hw, ua, fa, hand, foot, w) => ({ H, hip, knee, ankle, shoulder, neck: shoulder + 0.14, head, sw, hw, ua, fa, hand, foot, hunch: 0, ...w });
-export const SETS = {
-  father: mk(6.67, 3.46, 1.9, 0.25, 5.42, 6.17, 1.05, 0.56, 1.29, 1.14, 0.64, 1.0, { armW: 0.3, legW: 0.42, neckW: 0.3 }),
-  lukas: mk(5.2, 2.55, 1.4, 0.22, 4.08, 4.7, 0.66, 0.46, 0.97, 0.86, 0.64, 0.75, { armW: 0.34, legW: 0.4, neckW: 0.3 }),
-  mother: mk(6.4, 3.3, 1.82, 0.26, 5.17, 5.9, 0.8, 0.6, 1.25, 1.1, 0.64, 0.9, { armW: 0.28, legW: 0.42, neckW: 0.28 }),
+// ---- figures (u = cm; Y up from the ground; torso levels [Y, half width, half depth, forward shift in profile])
+const FIG = {
+  father: { hh: 27, rx: 11, ry: 13.5, chin: 1.02, headY: 166.5, shY: 145, shX: 17, hipY: 92, hipX: 8.5, thigh: 42, shin: 43, ankle: 7, foot: 25, ua: 31, fa: 27, hand: 17.5,
+    torso: [[148, 17.5, 10, 0], [131, 18.5, 12, 1.5], [112, 16, 10.5, 0.5], [95, 17, 11.5, -1]], armW: [10.5, 9, 6.8], legW: [15, 11.5, 9.5], neckW: 10.5 },
+  lukas: { hh: 22.7, rx: 10.6, ry: 11.35, chin: 1.04, headY: 106.6, shY: 88, shX: 11, hipY: 57, hipX: 5.5, thigh: 26, shin: 26, ankle: 5, foot: 16, ua: 24, fa: 21, hand: 14.5,
+    torso: [[91, 12, 7.5, 0], [80, 12.5, 8, 1], [68, 11.5, 7.5, 0.5], [58, 12, 8, -0.5]], armW: [8, 7, 5.6], legW: [9.5, 8, 7], neckW: 6.5 },
+  mother: { hh: 25.6, rx: 10.4, ry: 12.8, chin: 1.04, headY: 151.2, shY: 131, shX: 14, hipY: 84, hipX: 8, thigh: 38, shin: 39, ankle: 7, foot: 22, ua: 29, fa: 25, hand: 16,
+    torso: [[134, 15, 8.5, 0], [119, 15, 10, 1.5], [103, 11.5, 8.5, 0.5], [87, 16.5, 10.5, -1]], armW: [7.6, 6.6, 5.2], legW: [11, 9, 7], neckW: 7.2 },
 };
+export const SETS = Object.fromEntries(Object.entries(FIG).map(([k, v]) => [k, { ...v, head: (v.headY) / v.hh, H: v.headY + v.ry / v.hh }]));
 const UHH = { father: 27, lukas: 22.7, mother: 25.6 };
+export const SADDLE_U = 156;
+export const HORN = [2, 10, 24];   // the saddle horn cap in the father's seated figure space (sheet placeholder saddle; the horse lib has its own h.horn)
 
-// ---- light states (DESIGN-PEOPLE section 0): [lit, shade]
-const L = { lantern: 0, moon: 1, dark: 2, farm: 3 };
-const T = (a) => (light) => a[L[light] ?? 0];
-export const PAL = {
-  fSkin: T([["#e7b385", "#8d656a"], ["#ac9bac", "#6a536f"], ["#8682ae", "#544465"], ["#e8b687", "#8d6066"]]),
-  cloak: T([["#477767", "#233f5f"], ["#377096", "#213867"], ["#2e619e", "#1b305f"], ["#507d6b", "#2b3d5c"]]),
-  lining: T(["#d38236", "#9d7772", "#7a6783", "#d5873d"]),
-  lSkin: T([["#f3c9a4", "#977381"], ["#b4abc2", "#725c7e"], ["#8c8ebf", "#5a4c71"], ["#e3e1df", "#9aa6c8"]]),
-  coat: T([["#df5537", "#782a4c"], ["#a65673", "#5c2a59"], ["#814e83", "#492555"], ["#e15c3d", "#7a2a4a"]]),
-  mSkin: ["#edbf94", "#90666e"], bodice: ["#c35846", "#6a284c"],
-};
-const tint = (c, light) => light === "moon" ? mix(c, "#6a7ec0", 0.3) : light === "dark" ? mix(c, "#5a5a9a", 0.45) : c;   // other colours follow the light state
-const RIM = { lantern: "#9fd0ff", moon: "#cfe6ff", dark: "#bfe9ff", farm: "#ffc070" };
+// ---- small 2D geometry (local u, y down)
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, s) => [a[0] * s, a[1] * s], len = (a) => Math.hypot(a[0], a[1]);
+const unit = (a) => { const m = len(a) || 1; return [a[0] / m, a[1] / m]; }, perp = (a) => [-a[1], a[0]], lp = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+const rot2 = (p, deg) => { const a = deg * D2R, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+const P = (p) => `${f(p[0] ?? p.x)},${f(p[1] ?? p.y)}`;
+// closed Catmull-Rom -> cubic path through the points (organic, hand-cut)
+function smooth(pts, closed = true, tk = 0.5) {
+  const n = pts.length, g = (i) => { const q = pts[closed ? (i + n) % n : cl(i, 0, n - 1)]; return [q[0] ?? q.x, q[1] ?? q.y]; };
+  let d = `M${P(g(0))}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); const c1 = add(p1, mul(sub(p2, p0), tk / 3)), c2 = sub(p2, mul(sub(p3, p1), tk / 3)); d += ` C${P(c1)} ${P(c2)} ${P(p2)}`; }
+  return d + (closed ? " Z" : "");
+}
+const bbox = (pts) => { const xs = pts.map((p) => p[0] ?? p.x), ys = pts.map((p) => p[1] ?? p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+const wobP = (pts, seed, amp = 0.35, per = 7) => LK.wob(pts.map((p) => ({ x: p[0], y: p[1] })), seed, amp, per).map((p) => [p.x, p.y]);
+const inkD = (d, w, seed, k = 0.22) => LK.ink(d, w, seed, k);
+const line = (a, b, w, col, op = 1, cap = "round") => `<path d="M${P(a)} L${P(b)}" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="${cap}" fill="none" opacity="${op}"/>`;
+const qline = (a, c, b, w, col, op = 1) => `<path d="M${P(a)} Q${P(c)} ${P(b)}" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" fill="none" opacity="${op}"/>`;
 
-// ---- face kit (head space: origin = head centre, head 26.5 u tall; same shapes at every size)
-const hs = (c) => c.k / 26.5;
-let CID = 0;
-function face(c, S, o, E) {
-  // c = kit head ctx; S = who spec; o = skin opts; E = expression object
-  const yaw = ((c.yaw % 360) + 540) % 360 - 180, cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R), back = cy < -0.2, mir = sy < -0.001;
-  const fx = clamp(Math.abs(sy) * 1.02, 0, 1) * (cy < 0 ? 0.95 : 1), ex = fx * 5, sh = mir ? -1 : 1, light = o.light ?? "lantern";
-  const cold = E.cold ?? 0, open = (E.open ?? S.open0) * (1 - (c.blink ?? 0)), brow = E.brow ?? 0, smile = E.smile ?? S.smile0, talk = Math.max(E.talk ?? 0, c.talk ?? 0), lk = E.look ?? 0, lkY = E.lookY ?? 0;
-  const [skin, shade] = S.skin(light, cold), ink = (d, w = 0.8, col = INK, ex2 = "") => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex2}/>`;
-  let s = "", under = "", over = "";
-  const hd = headPath(0, 0, 10.5, 13, fx, 1), cid = `epc${CID++}`;
-  s += `<path d="${hd}" fill="${skin}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/><clipPath id="${cid}"><path d="${hd}"/></clipPath>`;
-  s += `<path d="M${f(sh * 2)},-14 Q${f(sh * 11)},-6 ${f(sh * 10)},6 Q${f(sh * 8)},11 ${f(sh * 2)},14 L${f(sh * 14)},14 L${f(sh * 14)},-14 Z" fill="${shade}" opacity="0.55" clip-path="url(#${cid})"/>`;
-  if (!back) {
-    if (fx > 0.3) s += `<ellipse cx="-9.8" cy="1.5" rx="2" ry="3.2" fill="${skin}" stroke="${INK}" stroke-width="0.7"/>`;
-    const iris = S.iris, ey = -1.5 + (S.eyeDy ?? 0);
-    s += eye(ex - 4.4, ey, 2.6 * (fx > 0.3 ? 0.85 : 1), 2.3, lk, open, -1, iris, 0.45) + eye(ex + 4.4, ey, 2.6, 2.3, lk, open, 1, iris, 0.45);
-    const by = S.browY ?? -6.5, bw = S.browW ?? 0.8, bi = brow * 1.6, bo = brow < 0 ? -brow * 0.6 : 0;
-    s += ink(`M${f(ex - 7)},${f(by - bo)} Q${f(ex - 4.5)},${f(by - 1.1 - bo * 0.5)} ${f(ex - 2)},${f(by + 0.2 - bi)}`, bw, S.browCol) + ink(`M${f(ex + 2)},${f(by + 0.2 - bi)} Q${f(ex + 4.5)},${f(by - 1.1)} ${f(ex + 7)},${f(by - bo)}`, bw, S.browCol);
-    if (S.lines) s += S.lines(ex, fx);
-    s += ink(`M${f(ex + 0.6)},1 Q${f(ex + 2.4)},4.2 ${f(ex + 0.2)},4.9`, 0.8, shade);
-    if (fx < 0.4) s += ink(`M${f(ex - 1.4)},5 Q${f(ex)},5.9 ${f(ex + 1.4)},5`, 0.8, shade);
-    const mx = ex * 0.8, my = 8.3, w = 3.2;
-    if (S.fever) {
-      const fl = (E.flush ?? 1) * (1 - cold) * 0.5;
-      if (fl > 0.01) s += `<ellipse cx="${f(ex - 6.5)}" cy="4" rx="3.4" ry="2" fill="#e0503a" opacity="${f(fl)}"/><ellipse cx="${f(ex + 6.5)}" cy="4" rx="3.4" ry="2" fill="#e0503a" opacity="${f(fl)}"/><ellipse cx="${f(ex)}" cy="0.6" rx="3.6" ry="1.1" fill="#e0503a" opacity="${f(fl * 0.4)}"/>`;
-      const br = 0.5 + 0.5 * Math.sin(((o.t ?? 0) / 2.2) * Math.PI * 2), parted = 1 + 0.6 * br;
-      if (talk > 0.12 || E.scream) s += talkMouth(mx, my, E.scream ? 3.5 : w, E.scream ? 1 : talk, "#5a1f30");
-      else s += `<path d="M${f(mx - 2.6)},${my} Q${f(mx)},${f(my - 0.4)} ${f(mx + 2.6)},${my} Q${f(mx)},${f(my + parted * 0.8)} ${f(mx - 2.6)},${my} Z" fill="${cold > 0.5 ? "#7a6a90" : "#8a4a44"}" stroke="${cold > 0.5 ? "#9a8fb0" : "#c98a7a"}" stroke-width="0.6"/>`;
-      for (let i = 0; i < 3; i++) { const run = i === 0 ? ((o.t ?? 0) % 3) / 3 : 0, sw = (E.sweat ?? 1) * (1 - cold); if (sw > 0.05) s += `<circle cx="${f(ex + (i - 1) * 4.2)}" cy="${f(-9 + run * 6)}" r="0.7" fill="#dff3ff" opacity="${f(0.8 * sw)}"/>`; }
-      if (cold > 0.9) for (let e2 = -1; e2 <= 1; e2 += 2) for (let i = 0; i < 5; i++) s += ink(`M${f(ex + e2 * 4.4 - 1.6 + i * 0.8)},${f(ey + 1)} l${f(-0.3 + i * 0.15)},1.5`, 0.4, "#ffffff");
-    } else if (S.mouth) s += S.mouth({ mx, my, w, talk, smile, ex, fx });
-    else if (talk > 0.12) s += talkMouth(mx, my, w, talk) + ink(`M${f(mx - w)},${my} Q${f(mx)},${f(my - 0.6)} ${f(mx + w)},${my}`, 0.7, "#a5463f");
-    else s += ink(`M${f(mx - w)},${my} Q${f(mx)},${f(my + smile * 2.2)} ${f(mx + w)},${f(my - 0.2)}`, 0.8, S.lips);
-    if (E.tear > 0) s += ink(`M${f(ex + 5)},0 Q${f(ex + 5.6)},4 ${f(ex + 5.2)},9`, 0.7, "#dff3ff");
+// THE PAINTED SHAPE: flat fill, one hand-cut shade crescent on the moon side (shape minus a copy shifted toward the lamp), tone patches, dabs,
+// warm lamp light on the lamp side, a moon rim, swelling ink. L = light ctx { side: +1 lamp on screen-right, warm 0..1, rim 0..1 }.
+function paint(pts, col, colS, L, o = {}) {
+  const seed = o.seed ?? 1, w = o.wob === false ? pts : wobP(pts, seed, o.amp ?? 0.35, o.per ?? 7), d = smooth(w), b = bbox(w), bw = b[2] - b[0], bh = b[3] - b[1], id = uid("c");
+  const sx = (o.shX ?? 0.2) * bw * L.side, sy = (o.shY ?? -0.07) * bh;
+  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${colS}"/><g clip-path="url(#${id})">`;
+  s += `<path d="${d}" fill="${col}" transform="translate(${f(sx)},${f(sy)})"/>`;
+  if (o.tones !== false) s += LK.patches(b, o.tones ?? [mix(col, M.warm, 0.18), mix(col, colS, 0.55), mix(col, M.rimC, 0.16)], seed * 3 + 1, 3, o.pa ?? 0.28);
+  if (o.dabs) s += LK.dabs(b, o.dabs, seed * 7 + 2, o.dabCols ?? [mix(col, colS, 0.6), mix(col, M.warm, 0.25)], o.dabLen ?? Math.max(2, bw * 0.12), o.dabW ?? 0.9, 0.45);
+  if (o.extra) s += o.extra;
+  if (L.warm > 0 && o.warm !== false) s += `<ellipse cx="${f(L.side > 0 ? b[2] : b[0])}" cy="${f(b[3] - bh * 0.15)}" rx="${f(bw * 0.55)}" ry="${f(bh * 0.5)}" fill="${M.warm}" opacity="${f(0.32 * L.warm)}" style="mix-blend-mode:screen"/>`;
+  if (L.rim > 0 && o.rim !== false) { const rid = uid("r"), x0 = L.side > 0 ? b[0] - 2 : b[0] + bw * 0.62; s += `<clipPath id="${rid}"><rect x="${f(x0)}" y="${f(b[1] - 2)}" width="${f(bw * 0.38 + 2)}" height="${f(bh + 4)}"/></clipPath><g clip-path="url(#${rid})"><path d="${d}" fill="none" stroke="${M.rimC}" stroke-width="${f((o.rimW ?? 2.4) * Math.max(IS, 0.6))}" opacity="${f(0.85 * L.rim)}"/></g>`; }
+  s += `</g>` + (o.ink === false ? "" : inkD(d, (o.inkW ?? 1) * IS, seed));
+  return s;
+}
+// a tapered round-capped tube a -> b (limb segment), points for paint()
+function tube(a, b, wa, wb) {
+  const u = unit(sub(b, a)), nn = perp(u), pts = [], ang0 = Math.atan2(nn[1], nn[0]);
+  for (let i = 0; i <= 6; i++) { const t = ang0 - Math.PI * i / 6; pts.push(add(b, [Math.cos(t) * wb / 2, Math.sin(t) * wb / 2])); }
+  for (let i = 0; i <= 6; i++) { const t = ang0 + Math.PI - Math.PI * i / 6; pts.push(add(a, [Math.cos(t) * wa / 2, Math.sin(t) * wa / 2])); }
+  return pts;
+}
+// one continuous tapered limb along a polyline (shoulder -> elbow -> wrist): both sides offset, a capped miter at each bend, round ends
+function limbPts(pts, ws) {
+  const n = pts.length, L = [], Rr = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], u = unit(sub(b, a)), nn = perp(u);
+    let m = 1; if (i > 0 && i < n - 1) { const u1 = unit(sub(pts[i], pts[i - 1])), u2 = unit(sub(pts[i + 1], pts[i])); m = Math.min(1.35, 1 / Math.max(0.3, Math.sqrt((1 + u1[0] * u2[0] + u1[1] * u2[1]) / 2))); }
+    L.push(add(pts[i], mul(nn, ws[i] / 2 * m))); Rr.push(add(pts[i], mul(nn, -ws[i] / 2 * m)));
   }
-  if (S.over) over += S.over({ fx, back, light, o, E, mir, sh, skin, shade, ink, cold, talk, smile, ex });
-  const rim = `<path d="M${f(-sh * 10.4)},-6 Q${f(-sh * 10.9)},0 ${f(-sh * 9.2)},8" fill="none" stroke="${RIM[light]}" stroke-width="1" stroke-linecap="round" opacity="0.8"/>`;
-  return `<g transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(c.tilt)}) scale(${f(hs(c) * (mir ? -1 : 1))},${f(hs(c))})">${under}${s}${over}${rim}</g>`;
+  const cap = (c, u, w, from) => { const out = [], a0 = Math.atan2(u[1], u[0]); for (let k = 1; k < 4; k++) { const t = a0 + from + Math.PI * k / 4; out.push(add(c, [Math.cos(t) * w / 2, Math.sin(t) * w / 2])); } return out; };
+  const uE = unit(sub(pts[n - 1], pts[n - 2])), uS = unit(sub(pts[1], pts[0]));
+  return [...L, ...cap(pts[n - 1], uE, ws[n - 1], Math.PI / 2 * -1 + Math.PI), ...Rr.reverse(), ...cap(pts[0], uS, ws[0], Math.PI / 2)].map((p, i, arr) => p);
+}
+// 2D two-bone IK: shoulder S, target W, lengths a, b -> { E, W, reach }; pick chooses between the two elbows
+function ik(S, T, a, b, pick) {
+  let v = sub(T, S), d = len(v); if (d < 1e-6) { v = [0, 1]; d = 1; }
+  const u = mul(v, 1 / d), dd = cl(d, Math.abs(a - b) + 0.01, a + b - 0.02), x = (a * a - b * b + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, a * a - x * x));
+  const base = add(S, mul(u, x)), e1 = add(base, mul(perp(u), h)), e2 = sub(base, mul(perp(u), h)), W = add(S, mul(u, dd));
+  return { E: pick(e1, W) >= pick(e2, W) ? e1 : e2, W, reach: d <= a + b - 0.02 };
 }
 
-// ---- who: face specs
-const FATHER = {
-  id: "f", open0: 1, smile0: 0.1, iris: "#3a2416", browY: -6.2, browW: 1.5, browCol: "#3a2416", lips: "#6a2a38",
-  skin: (l) => PAL.fSkin(l),
-  lines: (ex) => `<path d="M${ex - 8.4},-1.4 l-1.6,-0.8 M${ex - 8.4},0.4 l-1.6,0.6 M${ex + 8.4},-1.4 l1.4,-0.8 M${ex + 8.4},0.4 l1.4,0.6" stroke="${INK}" stroke-width="0.5" fill="none" stroke-linecap="round"/>`,
-  mouth: () => "",   // the mouth is drawn inside the beard (over)
-  back: ({ fx, back, o, light }) => `<path d="M-9,-6 C-12,6 -10,18 -5,22 L5,22 C10,16 11,4 9,-6 Z" fill="${tint("#3a2416", light)}" stroke="${INK}" stroke-width="0.8"/>`,
-  over: ({ fx, back, light, o, E, sh, talk, smile, ex }) => {
-    const hair = tint("#3a2416", light), hat = tint("#2a2238", light), band = tint("#c9772e", light);
-    let s = "";
-    if (back) s += `<path d="M-10.6,-3 C-11,-12 11,-12 10.6,-3 C11,8 8,18 0,20 C-8,18 -11,8 -10.6,-3 Z" fill="${hair}" stroke="${INK}" stroke-width="0.8"/><path d="M-5,2 Q-4,10 -3,17 M0,0 Q0,9 0,19 M5,2 Q4,10 3,17" stroke="${tint("#6b4a2e", light)}" stroke-width="0.7" fill="none" stroke-linecap="round"/>`;
-    else {
-      // beard: shaped jaw outline from sideburn to chin, lit half lighter, 6 strand marks, 3 grey streaks, the mouth inside it
-      const bx = ex * 0.7, mx = ex * 0.8, my = 8.3, lo = tint("#241408", light), hi = tint("#6b4a2e", light), strand = tint("#9a7650", light), id = `epb${CID++}`;
-      const jaw = `M-10,-1 C-10.8,6 -9.6,11.5 ${f(-5 + bx * 0.5)},15.6 Q${f(-2.4 + bx * 0.8)},18.2 ${f(bx)},18.6 Q${f(2.4 + bx * 0.8)},18.2 ${f(5 + bx * 0.5)},15.6 C9.6,11.5 10.8,6 10,-1 C8.8,1.6 7.6,3 5.6,3.4 Q${f(3 + bx * 0.3)},4.6 ${f(bx * 0.5)},4.1 Q${f(-3 + bx * 0.3)},4.6 -5.6,3.4 C-7.6,3 -8.8,1.6 -10,-1 Z`;
-      s += `<clipPath id="${id}"><path d="${jaw}"/></clipPath><path d="${jaw}" fill="${hair}"/>`;
-      s += `<g clip-path="url(#${id})"><path d="M-12,-2 L${f(bx - 0.5)},-2 Q${f(bx - 3)},9 ${f(bx - 1)},20 L-12,20 Z" fill="${hi}" opacity="0.55"/><path d="M${f(bx + 2)},-2 L12,-2 L12,20 L${f(bx + 1)},20 Q${f(bx + 5)},9 ${f(bx + 2)},-2 Z" fill="${lo}" opacity="0.55"/></g>`;
-      [-7, -4.8, -2.4, 2.4, 4.8, 7].forEach((x, i) => { const y0 = Math.abs(x) < 3 ? 11 : 5.8 + (Math.abs(x) > 6 ? 1.5 : 0), y1 = 16.4 - Math.abs(x) * 0.28, xe = x * 0.82 + bx * 0.4; s += `<path d="M${f(x + bx * 0.2)},${y0} Q${f(x * 1.06 + bx * 0.3)},${f((y0 + y1) / 2)} ${f(xe)},${f(y1)}" stroke="${i % 2 ? lo : strand}" stroke-width="0.6" fill="none" stroke-linecap="round" opacity="0.9"/>`; });
-      s += `<path d="M${f(-3 + bx * 0.3)},12.6 l0.5,3.2 M${f(bx * 0.3)},13.4 l0,4 M${f(3 + bx * 0.3)},12.6 l-0.5,3.2" stroke="#8a7f86" stroke-width="0.8" fill="none" stroke-linecap="round"/>`;
-      s += `<path d="${jaw}" fill="none" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
-      const op = 0.5 + Math.min(1, talk) * 2.8 + Math.max(0, smile) * 0.5;   // the mouth, lips visible between moustache and beard
-      s += talk > 0.12 ? talkMouth(mx, my, 3, talk, "#2a0f18") : `<path d="M${f(mx - 3.2)},${my} Q${f(mx)},${f(my + op)} ${f(mx + 3.2)},${f(my - 0.2)} Q${f(mx)},${f(my - 0.8)} ${f(mx - 3.2)},${my} Z" fill="#7a3a40" stroke="#c98a7a" stroke-width="0.5" stroke-linejoin="round"/>`;
-      s += `<path d="M${f(mx - 0.3)},${my - 3.4} Q${f(mx - 4)},${my - 4.4} ${f(mx - 6.6)},${my - 1.2} Q${f(mx - 4)},${my - 1.2} ${f(mx - 0.3)},${my - 1.7} Z M${f(mx + 0.3)},${my - 3.4} Q${f(mx + 4)},${my - 4.4} ${f(mx + 6.6)},${my - 1.2} Q${f(mx + 4)},${my - 1.2} ${f(mx + 0.3)},${my - 1.7} Z" fill="${hair}" stroke="${INK}" stroke-width="0.5" stroke-linejoin="round"/>`;
-      s += `<path d="M-10.2,-4 C-10.5,-11 10.5,-11 10.2,-4 C9,-8 -9,-8 -10.2,-4 Z" fill="${hair}"/>`;   // hair under the hat at the brow
-    }
-    if (E.hat !== false && o.hat !== false) {   // brim = 1.5 x the head width (21 u -> 31.5 u), tipped up in front; crown 19 u, low
-      const t = fx * 3, up = back ? 0 : 1;
-      s += `<path d="M-15.75,-7.8 Q-9,-10.8 0,-10.8 Q9,-10.4 ${f(14 + t)},-${11.4 + up * 1.4} Q${f(16.6 + t)},-${12.2 + up * 2.2} ${f(15.75 + t)},-9.6 Q9,-6.8 0,-7 Q-10,-6.8 -15.75,-7.8 Z" fill="${hat}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/>`;
-      s += `<path d="M-9.4,-9.2 C-10,-21 10,-21 9.4,-9.2 Z" fill="${hat}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/><path d="M-9.6,-10.2 Q0,-11.8 9.6,-10.2 L9.5,-13 Q0,-14.4 -9.5,-13 Z" fill="${band}" stroke="${INK}" stroke-width="0.5"/>`;
-    } else s += `<path d="M-10.8,-3 C-12,-16 12,-16 10.8,-3 C8,-8 -8,-8 -10.8,-3 Z" fill="${hair}" stroke="${INK}" stroke-width="0.8"/><path d="M-7,-9 l-2,6 M2,-12 l3,5 M8,-9 l1.4,4" stroke="${INK}" stroke-width="0.5" fill="none"/>`;
-    return s;
-  },
-};
-const LUKAS = {
-  id: "l", open0: 0.8, smile0: -0.05, iris: "#4a6a8a", eyeDy: 0.9, browY: -6.2, browW: 0.7, browCol: "#a8823a", lips: "#c98a7a", fever: true,
-  skin: (l, cold) => { const [a, b] = PAL.lSkin(l); return [mix(a, "#dfe6ee", 0.8 * cold), b]; },
-  back: ({ light, o }) => `<path d="M-13,6 C-15,-10 -6,-17 -1,-22.5 C6,-16 15,-10 13,6 C12,14 8,16 0,16 C-8,16 -12,14 -13,6 Z" fill="${PAL.coat(light)[0]}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/>`,
-  over: ({ fx, back, light, o, E, skin, cold }) => {
-    // the red coat's hood: one shade tone (hard-edged, right half), a dark inner rim round the face opening, hair locks at the brow
-    const [coat, coatS] = PAL.coat(light), hair = tint("#d9b25a", light), hairS = "#a8823a", dark = mix(coatS, INK, 0.45), id = `epk${CID++}`;
-    const hoodD = "M-13.4,6 C-15.4,-10 -6,-17 -2.4,-22.8 Q-0.6,-23.6 0.8,-21.6 C7,-16 15.4,-10 13.4,6 C12.4,14.4 8,16.6 0,16.6 C-8,16.6 -12.4,14.4 -13.4,6 Z";
-    if (back) return `<clipPath id="${id}"><path d="${hoodD}"/></clipPath><path d="${hoodD}" fill="${coat}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/><path d="M2,-24 L16,-24 L16,18 L4,18 Q9,6 8.4,-4 Q7,-14 2,-24 Z" fill="${coatS}" opacity="0.6" clip-path="url(#${id})"/><path d="M-1.6,-22 Q1.6,-10 0.4,4 Q-0.4,10 0,15" stroke="${dark}" stroke-width="0.8" fill="none" stroke-linecap="round"/><path d="M-9,7 Q-8,12 -5,15 M9,7 Q8,12 5,15" stroke="${dark}" stroke-width="0.7" fill="none" stroke-linecap="round"/><path d="M-12.6,11 Q0,18.4 12.6,11" stroke="${dark}" stroke-width="1.1" fill="none"/><path d="M-11.6,-6 Q-12,-0 -11,6" stroke="${RIM[light]}" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.8"/>`;
-    const dx = fx * 2.2, open = `M${f(dx - 8.6)},1 C${f(dx - 8.8)},-7 ${f(dx - 5)},-11.4 ${f(dx)},-11.4 C${f(dx + 5)},-11.4 ${f(dx + 8.8)},-7 ${f(dx + 8.6)},1 C${f(dx + 8)},9 ${f(dx + 4)},12.2 ${f(dx)},12.4 C${f(dx - 4)},12.2 ${f(dx - 8)},9 ${f(dx - 8.6)},1 Z`;
-    let s = `<clipPath id="${id}"><path clip-rule="evenodd" d="${hoodD} ${open}"/></clipPath><path fill-rule="evenodd" d="${hoodD} ${open}" fill="${coat}" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/>`;
-    s += `<path d="M${f(dx + 2)},-24 L16,-24 L16,18 L${f(dx + 3)},18 Q${f(dx + 8.4)},6 ${f(dx + 8.8)},-4 Q${f(dx + 7)},-14 ${f(dx + 2)},-24 Z" fill="${coatS}" opacity="0.6" clip-path="url(#${id})"/>`;
-    s += `<path d="${open}" fill="none" stroke="${dark}" stroke-width="1.5" stroke-linejoin="round"/>`;   // dark inner rim
-    s += `<path d="M-2.4,-22.4 Q-5,-17 ${f(dx - 5.4)},-11" stroke="${dark}" stroke-width="0.7" fill="none" stroke-linecap="round"/><path d="M${f(dx - 9.8)},5 Q-12.6,10 -11.4,15.2 M${f(dx + 9.8)},5 Q12.6,10 11.4,15.2" stroke="${dark}" stroke-width="0.7" fill="none" stroke-linecap="round"/>`;
-    s += `<path d="M-12.4,-6 Q-13.2,0 -12.2,6" stroke="${RIM[light]}" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.8"/>`;
-    // fair hair: a soft band under the hood edge and 4 curved locks (not triangles)
-    s += `<path d="M${f(dx - 8.5)},-1.4 C${f(dx - 8.8)},-8 ${f(dx - 5)},-11.2 ${f(dx)},-11.2 C${f(dx + 5)},-11.2 ${f(dx + 8.8)},-8 ${f(dx + 8.5)},-1.4 C${f(dx + 7.4)},-5 ${f(dx + 4)},-8.4 ${f(dx)},-8.6 C${f(dx - 4)},-8.4 ${f(dx - 7.4)},-5 ${f(dx - 8.5)},-1.4 Z" fill="${hair}" stroke="${hairS}" stroke-width="0.4"/>`;
-    [[-6.6, 0.5, 4.6], [-2.4, 0.7, 3.4], [2.2, 0.5, 4.2], [6.4, 0.2, 4.8]].forEach(([x, bend, len], i) => { const x0 = dx + x * 0.95, y0 = -9.6 + Math.abs(x) * 0.2, d = `M${f(x0)},${f(y0)} C${f(x0 - bend * 0.4)},${f(y0 + len * 0.4)} ${f(x0 + bend * 1.3)},${f(y0 + len * 0.7)} ${f(x0 + bend * (i % 2 ? 0.6 : 1.6))},${f(y0 + len)}`; s += `<path d="${d}" stroke="${hairS}" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`; });
-    s += `<path d="M-10,13.5 Q0,17.5 10,13.5 L9.4,16.6 Q0,20.6 -9.4,16.6 Z" fill="#eadfc8" stroke="${INK}" stroke-width="0.7"/>`;
-    if (o.frost) for (let i = 0; i < 9; i++) s += `<path d="M${f(-12 + i * 3)},${f(-9 + Math.abs(i - 4) * 2.6)} l${f(0.8)},-2.2 l0.8,2.2" stroke="#f4fbff" stroke-width="0.7" fill="none"/>`;
-    return s;
-  },
-};
-const MOTHER = {
-  id: "m", open0: 1, smile0: 0.1, iris: "#5a4020", browY: -6.7, browW: 0.8, browCol: "#6a4020", lips: "#a5463f",
-  skin: (l) => PAL.mSkin,
-  back: ({ fx, back, light }) => `<path d="M-10.4,-5 C-12,8 -9,16 -5,18 L5,18 C9,14 11,6 10.4,-5 Z" fill="${tint("#8a5a2e", light)}" stroke="${INK}" stroke-width="0.8"/>`,
-  over: ({ fx, back, light, o, sh }) => {
-    const hair = "#8a5a2e", cap = "#f5e5b5";
-    let s = back ? `<path d="M-10.8,-3 C-11,-14 11,-14 10.8,-3 C11,9 7,15 0,16 C-7,15 -11,9 -10.8,-3 Z" fill="${hair}" stroke="${INK}" stroke-width="0.8"/>` : `<path d="M-10.8,-3 C-12,-15 12,-15 10.8,-3 C9,-8 6,-9.4 ${f(fx * 2)},-9.4 C-6,-9.4 -9,-8 -10.8,-3 Z" fill="${hair}" stroke="${INK}" stroke-width="0.8"/>`;
-    s += `<path d="M${f(-10.8 + fx * 2)},-5 C-13,-12 -3,-15 ${f(2 - fx * 4)},-13 C-4,-9 -9,-4 ${f(-10 + fx * 2)},3 Z" fill="${cap}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
-    return s;
-  },
-};
+// ---- light per state: lamp side on screen (+1 right), warm amount, rim amount
+const LIGHT = { lantern: { warm: 0.75, rim: 0.7 }, moon: { warm: 0.15, rim: 1 }, dark: { warm: 0, rim: 1 }, farm: { warm: 0.9, rim: 0.45 } };
+const lightOf = (o, side = 1) => ({ side: o.lampSide ?? side, ...(LIGHT[o.light] ?? LIGHT.lantern), ...(o.lit ?? {}) });
 
-// ---- skins -----------------------------------------------------------------------------------------------------------------------------
-const torsoShade = (c, col, op = 0.5) => { const J = c.J, mx = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-  const P1 = mx(J.shoulderL, J.shoulderR, 0.62), P2 = J.shoulderR, hipR = J.hipR, h6 = mx(J.hipL, J.hipR, 0.6);
-  return `<path d="M${f(P1[0])},${f(P1[1])} L${f(P2[0])},${f(P2[1])} L${f(hipR[0])},${f(hipR[1])} L${f(h6[0])},${f(h6[1])} Z" fill="${col}" opacity="${op}"/>`; };
-
-// small px geometry
-const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), lp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-const unit = (a, b) => { const m = d2(a, b) || 1; return [(b[0] - a[0]) / m, (b[1] - a[1]) / m]; }, nrm = (u) => [-u[1], u[0]], pt = (p, u, d) => [p[0] + u[0] * d, p[1] + u[1] * d];
-const P2 = (pts) => pts.map((p) => `${f(p[0])},${f(p[1])}`).join("L");
-const poly = (pts, fill, w = 1.4, ex = "") => `<path d="M${P2(pts)}Z" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" ${ex}/>`;
-const stroke = (pts, w, col, op = 1) => `<path d="M${P2(pts)}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
-const curve = (a, c, b, w, col, op = 1) => `<path d="M${f(a[0])},${f(a[1])} Q${f(c[0])},${f(c[1])} ${f(b[0])},${f(b[1])}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" opacity="${op}"/>`;
-// hands: the kit mitten squashed across its axis to 0.8 (width = 0.5 of its length); wraps any hand svg drawn at wrist c.x, c.y turned c.ang
-const slim = (svg, c, w = 0.8) => `<g transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(c.ang)}) scale(${w},1) rotate(${f(-c.ang)}) translate(${f(-c.x)},${f(-c.y)})">${svg}</g>`;
-const hand = (skinCol, wear) => (c) => slim(mittHand({ hand: { x: c.x, y: c.y }, ang: c.ang, scale: c.scale, skin: wear ?? skinCol, pose: c.pose, owner: c.owner, headH: c.k, holds: c.hand?.holds, reach: c.hand?.reach, touch: c.hand?.touch, bar: c.hand?.bar }), c);
-
-// sleeve dressing from the joints (px): shade strip on the lower side, 2 fold marks at the elbow, a cuff. o = { sleeve: 1 (full) | 0.55 (to the elbow), cuff, cuffLo, fold, patch: "R" }.
-// An arm drawn behind the torso (far arm, side view) is skipped. Returns { svg, near: { L, R } } (the arm joints that were dressed).
-const widthAt = (aw, l1, tot, len) => { const u = len / tot, e = l1 / tot; return u <= e ? aw * (1 + (0.85 - 1) * (u / e)) : aw * (0.85 + (0.7 - 0.85) * ((u - e) / (1 - e))); };
-const armsNear = (cur) => { const o = {}; for (const S of ["L", "R"]) { const J = cur.J; o[S] = (J["shoulder" + S][2] + J["elbow" + S][2] + J["wrist" + S][2]) / 3 + 0.35 >= J.waist[2]; } return o; };
-function dressArms(cur, o) {
-  const { J, k, P } = cur, aw = P.armW * k, near = armsNear(cur); let s = "";
+// =====================================================================================================================================================
+// THE RIG: skeleton in figure space, projected; arms solved in 2D (local u, y down) to their targets; legs FK
+const proj = (p, th) => [p[0] * Math.cos(th) + p[2] * Math.sin(th), -p[1], p[2] * Math.cos(th) - p[0] * Math.sin(th)];
+function rig(ch, pose, at) {
+  const F = FIG[ch.name], th = (at.yaw ?? 0) * D2R, tw = th + (pose.twist ?? 0) * D2R, ku = (at.k ?? F.hh * 3) / F.hh, t = pose.t ?? ch.o?.t ?? 0;
+  const face = Math.abs(Math.sin(th)) < 0.25 ? 0 : Math.sign(Math.sin(th)), back = Math.cos(th) < -0.25;
+  const pitch = (pose.pitch ?? 0) * D2R, bend = (pose.bend ?? 0) * D2R, side = (pose.side ?? 0) * D2R, Ls = F.shY - F.hipY, br = (pose.breath ?? 0.5 + 0.5 * Math.sin(t * Math.PI * 2 / 3.2)) * 0.8;
+  const root = pose.root ?? [0, F.hipY, 0];
+  // spine integration (2 u steps)
+  const spine = (h) => { let p = [root[0], root[1], root[2]]; const st = 2, nS = Math.ceil(Math.abs(h) / st); for (let i = 0; i < nS; i++) { const hh = (i + 0.5) * st * Math.sign(h), a = pitch * (hh < 15 ? 0.55 + 0.45 * hh / 15 : 1) + bend * cl((hh - 15) / (Ls - 15), 0, 1), sd = side * cl(hh / Ls, 0, 1), dl = Math.min(st, Math.abs(h) - i * st) * Math.sign(h); p = [p[0] - Math.sin(sd) * dl, p[1] + Math.cos(a) * Math.cos(sd) * dl, p[2] + Math.sin(a) * Math.cos(sd) * dl]; } return p; };
+  const yawAt = (h) => lerp(th, tw, cl((h - 10) / (Ls - 10), 0, 1));
+  const pj = (p3, h = 0) => proj(p3, yawAt(h));
+  const levels = F.torso.map(([Y, Wd, Dp, fw], i) => {
+    const h = Y - F.hipY, c3 = spine(h), y = yawAt(h), c = proj(c3, y), c2 = proj(spine(h + 2), y), u = unit(sub(c2, c)), w = Math.hypot(Wd * Math.cos(y), Dp * Math.sin(y)) * (i === 1 ? 1 + br * 0.02 : 1);
+    return { c: add(c, [fw * Math.sin(y), 0]), u, w, h };
+  });
+  const lat = (h, x) => { const p = spine(h), y = yawAt(h); return [p[0] + x * Math.cos(y - th) * 0 + x, p[1], p[2]]; };
+  const neck3 = spine(Ls + 1.5 + br * 0.4), a_h = (pitch + bend) * 0.35, nod = (pose.head?.nod ?? 0);
+  const headC3 = [neck3[0], neck3[1] + Math.cos(a_h) * (F.headY - F.shY - 1.5), neck3[2] + Math.sin(a_h) * (F.headY - F.shY - 1.5)];
+  const headC = proj(headC3, tw), neckB = proj(neck3, tw);
+  const fy = tw + (pose.head?.yaw ?? 0) * D2R, fyc = (ch.name === "lukas" && at.carry && pose.faceVisible !== false) ? cl(fy, -80 * D2R, 80 * D2R) : fy;
+  const fx = cl(Math.sin(fyc), -0.82, 0.82), hback = Math.cos(fyc) < -0.3, fsg = Math.sign(Math.sin(fyc)) || 0;
+  const tilt = (pose.head?.tilt ?? 0) + (nod - (pitch + bend) / D2R * 0.25) * fsg * Math.min(1, Math.abs(Math.sin(fyc)) * 1.3) + (pose.side ?? 0) * 0.6;
+  const sh = (sd) => { const p = spine(Ls), x = sd === "L" ? F.shX : -F.shX; return proj([p[0] + x, p[1] - 0.5, p[2] - 0.8], tw); };
+  const hip = (sd) => { const x = sd === "L" ? F.hipX : -F.hipX; return [root[0] + x, root[1], root[2]]; };
+  const legs = {};
   for (const S of ["L", "R"]) {
-    if (!near[S]) continue;
-    const sh = J["shoulder" + S], el = J["elbow" + S], wr = J["wrist" + S], l1 = d2(sh, el), l2 = d2(el, wr), tot = l1 + l2 || 1, uU = unit(sh, el), uF = unit(el, wr), W = (len) => widthAt(aw, l1, tot, len);
-    const dark = (n0) => { const q = nrm(n0); return q[0] * 0.5 + q[1] * 0.85 > 0 ? q : [-q[0], -q[1]]; };   // the normal on the shaded side (light from the upper left)
-    const sU = dark(uU), sF = dark(uF);
-    const strip = (a, b, wa, wb, n0) => `<path d="M${P2([pt(a, n0, wa * 0.5), pt(b, n0, wb * 0.5), pt(b, n0, wb * 0.5 - wb * 0.4), pt(a, n0, wa * 0.5 - wa * 0.4)])}Z" fill="${o.fold}" opacity="0.38"/>`;
-    s += strip(lp(sh, el, 0.1), lp(sh, el, 0.96), W(l1 * 0.1), W(l1 * 0.96), sU) + strip(lp(el, wr, 0.06), lp(el, wr, o.sleeve < 0.9 ? 0.3 : 0.76), W(l1 + l2 * 0.06), W(l1 + l2 * 0.76), sF);
-    for (const [u, len] of [[0.1, 0.07], [0.19, 0.06]]) { const c = pt(el, uF, u * k), h = W(l1) * 0.36, nn = nrm(uF); s += curve(pt(c, nn, -h), pt(c, uF, 0.045 * k), pt(c, nn, h), 1.3, o.fold, 0.85); }
-    if (o.sleeve >= 0.9) {   // cuff at the wrist: flared band, lighter edge
-      const a = lp(el, wr, 0.78), nn = nrm(uF), wa = W(l1 + l2 * 0.78) * 0.5 * 1.08, wb = W(tot) * 0.5 * 1.2;
-      s += poly([pt(a, nn, -wa), pt(a, nn, wa), pt(wr, nn, wb), pt(wr, nn, -wb)], o.cuff, 1.6) + stroke([pt(a, nn, -wa * 0.92), pt(a, nn, wa * 0.92)], 1, o.cuffLo, 0.8) + stroke([pt(lp(a, wr, 0.5), nn, -wb * 0.9), pt(lp(a, wr, 0.5), nn, wb * 0.9)], 0.8, o.cuffLo, 0.5);
-    } else {   // sleeve ends at the elbow: a turned band round it
-      const L = 0.55 * tot, f1 = (L - l1) / (l2 || 1), e = lp(el, wr, f1), a = lp(el, wr, Math.max(0, f1 - 0.16 * k / (l2 || 1))), nn = nrm(uF), w1 = W(L) * 0.5;
-      s += poly([pt(a, nn, -w1 * 1.0), pt(a, nn, w1 * 1.0), pt(e, nn, w1 * 1.14), pt(e, nn, -w1 * 1.14)], o.cuff, 1.5);
-    }
-    if (o.patch === S) { const c = pt(el, uU, -0.02 * k), nn = nrm(uF), h = 0.11 * k; s += poly([pt(pt(c, uF, -h), nn, -h), pt(pt(c, uF, -h), nn, h), pt(pt(c, uF, h), nn, h), pt(pt(c, uF, h), nn, -h)], o.patchCol, 1) + `<path d="M${P2([pt(pt(c, uF, -h * 0.6), nn, -h * 0.6), pt(pt(c, uF, h * 0.6), nn, -h * 0.6), pt(pt(c, uF, h * 0.6), nn, h * 0.6), pt(pt(c, uF, -h * 0.6), nn, h * 0.6), pt(pt(c, uF, -h * 0.6), nn, -h * 0.6)])}" fill="none" stroke="${o.fold}" stroke-width="0.7" stroke-dasharray="2 2"/>`; }
+    const g = pose.legs?.[S] ?? {}, hp = (g.hip ?? 0) * D2R, kn = (g.knee ?? 0) * D2R, sp = (g.splay ?? 0) * D2R * (S === "L" ? 1 : -1), H3 = hip(S);
+    const K3 = [H3[0] + Math.sin(sp) * F.thigh, H3[1] - Math.cos(hp) * Math.cos(sp) * F.thigh, H3[2] + Math.sin(hp) * Math.cos(sp) * F.thigh];
+    const sa = hp - kn, A3 = [K3[0] + Math.sin(sp) * 0.4 * F.shin, K3[1] - Math.cos(sa) * F.shin, K3[2] + Math.sin(sa) * F.shin];
+    const fp = (g.foot ?? 0) * D2R, fr = (dz, dy) => [A3[0], A3[1] + dy * Math.cos(fp) + dz * Math.sin(fp), A3[2] + dz * Math.cos(fp) - dy * Math.sin(fp)];
+    const heel3 = fr(-0.22 * F.foot, -F.ankle), toe3 = fr(0.74 * F.foot, -F.ankle + 1.2), ball3 = fr(0.5 * F.foot, -F.ankle);
+    legs[S] = { H: proj(H3, th), K: proj(K3, th), A: proj(A3, th), heel: proj(heel3, th), toe: proj(toe3, th), ball: proj(ball3, th), sole3: [lerp(heel3[0], ball3[0], 0.5), heel3[1], lerp(heel3[2], ball3[2], 0.5)] };
   }
+  const R = { ch, F, pose, at, ku, th, tw, face, back, levels, neckB, headC, fx, hback, tilt, fsg, t, legs, shL: sh("L"), shR: sh("R"), hipL: legs.L.H, hipR: legs.R.H, spine, pj, yawAt, arms: {} };
+  R.mid = levels[1].c; R.chest3 = spine(Ls - 12); R.pelvis = proj(root, th);
+  R.px = (p) => { const a = (at.rot ?? 0) * D2R, c = Math.cos(a), s = Math.sin(a); return [(at.x ?? 0) + (p[0] * c - p[1] * s) * ku, (at.y ?? 0) + (p[0] * s + p[1] * c) * ku]; };
+  R.loc = (q) => { const a = -(at.rot ?? 0) * D2R, c = Math.cos(a), s = Math.sin(a), x = (q[0] - (at.x ?? 0)) / ku, y = (q[1] - (at.y ?? 0)) / ku; return [x * c - y * s, x * s + y * c]; };
+  R.depthOf = (S) => (S === "L" ? -1 : 1) * Math.sin(tw);   // > 0: that side is nearer the camera
+  return R;
+}
+// hand geometry per pose (units of the open hand length L): tip, grip distance from the wrist
+const HP = { open: { tip: 1, grip: 0.5 }, palm: { tip: 1, grip: 0.45 }, grip: { tip: 0.75, grip: 0.42 }, hold: { tip: 0.75, grip: 0.42 }, point: { tip: 1.05, grip: 0.42 }, pinch: { tip: 0.85, grip: 0.7 } };
+// solve one arm: target T (local u) is where the GRIP lands (h.wrist: T is the wrist). Elbows hang low and toward the back.
+function solveArm(R, S, T, h = {}) {
+  const F = R.F, Sh = S === "L" ? R.shL : R.shR, pose = h.pose ?? "open", Lh = F.hand * (HP[pose]?.grip ?? 0.5), bendH = (h.ang ?? 0);
+  const outw = Math.sign(Sh[0] - R.mid[0]) || 0;
+  const pick = h.elbow ? (e, W) => h.elbow * ((e[0] - Sh[0]) * (W[1] - Sh[1]) - (e[1] - Sh[1]) * (W[0] - Sh[0])) : (e) => e[1] - R.face * e[0] * 0.8 + outw * e[0] * (R.face ? 0.15 : 0.6);
+  let W = T, sol = null;
+  for (let i = 0; i < (h.wrist ? 1 : 6); i++) { sol = ik(Sh, W, F.ua, F.fa, pick); if (h.wrist) break; const dir = rot2(unit(sub(sol.W, sol.E)), bendH); W = sub(T, mul(dir, Lh)); }
+  sol = ik(Sh, W, F.ua, F.fa, pick);
+  const dir = rot2(unit(sub(sol.W, sol.E)), bendH), ang = Math.atan2(dir[0], -dir[1]) / D2R;
+  return { S: Sh, E: sol.E, W: sol.W, dir, ang, pose, grip: add(sol.W, mul(dir, Lh)), tip: add(sol.W, mul(dir, F.hand * (HP[pose]?.tip ?? 1))), reach: sol.reach, h, side: S };
+}
+// default targets and figure-space targets -> local
+function armTarget(R, S, h) {
+  if (h.px) return R.loc(h.px);
+  if (h.at) return R.pj(h.at, 40);
+  const Sh = S === "L" ? R.shL : R.shR, F = R.F;   // hanging, a little forward
+  return add(Sh, [R.face * 3 + (Sh[0] - R.mid[0]) * 0.15, (F.ua + F.fa) * 0.93 + F.hand * 0.5]);
+}
+function arms(R) {
+  for (const S of ["L", "R"]) {
+    let h = R.pose.hands?.[S] ?? {}; if (h.hide) continue;
+    if (h.on && R.ch.name === "lukas") { const p = fatherAnchor(h.on); h = p ? { ...h, px: p } : { ...h, at: h.at ?? [-2, 34, 9] }; }
+    else if (h.on) continue;   // the father's hand on the boy: solved in the boy's call
+    R.arms[S] = solveArm(R, S, armTarget(R, S, h), h);
+  }
+  return R.arms;
+}
+
+// ---- logs (screen px)
+function logArmHand(R, A, o = {}) {
+  const F = R.F, owner = `${R.at.owner ?? R.ch.name}.${A.side}`, k = R.ku, hh = F.hh * k, px = R.px;
+  const e = logArm({ owner, shoulder: px(A.S), elbow: px(A.E), wrist: px(A.W), k: 1, headH: hh, headW: F.rx * 2 * k, handLen: F.hand * k, sleeveW: F.armW[0] * k, cuff: px(A.W), glove: px(A.W), midX: px(R.mid)[0], side: Math.abs(Math.sin(R.tw)) > 0.8, holding: o.holding ?? A.h.holds ?? (A.h.fx?.fist ? "flower" : undefined) });
+  if (e && o.under) e.under = true;
+  logHand({ owner, wrist: px(A.W), tip: px(A.tip), grip: px(A.grip), pose: A.pose, k: 1, headH: hh, holds: A.h.holds ?? (A.h.fx?.fist ? "flower" : undefined), touch: A.h.touch ? { id: A.h.touch, at: px(A.grip) } : undefined });
+}
+function logHeadOf(R) {
+  const k = R.ku, px = R.px, F = R.F, jaw = add(R.headC, rot2([0, F.ry * 0.8], R.tilt));
+  logHead({ owner: R.at.owner ?? R.ch.name, head: px(R.headC), rot: (R.at.rot ?? 0) + R.tilt, headH: F.hh * k, headW: F.rx * 2 * k, jaw: px(jaw), neckTop: px(jaw), neckBase: px(R.neckB), k: 1, view: R.hback ? "back" : Math.abs(R.fx) > 0.6 ? "side" : "front", hidden: R.ch.name === "lukas" });
+}
+
+// =====================================================================================================================================================
+// HANDS: simple mitten shapes in hand space (wrist 0,0, fingers to -y), L = open length; th = thumb side (+1 / -1)
+function handSvg(A, L, col, colS, Lt, o = {}) {
+  const pose = A.pose, th = o.thumb ?? 1, X = (q) => add(A.W, rot2([q[0] * L * th, q[1] * L], A.ang)), seed = o.seed ?? 3;
+  const pp = { seed, amp: 0.12, per: 3, tones: false, inkW: 0.75, shX: 0.16, rimW: 1.2 };
+  let s = "";
+  const fist = pose === "grip" || pose === "hold" || pose === "point" || pose === "pinch";
+  if (!fist) {
+    const sp = pose === "palm" ? 1.25 : 1;   // thumb lobe, then the mitten (palm + 4 fingers as one lobe)
+    s += paint([[0.16, -0.22], [0.34 * sp, -0.42 * sp], [0.4 * sp, -0.56 * sp], [0.3 * sp, -0.58 * sp], [0.16, -0.46]].map(X), col, colS, Lt, pp);
+    s += paint([[-0.22, 0], [-0.26, -0.42], [-0.25, -0.82], [-0.14, -0.98], [0.04, -1.0], [0.19, -0.9], [0.25, -0.55], [0.22, 0]].map(X), col, colS, Lt, pp);
+    if (!o.mitten) s += line(X([0.0, -0.62]), X([0.01, -0.94]), 0.5, mix(colS, INK, 0.4), 0.8) + line(X([-0.12, -0.6]), X([-0.13, -0.88]), 0.45, mix(colS, INK, 0.4), 0.6);
+  } else {
+    s += paint([[-0.24, 0], [-0.28, -0.38], [-0.26, -0.66], [-0.1, -0.76], [0.12, -0.76], [0.27, -0.66], [0.29, -0.36], [0.24, 0]].map(X), col, colS, Lt, pp);
+    if (pose === "point") s += paint([[0.1, -0.62], [0.12, -1.04], [0.24, -1.06], [0.27, -0.64]].map(X), col, colS, Lt, pp);
+    if (!o.mitten) [[-0.18, -0.6], [-0.03, -0.62], [0.12, -0.6]].forEach((q) => { s += qline(X(q), X([q[0] + 0.07, q[1] - 0.12]), X([q[0] + 0.15, q[1]]), 0.45, mix(colS, INK, 0.5), 0.85); });
+    s += paint([[0.24, -0.16], [0.3, -0.36], [0.12, -0.5], [-0.06, -0.48], [0.02, -0.38], [0.2, -0.3]].map(X), col, colS, Lt, { ...pp, seed: seed + 5 });   // the thumb across the front
+  }
+  if (o.mitten) s += paint([[-0.27, 0.08], [-0.27, -0.12], [0.27, -0.12], [0.27, 0.08]].map(X), M.wool, mix(M.wool, colS, 0.5), Lt, { ...pp, seed: seed + 9 });
   return s;
 }
 
-export const father = (o = {}) => {
-  const light = o.light ?? "lantern", [sk] = PAL.fSkin(light), [cl, clS] = PAL.cloak(light), lin = PAL.lining(light), wind = o.wind ?? 0, t = o.t ?? 0, shirt = tint("#eadfc8", light), shirtS = mix(shirt, "#3a2a40", 0.45);
-  const boot = tint("#2b1d22", light), bootTop = tint("#6a3a22", light), L = LOOKS.legend; let cur = null;
-  // the cloak body: top corners at the shoulders, hem at mid-calf (6 points), 5 fold lines from the shoulder line down, one hard shade panel, the turned hem in lining
-  const cloak = (c, back) => {
-    const { J, k, yaw } = c, Y = yaw * D2R, sY = Math.sin(Y), cY = Math.abs(Math.cos(Y)), a0 = J.shoulderL, b0 = J.shoulderR, a = a0[0] <= b0[0] ? a0 : b0, b = a0[0] <= b0[0] ? b0 : a0, m = lp(a, b, 0.5);
-    const topH = Math.max(d2(a, b) / 2, 0.25 * k) + 0.2 * k, top = [[m[0] - topH, Math.min(a[1], b[1]) - 0.04 * k], [m[0] + topH, Math.min(a[1], b[1]) - 0.04 * k]];
-    const hemY = (J.kneeL[1] + J.kneeR[1] + J.ankleL[1] + J.ankleR[1]) / 4 - 0.35 * k * wind, dx = back ? 0 : -sY * (0.3 + 2.3 * wind) * k, hw = (0.3 + 0.7 * cY) * k * (back ? 0.85 : 1) * (0.9 + 0.25 * wind);
-    const hem = [0, 1, 2, 3, 4, 5].map((i) => { const u = i / 5; return [m[0] + dx + (2 * u - 1) * hw, hemY + (1 - (2 * u - 1) ** 2) * 0.05 * k + Math.sin(t * 7 + i * 1.7) * 0.06 * k * wind + (i % 2 ? 0.03 : -0.01) * k]; });
-    const wa = J.waist, w0 = [lp(top[0], hem[0], 0.45)[0] + 0.0, wa[1]], w1 = [lp(top[1], hem[5], 0.45)[0], wa[1]];
-    let s = L.shape([top[0], w0, ...hem.slice(0, 1), ...hem.slice(1, 5), hem[5], w1, top[1]], cl);
-    const fold = (u) => [lp(top[0], top[1], u), lp(hem[0], hem[5], u)];
-    s += `<path d="M${P2([lp(top[0], top[1], 0.58), lp(top[1], top[1], 0), hem[5], hem[3], lp(hem[2], hem[3], 0.7)])}Z" fill="${clS}" opacity="0.5"/>`;
-    [0.14, 0.31, 0.47, 0.64, 0.83].forEach((u, i) => { const [p, q] = fold(u), p2 = [p[0], p[1] + (0.45 + 0.1 * (i % 2)) * k], q2 = [q[0], q[1] - 0.2 * k]; s += `<path d="M${f(p2[0])},${f(p2[1])} Q${f((p2[0] + q2[0]) / 2 + (i % 2 ? 1 : -1) * 0.05 * k)},${f((p2[1] + q2[1]) / 2)} ${f(q2[0])},${f(q2[1])}" fill="none" stroke="${clS}" stroke-width="${f(1.7 + (i % 3) * 0.3)}" stroke-linecap="round"/>`; });
-    const up = hem.map((h, i) => [h[0] + (i - 2.5) * 0.02 * k, h[1] - (0.16 + 0.02 * (i % 2)) * k]);
-    s += `<path d="M${P2(hem)}L${P2(up.slice().reverse())}Z" fill="${lin}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>` + stroke(up, 1, mix(lin, "#ffffff", 0.35), 0.7);   // the turned hem
-    s += stroke([top[0], w0, hem[0]], 1.3, RIM[light], 0.8);
+// =====================================================================================================================================================
+// FACES (head space: head centre 0,0, y down, u). Built like legend.mjs: headPath, the almond eye (eye() copied, with glint / pupil / lookY added),
+// a brow stroke, a nose stroke, blush, talkMouth. fx = turn (-0.82 .. 0.82), side = lamp side on screen.
+function eyeE(x, y, w, h, look, lookY, open, dir, iris, o = {}) {
+  h *= Math.max(0.08, open);
+  const id = uid("e"), shape = `M${f(x - w * dir)},${f(y + h * 0.1)} Q${f(x - w * 0.25 * dir)},${f(y - h * 1.05)} ${f(x + w * dir)},${f(y - h * 0.25)} Q${f(x + w * 0.2 * dir)},${f(y + h * 0.75)} ${f(x - w * dir)},${f(y + h * 0.1)} Z`;
+  if (o.shut) return `<path d="M${f(x - w * dir)},${f(y - 0.2)} Q${f(x)},${f(y + 1.6)} ${f(x + w * dir)},${f(y - 0.6)}" stroke="${INK}" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${f(x + w * dir)},${f(y - 0.8)} l${f(1.4 * dir)},-0.9 M${f(x + w * dir)},${f(y + 0.2)} l${f(1.4 * dir)},0.7" stroke="${INK}" stroke-width="0.55" fill="none" stroke-linecap="round"/>`;
+  if (open < 0.25) return `<path d="M${f(x - w * dir)},${f(y)} Q${f(x)},${f(y + 1)} ${f(x + w * dir)},${f(y - 0.3)}" stroke="${INK}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
+  const ir = Math.min(w * (o.irisK ?? 0.5), 3.4), ix = x + look * w * 0.42, iy = y - h * 0.12 + lookY * h * 0.25, g = o.glint ?? 1;
+  let s = `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${M.eyeW}"/><g clip-path="url(#${id})"><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir)}" fill="${iris}"/><circle cx="${f(ix)}" cy="${f(iy)}" r="${f(ir * (o.pupil ?? 0.45))}" fill="#0b0710"/>`;
+  if (g > 0.01) s += `<circle cx="${f(ix + ir * 0.35)}" cy="${f(iy - ir * 0.38)}" r="${f(ir * 0.3)}" fill="${o.glintCol ?? "#ffffff"}" opacity="${f(g)}"/>`;
+  if ((o.glint2 ?? 0) > 0.01) s += `<circle cx="${f(ix - ir * 0.32)}" cy="${f(iy + ir * 0.34)}" r="${f(ir * 0.15)}" fill="#ffffff" opacity="${f(o.glint2)}"/>`;
+  s += `</g>`;
+  s += `<path d="M${f(x - w * dir)},${f(y + h * 0.1)} Q${f(x - w * 0.25 * dir)},${f(y - h * 1.05)} ${f(x + w * dir)},${f(y - h * 0.25)}${o.flick === false ? "" : ` l${f(1.0 * dir)},-0.8`}" stroke="${INK}" stroke-width="${f(1.25 * Math.max(IS, 0.62))}" fill="none" stroke-linecap="round"/>`;
+  if (o.lower) s += `<path d="M${f(x - w * 0.8 * dir)},${f(y + h * 0.35)} Q${f(x + w * 0.1 * dir)},${f(y + h * 0.75)} ${f(x + w * 0.85 * dir)},${f(y - h * 0.1)}" stroke="${o.lower}" stroke-width="0.45" fill="none" opacity="0.9"/>`;
+  for (let i = 0; i < (o.lash ?? 0); i++) { const u = (i + 0.5) / (o.lash), px = x - w * dir + 2 * w * dir * u, py = y - h * (0.6 - 0.9 * (u - 0.5) ** 2) - 0.2, ll = o.lashLen ?? 1.2; s += `<path d="M${f(px)},${f(py)} l${f((u - 0.5) * 0.8 * dir)},${f(-ll)}" stroke="${M.frost}" stroke-width="0.4" stroke-linecap="round"/>`; }
+  return s;
+}
+function headBase(R, sk, skS, Lt, o = {}) {
+  const F = R.F, fx = R.fx, hx = fx * 2, d = headPath(hx, 0, F.rx, F.ry, fx, F.chin), id = uid("h"), sd = Lt.side;
+  let s = "";
+  if (Math.abs(fx) > 0.25 && !R.hback) { const ex = hx - fx * F.rx * 0.93; s += `<path d="M${f(ex)},${f(-3)} q${f(-fx * 4.2)},-0.4 ${f(-fx * 3.6)},5 q${f(fx * 0.6)},3.4 ${f(fx * 3.6)},2.8 Z" fill="${sk}" stroke="${INK}" stroke-width="0.8"/><path d="M${f(ex - fx * 1.6)},-0.6 q${f(-fx * 1.2)},0.8 ${f(-fx * 0.6)},2.6" stroke="${skS}" stroke-width="0.6" fill="none"/>`; }
+  s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${skS}"/><g clip-path="url(#${id})"><path d="${d}" fill="${sk}" transform="translate(${f(2.6 * sd)},-0.8)"/>`;
+  if (Lt.warm > 0 && !o.cold) s += `<ellipse cx="${f(sd * F.rx)}" cy="${f(F.ry * 0.4)}" rx="${f(F.rx * 0.6)}" ry="${f(F.ry * 0.8)}" fill="${M.warm}" opacity="${f(0.3 * Lt.warm)}" style="mix-blend-mode:screen"/>`;
+  if (!o.noRim) { const rid = uid("hr"), x0 = sd > 0 ? -F.rx - 3 : F.rx * 0.45; s += `<clipPath id="${rid}"><rect x="${f(x0)}" y="${f(-F.ry * 1.4)}" width="${f(F.rx * 0.55 + 3)}" height="${f(F.ry * 2.6)}"/></clipPath><g clip-path="url(#${rid})"><path d="${d}" fill="none" stroke="${M.rimC}" stroke-width="1.6" opacity="${f(0.75 * Lt.rim)}"/></g>`; }
+  s += `</g>`;
+  return { s, d, id, hx, ex: hx + fx * 4.5 };
+}
+function brows(ex, y, brow, w, col, fx) {   // brow > 0 fear (inner ends up), < 0 anger (inner down)
+  const bi = brow * 1.7, bo = brow < 0 ? -brow * 0.5 : 0;
+  return `<path d="M${f(ex - 7.2)},${f(y + bo)} Q${f(ex - 4.6)},${f(y - 1.3)} ${f(ex - 1.9)},${f(y + 0.3 - bi)}" stroke="${col}" stroke-width="${f(w)}" fill="none" stroke-linecap="round"/><path d="M${f(ex + 1.9)},${f(y + 0.3 - bi)} Q${f(ex + 4.6)},${f(y - 1.3)} ${f(ex + 7.2)},${f(y + bo)}" stroke="${col}" stroke-width="${f(w)}" fill="none" stroke-linecap="round"/>`;
+}
+// one solid tapered brow per eye: thick at the inner end, thin at the outer; brow > 0 fear (inner up), < 0 anger (inner down)
+function solidBrows(ex, y, brow, col) {
+  const bi = brow * 1.8, bo = brow < 0 ? -brow * 0.5 : 0;
+  return [-1, 1].map((sg) => { const xi = ex + sg * 1.8, xo = ex + sg * 7.4, yi = y + 0.3 - bi, yo = y + bo + 0.4, xm = ex + sg * 4.6, ym = y - 1.3;
+    return `<path d="M${f(xi)},${f(yi - 1.1)} Q${f(xm)},${f(ym - 1.0)} ${f(xo)},${f(yo - 0.2)} Q${f(xm)},${f(ym + 0.6)} ${f(xi)},${f(yi + 0.9)} Z" fill="${col}" stroke="${INK}" stroke-width="0.35" stroke-linejoin="round"/>`; }).join("");
+}
+const nose = (ex, fx, col) => `<path d="M${f(ex + fx * 1.6)},0.4 q${f(fx * 1.6)},2.4 ${f(-fx * 0.4 + 0.3)},3.6" stroke="${col}" stroke-width="0.85" fill="none" stroke-linecap="round"/>` + (Math.abs(fx) < 0.5 ? `<path d="M${f(ex - 1.3)},4.6 q1.3,0.9 2.6,0" stroke="${col}" stroke-width="0.6" fill="none" stroke-linecap="round"/>` : "");
+function mouthE(mx, my, w, E, lipCol, inCol) {
+  if (E.scream) return `<path d="M${f(mx - 3.5)},${f(my - 0.6)} Q${f(mx)},${f(my - 3)} ${f(mx + 3.5)},${f(my - 0.6)} Q${f(mx + 3.4)},${f(my + 4.6)} ${f(mx)},${f(my + 5)} Q${f(mx - 3.4)},${f(my + 4.6)} ${f(mx - 3.5)},${f(my - 0.6)} Z" fill="${inCol}" stroke="${INK}" stroke-width="0.7"/><path d="M${f(mx - 2.2)},${f(my - 1.3)} Q${f(mx)},${f(my - 1.9)} ${f(mx + 2.2)},${f(my - 1.3)} L${f(mx + 1.8)},${f(my - 0.4)} Q${f(mx)},${f(my - 0.8)} ${f(mx - 1.8)},${f(my - 0.4)} Z" fill="${M.tooth}"/>`;
+  if (E.laugh) return `<path d="M${f(mx - w)},${f(my - 0.4)} Q${f(mx)},${f(my - 0.2)} ${f(mx + w)},${f(my - 0.8)} Q${f(mx)},${f(my + 4.2)} ${f(mx - w)},${f(my - 0.4)} Z" fill="${inCol}" stroke="${INK}" stroke-width="0.6"/><path d="M${f(mx - w * 0.7)},${f(my - 0.2)} L${f(mx + w * 0.7)},${f(my - 0.5)} L${f(mx + w * 0.5)},${f(my + 0.6)} L${f(mx - w * 0.5)},${f(my + 0.8)} Z" fill="${M.tooth}"/>`;
+  const talk = E.talk ?? 0;
+  if (talk > 0.12) return talkMouth(mx, my, w, talk, inCol) + `<path d="M${f(mx - w)},${f(my)} Q${f(mx)},${f(my - 0.6)} ${f(mx + w)},${f(my)}" stroke="${lipCol}" stroke-width="0.7" fill="none"/>`;
+  const sm = E.smile ?? 0, part = E.part ?? 0;
+  if (part > 0.05) return `<path d="M${f(mx - w * 0.85)},${f(my - sm)} Q${f(mx)},${f(my - 0.5)} ${f(mx + w * 0.85)},${f(my - sm)} Q${f(mx)},${f(my + part * 1.2 + Math.max(0, sm) * 0.8)} ${f(mx - w * 0.85)},${f(my - sm)} Z" fill="${inCol}" stroke="${lipCol}" stroke-width="0.6"/>`;
+  return `<path d="M${f(mx - w)},${f(my - sm * 1.2)} Q${f(mx)},${f(my + sm * 1.6 + 0.2)} ${f(mx + w)},${f(my - sm * 1.2 - 0.2)}" stroke="${lipCol}" stroke-width="0.95" fill="none" stroke-linecap="round"/>`;
+}
+// standard eyes pair with the expression
+function eyesE(R, ex, ey, w, h, iris, E, extra = {}) {
+  const fx = R.fx, open = (E.open ?? 1) * (1 - (R.pose.blink ?? 0)), look = E.look ?? fx * 0.6, lookY = E.lookY ?? 0;
+  const o = { shut: E.shut, glint: E.glint ?? 1, pupil: (E.pupil ?? 0.45), lash: E.lash ?? 0, lashLen: E.lashLen, lower: E.lower, glintCol: E.glintCol, irisK: extra.irisK, flick: extra.flick }, ir = mix(iris, INK, 0.35), z = 1.15;
+  return eyeE(ex - 4.4, ey, w * z * (fx < -0.3 ? 0.82 : 1), h * z, look, lookY, open, -1, ir, o) + eyeE(ex + 4.4, ey, w * z * (fx > 0.3 ? 0.82 : 1), h * z, look, lookY, open, 1, ir, o);
+}
+
+// ---- the father's head: hair tied back, heavy low brows, 2 lines at each eye, short full beard (one shape, scalloped top, 3 grey streaks), the mouth
+// inside it, moustache; low wide-brimmed felt hat, brim tipped UP in front (eyes lit), band ochre.
+function fatherHead(R, E, Lt, o) {
+  const F = R.F, fx = R.fx, sk = adultSkin(), skS = M.skinS, hair = M.beard, sd = Lt.side;
+  let s = "";
+  // hair at the back: to the collar, tied with a short queue
+  const bh = [[-F.rx * 0.95 + fx * 1, -6], [-F.rx * 1.08 - fx * 1.5, 4], [-F.rx * 0.8 - fx * 2.5, 12], [F.rx * 0.8 - fx * 2.5, 12], [F.rx * 1.08 - fx * 1.5, 4], [F.rx * 0.95 + fx, -6]];
+  s += paint(bh, hair, mix(hair, INK, 0.4), Lt, { seed: 11, tones: false, inkW: 0.8, rimW: 1.4 });
+  s += paint([[-fx * 9 - 2, 9], [-fx * 10 - 3.5, 17], [-fx * 10 - 1, 18], [-fx * 9 + 1, 10]], hair, mix(hair, INK, 0.4), Lt, { seed: 12, tones: false, inkW: 0.7 });
+  if (R.hback) { s += paint([[-F.rx * 1.02, -4], [-F.rx * 1.05, 6], [-6, 14], [6, 14], [F.rx * 1.05, 6], [F.rx * 1.02, -4], [0, -F.ry * 1.05]], hair, mix(hair, INK, 0.4), Lt, { seed: 13, dabs: 6, dabCols: [M.beardL], inkW: 0.9 }); return s + fatherHat(R, E, Lt, o); }
+  const hb = headBase(R, sk, skS, Lt); s += hb.s;
+  const ex = hb.ex, hx = hb.hx, ey = -1.2;
+  // beard: jaw from sideburn to sideburn, soft scalloped upper edge under the cheekbones, mouth hole area stays beard (the lips are drawn over)
+  const bx = fx * 3.2, jaw = [[-F.rx * 0.98 + hx, -1.5], [-F.rx * 0.98 + hx * 0.6, 6], [-6.5 + bx * 0.5, 13.5], [bx, 16.6], [6.5 + bx * 0.5, 13.5], [F.rx * 0.98 + hx * 0.6, 6], [F.rx * 0.98 + hx, -1.5],
+    [F.rx * 0.78 + hx, 2.2], [6.4 + bx * 0.7, 3.4], [4.2 + bx * 0.8, 5.6], [bx * 0.9, 4.8], [-4.2 + bx * 0.8, 5.6], [-6.4 + bx * 0.7, 3.4], [-F.rx * 0.78 + hx, 2.2]];
+  s += paint(jaw, hair, mix(hair, INK, 0.45), Lt, { seed: 14, amp: 0.25, per: 3, dabs: 14, dabCols: [M.beardL, mix(hair, INK, 0.4)], dabLen: 2.4, dabW: 0.55, inkW: 0.8, rimW: 1.6 });
+  [-4.5, 0.2, 4.6].forEach((x, i) => { s += qline([bx * 0.8 + x, 10.5], [bx * 0.8 + x * 1.1, 13], [bx * 0.8 + x * 0.95, 15.2 - Math.abs(x) * 0.25], 0.75, M.grey, 0.9); });
+  s += eyesE(R, ex, ey, 3.0, 2.15, M.irisF, E, { flick: false });
+  s += solidBrows(ex, ey - 4.7 - (E.brow > 0 ? 0.5 : 0), E.brow ?? 0, hair);
+  s += nose(ex, fx, skS);
+  const mx = ex * 0.85, my = 8.6;
+  s += mouthE(mx, my, 2.8, E, M.lip, M.mouthIn);
+  s += `<path d="M${f(mx - 0.3)},${f(my - 3.2)} Q${f(mx - 3.6)},${f(my - 4.1)} ${f(mx - 5.6)},${f(my - 0.6)} Q${f(mx - 3.4)},${f(my - 1.4)} ${f(mx - 0.3)},${f(my - 1.7)} Z M${f(mx + 0.3)},${f(my - 3.2)} Q${f(mx + 3.6)},${f(my - 4.1)} ${f(mx + 5.6)},${f(my - 0.6)} Q${f(mx + 3.4)},${f(my - 1.4)} ${f(mx + 0.3)},${f(my - 1.7)} Z" fill="${hair}" stroke="${INK}" stroke-width="0.5"/>`;
+  if (E.tear) s += qline([ex + 4.4 * (fx >= 0 ? 1 : -1) + 1.4, ey + 1.6], [ex + 6.6, ey + 5], [ex + 6.2, ey + 9 * E.tear], 0.8, M.frost, 0.95);
+  if (E.cut) {   // 46: a line 9 x 0.9 u on the camera-side cheekbone, 4 u under the outer eye corner, slanting to the ear; a bead runs 6 u
+    const c0 = [ex - 4.4 - 2.8 * Math.sign(fx || 1), ey + 4], c1 = add(c0, rot2([-9 * Math.sign(fx || 1), 0], -25 * Math.sign(fx || 1)));
+    s += line(c0, lp(c0, c1, cl(E.cut, 0, 1)), 0.9, M.bodiceS) + `<circle cx="${f(c0[0] - 0.6)}" cy="${f(c0[1] + 1 + 6 * cl((E.cut - 0.5) * 2, 0, 1))}" r="0.7" fill="${M.bodiceS}"/>`;
+  }
+  s += `<path d="M${f(hx - F.rx * 1.0)},-4 C${f(hx - F.rx * 1.05)},-11 ${f(hx + F.rx * 1.05)},-11 ${f(hx + F.rx * 1.0)},-4 C${f(hx + 7)},-7.6 ${f(hx - 7)},-7.6 ${f(hx - F.rx * 1.0)},-4 Z" fill="${hair}"/>`;   // hair under the hat at the brow
+  return s + fatherHat(R, E, Lt, o);
+}
+function fatherHat(R, E, Lt, o) {
+  if (o.hat === false || E.hat === false) return `<path d="M${-11.5},-3 C-13,-17 13,-17 11.5,-3 C8,-8.5 -8,-8.5 -11.5,-3 Z" fill="${M.beard}" stroke="${INK}" stroke-width="0.8"/>` + LK.dabs([-10, -13, 10, -5], 7, 41, [M.beardL], 3, 0.6, 0.6);
+  const fx = R.fx, t = fx * 3.2, up = R.hback ? 0.3 : 1;
+  let s = "";
+  // crown: low dome, dent on top
+  s += paint([[-9.8, -9.5], [-10.2, -16], [-6, -21.2], [0 + t * 0.3, -20], [6, -21.4], [10.2, -16], [9.8, -9.5]], M.hat, mix(M.hat, INK, 0.45), Lt, { seed: 21, amp: 0.2, per: 4, dabs: 5, dabCols: [M.hatL], inkW: 0.9, shX: 0.22, rimW: 1.6 });
+  s += paint([[-10, -10], [-10.1, -13.2], [10.1, -13.4], [10, -10]], M.band, mix(M.band, INK, 0.35), Lt, { seed: 22, amp: 0.1, tones: false, inkW: 0.6, rim: false });
+  // brim: 1.55 x head width, the front (face side) tipped up
+  const fr = fx >= 0 ? 1 : -1, brim = [[-16.8 * fr + t * 0.2, -8.6], [-9 * fr, -11.2], [0, -11.4], [9 * fr, -11], [(14.6 + Math.abs(t)) * fr, -12.4 - up * 2.2], [(17.6 + Math.abs(t)) * fr, -15.4 - up * 2.6], [(16.6 + Math.abs(t)) * fr, -10.6], [9 * fr, -7.6], [0, -7.2], [-10 * fr, -7.4], [-17.2 * fr + t * 0.2, -7.4]];
+  s += paint(brim, M.hat, mix(M.hat, INK, 0.5), Lt, { seed: 23, amp: 0.15, per: 4, inkW: 1, shY: 0.25, shX: 0.05, rimW: 1.6 });
+  s += qline([-9 * fr, -9.2], [0, -9.8], [9 * fr, -9.2], 0.6, M.hatL, 0.7);
+  return s;
+}
+// ---- Lukas: red pointed hood framing a pale feverish face; straw hair, 3 damp locks; almond eyes, two glints; flush; sweat; dry parted lips
+function lukasHead(R, E, Lt, o) {
+  const F = R.F, fx = R.fx, cold = cl(E.cold ?? o.cold ?? 0, 0, 1), sk = mix(mix(M.skin, M.eyeW, 0.25), M.frost, 0.75 * cold), skS = mix(M.skinS, M.frost, 0.35 * cold), sd = Lt.side;
+  const hoodC = M.hood, hoodS = M.hoodS, t = R.t, dx = fx * 2.4;
+  const tipX = -fx * 6 - 2 * (fx >= 0 ? 1 : -1), hood = [[-14.6 + dx * 0.3, 7], [-15.4 + dx * 0.2, -6], [-11 + dx * 0.2, -15.5], [tipX - 3, -22], [tipX - 4, -27.5], [tipX + 1.6, -24], [10.4 + dx * 0.4, -16], [15.4 + dx * 0.4, -5], [14.6 + dx * 0.4, 7], [10.5, 14.5], [0, 16.8], [-10.5, 14.5]];
+  let s = paint(hood, hoodC, hoodS, Lt, { seed: 31, dabs: 26, dabCols: [mix(hoodC, M.warm, 0.3), hoodS, mix(hoodC, INK, 0.25)], dabLen: 2.2, dabW: 0.7, inkW: 1.1, shX: 0.24, rimW: 2 });
+  if (R.hback) return s + line([tipX - 2, -24], [0, 12], 0.8, mix(hoodS, INK, 0.4), 0.8);
+  const hb = headBase(R, sk, skS, Lt, { cold: cold > 0.4, noRim: true }); s += hb.s;
+  const ex = hb.ex, ey = -0.4, hx = hb.hx;
+  // fever flush + nose band, then eyes
+  const fl = (E.flush ?? 1) * (1 - cold) * 0.5;
+  if (fl > 0.01) s += `<ellipse cx="${f(ex - 6.4)}" cy="${f(ey + 5)}" rx="3.4" ry="2" fill="${M.flush}" opacity="${f(fl)}"/><ellipse cx="${f(ex + 6.4)}" cy="${f(ey + 5)}" rx="3.4" ry="2" fill="${M.flush}" opacity="${f(fl)}"/><ellipse cx="${f(ex)}" cy="${f(ey + 1.6)}" rx="3.4" ry="1.1" fill="${M.flush}" opacity="${f(fl * 0.5)}"/>`;
+  else if (cold > 0.2) s += `<ellipse cx="${f(ex - 6.2)}" cy="${f(ey + 5)}" rx="3" ry="1.7" fill="${M.frost}" opacity="${f(0.35 * cold)}"/><ellipse cx="${f(ex + 6.2)}" cy="${f(ey + 5)}" rx="3" ry="1.7" fill="${M.frost}" opacity="${f(0.35 * cold)}"/>`;
+  s += eyesE(R, ex, ey, 3.3, 3.1, M.irisL, { open: 0.8, lash: cold > 0.95 ? 5 : 0, ...E }, { irisK: 0.52 });
+  s += brows(ex, ey - 5.4, E.brow ?? 0.25, 0.8, M.strawS, fx);
+  s += nose(ex, fx, skS);
+  const mx = ex * 0.85, my = 7.6, lips = mix(M.lip, M.frost, 0.6 * cold + 0.2), br = 0.5 + 0.5 * Math.sin(t / 2.2 * Math.PI * 2);
+  s += mouthE(mx, my, 2.2, { part: E.dead ? 0.5 : 0.9 + 0.6 * br * (1 - cold), ...E }, lips, M.mouthIn);
+  if (E.cheekFern) s += fernPath([ex + 4.4 * (sd > 0 ? 1 : -1) + 1, ey + 2.4], 14 * E.cheekFern, sd > 0 ? 160 : 200, 0.45);
+  // sweat beads (one runs every 3 s)
+  const sw = (E.sweat ?? 1) * (1 - cold);
+  if (sw > 0.05) for (let i = 0; i < 3; i++) { const run = i === 1 ? (t % 3) / 3 : 0; s += `<ellipse cx="${f(ex + (i - 1) * 4.6)}" cy="${f(-7.4 + run * 7)}" rx="0.6" ry="0.8" fill="${M.eyeW}" stroke="${M.rimC}" stroke-width="0.25" opacity="${f(0.9 * sw)}"/>`; }
+  // straw hair: ONE solid fringe mass under the hood rim, 3 locks hanging onto the brow (the Lechuza kid's hair language), one tone patch
+  const fr = [[dx - 9.8, -1.5], [dx - 10, -8.5], [dx - 5, -12], [dx + 1, -12.4], [dx + 6, -11.8], [dx + 10, -8.5], [dx + 9.8, -1.5], [dx + 8.2, -5.6], [dx + 6.6, -3.4], [dx + 5.2, -6.6], [dx + 2.4, -7.4], [dx + 0.6, -4.2], [dx - 1.2, -7.6], [dx - 4.2, -7.2], [dx - 6, -3.8], [dx - 7.4, -6.6]];
+  s += paint(fr, M.straw, M.strawS, Lt, { seed: 33, amp: 0.12, per: 3, tones: [mix(M.straw, M.warm, 0.3)], pa: 0.45, inkW: 0.65, rimW: 1, shX: 0.16 });
+  // the hood over the face: evenodd ring (hood outline minus the face opening), dark inner rim, nightshirt collar under the chin
+  const op = [[dx - 10.6, 2], [dx - 10.2, -8.4], [dx - 5.6, -13.2], [dx, -13.6], [dx + 5.6, -13.2], [dx + 10.2, -8.4], [dx + 10.6, 2], [dx + 8.6, 10.4], [dx, 14.2], [dx - 8.6, 10.4]];
+  const hd = smooth(wobP(hood, 31, 0.35, 7)), od = smooth(op), rid = uid("k");
+  s += `<clipPath id="${rid}"><path clip-rule="evenodd" d="${hd} ${od}"/></clipPath><g clip-path="url(#${rid})"><path d="${hd}" fill="${hoodS}"/><path d="${hd}" fill="${hoodC}" transform="translate(${f(3.2 * sd)},-0.6)"/>${LK.dabs(bbox(hood), 24, 37, [mix(hoodC, M.warm, 0.3), hoodS], 2.2, 0.7, 0.45)}</g>`;
+  s += `<path d="${od}" fill="none" stroke="${mix(hoodS, INK, 0.5)}" stroke-width="${f(1.7 * Math.max(IS, 0.6))}"/>` + inkD(hd, 1.1 * IS, 31);
+  s += paint([[-8.6 + dx * 0.4, 12.6], [0, 16.2], [8.6 + dx * 0.4, 12.6], [8.2 + dx * 0.4, 15.8], [0, 19.4], [-8.2 + dx * 0.4, 15.8]], M.wool, mix(M.wool, M.skinS, 0.5), Lt, { seed: 39, tones: false, inkW: 0.6, rim: false });
+  const hf = o.hoodFrost ?? 0;   // frost ferns on the hood edge (3: a 12 u patch under the king's tips; 4: a 5 u band on 20 u of the edge)
+  if (hf > 0) for (let i = 0; i < 5; i++) s += fernPath([-12 + i * 2.2 * (sd > 0 ? -1 : 1) * -1, -10 + i * 1.6], 4 + 6 * hf, 200 + i * 20, 0.35);
+  return s;
+}
+const adultSkin = () => mix(M.skin, M.skinS, cl(LK.threat() * 0.55, 0, 0.5));   // the living face stays warm-violet in the cold states (M.skin alone goes grey)
+// a frost fern: stalk + paired side ticks (u), colour M.frost
+function fernPath(p, l, ang, w) {
+  let s = `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(ang)})"><path d="M0,0 L0,${f(l)}" stroke="${M.frost}" stroke-width="${f(w)}" stroke-linecap="round"/>`;
+  for (let i = 1; i <= 5; i++) { const y = l * i / 6, b = l * 0.3 * (1 - i / 8); s += `<path d="M0,${f(y)} l${f(-b)},${f(b * 0.7)} M0,${f(y)} l${f(b)},${f(b * 0.7)}" stroke="${M.frost}" stroke-width="${f(w * 0.7)}" stroke-linecap="round"/>`; }
+  return s + "</g>";
+}
+// ---- the mother: dark-blond hair drawn back, linen cap pushed back (hairline shows), plait over the left shoulder (drawn by the body)
+function motherHead(R, E, Lt, o) {
+  const F = R.F, fx = R.fx, sk = mix(adultSkin(), M.warm, 0.08), skS = M.skinS, hair = M.mHair, hairS = M.mHairS;
+  let s = paint([[-F.rx * 1.02, -3], [-F.rx * 1.08 - fx * 2, 6], [-F.rx * 0.5 - fx * 4, 10], [F.rx * 0.5 - fx * 4, 10], [F.rx * 1.08 - fx * 2, 6], [F.rx * 1.02, -3], [0, -F.ry * 1.05]], hair, hairS, Lt, { seed: 51, tones: false, inkW: 0.8 });
+  s += paint([[-fx * 9 - 4.5, 3], [-fx * 11 - 5, 8], [-fx * 10 - 1, 10.5], [-fx * 8 + 2, 7]], hair, hairS, Lt, { seed: 52, tones: false, inkW: 0.7 });   // bun at the nape
+  if (R.hback) return s + capShape(R, Lt) + line([0, -12], [0, 4], 0.6, hairS, 0.8);
+  const hb = headBase(R, sk, skS, Lt); s += hb.s;
+  const ex = hb.ex, ey = -1.4, hx = hb.hx;
+  s += `<ellipse cx="${f(ex - 6.4)}" cy="${f(ey + 5)}" rx="2.6" ry="1.4" fill="${M.blush}" opacity="0.4"/><ellipse cx="${f(ex + 6.4)}" cy="${f(ey + 5)}" rx="2.6" ry="1.4" fill="${M.blush}" opacity="0.4"/>`;
+  s += eyesE(R, ex, ey, 3.0, 2.6, M.irisM, E);
+  s += brows(ex, ey - 5.2, E.brow ?? 0, 0.95, hairS, fx);
+  s += nose(ex, fx, skS);
+  s += mouthE(ex * 0.85, 8.2, 2.5, E, M.lip, M.mouthIn);
+  // hairline: drawn back, a parting, two sweeps
+  s += paint([[hx - F.rx * 1.01, -2], [hx - F.rx * 1.04, -9], [hx - 4, -F.ry * 1.0], [hx + 5, -F.ry * 0.98], [hx + F.rx * 1.04, -9], [hx + F.rx * 1.01, -2], [hx + F.rx * 0.8, -5.4], [hx + 4 + fx * 2, -8.6], [hx + fx * 2, -9.2], [hx - 4 + fx * 2, -8.6], [hx - F.rx * 0.8, -5.4]], hair, hairS, Lt, { seed: 53, amp: 0.15, per: 3, tones: false, inkW: 0.7 });
+  s += qline([hx - 6 + fx * 2, -10.6], [hx - 2, -12], [hx + 3 + fx * 2, -11.4], 0.5, hairS, 0.8);
+  return s + capShape(R, Lt);
+}
+function capShape(R, Lt) {
+  const fx = R.fx, c = -fx * 3;
+  return paint([[c - 10.4, -6.4], [c - 11.4, -12.6], [c - 6, -17.2], [c + 2, -17.6], [c + 8.6, -14.6], [c + 9.8, -10.8], [c + 6, -12.2], [c, -12.8], [c - 6, -10.8]], M.cap, M.apronS, Lt, { seed: 55, amp: 0.2, per: 3, tones: false, inkW: 0.75, shX: 0.18, rimW: 1.3 })
+    + qline([c - 9.6, -8.4], [c - 1, -12], [c + 8.8, -11.6], 0.45, M.apronS, 0.9);
+}
+function headSvg(R, E, Lt) {
+  const o = R.ch.o ?? {};
+  const inner = R.ch.name === "father" ? fatherHead(R, E, Lt, o) : R.ch.name === "lukas" ? lukasHead(R, E, Lt, o) : motherHead(R, E, Lt, o);
+  return `<g transform="translate(${P(R.headC)}) rotate(${f(R.tilt)})">${inner}</g>`;
+}
+
+// =====================================================================================================================================================
+// BODY PARTS (local u)
+const torsoPts = (R, from = 0, to = 99, grow = 0) => { const L = R.levels.slice(from, to + 1), r = [], l = []; L.forEach((v) => { const nn = perp(v.u), w = v.w + grow; r.push(add(v.c, mul(nn, -w))); l.push(add(v.c, mul(nn, w))); }); return { r, l, pts: [...r, ...l.reverse()] }; };
+function neckSvg(R, col, colS, Lt) {
+  const jaw = add(R.headC, rot2([R.fx * 1.5, R.F.ry * 0.55], R.tilt)), w = R.F.neckW;
+  return paint(tube(R.neckB, jaw, w * 1.15, w), col, colS, Lt, { seed: 61, tones: false, inkW: 0.8, shX: 0.3 });
+}
+function legSvg(R, S, cols, Lt, o = {}) {
+  const g = R.legs[S], F = R.F, w = F.legW, far = R.depthOf(S) < -0.2, dk = (c) => (far ? mix(c, INK, 0.22) : c);
+  const sh0 = lp(g.K, g.A, cols.topAt ?? 0);
+  let s = paint(limbPts(cols.top ? [lp(g.K, g.A, 0.24), g.A] : [lp(g.H, g.K, 0.55), g.K, g.A], cols.top ? [w[1] * 1.02, w[2] * 1.08] : [lerp(w[0], w[1], 0.55), w[1], w[2]]), dk(cols.shin), dk(cols.shinS), Lt, { seed: 73 + (S === "L" ? 0 : 5), inkW: 1, dabs: 5, dabCols: [dk(cols.shinL ?? cols.shinS)], shX: 0.3 });
+  s += paint(limbPts([add(g.H, mul(unit(sub(g.H, g.K)), 3)), g.K, lp(g.K, g.A, cols.top ? 0.3 : 0.35)], [w[0], w[1], w[1] * 0.92]), dk(cols.thigh), dk(cols.thighS), Lt, { seed: 71 + (S === "L" ? 0 : 5), dabs: o.dabs, inkW: 1, shX: 0.3 });
+  if (cols.top) { const u = unit(sub(g.A, g.K)), q = lp(g.K, g.A, 0.24), nn = perp(u), ww = w[1] * 1.08; s += paint([add(q, mul(nn, -ww * 0.62)), add(q, mul(nn, ww * 0.62)), add(add(q, mul(u, 5)), mul(nn, ww * 0.55)), add(add(q, mul(u, 5)), mul(nn, -ww * 0.55))], dk(cols.top), dk(mix(cols.top, INK, 0.4)), Lt, { seed: 75, tones: false, inkW: 0.9 }); }
+  // the foot: heel, sole to the toe, rounded toe cap
+  const up = unit(sub(g.K, g.A)), fwd = unit(sub(g.toe, g.heel)), hU = mul(up, F.ankle * 0.9);
+  const ft = [add(g.heel, mul(fwd, -0.5)), add(add(g.heel, hU), mul(fwd, 0.4)), add(g.A, mul(fwd, F.foot * 0.12)), add(add(g.ball, mul(up, F.ankle * 0.55)), mul(fwd, 1)), add(g.toe, mul(up, 1.2)), add(g.toe, mul(fwd, 0.6)), g.ball];
+  if (Math.abs(fwd[0]) < 0.35 && !o.seated) { const c = lp(g.heel, g.toe, 0.5); s += paint([[c[0] - w[2] * 0.6, g.A[1] - 1], [c[0] + w[2] * 0.6, g.A[1] - 1], [c[0] + w[2] * 0.7, g.heel[1] + 0.5], [c[0] - w[2] * 0.7, g.heel[1] + 0.5]], dk(cols.foot), dk(cols.footS ?? INK), Lt, { seed: 77, tones: false, inkW: 1 }); }
+  else s += paint(ft, dk(cols.foot), dk(cols.footS ?? INK), Lt, { seed: 77, tones: false, inkW: 1, shY: 0.2 });
+  return s;
+}
+// an arm: sleeve tubes, elbow fold marks, cuff, the hand; f-specific dressing via cols
+function armSvg(R, A, cols, Lt, o = {}) {
+  const F = R.F, w = F.armW, far = o.far, dk = (c) => (far ? mix(c, INK, 0.25) : c), sd = A.side === "L" ? 0 : 9;
+  const fe = cols.foreBare ? lp(A.E, A.W, cols.foreBare) : A.W;
+  let s = cols.foreBare ? paint(limbPts([lp(A.E, A.W, 0.3), A.W], [w[1] * 0.78, w[2] * 0.8]), dk(cols.skin), dk(cols.skinS), Lt, { seed: 85 + sd, tones: false, inkW: 0.9 }) : "";
+  s += paint(limbPts([lp(A.S, A.E, -0.06), A.E, fe], [w[0], w[1], cols.foreBare ? w[1] * 0.95 : w[2]]), dk(cols.sleeve), dk(cols.sleeveS), Lt, { seed: 81 + sd, inkW: 1, dabs: cols.dabs ?? 0, dabCols: [dk(cols.sleeveS)], dabLen: 2.2, dabW: 0.6, shX: 0.28 });
+  const uF = unit(sub(A.W, A.E)), nn = perp(uF);
+  [[0.12, 0.42], [0.22, 0.3]].forEach(([u, k]) => { const c = lp(A.E, A.W, u); s += qline(add(c, mul(nn, -w[1] * k)), add(c, mul(uF, 1.4)), add(c, mul(nn, w[1] * k)), 0.8, dk(cols.sleeveS), 0.9); });
+  if (cols.patch) { const c = lp(A.S, A.E, 0.88); s += paint([add(add(c, mul(nn, -2.6)), mul(uF, -2.6)), add(add(c, mul(nn, 2.6)), mul(uF, -2.6)), add(add(c, mul(nn, 2.6)), mul(uF, 2.6)), add(add(c, mul(nn, -2.6)), mul(uF, 2.6))], dk(cols.patch), dk(cols.sleeveS), Lt, { seed: 87, tones: false, inkW: 0.6, rim: false }); s += line(add(c, mul(nn, -1.6)), add(c, mul(nn, 1.6)), 0.4, dk(cols.sleeveS), 0.9); }
+  if (cols.cuff && !cols.foreBare) { const a = lp(A.E, A.W, 0.8); s += paint([add(a, mul(nn, -w[2] * 0.62)), add(a, mul(nn, w[2] * 0.62)), add(A.W, mul(nn, w[2] * 0.7)), add(A.W, mul(nn, -w[2] * 0.7))], dk(cols.cuff), dk(cols.cuffS ?? cols.sleeveS), Lt, { seed: 89 + sd, tones: false, inkW: 0.9, rim: false }); }
+  if (cols.drape) s += cols.drape(A, dk);
+  if (!o.noHand) s += withMitten(R, A, handOf(R, A, Lt, far));
+  return s;
+}
+function handOf(R, A, Lt, far) {
+  const F = R.F, dk = (c) => (far ? mix(c, INK, 0.25) : c), lu = R.ch.name === "lukas", thumb = (A.side === "R" ? 1 : -1) * (R.face || 1) * (A.h.flip ? -1 : 1);
+  if (lu && A.side === "L") return handSvg(A, F.hand, dk(M.mitten), dk(M.hoodS), Lt, { mitten: true, thumb, seed: 91 });
+  const sk = lu ? mix(mix(M.skin, M.eyeW, 0.25), M.frost, 0.75 * (R.ch.o?.cold ?? 0)) : adultSkin();
+  let s = "";
+  const fx = A.h.fx;
+  if (lu && fx?.fist) {   // the fist round the gift: 4 soft knuckle bumps, thumb folded over the fingers, petals peeking out, a soft halo; frost = fine ferns past the wrist
+    const g = fx.glow ?? 1, fr = fx.frost ?? 0, c = A.grip, halo = fx.halo ?? 9, Lh = F.hand, X = (q) => add(A.W, rot2([q[0] * Lh * thumb, q[1] * Lh], A.ang));
+    s += LK.lightBlobs(c[0], c[1], [halo * 1.5, halo, halo * 0.55], M.flowerL, [0.08, 0.13, 0.22].map((a) => a * g * (halo > 20 ? 0.5 : 1)), 7, 1);
+    const skF = fr >= 0.4 ? mix(sk, M.frost, 0.3) : sk, pp = { seed: 93, amp: 0.08, per: 2, tones: false, inkW: 0.7, shX: 0.14, rimW: 1.1 };
+    const pet = (q, r, a) => { const c0 = X(q), d = rot2([0, -1], A.ang + a * thumb), p1 = add(c0, mul(d, r * Lh * 1.6)), nn = perp(d), w = r * Lh * 0.55; return `<path d="M${P(add(c0, mul(nn, -w * 0.6)))} Q${P(add(add(c0, mul(d, r * Lh)), mul(nn, -w * 1.3)))} ${P(p1)} Q${P(add(add(c0, mul(d, r * Lh)), mul(nn, w * 1.3)))} ${P(add(c0, mul(nn, w * 0.6)))} Z" fill="${mix(M.flower, M.flowerL, 0.3)}" stroke="${mix(M.flowerL, INK, 0.25)}" stroke-width="0.3" opacity="${f(0.75 + 0.25 * g)}"/>`; };
+    s += pet([-0.05, -0.72], 0.075, -28) + pet([0.1, -0.73], 0.07, 24);   // two petals peek out of the top of the fist, between the fingers
+    const body = [[-0.25, 0.02], [-0.31, -0.3], [-0.3, -0.56], [-0.25, -0.66], [-0.17, -0.7], [-0.11, -0.66], [-0.04, -0.71], [0.03, -0.67], [0.1, -0.71], [0.17, -0.66], [0.25, -0.67], [0.3, -0.56], [0.31, -0.3], [0.26, 0.02]];
+    s += paint(body.map(X), skF, M.skinS, Lt, { ...pp, wob: false });
+    [[-0.11, -0.66], [0.03, -0.67], [0.17, -0.66]].forEach((q) => { s += line(X(q), X([q[0], q[1] + 0.16]), 0.5, mix(M.skinS, INK, 0.3), 0.8); });
+    s += paint([[0.27, -0.12], [0.33, -0.3], [0.2, -0.46], [-0.08, -0.47], [-0.14, -0.4], [-0.06, -0.33], [0.16, -0.3]].map(X), skF, M.skinS, Lt, { ...pp, seed: 97, wob: false });
+    if (fr > 0.1) { const u = unit(sub(A.E, A.W)), an = Math.atan2(-u[0], u[1]) / D2R; [-28, 0, 28].forEach((a, i) => { s += fernPath(add(A.W, mul(u, 0.3)), (2.5 + 4 * fr) * (i === 1 ? 1.2 : 1), an + a, 0.22); }); }
     return s;
-  };
-  const skin = {
-    skinCol: sk, top: { col: shirt, sleeve: 1 }, bottom: { kind: "trousers", col: tint("#c9b083", light) }, shoe: { col: boot, kind: "boot" }, line: INK,
-    back: (c) => { cur = c; return Math.cos(c.yaw * D2R) < -0.2 ? "" : cloak(c, false); },   // behind everything (front, 3/4, side, riders); in a back view it is drawn over the body
-    over: (c) => ({ depth: c.J.pelvis[2] + 0.4, svg: "" }),
-    hand: hand(sk),
-    dress: () => {   // above the arms: boot tops, sleeve dressing, the mantle over both shoulders and upper arms, the open front edges, the clasp; back view: the whole cloak
-      const c = cur, { J, k, P } = c, Y = c.yaw * D2R, cY = Math.cos(Y), sY = Math.sin(Y), backV = cY < -0.2, near = armsNear(c), aw = P.armW * k; let s = "";
-      for (const S of ["L", "R"]) {   // boot tops: a turned-down band 40 % up from the ankle (far leg skipped in a side view)
-        const an = J["ankle" + S], kn = J["knee" + S], other = J["knee" + (S === "L" ? "R" : "L")]; if (Math.abs(sY) > 0.85 && kn[2] < other[2]) continue;
-        const q = lp(an, kn, 0.42), u = unit(an, kn), nn = nrm(u), w = P.legW * k * 0.5 * 0.78;
-        s += poly([pt(q, nn, -w * 1.1), pt(q, nn, w * 1.1), pt(pt(q, u, 0.2 * k), nn, w * 1.18), pt(pt(q, u, 0.2 * k), nn, -w * 1.18)], bootTop, 1.4);
-      }
-      s += dressArms(c, { sleeve: 1, cuff: bootTop, cuffLo: "#2b1d22", fold: shirtS });
-      if (backV) s += cloak(c, true);
-      const a0 = J.shoulderL, b0 = J.shoulderR, a = a0[0] <= b0[0] ? a0 : b0, b = a0[0] <= b0[0] ? b0 : a0, m = lp(a, b, 0.5), nk = J.neck, ch = J.chest, spread = Math.max(d2(a, b) / 2, 0.25 * k), fc = Math.abs(cY);
-      // upper-arm drapes: the cloak falls over the arm from the shoulder to just past 80 % of the upper arm, lining at the lower edge
+  }
+  return handSvg(A, F.hand, dk(sk), dk(M.skinS), Lt, { thumb, seed: 95 + (A.side === "L" ? 0 : 2) });
+}
+const withMitten = (R, A, svg) => R.ch.name === "lukas" && A.side === "R" ? mitten(A.W[0] - A.dir[0] * 1.5, A.W[1] - A.dir[1] * 1.5, 0.9, { swing: R.ch.o?.swing ?? 0 }) + svg : svg;
+
+// =====================================================================================================================================================
+// THE FATHER
+const fatherCols = (R) => ({ sleeve: M.coat, sleeveS: M.coatS, cuff: M.shirt, cuffS: M.shirtS, dabs: 5,
+  drape: (A, dk) => { const e = lp(A.S, A.E, 0.62), F = R.F, w = F.armW[0]; let s = paint(tube(lp(A.S, A.E, -0.05), e, w * 1.55, w * 1.35), dk(M.cloak), dk(M.cloakS), R.Lt, { seed: 101, inkW: 1, dabs: 4, dabCols: [dk(M.cloakS)], dabLen: 3, dabW: 0.8 }); const u = unit(sub(A.E, A.S)), nn = perp(u); s += paint([add(e, mul(nn, -w * 0.7)), add(e, mul(nn, w * 0.7)), add(add(e, mul(u, -2.4)), mul(nn, w * 0.74)), add(add(e, mul(u, -2.4)), mul(nn, -w * 0.74))], dk(M.lining), dk(mix(M.lining, INK, 0.35)), R.Lt, { seed: 103, tones: false, inkW: 0.9, rim: false }); return s; } });
+function cloakBack(R, o) {   // the riding cloak behind the body: from the shoulders to mid-calf (standing) or streaming back (riding, wind)
+  const F = R.F, wind = o.wind ?? (R.pose.seated ? 1 : 0), t = R.t, fs = R.face || 1, top = R.levels[0], nn = perp(top.u), sw = top.w + 3.5;
+  const a = add(top.c, mul(nn, -sw)), b = add(top.c, mul(nn, sw)), back = fs > 0 ? a : b, front = fs > 0 ? b : a;
+  const hemY = R.pose.seated ? 4 : -40, low = add(R.pelvis, [0, 92 - (R.pose.seated ? 96 : 52)]);
+  const stream = (u) => [low[0] - fs * (wind * (40 + 26 * u) + 6), hemY + (R.pose.seated ? -wind * (10 + 24 * u) : 40 - 80) + Math.sin(t * 7 + u * 5) * 2.5 * wind];
+  let pts;
+  if (R.pose.seated) { pts = [back, add(back, [-fs * 6, 12]), stream(1), stream(0.66), stream(0.33), add(stream(0), [fs * 8, 8]), add(R.pelvis, [fs * 10, -2]), front]; }
+  else { const hw = Math.max(top.w, R.levels[3].w) + 8; pts = [back, [low[0] - hw - fs * 3, -40], [low[0] - hw * 0.4, -37], [low[0] + hw * 0.4 - fs * 2, -39], [low[0] + hw + fs * 2, -40], front]; }
+  let s = paint(pts, M.cloak, M.cloakS, R.Lt, { seed: 111, dabs: 18, dabCols: [M.cloakS, mix(M.cloak, M.rimC, 0.2)], dabLen: 6, dabW: 1, inkW: 1.2, per: 10, amp: 0.6 });
+  // the turned hem in lining + 4 fold lines
+  const hem = pts.slice(1, pts.length - 2);
+  s += `<path d="${smooth(hem, false)}" fill="none" stroke="${M.lining}" stroke-width="3.4" stroke-linecap="round"/>` + inkD(smooth(hem.map((p) => add(p, [0, 1.6])), false), 0.8, 113);
+  [0.2, 0.4, 0.6, 0.8].forEach((u, i) => { const p = lp(back, front, 0.25 + 0.5 * u), q = lp(hem[0], hem[hem.length - 1], u); s += qline(add(p, [0, 6]), add(lp(p, q, 0.5), [(i % 2 ? 2 : -2), 0]), add(q, [0, -5]), 1.3, M.cloakS, 0.8); });
+  return s;
+}
+function fatherBody(R, o) {
+  const F = R.F, Lt = R.Lt, fs = R.face || 1, T = torsoPts(R);
+  // coat (brown, to the hips) with the cream shirt V at the front, belt, buttons
+  let s = paint(T.pts, M.coat, M.coatS, Lt, { seed: 121, dabs: 10, dabCols: [M.coatS, mix(M.coat, M.warm, 0.2)], dabLen: 4, dabW: 0.8, inkW: 1.1 });
+  const top = R.levels[0], ch = R.levels[1], wa = R.levels[2], fr = (lv, k) => add(lv.c, mul(perp(lv.u), lv.w * k * (R.face ? fs : 0.0)));
+  const nb = R.neckB, v1 = add(fr(top, 0.35), [0, 1]), v2 = fr(ch, 0.55), v3 = add(lp(fr(top, -0.1), fr(top, 0.2), 0.5), [0, 1]);
+  s += paint([v3, v1, v2, add(v2, [-fs * 3, 2])], M.shirt, M.shirtS, Lt, { seed: 123, tones: false, inkW: 0.8, rim: false });
+  [0.25, 0.55].forEach((u) => { const p = lp(v2, fr(wa, 0.6), u); s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="0.9" fill="${M.brass}" stroke="${INK}" stroke-width="0.4"/>`; });
+  const b1 = R.levels[3], bl = torsoPts(R, 2, 3, 0.4);   // belt at the hip line
+  s += paint([lp(bl.r[0], bl.r[1], 0.62), lp(bl.l[0], bl.l[1], 0.62), lp(bl.l[0], bl.l[1], 0.85), lp(bl.r[0], bl.r[1], 0.85)], M.leather, mix(M.leather, INK, 0.4), Lt, { seed: 125, tones: false, inkW: 0.8, rim: false });
+  return s;
+}
+function fatherCape(R) {   // shoulder cape over the torso top + the cloak's open front edge with ochre lining + pewter clasp at the throat
+  const Lt = R.Lt, top = R.levels[0], ch = R.levels[1], fs = R.face || 1, nn = perp(top.u), w = top.w + 5.5;
+  const a = add(top.c, mul(nn, -w)), b = add(top.c, mul(nn, w)), ca = add(lp(R.levels[1].c, R.levels[2].c, 0.25), mul(perp(ch.u), -(ch.w + 4))), cb = add(lp(R.levels[1].c, R.levels[2].c, 0.25), mul(perp(ch.u), ch.w + 4));
+  const nk = R.neckB, front = fs > 0 ? cb : ca;
+  let s = paint([add(nk, [-5, -1.5]), add(a, [0, -2]), add(a, [-1, 5]), add(lp(ca, cb, 0.15), [0, 2]), add(lp(ca, cb, 0.5), [0, 4]), add(lp(ca, cb, 0.85), [0, 2]), add(b, [1, 5]), add(b, [0, -2]), add(nk, [5, -1.5])], M.cloak, M.cloakS, Lt, { seed: 131, dabs: 10, dabCols: [M.cloakS, mix(M.cloak, M.rimC, 0.2)], dabLen: 4, dabW: 0.8, inkW: 1.1 });
+  s += qline(lp(ca, cb, 0.15), lp(lp(ca, cb, 0.5), [nk[0], nk[1] + 20], 0.5), lp(ca, cb, 0.85), 1.1, M.lining, 0.9);
+  if (R.face) { const e0 = add(nk, [fs * 3.2, 1]), e1 = add(lp(ca, cb, fs > 0 ? 0.78 : 0.22), [0, 3.5]); s += paint([e0, add(e0, [fs * 2.6, 1]), add(e1, [fs * 2.4, 0]), e1], M.lining, mix(M.lining, INK, 0.3), Lt, { seed: 133, tones: false, inkW: 0.8, rim: false }); }
+  s += `<circle cx="${f(R.neckB[0] + fs * 1.5)}" cy="${f(R.neckB[1] + 2.4)}" r="2" fill="${M.clasp}" stroke="${INK}" stroke-width="0.6"/><circle cx="${f(R.neckB[0] + fs * 1.5 - 0.6)}" cy="${f(R.neckB[1] + 1.8)}" r="0.6" fill="${M.eyeW}"/>`;
+  return s;
+}
+const fatherLegCols = () => ({ thigh: M.breech, thighS: M.breechS, shin: M.boot, shinS: mix(M.boot, INK, 0.5), shinL: M.bootL, top: M.bootTop, topAt: 0.02, foot: M.boot, footS: INK });
+
+// =====================================================================================================================================================
+// LUKAS
+const lukasCols = (R) => ({ sleeve: M.hood, sleeveS: M.hoodS, cuff: mix(M.hood, M.hoodS, 0.6), cuffS: M.hoodS, dabs: 8, patch: null, patchR: mix(M.hood, M.wool, 0.35) });
+function lukasBody(R) {
+  const Lt = R.Lt, T = torsoPts(R, 0, 3, 0.5);
+  let s = paint([...T.r, add(T.r[T.r.length - 1], [0, 6]), add(T.l[0], [0, 6]), ...T.pts.slice(T.r.length)], M.hood, M.hoodS, Lt, { seed: 141, dabs: 20, dabCols: [mix(M.hood, M.warm, 0.3), M.hoodS], dabLen: 2.4, dabW: 0.7, inkW: 1 });
+  const c0 = R.levels[0].c, c3 = R.levels[3].c, fs = R.face || 1;
+  if (R.back) return s + paint([add(c0, [-9, -2]), add(c0, [9, -2]), add(c0, [7, 14]), add(c0, [0, 18]), add(c0, [-7, 14])], M.hood, M.hoodS, Lt, { seed: 143, dabs: 8, dabCols: [M.hoodS], inkW: 1 });
+  s += line(add(c0, [fs * 2, 1]), add(c3, [fs * 2.4, 6]), 0.8, mix(M.hoodS, INK, 0.3), 0.9);
+  [0.25, 0.5, 0.75].forEach((u) => { const p = lp(add(c0, [fs * 3.2, 1]), add(c3, [fs * 3.6, 5]), u); s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="0.85" fill="${M.wool}" stroke="${INK}" stroke-width="0.35"/>`; });
+  return s;
+}
+const lukasLegCols = () => ({ thigh: M.trous, thighS: mix(M.trous, INK, 0.4), shin: M.trous, shinS: mix(M.trous, INK, 0.4), foot: M.shoe, footS: INK });
+// the cloak wrap over the boy (the father's cloak, carry A from the armpits down = one mound 60 x 34 u; B 85 u long; C a fold over the lap)
+function wrapSvg(R, carry, Lt) {
+  const lv = R.levels, ap = lp(lv[0].c, lv[1].c, 0.65), pel = R.pelvis, kn = lp(R.legs.L.K, R.legs.R.K, 0.5), u0 = unit(sub(pel, ap));
+  const end = carry === "B" ? add(kn, mul(unit(sub(kn, pel)), 6)) : carry === "C" ? add(lp(pel, kn, 0.9), [0, 2]) : add(pel, mul(u0, 14));
+  const st = carry === "C" ? lp(lv[2].c, pel, 0.5) : ap, ax = unit(sub(end, st)), nn = perp(ax), W = carry === "C" ? 13 : 17, L = len(sub(end, st));
+  const pts = [add(st, mul(nn, -W)), add(lp(st, end, 0.35), mul(nn, -W * 1.12)), add(lp(st, end, 0.75), mul(nn, -W * 1.05)), add(end, mul(nn, -W * 0.7)), add(end, mul(ax, 6)), add(end, mul(nn, W * 0.7)), add(lp(st, end, 0.7), mul(nn, W * 1.1)), add(lp(st, end, 0.3), mul(nn, W * 1.1)), add(st, mul(nn, W))];
+  let s = paint(pts, M.cloak, M.cloakS, Lt, { seed: 151, dabs: 14, dabCols: [M.cloakS, mix(M.cloak, M.rimC, 0.2)], dabLen: 4, dabW: 0.9, inkW: 1.2, per: 6 });
+  s += `<path d="M${P(add(st, mul(nn, -W)))} Q${P(add(st, mul(ax, -3)))} ${P(add(st, mul(nn, W)))}" stroke="${M.lining}" stroke-width="3" fill="none" stroke-linecap="round"/>` + inkD(`M${P(add(add(st, mul(ax, 1.6)), mul(nn, -W)))} Q${P(add(st, mul(ax, -1.4)))} ${P(add(add(st, mul(ax, 1.6)), mul(nn, W)))}`, 0.7, 153);
+  [0.3, 0.55, 0.78].forEach((u, i) => { const p = lp(st, end, u); s += `<path d="M${P(add(p, mul(nn, -W * 0.75)))} L${P(add(add(p, mul(ax, 4)), mul(nn, (i - 1) * 3)))} L${P(add(p, mul(nn, -W * 0.35)))} Z" fill="${M.cloakS}" opacity="0.7"/>`; });
+  R.wrap = { st, end, ax, nn, W, L, back: add(lp(st, end, 0.42), mul(nn, (R.face || 1) * -W * 0.95 * (carry === "A" ? -1 : 1))) };
+  return s;
+}
+
+// =====================================================================================================================================================
+// THE MOTHER
+const motherCols = () => ({ sleeve: M.wool, sleeveS: M.apronS, foreBare: 0.62, skin: mix(M.skin, M.warm, 0.08), skinS: M.skinS, dabs: 0 });
+function motherBody(R) {
+  const Lt = R.Lt, lv = R.levels, fs = R.face || 1, T = torsoPts(R, 0, 3);
+  // indigo skirt from the waist to the ankles, apron over it, laced bodice, cream shawl crossed on the chest
+  const wa = lv[2], hp = lv[3], ankY = Math.max(R.legs.L.A[1], R.legs.R.A[1]) - 1, sw = (hp.w + 9);
+  const sk = [add(wa.c, [-wa.w, 0]), add(hp.c, [-hp.w - 1, 0]), [hp.c[0] - sw - 2, ankY], [hp.c[0] - sw * 0.3, ankY + 2], [hp.c[0] + sw * 0.4, ankY + 1.5], [hp.c[0] + sw + 2, ankY], add(hp.c, [hp.w + 1, 0]), add(wa.c, [wa.w, 0])];
+  let s = paint(sk, M.skirt, M.skirtS, Lt, { seed: 161, dabs: 16, dabCols: [M.skirtS, mix(M.skirt, M.rimC, 0.2)], dabLen: 8, dabW: 0.9, inkW: 1.1, per: 10 });
+  [0.25, 0.5, 0.75].forEach((u) => { s += qline(lp(add(hp.c, [-hp.w, 4]), add(hp.c, [hp.w, 4]), u), [lerp(hp.c[0] - sw, hp.c[0] + sw, u) + 1, (hp.c[1] + ankY) / 2], [lerp(hp.c[0] - sw, hp.c[0] + sw, u), ankY - 2], 1, M.skirtS, 0.8); });
+  const ax = wa.c[0] + fs * wa.w * 0.25 * (R.face ? 1 : 0), aw = wa.w * (R.face ? 0.8 : 1.05);
+  if (R.back) { s += paint(torsoPts(R, 0, 2).pts, M.bodice, M.bodiceS, Lt, { seed: 165, dabs: 6, dabCols: [M.bodiceS], inkW: 1.1 }); s += line(add(wa.c, [-wa.w, 1]), add(wa.c, [wa.w, 1]), 1.6, M.apron, 1); const top = lv[0]; return s + paint([add(R.neckB, [-5, -1]), add(top.c, [-top.w - 1, 0]), add(lv[1].c, [-6, 8]), add(lv[1].c, [0, 11]), add(lv[1].c, [6, 8]), add(top.c, [top.w + 1, 0]), add(R.neckB, [5, -1])], M.wool, M.apronS, Lt, { seed: 167, dabs: 6, dabCols: [M.apronS], inkW: 1 }); }
+  s += paint([[ax - aw, wa.c[1] + 1], [ax + aw, wa.c[1] + 1], [ax + aw * 1.25, ankY - 9], [ax, ankY - 7.5], [ax - aw * 1.25, ankY - 9]], M.apron, M.apronS, Lt, { seed: 163, dabs: 6, dabCols: [M.apronS], dabLen: 8, dabW: 0.6, inkW: 1, per: 9 });
+  s += paint(torsoPts(R, 0, 2).pts, M.bodice, M.bodiceS, Lt, { seed: 165, dabs: 6, dabCols: [M.bodiceS], inkW: 1.1 });
+  const c1 = add(lv[1].c, [fs * 2 * (R.face ? 1 : 0), 0]), c2 = add(wa.c, [fs * 2 * (R.face ? 1 : 0), -1]);
+  for (let i = 0; i < 4; i++) { const p = lp(c1, c2, 0.15 + i * 0.22), q = lp(c1, c2, 0.26 + i * 0.22); s += line(add(p, [-2, 0]), add(q, [2, 0]), 0.5, M.wool, 0.9) + line(add(p, [2, 0]), add(q, [-2, 0]), 0.5, M.wool, 0.9); }
+  const top = lv[0], nn = perp(top.u), a = add(top.c, mul(nn, -top.w - 1)), b = add(top.c, mul(nn, top.w + 1)), m = add(lv[1].c, [fs * (R.face ? 2 : 0), 3]);
+  s += paint([add(R.neckB, [-4, -1]), a, add(a, [0, 5]), add(m, [-3, 0]), m, add(m, [3, 0]), add(b, [0, 5]), b, add(R.neckB, [4, -1])], M.wool, M.apronS, Lt, { seed: 167, dabs: 6, dabCols: [M.apronS], inkW: 1 });
+  s += line(add(R.neckB, [3, 1]), m, 0.7, M.apronS, 0.9) + line(add(R.neckB, [-3, 1]), add(m, [1, -1]), 0.7, M.apronS, 0.9);
+  return s;
+}
+function plait(R) {   // one plait over the left shoulder
+  if (R.hback) return "";
+  const sL = R.shL, h = R.headC, sg = Math.sign(sL[0] - R.mid[0]) || 1, st = add(h, [sg * R.F.rx * 0.55, 9]), mid = add(sL, [-sg * 2.5, 1]), end = add(lp(sL, R.levels[1].c, 0.35), [0, 20]);
+  const pts = [0, 0.25, 0.5, 0.75, 1].map((u) => lp(lp(st, mid, u), lp(mid, end, u), u));
+  let s = paint(limbPts(pts, [5, 4.8, 4.4, 3.8, 3.2]), M.mHair, M.mHairS, R.Lt, { seed: 171, tones: false, inkW: 0.7, rimW: 1.2 });
+  for (let i = 1; i < 9; i++) { const u = i / 9, p = lp(lp(st, mid, u), lp(mid, end, u), u), q = lp(lp(st, mid, u + 0.05), lp(mid, end, u + 0.05), u + 0.05), d = unit(sub(q, p)), nn = perp(d), w = 2.3 - u * 0.8; s += qline(add(p, mul(nn, w * (i % 2 ? 1 : -1))), add(add(p, mul(d, 1.2)), mul(nn, 0)), add(add(p, mul(d, 2)), mul(nn, -w * (i % 2 ? 1 : -1))), 0.5, M.mHairS, 0.9); }
+  return s + `<circle cx="${f(end[0])}" cy="${f(end[1] + 2)}" r="1.3" fill="${M.bodice}" stroke="${INK}" stroke-width="0.4"/>`;
+}
+
+// =====================================================================================================================================================
+// DRAW
+export const LAST = { father: null };
+const exprOf = (pose) => ({ ...(pose.expr && typeof pose.expr === "object" ? pose.expr : {}), ...(pose.talk ? { talk: pose.talk } : {}) });
+function group(R, inner) { const at = R.at; return `<g transform="translate(${f(at.x ?? 0)},${f(at.y ?? 0)}) rotate(${f(at.rot ?? 0)}) scale(${f(R.ku)})">${inner}</g>`; }
+export function drawFigure(ch, pose = {}, at = {}) {
+  const R = rig(ch, pose, at), o = ch.o ?? {};
+  IS = cl(Math.sqrt(3.6 / R.ku), 0.38, 1.15);
+  R.Lt = lightOf(o, o.lampSide ?? 1);
+  arms(R);
+  const E = exprOf(pose), who = ch.name, layers = { back: "", far: "", body: "", front: "", head: "", over: "" };
+  const farSide = R.face ? (R.depthOf("L") < 0 ? "L" : "R") : null, nearSide = farSide ? (farSide === "L" ? "R" : "L") : null;
+  const cols = who === "father" ? fatherCols(R) : who === "lukas" ? lukasCols(R) : motherCols(R);
+  const legCols = who === "father" ? fatherLegCols() : who === "lukas" ? lukasLegCols() : { thigh: M.skirtS, thighS: M.skirtS, shin: M.skirtS, shinS: M.skirtS, foot: M.shoe, footS: INK };
+  const carried = who === "lukas" && at.carry;
+  if (pose.only === "arms") { let a = ""; for (const S of ["L", "R"]) if (R.arms[S]) { logArmHand(R, R.arms[S]); a += armSvg(R, R.arms[S], who === "lukas" && S === "R" ? { ...cols, patch: cols.patchR } : cols, R.Lt, {}); } return group(R, a); }   // a hand close-up (the body is off frame)
+  const armOut = (S) => { const A = R.arms[S]; if (!A) return ""; const far = S === farSide; const c = who === "lukas" && S === "R" ? { ...cols, patch: cols.patchR } : cols; logArmHand(R, A, { under: far && Math.abs(Math.sin(R.tw)) > 0.5 }); return armSvg(R, A, c, R.Lt, { far: far && Math.abs(Math.sin(R.tw)) > 0.5 }); };
+  // legs
+  const legOrder = farSide ? [farSide, nearSide] : ["L", "R"];
+  const legsSvg = (who === "lukas" && at.carry === "A") ? "" : legOrder.map((S) => legSvg(R, S, legCols, R.Lt, { seated: pose.seated })).join("");
+  if (!pose.seated && who !== "lukas" || (who === "lukas" && !at.carry)) for (const S of ["L", "R"]) logFoot({ owner: `${at.owner ?? who}.${S}`, at: R.px(lp(R.legs[S].heel, R.legs[S].toe, 0.5)), planted: true, on: at.on });
+  let s = "";
+  if (who === "father") {
+    if (R.back) { s += legsSvg + fatherBody(R, o) + ["L", "R"].filter((S) => R.arms[S]).map(armOut).join("") + cloakBack(R, o) + fatherCape(R) + neckSvg(R, adultSkin(), M.skinS, R.Lt) + headSvg(R, E, R.Lt); logHeadOf(R); LAST.father = { R, ch, pose, at }; return group(R, s); }
+    s += cloakBack(R, o);
+    if (farSide && R.arms[farSide]) s += armOut(farSide);
+    s += legsSvg + fatherBody(R, o) + fatherCape(R);
+    const near = nearSide ? [nearSide] : ["L", "R"];
+    const nearArms = near.filter((S) => R.arms[S]), hiArm = (S) => R.arms[S].W[1] < R.headC[1] + R.F.ry;
+    s += nearArms.filter((S) => !hiArm(S)).map(armOut).join("") + neckSvg(R, adultSkin(), M.skinS, R.Lt) + headSvg(R, E, R.Lt) + nearArms.filter(hiArm).map(armOut).join("");
+    logHeadOf(R);
+    LAST.father = { R, ch, pose, at };
+    return group(R, s);
+  }
+  if (who === "lukas") {
+    if (farSide && R.arms[farSide] && !R.pose.hands?.[farSide]?.out) s += armOut(farSide);
+    s += legsSvg + lukasBody(R);
+    const near = nearSide ? [nearSide] : ["L", "R"];
+    if (!carried) { s += near.map(armOut).join("") + neckSvg(R, M.skin, M.skinS, R.Lt) + headSvg(R, E, R.Lt); logHeadOf(R); return group(R, s); }
+    // carried: wrap over the body, the father's hands that touch the boy (computed from the boy), then the boy's arms marked out / near, then his head
+    let wrap = at.carry ? wrapSvg(R, at.carry, R.Lt) : "";
+    s += wrap;
+    let fatherSvg = "";
+    const FA = LAST.father;
+    if (FA) {
+      const fR = FA.R; fR.Lt = fR.Lt ?? lightOf(FA.ch.o ?? {});
       for (const S of ["L", "R"]) {
-        if (!near[S]) continue;
-        const sh = J["shoulder" + S], el = J["elbow" + S], e = lp(sh, el, 0.84), u = unit(sh, el), nn = nrm(u);
-        s += L.tube([sh, lp(sh, e, 0.5), e], [aw * 1.45, aw * 1.35, aw * 1.15], cl);
-        const sd = (nn[0] * 0.5 + nn[1] * 0.85 > 0 ? nn : [-nn[0], -nn[1]]);
-        s += `<path d="M${P2([pt(lp(sh, e, 0.1), sd, aw * 0.85), pt(e, sd, aw * 0.65), pt(e, sd, aw * 0.2), pt(lp(sh, e, 0.1), sd, aw * 0.2)])}Z" fill="${clS}" opacity="0.5"/>`;
-        s += poly([pt(e, nn, -aw * 0.66), pt(e, nn, aw * 0.66), pt(pt(e, u, -0.13 * k), nn, aw * 0.72), pt(pt(e, u, -0.13 * k), nn, -aw * 0.72)], lin, 1.2);
+        const h = FA.pose.hands?.[S]; if (!h?.on) continue;
+        const tgt = R.px(lukasAnchor(R, h.on, at)), A = solveArm(fR, S, fR.loc(tgt), h);
+        fR.arms[S] = A; logArmHand(fR, A, { holding: "lukas" });
+        const is0 = IS; IS = cl(Math.sqrt(3.6 / fR.ku), 0.38, 1.15); fatherSvg += group(fR, armSvg(fR, A, fatherCols(fR), fR.Lt, {})); IS = is0;
       }
-      if (!backV) {   // mantle: two panels from the neck over the shoulders, open at the front; lining on the front edges (more of it the more the chest faces us)
-        const E = (sg, A) => [m[0] + sg * (0.14 + 0.26 * fc) * k + (A[0] - m[0]) * 0.06, ch[1] + 1.2 * k], pan = (A, sg) => {
-          const top = [A[0] + (A[0] - m[0]) * 0.1, A[1] - 0.04 * k], out = [top[0] + (A[0] - m[0]) * 0.02, A[1] + 0.8 * k], tip = E(sg, A), nt = [m[0] + sg * 0.08 * k * fc, nk[1] + 0.02 * k];
-          let q = L.shape([nt, top, out, [lp(out, tip, 0.5)[0], lp(out, tip, 0.5)[1] + 0.12 * k], tip], cl);
-          [0.34, 0.62].forEach((u, i) => { q += stroke([lp(nt, top, u * 0.9), lp(lp(out, tip, 0.5), tip, u * 0.3)], 1.4, clS, 0.8); });
-          if (fc > 0.2) q += `<path d="M${P2([nt, tip, [tip[0] - sg * 0.12 * k * fc, tip[1] - 0.04 * k], [nt[0] - sg * 0.1 * k * fc, nt[1] + 0.12 * k]])}Z" fill="${lin}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
-          return q;
-        };
-        s += pan(a, -1) + pan(b, 1);
-      }
-      s += `<circle cx="${f(m[0] + 0.03 * k * sY)}" cy="${f(nk[1] + 0.2 * k)}" r="${f(0.09 * k)}" fill="#a9a7b0" stroke="${INK}" stroke-width="1.4"/><circle cx="${f(m[0] + 0.03 * k * sY - 0.025 * k)}" cy="${f(nk[1] + 0.17 * k)}" r="${f(0.03 * k)}" fill="#e6e4ec"/>`;   // clasp at the throat
-      return s;
-    },
-  };
-  return { name: "father", prop: SETS.father, skin: { ...skin, head: (c) => (skin.dress() + face(c, FATHER, { light, hat: o.hat, ...o }, { ...(c.expr && typeof c.expr === "object" ? c.expr : {}) })) }, look: "legend" };
-};
-
-export const mitten = (x, y, k, o = {}) => {   // the mitten on its string, hanging from (x, y) = the cuff; k = px per u; swing deg (pendulum, from the board)
-  const sw = (o.swing ?? 0) * D2R, ln = 10 * k, mx = x + Math.sin(sw) * ln, my = y + Math.cos(sw) * ln, red = o.red ?? "#d8402f", r = (o.rot ?? 0) + (o.swing ?? 0) * 0.6;
-  return `<path d="M${f(x)},${f(y)} Q${f((x + mx) / 2 + 1.5 * k)},${f((y + my) / 2)} ${f(mx)},${f(my)}" stroke="#cfc3a8" stroke-width="${f(0.45 * k)}" fill="none" stroke-linecap="round"/>` +
-    `<g transform="translate(${f(mx)},${f(my)}) rotate(${f(r)}) scale(${f(k)})"><path d="M-2.6,0 L-2.8,6 Q-3,9 0,9.2 Q3,9 2.8,6 L2.6,0 Z" fill="${red}" stroke="${INK}" stroke-width="0.5"/><path d="M-3.9,2.2 Q-5.2,4.4 -4,6.4 Q-2.5,5.6 -2.6,3 Z" fill="${red}" stroke="${INK}" stroke-width="0.5"/><path d="M-2.8,-1 L2.8,-1 L2.7,1.8 L-2.7,1.8 Z" fill="#eadfc8" stroke="${INK}" stroke-width="0.5"/></g>`;
-};
-
-// frost fern on the hand (hand units, +y toward the forearm): stalk with side branches, white
-const fern = (x, y, len, ang, w = 7) => { let s = `<g transform="translate(${x},${y}) rotate(${ang})"><path d="M0,0 L0,${f(len)}" stroke="#f4fbff" stroke-width="${w}" stroke-linecap="round"/>`; for (let i = 1; i <= 6; i++) { const yy = len * i / 7, l = len * 0.32 * (1 - i / 9); s += `<path d="M0,${f(yy)} l${f(-l)},${f(l * 0.7)} M0,${f(yy)} l${f(l)},${f(l * 0.7)}" stroke="#f4fbff" stroke-width="${f(w * 0.7)}" stroke-linecap="round"/>`; } return s + "</g>"; };
-
-// frost ferns on the R forearm (fist.frost >= 0.4): 3 ferns grow from the wrist back along the sleeve, 8 u at 0.5, longer with the frost
-const frostArm = (cur, fx) => {
-  if (!cur || !fx || (fx.frost ?? 0) < 0.4) return "";
-  const { J, k } = cur, el = J.elbowR, wr = J.wristR, u = unit(wr, el), len = (0.2 + 0.5 * fx.frost) * k * (8 / 22.7 * 1.6), a0 = Math.atan2(-u[0], u[1]) * 180 / Math.PI;
-  const at = (q, spread, l) => { const p = pt(wr, u, q); return `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(a0 + spread)})"><path d="M0,0 L0,${f(l)}" stroke="#f4fbff" stroke-width="${f(0.05 * k)}" stroke-linecap="round"/>` + [1, 2, 3, 4, 5].map((i) => { const y = l * i / 6, b = l * 0.3 * (1 - i / 8); return `<path d="M0,${f(y)} l${f(-b)},${f(b * 0.7)} M0,${f(y)} l${f(b)},${f(b * 0.7)}" stroke="#f4fbff" stroke-width="${f(0.014 * k)}" stroke-linecap="round"/>`; }).join("") + "</g>"; };
-  return at(0.05 * k, 22, len) + at(0.1 * k, 0, len * 1.25) + at(0.05 * k, -22, len);
-};
-export const lukas = (o = {}) => {
-  const light = o.light ?? "lantern", [sk] = PAL.lSkin(light), cold = o.cold ?? 0, coat = PAL.coat(light), skinC = mix(sk, "#dfe6ee", 0.8 * cold); let cur = null, fx0 = null;
-  const sleeveCuff = mix(coat[0], "#4a1a28", 0.28), patch = mix(coat[0], "#eadfc8", 0.3);
-  const skin = {
-    skinCol: skinC, top: { col: coat[0], sleeve: 1 }, bottom: { kind: "trousers", col: tint("#5a4a3a", light) }, shoe: { col: tint("#3a2a22", light), kind: "shoe" },
-    back: (c) => { cur = c; fx0 = null; return ""; },
-    over: (c) => {
-      const J = c.J, k = c.k, L = LOOKS.legend;
-      let s = torsoShade(c, coat[1], 0.55);
-      if (o.wrap) {   // the wrap: the father's cloak half over the boy from the armpits down, one mound 60 x 34 u (85 u long in the cradle)
-        const cloakC = PAL.cloak(light), lin = PAL.lining(light), long = o.wrap === "B" ? 1.35 : 1, mid = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-        const ap = mid(J.chest, J.waist, 0.3), kn = mid(J.kneeL, J.kneeR, 0.5), end = [J.pelvis[0] + (kn[0] - J.pelvis[0]) * long, J.pelvis[1] + (kn[1] - J.pelvis[1]) * long];
-        const ax = [ap, J.waist, J.pelvis, end], w = [1.25, 1.5, 1.55, 0.95].map((v) => v * k);
-        s += L.tube(ax, w, cloakC[0]);
-        const dx = ax[3][0] - ax[0][0], dy = ax[3][1] - ax[0][1], m = Math.hypot(dx, dy) || 1, nx = -dy / m, ny = dx / m;
-        s += [0.25, 0.5, 0.72].map((u, i) => { const p = mid(ap, end, u); return L.line([[p[0] - nx * w[1] * 0.4, p[1] - ny * w[1] * 0.4], [p[0] + dx / m * 0.5 * k, p[1] + dy / m * 0.5 * k], [p[0] + nx * w[1] * 0.38, p[1] + ny * w[1] * 0.38]], 1.4, cloakC[1]); }).join("");
-        s += L.line([[ap[0] - nx * w[0] * 0.5, ap[1] - ny * w[0] * 0.5], [ap[0] + nx * w[0] * 0.5, ap[1] + ny * w[0] * 0.5]], 0.32 * k, lin) + L.line([[ap[0] - nx * w[0] * 0.5, ap[1] - ny * w[0] * 0.5 + 1], [ap[0] + nx * w[0] * 0.5, ap[1] + ny * w[0] * 0.5 + 1]], 1.2, RIM[light]);
-      }
-      return { depth: J.waist[2] + 0.002, svg: s };
-    },
-    hand: (c) => {   // R hand bare (fist glow / frost ferns / mitten on its string); L hand in its own mitten
-      const right = String(c.owner).endsWith(".R"), fx = c.hand?.fx ?? {}, k = c.k; if (right && fx.fist) fx0 = fx;
-      if (!right) return slim(mittHand({ hand: { x: c.x, y: c.y }, ang: c.ang, scale: c.scale, skin: tint("#d8402f", light), pose: c.pose, owner: c.owner, headH: k }), c);
-      const base = mittHand({ hand: { x: c.x, y: c.y }, ang: c.ang, scale: c.scale, skin: skinC, pose: fx.fist ? "grip" : c.pose, owner: c.owner, headH: k, holds: c.hand?.holds });
-      let s = "";
-      if (fx.fist) {   // halo under the hand, three thin white wedges between the lobes, rime on the lobe tips, ferns past the wrist
-        const g = fx.glow ?? 1, fr = fx.frost ?? 0, sc = c.scale;
-        s += `<g transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(c.ang)}) scale(${f(sc)})"><circle cx="0" cy="-120" r="${f(9 * 22.4)}" fill="#bfe9ff" opacity="${f(0.3 * g)}"/></g>` + slim(base, c);
-        s += `<g transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(c.ang)}) scale(${f(sc * 0.8)},${f(sc)})">` + [-44, 0, 44].map((x) => `<path d="M${x - 6},-150 L${x},-188 L${x + 6},-150 Z" fill="#ffffff" opacity="${f(g)}"/>`).join("");
-        if (fr > 0) {
-          for (let i = 0; i < 4; i++) s += `<path d="M${-66 + i * 44},-176 l${f(6 + fr * 8)},${f(-18 - fr * 22)} l${f(6 + fr * 6)},${f(18 + fr * 22)} Z" fill="#f4fbff" opacity="${f(clamp(fr * 2, 0, 1))}"/>`;
-          if (fr > 0.4) s += `<ellipse cx="0" cy="30" rx="110" ry="60" fill="#9db0d8" opacity="0.5"/>`;
-          if (fr > 0.12) s += fern(-70, -110, 50 + fr * 50, 160, 6) + fern(66, -100, 44 + fr * 50, -160, 6);
-        }
-        s += "</g>";
-      } else s += slim(base, c);
-      return s + mitten(c.x - 0.1 * k, c.y - 0.05 * k, k / 22.7, { swing: o.swing ?? 0, red: coat[0], rot: 0 });
-    },
-    head: (c) => dressArms(cur, { sleeve: 1, cuff: sleeveCuff, cuffLo: "#f3c9a4", fold: coat[1], patch: "R", patchCol: patch }) + frostArm(cur, fx0) + face(c, LUKAS, { light, t: o.t, frost: o.frost, ...o }, { ...(c.expr && typeof c.expr === "object" ? c.expr : {}), cold: (c.expr?.cold ?? cold) }),
-  };
-  return { name: "lukas", prop: SETS.lukas, skin, look: "legend" };
-};
-
-export const lamp = (x, y, k, o = {}) => {   // the mother's lamp: origin = the ring on top (the grip); 12 u tall x size, k px per u; o.glow 0..1 (pool rings round it; o.glow = 0: body only)
-  const g = o.glow ?? 1, z = o.size ?? 1.4;
-  return (g > 0 ? lampGlow(x, y + 7 * z * k, k, o) : "") + `<g transform="translate(${f(x)},${f(y)}) scale(${f(k * z)})"><circle cx="0" cy="-1.2" r="1.6" fill="none" stroke="#3a2a22" stroke-width="0.8"/><path d="M-2.6,0.6 L2.6,0.6 L3.6,2.2 L-3.6,2.2 Z" fill="#3a2a22" stroke="${INK}" stroke-width="0.5"/><path d="M-3.4,2.2 L3.4,2.2 L2.8,11 L-2.8,11 Z" fill="#ffc070" stroke="${INK}" stroke-width="0.7"/><path d="M0,3 L0,11 M-1.6,2.4 L-1.4,11 M1.6,2.4 L1.4,11" stroke="#3a2a22" stroke-width="0.5"/><ellipse cx="0" cy="7" rx="1.3" ry="2.2" fill="#fff6d0"/><path d="M-3.4,11 L3.4,11 L3,12.4 L-3,12.4 Z" fill="#3a2a22" stroke="${INK}" stroke-width="0.5"/></g>`;
-};
-// the farm-lamp light pool (DESIGN-SETS "FL farm lamp": pool rings #f0b860, flame #ffc070): 3 rings round (x, y) + a flame halo; r in u: 70 / 48 / 30
-export const lampGlow = (x, y, k, o = {}) => { const g = o.glow ?? 1; return [[70, 0.09], [48, 0.12], [30, 0.17]].map(([r, a]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * k * (o.pool ?? 1))}" fill="#f0b860" opacity="${f(a * g)}"/>`).join("") + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(9 * k)}" fill="#ffc070" opacity="${f(0.3 * g)}"/>`; };
-// the lamp in the mother's R hand: the ring sits on the hand's grip point (computed by contacts.mjs heldProp, never by eye); draw glow first, body after the figure
-export function lampHeld(ch, pose, at, o = {}) {
-  const h = handOf(ch, pose, at, "R"), k = o.k ?? at.k / UHH.mother, p = heldProp({ id: o.id ?? "lamp", hand: h, by: `${at.owner ?? ch.name}.R`, grip: [0, 0], k: 1, turn: false });
-  return { x: p.x, y: p.y, glow: lampGlow(p.x, p.y + 8.5 * k, k, o), body: lamp(p.x, p.y, k, { ...o, glow: 0 }) };
+    }
+    const neckHead = neckSvg(R, M.skin, M.skinS, R.Lt) + headSvg(R, E, R.Lt);
+    const outArms = near.filter((S) => R.arms[S] && !R.pose.hands?.[S]?.front).map(armOut).join("") + (farSide && R.pose.hands?.[farSide]?.out && R.arms[farSide] ? armOut(farSide) : "");
+    const frontArms = near.filter((S) => R.arms[S] && R.pose.hands?.[S]?.front).map(armOut).join("");
+    logHeadOf(R);
+    return group(R, s) + fatherSvg + group(R, outArms + neckHead + frontArms);
+  }
+  // mother
+  if (farSide && R.arms[farSide]) s += armOut(farSide);
+  s += legsSvg + motherBody(R);
+  const near = nearSide ? [nearSide] : ["L", "R"], hiArm = (S) => R.arms[S] && R.arms[S].W[1] < R.headC[1] + R.F.ry;
+  s += near.filter((S) => R.arms[S] && !hiArm(S)).map(armOut).join("") + plait(R) + neckSvg(R, mix(adultSkin(), M.warm, 0.08), M.skinS, R.Lt) + headSvg(R, E, R.Lt) + near.filter(hiArm).map(armOut).join("");
+  logHeadOf(R);
+  LAST.mother = { R, ch, pose, at };
+  return group(R, s);
+}
+// the boy's anchors in HIS local u (the father's hands go there)
+function lukasAnchor(R, name, at) {
+  const W = R.wrap, F = R.F, hc = R.headC, rt = (p) => add(hc, rot2(p, R.tilt)), fs = R.face || 1;
+  switch (name) {
+    case "back": return W ? W.back : R.levels[2].c;
+    case "hood": return rt([-fs * 4, -18]);
+    case "jaw": return rt([-fs * 2, F.ry * 0.95]);
+    case "cheek": return rt([fs * 5, 3]);
+    case "wristL": return R.arms.L ? R.arms.L.W : R.levels[2].c;
+    case "hip": return W ? add(lp(W.st, W.end, 0.75), mul(W.nn, -W.W * 0.6)) : R.pelvis;
+    case "shoulder": return R.depthOf("L") < 0 ? R.shL : R.shR;
+    case "knee": return lp(R.legs.L.K, R.legs.R.K, 0.5);
+    default: return R.levels[2].c;
+  }
+}
+// the father's anchors in px for the boy's hands
+export function fatherAnchor(name) {
+  const FA = LAST.father; if (!FA) return null; const R = FA.R, fs = R.face || 1;
+  switch (name) {
+    case "fChest": return R.px(add(R.levels[1].c, [fs * R.levels[1].w * 0.55, -2]));
+    case "fEdge": return R.px(add(lp(R.levels[1].c, R.levels[2].c, 0.3), [fs * R.levels[1].w * 0.75, 0]));
+    case "fShoulder": return R.px(R.depthOf("L") < 0 ? R.shR : R.shL);
+    case "fHorn": return R.px(R.pj(HORN));
+    default: return R.px(R.levels[1].c);
+  }
 }
 
-export const mother = (o = {}) => {
-  const light = o.light ?? "farm"; let cur = null;
-  const skin = {
-    skinCol: PAL.mSkin[0], top: { col: PAL.bodice[0], sleeve: 0.55 }, bottom: { kind: "skirt", col: "#2e3a78", hem: 0.55, legCol: "#2e3a78" }, shoe: { col: "#4a3322", kind: "shoe" },
-    back: (c) => { cur = c; return ""; },
-    hand: hand(PAL.mSkin[0]),
-    over: (c) => {   // shawl crossed on the chest, laced bodice, cream apron
-      const J = c.J, K = c.k, L = LOOKS.legend, a = J.shoulderL, b = J.shoulderR, ch = J.chest, wa = J.waist, pe = J.pelvis, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      let s = torsoShade(c, "#6a284c", 0.5);
-      s += L.shape([[wa[0] - 0.42 * K, wa[1] + 0.05 * K], [wa[0] + 0.42 * K, wa[1] + 0.05 * K], [pe[0] + 0.62 * K, pe[1] + 1.55 * K], [pe[0] - 0.62 * K, pe[1] + 1.55 * K]], "#efe3c6");   // apron
-      s += L.shape([[a[0], a[1] - 0.04 * K], [b[0], b[1] - 0.04 * K], [m[0] + 0.45 * K, ch[1] + 0.85 * K], [m[0] - 0.45 * K, ch[1] + 0.85 * K]], "#f2e6c8") + L.line([[a[0] + 0.1 * K, a[1] + 0.1 * K], [m[0] + 0.35 * K, ch[1] + 0.8 * K]], 1.2, "#a9a0c0") + L.line([[b[0] - 0.1 * K, b[1] + 0.1 * K], [m[0] - 0.35 * K, ch[1] + 0.8 * K]], 1.2, "#a9a0c0");
-      return { depth: J.waist[2] + 0.002, svg: s };
-    },
-    head: (c) => dressArms(cur, { sleeve: 0.55, cuff: "#f2e6c8", cuffLo: "#a9a0c0", fold: "#6a284c" }) + face(c, MOTHER, { light, ...o }, { ...(c.expr && typeof c.expr === "object" ? c.expr : {}) }),
-  };
-  return { name: "mother", prop: SETS.mother, skin, look: "legend" };
-};
-
-// ---- riders: poses on a grey placeholder saddle (origin of a mounted figure = the seat point on the saddle line; at.y = saddle line px)
-const ballFor = (ank, pitch, P, S = 1) => { const F = P.foot, p = pitch * D2R, c = Math.cos(p), s = Math.sin(p); return [ank[0], ank[1] - (0.47 * F * s + P.ankle * c), ank[2] + 0.47 * F * c - P.ankle * s]; };
+// =====================================================================================================================================================
+// FACTORIES, POSES, RIDERS
+export const father = (o = {}) => ({ name: "father", prop: SETS.father, o, look: "legend" });
+export const lukas = (o = {}) => ({ name: "lukas", prop: SETS.lukas, o, look: "legend" });
+export const mother = (o = {}) => ({ name: "mother", prop: SETS.mother, o: { light: "farm", ...o }, look: "legend" });
+export const PEOPLE_KEYS = { father, lukas, mother };
+// standing pose (kit-compatible name): t drives breath; o.blinks = [times]
+export function stand(t = 0, o = {}, prop = null) { const bl = (o.blinks ?? []).reduce((m, b) => Math.max(m, 1 - Math.abs(t - b - 0.06) / 0.06), 0); return { t, blink: Math.max(0, bl), legs: { L: { hip: 0, knee: 0 }, R: { hip: 0, knee: 0 } }, hands: {}, head: { yaw: 0, tilt: 0, nod: 0 } }; }
+// riding pose; origin = the seat point on the saddle. Father: thigh 30 deg below level, knee 100 deg, heel down, torso 18 deg forward at the gallop.
 export function ride(who, o = {}) {
-  const P = propOf(SETS[who]), gal = o.gallop ?? 1, bounce = (o.bounce ?? 0) / UHH[who], carry = o.carry ?? "A";
-  const hipY = (who === "father" ? 8 : 7) / UHH[who] + bounce, root = [0, hipY, 0], up = (v, y = 0) => [v[0], v[1] + hipY + y, v[2]];
-  let ankL, ankR;
-  if (who === "father") {   // thigh 30 deg below level, knee 100 deg (interior), heel down in the stirrup
-    const th = 30 * D2R, kn = (sd) => [sd * P.hw, -P.thigh * Math.sin(th), P.thigh * Math.cos(th)], a = (sd) => { const k = kn(sd), d = (150 + 100) * D2R; return [k[0] + sd * 0.1, k[1] + P.shin * Math.sin(d), k[2] + P.shin * Math.cos(d)]; };
-    ankL = a(1); ankR = a(-1);
-  } else { const k = (sd) => [sd * P.hw, -P.thigh * 0.26, P.thigh * 0.966]; ankL = [P.hw + 0.05, k(1)[1] - P.shin, k(1)[2]]; ankR = [-P.hw - 0.05, k(1)[1] - P.shin, k(1)[2]]; }
-  const hy = (v) => [v[0], v[1] + hipY, v[2]], pitchFt = who === "father" ? -10 : 0;
-  const pose = { root, pitch: o.lean ?? (who === "father" ? 18 * gal : -6), bend: o.bend ?? 0, side: o.side ?? 0, yaw: o.yaw ?? 0, head: o.head ?? { yaw: 0, tilt: 0, nod: 0 }, breath: o.breath ?? 0, blink: o.blink ?? 0, expr: o.expr ?? {}, talk: o.talk ?? 0,
-    feet: { L: { ball: hy(ballFor(ankL, pitchFt, P)), pitch: pitchFt, planted: true }, R: { ball: hy(ballFor(ankR, pitchFt, P)), pitch: pitchFt, planted: true } }, hands: o.hands ?? {} };
-  const D = (who === "father" ? { L: { at: [0.5, 0.9 + hipY, 1.9], elbow: [0.1, -1, 0.3], pose: "grip" }, R: { at: [-0.7, 1.5 + hipY, 1.4], pose: "palm" } } : { L: { at: [0.45, 0.95 + hipY, 0.7], pose: "grip" }, R: { at: [-0.6, 1.05 + hipY, 0.55], pose: "grip" } });
-  for (const S of ["L", "R"]) pose.hands[S] = { ...D[S], ...(o.hands?.[S] ?? {}) };
-  return pose;
+  const gal = o.gallop ?? 1, bounce = o.bounce ?? 0, F = FIG[who];
+  const base = { seated: true, t: o.t, root: [0, (who === "father" ? 8 : 6) + bounce, 0], head: { yaw: 0, tilt: 0, nod: 0, ...(o.head ?? {}) }, breath: o.breath, blink: o.blink ?? 0, expr: o.expr ?? {}, talk: o.talk ?? 0, side: o.side ?? 0, twist: o.twist ?? 0, bend: o.bend ?? 0, faceVisible: o.faceVisible };
+  if (who === "father") {
+    const carry = o.carry ?? "A";
+    const D = { L: { at: [5, 26, 34], pose: "grip", holds: "eh.reins" }, R: carry === "B" ? { on: "hip", pose: "palm", ang: 20 } : carry === "C" ? { on: "shoulder", pose: "palm", ang: 15 } : { on: "back", pose: "palm", ang: 25 } };
+    const hands = {}; for (const S of ["L", "R"]) hands[S] = { ...D[S], ...(o.hands?.[S] ?? {}) };
+    return { ...base, carry, pitch: o.lean ?? 18 * gal, legs: { L: { hip: 60, knee: 80, splay: 8, foot: -12 }, R: { hip: 60, knee: 80, splay: 8, foot: -12 } }, hands };
+  }
+  const carry = o.carry ?? "A";
+  const D = carry === "A" ? { R: { on: "fChest", pose: "grip" } } : carry === "B" ? { R: { at: [-2, 34, 9], pose: "grip" } } : { R: { at: [1, 33, 9], pose: "grip" }, L: { at: [6, 4, 14], pose: "open" } };
+  const hands = {}; for (const S of ["L", "R"]) { const h = { ...(D[S] ?? {}), ...(o.hands?.[S] ?? {}) }; if (h.at || h.px || h.on) hands[S] = h; else if (Object.keys(h).length) hands[S] = { at: [-2, 34, 9], pose: "grip", ...h }; else hands[S] = { hide: true }; }
+  const legs = carry === "B" ? { L: { hip: 10, knee: 75 }, R: { hip: 14, knee: 80 } } : { L: { hip: 82, knee: 80, splay: 6 }, R: { hip: 78, knee: 85, splay: 6 } };
+  return { ...base, carry, pitch: o.lean ?? (carry === "A" ? 8 : -6), legs, hands };
 }
-// where Lukas sits: father's figure space [x, y, z] in u -> an `at` for Lukas (px), same yaw, own k
-export function rideAt(atF, carry = "A", kL = null) {
-  const kU = atF.k / UHH.father, p = carry === "B" ? [-6, 14, 22] : [-15, 7, 26], q = project([p[0] / UHH.father, p[1] / UHH.father, p[2] / UHH.father], { ...atF, rot: 0 }, atF.yaw ?? 0);
-  return { ...atF, x: q[0], y: q[1], k: kL ?? kU * UHH.lukas, rot: carry === "B" ? (atF.rot ?? 0) - 68 : atF.rot ?? 0, owner: "lukas" };
+// where Lukas sits: offsets in the father's seated figure space (u) and his own yaw / rot per carry
+const CARRY = { A: { p: [-14, 3, -5], yaw: -125, rot: 0 }, B: { p: [-10, 26, 18], yaw: -35, rot: -74 }, C: { p: [-8, 0, 27], yaw: -78, rot: 0 } };
+export function rideAt(atF, carry = "A", kL = null, o = {}) {   // o.dp [X, Y, Z] u: extra offset (a pose that moves the father's chest, e.g. leaning back)
+  const C = CARRY[carry] ?? CARRY.A, kU = atF.k / UHH.father, th = (atF.yaw ?? 70) * D2R, dp = o.dp ?? [0, 0, 0], q = proj([C.p[0] + dp[0], C.p[1] + dp[1], C.p[2] + dp[2]], th), a = (atF.rot ?? 0) * D2R;
+  const x = atF.x + (q[0] * Math.cos(a) - q[1] * Math.sin(a)) * kU, y = atF.y + (q[0] * Math.sin(a) + q[1] * Math.cos(a)) * kU;
+  return { ...atF, x, y, k: kL ?? kU * UHH.lukas, yaw: (atF.yaw ?? 70) + C.yaw + (o.dyaw ?? 0), rot: (atF.rot ?? 0) + C.rot + (o.drot ?? 0), owner: atF.lukasOwner ?? "lukas", carry };
+}
+// joints for builders (px): kit-compatible names
+export function joints(ch, pose, at) {
+  const R = rig(ch, pose, at); arms(R); const J = {}, Jp = {};
+  const put = (k, p) => { if (p) { J[k] = [p[0], -p[1], 0]; Jp[k] = R.px(p); } };
+  put("pelvis", R.pelvis); put("head", R.headC); put("neck", R.neckB); put("chest", R.levels[1].c); put("waist", R.levels[2].c); put("shoulderL", R.shL); put("shoulderR", R.shR);
+  for (const S of ["L", "R"]) { const A = R.arms[S]; if (A) { put("elbow" + S, A.E); put("wrist" + S, A.W); put("grip" + S, A.grip); } put("knee" + S, R.legs[S].K); put("ankle" + S, R.legs[S].A); put("hip" + S, R.legs[S].H); }
+  return { J, Jp, R };
 }
 export function anchors(ch, pose, at) {
   const { Jp } = joints(ch, pose, at);
-  return { seat: [at.x, at.y], hip: [Jp.pelvis[0], Jp.pelvis[1]], wristL: [Jp.wristL[0], Jp.wristL[1]], wristR: [Jp.wristR[0], Jp.wristR[1]], head: [Jp.head[0], Jp.head[1]] };
+  return { seat: [at.x, at.y], hip: Jp.pelvis, head: Jp.head, wristL: Jp.wristL ?? Jp.shoulderL, wristR: Jp.wristR ?? Jp.shoulderR, gripL: Jp.gripL ?? Jp.wristL, gripR: Jp.gripR ?? Jp.wristR };
 }
-export const saddleLine = (x, y, k) => `<g transform="translate(${f(x)},${f(y)}) scale(${f(k)})" stroke="#4a4a60" stroke-width="1" stroke-linejoin="round"><path d="M-30,6 L34,6 L38,36 L-34,36 Z" fill="#5c5c78"/><path d="M-18,6 L26,6 L23,30 Q3,34 -15,30 Z" fill="#8a8aa4"/><path d="M-14,26 Q4,30 20,26" fill="none" stroke="#5c5c78" stroke-width="0.8" stroke-dasharray="2 1.6"/><path d="M-34,-9 Q-33,-1 -26,0.5 Q-4,4.5 22,0.5 Q28,-1 29,-5 L31,-12 Q33,-15 35,-12 L36,-2 Q36,5 30,7 L-28,7 Q-35,6 -34,-9 Z" fill="#9a9ab4"/><path d="M-34,-9 Q-33,-1 -26,0.5" fill="none" stroke="#6a6a84" stroke-width="2.4"/><path d="M31,-12 Q33,-15 35,-12" fill="none" stroke="#6a6a84" stroke-width="2.4"/><circle cx="33" cy="-16" r="3" fill="#b4b4cc"/></g>`;
-export const PEOPLE_KEYS = { father, lukas, mother };
+export const project = (p3, at, yaw = 0) => { const q = proj(p3, yaw * D2R); return [at.x + q[0] * at.k, at.y + q[1] * at.k]; };
+
+// =====================================================================================================================================================
+// PROPS
+export const mitten = (x, y, k, o = {}) => {   // the mitten on its string from the right cuff (x, y px), k px per u, swing deg
+  const sw = (o.swing ?? 0) * D2R, ln = 10 * k, mx = x + Math.sin(sw) * ln, my = y + Math.cos(sw) * ln, red = o.red ?? M.mitten;
+  return `<path d="M${f(x)},${f(y)} Q${f((x + mx) / 2 + 1.5 * k)},${f((y + my) / 2)} ${f(mx)},${f(my)}" stroke="${M.wool}" stroke-width="${f(0.45 * k)}" fill="none" stroke-linecap="round"/>` +
+    `<g transform="translate(${f(mx)},${f(my)}) rotate(${f((o.swing ?? 0) * 0.6)}) scale(${f(k)})"><path d="M-2.6,0 L-2.8,6 Q-3,9 0,9.2 Q3,9 2.8,6 L2.6,0 Z" fill="${red}" stroke="${INK}" stroke-width="0.5"/><path d="M-3.9,2.2 Q-5.2,4.4 -4,6.4 Q-2.5,5.6 -2.6,3 Z" fill="${red}" stroke="${INK}" stroke-width="0.5"/><path d="M-2.8,-1 L2.8,-1 L2.7,1.8 L-2.7,1.8 Z" fill="${M.wool}" stroke="${INK}" stroke-width="0.5"/></g>`;
+};
+// the mother's farm lamp: origin = the ring on top (the grip), k px per u, o.size, o.glow
+export const lamp = (x, y, k, o = {}) => {
+  const z = o.size ?? 1.4, g = o.glow ?? 1;
+  return (g > 0 ? lampGlow(x, y + 7 * z * k, k, o) : "") + `<g transform="translate(${f(x)},${f(y)}) scale(${f(k * z)})"><circle cx="0" cy="-1.2" r="1.6" fill="none" stroke="${M.leather}" stroke-width="0.8"/><path d="M-2.6,0.6 L2.6,0.6 L3.6,2.2 L-3.6,2.2 Z" fill="${M.leather}" stroke="${INK}" stroke-width="0.5"/><path d="M-3.4,2.2 L3.4,2.2 L2.8,11 L-2.8,11 Z" fill="${M.lamp}" stroke="${INK}" stroke-width="0.7"/><path d="M0,3 L0,11 M-1.6,2.4 L-1.4,11 M1.6,2.4 L1.4,11" stroke="${M.leather}" stroke-width="0.5"/><ellipse cx="0" cy="7" rx="1.3" ry="2.2" fill="${M.flame}"/><path d="M-3.4,11 L3.4,11 L3,12.4 L-3,12.4 Z" fill="${M.leather}" stroke="${INK}" stroke-width="0.5"/></g>`;
+};
+export const lampGlow = (x, y, k, o = {}) => LK.lightBlobs(x, y, [70 * k * (o.pool ?? 1), 48 * k * (o.pool ?? 1), 30 * k * (o.pool ?? 1), 9 * k], M.lamp, [0.1, 0.13, 0.17, 0.35].map((a) => a * (o.glow ?? 1)), 5, 1);
+export function lampHeld(ch, pose, at, o = {}) {
+  const R = rig(ch, pose, at); arms(R); const A = R.arms.R, k = o.k ?? at.k / UHH[ch.name];
+  const p = heldProp({ id: o.id ?? "lamp", hand: { grip: R.px(A.grip), ang: 0 }, by: `${at.owner ?? ch.name}.R`, grip: [0, 0], k: 1, turn: false });
+  return { x: p.x, y: p.y, glow: lampGlow(p.x, p.y + 8.5 * k, k, o), body: lamp(p.x, p.y, k, { ...o, glow: 0 }) };
+}
+// sheet placeholder saddle (painted, grey-violet leather), origin = the seat point, k px per u; horse faces screen-right; the horn cap at EP.HORN (father figure space)
+export const saddleLine = (x, y, k, o = {}) => `<g transform="translate(${f(x)},${f(y)}) scale(${f(k)})"><path d="M-30,6 L34,6 L38,36 L-34,36 Z" fill="${M.blanket}" stroke="${INK}" stroke-width="1"/><path d="M-18,6 L26,6 L23,30 Q3,34 -15,30 Z" fill="${M.leather}" stroke="${INK}" stroke-width="1"/><path d="M-34,-9 Q-33,-1 -26,0.5 Q-4,4.5 22,0.5 Q28,-1 29,-5 L31,-12 Q33,-15 35,-12 L36,-2 Q36,5 30,7 L-28,7 Q-35,6 -34,-9 Z" fill="${mix(M.leather, M.warm, 0.2)}" stroke="${INK}" stroke-width="1"/><circle cx="33" cy="-15" r="3" fill="${M.brass}" stroke="${INK}" stroke-width="0.8"/></g>`;
