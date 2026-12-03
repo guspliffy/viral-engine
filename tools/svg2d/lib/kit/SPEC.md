@@ -43,7 +43,7 @@ Joint heights at rest, in hh. Bone lengths are FIXED per set and never change in
 | tall | 9.5 | 5.0 | 2.7 | 0.36 | 7.9 | 8.05 | 8.75 | 1.1 | 0.7 | 1.95 | 1.75 | 1.0 | 1.3 | 0 |
 | slim | 7.8 | 4.05 | 2.2 | 0.3 | 6.55 | 6.7 | 7.3 | 0.92 | 0.56 | 1.55 | 1.35 | 0.75 | 1.05 | 0 |
 | slimWoman | 7.6 | 3.95 | 2.15 | 0.29 | 6.38 | 6.52 | 7.1 | 0.8 | 0.62 | 1.5 | 1.3 | 0.7 | 0.95 | 0 |
-| slimChild | 6.4 | 3.2 | 1.75 | 0.26 | 5.22 | 5.35 | 5.9 | 0.72 | 0.5 | 1.2 | 1.08 | 0.62 | 0.85 | 0 |
+| slimChild | 6.4 | 3.2 | 1.75 | 0.26 | 5.15 | 5.28 | 5.9 | 0.72 | 0.5 | 1.2 | 1.08 | 0.62 | 0.85 | 0 |
 
 The three `slim*` sets are the folklore people (SKIN-RULES "Folklore": slim bodies, longer limbs, smaller heads; added 3 Dec 2026, director review of the kit sheet). Their drawing widths are slimmer: `armW` 0.3, `legW` 0.42, `neckW` 0.28.
 

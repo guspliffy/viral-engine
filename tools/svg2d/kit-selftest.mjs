@@ -139,7 +139,6 @@ const EXPECTED = {
   "stumble-side": { NECK_POP: "the 25 deg pitch in 0.15 s is the spec: the neck base moves 72.7 px in 1/12 s (21 % over the limit, under the 25 % allowed for stumble / fall)", HAND_POP: "both arms fly forward and out in the catch: 70.15 px against a limit of 70 (0.2 % over)" },
   "fall-side": { NECK_POP: "the knees hit at 0.4 s from standing (spec): the neck base travels about 4.5 hh in 0.4 s, 70.5 px in 1/12 s at k 65 (17 % over, under the 25 % allowed)" },
   "recoil-34": { ARM_RATIO: "one sample mid-settle: the forearm swings through the camera axis of the 3/4 view (elbow out, wrist forward), so it projects 2.8 x shorter than the upper arm" },
-  "slim-walk-side": { NECK_SHORT: "slimChild (the director's numbers): head centre 5.9 - neck base 5.35 = 0.55 hh, the head's radius is 0.5, so the neck shows 0.05 head heights, exactly the limit (the hag set is the same)" },
   "walk-run-side": { ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
 };
 const CHECKS = [["armcheck", ["--lib", "tools/svg2d/lib/kit/body.mjs"]], ["handcheck", []], ["headcheck", []], ["contactcheck", []], ["cutcheck", []]];

@@ -19,7 +19,7 @@ export const PROPS = {
   // the folklore first look (SKIN-RULES): slim bodies, longer limbs, smaller heads; slimmer drawing widths
   slim: mk(7.8, 4.05, 2.2, 0.3, 6.55, 6.7, 7.3, 0.92, 0.56, 1.55, 1.35, 0.75, 1.05, 0),
   slimWoman: mk(7.6, 3.95, 2.15, 0.29, 6.38, 6.52, 7.1, 0.8, 0.62, 1.5, 1.3, 0.7, 0.95, 0),
-  slimChild: mk(6.4, 3.2, 1.75, 0.26, 5.22, 5.35, 5.9, 0.72, 0.5, 1.2, 1.08, 0.62, 0.85, 0),
+  slimChild: mk(6.4, 3.2, 1.75, 0.26, 5.15, 5.28, 5.9, 0.72, 0.5, 1.2, 1.08, 0.62, 0.85, 0),
 };
 for (const k of ["slim", "slimWoman", "slimChild"]) Object.assign(PROPS[k], { armW: 0.3, legW: 0.42, neckW: 0.28 });
 const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55 };
