@@ -7,6 +7,12 @@
 - Voices: `out/bodom/vo/` (read-lines.py, logs out/bodom/vo-*.log). S (Nils L21) = teo-ref, soft/flat direction (build pick).
 - Decided: no Sol reference sheets for designs (the series look exists in heist-rio/Villisca; saves a PC round + a Fable rewrite);
   Sol is used per part before the draft. Character kit PRs #465/#467 still open, not merged -> own libs, limbs.mjs + contacts.mjs.
+- DESIGN DECISIONS (director, 3 Dec ~15:20 Berlin; win over both specs):
+  D1 sleeping order from the LAKE-side wall: Maila, Nils, Seppo, Anja (couples together; Fable's order); the killer works at the
+     lake-side wall (Opus's sun), so the blade comes in above Maila (STORY shot 1). Anja + Seppo may lie turned away in frame 0.
+  D2 accepted exceptions to A1 sizes: shot 12 tent ~150 px (the plant must stay tiny), shot 33 blond man ~430 px in the mask (far is the point).
+  D3 the killer is one tall heavy adult in a dark jacket + rubber boots in every piece, never Nils-like (fact care, Fable 7).
+  D4 props (tent states, bikes, shoes, binoculars, blade sliver) are the SETS lib's; people lib keeps placeholders at spec size.
 - Music: library first (`node tools/sound/find.mjs --music --mood horror`: cl-strings, wl-creep, wl-hit, wl-relief, cl-swell,
   wl-dark, wl-sting fit); only a kantele motif + jouhikko scrape are new (engine/soundgen).
 
