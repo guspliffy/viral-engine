@@ -884,6 +884,7 @@ function wrap(S, t) {   // wrist tremble (old hands / fear): deterministic 6 Hz 
 export function nora(st = {}, t = 0) {
   const S = { ...(NORA_POSES[st.pose] || {}), ...st }; S.t = st.t ?? t; S._id = "nora";
   if (Array.isArray(S.expr)) { S.exprState = S.expr[1]; S.expr = S.expr[0]; }
+  if (S.lying === "wake") return noraWake(S);   // n38-wake: lying on the floor (MISSING API 3), drawn by its own function below
   const costume = S.costume ?? (S.light === "D" ? "day" : "night"), light = S.light ?? (costume === "day" ? "D" : "W");
   S.light = light; S.k = S.k ?? 10; S.W = wrap(S, S.t); resolveProps(S);
   const P = palNora(light, costume), day = costume === "day";
@@ -963,7 +964,16 @@ function plaitSvg(R, P, S) {
     const base = at(Lb), dir = tipDir, nn = [-dir[1], dir[0]];
     const mass = [add2(base, mul2(nn, -2.6)), add2(add2(base, mul2(dir, Lf * 0.5)), mul2(nn, -fanW * 0.7)), add2(add2(base, mul2(dir, Lf)), mul2(nn, -fanW)), add2(add2(base, mul2(dir, Lf + 1.8)), mul2(nn, -fanW * 0.4)), add2(add2(base, mul2(dir, Lf + 2.6)), mul2(nn, fanW * 0.3)), add2(add2(base, mul2(dir, Lf + 1.6)), mul2(nn, fanW * 0.8)), add2(add2(base, mul2(dir, Lf)), mul2(nn, fanW)), add2(add2(base, mul2(dir, Lf * 0.5)), mul2(nn, fanW * 0.7)), add2(base, mul2(nn, 2.6))];
     let fan = form(smoothD(mass, true), P.hair, P.hairS, { sw: 1.1, frac: 0.34 });
-    for (let i = 0; i < 7; i++) { const off = (i - 3) / 3 * fanW, Pl = []; for (let j = 0; j <= 10; j++) { const u = j / 10, along = Lf * u, wob = Math.sin(u * Lf / 5 * Math.PI * 2 + i) * 0.6; Pl.push(add2(add2(base, mul2(dir, along)), mul2(nn, off * u + wob * u))); } fan += lineP(smoothD(Pl), i % 2 ? P.streak : P.hairS, 0.35, `opacity="0.85"`); }
+    // MISSING 7: S.hairComb { at 0-1 (the comb's place along the hair, root -> tip), smooth 0-1 }: the 10 cm behind the comb lie smooth, drawn together and sheened; the hair just ahead of it is pushed up
+    // and ruffled; smooth 1 -> 0 after the stroke lets it spring back to its waves. No hairComb = unchanged.
+    const hc = S.hairComb, cA = hc ? clamp(hc.at ?? 0) : 0, cS = hc ? clamp(hc.smooth ?? 0) : 0, zw = (u) => (cS > 0 ? cS * sm01((u - (cA - 10 / Lf)) / 0.05) * (1 - sm01((u - cA) / 0.04)) : 0), ahead = (u) => (cS > 0 ? cS * sm01((u - cA) / 0.04) * (1 - sm01((u - cA - 0.3) / 0.12)) : 0);
+    const strandAt = (off, i, j) => { const u = j / 10, along = Lf * u, wob = Math.sin(u * Lf / 5 * Math.PI * 2 + i) * (0.6 * (1 - zw(u)) + 1.5 * ahead(u)); return add2(add2(base, mul2(dir, along)), mul2(nn, (off * u + wob * u) * (1 - 0.3 * zw(u)))); };
+    for (let i = 0; i < 7; i++) { const off = (i - 3) / 3 * fanW, Pl = []; for (let j = 0; j <= 10; j++) Pl.push(strandAt(off, i, j)); fan += lineP(smoothD(Pl), i % 2 ? P.streak : P.hairS, 0.35, `opacity="0.85"`); }
+    if (cS > 0.02) {   // the freshly combed ribbon: a pale sheen over the smooth zone and one bright line down its middle
+      const j0 = Math.max(0, Math.floor((cA - 10 / Lf) * 10)), j1 = Math.min(10, Math.ceil(cA * 10)), L1 = [], R1 = [], M1 = [];
+      for (let j = j0; j <= j1; j++) { L1.push(strandAt(-fanW, 0, j)); R1.push(strandAt(fanW, 6, j)); M1.push(strandAt(0, 3, j)); }
+      if (L1.length > 1) fan += fillP(smoothD([...L1, ...R1.reverse()], true), P.streak, `opacity="${f(0.4 * cS)}"`) + lineP(smoothD(M1), "#ffffff", 0.5, `opacity="${f(0.75 * cS)}"`);
+    }
     s = fan + s;
   }
   return { svg: s, back: "" };
@@ -1180,7 +1190,8 @@ export function noraBed(st = {}, t = 0) {   // FABLE B2 / F0: head tilted 20 deg
   const S = { ...st }; S.k = S.k ?? 10; S.t = st.t ?? t;
   const light = S.light ?? "W", P = palNora(light, "night"); setLight(light, S.key ?? -1, false, S.k);
   const e = faceFrom("nora", S), kk = S.k, hp = headParts("nora", { ...S, yaw: S.yaw ?? 25, e, hairSwing: 0 }, P);
-  const rot = -20 + (S.tilt ?? 0);
+  const sit = clamp(S.sit ?? 0), hdx = 7 * sit, hdy = -12 * sit, rot = -20 + (S.tilt ?? 0) + 16 * sit, sh = (w) => [hdx * 0.6 * w, hdy * 0.6 * w];   // sit 0-1 (MISSING 10): the head rises 12 and moves 7 toward the foot, the shoulders follow at 60 %
+  const sp = ([x, y], w) => [x + sh(w)[0], y + sh(w)[1]];
   let s = "";
   if (S.quilt) {
     s += `<rect x="-20" y="-8" width="43" height="29" rx="9" fill="#d9b98a" stroke="${INK}" stroke-width="1.1"/>`;   // pillow stand-in (the sets library owns the real one)
@@ -1189,27 +1200,31 @@ export function noraBed(st = {}, t = 0) {   // FABLE B2 / F0: head tilted 20 deg
   // hair fanned on the pillow behind her head: three broad wave lobes
   const fan = [[-3, -10], [-11, -14.5], [-17, -10], [-17.5, -2], [-15, 4], [-17, 11], [-10, 15], [-4, 12], [2, 14], [12, 10], [14, 2], [12, -8], [6, -12]];
   s += form(smoothD(fan, true), P.hair, P.hairS, { sw: 1.15, frac: 0.35 }) + lineP(smoothD([[-5, -10], [-12, -11], [-15.5, -5]]), P.sheen, 0.6) + lineP(smoothD([[-9, -3], [-13, 3], [-11, 9]]), P.hairS, 0.4, `opacity="0.8"`);
-  s += `<g transform="rotate(${f(rot)})">${hp.back}</g>`;
+  s += `<g transform="translate(${f(hdx)},${f(hdy)}) rotate(${f(rot)})">${hp.back}</g>`;
   // neck 4 wide + the drawstring bow, both BEHIND the quilt; the near shoulder under the shawl
-  s += merged([{ d: tube([[2.4, 9], [4.6, 16.5]], [2.0, 2.2], { cap: 0.3 }), fill: P.skin, shade: P.skinS }], { ink: 1.0 });
-  s += merged([{ d: smoothD([[-8, 20], [-3, 15.5], [4, 15], [12, 13.5], [20, 16], [24, 26], [-8, 30]], true), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
-  s += bowSvg([4.8, 17.6], 8, P.gown, P.gownS, 0.9);
-  s += `<g transform="rotate(${f(rot)})">${hp.front}</g>`;
+  s += merged([{ d: tube([[2.4 + hdx, 9 + hdy], sp([4.6, 16.5], 1)], [2.0, 2.2], { cap: 0.3 }), fill: P.skin, shade: P.skinS }], { ink: 1.0 });
+  s += merged([{ d: smoothD([sp([-8, 20], 0.5), sp([-3, 15.5], 0.9), sp([4, 15], 1), sp([12, 13.5], 1), sp([20, 16], 0.8), sp([24, 26], 0.3), [-8, 30]], true), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
+  s += bowSvg(sp([4.8, 17.6], 1), 8, P.gown, P.gownS, 0.9);
+  s += `<g transform="translate(${f(hdx)},${f(hdy)}) rotate(${f(rot)})">${hp.front}</g>`;
   // the green shawl over the near shoulder, its knot at the throat
-  s += merged([{ d: smoothD([[-5, 20.5], [0, 16.6], [8, 15.2], [14, 16.5], [17, 21], [12, 29], [-3, 28]], true), fill: P.shawl, shade: P.shawlS }], { ink: 1.15 });
+  s += merged([{ d: smoothD([sp([-5, 20.5], 0.5), sp([0, 16.6], 0.9), sp([8, 15.2], 1), sp([14, 16.5], 1), sp([17, 21], 0.8), sp([12, 29], 0.4), [-3, 28]], true), fill: P.shawl, shade: P.shawlS }], { ink: 1.15 });
   s += lineP(vMarks([[-3, 27], [3, 28.4], [10, 27.6], [15.6, 23]], [6, 20], [0.9, 2.0]), P.shawlS, 0.3, `opacity="0.9"`);
   if (S.quilt) {   // grey stand-in for the sets' quilt: a shallow-U hem round the neck (0.55 head wide, 0.07 deep), the near shoulder lifts it 7
-    const q = [[-20, 31], [-9, 25], [-3, 20.5], [0, 20.8], [3, 21.6], [6, 20.8], [9, 16.8], [13.5, 14.2], [19, 11.8], [25, 8.4], [32, 6], [42, 5], [42, 44], [-20, 44]];
+    const q = [[-20, 31], [-9, 25], [-3, 20.5], [0, 20.8], [3, 21.6], [6, 20.8], [9, 16.8], [13.5, 14.2], [19, 11.8], [25, 8.4], [32, 6], [42, 5], [42, 44], [-20, 44]].map(([x, y], i) => i < 12 ? [x + 14 * sit * (1 - Math.max(0, x) / 60), y + 15 * sit * (i > 1 ? 1 : 0.4)] : [x, y]);   // sit: the stand-in's edge slides down to the lap
     s += `<path d="${smoothD(q, true)}" fill="#5a6aa0" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M26,24 Q36,20 46,26 M30,32 Q42,28 56,33" stroke="#44528a" stroke-width="0.8" fill="none"/>`;
   }
   // her left hand: a fist 7.2 wide, three lobes curled over the knot, the thumb across the top; the knot shows on both sides; the sleeve's cuff band in its shade
-  const fc = [10.2, 17.2];
-  s += merged([{ d: tube([[26, 28], [18, 23.6], [12.8, 21]], [3.4, 3.4, 2.8], { cap: 0.3 }), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
-  s += `<g transform="translate(12.4,21.4) rotate(-32)"><rect x="-3.1" y="-1" width="6.2" height="2.1" rx="0.8" fill="${P.gownS}" stroke="${INK}" stroke-width="0.6"/></g>`;
+  const fc = sp([10.2, 17.2], 0.9);   // the left fist rides up with the shoulder
+  s += merged([{ d: tube([[26, 28], sp([18, 23.6], 0.5), sp([12.8, 21], 0.9)], [3.4, 3.4, 2.8], { cap: 0.3 }), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
+  s += `<g transform="translate(${f(12.4 + sh(0.9)[0])},${f(21.4 + sh(0.9)[1])}) rotate(-32)"><rect x="-3.1" y="-1" width="6.2" height="2.1" rx="0.8" fill="${P.gownS}" stroke="${INK}" stroke-width="0.6"/></g>`;
   s += `<ellipse cx="${fc[0]}" cy="${fc[1] + 0.2}" rx="5.4" ry="2.6" fill="${P.shawl}" stroke="${INK}" stroke-width="0.8"/>` + lineP(`M${fc[0] - 4},${fc[1] + 1.6} q-1,2.4 -1.6,4.6 M${fc[0] + 4},${fc[1] + 1.6} q1.2,2.2 1.4,4.2`, P.shawl, 1.5) + lineP(`M${fc[0] - 5.2},${fc[1] + 0.4} l0.6,0.6 M${fc[0] + 5.2},${fc[1] + 0.4} l-0.6,0.6`, P.shawlS, 0.35);
   s += form(smoothD([[fc[0] - 3.6, fc[1] + 1.6], [fc[0] - 3.7, fc[1] - 1.2], [fc[0] - 1.8, fc[1] - 3.1], [fc[0] + 1.4, fc[1] - 3.2], [fc[0] + 3.6, fc[1] - 1.4], [fc[0] + 3.5, fc[1] + 1.8], [fc[0] + 0.2, fc[1] + 3.4]], true), P.skin, P.skinS, { sw: 1.0, frac: 0.35, rim: false });
   s += lineP(`M${fc[0] - 2.2},${fc[1] + 3} Q${fc[0] - 1.6},${fc[1] + 0.8} ${fc[0] - 2},${fc[1] - 1.4} M${fc[0] + 0.4},${fc[1] + 3.2} Q${fc[0] + 0.9},${fc[1] + 1} ${fc[0] + 0.4},${fc[1] - 1.2}`, P.skinS, 0.4);   // two inner lobe lines
   s += form(smoothD([[fc[0] - 3.8, fc[1] - 0.4], [fc[0] - 1.6, fc[1] - 2.6], [fc[0] + 2.2, fc[1] - 2.4], [fc[0] + 2.6, fc[1] - 1.2], [fc[0] - 1, fc[1] - 0.6]], true), P.skin, P.skinS, { sw: 0.8, frac: 0.3, rim: false });   // the thumb across the top
+  if (S.lap && sit > 0.02) {   // the patchwork quilt slid to her lap: a bulge of 14 cm squares (the sets lib's colours) over her hips, dashed stitches, a hem fold
+    const cols = ["#d99a3a", "#6a4a7a", "#3f5f9a", "#b8452f", "#cfae7c"], bx = 24 + 10 * sit, lapD = smoothD([[bx - 8, 40], [bx - 6, 26], [bx + 2, 19], [bx + 16, 17.5], [bx + 32, 19.5], [bx + 44, 26], [bx + 46, 40]], true), id = uid("lq");
+    s += `<g opacity="${f(clamp(sit * 3))}"><clipPath id="${id}"><path d="${lapD}"/></clipPath><g clip-path="url(#${id})">` + [0, 1, 2, 3].flatMap((i) => [0, 1].map((j) => `<rect x="${f(bx - 10 + i * 14.5)}" y="${f(14 + j * 14.5)}" width="14.5" height="14.5" fill="${cols[(i + 2 * j) % 5]}" stroke="#f0dcb0" stroke-width="0.35" stroke-dasharray="1.3 1" stroke-opacity="0.75"/>`)).join("") + `<path d="${smoothD([[bx - 8, 30], [bx + 12, 27], [bx + 46, 31]])} L${f(bx + 46)},40 L${f(bx - 8)},40 Z" fill="#000" opacity="0.16"/></g><path d="${lapD}" fill="none" stroke="${INK}" stroke-width="1.15" stroke-linejoin="round"/></g>`;
+  }
   return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(kk)})">${inkPx(s, kk)}</g>`, A: {} };
 }
 
@@ -2160,4 +2175,224 @@ export function bansheeDay(st = {}) {
   logHead({ owner: "banshee.day", head: [tw * k, -hcH * k], rot: 0, headH: 30 * k, headW: 20.5 * k, jaw: [tw * k, (-hcH + 8.4) * k], neckTop: [tw * k, (-hcH + 6) * k], neckBase: [0, -colH * k], k: 1, view: "back", hidden: true });
   if (S.mist) { const top = S.mist * 148; for (let j = 0; j < 3; j++) { const y0 = -top + j * top / 3, pts = []; for (let x = -300; x <= 300; x += 12) pts.push([x, y0 + 3 * Math.sin(x * 0.04 + j * 1.7 + t * 0.3)]); s += `<path d="${smoothD([...pts, [300, y0 + top / 3 + 30], [-300, y0 + top / 3 + 30]], true)}" fill="#eef0ea" opacity="${f(0.36 + 0.12 * j)}"/>`; } }
   return { svg: `<g class="banshee-day" transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(S.flip ? -k : k)},${f(k)})">${s}</g>`, A: { head: { x: (S.x ?? 0) + tw * k, y: (S.y ?? 0) - hcH * k } } };
+}
+
+// ================================================================== MISSING API (3 Dec 2026; SHOT-SPEC "MISSING API" 2, 3, 5, 7, 10). Nothing above this line is restyled.
+// USAGE (the director reads this block, not the code). cm, +y down; every function wraps itself: x, y = screen px, k = px per cm. Deterministic: t in, no clock.
+//   noraFist(st)   MISSING 2, shot 5: her RIGHT hand under the lifted pillow corner, wrist + 8 cm cuff coming from below. ORIGIN = the palm centre (the fist slot),
+//                  k 30 (the comb 11 cm = 330 px). open 0-1 (0 closed fist, back of the hand up; the palm turns up over 0-0.6, the lobes open 4th, 3rd, 2nd, 1st
+//                  from 0.12 to 0.67, the thumb last 0.68-0.94), comb true | false | { silverComb options } (default white hairs 30 cm, wet, glint 0.4, reach 0.3
+//                  leaning to reachDeg -60 on screen; across the palm, teeth toward the lobes, shown from open 0.3), palmMarks 0-1 (comb dents + arch), tremble 0-1
+//                  (6 Hz, default 0.3), armLen (8.6: the sleeve's length past the wrist, cm; the set's board hides its end), pillowY (-8: the lifted corner's edge, cm from the origin; the corner is 3 cm up, its cave shadow on the hand), ang (deg, 0 =
+//                  fingers up the screen), light 'W' | 'F' | 'E' (night shades of the straw), t, owner. Returns { svg, A: { wrist, palm, comb } } (screen px).
+//   nora({ pose: "n38-wake", x, y, k, lift, grip, palmMarks, expr, exprState })   MISSING 3, shot 38a: she lies on her LEFT side on the floor against the chair's front leg,
+//                  the camera behind her feet; ORIGIN = the floor point under her head; the head sits 11.3 cm above it (the spec's (530, 1518) at at(K38a, -0.8, 3.2)) and
+//                  turned 70 deg, her body runs to screen-right (out of frame), the right arm up with the open palm at hand = [-4.3, -45.8] (the seat edge, cm from the
+//                  origin), the left elbow braced on the floor. lift 0-1 (head up 7 cm + turns 38 deg toward the chair, shoulder rises 4), grip 0-1 (the lobes close on
+//                  nothing, 4th lobe first), palmMarks 0-1 (0.2), face: expr "N-wake" exprState 0 | 1 | 2 (or the face fields), light 'M'. A: { R, L, head }.
+//   noraBed({ ..., sit })   MISSING 10, shot 11b: sit 0-1 (default 0 = the unchanged lying bed pose): the head lifts (up 13, toward the foot 7) and uprights (tilt -20 -> -4),
+//                  the neck lengthens, the shoulders and the green shawl rise, the left fist rides up with them over its knot, the right elbow braces on the mattress (its
+//                  fist stays under the pillow), and quilt true draws the patchwork quilt SLIDING to her lap (sit 0 = tucked at the chin, sit 1 = at the hip: lapQuilt false
+//                  hides it so the set's own quilt stays). The set's quilt is drawn by the sets lib in front of the people when quiltFront is true: use quiltFront false.
+
+// ---- Nora's simple hand in cm (the house look: ONE merged silhouette, palm + four short joined lobes + a thumb, no knuckle lines). Origin = the palm centre, fingers up (-y),
+// a right hand seen from its back: thumb on the screen-left. o { curl (0-1 or [4]; lobe 0 = beside the thumb), thumb 0 (out) - 1 (across the front), roll 0 (back of the hand) - 1 (palm up,
+// the hand mirrors through edge-on at 0.5), flip (a left hand), marks 0-1 (comb dents, palm up only), pose 'open' | 'palm' (lobe lengths) }.
+const HL = { open: [3.0, 3.7, 3.4, 2.5], palm: [3.5, 3.9, 3.7, 3.1], fist: [0.7, 1.0, 0.85, 0.5] };
+function nrHand(o, P) {
+  const cu = (i) => clamp(Array.isArray(o.curl) ? (o.curl[i] ?? 0) : (o.curl ?? 0)), th = clamp(o.thumb ?? 0), roll = clamp(o.roll ?? 0), sx = Math.cos(Math.PI * roll) * (o.flip ? -1 : 1);
+  const X = (p) => [p[0] * sx, p[1]], parts = [], len = HL[o.pose === "palm" ? "palm" : "open"];
+  parts.push({ d: smoothD([[-3.1, 3.5], [-3.3, 0.5], [-3.2, -2.6], [-1.6, -3.1], [0, -3.2], [1.6, -3.1], [3.2, -2.6], [3.3, 0.5], [3.1, 3.5], [0, 4.1]].map(X), true), fill: P.skin, shade: P.skinS, frac: 0.34 });
+  const T0 = [[-2.6, 1.2], [-4.3, -0.4], [-5.6, -1.9]], T1 = [[-2.7, 1.6], [-2.2, -0.8], [-0.4, -1.3]], tp = T0.map((p, i) => [lerp(p[0], T1[i][0], th), lerp(p[1], T1[i][1], th)]);
+  const thumb = { d: tube(tp.map(X), [0.9, 0.85, 0.75], { cap: 0.9 }), fill: P.skin, shade: th < 0.5 ? P.skinS : null };
+  if (th < 0.5) parts.push(thumb);
+  const tips = [];
+  [-2.3, -0.77, 0.77, 2.3].forEach((x, i) => {
+    const c = ease(cu(i)), L = lerp(len[i], HL.fist[i], c), a = [-8, -2, 3, 9][i] * (1 - c) * D2R, tip = [x + Math.sin(a) * L, -2.5 - Math.cos(a) * L];
+    parts.push({ d: tube([X([x, -2.3]), X(tip)], [0.8, 0.76], { cap: 0.9 }), fill: P.skin, shade: null }); tips.push(X(tip));
+  });
+  if (th >= 0.5) parts.push(thumb);
+  let s = merged(parts, { ink: 1.05 });
+  if (roll > 0.5) {   // palm up: one crease and the comb's print
+    s += lineP(smoothD([[-2.3, -0.1], [-0.6, 0.9], [2.2, 0.1]].map(X)), P.skinS, 0.3, `opacity="0.7"`);
+    const m = clamp(o.marks ?? 0) * clamp((roll - 0.5) * 4);
+    if (m > 0.01) {
+      s += `<g opacity="${f(0.6 * m)}">` + lineP(smoothD([[-3.0, -1.5], [0, -2.4], [3.0, -1.5]].map(X)), P.marks, 0.3) + [-2.6, -1.9, -1.2, -0.5, 0.2, 0.9, 1.6, 2.3].map((x) => `<rect x="${f(x * sx - 0.17)}" y="-1.5" width="0.34" height="0.95" rx="0.15" fill="${P.marks}"/>`).join("") + `</g>`;
+    }
+  } else s += lineP(smoothD([[-2.4, -2.4], [0, -2.0], [2.6, -2.5]].map(X)), P.skinS, 0.28, `opacity="0.5"`);
+  return { svg: s, tips };
+}
+// a night shade of the straw pillow (the sets lib's #e6b866 / #c48f4e)
+const strawLight = (light) => { const m = light === "E" ? 0.55 : light === "F" ? 0.28 : 0; return [mix("#e6b866", "#3a3a78", m), mix("#c48f4e", "#2c2c60", m), mix("#5a3a2a", "#1a1a40", m)]; };
+export function noraFist(st = {}) {
+  const S = { ...st }, k = S.k ?? 30, light = S.light ?? "W", P = palNora(light, "night"), t = S.t ?? 0, open = clamp(S.open ?? 0), tre = S.tremble ?? 0.3, ang = S.ang ?? 0;
+  setLight(light, S.key ?? -1, false, k);
+  const roll = ease(clamp(open / 0.6)), cur = (i) => 1 - ease(clamp((open - (0.12 + 0.11 * (3 - i))) / 0.22)), thumb = 1 - ease(clamp((open - 0.68) / 0.26));
+  const dx = Math.sin(t * Math.PI * 2 * 6) * 0.12 * tre, dy = Math.cos(t * Math.PI * 2 * 7.8) * 0.1 * tre;
+  const hand = nrHand({ curl: [0, 1, 2, 3].map(cur), thumb, roll, marks: S.palmMarks ?? 0, pose: "open" }, P);
+  let g = "";
+  // the sleeve: the wrist at y 3.9, a gathered cuff 8 cm long (three fine gathers at 0.7 / 1.5 / 2.3 as Nora's cuffs, a hem line at 8); armLen (8.6 cm past the wrist) ends under the bed board / quilt, 50 runs off the frame
+  const aL = S.armLen ?? 8.6, arm = tube([[0, 3.7], [0, 3.7 + aL * 0.5], [0.1, 3.7 + aL]], [2.6, 2.8, 3.0], { cap: 0.2 });
+  g += merged([{ d: arm, fill: P.gown, shade: P.gownS, frac: 0.34 }], { ink: 1.1 });
+  g += lineP([0.7, 1.5, 2.3].map((o) => `M-2.9,${f(3.9 + o)} Q0,${f(3.9 + o + 0.25)} 2.9,${f(3.9 + o)}`).join(" "), P.gownS, 0.3, `opacity="0.9"`) + lineP(`M-3.2,${f(3.9 + 8)} Q0,${f(3.9 + 8.5)} 3.3,${f(3.9 + 8)}`, P.gownS, 0.5, `opacity="0.85"`);
+  g += hand.svg;
+  // a few wet white hair ends escaping between the lobes of the closed fist (they fade as the comb shows)
+  const peek = clamp(1 - open / 0.3);
+  if (peek > 0.02) g += [[-1.4, -3.6, -2.6, -6.6], [-0.2, -3.9, -0.9, -7.4], [1.0, -3.8, 1.6, -6.9], [2.2, -3.4, 3.6, -5.8]].map(([a, b, c, d], i) => { const p = `M${a},${b} Q${f((a + c) / 2 + 0.6)},${f((b + d) / 2)} ${c},${d}`; return `<g opacity="${f(peek)}">` + lineP(p, HAIRS.whiteEdge, 0.34) + lineP(p, HAIRS.white, 0.18) + `</g>`; }).join("");
+  // the lifted pillow corner: straw cloth, edge curve, the cloth's thickness, the cave shadow on the hand and the sheet under it
+  const e = S.pillowY ?? -8, [fS, fD, fK] = strawLight(light), edge = [[-34, e + 3.2], [-20, e + 1.5], [-8, e - 0.4], [2, e - 1.2], [12, e - 0.3], [22, e + 1.7], [34, e + 3.6]];
+  if (S.pillow !== false) {
+    const gid = uid("pg"), up = edge.map(([x, y]) => [x, y - 36]);
+    g += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0c18" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`;
+    g += `<path d="${smoothD(edge)} L34,${f(e + 9)} L-34,${f(e + 9)} Z" fill="url(#${gid})" transform="translate(0,${f(0)})" clip-path="url(#${gid}c)"/><clipPath id="${gid}c"><rect x="-34" y="${f(e - 0.5)}" width="68" height="9.5"/></clipPath>`;
+    const lip = edge.map(([x, y]) => [x, y + 1.0]);
+    g += `<path d="${smoothD(edge)} L${pt(lip[lip.length - 1])} ${smC(lip.slice().reverse())} Z" fill="${fD}" stroke="${INK}" stroke-width="0.7" stroke-linejoin="round"/>`;
+    g += `<path d="${smoothD(edge)} L34,${f(e - 40)} L-34,${f(e - 40)} Z" fill="${fS}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    const cid = uid("pc");
+    g += `<clipPath id="${cid}"><path d="${smoothD(edge)} L34,${f(e - 40)} L-34,${f(e - 40)} Z"/></clipPath><g clip-path="url(#${cid})">` + [3.2, 6.4, 9.6].map((o) => lineP(smoothD(edge.map(([x, y]) => [x, y - o])), fD, 0.55, `opacity="0.85"`)).join("") + `</g>`;
+  }
+  // the comb across the palm, teeth toward the lobes (rot 180), the white hairs leaning to the window
+  const combRot = 180 + (S.combTilt ?? -6), cs = ease(clamp((open - 0.3) / 0.2)) * (roll > 0.5 ? 1 : 0), cp = [0.05, 0.9];
+  if (S.comb !== false && cs > 0.01) {
+    const co = { light: ({ W: "W", F: "W", E: "N" })[light] ?? "W", hairs: "white", hairLen: 30, wet: 1, glint: 0.4, reach: 0.3, reachDeg: (S.reachDeg ?? -60) - combRot - ang, ...(typeof S.comb === "object" ? S.comb : {}) };
+    g += `<g opacity="${f(cs)}" transform="translate(${f(cp[0])},${f(cp[1])}) rotate(${f(combRot)})">${silverComb(co)}</g>`;
+  }
+  const R = ang * D2R, to = (p) => ({ x: +((S.x ?? 0) + (p[0] * Math.cos(R) - p[1] * Math.sin(R) + dx) * k).toFixed(1), y: +((S.y ?? 0) + (p[0] * Math.sin(R) + p[1] * Math.cos(R) + dy) * k).toFixed(1) });
+  const wr = to([0, 3.9]);
+  logArm({ owner: S.owner ?? "nora.fist", shoulder: [wr.x - Math.sin(R) * 46 * k, wr.y + Math.cos(R) * 46 * k], elbow: null, wrist: [wr.x, wr.y], k: 1, headH: null, handLen: 10 * k, sleeveW: 6 * k, cuff: [wr.x, wr.y], glove: [wr.x, wr.y], holding: false, edge: true });
+  return { svg: `<g class="nora-fist" transform="translate(${f((S.x ?? 0) + dx * k)},${f((S.y ?? 0) + dy * k)}) scale(${f(k)}) rotate(${f(ang)})">${inkPx(g, k)}</g>`, A: { wrist: wr, palm: to([0, 0]), comb: to(cp) } };
+}
+
+// ---- MISSING 3: n38-wake. A 2D two-bone solve in cm (shoulder S, wrist W, the elbow on the `pole` side)
+function ik2(Sh, W, a, b, pole) {
+  const d = sub2(W, Sh), L = Math.min(len2(d), a + b - 0.02), u = mul2(d, 1 / (len2(d) || 1)), x = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - x * x));
+  let n = [-u[1], u[0]]; if (n[0] * pole[0] + n[1] * pole[1] < 0) n = [-n[0], -n[1]];
+  return { E: add2(add2(Sh, mul2(u, x)), mul2(n, h)), W: add2(Sh, mul2(u, L)) };
+}
+NORA_POSES["n38-wake"] = { lying: "wake", light: "M", expr: ["N-wake", 0], palmMarks: 0.2, lift: 0, grip: 0 };
+function noraWake(S) {
+  const k = S.k ?? 17, light = S.light ?? "M", P = palNora(light, "night"), t = S.t ?? 0, lift = clamp(S.lift ?? 0), grip = clamp(S.grip ?? 0), sx = S.flip ? -1 : 1;
+  setLight(light, S.key ?? -1, !!S.flip, k);
+  const e = faceFrom("nora", S), hp = headParts("nora", { ...S, yaw: S.yaw ?? 28, e, hairSwing: 0 }, P);
+  const hc = [0.6 + 2.5 * lift, -11.3 - 7 * lift], rot = -70 + 38 * lift, shY = -25 - 4 * lift, br = Math.sin(t * Math.PI * 2 / 3.2) * (S.breathe ?? 0) * 0.25;
+  let s = `<ellipse cx="14" cy="0.4" rx="38" ry="3.2" fill="#000" opacity="0.2"/>`;
+  // the red hair spilled on the floor behind her head (the top of her head points to screen-left), strands in the shade tone
+  const hair = [[hc[0] - 3, hc[1] - 8], [hc[0] - 15, hc[1] - 6], [hc[0] - 29, hc[1] + 1], [hc[0] - 40, -3.5], [hc[0] - 27, -0.4], [hc[0] - 12, 0.2], [hc[0] - 2, hc[1] + 9], [hc[0] + 4, hc[1] + 2]];
+  s += form(smoothD(hair, true), P.hair, P.hairS, { sw: 1.1, frac: 0.35 }) + [[-9, -4.5, -26, -2.4], [-8, -7.5, -32, -2.8], [-6, -2, -20, -0.9]].map(([a, b, c, d]) => lineP(`M${f(hc[0] + a)},${f(hc[1] + b + 2)} Q${f(hc[0] + (a + c) / 2)},${f(hc[1] * 0.4 + d)} ${f(hc[0] + c)},${f(d)}`, P.sheen, 0.5, `opacity="0.85"`)).join("");
+  // the left arm braces on the floor (under her): the elbow far back, the forearm along the floor to the hand, flat; drawn after the torso
+  const eL = [30 - 2 * lift, -3.2], wL = [13 + 2 * lift, -2.9], handL = nrHand({ curl: 0, thumb: 0, roll: 0, flip: true, pose: "open" }, P);
+  const aL = Math.atan2(wL[0] - eL[0], -(wL[1] - eL[1])) * R2D;
+  const armL = merged([{ d: tube([eL, mid2(eL, wL), wL], [3.3, 3.1, 2.7], { cap: 0.4 }), fill: P.gown, shade: P.gownS }], { ink: 1.1 }) + `<g transform="translate(${pt(wL)}) rotate(${f(aL)}) translate(0,-3.9)">${handL.svg}</g>`;
+  const top = shY + br;
+  const dn = [-Math.sin(rot * D2R), Math.cos(rot * D2R)], base = [hc[0] + 14.5 * dn[0], hc[1] + 14.5 * dn[1]], neckS = attachedNeck({ base: { x: base[0], y: base[1] }, head: { x: hc[0], y: hc[1] }, rot, scale: 1, jaw: HD.nora.ry * HD.nora.chin * 0.9, wTop: 2.9, wBot: 3.3, skin: P.skin, skinS: P.skinS, lw: 1.1, owner: S.owner ?? "nora.wake", headH: 24, headW: 20, k, view: "front", hidden: false });
+  s += neckS;   // under the torso: the torso's edge covers its base
+  // the torso on its side: the shoulder rises, the back runs to screen-right and out of the frame
+  const tors = [[hc[0] + 6, hc[1] + 7], [hc[0] + 8, top + 8], [hc[0] + 14, top], [26, top - 0.5], [42, top + 2.5], [60, top + 5], [80, top + 6], [80, 0], [hc[0] + 14, 0], [hc[0] + 8, -4]];
+  s += merged([{ d: smoothD(tors, true), fill: P.gown, shade: P.gownS, frac: 0.3 }], { ink: 1.25 });
+  s += lineP(smoothD([[hc[0] + 12, -3.5], [22, top + 11], [34, top + 13]]), P.gownS, 0.5, `opacity="0.8"`) + lineP(smoothD([[40, -4], [48, top + 12], [58, top + 14]]), P.gownS, 0.45, `opacity="0.7"`);
+  // the green shawl over the shoulder
+  const shw = [[hc[0] + 7, top + 10], [hc[0] + 10, top + 1.5], [hc[0] + 18, top - 1], [hc[0] + 27, top + 1.5], [hc[0] + 29, top + 9], [hc[0] + 22, top + 13], [hc[0] + 13, top + 13]];
+  s += form(smoothD(shw, true), P.shawl, P.shawlS, { sw: 1.15, frac: 0.36 }) + lineP(vMarks([shw[3], shw[4], shw[5]], [hc[0] + 18, top + 5], [0.9, 2.0]), P.shawlS, 0.3, `opacity="0.9"`);
+  s += armL;   // the braced forearm lies along the floor in front of the torso
+  // the neck, then the head (turned 70 -> 32 deg, face up toward the chair)
+  // (the neck is drawn under the torso above)
+  s += `<g transform="translate(${pt(hc)}) rotate(${f(rot)})">${hp.back}${hp.front}</g>`;
+  // the right arm (the upper one): up over her head, the open empty palm on the seat edge; the lobes close on nothing, the 4th lobe first
+  const hand = S.hand ?? [-4.3, -45.8], shR = [hc[0] + 14, top + 3.5], fdir = [0.2, -1], wR0 = [hand[0] - fdir[0] * 3.7, hand[1] - fdir[1] * 3.7];
+  const iz = ik2(shR, wR0, CHR.nora.lu, CHR.nora.lf, S.pole ?? [0.8, -0.5]), ang = Math.atan2(iz.W[0] - iz.E[0], -(iz.W[1] - iz.E[1])) * R2D;
+  const cur = (i) => ease(clamp((grip - (3 - i) * 0.1) / 0.6)), hR = nrHand({ curl: [0, 1, 2, 3].map(cur), thumb: ease(clamp((grip - 0.2) / 0.8)) * 0.6, roll: 0.82, marks: S.palmMarks ?? 0.2, pose: "palm" }, P);
+  s += merged([{ d: tube([shR, mid2(shR, iz.E), iz.E, mid2(iz.E, iz.W, 0.5), iz.W], [3.3, 3.2, 3.4, 3.5, 2.75], { cap: 0.35 }), fill: P.gown, shade: P.gownS }], { ink: 1.15 });
+  s += lineP([0.7, 1.5, 2.3].map((o) => { const u = nrm2(sub2(iz.W, iz.E)), c = sub2(iz.W, mul2(u, o)), nn = [-u[1], u[0]]; return `M${pt(add2(c, mul2(nn, 2.6)))} L${pt(sub2(c, mul2(nn, 2.6)))}`; }).join(" "), P.gownS, 0.35, `opacity="0.9"`);
+  s += `<g transform="translate(${pt(iz.W)}) rotate(${f(ang)}) translate(0,-3.9)">${hR.svg}</g>`;
+  const px = (p) => ({ x: +((S.x ?? 0) + sx * p[0] * k).toFixed(1), y: +((S.y ?? 0) + p[1] * k).toFixed(1) });
+  logArm({ owner: "nora.wake.R", shoulder: [...shR], elbow: [...iz.E], wrist: [...iz.W], k, headH: 24, headW: 20, handLen: 13.5, sleeveW: 6.6, cuff: [...iz.W], glove: [...iz.W], side: true, holding: false, fore: 1 });
+  logArm({ owner: "nora.wake.L", shoulder: [hc[0] + 14, -8], elbow: [...eL], wrist: [...wL], k, headH: 24, headW: 20, handLen: 13.5, sleeveW: 6.6, cuff: [...wL], glove: [...wL], side: true, holding: false, fore: 0.6, under: true });
+  return { svg: `<g class="bp-nora-wake" transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(sx * k)},${f(k)})">${inkPx(s, k)}</g>`, A: { R: { ...px(iz.W), ang }, L: px(wL), head: px(hc) } };
+}
+
+// ================================================================== MISSING 5: bansheeLocks(st): loose wet locks coming through the window gap (shots 17, 20b, 22)
+//   bansheeLocks({ from: [[x0, y0], [x1, y1]] (screen px: the gap line the locks pass; they are drawn only on the room side of it), dir: [dx, dy] (unit screen vector INTO the room,
+//     default: the line's normal pointing to `toward`, else to screen-left), toward: { x, y } (screen px of what they lean to: the comb), n (1: how many; spread along the line), len (cm of
+//     one lock, 40: the rest is outside the wall), reach (cm of the lock inside the room: 0 = not in, 8 = shot 17's slide, 25-60 = a whip), lean 0-1 (hairReach: the free end turns up to
+//     60 deg toward `toward`), whip 0-1 (the lash: an S-wave of up to 7 cm runs along the lock, phase = whip, strongest mid-lash), droop (0.045: wet weight, how fast the free end turns down), w (3.0: cm across at the root),
+//     k (px per cm at the gap, 17), light "O" (the gap colours), t, seed, locks: [{ at 0-1 along the line, reach, lean, whip, len, w }] overrides n })
+//   Each lock tapers 2.4 -> 0.6 cm with one bead and a strand line (the Banshee's loose lock, the same look as her hair). Returns { svg, A: { tips: [{ x, y }] } } (screen px).
+export function bansheeLocks(st = {}) {
+  const S = { ...st }, k = S.k ?? 17, C = bbC(k), light = S.light ?? "O", P = bansheePal(light, S);
+  setLight(light, S.key ?? -1, false);
+  const [a, b] = S.from ?? [[0, 0], [0, 100]], ll = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / ll, uy = (b[1] - a[1]) / ll;
+  let d = S.dir;
+  if (!d) { let nx = -uy, ny = ux; const tw = S.toward ? [S.toward.x - a[0], S.toward.y - a[1]] : [-1, 0]; if (nx * tw[0] + ny * tw[1] < 0) { nx = -nx; ny = -ny; } d = [nx, ny]; }
+  const dl = Math.hypot(d[0], d[1]) || 1; d = [d[0] / dl, d[1] / dl];
+  const list = S.locks ?? Array.from({ length: S.n ?? 1 }, (_, i) => ({ at: (i + 0.5) / (S.n ?? 1) })), fill = mix(P.hair, P.hairL ?? P.hair, 0.4), tips = [], N = 14, th0 = Math.atan2(d[1], d[0]);
+  const adiff = (x, y) => Math.atan2(Math.sin(x - y), Math.cos(x - y));
+  let out = "";
+  list.forEach((L, i) => {
+    const sd = (S.seed ?? 0) + i * 3.7, reach = L.reach ?? S.reach ?? 8, len = L.len ?? S.len ?? 40, lean = clamp(L.lean ?? S.lean ?? 0), whip = clamp(L.whip ?? S.whip ?? 0), w0 = L.w ?? S.w ?? 3.0;
+    if (reach <= 0.05) return;
+    const droop = (S.droop ?? 0.045) * (1 - 0.85 * Math.sin(Math.PI * whip)), at = L.at ?? 0.5, root = [a[0] + (b[0] - a[0]) * at, a[1] + (b[1] - a[1]) * at];
+    let dTh = 0;
+    if (S.toward) dTh = clamp(adiff(Math.atan2(S.toward.y - root[1], S.toward.x - root[0]), th0), -1.05, 1.05);   // the free end turns up to 60 deg
+    const s0 = -Math.min(8, Math.max(0, len - reach)), ds = (reach - s0) / N, ph = hash(sd) * 6.28, pts = [[d[0] * s0, d[1] * s0]];
+    let ang = th0, p = pts[0];
+    for (let j = 1; j <= N; j++) {
+      const s = s0 + ds * j, u1 = clamp(s / reach), u0 = clamp((s - ds) / reach);
+      ang += lean * dTh * (Math.pow(u1, 1.5) - Math.pow(u0, 1.5));
+      if (s > 0) ang += adiff(Math.PI / 2, ang) * clamp(droop * 0.3 * s * ds, 0, 0.3);
+      p = [p[0] + Math.cos(ang) * ds, p[1] + Math.sin(ang) * ds];
+      let q = p;
+      if (whip > 0) { const wv = 7 * Math.pow(Math.sin(Math.PI * whip), 0.7) * Math.sin(2 * Math.PI * (s / 22) - 2 * Math.PI * 1.5 * whip + ph) * clamp(s / 10); q = [p[0] - Math.sin(ang) * wv, p[1] + Math.cos(ang) * wv]; }
+      pts.push(q);
+    }
+    out += `<g transform="translate(${f(root[0])},${f(root[1])}) scale(${f(k)})">${looseLock(pts, w0, 0.6, P, C, { fill, strand: P.strand, beadK: 1.1 })}</g>`;
+    const e = pts[pts.length - 1]; tips.push({ x: +(root[0] + e[0] * k).toFixed(1), y: +(root[1] + e[1] * k).toFixed(1) });
+  });
+  const big = 4000, cid = uid("bl"), quad = [[a[0] - ux * big, a[1] - uy * big], [b[0] + ux * big, b[1] + uy * big], [b[0] + ux * big + d[0] * big, b[1] + uy * big + d[1] * big], [a[0] - ux * big + d[0] * big, a[1] - uy * big + d[1] * big]];
+  return { svg: `<clipPath id="${cid}"><path d="${polyD(quad)}"/></clipPath><g class="banshee-locks" clip-path="url(#${cid})">${out}</g>`, A: { tips } };
+}
+
+// ================================================================== MISSING 7: the Banshee combs at the window (shot 34b) + Granny's hair answering her stroke (shot 34a)
+//   bansheeCombing(st)   drawn on top of bansheeGlass(...) in the same aperture clip, SAME x, y, k, recede, headTilt as that call (origin = the face centre): her right hand (BH6) draws the
+//                        silver comb down ONE lock of the screen-side curtain while her left hand (BH8) holds the lock taut at the temple. stroke 0-1 (the comb from the temple to the sill),
+//                        smooth 0-1 (the lock behind the comb is a smooth bright ribbon, 1; 0 = it has sprung back to its crimped, beaded strands: set smooth 1 -> 0 over the lift),
+//                        side +1 | -1 (the combed curtain on screen; +1 = screen-right, the side of Granny's comb), sill (27: cm from the face centre to the sill), comb { silverComb options },
+//                        light 'G', glassLight, t. Returns { svg, A: { comb, R, L } } (screen px). armcheck: both arms are logged (edge: they come from below / outside the pane).
+//   granny({ ..., hairComb: { at 0-1, smooth 0-1 } })   Granny's freed hair (unbind 1) answers the comb: at = where the comb is along the hair (0 root, 1 tip: stroke 1 = 0.15 -> 0.75 as W.R
+//                        goes from the temple to the chest), smooth = the 10 cm behind the comb lie smooth, drawn together and sheened, the hair ahead of it is pushed up and ruffled; 1 -> 0 on
+//                        the lift lets it spring back. The same stroke number drives both (the match cut of 34a -> 34b).
+export function bansheeCombing(st = {}) {
+  const S = { ...st }, rec = clamp(S.recede ?? 0), k = (S.k ?? 17) * (1 - 0.28 * rec), C = bbC(k), light = S.light ?? "G", P = bansheePal(light, { glassLight: (S.glassLight ?? 1) * (1 - clamp(rec / 0.6)) }), t = S.t ?? 0;
+  setLight(light, S.key ?? -1, false);
+  const sg = S.side ?? 1, stroke = clamp(S.stroke ?? 0), smooth = clamp(S.smooth ?? 1), sill = S.sill ?? 27, ox = S.x ?? 0, oy = S.y ?? 0;
+  const path = [[sg * 11.5, -6], [sg * 15.5, 0], [sg * 17.6, 9], [sg * 18.6, 19], [sg * 19.2, sill + 1]], pts = [];
+  for (let i = 0; i < path.length - 1; i++) for (let j = 0; j < 6; j++) pts.push(mid2(path[i], path[i + 1], j / 6)); pts.push(path[path.length - 1]);
+  const L = plen(pts), tot = L[L.length - 1], sc = stroke * tot, c = atLen(pts, L, sc)[0], up = pts.filter((_, i) => L[i] <= sc).concat([c]), dn = [c].concat(pts.filter((_, i) => L[i] > sc));
+  let g = "";
+  // beyond the comb: the crimped strands, three thin wavy lines with a bead each (what has not been combed yet)
+  if (dn.length > 1) {
+    const crimp = 1 - 0.85 * smooth * 0, Ld = plen(dn), td = Ld[Ld.length - 1];
+    for (let q = -1; q <= 1; q++) {
+      const w = [];
+      for (let j = 0; j <= 16; j++) { const [p, dv] = atLen(dn, Ld, td * j / 16), n = nrm2(dv), off = q * 0.9 + 0.8 * crimp * Math.sin(j * 1.1 + q * 2 + sc * 0.3) * (j / 16 + 0.2); w.push([p[0] - n[1] * off, p[1] + n[0] * off]); }
+      g += lineP(smoothD(w), INK, C.ow * 1.3) + lineP(smoothD(w), q ? P.strand : P.hair, 0.55);
+      const e = w[w.length - 1]; g += beadSvg(e[0], e[1] + 0.5, P, C, 1);
+    }
+  }
+  // behind the comb: one smooth ribbon (the lock combed flat), a bright line down it
+  if (up.length > 1 && smooth > 0.02) {
+    const Lu = plen(up), tu = Lu[Lu.length - 1], rib = [];
+    for (let j = 0; j <= 10; j++) rib.push(atLen(up, Lu, tu * j / 10)[0]);
+    const wd = rib.map((_, j) => lerp(1.9, 1.5, j / 10) * (0.55 + 0.45 * smooth));
+    g += `<path d="${tube(rib, wd, { cap: 0.4 })}" fill="${mix(P.hair, "#ffffff", 0.35 * smooth)}" stroke="${INK}" stroke-width="${f(C.iw)}" stroke-linejoin="round"/>` + lineP(smoothD(rib.map(([x, y]) => [x - 0.35 * sg, y])), "#ffffff", 0.4, `opacity="${f(0.85 * smooth)}"`) + lineP(smoothD(rib.map(([x, y]) => [x + 0.5 * sg, y])), P.strand, 0.18, `opacity="0.8"`);
+  }
+  g = `<g transform="translate(${f(ox)},${f(oy)}) scale(${f(k)})">${g}</g>`;
+  // the hands: right (the comb) from the outside of the pane and below, left holding the lock at the temple
+  const angR = sg * -70, fd = (a) => [Math.sin(a * D2R), -Math.cos(a * D2R)], fR = fd(angR), wR = [c[0] - fR[0] * 7.5, c[1] - fR[1] * 7.5];
+  const angL = sg * -105, fL = fd(angL), wL = [path[0][0] - fL[0] * 8.5, path[0][1] - fL[1] * 8.5];
+  const px = (p) => ({ x: +(ox + p[0] * k).toFixed(1), y: +(oy + p[1] * k).toFixed(1) });
+  const hR = bansheeHand({ pose: "BH6", light, ts: -sg, fore: 24, sleeve: true, k, x: px(wR).x, y: px(wR).y, ang: angR, comb: { light: "G", hairs: "white", hairLen: 10, wet: 1, glint: 0.3, ...(S.comb ?? {}) }, combRot: S.combRot ?? 0, glassLight: S.glassLight });
+  const hL = bansheeHand({ pose: "BH8", light, ts: -sg, fore: 24, sleeve: true, k, x: px(wL).x, y: px(wL).y, ang: angL, glassLight: S.glassLight });
+  for (const [o, w, sh] of [["banshee.comb.R", wR, wR[1] + 24], ["banshee.comb.L", wL, wL[1] + 24]]) { const wp = px(w); logArm({ owner: o, shoulder: [wp.x + sg * 20 * k, wp.y + (sh - w[1]) * k], elbow: null, wrist: [wp.x, wp.y], k: 1, headH: 30 * k, handLen: 27 * k, sleeveW: 7.5 * k, cuff: [wp.x, wp.y], glove: [wp.x, wp.y], holding: o.endsWith("R"), edge: true }); }
+  void t;
+  return { svg: g + hR.svg + hL.svg, A: { comb: px(c), R: px(wR), L: px(wL) } };
 }

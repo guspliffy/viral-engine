@@ -6,12 +6,17 @@
 //   BPSHEET=props       "props-people" sheet: silver comb (hairs, glint), tongs whole / hot / crushed, wooden comb, knitting, and each in a hand
 //   BPSHEET=phone       "phone-people" sheet: turnaround + key faces in 360 x 640 cells (what a phone shows)
 //   BPSHEET=check       a timeline of poses (one per second) for tools/svg2d/armcheck.mjs and headcheck.mjs; draw(t) shows pose number floor(t)
+//   BPSHEET=missing     the five people APIs of SHOT-SPEC "MISSING API" 2, 3, 5, 7, 10 in their shots' framings (full 1080 x 1920 frames, three time steps each,
+//                       draw(t) shows step floor(t)); also the timeline for armcheck / headcheck:
+//                       BPSHEET=missing node tools/svg2d/render.mjs tools/svg2d/scenes/banshee-people-sheet.mjs <dir>/m.mp4 --stills 0.5,1.5,... --dir <dir>
+//                       then montage the stills (labels live on the sheet only), see MISS_LIST below for the ids and times
 // Render (repo root; a still is named <out>-<t>.png, here t = 0.5):
 //   BPSHEET=turn node tools/svg2d/render.mjs tools/svg2d/scenes/banshee-people-sheet.mjs <dir>/turn.mp4 --stills 0.5 --dir <dir>
 // Checks:  BPSHEET=check node tools/svg2d/armcheck.mjs tools/svg2d/scenes/banshee-people-sheet.mjs --lib tools/svg2d/lib/legend-banshee-people.mjs
 //          BPSHEET=check node tools/svg2d/headcheck.mjs tools/svg2d/scenes/banshee-people-sheet.mjs --lib tools/svg2d/lib/legend-banshee-people.mjs
 import * as B from "../lib/legend-banshee-people.mjs";
 const MODE = process.env.BPSHEET || "turn";
+const BS = MODE === "missing" ? await import("../lib/legend-banshee-sets.mjs") : null;   // the sets lib is only read, and only for the "missing" sheet
 export const FPS = 30;
 const CW = 640, LAB = 64, GAP = 0;
 const BGS = { W: "#8d8b94", F: "#4a3f5e", E: "#2e3a66", M: "#c9bfa4", D: "#9a9aa0" };
@@ -57,8 +62,21 @@ if (MODE === "check") {
   DUR0 = CHECK.length;
   W0 = 1080; H0 = 1920;
 }
+// the "missing" sheet: [id, label, u steps (seconds into the shot)] ; T0 = the shot's start on the 1x timeline (SHOT-SPEC)
+const MISS_LIST = [
+  ["fist", "MISSING 2  noraFist  shot 5 (10.35)", [0.10, 0.40, 0.70]],
+  ["wake", "MISSING 3  n38-wake  shot 38a (90.42)", [0.10, 0.45, 0.90]],
+  ["lock17", "MISSING 5  bansheeLocks  shot 17 (39.60)", [1.30, 1.65, 1.95]],
+  ["lock20b", "MISSING 5  bansheeLocks  shot 20b (47.30)", [0.20, 0.60, 1.00]],
+  ["lock22", "MISSING 5  bansheeLocks  shot 22 (50.07)", [0.35, 0.50, 0.75]],
+  ["comb34a", "MISSING 7  Granny hairComb  shot 34a (77.92)", [0.10, 0.80, 1.70]],
+  ["comb34b", "MISSING 7  bansheeCombing  shot 34b (79.87)", [0.10, 0.80, 1.50]],
+  ["sit11b", "MISSING 10  noraBed sit  shot 11b (24.50)", [0.00, 0.50, 1.20]],
+];
+const MISS = MODE === "missing" ? MISS_LIST.flatMap(([id, label, us]) => us.map((u) => ({ id: `${id}:u${u.toFixed(2)}`, item: id, label, u }))) : [];
+if (MODE === "missing") { DUR0 = MISS.length; W0 = 1080; H0 = 1920; }
 export const W = W0, H = H0, DUR = DUR0;
-export const TIMELINE = MODE === "check" ? CHECK.map(([w, p, v, c], i) => ({ id: `${w}:${p}${v ? ":" + v : ""}${c ? ":" + c : ""}`, at: i, end: i + 1 })) : [{ id: "sheet", at: 0, end: 1 }];
+export const TIMELINE = MODE === "missing" ? MISS.map((m, i) => ({ id: m.id, at: i, end: i + 1 })) : MODE === "check" ? CHECK.map(([w, p, v, c], i) => ({ id: `${w}:${p}${v ? ":" + v : ""}${c ? ":" + c : ""}`, at: i, end: i + 1 })) : [{ id: "sheet", at: 0, end: 1 }];
 
 const stNora = (o) => ({ ...o });
 function turn() {
@@ -206,8 +224,70 @@ function check(t) {
   const r = who === "nora" ? B.nora(o) : B.granny(o);
   return rect(0, 0, W, H, "#8d8b94") + r.svg;
 }
+
+// ---------------------------------------------------------------- the "missing" sheet: each API in its shot's framing (SHOT-SPEC), full 1080 x 1920 frames
+const cl01 = (v) => Math.max(0, Math.min(1, v)), E01 = (v) => B.ease(cl01(v));
+const PCm = (c, X, Z, Y = 0) => { const p = BS.PC(c, X, Y, Z); return { x: p.x, y: p.y, k: p.s / 100 }; };
+const camG = (k, cx, cy, dx, dy, inner) => `<g transform="translate(${dx},${dy}) translate(${cx},${cy}) scale(${k}) translate(${-cx},${-cy})">${inner}</g>`;
+const T0 = { fist: 10.35, wake: 90.42, lock17: 39.60, lock20b: 47.30, lock22: 50.07, comb34a: 77.92, comb34b: 79.87, sit11b: 24.50 };
+const K = {
+  K38a: { x: -0.2, y: 0.6, z: 2.5, yaw: -39.87, f: 1567, h0: 690 }, K17: { x: 1.6, y: 1.25, z: 3.5, yaw: 75.82, f: 1671, h0: 809 }, K18: { x: 2.05, y: 1.55, z: 3.6, yaw: 88.24, f: 975, h0: 307 },
+  K22: { x: 2.25, y: 1.22, z: 3.4, yaw: 74.47, f: 1925, h0: 898 }, K34a: { x: 0.3, y: 1.05, z: 2.2, yaw: -47.51, f: 1972, h0: 820 }, K34b: { x: 1.9, y: 1.25, z: 3.8, yaw: 90, f: 1330, h0: 838 },
+};
+const sceneFist = (u, T) => {   // shot 5: the frame-0 set only, in cam(3.2, 455, 1800, 85, -650); the fist slot lands at (540, 1150)
+  const r = BS.room(BS.frame0Cam(0), T, { ...BS.lightState("night-calm"), face: false });
+  const hand = B.noraFist({ x: 455, y: 1800, k: 30 / 3.2, light: "W", open: E01((u - 0.25) / 0.33), palmMarks: 0.5, tremble: 0.3, t: T });   // drawn inside the cam group: 30 px/cm on screen, between back and front like Nora
+  return BS.defs() + camG(3.2, 455, 1800, 85, -650, r.outside + r.back + `<g style="filter:brightness(0.92)">${hand.svg}</g>` + r.front + r.light) + BS.vignette();
+};
+const sceneWake = (u, T) => {   // shot 38a: morning, K38a, Nora at at(K38a, -0.8, 3.2); u 0-0.30 eyes to slits, 0.30-0.60 the lobes close on nothing, 0.60-1.00 the head lifts
+  const st = BS.lightState("morning"), r = BS.room(K.K38a, T, { ...st }), n = PCm(K.K38a, -0.8, 3.2);
+  const nora = B.nora({ pose: "n38-wake", x: n.x, y: n.y, k: n.k, light: "M", t: T, grip: E01((u - 0.30) / 0.30), lift: E01((u - 0.60) / 0.40), exprState: u < 0.6 ? 0 : 1, palmMarks: 0.2 });
+  return BS.defs() + r.outside + r.back + nora.svg + r.front + r.light + BS.grade() + BS.vignette();
+};
+const sceneSit = (u, T) => {   // shot 11b: the frame-0 set from Granny's place, cam(1.25, 300, 1590, 60, -90); Nora's face -> (360, 1500)
+  const r = BS.room(BS.frame0Cam(0), T, { ...BS.lightState("night-calm"), face: false }), nr = r.slots.nora, sit = E01((u - 0.1) / 1.1);
+  const nora = B.noraBed({ x: nr.x, y: nr.y, k: nr.s / 100, light: "W", expr: "N-guilty", exprState: u < 1.1 ? 0 : 1, sit, lap: true, t: T });
+  return BS.defs() + camG(1.25, 300, 1590, 60, -90, r.outside + r.back + `<g style="filter:brightness(0.92)">${nora.svg}</g>` + r.front + r.light + BS.grade()) + BS.vignette();
+};
+const sceneLock17 = (u, T) => {   // shot 17: the latch has lifted, the casement open 0.12; one lock slides 8 cm in over the sill and withdraws (u 1.3-2.0)
+  const post = u >= 1.2, r = BS.room(K.K17, T, { ...BS.lightState(post ? "night-threat" : "night-calm"), latch: 1, open: 0.12, lean: E01((u - 0.9) / 0.3), candle: post ? 0 : 1, smoke: E01((u - 1.2) / 0.9) });
+  const reach = 8 * Math.sin(Math.PI * cl01((u - 1.3) / 0.7)), L = B.bansheeLocks({ from: [[892, 1075], [892, 1160]], dir: [-1, 0.06], n: 1, reach, len: 30, k: 17, seed: 2, t: T });
+  return BS.defs() + r.outside + r.back + L.svg + r.front + r.light + BS.grade() + BS.vignette();
+};
+const sceneLock20b = (u, T) => {   // shot 20b: K18, the hand open on the sill, the comb comes up on the tongs; two locks lean toward the comb
+  const r = BS.room(K.K18, T, { ...BS.lightState("night-threat"), open: 0.12 }), cx = 520 + 80 * E01(u / 1.12), cy = 1700 - 620 * E01(u / 1.12);
+  const hand = B.bansheeHand({ pose: "BH4", light: "O", ts: -1, fore: 14, sleeve: true, k: 15, x: 643, y: 980, ang: 0 });
+  const L = B.bansheeLocks({ from: [[636, 912], [634, 975]], toward: { x: cx, y: cy }, n: 2, reach: 22, len: 40, w: 3.8, lean: E01((u - 0.1) / 0.8), k: 15, seed: 5, t: T });
+  const comb = `<g transform="translate(${cx},${cy}) rotate(8) scale(15)">${B.silverComb({ light: "S", hairs: "white", hairLen: 14 })}</g>`;
+  return BS.defs() + r.outside + r.back + hand.svg + L.svg + comb + r.front + r.light + BS.grade() + BS.vignette();
+};
+const sceneLock22 = (u, T) => {   // shot 22: K22, her face in the gap; two long locks whip into the room (u 0.30-0.95)
+  const r = BS.room(K.K22, T, { ...BS.lightState("night-threat"), open: 0.3 }), wh = cl01((u - 0.3) / 0.65);
+  const head = B.bansheeHead({ view: "front", light: "O", body: true, hairLen: 70, k: 29.6, x: 461, y: 957, lookY: -0.2, look: -0.2, eyeOpen: 1.3, t: T, wail: u < 0.3 ? 0.5 : 0.5 + 0.5 * E01((u - 0.3) / 0.17) });
+  const L = B.bansheeLocks({ from: [[330, 700], [330, 1000]], dir: [1, 0.1], locks: [{ at: 0.3, reach: 55 * E01(wh * 1.6), whip: wh, len: 80 }, { at: 0.75, reach: 40 * E01(wh * 1.6), whip: cl01(wh * 1.1), len: 70 }], k: 29.6, seed: 9, t: T });
+  return BS.defs() + r.outside + `<clipPath id="bpC22"><path d="${r.window.clip}"/></clipPath>` + `<g clip-path="url(#bpC22)">${head.svg}</g>` + r.back + L.svg + r.front + r.light + BS.grade() + BS.vignette();
+};
+// frame 0's Banshee (copied from banshee-creature-sheet.mjs lines 36-59: f0Pane, f0Her, f0Key; the board copies them verbatim)
+const f0Pane = (w) => { const G = w.glass; return { x0: Math.min(...G.map((p) => p.x)), x1: Math.max(...G.map((p) => p.x)), y0: Math.min(...G.map((p) => p.y)), y1: Math.max(...G.map((p) => p.y)) }; };
+const f0Her = (t, w, o = {}) => { const pane = f0Pane(w), sc = (pane.x1 - pane.x0) / 766; return B.bansheeGlass({ x: pane.x0 + 0.4543 * (pane.x1 - pane.x0), y: pane.y0 + 0.4 * (pane.y1 - pane.y0), k: 17 * sc, pane, sillY: w.sillTop ?? pane.y1 - 60 * sc, t, wail: 0.15, press: 1, fog: 0.1, hairSpread: 0.6, headTilt: -12, lookY: -0.6, look: 0.1, glassLight: 1, light: "G", owner: o.owner ?? "frame0.her", ...o.her }); };
+const sceneComb34a = (u, T) => {   // shot 34a: Granny combs her grey hair, stroke 1 over u 0-1.40, a 3-frame catch at 0.80, the lift 1.40-1.90 (W.R [-5,104,26] -> [-6,60,24])
+  const r = BS.room(K.K34a, T, { ...BS.lightState("night-threat") }), g = PCm(K.K34a, -1.03, 3.3), s1 = E01(u / 1.4), lift = E01((u - 1.4) / 0.5);
+  const R = [-5 + (-6 + 5) * s1, 104 + (60 - 104) * s1, 26 - 2 * s1], at = 0.15 + 0.6 * s1;
+  const gr = B.granny({ pose: "g34-combing", x: g.x, y: g.y, k: g.k, light: "F", key: 1, t: T, W: { R, L: [9, 92, 26] }, hairComb: { at, smooth: (1 - lift) * 1 } });
+  return BS.defs() + r.outside + r.back + gr.svg + r.front + r.light + BS.grade() + BS.vignette();
+};
+const sceneComb34b = (u, T) => {   // shot 34b: the Banshee combs hers: the same stroke (u 0-1.40, catch 0.80, lift 1.40-1.65)
+  const r = BS.room(K.K34b, T, { ...BS.lightState("night-threat") }), w = r.window, s1 = E01(u / 1.4), lift = E01((u - 1.4) / 0.25);
+  const her = f0Her(T, w, { her: { press: 0, recede: 0.35, glassLight: 0.5, headTilt: 10, look: 0.1, lookY: -0.15, expr: "B-keen" } });
+  const pane = f0Pane(w), sc = (pane.x1 - pane.x0) / 766;
+  const cb = B.bansheeCombing({ x: pane.x0 + 0.4543 * (pane.x1 - pane.x0), y: pane.y0 + 0.4 * (pane.y1 - pane.y0), k: 17 * sc, recede: 0.35, headTilt: 10, stroke: 0.15 + 0.6 * s1, smooth: 1 - lift, glassLight: 0.5, t: T });
+  return BS.defs() + r.outside + `<clipPath id="bpC34"><path d="${w.clip}"/></clipPath><g clip-path="url(#bpC34)">${her.svg}${cb.svg}</g>` + r.back + r.front + r.light + BS.grade() + BS.vignette();
+};
+const SCENES = { comb34a: sceneComb34a, comb34b: sceneComb34b, fist: sceneFist, wake: sceneWake, sit11b: sceneSit, lock17: sceneLock17, lock20b: sceneLock20b, lock22: sceneLock22 };
+
 export function draw(t) {
   B.resetIds();
+  if (MODE === "missing") { BS.resetIds(); const m = MISS[Math.min(MISS.length - 1, Math.floor(t))], T = T0[m.item] + m.u; return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${(SCENES[m.item] ?? (() => ""))(m.u, T)}</svg>`; }
   let body;
   if (MODE === "turn") body = turn(); else if (MODE === "faces") body = faces(); else if (MODE === "poses") body = poses(); else if (MODE === "props") body = props(); else if (MODE === "phone") body = phone(); else body = check(t);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
