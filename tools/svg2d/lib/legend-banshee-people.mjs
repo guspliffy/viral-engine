@@ -541,8 +541,10 @@ function hairNora(P, view, fx, st, D, day) {
       const aN = clamp((Math.abs(fx) - 0.1) / 0.5), nr = fx > 0 ? -1 : 1;   // Sol r1 item 6 (31b): the far lock dissolves from in front of the shoulder to behind it over fx 0.1-0.6 (was a one-frame switch at 0.3)
       if (aN > 0.001 && aN < 0.999) {
         const nearM = nr < 0 ? Lm : Rm, farM = nr < 0 ? Rm : Lm;
-        back += `<g opacity="${f(aN)}">` + mass(sh(farM.map(([x, y]) => [x * 0.82, y]), fx * 2.6)) + `</g>`;
-        front += mass(sh(nearM, fx * 1.2 * aN)) + massStrands(-nr, P, fx * 1.2 * aN) + `<g opacity="${f(1 - aN)}">` + mass(sh(farM, 0)) + massStrands(nr, P) + `</g>`;
+        // Sol r2 item 8 (31b): no fade: the far lock MOVES on a path (shifted + narrowed toward its behind-the-shoulder place), drawn in front until half way, then behind the shawl
+        const sc = lerp(1, 0.82, ease(aN)), far = mass(sh(farM.map(([x, y]) => [x * sc, y]), fx * 2.6 * ease(aN)));
+        if (aN >= 0.5) back += far;
+        front += mass(sh(nearM, fx * 1.2 * aN)) + massStrands(-nr, P, fx * 1.2 * aN) + (aN < 0.5 ? far + massStrands(nr, P, fx * 2.6 * ease(aN)) : "");
       } else if (near === 0 || aN <= 0.001) front += mass(sh(Lm, 0)) + massStrands(1, P) + mass(sh(Rm, 0)) + massStrands(-1, P);
       else { const nearM = near < 0 ? Lm : Rm, farM = near < 0 ? Rm : Lm; back += mass(sh(farM.map(([x, y]) => [x * 0.82, y]), fx * 2.6)); front += mass(sh(nearM, fx * 1.2)) + massStrands(-near, P, fx * 1.2); }
     } else {
@@ -2321,7 +2323,7 @@ export function noraFist(st = {}) {
     g += `<clipPath id="${cid}"><path d="${smoothD(edge)} L34,${f(e - 40)} L-34,${f(e - 40)} Z"/></clipPath><g clip-path="url(#${cid})">` + [3.2, 6.4, 9.6].map((o) => lineP(smoothD(edge.map(([x, y]) => [x, y - o])), fD, 0.55, `opacity="0.85"`)).join("") + `</g>`;
   }
   // the comb across the palm, teeth toward the lobes (rot 180), the white hairs leaning to the window
-  const combRot = 180 + (S.combTilt ?? -6), cs = ease(clamp((open - 0.3) / 0.2)) * (roll > 0.5 ? 1 : 0), cp = [0.05, 0.9];
+  const combRot = 180 + (S.combTilt ?? -6), cs = roll > 0.5 ? 1 : 0   /* Sol r2 item 5: no dissolve: the comb is there as the palm turns face-up (hard switch on a moving frame) */, cp = [0.05, 0.9];
   if (S.comb !== false && cs > 0.01) {
     const co = { light: ({ W: "W", F: "W", E: "N" })[light] ?? "W", hairs: "white", hairLen: 30, wet: 1, glint: 0.4, reach: 0.3, reachDeg: (S.reachDeg ?? -60) - combRot - ang, ...(typeof S.comb === "object" ? S.comb : {}) };
     g += `<g opacity="${f(cs)}" transform="translate(${f(cp[0])},${f(cp[1])}) rotate(${f(combRot)})">${silverComb(co)}</g>`;
@@ -2437,7 +2439,7 @@ export function bansheeCombing(st = {}) {
   const S = { ...st }, rec = clamp(S.recede ?? 0), k = (S.k ?? 17) * (1 - 0.28 * rec), C = bbC(k), light = S.light ?? "G", P = bansheePal(light, { glassLight: (S.glassLight ?? 1) * (1 - clamp(rec / 0.6)) }), t = S.t ?? 0;
   setLight(light, S.key ?? -1, false);
   const sg = S.side ?? 1, stroke = clamp(S.stroke ?? 0), smooth = clamp(S.smooth ?? 1), sill = S.sill ?? 27, ox = S.x ?? 0, oy = S.y ?? 0;
-  const path = [[sg * 11.5, -6], [sg * 15.5, 0], [sg * 17.6, 9], [sg * 18.6, 19], [sg * 19.2, sill + 1]], pts = [];
+  const yo = S.yOff ?? 0, path = [[sg * 11.5, -6 + yo], [sg * 15.5, 0 + yo], [sg * 17.6, 9], [sg * 18.6, 19], [sg * 19.2, sill + 1]], pts = [];   // yOff (cm, default 0): where the stroke starts below the temple (Sol r2: hands below the eye line)
   for (let i = 0; i < path.length - 1; i++) for (let j = 0; j < 6; j++) pts.push(mid2(path[i], path[i + 1], j / 6)); pts.push(path[path.length - 1]);
   const L = plen(pts), tot = L[L.length - 1], sc = stroke * tot, c = atLen(pts, L, sc)[0], up = pts.filter((_, i) => L[i] <= sc).concat([c]), dn = [c].concat(pts.filter((_, i) => L[i] > sc));
   let g = "";
