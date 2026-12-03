@@ -9,6 +9,8 @@
   lines.json (26 lines, 203 words, hookcheck PASS, ~99 s posted with silent beats).
   STORY-v3.md (3 Dec: full story shot by shot, 54 framings, ~95.2 s posted, swipe-risk + weak-point passes, hookcheck PASS,
   2 optional word PROPOSALS P1/P2 for Jonny, 7 NEW sounds listed; waits for Jonny's lock).
+  STORY-v4.md (3 Dec: v4 script = lines.json v4, 29 lines, 207 words; 58 framings, ~97.7 s posted; IMAGE LADDER I1-I10,
+  hope/twist ladder staged, logic rules incl. fog ahead to the river + gift leash; hookcheck PASS; supersedes STORY-v3).
 - Done 3 Dec: STORY-v3.md (helper); SOL-MUSIC.md (Sol high, 13 pieces + 12 sfx, times from v2: re-time at voice lock);
   DESIGN-PEOPLE.md + SOL-CREATURE-PROMPT.md (Fable 5.2; additions to veto: Lukas red hooded coat, mitten on a string,
   father's hat lost in shot 26, teal cloak ochre lining; 5 daughters). Copies in project files videos/folklore-legend/erlking/.
@@ -16,7 +18,7 @@
   (erlking-ref-1-king / -2-frame0 / -3-grab / -4-daughters.png). Fetch: stop RC, then folder tools + device_stage_files.
 - Note: Fable numbered shots by STORY.md's 33-shot outline, not STORY-v3's 54 framings (map at build).
 - Proposals P1/P2 in STORY-v3 (word changes) not applied: Jonny approved the words.
-- Next: Sol creature reference sheets from the Fable spec -> Jonny picks -> Jonny locks STORY-v3 -> voices read ->
+- Next: Sol creature reference sheets from the Fable spec -> Jonny picks -> Jonny locks STORY-v4 -> voices read ->
   hand-off to the build thread (design sets/props/light by Opus, combined sheets, one Fable check, board, Sol per part).
 - Open: none from Jonny.
 - Cost so far: story thread only (see get_session at hand-off).
