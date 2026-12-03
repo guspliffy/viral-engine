@@ -44,7 +44,8 @@ export function drawFigure(ch, pose, at) {
   const sY = Math.sin(Y * D2R), cY = Math.cos(Y * D2R), xy = (p) => [p[0], p[1]], parts = []; let order = 0;
   const put = (depth, svg) => { if (svg) parts.push({ d: depth, o: order++, s: svg }); };
   const rotv = (dx, dy) => { const r = rot * D2R; return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)]; };
-  const hookCtx = { J: Jp, k, yaw: Y, owner, look, P, depth: Jp.pelvis[2] };
+  const HD = (P.headK ?? 1) * k;   // the drawn head height in px (headK set field: big HK heads; 1 = the kit's own one head height)
+  const hookCtx = { J: Jp, k, HD, yaw: Y, owner, look, P, depth: Jp.pelvis[2] };
   const hook = (name, c, depth) => { const r = sk[name]?.(c); if (!r) return; if (typeof r === "string") put(depth, r); else put(r.depth ?? depth, r.svg); };
 
   // ---- the spine in px: the perpendicular of each segment is the screen "across" direction at that level
@@ -114,6 +115,21 @@ export function drawFigure(ch, pose, at) {
     const x0 = Math.min(hl[0], hr[0], ...kx) - 0.3 * k, x1 = Math.max(hl[0], hr[0], ...kx) + 0.3 * k, hy = h3[1];
     const hem = [0, 0.25, 0.5, 0.75, 1].map((u) => [x0 + (x1 - x0) * u, hy + Math.sin(u * Math.PI) * 0.05 * k]);
     put(Jp.pelvis[2] - 0.2, look.shape([hl, hr, ...hem.slice().reverse()], bot.col, { seed: sd0 + 20 }));
+  } else if (bot.kind === "coat") {   // a man's coat below the hip (Bodom 3 Dec, KIT NEEDS 6): two tails, each hung on its own hip -> knee (-> ankle) line, so the tails part in a stride,
+    // follow the thighs in a sit and show the trouser legs (bot.legCol) below the hem; bot.hem = the hem height at rest (hh, default 0.1 thigh above the knee); a front opening
+    // line (bot.opening, default true) runs from the waist to the hem when the front is seen; the far tail is drawn first, both under the torso
+    const hemY = bot.hem ?? P.knee + 0.1 * P.thigh, c0 = mid(hl, hr), tails = [];
+    for (const S of ["L", "R"]) {
+      const hp = xy(Jp["hip" + S]), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), f = (P.hip - hemY) / (P.thigh || 1);
+      const hc = f <= 1 ? mid(hp, kn, f) : mid(kn, an, Math.min(1, (f - 1) * P.thigh / (P.shin || 1))), dir = upv(hp, f <= 1 ? kn : an), pp = rightOf(dir);
+      const toC = Math.sign((c0[0] - hp[0]) * pp[0] + (c0[1] - hp[1]) * pp[1]) || 1, wl = P.legW * k * 0.5;
+      const outer = d2(hl, hp) <= d2(hr, hp) ? hl : hr, hemIn = at2(hc, pp, toC * (wl + 0.12 * k)), hemOut = at2(hc, pp, -toC * (wl + 0.22 * k));
+      tails.push({ z: Jp["knee" + S][2], pts: [at2(outer, u1, 0.15 * k), at2(c0, u1, 0.15 * k), hemIn, hemOut], hemIn });
+    }
+    tails.sort((a, b) => a.z - b.z);
+    let cs = tails.map((t, i) => look.shape(t.pts, bot.col, { seed: sd0 + 23 + i })).join("");
+    if (bot.opening !== false && cY > 0.3) cs += look.line([c0, mid(tails[0].hemIn, tails[1].hemIn)], look.lw * 0.9, look.ink);
+    put(Jp.pelvis[2] - 0.2, cs);
   } else put(Jp.pelvis[2] - 0.1, look.shape([at2(hl, u1, -0.05 * k), at2(hr, u1, -0.05 * k), at2(mid(hr, hl, 0.5), u1, -0.3 * k)], bot.col, { seed: sd0 + 21, line: false }));
   put(Jp.waist[2], look.shape(torsoPts, top.col, { seed: sd0 + 22 }));
   hook("over", hookCtx, Jp.waist[2] + 0.001);
@@ -122,9 +138,9 @@ export function drawFigure(ch, pose, at) {
   const sleeve = top.sleeve ?? 1, ctxHeadH = k, handScale = P.hand * k / 280;
   for (const S of ["L", "R"]) {
     const sh = xy(Jp["shoulder" + S]), el = xy(Jp["elbow" + S]), wr_ = xy(Jp["wrist" + S]), h = pose.hands?.[S] ?? {}, own = `${owner}.${S}`;
-    const aw = P.armW * k, l1 = d2(sh, el), l2 = d2(el, wr_), tot = l1 + l2 || 1, fa = ang(el, wr_), hang = h.ang ?? (h.dir ? ang(Jp["wrist" + S], project(add(J["wrist" + S], h.dir), at, Y, J.pelvis)) : fa), handSkin = skin;
+    const aw = P.armW * k, l1 = d2(sh, el), l2 = d2(el, wr_), tot = l1 + l2 || 1, fa = ang(el, wr_), hang = h.ang ?? (h.dir ? ang(Jp["wrist" + S], project(add(J["wrist" + S], h.dir), at, Y, J.pelvis)) : fa), handSkin = h.glove ?? (typeof sk.glove === "object" ? sk.glove?.[S] : sk.glove) ?? skin;   // glove colour: pose.hands.X.glove, else skin.glove ("#hex" or { L, R }); the kit mitten is drawn in it
     let s = "";
-    if (sk.hand) s += sk.hand({ ...hookCtx, x: wr_[0], y: wr_[1], ang: hang, scale: handScale, pose: h.pose ?? "open", owner: own, hand: h });
+    if (sk.hand) s += sk.hand({ ...hookCtx, x: wr_[0], y: wr_[1], ang: hang, scale: handScale, pose: h.pose ?? "open", owner: own, hand: h, glove: handSkin === skin ? null : handSkin });
     else s += mittHand({ hand: { x: wr_[0], y: wr_[1] }, ang: hang, scale: handScale, skin: handSkin, pose: h.pose ?? "open", owner: own, headH: k, holds: h.holds, reach: h.reach, touch: h.touch, bar: h.bar });
     const widthAt = (len) => { const u = len / tot, e = l1 / tot; return u <= e ? aw * (1 + (0.85 - 1) * (u / e)) : aw * (0.85 + (0.7 - 0.85) * ((u - e) / (1 - e))); };
     // the sleeve starts 0.15 hh inside the torso toward the neck (marched toward the torso's centre until it is inside the outline), and a cap of radius 0.6 armW sits on the joint: no yaw, twist or roll can open a gap
@@ -150,7 +166,7 @@ export function drawFigure(ch, pose, at) {
       if (sleeve > 0.01) { const q = armPart(sleeve, top.col, sd0 + 42 + sdS, sd0 + 32 + sdS); s += q.svg; cuff = q.end; }
       glove = null;
     } else s += armPart(1, top.col, sd0 + 40 + sdS, sd0 + 30 + sdS).svg;
-    const dep = (Jp["shoulder" + S][2] + Jp["elbow" + S][2] + Jp["wrist" + S][2]) / 3 + 0.35;
+    const dep = h.top ? 900 : h.under ? Jp.waist[2] - 0.05 : (Jp["shoulder" + S][2] + Jp["elbow" + S][2] + Jp["wrist" + S][2]) / 3 + 0.35;   // h.under: the arm goes under the torso and any `over` hook (an arm inside a sleeping bag); h.top: over every body part and hook (< 900), under the head (a forearm lying ON the bag)
     put(dep, s);
     const trueLen = (P.ua + P.fa) * k, fore = Math.min(1, (l1 + l2) / trueLen);
     logArm({ owner: own, shoulder: sh, elbow: el, wrist: wr_, k: 1, headH: ctxHeadH, headW: 0.8 * k, handLen: P.hand * k, sleeveW: aw, cuff, glove, midX: che[0], side: Math.abs(sY) > 0.85, fore: Math.round(fore * 1e3) / 1e3, holding: h.pose === "hold" || (h.holds != null), under: dep < Jp.waist[2] });
@@ -163,8 +179,9 @@ export function drawFigure(ch, pose, at) {
   const hx = xy(Jp.head), nb = xy(Jp.neck), hj = T.Rh ? project(add(J.head, mv(T.Rh, [0, 1, 0])), at, Y, J.pelvis) : null;
   const rotH = hj ? ang(hx, hj) : 0, hd = pose.head ?? {}, yawH = Y + (pose.twist ?? 0) + clamp(hd.yaw ?? 0, -80, 80), cH = Math.cos(yawH * D2R);
   const view = cH > 0.5 ? "front" : cH < -0.5 ? "back" : "side";
-  svg += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hx[0], y: hx[1] }, rot: rotH, scale: 1, jaw: 0.5 * k, owner, headH: k, headW: 0.78 * k, k: 1, view, wTop: P.neckW * k / 2, wBot: P.neckW * k / 2 * 1.1, skin, skinS, lw: look.lw * 0.8 });
-  const ctx = { x: hx[0], y: hx[1], k, yaw: yawH, tilt: rotH, nod: hd.nod ?? 0, expr: pose.expr ?? "calm", blink: pose.blink ?? 0, talk: pose.talk ?? 0, owner, look };
+  // headK: the head joint is the DRAWN head's centre, the jaw sits headK / 2 below it, the head is logged at its drawn size (headcheck) and the skin draws it at ctx.k = HD
+  svg += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hx[0], y: hx[1] }, rot: rotH, scale: 1, jaw: 0.5 * HD, owner, headH: HD, headW: 0.78 * HD, k: 1, view, hidden: !!P.neckHidden, wTop: P.neckW * k / 2, wBot: P.neckW * k / 2 * 1.1, skin, skinS, lw: look.lw * 0.8 });
+  const ctx = { x: hx[0], y: hx[1], k: HD, u: k, headK: P.headK ?? 1, yaw: yawH, tilt: rotH, nod: hd.nod ?? 0, expr: pose.expr ?? "calm", blink: pose.blink ?? 0, talk: pose.talk ?? 0, owner, look };
   const hh = sk.head?.(ctx);
   svg += typeof hh === "string" ? hh : hh?.svg ?? "";
   return `<g class="kit-${owner}">${svg}</g>`;

@@ -38,4 +38,9 @@ The two series look different on purpose, so their design rules are kept apart; 
 
 ### Crime (old hand-inked cel look, `look: "oldcel"`)
 
-(none yet: the first kit crime video adds them)
+- Big HK heads come from the set's `headK` (hkTeen .. hkKiller), never from a skin scaling its own head: `skin.head` gets ctx.k = the DRAWN head
+  height (headK x the body unit ctx.u), centred on ctx.x / ctx.y, and the kit puts the neck and the logged jaw on its chin. [3 Dec, Bodom, KIT NEEDS 0]
+- A man's coat below the hip is bottom `{ kind: "coat", col, legCol, hem, opening }`, not a `skirt` in coat colour: the skirt is one flat panel to a
+  fixed hem, it does not part in a stride or lie on the thighs in a sit and reads as a dress. [3 Dec, Bodom, KIT NEEDS 6]
+- Gloves are a colour, not a hand: `skin.glove` ("#hex" or { L, R }) or `pose.hands.X.glove`; the kit mitten is drawn in it. A sleeping bag is
+  `over: sleepingBag({ col, ... })` (skins.mjs): the arms are inside it unless the pose flags a hand `top`. [3 Dec, Bodom, KIT NEEDS 7]

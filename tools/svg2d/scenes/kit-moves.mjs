@@ -1,7 +1,7 @@
 // Character kit motion sheet (SPEC.md, 3 Dec 2026): one test shot per move x view, drawn on a dark plain ground with the contact overlay.
 // A test sheet, not a video: no faces, no captions. The MANNEQUIN in the legend look (k 190, owner "man") and, for walk / sit / reach, the DEMO skin
 // in the oldcel look beside it (k 120, owner "demo"). Every shot is a new test (cut: "time"), so cutcheck does not compare across them.
-import { drawFigure, joints, handOf, project, propOf, MANNEQUIN, DEMO, stand, walk, sitToStand, reach, handOver, lieInBed, turn, solve, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil } from "../lib/kit.mjs";
+import { drawFigure, joints, handOf, project, propOf, MANNEQUIN, DEMO, sleepingBag, pocketAt, stand, walk, sitToStand, reach, handOver, lieInBed, turn, solve, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil } from "../lib/kit.mjs";
 import { surface, restOn, heldProp } from "../lib/contacts.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -203,6 +203,182 @@ const SLIMS = [["slim", "slim"], ["slimWoman", "slimWoman"], ["slimChild", "slim
     return drawFigure(ch, pose, a.at) + footDots(a, pose);
   }).join(""));
 }
+
+// ---- HK sets (Bodom 3 Dec 2026, KIT NEEDS 0, 5, 6, 7): big drawn heads (headK), the own-pocket reach, the man's coat, lieInBed in sleeping bags with head rolls to 70, gloves.
+// Test skins only (an oval head at the drawn head size; the real faces are the Bodom skins). Shots appended after the proven ones, so no earlier shot moves.
+const hkSkin = (skinCol, top, bottom, x = {}) => ({ ...MANNEQUIN, skinCol, top: { col: top, sleeve: 1 }, bottom, shoe: { col: "#3a2a22", kind: "shoe" }, ...x });
+const HKT = (name, prop, skin) => ({ name, prop, skin, look: "oldcel" });
+// the sleeping row from above (shot 1's layout): each figure is the kit's front view (lying seen from above = standing seen from the front), heads to the top;
+// bags 2.5 hh wide overlapping 0.15; rolls as DESIGN-PEOPLE-HK 5.5 (Maila 70 to Nils, Nils 20 to her, Seppo -25 away, Anja -70 to her wall); Nils's left forearm lies ON his bag (hands.L.top)
+const ROW = [["maila", "hkGirl", "#9c4a3a", 70], ["nils", "hkTeen", "#5f6b4a", 20], ["seppo", "hkTeen", "#3a4a66", -25], ["anja", "hkGirl", "#b8923e", -70]];
+def("hk-bed-row", 3, (lt) => {
+  const k = 100, x0 = 540 - 1.5 * 2.35 * k;
+  return ROW.map(([name, prop, col, roll], i) => {
+    const ch = HKT(name, prop, hkSkin("#e8b89a", "#c9c2b0", { kind: "trousers", col: "#4a4a5a" }, { over: sleepingBag({ col, shadeSide: 1 }) })), pose = lieInBed(lt, { roll, blinks: [] }, prop);
+    if (name === "nils") pose.hands.L = { ...pose.hands.L, top: true };
+    return drawFigure(ch, pose, { x: x0 + i * 2.35 * k, y: 1450, k, yaw: 0, dz: 0, owner: name });
+  }).join("");
+});
+// one sleeper in the side view (the bed-peek setup) in a bag: the head rolls through -70 .. 70 (yaw 90 + roll: 20 = toward the camera, 160 = away)
+def("hk-bed-roll-side", 3, (lt) => {
+  const k = 120, ch = HKT("nils", "hkTeen", hkSkin("#e8b89a", "#c9c2b0", { kind: "trousers", col: "#4a4a5a" }, { over: sleepingBag({ col: "#5f6b4a", shadeSide: -1 }) }));
+  const roll = 70 * Math.sin(2 * Math.PI * lt / 3), pose = lieInBed(lt, { roll, blinks: [] }, ch.prop), a = { x: 640, y: BED_Y + 2.75 * k, k, yaw: 90, rot: -90, dz: 0, owner: "nils" };
+  const mat = `<rect x="30" y="${n(BED_Y + 0.45 * k)}" width="1020" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`;
+  return mat + drawFigure(ch, pose, a);
+});
+// gloves: the killer's set (hkKiller) with black gloves reaching forward, and a standing teen with ONE glove, set per hand (pose.hands.R.glove; the left hand stays bare)
+def("hk-glove-34", 2, (lt, floor) => {
+  const K = HKT("killer", "hkKiller", hkSkin("#d8b090", "#2e2c2a", { kind: "trousers", col: "#26282c" }, { glove: "#151515" })), T = HKT("nils", "hkTeen", hkSkin("#e8b89a", "#5f6b4a", { kind: "trousers", col: "#4a4a5a" }));
+  const a = place(K, 105, 330, 30, { floor }), b = place(T, 120, 760, 30, { floor }), fwd = (set, sd) => { const P = propOf(set); return [sd * P.sw * 0.7, P.shoulder - 1.0, 0.72 * (P.ua + P.fa)]; };   // in front of the reaching shoulder (the default target crosses the midline)
+  const pk = reach(lt, { hand: "R", target: fwd(K.prop, -1), t0: 0.3, dur: 0.6, pose: "grip" }, K.prop), pt = stand(lt, { contra: -1, blinks: [1.2] }, T.prop);   // the teen stands: one gloved hand, one bare
+  pt.hands.R = { ...pt.hands.R, glove: "#7a5a3a" };
+  return drawFigure(K, pk, a.at) + footDots(a, pk) + drawFigure(T, pt, b.at) + footDots(b, pt);
+});
+// the own-pocket reach (KIT NEEDS 5): pocketAt from the same stand pose every frame, pinch; Seppo (hkTeen) and an HK adult (leans 6-7 deg: its arm ends at the hip)
+def("hk-pocket-34", 2.5, (lt, floor) => [["seppo", "hkTeen", 300, 25, 150], ["man", "hkAdult", 790, -25, 125]].map(([name, prop, x, yaw, k]) => {
+  const ch = HKT(name, prop, hkSkin("#e8b89a", "#8a3a2e", { kind: "trousers", col: "#3a3f52" })), a = place(ch, k, x, yaw, { floor }), base = stand(lt, { contra: 1, blinks: [1.6] }, prop);
+  delete base.hands.L; const pk = pocketAt(base, prop, "R"), pose = reach(lt, { base, target: pk.wrist, hand: "R", t0: 0.3, dur: 0.6, pose: "pinch", back: 1.7 }, prop);
+  const m = project(pk.mouth, a.at, a.at.yaw, pose.root);
+  return drawFigure(ch, pose, a.at) + footDots(a, pose) + dot(m, "#ff9a2e", 6);
+}).join(""));
+// the man's coat (KIT NEEDS 6): left the kit `skirt` in the coat colour over trouser legs (the check), right the bottom kind `coat`; sit to stand at 3/4
+def("hk-coat-34", 3, (lt, floor) => [["skirt", 280], ["coat", 790]].map(([kind, x]) => {
+  const bottom = kind === "coat" ? { kind: "coat", col: "#6b5a3e", legCol: "#3a3f52" } : { kind: "skirt", col: "#6b5a3e", legCol: "#3a3f52", hem: propOf("hkAdult").knee + 0.1 * propOf("hkAdult").thigh };
+  const ch = HKT("c" + kind, "hkAdult", hkSkin("#e0a888", "#6b5a3e", bottom)), k = 115, P = propOf(ch.prop), a = place(ch, k, x, 30, { floor }), pose = sitToStand(lt, { t0: 0.6, dir: "up" }, ch.prop);
+  return chair(P, k, a.at, P.knee) + drawFigure(ch, pose, a.at) + footDots(a, pose);
+}).join(""));
+walkShot("hk-coat-walk", "quiet", 60, 4, { ch: HKT("walker", "hkAdult", hkSkin("#e0a888", "#6b5a3e", { kind: "coat", col: "#6b5a3e", legCol: "#3a3f52" })), k: 120, dur: 3 });
+
+// ================================================================ HK moves (Lake Bodom, 3 Dec 2026): ride + pillion, helmetOff, lieSide, lieProne (DESIGN-PEOPLE-HK "KIT NEEDS" 1-4)
+// The HK sets (hkTeen = Nils, hkGirl = Maila, hkBoy = the boys) in the oldcel look with the DEMO skin; the kit's adult / woman / child stand in when the HK sets are not in skeleton.mjs.
+// Every contact is computed: the bar ends, the rider's jacket points, the helmet's rim and the binoculars' barrels are logged where they are DRAWN (projected from the move's
+// figure-space points, the carried prop hung from its keeper's hand with heldProp), so contactcheck measures the hands against them.
+import { ride, pillion, bikeFor, bikeAt, helmetOff, lieSide, lieProne, PROPS as KPROPS, DEMO_SKIRT, add as vadd, mul as vmul } from "../lib/kit.mjs";
+import { logProp } from "../lib/contacts.mjs";
+import { mittHand } from "../lib/limbs.mjs";
+const HKS = (a, b) => (KPROPS[a] ? a : b);
+export const NILS = { name: "nils", prop: HKS("hkTeen", "adult"), skin: DEMO, look: "oldcel" };
+export const MAILA = { name: "maila", prop: HKS("hkGirl", "woman"), skin: { ...DEMO, top: { ...DEMO_SKIRT.top, sleeve: 1 } }, look: "oldcel" };
+export const BOY = { name: "boy", prop: HKS("hkBoy", "child"), skin: DEMO, look: "oldcel" };
+const LOGS = ["__ARMLOG", "__HANDLOG", "__HEADLOG", "__PROPLOG", "__SURFLOG", "__FOOTLOG"];
+// draw again ON TOP, clipped to `shapes` (svg circles), with the check logs switched off (the part was already drawn and logged once): a pillion's near forearm over the rider
+function overDraw(fn, shapes, id) {
+  const saved = LOGS.map((k) => globalThis[k]); for (const k of LOGS) globalThis[k] = undefined;
+  let s; try { s = fn(); } finally { LOGS.forEach((k, i) => { globalThis[k] = saved[i]; }); }
+  return `<clipPath id="${id}">${shapes}</clipPath><g clip-path="url(#${id})">${s}</g>`;
+}
+const circ = (p, r) => `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(r)}"/>`;
+const along = (a, b, r) => { let s = ""; const L = Math.hypot(b[0] - a[0], b[1] - a[1]), N = Math.max(1, Math.ceil(L / (0.6 * r))); for (let i = 0; i <= N; i++) s += circ([a[0] + (b[0] - a[0]) * i / N, a[1] + (b[1] - a[1]) * i / N], r); return s; };
+// the hand exactly as drawFigure draws it (its angle from hands.X.dir when given; body.mjs handOf takes the forearm's): { wrist, ang, scale, pose } for heldProp / mittHand
+function drawnHand(ch, pose, at, S) {
+  const { J, Jp, P, Y } = joints(ch, pose, at), h = pose.hands[S], w = Jp["wrist" + S], A = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
+  const ang = h.ang ?? (h.dir ? A(w, project(vadd(J["wrist" + S], h.dir), at, Y, J.pelvis)) : A(Jp["elbow" + S], w));
+  return { wrist: { x: w[0], y: w[1] }, ang, scale: P.hand * at.k / 280, pose: h.pose ?? "open" };
+}
+// a kit hand drawn again on top (the same hand drawFigure drew, logs off): a hand that holds a prop drawn after the figure
+function handOnTop(ch, pose, at, S) {
+  const h = drawnHand(ch, pose, at, S), saved = LOGS.map((k) => globalThis[k]); for (const k of LOGS) globalThis[k] = undefined;
+  try { return mittHand({ hand: h.wrist, ang: h.ang, scale: h.scale, skin: ch.skin.skinCol, pose: h.pose, owner: `${at.owner}.${S}` }); } finally { LOGS.forEach((k, i) => { globalThis[k] = saved[i]; }); }
+}
+const P2 = (q) => `${n(q[0])},${n(q[1])}`, poly = (pts, fill, st = "#2a2420", w = 3) => `<polygon points="${pts.map(P2).join(" ")}" fill="${fill}" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const seg = (a, b, w, col = "#2a2420") => `<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round"/>`;
+
+// ---- ride + pillion: the PLACEHOLDER bike (bikeFor), its sprung part bounced by the move's own bump (pose.ride.dy), the wheels resting on the floor (restOn)
+const RIDE_BUMPS = [0.3, 0.9, 1.4, 2.1];   // shot 7
+function bikeSvg(bk, dy, at, floor) {
+  const B = bikeAt(bk, dy), Y = at.yaw ?? 0, q = (p) => project(p, at, Y), k = at.k, r = bk.wheel.r, sn = Math.abs(Math.sin(Y * Math.PI / 180)), col = "#3a3430", hi = "#6a5a4a";
+  let s = "";
+  const wheel = (z, id) => { const c0 = q([0, r, z]), w = restOn({ id, on: floor, x: c0[0], base: [0, r * k] }); return `<ellipse cx="${n(w.x)}" cy="${n(w.y)}" rx="${n(Math.max(0.18, sn) * r * k)}" ry="${n(r * k)}" fill="none" stroke="${col}" stroke-width="${n(0.16 * k)}"/><ellipse cx="${n(w.x)}" cy="${n(w.y)}" rx="${n(0.12 * k)}" ry="${n(0.12 * k)}" fill="${hi}"/>`; };
+  s += wheel(bk.wheel.rear, "bike.wheelR") + wheel(bk.wheel.front, "bike.wheelF");
+  const head = [0, B.barL[1] - 0.45, B.barL[2] - 0.35], seatF = [0, B.seat[1], B.seat[2] + 0.55], seatB = [0, B.pillion[1], B.pillion[2] - 0.5];
+  s += seg(q([0, r, bk.wheel.front]), q(head), 0.16 * k) + seg(q([0, r, bk.wheel.rear]), q([0, B.pillion[1] - 0.25, B.pillion[2] - 0.3]), 0.14 * k);   // fork, rear shock
+  s += poly([q([0, B.seat[1] - 0.15, B.seat[2] + 0.4]), q([0, B.seat[1] + 0.2, B.seat[2] + 0.75]), q([0, head[1] + 0.15, head[2] - 0.15]), q([0, head[1] - 0.3, head[2] - 0.2]), q([0, B.seat[1] - 0.55, B.seat[2] + 0.6])], "#7a2a22");   // tank
+  s += poly([q([0, B.pegL[1] + 0.2, B.pegL[2] - 0.6]), q([0, B.pegL[1] + 0.9, B.pegL[2] - 0.5]), q([0, B.pegL[1] + 0.9, B.pegL[2] + 0.5]), q([0, B.pegL[1], B.pegL[2] + 0.6]), q([0, B.pegL[1] - 0.3, B.pegL[2]])], "#4a4440");   // engine
+  s += seg(q(seatB), q(seatF), 0.22 * k, "#1e1a18");   // the seat (one long dual seat)
+  for (const pg of [B.pegL, B.pegR, B.pegPL, B.pegPR]) s += seg(q([0, pg[1], pg[2]]), q(pg), 0.07 * k, col);
+  s += seg(q(head), q(B.barL), 0.08 * k, "#8a8480") + seg(q(head), q(B.barR), 0.08 * k, "#8a8480");   // handlebar
+  return s;
+}
+function rideShot(id, yaw, k) {
+  def(id, 2.6, (lt, floor) => {
+    const bk = bikeFor(NILS.prop, MAILA.prop), zc = 0.5 * (bk.wheel.front + bk.wheel.rear), x0 = 540 - zc * sinY(yaw) * k;
+    const at0 = { x: x0, y: FLOOR, k, yaw, dz: 0 }, o = { bike: bk, bumps: RIDE_BUMPS, blinks: [1.2] };
+    const R = ride(lt, { ...o, at: at0 }, NILS.prop), B = bikeAt(bk, R.ride.dy), q = (p) => project(p, at0, yaw);
+    const pegS = (nm, a, b) => { const A = q(a), C = q(b); return surface(nm, [Math.min(A[0], C[0]) - 40, A[1]], [Math.max(A[0], C[0]) + 40, A[1]]); };
+    const atN = { ...at0, owner: "nils", floor: pegS("pegs.nils", B.pegL, B.pegR) }, atM = { ...at0, owner: "maila", floor: pegS("pegs.maila", B.pegPL, B.pegPR) };
+    const M = pillion(lt, { ...o, rider: R, riderProp: NILS.prop, riderOwner: "nils", at: at0 }, MAILA.prop);
+    let s = ticks(k) + bikeSvg(bk, R.ride.dy, at0, floor) + drawFigure(MAILA, M, atM) + drawFigure(NILS, R, atN);
+    // her near forearm and hand lie over his flank: drawn again on top, clipped to them
+    const { Jp } = joints(MAILA, M, atM), near = Jp.wristR[2] > Jp.wristL[2] ? "R" : "L", hm = drawnHand(MAILA, M, atM, near), tip = [hm.wrist.x + Math.sin(hm.ang * Math.PI / 180) * 300 * hm.scale, hm.wrist.y - Math.cos(hm.ang * Math.PI / 180) * 300 * hm.scale];
+    s += overDraw(() => drawFigure(MAILA, M, atM), along(Jp["elbow" + near], Jp["wrist" + near], 0.32 * k) + along([hm.wrist.x, hm.wrist.y], tip, 0.34 * k), `ov-${id}`);
+    // the held points where they are drawn: the bar ends (projected) and his jacket at the waist sides
+    for (const S of ["L", "R"]) {
+      const b = q(B["bar" + S]); logProp({ id: `bike.bar${S}`, at: [b[0], b[1]], grip: [b[0], b[1]], heldBy: `nils.${S}` }); s += dot(b, "#ff9a2e", 7);
+      const j = q(M.hands[S].grip); logProp({ id: `nils.jacket${S}`, at: [j[0], j[1]], grip: [j[0], j[1]], heldBy: `maila.${S}` }); s += dot(j, "#ff9a2e", 7);
+    }
+    return s + footDots({ ch: NILS, at: atN }, R) + footDots({ ch: MAILA, at: atM }, M);
+  });
+}
+rideShot("hk-ride-side", 90, 120);
+rideShot("hk-ride-34", 45, 135);
+
+// ---- helmet off: a placeholder open-face helmet (dome + rim), worn, then hung from the keeper's hand (heldProp), the other rim point logged where it is drawn
+function helmetSvg(H, at, Y, off, k) {
+  const q = (p) => { const r = project(p, at, Y); return [r[0] + off[0], r[1] + off[1]]; }, c = q(H.c), o = project([0, 0, 0], at, Y), u3 = project(H.U, at, Y), u = [u3[0] - o[0], u3[1] - o[1]], ul = Math.min(1, Math.hypot(u[0], u[1]) / k) || 1e-3;
+  const un = [u[0] / (ul * k), u[1] / (ul * k)], ac = [-un[1], un[0]], rk = H.r * k, rim = rk * Math.sqrt(Math.max(0.02, 1 - ul * ul)), dome = H.h * k * Math.max(0.25, ul);
+  const pts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; pts.push([c[0] + ac[0] * rk * Math.cos(a) + un[0] * dome * Math.sin(a), c[1] + ac[1] * rk * Math.cos(a) + un[1] * dome * Math.sin(a)]); }
+  for (let i = 1; i < 16; i++) { const a = Math.PI + Math.PI * i / 16; pts.push([c[0] + ac[0] * rk * Math.cos(a) + un[0] * rim * Math.sin(a), c[1] + ac[1] * rk * Math.cos(a) + un[1] * rim * Math.sin(a)]); }
+  return poly(pts, "#d8d0c0", "#2a2420", 4) + seg([c[0] - ac[0] * rk, c[1] - ac[1] * rk], [c[0] + ac[0] * rk, c[1] + ac[1] * rk], 0.08 * k, "#4a3a30");
+}
+for (const [id, yaw] of [["hk-helmet-34", 45], ["hk-helmet-side", 90]]) def(id, 3.4, (lt, floor) => {
+  const k = 150, at = { x: 540, y: FLOOR, k, yaw, dz: 0, owner: "nils", floor }, pose = helmetOff(lt, { t0: 0.3, at, blinks: [2.0] }, NILS.prop), H = pose.helmet;
+  let s = drawFigure(NILS, pose, at), off = [0, 0];
+  if (H.held.length) {
+    const keep = H.held.includes("R") ? "R" : H.held[0], g = project(H.grips[keep], at, yaw), hp = heldProp({ id: "helmet", hand: drawnHand(NILS, pose, at, keep), by: H.held.map((S) => `nils.${S}`), grip: [0, 0], turn: false });
+    off = [hp.x - g[0], hp.y - g[1]];
+    for (const S of H.held) { const gp = project(H.grips[S], at, yaw), d = [gp[0] + off[0], gp[1] + off[1]]; if (S !== keep) logProp({ id: `helmet.${S}`, at: d, grip: d, heldBy: `nils.${S}` }); }
+  } else { const c = project(H.c, at, yaw); logProp({ id: "helmet", at: [c[0], c[1]], free: "worn on the head" }); }
+  s += helmetSvg(H, at, yaw, off, k);
+  for (const S of ["L", "R"]) if (H.held.includes(S) || pose.hands[S].reach) s += handOnTop(NILS, pose, at, S);   // the hands on the shell, over it
+  for (const S of H.held) { const gp = project(H.grips[S], at, yaw); s += dot([gp[0] + off[0], gp[1] + off[1]], "#ff9a2e", 7); }
+  return s + footDots({ ch: NILS, at }, pose);
+});
+
+// ---- lie on the side on the flat tent (shot 3): rot -90, the ground line computed from the move's contacts; finger twitches at 1.0 and 1.7
+const TENT_Y = 1250;
+def("hk-lieside", 3.0, (lt, floor) => {
+  const k = 150, o = { twitches: [1.0, 1.7] }, pose = lieSide(lt, o, NILS.prop), rest = lieSide(0, {}, NILS.prop), pv = solve(rest, NILS.prop).J.pelvis;
+  const a0 = { x: 0, y: 0, k, yaw: 0, rot: -90, dz: 0 }, pp = project(pv, a0, rest.yaw), pc = project(rest.contacts.hipR.p, a0, rest.yaw, pv);
+  const tent = surface("tent", [50, TENT_Y], [1030, TENT_Y]), at = { x: 600 - pp[0], y: TENT_Y - pc[1], k, yaw: 0, rot: -90, dz: 0, owner: "nils", floor: tent };
+  const cloth = `<path d="M40,${TENT_Y} L1040,${TENT_Y} L1060,${TENT_Y + 26} Q540,${TENT_Y + 40} 20,${TENT_Y + 26} Z" fill="#6a7a5a" stroke="#2a2420" stroke-width="4" stroke-linejoin="round"/>`;
+  void floor;
+  return cloth + drawFigure(NILS, pose, at) + Object.values(pose.contacts).filter((c) => c.planted).map((c) => dot(project(c.p, at, pose.yaw, solve(pose, NILS.prop).J.pelvis), "#ffb02e", 7)).join("");
+});
+
+// the same from above (at.yaw -90: the front faces screen-down, the bent legs read in the screen plane); no ground line from above, so no contact log
+def("hk-lieside-top", 3.0, (lt) => {
+  const k = 130, pose = lieSide(lt, { twitches: [1.0, 1.7] }, NILS.prop), Y = -90, rest = lieSide(0, {}, NILS.prop), a0 = { x: 0, y: 0, k, yaw: Y, rot: -90, dz: 0 };
+  const Jr = joints(NILS, rest, a0).Jp, xs = Object.values(Jr).map((q) => q[0]), ys = Object.values(Jr).map((q) => q[1]);   // the body's box at rest, centred on the tent
+  const at = { x: 540 - (Math.min(...xs) + Math.max(...xs)) / 2, y: 940 - (Math.min(...ys) + Math.max(...ys)) / 2, k, yaw: Y, rot: -90, dz: 0, owner: "nils" };
+  return `<rect x="60" y="560" width="960" height="760" rx="30" fill="#5a6a4a" stroke="#2a2420" stroke-width="4"/>` + drawFigure(NILS, pose, at);
+});
+// ---- prone with binoculars (shots 32, 34): at the eyes, lowered 0.14 H from 0.6 s (0.5 s), the push from 1.7 s (0.4 s)
+function binocSvg(B, at, Y, off, k) {
+  const q = (p) => { const r = project(p, at, Y); return [r[0] + off[0], r[1] + off[1]]; }, half = 0.5 * B.len;
+  let s = "";
+  const depth = (p) => project(p, at, Y)[2], order = depth(B.grips.L) < depth(B.grips.R) ? ["L", "R"] : ["R", "L"];
+  for (const S of order) { const g = B.grips[S], a = q(vadd(g, vmul(B.F, -half))), b = q(vadd(g, vmul(B.F, half))); s += seg(a, b, 2 * B.r * k + 6, "#1e1a18") + seg(a, b, 2 * B.r * k, "#7a7a6a") + seg(b, b, 2 * B.r * k * 1.2, "#1e1a18"); }
+  s += seg(q(B.grips.L), q(B.grips.R), 0.1 * k, "#1e1a18");
+  return s;
+}
+for (const [id, yaw, k, edge] of [["hk-prone-side", 90, 120, 360], ["hk-prone-34", 45, 140, 330]]) def(id, 3.0, (lt, floor) => {
+  const at = { x: edge, y: FLOOR, k, yaw, dz: 0, owner: "boy", floor }, pose = lieProne(lt, { lowerAt: 0.6, pushAt: 1.7, at, blinks: [1.4] }, BOY.prop), B = pose.binoc;
+  let s = ticks(k) + drawFigure(BOY, pose, at);
+  const g = project(B.grips.R, at, yaw), hp = heldProp({ id: "binoc", hand: drawnHand(BOY, pose, at, "R"), by: ["boy.R", "boy.L"], grip: [0, 0], turn: false }), off = [hp.x - g[0], hp.y - g[1]];
+  const gl = project(B.grips.L, at, yaw), dl = [gl[0] + off[0], gl[1] + off[1]]; logProp({ id: "binoc.L", at: dl, grip: dl, heldBy: "boy.L" });
+  s += binocSvg(B, at, yaw, off, k) + dot([hp.x, hp.y], "#ff9a2e", 7) + dot(dl, "#ff9a2e", 7);   // the barrels over the fingers: the hands hold them from below
+  return s + allDots({ ch: BOY, at }, pose);
+});
 
 // ---- timeline, draw, probe
 let t = 0;

@@ -22,7 +22,20 @@ export const PROPS = {
   slimChild: mk(6.4, 3.2, 1.75, 0.26, 5.15, 5.28, 5.9, 0.72, 0.5, 1.2, 1.08, 0.62, 0.85, 0),
 };
 for (const k of ["slim", "slimWoman", "slimChild"]) Object.assign(PROPS[k], { armW: 0.3, legW: 0.42, neckW: 0.28 });
-const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55 };
+// the Hinterkaifeck crime look (DESIGN-PEOPLE-HK section 1, Bodom 3 Dec 2026): kit-sized bodies with a big DRAWN head. headK = the drawn head height in
+// body units (hh): `head` is the drawn head's centre, so the chin is head - headK / 2 and the head scales about the chin (body.mjs draws, logs and necks it at headK).
+const hk = (headK, H, head, chin, neck, shoulder, hip, knee, ankle, sw, hw, ua, fa, hand, foot, hunch, armW, legW, neckW, torsoDepth) => ({ ...mk(H, hip, knee, ankle, shoulder, neck, head, sw, hw, ua, fa, hand, foot, hunch), headK, armW, legW, neckW, torsoDepth });
+Object.assign(PROPS, {
+  hkTeen: hk(2.1, 7.77, 6.72, 5.67, 5.55, 5.43, 2.75, 1.48, 0.28, 0.90, 0.60, 1.22, 1.10, 0.72, 1.10, 0, 0.46, 0.60, 0.5, 0.7),
+  hkGirl: hk(2.05, 7.28, 6.255, 5.23, 5.12, 5.00, 2.55, 1.38, 0.26, 0.78, 0.62, 1.12, 1.02, 0.64, 0.95, 0, 0.40, 0.54, 0.42, 0.7),
+  hkAdult: hk(2.15, 7.31, 6.235, 5.16, 5.30, 5.26, 2.45, 1.32, 0.28, 1.10, 0.82, 1.22, 1.10, 0.76, 1.15, 6, 0.54, 0.68, 0.5, 0.9),
+  hkWoman: hk(2.05, 6.87, 5.845, 4.82, 4.92, 4.88, 2.30, 1.24, 0.26, 0.92, 0.84, 1.10, 1.00, 0.66, 0.98, 4, 0.46, 0.56, 0.5, 0.9),
+  hkBoy: hk(2.0, 6.40, 5.40, 4.40, 4.34, 4.26, 2.15, 1.16, 0.25, 0.72, 0.54, 0.98, 0.90, 0.60, 0.90, 0, 0.40, 0.52, 0.5, 0.7),
+  hkElder: hk(2.1, 7.55, 6.50, 5.45, 5.38, 5.28, 2.70, 1.45, 0.28, 0.92, 0.66, 1.22, 1.10, 0.72, 1.10, 10, 0.46, 0.60, 0.5, 0.9),
+  hkKiller: hk(1.75, 8.70, 7.825, 6.95, 7.00, 7.00, 3.75, 2.02, 0.34, 1.50, 1.00, 1.75, 1.58, 1.05, 1.45, 8, 0.70, 0.85, 0.8, 1.05),
+});
+export const HK_SETS = ["hkTeen", "hkGirl", "hkAdult", "hkWoman", "hkBoy", "hkElder", "hkKiller"];
+const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55, headK: 1 };
 // a set by name, or a board's own object with the same fields; defaults for the drawing widths; derived bones
 export function propOf(prop = "adult") {
   const P = typeof prop === "string" ? PROPS[prop] : prop;
@@ -30,6 +43,9 @@ export function propOf(prop = "adult") {
   if (P._d) return P;
   const Q = { ...DEF, ...P };
   Q.thigh = Q.hip - Q.knee; Q.shin = Q.knee - Q.ankle; Q.waistH = Q.hip + 0.7; Q.upper = Q.shoulder - Q.waistH;
+  // headK: the drawn head is headK hh tall about its centre `head`, so the chin sits at head - headK / 2; a chin on (or under) the collar
+  // (a headK set with under 0.05 drawn head heights of neck at rest: HK adults, the woman, boy, elder, killer) is a neck hidden on purpose (headcheck judges no neck length)
+  Q.chin = Q.head - Q.headK / 2; if (Q.neckHidden == null) Q.neckHidden = Q.headK !== 1 && Q.chin - Q.neck < 0.05 * Q.headK;   // only big-head sets: the kit's own sets keep their neck judged
   Object.defineProperty(Q, "_d", { value: true });
   return Q;
 }
@@ -118,6 +134,20 @@ export function solve(pose, prop) {
     J["elbow" + S] = e.joint; J["wrist" + S] = e.end;
   }
   return { J, short, T };
+}
+
+// ---- a point on the figure's OWN body for a reach (Bodom 3 Dec 2026, KIT NEEDS 5: Seppo's hand to his own hip pocket). reach() with a fixed `target`
+// leaves the hand behind when the body sways or shifts (stand sways the pelvis ~0.02 hh; a layered move can move it more), and a hip-height wrist target is out of
+// reach for the short-armed HK sets (the hand hangs at the hip): so the target is taken from the SAME base pose every frame, at the pocket MOUTH:
+//   const base = stand(t, o, set), pk = pocketAt(base, set, "R");  reach(t, { base, target: pk.wrist, hand: "R", pose: "pinch" }, set)
+// pocketAt(pose, prop, S = "R", o = {}) -> { mouth, wrist } (figure space). mouth = the front trouser pocket opening on side S: o.up (0.45 hh) over the hip joint
+// (a front pocket opens between the hip and the waistband), o.out (0.5 legW) out of it, o.fwd (0.3 torsoDepth) forward; it follows the pelvis and its roll.
+// wrist = where the wrist goes so the fingers (pointing down) dip o.dip (0.3 hand) into the pocket. Reachable in every set (kit-selftest 2h); hkAdult / hkWoman (arms end at
+// the hip) need a 6-7 deg lean: drop the OTHER hand from the base (`delete base.hands.L`) so reach re-hangs it from the leaned chest, or it goes short.
+export function pocketAt(pose, prop, S = "R", o = {}) {
+  const P = propOf(prop), sd = S === "L" ? 1 : -1, root = pose.root ?? [0, P.hip, 0], R = Rz(-(pose.roll ?? 0));
+  const mouth = add(root, mv(R, [sd * (P.hw + (o.out ?? 0.5) * P.legW), o.up ?? 0.45, (o.fwd ?? 0.3) * P.torsoDepth]));
+  return { mouth, wrist: add(mouth, [0, (o.dip ?? 0.3) * P.hand, 0]) };
 }
 
 // ---- projection. p = [x, y, z] figure space; Y = at.yaw + pose.yaw (deg). -> [sx, sy, depth]. depth = cz (bigger = nearer).
