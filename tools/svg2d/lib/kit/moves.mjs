@@ -1,7 +1,7 @@
 // Character kit: the moves (SPEC.md). Every move is move(t, o, prop) -> pose: t in seconds from its own start, a FULL pose back (skeleton.mjs).
 // layer(base, over, w) overrides only the fields `over` has; blend(A, B, u) moves from one move to the next without sliding a planted foot.
 // Sources are named per move in MOVES.md. Feet and hands are targets; the skeleton solves the limbs with bones that never stretch.
-import { propOf, PROPS, torso, footFrame, solve, project, unproject, ik2, add, sub, mul, mix3, len, dist3, unit, Ry, Rz, mv, lerp, clamp, smooth, D2R, REACH } from "./skeleton.mjs";
+import { NOD_LYING, propOf, PROPS, torso, footFrame, solve, project, unproject, ik2, add, sub, mul, mix3, len, dist3, unit, Ry, Rz, mv, lerp, clamp, smooth, D2R, REACH } from "./skeleton.mjs";
 import { gripTarget } from "../contacts.mjs";
 import { dot, Rx } from "./skeleton.mjs";
 
@@ -303,16 +303,22 @@ export function lieInBed(t, o = {}, prop = "adult") {
 const HEAD_LEAD = 30;   // Sol r2 #14 (3 Dec): the head is never more than 30 deg ahead of the chest (was 60: it flipped from 3/4 to back in one sample)
 const PIV_SHIFT = 0.18, PIV_LIFT = 0.08;   // x hip / 3.6 (the adult's size)   // hh: the pelvis moves over the loaded foot, the pivoting foot lifts (Sol r2 #16)
 const PIV = 0.9;   // merge r1: a pivot takes 0.9 of dur (was 0.5): the heel of a 45 deg pivot travels 0.55 hh, at 0.5 it moved up to 0.24 hh per 1/12 s, over the speed ceiling of 0.15 (selftest 2c group C)
+// HK sets (headK > 1, Bodom 3 Dec), timing only (the speed ceilings stay): under 60 deg each foot's PIVOT phase is TURN_HK.pivot x longer (the weight shifts keep
+// their length): the big HK shoe swings its heel (0.72 foot from the ball) 0.22 hh per 1/12 s at 1.0 (ceiling 0.15), 0.145 at 1.6; a turn of 60+ (two steps) runs
+// TURN_HK.step x dur (hkAdult's stepping toe 1.27 -> 1.16, ceiling 1.25). The kit sets keep their numbers. At dur 0.9 an HK 45 takes 2.44 s (kit 1.75), an HK 180 0.95 s.
+export const TURN_HK = { pivot: 1.6, cross: 0.45, step: 1.06 };   // cross: the weight crossing between the pivots (tau; kit 0.35): at 0.35 hkWoman's pelvis moved 0.152
 export function turn(t, o = {}, prop = "adult") {
-  const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.9, tot = to - from, sg = tot >= 0 ? 1 : -1;
+  const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, tot = to - from, sg = tot >= 0 ? 1 : -1, HK = P.headK > 1;
+  const dur = (o.dur ?? 0.9) * (HK && Math.abs(tot) >= 60 ? TURN_HK.step : 1);
   const at = (delay, d = dur) => from + tot * ease((t - t0 - delay) / d), dh = Math.max(dur, 1.5 * Math.abs(tot) / 300), chestA = at(0), hipA = at(0.08);   // Sol r2 #14: the head's own ease takes >= 1.5 |turn| / 300 s (0.9 s for 180 deg): at most 25 deg per 1/12 s
   const headA = chestA + sg * Math.min(sg * (at(-0.12, dh) - chestA), HEAD_LEAD);   // the lead over the chest is capped at 30 deg (a lag is not)
   p.yaw = hipA; p.twist = chestA - hipA; p.head.yaw = headA - chestA;
   const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] }, tau = (t - t0) / dur;
   // Sol r2 #16 (3 Dec): under 60 deg the weight shifts first, then ONE foot at a time lifts 0.08 hh and pivots on its ball while the other leg carries the body (all windows in tau = (t - t0) / dur):
   // the pelvis moves 0.18 hh over the non-turning foot O (0-0.25), the turn-side foot T pivots lifted (0.25-0.75), the weight crosses to T (0.75-1.1), O pivots lifted (1.1-1.7), the pelvis comes back to the middle (1.7-1.95): 1.75 s at the default dur 0.9.
-  const sT = sg > 0 ? "L" : "R", sO = other(sT), pivot = { [sT]: [0.25, 0.75], [sO]: [1.1, 1.7] }, e01 = (a, b) => ease((tau - a) / (b - a));
-  if (!two) { const wO = e01(0, 0.25) * (1 - e01(0.75, 1.1)), wT = e01(0.75, 1.1) * (1 - e01(1.7, 1.95)); p.root = [PIV_SHIFT * (P.hip / 3.6) * (sdOf(sO) * wO + sdOf(sT) * wT), p.root[1], p.root[2]]; }
+  const W = HK ? (() => { const a = 0.25 + 0.5 * TURN_HK.pivot, b = a + TURN_HK.cross, c = b + 0.6 * TURN_HK.pivot; return [a, b, c, c + 0.25]; })() : [0.75, 1.1, 1.7, 1.95];   // HK: longer pivots (see TURN_HK)
+  const sT = sg > 0 ? "L" : "R", sO = other(sT), pivot = { [sT]: [0.25, W[0]], [sO]: [W[1], W[2]] }, e01 = (a, b) => ease((tau - a) / (b - a));
+  if (!two) { const wO = e01(0, 0.25) * (1 - e01(W[0], W[1])), wT = e01(W[0], W[1]) * (1 - e01(W[2], W[3])); p.root = [PIV_SHIFT * (P.hip / 3.6) * (sdOf(sO) * wO + sdOf(sT) * wT), p.root[1], p.root[2]]; }
   for (const S of ["L", "R"]) {
     const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]);
     let wp = w0, wy = hipA, lift = 0, pl = true;
@@ -383,9 +389,11 @@ export function kneel(t, o = {}, prop = "adult") {
     Kn = [sdOf(N) * P.hw, KNEE_Y, hz + P.thigh * Math.sin(th * D2R)]; thF = th; Bn = ballFor(P, Kn, sdOf(N) * g);
   }
   const circle = (th) => [0, Kn[1] + P.thigh * Math.cos(th * D2R), Kn[2] - P.thigh * Math.sin(th * D2R)];
-  const rootA = [0, standY(P) - 1.1 * sc, -0.3 * sc], rootB = circle(thB), rootE = circle(thF);
+  // HK sets (headK > 1, Bodom 3 Dec): the hips sit wider than the feet (hw 0.82 over a 0.33 half gap on hkAdult), so standY stretched both legs past reach at the start / end; the standing height is fitRoot's (the kit sets keep standY)
+  const HK = P.headK > 1, y0 = HK ? fitRoot(P, basePose(P)).root[1] : standY(P);
+  const rootA = [0, y0 - 1.1 * sc, -0.3 * sc], rootB = circle(thB), rootE = circle(thF);
   const aA = ease(v / 0.4), aB = ease((v - 0.4) / 0.35), aC = ease((v - 0.75) / 0.25);
-  const stand0 = [0, standY(P), 0], th = lerp(thB, thF, aC);
+  const stand0 = [0, y0, 0], th = lerp(thB, thF, aC);
   p.root = v < 0.4 ? mix3(stand0, rootA, aA) : v < 0.75 ? mix3(rootA, rootB, aB) : circle(th);
   const pitchE = 55 * lean;
   p.pitch = v < 0.75 ? 20 * aA : lerp(20, pitchE, aC);
@@ -408,13 +416,26 @@ export function kneel(t, o = {}, prop = "adult") {
   const La = P.ua + P.fa, uR = ease(v / 0.3), Jr = solve(p, P).J;
   const rest = (S, frac = 0.6) => {
     const sh = torso(p, P)[S === "L" ? "sL" : "sR"], hg = armFK(P, sh, sdOf(S), 0, 14), hipF = Jr["hip" + S], knF = Jr["knee" + S], th = unit(sub(knF, hipF));
+    if (HK) return restHK(S, sh, hg, hipF, knF, th, frac);
     const onThigh = add(add(hipF, mul(sub(knF, hipF), frac)), [0, 0.22, 0]), pole = mix3(hg.elbow, add(sh, [sdOf(S) * 0.3, -1.2, -1.0]), uR);
     const at = capReach(sh, mix3(hg.at, onThigh, uR), La), e = ik2(sh, at, P.ua, P.fa, pole), fd = unit(sub(e.end, e.joint));
     return { at, elbow: pole, pose: "open", dir: unit(mix3(fd, th, 0.6 * uR)) };
   };
+  // HK sets (Bodom 3 Dec): the arm (2.3 hh on hkAdult) is shorter than shoulder-to-hip (2.85), so no wrist reaches a thigh of an upright kneel (it missed by 0.5-0.9 hh).
+  // The hand rests ON the thigh top (0.44 legW over the bone) as far toward the knee as the PALM centre (0.35 hand past the wrist) still reaches: the point is solved along
+  // hip -> frac of the thigh, continuously (no jumps), the wrist goes there capped to 0.97 of the arm, the fingers point at the thigh 0.35 hand further on (they land on it).
+  const restHK = (S, sh, hg, hipF, knF, th, frac) => {
+    const top = [0, 0.44 * P.legW, 0], Tf = (f) => add(add(hipF, mul(sub(knF, hipF), f)), top), ex = (f) => dist3(sh, Tf(f)) - 0.97 * La, ok = 0.35 * P.hand;
+    let lo = 0, hi = frac; for (let i = 0; i < 30; i++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (ex(a) <= ex(b)) hi = b; else lo = a; }   // the reachable-most point (ex is convex along the segment)
+    let f = (lo + hi) / 2;
+    if (ex(f) < ok) { if (ex(frac) <= ok) f = frac; else { let a = f, b = frac; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (ex(m) <= ok) a = m; else b = m; } f = a; } }   // toward the knee while the palm still reaches
+    const T = Tf(f), pole = mix3(hg.elbow, add(sh, [sdOf(S) * 0.3, -1.2, -1.0]), uR), at = capReach(sh, mix3(hg.at, T, uR), La), e = ik2(sh, at, P.ua, P.fa, pole), fd = unit(sub(e.end, e.joint));
+    const aim = sub(add(T, mul(th, ok)), at), dir = len(aim) > 1e-6 ? unit(aim) : th;
+    return { at, elbow: pole, pose: "open", dir: unit(mix3(fd, dir, uR)) };
+  };
   if (!lean) for (const S of ["L", "R"]) p.hands[S] = rest(S);
   if (lean > 0) {
-    const Tn = (vv) => { const q = { ...p, root: vv < 0.75 ? p.root : circle(lerp(thB, thF, ease((vv - 0.75) / 0.25))), pitch: lerp(20, pitchE, ease((vv - 0.75) / 0.25)) }; return torso(q, P)[N === "L" ? "sL" : "sR"]; };
+    const Tn = (vv) => { const q = { ...p, root: vv < 0.75 ? p.root : circle(lerp(thB, thF, ease((vv - 0.75) / 0.25))), pitch: lerp(20, pitchE, ease((vv - 0.75) / 0.25)), ...(HK ? { breath: 0 } : {}) }; return torso(q, P)[N === "L" ? "sL" : "sR"]; };   // HK: the palm spot from the breath-free shoulder (hkElder's hunch carried the breath into a 0.012 hh palm slide)
     const shE = Tn(1), dyh = shE[1] - PALM_Y, dz = Math.sqrt(Math.max(0, (0.9 * La) ** 2 - dyh * dyh)), wr = [shE[0], LEAN_Y, shE[2] + dz];
     let vp = 1; for (let vv = 0.75; vv <= 1.0001; vv += 0.01) if (dist3(Tn(vv), wr) <= 0.955 * La) { vp = vv; break; }
     const sh = torso(p, P)[N === "L" ? "sL" : "sR"], hang = rest(N), w = ease((v - 0.5) / Math.max(0.05, vp - 0.5)), planted = v >= vp;   // the near hand starts from its thigh, never from a hanging arm
@@ -796,7 +817,7 @@ export function pillion(t, o = {}, prop = "woman") {
 }
 
 // ---------------------------------------------------------------- 16. helmetOff (KIT NEEDS 2, M5; shot 8)
-// helmetOff(t, o, prop): o = { t0 = 0, reach = 0.8 (hands up to the rim), lift = 0.5, lower = 1.4 (to the hip; the free hand comes down in the same time), rise (hh the helmet lifts; default clears the head top by 0.15 head),
+// helmetOff(t, o, prop): o = { t0 = 0, dur (all three phases in dur s, split 0.8 : 0.5 : 1.4), reach = 0.8 (hands up to the rim), lift = 0.5, lower = 1.4 (to the hip; the free hand comes down in the same time), rise (hh the helmet lifts; default clears the head top by 0.15 head),
 // duck = 5 (deg the head nods down while it comes off), keep = "R" (the hand that carries it), contra, blinks, at }. On `stand` (feet planted, breath). The helmet is reported in
 // pose.helmet = { c (rim centre), U (dome axis), X (rim axis, keeper -> other hand), r (rim half width), h (dome height), worn, held: ["L", "R"] | [keep] | [], grips: { L, R } (the
 // hands' grip points on the shell, figure space) }: the board draws it from these and hangs it from the keeper's hand with heldProp. Both hands grip the rim sides (fingers up the
@@ -804,7 +825,8 @@ export function pillion(t, o = {}, prop = "woman") {
 // the rim), always in at least one hand.
 export const HELMET = { r: 0.47, h: 0.6, rim: -0.06, shell: 0.05 };   // x headK: rim half width, dome height over the rim, rim height under the head centre, shell thickness at the grips
 export function helmetOff(t, o = {}, prop = "adult") {
-  const P = propOf(prop), K = P.headK ?? 1, t0 = o.t0 ?? 0, dR = o.reach ?? 0.8, dL = o.lift ?? 0.5, dW = o.lower ?? 1.4, keep = o.keep ?? "R", oth = other(keep), sdK = sdOf(keep);
+  // o.dur (Bodom shot 8a, 3 Dec): the whole move (reach + lift + lower) in dur s, the three phases in the default proportions 0.8 : 0.5 : 1.4 (an explicit reach / lift / lower wins)
+  const P = propOf(prop), K = P.headK ?? 1, t0 = o.t0 ?? 0, fd = o.dur != null ? o.dur / 2.7 : 1, dR = o.reach ?? 0.8 * fd, dL = o.lift ?? 0.5 * fd, dW = o.lower ?? 1.4 * fd, keep = o.keep ?? "R", oth = other(keep), sdK = sdOf(keep);
   const at = o.at ?? null, Y = at?.yaw ?? 0, tg = t0 + dR, tl = tg + dL;
   const so = { contra: o.contra ?? 1, blinks: o.blinks };
   const p = stand(t, so, prop), r = HELMET.r * K, h = HELMET.h * K, g = (HELMET.r + HELMET.shell) * K;
@@ -847,9 +869,10 @@ export function helmetOff(t, o = {}, prop = "adult") {
       const pole = phase === "lift" ? poleUp : mix3(poleUp, add(sh, [sd * 0.5, -1, -0.6]), lowerW);
       p.hands[S] = { at: W, elbow: pole, pose: "grip", dir, holds: "helmet" };
     } else {   // the other hand lets go at the top and comes down outside the head to hang
+      // the fingers open as it lets go (v 0.04, was 0.15: at dur 1.2 the hand was already moving 65 px per 1/12 s at the swap, handcheck HAND_SNAP)
       const v = ease((t - tl) / dW), Wtop = gripWrist(P, sub(add(add(Wg.c, [0, rise, -0.05 * K]), mul(Xk, g)), [0, 0, 0]), up, at, Y);
       const wr = add(mix3(Wtop, hang.at, v), [sd * 0.45 * Math.sin(Math.PI * v), 0, 0.2 * Math.sin(Math.PI * v)]), hd = unit(sub(hang.at, hang.elbow));
-      p.hands[S] = { at: wr, elbow: mix3(poleUp, hang.elbow, v), pose: v < 0.15 ? "grip" : "open", dir: v < 0.5 ? slerpDir(up, [sd, 0, 0.2], v * 2) : slerpDir([sd, 0, 0.2], hd, v * 2 - 1) };
+      p.hands[S] = { at: wr, elbow: mix3(poleUp, hang.elbow, v), pose: v < 0.04 ? "grip" : "open", dir: v < 0.5 ? slerpDir(up, [sd, 0, 0.2], v * 2) : slerpDir([sd, 0, 0.2], hd, v * 2 - 1) };
     }
   }
   p.helmet = { c: H.c, U: H.U, X: H.X, r, h, worn: phase === "reach", held, grips: { L: held.includes("L") ? gp.L : null, R: held.includes("R") ? gp.R : null }, phase };
@@ -912,18 +935,19 @@ export function lieSide(t, o = {}, prop = "adult") {
 // over the elbow, x upper arm), look (head yaw), at, blinks, noBinoc (true: the hands rest palm down on the ground) }. Each forearm turns about its planted elbow, so the binoculars'
 // grips sit on a sphere of radius (forearm + grip) about it: the head's nod is solved so the eyes are where the grips are (a big HK head sits low and nods down; see MOVES.md).
 // pose.binoc = { grips: { L, R }, c, F (forward axis), X (R -> L), w, len, r, drop } for the board (heldProp from the R hand).
-const ELBOW_Y = 0.12, BINOC = { w: 0.22, len: 0.55, r: 0.12 };   // x H / 7: half the barrel spacing, length, barrel radius
+const ELBOW_Y = 0.12, BINOC = { w: 0.22, len: 0.55, r: 0.12 };
+export const BINOC_DROP = 0.55, PUSH_SLIDE = 0.05;   // BINOC_DROP: lowered share of the grips' height over the ground clearance; PUSH_SLIDE: hh the pelvis slides forward at push 1   // x H / 7: half the barrel spacing, length, barrel radius
 export function lieProne(t, o = {}, prop = "adult") {
   const P = propOf(prop), K = P.headK ?? 1, sc = P.H / 7.0, g = GRIP_U * P.hand, bw = BINOC.w * sc, fg = P.fa + g, pit = o.pitch ?? 80;
   const lowerU = o.binoc != null ? clamp(valAt(o.binoc, t)) : o.lowerAt != null ? ease((t - o.lowerAt) / 0.5) : 0;
   const pushU = o.push != null ? clamp(valAt(o.push, t)) : o.pushAt != null ? ease((t - o.pushAt) / 0.4) : 0;
   const p = basePose(P), R0 = 0.42 * P.torsoDepth;
-  p.root = [0, R0, 0]; p.blink = blinkAt(t, o.blinks);
+  p.root = [0, R0, 0]; p.blink = blinkAt(t, o.blinks); p.lying = true;   // lying: the head may lift to NOD_LYING (-75, skeleton.mjs)
   // legs straight back along the ground, toes tucked (planted), knees toward the ground
   const fp = 80, off = footFrame({ ball: [0, 0, 0], pitch: fp, planted: true }, P).ankle, Lr = 0.975 * (P.thigh + P.shin);
   for (const S of ["L", "R"]) {
     const hip = hipAt(P, p, S), bx = sdOf(S) * (P.hw + 0.05), dy = hip[1] - off[1], dx = hip[0] - bx - off[0];
-    p.feet[S] = { ball: [bx, 0, hip[2] - Math.sqrt(Math.max(0, Lr * Lr - dy * dy - dx * dx)) - off[2]], pitch: fp, planted: true, yaw: 0 };
+    p.feet[S] = { ball: [bx, 0, hip[2] + PUSH_SLIDE - Math.sqrt(Math.max(0, Lr * Lr - dy * dy - dx * dx)) - off[2]], pitch: fp, planted: true, yaw: 0 };   // + PUSH_SLIDE: the legs reach 0.975 with the pelvis slid forward by a full push
   }
   p.legPoles = { L: [0, -1, -0.15], R: [0, -1, -0.15] };
   const base = (pt, bd, nod) => ({ ...p, pitch: pt, bend: bd, breath: 0, head: { yaw: 0, tilt: 0, nod } });
@@ -932,28 +956,41 @@ export function lieProne(t, o = {}, prop = "adult") {
     const dn = [0, -0.05 * sc, 0]; return { L: add(add(c, mul(X, bw)), dn), R: add(add(c, mul(X, -bw)), dn), c, F: Fb, X }; };
   // rest (push 0, binoc 0): the head as upright as the neck allows (nod -40), the bend solved so ONE elbow spot E (on the ground, x = ex) is an upper arm from the shoulder
   // (ahead of it) and (forearm + grip) from the binoculars' grip at the eyes (behind it): the two spheres meet on the ground
-  const NOD = o.nod ?? -40, ex = 0.5 * (0.9 * P.sw + bw), Ez = (pt, bd) => { const pp = base(pt, bd, NOD), S = torso(pp, P).sR, G = gripsAt(pp).R;
+  let NOD = o.nod ?? -40; const ex = 0.5 * (0.9 * P.sw + bw), Ez = (pt, bd) => { const pp = base(pt, bd, NOD), S = torso(pp, P).sR, G = gripsAt(pp).R;
     const qa = P.ua * P.ua - (S[0] + ex) ** 2 - (S[1] - ELBOW_Y) ** 2, qb = fg * fg - (G[0] + ex) ** 2 - (G[1] - ELBOW_Y) ** 2;
     return qa < 0 || qb < 0 ? null : { f: S[2] + Math.sqrt(qa) - (G[2] - Math.sqrt(qb)), z: S[2] + Math.sqrt(qa), S }; };
-  let lo = -40 - P.hunch, hi = 40 - P.hunch, bend0 = -P.hunch;
-  { const f = (bd) => Ez(pit, bd)?.f ?? NaN, grid = []; for (let bd = lo; bd <= hi; bd += 2) grid.push([bd, f(bd)]);
+  const solveBend = () => { let lo = -40 - P.hunch, hi = 40 - P.hunch, bd0 = -P.hunch;
+    const f = (bd) => Ez(pit, bd)?.f ?? NaN, grid = []; for (let bd = lo; bd <= hi; bd += 2) grid.push([bd, f(bd)]);
     let br = null; for (let i = 1; i < grid.length; i++) if (Number.isFinite(grid[i - 1][1]) && Number.isFinite(grid[i][1]) && grid[i - 1][1] * grid[i][1] <= 0) { br = [grid[i - 1][0], grid[i][0]]; break; }
-    if (br) { [lo, hi] = br; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(m) * f(lo) > 0) lo = m; else hi = m; } bend0 = (lo + hi) / 2; }
-    else { let best = null; for (const [bd, v] of grid) if (Number.isFinite(v) && (best == null || Math.abs(v) < Math.abs(best[1]))) best = [bd, v]; bend0 = best ? best[0] : -P.hunch; } }
+    if (br) { [lo, hi] = br; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(m) * f(lo) > 0) lo = m; else hi = m; } bd0 = (lo + hi) / 2; }
+    else { let best = null; for (const [bd, v] of grid) if (Number.isFinite(v) && (best == null || Math.abs(v) < Math.abs(best[1]))) best = [bd, v]; bd0 = best ? best[0] : -P.hunch; }
+    return bd0; };
+  // Bodom 3 Dec (director): the face looks along the binoculars (their axis is 8.5 deg under level): the nod is solved with the bend (two rounds), capped at NOD_LYING (-75)
+  // and never under -40; o.nod fixes it. (Before: nod -40 and a flat HK body looked 30-45 deg down through the binoculars.)
+  const gazeOf = (bd) => { const R = torso(base(pit, bd, NOD), P).Rh; return Math.atan2(R[1][2], R[2][2]) / D2R; }, AIM = Math.atan2(-0.15, 1) / D2R;
+  let bend0 = solveBend();
+  if (o.nod == null) for (let i = 0; i < 2; i++) { NOD = clamp(NOD + (gazeOf(bend0) - AIM), NOD_LYING, -40); bend0 = solveBend(); }
   const ez0 = Ez(pit, bend0), S0 = ez0?.S ?? torso(base(pit, bend0, NOD), P).sR, ER = [-ex, ELBOW_Y, ez0 ? ez0.z : S0[2] + 0.5 * P.ua];
   const E = { R: ER, L: [ex, ER[1], ER[2]] };
   // push: the chest, neck and head rise 0.03 H x push (the breath channel lifts the chest point; breathSh 0 keeps the shoulder joints where they are, one upper arm from the
   // planted elbows). A fixed-length spine on a pelvis that stays on the ground cannot carry the shoulder JOINTS up 0.03 H with planted elbows (they would have to come ~0.3 hh
   // forward too): MOVES.md, deviations.
-  const a = pit, b = bend0, lift = 0.03 * P.H * pushU;
+  // Bodom 3 Dec (director: the pelvis may slide <= 0.05 hh): the pelvis slides forward PUSH_SLIDE x push and the torso pitches up by the angle that keeps each shoulder one
+  // upper arm from its planted elbow, so the shoulder JOINTS rise too (0.03-0.06 hh); the breath channel adds the rest, the chest still rises 0.03 H in all. The binoculars stay where the forearms hold them (the eyes rise off them, as with the breath lift before).
+  const b = bend0, lift = 0.03 * P.H * pushU, dzOf = (d) => { const S = torso(base(pit + d, b, NOD), P).sR, dx = S[0] - ER[0], dy = S[1] - ER[1]; return ER[2] - Math.sqrt(Math.max(0, P.ua * P.ua - dx * dx - dy * dy)) - S[2]; };
+  let da = 0;
+  if (pushU > 0) { let lo = -8, hi = 0; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (dzOf(m) > PUSH_SLIDE * pushU) lo = m; else hi = m; } da = (lo + hi) / 2; }
+  const slide = pushU > 0 ? dzOf(da) : 0, a = pit + da, chestUp = torso(base(a, b, NOD), P).chest[1] - torso(base(pit, b, NOD), P).chest[1];
   const nod = NOD;
-  p.pitch = a; p.bend = b; p.head = { yaw: o.look ?? 0, tilt: 0, nod };
-  p.breathAmp = 1; p.breathSh = 0; p.breath = lift + 0.03 * (0.5 - 0.5 * Math.cos(TAU * t / 3.4));   // chest up by the push + a 0.03 hh breath; the shoulder joints stay
+  p.root = [0, R0, slide]; p.pitch = a; p.bend = b; p.head = { yaw: o.look ?? 0, tilt: 0, nod };
+  p.breathAmp = 1; p.breathSh = 0; p.breath = Math.max(0, lift - chestUp) + 0.03 * (0.5 - 0.5 * Math.cos(TAU * t / 3.4));   // chest up by the push (pitch + breath channel) + a 0.03 hh breath
   // the grips: at the eyes, lowered 0.14 H x binoc (never under the barrels' radius over the ground: a big HK head's eyes are only ~0.14 H up, the binoculars then rest on the
   // ground); each grip lands on its elbow's sphere along the line to the wanted point
-  const want = gripsAt({ ...p, breath: 0 }), floorY = 1.15 * BINOC.r * sc + 0.05 * sc, gr = {};
+  // Bodom 3 Dec (director): the drop is BINOC_DROP of the grips' height over CLEAR (the barrels' radius + 0.15 hh x H / 7 over the ground): it scales with the eye height and the
+  // binoculars never touch the ground (before: 0.14 H, so on the low HK eyes they rested on it)
+  const want = gripsAt({ ...p, breath: 0, pitch: pit, root: [0, R0, 0] }), floorY = 1.15 * BINOC.r * sc + 0.15 * sc, gr = {};
   for (const S of ["L", "R"]) {   // the forearm turns down in its own vertical plane until the grip is `drop` lower (its x part kept, y set, z the rest: forward)
-    const u0 = unit(sub(want[S], E[S])), y1 = want[S][1] - Math.min(0.14 * P.H * lowerU, Math.max(0, want[S][1] - floorY)), uy = clamp((y1 - E[S][1]) / fg, -1, 1), uz = Math.sqrt(Math.max(0, 1 - u0[0] * u0[0] - uy * uy));
+    const u0 = unit(sub(want[S], E[S])), y1 = want[S][1] - BINOC_DROP * lowerU * Math.max(0, want[S][1] - floorY), uy = clamp((y1 - E[S][1]) / fg, -1, 1), uz = Math.sqrt(Math.max(0, 1 - u0[0] * u0[0] - uy * uy));
     gr[S] = lowerU > 0 ? add(E[S], mul([u0[0], uy, uz], fg)) : add(E[S], mul(u0, fg));
   }
   const drop = want.R[1] - gr.R[1];

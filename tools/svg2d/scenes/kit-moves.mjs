@@ -330,8 +330,10 @@ function helmetSvg(H, at, Y, off, k) {
   for (let i = 1; i < 16; i++) { const a = Math.PI + Math.PI * i / 16; pts.push([c[0] + ac[0] * rk * Math.cos(a) + un[0] * rim * Math.sin(a), c[1] + ac[1] * rk * Math.cos(a) + un[1] * rim * Math.sin(a)]); }
   return poly(pts, "#d8d0c0", "#2a2420", 4) + seg([c[0] - ac[0] * rk, c[1] - ac[1] * rk], [c[0] + ac[0] * rk, c[1] + ac[1] * rk], 0.08 * k, "#4a3a30");
 }
-for (const [id, yaw] of [["hk-helmet-34", 45], ["hk-helmet-side", 90]]) def(id, 3.4, (lt, floor) => {
-  const k = 150, at = { x: 540, y: FLOOR, k, yaw, dz: 0, owner: "nils", floor }, pose = helmetOff(lt, { t0: 0.3, at, blinks: [2.0] }, NILS.prop), H = pose.helmet;
+// hk-helmet-fast-34 (appended last, Bodom shot 8a): the whole move in dur 1.2 s at k 75, the largest k within every pop limit (helmet PROP_POP 80 px: 138 at k 150; k 85: keeper elbow 62 px, ARM_POP 60; k 80: fingertips 72 px, HAND_POP 70)
+for (const [id, yaw, k, len, ho] of [["hk-helmet-34", 45, 150, 3.4, {}], ["hk-helmet-side", 90, 150, 3.4, {}]]) def(id, len, (lt, floor) => helmetShot(lt, floor, yaw, k, ho));
+function helmetShot(lt, floor, yaw, k, ho) {
+  const at = { x: 540, y: FLOOR, k, yaw, dz: 0, owner: "nils", floor }, pose = helmetOff(lt, { t0: 0.3, at, blinks: [2.0], ...ho }, NILS.prop), H = pose.helmet;
   let s = drawFigure(NILS, pose, at), off = [0, 0];
   if (H.held.length) {
     const keep = H.held.includes("R") ? "R" : H.held[0], g = project(H.grips[keep], at, yaw), hp = heldProp({ id: "helmet", hand: drawnHand(NILS, pose, at, keep), by: H.held.map((S) => `nils.${S}`), grip: [0, 0], turn: false });
@@ -342,7 +344,7 @@ for (const [id, yaw] of [["hk-helmet-34", 45], ["hk-helmet-side", 90]]) def(id, 
   for (const S of ["L", "R"]) if (H.held.includes(S) || pose.hands[S].reach) s += handOnTop(NILS, pose, at, S);   // the hands on the shell, over it
   for (const S of H.held) { const gp = project(H.grips[S], at, yaw); s += dot([gp[0] + off[0], gp[1] + off[1]], "#ff9a2e", 7); }
   return s + footDots({ ch: NILS, at }, pose);
-});
+}
 
 // ---- lie on the side on the flat tent (shot 3): rot -90, the ground line computed from the move's contacts; finger twitches at 1.0 and 1.7
 const TENT_Y = 1250;
@@ -379,6 +381,17 @@ for (const [id, yaw, k, edge] of [["hk-prone-side", 90, 120, 360], ["hk-prone-34
   s += binocSvg(B, at, yaw, off, k) + dot([hp.x, hp.y], "#ff9a2e", 7) + dot(dl, "#ff9a2e", 7);   // the barrels over the fingers: the hands hold them from below
   return s + allDots({ ch: BOY, at }, pose);
 });
+
+// kneel on the HK sets (Bodom shot 33: the killer kneels by the far tent, stands up, walks away): kneel down, hold, kneel up; the hands rest on the thighs (the HK palm lands where the short arm reaches)
+const KNEEL_HK = [["killer", "hkKiller", hkSkin("#d8b090", "#2e2c2a", { kind: "trousers", col: "#26282c" }, { glove: "#151515" }), 100], ["man", "hkAdult", hkSkin("#e0a888", "#6b5a3e", { kind: "trousers", col: "#3a3f52" }), 120]];
+// 1.6 s each way: at 1.5 s the killer's neck base (8.7 hh tall at k 100) moved 61 px in 1/12 s on the way up (headcheck NECK_POP, limit 60)
+const kneelDownUp = (lt, prop) => (lt < 2.15 ? kneel(lt, { t0: 0.3, dur: 1.6, dir: "down" }, prop) : kneel(lt, { t0: 2.4, dur: 1.6, dir: "up" }, prop));
+for (const [id, yaw, xs] of [["hk-kneel-side", 90, [170, 640]], ["hk-kneel-34", 45, [230, 680]]]) def(id, 4.4, (lt, floor) => KNEEL_HK.map(([name, prop, skin, k], i) => {
+  const ch = HKT(name, prop, skin), a = place(ch, k, xs[i], yaw, { floor }), pose = kneelDownUp(lt, prop);
+  return drawFigure(ch, pose, a.at) + allDots(a, pose);
+}).join(""));
+
+def("hk-helmet-fast-34", 2.0, (lt, floor) => helmetShot(lt, floor, 45, 75, { dur: 1.2 }));
 
 // ---- timeline, draw, probe
 let t = 0;

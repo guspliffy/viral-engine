@@ -7,7 +7,8 @@
 - BUILT (all committed on crime-bodom): kit headK + HK sets + moves ride/pillion/helmetOff/lieSide/lieProne (97df0e3);
   sets3 libs: crime-bodom-sets3 (B1 light/camKeys), bodom-s3-shore, -tent, -props, -2004, -rooms, -shots (+ sheets under out/bodom/sets3/);
   people: crime-bodom-hk-people.mjs drawTeen (c80fc75). Voices out/bodom/vo (L05 cut at 2.10 s; copy in project files vo/).
-- RUNNING at hand-off time: kit fix (kneel on HK sets for 33, turn timing, prone head cap, binoc stop, helmetOff dur, selftest expected);
+- Kit fix DONE (kneel on HK sets, turn timing HK-only, prone nod -75 + binoc clearance, helmetOff dur (1.2 s ok to k 75 3/4), selftests all ok;
+  shot 33 K6 kneel-up 1.6 s; lieProne + helmetOff changed on kit sets too: SHEET-PENDING, into part Sol check). RUNNING at hand-off time:
   teens fix round 1 (face shade curve, sleeve shade hue, Seppo cap peak + cap-off resting, bandage sling, no raised finger);
   cast builder (crime-bodom-hk-cast.mjs: killerOutline K1-K6, Nils 62, carpenter, police, crowd, searcher, kiosk, judges, boys).
 - B6 far sets DONE (bodom-s3-far.mjs farFrame/farCam; sheets out/bodom/sets3/far/sheet-1..3.png). Its assumptions 1-8 accepted (8a/8b/8c

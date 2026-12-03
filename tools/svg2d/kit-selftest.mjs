@@ -37,10 +37,7 @@ const SETS = ["adult", "woman", "child", "elder", "hag", "tall", "slim", "slimWo
 // moves.mjs owner. Such a failure is counted as OPEN (printed every run with its worst line), not hidden; any other failure on an HK set still FAILS.
 // [family, the failure text it covers, why]. Remove a row when the move is fixed for the HK sets.
 const HK_OPEN = [
-  ["kneel", null, "kneel family: the knee / foot targets put both legs out of reach (short) on the short HK leg, the hands-on-thigh rest misses by 0.5-0.8 hh, the kneel-over far hand rests at 0.21 of the thigh (0.35 wanted), kneel-over hkElder palm slides 0.012"],
   ["crawl", null, "crawl: feet / knees up to ~1.6 x the 0.37 hh ceiling (the step is not scaled to the short HK leg), a knee 0.02 off its contact, the big drawn chin dips under the far shoulder (2e), hkWoman shoulder 0.28 outside the outline at yaw 45"],
-  ["turn-45", /moves/, "turn-45: heel pivot 0.15-0.18 hh per 1/12 s (ceiling 0.15; the big HK shoe swings a longer heel)"],
-  ["turn-180", /moves/, "turn-180: hkAdult 1.27 (ceiling 1.25)"],
   ["walk-shut", /moves/, "walk-shut: hkAdult heel 0.40-0.41 (ceiling 0.4)"], ["walk-back", /moves/, "walk-back: hkAdult heel 0.41 (ceiling 0.4)"],
   ["reach", /moves/, "reach: hkKiller 0.66 (ceiling 0.65)"], ["recoil", /moves/, "recoil: head up to 0.79 (ceiling 0.7; the big head on a long neck lever)"],
   ["fall", /moves/, "fall / fall-from-stumble: head up to 0.77 / 0.73 (ceilings 0.75 / 0.7)"], ["stumble", /moves/, "stumble: hkKiller 1.37 (ceiling 1.35)"],
@@ -54,6 +51,9 @@ const hkOpen = (m) => {
   if (!row) return false;
   const e = hkOpenN.get(row[0]) ?? { n: 0, first: m, why: row[2] }; e.n++; hkOpenN.set(row[0], e); return true;
 };
+// the gap between an HK hand's palm (0.2..1 hand along its dir from the wrist) and the top line of its thigh (hip -> knee, 0.44 legW over the bone), sampled (kneel, Bodom 3 Dec)
+const palmOnThigh = (P, J, h, S) => { const top = [0, 0.44 * P.legW, 0], w = J["wrist" + S], a = add(w, mul(h.dir, 0.2 * P.hand)), b = add(w, mul(h.dir, P.hand)), c = add(J["hip" + S], top), e = add(J["knee" + S], top); let m = 9;
+  for (let i = 0; i <= 20; i++) for (let j = 0; j <= 20; j++) m = Math.min(m, dist3(add(a, mul(sub(b, a), i / 20)), add(c, mul(sub(e, c), j / 20)))); return m; };
 const MOVE_CASES = [
   ["stand", (t, p) => stand(t, { contra: 1, blinks: [1] }, p)], ["stand-contra", (t, p) => stand(t, { contra: -1 }, p)],
   ["walk-quiet", (t, p) => walk(t, { gait: "quiet", steps: 3 }, p)], ["walk-shut", (t, p) => walk(t, { gait: "shut", steps: 2 }, p)], ["walk-back", (t, p) => walk(t, { gait: "back" }, p)],
@@ -151,7 +151,9 @@ const MOVE_CASES = [
     // the far arm (L) at rest: elbow below the shoulder and behind it, the wrist on the far thigh near the knee
     const e = solve(kneel(N, { t0: 0.2, dur, lean: 1, dir: "down" }, set), set).J, thv = sub(e.kneeL, e.hipL), q = sub(e.wristL, e.hipL), u = Math.max(0, Math.min(1, (q[0] * thv[0] + q[1] * thv[1] + q[2] * thv[2]) / (thv[0] ** 2 + thv[1] ** 2 + thv[2] ** 2))), on = [e.hipL[0] + thv[0] * u, e.hipL[1] + thv[1] * u, e.hipL[2] + thv[2] * u];
     if (!(e.elbowL[1] < e.shoulderL[1] - 0.3 && e.elbowL[2] < e.shoulderL[2])) say(`${set} far elbow ${e.elbowL.map((x) => x.toFixed(2))} not below / behind the shoulder ${e.shoulderL.map((x) => x.toFixed(2))}`);
-    if (dist3(e.wristL, on) > 0.45 || u < 0.25) say(`${set} far wrist ${dist3(e.wristL, on).toFixed(2)} from the thigh (at ${u.toFixed(2)} of it; Sol r2 #18: rests at 0.35)`);
+    const kp = kneel(N, { t0: 0.2, dur, lean: 1, dir: "down" }, set);
+    if (P.headK > 1) { const g = palmOnThigh(P, e, kp.hands.L, "L"); if (g > 0.05) say(`${set} far palm ${g.toFixed(2)} hh off the thigh top (HK: the palm rests where it reaches)`); }   // HK: the short arm puts the PALM on the thigh, not the wrist (see kneel restHK)
+    else if (dist3(e.wristL, on) > 0.45 || u < 0.25) say(`${set} far wrist ${dist3(e.wristL, on).toFixed(2)} from the thigh (at ${u.toFixed(2)} of it; Sol r2 #18: rests at 0.35)`);
   }
   ok(bad === 0, `kneel-over: ${bad} problems`); console.log(`2b kneel-over: ${samples} samples every 1/60 s, ${touches} touches / lifts, far hand >= ${minSep.toFixed(2)} hh from the planted hand ${bad ? "FAIL" : "ok"}`);
 }
@@ -214,7 +216,8 @@ const MOVE_CASES = [
       const t = i / 60, pose = kneel(t, { t0: 0.2, dur: 2, dir }, set), { J } = solve(pose, set), hipsDown = solve(stand(0, {}, set), set).J.pelvis[1] - J.pelvis[1] > 0.3;
       if (!hipsDown && !(dir === "up" && t <= 0.2)) continue;
       for (const S_ of ["L", "R"]) {
-        const th = sub(J["knee" + S_], J["hip" + S_]), on = add(add(J["hip" + S_], mul(th, 0.6)), [0, 0.22, 0]), d = dist3(J["wrist" + S_], on);
+        const th = sub(J["knee" + S_], J["hip" + S_]), on = add(add(J["hip" + S_], mul(th, 0.6)), [0, 0.22, 0]), d = P.headK > 1 ? palmOnThigh(P, J, pose.hands[S_], S_) : dist3(J["wrist" + S_], on);
+        // HK sets (Bodom 3 Dec): their arm is shorter than shoulder-to-hip, the PALM (0.2..1 hand along dir) rests on the thigh top (0.44 legW over the bone) wherever it reaches: d = its gap
         // fully knelt: the wrist on the thigh point (the 0.97 arm cap keeps a long arm up to 0.11 hh short of it)
         if (((dir === "down" && t >= 2.3) || (dir === "up" && t <= 0.2)) && d > 0.12) say(`kneel ${set} ${dir} t=${t.toFixed(2)} ${S_} wrist ${d.toFixed(2)} hh off the thigh point`);
       }
@@ -639,6 +642,13 @@ const EXPECTED = {
   "hag-walk-side": { NECK_SHORT: "the hag set's 34 deg hunch pushes the head over the neck base: 0.05 head heights, exactly at the limit" },
   "fall-side": { ARM_RATIO: "one sample at the deepest elbow bend of the 0.15 hh shoulder sink: the upper arm projects 1.3345 x the forearm (limit 1.33, 0.3 % over)" },
   "recoil-34": { ARM_RATIO: "one sample mid-settle: the forearm swings through the camera axis of the 3/4 view (elbow out, wrist forward), so it projects 2.8 x shorter than the upper arm" },
+  // HK move shots (Bodom 3 Dec; the same list as kit-moves-hk-selftest section 6): views and lying poses where an upright-figure rule does not apply
+  "hk-ride-side": { ARM_RATIO: "maila.L, the pillion's FAR arm: its forearm runs forward along his far flank, along the camera's depth axis, so it projects short (bones fixed: kit-moves-hk-selftest 1); it is behind his body" },
+  "hk-ride-34": { ARM_RATIO: "the same far arm in 3/4: the forearm along the depth axis" },
+  "hk-lieside": { ARM_RATIO: "lying on the side seen from the front: the arm under the head runs overhead and back toward the camera, the forward arm points at it (foreshortened)", NECK_SHORT: "hkTeen's neck at rest is 0.057 head heights (limit 0.05); the head tilted onto the arm projects it at the limit" },
+  "hk-lieside-top": { ARM_RATIO: "lying, seen from above: the forward arm foreshortened", ELBOW_UP: "an upright-figure rule: lying, 'above the shoulder' is along the ground", NECK_SHORT: "the same hkTeen neck as hk-lieside" },
+  "hk-prone-side": { HAND_SIZE: "the hkBoy set's own proportions (DESIGN-PEOPLE-HK): hand 0.60 hh under a 2.0 hh drawn head = 0.43 head heights (limit 0.45); a set change is the designer's call" },
+  "hk-prone-34": { HAND_SIZE: "the same hkBoy hand", ARM_RATIO: "3/4 view of a forearm raised toward the camera", CROSS: "an upright-figure rule: the body lies along the 3/4 view's depth axis, so the near forearm reaching forward to the eyes passes the chest's screen x (the face lifted to look along the binoculars, nod -75)" },
   "walk-run-side": { NECK_POP: "Sol r2 #5: the run's bob is 0.125 L (neck base 61 px in 1/12 s at k 80, limit 60: 53 px of that is the 8 hh/s travel)", ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
 };
 const CHECKS = [["armcheck", ["--lib", "tools/svg2d/lib/kit/body.mjs"]], ["handcheck", []], ["headcheck", []], ["contactcheck", []], ["cutcheck", []]];
