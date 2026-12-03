@@ -129,81 +129,110 @@ empty). Costume tells, each 70 px or more in 7, 8 or 11; the real one is the opp
 
 ## 6. THE KRAMPUS (real)
 
-**Read:** a huge black horned beast on backward goat legs, arms too long for its body, dragging a rusted chain that
-nobody holds. All seven producer tools are used. Saturated colour ONLY on tongue, eye glow, rust, mitten. The head
-is ALWAYS below the shoulder hump. Never comic, never glitchy: every wrong thing is drawn slowly and on purpose.
+**Target = Sol's sheets** in `/mnt/project-files/videos/folklore-legend/krampus/design/`: `krampus-sol-turnaround.png`
+(A), `krampus-sol-frame0.png` (B), `krampus-sol-face-crouch.png` (C). Draw THAT creature.
+**Read:** a huge hunched goat-beast under a black fur mantle; bare lavender arms, ribs, shanks and long skull face;
+ibex horns; a frosted basket on its back; a rust-orange chain that nobody holds. The head is ALWAYS below the hump.
+Saturated colour only on tongue, eyes, rust, bells, mitten. Never comic, never glitchy.
+**Producer rules kept against the sheets:** simple hands (the sheets paint 4 long knuckled fingers); pinpoint eyes
+(C's front view paints slanted yellow almonds with brows); straight locks and steam as round lobes (the sheets
+paint wavy beard strands and a curled wisp). **Size:** the sheets' girl is off-model (big head), so they do not fix
+its size; it stays on the story's "a head taller than the costumes". Ratios below are measured on sheet A.
 
-**Build.** Skull 34 crown to chin, 22 wide, 43 nose to nape (muzzle 13 out). Neck 26 long, 15 thick at the collar.
-Shoulders 62 (70 in fur), chest 44 deep, waist 24, trunk 88. Arm 136: upper 52, fore 58, palm 15, claws 11. Leg:
-thigh 44, shank 48, cannon 40, hoof 12; knee forward, hock BACK. Horns 72 along the curve, 14 ridge rings, tips 58
-apart. Basket 60 tall, 46 wide at the rim, 32 deep. Chain: links 7 x 4.5, 320 long, ending in a ring 9 across.
+**Build.** Head 40 nose tip to nape, 19 brow to jaw, 18 wide at the brow, 11 at the nose: a long goat skull carried
+35 deg nose-down (70 when it faces us), the muzzle 60 % of it. Ears 22 x 8, level, pointed. Neck 26, inside the
+mane. Trunk 80, chest 46 deep, waist 30; shoulders 56, fur mantle 80 wide. Arm 136: upper 54, fore 50, palm 14,
+lobes and claws 18; 7 thick, wrist 5. Leg: thigh 42 (inside the fur skirt), shank 48, cannon 34, hoof 12; knee
+forward, hock BACK; shank 6 thick. Horns 85 along the curve, 9 at the root, roots 6 apart, 15 ridge rings, tips 24
+apart and hooked outward.
 
 | Stance | Targets (h) | Shots |
 |---|---|---|
-| Stalk (`rear` 0, `stalk` 1) | chest low, rump high: shoulders 58, elbows 62 and splayed 20 outside them, hips 104, crown 52, muzzle 15, horn tips 84; on stairs it follows the slope | 1, 32 |
-| Run (`rear` 0) | shoulders 105, hips 104, crown 96, muzzle 70, nose to hoof 225 | 28, 30, 31 |
-| Hall stoop (0.6) | hip 124, knee 82 (14 ahead), hock 48 (20 behind), trunk 45 deg forward, hump 196, crown 180, chin 146, horn tips 214, claw tips 50 = hock height | 20-24, 27 |
-| Lane walk (0.8) | hump 214, crown 198, horn tips 242 = one head over the costume horns | 9, 14, 16, 41 |
-| Crouch (`crouch` 1) | hips 47, hocks 48, KNEES 85 beside the ribs and wider than the shoulders, shoulders 122, crown 112, chin 80, hands planted 30 ahead of the hooves; 150 tall, 120 wide | 33-37 |
+| Stalk (`rear` 0, `stalk` 1) | sheet A bottom, a hyena slope: hump 62 = the high point, hips 38 (haunches folded), crown 42, nose 25, horn tips 75, basket rim 82, hands 70 ahead of the shoulders, nose to rump 190 | 32 |
+| Climb (`climb` 1) | sheet B, half reared on the stairs: trunk 55 deg up, hooves 3 and 5 treads below the landing, both hands on the handrail; above the landing line: hip 5, nose 45, crown 62, hump 82, basket rim 100, horn tops 115 | 1 |
+| Run (`rear` 0.2) | hump 95, hips 70, crown 75, nose 55, nose to hoof 225 | 28, 30, 31 |
+| Hall stoop (0.5) | hump 180, basket rim 189, crown 158, nose 142, horn tops 212 (they drag on the beam), hip 103, knee 74, elbow 74, hock 38, claw tips 8: the knuckles brush the floor | 20-24, 27 |
+| Lane walk (0.8) | sheet A top row: hump 214, crown 190, nose 171, horn tops 252 = one head over the costume horns, claw tips 15 | 9, 14, 16, 41 |
+| Crouch (`crouch` 1) | sheet C bottom: hips 45, knees 80 high and 140 apart, hooves 150 apart, hump 137, crown 118, eyes 106, nose 81, horn tips 159, basket rim 165, hands planted 55 apart between the knees | 33-37 |
 
-Assumed: hall beam underside 210, lintel 195, stairs 40 deg. Under the beam the head ducks 4, the horn tips drag.
+Assumed: hall beam underside 210, lintel 195. Fit it by changing `rear`, never the body.
 
-**Turnaround (hall stoop).** *Front:* the shoulders are a wall 70 wide BEHIND and above the head; collar and ring
-under the jaw, the chain plumb between the arms; basket straps over both shoulders; 4 rib arcs per side; arms
-outside the knees. *True 3/4:* far shoulder 70 %, the muzzle crosses the far cheek line by 9, the far hock shows
-behind the near knee. *Side:* tongue, muzzle, brow ridge, horn lying back over the hump, neck 35 deg below level,
-hump, basket (rim h 192, foot h 130), 4 lumbar knobs, tucked waist, thigh forward, shank back, hock, cannon forward.
-*Back:* two hocks pointing at us, narrow hips, basket (mitten on its back face 18 under the rim, 3 rust bells at
-its left), shoulders 12 wider than the basket per side, arms down to hock height, NO head, the chain trailing.
+**Turnaround (sheet A top row = the lane walk).** *Front:* the mantle is 80 wide and falls to a sawtooth hem at half
+the hump height; the long face hangs in front of the chest; ears level, 62 tip to tip; horns rise almost parallel
+from the crown; under the jaw the collar, clasp and ring; chest with 4 rib strokes per side; bare arms hang outside
+the hips; fur skirt to the knees, bare shanks, black fetlock cuffs, hooves 43 apart. *True 3/4:* the near rib
+window, the basket behind the near shoulder, the muzzle crossing the far cheek. *Side:* the horn arcs back over the
+mane, its tip above the basket's front edge; neck forward, head nose-down; collar at the neck base, ring at 0.6 of
+hump height; rib window; belly fringe; skirt to the hock; the arm hangs plumb AHEAD of the chest, as long as the
+leg. *Back:* the mantle to the knees in 3 tiers, the basket centred (bells centre-left, mitten right), NO head,
+both arms outside the skirt, two hocks pointing at us, the chain trailing.
 
-**Head (shot 21's profile is the hero; the same shapes at every size).**
-- Skin bare from brow to chin, 9 crack lines, 3 deep; one runs from the mouth corner toward the ear. Wet black goat
-  nose pad, slit nostrils 3.2 x 1.2 flaring to 2.0. Goat ears 14 x 5, held back, the left notched.
-- Eyes: black almond pit 6 x 4 under a brow ridge, 9.5 apart; in each ONE glow dot 1.1, pupil 0.3, halo radius
-  2.4; no white. It NEVER blinks. At any distance the dot is 6 px or more, the halo 18 px (9, 16, 41).
-- Mouth: lip line 24 long in profile, ending under the ear root; 17 wide in front (human 6.5). Needle teeth 0.9
-  wide, 2.2-3.4 long, uneven (hash-seeded), 11 upper + 10 lower in front, 2 broken. `jaw` 1 = a gape of 14.
-- Tongue: 30 long (18 below the chin), 4.2 wide to a blunt point. It hangs along WORLD-DOWN at any head angle, a
-  pendulum (0.9 s, 25 deg at most), always a straight taper: no curl, no S. Its drop grows to 1.4 in 1.6 s, falls.
-- Neck: bare grey skin, 5 vertebra knobs. The collar never turns with the head. `headYaw` over 70 deg adds spiral
-  skin folds: 2 at 90, 3 at 135, 4 at 180. `faceShade` 1 = a flat shade from the horns down to the cheekbone.
+**Head (sheet C top is the hero; the same shapes at every size).**
+- Upper half = black forelock and cheek fur. The eyes sit in it, 8 apart: a black pit 5 x 3 with ONE glow dot 1.2,
+  pupil 0.3; no white, no brow shapes. It NEVER blinks. At any distance the dot is 6 px or more (9, 16, 41).
+- Lower half = bare muzzle with 5 crack lines. Nose pad at the tip, one slit nostril 3 x 1 flaring to 1.8.
+- Mouth: the lip line runs from the nose tip back to under the eye, 26 long: the whole muzzle splits. Needle teeth
+  1 wide, 2-3 long, uneven (hash-seeded), 16 upper + 14 lower per side, seen whenever the lips part. `jaw` 1 = a
+  gape of 12 at the tip.
+- Tongue: from the muzzle tip, 30 long, 4.5 wide to a point, one lighter centre stripe. It hangs WORLD-DOWN at any
+  head angle, a pendulum (0.9 s, 25 deg at most), always a straight taper. Its drop grows to 1.4 in 1.6 s, falls.
+- Horns: an ibex arc, up 45 and then back, ridge rings on the front edge, ice on the ridges.
+- `headYaw` over 70 deg twists the throat locks into spiral folds (2 at 90, 4 at 180); the collar never turns.
 
 **Body (the film's biggest detail budget).**
-- Fur: POINTED locks 6-12 long hanging world-down, 5-7 per 20 cm of contour; thin over ribs and neck. Ice: flakes
-  and icicles 2-6 long on shoulders, forearms, hocks, chin tuft, basket rim (40 close, 12 wide).
-- Hands: ONE silhouette, palm 15 x 16, thumb, 3 lobes 6 long, each with one hooked claw 11; the length is in the
-  forearm, never the fingers. Hooves: two toes 12 x 5, cleft 1.2.
-- Collar: iron band 6 high, 19 across on a 15 neck; under it a bald grey ring 7 wide. Two half hoops, hinge at the
-  nape; at the throat a hasp locked by a pin 7 long on a 4-link keeper, and a D-ring holding the chain: it hangs
-  from the THROAT and drags back between the legs. **Open (39):** the halves 75 deg apart on the snow like an open
-  shackle, pin out on its keeper, black hairs frozen inside, chain still on. The same object as worn.
-- Basket: tapered, on 2 rawhide straps, 9 stakes, 14 weave rows, 3 broken withies, frost on the rim. Mitten 11 x 7,
-  two cream cuff stripes, hooked on a withy, 22 of its yarn cord hanging.
-- Steam: round soft lobes only, 3-5 per puff, gone in 1.4 s; two nostril jets per breath (2.6 s), wisps off the
-  hump. Under 500 px tall draw only silhouette, rim, eyes, tongue, chain, basket.
+- Fur: locks are curved tapering BLADES, pointed, 10-28 long, 3-5 wide at the root, in 3 overlapping tiers (mane,
+  mid, hem); the outline is a sawtooth, one tooth every 6-9. Forelock: 5-6 blades to eye level. Jaw and throat:
+  8-10 thin blades 15-30 long. Belly fringe 12-20 below the ribs. Haunch skirt 25-35 long, ending at the hock. A
+  tuft behind each hock, a cuff 8 high over each hoof. Rim: a 1 unit stroke on the tip third of every 2nd lock.
+- Ribs: each flank has a bare window 38 long x 26 tall between shoulder and haunch: 7 rib bars 3 wide, slanting
+  back 20 deg, tapering downward, gaps 2 wide; the mane's fringe covers its top edge. Spine: 7 pale knobs 2.5
+  across on the back line from the neck base to the basket.
+- Hands: ONE silhouette, palm 14 x 13, thumb, 3 lobes 7 long, each with one hooked claw 11; thin wrist. Hooves:
+  two toes, 12 long, 9 tall, cleft 1.2.
+- Collar (sheet A, lower right): band 8 high, 1.5 thick, at the neck base, its top edge under the mane, a bald skin
+  strip 3 wide under its lower edge; rusted orange-brown with 5-6 star-shaped rust spots per side (X stars 3-5
+  across). At the throat a clasp block: two plates 6 x 7 with 2 rivets each and a hinge barrel; under it the
+  throat ring 13 across, 2 thick.
+- Chain: oval links 11 x 7 of 2 thick iron, drawn in turn as an oval and a bar, a top highlight and 1-2 dark rust
+  dots per link; 320 long; end ring 16 across (two fists fit). One link is 11: use that in Resi's shot 37. It
+  hangs from the THROAT ring and drags back between the legs.
+- **Collar open (39):** one C on the snow, its two cut ends 14 apart, clasp block and throat ring at the front, the
+  T-bar pin (6 long) on a 5-link keeper from one plate, black hairs frozen inside, chain still on. Same object.
+- Basket: rides HIGH, foot at mid-back, rim above the hump. Tapered, 55 tall, rim 52 x 40, foot 38 wide. Flat
+  splints, not round rods: 6 bands 7 high over 7 stakes 4 wide, over-under, dark gaps. Rim hoop crusted with 10
+  ice lumps 4-5 across (knuckle shapes) and 3 icicles; 4-5 loose withies arch over the open top. One leather
+  strap 4 wide per side from its front lower corner across the flank to the chest.
+- Bells: 3 round bells 8 across on 4 cm thongs, in a row at the basket's rear lower corner, a cross slit, matt.
+  Mitten beside them: 16 x 11, a scalloped fleece cuff 4 high, hooked by the cuff, 22 of cream yarn cord (not on
+  the sheets). Profiles show bells and mitten on the near side; the back view has bells centre-left, mitten right.
+- Steam: round soft lobes, 3-5 per puff, gone in 1.4 s; a nostril jet per breath (2.6 s), wisps off the mane.
+  Under 500 px tall draw only silhouette, rim, eyes, tongue, ribs, chain, basket.
 
-**Colours** (fill / shade). Fur `#241a3a` / `#140c22`, lock lines `#3d2f5c`. Skin `#8e88a8` / `#5a5478`. Nose pad,
-lips `#2a1a30`; gums `#4a1430`. Teeth `#efe6c8`. Tongue `#d81e3a` / `#980f2e`. Socket `#0e0818`, glow `#ffd23f`, halo
-`#ff9a2e` at 0.35. Horns `#6a5a7c` / `#3c3050`. Hooves, claws `#17101f`. Ice `#e4f4ff` / `#9fc8ff`. Iron `#5f596e`,
-rust `#a8481f` / `#6e2a14`. Basket `#7a5c44` / `#4c3628`. Mitten `#ff4f6d` / `#c22a52`. Rims ARE its contour in the
-dark: moon `#8ad0ff` 1.3 units, amber `#ffb347` 1.5 toward Resi's door or the house, elsewhere a `#3d2f5c` line.
+**Colours (sampled by eye from the sheets; fill / shade).** Fur `#2b1838` / `#1f1029`, lock strokes `#40265a`. Skin
+`#9a8fc2` / `#6f649c`, cracks `#463a6c`, rib gaps `#35204a`, spine knobs `#b9b0da`, ear inside `#a88cb8`. Nose pad
+`#3a2a4a`. Gums `#b0203a`, mouth inside `#5a0f22`, teeth `#f4e8c4`. Tongue `#d6263a` / `#9c1630`, stripe `#f06a6a`.
+Eye dot `#ffd83a`. Horns `#4a3558` / `#2a1a36`, ridge light `#6e5a86`. Hooves, claws `#1c1026`. Collar band `#a85c38`
+/ `#7c4658`, star spots `#7a3a1e` on lit faces and `#e5822c` on shaded ones, clasp `#c06e30`. Chain, rings `#d47a2c`
+/ `#9a4c22`, highlight `#f0a44e`, rust dots `#6e3018`. Basket `#9a7486` / `#6a4a60`, gaps `#3a2440`, strap `#7a4634`.
+Ice `#eef6ff` / `#a8c8f0`. Bells `#e0872c` / `#a3541f`. Mitten `#d8263c` / `#a01830`, cuff `#f7e9b6` / `#e0c98a`. Steam
+`#a39cd8` at 0.6. Rims ARE its contour in the dark: moon `#6fc6ea`, lamp `#f2a030`, elsewhere a `#40265a` line.
 
 **Signature motion.** The level head: while the body bobs, the eyes travel on a straight line (`headLevel`), like an
 owl's. Walk: 60 cm steps of 0.7 s, hocks flexing back, arms NOT swinging; stalk: diagonal pairs, 0.8 s a pair.
 
 | Shot | Pose |
 |---|---|
-| **1 (frame 0)** | Stairs in side view; stalk along the slope to upper screen-right: near hand 3 treads up, far hand 4, the far hock the highest point behind, muzzle 15 above the tread, horns back along the spine. The chain sags from the throat, then lies over 6 tread edges. Beats: 0.0 s chain sliding, a drop falling; 0.4 s the near hand lands one tread higher (6 frames); 0.9 s a hoof; 1.3 s the head tips 10 deg up toward her floor, glow +30 %. |
+| **1 (frame 0)** | Sheet B. Stairs rise from lower screen-right to the landing at centre-left; it climbs to screen-LEFT in the Climb stance, hands on the handrail 2 and 4 treads below the newel, head thrust at her door at handle height, horns back, the basket top right with bells and mitten to camera. The chain hangs plumb from the throat ring, then lies down the treads to its ring on the ground floor. Beats: 0.0 s chain sliding, a drop falling; 0.4 s the lower hand lifts and lands on the landing edge (6 frames); 0.9 s a hoof up one tread; 1.3 s the head pushes 10 toward her door, glow +30 %. |
 | 3, 4, 15, 42 | The ring end alone moves in pulls of 2-3 links with a stop between. 4: one hoof in the light strip, toes spreading 1.5 on landing. |
 | 9, 14, 16, 41 | Lane walk, small. 16: back to us, it stops; `headYaw` 0 to 160 in 2 s, shoulders still: the horns swing round like a weathervane, then both pinpoints; hold 1 s. 41: apart from the two, no line to the fist, its ring on the snow, both pinpoints on the peephole. |
-| 20, **21** | 20: the Back view; horn tips drag along the beam; weight shifts hoof to hoof every 0.9 s. 21: profile, head 60 % of frame width, `faceShade` 1; one breath: nostril to 2.0, a steam jet, the lip lifts 0.5 off the teeth, the tongue swings 5 deg, one drop runs its cycle; the eye slides 0.3 to camera and back. |
+| 20, **21** | 20: the Back view at the hall stoop; horn tops drag along the beam, splinters fall at the contact; weight shifts hoof to hoof every 0.9 s. 21 = sheet C top: profile to screen-right, head 40 % of frame width, with horn on beam, collar, rib window and the basket's mitten in frame, lamp rim from the lower right; one breath: nostril to 1.8, a steam jet, the lips part 0.5 on the teeth, the tongue swings 5 deg, one drop runs its cycle; the eye dot slides 0.3 to camera and back. |
 | 22-24 | Head down to handle height, sniffs short, short, LONG at Fini's door. Right hand on the lever: palm on top, 3 claws hooked over, thumb claw under. 24: its shadow first, then one open hand at its normal length. |
-| **27** | From behind. `headYaw` 0 to 180 in 1.2 s at an even speed, the last 20 deg slower; shoulders, basket, collar do not move. 45: near ear. 90: profile over the shoulder. 135: the far eye appears. 180: the whole face above the basket rim, chin 6 over the mitten. 12 or more drawn head states, no cross-fade, no flip. |
+| **27** | From behind in 3/4. `headYaw` 0 to 180 in 1.2 s at an even speed, the last 20 deg slower; shoulders, basket, collar do not move. The neck swings the head out past the near shoulder. 45: near ear and horn roots. 90: profile across its own shoulder. 135: the far eye dot appears. 180: the long face looks straight back along its flank, beside the basket and the mitten. 12 or more drawn head states, no cross-fade, no flip. |
 | 28-32 | 28: run at camera, `jaw` 0.8, tongue streaming, basket bouncing 4. 30: stopped mid-lunge (mirror of 8, same screen side): the throat ring yanked 8 down toward her fists, chain straight, one hand up with claws 20 from her shoulder; basket and tongue overshoot 12, settle in 0.5 s. 31: `snarl` 0.7; it leans 4 and gives 4. 32: stalk down the stairs after her; the test: the head thrown up and back 40 in 4 frames. |
-| **33-37** | Crouch, 3/4 front, 3.2 m from her, steaming, eyes on her. 34: head tilts 12 deg like a listening dog. 35: `speak`: the centre of the mouth makes small exact human lip shapes 6.5 wide, the rest of the lip line shut; then `smile` 0 to 1 in 0.5 s: corners BACK 5 per side (not up), lips part 1.2 on teeth and gums, the eyes do not change. 36: flat again in 5 frames. 37: when her finger slips both ears swing forward, the head rises 6. |
+| **33-37** | Crouch = sheet C bottom, front or 3/4 front, 3.2 m from her, steaming, eye dots on her, the chain from the throat ring across the snow to her fists. 34: head tilts 12 deg like a listening dog. 35: `speak`: only the front 6.5 of the lips, at the muzzle tip, make small exact human shapes, the rest of the lip line shut; then `smile` 0 to 1 in 0.5 s: the rear corners draw BACK 4 toward the ears (not up), the lips part 1.2 along the whole 26 on teeth and gums, the eyes do not change. 36: shut again in 5 frames. 37: when her finger slips both ears swing forward, the head rises 6. |
 
-**Params.** `rear`, `stalk`, `crouch`, `gait`, `headYaw` -180..180, `headPitch`, `headTilt`, `headLevel`, `jaw`, `speak`,
-`smile`, `snarl`, `tongue`, `drip`, `nostril`, `breath`, `steam`, `eyeGlow`, `look`, `ear`, `faceShade`, `collarOpen`.
+**Params.** `rear`, `stalk`, `climb`, `crouch`, `gait`, `headYaw` -180..180, `headPitch`, `headTilt`, `headLevel`, `jaw`,
+`speak`, `smile`, `snarl`, `tongue`, `drip`, `nostril`, `breath`, `steam`, `eyeGlow`, `look`, `ear`, `collarOpen`.
 
 ## 7. SOL CREATURE PROMPT (paste as is)
 
@@ -269,8 +298,12 @@ has rubbed into its neck, and black hairs frozen inside the open collar. Every t
 
 ## 10. Questions and risks for the director (default in brackets)
 
-1. **Frame 0 size.** The climber must be 480 px or more on its long axis (guide A1); with the whole farmhouse in
-   frame it is about 300. [Open on Resi's room + the stairwell, about 4.4 m across; house and moon with the push.]
+1. **Frame 0 = sheet B's composition** (`krampus-sol-frame0.png`) at 1080x1920: Resi's room upper left (x 40-500),
+   her head at y 790; stairwell right (x 520-1040), stairs rising from lower right to the landing line at y 1000;
+   the climber's box x 560-1020, y 600-1345 (745 px tall, eye at y 785); ground floor below with the lit stube
+   window at left and the chain's ring on the floor at the stair foot; roof and moon above. [At true scale that
+   frame is about 3.1 m wide: the room shows the bed's head end, the lamp and her door. If the whole bed must
+   show, the climber may shrink to 600 px, never under 480.]
 2. **Heights** under the stance table are assumed. [Change `rear`, not the body; the horns must touch the beam.]
 3. **The chain hangs from the throat;** in 30 the yank pulls the head DOWN. Every chain ends in a ring: two bright
    ones in Nikolaus's fist (7), one rusted and empty (3, 15, 29, 42).
