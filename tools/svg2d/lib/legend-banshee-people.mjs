@@ -45,7 +45,7 @@
 //   NORA_KEYS, GRANNY_KEYS (every expression key of the spec; a key with several states is an array), NORA_POSES, GRANNY_POSES
 //   HAIRS, PAL: colour tables
 // Hands: attachedArm (limbs.mjs) look 'simple' / mitt, every neck attachedNeck, every arm logArm (armcheck), every head logHead (headcheck).
-import { INK, lerp, clamp, mix, ease, tr, hash, headPath, talkMouth, limb } from "./legend.mjs";
+import { INK, lerp, clamp, mix, ease, tr, hash, headPath as headPath0, talkMouth, limb } from "./legend.mjs";
 import { attachedArm, attachedNeck, neckPoints, logArm, logHead } from "./limbs.mjs";
 export { lerp, clamp, mix, ease, tr, hash, INK };
 
@@ -54,9 +54,31 @@ let ID = 0;
 export const resetIds = () => { ID = 0; };
 const uid = (p) => `${p}${ID++}`;
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
-const Z = { sh: 1, rim: null, rimSide: -1 };   // per call: shade side on screen (+1 = right), rim colour
+const Z = { sh: 1, rim: null, rimSide: -1, k: 0 };   // k: px per cm of the people figure being drawn (rim width in px; 0 = the Banshee, 2.4 cm)   // per call: shade side on screen (+1 = right), rim colour
 const pt = (a) => `${f(a[0])},${f(a[1])}`;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ------------------------------------------------------------------ line weight in SCREEN px (FABLE-CHECK B1): the art is drawn in cm, so every ink stroke is
+// rewritten at the end of a figure from the figure's k: outer contour 3.5 px, inner lines 2-2.8 px, finest lines 1.8 px, at any k (close-ups too).
+// Strokes already fixed (hands, drawn in their own scale) carry INK2 so the second pass skips them.
+const INK2 = "#1a1329", OUT_PX = 3.5;
+const tierPx = (v) => v >= 1.0 ? OUT_PX : v >= 0.7 ? 2.8 : v >= 0.4 ? 2.2 : 1.8;
+export function inkPx(svg, k, o = {}) {   // k = px per unit of this svg; o.hand: the svg is a hand from attachedArm (units of 1/5 cm times its own scale)
+  return svg.replace(/<(?:path|ellipse|circle|rect|line)\b[^>]*>/g, (tag) => {
+    if (!tag.includes(`stroke="${INK}"`) && !tag.includes(`stroke="#14100c"`)) return tag;
+    const m = /stroke-width="([\d.]+)"/.exec(tag); if (!m) return tag;
+    const v = +m[1], under = tag.includes(`fill="${INK}"`) || tag.includes(`fill="#14100c"`);
+    let w;
+    if (o.hand) { const t = OUT_PX / k; w = v >= 20 ? (v - 6) + 2 * t : under ? 2 * t : v >= 2.4 ? t : (1.8 / k); }
+    else w = under ? 2 * OUT_PX / k : tierPx(v) / k;
+    return tag.replace(m[0], `stroke-width="${f(w)}"`).replace(/stroke="(#1a1328|#14100c)"/, o.hand ? `stroke="${INK2}"` : `stroke="${INK}"`);
+  });
+}
+// a rounder head than legend.mjs headPath: the jaw closes in a chin of radius ~3 (no V-spike)
+function headPath(hx, hy, rx, ry, fx, chin = 1, sq = 0) {
+  const jx = hx + fx * rx * 0.38, n = (v) => +(+v).toFixed(2), by = hy + ry * chin;
+  return `M${n(hx - rx)},${n(hy - ry * 0.15)} C${n(hx - rx * 1.05)},${n(hy - ry * 1.35)} ${n(hx + rx * 1.05)},${n(hy - ry * 1.35)} ${n(hx + rx)},${n(hy - ry * 0.15)} C${n(hx + rx * (0.98 + 0.1 * sq) - (fx < 0 ? 0 : fx * 1.5))},${n(hy + ry * 0.5)} ${n(jx + rx * (0.7 + 0.12 * sq))},${n(by - 0.1)} ${n(jx + 1.6 + sq)},${n(by)} Q${n(jx)},${n(by + 0.5)} ${n(jx - 1.6 - sq)},${n(by)} C${n(jx - rx * (0.7 + 0.12 * sq))},${n(by - 0.1)} ${n(hx - rx * (0.98 + 0.1 * sq) - (fx > 0 ? 0 : fx * 1.5))},${n(hy + ry * 0.5)} ${n(hx - rx)},${n(hy - ry * 0.15)} Z`;
+}
 
 // ------------------------------------------------------------------ svg bits
 const inkP = (d, w = 1.1, extra = "") => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
@@ -94,7 +116,7 @@ function form(d, fill, shade, o = {}) {
     }
     if (rimC) {
       const id2 = uid("r"), xe = dS > 0 ? b.x0 + w * 0.3 : b.x1 - w * 0.3, out = dS > 0 ? b.x0 - 3 : b.x1 + 3;
-      s += `<clipPath id="${id2}"><path d="M${f(out)},${f(b.y0 - 2)} L${f(xe)},${f(b.y0 - 2)} L${f(xe)},${f(b.y1 + 2)} L${f(out)},${f(b.y1 + 2)} Z"/></clipPath><g clip-path="url(#${id})"><g clip-path="url(#${id2})"><path d="${d}" fill="none" stroke="${rimC}" stroke-width="2.4"/></g></g>`;
+      s += `<clipPath id="${id2}"><path d="M${f(out)},${f(b.y0 - 2)} L${f(xe)},${f(b.y0 - 2)} L${f(xe)},${f(b.y1 + 2)} L${f(out)},${f(b.y1 + 2)} Z"/></clipPath><g clip-path="url(#${id})"><g clip-path="url(#${id2})"><path d="${d}" fill="none" stroke="${rimC}" stroke-width="${f(Z.k ? 5 / Z.k : 2.4)}"/></g></g>`;
     }
   }
   if (!o.noInk) s += inkP(d, o.sw ?? 1.2);
@@ -178,7 +200,7 @@ function palGranny(light) {
     shawl: light === "M" ? "#b8588a" : g(["#b9507a", "#8a4a9a"]), shawlS: light === "M" ? "#8a3a6e" : g(["#823361", "#5f3278"], 1), check: light === "M" ? "#fbeed6" : g(["#f6e2c0", "#cdd3f0"]),
     wool: light === "M" ? "#d9503a" : g(["#d5402f", "#a83a78"]), woolS: g(["#9c2b28", "#7a2a60"], 1), horn: g(["#d8b98a", "#b9bfe0"]), needle: g(["#efe2c4", "#cdd3f0"]),
     shoe: g(["#4a2c22", "#3a2a50"]), shoeS: g(["#2e1a16", "#251a38"], 1), sock: g(["#8f8a96", "#7f86b0"]), sockS: g(["#6a6672", "#5f6690"], 1),
-    brow: g(["#cfc6bc", "#c9cff0"]), lips: g(["#8a4a44", "#7a4a6e"]), blush: g(["#e08a80", "#c97aa8"]), blushA: light === "E" ? 0.3 : 0.4, white: g(["#f3ede6", "#dfe6fa"]), iris: g(["#5d7352", "#4a6070"]),
+    brow: g(["#cfc6bc", "#c9cff0"]), lips: g(["#8a4a44", "#7a4a6e"]), blush: g(["#e08a80", "#c97aa8"]), blushA: light === "E" ? 0.2 : 0.28, white: g(["#f3ede6", "#dfe6fa"]), iris: g(["#5d7352", "#4a6070"]),
     mouthIn: "#4a1f28", teeth: "#efe6d8", gap: "#3a1a1c",
   };
 }
@@ -186,7 +208,7 @@ const palComb = (light) => ({ W: { f: "#f1e2c6", s: "#b08e74", e: "#6a5560", h: 
   N: { f: "#dfe6f2", s: "#8c9bc4", e: "#4d5a84", h: "#ffffff" }, E: { f: "#dfe6f2", s: "#8c9bc4", e: "#4d5a84", h: "#ffffff" }, S: { f: "#dfe6f2", s: "#8c9bc4", e: "#4d5a84", h: "#ffc46b" },
   D: { f: "#e3e8e4", s: "#9aa6a4", e: "#5a6664", h: "#ffffff" }, M: { f: "#f2ecdc", s: "#b9ae98", e: "#6a6258", h: "#fffbe8" } }[light] ?? { f: "#f1e2c6", s: "#b08e74", e: "#6a5560", h: "#fff6dc" });
 export const PAL = { nora: palNora, granny: palGranny, comb: palComb };
-const setLight = (light, key, flip) => { Z.sh = (key < 0 ? 1 : -1) * (flip ? -1 : 1); Z.rim = RIMS[light] ?? null; };
+const setLight = (light, key, flip, k) => { Z.k = k || 0; Z.sh = (key < 0 ? 1 : -1) * (flip ? -1 : 1); Z.rim = RIMS[light] ?? null; };
 
 // ================================================================== PROPS (spec section 5)
 // ---- the silver comb (cm, origin = centre of the tooth line; back above (-y), teeth below)
@@ -208,11 +230,11 @@ export function silverComb(o = {}) {
   const tipX = (i) => -4.95 + 1.1 * i;
   const strands = [];
   for (let i = 0; i < hairs; i++) {
-    const ti = o.hairs === "grey" ? [0, 1, 3, 4, 6, 8, 9][i] : [0, 2, 4, 6, 8][i], P = strandPts(tipX(ti), 4.6, dir + (i - hairs / 2) * 1.2, hairLen * (1 - 0.12 * (i % 3)), i, { reach: o.reach, reachDeg: o.reachDeg, crimp: o.hairs === "grey", sway: o.hairs === "grey" ? 0.8 : 1.4 });
+    const ti = o.hairs === "grey" ? [0, 1, 3, 4, 6, 8, 9][i] : [0, 2, 4, 6, 8][i], P = strandPts(tipX(ti), 4.6, dir + (o.hairs === "grey" ? (i - hairs / 2) * 1.2 : [-1, 3.5, -3.5, 1, 0][i]), hairLen * (1 - 0.12 * (i % 3)), i, { reach: o.reach, reachDeg: o.reachDeg, crimp: o.hairs === "grey", sway: o.hairs === "grey" ? 0.8 : 1.4 });
     strands.push(P);
   }
-  if (o.hairs === "white") s += strands.map((P) => lineP(smoothD(P), HAIRS.whiteEdge, 0.62) + lineP(smoothD(P), HAIRS.white, 0.3)).join("");
-  if (o.hairs === "grey") s += strands.map((P) => lineP(smoothD(P), HAIRS.grey, 0.4) + lineP(smoothD(P), HAIRS.greyLight, 0.15, `transform="translate(${-0.12 * sh},0)"`)).join("");
+  if (o.hairs === "white") s += strands.map((P) => lineP(smoothD(P), HAIRS.whiteEdge, 0.3) + lineP(smoothD(P), HAIRS.white, 0.15)).join("");
+  if (o.hairs === "grey") s += strands.map((P) => lineP(smoothD(P), HAIRS.grey, 0.28) + lineP(smoothD(P), HAIRS.greyLight, 0.1, `transform="translate(${-0.12 * sh},0)"`)).join("");
   if (o.wet && strands[1]) [3, 5, 7].forEach((j) => { const p = strands[1][j]; s += circ(p[0], p[1], 0.36, "#eaf2ff", `stroke="${HAIRS.whiteEdge}" stroke-width="0.14"`) + circ(p[0] - 0.1, p[1] - 0.12, 0.1, "#fff"); });
   // teeth: 10, 5.5 long, 0.6 -> 0.35 wide, gaps 0.5; the 4th from the left (i = 3) is broken off half-way
   for (let i = 0; i < 10; i++) {
@@ -265,17 +287,16 @@ export function tongs(o = {}) {
   const lt = (o.light ?? "W") === "E" || o.light === "N" ? "E" : "W", I = IRON[lt], soot = "#1f1c26", rust = "#8a4a2e";
   const state = o.state ?? "whole", heat = o.heat ?? 0, sq = o.squeeze ?? 0, rag = o.rag !== false, cool = o.cool ?? 1;
   let s = "";
-  const ragSvg = () => {
-    let r = "";
-    r += form(`M-5.4,-1.6 Q-5.7,2 -5.2,6 Q0,7.4 5.2,6 Q5.7,2 5.4,-1.6 Q0,-2.8 -5.4,-1.6 Z`, "#cfae7c", "#a8844e", { sw: 0.6, frac: 0.3, rim: false });
-    r += lineP(`M-5,-0.6 Q0,1.4 5,-0.4 M-5.3,1.9 Q0,3.9 5.2,2 M-5.2,4.2 Q0,6.1 5.1,4.3`, "#a8844e", 0.4);
-    r += lineP(`M-5.3,5.2 Q0,7.1 5.2,5.4`, "#5a3a26", 0.9, `opacity="0.85"`);   // scorched along one edge
-    r += circ(-4.2, 2.6, 0.9, "#cfae7c", `stroke="${INK}" stroke-width="0.4"`) + lineP(`M-4.5,3.2 Q-5.4,5 -5,6.8 M-4,3.3 Q-3.7,5.2 -4.3,7`, "#a8844e", 0.5) + inkP(`M-4.5,3.2 Q-5.4,5 -5,6.8 M-4,3.3 Q-3.7,5.2 -4.3,7`, 0.25);
+  const ragSvg = () => {   // 7.2 wide (1 wider than the bow): three slanting turns, a knot with two tails, one scorched edge
+    let r = form(`M-3.6,-1.8 Q0,-2.8 3.6,-1.8 Q3.9,2 3.5,6 Q0,7 -3.5,6 Q-3.9,2 -3.6,-1.8 Z`, "#cfae7c", "#a8844e", { sw: 0.5, frac: 0.3, rim: false });
+    for (const y of [0.4, 2.5, 4.6]) r += lineP(`M-3.7,${y + 1.3} Q0,${y + 0.1} 3.7,${y - 1.1}`, "#a8844e", 0.38) + lineP(`M-3.7,${y + 1.65} Q0,${y + 0.45} 3.7,${y - 0.75}`, "#e3c898", 0.2, `opacity="0.8"`);
+    r += lineP(`M-3.4,5.7 Q0,6.8 3.4,5.7`, "#5a3a26", 0.8, `opacity="0.9"`);   // scorched along the lower edge
+    r += circ(2.2, 2.4, 0.85, "#cfae7c", `stroke="${INK}" stroke-width="0.4"`) + lineP(`M2.0,3 Q1.2,5 1.6,7.4 M2.5,3.1 Q3.4,5.2 3.1,7.1`, "#a8844e", 0.45) + inkP(`M2.0,3 Q1.2,5 1.6,7.4 M2.5,3.1 Q3.4,5.2 3.1,7.1`, 0.25);
     return r;
   };
   const ring = inkP(`M-1.85,-5.4 a1.85,1.85 0 1 0 3.7,0 a1.85,1.85 0 1 0 -3.7,0`, 2.1) + lineP(`M-1.85,-5.4 a1.85,1.85 0 1 0 3.7,0 a1.85,1.85 0 1 0 -3.7,0`, I.f, 0.9) + lineP(`M-1.4,-6.4 a1.85,1.85 0 0 1 2,-0.3`, I.g, 0.25, `opacity="0.7"`) + `<ellipse cx="1" cy="-3.6" rx="1.1" ry="0.6" fill="${rust}" opacity="0.75"/>`;
   const bow = inkP(`M-3.1,2.5 Q-3.1,-2.9 0,-2.9 Q3.1,-2.9 3.1,2.5`, 3.3) + lineP(`M-3.1,2.5 Q-3.1,-2.9 0,-2.9 Q3.1,-2.9 3.1,2.5`, I.f, 2.4);
-  const armPoly = (sgn, y0, y1, tipHalf) => { const xa = (y) => sgn * (3 + (tipHalf - 3) * clamp((y - 1.5) / 57.5)), wd = (y) => 1.2 - 0.3 * clamp((y - 1.5) / 57.5); return `M${f(xa(y0) - wd(y0))},${f(y0)} L${f(xa(y1) - wd(y1))},${f(y1)} L${f(xa(y1) + wd(y1))},${f(y1)} L${f(xa(y0) + wd(y0))},${f(y0)} Z`; };
+  const armPoly = (sgn, y0, y1, tipHalf) => { const xa = (y) => sgn * (3 + (tipHalf - 3) * clamp((y - 1.5) / 57.5)), wd = (y) => 1.3 - 0.3 * clamp((y - 1.5) / 57.5); return `M${f(xa(y0) - wd(y0))},${f(y0)} L${f(xa(y1) - wd(y1))},${f(y1)} L${f(xa(y1) + wd(y1))},${f(y1)} L${f(xa(y0) + wd(y0))},${f(y0)} Z`; };
   if (state === "whole") {
     const th = lerp(4.5, 1.95, sq);
     s += ring;
@@ -306,17 +327,18 @@ export function tongs(o = {}) {
   const glow = mix("#8a2f2a", I.s, clamp(cool)), glowE = mix(glow, "#1a0f10", 0.25);
   for (const sg of [-1, 1]) s += form(armPoly(sg, 1, 18.5, 3.0), I.f, I.s, { sw: 0.45, frac: 0.38, rim: false });
   s += bow;
-  const ribbon = `M-3.1,16.8 L3.1,16.8 Q2.4,19.6 2.2,21.5 L2.2,44.8 L-2.2,44.8 L-2.2,21.5 Q-2.4,19.6 -3.1,16.8 Z`;
-  s += form(ribbon, I.f, I.s, { sw: 0.5, frac: 0.38, rim: false });
+  const NL = [[24.4, 3.2], [28.6, 3.2], [32.8, 3.2]], NRr = [[37.4, 2.6]];   // grooves: scallops pressed into the EDGES (three of 3.2 on one, one of 2.6 on the other), 0.9 deep
+  let rd = `M-3.1,16.8 L3.1,16.8 Q2.4,19.6 2.2,21.5`;
+  for (const [y0, L] of NRr) rd += ` L2.2,${y0} Q0.4,${f(y0 + L / 2)} 2.2,${f(y0 + L)}`;
+  rd += ` L2.2,44.8 L-2.2,44.8`;
+  for (const [y0, L] of NL.slice().reverse()) rd += ` L-2.2,${f(y0 + L)} Q-0.4,${f(y0 + L / 2)} -2.2,${y0}`;
+  rd += ` L-2.2,21.5 Q-2.4,19.6 -3.1,16.8 Z`;
+  s += form(rd, I.f, I.s, { sw: 0.5, frac: 0.38, rim: false });
   if (rag) s += ragSvg();
-  const rid = uid("rb"); s += `<clipPath id="${rid}"><path d="${ribbon}"/></clipPath><g clip-path="url(#${rid})">`;
-  const tan = Math.tan(30 * D2R);
-  [[24.4, 3.2, -1], [28.6, 3.2, -1], [32.8, 3.2, -1], [37.4, 2.6, 1]].forEach(([y, L, side]) => {
-    const x0 = side < 0 ? -2.3 : 2.3, x1 = x0 - side * L * Math.cos(30 * D2R) * 0 + (-side) * 4.6, w = 1.5;
-    const d = `M${f(x0)},${f(y)} L${f(x0 - side * 4.8)},${f(y + 4.8 * tan * side * -1)} L${f(x0 - side * 4.8)},${f(y + 4.8 * tan * side * -1 + w)} L${f(x0)},${f(y + w)} Z`;
-    s += `<path d="${d}" fill="${glowE}" opacity="0.95"/>` + `<path d="${d}" fill="${glow}" opacity="0.9" transform="scale(0.9 0.8) translate(${f(x0 * 0.11)},${f(y * 0.24)})"/>`;
-  });
-  s += `</g>`;
+  for (const [list, ex, dir] of [[NL, -2.2, 1], [NRr, 2.2, -1]]) for (const [y0, L] of list) {
+    const dd = `M${ex},${y0} Q${f(ex + dir * 1.8)},${f(y0 + L / 2)} ${ex},${f(y0 + L)} Z`;
+    s += `<path d="${dd}" fill="${glowE}" opacity="0.95"/><path d="M${ex},${f(y0 + 0.35)} Q${f(ex + dir * 1.15)},${f(y0 + L / 2)} ${ex},${f(y0 + L - 0.35)} Z" fill="${glow}" opacity="0.95"/>` + lineP(`M${ex},${y0} Q${f(ex + dir * 1.8)},${f(y0 + L / 2)} ${ex},${f(y0 + L)}`, "#14100c", 0.3, `opacity="0.85"`);   // a dark crescent with the glow inside
+  }
   // the wrung end (1.5 turns) and the splayed pads
   const wr = []; const NW = 12;
   for (let i = 0; i <= NW; i++) { const u = i / NW, y = 44.8 + 4.4 * u, w = Math.max(0.32, 2.2 * Math.abs(Math.cos(3 * Math.PI * u))); wr.push([y, w, Math.cos(3 * Math.PI * u) > 0]); }
@@ -328,7 +350,7 @@ export function tongs(o = {}) {
   s += form(`M${f(padB[0] - 1.4)},${f(padB[1])} a1.4,1.4 0 1 1 2.8,0 a1.4,1.4 0 1 1 -2.8,0 Z`, I.s, null, { sw: 0.4, rim: false });   // the folded-back pad shows its underside
   if (o.beads !== false && cool < 1.001) [[-1.1, 26.4], [0.8, 30.2], [-0.6, 34.6]].forEach(([x, y]) => { s += circ(x, y, 0.32, "#cfe6ff", `opacity="0.85"`) + circ(x - 0.1, y - 0.1, 0.1, "#fff"); });
   const hw = [strandPts(0.4, 46.3, 90, 15, 1, { reach: 1, reachDeg: o.reachDeg ?? 0 }), strandPts(-0.3, 47.6, 90, 12, 2, { reach: 1, reachDeg: o.reachDeg ?? 0 })];
-  if (o.hairs !== false) s += hw.map((P) => lineP(smoothD(P), HAIRS.whiteEdge, 0.62) + lineP(smoothD(P), HAIRS.white, 0.3)).join("");
+  if (o.hairs !== false) s += hw.map((P) => lineP(smoothD(P), HAIRS.whiteEdge, 0.3) + lineP(smoothD(P), HAIRS.white, 0.15)).join("");
   if ((o.steam ?? 0) > 0.02) { const h = 9 * o.steam; s += lineP(`M-0.9,29 Q-2.2,${f(29 - h * 0.35)} -0.6,${f(29 - h * 0.65)} Q0.9,${f(29 - h * 0.9)} -0.4,${f(29 - h)}`, "#e8f0ff", 0.55, `opacity="0.55"`); }
   return `<g class="tongs-crushed">${s}</g>`;
 }
@@ -353,8 +375,8 @@ export function knitting(o = {}) {
 // ================================================================== HEADS (spec rule 0 + sections 2 / 3 faces)
 // head space: origin = head centre, cm, +y down; skull top at -1.05 ry, chin at +chin * ry
 export const HD = {
-  nora:   { rx: 10,    chin: 1.08, ry: 24 / 2.13,   ew: 2.7, eh: 2.9, ey: -1.0, edx: 4.4, by: -5.2, ny: 3.4, my: 7.4, bw: 1.0 },
-  granny: { rx: 10.25, chin: 0.98, ry: 25.5 / 2.03, ew: 2.3, eh: 2.7, ey: -0.8, edx: 4.4, by: -4.4, ny: 3.9, my: 8.0, bw: 0.6 },
+  nora:   { rx: 10,    chin: 1.08, ry: 24 / 2.13,   ew: 2.2, eh: 2.0, ey: -1.0, edx: 4.4, by: -5.4, ny: 3.4, my: 7.4, bw: 0.9, sq: 0 },
+  granny: { rx: 10.25, chin: 0.98, ry: 25.5 / 2.03, ew: 1.9, eh: 1.9, ey: -0.8, edx: 4.4, by: -3.7, ny: 3.9, my: 8.0, bw: 0.4, sq: 1 },
 };
 let EID = 0;
 // the house almond eye (legend.mjs eye()) with lookY, wet dots, a lower-lid crescent and shut shapes; dir = -1 for the screen-left eye
@@ -362,7 +384,7 @@ function eyeB(x, y, w, h0, o) {
   const dir = o.dir, open = o.open, hh = h0 * Math.max(0.08, open), dotS = -Z.sh;
   const ox = x + w * dir, oy = y - hh * 0.25, a0 = [x - w * dir, y + hh * 0.1];
   if (o.shut === "up") return `<path d="M${f(x - w)},${f(y + 0.5)} Q${f(x)},${f(y - 1.7)} ${f(x + w)},${f(y + 0.5)}" stroke="${INK}" stroke-width="0.95" fill="none" stroke-linecap="round"/>`;
-  if (o.shut === "down") return `<path d="M${f(x - w)},${f(y - 0.3)} Q${f(x)},${f(y + 1.5)} ${f(x + w)},${f(y - 0.3)}" stroke="${INK}" stroke-width="0.95" fill="none" stroke-linecap="round"/><path d="M${f(x + w * 0.5)},${f(y + 0.7)} l${f(0.5 * dir)},0.9 M${f(x)},${f(y + 1.05)} l0,1 M${f(x - w * 0.5)},${f(y + 0.7)} l${f(-0.5 * dir)},0.9" stroke="${INK}" stroke-width="0.4" fill="none" stroke-linecap="round"/>`;
+  if (o.shut === "down") return `<path d="M${f(x - w)},${f(y - 0.3)} Q${f(x)},${f(y + 1.5)} ${f(x + w)},${f(y - 0.3)}" stroke="${INK}" stroke-width="0.95" fill="none" stroke-linecap="round"/>`;
   if (open < 0.22) return `<path d="M${f(x - w * dir)},${f(y)} Q${f(x)},${f(y + 0.8)} ${f(ox)},${f(y - 0.3)}" stroke="${INK}" stroke-width="0.95" fill="none" stroke-linecap="round"/>`;
   const id = `e${EID++}`, up = `M${f(a0[0])},${f(a0[1])} Q${f(x - w * 0.25 * dir)},${f(y - hh * 1.05)} ${f(ox)},${f(oy)}`;
   const shape = `${up} Q${f(x + w * 0.2 * dir)},${f(y + hh * 0.75)} ${f(a0[0])},${f(a0[1])} Z`;
@@ -372,12 +394,17 @@ function eyeB(x, y, w, h0, o) {
   if (o.wet) s += circ(ix - ir * 0.3 * dotS, cy + ir * 0.4, ir * 0.18, "#fff", `opacity="0.9"`);
   if (o.lowerUp > 0.02) s += `<path d="M${f(a0[0])},${f(a0[1])} Q${f(x)},${f(y + h0 * 0.1 - o.lowerUp * h0 * 0.95)} ${f(ox)},${f(oy + 0.2)} L${f(ox)},${f(y + h0)} L${f(a0[0])},${f(y + h0)} Z" fill="${o.skin}"/><path d="M${f(a0[0])},${f(a0[1])} Q${f(x)},${f(y + h0 * 0.1 - o.lowerUp * h0 * 0.95)} ${f(ox)},${f(oy + 0.2)}" stroke="${o.skinS}" stroke-width="0.4" fill="none"/>`;
   if (o.lidDrop > 0.02) s += `<path d="${up} L${f(ox)},${f(y - h0 * 2)} L${f(a0[0])},${f(y - h0 * 2)} Z" fill="${o.skin}"/>`;   // (unused hook)
+  if (o.heavy) {   // Granny: a heavy upper lid over the top quarter of the iris, a second fold line 0.6 above the lid
+    const lowC = y - hh * 0.5 - h0 * 0.1;
+    s += `<path d="M${f(a0[0])},${f(a0[1])} Q${f(x)},${f(lowC)} ${f(ox)},${f(oy)} L${f(ox)},${f(y - h0 * 2)} L${f(a0[0])},${f(y - h0 * 2)} Z" fill="${o.skin}"/><path d="M${f(a0[0])},${f(a0[1])} Q${f(x)},${f(lowC)} ${f(ox)},${f(oy)}" stroke="${INK}" stroke-width="0.5" fill="none"/>`;
+  }
   s += `</g>`;
-  s += `<path d="${up} l${f(0.6 * dir)},-0.5" stroke="${INK}" stroke-width="${o.lid ?? 0.85}" fill="none" stroke-linecap="round"/>`;
+  if (o.heavy) s += `<path d="M${f(x - w * 0.8)},${f(y - hh * 1.0 - 0.3)} Q${f(x)},${f(y - hh * 1.75 - 0.4)} ${f(x + w * 0.9)},${f(y - hh * 0.7 - 0.2)}" stroke="${o.skinS}" stroke-width="0.35" fill="none" stroke-linecap="round" opacity="0.9"/>`;
+  s += `<path d="${up} l${f(0.25 * dir)},-0.15" stroke="${INK}" stroke-width="${o.lid ?? 0.85}" fill="none" stroke-linecap="round"/>`;
   if (o.wet) s += `<path d="M${f(x - w * 0.7)},${f(y + hh * 0.38)} Q${f(x)},${f(y + hh * 0.5)} ${f(x + w * 0.7)},${f(y + hh * 0.3)}" stroke="#fff" stroke-width="0.25" fill="none" opacity="0.7"/>`;
   return s;
 }
-const FACE_DEF = { open: 1, pupil: 0.45, look: 0, lookY: 0, lowerUp: 0, shut: null, brIn: 0, brOut: 0, brKnit: 0, brL: 0, brR: 0, mouth: "rest", mw: 2.2, mh: 1, corner: 0, teeth: 0, tears: 0, wet: 0, blush: 1, crease: 0, talk: 0, swallow: 0 };
+const FACE_DEF = { open: 1, pupil: 0.46, look: 0, lookY: 0, lowerUp: 0, shut: null, brIn: 0, brOut: 0, brKnit: 0, brL: 0, brR: 0, mouth: "rest", mw: 2.2, mh: 1, corner: 0, teeth: 0, tears: 0, wet: 0, blush: 1, crease: 0, talk: 0, swallow: 0 };
 const GRANNY_DEF = { ...FACE_DEF, open: 0.75, mw: 2.8, blush: 1 };
 // the mouth: kinds rest press open smile bite down tremble wobble sob wide
 function mouthSvg(who, P, e, mx, my, fx) {
@@ -427,7 +454,8 @@ function faceSvg(who, P, e, fx, st) {
   const ew = D.ew;
   // cheeks: blush + freckles / age lines
   const bl = cl(e.blush, 0, 1.3) * (P.blushA ?? 0.4);
-  s.push(`<ellipse cx="${f(ex - 6.4)}" cy="${f(my - 2.6)}" rx="2.1" ry="1.2" fill="${P.blush}" opacity="${f(bl)}"/><ellipse cx="${f(ex + 6.4)}" cy="${f(my - 2.6)}" rx="2.1" ry="1.2" fill="${P.blush}" opacity="${f(bl)}"/>`);
+  const bRx = g ? 2.2 : 2.1, bRy = g ? 2.2 : 1.2, bCy = g ? my - 1.6 : my - 2.6;
+  s.push(`<ellipse cx="${f(ex - 6.4)}" cy="${f(bCy)}" rx="${bRx}" ry="${bRy}" fill="${P.blush}" opacity="${f(bl)}"/><ellipse cx="${f(ex + 6.4)}" cy="${f(bCy)}" rx="${bRx}" ry="${bRy}" fill="${P.blush}" opacity="${f(bl)}"/>`);
   if (!g) {
     const fr = (cx, cy) => circ(cx, cy, 0.2, P.frk, `opacity="0.85"`);
     [[-8.1, 3.2], [-7, 4.2], [-5.9, 3.0], [-7.4, 2.1], [-5.4, 4.5], [-8.4, 4.6]].forEach(([a, b]) => s.push(fr(ex + a * 0.95, b)));
@@ -436,12 +464,13 @@ function faceSvg(who, P, e, fx, st) {
   } else {
     const ln = (d, w = 0.45) => s.push(lineP(d, P.skinS, w, `opacity="0.9"`));
     for (const sg of [-1, 1]) {
-      const x0 = ex + sg * (D.edx + ew + 0.6);
-      ln(`M${f(x0)},${f(D.ey - 1)} l${f(sg * 1.5)},-0.8 M${f(x0)},${f(D.ey)} l${f(sg * 1.6)},0.2 M${f(x0)},${f(D.ey + 1)} l${f(sg * 1.4)},1`, 0.4);
-      ln(`M${f(ex + sg * 4.2)},${f(D.ny - 0.2)} Q${f(ex + sg * 5.2)},${f(D.ny + 3)} ${f(ex + sg * 3.8)},${f(my + 0.2)}`, 0.5);   // nose to mouth corner
-      ln(`M${f(ex + sg * 9)},${f(my + 1.2)} Q${f(ex + sg * 7)},${f(my + 4.5)} ${f(ex + sg * 3.5)},${f(my + 5.3)}`, 0.4);   // jowl
+      const x0 = ex + sg * (D.edx + ew + 0.5);
+      for (const a of [-40, 0, 40]) ln(`M${f(x0)},${f(D.ey)} l${f(sg * 1.2 * Math.cos(a * D2R))},${f(1.2 * Math.sin(a * D2R))}`, 0.35);   // crow's feet: 3 lines 1.2 long inside 40 deg, shade tone
+      ln(`M${f(ex + sg * 3.9)},${f(D.ny + 0.5)} Q${f(ex + sg * 5.1)},${f(D.ny + 3.2)} ${f(ex + sg * (e.mw / 2 + 1.0))},${f(my + 0.5)}`, 0.5);   // ONE line from the nose wing to 1 outside the mouth corner
+      ln(`M${f(ex + sg * 0.5)},${f(my - 2.1)} l${f(sg * 0.05)},1.2`, 0.35);   // the two short upright lines above the lip
     }
-    ln(`M${f(ex - 5.5)},-8.4 Q${f(ex)},-9.5 ${f(ex + 5.5)},-8.4`, 0.4); ln(`M${f(ex - 4.2)},-10.2 Q${f(ex)},-11 ${f(ex + 4.2)},-10.2`, 0.35);
+    ln(`M${f(ex - 3.8)},${f(my + 3.1)} Q${f(ex)},${f(my + 4.1)} ${f(ex + 3.8)},${f(my + 3.1)}`, 0.45);   // one fold under the jaw
+    ln(`M${f(ex - 4.6)},-8.6 Q${f(ex)},-9.6 ${f(ex + 4.6)},-8.6`, 0.35);
   }
   // nose
   s.push(lineP(`M${f(ex + fx * 0.8 + 0.4)},${f(D.ey + 1.2)} Q${f(ex + fx * 0.8 + 2.2)},${f(D.ny + (g ? 0.4 : -0.2))} ${f(ex + fx * 0.8 + 0.1)},${f(D.ny + (g ? 1.3 : 0.9))}`, P.skinS, 0.75) + (fx < 0.3 && fx > -0.3 ? lineP(`M${f(ex - 1.2)},${f(D.ny + 1.1)} Q${f(ex)},${f(D.ny + 1.8)} ${f(ex + 1.2)},${f(D.ny + 1.1)}`, P.skinS, 0.7) : ""));
@@ -450,13 +479,13 @@ function faceSvg(who, P, e, fx, st) {
   const brow = (sg, extra) => { const xo = ex + sg * (D.edx + ew * 0.95) * (fx * sg > 0.3 ? 0.88 : 1), xi = ex + sg * (1.0 + 0.3 - bk), xm = (xo + xi) / 2; return lineP(`M${f(xo)},${f(by + 0.5 - bo - extra)} Q${f(xm)},${f(by - 0.5 - (bi + bo) / 2 - extra)} ${f(xi)},${f(by - bi - extra)}`, bc, bwid); };
   s.push(brow(-1, e.brL) + brow(1, e.brR));
   // eyes
-  const eo = { open: e.open, look: e.look, lookY: e.lookY, iris: P.iris, white: P.white, pupil: e.pupil, wet: e.wet, lowerUp: e.lowerUp, shut: e.shut, skin: P.skin, skinS: P.skinS };
+  const eo = { open: e.open, look: e.look, lookY: e.lookY, iris: P.iris, white: P.white, pupil: e.pupil, wet: e.wet, lowerUp: e.lowerUp, shut: e.shut, skin: P.skin, skinS: P.skinS, heavy: g };
   const farL = fx < -0.3, farR = fx > 0.3, eh = D.eh, ey = D.ey;
   s.push(eyeB(ex - D.edx, ey, ew * (farL ? 0.85 : 1), eh, { ...eo, dir: -1, look: e.look + (e.cross || 0) }) + eyeB(ex + D.edx, ey, ew * (farR ? 0.85 : 1), eh, { ...eo, dir: 1, look: e.look - (e.cross || 0) }));
   // tears: a track and a highlight only (never a drop standing on the cheek)
   if (e.tears > 0.02) for (const sg of [-1, 1]) {
     const x0 = ex + sg * (D.edx - 0.4), L = 5.2 * e.tears;
-    s.push(lineP(`M${f(x0)},${f(ey + 1.4)} Q${f(x0 + sg * 0.5)},${f(ey + 1.4 + L * 0.5)} ${f(x0 + sg * 0.1)},${f(ey + 1.4 + L)}`, P.tear, 0.55, `opacity="0.75"`) + lineP(`M${f(x0 + sg * 0.5)},${f(ey + 1.6)} Q${f(x0 + sg * 1)},${f(ey + 1.4 + L * 0.5)} ${f(x0 + sg * 0.6)},${f(ey + 1.4 + L * 0.9)}`, P.skinS, 0.25, `opacity="0.7"`));
+    s.push(lineP(`M${f(x0)},${f(ey + 1.4)} Q${f(x0 + sg * 0.5)},${f(ey + 1.4 + L * 0.5)} ${f(x0 + sg * 0.1)},${f(ey + 1.4 + L)}`, P.skinS, 0.5, `opacity="0.85"`) + lineP(`M${f(x0 - sg * 0.12)},${f(ey + 1.6)} Q${f(x0 + sg * 0.38)},${f(ey + 1.4 + L * 0.5)} ${f(x0 - sg * 0.02)},${f(ey + 1.4 + L * 0.9)}`, "#ffffff", 0.2, `opacity="0.9"`));
   }
   // mouth
   s.push(mouthSvg(who, P, e, ex * 0.8, my, fx));
@@ -484,11 +513,17 @@ function brw(P, e, x0, x1, D) { return lineP(`M${f(x0)},${f(D.by + 0.3 - e.brIn)
 const shearPts = (pts, sw, y0 = 4) => pts.map(([x, y]) => [x + Math.tan(sw * D2R) * Math.max(0, y - y0), y]);
 const mir = (pts) => pts.map(([x, y]) => [-x, y]);
 const hairForm = (pts, P, o = {}) => form(smoothD(pts, true), P.hair, P.hairS, { sw: o.sw ?? 1.1, frac: o.frac ?? 0.33 });
-const MASS_L = [[-10.2, -4], [-12.6, 2], [-12.1, 8.5], [-13.6, 14], [-12.1, 19.5], [-13.5, 25], [-11.1, 29.2], [-8.7, 26.2], [-9.4, 20.5], [-8.1, 14.5], [-9.1, 8.5], [-9.3, 2]];
+const MASS_L = [[-9.8, -3], [-13.4, 0.5], [-15.4, 6], [-14.4, 11.5], [-15.6, 17.5], [-14.2, 22.5], [-15.6, 26], [-15.2, 27.6], [-14.5, 25.0], [-13.6, 30.0], [-12.7, 25.6], [-11.8, 28.2], [-10.9, 25.2], [-10.0, 30.4], [-9.2, 25.8], [-8.4, 27.4], [-8.0, 23.5], [-9.2, 17], [-8.3, 11], [-9.3, 5], [-9.7, 0]];   // B6: an S-curve from temple to tip (3 lobes, widest ~6 beyond the cheek), five uneven tips at h 100
+const MASS_S = [[-11.6, -1], [-13.6, 4], [-12.4, 10], [-13.2, 17], [-12.0, 23], [-12.8, 28.4]];   // the line the three strands follow
+const massStrands = (sg, P, dx = 0, kx = 1) => [-1.6, 0, 1.6].map((o, i) => lineP(smoothD(MASS_S.map(([x, y]) => [sg * (x * kx + o * (1 - i * 0.12)) + dx, y - (i === 1 ? 0.5 : 0)])), P.hairS, 0.4, `opacity="0.85"`)).join("") + lineP(smoothD(MASS_S.slice(0, 5).map(([x, y]) => [sg * (x * kx - 0.9) + dx, y + 0.8])), P.sheen, 0.5, `opacity="0.8"`);
 const BACK_MASS = [[-10.6, -4], [-12.8, 8], [-13.4, 18], [-13.1, 28.5], [-9.5, 25.4], [-6, 29.6], [-2.5, 26], [1, 29.9], [4.5, 25.9], [8, 29.5], [11, 25.7], [13.4, 28.6], [13.2, 18], [12.8, 8], [10.6, -4], [0, -13]];
-function capClip(D, fx, hairline, rx, ry, P) {   // the cap: an enlarged skull outline cut at the hairline polygon (its first 3 and last points are the cut-off box)
-  const hd = headPath(fx * 2, -0.7, rx + 0.75, ry + 0.45, fx, D.chin), id = uid("cap");
-  return `<clipPath id="${id}"><path d="${polyD(hairline)}"/></clipPath><g clip-path="url(#${id})">${form(hd, P.hair, P.hairS, { sw: 1.1, frac: 0.3 })}</g>` + inkP(smoothD(hairline.slice(3, hairline.length - 1)), 0.8);
+function capClip(D, fx, hairline, rx, ry, P, bumps = false) {   // the cap: an enlarged skull outline cut at the hairline polygon (its first 3 and last points are the cut-off box); bumps: the crown stands 2.5 off the skull in three soft bumps
+  const hd = headPath(fx * 2, -0.7, rx + 0.75, ry + 0.45, fx, D.chin, D.sq), id = uid("cap"), hx = fx * 2;
+  const bump = (cx, cy, a, b) => smoothD(Array.from({ length: 10 }, (_, i) => [cx + Math.cos(i / 10 * Math.PI * 2) * a, cy + Math.sin(i / 10 * Math.PI * 2) * b]), true);
+  const inner = bumps
+    ? merged([{ d: bump(hx - 5.4, -11.2, 4.2, 2.1), fill: P.hair, shade: P.hairS, frac: 0.3 }, { d: bump(hx + 5.6, -11.0, 4.2, 2.1), fill: P.hair, shade: P.hairS, frac: 0.3 }, { d: bump(hx + 0.2, -12.4, 4.8, 2.3), fill: P.hair, shade: P.hairS, frac: 0.3 }, { d: hd, fill: P.hair, shade: P.hairS, frac: 0.3 }], { ink: 1.1 })
+    : form(hd, P.hair, P.hairS, { sw: 1.1, frac: 0.3 });
+  return `<clipPath id="${id}"><path d="${polyD(hairline)}"/></clipPath><g clip-path="url(#${id})">${inner}</g>` + inkP(smoothD(hairline.slice(3, hairline.length - 1)), 0.8);
 }
 function hairNora(P, view, fx, st, D, day) {
   const sw = st.hairSwing ?? 0, hx = fx * 2, rx = D.rx, ry = D.ry;
@@ -502,8 +537,8 @@ function hairNora(P, view, fx, st, D, day) {
       const bm = sh(BACK_MASS, -fx * 2.4);
       back += mass(bm);
       const Lm = MASS_L, Rm = mir(MASS_L);
-      if (near === 0) front += mass(sh(Lm, 0)) + mass(sh(Rm, 0));
-      else { const nearM = near < 0 ? Lm : Rm, farM = near < 0 ? Rm : Lm; back += mass(sh(farM.map(([x, y]) => [x * 0.82, y]), fx * 2.6)); front += mass(sh(nearM, fx * 1.2)); }
+      if (near === 0) front += mass(sh(Lm, 0)) + massStrands(1, P) + mass(sh(Rm, 0)) + massStrands(-1, P);
+      else { const nearM = near < 0 ? Lm : Rm, farM = near < 0 ? Rm : Lm; back += mass(sh(farM.map(([x, y]) => [x * 0.82, y]), fx * 2.6)); front += mass(sh(nearM, fx * 1.2)) + massStrands(-near, P, fx * 1.2); }
     } else {
       // the tail tied at the nape: behind, tie strip in green, loose tail to h 100
       const tx = -fx * 7.5, tail = [[tx - 2.6, 5], [tx - 3.4, 14], [tx - 3.8, 23], [tx - 1.4, 29.5], [tx + 0.6, 24], [tx + 1.4, 15], [tx + 2.4, 6]];
@@ -511,24 +546,24 @@ function hairNora(P, view, fx, st, D, day) {
     }
     const hl = day
       ? [[-14, -16], [14, -16], [14, 2.2], [hx + 10.8, 2.2], [hx + 10.2, -2], [hx + 8, -5.2], [hx + 3.5, -7.4], [hx - 3, -7.4], [hx - 8, -5.2], [hx - 10.4, -2], [hx - 10.8, 2.2], [-14, 2.2]]
-      : [[-14, -16], [14, -16], [14, 2], [hx + 10.6, 2], [hx + 9.6, -1.6], [hx + 7.8, -4.8], [hx + 3.3, -8.1], [hx - 1, -7.9], [hx - 5, -6.8], [hx - 8.4, -4], [hx - 10.4, 1], [hx - 10.6, 2], [-14, 2]];
+      : [[-14, -16], [14, -16], [14, 2], [hx + 10.6, 2], [hx + 9.8, -1.4], [hx + 7.8, -5.2], [hx + 3.3, -9.4], [hx - 1, -9.1], [hx - 5, -7.8], [hx - 8.4, -4.2], [hx - 10.4, 1], [hx - 10.6, 2], [-14, 2]];
     // the right ear (screen-left) shows, a lock tucked behind it; the left ear is covered
     if (fx > -0.3) front += `<g class="ear"><ellipse cx="${f(hx - rx * (fx > 0.3 ? 0.9 : 0.99))}" cy="1.9" rx="1.15" ry="1.6" fill="${P.skin}" stroke="${INK}" stroke-width="0.7"/>${lineP(`M${f(hx - rx * (fx > 0.3 ? 0.9 : 0.99) - 0.2)},1 Q${f(hx - rx * 0.9 + 0.5)},1.9 ${f(hx - rx * 0.9 - 0.2)},3.2`, P.skinS, 0.4)}</g>`;
-    front += capClip(D, fx, hl, rx, ry, P);
+    front += capClip(D, fx, hl, rx, ry, P, true);
     if (!day) {
       const px = hx + 3.3;
-      front += lineP(`M${f(px)},-8.1 Q${f(px + 0.7)},-10.6 ${f(px + 0.3)},-12.2`, P.hairS, 0.55);
+      front += lineP(`M${f(px)},-9.4 Q${f(px + 0.7)},-11.8 ${f(px + 0.2)},-14.2`, P.hairS, 0.6);   // the side parting on her left, 3 from the centre
       front += sheenL(hx - 6.5, -9.6, hx - 1.5, -12.4, hx + 1.6, -11.2) + sheenL(hx + 4.2, -11.6, hx + 6.6, -10.4, hx + 8, -7.8);
-      front += [[-1.5, -12.4, -2.2, -15.2], [1.2, -12.7, 2.4, -15.4], [3.2, -12.2, 5.4, -14.2]].map(([a, b, c, d]) => lineP(`M${f(hx + a)},${f(b)} q${f((c - a) * 0.4)},${f((d - b) * 0.9)} ${f(c - a)},${f(d - b)}`, P.hair, 0.5)).join("");   // flyaway wisps at the crown
+      front += [[-8.0, -12.6, -5.7, -14.2], [-2.4, -15.0, 0.1, -15.9], [3.6, -14.8, 6.0, -14.3]].map(([a, b, c, d]) => lineP(`M${f(hx + a)},${f(b)} q${f((c - a) * 0.5)},${f(d - b - 0.6)} ${f(c - a)},${f(d - b)}`, P.hair, 0.3)).join("");   // wisps: 3 curved hairs 2.5 long, 0.3 thick, within 30 deg of the cap
       if (fx > -0.3) front += lineP(`M${f(hx - rx * 0.9 + 0.2)},-1.8 Q${f(hx - rx * 1.0)},0.4 ${f(hx - rx * 0.95)},3.6`, P.hair, 1.1);   // the tucked lock
     } else {
       front += sheenL(hx - 6, -9.4, hx - 1, -12.3, hx + 4, -11.2);
       for (const sg of [-1, 1]) front += lineP(`M${f(hx + sg * 9.3)},-3.4 Q${f(hx + sg * 10.4)},4 ${f(hx + sg * 9.6)},${f(10.5 + sw * 0.1)}`, P.hair, 1.0);   // two side locks escaped
     }
   } else if (view === "side") {
-    const pts = [[9.0, -5.0], [7.6, -9.9], [2.5, -12.6], [-3.5, -12.7], [-8.8, -10], [-11.2, -3.5], [-12.4, 5], [-13, 15], [-12.2, 23], [-10.4, 28.6], [-8, 26.4], [-6.4, 29], [-4.8, 24], [-5, 16], [-5.8, 9], [-6.4, 3.2], [-4.6, -1.5], [-1, -3.4], [3.5, -5.2]];
+    const pts = [[9.0, -5.0], [7.6, -9.9], [2.5, -12.6], [-3.5, -12.7], [-8.8, -10], [-11.2, -3.5], [-13.6, 2], [-14.6, 8], [-13.2, 14], [-14.4, 20], [-13, 25], [-14, 28], [-12.6, 30], [-11.4, 26.6], [-10, 30.2], [-8.6, 26.8], [-7, 29], [-5.6, 24], [-6, 17], [-5.8, 10], [-6.4, 3.2], [-4.6, -1.5], [-1, -3.4], [3.5, -5.2]];
     const dpts = [[9.0, -5.0], [7.6, -9.9], [2.5, -12.6], [-3.5, -12.7], [-8.8, -10], [-11.2, -3.5], [-11.6, 3], [-10.4, 8.5], [-6.3, 7.4], [-5.8, 3.2], [-4.6, -1.5], [-1, -3.4], [3.5, -5.2]];
-    if (!day) front += hairForm(shearPts(pts, sw), P) + sheenL(-6, -10, -1, -12.2, 4, -10.6);
+    if (!day) front += hairForm(shearPts(pts, sw), P) + [-1.6, 0, 1.6].map((o) => lineP(smoothD([[-9.4, -3], [-12, 3], [-10.8, 9], [-11.8, 16], [-10.6, 22], [-11.2, 27]].map(([x, y]) => [x + o, y])), P.hairS, 0.4, `opacity="0.85"`)).join("") + sheenL(-6, -10, -1, -12.2, 4, -10.6);
     else {
       front += hairForm(dpts, P) + sheenL(-6, -10, -1, -12.2, 4, -10.6);
       const tail = [[-11, 6.8], [-12.6, 14], [-13.2, 23], [-11, 29.5], [-9.2, 24], [-8.8, 15], [-9, 9.4]];
@@ -539,13 +574,12 @@ function hairNora(P, view, fx, st, D, day) {
     const sx = (fx || 0) * 2;
     if (!day) {
       front += hairForm(shearPts(BACK_MASS.map(([x, y]) => [x * 0.98, y + (y > 20 ? 0 : 0)]), sw), P);
-      const gr = headPath(0, -0.7, rx + 0.9, ry + 0.5, 0, D.chin);
+      const gr = headPath(0, -0.7, rx + 0.9, ry + 0.5, 0, D.chin, D.sq);
       front += form(gr, P.hair, P.hairS, { sw: 1.1, frac: 0.3 }) + lineP(`M3.2,-12.2 Q3.8,-6 3.3,2`, P.hairS, 0.55);
       front += [[-9, 4, -10, 13], [-5, 6, -5.6, 17], [-0.5, 7, -0.2, 20], [4, 6, 4.8, 17], [8.2, 4, 9.2, 14]].map(([a, b, c, d]) => lineP(`M${a},${b} Q${f((a + c) / 2 - 0.8)},${f((b + d) / 2)} ${c},${d}`, P.hairS, 0.5, `opacity="0.8"`)).join("") + sheenL(-6, -8, -1, -11.4, 4, -9.2);
-      front += [[-1.5, -12.4, -2.2, -15.2], [1.2, -12.7, 2.4, -15.4]].map(([a, b, c, d]) => lineP(`M${a},${b} q${f((c - a) * 0.4)},${f((d - b) * 0.9)} ${f(c - a)},${f(d - b)}`, P.hair, 0.5)).join("");
     } else {
       const tail = [[-2.6, 6], [-3.4, 14], [-3.8, 23], [-1.4, 29.5], [0.6, 24], [1.4, 15], [2.4, 6]];
-      const gr = headPath(0, -0.7, rx + 0.9, ry + 0.5, 0, D.chin);
+      const gr = headPath(0, -0.7, rx + 0.9, ry + 0.5, 0, D.chin, D.sq);
       front += hairForm(shearPts(tail, sw, 6), P) + form(gr, P.hair, P.hairS, { sw: 1.1, frac: 0.3 }) + lineP(`M-3.2,6.4 L3.2,6.4`, P.tie, 1.6) + sheenL(-6, -8, -1, -11.4, 4, -9.2);
       for (const sg of [-1, 1]) front += lineP(`M${sg * 9.8},-2 Q${sg * 10.6},4 ${sg * 9.8},9`, P.hair, 0.9);
     }
@@ -558,17 +592,22 @@ function hairGranny(P, view, fx, st, D) {
   const streaks = (arr) => arr.map(([a, b, c, d, e2, f2]) => lineP(`M${f(a)},${f(b)} Q${f(c)},${f(d)} ${f(e2)},${f(f2)}`, P.streak, 0.55, `opacity="0.9"`)).join("");
   if (view === "q") {
     const hl = [[-14, -17], [14, -17], [14, 1.6], [hx + 10.9, 1.6], [hx + 10.5, -1], [hx + 8.6, -5], [hx + 4.4, -7.8], [hx + 0.6, -8.7], [hx - 3.4, -7.8], [hx - 8, -5], [hx - 10.4, -1], [hx - 10.8, 1.6], [-14, 1.6]];
-    // both ears show: the hair is drawn back over the tops of them
-    for (const sg of [-1, 1]) { const vis = fx * sg < 0.55; if (vis) front += `<ellipse cx="${f(hx + sg * rx * (Math.abs(fx) > 0.3 && fx * sg < 0 ? 0.88 : 1.0))}" cy="3" rx="1.2" ry="1.9" fill="${P.skin}" stroke="${INK}" stroke-width="0.7"/>`; }
+    // only the ear LOBES show (1.6), flat to the head: drawn behind the skull
+    for (const sg of [-1, 1]) { const vis = fx * sg < 0.55; if (vis) back += `<ellipse cx="${f(hx + sg * (rx - 0.15) * (Math.abs(fx) > 0.3 && fx * sg < 0 ? 0.9 : 1.0))}" cy="5.2" rx="0.8" ry="0.95" fill="${P.skin}" stroke="${INK}" stroke-width="0.7"/>`; }
+    // the outline: two soft lobes, a notch at the centre parting
+    const lobes = [[hx - 10.9, -0.5], [hx - 10.7, -7], [hx - 7.8, -12.4], [hx - 5, -13.9], [hx - 2.2, -13.2], [hx, -12.5], [hx + 2.2, -13.2], [hx + 5, -13.9], [hx + 7.8, -12.4], [hx + 10.7, -7], [hx + 10.9, -0.5], [hx, -1]];
+    back += hairForm(lobes, P);
     front += capClip(D, fx, hl, rx, ry, P);
-    front += lineP(`M${f(hx + 0.6)},-8.7 Q${f(hx + 0.9)},-11 ${f(hx + 0.5)},-13.4`, P.hairS, 0.55);
-    front += streaks([[hx + 0.8, -8.9, hx + 6, -9.7, hx + 9.8, -3.4], [hx + 0.4, -9, hx - 5, -9.8, hx - 9.8, -3.6], [hx + 2, -12.2, hx + 7, -11.2, hx + 9.2, -6.4], [hx - 2, -12.2, hx - 7, -11.2, hx - 9.2, -6.6], [hx + 3, -10.6, hx + 7.4, -8, hx + 8.8, -4.6]]);
+    front += lineP(`M${f(hx)},-8.7 Q${f(hx + 0.3)},-11 ${f(hx)},-12.6`, P.hairS, 0.5);
+    // 7 comb lines a side sweeping back from the parting, then 5-6 lighter streaks
+    for (const sg of [-1, 1]) for (let i = 0; i < 7; i++) front += lineP(`M${f(hx + sg * (0.5 + i * 0.45))},${f(-12.2 + i * 0.45)} Q${f(hx + sg * (6.2 + i * 0.5))},${f(-12.2 + i * 0.7)} ${f(hx + sg * (10.5 - i * 0.12))},${f(-4.4 + i * 1.15)}`, P.hairS, 0.28, `opacity="0.8"`);
+    front += streaks([[hx + 0.8, -9.2, hx + 6.2, -10.1, hx + 9.8, -3.8], [hx - 0.8, -9.3, hx - 5.8, -10.2, hx - 9.8, -3.9], [hx + 2, -12.6, hx + 7.2, -11.6, hx + 9.4, -6.6], [hx - 2, -12.6, hx - 7.2, -11.6, hx - 9.4, -6.8], [hx + 3, -10.8, hx + 7.6, -8.2, hx + 9.0, -4.8], [hx - 3, -10.9, hx - 7.6, -8.4, hx - 9.0, -5.0]]);
     back += `<path d="M${f(hx - 6)},4 Q${f(hx)},7 ${f(hx + 6)},4 L${f(hx + 4)},9.8 Q${f(hx)},11 ${f(hx - 4)},9.8 Z" fill="${P.hair}"/>`;
   } else if (view === "side") {
     const pts = [[8.8, -5.6], [7.6, -10.2], [2.5, -13.2], [-4, -13.2], [-9.6, -9.8], [-11.4, -2], [-10.4, 6.4], [-7.2, 10], [-5.4, 7.6], [-4.2, 2.4], [-2.8, -0.8], [2, -3.8], [6, -5]];
     front += `<ellipse cx="-1.9" cy="2.8" rx="1.25" ry="1.8" fill="${P.skin}" stroke="${INK}" stroke-width="0.7"/>` + hairForm(pts, P) + streaks([[6, -7, 1, -11.8, -6, -10], [4, -5.6, -3, -10, -9, -5], [-3, -3, -6.5, 0, -9.4, 5.4]]);
   } else {
-    const gr = headPath(0, -0.7, rx + 0.9, ry + 0.4, 0, D.chin);
+    const gr = headPath(0, -0.7, rx + 0.9, ry + 0.4, 0, D.chin, D.sq);
     front += form(gr, P.hair, P.hairS, { sw: 1.1, frac: 0.3 }) + lineP(`M0,-13 Q0.3,-4 0,9`, P.hairS, 0.55) + streaks([[0.6, -12, 5, -6, 4.6, 5], [-0.6, -12, -5, -6, -4.6, 5], [3, -9, 8, -3, 8, 4]]);
   }
   return { back, front };
@@ -585,7 +624,7 @@ function headParts(who, st, P) {
   const mirror = view === "side" && yawN < 0;
   if (mirror) Z.sh = -Z.sh;
   if (view === "q") {
-    const hx = fx * 2, hd = headPath(hx, 0, rx, ry, fx, D.chin), dS = Z.sh, edge = dS > 0 ? hx + rx : hx - rx, ex = fx * 5 * (rx / 10), wC = clamp(Math.abs(edge - (ex + dS * (D.edx + D.ew + 0.7))), 0.5, 4.5);
+    const hx = fx * 2, hd = headPath(hx, 0, rx, ry, fx, D.chin, D.sq), dS = Z.sh, edge = dS > 0 ? hx + rx : hx - rx, ex = fx * 5 * (rx / 10), wC = clamp(Math.abs(edge - (ex + dS * (D.edx + D.ew + 0.7))), 0.5, 4.5);
     const hid = uid("hh");
     const hr = g ? hairGranny(P, "q", fx, st, D) : hairNora(P, "q", fx, st, D, day);
     back += hr.back;
@@ -604,7 +643,7 @@ function headParts(who, st, P) {
   } else {
     const hr = g ? hairGranny(P, "back", fx, st, D) : hairNora(P, "back", fx, st, D, day);
     back += hr.back;
-    front += `<path d="${headPath(0, 0, rx, ry, 0, D.chin)}" fill="${P.skin}"/>` + hr.front;
+    front += `<path d="${headPath(0, 0, rx, ry, 0, D.chin, D.sq)}" fill="${P.skin}"/>` + hr.front;
   }
   if (mirror) { Z.sh = -Z.sh; back = `<g transform="scale(-1,1)">${back}</g>`; front = `<g transform="scale(-1,1)">${front}</g>`; }
   return { back, front, view, fx, yaw: yawN, e };
@@ -616,8 +655,8 @@ const VIEWS = { front: 0, "3q": 45, side: 90, back: 180 };
 const viewYaw = (v) => typeof v === "number" ? v : (VIEWS[v] ?? 0);
 const sm01 = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const CHR = {
-  nora:   { id: "nora", hipH: 68, ankle: 4, collar: 112, shH: 109, shW: 29, head: 128.2, neck: 4, lu: 23, lf: 23, hs: 0.21, thigh: 33.5, shin: 30.5, hipW: 6, footL: 19, nW: [2.9, 3.3], headFwd: 0, fwdLean: 0 },
-  granny: { id: "granny", hipH: 72, ankle: 4.5, collar: 120, shH: 117, shW: 33, head: 136.8, neck: 4.5, lu: 25, lf: 25, hs: 0.245, thigh: 35, shin: 33, hipW: 6.5, footL: 22, nW: [3.1, 3.5], headFwd: 3.4 },
+  nora:   { id: "nora", hipH: 68, ankle: 4, collar: 112, shH: 109, shW: 29, head: 128.2, neck: 4, lu: 23, lf: 23, hs: 0.176, thigh: 33.5, shin: 30.5, hipW: 6, footL: 17, nW: [2.9, 3.3], headFwd: 0, fwdLean: 0 },
+  granny: { id: "granny", hipH: 72, ankle: 4.5, collar: 120, shH: 117, shW: 33, head: 135.4, neck: 4.5, lu: 25, lf: 25, hs: 0.206, thigh: 35, shin: 33, hipW: 6.5, footL: 22, nW: [3.1, 3.5], headFwd: 3.4 },
 };
 function rig(CH, S) {
   const yaw = viewYaw(S.view ?? "front"), lean = S.lean ?? 0, twist = S.twist ?? 0, hip = S.hip ?? [0, 0, 0], k = S.k ?? 10;
@@ -653,12 +692,12 @@ function armSvg(R, side, o) {
   let dir = fa > 1.2 ? mul2(sub2(w2, e2), 1 / fa) : (len2(sub2(w2, s2)) > 1 ? mul2(sub2(w2, s2), 1 / len2(sub2(w2, s2))) : [0, 1]);
   const ha = (S.HA && S.HA[side]) ?? 0, a0 = Math.atan2(dir[0], -dir[1]) + ha * D2R, ang = a0 * R2D;
   const dirH = [Math.sin(a0), -Math.cos(a0)];
-  const wd = o.armW ?? [3.5, 3.1, 2.6];   // half widths (sleeve): shoulder, elbow, wrist
+  const wd = o.armW ?? [3.5, 3.1, 2.6], wp = o.armWP ?? [wd[0], (wd[0] + wd[1]) / 2, wd[1], (wd[1] + wd[2]) / 2, wd[2]];   // half widths (sleeve): shoulder, elbow, wrist (armWP: the five tube stations)
   const sl = o.sleeveEnd ?? 1;   // share of the forearm the sleeve covers
   const wS = sl < 1 ? mid2(e2, w2, sl) : w2;
   let svg = "";
   if (sl < 1) svg += merged([{ d: tube([mid2(e2, w2, sl * 0.6), w2], [wd[1] * 0.62, wd[2] * 0.55], { cap: 0.2 }), fill: o.skin }], { shade: o.skinS, ink: 1.1 });
-  svg += merged([{ d: tube([s2, mid2(s2, e2), e2, mid2(e2, wS), wS], [wd[0], (wd[0] + wd[1]) / 2, wd[1], (wd[1] + wd[2]) / 2, wd[2]], { cap: 0.35 }), fill: o.sleeve, shade: o.sleeveS }], { ink: 1.15 });
+  svg += merged([{ d: tube([s2, mid2(s2, e2), e2, mid2(e2, wS), wS], wp, { cap: 0.35 }), fill: o.sleeve, shade: o.sleeveS }], { ink: 1.15 });
   if (o.cuff) svg += o.cuff(wS, dirH, wd[2]);
   if (o.sleeveDeco) svg += o.sleeveDeco({ s2, e2, w2, wS, dirH });
   // the prop in the hand and the hand
@@ -673,12 +712,12 @@ function armSvg(R, side, o) {
   if (H === "hold" || H === "grip" && pr) { ao.pose = "hold"; ao.bar = { d: (pr?.bar ?? 1.4) * 5, fill: pr?.barFill ?? "#8d87a6" }; }
   if (H === "hold" && !pr) ao.bar = { d: 1.8 * 5, fill: "#00000000" };
   const cid = uid("hc");
-  const hsvg = attachedArm(ao);
+  const hsvg = inkPx(attachedArm(ao), R.k * 0.2 * clamp(hs, 0.15, Math.max(0.15, Lr * 5 / 300)), { hand: true });
   svg += `<clipPath id="${cid}"><rect x="-40" y="-45" width="80" height="45.3" transform="translate(${f(w2[0])},${f(w2[1])}) rotate(${f(ang)})"/></clipPath><g clip-path="url(#${cid})"><g transform="scale(0.2)">${hsvg}</g></g>`;
   if (pr && (pr.under === false || H === "palm")) svg += `<g transform="translate(${f(hold2[0])},${f(hold2[1])}) rotate(${f(pr.rot ?? 0)})${pOff}">${pr.svg}</g>`;
   // arm log for armcheck
   const trueU = CH.lu, trueF = CH.lf, foreU = ua / trueU, foreF = fa / trueF;
-  const ent = logArm({ owner: id, shoulder: [...s2], elbow: Math.min(foreU, foreF) < 0.8 ? null : [...e2], wrist: [...w2], k, headH: 24, headW: 20, handLen: 13.5, sleeveW: wd[0] * 2, cuff: [...wS], glove: [...w2], midX: R.sU([0, CH.shH, 0])[0], side: Math.abs(Math.sin(R.yt * D2R)) > 0.9, holding: !!pr, fore: Math.min(1, (ua + fa) / (trueU + trueF)), under: undefined });
+  const ent = logArm({ owner: id, shoulder: [...s2], elbow: Math.min(foreU, foreF) < 0.8 ? null : [...e2], wrist: [...w2], k, headH: 24, headW: 20, handLen: 13.5, sleeveW: wd[0] * 2, cuff: [...(sl < 1 ? w2 : wS)], glove: [...w2], midX: R.sU([0, CH.shH, 0])[0], side: Math.abs(Math.sin(R.yt * D2R)) > 0.9, holding: !!pr, fore: Math.min(1, (ua + fa) / (trueU + trueF)), under: undefined });
   return { svg, dep, s2, e2, w2, ang, hold: hold2, sg, E3: r.E, W3: r.W, ent };
 }
 
@@ -704,7 +743,7 @@ function legSvg(R, side, o) {
   const r = ik3(Hj, A, CH.thigh, CH.shin, Lg.pole ?? [sg * 0.12, 0.05, 1]);
   const hj2 = R.scr(Hj), k2 = R.scr(r.E), a2 = R.scr(r.W);
   const col = o.leg, colS = o.legS;
-  let s = merged([{ d: tube([hj2, mid2(hj2, k2), k2, mid2(k2, a2, 0.55), a2], [4.9, 4.4, 3.5, 2.7, 2.15], { cap: 0.1 }), fill: col, shade: colS }], { ink: 1.1 });
+  let s = merged([{ d: tube([hj2, mid2(hj2, k2), k2, mid2(k2, a2, 0.55), a2], [4.4, 3.6, 2.6, 2.25, 1.65], { cap: 0.1 }), fill: col, shade: colS }], { ink: 1.1 });
   const ft = footSvg(R, r.W, Lg.out ?? (S["foot" + side] ?? 12), sg, o);
   return { svg: s + ft.svg, dep: proj(Hj, R.yaw).d, a2, k2 };
 }
@@ -741,13 +780,13 @@ const finishFigure = (S, body, A) => {
   const px = (p) => ({ x: +(((S.x ?? 0) + sx * p[0] * k)).toFixed(1), y: +(((S.y ?? 0) + p[1] * k)).toFixed(1) });
   const out = {};
   for (const key of Object.keys(A)) { const v = A[key]; out[key] = v && v.w2 ? { ...px(v.w2), ang: sx < 0 ? -v.ang : v.ang, hold: px(v.hold) } : v && Array.isArray(v) ? px(v) : v; }
-  return { svg: `<g class="bp-${S._id}" transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(sx * k)},${f(k)})">${body}</g>`, A: out };
+  return { svg: `<g class="bp-${S._id}" transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(sx * k)},${f(k)})">${inkPx(body, k)}</g>`, A: out };
 };
 
 // ================================================================== NORA
 const rowAt = (rows, h) => { for (let i = 1; i < rows.length; i++) if (h >= rows[i][0]) { const a = rows[i - 1], b = rows[i], u = (h - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return rows[rows.length - 1][1]; };
-const NR_NIGHT = [[109, 14.5], [100, 15.4], [90, 16.4], [80, 17.4], [70, 18.4], [60, 19.2], [50, 19.9], [40, 20.4], [30, 20.8], [22, 21]];
-const NR_BOD = [[109, 14.5], [100, 13.2], [92, 11.2], [84, 9.9]], NR_SKIRT = [[84, 9.9], [78, 12.2], [66, 14], [50, 15.6], [38, 16.8], [26, 17.6]];
+const NR_NIGHT = [[109, 14.5], [100, 14.3], [92, 13.6], [84, 14.4], [76, 16.2], [66, 17.8], [56, 19.0], [46, 19.9], [36, 20.5], [28, 20.8], [22, 21]];   // B7: the sides run 1.5 in at the waist
+const NR_BOD = [[109, 14.5], [100, 13.2], [92, 11.2], [84, 9.9]], NR_SKIRT = [[84, 9.9], [78, 12.6], [66, 15.4], [50, 18.4], [38, 21], [26, 23]];
 const hdOf = (hw, base = 0.5, add = 1.7) => hw * base + add;
 // stitch rows (V marks) along an edge polyline (screen points), offset toward `toward`
 function vMarks(edge, toward, offs, step = 2.1) {
@@ -782,21 +821,22 @@ function noraBody(R, P, S, costume) {
     } else {
       const L = NR_NIGHT.map(([h, hw]) => R.row(h, hw, hdOf(hw)).L), Rr = NR_NIGHT.map(([h, hw]) => R.row(h, hw, hdOf(hw)).R).reverse();
       const hem = R.ring(22, 21, hdOf(21), sgF, 8).slice(1, -1);
-      const top = [R.sU([0, 111.3, 0])];
+      const top = [R.sU([8, 111.6, 0]), R.sU([3.6, 112.8, 0]), R.sU([-3.6, 112.8, 0]), R.sU([-8, 111.6, 0])].reverse().reverse();   // shoulders slope 15 deg to the neck
       parts.push({ d: smoothD([...L, ...hem, ...Rr, ...top], true), fill: P.gown, shade: P.gownS, frac: 0.34 });
       dress += merged(parts, { ink: 1.25 });
       const tuck = R.ring(28, 20.4, hdOf(20.4), sgF, 8);
       dress += lineP(smoothD(tuck), P.gownS, 0.6) + lineP(smoothD(R.ring(26.6, 20.6, hdOf(20.6), sgF, 8)), P.gownS, 0.35, `opacity="0.7"`);
+      if (Math.abs(facing) > 0.12) for (const la of [-9, -3, 3, 9]) dress += lineP(`M${pt(F(la * 0.8, 100, 0, 0.5, sgF))} Q${pt(F(la * 1.2, 66, 0, 0.5, sgF))} ${pt(F(la * 1.75, 30, 0, 0.5, sgF))}`, P.gownS, 0.45, `opacity="0.8"`);   // four soft fold lines from the yoke
     }
     if (facing > 0.1) dress += bowSvg(F(0, 108.2, 0.2, 0.4), 0, P.gown, P.gownS);
     // shawl
     const dep = (h) => 2.6;
-    const panel = (m) => [[-4.8, 112.8], [-10, 111.8], [-15.8, 108.4], [-17.7, 102.5], [-14.8, 97.4], [-8.4, 94.6], [-2, 96.6], [0, 99.2], [-2, 102.4], [-4.1, 107.4]].map(([la, h]) => F(m * la, h, 2.6, 1.0));
+    const panel = (m) => [[-4.8, 112.8], [-10, 111.8], [-14.6, 108.8], [-16.6, 101.5], [-14.8, 94.4], [-9.4, 90.6], [-2.4, 93.6], [0, 98.2], [-2, 102.4], [-4.1, 107.4]].map(([la, h]) => F(m * la, h, 2.6, 1.0));
     if (facing > -0.2) {
       for (const m of [1, -1]) {   // m = +1: the right panel (her right, lat < 0)
         const pts = panel(m), d = smoothD(pts, true);
         over += form(d, P.shawl, P.shawlS, { sw: 1.2, frac: 0.36 });
-        const edge = [F(m * -17.7, 102.5, 2.6, 1.0), F(m * -14.8, 97.4, 2.6, 1.0), F(m * -8.4, 94.6, 2.6, 1.0), F(m * -2, 96.6, 2.6, 1.0)];
+        const edge = [F(m * -16.6, 101.5, 2.6, 1.0), F(m * -14.8, 94.4, 2.6, 1.0), F(m * -9.4, 90.6, 2.6, 1.0), F(m * -2.4, 93.6, 2.6, 1.0)];
         over += lineP(vMarks(edge, F(m * -9, 106, 2.6, 1.0), [0.9, 2.0, 3.1]), P.shawlS, 0.3, `opacity="0.9"`);
       }
       const kn = F(0, 98.4, 2.6, 1.6), t1 = [kn, F(-1.4, 92.6, 2.6, 1.8), F(-2.4, 86.4, 2.6, 1.6)], t2 = [kn, F(1.3, 92.2, 2.6, 1.8), F(2.6, 86, 2.6, 1.6)];
@@ -816,10 +856,10 @@ function noraBody(R, P, S, costume) {
     const bodL = NR_BOD.map(([h, hw]) => R.row(h, hw, hdOf(hw, 0.5, 1.2)).L), bodR = NR_BOD.map(([h, hw]) => R.row(h, hw, hdOf(hw, 0.5, 1.2)).R).reverse();
     parts.push({ d: smoothD([...bodL, ...bodR, R.sU([0, 111.3, 0])], true), fill: P.dress, shade: P.dressS, frac: 0.34 });
     const skL = NR_SKIRT.map(([h, hw]) => R.row(h, hw, hdOf(hw, 0.5, 1.6)).L), skR = NR_SKIRT.map(([h, hw]) => R.row(h, hw, hdOf(hw, 0.5, 1.6)).R).reverse();
-    const hem = R.ring(26, 17.6, hdOf(17.6, 0.5, 1.6), sgF, 8).slice(1, -1);
+    const hem = R.ring(26, 23, hdOf(23, 0.5, 1.6), sgF, 8).slice(1, -1);
     parts.push({ d: smoothD([...skL, ...hem, ...skR], true), fill: P.dress, shade: P.dressS, frac: 0.34 });
     dress += merged(parts, { ink: 1.25 });
-    if (facing > -0.1) for (const la of [-7, -3.4, 0, 3.4, 7]) dress += lineP(`M${pt(F(la, 83, 0, 0.4))} L${pt(F(la * 1.2, 74, 0, 0.4))}`, P.dressS, 0.45, `opacity="0.85"`);
+    if (facing > -0.1) for (const la of [-7, -3.4, 0, 3.4, 7]) dress += lineP(`M${pt(F(la, 83, 0, 0.4))} Q${pt(F(la * 1.5, 56, 0, 0.4))} ${pt(F(la * 2.4, 28, 0, 0.4))}`, P.dressS, 0.45, `opacity="0.85"`);
     dress += lineP(smoothD(R.ring(84, 9.9, hdOf(9.9, 0.5, 1.4), sgF, 6)), P.dressS, 0.5);
     // apron (front panel) + patch pocket on her right hip
     const apH = [[83.6, 10.9], [81, 11], [60, 13.2], [37, 14.8]];
@@ -847,14 +887,14 @@ export function nora(st = {}, t = 0) {
   const costume = S.costume ?? (S.light === "D" ? "day" : "night"), light = S.light ?? (costume === "day" ? "D" : "W");
   S.light = light; S.k = S.k ?? 10; S.W = wrap(S, S.t); resolveProps(S);
   const P = palNora(light, costume), day = costume === "day";
-  setLight(light, S.key ?? -1, !!S.flip);
+  setLight(light, S.key ?? -1, !!S.flip, S.k);
   const bre = (S.breathe ?? 0) * Math.sin(S.t * Math.PI * 2 / 3.2) * 0.4; S.hip = [(S.hip ?? [0, 0, 0])[0], (S.hip ?? [0, 0, 0])[1] + bre, (S.hip ?? [0, 0, 0])[2]];
   const R = rig(CHR.nora, S), Hd = headBlock(R, P, "nora", S, P.skin, P.skinS);
   const body = noraBody(R, P, S, costume);
   // arms
-  const sleeve = day ? { sleeve: P.dress, sleeveS: P.dressS, skin: P.skin, skinS: P.skinS, sleeveEnd: 0.91, armW: [3.4, 3.0, 2.6] } : { sleeve: P.gown, sleeveS: P.gownS, skin: P.skin, skinS: P.skinS, armW: [3.5, 3.1, 2.7] };
-  const cuffN = (side) => (wS, dir, w) => { const pp = [-dir[1], dir[0]]; let c = ""; for (const o of [0.7, 1.5, 2.3]) { const q = sub2(wS, mul2(dir, o)); c += `M${pt(add2(q, mul2(pp, w * 0.92)))} L${pt(sub2(q, mul2(pp, w * 0.92)))} `; } c = lineP(c, P.gownS, 0.35, `opacity="0.9"`); if (side === "R") c += lineP(`M${pt(add2(wS, mul2(pp, w * 0.7)))} q${f(pp[0] * 0.8 + dir[0] * 1.8)},${f(pp[1] * 0.8 + dir[1] * 1.8 + 1.6)} ${f(pp[0] * 0.3 + dir[0] * 0.5)},${f(pp[1] * 0.3 + dir[1] * 0.5 + 4)}`, P.gown, 0.4) + inkP(`M${pt(add2(wS, mul2(pp, w * 0.7)))} q${f(pp[0] * 0.8 + dir[0] * 1.8)},${f(pp[1] * 0.8 + dir[1] * 1.8 + 1.6)} ${f(pp[0] * 0.3 + dir[0] * 0.5)},${f(pp[1] * 0.3 + dir[1] * 0.5 + 4)}`, 0.2); return c; };
-  const arms = ["R", "L"].map((sd) => armSvg(R, sd, { ...sleeve, cuff: day ? undefined : cuffN(sd) }));
+  const sleeve = day ? { sleeve: P.dress, sleeveS: P.dressS, skin: P.skin, skinS: P.skinS, sleeveEnd: 1, armW: [3.4, 3.0, 2.6], armWP: [3.4, 3.2, 3.5, 3.9, 2.7] } : { sleeve: P.gown, sleeveS: P.gownS, skin: P.skin, skinS: P.skinS, armW: [3.3, 3.2, 2.75], armWP: [3.3, 3.2, 3.4, 4.1, 2.75] };
+  const cuffN = (side) => (wS, dir, w) => { const pp = [-dir[1], dir[0]]; let c = ""; for (const o of [0.7, 1.5, 2.3]) { const q = sub2(wS, mul2(dir, o)); c += `M${pt(add2(q, mul2(pp, w * 0.92)))} L${pt(sub2(q, mul2(pp, w * 0.92)))} `; } c = lineP(c, day ? P.dressS : P.gownS, 0.35, `opacity="0.9"`); if (side === "R" && !day) c += lineP(`M${pt(add2(wS, mul2(pp, w * 0.7)))} q${f(pp[0] * 0.8 + dir[0] * 1.8)},${f(pp[1] * 0.8 + dir[1] * 1.8 + 1.6)} ${f(pp[0] * 0.3 + dir[0] * 0.5)},${f(pp[1] * 0.3 + dir[1] * 0.5 + 4)}`, P.gown, 0.4) + inkP(`M${pt(add2(wS, mul2(pp, w * 0.7)))} q${f(pp[0] * 0.8 + dir[0] * 1.8)},${f(pp[1] * 0.8 + dir[1] * 1.8 + 1.6)} ${f(pp[0] * 0.3 + dir[0] * 0.5)},${f(pp[1] * 0.3 + dir[1] * 0.5 + 4)}`, 0.2); return c; };
+  const arms = ["R", "L"].map((sd) => armSvg(R, sd, { ...sleeve, cuff: cuffN(sd) }));
   arms.forEach((a, i) => { a.under = a.dep < -2 && !(S.over && S.over[i ? "L" : "R"]); if (S.under && S.under[i ? "L" : "R"] != null) a.under = !!S.under[i ? "L" : "R"]; if (a.ent) a.ent.under = a.under; });
   // legs
   const legC = day ? { leg: P.sock, legS: P.sockS, shoe: true, fill: P.boot, shade: P.bootS, toeCap: mix(P.boot, "#c9a07a", 0.35) } : { leg: P.skin, legS: P.skinS, fill: P.skin, shade: P.skinS, toes: true };
@@ -870,7 +910,7 @@ export function nora(st = {}, t = 0) {
 
 
 // ================================================================== GRANNY
-const GR_BOD = [[117, 16.5], [111, 16.4], [105, 15.8], [96, 15.3], [88, 15]], GR_SKIRT = [[88, 15], [70, 17.6], [50, 20.6], [30, 23.8], [8, 27]];
+const GR_BOD = [[114, 16.5], [108, 16.2], [100, 15.4], [93, 15.5], [88, 16]], GR_SKIRT = [[88, 16], [80, 17.6], [70, 18.8], [50, 21.6], [30, 24.6], [8, 27]];   // B4: shoulders 33, waistband h 88 32 wide, belly 35 at h 80, a bell skirt 54 at the hem
 const grHw = (h) => rowAt(h >= 88 ? GR_BOD : GR_SKIRT, h), grHd = (h) => grHw(h) * 0.52 + 1.4;
 const grFb = (h) => -1.4 * sm01((h - 98) / 18);   // the rounded upper back
 // the plait: a 3D chain (rest frame) sampled by arc length; returns screen points with the body transform applied
@@ -897,14 +937,14 @@ function plaitSvg(R, P, S) {
   const T = cum[cum.length - 1], un = clamp(S.unbind ?? 0), braidEnd = T * (76 / 82) * (1 - un) + 6 * 0, N = 14;
   const braid = [], W = [];
   const Lb = Math.max(4, braidEnd);
-  for (let i = 0; i <= N; i++) { const s = Lb * i / N; braid.push(at(s)); W.push(lerp(2.75, 1.55, s / (T * 76 / 82))); }
+  for (let i = 0; i <= N; i++) { const s = Lb * i / N; braid.push(at(s)); W.push(lerp(3.5, 2.0, s / (T * 76 / 82))); }
   let s = "";
   const tubeD = tube(braid, W, { cap: 0.5 });
   s += merged([{ d: tubeD, fill: P.hair, shade: P.hairS }], { ink: 1.05 });
   // eleven bulges: chevron notches across the braid
   let chev = "";
   for (let i = 1; i <= 11; i++) {
-    const u = i / 12 * (Lb / (T * 76 / 82)) * 0 + (i / 12), sPos = Lb * u, a = at(Math.max(0, sPos - 0.4)), b = at(sPos + 0.4), c = at(sPos), dd = sub2(b, a), l = len2(dd) || 1, tn = [dd[0] / l, dd[1] / l], nn = [-tn[1], tn[0]], w = lerp(2.75, 1.55, sPos / (T * 76 / 82)) * 0.8;
+    const u = i / 12 * (Lb / (T * 76 / 82)) * 0 + (i / 12), sPos = Lb * u, a = at(Math.max(0, sPos - 0.4)), b = at(sPos + 0.4), c = at(sPos), dd = sub2(b, a), l = len2(dd) || 1, tn = [dd[0] / l, dd[1] / l], nn = [-tn[1], tn[0]], w = lerp(3.5, 2.0, sPos / (T * 76 / 82)) * 0.8;
     chev += `M${pt(add2(c, add2(mul2(nn, w), mul2(tn, -0.7))))} L${pt(add2(c, mul2(tn, 0.45)))} L${pt(add2(c, add2(mul2(nn, -w), mul2(tn, -0.7))))} `;
   }
   s += lineP(chev, P.hairS, 0.5, `opacity="0.95"`);
@@ -930,8 +970,8 @@ function plaitSvg(R, P, S) {
 }
 function fringe(edge, outward, P, L = 6) {   // knotted cream fringe: ticks hanging off an edge polyline
   let d = "", dd = "";
-  for (let i = 1; i < edge.length; i++) { const a = edge[i - 1], b = edge[i], l = len2(sub2(b, a)); for (let t = 0.5; t < l; t += 1.5) { const c = add2(a, mul2(sub2(b, a), t / l)); d += `M${pt(c)} L${pt(add2(c, mul2(outward, L * (0.7 + 0.3 * ((Math.floor(t * 3)) % 2)))))} `; } }
-  return lineP(d, INK, 0.75) + lineP(d, P.check, 0.4);
+  for (let i = 1; i < edge.length; i++) { const a = edge[i - 1], b = edge[i], l = len2(sub2(b, a)); for (let t = 0.5; t < l; t += 2.3) { const c = add2(a, mul2(sub2(b, a), t / l)); d += `M${pt(c)} L${pt(add2(c, mul2(outward, L * (0.7 + 0.3 * ((Math.floor(t * 3)) % 2)))))} `; } }
+  return lineP(d, INK, 0.9) + lineP(d, P.check, 0.5);
 }
 function grannyBody(R, P, S) {
   const frontC = (h, la0, la1, ew, ed, n = 8) => { const o = []; for (let i = 0; i <= n; i++) o.push(R.scr(R.U(R.surf(lerp(la0, la1, i / n), h, grHw(h) + ew, grHd(h) + ed, 1)))); return o; };
@@ -940,7 +980,8 @@ function grannyBody(R, P, S) {
   const rowG = (h, fb = true) => R.row(h, grHw(h), grHd(h), fb ? grFb(h) : 0);
   let dress = "", over = "", mid = "";
   const bodL = GR_BOD.map(([h]) => rowG(h).L), bodR = GR_BOD.map(([h]) => rowG(h).R).reverse();
-  const parts = [{ d: smoothD([...bodL, ...bodR, R.sU([0, 118.4, grFb(118)])], true), fill: P.dress, shade: P.dressS, frac: 0.34 }];
+  const topS = [[11.5, 117.4], [5.6, 120.4], [-5.6, 120.4], [-11.5, 117.4]].map(([la, h]) => R.sU([la, h, grFb(h)]));   // shoulders slope 25 deg to the neck
+  const parts = [{ d: smoothD([...bodL, ...bodR, ...topS], true), fill: P.dress, shade: P.dressS, frac: 0.34 }];
   if (!seated) {
     const skL = GR_SKIRT.map(([h]) => rowG(h).L), skR = GR_SKIRT.map(([h]) => rowG(h).R).reverse(), hem = R.ring(8, 27, grHd(8), sgF, 9).slice(1, -1);
     parts.push({ d: smoothD([...skL, ...hem, ...skR], true), fill: P.dress, shade: P.dressS, frac: 0.34 });
@@ -968,19 +1009,19 @@ function grannyBody(R, P, S) {
   // the shawl: heather plum, cream check, crossed in a V on the chest, ends tucked under the apron band; fringe 6-7 long
   const shw = (la, h, sg = 1) => F(la, h, 3.0, 1.1, sg);
   const checkIn = (d, pts) => { const id = uid("ck"); let c = ""; const b = bbox(d); for (let i = 0; i < 3; i++) { const x = lerp(b.x0, b.x1, (i + 1) / 4), y = lerp(b.y0, b.y1, (i + 1) / 4); c += `M${f(x)},${f(b.y0 - 1)} L${f(x + 0)},${f(b.y1 + 1)} M${f(b.x0 - 1)},${f(y)} L${f(b.x1 + 1)},${f(y)} `; } return clipTo(d, lineP(c, P.check, 0.4, `opacity="0.85"`)); };
-  const panel = (m) => [[-5.4, 119.6], [-12.5, 118], [-19.4, 113.2], [-20.4, 105], [-16.5, 97.5], [-9, 91.4], [1.8, 88.6], [7.6, 91.4], [4, 98.4], [-0.6, 106.4], [-3.4, 113.4]].map(([la, h]) => shw(m * la, h));
+  const panel = (m) => [[-5.0, 121.8], [-12.5, 119.6], [-18.8, 113.2], [-19.6, 104], [-16.4, 96.5], [-9, 91.4], [1.8, 88.6], [7.6, 91.4], [4, 98.4], [-0.6, 106.4], [-3.0, 114.4]].map(([la, h]) => shw(m * la, h));
   if (facing > -0.2) {
     for (const m of [1, -1]) {
       const pts = panel(m), d = smoothD(pts, true);
       over += form(d, P.shawl, P.shawlS, { sw: 1.2, frac: 0.36 }) + checkIn(d);
-      const e = [shw(m * -20.4, 105), shw(m * -16.5, 97.5), shw(m * -9, 91.4), shw(m * 1.8, 88.6)];
-      over += fringe(e, [0, 1], P, 5.5);
+      const e = [shw(m * -19.6, 104), shw(m * -16.4, 96.5), shw(m * -9, 91.4), shw(m * 1.8, 88.6)];
+      over += fringe(e, [0, 1], P, 7);
     }
   }
   if (facing < 0.25) {
     const bp = [[-20, 114], [-10, 119.8], [0, 120.4], [10, 119.8], [20, 114], [11, 92], [0, 70], [-11, 92]], back = bp.map(([la, h]) => shw(la, h, -1)), d = smoothD(back, true);
     over += form(d, P.shawl, P.shawlS, { sw: 1.2, frac: 0.36 }) + checkIn(d);
-    over += fringe([back[4], back[5], back[6]], [0.5, 1], P, 5) + fringe([back[6], back[7], back[0]], [-0.5, 1], P, 5);
+    if (Math.abs(Math.sin(R.yt * D2R)) < 0.8) over += fringe([back[4], back[5], back[6]], [0.5, 1], P, 7) + fringe([back[6], back[7], back[0]], [-0.5, 1], P, 7);
   }
   return { dress, over, F };
 }
@@ -990,7 +1031,7 @@ export function granny(st = {}, t = 0) {
   const light = S.light ?? "W"; S.light = light; S.k = S.k ?? 10; S.W = wrap(S, S.t); resolveProps(S);
   S.lean = S.lean ?? 5;
   const P = palGranny(light);
-  setLight(light, S.key ?? -1, !!S.flip);
+  setLight(light, S.key ?? -1, !!S.flip, S.k);
   const bre = (S.breathe ?? 0) * Math.sin(S.t * Math.PI * 2 / 4) * 0.5, h0 = S.hip ?? [0, 0, 0]; S.hip = [h0[0], h0[1] + bre, h0[2]];
   const R = rig(CHR.granny, S), Hd = headBlock(R, P, "granny", S, P.skin, P.skinS), body = grannyBody(R, P, S);
   const sleeve = { sleeve: P.dress, sleeveS: P.dressS, skin: P.skin, skinS: P.skinS, sleeveEnd: 0.92, armW: [3.9, 3.4, 2.9] };
@@ -1029,20 +1070,20 @@ function headAlone(who, st) {
   const S = { ...st }, costume = S.costume ?? (S.light === "D" ? "day" : "night"), light = S.light ?? (costume === "day" && who === "nora" ? "D" : "W");
   S.light = light; S.costume = costume;
   const P = who === "nora" ? palNora(light, costume) : palGranny(light);
-  setLight(light, S.key ?? -1, false);
+  setLight(light, S.key ?? -1, false, S.k ?? 20);
   const e = faceFrom(who, S), hp = headParts(who, { ...S, yaw: S.yaw ?? 0, e }, P), k = S.k ?? 20;
   const neckD = who === "nora" ? [-3.1, 7.5] : [-3.4, 7.5];
   const neck = `<path d="M${neckD[0]},6 L${neckD[0] - 0.2},20 L${-neckD[0] + 0.2},20 L${-neckD[0]},6 Z" fill="${P.skin}" stroke="${INK}" stroke-width="1"/>`;
   const e2 = S.collar === false ? "" : (who === "nora" ? `<path d="M-9,20 Q0,17.5 9,20 L9,26 L-9,26 Z" fill="${P.gown}" stroke="${INK}" stroke-width="1"/>` : `<path d="M-10,20 Q0,17.5 10,20 L10,26 L-10,26 Z" fill="${P.shawl}" stroke="${INK}" stroke-width="1"/>`);
   const mirror = false;
-  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${hp.back}${neck}${e2}${hp.front}</g>`, e };
+  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${inkPx(hp.back + neck + e2 + hp.front, k)}</g>`, e };
 }
 export const noraHead = (st = {}) => headAlone("nora", st);
 export const grannyHead = (st = {}) => headAlone("granny", st);
 
 // ================================================================== EXPRESSION KEYS (spec sections 2 and 3; a key with several states is an array)
 export const NORA_KEYS = {
-  "N-frozen": [{ open: 1.35, look: 0, brIn: 0.55, mouth: "press", crease: 1, mw: 2.2 }, { open: 1.35, look: 0.8, brIn: 0.55, mouth: "press", crease: 1, mw: 2.2 }],
+  "N-frozen": [{ open: 1.35, look: 0, brIn: 0.55, mouth: "press", crease: 1, mw: 2.0 }, { open: 1.35, look: 0.8, brIn: 0.55, mouth: "press", crease: 1, mw: 2.0 }],
   "N-tears": [{ open: 1.3, wet: 1, lowerUp: 0.15, brIn: 0.6, brKnit: 0.7, mouth: "press", tears: 0.9 }, { open: 1.3, wet: 1, lowerUp: 0.15, brIn: 0.6, brKnit: 0.7, mouth: "tremble", mw: 1.0, tears: 1 }],
   "N-beam": { open: 1.0, lowerUp: 0.9, wet: 1, brIn: 0.3, mouth: "smile", mw: 3.2, teeth: 1, blush: 1.2 },
   "N-admire": { open: 0.95, cross: 0.3, look: 0.1, brL: 0.4, mouth: "rest", mw: 2.2, tongue: 1 },
@@ -1050,7 +1091,7 @@ export const NORA_KEYS = {
   "N-listen": [{ open: 1.0, look: 0.5, brIn: 0.3, brOut: 0.3, mouth: "open", mw: 0.8, mh: 0.3 }, { open: 1.0, lookY: 0.8, brIn: 0.3, brOut: 0.3, mouth: "open", mw: 0.8, mh: 0.3 }],
   "N-gasp": { open: 1.4, look: 0.5, brIn: 0.6, brOut: 0.6, mouth: "open", mw: 2.2, mh: 1.55 },
   "N-brave": [{ open: 1.15, look: 0.2, lookY: 0.4, brIn: -0.2, brOut: 0.3, mouth: "press", mw: 2.2 }, { open: 1.15, lowerUp: 0.5, look: 0.2, lookY: 0.4, brIn: -0.2, brOut: 0.3, mouth: "press", mw: 2.0 }],
-  "N-terror": { open: 1.45, pupil: 0.35, brIn: 0.8, brOut: 0.8, mouth: "open", mw: 3.1, mh: 2.4 },
+  "N-terror": { open: 1.45, pupil: 0.36, brIn: 0.8, brOut: 0.8, mouth: "open", mw: 3.1, mh: 2.4, teeth: 1 },
   "N-hollow": [{ open: 1.2, look: 0, lookY: 0.5, brIn: 0.3, brOut: 0.3, mouth: "open", mw: 1.0, mh: 0.5 }, { open: 0.2, brIn: 0.3, brOut: 0.3, mouth: "open", mw: 1.0, mh: 0.5 }],
   "N-relief": { open: 0.9, wet: 1, lowerUp: 0.3, tears: 0.5, brIn: 0.2, mouth: "wobble", mw: 2.6, mh: 1.0, look: -0.3 },
   "N-protest": { open: 1.35, look: -0.6, brIn: 0.6, brR: 0.3, mouth: "wide", mw: 2.6, mh: 2.0 },
@@ -1102,7 +1143,7 @@ export const NORA_POSES = {
   "n30-caught": { view: 150, light: "E", expr: ["N-caught", 0], hand: "simple", headTurn: -15, W: { R: [-3, 93, 22], L: [3, 93, 22] }, H: { R: "palm", L: "palm" }, E: { R: [-0.2, -1, -0.2], L: [0.2, -1, -0.2] } },
   "n33-no": { view: "3q", light: "F", expr: "N-no", hand: "simple", headTurn: -12, W: { R: [-15.5, 62, 3], L: [15.5, 62, 3] }, H: { R: "grip", L: "grip" } },
   "n35-run": { view: "3q", light: "E", lean: 12, expr: "N-no", hand: "simple", hairSwing: -24, hip: [0, 1.5, 0], W: { R: [-13, 80, -4], L: [13, 76, 20] }, E: { R: [-0.6, -1, -1], L: [0.6, -1, 0.4] }, legs: { R: { A: [-6, 17, 21] }, L: { A: [6, 4.5, -19] } } },
-  "n36-floor": { view: "3q", light: "E", seated: true, expr: "N-guard", hand: "simple", hip: [0, -61, 0], lean: 8, W: { R: [-6, 26, 22], L: [8, 28, 16] }, H: { R: "grip", L: "grip" }, legs: { R: { A: [11, 4.5, 14] }, L: { A: [17, 4.5, 4] } } },
+  "n36-floor": { view: "3q", light: "E", seated: true, expr: "N-guard", hand: "simple", hip: [0, -61, 0], lean: 8, W: { R: [-7.5, 26, 22], L: [8, 28, 16] }, H: { R: "grip", L: "grip" }, legs: { R: { A: [11, 4.5, 14] }, L: { A: [17, 4.5, 4] } } },
   "n37-asleep": { view: "3q", light: "E", seated: true, expr: "N-asleep", hand: "simple", hip: [0, -61, 0], lean: 14, headNod: 18, headTilt: -8, W: { R: [-6, 26, 22], L: [8, 28, 16] }, H: { R: "grip", L: "grip" }, legs: { R: { A: [11, 4.5, 14] }, L: { A: [17, 4.5, 4] } } },
 };
 const KNIT = true;
@@ -1135,47 +1176,51 @@ function resolveProps(S) {
 }
 
 // ================================================================== NORA IN BED (shots 1, 2, 5): origin = her head centre on the pillow, + x toward the foot of the bed, y down, cm
-export function noraBed(st = {}, t = 0) {
+export function noraBed(st = {}, t = 0) {   // FABLE B2 / F0: head tilted 20 deg, sunk 30 % in the pillow, neck 4 + the drawstring bow behind the quilt, a shallow-U hem, the near shoulder lifts the quilt 7, the left fist 7.2 wide over the green knot
   const S = { ...st }; S.k = S.k ?? 10; S.t = st.t ?? t;
-  const light = S.light ?? "W", P = palNora(light, "night"); setLight(light, S.key ?? -1, false);
+  const light = S.light ?? "W", P = palNora(light, "night"); setLight(light, S.key ?? -1, false, S.k);
   const e = faceFrom("nora", S), kk = S.k, hp = headParts("nora", { ...S, yaw: S.yaw ?? 25, e, hairSwing: 0 }, P);
-  const rot = -70 + (S.tilt ?? 0);
+  const rot = -20 + (S.tilt ?? 0);
   let s = "";
-  if (S.quilt) s += `<rect x="-24" y="-9" width="46" height="26" rx="9" fill="#a9a0b8" stroke="${INK}" stroke-width="1.1"/>`;   // pillow stand-in (the sets library owns the real one): not white
-  // hair fanned on the pillow behind her head: three broad wave lobes
-  const fan = [[-3, -10], [-12, -17], [-22, -14.5], [-30, -8], [-25, -3], [-19, 2], [-24, 9], [-14, 12], [-6, 10]];
-  s += form(smoothD(fan, true), P.hair, P.hairS, { sw: 1.15, frac: 0.35 }) + lineP(smoothD([[-8, -9], [-17, -12], [-25, -9]]), P.sheen, 0.6);
-  s += `<g transform="rotate(${f(rot)})">${hp.back}</g>`;
-  // neck + near shoulder under the shawl
-  const sh = [[9.8, 6.8], [17, 8], [25, 3.5]];
-  s += merged([{ d: tube([[9.2, 5.6], [14, 7.6]], [2.9, 3.3], { cap: 0.4 }), fill: P.skin, shade: P.skinS }], { ink: 1.0 });
-  s += merged([{ d: smoothD([[12, 3.5], [20, -2], [30, -3.5], [38, 2], [38, 20], [14, 20], [10, 12]], true), fill: P.shawl, shade: P.shawlS }], { ink: 1.15 });
-  s += `<g transform="rotate(${f(rot)})">${hp.front}</g>`;
   if (S.quilt) {
-    const q = [[4, 17], [9, 11.8], [15, 10.2], [21, 11.4], [27, 7], [34, 1.8], [44, 1.2], [60, 4], [60, 36], [4, 36]];
-    s += `<path d="${smoothD(q, true)}" fill="#5a6aa0" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M26,22 Q36,18 46,24 M30,30 Q42,26 56,31" stroke="#44528a" stroke-width="0.8" fill="none"/>`;
+    s += `<rect x="-20" y="-8" width="43" height="29" rx="9" fill="#d9b98a" stroke="${INK}" stroke-width="1.1"/>`;   // pillow stand-in (the sets library owns the real one)
+    s += `<ellipse cx="1.5" cy="2.5" rx="13.5" ry="14.5" fill="#b8956a" opacity="0.55"/>`;   // the dent: her head sunk 30 % into it
   }
-  // left hand holds the shawl knot at her throat, above the quilt (H2); drawstring bow behind the quilt hem
-  const w2 = [14.6, 9.2], e2 = [26, 15], sl = merged([{ d: tube([[34, 9], e2, w2], [3.2, 3.0, 2.7], { cap: 0.4 }), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
-  s += sl;
-  const knot = `<circle cx="12.8" cy="8.2" r="2" fill="${P.shawl}" stroke="${INK}" stroke-width="0.7"/>` + lineP("M12.4,9.6 Q11,13 10.6,15.5 M13.6,9.8 Q14.2,13 13.4,15.8", P.shawl, 1.2);
-  s += knot;
-  const root = [26, 14], dir = sub2(w2, e2), L = len2(dir), a0 = Math.atan2(dir[0], -dir[1]), ang = a0 * R2D;
-  const ao = { root: { x: (w2[0] - Math.sin(a0) * 13) * 5, y: (w2[1] + Math.cos(a0) * 13) * 5 }, hand: { x: w2[0] * 5, y: w2[1] * 5 }, scale: 0.21, sleeve: P.skin, skin: P.skin, pose: "grip", look: "simple", owner: "nora.bed", headH: 120 };
-  const cid = uid("bh");
-  s += `<clipPath id="${cid}"><rect x="-40" y="-45" width="80" height="45.3" transform="translate(${f(w2[0])},${f(w2[1])}) rotate(${f(ang)})"/></clipPath><g clip-path="url(#${cid})"><g transform="scale(0.2)">${attachedArm(ao)}</g></g>`;
-  if (S.quilt) s += `<path d="M-1,16 Q2,12 7,13" stroke="#3a1f4a" stroke-width="0.6" fill="none" opacity="0.5"/>`;
-  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(kk)})">${s}</g>`, A: {} };
+  // hair fanned on the pillow behind her head: three broad wave lobes
+  const fan = [[-3, -10], [-11, -14.5], [-17, -10], [-17.5, -2], [-15, 4], [-17, 11], [-10, 15], [-4, 12], [2, 14], [12, 10], [14, 2], [12, -8], [6, -12]];
+  s += form(smoothD(fan, true), P.hair, P.hairS, { sw: 1.15, frac: 0.35 }) + lineP(smoothD([[-5, -10], [-12, -11], [-15.5, -5]]), P.sheen, 0.6) + lineP(smoothD([[-9, -3], [-13, 3], [-11, 9]]), P.hairS, 0.4, `opacity="0.8"`);
+  s += `<g transform="rotate(${f(rot)})">${hp.back}</g>`;
+  // neck 4 wide + the drawstring bow, both BEHIND the quilt; the near shoulder under the shawl
+  s += merged([{ d: tube([[2.4, 9], [4.6, 16.5]], [2.0, 2.2], { cap: 0.3 }), fill: P.skin, shade: P.skinS }], { ink: 1.0 });
+  s += merged([{ d: smoothD([[-8, 20], [-3, 15.5], [4, 15], [12, 13.5], [20, 16], [24, 26], [-8, 30]], true), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
+  s += bowSvg([4.8, 17.6], 8, P.gown, P.gownS, 0.9);
+  s += `<g transform="rotate(${f(rot)})">${hp.front}</g>`;
+  // the green shawl over the near shoulder, its knot at the throat
+  s += merged([{ d: smoothD([[-5, 20.5], [0, 16.6], [8, 15.2], [14, 16.5], [17, 21], [12, 29], [-3, 28]], true), fill: P.shawl, shade: P.shawlS }], { ink: 1.15 });
+  s += lineP(vMarks([[-3, 27], [3, 28.4], [10, 27.6], [15.6, 23]], [6, 20], [0.9, 2.0]), P.shawlS, 0.3, `opacity="0.9"`);
+  if (S.quilt) {   // grey stand-in for the sets' quilt: a shallow-U hem round the neck (0.55 head wide, 0.07 deep), the near shoulder lifts it 7
+    const q = [[-20, 31], [-9, 25], [-3, 20.5], [0, 20.8], [3, 21.6], [6, 20.8], [9, 16.8], [13.5, 14.2], [19, 11.8], [25, 8.4], [32, 6], [42, 5], [42, 44], [-20, 44]];
+    s += `<path d="${smoothD(q, true)}" fill="#5a6aa0" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M26,24 Q36,20 46,26 M30,32 Q42,28 56,33" stroke="#44528a" stroke-width="0.8" fill="none"/>`;
+  }
+  // her left hand: a fist 7.2 wide, three lobes curled over the knot, the thumb across the top; the knot shows on both sides; the sleeve's cuff band in its shade
+  const fc = [10.2, 17.2];
+  s += merged([{ d: tube([[26, 28], [18, 23.6], [12.8, 21]], [3.4, 3.4, 2.8], { cap: 0.3 }), fill: P.gown, shade: P.gownS }], { ink: 1.1 });
+  s += `<g transform="translate(12.4,21.4) rotate(-32)"><rect x="-3.1" y="-1" width="6.2" height="2.1" rx="0.8" fill="${P.gownS}" stroke="${INK}" stroke-width="0.6"/></g>`;
+  s += `<ellipse cx="${fc[0]}" cy="${fc[1] + 0.2}" rx="5.4" ry="2.6" fill="${P.shawl}" stroke="${INK}" stroke-width="0.8"/>` + lineP(`M${fc[0] - 4},${fc[1] + 1.6} q-1,2.4 -1.6,4.6 M${fc[0] + 4},${fc[1] + 1.6} q1.2,2.2 1.4,4.2`, P.shawl, 1.5) + lineP(`M${fc[0] - 5.2},${fc[1] + 0.4} l0.6,0.6 M${fc[0] + 5.2},${fc[1] + 0.4} l-0.6,0.6`, P.shawlS, 0.35);
+  s += form(smoothD([[fc[0] - 3.6, fc[1] + 1.6], [fc[0] - 3.7, fc[1] - 1.2], [fc[0] - 1.8, fc[1] - 3.1], [fc[0] + 1.4, fc[1] - 3.2], [fc[0] + 3.6, fc[1] - 1.4], [fc[0] + 3.5, fc[1] + 1.8], [fc[0] + 0.2, fc[1] + 3.4]], true), P.skin, P.skinS, { sw: 1.0, frac: 0.35, rim: false });
+  s += lineP(`M${fc[0] - 2.2},${fc[1] + 3} Q${fc[0] - 1.6},${fc[1] + 0.8} ${fc[0] - 2},${fc[1] - 1.4} M${fc[0] + 0.4},${fc[1] + 3.2} Q${fc[0] + 0.9},${fc[1] + 1} ${fc[0] + 0.4},${fc[1] - 1.2}`, P.skinS, 0.4);   // two inner lobe lines
+  s += form(smoothD([[fc[0] - 3.8, fc[1] - 0.4], [fc[0] - 1.6, fc[1] - 2.6], [fc[0] + 2.2, fc[1] - 2.4], [fc[0] + 2.6, fc[1] - 1.2], [fc[0] - 1, fc[1] - 0.6]], true), P.skin, P.skinS, { sw: 0.8, frac: 0.3, rim: false });   // the thumb across the top
+  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(kk)})">${inkPx(s, kk)}</g>`, A: {} };
 }
 
 // ================================================================== NORA'S PALMS (shot 29): both palms up, wrists and cuffs from the bottom edge; origin = between the wrists (cm)
 export function noraPalms(st = {}) {
-  const S = { ...st }, k = S.k ?? 30, light = S.light ?? "F", P = palNora(light, "night"); setLight(light, S.key ?? -1, false);
+  const S = { ...st }, k = S.k ?? 30, light = S.light ?? "F", P = palNora(light, "night"); setLight(light, S.key ?? -1, false, k);
   const hs = 0.22, marks = S.palmMarks ?? 1;
   const hand = (cx, flip, nd, left) => {
     const w = [cx, -17], root = [cx - 0.6 * (flip ? -1 : 1), 14];
     const ao = { root: { x: root[0] * 5, y: root[1] * 5 }, hand: { x: w[0] * 5, y: w[1] * 5 }, scale: hs, sleeve: P.gown, skin: P.skin, pose: "open", look: "simple", owner: left ? "nora.palmL" : "nora.palmR", headH: 120 };
-    let s = attachedArm(ao).replace(/<g transform="translate\(([^)]*)\) rotate\(([^)]*)\) scale\(([^)]*)\)">/, (m, a, b, c) => m);
+    let s = inkPx(attachedArm(ao), k * 0.2 * hs, { hand: true }).replace(/<g transform="translate\(([^)]*)\) rotate\(([^)]*)\) scale\(([^)]*)\)">/, (m, a, b, c) => m);
     const cid = uid("pm");
     s = `<g transform="scale(0.2)">${s}</g>`;
     // the comb's print: arch + row of dents in the palm, tooth 4 missing on the right palm; tear on the right palm
@@ -1188,7 +1233,7 @@ export function noraPalms(st = {}) {
     return s + m;
   };
   const sv = hand(-6.2, false, [0, 1, 2, 4, 5, 6, 7, 8, 9].map((i) => i * 0.95 - 0.1), false) + hand(6.2, true, [0, 1, 2, 3, 4].map((i) => i * 1.1), true);
-  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${sv}</g>`, A: {} };
+  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${inkPx(sv, k)}</g>`, A: {} };
 }
 
 // ================================================================== YOU (feet only, shots 40-41): the viewer's trainers seen from above; origin = between the feet, up the screen = forward
@@ -1205,13 +1250,13 @@ export function feet(st = {}) {
     for (let i = 0; i < 5; i++) { const yy = -3.6 + i * 2.1; s += `<path d="M-3.2,${f(yy + 0.3)} L3.2,${f(yy - 0.4)}" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/><path d="M-3.2,${f(yy + 0.3)} L3.2,${f(yy - 0.4)}" stroke="${c.rub}" stroke-width="0.8" stroke-linecap="round"/>`; }   // flat laces
     s += `<path d="M-4.3,7.4 Q0,9.6 4.3,7.4" stroke="${INK}" stroke-width="0.5" fill="none" opacity="0.7"/>`;
     // denim: the hem turned up once, wet at the edge; the leg runs off the bottom of the frame
-    s += `<path d="M-6.8,6.5 L6.8,6.5 L7.4,34 L-7.4,34 Z" fill="${c.den}" stroke="${INK}" stroke-width="1.1"/><path d="M3.4,6.5 L6.8,6.5 L7.4,34 L2.8,34 Z" fill="${c.denS}"/><path d="M-6.9,6.5 Q0,8.8 6.9,6.5 L7.1,11.4 Q0,13.8 -7.1,11.4 Z" fill="#33449a" stroke="${INK}" stroke-width="0.9"/><path d="M-7.1,11.4 Q0,13.8 7.1,11.4" stroke="${c.denS}" stroke-width="1.3" fill="none" opacity="0.9"/>`;
+    s += `<path d="M-6.8,6.5 L6.8,6.5 L7.4,34 L-7.4,34 Z" fill="${c.den}" stroke="${INK}" stroke-width="1.1"/><path d="M3.4,6.5 L6.8,6.5 L7.4,34 L2.8,34 Z" fill="${c.denS}"/><path d="M-6.9,6.5 Q0,8.8 6.9,6.5 L7.1,11.4 Q0,13.8 -7.1,11.4 Z" fill="#33449a" stroke="${INK}" stroke-width="0.9"/>`;
     return s + `</g>`;
   };
   let s = "";
   if (S.pose === "stop") s = foot(-6.5, -6, -2, true) + foot(6.5, 5, 4, false);
   else { const a = step * 2 - 1; s = foot(-6, 9 + 11 * a, -2 * a, true) + foot(6, 9 - 11 * a, 2 * a, false); }
-  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${s}</g>`, A: {} };
+  return { svg: `<g transform="translate(${f(S.x ?? 0)},${f(S.y ?? 0)}) scale(${f(k)})">${inkPx(s, k)}</g>`, A: {} };
 }
 
 // ================================================================== THE BANSHEE (spec section 1; round 2 + FABLE-CHECK sections C / F0, 3 Dec 2026). Prefix BB.
@@ -1260,7 +1305,7 @@ const BBC = {
   N: { skin: "#c6d3ea", skinS: "#7f8fc2", hair: "#e6efff", hairS: "#a3b3e6", strand: "#7686c8", hl: "#ffffff", cloak: "#667bb0", cloakS: "#3c4a84", soak: "#2a3468", gown: "#a9b8de", gownS: "#7383bf",
     ball: "#b97f95", wedge: "#84264a", lid: "#9a2040", iris: "#f4f9ff", ring: "#4a5c8c", pupil: "#0b0710", halo: 0.22, lips: "#7d78a8", gums: "#3a1a44", inside: "#120a22", teeth: "#b9c0d8", teethS: "#7e86ac", tongue: "#5a4878",
     nail: "#4f5c8a", crack: "#1a2048", chip: "#a3b3e6", brooch: "#bccaf0", broochS: "#6272b0", glint: "#ffffff", tear: "#e6f2ff", moon: "#e6f2ff", thin: "#b8798c" },
-  G: { skin: "#c9d2dc", skinS: "#6f7fb4", skinL: "#f2cf9f", hair: "#e9eef6", hairS: "#9aa8d8", hairL: "#f8dfb4", strand: "#7686c8", hl: "#fff1d0", cloak: "#5c6fa6", cloakS: "#34407a", cloakL: "#b98a66", soak: "#2a3468",
+  G: { skin: "#c9d2dc", skinS: "#6f7fb4", skinL: "#dfe6ff", hair: "#e9eef6", hairS: "#9aa8d8", hairL: "#e8eeff", strand: "#7686c8", hl: "#f4f7ff", cloak: "#5c6fa6", cloakS: "#34407a", cloakL: "#b98a66", soak: "#2a3468",
     gown: "#a9b8de", gownS: "#7383bf", gownL: "#e6c9a0", ball: "#cf8f86", wedge: "#962a2e", lid: "#b3262a", iris: "#fff6e0", ring: "#5a5a70", pupil: "#0b0710", halo: 0.22, lips: "#a8838a", gums: "#5a2030", inside: "#1a0a1c",
     teeth: "#e0cfa8", teethS: "#9a8a78", tongue: "#70485e", nail: "#4f5c8a", crack: "#1a2048", chip: "#a3b3e6", nailL: "#b98a66", brooch: "#bccaf0", broochS: "#6272b0", glint: "#ffe2b0", tear: "#ffe2b0", moon: "#bfe0ff", thin: "#b8798c" },
 };

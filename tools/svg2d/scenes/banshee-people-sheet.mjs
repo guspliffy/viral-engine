@@ -105,13 +105,23 @@ function faces() {
   return b;
 }
 // stand-ins for the sheets only (the sets library owns the real ones)
-const chairSvg = (k, floor, cx) => `<g transform="translate(${cx},${floor}) scale(${k})"><rect x="-26" y="-42" width="46" height="3" fill="#7a5a44" stroke="#15111d" stroke-width="0.5"/><rect x="-26" y="-108" width="3" height="68" fill="#7a5a44" stroke="#15111d" stroke-width="0.5"/><rect x="-26" y="-108" width="22" height="3" fill="#7a5a44" stroke="#15111d" stroke-width="0.5"/><rect x="14" y="-64" width="3" height="24" fill="#7a5a44"/><rect x="-24" y="-3" width="46" height="2.5" rx="1" fill="#5a3f30"/></g>`;
+const chairSvg = (k, floor, cx) => {   // the sheet's rocking-chair stand-in (the sets library owns the real one): turned back posts, three slats, arms, seat 44 high, rockers
+  const w = 3.5 / k, wd = "#7a5a44", wl = "#a07a5c", st = `stroke="#15111d" stroke-width="${w.toFixed(3)}" stroke-linejoin="round" stroke-linecap="round"`;
+  const bar = (x, y, ww, hh, c = wd) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="0.6" fill="${c}" ${st}/>`;
+  return `<g transform="translate(${cx},${floor}) scale(${k})">`
+    + `<path d="M-24,-3.5 Q-4,2 22,-3.5 L22,-1.2 Q-4,4.6 -24,-1.2 Z" fill="#5a3f30" ${st}/>`   // the rocker
+    + bar(-24, -44, 3.4, 42) + bar(15, -44, 3.4, 42, wl)   // back and front legs
+    + bar(-25.6, -112, 3.8, 70) + [-100, -88, -76].map((y) => bar(-25, y, 3, 2.6, wl).replace('width="3"', 'width="3"')).join("") + bar(-26.4, -113.5, 5.4, 3.6, wl)   // back post, slats, top rail
+    + bar(-24, -68, 42, 3 , wl) + bar(13.5, -68, 4.2, 25, wl)   // arm and its front post
+    + bar(-24, -46.4, 42, 3.4, wd)   // seat
+    + `</g>`;
+};
 function poses() {
   let b = rect(0, 0, W, H, "#15111d");
   const [cw, ch] = POSE_CELL;
   const cellAt = (list, who, row0) => list.forEach((name, i) => {
     const x = (i % 6) * cw, y = row0 + Math.floor(i / 6) * (ch + LAB), P = (who === "nora" ? B.NORA_POSES : B.GRANNY_POSES)[name];
-    const lt = P.light ?? (P.costume === "day" ? "D" : "W"), bg = BGS[lt], k = 6.4, fy = ch - 56, seatedLow = !!P.seated && who === "granny";
+    const lt = P.light ?? (P.costume === "day" ? "D" : "W"), bg = BGS[lt], k = 5.7, fy = ch - 56, seatedLow = !!P.seated && who === "granny";
     let inner = rect(0, 0, cw, ch, bg) + floorLine(cw, fy, bg);
     const o = { x: cw / 2 - (P.seated && who === "granny" ? 20 : 0), y: fy, k, light: lt, key: lt === "E" ? 1 : -1, shadow: true };
     if (seatedLow && /g(10|11|12|14|32|33|34|35|36)/.test(name)) inner += chairSvg(k, fy, o.x + 6).replace(/stroke="#15111d" stroke-width="0.5"/g, "stroke=\"#15111d\" stroke-width=\"0.6\"");
@@ -147,7 +157,7 @@ function props() {
   let b = rect(0, 0, W, H, "#15111d");
   const CWp = 560, CHp = 760;
   const cell = (i, j, bg, inner, a, c) => { b += cellBox(i * CWp, j * CHp, CWp, CHp, rect(0, 0, CWp, CHp, bg) + inner) + label(i * CWp, j * CHp + CHp - 56, a, c, bg); };
-  const g = (x, y, k, s, rot = 0) => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${k})">${s}</g>`;
+  const g = (x, y, k, s, rot = 0) => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${k})">${B.inkPx(s, k)}</g>`;   // ink in screen px (B1)
   // row 0: silver comb
   cell(0, 0, BGS.W, g(280, 120, 38, B.silverComb({ light: "W", glint: 0.35, sparkle: 1 })) + g(280, 520, 18, B.silverComb({ light: "W", hairs: "white", hairLen: 30, wet: true, reach: 0.4, reachDeg: 20, glint: 0.7 }), 0), "silver comb, warm (5, 6)", "11 x 8.5, tooth 4 broken, glint + sparkle; below: white hairs, wet beads");
   cell(1, 0, BGS.E, g(280, 130, 38, B.silverComb({ light: "N", glint: 0.5 })) + g(280, 430, 28, B.silverComb({ light: "S", glint: 0.8, sparkle: 1, hairs: "white", hairLen: 28, dir: 100, reach: 0.9, reachDeg: 100 })), "silver comb, night + street lamp", "41: the white hairs lean down the street");
