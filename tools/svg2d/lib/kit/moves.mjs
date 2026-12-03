@@ -5,6 +5,7 @@ import { propOf, PROPS, torso, footFrame, solve, project, unproject, ik2, add, s
 import { gripTarget } from "../contacts.mjs";
 
 const TAU = Math.PI * 2;
+const G0 = 0.14;   // crawl: the share of a cycle in which all four contacts are down between two swings (0.14 of a 0.9 hh / 0.8 hh/s cycle = 0.16 s)
 
 // ================================================================ walk: PORTED from legend-mary.mjs (the GAITS table and gaitAt, numbers and comments as they were)
 // ---------------------------------------------------------------- the walk rig (Sol r1 FIX 5 / 6 / 24, 2 Dec 2026)
@@ -140,7 +141,7 @@ export function walk(t, o = {}, prop = "adult") {
 // o: seat (seat height, default the set's knee height: the thighs lie flat), t0, dur = 1.8, dir = "up" | "down", feetZ (ball z, default the seated hip's z + 0.55 hip: the shins stand about vertical). Feet planted the whole time.
 export function sitToStand(t, o = {}, prop = "adult") {
   const P = propOf(prop), seat = o.seat ?? P.knee, t0 = o.t0 ?? 0, dur = o.dur ?? 1.8, up = (o.dir ?? "up") === "up", u = ease((t - t0) / dur), v = up ? u : 1 - u;
-  const p = basePose(P), gx = gapX(P), F = P.foot, sit = [0, seat + 0.05, -0.35 * P.hip];
+  const p = basePose(P), gx = 0.15 + 0.2, F = P.foot, sit = [0, seat + 0.05, -0.35 * P.hip];   // feet 0.3 hh apart (edge to edge, gapX's convention: half the gap + half a foot) in every set (Sol r1 #9)
   // the feet as far forward as the legs allow from the seat (the bones never stretch)
   const dx = P.hw - gx, dy = sit[1] - P.ankle, r = 0.985 * (P.thigh + P.shin), dzMax = Math.sqrt(Math.max(0, r * r - dx * dx - dy * dy));
   const bz = Math.min(o.feetZ ?? sit[2] + 0.55 * P.hip, sit[2] + dzMax + 0.47 * F);
@@ -151,10 +152,17 @@ export function sitToStand(t, o = {}, prop = "adult") {
   p.head.nod = -0.55 * p.pitch;
   fitRoot(P, p);
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
+  // each knee points straight ahead over its own foot (Sol r1 #9: knees flared over close-set feet): the pole x is found so the knee's x is its foot's x (as near as the circle of the leg allows)
+  p.legPoles = {};
+  for (const S of ["L", "R"]) {
+    const hip = hipAt(P, p, S), an = footFrame(p.feet[S], P).ankle, kneeX = (px) => ik2(hip, an, P.thigh, P.shin, add(hip, [px, 0, 1])).joint[0];
+    let lo = -3, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (kneeX(m) < an[0]) lo = m; else hi = m; }   // the knee's x grows with the pole's x
+    p.legPoles[S] = [(lo + hi) / 2, 0, 1];
+  }
   // arms: hands to the knees from 0.2 to 0.6 (push), then hang
   const w = ease((v - 0.2) / 0.2) * (1 - ease((v - 0.5) / 0.2)), Tt = torso(p, P), S = solve(p, P).J;
   for (const [s, sd, sh] of [["L", 1, Tt.sL], ["R", -1, Tt.sR]]) {
-    const hang = armFK(P, sh, sd, 0, 14), kn = add(S["knee" + s], [0, 0.35, -0.1]), kd = sub(kn, sh), kl = len(kd), knee = kl > 0.97 * (P.ua + P.fa) ? add(sh, mul(kd, 0.97 * (P.ua + P.fa) / kl)) : kn, pole = add(sh, [sd * 0.6, -0.5, -0.5]);
+    const hang = armFK(P, sh, sd, 0, 14), kn = add(S["knee" + s], [sd * 0.6, 0.35, -0.1]), kd = sub(kn, sh), kl = len(kd), knee = kl > 0.97 * (P.ua + P.fa) ? add(sh, mul(kd, 0.97 * (P.ua + P.fa) / kl)) : kn, pole = add(sh, [sd * 0.35, -0.5, -0.5]);
     p.hands[s] = { at: mix3(hang.at, knee, w), elbow: mix3(hang.elbow, pole, w), pose: "open" };
   }
   return p;
@@ -163,7 +171,9 @@ export function sitToStand(t, o = {}, prop = "adult") {
 // ================================================================ 4. reach
 // o: hand "R", target [x, y, z] (wrist, figure space) | grip { px: [x, y], at } (a prop's grip point on screen, `at` = the figure's placement),
 // t0, dur = 0.6, back = null (when to return), lean = 20, pose = "grip", prop (id), hold (true: the hand holds the prop from the start),
-// release (time the hand opens), base (a pose to put the reach on; default stand), contra.
+// release (time the hand opens), base (a pose to put the reach on; default stand), contra,
+// above (a contacts.mjs surface, e.g. the table top the grip point stands on; Sol r1 #10 / #11: a hand that wraps a prop on a table swung through the tabletop): the wrist goes to a waypoint 0.3 hh
+// above the grip point (and never lower than 0.3 hh over the surface), then straight down onto the grip, and back up the same way on release; the hand is turned to its grip angle by the waypoint.
 export function reach(t, o = {}, prop = "adult") {
   const P = propOf(prop), S = o.hand ?? "R", sd = S === "L" ? 1 : -1, t0 = o.t0 ?? 0, dur = o.dur ?? 0.6, lean = o.lean ?? 20, gp = o.pose ?? "grip";
   const p = o.base ? JSON.parse(JSON.stringify(o.base)) : stand(t, { contra: o.contra ?? 1, blinks: o.blinks }, prop);
@@ -183,9 +193,19 @@ export function reach(t, o = {}, prop = "adult") {
   const hd2 = Math.atan2(Tg[0] - torso(p, P)[S === "L" ? "sL" : "sR"][0], Tg[2] - torso(p, P)[S === "L" ? "sL" : "sR"][2]);
   p.pitch += a * Math.cos(hd2) * eL; p.side += a * Math.sin(hd2) * eL; p.head.nod += -0.4 * a * Math.cos(hd2) * eL;
   const sh = torso(p, P)[S === "L" ? "sL" : "sR"], hang = armFK(P, sh, sd, 0, 14), pole = add(sh, [sd * 0.4, -1, -0.6]);
-  const at = mix3(hang.at, Tg, e), can = dist3(sh, Tg) <= REACH * (P.ua + P.fa), near = can && dist3(at, Tg) < 0.12 * P.hand && e > 0.5, held = (o.hold || near) && !(o.release != null && t >= o.release);
-  p.hands[S] = { at, elbow: mix3(hang.elbow, pole, e), pose: held ? gp : "open", holds: held ? o.prop : undefined, reach: !held && e > 0 ? o.prop : undefined };
-  if (o.grip && angT != null) p.hands[S].ang = lerp(180, 180 + wrap(angT - 180), e);
+  let at = mix3(hang.at, Tg, e), angE = e, descend = false;
+  if (o.above && e > 0 && e < 1) {   // hang -> waypoint W (0.3 hh over the grip, and over the surface) -> straight down onto the grip; the path is walked by arc length, so the hand never dips under the surface on the way
+    let wy = Tg[1] + 0.3;
+    if (o.grip) { const at0 = o.grip.at, Y0 = at0.yaw ?? 0, sf = o.above, sx = o.grip.px[0], ty = sf.a[1] + (sf.b[1] - sf.a[1]) * clamp((sx - sf.a[0]) / ((sf.b[0] - sf.a[0]) || 1)); wy = Math.max(wy, unproject([sx, ty], at0, Y0, 0)[1] + 0.3); }
+    const W = [Tg[0], wy, Tg[2]], L1 = dist3(hang.at, W), L2 = dist3(W, Tg), sL = e * (L1 + L2), ewp = L1 / (L1 + L2 || 1);
+    // leg 1 rises 0.4 hh over its straight line (a sine bump): a hand that still points down (fingers 0.65 hh below the wrist) must clear the tabletop before it is over it
+    at = sL < L1 ? add(mix3(hang.at, W, sL / (L1 || 1)), [0, 0.4 * Math.sin(Math.PI * sL / (L1 || 1)), 0]) : mix3(W, Tg, (sL - L1) / (L2 || 1));
+    angE = ewp > 0 ? smooth(e / (0.6 * ewp)) : e;   // the hand is turned to its grip angle by 0.6 of the way to the waypoint
+    descend = e > ewp;
+  }
+  const can = dist3(sh, Tg) <= REACH * (P.ua + P.fa), near = can && dist3(at, Tg) < 0.12 * P.hand && e > 0.5, held = (o.hold || near) && !(o.release != null && t >= o.release);
+  p.hands[S] = { at, elbow: mix3(hang.elbow, pole, e), pose: held || (descend && can) ? gp : "open", holds: held ? o.prop : undefined, reach: !held && e > 0 ? o.prop : undefined };   // above: the hand takes its grip shape for the way down (its tip is shorter: it stays over the tabletop)
+  if (o.grip && angT != null) p.hands[S].ang = lerp(180, 180 + wrap(angT - 180), angE);
   const other = S === "L" ? "R" : "L", osh = torso(p, P)[other === "L" ? "sL" : "sR"];
   if (!p.hands[other]) p.hands[other] = { ...armFK(P, osh, other === "L" ? 1 : -1, 0, 14), pose: "open" };
   return p;
@@ -204,13 +224,17 @@ export function handOver(t, o = {}, prop = "adult") {
 
 // ================================================================ 5. lie in bed
 // the body pose in figure space (the board turns it with at.rot): legs straight with knees a little bent, arms on the quilt (hands at the hips),
-// head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 lifts the chest (bend 25) and head (nod -20), eased over 0.5 s from o.peekAt.
+// head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 lifts the chest (bend 35, the shoulders 0.4 hh off the pillow) and head (nod -30), eased over 0.5 s from o.peekAt.
 export function lieInBed(t, o = {}, prop = "adult") {
   const P = propOf(prop), p = basePose(P), pk = (o.peek ?? 0) * ease((t - (o.peekAt ?? 0)) / 0.5);
   p.root = [0, standY(P) - 0.02, 0]; p.feet = { L: planted(gapX(P) * 0.6, bz0(P) + 0.12), R: planted(-gapX(P) * 0.6, bz0(P) + 0.12) };
   p.legPole = [1, 0, 0.1];   // lying: the knees fall a little outward (sideways in a side view), so they do not tent the quilt
   fitRoot(P, p, 0.975);
-  p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -15 * pk }; p.bend = 25 * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
+  // the peek (Sol r1 #12: head up, chest flat, hard to read): at full peek the chest bends 35 deg and the head nods -30; the lower back sinks into the mattress (pitch < 0) until the shoulders are 0.4 hh off the pillow
+  const lift = (a) => torso({ ...p, pitch: -a, bend: 35 }, P).chest[2] - torso(p, P).chest[2];
+  let lo = 0, hi = 35; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (lift(m) > 0.4) lo = m; else hi = m; }
+  p.pitch = -lo * pk;
+  p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -25 * pk }; p.bend = 35 * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
   armsHang(p, P, [-8, -8], [14, 14]);   // the upper arm a little back into the quilt, so the forearm lies flat
   for (const s of ["L", "R"]) p.hands[s].pose = "palm";
   return p;
@@ -309,11 +333,21 @@ export function kneel(t, o = {}, prop = "adult") {
   p.legPoles = { [N]: sub(Kn, hipAt(P, p, N)), [Fa]: sub(Kfar, hipAt(P, p, Fa)) };   // each knee bends toward its floor spot (the circle of the leg has one point there)
   // arms: hang; with lean the near hand reaches down and plants (palm, wrist PALM_Y above the floor, fingers forward)
   armsHang(p, P, [0, 0], [14, 14]);
+  // a hand never hangs in a kneel (Sol r1 #17: it dropped under the floor line): from the moment the hips leave standing height each hand rests on its thigh, the wrist at 0.6 of the way from hip to knee (+0.22 hh on top),
+  // the elbow below and behind the shoulder, the fingers along the thigh. u = 0 standing (the hanging arm) .. 1 resting.
+  const La = P.ua + P.fa, uR = ease(v / 0.3), Jr = solve(p, P).J;
+  const rest = (S) => {
+    const sh = torso(p, P)[S === "L" ? "sL" : "sR"], hg = armFK(P, sh, sdOf(S), 0, 14), hipF = Jr["hip" + S], knF = Jr["knee" + S], th = unit(sub(knF, hipF));
+    const onThigh = add(add(hipF, mul(sub(knF, hipF), 0.6)), [0, 0.22, 0]), pole = mix3(hg.elbow, add(sh, [sdOf(S) * 0.3, -1.2, -1.0]), uR);
+    const at = capReach(sh, mix3(hg.at, onThigh, uR), La), e = ik2(sh, at, P.ua, P.fa, pole), fd = unit(sub(e.end, e.joint));
+    return { at, elbow: pole, pose: "open", dir: unit(mix3(fd, th, 0.6 * uR)) };
+  };
+  if (!lean) for (const S of ["L", "R"]) p.hands[S] = rest(S);
   if (lean > 0) {
     const Tn = (vv) => { const q = { ...p, root: vv < 0.75 ? p.root : circle(lerp(thB, thF, ease((vv - 0.75) / 0.25))), pitch: lerp(20, pitchE, ease((vv - 0.75) / 0.25)) }; return torso(q, P)[N === "L" ? "sL" : "sR"]; };
-    const shE = Tn(1), La = P.ua + P.fa, dyh = shE[1] - PALM_Y, dz = Math.sqrt(Math.max(0, (0.9 * La) ** 2 - dyh * dyh)), wr = [shE[0], PALM_Y, shE[2] + dz];
+    const shE = Tn(1), dyh = shE[1] - PALM_Y, dz = Math.sqrt(Math.max(0, (0.9 * La) ** 2 - dyh * dyh)), wr = [shE[0], PALM_Y, shE[2] + dz];
     let vp = 1; for (let vv = 0.75; vv <= 1.0001; vv += 0.01) if (dist3(Tn(vv), wr) <= 0.955 * La) { vp = vv; break; }
-    const sh = torso(p, P)[N === "L" ? "sL" : "sR"], hang = armFK(P, sh, sdOf(N), 0, 14), w = ease((v - 0.5) / Math.max(0.05, vp - 0.5)), planted = v >= vp;
+    const sh = torso(p, P)[N === "L" ? "sL" : "sR"], hang = rest(N), w = ease((v - 0.5) / Math.max(0.05, vp - 0.5)), planted = v >= vp;   // the near hand starts from its thigh, never from a hanging arm
     const toward = mix3(hang.at, wr, w), dd = sub([toward[0], Math.max(toward[1], PALM_Y), toward[2]], sh), dl = len(dd), capd = 0.97 * La, tgt = planted ? wr : dl > capd ? add(sh, mul(dd, capd / dl)) : add(sh, dd);   // the wrist never goes under floor + PALM_Y (the hanging arm of a low shoulder would); the hand never goes past the reach of the arm on its way down
     // the hand turns flat over the last 0.25 s before the touch (and stays flat until 0.25 s after the lift): a = 0 along the forearm, 1 flat. Its fingers never go under the floor.
     const invS = (y) => { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ease(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; };
@@ -322,11 +356,7 @@ export function kneel(t, o = {}, prop = "adult") {
     let hd = unit(mix3(fd, palmDir, clamp(aF))); const minY = -(tgt[1] - 0.03) / P.hand; if (hd[1] < minY) { const h = Math.sqrt(Math.max(1e-9, 1 - hd[0] ** 2 - hd[2] ** 2)), hz = Math.sqrt(Math.max(0, 1 - minY * minY)) / (Math.hypot(hd[0], hd[2]) || 1); hd = [hd[0] * hz, minY, hd[2] * hz]; void h; }
     p.hands[N] = { at: tgt, elbow: pole, pose: planted || aF >= 0.5 ? "palm" : "open", dir: hd };
     p.contacts["hand" + N] = { p: [wr[0], 0, wr[2] + 0.35 * P.hand], planted };
-    // the far arm rests: the wrist on top of the far thigh near the knee, the elbow below the shoulder, pointing down and back
-    const shF = torso(p, P)[Fa === "L" ? "sL" : "sR"], hgF = armFK(P, shF, sdOf(Fa), 0, 14), Jc = solve(p, P).J, hipF = Jc["hip" + Fa], knF = Jc["knee" + Fa], th = unit(sub(knF, hipF));
-    const onThigh = add(add(hipF, mul(sub(knF, hipF), 0.8)), [0, 0.22, 0]), uF = ease((v - 0.5) / 0.5), poleF = mix3(hgF.elbow, add(shF, [sdOf(Fa) * 0.3, -1.2, -1.0]), uF);
-    const tF2 = capReach(shF, mix3(hgF.at, onThigh, uF), La), eF = ik2(shF, tF2, P.ua, P.fa, poleF), fdF = unit(sub(eF.end, eF.joint));
-    p.hands[Fa] = { at: tF2, elbow: poleF, pose: "open", dir: unit(mix3(fdF, th, uF)) };
+    p.hands[Fa] = rest(Fa);   // the far arm rests on its thigh the whole way down
   }
   return p;
 }
@@ -334,7 +364,7 @@ export function kneel(t, o = {}, prop = "adult") {
 // ================================================================ 8. crawl
 // crawl(t, o): hands and knees along +z. o = { speed = 0.8 (hh/s), stride = 0.9 (hh per full cycle), steps = Infinity (strides; finite ends with all four contacts planted), z0 = 0, ramp = 0.5 (s) }.
 // The cycle phase is the DISTANCE travelled / stride (Yuki Sol FIX 27, 44): diagonal pairs, left hand with right knee, then right hand with left knee. Each contact is planted while the
-// body passes over it (0.5 of a cycle), then lifts (hands 0.12, knees 0.06 hh) and lands ahead. The planted knee is a point: the pelvis height follows from the thigh (a fixed bone),
+// body passes over it (0.5 + 0.14 of a cycle), then lifts (hand 0.15, knee foot 0.1 hh, sine arc) and lands ahead; 0.14 of a cycle with all four down separates two swings (Sol r1 #19 / #20). The planted knee is a point: the pelvis height follows from the thigh (a fixed bone),
 // so it dips and rises over the knee. Against the stiff torso (Yuki FIX 44): spine bend +-6 deg with every step, pelvis and shoulders roll opposite (+-4 deg), the head bobs 0.03 hh,
 // chest low (pitch 78 from upright). The feet trail on the toes (pitch 70) and lift WITH their knee.
 export function crawl(t, o = {}, prop = "adult") {
@@ -342,38 +372,44 @@ export function crawl(t, o = {}, prop = "adult") {
   // distance travelled: eased start, (finite) eased stop with all four planted at the end
   const tEnd = fin ? tot / v + 0.5 * (rin + rin) : Infinity;
   const dz = fin && t >= tEnd ? tot : fin && t > tEnd - rin ? tot - v * rin * sInt((tEnd - t) / rin) : t < rin ? v * rin * sInt(t / rin) : v * rin * 0.5 + v * (t - rin);
-  const ph = Math.round(Math.max(0, dz) / S * 1e9) / 1e9, fr = (x) => x - Math.floor(x), b = 0.25 * S, La = P.ua + P.fa;
-  const p = basePose(P), sw = Math.sin(TAU * ph), c2 = Math.cos(2 * TAU * ph);
-  p.pitch = 78 - 0.5 * P.hunch; p.bend = 6 * c2; p.side = 4 * sw; p.roll = -4 * sw; p.twist = 0; p.head.nod = -30 + 1.7 * c2; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
-  const rz = z0 + dz, rx = -0.05 * sw;
+  const ph = Math.round(Math.max(0, dz) / S * 1e9) / 1e9, fr = (x) => x - Math.floor(x), b = 0.25 * S + G0 * S / 2, La = P.ua + P.fa;
+  const p = basePose(P), c2 = Math.cos(2 * TAU * ph);
+  // the support shift (Sol r1 #19 / #20): +1 while the right-hand / left-knee pair swings (the weight is on the left hand and the right knee), -1 in the other half; it changes only in the gap
+  // where all four contacts are down, blended over 0.15 s (a smoothed square wave: the blend is centred on the gap, its ends faded in at the start and out at the stop)
+  const u2 = 2 * ph - G0, bnd = Math.round(u2), dd = u2 - bnd, hw = 0.15 * v / S, sgn = (j) => (((j % 2) + 2) % 2 === 0 ? 1 : -1);
+  let q = Math.abs(dd) < hw ? lerp(sgn(bnd - 1), sgn(bnd), sstep((dd + hw) / (2 * hw))) : sgn(dd < 0 ? bnd - 1 : bnd);
+  q *= sstep(ph / G0) * (fin ? sstep((N - ph) / G0) : 1);
+  p.pitch = 78 - 0.5 * P.hunch; p.bend = 6 * c2; p.side = 5 * q; p.roll = -0.6 * q; p.twist = 0; p.head.nod = -30 + 1.7 * c2; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
+  const rz = z0 + dz, rx = -0.08 * q;
   p.root = [rx, 0, rz];
   // the shoulder's reach: where a hand lands in front of its shoulder (a fraction of the arm), at the neutral torso
-  const T0 = torso({ ...p, root: [0, 1.6, 0], bend: 0, side: 0, roll: 0 }, P), shz = T0.sL[2], hOff = shz + 0.24 * La + 0.35 * P.hand, hOff1 = shz + 0.06 * La + 0.35 * P.hand;
-  // a pair: L hand + R knee (A, lands at phase n), R hand + L knee (B, lands at n + 0.5). -> { planted, spotZ, lift }
+  const T0 = torso({ ...p, root: [0, 1.6, 0], bend: 0, side: 0, roll: 0 }, P), shz = T0.sL[2], hOff = shz + 0.24 * La + 0.35 * P.hand + G0 * S / 2, hOff1 = shz + 0.06 * La + 0.35 * P.hand;
+  // a pair: L hand + R knee (A, lands at phase n), R hand + L knee (B, lands at n + 0.5). Planted for 0.5 + G0 of a cycle since landing, then it swings for the rest (the other pair is down the whole time);
+  // after it lands, G0 of a cycle passes with all four down before the other pair starts. -> { planted, spotZ, lift }
   const pair = (l) => {
-    const m = Math.floor(ph - l), pl = m + l, s = ph - pl;   // s 0..1 since landing; planted for s < 0.5, swinging 0.5..1
-    if (s <= 0.5 + 1e-9) return { m, planted: true, s: 0, z: (k) => z0 + (pl) * S + k, k0: 0 };
-    const e = ease((s - 0.5) / 0.5);
-    return { m, planted: false, s: (s - 0.5) / 0.5, e, z: (k) => z0 + pl * S + k + S * e, k0: 0 };
+    const m = Math.floor(ph - l), pl = m + l, s = ph - pl;   // s 0..1 since landing
+    if (s <= 0.5 + G0 + 1e-9) return { m, planted: true, s: 0, z: (k) => z0 + (pl) * S + k, k0: 0 };
+    const u = (s - 0.5 - G0) / (0.5 - G0), e = ease(u);
+    return { m, planted: false, s: u, e, z: (k) => z0 + pl * S + k + S * e, k0: 0 };
   };
   const PA = pair(0), PB = pair(0.5), pairs = { L: PB, R: PA }, handP = { L: PA, R: PB };   // knee L / hand R in B; knee R / hand L in A
-  p.contacts = {}; let y = 1e9;
+  p.contacts = {}; const ys = [];
   for (const Sx of ["L", "R"]) {
-    const sd = sdOf(Sx), q = pairs[Sx], lift = q.planted ? 0 : 0.06 * Math.sin(Math.PI * q.s), kz = q.z(b), K = [sd * P.hw, KNEE_Y + lift, kz];
+    const sd = sdOf(Sx), q_ = pairs[Sx], lift = q_.planted ? 0 : 0.1 * Math.sin(Math.PI * q_.s), kz = q_.z(b), K = [sd * P.hw, KNEE_Y + lift, kz];   // the swing knee rises 0.1 hh at mid-swing (sine arc)
     const bx = sd * g, ball = ballFor(P, K, bx);
-    p.feet[Sx] = { ball, pitch: TUCK, planted: q.planted, flat: true, yaw: 0 };
-    p.contacts["knee" + Sx] = { p: [K[0], 0, K[2]], planted: q.planted };
+    p.feet[Sx] = { ball, pitch: TUCK, planted: q_.planted, flat: true, yaw: 0 };
+    p.contacts["knee" + Sx] = { p: [K[0], 0, K[2]], planted: q_.planted };
     (p.legPoles ??= {})[Sx] = K;   // fixed up below: the pole is K - hip
-    if (q.planted) y = Math.min(y, rootYFor(P, { ...p, root: [rx, 0, rz] }, Sx, K));
+    if (q_.planted) ys.push(rootYFor(P, { ...p, root: [rx, 0, rz] }, Sx, K));
   }
-  p.root[1] = y;
+  p.root[1] = ys.reduce((a, b) => a + b, 0) / ys.length;   // two planted knees (the gap between swings): the pelvis takes the mean height, each thigh is off by under 0.01 hh
   for (const Sx of ["L", "R"]) p.legPoles[Sx] = sub(p.legPoles[Sx], hipAt(P, p, Sx));
-  for (const Sx of ["L", "R"]) {   // hands: planted palm down, fingers forward; the swing hand lifts 0.12 hh and lands ahead
-    const q = handP[Sx], lift = q.planted ? 0 : 0.12 * Math.sin(Math.PI * q.s), sd = sdOf(Sx), hz = q.planted ? q.z(hOff) : q.z(hOff);
-    const pc = [sd * P.sw * 0.9, lift, hz]; pc[2] = hz + 0.0;
+  for (const Sx of ["L", "R"]) {   // hands: planted palm down, fingers forward; the swing hand rises 0.15 hh at mid-swing (sine arc) and lands ahead
+    const q_ = handP[Sx], lift = q_.planted ? 0 : 0.15 * Math.sin(Math.PI * q_.s), sd = sdOf(Sx), hz = q_.z(hOff);
+    const pc = [sd * P.sw * 0.9, lift, hz];
     const wr = [pc[0], PALM_Y + lift, hz - 0.35 * P.hand];
     handArm(P, p, Sx, wr, null, "palm", true);
-    p.contacts["hand" + Sx] = { p: [pc[0], 0, hz], planted: q.planted };
+    p.contacts["hand" + Sx] = { p: [pc[0], 0, hz], planted: q_.planted };
   }
   void hOff1;
   return p;
@@ -519,7 +555,11 @@ export function fall(t, o = {}, prop = "adult") {
   const w = clamp((tau - 0.1) / 0.4), Tt = torso(p, P);
   for (const Sx of ["L", "R"]) {
     const shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sdOf(Sx), 0, 14), a0 = P0.hands[Sx]?.at ?? hang.at, h1 = C.hands[Sx], pl = tau >= 0.5;
-    p.hands[Sx] = { at: pl ? h1.at.slice() : mix3(a0, h1.at, w), elbow: mix3(hang.elbow, h1.elbow, w), pose: w > 0.6 ? "palm" : "open", ...(pl ? { dir: palmDir } : {}) };
+    const at = pl ? h1.at.slice() : mix3(a0, h1.at, w), elbow = mix3(hang.elbow, h1.elbow, w);
+    // the hand turns flat over the last 0.2 s before the plant and its fingers never go under the floor (guard: kit-selftest, no hand point under the floor line)
+    const fd = unit(sub(at, ik2(shj, at, P.ua, P.fa, elbow).joint)), aF = ease((tau - 0.3) / 0.2), minY = -(at[1] - 0.03) / (1.05 * P.hand);
+    let hd = unit(mix3(fd, palmDir, aF)); if (hd[1] < minY) { const hz = Math.sqrt(Math.max(0, 1 - minY * minY)) / (Math.hypot(hd[0], hd[2]) || 1); hd = [hd[0] * hz, minY, hd[2] * hz]; }
+    p.hands[Sx] = { at, elbow, pose: w > 0.6 ? "palm" : "open", dir: pl ? palmDir : hd };
     p.contacts["hand" + Sx] = { p: C.contacts["hand" + Sx].p.slice(), planted: pl };
   }
   return p;
