@@ -32,6 +32,10 @@ import * as S from "./crime-bodom-sets3.mjs";
 import * as SH from "./bodom-s3-shore.mjs";
 import * as TN from "./bodom-s3-tent.mjs";
 import * as PR from "./bodom-s3-props.mjs";
+import * as KIT from "./kit.mjs";
+import { drawTeen, SETS as TSETS } from "./crime-bodom-hk-people.mjs";
+import * as HC from "./crime-bodom-hk-cast.mjs";
+import { heldProp, logProp } from "./contacts.mjs";
 
 const PI = Math.PI, TAU = 2 * PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, DEG = PI / 180, INK = "#1c1a28";
 let ID = 0; const uid = (p) => `bf${p}${ID++}`;
@@ -301,6 +305,42 @@ export function trackInto(K, t, o = {}, B) {
   if (o.riders !== false || o.bikes !== false) bikesTrack(K, Ls, name, t, o, B);
   return s;
 }
+// the hand exactly as drawFigure draws it (scenes/bodom-hk-cast-sheet.mjs drawnHand): wrist, angle, scale for heldProp
+function drawnHandC(ch, pose, at, S2) {
+  const { J, Jp, P, Y } = KIT.joints(ch, pose, at), h = pose.hands[S2], w = Jp["wrist" + S2], A = (a, b2) => Math.atan2(b2[0] - a[0], -(b2[1] - a[1])) * 180 / PI;
+  const ang = h.ang ?? (h.dir ? A(w, KIT.project(KIT.add(J["wrist" + S2], h.dir), at, Y, J.pelvis)) : A(Jp["elbow" + S2], w));
+  return { wrist: { x: w[0], y: w[1] }, ang, scale: P.hand * at.k / 280, pose: h.pose ?? "open" };
+}
+// ---- HK people on a bike (shot 7): kit ride + pillion, drawn as a card at the seat's depth; every bike point is projected with the real camera, so seat, pegs and bar ends are where the 3D bike is
+const HHM = { nils: 1.78 / 7.77, maila: 1.62 / 7.28, seppo: 1.74 / 7.77, anja: 1.64 / 7.28 };   // metres per body unit (hh) of each person
+const BIKE_WHO = { A: ["nils", "maila"], B: ["seppo", "anja"] };
+const GOLD_PEOPLE = "dusk";
+function hkRiders(K, name, t, bi, w, x, z, gy) {
+  const [rid, pid] = BIKE_WHO[w], hh = HHM[rid], Kg = mkCam([K.C[0], K.C[1] - gy, K.C[2]], [K.C[0] + K.f[0], K.C[1] - gy + K.f[1], K.C[2] + K.f[2]], K.f3);
+  const bp = PR.bikePoints(w, { x, z, yaw: 0 }), S0 = bp.seat, q0 = proj(Kg, [S0[0], 0, S0[2]]), none = { pillion: "", rider: "", shadow: "" };
+  if (!q0 || [bp.barL, bp.barR, bp.pegL, bp.pegR, bp.pegPL, bp.pegPR, bp.pillion].some((p) => !proj(Kg, p) || dep(Kg, p) < 0.4)) return none;   // a bike passing the lens: the riders leave with it
+  const k = hh * K.f3 / dep(Kg, S0), at = { x: q0[0], y: q0[1], k, yaw: 0, dz: 0 };
+  const fg = (p) => { const q = proj(Kg, p); return [(q[0] - at.x) / k, (at.y - q[1]) / k, (p[2] - S0[2]) / hh]; };
+  const side = (a, b) => (proj(Kg, a)[0] >= proj(Kg, b)[0] ? [fg(a), fg(b)] : [fg(b), fg(a)]);   // [screen right = the figure's L, screen left = R]
+  const [barL, barR] = side(bp.barL, bp.barR), [pegL, pegR] = side(bp.pegL, bp.pegR), [pPL, pPR] = side(bp.pegPL, bp.pegPR);
+  const mid = (a, b) => [(abs(a[0]) + abs(b[0])) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], pillion = fg(bp.pillion), seat = fg(S0);
+  const bk = { seat, peg: mid(pegL, pegR), bar: mid(barL, barR), pillion, pegP: mid(pPL, pPR), wheel: { r: 1.4, front: 4, rear: -4 } };
+  const amp = 0.03 / hh, bump = (x2) => sin(TAU * 3 * (x2 + bi * 0.1)), o = { bike: bk, bump, amp, at, blinks: [0.6 + 0.3 * bi, 1.9 + 0.2 * bi] };
+  const Pr = TSETS[rid], Pp = TSETS[pid], P = KIT.propOf(Pr);
+  const R = KIT.ride(t, o, Pr), s = R.ride.dy;
+  for (const [S, bar, peg] of [["L", barL, pegL], ["R", barR, pegR]]) {   // the true side-by-side points (the kit's bike is mirror symmetric; perspective is not)
+    const G = [bar[0], bar[1] + s, bar[2]], h = R.hands[S], T = KIT.joints({ prop: Pr }, R, at).J, sh = S === "L" ? T.shoulderL : T.shoulderR;
+    h.dir = KIT.unit(KIT.sub(G, sh)); h.at = KIT.gripWrist(P, G, h.dir, at, 0);
+    R.feet[S].ball = [peg[0], peg[1] + s, peg[2]];
+  }
+  const Q = KIT.pillion(t, { ...o, rider: R, riderProp: Pr, riderOwner: rid, far: "L" }, Pp);
+  if (t > 0.9 && t < 1.9 && pid === "maila") Q.expr = "laugh";
+  if (t > 1.6 && t < 1.9 && rid === "seppo") R.expr = "laugh";
+  const shadeSide = -sunSide(K, name), draw = (id, pose, owner) => drawTeen(id, pose, { ...at, owner }, { light: GOLD_PEOPLE, shadeSide, helmet: id === "nils", kerchief: id === "anja" });
+  const sh = S.LIGHT[name].shadow, gp = (p, h) => cardShadow(K, name, [p[0], gy, p[2]], h, gy);
+  const shd = sh ? `<g fill="${sh.col}" opacity="${sh.op}"><path d="${[gp(S0, 1.5), gp(bp.pillion, 1.45)].filter(Boolean).join("") || "M0,0"}"/></g>` : "";
+  return { pillion: draw(pid, Q, `${pid}.ride`), rider: draw(rid, R, `${rid}.ride`), shadow: shd };
+}
 function bikesTrack(K, Ls, name, t, o, B) {
   const specs = [{ w: "A", x: 1.5, z: o.bikeA?.z ?? (-2.5 + 3.9 * t), who: ["Nils", "Maila"] }, { w: "B", x: 0.75, z: o.bikeB?.z ?? (-2.5 + 3.9 * t - 3.2), who: ["Seppo", "Anja"] }];
   specs.forEach(({ w, x, z }, bi) => {
@@ -309,15 +349,8 @@ function bikesTrack(K, Ls, name, t, o, B) {
     const r = PR.bike(K === Ks ? K : Ks, name, w, { x, z, yaw: 0, key: "in", t }); B.put(r.z, r.svg); B.put(r.z + 3, "");
     shadowBike.push(r.shadow);
     if (o.riders !== false) {
-      const bp = PR.bikePoints(w, { x, z, yaw: 0 }), kr = Ks.r, dY = bodyBump - bump, lk = (p) => vadd(p, [0, dY, 0]), sd = (a, b2) => (vdot(a, kr) <= vdot(b2, kr) ? [a, b2] : [b2, a]);
-      const [barL, barR] = sd(bp.barL, bp.barR), [kneeL, kneeR] = sd(bp.kneeL, bp.kneeR), [pegL, pegR] = sd(bp.pegL, bp.pegR), [pPL, pPR] = sd(bp.pegPL, bp.pegPR);
-      const body = (seatP, hh) => { const hip = lk(vadd(seatP, [0, 0.12, 0])), sho = lk(vadd(seatP, [0, 0.66 + hh, 0.06])), head = lk(vadd(seatP, [0, 0.86 + hh, 0.08])); return { hip, sho, head }; };
-      const rb = body(bp.seat, 0), pb = body(bp.pillion, 0.02), elb = (hand, sho, side) => vadd(lerp3(hand, sho, 0.5), kr, side * 0.1);
-      const rd = { ...rb, kL: lk(kneeL), fL: pegL, kR: lk(kneeR), fR: pegR, hL: barL, hR: barR, eL: elb(barL, vadd(rb.sho, kr, -0.17), -1), eR: elb(barR, vadd(rb.sho, kr, 0.17), 1) };
-      const wL = lk(vadd(rb.hip, kr, -0.2)), wR = lk(vadd(rb.hip, kr, 0.2));
-      const pl = { ...pb, kL: lk(vadd(pPL, [0, 0.42, 0.22])), fL: pPL, kR: lk(vadd(pPR, [0, 0.42, 0.22])), fR: pPR, hL: wL, hR: wR, eL: elb(wL, vadd(pb.sho, kr, -0.17), -1), eR: elb(wR, vadd(pb.sho, kr, 0.17), 1) };
-      B.put(r.z - 0.2, figure(Ks, Ls, name, pl, { col: GREY, hair: false }));
-      B.put(r.z - 0.4, figure(Ks, Ls, name, rd, { col: GREY, hair: false }));
+      const hk = hkRiders(K, name, t, bi, w, x, z, gy), a = hk.pillion, b2 = hk.rider;
+      B.put(r.z - 0.2, a); B.put(r.z - 0.4, b2); shadowBike.push(hk.shadow);
     }
     // dust puffs 0.4 m / 0.4 s behind the rear wheel
     let d = ""; for (let k = 0; k < 3; k++) { const ph = ((t / 0.4) + k / 3 + bi * 0.37) % 1, p = [x + 0.12 * (k - 1), gy + 0.12 + 0.15 * ph, z - 1.25 - 0.7 * ph], q = proj(K, p), rr = (0.12 + 0.2 * ph) * K.f3 / dep(K, p); if (q) d += `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(rr)}" ry="${n(rr * 0.8)}" fill="#e8c898" stroke="${dark("#e8c898", 0.35)}" stroke-width="2" opacity="${n(0.7 * (1 - ph))}"/>`; }
@@ -404,11 +437,44 @@ function boysSvg(K, Ls, name, t, o, B) {
     for (const [d, sv] of parts) s += `<g>${sv}</g>`, void d;
     return parts.sort((a, b) => b[0] - a[0]).map((x) => x[1]).join("");
   };
-  B.add(RT([1.7, 0.2, 68.5]), mk(1.7, "#8a8d9c", 1), -0.8); B.add(RT([2.3, 0.2, 68.5]), mk(2.3, "#9a9ca6", 2), -0.8);
+  if (!o.hk) { B.add(RT([1.7, 0.2, 68.5]), mk(1.7, "#8a8d9c", 1), -0.8); B.add(RT([2.3, 0.2, 68.5]), mk(2.3, "#9a9ca6", 2), -0.8); }
   // satchel by their knees (canvas, a flap, a strap loop)
   B.add(RT([2.75, 0.1, 69.2]), solid(K, Ls, name, boxCorners([2.8, 0.05, 69.3], 0.3, 0.2, 0.14, 10, tf), "#8a7a50", 9) + solid(K, Ls, name, boxCorners([2.8, 0.2, 69.3], 0.3, 0.03, 0.16, 10, tf), "#76683f", 10), 0);
   // binoculars (BOY 1 holds them; swings to the point at 3.8-4.3 s in 32)
-  if (o.bino !== false) { const sw = pose.swing ?? 0, p = RT([lerp(1.7, 1.45, sw), hyBino(up), 67.12]), r = PR.binoculars(K, name, p, { yaw: 180 + SPIT_ROT + 22 * sw, pitch: lerp(0, 6, up) * 0, glint: o.glint ?? 0, knot: true }); B.put(r.z, r.svg); if (r.shadow) shadowBino.push(r.shadow); glintPt = (o.glint ?? 0) > 0 && r.pts ? { p: r.pts.rimGlint, g: o.glint } : null; }
+  if (o.bino !== false) { const sw = pose.swing ?? 0, p = RT([lerp(1.7, 1.45, sw), hyBino(up), 67.12]), r = PR.binoculars(K, name, p, { yaw: 180 + SPIT_ROT + 22 * sw, pitch: lerp(0, 6, up) * 0, glint: o.glint ?? 0, knot: true }); B.put(r.z, r.svg); if (r.shadow) shadowBino.push(r.shadow); glintPt = (o.glint ?? 0) > 0 && r.pts ? { p: r.pts.rimGlint, g: o.glint } : null;
+    if (o.hk) hkBoys32(K, name, t, p, sw, pose, B); }
+}
+
+// ---- HK boys (shots 32, 34): kit lieProne cards. 32: seen from behind (yaw 180, dz from the camera's rise), BOY 1's hands anchored on the 3D binoculars (so the glint and the swing stay), BOY 2 a step to the +x side, his L arm points at 3.3-3.7.
+const BOYH = { boy1: 1.45 / 6.4, boy2: 1.45 / 6.4 * 0.93 };
+const boyLight = (K, name) => ({ light: "dawnOut", shadeSide: -sunSide(K, name) });
+function hkBoys32(K, name, t, pBino, sw, pose, B) {
+  const RT = spitRot, hb = hyBino(0), cam = K.C, dz = (w) => clamp(1.6 * sin(Math.atan2(cam[1] - w[1] - 0.15, Math.hypot(cam[0] - w[0], cam[2] - w[2]))) + 0.3, 0.45, 0.95)   // staged: a lower look-down than the true angle so the prone bodies read as lying;
+  const P = KIT.propOf("hkBoy"), pt = pose.point ?? 0;
+  const p1 = KIT.lieProne(t, { blinks: [1.2, 3.1], look: -22 * sw }, "hkBoy"), c0 = p1.binoc.c;
+  const p2 = KIT.lieProne(t, { noBinoc: true, blinks: [0.9, 2.6] }, "hkBoy");
+  if (pt > 0) { const E = p2.hands.L.elbow, d = KIT.unit([0.7, 0.12, 1]), w0 = p2.hands.L.at, w1 = KIT.add(E, KIT.mul(d, P.fa)), u = pt; p2.hands.L = { ...p2.hands.L, at: [w0[0] + (w1[0] - w0[0]) * u, w0[1] + (w1[1] - w0[1]) * u, w0[2] + (w1[2] - w0[2]) * u], dir: KIT.unit([d[0] * u, 0.15 * u, 1]), pose: "open" }; }
+  const card = (id, owner, pz, wAnchor, kp) => { const q = proj(K, wAnchor); if (!q) return ""; const k = BOYH[id] * K.f3 / dep(K, wAnchor), at = { x: 0, y: 0, k, yaw: 180, dz: dz(wAnchor), owner }, a = KIT.project(c0, at, 180);
+    at.x = q[0] - a[0]; at.y = q[1] - a[1]; return HC.drawCast(id, pz, at, { face: "rest", ...boyLight(K, name) }); };
+  const w1 = pBino, w2 = RT([2.3, hb, 67.12]);
+  B.add(RT([2.3, 0.2, 68.5]), card("boy2", "boy2.lie", p2, w2), -0.8); B.add(RT([1.7, 0.2, 68.5]), card("boy1", "boy1.lie", p1, w1), -0.8);   // the hump is in the bin at its centre: the boys sort like the grey ones did
+}
+
+// 34: the two boys' faces in PROFILE at the bottom of the frame (DEP: ~260 px), screen-space cards (yaw 90) that ride the real camera's move (offset and scale of the real heads' projection since t = 0), so the arc up leaves them below the frame.
+// BOY 1 right and higher (binoculars lowered 0-0.5 s, shock, no blink), BOY 2 lower left (pushes up 0-0.4 s, looks at BOY 1 0.9-1.2).
+function hkBoys34(K, name, t) {
+  const K0 = farCam("34", 0), Wr = spitRot([2.0, 0.2, 67.9]), q0 = proj(K0, Wr), qt = proj(K, Wr); if (!q0 || !qt) return "";
+  const dx = qt[0] - q0[0], dy = qt[1] - q0[1], sc = (K.f3 / dep(K, Wr)) / (K0.f3 / dep(K0, Wr)); if (dy > 2600 || sc > 6) return "";
+  const lk = clamp((t - 0.9) / 0.15) * (1 - clamp((t - 1.2) / 0.15)), light = { light: "dawnOut", shadeSide: -1 };
+  const card = (id, owner, k0, hx, hy, pose, o2) => {
+    const ch = HC.castMember(id, { owner, light: "dawnOut" }), at = { x: 0, y: 0, k: k0 * sc, yaw: 90, dz: 0, owner }, h0 = KIT.joints(ch, pose, at).Jp.head;
+    at.x = hx + dx - h0[0]; at.y = hy + dy - h0[1]; return { at, ch, svg: HC.drawCast(id, pose, at, { ...light, ...o2 }) };
+  };
+  const p2 = KIT.lieProne(t, { noBinoc: true, pushAt: 0, look: -32 * lk, blinks: [0.5, 1.5] }, "hkBoy"), b2 = card("boy2", "boy2.lie", 121, 400, 1690, p2, { face: "rest" });
+  const p1 = KIT.lieProne(t, { lowerAt: 0, blinks: [] }, "hkBoy"), b1 = card("boy1", "boy1.lie", 130, 770, 1470, p1, { face: "fear" });
+  const B = p1.binoc, gp = KIT.project(B.grips.R, b1.at, 90), hp = heldProp({ id: "binoc34", hand: drawnHandC(b1.ch, p1, b1.at, "R"), by: ["boy1.lie.R", "boy1.lie.L"], grip: [0, 0], turn: false }), off = [hp.x - gp[0], hp.y - gp[1]];
+  const gl = KIT.project(B.grips.L, b1.at, 90), dl = [gl[0] + off[0], gl[1] + off[1]]; logProp({ id: "binoc34.L", at: dl, grip: dl, heldBy: "boy1.lie.L" });
+  return b1.svg + HC.binocSvg(B, b1.at, KIT.project, off) + b2.svg;
 }
 let glintPt = null;
 const hyBino = (up) => humpY(1.7, 67.1) + lerp(0.1, 0.3, up), shadowBino = [];
@@ -514,15 +580,9 @@ export function floorHand(K, t, tShot = t) {
   const away = T >= 3.6 ? easeIO((T - 3.6) / 0.35) * 0.1 : 0, enter = 1 - easeIO((T - 2.3) / 0.2), under = easeIO((T - 2.5) / 0.25), hp = vadd(lp, [0, 0.0, 0], 1), hand = vadd(vadd(vadd(hp, [0, 0.12 * (1 - under) + 0.02, 0], 1), K.f, -0.0), [0, 0, 0.06 * under + away]);
   const ph = proj(K, hand); if (!ph) return ""; const d = dep(K, hand), k = K.f3 / d, ang = -PI / 2 + 0.25, L = Math.max(900, 2100 - ph[1] * 0);
   const top = [ph[0] + Math.cos(ang) * 0 + 120, -160 - 400 * enter]; const dx = top[0] - ph[0], dy = top[1] - ph[1], m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m;
-  const wA = 0.028 * k, wB = 0.04 * k, wr = [ph[0] + ux * 0.1 * k, ph[1] + uy * 0.1 * k];   // wrist
-  const cuff0 = [ph[0] + ux * 0.2 * k, ph[1] + uy * 0.2 * k];
-  const col = "#9fa1ac", cuff = "#c4c6cc", px = -uy, py = ux;
-  const quad = (a, b, w0, w1) => `M${n(a[0] + px * w0)},${n(a[1] + py * w0)}L${n(b[0] + px * w1)},${n(b[1] + py * w1)}L${n(b[0] - px * w1)},${n(b[1] - py * w1)}L${n(a[0] - px * w0)},${n(a[1] - py * w0)}Z`;
-  let s = `<path d="${quad(cuff0, top, wB * 1.05, wB * 1.2)}" fill="${col}" stroke="${INK}" stroke-width="4"/>`;   // the bare forearm
-  s += `<path d="${quad(wr, cuff0, wA * 1.0, wB * 1.05)}" fill="${col}" stroke="${INK}" stroke-width="4"/><path d="${quad(cuff0, [cuff0[0] + ux * 0.1 * k, cuff0[1] + uy * 0.1 * k], wB * 1.12, wB * 1.14)}" fill="${cuff}" stroke="${INK}" stroke-width="4"/>`;
-  const fing = T >= 3.6 ? 0.6 + 0.4 * easeIO((T - 3.6) / 0.3) : 0.2 * under;   // fingers curl back
-  for (let f = -1.5; f <= 1.5; f += 1) { const fl = 0.085 * k * (1 - 0.35 * fing), bx = ph[0] + px * f * 0.012 * k * 1.4, by = ph[1] + py * f * 0.012 * k * 1.4; s += `<path d="M${n(bx)},${n(by)}L${n(bx - ux * fl)},${n(by - uy * fl)}" stroke="${INK}" stroke-width="${n(0.016 * k + 5)}" stroke-linecap="round"/><path d="M${n(bx)},${n(by)}L${n(bx - ux * fl)},${n(by - uy * fl)}" stroke="${col}" stroke-width="${n(0.016 * k)}" stroke-linecap="round"/>`; }
-  s += `<ellipse cx="${n(ph[0])}" cy="${n(ph[1])}" rx="${n(0.034 * k)}" ry="${n(0.026 * k)}" fill="${col}" stroke="${INK}" stroke-width="3" transform="rotate(${n(Math.atan2(uy, ux) * 180 / PI)} ${n(ph[0])} ${n(ph[1])})"/>`;
+  let s = "";
+  const fing = T >= 3.6 ? 1 : 0, dd = Math.hypot(top[0] - ph[0], top[1] - ph[1]), sc = 0.12 * k / 280, angD = Math.atan2(-ux, uy) * 180 / PI, shp = HC.searchHand({ grip: [ph[0], ph[1]], ang: angD, w: sc * 260, pose: fing ? "pinch" : "open", forearm: dd * 0.55, sleeve: { col: "#5e5868", len: dd, cuff: "rolled" }, owner: "search.hand" });
+  s = `<g>${shp}</g>`;
   void L; return s;
 }
 export function floorInto(K, t, o = {}, B) {
@@ -541,13 +601,20 @@ export function floorInto(K, t, o = {}, B) {
   for (let i = 0; i < 3; i++) { const [x, z] = SHF[i], g = [x, floorY(x, z), z]; s += pool(K, [x, z], i === 0 ? 0.5 : 0.65, floorY, "#fff6d8", 0.26); B.add(g, shaft(K, name, g, i === 0 ? 0.8 : 1.0, 8, "#fff6d8", 0.22, t, 11 + i), 0.5); }
   // the spider web hangs in the mat's shaft
   B.add([-0.3, 0.6, 0.9], spiderWeb(K, t), 0);
-  // the search line: 5 grey men walking toward the camera at x -12.. -5, sticks prodding the moss every second step
+  // the search line: 5 HK searchers (policeman, two conscripts, braces man, farmer) walk toward the lens at x -12.., quiet gait slowed so the feet plant exactly (world speed = the gait's own), sticks prod the moss once a stride; they stop after 13 steps
   if (o.line !== false) {
-    const tt = Math.min(tShot, 4.45), X0 = [-12.6, -11.4, -12.1, -11.0, -12.9], Z0 = [-3.6, -1.8, 0.4, 2.2, 4.0];
-    for (let i = 0; i < 5; i++) { const sp = 0.7, x = X0[i] + sp * tt, z = Z0[i] + 0.1 * sin(tt * 0.5 + i), g = [x, floorY(x, z), z], ph = tt * TAU * 0.9 + i, stop = tShot > 4.45 ? 0 : 1;
-      const J = standJ(K, g, { h: 1.74 + 0.04 * (i % 3 - 1), walk: stop ? ph : null, dir: [1, 0] });
-      const gp = vadd(g, [0.55, 0, 0.06]), stick = S.ink3(K, [J.hR, vadd(gp, [0, (0.03 * (1 + sin(tt * TAU * 0.45 + i))), 0])], { w: 4, seed: 40 + i, col: "#6a4a2a" });
-      B.add(g, figure(K, Ls, name, J, { col: GREY }) + stick, 0); s += `<g fill="${S.LIGHT[name].shadow.col}" opacity="${S.LIGHT[name].shadow.op}"><path d="${cardShadow(K, name, g, 1.74, floorY(g[0], g[2])) || "M0,0"}"/></g>`; }
+    const X0 = [-12.6, -11.4, -12.1, -11.0, -12.9], Z0 = [-3.6, -1.8, 0.4, 2.2, 4.0], IDS = ["conscript", "p1", "bracesMan", "farmer", "conscript"], TS = 1.25, NST = 13, SPD = 1.356 * TS;   // 1.356 hh/s = the quiet gait's pelvis speed
+    for (let i = 0; i < 5; i++) {
+      const id = IDS[i], set = HC.castSet(id), P = KIT.propOf(set), hgt = 1.74 + 0.04 * (i % 3 - 1), hhm = hgt / P.H, tg = tShot * TS + 0.37 * i, tn = NST * 0.4, tStop = Math.max(0, (tn - 0.37 * i) / TS);
+      const x = X0[i] + SPD * hhm * Math.min(tShot, tStop), z = Z0[i] + 0.1 * sin(Math.min(tShot, tStop) * 0.5 + i), g = [x, floorY(x, z), z], q = proj(K, g); if (!q) continue;
+      const kk = hhm * K.f3 / dep(K, g), owner = `search${i}`, at = { x: q[0], y: q[1], k: kk, yaw: 0, dz: 0, owner };
+      let pose = KIT.walk(tg, { gait: "quiet", view: 0, steps: NST, blinks: [1.1 + 0.4 * i] }, set); pose = { ...pose, hands: { ...pose.hands, R: { ...pose.hands.R, pose: "grip" } } };
+      const ch = HC.castMember(id, { owner, light: "morning" }), hd = drawnHandC(ch, pose, at, "R"), r = heldProp({ id: `stick${i}`, hand: hd, by: `${owner}.R`, grip: [0, 0], turn: false });
+      const pr = tg / 0.8, lift = tg > tn ? 0 : 0.18 * Math.max(0, sin(TAU * pr + 0.4)) ** 2, m = K.f3 / dep(K, g), tip = [r.x + 0.28 * m, q[1] - lift * m], len = Math.hypot(tip[0] - r.x, tip[1] - r.y), ang = Math.atan2(tip[0] - r.x, tip[1] - r.y) * 180 / PI;
+      const stick = `<g transform="translate(${n(r.x)},${n(r.y)})">${HC.stickSvg(len, { ang, seed: 8100 + i })}</g>`;
+      const body = HC.drawCast(id, pose, at, { face: "down", light: "morning", shadeSide: -sunSide(K, name) });
+      B.add(g, body + stick, 0); s += `<g fill="${S.LIGHT[name].shadow.col}" opacity="${S.LIGHT[name].shadow.op}"><path d="${cardShadow(K, name, g, hgt, floorY(g[0], g[2])) || "M0,0"}"/></g>`;
+    }
   }
   return s;
 }
@@ -579,11 +646,11 @@ export function farFrame(id, t, o = {}) {
   }
   if (id === "32" || id === "34") {
     const pose = id === "32" ? { up: 0, point: clamp((t - 3.3) / 0.4), swing: easeIO((t - 3.8) / 0.5) } : { up: easeIO((t - 0.3) / 0.6), point: 0, swing: 0 };
-    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - (t - 0.35) / 0.45) : 0, boys: people, tShot: t }, B);
+    const under = spitInto(K, t, { tent: id === "34" ? "FLAT" : "STANDING", pose, glint: id === "32" ? clamp(1 - (t - 0.35) / 0.45) : 0, boys: people && id === "32", hk: true, tShot: t }, B);
     const ps = id === "32" ? S.passer(K, "DAWN", t, { kind: "reeds", t0: 0.5, dur: 0.55, dir: 1, d: 0.6, zone: "low", seed: 3 }) : "";
     // the rim glint rides ON TOP of the boys (a flare, never hidden): the same circle + 4-point star as the props lib draws on the rim (shot 12's glint), size 38 px x g
     let gfx = ""; if (id === "32" && glintPt) { const rp = proj(K, glintPt.p), g = glintPt.g; if (rp) gfx = `<circle cx="${n(rp[0])}" cy="${n(rp[1])}" r="${n(7 + 14 * g)}" fill="#fff8e2" opacity="${n(0.5 * g)}"/>${glint(rp[0], rp[1], 38 * g, "#fffaf0")}`; }
-    return wrap(under + B.out() + gfx + ps + SH.shoreGrade(K, { light: "DAWN" }));
+    return wrap(under + B.out() + (id === "34" && people ? hkBoys34(K, name, t) : "") + gfx + ps + SH.shoreGrade(K, { light: "DAWN" }));
   }
   if (id === "33") {
     const tc = t - 0.8, st = t < 0.8 ? "SHAKE" : "COLLAPSE", under = spitInto(K, t, { tent: st, amp: 1, tc, boys: false, tShot: t, shore: {} }, B);
