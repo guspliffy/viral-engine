@@ -21,6 +21,9 @@
 - SHOT-SPEC-P1.md done (1-17, shot 8 = 8a/8b/8c): shots 1-17 end at 46.05 s board -> P2 times SHIFT -2.52 s (P2 assumed 48.57);
   board total ~114.0 s board = ~108.6 s posted. Answers: L05 cut at 2.10 s (stray sound; L05-orig.wav kept, project copy updated);
   8c Seppo + Anja already standing at bike B, kit walk if the HK skins walk; shot 4 bag kick = Seppo's navy bag; shot 6 gavel keep.
+- DESIGN-PEOPLE-HK.md done (Fable, 16:40 Berlin): director takes ALL 9 defaults (headK; all people kit skins except K1/K3/bare feet/
+  hands/kiosk; sizes; pinks #f28a8e/#f7a99d; blue dots; knotted shoelace on SETS shoe prop; no lamp glow in 11; narrow bandage; K5 halo 2.6x).
+  Kit builders running: (A) headK + 7 HK sets + reach-pocket/coat/lieInBed checks; (B) new moves ride+pillion, helmetOff, lieSide, lieProne.
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
