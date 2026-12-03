@@ -240,7 +240,8 @@ export function defs() {
   <radialGradient id="bsCold"><stop offset="0" stop-color="${M.rim}" stop-opacity="0.55"/><stop offset="1" stop-color="${M.rim}" stop-opacity="0"/></radialGradient>
   <radialGradient id="bsMoonG"><stop offset="0" stop-color="${M.moon}" stop-opacity="0.5"/><stop offset="1" stop-color="${M.moon}" stop-opacity="0"/></radialGradient>
   <radialGradient id="bsHole"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="0.5" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <radialGradient id="bsVig" cx="0.5" cy="0.5" r="0.8"><stop offset="0.55" stop-color="#1a0a2a" stop-opacity="0"/><stop offset="1" stop-color="#1a0a2a" stop-opacity="0.22"/></radialGradient>
+  <linearGradient id="bsVigX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a0a2a" stop-opacity="0.13"/><stop offset="0.12" stop-color="#1a0a2a" stop-opacity="0"/><stop offset="0.88" stop-color="#1a0a2a" stop-opacity="0"/><stop offset="1" stop-color="#1a0a2a" stop-opacity="0.13"/></linearGradient>
+  <linearGradient id="bsVigY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0a2a" stop-opacity="0.13"/><stop offset="0.12" stop-color="#1a0a2a" stop-opacity="0"/><stop offset="0.88" stop-color="#1a0a2a" stop-opacity="0"/><stop offset="1" stop-color="#1a0a2a" stop-opacity="0.13"/></linearGradient>
   <linearGradient id="bsSky" x1="0" y1="0" x2="0" y2="1">${sky.map((c, i) => `<stop offset="${[0, 0.3, 0.55, 0.78, 1][i]}" stop-color="${c}"/>`).join("")}</linearGradient>
   <linearGradient id="bsMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.mist}" stop-opacity="0"/><stop offset="0.5" stop-color="${M.mist}" stop-opacity="1"/><stop offset="1" stop-color="${M.mist}" stop-opacity="0"/></linearGradient>
   <radialGradient id="bsFog"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.6" stop-color="#f0f4ff" stop-opacity="0.45"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
@@ -252,7 +253,8 @@ export function defs() {
 }
 // the cold grade is gone (A1: no lavender or slate over the warm inside); threat is carried by the rim, the mist and the shade shapes
 export function grade() { return ""; }
-export const vignette = () => `<rect width="${W}" height="${H}" fill="url(#bsVig)"/>`;
+// only the outer 12 % of each edge, 0.13 per edge (0.25 where two edges meet in a corner); R3 S1
+export const vignette = () => `<rect width="${W}" height="${H}" fill="url(#bsVigX)"/><rect width="${W}" height="${H}" fill="url(#bsVigY)"/>`;
 
 // ================================================================ PROPS (local cm, +y down; origins in the usage header)
 const ink = (w) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -718,8 +720,8 @@ function frame0Room(c, t, o) {
   // ---- front: the foot board's top edge, a strip across the very bottom
   F += `<path d="M-10,1896 Q540,1890 1090,1898 L1090,1930 L-10,1930 Z" fill="${M.wood}" ${sk(3.4)}/><path d="M-10,1896 Q540,1890 1090,1898 L1090,1906 Q540,1898 -10,1904 Z" fill="${M.woodL}" opacity="0.6"/>`;
   // ---- light: the lower-right bloom (the wall's brightest area), the candle's small pool (<= 30 %), the cold moon wash in E
-  if (fire > 0.02) L += `<ellipse cx="760" cy="1850" rx="480" ry="190" fill="url(#bsPool)" opacity="${n(0.18 * fire * flick)}" ${scr}/>`;
-  if (o.candle > 0.02) L += `<circle cx="92" cy="1100" r="120" fill="url(#bsGlow)" opacity="${n(0.3 * o.candle * flick)}" ${scr}/>`;
+  if (fire > 0.02) L += `<ellipse cx="760" cy="1850" rx="480" ry="190" fill="url(#bsPool)" opacity="${n(0.07 * fire * flick)}" ${scr}/>`;
+  if (o.candle > 0.02) L += `<circle cx="92" cy="1100" r="60" fill="url(#bsGlow)" opacity="${n(0.3 * o.candle * flick)}" ${scr}/>`;
   if (night && IS === "E") L += `<ellipse cx="640" cy="1700" rx="520" ry="260" fill="url(#bsCold)" opacity="0.3" ${scr}/>`;
   if (o.rim > 0.02) L += `<path d="${tornD(hole, 7, 3.2)}" fill="none" stroke="${M.rim}" stroke-width="${n(3 + 1.5 * o.rim)}" stroke-linejoin="round" opacity="${n(0.85 * o.rim)}"/>`;
   { const sh0 = o.shade ?? 0.1; if (sh0 > 0.001) L += `<rect width="${W}" height="${H}" fill="${T.deep}" opacity="${n(sh0)}" style="mix-blend-mode:multiply"/>`; }

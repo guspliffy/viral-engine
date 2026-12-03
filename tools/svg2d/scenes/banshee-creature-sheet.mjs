@@ -41,12 +41,21 @@ function f0Her(t, w, o = {}) {
   const wail = o.wail ?? 0.5 * ease(u), fog = o.fog ?? 0.7 * ease(u), spread = o.hairSpread ?? 0.55 + 0.2 * ease(clamp(t / 0.4));
   return B.bansheeGlass({ x: pane.x0 + 0.4543 * (pane.x1 - pane.x0), y: pane.y0 + 0.4 * (pane.y1 - pane.y0), k: 17 * sc, pane, sillY: w.sillTop ?? pane.y1 - 60 * sc, t, wail, press: 1, fog, hairSpread: spread, headTilt: -12, lookY: -0.6, look: o.look ?? 0, tear: o.tear ?? [0.1 + 0.85 * clamp(t / 2.5), -1], glassLight: 1, light: "G", owner: o.owner ?? "frame0.her", ...o.her });
 }
+// S2: the moon-side cold key on her face (moon upper right): lit cheek ~#dfe6ff (screen), shadow cheek ~#8a90b8 (multiply); fades to nothing at the hair, so her face is the brightest, coldest area
+function f0Key(w, id) {
+  const z = w.zoom ?? 1, fx = w.face.x, fy = w.face.y + 20 * z, g = `bbF0K${id}`, tf = `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(-12) scale(${z})`;
+  return `<defs><radialGradient id="${g}s" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8f0ff" stop-opacity="${KEY.lit}"/><stop offset="0.7" stop-color="#c8ddff" stop-opacity="${KEY.lit * 0.85}"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="${g}m" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8a90b8" stop-opacity="${KEY.shade}"/><stop offset="0.7" stop-color="#8a90b8" stop-opacity="${KEY.shade * 0.8}"/><stop offset="1" stop-color="#8a90b8" stop-opacity="0"/></radialGradient></defs>`
+    + `<radialGradient id="${g}e"><stop offset="0" stop-color="#000"/><stop offset="0.6" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="${g}k" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800"><linearGradient id="${g}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.58" stop-color="#fff"/><stop offset="0.68" stop-color="#000"/><stop offset="1" stop-color="#000"/></linearGradient><rect x="-400" y="-400" width="800" height="800" fill="url(#${g}v)"/><ellipse cx="-80" cy="-58" rx="75" ry="42" fill="url(#${g}e)"/><ellipse cx="84" cy="-59" rx="75" ry="42" fill="url(#${g}e)"/></mask>`
+    + `<g transform="${tf}" mask="url(#${g}k)"><ellipse cx="85" cy="5" rx="120" ry="150" fill="url(#${g}s)" style="mix-blend-mode:screen"/><ellipse cx="92" cy="20" rx="80" ry="100" fill="url(#${g}s)" style="mix-blend-mode:screen"/><ellipse cx="-90" cy="0" rx="100" ry="140" fill="url(#${g}m)" style="mix-blend-mode:multiply"/></g>`;
+}
+const KEY = { lit: 0.85, shade: 0.9 };
 function frame0(t, o = {}) {
-  const cam = BS.frame0Cam(o.push === false ? 0 : clamp(t / 2.4)), p = BS.lightState("night-calm"), r = BS.room(cam, t, { ...p, fog: 0.1, shade: 0.5 }), w = r.window;
+  const cam = BS.frame0Cam(o.push === false ? 0 : clamp(t / 2.4)), p = BS.lightState("night-calm"), r = BS.room(cam, t, { ...p, fog: 0.1 }), w = r.window;
   const her = f0Her(t, w, o);
   const clip = `<clipPath id="bbF0Ap${o.id ?? ""}"><path d="${w.clip}"/></clipPath>`;
   const nr = r.slots.nora, nora = B.noraBed({ x: nr.x, y: nr.y, k: nr.s / 100, light: "W", expr: "N-frozen", exprState: 0, t });
-  return r.outside + clip + `<g clip-path="url(#bbF0Ap${o.id ?? ""})">${her.svg}</g>` + r.back + nora.svg + r.front + r.light + BS.grade() + BS.vignette();
+  return r.outside + clip + `<g clip-path="url(#bbF0Ap${o.id ?? ""})">${her.svg}${f0Key(w, o.id ?? "")}</g>` + r.back + `<g style="filter:brightness(0.92)">${nora.svg}</g>` + r.front + r.light + BS.grade() + BS.vignette();
 }
 function mask(t) {   // her alone inside the clear pane on black (coverage = non-black px / pane px)
   const cam = BS.frame0Cam(0), p = BS.lightState("night-calm"), r = BS.room(cam, t, { ...p, fog: 0.1, shade: 0.5 }), w = r.window, pn = f0Pane(w);
