@@ -39,7 +39,7 @@ export function gaitAt(name, t, L, o = {}) {
   const bo = 0.11 * L, ahead = G.ahead != null ? dir * G.ahead * L : dir * step / 2 + bo;   // ball ahead of the pelvis at contact
   const P = (j) => j <= 0 ? X(0) + ahead - (j < 0 ? dir * step : 0) : (j === n && o.gap != null ? P(j - 1) + dir * o.gap * L : X(j * half) + ahead);
   const rest = fin ? (P(n) + P(n - 1)) / 2 - bo : 0, sw0 = 0.03 * L, soft = (x) => { const a = dir * x, r = dir * rest; return dir * (a < r - sw0 ? a : r - sw0 * Math.exp(-(a - r + sw0) / sw0)); };   // Sol r2: the pelvis eases INTO its rest over the ankles, never past it and back
-  const Xt = fin && t > tn ? lerp(soft(X(t)), rest, sstep((t - tn) / 0.45)) : fin ? soft(X(t)) : X(t);
+  const Xt = fin && t > tn ? lerp(soft(X(t)), rest, sstep((t - tn) / SETTLE)) : fin ? soft(X(t)) : X(t);
   const foot = (p) => {
     let jc = Math.floor(t / half); if ((((jc % 2) + 2) % 2) !== p) jc -= 1; if (fin) while (jc > n) jc -= 2; jc = Math.max(jc, p ? -1 : 0);   // before the start: A on P(0), B on P(-1)
     const jn = jc + 2, tc = jc * half, ts = jn * half - sw, moving = !fin || jn <= n;
@@ -132,9 +132,9 @@ export function stand(t, o = {}, prop = "adult") {
 // o: gait (run | quiet | shut | back), steps, gap, tune, from (start z), blinks. L = the set's hip height. Gait forward = +z.
 // Track (Sol r1 #3, #4): every foot keeps a lateral track of +-(gapX + 0.12) hh (the stand's +-gapX plus 0.12, so the feet never superimpose in a 3/4 view); the swing foot passes beside the support foot.
 // Pelvis (Sol r1 #1, #2, #5): it drops by G.bob L at each contact (walk: double support, run: mid-stance), is at its top half a step later; the hip on the swing side sits 2 deg low (pose.roll); the head rides on the pelvis.
-// End (Sol r1 #6, #30): a FINITE walk or run ends with a settle. The last two half-steps shrink to 0.6 and 0.3 (gaitAt); from the last contact tn the trailing foot steps up beside the other (lift, 0.45 s), and the pelvis
-// (height, x, z), trunk and arms ease to stand() over the same 0.45 s; from tn + 0.45 the pose IS stand(t, { contra }) moved to where the walk ended, so the idle breath goes on (selftest: within 0.02 hh at tn + 0.6).
-const SETTLE = 0.45;
+// End (Sol r1 #6, #30): a FINITE walk or run ends with a settle. The last two half-steps shrink to 0.6 and 0.3 (gaitAt); from the last contact tn the trailing foot steps up beside the other (lift, SETTLE = 0.55 s), and the pelvis
+// (height, x, z), trunk and arms ease to stand() over the same SETTLE (0.55 s); from tn + SETTLE the pose IS stand(t, { contra }) moved to where the walk ended, so the idle breath goes on (selftest: within 0.02 hh at tn + 0.6).
+const SETTLE = 0.55;   // merge r1: 0.55 s (was 0.45): the shut / back child's knee over the nearly straight stand leg moved 0.41-0.46 hh per 1/12 s, over the ceiling 0.4
 const shiftZ = (pose, dz) => {
   pose.root = [pose.root[0], pose.root[1], pose.root[2] + dz];
   for (const S of ["L", "R"]) { const f = pose.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] + dz]; const h = pose.hands[S]; if (h) { h.at = [h.at[0], h.at[1], h.at[2] + dz]; h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] + dz]; } }
@@ -150,8 +150,9 @@ export function walk(t, o = {}, prop = "adult") {
     const ge = gaitAt(name, tn + 0.01, L, { steps: o.steps, gap: o.gap, tune: o.tune });
     stay = n % 2; mover = 1 - stay; const freeI = dir > 0 ? stay : mover; contra = freeI === 0 ? 1 : -1;
     const zS = z0 + ge.feet[stay].x; zMove0 = z0 + ge.feet[mover].x;
-    zr = dir > 0 ? zS - bz0(P) - 0.1 : zS - bz0(P); zm = zr + bz0(P) + (mover === freeI ? 0.1 : 0);
-    xs = sdI(stay) * gs * (stay === freeI ? 0.9 : 1); xm = sdI(mover) * gs * (mover === freeI ? 0.9 : 1);
+    const S0 = stand(t, { contra }, prop).feet, key = (i) => (i === 0 ? "R" : "L");   // merge r1: the targets are read from stand() itself (its free foot is 0.45 hh forward), not copied constants
+    zr = zS - S0[key(stay)].ball[2]; zm = zr + S0[key(mover)].ball[2];
+    xs = S0[key(stay)].ball[0]; xm = S0[key(mover)].ball[0];
   }
   const foot = (f, i) => {
     let x = sdI(i) * gx;
@@ -198,8 +199,8 @@ export function sitToStand(t, o = {}, prop = "adult") {
     let lo = -3, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (kneeX(m) < an[0]) lo = m; else hi = m; }   // the knee's x grows with the pole's x
     p.legPoles[S] = [(lo + hi) / 2, 0, 1];
   }
-  // arms: hands to the knees from 0.2 to 0.6 (push), then hang
-  const w = ease((v - 0.2) / 0.2) * (1 - ease((v - 0.5) / 0.2)), Tt = torso(p, P), S = solve(p, P).J;
+  // arms: hands to the knees from 0.2 to 0.7 (push; merge r1: each ease takes 0.25 of v, was 0.2: the hag elbows moved 0.88 hh per 1/12 s), then hang
+  const w = ease((v - 0.2) / 0.25) * (1 - ease((v - 0.5) / 0.25)), Tt = torso(p, P), S = solve(p, P).J;
   for (const [s, sd, sh] of [["L", 1, Tt.sL], ["R", -1, Tt.sR]]) {
     const hang = armFK(P, sh, sd, 0, 14), kn = add(S["knee" + s], [sd * 0.6, 0.35, -0.1]), kd = sub(kn, sh), kl = len(kd), knee = kl > 0.97 * (P.ua + P.fa) ? add(sh, mul(kd, 0.97 * (P.ua + P.fa) / kl)) : kn, pole = add(sh, [sd * 0.35, -0.5, -0.5]);
     p.hands[s] = { at: mix3(hang.at, knee, w), elbow: mix3(hang.elbow, pole, w), pose: "open" };
@@ -237,8 +238,8 @@ export function reach(t, o = {}, prop = "adult") {
     let wy = Tg[1] + 0.3;
     if (o.grip) { const at0 = o.grip.at, Y0 = at0.yaw ?? 0, sf = o.above, sx = o.grip.px[0], ty = sf.a[1] + (sf.b[1] - sf.a[1]) * clamp((sx - sf.a[0]) / ((sf.b[0] - sf.a[0]) || 1)); wy = Math.max(wy, unproject([sx, ty], at0, Y0, 0)[1] + 0.3); }
     const W = [Tg[0], wy, Tg[2]], L1 = dist3(hang.at, W), L2 = dist3(W, Tg), sL = e * (L1 + L2), ewp = L1 / (L1 + L2 || 1);
-    // leg 1 rises 0.4 hh over its straight line (a sine bump): a hand that still points down (fingers 0.65 hh below the wrist) must clear the tabletop before it is over it
-    at = sL < L1 ? add(mix3(hang.at, W, sL / (L1 || 1)), [0, 0.4 * Math.sin(Math.PI * sL / (L1 || 1)), 0]) : mix3(W, Tg, (sL - L1) / (L2 || 1));
+    // leg 1 rises 0.45 hh over its straight line (merge r1: was 0.4, the new stand moved the hang) (a sine bump): a hand that still points down (fingers 0.65 hh below the wrist) must clear the tabletop before it is over it
+    at = sL < L1 ? add(mix3(hang.at, W, sL / (L1 || 1)), [0, 0.45 * Math.sin(Math.PI * sL / (L1 || 1)), 0]) : mix3(W, Tg, (sL - L1) / (L2 || 1));
     angE = ewp > 0 ? smooth(e / (0.6 * ewp)) : e;   // the hand is turned to its grip angle by 0.6 of the way to the waypoint
     descend = e > ewp;
   }
@@ -284,15 +285,16 @@ export function lieInBed(t, o = {}, prop = "adult") {
 // Head (Sol r1 #14): its yaw speed never passes 360 deg/s (its ease takes max(dur, 1.5 |turn| / 360) s, so a 180 turn takes the head 0.75 s) and it is never more than 60 deg ahead of the chest,
 // so every view between the start and the end is drawn (front, 3/4, side, back): the head cannot flip in one sample.
 // Over 60 deg: two small steps in place (each foot lifts 0.06 hh and lands at the new stance). Under 60 (Sol r1 #16): one foot at a time pivots on its ball, the foot on the turn side
-// over 0.0-0.5 of dur, the other over 0.4-0.9; the pelvis shifts 0.06 hh over the foot that is NOT pivoting; each knee points the way its own foot does.
+// over 0.0-0.9 of dur, the other over 0.4-1.3 (PIV); the pelvis shifts 0.06 hh over the foot that is NOT pivoting; each knee points the way its own foot does.
 // pose.yaw is the hips' ABSOLUTE yaw: set at.yaw = 0. Planted feet are held still in the world by counter-turning them in figure space.
+const PIV = 0.9;   // merge r1: a pivot takes 0.9 of dur (was 0.5): the heel of a 45 deg pivot travels 0.55 hh, at 0.5 it moved up to 0.24 hh per 1/12 s, over the speed ceiling of 0.15 (selftest 2c group C)
 export function turn(t, o = {}, prop = "adult") {
   const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.5, tot = to - from, sg = tot >= 0 ? 1 : -1;
   const at = (delay, d = dur) => from + tot * ease((t - t0 - delay) / d), dh = Math.max(dur, 1.5 * Math.abs(tot) / 360), chestA = at(0), hipA = at(0.08);
   const headA = chestA + sg * Math.min(sg * (at(-0.12, dh) - chestA), 60);   // the lead over the chest is capped at 60 deg (a lag is not)
   p.yaw = hipA; p.twist = chestA - hipA; p.head.yaw = headA - chestA;
   const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] }, tau = (t - t0) / dur;
-  const sT = sg > 0 ? "L" : "R", pivot = { [sT]: [0, 0.5], [other(sT)]: [0.4, 0.9] }, bump = ([a, b]) => Math.sin(Math.PI * clamp((tau - a) / (b - a))) ** 2;
+  const sT = sg > 0 ? "L" : "R", pivot = { [sT]: [0, PIV], [other(sT)]: [0.4, 0.4 + PIV] }, bump = ([a, b]) => Math.sin(Math.PI * clamp((tau - a) / (b - a))) ** 2;
   if (!two) p.root = [0.06 * sdOf(sT) * (bump(pivot[other(sT)]) - bump(pivot[sT])), p.root[1], p.root[2]];   // over the foot that is not pivoting
   for (const S of ["L", "R"]) {
     const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]);

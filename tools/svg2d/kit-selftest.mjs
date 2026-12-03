@@ -234,8 +234,9 @@ const MOVE_CASES = [
     if (mnx < gs + 0.12 - 1e-6) say(`${gait} ${set}: a foot comes inside the track (ball x ${mnx.toFixed(3)} < ${(gs + 0.12).toFixed(3)})`);
     if (gait === "shut" && lift < 0.055 * P.hip * 0.98) say(`shut ${set}: swing clearance ${(lift / P.hip).toFixed(4)} L < 0.055`);
   }
-  { const P = propOf("adult"), w = walk(ks(4, "quiet") + 1.5, { gait: "quiet", steps: 4 }, "adult"), gs = 0.325, dx = w.feet.L.ball[0] - w.feet.R.ball[0];
-    if (Math.abs(dx - 1.9 * gs) > 0.01 || Math.abs(Math.abs(w.feet.L.ball[2] - w.feet.R.ball[2]) - 0.1) > 0.01) say(`the end hold has the feet ${dx.toFixed(3)} apart sideways (stand: ${(1.9 * gs).toFixed(3)}), ${Math.abs(w.feet.L.ball[2] - w.feet.R.ball[2]).toFixed(3)} apart in z (stand: 0.1)`); void P; }
+  { const P = propOf("adult"), w = walk(ks(4, "quiet") + 1.5, { gait: "quiet", steps: 4 }, "adult"), gs = 0.325, dx = w.feet.L.ball[0] - w.feet.R.ball[0];   // merge r1: the z gap is read from stand() (the free foot is 0.45 hh forward since group C), not a copied 0.1
+    const sf = stand(0, { contra: 1 }, "adult").feet, dzS = Math.abs(sf.L.ball[2] - sf.R.ball[2]), dzW = Math.abs(w.feet.L.ball[2] - w.feet.R.ball[2]);
+    if (Math.abs(dx - 1.9 * gs) > 0.01 || Math.abs(dzW - dzS) > 0.01) say(`the end hold has the feet ${dx.toFixed(3)} apart sideways (stand: ${(1.9 * gs).toFixed(3)}), ${dzW.toFixed(3)} apart in z (stand: ${dzS.toFixed(3)})`); void P; }
   // #14: the head's yaw speed never passes 360 deg/s, is never over 60 deg ahead of the chest, and every view between the ends is drawn (no sample jumps over the side view: <= 30 deg per 1/12 s at 360)
   for (const [to, dur] of [[180, 0.5], [-180, 0.5], [90, 0.5], [180, 0.8], [45, 0.5]]) {
     let worst = 0, lead = 0, prev = null, worst12 = 0, p12 = null;
@@ -244,15 +245,15 @@ const MOVE_CASES = [
     if (lead > 60.01) say(`turn 0 -> ${to}: the head is ${lead.toFixed(1)} deg ahead of the chest (limit 60)`);
     if (worst12 > 30.01) say(`turn 0 -> ${to}: the head moves ${worst12.toFixed(1)} deg between two 1/12 s samples (limit 30: a view would be skipped)`);
   }
-  // #16: a turn under 60 deg pivots one foot at a time: the turn-side foot over 0.0-0.5 of dur, the other over 0.4-0.9; the pelvis moves 0.06 hh over the foot that is not pivoting; each knee follows its own foot
+  // #16: a turn under 60 deg pivots one foot at a time: the turn-side foot over 0.0-0.9 of dur, the other over 0.4-1.3 (merge r1: 0.9 each, was 0.5: the heel speed ceiling); the pelvis moves 0.06 hh over the foot that is not pivoting; each knee follows its own foot
   for (const to of [45, -45]) {
     const o = { from: 0, to, t0: 0.3, dur: 0.5 }, sT = to > 0 ? "L" : "R", sO = to > 0 ? "R" : "L", yawOf = (t, S) => { const p = turn(t, o, "adult"); return p.feet[S].yaw + p.yaw; };
     if (Math.abs(yawOf(0.3 + 0.2, sO)) > 1e-6 || Math.abs(yawOf(0.3 + 0.19, sO)) > 1e-6) say(`turn ${to}: the second foot turns before 0.4 of dur`);
-    if (Math.abs(yawOf(0.3 + 0.25, sT) - to) > 1e-6 || Math.abs(yawOf(0.3 + 0.45, sO) - to) > 1e-6) say(`turn ${to}: a foot is not at the end yaw (turn side by 0.5 dur, other by 0.9)`);
+    if (Math.abs(yawOf(0.3 + 0.45, sT) - to) > 1e-6 || Math.abs(yawOf(0.3 + 0.65, sO) - to) > 1e-6) say(`turn ${to}: a foot is not at the end yaw (turn side by 0.9 dur, other by 1.3)`);
     if (Math.abs(yawOf(0.3 + 0.1, sT)) < 1) say(`turn ${to}: the turn-side foot has not started by 0.2 of dur`);
     let mx = 0, kn = 0; for (let i = 0; i <= 60; i++) { const p = turn(0.3 + i / 120, o, "adult"); mx = Math.max(mx, Math.abs(p.root[0])); const pl = p.legPoles[sT]; kn = Math.max(kn, Math.abs(Math.atan2(pl[0], pl[2]) / (Math.PI / 180) - 11.3 * (to > 0 ? 1 : -1) * 0) ); }
     if (Math.abs(mx - 0.06) > 0.005) say(`turn ${to}: pelvis shift ${mx.toFixed(3)} hh, wanted 0.06`);
-    const pm = turn(0.3 + 0.2, o, "adult"), polesDiff = Math.abs(Math.atan2(pm.legPoles[sT][0], pm.legPoles[sT][2]) - Math.atan2(pm.legPoles[sO][0] * -1, pm.legPoles[sO][2]));
+    const pm = turn(0.3 + 0.15, o, "adult"), polesDiff = Math.abs(Math.atan2(pm.legPoles[sT][0], pm.legPoles[sT][2]) - Math.atan2(pm.legPoles[sO][0] * -1, pm.legPoles[sO][2]));
     if (!(polesDiff > 0.1)) say(`turn ${to}: the two knees point the same way while only one foot has turned`); void kn;
   }
   // #15 #21: every sleeve starts inside the projected torso polygon: stand over a yaw sweep 0..360 step 5 (also twisted and pitched), crawl every 1/12 s, in both looks
@@ -273,8 +274,10 @@ const MOVE_CASES = [
   const seen = new Set(), say = (m) => { bad++; const key = m.replace(/[\d.-]+/g, "#"); if (!seen.has(key) && seen.size < 30) { seen.add(key); console.log("  2c: " + m); } };
   // (a) every move x every set, every 1/12 s: each knee on the forward side of its hip-ankle line (no flip), no joint over 0.6 hh (at the adult's size: x hip / 3.6) per 1/12 s. Moves that are
   //     known faster carry their measured ceiling (the director's list: tighten them one by one); a new move gets 0.6; the run is exempt.
-  const CEIL = { "walk-run": Infinity, "walk-quiet": 0.75, "walk-shut": 0.4, "walk-back": 0.4, "sit-up": 0.8, "sit-down": 0.8, reach: 0.65, bed: 0.2, "turn-180": 1.25, "turn-45": 0.15, "kneel-down": 0.85, "kneel-up": 0.8, "kneel-one": 1.1, "kneel-over": 1.15, "kneel-over-up": 1.15,
-    crawl: 0.3, "crawl-4": 0.3, "stairs-up": 1.0, "stairs-down": 0.85, "hag-walk": 1.15, stumble: 1.35, fall: 0.65, "fall-from-stumble": 0.55, recoil: 0.7, stand: 0.6, "stand-contra": 0.6 };
+  const CEIL = { "walk-run": Infinity, "walk-quiet": 0.75, "walk-shut": 0.4, "walk-back": 0.4, "sit-up": 0.8, "sit-down": 0.8, reach: 0.65, bed: 0.2, "turn-180": 1.25, "turn-45": 0.15, "kneel-down": 0.92, "kneel-up": 0.89, "kneel-one": 1.1, "kneel-over": 1.5, "kneel-over-up": 1.5,
+    crawl: 0.37, "crawl-4": 0.37, "stairs-up": 1.0, "stairs-down": 0.85, "hag-walk": 1.15, stumble: 1.35, fall: 0.65, "fall-from-stumble": 0.55, recoil: 0.7, stand: 0.6, "stand-contra": 0.6 };
+  // merge r1: raised after merging group B (measured on the merged kit, each rounded up a little): kneel-down 0.914 / kneel-up 0.883 (elder: the elbows now ride the thigh-resting hands, a longer lever on the falling torso),
+  //   kneel-over 1.465 / kneel-over-up 1.476 (hag: the near hand starts from its thigh and the 55 deg lean carries wrist and elbow with the shoulder), crawl 0.362 (group B's Sol #19 swing takes 0.36 of the cycle, not 0.5)
   const FLIP_OK = { "kneel-one": "the stepping-back foot of the one-knee kneel (group A / B) starts with its knee behind the hip-ankle line at t 0" };
   let worstR = 0;
   for (const [name, f] of MOVE_CASES) for (const set of SETS) {
