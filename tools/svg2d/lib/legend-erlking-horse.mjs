@@ -30,6 +30,9 @@
 //   Ground speed eases vA -> vB; every planted hoof is anchored in the ground (no slide, EH.travel(st, t) is the line they log on); each leg hands over at its next take-off, the flight lands in the
 //   new stance. Pure new gait after blend + one cycle + 0.8 s (blend + 2.3 s for gallop -> canter): switch the next blend then, not earlier. Chain: canter -> walk -> stand =
 //   a = { gait: "walk", from: "canter", blend: 0.8 };  b = { gait: "stand", from: "walk", blend: 1, fromPh: EH.gaitPhase(a, tSwitch), d0: EH.travel(a, tSwitch) } (t restarts at 0 for b).
+// EYE + FOAM (round 2, MISSING 13 eyeWhite + 22 horseEye merged): EH.horse({ eyeWhite: 0..1, foam: 0..1 }, t). eyeWhite (alias eyeW; default = the gait's own, heave .15, rear .3) overrides the sclera: 0 = the dark eye, 0.5 = white ring round a
+//   smaller iris, 1 = the iris rolled to the rear corner, ~55 % of the eye white, pink veins, lid shade (the eye widens, the iris wobbles on a 0.45 s cycle). foam 0 (none, default) .. 1: lumps on the bit, a string to the lip,
+//   2 drips, flecks streaming back along the head axis (t drives them). Both are per call, any gait, any view that shows the eye / bit.
 // EH.KEYS = { K0: 0, K1: 0.25, K2: 0.5, K3: 0.75 } : gathered ball | hinds land | stretched line | fores push off.
 // SIZES  withers 160, back (seat line) 156, body chest to buttock 165, head 62 poll to muzzle, neck 78, legs 88 to the belly, hoof 14 long, nose-to-tail 300 at K2.
 // CONTACTS  every hoof calls logFoot (owner "horse.<HR|HL|FR|FL>", sole centre, on "eh.g.<leg>": a ground line that scrolls with travel(), so a planted hoof does not slide); the saddle is a
@@ -389,6 +392,35 @@ function paintG(pcs, o) {
 const lockPts = (r, t, i, wave, flow) => { const dx = t[0] - r[0], dy = t[1] - r[1], L = Math.hypot(dx, dy) || 1, n = [-dy / L, dx / L], A = L * wave, ph = flow + i * 0.9;
   return [r, [r[0] + dx * 0.3 + n[0] * A * Math.sin(ph), r[1] + dy * 0.3 + n[1] * A * Math.sin(ph)], [r[0] + dx * 0.64 + n[0] * A * 1.25 * Math.sin(ph + 1.5), r[1] + dy * 0.64 + n[1] * A * 1.25 * Math.sin(ph + 1.5)], [t[0] + n[0] * A * 0.6 * Math.sin(ph + 3), t[1] + n[1] * A * 0.6 * Math.sin(ph + 3)]]; };
 
+// ---- EYE (MISSING 13 eyeWhite + 22 horseEye, one API: EH.horse({ eyeWhite 0..1, foam 0..1 })): the almond eye opens (2.6 -> 3.7 k tall), the iris shrinks and rolls toward the rear corner, the
+// white shows as a ring round it (about 55 % of the eye at 1: the part not under the iris or the lid shade), pink vein ticks + a lid shade crescent; the iris wobbles on a 0.45 s cycle (from t).
+function eyeSvg(e, k, cosv, EW, t, side) {
+  const ew = (3.9 + 0.5 * EW) * k * cosv, eh = (2.6 + 1.1 * EW) * k, id = "ehe" + (UID++), w = sm(EW / 0.4), rl = TAU * t / 0.45 + side;
+  const shape = `M${f(-ew)},${f(eh * 0.15)} Q${f(-ew * 0.1)},${f(-eh * 1.15)} ${f(ew)},${f(-eh * 0.15)} Q${f(ew * 0.1)},${f(eh * 0.95)} ${f(-ew)},${f(eh * 0.15)}Z`;
+  const ix = ew * (lerp(0.05, -0.36, EW)) + Math.sin(rl) * ew * 0.07 * EW, iy = -eh * 0.05 + Math.cos(rl) * eh * 0.09 * EW, rx = ew * lerp(0.62, 0.3, EW), ry = eh * lerp(0.7, 0.62, EW);
+  let s = `<g transform="translate(${f(e[0])},${f(e[1])}) rotate(-12)"><clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${mix(M.horseS, M.eyeW, w)}"/><g clip-path="url(#${id})">`;
+  if (EW > 0.08) {
+    s += `<path d="M${f(-ew)},${f(eh * 0.15)} Q${f(-ew * 0.1)},${f(-eh * 1.15)} ${f(ew)},${f(-eh * 0.15)} L${f(ew)},${f(-eh * 0.15 + eh * 0.7)} Q${f(-ew * 0.1)},${f(-eh * 0.35)} ${f(-ew)},${f(eh * 0.15 + eh * 0.5)}Z" fill="${mix(M.eyeW, M.horseS, 0.5)}" opacity="${f(0.6 * EW)}"/>`;
+    [[-0.95, 0.1, -0.5, 0.0], [0.95, -0.1, 0.45, -0.25], [-0.7, 0.55, -0.35, 0.3]].forEach(([x0, y0, x1, y1]) => { s += `<path d="M${f(ew * x0)},${f(eh * y0)} Q${f(ew * (x0 + x1) / 2)},${f(eh * (y0 + y1) / 2 + eh * 0.15)} ${f(ew * x1)},${f(eh * y1)}" fill="none" stroke="${mix(M.eyeW, M.flame, 0.45)}" stroke-width="${f(k * 0.22)}" opacity="${f(0.85 * EW)}"/>`; });
+  }
+  s += `<ellipse cx="${f(ix)}" cy="${f(iy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${M.irisM}"/>` + (EW > 0.08 ? `<ellipse cx="${f(ix)}" cy="${f(iy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${INK}" stroke-width="${f(k * 0.3)}" opacity="0.7"/>` : "") + `<circle cx="${f(ix - rx * 0.3)}" cy="${f(iy - ry * 0.45)}" r="${f(k * 0.6)}" fill="${M.flame}" opacity="0.9"/></g><path d="${shape}" fill="none" stroke="${INK}" stroke-width="${f(k * 0.45)}" stroke-linejoin="round"/></g>`;
+  return s;
+}
+// FOAM: lumps on the bit (shade + white), a ropey string to the lip corner, drips, and flecks that stream back along the head axis and fall (1.7 cycles / s); n scales with foam 0..1.
+function foamSvg(bt, lip, nose, poll, k, fm, t, side) {
+  const bx = poll[0] - nose[0], by = poll[1] - nose[1], bl = Math.hypot(bx, by) || 1, ax = bx / bl, ay = by / bl, shade = mix(M.eyeW, M.horseS, 0.4), wh = M.eyeW, sd = side * 7.3;
+  lip = [bt[0] + (lip[0] - bt[0]) * 0.4, bt[1] + (lip[1] - bt[1]) * 0.4];   // the string hangs off the bit toward the lip corner, short
+  let s = "";
+  const n = Math.round(3 + 7 * fm);
+  for (let i = 0; i < n; i++) { const a = hash(sd + i * 1.91) * TAU, r = (0.5 + hash(sd + i * 3.3)) * (1.2 + 1.8 * fm) * k, px = bt[0] + Math.cos(a) * r * 0.9 - ax * k * (0.5 + 2 * fm * hash(i + sd)), py = bt[1] + Math.sin(a) * r * 0.7 + 0.4 * k, rr = (0.8 + 1.1 * hash(sd + i * 5.1)) * (0.55 + 0.7 * fm) * k;
+    s += blob(px + rr * 0.22, py + rr * 0.3, rr, rr * 0.85, a, 900 + i + sd, shade, 0.95) + blob(px, py, rr * 0.92, rr * 0.8, a, 800 + i + sd, wh, 1); }
+  if (fm > 0.2) { const mid = [(bt[0] + lip[0]) / 2, (bt[1] + lip[1]) / 2 + 1.6 * k * fm]; s += `<path d="M${f(bt[0])},${f(bt[1])} Q${f(mid[0])},${f(mid[1])} ${f(lip[0])},${f(lip[1])}" fill="none" stroke="${shade}" stroke-width="${f(k * (0.9 + 0.8 * fm))}" stroke-linecap="round"/><path d="M${f(bt[0])},${f(bt[1] - 0.3 * k)} Q${f(mid[0])},${f(mid[1] - 0.3 * k)} ${f(lip[0])},${f(lip[1] - 0.3 * k)}" fill="none" stroke="${wh}" stroke-width="${f(k * (0.6 + 0.6 * fm))}" stroke-linecap="round"/>`; }
+  const nd = fm > 0.35 ? 2 : 0; for (let i = 0; i < nd; i++) { const x = bt[0] + (i - 0.5) * 2.2 * k, L = (2 + 2.6 * fm + 1.2 * Math.sin(TAU * t * 2.1 + i * 2)) * k; s += `<path d="M${f(x)},${f(bt[1] + k)} L${f(x)},${f(bt[1] + L)}" stroke="${wh}" stroke-width="${f(k * 0.5)}" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(bt[1] + L + 0.2 * k)}" r="${f(k * 0.62)}" fill="${wh}"/>`; }
+  const nf = Math.round(2 + 6 * fm);
+  for (let i = 0; i < nf; i++) { const u = (t * 1.7 + i / nf + hash(sd + i * 2.2) * 0.3) % 1, d = u * (13 + 9 * hash(i + sd)) * k, px = bt[0] + ax * d + (hash(sd + i) - 0.5) * 2 * k, py = bt[1] + ay * d * 0.6 + u * u * 9 * k + (hash(sd + i * 7) - 0.3) * 2 * k, rr = (1.1 - 0.7 * u) * (0.6 + 0.6 * hash(sd + i * 9)) * k * (0.6 + 0.6 * fm); s += blob(px, py, rr, rr * 0.8, 0.3 * i, 700 + i + sd, wh, 0.95 * (1 - u * 0.7)); }
+  return s;
+}
+
 export function horse(st = {}, t = 0) {
   const { units, O, G, V, legGeo } = build(st, t), k = V.k, black = !!st.black, light = st.light ?? "lantern", LC = lightOf(light) ?? lightOf("lantern");
   const key = norm2(st.key ?? [-0.5, -0.85]), lamp = norm2(st.lamp ?? [0.8, 0.25]);
@@ -398,6 +430,7 @@ export function horse(st = {}, t = 0) {
   const wet = st.wet ?? 0, baseC = wet > 0 ? mix(M.horse, M.horseS, wet * 0.5) : M.horse, nearZ = -Math.sign(V.sa || 1) * 12;
   const aPx = (x, y, z = nearZ) => proj(V, O.tf([x, y, z]));
   const mergeHead = Math.abs(V.sa) > 0.9;
+  const EW = cl(st.eyeWhite ?? st.eyeW ?? G.eyeW), FOAM = cl(st.foam ?? 0);   // eyeWhite 0..1 (rolling sclera ring, overrides the gait's eyeW) and foam 0..1 at the bit (EH.horse({ eyeWhite, foam }))
   // ---- BODY: barrel + neck (+ head in side views) + both haunches = one silhouette
   const bodyP = [pieceR(U("barrel"), V), pieceR(U("neck"), V)];
   const hip = [HIP0[0] - 3, HIP0[1] - 2]; for (const z of [-HZ, HZ]) { const c = O.tf([hip[0], hip[1], z]), b = ring(c, [0, 1, 0], Z3, 16, 11, 12).concat(ring(c, [1, 0, 0], Z3, 17, 11, 12), ring(c, [1, 0, 0], [0, 1, 0], 17, 16, 12)); bodyP.push(piece(thin(hull2(b.map((p) => proj(V, p))), 22))); }
@@ -434,8 +467,8 @@ export function horse(st = {}, t = 0) {
     const cloud = (a, b, cc, w, col, ink = true) => `<path d="M${P2(a)} Q${P2(b)} ${P2(cc)}" fill="none" ${ink ? `stroke="${INK}" stroke-width="${f(w + 0.9 * k)}" stroke-linecap="round"/><path d="M${P2(a)} Q${P2(b)} ${P2(cc)}" fill="none" ` : ""}stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round"/>`;
     for (const side of [-1, 1]) {
       if (!vis(side) || black) continue;
-      const e = proj(V, onHead(21, 0.42, side * 0.97)), cosv = Math.max(0.35, Math.abs(V.sa) * 0.8 + 0.3), wide = G.eyeW > 0.5, ew = 3.9 * k * cosv, eh = (wide ? 3.4 : 2.6) * k;
-      hd.push(`<g transform="translate(${f(e[0])},${f(e[1])}) rotate(-12)"><path d="M${f(-ew)},${f(eh * 0.15)} Q${f(-ew * 0.1)},${f(-eh * 1.15)} ${f(ew)},${f(-eh * 0.15)} Q${f(ew * 0.1)},${f(eh * 0.95)} ${f(-ew)},${f(eh * 0.15)}Z" fill="${wide ? M.eyeW : M.horseS}" stroke="${INK}" stroke-width="${f(k * 0.45)}" stroke-linejoin="round"/><ellipse cx="${f(wide ? -ew * 0.2 : ew * 0.05)}" cy="${f(-eh * 0.05)}" rx="${f(ew * (wide ? 0.42 : 0.62))}" ry="${f(eh * 0.7)}" fill="${M.irisM}"/><circle cx="${f(-ew * 0.22)}" cy="${f(-eh * 0.32)}" r="${f(k * 0.6)}" fill="${M.flame}" opacity="0.9"/></g>`);
+      const e = proj(V, onHead(21, 0.42, side * 0.97)), cosv = Math.max(0.35, Math.abs(V.sa) * 0.8 + 0.3);
+      hd.push(eyeSvg(e, k, cosv, EW, t, side));
       const nst = proj(V, onHead(58.5, 0.3, side * 0.95)), nr = (1.5 + 1.8 * G.nost) * k;
       hd.push(`<path d="M${f(nst[0] - nr * 0.9)},${f(nst[1] - nr * 0.2)} Q${f(nst[0])},${f(nst[1] - nr * 1.15)} ${f(nst[0] + nr * 0.8)},${f(nst[1] + nr * 0.5)} Q${f(nst[0] - nr * 0.2)},${f(nst[1] + nr * 0.9)} ${f(nst[0] - nr * 0.9)},${f(nst[1] - nr * 0.2)}Z" fill="${M.mouthIn}" stroke="${INK}" stroke-width="${f(k * 0.35)}" stroke-linejoin="round"/>`);
       const m = [[60, -0.1], [52, -0.5], [44, -0.72], [36, -0.74]].map(([tt, off]) => proj(V, onHead(tt, off, side * 0.98)));
@@ -456,6 +489,8 @@ export function horse(st = {}, t = 0) {
       }
       const br0 = proj(V, onHead(4, 0.9, -0.9)), br1 = proj(V, onHead(4, 0.9, 0.9)); hd.push(`<path d="M${P2(br0)} L${P2(br1)}" stroke="${INK}" stroke-width="${f(k * 1.9)}" stroke-linecap="round"/><path d="M${P2(br0)} L${P2(br1)}" stroke="${M.leather}" stroke-width="${f(k * 1.1)}" stroke-linecap="round"/>`);
     }
+    // foam at the bit (MISSING 22): st.foam 0..1
+    if (FOAM > 0.01 && !black) for (const side of [-1, 1]) if (vis(side)) hd.push(foamSvg(proj(V, O.bit[side < 0 ? 0 : 1]), proj(V, onHead(36, -0.74, side * 0.98)), proj(V, O.nose), proj(V, O.poll), k, FOAM, t, side));
     // ears: leaves from the poll
     for (const e of O.ears) {
       const b = proj(V, e.b), tp = proj(V, e.tip), mdp = [(b[0] + tp[0]) / 2 + (tp[1] - b[1]) * 0.12, (b[1] + tp[1]) / 2 - (tp[0] - b[0]) * 0.12], far = depthOf(V, e.b) < depthOf(V, O.poll) - 0.5;

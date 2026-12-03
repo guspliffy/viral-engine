@@ -1,4 +1,4 @@
-// Erlking: design sheets for the horse (tools/svg2d/lib/legend-erlking-horse.mjs, prefix EH). Pick the sheet with SHEET = turn | gallop | moves | phone | check | blend (gaitBlend 12 fps strip) | blendcheck (8 s board for contactcheck); one still per render:
+// Erlking: design sheets for the horse (tools/svg2d/lib/legend-erlking-horse.mjs, prefix EH). Pick the sheet with SHEET = turn | gallop | moves | phone | check | blend (gaitBlend 12 fps strip) | blendcheck (8 s board for contactcheck) | eye (round 2: eyeWhite 0..1 + foam 0..1 close-ups, then a 12 fps strip); one still per render:
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/eh-sheets.mjs out/eh.mp4 --stills 0.5 --dir out/eh      (SHEET=check: a 14 s board for contactcheck)
 // Background #2a2466, no lettering. Checks: armcheck / handcheck / contactcheck (tools/svg2d/*.mjs <this file> --lib tools/svg2d/lib/legend-erlking-horse.mjs).
 import * as EH from "../../../../tools/svg2d/lib/legend-erlking-horse.mjs";
@@ -6,7 +6,7 @@ import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
 import * as EP from "../../../../tools/svg2d/lib/legend-erlking-people.mjs";
 import { logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], f0: [2400, 1500], k2: [1100, 1000], check: [1080, 800], blend: [2400, 2100], blendcheck: [1080, 800] };
+const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], f0: [2400, 1500], k2: [1100, 1000], check: [1080, 800], blend: [2400, 2100], blendcheck: [1080, 800], eye: [2400, 990] };
 export const [W, H] = SIZES[SHEET];
 export const FPS = 30, DUR = SHEET === "check" ? 14 : SHEET === "blendcheck" ? 8 : 1;
 export const TIMELINE = SHEET === "check"
@@ -91,5 +91,15 @@ function blendcheck(t) {
   const [seg, a] = BSEG.find(([, a, b]) => t >= a && t < b) ?? BSEG[2], s0 = t - a, k = 1.9, y = 640, h = blendHorse(seg, s0, 540, y, k);
   return gnd(0, y, 1080) + h.svg;
 }
-const SHEETS = { turn, gallop, moves, phone, big, f0, k2, blend };
+// MISSING 13 + 22 (EH.horse({ eyeWhite, foam })): row 1 = eyeWhite 0 / .2 / .4 / .6 / .8 / 1 with foam 0 / 0 / .3 / .5 / .8 / 1, side gallop K2, DARK; rows 2-3 = 12 fps strip (t 0..0.92) at eyeWhite .9, foam .8
+function eye() {
+  let s = "", id = 0; const CW = 400, CH = 330, k = 6, base = { view: "side", gait: "gallop", ph: 0.5, light: "dark", lantern: 0, saddle: 0, shadow: 0, k };
+  const cellAt = (i, o, tt, lab) => { const x0 = (i % 6) * CW, y0 = Math.floor(i / 6) * CH;
+    const p0 = EH.horse({ ...base, x: 0, y: 0, ...o }, tt), mid = [(p0.nose.x + p0.poll.x) / 2, (p0.nose.y + p0.poll.y) / 2], h = EH.horse({ ...base, x: x0 + CW / 2 - mid[0], y: y0 + CH / 2 - mid[1] + 20, ...o }, tt);
+    return cell(x0, y0, CW, CH, h.svg + `<text x="${x0 + 10}" y="${y0 + 24}" font-size="18" fill="#9a94d8" font-family="monospace">${lab}</text>`, id++); };
+  [[0, 0], [0.2, 0], [0.4, 0.3], [0.6, 0.5], [0.8, 0.8], [1, 1]].forEach(([ew, fm], i) => { s += cellAt(i, { eyeWhite: ew, foam: fm }, 0.1, `eyeWhite ${ew} foam ${fm}`); });
+  for (let i = 0; i < 12; i++) s += cellAt(6 + i, { eyeWhite: 0.9, foam: 0.8 }, i / 12, `t ${(i / 12).toFixed(2)} (.9, .8)`);
+  return s;
+}
+const SHEETS = { turn, gallop, moves, phone, big, f0, k2, blend, eye };
 export function draw(t) { LK.mood(Number(process.env.THREAT ?? LK.STATE.LF)); EH.resetIds(); return svg(SHEET === "check" ? check(t) : SHEET === "blendcheck" ? blendcheck(t) : SHEETS[SHEET](t)); }

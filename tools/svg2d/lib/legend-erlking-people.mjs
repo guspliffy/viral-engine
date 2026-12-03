@@ -6,7 +6,7 @@
 // Deterministic: hash() seeds only, no Math.random, no clock (time comes in as o.t / pose.t).
 //
 // USAGE
-//   const fa = EP.father({ light: "lantern" | "moon" | "dark" | "farm", hat: true, wind: 0..1, t });   const lu = EP.lukas({ light, cold 0..1, t, swing deg, hoodFrost 0..1, cover 0..1, gap 0..1 });   // cover = the father's cloak pulled over the hood (0 none .. 1 over the tip), gap = the face opening in it (peeks)
+//   const fa = EP.father({ light: "lantern" | "moon" | "dark" | "farm", hat: true, wind: 0..1, t });   const lu = EP.lukas({ light, cold 0..1, t, swing deg, hoodFrost 0..1, cover 0..1, gap 0..1, crush 0..1 });   // cover = the father's cloak pulled over the hood (0 none .. 1 over the tip), gap = the face opening in it (peeks)
 //   const mo = EP.mother({ light: "farm" });          ch = { name, prop: SETS[name], o }
 //   svg = EP.drawFigure(ch, pose, at)                  at = { x, y, k, yaw, rot, owner, on }: x, y = the origin in px (standing: the ground point under the
 //        figure; riding: the seat point on the saddle), k = px per HEAD HEIGHT (father 27 u, Lukas 22.7 u, mother 25.6 u; 1 u = 1 cm), yaw deg (0 = facing
@@ -24,6 +24,7 @@
 //   from the father's). EP.anchors(ch, pose, at) -> { seat, hip, head, wristL, wristR, gripL, gripR } px (horse lib: reins end = gripL).
 // PROPS: EP.lamp(x, y, k, o) the mother's farm lamp (origin = the ring, k = px per u), EP.lampGlow, EP.lampHeld(ch, pose, at, o) -> { glow, body, x, y }
 //   (ring on the R hand's grip point via contacts.mjs heldProp), EP.mitten(x, y, k, o), EP.saddleLine(x, y, k) (sheet placeholder saddle, horn at EP.HORN).
+// ROUND 2 MOTIONS (strips: ep-sheets SHEET=strips4): EP.recoilMotion(t, { carry, hold, deg, open }) (11), EP.crushMotion(t) + EP.lukas({ crush }) (21), EP.dismountMotion(t) + EP.holdAt(fa, fp, atF, lu, lp) (23): each documented above its function.
 // LOGS: every arm logArm, every hand logHand, every head logHead (limbs.mjs), standing feet logFoot (contacts.mjs): armcheck / handcheck / contactcheck see them.
 import * as LK from "./legend-erlking-look.mjs";
 import { headPath, talkMouth, resetIds as resetLegend } from "./legend.mjs";
@@ -522,6 +523,19 @@ function wrapSvg(R, carry, Lt) {
   return s;
 }
 
+// MISSING 21 crush (the cloak round both): o.crush 0..1 on EP.lukas. The father's cloak swings from his near shoulder / chest edge over the boy's body down to the end of the wrap (a mound that
+// grows with crush); drawn in the boy's call over the wrap, under the father's hand on the jaw and the boy's head. Needs the father drawn first (LAST.father).
+function crushSvg(R, cr, Lt) {
+  const FA = LAST.father; if (!FA || !R.wrap) return "";
+  const W = R.wrap, a = R.loc(fatherAnchor("fShoulder")), b = R.loc(fatherAnchor("fEdge")), lv = R.levels, nn = W.nn, top = lv[0].c, c = cl(cr, 0, 1);
+  const sh = (p, q) => lp(p, q, c);   // 0 = folded away into the wrap start, 1 = full
+  const pts = [add(top, mul(nn, -W.W * 1.05)), sh(W.st, a), sh(W.st, add(a, [0, 6])), sh(W.st, b), sh(W.st, add(lp(b, W.end, 0.5), mul(nn, W.W * 0.35))), add(W.end, mul(nn, W.W * 0.9)), add(W.end, mul(W.ax, 8)), add(W.end, mul(nn, -W.W * 0.9)), add(lp(W.st, W.end, 0.5), mul(nn, -W.W * 1.25))];
+  let q = paint(pts, M.cloak, M.cloakS, Lt, { seed: 191, dabs: 16, dabCols: [M.cloakS, mix(M.cloak, M.rimC, 0.2)], dabLen: 4, dabW: 0.9, inkW: 1, per: 6 });
+  q += qline(sh(W.st, b), lp(sh(W.st, b), W.end, 0.5), add(W.end, mul(nn, W.W * 0.9)), 2.6 * c, M.lining, 0.9);   // the turned lining edge across both
+  [0.25, 0.5, 0.75].forEach((u, i) => { const p = lp(sh(W.st, a), W.end, u); q += `<path d="M${P(add(p, mul(nn, -W.W * 0.8)))} L${P(add(add(p, mul(W.ax, 4)), mul(nn, (i - 1) * 3)))} L${P(add(p, mul(nn, -W.W * 0.3)))} Z" fill="${M.cloakS}" opacity="0.65"/>`; });
+  return q;
+}
+
 // MISSING 3 (cover): the father's cloak pulled up over the boy's hood. cover 0..1 = how high the edge is (top y in the head frame 15 -> -33 u: 0 = none, 0.48 = 10 u under the hood point, 1 = 25 u further up, over the hood tip);
 // gap 0..1 = the face opening cut into it (0 shut, 1 = the whole hood opening, for the peeks 9-12). Drawn in the boy's head frame (rotates with the head tilt), over the hood, under his front hand.
 function coverSvg(R, cov, gap, Lt) {
@@ -589,7 +603,7 @@ function drawFigureRaw(ch, pose = {}, at = {}) {
   const legOrder = farSide ? [farSide, nearSide] : ["L", "R"];
   if (pose.seated && who === "father" && Math.abs(Math.sin(R.th)) > 0.5 && !pose.bothLegs) legOrder.splice(0, 1);   // astride in profile: the near leg only (the far one is behind the horse)
   const legsSvg = (who === "lukas" && at.carry === "A") ? "" : legOrder.map((S) => legSvg(R, S, legCols, R.Lt, { seated: pose.seated })).join("");
-  if (!pose.seated && who !== "lukas" || (who === "lukas" && !at.carry)) for (const S of ["L", "R"]) logFoot({ owner: `${at.owner ?? who}.${S}`, at: R.px(lp(R.legs[S].heel, R.legs[S].toe, 0.5)), planted: true, on: at.on });
+  if (!pose.seated && who !== "lukas" || (who === "lukas" && !at.carry)) for (const S of ["L", "R"]) logFoot({ owner: `${at.owner ?? who}.${S}`, at: R.px(lp(R.legs[S].heel, R.legs[S].toe, 0.5)), planted: !pose.airFeet, on: pose.airFeet ? undefined : at.on });   // airFeet (dismount slide): not on the floor yet
   let s = "";
   if (who === "father") {
     if (R.back) { s += legsSvg + fatherBody(R, o) + ["L", "R"].filter((S) => R.arms[S]).map(armOut).join("") + cloakBack(R, o) + fatherCape(R) + neckSvg(R, adultSkin(), M.skinS, R.Lt) + headSvg(R, E, R.Lt); logHeadOf(R); LAST.father = { R, ch, pose, at }; return group(R, s); }
@@ -611,7 +625,7 @@ function drawFigureRaw(ch, pose = {}, at = {}) {
     if (!carried) { s += near.map(armOut).join("") + neckSvg(R, M.skin, M.skinS, R.Lt) + headSvg(R, E, R.Lt) + cov; logHeadOf(R); return group(R, s); }
     // carried: wrap over the body, the father's hands that touch the boy (computed from the boy), then the boy's arms marked out / near, then his head
     let wrap = at.carry ? wrapSvg(R, at.carry, R.Lt) : "";
-    s += wrap;
+    s += wrap + (o.crush > 0.01 ? crushSvg(R, o.crush, R.Lt) : "");   // crush: the father's cloak drawn round both (MISSING 21)
     let fatherSvg = "";
     const FA = LAST.father;
     if (FA) {
@@ -726,6 +740,58 @@ export function foldMotion(id, t = 0) {
   return { carry: "A", cover, gap: 0,
     father: { twist: -10, head: { yaw: -60 }, expr: { open: 1.05, brow: 0.2, look: -0.4 }, hands: { R: { on: "hood", pose: "grip", ang: -10, off: [0, top + 18] } } },
     lukas: { expr: { open: lerp(1.1, 0.6, p), brow: 0.5 } } };
+}
+
+// ---- ROUND 2 MOTIONS (recoil, crush, dismount). Each returns plain pose pieces like foldMotion: spread them into EP.ride(...) / your own pose; t = seconds from the start of the move.
+// MISSING 11 recoil (Lukas, carry C by default): EP.recoilMotion(t, { carry, hold 0..1 (fraction of the 12 deg that stays after the settle, 0), deg 12, open [0.15, 1.3] }) -> { carry, lukas, r }.
+//   The upper body (spine `bend`) goes back `deg` in 3 frames (0.1 s, ease out), then settles 0.3 s (0.1 -> 0.4 s) to `hold` with a 10 % forward overshoot. lukas = { bend, side, head: { nod }, expr? } for EP.ride("lukas", { carry, ...m.lukas });
+//   `open` = [a, b]: eyes open a -> b in 2 frames (shot 24). The father's hand on the boy's shoulder follows by itself. After 0.4 s: constant.
+export function recoilMotion(t = 0, o = {}) {
+  const deg = o.deg ?? 12, hold = o.hold ?? 0, u = cl(t / 0.1, 0, 1), s = ss((t - 0.1) / 0.3), r = (1 - (1 - u) * (1 - u)) * (hold + (1 - hold) * (1 - s)) - 0.1 * Math.sin(Math.PI * s) * (t > 0.1 && t < 0.4 ? 1 : 0);
+  const lukas = { bend: -deg * 0.5 * r, side: deg * 0.87 * r, head: { nod: -5 * r } };   // 12 deg total back: half along the spine, half sideways (the boy faces the camera in carry C, a pure forward-back lean would not show on screen)
+  if (o.open) lukas.expr = { open: lerp(o.open[0], o.open[1], cl(t / (2 / 30), 0, 1)), brow: 0.6 * u };
+  return { carry: o.carry ?? "C", r, lukas };
+}
+// MISSING 21 crush (shot 43, 0.5 s): the father pulls the boy to his chest. Start = the F49 jaw cup (carry B). EP.crushMotion(t) -> { carry: "B", at, father, lukas, crush }:
+//   torso +15 deg (lean 26 -> 41), the R arm draws the boy 12 u up (rideAt `at: { dp: [0, 5 -> 17, -6], drot: 26 }`), the palm stays on the jaw (hands.R on "jaw", add `touch: "<lukas owner>"`),
+//   and `crush` 0..1 = the cloak round both (pass it to EP.lukas({ crush })). Ease: smoothstep over 0..0.5 s, then held. Use: atL = EP.rideAt(atF, m.carry, null, m.at).
+export function crushMotion(t = 0) {
+  const p = ss(t / 0.5);
+  return { carry: "B", crush: p, at: { dp: [0, lerp(5, 17, p), -6], drot: 26 },
+    father: { lean: lerp(26, 41, p), head: { nod: lerp(30, 34, p) }, expr: { open: 1, brow: 1, talk: 0, look: -0.3, lookY: 0.8 }, hands: { R: { on: "jaw", pose: "palm", ang: 30 } } },
+    lukas: { head: { nod: lerp(-35, -40, p) }, expr: { open: 0.6, cold: 0.8, look: 0.4 }, hands: { R: { at: [-2, 34, 9], pose: "grip", fx: { fist: 1, frost: 0.8 } } } } };
+}
+// MISSING 23 dismount (shot 52, 10.3 "the slide down"): EP.dismountMotion(t) -> { father, lukas, landed, rootY, saddleU: 156 }. The father (standing figure, origin = the GROUND point he lands on, yaw ~60 facing the camera side) starts on the
+//   saddle (pelvis 164 u up), the boy across both forearms: 0.2-0.4 the right leg swings up over the pommel (hip 105), 0.4-0.6 it comes down the flap beside the left, 0.5-0.95 he slides down the flap (ease-in, gravity),
+//   feet LAND at 0.95 (planted from then, ankles fixed: root solved from the leg angles), 0.95-1.3 the knees take it (hip +14, knee +28, pitch +5) and settle. Before 0.95 pose.airFeet logs the feet planted:false.
+//   pelvis fall = 164 -> ~90 u (72 u; the 100 u of the design is the leg's travel along the flap from over the pommel). Draw the saddle / horse at saddleU above the ground point (saddle top = at.y - 156 k/27... = 156 u).
+//   Use: fp = m.father, lp = m.lukas; atL = EP.holdAt(fa, fp, atF, lu, lp, { lrot }); draw EP.drawFigure(fa, fp, atF) then EP.drawFigure(lu, lp, atL). Feet log on atF.on.
+export const DISMOUNT_LAND = 0.95;
+export function dismountMotion(t = 0, o = {}) {
+  const F = FIG.father, LAND = DISMOUNT_LAND, seatY = 164, plant = (hp, kn) => { const a = hp * D2R, sa = (hp - kn) * D2R; return [-(F.thigh * Math.sin(a) + F.shin * Math.sin(sa)), F.ankle + F.thigh * Math.cos(a) + F.shin * Math.cos(sa)]; };
+  const HANG = [6, 10], seated = { hip: 60, knee: 80, splay: 8, foot: -12 }, over = ss((t - 0.2) / 0.2) * (1 - ss((t - 0.4) / 0.2)), down = ss((t - 0.4) / 0.2);
+  let legs, root, pitch = lerp(14, 6, ss((t - 0.5) / 0.45)), air = t < LAND;
+  if (t < LAND) {
+    const R = { hip: lerp(lerp(60, 105, over), HANG[0], down), knee: lerp(lerp(80, 55, over), HANG[1], down), splay: lerp(8, 0, down), foot: lerp(-12, 0, down) };
+    const Lg = { hip: lerp(60, HANG[0], down), knee: lerp(80, HANG[1], down), splay: lerp(8, 0, down), foot: lerp(-12, 0, down) };
+    legs = { L: Lg, R }; const [zL, yL] = plant(HANG[0], HANG[1]), u = cl((t - 0.5) / (LAND - 0.5), 0, 1);
+    root = [0, lerp(seatY + 3 * over, yL, Math.pow(u, 1.5)), lerp(0, zL, ss(u))];
+  } else {
+    const s = cl((t - LAND) / 0.35, 0, 1), dip = Math.sin(Math.PI * s), hp = HANG[0] + 14 * dip, kn = HANG[1] + 28 * dip, [z, y] = plant(hp, kn);
+    legs = { L: { hip: hp, knee: kn }, R: { hip: hp, knee: kn } }; root = [0, y, z]; pitch += 5 * dip;
+  }
+  const father = { ...stand(t), root, pitch, bend: 4, airFeet: air, legs, head: { nod: 26, yaw: -6, tilt: 0 }, expr: { open: 1, brow: 0.3 }, hands: { R: { on: "shoulder", pose: "palm", ang: 20, elbow: -1 }, L: { on: "knee", pose: "palm", ang: 20 } } };
+  const lukas = { t, seated: true, faceVisible: true, root: [0, 6, 0], pitch: 0, head: { nod: -20, tilt: 0 }, expr: { open: 0.85, look: 0.4, lookY: -0.3 }, legs: { L: { hip: 10, knee: 80 }, R: { hip: 14, knee: 84 } }, hands: { R: { at: [-2, 34, 9], pose: "grip", fx: { fist: 1, frost: 0.8, halo: 9 } }, L: { hide: true } } };
+  return { father, lukas, landed: t >= LAND, rootY: root[1], saddleU: 156 };
+}
+// the boy across the father's forearms (F53 / A54 / A55 / dismount): where Lukas's origin goes so his hair point sits a hand's breadth below the father's mouth (o.bury: on the mouth). Two passes from the father's joints.
+//   atL = EP.holdAt(fa, fp, atF, lu, lp, { lrot 0, bury false }) -> the `at` for the boy's drawFigure (carry "B", yaw -50, rot 74 + lrot). The father faces screen-right (yaw 0..180).
+export function holdAt(fa, fp, atF, lu, lp, o = {}) {
+  const ku = atF.k / UHH.father, rot = 74 + (o.lrot ?? 0), atL0 = { x: atF.x, y: atF.y - 120 * ku, k: UHH.lukas * ku, yaw: -50, rot, owner: atF.lukasOwner ?? "lukas", carry: "B" };
+  const fh = joints(fa, fp, atF).Jp.head, hhF = UHH.father * ku, mouth = [fh[0] + 0.22 * hhF, fh[1] + 0.34 * hhF];
+  const lh = joints(lu, lp, atL0).Jp.head, a = rot * D2R, up = [Math.sin(a), -Math.cos(a)], hair = [lh[0] + up[0] * 0.5 * UHH.lukas * ku, lh[1] + up[1] * 0.5 * UHH.lukas * ku];
+  const want = o.bury ? [mouth[0] - 0.08 * hhF, mouth[1] + 0.2 * hhF] : [mouth[0] + 0.62 * hhF, mouth[1] + 0.72 * hhF];
+  return { ...atL0, x: atL0.x + want[0] - hair[0], y: atL0.y + want[1] - hair[1] };
 }
 export function joints(ch, pose, at) {
   const R = rig(ch, pose, at); arms(R); const J = {}, Jp = {};

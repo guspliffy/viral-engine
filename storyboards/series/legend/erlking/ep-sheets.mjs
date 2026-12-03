@@ -2,6 +2,7 @@
 // Pick the sheet with SHEET = turn | poses | phone | ride (one rider cell + two faces, for the comparison) | gift (I10 close-up, FABLE-SOL-FIT 29-33: the boy's bare hand 700 px, cloak folds, sleeve + mitten, frost sprigs, flower); one still per render:
 // SHEET=fold: the E19 fold (0-0.7 s) and C5 pull (1.0-1.5 s) at 12 fps (EP.foldMotion); SHEET=motion: the same as a 3 s board for armcheck / handcheck / contactcheck; SHEET=cover: EP.lukas({ cover, gap });
 // SHEET=giftclose: EP.giftHand({ close, out }).
+// ROUND 2 (fix-libs-4): SHEET=strips4 = 12 fps strips of EP.recoilMotion (11), EP.crushMotion (21), EP.dismountMotion (23); SHEET=motion now runs E19, C5, recoil, crush, dismount (6 s) for armcheck / handcheck / contactcheck.
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/ep-sheets.mjs /tmp/ep.mp4 --stills 0.5 --dir /home/user/erlking-look/people
 // Background #2a2466 (cells take the light state's night tone), no lettering. Checks (TIMELINE = one shot per sheet; SHEET=poses is the full set):
 //   SHEET=poses node tools/svg2d/armcheck.mjs <this file> --lib tools/svg2d/lib/legend-erlking-people.mjs   (and handcheck.mjs, contactcheck.mjs)
@@ -13,10 +14,10 @@ import { surface, logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 import * as E from "../../../../tools/svg2d/lib/legend-erlking-sets.mjs";   // the set's saddle prop (blanket 3 u cloth, item 16), read-only
 import * as ED from "../../../../tools/svg2d/lib/legend-erlking-daughters.mjs";   // flower() for the gift sheet, read-only
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 1900], poses: [3600, 5300], phone: [360, 640], ride: [1800, 900], gift: [1080, 1920], fold: [2700, 1680], motion: [450, 420], cover: [1800, 1400], giftclose: [2080, 1040] };
+const SIZES = { turn: [2600, 1900], poses: [3600, 5300], phone: [360, 640], ride: [1800, 900], gift: [1080, 1920], fold: [2700, 1680], motion: [450, 420], cover: [1800, 1400], giftclose: [2080, 1040], strips4: [2700, 2100] };
 export const [W, H] = SIZES[SHEET];
-export const FPS = 30, DUR = SHEET === "motion" ? 3 : 1;
-export const TIMELINE = SHEET === "motion" ? [{ id: "E19", at: 0, end: 1.2, cut: "time" }, { id: "C5", at: 1.2, end: 3, cut: "time" }] : [{ id: SHEET, at: 0, end: 1, cut: "time" }];
+export const FPS = 30, DUR = SHEET === "motion" ? 6 : 1;
+export const TIMELINE = SHEET === "motion" ? [{ id: "E19", at: 0, end: 1.2, cut: "time" }, { id: "C5", at: 1.2, end: 3, cut: "time" }, { id: "recoil", at: 3, end: 3.6, cut: "time" }, { id: "crush", at: 3.6, end: 4.3, cut: "time" }, { id: "dismount", at: 4.3, end: 6, cut: "time" }] : [{ id: SHEET, at: 0, end: 1, cut: "time" }];
 export const probe = () => ({ faces: [], captions: [] });
 const BG = "#2a2466", LINE = "#4a428f";
 const STATE = { lantern: 0.1, moon: 0.3, dark: 0.85, farm: -0.6 };
@@ -41,7 +42,7 @@ function turn() {
 // ---- riders: father + Lukas on the placeholder saddle (o: yaw, s px per u, light, carry, father {...ride opts}, lukas {...}, rot, wind, hat, cold, swing)
 function riders(o) {
   const ku = o.s ?? 3.2, atF = { x: o.x, y: o.y, k: 27 * ku, yaw: o.yaw ?? 70, rot: o.rot ?? 0, owner: `father${o.id}`, lukasOwner: `lukas${o.id}` };
-  const light = o.light ?? "lantern", fa = EP.father({ light, hat: o.hat !== false, wind: o.wind ?? 1, t: o.t ?? 0.2 }), lu = EP.lukas({ light, cold: o.cold ?? 0, swing: o.swing ?? -14, t: 1, hoodFrost: o.hoodFrost ?? 0, cover: o.cover ?? 0, gap: o.gap ?? 0 });
+  const light = o.light ?? "lantern", fa = EP.father({ light, hat: o.hat !== false, wind: o.wind ?? 1, t: o.t ?? 0.2 }), lu = EP.lukas({ light, cold: o.cold ?? 0, swing: o.swing ?? -14, t: 1, hoodFrost: o.hoodFrost ?? 0, cover: o.cover ?? 0, gap: o.gap ?? 0, crush: o.crush ?? 0 });
   const carry = o.carry ?? "A", atL = EP.rideAt(atF, carry, null, o.at ?? {});
   const fp = EP.ride("father", { carry, bounce: 0, ...(o.father ?? {}) }), lp = EP.ride("lukas", { carry, ...(o.lukas ?? {}) });
   logProp({ id: `seat${o.id}`, at: [o.x, o.y], free: "sheet saddle placeholder" });
@@ -155,7 +156,26 @@ function fold() {   // E19 t 0..1.08 and C5 t 0.75..1.67 at 12 fps, 6 per row, e
   cells.forEach(([id, t], i) => { const x0 = (i % 6) * CW, y0 = Math.floor(i / 6) * 840 / 2; s += cell(x0, y0, CW, CH, "lantern", () => foldCell(id, t, x0 + 210, y0 + 290, 2.7, `${id}${i}`) + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="20" fill="#9a94d8" font-family="monospace">${id} ${t.toFixed(2)}</text>`); });
   return s;
 }
-function motion(t) { const sh = TIMELINE.find((x) => t >= x.at && t < x.end) ?? TIMELINE[0]; CID = 0; return cell(0, 0, 450, 420, "lantern", () => foldCell(sh.id, t - sh.at, 210, 290, 2.7, sh.id)); }
+// ---- ROUND 2: recoil (11), crush (21), dismount (23)
+function recoilCell(t, x, y, sc, key) { const m = EP.recoilMotion(t, { open: [0.15, 1.3] }); return riders({ id: key, x, y, s: sc, carry: m.carry, light: "moon", lukas: m.lukas }); }
+function crushCell(t, x, y, sc, key) { const m = EP.crushMotion(t); m.father.hands.R.touch = `lukas${key}`; return riders({ id: key, x, y, s: sc, carry: m.carry, light: "dark", cold: 0.8, crush: m.crush, at: m.at, father: m.father, lukas: m.lukas }); }
+function dismountCell(t, x0, y0, w, h, sc, key) {   // the horse is a placeholder barrel + the sheet saddle at 156 u; the father lands on the ground line at the cell middle
+  const m = EP.dismountMotion(t), gy = y0 + h - 24, x = x0 + w / 2 + 40, id = `dg${key}`, fa = EP.father({ light: "farm", hat: false, wind: 0.2, t: 0.3 }), lu = EP.lukas({ light: "farm", cold: 1, swing: 30, t: 1 });
+  const atF = { x, y: gy, k: 27 * sc, yaw: 60, owner: `father${key}`, lukasOwner: `lukas${key}`, on: id }, atL = EP.holdAt(fa, m.father, atF, lu, m.lukas, {});
+  const hs = (v) => `<rect x="${f2(x - 78 * sc)}" y="${f2(gy - (156 - v) * sc)}" width="${f2(9 * sc)}" height="${f2(v * sc)}" rx="${f2(3 * sc)}" fill="#1c1840"/>`;
+  const horse = `<ellipse cx="${f2(x - 8 * sc)}" cy="${f2(gy - 120 * sc)}" rx="${f2(85 * sc)}" ry="${f2(38 * sc)}" fill="#171233" stroke="#0b0918" stroke-width="2"/>` + hs(85) + hs2(x + 55 * sc, gy, sc) + `<path d="M${f2(x + 60 * sc)},${f2(gy - 135 * sc)} l${f2(30 * sc)},${f2(-45 * sc)} l${f2(16 * sc)},${f2(10 * sc)} l${f2(-12 * sc)},${f2(55 * sc)} Z" fill="#171233" stroke="#0b0918" stroke-width="2"/>`;
+  return gnd(x0, gy, w, id) + horse + E.saddle(x - 5 * sc, gy - 156 * sc + 2 * sc, sc, {}) + EP.drawFigure(fa, m.father, atF) + EP.drawFigure(lu, m.lukas, atL);
+}
+const f2 = (v) => Math.round(v * 100) / 100, hs2 = (xx, gy, sc) => `<rect x="${f2(xx)}" y="${f2(gy - 85 * sc)}" width="${f2(9 * sc)}" height="${f2(85 * sc)}" rx="${f2(3 * sc)}" fill="#1c1840"/>`;
+function motionCell(id, t, x0, y0, key) { if (id === "recoil") return recoilCell(t, x0 + 210, y0 + 290, 2.7, key); if (id === "crush") return crushCell(t, x0 + 210, y0 + 290, 2.7, key); if (id === "dismount") return dismountCell(t, x0, y0, 450, 420, 1.5, key); return foldCell(id, t, x0 + 210, y0 + 290, 2.7, key); }
+function motion(t) { const sh = TIMELINE.find((x) => t >= x.at && t < x.end) ?? TIMELINE[0]; CID = 0; return cell(0, 0, 450, 420, sh.id === "crush" ? "dark" : sh.id === "dismount" ? "farm" : "lantern", () => motionCell(sh.id, t - sh.at, 0, 0, sh.id)); }
+function strips4() {   // row 1 recoil t 0..0.42 (12 fps), row 2 crush t 0..0.5 (0.1 steps), rows 3-5 dismount t 0..1.42 (12 fps)
+  let s = ""; CID = 0; const CW = 450, CH = 420, put = (i, id, t, light) => { const x0 = (i % 6) * CW, y0 = Math.floor(i / 6) * CH; s += cell(x0, y0, CW, CH, light, () => motionCell(id, t, x0, y0, `${id}${i}`) + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="20" fill="#9a94d8" font-family="monospace">${id} ${t.toFixed(2)}</text>`); };
+  for (let i = 0; i < 6; i++) put(i, "recoil", i / 12, "moon");
+  for (let i = 0; i < 6; i++) put(6 + i, "crush", i * 0.1, "dark");
+  for (let i = 0; i < 18; i++) put(12 + i, "dismount", i / 12, "farm");
+  return s;
+}
 function cover() {   // the cloak over the hood: cover 0 / 0.48 / 1 (gap 0), 1 with gap 0.5, 1 with gap 1 (the peek), 0.7 with gap 1
   let s = ""; CID = 0; const CW = 600, CH = 700;
   [[0, 0], [0.48, 0], [1, 0], [1, 0.5], [1, 1], [0.7, 1]].forEach(([cv, gp], i) => { const x0 = (i % 3) * CW, y0 = Math.floor(i / 3) * CH; s += cell(x0, y0, CW, CH, "lantern", () => riders({ id: `CV${i}`, x: x0 + 300, y: y0 + 470, s: 4.4, cover: cv, gap: gp, father: { expr: { open: 1 } }, lukas: { expr: { open: 1.1, brow: 0.5 } } }) + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="22" fill="#9a94d8" font-family="monospace">cover ${cv} gap ${gp}</text>`); });
@@ -166,5 +186,5 @@ function giftclose() {   // giftHand close 0 .33 .66 1 (out 1) and out 0 .25 .5 
   [[0, 1], [0.33, 1], [0.66, 1], [1, 1], [0, 0], [0, 0.25], [0, 0.5], [0, 0.75]].forEach(([cl, ou], i) => { const x0 = (i % 4) * CW, y0 = Math.floor(i / 4) * CH; s += cell(x0, y0, CW, CH, "dark", () => `<rect x="${x0}" y="${y0}" width="${CW}" height="${CH}" fill="${LK.mix(LK.M.sky1, LK.M.sky0, 0.35)}"/>` + EP.giftHand(x0 + 260, y0 + 300, 12, { cold: 0.85, light: "dark", id: `C${i}`, swing: -4, close: cl, out: ou }).svg + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="22" fill="#9a94d8" font-family="monospace">close ${cl} out ${ou}</text>`); });
   return s;
 }
-const SHEETS = { turn, poses, phone, ride, gift, fold, motion, cover, giftclose };
+const SHEETS = { turn, poses, phone, ride, gift, fold, motion, cover, giftclose, strips4 };
 export function draw(t) { EP.resetIds(); CID = 0; const b = SHEETS[SHEET](t); LK.mood(0.1); return svg(b); }
