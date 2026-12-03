@@ -68,6 +68,34 @@ folklore video looks like La Lechuza (ep02) and Night Marchers. Refs: project fi
   the two is a FIX.
 - Design check: Fable compares the combined sheets with the two ref sheets side by side; "below Lechuza" is a FIX.
 
+## The crime look (Jonny, 3 Dec 2026: "id like the crime videos to have this style again ... with also the love to detail and image we had there")
+
+Every crime video looks like the first look we found: the dancing plague test and Hinterkaifeck (29 Nov 2026). Jonny,
+3 Dec 2026: "the crime video should have their own style its the first style we figured out with the dancing plague".
+Later crime videos drifted to thin flat vector people on flat sets; that drift is the fault this section stops. Refs:
+project files `videos/old-cartoon/tests/oldcel-dancing-test-v4.mp4` (+ `-v4-sheet.jpg`),
+`videos/old-cartoon/hinterkaifeck/design/design-sheet-v3.jpg`, `videos/old-cartoon/hinterkaifeck/hinterkaifeck-final.mp4`.
+- **Start from the old code, not from zero:** `tools/svg2d/lib/oldcel.mjs` (inks, eyes, hands, textures, depth),
+  `crime-hk.mjs` (`person` and the `*Head` functions: how a face is built), `crime-hk-rooms.mjs` (pinhole-3D rooms,
+  `mkCam`, light and grade), `tools/svg2d/scenes/oldcel-dancing-test.mjs` (outdoor 3D world, camera takes) and
+  `tools/svg2d/oldcel-finish.mjs` (old-film pass); a builder reads those functions before drawing anything new.
+- **People: old hand-inked cel caricatures:** big round heads, pink-flushed skin, big noses, heavy-lidded eyes, deep
+  brows, wrinkles and moustaches on adults, small sturdy bodies in coats, heavy even dark ink, one cel shade on the side
+  away from the light. Young people stay round and likeable in the same language. Built as kit skins (`look: "oldcel"`,
+  `tools/svg2d/lib/kit/SKIN-RULES.md`), so moves come from the kit.
+- **Sets: solid lit 3D places, not flat backdrops:** rooms and outdoor places are pinhole-3D volumes (plank walls,
+  beams, floors, trees as solid trunks, water planes) with sun-direction cel tones, cast shadows, haze and depth of field.
+- **The camera travels through the set** while the narrator talks (crane, fly-through, push, orbit; Rick's Clips),
+  flat 2D people standing inside the 3D place; a locked flat frame is the exception.
+- **Warm light pools against the dark:** lanterns, lamps and windows make warm pools; night is blue-brown, not black;
+  the old-film finish (grain, gate weave, vignette) on every frame.
+- **Love in every frame:** texture and story props placed one by one (plank grain, hay, plaster cracks, a tin mug, a
+  checked quilt, keys on a nail); ≥3 story props per set; no frame is an empty field.
+- **Never borrows from the folklore look** (painterly brush patches, MOODS colour-by-beat tints, `legend.mjs` people,
+  slim almond-eyed figures), and folklore never borrows from this one. A sheet that mixes the two is a FIX.
+- Design check: Fable compares the combined sheets with the Hinterkaifeck v3 sheet side by side; "below Hinterkaifeck"
+  is a FIX.
+
 ## A0. The order of work (most fixes came from skipping steps 1-5)
 
 Most of the 45 fixes were about the view, the size, the body build or the light. Only a handful asked for more detail,
