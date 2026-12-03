@@ -3,8 +3,9 @@
 //   BOSHEET=people node tools/svg2d/render.mjs tools/svg2d/scenes/bodom-people-sheet.mjs out/bodom/design/raw/people-sheet.mp4 --stills 0.5 --dir out/bodom/design/raw
 // Deterministic: clip time only. Labels on the margin only.
 import * as B from "../lib/crime-bodom-people.mjs";
+import { surface } from "../lib/contacts.mjs";
 const MODE = process.env.BOSHEET || "people";
-const SZ = { poses: [3000, 1400], people: [2000, 3000], "people-b": [3400, 3000], strip: [3040, 760], faces: [3000, 2300], killer: [3000, 2000], frame0: [1080, 1920], motion: [3000, 2900], phone: [1440, 1280], feet: [2400, 1500], strips: [3000, 3000] };
+const SZ = { poses: [3300, 1440], people: [2300, 3000], "people-b": [3400, 3000], strip: [3040, 760], faces: [3000, 2300], killer: [3000, 2000], frame0: [1080, 1920], motion: [3000, 2900], phone: [1440, 1280], feet: [2400, 1500], strips: [3000, 3000] };
 export const [W, H] = SZ[MODE] || [3000, 2000];
 export const FPS = 30, DUR = 1;
 let BODY = "", TT = 0;
@@ -16,7 +17,8 @@ const hk = (id, hpx) => hpx / B.headPx(id);
 const e0 = { blink: 0 };
 const rowFig = (id, y, hpx, o = {}, x0 = 0) => { const k = hk(id, hpx), poses = Object.keys(B.POSES[id]); let s = "";
   const v = [{ q: 0 }, { q: 0.7 }, { side: 1 }, { back: true }], dx = 2.8 * hpx;
-  v.forEach((vv, i) => { const x = x0 + 120 + i * dx; s += fl(x, y, 0.8 * hpx) + at(B.cast(id, { k, e: e0, ...o, ...vv }), x, y, k); });
+  v.forEach((vv, i) => { const x = x0 + 120 + i * dx; s += fl(x, y, 0.8 * hpx) + (vv.side && !o.variant ? at(B.rig(id, { ...B.POSE.stand, x: 0, y: -0.51 * B.H(id) }, { k, at: [x, y], ground: true }), x, y, k) : at(B.cast(id, { k, e: e0, ...o, ...vv }), x, y, k)); });
+  if (id === "nils" && !o.variant) { const x = x0 + 120 + 7 * dx + 20; s += fl(x, y, 0.9 * hpx) + at(B.cast("nils", { k, variant: "helmet", q: 0.7, e: { ...e0, look: [0.3, 0] } }), x, y, k) + lab("helmet + goggles (7-8)", x - 90, y + 36, 22); }
   poses.slice(0, 3).forEach((p, i) => { const x = x0 + 120 + (4 + i) * dx + 20; s += fl(x, y, 0.9 * hpx) + at(B.cast(id, { k, pose: p, e: e0, ...o }), x, y, k) + lab(p, x - 60, y + 36, 22); });
   return s + lab(id + (o.variant ? " (" + o.variant + ")" : ""), x0 + 20, y - B.H(id) * k - 14, 28); };
 const build = () => { BODY = ""; B.setTime(1.0);
@@ -40,9 +42,19 @@ if (MODE === "killer") { let s = ""; const kc = (x, w = 560) => `<rect x="${x}" 
   s += `<svg x="1420" y="1340" width="500" height="600" viewBox="0 200 500 600">${B.K3({ t: 0.7, x: 250, y: 500, W: 500, H: 800 })}</svg>` + lab("K3 pinch (330 px)", 1440, 1960, 22);
   s += `<svg x="1960" y="1340" width="500" height="600" viewBox="0 200 500 600">${B.K3({ t: 2.0, x: 250, y: 500, W: 500, H: 800 })}</svg>` + lab("K3 grip", 1980, 1960, 22);
   BODY = wrap(s); }
-if (MODE === "poses") { let s = ""; const cells = [["nils", "stand", B.POSE.stand], ["carpenter", "walk 0.0", B.POSE.walk(0)], ["carpenter", "walk 0.25", B.POSE.walk(0.25)], ["judge2", "seated (6, 31)", B.POSE.seated], ["nils", "62 cuffed, bowed (30, 31)", B.POSE.cuffedBow, { variant: "old62suit" }], ["nils", "astride (7)", B.POSE.astride], ["maila", "pillion (7)", B.POSE.pillion], ["conscript", "kneel (M9, K1)", B.POSE.kneel], ["boy1", "prone on elbows (32, 34)", B.POSE.prone], ["nils", "lie-side (3, 21)", B.POSE.lieSide, { variant: "tent", bare: 1 }], ["nils", "M8 start: on the elbow", B.POSE.elbow, { variant: "tent" }], ["nils", "M8 end: on his back", B.POSE.lieBack, { variant: "tent" }]];
-  cells.forEach(([id, l, J, o = {}], i) => { const x = 150 + (i % 6) * 480, y = 620 + Math.floor(i / 6) * 700, k = 0.55; s += `<line x1="${x - 220}" x2="${x + 220}" y1="${y}" y2="${y}" stroke="#8a7a6a" stroke-width="3"/><g transform="translate(${x},${y}) scale(${k})">${B.rig(id, { ...J, x: 0, y: J.y ?? -0.51 * B.H(id) }, { k, at: [x, y], ground: true, ...o })}</g>` + lab(id + ": " + l, x - 200, y + 50, 22); });
-  BODY = wrap(s + lab("P1 jointed poses (bones constant, joints bend; the lowest point on the floor line)", 20, 40, 28)); }
+if (MODE === "poses") { let s = ""; const kk = 0.55, Hn = B.H("nils"), seat = (x, y, hgt, w = 0.24, k = kk, lab_ = "seat (SETS)") => `<rect x="${x - w * Hn * k / 2}" y="${y - hgt * Hn * k}" width="${w * Hn * k}" height="${hgt * Hn * k}" fill="#b9b9b9" stroke="#6f6f6f" stroke-width="3" stroke-dasharray="10 6"/>` + lab(lab_, x - 50, y - hgt * Hn * k / 2, 16, "#555");
+  // T8 (P1): 7 columns x 2 rows; seated poses sit on a seat placeholder (0.45 m), the rider + pillion on the bike placeholder (one cell, two columns)
+  const R1 = (id, J, o = {}, x, y) => `<g transform="translate(${x},${y}) scale(${kk})">${B.rig(id, { ...J, x: 0, y: J.y ?? -0.51 * B.H(id) }, { k: kk, at: [x, y], ground: true, ...o })}</g>`;
+  const cells = [["nils", "stand", B.POSE.stand], ["carpenter", "walk 0.0", B.POSE.walk(0)], ["carpenter", "walk 0.25", B.POSE.walk(0.25)], ["judge2", "seated (6, 31)", B.POSE.seated, {}, 0.253], ["nils", "62 cuffed, bowed (30, 31)", B.POSE.cuffedBow, { variant: "old62suit" }, 0.253],
+    ["conscript", "kneel (M9, K1)", B.POSE.kneel], ["boy1", "prone on elbows (32, 34)", B.POSE.prone], [null, "BIKE"], null, ["nils", "lie-side (3, 21)", B.POSE.lieSide, { variant: "tent", bare: 1 }], ["nils", "M8 start: on the elbow", B.POSE.elbow, { variant: "tent" }], ["nils", "M8 end: on his back", B.POSE.lieBack, { variant: "tent" }], ["boy1", "PRONE"]];
+  cells.forEach((c, i) => { if (!c) return; const [id, l, J, o = {}, sh] = c, x = 230 + (i % 7) * 470, y = 640 + Math.floor(i / 7) * 680;
+    surface("floor" + i, [x - 220, y], [x + 220 + (l === "BIKE" ? 470 : 0), y]);
+    s += `<line x1="${x - 220}" x2="${x + 220 + (l === "BIKE" ? 470 : 0)}" y1="${y}" y2="${y}" stroke="#8a7a6a" stroke-width="3"/>`;
+    if (l === "BIKE") { const bx = x + 235; s += `<g transform="translate(${bx},${y}) scale(${kk})">${B.bikePH({ Hb: Hn, at: [bx, y], k: kk })}</g>` + R1("nils", B.POSE.astride, { on: "floor" + i }, bx, y) + R1("maila", B.POSE.pillion, {}, bx, y) + lab("nils astride + maila pillion (7): saddle + pad contact, hands on bars / at his waist", x - 200, y + 40, 22); return; }
+    if (l === "PRONE") { s += `<g transform="translate(${x},${y - 6}) scale(${kk * 1.3})">${B.proneFeet(id, { at: [x, y], on: "floor" + i })}</g>` + lab("boy1: prone (32) from the feet, boot soles", x - 200, y + 40, 22); return; }
+    if (sh) s += seat(x + 0.0 * Hn * kk, y, sh);
+    s += R1(id, J, { on: "floor" + i, ...o }, x, y) + lab(id + ": " + l, x - 200, y + 40, 22); });
+  BODY = wrap(s + lab("P1 jointed poses (bones constant, joints bend; seats + bike are SETS placeholders at spec size; feet planted, contact shadows)", 20, 40, 28)); }
 if (MODE === "motion") { let s = ""; for (let m = 1; m <= 11; m++) { const i = m - 1, col = i % 2, row = Math.floor(i / 2), ox = col * 1500, oy = row * 480; B.setTime(0.5);
     for (let f = 0; f < 8; f++) s += at(B.M[m](f / 7), ox + 90 + f * 175, oy + 440, 0.22);
     s += lab(`M${m} ${B.MOVES[m].name} (${B.MOVES[m].dur}s, ${B.MOVES[m].who}) 8 frames`, ox + 10, oy + 30, 22) + `<line x1="${ox}" x2="${ox + 1480}" y1="${oy + 442}" y2="${oy + 442}" stroke="#8a7a6a"/>`; }
