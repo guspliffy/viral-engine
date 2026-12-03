@@ -1,5 +1,5 @@
 // Erlking legend: design sheets for the DAUGHTERS and the GIFT FLOWER (lib tools/svg2d/lib/legend-erlking-daughters.mjs), folklore look.
-//   node storyboards/series/legend/erlking/ed-sheets.mjs [--only file-stem] [workDir]
+//   node storyboards/series/legend/erlking/ed-sheets.mjs [--only file-stem] [workDir]      (v2, 3 Dec 2026: FABLE-CHECK-1 items 11, 12, 13, 19)
 // Renders every sheet in SHEETS to <workDir>/<file>.jpg (default /home/user/erlking-look/daughters/). Background #2a2466, no lettering.
 // Also exports draw(t) (the poses sheet, daughters logged) so armcheck / handcheck can read the arms:
 //   node tools/svg2d/armcheck.mjs storyboards/series/legend/erlking/ed-sheets.mjs --lib tools/svg2d/lib/legend-erlking-daughters.mjs   (same for handcheck.mjs)
@@ -33,7 +33,7 @@ const poses = () => { ED.resetIds(); let b = "";
   for (let i = 0; i < 5; i++) b += DG({ x: 280 + i * 560, y: 780, k: 3.5, yaw: 40 - i * 4, i, pose: "stand" }, 1).svg;
   const row2 = [{ pose: "sway", yaw: 40, i: 0 }, { pose: "cradle", yaw: 0, i: 1 }, { pose: "cradle", yaw: 60, i: 2 }, { pose: "beckon", yaw: 40, i: 3 }, { pose: "stand", yaw: 40, i: 4, threat: 1, tilt: 2 }];
   row2.forEach((p, j) => { b += DG({ x: 280 + j * 560, y: 1560, k: 3.5, ...p }, 1.2).svg; });
-  [0.3, 0.6, 0.9].forEach((f, j) => { b += DG({ x: 280 + j * 560, y: 2340, k: 3.5, yaw: 40, i: j, pose: "fade", fade: f }, 1).svg; });
+  [0.3, 0.6, 0.9].forEach((f, j) => { b += DG({ x: 280 + j * 560, y: 2340, k: 3.5, yaw: 40, i: j, pose: "stand", threat: 0.5, freeze: f }, 1).svg; });
   [0, 0.4, 0.7].forEach((th, j) => { b += cell(1680 + j * 380, 1620, 380, 760, DG({ x: -50, y: 2400, k: 12, yaw: 40, i: 3, threat: th, hairDrift: 2 }, 1).svg); });
   return svgOf(2800, 2520, b); };
 // 3. flower: closed -> open, glow, frost, small, in a child's fist (placeholder)
@@ -46,11 +46,11 @@ const fist = (x, y, k, glow = 1) => { const M = LK.M, sk = M.skin, sS = M.skinS;
   return s + "</g>"; };
 const INK_ = "#1a1328";
 const flowerSheet = () => { ED.resetIds(); let b = ""; const k = 24;
-  [0, 0.25, 0.5, 0.75, 1].forEach((o, i) => { b += FL(190 + i * 380, 520, k, { open: o, glow: 0.2 + 0.8 * o, t: 1 }).svg; });
-  [0, 0.5, 1].forEach((g, i) => { b += FL(2150 + i * 340, 520, k, { open: 1, glow: g, t: 1 }).svg; });
-  [0, 0.4, 0.75, 1].forEach((f, i) => { b += FL(190 + i * 380, 1040, k, { open: 1, glow: 1 - 0.5 * f, frost: f, rimeOf: f > 0.3 ? 1 : 0, t: 1 }).svg; });
-  [0, 0.6, 1].forEach((o, i) => { b += FL(1900 + i * 300, 1040, 30, { open: o, glow: 0.6 + 0.2 * o, small: true, t: 1 }).svg; });
-  b += fist(2790, 1010, 34, 1); LK.mood(0.3);
+  [0, 0.25, 0.5, 0.75, 1].forEach((o, i) => { b += FL(190 + i * 380, 380, k, { open: o, glow: 0.2 + 0.8 * o, t: 1 + i * 0.7 }).svg; });
+  [0, 0.5, 1].forEach((g, i) => { b += FL(2150 + i * 340, 380, k, { open: 1, glow: g, t: 1 }).svg; });
+  [0, 0.4, 0.75, 1].forEach((f, i) => { b += FL(190 + i * 380, 900, k, { open: 1, glow: 1 - 0.5 * f, frost: f, rimeOf: f > 0.3 ? 1 : 0, t: 1 + i * 0.7 }).svg; });
+  [0, 0.6, 1].forEach((o, i) => { b += FL(1900 + i * 300, 900, 30, { open: o, glow: 0.6 + 0.2 * o, small: true, t: 1 }).svg; });
+  b += fist(2790, 1010, 34, 1) + FL(2790, 700, 26, { open: 1, glow: 1, frost: 0.3, t: 1 }).svg; LK.mood(0.3);
   return svgOf(3000, 1180, b); };
 // 4. phone: 5 cells 360 x 640 (daughters ~380 px tall at k 2.0)
 const phone = () => { ED.resetIds(); let b = ""; const c = (i, body, moonX) => cell(i * 360, 0, 360, 640, body, night(360, 640, moonX));
@@ -58,18 +58,27 @@ const phone = () => { ED.resetIds(); let b = ""; const c = (i, body, moonX) => c
   b += c(1, fogFloor(360, 560) + [[110, 560, 1, 60, 2.0], [250, 585, 3, -50, 2.4], [185, 615, 2, 20, 2.8]].map(([x, y, i, yaw, k]) => DG({ x, y, k, yaw, i }).svg).join("") + fogFloor(360, 640, 0.7), 0.3);
   b += c(2, fogFloor(360, 590) + DG({ x: 180, y: 610, k: 2.4, yaw: 0, i: 2, pose: "cradle" }, 0.6).svg, 0.7);
   b += c(3, DG({ x: 180, y: 1150, k: 8, yaw: 30, i: 4, threat: 0.8, hairDrift: 2 }).svg, 0.8);
-  b += c(4, fogFloor(360, 600) + FL(180, 430, 15, { open: 1, glow: 1, t: 1 }).svg + fist(180, 590, 26, 0.7), 0.7);
+  b += c(4, fogFloor(360, 600) + FL(180, 330, 15, { open: 1, glow: 1, t: 1 }).svg + fist(180, 590, 26, 0.7), 0.7);
   return svgOf(1800, 640, b); };
 // 5. compare: two Lechuza frames (phone size) + the daughters and the flower
 const lechuza = (n) => { const p = `/tmp/claude-0/-home-user/8fdcdeb1-fdf4-5594-89b1-2a3f6a941410/scratchpad/ed-${n}.png`; return existsSync(p) ? `<image width="360" height="640" href="data:image/png;base64,${readFileSync(p).toString("base64")}"/>` : `<rect width="360" height="640" fill="#444"/>`; };
 const compare = () => { ED.resetIds(); let b = cell(0, 0, 360, 640, lechuza("owl")) + cell(360, 0, 360, 640, lechuza("grandma"));
   b += cell(720, 0, 360, 640, fogFloor(360, 590) + [[110, 560, 1, 60, 2.0], [250, 585, 3, -50, 2.4], [185, 615, 2, 20, 2.8]].map(([x, y, i, yaw, k]) => DG({ x, y, k, yaw, i }).svg).join("") + fogFloor(360, 640, 0.7), night(360, 640, 0.3));
   b += cell(1080, 0, 360, 640, fogFloor(360, 590) + DG({ x: 180, y: 610, k: 2.4, yaw: 0, i: 2, pose: "cradle" }, 0.6).svg, night(360, 640, 0.7));
-  b += cell(1440, 0, 360, 640, FL(180, 430, 15, { open: 1, glow: 1, t: 1 }).svg + fist(180, 590, 26, 0.7), night(360, 640, 0.7));
+  b += cell(1440, 0, 360, 640, FL(180, 330, 15, { open: 1, glow: 1, t: 1 }).svg + fist(180, 590, 26, 0.7), night(360, 640, 0.7));
   return svgOf(1800, 640, b); };
+// 6. freeze strip: 12 frames of fix 13 (freeze 0, 1/11 .. 1), daughter 1, threat 0.6; 7. hands + faces zoom
+const freeze = () => { ED.resetIds(); let b = ""; for (let f = 0; f < 12; f++) b += cell(f * 340, 0, 340, 700, DG({ x: 190, y: 660, k: 3.2, yaw: 40, i: 1, threat: 0.6, freeze: f / 11 }, 1).svg, night(340, 700, 0.7)); return svgOf(4080, 700, b); };
+const zoomWrist = (st, w = 400, h = 500, k = 22, t = 1.2) => { const r0 = DG({ x: 0, y: 0, k, ...st }, t), wr = r0.m.wristN; return cell(0, 0, w, h, DG({ x: w / 2 - wr[0], y: h / 2 - wr[1], k, ...st }, t).svg, night(w, h, 0.8)); };
+const zoomHead = (st, w = 400, h = 500, k = 22) => { const r0 = DG({ x: 0, y: 0, k, ...st }, 1), hd = r0.m.head; return cell(0, 0, w, h, DG({ x: w / 2 - hd[0], y: h / 2 - hd[1] + 20, k, ...st }, 1).svg, night(w, h, 0.8)); };
+const hands = () => { ED.resetIds(); let b = ""; const items = [
+  zoomHead({ yaw: 0, i: 0, threat: 0 }), zoomHead({ yaw: 40, i: 2, threat: 0.5 }), zoomHead({ yaw: 40, i: 3, threat: 1 }), zoomHead({ yaw: 90, i: 4, threat: 0.8 }),
+  zoomWrist({ yaw: 40, i: 3, pose: "beckon" }), zoomWrist({ yaw: 0, i: 2, pose: "cradle", threat: 0.5 }), zoomWrist({ yaw: 40, i: 1, pose: "stand", threat: 0.9 }), zoomWrist({ yaw: -40, i: 0, pose: "beckon", threat: 0.7 })];
+  items.forEach((c, q) => { b += `<g transform="translate(${(q % 4) * 400} ${Math.floor(q / 4) * 500})">${c}</g>`; }); return svgOf(1600, 1000, b); };
 export const SHEETS = [
-  { file: "daughters-turnaround-v1", w: 2700, h: 1580, svg: turnaround }, { file: "daughters-poses-v1", w: 2800, h: 2520, svg: poses },
-  { file: "flower-v1", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-v1", w: 1800, h: 640, svg: phone }, { file: "compare-v1", w: 1800, h: 640, svg: compare },
+  { file: "daughters-turnaround-v2", w: 2700, h: 1580, svg: turnaround }, { file: "daughters-poses-v2", w: 2800, h: 2520, svg: poses },
+  { file: "flower-v2", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-v2", w: 1800, h: 640, svg: phone }, { file: "compare-v2", w: 1800, h: 640, svg: compare },
+  { file: "freeze-v2", w: 4080, h: 700, svg: freeze }, { file: "hands-v2", w: 1600, h: 1000, svg: hands },
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
