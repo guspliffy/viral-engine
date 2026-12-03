@@ -48,7 +48,7 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 - **The brief names the tools:** exact commands and paths for stills, strips (`tools/svg2d/strips.mjs`), precheck and
   the make script; builders do not write their own sheet or debug scripts. One sheet per fix batch, not per edit.
 - **Every fix is confirmed per item:** the builder's report lists each Sol or fix item with its burst-sheet path
-  (`tools/svg2d/solcheck.mjs`) and PASS or OPEN; the director checks a sample. Rounds 1-2 left 26-35 of ~60 items open
+  (`tools/svg2d/solcheck.mjs --before <old draft>`) and PASS or OPEN; the director checks all of proof.jpg. Rounds 1-2 left 26-35 of ~60 items open
   on earlier videos because items were called fixed without this; it is also what makes one Sol round safe.
 - **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
   small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.

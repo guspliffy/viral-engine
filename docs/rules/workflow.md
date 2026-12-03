@@ -434,8 +434,9 @@ has passed it. The order:
    on a missing go between round 1 and round 2.
 4. **Fix every item it lists**, then draft and re-cut the strips of the named shots (svg2d: `node tools/svg2d/strips.mjs
    <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed; per item, the
-   burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir>`, on test) shows the
-   frames before, at and after each time, and its index.md is the tick list. A logic fix that
+   burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir> --before <the draft Sol saw>`)
+   shows the old draft's frames (WAS) above the fixed draft's (NOW) at each time, index.md is the PASS/STILL list, and
+   proof.jpg shows every item WAS | NOW on one sheet: the director checks it in full before the next Sol pack. A logic fix that
    would change the story Jonny approved goes to him as a question with a default instead.
    **Before every Sol pack, the pre-Sol check** (Jonny, 1 Dec 2026: catch glitches before Sol, not after; ON TRIAL):
    `node tools/svg2d/precheck.mjs --scene <board.mjs> --video <draft.mp4> --lib <clip lib.mjs>` runs every automatic
