@@ -1,5 +1,15 @@
 # NOTES: legend-erlking
 
+## STATE (part 4 thread "Polish and deliver Erlking video", 3 Dec ~22:20 Berlin: DELIVERED)
+- DELIVERED 22:17 Berlin: project files videos/folklore-legend/erlking/erlking-final.mp4 (+ -nosubs), 100.8 s at 1.05x,
+  rendered on the new GitHub board farm (run 47202016864, 10 min), mix erl-mix.mjs, framecheck PASS whole film.
+- All Sol items of P1/P2/P3 built (builders p3a/p3b/p3c + p2fix merged). Open (told Jonny): shot 12 Lukas's reaching
+  arm still a thin strip (people lib arm geometry), 0:53 shot 31 mist reads as cloud banks (needs a sets fog form);
+  P3 partials 4 (head shake small in the wide), 8 (twist subtle), 12 (splash dots small). Local helpers to move into
+  libs later: armReach + fistOn + hinged gate in erl-p3.mjs.
+- Cover NOT made: Codex on Jonny's PC (not linked to this thread). Improvement loop: ledger row 98, fix on test
+  framecheck gate KEEP, next fix = board farm PR #476 (waits "add them").
+
 ## STATE (hand-off from part 3 thread, 3 Dec ~22:40 Berlin; the PART 4 thread reads THIS first)
 - Spec: SHOT-SPEC.md (header 1-198 + part 1), SHOT-SPEC-P2.md, SHOT-SPEC-P3.md (DIRECTOR DECISIONS at their tops bind).
   DUR 105.87 s 1x = ~100.8 s posted. Board: erl.mjs (core, kit K, HAVE, ERL_PART filter) + erl-p1/p2/p3.mjs; mix erl-mix.mjs
