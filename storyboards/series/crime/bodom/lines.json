@@ -1,5 +1,5 @@
 {
- "_about": "SomeOnesCrime: Lake Bodom murders, Espoo, Finland, 5 June 1960. Jonny picked the case 3 Dec 14:22 Berlin. Story v1 = STORY.md (34 shots). Speakers: N narrator, S Nils in hospital (one line). Waiting Jonny's story lock before voices.",
+ "_about": "SomeOnesCrime: Lake Bodom murders, Espoo, Finland, 5 June 1960. Jonny picked the case 3 Dec 14:22 Berlin. Story v1b (hook H-C 'Only you wake up', Jonny card 3 Dec 14:30 Berlin) = STORY.md (34 shots). Speakers: N narrator, S Nils in hospital (one line). Waiting Jonny's story lock before voices.",
  "tempo": 1.15,
  "say": {},
  "voices": {
@@ -16,26 +16,26 @@
   [
    "L01",
    "N",
-   "Never sleep in a tent at Lake Bodom.",
-   "low, close, a warning, power on 'Never'"
+   "You fall asleep next to your best friends.",
+   "low, close, intimate, a little too calm"
   ],
   [
    "L02",
    "N",
-   "Four teenagers did.",
-   "flat, heavy"
+   "Only you wake up.",
+   "quiet, heavy"
   ],
   [
    "L03",
    "N",
-   "Before sunrise, someone attacked them... through the tent walls.",
-   "tense, a held breath before 'through'"
+   "That happened to Nils, at Lake Bodom.",
+   "flat, a fact that lands"
   ],
   [
    "L04",
    "N",
-   "Three never woke up. One did.",
-   "quiet, heavy, small pause"
+   "Someone killed his three friends... through the tent walls.",
+   "tense, a held breath before 'through'"
   ],
   [
    "L05",
@@ -46,7 +46,7 @@
   [
    "L06",
    "N",
-   "that put the only survivor on trial, forty-four years later.",
+   "that put Nils himself on trial, forty-four years later.",
    "rising, a hook"
   ],
   [

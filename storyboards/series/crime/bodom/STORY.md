@@ -1,4 +1,6 @@
-# Lake Bodom: options + full story v1 (3 Dec 2026)
+# Lake Bodom: options + full story v1b (3 Dec 2026)
+
+v1b (3 Dec 14:30 Berlin): Jonny "the hook is too unrelatable for the most people" (H1 camping) -> picked hook "Only you wake up" on a card. Shots 1-6 rewritten; the rest of the timeline shifts ~+0.5 s.
 
 Jonny 3 Dec 14:22 Berlin picked **Lake Bodom, Finland, June 1960** on the case card. Written to every rule from the 3 Dec channel read (PR #466): open on the name, threat or its sign in every shot to 10 s, killer's kill clear by ~7 s, second hook at 10-20 s, one named person with a small want by 20 s, facts at 70-80 %, last shot inside that morning, no YOU moment, no "so tonight", 90-120 s. Runs the Tiktik way: story locked shot by shot first, then design, build, Sol per part.
 
@@ -37,15 +39,15 @@ Times = posted speed (voices at x1.15, draft 1.05x), est. total ~104 s; real tim
 **Threat look.** Real danger: the shadow on the canvas is tall and still; the blade is thin and catches light; boots are wet; gloves are dark leather. Nothing goofy. Violence is never shown: tent shakes, shadows, sound, cut.
 **Never shown or said.** Any undressed or sexual detail; blood on people; the drinking or the fight theory (the prosecution's claim, disputed); the wounds.
 
-### 0-10 s: the hook (threat in every shot)
+### 0-14 s: the hook (threat in every shot) — v1b, hook picked by Jonny ("Only you wake up")
 | # | t | picture | words | sound | T | ? |
 |---|---|---|---|---|---|---|
-| 1 | 0.0 | FRAME 0 (F1): inside the tent, grey-blue canvas, four asleep; a man's shadow on the wall; at 0.4 s a blade tip pushes through above Maila's face | NARR: "Never sleep in a tent at Lake Bodom." | canvas creak, one jouhikko scrape, kantele note | 5 | why not? |
-| 2 | 2.4 | outside, low in wet grass: the tent in mist, two motorbikes; the dark figure pressed against the tent wall, arm rising | NARR: "Four teenagers did." | lake lap, a boot in wet grass | 5 | what does he do? |
-| 3 | 3.6 | inside again, close: the tent wall bulges and shakes, shadows of an arm; a sleeping bag kicks; the camera jolts | NARR: "Before sunrise, someone attacked them... through the tent walls." | canvas ripping, timpani hits, then silence | 5 | who? |
-| 4 | 6.6 | morning flat light, high wide: the tent collapsed flat; three still shapes under canvas; on top, a barefoot boy... his fingers twitch | NARR: "Three never woke up. One did." | birds, wind, one low string | 5 | who survived? |
-| 5 | 9.0 | push in on his bare feet on the canvas; beside the tent two motorbikes, ignition slots empty | NARR: "And the killer took something from that tent..." | low string rises | 4 | what? |
-| 6 | 11.6 | match cut: the same bare feet, now an old man's ankles above a courtroom floor; a gavel | NARR: "...that put the only survivor on trial, forty-four years later." (SECOND HOOK) | gavel echo, cut to silence | 5 | the survivor?? |
+| 1 | 0.0 | FRAME 0 (F1): inside the tent, grey-blue canvas, four asleep shoulder to shoulder; a man's shadow on the wall; at 0.4 s a blade tip pushes through above Maila's face | NARR: "You fall asleep next to your best friends." | canvas creak, one jouhikko scrape, kantele note | 5 | what happens? |
+| 2 | 2.6 | outside, low in wet grass: the tent in mist; the dark figure pressed against the tent wall, the tent shakes hard, birds burst out of the reeds | NARR: "Only you wake up." | canvas ripping, timpani hits, then silence | 5 | what?? |
+| 3 | 4.0 | morning flat light, high wide: the tent collapsed flat; still shapes under canvas; on top, a barefoot boy... his fingers twitch | NARR: "That happened to Nils, at Lake Bodom." | birds, wind, one low string | 5 | what happened to the others? |
+| 4 | 6.4 | close inside the memory: arm shadows on the canvas, the wall bulging, a sleeping bag kicks; the camera jolts | NARR: "Someone killed his three friends... through the tent walls." | timpani, then silence | 5 | who? |
+| 5 | 9.6 | push in on Nils's bare feet on the canvas; beside the tent two motorbikes, ignition slots empty | NARR: "And the killer took something from that tent..." | low string rises | 4 | what? |
+| 6 | 12.0 | match cut: the same bare feet, now an old man's ankles above a courtroom floor; a gavel | NARR: "...that put Nils himself on trial, forty-four years later." (SECOND HOOK) | gavel echo, cut to silence | 5 | Nils?? |
 
 ### 14-34 s: the evening (the want, signs of danger growing)
 | # | t | picture | words | sound | T | ? |
