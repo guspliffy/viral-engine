@@ -27,6 +27,10 @@
 - DESIGN-SETS-HK.md done (Opus helper, 16:45): new lib crime-bodom-sets3.mjs (old sets lib frozen), chunks B1-B9. Director takes all
   defaults (passers + far shore blur only; shot 16 tilt to Anja's eyes; judges standing; shot-26 camera kept; muted HK palette;
   people/sets split: killerOutline(pose,t), o.rim, sleeping bags = sets). B1 (lib + lights + sheet) running; B2-B9 after it.
+- B2 shore done (bodom-s3-shore.mjs, sheet out/bodom/sets3/shore/shore-sheet.png). Director read: base OK but below HK richness. FIX LIST
+  for the B5 hero round: sky bands too stepped (smooth to 12+ steps or a soft gradient under the ink); shot 12 needs a ground strip +
+  trunk bases; low mist planes read as bright stripes on grass (lift/feather them); passer pine in 17 needs bark + ink texture;
+  birch leaves too bright in GOLD/MORNING; grass patch steps; NIGHT moon low behind haze; SVG 1.8 MB/frame (watch render time).
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
