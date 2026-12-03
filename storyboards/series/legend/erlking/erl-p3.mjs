@@ -81,6 +81,23 @@ export function shots(K) {
     const dp = Math.abs(det) < 1e-6 ? [0, 0, 0] : [(e[0] * J[1][1] - J[0][1] * e[1]) / det, (J[0][0] * e[1] - J[1][0] * e[0]) / det, 0];
     return K.riders(atF, carry, pF, pL, { ...o, at: { ...(o.at ?? {}), dp } });
   };
+  const LIE_TILT = 100;   // FIX 3: the boy's head rolled back upright in the cradle (body rot -74): the face ends ~30 deg off upright, forehead up-right
+  // FIX 1: the close fist dressed as a knitted mitten on the board: short V rows (a 0.35, M.mitten), 2 fold shades, a moon rim, the glow leaking between the fingers (petals peek from the lib's fist).
+  // c = the fist's grip px, w = the wrist px (axis), L = px per hand length (F.hand u x ku), seed
+  const fistDress = (c, w, L, seed, glow = 1) => {
+    const M = Mc(), ax = Math.atan2(c[1] - w[1], c[0] - w[0]) * 180 / Math.PI, id = `erlfd${seed}${HID++}`, rx = 0.32 * L, ry = 0.38 * L;
+    let rows = "";
+    for (let r = -5; r <= 5; r++) for (let q = -4; q <= 4; q++) { const x = q * rx * 0.24 + (r % 2 ? rx * 0.12 : 0), y = r * ry * 0.18; rows += `M${(x - rx * 0.1).toFixed(1)},${(y - ry * 0.07).toFixed(1)} l${(rx * 0.1).toFixed(1)},${(ry * 0.14).toFixed(1)} l${(rx * 0.1).toFixed(1)},${(-ry * 0.14).toFixed(1)} `; }
+    const gaps = [-0.13, 0.02, 0.17].map((q) => [q * L, -0.36 * L]), lk = gaps.map(([x, y], i) => `<path d="M${x.toFixed(1)},${(y + 0.1 * L).toFixed(1)} l${(0.01 * L * (i - 1)).toFixed(1)},${(-0.2 * L).toFixed(1)}" stroke="${M.flowerL}" stroke-width="${(0.035 * L).toFixed(1)}" stroke-linecap="round" opacity="${(0.8 * glow).toFixed(2)}"/>`).join("");
+    return `<clipPath id="${id}"><ellipse cx="0" cy="${(-0.02 * L).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/></clipPath><g transform="translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(ax + 90).toFixed(1)})">`
+      + `<g clip-path="url(#${id})"><path d="${rows}" fill="none" stroke="${M.mitten}" stroke-width="${(0.028 * L).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>`
+      + `<path d="M${(-rx).toFixed(1)},${(ry * 0.1).toFixed(1)} Q${(-rx * 0.2).toFixed(1)},${(ry * 0.35).toFixed(1)} ${rx.toFixed(1)},${(ry * 0.05).toFixed(1)} L${rx.toFixed(1)},${ry.toFixed(1)} L${(-rx).toFixed(1)},${ry.toFixed(1)} Z" fill="${M.hoodS}" opacity="0.32"/>`
+      + `<path d="M${(rx * 0.35).toFixed(1)},${(-ry).toFixed(1)} Q${(rx * 0.1).toFixed(1)},${(-ry * 0.2).toFixed(1)} ${(rx * 0.45).toFixed(1)},${(ry * 0.7).toFixed(1)} L${rx.toFixed(1)},${(ry * 0.7).toFixed(1)} L${rx.toFixed(1)},${(-ry).toFixed(1)} Z" fill="${M.mitten}" opacity="0.28"/></g>`
+      + `<path d="M${(-rx * 0.95).toFixed(1)},${(-ry * 0.45).toFixed(1)} Q${(-rx * 0.8).toFixed(1)},${(-ry * 0.95).toFixed(1)} ${(-rx * 0.1).toFixed(1)},${(-ry * 1.0).toFixed(1)}" stroke="${M.moon}" stroke-width="${(0.04 * L).toFixed(1)}" fill="none" stroke-linecap="round" opacity="0.85"/>${lk}</g>`;
+  };
+  // FIX 1 (40): the king's body is on screen at the smaller scale: keep only a band round the arm (shoulder -> tip, 190 px wide, round hand end); the root hides in a fog tongue
+  const armOnly = (svg, sh, tp, seed) => { const id = `erlao${seed}`, a = Math.atan2(tp[1] - sh[1], tp[0] - sh[0]), nx = -Math.sin(a) * 190, ny = Math.cos(a) * 190, ex = Math.cos(a) * 120, ey = Math.sin(a) * 120;
+    return `<clipPath id="${id}"><path d="M${(sh[0] + nx).toFixed(0)},${(sh[1] + ny).toFixed(0)} L${(tp[0] + nx + ex).toFixed(0)},${(tp[1] + ny + ey).toFixed(0)} L${(tp[0] - nx + ex).toFixed(0)},${(tp[1] - ny + ey).toFixed(0)} L${(sh[0] - nx).toFixed(0)},${(sh[1] - ny).toFixed(0)} Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
   const fistK = (rd) => rd.atL.k / 22.7;
   const pulse = (tt, f = 1, lo = 0.55) => lo + (1 - lo) * (0.5 + 0.5 * Math.cos(TAU * f * tt));
 
@@ -107,18 +124,19 @@ export function shots(K) {
   // ================================================================ 37 (the fist, the pull)
   add("37", () => K.WD("L19", "i") - 0.25, (u, x) => {
     const tt = x.tt, th = 0.9;
-    return K.push(lerp(1.0, 1.03, E01(u / x.d)), 600, 1080, () => {
+    return K.push(lerp(1.0, 1.03, E01(u / x.d)), 600, 1250, () => {
       const rg = rigDK(tt, th, { speed: 5 }), M = Mc();
       const pull = bump(tt, 65.87, 65.97, 66.07, 66.17) * 2 + (tt >= 66.22 && tt < 66.62 ? 1 + Math.sin(TAU * 12 * tt) : 0) * 0.5, slip = tt >= 66.62 && tt < 66.72 ? 6 * sm((tt - 66.62) / 0.1) * (1 - sm((tt - 66.62) / 0.1)) * 2 : 0, taut = tt >= 66.62;
-      const dx = -(pull + (tt >= 66.62 ? 4 * sm((tt - 66.62) / 0.13) : 0)) * 66, ku = 1500 / 22.7;
+      const SC = 0.55, KK = 1500 * SC, dx = -(pull + (tt >= 66.62 ? 4 * sm((tt - 66.62) / 0.13) : 0)) * 66 * SC, ku = KK / 22.7;   // FIX 1: fist at 55 % of the old scale, centre y 1250
       const lu = EP.lukas({ light: "dark", cold: coldAt(tt), hoodFrost: 1, t: tt }), fr = 0.5;
       const pose0 = (px) => ({ ...EP.stand(0), only: "arms", hands: { R: { at: [-6, 124, 14], pose: "grip", fx: { fist: 1, glow: 1, frost: fr } }, L: { px, pose: "grip" } }, expr: {} });
-      const a0 = { x: 0, y: 0, k: 1500, yaw: 20, owner: "lukas37" }, g = K.quiet(() => EP.joints(lu, pose0([0, 0]), a0).Jp.gripR), fist = [560 + dx, 1080 + 0.0 * dx];
-      const pose = pose0([fist[0] + 40 + slip * 66, fist[1] - 70 - slip * 40]), at = { ...a0, x: fist[0] - g[0], y: fist[1] - g[1] };
-      const fig = EP.drawFigure(lu, pose, at);
+      const a0 = { x: 0, y: 0, k: KK, yaw: 20, owner: "lukas37" }, g = K.quiet(() => EP.joints(lu, pose0([0, 0]), a0).Jp.gripR), fist = [560 + dx, 1250];
+      const pose = pose0([fist[0] + 40 * SC + slip * 66 * SC, fist[1] - 70 * SC - slip * 40 * SC]), at = { ...a0, x: fist[0] - g[0], y: fist[1] - g[1] };
+      const fig = EP.drawFigure(lu, pose, at), J = K.quiet(() => EP.joints(lu, pose, at).Jp);
       const slack = taut ? clamp(1 - (tt - 66.62) / (4 / 30)) : 1;
-      const leash = E.leash({ x: fist[0] + 140, y: fist[1] + 40 }, { x: -60, y: 1700 }, { t: tt, slack: taut ? slack : 0.5 + 0.5 * Math.sin(TAU * 1.5 * tt), pulse: 0.8 });
-      return rg.svg + cloakFold(-100, 1250, 1180, 2000, 37) + fig + fg(fist[0], fist[1], ku, pulse(tt, 1, 0.55)) + E.frost(fist[0] + 120, fist[1] + 160, 220, 1, 37) + leash;
+      const leash = E.leash({ x: fist[0] + 140 * SC, y: fist[1] + 40 * SC }, { x: -60, y: 1750 }, { t: tt, slack: taut ? slack : 0.5 + 0.5 * Math.sin(TAU * 1.5 * tt), pulse: 0.8 });
+      const fp37 = E01((tt - 65.45) / 1.2), ff = [[-0.1, 0.22], [0.0, 0.3], [0.12, 0.2]].map(([a, b], i) => E.frost(fist[0] + a * KK * 0.62, fist[1] + b * KK * 0.62, 110, fp37, 37 + i, { arms: 3, a0: 1.6 - i * 0.5, span: 1.4 })).join("");
+      return rg.svg + cloakFold(-100, 1420, 1180, 2000, 37) + fig + fistDress(fist, J.wristR ?? [fist[0], fist[1] + 120], 14.5 * ku, 37, pulse(tt, 1, 0.55)) + fg(fist[0], fist[1], ku, pulse(tt, 1, 0.55)) + ff + leash;
     });
   }, { capY: 420 });
 
@@ -162,19 +180,20 @@ export function shots(K) {
   // ================================================================ 40 (THE TURN: the hand closes round the arm)
   add("40", () => K.WD("L20", "i'll") - 0.05, (u, x) => {
     const tt = x.tt, th = 0.95;
-    return K.push(lerp(1.0, 1.20, E01(u / x.d)), 600, 1100, () => {
-      const rg = rigDK(tt, th, { speed: 5 }), ku = 1300 / 22.7, M = Mc();
-      const jerk = tt >= 71.0 && tt < 71.1 ? 8 * Math.sin(Math.PI * (tt - 71.0) / 0.1) : 0, tug = tt > 71.09 ? 3 * Math.sin(TAU * 6 * (tt - 71.09)) * Math.exp(-(tt - 71.09) * 4) : 0;
-      const wrist0 = [520 - jerk * ku * 0.4, 980], lu = EP.lukas({ light: "dark", cold: coldAt(tt), hoodFrost: 1, t: tt });
-      const pose = { ...EP.stand(0), only: "arms", hands: { R: { px: [420 - jerk, 930], pose: "grip", elbow: 1, fx: { fist: 1, glow: 1, frost: 0.5 } }, L: { hide: true } }, expr: {} };
-      const at = placeFig(lu, pose, { x: 1160, y: 1900, k: 1300, yaw: 20, owner: "lukas40" }, "gripR", [420 - jerk, 930]);
-      const fig = EP.drawFigure(lu, pose, at);
-      const slide = 60 * E01((tt - 70.76) / 0.2), hu = E01((tt - 70.96) / 0.13);
-      const tipT = [640 - 60 + slide + tug, 1040 + slide * 0.2];
-      const kg = kfun(aimOrigin({ view: "34", head: "head-cold", arm: "reach", hand: "hand-reach", handTo: "grip", handU: hu, k: 2.6, x: -700, y: 2300, headRot: 20, moonDir: [-0.5, -0.87] }, tipT));
-      const tips = [[-34, -50], [-12, -22], [14, 8], [36, 34]].map(([a, b]) => [tipT[0] + 30 + a * 0.6, tipT[1] + b]);
-      const fp = E01((tt - 70.90) / 1.0), frost = tips.map((p, i) => E.frost(p[0], p[1], 300, fp, 40 + i, { arms: 4 })).join("");
-      return rg.svg + cloakFold(-100, 1400, 1180, 2000, 40) + fig + hideHead(kg.back + kg.arm, kg.m, 2.6) + (hu > 0.5 ? frost : "") + fg(420 - jerk, 930, ku, 0.85) + K.fogOver(1700, 1920, 40, 0.6);
+    return K.push(lerp(1.0, 1.20, E01(u / x.d)), 600, 1250, () => {
+      const SC = 0.55, rg = rigDK(tt, th, { speed: 5 }), KK = 1300 * SC, ku = KK / 22.7, M = Mc();   // FIX 1: fist at 55 % of the old scale, fist centre y 1250
+      const jerk = (tt >= 71.0 && tt < 71.1 ? 8 * Math.sin(Math.PI * (tt - 71.0) / 0.1) : 0) * SC, tug = (tt > 71.09 ? 3 * Math.sin(TAU * 6 * (tt - 71.09)) * Math.exp(-(tt - 71.09) * 4) : 0) * SC;
+      const lu = EP.lukas({ light: "dark", cold: coldAt(tt), hoodFrost: 1, t: tt }), F0 = [420, 1250], d0 = [F0[0] - 420, F0[1] - 930];   // the old picture moved by d0, then scaled 0.55 about the fist
+      const sc = (x0, y0) => [F0[0] + (x0 - 420) * SC, F0[1] + (y0 - 930) * SC];
+      const pose = { ...EP.stand(0), only: "arms", hands: { R: { px: [F0[0] - jerk, F0[1]], pose: "grip", elbow: 1, fx: { fist: 1, glow: 1, frost: 0.5 } }, L: { hide: true } }, expr: {} };
+      const at = placeFig(lu, pose, { x: F0[0] + 740 * SC, y: F0[1] + 970 * SC, k: KK, yaw: 20, owner: "lukas40" }, "gripR", [F0[0] - jerk, F0[1]]);
+      const fig = EP.drawFigure(lu, pose, at), J = K.quiet(() => EP.joints(lu, pose, at).Jp);
+      const slide = 60 * SC * E01((tt - 70.76) / 0.2), hu = E01((tt - 70.96) / 0.13);
+      const t0 = sc(640 - 60, 1040), tipT = [t0[0] + slide + tug, t0[1] + slide * 0.2], o0 = sc(-700, 2300);
+      const kg = kfun(aimOrigin({ view: "34", head: "head-cold", arm: "reach", hand: "hand-reach", handTo: "grip", handU: hu, k: 2.6 * SC, x: o0[0], y: o0[1], headRot: 20, moonDir: [-0.5, -0.87] }, tipT));
+      const tips = [[-34, -50], [-12, -22], [14, 8], [36, 34]].map(([a, b]) => [tipT[0] + 30 * SC + a * 0.6 * SC, tipT[1] + b * SC]);
+      const fp = E01((tt - 70.90) / 1.0), frost = tips.map((p, i) => E.frost(p[0], p[1], 300 * 0.8, fp, 40 + i, { arms: 4 })).join("");   // 4 fern bunches from the lobe tips over the knit
+      return rg.svg + cloakFold(-100, 1450, 1180, 2000, 40) + fig + fistDress([F0[0] - jerk, F0[1]], J.wristR ?? [F0[0] + 80, F0[1] + 60], 14.5 * ku, 40, 1) + armOnly(kg.back + kg.arm, kg.m.shoulder, kg.m.tip, 40)+ E.tongue(-260, kg.m.shoulder[1] + 10, 520, 260, 40, [Mc().fogL, Mc().fog], { a: 0.95 }) + (hu > 0.5 ? frost : "") + fg(F0[0] - jerk, F0[1], ku, 0.85);
     });
   }, { capY: 420 });
 
@@ -316,7 +335,7 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 560, 1100, () => {
       const rg = rigDK(tt, th), bob = bobPx(tt, 3);
       const rd = ridersDp({ x: 600, y: 1500, k: 520, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 }, hands: { R: { on: "jaw", pose: "palm", ang: 30 } }, expr: { open: 1, brow: 1.5, talk: 0.9 * K.talk("L24", tt) + 0.1, look: 0.2, lookY: 0.9 } },
-        { head: { nod: -35 }, expr: { open: lerp(0.2, 0.7, E01((tt - 84.49) / 0.2)), lash: 5, look: -0.1, lookY: -0.6 }, hands: { R: fistFx(1) } },
+        { head: { nod: -35, tilt: LIE_TILT }, expr: { open: lerp(0.2, 0.7, E01((tt - 84.49) / 0.2)), lash: 5, look: -0.1, lookY: -0.6 }, hands: { R: fistFx(1) } },
         { fit: { who: "father", at: [640, 900 + bob], k: 520, yaw: 30 }, kL: 470, father: fOpt(tt, { hat: false }), lukas: lOpt(tt) }, [500, 1300 + bob]);
       const p = E01((tt - 84.39) / 0.98), tipT = tt < 84.39 ? [120, 1000] : [lerp(120, 330, p), lerp(1000, 1180, p)];
       const kg = kfun(aim({ view: "34", head: "head-lure", arm: "reach", hand: "hand-cover", k: 1.8, headRot: 20 }, [-260, 420], tipT));
@@ -331,7 +350,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.9, bob = bobPx(tt, 3);
     return K.push(lerp(1.0, 1.03, E01(u / x.d)), 600, 1200, () => {
       const rg = rigDK(tt, th);
-      const rd = K.riders({ x: 600, y: 1500, k: 520, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 } }, { head: { nod: -35 }, expr: { open: 1.3, lookY: -0.7, look: 0, lash: 5 }, hands: { R: fistFx(1) } },
+      const rd = K.riders({ x: 600, y: 1500, k: 520, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 } }, { head: { nod: -35, tilt: LIE_TILT }, expr: { open: 1.3, lookY: -0.7, look: 0, lash: 5 }, hands: { R: fistFx(1) } },
         { fit: { who: "lukas", at: [600, 1000 + bob], k: 520 }, father: fOpt(tt, { hat: false }), lukas: lOpt(tt, { kL: 520 }) });
       const ku = rd.atL.k / 22.7, lh = rd.AL.head, fist = rd.AL.gripR ?? [640, 1560 + bob], eyeY = lh[1] - 0.05 * rd.atL.k;
       const tip = tr([[85.37, [150, eyeY - 300]], [85.90, [190, eyeY - 16 * ku]], [86.40, [200, eyeY - 4 * ku]], [86.75, [200, eyeY - 4 * ku]], [87.35, [fist[0] - 10, fist[1] - 10]]], tt);
@@ -349,7 +368,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.9, bob = bobPx(tt, 3);
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 590, 1300, () => {
       const rg = rigDK(tt, th);
-      const rd = K.riders({ x: 600, y: 1500, k: 600, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 } }, { head: { nod: -35 }, talk: tt >= 88.85 && tt < 89.48 ? 0.4 + 0.4 * K.talk("L25", tt) : 0, expr: { open: 1.3, lookY: -0.7, look: 0, lash: 5 }, hands: { R: fistFx(1) } },
+      const rd = K.riders({ x: 600, y: 1500, k: 600, yaw: 30, rot: 0 }, "B", { lean: 20, head: { nod: 30 } }, { head: { nod: -35, tilt: LIE_TILT }, talk: tt >= 88.85 && tt < 89.48 ? 0.4 + 0.4 * K.talk("L25", tt) : 0, expr: { open: 1.3, lookY: -0.7, look: 0, lash: 5 }, hands: { R: fistFx(1) } },
         { fit: { who: "lukas", at: [560, 960 + bob], k: 600 }, father: fOpt(tt, { hat: false }), lukas: lOpt(tt, { kL: 600 }) });
       const ku = rd.atL.k / 22.7, fist = rd.AL.gripR ?? [620, 1640 + bob];
       const kg = kfun(aim({ view: "34", head: "head-lure", arm: "reach", hand: "hand-rest", k: 2.0, headRot: 20 }, [-380, 300], [fist[0] - 10, fist[1] - 20]));
@@ -374,7 +393,8 @@ export function shots(K) {
       const stand = tt >= 90.40 ? (tt < 91.20 ? "walk" : "heave") : "gallop";
       const hg = (gy) => ({ x: 700, y: gy, k: 6, view: "3qb", gait: stand, light: "farm", lantern: "out", wet: 0.6, steam: stand === "heave" ? 1 : 0.4, ph0: 0.5 }), htt = stand === "gallop" ? tt : stand === "walk" ? tt - 90.40 : tt - 91.20;
       const hp0 = K.quiet(() => EH.horse(hg(0), htt)).poll, h = EH.horse(hg(1620 - hp0.y), htt);   // ears / neck at y 1500-1920
-      const rd = K.riders({ x: 940, y: 2300, k: 1100 * 27 / 27, yaw: 160, rot: 0 }, "C", { lean: 18 - 15 * E01((tt - 90.4) / 0.8) }, { head: { yaw: 150 }, faceVisible: false }, { fit: { who: "father", at: [940, 1450], k: 1100, yaw: 160 }, father: fOpt(tt, { light: "farm", hat: true }), lukas: lOpt(tt, { light: "farm" }) });
+      const rd = K.riders({ x: 140, y: 2300, k: 400, yaw: 160, rot: 0 }, "C", { lean: 18 - 15 * E01((tt - 90.4) / 0.8) }, { head: { yaw: 150 }, faceVisible: false }, { fit: { who: "father", at: [130, 1250], k: 400, yaw: 160 },   // FIX 4: hat + shoulder <= 30 % of the width at the left edge (was 1100 px/head)
+         father: fOpt(tt, { light: "farm", hat: true }), lukas: lOpt(tt, { light: "farm" }) });
       const up = E01((tt - 90.60) / 0.4), ringX = 800, hand = [lerp(740, 700, up), lerp(1560, 1330, up)];
       const mm = motherAt(tt, [710, 1680], 340 * 25.6 / 151.7, hand), mfig = EP.drawFigure(mm.mo, mm.pose, mm.at), lh = EP.lampHeld(mm.mo, mm.pose, mm.at, { k: 4.2 });
       const t2 = tt >= 90.70 ? [0, 1].map((i) => E.tongue(-300 + 560 * E01((tt - 90.70) / 0.77) + i * 140, 1760 + i * 70, 460, 90, 51 + i, [Mc().fogL, Mc().fog], { a: 0.85 })).join("") : "";
@@ -392,16 +412,16 @@ export function shots(K) {
   };
   add("52", () => K.WD("L26", "and") - 0.1, (u, x) => {
     const tt = x.tt, th = -0.5;
-    return K.push(lerp(1.60, 1.65, E01(u / x.d)), 500, 1260, () => {
+    return K.push(lerp(1.25, 1.30, E01(u / x.d)), 500, 1260, () => {   // FIX 4: z 1.60 -> 1.25
       LK.mood(th);
       const r = E.farm(E.CAM.yard, tt, { view: "yard", light: "FL", threat: th, ph: 0 }); LK.mood(th);
       const hz = EH.horse({ x: 700, y: 1440, k: 2.4, view: "side", gait: "heave", light: "farm", lantern: "out", wet: 0.6, steam: 0.8, ph0: 0.5 }, tt);
       const mt = 0.95 + clamp((tt - 91.47) / 0.35) * 0.35, k = 481 * 27 / 166.5 / 1;
       const g = holdGroup(tt, th, { x: 380, y: 1468, k, yaw: 60, owner: "father52" }, mt, { lukas: {}, lp: { expr: { open: 0.85, look: 0.4, lookY: -0.3 }, hands: { R: { at: [-2, 34, 9], pose: "grip", ...fistFx(0.8) }, L: { hide: true } } } });
       const mm = motherAt(tt, [800, 1480], 76, [r.slots.lamp.x, r.slots.lamp.y + 70 - 24 * 4.4]), mfig = EP.drawFigure(mm.mo, mm.pose, mm.at);
-      const crown = E.fogCrown(120, 1500, 520 * E01(0.1 + (tt - 91.90) / 0.36 * 0.9 + (tt < 91.90 ? -0.1 : 0)) * (tt < 91.90 ? 0.2 : 1), 0, 52, { fog: [Mc().fogL, Mc().fog] });
+      const crown = E.fogCrown(330, 1500, 520 * E01(0.1 + (tt - 91.90) / 0.36 * 0.9 + (tt < 91.90 ? -0.1 : 0)) * (tt < 91.90 ? 0.2 : 1), 0, 52, { fog: [Mc().fogL, Mc().fog] });
       K.face(g.atF.x, g.atF.y - 0.9 * 481, 80);
-      return r.layers.back + hz.layers.under + hz.layers.tail + hz.layers.back + hz.layers.mid + hz.layers.front + mfig + g.svg + crown + r.layers.front;
+      return r.layers.back + crown + hz.layers.under + hz.layers.tail + hz.layers.back + hz.layers.mid + hz.layers.front + mfig + g.svg + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -462,7 +482,8 @@ export function shots(K) {
       LK.mood(th);
       const r = E.farm(E.CAM.close, tt, { view: "close", light: "FC", threat: th, ph: 0, flameBend: 0 }); LK.mood(th);
       const rk = 3 * Math.sin(TAU * (tt - 0.15 - 97.8) / 1.4), g = closeGroup(tt, { k: 400 * 27 / 22.7, boy: [560, 1000], rot: rk, lukas: { cold: 1 }, lp: { expr: { open: 1, look: -0.3, lookY: -0.4, dead: 1, cold: 1, lash: 9 }, hands: { R: { px: [1080 - 680, 1480], pose: "grip", ...fistFx(0.5) }, L: { hide: true } }, breath: 0 } });
-      const fr = E.frost(g.boy[0] - 40, g.boy[1] - 20, 180, E01((tt - 97.95) / 1.4), 55, { arms: 7 });
+      // FIX 6: no star on the face: fern lines along the hood edge + the cheek (180 px / 1.4 s, DESIGN-SETS); lips pale through people `cold` 1 (no lip hook; cold 1 already pales them)
+      const fp55 = E01((tt - 97.95) / 1.4), hb = g.boyS, fr = [[-215, -40, 0.9], [-205, 110, 0.6], [150, -150, -0.75]].map(([dx, dy, a], i) => E.frost(hb[0] + dx, hb[1] + dy, 180 * (i === 2 ? 0.6 : 1), fp55, 55 + i, { arms: 3, a0: a, span: 1.3 })).join("");
       K.face(560, 1000, 150);
       return r.layers.back + E.rings(640, 1180, 180, Mc().lamp, 0.25, { sq: 0.9, seed: 55 }) + g.svg + fr + r.layers.front;
     });
@@ -519,7 +540,7 @@ export function shots(K) {
       const close = E01((tt - 105.50) / 0.13), hr = tt < 104.5 ? 0 : 1;
       const tip = [560 + 4 * Math.sin(TAU * 0.8 * tt) * (1 - close), 1160 + 6 * Math.sin(TAU * 1.1 * tt) * (1 - close)];
       const kg = kfun(aimOrigin({ view: "34", head: "head-lure", arm: "reach", hand: "hand-reach", handTo: "grip", handU: close, k: 1.6, x: -640, y: 1900, moon: [880, 330], headRot: 20 }, tip));
-      const shade = E.blob(tip[0] - 20, tip[1] + 10, 300, 200, 58, Mc().fogS, `opacity="0.55"`, 12, 0.08);   // the gateway shadow behind the pale hand (contrast on the fog)
+      const shade = E.blob(560, tip[1] + 10, 640, 100, 58, Mc().fogS, `opacity="0.5"`, 12, 0.08) + E.blob(420, tip[1] + 30, 420, 90, 59, Mc().fogS, `opacity="0.4"`, 12, 0.08);   // FIX 7: a dark fog-shadow band 200 px tall behind the hand's path   // the gateway shadow behind the pale hand (contrast on the fog)
       return r.layers.back + gh.svg + shade + hideHead(kg.back + kg.arm, kg.m, 1.6) + trail + E.flowerHalo(fp[0], fp[1], 1.4 * (1 - close * 0.8)) + fl.svg + r.layers.front + K.fogOver(1100, 1300, 58, 0.6);
     });
   }, { capY: 420 });
