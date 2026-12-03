@@ -99,11 +99,13 @@ def("handover-side", 2, (lt, floor) => {
 // ---- bed: lying on the back (side view, head left), the board turns the standing pose with at.rot
 // The quilt is a skin `over` hook: it is drawn from the PROJECTED joints (chest, waist, pelvis, knees, feet), so its top edge rises with the chest in a peek, and it sits at a depth
 // between the legs / torso and the near arm, so the hands lie ON it from the first frame (Sol r1 #13).
-const BED_Y = 960;   // the pelvis line of the lying body on the sheet
+export const BED_Y = 960;   // the pelvis line of the lying body on the sheet
 export const quiltOf = (J, k) => {
   const mean = (a, b, i) => (a[i] + b[i]) / 2, mattress = BED_Y + 0.4 * k, up = (y, h) => y - h * k;
-  const ex = J.chest[0] + 0.2 * k * Math.sign(J.pelvis[0] - J.chest[0] || 1), kx = mean(J.kneeL, J.kneeR, 0), ky = Math.min(J.kneeL[1], J.kneeR[1]), tx = Math.max(J.toeL[0], J.toeR[0], J.ankleL[0]) + 0.25 * k;
-  const top = [[ex, up(J.chest[1], 0.34)], [mean(J.waist, J.chest, 0), up(mean(J.waist, J.chest, 1), 0.38)], [J.pelvis[0], up(J.pelvis[1], 0.4)], [kx, up(ky, 0.3)], [mean(J.ankleL, J.ankleR, 0), up(Math.min(J.ankleL[1], J.ankleR[1]), 0.34)], [tx - 0.25 * k, up(Math.min(J.toeL[1], J.toeR[1]), 0.3)]];
+  // in a peek the chest comes out of the quilt: its edge follows the chest only part of the way (0.15 of the chest's rise above the waist), and its edge slides down the body by half of that rise, so the shoulders stand clear above the quilt line
+  const rise = Math.max(0, J.waist[1] - J.chest[1]), cy = J.chest[1] + 0.85 * rise;
+  const ex = J.chest[0] + (0.2 * k + 0.5 * rise) * Math.sign(J.pelvis[0] - J.chest[0] || 1), kx = mean(J.kneeL, J.kneeR, 0), ky = Math.min(J.kneeL[1], J.kneeR[1]), tx = Math.max(J.toeL[0], J.toeR[0], J.ankleL[0]) + 0.25 * k;
+  const top = [[ex, up(cy, 0.34)], [mean(J.waist, J.chest, 0), up((J.waist[1] + cy) / 2, 0.38)], [J.pelvis[0], up(J.pelvis[1], 0.4)], [kx, up(ky, 0.3)], [mean(J.ankleL, J.ankleR, 0), up(Math.min(J.ankleL[1], J.ankleR[1]), 0.34)], [tx - 0.25 * k, up(Math.min(J.toeL[1], J.toeR[1]), 0.3)]];
   const pts = [[ex, mattress], ...top], P1 = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
   let d = `M${n(ex)},${n(mattress)}`;
   for (let i = 1; i < pts.length; i++) { const p0 = P1(i - 2), p1 = P1(i - 1), p2 = P1(i), p3 = P1(i + 1); d += ` C${n(p1[0] + (p2[0] - p0[0]) / 6)},${n(p1[1] + (p2[1] - p0[1]) / 6)} ${n(p2[0] - (p3[0] - p1[0]) / 6)},${n(p2[1] - (p3[1] - p1[1]) / 6)} ${n(p2[0])},${n(p2[1])}`; }
@@ -111,7 +113,7 @@ export const quiltOf = (J, k) => {
   d += ` Q${n(tx)},${n(end[1])} ${n(tx)},${n(mattress)} Z`;
   return `<path d="${d}" fill="#a8586a" stroke="#2a2840" stroke-width="4" stroke-linejoin="round"/><path d="M${n(top[1][0])},${n(top[1][1] + 0.3 * k)} L${n(top[4][0])},${n(top[4][1] + 0.34 * k)}" stroke="#7e3f4e" stroke-width="3" fill="none"/>`;
 };
-const BED = { ...MAN, skin: { ...MANNEQUIN, over: (c) => ({ depth: Math.max(c.J.kneeL[2], c.J.kneeR[2], c.J.pelvis[2], c.J.waist[2]) + 0.01, svg: quiltOf(c.J, c.k) }) } };
+export const BED = { ...MAN, skin: { ...MANNEQUIN, over: (c) => ({ depth: Math.max(c.J.kneeL[2], c.J.kneeR[2], c.J.pelvis[2], c.J.waist[2]) + 0.01, svg: quiltOf(c.J, c.k) }) } };
 def("bed-peek", 2, (lt) => {
   const k = 130, ax = 520, a = { x: ax, y: BED_Y + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.5, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
   const mat = `<rect x="30" y="${n(BED_Y + 0.4 * k)}" width="1020" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`, pillow = `<ellipse cx="${n(J.head[0] - 0.1 * k)}" cy="${n(BED_Y + 0.25 * k)}" rx="${n(0.9 * k)}" ry="${n(0.2 * k)}" fill="#8a86b0" stroke="#2a2840" stroke-width="4"/>`;

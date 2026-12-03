@@ -169,8 +169,8 @@ PR 1 moves (sources: read only the named ranges; find lines with `node tools/svg
    0.2 s, then [B.L]; A's hand opens after that. Returns { a: pose, b: pose, holder }. Use heldProp for the prop.
 5. `lieInBed(t, o)`: on the back (at.rot = -90 or 90 is the board's job; the move gives the body pose in figure space):
    legs straight with knees 5 deg bent, arms on the quilt (hands at the hips), head rolled o.roll (default 30 deg) and
-   sunk into the pillow; `o.peek` 0..1 lifts the chest (bend 25 deg) and head (nod -20) to peek over the quilt, eased
-   over 0.5 s. Source: legend-perchta.mjs `pillowSepp` (Perchta FIX 13) and legend-coco.mjs quilt grips (El Coco FIX
+   sunk into the pillow; `o.peek` 0..1 curls the upper back up (bend solved per set, shoulders 0.4 hh above the lying pose, pelvis
+   and waist stay on the mattress) and lifts the head (nod -30) to peek over the quilt, eased over 0.5 s. Source: legend-perchta.mjs `pillowSepp` (Perchta FIX 13) and legend-coco.mjs quilt grips (El Coco FIX
    19, 26): read those fix lines in storyboards/series/legend/perchta and el-coco SOL-R*-FIXES.md.
 6. `turn(t, o)`: o = { from, to (yaw deg), t0, dur = 0.5 }: the head leads (starts 0.12 s earlier), the chest follows,
    hips last (Mary Sol r2 FIX 6: shoulders turn against the hips). Turns over 60 deg take two small steps in place

@@ -161,11 +161,27 @@ const MOVE_CASES = [
       }
     }
   }
-  // #12 bed: the peek at full = chest bend 35, head nod -30, the shoulders 0.4 hh off the pillow
-  for (const set of SETS) {
-    const a = lieInBed(0, { peek: 1, peekAt: 0.5 }, set), b = lieInBed(1.5, { peek: 1, peekAt: 0.5 }, set), ja = solve(a, set).J, jb = solve(b, set).J;
-    if (Math.abs(b.bend - 35) > 1e-6 || Math.abs(b.head.nod + 30) > 1e-6) say(`bed ${set} bend ${b.bend} nod ${b.head.nod}`);
-    if (Math.abs(jb.shoulderL[2] - ja.shoulderL[2] - 0.4) > 0.02) say(`bed ${set} shoulders ${(jb.shoulderL[2] - ja.shoulderL[2]).toFixed(2)} hh off the pillow (want 0.4)`);
+  // #12 bed: the peek at full = head nod -30 and the upper back curled so the shoulders rise 0.4 hh (guard >= 0.3) above the lying pose; the pelvis and waist stay where they lie.
+  // Director review r1: a pitch that sank the waist drew the torso outline through the mattress (a grey oval under the bed). Guard: in the bed-peek setup (k 130, lying, rot -90) over the whole
+  // peek, in all 9 sets, NO drawn body point is below the mattress top: every joint, the torso outline polygon (drawFigure's SHOULDERS log) and the leg tubes (a joint + half the leg width).
+  { const { BED, BED_Y } = await import("./scenes/kit-moves.mjs"), { joints: jointsPx } = await import("./lib/kit.mjs"); let lowest = -1e9, minLift = 9; const matBelow = BED_Y + 0.4 * 130 - jointsPx({ name: "man", prop: "adult", skin: BED.skin, look: "legend" }, lieInBed(0, {}, "adult"), { x: 520, y: BED_Y + 3.55 * 130, k: 130, yaw: 90, rot: -90, dz: 0, owner: "man" }).Jp.pelvis[1];   // the mattress top sits that far below the pelvis (the board places the bed for the adult; the other sets lie on the same bed, their pelvis line moves with the leg length)
+   
+    for (const set of SETS) {
+      const a = lieInBed(0, { peek: 1, peekAt: 0.5 }, set), b = lieInBed(1.5, { peek: 1, peekAt: 0.5 }, set), ja = solve(a, set).J, jb = solve(b, set).J, lift = jb.shoulderL[2] - ja.shoulderL[2];
+      minLift = Math.min(minLift, lift);
+      if (Math.abs(b.head.nod + 30) > 1e-6) say(`bed ${set} nod ${b.head.nod}`);
+      if (lift < 0.3 || Math.abs(lift - 0.4) > 0.02) say(`bed ${set} shoulders ${lift.toFixed(2)} hh above the lying pose (want 0.4, at least 0.3)`);
+      if (dist3(jb.pelvis, ja.pelvis) > 1e-9 || dist3(jb.waist, ja.waist) > 1e-9) say(`bed ${set} the pelvis / waist moved in the peek (they stay on the mattress)`);
+      const ch = { name: "man", prop: set, skin: BED.skin, look: "legend" }, k = 130, P = propOf(set);
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 24, pose = lieInBed(t, { peek: 1, peekAt: 0.5, roll: 30 }, set), at = { x: 520, y: BED_Y + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" };
+        drawFigure(ch, pose, at); const { Jp } = jointsPx(ch, pose, at), mattress = jointsPx(ch, lieInBed(0, {}, set), at).Jp.pelvis[1] + matBelow, pts = [...SHOULDERS[0].poly, ...SHOULDERS[1].poly];
+        for (const [nm, q] of Object.entries(Jp)) pts.push([q[0], q[1] + (/^(hip|knee|ankle)/.test(nm) ? P.legW / 2 * k : 0)]);
+        for (const q of pts) lowest = Math.max(lowest, q[1] - mattress);
+      }
+    }
+    if (lowest > 0.5) say(`bed: a drawn body point is ${(lowest / 130).toFixed(3)} hh below the mattress top`);
+    console.log(`2c bed peek: lowest drawn point ${(lowest / 130).toFixed(3)} hh vs the mattress top (<= 0), smallest peak shoulder lift ${minLift.toFixed(2)} hh`);
   }
   // #17 kneel: the hands rest on the thighs from the moment the hips go under standing height (wrist 0.6 of the way hip -> knee, +0.22 hh), never hang
   for (const set of SETS) for (const dir of ["down", "up"]) {

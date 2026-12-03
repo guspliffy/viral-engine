@@ -264,17 +264,19 @@ export function handOver(t, o = {}, prop = "adult") {
 
 // ================================================================ 5. lie in bed
 // the body pose in figure space (the board turns it with at.rot): legs straight with knees a little bent, arms on the quilt (hands at the hips),
-// head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 lifts the chest (bend 35, the shoulders 0.4 hh off the pillow) and head (nod -30), eased over 0.5 s from o.peekAt.
+// head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 curls the upper back up (bend solved per set, the shoulders 0.4 hh above the lying pose, pelvis and waist stay on the mattress) and head (nod -30), eased over 0.5 s from o.peekAt.
+export const PEEK_LIFT = 0.4;   // hh the shoulders rise above the lying pose at full peek (the spec says 0.35-0.45)
 export function lieInBed(t, o = {}, prop = "adult") {
   const P = propOf(prop), p = basePose(P), pk = (o.peek ?? 0) * ease((t - (o.peekAt ?? 0)) / 0.5);
   p.root = [0, standY(P) - 0.02, 0]; p.feet = { L: planted(gapX(P) * 0.6, bz0(P) + 0.12), R: planted(-gapX(P) * 0.6, bz0(P) + 0.12) };
   p.legPole = [1, 0, 0.1];   // lying: the knees fall a little outward (sideways in a side view), so they do not tent the quilt
   fitRoot(P, p, 0.975);
-  // the peek (Sol r1 #12: head up, chest flat, hard to read): at full peek the chest bends 35 deg and the head nods -30; the lower back sinks into the mattress (pitch < 0) until the shoulders are 0.4 hh off the pillow
-  const lift = (a) => torso({ ...p, pitch: -a, bend: 35 }, P).chest[2] - torso(p, P).chest[2];
-  let lo = 0, hi = 35; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (lift(m) > 0.4) lo = m; else hi = m; }
-  p.pitch = -lo * pk;
-  p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -25 * pk }; p.bend = 35 * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
+  // the peek (Sol r1 #12; director review r1): the upper back curls up (bend, solved per set) until the shoulders are 0.4 hh above their lying height; the lower back and pelvis stay put (pitch 0:
+  // a pitch < 0 sank the waist, and the torso outline with it, 0.15 hh into the mattress, so a grey oval showed under the bed)
+  const lift = (bd) => torso({ ...p, bend: bd }, P).sL[2] - torso(p, P).sL[2];
+  let lo = 0, hi = 70; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (lift(m) < PEEK_LIFT) lo = m; else hi = m; }
+  const peekBend = lo;
+  p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -25 * pk }; p.bend = peekBend * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
   armsHang(p, P, [-8, -8], [14, 14]);   // the upper arm a little back into the quilt, so the forearm lies flat
   for (const s of ["L", "R"]) p.hands[s].pose = "palm";
   return p;
