@@ -315,7 +315,7 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   one), with its time and the dip it sits in front of: 2-3 inside 0-10 s, then one just BEFORE every dip (each calm
   beat, each explaining line, the 4-7 s and 10-20 s leak zones, after the climax). The table stages them big (subject
   >= 1/3 of the frame height, the brightest thing). The story pairs it with a hope/twist ladder: each hope the viewer
-  is given is crushed by a worse twist about every 10 s. First use: Erlking (`storyboards/series/legend/erlking/STORY-v4.md`).
+  is given is crushed by a worse twist about every 10 s. First use: the Erlking folklore video (story v4).
 
 ## 3. Narrator, voices and text
 
