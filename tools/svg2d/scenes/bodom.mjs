@@ -42,6 +42,10 @@ import { readFileSync, existsSync } from "node:fs";
 import * as S from "../lib/crime-bodom-sets3.mjs";
 import { captionSvg, align } from "../lib/captions.mjs";
 import * as P25 from "../lib/bodom-p25-shots.mjs";
+import * as P25T from "../lib/bodom-p25-tent.mjs";
+import * as P25S from "../lib/bodom-p25-shore.mjs";
+import * as P25M from "../lib/bodom-p25-site.mjs";
+import * as P25G from "../lib/bodom-p25-gold.mjs";
 import * as SH from "../lib/bodom-s3-shots.mjs";
 import * as FAR from "../lib/bodom-s3-far.mjs";
 import * as Y04 from "../lib/bodom-s3-2004.mjs";
@@ -95,8 +99,17 @@ const LEN_OF = { 29: 7.59 };                                                    
 const p25 = (id, lt, real) => { const row = P25.SHOTS[id]; return open(P25.shotFrame(id, Math.min(lt * row.s / real, row.s - 1e-6))); };
 const p25Has = (id) => !!(P25.SHOTS && P25.SHOTS[id]);
 const hero = (n, lt, specLen, real) => body(HERO.draw(n * 100 + Math.min(lt * specLen / real, specLen)));   // n: sheet item index (2 = shot 12, 4 = shot 21)
+// Jonny 3 Dec 20:18 Berlin "Reuse the six sets": a shot that has a row in a plate module (Sol plates p01 / p02 / p03 / p06) is drawn from it;
+// the module's own length is mapped onto the board length. Numeric ids are passed as numbers (the modules compare id === 10 etc.).
+const PLATE_MODS = [P25, P25T, P25S, P25M, P25G];
+function plateShot(id, lt, real) {
+  const key = /^\d+$/.test(id) ? +id : id;
+  for (const M of PLATE_MODS) if (M.SHOTS && M.SHOTS[key]) { const d = M.shotDur ? M.shotDur(key) : M.SHOTS[key].s; return open(M.shotFrame(key, Math.min(lt * d / real, d - 1e-6))); }
+  return null;
+}
 function route(id, t, lt) {
   const real = len(id);
+  const ps = plateShot(id, lt, real); if (ps) return ps;
   switch (id) {
     case "1": return p25(1, lt, real);
     case "2": return wrap(SH.shotFrame(17, lt, { s: real / SH.DUR[17] }));                    // stand-in (no lib draws shot 2: it lives on plate p03 later)
