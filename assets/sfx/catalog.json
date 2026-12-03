@@ -8123,6 +8123,287 @@
     "water"
    ]
   },
+  "ai/gh-buzzer": {
+   "family": "unsorted",
+   "says": "a harsh door entry buzzer (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-buzzer/gh-buzzer-01.wav",
+    "ai/gh-buzzer/gh-buzzer-02.wav",
+    "ai/gh-buzzer/gh-buzzer-03.wav",
+    "ai/gh-buzzer/gh-buzzer-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "buzzer"
+   ]
+  },
+  "ai/gh-wetstep": {
+   "family": "unsorted",
+   "says": "a single wet footstep on a hard floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-wetstep/gh-wetstep-01.wav",
+    "ai/gh-wetstep/gh-wetstep-02.wav",
+    "ai/gh-wetstep/gh-wetstep-03.wav",
+    "ai/gh-wetstep/gh-wetstep-04.wav",
+    "ai/gh-wetstep/gh-wetstep-05.wav",
+    "ai/gh-wetstep/gh-wetstep-06.wav",
+    "ai/gh-wetstep/gh-wetstep-07.wav",
+    "ai/gh-wetstep/gh-wetstep-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "step"
+   ]
+  },
+  "ai/gh-cuffs": {
+   "family": "unsorted",
+   "says": "metal handcuffs clicking shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-cuffs/gh-cuffs-01.wav",
+    "ai/gh-cuffs/gh-cuffs-02.wav",
+    "ai/gh-cuffs/gh-cuffs-03.wav",
+    "ai/gh-cuffs/gh-cuffs-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cuffs"
+   ]
+  },
+  "ai/gh-tape": {
+   "family": "unsorted",
+   "says": "a strip of duct tape ripped off a roll (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-tape/gh-tape-01.wav",
+    "ai/gh-tape/gh-tape-02.wav",
+    "ai/gh-tape/gh-tape-03.wav",
+    "ai/gh-tape/gh-tape-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tape"
+   ]
+  },
+  "ai/gh-boiler": {
+   "family": "unsorted",
+   "says": "a low basement boiler rumble (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-boiler/gh-boiler-01.wav",
+    "ai/gh-boiler/gh-boiler-02.wav",
+    "ai/gh-boiler/gh-boiler-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "boiler"
+   ]
+  },
+  "ai/gh-wallet": {
+   "family": "unsorted",
+   "says": "a leather wallet flipped open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-wallet/gh-wallet-01.wav",
+    "ai/gh-wallet/gh-wallet-02.wav",
+    "ai/gh-wallet/gh-wallet-03.wav",
+    "ai/gh-wallet/gh-wallet-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wallet"
+   ]
+  },
+  "ai/gh-knife": {
+   "family": "unsorted",
+   "says": "a blade slicing through stretched canvas (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-knife/gh-knife-01.wav",
+    "ai/gh-knife/gh-knife-02.wav",
+    "ai/gh-knife/gh-knife-03.wav",
+    "ai/gh-knife/gh-knife-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "knife"
+   ]
+  },
+  "ai/gh-canvas": {
+   "family": "unsorted",
+   "says": "a canvas peeled off a wooden stretcher (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-canvas/gh-canvas-01.wav",
+    "ai/gh-canvas/gh-canvas-02.wav",
+    "ai/gh-canvas/gh-canvas-03.wav",
+    "ai/gh-canvas/gh-canvas-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "canvas"
+   ]
+  },
+  "ai/gh-clank": {
+   "family": "unsorted",
+   "says": "a metal clank on a steel pipe (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-clank/gh-clank-01.wav",
+    "ai/gh-clank/gh-clank-02.wav",
+    "ai/gh-clank/gh-clank-03.wav",
+    "ai/gh-clank/gh-clank-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clank"
+   ]
+  },
+  "ai/gh-screw": {
+   "family": "unsorted",
+   "says": "a single small metal screw dropping on a marble floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-screw/gh-screw-01.wav",
+    "ai/gh-screw/gh-screw-02.wav",
+    "ai/gh-screw/gh-screw-03.wav",
+    "ai/gh-screw/gh-screw-04.wav",
+    "ai/gh-screw/gh-screw-05.wav",
+    "ai/gh-screw/gh-screw-06.wav",
+    "ai/gh-screw/gh-screw-07.wav",
+    "ai/gh-screw/gh-screw-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "screw"
+   ]
+  },
+  "ai/gh-printer": {
+   "family": "unsorted",
+   "says": "a dot matrix printer printing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-printer/gh-printer-01.wav",
+    "ai/gh-printer/gh-printer-02.wav",
+    "ai/gh-printer/gh-printer-03.wav",
+    "ai/gh-printer/gh-printer-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "printer"
+   ]
+  },
+  "ai/gh-vhs": {
+   "family": "unsorted",
+   "says": "a VHS tape ejecting from a video recorder (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-vhs/gh-vhs-01.wav",
+    "ai/gh-vhs/gh-vhs-02.wav",
+    "ai/gh-vhs/gh-vhs-03.wav",
+    "ai/gh-vhs/gh-vhs-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "vhs"
+   ]
+  },
+  "ai/gh-paper": {
+   "family": "unsorted",
+   "says": "a sheet of paper torn off sharply (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-paper/gh-paper-01.wav",
+    "ai/gh-paper/gh-paper-02.wav",
+    "ai/gh-paper/gh-paper-03.wav",
+    "ai/gh-paper/gh-paper-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ]
+  },
+  "ai/gh-cardrive": {
+   "family": "unsorted",
+   "says": "a car door shutting then an engine driving away (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-cardrive/gh-cardrive-01.wav",
+    "ai/gh-cardrive/gh-cardrive-02.wav",
+    "ai/gh-cardrive/gh-cardrive-03.wav",
+    "ai/gh-cardrive/gh-cardrive-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car"
+   ]
+  },
+  "ai/gh-rain": {
+   "family": "unsorted",
+   "says": "steady rain falling on wet stone and grass at night (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-rain/gh-rain-01.wav",
+    "ai/gh-rain/gh-rain-02.wav",
+    "ai/gh-rain/gh-rain-03.wav",
+    "ai/gh-rain/gh-rain-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rain"
+   ]
+  },
+  "ai/gh-beep": {
+   "family": "unsorted",
+   "says": "a single short electronic beep (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-beep/gh-beep-01.wav",
+    "ai/gh-beep/gh-beep-02.wav",
+    "ai/gh-beep/gh-beep-03.wav",
+    "ai/gh-beep/gh-beep-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "beep"
+   ]
+  },
+  "ai/gh-marble": {
+   "family": "unsorted",
+   "says": "a single hard shoe footstep on a marble floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-marble/gh-marble-01.wav",
+    "ai/gh-marble/gh-marble-02.wav",
+    "ai/gh-marble/gh-marble-03.wav",
+    "ai/gh-marble/gh-marble-04.wav",
+    "ai/gh-marble/gh-marble-05.wav",
+    "ai/gh-marble/gh-marble-06.wav",
+    "ai/gh-marble/gh-marble-07.wav",
+    "ai/gh-marble/gh-marble-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "step"
+   ]
+  },
+  "ai/gh-torch": {
+   "family": "unsorted",
+   "says": "a flashlight switch click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gh-torch/gh-torch-01.wav",
+    "ai/gh-torch/gh-torch-02.wav",
+    "ai/gh-torch/gh-torch-03.wav",
+    "ai/gh-torch/gh-torch-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "torch"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
