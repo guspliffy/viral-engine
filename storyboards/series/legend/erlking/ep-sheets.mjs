@@ -1,5 +1,5 @@
 // Erlking: design sheets for the three people (father, Lukas, mother), drawn the legend.mjs way (tools/svg2d/lib/legend-erlking-people.mjs, prefix EP).
-// Pick the sheet with SHEET = turn | poses | phone | ride (one rider cell + two faces, for the comparison) | gift (I10 close-up: the boy's bare hand, 300 px, on the father's forearm); one still per render:
+// Pick the sheet with SHEET = turn | poses | phone | ride (one rider cell + two faces, for the comparison) | gift (I10 close-up, FABLE-SOL-FIT 29-33: the boy's bare hand 700 px, cloak folds, sleeve + mitten, frost sprigs, flower); one still per render:
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/ep-sheets.mjs /tmp/ep.mp4 --stills 0.5 --dir /home/user/erlking-look/people
 // Background #2a2466 (cells take the light state's night tone), no lettering. Checks (TIMELINE = one shot per sheet; SHEET=poses is the full set):
 //   SHEET=poses node tools/svg2d/armcheck.mjs <this file> --lib tools/svg2d/lib/legend-erlking-people.mjs   (and handcheck.mjs, contactcheck.mjs)
@@ -140,10 +140,9 @@ function ride() {   // comparison cells: frame-0 riders (900x900) + father face 
   return cell(0, 0, 900, 900, "lantern", () => riders({ ...RIDERS[0], id: "R", x: 470, y: 600, s: 3.4 })) +
     cell(900, 0, 900, 900, "lantern", () => face("father", "lantern", { hat: true }, { open: 1.1, brow: 0.5 }, 900, 0, 900, 900, "RF")) ;
 }
-function gift() {   // I10: FC 0.95 (the coldest frame); the boy's bare hand 300 px (14.5 u), the bloom in the palm (ED.flower, placeholder if it fails)
-  LK.mood(0.95); const bg = LK.mix(LK.M.sky1, LK.M.sky0, 0.35), k = 300 / 14.5;
-  const bloom = (x, y, kk) => { try { return ED.flower(x, y + 1.2 * kk, kk * 0.7, { open: 1, glow: 1, frost: 0.5, t: 1.2, stem: 1.5 }).svg; } catch (e) { return `<circle cx="${x}" cy="${y}" r="${3 * kk}" fill="${LK.M.flower}" opacity="0.9"/>`; } };
-  const g = EP.giftHand(470, 900, k, { cold: 0.85, light: "dark", bloom, id: "G" });
+function gift() {   // FABLE-SOL-FIT 29-33: FC 0.95 (the coldest frame); the boy's bare hand 700 px long (k 32.2), the cloak folds under it, sleeve + mitten, frost sprigs, the flower in the palm (290 px)
+  LK.mood(0.95); const bg = LK.mix(LK.M.sky1, LK.M.sky0, 0.35);
+  const g = EP.giftHand(500, 905, 700 / 21.7, { cold: 0.85, light: "dark", id: "G", swing: -4 });
   return `<rect width="${W}" height="${H}" fill="${bg}"/>` + g.svg;
 }
 const SHEETS = { turn, poses, phone, ride, gift };

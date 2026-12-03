@@ -1,5 +1,5 @@
 // Erlking legend: design sheets for the DAUGHTERS and the GIFT FLOWER (lib tools/svg2d/lib/legend-erlking-daughters.mjs), folklore look.
-//   node storyboards/series/legend/erlking/ed-sheets.mjs [--only file-stem] [workDir]      (v2, 3 Dec 2026: FABLE-CHECK-1 items 11, 12, 13, 19)
+//   node storyboards/series/legend/erlking/ed-sheets.mjs [--only file-stem] [workDir]      (v2, 3 Dec 2026: FABLE-CHECK-1 items 11, 12, 13, 19; sol-fit: FABLE-SOL-FIT 33-37, files *-sol-fit)
 // Renders every sheet in SHEETS to <workDir>/<file>.jpg (default /home/user/erlking-look/daughters/). Background #2a2466, no lettering.
 // Also exports draw(t) (the poses sheet, daughters logged) so armcheck / handcheck can read the arms:
 //   node tools/svg2d/armcheck.mjs storyboards/series/legend/erlking/ed-sheets.mjs --lib tools/svg2d/lib/legend-erlking-daughters.mjs   (same for handcheck.mjs)
@@ -76,9 +76,9 @@ const hands = () => { ED.resetIds(); let b = ""; const items = [
   zoomWrist({ yaw: 40, i: 3, pose: "beckon" }), zoomWrist({ yaw: 0, i: 2, pose: "cradle", threat: 0.5 }), zoomWrist({ yaw: 40, i: 1, pose: "stand", threat: 0.9 }), zoomWrist({ yaw: -40, i: 0, pose: "beckon", threat: 0.7 })];
   items.forEach((c, q) => { b += `<g transform="translate(${(q % 4) * 400} ${Math.floor(q / 4) * 500})">${c}</g>`; }); return svgOf(1600, 1000, b); };
 export const SHEETS = [
-  { file: "daughters-turnaround-v2", w: 2700, h: 1580, svg: turnaround }, { file: "daughters-poses-v2", w: 2800, h: 2520, svg: poses },
-  { file: "flower-v2", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-v2", w: 1800, h: 640, svg: phone }, { file: "compare-v2", w: 1800, h: 640, svg: compare },
-  { file: "freeze-v2", w: 4080, h: 700, svg: freeze }, { file: "hands-v2", w: 1600, h: 1000, svg: hands },
+  { file: "daughters-turnaround-sol-fit", w: 2700, h: 1580, svg: turnaround }, { file: "daughters-poses-sol-fit", w: 2800, h: 2520, svg: poses },
+  { file: "flower-sol-fit", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-sol-fit", w: 1800, h: 640, svg: phone }, { file: "compare-sol-fit", w: 1800, h: 640, svg: compare },
+  { file: "freeze-sol-fit", w: 4080, h: 700, svg: freeze }, { file: "hands-sol-fit", w: 1600, h: 1000, svg: hands },
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
