@@ -253,27 +253,33 @@ function s32A(t, lt) {
 
 // ================================================================== SHOT 32B (86.06-87.02) the box is empty
 function s32B(t, lt) {
-  const e = lt / 0.96, K = cam([lerp(0.20, 0.15, e), lerp(0.60, 0.58, e), lerp(7.60, 7.40, e)], [0, 0.50, 4.50], lerp(900, 960, e));
+  // FIX 2 (32B): a new camera on the officer's hands (director's allowance): 1.3 m from the box, at his chest height, looking down at it; the box
+  // 0.40 m wide = ~310 px; both mittens hold its side faces at the frame scale there (k = px per m x MPP), entering from the bottom edge.
+  const e = lt / 0.96, K = cam([lerp(0.12, 0.10, e), lerp(0.80, 0.78, e), lerp(5.50, 5.44, e)], [0, 0.15, 4.50], lerp(1030, 1070, e));
   const flap = ezr(t, 86.46, 86.70);
-  const bq = S.proj(K, [0, 0.15, 4.5]);
-  const lift = ezr(t, 86.06, 86.36), turn = ezr(t, 86.36, 86.46);
-  const mit = (sd) => HR.edgeArm({ who: "bomb", root: [bq[0] + sd * 380, 2100], wrist: [bq[0] + sd * 70, bq[1] + 40 - 30 * lift + 8 * turn * sd], elbow: [bq[0] + sd * 260, 1700], pose: "grip", k: 1.0, id: "bomb.32B." + sd });
+  const lift = ezr(t, 86.06, 86.36), turn = ezr(t, 86.36, 86.46), km = kAt(K, [0, 0.15, 4.5]);
+  const mit = (sd) => { const w = S.proj(K, [sd * 0.215, 0.13, 4.42]), side = w[0] < 540 ? -1 : 1;   // the side on SCREEN (looking -z puts +x left): each arm comes up its own side
+    return HR.edgeArm({ who: "bomb", root: [w[0] + side * 300, 2150], wrist: [w[0], w[1] - 30 * lift + 8 * turn * side], elbow: [w[0] + side * 230, w[1] + 520], pose: "grip", k: km, id: "bomb.32B." + sd }); };
   const s = S.tunnel(K, t, { mode: "NIGHT", bomb: "empty", flap, cones: [cone([0.3, 0.55, 7.4], [0, 0.2, 4.5], { r: 0.45 })] });
   return s + HR.lit(mit(-1) + mit(1), "night", t, 1);
 }
 
 // ================================================================== SHOT 33 (87.02-89.01) flashback: the robbers slide down their tunnel
 function s33(t, lt) {
-  const e = lt / 1.99, K = cam([0.15, lerp(0.80, 0.78, e), lerp(9.00, 8.70, e)], [0, 0.90, 0], lerp(750, 800, e));
+  // FIX 2 (33): the camera at the bottom of the slope, 0.3 m over the planks, tilted up 9 deg so the tunnel recedes into the middle of the frame: the lib
+  // crawl is a front view (boots nearest, the bag on the chest, the head lifted), so each robber slides down toward the lens feet first and leaves
+  // under the frame bottom. Each body is drawn in front of the pine frames within 1.4 m of its boots (bias -1.4): from this low eye the cross beam
+  // (0.72 m) passes over him, never across his body. Timing as the spec: each passes in 0.5 s from t0 (the old window was 0.275 s, 23 m/s).
+  const e = lt / 1.99, K = cam([0.12, 0.30, lerp(9.00, 8.80, e)], [0, 1.75, 0], lerp(760, 800, e));
   const seq = [["sil2", 87.10], ["planner", 87.55], ["talker", 88.00], ["sil1", 88.45]], fgs = [];
   let sw = 0.3;
   seq.forEach(([w, t0], i) => {
-    const u = ramp(t, t0, t0 + 0.5); if (u <= 0 || u >= 0.55 / 0.5 * 1) { /* gone after 0.55 of the window */ }
-    const uu = u / 0.55; if (t < t0 || uu >= 1) { if (uu >= 1) sw = Math.max(sw, 0.3 + 0.7 * Math.exp(-(t - (t0 + 0.275)) / 0.7)); return; }
+    const uu = ramp(t, t0, t0 + 0.5); if (t < t0 || uu >= 1) { if (uu >= 1) sw = Math.max(sw, 0.3 + 0.7 * Math.exp(-(t - (t0 + 0.5)) / 0.7)); return; }
     sw = Math.max(sw, 1);
-    const depth = lerp(6.8, 0.45, ez(uu)), z = K.C[2] - depth, p = [0.0 + 0.04 * (i - 1.5), 0.0, z], k = kAt(K, p);
+    const near = ez(ramp(t, t0, t0 + 0.40)), out = ramp(t, t0 + 0.40, t0 + 0.5);   // 5.5 -> 0.9 m (head ~230 px), then down past the lens
+    const depth = lerp(5.5, 0.9, near), z = K.C[2] - depth, p = [0.0 + 0.04 * (i - 1.5), -0.9 * out * out, z], k = kAt(K, [p[0], 0, z]);
     const svg = HR.crawl(w, { phase: ez(uu), k, id: w + ".33" });
-    const g = place(K, p, k, svg, "flashback", t); if (g) fgs.push({ at: p, svg: g, bias: 0 });
+    const g = place(K, p, k, svg, "flashback", t); if (g) fgs.push({ at: [p[0], 0, z], svg: g, bias: -1.4 });
   });
   return S.tunnel(K, t, { mode: "FLASHBACK", bulbs: true, swing: sw, figs: fgs });
 }
@@ -281,7 +287,9 @@ function s33(t, lt) {
 // ================================================================== SHOT 34 (89.01-92.98) flashback: the storm drain, the boats, the motor starts
 function s34(t, lt) {
   const f1 = ezr(t, 90.40, 91.40), drift = ez(ramp(t, 91.40, 92.98));
-  const K = cam(v3(v3([-4.00, 1.90, -0.60], [-3.80, 1.85, -0.55], ramp(t, 89.01, 90.40)), [-1.60, 1.30, -0.20], f1), v3([1.00, 1.00, 0.60], [0.60, 0.95, 0.40], f1), lerp(lerp(700, 1200, f1), 1250, drift));
+  // FIX 2 (34): the push ends OUTSIDE boat 1 (the spec end C (-1.60, 1.30, -0.20) stood inside the boat between the Planner and the Wig: the Wig's head
+  // filled the frame): C (-3.00, 1.70, -2.20), 2.6 / 3.5 / 3.8 m from the Planner / Wig / Talker, all three in frame, T y 1.52 keeps their eyes at y >= 780.
+  const K = cam(v3(v3([-4.00, 1.90, -0.60], [-3.80, 1.85, -0.55], ramp(t, 89.01, 90.40)), [-3.00, 1.70, -2.20], f1), v3([1.00, 1.00, 0.60], [-1.15, 1.52, 0.30], f1), lerp(lerp(700, 1400, f1), 1450, drift));
   const move = t >= 92.25 ? 0.2 * (t - 92.25) : 0, dip = t >= 89.40 ? -0.03 * Math.sin(Math.PI * clamp((t - 89.40) / 0.5)) : 0;
   const b1 = [-0.7 + move, 0.75, 0.3], b2 = [2.5 + move, 0.75 + dip, 0.1], fl = 0.85, fgs = [];
   const seat = (who, x, z, o, boat, st = "flashback", kM = 1) => { const p = [x, fl, z], k = kAt(K, p) * kM, g = place(K, p, k, o.svg ? o.svg(k) : HR.boat(who, { ...o, k }), st, t); if (g) fgs.push({ at: p, svg: g, boat }); };
@@ -302,7 +310,7 @@ function s34(t, lt) {
 // ================================================================== SHOT 35 (92.98-96.36) the boats glide under a street grate, police light stripes the faces
 function s35(t, lt) {
   const tr = 1.2 * lt, e = lt / 3.38;
-  const K = cam([4.00 + tr, 1.95, 0.20], [1.60 + tr, 1.10, 0.20], lerp(2100, 2200, e));
+  const K = cam([4.00 + tr, 1.95, 0.20], [1.60 + tr, 1.50, 0.20], lerp(2100, 2200, e));   // FIX 2 (35): T y 1.10 -> 1.50 (the view tilts up 9 deg): the picture moves down ~250 px, the Talker's eyes y 660 -> >= 780, all three faces in frame
   // FIX-D1 11: seats lowered 0.25 m so the heads sit at tube height + 0.6 m (was 0.9 m over the tube, all three exactly behind each other at camera height), and the row staggered +-0.28 m across the boat so the Wig and the Planner show beside / above the Talker
   const slide = clamp((t - 94.68) / 0.9), fgs = [], bx1 = 1.80 + tr, fl = 0.60;
   // ducks: Wig 94.55, Planner 94.65, Talker 94.75 (last and least 0.6), each over 0.2 s; the Talker lifts first 95.70, the others 95.95

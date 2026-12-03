@@ -119,15 +119,15 @@ function runner(K, t, who, from, to, t0, t1, light) {
 function s3(t, lt) {
   // FIX-D1 1: phase A is a low street camera ~10 m from the glass front looking past the parked police cars; phase B is the roof camera set back
   // behind the snipers so 2 of them (the middle one and the right one) are in frame with the street, the cars and the bank front below the parapet.
-  const A = t < 4.88, snipers = [-1.4, 1.5];
+  const A = t < 4.88, snipers = [-1.15, 1.25];   // FIX 2: 0.25 m closer together so the bigger snipers stay inside the frame
   const CA0 = [0.4, 2.3, -13.7], CA1 = [0.7, 2.3, -13.4], TA = [0.2, -2.6, -3.0];
-  const CB0 = [0.0, 12.6, -19.0], CB1 = [0.0, 12.55, -18.6], TB = [0.3, 4.5, -4.0];
+  const CB0 = [0.0, 12.6, -19.0], CB1 = [0.0, 12.55, -18.6], TB = [0.25, 4.8, -4.0], FB0 = 1400, FB1 = 1480;   // FIX 2: roof lens 1000 -> 1400 (k x1.4: body, rifle and cap >= 160 px each; a nearer camera put the water tank in the caption band)
   let K, smear = 0;
   const KA = (tt) => S.mkCam(V(CA0, CA1, seg(tt, 4.13, 5.13)), TA, 580);
   if (t < 4.63) K = KA(t);
   else if (t < 4.88) { const e = ez((t - 4.63) / 0.5), C = V(CA0, CA1, seg(t, 4.13, 5.13)); K = S.mkCam(C, yawAbout(C, TA, 150 * e), 580); }
-  else if (t < 5.13) { const e = ez((t - 4.63) / 0.5); K = S.mkCam(CB0, yawAbout(CB0, TB, -150 * (1 - e)), 1000); }
-  else { const u = eo((t - 5.13) / 2.15); K = S.mkCam(V(CB0, CB1, u), TB, L(1000, 1080, u)); }
+  else if (t < 5.13) { const e = ez((t - 4.63) / 0.5); K = S.mkCam(CB0, yawAbout(CB0, TB, -150 * (1 - e)), FB0); }
+  else { const u = eo((t - 5.13) / 2.15); K = S.mkCam(V(CB0, CB1, u), TB, L(FB0, FB1, u)); }
   if (t >= 4.63 && t < 5.13) smear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].length && (() => { const f = Math.round((t - 4.63) * 30), P = [4, 8, 14, 30, 46, 46, 30, 14, 8, 4, 4, 4, 4, 4, 4]; return P[clamp(f, 0, 14)]; })();
   const figs = [];
   if (t < 4.88) {   // phase A: P4 and P3 run in profile from their cars
@@ -135,7 +135,7 @@ function s3(t, lt) {
   } else {
     snipers.forEach((x, i) => { const t0 = 5.35 + 0.12 * (i + 1), d = seg(t, t0, t0 + 0.3), rf = seg(t, t0 + 0.1, t0 + 0.4), p = [x, 9.6, -14.4], sp = stand(K, p); if (!sp) return;
       const k = sp.k, br = bump(t, 5.9, 6.1, 6.5) * 0.9, sh = i === 0 ? 0.15 * bump(t, 6.5, 6.6, 6.8) : 0;
-      figs.push({ at: p, svg: HR.lit(at(HR.aim("sf", { drop: d, rifle: rf, breath: br, shift: sh, k, id: "sniper" + i }), sp.x, sp.y, k), "night", t, k) }); });
+      figs.push({ at: p, svg: HR.lit(at(HR.aim("sf", { drop: d, rifle: rf, breath: br, shift: sh, k, id: "sniper" + i }), sp.x, sp.y, k), "night", t, 1) }); });   // FIX 2: lit k 1 (the svg is already in frame px; k 0.2 made the rim 15 px wide)
   }
   const o = { mode: "DUSK", cars: 10, arrive: [{ i: 0, at: 4.20, dur: 0.6 }], figs: figs.filter(Boolean), parapet: !A };
   const sv = S.street(K, t, o);
@@ -227,7 +227,7 @@ function s8(t, lt) {
   const u = ez(lt / 1.8), K = S.mkCam([-0.5, 1.2, L(3.60, 3.40, u)], [0, 1.1, 0], L(1600, 1660, u));   // FIX-D1 2: f3 850 -> 1600, camera 0.4 back, tilted down so each arriving car reads >= 250 px through the glass
   const AT = [21.27, 21.87, 21.95, 22.67, 22.72, 22.77, 22.82, 22.87, 22.92, 22.97], arrive = AT.map((a, i) => ({ i, at: a, dur: 0.6 }));
   const figs = [proneAt(K, t, "h3", PLAN.h3[0], PLAN.h3[1], { arms: "head", hostage: true, e: { look: [-0.3, 0.2] } }, "hook"), proneAt(K, t, "h5", PLAN.h5[0], PLAN.h5[1], { arms: "head", hostage: true, e: { look: [0.5, 0.2] } }, "hook")];
-  return S.hall(K, t, { mode: "HOOK", glassMix: 0.40, gamt: 0.35, lift: 0, cars: 0, arrive, spill: true, spillK: 0.8, glassK: 0, glares: 1, glareScale: S.glareAt(lt), figs: figs.filter(Boolean) });
+  return S.hall(K, t, { mode: "HOOK", glassMix: 0.40, gamt: 0.35, lift: 0, cars: 0, arrive, spill: true, spillK: 0.8, glassK: 0, glares: 1, glareScale: S.glareAt(lt) * 0.4, glarePos: [[150, 660, 380], [880, 640, 320], [960, 1260, 300]], figs: figs.filter(Boolean) });   // FIX 2 (8): glare discs at 40 % of their size and the two upper ones lifted above the car roofs (y 930 / 860 -> 660 / 640), so the arriving cars read
 }
 
 // ---------------------------------------------------------------- SHOT 9 (23.07-25.25): the man in the suit at the window, tie, smile
@@ -298,21 +298,26 @@ function s13(t, lt) {
 // ---------------------------------------------------------------- SHOT 14 (37.73-40.93): the vault, box after box cracked open into a bag
 // SPEC: C (0.20, 1.30, 3.90) -> (0.20, 1.27, 4.10), T (0.20, 1.10, 5.00), f3 1000 -> 1060; pops 38.49 (i5 j6), 39.36 (i4), 39.94 (i3 drawer); 2 px shake on each pop.
 function s14(t, lt) {
-  const u = lt / 3.2, K = S.mkCam(V([0.20, 1.30, 3.90], [0.20, 1.27, 4.10], u), [0.20, 1.10, 5.00], L(1000, 1060, u));
+  // FIX 2 (14): the camera trucks along the wall with the work (x eased between the pops) and sits 0.2 m higher (T y 1.10 -> 1.42), so the box being
+  // cracked is always right of centre at y ~780 (out of the caption band); the crowbar's tip is in its seam and the bar runs down-right out of the
+  // frame; only the Planner's right glove + forearm show, gripping the bar 0.2 of its length from the tip, the forearm entering from the right edge.
+  // His left arm (the drawer pull) stays out of frame; SIL2's arm still holds the bag open from the left.
+  const u = lt / 3.2, cx = L(L(0.04, -0.26, ez(seg(t, 38.80, 39.20))), -0.56, ez(seg(t, 39.50, 39.80)));   // the current box 0.26 m right of the lens (~x 780)
+  const K = S.mkCam([cx, L(1.50, 1.47, u), L(3.90, 4.10, u)], [cx, 1.42, 5.00], L(1000, 1060, u));
   const pops = [{ w: "back", i: 5, j: 6, at: 38.49 }, { w: "back", i: 4, j: 6, at: 39.36 }, { w: "back", i: 3, j: 6, at: 39.94, s: "drawer" }];
   const sv = S.vault(K, t, { mode: "VAULT_WORK", lift: 0, gamt: 0.7, holes: [[[-0.4, 1.35, 4.99], 0.5]], tubes: 0.4, mess: true, messNear: true, dust: 1, note: false, pops });
   const boxes = [[0.30, 1.66, 38.29, 38.49], [0.0, 1.66, 39.16, 39.36], [-0.30, 1.66, 39.74, 39.94]], cur = boxes.findIndex((b) => t < b[3] + 0.5) < 0 ? 2 : boxes.findIndex((b) => t < b[3] + 0.5);
   const [bx, by, tIn, tPop] = boxes[Math.max(0, cur)], P = S.proj(K, [bx, by - 0.04, 4.99]), sc = K.f3 / S.toCam(K, [bx, by, 4.99])[2] * 0.001, lev = tri(t, tPop - 0.1, 0.1);
-  const ang = 32 - 6 * lev, tip = [P[0], P[1]], dirv = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)], handle = [tip[0] + dirv[0] * 380 * sc, tip[1] + dirv[1] * 380 * sc];
+  const ang = 40 - 6 * lev, tip = [P[0], P[1]], dirv = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];
   const bar = `<g transform="translate(${n1(tip[0])},${n1(tip[1])}) rotate(${ang.toFixed(1)}) scale(${sc.toFixed(4)})">${S.crowbar()}</g>`;
-  const pulling = seg(t, tPop + 0.06, tPop + 0.36), pour = t >= 38.85 && t < 39.20 || t >= 39.70 && t < 40.00 || t >= 40.30 && t < 40.70;
-  const bagC = [300, 1650], wR = [tip[0] + dirv[0] * 380 * sc * 1.75, tip[1] + dirv[1] * 380 * sc * 1.75], armR = HR.edgeArm({ who: "planner", root: [wR[0] + 380, wR[1] + 800], wrist: wR, elbow: [wR[0] + 180, wR[1] + 400], pose: "grip", held: "", k: 2.0, id: "planner.R" });   // FIX-D1 4: from the lower right edge, forearm + hand only, k 2.6 -> 1.5
-  const armL = HR.edgeArm({ who: "planner", root: [900, 2100], wrist: V([tip[0] + 60, tip[1] + 120], [tip[0] - 120, tip[1] + 330], pulling), elbow: [tip[0] + 250, tip[1] + 520], pose: "grip", k: 2.0, id: "planner.L" });
+  const pour = t >= 38.85 && t < 39.20 || t >= 39.70 && t < 40.00 || t >= 40.30 && t < 40.70;
+  const bagC = [300, 1650], kh = sc * HR.MPP * 1000, wR = [tip[0] + dirv[0] * 750 * sc * 0.20, tip[1] + dirv[1] * 750 * sc * 0.20];   // kh = the figure scale at the wall (sc is mm -> px)
+  const armR = HR.edgeArm({ who: "planner", root: [wR[0] + 520, wR[1] + 260], wrist: wR, pose: "grip", held: "", k: kh, id: "planner.R" });   // the forearm leaves the right edge ~200 px from the glove
   const armS2 = HR.edgeArm({ who: "sil2", root: "left", wrist: [bagC[0] + 160, bagC[1] - 150], pose: "grip", k: 2.6, id: "sil2.bag" });
   let loot = ""; if (pour) { const st = t < 39.3 ? 38.85 : t < 40.2 ? 39.70 : 40.30; for (let i = 0; i < 4; i++) { const q = clamp((t - st - i * 0.07) / 0.25); if (q <= 0 || q >= 1) continue; const x = L(tip[0] - 120, bagC[0], q), y = L(tip[1] + 330, bagC[1] - 80, q * q); loot += `<g transform="translate(${n1(x)},${n1(y)}) rotate(${n1(q * 220 + i * 40)}) scale(0.9)">${i === 1 ? S.goldWatch() : i === 3 ? S.jewelsD() : S.bundle()}</g>`; } }
   const bag = `<g transform="translate(${bagC[0]},${bagC[1] + 120}) scale(0.62)">${S.duffelSvg({ state: "full" })}</g>`;
   const shake = [38.49, 39.36, 39.94].reduce((a, p) => a + (t >= p && t < p + 0.12 ? 2 * Math.sin((t - p) * 90) : 0), 0);
-  return g(sv + bag + HR.lit(armS2 + armR + armL, "kitchen", t, 2.6, 6) + bar + loot, `translate(0,${n1(shake)})`);
+  return g(sv + bag + HR.lit(armS2, "kitchen", t, 2.6, 6) + bar + HR.lit(armR, "kitchen", t, kh, 4) + loot, `translate(0,${n1(shake)})`);
 }
 
 // ---------------------------------------------------------------- SHOT 15 (40.93-42.33): the Teller holds her breath under the Wig's gun, the drill shakes the picture
@@ -374,17 +379,25 @@ function s19a(t, lt) {
 // ---------------------------------------------------------------- SHOT 19B (50.97-52.05): food at the door, a glove pulls the bags in
 // SPEC: C (1.60, 0.70, -2.20) -> (1.50, 0.68, -2.05), T (0, 0.60, 0), f3 900 -> 960; P1 legs + arms only at (0.40, 0, -0.90); bags at (0.10, 0, -0.30); door 0 -> 0.15.
 function s19b(t, lt) {
-  const u = lt / 1.08, K = S.mkCam([1.60, 0.70, -2.20], [0, 0.60, 0], L(900, 954, u));   // FIX-D1 5: the start camera held, a slow push f3 +6 % (the path move hit the lib blinds failure)
+  // FIX 2 (19B): the camera at chest height on the street, left of the door along the facade (it sees INTO the gap between the fixed leaf and the
+  // swung leaf; the officer backs away from it, so the whole officer (cap to shoes) stays in frame while he backs off; eyes y >= 780. The bags at their real size (0.40 m: foodBagsD is 134 units
+  // tall -> 0.003 m per unit; the old x4.2 drew them 1.2 m tall and they ate his body). The glove's arm is clipped at the fixed leaf's edge, so it comes
+  // out of the gap (its sleeve stays inside the bank).
+  const u = lt / 1.08, K = S.mkCam(V([-1.80, 1.35, -0.60], [-1.76, 1.35, -0.58], u), [0.60, 1.10, -0.85], L(860, 900, ez(u)));
   const back = ez(seg(t, 51.30, 51.60)), pz = L(-0.90, -1.75, back), figs = [];
   const sp = stand(K, [0.40, 0, pz]);
-  if (sp) figs.push({ at: [0.40, 0, pz], svg: at(legsOnly(HR.lit(HR.cast("p1", { q: 0.3, walk: t > 51.25 && t < 51.65 ? (((0.5 + (t - 51.30) / 0.6) % 1) + 1) % 1 || 0.001 : undefined, e: { blink: 0 }, arms: [t < 51.25 ? { to: [-60, -330], pose: "open" } : { to: [-120, -420], pose: "open" }, { to: [120, -420], pose: "open" }] }), "noon", t, sp.k), 778, 0.42, 0.62), sp.x, sp.y, sp.k) });
-  const bp = [L(0.10, 0.10, 1), 0, L(-0.30, 0.0, ez(seg(t, 51.85, 52.0)))], bs = stand(K, bp);
-  if (bs && t < 52.0) figs.push({ at: bp, svg: at(S.foodBagsD(), bs.x, bs.y, bs.k * 4.2) });
-  const door = ez(seg(t, 51.40, 51.60)) * 0.15 * (t < 52.0 ? 1 : 0), root = S.proj(K, [0.30, 0.45, 0.0]), tgt = S.proj(K, [0.12, 0.28, -0.32]), pull = ez(seg(t, 51.85, 52.0));
-  const glove = t >= 51.60 && t < 52.0 ? HR.edgeArm({ who: "talker", root, wrist: V(V(root, tgt, ez(seg(t, 51.60, 51.85))), root, pull), pose: t < 51.7 ? "open" : "grip", k: 1.8, id: "talker.food" }) : "";
+  if (sp) figs.push({ at: [0.40, 0, pz], svg: at(HR.lit(HR.cast("p1", { q: 0.3, k: sp.k, walk: t > 51.25 && t < 51.65 ? (((0.5 + (t - 51.30) / 0.6) % 1) + 1) % 1 || 0.001 : undefined, e: { blink: 0 }, arms: [t < 51.25 ? { to: [-60, -330], pose: "open" } : { to: [-150, -400], elbow: [-140, -520], pose: "open" }, { to: [150, -400], elbow: [140, -520], pose: "open" }] }), "noon", t, sp.k), sp.x, sp.y, sp.k) });   // hands open, out to his sides (elbow hints: they crossed over his belt)
+  const pull = ez(seg(t, 51.85, 52.0)), bp = [0.10, 0, L(-0.30, 0.02, pull)], bs = stand(K, bp);
+  const e0 = S.proj(K, [0.0, 0.0, 0.0]), e1 = S.proj(K, [0.0, 2.4, 0.0]), cid = uid("gap");   // the fixed leaf's free edge on screen: the clip keeps what is right of it
+  const gapClip = e0 && e1 ? `<clipPath id="${cid}"><path d="M${n1(L(e0[0], e1[0], -2))},${n1(L(e0[1], e1[1], -2))}L${n1(L(e0[0], e1[0], 3))},${n1(L(e0[1], e1[1], 3))}L3000,-2000L3000,4000Z"/></clipPath>` : "";
+  const clipG = (svg) => (gapClip ? `<g clip-path="url(#${cid})">${svg}</g>` : svg);
+  if (bs && t < 52.0) figs.push({ at: bp, svg: clipG(at(S.foodBagsD(), bs.x, bs.y, bs.k / HR.MPP * 0.003)) });
+  const door = ez(seg(t, 51.40, 51.60)) * 0.15 * (t < 52.0 ? 1 : 0), root = S.proj(K, [-0.25, 0.30, 0.30]), gap = S.proj(K, [0.03, 0.30, -0.06]), tgt = S.proj(K, [0.10, 0.40, -0.30]);
+  const reach = ez(seg(t, 51.60, 51.85)), wr = V(V(gap, tgt, reach), gap, pull), kg = K.f3 * HR.MPP / S.toCam(K, [0.05, 0.35, -0.2])[2];
+  const glove = t >= 51.60 && t < 52.0 ? HR.edgeArm({ who: "talker", root, elbow: V(root, gap, 0.75), wrist: wr, pose: t < 51.7 ? "open" : "grip", k: kg, id: "talker.food" }) : "";
   // the lib's blinds fail for a few clip times at this near camera (a vane corner behind the lens): retry with the sway clock nudged (<= 0.2 s), never a different frame
   let sv = null; for (const d of [0, 0.05, 0.1, 0.15, 0.2, -0.05, -0.1]) { try { S.resetIds(); sv = S.street(K, t + d, { mode: "NOON_OUT", cars: 10, door, figs: figs.filter(Boolean) }); break; } catch (e) { sv = null; } }
-  return (sv ?? `<rect width="1080" height="1920" fill="#8a8478"/>`) + HR.lit(glove, "noon", t, 1.8);
+  return `<defs>${gapClip}</defs>` + (sv ?? `<rect width="1080" height="1920" fill="#8a8478"/>`) + (glove ? clipG(HR.lit(glove, "noon", t, kg)) : "");
 }
 
 // ---------------------------------------------------------------- SHOT 20 (52.05-53.65): the cupboard opens, a full bag drops into the black hole
@@ -401,12 +414,16 @@ function s20(t, lt) {
 // ---------------------------------------------------------------- SHOT 21 (53.65-56.09): the Wig's shoes walk away, the vault-room door shuts
 // SPEC: C (2.20, 0.20, 5.00) -> (2.25, 0.20, 5.15), T (4.20, 0.90, 10.0), f3 1900 -> 1980; H2 head (2.30, 5.75), H6 head (3.90, 6.90); shoes (3.00, 0, 6.30) -> (4.20, 0, 9.60), steps land 53.90 / 54.40 / 54.90 / 55.40; door shuts 55.49-56.00.
 function s21(t, lt) {
-  const u = lt / 2.44, K = S.mkCam(V([5.70, 0.55, 3.00], [5.70, 0.55, 3.15], u), [3.60, 0.50, 10.0], L(3000, 3200, u));   // FIX-D1 6: pulled back to the glass end of the hall, long lens: the shoes are the subject, the hostages small in front
+  // FIX 2 (21): H6's eye on the floor (0.45 m, over her shoulder, so H6 and H2 are behind / under the lens), the horizon ON the frame top: nothing
+  // above 0.45 m is ever in frame, so his legs and shoes are drawn solid (no fade) and the frame edge cuts them. The shoes pass the lens bottom-left
+  // (54.5) and walk away up the frame to the door (~2900 -> ~1000 px per m). When he is through (55.50) the camera tilts up and widens onto the vault-room
+  // door shutting (55.49-56.00, latch 56.00). (A camera behind his start saw H6 lying across his path and hid the shoes.)
+  const tu = ez(seg(t, 55.50, 55.90)), K = S.mkCam(V([3.55, 0.45, 7.10], [3.55, 0.45, 7.16], seg(t, 53.65, 55.50)), V([4.20, -0.61, 9.90], [4.10, 1.00, 9.95], tu), L(2600, 1150, tu));
   const w = seg(t, 53.70, 55.50), p = [L(3.00, 4.20, w), 0, L(6.30, 9.60, w)], walk = t >= 53.70 && t < 55.50 ? (((0.5 + (t - 53.90) / 1.0) % 1) + 1) % 1 || 0.001 : undefined, figs = [];
   const h2 = proneAt(K, t, "h2", PLAN.h2[0], PLAN.h2[1], { arms: "flat", hostage: true, e: { blink: 1 } }, "noon", { dir: 1 });
   const h6 = proneAt(K, t, "h6", PLAN.h6[0], PLAN.h6[1], { arms: "mouth", hostage: true, e: { brow: 0.6, look: [0.3 - 1.0 * seg(t, 54.0, 55.4), 0.5], blink: 0 } }, "noon", { dir: -1 });
-  figs.push(h2, h6);
-  const sp = stand(K, p); if (sp && t < 55.5) figs.push({ at: p, svg: at(legsOnly(HR.lit(HR.cast("wig", { back: true, k: sp.k, walk, noArms: true, e: { blink: 0 } }), "noon", t, sp.k), 750, 0.20, 0.34), sp.x, sp.y, sp.k) });
+  figs.push(...[h2, h6].filter((f) => f && S.toCam(K, f.at)[2] > 0.8));   // a hostage under the lens is not drawn (her card would fill the frame)
+  const sp = stand(K, p); if (sp && t < 55.5) figs.push({ at: p, svg: at(HR.lit(HR.cast("wig", { back: true, k: sp.k, walk, noArms: true, e: { blink: 0 } }), "noon", t, sp.k), sp.x, sp.y, sp.k) });
   return S.hall(K, t, { mode: "NOON", clock: [16, 48, 0], backDoor: ez(seg(t, 55.49, 56.0)), figs: figs.filter(Boolean) });
 }
 
@@ -424,9 +441,10 @@ function s22(t, lt) {
 // SPEC: C (-5.50, 10.30, -14.60) -> (-5.45, 10.28, -14.50), T (0, 2.0, 0), f3 900 -> 960; two snipers `aim` at (-4.0, 9.6, -14.4) and (0, 9.6, -14.4), heads ~140 px.
 function s23a(t, lt) {
   // FIX-D1 7: the camera set back and high behind the two snipers (the roof camera stood 0.8 m behind them): the parapet is only a thin band beyond them, the bank + street below it
-  const u = lt / 1.55, K = S.mkCam(V([-2.00, 12.40, -18.70], [-1.95, 12.38, -18.60], u), [-2.0, 4.6, -4.0], L(980, 1040, u)), figs = [];
-  [-4.0, 0].forEach((x, i) => { const p = [x, 9.6, -14.4], sp = stand(K, p); if (!sp) return; const k = sp.k;
-    figs.push({ at: p, svg: HR.lit(at(HR.aim("sf", { drop: 1, rifle: 1, breath: 0.5 + 0.5 * Math.sin(t * 2.4 + i), shift: i === 0 ? bump(t, 58.60, 58.9, 59.20) : 0, k, id: "sniper" + i }), sp.x, sp.y, k), "evening", t, k) }); });
+  // FIX 2: lens 980 -> 1400 (k x1.4: body, rifle and cap >= 160 px each) and the two snipers 1.6 m nearer each other (-4.0 / 0 -> -3.2 / -0.8) so both stay in frame
+  const u = lt / 1.55, K = S.mkCam(V([-2.00, 12.40, -18.70], [-1.95, 12.38, -18.60], u), [-2.0, 4.8, -4.0], L(1400, 1460, u)), figs = [];
+  [-3.2, -0.8].forEach((x, i) => { const p = [x, 9.6, -14.4], sp = stand(K, p); if (!sp) return; const k = sp.k;
+    figs.push({ at: p, svg: HR.lit(at(HR.aim("sf", { drop: 1, rifle: 1, breath: 0.5 + 0.5 * Math.sin(t * 2.4 + i), shift: i === 0 ? bump(t, 58.60, 58.9, 59.20) : 0, k, id: "sniper" + i }), sp.x, sp.y, k), "evening", t, 1) }); });   // FIX 2: lit k 1 (frame px), rim 3 px
   return S.street(K, t, { mode: "EVENING", cars: 10, figs, parapet: true });
 }
 
