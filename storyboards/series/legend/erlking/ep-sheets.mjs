@@ -1,5 +1,7 @@
 // Erlking: design sheets for the three people (father, Lukas, mother), drawn the legend.mjs way (tools/svg2d/lib/legend-erlking-people.mjs, prefix EP).
 // Pick the sheet with SHEET = turn | poses | phone | ride (one rider cell + two faces, for the comparison) | gift (I10 close-up, FABLE-SOL-FIT 29-33: the boy's bare hand 700 px, cloak folds, sleeve + mitten, frost sprigs, flower); one still per render:
+// SHEET=fold: the E19 fold (0-0.7 s) and C5 pull (1.0-1.5 s) at 12 fps (EP.foldMotion); SHEET=motion: the same as a 3 s board for armcheck / handcheck / contactcheck; SHEET=cover: EP.lukas({ cover, gap });
+// SHEET=giftclose: EP.giftHand({ close, out }).
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/ep-sheets.mjs /tmp/ep.mp4 --stills 0.5 --dir /home/user/erlking-look/people
 // Background #2a2466 (cells take the light state's night tone), no lettering. Checks (TIMELINE = one shot per sheet; SHEET=poses is the full set):
 //   SHEET=poses node tools/svg2d/armcheck.mjs <this file> --lib tools/svg2d/lib/legend-erlking-people.mjs   (and handcheck.mjs, contactcheck.mjs)
@@ -11,10 +13,10 @@ import { surface, logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 import * as E from "../../../../tools/svg2d/lib/legend-erlking-sets.mjs";   // the set's saddle prop (blanket 3 u cloth, item 16), read-only
 import * as ED from "../../../../tools/svg2d/lib/legend-erlking-daughters.mjs";   // flower() for the gift sheet, read-only
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 1900], poses: [3600, 5300], phone: [360, 640], ride: [1800, 900], gift: [1080, 1920] };
+const SIZES = { turn: [2600, 1900], poses: [3600, 5300], phone: [360, 640], ride: [1800, 900], gift: [1080, 1920], fold: [2700, 1680], motion: [450, 420], cover: [1800, 1400], giftclose: [2080, 1040] };
 export const [W, H] = SIZES[SHEET];
-export const FPS = 30, DUR = 1;
-export const TIMELINE = [{ id: SHEET, at: 0, end: 1, cut: "time" }];
+export const FPS = 30, DUR = SHEET === "motion" ? 3 : 1;
+export const TIMELINE = SHEET === "motion" ? [{ id: "E19", at: 0, end: 1.2, cut: "time" }, { id: "C5", at: 1.2, end: 3, cut: "time" }] : [{ id: SHEET, at: 0, end: 1, cut: "time" }];
 export const probe = () => ({ faces: [], captions: [] });
 const BG = "#2a2466", LINE = "#4a428f";
 const STATE = { lantern: 0.1, moon: 0.3, dark: 0.85, farm: -0.6 };
@@ -39,7 +41,7 @@ function turn() {
 // ---- riders: father + Lukas on the placeholder saddle (o: yaw, s px per u, light, carry, father {...ride opts}, lukas {...}, rot, wind, hat, cold, swing)
 function riders(o) {
   const ku = o.s ?? 3.2, atF = { x: o.x, y: o.y, k: 27 * ku, yaw: o.yaw ?? 70, rot: o.rot ?? 0, owner: `father${o.id}`, lukasOwner: `lukas${o.id}` };
-  const light = o.light ?? "lantern", fa = EP.father({ light, hat: o.hat !== false, wind: o.wind ?? 1, t: o.t ?? 0.2 }), lu = EP.lukas({ light, cold: o.cold ?? 0, swing: o.swing ?? -14, t: 1, hoodFrost: o.hoodFrost ?? 0 });
+  const light = o.light ?? "lantern", fa = EP.father({ light, hat: o.hat !== false, wind: o.wind ?? 1, t: o.t ?? 0.2 }), lu = EP.lukas({ light, cold: o.cold ?? 0, swing: o.swing ?? -14, t: 1, hoodFrost: o.hoodFrost ?? 0, cover: o.cover ?? 0, gap: o.gap ?? 0 });
   const carry = o.carry ?? "A", atL = EP.rideAt(atF, carry, null, o.at ?? {});
   const fp = EP.ride("father", { carry, bounce: 0, ...(o.father ?? {}) }), lp = EP.ride("lukas", { carry, ...(o.lukas ?? {}) });
   logProp({ id: `seat${o.id}`, at: [o.x, o.y], free: "sheet saddle placeholder" });
@@ -145,5 +147,24 @@ function gift() {   // FABLE-SOL-FIT 29-33: FC 0.95 (the coldest frame); the boy
   const g = EP.giftHand(500, 905, 700 / 21.7, { cold: 0.85, light: "dark", id: "G", swing: -4 });
   return `<rect width="${W}" height="${H}" fill="${bg}"/>` + g.svg;
 }
-const SHEETS = { turn, poses, phone, ride, gift };
+// ---- MISSING 6 / 3 / 4 proofs
+function foldCell(id, t, x, y, s, key) { const m = EP.foldMotion(id, t); if (m.father.hands?.R) m.father.hands.R.touch = `lukas${key}`; /* the grip on the cloak edge is inside the boy's head box: meant */ return riders({ id: key, x, y, s, carry: m.carry, cover: m.cover, gap: m.gap, father: m.father, lukas: m.lukas, at: id === "E19" ? undefined : undefined }); }
+function fold() {   // E19 t 0..1.08 and C5 t 0.75..1.67 at 12 fps, 6 per row, each cell labelled
+  let s = ""; CID = 0; const CW = 450, CH = 420;
+  const cells = [...Array.from({ length: 12 }, (_, i) => ["E19", i / 12]), ...Array.from({ length: 12 }, (_, i) => ["C5", 0.75 + i / 12])];
+  cells.forEach(([id, t], i) => { const x0 = (i % 6) * CW, y0 = Math.floor(i / 6) * 840 / 2; s += cell(x0, y0, CW, CH, "lantern", () => foldCell(id, t, x0 + 210, y0 + 290, 2.7, `${id}${i}`) + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="20" fill="#9a94d8" font-family="monospace">${id} ${t.toFixed(2)}</text>`); });
+  return s;
+}
+function motion(t) { const sh = TIMELINE.find((x) => t >= x.at && t < x.end) ?? TIMELINE[0]; CID = 0; return cell(0, 0, 450, 420, "lantern", () => foldCell(sh.id, t - sh.at, 210, 290, 2.7, sh.id)); }
+function cover() {   // the cloak over the hood: cover 0 / 0.48 / 1 (gap 0), 1 with gap 0.5, 1 with gap 1 (the peek), 0.7 with gap 1
+  let s = ""; CID = 0; const CW = 600, CH = 700;
+  [[0, 0], [0.48, 0], [1, 0], [1, 0.5], [1, 1], [0.7, 1]].forEach(([cv, gp], i) => { const x0 = (i % 3) * CW, y0 = Math.floor(i / 3) * CH; s += cell(x0, y0, CW, CH, "lantern", () => riders({ id: `CV${i}`, x: x0 + 300, y: y0 + 470, s: 4.4, cover: cv, gap: gp, father: { expr: { open: 1 } }, lukas: { expr: { open: 1.1, brow: 0.5 } } }) + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="22" fill="#9a94d8" font-family="monospace">cover ${cv} gap ${gp}</text>`); });
+  return s;
+}
+function giftclose() {   // giftHand close 0 .33 .66 1 (out 1) and out 0 .25 .5 .75 (close 0), k 12
+  let s = ""; CID = 0; LK.mood(0.95); const CW = 520, CH = 520;
+  [[0, 1], [0.33, 1], [0.66, 1], [1, 1], [0, 0], [0, 0.25], [0, 0.5], [0, 0.75]].forEach(([cl, ou], i) => { const x0 = (i % 4) * CW, y0 = Math.floor(i / 4) * CH; s += cell(x0, y0, CW, CH, "dark", () => `<rect x="${x0}" y="${y0}" width="${CW}" height="${CH}" fill="${LK.mix(LK.M.sky1, LK.M.sky0, 0.35)}"/>` + EP.giftHand(x0 + 260, y0 + 300, 12, { cold: 0.85, light: "dark", id: `C${i}`, swing: -4, close: cl, out: ou }).svg + `<text x="${x0 + 12}" y="${y0 + 28}" font-size="22" fill="#9a94d8" font-family="monospace">close ${cl} out ${ou}</text>`); });
+  return s;
+}
+const SHEETS = { turn, poses, phone, ride, gift, fold, motion, cover, giftclose };
 export function draw(t) { EP.resetIds(); CID = 0; const b = SHEETS[SHEET](t); LK.mood(0.1); return svg(b); }

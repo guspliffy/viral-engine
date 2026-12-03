@@ -1,4 +1,4 @@
-// Erlking: design sheets for the horse (tools/svg2d/lib/legend-erlking-horse.mjs, prefix EH). Pick the sheet with SHEET = turn | gallop | moves | phone | check; one still per render:
+// Erlking: design sheets for the horse (tools/svg2d/lib/legend-erlking-horse.mjs, prefix EH). Pick the sheet with SHEET = turn | gallop | moves | phone | check | blend (gaitBlend 12 fps strip) | blendcheck (8 s board for contactcheck); one still per render:
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/eh-sheets.mjs out/eh.mp4 --stills 0.5 --dir out/eh      (SHEET=check: a 14 s board for contactcheck)
 // Background #2a2466, no lettering. Checks: armcheck / handcheck / contactcheck (tools/svg2d/*.mjs <this file> --lib tools/svg2d/lib/legend-erlking-horse.mjs).
 import * as EH from "../../../../tools/svg2d/lib/legend-erlking-horse.mjs";
@@ -6,11 +6,12 @@ import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
 import * as EP from "../../../../tools/svg2d/lib/legend-erlking-people.mjs";
 import { logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], f0: [2400, 1500], k2: [1100, 1000], check: [1080, 800] };
+const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], f0: [2400, 1500], k2: [1100, 1000], check: [1080, 800], blend: [2400, 2100], blendcheck: [1080, 800] };
 export const [W, H] = SIZES[SHEET];
-export const FPS = 30, DUR = SHEET === "check" ? 14 : 1;
+export const FPS = 30, DUR = SHEET === "check" ? 14 : SHEET === "blendcheck" ? 8 : 1;
 export const TIMELINE = SHEET === "check"
   ? [{ id: "gallop", at: 0, end: 2, cut: "time" }, { id: "walk", at: 2, end: 4, cut: "time" }, { id: "canter", at: 4, end: 6, cut: "time" }, { id: "slide", at: 6, end: 7.5, cut: "time" }, { id: "rear", at: 7.5, end: 8.9, cut: "time" }, { id: "stumble", at: 9, end: 10, cut: "time" }, { id: "scramble", at: 10, end: 11.4, cut: "time" }, { id: "plunge", at: 11.5, end: 12.9, cut: "time" }, { id: "heave", at: 13, end: 14, cut: "time" }]
+  : SHEET === "blendcheck" ? [{ id: "gallop-canter", at: 0, end: 2.6, cut: "time" }, { id: "canter-walk", at: 2.6, end: 5.2, cut: "time" }, { id: "walk-stand", at: 5.2, end: 8, cut: "time" }]
   : [{ id: SHEET, at: 0, end: 1, cut: "time" }];
 export const probe = () => ({ faces: [], captions: [] });
 const BG = "#2a2466", CELL = "#322b78", LINE = "#4a428f", WATER = "#2a4a9a", BANK = "#4a3a62";
@@ -69,5 +70,26 @@ function big() { let s = "", id = 0; [0, 0.5].forEach((ph, i) => { const h = EH.
 // frame 0 check (3qf at 45 deg, K1, 4.6 px/u): the horse alone and with the riders
 function f0() { let s = ""; const st = { x: 600, y: 1300, k: 4.6, yaw: 45, gait: "gallop", ph: 0.25, light: "lantern", lantern: 1 }; s += cell(0, 0, 1200, 1500, gnd(0, 1300, 1200) + EH.horse(st, 0).svg, 0); s += cell(1200, 0, 1200, 1500, gnd(1200, 1300, 1200) + withRiders({ ...st, x: 1800 }, 0, 4.6, { yaw: 50 }), 1); return s; }
 function k2() { const h = EH.horse({ x: 560, y: 850, k: 3.4, view: "side", gait: "gallop", ph: 0.5, light: "lantern", lantern: 1 }, 0); return cell(0, 0, 1100, 1000, gnd(0, 850, 1100) + h.svg, 0); }
-const SHEETS = { turn, gallop, moves, phone, big, f0, k2 };
-export function draw(t) { LK.mood(Number(process.env.THREAT ?? LK.STATE.LF)); EH.resetIds(); return svg(SHEET === "check" ? check(t) : SHEETS[SHEET](t)); }
+// gaitBlend (MISSING 5): gallop -> canter (0.8 s), canter -> walk (0.8 s), walk -> stand (1.0 s), chained with fromPh / d0; each segment shown at 12 fps from the start of its blend
+const SEG1 = { gait: "canter", from: "gallop", blend: 0.8 }, L1 = 2.6;
+const SEG2 = { gait: "walk", from: "canter", blend: 0.8, fromPh: EH.gaitPhase(SEG1, L1), d0: EH.travel(SEG1, L1) }, L2 = 2.6;
+const SEG3 = { gait: "stand", from: "walk", blend: 1.0, fromPh: EH.gaitPhase(SEG2, L2), d0: EH.travel(SEG2, L2) };
+const BSEG = [[SEG1, 0, L1], [SEG2, L1, L1 + L2], [SEG3, L1 + L2, 8]];
+const blendHorse = (seg, s0, x, y, k, o = {}) => EH.horse({ ...seg, x, y, k, yaw: 90, light: "lantern", lantern: 1, ...o }, s0);
+function ticks(seg, s0, x0, y, w, k) { const tv = EH.travel(seg, s0) * k, step = 100 * k; let s = `<path d="M${x0},${y} H${x0 + w}" stroke="${LINE}" stroke-width="2"/>`; for (let i = -2; i < w / step + 3; i++) { const x = x0 + ((i * step - tv) % (step * Math.ceil(w / step + 3)) + step * Math.ceil(w / step + 3)) % (w + step * 2) - step; if (x > x0 && x < x0 + w) s += `<path d="M${f(x)},${y} v14" stroke="${LINE}" stroke-width="3"/>`; } return s; }
+const f = (v) => Math.round(v * 100) / 100;
+function blend() {
+  let s = "", id = 0; const CW = 400, CH = 300, k = 0.95;
+  const frames = [[SEG1, 18], [SEG2, 18], [SEG3, 24]]; let n = 0;
+  frames.forEach(([seg, cnt]) => { for (let i = 0; i < cnt; i++, n++) {
+    const x0 = (n % 6) * CW, y0 = Math.floor(n / 6) * CH, gy = y0 + 250, s0 = i / 12, h = blendHorse(seg, s0, x0 + 190, gy, k);
+    const dots = h.feet.map((q) => `<circle cx="${f(q.at[0])}" cy="${f(q.at[1])}" r="5" fill="${q.planted ? "#6ee07a" : "#ff6a5a"}"/>`).join("");
+    s += cell(x0, y0, CW, CH, ticks(seg, s0, x0, gy, CW, k) + h.svg + dots + `<text x="${x0 + 10}" y="${y0 + 24}" font-size="18" fill="#9a94d8" font-family="monospace">${seg.from[0]}>${seg.gait[0]} ${s0.toFixed(2)}</text>`, id++); } });
+  return s;
+}
+function blendcheck(t) {
+  const [seg, a] = BSEG.find(([, a, b]) => t >= a && t < b) ?? BSEG[2], s0 = t - a, k = 1.9, y = 640, h = blendHorse(seg, s0, 540, y, k);
+  return gnd(0, y, 1080) + h.svg;
+}
+const SHEETS = { turn, gallop, moves, phone, big, f0, k2, blend };
+export function draw(t) { LK.mood(Number(process.env.THREAT ?? LK.STATE.LF)); EH.resetIds(); return svg(SHEET === "check" ? check(t) : SHEET === "blendcheck" ? blendcheck(t) : SHEETS[SHEET](t)); }

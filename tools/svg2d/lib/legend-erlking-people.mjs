@@ -6,7 +6,7 @@
 // Deterministic: hash() seeds only, no Math.random, no clock (time comes in as o.t / pose.t).
 //
 // USAGE
-//   const fa = EP.father({ light: "lantern" | "moon" | "dark" | "farm", hat: true, wind: 0..1, t });   const lu = EP.lukas({ light, cold 0..1, t, swing deg, hoodFrost 0..1 });
+//   const fa = EP.father({ light: "lantern" | "moon" | "dark" | "farm", hat: true, wind: 0..1, t });   const lu = EP.lukas({ light, cold 0..1, t, swing deg, hoodFrost 0..1, cover 0..1, gap 0..1 });   // cover = the father's cloak pulled over the hood (0 none .. 1 over the tip), gap = the face opening in it (peeks)
 //   const mo = EP.mother({ light: "farm" });          ch = { name, prop: SETS[name], o }
 //   svg = EP.drawFigure(ch, pose, at)                  at = { x, y, k, yaw, rot, owner, on }: x, y = the origin in px (standing: the ground point under the
 //        figure; riding: the seat point on the saddle), k = px per HEAD HEIGHT (father 27 u, Lukas 22.7 u, mother 25.6 u; 1 u = 1 cm), yaw deg (0 = facing
@@ -522,6 +522,22 @@ function wrapSvg(R, carry, Lt) {
   return s;
 }
 
+// MISSING 3 (cover): the father's cloak pulled up over the boy's hood. cover 0..1 = how high the edge is (top y in the head frame 15 -> -33 u: 0 = none, 0.48 = 10 u under the hood point, 1 = 25 u further up, over the hood tip);
+// gap 0..1 = the face opening cut into it (0 shut, 1 = the whole hood opening, for the peeks 9-12). Drawn in the boy's head frame (rotates with the head tilt), over the hood, under his front hand.
+function coverSvg(R, cov, gap, Lt) {
+  if (cov <= 0.01) return "";
+  const hc = R.headC, rt = (p) => add(hc, rot2(p, R.tilt)), fx = R.fx, dx = fx * 2.4, top = lerp(15, -33, cov), sag = 4 * Math.min(1, 1.4 - cov * 0.8);
+  const B = Math.max(30, top + 16), yS = Math.max(8, top + 14), yM = Math.max(-10, top + 8), outer = [[-21, B], [-21.5, yS], [-19.5, yM], [-14, top + 7 + sag * 0.3], [-5 + dx, top + 1], [5 + dx, top + 1.5], [14, top + 7 + sag * 0.3], [20, yM], [21.5, yS], [21, B], [0, B + 3]].map(rt);
+  const g = cl(gap, 0, 1), hole = g > 0.02 ? [[dx - 10.6, 2], [dx - 10.2, -8.4], [dx - 5.6, -13.2], [dx, -13.6], [dx + 5.6, -13.2], [dx + 10.2, -8.4], [dx + 10.6, 2], [dx + 8.6, 10.4], [dx, 14.2], [dx - 8.6, 10.4]].map((q) => rt([q[0] * (0.25 + 0.75 * g) + (1 - g) * 0, -1 + (q[1] + 1) * (0.25 + 0.75 * g)])) : null;
+  const w = wobP(outer, 177, 0.5, 6), d = smooth(w), b = bbox(w), a = uid("cv"), a2 = uid("cv"), sd = Lt.side, hd = hole ? smooth(hole) : "";
+  let q = `<clipPath id="${a}"><path d="${d}"/></clipPath><clipPath id="${a2}"><path clip-rule="evenodd" d="${d} ${hd}"/></clipPath><g clip-path="url(#${a})"><g clip-path="url(#${a2})"><path d="${d}" fill="${M.cloakS}"/><path d="${d}" fill="${M.cloak}" transform="translate(${f(sd * 0.2 * (b[2] - b[0]))},${f(-0.09 * (b[3] - b[1]))})"/>`;
+  q += LK.patches(b, [mix(M.cloak, M.warm, 0.18), mix(M.cloak, M.cloakS, 0.55), mix(M.cloak, M.rimC, 0.16)], 551, 3, 0.28) + LK.dabs(b, 14, 553, [M.cloakS, mix(M.cloak, M.rimC, 0.2)], 4, 0.9, 0.45);
+  if (hole && Lt.warm > 0) q += `<ellipse cx="${f(b[0] + (sd > 0 ? 0.9 : 0.1) * (b[2] - b[0]))}" cy="${f(b[3] - 0.15 * (b[3] - b[1]))}" rx="${f(0.55 * (b[2] - b[0]))}" ry="${f(0.5 * (b[3] - b[1]))}" fill="${M.warm}" opacity="${f(0.32 * Lt.warm)}" style="mix-blend-mode:screen"/>`;
+  q += `</g></g>`;
+  if (hole) q += `<path d="${hd}" fill="none" stroke="${M.lining}" stroke-width="${f(2.4 * g + 0.6)}" stroke-linejoin="round" opacity="0.9"/>` + inkD(hd, 1.0 * IS, 179);
+  return q + inkD(d, 1.0 * IS, 177);
+}
+
 // =====================================================================================================================================================
 // THE MOTHER
 const motherCols = () => ({ sleeve: M.wool, sleeveS: M.apronS, foreBare: 0.62, skin: mix(M.skin, M.warm, 0.08), skinS: M.skinS, dabs: 0 });
@@ -591,7 +607,8 @@ function drawFigureRaw(ch, pose = {}, at = {}) {
     if (farSide && R.arms[farSide] && !R.pose.hands?.[farSide]?.out) s += armOut(farSide);
     s += legsSvg + lukasBody(R);
     const near = nearSide ? [nearSide] : ["L", "R"];
-    if (!carried) { s += near.map(armOut).join("") + neckSvg(R, M.skin, M.skinS, R.Lt) + headSvg(R, E, R.Lt); logHeadOf(R); return group(R, s); }
+    const cov = coverSvg(R, o.cover ?? 0, o.gap ?? 0, R.Lt);
+    if (!carried) { s += near.map(armOut).join("") + neckSvg(R, M.skin, M.skinS, R.Lt) + headSvg(R, E, R.Lt) + cov; logHeadOf(R); return group(R, s); }
     // carried: wrap over the body, the father's hands that touch the boy (computed from the boy), then the boy's arms marked out / near, then his head
     let wrap = at.carry ? wrapSvg(R, at.carry, R.Lt) : "";
     s += wrap;
@@ -601,7 +618,7 @@ function drawFigureRaw(ch, pose = {}, at = {}) {
       const fR = FA.R; fR.Lt = fR.Lt ?? lightOf(FA.ch.o ?? {});
       for (const S of ["L", "R"]) {
         const h = FA.pose.hands?.[S]; if (!h?.on) continue;
-        const tgt = R.px(lukasAnchor(R, h.on, at)), A = solveArm(fR, S, fR.loc(tgt), h);
+        const fs0 = R.face || 1, off = h.off ? rot2([h.off[0] * fs0, h.off[1]], ["hood", "jaw", "cheek"].includes(h.on) ? R.tilt : 0) : [0, 0], tgt = R.px(add(lukasAnchor(R, h.on, at), off)), A = solveArm(fR, S, fR.loc(tgt), h);   // h.off [forward, down] u moves the grip off the anchor (foldMotion)
         fR.arms[S] = A; logArmHand(fR, A, { holding: "lukas" });
         const is0 = IS; IS = inkScale(fR.ku); fatherSvg += group(fR, armSvg(fR, A, fatherCols(fR), fR.Lt, {})); IS = is0;
       }
@@ -610,7 +627,7 @@ function drawFigureRaw(ch, pose = {}, at = {}) {
     const outArms = near.filter((S) => R.arms[S] && !R.pose.hands?.[S]?.front).map(armOut).join("") + (farSide && R.pose.hands?.[farSide]?.out && R.arms[farSide] ? armOut(farSide) : "");
     const frontArms = near.filter((S) => R.arms[S] && R.pose.hands?.[S]?.front).map(armOut).join("");
     logHeadOf(R);
-    return group(R, s) + fatherSvg + group(R, outArms + neckHead + frontArms);
+    return (o.cover > 0.01 ? group(R, s) + group(R, outArms + neckHead + cov + frontArms) + fatherSvg : group(R, s) + fatherSvg + group(R, outArms + neckHead + frontArms));   // a cover over the hood: the father's hand on it is drawn last
   }
   // mother
   if (farSide && R.arms[farSide]) s += armOut(farSide);
@@ -693,6 +710,23 @@ export function rideAt(atF, carry = "A", kL = null, o = {}) {   // o.dp [X, Y, Z
   return { ...atF, x, y, k: kL ?? kU * UHH.lukas, yaw: (atF.yaw ?? 70) + C.yaw + (o.dyaw ?? 0), rot: (atF.rot ?? 0) + C.rot + (o.drot ?? 0), owner: atF.lukasOwner ?? "lukas", carry };
 }
 // joints for builders (px): kit-compatible names
+
+// ---- MISSING 6 foldMotion: E19 (the father's L hand closes over the boy's L hand on the horn cap, 0-0.7 s, squeeze 0.7, smiles 0.8) and C5 (the father's R hand grips the cloak edge 10 u under the
+// hood point and pulls it 25 u up and over, 1.0-1.5 s, with Lukas's `cover`). EP.foldMotion("E19" | "C5", t) -> { father, lukas, cover, gap }: spread father / lukas into EP.ride("father" | "lukas",
+// { carry, ...m.father }) and pass cover to EP.lukas({ cover: m.cover }). E19 is carry "C", C5 carry "A" (the sheet's RIDERS entries). t = seconds from the start of the shot.
+const ss = (u) => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
+export function foldMotion(id, t = 0) {
+  if (id === "E19") {
+    const press = ss(t / 0.35), slide = ss((t - 0.35) / 0.35), sq = Math.sin(Math.PI * cl((t - 0.7) / 0.1, 0, 1)), sm8 = ss((t - 0.8) / 0.3);
+    return { carry: "C", cover: 0, gap: 0,
+      father: { lean: 4, head: { nod: 14 }, expr: { open: lerp(1, 0.8, sm8), smile: 0.6 * sm8, look: -0.4, lookY: 0.6 }, hands: { L: { on: "wristL", pose: t < 0.4 ? "palm" : "grip", ang: lerp(10, -6, slide), off: [6 * slide, -3 * (1 - press) + 1 * sq] } } },
+      lukas: { expr: { open: lerp(0.8, 0.75, sm8), smile: 0.4 * sm8, lookY: 0.3 }, hands: { L: { on: "fHorn", pose: "palm", ang: 10 } } } };
+  }
+  const p = ss((t - 1.0) / 0.5), cover = lerp(0.48, 1, p), top = lerp(15, -33, cover);   // C5
+  return { carry: "A", cover, gap: 0,
+    father: { twist: -10, head: { yaw: -60 }, expr: { open: 1.05, brow: 0.2, look: -0.4 }, hands: { R: { on: "hood", pose: "grip", ang: -10, off: [0, top + 18] } } },
+    lukas: { expr: { open: lerp(1.1, 0.6, p), brow: 0.5 } } };
+}
 export function joints(ch, pose, at) {
   const R = rig(ch, pose, at); arms(R); const J = {}, Jp = {};
   const put = (k, p) => { if (p) { J[k] = [p[0], -p[1], 0]; Jp[k] = R.px(p); } };
@@ -733,7 +767,8 @@ export const saddleLine = (x, y, k, o = {}) => `<g transform="translate(${f(x)},
 //   30 under it: the father's cloak as 6 big leaf-shaped folds in `cloak`, `cloakS` and their 50 % mix (flat, ink 13 px = "2 u" pinned for a close-up), 8 short dash marks. o.cloak = false skips it.
 //   31 sleeve `hood`, folds `hoodS`, 2 rows of V stitches `blanket`, ribbed cuff; the mitten (same V rows, ribbed cuff, 16 u tall) hangs on a 14 u cord tied round the wrist (o.swing deg).
 //   32 frost: 3 fern sprigs of 9 u (`frost`) growing from under the cuff over the wrist.   33 flower: ED.flower in the palm (o.bloom(px, py, k) overrides it), 290 px across, floating 0.
-// Origin (x, y) = the PALM CENTRE in px, fingers to screen-right. o { k (default 32.2), cold (kept for callers, the skin is `skin` at the caller's mood), swing (mitten, deg, -16), cloak (true), bloom, id, t }
+// Origin (x, y) = the PALM CENTRE in px, fingers to screen-right. o { k (default 32.2), cold (kept for callers, the skin is `skin` at the caller's mood), swing (mitten, deg, -16), cloak (true), bloom, id, t,
+//   close 0..1 (fingers curl over the flower into the shot-15 fist, petals peek; 57: close 1 -> 0), out 0..1 (default 1; 0 = the hand still under the father's cloak edge, 1 = fully out) }
 //   -> { svg, palm, wrist, tip (longest lobe), forearmTop: [[x, y], [x, y]] (the cloak line under the palm) } px.   All colours LK.M after LK.mood(0.95) (the board sets it); ink = INK.
 function ribbon(pts, ws) {   // a tapered capsule along a centreline (ws: width fn of 0..1 or array), closed outline
   const n = pts.length, L = [], R = [], T = pts.map((p, i) => unit(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])));
@@ -752,15 +787,18 @@ export function giftHand(x, y, k = GK, o = {}) {
   };
   const leaf = (a, b, w, bend, nn = 14) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dv = unit(sub(b, a)), nv = perp(dv), c = [m[0] + nv[0] * bend * 2, m[1] + nv[1] * bend * 2], sp = [], L = [], Rr = []; for (let q = 0; q <= nn; q++) { const u = q / nn; sp.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]]); } sp.forEach((p, q) => { const u = q / nn, t2 = unit(sub(sp[Math.min(nn, q + 1)], sp[Math.max(0, q - 1)])), n2 = perp(t2), ww = w * Math.sin(Math.PI * Math.pow(u, 0.9)) ** 0.85 + 0.05; L.push([p[0] + n2[0] * ww, p[1] + n2[1] * ww]); Rr.push([p[0] - n2[0] * ww, p[1] - n2[1] * ww]); }); return [...L, ...Rr.reverse()]; };
   let s = "";
+  const cls = cl(o.close ?? 0, 0, 1), out = cl(o.out ?? 1, 0, 1), slide = 26 * (1 - out), sh0 = [GD[0] * slide, GD[1] * slide], xh = x + sh0[0] * k, yh = y + sh0[1] * k;   // MISSING 4: close 0..1 = fingers curl over the flower; out 0..1 = the hand slides out from under the father's cloak edge
   // ---- 30 the cloak: base `cloakS`, 6 big leaf folds, 8 dashes
   if (o.cloak !== false) {
-    s += `<rect x="-90" y="-110" width="180" height="220" fill="${M.cloakS}"/>`;
-    const mid = sm2(M.cloak, M.cloakS, 0.5);
-    [[[-6, -14], [36, -44], 9, 6, M.cloak], [[2, -6], [40, -16], 8, -5, mid], [[-20, 26], [22, 6], 11, 6, M.cloak], [[6, -2], [36, 10], 7, 4, M.cloakS], [[-12, 14], [-2, 48], 9, -4, mid], [[8, 30], [40, 40], 10, 3, M.cloakS]]
-      .forEach(([a, b, w, bd, col], i) => { s += flat(leaf(a, b, w, bd), col, i % 2 ? sm2(col, M.cloakS, 0.5) : sm2(col, M.cloakS, 0.35), { ink: ikC, off: 0.8, tk: 0.45 }); });
-    const dc = sm2(M.cloak, M.fogL, 0.22);
+    const cloakG = sm2(M.cloak, M.fogL, 0.25), cloakSG = sm2(M.cloakS, M.fog, 0.2);   // FIX 4 (3 Dec): lifted toward the fog so the gift cell is not near-black
+    s += `<rect x="-90" y="-110" width="180" height="220" fill="${cloakSG}"/>`;
+    const mid = sm2(cloakG, cloakSG, 0.5);
+    [[[-6, -14], [36, -44], 9, 6, cloakG], [[2, -6], [40, -16], 8, -5, mid], [[-20, 26], [22, 6], 11, 6, cloakG], [[6, -2], [36, 10], 7, 4, cloakSG], [[-12, 14], [-2, 48], 9, -4, mid], [[8, 30], [40, 40], 10, 3, cloakSG]]
+      .forEach(([a, b, w, bd, col], i) => { s += flat(leaf(a, b, w, bd), col, i % 2 ? sm2(col, cloakSG, 0.5) : sm2(col, cloakSG, 0.35), { ink: ikC, off: 0.8, tk: 0.45 }); });
+    const dc = sm2(cloakG, M.fogL, 0.22);
     [[-13, -20, 3], [9, -24, 2.4], [16, -9, 2.6], [11, 10, 2.2], [-13, 23, 2.8], [3, 22, 2], [-8, 36, 2.6], [20, 26, 2.4]].forEach(([dx, dy, l], i) => { s += `<path d="M${f(dx)},${f(dy)} h${f(l)} M${f(dx + l * 0.5)},${f(dy + 0.9)} h${f(l * 0.7)}" stroke="${dc}" stroke-width="0.2" stroke-linecap="round" fill="none"/>`; });
   }
+  const sCloak = s; s = "";
   // ---- 31 mitten + cord (under the sleeve): the cord ties round the wrist, hangs 14 u, the mitten 16 u tall
   const sw = (o.swing ?? -6) * D2R, KN = A(5.4, -2.5), CE = [KN[0] + Math.sin(sw) * 14, KN[1] + Math.cos(sw) * 14], vRows = (ox, oy, n, rowGap, col, sc = 1) => { let q = ""; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const cx = ox + (i - (n - 1) / 2) * 2.7 * sc, cy2 = oy + r * rowGap; q += `<path d="M${f(cx - 0.9 * sc)},${f(cy2 - 0.8 * sc)} Q${f(cx - 0.3 * sc)},${f(cy2 + 0.6 * sc)} ${f(cx)},${f(cy2 + 0.9 * sc)} Q${f(cx + 0.3 * sc)},${f(cy2 + 0.6 * sc)} ${f(cx + 0.9 * sc)},${f(cy2 - 0.8 * sc)}" stroke="${col}" stroke-width="${f(0.42 * sc)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; } return q; };
   const cordD = `M${P(KN)} Q${P([(KN[0] + CE[0]) / 2 + 1.6, (KN[1] + CE[1]) / 2])} ${P(CE)}`;
@@ -779,14 +817,14 @@ export function giftHand(x, y, k = GK, o = {}) {
   }
   // ---- 29 the hand (palm centre = origin, wrist toward the sleeve): ONE closed outline = palm 9 x 9 + 4 fingers side by side TOUCHING (soft sausages, tips curled up) + a thumb lobe on the upper edge; wrist tube under it
   const TH = 30 * D2R, ax = [Math.cos(TH), Math.sin(TH)], vv = [-Math.sin(TH), Math.cos(TH)], PU = (u, v) => [u * ax[0] + v * vv[0], u * ax[1] + v * vv[1]];   // hand frame: u along the fingers, v toward the little finger
-  const PWd = 9, FW = PWd / 4, FLn = [7.6, 8.1, 7.4, 5.8], hAt = (s) => TH - 0.85 * (s / 8) ** 1.6, SPN = 0.1;   // palm 9 wide x 9 long; fingers 0.9 x palm; one shared curl so neighbours share an edge
+  const PWd = 9, FW = PWd / 4, FLn = [7.6, 8.1, 7.4, 5.8], hAt = (s) => TH - (0.85 + 1.9 * cls) * (s / 8) ** (1.6 - 0.45 * cls), SPN = 0.1;   // palm 9 wide x 9 long; fingers 0.9 x palm; one shared curl so neighbours share an edge
   const spP = [PU(4.5, 0)]; for (let q = 1; q <= 90; q++) { const h = hAt((q - 0.5) * SPN); spP.push([spP[q - 1][0] + Math.cos(h) * SPN, spP[q - 1][1] + Math.sin(h) * SPN]); }
   const FP = (sv, o) => { const qq = sv / SPN, k0 = Math.min(89, Math.floor(qq)), t = qq - k0, h = hAt(sv); return [lerp(spP[k0][0], spP[k0 + 1][0], t) - Math.sin(h) * o, lerp(spP[k0][1], spP[k0 + 1][1], t) + Math.cos(h) * o]; };
   const walk = (o, s0, s1) => { const n = Math.max(2, Math.ceil(Math.abs(s1 - s0) / 0.12)), out = []; for (let q = 0; q <= n; q++) out.push(FP(lerp(s0, s1, q / n), o)); return out; };
   const capF = (i) => { const o = (i - 1.5) * FW, sc = FLn[i] - FW / 2, c = FP(sc, o), h = hAt(sc), out = []; for (let q = 1; q < 12; q++) { const a = h - Math.PI / 2 + (q / 12) * Math.PI; out.push([c[0] + Math.cos(a) * FW / 2, c[1] + Math.sin(a) * FW / 2]); } return out; };
   const poly = [PU(-4.8, -0.6), PU(-4.7, -2.6), PU(-4.1, -3.8)];
   // thumb: a sausage on the upper edge, 6 u, 2.7 -> 2.3 wide, 34 deg off the fingers, tip nudging down; its lower edge stops where it meets the palm's upper line (v = -4.5)
-  { const T0 = PU(-3.2, -3.4), tl = 6.4, tpts = [], tw = []; let px = T0[0], py = T0[1]; for (let q = 0; q <= 64; q++) { const sv = q * 0.1, h = TH - 38 * D2R + 0.06 * sv; if (q) { px += Math.cos(h) * 0.1; py += Math.sin(h) * 0.1; } tpts.push([px, py, h]); }
+  { const T0 = PU(-3.2, -3.4), tl = 6.4, tpts = [], tw = []; let px = T0[0], py = T0[1]; for (let q = 0; q <= 64; q++) { const sv = q * 0.1, h = TH - (38 - 52 * cls) * D2R + 0.06 * sv; if (q) { px += Math.cos(h) * 0.1; py += Math.sin(h) * 0.1; } tpts.push([px, py, h]); }
     const edgeT = (sg, sv0) => { const q = Math.round(sv0 / 0.1), p = tpts[q], w = lerp(2.4, 2.1, sv0 / tl) / 2; return [p[0] - Math.sin(p[2]) * w * sg, p[1] + Math.cos(p[2]) * w * sg]; }, vOf = (p) => p[0] * vv[0] + p[1] * vv[1];
     const up = [], lo = []; for (let q = 0; q <= 52; q++) up.push(edgeT(-1, q * 0.1)); const cT = tpts[52], hT = cT[2], rT = lerp(2.4, 2.1, 0.8) / 2, cp = []; for (let q = 1; q < 10; q++) { const a = hT - Math.PI / 2 + (q / 10) * Math.PI; cp.push([cT[0] + Math.cos(a) * rT, cT[1] + Math.sin(a) * rT]); }
     for (let q = 52; q >= 0; q--) lo.push(edgeT(1, q * 0.1));
@@ -815,14 +853,23 @@ export function giftHand(x, y, k = GK, o = {}) {
     s += flat(cuff, M.hood, M.hoodS, { ink: ik, off: 0.35, tk: 0.2, extra: ribs });
     const tie = [A(5.0, 3.0), A(5.9, 3.0), A(5.9, -3.0), A(5.0, -3.0)]; s += flat(tie, M.hood, M.hoodS, { ink: ik * 0.8, off: 0.2, tk: 0.2 }) + `<circle cx="${f(KN[0])}" cy="${f(KN[1])}" r="0.55" fill="${M.hood}" stroke="${INK}" stroke-width="${f(ik * 0.8)}"/>`;
   }
-  const tr = (p) => [x + p[0] * k, y + p[1] * k], palmP = [x, y], wrist = tr(A(0, 0)), tip = tr(FP(FLn[1], 0.5 * FW));
-  s += LK.lightBlobs(0, 0, [4, 6, 8], M.kEye, [0.45, 0.22, 0.10], 33, 1);   // 3: the light sits in the palm (radii 4, 6, 8 u); the flower brings no glow of its own
-  const flo = o.bloom ? o.bloom(x, y, k) : ED.flower(x, y, k, { open: 1, glow: 0, frost: 0.3, floating: 0, t: o.t ?? 1.2 }).svg;
-  const svg = `<g transform="translate(${f(x)},${f(y)}) scale(${f(k)})">${s}</g>` + flo;
+  const tr = (p) => [xh + p[0] * k, yh + p[1] * k], palmP = [xh, yh], wrist = tr(A(0, 0)), tip = tr(FP(FLn[1], 0.5 * FW));
+  s += LK.lightBlobs(0, 0, [9, 13.5, 18], M.kEye, [0.5, 0.3, 0.15], 33, 1);   // 3: the light sits in the palm (FIX 4: radii 9, 13.5, 18 u, alphas 0.5 / 0.3 / 0.15); the flower brings no glow of its own
+  const flo = o.bloom ? o.bloom(xh, yh, k) : ED.flower(xh, yh - 0.6 * cls * k, k * (1 - 0.18 * cls), { open: 1 - 0.55 * cls, glow: 0, frost: 0.3, floating: 0, t: o.t ?? 1.2 }).svg;
+  // the fingers curl over the flower: the hand again, clipped to the finger side of the palm, over the flower (petals peek past the knuckles)
+  let over = "";
+  if (cls > 0.08) { const cid = uid("g"), cid2 = uid("g"); over = `<g transform="translate(${f(xh)},${f(yh)}) scale(${f(k)})" opacity="${f(Math.min(1, cls * 3))}"><clipPath id="${cid2}"><path d="M${P(PU(1.6, -12))} L${P(PU(14, -12))} L${P(PU(14, 12))} L${P(PU(1.6, 12))} Z"/></clipPath><clipPath id="${cid}"><path d="${handD}" clip-path="url(#${cid2})"/></clipPath><g clip-path="url(#${cid})"><path d="${handD}" fill="${skS}"/><path d="${handD}" fill="${sk}" transform="translate(-0.45,-0.8)"/>${LK.lightBlobs(0, 0, [9, 13.5, 18], M.kEye, [0.5, 0.3, 0.15], 33, 1)}</g><g clip-path="url(#${cid2})">`;   // the palm light sits over the fingers too
+    for (let i = 0; i < 3; i++) { const o2 = (i - 1) * FW, sn = Math.min(FLn[i], FLn[i + 1]) - FW / 2, se = Math.max(0.2, sn - 0.5 * Math.min(FLn[i], FLn[i + 1])); over += `<path d="${smooth(walk(o2, sn - 0.05, se), false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(lw)}" stroke-linecap="round"/>`; }
+    over += `<path d="${handD}" fill="none" stroke="${INK}" stroke-width="${f(ik)}" stroke-linejoin="round"/></g></g>`; }
+  // out < 1: the father's cloak edge (a fold-coloured half plane, perpendicular to the arm) hides the hand still under it
+  let edge = "";
+  if (out < 1 && o.cloak !== false) { const tE = 14 + 40 * out, cg = sm2(M.cloak, M.fogL, 0.25), csg = sm2(M.cloakS, M.fog, 0.2), pe = [A(tE, -70), A(tE + 3, -30), A(tE - 2, 0), A(tE + 2, 30), A(tE, 70), A(150, 70), A(150, -70)];
+    edge = `<g transform="translate(${f(x)},${f(y)}) scale(${f(k)})">` + flat(pe, cg, csg, { ink: ikC, off: 1.2, tk: 0.3 }) + `</g>`; }
+  const svg = `<g transform="translate(${f(x)},${f(y)}) scale(${f(k)})">${sCloak}</g><g transform="translate(${f(xh)},${f(yh)}) scale(${f(k)})">${s}</g>` + flo + over + edge;
   const e = tr([-16.8, 12.6]), sh = tr([-36, 27]), owner = `lukas${id}.R`;
   logArm({ owner, shoulder: sh, elbow: e, wrist, k: 1, headH: F.hh * k, headW: F.rx * 2 * k, handLen: 21.7 * k, sleeveW: 6 * k, cuff: wrist, glove: wrist, midX: sh[0], side: true, edge: true, holding: "gift.flower" });
   logHand({ owner, wrist, tip, grip: palmP, pose: "palm", k: 1, headH: F.hh * k, holds: "gift.flower", touch: { id: "fatherForearm", at: palmP } });
   const top = [tr([-8, 4.5]), tr([22, 4.5])]; logSurface({ id: "fatherForearm", a: top[0], b: top[1] });
-  logSurface({ id: "lukasPalm", a: [x - 3.2 * k, y], b: [x + 3.2 * k, y] }); logProp({ id: "gift.flower", at: [x, y - 1.5 * k], base: [x, y], on: "lukasPalm", free: "rests in the open palm" });
+  logSurface({ id: "lukasPalm", a: [xh - 3.2 * k, yh], b: [xh + 3.2 * k, yh] }); logProp({ id: "gift.flower", at: [xh, yh - 1.5 * k], base: [xh, yh], on: "lukasPalm", free: "rests in the open palm" });
   return { svg, palm: palmP, wrist, tip, forearmTop: top };
 }

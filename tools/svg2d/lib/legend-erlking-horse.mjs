@@ -25,6 +25,11 @@
 //   "gallop" (0.4 s, 350 u: the 4 keys of section 6) | "rear" (19: squat 0.1, up 0.25, hold 0.7 with 2 pawing strokes, down 0.3 = 1.35 s) | "slide" (28, 1.5 s) | "plunge" (34, 1.4 s; st.drop u 60) |
 //   "scramble" (36, 1.4 s, 12-16 streams off the belly for 1 s) | "stumble" (48, 1.0 s, fog tongues on both hind cannons) . t = seconds from the start of the move (gallop / canter / walk:
 //   t / stride + st.ph0). ph 0..1 (a fixed gallop / canter / walk phase, no time). breath 0..1, head (deg added to the head pitch), headYaw (deg, + = to its left), ears (deg back, null = gait)
+// GAIT BLEND (gaitBlend, 3 Dec): EH.horse({ gait: "canter", from: "gallop", blend: 0.8 }, t) eases the from-gait into gait over blend s (t = s from the START of the blend; gallop -> canter,
+//   canter -> walk, walk -> stand; from stand is not supported). Optional: fromPh (phase of the from-gait at t 0, default 0), ph0 (phase of the new gait, default 0), d0 (ground travel u so far).
+//   Ground speed eases vA -> vB; every planted hoof is anchored in the ground (no slide, EH.travel(st, t) is the line they log on); each leg hands over at its next take-off, the flight lands in the
+//   new stance. Pure new gait after blend + one cycle + 0.8 s (blend + 2.3 s for gallop -> canter): switch the next blend then, not earlier. Chain: canter -> walk -> stand =
+//   a = { gait: "walk", from: "canter", blend: 0.8 };  b = { gait: "stand", from: "walk", blend: 1, fromPh: EH.gaitPhase(a, tSwitch), d0: EH.travel(a, tSwitch) } (t restarts at 0 for b).
 // EH.KEYS = { K0: 0, K1: 0.25, K2: 0.5, K3: 0.75 } : gathered ball | hinds land | stretched line | fores push off.
 // SIZES  withers 160, back (seat line) 156, body chest to buttock 165, head 62 poll to muzzle, neck 78, legs 88 to the belly, hoof 14 long, nose-to-tail 300 at K2.
 // CONTACTS  every hoof calls logFoot (owner "horse.<HR|HL|FR|FL>", sole centre, on "eh.g.<leg>": a ground line that scrolls with travel(), so a planted hoof does not slide); the saddle is a
@@ -124,6 +129,7 @@ const tr1 = (keys, s) => { if (s <= keys[0][0]) return keys[0][1]; for (let i = 
 const stepLeg = (s, a, b, x0, x1, lift) => { const u = cl((s - a) / (b - a)); return { x: lerp(x0, x1, sm(u)), y: lift * Math.sin(Math.PI * u), planted: u <= 0 || u >= 1 ? 1 : 0, cA: 0 }; };
 
 function gaitState(st, t) {
+  if (st.from && st.blend > 0 && st.gait !== st.from) return blendState(st, t);
   const g = st.gait ?? "stand", base = { dy: 0, pitch: 0, pivot: PIVOT, arch: 0, breath: 0, neck: [40, 62], hp: 55, ears: -8, jaw: 0, yaw: 0, eyeW: 0, nost: 0, wind: 0, speed: 0, T: 1, hint: {}, fog: null, streams: 0 };
   const ph0 = st.ph0 ?? 0, brs = (per = 1.5) => 0.5 + 0.5 * Math.sin(TAU * t / per);
   if (g === "gallop" || g === "canter") {
@@ -187,7 +193,59 @@ function gaitState(st, t) {
   return { ...base, legs: standLegs() };
 }
 function mixLeg(a, b, u) { return { ...b, x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), cA: lerp(a.cA ?? 0, b.cA ?? 0, u), psi: lerp(a.psi ?? 36, b.psi ?? 36, u), planted: u > 0.5 ? b.planted : a.planted }; }
-export const travel = (st, t) => { const G = gaitState(st, t); return ["gallop", "canter", "walk"].includes(st.gait) ? G.speed * (st.ph != null ? 0 : t) : 0; };
+// ---- gaitBlend (MISSING 5): { gait: "canter", from: "gallop", blend: 0.8, fromPh, ph0, d0 } = the from-gait eases into `gait` over `blend` seconds; t = seconds from the START of the blend.
+// Ground speed eases vA -> vB (smooth); every PLANTED hoof is anchored in the ground (x = G - travel), so nothing slides; each leg hands over at its next take-off: the swing in flight lands
+// in the new gait's stance (x, y, angles eased). After blend + one cycle the legs are the pure new gait (phase ph0 + t / T). `from` stand is not supported (blend OUT of a moving gait only).
+// To chain (canter -> walk -> stand): the 2nd call passes fromPh = EH.gaitPhase(call1, tSwitch) and d0 = EH.travel(call1, tSwitch) so the ground line carries on.
+const BL_K = ["HR", "HL", "FR", "FL"], BL_CACHE = new Map(), BL_PL = {};
+function blInfo(g, ph0, dFin) {
+  const key = `${g}|${ph0}`;
+  if (g === "gallop" || g === "canter") { const c = g === "gallop" ? 1 : 0.714, T = g === "gallop" ? 0.4 : 0.5, L = BL_PL[key] ??= GAL(c); return { T, v: 350 * c / T, leg: (k, t) => L[k](t / T + ph0) }; }
+  if (g === "walk") { const L = BL_PL[key] ??= Object.fromEntries(BL_K.map((k) => [k, walkPlan(k)])); return { T: 1, v: 160, leg: (k, t) => L[k](t + ph0) }; }
+  return { T: 0, v: 0, still: true, leg: (k, t, D) => ({ x: STAND[k][0] + dFin - D(t), y: 0, cA: 0, psi: 36, planted: 1 }) };
+}
+const blD = (vA, vB, b) => (t) => t <= 0 ? vA * t : vA * t + (vB - vA) * (t <= b ? b * ((t / b) ** 3 - (t / b) ** 4 / 2) : b * 0.5 + (t - b));
+function blSpan(fl, t) { let a = t, b = t; for (let i = 0; i < 480 && !fl(a - 1 / 240).planted; i++) a -= 1 / 240; for (let i = 0; i < 480 && !fl(b).planted; i++) b += 1 / 240; return [a, Math.max(b, a + 0.04)]; }
+function blTrace(st) {
+  const ck = `${st.from}|${st.gait}|${st.blend}|${st.ph0 ?? 0}|${st.fromPh ?? 0}`;
+  if (BL_CACHE.has(ck)) return BL_CACHE.get(ck);
+  const b = st.blend, A = blInfo(st.from, st.fromPh ?? 0, 0), vA = A.v, vB = ["gallop", "canter", "walk"].includes(st.gait) ? blInfo(st.gait, 0, 0).v : 0, D = blD(vA, vB, b), B = blInfo(st.gait, st.ph0 ?? 0, D(b));
+  const dt = 1 / 120, tEnd = b + A.T + B.T + 0.8, N = Math.ceil(tEnd / dt), traces = {};
+  for (const k of BL_K) {
+    const fA = (t) => A.leg(k, t), fB = (t) => B.leg(k, t, D), out = [];
+    let cur = A, fc = fA, sw = null, G = null, xPrev = null;
+    for (let i = 0; i <= N; i++) {
+      const t = i * dt, Dt = D(t); let s = fc(t), r;
+      if (sw?.h && s.planted) { cur = B; fc = fB; sw = null; G = null; s = fc(t); }   // the flight is over: the foot belongs to the new gait
+      if (s.planted) {
+        if (sw) { sw = null; G = null; }
+        if (G === null) G = s.x + Dt;
+        r = { ...s, x: G - Dt, planted: 1 };
+      } else {
+        if (!sw) { const [t0, t1] = blSpan(fc, t); sw = { t0, t1, e0: xPrev == null ? 0 : xPrev - s.x, u0: Math.min(0.999, Math.max(0, (t - t0) / (t1 - t0))), h: cur === A }; }
+        const u = cl((t - sw.t0) / (sw.t1 - sw.t0)), wx = sm(u), dk = sw.e0 * (1 - wx) / (1 - sm(sw.u0));
+        if (sw.h) { const q = fB(t); r = { ...s, x: lerp(s.x + dk, q.x, wx), y: lerp(s.y, q.y, u ** 3), cA: lerp(s.cA ?? 0, q.cA ?? 0, wx), psi: lerp(s.psi ?? 36, q.psi ?? 36, wx), planted: 0 }; }
+        else r = { ...s, x: s.x + dk, planted: 0 };
+      }
+      xPrev = r.x; out.push(r);
+    }
+    traces[k] = out;
+  }
+  const res = { dt, tEnd, traces, D, vB, B, A }; BL_CACHE.set(ck, res); return res;
+}
+function blendState(st, t) {
+  const b = st.blend, sA = { ...st, gait: st.from, from: undefined, blend: undefined, ph: undefined, ph0: st.fromPh ?? 0 }, sB = { ...st, from: undefined, blend: undefined, ph: undefined, ph0: st.ph0 ?? 0 };
+  if (t < 0) return gaitState(sA, t);
+  const A = gaitState(sA, t), Bg = gaitState(sB, t), w = sm(t / b), tr = blTrace(st), mixV = (x, y) => (typeof x === "number" && typeof y === "number" ? lerp(x, y, w) : Array.isArray(x) && Array.isArray(y) ? x.map((v, i) => mixV(v, y[i])) : w < 0.5 ? x : y);
+  const out = {}; for (const k of new Set([...Object.keys(A), ...Object.keys(Bg)])) { if (["legs", "ph", "hint", "fog"].includes(k)) continue; const x = A[k], y = Bg[k]; out[k] = mixV(x ?? (typeof y === "number" ? 0 : y), y ?? (typeof x === "number" ? 0 : x)); }
+  out.hint = { lean: lerp(A.hint?.lean ?? 0, Bg.hint?.lean ?? 0, w) }; out.fog = null; out.ph = undefined; out.speed = tr.A.v + (tr.vB - tr.A.v) * w;
+  if (t >= tr.tEnd) { out.legs = Bg.legs; return out; }
+  const f0 = Math.min(Math.floor(t / tr.dt), tr.traces.HR.length - 2), u = t / tr.dt - f0, legs = {};
+  for (const k of BL_K) { const p = tr.traces[k][f0], q = tr.traces[k][f0 + 1]; legs[k] = { ...p, x: lerp(p.x, q.x, u), y: lerp(p.y, q.y, u), cA: lerp(p.cA ?? 0, q.cA ?? 0, u), psi: lerp(p.psi ?? 36, q.psi ?? 36, u), planted: p.planted && q.planted ? 1 : 0 }; }
+  out.legs = legs; return out;
+}
+export function gaitPhase(st, t) { const g = st.gait; if (!["gallop", "canter", "walk"].includes(g)) return 0; const T = g === "gallop" ? 0.4 : g === "canter" ? 0.5 : 1; return (st.ph0 ?? 0) + t / T; }
+export const travel = (st, t) => { if (st.from && st.blend > 0 && st.gait !== st.from) { const A = blInfo(st.from, 0, 0).v, B = ["gallop", "canter", "walk"].includes(st.gait) ? blInfo(st.gait, 0, 0).v : 0; return (st.d0 ?? 0) + blD(A, B, st.blend)(t); } const G = gaitState(st, t); return (st.d0 ?? 0) + (["gallop", "canter", "walk"].includes(st.gait) ? G.speed * (st.ph != null ? 0 : t) : 0); };
 
 // ------------------------------------------------------------------ build the 3D forms
 const VIEWS = { side: 90, "3qf": 55, front: 0, "3qb": 135, back: 180, sideL: 270 };

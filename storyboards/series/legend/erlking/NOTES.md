@@ -1,5 +1,14 @@
 # NOTES: legend-erlking
 
+## STATE (part 3 thread "Finish Erlking folklore video", 3 Dec ~20:00 Berlin; read THIS first)
+- Spec: SHOT-SPEC.md (header 1-198 + part 1, cfa0463); parts 2/3 -> SHOT-SPEC-P2.md / -P3.md (helpers). DUR 105.89 s 1x = 100.85 s posted.
+- Board split: erl.mjs (core, kit K, ERL_PART filter) + erl-p1/p2/p3.mjs + erl-mix.mjs; recipes engine/soundgen/recipes-erlking.json.
+- Lib fixes r1 (363c73d): puppet FIX 1/3/5 + headTurn, sets FIX 2. DIRECTOR DECISIONS: (D1) `afterFan: [-35,-50,-65]` ON
+  for every king-over-rider shot (ribbons cross the hind legs); (D2) FIX 1 left: robe 39 % off the left edge and the reach
+  tip at the hood's left edge = intended (king too big for the frame; fingers at the hood edge); (D3) flip HAVE.headTurn
+  + HAVE.kingLayers in the part-1 fix round. Sheets: project files design/restyle/fixlibs1-*.jpg.
+- Fix on test (ledger): board framecheck gate + THREAT SIGN line in the shot spec (count shots w/o threat in first 10 s).
+
 ## STATE (restyle thread "Restyle and finish Erlking video", 3 Dec ~19:50 Berlin; the next thread reads THIS block)
 - Phase: DESIGN almost done -> next: shot spec by part (helper) -> board (builder) -> Sol per part -> draft = final.
 - Look: folklore painterly (Lechuza/NM), look module tools/svg2d/lib/legend-erlking-look.mjs (LK.M by mood(threat)).
