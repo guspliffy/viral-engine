@@ -252,8 +252,16 @@ Opus $258 (62 %), Sonnet $122 (29 %), Fable $35 (8 %). Opus alone: cache re-read
    when its prompt gives it the builder or clerk role. Opus stays for helpers, Fable for creative-director.
    `opus-ok: <Jonny's words>` in the prompt only when Jonny asked for a bigger model.
 
+3. **The thread never waits in a loop** (Jonny's pick, 3 Dec late): `.claude/hooks/no-long-wait.mjs` now also
+   refuses, in the thread itself, a foreground `while`/`until` loop with `sleep` or a `sleep` of 60 s or more
+   (Finish Bodom: 10 polls at ~300k+). Background jobs and the farm run wake the thread when done.
+4. **Overview looks at half size** (Jonny's pick, 3 Dec late): `node tools/preview.mjs <img>` writes
+   `<name>.half.jpg` (~0.7k tokens instead of ~1.8k for a 1080x1920 sheet; Restyle Erlking read 45 images in its own
+   thread). Use it to see what a sheet shows and pick the cells; open the full image for every cell you judge, so
+   judging keeps full detail.
+
 Expected per video (estimate): ~$8-10 from typed agents starting at 8-10k instead of 40-48k, ~$6 from no Opus
-builders. Judged on the next new video: no "Agent type not found", no Opus builder in the cost lines.
+builders, ~$3-5 from no polls and half-size overviews. Judged on the next new video: no "Agent type not found", no Opus builder in the cost lines.
 
 ## The trial
 

@@ -14,7 +14,12 @@ let bad = 0;
 const ok = (name, cond) => { if (!cond) bad++; console.log(`${cond ? "ok  " : "FAIL"} ${name}`); };
 const bash = (command, extra = {}, agent = "a1") => ({ agent_id: agent, tool_name: "Bash", tool_input: { command, ...extra } });
 
-ok("thread itself is never refused", verdict({ tool_name: "Bash", tool_input: { command: "sleep 600", timeout: 600000 } }) === null);
+const tbash = (command, extra = {}) => ({ tool_name: "Bash", tool_input: { command, ...extra } });
+ok("thread: sleep 600 refused", !!verdict(tbash("sleep 600", { timeout: 600000 })));
+ok("thread: until-sleep poll refused", !!verdict(tbash("until [ -s out/x ]; do sleep 15; done")));
+ok("thread: short sleep passes", verdict(tbash("sleep 5; ls out")) === null);
+ok("thread: background wait passes", verdict(tbash("sleep 600", { run_in_background: true })) === null);
+ok("thread: long render in foreground passes", verdict(tbash("node tools/svg2d/board-render.mjs b", { timeout: 600000 })) === null);
 ok("short command passes", verdict(bash("node qa/precheck.mjs x")) === null);
 ok("590 s wait loop refused", !!verdict(bash("timeout 590 bash -c 'while pgrep -f generate.py; do sleep 15; done'", { timeout: 600000 })));
 ok("long foreground render refused", !!verdict(bash("node tools/svg2d/board-render.mjs b", { timeout: 900000 })));
