@@ -261,7 +261,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.35;
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 540, 1150, () => {
       LK.mood(th);
-      const r = E.forest(E.CAM.roadside, 40 + ramp(u), { view: "roadside", light: "LF", threat: th, ph: 0, gold: 1 }); LK.mood(th);
+      const r = E.forest(E.CAM.roadside, 40 + ramp(u), { view: "roadside", light: "LF", threat: th, ph: 0, gold: 1, ring: false }); LK.mood(th);
       const kU = 220 / 22.7, rd = K.riders({ x: 900, y: 1700, k: 27 * kU, yaw: 60, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -20 }, expr: { open: 1, brow: 0.3, look: -0.8 + 0.3 * Math.sin(TAU * 0.5 * u), lookY: 0 } }, { fit: { who: "lukas", at: [860, 1000], k: 220 }, measure: true });
       const hs = K.quiet(() => EH.horse({ x: 0, y: 0, k: kU, yaw: 55, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 }, tt)).seat;
       const sx = rd.atF.x - hs.x, sy = rd.atF.y - hs.y; LK.mood(th);
@@ -286,7 +286,7 @@ export function shots(K) {
   add("11", () => K.WD("L06", "flowers") - 0.15, (u, x) => {
     const tt = x.tt, th = 0.45, e = E01(u / x.d), cam = { x: lerp(540, 600, e), y: 960, z: lerp(1.0, 1.06, e) };
     LK.mood(th);
-    const r = E.forest(cam, tt, { view: "verge", light: "LF", threat: th, ph: 0, flowers: 1, chestX: lerp(60, 1300, e) }); LK.mood(th);
+    const r = E.forest(cam, tt, { view: "verge", light: "LF", threat: th, ph: 0, flowers: 1, chestX: 640, scroll: { speed: 8.8, t: tt } }); LK.mood(th);
     const h = EH.horse({ x: 1000, y: 1560, k: 6.5, yaw: 75, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 0 }, tt), sd = h.seat;
     // FIX 5: no empty saddle: the riders sit it (FIX-P1-1 option 2: the riders' legs + stirrups; the whole pair, Lukas covered, so the crop still reads horse-with-riders)
     const rd = K.riders({ x: sd.x, y: sd.y, k: 27 * 6.5, yaw: 75, rot: sd.rot * 0.5 }, "A", { lean: 14, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, { lukas: { cover: 1 } });
@@ -366,7 +366,7 @@ export function shots(K) {
     const gst = (hx, hy) => { const b0 = { x: hx, y: hy, k: 3.4, yaw: 55, light: "lantern", lantern: 1, steam: 0.7 };
       return blend ? { ...b0, gait: "canter", from: "gallop", blend: 0.8, fromPh: EH.gaitPhase(g0, sw), ph0: 0, d0: EH.travel(g0, sw) } : can ? { ...b0, gait: "canter", ph0: 0 } : { ...b0, ...g0 }; };
     const tg = blend ? tt - sw : can ? tt - 29.8 : tt;
-    const r = E.meadow(meadCam, tt, { view: "track", light: "MM", threat: th, ph: 0 }); LK.mood(th);
+    const r = E.meadow(meadCam, tt, { view: "track", light: "MM", threat: th, ph: 0, scroll: { speed: 5, t: tt } }); LK.mood(th);
     const h = EH.horse(gst(460, 1520), tg), s = h.seat;
     const rd = K.riders({ x: s.x, y: s.y, k: 27 * 3.4, yaw: 55, rot: s.rot * 0.5 }, "C", { lean: tr([[29.46, 18], [30.4, 8]], tt), expr: { open: 0.9, brow: 0.1 } },
       { head: { yaw: tr([[29.46, 150], [30.10, 150], [30.30, 40], [30.60, 40], [30.70, -30]], tt) }, talk: K.talk("L09", tt), expr: { open: 1, brow: 0.5, look: 0, lookY: 0 } }, {});
