@@ -73,6 +73,28 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
 
+## The report and phase helpers (Jonny, 3 Dec 2026, ON TRIAL)
+
+Jonny: "write a conclusion every x token so the agent or builder just needs to read the conclusion instead of the
+whole conversation" (his card pick: report + a fresh helper per phase). Why: every step re-reads the whole thread;
+Banshee's director ran at 380k (~11 cents a step to re-read) and Gardner was at 265k with only the story done. A report
+alone saves nothing, because the thread still re-reads its chat; the saving comes when the work runs from the report.
+
+- **The director thread is for Jonny and decisions:** talking with him, his picks, the story lock, looking at the
+  drafts and sheets it must judge, approving. It does no phase work itself.
+- **Each phase runs in a fresh Opus helper** (Agent, model opus): story options + script, design specs, the shot spec,
+  each Sol round's fix list, the delivery pack. The helper starts from the report + the phase card below and the
+  files it names, never the conversation. It writes the spec, list or pack to files and returns under 40 lines. The
+  director spawns the builders and Fable with what the helper wrote, and a fresh helper reviews their sheets.
+- **The report** is the `STATE` block at the top of the clip's `NOTES.md`, at most ~60 lines: phase, Jonny's
+  decisions (with time), open items, files with line ranges, cost so far (`get_session` cost_usd + context size),
+  next step. Written at each phase end and whenever the context guard fires. Builders and helpers read it, not the
+  thread.
+- **The context guard:** `.claude/hooks/context-size.mjs` (UserPromptSubmit) prints the thread's size every turn from
+  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment's compact point (40 %, ~190k) is only
+  the safety net.
+- **Judged on the next new video:** director thread under ~150k for the whole video, and the per-phase cost lines.
+
 ## Phase cards (read the card, then only the sections named)
 
 | Phase | Read | Done when |
