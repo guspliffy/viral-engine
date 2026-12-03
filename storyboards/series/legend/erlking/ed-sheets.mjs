@@ -77,8 +77,8 @@ const hands = () => { ED.resetIds(); let b = ""; const items = [
   items.forEach((c, q) => { b += `<g transform="translate(${(q % 4) * 400} ${Math.floor(q / 4) * 500})">${c}</g>`; }); return svgOf(1600, 1000, b); };
 export const SHEETS = [
   { file: "daughters-turnaround-sol-fit", w: 2700, h: 1580, svg: turnaround }, { file: "daughters-poses-sol-fit", w: 2800, h: 2520, svg: poses },
-  { file: "flower-sol-fit", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-sol-fit", w: 1800, h: 640, svg: phone }, { file: "compare-sol-fit", w: 1800, h: 640, svg: compare },
-  { file: "freeze-sol-fit", w: 4080, h: 700, svg: freeze }, { file: "hands-sol-fit", w: 1600, h: 1000, svg: hands },
+  { file: "flower-sol-fit", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-sol-fit", w: 1800, h: 640, svg: phone }, { file: "compare-sol-fit-2", w: 1800, h: 640, svg: compare },
+  { file: "freeze-sol-fit", w: 4080, h: 700, svg: freeze }, { file: "hands-sol-fit-2", w: 1600, h: 1000, svg: hands },
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;

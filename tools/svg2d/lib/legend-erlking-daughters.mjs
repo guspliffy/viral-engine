@@ -206,34 +206,51 @@ function bent(p0, th0, Lg, a1, a2, N = 9) {   // centreline from p0, heading th0
   for (let q = 1; q <= N; q++) { const u = (q - 0.5) / N, th = th0 + (u <= 0.6 ? a1 * (u / 0.6) : a1 + a2 * ((u - 0.6) / 0.4)); x += Math.sin(th) * ds; y -= Math.cos(th) * ds; pts.push([x, y]); }
   return pts;
 }
+// SOL-FIT fix 2 (item 37): ONE closed outline round wrist stub + palm + thumb + 3 long lobes (each ends in a 3 u talon); the hand is built mirrored-free (mir 1) and flipped at the end.
+const dens = (pts, st = 1.1) => { const o = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / st)); for (let j = 0; j < n; j++) o.push([lerp(p[0], q[0], j / n), lerp(p[1], q[1], j / n)]); }); return o; };
+function rib2(pts, wf) {   // sides of a tapered capsule: B = left of travel, A = right (clockwise outline: B forward, cap, A back); wf(u 0..1) = full width
+  const n = pts.length, T = tangents(pts), B = [], A = [];
+  for (let i = 0; i < n; i++) { const w = wf(i / (n - 1)) / 2, nx = -T[i][1], ny = T[i][0]; A.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); B.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); }
+  const e = pts[n - 1], th = Math.atan2(T[n - 1][1], T[n - 1][0]), we = wf(1) / 2, cap = [], bk = [], b0 = pts[0], th0 = Math.atan2(T[0][1], T[0][0]);
+  for (let j = 1; j < 6; j++) { const a = th - Math.PI / 2 + (j / 6) * Math.PI; cap.push([e[0] + Math.cos(a) * we, e[1] + Math.sin(a) * we]); }
+  return { B, A, cap, T };
+}
 function handShape(pose, flip = 1) {
-  const P = HP[pose] ?? HP.hang, mir = P.mir * flip, LB = [19, 21, 19], pr = 11, pw = 7, palmL = 11, shapes = [];   // SOL-FIT 37 (item 8): palm 11 x 7 u, thumb + 3 lobes 19 / 21 / 19 u, thumb 13 u
-  shapes.push({ kind: "palm", pts: [[-1.9, 1.0], [-2.8, -2.0], [-3.4, -5.5], [-3.6, -8.5], [-3.0, -11.2], [-1, -11.8], [1, -11.8], [3.0, -11.2], [3.6, -8.5], [3.4, -5.5], [2.8, -2.0], [1.9, 1.0]].map((p) => [p[0] * mir, p[1]]) });
-  const claw = (cl0, kk, hook) => { const e = cl0[cl0.length - 1], q = cl0[cl0.length - 2], th = Math.atan2(e[0] - q[0], -(e[1] - q[1])); return bent(e, th, 3, hook * 0.5 * mir, hook * 0.5 * mir, 6); };   // 3 u talon, hook 60 deg
+  const P = HP[pose] ?? HP.hang, mir = P.mir * flip, LB = [19, 21, 19], pr = 11, pw = 7;   // SOL-FIT 37 (item 8): palm 11 x 7 u, thumb + 3 lobes 19 / 21 / 19 u, thumb 13 u
+  const claw = (cl0, hook) => { const e = cl0[cl0.length - 1], q = cl0[cl0.length - 2], th = Math.atan2(e[0] - q[0], -(e[1] - q[1])); return bent(e, th, 3, hook * 0.5, hook * 0.5, 6); };   // 3 u talon, hook 60 deg
+  const w0 = Math.min(1.9, 2.5 * P.sp * 0.8), ws = w0 / 1.9, lobes = [], claws = [], hl = [];
   let far = [0, -pr], farD = 0;
   const addTip = (pts) => { const e = pts[pts.length - 1], d = Math.hypot(e[0], e[1]); if (d > farD) { farD = d; far = e; } };
+  const body = (cl, cw, wa, wb, bulge) => {   // lobe/thumb + talon as ONE tapered capsule: wa -> wb over the body (one slight knuckle bulge at 55 %), wb -> 0.3 over the talon
+    const full = cl.concat(cw.slice(1)), nl = cl.length - 1, nt = full.length - 1;
+    const wf = (u) => { const q = u * nt; return q <= nl ? lerp(wa, wb, (q / nl) ** 0.85) * (1 + bulge * Math.exp(-((((q / nl) - 0.55) / 0.1) ** 2))) : lerp(wb, 0.3, ((q - nl) / (nt - nl)) ** 0.8); };
+    const r = rib2(full, wf), k0 = nl; return { ...r, full, nl, wf, talon: { B: r.B.slice(k0), A: r.A.slice(k0), cap: r.cap } };
+  };
   LB.forEach((Lg, i) => {
-    const x0 = (1 - i) * 2.5 * P.sp, c = 1 + 0.12 * i / 2, pts = bent([x0 * mir, -pr], -(1 - i) * 0.02 * P.sp * mir, Lg, P.a1 * c * mir, P.a2 * c * mir, 9), w = (u) => lerp(2.4, 1.4, u ** 0.85) * (1 + 0.2 * Math.exp(-(((u - 0.55) / 0.1) ** 2))), cw = claw(pts, i, 1.047);
-    shapes.push({ kind: "lobe", pts: ribbon(pts, w), cl: pts, Lg, claw: cw, full: ribbon(pts.concat(cw.slice(1)), (u) => { const nl = pts.length - 1, nt = nl + cw.length - 1, q = u * nt; return q <= nl ? lerp(2.4, 1.4, (q / nl) ** 0.85) : lerp(1.4, 0.3, ((q - nl) / (nt - nl)) ** 0.8); }) }); addTip(cw);
+    const x0 = (1 - i) * 2.5 * P.sp, c = 1 + 0.12 * i / 2, cl = bent([x0, -pr], -(1 - i) * 0.02 * P.sp, Lg, P.a1 * c, P.a2 * c, 18), cw = claw(cl, 1.047);
+    lobes.push(body(cl, cw, w0, 1.1 * ws, 0.16)); hl.push(cl); addTip(cw);
   });
-  const tp = bent([(pw * 0.42 + 0.2) * mir, -3.2], P.th[0] * mir, 13, P.th[1] * mir, P.th[2] * mir, 8), tc = claw(tp, 3, 1.047);
-  shapes.push({ kind: "thumb", pts: ribbon(tp, (u) => lerp(2.8, 1.6, u)), cl: tp, Lg: 13, claw: tc, full: ribbon(tp.concat(tc.slice(1)), (u) => { const nl = tp.length - 1, nt = nl + tc.length - 1, q = u * nt; return q <= nl ? lerp(2.8, 1.6, q / nl) : lerp(1.6, 0.3, ((q - nl) / (nt - nl)) ** 0.8); }) }); addTip(tc);
-  return { shapes, tip: far, grip: [0, -pr - 3], mir, roll: P.roll };
+  const tp = bent([pw * 0.42 + 0.2, -3.2], P.th[0], 13, P.th[1], P.th[2], 14), tc = claw(tp, 1.047), thumb = body(tp, tc, 2.8, 1.6, 0.14); addTip(tc);
+  // the outline, clockwise: wrist stub (2 u past the wrist, over the forearm) -> palm left -> lobes 2, 1, 0 (left edge up, cap + talon, right edge down) -> palm right with the thumb -> stub right
+  const left = [[-1.72, 3.0], [-1.76, 1.4], [-2.3, -0.8], [-3.0, -3.2], [-3.4, -5.5], [-3.6, -8.5]], right = [[3.6, -8.5], [3.4, -5.5], [2.8, -2.0], [2.3, -0.6], [1.8, 1.4], [1.72, 3.0]], palmPoly = [[-1.9, 1.0], [-2.8, -2.0], [-3.4, -5.5], [-3.6, -8.5], [-3.0, -11.2], [3.0, -11.2], [3.6, -8.5], [3.4, -5.5], [2.8, -2.0], [1.9, 1.0]];
+  const inPalm = (p) => { let c = false; for (let a = 0, b = palmPoly.length - 1; a < palmPoly.length; b = a++) { const [xa, ya] = palmPoly[a], [xb, yb] = palmPoly[b]; if ((ya > p[1]) !== (yb > p[1]) && p[0] < ((xb - xa) * (p[1] - ya)) / (yb - ya) + xa) c = !c; } return c; };
+  const poly = [...left];
+  for (const l of [lobes[2], lobes[1], lobes[0]]) poly.push(...l.B, ...l.cap, ...l.A.slice().reverse());
+  const tB = thumb.B.filter((p) => !inPalm(p)), tA = thumb.A.slice().reverse(), tAo = []; for (const p of tA) { if (inPalm(p) && tAo.length) break; if (!inPalm(p)) tAo.push(p); }
+  const yTop = tB.length ? tB[0][1] : -4.5, yBot = tAo.length ? tAo[tAo.length - 1][1] : -2.5;
+  poly.push(...right.filter((p) => p[1] < yTop), ...tB, ...thumb.cap, ...tAo, ...right.filter((p) => p[1] > yBot));
+  const fx = (p) => [p[0] * mir, p[1]], D = dens(poly).map(fx);
+  const talons = lobes.concat([thumb]).map((l) => { const t = l.talon, bk = t.B[0], bk2 = t.A[0], m = [(bk[0] + bk2[0]) / 2, (bk[1] + bk2[1]) / 2], tg = l.T[l.nl], back = [0.75, 0.5, 0.25].map((u) => { const a = Math.PI * u, vx = bk[0] - m[0], vy = bk[1] - m[1]; return [m[0] + vx * Math.cos(a) - tg[0] * Math.sin(a) * Math.hypot(vx, vy) * 0.6, m[1] + vy * Math.cos(a) - tg[1] * Math.sin(a) * Math.hypot(vx, vy) * 0.6]; }); return dens([...t.B, ...t.cap, ...t.A.slice().reverse(), ...back].map(fx), 0.8); });
+  return { d: SP(D, true, 0.4), talons: talons.map((t) => SP(t, true, 0.4)), hl: hl.map((c) => c.map(fx)), tip: fx(far), grip: [0, -pr - 3], mir, roll: P.roll };
 }
-// draw in the wrist frame: ink under, skin lit toward the moon (lx, ly), dark tip tone on the last 4 u of each lobe, then the 5 u hooked claw `kTwig` with a moon edge
+// draw in the wrist frame: ink under (not across the wrist stub), skin lit toward the moon (lx, ly), one hard shade crescent, the pale talons `skinS`, a light streak down each lobe
 function handSvg(h, lx, ly, pal) {
-  let s = "";
-  const order = [h.shapes[0], ...h.shapes.filter((q) => q.kind === "thumb"), ...h.shapes.filter((q) => q.kind === "lobe")], dd = (sh) => SP(sh.full ?? sh.pts, true, sh.kind === "palm" ? 0.55 : 0.32);
-  for (const sh of order) s += `<path d="${dd(sh)}" fill="${INK}" stroke="${INK}" stroke-width="0.7" stroke-linejoin="round"/>`;
-  for (const sh of order) {
-    const dFull = dd(sh), d = SP(sh.pts, true, sh.kind === "palm" ? 0.55 : 0.32), off = sh.kind === "palm" ? 1.2 : 0.8;
-    let inner = `<path d="${d}" transform="translate(${F(lx * off)} ${F(ly * off)})" fill="${pal.skin}"/>`;
-    if (sh.cl) { const n = sh.cl.length, k0 = Math.max(1, Math.floor(n * (1 - 4 / sh.Lg))); inner += `<path d="${SP(ribbon(sh.cl.slice(k0 - 1), () => 3.4), true, 0.4)}" fill="${pal.tip}"/>` + brush(sh.cl.slice(1, Math.floor(n * 0.7)).map((p) => [p[0] + lx * 0.45, p[1] + ly * 0.45]), 0.45, 0.12, pal.skinL, 0.15, 7, `opacity="0.8"`); }
-    else inner += brush([[-0.6, -1.2], [-0.5, -3.4], [-0.9, -5.6]], 0.2, 0.15, pal.skinS, 0.2, 5, `opacity="0.8"`) + brush([[0.7, -1.4], [0.8, -3.4], [0.5, -5.6]], 0.2, 0.15, pal.skinS, 0.2, 6, `opacity="0.8"`);   // tendons on the back of the hand
-    if (sh.claw) { const cw = sh.claw, e0 = sh.cl[sh.cl.length - 1]; inner += `<path d="${SP(ribbon([[e0[0] + (e0[0] - sh.cl[sh.cl.length - 2][0]) * 0.1, e0[1] + (e0[1] - sh.cl[sh.cl.length - 2][1]) * 0.1], ...cw.slice(1)], (u) => lerp(1.4, 0.3, u)), true, 0.35)}" fill="${pal.skinS}"/>` + brush(cw.slice(0, 5).map((p) => [p[0] + lx * 0.3, p[1] + ly * 0.3]), 0.2, 0.04, pal.skinS, 0, 9, `opacity="0"`); }
-    s += `<path d="${dFull}" fill="${pal.skinS}"/>` + clipG(dFull, inner);
-  }
-  return s;
+  const cid = nid(), ink = `<clipPath id="${cid}"><rect x="-40" y="-60" width="80" height="62.2"/></clipPath><g clip-path="url(#${cid})"><path d="${h.d}" fill="${INK}" stroke="${INK}" stroke-width="0.7" stroke-linejoin="round"/></g>`;
+  let inner = `<path d="${h.d}" transform="translate(${F(lx * 1.0)} ${F(ly * 1.0)})" fill="${pal.skin}"/><rect x="-1.8" y="1.5" width="3.6" height="2" fill="${pal.skin}"/>`;
+  inner += brush([[-0.6, -1.2], [-0.5, -3.4], [-0.9, -5.6]], 0.2, 0.15, pal.skinS, 0.2, 5, `opacity="0.8"`) + brush([[0.7, -1.4], [0.8, -3.4], [0.5, -5.6]], 0.2, 0.15, pal.skinS, 0.2, 6, `opacity="0.8"`);   // tendons on the back of the hand
+  for (const cl of h.hl) { const n = cl.length; inner += brush(cl.slice(1, Math.floor(n * 0.7)).map((p) => [p[0] + lx * 0.45, p[1] + ly * 0.45]), 0.45, 0.12, pal.skinL, 0.15, 7, `opacity="0.8"`); }
+  for (const t of h.talons) inner += `<path d="${t}" fill="${pal.skinS}"/>`;
+  return ink + `<path d="${h.d}" fill="${pal.skinS}"/>` + clipG(h.d, inner);
 }
 const moonLocal = (ang, side = 1) => { const a = -ang * D, x = side * 0.94, y = -0.33; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
 function ik(S, T, pole) {
@@ -259,7 +276,7 @@ function armParts(S, spec, sd, pal, side, t, who, k0) {
   const sleeve = paint(outline, { fill: pal.robe, shade: pal.robeS, side, off: 3.2, rim: pal.rim, rimW: 0.8, cols: [pal.robeS, pal.robeL], seed, np: 2, pa: 0.28, extra: inner, ink: 0.75, kd: 0.25, ten: 0.45 });
   // fog threads off the cuff: two thin tapered wisps (willow whips in cloth)
   const wisp = [0.25, 0.7].map((u, q) => { const b = [lerp(Ue[0], Le[0], u) + tE[0] * 2, lerp(Ue[1], Le[1], u) + tE[1] * 2]; return brush([b, [b[0] + tE[0] * 4 + 0.6, b[1] + tE[1] * 4 + 5], [b[0] + tE[0] * 6 + Math.sin(ph + q) * 1.5, b[1] + 11 + q * 3]], 1.3, 0.1, pal.fogL, 0.3, seed + 20 + q, `opacity="0.85"`); }).join("");
-  const Cp = [C[0] - fa[0] * 3, C[1] - fa[1] * 3], fore = paint(ribbon([Cp, [lerp(Cp[0], W[0], 0.5), lerp(Cp[1], W[1], 0.5)], W], [4.2, 3.5, 2.7]), { fill: pal.skin, shade: pal.skinS, side, off: 0.9, rim: pal.rim, rimW: 0.5, ink: 0.55, seed: seed + 14, ten: 0.45 });
+  const Cp = [C[0] - fa[0] * 3, C[1] - fa[1] * 3], fore = paint(ribbon([Cp, [lerp(Cp[0], W[0], 0.5), lerp(Cp[1], W[1], 0.5)], W], [4.2, 3.7, 3.5]), { fill: pal.skin, shade: pal.skinS, side, off: 0.9, rim: pal.rim, rimW: 0.5, ink: 0.55, seed: seed + 14, ten: 0.45 });
   const crk = pal.th > 0.25 ? [0.35, 0.7].map((u2, q) => { const b2 = [lerp(Cp[0], W[0], u2), lerp(Cp[1], W[1], u2)], nn = [-fa[1], fa[0]]; return brush([[b2[0] - nn[0] * 1.6, b2[1] - nn[1] * 1.6], [b2[0] + fa[0] * 1.2, b2[1] + fa[1] * 1.2], [b2[0] + nn[0] * 1.4 + fa[0] * 2, b2[1] + nn[1] * 1.4 + fa[1] * 2]], 0.4, 0.08, pal.twig, 0, seed + 70 + q); }).join("") : "";
   const hsh = handShape(hs, flip), [lx, ly] = moonLocal(ang, side), ca = Math.cos(ang * D), sa = Math.sin(ang * D), at = (p) => [W[0] + p[0] * ca - p[1] * sa, W[1] + p[0] * sa + p[1] * ca];
   const hnd = { svg: `<g transform="translate(${F(W[0])} ${F(W[1])}) rotate(${F(ang)})">${handSvg(hsh, lx, ly, pal)}</g>` }, hp = { tip: at(hsh.tip), grip: at(hsh.grip) };

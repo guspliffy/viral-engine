@@ -777,29 +777,47 @@ export function giftHand(x, y, k = GK, o = {}) {
     for (let r = 0; r < 2; r++) for (let t = 14.5; t < 45; t += 3.1) { const c = A(t, (r ? 0.42 : -0.34) * hwS(t)), a1 = A(t + 1.4, (r ? 0.42 : -0.34) * hwS(t) + 1.2), a2 = A(t + 1.4, (r ? 0.42 : -0.34) * hwS(t) - 1.2); ex += `<path d="M${P(a1)} Q${P(A(t + 0.5, (r ? 0.42 : -0.34) * hwS(t) + 0.3))} ${P(c)} Q${P(A(t + 0.5, (r ? 0.42 : -0.34) * hwS(t) - 0.3))} ${P(a2)}" stroke="${M.blanket}" stroke-width="0.42" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; }
     s += flat(pts, M.hood, M.hoodS, { ink: ik, off: 1.1, tk: 0.4, extra: ex });
   }
-  // ---- 29 the hand (palm centre = origin, wrist toward the sleeve): wrist tube, thumb lobe (up), palm, 4 lobes; ink under, fills over, 3 ink lines between the lobes
-  const arc = (p0, hd0, L, bendTot, nn = 10) => { const out = [p0.slice()]; let px = p0[0], py = p0[1]; for (let q = 1; q <= nn; q++) { const u = (q - 0.5) / nn, h = hd0 + bendTot * u ** 1.3; px += Math.cos(h) * L / nn; py += Math.sin(h) * L / nn; out.push([px, py]); } return out; };
-  const LOB = [[[4.0, -2.7], 8, 12.6, 0.4], [[4.2, -0.9], 22, 12.4, 0.4], [[4.2, 0.9], 37, 11.0, 0.38], [[3.9, 2.6], 52, 8.4, 0.36]].map(([b, a, L, bd], i) => { const cl = arc(b, a * D2R, L, bd), w = (u) => lerp(3.0, 2.4, u ** 0.8); return { cl, w, i, pts: ribbon(cl, w) }; });
-  const thumbCl = arc([0.6, -3.3], -26 * D2R, 8.8, 0.3), thumb = { cl: thumbCl, pts: ribbon(thumbCl, (u) => lerp(3.1, 2.3, u ** 0.8)) };
-  const palm = [[-4.6, -2.3], [-2.6, -3.9], [0.5, -4.2], [3.5, -4.2], [4.9, -3.2], [5.0, 0], [4.9, 3.2], [3.4, 4.4], [0, 4.3], [-2.7, 3.5], [-4.5, 2.3]], wc = [A(-0.2, 0), A(6.6, 0)], wr = ribbon([wc[0], wc[1]], [5.4, 4.8]);
-  const shapes = [{ pts: wr, tk: 0.5 }, thumb, ...LOB.slice().reverse(), { pts: palm, tk: 0.55 }];
-  const dd = (sh) => smooth(sh.pts, true, sh.tk ?? 0.35);
-  for (const sh of shapes) s += `<path d="${dd(sh)}" fill="${INK}" stroke="${INK}" stroke-width="${f(ik * 2)}" stroke-linejoin="round"/>`;
-  // the hand as ONE lit shape + one hard shade crescent: draw every part in skS, then the same parts pushed up-left in skin, clipped to the union (each part clipped to itself)
-  for (const sh of shapes) { const d = dd(sh), cid = uid("g"); s += `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${skS}"/><g clip-path="url(#${cid})"><path d="${d}" fill="${sk}" transform="translate(-0.5,-0.4)"/></g>`; }
-  s += `<path d="${smooth(palm, true, 0.55)}" fill="${sk}" transform="translate(-0.5,-0.4)" opacity="0"/>`;
-  // 3 ink lines between the lobes: along the mid curve of neighbouring lobes, from 1.6 u inside the palm out to where the two lobes part
-  for (let i = 0; i < 3; i++) { const a = LOB[i].cl, b = LOB[i + 1].cl, mp = []; for (let q = 0; q < a.length; q++) { const wa = LOB[i].w(q / (a.length - 1)) / 2, wb = LOB[i + 1].w(q / (b.length - 1)) / 2, dist = Math.hypot(a[q][0] - b[q][0], a[q][1] - b[q][1]); mp.push([(a[q][0] + b[q][0]) / 2, (a[q][1] + b[q][1]) / 2]); if (dist > (wa + wb) * 0.97 && q > 2) break; } const p0 = [mp[0][0] - 1.6, mp[0][1] - 0.15], ln = [p0, ...mp]; s += `<path d="${smooth(ln, false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(ik * 0.9)}" stroke-linecap="round" stroke-linejoin="round"/>`; }
-  // ---- 32 frost: 3 fern sprigs of 9 u from under the cuff over the wrist
-  const fern = (p, l, ang, w) => { let q = `<g transform="translate(${P(p)}) rotate(${f(ang)})"><path d="${LK.taper([[0, 0], [l * 0.5, -0.25], [l, 0.1]], 0.34, 0.08, 0, 5)}" fill="${M.frost}"/>`; for (let i = 1; i <= 6; i++) { const xx = l * (0.1 + i * 0.13), b = 2.7 * (1 - i * 0.1); for (const sg of [1, -1]) q += `<path d="${LK.taper([[xx, 0], [xx + b * 0.45, sg * b * 0.55], [xx + b * 0.9, sg * b]], 0.42, 0.04, 0, i + 3)}" fill="${M.frost}"/>`; } return q + "</g>"; };
-  [[-2.4, -55], [0.2, -22], [2.6, 14]].forEach(([off, ang], i) => { s += fern(A(6.4, off), 9, ang + (i % 2 ? 15 : -15) * 0 + 0, 0.2); });
+  // ---- 29 the hand (palm centre = origin, wrist toward the sleeve): ONE closed outline = palm 9 x 9 + 4 fingers side by side TOUCHING (soft sausages, tips curled up) + a thumb lobe on the upper edge; wrist tube under it
+  const TH = 30 * D2R, ax = [Math.cos(TH), Math.sin(TH)], vv = [-Math.sin(TH), Math.cos(TH)], PU = (u, v) => [u * ax[0] + v * vv[0], u * ax[1] + v * vv[1]];   // hand frame: u along the fingers, v toward the little finger
+  const PWd = 9, FW = PWd / 4, FLn = [7.6, 8.1, 7.4, 5.8], hAt = (s) => TH - 0.85 * (s / 8) ** 1.6, SPN = 0.1;   // palm 9 wide x 9 long; fingers 0.9 x palm; one shared curl so neighbours share an edge
+  const spP = [PU(4.5, 0)]; for (let q = 1; q <= 90; q++) { const h = hAt((q - 0.5) * SPN); spP.push([spP[q - 1][0] + Math.cos(h) * SPN, spP[q - 1][1] + Math.sin(h) * SPN]); }
+  const FP = (sv, o) => { const qq = sv / SPN, k0 = Math.min(89, Math.floor(qq)), t = qq - k0, h = hAt(sv); return [lerp(spP[k0][0], spP[k0 + 1][0], t) - Math.sin(h) * o, lerp(spP[k0][1], spP[k0 + 1][1], t) + Math.cos(h) * o]; };
+  const walk = (o, s0, s1) => { const n = Math.max(2, Math.ceil(Math.abs(s1 - s0) / 0.12)), out = []; for (let q = 0; q <= n; q++) out.push(FP(lerp(s0, s1, q / n), o)); return out; };
+  const capF = (i) => { const o = (i - 1.5) * FW, sc = FLn[i] - FW / 2, c = FP(sc, o), h = hAt(sc), out = []; for (let q = 1; q < 12; q++) { const a = h - Math.PI / 2 + (q / 12) * Math.PI; out.push([c[0] + Math.cos(a) * FW / 2, c[1] + Math.sin(a) * FW / 2]); } return out; };
+  const poly = [PU(-4.8, -0.6), PU(-4.7, -2.6), PU(-4.1, -3.8)];
+  // thumb: a sausage on the upper edge, 6 u, 2.7 -> 2.3 wide, 34 deg off the fingers, tip nudging down; its lower edge stops where it meets the palm's upper line (v = -4.5)
+  { const T0 = PU(-3.2, -3.4), tl = 6.4, tpts = [], tw = []; let px = T0[0], py = T0[1]; for (let q = 0; q <= 64; q++) { const sv = q * 0.1, h = TH - 38 * D2R + 0.06 * sv; if (q) { px += Math.cos(h) * 0.1; py += Math.sin(h) * 0.1; } tpts.push([px, py, h]); }
+    const edgeT = (sg, sv0) => { const q = Math.round(sv0 / 0.1), p = tpts[q], w = lerp(2.4, 2.1, sv0 / tl) / 2; return [p[0] - Math.sin(p[2]) * w * sg, p[1] + Math.cos(p[2]) * w * sg]; }, vOf = (p) => p[0] * vv[0] + p[1] * vv[1];
+    const up = [], lo = []; for (let q = 0; q <= 52; q++) up.push(edgeT(-1, q * 0.1)); const cT = tpts[52], hT = cT[2], rT = lerp(2.4, 2.1, 0.8) / 2, cp = []; for (let q = 1; q < 10; q++) { const a = hT - Math.PI / 2 + (q / 10) * Math.PI; cp.push([cT[0] + Math.cos(a) * rT, cT[1] + Math.sin(a) * rT]); }
+    for (let q = 52; q >= 0; q--) lo.push(edgeT(1, q * 0.1));
+    const seq = [...up, ...cp, ...lo]; let past = false; const kept = []; for (const p of seq) { if (vOf(p) < -4.5 - 0.0 && !past) { kept.push(p); continue; } if (!past && kept.length > 20) { past = true; } if (!past) kept.push(p); }
+    poly.push(...kept); }
+  poly.push(PU(4.5, -4.5));
+  for (let i = 0; i < 4; i++) { const o = (i - 1.5) * FW, sc = FLn[i] - FW / 2; if (i === 0) poly.push(...walk(o - FW / 2, 0, sc)); poly.push(...capF(i)); poly.push(...walk(o + FW / 2, sc, i < 3 ? FLn[i + 1] - FW / 2 : 0)); }
+  poly.push(PU(3.2, 4.9), PU(0.2, 5.0), PU(-2.4, 4.6), PU(-4.2, 3.0), PU(-4.9, 1.2));
+  const dens = (pts, st = 0.5) => { const o = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / st)); for (let j = 0; j < n; j++) o.push([lerp(p[0], q[0], j / n), lerp(p[1], q[1], j / n)]); }); return o; };
+  const handD = smooth(dens(poly), true, 0.3);
+  const palm0 = [[-4.6, -2.3], [-2.6, -3.9], [0.5, -4.2], [3.5, -4.2], [4.9, -3.2], [5.0, 0], [4.9, 3.2], [3.4, 4.4], [0, 4.3], [-2.7, 3.5], [-4.5, 2.3]], wc = [A(-0.2, 0), A(6.6, 0)], wr = ribbon([wc[0], wc[1]], [5.4, 4.8]);
+  const wrD = smooth(wr, true, 0.5), sw0 = ik * 2;
+  s += `<path d="${wrD}" fill="${INK}" stroke="${INK}" stroke-width="${f(sw0)}" stroke-linejoin="round"/><path d="${handD}" fill="${INK}" stroke="${INK}" stroke-width="${f(sw0)}" stroke-linejoin="round"/>`;
+  // fill `skin`, ONE hard shade patch `skinS` along the lower edge and under the fingers (the lit shape pushed up-left leaves it); no gradients
+  for (const d of [wrD, handD]) { const cid = uid("g"); s += `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${skS}"/><g clip-path="url(#${cid})"><path d="${d}" fill="${sk}" transform="translate(-0.45,-0.8)"/></g>`; }
+  // 3 ink lines between the fingers (0.6 x the outline) from the fingertip gap back along the shared edge, 0.5 x the shorter finger; one curved palm crease
+  const lw = ik * 0.6;
+  for (let i = 0; i < 3; i++) { const o = (i - 1) * FW, sn = Math.min(FLn[i], FLn[i + 1]) - FW / 2, se = Math.max(0.2, sn - 0.5 * Math.min(FLn[i], FLn[i + 1])); s += `<path d="${smooth(walk(o, sn - 0.05, se), false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(lw)}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  s += `<path d="${smooth([PU(-1.4, 1.6), PU(0.6, 3.0), PU(3.0, 3.3), PU(4.3, 2.6)], false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(lw)}" stroke-linecap="round"/>`;
+  // ---- 32 frost: 3 sprigs of 9 u, `frost`, stem 0.25 u, fronds 0.18 u, rooted under the cuff and lying flat along the wrist (nothing standing up)
+  const fern = (p, ang) => { const l = 9; let q = `<g transform="translate(${P(p)}) rotate(${f(ang)})"><path d="M0,0 Q${f(l * 0.5)},0.5 ${f(l)},0" fill="none" stroke="${M.frost}" stroke-width="0.25" stroke-linecap="round"/>`; for (let i = 0; i < 8; i++) { const xx = l * (0.2 + 0.1 * i), yy = 2 * (xx / l) * (1 - xx / l) * 0.5 * 1, b = 1.5 * (1 - 0.5 * i / 7); for (const sg of [1, -1]) q += `<path d="M${f(xx)},${f(yy)} l${f(b * 0.8)},${f(sg * b * 0.6)}" stroke="${M.frost}" stroke-width="0.18" stroke-linecap="round" fill="none"/>`; } return q + "</g>"; };
+  const a0 = Math.atan2(-GD[1], -GD[0]) / D2R;
+  [[-1.2, 5], [0.0, 0], [1.2, -5]].forEach(([off, dA]) => { s += fern(A(9.0, off), a0 + dA); });
   // ---- the ribbed cuff over the sprig roots + the cord's tie round the wrist
   { const cuff = [A(6.0, 4.0), A(9.6, 4.4), A(9.6, -4.4), A(6.0, -4.0)], ribs = Array.from({ length: 7 }, (_, i) => `<path d="M${P(A(5.8, -3.6 + i * 1.2))} L${P(A(9.8, -3.9 + i * 1.3))}" stroke="${M.hoodS}" stroke-width="0.2" stroke-linecap="round"/>`).join("");
     s += flat(cuff, M.hood, M.hoodS, { ink: ik, off: 0.35, tk: 0.2, extra: ribs });
     const tie = [A(5.0, 3.0), A(5.9, 3.0), A(5.9, -3.0), A(5.0, -3.0)]; s += flat(tie, M.hood, M.hoodS, { ink: ik * 0.8, off: 0.2, tk: 0.2 }) + `<circle cx="${f(KN[0])}" cy="${f(KN[1])}" r="0.55" fill="${M.hood}" stroke="${INK}" stroke-width="${f(ik * 0.8)}"/>`;
   }
-  const tr = (p) => [x + p[0] * k, y + p[1] * k], palmP = [x, y], wrist = tr(A(0, 0)), tip = tr(LOB[1].cl[LOB[1].cl.length - 1]);
-  const flo = o.bloom ? o.bloom(x, y, k) : ED.flower(x, y, k, { open: 1, glow: 1, frost: 0.3, floating: 0, t: o.t ?? 1.2 }).svg;
+  const tr = (p) => [x + p[0] * k, y + p[1] * k], palmP = [x, y], wrist = tr(A(0, 0)), tip = tr(FP(FLn[1], 0.5 * FW));
+  s += LK.lightBlobs(0, 0, [4, 6, 8], M.kEye, [0.45, 0.22, 0.10], 33, 1);   // 3: the light sits in the palm (radii 4, 6, 8 u); the flower brings no glow of its own
+  const flo = o.bloom ? o.bloom(x, y, k) : ED.flower(x, y, k, { open: 1, glow: 0, frost: 0.3, floating: 0, t: o.t ?? 1.2 }).svg;
   const svg = `<g transform="translate(${f(x)},${f(y)}) scale(${f(k)})">${s}</g>` + flo;
   const e = tr([-16.8, 12.6]), sh = tr([-36, 27]), owner = `lukas${id}.R`;
   logArm({ owner, shoulder: sh, elbow: e, wrist, k: 1, headH: F.hh * k, headW: F.rx * 2 * k, handLen: 21.7 * k, sleeveW: 6 * k, cuff: wrist, glove: wrist, midX: sh[0], side: true, edge: true, holding: "gift.flower" });
