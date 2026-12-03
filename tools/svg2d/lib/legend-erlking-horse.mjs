@@ -84,7 +84,7 @@ const LEG = { hind: { l1: 40, l2: 46, can: 36, sign: 1 }, fore: { l1: 40, l2: 42
 const LEGS = { HR: { hind: 1, z: -HZ }, HL: { hind: 1, z: HZ }, FR: { hind: 0, z: -FZ }, FL: { hind: 0, z: FZ } };
 const BARREL = [[52, 112, 28, 16], [40, 120, 36, 19], [18, 121, 39, 21], [-18, 117.4, 36, 22], [-55, 121, 32, 21], [-85, 122, 31, 21], [-104, 119, 23, 17]];   // x, y, ry, rz
 const backTop = (x) => { const r = BARREL; for (let i = 0; i < r.length - 1; i++) if (x <= r[i][0] && x >= r[i + 1][0]) { const u = (x - r[i + 1][0]) / (r[i][0] - r[i + 1][0]); return lerp(r[i + 1][1] + r[i + 1][2], r[i][1] + r[i][2], u); } return r[0][1] + r[0][2]; };
-const SEAT_X = -14, NECK_BASE = [44, 126], NECK_LEN = 78, NECK_R = [[26, 15], [22, 13], [18, 11.5], [14, 10], [11.5, 9]];
+const SEAT_X = -14, NECK_BASE = [44, 126], NECK_LEN = 78, NECK_R = [[22.5, 15], [19.5, 13.5], [16, 11.8], [13.8, 10.2], [12.5, 9]], NECK_ARCH = [0, 3, 4, 2.5, 0];   // half depth, half width per ring: 45 u deep at the shoulder, 25 at the throat; the crest rides up (convex)
 const HEAD = [[0, 11.5, 9.5, 0], [10, 15, 10, -1.5], [22, 14.2, 8.8, -2.2], [36, 9.8, 7, -1.2], [49, 7.6, 6.2, -0.4], [61, 7.2, 6.8, 0]];   // t along the face, ry, rz, offset along up
 
 // ------------------------------------------------------------------ gait plans: a hoof is planted in the GROUND frame (x = xl - S * (p - land)), so with the camera on the horse it moves back at the stride speed
@@ -108,7 +108,7 @@ const GAL = (c = 1) => {   // the section 6 keys, scaled c = stride / 350 (cante
 };
 const GAL_BODY = (c) => ({   // dy u, pitch deg, arch, neck a0 / a1 (deg above level), head pitch (below level), per key K0 K1 K2 K3 (periodic)
   dy: [[0, 6 * c], [0.25, -1 * c], [0.5, -8 * c], [0.75, -2 * c]], pitch: [[0, 0], [0.25, 4 * c], [0.5, -1 * c], [0.75, -4 * c]], arch: [[0, 1], [0.25, 0.3], [0.5, -0.4], [0.75, 0.2]],
-  neck: [[0, 48, 78, 70], [0.25, 40, 65, 60], [0.5, -6, -28, 45], [0.75, 28, 50, 45]],
+  neck: [[0, 48, 78, 52], [0.25, 40, 65, 36], [0.5, 15, 9, 30], [0.75, 28, 50, 40]],
 });
 const WALK_X = { HR: -84, HL: -80, FR: 29, FL: 33 }, WALK_PH = { HL: 0, FL: 0.25, HR: 0.5, FR: 0.75 };
 function walkPlan(name, S = 160, duty = 0.62) {
@@ -217,7 +217,7 @@ function build(st, t) {
   for (let i = 0; i < 4; i++) { const ang = lerp(nA0, nA1, (i + 0.5) / 4) * D2R, l = NECK_LEN / 4; np.push([np[i][0] + Math.cos(ang) * l, np[i][1] + Math.sin(ang) * l]); na.push(ang); }
   const tang = (i) => { const a = i === 0 ? na[0] : i === 4 ? na[3] : (na[i - 1] + na[i]) / 2; return a; };
   const yawN = G.yaw * D2R;
-  const neckC = np.map((p, i) => { const lat = Math.sin(yawN) * 5 * (i / 4) ** 2; return tf([p[0], p[1] + (i === 2 ? 2 : 0), lat]); });
+  const neckC = np.map((p, i) => { const lat = Math.sin(yawN) * 5 * (i / 4) ** 2; return tf([p[0], p[1] + NECK_ARCH[i], lat]); });
   const neckR = ringsOf(neckC, NECK_R, (i) => { const a = tang(i), u2 = tv([-Math.sin(a), Math.cos(a), 0]); return { u: u2, w: Z3 }; });
   neckR[0].a *= 1; unit("neck", neckR, { sd: 6, depthBias: 2, sheen: 1 });
   const poll3 = neckC[4], hang = G.hp * D2R, hd = [Math.cos(hang), -Math.sin(hang)], hu = [Math.sin(hang), Math.cos(hang)];
@@ -251,11 +251,11 @@ function build(st, t) {
     const nrm = (a, b) => seg(a, b), mk = (a, b, ra, rb) => ra.map((r, i) => { const s = i / (ra.length - 1); return { c: P3([lerp(a[0], b[0], s), lerp(a[1], b[1], s)]), u: nrm(a, b), w: Z3, a: r, b: rb[i] }; });
     const ball = (c, rx, rz = rx, ry = rx) => [{ c: P3(c), u: [0, 1, 0], w: Z3, a: ry, b: rz }, { c: P3(c), u: [1, 0, 0], w: Z3, a: rx, b: rz }, { c: P3(c), u: [1, 0, 0], w: [0, 1, 0], a: rx, b: ry }];
     const v1 = (() => { const a = [mid[0] - joint[0], mid[1] - joint[1]], b = [fet[0] - joint[0], fet[1] - joint[1]], la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1, s = [a[0] / la + b[0] / lb, a[1] / la + b[1] / lb], ls = Math.hypot(...s); return ls < 0.2 ? [-1, 0] : [-s[0] / ls, -s[1] / ls]; })();   // the outer side of the joint: hock point (back) / knee (front)
-    const jp = [joint[0] + v1[0] * 2.8, joint[1] + v1[1] * 2.8], tuft = [fet[0] - 4.5, fet[1] - 7.5];
+    const jp = [joint[0] + v1[0] * 2.2, joint[1] + v1[1] * 2.2], tuft = [fet[0] - 4.5, fet[1] - 7.5];
     const ta = (tau + (lg.y > 1 ? -18 : 0)) * D2R, ca = Math.cos(ta), sa = Math.sin(ta);
     const parts = L.hind
-      ? [ball([root[0] - 3, root[1] - 2], 15, 12, 15), mk(root, mid, [17, 15, 12.5, 10.8], [14, 12.5, 10.8, 9.4]), mk(mid, joint, [10.8, 10.4, 8.6, 6.6], [9.4, 9, 7.4, 5.8]), ball(joint, 6.6, 5.6, 6.6), ball(jp, 4.2, 3.8, 4.2), mk(joint, fet, [4.8, 4, 4.1, 4.6], [4.3, 3.7, 3.8, 4.2]), ball(fet, 5.3, 4.7, 5.1), mk(fet, cor, [4.4, 4.1, 4.6], [4.2, 3.9, 4.3])]
-      : [ball(root, 11, 9.5, 11), mk(root, mid, [11.5, 10.6, 9.6], [10, 9.3, 8.4]), mk(mid, joint, [9.6, 8.8, 7.5, 6.3], [8.4, 7.7, 6.8, 5.9]), ball(joint, 6.4, 5.7, 6.4), ball(jp, 4, 3.6, 4), mk(joint, fet, [4.5, 3.8, 3.9, 4.4], [4.1, 3.5, 3.6, 4]), ball(fet, 5, 4.5, 4.9), mk(fet, cor, [4.3, 4, 4.5], [4.1, 3.8, 4.2])];
+      ? [ball([root[0] - 3, root[1] - 2], 15, 12, 15), mk(root, mid, [17, 15, 12.5, 10.8], [14, 12.5, 10.8, 9.4]), mk(mid, joint, [10.8, 9.8, 7, 4.4], [9.4, 8.6, 6.2, 4]), ball(joint, 4.3, 3.9, 4.3), ball(jp, 2.9, 2.6, 2.9), mk(joint, fet, [3.4, 3, 3.1, 3.5], [3.2, 2.9, 3, 3.3]), ball(fet, 4.1, 3.6, 4), mk(fet, cor, [3.5, 3.3, 3.8], [3.3, 3.1, 3.5])]
+      : [ball(root, 11, 9.5, 11), mk(root, mid, [11.5, 10.6, 9.6], [10, 9.3, 8.4]), mk(mid, joint, [8.4, 6.9, 5, 4], [7.4, 6.2, 4.6, 3.7]), ball(joint, 4.1, 3.7, 4.1), ball(jp, 2.8, 2.5, 2.8), mk(joint, fet, [3.3, 2.9, 3, 3.4], [3.1, 2.8, 2.9, 3.2]), ball(fet, 4, 3.6, 3.9), mk(fet, cor, [3.4, 3.2, 3.7], [3.2, 3, 3.4])];
     const hoofLoc = [[8.6, 0.3], [6.8, 3.8], [2.6, 8.6], [-1.2, 10.4], [-6.4, 10], [-8.2, 5.6], [-7.8, 1.6], [-6, 0.1], [0, -0.2], [5, -0.1]];   // rounded wedge: flat sole, sloped front wall, heel
     const hoofPts = hoofLoc.map(([x, y]) => [sole[0] + x * ca - y * sa, sole[1] + y * ca + x * sa, z]);
     O.legGeo ??= []; O.legGeo.push({ name, z, parts, hoof: hoofPts, tuft: [[fet[0] - 2.4, fet[1] + 0.8, z], [fet[0] - 3.8, fet[1] - 3.4, z], [tuft[0] - 0.6, tuft[1] - 0.8, z]], root: P3(root), mid: P3(mid) });
@@ -268,11 +268,11 @@ function build(st, t) {
   O.belly = Array.from({ length: 6 }, (_, i) => tf([30 - i * 22, 118 - 38 - (i === 5 ? -4 : 0), 0]));
   // ---- mane + tail + forelock: a point is placed in the torso frame of a moment ago (follow-through 0.03-0.14 s), so they trail the body
   const neckGeo = (g) => { const p = [NECK_BASE.slice()], a = []; for (let i = 0; i < 4; i++) { const an = lerp(g.neck[0], g.neck[1], (i + 0.5) / 4) * D2R; p.push([p[i][0] + Math.cos(an) * NECK_LEN / 4, p[i][1] + Math.sin(an) * NECK_LEN / 4]); a.push(an); } return { p, a }; };
-  const crestLocal = (g, u) => { const { p, a } = neckGeo(g), x = u * 4, i = Math.min(3, Math.floor(x)), fr = x - i, c = [lerp(p[i][0], p[i + 1][0], fr), lerp(p[i][1], p[i + 1][1], fr)], an = a[i], r = lerp(NECK_R[0][0], NECK_R[4][0], u) * 0.86 + 2; return [c[0] - Math.sin(an) * r, c[1] + Math.cos(an) * r, 0]; };
+  const crestLocal = (g, u) => { const { p, a } = neckGeo(g), x = u * 4, i = Math.min(3, Math.floor(x)), fr = x - i, c = [lerp(p[i][0], p[i + 1][0], fr), lerp(p[i][1], p[i + 1][1], fr)], an = a[i], r = lerp(NECK_R[0][0], NECK_R[4][0], u) * 0.86 + 2; return [c[0] - Math.sin(an) * r, c[1] + Math.cos(an) * r + Math.sin(Math.PI * u) * 3.6, 0]; };
   const lagG = (lag) => (lag > 0 ? Gp(t - lag) : G), lagPt = (local, lag) => tfFor(lagG(lag))(local);
   const wnd = G.wind, up = G.maneUp ?? 0;
   O.mane = Array.from({ length: 9 }, (_, i) => {
-    const u = 0.04 + 0.94 * i / 8, seed = (st.seed ?? 0) * 7 + i, len = 40 + 16 * hash(seed + 3) - (i === 0 ? 10 : 0), lag = 0.03 + 0.09 * (1 - u) + 0.02 * hash(seed + 5);
+    const u = 0.04 + 0.94 * i / 8, seed = (st.seed ?? 0) * 7 + i, len = 25 + 15 * hash(seed + 3), lag = 0.03 + 0.09 * (1 - u) + 0.02 * hash(seed + 5);
     const gl = lagG(lag), cr = crestLocal(gl, u), lay = [-len * (0.15 + 0.85 * wnd + 0.45 * up), len * (-0.78 + 0.95 * wnd + 1.4 * up), len * 0.5 * (1 - 0.7 * wnd)];
     return { root: tf(crestLocal(G, u)), tip: tfFor(gl)([cr[0] + lay[0], cr[1] + lay[1], cr[2] + lay[2]]), len };
   });
@@ -329,7 +329,7 @@ function paintG(pcs, o) {
   return s + `</g>`;
 }
 const lockPts = (r, t, i, wave, flow) => { const dx = t[0] - r[0], dy = t[1] - r[1], L = Math.hypot(dx, dy) || 1, n = [-dy / L, dx / L], A = L * wave, ph = flow + i * 0.9;
-  return [r, [r[0] + dx * 0.3 + n[0] * A * Math.sin(ph), r[1] + dy * 0.3 + n[1] * A * Math.sin(ph)], [r[0] + dx * 0.64 + n[0] * A * 1.25 * Math.sin(ph + 1.5), r[1] + dy * 0.64 + n[1] * A * 1.25 * Math.sin(ph + 1.5)], [t[0] + dx * 0.14 + n[0] * A * 0.9 * Math.sin(ph + 3), t[1] + dy * 0.14 + n[1] * A * 0.9 * Math.sin(ph + 3)]]; };
+  return [r, [r[0] + dx * 0.3 + n[0] * A * Math.sin(ph), r[1] + dy * 0.3 + n[1] * A * Math.sin(ph)], [r[0] + dx * 0.64 + n[0] * A * 1.25 * Math.sin(ph + 1.5), r[1] + dy * 0.64 + n[1] * A * 1.25 * Math.sin(ph + 1.5)], [t[0] + n[0] * A * 0.6 * Math.sin(ph + 3), t[1] + n[1] * A * 0.6 * Math.sin(ph + 3)]]; };
 
 export function horse(st = {}, t = 0) {
   const { units, O, G, V, legGeo } = build(st, t), k = V.k, black = !!st.black, light = st.light ?? "lantern", LC = lightOf(light) ?? lightOf("lantern");
@@ -348,7 +348,7 @@ export function horse(st = {}, t = 0) {
   let bodyX = "";
   if (!black) {
     const sh = aPx(40, 112), hp = aPx(-70, 116), bl = aPx(8, 88), lift = mix(M.horse, M.horseL, 0.3);
-    bodyX += blob(bl[0], bl[1], 62 * k, 13 * k, 0, 5, M.horseS, 0.6) + blob(sh[0], sh[1], 22 * k, 19 * k, -0.5, 11, lift, 0.5) + blob(hp[0], hp[1], 25 * k, 20 * k, 0.35, 17, lift, 0.5);
+    bodyX += blob(bl[0], bl[1], 62 * k, 13 * k, 0, 5, M.horseS, 0.6) + blob(sh[0], sh[1], 24 * k, 20 * k, -0.5, 11, lift, 0.3) + blob(hp[0], hp[1], 27 * k, 21 * k, 0.35, 17, lift, 0.3);
     const nk = U("neck"), nc = proj(V, nk[2].c); bodyX += blob(nc[0], nc[1], 16 * k, 25 * k, 0.5, 23, M.horseS, 0.35);
     // sheen: one painted stroke along crest, withers, back, croup + a few coat dabs
     const sp = [...nk.map((r) => [r.c[0] + r.u[0] * (r.a - 4.5), r.c[1] + r.u[1] * (r.a - 4.5), r.c[2]]).reverse(), ...U("barrel").slice(3, 8).map((r) => [r.c[0], r.c[1] + r.u[1] * (r.a - 9), r.c[2]])].map((p) => proj(V, [p[0], p[1], p[2] + (V.sa >= 0 ? -1 : 1) * 4]));
@@ -361,7 +361,7 @@ export function horse(st = {}, t = 0) {
     const lat = -L.z * V.sa, farT = cl(-lat / 22), allR = L.parts.flat(), dep = cen(allR);
     const pcs = L.parts.map((r) => pieceR(r, V)), tf3 = L.tuft.map((p) => proj(V, p)); pcs.push(piece(LK.taperPts(tf3, 5 * k, 1.2 * k, 0.8 * k, 4), 0.4));
     const base = mix(baseC, M.horseS, farT * 0.85), rm = farT > 0.5 ? [] : rims;
-    const fade = farT > 0.5 ? null : [0.3, 0.95].map((u) => { const a = proj(V, L.root), b = proj(V, L.mid); return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; });
+    const fade = farT > 0.5 ? null : [0.1, 0.8].map((u) => { const a = proj(V, L.root), b = proj(V, L.mid); return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; });
     const bb = bboxOf(pcs, 0);
     items.push({ dep, order: 0, svg: paintG(pcs, { k, base, shade: mix(M.horseS, INK, 0.2), key, sd: 3.4 * k, ink: (farT > 0.5 ? 0.75 : 0.9) * k, rims: rm, seed: 5 + L.name.length + (L.name === "HR" ? 1 : 0), black, fade: black ? null : fade }), id: "leg" });
     const hp = piece(thin(hull2([...L.hoof.map((p) => proj(V, [p[0], p[1], p[2] - 5.2])), ...L.hoof.map((p) => proj(V, [p[0], p[1], p[2] + 5.2]))]), 16), 0.38), hb = mix(M.horseS, M.horse, 0.45 * (1 - farT));
@@ -407,7 +407,7 @@ export function horse(st = {}, t = 0) {
     items.push({ dep: cen(headR) * 0.2 + 0.95, order: 0.05, svg: hd.join(""), id: "headfx" });
   }
   // ---- mane (follows the neck 0.04-0.14 s late): 9 locks, 2 tones + light strands; forelock
-  { const flow = TAU * (G.ph != null ? G.ph * 2 : t * 1.4), wv = 0.07 + 0.1 * G.wind, mane = O.mane.map((m, i) => ({ pts: lockPts(proj(V, m.root), proj(V, m.tip), i, wv, flow), i }));
+  { const flow = TAU * (G.ph != null ? G.ph * 2 : t * 1.4), wv = 0.07 + 0.1 * G.wind, mane = O.mane.map((m, i) => { const r = proj(V, m.root), tp0 = proj(V, m.tip), dx = tp0[0] - r[0], dy = tp0[1] - r[1], dl = Math.hypot(dx, dy) || 1, L = cl(dl, 0.55 * m.len * k, m.len * k), tp = [r[0] + dx / dl * L, r[1] + dy / dl * L]; return { pts: lockPts(r, tp, i, wv, flow), i }; });
     let s = ""; const sa = V.sa >= -0.05, darkC = mix(M.horseS, INK, 0.25), midC = mix(M.horseS, M.horse, 0.55);
     for (const m of mane) { const w = (4.6 + 1.6 * hash(m.i * 2.3)) * k, d = taper(m.pts, w, 0.5 * k, 2.2 * k, m.i * 5 + 1); s += black ? `<path d="${d}" fill="${INK}"/>` : `<path d="${d}" fill="${m.i % 2 ? midC : darkC}" stroke="${INK}" stroke-width="${f(k * 0.4)}" stroke-linejoin="round"/>`; }
     if (!black) for (const m of mane) if (m.i % 3 === 1) s += `<path d="${smoothPath(m.pts.map((p, j) => [lerp(m.pts[0][0], p[0], 0.96) + 0.8 * k, p[1] - 0.5 * k]).slice(0, 4), false, 0.5)}" fill="none" stroke="${M.horseL}" stroke-width="${f(k * 0.5)}" stroke-linecap="round" opacity="0.55"/>`;

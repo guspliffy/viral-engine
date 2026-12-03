@@ -6,7 +6,7 @@ import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
 import * as EP from "../../../../tools/svg2d/lib/legend-erlking-people.mjs";
 import { logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], check: [1080, 800] };
+const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], f0: [2400, 1500], k2: [1100, 1000], check: [1080, 800] };
 export const [W, H] = SIZES[SHEET];
 export const FPS = 30, DUR = SHEET === "check" ? 14 : 1;
 export const TIMELINE = SHEET === "check"
@@ -66,5 +66,8 @@ function check(t) {
 }
 // two big gallop keys without riders (look checks), then K2 with the lantern light
 function big() { let s = "", id = 0; [0, 0.5].forEach((ph, i) => { const h = EH.horse({ x: i * 1100 + 560, y: 850, k: 3.4, view: "side", gait: "gallop", ph, light: "lantern", lantern: 1 }, 0); s += cell(i * 1100, 0, 1100, 1000, gnd(i * 1100, 850, 1100) + h.svg, id++); }); return s; }
-const SHEETS = { turn, gallop, moves, phone, big };
+// frame 0 check (3qf at 45 deg, K1, 4.6 px/u): the horse alone and with the riders
+function f0() { let s = ""; const st = { x: 600, y: 1300, k: 4.6, yaw: 45, gait: "gallop", ph: 0.25, light: "lantern", lantern: 1 }; s += cell(0, 0, 1200, 1500, gnd(0, 1300, 1200) + EH.horse(st, 0).svg, 0); s += cell(1200, 0, 1200, 1500, gnd(1200, 1300, 1200) + withRiders({ ...st, x: 1800 }, 0, 4.6, { yaw: 50 }), 1); return s; }
+function k2() { const h = EH.horse({ x: 560, y: 850, k: 3.4, view: "side", gait: "gallop", ph: 0.5, light: "lantern", lantern: 1 }, 0); return cell(0, 0, 1100, 1000, gnd(0, 850, 1100) + h.svg, 0); }
+const SHEETS = { turn, gallop, moves, phone, big, f0, k2 };
 export function draw(t) { LK.mood(Number(process.env.THREAT ?? LK.STATE.LF)); EH.resetIds(); return svg(SHEET === "check" ? check(t) : SHEETS[SHEET](t)); }
