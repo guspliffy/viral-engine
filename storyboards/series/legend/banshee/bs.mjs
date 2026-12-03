@@ -209,7 +209,7 @@ shot("3a", 5.10, 6.35, (u, x) => {
   // D1 fix 10: 3a on the close window camera (the figure was 19 % of the frame height at C3a): same figure scale as 3b (k 4.3 = 912 px, 47 %), hair to the ground, the lit window beside her
   const T = x.t; BS.lightState("night-threat");
   const r = BS.exterior(BS.CAM.extWin, T, { mist: 1, glow: 1, figure: true });
-  const b = B.banshee({ x: 439, y: 1560, k: 4.3, view: 140, trueSide: true, state: "window", light: "N", t: T, ...SH3, warmRim: "#ffb061", warmSide: 1, warmArms: ["R"], mist: 0.3, hairDrift: 1, owner: "bs3a" });
+  const b = B.banshee({ x: 439, y: 1560, k: 4.3, view: 115, trueSide: true, state: "window", light: "N", t: T, ...SH3, warmRim: "#ffb061", warmSide: 1, warmArms: ["R"], mist: 0.3, hairDrift: 1, owner: "bs3a" });   // body fix 3 Dec: view 140 -> 115 (C6: 20-25 deg behind profile), so her face is at the glass and her hair hangs in front of her, not behind her back
   return push(lerp(1.22, 1.28, E(u / x.dur)), 540, 1500, () => `<g transform="translate(1080,0) scale(-1,1)">${r.back + b.svg + r.front + r.light}</g>`);   // mirrored: a different composition from 3b (openingcheck SAME 0.95), lit window screen left
 }, cap(300));
 // ---- 3b L02 close on her at the window: the head slides 15 cm, the eave hand lets go and comes down onto the pane top
@@ -382,7 +382,7 @@ shot("13a", 28.15, 30.00, (u, x) => {
   const C13 = { ...BS.CAM.ext, x: lerp(-2.0, -0.6, u / 1.85) };
   const r = BS.exterior(C13, T, { mist: 1, passes: 1 + u / 1.85, glow: 1, fig: 0 }), k = r.figure.s / 100;
   const ht = u < 0.9 ? 100 * E(u / 0.9) : u < 1.1 ? 100 * (1 - E((u - 0.9) / 0.2)) : u < 1.6 ? 0 : 100 * E((u - 1.6) / 0.25);
-  const b = B.banshee({ state: "glide", view: 90, trueSide: true, light: "N", x: r.figure.x, y: r.figure.y - 3 * Math.sin(2 * Math.PI * T / 2.5) * k, k, mist: 0.3, hairDrift: 1, W: { L: [30, 120, 0] }, headTurn: ht * HT13, t: T, owner: "bs13a" });
+  const b = B.banshee({ state: "glide", view: 90, trueSide: true, light: "N", x: r.figure.x, y: r.figure.y - 3 * Math.sin(2 * Math.PI * T / 2.5) * k, k, mist: 0.3, hairDrift: 1, W: { L: [30, 120, 0] }, E: { L: [0.3, -1, 0.2] }, headTurn: ht * HT13, t: T, owner: "bs13a" });   // body fix 3 Dec: the trailing elbow hangs low, not up behind her (armcheck ELBOW_UP, "robot arm")
   const glow = (r.windows ?? []).map((w, i) => `<defs><radialGradient id="bs13g${i}"><stop offset="0" stop-color="#ffb061" stop-opacity="0.75"/><stop offset="0.55" stop-color="#ff9a3a" stop-opacity="0.35"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f1(w.x)}" cy="${f1(w.y)}" rx="${f1(w.w * 1.5)}" ry="${f1(w.h * 1.3)}" fill="url(#bs13g${i})" opacity="${i === 2 ? 0 : 0.8}"/>`).join("");
   return cam(1.45, r.figure.x, r.figure.y - 180 * k, 0, 150, () => r.back + glow + b.svg + r.front + r.light);
 }, cap(300));
