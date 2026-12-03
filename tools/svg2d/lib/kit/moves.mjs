@@ -536,23 +536,25 @@ export function climbStairs(t, o = {}, prop = "adult") {
 // toes down 30 deg; both feet slide back at the floor's speed when planted, so NOTHING glides (Perchta FIX 6: alternating plants, both feet down 0.3-0.5 and 0.8-1.0 of the cycle; FIX 28: one stride
 // per foot, each on its own beat). Hips 2 cm down at each contact, 3 cm up at the goose mid-swing, trunk pitch 3 deg with the lift, nod 4 deg two frames after the slap. Steady state: start / stop with blend().
 // o: { T = 0.8, g0 = 0.3 (the start phase: both feet down), from = 0 (start z), speed override none }. The hag set (hunch 34) is the default prop.
+// Sol r2 #24 (3 Dec): the load of each step: the pelvis dips (sink: limping leg's stance, sinkS: the shoe leg's) and moves sideways onto the support leg (shift), the head dips further (head, headS), all in hh
+export const HAG = { sink: 0.15, sinkS: 0.1, shift: 0.2, head: 0.06, headS: 0.03 };
 export function hagWalk(t, o = {}, prop = "hag") {
   const P = propOf(prop), U = P.hip / 104, T = o.T ?? 0.8, A = 50 * U, sS = 0.7 * A, g0 = o.g0 ?? 0.3, gt = t / T + g0, g = ((gt % 1) + 1) % 1, p = basePose(P);
   const sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
   let sf, sh = 0, sp = 0;   // the shoe: swing 0.00-0.30 with a lift of 4 cm
-  if (g < 0.3) { const s = g / 0.3, e = sm(0, 1, s); sf = lerp(-sS / 2, sS / 2, e); sh = Math.min(4 * U, 0.12) * Math.sin(Math.PI * s) ** 2; sp = -14 * Math.sin(Math.PI * s) * (s < 0.5 ? 1 : -0.5); }
+  if (g < 0.3) { const s = g / 0.3, e = sm(0, 1, s); sf = lerp(-sS / 2, sS / 2, e); sh = Math.min(4 * U, 0.12) * Math.sin(Math.PI * s) ** 2; sp = -14 * Math.sin(2 * Math.PI * s) * (s < 0.5 ? 1 : 0.5); }   // Sol r2 #24: the shoe's pitch was -9 deg then +7 in one frame at s 0.5 (the swing knee jumped 0.3 hh): one continuous wave through 0 now
   else sf = sS / 2 - A * (g - 0.3);
   let gf, gh = 0, gp = 0, knee = 0;   // the goose foot: swing 0.50-0.80, lift 26 cm, a hang at the top, folded toes-down 30 deg
   const kn = (q) => { q = ((q % 1) + 1) % 1; if (q < 0.5 || q >= 0.8) return 0; return Math.sin(Math.PI * (q - 0.5) / 0.3) ** 2; };   // Sol r1 #24: the swing lift is one sine squared (it leaves and lands with zero speed: no hang at the top, no jerk), max 0.12 hh
   if (g >= 0.5 && g < 0.8) { const s = (g - 0.5) / 0.3; gf = lerp(-sS / 2, sS / 2, sm(0, 1, s)); knee = kn(g); gh = 0.12 * knee; gp = 30 * knee; }
   else { const gw = g >= 0.8 ? g : g + 1; gf = sS / 2 - A * (gw - 0.8); }
   // the load (Sol r1 #24): on the limping (goose) leg's single stance (the shoe swings, g 0-0.3) the pelvis drops 0.05 hh, the head bobs 0.04 hh further with it, the torso dips 3 deg toward the bad leg
-  const load = g < 0.3 ? Math.sin(Math.PI * g / 0.3) : 0, sink = 0.05 * load, ga = ((g - 0.8 + 1) % 1) * 1.6;
+  const load = g < 0.3 ? Math.sin(Math.PI * g / 0.3) : 0, loadS = g >= 0.5 && g < 0.8 ? Math.sin(Math.PI * (g - 0.5) / 0.3) : 0, sink = HAG.sink * load + HAG.sinkS * loadS, ga = ((g - 0.8 + 1) % 1) * 1.6;
   const nod = g >= 0.904 || g < 0.1 ? 4 * Math.sin(Math.PI * clamp(((g - 0.904 + 1) % 1) / 0.16)) : 0, z = (o.from ?? 0) + A * (gt - g0), gx = gapX(P);
   const foot = (f, lift, pitch, sx, kind) => ({ ball: [sx, lift, z + bz0(P) + f], pitch: Math.max(pitch, -Math.asin(clamp(lift / (0.72 * P.foot))) / D2R), planted: lift < 1e-9, flat: pitch < 0 || lift < 1e-9, yaw: 0, kind });
   p.feet = { L: foot(sf, sh, sp, gx), R: foot(gf, gh, gp, -gx, "goose") };
   if (gh > 0) p.feet.R.flat = false;
-  p.root = [0.1 * knee, standY(P) - sink, z]; p.pitch = 3 * knee; p.side = -3 * load; p.head.nod = nod; p.head.dy = -0.04 * load; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
+  p.root = [HAG.shift * (loadS - load), standY(P) - sink, z]; p.pitch = 3 * knee; p.side = -3 * load; p.head.nod = nod; p.head.dy = -HAG.head * load - HAG.headS * loadS; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
   fitRoot(P, p, 0.975);
   const swing = clamp(gf / (sS / 2), -1, 1);
   void ga;
@@ -569,8 +571,9 @@ export function stumble(t, o = {}, prop = "adult") {
   const W0 = W(t0), tau = t - t0, G = GAITS[gait] ?? GAITS.quiet, step = G.step * P.hip, Cf = o.foot ?? (W0.feet.L.planted ? (W0.feet.R.planted ? "R" : "R") : "L"), Of = other(Cf), sc = P.hip / 3.6, p = basePose(P);
   const cb = W0.feet[Cf].ball, cz = cb[2], dropT = 0.05, tOff = 0.1, tl = 0.35;   // Sol r1 #25: the catching foot drops at t0 + 0.05, the recovery foot leaves at t0 + 0.1 and lands at t0 + 0.35
   p.feet[Cf] = { ball: [cb[0], lerp(cb[1], 0, ease(tau / dropT)), cz], pitch: lerp(W0.feet[Cf].pitch, 0, ease(tau / dropT)), planted: tau >= dropT, flat: true, yaw: 0 };
-  const ob = W0.feet[Of].ball, land = [ob[0], 0, cz + 1.3 * step], sFt = clamp((tau - tOff) / (tl - tOff)), lift = 0.2 * sc * Math.sin(Math.PI * sFt);
-  p.feet[Of] = { ball: [ob[0], lift, lerp(ob[2], land[2], ease(sFt))], pitch: lerp(W0.feet[Of].pitch, 0, ease(sFt)), planted: tau < tOff || tau >= tl, flat: true, yaw: 0 };
+  const contra = Of === "R" ? 1 : -1, S0 = stand(t, { contra }, prop).feet, xs = S0[Of].ball[0], xm = S0[Cf].ball[0];   // Sol r2 #33: the stumble ENDS in stand(): the landed foot (free foot of the stand, 0.2 hh ahead) lands on the stand's track
+  const ob = W0.feet[Of].ball, land = [xs, 0, cz + 1.3 * step], sFt = clamp((tau - tOff) / (tl - tOff)), lift = 0.2 * sc * Math.sin(Math.PI * sFt);
+  p.feet[Of] = { ball: [lerp(ob[0], xs, ease(sFt)), lift, lerp(ob[2], land[2], ease(sFt))], pitch: lerp(W0.feet[Of].pitch, 0, ease(sFt)), planted: tau < tOff || tau >= tl, flat: true, yaw: 0 };
   if (tau < tOff) p.feet[Of] = { ...W0.feet[Of], ball: ob.slice() };
   // the body: carried on at the walking speed, then settles over the midpoint of the two feet
   const zRest = (cz - bz0(P) + land[2] - bz0(P)) / 2, v0 = (W(t0 + 0.01).root[2] - W0.root[2]) / 0.01, zl = W0.root[2] + v0 * tl, Td = 0.65, uu = clamp((tau - tl) / Td), h00 = 2 * uu ** 3 - 3 * uu ** 2 + 1, h10 = uu ** 3 - 2 * uu ** 2 + uu, h01 = -2 * uu ** 3 + 3 * uu ** 2;
@@ -587,12 +590,24 @@ export function stumble(t, o = {}, prop = "adult") {
     const tg = add(shj, [sd * 0.55, -0.55, 0.8 * La]), fw = mix3(mix3(hang.at, from, fromW), tg, w), pole = add(shj, [sd * 0.9, -0.5, -0.2]);
     p.hands[Sx] = { at: fw, elbow: mix3(hang.elbow, pole, w), pose: "open" };
   }
+  // Sol r2 #33: once the arms are down (tl + 0.75) the feet step together and the knees straighten into the stand: the catching foot steps up beside the landed one (lift, 0.7 s), the body eases to stand(t, { contra }) over the same 0.7 s;
+  // from tl + 1.45 the pose IS the stand moved to where the feet are (selftest: within 0.02 hh)
+  const tS = tl + 0.75, TS = 0.7;
+  if (tau > tS) {
+    const e = sstep((tau - tS) / TS), zr = land[2] - S0[Of].ball[2], zm = zr + S0[Cf].ball[2], u = clamp((tau - tS) / TS);
+    const F = shiftZ(stand(t, { contra }, prop), zr), feet = p.feet, q = mixVal(p, F, e);
+    q.feet = feet; q.feet[Cf] = { ball: [lerp(cb[0], xm, sstep(u)), 0.2 * sc * Math.sin(Math.PI * u) ** 2, lerp(cz, zm, sstep(u))], pitch: 25 * Math.sin(Math.PI * u) ** 2, planted: u >= 1, flat: true, yaw: 0 };
+    q.roll = (p.roll ?? 0) * (1 - e);
+    armsHang(q, P, [0, 0], [lerp(14, 8, e), lerp(14, 8, e)], "open");
+    return e >= 1 ? F : fitRoot(P, q, 0.985);
+  }
   return p;
 }
 
 // ================================================================ 12. recoil
 // recoil(t, o): from stand: head and chest jerk back (pitch -12, nod -15) in 0.12 s, one foot (o.foot = "R") steps back 0.6 hh (lift, swing, plant), both wrists come up in front of the chest (pose "palm"),
 // hold 0.4 s, settle over 0.6 s (the foot stays where it landed). o: { t0 = 0, foot = "R" }
+const RECOIL_LIFT = 0.18;   // Sol r2 #29 (3 Dec): the back step lifts 0.18 hh at mid-swing (was 0.12, it read as a skim)
 export function recoil(t, o = {}, prop = "adult") {
   const P = propOf(prop), t0 = o.t0 ?? 0, tau = t - t0, Fs = o.foot ?? "R", sc = P.hip / 3.6, p = stand(t, { contra: 1, blinks: o.blinks }, prop);
   if (tau <= 0) return p;
@@ -600,7 +615,7 @@ export function recoil(t, o = {}, prop = "adult") {
   p.pitch = -12 * clamp(tau / 0.12) * (1 - settle); p.head.nod = -15 * clamp(tau / 0.12) * (1 - settle); void amt;
   // Sol r1 #29: the back step LIFTS 0.12 hh at mid-swing (toe clear of the floor), lands 0.6 hh back toe first (pitch 10, the heel settles in 0.1 s), and is down at 0.33 s, before the hands peak (0.55 s)
   const sF = clamp((tau - 0.03) / 0.3), fb = p.feet[Fs].ball, back = ease(sF), land = sF >= 1, pit = land ? 10 * (1 - sstep((tau - 0.33) / 0.1)) : 25 * Math.sin(Math.PI * sF) + 10 * sF;
-  p.feet[Fs] = { ball: [fb[0], 0.12 * Math.sin(Math.PI * sF), fb[2] - 0.6 * back], pitch: pit, planted: sF <= 0 || land, flat: true, yaw: 0 };
+  p.feet[Fs] = { ball: [fb[0], RECOIL_LIFT * Math.sin(Math.PI * sF), fb[2] - 0.6 * back], pitch: pit, planted: sF <= 0 || land, flat: true, yaw: 0 };
   p.root = [lerp(p.root[0], 0, back), p.root[1], -0.3 * back]; p.roll = lerp(p.roll ?? 0, 0, back); p.side = lerp(p.side ?? 0, 0, back); fitRoot(P, p, 0.985);
   const Tt = torso(p, P), w = ease((tau - 0.05) / 0.5) * (1 - clamp((tau - 0.52) / 0.6));   // the hands come down at a constant speed (an ease would pop at k 150)
   for (const Sx of ["L", "R"]) {
@@ -618,6 +633,7 @@ export function recoil(t, o = {}, prop = "adult") {
 // pole and the pole toward the crawl's knee spot, never flipped), the hips and the roll arrive together with the knees (1.1 q). The palms plant at 1.3 q; their wrists never go below PALM_Y
 // and the hand turns flat as it comes down (dir), so no finger passes the floor; the impact is taken by the elbows bending as the shoulders sink 0.15 hh (1.3 q to the end). The right foot stays planted,
 // the left foot shuffles back to the crawl stance (0.1-0.6 q).
+const GRAV = 0.75;   // Sol r2 #34: the share of the topple that is u^2 (free fall)
 export function fall(t, o = {}, prop = "adult") {
   const P = propOf(prop), t0 = o.t0 ?? 0, dur = o.dur ?? 2.0, q = dur / 2, tau = t - t0, from = o.from ?? ((tt) => stand(tt, { contra: 1 }, prop)), P0 = typeof from === "function" ? from(t0) : from;
   const c00 = crawl(0, { z0: 0 }, prop), z0 = P0.feet.R.ball[2] - c00.feet.R.ball[2], C = crawl(0, { z0 }, prop), tK = 1.1 * q, tP = 1.3 * q, breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
@@ -626,13 +642,15 @@ export function fall(t, o = {}, prop = "adult") {
     const h = JSON.parse(JSON.stringify(C)); h.breath = breath; h.breathAmp = 0.05; h.breathSh = 0.03; return h;
   }
   const sc = P.hip / 3.6, p = JSON.parse(JSON.stringify(C));
-  // constant speed, easing off over the last 0.3 s before the knees (a speed that falls linearly to 0): E(u) 0..1
-  const u1 = 1 - 0.3 * q / tK, s0 = 1 / (u1 + (1 - u1) / 2), uK = clamp(tau / tK), E = uK <= u1 ? s0 * uK : s0 * (u1 + (uK - u1) - (uK - u1) ** 2 / (2 * (1 - u1)));
+  // Sol r2 #34 (3 Dec): real gravity: the topple ACCELERATES (E = 0.25 u + 0.75 u^2: the speed at the knees is 1.75 x the average) and stops at the knees with an impact, no easing off
+  const uK = clamp(tau / tK), E = (1 - GRAV) * uK + GRAV * uK * uK;
   // the sink: the pitch that lowers the shoulders 0.15 hh
   const sh0 = torso(C, P).sL[1]; let dp = 0; for (let a = 0; a < 25; a += 0.5) { dp = a; if (sh0 - torso({ ...C, pitch: C.pitch + a }, P).sL[1] >= 0.15) break; }
   p.root = mix3(P0.root, C.root, E);
   const pe = C.pitch, mid = 0.8 * pe;
-  p.pitch = tau < tK ? lerp(P0.pitch, mid, E) : tau < tP ? lerp(mid, pe, ease((tau - tK) / (tP - tK))) : pe + dp * Math.sin(Math.PI * clamp((tau - tP) / (dur - tP)));
+  const imp = (x, up, down) => (x <= 0 ? 0 : x < up ? ease(x / up) : 1 - ease((x - up) / down));   // an impact: fast compression, slower settle (0 -> 1 -> 0)
+  let dpK = 0; for (let a = 0; a < 25; a += 0.5) { dpK = a; if (sh0 - torso({ ...C, pitch: C.pitch + a }, P).sL[1] >= 0.12) break; }
+  p.pitch = (tau < tK ? lerp(P0.pitch, mid, E) : tau < tP ? lerp(mid, pe, ease((tau - tK) / (tP - tK))) : pe) + dpK * imp(tau - tK, 0.08, 0.3) + dp * imp(tau - tP, 0.1, 0.5);   // the knees land (shoulders drop 0.12 hh, 0.38 s), then the hands land (0.15 hh, 0.6 s); both settle
   const eM = ease((tau - 0.3 * q) / (dur - 0.3 * q));
   for (const k of ["bend", "side", "twist"]) p[k] = lerp(P0[k] ?? 0, C[k] ?? 0, eM);
   p.roll = lerp(P0.roll ?? 0, C.roll ?? 0, E);   // the hips tilt with the root: done when the knees land
@@ -649,7 +667,7 @@ export function fall(t, o = {}, prop = "adult") {
   for (const Sx of ["L", "R"]) {
     const sd = sdOf(Sx), shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sd, 0, 14), h1 = C.hands[Sx], pl = tau >= tP, h0 = P0.hands[Sx], sh0p = Sx === "L" ? T0.sL : T0.sR;
     const a0 = h0 ? add(shj, sub(h0.at, sh0p)) : hang.at, e0 = h0?.elbow ? add(shj, sub(h0.elbow, sh0p)) : hang.elbow;   // the start hand and elbow ride WITH the shoulders (a hand left in the air stretches the arm as the body topples)
-    const at = pl ? h1.at.slice() : mix3(a0, h1.at, ease(w)), el = mix3(e0, h1.elbow, ease(w)); at[1] = Math.max(at[1], PALM_Y);
+    const at = pl ? h1.at.slice() : mix3(a0, h1.at, ease(w)), el = mix3(e0, h1.elbow, ease(w)); at[1] = Math.max(at[1], PALM_Y + (pl ? 0 : 0.3 * (1 - ease((tau - (tP - 0.3)) / 0.3))));   // Sol r2 #27: in flight the wrist stays up to 0.3 hh higher, easing down to PALM_Y over the last 0.3 s (the palm is 0.54 hh wide on screen: at PALM_Y it dipped 0.21 hh under the floor line while turning), down to PALM_Y at the touch
     if (!pl) { const cp = capReach(shj, at, La); at[0] = cp[0]; at[1] = cp[1]; at[2] = cp[2]; }   // a hand in flight never past 0.97 of the arm (the shoulders run ahead of the blend)
     const ik = ik2(shj, at, P.ua, P.fa, el), fd = unit(sub(ik.end, ik.joint)), r = ease((w - 0.35) / 0.65);
     let dr = pl ? palmDir : r > 0 ? unit(mix3(fd, palmDir, r)) : null;
