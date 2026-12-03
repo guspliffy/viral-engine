@@ -1,0 +1,209 @@
+{
+ "_about": "SomeOnesCrime: Lake Bodom murders, Espoo, Finland, 5 June 1960. Jonny picked the case 3 Dec 14:22 Berlin. Story v1 = STORY.md (34 shots). Speakers: N narrator, S Nils in hospital (one line). Waiting Jonny's story lock before voices.",
+ "tempo": 1.15,
+ "say": {},
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  },
+  "S": {
+   "ref": "TBD",
+   "style": "hoarse young man, 18, flat and scared, through a bandaged jaw"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never sleep in a tent at Lake Bodom.",
+   "low, close, a warning, power on 'Never'"
+  ],
+  [
+   "L02",
+   "N",
+   "Four teenagers did.",
+   "flat, heavy"
+  ],
+  [
+   "L03",
+   "N",
+   "Before sunrise, someone attacked them... through the tent walls.",
+   "tense, a held breath before 'through'"
+  ],
+  [
+   "L04",
+   "N",
+   "Three never woke up. One did.",
+   "quiet, heavy, small pause"
+  ],
+  [
+   "L05",
+   "N",
+   "And the killer took something from that tent...",
+   "low, leaning in"
+  ],
+  [
+   "L06",
+   "N",
+   "that put the only survivor on trial, forty-four years later.",
+   "rising, a hook"
+  ],
+  [
+   "L07",
+   "N",
+   "It was June 1960, in Finland. Nils was eighteen.",
+   "warmer, storyteller"
+  ],
+  [
+   "L08",
+   "N",
+   "He just wanted one night by the lake, with his girlfriend Maila, and their friends Seppo and Anja.",
+   "warm, a bit wistful"
+  ],
+  [
+   "L09",
+   "N",
+   "They pitched one small tent at the water's edge.",
+   "calm, a shade uneasy"
+  ],
+  [
+   "L10",
+   "N",
+   "Around midnight, they went to sleep.",
+   "soft"
+  ],
+  [
+   "L11",
+   "N",
+   "Nils left his shoes by the door.",
+   "soft, a detail that matters"
+  ],
+  [
+   "L12",
+   "N",
+   "Somewhere between four and six in the morning...",
+   "low, slow, cold"
+  ],
+  [
+   "L13",
+   "N",
+   "someone walked down to the tent.",
+   "low, close"
+  ],
+  [
+   "L14",
+   "N",
+   "He didn't open the door.",
+   "whisper-close"
+  ],
+  [
+   "L15",
+   "N",
+   "He came through the walls.",
+   "hard, short"
+  ],
+  [
+   "L16",
+   "N",
+   "And when he left... Nils's shoes left with him.",
+   "slow, eerie"
+  ],
+  [
+   "L17",
+   "N",
+   "At eleven, a carpenter walking by found the tent.",
+   "plain, steady"
+  ],
+  [
+   "L18",
+   "N",
+   "Seppo, Anja and Maila were dead. Nils was alive.",
+   "heavy, then a breath"
+  ],
+  [
+   "L19",
+   "N",
+   "But nobody closed off the shore. Every footprint was lost.",
+   "frustrated, tense"
+  ],
+  [
+   "L20",
+   "N",
+   "Nils had a broken jaw. He remembered almost nothing.",
+   "quiet"
+  ],
+  [
+   "L21",
+   "S",
+   "a man... in black. with red eyes.",
+   "hoarse, flat, through a bandaged jaw, scared"
+  ],
+  [
+   "L22",
+   "N",
+   "Then they found Nils's shoes, half hidden in the woods, five hundred metres away.",
+   "creeping, tense"
+  ],
+  [
+   "L23",
+   "N",
+   "The motorbike keys were gone too. Nobody was caught.",
+   "heavy"
+  ],
+  [
+   "L24",
+   "N",
+   "Locals whispered about a kiosk keeper who hated campers.",
+   "low, a rumour"
+  ],
+  [
+   "L25",
+   "N",
+   "In 1969, he drowned in the same lake.",
+   "flat, eerie"
+  ],
+  [
+   "L26",
+   "N",
+   "But in 2004, police tested the shoes again.",
+   "rising"
+  ],
+  [
+   "L27",
+   "N",
+   "The blood of all three friends... and not one drop of Nils's.",
+   "slow, each word weighed"
+  ],
+  [
+   "L28",
+   "N",
+   "So they arrested Nils.",
+   "hard, short"
+  ],
+  [
+   "L29",
+   "N",
+   "The court set him free. Too little proof. Finland even paid him for his months in jail.",
+   "steady, a turn"
+  ],
+  [
+   "L30",
+   "N",
+   "But that morning, at six, two boys across the lake were watching birds.",
+   "low, a secret coming"
+  ],
+  [
+   "L31",
+   "N",
+   "They saw the tent fall... and a blond man walk calmly away.",
+   "slow, chilling"
+  ],
+  [
+   "L32",
+   "N",
+   "Nobody has ever found out who walked away.",
+   "quiet, final"
+  ]
+ ]
+}
