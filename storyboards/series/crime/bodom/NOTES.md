@@ -74,7 +74,7 @@
 - NEXT: (1) people sheets to Jonny for the look OK (teens turn/faces + cast); (2) one Fable check of combined sheets vs HK v3 sheet;
   (3) B5 hero pass (1, 2, 3, 11, 12, 18, 21 + the FIX lists below for shore/tent/props/2004/rooms/shots); (4) board
   tools/svg2d/scenes/bodom.mjs per heist-rio NOTES "Board contract", people swapped into PEOPLE/placeholders, oldcel-finish pass,
-  arm/hand/contact/cut/precheck; (5) Sol per part on Jonny's PC (his story go covers Sol); (6) draft = final 1.05x; (7) cover + post pack + loop.
+  arm/hand/contact/cut/precheck; (5) Sol per part on Jonny's PC (his story go covers Sol); (6) draft = final 1.05x (Jonny 3 Dec 23:24 Berlin: +7% -> 1.1235x, 101.5 s); (7) cover + post pack + loop.
 - Note: qa/contact.mjs fails in this container (no `three`); builders used PIL/ImageMagick montage.
 
 ## BUILD STATE part 2 (build thread 2, 3 Dec 2026 from 16:15 Berlin)
