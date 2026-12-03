@@ -6,7 +6,7 @@
 // sleep: shot 1's sleeping row (D1 order from the lake-side wall: Maila, Nils, Seppo, Anja) at HD 240 / 230 / 200 / 190 in TENT DAWN.
 // Labels on the margin only. Deterministic: clip time only.
 import { drawTeen, teenHead, SETS, FACES } from "../lib/crime-bodom-hk-people.mjs";
-import { stand, reach, walk, lieInBed, pocketAt, propOf, unproject } from "../lib/kit.mjs";
+import { stand, reach, walk, lieInBed, pocketAt, propOf, unproject, torso } from "../lib/kit.mjs";
 import { surface } from "../lib/contacts.mjs";
 
 const MODE = process.env.MODE || "turn";
@@ -29,10 +29,14 @@ function acting(id, x, y, k) {
   const out = [];
   if (id === "nils") {
     out.push(["laugh", drawTeen(id, base(1), { x, y, k, yaw: 10, owner: owner("laugh"), floor: fl }, { face: "laugh" })]);
-    const p2 = reach(T0, { base: base(-1), hand: "R", target: [-0.75, P.shoulder - 0.15, 0.95 * (P.ua + P.fa)], t0: 0, dur: 0.6, pose: "point", lean: 0 }, SETS[id]); p2.head.yaw = -25;
-    out.push(["points (reach)", drawTeen(id, p2, { x: x + 430, y, k, yaw: -20, owner: owner("point"), floor: fl }, { face: "rest" })]);
+    // fix r1 #5: an open hand (no single finger), palm out toward the lake (screen left, where he looks), the wrist at chest height
+    // (0.6 hh under the shoulder joint); the upper arm swung 30 deg forward of hanging (elbow pole forward), the forearm out to the side
+    const b2 = base(-1), sh = torso(b2, SETS[id]).sR;
+    const p2 = reach(T0, { base: b2, hand: "R", target: [sh[0] - 1.0, sh[1] - 0.6, sh[2] + 0.7], t0: 0, dur: 0.6, pose: "open", lean: 0 }, SETS[id]); p2.head.yaw = -25;
+    p2.hands.R.elbow = [sh[0] - 0.25, sh[1] - 1, sh[2] + 0.75];   // drawn 70 px further right than the slot (the hand clears the laugh pose)
+    out.push(["open hand to the lake (reach)", drawTeen(id, p2, { x: x + 500, y, k, yaw: -20, owner: owner("point"), floor: fl }, { face: "rest" })]);
     const p3 = base(1); p3.head.yaw = 20;
-    out.push(["helmet, 3/4 (7-8)", drawTeen(id, p3, { x: x + 860, y, k, yaw: 30, owner: owner("helmet"), floor: fl }, { face: "rest", helmet: true })]);
+    out.push(["helmet, 3/4 (7-8)", drawTeen(id, p3, { x: x + 910, y, k, yaw: 30, owner: owner("helmet"), floor: fl }, { face: "rest", helmet: true })]);
   } else if (id === "maila") {
     const p1 = base(1); p1.head.yaw = 40;
     out.push(["head turn (8)", drawTeen(id, p1, { x, y, k, yaw: 0, owner: owner("turn"), floor: fl }, { face: "rest" })]);
@@ -102,7 +106,7 @@ function sleepSheet() {
   let x = (W - total) / 2;
   const at = [];
   ROW.forEach(([id], i) => { const k = ks[i]; x += widths[i] / 2; at.push({ x, k }); x += widths[i] / 2 - 0.15 * k; });
-  const headY = 300;   // every head centre on one line
+  const headY = 330;   // every head centre on one line (330: room for Seppo's cap on the floor above-left of his head)
   const draws = ROW.map(([id, hd, col, roll], i) => {
     const P = propOf(SETS[id]), k = at[i].k, y = headY + P.head * k, pose0 = lieInBed(T0, { roll, blinks: [] }, SETS[id]), o = { face: "sleep", bag: col, light: "tentDawn" };
     // arms inside the bag: both hands to the thighs (the hanging arms of lieInBed reach past a 2.5 u bag on the wide sets)

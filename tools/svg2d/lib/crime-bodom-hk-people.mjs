@@ -41,6 +41,9 @@ const upv = (a, b) => { const m = d2(a, b) || 1; return [(b[0] - a[0]) / m, (b[1
 const rightOf = (u) => [-u[1], u[0]];
 const hashStr = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 997; };   // = body.mjs's (owner seeds)
 const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const fnv = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };   // clip ids from content (same path = same id)
+export const skinShade = (c) => mix(c, "#7a3e24", 0.2);   // fix r1 #1: skin shade = the skin ~12 % darker toward warm brown (not magenta)
+const dk = (c, u = 0.15) => mix(c, "#000000", u);           // fix r1 #2: a garment's shade = its own colour darkened (same hue)
 const pathD = (pts) => "M" + pts.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join("L") + "Z";
 
 // ---------------------------------------------------------------- sets (spec 1) and light states (spec 2.5)
@@ -80,7 +83,7 @@ export function hkHead(spec, e = {}, view = { v: "front", f: 1 }, o = {}) {
   const HD = o.HD ?? 240, hh = HD / 2.08, hw = spec.r * hh, CW = clamp(0.023 * HD, 3, 12), IW = 0.6 * CW, sd = o.shadeSide ?? 1, T = toner(o.light);
   const v = view.v, f = view.f || 1, q = v === "34", sk = spec.seed, id = spec.id, jit = 3 * HD / 240;
   const hosp = id === "nils" && o.outfit === "hospital", helmet = id === "nils" && o.helmet && !hosp;
-  const SK = T.S(hosp ? "#f6bdb2" : "#f7a99d"), SKS = T.S(hosp ? "#d9909a" : "#d2707e"), NOSE = T.S(hosp ? "#fbd2c8" : "#fcc6b6"), CHK = T.S(PAL.skin);
+  const SK = T.S(hosp ? "#f6bdb2" : "#f7a99d"), SKS = T.S(skinShade(hosp ? "#f6bdb2" : "#f7a99d")), NOSE = T.S(hosp ? "#fbd2c8" : "#fcc6b6"), CHK = T.S(PAL.skin);
   const HAIR = T.C(spec.hair), STR = T.C(spec.strand), HAIRS = mix(HAIR, STR, 0.45);
   const sxF = (x) => (q ? x * (x * f > 0 ? 0.9 : 1.08) : x);   // 3/4: the far hair edge x 0.9, the near x 1.08
   const U = (...a) => { const r = []; for (let i = 0; i < a.length; i += 2) r.push([a[i] * hw, a[i + 1] * hh]); return r; };
@@ -158,7 +161,7 @@ export function hkHead(spec, e = {}, view = { v: "front", f: 1 }, o = {}) {
     const sl = sd * f;   // the shade on local +x (face) when the screen shade side is the facing side
     let p = H.behind ?? "";
     p += S(base, SK);
-    p += sl > 0 ? F(U(0.42, -0.95, 0.6, -0.9, 0.84, -0.5, 0.9, -0.02, 0.8 + 0.45 * n, 0.3, 0.8, 0.34, 0.72, 0.7, 0.3, 1.02, 0.42, 0.55, 0.5, 0, 0.45, -0.5), SKS) : F(U(-0.3, -0.98, -0.85, -0.8, -1, -0.1, -0.8, 0.6, -0.3, 1, -0.5, 0.55, -0.58, 0, -0.5, -0.6), SKS);
+    p += sl > 0 ? F(U(0.5, -0.95, 0.6, -0.9, 0.84, -0.5, 0.9, -0.02, 0.8 + 0.45 * n, 0.3, 0.8, 0.34, 0.72, 0.7, 0.3, 1.02, 0.2, 0.96, 0.5, 0.62, 0.62, 0.1, 0.6, -0.5), SKS) : F(U(-0.3, -0.98, -0.85, -0.8, -1, -0.1, -0.8, 0.6, -0.3, 1, -0.5, 0.55, -0.58, 0, -0.5, -0.6), SKS);
     if (!spec.girl || spec.id === "maila") p += F(ell(0.42 * hw, 0.36 * hh - (e.cheekUp ?? 0) * hh, 0.16 * hw, 0.11 * hh, 10), CHK, 0.7 * (e.cheekOp ?? 1));
     else p += F(ell(0.42 * hw, 0.36 * hh - (e.cheekUp ?? 0) * hh, 0.16 * hw, 0.11 * hh, 10), CHK, 0.7 * (e.cheekOp ?? 1));
     const R = er0 * 0.85, ex = 0.5 * hw;
@@ -182,9 +185,14 @@ export function hkHead(spec, e = {}, view = { v: "front", f: 1 }, o = {}) {
   s += H.behind ?? "";
   if (!helmet) for (const sdx of [-1, 1]) { if (q && sdx === f) continue; if (H.ears && !H.ears.includes(sdx)) continue; s += earAt(sdx * spec.ear[2] * hw, spec.ear[3] * hh, sdx === sd ? SKS : SK, sdx); }
   const lj = hosp ? 0.05 : 0;   // hospital: his left cheek outline +0.05 hw
-  s += S(U(0, -1, -0.82, -0.82, -1, -0.1, -spec.jowl, 0.52, -spec.cw, 0.98, 0, spec.cd, spec.cw, 0.98, spec.jowl + lj, 0.52, 1, -0.1, 0.82, -0.82), SK);
-  const s0 = q ? 0.2 : 0.35, s1 = q ? 0.25 : 0.4;
-  s += F(U(sd * s0, -0.9, sd * 0.82, -0.82, sd * 1, -0.1, sd * (spec.jowl + (sd > 0 ? lj : 0)), 0.52, sd * spec.cw, 0.98, sd * 0.3, 0.9, sd * 0.55, 0.2, sd * s1, -0.4), SKS);
+  const facePts = U(0, -1, -0.82, -0.82, -1, -0.1, -spec.jowl, 0.52, -spec.cw, 0.98, 0, spec.cd, spec.cw, 0.98, spec.jowl + lj, 0.52, 1, -0.1, 0.82, -0.82);
+  const faceFill = shape(facePts, SK, { line: false, seed: sk, jit }), faceD = (faceFill.match(/ d="([^"]+)"/) ?? [])[1] ?? "", fid = `hkf${fnv(faceD)}`;
+  // the cel shade (fix r1 #1): a crescent hugging the far temple, cheek and jaw, 0.56 hw (28 % of the face) at the cheek, to a point at the chin;
+  // its outer edge runs outside the face and is clipped to it, so the only tone edge is the curved inner one
+  const jw = spec.jowl + (sd > 0 ? lj : 0), xc = 1 - 0.4 * (1 - jw);   // the outline's x at the cheek (y 0.15)
+  const cres = U(sd * 0.62, -1.15, sd * 1.3, -1.0, sd * 1.35, -0.1, sd * (jw + 0.3), 0.6, sd * (spec.cw + 0.3), 1.15, sd * 0.05, spec.cd + 0.25,
+    sd * 0.1, spec.cd - 0.03, sd * (spec.cw - 0.16), 0.86, sd * (jw - 0.42), 0.5, sd * (xc - 0.56), 0.15, sd * 0.56, -0.4, sd * 0.58, -0.85);
+  s += faceFill + `<clipPath id="${fid}"><path d="${faceD}"/></clipPath><g clip-path="url(#${fid})">${F(cres, SKS)}</g>` + S(facePts, "none");
   s += cheeks(q ? [[xs - f * 0.6 * hw, 0.34 * hh, 1], [xs + f * 0.46 * hw, 0.34 * hh, 0.8]] : [[-0.58 * hw, 0.34 * hh, 1], [0.58 * hw, 0.34 * hh, 1]]);
   if (spec.freckles && HD >= 300) { const fr = [[0.16, 0.18], [0.24, 0.24], [0.3, 0.16], [0.21, 0.3], [0.34, 0.27]]; for (const sdx of [-1, 1]) for (const [x, y] of fr) s += `<circle cx="${(xs + sdx * x * hw * (q && sdx === f ? 0.8 : 1)).toFixed(1)}" cy="${(y * hh + nod).toFixed(1)}" r="${(0.018 * hw).toFixed(1)}" fill="${PAL.rust}" opacity="0.6"/>`; }
   if (q) {
@@ -216,32 +224,50 @@ const HAIRDEF = {
       for (let i = 0; i < 5; i++) { const x0 = -0.82 + i * 0.3; front += FN(UH(x0, -0.62 - Math.max(0, 0.08 - Math.abs(x0) * 0.05), x0 * 0.7 - 0.08, -0.98, x0 * 0.45 - 0.2, -1.22), { col: STR, op: 0.85, seed: sk + 82 + i }); }
       front += tube(UH(-0.1, -0.7, 0.0, -0.56, 0.08, -0.42), [0.14 * hw, 0.1 * hw, 0.05 * hw], HAIR, { col: INK, w: W(IW), seed: sk + 88 });   // the loose lock
     }
-    if (hosp) front += bandageSvg(h);
+    if (hosp) front = bandageSvg(h) + front;   // the hair covers the sling ends
     return { behind, front, nape: true };
   },
   seppo(h) {
     const { hw, hh, U, UH, S, F, L, FN, HAIR, STR, sk, v, f, q, tex, o, IW, T } = h;
-    const TW = T.C("#6f6558"), TWS = shade(TW, 0.32), BRASS = T.C("#c9a04a"), MEND = T.C("#d9cdb4");
+    const TW = T.C("#6f6558"), TWS = dk(TW, 0.25), BRASS = T.C("#c9a04a"), MEND = T.C("#d9cdb4");
     let front = "";
     const crop = (sdx) => F(UH(sdx * 1.0, -0.5, sdx * 0.84, -0.48, sdx * 0.8, -0.16, sdx * 0.97, -0.1), HAIR) + FN(UH(sdx * 0.95, -0.44, sdx * 0.9, -0.2), { col: STR, op: 0.8, seed: sk + 90 + sdx });
-    if (v === "back") return { front: o.capOff ? "" : S(U(-1.08, -0.46, -1.02, -1.0, -0.2, -1.22, 0.7, -1.14, 1.08, -0.86, 1.08, -0.46, 0, -0.55), TW, { seed: sk + 91 }) + FN(U(-0.9, -0.62, -0.05, -1.17, 0.9, -0.66), { col: shade(TW, 0.5) }), nape: true };
-    const capPts = (mx) => (v === "side" ? U(-1.05, -0.45, -1.0, -0.95, -0.3, -1.2, 0.5, -1.12, 0.85, -0.85, 1.45, -0.6, 0.85, -0.47, 0, -0.55) : UH(-1.08 * mx, -0.46, -1.02 * mx, -1.0, -0.2 * mx, -1.22, 0.7 * mx, -1.14, 1.08 * mx, -0.86, 1.55 * mx, -0.60, 1.08 * mx, -0.46, 0, -0.58));
-    const mx = v === "side" ? 1 : q ? f : 1;
+    // fix r1 #3: the peak sits at the FRONT over the brow and follows the yaw (short, drooping a little); off, the cap lies flat on the
+    // floor beside his head (seen from above, as the sleeping row is) on a contact shadow, under the head (it is drawn behind it)
+    const mend = (pts) => (tex ? dashRow(pts, { seed: sk + 97, gap: 0.07 * hw, len: 0.05 * hw, col: MEND, tw: W(IW * 0.9), op: 0.95, ang: Math.PI / 2 }) : "");   // detail 2: the mended peak, pale stitches
+    const lying = () => {   // the cap off: top view, centre beside his head (screen left, the side he rolls away from), turned -30 deg
+      const P_ = (...a) => { const r = []; for (let i = 0; i < a.length; i += 2) r.push([a[i] * hw, a[i + 1] * hh]); return r; };
+      let c = `<ellipse cx="${(0.06 * hw).toFixed(1)}" cy="${(0.12 * hh).toFixed(1)}" rx="${(0.8 * hw).toFixed(1)}" ry="${(0.66 * hh).toFixed(1)}" fill="${INK}" opacity="0.28"/>`;   // contact shadow
+      const pk = P_(-0.52, 0.3, 0, 0.44, 0.52, 0.3, 0.5, 0.56, 0, 0.74, -0.5, 0.56);
+      c += S(pk, TWS, { seed: sk + 93 }) + mend(P_(-0.4, 0.6, 0, 0.7, 0.4, 0.6));
+      c += S(ell(0, 0, 0.7 * hw, 0.5 * hh, 14), TW, { seed: sk + 92 });
+      for (const [x2, y2] of [[-0.66, -0.12], [0.62, -0.2], [0.1, 0.48]]) c += FN(P_(0, -0.04, x2 * 0.5, y2 * 0.5 - 0.02, x2, y2), { col: dk(TW, 0.4), seed: sk + 94 });
+      c += shape(ell(0, -0.04 * hh, 0.07 * hw, 0.05 * hh, 8), BRASS, { col: INK, w: W(IW), seed: sk + 95 });
+      if (tex) c += ticks(-0.5 * hw, -0.4 * hh, 1.0 * hw, 0.75 * hh, 8, { seed: sk + 96, len: 0.07 * hh, ang: 0.4, angVar: 0.8, col: dk(TW, 0.4), tw: W(IW), op: 0.8 });
+      return `<g transform="translate(${(-1.3 * hw).toFixed(1)},${(-0.85 * hh).toFixed(1)}) rotate(-30)">${c}</g>`;
+    };
+    const behind = o.capOff ? lying() : "";
+    if (v === "back") return { behind, front: o.capOff ? "" : S(U(-1.08, -0.46, -1.02, -1.0, -0.2, -1.22, 0.7, -1.14, 1.08, -0.86, 1.08, -0.46, 0, -0.55), TW, { seed: sk + 91 }) + FN(U(-0.9, -0.62, -0.05, -1.17, 0.9, -0.66), { col: dk(TW, 0.4) }), nape: true };
+    const mx = q ? f : 1;
     if (v !== "side") front += crop(-1) + crop(1);
     else front += F(U(-0.15, -0.52, -0.02, -0.5, 0.02, -0.2, -0.16, -0.16), HAIR) + F(U(-0.98, -0.2, -0.7, -0.1, -0.6, 0.55, -0.85, 0.5), HAIR);
-    const cap = (dy = 0, rot = 0) => {
-      let c = S(capPts(mx), TW, { seed: sk + 92 });
-      const tip = v === "side" ? [1.45, -0.6] : [1.55 * mx, -0.6], pk0 = v === "side" ? [0.85, -0.85] : [1.08 * mx, -0.86], pk1 = v === "side" ? [0.85, -0.47] : [1.08 * mx, -0.46];
-      c += F(U(pk0[0], pk0[1], tip[0], tip[1], pk1[0], pk1[1]), TWS) + FN(U(pk0[0], pk0[1], pk0[0] + 0.06 * mx, -0.66, pk1[0], pk1[1]), { seed: sk + 93 });
+    if (!o.capOff) {
+      const crown = v === "side" ? U(-1.05, -0.45, -1.0, -0.95, -0.3, -1.2, 0.5, -1.12, 0.88, -0.84, 0.92, -0.56, 0, -0.52)
+        : UH(-1.1 * mx, -0.48, -1.04 * mx, -0.98, -0.25 * mx, -1.23, 0.65 * mx, -1.16, 1.08 * mx, -0.9, 1.1 * mx, -0.5, 0, -0.6);
+      // the peak: side = forward 0.36 hw past the brow, tip drooping; 3/4 = shifted to the facing side, its tip just past the near-front
+      // outline; front = a thin drooping band across the brow (foreshortened)
+      const peak = v === "side" ? U(0.7, -0.66, 1.02, -0.6, 1.26, -0.5, 1.2, -0.44, 0.94, -0.47, 0.72, -0.5)
+        : q ? U(-0.82 * f, -0.56, 0.2 * f, -0.63, 0.98 * f, -0.6, 1.2 * f, -0.53, 1.12 * f, -0.47, 0.6 * f, -0.44, 0, -0.45, -0.62 * f, -0.49)
+        : U(-0.94, -0.56, -0.4, -0.62, 0.4, -0.62, 0.94, -0.56, 0.98, -0.5, 0.5, -0.45, 0, -0.44, -0.5, -0.45, -0.98, -0.5);
+      const edge = v === "side" ? U(0.8, -0.49, 1.0, -0.47, 1.18, -0.46) : q ? U(-0.5 * f, -0.48, 0.2 * f, -0.46, 0.75 * f, -0.46, 1.08 * f, -0.5) : U(-0.75, -0.48, -0.25, -0.46, 0.25, -0.46, 0.75, -0.48);
+      front += S(crown, TW, { seed: sk + 92 });
       const btn = v === "side" ? [0.05, -1.17] : [-0.05 * mx, -1.18];
-      for (const [x2, y2] of v === "side" ? [[-0.95, -0.62], [0.6, -0.9]] : [[-0.92 * mx, -0.6], [0.2 * mx, -0.62], [0.98 * mx, -0.66]]) c += FN(U(btn[0], btn[1], (btn[0] + x2) / 2, (btn[1] + y2) / 2 - 0.04, x2, y2), { col: shade(TW, 0.5), seed: sk + 94 });
-      c += shape(ell(btn[0] * hw, btn[1] * hh, 0.07 * hw, 0.045 * hh, 8), BRASS, { col: INK, w: W(IW), seed: sk + 95 });
-      if (tex) c += ticks(-0.7 * hw, -1.08 * hh, 1.3 * hw, 0.45 * hh, 8, { seed: sk + 96, len: 0.07 * hh, ang: 0.4, angVar: 0.8, col: shade(TW, 0.55), tw: W(IW), op: 0.8 });
-      if (tex) { const a = U(pk0[0] + 0.08 * mx, pk0[1] + 0.03, tip[0] - 0.05 * mx, tip[1])[0], b = U(tip[0] - 0.05 * mx, tip[1])[0]; c += dashRow([U(pk0[0] + 0.06 * mx, pk0[1] + 0.04)[0], U((pk0[0] + tip[0]) / 2, (pk0[1] + tip[1]) / 2 + 0.03)[0], b], { seed: sk + 97, gap: 0.07 * hw, len: 0.05 * hw, col: MEND, tw: W(IW * 0.9), op: 0.95, ang: Math.PI / 2 }); void a; }   // detail 2: the mended peak, 5 pale stitches
-      return dy || rot ? `<g transform="translate(0,${(dy * hh).toFixed(1)}) rotate(${rot})">${c}</g>` : c;
-    };
-    front += o.capOff ? cap(-0.75, -8) : cap();
-    return { front, nape: true };
+      for (const [x2, y2] of v === "side" ? [[-0.95, -0.62], [0.6, -0.9]] : [[-0.92 * mx, -0.62], [0.2 * mx, -0.66], [0.98 * mx, -0.66]]) front += FN(U(btn[0], btn[1], (btn[0] + x2) / 2, (btn[1] + y2) / 2 - 0.04, x2, y2), { col: dk(TW, 0.4), seed: sk + 94 });
+      front += shape(ell(btn[0] * hw, btn[1] * hh, 0.07 * hw, 0.045 * hh, 8), BRASS, { col: INK, w: W(IW), seed: sk + 95 });
+      if (tex) front += ticks(-0.7 * hw, -1.08 * hh, 1.3 * hw, 0.4 * hh, 8, { seed: sk + 96, len: 0.07 * hh, ang: 0.4, angVar: 0.8, col: dk(TW, 0.4), tw: W(IW), op: 0.8 });
+      front += S(peak, TWS, { seed: sk + 93 }) + mend(edge);
+    }
+    return { behind, front, nape: true };
   },
   maila(h) {
     const { hw, hh, U, UH, S, F, L, FN, HAIR, STR, sk, v, f, q, tex, o, e, IW, T, CW } = h;
@@ -311,25 +337,28 @@ function helmetSvg(h) {
   if (v !== "back") for (const sdx of [-1, 1]) s += S(U(sdx * 1.14, -0.36, sdx * 0.9, -0.36, sdx * 0.86, 0.28, sdx * 1.0, 0.36, sdx * 1.16, 0.12), LEA, { seed: sk + 130 + sdx });
   s += L(U(-0.95, 0.3, -0.5, 1.05, 0.5, 1.05, 0.95, 0.3), { col: LEA, w: 0.06 * hw, seed: sk + 133 }) + shape(ell(0.52 * hw, 0.98 * hh, 0.07 * hw, 0.05 * hh, 4, Math.PI / 4), T.C("#b9b2a6"), { col: INK, w: W(IW * 0.7), seed: sk + 134 });
   s += S(U(-1.12, -0.3, -1.1, -0.85, -0.6, -1.24, 0, -1.34, 0.6, -1.24, 1.1, -0.85, 1.12, -0.3), BAS, { seed: sk + 135 });
-  s += F(U(-0.75, -0.98, -0.35, -1.2, -0.15, -1.18, -0.55, -0.92), T.C("#f8f2e2")) + F(U(0.5, -1.18, 1.05, -0.84, 1.08, -0.4, 0.75, -0.5), shade(BAS, 0.25));
+  s += F(U(-0.75, -0.98, -0.35, -1.2, -0.15, -1.18, -0.55, -0.92), T.C("#f8f2e2")) + F(U(0.5, -1.18, 1.05, -0.84, 1.08, -0.4, 0.75, -0.5), dk(BAS, 0.2));
   s += S(U(-1.16, -0.44, 1.16, -0.44, 1.16, -0.26, 0, -0.3, -1.16, -0.26), LEA, { seed: sk + 136 });
   if (v !== "back") { s += L(U(-1.0, -0.8, 1.0, -0.8), { col: LEA, w: 0.07 * hw, seed: sk + 137 }); for (const sdx of [-1, 1]) { const x = sdx * 0.34 * hw, y = -0.8 * hh, r = 0.2 * hw; s += shape(ell(x, y, r, r * 0.85, 10), GL, { col: INK, w: W(0.85 * CW), seed: sk + 138 + sdx }) + `<path d="M${(x - 0.4 * r).toFixed(1)},${(y - 0.3 * r).toFixed(1)}l${(0.25 * r).toFixed(1)},${(-0.25 * r).toFixed(1)}l${(0.08 * r).toFixed(1)},${(0.12 * r).toFixed(1)}Z" fill="#ffffff"/>`; } }
   return s;
 }
-// the hospital bandage (23, 24): ONE chin sling 0.24 hw over the crown in front of both ears, ONE forehead band 0.2 hh; ears and hair between;
-// 3 tufts above, weave ticks on the edges, a safety pin at his left temple, no knot ends
+// the hospital bandage (23, 24), fix r1 #4: ONE chin sling, nothing else (no forehead band, no weave, no knot ends): from under the chin up
+// both cheeks in front of the ears into the hair (drawn before the hair, so the hair covers its ends), 0.22 hw wide, a full ink outline, one
+// shade line along its inner edge, a small safety pin at his left temple. Front / 3/4 / profile; none from the back.
 function bandageSvg(h) {
-  const { hw, hh, U, S, F, FN, sk, IW, CW, T, HAIR } = h, BD = T.C("#f2eee4");
-  const loop = U(0, -1.06, -0.62, -0.96, -0.9, -0.5, -0.86, 0.1, -0.66, 0.66, -0.3, 1.0, 0.3, 1.0, 0.66, 0.66, 0.86, 0.1, 0.9, -0.5, 0.62, -0.96);
-  const bw = 0.24 * hw, d = smooth(loop, true);
-  let s = "";
-  for (const [x, y] of [[-0.3, -1.12], [0.05, -1.2], [0.4, -1.1]]) s += shape(U(x - 0.12, y + 0.1, x - 0.02, y - 0.1, x + 0.1, y + 0.06), HAIR, { col: INK, w: W(IW), seed: sk + 140 + x * 10 });
-  s += S(U(-1.02, -0.62, -0.5, -0.74, 0.5, -0.74, 1.02, -0.62, 1.02, -0.4, 0.5, -0.52, -0.5, -0.52, -1.02, -0.4), BD, { seed: sk + 145 });
-  s += ticks(-0.9 * hw, -0.72 * hh, 1.8 * hw, 0.04 * hh, 9, { seed: sk + 146, len: 0.05 * hh, ang: Math.PI / 2, angVar: 0.2, col: "#b9b2a6", tw: W(IW * 0.7), op: 0.9 }) + ticks(-0.9 * hw, -0.48 * hh, 1.8 * hw, 0.04 * hh, 9, { seed: sk + 147, len: 0.05 * hh, ang: Math.PI / 2, angVar: 0.2, col: "#b9b2a6", tw: W(IW * 0.7), op: 0.9 });
-  s += ink(d, { closed: true, raw: true, col: INK, w: W(bw + 2 * CW), seed: sk + 148 }) + ink(d, { closed: true, raw: true, col: BD, w: W(bw), seed: sk + 148 });
-  s += dashRow(U(-0.78, -0.6, -0.76, 0.1, -0.56, 0.62), { seed: sk + 149, gap: 0.12 * hw, len: 0.06 * hw, col: "#b9b2a6", tw: W(IW * 0.7), op: 0.9 }) + dashRow(U(0.78, -0.6, 0.76, 0.1, 0.56, 0.62), { seed: sk + 150, gap: 0.12 * hw, len: 0.06 * hw, col: "#b9b2a6", tw: W(IW * 0.7), op: 0.9 });
-  const px = 0.86 * hw, py = -0.57 * hh;   // the safety pin at his left temple (screen right in front)
-  s += ink(pp(px - 0.16 * hw, py, px + 0.12 * hw, py - 0.02 * hh), { col: "#8c8c90", w: W(IW * 0.8), seed: sk + 151 }) + shape(ell(px + 0.14 * hw, py - 0.01 * hh, 0.04 * hw, 0.03 * hh, 6), "#b9b2a6", { col: INK, w: W(IW * 0.6), seed: sk + 152 });
+  const { hw, hh, U, sk, IW, CW, T, v, f } = h, BD = T.C("#f2eee4"), BDS = T.C(dk("#f2eee4", 0.14)), spec = PEOPLE.nils;
+  if (v === "back") return "";
+  const bw = 0.22 * hw;
+  const axis = v === "side" ? U(0.06, -0.72, 0.1, -0.25, 0.16, 0.3, 0.3, 0.78, 0.46, 1.04, 0.62, 1.0)
+    : U(-0.84, -0.74, -0.88, -0.3, -0.86, 0.12, -0.7, 0.62, -0.36, 0.98, 0, spec.cd + 0.01, 0.36, 0.98, 0.72, 0.62, 0.9, 0.12, 0.92, -0.3, 0.88, -0.74);
+  const d = smooth(axis, false);
+  const off = d.map((p, i) => { const a = d[Math.max(0, i - 1)], b = d[Math.min(d.length - 1, i + 1)], u = upv(a, b), nr = rightOf(u); return at2(p, nr, -0.3 * bw); });   // the inner edge
+  let s = ink(d, { raw: true, col: INK, w: W(bw + 2 * CW), seed: sk + 148, taper: 0.01, press: 0.04, wob: 0.3 }) + ink(d, { raw: true, col: BD, w: W(bw), seed: sk + 148, taper: 0.01, press: 0.04, wob: 0.3 });
+  s += ink(off.slice(2, -2), { raw: true, col: BDS, w: W(IW * 0.9), seed: sk + 149, taper: 0.2 });   // the one shade line
+  if (v !== "side" || f > 0) {   // the safety pin at his left temple (screen right in front)
+    const px = (v === "side" ? 0.12 : 0.9) * hw, py = -0.42 * hh;
+    s += ink(pp(px, py - 0.1 * hh, px + 0.01 * hw, py + 0.1 * hh), { col: "#8c8c90", w: W(IW * 0.8), seed: sk + 151 }) + shape(ell(px, py - 0.11 * hh, 0.035 * hw, 0.03 * hh, 6), "#b9b2a6", { col: INK, w: W(IW * 0.6), seed: sk + 152 });
+  }
   return s;
 }
 
@@ -376,7 +405,7 @@ function garment(id, c, G, o, T) {
   if (id === "nils") {
     const out = o.outfit ?? "evening";
     if (out === "evening") {
-      const JK = T.C("#4a3028"), JKS = T.C("#2e1c18"), SHEEN = T.C("#84523a"), RIB = T.C("#2e211c"), SH = T.C("#dfe3ee"), ZIP = T.C("#b9b2a6"), st = mix(JK, "#ffffff", 0.35);
+      const JK = T.C("#4a3028"), JKS = T.C(dk("#4a3028")), SHEEN = T.C("#84523a"), RIB = T.C("#2e211c"), SH = T.C("#dfe3ee"), ZIP = T.C("#b9b2a6"), st = mix(JK, "#ffffff", 0.35);
       clip += shadeSide(JKS);
       clip += F(sd > 0 ? [Tp(-0.92, 0.95), Tp(-0.5, 0.98), Tp(-0.58, 0.76), Tp(-0.9, 0.7)] : [Tp(0.92, 0.95), Tp(0.5, 0.98), Tp(0.58, 0.76), Tp(0.9, 0.7)], SHEEN);   // the sheen on the lit shoulder
       clip += seams(st) + folds() + stitchRow([Tp(-0.95, 0.84), Tp(0, 0.87), Tp(0.95, 0.84)], st, sk + 32);   // side seams, the stitched yoke
@@ -388,23 +417,23 @@ function garment(id, c, G, o, T) {
         for (const s of [-1, 1]) clip += S([Tp(fx(s * 0.1), 1.03), Tp(fx(s * 0.62), 0.99), Tp(fx(s * 0.34), 0.72)], JK, IW, sk + 56 + s);   // collar wedges (0.5 u, inside 0.7 of the shoulder)
       } else if (back) clip += S([Tp(bx(-0.62), 0.99), Tp(bx(0.62), 0.99), Tp(bx(0.5), 0.9), Tp(bx(-0.5), 0.9)], JK, IW, sk + 58);   // the collar seen from behind
       clip += band(V(0.12), RIB, 8, sk + 60);
-      free += legShade(T.C(shade("#5e5868", 0.32)));
+      free += legShade(T.C(dk("#5e5868")));
       if (tex && Math.abs(G.sY) < 0.6) for (const S_ of ["L", "R"]) free += FN([lp(J["hip" + S_], J["knee" + S_], 0.35), lp(J["hip" + S_], J["knee" + S_], 0.95)], sk + 70);   // trouser crease to the knee
     } else if (out === "tent") {
       const SH = T.C("#dfe3ee");
-      clip += shadeSide(T.C(shade("#dfe3ee", 0.32)));
+      clip += shadeSide(T.C(dk("#dfe3ee")));
       clip += [[-0.5, 0.75, -0.2, 0.55], [0.45, 0.8, 0.2, 0.6], [-0.6, 0.35, -0.3, 0.2], [0.5, 0.3, 0.25, 0.12]].map(([a, b, c2, d], i) => FN([Tp(a, b), Tp((a + c2) / 2 + 0.05, (b + d) / 2), Tp(c2, d)], sk + 80 + i)).join("");   // 4 creases
       if (front) { clip += L([Tp(fx(0), 0.98), Tp(fx(0.02), -0.2)], INK, IW, sk + 85); for (const v of [0.78, 0.52, 0.26]) clip += btn(Tp(fx(0.05), v), 0.032 * k, T.C("#f4f0ea"), INK, sk + 86); for (const s of [-1, 1]) clip += S([Tp(fx(s * 0.04), 1.02), Tp(fx(s * 0.42), 0.99), Tp(fx(s * 0.2), 0.84)], SH, IW, sk + 88 + s); }
       clip += L([Tp(0.15, 0.02), Tp(0.45, -0.06), Tp(0.8, 0.02)], INK, IW, sk + 90);   // one tail out (its hem line)
       clip += seams(mix(SH, "#8a8f96", 0.5));
     } else if (out === "hospital") {
       const PJ = T.C("#f0eee6"), STP = T.C("#7f8fc4"), halfW = d2(G.sl, G.sr) / 2 || 1, step = 0.18 * k / halfW;
-      clip += shadeSide(shade(PJ, 0.25));
+      clip += shadeSide(dk(PJ));
       for (let s = -1.2; s <= 1.2; s += step) clip += L([Tp(s, -0.3), Tp(s, 1.2)], STP, 0.07 * k, sk + 95, 0.9);
       if (front) clip += S([Tp(fx(-0.45), 1.02), Tp(fx(0.45), 1.02), Tp(fx(0), 0.72)], PJ, IW, sk + 96) + L([Tp(fx(-0.45), 1.0), Tp(fx(0), 0.74), Tp(fx(0.45), 1.0)], STP, IW * 1.2, sk + 97);   // the piped collar
     }
   } else if (id === "seppo") {
-    const WB = T.C("#4f66b0"), WBS = T.C(shade("#4f66b0", 0.32)), HEN = T.C("#f4e6c6"), st = mix(WB, "#ffffff", 0.35);
+    const WB = T.C("#4f66b0"), WBS = T.C(dk("#4f66b0")), HEN = T.C("#f4e6c6"), st = mix(WB, "#ffffff", 0.35);
     clip += shadeSide(WBS) + seams(st) + folds();
     if (front) {
       const op = [Tp(fx(-0.24), 1.05), Tp(fx(0.24), 1.05), Tp(fx(0.18), -0.3), Tp(fx(-0.18), -0.3)];
@@ -423,8 +452,8 @@ function garment(id, c, G, o, T) {
       const rid = `hkrag${hashStr(c.owner)}`;
       free += `<clipPath id="${rid}"><path d="${pathD(rag)}"/></clipPath>` + shape(rag, T.C("#f4e6c6"), { line: false }) + `<g clip-path="url(#${rid})">` + [0, 1, 2, 3].map((i) => L([at2(at2(p0, G.R1, -w_), G.u1, -0.05 * k - i * 0.065 * k), at2(at2(p0, G.R1, w_), G.u1, -0.05 * k - i * 0.065 * k)], T.C("#5873dc"), 0.025 * k, sk + 111 + i) + L([at2(at2(p0, G.R1, -w_ / 2 + i * 0.06 * k), G.u1, 0.05 * k), at2(at2(p0, G.R1, -w_ / 2 + i * 0.06 * k), G.u1, -0.3 * k)], T.C("#5873dc"), 0.025 * k, sk + 115 + i)).join("") + "</g>" + ink(smooth(rag, true), { closed: true, raw: true, col: INK, w: W(IW), seed: sk + 119 });
     }
-    clip += band(V(0.1), T.C(shade("#4f66b0", 0.15)), 14, sk + 120);   // the elastic band, gathered
-    free += legShade(T.C(shade("#5e3729", 0.32)));
+    clip += band(V(0.1), T.C(dk("#4f66b0", 0.15)), 14, sk + 120);   // the elastic band, gathered
+    free += legShade(T.C(dk("#5e3729")));
     // the stand collar round the neck base (inside the shoulder joints)
     const N = J.neck, R2 = G.R2, u2 = G.u2, wN = 0.42 * k;
     free += S([at2(at2(N, R2, -wN), u2, -0.08 * k), at2(at2(N, R2, -wN * 0.9), u2, 0.12 * k), at2(at2(N, R2, wN * 0.9), u2, 0.12 * k), at2(at2(N, R2, wN), u2, -0.08 * k), at2(N, u2, -0.14 * k)], WB, IW, sk + 122);
@@ -440,10 +469,10 @@ function garment(id, c, G, o, T) {
       [0.68, 0.53, 0.39, 0.25, 0.11].forEach((v, i) => { const odd = i === 3; clip += btn(Tp(fx(i === 0 ? 0.1 : 0.04), v), 0.034 * k, odd ? T.C("#8a5a36") : WOOD, odd ? "#c22a20" : INK, sk + 135 + i); if (i === 0) clip += L([Tp(fx(-0.08), v), Tp(fx(-0.02), v)], RED, IW * 0.7, sk + 141, 0.8); });
       if (tex) for (let i = 0; i < 9; i++) { const s = -0.82 + i * 0.205, v = 0.86 + (i % 2 ? 0.02 : -0.02) * 1.0 / Ht, p = Tp(s, v), r = 0.04 * k; if (Math.abs(s - sc) < 0.2) continue; clip += F([[p[0], p[1] - r], [p[0] + r * 0.7, p[1]], [p[0], p[1] + r], [p[0] - r * 0.7, p[1]]], BL); }   // pale diamonds across the yoke
     } else if (tex) for (let i = 0; i < 9; i++) { const s = -0.82 + i * 0.205, p = Tp(s, 0.86 + (i % 2 ? 0.02 : -0.02) / Ht), r = 0.04 * k; clip += F([[p[0], p[1] - r], [p[0] + r * 0.7, p[1]], [p[0], p[1] + r], [p[0] - r * 0.7, p[1]]], BL); }
-    clip += seams(mix(CD, "#ffffff", 0.35)) + band(V(0.12), T.C(shade("#cb4a30", 0.12)), 10, sk + 150);
-    free += legShade(T.C(shade("#3d4f7a", 0.32)));
+    clip += seams(mix(CD, "#ffffff", 0.35)) + band(V(0.12), T.C(dk("#cb4a30", 0.12)), 10, sk + 150);
+    free += legShade(T.C(dk("#3d4f7a")));
   } else if (id === "anja") {
-    const AN = T.C("#6f9a6a"), ANS = T.C(shade("#6f9a6a", 0.32)), COL = T.C("#f4e6c6"), st = mix(AN, "#ffffff", 0.35);
+    const AN = T.C("#6f9a6a"), ANS = T.C(dk("#6f9a6a")), COL = T.C("#f4e6c6"), st = mix(AN, "#ffffff", 0.35);
     clip += shadeSide(ANS) + seams(st) + folds();
     if (front) {
       for (const s of [-1, 1]) clip += S([Tp(fx(s * 0.02), 1.02), Tp(fx(s * 0.34), 1.0), Tp(fx(s * 0.18), 0.84)], COL, IW, sk + 160 + s);   // white collar points
@@ -452,10 +481,10 @@ function garment(id, c, G, o, T) {
       if (!o._pouchHigh) clip += pouchSvg(G, k, AN, COL, IW, sk, fx, tex);
     } else if (back) {   // the flat hood on the back
       const hood = [Tp(bx(-0.62), 1.0), Tp(bx(0.62), 1.0), Tp(bx(0.5), 0.62), Tp(bx(0), 0.5), Tp(bx(-0.5), 0.62)];
-      clip += S(hood, T.C(shade("#6f9a6a", 0.12)), IW, sk + 170) + FN([Tp(bx(0), 0.98), Tp(bx(0), 0.54)], sk + 171) + stitchRow([Tp(bx(-0.55), 0.95), Tp(bx(-0.45), 0.65), Tp(bx(0), 0.55), Tp(bx(0.45), 0.65), Tp(bx(0.55), 0.95)], st, sk + 172);
+      clip += S(hood, T.C(dk("#6f9a6a", 0.12)), IW, sk + 170) + FN([Tp(bx(0), 0.98), Tp(bx(0), 0.54)], sk + 171) + stitchRow([Tp(bx(-0.55), 0.95), Tp(bx(-0.45), 0.65), Tp(bx(0), 0.55), Tp(bx(0.45), 0.65), Tp(bx(0.55), 0.95)], st, sk + 172);
     }
-    clip += band(V(0.1), T.C(shade("#6f9a6a", 0.15)), 8, sk + 175);
-    free += legShade(T.C(shade("#7f8fc4", 0.32)));
+    clip += band(V(0.1), T.C(dk("#6f9a6a", 0.15)), 8, sk + 175);
+    free += legShade(T.C(dk("#7f8fc4")));
   }
   return { clip, free };
 }
@@ -484,8 +513,8 @@ function highLayer(id, c, G, o, T) {
     const A = hand(S), fdir = upv(A.el, A.wr), nr = rightOf(fdir);
     if (S === far && Math.abs(G.sY) < 0.8) {   // the far arm whole in shade (spec 2.2): an inset fill over the sleeve (and the bare forearm in skin shade)
       const u0 = 0.06, u1 = Math.min(0.97, sleeveFrac), ax = [A.at(u0), A.at(Math.min(u1, A.l1 / A.tot * 0.8)), A.el, A.at(Math.min(u1, A.l1 / A.tot + 0.2)), A.at(u1)].filter((p, i, a) => i === 0 || d2(p, a[i - 1]) > 1);
-      s += tube(ax, [A.wid(u0) - CW * 1.1, A.wid(0.3) - CW * 1.1, A.wid(A.l1 / A.tot) - CW * 1.1, A.wid(0.75) - CW * 1.1, A.wid(u1) - CW * 1.1], T.C(shade(cloth, 0.32)), { line: false });
-      if (sleeveFrac < 1) s += tube([A.at(sleeveFrac + 0.04), A.at(0.97)], [A.wid(sleeveFrac) - CW * 1.2, A.wid(0.97) - CW * 1.2], T.S("#d2707e"), { line: false });
+      s += tube(ax, [A.wid(u0) - CW * 1.1, A.wid(0.3) - CW * 1.1, A.wid(A.l1 / A.tot) - CW * 1.1, A.wid(0.75) - CW * 1.1, A.wid(u1) - CW * 1.1], T.C(dk(cloth)), { line: false });
+      if (sleeveFrac < 1) s += tube([A.at(sleeveFrac + 0.04), A.at(0.97)], [A.wid(sleeveFrac) - CW * 1.2, A.wid(0.97) - CW * 1.2], T.S(skinShade("#f7a99d")), { line: false });
     }
     if (tex) for (let i = 0; i < 3; i++) s += ink([at2(A.el, nr, (i - 1) * 0.14 * aw), at2(at2(A.el, nr, (i - 1) * 0.18 * aw), fdir, 0.12 * aw)], { col: RED, op: 0.7, w: W(IW * 0.8), seed: sk + i + (S === "L" ? 0 : 5), taper: 0.3 });   // 3 folds at the elbow
     const wr = A.wr, ww = A.wid(1), back = (u) => at2(wr, fdir, -u * k);
@@ -494,7 +523,7 @@ function highLayer(id, c, G, o, T) {
       for (let i = 0; i < 4; i++) s += ink([at2(back(0.16), nr, (i - 1.5) * 0.22 * ww), at2(back(0.03), nr, (i - 1.5) * 0.22 * ww)], { col: "#000000", op: 0.45, w: W(IW * 0.5), seed: sk + 22 + i });
       if (S !== far && tex) s += tube([A.at(0.62), A.at(0.82)], [0.18 * aw, 0.12 * aw], T.C("#84523a"), { line: false }).replace("<path ", `<path transform="translate(${(nr[0] * -0.18 * aw * sd).toFixed(1)},${(nr[1] * -0.18 * aw * sd).toFixed(1)})" `);   // the forearm sheen on the lit arm
     } else if (id === "maila") {   // a size too big: the knit cuff reaches the thumb base
-      s += tube([back(0.14), at2(wr, fdir, 0.1 * k)], [ww * 1.05, ww * 1.12], T.C(shade("#cb4a30", 0.12)), { col: INK, w: W(IW), seed: sk + 30 + (S === "L" ? 0 : 1) });
+      s += tube([back(0.14), at2(wr, fdir, 0.1 * k)], [ww * 1.05, ww * 1.12], T.C(dk("#cb4a30", 0.12)), { col: INK, w: W(IW), seed: sk + 30 + (S === "L" ? 0 : 1) });
       for (let i = 0; i < 5; i++) s += ink([at2(back(0.12), nr, (i - 2) * 0.2 * ww), at2(at2(wr, fdir, 0.08 * k), nr, (i - 2) * 0.22 * ww)], { col: RED, op: 0.6, w: W(IW * 0.5), seed: sk + 32 + i });
     } else if (id === "seppo") {   // the sleeve pushed up: a bunched band at its end
       const e0 = A.at(0.6), dir = upv(A.at(0.5), e0);
@@ -522,7 +551,7 @@ function highLayer(id, c, G, o, T) {
     } else if (id === "anja") {   // pale turn-ups 0.14 u
       s += tube([at2(an, up, 0.04 * k), at2(an, up, 0.18 * k)], [lw * 1.15, lw * 1.18], T.C("#d3caf0"), { col: INK, w: W(IW), seed: sk + 70 + (S === "L" ? 0 : 1) });
     } else if (id === "nils" && o.outfit !== "hospital" && o.feet !== "bare" && o.feet !== "socks") {   // turn-ups 0.12 u; laces, the LEFT one broken and knotted (detail 3)
-      s += tube([at2(an, up, 0.06 * k), at2(an, up, 0.18 * k)], [lw * 1.15, lw * 1.18], T.C(shade("#5e5868", 0.08)), { col: INK, w: W(IW), seed: sk + 80 + (S === "L" ? 0 : 1) });
+      s += tube([at2(an, up, 0.06 * k), at2(an, up, 0.18 * k)], [lw * 1.15, lw * 1.18], T.C(dk("#5e5868", 0.08)), { col: INK, w: W(IW), seed: sk + 80 + (S === "L" ? 0 : 1) });
       if (G.cY > -0.2) {
         const lc = frontish ? lp(an, [ball[0], Math.max(ball[1], toe[1])], 0.45) : lp(an, toe, 0.3), x = rightOf(up);
         s += ink([at2(lc, x, -0.08 * k), at2(at2(lc, x, 0.08 * k), up, -0.04 * k)], { col: T.C("#c9a67a"), w: W(IW * 0.9), seed: sk + 82 }) + ink([at2(lc, x, 0.08 * k), at2(at2(lc, x, -0.08 * k), up, -0.04 * k)], { col: T.C("#c9a67a"), w: W(IW * 0.9), seed: sk + 83 });
