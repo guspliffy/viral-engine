@@ -451,6 +451,9 @@ has passed it. The order:
    `tools/svg2d/contactcheck.mjs` does it for contacts (3 Dec, 33 % of Sol items, sliding feet 13 %): GRIP_GAP, HELD_NO_HAND,
    REACH_SHORT, PROP_FLOAT / SINK / SLIDE / POP, OFF_EDGE, NO_SUPPORT, FOOT_FLOAT / SINK / SLIDE / GLIDE; the board logs each
    movable prop (`logProp`), each surface it rests on (`logSurface`) and each foot (`logFoot`), lib/contacts.mjs.
+   Contacts are computed, not placed (Jonny 3 Dec): `gripTarget` (wrist from the prop's grip point), `heldProp` (prop from the
+   hand's grip point), `restOn` (base on a `surface`), `plantFeet` (feet from the body's travel; `stopAt` ends a walk with both
+   feet down). They log themselves, so contactcheck judges them with no extra call.
    PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
    blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
    director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.
