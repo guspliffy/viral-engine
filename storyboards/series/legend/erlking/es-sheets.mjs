@@ -29,6 +29,15 @@ async function shot(svg, w, h, file) {
   await page.setContent(`<body style="margin:0;background:#15101f">${svg}</body>`);
   writeFileSync(file, await page.screenshot({ clip: { x: 0, y: 0, width: w, height: h } })); await page.close();
 }
+// ES_FIX5=<outDir/>: the fix-libs-5 proof (MISSING 9 crownOff + 25 leashFrom): meadow reverse crown default | crown 0, ford farBank leash from default | from [820,1180]; one sheet fixlibs5-sets.jpg, then exit
+if (process.env.ES_FIX5) {
+  const O = process.env.ES_FIX5, cs = [["meadow reverse (crown default)", "meadow", { view: "reverse" }], ["meadow reverse st.crown 0", "meadow", { view: "reverse", crown: 0 }], ["ford farBank leash default", "ford", { view: "farBank", light: "DK", leash: { slack: 0.6, pulse: 0.5 } }], ["ford farBank leash.from [820,1180]", "ford", { view: "farBank", light: "DK", leash: { slack: 0.6, pulse: 0.5, from: [820, 1180] } }]];
+  mkdirSync(O, { recursive: true }); const cl = cs.map(([name, id, st]) => ({ id, name, fn: E.SETS[id].fn, st }));
+  for (let i = 0; i < cl.length; i++) await shot(full(cl[i]), 1080, 1920, `${WORK}fix5-${i}.png`);
+  await browser.close();
+  const py = `from PIL import Image, ImageDraw\nn=${cl.length}\nsh=Image.new("RGB",(10+n*550,10+960+24),(236,228,242));d=ImageDraw.Draw(sh)\nL=${JSON.stringify(cl.map((c) => c.name))}\nfor i in range(n):\n    sh.paste(Image.open("${WORK}fix5-%d.png"%i).convert("RGB").resize((540,960),Image.LANCZOS),(10+i*550,10)); d.text((10+i*550,974),L[i],fill=(40,30,60))\nsh.save("${O}fixlibs5-sets.jpg",quality=90)\n`;
+  writeFileSync(`${WORK}fix5.py`, py); execFileSync("python3", ["-I", `${WORK}fix5.py`]); console.log("wrote", O + "fixlibs5-sets.jpg"); process.exit(0);
+}
 if (ONLY) { const keep = CELLS.filter((c) => ONLY.test(c.name)); CELLS.length = 0; CELLS.push(...keep); }
 // 1. every cell at 1080x1920
 for (let i = 0; i < CELLS.length; i++) await shot(full(CELLS[i]), 1080, 1920, `${WORK}cell-${String(i).padStart(2, "0")}.png`);

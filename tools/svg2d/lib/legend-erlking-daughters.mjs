@@ -22,13 +22,15 @@
 //   pose        "stand" | "sway" (body + arms drift, period 6 s) | "cradle" (shot 23: both forearms level, hands palms down, each swings +-9 deg, period 2.4 s, 0.2 s lag arm to arm)
 //               | "beckon" (near arm raised, palm up, the wrist beckons at 1.1 s) | "fade" (arms a little open, fade defaults 0.6)
 //   threat 0..1 calm face (flat mouth, hollow eyes, 1 temple crack) -> cold (brow in, eye glow kEye, 5 cracks, 2 on each forearm). Also LK.mood is the caller's.
-//   fade 0..1   thins her to 45 % (no veil).   freeze 0..1   the bark wipe (above).   lean deg, tilt deg (head roll, 6), sway u (3)
+//   fade 0..1   thins her to 45 % (no veil).   freeze 0..1   the bark wipe (above).   knob 0..1  (needs freeze 1; MISSING 10 knobTurn) the frozen bark head carves a face (brow, nose, mouth, 0 -> 0.35) and the knot-hole eyes open (0.3 -> 1, a cold kEye glow).
+//               The TURN is headYaw (ease it in the board, e.g. -60 -> +30); knob only opens the eyes. Default 0 = the blank bark head as before.   lean deg, tilt deg (head roll, 6), sway u (3)
 //   rim +1|-1   moon on the screen-right / left (default +1; a negative yaw is handled), rimW (1)    armR / armL { pose, w:[fwd, dy] wrist from the shoulder in u, fwd = facing way, ang, pole:[x, y] }
 //   flow 1 slows or speeds hair + sleeves       log 0 stops logArm / logHand / logHead        owner (default "daughter" + i)
 //   Arms: upper 37 + forearm 37 + hand 21 = 95 u (1.3 x human; 74 u shoulder to wrist = 3.4 heads, armcheck ARM_LONG is INTENDED). Bell sleeve to mid-forearm, then the bare forearm and the hand
 //   (3 lobes 14 / 16 / 13 + thumb 9 + 5 u claws). Poses of the hand: reach / offer / rest / hang.
 //   m  { head, chin, shoulder (near), wristN, wristF, tipN, tipF, hem, ground, k }  px.   File size: about 150-190 KB per daughter at k <= 8 (the whips are most of it).
 // FLOWER flower(x, y, k, st): x, y px = the CENTRE of the bloom. It FLOATS on no stem (v2): it bobs +-0.7 u (period 4.2 s) and turns +-5 deg; nothing under it. 9 u across (st.small: 7.5 u, glow x0.6).
+//   st.mist 0..1 (MISSING 24 flowerMist: petals pale to fog + thin out, 9 fog wisps pull out trailing away from the drift, a fog puff stays; glow -> 0.3) + st.mistDir -1 (drifts to screen-left, default) | +1
 //   st { open 0..1 (0 bud = a closed fog teardrop; petals uncurl one by one, 0.07 apart), glow 0..1 (halo r 12 u #flowerL, 0.75 at 1; 0 = out), frost 0..1 (petals ice-blue, hard edge 0.5 u,
 //        sharp, up to 12 needles), small, t (bob, motes), rim +-1, tilt deg, floating 0|1 (default 1; 0 = no bob), rimeOf 0|1 (a patch of rime 15 u below the bloom) }
 //   Parts: 6 curved fog-tongue petals (flower fill, flowerL crescent, outline kRobeS 0.5 u, NO ink) with scroll tips round a point of cold light; a halo r 12 u; 7 motes of light rising. No stem, no twig, no catkin, no leaves.
@@ -409,6 +411,34 @@ export function daughter(st = {}, t = 0) {
       + `<g clip-path="url(#${cid})"><g mask="url(#${m2})">${bark}</g></g>`
       + `<g mask="url(#${m1})">${strokeP(lineD, 1.3, pal.barkL)}${strokeP(lineD, 0.5, pal.barkS, `opacity="0.7" transform="translate(0 1.4)"`)}</g>`;
   }
+  // KNOB TURN (MISSING 10): st.knob 0..1 on a FROZEN daughter (freeze 1): the bark head carves a face (brow ridge, nose line, mouth crack, cheek hollows: 0 -> 0.35) and the knot-hole eyes open (0.3 -> 1:
+  // a slit in the bark -> an almond hole with a cold kEye glow + a dark slit pupil). The head TURN is st.headYaw (the board eases it); everything is drawn in the head's own frame, so it follows the turn + tilt.
+  const kn = cl(st.knob ?? 0);
+  if (kn > 0.001 && fz > 0.001 && !hp.back) {
+    const c2 = Math.cos(hay * D), f2 = Math.sin(hay * D), x0 = hp.x0, rl = sm(kn / 0.35), op = sm((kn - 0.3) / 0.7), eyeY = -0.2, sd = side;
+    let kf = "";
+    for (const sx of [1, -1]) {
+      if (sx < 0 && c2 < 0.22) continue;
+      const near = sx > 0, ew = 4.9 * (near ? 0.62 + 0.38 * c2 : Math.max(0.5, c2) * 0.92), cx = x0 + sx * 3.7 * c2;
+      const inn = [cx - sx * ew / 2, eyeY + 0.1], out = [cx + sx * ew / 2, eyeY - 0.1];
+      kf += brush([[cx - sx * ew * 0.75, eyeY - 1.9], [cx, eyeY - 2.5], [cx + sx * ew * 0.8, eyeY - 1.9]], 0.3, 0.2, pal.barkS, 0.6, 900 + sx * 7, `opacity="${F(0.95 * rl)}"`);   // brow ridge, shade
+      kf += brush([[cx - sx * ew * 0.7, eyeY - 2.9], [cx, eyeY - 3.4], [cx + sx * ew * 0.7, eyeY - 2.9]], 0.2, 0.15, pal.barkL, 0.4, 910 + sx * 7, `opacity="${F(0.8 * rl)}"`);   // its lit upper edge
+      kf += `<path d="${lozD(cx, 4.0, 3.0, 1.5, sx * 20)}" fill="${pal.barkS}" opacity="${F(0.4 * rl)}"/>`;   // cheek hollow
+      const topC = [cx, eyeY - 0.35 * op - 0.1], botC = [cx, eyeY + 0.2 + 1.7 * op];
+      kf += brush(sampleQ(inn, [cx, eyeY + 0.35], out, 6), 0.5, 0.2, pal.barkS, 0, 920 + sx, `opacity="${F(rl * (1 - op * 0.4))}"`);   // the closed lid line, thinning as it opens
+      if (op > 0.02) {
+        kf += LK.lightBlobs(cx, eyeY + 0.4, [4.5, 7], pal.eye, [0.12 * op, 0.05 * op], 930 + sx * 3, 1);
+        kf += `<path d="M${pt(inn)}Q${pt(topC)} ${pt(out)}Q${pt(botC)} ${pt(inn)}Z" fill="${INK}"/>`;   // the knot hole
+        const sc2 = 0.62, mi = [lerp(cx, inn[0], sc2 * 0.9), eyeY + 0.15], mo = [lerp(cx, out[0], sc2 * 0.9), eyeY], mt = [cx, eyeY - 0.12 * op + 0.1], mb = [cx, eyeY + 0.2 + 1.0 * op];
+        kf += `<path d="M${pt(mi)}Q${pt(mt)} ${pt(mo)}Q${pt(mb)} ${pt(mi)}Z" fill="${pal.eye}" opacity="${F(op)}"/>`;   // the cold glow in it
+        kf += brush([[cx + sx * 0.1, eyeY - 0.15], [cx + sx * 0.1, eyeY + 0.7 + 0.4 * op]], 0.5, 0.35, INK, 0, 940 + sx, `opacity="${F(0.9 * op)}"`);   // a slit pupil
+      }
+    }
+    kf += brush([[x0 + 0.1, -0.2], [x0 + f2 * 0.7 + 0.2, 3.2], [x0 + f2 * 1.0 + 0.4, 4.5]], 0.4, 0.8, pal.barkS, 0.2, 950, `opacity="${F(0.9 * rl)}"`);   // nose
+    const my = 6.9, mw = 4.5 * (0.3 + 0.7 * Math.abs(c2)), mx = x0 + f2 * 0.9, mp = []; for (let q = 0; q <= 8; q++) { const xx = lerp(-mw, mw, q / 8); mp.push([mx + xx, my + 0.35 * (xx / mw) ** 2]); }
+    kf += brush(mp, 0.5, 0.5, pal.barkS, 0.25, 960, `opacity="${F(rl)}"`) + brush(mp.map((q) => [q[0], q[1] + 0.7]), 0.25, 0.25, pal.barkL, 0.2, 961, `opacity="${F(0.7 * rl)}"`);   // mouth crack + lit lip edge
+    fg += `<g transform="translate(${F(Hd[0])} ${F(Hd[1])}) rotate(${F(tilt)})" opacity="${F(sm(fz / 0.9))}">${kf}</g>`;
+  }
   const dec = k <= 20 ? 1 : 2, cp = (s2) => LK.compact(s2, { dec, id: nid() });
   const svg = `<g transform="translate(${F(x)} ${F(y)}) scale(${F(k * mir)} ${F(k)})">${cp(fg)}</g>`;
   const P = (p) => [F(x + mir * p[0] * k), F(y + p[1] * k)], parts = { back: cp(back), body: cp(body), head: cp(head) };
@@ -452,17 +482,29 @@ function petalLeaf(L, Wd, e, j, sharp) {
 }
 export function flower(x, y, k, st = {}) {
   const M = LK.M, op = cl(st.open ?? 1), glow = cl(st.glow ?? 1), fr = cl(st.frost ?? 0), small = !!st.small, t = st.t ?? 0, side = st.rim ?? 1, R = small ? 3.75 : 4.5, flo = st.floating ?? 1;
-  const sharp = sm(fr), fillC = mix(M.flowerL, M.frost, 0.3 * sharp), C = [0, flo * 0.7 * Math.sin(TAU * t / 4.2)], rot = (st.tilt ?? 0) + flo * 5 * Math.sin(TAU * t / 9);
-  const gl = glow * (small ? 0.6 : 1), Wd = small ? 1.7 : 2;
+  const sharp = sm(fr), fillC0 = mix(M.flowerL, M.frost, 0.3 * sharp), C = [0, flo * 0.7 * Math.sin(TAU * t / 4.2)], rot = (st.tilt ?? 0) + flo * 5 * Math.sin(TAU * t / 9);
+  // MISSING 24 flowerMist: st.mist 0..1 = the bloom turns to mist. Petals pale to fog + stretch + thin out (gone at 1), 9 fog wisps (tapered, curled) pull out of the petal tips and trail from the drift way, a fog puff
+  // grows round the core, the glow settles to 0.3 of its value, motes thicken. st.mistDir -1 (default) = it drifts to screen-LEFT (wisps trail right), +1 = drifts right.
+  const mi = cl(st.mist ?? 0), mm = sm(mi), mdir = st.mistDir ?? -1;
+  const gl = glow * (small ? 0.6 : 1) * (1 - 0.7 * mm), Wd = small ? 1.7 : 2, fillC = mix(fillC0, M.fogL, 0.85 * mm), pOp = 1 - sm(cl(mi * 1.15 - 0.1));
   let s = LK.lightBlobs(0, 0, [6, 9, 12].map((r) => r * (small ? 0.8 : 1)), M.kEye, [0.5, 0.3, 0.15].map((a) => a * gl), 33 + (small ? 1 : 0), 1);
   const P6 = [];
   for (let j = 0; j < 6; j++) {
-    const e = sm(cl((op - j * 0.07) / (1 - 6 * 0.07 * 0.85))), ang = lerp(-90 + (j - 2.5) * 5, -90 + j * 60, e), sc = lerp(0.55, 1, e);
+    const e = sm(cl((op - j * 0.07) / (1 - 6 * 0.07 * 0.85))), ang = lerp(-90 + (j - 2.5) * 5, -90 + j * 60, e) + 18 * mm * (j % 2 ? 1 : -1), sc = lerp(0.55, 1, e) * (1 + 0.7 * mm);
     P6.push({ j, e, ang, sc, g: petalLeaf(R * 0.97, Wd * lerp(0.7, 1, e), e, j, sharp) });
   }
   for (const p of P6) {
-    s += `<g transform="rotate(${F(p.ang)}) scale(${F(p.sc)})"><path d="${p.g.tail}" fill="${fillC}"/><path d="${p.g.leaf}" fill="${fillC}" stroke="${M.flower}" stroke-width="0.16" stroke-linejoin="round"/><path d="${p.g.rib}" fill="none" stroke="${M.flower}" stroke-width="0.13" stroke-linecap="round"/><path d="${p.g.veins}" fill="none" stroke="${M.flower}" stroke-width="0.09" stroke-linecap="round"/></g>`;
+    if (pOp > 0.01) s += `<g opacity="${F(pOp)}" transform="rotate(${F(p.ang)}) scale(${F(p.sc)})"><path d="${p.g.tail}" fill="${fillC}"/><path d="${p.g.leaf}" fill="${fillC}" stroke="${M.flower}" stroke-width="0.16" stroke-linejoin="round"/><path d="${p.g.rib}" fill="none" stroke="${M.flower}" stroke-width="0.13" stroke-linecap="round"/><path d="${p.g.veins}" fill="none" stroke="${M.flower}" stroke-width="0.09" stroke-linecap="round"/></g>`;
     if (fr > 0.05) s += `<g transform="rotate(${F(p.ang)}) scale(${F(p.sc)})"><path d="${p.g.leaf}" fill="none" stroke="${M.frost}" stroke-width="${F(0.12 * fr)}" transform="translate(${F(-side * 0.08)} -0.08)"/></g>`;
+  }
+  if (mi > 0.02) {   // the mist: wisps out of the petal tips trailing away from the drift, then a puff round the core
+    const tr = -mdir, wo = sm(cl(mi * 2.2)), ssz = small ? 0.8 : 1;
+    for (let q = 0; q < 9; q++) {
+      const a2 = (q / 9) * TAU + 0.4 + 0.5 * hh(q + 160), r0 = R * (0.35 + 0.5 * hh(q + 170)) * ssz, L2 = (4 + 9 * hh(q + 180)) * mm * ssz, p0 = [Math.cos(a2) * r0, Math.sin(a2) * r0], lift = (hh(q + 190) - 0.7) * 3 * mm;
+      const wp = [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => [p0[0] + tr * L2 * u, p0[1] + lift * u + (0.9 + 0.5 * u) * Math.sin(TAU * (t / 3.4 - u * 0.5) + q * 1.7) * mm]);
+      s += brush(wp, 0.9 * ssz * (0.5 + 0.5 * hh(q + 200)), 0.04, q % 2 ? M.fogL : M.fog, 0.1, 820 + q, `opacity="${F(0.75 * wo)}"`);
+    }
+    s += LK.lightBlobs(-tr * 0.5 * mm, 0, [5 * ssz, 8 * ssz, 11 * ssz], M.fogL, [0.55 * wo, 0.3 * wo, 0.14 * wo], 840, 1);
   }
   const nN = Math.round(12 * fr);
   for (let q = 0; q < nN; q++) { const a2 = (q / Math.max(1, nN)) * TAU + 0.3, r0 = R * 0.78, e0 = [Math.cos(a2) * r0, Math.sin(a2) * r0], L2 = 0.9 + 0.6 * hh(q + 70); s += brush([e0, [e0[0] + Math.cos(a2) * L2 * 0.5, e0[1] + Math.sin(a2) * L2 * 0.5], [e0[0] + Math.cos(a2) * L2, e0[1] + Math.sin(a2) * L2]], 0.2, 0.03, M.frost, 0, 80 + q); }

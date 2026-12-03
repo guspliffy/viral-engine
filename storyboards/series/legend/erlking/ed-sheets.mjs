@@ -75,10 +75,16 @@ const hands = () => { ED.resetIds(); let b = ""; const items = [
   zoomHead({ yaw: 0, i: 0, threat: 0 }), zoomHead({ yaw: 40, i: 2, threat: 0.5 }), zoomHead({ yaw: 40, i: 3, threat: 1 }), zoomHead({ yaw: 90, i: 4, threat: 0.8 }),
   zoomWrist({ yaw: 40, i: 3, pose: "beckon" }), zoomWrist({ yaw: 0, i: 2, pose: "cradle", threat: 0.5 }), zoomWrist({ yaw: 40, i: 1, pose: "stand", threat: 0.9 }), zoomWrist({ yaw: -40, i: 0, pose: "beckon", threat: 0.7 })];
   items.forEach((c, q) => { b += `<g transform="translate(${(q % 4) * 400} ${Math.floor(q / 4) * 500})">${c}</g>`; }); return svgOf(1600, 1000, b); };
+// 8. fix-libs-5 proofs. knobturn: shot 27 at 12 fps, 24 frames over 2.14 s: i2 freeze 1, yaw -60, headYaw -60 -> +30 over 0.40-1.60 (ease), knob 0 -> 1 over 1.40-1.90 (frame f = t 0.0 .. 2.14 of the shot)
+const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+const knobTurn = () => { ED.resetIds(); let b = ""; for (let f = 0; f < 24; f++) { const tt = f / 12, st = { x: 0, y: 0, k: 14, yaw: -60, i: 2, threat: 0.55, freeze: 1, headYaw: -60 + 90 * ease((tt - 0.4) / 1.2), knob: ease((tt - 1.4) / 0.5) }, hd = DG(st, 50.08 + tt).m.head; b += cell((f % 8) * 300, Math.floor(f / 8) * 340, 300, 340, DG({ ...st, x: 150 - hd[0], y: 190 - hd[1] }, 50.08 + tt).svg, night(300, 340, 0.8)); } return svgOf(2400, 1020, b); };
+// flowerMist: 0, 0.15 .. 1 (9 frames) of ED.flower k 28, big and small row
+const flowerMist = () => { ED.resetIds(); let b = ""; for (let f = 0; f < 10; f++) { const m = f / 9; b += cell(f * 300, 0, 300, 360, FL(150, 190, 17, { open: 1, glow: 1, t: 1.2, mist: m }).svg, night(300, 360, 0.7)); b += cell(f * 300, 360, 300, 360, FL(150, 190, 17, { open: 1, glow: 1, t: 1.2, mist: m, mistDir: 1, small: 1 }).svg, night(300, 360, 0.7)); } return svgOf(3000, 720, b); };
 export const SHEETS = [
   { file: "daughters-turnaround-sol-fit", w: 2700, h: 1580, svg: turnaround }, { file: "daughters-poses-sol-fit", w: 2800, h: 2520, svg: poses },
   { file: "flower-sol-fit", w: 3000, h: 1180, svg: flowerSheet }, { file: "phone-sol-fit", w: 1800, h: 640, svg: phone }, { file: "compare-sol-fit-2", w: 1800, h: 640, svg: compare },
   { file: "freeze-sol-fit", w: 4080, h: 700, svg: freeze }, { file: "hands-sol-fit-2", w: 1600, h: 1000, svg: hands },
+  { file: "fixlibs5-knobturn", w: 2400, h: 1020, svg: knobTurn }, { file: "fixlibs5-flowermist", w: 3000, h: 720, svg: flowerMist },
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;

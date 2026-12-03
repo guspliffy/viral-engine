@@ -27,10 +27,10 @@
 //            DK (44-48): same view with st.light "DK": no warm pool, fog brighter. slots: horse {x,y hoof,k px/u}, boy, father, king, lantern {x,y hook}, chest {x}, cross {x,y}.
 //   rig      SET 2 [LF] riding-close rig: st { plate "P-FOREST"|"P-MEADOW"|"P-WILLOW"|"P-FORD"|"P-DARK", speed, bob 0|1 (riders 6 u at 2.5 Hz; the king 0), props 1|0 (saddle + horn + blanket + lantern pool + reins),
 //            uc 0|6|15 (the sub-set UNDER THE CLOAK: ochre tent 600-900 px, slit at screen-left, face / fist at y 900-1200; 15 = glow only), hornZoom 1 (shot 19: horn 260 px) } . slots: boy, father, king, fist, lantern, horn.
-//   meadow   SET 3 [MM] moonlit terrace. views: track (16) | shoulder (18, st.window 1 the far farm dot at (430,1150)) | reverse (25, fog + crown streaming at 2x). props: hay rack, rail fence, boundary stone, lone pollard.
+//   meadow   SET 3 [MM] moonlit terrace. views: track (16) | shoulder (18, st.window 1 the far farm dot at (430,1150)) | reverse (25, fog + crown streaming at 2x; st.crown 0 drops the static fog crown at (640,1526), default keeps it). props: hay rack, rail fence, boundary stone, lone pollard.
 //   willows  SET 4 [WF] sunken lane + 11 pollard willows. views: low (20) | bank (22, 3 grey daughters) | wide (26) | trunk (27, near trunk 1280 px + moon patch) | lane (23, plate for the cradle arms).
 //            st { freeze 0|1 (26: every whip stops on one frame), fog rising 40 px/s }.
-//   ford     SET 5 [FD] views: overBacks (28) | waterline (29) | bankTop (31, st.disc 1 still disc r 160 u + 11 floating flowers) | across (32) | side (33) | behind (34) | farBank (36, light DK, st.leash {slack 1..0, pulse, rise}).
+//   ford     SET 5 [FD] views: overBacks (28) | waterline (29) | bankTop (31, st.disc 1 still disc r 160 u + 11 floating flowers) | across (32) | side (33) | behind (34) | farBank (36, light DK, st.leash {slack 1..0, pulse, rise, from [x, y] = where the leash starts (the fist; default [640,1330]; slots.fist / leashFrom follow)}).
 //            st { drops 0..1 (20 drops off the horse), speed (current 260 px/s), rag 0|1 (the fog rag on the pole), blowout s (shot 35: seconds since the lantern flame leaned) }.
 //   farm     SET 6 [FL] views: shoulder (51, window grows with st.push 0..1 to 420 px) | yard (52) | close (53-56) | gate (58, fog crown st.crown 0..1 + st.slump 0..1). light "FC" for 55-58.
 //            st { flare s (shot 54: seconds since "home"), flameBend deg, dogChain 1 }.
@@ -1089,7 +1089,7 @@ export function meadow(cam, t = 0, st = {}) {
   for (let i = 0; i < 6; i++) { const f = 1 / (1 + i * 0.7), x = 540 - (140 + 360 * f), y = vy + 30 + (H - vy - 30) * f ** 1.1 * 0.8; back += railFence(x, y, 1.9 * f); }
   const kx = 640, ky = 1520; back += tongue(300 - (t * 90) % 800, 1380, 800, 260, 31, L.fog, { a: 0.95 }) + tongue(100 - (t * 160) % 900, 1560, 900, 220, 32, L.fog, { a: 0.95 }) + lanternPool(L, 380, 1700, { seed: 35 });
   slots = { horse: { x: 540, y: 1860, k: 4.2, back: 1 }, king: { x: kx, y: ky, h: 460 }, river: { x: 540, y: vy + 40 } };
-  back += fogCrown(kx, ky + 6, 320, 0, 4, L);
+  if (st.crown !== 0) back += fogCrown(kx, ky + 6, 320, 0, 4, L);   // crownOff (MISSING 9): st.crown 0 drops the static crown (default: it stays)
   mid = ph ? phKing(kx, ky, 460) + `<g opacity="0.5">${sk([[540, 1900], [540, 1560]], 320)}${dsc(480, 1330, 80)}${dsc(600, 1330, 90)}${sk([[480, 1420], [480, 1600]], 110)}${sk([[600, 1420], [600, 1600]], 130)}</g>` : "";
   return FRAMED(cam, back, mid, front, slots);
 }
@@ -1199,10 +1199,9 @@ export function ford(cam, t = 0, st = {}) {
   back += waterPaint(L, 1220, 1700, 4, cur, t, { base: mk(L.water, M.sky0, 0.22), moon: 0 }) + tongue(40, 1280, 420, 200, 75, L.fog, { a: 0.95 });
   back += bankPaint(L, [[-100, 1700], [380, 1560], [700, 1380], [W + 100, 1340], [W + 100, H + 50], [-100, H + 50]], [[-100, 1700], [380, 1560], [700, 1380], [W + 100, 1340]], 10, { bh: 56, nb: 90 }) + bankPaint(L, [[-100, 1860], [500, 1700], [W + 100, 1560], [W + 100, H + 50], [-100, H + 50]], [[-100, 1860], [500, 1700], [W + 100, 1560]], 11, { fill: L.bank[1], ink: 0, bh: 60, nb: 50 });
   back += [0, 1, 2, 3, 4].map((i) => `<path d="${LK.taper([[380 + i * 130, 1560 - i * 38], [350 + i * 130, 1680 - i * 38], [380 + i * 130, 1760 - i * 30]], 16, 4, 4, 60 + i)}" fill="${mk(M.dirtS, M.bark, 0.2)}" stroke="${INK}" stroke-width="1.6"/>`).join("");
-  const fist = { x: 640, y: 1330 }, king = { x: 300, y: 1340 };
+  const lz = st.leash ?? { slack: 1, pulse: 0 }, fist = lz.from ? { x: lz.from[0], y: lz.from[1] } : { x: 640, y: 1330 }, king = { x: 300, y: 1340 };   // leashFrom (MISSING 25): st.leash.from [x, y] = the real fist (default 640,1330)
   slots = { horse: { x: 640, y: 1540, k: 2.8 }, fist, king, leashFrom: fist };
   mid = ph ? phHorse(640, 1540, 2.8) + phKing(king.x, king.y, 360) : "";
-  const lz = st.leash ?? { slack: 1, pulse: 0 };
   front += leash(fist, { x: king.x + 60, y: king.y - 60 }, { t, slack: lz.slack, pulse: lz.pulse });
   front += fogBand(L, 1780, 100, 74, { count: 3, a: 0.85 });
   return FRAMED(cam, back, mid, front, slots);
