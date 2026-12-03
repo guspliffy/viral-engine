@@ -416,3 +416,8 @@ export function shotFrame(id, t, o = {}) {
   }
   return Q.svgFrame(Q.drawPlate(PP, cam, slots, { bg: o.bg }));
 }
+
+// ---------------------------------------------------------------- H: the helpers, read-only, for the per-plate row modules (bodom-p25-tent / -shore / -site / -gold.mjs)
+// Each of those modules owns its own SHOTS rows + shotFrame(id, t, o) in this file's pattern and imports H (never edits this file).
+export const H = { Q, T2: () => T2, T2call, KSIL, PLATE_INK, KIT_INK, FW, BAG, INKC, clamp, ez, f2, hash, wob, plateOf, placed, breathOf, headSvg, bagLow, lit, litc,
+  bodySvg, handSvg, blanketSvg, peopleSvg, lampFx, mothsFx, starsFx, flapRipples, tentSvg, brokenPole, tentOn, handOpen, proneSvg, sideSvg, printsSvg, sunSvg, carpSvg };
