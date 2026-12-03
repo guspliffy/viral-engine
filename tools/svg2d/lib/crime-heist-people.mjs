@@ -24,6 +24,10 @@
 //     side 1|-1 profile: near / far arm, prop (in front of the body), propBack (behind body and head; the far hand over it) [none]
 //     still [true for cops] (breath only) | breathP, breathK (fear: 2.2 s, 1.6) | older 1 (GUARD, shot 35b) | watch 1 (COP_T left wrist; GUARD wide strap)
 //     uniform parts are on by default for each who; glare etc. belong to the sets.
+//   v3 additions (3 Dec, MISSING APIs 1, 4, 9): P.gloveArm({ edge, at, wrist: [x,y], elbow?: [x,y], pose, handPx, rot, who: "cop_s"|"cop_t", bar?: { d, fill, kind, len, beam } }) -> svg in FRAME px (a navy sleeve in from the
+//     frame edge, black cuff band, the simple glove on the wrist; the wrist is the glove's origin, fingers point along the forearm + rot deg; logs the arm for armcheck; handPx / 200 = the hand scale as in P.arm).
+//     cast stairs: { rise: 0.19, run: 0.22, dir: -1 (down) | +1 (up) } with walk > 0 (front / 3-4 / back figures): boots plant on tread tops, the card follows the lower foot; P.stairsAt(who, stairs, walk) gives the numbers; P.HM = heights in m.
+//     cast e: { headphones: 1 }: a dark band round the back of the neck + two pads on the collar bones (front, back and profile views).
 //   Origin: feet at (0,0) between the shoes. Hand holds: the `hold` fist closes round a bar crossing the wrist at 120 px (rig rule); the bar is drawn for the sheets only.
 //   Flashlight, tape roll etc. are the sets' props (crime-heist-sets.mjs); a `hold` hand shows a plain bar.
 // HEADCHECK / ARMCHECK: every neck goes through limbs.attachedNeck with owner (logHead); every arm calls logArm once.
@@ -479,7 +483,7 @@ function ik2(S, W, L1, L2, hint, sd = 1) { let dx = W.x - S.x, dy = W.y - S.y, D
 // o: aw (sleeve width), hs (hand scale), sleeve, skin, pose, sd, bar, mirror, pat, cuff (a shirt cuff's colour), roll
 // (sleeves rolled to the elbow), root (true = ink the armhole end too: a shirt sleeve out of a waistcoat), garter
 function armS(S0, E, W, o) { const aw = o.aw, hs = o.hs, col = o.sleeve, a = Math.atan2(W.x - E.x, -(W.y - E.y)), pose = o.pose === "fist" ? "grip" : (o.pose || "open"), mir = o.mirror ?? (o.sd * Math.cos(a) < 0), dk = mix(col, "#1a1030", 0.5);
-  let s = `<g transform="translate(${n(W.x)},${n(W.y)}) rotate(${n(a * 180 / PI)}) scale(${ns((mir ? -1 : 1) * hs)},${ns(hs)})">${simpleHand(pose, o.skin, AK / hs, { barD: o.bar ? o.bar.d / hs : 34, barFill: o.bar && o.bar.fill, barBare: o.bar && o.bar.bare, barKind: o.bar && o.bar.kind, barLen: o.bar && o.bar.len ? o.bar.len / hs : 0, barFlip: o.bar && o.bar.flip, beam: o.bar && o.bar.beam, press: o.press, close: o.close, gl: o.gl })}</g>`;
+  let s = `<g transform="translate(${n(W.x)},${n(W.y)}) rotate(${n(a * 180 / PI + (o.handRot || 0))}) scale(${ns((mir ? -1 : 1) * hs)},${ns(hs)})">${simpleHand(pose, o.skin, AK / hs, { barD: o.bar ? o.bar.d / hs : 34, barFill: o.bar && o.bar.fill, barBare: o.bar && o.bar.bare, barKind: o.bar && o.bar.kind, barLen: o.bar && o.bar.len ? o.bar.len / hs : 0, barFlip: o.bar && o.bar.flip, beam: o.bar && o.bar.beam, press: o.press, close: o.close, gl: o.gl })}</g>`;
   const wsA = o.roll ? [1.04, 1.0, 0.9, 0.72, 0.6] : [1.04, 1.0, 0.94, 0.84, 0.74], T = tubeR([[S0.x, S0.y], [lerp(S0.x, E.x, 0.62), lerp(S0.y, E.y, 0.62)], [E.x, E.y], [lerp(E.x, W.x, 0.38 - 0.2 * (o.slide || 0)), lerp(E.y, W.y, 0.38 - 0.2 * (o.slide || 0))], (() => { const ov = o.over || 0, fl = Math.hypot(W.x - E.x, W.y - E.y) || 1; return ov ? [W.x + (W.x - E.x) / fl * ov, W.y + (W.y - E.y) / fl * ov] : [lerp(W.x, E.x, 0.55 * (o.slide || 0)), lerp(W.y, E.y, 0.55 * (o.slide || 0))]; })()], (o.over ? [1.0, 1.0, 0.98, 0.96, 0.94] : wsA).map((w) => w * aw), 3), N = T.d.length, m = Math.floor(N / 2);   // o.over: the too-long sleeve runs on past the wrist to the base of the finger lobes
   if (o.slide) { const F = tubeR([[lerp(W.x, E.x, 0.55 * o.slide), lerp(W.y, E.y, 0.55 * o.slide)], [W.x, W.y]], [aw * 0.6, aw * 0.5], 3); s += clo([...F.A, ...F.B.slice().reverse()], o.skin, { w: 2.6, ten: 0.9 });
     if (o.watch) { const wp = [lerp(W.x, E.x, 0.55 * o.slide * 0.7), lerp(W.y, E.y, 0.55 * o.slide * 0.7)], ax = Math.atan2(W.y - E.y, W.x - E.x) * 180 / PI;
@@ -501,6 +505,17 @@ function armS(S0, E, W, o) { const aw = o.aw, hs = o.hs, col = o.sleeve, a = Mat
   if (o.garter) s += lnS([T.A[2], T.B[2]], 3.2, o.garter, 0.95);
   return `<g>${s}</g>`; }
 
+// HEADPHONES round the neck (cast e.headphones: 1, MISSING 9): a dark band that runs up behind the neck, two pads (shell + cushion) resting on the collar bones beside the neck.
+// view "front" (X = the figure's x map, nw = neck half width, shY = the neck base y; 3/4 turns follow X) | "back" (the band across the back of the neck, the pads hidden) | "side" (td-based: the near pad under the ear, the band behind the neck)
+function phonesSvg(view, X, nw, shY, td = 0) {
+  const ik = INK, sw = (w) => n(w * AK * 1.1), shell = "#23232c", cush = "#4a4a58", hi = "#6a6c80";
+  const pad = (cx, cy, rx, ry, rot) => `<g transform="translate(${n(cx)},${n(cy)}) rotate(${n(rot)})"><ellipse cx="0" cy="0" rx="${n(rx)}" ry="${n(ry)}" fill="${shell}" stroke="${ik}" stroke-width="${sw(3)}"/><ellipse cx="${n(rx * 0.1)}" cy="0" rx="${n(rx * 0.62)}" ry="${n(ry * 0.74)}" fill="${cush}" stroke="${ik}" stroke-width="${sw(2)}"/><path d="M${n(-rx * 0.55)},${n(-ry * 0.5)}q${n(rx * 0.2)},${n(-ry * 0.3)} ${n(rx * 0.6)},${n(-ry * 0.34)}" fill="none" stroke="${hi}" stroke-width="${sw(2.4)}" stroke-linecap="round"/></g>`;
+  const band = (d) => `<path d="${d}" fill="none" stroke="${ik}" stroke-width="${sw(13)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${shell}" stroke-width="${sw(7)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${hi}" stroke-width="${sw(1.8)}" stroke-linecap="round" opacity="0.7" transform="translate(-1.5,-1.5)"/>`;
+  if (view === "back") return band(`M${n(X(-nw * 1.75))},${n(shY - 4)}Q${n(X(0))},${n(shY + 26)} ${n(X(nw * 1.75))},${n(shY - 4)}`);
+  if (view === "side") return band(`M${n(-td * 0.22)},${n(shY + 10)}Q${n(-td * 0.6)},${n(shY - 8)} ${n(-td * 0.34)},${n(shY - 34)}`) + pad(td * 0.1, shY + 20, 17, 25, -8);
+  let s = ""; for (const sd of [-1, 1]) s += band(`M${n(X(sd * nw * 1.95))},${n(shY + 10)}Q${n(X(sd * nw * 2.25))},${n(shY - 14)} ${n(X(sd * nw * 1.5))},${n(shY - 34)}`);
+  for (const sd of [-1, 1]) s += pad(X(sd * nw * 1.95), shY + 24, 17, 25, sd * 9);
+  return s; }
 // THE RIG, front / true 3/4 / back. o: who, H (height px), bw (shoulder width px, deltoid to deltoid), kind "pants" | "long"
 // (ankle skirt, gown, nightshirt) | "skirt" (a girl's knee dress), col, pat, skirtCol, waisted (a blouse tucked into a skirt
 // at the natural waist), gown (one piece from the shoulders), legs, knee (a boy's knee breeches), socks, shoe ("bare"),
@@ -702,6 +717,7 @@ export function fig(o) {
     if (o.fits) { for (let i = 0; i < 2; i++) s += lnS(M([[-hip * 0.62, waist - 34 + i * 8], [0, waist - 30 + i * 8], [hip * 0.62, waist - 34 + i * 8]]), 1.6, gd, 0.7) + btn(1, waist - 33, 2.6, "#d8c070");   // GUARD2: pull creases at the lowest button
       if (o.who === "guard2") s += blob(M([[-chest * 0.64, shB + tH * 0.3], [-chest * 0.22, shB + tH * 0.3], [-chest * 0.22, shB + tH * 0.46], [-chest * 0.43, shB + tH * 0.5], [-chest * 0.64, shB + tH * 0.46]]), mix(col, "#ffffff", 0.06), 2, "", 0.4) + lnS(M([[-chest * 0.46, shB + tH * 0.22], [-chest * 0.44, shB + tH * 0.42]]), 3, "#243a6a", 1) + elp(pt(-hip * 0.9, waist + 62)[0], waist + 64, 13, 21, mix(legs, "#ffffff", 0.12), OP(0.75)); } }
   if (!back && o.crew) { s += blob(M([[-nw * 1.15, shY - 8], [nw * 1.15, shY - 8], [nw * 0.8, shY + 12], [0, shY + 18], [-nw * 0.8, shY + 12]]), o.under, 2.2, "", 0.6) + lnS(M([[-nw * 1.2, shY - 4], [-nw * 0.8, shY + 14], [0, shY + 22], [nw * 0.8, shY + 14], [nw * 1.2, shY - 4]]), 5, mix(col, "#14102a", 0.3), 0.9); }   // the older GUARD: a plain dark crew-neck jumper over a grey T-shirt edge
+  if (o.e && o.e.headphones) s += phonesSvg(back ? "back" : "front", (x) => X(x, shY), nw, shY);
   if (hcCur) HC.rec.push({ kind: "fig", who: o.who, tag: HC.tag, T: HT, cur: hcCur, neck: neckO, torso: torP, pose: o.pose || (wk ? "walk" : "stand"), back });
   s += lap;
   if (o.prop) s += o.prop;
@@ -773,6 +789,7 @@ export function sideFig(o = {}) {
   if (Wd.chain) s += lnS([[td * (0.9 + belly), shB + tH * 0.7], [td * (0.6 + belly), shB + tH * 0.8], [td * 0.3, shB + tH * 0.7]], 3, "#e8c860");
   if (Wd.jacket === "patrol") { const wb = waist - 0.03 * H; s += blob([[td * (0.82 + belly), wb], [td * 0.58, waist + H * 0.01], [-td * 0.62, waist + H * 0.01], [-td * 1.05, wb]], "#151a30", 2.4, "", 0.4) + blob([[td * 0.08, shY - 8], [td * 0.4, shY - 10], [td * 0.46, shY + 4], [td * 0.2, shY + 8]], "#9fb4d2", 0) + blob([[td * 0.7, wy - 4], [td * 0.78, wy - 4], [td * 0.78, wy + 12], [td * 0.7, wy + 12]], SILV, 1.4, "", 0.2)
     + blob([[-td * 0.1, wy + 2], [-td * 0.5, wy + 2], [-td * 0.5, wy + 38], [-td * 0.1, wy + 38]], GLOVE, 1.8, "", 0.4); }
+  if (o.e && o.e.headphones) s += phonesSvg("side", null, nw, shY, td);
   if (hcCur) HC.rec.push({ kind: "side", who, tag: HC.tag, T: HT, cur: hcCur, neck: neckO, torso: [...front, ...(pants && !Wd.coat ? [[td * (0.8 + belly), waist - 2], [-td * 0.84, waist - 2]] : bot), ...backP], pose: "side" });
   s += g((HC.old ? HL.back : "") + HL.mid + HL.face, HT);
   s += (o.prop || "") + armP(o.near, false) + (o.over || "");
@@ -816,12 +833,24 @@ export const figGeo = (who, H = 760, sit = false, seat = 215) => { const d = HD[
 export const geo = (who, o = {}) => figGeo(who, castH(who, o), o.pose === "chair" ? "chair" : o.pose === "floor" ? "floor" : o.pose === "sit", o.seat ?? 215);
 // head px (chin to crown, no cap) -> card scale K
 export const kFor = (who, headPx) => headPx / (2.05 * HD[who].hh);
+// STAIRS (cast o.stairs = { rise: 0.19, run: 0.22, dir: -1 }, MISSING 4; front / 3-4 / back figures, not the profile): the walk phase plants each boot on a tread top. One cycle (walk 0..1) = two treads; o.walk must be > 0 (0 = standing).
+// dir -1 = going DOWN (each tread 'rise' m lower), +1 = going UP. Tread 0 is where the planted foot stands at walk 0; the other foot starts on tread -1 (the one behind). Tread j's top is dir * rise * j above tread 0.
+// The foot that is planted stays on its tread; the other swings two treads ahead (a 0.06 m arc) and lands at the next half cycle (heel-first is the board's sound, not drawn). The card's floor (y 0) follows the LOWER foot,
+// so the whole card moves with the body: place the card with its feet on tread 0's top; the lib shifts the picture down (going down) or up by the lower foot's height. stairsAt() gives the numbers (metres, tread top heights) for the board.
+export const HM = { cop_s: 1.74, cop_t: 1.88, guard: 1.78, guard2: 1.80, morning: 1.78 };   // the heights in metres the heist boards scale by
+export function stairsAt(who, st, walk, o = {}) {
+  const rise = st.rise ?? 0.19, dir = st.dir ?? -1, ppm = castH(who, o) / HM[who], s2 = 2 * walk, m = Math.floor(s2), u = s2 - m, h = (j) => dir * rise * j;
+  const hp = h(m), hs = lerp(h(m - 1), h(m + 1), ease(u)) + 0.06 * Math.sin(PI * u), plantedSd = m % 2 === 0 ? 1 : -1, hb = Math.min(hp, hs);
+  const F = { [plantedSd]: hp, [-plantedSd]: hs };   // foot heights in metres above tread 0
+  return { hb, dy: -hb * ppm, feetH: [(F[-1] - hb) * ppm, (F[1] - hb) * ppm], foot: { L: F[-1], R: F[1] }, planted: plantedSd, tread: m }; }
 export function cast(who, o = {}) {
   const ak0 = AK; if (o.k) AK = inkAK(who, o.k);
+  let stDy = 0; if (o.stairs && !o.side && o.walk) { const S = stairsAt(who, o.stairs, o.walk, o); o = { ...o, feetH: S.feetH }; stDy = S.dy; }
   let body;
   if (o.side) { const sf = sideFig({ who, ...o }); body = o.side < 0 ? g(sf, { sx: -1, sy: 1 }) : sf; }
   else { const w = W_[who](o); body = fig({ who, ...w, ...o, e: { ...(w.e || {}), ...(o.older ? { older: 1 } : {}), ...(o.e || {}) } }); }
   AK = ak0;
+  if (stDy) body = `<g transform="translate(0,${n(stDy)})">${body}</g>`;
   return inSet(rimOf(body, o), who, o);
 }
 // ---- INK + SET LIGHT (F5). The outline does not grow with the card: 3 frame px for heads up to 450 px, 4 px above, 2.2 px under 100 px.
@@ -857,6 +886,20 @@ function inSet(svg, who, o) { let s = svg; const W = W_[who](o), cs = o.contact 
 function rimOf(svg, o) { if (!o.rim) return svg; const id = uid("rim"), w = o.rimW ?? 3, dx = -(o.rimSide ?? -1) * w * -1;   // the mask is shifted AWAY from the light; what the shifted mask misses is the lit strip
   return `<filter id="${id}" x="-20%" y="-10%" width="140%" height="120%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${n(-(o.rimSide ?? -1) * w)}" dy="0" result="sh"/><feComposite in="SourceAlpha" in2="sh" operator="out" result="rm"/><feFlood flood-color="${o.rim}" result="fc"/><feComposite in="fc" in2="rm" operator="in" result="rim"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="rim"/></feMerge></filter><g filter="url(#${id})">${svg}</g>`; }
 export const glove = (pose = "open", k = 1) => simpleHand(pose, GLOVE, 1 / k, { gl: 1 });
+// ---- gloveArm (MISSING 1): a gloved cop forearm coming in from a frame edge, in FRAME px (no card scale). The rig's own armS (one tapered navy sleeve, a black cuff band, the simple glove on the wrist), logged for armcheck.
+//   gloveArm({ edge: "left"|"right"|"top"|"bottom", at: 0..1 (where on that edge the sleeve starts), wrist: [x, y] (frame px), elbow?: [x, y] (a bend; default straight),
+//     pose: "open"|"grip"|"pinch"|"palm"|"hold"|"thumb", handPx: the hand's size (same scale as the P.arm fallback: handPx / 200), rot: degrees, extra turn of the hand about the wrist (default 0),
+//     who: "cop_s" (default, wide sleeve) | "cop_t" (thin, short sleeve), bar?: { d, fill, kind, len, beam } (hold: the prop's thickness px), press?, close? (thumb / pinch), mirror? (flip the hand) }) -> svg
+export function gloveArm(o = {}) {
+  const edge = o.edge || "bottom", at = o.at ?? 0.7, R = rootPoint({ edge, at }), Wp = o.wrist || [540, 960], W = { x: Wp[0], y: Wp[1] }, hs = Math.max(0.1, (o.handPx ?? 240) / 200);
+  const thin = o.who === "cop_t", aw = hs * (thin ? 150 : 172), E = o.elbow ? { x: o.elbow[0], y: o.elbow[1] } : { x: (R.x + W.x) / 2, y: (R.y + W.y) / 2 };
+  const a = Math.atan2(W.x - E.x, -(W.y - E.y)), want = o.side != null ? -o.side : (W.x > 540 ? -1 : 1), cs = Math.cos(a);
+  const mir = o.mirror ?? (Math.abs(cs) > 0.3 ? Math.sign(-cs) !== want : Math.sin(a) < 0), sd = (mir ? -1 : 1) * (Math.cos(a) < 0 ? -1 : 1) || 1;   // armS mirrors when sd * cos(a) < 0: pass mirror explicitly
+  const bar = o.bar ? { ...o.bar, d: o.bar.d ?? 34 } : null, pose = o.pose || "open";
+  logArm({ owner: "gloveArm." + (o.who || "cop_s") + "." + edge, shoulder: [R.x, R.y], elbow: [E.x, E.y], wrist: [W.x, W.y], k: 1, headH: null, handLen: 190 * hs, sleeveW: aw, cuff: [W.x, W.y], glove: [W.x, W.y], holding: pose === "hold" || pose === "pinch", edge: true });
+  const ink0 = AK; AK = 1;
+  const svg = armS(R, E, W, { aw, hs, sleeve: NAVY, skin: GLOVE, gl: true, pose, sd, mirror: mir, handRot: o.rot || 0, bar, cuff: GLOVE, cuffLen: thin ? 4 : 2, press: o.press, close: o.close });
+  AK = ink0; return svg; }
 
 // ================================================================ HEIST HEAD PARTS (section 0: cap8, brim, tape, sweat, press, scallops, older)
 const CAP = { crown: "#1d2340", band: "#11141f", visor: "#0c0d14", hi: "#5a6488", silver: SILV, silverD: SILV_D };

@@ -19,6 +19,10 @@
 //     GH.sets.graves   o: fade 0..1 (silhouettes 1 -> 0, stones 0 -> 1)
 //     GH.sets.isabella o: flick (seeded by t)
 //     GH.sets.plain    (35b backdrop)
+//   v3 options (3 Dec, MISSING APIs 2-8, 10): dutch o.canvasLift 0..1 (the lifted canvas rises 0.70 -> 1.00 m, folds slide; with o.canvas), o.etchOff [dx,dy,dz] m (the etching leaves its nail, pale ghost stays);
+//     gallery o.eagleOff (hides the finial, the pole stays); office o.tear 0..1 (printout hangs from the printer's tear bar, tears off up and to the right; 31b draws it hanging by default); plain o.keyX px (default 900, < 540 mirrors);
+//     lobby: cinder lines are culled on walls that face away from the lens. GH.walletClose / GH.tapePOV take o.hand(x, y, rot, s) -> svg (the board's P.gloveArm) instead of the floating glove (GH.shot passes over.hand).
+//     GH.props.keyRing({ drop 0..1, t }): ring + 5 keys, ORIGIN = the top of the ring (the fist's bar point), keys hang down, ~125 px tall; drop = tilt, slip, fall.
 //   Close-ups fn(t, o) -> SVG in frame px: GH.cctvFeed, GH.sensorLog, GH.walletClose, GH.tapePOV.
 //   Props (design px, 1 px = 1 mm unless said, origin named per prop): GH.props.{maglite, cuffs, tape, wallet, knife, vhs, ...}; GH.torch(K, from, dir, ...).
 //   Art (design px, 1 px = 1 mm, origin = centre): GH.art.{giltFrame(w,h,border,o), cutEdges(w,h,o), shards(n,seed,area), storm, concert, selfPortrait,
@@ -177,7 +181,8 @@ const LAMP = [-0.72, 0.95, 4.22], LAMPPT = [-0.70, 0.93, 4.22];   // gooseneck o
 function lobbyLights(o) { const open = o.state === "open", door = clamp(o.door ?? (open ? 0.8 : 0));
   return [Lt("lobby", [-1.5, 2.7, 2.0], { R: 2.8, k: 0.3, hot: "#d8e8ff", gr: 260, glow: 0 }), Lt("lobby", LAMPPT, { R: 1.5, k: 0.95, hot: "#ffcf7a", gr: 90 }), Lt("lobby", [-0.45, 1.0, 4.5], { R: 1.2, k: 0.3, hot: "#b8c8b0", gr: 240, glow: 0 }),
     Lt("street", [0.1, 1.3, 0.6], { R: 3.4, k: open ? 0.9 * Math.min(1, door * 1.5) : 0.3, hot: "#cfe4ff", gr: 300, glow: 0 }), Lt("lobby", [1.0, 1.6, 2.4], { R: 2.6, k: 0.12, hot: "#cfe0ff", glow: 0 })]; }
-function cinder(K, ax, c, u0, u1, y0, y1, col, wpx = 1.6, op = 0.5) {   // courses 0.2 m, joints 0.4 m, no cracks
+function cinder(K, ax, c, u0, u1, y0, y1, col, wpx = 1.6, op = 0.5, nr = null) {   // courses 0.2 m, joints 0.4 m, no cracks. nr (MISSING 8): the wall's inward normal; a wall facing away from the lens draws nothing (as lit() does), so no cinder lines cross faces from a camera behind the wall
+  if (nr && vdot(nr, vsub(K.C, [ax === "z" ? (u0 + u1) / 2 : c, (y0 + y1) / 2, ax === "z" ? c : (u0 + u1) / 2])) <= 0) return "";
   const S = []; for (let y = y0 + 0.2; y < y1 - 0.01; y += 0.2) S.push([ax === "z" ? [u0, y, c] : [c, y, u0], ax === "z" ? [u1, y, c] : [c, y, u1]]);
   let r = 0; for (let y = y0; y < y1 - 0.01; y += 0.2, r++) for (let u = u0 + (r % 2 ? 0.2 : 0.4); u < u1; u += 0.4) S.push([ax === "z" ? [u, y, c] : [c, y, u], ax === "z" ? [u, y + 0.2, c] : [c, y + 0.2, u]]);
   return segs3(K, S, col, wpx, op); }
@@ -193,7 +198,7 @@ export function lobby3(K, t, o = {}) {
   s += poly3(K, [[-0.6, 0.004, 0.05], [0.6, 0.004, 0.05], [0.6, 0.004, 0.95], [-0.6, 0.004, 0.95]], "#16141e", 0.92) + segs3(K, Array.from({ length: 12 }, (_, i) => [[-0.58, 0.006, 0.1 + i * 0.07], [0.58, 0.006, 0.1 + i * 0.07]]), "#3a3848", 2, 0.7);
   // walls: painted cinder block cream, dado stripe, skirting
   const walls = [["z", 0, B.x0, B.x1, [0, 0, 1]], ["z", B.z1, B.x0, B.x1, [0, 0, -1]], ["x", B.x0, 0, B.z1, [1, 0, 0]], ["x", B.x1, 0, B.z1, [-1, 0, 0]]];
-  for (const [ax, c, u0, u1, nr] of walls) { s += lit(K, Ls, WQ(ax, c, u0, u1, 0, B.h), nr, "#7a96e0", 1200 + c * 3); s += cinder(K, ax, c, u0, u1, 0, B.h, "#2e3a66", 1.5, 0.42);
+  for (const [ax, c, u0, u1, nr] of walls) { s += lit(K, Ls, WQ(ax, c, u0, u1, 0, B.h), nr, "#7a96e0", 1200 + c * 3); s += cinder(K, ax, c, u0, u1, 0, B.h, "#2e3a66", 1.5, 0.42, nr);
     s += lit(K, Ls, WQ(ax, c, u0, u1, 0.9, 1.0), nr, "#6a5060", 1210) + lit(K, Ls, WQ(ax, c, u0, u1, 0, 0.1), nr, "#2a2a40", 1220); }
   // ceiling: 0.6 m tile grid, one panel OFF and one night panel ON at 25 %
   s += lit(K, Ls, [[B.x0, B.h, 0], [B.x1, B.h, 0], [B.x1, B.h, B.z1], [B.x0, B.h, B.z1]], [0, -1, 0], "#7e88b0", 1300);
@@ -596,12 +601,12 @@ export function courtyard3(K, t, o = {}) {
 const DR = { x0: -4, x1: 4, z0: 0, z1: 9, h: 4.4 };
 // F8: the cut canvas, peeled up off its stretcher by two gloves (18a/c/e). A billboard 900 screen px wide at the pool point (the Storm's 4:5 sheet), 5 bend bands, the top-right corner folded back to show the painted side,
 // the stretcher bars below. paint = 1: the painted side faces us (18e: the boat ~250 px). The gloves are the people lib's: top-right corner (peeled) and top-left corner (the torch glove).
-function liftedCanvas(K, c, wPx, paint) {
-  const k = pxAt(K, c); if (!k) return ""; const wM = wPx / k, mpp = wM / 1280, O = vadd(vadd(c, K.r, -wM / 2), K.u, 1600 * mpp / 2);
+function liftedCanvas(K, c, wPx, paint, lift = null) {   // lift = null: the old picture. lift 0..1 (dutch3 canvasLift): c is the TOP of the lift, the centre y = c[1] - 0.30 * (1 - lift) (0.70 -> 1.00), the fold bands slide down 40 px * lift
+  if (lift != null) c = [c[0], c[1] - 0.30 * (1 - lift), c[2]]; const ph = 40 * (lift ?? 0), k = pxAt(K, c); if (!k) return ""; const wM = wPx / k, mpp = wM / 1280, O = vadd(vadd(c, K.r, -wM / 2), K.u, 1600 * mpp / 2);
   return onPlane(K, O, K.r, vs(K.u, -1), mpp, () => { const id = uid("lc"), ids = uid("lb"), poly = [[-20, -140], [330, -90], [640, -70], [960, -100], [1300, -160], [1290, 1600], [0, 1600]];
     let m = rc(-40, 1500, 1360, 140, "#5a3e22") + rc(-40, 40, 70, 1600, "#5a3e22") + rc(1250, 40, 70, 1600, "#5a3e22");   // the stretcher's bars show at the bottom and the sides
     m += `<clipPath id="${id}"><path d="${tp(poly)}"/></clipPath><g clip-path="url(#${id})">` + (paint ? storm() : rc(0, -200, 1300, 1900, "#bcab82") + rc(0, 0, 36, 1600, "#3a4a3a") + rc(1244, 0, 36, 1600, "#3a4a3a"));
-    for (let i = 0; i < 5; i++) { const y = 150 + i * 300 + (i % 2) * 30; m += `<defs><linearGradient id="${ids}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0610" stop-opacity="0"/><stop offset="0.45" stop-color="#0a0610" stop-opacity="0.34"/><stop offset="0.55" stop-color="#fff6dc" stop-opacity="0.2"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient></defs><path d="M-20,${y}Q640,${y + (i % 2 ? 40 : -40)} 1300,${y + 8}V${y + 120}Q640,${y + 150 + (i % 2 ? 40 : -40)} -20,${y + 112}Z" fill="url(#${ids}${i})"/>`; }
+    for (let i = 0; i < 5; i++) { const y = 150 + i * 300 + (i % 2) * 30 + ph; m += `<defs><linearGradient id="${ids}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0610" stop-opacity="0"/><stop offset="0.45" stop-color="#0a0610" stop-opacity="0.34"/><stop offset="0.55" stop-color="#fff6dc" stop-opacity="0.2"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient></defs><path d="M-20,${y}Q640,${y + (i % 2 ? 40 : -40)} 1300,${y + 8}V${y + 120}Q640,${y + 150 + (i % 2 ? 40 : -40)} -20,${y + 112}Z" fill="url(#${ids}${i})"/>`; }
     m += `</g><path d="${tp(poly)}" fill="none" stroke="#1c1a28" stroke-width="6"/>`;
     m += `<path d="M1300,-160L1000,-98L1260,230Z" fill="#46503a" stroke="#1c1a28" stroke-width="6"/><path d="M1290,-120L1060,-90L1250,170Z" fill="#6a7a5a"/>`;   // the corner peeled back: the painted side shows
     return m; }, { minZ: 0.3 }); }
@@ -629,9 +634,10 @@ export function dutch3(K, t, o = {}) {
   S.add([1.4, 0.8, 8.8], bx(K, Ls, [0.4, 0, 8.75], [2.4, 1.6, 9], "#a8a296", 5500) + bx(K, Ls, [0.3, 1.6, 8.7], [2.5, 1.68, 9], "#c8c0b0", 5501) + poly3(K, WQ("z", 8.745, 0.8, 2.0, 0.2, 1.3), "#14121a", 1) + bx(K, Ls, [0.7, 0.0, 8.5], [2.1, 0.08, 8.74], "#c8a040", 5502) + [0.8, 1.9].map((x, i) => cylA(K, Ls, [x, 1.68, 8.85], [0, 1, 0], 0.07, 0.22, "#d8e0f0", 5510 + i, { cap: "#3a5a9a" })).join(""), 0.1);
   for (const x of [-3.3, 2.9]) S.add([x, 2.4, 8.9], bx(K, Ls, [x - 0.08, 2.3, 8.88], [x + 0.08, 2.6, 8.97], "#c89a3a", 5520, { w: 1.4 }) + [-0.08, 0.08].map((d) => bulb(K, [x + d * 2, 2.62, 8.82], 0.025, "#fff0c0")).join("") + glowPx(K, [x, 2.6, 8.8], 100, "#ffcf7a", 0.6 * sc + 0.2), 0.2);
   // right wall: the Self-Portrait (outer 1.13 x 1.29) + the etching under it, the walnut cabinet; shot 21 leans the portrait on the cabinet
-  const spx = 3.98;
-  if (!o.spOff) { s += onWall(K, "x", spx - 0.005, 6.2 + 0.565, 2.0 + 0.645, 0.001, () => giltFrame(730, 890, 200, { moon: true }) + `<g transform="translate(200,200)">${selfPortrait()}</g>`); s += onWall(K, "x", spx - 0.005, 6.2 + 0.09, 1.2 + 0.1, 0.0001 * 10, () => `<rect width="180" height="200" fill="#16161c"/><rect x="10" y="10" width="160" height="180" fill="none" stroke="#c8a040" stroke-width="3"/><rect x="25" y="25" width="130" height="150" fill="#ece0c4"/><g transform="translate(60,70) scale(0.1)">${etching()}</g>`); }
-  else { s += onWall(K, "x", spx - 0.005, 6.2 + 0.09, 1.2 + 0.1, 0.001, () => `<rect width="180" height="200" fill="#16161c"/><rect x="25" y="25" width="130" height="150" fill="#ece0c4"/><g transform="translate(60,70) scale(0.1)">${etching()}</g>`) + onPlane(K, [3.35 + 0.29, 1.26, 8.465], [0, 0, -1], [-Math.sin(13 * D2R), -Math.cos(13 * D2R), 0], 0.001, () => giltFrame(730, 890, 200, { moon: true }) + `<g transform="translate(200,200)">${selfPortrait()}</g>`); }
+  const spx = 3.98, eo = Array.isArray(o.etchOff) ? o.etchOff : null;   // etchOff [dx, dy, dz] (MISSING 5, metres, world axes): the etching leaves its nail in the glove; the wall keeps a pale ghost of the frame
+  const etchS = (build) => eo ? onWall(K, "x", spx - 0.005, 6.2 + 0.09, 1.2 + 0.1, 0.001, () => `<rect width="180" height="200" fill="#7a4650" opacity="0.5"/><circle cx="90" cy="14" r="4" fill="#1c1a28"/>`) + onPlane(K, [spx - 0.005 + eo[0], 1.3 + eo[1], 6.29 + eo[2]], [0, 0, -1], [0, -1, 0], 0.001, build, { nr: [-1, 0, 0] }) : onWall(K, "x", spx - 0.005, 6.2 + 0.09, 1.2 + 0.1, 0.001, build);
+  if (!o.spOff) { s += onWall(K, "x", spx - 0.005, 6.2 + 0.565, 2.0 + 0.645, 0.001, () => giltFrame(730, 890, 200, { moon: true }) + `<g transform="translate(200,200)">${selfPortrait()}</g>`); s += etchS(() => `<rect width="180" height="200" fill="#16161c"/><rect x="10" y="10" width="160" height="180" fill="none" stroke="#c8a040" stroke-width="3"/><rect x="25" y="25" width="130" height="150" fill="#ece0c4"/><g transform="translate(60,70) scale(0.1)">${etching()}</g>`); }
+  else { s += etchS(() => `<rect width="180" height="200" fill="#16161c"/><rect x="25" y="25" width="130" height="150" fill="#ece0c4"/><g transform="translate(60,70) scale(0.1)">${etching()}</g>`) + onPlane(K, [3.35 + 0.29, 1.26, 8.465], [0, 0, -1], [-Math.sin(13 * D2R), -Math.cos(13 * D2R), 0], 0.001, () => giltFrame(730, 890, 200, { moon: true }) + `<g transform="translate(200,200)">${selfPortrait()}</g>`); }
   S.add([3.7, 0.95, 7.9], bx(K, Ls, [3.45, 0, 7.2], [4.0, 1.9, 8.6], "#5a3a22", 5600, { grain: "left" }) + bx(K, Ls, [3.42, 1.9, 7.2], [4.0, 1.95, 8.6], "#4a2e1a", 5601) + cylA(K, Ls, [3.7, 1.95, 7.8], [0, 1, 0], 0.01, 0.2, "#c8a040", 5602), 0.1);
   // the display easel table + the double-sided easel: THE CONCERT (faces +x), Flinck behind; two Italian chairs; the arch door
   S.add([-3.0, 0.4, 4.3], bx(K, Ls, [-3.3, 0.74, 3.7], [-2.7, 0.78, 4.9], "#4a3020", 5700) + [[-3.28, 3.72], [-2.72, 3.72], [-3.28, 4.88], [-2.72, 4.88]].map(([x, z], i) => bx(K, Ls, [x - 0.03, 0, z - 0.03], [x + 0.03, 0.74, z + 0.03], "#3a2414", 5701 + i)).join("") + bx(K, Ls, [-3.04, 0.78, 3.9], [-2.96, 1.9, 4.7], "#4a3020", 5710), 0.1);
@@ -642,7 +648,7 @@ export function dutch3(K, t, o = {}) {
   if (o.poster) s += onPlane(K, [-2.7 - 0.3, 1.75, 7.6], [1, 0, 0], [0, -1, 0], 0.001, () => `<rect x="-20" y="0" width="640" height="900" fill="#6a4a2a"/>` + poster()) + rodI(K, [-3.0, 0, 7.7], [-2.7, 1.5, 7.62], 0.04, "#6a4a2a") + rodI(K, [-2.4, 0, 7.7], [-2.7, 1.5, 7.62], 0.04, "#6a4a2a");
   if (mor || st === "heist") { s += poly3(K, [[-1.9, 0.004, 7.9], [-1.2, 0.004, 7.9], [-1.2, 0.004, 7.3], [-1.9, 0.004, 7.3]], "#3a2a1e", 0.9) + onPlane(K, [-2.2, 0.006, 8.1], [1, 0, 0], [0, 0, -1], 0.001, () => (mor ? shards(56, 7, [0, 0, 1700, 800]) : shards(56, 7, [0, 0, 1400, 1100])), { nr: [0, 1, 0] }); }
   s += S.out();
-  if (o.canvas) s += liftedCanvas(K, [-1.5, 1.0, 7.4], 900, o.canvas === 2);
+  if (o.canvas) s += liftedCanvas(K, [-1.5, 1.0, 7.4], 900, o.canvas === 2, o.canvasLift == null ? null : Math.max(0, Math.min(1, o.canvasLift)));   // canvasLift 0..1 (MISSING 2): centre y 0.70 -> 1.00 (omitted = 1.00, the old picture)
   for (const p of o.pools || []) s += pool3(K, p.p, p.U || [1, 0, 0], p.V || [0, 1, 0], p.r ?? 0.9, p.warm ? WARM : "#e6eeff", p.op ?? 0.55);
   if (o.torch) s += torch(K, o.torchFrom || [-3.0, 1.5, 4.0], o.torchDir || [0.4, 0.2, 1], 6, t, { warm: true, seed: 9 });
   s += marks(K, o.marks) + grade(K, Ls, mor ? "morning" : "gallery", o.amt ?? (mor ? 0.04 : 0.5), [[[-1.5, 2.2, 8.5], 1.8, 0.45]]);
@@ -662,7 +668,7 @@ export function gallery3(K, t, o = {}) {
     const th = hang * D2R / 7 * 7, dx0 = a * fw * 1000 - fw * 500, dy0 = b * fh * 1000 - fh * 500, dx = dx0 * Math.cos(th) - dy0 * Math.sin(th), dy = dx0 * Math.sin(th) + dy0 * Math.cos(th), pu = fw * 500 + dx, pv = fh * 500 + dy;
     const P = [fx - 0.001, fy + fh / 2 - pv / 1000 + 0.03, fz + fw / 2 - pu / 1000 + 0.048];
     s += onPlane(K, [P[0], P[1] + 0.05, P[2] + 0.08], [0, 0, -1], [0, -1, 0], 0.001, () => (toCam(K, P)[2] < 1.2 ? `<rect x="0" y="0" width="256" height="160" fill="#c89a3a"/><path d="M0,24H256M0,136H256" stroke="#8a6420" stroke-width="6" opacity="0.7"/>` : "") + (toCam(K, P)[2] < 1.2 ? Array.from({ length: 5 }, (_, k) => `<circle cx="${20 + k * 54}" cy="${k % 2 ? 140 : 18}" r="9" fill="#e0b84a"/>`).join("") : "") + `<g transform="translate(128,80) rotate(${n(hang)})"><rect x="-48" y="-30" width="96" height="60" rx="6" fill="#d6a84a" stroke="#1c1a28" stroke-width="4"/><rect x="-42" y="-24" width="84" height="12" fill="#f0d07a" opacity="0.55"/>${i >= scr ? `<circle r="30" fill="#c8923a" stroke="#1c1a28" stroke-width="4"/><circle r="22" fill="#e0b050"/><path d="M-26,-2H26" stroke="#1c1a28" stroke-width="8" stroke-linecap="round"/><circle cx="-12" cy="-14" r="5" fill="#fff6dc"/>` : `<circle r="22" fill="#16161c" stroke="#6a4a1a" stroke-width="4"/>`}</g>`, { nr: [-1, 0, 0], minZ: 0.05 }); });
-  s += rodI(K, [1.17, 2.28, 6.0], [1.15, 2.62, 6.0], 0.025, "#c8923a") + onPlane(K, [1.15, 2.42, 6.0 + 0.125], [0, 0, -1], [0, -1, 0], 0.001, () => eagle({ snap: o.snap ?? 0 }), { nr: [-1, 0, 0], minZ: 0.05 });
+  s += rodI(K, [1.17, 2.28, 6.0], [1.15, 2.62, 6.0], 0.025, "#c8923a") + (o.eagleOff ? "" : onPlane(K, [1.15, 2.42, 6.0 + 0.125], [0, 0, -1], [0, -1, 0], 0.001, () => eagle({ snap: o.snap ?? 0 }), { nr: [-1, 0, 0], minZ: 0.05 }));   // eagleOff (MISSING 6): the finial is in the glove (the board draws GH.props.eagle in the palm); its pole stays
   s += pool3(K, [1.15, 1.75, 6.0], [0, 0, 1], [0, 1, 0], 0.9, COLD, 0.2) + pool3(K, [0.5, 0, 5.8], [1, 0, 0], [0, 0, 1], 0.9, "#b9cdf0", 0.25);
   if (o.screwsOnFloor) for (let i = 0; i < o.screwsOnFloor; i++) s += `${(() => { const q = proj(K, [0.9 - i * 0.1, 0.01, 5.7 + i * 0.12]); return q ? glint(q[0], q[1], 30, "#fff6dc") + `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="24" ry="12" fill="#d6a84a" stroke="#1c1a28" stroke-width="3"/><path d="M${n(q[0] - 16)},${n(q[1])}h32" stroke="#1c1a28" stroke-width="4"/>` : ""; })()}`;
   if (o.screwdriver) { const tip = [1.172, 1.33, 5.622], tw = 0.4 * Math.sin(t * 5), dir = vnorm([-0.9, 0.4 + tw * 0.1, -0.2]), sh = vadd(tip, dir, 0.11), hd = vadd(sh, dir, 0.1); s += rodI(K, tip, sh, 0.006, "#c8ccd4") + rodI(K, sh, hd, 0.032, "#e8742a") + rod(K, vadd(sh, dir, 0.02), vadd(sh, dir, 0.09), 0.012, "#ffb070", { op: 0.6 }); }   // 23a: the driver in the slot of the lower plate
@@ -732,12 +738,31 @@ export function phone(o = {}) {   // 1970s desk phone 200 x 80 base: a sloped bo
   s += `<path d="M-14,-26Q-14,-40 8,-40H192Q214,-40 214,-26V-18Q214,-8 192,-8H8Q-14,-8 -14,-18Z" fill="#cbbf9f" stroke="#1c1a28" stroke-width="4"/><path d="M-4,-33H204" stroke="#fff6dc" stroke-width="4" opacity="0.6"/><ellipse cx="8" cy="-24" rx="22" ry="20" fill="#bdb18f" stroke="#1c1a28" stroke-width="3"/><ellipse cx="192" cy="-24" rx="22" ry="20" fill="#bdb18f" stroke="#1c1a28" stroke-width="3"/>`;
   let d = ""; for (let i = 0; i < 12; i++) { const x = -20 - i * 9, y = 60 + i * 2.5; d += `<ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="none" stroke="#1c1a28" stroke-width="7"/><ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="none" stroke="#8a7a5a" stroke-width="3.6"/>`; }
   return s + d; }
+export function keyRing(o = {}) {   // MORNING's keys (33a): a steel split ring 44 mm across + 5 keys hanging 62-78 mm (brass, steel, one with a red plastic head, one flat dark). ~125 px tall in all.
+  // ORIGIN = the TOP of the ring, the point the fingers close on: put it on the fist's bar point (hand space (0, -120) of the glove / skin hand, see limbs.barAt), the keys hang down (+y) under the fist.
+  // o.drop 0..1 (default 0 = held, hanging, swaying a hair): 0-0.2 the ring tilts and the keys slide off the fingers, 0.2-1 they FALL (gravity ease, 900 px = 0.9 m, turning 42 deg, the fan opening), no resting pose.
+  const dr = clamp(o.drop ?? 0), u2 = clamp((dr - 0.2) / 0.8), fall = 900 * u2 * u2, tilt = ease(clamp(dr / 0.2)) * 14 + 42 * u2, open = 1 + 0.45 * u2, sw = dr < 0.2 ? Math.sin((o.t ?? 0) * 3) * 1.2 : 0;
+  const ink = "#1c1a28", key = (a, len, col, head, i) => `<g transform="rotate(${n(a * open)} 0 44)"><g transform="translate(0,58)"><rect x="-5" y="0" width="10" height="${len - 20}" rx="2" fill="${col}" stroke="${ink}" stroke-width="2.4"/><path d="M5,${len - 34}h7v5h-7zM5,${len - 24}h5v5h-5z" fill="${col}" stroke="${ink}" stroke-width="2"/><path d="M-3,2V${len - 26}" stroke="#ffffff" stroke-width="1.6" opacity="0.5"/>${head}</g></g>`;
+  const rnd = (col, rr = 12) => `<circle cx="0" cy="-8" r="${rr}" fill="${col}" stroke="${ink}" stroke-width="2.6"/><circle cx="0" cy="-8" r="${rr * 0.36}" fill="#2a2a34"/>`, cap = `<rect x="-11" y="-20" width="22" height="26" rx="6" fill="#b83228" stroke="${ink}" stroke-width="2.6"/><rect x="-7" y="-16" width="6" height="14" rx="2" fill="#e86a5a" opacity="0.6"/>`, flat = `<path d="M-12,-18h24l4,14h-32z" fill="#3a3a44" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const keys = key(-26, 70, "#d6a84a", rnd("#d6a84a"), 0) + key(-12, 78, "#c9ced6", rnd("#c9ced6", 13), 1) + key(2, 66, "#3a3a44", flat, 2) + key(15, 74, "#d6a84a", cap, 3) + key(28, 62, "#c9ced6", rnd("#c9ced6", 11), 4);
+  return `<g transform="translate(${n(sw)},${n(fall)}) rotate(${n(tilt)} 0 22)"><circle cx="0" cy="22" r="22" fill="none" stroke="${ink}" stroke-width="9"/>` + keys + `<circle cx="0" cy="22" r="22" fill="none" stroke="#c9ced6" stroke-width="5"/><path d="M-14,10a22,22 0 0,1 12,-10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.7"/></g>`; }
 export function mug(o = {}) { return rc(0, 0, 90, 95, "#6a4430") + el(45, 0, 45, 11, "#2a1a12") + `<path d="M90,20q40,5 0,50" fill="none" stroke="#6a4430" stroke-width="12"/>` + `<path d="M70,0l14,-4l-6,10z" fill="#ece0c8"/>`; }
 export function torchere(o = {}) {   // Venetian iron torchere 1.9 m tall: scrolled stem, a drip tray, a thick beeswax candle; origin = the floor centre; flame 0.92-1.0 seeded
   const f = o.flick ?? 1; let s = `<path d="M0,0q-80,-40 0,-110t0,-110M0,-220q80,-40 0,-110" stroke="#1c1a28" stroke-width="12" fill="none"/><path d="M-70,0h140l-20,-24h-100z" fill="#2a2a32" stroke="#1c1a28" stroke-width="4"/><rect x="-6" y="-1600" width="12" height="1580" fill="#2a2a32"/>`;
   for (let i = 0; i < 4; i++) s += `<path d="M0,${-400 - i * 280}q60,-30 0,-90q-60,30 0,90" stroke="#1c1a28" stroke-width="7" fill="none"/>`;
   s += `<ellipse cx="0" cy="-1600" rx="64" ry="14" fill="#2a2a32" stroke="#1c1a28" stroke-width="4"/><rect x="-24" y="-1700" width="48" height="100" fill="#f0e6c8" stroke="#1c1a28" stroke-width="3"/><path d="M-12,-1650q-4,40 0,60M14,-1640q4,30 0,44" stroke="#e8dcb0" stroke-width="7"/>`;
   return o.noFlame ? s : s + `<path d="M0,${-1700 - 70 * f}q18,36 0,70q-18,-34 0,-70z" fill="#ffd060"/><path d="M0,${-1700 - 40 * f}q8,20 0,40q-8,-20 0,-40z" fill="#fff6dc"/>`; }
+// the alarm printout (office3 tear): a pale fanfold strip 0.12 x 0.40 m (green bars, punched holes, no lettering) hanging over the printer's front lip from the serrated tear bar [-1.56..-1.44, 0.88, 1.28].
+// tear 0: hangs, swaying a little. tear 0..1: the strip tears along the bar (a jagged edge shows on the strip's top and on the stub left at the bar), lifts away up and to the right (0.14 m up, 0.08 m right, 0.06 m back) and turns 28 deg.
+// The torn end's top-left corner is at world [-1.56 + 0.08 e, 0.88 + 0.14 e, 1.28 + 0.06 e] (e = ease(tear)): the board's glove pinches there.
+function printout(K, t, tear) {
+  const e = ease(tear), sw = Math.sin(t * 2.2) * (1 - e) * 5, W = 120, Hh = 400, zig = (y) => { let d = ""; for (let i = 0; i <= 6; i++) d += `L${n(i * W / 6)},${n(y + (i % 2 ? 14 : -4))}`; return d; };
+  const strip = (hh, torn) => { let d = `M0,0` + (torn ? zig(0) : `H${W}`).replace(/^L/, "L") + `V${n(hh)}Q${n(W * 0.5 + sw)},${n(hh + 10)} 0,${n(hh - 4)}Z`; return `<path d="${d}" fill="#eef0e2" stroke="#1c1a28" stroke-width="4" stroke-linejoin="round"/>` + Array.from({ length: Math.floor(hh / 40) }, (_, i) => (i % 2 ? "" : `<rect x="12" y="${n(26 + i * 40)}" width="${W - 24}" height="26" fill="#cfe0c8"/>`) + `<circle cx="7" cy="${n(40 + i * 40)}" r="3.4" fill="#2a2a34"/><circle cx="${W - 7}" cy="${n(40 + i * 40)}" r="3.4" fill="#2a2a34"/>`).join("") + Array.from({ length: Math.floor(hh / 80) }, (_, i) => `<path d="M26,${n(46 + i * 80)}h${n(20 + 40 * h2(i, 7))}M26,${n(56 + i * 80)}h${n(30 + 30 * h2(i, 8))}" stroke="#4a4a58" stroke-width="5" stroke-linecap="round"/>`).join(""); };
+  const O = [-1.56, 0.88, 1.28], bar = onPlane(K, [-1.6, 0.9, 1.275], [1, 0, 0], [0, -1, 0], 0.001, () => `<rect width="200" height="26" fill="#c9ced6" stroke="#1c1a28" stroke-width="4"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${6 + i * 14},26l7,12l7,-12z" fill="#8b93a3" stroke="#1c1a28" stroke-width="1.6"/>`).join("")}`);
+  if (e <= 0) return onPlane(K, O, [1, 0, 0], [0, -1, 0], 0.001, () => `<g transform="translate(0,0)">${strip(Hh, false)}</g>`) + bar;
+  const stub = onPlane(K, [O[0], O[1] + 0.012, O[2]], [1, 0, 0], [0, -1, 0], 0.001, () => `<path d="M0,0H${W}V14L${W},14${Array.from({ length: 7 }, (_, i) => `L${n(W - i * W / 6)},${i % 2 ? 4 : 18}`).join("")}Z" fill="#eef0e2" stroke="#1c1a28" stroke-width="4" stroke-linejoin="round"/>`);
+  const P0 = [O[0] + 0.08 * e, O[1] + 0.14 * e - 0.02 * Math.sin(Math.PI * e), O[2] + 0.06 * e];
+  return bar + stub + onPlane(K, P0, [1, 0, 0], [0, -1, 0], 0.001, () => `<g transform="rotate(${n(28 * e)} 0 0)">${strip(Hh, true)}</g>`); }
 // ================================================================ SET 8: SECURITY OFFICE
 export function office3(K, t, o = {}) {
   enter(); const B = { x0: -1.8, x1: 1.8, z0: 0, z1: 3.4, h: 2.5 }, Ls = [Lt("office", [0, 2.35, 1.8], { R: 3.6, k: 0.5, hot: "#cfe0ff", gr: 300, glow: 0 }), Lt("office", [1.4, 1.1, 3.15], { R: 2.4, k: 1.3, hot: "#ffcf7a", gr: 300 }), Lt("office", [-0.9, 1.5, 3.2], { R: 1.6, k: 0.5, hot: "#b8c8b0", gr: 260, glow: 0 })];
@@ -753,7 +778,9 @@ export function office3(K, t, o = {}) {
   S.add([-1.5, 0.35, 1.6], bx(K, Ls, [-1.7, 0, 1.3], [-1.3, 0.7, 1.9], "#6a6e78", 7200) + bx(K, Ls, [-1.65, 0.7, 1.35], [-1.35, 0.88, 1.85], "#cbbf9f", 7201) + bx(K, Ls, [-1.45, 0.0, 1.9], [-1.15, 0.04, 2.3], "#ece8e0", 7202) + bx(K, Ls, [-1.62, 0.88, 1.5], [-1.38, 0.9, 1.7], "#f0ece0", 7203) + segs3(K, Array.from({ length: 6 }, (_, i) => [[-1.45, 0.045, 1.95 + i * 0.06], [-1.15, 0.045, 1.95 + i * 0.06]]), "#8aa0c8", 1.4, 0.7), 0.2);
   S.add([0.7, 0.5, 2.2], obx(K, Ls, [0.7, 0.46, 2.2], 40 * D2R, [0.22, 0.03, 0.22], "#2e3240", 7300) + obx(K, Ls, [0.7 + Math.sin(40 * D2R) * 0.22, 0.78, 2.2 + Math.cos(40 * D2R) * 0.22], 40 * D2R, [0.2, 0.18, 0.025], "#2e3240", 7301) + rodI(K, [0.7, 0.08, 2.2], [0.7, 0.44, 2.2], 0.04, "#6a6e78"), 0);
   s += onWall(K, "z", 3.398, 0.2, 1.95, 0.001, () => `<rect width="500" height="320" fill="#b8905c" stroke="#5e3e26" stroke-width="14"/><rect x="40" y="40" width="130" height="170" fill="#f2ecdc"/><rect x="200" y="60" width="140" height="120" fill="#e8e0c8"/>`) + onWall(K, "z", 3.398, -0.4, 1.9, 0.001, () => `<rect width="300" height="380" fill="#f2ecdc" stroke="#1c1a28" stroke-width="4"/><rect x="20" y="20" width="260" height="170" fill="#4a7ab0"/><path d="M110,160l40,-90l40,90z" fill="#f2ecdc"/><rect x="60" y="164" width="180" height="22" fill="#8a5a34"/>${Array.from({ length: 28 }, (_, i) => `<rect x="${20 + (i % 7) * 38}" y="${210 + Math.floor(i / 7) * 40}" width="34" height="34" fill="none" stroke="#1c1a28" stroke-width="1.6"/>`).join("")}`) + bx(K, Ls, [1.0, 1.2, 3.3], [1.3, 1.5, 3.4], "#6a6e78", 7400);
-  s += S.out() + torch(K, [0.0, 1.6, 0.8], [0.5, -0.5, 1.0], 3.0, t, { seed: 6, hit: [[0, 1, 0], 0.745], k: o.torchPass ? 1 : 0.0 });
+  s += S.out();
+  if (o.tear != null || o.printout) s += printout(K, t, clamp(o.tear ?? 0));   // MISSING 7: the alarm printout hangs from the printer's tear bar; tear 0..1 tears it off along the bar and the strip leaves up and to the right
+  s += torch(K, [0.0, 1.6, 0.8], [0.5, -0.5, 1.0], 3.0, t, { seed: 6, hit: [[0, 1, 0], 0.745], k: o.torchPass ? 1 : 0.0 });
   s += marks(K, o.marks) + grade(K, Ls, "office", o.amt ?? 0.62, [[[0.7, 0.9, 2.9], 1.2, 0.5]]);
   return leave(s);
 }
@@ -788,9 +815,9 @@ export function isabella3(K, t, o = {}) {
    grade(K, Ls, "candle", o.amt ?? 0.5, [[[0, 2.5, 3.9], 0.9, 0.4]]);
   return leave(s);
 }
-export function plain3(K, t, o = {}) {
-  enter(); const id = uid("pg");
-  return leave(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e2638"/><stop offset="1" stop-color="#2e3a54"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#${id})"/>` + pool(900, 800, 800, 1000, "#ffcf7a", 0.42) + `<rect x="0" width="3" height="1920" fill="#8fa6d8" opacity="0.5"/>` + `<rect width="1080" height="1920" fill="none"/>`);
+export function plain3(K, t, o = {}) {   // keyX (MISSING 3): the key light's x in frame px, default 900 (key from screen right). Below 540 the gradient, the rim line and the pool mirror: key from screen left (pool at keyX, rim at the right edge)
+  enter(); const id = uid("pg"), kx = o.keyX ?? 900, fl = kx < 540, c0 = fl ? "#2e3a54" : "#1e2638", c1 = fl ? "#1e2638" : "#2e3a54";
+  return leave(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#${id})"/>` + pool(kx, 800, 800, 1000, "#ffcf7a", 0.42) + `<rect x="${fl ? 1077 : 0}" width="3" height="1920" fill="#8fa6d8" opacity="0.5"/>` + `<rect width="1080" height="1920" fill="none"/>`);
 }
 // ================================================================ CLOSE-UPS (frame px)
 export function sensorLog(t, o = {}) {   // shot 26: the beige printer's platen + 9.5-inch tractor-feed paper scrolling UP, a flat trace, then two blips each with a pair of footprints (no word, no digits)
@@ -812,11 +839,12 @@ export function walletClose(t, o = {}) {   // shot 13: top-down 70 deg on concre
   let s = `<rect width="1080" height="1920" fill="#2e3a4e"/>` + pool(540, 960, 520, 700, "#e6eeff", 0.55) + `<g transform="translate(540,960) scale(${push}) translate(-540,-960)">`;
   for (let i = 0; i < 40; i++) s += `<circle cx="${n(h2(i, 1) * 1080)}" cy="${n(h2(i, 2) * 1920)}" r="${n(2 + 5 * h2(i, 3))}" fill="#1c2434" opacity="0.5"/>`;
   s += `<g transform="translate(${n(540 - 0.65 * 560 * 0.5 * 1.25)},760) scale(1.25,${n(1.25 * 0.94)})">` + `<g transform="translate(${n(280 * (1 - open))},0) scale(${n(0.001 + open)},1)">${rc(0, 0, 270, 380, "#4a2e1e")}</g>` + wallet({ id: sl }) + `</g>`;
-  s += `<g transform="translate(${n(760 - 40 * open)},${n(980 + 40 * (1 - open) - 60 * sl)}) scale(1.6) rotate(${n(-12 - 8 * sl)})">${glove("open", 1)}</g>` + `</g>`;
+  const hx = 760 - 40 * open, hy = 980 + 40 * (1 - open) - 60 * sl, hr = -12 - 8 * sl;   // the glove's wrist (frame px, before the push), its turn (deg) and scale; o.hand(x, y, rot, s) -> svg replaces the floating glove (it sits inside the push group, so it scales with the wallet)
+  s += (o.hand ? o.hand(n(hx), n(hy), n(hr), 1.6) : `<g transform="translate(${n(hx)},${n(hy)}) scale(1.6) rotate(${n(hr)})">${glove("open", 1)}</g>`) + `</g>`;
   return s; }
 export function tapePOV(t, o = {}) {   // shot 11: the roll in a glove + three screen-space tape bands (-6, +4, -2 deg), woven, silver sheen, frayed ends; a thin light sliver stays after band 3
   let s = o.bg || `<rect width="1080" height="1920" fill="#1c2a4e"/>`;
-  s += `<g transform="translate(540,1440) scale(2.15)"><g transform="translate(-100,-100)">${tape()}</g></g><g transform="translate(700,1560) scale(1.4)">${glove("open", 1)}</g>`;
+  s += `<g transform="translate(540,1440) scale(2.15)"><g transform="translate(-100,-100)">${tape()}</g></g>` + (o.hand ? o.hand(700, 1560, 0, 1.4) : `<g transform="translate(700,1560) scale(1.4)">${glove("open", 1)}</g>`);   // o.hand(x, y, rot, s) -> svg: the board's gloveArm instead of the floating glove (wrist at x, y frame px)
   [[0.2, 0.5, 0.5, 520, -6], [0.7, 1.0, 0.5, 1050, 4], [1.2, 1.5, 0.5, 780, -2]].forEach(([a, b, , y, ang], i) => { const w = ease((t - a) / (b - a)) * 1240; if (w < 4) return; const id = uid("tb");
     s += `<g transform="translate(540,${y}) rotate(${ang}) translate(${n(-620)},-70)"><defs><pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0,0h14M0,7h14M0,0v14M7,0v14" stroke="#7a7a78" stroke-width="1.4" opacity="0.6"/></pattern></defs><path d="M0,0H${n(w)}l${n(-14 * h2(i, 1))},35l${n(10)},35l${n(-12)},35l${n(8)},35H0Z" fill="#9a9a98" stroke="#1c1a28" stroke-width="4"/><rect width="${n(w)}" height="140" fill="url(#${id})"/><rect y="14" width="${n(w)}" height="26" fill="#e8e8ec" opacity="0.4"/><rect y="-6" width="${n(w)}" height="6" fill="#fff6dc" opacity="0.45"/><rect y="140" width="${n(w)}" height="6" fill="#fff6dc" opacity="0.4"/></g>`; });
   if (t > 1.5) s += `<rect x="0" y="0" width="1080" height="9" fill="#f4f0e0" opacity="0.8"/>`;
@@ -868,7 +896,7 @@ cam("28b", "street", V3([0.50, 1.55, -1.90], [0.0, 1.62, 0.20], 1800), null, { d
 cam("29", "basement", V3([0.50, 0.95, 3.75], [0.30, 0.90, 4.55], 1200), V3([0.45, 0.93, 4.00], [0.30, 0.90, 4.55], 1400), { marks: () => [[0.35, 4.55], [1.25, 4.10]] });
 cam("30", "basement", V3([0.62, 0.85, 5.30], [0.62, 1.55, 3.70], 1300), null, { dim: 0.09, torch: 1, glare: 1, marks: () => [[0.35, 4.55], [1.25, 4.10], [0.30, 3.55], [0.95, 3.45]] });
 cam("31a", "office", V3([-0.95, 1.05, 2.50], [-0.95, 0.95, 3.35], 1500), null, { lift: 0.18, eject: (u, t) => ease(t / 1.2) });
-cam("31b", "office", V3([-1.20, 1.10, 1.00], [-1.50, 0.85, 1.60], 1400), null, {});
+cam("31b", "office", V3([-1.20, 1.10, 1.00], [-1.50, 0.85, 1.60], 1400), null, { printout: 1 });
 cam("31c", "office", V3([0.70, 1.85, 2.20], [0.70, 0.75, 2.95], 1300), V3([0.70, 1.70, 2.45], [0.70, 0.75, 2.95], 1300), { dim: 0.16, torchPass: 1 });
 cam("32a", "street", V3([1.40, 1.15, -5.40], [-0.90, 1.05, -2.20], 1200), null, { lift: 0.14, hatch: 1, rolls: 1, marks: () => [[-0.9, -2.6], [-1.5, -2.6]] });
 cam("32b", "street", V3([1.00, 0.30, -4.00], [-8.0, 0.45, -4.20], 1100), null, { lift: 0.32, hatch: 0.6, go: (u) => u, exhaust: 1 });
@@ -886,14 +914,14 @@ const SETS = { lobby: lobby3, basement: basement3, courtyard: courtyard3, dutch:
 export const shotCam = (id, u = 0) => { const P = CAMS[id]; if (!P || !P.from) return null; return mkCam(lerp3(P.from.C, P.to.C, u), lerp3(P.from.T, P.to.T, u), lerp(P.from.f3, P.to.f3, u)); };
 export function shot(id, u = 0, t = 0, over = {}) {
   const P = CAMS[id]; if (!P) throw new Error(`crime-heist-sets: no shot ${id}`);
-  if (P.set === "insert") return (P.o.fn === "walletClose" ? walletClose(t, {}) : sensorLog(t, { push: 1 + 0.6 * ease(u), off: 0, blip1: 1560 }));
+  if (P.set === "insert") return (P.o.fn === "walletClose" ? walletClose(t, { hand: over.hand }) : sensorLog(t, { push: 1 + 0.6 * ease(u), off: 0, blip1: 1560 }));
   const o = { ...P.o, ...over }, oo = { u, t }, K = over.cam ? mkCam(over.cam.C, over.cam.T, over.cam.f3) : shotCam(id, u);
   for (const k of Object.keys(o)) { const v = o[k]; oo[k] = typeof v === "function" ? v(u, t, oo, K) : v; }
-  if (id === "11") return tapePOV(t, { bg: lobby3(K, t, oo) });
+  if (id === "11") return tapePOV(t, { bg: lobby3(K, t, oo), hand: over.hand });
   const body = SETS[P.set](K, t, oo);   // dim / lift = the per-shot measured trim toward the A8 band (a multiply / screen veil), recorded in measure-v1.txt
   return body + (oo.dim ? `<rect width="1080" height="1920" fill="#0a1020" opacity="${oo.dim}"/>` : "") + (oo.lift ? `<rect width="1080" height="1920" fill="#4a5a7a" opacity="${oo.lift}" style="mix-blend-mode:screen"/>` : "");
 }
 export const sets = { lobby: lobby3, corridor: (K, t, o = {}) => lobby3(K, t, { ...o, cr: 1 }), street: street3, basement: basement3, courtyard: courtyard3, dutch: dutch3, gallery: gallery3, blue: blue3, office: office3, graves: graves3, isabella: isabella3, plain: plain3 };
-export const props = { maglite, cuffs, tape, wallet, knife, vcr, vhs, canvasRoll, walkie, phone, mug, torchere, sensorPIR, eagle };
+export const props = { maglite, cuffs, tape, wallet, knife, vcr, vhs, canvasRoll, walkie, phone, mug, torchere, sensorPIR, eagle, keyRing };
 export { cctvFeedBox as cctvFeedBoxX };
 export const GH = { shot, shotCam, SHOT_IDS, CAMS, MODES, sets, props, art, torch, cctvFeed, sensorLog, walletClose, tapePOV, mark, DEFS: SG_DEFS + DEPTH_DEFS };
