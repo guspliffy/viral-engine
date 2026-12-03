@@ -107,8 +107,8 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.12, E01(u / x.d)), 560, 1340, () => {
       LK.mood(th);
       const scr = u < 1.4;   // MISSING 5 fallback: scramble (1.4 s) -> heave at 65.30
-      const m = mount({ tt, hk: 2.8, view: "3qf", yaw: 55, ryaw: 55, gait: scr ? "scramble" : "heave", gt: scr ? u : u - 1.4, carry: "C", head: { who: "lukas", at: [600, 1150] },
-        horse: { water: tt < 64.50 ? 1600 : undefined, steam: 0.4 },
+      const m = mount({ tt, hk: 2.8, view: "3qf", yaw: 55, ryaw: 55, gait: scr ? "gallop" : "heave", gt: scr ? tt : u - 1.4, carry: "C", head: { who: "lukas", at: [600, 1150] },
+        horse: { steam: 0.4 },
         poseF: { lean: 12, expr: { open: 1.1, brow: 0.6, look: 0.5 }, head: { yaw: tr([[64.0, 0], [64.6, 0], [64.9, -10]], tt) } },
         poseL: { head: { yaw: -10, nod: 0 }, expr: { open: 1.1, brow: 0.5, look: tr([[63.9, -0.8], [64.5, -0.8], [64.6, 0.3]], tt), lookY: tr([[63.9, -0.9], [64.5, -0.9], [64.6, 0.8]], tt) }, hands: { R: fistFx(E01((tt - 64.95) / 0.5)) } },
         ro: { father: fOpt(tt), lukas: lOpt(tt) } });
@@ -117,7 +117,7 @@ export function shots(K) {
       LK.mood(th);
       const kg = kfun({ view: "34", head: "head-lure", arm: "hang", hand: "hand-rest", k: 0.32, x: 300, y: 1340, moonDir: [-0.5, -0.87] });
       K.face(m.rd.AL.head[0], m.rd.AL.head[1], 70); K.face(m.rd.A.head[0], m.rd.A.head[1], 70);
-      return r.layers.back + kg.back + m.horse(kg) + m.rd.svg + m.front + kg.arm + fg(fist[0], fist[1], ku, 0.85) + E.frost(fist[0], fist[1] - 10, 220, pr, 36) + r.layers.front + K.fogOver(1280, 1420, 36, 0.6, { speed: 60 });
+      return r.layers.back + kg.back + m.horse(kg) + m.rd.svg + m.front + kg.arm + fg(fist[0], fist[1], ku, 0.85) + E.frost(fist[0], fist[1] - 10, 90, pr, 36) + r.layers.front + K.fogOver(1280, 1420, 36, 0.6, { speed: 60 });
     });
   }, { capY: 420 });
 
@@ -126,12 +126,12 @@ export function shots(K) {
     const tt = x.tt, th = 0.9;
     return K.push(lerp(1.0, 1.03, E01(u / x.d)), 600, 1250, () => {
       const rg = rigDK(tt, th, { speed: 5 }), M = Mc();
-      const pull = bump(tt, 65.87, 65.97, 66.07, 66.17) * 2 + (tt >= 66.22 && tt < 66.62 ? 1 + Math.sin(TAU * 12 * tt) : 0) * 0.5, slip = tt >= 66.62 && tt < 66.72 ? 6 * sm((tt - 66.62) / 0.1) * (1 - sm((tt - 66.62) / 0.1)) * 2 : 0, taut = tt >= 66.62;
+      const pull = bump(tt, 65.87, 65.97, 66.07, 66.17) * 2 + (tt >= 66.22 && tt < 66.62 ? 1 + Math.sin(TAU * 12 * tt) : 0) * 0.5, slip = tt >= 66.62 && tt < 66.92 ? 3 * 4 * sm((tt - 66.62) / 0.3) * (1 - sm((tt - 66.62) / 0.3)) : 0, taut = tt >= 66.62;
       const SC = 0.55, KK = 1500 * SC, dx = -(pull + (tt >= 66.62 ? 4 * sm((tt - 66.62) / 0.13) : 0)) * 66 * SC, ku = KK / 22.7;   // FIX 1: fist at 55 % of the old scale, centre y 1250
       const lu = EP.lukas({ light: "dark", cold: coldAt(tt), hoodFrost: 1, t: tt }), fr = 0.5;
       const pose0 = (px) => ({ ...EP.stand(0), only: "arms", hands: { R: { at: [-6, 124, 14], pose: "grip", fx: { fist: 1, glow: 1, frost: fr } }, L: { px, pose: "grip" } }, expr: {} });
       const a0 = { x: 0, y: 0, k: KK, yaw: 20, owner: "lukas37" }, g = K.quiet(() => EP.joints(lu, pose0([0, 0]), a0).Jp.gripR), fist = [560 + dx, 1250];
-      const pose = pose0([fist[0] + 40 * SC + slip * 66 * SC, fist[1] - 70 * SC - slip * 40 * SC]), at = { ...a0, x: fist[0] - g[0], y: fist[1] - g[1] };
+      const pose = pose0([fist[0] + 40 * SC + slip * 66 * SC, Math.max(fist[1] - 70 * SC, fist[1] - 70 * SC + slip * 40 * SC)]), at = { ...a0, x: fist[0] - g[0], y: fist[1] - g[1] };
       const fig = EP.drawFigure(lu, pose, at), J = K.quiet(() => EP.joints(lu, pose, at).Jp);
       const slack = taut ? clamp(1 - (tt - 66.62) / (4 / 30)) : 1;
       const leash = E.leash({ x: fist[0] + 140 * SC, y: fist[1] + 40 * SC }, { x: -60, y: 1750 }, { t: tt, slack: taut ? slack : 0.5 + 0.5 * Math.sin(TAU * 1.5 * tt), pulse: 0.8 });
@@ -145,10 +145,10 @@ export function shots(K) {
     const tt = x.tt, th = 0.75;
     return K.push(lerp(1.0, 1.05, E01(u / x.d)), 520, 1000, () => {
       const rg = rigDK(tt, th);
-      const shake = tt >= 68.67 && tt < 69.0 ? 15 * Math.sin(TAU * 2 * (tt - 68.67) / 0.33) : 0, turn = 70 * E01((tt - 69.0) / 0.2);
+      const shake = tt >= 68.53 && tt < 69.0 ? 15 * Math.sin(TAU * 2 * (tt - 68.53) / 0.47) : 0, turn = 70 * E01((tt - 69.0) / 0.4);
       const m = mount({ tt, hk: 2.2, view: "side", yaw: 90, ryaw: 90, gait: "gallop", gt: tt, carry: "C", head: { who: "lukas", at: [700, 1080] },
         poseF: { lean: 18, expr: { open: 1, brow: 0.5 } },
-        poseL: { head: { yaw: -10 + shake + (-turn) }, expr: { open: 1, brow: 0.6, look: tt < 68.67 ? -0.8 : 0 }, hands: { R: fistFx(1) } }, ro: { father: fOpt(tt), lukas: lOpt(tt) } });
+        poseL: { head: { yaw: -10 + shake + (-turn) }, expr: { open: 1, brow: 0.6, look: tt < 68.53 ? -0.8 : 0 }, hands: { R: fistFx(1) } }, ro: { father: fOpt(tt), lukas: lOpt(tt) } });
       const e1 = E01((tt - 67.77) / 0.6), e2 = E01((tt - 68.37) / 0.96), e3 = E01((tt - 68.37) / 0.2);
       const face = tt < 67.77 ? [180, 1750] : [lerp(180, 330, e1) + 50 * e2, lerp(tt < 67.77 + 0.25 ? lerp(1750, 1500, E01((tt - 67.77) / 0.25)) : 1500, 900, e1) + 20 * e2];
       const kk = lerp(0.55, 0.80, e1), hr = tt < 68.37 ? lerp(35, 0, e1) : lerp(0, 20, e3) + 10 * e2 * 0.9;
@@ -170,8 +170,8 @@ export function shots(K) {
     const tt = x.tt, th = lerp(0.75, 0.9, E01((tt - 69.93) / 0.2));
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 540, 1000, () => {
       const rg = rigDK(tt, th), cold = tt >= 70.03, tick = tt >= 70.20 ? 3 * (tt < 70.30 ? E01((tt - 70.20) / 0.1) : 1 - E01((tt - 70.30) / 0.3)) : 0;
-      const kg = kfun(aim({ view: "34", head: cold ? "head-cold" : "head-lure", arm: "hang", hand: "hand-rest", k: 2.0, headRot: 20 + tick }, [540, 1000], null, false));
-      const tg = swapTongue((tt - (70.03 - 2 / 30)) / (4 / 30), 1000, 620, 260, 39);
+      const kg = kfun(aim({ view: "34", head: cold ? "head-cold" : "head-lure", arm: "hang", hand: "hand-rest", k: 2.0, headRot: 20 + tick, neckLen: 0.45, neckBend: 0.22, neckUnder: true, tint: lerp(0.25, 0.55, E01((tt - 70.0) / 0.5)) }, [540, 1000], null, false));
+      const tp = (tt - (70.03 - 2 / 30)) / (4 / 30), tg = tp >= 0 && tp <= 1 ? E.tongue(lerp(240, 400, tp), 1000, 620, 260, 39, [Mc().fogL, Mc().fog], { a: 0.85 * Math.min(1, 3 * Math.sin(Math.PI * tp)) }) : "";
       K.face(540, 1000, 190);
       return rg.svg + kg.back + tg + hoodEdge(1010, 1650, 230, 39) + kg.arm + K.fogOver(1650, 1920, 39, 0.6);
     });
@@ -188,12 +188,12 @@ export function shots(K) {
       const pose = { ...EP.stand(0), only: "arms", hands: { R: { px: [F0[0] - jerk, F0[1]], pose: "grip", elbow: 1, fx: { fist: 1, glow: 1, frost: 0 } }, L: { hide: true } }, expr: {} };   // FIX 8: no lib star-snowflake on the fist (the 4 fern bunches from the lobe tips are the frost)
       const at = placeFig(lu, pose, { x: F0[0] + 740 * SC, y: F0[1] + 970 * SC, k: KK, yaw: 20, owner: "lukas40" }, "gripR", [F0[0] - jerk, F0[1]]);
       const fig = EP.drawFigure(lu, pose, at), J = K.quiet(() => EP.joints(lu, pose, at).Jp);
-      const slide = 60 * SC * E01((tt - 70.76) / 0.2), hu = E01((tt - 70.96) / 0.13);
+      const slide = lerp(-120, 60 * SC, E01((tt - 70.80) / 0.25)), hu = E01((tt - 70.96) / 0.13);
       const wr = J.wristR ?? [F0[0], F0[1] - 70], el = J.elbowR ?? [F0[0], F0[1] - 700], ed = [el[0] - wr[0], el[1] - wr[1]], en = Math.hypot(ed[0], ed[1]) || 1, t0 = [wr[0] + ed[0] / en * 60, wr[1] + ed[1] / en * 60], tipT = [t0[0] + slide + tug, t0[1] + slide * 0.2], o0 = sc(-700, 2300);
       const kg = kfun(aimOrigin({ view: "34", head: "head-cold", arm: "reach", hand: "hand-reach", handTo: "grip", handU: hu, k: 2.6 * SC, x: o0[0], y: o0[1], headRot: 20, moonDir: [-0.5, -0.87] }, tipT));
       const tips = [[-34, -50], [-12, -22], [14, 8], [36, 34]].map(([a, b]) => [tipT[0] + 30 * SC + a * 0.6 * SC, tipT[1] + b * SC]);
       const fp = E01((tt - 70.90) / 1.0), frost = tips.map((p, i) => E.frost(p[0], p[1], 300 * 0.8, fp, 40 + i, { arms: 4 })).join("");   // 4 fern bunches from the lobe tips over the knit
-      return rg.svg + cloakFold(-100, 1450, 1180, 2000, 40) + fig + fistDress([F0[0] - jerk, F0[1]], J.wristR ?? [F0[0] + 80, F0[1] + 60], 14.5 * ku, 40, 1) + armOnly(kg.back + kg.arm, kg.m.shoulder, kg.m.tip, 40)+ E.tongue(-260, kg.m.shoulder[1] + 10, 520, 260, 40, [Mc().fogL, Mc().fog], { a: 0.95 }) + (hu > 0.5 ? frost : "") + fg(F0[0] - jerk, F0[1], ku, 0.85);
+      return rg.svg + cloakFold(-100, 1450, 1180, 2000, 40) + fig + fistDress([F0[0] - jerk, F0[1]], J.wristR ?? [F0[0] + 80, F0[1] + 60], 14.5 * ku, 40, 1) + armOnly(kg.arm, kg.m.shoulder, kg.m.tip, 40)+ E.tongue(-260, kg.m.shoulder[1] + 10, 520, 260, 40, [Mc().fogL, Mc().fog], { a: 0.95 }) + (hu > 0.5 ? frost : "") + fg(F0[0] - jerk, F0[1], ku, 0.85);
     });
   }, { capY: 420 });
 
@@ -202,9 +202,9 @@ export function shots(K) {
     const tt = x.tt, th = 0.9;
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 480, 1100, () => {
       const rg = rigDK(tt, th);
-      const tug = [72.10, 72.80, 73.40].reduce((a, t0) => Math.max(a, bump(tt, t0, t0 + 0.15, t0 + 0.15, t0 + 0.40)), 0), tw = -12 * tug * 0.9 + 12 * tug * 0.1;
+      const tug = [72.45, 73.15].reduce((a, t0) => Math.max(a, bump(tt, t0, t0 + 0.15, t0 + 0.15, t0 + 0.40)), 0), tw = 12 * Math.sin(TAU * 1.3 * (tt - 72.0)) * E01((tt - 72.0) / 0.3);
       const rec = HAVE3.recoil ? EP.recoilMotion(Math.max(0, tt - 72.04), { carry: "C", hold: 0, deg: 12, open: [0.15, 1.3] }) : { lukas: {} };
-      const rpx = [240 - 30 * tug, 1200];
+      const rpx = [240 - 20 * tug, 1200];
       const kg0 = kfun(aim({ view: "34", head: "head-cold", arm: "reach", hand: "hand-grip", k: 0.9, headRot: 20 }, [180, 880], rpx));
       const rd = ridersDp({ x: 560, y: 1500, k: 330, yaw: 60, rot: 0 }, "C", { lean: 10, expr: { open: 1.0, brow: 0.8, look: tt < 73.8 ? -0.2 : 0.4, lookY: tt < 73.8 ? 0 : 0.8 }, head: { yaw: tt < 73.8 ? -20 : 10 } },
         { ...rec.lukas, twist: tw, head: { yaw: -10, nod: 0, ...(rec.lukas.head ?? {}) }, expr: { ...(rec.lukas.expr ?? {}), open: 1.2, brow: 1, scream: tr([[72.04, 0], [72.15, 1], [72.65, 1], [72.75, 0]], tt), talk: tt >= 73.13 && tt < 73.77 ? K.talk("L21", tt) : 0, look: -0.4, lookY: 0 },
@@ -228,7 +228,7 @@ export function shots(K) {
       const h = EH.horse({ x: toC(560, 2150)[0], y: toC(560, 2150)[1], k: 3.2, view: "3qb", gait: "gallop", light: "dark", lantern: "out", wet: 0.6, steam: 0.4, ph0: 0.5 }, tt);
       const jerk = (tt >= 74.50 && tt < 74.70 ? 20 * Math.sin(Math.PI * (tt - 74.50) / 0.2) : 0) + (tt >= 74.95 && tt < 75.15 ? 20 * Math.sin(Math.PI * (tt - 74.95) / 0.2) : 0), tw = 12 * Math.sin(TAU * 1.6 * tt);
       const fist = toC(120 + jerk, 1250);
-      const poseL = { twist: tw, head: { yaw: 0, nod: -30 }, expr: { open: 1.2, brow: 1, scream: 1, look: 0, lookY: -0.5 }, hands: { R: { px: fist, pose: "grip", ...fistFx(1) }, L: { at: [6, 4, 14], pose: "open" } } };
+      const poseL = { twist: tw, head: { yaw: 0, nod: -30 }, expr: { open: 1.2, brow: 1, scream: 1, look: 0, lookY: -0.5 }, hands: { R: { px: fist, pose: "grip", elbow: 1, ...fistFx(1) }, L: { at: [6, 4, 14], pose: "open" } } };
       const rd = K.riders({ x: 560, y: 1500, k: kL * 27 / 22.7, yaw: 20, rot: 0 }, "B", { lean: 10 }, poseL, { fit: { who: "lukas", at: hc, k: kL }, at: { drot: 84 }, only: "lukas", father: fOpt(tt), lukas: lOpt(tt) });
       const rr = E01((tt - 75.20) / 0.35), ra = rd.atL.rot * Math.PI / 180, jaw = [rd.AL.head[0] - Math.sin(ra) * 0.45 * kL, rd.AL.head[1] + Math.cos(ra) * 0.45 * kL];   // chin side of the head: down in the head's own frame
       // the father's arm alone: shoulder below-right of the frame, pulled to the reach distance of the hand
@@ -248,8 +248,8 @@ export function shots(K) {
   // ================================================================ 43 (frost on his fingers; the crush)
   add("43", () => K.WD("L22", "go") - 0.1, (u, x) => {
     const tt = x.tt, th = 0.95;
-    return K.push(1.0, 540, 1000, () => {
-      const rg = rigDK(tt, th), mc = HAVE3.crush ? EP.crushMotion(Math.max(0, tt - 76.55)) : null, ph = E01((tt - 76.55) / 0.5);
+    return K.cam(1.0, 540, 1000, 280, 0, () => {
+      const rg = rigDK(tt, th), mc = HAVE3.crush ? EP.crushMotion(Math.max(0, tt - 76.55)) : null, ph = E01((tt - 76.55) / 0.4);
       const drag = 40 * ph, brow = tt >= 76.05 ? 1 : 0, open = tt >= 76.05 ? lerp(1, 1.2, E01((tt - 76.05) / (4 / 30))) : 1;
       const fHands = { R: { on: "jaw", pose: "palm", ang: 30, touch: "lukas" } };
       const rpx = [60 + drag, 1300];
