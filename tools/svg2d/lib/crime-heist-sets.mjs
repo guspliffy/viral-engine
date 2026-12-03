@@ -36,9 +36,9 @@ PAL.ink = "#1c1a28";   // blue-plum ink (process-local, set after the imports so
 export { mkCam };
 const PI = Math.PI, D2R = PI / 180;
 export const MODES = {
-  lobby: { hot: "#ffd890", dark: "#1c2a4e", amb: 0.08, grade: "#46648e", amt: 0.46, glow: "#ffb35a" },
+  lobby: { hot: "#ffd890", dark: "#1c2a4e", amb: 0.11, grade: "#46648e", amt: 0.46, glow: "#ffb35a" },
   street: { hot: "#e8f2ff", dark: "#1a2846", amb: 0.07, grade: "#3a5a8a", amt: 0.52, glow: "#cfe4ff" },
-  basement: { hot: "#ffc070", dark: "#1e2436", amb: 0.10, grade: "#4a5a7a", amt: 0.40, glow: "#ffb050" },
+  basement: { hot: "#ffc070", dark: "#2a3a6a", amb: 0.05, grade: "#4a5a7a", amt: 0.40, glow: "#ffb050" },
   court: { hot: "#d8eaff", dark: "#1c3554", amb: 0.10, grade: "#3a6a92", amt: 0.50, glow: "#cfe4ff" },
   gallery: { hot: "#e6eeff", dark: "#241a34", amb: 0.07, grade: "#40507e", amt: 0.45, glow: "#ffc070" },
   blue: { hot: "#cfe0ff", dark: "#1a2650", amb: 0.09, grade: "#3a5a96", amt: 0.48, glow: "#cfe0ff" },
@@ -105,8 +105,8 @@ const onPlane = (K, O, U, V, mpp, build, o = {}) => { const d = R.decal(K, O, U,
 // wall frames: axis "z" = wall at z = c (u = x), "x" = wall at x = c (u = z); the quad, and a decal origin at its top-left
 const WQ = (ax, c, u0, u1, y0, y1) => (ax === "z" ? [[u0, y0, c], [u1, y0, c], [u1, y1, c], [u0, y1, c]] : [[c, y0, u0], [c, y0, u1], [c, y1, u1], [c, y1, u0]]);
 const onWall = (K, ax, c, u0, y1, mpp, build, o = {}) => onPlane(K, ax === "z" ? [u0, y1, c] : [c, y1, u0], ax === "z" ? [1, 0, 0] : [0, 0, c > 0 ? -1 : 1], [0, -1, 0], mpp, build, o);
-const mark = (K, x, z, col = "#8a8a98", op = 0.55) => { const P = P3(K, circ3([x, 0.004, z], [1, 0, 0], [0, 0, 1], 0.22, 20, 0.14)); return P ? `<path d="${tp(P)}" fill="none" stroke="${col}" stroke-width="2" opacity="${op}"/>` : ""; };
-const marks = (K, list) => (list || []).map(([x, z]) => mark(K, x, z)).join("");
+const mark = (K, x, z, col = "#8a8a98", op = 0.55, y = 0) => { const P = P3(K, circ3([x, y + 0.004, z], [1, 0, 0], [0, 0, 1], 0.22, 20, 0.14)); return P ? `<path d="${tp(P)}" fill="none" stroke="${col}" stroke-width="2" opacity="${op}"/>` : ""; };
+const marks = (K, list) => (list || []).map(([x, z, y]) => mark(K, x, z, undefined, undefined, y || 0)).join("");
 // a lamp dome / bulb: a glowing disc with a glare
 const bulb = (K, p, rM, col, op = 1) => { const c = toCam(K, p); if (c[2] < 0.3) return ""; const q = proj(K, p), r = clamp(rM * K.f3 / c[2], 2, 90); return `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(r)}" fill="${col}" opacity="${op}"/>`; };
 // a cylinder standing on y0 (cel flat): body polygon + top ellipse
@@ -147,7 +147,7 @@ const gdots = (w, h, cnt, seed, col, op, r0 = 1.4) => { let s = ""; for (let i =
 // ================================================================ CCTV FEED (frame 0 screen): design box 500 x 380
 const FD = { g0: "#2e3a34", g1: "#c8d4c0" };
 function feedPic(t, o = {}) {
-  const W_ = 500, H_ = 380, empty = !!o.empty; let s = `<rect width="${W_}" height="${H_}" fill="${mix(FD.g0, FD.g1, 0.30)}"/>`;
+  const W_ = 500, H_ = 380, empty = !!o.empty; let s = `<rect width="${W_}" height="${H_}" fill="${mix(FD.g0, FD.g1, 0.60)}"/>`;
   // wet brick sidewalk, receding to the top; herringbone dashes; the curb strip at the top
   s += `<rect y="0" width="${W_}" height="46" fill="${mix(FD.g0, FD.g1, 0.14)}"/>`;
   for (let r = 0; r < 14; r++) { const y = 54 + r * 24; for (let c = 0; c < 12; c++) { const x = c * 44 + (r % 2) * 22 - 10, a = h2(r, c, 7); s += `<path d="M${n(x)},${n(y)}l${n(18 + 8 * a)},${n(r % 2 ? 6 : -6)}" stroke="${mix(FD.g0, FD.g1, 0.12 + 0.1 * a)}" stroke-width="3" opacity="0.7"/>`; } }
@@ -157,33 +157,25 @@ function feedPic(t, o = {}) {
   // the Boston lamp post top-left with a white glare
   s += `<rect x="38" y="0" width="14" height="70" fill="${mix(FD.g0, FD.g1, 0.12)}"/><circle cx="48" cy="38" r="64" fill="#e8f0e4" opacity="0.28"/><circle cx="48" cy="38" r="30" fill="#f4faf0" opacity="0.85"/>`;
   if (empty) { for (let i = 0; i < 26; i++) s += `<circle cx="${n(h2(3, i, 1) * 500)}" cy="${n(60 + h2(3, i, 2) * 300)}" r="${n(3 + 5 * h2(3, i, 3))}" fill="${FD.g1}" opacity="0.22"/>`; return s; }
-  // the two cops from above (cards by Fable replace these): taller cop left, shorter right. They step toward the door (screen bottom) at 1.2 s.
-  const go = ease((((o.tt ?? 0) - 1.2)) / 0.8), dy = 360 * go;
-  const cop = (x, y, w, crook) => { const cy = y + dy; if (cy > H_ + 120) return "";
-    let c = `<ellipse cx="${x}" cy="${cy + 14}" rx="${w * 0.62}" ry="${w * 0.22}" fill="${FD.g0}" opacity="0.5"/>`;     // shoulders under the cap
-    c += `<ellipse cx="${x}" cy="${cy}" rx="${w / 2}" ry="${w * 0.4}" fill="${mix(FD.g0, FD.g1, 0.08)}"/><ellipse cx="${x - w * 0.08}" cy="${cy - w * 0.1}" rx="${w * 0.3}" ry="${w * 0.2}" fill="${mix(FD.g0, FD.g1, 0.2)}"/>`;
-    c += `<path d="M${x - w * 0.46},${cy + w * 0.2}Q${x},${cy + w * 0.66} ${x + w * 0.46},${cy + w * 0.2}L${x + w * 0.4},${cy + w * 0.34}Q${x},${cy + w * 0.74} ${x - w * 0.4},${cy + w * 0.34}Z" fill="${FD.g0}"/>`;   // the peak
-    c += `<path d="M${x - 5},${cy + w * 0.26}l5,-9l5,9l-5,6z" fill="#f0f6ec"/>`;   // badge glint
-    c += `<path d="M${x - w * 0.2},${cy + w * 0.5 + crook * 3}Q${x},${cy + w * 0.42} ${x + w * 0.2},${cy + w * 0.5 - crook * 3}L${x + w * 0.2},${cy + w * 0.58 - crook * 3}Q${x},${cy + w * 0.52} ${x - w * 0.2},${cy + w * 0.58 + crook * 3}Z" fill="#141c18" transform="rotate(${crook * 4} ${x} ${cy + w * 0.5})"/>`;   // moustache under the peak
-    return c; };
-  s += cop(168, 196, 104, 0) + cop(338, 238, 98, 1);
+  // F1: the set keeps the BACKGROUND only; the two cops are the people lib's monitor card, handed in as o.card (an svg string or fn(tt) in this 500 x 380 box) and clipped with everything else to the screen
   return s; }
 export function cctvFeedBox(t, o = {}) {   // the feed in its 500 x 380 box (the screen decal calls this)
   const tq = Math.floor((o.tt ?? t) * 10 + 1e-6) / 10, id = uid("cf"), W_ = 500, H_ = 380, empty = !!o.empty;
   const bar = ((t * 0.35 * H_) % (H_ + 60)) - 60;
-  let s = `<defs><filter id="${id}b" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="0.8"/></filter><radialGradient id="${id}v"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient></defs>`;
+  let s = `<defs><clipPath id="${id}c"><rect width="${W_}" height="${H_}" rx="22"/></clipPath><filter id="${id}b" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="0.8"/></filter><radialGradient id="${id}v"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient></defs>`;
   s += `<g filter="url(#${id}b)">${feedPic(tq, { tt: o.tt ?? t, empty })}</g>`;
+  if (o.card) s += typeof o.card === "function" ? o.card(o.tt ?? t) : o.card;
   let sl = ""; for (let y = 0; y < H_; y += 4) sl += `M0,${y}h${W_}`; s += `<path d="${sl}" stroke="#000" stroke-width="2" opacity="0.18"/>`;
   s += gdots(W_, H_, 120, 1 + Math.floor(t * 10), "#e8f0e4", 0.3) + gdots(W_, H_, 80, 7 + Math.floor(t * 10), "#000", 0.25);
   s += `<rect y="${n(bar)}" width="${W_}" height="60" fill="#e8f0e4" opacity="0.1"/><rect width="${W_}" height="${H_}" fill="url(#${id}v)"/>`;
-  return s; }
+  return `<g clip-path="url(#${id}c)">${s.replace(/^<defs>[^]*?<\/defs>/, "")}</g>` + s.match(/^<defs>[^]*?<\/defs>/)[0]; }   // everything (feed, card, scanlines, grain, rolling bar) clipped to the screen
 export const cctvFeed = (t, o = {}) => `<g transform="translate(40,500) scale(2)">${cctvFeedBox(t, o)}</g>`;   // full-frame: 1000 x 760 px
 
 // ================================================================ SET 1: LOBBY (+ corridor)
 const LB = { x0: -2.6, x1: 2.6, z1: 5.6, h: 2.9 }, DOOR = { x0: -0.5, x1: 0.5, h: 2.15 };
-const LAMP = [0.32, 1.08, 4.18], LAMPPT = [0.32, 1.12, 4.18];
+const LAMP = [-0.72, 0.95, 4.22], LAMPPT = [-0.70, 0.93, 4.22];   // gooseneck on the hand side (F1: screen right = world -x in shot 1)
 function lobbyLights(o) { const open = o.state === "open", door = clamp(o.door ?? (open ? 0.8 : 0));
-  return [Lt("lobby", [-1.5, 2.7, 2.0], { R: 2.8, k: 0.3, hot: "#d8e8ff", gr: 260, glow: 0 }), Lt("lobby", LAMPPT, { R: 1.8, k: 1.15, hot: "#ffcf7a", gr: 380 }), Lt("lobby", [-0.45, 1.0, 4.5], { R: 1.2, k: 0.55, hot: "#b8c8b0", gr: 240, glow: 0 }),
+  return [Lt("lobby", [-1.5, 2.7, 2.0], { R: 2.8, k: 0.3, hot: "#d8e8ff", gr: 260, glow: 0 }), Lt("lobby", LAMPPT, { R: 1.5, k: 0.95, hot: "#ffcf7a", gr: 90 }), Lt("lobby", [-0.45, 1.0, 4.5], { R: 1.2, k: 0.3, hot: "#b8c8b0", gr: 240, glow: 0 }),
     Lt("street", [0.1, 1.3, 0.6], { R: 3.4, k: open ? 0.9 * Math.min(1, door * 1.5) : 0.3, hot: "#cfe4ff", gr: 300, glow: 0 }), Lt("lobby", [1.0, 1.6, 2.4], { R: 2.6, k: 0.12, hot: "#cfe0ff", glow: 0 })]; }
 function cinder(K, ax, c, u0, u1, y0, y1, col, wpx = 1.6, op = 0.5) {   // courses 0.2 m, joints 0.4 m, no cracks
   const S = []; for (let y = y0 + 0.2; y < y1 - 0.01; y += 0.2) S.push([ax === "z" ? [u0, y, c] : [c, y, u0], ax === "z" ? [u1, y, c] : [c, y, u1]]);
@@ -194,17 +186,17 @@ export function lobby3(K, t, o = {}) {
   const ink3 = (pts, oo = {}) => R.ink3(K, pts, oo);
   let s = `<rect width="1080" height="1920" fill="#1c2a4e"/>`;
   // floor: vinyl tiles in two tones, a worn paler path, the mat
-  s += lit(K, Ls, [[B.x0, 0, 0], [B.x1, 0, 0], [B.x1, 0, B.z1], [B.x0, 0, B.z1]], [0, 1, 0], "#b8ab92", 1100);
+  s += lit(K, Ls, [[B.x0, 0, 0], [B.x1, 0, 0], [B.x1, 0, B.z1], [B.x0, 0, B.z1]], [0, 1, 0], "#7a7a98", 1100);
   for (let i = 0; i < 17; i++) for (let j = 0; j < 19; j++) if (h2(i, j, 5) < 0.45) { const x = B.x0 + i * 0.3, z = j * 0.3; s += poly3(K, [[x, 0.001, z], [x + 0.3, 0.001, z], [x + 0.3, 0.001, z + 0.3], [x, 0.001, z + 0.3]], "#6a5c4c", 0.34); }
   s += poly3(K, [[-0.5, 0.002, 0.05], [0.4, 0.002, 0.05], [0.3, 0.002, 3.5], [-0.45, 0.002, 3.5]], "#fff0d0", 0.1);
   { const S = []; for (let x = B.x0; x <= B.x1 + 0.01; x += 0.3) S.push([[x, 0.002, 0], [x, 0.002, B.z1]]); for (let z = 0; z <= B.z1 + 0.01; z += 0.3) S.push([[B.x0, 0.002, z], [B.x1, 0.002, z]]); s += segs3(K, S, "#3a3040", 1.2, 0.3); }
   s += poly3(K, [[-0.6, 0.004, 0.05], [0.6, 0.004, 0.05], [0.6, 0.004, 0.95], [-0.6, 0.004, 0.95]], "#16141e", 0.92) + segs3(K, Array.from({ length: 12 }, (_, i) => [[-0.58, 0.006, 0.1 + i * 0.07], [0.58, 0.006, 0.1 + i * 0.07]]), "#3a3848", 2, 0.7);
   // walls: painted cinder block cream, dado stripe, skirting
   const walls = [["z", 0, B.x0, B.x1, [0, 0, 1]], ["z", B.z1, B.x0, B.x1, [0, 0, -1]], ["x", B.x0, 0, B.z1, [1, 0, 0]], ["x", B.x1, 0, B.z1, [-1, 0, 0]]];
-  for (const [ax, c, u0, u1, nr] of walls) { s += lit(K, Ls, WQ(ax, c, u0, u1, 0, B.h), nr, "#d8ccb0", 1200 + c * 3); s += cinder(K, ax, c, u0, u1, 0, B.h, "#6a5c58", 1.5, 0.42);
-    s += lit(K, Ls, WQ(ax, c, u0, u1, 0.9, 1.0), nr, "#7a5a3a", 1210) + lit(K, Ls, WQ(ax, c, u0, u1, 0, 0.1), nr, "#4a3a30", 1220); }
+  for (const [ax, c, u0, u1, nr] of walls) { s += lit(K, Ls, WQ(ax, c, u0, u1, 0, B.h), nr, "#7a96e0", 1200 + c * 3); s += cinder(K, ax, c, u0, u1, 0, B.h, "#2e3a66", 1.5, 0.42);
+    s += lit(K, Ls, WQ(ax, c, u0, u1, 0.9, 1.0), nr, "#6a5060", 1210) + lit(K, Ls, WQ(ax, c, u0, u1, 0, 0.1), nr, "#2a2a40", 1220); }
   // ceiling: 0.6 m tile grid, one panel OFF and one night panel ON at 25 %
-  s += lit(K, Ls, [[B.x0, B.h, 0], [B.x1, B.h, 0], [B.x1, B.h, B.z1], [B.x0, B.h, B.z1]], [0, -1, 0], "#c8c4b4", 1300);
+  s += lit(K, Ls, [[B.x0, B.h, 0], [B.x1, B.h, 0], [B.x1, B.h, B.z1], [B.x0, B.h, B.z1]], [0, -1, 0], "#7e88b0", 1300);
   { const S = []; for (let x = B.x0; x <= B.x1 + 0.01; x += 0.6) S.push([[x, B.h - 0.002, 0], [x, B.h - 0.002, B.z1]]); for (let z = 0; z <= B.z1 + 0.01; z += 0.6) S.push([[B.x0, B.h - 0.002, z], [B.x1, B.h - 0.002, z]]); s += segs3(K, S, "#4a4a5a", 1.4, 0.45); }
   s += poly3(K, [[-1.8, 2.895, 1.4], [-1.2, 2.895, 1.4], [-1.2, 2.895, 2.6], [-1.8, 2.895, 2.6]], "#e4efff", 0.92) + poly3(K, [[0.6, 2.895, 1.4], [1.2, 2.895, 1.4], [1.2, 2.895, 2.6], [0.6, 2.895, 2.6]], "#6a6a7a", 0.7) + halo3(K, [-1.5, 2.8, 2.0], 0.9, "#d8e8ff", 0.2);
   // street wall: steel frame, the door (bottle green #2f5a4e), the red-box light over it
@@ -214,13 +206,13 @@ export function lobby3(K, t, o = {}) {
     if (lq) s += pool(lq[0], lq[1], 160, 150, "#e8f2ff", 0.8); }
   s += bx(K, Ls, [-0.56, 0, -0.02], [-0.5, 2.2, 0.12], "#8a8a94", 1400, { w: 2 }) + bx(K, Ls, [0.5, 0, -0.02], [0.56, 2.2, 0.12], "#8a8a94", 1410, { w: 2 }) + bx(K, Ls, [-0.56, 2.15, -0.02], [0.56, 2.22, 0.12], "#8a8a94", 1420, { w: 2 });
   s += bx(K, Ls, [-0.2, 2.5, 0], [0.2, 2.72, 0.12], "#9a2a2a", 1430, { w: 2 }) + halo3(K, [0, 2.6, 0.12], 0.3, "#ff5a3a", 0.12);
-  const a = door * 95 * D2R, Hh = [-0.5, 0, 0.03], Uh = [Math.cos(a), 0, Math.sin(a)], Wn = [-Math.sin(a) * 0.045, 0, Math.cos(a) * 0.045], LP = (u, y, d = 0) => vadd(vadd(vadd(Hh, Uh, u), [0, y, 0]), Wn, d / 0.045 * 1);
+  const a = door * 95 * D2R, Hh = [-0.5, 0, 0.03], Uh = [Math.cos(a), 0, Math.sin(a)], Wn = [-Math.sin(a) * 0.045, 0, Math.cos(a) * 0.045], LP = (u, y, d = 0) => vadd(vadd(vadd(Hh, Uh, u), [0, y, 0]), Wn, d);
   const leaf = slab(K, Ls, Hh, vs(Uh, 1.0), [0, DOOR.h, 0], Wn, "#2f5a4e", 1500, { w: 2.6 });
   s += leaf;
   const faceN = vnorm(Wn);   // the room side of the leaf = +Wn
   const O2 = vadd(vadd(Hh, Uh, 0.2), [0, 1.85, 0], 0), Of = vadd(O2, Wn, 1);
   s += onPlane(K, Of, Uh, [0, -1, 0], 0.001, () => { const id = uid("wg"); let m = `<defs><radialGradient id="${id}" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#9ab6e0"/><stop offset="1" stop-color="#3a5688"/></radialGradient></defs><rect width="600" height="600" fill="url(#${id})" stroke="#1c1a28" stroke-width="6"/>`; let d = ""; for (let i = -600; i < 600; i += 25) d += `M${i},0l600,600M${i + 600},0l-600,600`; return m + `<path d="${d}" stroke="#1c1a28" stroke-width="3" opacity="0.35"/><circle cx="330" cy="200" r="46" fill="#f4f8ff" opacity="0.8"/>`; }, { nr: faceN });
-  if (K.C[2] > 0.5) s += rodI(K, LP(0.88, 0.85, 1.4), LP(0.88, 1.25, 1.4), 0.025, "#b8bcc4") + rodI(K, LP(0.88, 0.85, 1.4), LP(0.88, 0.85, 0.2), 0.012, "#9a9ea6") + rodI(K, LP(0.88, 1.25, 1.4), LP(0.88, 1.25, 0.2), 0.012, "#9a9ea6");   // pull handle
+  if (K.C[2] > 0.5) s += rodI(K, LP(0.88, 0.85, 1.4), LP(0.88, 1.25, 1.4), 0.025, "#5a5e70") + rodI(K, LP(0.88, 0.85, 1.4), LP(0.88, 0.85, 0.2), 0.012, "#4a4e5e") + rodI(K, LP(0.88, 1.25, 1.4), LP(0.88, 1.25, 0.2), 0.012, "#4a4e5e");   // pull handle
   { const dp = vadd(LP(0.9, 1.30, 1.2), [0, 0, 0]); s += (() => { const q = proj(K, dp); if (!q) return ""; const r = 0.022 * pxAt(K, dp); return `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(r)}" fill="#d6a84a" stroke="${PAL.ink}" stroke-width="2"/><path d="M${n(q[0] - r * 0.8)},${n(q[1])}h${n(r * 1.6)}" stroke="${PAL.ink}" stroke-width="${n(Math.max(2, r * 0.5))}" transform="rotate(${o.turn ? 90 : 0} ${n(q[0])} ${n(q[1])})"/>`; })(); }
   s += polyFlat(K, [LP(0.05, 0, 1.3), LP(0.95, 0, 1.3), LP(0.95, 0.25, 1.3), LP(0.05, 0.25, 1.3)], "#b8923a", 1510) + polyFlat(K, [LP(0.7, 0, 1.4), LP(0.95, 0, 1.4), LP(0.95, 0.12, 1.4), LP(0.78, 0.2, 1.4)], "#6a5a2a", 1511, { line: false });   // kick plate + wear
   if (K.C[2] > 0.5) s += rodI(K, LP(0.1, 2.12, 1.4), LP(0.55, 2.0, 2.2), 0.018, "#6a6e78");   // door-closer arm
@@ -231,7 +223,7 @@ export function lobby3(K, t, o = {}) {
   const S = bin(K);
   // --- right wall fixtures + corridor mouth
   if (o.cr) { const mq = P3(K, WQ("x", 2.598, 4.0, 5.2, 0, 2.3)); if (mq) { const cid = uid("cm"), CL = [Lt("lobby", [8, 2.2, 4.6], { R: 8, k: 0.5, hot: "#d8e8ff", glow: 0 }), Lt("lobby", [3.6, 1.6, 4.6], { R: 4, k: 0.5, hot: "#ffcf7a", glow: 0 })], CB = { x0: 2.6, x1: 14, z0: 4, z1: 5.2, h: 2.7 };
-      s += `<clipPath id="${cid}"><path d="${tp(mq)}"/></clipPath><g clip-path="url(#${cid})">` + shell(K, CL, CB, { floor: "#9a9484", ceil: "#aaa89c", wz0: "#d8ccb0", wz1: "#d8ccb0", wx0: null, wx1: "#101c26" }) + poly3(K, [[2.6, 0.003, 4.4], [14, 0.003, 4.5], [14, 0.003, 4.7], [2.6, 0.003, 4.6]], "#e8f0ff", 0.25) + poly3(K, WQ("z", 4.002, 2.6, 14, 0.9, 1.0), "#7a5a3a", 1) + poly3(K, WQ("z", 5.198, 2.6, 14, 0.9, 1.0), "#7a5a3a", 1) + bx(K, CL, [5.8, 0.7, 5.0], [6.2, 1.1, 5.2], "#8a8e98", 1650) + bx(K, CL, [8.7, 0.4, 5.05], [9.3, 1.9, 5.2], "#b83228", 1651) + poly3(K, WQ("z", 5.19, 8.78, 9.22, 0.5, 1.8), "#8aa0b8", 0.5) + `</g>`; } }
+      s += `<clipPath id="${cid}"><path d="${tp(mq)}"/></clipPath><g clip-path="url(#${cid})">` + shell(K, CL, CB, { floor: "#6a6a88", ceil: "#7a82a8", wz0: "#7a96e0", wz1: "#7a96e0", wx0: null, wx1: "#101c26" }) + poly3(K, [[2.6, 0.003, 4.4], [14, 0.003, 4.5], [14, 0.003, 4.7], [2.6, 0.003, 4.6]], "#e8f0ff", 0.25) + poly3(K, WQ("z", 4.002, 2.6, 14, 0.9, 1.0), "#7a5a3a", 1) + poly3(K, WQ("z", 5.198, 2.6, 14, 0.9, 1.0), "#7a5a3a", 1) + bx(K, CL, [5.8, 0.7, 5.0], [6.2, 1.1, 5.2], "#8a8e98", 1650) + bx(K, CL, [8.7, 0.4, 5.05], [9.3, 1.9, 5.2], "#b83228", 1651) + poly3(K, WQ("z", 5.19, 8.78, 9.22, 0.5, 1.8), "#8aa0b8", 0.5) + `</g>`; } }
   else s += poly3(K, WQ("x", 2.598, 4.0, 5.2, 0, 2.3), "#101c26", 1);
   S.add([2.59, 1.3, 1.3], bx(K, Ls, [2.5, 1.2, 1.2], [2.6, 1.4, 1.42], "#b83228", 1600), 0.2);
   S.add([2.5, 0.7, 1.0], cylA(K, Ls, [2.5, 0.4, 1.0], [0, 1, 0], 0.07, 0.55, "#b83228", 1610) + bx(K, Ls, [2.52, 0.4, 0.9], [2.6, 0.5, 1.1], "#3a3a44", 1611), 0.2);
@@ -245,44 +237,58 @@ export function lobby3(K, t, o = {}) {
   S.add([-1.9, 1.4, 5.5], bx(K, Ls, [-2.2, 0.9, 5.45], [-1.6, 1.9, 5.6], "#6a7078", 1640), 0.2);
   s += onWall(K, "z", 5.598, 1.7, 1.7, 0.001, () => `<path d="M0,0L240,0L260,420L-20,420Z" fill="#2a4a7a"/><path d="M0,40h240M10,200h240" stroke="#6a8ab8" stroke-width="5" opacity="0.5"/><circle cx="120" cy="-10" r="12" fill="#2a2a32"/>`, { nr: [0, 0, -1] });
   // --- the console (1970s reception desk)
-  const veneer = "#8a5a34", lam = "#cdb88e";
+  const veneer = "#5a3a2c", lam = "#a89870";
   S.add([0, 0.6, 3.7], bx(K, Ls, [-1.3, 0, 3.55], [1.3, 1.08, 3.85], veneer, 1700, { cols: { top: lam } }), 0);
+  S.add([0, 0.6, 3.548], onWall(K, "z", 3.548, -1.3, 1.08, 0.001, () => { let m = rc(0, 880, 2600, 200, "#1c1822", 0.7) + rc(0, 40, 2600, 40, "#8a6a3a", 0.8); for (let i = 0; i < 4; i++) { const x = 70 + i * 630; m += rc(x, 120, 560, 700, "#3a2418", 0.55) + rc(x + 24, 144, 512, 652, "#7a5236", 0.5) + `<path d="M${x},120H${x + 560}M${x},120V820" stroke="#c8986a" stroke-width="7" opacity="0.5"/>` + rc(x + 250, 200, 60, 16, "#d6a84a") + `<path d="M${x + 60},700l60,-40M${x + 400},300l50,60" stroke="#2a1810" stroke-width="5" opacity="0.6"/>`; } return m; }, { nr: [0, 0, -1] }), 0.2);   // F5 3b: the flat console front carries panels, a rail, pulls and a kick board
   S.add([0, 0.74, 4.15], bx(K, Ls, [-1.3, 0.72, 3.85], [1.3, 0.76, 4.45], veneer, 1710, { cols: { top: lam, bottom: "#3a2414" } }), -0.1);
   S.add([-1.28, 0.36, 4.15], bx(K, Ls, [-1.3, 0, 3.85], [-1.26, 0.72, 4.45], veneer, 1720), 0);
   S.add([0.26, 0.36, 4.15], bx(K, Ls, [0.25, 0, 3.85], [0.29, 0.72, 4.45], veneer, 1730), 0);
   S.put(toCam(K, [-0.15, 0.4, 3.86])[2] - 0.01, poly3(K, [[-0.55, 0, 3.851], [0.25, 0, 3.851], [0.25, 0.72, 3.851], [-0.55, 0.72, 3.851]], "#1c2440", 1));
   S.add([0.0, 0.72, 4.15], poly3(K, [[-0.55, 0.719, 3.85], [0.25, 0.719, 3.85], [0.25, 0.719, 4.45], [-0.55, 0.719, 4.45]], "#1c2038", 0.85), 0.02);
-  // monitor + riser + feed + vent + knobs
-  const mz = (z) => z;
-  S.add([-0.45, 0.8, 4.0], bx(K, Ls, [-0.62, 0.76, 3.9], [-0.28, 0.86, 4.2], "#7a7a74", 1800), 0.1);
-  S.add([-0.45, 1.0, 4.0], bx(K, Ls, [-0.6, 0.86, 3.9], [-0.3, 1.13, 4.2], "#9a9a94", 1810), 0.12);
-  s += ""; const feed = onPlane(K, [-0.325, 1.095, 4.2005], [-1, 0, 0], [0, -1, 0], 0.25 / 500, () => cctvFeedBox(o.feedT ?? t, { tt: o.feedT ?? t, empty }), { nr: [0, 0, 1] });
-  S.add([-0.45, 1.0, 4.2], feed, 0.14);
-  S.add([-0.45, 1.0, 4.2], onPlane(K, [-0.325, 1.095, 4.201], [-1, 0, 0], [0, -1, 0], 0.25 / 500, () => { const id = uid("sh"); return `<defs><radialGradient id="${id}" cx="0.3" cy="0.25" r="0.6"><stop offset="0" stop-color="#e8f0e4" stop-opacity="0.35"/><stop offset="1" stop-color="#e8f0e4" stop-opacity="0"/></radialGradient></defs><rect width="500" height="380" rx="26" fill="url(#${id})"/><rect width="500" height="380" rx="26" fill="none" stroke="#1c1a28" stroke-width="10"/>`; }, { nr: [0, 0, 1] }), 0.15);
-  for (let i = 0; i < 6; i++) S.add([-0.45, 1.13, 4.0], rod(K, [-0.56 + i * 0.045, 1.131, 3.96], [-0.56 + i * 0.045, 1.131, 4.14], 0.006, "#3a3a40"), 0.2);
-  S.add([-0.45, 0.9, 4.2], `<g>${[0, 1].map((i) => { const q = proj(K, [-0.34 + i * 0.03, 0.88, 4.2]); return q ? `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(0.008 * pxAt(K, [-0.34, 0.88, 4.2]))}" fill="#2a2a32" stroke="${PAL.ink}" stroke-width="2"/>` : ""; }).join("")}</g>`, 0.16);
+  // monitor: a 1990 CRT on a riser (warm grey #9a9a94, lit top, one shade side, tube taper behind), a dark inset bezel, the screen a TRUE perspective quad (feed clipped to it), 2 knobs, an amber power dot, a paper cup on top, the key ring on the riser's hand-side ledge
+  const SZ = 4.2005, scr = (x, y, z = SZ) => [x, y, z];
+  S.add([-0.45, 0.8, 4.0], bx(K, Ls, [-0.70, 0.76, 3.9], [-0.28, 0.86, 4.2], "#6a6a70", 1800), 0.1);
+  S.add([-0.45, 1.0, 3.9], bx(K, Ls, [-0.56, 0.90, 3.76], [-0.34, 1.09, 4.0], "#8a8a84", 1805, { cols: { left: "#6a6a66" } }), 0.11);
+  S.add([-0.45, 1.0, 4.0], bx(K, Ls, [-0.60, 0.86, 4.0], [-0.30, 1.13, 4.2], "#86867f", 1810, { cols: { left: "#6e6e6a", top: "#b0b0a6" } }), 0.12);
+  const bezQ = [scr(-0.313, 1.101), scr(-0.587, 1.101), scr(-0.587, 0.899), scr(-0.313, 0.899)];
+  S.add([-0.45, 1.0, 4.2], polyFlat(K, bezQ, "#24242a", 1815, { w: 2.2 }) + polyFlat(K, [scr(-0.317, 1.098), scr(-0.583, 1.098), scr(-0.583, 0.902), scr(-0.317, 0.902)], "#14141a", 1816, { w: 1.2, line: false }), 0.13);
+  { const q = [scr(-0.325, 1.095, 4.201), scr(-0.575, 1.095, 4.201), scr(-0.325, 0.905, 4.201), scr(-0.575, 0.905, 4.201)].map((p) => proj(K, p));
+    if (q.every(Boolean)) { const id = uid("sq"), [a, b, c, d] = q, M = `matrix(${n((b[0] - a[0]) / 500 * 1000) / 1000} ${n((b[1] - a[1]) / 500 * 1000) / 1000} ${n((c[0] - a[0]) / 380 * 1000) / 1000} ${n((c[1] - a[1]) / 380 * 1000) / 1000} ${n(a[0])} ${n(a[1])})`, gid = uid("sg");
+      S.add([-0.45, 1.0, 4.2], `<clipPath id="${id}"><path d="${tp([a, b, d, c])}"/></clipPath><g clip-path="url(#${id})"><g transform="${M}">${cctvFeedBox(o.feedT ?? t, { tt: o.feedT ?? t, empty, card: o.feedCard })}</g><defs><radialGradient id="${gid}" cx="0.3" cy="0.22" r="0.6"><stop offset="0" stop-color="#e8f0e4" stop-opacity="0.22"/><stop offset="1" stop-color="#e8f0e4" stop-opacity="0"/></radialGradient></defs><path d="${tp([a, b, d, c])}" fill="url(#${gid})"/></g><path d="${tp([a, b, d, c])}" fill="none" stroke="#14141a" stroke-width="5" stroke-linejoin="round"/>`, 0.14); } }
+  for (let i = 0; i < 2; i++) S.add([-0.5, 0.88, 4.2], cylA(K, Ls, [-0.545 + i * 0.04, 0.878, SZ], [0, 0, 1], 0.0105, 0.014, "#3a3a40", 1830 + i, { cap: "#5a5a60" }), 0.16);
+  S.add([-0.36, 0.88, 4.2], bulb(K, [-0.36, 0.878, 4.205], 0.0055, "#ffb030") + glowPx(K, [-0.36, 0.878, 4.21], 26, "#ffb030", 0.5), 0.17);
+  for (let i = 0; i < 6; i++) S.add([-0.45, 1.13, 4.0], rod(K, [-0.55 + i * 0.04, 1.131, 4.06], [-0.55 + i * 0.04, 1.131, 4.16], 0.006, "#3a3a40"), 0.2);
+  // the paper cup on the monitor (white, a blue band, a dark rim)
+  S.add([-0.48, 1.17, 3.98], cylA(K, Ls, [-0.48, 1.13, 3.98], [0, 1, 0], [0.030, 0.040], 0.09, "#4a5476", 1850, { cap: "#2a1a14" }) + cylA(K, Ls, [-0.48, 1.16, 3.98], [0, 1, 0], [0.0345, 0.037], 0.02, "#a8a490", 1851, { cap: "#a8a490" }), 0.2);
+  // the key ring on the riser's hand-side ledge
+  S.add([-0.65, 0.87, 4.1], R.ink3(K, circ3([-0.65, 0.866, 4.10], [1, 0, 0], [0, 0, 1], 0.034, 14), { w: 5, col: "#d6a84a" }) + [0, 1, 2].map((i) => polyFlat(K, [[-0.65 + 0.03 * Math.cos(i * 2.1 + 0.5), 0.866, 4.10 + 0.03 * Math.sin(i * 2.1 + 0.5)], [-0.65 + 0.075 * Math.cos(i * 2.1 + 0.2), 0.867, 4.10 + 0.075 * Math.sin(i * 2.1 + 0.2)], [-0.65 + 0.075 * Math.cos(i * 2.1 + 0.55), 0.867, 4.10 + 0.075 * Math.sin(i * 2.1 + 0.55)]], i % 2 ? "#d6a84a" : "#c8ccd4", 1860 + i, { w: 1.6 })).join(""), 0.2);
   // the paper shamrock taped to the monitor's top-left corner (out of love)
   S.add([-0.34, 1.1, 4.2], onPlane(K, [-0.332, 1.112, 4.2015], [-1, 0, 0], [0, -1, 0], 0.001, () => `<path d="M30,28c-18,-22,-4,-30,0,-18c4,-12,18,-4,0,18zM30,28c22,-18,30,-4,18,0c12,4,4,18,-18,0zM30,28c-22,-18,-30,-4,-18,0c-12,4,-4,18,18,0zM30,28l-4,26" fill="#3a9a4a" stroke="#1c1a28" stroke-width="2"/><rect x="40" y="2" width="26" height="9" fill="#e8e0c0" opacity="0.8" transform="rotate(20 50 6)"/>`, { nr: [0, 0, 1] }), 0.2);
-  // buzzer panel IN FRONT of the monitor: sloped grey steel box, top y 0.84 (back, z 4.22) -> 0.80 (front, z 4.38)
-  { const T = [[-0.62, 0.84, 4.22], [-0.28, 0.84, 4.22], [-0.28, 0.80, 4.38], [-0.62, 0.80, 4.38]], nT = vnorm([0, 0.16, 0.04 * 0 + 0.0]).map(() => 0); const nrm = vnorm([0, 0.16, 0.04].map((v, i) => [0, 0.16, 0.04][i])); const nT2 = vnorm(vcross(vsub(T[1], T[0]), vsub(T[3], T[0]))).map((v) => v); const nu = nT2[1] < 0 ? nT2.map((v) => -v) : nT2;
-    S.add([-0.45, 0.8, 4.3], fq(K, Ls, T, nu, "#8a8e98", 1900, { w: 2.4 }) + fq(K, Ls, [[-0.62, 0.76, 4.38], [-0.28, 0.76, 4.38], [-0.28, 0.80, 4.38], [-0.62, 0.80, 4.38]], [0, 0, 1], "#6a6e78", 1901) + fq(K, Ls, [[-0.62, 0.76, 4.22], [-0.62, 0.76, 4.38], [-0.62, 0.80, 4.38], [-0.62, 0.84, 4.22]], [-1, 0, 0], "#6a6e78", 1902), 0.22);
+  // buzzer panel IN FRONT of the monitor: sloped grey steel box, top y 0.84 (back, z 4.22) -> 0.80 (front, z 4.38). F1: BUZZER at x -0.53 (right of centre on screen: the camera looks toward -z), the BELL LAMP at x -0.36 (left)
+  { const T = [[-0.62, 0.84, 4.22], [-0.28, 0.84, 4.22], [-0.28, 0.80, 4.38], [-0.62, 0.80, 4.38]]; const nT2 = vnorm(vcross(vsub(T[1], T[0]), vsub(T[3], T[0]))); const nu = nT2[1] < 0 ? nT2.map((v) => -v) : nT2;
+    S.add([-0.45, 0.8, 4.3], fq(K, Ls, T, nu, "#2e3242", 1900, { w: 2.4 }) + fq(K, Ls, [[-0.62, 0.76, 4.38], [-0.28, 0.76, 4.38], [-0.28, 0.80, 4.38], [-0.62, 0.80, 4.38]], [0, 0, 1], "#2c3040", 1901) + fq(K, Ls, [[-0.62, 0.76, 4.22], [-0.62, 0.76, 4.38], [-0.62, 0.80, 4.38], [-0.62, 0.84, 4.22]], [-1, 0, 0], "#2c3040", 1902), 0.22);
     const U1 = [1, 0, 0], V1 = vnorm(vsub(T[3], T[0])), at = (x, z) => { const u = (z - 4.22) / 0.16; return [x, 0.84 - 0.04 * u, z]; };
-    const dome = at(-0.53, 4.29), btn = at(-0.37, 4.30), hot = bell ? "#ff4a3a" : "#7a1c26";
-    let b = polyFlat(K, circ3(vadd(dome, nu, 0.002), U1, V1, 0.032, 18), "#c8ccd4", 1910);
-    b += polyFlat(K, circ3(vadd(dome, nu, 0.006), U1, V1, 0.025, 18), hot, 1911) + polyFlat(K, circ3(vadd(vadd(dome, nu, 0.008), U1, -0.008), V1, 0.008, 8, 0.006).map((p) => vadd(p, V1, -0.008)), bell ? "#ffd0c0" : "#c85a62", 1912, { line: false });
-    b += polyFlat(K, [vadd(vadd(dome, U1, 0.012), V1, 0.012), vadd(vadd(dome, U1, 0.02), V1, 0.004), vadd(vadd(dome, U1, 0.016), V1, 0.0)].map((p) => vadd(p, nu, 0.008)), "#1c1a28", 1913, { line: false });   // the chip in the dome
-    b += polyFlat(K, [vadd(vadd(btn, U1, -0.035), V1, -0.035), vadd(vadd(btn, U1, 0.035), V1, -0.035), vadd(vadd(btn, U1, 0.035), V1, 0.035), vadd(vadd(btn, U1, -0.035), V1, 0.035)].map((p) => vadd(p, nu, 0.002)), "#16161c", 1920);
-    b += cylA(K, Ls, vadd(btn, nu, 0.002), nu, 0.02, 0.015, "#e8dcc0", 1921, { cap: "#f4ecd4" });
-    for (let i = 0; i < 2; i++) { const tg = at(-0.31, 4.26 + i * 0.07); b += cylA(K, Ls, tg, nu, 0.007, 0.018, "#1c1c22", 1930 + i); }
+    const lamp = at(-0.36, 4.26), btn = at(-0.53, 4.30), hot = bell ? 1 : 0;
+    // the door buzzer: a black square bezel 190 px (0.069 m) with a cream mushroom button 105 px (r 0.0185), 0.015 high
+    let b = polyFlat(K, [vadd(vadd(btn, U1, -0.0345), V1, -0.0345), vadd(vadd(btn, U1, 0.0345), V1, -0.0345), vadd(vadd(btn, U1, 0.0345), V1, 0.0345), vadd(vadd(btn, U1, -0.0345), V1, 0.0345)].map((p) => vadd(p, nu, 0.002)), "#16161c", 1920);
+    b += cylA(K, Ls, vadd(btn, nu, 0.002), nu, 0.0185, 0.015, "#e8dcc0", 1921, { cap: "#f4ecd4" });
+    // the bell: a LAMP, a faceted red jewel dome (80 px) in a 100 px chrome bezel, raised 0.02 m, a 6 px pale nick (no arrow)
+    const c0 = vadd(lamp, nu, 0.004), ring = (r, h, k = 8) => circ3(vadd(lamp, nu, h), U1, V1, r, k), apex = vadd(lamp, nu, 0.02);
+    b += polyFlat(K, circ3(c0, U1, V1, 0.018, 18), "#c8ccd4", 1910, { w: 2 }) + polyFlat(K, circ3(vadd(lamp, nu, 0.0055), U1, V1, 0.0155, 18), "#3a3a44", 1911, { line: false });
+    const rg = ring(0.0143, 0.007, 8);
+    const pal = hot ? ["#ff7a60", "#ee4a36", "#c8281e", "#e8402e", "#ff6a50", "#d8382a", "#b02018", "#e8503c"] : ["#a02c38", "#8a2230", "#6a1824", "#7e1e2c", "#982836", "#7a1c28", "#601420", "#862030"];
+    for (let i = 0; i < 8; i++) b += polyFlat(K, [rg[i], rg[(i + 1) % 8], apex], pal[i], 1912 + i, { w: 1.1 });
+    b += rod(K, vadd(vadd(apex, U1, -0.004), V1, -0.002), vadd(vadd(apex, U1, 0.0035), V1, -0.0075), 0.002, hot ? "#fff0e8" : "#e8b8b8", { min: 4 });
+    for (let i = 0; i < 2; i++) { const tg = at(-0.305, 4.265 + i * 0.065); b += cylA(K, Ls, tg, nu, 0.011, 0.028, "#1c1c22", 1930 + i, { cap: "#3a3a44" }); }
     S.add([-0.45, 0.8, 4.3], b, 0.24); }
   // phone, gooseneck lamp, logbook, mug, radio, paperback, keys
-  S.add([-0.95, 0.8, 4.15], bx(K, Ls, [-1.05, 0.76, 4.05], [-0.85, 0.82, 4.25], "#cbbf9f", 2000) + bx(K, Ls, [-1.06, 0.82, 4.03], [-0.84, 0.86, 4.1], "#cbbf9f", 2001) + bx(K, Ls, [-1.06, 0.82, 4.22], [-0.84, 0.86, 4.27], "#cbbf9f", 2002), 0.2);
+  S.add([-0.95, 0.8, 4.15], bx(K, Ls, [-1.05, 0.76, 4.05], [-0.85, 0.82, 4.25], "#cbbf9f", 2000) + bx(K, Ls, [-1.04, 0.82, 4.07], [-1.0, 0.86, 4.11], "#a89c7c", 2001) + bx(K, Ls, [-0.90, 0.82, 4.07], [-0.86, 0.86, 4.11], "#a89c7c", 2002) + cylA(K, Ls, [-1.06, 0.885, 4.09], [1, 0, 0], 0.016, 0.22, "#cbbf9f", 2003, { cap: "#ddd2b4" }) + cylA(K, Ls, [-1.06, 0.885, 4.09], [0, 0, 1], 0.03, 0.001, "#bdb18f", 2004) + cylA(K, Ls, [-0.84, 0.885, 4.09], [0, 0, 1], 0.03, 0.001, "#bdb18f", 2005), 0.2);
   s += onPlane(K, [-0.88, 0.8205, 4.12], [-1, 0, 0], [0, 0, 1], 0.001, () => { let k = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) k += `<rect x="${c * 24}" y="${r * 20}" width="18" height="14" fill="#f0e8d0" stroke="#1c1a28" stroke-width="1.5"/>`; return k; }, { nr: [0, 1, 0] });
-  { let cord = ""; const pts = []; for (let i = 0; i < 40; i++) pts.push([-1.06 - i * 0.012 + 0.0, 0.775 + 0.012 * Math.sin(i * 1.4), 4.18 + 0.01 * Math.cos(i * 1.4) + i * 0.002]); S.add([-1.2, 0.78, 4.18], R.ink3(K, pts, { w: 2.4, col: "#8a7a5a", taper: 0.05 }), 0.2); }
-  { const bz = [0.55, 0.76, 4.0], stem = [[0.55, 0.78, 4.0], [0.55, 1.0, 4.03], [0.5, 1.16, 4.1], [0.4, 1.2, 4.17], [0.33, 1.15, 4.18]]; S.add(bz, cylA(K, Ls, bz, [0, 1, 0], 0.06, 0.025, "#2a2a32", 2100) + R.ink3(K, stem, { w: 5, col: "#7a6a44", taper: 0.05 }) + cylA(K, Ls, [0.32, 1.17, 4.18], [0, -1, 0], [0.025, 0.075], 0.085, "#46503e", 2101, { cap: "#fff0c0" }) + glowPx(K, [0.32, 1.08, 4.18], 70, "#ffd890", 0.7), 0.22); }
-  { const c = [0.2, 0.765, 4.22], yw = 8 * D2R, U = [-Math.cos(yw), 0, Math.sin(yw)], V = [Math.sin(yw), 0, Math.cos(yw)], O = vadd(vadd(c, U, -0.21), V, -0.15);
-    S.add(c, onPlane(K, O, U, V, 0.001, () => { let m = `<rect width="420" height="300" fill="#f0e8d0" stroke="#1c1a28" stroke-width="3"/><path d="M210,0v300" stroke="#8a7a5a" stroke-width="4"/>`; for (let i = 1; i < 12; i++) m += `<path d="M6,${i * 24}h198M216,${i * 24}h198" stroke="#9ab6e0" stroke-width="1.6" opacity="0.8"/>`; for (let i = 0; i < 8; i++) { let d = `M16,${i * 24 + 18}`; for (let k = 0; k < 7; k++) d += `l${10 + h2(i, k, 3) * 12},${(h2(i, k, 4) - 0.5) * 8}l-4,-9l8,9`; m += `<path d="${d}" stroke="#2a3a8a" stroke-width="2.2" fill="none" opacity="0.8"/>`; } m += `<circle cx="300" cy="190" r="26" fill="none" stroke="#7a4a2a" stroke-width="5" opacity="0.5"/><path d="M110,260l260,-30" stroke="#16161c" stroke-width="7" stroke-linecap="round"/><path d="M110,260l20,-2" stroke="#c83a2a" stroke-width="7"/>`; return m; }, { nr: [0, 1, 0] }), 0.2); }
-  { const mc = [0.72, 0.76, 4.28]; S.add(mc, cylA(K, Ls, mc, [0, 1, 0], 0.045, 0.095, "#6a4430", 2200, { cap: "#2a1a12" }) + (() => { const q = proj(K, [0.765, 0.84, 4.28]); const r = 0.012 * pxAt(K, mc); return q ? `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(r)}" fill="#ad9a7a" opacity="0.7"/>` : ""; })() + (o.steam === false || empty ? "" : R.ink3(K, Array.from({ length: 12 }, (_, i) => [0.72 + 0.012 * Math.sin(i * 0.8 + t * 2), 0.86 + i * 0.016, 4.28]), { w: 3, col: "#e8f0ff", op: 0.4, taper: 0.4 })), 0.2); }
+  { let cord = ""; const pts = []; for (let i = 0; i < 60; i++) pts.push([-1.06 - i * 0.008 + 0.02 * Math.cos(i * 1.1), 0.78 + 0.02 * Math.sin(i * 1.1), 4.16 + i * 0.003]); S.add([-1.2, 0.78, 4.18], R.ink3(K, pts, { w: 4.2, col: "#8a7a5a", taper: 0.05 }), 0.2); }
+  { const bz = [-0.90, 0.76, 4.05], stem = [[-0.90, 0.78, 4.05], [-0.95, 0.95, 4.08], [-0.90, 1.12, 4.15], [-0.78, 1.15, 4.21], [-0.72, 1.04, 4.22]]; S.add(bz, cylA(K, Ls, bz, [0, 1, 0], 0.06, 0.025, "#2a2a32", 2100) + R.ink3(K, stem, { w: 6, col: "#7a6a44", taper: 0.05 }) + cylA(K, Ls, [-0.72, 1.03, 4.22], [0, -1, 0], [0.025, 0.07], 0.10, "#46503e", 2101, { cap: "#5a6a50" }) + R.ink3(K, circ3([-0.72, 0.93, 4.22], [1, 0, 0], [0, 0, 1], 0.07, 14), { w: 3.4, col: "#ffd890" }) + glowPx(K, LAMPPT, 70, "#ffd890", 0.7), 0.22); }
+  { const c = [-0.63, 0.765, 4.55], yw = 8 * D2R, U = [-Math.cos(yw), 0, Math.sin(yw)], V = [Math.sin(yw), 0, Math.cos(yw)], O = vadd(vadd(c, U, -0.21), V, -0.15);
+    S.add(c, onPlane(K, O, U, V, 0.001, () => { let m = `<rect width="420" height="300" fill="#cfc8ae" stroke="#1c1a28" stroke-width="3"/><path d="M210,0v300" stroke="#8a7a5a" stroke-width="4"/>`; for (let i = 1; i < 12; i++) m += `<path d="M6,${i * 24}h198M216,${i * 24}h198" stroke="#9ab6e0" stroke-width="1.6" opacity="0.8"/>`; for (let i = 0; i < 8; i++) { let d = `M16,${i * 24 + 18}`; for (let k = 0; k < 7; k++) d += `l${10 + h2(i, k, 3) * 12},${(h2(i, k, 4) - 0.5) * 8}l-4,-9l8,9`; m += `<path d="${d}" stroke="#2a3a8a" stroke-width="2.2" fill="none" opacity="0.8"/>`; } m += `<circle cx="300" cy="190" r="26" fill="none" stroke="#7a4a2a" stroke-width="5" opacity="0.5"/><path d="M110,260l260,-30" stroke="#16161c" stroke-width="7" stroke-linecap="round"/><path d="M110,260l20,-2" stroke="#c83a2a" stroke-width="7"/>`; return m; }, { nr: [0, 1, 0] }), 0.2); }
+  { const mc = [-0.32, 0.76, 4.42]; S.add(mc, cylA(K, Ls, mc, [0, 1, 0], 0.045, 0.095, "#6a4430", 2200, { cap: "#3a2418" }) + (() => { const q = proj(K, [-0.275, 0.84, 4.42]); const r = 0.012 * pxAt(K, mc); return q ? `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(r)}" fill="#ad9a7a" opacity="0.7"/>` : ""; })() + (o.steam === false || empty ? "" : R.ink3(K, Array.from({ length: 12 }, (_, i) => [-0.32 + 0.014 * Math.sin(i * 0.8 + t * 2), 0.86 + i * 0.02, 4.42]), { w: 7, col: "#e8f0ff", op: 0.6, taper: 0.5 })), 0.2); }
   S.add([0.95, 0.9, 4.08], bx(K, Ls, [0.9, 0.76, 4.0], [1.0, 0.79, 4.16], "#2a2a34", 2300) + bx(K, Ls, [0.915, 0.79, 4.045], [0.985, 0.99, 4.09], "#16161c", 2301) + rodI(K, [0.97, 0.99, 4.07], [0.97, 1.14, 4.07], 0.008, "#16161c") + bulb(K, [0.95, 0.9, 4.092], 0.004, "#6aff8a"), 0.2);
   S.add([0.9, 1.1, 3.7], bx(K, Ls, [0.84, 1.08, 3.62], [0.96, 1.1, 3.8], "#7a2a3a", 2310), 0.2);
   S.add([-0.9, 1.1, 3.72], R.ink3(K, circ3([-0.9, 1.095, 3.72], [1, 0, 0], [0, 0, 1], 0.04, 12), { w: 3.2, col: "#c8ccd4" }) + R.ink3(K, [[-0.86, 1.095, 3.72], [-0.8, 1.095, 3.76]], { w: 3, col: "#d6a84a" }) + R.ink3(K, [[-0.9, 1.095, 3.76], [-0.88, 1.095, 3.82]], { w: 3, col: "#c8ccd4" }), 0.2);
@@ -293,11 +299,12 @@ export function lobby3(K, t, o = {}) {
     S.add([cx, 0.5, cz], obx(K, Ls, [cx, 0.46, cz], yaw, [0.22, 0.03, 0.22], "#2e3240", 2500) + obx(K, Ls, [cx + Math.sin(yaw) * 0.22, 0.78, cz + Math.cos(yaw) * 0.22], yaw, [0.2, 0.18, 0.025], "#2e3240", 2510) + rodI(K, [cx, 0.08, cz], [cx, 0.44, cz], 0.04, "#6a6e78") + Array.from({ length: 5 }, (_, i) => rodI(K, [cx, 0.08, cz], [cx + Math.sin(i * 1.2566 + yaw) * 0.3, 0.04, cz + Math.cos(i * 1.2566 + yaw) * 0.3], 0.03, "#3a3a44")).join(""), 0); }
   s += S.out();
   // light states: the monitor glow, the lamp pool + spill, the bell's red pulse, the cold wired-glass patch + the street light
-  s += pool3(K, [0.3, 0.77, 4.25], [1, 0, 0], [0, 0, 1], 0.55, "#ffcf7a", 0.28) + pool3(K, [0.1, 0.002, 4.85], [1, 0, 0], [0, 0, 1], 0.9, "#ffcf7a", 0.22);
-  s += glowPx(K, [-0.45, 1.0, 4.35], 200 * (K.f3 / 1500), "#b8c8b0", 0.3);
-  if (bell) s += glowPx(K, [-0.53, 0.85, 4.31], 90, "#ff3a2a", 0.5);
+  s += pool3(K, [-0.60, 0.82, 4.35], [1, 0, 0], [0, 0, 1], 0.2, "#ffcf7a", 0.85) + pool3(K, [-0.6, 0.77, 4.3], [1, 0, 0], [0, 0, 1], 0.5, "#ffcf7a", 0.3) + pool3(K, [-0.3, 0.002, 4.85], [1, 0, 0], [0, 0, 1], 0.9, "#ffcf7a", 0.22);   // the gooseneck pool (shot 1: centred on the buzzer and the hand)
+  s += glowPx(K, [-0.45, 1.0, 4.35], 260 * (K.f3 / 1500), "#b8c8b0", 0.4);
+  if (bell) s += glowPx(K, [-0.36, 0.855, 4.26], 90, "#ff3a2a", 0.5) + poly3(K, [[-0.31, 0.862, 4.2008], [-0.59, 0.862, 4.2008], [-0.59, 0.893, 4.2008], [-0.31, 0.893, 4.2008]], "#ff3a2a", 0.4, `style="mix-blend-mode:screen"`);
   if (!empty) s += marks(K, o.marks);
-  s += grade(K, Ls, o.mode || "lobby", o.amt ?? 0.62, [[[0.5, 1.2, 0.5], 1.4, open ? 0.5 : 0.2]]);
+  if (o.topDark) { const id = uid("td"); s += `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1020" stop-opacity="${o.topDark}"/><stop offset="1" stop-color="#0a1020" stop-opacity="0"/></linearGradient></defs><rect width="1080" height="700" fill="url(#${id})"/>`; }   // the room's own falloff: the far wall sinks into the dark above the lamp's reach
+  s += grade(K, Ls, o.mode || "lobby", o.amt ?? 0.55, [[[0.5, 1.2, 0.5], 1.4, open ? 0.5 : 0.2]]);
   return leave(s);
 }
 // ================================================================ THE ART (design px, 1 px = 1 mm, origin = top-left; painted look = flat shapes, no ink outlines)
@@ -309,12 +316,20 @@ function storm(o = {}) {   // 1280 x 1600: "a tiny boat on a giant wave"
   const W_ = 1280, H_ = 1600; let s = rc(0, 0, W_, H_, "#3a3a2e");
   s += bl([[0, 0], [760, 0], [700, 220], [560, 340], [380, 470], [180, 540], [0, 580]], "#f0dca0") + bl([[0, 560], [200, 520], [400, 450], [600, 330], [720, 230], [760, 120], [820, 240], [640, 400], [420, 520], [200, 600], [0, 640]], "#8a7a50", 0.8);
   s += bl([[760, 0], [1280, 0], [1280, 760], [1080, 560], [900, 420], [800, 300], [720, 200]], "#2a2820") + bl([[560, 0], [1000, 0], [1100, 220], [900, 300], [700, 160]], "#3a3a2e", 0.9);
-  s += bl([[0, 1050], [140, 880], [420, 760], [760, 690], [1060, 800], [1280, 980], [1280, 1600], [0, 1600]], "#3a4a3a");
-  s += bl([[200, 1240], [380, 1010], [640, 880], [900, 880], [1100, 1010], [1280, 1170], [1280, 1500], [200, 1500]], "#5a6e52");
-  let foam = ""; for (let i = 0; i < 8; i++) { const x = 140 + i * 105, y = 905 - 140 * Math.sin(i / 8 * 2.4) + (i % 2) * 18; foam += `<path d="M${x},${y + 40}L${x + 44},${y - 52 - (i % 3) * 14}L${x + 96},${y + 40}Z" fill="#e8e4cc"/>`; }
-  s += foam + bl([[100, 960], [380, 840], [700, 830], [1000, 900], [1160, 990], [900, 940], [620, 900], [340, 960]], "#e8e4cc", 0.95);
-  const bx_ = 0.45 * W_, by_ = 0.55 * H_; s += `<g transform="translate(${bx_},${by_}) rotate(-25)">` + bl([[-180, -10], [180, -30], [140, 50], [-130, 60]], "#3a2414") + rc(-180, -34, 360, 14, "#5a3a22") + `<path d="M-60,-30L-96,-300" stroke="#2a1a10" stroke-width="12"/><path d="M-96,-290L60,-60L-50,-40Z" fill="#c8b88a"/><path d="M-96,-290L-20,-180L-70,-120L-40,-60" stroke="#8a7a50" stroke-width="3" fill="none"/><path d="M-96,-300L120,-20" stroke="#2a1a10" stroke-width="3" fill="none"/>` + Array.from({ length: 7 }, (_, i) => el(-120 + i * 42, -22, 9, 15, "#1c1410")).join("") + `</g>`;
-  s += bl([[820, 1600], [900, 1400], [1060, 1330], [1280, 1360], [1280, 1600]], "#1c2018") + bl([[960, 1600], [1040, 1480], [1180, 1440], [1280, 1500], [1280, 1600]], "#2a3024");
+  // F12: a LEANING WALL of water: dark body #2e4a4a, a concave face #4a6e62 under a curling lip, 6 streaks along the curl, an uneven scalloped foam band + spray, the boat (0.28 w) tipped 25 degrees ON the face under the lip
+  s += bl([[0, 1100], [160, 1000], [380, 900], [640, 840], [900, 840], [1280, 900], [1280, 1600], [0, 1600]], "#1e3434");   // the far trough
+  s += bl([[0, 1200], [120, 1020], [320, 800], [560, 640], [820, 560], [1040, 560], [1190, 640], [1280, 760], [1280, 1600], [0, 1600]], "#2e4a4a");   // the wave body, leaning
+  s += bl([[210, 1010], [420, 800], [640, 700], [840, 690], [1000, 740], [1060, 960], [960, 1240], [700, 1460], [360, 1600], [0, 1600], [0, 1220]], "#4a6e62");   // the concave face
+  s += bl([[430, 1080], [600, 900], [780, 820], [960, 840], [900, 1000], [740, 1160], [520, 1300], [330, 1500], [200, 1500]], "#3a5a54", 0.7);   // its shade, bowl-shaped
+  s += bl([[820, 560], [980, 520], [1090, 580], [1000, 640], [800, 600], [620, 640], [520, 700], [610, 660]], "#2e4a4a");   // the lip, curling over to the left
+  s += bl([[560, 690], [700, 620], [840, 600], [960, 630], [840, 690], [700, 720]], "#6a8e80");   // the lip's lit underside
+  let streak = ""; for (let i = 0; i < 6; i++) streak += `<path d="M${1020 - i * 22},${600 + i * 26}q-150,-60 -330,${30 + i * 8}t-150,${60 + i * 10}" stroke="#8ab4a4" stroke-width="${4 + (i % 2) * 2}" fill="none" opacity="${0.7 - i * 0.07}" stroke-linecap="round"/>`; s += streak;
+  let foam = ""; for (let i = 0, x = 90; x < 1180; i++) { const r = 20 + 40 * ((i * 37) % 7) / 6, y = 880 - 0.00035 * (x - 560) ** 2 + (i % 3) * 8; foam += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#e8e4cc"/>`; x += r * 1.5; }
+  s += foam + bl([[90, 1000], [380, 900], [640, 870], [900, 880], [1180, 960], [940, 930], [640, 910], [380, 960]], "#e8e4cc", 0.9);
+  let foam2 = ""; for (let i = 0, x = 520; x < 1010; i++) { const r = 14 + 26 * ((i * 53) % 5) / 4; foam2 += `<circle cx="${n(x)}" cy="${n(652 + 20 * Math.sin(x / 70))}" r="${n(r)}" fill="#e8e4cc"/>`; x += r * 1.6; } s += foam2;
+  for (let i = 0; i < 40; i++) s += `<circle cx="${n(500 + h2(4, i, 1) * 600)}" cy="${n(500 + h2(4, i, 2) * 220)}" r="${n(3 + 7 * h2(4, i, 3))}" fill="#e8e4cc" opacity="${n(0.4 + 0.5 * h2(4, i, 4))}"/>`;   // spray
+  const bx_ = 0.45 * W_, by_ = 0.62 * H_; s += `<g transform="translate(${bx_},${by_}) rotate(25)">` + bl([[-180, -10], [180, -30], [140, 50], [-130, 60]], "#3a2414") + rc(-180, -34, 360, 14, "#5a3a22") + `<path d="M-60,-30L-96,-300" stroke="#2a1a10" stroke-width="12"/><path d="M-96,-290L60,-60L-50,-40Z" fill="#c8b88a"/><path d="M-96,-290L-20,-180L-70,-120L-40,-60" stroke="#8a7a50" stroke-width="3" fill="none"/><path d="M-96,-300L120,-20" stroke="#2a1a10" stroke-width="3" fill="none"/>` + Array.from({ length: 7 }, (_, i) => el(-120 + i * 42, -22, 9, 15, "#1c1410")).join("") + `</g>`;
+  s += bl([[480, 1120], [620, 1080], [760, 1090], [820, 1140], [620, 1170]], "#e8e4cc", 0.8);   // foam under the keel
   s += rc(0, 0, W_, H_, "#c88a2a", 0.13) + crackle(W_, H_, 3);
   return s; }
 function concert(o = {}) {   // 650 x 730
@@ -328,9 +343,10 @@ function concert(o = {}) {   // 650 x 730
   return s + rc(0, 0, 650, 730, "#ffb060", 0.06); }
 function selfPortrait(o = {}) {   // 730 x 890
   let s = rc(0, 0, 730, 890, "#3a2e1e") + el(520, 300, 300, 330, "#7a5a30", 0.35) + el(520, 300, 190, 220, "#9a7240", 0.3);
-  s += bl([[130, 890], [180, 640], [360, 560], [560, 600], [640, 890]], "#1e1814") + bl([[250, 700], [360, 640], [470, 700], [440, 760], [300, 760]], "#d8a840", 0.9, 8);
-  for (let i = 0; i < 4; i++) s += glint(300 + i * 50, 700 + (i % 2) * 28, 9, "#fff2b0");
-  s += bl([[210, 400], [250, 250], [380, 190], [510, 250], [530, 400], [470, 520], [300, 520]], "#7a4a30") + bl([[250, 420], [270, 280], [380, 230], [470, 290], [470, 440], [400, 520], [320, 500]], "#e0b080") + bl([[390, 250], [470, 290], [470, 440], [420, 510], [400, 420]], "#a0704a");
+  s += bl([[130, 890], [180, 640], [360, 560], [560, 600], [640, 890]], "#1e1814");
+  for (let i = 0; i < 7; i++) { const a = i / 6, x = 250 + a * 230, y = 690 + 80 * Math.sin(a * Math.PI); s += `<circle cx="${n(x)}" cy="${n(y)}" r="15" fill="#d8a840"/>` + glint(x - 4, y - 5, 4, "#fff2b0"); }   // the gold chain: an arc of 7 dots
+  const idS = uid("sp"); s += `<defs><filter id="${idS}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+  s += bl([[210, 400], [250, 250], [380, 190], [510, 250], [530, 400], [470, 520], [300, 520]], "#e0b080") + `<g filter="url(#${idS})">` + bl([[455, 225], [510, 250], [530, 400], [470, 520], [445, 520], [458, 400]], "#a8774e") + `</g>` + `<path d="M452,225Q462,400 446,518" stroke="#8a5e3c" stroke-width="4" fill="none" opacity="0.4" filter="url(#${idS})"/>`;
   s += el(320, 370, 24, 12, "#3a2418", 0.8) + el(430, 372, 24, 12, "#2a1810", 0.85) + `<path d="M320,470q50,16 100,0" stroke="#7a4a30" stroke-width="7" fill="none"/>` + `<path d="M330,458q40,-10 80,0" stroke="#3a2418" stroke-width="8" fill="none"/>`;
   s += bl([[200, 260], [260, 120], [400, 90], [520, 160], [540, 260], [400, 200]], "#2a2018") + `<path d="M470,130q80,-110 40,-60q-40,20 -10,60" fill="#e8e0c8" stroke="#e8e0c8" stroke-width="10"/>`;
   return s + crackle(730, 890, 5, 14); }
@@ -381,20 +397,29 @@ export function giltFrame(w, h, border, o = {}) {
   if (moon) s += `<path d="M0,${n(border * 0.4)}H${Wf}" stroke="#b8c4e0" stroke-width="${n(border * 0.14)}" opacity="0.55"/>`;
   return s; }
 export const framed = (paint, w, h, border, o = {}) => giltFrame(w, h, border, o) + `<svg x="${border}" y="${border}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">${o.empty ? emptyWindow(w, h, o) : paint}</svg>`;
-const emptyWindow = (w, h, o) => rc(0, 0, w, h, o.wall ?? "#5e2a36");
-// cut edges: the jagged strips of canvas along the four inner edges of an empty frame (the painting was cut out)
+// F11: an EMPTY frame shows the wall's damask through it, in register (same motif + scale as the wall pattern in dutch3: 50 cm tiles), 12 % darker, with a 30 px soft inner shadow at top + left.
+// The frame's hollow window is transparent in the set (the wall is behind it); on the art sheet (o.bg) the same wall is painted in. reg = the wall mm of the window's top-left corner.
+const damaskBg = (w, h, reg = [1760, 1450]) => { const id = uid("dk"); return rc(0, 0, w, h, "#5e2a36") + `<defs><pattern id="${id}" width="500" height="500" patternUnits="userSpaceOnUse" patternTransform="translate(${-reg[0]},${-reg[1]})"><g transform="scale(10)"><path d="M25,6c12,6,16,22,0,38c-16,-16,-12,-32,0,-38z" fill="#74404a"/><circle cx="25" cy="3" r="3" fill="#74404a"/></g></pattern></defs><rect width="${w}" height="${h}" fill="url(#${id})" opacity="0.5"/>`; };
+const emptyInside = (w, h, o = {}) => { const id = uid("es"); return (o.bg ? damaskBg(w, h, o.reg) : "") + rc(0, 0, w, h, "#0a0610", 0.12) + `<defs><linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0610" stop-opacity="0.55"/><stop offset="1" stop-color="#0a0610" stop-opacity="0"/></linearGradient><linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0610" stop-opacity="0.55"/><stop offset="1" stop-color="#0a0610" stop-opacity="0"/></linearGradient></defs><rect width="${w}" height="30" fill="url(#${id}t)"/><rect width="30" height="${h}" fill="url(#${id}l)"/>`; };
+const emptyWindow = (w, h, o) => emptyInside(w, h, { bg: 1, ...o }) + cutEdges(w, h, { ...o, inner: 1 });
+// cut edges: ragged shreds of linen along all four inner edges (the painting was cut out): 35-70 mm wide, torn inner edge, dark painted slivers, 8-14 thick threads, two curls that `stir`. No stretcher, no bar.
 export function cutEdges(w, h, o = {}) {
-  const stir = o.stir ?? 0, t = o.t ?? 0, sw = stir * Math.sin(t * 5.0) * 3, e1 = o.edge ?? ["#3a4a3a", "#8a6a3a"]; let s = rc(0, 0, w, h, o.wall ?? "#5e2a36");
-  s += rc(14, 14, 18, h - 28, "#3a2a1e") + rc(w - 32, 14, 18, h - 28, "#3a2a1e") + rc(14, 14, w - 28, 18, "#3a2a1e") + rc(14, h - 32, w - 28, 18, "#3a2a1e") + rc(w / 2 - 8, 14, 16, h - 28, "#3a2a1e", 0.8);   // stretcher bars + cross brace
-  const strip = (x0, y0, x1, y1, side, sd) => { const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy * side, ny = ux * side; let top = [], bot = []; for (let d = 0; d <= len; d += 22 + h2(sd, d | 0) * 18) { const k = 10 + 20 * h2(sd, d | 0, 5) + (h2(sd, d | 0, 7) - 0.5) * 6; top.push([x0 + ux * d, y0 + uy * d]); bot.push([x0 + ux * d + nx * k, y0 + uy * d + ny * k]); }
-    let r = `<g transform="rotate(${n(sw * side)} ${n(x0)} ${n(y0)})"><path d="${tp(top.concat(bot.reverse()))}" fill="#c8b48a"/><path d="${tp(top.concat(top.map((p) => [p[0] + nx * 3, p[1] + ny * 3]).reverse()))}" fill="${e1[sd % 2]}"/>`;
-    for (let i = 0; i < 10; i++) { const d = h2(sd, i, 11) * len, l = 15 + 30 * h2(sd, i, 12); r += `<path d="M${n(x0 + ux * d + nx * 12)},${n(y0 + uy * d + ny * 12)}q${n(nx * l * 0.5 + sw * 2)},${n(ny * l * 0.5)} ${n(nx * l)},${n(ny * l + sw * 3)}" stroke="#d8c8a0" stroke-width="2" fill="none"/>`; }
-    for (let d = 20; d < len; d += 60) r += el(x0 + ux * d + nx * 6, y0 + uy * d + ny * 6, 3.5, 3.5, "#6a5a3a"); return r + `</g>`; };
-  return s + strip(0, 0, w, 0, 1, 1) + strip(w, 0, w, h, -1, 2) + strip(0, h, w, h, -1, 3).replace(/<g /, `<g `) + strip(0, 0, 0, h, 1, 4); }
+  const stir = o.stir ?? 0, t = o.t ?? 0, sw = stir * Math.sin(t * 5.0) * 6; let s = o.inner ? "" : emptyInside(w, h, o);
+  const strip = (x0, y0, x1, y1, side, sd) => { const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy * side, ny = ux * side; const top = [], bot = []; let d = 0, k0 = 0;
+    for (let i = 0; d <= len + 1; i++) { const k = 35 + 35 * h2(sd, i, 5), jag = (h2(sd, i, 7) - 0.5) * 16; top.push([x0 + ux * d, y0 + uy * d]); bot.push([x0 + ux * d + nx * (k + jag), y0 + uy * d + ny * (k + jag)]); d += 40 + h2(sd, i, 3) * 50; k0 = k; }
+    let r = `<path d="${tp(top.concat(bot.slice().reverse()))}" fill="#c8b48a"/>`;
+    for (let i = 0; i < top.length - 1; i += 2) { const a = top[i], b = bot[i], c = bot[Math.min(bot.length - 1, i + 1)]; r += `<path d="${tp([[a[0] * 0.5 + b[0] * 0.5, a[1] * 0.5 + b[1] * 0.5], b, c])}" fill="${h2(sd, i, 9) < 0.5 ? "#3a4a3a" : "#5a3a22"}" opacity="0.85"/>`; }   // painted slivers on the cut edge
+    r += `<path d="M${bot.map((q) => `${n(q[0])},${n(q[1])}`).join("L")}" fill="none" stroke="#a8946a" stroke-width="4" opacity="0.8"/>`;
+    for (let i = 0; i < 3; i++) { const dd = (0.15 + 0.3 * i + 0.1 * h2(sd, i, 11)) * len, l = 70 + 70 * h2(sd, i, 12), bx0 = x0 + ux * dd + nx * 45, by0 = y0 + uy * dd + ny * 45, wob = (h2(sd, i, 13) - 0.5) * 16 + sw * 2;
+      r += `<path d="M${n(bx0)},${n(by0)}q${n(nx * l * 0.5 + ux * wob * 0.5)},${n(ny * l * 0.5 + uy * wob * 0.5)} ${n(nx * l + ux * wob)},${n(ny * l + uy * wob)}" stroke="#c8b48a" stroke-width="${n(14 + 7 * h2(sd, i, 14))}" stroke-linecap="round" fill="none"/>`; }
+    return `<g transform="rotate(${n(sw * side * 0.5)} ${n(x0)} ${n(y0)})">${r}</g>`; };
+  s += strip(0, 0, w, 0, 1, 1) + strip(w, 0, w, h, 1, 2) + strip(w, h, 0, h, 1, 3) + strip(0, h, 0, 0, 1, 4);
+  const curl = (x, y, a, sd) => `<g transform="translate(${n(x)},${n(y)}) rotate(${n(a + sw * 4)})"><path d="M0,-18C40,-50 120,-40 150,10C150,40 120,50 100,36C120,10 70,-4 0,22Z" fill="#c8b48a" stroke="#6a5a3a" stroke-width="4"/><path d="M0,22C60,0 118,10 100,36" fill="none" stroke="#3a4a3a" stroke-width="9" opacity="0.8"/></g>`;
+  return s + curl(w * 0.62, 60, 20, 1) + curl(w - 55, h * 0.55, 100, 2); }
 export function shards(cnt = 50, seed = 1, area = [0, 0, 600, 300]) {
   let s = ""; const [x0, y0, ww, hh] = area;
   for (let i = 0; i < cnt; i++) { const x = x0 + h2(seed, i, 1) * ww, y = y0 + h2(seed, i, 2) * hh, r = 10 + 110 * h2(seed, i, 3), a = h2(seed, i, 4) * 6.28, k = 3 + (i % 2), P = []; for (let j = 0; j < k; j++) { const aa = a + j / k * 6.28 + (h2(seed, i, 5 + j) - 0.5) * 0.7; P.push([x + Math.cos(aa) * r * (0.5 + h2(seed, i, 9 + j) * 0.7), y + Math.sin(aa) * r * 0.5 * (0.5 + h2(seed, i, 14 + j) * 0.7)]); }
-    s += `<path d="${tp(P)}" fill="#cfe0e8" opacity="0.25" stroke="#f4fbff" stroke-width="2"/>`; if (i % 5 === 0) s += glint(x, y, 5 + r * 0.08, "#ffffff"); }
+    s += `<path d="${tp(P)}" fill="#cfe0e8" opacity="0.55" stroke="#3a4a6a" stroke-width="12" stroke-linejoin="round"/><path d="${tp(P)}" fill="none" stroke="#f4fbff" stroke-width="6" stroke-linejoin="round"/>`; if (i % 3 === 0) s += glint(x, y, 12 + r * 0.12, "#ffffff"); }
   for (let i = 0; i < 14; i++) s += `<circle cx="${n(x0 + h2(seed, i, 21) * ww)}" cy="${n(y0 + h2(seed, i, 22) * hh)}" r="2.2" fill="#f4fbff" opacity="0.7"/>`; return s; }
 export const art = { giltFrame, framed, cutEdges, shards, storm, concert, selfPortrait, etching, flinck, manet, flag, poster, eagle, emptyFrame: (w, h, b, o = {}) => framed("", w, h, b, { empty: 1, ...o }) };
 const concertPC = () => `<g transform="translate(330,330) rotate(4) scale(0.05)"><rect x="-8" y="-8" width="666" height="746" fill="#f6f0e0"/>${concert()}</g>`;
@@ -420,37 +445,37 @@ function shell(K, Ls, B, C, o = {}) {
   return s; }
 const floorLines = (K, B, step, col, wpx = 1.2, op = 0.3, y = 0.002) => { const S = []; for (let x = B.x0; x <= B.x1 + 0.01; x += step) S.push([[x, y, B.z0], [x, y, B.z1]]); for (let z = B.z0; z <= B.z1 + 0.01; z += step) S.push([[B.x0, y, z], [B.x1, y, z]]); return segs3(K, S, col, wpx, op); };
 // ================================================================ SET 3: BASEMENT
-const BS = { x0: -3, x1: 3, z0: 0, z1: 5, h: 2.45 };
+const BS = { x0: -3, x1: 3, z0: 0, z1: 5, h: 2.45 }, BULB = [0.80, 2.10, 4.20];   // the bulb hangs between the two taped men (Q1: GUARD at the low pipe [0.35, 4.55], GUARD2 at the bench leg [1.25, 4.10])
 export function basement3(K, t, o = {}) {
-  enter(); const mor = !!o.morning, sw = o.sway ?? 0, a = sw * 6 * D2R * Math.sin(t * 1.3 * 2 * PI) * Math.exp(-t / 2) * 1.0, bp = [0.40 + 0.35 * Math.sin(a), 2.10 - 0.35 * (1 - Math.cos(a)), 3.70], fl = 0.85 + 0.15 * h2(Math.floor(t * 12), 4);
-  const Ls = [Lt("basement", bp, { R: 2.9, k: 1.15, hot: "#ffc070", gr: 420 }), Lt("basement", [-1.9, 0.5, 2.1], { R: 0.9, k: 0.35 * fl, hot: "#ff8a3a", gr: 160, glow: 0 }), Lt("basement", [-2.95, 1.95, 3.95], { R: 1.8, k: 0.35, hot: "#8fa6d8", gr: 200, glow: 0 }), Lt("basement", [1.5, 1.8, 2.4], { R: 3.2, k: 0.25, hot: "#cfe0ff", glow: 0 })];
+  enter(); const behindZ = K.C[2] > 4.99, behindPipe = K.C[2] > 4.8, mor = !!o.morning, sw = o.sway ?? 0, a = sw * 6 * D2R * Math.sin(t * 1.3 * 2 * PI) * Math.exp(-t / 2) * 1.0, bp = [BULB[0] + 0.35 * Math.sin(a), BULB[1] - 0.35 * (1 - Math.cos(a)), BULB[2]], fl = 0.85 + 0.15 * h2(Math.floor(t * 12), 4);
+  const Ls = [Lt("basement", bp, { R: 1.5, k: 1.7, hot: "#ffc070", gr: 420 }), Lt("basement", [-1.9, 0.5, 2.1], { R: 0.9, k: 0.35 * fl, hot: "#ff8a3a", gr: 160, glow: 0 }), Lt("basement", [-2.95, 1.95, 3.95], { R: 1.8, k: 0.35, hot: "#8fa6d8", gr: 200, glow: 0 }), Lt("basement", [1.5, 1.8, 2.4], { R: 3.2, k: 0.25, hot: "#cfe0ff", glow: 0 })];
   if (o.torch) Ls.push(Lt("basement", [2.2, 2.0, 1.2], { R: 2.4, k: 0.8, hot: COLD, gr: 300, glow: 0 }));
   if (mor) Ls.push(Lt("morning", [2.35, 2.3, 0.5], { R: 3.4, k: 1.0, hot: "#ffd890", gr: 360 }), Lt("morning", [0.5, 1.5, 2.5], { R: 4, k: 0.5, hot: "#fff0d8", glow: 0 }));
-  let s = `<rect width="1080" height="1920" fill="#1e2436"/>` + shell(K, Ls, BS, { floor: "#6a6660", ceil: "#6a5238", wz0: "#9a5a44", wz1: "#9a5a44", wx0: "#9a5a44", wx1: "#9a5a44" }, { noCeil: false });
+  let s = `<rect width="1080" height="1920" fill="#1e2436"/>` + shell(K, Ls, BS, { floor: "#5a5a78", ceil: "#5a4a50", wz0: "#8a5040", wz1: "#8a5040", wx0: "#8a5040", wx1: "#8a5040" }, { noCeil: false });
   const brick = (ax, c, u0, u1) => { const S = []; let r = 0; for (let y = 0; y < 2.45; y += 0.075, r++) { S.push([ax === "z" ? [u0, y, c] : [c, y, u0], ax === "z" ? [u1, y, c] : [c, y, u1]]); for (let u = u0 + (r % 2) * 0.11; u < u1; u += 0.22) S.push([ax === "z" ? [u, y, c] : [c, y, u], ax === "z" ? [u, y + 0.075, c] : [c, y + 0.075, u]]); } return segs3(K, S, "#4a2a26", 1.2, 0.4); };
-  s += brick("z", 5, -3, 3) + brick("x", -3, 0, 5) + brick("x", 3, 0, 5) + brick("z", 0, -3, 3);
-  for (const [ax, c, u0, u1, nr] of [["z", 4.998, -3, 3, [0, 0, -1]], ["x", -2.998, 0, 5, [1, 0, 0]], ["x", 2.998, 0, 5, [-1, 0, 0]]]) { const P = []; for (let i = 0; i <= 12; i++) P.push([u0 + (u1 - u0) * i / 12, 1.0 + 0.2 * h2(i, c * 7, 2)]); const q = P3(K, [...P.map(([u, y]) => (ax === "z" ? [u, y, c] : [c, y, u])), ...[...P].reverse().map(([u]) => (ax === "z" ? [u, 0, c] : [c, 0, u]))]); if (q) s += `<path d="${tp(q)}" fill="#d8ccb0" opacity="0.22"/>`; }   // whitewash flaking to y ~1.2
-  s += poly3(K, circ3([0.4, 0.003, 2.0], [1, 0, 0], [0, 0, 1], 0.16, 12), "#14181c", 0.9) + poly3(K, circ3([1.0, 0.002, 1.2], [1, 0, 0], [0, 0, 1], 0.8, 14, 0.5), "#3a3a40", 0.15);
+  s += (behindZ ? "" : brick("z", 5, -3, 3)) + brick("x", -3, 0, 5) + brick("x", 3, 0, 5) + brick("z", 0, -3, 3);
+  for (const [ax, c, u0, u1, nr] of [...(behindZ ? [] : [["z", 4.998, -3, 3, [0, 0, -1]]]), ["x", -2.998, 0, 5, [1, 0, 0]], ["x", 2.998, 0, 5, [-1, 0, 0]]]) { const P = []; for (let i = 0; i <= 12; i++) P.push([u0 + (u1 - u0) * i / 12, 1.0 + 0.2 * h2(i, c * 7, 2)]); const q = P3(K, [...P.map(([u, y]) => (ax === "z" ? [u, y, c] : [c, y, u])), ...[...P].reverse().map(([u]) => (ax === "z" ? [u, 0, c] : [c, 0, u]))]); if (q) s += `<path d="${tp(q)}" fill="#d8ccb0" opacity="0.22"/>`; }   // whitewash flaking to y ~1.2
+  s += poly3(K, [[-2.2, 0.002, 2.4], [-0.6, 0.002, 2.1], [1.2, 0.002, 2.6], [2.2, 0.002, 3.4], [1.4, 0.002, 4.4], [-0.5, 0.002, 4.7], [-2.0, 0.002, 4.0]], "#1c2038", 0.4) + poly3(K, circ3([-0.7, 0.003, 3.4], [1, 0, 0], [0, 0, 1], 0.55, 16, 0.32), "#5a78b8", 0.5) + poly3(K, circ3([-0.8, 0.004, 3.34], [1, 0, 0], [0, 0, 1], 0.22, 12, 0.1), "#cfe4ff", 0.45) + poly3(K, circ3([0.9, 0.003, 3.0], [1, 0, 0], [0, 0, 1], 0.2, 14), "#0c0e14", 0.95) + segs3(K, Array.from({ length: 5 }, (_, i) => [[0.9 - 0.16 + i * 0.08, 0.005, 2.88], [0.9 - 0.16 + i * 0.08, 0.005, 3.12]]), "#5a5e68", 3, 0.9) + poly3(K, circ3([BULB[0], 0.004, BULB[2] - 0.1], [1, 0, 0], [0, 0, 1], 0.9, 16, 0.6), "#ffc070", 0.22);
   for (let x = -2.95; x < 3; x += 0.4) s += bx(K, Ls, [x - 0.025, 2.25, 0], [x + 0.025, 2.45, 5], "#4a3624", 3100 + Math.round(x * 10), { w: 1.6 });
   for (let i = 0; i < 14; i++) s += poly3(K, [[-3 + i * 0.4 + 0.13, 2.451, 0], [-3 + i * 0.4 + 0.15, 2.451, 5], [-3 + i * 0.4 + 0.15, 2.451, 4.8], [-3 + i * 0.4 + 0.13, 2.451, 0.2]], "#101c26", 0.0);
   const S = bin(K);
   // steam pipes: the lagged main with two red rings, the riser, THE LOW RETURN PIPE (bare cast iron, rust), hangers that rattle, the gate valve, the leaking flange + the drip into a rusty coffee can
   S.add([0, 2.1, 4.6], cylA(K, Ls, [-3, 2.1, 4.6], [1, 0, 0], 0.075, 6, "#d8d2c4", 3200) + [-1.9, 1.3].map((x, i) => cylA(K, Ls, [x, 2.1, 4.6], [1, 0, 0], 0.08, 0.04, "#b83228", 3201 + i)).join("") + [-2.4, -1.0, 0.4, 1.8, 2.5].map((x, i) => cylA(K, Ls, [x, 2.1, 4.6], [1, 0, 0], 0.08, 0.02, "#8a8478", 3210 + i)).join(""), 0.4);
   S.add([-1.4, 1.0, 4.75], cylA(K, Ls, [-1.4, 0, 4.75], [0, 1, 0], 0.07, 2.1, "#d8d2c4", 3220), 0.3);
-  const rat = o.rattle ?? 0, jit = (i) => rat * 0.012 * Math.sin(t * 60 + i * 2) * 1;
-  S.add([-1, 0.42, 4.84], cylA(K, Ls, [-2.8, 0.42, 4.84], [1, 0, 0], 0.0375, 3.4, "#4a4a52", 3230) + [-2.0, -0.9, 0.3].map((x, i) => rodI(K, [x, 0.42 + jit(i), 4.9], [x, 0.9, 4.99], 0.02, "#2a2a30")).join("") + poly3(K, circ3([-1.6, 0.42, 4.8], [1, 0, 0], [0, 1, 0], 0.05, 6, 0.04), "#8a4a2a", 0.7) + cylA(K, Ls, [0.1, 0.5, 4.84], [0, 1, 0], 0.09, 0.012, "#c82a2a", 3231) + rodI(K, [0.1, 0.42, 4.84], [0.1, 0.5, 4.84], 0.02, "#2a2a30"), 0.4);
+  const rat = o.rattle ?? 0, jit = (i) => rat * 0.012 * Math.sin(t * 60 + i * 2) * 1, hj = o.hanger ?? 0, jh = (i) => hj * 0.03 * Math.max(0, Math.sin(t * 22 + i)) * Math.exp(-t * 2.5);
+  if (!behindPipe) S.add([-1, 0.42, 4.84], cylA(K, Ls, [-2.8, 0.42, 4.84], [1, 0, 0], 0.0375, 3.4, "#4a4a52", 3230) + [-2.0, -0.9, 0.3].map((x, i) => rodI(K, [x, 0.42 + jh(i), 4.9], [x, 0.9, 4.99], 0.02, "#2a2a30")).join("") + poly3(K, circ3([-1.6, 0.42, 4.8], [1, 0, 0], [0, 1, 0], 0.05, 6, 0.04), "#8a4a2a", 0.7) + cylA(K, Ls, [0.1, 0.5, 4.84], [0, 1, 0], 0.09, 0.012, "#c82a2a", 3231) + rodI(K, [0.1, 0.42, 4.84], [0.1, 0.5, 4.84], 0.02, "#2a2a30"), 0.4);
   { const ph = (t / 0.9) % 1, dy = 2.02 - 1.9 * ph * ph; S.add([-0.85, 1.0, 4.5], poly3(K, circ3([-0.85, 2.02, 4.6], [1, 0, 0], [0, 1, 0], 0.06, 8, 0.03), "#6a6e78", 1) + rod(K, [-0.85, dy, 4.55], [-0.85, dy - 0.07, 4.55], 0.006, "#cfe4ff", { op: 0.8 }) + cylA(K, Ls, [-0.85, 0, 4.45], [0, 1, 0], 0.07, 0.14, "#c8a02a", 3240, { cap: "#3a2a1a" }) + cylA(K, Ls, [-0.85, 0.06, 4.45], [0, 1, 0], 0.071, 0.025, "#1c1a22", 3241, { cap: "#1c1a22" }) + poly3(K, circ3([-0.85, 0.135, 4.45], [1, 0, 0], [0, 0, 1], 0.045 + 0.02 * ((t / 0.9) % 1), 12), "#cfe4ff", 0.35 * (1 - ((t / 0.9) % 1)) ), 0.4); }
   // workbench, vise, clamp lamp (OFF), can of screws, the screwdriver (rattles), the pegboard with one tool outline EMPTY, a shelf with paint cans + a fuse box
   const bench = [[1.05, 4.25], [2.55, 4.25], [1.05, 4.9], [2.55, 4.9]];
   S.add([1.8, 0.9, 4.6], bx(K, Ls, [1.0, 0.86, 4.2], [2.6, 0.90, 4.95], "#c8a066", 3300, { grain: "top" }) + bench.map(([x, z], i) => bx(K, Ls, [x - 0.025, 0, z - 0.025], [x + 0.025, 0.86, z + 0.025], "#4a4a52", 3301 + i)).join("") + bx(K, Ls, [0.95, 0.9, 4.3], [1.12, 1.0, 4.5], "#3a3a44", 3310) + rodI(K, [1.03, 0.97, 4.3], [1.03, 0.97, 4.14], 0.02, "#6a6e78"), 0.2);
   S.add([2.3, 0.95, 4.4], rodI(K, [2.4, 0.9, 4.5], [2.2, 1.2, 4.6], 0.02, "#6a6e78") + cylA(K, Ls, [2.2, 1.2, 4.6], [0, -0.3, 0.9], 0.07, 0.1, "#a8acb4", 3320) + cylA(K, Ls, [1.7, 0.9, 4.7], [0, 1, 0], 0.05, 0.1, "#c8a02a", 3321) + rodI(K, [1.75 + jit(3) * 3, 0.905, 4.24], [1.45, 0.905, 4.28], 0.014, "#c82a2a"), 0.3);
-  s += onWall(K, "z", 4.99, 1.0, 1.9, 0.0016, () => pegboard({ seed: 54100 }) + `<path d="M300,280l120,-40l12,24l-110,50z" fill="none" stroke="#3a2a1e" stroke-width="6" stroke-dasharray="14 8" opacity="0.7"/>`, { nr: [0, 0, -1] });
-  s += bx(K, Ls, [-1.2, 1.5, 4.9], [-0.2, 1.53, 5.0], "#6a4a2a", 3330) + onWall(K, "z", 4.99, -1.1, 1.78, 0.0009, () => [0, 1, 2, 3].map((i) => `<g transform="translate(${i * 170},0)">${paintCan({ seed: 477 + i })}</g>`).join(""), { nr: [0, 0, -1] }) + bx(K, Ls, [-0.1, 1.2, 4.88], [0.3, 1.6, 4.99], "#7a7e84", 3331);
+  if (!behindZ) s += onWall(K, "z", 4.99, 1.0, 1.9, 0.0016, () => pegboard({ seed: 54100 }) + `<path d="M300,280l120,-40l12,24l-110,50z" fill="none" stroke="#3a2a1e" stroke-width="6" stroke-dasharray="14 8" opacity="0.7"/>`, { nr: [0, 0, -1] });
+  if (!behindZ) s += bx(K, Ls, [-1.2, 1.5, 4.9], [-0.2, 1.53, 5.0], "#6a4a2a", 3330) + onWall(K, "z", 4.99, -1.1, 1.78, 0.0009, () => [0, 1, 2, 3].map((i) => `<g transform="translate(${i * 170},0)">${paintCan({ seed: 477 + i })}</g>`).join(""), { nr: [0, 0, -1] }) + bx(K, Ls, [-0.1, 1.2, 4.88], [0.3, 1.6, 4.99], "#7a7e84", 3331);
   // boiler: cast-iron sections, green-black with rust; burner door facing +x with a glowing sight glass; gauge (ticks, a needle); flue; sand bucket
   S.add([-2.4, 0.8, 2.1], bx(K, Ls, [-3.0, 0, 1.2], [-1.9, 1.6, 3.0], "#2e3a34", 3400) + [0, 1, 2, 3, 4].map((i) => rc(0, 0, 0, 0, "#000") && bx(K, Ls, [-2.05, 0.1, 1.25 + i * 0.35], [-1.9, 1.5, 1.4 + i * 0.35], "#344038", 3401 + i, { w: 1.6 })).join("") + cylA(K, Ls, [-2.5, 1.6, 2.0], [0, 1, 0], 0.08, 0.85, "#3a3a44", 3410) + cylA(K, Ls, [-1.6, 0, 3.4], [0, 1, 0], 0.13, 0.28, "#b83228", 3411, { cap: "#c8a060" }), 0.3);
   s += onPlane(K, [-1.895, 0.5, 2.15], [0, 0, -1], [0, -1, 0], 0.001, () => { const id = uid("sg"); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#ffd890"/><stop offset="0.5" stop-color="#ff8a3a"/><stop offset="1" stop-color="#8a2a10"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#${id})" stroke="#1c1a28" stroke-width="5"/>`; }, { nr: [1, 0, 0], op: 0.4 + 0.6 * fl }) + glowPx(K, [-1.9, 0.45, 2.1], 120, "#ff8a3a", 0.5 * fl) + onPlane(K, [-1.895, 1.43, 1.68], [0, 0, -1], [0, -1, 0], 0.001, () => `<circle cx="80" cy="80" r="80" fill="#e8e0d0" stroke="#1c1a28" stroke-width="5"/><path d="M80,80L40,44" stroke="#b83228" stroke-width="7"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${80 + Math.cos(2.4 + i * 0.6) * 62},${80 + Math.sin(2.4 + i * 0.6) * 62}l${Math.cos(2.4 + i * 0.6) * 12},${Math.sin(2.4 + i * 0.6) * 12}" stroke="#1c1a28" stroke-width="3"/>`).join(""), { nr: [1, 0, 0] });
   // the caged bulb on its cord: the warm practical (sways)
-  s += S.out() + rodI(K, [0.40, 2.25, 3.70], bp, 0.008, "#16161c") + glowPx(K, bp, 90, "#ffc070", 0.7) + bulb(K, bp, 0.035, "#fff2c0") + R.ink3(K, circ3(bp, [1, 0, 0], [0, 1, 0], 0.05, 10), { w: 2, col: "#3a3a44" }) + R.ink3(K, circ3(bp, [0, 0, 1], [0, 1, 0], 0.05, 10), { w: 2, col: "#3a3a44" });
+  s += S.out() + rodI(K, [BULB[0], 2.25, BULB[2]], bp, 0.008, "#16161c") + glowPx(K, bp, 90, "#ffc070", 0.7) + bulb(K, bp, 0.035, "#fff2c0") + R.ink3(K, circ3(bp, [1, 0, 0], [0, 1, 0], 0.05, 10), { w: 2, col: "#3a3a44" }) + R.ink3(K, circ3(bp, [0, 0, 1], [0, 1, 0], 0.05, 10), { w: 2, col: "#3a3a44" });
   // window well on the left wall (frosted, three bars, a cold patch) + the stairs (13 risers) with a handrail, the top door, and the stack of old empty frames
   s += poly3(K, WQ("x", -2.995, 3.5, 4.4, 1.75, 2.15), mor ? "#c8d4e0" : "#8aa0b8", 0.9) + [0, 1, 2].map((i) => rodI(K, [-2.99, 1.75, 3.65 + i * 0.3], [-2.99, 2.15, 3.65 + i * 0.3], 0.02, "#2a2a30")).join("") + (mor ? "" : poly3(K, [[-3, 0.002, 3.0], [-1.8, 0.002, 2.6], [-1.6, 0.002, 3.3], [-3, 0.002, 4.0]], "#8fa6d8", 0.3));
   for (let i = 0; i < 13; i++) { const zf = 2.9 - (i + 1) * 0.22; s += bx(K, Ls, [1.9, 0, zf], [2.8, 0.19 * (i + 1), zf + 0.22], "#7a5a38", 3500 + i, { w: 1.6, cols: { top: "#9a7a52" } }); }
@@ -459,9 +484,11 @@ export function basement3(K, t, o = {}) {
   if (td > 0.5 || o.torch) { const col = o.torch ? "#e6eeff" : "#ffd890"; s += shaft([...[[2.0, 3.0], [2.8, 3.0]].map(([x, y]) => proj(K, [x, y, 0.1])).filter(Boolean), ...[[2.9, 0.1], [1.9, 0.1]].map(([x, y]) => proj(K, [x, y, 3.0])).filter(Boolean)], 0.35); }
   for (let i = 0; i < 5; i++) s += bx(K, Ls, [2.88 - i * 0.04, 0, 3.4 + i * 0.12], [2.93 - i * 0.04, 1.0 - i * 0.04, 3.6 + i * 0.12], i % 2 ? "#8a7a4a" : "#6a5a3a", 3600 + i, { w: 1.6 });
   if (o.torch) s += torch(K, [2.35, 2.4, 0.2], [-0.4, -0.6, 1.0], 4.5, t, { seed: 5, hit: [[0, 1, 0], 0.02] });
-  s += pool3(K, [0.4, 0.002, 3.7], [1, 0, 0], [0, 0, 1], 1.6, "#ffc070", 0.3);
+  if (o.mTorch) s += torch(K, [2.30, 1.45, 2.80], [-2.0, -0.95, 1.75], 3.2, t, { warm: 1, seed: 8 });   // 33a: MORNING's warm beam lands on GUARD
+  if (o.glare) s += torch(K, [0.62, 1.30, 3.50], [0, -0.05, 1], 2.5, t, { seed: 11 });   // 30: the cops' torches burn into the lens
+  s += pool3(K, [BULB[0], 0.002, BULB[2]], [1, 0, 0], [0, 0, 1], 1.6, "#ffc070", 0.3);
   if (o.dust) for (let i = 0; i < 3; i++) s += R.dustFall(K, t, [1.0 + i * 0.4, 2.44, 4.2 - i * 0.2], { amt: 0.9, len: 1.4, seed: 7 + i, col: "#f6e2b8" });
-  s += marks(K, o.marks) + grade(K, Ls, mor ? "morning" : "basement", o.amt ?? (mor ? 0.45 : 0.66), [[[1.15, 0.9, 4.3], 1.2, 0.5]]);
+  s += marks(K, o.marks) + grade(K, Ls, mor ? "morning" : "basement", o.amt ?? (mor ? 0.45 : 0.66), [[[0.8, 0.9, 4.3], 1.2, 0.5]]);
   return leave(s);
 }
 // ================================================================ SET 2: STREET (outside the side door; facade = the plane z = 0, outside z < 0)
@@ -476,6 +503,7 @@ export function street3(K, t, o = {}) {
   // road: long vertical reflection streaks under each light, a storm drain
   for (const lx of [3.4, 0.4]) for (let i = 0; i < 7; i++) s += poly3(K, [[lx - 0.05 + (i - 3) * 0.1, 0.003, -10], [lx + 0.05 + (i - 3) * 0.1, 0.003, -10], [lx + 0.04 + (i - 3) * 0.1, 0.003, -2.7], [lx - 0.04 + (i - 3) * 0.1, 0.003, -2.7]], "#cfe4ff", 0.12 + 0.05 * h2(i, lx));
   s += bx(K, Ls, [1.1, 0, -4.5], [1.4, 0.004, -3.9], "#14181c", 4003, { w: 1.4 }) + segs3(K, Array.from({ length: 5 }, (_, i) => [[1.12 + i * 0.06, 0.006, -4.5], [1.12 + i * 0.06, 0.006, -3.9]]), "#6a6e78", 2, 0.6);
+  s += segs3(K, Array.from({ length: 22 }, (_, i) => [[-14 + i * 1.0, 0.003, -6.2], [-14 + i * 1.0 + 0.55, 0.003, -6.2]]), "#e8e0c0", 4, 0.4) + poly3(K, circ3([-4.5, 0.003, -5.0], [1, 0, 0], [0, 0, 1], 0.4, 14, 0.4), "#14181c", 0.8) + poly3(K, [[-14, 0.003, -5.4], [8, 0.003, -5.2], [8, 0.003, -4.9], [-14, 0.003, -5.1]], "#cfe4ff", 0.1) + poly3(K, [[-14, 0.003, -8.2], [8, 0.003, -8.0], [8, 0.003, -7.7], [-14, 0.003, -7.9]], "#6a86b0", 0.18) + segs3(K, Array.from({ length: 16 }, (_, i) => [[-14 + i * 1.4, 0.003, -2.7], [-14 + i * 1.4 + 0.02, 0.003, -2.6]]), "#1c1a28", 3, 0.5);
   // the far side: iron fence, bare trees (ink silhouettes), a mist band, a far window with a garland
   s += segs3(K, Array.from({ length: 60 }, (_, i) => [[-14 + i * 0.4, 0, -11], [-14 + i * 0.4, 1.0, -11]]), "#1c1a28", 2.2, 0.9) + segs3(K, [[[-14, 0.9, -11], [8, 0.9, -11]]], "#1c1a28", 3, 0.9);
   for (let i = 0; i < 7; i++) { const x = -12 + i * 3.1, b = [x, 0, -11.8]; for (let j = 0; j < 6; j++) { const a = h2(i, j, 3) * 1.4 - 0.7, top = [x + a * 2.4, 3.2 + 2 * h2(i, j, 4), -11.8]; s += rod(K, vadd(b, [0, 0.8 * j * 0.4, 0]), top, 0.07 - j * 0.008, "#16161e", { min: 2 }); } }
@@ -501,10 +529,20 @@ export function street3(K, t, o = {}) {
     c += polyFlat(K, [cp(0, 0.36, -1), cp(0, 0.98, -1), cp(0, 0.98, 1), cp(0, 0.36, 1)], "#4a2028", 4206) + polyFlat(K, [cp(0, 0.36, -1), cp(0, 0.5, -1), cp(0, 0.5, 1), cp(0, 0.36, 1)], "#16161c", 4207);
     for (const sd of [-1, 1]) for (const [tu, tz] of [[0.15, 0]]) { const a0 = cp(0, 0.88, sd * 0.97), tl = [cp(-0.02, 0.9, sd * 0.84), cp(-0.02, 0.9, sd * 0.69), cp(-0.02, 0.82, sd * 0.69), cp(-0.02, 0.82, sd * 0.84)]; c += polyFlat(K, tl, "#ff3a2a", 4208 + sd) + glowPx(K, cp(0, 0.86, sd * 0.76), 60, "#ff3a2a", 0.8) + (go < 1 ? poly3(K, [[rearX - 0.0 + 0.0, 0.003, -3.5 + sd * 0.76 - 0.04], [rearX + 0.02, 0.003, -3.5 + sd * 0.76 + 0.04], [rearX + 0.02 + 3.0, 0.003, -3.5 + sd * 0.76 + 0.04], [rearX + 3.0, 0.003, -3.5 + sd * 0.76 - 0.04]], "#ff3a2a", 0.3) : ""); }
     for (const u of [0.65, 3.25]) for (const sd of [-1, 1]) c += poly3(K, circ3(cp(u, 0.29, sd), [1, 0, 0], [0, 1, 0], 0.29, 14), "#14141a", 1) + poly3(K, circ3(cp(u, 0.29, sd), [1, 0, 0], [0, 1, 0], 0.15, 10), "#6a6e78", 1);
-    if (hatch > 0.02) { const a = hatch * 85 * D2R, H0 = cp(0.55, 1.33, 0); c += polyFlat(K, [cp(0.08, 1.06, -0.8), cp(0.55, 1.33, -0.8), cp(0.55, 1.33, 0.8), cp(0.08, 1.06, 0.8)].map((p) => p), "#101c26", 4220) + poly3(K, [cp(0.1, 0.99, -0.78), cp(0.1, 0.99, 0.78), cp(0.5, 0.99, 0.78), cp(0.5, 0.99, -0.78)], "#a8a090", 0.7); const th = a; c += polyFlat(K, [-0.8, 0.8].flatMap((z, i) => [vadd(H0, [0, 0, z]), vadd(vadd(H0, [Math.cos(th) * 0.6, Math.sin(th) * 0.6, 0]), [0, 0, z])]).slice(0, 4).sort(() => 0), "#5e2a30", 4221); }
+    if (hatch > 0.02) { const a = hatch * 85 * D2R, H0 = cp(0.55, 1.33, 0); c += polyFlat(K, [cp(0.08, 1.06, -0.8), cp(0.55, 1.33, -0.8), cp(0.55, 1.33, 0.8), cp(0.08, 1.06, 0.8)].map((p) => p), "#101c26", 4220) + poly3(K, [cp(0.1, 0.99, -0.78), cp(0.1, 0.99, 0.78), cp(0.5, 0.99, 0.78), cp(0.5, 0.99, -0.78)], "#a8a090", 0.7); const th = a; const tipv = [Math.cos(th) * 0.6, Math.sin(th) * 0.6, 0]; c += polyFlat(K, [vadd(H0, [0, 0, -0.8]), vadd(H0, [0, 0, 0.8]), vadd(vadd(H0, tipv), [0, 0, 0.8]), vadd(vadd(H0, tipv), [0, 0, -0.8])], "#5e2a30", 4221) + polyFlat(K, [vadd(vadd(H0, tipv, 0.15), [0, 0, -0.65]), vadd(vadd(H0, tipv, 0.15), [0, 0, 0.65]), vadd(vadd(H0, tipv, 0.8), [0, 0, 0.6]), vadd(vadd(H0, tipv, 0.8), [0, 0, -0.6])], "#101c26", 4222, { line: false }); }
+    s += c; }
+  // F13: the hatchback from its side profile: GLASS (a side window row + a rear hatch pane with a reflection), door seams + a handle, wheels sitting in black arches, two RECTANGULAR tail lights with 200-300 px red streaks, a puddle with the lamp's reflection
+  { const sdv = K.C[2] > -3.5 ? 1 : -1, cs = (u, v) => cp(u, v, sdv); let c = "";
+    c += polyFlat(K, [cs(0.62, 1.07), cs(0.72, 1.27), cs(1.95, 1.30), cs(2.35, 1.03)], "#0e1626", 4240, { w: 2.2 }) + polyFlat(K, [cs(0.8, 1.09), cs(0.86, 1.2), cs(1.2, 1.22), cs(1.1, 1.09)], "#6a86b0", 4241, { line: false }) + R.ink3(K, [cs(1.45, 1.03), cs(1.45, 1.30)], { w: 2.4, col: "#1c1a28" }) + R.ink3(K, [cs(2.2, 0.62), cs(2.2, 1.03)], { w: 2.4, col: "#1c1a28" }) + R.ink3(K, [cs(1.15, 0.78), cs(1.35, 0.78)], { w: 3.2, col: "#c8ccd4" });
+    for (const u of [0.65, 3.25]) c += poly3(K, circ3(cp(u, 0.29, sdv), [1, 0, 0], [0, 1, 0], 0.37, 16), "#06060a", 1);
+    for (const u of [0.65, 3.25]) c += poly3(K, circ3(cp(u, 0.29, sdv), [1, 0, 0], [0, 1, 0], 0.30, 16), "#14141a", 1) + poly3(K, circ3(cp(u, 0.29, sdv), [1, 0, 0], [0, 1, 0], 0.17, 12), "#8a8e98", 1) + poly3(K, circ3(cp(u, 0.29, sdv), [1, 0, 0], [0, 1, 0], 0.05, 8), "#3a3a44", 1);
+    c += polyFlat(K, [cp(0.08, 1.06, -0.78), cp(0.55, 1.33, -0.78), cp(0.55, 1.33, 0.78), cp(0.08, 1.06, 0.78)], hatch > 0.5 ? "#101c26" : "#0e1626", 4242, { w: 2.2 }) + polyFlat(K, [cp(0.2, 1.12, -0.5), cp(0.4, 1.26, -0.5), cp(0.4, 1.26, -0.2), cp(0.2, 1.12, -0.2)], "#6a86b0", 4243, { line: false });
+    for (const sd of [-1, 1]) { c += polyFlat(K, [cp(-0.012, 0.93, sd * 0.86), cp(-0.012, 0.93, sd * 0.56), cp(-0.012, 0.8, sd * 0.56), cp(-0.012, 0.8, sd * 0.86)], "#ff3a2a", 4244 + sd, { w: 2.4 }) + polyFlat(K, [cp(-0.014, 0.9, sd * 0.84), cp(-0.014, 0.9, sd * 0.78), cp(-0.014, 0.83, sd * 0.78), cp(-0.014, 0.83, sd * 0.84)], "#ffb0a0", 4246 + sd, { line: false }); }
+    if (go < 1) for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) c += poly3(K, [[rearX + 0.1, 0.004, -3.5 + sd * 0.7 - 0.05 + i * 0.03], [rearX + 4.2, 0.004, -3.5 + sd * 0.7 - 0.15 + i * 0.1], [rearX + 4.2, 0.004, -3.5 + sd * 0.7 + 0.15 - i * 0.1], [rearX + 0.1, 0.004, -3.5 + sd * 0.7 + 0.05 - i * 0.03]], "#ff3a2a", 0.22);
+    c += poly3(K, circ3([-2.4, 0.003, -3.0], [1, 0, 0], [0, 0, 1], 0.9, 18, 0.45), "#2a3a5a", 0.7) + poly3(K, circ3([-2.4, 0.004, -3.0], [1, 0, 0], [0, 0, 1], 0.5, 14, 0.2), "#cfe4ff", 0.35);
     s += c; }
   if (o.exhaust) s += poly3(K, circ3([rearX + 0.3 + go * -3, 0.3 + 0.55 * ((t * 1.6) % 1), -3.2], [1, 0, 0], [0, 1, 0], 0.12 + 0.08 * ((t * 1.6) % 1), 10), "#c8d4e8", 0.3 * (1 - (t * 1.6) % 1));
-  if (o.rolls) for (let i = 0; i < 3; i++) s += rodI(K, [-0.9 + i * 0.26, 0.2 + i * 0.05, -2.0], [-0.9 + i * 0.26 + 0.1, 1.35, -1.85], 0.14, "#d8c8a0") + rod(K, [-0.9 + i * 0.26, 0.2 + i * 0.05, -2.0], [-0.9 + i * 0.26 + 0.01, 0.22 + i * 0.05, -2.0], 0.14, "#4a3a2a");
+  if (o.rolls) for (let i = 0; i < 3; i++) { const z = -3.5 + (i - 1) * 0.3, a = [rearX - 0.45, 1.0 + 0.05 * i, z], b = [rearX + 0.55, 1.34 + 0.06 * i, z]; s += rodI(K, a, b, 0.14, "#d8c8a0") + rod(K, vadd(b, vnorm(vsub(b, a)), -0.01), vadd(b, vnorm(vsub(b, a)), 0.005), 0.14, "#3a4a3a"); }   // rolls poking out of the open hatch
   s += poly3(K, [[-14, 0.5, -10], [8, 0.5, -10], [8, 1.6, -10], [-14, 1.6, -10]], "#8aa0c0", 0.2);
   s += marks(K, o.marks) + grade(K, Ls, "street", o.amt ?? 0.42, [[[0, 1.4, -1.0], 1.8, 0.5]]);
   return leave(s);
@@ -522,16 +560,17 @@ export function courtyard3(K, t, o = {}) {
   s += floorLines(K, { x0: -7, x1: 7, z0: 0, z1: 20 }, 1.0, "#5a5a6a", 1.4, 0.35) + segs3(K, Array.from({ length: 9 }, (_, i) => [[-6 + i * 1.5, 0.004, 3], [-4.2 + i * 1.5, 0.004, 17]]).concat(Array.from({ length: 8 }, (_, i) => [[-6, 0.004, 3 + i * 2], [5, 0.004, 3.8 + i * 2]])), "#d8eaff", 2.4, 0.22);
   // upper walls: floors at 4.8 and 9.4 (balconies project 0.6), Gothic window pairs, small square windows on the fourth floor, the cornice at 16.5
   for (const [ax, c, u0, u1] of [["z", 20, -7, 7], ["x", -7, 0, 20], ["x", 7, 0, 20]]) {
+    if (ax === "x" && c < 0 && K.C[0] < -7) continue;   // 22a looks from the inner wall side: the west wall is not drawn
     for (const y of [3.2, 4.8, 9.4, 13.9, 16.4]) s += poly3(K, WQ(ax, c + (ax === "z" ? -0.01 : c < 0 ? 0.01 : -0.01), u0, u1, y, y + 0.28), "#ece6da", 0.8);
     for (let u = u0 + 1.6; u < u1 - 1.2; u += 2.4) for (const [y0] of [[5.3], [9.9]]) s += onWall(K, ax, c + (ax === "z" ? -0.012 : c < 0 ? 0.012 : -0.012), ax === "x" && c > 0 ? u + 1.0 : u, y0 + 2.6, 0.01, () => pointedWin(100, 260) + `<g transform="translate(130,0)">${pointedWin(100, 260)}</g>`);
     for (let u = u0 + 1.2; u < u1 - 1; u += 1.6) s += onWall(K, ax, c + (ax === "z" ? -0.012 : c < 0 ? 0.012 : -0.012), ax === "x" && c > 0 ? u + 0.5 : u, 15.6, 0.01, () => `<rect width="60" height="70" fill="#14182c" stroke="#ece6da" stroke-width="5"/>`);
   }
   for (const y of [4.8, 9.4]) { s += bx(K, Ls, [-7, y - 0.12, 19.4], [7, y, 20], "#ece6da", 5000 + y, { w: 1.6 }); s += bx(K, Ls, [-7, y, 19.4], [7, y + 0.9, 19.45], "#c8d4ee", 5010 + y, { w: 1.2, cols: {} }); }
   // ground-floor cloister: columns every 2.5 m with round arches (springing 3.2, crowns 4.0)
-  const colX = []; for (let z = 1.2; z <= 20; z += 2.5) { colX.push([-6.2, z], [6.2, z]); } for (let x = -5; x <= 5; x += 2.5) colX.push([x, 1.2]);
+  const colX = []; for (let z = 1.2; z <= 20; z += 2.5) { if (!loggia) colX.push([-6.2, z]); colX.push([6.2, z]); } for (let x = -5; x <= 5; x += 2.5) colX.push([x, 1.2]);
   const Sc = bin(K); for (const [x, z] of colX) { Sc.add([x, 1.6, z], cylA(K, Ls, [x, 0, z], [0, 1, 0], 0.15, 3.2, "#d8d2c4", 5100 + Math.round(x * 3 + z), { cap: "#ece6da", k: 10 }) + bx(K, Ls, [x - 0.2, 3.2, z - 0.2], [x + 0.2, 3.4, z + 0.2], "#ece6da", 5101, { w: 1.4 }), 0); }
-  for (const x of [-6.2, 6.2]) for (let z = 1.2; z < 19; z += 2.5) s += R.ink3(K, Array.from({ length: 12 }, (_, i) => { const a = i / 11 * PI; return [x, 3.4 + Math.sin(a) * 0.6, z + 1.25 - Math.cos(a) * 1.25]; }), { w: 4, col: "#ece6da" });
-  s += poly3(K, WQ("x", -6.9, 0, 20, 0, 3.2), "#3a2a3a", 0.5) + poly3(K, WQ("x", 6.9, 0, 20, 0, 3.2), "#3a2a3a", 0.5);
+  for (const x of (loggia ? [6.2] : [-6.2, 6.2])) for (let z = 1.2; z < 19; z += 2.5) s += R.ink3(K, Array.from({ length: 12 }, (_, i) => { const a = i / 11 * PI; return [x, 3.4 + Math.sin(a) * 0.6, z + 1.25 - Math.cos(a) * 1.25]; }), { w: 4, col: "#ece6da" });
+  s += (loggia ? "" : poly3(K, WQ("x", -6.9, 0, 20, 0, 3.2), "#3a2a3a", 0.5)) + poly3(K, WQ("x", 6.9, 0, 20, 0, 3.2), "#3a2a3a", 0.5);
   // the glass roof: pitched iron-and-glass skylight from the cornice (16.5) to the ridge (19), mullions, the moon + 4 shafts
   for (const sd of [-1, 1]) { const P = [[sd * 7, 16.5, 0], [0, 19, 0], [0, 19, 20], [sd * 7, 16.5, 20]]; s += poly3(K, P, "#6a80b0", 0.9); const Sg = []; for (let i = 0; i <= 12; i++) Sg.push([[sd * 7 * (1 - i / 12), 16.5 + 2.5 * i / 12, 0], [sd * 7 * (1 - i / 12), 16.5 + 2.5 * i / 12, 20]]); for (let z = 0; z <= 20; z += 0.9) Sg.push([[sd * 7, 16.5, z], [0, 19, z]]); s += segs3(K, Sg, "#2a3050", 1.6, 0.8); }
   { const mq = proj(K, [3.5, 18, 10]); if (mq) s += pool(mq[0], mq[1], 150, 150, "#cfe4ff", 0.9) + `<circle cx="${n(mq[0])}" cy="${n(mq[1])}" r="${n(clamp(120 * (K.f3 / 800), 60, 220))}" fill="#e8f2ff" opacity="0.7"/>`; for (let i = 0; i < 4; i++) { const a = proj(K, [2.5 + i * 0.8, 17.5, 9 + i * 1]), b = proj(K, [-2.5 + i * 1.5, 0.2, 5 + i * 2]); if (a && b) s += shaft([[a[0] - 20, a[1]], [a[0] + 20, a[1]], [b[0] + 60, b[1]], [b[0] - 60, b[1]]], 0.18); } }
@@ -548,13 +587,24 @@ export function courtyard3(K, t, o = {}) {
   // the second-floor loggia walkway on the west side (shot 22a): arched openings with pale moonlit arches behind anyone walking there
   if (loggia) { const y = 4.8; s += lit(K, Ls, [[-7, y, 0], [-5.2, y, 0], [-5.2, y, 20], [-7, y, 20]], [0, 1, 0], "#8a7a8a", 5300) + lit(K, Ls, [[-7, 8.4, 0], [-5.2, 8.4, 0], [-5.2, 8.4, 20], [-7, 8.4, 20]], [0, -1, 0], "#4a3a3a", 5301) + lit(K, Ls, WQ("x", -7, 0, 20, y, 8.4), [1, 0, 0], "#7a5a52", 5302);
     for (let z = 1; z < 20; z += 1.6) { s += poly3(K, WQ("x", -5.2, z, z + 1.1, y + 0.9, y + 2.4), "#c8d4ee", 0.95) + poly3(K, [[-5.2, y + 2.4, z], [-5.2, y + 2.4, z + 1.1], [-5.2, y + 2.9, z + 0.55]], "#c8d4ee", 0.95) + poly3(K, [[-6.9, y, z + 0.3], [-5.3, y, z + 0.3], [-5.3, y, z + 1.0], [-6.9, y, z + 1.0]], "#b9cdf0", 0.25); s += rodI(K, [-5.2, y, z + 1.3], [-5.2, y + 0.9, z + 1.3], 0.1, "#c8d4ee"); }
-    s += bx(K, Ls, [-5.25, y + 0.85, 0], [-5.15, y + 0.92, 20], "#c8d4ee", 5310) + [4, 9, 14].map((z, i) => bx(K, Ls, [-7, y, z], [-6.92, y + 2.2, z + 1.0], "#3a2a22", 5320 + i)).join("");
+    s += bx(K, Ls, [-5.25, y + 0.85, 0], [-5.15, y + 0.92, 20], "#c8d4ee", 5310) + (K.C[0] < -7 ? "" : [4, 9, 14].map((z, i) => bx(K, Ls, [-7, y, z], [-6.92, y + 2.2, z + 1.0], "#3a2a22", 5320 + i)).join(""));
     if (o.torches !== false) s += pool3(K, [-6.0, y + 0.005, 9.0], [1, 0, 0], [0, 0, 1], 0.9, "#e6eeff", 0.45) + pool3(K, [-6.4, y + 0.005, 8.6], [1, 0, 0], [0, 0, 1], 0.8, "#e6eeff", 0.4); }
   s += marks(K, o.marks) + grade(K, Ls, "court", o.amt ?? 0.64, [[[0, 5, 11], 4.0, 0.7]]);
   return leave(s);
 }
 // ================================================================ SET 5: THE DUTCH ROOM
 const DR = { x0: -4, x1: 4, z0: 0, z1: 9, h: 4.4 };
+// F8: the cut canvas, peeled up off its stretcher by two gloves (18a/c/e). A billboard 900 screen px wide at the pool point (the Storm's 4:5 sheet), 5 bend bands, the top-right corner folded back to show the painted side,
+// the stretcher bars below. paint = 1: the painted side faces us (18e: the boat ~250 px). The gloves are the people lib's: top-right corner (peeled) and top-left corner (the torch glove).
+function liftedCanvas(K, c, wPx, paint) {
+  const k = pxAt(K, c); if (!k) return ""; const wM = wPx / k, mpp = wM / 1280, O = vadd(vadd(c, K.r, -wM / 2), K.u, 1600 * mpp / 2);
+  return onPlane(K, O, K.r, vs(K.u, -1), mpp, () => { const id = uid("lc"), ids = uid("lb"), poly = [[-20, -140], [330, -90], [640, -70], [960, -100], [1300, -160], [1290, 1600], [0, 1600]];
+    let m = rc(-40, 1500, 1360, 140, "#5a3e22") + rc(-40, 40, 70, 1600, "#5a3e22") + rc(1250, 40, 70, 1600, "#5a3e22");   // the stretcher's bars show at the bottom and the sides
+    m += `<clipPath id="${id}"><path d="${tp(poly)}"/></clipPath><g clip-path="url(#${id})">` + (paint ? storm() : rc(0, -200, 1300, 1900, "#bcab82") + rc(0, 0, 36, 1600, "#3a4a3a") + rc(1244, 0, 36, 1600, "#3a4a3a"));
+    for (let i = 0; i < 5; i++) { const y = 150 + i * 300 + (i % 2) * 30; m += `<defs><linearGradient id="${ids}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0610" stop-opacity="0"/><stop offset="0.45" stop-color="#0a0610" stop-opacity="0.34"/><stop offset="0.55" stop-color="#fff6dc" stop-opacity="0.2"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient></defs><path d="M-20,${y}Q640,${y + (i % 2 ? 40 : -40)} 1300,${y + 8}V${y + 120}Q640,${y + 150 + (i % 2 ? 40 : -40)} -20,${y + 112}Z" fill="url(#${ids}${i})"/>`; }
+    m += `</g><path d="${tp(poly)}" fill="none" stroke="#1c1a28" stroke-width="6"/>`;
+    m += `<path d="M1300,-160L1000,-98L1260,230Z" fill="#46503a" stroke="#1c1a28" stroke-width="6"/><path d="M1290,-120L1060,-90L1250,170Z" fill="#6a7a5a"/>`;   // the corner peeled back: the painted side shows
+    return m; }, { minZ: 0.3 }); }
 export function dutch3(K, t, o = {}) {
   enter(); const st = o.state || "today", B = DR, mor = st === "morning", heist = st === "heist", fOff = !!(o.frameOff ?? heist), sc = mor ? 1 : 0.25;
   const Ls = [Lt(mor ? "morning" : "gallery", [-1.0, 3.9, 4.0], { R: 7, k: mor ? 1.7 : 0.5, hot: mor ? "#fff0d8" : "#b9cdf0", gr: 520, glow: 0 }), Lt("gallery", [-3.3, 2.4, 8.7], { R: 2.4, k: 0.9 * sc + 0.2, hot: "#ffcf7a", gr: 260 }), Lt("gallery", [2.9, 2.4, 8.7], { R: 2.4, k: 0.9 * sc + 0.2, hot: "#ffcf7a", gr: 260 })];
@@ -572,8 +622,8 @@ export function dutch3(K, t, o = {}) {
   const S = bin(K), W9 = 8.97;
   // back wall: THE STORM's frame (outer 1.60 x 1.92, centre [-1.6, 2.15]) or its states; the sensor, the brass plaque, the fireplace + Delft vases, the sconces
   const sx = -1.6 - 0.8, sy = 2.15 + 0.96;
-  if (fOff) s += onWall(K, "z", W9 - 0.002, sx, sy, 0.001, () => rc(0, 0, 1600, 1920, "#74404a", 0.9) + rc(0, 0, 1600, 1920, "#9a5a66", 0.0) + `<path d="M800,60l0,-30M780,40q20,30 40,0" stroke="#c89a3a" stroke-width="6" fill="none"/><path d="M800,40q-40,100 -30,260" stroke="#1c1a28" stroke-width="3" fill="none" opacity="0.8"/>`);
-  else { const empty = st !== "heist" && !o.storm; s += onWall(K, "z", W9 - 0.004, sx, sy, 0.001, () => giltFrame(1280, 1600, 160, { torch: o.glints ? [[0.1, 0.1], [0.9, 0.1], [0.95, 0.5]] : null, moon: !o.torch }) + `<g transform="translate(160,160)">${empty ? cutEdges(1280, 1600, { stir: o.stir ?? 0, t, wall: "#74404a" }) : storm()}</g>`, { nr: [0, 0, -1] }); }
+  if (fOff) s += onWall(K, "z", W9 - 0.002, sx, sy, 0.001, () => rc(160, 160, 1280, 1600, "#c8a0a8", 0.14) + `<path d="M800,60l0,-30M780,40q20,30 40,0" stroke="#c89a3a" stroke-width="6" fill="none"/><path d="M800,40q-40,100 -30,260" stroke="#1c1a28" stroke-width="3" fill="none" opacity="0.8"/>`);
+  else { const empty = st !== "heist" && !o.storm; s += onWall(K, "z", W9 - 0.004, sx, sy, 0.001, () => giltFrame(1280, 1600, 160, { torch: o.glints ? [[0.1, 0.1], [0.9, 0.1], [0.95, 0.5]] : null, moon: !o.torch }) + `<g transform="translate(160,160)">${empty ? emptyInside(1280, 1600) + cutEdges(1280, 1600, { stir: o.stir ?? 0, t, inner: 1 }) : storm()}</g>`, { nr: [0, 0, -1] }); }
   s += onWall(K, "z", W9 - 0.005, -0.45 - 0.07, 2.85 + 0.05, 0.001, () => sensorPIR({ blink: o.blink }), {});
   s += onWall(K, "z", W9 - 0.005, -0.55 - 0.07, 1.385, 0.001, () => `<rect width="140" height="70" fill="#c8a040" stroke="#1c1a28" stroke-width="3"/><rect x="10" y="10" width="120" height="50" fill="#d8b858"/><circle cx="14" cy="35" r="4" fill="#6a5a2a"/><circle cx="126" cy="35" r="4" fill="#6a5a2a"/>`);
   S.add([1.4, 0.8, 8.8], bx(K, Ls, [0.4, 0, 8.75], [2.4, 1.6, 9], "#a8a296", 5500) + bx(K, Ls, [0.3, 1.6, 8.7], [2.5, 1.68, 9], "#c8c0b0", 5501) + poly3(K, WQ("z", 8.745, 0.8, 2.0, 0.2, 1.3), "#14121a", 1) + bx(K, Ls, [0.7, 0.0, 8.5], [2.1, 0.08, 8.74], "#c8a040", 5502) + [0.8, 1.9].map((x, i) => cylA(K, Ls, [x, 1.68, 8.85], [0, 1, 0], 0.07, 0.22, "#d8e0f0", 5510 + i, { cap: "#3a5a9a" })).join(""), 0.1);
@@ -585,13 +635,14 @@ export function dutch3(K, t, o = {}) {
   S.add([3.7, 0.95, 7.9], bx(K, Ls, [3.45, 0, 7.2], [4.0, 1.9, 8.6], "#5a3a22", 5600, { grain: "left" }) + bx(K, Ls, [3.42, 1.9, 7.2], [4.0, 1.95, 8.6], "#4a2e1a", 5601) + cylA(K, Ls, [3.7, 1.95, 7.8], [0, 1, 0], 0.01, 0.2, "#c8a040", 5602), 0.1);
   // the display easel table + the double-sided easel: THE CONCERT (faces +x), Flinck behind; two Italian chairs; the arch door
   S.add([-3.0, 0.4, 4.3], bx(K, Ls, [-3.3, 0.74, 3.7], [-2.7, 0.78, 4.9], "#4a3020", 5700) + [[-3.28, 3.72], [-2.72, 3.72], [-3.28, 4.88], [-2.72, 4.88]].map(([x, z], i) => bx(K, Ls, [x - 0.03, 0, z - 0.03], [x + 0.03, 0.74, z + 0.03], "#3a2414", 5701 + i)).join("") + bx(K, Ls, [-3.04, 0.78, 3.9], [-2.96, 1.9, 4.7], "#4a3020", 5710), 0.1);
-  const lift = o.lift ?? 0; s += onWall(K, "x", -2.955, 4.3 - 0.445, 1.35 + 0.485, 0.001, () => giltFrame(650, 730, 120, { torch: o.glints ? [[0.1, 0.1]] : null }) + `<g transform="translate(120,${120 - lift * 380})">${o.concertOn === false || st === "today" || mor ? rc(0, 0, 650, 730, "#74404a") : concert()}</g>`);
+  const lift = o.lift ?? 0; S.add([-2.955, 1.35, 4.3], onWall(K, "x", -2.955, 4.3 - 0.445, 1.35 + 0.485, 0.001, () => giltFrame(650, 730, 120, { torch: o.glints ? [[0.1, 0.1]] : null }) + `<g transform="translate(120,${120 - lift * 380})">${o.concertOn === false || st === "today" || mor ? rc(0, 0, 650, 730, "#74404a") : concert()}</g>`), 0.1);
   s += onWall(K, "x", -3.045, 4.3 - 0.4, 1.3 + 0.35, 0.001, () => giltFrame(710, 550, 120) + `<g transform="translate(120,120)">${o.flinckOn === false ? rc(0, 0, 710, 550, "#74404a") : flinck()}</g>`) .replace(/^/, "");
   for (const [cx, cz] of [[-0.5, 3.5], [1.2, 5.0]]) S.add([cx, 0.5, cz], obx(K, Ls, [cx, 0.46, cz], 0.4, [0.24, 0.04, 0.24], "#8a2a30", 5800) + obx(K, Ls, [cx, 1.0, cz + 0.22], 0.4, [0.22, 0.5, 0.04], "#8a2a30", 5801) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => rod(K, [cx + a * 0.2, 0, cz + b * 0.2], [cx + a * 0.2, 0.44, cz + b * 0.2], 0.04, "#3a2414")).join(""), 0);
   s += poly3(K, [[1.5, 0, 0.004], [2.7, 0, 0.004], [2.7, 2.3, 0.004], [2.1, 2.9, 0.004], [1.5, 2.3, 0.004]], "#14121a", 0.9);
   if (o.poster) s += onPlane(K, [-2.7 - 0.3, 1.75, 7.6], [1, 0, 0], [0, -1, 0], 0.001, () => `<rect x="-20" y="0" width="640" height="900" fill="#6a4a2a"/>` + poster()) + rodI(K, [-3.0, 0, 7.7], [-2.7, 1.5, 7.62], 0.04, "#6a4a2a") + rodI(K, [-2.4, 0, 7.7], [-2.7, 1.5, 7.62], 0.04, "#6a4a2a");
-  if (mor || st === "heist") { s += poly3(K, [[-1.9, 0.004, 7.9], [-1.2, 0.004, 7.9], [-1.2, 0.004, 7.3], [-1.9, 0.004, 7.3]], "#3a2a1e", 0.9) + onPlane(K, [-2.35, 0.006, 8.4], [1, 0, 0], [0, 0, -1], 0.001, () => (mor ? shards(50, 7, [0, 0, 1700, 800]) : shards(50, 7, [200, 100, 1500, 700])), { nr: [0, 1, 0] }); }
+  if (mor || st === "heist") { s += poly3(K, [[-1.9, 0.004, 7.9], [-1.2, 0.004, 7.9], [-1.2, 0.004, 7.3], [-1.9, 0.004, 7.3]], "#3a2a1e", 0.9) + onPlane(K, [-2.2, 0.006, 8.1], [1, 0, 0], [0, 0, -1], 0.001, () => (mor ? shards(56, 7, [0, 0, 1700, 800]) : shards(56, 7, [0, 0, 1400, 1100])), { nr: [0, 1, 0] }); }
   s += S.out();
+  if (o.canvas) s += liftedCanvas(K, [-1.5, 1.0, 7.4], 900, o.canvas === 2);
   for (const p of o.pools || []) s += pool3(K, p.p, p.U || [1, 0, 0], p.V || [0, 1, 0], p.r ?? 0.9, p.warm ? WARM : "#e6eeff", p.op ?? 0.55);
   if (o.torch) s += torch(K, o.torchFrom || [-3.0, 1.5, 4.0], o.torchDir || [0.4, 0.2, 1], 6, t, { warm: true, seed: 9 });
   s += marks(K, o.marks) + grade(K, Ls, mor ? "morning" : "gallery", o.amt ?? (mor ? 0.04 : 0.5), [[[-1.5, 2.2, 8.5], 1.8, 0.45]]);
@@ -606,10 +657,15 @@ export function gallery3(K, t, o = {}) {
   for (let i = 0; i < 4; i++) s += bx(K, Ls, [-1.19, 0.4, 1.5 + i * 2.2], [-1.0, 2.3, 2.5 + i * 2.2], "#5a3a22", 6010 + i, { w: 1.6 }) + onWall(K, "x", -1.0, 1.55 + i * 2.2, 1.9, 0.001, () => `<rect width="400" height="480" fill="#e8dcc0"/><path d="M60,320c60,-120 120,-40 180,-110s60,70 100,120" stroke="#6a4a2a" stroke-width="5" fill="none"/>`);
   s += bx(K, Ls, [-0.35, 0, 8.5], [0.35, 0.45, 9.4], "#2a1a2a", 6020);
   const fx = 1.18, fy = 1.75, fz = 6.0, fw = 0.90, fh = 1.05;
-  s += onPlane(K, [fx - 0.0, fy + fh / 2, fz + fw / 2], [0, 0, -1], [0, -1, 0], 0.001, () => `<g transform="rotate(${n(hang)} ${fw * 500} ${fh * 500})">` + giltFrame(650, 750, 125, { moon: true }) + `<g transform="translate(125,125)">${flag()}</g>` + [[0.08, 0.1], [0.08, 0.9], [0.92, 0.1], [0.92, 0.9], [0.5, 0.04], [0.5, 0.96], [0.04, 0.5], [0.96, 0.5]].map(([a, b], i) => `<g transform="translate(${n(a * fw * 1000)},${n(b * fh * 1000)})"><rect x="-14" y="-9" width="28" height="18" fill="#d6a84a" stroke="#1c1a28" stroke-width="2"/>${i >= scr ? `<circle r="7" fill="#c8923a" stroke="#1c1a28" stroke-width="2"/><path d="M-5,0h10" stroke="#1c1a28" stroke-width="2"/>` : `<circle r="5" fill="#16161c"/>`}</g>`).join("") + `</g>`, { nr: [-1, 0, 0] });
+  s += onPlane(K, [fx - 0.0, fy + fh / 2, fz + fw / 2], [0, 0, -1], [0, -1, 0], 0.001, () => `<g transform="rotate(${n(hang)} ${fw * 500} ${fh * 500})">` + giltFrame(650, 750, 125, { moon: true }) + `<g transform="translate(125,125)">${flag()}</g>` + `</g>`, { nr: [-1, 0, 0], minZ: 0.05 });
+  [[0.08, 0.1], [0.08, 0.9], [0.92, 0.1], [0.92, 0.9], [0.5, 0.04], [0.5, 0.96], [0.04, 0.5], [0.96, 0.5]].forEach(([a, b], i) => {   // F13: 8 stage-size mirror plates (6 cm screw head, slot, glint), each its own small decal so a close camera still draws them
+    const th = hang * D2R / 7 * 7, dx0 = a * fw * 1000 - fw * 500, dy0 = b * fh * 1000 - fh * 500, dx = dx0 * Math.cos(th) - dy0 * Math.sin(th), dy = dx0 * Math.sin(th) + dy0 * Math.cos(th), pu = fw * 500 + dx, pv = fh * 500 + dy;
+    const P = [fx - 0.001, fy + fh / 2 - pv / 1000 + 0.03, fz + fw / 2 - pu / 1000 + 0.048];
+    s += onPlane(K, [P[0], P[1] + 0.05, P[2] + 0.08], [0, 0, -1], [0, -1, 0], 0.001, () => (toCam(K, P)[2] < 1.2 ? `<rect x="0" y="0" width="256" height="160" fill="#c89a3a"/><path d="M0,24H256M0,136H256" stroke="#8a6420" stroke-width="6" opacity="0.7"/>` : "") + (toCam(K, P)[2] < 1.2 ? Array.from({ length: 5 }, (_, k) => `<circle cx="${20 + k * 54}" cy="${k % 2 ? 140 : 18}" r="9" fill="#e0b84a"/>`).join("") : "") + `<g transform="translate(128,80) rotate(${n(hang)})"><rect x="-48" y="-30" width="96" height="60" rx="6" fill="#d6a84a" stroke="#1c1a28" stroke-width="4"/><rect x="-42" y="-24" width="84" height="12" fill="#f0d07a" opacity="0.55"/>${i >= scr ? `<circle r="30" fill="#c8923a" stroke="#1c1a28" stroke-width="4"/><circle r="22" fill="#e0b050"/><path d="M-26,-2H26" stroke="#1c1a28" stroke-width="8" stroke-linecap="round"/><circle cx="-12" cy="-14" r="5" fill="#fff6dc"/>` : `<circle r="22" fill="#16161c" stroke="#6a4a1a" stroke-width="4"/>`}</g>`, { nr: [-1, 0, 0], minZ: 0.05 }); });
   s += rodI(K, [1.17, 2.28, 6.0], [1.15, 2.62, 6.0], 0.025, "#c8923a") + onPlane(K, [1.15, 2.42, 6.0 + 0.125], [0, 0, -1], [0, -1, 0], 0.001, () => eagle({ snap: o.snap ?? 0 }), { nr: [-1, 0, 0], minZ: 0.05 });
   s += pool3(K, [1.15, 1.75, 6.0], [0, 0, 1], [0, 1, 0], 0.9, COLD, 0.2) + pool3(K, [0.5, 0, 5.8], [1, 0, 0], [0, 0, 1], 0.9, "#b9cdf0", 0.25);
-  if (o.screwsOnFloor) for (let i = 0; i < o.screwsOnFloor; i++) s += `${(() => { const q = proj(K, [0.9 - i * 0.1, 0.01, 5.7 + i * 0.12]); return q ? glint(q[0], q[1], 14, "#fff6dc") + `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="8" ry="4" fill="#d6a84a"/>` : ""; })()}`;
+  if (o.screwsOnFloor) for (let i = 0; i < o.screwsOnFloor; i++) s += `${(() => { const q = proj(K, [0.9 - i * 0.1, 0.01, 5.7 + i * 0.12]); return q ? glint(q[0], q[1], 30, "#fff6dc") + `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="24" ry="12" fill="#d6a84a" stroke="#1c1a28" stroke-width="3"/><path d="M${n(q[0] - 16)},${n(q[1])}h32" stroke="#1c1a28" stroke-width="4"/>` : ""; })()}`;
+  if (o.screwdriver) { const tip = [1.172, 1.33, 5.622], tw = 0.4 * Math.sin(t * 5), dir = vnorm([-0.9, 0.4 + tw * 0.1, -0.2]), sh = vadd(tip, dir, 0.11), hd = vadd(sh, dir, 0.1); s += rodI(K, tip, sh, 0.006, "#c8ccd4") + rodI(K, sh, hd, 0.032, "#e8742a") + rod(K, vadd(sh, dir, 0.02), vadd(sh, dir, 0.09), 0.012, "#ffb070", { op: 0.6 }); }   // 23a: the driver in the slot of the lower plate
   s += marks(K, o.marks) + grade(K, Ls, "gallery", o.amt ?? 0.6, [[[1.0, 1.8, 6], 1.2, 0.5]]);
   return leave(s);
 }
@@ -626,7 +682,7 @@ export function blue3(K, t, o = {}) {
   s += poly3(K, [[-2.0, 1.6, 5.498], [2.5, 2.1, 5.498], [2.5, 2.4, 5.498], [-2.0, 1.9, 5.498]].map((p) => [p[0], p[1] - 0.15, p[2]]), "#b9cdf0", 0.38);
   // the Manet (outer 0.56 x 0.66, centre [0.25, 1.40]) in its wide gilt frame + deep cream linen mat, or the unfaded ghost rectangle, the brass hook, the cut wire
   if (!gone) s += onWall(K, "z", 5.49, 0.25 - 0.28, 1.40 + 0.33, 0.001, () => giltFrame(260, 360, 150, { moon: true }) + `<rect x="150" y="150" width="260" height="360" fill="#e8dcc0"/><g transform="translate(150,160)">${manet()}</g>`, { nr: [0, 0, -1] }) + rodI(K, [0.25, 1.9, 5.48], [0.25, 1.7, 5.48], 0.004, "#8a8e98");
-  else s += poly3(K, WQ("z", 5.495, -0.03, 0.53, 1.07, 1.73), "#5a7ec0", 0.95) + rodI(K, [0.25, 1.79, 5.48], [0.25, 1.78, 5.46], 0.012, "#d6a84a") + R.ink3(K, [[0.25, 1.78, 5.47], [0.26, 1.7, 5.47], [0.3, 1.64, 5.47], [0.27, 1.62, 5.47]], { w: 2.6, col: "#8a8e98" });
+  else s += poly3(K, WQ("z", 5.495, -0.03, 0.53, 1.07, 1.73), "#8fb0f0", 1) + poly3(K, WQ("z", 5.4955, -0.03, 0.53, 1.715, 1.73), "#dfe8ff", 0.85) + poly3(K, [[-0.03, 1.2, 5.4956], [0.53, 1.36, 5.4956], [0.53, 1.44, 5.4956], [-0.03, 1.28, 5.4956]], "#d8e4ff", 0.4) + rodI(K, [0.25, 1.80, 5.48], [0.25, 1.77, 5.46], 0.05, "#d6a84a") + R.ink3(K, [[0.25, 1.77, 5.47], [0.30, 1.70, 5.47], [0.34, 1.63, 5.47], [0.26, 1.58, 5.47], [0.22, 1.64, 5.47]], { w: 9, col: "#9a9ea8" });   // F13: the ghost patch +25 % value, a dust line on top, the hook, the cut wire curl, the moon stripe across
   s += onWall(K, "z", 5.49, -0.55 - 0.07, 2.05 + 0.05, 0.001, () => sensorPIR({ blink: o.blink }), { nr: [0, 0, -1] }) + R.ink3(K, [[-0.5, 2.0, 5.49], [-0.45, 2.4, 5.49], [-0.42, 2.8, 5.49], [-0.4, 2.89, 5.49]], { w: 1.6, col: "#1c1a28", op: 0.7 });
   const S = bin(K); S.add([-2.0, 0.4, 2.6], bx(K, Ls, [-2.3, 0.72, 2.2], [-1.7, 0.76, 3.0], "#5a3a22", 6200) + [[-2.28, 2.22], [-1.72, 2.22], [-2.28, 2.98], [-1.72, 2.98]].map(([x, z], i) => bx(K, Ls, [x - 0.03, 0, z - 0.03], [x + 0.03, 0.72, z + 0.03], "#4a2e1a", 6201 + i)).join("") + cylA(K, Ls, [-2.0, 0.78, 2.6], [0, 1, 0], 0.025, 0.2, "#d6a84a", 6210) + cylA(K, Ls, [-2.0, 0.98, 2.6], [0, 1, 0], [0.04, 0.11], 0.14, "#e8d0a0", 6211, { cap: "#fff0c0" }) + glowPx(K, [-2.0, 1.05, 2.6], 110, "#ffcf7a", 0.6) + bx(K, Ls, [-2.2, 0.76, 2.3], [-2.08, 0.77, 2.5], "#e8e4d4", 6212), 0.2);
   S.add([1.0, 0.5, 5.0], bx(K, Ls, [0.2, 0, 5.1], [1.1, 1.0, 5.4], "#6a4a2a", 6220) + cylA(K, Ls, [1.6, 0, 5.1], [0, 1, 0], [0.1, 0.14], 0.45, "#7aa0c8", 6221, { cap: "#8ab0d8" }) + [0, 1, 2, 3].map((i) => R.ink3(K, [[1.6, 0.45, 5.1], [1.6 + (i - 1.5) * 0.08, 0.7, 5.1]], { w: 5, col: "#d8c8d8" })).join("") + obx(K, Ls, [-0.8, 0.45, 4.4], 0.3, [0.22, 0.04, 0.22], "#3a5a96", 6230) + obx(K, Ls, [-0.8, 0.9, 4.58], 0.3, [0.2, 0.4, 0.04], "#3a5a96", 6231), 0.1);
@@ -635,19 +691,25 @@ export function blue3(K, t, o = {}) {
   return leave(s);
 }
 // ================================================================ props that live on set planes (design px, 1 px = 1 mm)
-export function vcr(o = {}) {   // 1990 front-loader 430 x 90: silver-grey front, a black tape flap, a dark display with a small green glow bar (NO digits); eject 0..1
-  const e = clamp(o.eject ?? 0); let s = rc(0, 0, 430, 90, "#a8a8a8") + rc(0, 0, 430, 10, "#c8c8c8", 0.8) + rc(0, 80, 430, 10, "#7a7a7a") + rc(24, 22, 220, 50, "#16161c") + rc(24, 22, 220, 50 * (e > 0.1 ? 0.35 : 1), "#2a2a32");
-  s += e > 0.1 ? rc(26, 50, 216, 20 * e, "#101014") : "" + "";
-  s += rc(264, 28, 80, 30, "#0a0a12") + rc(274, 40, 40, 6, "#3aff7a", 0.9) + [0, 1, 2, 3].map((i) => `<circle cx="${366 + i * 14}" cy="44" r="5" fill="#6a6a72" stroke="#1c1a28" stroke-width="1.5"/>`).join("") + `<path d="M0,0H430V90H0Z" fill="none" stroke="#1c1a28" stroke-width="3"/>`;
+export function vcr(o = {}) {   // 1990 front-loader 430 x 90: silver-grey front, a black tape flap with a tape window (two reel hints, a glass glint), a dark display with a green glow bar (NO digits), 4 buttons; eject 0..1
+  const e = clamp(o.eject ?? 0); let s = rc(0, 0, 430, 90, "#b4b4b0") + rc(0, 0, 430, 10, "#d0d0cc", 0.9) + rc(0, 78, 430, 12, "#7a7a78") + rc(6, 14, 8, 60, "#8a8a88");
+  s += rc(24, 18, 226, 58, "#101014") + rc(30, 24, 214, 46 * (e > 0.1 ? 0.5 : 1), "#1c1c24") + (e > 0.1 ? rc(30, 24 + 23, 214, 23 * e, "#050508") : "");
+  s += `<g opacity="${e > 0.1 ? 0.5 : 1}"><rect x="52" y="34" width="170" height="26" rx="4" fill="#2a2a32" stroke="#4a4a54" stroke-width="2"/><circle cx="88" cy="47" r="10" fill="#0a0a0e" stroke="#8a8a94" stroke-width="2"/><circle cx="186" cy="47" r="10" fill="#0a0a0e" stroke="#8a8a94" stroke-width="2"/></g><path d="M34,26L110,26L96,70L34,70Z" fill="#fff" opacity="0.07"/><path d="M24,46H250" stroke="#2a2a30" stroke-width="2" opacity="0.8"/>`;
+  s += rc(266, 26, 92, 34, "#06080c") + rc(276, 38, 50, 8, "#3aff7a", 0.95) + `<circle cx="344" cy="43" r="4" fill="#ff3a2a"/>`;
+  s += [0, 1, 2, 3].map((i) => `<rect x="${372 + (i % 2) * 28}" y="${24 + Math.floor(i / 2) * 22}" width="22" height="16" rx="3" fill="#6a6a72" stroke="#1c1a28" stroke-width="2"/>`).join("") + `<path d="M0,0H430V90H0Z" fill="none" stroke="#1c1a28" stroke-width="3"/>`;
   return s; }
 export function vhs(o = {}) {   // the black cassette 187 x 103 (lying flat, seen from the top): two reels through the window, a blank white label with a faint coffee ring
   return rc(0, 0, 187, 103, "#1c1c22") + rc(0, 0, 187, 103, "none", 1) + rc(14, 34, 160, 56, "#2a2a32") + el(54, 62, 18, 18, "#e8e4d8") + el(134, 62, 18, 18, "#e8e4d8") + el(54, 62, 7, 7, "#16161c") + el(134, 62, 7, 7, "#16161c") + rc(20, 6, 147, 24, "#f0ece0") + `<circle cx="120" cy="18" r="9" fill="none" stroke="#a8844a" stroke-width="2" opacity="0.5"/>` + `<rect width="187" height="103" fill="none" stroke="#08080c" stroke-width="3"/>`; }
 export function cuffs(o = {}) {   // 200 across: chrome, 3 chain links, a glint; open = 0 closed round a wrist bar
   const op = o.open ?? 0, b = (cx) => `<circle cx="${cx}" cy="100" r="46" fill="#c8ccd4" stroke="#1c1a28" stroke-width="4"/><circle cx="${cx}" cy="100" r="26" fill="${o.bar ? "#5a3a2a" : "#2a2a34"}" stroke="#1c1a28" stroke-width="3"/>`;
   return b(40) + b(160) + [0, 1, 2].map((i) => `<ellipse cx="${74 + i * 26}" cy="100" rx="16" ry="9" fill="none" stroke="#c8ccd4" stroke-width="7"/><ellipse cx="${74 + i * 26}" cy="100" rx="16" ry="9" fill="none" stroke="#1c1a28" stroke-width="2"/>`).join("") + (op ? `<path d="M40,54a46,46 0 0,1 40,0" fill="none" stroke="#c8ccd4" stroke-width="10"/>` : "") + glint(26, 78, 12, "#ffffff") + glint(150, 76, 9, "#ffffff"); }
-export function tape(o = {}) {   // a roll (200 across) + a torn strip with fibres: grey #9a9a98, woven texture, silver sheen
+export function tape(o = {}) {   // a roll (200 across) + a torn strip: grey #9a9a98, a woven fibre cloth, a silver sheen band, TORN zigzag ends with loose fibres (no ticks, not a ruler)
   let s = `<circle cx="100" cy="100" r="96" fill="#9a9a98" stroke="#1c1a28" stroke-width="4"/><circle cx="100" cy="100" r="46" fill="#3a3a3e" stroke="#1c1a28" stroke-width="4"/><path d="M30,60A84,84 0 0,1 120,22" fill="none" stroke="#e8e8ec" stroke-width="8" opacity="0.6"/>`;
-  s += `<g transform="translate(240,50)">` + rc(0, 0, 320, 80, "#9a9a98") + Array.from({ length: 16 }, (_, i) => `<path d="M${i * 20},0v80M0,${i * 5}h320" stroke="#7a7a78" stroke-width="1.2" opacity="0.5"/>`).join("") + rc(0, 10, 320, 14, "#e8e8ec", 0.35) + Array.from({ length: 7 }, (_, i) => `<path d="M${320 - 2},${8 + i * 10}l${10 + h2(i, 1) * 14},${(h2(i, 2) - 0.5) * 8}" stroke="#d8d8dc" stroke-width="2"/>`).join("") + `<path d="M0,0v80" stroke="#1c1a28" stroke-width="3" stroke-dasharray="6 5"/><rect width="320" height="80" fill="none" stroke="#1c1a28" stroke-width="3"/></g>`;
+  const zz = (x, dir) => Array.from({ length: 9 }, (_, i) => `${n(x + dir * (6 + 12 * h2(i, 5, 1)))},${n(i * 10)}`).join("L");
+  s += `<g transform="translate(240,50)"><path d="M0,0L${zz(0, -1)}L0,80L320,80L${zz(320, 1).split("L").reverse().join("L")}L320,0Z" fill="#9a9a98" stroke="#1c1a28" stroke-width="3" stroke-linejoin="round"/>`;
+  s += Array.from({ length: 11 }, (_, i) => `<path d="M0,${4 + i * 7}H320" stroke="#7a7a78" stroke-width="1.4" opacity="0.35"/>`).join("") + `<path d="M20,0L120,80M100,0L200,80M180,0L280,80M260,0L330,70" stroke="#8a8a88" stroke-width="1.4" opacity="0.3"/>`;
+  s += `<path d="M0,16L320,6V30L0,40Z" fill="#e8e8ec" opacity="0.38"/><path d="M0,50L320,44V52L0,58Z" fill="#fff" opacity="0.22"/>`;
+  s += Array.from({ length: 7 }, (_, i) => `<path d="M${322 + (i % 2) * 4},${6 + i * 11}q${8 + h2(i, 1) * 14},${(h2(i, 2) - 0.5) * 10} ${12 + h2(i, 3) * 14},${(h2(i, 4) - 0.5) * 14}" stroke="#c8c8cc" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M${-2 - (i % 2) * 4},${8 + i * 11}q${-8 - h2(i, 5) * 12},${(h2(i, 6) - 0.5) * 10} ${-12 - h2(i, 7) * 12},${(h2(i, 8) - 0.5) * 12}" stroke="#c8c8cc" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join("") + `</g>`;
   return s; }
 export function wallet(o = {}) {   // 1990 bifold, open: two leather halves, stitching, an ID with the young guard's photo blob, a blue header band, two grey bars, a dollar's green corner, a red stub; 560 x 380
   let s = rc(0, 0, 270, 380, "#4a2e1e") + rc(290, 0, 270, 380, "#4a2e1e") + rc(268, 0, 24, 380, "#2a1a10") + `<path d="M12,12H258V368H12Z M302,12H548V368H302Z" fill="none" stroke="#c8a870" stroke-width="3" stroke-dasharray="8 6"/>`;
@@ -656,10 +718,20 @@ export function wallet(o = {}) {   // 1990 bifold, open: two leather halves, sti
   return s; }
 export function knife(o = {}) {   // folding lockback, blade 90 mm with a pale honed bevel and one glint, dark wood handle; origin = the pivot; open pointing +x
   return bl([[-110, -18], [-20, -22], [0, 20], [-110, 22]], "#3a2418") + bl([[-4, -14], [96, -4], [92, 4], [-4, 14]], "#c8ccd4") + `<path d="M-2,8L92,4L96,-2Z" fill="#e8ecf2"/><path d="M0,6L90,2" stroke="#f4f8ff" stroke-width="5"/>` + glint(48, -3, 9, "#ffffff") + `<circle cx="-8" cy="0" r="6" fill="#8a8e98" stroke="#1c1a28" stroke-width="2"/>` + `<path d="M-110,-18L-20,-22L0,20L-110,22Z" fill="none" stroke="#1c1a28" stroke-width="3"/>`; }
-export function canvasRoll(o = {}) {   // a rolled canvas, painted side IN: pale raw linen outside #d8c8a0, a dark painted rim at each end, a frayed cut edge spiralling; 1200 x 140
-  return rc(0, 0, 1200, 140, "#d8c8a0") + rc(0, 0, 36, 140, "#3a4a3a") + rc(1164, 0, 36, 140, "#3a4a3a") + `<path d="M40,20q300,30 600,60t520,50" stroke="#c0aa7a" stroke-width="5" fill="none"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${120 + i * 110},${30 + i * 8}l10,-12" stroke="#e8dcc0" stroke-width="2"/>`).join("") + `<rect width="1200" height="140" fill="none" stroke="#1c1a28" stroke-width="4"/>`; }
+export function canvasRoll(o = {}) {   // a rolled canvas 1.2 m x 0.14, painted side IN: pale raw linen outside #d8c8a0 shaded as a cylinder, a dark painted rim at the open end, a SPIRAL cut edge up the body, two ties; 1200 x 140
+  let s = rc(0, 0, 1200, 140, "#d8c8a0") + rc(0, 0, 1200, 34, "#ece0c0", 0.6) + rc(0, 104, 1200, 36, "#8a7a56", 0.55) + rc(0, 118, 1200, 22, "#5a4a30", 0.4);
+  s += `<path d="M60,140L190,0M220,140L350,0M380,140L510,0M540,140L670,0M700,140L830,0M860,140L990,0M1020,140L1150,0" stroke="#bfa97c" stroke-width="3" opacity="0.5"/>`;
+  s += `<path d="M0,126C300,110 600,40 1200,22" stroke="#6a5a3a" stroke-width="5" fill="none"/><path d="M0,132C300,116 600,46 1200,28" stroke="#fff6dc" stroke-width="3" fill="none" opacity="0.7"/>`;   // the spiral cut edge
+  s += `<ellipse cx="1190" cy="70" rx="26" ry="70" fill="#3a4a3a" stroke="#1c1a28" stroke-width="4"/><ellipse cx="1190" cy="70" rx="17" ry="47" fill="#d8c8a0"/><ellipse cx="1190" cy="70" rx="9" ry="25" fill="#3a4a3a"/><ellipse cx="1190" cy="70" rx="3" ry="9" fill="#d8c8a0"/>`;
+  s += rc(300, -4, 16, 148, "#5a4a30") + rc(860, -4, 16, 148, "#5a4a30");
+  return s + `<rect width="1200" height="140" rx="10" fill="none" stroke="#1c1a28" stroke-width="4"/>`; }
 export function walkie(o = {}) { return rc(0, 0, 70, 200, "#16161c") + rc(8, 18, 54, 60, "#2a2a34") + rc(8, 90, 54, 90, "#0e0e12") + `<circle cx="56" cy="190" r="4" fill="#6aff8a"/>` + rc(54, -150, 6, 150, "#16161c") + `<rect width="70" height="200" fill="none" stroke="#08080c" stroke-width="3"/>`; }
-export function phone(o = {}) { return rc(0, 0, 200, 80, "#cbbf9f") + rc(-10, -30, 220, 36, "#cbbf9f") + Array.from({ length: 12 }, (_, i) => rc(46 + (i % 3) * 36, 18 + Math.floor(i / 3) * 16, 28, 12, "#f0e8d0")).join("") + `<path d="M-10,-12q-60,10 -80,60t-40,60" stroke="#8a7a5a" stroke-width="6" fill="none" stroke-dasharray="3 4"/>`; }
+export function phone(o = {}) {   // 1970s desk phone 200 x 80 base: a sloped body, 12 blank keys, the HANDSET lying in its cradle (ear + mouth caps), a COILED cord to the wall; origin = the base's top-left
+  let s = `<path d="M0,80L16,14H184L200,80Z" fill="#cbbf9f" stroke="#1c1a28" stroke-width="4" stroke-linejoin="round"/>` + Array.from({ length: 12 }, (_, i) => `<rect x="${58 + (i % 3) * 30}" y="${28 + Math.floor(i / 3) * 12}" width="24" height="9" rx="2" fill="#f0e8d0" stroke="#1c1a28" stroke-width="1.5"/>`).join("");
+  s += `<rect x="40" y="-6" width="14" height="26" fill="#a89c7c" stroke="#1c1a28" stroke-width="2"/><rect x="146" y="-6" width="14" height="26" fill="#a89c7c" stroke="#1c1a28" stroke-width="2"/>`;
+  s += `<path d="M-14,-26Q-14,-40 8,-40H192Q214,-40 214,-26V-18Q214,-8 192,-8H8Q-14,-8 -14,-18Z" fill="#cbbf9f" stroke="#1c1a28" stroke-width="4"/><path d="M-4,-33H204" stroke="#fff6dc" stroke-width="4" opacity="0.6"/><ellipse cx="8" cy="-24" rx="22" ry="20" fill="#bdb18f" stroke="#1c1a28" stroke-width="3"/><ellipse cx="192" cy="-24" rx="22" ry="20" fill="#bdb18f" stroke="#1c1a28" stroke-width="3"/>`;
+  let d = ""; for (let i = 0; i < 12; i++) { const x = -20 - i * 9, y = 60 + i * 2.5; d += `<ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="none" stroke="#1c1a28" stroke-width="7"/><ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="none" stroke="#8a7a5a" stroke-width="3.6"/>`; }
+  return s + d; }
 export function mug(o = {}) { return rc(0, 0, 90, 95, "#6a4430") + el(45, 0, 45, 11, "#2a1a12") + `<path d="M90,20q40,5 0,50" fill="none" stroke="#6a4430" stroke-width="12"/>` + `<path d="M70,0l14,-4l-6,10z" fill="#ece0c8"/>`; }
 export function torchere(o = {}) {   // Venetian iron torchere 1.9 m tall: scrolled stem, a drip tray, a thick beeswax candle; origin = the floor centre; flame 0.92-1.0 seeded
   const f = o.flick ?? 1; let s = `<path d="M0,0q-80,-40 0,-110t0,-110M0,-220q80,-40 0,-110" stroke="#1c1a28" stroke-width="12" fill="none"/><path d="M-70,0h140l-20,-24h-100z" fill="#2a2a32" stroke="#1c1a28" stroke-width="4"/><rect x="-6" y="-1600" width="12" height="1580" fill="#2a2a32"/>`;
@@ -673,7 +745,7 @@ export function office3(K, t, o = {}) {
   const S = bin(K);
   S.add([-0.9, 1.2, 3.3], bx(K, Ls, [-1.6, 0.9, 3.0], [-0.2, 0.95, 3.4], "#6a6e78", 7000) + [[-1.6], [-0.2]].map(([x], i) => bx(K, Ls, [x - 0.02, 0, 3.0], [x + 0.02, 2.0, 3.04], "#6a6e78", 7001 + i)).join(""), 0);
   for (let i = 0; i < 4; i++) { const x = -1.5 + (i % 2) * 0.62, y = 1.35 + Math.floor(i / 2) * 0.45; S.add([x, y, 3.0], bx(K, Ls, [x, y, 3.05], [x + 0.3, y + 0.3, 3.35], "#9a9a94", 7010 + i) + onPlane(K, [x + 0.27, y + 0.27, 3.049], [-1, 0, 0], [0, -1, 0], 0.54 / 300, () => `<rect width="300" height="300" rx="14" fill="#2e3a34"/>` + rc(30, 60 + i * 20, 240, 120, "#4a5a50") + gdots(300, 300, 50, 20 + i + Math.floor(t * 10), "#c8d4c0", 0.3), { nr: [0, 0, -1] }) + bulb(K, [x + 0.15, y + 0.15, 3.05], 0.1, "#9ab0a0", 0.12), 0.2); }
-  for (let i = 0; i < 2; i++) { const x = -1.5 + i * 0.7; S.add([x + 0.2, 0.95, 3.2], bx(K, Ls, [x, 0.95, 3.1], [x + 0.43, 1.04, 3.4], "#a8a8a8", 7020 + i, { w: 1.8 }) + onPlane(K, [x + 0.43, 1.04, 3.095], [-1, 0, 0], [0, -1, 0], 0.001, () => vcr({ eject: i === 0 ? o.eject ?? 0 : 0 }), { nr: [0, 0, -1] }), 0.1); }
+  for (let i = 0; i < 2; i++) { const x = -1.165 + i * 0.55; S.add([x + 0.2, 0.95, 3.2], bx(K, Ls, [x, 0.95, 3.1], [x + 0.43, 1.04, 3.4], "#a8a8a8", 7020 + i, { w: 1.8 }) + onPlane(K, [x + 0.43, 1.04, 3.095], [-1, 0, 0], [0, -1, 0], 0.001, () => vcr({ eject: i === 0 ? o.eject ?? 0 : 0 }), { nr: [0, 0, -1] }), 0.1); }
   if ((o.eject ?? 0) > 0.05) S.add([-1.0, 0.98, 2.9], onPlane(K, [-0.85, 1.0, 3.04 - 0.06 * ease(o.eject)], [-1, 0, 0], [0, 0, -1], 0.001, () => vhs()), 0.2);
   S.add([0.7, 0.4, 2.95], bx(K, Ls, [-0.2, 0, 2.6], [1.6, 0.74, 3.3], "#8a6a48", 7100, { grain: "top", cols: { top: "#8a6a48" } }) + poly3(K, [[0.0, 0.742, 2.7], [1.4, 0.742, 2.7], [1.4, 0.742, 3.2], [0.0, 0.742, 3.2]], "#3a5a3a", 1), 0);
   S.add([0.7, 0.75, 2.95], onPlane(K, [0.7 - 0.28, 0.745, 2.95 + 0.33], [1, 0, 0], [0, 0, -1], 0.001, () => giltFrame(260, 360, 150, { torch: o.torchPass ? [[0.2, 0.2], [0.8, 0.8]] : [], moon: false }) + rc(150, 150, 260, 360, "#3a5a3a", 1), { nr: [0, 1, 0] }), 0.2);
@@ -708,11 +780,12 @@ export function isabella3(K, t, o = {}) {
   enter(); const fl = 0.92 + 0.08 * h2(Math.floor(t * 14), 3) + (o.draft && t > 0.8 && t < 1.1 ? -0.1 : 0), cp = [-0.95, 2.30, 3.6], Ls = [Lt("candle", cp, { R: 2.3, k: 1.25 * fl, hot: "#ffcf7a", gr: 400 }), Lt("candle", [0.5, 2.2, 1.2], { R: 4, k: 0.25, hot: "#8fa6d8", glow: 0 })];
   let s = `<rect width="1080" height="1920" fill="#1a1830"/>` + shell(K, Ls, { x0: -3, x1: 3, z0: 0, z1: 4, h: 3.6 }, { floor: "#4a4a52", ceil: "#2a2020", wz0: "#3a2a2a", wz1: "#3a2a2a", wx0: "#3a2a2a", wx1: "#3a2a2a" });
   for (let x = -3; x < 3; x += 0.5) s += poly3(K, WQ("z", 3.995, x, x + 0.46, 0.2, 3.3), "#2e2020", 0.6);
-  s += onPlane(K, [-0.545 - 0.0, 3.08, 3.985], [1, 0, 0], [0, -1, 0], 0.001, () => giltFrame(810, 1900, 140, { torch: [[0.15, 0.1], [0.5, 0.5]] }) + `<g transform="translate(140,140)">${rc(0, 0, 810, 1900, "#6a5028")}${Array.from({ length: 22 }, (_, i) => `<path d="M${40 + (i % 4) * 200},${60 + Math.floor(i / 4) * 340}q40,40 0,90q-40,-50 0,-90" fill="#c8a040" opacity="0.5"/>`).join("")}${bl([[220, 800], [300, 640], [510, 640], [590, 800], [650, 1900], [150, 1900]], "#3a2018")}${el(405, 420, 120, 160, "#d8a888")}</g>`, { nr: [0, 0, -1] });
+  s += onPlane(K, [-0.545 - 0.0, 3.08, 3.985], [1, 0, 0], [0, -1, 0], 0.001, () => giltFrame(810, 1900, 140, { torch: [[0.15, 0.1], [0.5, 0.5]] }) + `<g transform="translate(140,140)">${rc(0, 0, 810, 1900, "#6a5028")}${Array.from({ length: 22 }, (_, i) => `<path d="M${40 + (i % 4) * 200},${60 + Math.floor(i / 4) * 340}q40,40 0,90q-40,-50 0,-90" fill="#c8a040" opacity="0.5"/>`).join("")}</g>`, { nr: [0, 0, -1] });
   const S = bin(K); S.add([0, 0.3, 3.7], bx(K, Ls, [-0.7, 0, 3.35], [0.7, 0.65, 3.9], "#4a3020", 8100, { grain: "top" }) + cylA(K, Ls, [0.4, 0.65, 3.6], [0, 1, 0], 0.04, 0.1, "#7aa0c8", 8101) + [0, 1, 2].map((i) => `<circle cx="${n((proj(K, [0.4 + (i - 1) * 0.03, 0.78 + (i % 2) * 0.02, 3.6]) || [0, 0])[0])}" cy="${n((proj(K, [0.4 + (i - 1) * 0.03, 0.78 + (i % 2) * 0.02, 3.6]) || [0, 0])[1])}" r="${n(0.014 * pxAt(K, [0.4, 0.78, 3.6]))}" fill="#8a5ac8"/>`).join(""), 0.1);
   S.add([-0.95, 1.0, 3.6], onPlane(K, [-0.95, 0, 3.6], [1, 0, 0], [0, -1, 0], 0.001, () => torchere({ flick: fl, noFlame: 1 }), { nr: [0, 0, -1] }), 0.2);
   s += S.out() + (() => { const q = proj(K, cp); if (!q) return ""; const r = 0.05 * pxAt(K, cp); return `<path d="M${n(q[0])},${n(q[1] - r * 2.2)}q${n(r * 1.1)},${n(r * 2)} 0,${n(r * 3.6)}q${n(-r * 1.1)},${n(-r * 1.6)} 0,${n(-r * 3.6)}z" fill="#ffd060" transform="rotate(${o.draft && t > 0.7 && t < 1.2 ? 14 : 0} ${n(q[0])} ${n(q[1])})"/><path d="M${n(q[0])},${n(q[1] - r * 1.1)}q${n(r * 0.5)},${n(r * 1.0)} 0,${n(r * 1.8)}q${n(-r * 0.5)},${n(-r * 0.8)} 0,${n(-r * 1.8)}z" fill="#fff6dc"/>` + pool(q[0], q[1], 70, 70, "#ffcf7a", 0.7); })();
-  s += pool3(K, [0.0, 2.56, 3.97], [1, 0, 0], [0, 1, 0], 0.62, "#ffcf7a", 0.6 * fl) + grade(K, Ls, "candle", o.amt ?? 0.5, [[[0, 2.5, 3.9], 0.9, 0.4]]);
+  s += pool3(K, [-0.95, 2.30, 3.97], [1, 0, 0], [0, 1, 0], 1.1, "#ffcf7a", 0.55 * fl, "screen", [[-0.405, 2.94, 3.97], [0.405, 2.94, 3.97], [0.405, 1.04, 3.97], [-0.405, 1.04, 3.97]]) +   // the candle: a soft pool from the left, clipped to the canvas (the people lib paints the full-length figure on it)
+   grade(K, Ls, "candle", o.amt ?? 0.5, [[[0, 2.5, 3.9], 0.9, 0.4]]);
   return leave(s);
 }
 export function plain3(K, t, o = {}) {
@@ -753,53 +826,53 @@ export const CAMS = {};
 const cam = (id, set, from, to, o = {}) => { CAMS[id] = { set, from, to: to || from, o }; };
 const V3 = (C, T, f3) => ({ C, T, f3 });
 const pulse = (t) => ((t % 0.5) < 0.25 && t < 1.25 ? 1 : 0);
-cam("1", "lobby", V3([-0.60, 1.17, 4.74], [-0.45, 0.89, 4.06], 1500), V3([-0.58, 1.15, 4.68], [-0.45, 0.89, 4.06], 1580), { bell: (u, t) => pulse(t), feedT: (u, t) => t, amt: 0.52 });
+cam("1", "lobby", V3([-0.60, 1.17, 4.74], [-0.45, 0.89, 4.06], 1500), V3([-0.58, 1.15, 4.68], [-0.45, 0.89, 4.06], 1580), { bell: (u, t) => pulse(t), feedT: (u, t) => t, amt: 0.40, topDark: 0.5 });
 cam("2", "lobby", V3([0.55, 0.32, 3.10], [-0.05, 1.35, 0.0], 1000), V3([0.50, 0.30, 2.80], [-0.05, 1.35, 0.0], 1000), { state: "open", door: (u, t) => (15 + 65 * ease(t / 0.6)) / 95, printsN: 3, marks: (u) => [[lerp(-0.05, 0.05, u), lerp(-0.40, 0.60, u)], [lerp(0.35, 0.40, u), lerp(-0.90, 0.20, u)]] });
 cam("3a", "lobby", V3([0.55, 1.30, 0.95], [0.20, 1.05, 0.05], 1500), null, { state: (u, t) => (t < 1.0 ? "open" : "night"), door: (u, t) => 0.84 * (1 - ease((t - 0.2) / 0.8)), printsN: 8, turn: (u, t) => t > 1.0 });
-cam("3b", "lobby", V3([0.62, 1.70, 0.10], [-0.20, 1.55, 4.85], 1300), V3([0.20, 1.62, 2.90], [-0.20, 1.55, 4.85], 1800), { printsN: 8, marks: () => [[0.35, 0.5], [-0.25, 4.85]] });
+cam("3b", "lobby", V3([0.62, 1.70, 0.10], [-0.20, 1.55, 4.85], 1300), V3([0.20, 1.62, 2.90], [-0.20, 1.55, 4.85], 1800), { printsN: 8, marks: () => [[0.35, 0.5], [-0.25, 4.95]] });
 cam("4", "dutch", V3([-1.60, 1.75, 5.60], [-1.60, 2.15, 9.0], 1200), V3([-1.45, 1.95, 7.30], [-1.20, 2.40, 9.0], 1500), { state: "today", stir: 0.6, pools: (u, t) => [{ p: [lerp(-3.4, -0.9, ease((t - 0.3) / 1.3)), 2.6, 8.95], r: 0.95, warm: 1 }] });
-cam("5", "lobby", V3([0.25, 1.55, 5.20], [-0.35, 1.45, 3.35], 1500), V3([0.22, 1.56, 5.05], [-0.35, 1.45, 3.35], 1500), { printsN: 8, marks: () => [[-0.30, 3.10]] });
-cam("6", "lobby", V3([0.35, 0.50, 4.95], [0.02, 0.69, 4.42], 1500), V3([0.32, 0.51, 4.85], [0.02, 0.69, 4.42], 1500), { lift: 0.12, printsN: 8, amt: 0.42, lift: 0.26 });
+cam("5", "lobby", V3([0.25, 1.55, 5.20], [-0.35, 1.45, 3.35], 1500), V3([0.22, 1.56, 5.05], [-0.35, 1.45, 3.35], 1500), { printsN: 8, marks: () => [[-0.30, 3.22], [0.35, 0.90]] });
+cam("6", "lobby", V3([0.35, 0.50, 4.95], [0.02, 0.69, 4.42], 1500), V3([0.32, 0.51, 4.85], [0.02, 0.69, 4.42], 1500), { printsN: 8, amt: 0.42, lift: 0.34 });
 cam("7", "lobby", V3([0.32, 0.51, 4.85], [0.02, 0.69, 4.42], 1500), V3([0.50, 0.46, 5.15], [0.02, 0.69, 4.42], 1250), { printsN: 8, chairZ: (u) => lerp(4.95, 5.25, u) });
-cam("8", "lobby", V3([1.65, 1.35, 1.60], [2.45, 1.50, 2.30], 1200), V3([1.65, 1.35, 1.60], [2.30, 1.02, 2.30], 1500), { printsN: 8, marks: () => [[2.32, 2.30]] });
-cam("9", "lobby", V3([1.00, 1.50, 4.60], [6.0, 1.15, 4.60], 1100), V3([1.00, 1.50, 4.60], [2.50, 1.35, 2.80], 1100), { dim: 0.14, cr: 1, amt: 0.52, printsN: 8, marks: (u) => [[lerp(5.2, 3.1, clamp(u / 0.6)), 4.55], [2.0, 3.9], [2.32, 2.30]] });
-cam("10", "lobby", V3([2.50, 2.05, 2.78], [1.85, 1.55, 2.80], 1100), V3([2.50, 2.05, 2.78], [1.85, 1.55, 2.80], 1250), { printsN: 8, marks: () => [[1.65, 2.80], [2.32, 2.30], [2.32, 3.25]] });
-cam("11", "lobby", V3([2.25, 1.66, 2.35], [0.2, 1.45, 3.0], 1000), null, { printsN: 8, marks: () => [[2.32, 2.30]] });
-cam("12", "basement", V3([0.45, 1.45, 2.40], [0.40, 0.75, 4.60], 1250), V3([0.40, 1.40, 2.60], [0.40, 0.75, 4.60], 1320), { marks: () => [[1.15, 4.30], [-0.30, 4.55]] });
+cam("8", "lobby", V3([1.45, 1.35, 1.45], [2.45, 1.50, 2.30], 1200), V3([1.45, 1.35, 1.45], [2.32, 1.15, 2.30], 1500), { printsN: 8, marks: () => [[2.36, 2.30], [1.95, 2.15]] });
+cam("9", "lobby", V3([1.00, 1.50, 4.60], [6.0, 1.15, 4.60], 1100), V3([1.00, 1.50, 4.60], [2.50, 1.35, 2.80], 1100), { dim: 0.02, cr: 1, amt: 0.52, printsN: 8, marks: (u) => [[lerp(5.2, 3.1, clamp(u / 0.6)), 4.55], [2.0, 3.9], [2.36, 2.30]] });
+cam("10", "lobby", V3([2.50, 2.05, 2.78], [1.85, 1.55, 2.80], 1100), V3([2.50, 2.05, 2.78], [1.85, 1.55, 2.80], 1250), { printsN: 8, marks: () => [[1.65, 2.80], [2.36, 2.30], [2.36, 3.25]] });
+cam("11", "lobby", V3([2.25, 1.66, 2.35], [0.2, 1.45, 3.0], 1000), null, { printsN: 8, marks: () => [[2.36, 2.30]] });
+cam("12", "basement", V3([0.80, 1.40, 2.75], [0.78, 0.70, 4.40], 1300), V3([0.75, 1.35, 2.95], [0.78, 0.70, 4.40], 1370), { marks: () => [[0.35, 4.55], [1.25, 4.10]] });
 cam("13", "insert", null, null, { fn: "walletClose" });
-cam("14", "basement", V3([1.15, 0.98, 3.65], [1.15, 0.92, 4.30], 1400), V3([1.15, 0.97, 3.80], [1.15, 0.92, 4.30], 1550), { dim: 0.14, marks: () => [[1.15, 4.30]] });
+cam("14", "basement", V3([0.35, 0.98, 3.90], [0.35, 0.92, 4.55], 1400), V3([0.35, 0.97, 4.05], [0.35, 0.92, 4.55], 2100), { dim: 0.14, marks: () => [[0.35, 4.55]] });
 cam("15a", "courtyard", V3([1.2, 1.2, 0.8], [-0.6, 6.0, 12.0], 800), V3([1.0, 2.0, 1.4], [-0.4, 6.8, 12.0], 800), {});
 cam("15b", "courtyard", V3([1.0, 2.0, 1.4], [-0.4, 6.8, 12.0], 800), V3([1.0, 2.0, 1.4], [-0.2, 7.4, 12.5], 1150), {});
-cam("16", "basement", V3([1.55, 0.60, 3.55], [1.20, 1.55, 4.30], 1100), V3([1.55, 0.60, 3.55], [1.15, 1.85, 4.30], 1100), { sway: 1, dust: 1, marks: () => [[1.15, 4.30]] });
+cam("16", "basement", V3([0.75, 0.60, 3.80], [0.40, 1.55, 4.55], 1100), V3([0.75, 0.60, 3.80], [0.35, 1.85, 4.55], 1100), { sway: 1, dust: 1, marks: () => [[0.35, 4.55]] });
 cam("17a", "dutch", V3([-1.00, 0.38, 6.20], [-1.50, 0.0, 7.60], 1000), V3([-1.15, 0.45, 6.60], [-1.50, 0.0, 7.60], 1000), { lift: 0.07, state: "heist", frameOff: 1, glints: 1, pools: [{ p: [-1.55, 0.02, 7.6], U: [1, 0, 0], V: [0, 0, 1], r: 0.8 }] });
 cam("17b", "dutch", V3([-1.30, 0.75, 7.20], [-1.30, 0.06, 7.45], 1500), null, { state: "heist", frameOff: 1, pools: [{ p: [-1.3, 0.02, 7.45], U: [1, 0, 0], V: [0, 0, 1], r: 0.6 }] });
-cam("18a", "dutch", V3([-0.60, 1.20, 6.00], [-1.50, 0.75, 7.40], 1100), null, { state: "heist", frameOff: 1, pools: [{ p: [-1.5, 1.0, 7.4], U: [1, 0, 0], V: [0, 0, 1], r: 0.8 }] });
-cam("18b", "basement", V3([1.55, 0.95, 3.75], [1.15, 0.95, 4.30], 1400), null, { marks: () => [[1.15, 4.30]] });
-cam("18c", "dutch", V3([-0.90, 1.10, 6.60], [-1.45, 0.90, 7.50], 1200), null, { state: "heist", frameOff: 1 });
-cam("18d", "basement", V3([-0.75, 0.50, 3.90], [-0.30, 0.45, 4.75], 1300), null, { rattle: 1, marks: () => [[-0.30, 4.55]] });
-cam("18e", "dutch", V3([-1.10, 1.05, 6.40], [-1.45, 1.15, 7.50], 1100), null, { state: "heist", frameOff: 1 });
-cam("20", "dutch", V3([-1.20, 1.45, 3.40], [-2.55, 1.35, 4.30], 1300), V3([-1.20, 1.45, 3.40], [-2.55, 1.60, 4.30], 1450), { dim: 0.1, state: "heist", lift: (u) => ease(u), glints: 1, amt: 0.4, pools: [{ p: [-2.9, 1.35, 4.3], U: [0, 0, 1], V: [0, 1, 0], r: 0.9 }, { lift: 0.07, p: [-2.0, 0.01, 3.9], U: [1, 0, 0], V: [0, 0, 1], r: 1.4, op: 0.4 }] });
+cam("18a", "dutch", V3([-0.60, 1.20, 6.00], [-1.50, 0.75, 7.40], 1100), null, { state: "heist", frameOff: 1, canvas: 1, dim: 0.14, pools: [{ p: [-1.5, 1.0, 7.4], U: [1, 0, 0], V: [0, 0, 1], r: 0.8 }] });
+cam("18b", "basement", V3([0.75, 0.95, 4.00], [0.35, 0.95, 4.55], 1400), null, { lift: 0.14, hanger: 1, marks: () => [[0.35, 4.55]] });
+cam("18c", "dutch", V3([-0.90, 1.10, 6.60], [-1.45, 0.90, 7.50], 1200), null, { state: "heist", frameOff: 1, canvas: 1 });
+cam("18d", "basement", V3([0.75, 0.50, 3.45], [1.25, 0.45, 4.10], 1300), null, { rattle: 1, marks: () => [[1.25, 4.10]] });
+cam("18e", "dutch", V3([-1.10, 1.05, 6.40], [-1.45, 1.15, 7.50], 1100), null, { state: "heist", frameOff: 1, canvas: 2 });
+cam("20", "dutch", V3([-1.20, 1.45, 3.40], [-2.55, 1.35, 4.30], 1300), V3([-1.20, 1.45, 3.40], [-2.55, 1.60, 4.30], 1450), { dim: 0.16, state: "heist", lift: (u) => ease(u), glints: 1, amt: 0.4, pools: [{ p: [-2.9, 1.35, 4.3], U: [0, 0, 1], V: [0, 1, 0], r: 0.7, op: 0.3 }, { lift: 0.07, p: [-2.0, 0.01, 3.9], U: [1, 0, 0], V: [0, 0, 1], r: 1.4, op: 0.4 }] });
 cam("21a", "dutch", V3([1.40, 1.50, 4.60], [3.90, 1.55, 6.90], 1100), V3([1.40, 1.50, 4.60], [3.60, 0.90, 7.80], 1100), { state: "heist", frameOff: 1, spOff: 1 });
 cam("21b", "dutch", V3([3.25, 1.25, 5.85], [3.98, 1.20, 6.20], 1500), V3([3.25, 1.25, 5.85], [3.98, 1.20, 6.20], 1800), { state: "heist", frameOff: 1, spOff: 1 });
-cam("22a", "courtyard", V3([-6.10, 6.15, 4.20], [-6.00, 6.05, 12.0], 1100), V3([-6.10, 6.15, 4.20], [-6.00, 6.05, 12.0], 1250), { lift: 0.18, loggia: 1, marks: (u) => [[-5.75, lerp(10.5, 8.0, u)], [-6.45, lerp(10.5, 8.0, u)]] });
+cam("22a", "courtyard", V3([-9.2, 6.25, 9.0], [-5.2, 6.0, 9.0], 1200), V3([-9.2, 6.25, 9.5], [-5.2, 6.0, 9.5], 1200), { dim: 0.05, loggia: 1, marks: (u) => [[-5.9, lerp(10.5, 8.0, u), 4.8], [-6.3, lerp(10.5, 8.0, u), 4.8]] });
 cam("22b", "lobby", V3([-0.60, 1.20, 4.90], [-0.75, 0.82, 4.10], 1300), V3([-0.62, 1.15, 4.75], [-0.75, 0.82, 4.10], 1300), { state: "empty", steam: false });
-cam("23a", "gallery", V3([0.85, 1.20, 5.65], [1.18, 1.25, 5.55], 1500), V3([0.85, 1.20, 5.65], [1.10, 0.20, 5.80], 1500), { lift: 0.32, screws: 2, screwsOnFloor: 2 });
+cam("23a", "gallery", V3([0.85, 1.20, 5.65], [1.18, 1.25, 5.55], 1500), V3([0.85, 1.20, 5.65], [1.10, 0.20, 5.80], 1500), { lift: 0.32, screws: 2, screwsOnFloor: 2, screwdriver: (u) => (u < 0.5 ? 1 : 0) });
 cam("23b", "gallery", V3([0.10, 2.15, 5.30], [1.15, 2.30, 6.0], 1400), null, { dim: 0.15, hang: 1, screws: 8, snap: (u, t) => ease((t - 0.7) / 0.3) });
 cam("24", "blue", V3([0.10, 1.62, 3.55], [-0.05, 1.68, 5.50], 1500), V3([0.10, 1.64, 3.75], [-0.05, 1.68, 5.50], 1500), { dim: 0.12, state: "armed" });
-cam("25", "blue", V3([0.10, 1.64, 3.75], [-0.05, 1.68, 5.50], 1500), V3([0.10, 1.66, 3.95], [-0.25, 1.85, 5.50], 1650), { dim: 0.14, state: "gone" });
+cam("25", "blue", V3([0.10, 1.64, 3.75], [-0.05, 1.68, 5.50], 1500), V3([0.10, 1.66, 3.95], [-0.05, 1.72, 5.50], 1650), { dim: 0.22, state: "gone" });
 cam("26", "insert", null, null, { fn: "sensorLog" });
 cam("27a", "blue", V3([-2.00, 1.50, 0.50], [0.50, 1.30, 4.60], 950), V3([-2.00, 1.50, 0.50], [-0.20, 1.30, 4.60], 950), { state: "memory", blink: (u, t) => (t > 0.4 && t < 0.58 ? 1 : 0), marks: (u) => [[lerp(0.9, 0.2, u), lerp(2.6, 3.6, u)]] });
 cam("27b", "blue", V3([-0.90, 1.60, 2.40], [0.25, 1.50, 5.0], 1300), null, { state: "memory", blink: (u, t) => (t > 1.2 && t < 1.38 ? 1 : 0), marks: () => [[0.2, 3.6]] });
 cam("28a", "lobby", V3([0.90, 1.60, 2.60], [-0.10, 1.30, -3.0], 1100), null, { state: "open", door: (u, t) => 70 / 95 * ease(t / 1.0), mode: "memory", marks: () => [[0.0, 0.45]] });
 cam("28b", "street", V3([0.50, 1.55, -1.90], [0.0, 1.62, 0.20], 1800), null, { dim: 0.12, mode: "memory", marks: () => [[0.0, 0.0]] });
-cam("29", "basement", V3([1.30, 0.95, 3.50], [1.10, 0.90, 4.30], 1200), V3([1.25, 0.93, 3.75], [1.10, 0.90, 4.30], 1400), { marks: () => [[1.15, 4.30], [-0.30, 4.55]] });
-cam("30", "basement", V3([1.45, 0.75, 4.75], [2.20, 1.40, 1.50], 1000), V3([1.45, 0.75, 4.75], [1.60, 1.55, 3.30], 1150), { dim: 0.09, torch: 1, marks: () => [[1.15, 4.30], [2.0, 2.6], [2.4, 2.9]] });
+cam("29", "basement", V3([0.50, 0.95, 3.75], [0.30, 0.90, 4.55], 1200), V3([0.45, 0.93, 4.00], [0.30, 0.90, 4.55], 1400), { marks: () => [[0.35, 4.55], [1.25, 4.10]] });
+cam("30", "basement", V3([0.62, 0.85, 5.30], [0.62, 1.55, 3.70], 1300), null, { dim: 0.09, torch: 1, glare: 1, marks: () => [[0.35, 4.55], [1.25, 4.10], [0.30, 3.55], [0.95, 3.45]] });
 cam("31a", "office", V3([-0.95, 1.05, 2.50], [-0.95, 0.95, 3.35], 1500), null, { lift: 0.18, eject: (u, t) => ease(t / 1.2) });
 cam("31b", "office", V3([-1.20, 1.10, 1.00], [-1.50, 0.85, 1.60], 1400), null, {});
 cam("31c", "office", V3([0.70, 1.85, 2.20], [0.70, 0.75, 2.95], 1300), V3([0.70, 1.70, 2.45], [0.70, 0.75, 2.95], 1300), { dim: 0.16, torchPass: 1 });
 cam("32a", "street", V3([1.40, 1.15, -5.40], [-0.90, 1.05, -2.20], 1200), null, { lift: 0.14, hatch: 1, rolls: 1, marks: () => [[-0.9, -2.6], [-1.5, -2.6]] });
 cam("32b", "street", V3([1.00, 0.30, -4.00], [-8.0, 0.45, -4.20], 1100), null, { lift: 0.32, hatch: 0.6, go: (u) => u, exhaust: 1 });
-cam("33a", "basement", V3([0.20, 0.90, 4.30], [2.30, 1.60, 1.00], 1000), V3([0.20, 0.90, 4.30], [0.80, 0.70, 3.80], 1000), { dim: 0.12, morning: 1, topDoor: 1, marks: () => [[1.15, 4.30], [-0.30, 4.55]] });
+cam("33a", "basement", V3([-0.55, 1.30, 4.95], [1.60, 1.00, 3.60], 1500), V3([-0.55, 1.30, 4.95], [1.60, 1.00, 3.60], 1900), { dim: 0.30, morning: 1, topDoor: 1, mTorch: 1, marks: () => [[0.35, 4.55], [1.25, 4.10], [2.35, 2.75, 0.19], [1.95, 3.40]] });
 cam("33b", "dutch", V3([0.50, 1.60, 4.00], [-1.60, 2.00, 9.0], 1000), V3([0.30, 1.60, 4.40], [-1.60, 2.00, 9.0], 1000), { state: "morning", frameOff: 1, spOff: 0 });
 cam("35", "graves", V3([0.10, 1.50, -1.80], [0.05, 1.10, 3.20], 1100), V3([0.05, 1.05, 1.20], [0.05, 0.55, 3.20], 1300), { lift: 0.1, fade: (u) => ease((u * 3.4 - 0.6) / 1.8), marks: (u) => (u < 0.7 ? [[-0.55, 3.05], [0.65, 3.35]] : []) });
 cam("35b", "plain", V3([0, 1.62, 3.9], [0, 1.60, 5.4], 1500), V3([0, 1.62, 4.1], [0, 1.60, 5.4], 1500), {});
