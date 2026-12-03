@@ -415,7 +415,11 @@ has passed it. The order:
 3. **Sol checks the draft** for bugs, glitches and logic issues. Sol is GPT-6.2 Sol on xhigh in the Codex CLI on the
    producer's PC, signed in to ChatGPT (no Claude tokens; about 10-15 min), run through a Remote Control session:
    `codex exec --skip-git-repo-check --sandbox workspace-write -m gpt-6.2-sol -c model_reasoning_effort="xhigh" -o answer.md -`
-   with the prompt on stdin. Sol has no checkout of the engine, so the prompt is self-contained: the story chain
+   with the prompt on stdin. In the Remote Control session it is ONE command with full paths and codex's own
+   `-C "<pack folder>"`, no `cd` and no `;` chain: `Get-Content "<pack>\prompt.md" -Raw | codex exec -C "<pack>" ...
+   -o "<pack>\answer.md" -`. The PC's allow rule (`D:\viral engine\.claude\settings.local.json`: `codex exec *`,
+   `Get-Content *`) only matches that form; a `cd` in front sent the whole line to the safety check, which refused it
+   (Banshee + Krampus, 3 Dec 2026), and the same form ran unblocked minutes later. Sol has no checkout of the engine, so the prompt is self-contained: the story chain
    (one line per beat with its time), Jonny's story notes, and full paths to the draft's contact sheet, phone sheet,
    cut strips and the 10-15 fps strips of every contact (`qa/contact.mjs`, step 5). Never the video file. The prompt
    is `docs/templates/SOL-PROMPT.md`, filled: it carries **Jonny's watch list** (2 Dec 2026: "sol should look out for
@@ -429,8 +433,8 @@ has passed it. The order:
    calls for it). That message is passed as the
    `message_id` of the Remote Control session for round 1 AND round 2, with instructions saying it is his ask and to
    report a refusal, never work around it. The same ask gives the copy-paste fallback: the exact command and folder
-   (`cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`, then
-   `Get-Content prompt.md -Raw | codex exec ...` with the line above) so he can start a round himself. Never try to get around the safety check. Judged on the next four videos: kept if no video waits
+   (in PowerShell he may `cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`,
+   then `Get-Content prompt.md -Raw | codex exec ...` with the line above; his own typing needs no allow rule) so he can start a round himself. Never try to get around the safety check. Judged on the next four videos: kept if no video waits
    on a missing go between round 1 and round 2.
 4. **Fix every item it lists**, then draft and re-cut the strips of the named shots (svg2d: `node tools/svg2d/strips.mjs
    <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed; per item, the
