@@ -47,6 +47,9 @@
   two pines, red points read; 27 push in until the kiosk man's head+shoulders read ~250 px; lily pads/reeds as placed OK.
 - Kit B done (ride, pillion, helmetOff, lieSide, lieProne; strips out/kit/hk-moves/strips). Kit fix builder running (kneel on HK sets for
   33, turn timing, prone head cap, binoc stop, helmetOff dur 1.2 s, selftest expected list).
+- B9 shots done (bodom-s3-shots.mjs: CAMS 4-26 rest + fixed 23/24/27, shotFrame, PEOPLE swap place; out/bodom/sets3/shots/). FIX in the
+  board/hero pass: 5 feet to ~420 px (camera closer); 9 frame the key + hand (tent may be off-frame, key must read); 10 two framer pines;
+  22 police cars in frame from 0 s + denser chevron prints; 4 stronger arm shadows + bag kicks; 14 glove shape from the people lib (K3).
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
