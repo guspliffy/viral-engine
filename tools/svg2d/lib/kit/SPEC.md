@@ -37,7 +37,7 @@ Joint heights at rest, in hh. Bone lengths are FIXED per set and never change in
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | adult | 7.0 | 3.6 | 1.95 | 0.28 | 5.75 | 5.9 | 6.5 | 0.95 | 0.6 | 1.35 | 1.2 | 0.75 | 1.0 | 0 |
 | woman | 6.8 | 3.5 | 1.9 | 0.27 | 5.6 | 5.75 | 6.3 | 0.82 | 0.62 | 1.3 | 1.15 | 0.7 | 0.92 | 0 |
-| child | 5.6 | 2.75 | 1.5 | 0.24 | 4.5 | 4.6 | 5.1 | 0.7 | 0.48 | 1.0 | 0.92 | 0.6 | 0.8 | 0 |
+| child | 5.6 | 2.75 | 1.5 | 0.24 | 4.35 | 4.45 | 5.1 | 0.7 | 0.48 | 1.0 | 0.92 | 0.6 | 0.8 | 0 |
 | elder | 6.8 | 3.5 | 1.9 | 0.27 | 5.55 | 5.7 | 6.25 | 0.88 | 0.6 | 1.3 | 1.15 | 0.72 | 0.95 | 14 |
 | hag | 6.4 | 3.3 | 1.8 | 0.26 | 5.2 | 5.3 | 5.75 | 0.8 | 0.58 | 1.3 | 1.15 | 0.75 | 1.0 | 34 |
 | tall | 9.5 | 5.0 | 2.7 | 0.36 | 7.9 | 8.05 | 8.75 | 1.1 | 0.7 | 1.95 | 1.75 | 1.0 | 1.3 | 0 |
@@ -46,6 +46,12 @@ Thigh = hip - knee, shin = knee - ankle (so the leg is straight at rest). Spine:
 -> chest (shoulder line) as two segments; hunch (deg) bends the upper segment forward at rest and pushes the head
 forward. A board may pass its own set object with the same fields (a creature biped); widths for drawing (`armW` 0.36,
 `legW` 0.5, `neckW` 0.32, `torsoDepth` 0.55, in hh) are fields too, with these defaults.
+
+## Decisions of 3 Dec 2026 (director, fix round 1)
+
+Elbow minimum bend 14 deg and `fitRoot` (the pelvis drops until no leg is past 0.985); pose field `twist` (chest yaw against the hips);
+handover child + `pinch`; `peekAt`; sheet scales; dz = 0 on the sheet. A resting foot's ball is 0.47 foot AHEAD of the pelvis (the ankle
+under the hip): ball z = 0 made every stand lean with bent knees. A child has a real neck (shoulder 4.35, neck base 4.45).
 
 ## Pose (moves return it; skeleton solves it)
 
@@ -68,7 +74,7 @@ of reach.
 
 **IK (two bones, 3D, fixed lengths):** the Villisca rule, "a reaching arm is as long as the hanging one". If the target
 is further than 0.995 (L1 + L2), the wrist / ankle stops on the line to the target at 0.995 (L1 + L2) and the limb is
-listed in `short`; bones NEVER stretch or shrink. Elbow / knee on the circle, on the side of the pole. Write it once
+listed in `short`; bones NEVER stretch or shrink. Elbow / knee on the circle, on the side of the pole (`pose.legPole`, optional, sets the knees' pole; the bed uses it so the knees fall outward). Write it once
 (`ik2(A, T, L1, L2, pole)`), unit-tested in the selftest.
 
 **Feet:** the ankle comes from the ball: heel-to-ball = 0.72 foot, ball-to-toe = 0.28 foot (Mary's lock point), ankle 0.25
@@ -135,8 +141,8 @@ PR 1 moves (sources: read only the named ranges; find lines with `node tools/svg
    pitch, planted; root z = gaitAt x, root y = hip + bob, `pitch` = lean, `side` from lat, chest yaw from yaw (shoulders
    against hips), arms swung by `arm` angles with `elbow` bend, hand pose `G.hand` or open. Options: gait, steps, gap,
    tune, plus `o.from` (start z). A finite walk ends with both feet planted (gaitAt does this; keep it).
-3. `sitToStand(t, o)`: o = { seat (seat height hh, default 0.62 x hip), t0, dur = 1.2, dir = "up" | "down", feetZ =
-   0.55 x hip }. Sitting: hips on the seat ([0, seat + 0.05, -0.35 x hip]), knees forward over the feet, feet planted
+3. `sitToStand(t, o)`: o = { seat (seat height hh, default the set's knee height: adult 1.95, the thighs lie flat), t0, dur = 1.8,
+   dir = "up" | "down", feetZ (ball z; default the seated hip's z + 0.55 x hip: the shins stand about vertical) }. Sitting: hips on the seat ([0, seat + 0.05, -0.35 x hip]), knees forward over the feet, feet planted
    (they never move during the move). Phases of u = eased (t - t0) / dur: 0-0.35 torso pitches to 35 deg (head over the
    knees), 0.35-0.8 hips rise along an arc to over the feet, 0.8-1 the torso straightens to stand. "down" = the same
    reversed. Arms: hands to the knees from 0.2 to 0.6 (push), then hang. Source: crime-walls.mjs `person({ pose:
@@ -172,11 +178,12 @@ Every kit move is `SHEET-PENDING` until its motion sheet passes Sol on the kit; 
 
 ## Motion-sheet board (scenes/kit-moves.mjs)
 
-W 1080, H 1920, FPS 30. TIMELINE: one shot per move x view, 2.0 s each (walk shots 3.0 s), ids like `walk-quiet-side`,
+W 1080, H 1920, FPS 30. TIMELINE: one shot per move x view, 2.0 s each (walk shots 4.0 s, `walk-run-side` 2.5 s), ids like `walk-quiet-side`,
 `walk-quiet-34`, `stand-front`, `sit-up-34`, `reach-side`, `handover-side`, `bed-peek`, `turn-0-180`. Each shot: a dark
 plain background, a floor line (contacts.mjs `surface("floor", ...)`), the MANNEQUIN skin in the legend look at k = 190
-(a full adult is 1330 px tall) and, for walk, sit and reach, the DEMO skin in the oldcel look next to it at k = 120 (two
-figures, owners `man` and `demo`). Contact overlay on top: a small green dot on each planted foot's ball, an orange dot
+(a full adult is 1330 px tall) and, for sit and reach, the DEMO skin in the oldcel look next to it at k = 120 (two
+figures, owners `man` and `demo`). Walk shots: ONE figure (k 110, run k 80) that starts near a frame edge and crosses the frame, ticks every
+0.5 hh on the floor line (`walk-quiet-side-demo` = the demo skin); quiet 8 steps, shut 5, back 5, run 4. Contact overlay on top: a small green dot on each planted foot's ball, an orange dot
 on each grip point, the floor line. A 40 px label at the top with the shot id (a test sheet, not a video). Props for
 reach and hand-over: a cup on a table (`restOn`), then `heldProp`. Mark every TIMELINE shot `cut: "time"` (each shot is
 a new test, so cutcheck must not compare across them). `probe()` returns `{ faces: [], captions: [] }`.

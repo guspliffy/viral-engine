@@ -78,8 +78,9 @@ const S = await import("./scenes/kit-moves.mjs");
 // ---- 4. the checks: 0 WARN, except what is right on purpose (shot id: why)
 const EXPECTED = {
   "reach-short-side": { REACH_SHORT: "the cup is out of reach on purpose: the arm stops short (0.995 of its length) and the hand never fakes a grip" },
-  "sit-up-34": { ARM_POP: "a big figure (k 140) rises 3 hh in 0.85 s: the elbows move over 60 px in 1/12 s, the px thresholds are absolute", NECK_POP: "same: the neck base rises with the pelvis" },
-  "sit-down-side": { ARM_POP: "same, sitting down", NECK_POP: "same, sitting down" },
+  "sit-up-34": { ARM_POP: "one sample, the elbow moves 86 px in 1/12 s (limit 60): the hips travel 1.5 hh forward and 1.5 hh up in 1.8 s at k 140, the px limits are absolute (the sit's pelvis peaks at ~1.5 x its mean speed)" },
+  "sit-down-side": { NECK_POP: "the neck base moves 68 px in 1/12 s (limit 60) at the fastest part of the sit, same reason" },
+  "walk-run-side": { ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
 };
 const CHECKS = [["armcheck", ["--lib", "tools/svg2d/lib/kit/body.mjs"]], ["handcheck", []], ["headcheck", []], ["contactcheck", []], ["cutcheck", []]];
 {

@@ -12,7 +12,7 @@ const mk = (H, hip, knee, ankle, shoulder, neck, head, sw, hw, ua, fa, hand, foo
 export const PROPS = {
   adult: mk(7.0, 3.6, 1.95, 0.28, 5.75, 5.9, 6.5, 0.95, 0.6, 1.35, 1.2, 0.75, 1.0, 0),
   woman: mk(6.8, 3.5, 1.9, 0.27, 5.6, 5.75, 6.3, 0.82, 0.62, 1.3, 1.15, 0.7, 0.92, 0),
-  child: mk(5.6, 2.75, 1.5, 0.24, 4.5, 4.6, 5.1, 0.7, 0.48, 1.0, 0.92, 0.6, 0.8, 0),
+  child: mk(5.6, 2.75, 1.5, 0.24, 4.35, 4.45, 5.1, 0.7, 0.48, 1.0, 0.92, 0.6, 0.8, 0),
   elder: mk(6.8, 3.5, 1.9, 0.27, 5.55, 5.7, 6.25, 0.88, 0.6, 1.3, 1.15, 0.72, 0.95, 14),
   hag: mk(6.4, 3.3, 1.8, 0.26, 5.2, 5.3, 5.75, 0.8, 0.58, 1.3, 1.15, 0.75, 1.0, 34),
   tall: mk(9.5, 5.0, 2.7, 0.36, 7.9, 8.05, 8.75, 1.1, 0.7, 1.95, 1.75, 1.0, 1.3, 0),
@@ -100,7 +100,7 @@ export function solve(pose, prop) {
   for (const [S, sd] of [["L", 1], ["R", -1]]) {
     // leg
     const hip = add(T.root, [sd * P.hw, 0, 0]), ft = footFrame(feet[S] ?? { ball: [sd * 0.3, 0, 0], planted: true }, P);
-    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, [sd * 0.2, -0.4, 1]));
+    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, pose.legPole ? [sd * pose.legPole[0], pose.legPole[1], pose.legPole[2]] : [sd * 0.2, -0.4, 1]));   // pose.legPole: where the knees bend toward (x mirrored per leg; default forward)
     if (k.short) short.push("leg" + S);
     // the ankle that came out of the IK may be short of the target: the foot follows the ankle, so the shoe never floats off the leg
     const dA = sub(k.end, ft.ankle);

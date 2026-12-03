@@ -8,7 +8,7 @@ export const W = 1080, H = 1920, FPS = 30;
 const FLOOR = 1560, BG = "#1b1a26", LINE = "#6a6890";
 const MAN = { name: "man", prop: "adult", skin: MANNEQUIN, look: "legend" };
 const DEM = { name: "demo", prop: "adult", skin: DEMO, look: "oldcel" };
-const KM = 190, KD = 120, KW = 130, KWD = 85, KS = 140, KSD = 90;   // k: the sheet default 190 / 120; walks and sits shrink so two strides fit the frame side by side
+const KM = 190, KD = 120, KS = 140, KSD = 90;   // k: the sheet default 190 / 120; sits shrink so two figures fit the frame side by side (walks: k 110 / 80 for the run, one figure)
 const n = (v) => Math.round(v * 10) / 10;
 
 // ---- shot list (ids as in SPEC.md)
@@ -20,22 +20,22 @@ const place = (ch, k, x, yaw, extra = {}) => ({ ch, at: { x, y: FLOOR, k, yaw, d
 // green dot on the ball of each planted foot, from the same joints the figure is drawn from
 const footDots = (a, pose) => { const { Jp } = joints(a.ch, pose, a.at); return ["L", "R"].filter((S) => pose.feet[S].planted).map((S) => dot(Jp["ball" + S], "#3ddc84")).join(""); };
 
-// ---- walks: both walkers keep to their own half so they never cross
-function walkShot(id, gait, yaw, steps) {
-  def(id, 3, (lt, floor) => {
-    let s = "";
-    for (const [ch, k, cx] of [[MAN, KW, 280], [DEM, KWD, 800]]) {
-      const o = { gait, steps }, z0 = walk(0, o, ch.prop).root[2], z1 = walk(3, o, ch.prop).root[2], x = cx - Math.sin(yaw * Math.PI / 180) * ((z0 + z1) / 2) * k;
-      const a = place(ch, k, x, yaw, { floor }), pose = walk(lt, o, ch.prop);
-      s += drawFigure(ch, pose, a.at) + footDots(a, pose);
-    }
-    return s;
+// ---- walks: ONE figure per shot, it starts near one frame edge and travels across, on a floor with a tick every 0.5 hh so a slide shows
+const ticks = (k) => { let t = ""; for (let x = 0; x <= W; x += 0.5 * k) t += `<line x1="${n(x)}" y1="${FLOOR}" x2="${n(x)}" y2="${FLOOR + 12}" stroke="${LINE}" stroke-width="3"/>`; return t; };
+function walkShot(id, gait, yaw, steps, { ch = MAN, k = 110, dur = 4, edge = 200 } = {}) {
+  def(id, dur, (lt, floor) => {
+    const o = { gait, steps }, sn = Math.sin(yaw * Math.PI / 180), z0 = walk(0, o, ch.prop).root[2], z1 = walk(dur, o, ch.prop).root[2];
+    const x = (z1 >= z0 ? edge : edge + (z0 - z1) * sn * k) - z0 * sn * k;   // forward: starts at the left edge mark; backing up: ends at it
+    const a = place(ch, k, x, yaw, { floor }), pose = walk(lt, o, ch.prop);
+    return ticks(k) + drawFigure(ch, pose, a.at) + footDots(a, pose);
   });
 }
-walkShot("walk-quiet-side", "quiet", 90, 2);
-walkShot("walk-quiet-34", "quiet", 45, 3);
-walkShot("walk-shut-front", "shut", 0, 3);
-walkShot("walk-back-side", "back", 90, 2);
+walkShot("walk-quiet-side", "quiet", 90, 8);
+walkShot("walk-quiet-side-demo", "quiet", 90, 8, { ch: DEM });
+walkShot("walk-quiet-34", "quiet", 45, 8);
+walkShot("walk-shut-front", "shut", 0, 5);
+walkShot("walk-back-side", "back", 90, 5);
+walkShot("walk-run-side", "run", 90, 4, { k: 80, dur: 2.5, edge: 120 });
 
 // ---- stand
 for (const [id, yaw] of [["stand-front", 0], ["stand-side", 90]]) def(id, 2, (lt, floor) => {
@@ -54,8 +54,8 @@ function chair(P, k, at, seat) {
 for (const [id, dir, yaw] of [["sit-up-34", "up", 45], ["sit-down-side", "down", 90]]) def(id, 2, (lt, floor) => {
   let s = "";
   for (const [ch, k, x] of [[MAN, KS, 330], [DEM, KSD, 840]]) {
-    const a = place(ch, k, x, yaw, { floor }), P = propOf(ch.prop), o = { t0: 0.05, dur: 1.9, dir }, pose = sitToStand(lt, o, ch.prop);
-    s += chair(P, k, a.at, 0.62 * P.hip) + drawFigure(ch, pose, a.at) + footDots(a, pose);
+    const a = place(ch, k, x, yaw, { floor }), P = propOf(ch.prop), o = { t0: 0.05, dir }, pose = sitToStand(lt, o, ch.prop);
+    s += chair(P, k, a.at, P.knee) + drawFigure(ch, pose, a.at) + footDots(a, pose);
   }
   return s;
 });
@@ -90,9 +90,12 @@ def("handover-side", 2, (lt, floor) => {
 
 // ---- bed: lying on the back (side view, head left), the board turns the standing pose with at.rot
 def("bed-peek", 2, (lt) => {
-  const k = 130, a = { x: 585, y: 960 + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.5, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
-  const mat = `<rect x="40" y="${n(960 + 0.3 * k)}" width="1000" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`, pillow = `<ellipse cx="${n(J.head[0] - 0.1 * k)}" cy="${n(960 + 0.15 * k)}" rx="${n(0.9 * k)}" ry="${n(0.2 * k)}" fill="#8a86b0" stroke="#2a2840" stroke-width="4"/>`;
-  const quilt = `<path d="M${n(585 + 1.5 * k)},${n(960 - 0.4 * k)} Q${n(585 + 1.5 * k)},${n(960 + 0.3 * k)} ${n(585 + 1.5 * k)},${n(960 + 0.3 * k)} L1040,${n(960 + 0.3 * k)} L1040,${n(960 - 0.35 * k)} Q${n(585 + 2.2 * k)},${n(960 - 0.5 * k)} ${n(585 + 1.5 * k)},${n(960 - 0.4 * k)} Z" fill="#a8586a" stroke="#2a2840" stroke-width="4" stroke-linejoin="round"/>`;
+  const k = 130, ax = 520, a = { x: ax, y: 960 + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.5, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
+  const mat = `<rect x="30" y="${n(960 + 0.4 * k)}" width="1020" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`, pillow = `<ellipse cx="${n(J.head[0] - 0.1 * k)}" cy="${n(960 + 0.25 * k)}" rx="${n(0.9 * k)}" ry="${n(0.2 * k)}" fill="#8a86b0" stroke="#2a2840" stroke-width="4"/>`;
+  // the quilt: over the body from the chest down (its edge at the chest, x = pelvis - 2.0 hh), a low mound along the body, down to the mattress at the feet
+  const qx = ax - 2.0 * k, qt = 960 - 0.36 * k, qb = 960 + 0.4 * k, qe = 1050;
+  const quilt = `<path d="M${n(qx)},${n(qb)} C${n(qx)},${n(qt + 0.1 * k)} ${n(qx + 0.1 * k)},${n(qt)} ${n(qx + 0.5 * k)},${n(qt)} L${n(qe - 0.3 * k)},${n(qt + 0.08 * k)} Q${n(qe)},${n(qt + 0.1 * k)} ${n(qe)},${n(qb)} Z" fill="#a8586a" stroke="#2a2840" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M${n(qx + 0.6 * k)},${n(qt + 0.35 * k)} L${n(qe - 0.2 * k)},${n(qt + 0.4 * k)}" stroke="#7e3f4e" stroke-width="3" fill="none"/>`;
   return mat + pillow + drawFigure(MAN, pose, a) + quilt;
 });
 

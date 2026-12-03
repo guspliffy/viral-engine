@@ -123,7 +123,7 @@ export function drawFigure(ch, pose, at) {
   const hx = xy(Jp.head), nb = xy(Jp.neck), hj = T.Rh ? project(add(J.head, mv(T.Rh, [0, 1, 0])), at, Y, J.pelvis) : null;
   const rotH = hj ? ang(hx, hj) : 0, hd = pose.head ?? {}, yawH = Y + (pose.twist ?? 0) + clamp(hd.yaw ?? 0, -80, 80), cH = Math.cos(yawH * D2R);
   const view = cH > 0.5 ? "front" : cH < -0.5 ? "back" : "side";
-  svg += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hx[0], y: hx[1] }, rot: rotH, scale: 1, jaw: 0.5 * k, owner, headH: k, headW: 0.78 * k, k: 1, view, wTop: P.neckW * k / 2, wBot: P.neckW * k / 2 * 1.1, hidden: P.head - P.neck - 0.5 < 0.05, skin, skinS, lw: look.lw * 0.8 });
+  svg += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hx[0], y: hx[1] }, rot: rotH, scale: 1, jaw: 0.5 * k, owner, headH: k, headW: 0.78 * k, k: 1, view, wTop: P.neckW * k / 2, wBot: P.neckW * k / 2 * 1.1, skin, skinS, lw: look.lw * 0.8 });
   const ctx = { x: hx[0], y: hx[1], k, yaw: yawH, tilt: rotH, nod: hd.nod ?? 0, expr: pose.expr ?? "calm", blink: pose.blink ?? 0, talk: pose.talk ?? 0, owner, look };
   const hh = sk.head?.(ctx);
   svg += typeof hh === "string" ? hh : hh?.svg ?? "";

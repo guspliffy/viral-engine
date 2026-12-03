@@ -58,6 +58,7 @@ export function gaitAt(name, t, L, o = {}) {
 const ease = (u) => smooth(u);
 const standY = (P) => P.ankle + (P.hip - P.ankle) * 0.985;           // the legs never quite straight: 0.995 is the IK cap
 const gapX = (P) => ((P.sw < 0.85 ? 0.12 : 0.25) / 2 + 0.2);        // feet 0.25 hh apart (0.12 for a woman's / child's set): half gap + half a foot
+const bz0 = (P) => 0.47 * P.foot;                                   // a foot's ball this far ahead of the pelvis puts the ankle right under the hip (no lean, no bent knee)
 const planted = (x, z = 0, y = 0) => ({ ball: [x, y, z], pitch: 0, planted: true, yaw: 0 });
 const blinkAt = (t, blinks = []) => blinks.reduce((m, b) => Math.max(m, clamp(1 - Math.abs(t - b) / 0.09)), 0);
 const wrap = (a) => ((a + 180) % 360 + 360) % 360 - 180;
@@ -65,7 +66,7 @@ const wrap = (a) => ((a + 180) % 360 + 360) % 360 - 180;
 // the base pose every move starts from
 function basePose(P) {
   const g = gapX(P);
-  return { root: [0, standY(P), 0], yaw: 0, twist: 0, pitch: 0, bend: 0, side: 0, head: { yaw: 0, tilt: 0, nod: 0 }, feet: { L: planted(g), R: planted(-g) }, hands: {}, breath: 0, blink: 0, expr: "calm", talk: 0 };
+  return { root: [0, standY(P), 0], yaw: 0, twist: 0, pitch: 0, bend: 0, side: 0, head: { yaw: 0, tilt: 0, nod: 0 }, feet: { L: planted(g, bz0(P)), R: planted(-g, bz0(P)) }, hands: {}, breath: 0, blink: 0, expr: "calm", talk: 0 };
 }
 // the root drops until neither leg is stretched past `cap` of its length (a pelvis over a long stride dips, as a real one does)
 function fitRoot(P, pose, cap = 0.985) {
@@ -114,7 +115,7 @@ export function blend(A, B, u) {
 // idle breath (3.4 s), blink at o.blinks, weight on one leg (o.contra -1 / 1), feet planted, arms hanging (crime-walls.mjs person: shoes on the floor line first, then legs, hips, torso)
 export function stand(t, o = {}, prop = "adult") {
   const P = propOf(prop), c = o.contra ?? 1, p = basePose(P), free = c > 0 ? "R" : "L", fx = p.feet[free].ball[0];
-  p.feet[free] = planted(fx * 0.9, 0.1);   // the free foot a little forward and in: its knee bends
+  p.feet[free] = planted(fx * 0.9, bz0(P) + 0.1);   // the free foot a little forward and in: its knee bends
   p.root = [c * 0.08, standY(P), 0]; p.side = c * 2;
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
   fitRoot(P, p);
@@ -136,13 +137,13 @@ export function walk(t, o = {}, prop = "adult") {
 }
 
 // ================================================================ 3. sit to stand
-// o: seat (seat height, default 0.62 hip), t0, dur = 1.2, dir = "up" | "down", feetZ = 0.55 hip. Feet planted the whole time.
+// o: seat (seat height, default the set's knee height: the thighs lie flat), t0, dur = 1.8, dir = "up" | "down", feetZ (ball z, default the seated hip's z + 0.55 hip: the shins stand about vertical). Feet planted the whole time.
 export function sitToStand(t, o = {}, prop = "adult") {
-  const P = propOf(prop), seat = o.seat ?? 0.62 * P.hip, t0 = o.t0 ?? 0, dur = o.dur ?? 1.2, up = (o.dir ?? "up") === "up", u = ease((t - t0) / dur), v = up ? u : 1 - u;
+  const P = propOf(prop), seat = o.seat ?? P.knee, t0 = o.t0 ?? 0, dur = o.dur ?? 1.8, up = (o.dir ?? "up") === "up", u = ease((t - t0) / dur), v = up ? u : 1 - u;
   const p = basePose(P), gx = gapX(P), F = P.foot, sit = [0, seat + 0.05, -0.35 * P.hip];
   // the feet as far forward as the legs allow from the seat (the bones never stretch)
   const dx = P.hw - gx, dy = sit[1] - P.ankle, r = 0.985 * (P.thigh + P.shin), dzMax = Math.sqrt(Math.max(0, r * r - dx * dx - dy * dy));
-  const bz = Math.min(o.feetZ ?? 0.55 * P.hip, sit[2] + dzMax + 0.47 * F);
+  const bz = Math.min(o.feetZ ?? sit[2] + 0.55 * P.hip, sit[2] + dzMax + 0.47 * F);
   p.feet = { L: planted(gx, bz), R: planted(-gx, bz) };
   const stand0 = [0, standY(P), bz - 0.47 * F], e = ease((v - 0.35) / 0.45);
   p.root = v < 0.35 ? sit.slice() : mix3(sit, stand0, e);
@@ -206,7 +207,8 @@ export function handOver(t, o = {}, prop = "adult") {
 // head rolled o.roll (30 deg) and sunk into the pillow; o.peek 0..1 lifts the chest (bend 25) and head (nod -20), eased over 0.5 s from o.peekAt.
 export function lieInBed(t, o = {}, prop = "adult") {
   const P = propOf(prop), p = basePose(P), pk = (o.peek ?? 0) * ease((t - (o.peekAt ?? 0)) / 0.5);
-  p.root = [0, standY(P) - 0.02, 0]; p.feet = { L: planted(gapX(P) * 0.6, 0.12), R: planted(-gapX(P) * 0.6, 0.12) };
+  p.root = [0, standY(P) - 0.02, 0]; p.feet = { L: planted(gapX(P) * 0.6, bz0(P) + 0.12), R: planted(-gapX(P) * 0.6, bz0(P) + 0.12) };
+  p.legPole = [1, 0, 0.1];   // lying: the knees fall a little outward (sideways in a side view), so they do not tent the quilt
   fitRoot(P, p, 0.975);
   p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -15 * pk }; p.bend = 25 * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
   armsHang(p, P, [-8, -8], [14, 14]);   // the upper arm a little back into the quilt, so the forearm lies flat
@@ -222,7 +224,7 @@ export function turn(t, o = {}, prop = "adult") {
   const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.5, tot = to - from;
   const at = (delay) => from + tot * ease((t - t0 - delay) / dur), headA = at(-0.12), chestA = at(0), hipA = at(0.08);
   p.yaw = hipA; p.twist = chestA - hipA; p.head.yaw = headA - chestA;
-  const g = gapX(P), base = { L: [g, 0, 0], R: [-g, 0, 0] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] };
+  const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] };
   for (const S of ["L", "R"]) {
     const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]), tau = (t - t0) / dur;
     let wp = w0, wy = hipA, lift = 0, pl = true;
