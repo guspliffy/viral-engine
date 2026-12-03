@@ -40,9 +40,10 @@ import { drawTeen, teen, SETS } from "./crime-bodom-hk-people.mjs";
 import { stand, walk, reach, helmetOff, propOf, project, joints, torso } from "./kit.mjs";
 import { surface, heldProp } from "./contacts.mjs";
 import { mittHand } from "./limbs.mjs";
-import { drawKiller, gloveHand } from "./crime-bodom-hk-cast.mjs";
+import { drawKiller, gloveHand, killerChar } from "./crime-bodom-hk-cast.mjs";
 import { pocketAt, blend } from "./kit.mjs";
 import { mix } from "./oldcel.mjs";
+import { LIGHT as PLIGHT } from "./crime-bodom-hk-people.mjs";
 import { warps } from "./plate25.mjs";
 import { LIGHT as L3 } from "./crime-bodom-sets3.mjs";
 
@@ -140,17 +141,15 @@ const lerp = (a, b, u) => a + (b - a) * u;
 
 // the kit's placeholder helmet (kit-moves.mjs helmetSvg), recoloured: cream basin, leather rim band, goggle lenses; drawn from the pose's helmet frame
 function helmetProp(Hm, at, Y, off, k, light, swing = 0, pivot = null) {
-  const T = (c) => mix(c, "#f0a850", 0.2), BAS = T("#e6dcc2"), LEA = T("#4a3426"), GL = T("#a9c4d4"), INK = "#170b08";
+  const T = (c) => mix(c, "#f0a850", 0.2), BAS = T("#e6dcc2"), LEA = T("#4a3426"), INK = "#170b08";
   const q = (p) => { const r = project(p, at, Y); return [r[0] + off[0], r[1] + off[1]]; }, c = q(Hm.c), o = project([0, 0, 0], at, Y), u3 = project(Hm.U, at, Y), u = [u3[0] - o[0], u3[1] - o[1]], ul = Math.min(1, Math.hypot(u[0], u[1]) / k) || 1e-3;
   const un = [u[0] / (ul * k), u[1] / (ul * k)], ac = [-un[1], un[0]], rk = Hm.r * k * 1.12, rim = rk * Math.sqrt(Math.max(0.02, 1 - ul * ul)), dome = Hm.h * k * Math.max(0.25, ul) * 1.05;
   const pts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; pts.push([c[0] + ac[0] * rk * Math.cos(a) + un[0] * dome * Math.sin(a), c[1] + ac[1] * rk * Math.cos(a) + un[1] * dome * Math.sin(a)]); }
   for (let i = 1; i < 16; i++) { const a = Math.PI + Math.PI * i / 16; pts.push([c[0] + ac[0] * rk * Math.cos(a) + un[0] * rim * Math.sin(a), c[1] + ac[1] * rk * Math.cos(a) + un[1] * rim * Math.sin(a)]); }
   const P2 = (p) => `${f2(p[0])},${f2(p[1])}`, sw = Math.max(2.2, 0.03 * k);
-  const a0 = [c[0] - ac[0] * rk, c[1] - ac[1] * rk], a1 = [c[0] + ac[0] * rk, c[1] + ac[1] * rk];
-  const gl = [-0.35, 0.35].map((s) => [c[0] + ac[0] * rk * s + un[0] * dome * 0.35, c[1] + ac[1] * rk * s + un[1] * dome * 0.35]);
+  const rimArc = pts.slice(16).concat([pts[0]]);   // the bottom edge of the basin: the leather rim band (a plain round helmet: no goggles, no line through the middle)
   let s = `<polygon points="${pts.map(P2).join(" ")}" fill="${BAS}" stroke="${INK}" stroke-width="${f2(sw)}" stroke-linejoin="round"/>`
-    + `<line x1="${f2(a0[0])}" y1="${f2(a0[1])}" x2="${f2(a1[0])}" y2="${f2(a1[1])}" stroke="${LEA}" stroke-width="${f2(0.12 * k)}" stroke-linecap="round"/>`
-    + gl.map((g) => `<circle cx="${f2(g[0])}" cy="${f2(g[1])}" r="${f2(0.11 * k)}" fill="${GL}" stroke="${INK}" stroke-width="${f2(sw * 0.7)}"/>`).join("");
+    + `<polyline points="${rimArc.map(P2).join(" ")}" fill="none" stroke="${LEA}" stroke-width="${f2(0.1 * k)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   void light;
   return swing && pivot ? `<g transform="rotate(${f2(swing)} ${f2(pivot[0] + off[0])} ${f2(pivot[1] + off[1])})">${s}</g>` : s;
 }
@@ -165,6 +164,14 @@ function handOnTop(ch, pose, at, S) {
   try { return mittHand({ hand: h.wrist, ang: h.ang, scale: h.scale, skin: ch.skin.skinCol, pose: h.pose, owner: `${at.owner}.${S}` }); } finally { LOGS.forEach((k, i) => { globalThis[k] = saved[i]; }); }
 }
 
+// Fable check 2 (3 Dec), fix 6: a head under 200 px on screen (hd < 120 plate px at the p06 zoom) loses the outer eye ring (white + ink outline reads as glasses): the white ellipse,
+// its outline and the catch-light go; plain dark pupil + lid line stay. The eye white is the one small path with the light-tinted WHITE fill, its outline is the path right after it.
+function smallEyes(svg, hd, light) {
+  if (hd >= 120) return svg;
+  const L = PLIGHT[light], white = (L ? mix("#f4f0ea", L.tint, L.s) : "#f4f0ea").toLowerCase();
+  const re = new RegExp(`<path d="([^"]*)" fill="${white}"/><path [^>]*/>`, "g"), small = (d) => { const n = (d.match(/-?\d+\.?\d*/g) || []).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1); return Math.max(...xs) - Math.min(...xs) < 0.3 * hd && Math.max(...ys) - Math.min(...ys) < 0.2 * hd; };
+  return svg.replace(re, (m, d) => (small(d) ? "" : m)).replace(/<path d="[^"]*" fill="#fffdf6"\/>/g, "");
+}
 // one person: { id, x, y (feet, plate px), hd (head height crown-chin, plate px), yaw (body), pose(t) -> kit pose, face(t) -> face name | e object, o (drawTeen extras), helmetOff {...} }
 function personSvg(pr, t) {
   const k = pr.hd / propOf(SETS[pr.id]).headK, at = { x: pr.x, y: pr.y, k, yaw: pr.yaw, dz: 0, owner: pr.id, floor: floorOf(pr.id, pr.x, pr.y) };
@@ -173,7 +180,7 @@ function personSvg(pr, t) {
   if (typeof fc === "object") { o.face = "rest"; o.e = fc; }
   if (ho) o.helmet = !!ho.worn;
   let s = shadowSvg(pr.x, pr.y, pr.hd, pr.shLen ?? 3.4, pr.shOp ?? 0.34) + contactSvg(pr.x, pr.y, pr.hd);
-  s += drawTeen(pr.id, pose, at, o);
+  s += smallEyes(drawTeen(pr.id, pose, at, o), pr.hd, LIGHTN);
   if (pr.after) s += pr.after(t, pose, at, k);   // shot 9: the key in Seppo's pinch (drawn over his hand)
   if (ho && !ho.worn) {   // the carried helmet, hung from the keeper's hand (heldProp), hands drawn over it
     const ch = teen(pr.id, { light: LIGHTN, owner: pr.id }), Y = (at.yaw ?? 0) + (pose.yaw ?? 0), keep = ho.held.includes("R") ? "R" : ho.held[0] ?? "R";
@@ -230,10 +237,12 @@ export const SHOTS = {
     keys: [[0, 0.40, 0.45, 1.40], [2.3, 0.45, 0.45, 1.46]],
     people: [
       { id: "seppo", x: 0.385 * PW, y: 0.525 * PH, hd: 106, yaw: 62,
-        pose: (t) => headYaw(walk(t, { gait: "quiet", steps: 5, tune: { step: 0.30 }, view: 62, blinks: [1.5] }, SETS.seppo), lerp(0, 25, sm(t, 0.3, 0.7))),
+        pose: (t) => { const w = walk(t, { gait: "quiet", steps: 5, tune: { step: 0.30 }, view: 62, blinks: [1.5] }, SETS.seppo), set = SETS.seppo;   // Fable check 2: both hands in his trouser pockets (kit pocketAt)
+          const pk = (S, b) => reach(t, { base: b, target: pocketAt(w, set, S).wrist, t0: -9, dur: 0.1, hand: S, pose: "grip" }, set);
+          return headYaw(pk("L", pk("R", w)), lerp(0, 25, sm(t, 0.3, 0.7))); },
         face: (t) => (t > 0.5 && t < 0.85 ? "laugh" : t >= 0.85 && t < 1.0 ? { lid: 0.4, mouth: "smile", brow: 0.05, shock: 0, cheekUp: 0.08 } : "rest") },
       { id: "anja", x: 0.275 * PW, y: 0.520 * PH, hd: 103, yaw: 60, o: { kerchief: true },
-        pose: (t) => { const b = walk(t, { gait: "quiet", steps: 5, tune: { step: 0.30 }, view: 60, blinks: [1.7] }, SETS.anja), P = propOf(SETS.anja); headYaw(b, lerp(lerp(0, 30, sm(t, 1.0, 1.3)), 8, sm(t, 1.8, 2.1)));
+        pose: (t) => { const b = walk(t, { gait: "quiet", steps: 5, tune: { step: 0.30, arm: [0, 0] }, view: 60, blinks: [1.7] }, SETS.anja), P = propOf(SETS.anja); headYaw(b, lerp(lerp(0, 30, sm(t, 1.0, 1.3)), 8, sm(t, 1.8, 2.1)));
           const hdp = torso(b, SETS.anja).head; return t < 1.35 ? b : reach(t, { base: b, hand: "R", target: [hdp[0] - 1.2, hdp[1] + 0.95, hdp[2] + 0.15], t0: 1.4, dur: 0.75, pose: "open", lean: 0 }, SETS.anja); },
         face: (t) => smile(t, 1.2) },
     ],
@@ -274,24 +283,25 @@ function keySvg(x, y, rot, ks) {
     + `<rect x="${P2(0.2)}" y="${P2(-3.2)}" width="${P2(0.3)}" height="${P2(0.5)}" fill="${KEY_COL}" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.2, 0.16 * ks))}"/>`
     + `<circle cx="0" cy="0" r="${P2(1.1)}" fill="${KEY_COL}" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.6, 0.24 * ks))}"/><circle cx="0" cy="0" r="${P2(0.4)}" fill="#8a7a58" stroke="${KEY_INK}" stroke-width="${f2(Math.max(1.2, 0.14 * ks))}"/></g>`;
 }
-// Seppo 9: R hand key up (pinch) -> pocket (kit pocketAt mouth, the fingers dip in) -> hangs; head: key, trees, back to the tent
+// Seppo 9 (Fable check 2, fix 6): R hand holds the key up in a pinch at chest height 0-1.45 (90 px brass), his eyes on it (no grin, no look into the lens); then into the
+// right trouser pocket (kit pocketAt) 1.45-2.0 with one pat; head: key, the trees 1.6, back to the tent 2.2.
 function seppo9(t) {
   const base = stand(t, { contra: 1, blinks: [1.1, 2.5] }, SETS.seppo), pk = pocketAt(base, SETS.seppo, "R");
   const up = [pk.wrist[0] - 0.05, pk.wrist[1] + 1.35, pk.wrist[2] + 0.95];
   const A = reach(t, { base, target: up, t0: -9, dur: 0.1, hand: "R", pose: "pinch", lean: 0 }, SETS.seppo);
   const B = reach(t, { base, target: pk.wrist, t0: -9, dur: 0.1, hand: "R", pose: "pinch" }, SETS.seppo);
-  let p = blend(A, B, sm01(t, 0.5, 1.1));
-  if (t > 1.45) p = blend(p, base, sm01(t, 1.45, 2.05));
-  const pat = (t > 1.15 && t < 1.4) ? Math.sin(Math.PI * (t - 1.15) / 0.25) : 0;   // one pat on the pocket
+  let p = blend(A, B, sm01(t, 1.45, 2.0));
+  if (t > 2.2) p = blend(p, base, sm01(t, 2.2, 2.6));
+  const pat = (t > 2.0 && t < 2.25) ? Math.sin(Math.PI * (t - 2.0) / 0.25) : 0;   // one pat on the pocket
   if (pat && p.hands.R.at) p.hands.R.at = [p.hands.R.at[0], p.hands.R.at[1] - 0.07 * pat, p.hands.R.at[2]];
-  p.hands.R.pose = t < 0.85 ? "pinch" : t < 1.5 ? "grip" : "open";
-  p.head.nod = 9 * (1 - sm01(t, 0.4, 0.8)) + 3 * Math.sin(6.283 * 0.3 * t);
-  return headYaw(p, lerp(lerp(lerp(-8, 0, sm01(t, 0.4, 0.8)), -32, sm01(t, 1.6, 1.95)), 26, sm01(t, 2.2, 2.55)));
+  p.hands.R.pose = t < 1.75 ? "pinch" : t < 2.35 ? "grip" : "open";
+  p.head.nod = 12 * (1 - sm01(t, 1.5, 1.9)) + 3 * Math.sin(6.283 * 0.3 * t);
+  return headYaw(p, lerp(lerp(lerp(-16, -16, 0), -32, sm01(t, 1.6, 1.95)), 26, sm01(t, 2.3, 2.65)));
 }
 const seppoKey = (t, pose, at, k) => {
-  if (t > 0.98) return "";   // in the pocket
+  if (t > 1.98) return "";   // in the pocket
   const ch = teen("seppo", { light: LIGHTN, owner: "seppo" }), hp = heldProp({ id: "key", hand: drawnHand(ch, pose, at, "R"), by: ["seppo.R"], grip: [0, 0], turn: true, rot0: 0 });
-  return keySvg(hp.x, hp.y, hp.rot, k * 0.2);
+  return keySvg(hp.x, hp.y, hp.rot, k * 0.17);   // key ~4.3 units long: ~60 plate px = 90 px on screen
 };
 const backTo = (id, x, y, hd, yaw, c, y0, y1, a, b) => ({ id, x, y, hd, yaw, pose: (t) => headYaw(stand(t, { contra: c, blinks: [1.3 + 0.5 * hash(id)] }, SETS[id]), lerp(y0, y1, sm(t, a, b))), o: id === "anja" ? { kerchief: true } : {}, shLen: 3.0, shOp: 0.3 });
 
@@ -300,7 +310,7 @@ SHOTS["9"] = {
   keys: [[0, 0.56, 0.61, 1.30], [2.9, 0.56, 0.365, 1.42]],
   people: [
     { id: "seppo", x: 0.275 * PW, y: 0.855 * PH, hd: 172, yaw: 24, pose: seppo9, shLen: 2.6, shOp: 0.30, after: seppoKey,
-      face: (t) => (t < 1.6 ? { lid: 0.34, brow: 0.06, shock: 0, mouth: "smile", cheekUp: 0.08 } : { lid: 0.2, brow: 0.0, shock: 0.1, mouth: "rest" }) },
+      face: (t) => (t < 1.6 ? { lid: 0.3, brow: 0.04, shock: 0, mouth: "rest", look: [0.8, 0.8] } : t < 2.2 ? { lid: 0.2, brow: 0.0, shock: 0.1, mouth: "rest", look: [0.5, -0.2] } : { lid: 0.3, brow: 0.04, shock: 0, mouth: "rest" }) },
     backTo("nils", 462, 1074, 84, 176, 1, -10, 14, 1.2, 1.7),
     backTo("maila", 770, 1098, 86, 188, -1, 6, -12, 1.5, 2.0),
     backTo("anja", 826, 1090, 85, 178, 1, -4, 16, 0.8, 1.3),
@@ -341,11 +351,18 @@ function frame13(t, o = {}) {
   Q.inkShot("gold13", S.keys, { P, seed });
   const B = S.boots, fl = surface("floor.k2", [B.x - 600, B.y], [B.x + 900, B.y]);
   const pose = walk(t, { gait: "quiet", steps: 2, view: 90, tune: { T: 2.3, stance: 1.5 }, blinks: [] }, "hkKiller");
-  const clipTop = B.y - 2.02 * B.k * 1.10, cid = "k2c13";
-  const fadeH = 150, mid13 = "k2m13";
-  const boots = `<linearGradient id="k2g13" gradientUnits="userSpaceOnUse" x1="0" y1="${f2(clipTop)}" x2="0" y2="${f2(clipTop + fadeH)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>`
-    + `<mask id="${mid13}" maskUnits="userSpaceOnUse" x="${B.x - 500}" y="${f2(clipTop)}" width="1500" height="${f2(B.y - clipTop + 40)}"><rect x="${B.x - 500}" y="${f2(clipTop)}" width="1500" height="${f2(B.y - clipTop + 40)}" fill="url(#k2g13)"/></mask>`
-    + `<g mask="url(#${mid13})">${drawKiller("k2", pose, { x: B.x, y: B.y, k: B.k, yaw: 90, owner: "k2", floor: fl }, { light: "dawn", t })}</g>`;
+  // Fable check 2 (3 Dec): the trousers run up to the frame top, no fade (the figure is drawn whole; the legs go up out of frame); the dew beads are 4 px streaks, not white studs
+  const clipTop = B.y - 2.02 * B.k * 1.10;
+  const beads = (svg) => svg.replace(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="5.8" fill="#a9b8c4"\/>(<circle [^>]*fill="#ffffff"\/>)?/g, (m0, x, y) => `<path d="M${(+x).toFixed(1)},${(+y - 8).toFixed(1)}L${(+x - 1).toFixed(1)},${(+y + 8).toFixed(1)}" stroke="#a9b8c4" stroke-width="4" stroke-linecap="round" opacity="0.85" fill="none"/>`)
+    .replace(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)" fill="#ffffff"\/>/g, (m0, x, y, r) => `<path d="M${(+x).toFixed(1)},${(+y - 3 - 1.5 * r).toFixed(1)}L${(+x - 0.6).toFixed(1)},${(+y + 3 + 1.5 * r).toFixed(1)}" stroke="#dbe6ee" stroke-width="4" stroke-linecap="round" opacity="0.8" fill="none"/>`);
+  const boots0 = beads(drawKiller("k2", pose, { x: B.x, y: B.y, k: B.k, yaw: 90, owner: "k2", floor: fl }, { light: "dawn", t }));
+  // only the LEGS are wanted: a clip round each leg's axis (ankle -> knee -> hip -> out of the frame top); the jacket sleeves + gloves hang beside them and are cut away
+  const { Jp } = joints(killerChar("k2"), pose, { x: B.x, y: B.y, k: B.k, yaw: 90, floor: fl }), legClip = ["L", "R"].map((S) => {
+    const an = Jp["ankle" + S], kn = Jp["knee" + S], hp = Jp["hip" + S], up = [hp[0] + (hp[0] - kn[0]) * 3, hp[1] + (hp[1] - kn[1]) * 3];
+    const ax = [an, kn, hp, up], hw = [0.62, 0.56, 0.50, 0.50].map((v) => v * B.k), L = [], R = [];
+    ax.forEach((q, i) => { const a = ax[Math.max(0, i - 1)], b = ax[Math.min(3, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m, ny = dx / m; L.push([q[0] + nx * hw[i], q[1] + ny * hw[i]]); R.push([q[0] - nx * hw[i], q[1] - ny * hw[i]]); });
+    return `<path d="M${[...L, ...R.reverse()].map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join("L")}Z"/>`; }).join("");
+  const boots = `<clipPath id="k2lg13" clipPathUnits="userSpaceOnUse">${legClip}<rect x="${B.x - 600}" y="${f2(B.y - 140)}" width="1800" height="400"/></clipPath><g clip-path="url(#k2lg13)">${boots0}</g>`;
   const prints = [-70, -250, -430].map((dx, i) => `<g fill="#0e151c" opacity="${0.5 - 0.08 * i}"><ellipse cx="${B.x + dx}" cy="${B.y + 8 - 3 * i}" rx="62" ry="10"/><ellipse cx="${B.x + dx - 100}" cy="${B.y + 10 - 3 * i}" rx="22" ry="9"/></g>`).join("");
   const mb = (oo) => T2call("mistBands", t, { x0: 0, x1: P.w, light: "DAWN", ...oo });
   const slots = [];
@@ -354,7 +371,6 @@ function frame13(t, o = {}) {
   slots.push({ at: 1.0, svg: mb({ y: 0.66 * P.h, h: 90, n: 1, steps: 4, speed: 12, seed: 22, op: [0, 0.36] }) });
   slots.push({ at: 1.0, svg: T2call("glints", t, { rect: [60, 1180, 900, 1480], n: 26, hz: 0.5, seed: 31, size: 7, col: D.water.glit }) });
   slots.push({ at: 1.0, svg: prints + `<ellipse cx="${f2(B.x + 160)}" cy="${B.y + 6}" rx="230" ry="16" fill="#101820" opacity="0.28"/>` + boots });
-  slots.push({ at: 1.0, svg: mb({ y: clipTop + 50, h: 110, n: 1, steps: 4, speed: 10, seed: 23, op: [0, 0.5] }) });
   return Q.svgFrame(Q.drawPlate(P, cam, slots, { bg: o.bg }), { defs: defsOf("dawn") });
 }
 
@@ -377,8 +393,9 @@ function insert14(t) {
   s += `<path d="M300,820 Q440,740 600,800 Q470,790 300,820Z" fill="${CHROME_H}" opacity="0.75"/>`;
   for (const [bx, by, br] of [[300, 790, 6], [560, 760, 5], [215, 930, 5], [640, 905, 4]]) s += `<circle cx="${bx}" cy="${by}" r="${br}" fill="#e6eef6" stroke="${INK2}" stroke-width="1.6"/>`;
   // the ignition: a chrome ring with the dark slot, in the navy housing's right face; the key axis is horizontal, the blade runs into the slot
-  s += `<rect x="${ig.x - 150}" y="${ig.y - 130}" width="260" height="260" rx="40" fill="${NAVY}" ${iw(8)}/><rect x="${ig.x - 150}" y="${ig.y - 130}" width="70" height="260" rx="30" fill="${NAVY_S}" opacity="0.9"/>`;
-  s += `<circle cx="${ig.x}" cy="${ig.y}" r="86" fill="${CHROME}" ${iw(8)}/><circle cx="${ig.x}" cy="${ig.y}" r="62" fill="${DARK}" ${iw(5)}/><path d="M${ig.x - 62},${ig.y - 62} Q${ig.x},${ig.y - 100} ${ig.x + 62},${ig.y - 62}" fill="none" stroke="${CHROME_H}" stroke-width="7" opacity="0.8"/>`;
+  const pi = `stroke="#1a1420" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;   // Fable check 2: the ignition pod is inked 4 px #1a1420
+  s += `<rect x="${ig.x - 150}" y="${ig.y - 130}" width="260" height="260" rx="40" fill="${NAVY}" ${pi}/><rect x="${ig.x - 150}" y="${ig.y - 130}" width="70" height="260" rx="30" fill="${NAVY_S}" opacity="0.9"/>`;
+  s += `<circle cx="${ig.x}" cy="${ig.y}" r="86" fill="${CHROME}" ${pi}/><circle cx="${ig.x}" cy="${ig.y}" r="62" fill="${DARK}" ${pi}/><path d="M${ig.x - 62},${ig.y - 62} Q${ig.x},${ig.y - 100} ${ig.x + 62},${ig.y - 62}" fill="none" stroke="${CHROME_H}" stroke-width="7" opacity="0.8"/>`;
   s += `<circle cx="${ig.x - 40}" cy="${ig.y - 96}" r="5" fill="#e6eef6" stroke="${INK2}" stroke-width="1.6"/>`;
   return s;
 }
@@ -411,7 +428,7 @@ function frame14(t, o = {}) {
   const hand = gloveHand({ grip, pose: t < 1.5 ? "pinch" : "grip", ang: -140, owner: "killer.hand", seed: 8200 });
   const k = 1 + 0.10 * ez(t / S.s), jit = [3 * Math.sin(6.283 * 0.7 * t + 1), 3 * Math.sin(6.283 * 0.5 * t)], cx = 520, cy = 1020;
   const grp = `<g transform="translate(${f2(cx + jit[0])} ${f2(cy + jit[1])}) scale(${f2(k)}) translate(${-cx} ${-cy})">${ins}${hand}</g>`;
-  return Q.svgFrame(`<g filter="url(#blur14)">${bg}</g><rect x="0" y="0" width="1080" height="1920" fill="#101a28" opacity="0.22"/>${grp}${clip}`, { defs: defsOf("dawn") + `<filter id="blur14" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>` });
+  return Q.svgFrame(`${bg}<rect x="0" y="0" width="1080" height="1920" fill="#101a28" opacity="0.22"/>${grp}${clip}`, { defs: defsOf("dawn") + `<filter id="blur14" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>` });
 }
 const BUILD = { "9": frame9, "13": frame13, "14": frame14 };
 void BL;

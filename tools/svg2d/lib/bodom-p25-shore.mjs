@@ -37,7 +37,7 @@ export const SHOTS = {
     plate: "p03", s: 1.40, light: "dawnOut", d: DEP,
     keys: [[0, 0.590, 0.490, 1.40], [1.4, 0.600, 0.486, 1.456, "smooth"]],   // push ~4 %
     cam: { life: "drift" },
-    fx: { tent: { x: 0.60, y: 0.522, w: 0.58, mode: "shake", t0: 0.2, t1: 1.2, amp: 1 }, killer: { dx: 0.14, dy: 0.012, h: 390, lean: [0.3, 0.8], yaw: 165 },
+    fx: { tent: { x: 0.60, y: 0.522, w: 0.58, mode: "shake", t0: 0.2, t1: 1.2, amp: 1, dentK: { lean: [0.3, 0.8] } }, killer: { lean: [0.3, 0.8] },
       birds: [{ t0: 0.5, from: [360, 1420], to: [-200, 260], dur: 1.45, n: 9, size: 78 }], reeds: true, glints: true,
       mist: { bands: [{ y: 0.455, h: 230, n: 1, steps: 5, speed: 10, seed: 17, op: 0.40, slot: 0.95 }, { y: 0.578, h: 60, n: 1, steps: 4, speed: 12, seed: 18, op: 0.46, slot: 1.0 }] } },
   },
@@ -62,7 +62,7 @@ export const SHOTS = {
     keys: [[0, 0.565, 0.480, 1.24], [3.0, 0.565, 0.480, 1.24], [4.5, 0.575, 0.472, 1.28]],
     cam: { life: { life: "drift", amp: 20, hz: 0.3 }, shake: { t0: 0, t1: 99, hz: 7, amp: 10 }, margin: 6 },
     fx: { tent: { x: 0.635, y: 0.522, w: 0.38, mode: "fall", t0: 0.8, dur: 1.5 }, mask: true, reeds: false,
-      man: { x: 0.66, y: 0.527, h: 300, kneel: 1.7, up: 0.7, walk0: 2.4, yaw: 118, step: 0.68, from: 1.0, rise: 0.45, trunk: { x0: 882, x1: 917, base: 823 } },
+      man: { x: 0.704, y: 0.527, h: 227, kneel: 1.1, up: 0.7, walk0: 1.8, yaw: 118, step: 0.68, from: 0.4, rise: 0.45, trunk: { x0: 882, x1: 917, base: 823 } },
       mist: { bands: [{ y: 0.462, h: 200, n: 1, steps: 5, speed: 8, seed: 17, op: 0.36, slot: 0.95 }, { y: 0.536, h: 70, n: 1, steps: 4, speed: 10, seed: 21, op: 0.34, slot: 1.0 }] } },
   },
 };
@@ -72,6 +72,15 @@ export const shotDur = (id) => SHOTS[id].s;
 const tentCall = (F, P, t, state, o = {}) => T2call("tentPiece", "A", state, t, { x: F.x * P.w, y: F.y * P.h, scale: F.w * P.w / 904, light: "DAWN", ...o });
 const ramp = (t, a, b, r = 0.1) => clamp(Math.min((t - a) / r, (b - t) / r), 0, 1);
 function tentX(F, P, t) {
+  if (F.mode === "shake" && F.dentK) {   // shot 2: the killer's forearms press dents into the canvas (screen-px dents -> tent-local warp, y pushed down)
+    const raw = tentCall(F, P, t, "SHAKE", { amp: F.amp * ramp(t, F.t0, F.t1) }), m = raw.match(/^<g transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+) [-\d.]+\) translate\(([-\d.]+) ([-\d.]+)\)">([\s\S]*)<\/g>$/);
+    if (!m) return raw;
+    const [a, b, sc, c, d] = m.slice(1, 6).map(Number), e = clamp(t / 0.25, 0, 1);
+    const dn = killerDents(F.dentK, t).map((q) => { const [px, py] = plateOf2(F, P, q.x, q.y); return { x: (px - a) / sc - c, y: (py - b) / sc - d, rx: q.rx / DES.s / sc, ry: q.ry / DES.s / sc, d: e * q.d / DES.s / sc }; });
+    const fn = (x, y) => { let yy = y; for (const q of dn) { const nx = (x - q.x) / q.rx, ny = (y - q.y) / q.ry, r2 = nx * nx + ny * ny; if (r2 < 1) yy += q.d * (1 - r2) ** 2; } return [x, yy]; };
+    const paths = [...m[6].matchAll(/<path d="([^"]*)" fill="([^"]*)"\/>/g)].map((q) => ({ d: q[1], fill: q[2] }));
+    return `<g transform="translate(${a} ${b}) scale(${sc} ${sc}) translate(${c} ${d})">${Q.warp(paths, fn).map((q) => `<path d="${q.d}" fill="${q.fill}"/>`).join("")}</g>`;
+  }
   if (F.mode === "shake") return tentCall(F, P, t, "SHAKE", { amp: F.amp * ramp(t, F.t0, F.t1) });
   if (F.mode === "flat") return H.tentSvg({ ...F, t0: -5, dur: 1.06 }, P, t);   // = row 18's end state (COLLAPSE done: flat piece + the snapped pole)
   if (F.mode === "fall") {
@@ -91,28 +100,38 @@ function tentX(F, P, t) {
   return "";
 }
 
-// ---------------------------------------------------------------- the killer K4 at the lake wall (shot 2)
-const KP = "hkKiller", KILLER_BLOND = "#e8d48e";
-// K4 as a big heavy man BESIDE the tent's lake wall (shot 2 fix r1): back 3/4 (yaw 150), feet planted wide, torso bent forward from the hips (pitch 48, +6 on each lean),
-// head sunk (nod 30), BOTH forearms flat on the canvas slope (hands fixed in the world: the lean moves the torso, the hands stay), one flat dark piece + the cold rim.
-function k4Pose(lean) {
-  const P0 = propOf(KP), p = stand(1.0, { contra: 1, blinks: [] }, KP), L = [2.4, P0.shoulder - 2.2, 2.8], R = [-0.8, P0.shoulder - 2.2, 3.0];
-  p.root[0] = 0; p.pitch = 48 + 6 * lean; p.head.nod = 30;
-  p.hands.L = { at: L, elbow: [L[0] * 0.6, P0.shoulder - 0.6, L[2] * 0.5], pose: "palm" }; p.hands.R = { at: R, elbow: [R[0] * 0.6, P0.shoulder - 0.6, R[2] * 0.5], pose: "palm" };
-  for (const S of ["L", "R"]) p.feet[S].ball = [(S === "L" ? 1 : -1) * 1.8, p.feet[S].ball[1], p.feet[S].ball[2]];
-  return p;
-}
-let K4 = null;
+// ---------------------------------------------------------------- the killer of shot 2 (Fable check 2, fix 1): ONE flat #1c2230 silhouette, no rim, no inner lines
+// Hand-built in SCREEN px (design frame = the tent anchor's screen spot at t 0.7: (549, 1050), plate scale 1.64), drawn into the plate as offsets from the tent anchor,
+// so he rides with the camera. A big heavy man bent ~25 deg at the hip (hip fixed, torso pivots), both forearms ON the canvas (elbows + wrists fixed in the world, the
+// lean moves the torso only), head sunk 100 px into the shoulders (no face), legs solid + planted, lost in a mist band below y ~950. Lean-ins at K.lean [0.3, 0.8] s.
+const KFLAT = "#1c2230", DES = { ax: 549, ay: 1050, s: 1.64 };
+const plateOf2 = (F, P, sx, sy) => [F.x * P.w + (sx - DES.ax) / DES.s, F.y * P.h + (sy - DES.ay) / DES.s];
+const leanOf = (K, t) => clamp(K.lean.reduce((a, t0) => a + (t < t0 ? 0 : t < t0 + 0.15 ? ez((t - t0) / 0.15) : Math.max(0, 1 - ez((t - t0 - 0.15) / 0.55))), 0), 0, 1);   // drops in over 0.15 s, slow return
+// the forearm lines (screen px, design frame): world-fixed
+const ARMS = [{ sh: [-96, -236], el: [812, 822], wr: [650, 830], up: 52, fo: 44, fist: 25 }, { sh: [60, -250], el: [856, 770], wr: [676, 774], up: 48, fo: 41, fist: 23 }];
+export const killerDents = (K, t) => { const d = 40 + 8 * leanOf(K, t); return ARMS.map((A) => ({ x: (A.el[0] + A.wr[0]) / 2 - 10, y: (A.el[1] + A.wr[1]) / 2 + 30, rx: 120, ry: 44, d })); };
 function killerSvg(F, P, K, t) {
-  if (!K4) { const { Jp } = joints(killerChar("k4"), k4Pose(0), { x: 0, y: 0, k: 1, yaw: K.yaw }); K4 = { k: K.h / -(Jp.head[1] - 0.875) }; }
-  const lean = clamp(K.lean.reduce((a, t0) => a + (t < t0 ? 0 : t < t0 + 0.15 ? ez((t - t0) / 0.15) : Math.max(0, 1 - ez((t - t0 - 0.15) / 0.55))), 0), 0, 1);   // drops in over 0.15 s, slow return
-  const p = k4Pose(lean), x = (F.x + K.dx) * P.w, y = (F.y + K.dy) * P.h, sh = 2.5 * ramp(t, 0.2, 1.2) * sin(TAU * 4.4 * t);
-  const fl = surface("floor.k4.p03", [x - 300, y], [x + 300, y]);
-  const fig = drawKiller("k4", p, { x: 0, y: 0, k: K4.k, yaw: K.yaw, owner: "k4", floor: fl }, { rimSide: -1 });
-  return `<ellipse cx="${f2(x)}" cy="${f2(y + 6)}" rx="${f2(0.5 * K.h)}" ry="${f2(0.055 * K.h)}" fill="#1a1f2c" opacity="0.5"/><g transform="translate(${f2(x + sh)},${f2(y)})">${fig}</g>`;
+  const lean = leanOf(K, t), a = (25 + 6 * lean) * Math.PI / 180, br = 1.2 * sin(TAU * 0.35 * t), HIP = [884, 850 + br];
+  const T = ([lx, ly]) => [HIP[0] + lx * cos(a) + ly * sin(a), HIP[1] - lx * sin(a) + ly * cos(a)];   // torso-local (up = -y) -> screen, leaning left
+  const Q2 = (p) => { const q = plateOf2(F, P, p[0], p[1]); return `${f2(q[0])},${f2(q[1])}`; }, u = 1 / DES.s;
+  const torso = `<g transform="translate(${Q2(HIP).replace(",", " ")}) rotate(${f2(-(25 + 6 * lean))}) scale(${f2(u)})"><path d="M-105,16C-120,-60 -112,-120 -130,-190C-142,-235 -152,-262 -120,-282Q-90,-298 -40,-300L30,-300Q100,-298 134,-272C162,-240 152,-170 142,-100C136,-50 130,-10 122,16Z"/><ellipse cx="-30" cy="-324" rx="50" ry="52"/><path d="M-84,-292L-64,-345L12,-345L74,-288Z"/></g>`;
+  // legs: planted, wide, solid; boots toe-left (they are lost in the mist below y ~950)
+  const leg = (pts) => `<path d="M${pts.map(Q2).join("L")}Z"/>`;
+  const L1 = [[802, 826], [906, 826], [904, 900], [896, 960], [890, 1052], [904, 1066], [906, 1090], [770, 1090], [770, 1072], [790, 1060], [792, 960], [790, 900]], L2 = [[890, 826], [996, 826], [1006, 900], [1002, 960], [1000, 1052], [1014, 1068], [1016, 1092], [880, 1092], [880, 1074], [900, 1060], [902, 960], [894, 900]];
+  const legs = leg(L1) + leg(L2);
+  let arms = "";
+  for (const A of ARMS) { const s0 = T(A.sh), w = (v) => v / DES.s, wq = Q2(A.wr).split(",");
+    arms += `<path d="M${Q2(s0)}L${Q2(A.el)}" stroke="${KFLAT}" stroke-width="${f2(w(A.up))}" stroke-linecap="round" fill="none"/><path d="M${Q2(A.el)}L${Q2(A.wr)}" stroke="${KFLAT}" stroke-width="${f2(w(A.fo))}" stroke-linecap="round" fill="none"/>`
+      + `<ellipse cx="${wq[0]}" cy="${wq[1]}" rx="${f2(w(A.fist) * 1.15)}" ry="${f2(w(A.fist))}"/>`; }
+  // the mist band over the legs (flat stepped bands, drifting), from y 950 down, clipped to the legs
+  const mx = (y0, op, ph) => { const pts = []; for (let i = 0; i <= 12; i++) { const sx = 740 + i * 40, sy = y0 + 6 * sin(i * 0.9 + ph + t * 0.6); pts.push(Q2([sx, sy])); } return `<path d="M${pts.join("L")}L${Q2([1240, 1140])}L${Q2([740, 1140])}Z" fill="#8c98a4" opacity="${op}"/>`; };
+  const mist = `<clipPath id="k2legs">${legs}</clipPath><g clip-path="url(#k2legs)">${mx(950, 0.4, 0)}${mx(990, 0.45, 2)}${mx(1030, 0.5, 4)}</g>`;
+  const sh = 2.5 * ramp(t, 0.2, 1.2) * sin(TAU * 4.4 * t), c = plateOf2(F, P, 885, 1088);
+  return `<ellipse cx="${f2(c[0])}" cy="${f2(c[1])}" rx="${f2(190 / DES.s)}" ry="${f2(18 / DES.s)}" fill="#1a1f2c" opacity="0.45"/><g transform="translate(${f2(sh)},0)"><g fill="${KFLAT}">${legs}${torso}${arms}</g>${mist}</g>`;
 }
 
 // ---------------------------------------------------------------- the blond man K6 (shot 33): kneel up 1.7-2.4, then the proven quiet walk away
+const KP = "hkKiller", KILLER_BLOND = "#e0cf9a";
 function manSvg(M, P, t) {
   const k = M.h / propOf(KP).H, y0 = M.y * P.h, x0 = M.x * P.w;
   const tun = { T: 1.24, stance: 0.806, ...(M.step !== 0.23 ? { step: M.step } : {}) };
@@ -121,17 +140,15 @@ function manSvg(M, P, t) {
   if (tw >= 0) { const wk = walk(tw, { gait: "quiet", view: M.yaw, tune: tun, blinks: [] }, KP); p = tw < 0.3 ? blend(kn, wk, tw / 0.3) : wk; }
   const ch = killerChar("k6", {}), { Jp } = joints(ch, p, { x: 0, y: 0, k, yaw: M.yaw }), dz = (joints(ch, p, { x: 0, y: 0, k: 1, yaw: M.yaw }).Jp.pelvis[2]) || 0;   // depth travelled (units, away < 0)
   const yy = y0 + M.rise * k * dz, x = x0;
-  const fl = surface("floor.k6.p03", [x - 300, yy], [x + 300, yy]);
-  const a = clamp((t - M.from) / 0.4), fig = drawKiller("k6", p, { x: 0, y: 0, k, yaw: M.yaw, owner: "k6", floor: fl }, { rimSide: -1 });
+  const fl = surface("floor.k6.p03", [-300, 0], [300, 0]);   // the figure is drawn at the origin, then translated
+  const a = clamp((t - M.from) / 0.4), fig = drawKiller("k6", p, { x: 0, y: 0, k, yaw: M.yaw, owner: "k6", floor: fl }, { rimSide: 0 });
   // fix r1: the head read as a yellow square. A round skull of blond hair (side part, a few strands, a lit crescent) over a dark collar that covers the square jaw block; shoulders stay under it
   const hc = Jp.head, hh = 1.75 * k / 2.08, hair = KILLER_BLOND, ln = 1.6 * PLATE_INK;
   const head = `<g transform="translate(${f2(hc[0])},${f2(hc[1])})">`
     + `<path d="M${f2(-0.92 * hh)},${f2(0.06 * hh)}Q${f2(-1.0 * hh)},${f2(0.7 * hh)} ${f2(-1.12 * hh)},${f2(1.5 * hh)}L${f2(1.12 * hh)},${f2(1.5 * hh)}Q${f2(1.0 * hh)},${f2(0.7 * hh)} ${f2(0.92 * hh)},${f2(0.06 * hh)}Z" fill="#262c38"/>`
     + `<ellipse cx="0" cy="${f2(-0.1 * hh)}" rx="${f2(0.82 * hh)}" ry="${f2(0.94 * hh)}" fill="${hair}" stroke="${INKC}" stroke-width="${f2(ln)}"/>`
-    + `<path d="M${f2(-0.6 * hh)},${f2(0.2 * hh)}Q0,${f2(0.55 * hh)} ${f2(0.6 * hh)},${f2(0.2 * hh)}L${f2(0.7 * hh)},${f2(0.5 * hh)}Q0,${f2(0.75 * hh)} ${f2(-0.7 * hh)},${f2(0.5 * hh)}Z" fill="${mix(hair, "#7a5a28", 0.45)}"/>`   // the nape, darker
-    + `<path d="M${f2(-0.45 * hh)},${f2(-0.78 * hh)}Q${f2(0.1 * hh)},${f2(-1.0 * hh)} ${f2(0.55 * hh)},${f2(-0.62 * hh)}" stroke="#fff3c4" stroke-width="${f2(2.6 * ln)}" fill="none" stroke-linecap="round" opacity="0.8"/>`   // lit crescent
     + `<path d="M${f2(-0.18 * hh)},${f2(-0.98 * hh)}Q${f2(0.12 * hh)},${f2(-0.5 * hh)} ${f2(0.34 * hh)},${f2(-0.12 * hh)}" stroke="${mix(hair, "#5a4018", 0.6)}" stroke-width="${f2(1.2 * ln)}" fill="none" stroke-linecap="round"/>`   // the side part
-    + [[-0.5, -0.5, -0.4, 0.1], [-0.3, -0.7, -0.22, 0.25], [0.45, -0.4, 0.5, 0.15], [0.1, -0.1, 0.05, 0.4]].map(([a1, b1, a2, b2]) => `<path d="M${f2(a1 * hh)},${f2(b1 * hh)}Q${f2((a1 + a2) * 0.5 * hh + 2)},${f2((b1 + b2) * 0.5 * hh)} ${f2(a2 * hh)},${f2(b2 * hh)}" stroke="${mix(hair, "#5a4018", 0.45)}" stroke-width="${f2(0.8 * ln)}" fill="none" stroke-linecap="round"/>`).join("")
+    + [[-0.5, -0.5, -0.4, 0.1], [0.45, -0.4, 0.5, 0.15]].map(([a1, b1, a2, b2]) => `<path d="M${f2(a1 * hh)},${f2(b1 * hh)}Q${f2((a1 + a2) * 0.5 * hh + 2)},${f2((b1 + b2) * 0.5 * hh)} ${f2(a2 * hh)},${f2(b2 * hh)}" stroke="${mix(hair, "#5a4018", 0.45)}" stroke-width="${f2(0.8 * ln)}" fill="none" stroke-linecap="round"/>`).join("")
     + `</g>`;
   // behind a trunk: the man is cut out where a trunk stands in front of him (birch x 882-915 plate px, base y 823); it only counts when his feet are above the trunk base
   const trunk = M.trunk, cid = "k6clip", clip = trunk && yy < trunk.base + 12 ? ` clip-path="url(#${cid})"` : "";
