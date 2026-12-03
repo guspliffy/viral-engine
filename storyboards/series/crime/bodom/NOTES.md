@@ -24,6 +24,9 @@
 - DESIGN-PEOPLE-HK.md done (Fable, 16:40 Berlin): director takes ALL 9 defaults (headK; all people kit skins except K1/K3/bare feet/
   hands/kiosk; sizes; pinks #f28a8e/#f7a99d; blue dots; knotted shoelace on SETS shoe prop; no lamp glow in 11; narrow bandage; K5 halo 2.6x).
   Kit builders running: (A) headK + 7 HK sets + reach-pocket/coat/lieInBed checks; (B) new moves ride+pillion, helmetOff, lieSide, lieProne.
+- DESIGN-SETS-HK.md done (Opus helper, 16:45): new lib crime-bodom-sets3.mjs (old sets lib frozen), chunks B1-B9. Director takes all
+  defaults (passers + far shore blur only; shot 16 tilt to Anja's eyes; judges standing; shot-26 camera kept; muted HK palette;
+  people/sets split: killerOutline(pose,t), o.rim, sleeping bags = sets). B1 (lib + lights + sheet) running; B2-B9 after it.
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
