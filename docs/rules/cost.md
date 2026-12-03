@@ -41,6 +41,8 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 13 poll steps in 17 min at ~280k waiting for one render; 4-5 wakes at ~230k just to see CI still running).
 - **Builders stay small:** at most ~12 fix items per builder, then a fresh one. `NOTES.md` keeps a function ->
   file:line map so builders read 40-line slices; no whole-file reads of a lib over 50 KB.
+  svg2d: read `tools/svg2d/API.md` (20 KB, all shared libs), then `node tools/svg2d/shot.mjs <board> <id> --calls --print`
+  for each shot on the list (its lines + the helpers it calls, file:line); on Perchta ~7-9k tokens a shot instead of ~130k.
 - **No polling:** a render, a CI run or a PC job runs in the background with one wake when done (run_in_background or
   Monitor; `gh pr checks --watch`), never a sleep-and-check loop or retry timers.
 - **The brief names the tools:** exact commands and paths for stills, strips (`tools/svg2d/strips.mjs`), precheck and

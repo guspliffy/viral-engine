@@ -20,7 +20,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 70 fn titleSlot(box, { captionY = 560, maxFs = 74, rows = 2, top = 190, gap = 20, x = 540, maxW = 960 } =…)
 ```
 
-### lib/limbs.mjs (19 KB)
+### lib/limbs.mjs (21 KB)
 ```
 27 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
 38 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
@@ -32,7 +32,8 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 123 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
 127 fn attachedArm(o = {})
 167 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
-173 fn attachedNeck(o = {})
+179 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
+186 fn attachedNeck(o = {})
 ```
 
 ### lib/legend.mjs (58 KB)
@@ -156,14 +157,17 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 
 - apiindex.mjs: node tools/svg2d/apiindex.mjs --write regenerate tools/svg2d/API.md (commit it; --check fails when it is stale)
 - armcheck.mjs: node tools/svg2d/armcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
+- board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache]
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
+- headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
 - precheck.mjs: node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
 - render.mjs: node tools/svg2d/render.mjs <scene.mjs> <out.mp4> [--stills 0.5,2.5,4.8 --dir <dir>] [--from s --to s]
 - scalecheck.mjs: node tools/svg2d/scalecheck.mjs [file.mjs ...] (default: storyboards/series + tools/svg2d/lib)
+- shot.mjs: node tools/svg2d/shot.mjs <board.mjs> <shotId> [--calls] [--print]
 - solcheck.mjs: node tools/svg2d/solcheck.mjs <answer.md> <video.mp4> <outdir> [--w 270] [--step 0.1]
 - speed.mjs: node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.05] -> <final-1x>-1.05x.mp4 next to it (pitch kept)
 - strips.mjs: node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
@@ -205,9 +209,9 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-pandora-title.mjs: 29 KB, 4 exports. Legend channel, "Pandora's jar": the opening story banner, three styles for Jonny to pick from.
 - lib/legend-pandora.mjs: 154 KB, 36 exports. Legend channel, "Pandora's jar" (Hesiod, Works and Days 42-105): sets, cast, the pithos, the evils, Hope.
 - lib/legend-paw.mjs: 152 KB, 29 exports. Legend channel, "The Monkey's Paw" (W. W. Jacobs, 1902): the sets, the paw and the told-story cast, drawn in code on
-- lib/legend-perchta-hag.mjs: 97 KB, 17 exports. Frau Perchta, the creature rig (T4, 2 Dec 2026; spec storyboards/series/legend/perchta/DESIGN-PEOPLE.md sections 0 and …
+- lib/legend-perchta-hag.mjs: 98 KB, 17 exports. Frau Perchta, the creature rig (T4, 2 Dec 2026; spec storyboards/series/legend/perchta/DESIGN-PEOPLE.md sections 0 and …
 - lib/legend-perchta-sets.mjs: 128 KB, 35 exports. Frau Perchta: SETS, PROPS and LIGHT as a code-drawn SVG library (T1, 2 Dec 2026; spec storyboards/series/legend/perchta…
-- lib/legend-perchta.mjs: 133 KB, 7 exports. Frau Perchta: the family rigs (T3, 2 Dec 2026): leni(st,t), sepp(st,t), mama(st,t). Code-drawn SVG, deterministic (hash…
+- lib/legend-perchta.mjs: 134 KB, 7 exports. Frau Perchta: the family rigs (T3, 2 Dec 2026): leni(st,t), sepp(st,t), mama(st,t). Code-drawn SVG, deterministic (hash…
 - lib/legend-russia.mjs: 173 KB, 37 exports. Legend (Baba Yaga and Vasilisa, Russia; Afanasyev's "Vasilisa the Fair"): the stepmother's log house inside, the birch …
 - lib/legend-sandman.mjs: 120 KB, 33 exports. Legend channel, "The Sandman" (Germany; the nanny's tale in E.T.A. Hoffmann, 1816): the designs, code-drawn. World sets…
 - lib/legend-scotland-title.mjs: 23 KB, 4 exports. Legend channel, "The Kelpie" (Loch Sunart, Scotland): the opening story banner, three styles for Jonny to pick from.

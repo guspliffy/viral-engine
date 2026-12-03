@@ -76,28 +76,29 @@ export function commentFor(sc, li) {
 }
 
 // all top-level declarations of a .mjs source: { name, line, kind, sig, comment, exported }
-export function index(src) {
+export function index(src, { locals = false } = {}) {
   const sc = scan(src), { masked, lines } = sc, out = [];
   for (let li = 0; li < lines.length; li++) {
     const L = lines[li]; if (L.depth !== 0) continue;
     const t = masked.slice(L.start, L.end); let mt;
-    const add = (name, kind, sig, exported) => out.push({ name, line: li + 1, kind, sig: sig || "", comment: commentFor(sc, li), exported });
+    const add = (name, kind, sig, exported, fn = false) => (exported || locals || kind === "local") && out.push({ name, line: li + 1, kind, sig: sig || "", comment: commentFor(sc, li), exported, fn });
     if ((mt = /^(export\s+)?(?:default\s+)?(async\s+)?function\s*\*?\s*([\w$]+)\s*\(/.exec(t))) {
       const a = L.start + mt[0].length - 1, b = matchClose(masked, a);
-      add(mt[3], mt[1] ? "fn" : "local", squash(src.slice(a + 1, b < 0 ? a + 100 : b), 90), !!mt[1]);
+      add(mt[3], mt[1] ? "fn" : "local", squash(src.slice(a + 1, b < 0 ? a + 100 : b), 90), !!mt[1], true);
     } else if ((mt = /^export\s+class\s+([\w$]+)/.exec(t))) add(mt[1], "class", "", true);
-    else if ((mt = /^export\s+(const|let|var)\s+([\w$]+)\s*=\s*/.exec(t))) {
+    else if ((mt = /^(export\s+)?(const|let|var)\s+([\w$]+)\s*=\s*/.exec(t)) && (mt[1] || locals)) {
+      const ex = !!mt[1];
       const vs = L.start + mt[0].length, rest = masked.slice(vs, Math.min(vs + 600, masked.length)); let am;
       if ((am = /^(?:async\s*)?(?:\(([^()]*(?:\([^()]*\)[^()]*)*)\)|([\w$]+))\s*=>/.exec(rest))) {
         const p = am[1] !== undefined ? src.slice(vs + rest.indexOf("(") + 1, vs + rest.indexOf("(") + 1 + am[1].length) : am[2];
-        add(mt[2], "afn", squash(p, 90), true);
-      } else add(mt[2], mt[1] === "let" ? "let" : "const", squash(src.slice(vs, L.end), 80), true);
+        add(mt[3], ex ? "afn" : "local", squash(p, 90), ex, true);
+      } else add(mt[3], !ex ? "local" : mt[2] === "let" ? "let" : "const", squash(src.slice(vs, L.end), 80), ex);
       // extra names: export const A = 1, B = 2 (same line, depth 0 inside the statement)
       let dd = 0;
       for (let q = vs; q < L.end; q++) {
         const ch = masked[q];
         if ("([{".includes(ch)) dd++; else if (")]}".includes(ch)) dd--;
-        else if (ch === "," && dd === 0) { const em = /^\s*([\w$]+)\s*=(?!=|>)\s*/.exec(masked.slice(q + 1, L.end)); if (em) add(em[1], "const", squash(src.slice(q + 1 + em[0].length, L.end), 80), true); }
+        else if (ch === "," && dd === 0) { const em = /^\s*([\w$]+)\s*=(?!=|>)\s*/.exec(masked.slice(q + 1, L.end)); if (em) add(em[1], ex ? "const" : "local", squash(src.slice(q + 1 + em[0].length, L.end), 80), ex); }
       }
     } else if ((mt = /^export\s*\{/.exec(t))) {
       const a = L.start + mt[0].length - 1, b = matchClose(masked, a);
@@ -110,7 +111,7 @@ export function index(src) {
   return out;
 }
 
-const fmt = (e) => `${e.line} ${e.kind} ${e.name}${["fn", "local", "afn"].includes(e.kind) ? `(${e.sig})` : e.sig ? (e.kind === "re" ? ` <- ${e.sig}` : ` = ${e.sig}`) : ""}${e.comment ? ` // ${e.comment}` : ""}`;
+const fmt = (e) => `${e.line} ${e.kind} ${e.name}${["fn", "afn"].includes(e.kind) || (e.kind === "local" && e.fn) ? `(${e.sig})` : e.sig ? (e.kind === "re" ? ` <- ${e.sig}` : ` = ${e.sig}`) : ""}${e.comment ? ` // ${e.comment}` : ""}`;
 export const fmtEntry = fmt;
 export const render = (src) => index(src).map(fmt).join("\n");
 export const rel = (f) => relative(ROOT, resolve(f));
