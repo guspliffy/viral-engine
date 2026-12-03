@@ -5,7 +5,7 @@
 //  3 determinism: draw(t) of kit-moves twice gives the same string, and in reverse order of t
 //  4 kit-moves passes armcheck, handcheck, headcheck, contactcheck, cutcheck: 0 WARN, except the EXPECTED list below (shot id + why)
 import { spawnSync } from "node:child_process";
-import { ik2, REACH, PROPS, propOf, solve, add, sub, len, dist3, mv, Ry, GAITS, MANNEQUIN, DEMO, drawFigure, SHOULDERS, inPoly, stand, walk, sitToStand, reach, lieInBed, turn, blend, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil, unit, project, mul, handOf } from "./lib/kit.mjs";
+import { STAND, ik2, REACH, PROPS, propOf, solve, add, sub, len, dist3, mv, Ry, GAITS, MANNEQUIN, DEMO, drawFigure, SHOULDERS, inPoly, stand, walk, sitToStand, reach, lieInBed, turn, blend, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil, unit, project, mul, handOf } from "./lib/kit.mjs";
 
 let fails = 0;
 const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL " + msg); } return c; };
@@ -66,7 +66,7 @@ const MOVE_CASES = [
         cw[key] = { p: c.planted, w: mv(Ry(pose.yaw ?? 0), c.p) };
         if (c.planted) {
           cn++;
-          const j = J[key.startsWith("knee") ? key : "wrist" + key.slice(4)], want = key.startsWith("knee") ? [c.p[0], c.p[1] + 0.12, c.p[2]] : [c.p[0], c.p[1] + 0.1, c.p[2] - 0.35 * P.hand];
+          const j = J[key.startsWith("knee") ? key : "wrist" + key.slice(4)], want = key.startsWith("knee") ? [c.p[0], c.p[1] + 0.12, c.p[2]] : [c.p[0], c.p[1] + (c.wy ?? 0.1), c.p[2] - 0.35 * P.hand];
           if (dist3(j, want) > 0.02) { cjoint++; if (cjoint < 4) console.log(`  contact ${name} ${set} t=${t.toFixed(2)} ${key}: joint ${j.map((x) => x.toFixed(2))} vs contact ${want.map((x) => x.toFixed(2))}`); }
           if (Math.abs(c.p[1]) > 1e-6 && !c.on) cfloor++;
         }
@@ -127,7 +127,7 @@ const MOVE_CASES = [
     // the far arm (L) at rest: elbow below the shoulder and behind it, the wrist on the far thigh near the knee
     const e = solve(kneel(N, { t0: 0.2, dur, lean: 1, dir: "down" }, set), set).J, thv = sub(e.kneeL, e.hipL), q = sub(e.wristL, e.hipL), u = Math.max(0, Math.min(1, (q[0] * thv[0] + q[1] * thv[1] + q[2] * thv[2]) / (thv[0] ** 2 + thv[1] ** 2 + thv[2] ** 2))), on = [e.hipL[0] + thv[0] * u, e.hipL[1] + thv[1] * u, e.hipL[2] + thv[2] * u];
     if (!(e.elbowL[1] < e.shoulderL[1] - 0.3 && e.elbowL[2] < e.shoulderL[2])) say(`${set} far elbow ${e.elbowL.map((x) => x.toFixed(2))} not below / behind the shoulder ${e.shoulderL.map((x) => x.toFixed(2))}`);
-    if (dist3(e.wristL, on) > 0.45 || u < 0.5) say(`${set} far wrist ${dist3(e.wristL, on).toFixed(2)} from the thigh (at ${u.toFixed(2)} of it)`);
+    if (dist3(e.wristL, on) > 0.45 || u < 0.25) say(`${set} far wrist ${dist3(e.wristL, on).toFixed(2)} from the thigh (at ${u.toFixed(2)} of it; Sol r2 #18: rests at 0.35)`);
   }
   ok(bad === 0, `kneel-over: ${bad} problems`); console.log(`2b kneel-over: ${samples} samples every 1/60 s, ${touches} touches / lifts, far hand >= ${minSep.toFixed(2)} hh from the planted hand ${bad ? "FAIL" : "ok"}`);
 }
@@ -169,8 +169,8 @@ const MOVE_CASES = [
     for (const set of SETS) {
       const a = lieInBed(0, { peek: 1, peekAt: 0.5 }, set), b = lieInBed(1.5, { peek: 1, peekAt: 0.5 }, set), ja = solve(a, set).J, jb = solve(b, set).J, lift = jb.shoulderL[2] - ja.shoulderL[2];
       minLift = Math.min(minLift, lift);
-      if (Math.abs(b.head.nod + 30) > 1e-6) say(`bed ${set} nod ${b.head.nod}`);
-      if (lift < 0.3 || Math.abs(lift - 0.4) > 0.02) say(`bed ${set} shoulders ${lift.toFixed(2)} hh above the lying pose (want 0.4, at least 0.3)`);
+      if (Math.abs(b.head.nod - 5) > 1e-6) say(`bed ${set} nod ${b.head.nod} (Sol r2 #12: +5 at full peek, the head comes up with the chest)`);
+      if (set === "hag" ? lift < 0.45 : Math.abs(lift - 0.7) > 0.02) say(`bed ${set} shoulders ${lift.toFixed(2)} hh above the lying pose (Sol r2 #12: want 0.7; the hag's hunch stops the curl at 0.49)`);
       if (dist3(jb.pelvis, ja.pelvis) > 1e-9 || dist3(jb.waist, ja.waist) > 1e-9) say(`bed ${set} the pelvis / waist moved in the peek (they stay on the mattress)`);
       const ch = { name: "man", prop: set, skin: BED.skin, look: "legend" }, k = 130, P = propOf(set);
       for (let i = 0; i <= 48; i++) {
@@ -234,7 +234,7 @@ const MOVE_CASES = [
   { const o = { gait: "quiet", steps: 6 }, T = GAITS.quiet.T / 2, z = (j) => walk(j * T, o, "adult").root[2], d = (j) => z(j) - z(j - 1);
     if (!(d(5) / d(3) < 0.75 && d(5) / d(3) > 0.45 && d(6) / d(3) < 0.4 && d(6) / d(3) > 0.2)) say(`half-step lengths ${d(4).toFixed(2)} ${d(5).toFixed(2)} ${d(6).toFixed(2)} do not shrink 1 -> 0.6 -> 0.3`); }
   // #1 #2 #5: pelvis bob, lowest at the contact (run: mid-stance), highest half a step later; quiet 0.035 L, run 0.06 L; the head rides on the pelvis; the swing-side hip sits 2 deg low
-  for (const [gait, lo, hi] of [["quiet", 0.025, 0.04], ["run", 0.05, 0.065]]) {
+  for (const [gait, lo, hi] of [["quiet", 0.06, 0.08], ["run", 0.12, 0.15]]) {   // Sol r2 #1 #2 #5 (3 Dec): was 0.025-0.04 / 0.05-0.065, too subtle to read at phone size
     const G = GAITS[gait], P = propOf("adult"), half = G.T / 2, o = { gait, steps: 12 }; let mn = 9, mx = -9, tmn = 0, hmn = 9, hmx = -9, rl = 0;
     for (let t = 4 * half; t < 8 * half; t += 0.005) { const w = walk(t, o, "adult"), y = w.root[1]; if (y < mn) { mn = y; tmn = t; } mx = Math.max(mx, y); const hj = solve(w, "adult").J; hmn = Math.min(hmn, hj.head[1] - y); hmx = Math.max(hmx, hj.head[1] - y); rl = Math.max(rl, Math.abs(w.roll)); }
     const ph = (((tmn - G.bobPh) / half) % 1 + 1) % 1, pp = (mx - mn) / P.hip;
@@ -252,24 +252,27 @@ const MOVE_CASES = [
   }
   { const P = propOf("adult"), w = walk(ks(4, "quiet") + 1.5, { gait: "quiet", steps: 4 }, "adult"), gs = 0.325, dx = w.feet.L.ball[0] - w.feet.R.ball[0];   // merge r1: the z gap is read from stand() (the free foot is 0.45 hh forward since group C), not a copied 0.1
     const sf = stand(0, { contra: 1 }, "adult").feet, dzS = Math.abs(sf.L.ball[2] - sf.R.ball[2]), dzW = Math.abs(w.feet.L.ball[2] - w.feet.R.ball[2]);
-    if (Math.abs(dx - 1.9 * gs) > 0.01 || Math.abs(dzW - dzS) > 0.01) say(`the end hold has the feet ${dx.toFixed(3)} apart sideways (stand: ${(1.9 * gs).toFixed(3)}), ${dzW.toFixed(3)} apart in z (stand: ${dzS.toFixed(3)})`); void P; }
+    if (Math.abs(dx - Math.abs(sf.L.ball[0] - sf.R.ball[0])) > 0.01 || Math.abs(dzW - dzS) > 0.01) say(`the end hold has the feet ${dx.toFixed(3)} apart sideways (stand: ${Math.abs(sf.L.ball[0] - sf.R.ball[0]).toFixed(3)}), ${dzW.toFixed(3)} apart in z (stand: ${dzS.toFixed(3)})`); void P; }
   // #14: the head's yaw speed never passes 360 deg/s, is never over 60 deg ahead of the chest, and every view between the ends is drawn (no sample jumps over the side view: <= 30 deg per 1/12 s at 360)
-  for (const [to, dur] of [[180, 0.5], [-180, 0.5], [90, 0.5], [180, 0.8], [45, 0.5]]) {
+  for (const [to, dur] of [[180, 0.5], [-180, 0.5], [90, 0.5], [180, 0.8], [45, 0.5], [180, 0.9], [-180, 1.0]]) {   // Sol r2 #14: 0.9 / 1.0 s added
     let worst = 0, lead = 0, prev = null, worst12 = 0, p12 = null;
     for (let i = 0; i <= 1.8 * 60; i++) { const t = i / 60, p = turn(t, { from: 0, to, t0: 0.3, dur }, "adult"), H = p.yaw + p.twist + p.head.yaw; if (prev != null) worst = Math.max(worst, Math.abs(H - prev) * 60); prev = H; lead = Math.max(lead, Math.sign(to) * p.head.yaw); if (i % 5 === 0) { if (p12 != null) worst12 = Math.max(worst12, Math.abs(H - p12)); p12 = H; } }
     if (worst > 360.5) say(`turn 0 -> ${to} (${dur} s): head yaw speed ${worst.toFixed(0)} deg/s over 360`);
-    if (lead > 60.01) say(`turn 0 -> ${to}: the head is ${lead.toFixed(1)} deg ahead of the chest (limit 60)`);
-    if (worst12 > 30.01) say(`turn 0 -> ${to}: the head moves ${worst12.toFixed(1)} deg between two 1/12 s samples (limit 30: a view would be skipped)`);
+    if (lead > 30.01) say(`turn 0 -> ${to}: the head is ${lead.toFixed(1)} deg ahead of the chest (limit 30, Sol r2 #14)`);
+    if (worst12 > 25.01) say(`turn 0 -> ${to}: the head moves ${worst12.toFixed(1)} deg between two 1/12 s samples (limit 25, Sol r2 #14: a view would be skipped)`);
   }
-  // #16: a turn under 60 deg pivots one foot at a time: the turn-side foot over 0.0-0.9 of dur, the other over 0.4-1.3 (merge r1: 0.9 each, was 0.5: the heel speed ceiling); the pelvis moves 0.06 hh over the foot that is not pivoting; each knee follows its own foot
+  // #16 (Sol r2 #16 rewrote it): a turn under 60 deg shifts the weight, then pivots ONE foot at a time, lifted 0.08 hh: the turn-side foot over 0.25-0.75 of dur, the other over 1.1-1.7; the pelvis moves 0.18 hh over the foot that is not pivoting; each knee follows its own foot
   for (const to of [45, -45]) {
-    const o = { from: 0, to, t0: 0.3, dur: 0.5 }, sT = to > 0 ? "L" : "R", sO = to > 0 ? "R" : "L", yawOf = (t, S) => { const p = turn(t, o, "adult"); return p.feet[S].yaw + p.yaw; };
-    if (Math.abs(yawOf(0.3 + 0.2, sO)) > 1e-6 || Math.abs(yawOf(0.3 + 0.19, sO)) > 1e-6) say(`turn ${to}: the second foot turns before 0.4 of dur`);
-    if (Math.abs(yawOf(0.3 + 0.45, sT) - to) > 1e-6 || Math.abs(yawOf(0.3 + 0.65, sO) - to) > 1e-6) say(`turn ${to}: a foot is not at the end yaw (turn side by 0.9 dur, other by 1.3)`);
-    if (Math.abs(yawOf(0.3 + 0.1, sT)) < 1) say(`turn ${to}: the turn-side foot has not started by 0.2 of dur`);
-    let mx = 0, kn = 0; for (let i = 0; i <= 60; i++) { const p = turn(0.3 + i / 120, o, "adult"); mx = Math.max(mx, Math.abs(p.root[0])); const pl = p.legPoles[sT]; kn = Math.max(kn, Math.abs(Math.atan2(pl[0], pl[2]) / (Math.PI / 180) - 11.3 * (to > 0 ? 1 : -1) * 0) ); }
-    if (Math.abs(mx - 0.06) > 0.005) say(`turn ${to}: pelvis shift ${mx.toFixed(3)} hh, wanted 0.06`);
-    const pm = turn(0.3 + 0.15, o, "adult"), polesDiff = Math.abs(Math.atan2(pm.legPoles[sT][0], pm.legPoles[sT][2]) - Math.atan2(pm.legPoles[sO][0] * -1, pm.legPoles[sO][2]));
+    const dur = 0.9, o = { from: 0, to, t0: 0.3, dur }, tt = (tau) => 0.3 + tau * dur, sT = to > 0 ? "L" : "R", sO = to > 0 ? "R" : "L", yawOf = (tau, S) => { const p = turn(tt(tau), o, "adult"); return p.feet[S].yaw + p.yaw; };
+    if (Math.abs(yawOf(1.05, sO)) > 1e-6 || Math.abs(yawOf(0.2, sT)) > 1e-6) say(`turn ${to}: a foot turns before its window (T 0.25, O 1.1)`);
+    if (Math.abs(yawOf(0.8, sT) - to) > 1e-6 || Math.abs(yawOf(1.75, sO) - to) > 1e-6) say(`turn ${to}: a foot is not at the end yaw (turn side by 0.75 dur, other by 1.7)`);
+    if (Math.abs(yawOf(0.4, sT)) < 1) say(`turn ${to}: the turn-side foot has not started by 0.4 of dur`);
+    let mx = 0, lift = 0, both = 0, kn = 0; for (let i = 0; i <= 120; i++) { const p = turn(0.3 + i / 60, o, "adult"); mx = Math.max(mx, Math.abs(p.root[0])); lift = Math.max(lift, p.feet.L.ball[1], p.feet.R.ball[1]); if (!p.feet.L.planted && !p.feet.R.planted) both++; }
+    if (Math.abs(mx - 0.18) > 0.005) say(`turn ${to}: pelvis shift ${mx.toFixed(3)} hh, wanted 0.18`);
+    if (both) say(`turn ${to}: both feet are in the air in ${both} samples (one foot at a time)`);
+    // the weight is over the other foot BEFORE the turn-side foot lifts: at 0.25 of dur the pelvis is 0.18 hh over O (the side of O), and the pivoting foot is up while it turns
+    { const p0 = turn(tt(0.25), o, "adult"), p1 = turn(tt(0.5), o, "adult"); if (Math.sign(p0.root[0]) !== (sO === "L" ? 1 : -1) || Math.abs(p0.root[0]) < 0.17) say(`turn ${to}: no weight shift onto the other leg before the first foot lifts (pelvis x ${p0.root[0].toFixed(3)})`); if (p1.feet[sT].ball[1] < 0.07 || p1.feet[sT].planted) say(`turn ${to}: the pivoting foot is not lifted mid-pivot`); }
+    const pm = turn(tt(0.9), o, "adult"), polesDiff = Math.abs(Math.atan2(pm.legPoles[sT][0], pm.legPoles[sT][2]) - Math.atan2(pm.legPoles[sO][0] * -1, pm.legPoles[sO][2]));
     if (!(polesDiff > 0.1)) say(`turn ${to}: the two knees point the same way while only one foot has turned`); void kn;
   }
   // #15 #21: every sleeve starts inside the projected torso polygon: stand over a yaw sweep 0..360 step 5 (also twisted and pitched), crawl every 1/12 s, in both looks
@@ -290,8 +293,10 @@ const MOVE_CASES = [
   const seen = new Set(), say = (m) => { bad++; const key = m.replace(/[\d.-]+/g, "#"); if (!seen.has(key) && seen.size < 30) { seen.add(key); console.log("  2c: " + m); } };
   // (a) every move x every set, every 1/12 s: each knee on the forward side of its hip-ankle line (no flip), no joint over 0.6 hh (at the adult's size: x hip / 3.6) per 1/12 s. Moves that are
   //     known faster carry their measured ceiling (the director's list: tighten them one by one); a new move gets 0.6; the run is exempt.
-  const CEIL = { "walk-run": Infinity, "walk-quiet": 0.75, "walk-shut": 0.4, "walk-back": 0.4, "sit-up": 0.8, "sit-down": 0.8, reach: 0.65, bed: 0.2, "turn-180": 1.25, "turn-45": 0.15, "kneel-down": 0.92, "kneel-up": 0.89, "kneel-one": 1.1, "kneel-over": 1.5, "kneel-over-up": 1.5,
-    crawl: 0.37, "crawl-4": 0.37, "stairs-up": 1.0, "stairs-down": 0.85, "hag-walk": 1.15, stumble: 1.35, fall: 0.65, "fall-from-stumble": 0.55, recoil: 0.7, stand: 0.6, "stand-contra": 0.6 };
+  const CEIL = { "walk-run": Infinity, "walk-quiet": 0.75, "walk-shut": 0.4, "walk-back": 0.4, "sit-up": 0.8, "sit-down": 0.8, reach: 0.65, bed: 0.32, "turn-180": 1.25, "turn-45": 0.15, "kneel-down": 0.92, "kneel-up": 0.89, "kneel-one": 1.1, "kneel-over": 1.5, "kneel-over-up": 1.55,
+    crawl: 0.37, "crawl-4": 0.37, "stairs-up": 1.05,   // Sol r2 #22: measured 1.01 (child ankle, the toe clamp)
+     "stairs-down": 0.85, "hag-walk": 1.15, stumble: 1.35, fall: 0.65, "fall-from-stumble": 0.55, recoil: 0.7, stand: 0.6, "stand-contra": 0.6 };
+  // Sol r2 #12: bed 0.2 -> 0.32 (measured 0.31, hag head: the peek now lifts the shoulders 0.7 and the head ~1 hh over 0.8 s, the hag hunch swings the head 1.9 hh through the curl)
   // merge r1: raised after merging group B (measured on the merged kit, each rounded up a little): kneel-down 0.914 / kneel-up 0.883 (elder: the elbows now ride the thigh-resting hands, a longer lever on the falling torso),
   //   kneel-over 1.465 / kneel-over-up 1.476 (hag: the near hand starts from its thigh and the 55 deg lean carries wrist and elbow with the shoulder), crawl 0.362 (group B's Sol #19 swing takes 0.36 of the cycle, not 0.5)
   const FLIP_OK = { "kneel-one": "the stepping-back foot of the one-knee kneel (group A / B) starts with its knee behind the hip-ankle line at t 0" };
@@ -310,16 +315,16 @@ const MOVE_CASES = [
     const P = propOf(set); let cmin = 9, cmax = -9, smin = 9, smax = -9, fmin = 99;
     for (let i = 0; i <= 68; i++) {
       const t = i * 0.05, pose = stand(t, { contra: c }, set), { J } = solve(pose, set), St = c > 0 ? "L" : "R", Fr = c > 0 ? "R" : "L";
-      if (Math.abs(pose.root[0] - c * 0.12) > 0.021) say(`stand ${set} c ${c} t=${t.toFixed(2)} pelvis x ${pose.root[0].toFixed(3)} not 0.12 +- 0.02 over the standing foot`);
-      if (J["hip" + St][1] - J["hip" + Fr][1] < 0.95 * 2 * P.hw * Math.sin(4 * Math.PI / 180)) say(`stand ${set} c ${c} the free hip drops only ${(J["hip" + St][1] - J["hip" + Fr][1]).toFixed(3)}`);
+      if (Math.abs(pose.root[0] - c * STAND.shift) > 0.021) say(`stand ${set} c ${c} t=${t.toFixed(2)} pelvis x ${pose.root[0].toFixed(3)} not ${STAND.shift} +- 0.02 over the standing foot`);
+      if (J["hip" + St][1] - J["hip" + Fr][1] < 0.95 * 2 * P.hw * Math.sin(STAND.roll * Math.PI / 180)) say(`stand ${set} c ${c} the free hip drops only ${(J["hip" + St][1] - J["hip" + Fr][1]).toFixed(3)}`);
       const flex = (S) => 180 - Math.acos((P.thigh ** 2 + P.shin ** 2 - dist3(J["hip" + S], J["ankle" + S]) ** 2) / (2 * P.thigh * P.shin)) * 180 / Math.PI;
       fmin = Math.min(fmin, flex(Fr) - flex(St));
       if (pose.feet.L.planted !== true || pose.feet.R.planted !== true) say(`stand ${set} foot not planted`);
       cmin = Math.min(cmin, J.chest[1] - pose.root[1]); cmax = Math.max(cmax, J.chest[1] - pose.root[1]); smin = Math.min(smin, J.shoulderL[1] - pose.root[1]); smax = Math.max(smax, J.shoulderL[1] - pose.root[1]);
     }
-    if (fmin < 8) say(`stand ${set} c ${c}: the free knee is bent only ${fmin.toFixed(1)} deg more than the standing one (want about 12)`);
-    if (Math.abs(cmax - cmin - 0.05) > 0.008) say(`stand ${set} chest rises ${(cmax - cmin).toFixed(3)} (want 0.05)`);
-    if (Math.abs(smax - smin - 0.03) > 0.008) say(`stand ${set} shoulders rise ${(smax - smin).toFixed(3)} (want 0.03)`);
+    if (fmin < 14) say(`stand ${set} c ${c}: the free knee is bent only ${fmin.toFixed(1)} deg more than the standing one (Sol r2 #7 #8: want 14 or more (slim 14.9))`);
+    if (Math.abs(cmax - cmin - STAND.chest) > 0.008) say(`stand ${set} chest rises ${(cmax - cmin).toFixed(3)} (want ${STAND.chest})`);
+    if (Math.abs(smax - smin - STAND.sh) > 0.008) say(`stand ${set} shoulders rise ${(smax - smin).toFixed(3)} (want ${STAND.sh}, Sol r2 #7 #8: 0.04-0.05 over 3.4 s)`);
   }
   // (c) stairs (#22 #23): every planted foot has its whole sole on its tread (heel and toe y = tread y +-0.01, heel and toe x on the tread) once its heel has settled (0.1 s after the touch-down);
   //     no heel / ball / toe goes below the stairs under it; a sheet tread is 1.3 x the foot deep; the swing going down never rises above where it started by more than its 0.1 hh lift
@@ -389,6 +394,68 @@ const S = await import("./scenes/kit-moves.mjs");
   ok(same, "kit-moves draw(t) differs between runs / orders"); console.log(`3 determinism: ${ts.length} frames, twice and reversed ${same ? "ok" : "FAIL"}`);
 }
 
+// ---- 2e. motion r2 (Sol r2, 3 Dec 2026): one numeric guard per item, each would have failed before the fix (MOVES.md Fix log rows "Sol r2 #n")
+{
+  const { handPoints } = await import("./lib/limbs.mjs"), { project: prj } = await import("./lib/kit.mjs"), SCm = S;
+  let bad = 0; const say = (m) => { bad++; if (bad < 20) console.log("  2e: " + m); }, notes = [];
+  const ks2 = (steps, gait) => steps * GAITS[gait].T / 2;
+  // the hull of a drawn hand (limbs.mjs frame: wrist at 0, fingers up, palm +-100 wide, 8 below the wrist) -> its screen points
+  const hull = (h) => { const L = HAND_TIP[h.pose ?? "open"] ?? 280, a = (h.ang ?? 0) * Math.PI / 180, k = h.scale ?? 1; return [[-100, 8], [100, 8], [-110, -170], [110, -170], [-66, -L], [66, -L]].map(([x, y]) => [h.wrist.x + (x * Math.cos(a) - y * Math.sin(a)) * k, h.wrist.y + (x * Math.sin(a) + y * Math.cos(a)) * k]); };
+  // #3 #4 3/4 walks (view +-45): the screen gap between the two ball centres is never under VIEW_GAP (0.45 hh; a foot is 0.4 wide), through the walk AND the settled stand; before: 0.00-0.04 hh at every second plant
+  for (const [gait, steps] of [["quiet", 8], ["quiet", 7], ["shut", 5], ["shut", 4]]) for (const yaw of [45, -45]) {
+    let mn = 9; const A = { x: 0, y: 0, k: 1, yaw, dz: 0 };
+    for (let t = 0; t < ks2(steps, gait) + 1.7; t += 1 / 60) { const w = walk(t, { gait, steps, view: yaw }, "adult"), a = prj(w.feet.L.ball, A, yaw, w.root), b = prj(w.feet.R.ball, A, yaw, w.root); mn = Math.min(mn, Math.abs(a[0] - b[0])); }
+    if (mn < 0.4) say(`walk ${gait} x${steps} view ${yaw}: the feet come within ${mn.toFixed(3)} hh on screen (want 0.4 = one foot width)`);
+    notes.push(`feet ${mn.toFixed(2)}`);
+  }
+  // #10 reach: the drawn hand (its hull) never goes below the tabletop while over it, near and far cup, man and demo
+  let lowR = 9;
+  for (const [ch, k, x, far] of [[SCm.MAN, 190, 150, false], [SCm.DEM, 120, 720, false]]) {
+    const st = SCm.reachSetup(ch, k, x, 90, null, far);
+    for (let i = 0; i <= 150; i++) {
+      const pose = reach(i / 60, st.o, ch.prop), h = handOf(ch, pose, st.a.at, "R");
+      for (const q of hull(h)) { if (q[0] < st.cupX - 0.7 * k || q[0] > st.cupX + 0.7 * k) continue; const under = (q[1] - st.tableY) / k; lowR = Math.min(lowR, -under); if (under > 0.01) say(`reach ${ch.name} t=${(i / 60).toFixed(2)}: the hand hull is ${under.toFixed(3)} hh under the tabletop`); }
+    }
+  }
+  notes.push(`palm >= ${lowR.toFixed(2)} hh over the table`);
+  // #32 reach-short: in profile the fingertips stop at least 0.15 hh short of the cup's near rim (the cup is 0.3 hh wide at the rim), over the hold (0.9-1.4 s)
+  { const ch = SCm.MAN, k = 190, st = SCm.reachSetup(ch, k, 160, 90, null, true); let gapMin = 9;
+    for (let i = 54; i <= 84; i++) { const pose = reach(i / 60, st.o, ch.prop), h = handOf(ch, pose, st.a.at, "R"), tip = handPoints(h.wrist, h.ang, h.scale, h.pose).tip; gapMin = Math.min(gapMin, (st.cupX - 0.15 * k - tip[0]) / k); }
+    if (gapMin < 0.15) say(`reach-short: the fingertips stop ${gapMin.toFixed(3)} hh short of the cup rim (want 0.15)`);
+    notes.push(`reach-short gap ${gapMin.toFixed(2)} hh`); }
+  // #12 bed peek: the shoulders rise >= 0.7 hh (hag: 0.45, its hunch) and the head ~1 hh (>= 0.9, hag >= 0.55) above the lying pose, HELD for 1 s, then eased back to the lying pose; the pelvis stays
+  { let minS = 9, minH = 9; const o = { peek: 1, peekAt: 0.2, peekRise: 0.8, peekHold: 1.0, peekBack: 0.6 };
+    for (const set of SETS) {
+      const J = (t) => solve(lieInBed(t, o, set), set).J, a0 = J(0), full = (t) => { const b = J(t); return [b.shoulderL[2] - a0.shoulderL[2], b.head[2] - a0.head[2]]; };
+      const hag = set === "hag", [s1, h1] = full(1.2), [s2, h2] = full(1.9), [s3, h3] = full(3.0);
+      if (s1 < (hag ? 0.45 : 0.68) || h1 < (hag ? 0.55 : 0.9)) say(`bed ${set}: peek lifts the shoulders ${s1.toFixed(2)} / head ${h1.toFixed(2)} hh (want 0.7 / 0.9+)`);
+      if (Math.abs(s2 - s1) > 0.02) say(`bed ${set}: the peek is not held for 1 s (${s1.toFixed(2)} at 1.2 s, ${s2.toFixed(2)} at 1.9 s)`);
+      if (Math.abs(s3) > 0.01 || Math.abs(h3) > 0.05) say(`bed ${set}: not eased back to the lying pose by 3 s (${s3.toFixed(2)} / ${h3.toFixed(2)})`);
+      if (!hag) { minS = Math.min(minS, s1); minH = Math.min(minH, h1); }
+    }
+    notes.push(`peek shoulders ${minS.toFixed(2)} / head ${minH.toFixed(2)} hh, held 1 s`); }
+  // #44 crawl: the chin (head - 0.5 hh along the head axis) stays >= 0.15 hh above the FAR shoulder joint on screen at every phase, all 9 sets, 3/4 views 45 and 135 (before: -0.12, the head covered the far shoulder)
+  { let worst = 9; const SA = { x: 0, y: 0, k: 1, dz: 0 };
+    for (const set of SETS) for (const yw of [45, 135]) for (let t = 0; t < 2.9; t += 1 / 30) {
+      const J = solve(crawl(t, { steps: 2 }, set), set).J, up = [0, 1, 2].map((i) => J.head[i] - J.neck[i]), l = Math.hypot(...up), chin = [0, 1, 2].map((i) => J.head[i] - up[i] / l * 0.5);
+      const c = prj(chin, { ...SA, yaw: yw }, yw, J.pelvis), sl = prj(J.shoulderL, { ...SA, yaw: yw }, yw, J.pelvis), sr = prj(J.shoulderR, { ...SA, yaw: yw }, yw, J.pelvis), far = sl[2] < sr[2] ? sl : sr, clear = far[1] - c[1];
+      worst = Math.min(worst, clear); if (clear < 0.15) say(`crawl ${set} view ${yw} t=${t.toFixed(2)}: the chin is only ${clear.toFixed(2)} hh above the far shoulder (want 0.15)`);
+    }
+    notes.push(`crawl chin >= ${worst.toFixed(2)} hh over the far shoulder`); }
+  // #18 kneel-over (3/4 view, k 150): the bracing palm's drawn hull never goes more than 0.03 hh under the floor line (before: 0.19 flat, 0.24 while it turned), and at the plant the two hands' centres are >= 0.9 hh apart on screen (before 0.64; the hands are 0.78 long)
+  { const { joints: jnt } = await import("./lib/kit.mjs"), kat = { x: 300, y: 1560, k: 150, yaw: 45, dz: 0, owner: "man" }; let low = -9, sepMin = 9;
+    const handD = (pose, S) => { const { J, Jp, Y } = jnt(SCm.MAN, pose, kat), h = handOf(SCm.MAN, pose, kat, S), d = pose.hands[S].dir; if (d) { const q = prj(add(J["wrist" + S], d), kat, Y, J.pelvis), w = Jp["wrist" + S]; h.ang = Math.atan2(q[0] - w[0], -(q[1] - w[1])) * 180 / Math.PI; } return h; };
+    for (let i = 0; i <= 3.2 * 60; i++) {
+      const pose = kneel(i / 60, { t0: 0.3, dur: 2.0, dir: "down", lean: 1 }, "adult"), hr = hull(handD(pose, "R")), hl = hull(handD(pose, "L")); low = Math.max(low, (Math.max(...hr.map((q) => q[1])) - kat.y) / kat.k);
+      if (pose.contacts.handR.planted) { const cen = (h) => h.reduce((a, q) => [a[0] + q[0] / h.length, a[1] + q[1] / h.length], [0, 0]), a = cen(hr), b = cen(hl); sepMin = Math.min(sepMin, Math.hypot(a[0] - b[0], a[1] - b[1]) / kat.k); }
+    }
+    if (low > 0.03) say(`kneel-over: the bracing hand dips ${low.toFixed(3)} hh under the floor line (want <= 0.03)`);
+    if (sepMin < 0.9) say(`kneel-over: at the plant the hands are only ${sepMin.toFixed(2)} hh apart (want 0.9, spec 0.4 palm to palm)`);
+    notes.push(`kneel-over hand dip ${low.toFixed(2)} hh, hands ${sepMin.toFixed(2)} apart`); }
+  // 2e-END
+  ok(bad === 0, `2e motion r2: ${bad} problems`); console.log(`2e motion r2: ${notes.join(", ")} ${bad ? "FAIL" : "ok"}`);
+}
+
 // ---- 4. the checks: 0 WARN, except what is right on purpose (shot id: why)
 const EXPECTED = {
   "reach-short-side": { REACH_SHORT: "the cup is out of reach on purpose: the arm stops short (0.995 of its length) and the hand never fakes a grip" },
@@ -398,7 +465,7 @@ const EXPECTED = {
   "hag-walk-side": { NECK_SHORT: "the hag set's 34 deg hunch pushes the head over the neck base: 0.05 head heights, exactly at the limit" },
   "fall-side": { ARM_RATIO: "one sample at the deepest elbow bend of the 0.15 hh shoulder sink: the upper arm projects 1.3345 x the forearm (limit 1.33, 0.3 % over)" },
   "recoil-34": { ARM_RATIO: "one sample mid-settle: the forearm swings through the camera axis of the 3/4 view (elbow out, wrist forward), so it projects 2.8 x shorter than the upper arm" },
-  "walk-run-side": { ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
+  "walk-run-side": { NECK_POP: "Sol r2 #5: the run's bob is 0.125 L (neck base 61 px in 1/12 s at k 80, limit 60: 53 px of that is the 8 hh/s travel)", ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
 };
 const CHECKS = [["armcheck", ["--lib", "tools/svg2d/lib/kit/body.mjs"]], ["handcheck", []], ["headcheck", []], ["contactcheck", []], ["cutcheck", []]];
 {
