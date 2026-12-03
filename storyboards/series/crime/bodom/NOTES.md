@@ -1,0 +1,24 @@
+# NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
+
+## STATE (story thread report, 3 Dec 2026 14:35 Berlin) - the build thread starts from this block + STORY.md only
+
+- Step: STORY LOCKED (Jonny "good" 14:32 Berlin after reading the full story in chat; lock card closed on "Go, story and Sol").
+- Next: build thread (Tiktik workflow, `docs/rules/playbook.md` sections 2-7): voices (lines.json, VoxCPM2, tempo 1.15) -> Fable 5.2 people/creature spec -> Opus sets/props/light spec -> ONE Fable check of combined sheets -> Sonnet builders -> sound library first (`tools/sound/find.mjs`) -> Sol per part (~15 shots) BEFORE the draft -> draft = final -> post pack + Codex cover (no weapon on thumbnail) + improvement loop.
+- Sol: Jonny's go covers story + Sol (card option "Go, story and Sol"). PC Sol runs still need his visible OK if the PC safety refuses (see Banco Rio memory); ask once in a card naming Sol if it does.
+- Cost so far: story thread $3.11 (session usage 13:33 UTC). Target $40 per posted minute (~$75 for ~113 s).
+
+## Decisions (time Berlin, 3 Dec)
+- 14:22 case: Lake Bodom (card; my star was Ratcliff Highway 1811 -> free for later, options file /mnt/project-files/videos/old-cartoon/crime-ratcliff/options-v1.md).
+- 14:30 hook: Jonny "the hook is too unrelatable for the most people" (camping command) -> picked "You fall asleep next to your best friends. / Only you wake up. / That happened to Nils, at Lake Bodom." (L01-L03). Crime hooks need an act nearly everyone does.
+- 14:32 story v1b locked as written: second hook L05-L06 (what the killer took put Nils on trial 44 years later = the shoes), ending E1 held-back witness (boys with binoculars at 6 a.m., blond man walks away; glint planted shot 12), last line "Nobody has ever found out who walked away." No YOU moment at the end.
+- Music: Finnish night orchestra (low strings, kantele motif, jouhikko scrape for the killer's sign, timpani heartbeat, silence on the tent falling, one warm chord when Nils is found alive). Never synth or held drone. Sol writes the cue map.
+
+## Files
+- STORY.md (34 shots, picture/words/sound/T/? per shot, swipe table section 3, fact guard section 4) = /mnt/project-files/videos/old-cartoon/crime-bodom/story-v1b.md
+- lines.json: 32 lines, 285 words, N narrator (reaper-ref) + S Nils one line (L21, ref TBD: hoarse 18-year-old). hookcheck PASS, ~113 s posted at 1.05x estimate.
+
+## Open items for the build
+- S voice ref for Nils (L21) not picked.
+- Timeline after shot 6 shifts ~+0.5 s vs the table (real times come from voice files).
+- Fact care (never break): no undressed/sexual detail of any victim; no drinking/fight theory; no blood on people, violence never shown (tent shakes, shadows, sound); Nils's arrest, acquittal and compensation always together; killer never shows a face (shadow, boots, gloves, far blond silhouette only).
+- Look: SomeOnesCrime old hand-inked cel (character kit PR #465 where usable), rich detail, every shot moving, max hold 2.5 s; threat or its sign in every shot to 10 s.
