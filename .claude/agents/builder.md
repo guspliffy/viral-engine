@@ -33,6 +33,9 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
 - svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` and the same with
   `handcheck.mjs` (3 Dec: hands; a rig with its own hands calls `logHand` (limbs.mjs) once per hand) and `contactcheck.mjs`
   (3 Dec: held props, props on surfaces, planted feet; `logProp` / `logSurface` / `logFoot`, lib/contacts.mjs) (seconds, no render;
+  Contacts are COMPUTED, never placed by eye (Jonny 3 Dec): `gripTarget` puts the wrist so the hand's grip lands on the prop,
+  `heldProp` hangs a held prop from the hand's grip, `restOn` sets a prop's base on a `surface`, `plantFeet` steps the feet
+  from how far the body travelled (end a walk at `stopAt`). They log themselves, so contactcheck sees them.
   Jonny, 2 Dec 2026: arms are checked before the draft, not by Sol after it). Rig code that draws its own arms calls `logArm`
   (limbs.mjs) once per arm, or armcheck can't see them. Put every WARN line under CHECKS; don't fix arms by your own choice.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.

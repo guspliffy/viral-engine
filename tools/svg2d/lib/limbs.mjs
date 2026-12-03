@@ -64,10 +64,16 @@ export function logHand(e) {
 }
 // a hand's length (wrist -> tip) and grip point in the limbs.mjs hand frame (wrist at 0,0, fingers up), per pose
 const HAND_TIP = { open: 280, palm: 290, grip: 200, point: 330, pinch: 250, hold: 190 }, HAND_GRIP = { pinch: [-90, -250] };
-function logLimbsHand(owner, w, ang, k, pose, extra = {}) {
-  const a = ang * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), at = (x, y) => [w.x + (x * Math.cos(a) - y * Math.sin(a)) * k, w.y + (x * Math.sin(a) + y * Math.cos(a)) * k];
+// where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
+// (used by logHand, and by contacts.mjs gripTarget to put the wrist where the grip lands on a prop)
+export function handPoints(w, ang = 0, k = 1, pose = "open") {
+  const a = ang * Math.PI / 180, at = (x, y) => [w.x + (x * Math.cos(a) - y * Math.sin(a)) * k, w.y + (x * Math.sin(a) + y * Math.cos(a)) * k];
   const L = HAND_TIP[pose] ?? HAND_TIP.open, g = HAND_GRIP[pose] ?? [0, -120];
-  logHand({ owner, wrist: [w.x, w.y], tip: [w.x + ux * L * k, w.y + uy * L * k], grip: at(g[0], g[1]), pose: pose ?? "open", ...extra });
+  return { tip: at(0, -L), grip: at(g[0], g[1]), gripLocal: g };
+}
+function logLimbsHand(owner, w, ang, k, pose, extra = {}) {
+  const P = handPoints(w, ang, k, pose);
+  logHand({ owner, wrist: [w.x, w.y], tip: P.tip, grip: P.grip, pose: pose ?? "open", ...extra });
 }
 
 // where the arm enters: a point outside the frame edge, or the given body point

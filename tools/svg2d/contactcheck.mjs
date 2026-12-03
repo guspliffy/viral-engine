@@ -161,7 +161,7 @@ export async function contactcheck(boardPath, { every = 0.25, libs = [] } = {}) 
   }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.key}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
-  const mute = libs.filter((l) => { try { return !/logProp|logFoot|logSurface|holdProp|plantFeet|restOn/.test(readFileSync(l, "utf8")); } catch { return false; } });
+  const mute = libs.filter((l) => { try { return !/logProp|logFoot|logSurface|heldProp|plantFeet|restOn/.test(readFileSync(l, "utf8")); } catch { return false; } });
   return { rows, lines, nProps, nFeet, nSamples, mute };
 }
 
