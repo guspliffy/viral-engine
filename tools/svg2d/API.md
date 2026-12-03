@@ -204,8 +204,10 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/crime-barber.mjs: 307 KB, 91 exports. SomeOnesCrime, "The Phantom Barber" (Pascagoula, Mississippi, June-August 1942): set + prop + people design in the
 - lib/crime-bus.mjs: 351 KB, 107 exports. SomeOnesCrime ep 4, "The buried school bus" (Chowchilla CA, 15-16 July 1976): set, prop + cast design in the old-cel lo…
 - lib/crime-closet.mjs: 243 KB, 79 exports. SomeOnesCrime ep 3, "The closet woman" (Kasuya, Fukuoka, Japan, May 2008): set + prop + people design in the old-cel
+- lib/crime-heist-people.mjs: 202 KB, 39 exports. PEOPLE of the Gardner heist (Fable spec DESIGN-PEOPLE.md, 3 Dec 2026; typed by the builder). The rig is the Villisca v4…
 - lib/crime-heist-rio-people.mjs: 261 KB, 43 exports. 
 - lib/crime-heist-rio-sets.mjs: 216 KB, 60 exports. SomeOnesCrime heist 2: "Banco Rio" (Buenos Aires, 13 Jan 2006). SETS, PROPS and LIGHT (builder, 3 Dec 2026; target:
+- lib/crime-heist-sets.mjs: 172 KB, 49 exports. SomeOnesCrime: "The Gardner heist" (Boston, 17-18 March 1990, St Patrick's night): SETS, PROPS, ART and LIGHT (prefix G…
 - lib/crime-hk-rooms.mjs: 138 KB, 46 exports. Hinterkaifeck draft 2: the solid, lit 3D interiors (Opus set design, 29 Nov 2026). Shot list:
 - lib/crime-hk.mjs: 87 KB, 61 exports. SomeOnesCrime ep 1, Hinterkaifeck (Bavaria 1922): episode design in the old-cel look (Opus design, 29 Nov 2026).
 - lib/crime-setagaya.mjs: 301 KB, 129 exports. SomeOnesCrime: the Setagaya family murder (Tokyo, 30 Dec 2000). Set + prop + people design in the old hand-inked cel

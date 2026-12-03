@@ -6,8 +6,8 @@ import { surface, restOn, heldProp } from "../lib/contacts.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
 const FLOOR = 1560, BG = "#1b1a26", LINE = "#6a6890";
-const MAN = { name: "man", prop: "adult", skin: MANNEQUIN, look: "legend" };
-const DEM = { name: "demo", prop: "adult", skin: DEMO, look: "oldcel" };
+export const MAN = { name: "man", prop: "adult", skin: MANNEQUIN, look: "legend" };
+export const DEM = { name: "demo", prop: "adult", skin: DEMO, look: "oldcel" };
 const KM = 190, KD = 120, KS = 140, KSD = 90;   // k: the sheet default 190 / 120; sits shrink so two figures fit the frame side by side (walks: k 110 / 80 for the run, one figure)
 const n = (v) => Math.round(v * 10) / 10;
 
@@ -24,7 +24,7 @@ const footDots = (a, pose) => { const { Jp } = joints(a.ch, pose, a.at); return 
 const ticks = (k) => { let t = ""; for (let x = 0; x <= W; x += 0.5 * k) t += `<line x1="${n(x)}" y1="${FLOOR}" x2="${n(x)}" y2="${FLOOR + 12}" stroke="${LINE}" stroke-width="3"/>`; return t; };
 function walkShot(id, gait, yaw, steps, { ch = MAN, k = 110, dur = 4, edge = 200 } = {}) {
   def(id, dur, (lt, floor) => {
-    const o = { gait, steps }, sn = Math.sin(yaw * Math.PI / 180), z0 = walk(0, o, ch.prop).root[2], z1 = walk(dur, o, ch.prop).root[2];
+    const o = { gait, steps, view: yaw }, sn = Math.sin(yaw * Math.PI / 180), z0 = walk(0, o, ch.prop).root[2], z1 = walk(dur, o, ch.prop).root[2];
     const x = (z1 >= z0 ? edge : edge + (z0 - z1) * sn * k) - z0 * sn * k;   // forward: starts at the left edge mark; backing up: ends at it
     const a = place(ch, k, x, yaw, { floor }), pose = walk(lt, o, ch.prop);
     return ticks(k) + drawFigure(ch, pose, a.at) + footDots(a, pose);
@@ -64,17 +64,25 @@ for (const [id, dir, yaw] of [["sit-up-34", "up", 45], ["sit-down-side", "down",
 
 // ---- reach: a cup on a table, then in the hand
 const CUP_H = 0.45;
+const GRIP_F = 0.8;   // Sol r2 #10: the hand holds the cup under the rim (0.8 of its height): the fist hangs 0.33 hh below its grip point, at the middle it dipped below the tabletop
 const cupSvg = (p, k) => `<g transform="translate(${n(p.x)},${n(p.y)}) rotate(${n(p.rot)})"><path d="M${n(-0.15 * k)},${n(-CUP_H * k)} L${n(0.15 * k)},${n(-CUP_H * k)} L${n(0.11 * k)},0 L${n(-0.11 * k)},0 Z" fill="#e8d8b0" stroke="#2a2840" stroke-width="3" stroke-linejoin="round"/><path d="M${n(0.15 * k)},${n(-0.35 * k)} q${n(0.16 * k)},${n(0.05 * k)} ${n(0.02 * k)},${n(0.2 * k)}" fill="none" stroke="#2a2840" stroke-width="3"/></g>`;
+// the reaching figure's placement, table and reach options (the selftest samples the same setup: exported). far = the cup is out of reach
+export const FAR_FWD = 3.9;   // Sol r2 #32: the far cup stands 3.9 (was 3.4) hip / 3.6 ahead, so the fingertips stop at least 0.15 hh short of its rim in profile
+export function reachSetup(ch, k, x, yaw, floor, far) {
+  const a = place(ch, k, x, yaw, { floor }), P = propOf(ch.prop), fwd = (far ? FAR_FWD : 1.6) * P.hip / 3.6, sn = Math.sin(yaw * Math.PI / 180);
+  const tableY = FLOOR - 3.0 * P.hip / 3.6 * k, cupX = a.at.x + sn * fwd * k, table = surface(`table.${ch.name}`, [cupX - 0.7 * k, tableY], [cupX + 0.7 * k, tableY]);
+  const gripPx = [cupX, tableY - CUP_H * k * GRIP_F], id = `cup.${ch.name}`;
+  return { a, P, tableY, cupX, table, gripPx, id, o: { hand: "R", grip: { px: gripPx, at: a.at }, t0: 0.3, dur: 0.6, back: far ? null : 1.4, lean: 20, prop: id, above: table } };
+}
 // one reaching figure + its table and cup. far = the cup is out of reach (the hand stops short: contactcheck REACH_SHORT is right)
 function reachActor(ch, k, x, yaw, lt, floor, far, o2 = {}) {
-  const a = place(ch, k, x, yaw, { floor }), P = propOf(ch.prop), fwd = (far ? 3.4 : 1.6) * P.hip / 3.6, sn = Math.sin(yaw * Math.PI / 180);
-  const tableY = FLOOR - 3.0 * P.hip / 3.6 * k, cupX = a.at.x + sn * fwd * k, table = surface(`table.${ch.name}`, [cupX - 0.7 * k, tableY], [cupX + 0.7 * k, tableY]);
-  const gripPx = [cupX, tableY - CUP_H * k * 0.5], id = `cup.${ch.name}`;
-  const pose = reach(lt, { hand: "R", grip: { px: gripPx, at: a.at }, t0: 0.3, dur: 0.6, back: far ? null : 1.4, lean: 20, prop: id, ...o2 }, ch.prop), h = pose.hands.R;
+  const { a, tableY, cupX, gripPx, id, o } = reachSetup(ch, k, x, yaw, floor, far), table = o.above;
+  void gripPx;
+  const pose = reach(lt, { ...o, ...o2 }, ch.prop), h = pose.hands.R;
   const tb = `<line x1="${n(cupX - 0.8 * k)}" y1="${n(tableY)}" x2="${n(cupX + 0.8 * k)}" y2="${n(tableY)}" stroke="${LINE}" stroke-width="8" stroke-linecap="round"/><line x1="${n(cupX)}" y1="${n(tableY)}" x2="${n(cupX)}" y2="${FLOOR}" stroke="${LINE}" stroke-width="8"/>`;
   let cup;
-  if (h.holds) { const hd = handOf(ch, pose, a.at, "R"), r = heldProp({ id, hand: hd, by: `${ch.name}.R`, grip: [0, -CUP_H * k * 0.5], turn: false }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * 0.5], "#ff9a2e"); }
-  else { const r = restOn({ id, on: table, x: cupX, base: [0, 0], grip: [0, -CUP_H * k * 0.5] }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * 0.5], "#ff9a2e"); }
+  if (h.holds) { const hd = handOf(ch, pose, a.at, "R"), r = heldProp({ id, hand: hd, by: `${ch.name}.R`, grip: [0, -CUP_H * k * GRIP_F], turn: false }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * GRIP_F], "#ff9a2e"); }
+  else { const r = restOn({ id, on: table, x: cupX, base: [0, 0], grip: [0, -CUP_H * k * GRIP_F] }); cup = cupSvg(r, k) + dot([r.x, r.y - CUP_H * k * GRIP_F], "#ff9a2e"); }
   return tb + drawFigure(ch, pose, a.at) + cup + footDots(a, pose);
 }
 def("reach-side", 2, (lt, floor) => reachActor(MAN, KM, 150, 90, lt, floor, false) + reachActor(DEM, KD, 720, 90, lt, floor, false));
@@ -91,19 +99,32 @@ def("handover-side", 2, (lt, floor) => {
 });
 
 // ---- bed: lying on the back (side view, head left), the board turns the standing pose with at.rot
-def("bed-peek", 2, (lt) => {
-  const k = 130, ax = 520, a = { x: ax, y: 960 + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.5, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
-  const mat = `<rect x="30" y="${n(960 + 0.4 * k)}" width="1020" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`, pillow = `<ellipse cx="${n(J.head[0] - 0.1 * k)}" cy="${n(960 + 0.25 * k)}" rx="${n(0.9 * k)}" ry="${n(0.2 * k)}" fill="#8a86b0" stroke="#2a2840" stroke-width="4"/>`;
-  // the quilt: over the body from the chest down (its edge at the chest, x = pelvis - 2.0 hh), a low mound along the body, down to the mattress at the feet
-  const qx = ax - 2.0 * k, qt = 960 - 0.36 * k, qb = 960 + 0.4 * k, qe = 1050;
-  const quilt = `<path d="M${n(qx)},${n(qb)} C${n(qx)},${n(qt + 0.1 * k)} ${n(qx + 0.1 * k)},${n(qt)} ${n(qx + 0.5 * k)},${n(qt)} L${n(qe - 0.3 * k)},${n(qt + 0.08 * k)} Q${n(qe)},${n(qt + 0.1 * k)} ${n(qe)},${n(qb)} Z" fill="#a8586a" stroke="#2a2840" stroke-width="4" stroke-linejoin="round"/>` +
-    `<path d="M${n(qx + 0.6 * k)},${n(qt + 0.35 * k)} L${n(qe - 0.2 * k)},${n(qt + 0.4 * k)}" stroke="#7e3f4e" stroke-width="3" fill="none"/>`;
-  return mat + pillow + drawFigure(MAN, pose, a) + quilt;
+// The quilt is a skin `over` hook: it is drawn from the PROJECTED joints (chest, waist, pelvis, knees, feet), so its top edge rises with the chest in a peek, and it sits at a depth
+// between the legs / torso and the near arm, so the hands lie ON it from the first frame (Sol r1 #13).
+export const BED_Y = 960;   // the pelvis line of the lying body on the sheet
+export const quiltOf = (J, k) => {
+  const mean = (a, b, i) => (a[i] + b[i]) / 2, mattress = BED_Y + 0.4 * k, up = (y, h) => y - h * k;
+  // in a peek the chest comes out of the quilt: its edge follows the chest only part of the way (0.15 of the chest's rise above the waist), and its edge slides down the body by half of that rise, so the shoulders stand clear above the quilt line
+  const rise = Math.max(0, J.waist[1] - J.chest[1]), cy = J.chest[1] + 0.85 * rise;
+  const ex = J.chest[0] + (0.2 * k + 0.5 * rise) * Math.sign(J.pelvis[0] - J.chest[0] || 1), kx = mean(J.kneeL, J.kneeR, 0), ky = Math.min(J.kneeL[1], J.kneeR[1]), tx = Math.max(J.toeL[0], J.toeR[0], J.ankleL[0]) + 0.25 * k;
+  const top = [[ex, up(cy, 0.34)], [mean(J.waist, J.chest, 0), up((J.waist[1] + cy) / 2, 0.38)], [J.pelvis[0], up(J.pelvis[1], 0.4)], [kx, up(ky, 0.3)], [mean(J.ankleL, J.ankleR, 0), up(Math.min(J.ankleL[1], J.ankleR[1]), 0.34)], [tx - 0.25 * k, up(Math.min(J.toeL[1], J.toeR[1]), 0.3)]];
+  const pts = [[ex, mattress], ...top], P1 = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  let d = `M${n(ex)},${n(mattress)}`;
+  for (let i = 1; i < pts.length; i++) { const p0 = P1(i - 2), p1 = P1(i - 1), p2 = P1(i), p3 = P1(i + 1); d += ` C${n(p1[0] + (p2[0] - p0[0]) / 6)},${n(p1[1] + (p2[1] - p0[1]) / 6)} ${n(p2[0] - (p3[0] - p1[0]) / 6)},${n(p2[1] - (p3[1] - p1[1]) / 6)} ${n(p2[0])},${n(p2[1])}`; }
+  const end = pts[pts.length - 1];
+  d += ` Q${n(tx)},${n(end[1])} ${n(tx)},${n(mattress)} Z`;
+  return `<path d="${d}" fill="#a8586a" stroke="#2a2840" stroke-width="4" stroke-linejoin="round"/><path d="M${n(top[1][0])},${n(top[1][1] + 0.3 * k)} L${n(top[4][0])},${n(top[4][1] + 0.34 * k)}" stroke="#7e3f4e" stroke-width="3" fill="none"/>`;
+};
+export const BED = { ...MAN, skin: { ...MANNEQUIN, over: (c) => ({ depth: Math.max(c.J.kneeL[2], c.J.kneeR[2], c.J.pelvis[2], c.J.waist[2]) + 0.01, svg: quiltOf(c.J, c.k) }) } };
+def("bed-peek", 3, (lt) => {
+  const k = 130, ax = 520, a = { x: ax, y: BED_Y + 3.55 * k, k, yaw: 90, rot: -90, dz: 0, owner: "man" }, pose = lieInBed(lt, { peek: 1, peekAt: 0.2, peekRise: 0.8, peekHold: 1.0, peekBack: 0.6, roll: 30, blinks: [1.5] }, MAN.prop), J = joints(MAN, pose, a).Jp;
+  const mat = `<rect x="30" y="${n(BED_Y + 0.4 * k)}" width="1020" height="${n(0.45 * k)}" rx="14" fill="#3a3654" stroke="#2a2840" stroke-width="4"/>`, pillow = `<ellipse cx="${n(J.head[0] - 0.1 * k)}" cy="${n(BED_Y + 0.25 * k)}" rx="${n(0.9 * k)}" ry="${n(0.2 * k)}" fill="#8a86b0" stroke="#2a2840" stroke-width="4"/>`;
+  return mat + pillow + drawFigure(BED, pose, a);
 });
 
 // ---- turn
 for (const [id, to] of [["turn-0-180", 180], ["turn-0-45", 45]]) def(id, 2, (lt, floor) => {
-  const a = place(MAN, KM, 540, 0, { floor }), pose = turn(lt, { from: 0, to, t0: 0.3, dur: 0.5 }, MAN.prop);
+  const a = place(MAN, KM, 540, 0, { floor }), pose = turn(lt, { from: 0, to, t0: to > 90 ? 0.3 : 0.2, dur: 0.9 }, MAN.prop)   // Sol r2 #14 #16: dur 0.9 (the half turn: the head and chest at most 25 deg per frame; the 45 turn: weight shift, then one foot at a time, 1.75 s);
   return drawFigure(MAN, pose, a.at) + footDots(a, pose);
 });
 
@@ -127,7 +148,7 @@ moveShot("crawl-side", 3.9, 90, 100, -2.0, 60, (lt) => crawl(lt, { steps: 3 }, M
 moveShot("crawl-34", 2.8, 45, 150, -2.0, 80, (lt) => crawl(lt, { steps: 2 }, MAN.prop));
 
 // ---- stairs: every tread is its own surface (tread0 = the floor / landing before the first riser), the feet log `on` the tread they stand on
-const SRUN = 1.1, SRISE = 0.5, SN = 5;   // the sole (1.0 hh) fits the tread; the move's default run is 0.75
+const SRUN = 1.3, SRISE = 0.5, SN = 5;   // the sole (1.0 hh) fits the tread with the ball at 0.55 x run (Sol r1 #22: heel and toe both on it); the move's default run is 0.75
 function stairsShot(id, dir, yaw, k, edge, rail = false) {
   const sg = dir === "up" ? 1 : -1, dur = 0.2 + SN * 0.7 + 0.2, z0 = 0.47 * MAN.prop.length;   // placeholder, replaced below
   void z0;
@@ -158,14 +179,8 @@ stairsShot("stairs-down-34", "down", 45, 120, 80);
 
 moveShot("hag-walk-side", 3.2, 90, 110, -0.5, 80, (lt) => hagWalk(lt, {}, "hag"), { ch: { name: "hag", prop: "hag", skin: MANNEQUIN, look: "legend" } });
 moveShot("stumble-side", 3.2, 90, 100, -0.8, 150, (lt) => stumble(lt, { t0: 0.64 }, MAN.prop));
-// fall from stand, then the crawl takes over from the crawl start pose (no pop: the contacts are the same points)
-{
-  const f0 = 0.3, fdur = 1.2;
-  moveShot("fall-side", 3.0, 90, 65, -1.2, 200, (lt) => {
-    const P0 = stand(f0, { contra: 1 }, MAN.prop), z0 = P0.feet.R.ball[2] - crawl(0, { z0: 0 }, MAN.prop).feet.R.ball[2];
-    return lt < f0 + fdur ? fall(lt, { t0: f0, dur: fdur, from: (tt) => stand(tt, { contra: 1 }, MAN.prop) }, MAN.prop) : crawl(lt - f0 - fdur, { z0, steps: 1 }, MAN.prop);
-  });
-}
+// fall from stand into a still hold on all fours (Sol r1 #28: the fall ends in the hold; it goes into the crawl only with o.then = "crawl"); k 90 (the fall takes 2.0 s, no joint over 0.6 hh per 1/12 s)
+moveShot("fall-side", 3.8, 90, 90, -1.2, 150, (lt) => fall(lt, { t0: 0.3 }, MAN.prop));
 moveShot("recoil-34", 2.5, 45, 130, -1.0, 200, (lt) => recoil(lt, { t0: 0.4 }, MAN.prop));
 
 // ---- the slim folklore sets (SPEC "Proportion sets"): legend look, mannequin skin
@@ -182,8 +197,9 @@ const SLIMS = [["slim", "slim"], ["slimWoman", "slimWoman"], ["slimChild", "slim
     });
     return s;
   });
+  // Sol r1 #31: k 115 and the centres 170 / 590 / 889 leave 0.8 hh of floor between the hands of neighbours (arm extents over the 2 s, measured: slim -1.06..1.50 hh, slimWoman -1.35..0.96, slimChild -0.84..1.24)
   def("slim-stand-front", 2, (lt, floor) => SLIMS.map((ch, i) => {
-    const a = place(ch, 150, [200, 540, 880][i], 0, { floor }), pose = stand(lt, { contra: i % 2 ? -1 : 1, blinks: [0.8 + 0.4 * i] }, ch.prop);
+    const a = place(ch, 115, [170, 590, 889][i], 0, { floor }), pose = stand(lt, { contra: i % 2 ? -1 : 1, blinks: [0.8 + 0.4 * i] }, ch.prop);
     return drawFigure(ch, pose, a.at) + footDots(a, pose);
   }).join(""));
 }

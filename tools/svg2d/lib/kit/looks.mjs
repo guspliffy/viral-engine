@@ -21,8 +21,9 @@ const legend = {
     const ring = ocSmooth(A.concat(B.reverse()), true, 10);
     return `<path d="${path(ring, true)}" fill="${fill}" stroke="${INK}" stroke-width="${LW}" stroke-linejoin="round"/>`;
   },
-  shape(pts, fill) {
+  shape(pts, fill, o = {}) {
     if (!pts || pts.length < 2) return "";
+    if (o.line === false) return `<path d="${path(ocSmooth(pts, true, 10), true)}" fill="${fill}" stroke="none"/>`;   // fill only (the hip disc over a tube's flat end)
     return `<path d="${path(ocSmooth(pts, true, 10), true)}" fill="${fill}" stroke="${INK}" stroke-width="${LW}" stroke-linejoin="round"/>`;
   },
   line(pts, w = LW, col = INK) {
