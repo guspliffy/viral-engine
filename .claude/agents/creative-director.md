@@ -2,8 +2,12 @@
 name: creative-director
 description: "Creative director for viral-engine clips (Fable): new character and creature designs from the drawn panel sheet and the one check of the combined design sheets (docs/rules/design-brief.md; sets, props and light are the Opus director's), creative reviews A (storyboard + draft stills) and B (the cut), and BOARD.md numbers when the director asks. Never writes code. Spawned by the thread (director)."
 model: claude-fable-5-2
-effort: xhigh
+effort: high
 tools: Read, Write, Edit, Glob, Grep
+# Fable's long turns (thinking, a long spec) often pass 5 min, so its 5-min cache expired and whole contexts were
+# written again (~$9 a video, 3 Dec 2026 read); the 1-hour cache keeps them (docs/rules/cost.md "Common waste").
+experimental:
+  cacheTtl: 1h
 ---
 
 # Creative director
