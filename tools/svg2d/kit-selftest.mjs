@@ -5,10 +5,12 @@
 //  3 determinism: draw(t) of kit-moves twice gives the same string, and in reverse order of t
 //  4 kit-moves passes armcheck, handcheck, headcheck, contactcheck, cutcheck: 0 WARN, except the EXPECTED list below (shot id + why)
 import { spawnSync } from "node:child_process";
+import { JOINTS } from "./lib/kit/body.mjs";
 import { ik2, REACH, PROPS, propOf, solve, add, sub, len, dist3, mv, Ry, GAITS, MANNEQUIN, DEMO, drawFigure, SHOULDERS, inPoly, stand, walk, sitToStand, reach, lieInBed, turn, blend, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil, unit, project, mul, handOf } from "./lib/kit.mjs";
 
 let fails = 0;
 const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL " + msg); } return c; };
+const D2R_ = Math.PI / 180;
 const HAND_TIP = { open: 280, palm: 290, grip: 200, point: 330, pinch: 250, hold: 190 };   // limbs.mjs HAND_TIP (hand-local units, 280 = one hand)
 const rnd = (() => { let a = 12345; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; })();
 
@@ -378,6 +380,46 @@ const MOVE_CASES = [
     const wy = (d) => solve(at(d), "adult").J.wristL[1]; if (!(wy(0.55) > wy(0.34) && wy(0.34) > wy(0.1))) say("recoil: the hands do not peak after the step has landed"); }
   ok(bad === 0, `2c: ${bad} problems`);
   console.log(`2c group C guards: ${samples} knee / speed samples + stand, stairs, hag, stumble, fall, recoil ${bad ? "FAIL" : "ok"}`);
+}
+
+// ---- 2d. Sol r2 joints (3 Dec 2026, MOVES.md Fix log "Sol r2 #35-#48"): where the body parts attach, every move x 9 sets x 3 yaws x every 1/6 s
+//   (a) hips: the thigh's first edge (two corners) lies inside the dome of radius legW/2 about the hip joint (no squared tab), the cover polygon holds the pelvis, the clip covers one thigh length, and the SVG of a leg
+//       carries its clip path (the thigh root hides under the hem at any leg angle)
+//   (b) shoulders: each sleeve root (the shoulder joint) is inside the torso outline (or within the cap radius of it) AND the outline's shoulder point on its side is at most 0.34 hh from it (the outline's shoulder points ARE the projected joints plus a yaw-ellipse margin, at every yaw / twist)
+//   (c) waist (yaw 45 and 90, the views the shots use; an end-on prone body at yaw 0 is degenerate and was before): the torso outline is one simple polygon whose turn at the waist vertices is at most the spine's own bend + WAIST_OVER deg (no diagonal seam / step when the chest folds)
+//   (d) elbows: the elbow disc is at least as wide as the tube there (round outer contour at a tight bend), the tight axis points sit within 0.25 of a bone from the elbow
+{
+  const WAIST_OVER = 30, ch = { name: "g", skin: MANNEQUIN, look: "legend" };
+  let bad = 0, nHip = 0, nSh = 0, nEl = 0, tightN = 0, maxShGap = 0, maxWaist = 0, minTight = 999, worstWaistWho = "";
+  const seen = new Set(), say = (m) => { bad++; const key = m.replace(/[\d.-]+/g, "#"); if (!seen.has(key) && seen.size < 30) { seen.add(key); console.log("  2d: " + m); } };
+  const segX = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+  for (const [name, f] of MOVE_CASES) for (const set of SETS) for (const yaw of [0, 45, 90]) for (let i = 0; i <= 18; i++) {
+    const t = i / 6, pose = f(t, set), at = { x: 500, y: 900, k: 100, yaw, dz: 0, owner: "g" }, c = { ...ch, prop: set }, svg = drawFigure(c, pose, at), who = `${name} ${set} yaw ${yaw} t ${t.toFixed(2)}`;
+    const nClip = (svg.match(/<clipPath id="kj-/g) || []).length; if (nClip !== 2) say(`${who}: ${nClip} hip clip paths (need 2)`);
+    for (const h of JOINTS.hips) {
+      nHip++; if (!(h.startHalf < h.r)) say(`${who} ${h.owner}: the thigh's first edge (half ${h.startHalf.toFixed(1)}) is not inside the dome (r ${h.r.toFixed(1)})`);
+      if (yaw > 0 && !inPoly(h.pelvis, h.cover)) say(`${who} ${h.owner}: the hip cover does not hold the pelvis`);
+      if (h.R < 0.9 * h.k * propOf(set).thigh) say(`${who} ${h.owner}: the hip clip is shorter than the thigh`);
+    }
+    for (const a of SHOULDERS) {
+      nSh++; const g = Math.hypot(a.edge[0] - a.joint[0], a.edge[1] - a.joint[1]) / a.k; maxShGap = Math.max(maxShGap, g);
+      maxShGap = Math.max(maxShGap, g);
+      if (!inPoly(a.joint, a.poly)) { let dm = 1e9; for (let q = 0; q < a.poly.length; q++) { const A = a.poly[q], B = a.poly[(q + 1) % a.poly.length], dx = B[0] - A[0], dy = B[1] - A[1], u = Math.max(0, Math.min(1, ((a.joint[0] - A[0]) * dx + (a.joint[1] - A[1]) * dy) / (dx * dx + dy * dy || 1))); dm = Math.min(dm, Math.hypot(A[0] + dx * u - a.joint[0], A[1] + dy * u - a.joint[1])); }
+        if (dm / a.k > 0.6 * propOf(set).armW) say(`${who} ${a.owner}: the shoulder joint is ${(dm / a.k).toFixed(2)} hh outside the torso outline (limit the cap radius ${(0.6 * propOf(set).armW).toFixed(2)})`); }
+      if (g > 0.34) say(`${who} ${a.owner}: the outline's shoulder point is ${g.toFixed(2)} hh beyond the sleeve root (limit 0.34)`);
+    }
+    if (yaw > 0) { const P_ = SHOULDERS[0].poly, N = P_.length, [u1_, u2_] = SHOULDERS[0].spine, bend = Math.acos(Math.max(-1, Math.min(1, u1_[0] * u2_[0] + u1_[1] * u2_[1]))) / D2R_; let simple = true;
+      for (let a = 0; a < N && simple; a++) for (let b = a + 2; b < N; b++) if (!(a === 0 && b === N - 1) && segX(P_[a], P_[(a + 1) % N], P_[b], P_[(b + 1) % N])) { simple = false; break; }
+      if (!simple) say(`${who}: the torso outline crosses itself`);
+      for (const vi of [4, 9]) { const p0 = P_[(vi + N - 1) % N], p1 = P_[vi], p2 = P_[(vi + 1) % N], a1 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), a2 = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]); let d = Math.abs(a2 - a1) / D2R_; if (d > 180) d = 360 - d; const base = SHOULDERS[0].straight[vi === 4 ? 0 : 1] + bend, over = d - base; if (over > maxWaist) { maxWaist = over; worstWaistWho = who; } if (over > WAIST_OVER) say(`${who}: the torso outline turns ${d.toFixed(0)} deg at the waist, its taper + the spine bend (${bend.toFixed(0)}) give ${base.toFixed(0)} (limit +${WAIST_OVER})`); } }
+    for (const e of JOINTS.elbows) {
+      nEl++; if (e.bend < 60) { tightN++; minTight = Math.min(minTight, e.bend); }
+      if (e.r < e.hw - 1e-6) say(`${who} ${e.owner}: the elbow disc (r ${e.r.toFixed(1)}) is narrower than the tube (${e.hw.toFixed(1)})`);
+      if (e.tight > 0.25 + 1e-9) say(`${who} ${e.owner}: the tight axis point is ${e.tight.toFixed(2)} of a bone from the elbow`);
+    }
+  }
+  ok(bad === 0, `2d joints: ${bad} problems`); ok(tightN > 20, `2d joints: only ${tightN} tight elbow bends sampled`);
+  console.log(`2d joints: ${nHip} thigh roots, ${nSh} sleeve roots (max outline-to-joint ${maxShGap.toFixed(2)} hh), waist turn over the spine bend max ${maxWaist.toFixed(0)} deg (${worstWaistWho}), ${nEl} elbows (${tightN} bends under 60 deg, tightest ${minTight.toFixed(0)} deg) ${bad ? "FAIL" : "ok"}`);
 }
 
 // ---- 3. determinism

@@ -6,6 +6,7 @@ import { LOOKS } from "./looks.mjs";
 import { MANNEQUIN } from "./skins.mjs";
 import { mittHand, attachedNeck, logArm } from "../limbs.mjs";
 import { logFoot } from "../contacts.mjs";
+import { smooth as ocSmooth } from "../oldcel.mjs";
 
 const ang = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) / D2R;   // screen angle of a -> b (0 = up, + clockwise)
 const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -15,6 +16,8 @@ const mixHex = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i,
 
 // the shoulder fix (Sol r1 #15, #21): every sleeve starts INSIDE the torso outline; SHOULDERS logs, per drawFigure call, each arm's start point and the torso polygon it must lie in (kit-selftest point-in-polygon)
 export const SHOULDERS = [];
+// the joint log (Sol r2, kit-selftest "2d joints"): per drawFigure call, hips = every thigh root (dome centre / radius, half width of the tube's first edge, the cover polygon it hides under), elbows = every elbow disc (radius, half width of the tube there, the bend between the bones, the distance of the tight axis points)
+export const JOINTS = { hips: [], elbows: [] };
 export const inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 
 // Mary's side-view shoe profile (legend-mary.mjs SIDEF): ball at 0,0, x forward, y up = negative, units of the foot length
@@ -34,7 +37,7 @@ export function handOf(ch, pose, at, S) {
 }
 
 export function drawFigure(ch, pose, at) {
-  SHOULDERS.length = 0;
+  SHOULDERS.length = 0; JOINTS.hips.length = 0; JOINTS.elbows.length = 0;
   const { J, Jp, T, Y, P } = joints(ch, pose, at), sk = ch.skin ?? MANNEQUIN, look = LOOKS[ch.look ?? "legend"], k = at.k, rot = at.rot ?? 0;
   const owner = at.owner ?? ch.name ?? "fig", sd0 = 100 + hashStr(owner), skin = sk.skinCol ?? "#c48a5e", skinS = mixHex(skin, "#3a1a10", 0.38);
   const top = sk.top ?? { col: "#8a2e3a", sleeve: 1 }, bot = sk.bottom ?? { kind: "trousers", col: "#4a4a6a" }, shoeS = sk.shoe ?? { col: "#2a2020", kind: "shoe" };
@@ -55,12 +58,32 @@ export function drawFigure(ch, pose, at) {
   // ---- skin hook: back (long hair, a cape), drawn first
   hook("back", hookCtx, -1e3);
 
+  // ---- the torso outline (computed before the legs: the hip cover below uses it)
+  // the chest level is never narrower than its own shoulder joints (+ 0.08 hh): a twisted, pitched or rolled chest (a turn, a crawl) keeps its joints inside the outline (Sol r1 #15, #21)
+  // Sol r2 #38 #40: the chest outline is cut to the PROJECTED shoulder joints plus a margin that follows the yaw ellipse (0.12 hh in front view, half the torso depth in side view), so the outline's shoulder points sit on the sleeve roots at every yaw / twist (the ellipse alone left a wide shoulder outline while the sleeves had already turned)
+  const shP = ["L", "R"].map((S) => xy(Jp["shoulder" + S])), shOff = shP.map((q) => (q[0] - che[0]) * R2[0] + (q[1] - che[1]) * R2[1]), shM = ex(0.12, P.torsoDepth / 2) * k, [jl, jr] = shOff[0] <= shOff[1] ? shP : [shP[1], shP[0]];
+  const sl = at2(jl, R2, -shM * (nearLeft ? asym : 1)), sr = at2(jr, R2, shM * (nearLeft ? 1 : asym));   // the outline's two shoulder points ARE the projected joints pushed out along the chest line by a margin that follows the yaw ellipse (0.12 hh in front view, half the torso depth in side view)
+  // Sol r2 #42: the waist level sits on the BISECTOR of the lower and upper spine segments (mitred, factor <= 1.5): the outline of the pelvis-waist and waist-chest segments bends as one line, so a chest folded forward (kneel-over, crawl) opens no diagonal seam and no step at the rear waist
+  const bv = [u1[0] + u2[0], u1[1] + u2[1]], bm = Math.hypot(bv[0], bv[1]), ub = bm > 1e-6 ? [bv[0] / bm, bv[1] / bm] : u1, Rb = rightOf(ub), mit = Math.min(1.5, 1 / Math.max(0.01, ub[0] * u1[0] + ub[1] * u1[1]));
+  const [wl, wr] = lvl(wai, Rb, [sW[0] * mit, sW[1] * mit]), [hl, hr] = lvl(pel, R1, sH);
+  const torsoPts = [at2(sl, u2, 0.02 * k), at2(mid(sl, sr, 0.28), u2, 0.14 * k), at2(mid(sl, sr, 0.72), u2, 0.14 * k), at2(sr, u2, 0.02 * k), wr, hr, at2(mid(hr, hl, 0.15), u1, -0.14 * k), at2(mid(hr, hl, 0.85), u1, -0.14 * k), hl, wl];
+  // what the waist turn of this outline would be with a straight spine (kit-selftest 2d: the bend adds only the spine's own bend to it): [right, left] from the offsets of the shoulder / waist / hip points along their own level lines
+  const straight0 = [[sr, che, R2, wr, wai, Rb, hr, pel, R1], [sl, che, R2, wl, wai, Rb, hl, pel, R1]].map(([a_, ca, Ra, b_, cb, Rb_, c_, cc, Rc]) => { const ea = (a_[0] - ca[0]) * Ra[0] + (a_[1] - ca[1]) * Ra[1], eb = ((b_[0] - cb[0]) * Rb_[0] + (b_[1] - cb[1]) * Rb_[1]) / mit, ec = (c_[0] - cc[0]) * Rc[0] + (c_[1] - cc[1]) * Rc[1], L2_ = d2(wai, che), L1_ = d2(pel, wai); return Math.abs(Math.atan2(ec - eb, L1_) - Math.atan2(eb - ea, L2_)) / D2R; });
+  // the hip cover: the torso outline grown 1.5 px, as a path (the legs are clipped by it near the hip)
+  let coverPts = null;
+  const hipCover = (() => { const cx = torsoPts.reduce((a_, q) => a_ + q[0], 0) / torsoPts.length, cy = torsoPts.reduce((a_, q) => a_ + q[1], 0) / torsoPts.length, g = torsoPts.map((q) => { const dx = q[0] - cx, dy = q[1] - cy, m = Math.hypot(dx, dy) || 1; return [q[0] + dx / m * 1.5, q[1] + dy / m * 1.5]; }); coverPts = ocSmooth(g, true, 10); return "M" + coverPts.map((q) => `${n(q[0])},${n(q[1])}`).join("L") + "Z"; })();
   // ---- legs
   const legCol = bot.kind === "trousers" ? bot.col : (bot.legCol ?? skin), under = bot.kind !== "trousers";
   const frontish = Math.abs(sY) < 0.5;
   for (const S of ["R", "L"]) {
     const hip = xy(Jp["hip" + S]), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
-    let s = look.tube([hip, kn, an], [P.legW * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) });
+    // Sol r2 #35-#48: the thigh root is a DOME of radius legW/2 about the hip joint (never a square top), and the part of the leg that lies inside the torso outline (grown 1.5 px) within one thigh length of the hip is clipped away: the thigh comes out from under the hem at any leg angle, yaw or lean
+    const rr = P.legW * k / 2, disc = (r_) => Array.from({ length: 16 }, (_, i) => [hip[0] + r_ * Math.cos(i * Math.PI / 8), hip[1] + r_ * Math.sin(i * Math.PI / 8)]);
+    // circle (outlined) under the tube, then the tube, then a fill-only disc over the tube's flat top edge: the root reads as a round hip
+    let s = look.shape(disc(rr), legCol, { seed: sd0 + (S === "L" ? 3 : 4) }) + look.tube([hip, kn, an], [P.legW * 0.88 * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) }) + look.shape(disc(rr * 0.97), legCol, { seed: sd0 + (S === "L" ? 3 : 4), line: false });
+    JOINTS.hips.push({ owner: `${owner}.${S}`, hip, r: rr, startHalf: P.legW * 0.88 * k / 2, R: P.thigh * k * 0.95, cover: coverPts, pelvis: pel, k });
+    const cid = `kj-${String(owner).replace(/[^A-Za-z0-9]/g, "_")}-${S}`, R_ = P.thigh * k * 0.95, BIG = "M-9999,-9999H9999V9999H-9999Z";
+    s = `<clipPath id="${cid}"><path clip-rule="evenodd" d="${BIG}${hipCover}"/><path clip-rule="evenodd" d="${BIG}M${n(hip[0] + R_)},${n(hip[1])}A${n(R_)},${n(R_)} 0 1 0 ${n(hip[0] - R_)},${n(hip[1])}A${n(R_)},${n(R_)} 0 1 0 ${n(hip[0] + R_)},${n(hip[1])}Z"/></clipPath><g clip-path="url(#${cid})">${s}</g>`;
     if (shoeS.kind === "boot") s += look.tube([an, mid(an, kn, 0.4)], [P.legW * 0.62 * k, P.legW * 0.7 * k], shoeS.col, { seed: sd0 + 5 });
     const ball = xy(Jp["ball" + S]), heel = xy(Jp["heel" + S]), toe = xy(Jp["toe" + S]), vy = Y + (ft.yaw ?? 0), sv = Math.sin(vy * D2R), cv = Math.cos(vy * D2R);
     const col = shoeS.kind === "bare" ? skin : shoeS.col, F = P.foot * k;
@@ -86,11 +109,6 @@ export function drawFigure(ch, pose, at) {
   // knees and palms that touch the floor (or a ledge): pose.contacts.{kneeL, kneeR, handL, handR} = { p: [x, y, z] the contact point, planted, on }
   if (at.floor) for (const [key, c] of Object.entries(pose.contacts ?? {})) { const q = project(c.p, at, Y, J.pelvis); logFoot({ owner: `${owner}.${key}`, at: [q[0], q[1] - q[2] * k * (at.dz ?? 0)], planted: !!c.planted, on: c.on ?? at.floor.id }); }
 
-  // ---- torso (one closed shape) and the bottom garment
-  // the chest level is never narrower than its own shoulder joints (+ 0.08 hh): a twisted, pitched or rolled chest (a turn, a crawl) keeps its joints inside the outline (Sol r1 #15, #21)
-  { const off = ["L", "R"].map((S) => { const q = xy(Jp["shoulder" + S]); return (q[0] - che[0]) * R2[0] + (q[1] - che[1]) * R2[1]; }); sSh[0] = Math.max(sSh[0], -Math.min(...off) + 0.08 * k); sSh[1] = Math.max(sSh[1], Math.max(...off) + 0.08 * k); }
-  const [sl, sr] = lvl(che, R2, sSh), [wl, wr] = lvl(wai, R1, sW), [hl, hr] = lvl(pel, R1, sH);
-  const torsoPts = [at2(sl, u2, 0.02 * k), at2(mid(sl, sr, 0.28), u2, 0.14 * k), at2(mid(sl, sr, 0.72), u2, 0.14 * k), at2(sr, u2, 0.02 * k), wr, hr, at2(mid(hr, hl, 0.15), u1, -0.14 * k), at2(mid(hr, hl, 0.85), u1, -0.14 * k), hl, wl];
   if (bot.kind === "skirt" || bot.kind === "robe") {   // hem points follow the knees so the legs move under it
     const hemY = bot.kind === "robe" ? P.ankle : bot.hem ?? 1.2, h3 = project([J.pelvis[0], hemY, J.pelvis[2]], at, Y, J.pelvis), kx = [Jp.kneeL[0], Jp.kneeR[0]];
     const x0 = Math.min(hl[0], hr[0], ...kx) - 0.3 * k, x1 = Math.max(hl[0], hr[0], ...kx) + 0.3 * k, hy = h3[1];
@@ -110,21 +128,28 @@ export function drawFigure(ch, pose, at) {
     else s += mittHand({ hand: { x: wr_[0], y: wr_[1] }, ang: hang, scale: handScale, skin: handSkin, pose: h.pose ?? "open", owner: own, headH: k, holds: h.holds, reach: h.reach, touch: h.touch, bar: h.bar });
     const widthAt = (len) => { const u = len / tot, e = l1 / tot; return u <= e ? aw * (1 + (0.85 - 1) * (u / e)) : aw * (0.85 + (0.7 - 0.85) * ((u - e) / (1 - e))); };
     // the sleeve starts 0.15 hh inside the torso toward the neck (marched toward the torso's centre until it is inside the outline), and a cap of radius 0.6 armW sits on the joint: no yaw, twist or roll can open a gap
-    const nk = xy(Jp.neck), dn = upv(sh, nk), cen = [torsoPts.reduce((a, q) => a + q[0], 0) / torsoPts.length, torsoPts.reduce((a, q) => a + q[1], 0) / torsoPts.length];
+    const nk = xy(Jp.neck), dn = upv(sh, nk), chestEdge = (q) => (d2(q, sl) <= d2(q, sr) ? sl : sr), cen = [torsoPts.reduce((a, q) => a + q[0], 0) / torsoPts.length, torsoPts.reduce((a, q) => a + q[1], 0) / torsoPts.length];
     let s0 = at2(sh, dn, 0.15 * k); for (let i = 0; i < 12 && !inPoly(s0, torsoPts); i++) s0 = mid(s0, cen, 0.25);
-    SHOULDERS.push({ owner: own, p: s0, joint: sh, poly: torsoPts });
+    SHOULDERS.push({ owner: own, p: s0, joint: sh, poly: torsoPts, edge: chestEdge(sh), across: R2, spine: [u1, u2], straight: straight0, k });
     const capR = aw * 0.6, cap = (col, sd_) => look.shape(Array.from({ length: 12 }, (_, i) => [sh[0] + capR * Math.cos(i * Math.PI / 6), sh[1] + capR * Math.sin(i * Math.PI / 6)]), col, { seed: sd_ });
-    const sub = (f) => {   // the sleeve axis from the shoulder to the share f of the arm
+    // Sol r2 #38 #40: the sleeve tube starts ON the shoulder joint (inside the cap, no flat end hooks into the chest) and a fill-only disc over its start hides the tube's end edge; s0 stays the logged point inside the torso
+    const capFill = (col, sd_) => look.shape(Array.from({ length: 12 }, (_, i) => [sh[0] + capR * 0.97 * Math.cos(i * Math.PI / 6), sh[1] + capR * 0.97 * Math.sin(i * Math.PI / 6)]), col, { seed: sd_, line: false });
+    // Sol r2 #45 #47: the elbow is a real hinge: the axis turns TIGHT around the elbow (a point 0.22 of a bone either side of it, so a shallow bend reads as an angle, not a bow) and a round elbow disc (outlined under the tube, fill-only over it) keeps the outer contour round at any bend, even a forearm doubled back along the upper arm
+    const el0 = Math.min(0.22, 0.5), elbowPts = (e) => { const a1 = mid(el, sh, el0), a2 = mid(el, e, el0); return { ax: [sh, a1, el, a2, e], w: [aw, widthAt(l1 * (1 - el0)), widthAt(l1), widthAt(l1 + el0 * d2(el, e)), widthAt(l1 + d2(el, e))] }; };
+    const armPart = (f, col, sdA, sdB) => {   // the sleeve / skin tube from the shoulder to the share f of the arm: { svg, end }
       const L = f * tot;
-      if (L <= l1) { const e = mid(sh, el, L / (l1 || 1)); return { ax: [s0, sh, mid(sh, e, 0.5), e], w: [aw, aw, widthAt(L / 2), widthAt(L)] }; }
-      const e = mid(el, wr_, (L - l1) / (l2 || 1)); return { ax: [s0, sh, el, e], w: [aw, aw, widthAt(l1), widthAt(L)] };
+      if (L <= l1 * 1.02) { const e = mid(sh, el, L / (l1 || 1)); return { svg: cap(col, sdA) + look.tube([sh, mid(sh, e, 0.5), e], [aw, widthAt(L / 2), widthAt(L)], col, { seed: sdB }) + capFill(col, sdA), end: e }; }
+      const e = mid(el, wr_, (L - l1) / (l2 || 1)), q = elbowPts(e), er = widthAt(l1) / 2, disc = (r_) => Array.from({ length: 12 }, (_, i) => [el[0] + r_ * Math.cos(i * Math.PI / 6), el[1] + r_ * Math.sin(i * Math.PI / 6)]);
+      if (f >= 0.999) { const u1_ = upv(el, sh), u2_ = upv(el, wr_); JOINTS.elbows.push({ owner: own, el, r: er, hw: widthAt(l1) / 2, bend: Math.acos(Math.max(-1, Math.min(1, u1_[0] * u2_[0] + u1_[1] * u2_[1]))) / D2R, tight: Math.max(d2(q.ax[1], el) / (l1 || 1), d2(q.ax[3], el) / (l2 || 1)), k }); }
+      return { svg: cap(col, sdA) + look.shape(disc(er), col, { seed: sdA + 5 }) + look.tube(q.ax, q.w, col, { seed: sdB }) + capFill(col, sdA) + look.shape(disc(er * 0.97), col, { seed: sdA + 5, line: false }), end: e };
     };
     let cuff = wr_, glove = wr_;
+    const sdS = S === "L" ? 1 : 2;
     if (sleeve < 0.999) {
-      s += cap(skin, sd0 + 40 + (S === "L" ? 1 : 2)) + look.tube([s0, sh, el, wr_], [aw, aw, widthAt(l1), widthAt(tot)], skin, { seed: sd0 + 30 + (S === "L" ? 1 : 2) });
-      if (sleeve > 0.01) { const q = sub(sleeve); s += cap(top.col, sd0 + 42 + (S === "L" ? 1 : 2)) + look.tube(q.ax, q.w, top.col, { seed: sd0 + 32 + (S === "L" ? 1 : 2) }); cuff = q.ax[q.ax.length - 1]; }
+      s += armPart(1, skin, sd0 + 40 + sdS, sd0 + 30 + sdS).svg;
+      if (sleeve > 0.01) { const q = armPart(sleeve, top.col, sd0 + 42 + sdS, sd0 + 32 + sdS); s += q.svg; cuff = q.end; }
       glove = null;
-    } else s += cap(top.col, sd0 + 40 + (S === "L" ? 1 : 2)) + look.tube([s0, sh, el, wr_], [aw, aw, widthAt(l1), widthAt(tot)], top.col, { seed: sd0 + 30 + (S === "L" ? 1 : 2) });
+    } else s += armPart(1, top.col, sd0 + 40 + sdS, sd0 + 30 + sdS).svg;
     const dep = (Jp["shoulder" + S][2] + Jp["elbow" + S][2] + Jp["wrist" + S][2]) / 3 + 0.35;
     put(dep, s);
     const trueLen = (P.ua + P.fa) * k, fore = Math.min(1, (l1 + l2) / trueLen);
