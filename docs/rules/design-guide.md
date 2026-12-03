@@ -59,6 +59,15 @@ folklore video looks like La Lechuza (ep02) and Night Marchers. Refs: project fi
 - **People** are drawn the legend.mjs way (`limb`, `headPath`, `eye`; woman / kid / keeper as the base); kit skins
   are for crime (`oldcel`), not folklore. **Creatures** reach the Lechuza owl's detail (feather by feather) and
   look like real danger.
+- **The monster is a shadow or a Sol design** (Jonny, 3 Dec 2026: "the monster/danger in the video is either a shadow or
+  rich in detail and scary looking designed by sol"): the danger is either only a shadow / silhouette (never a cheap
+  half-drawn creature), or Sol paints its reference sheets first (Fable's spec -> Sol -> Jonny picks -> Fable fits the
+  spec -> builders draw it, design-brief.md monster recipe). Code is never the first design of a creature.
+- **Sol designs the standout pieces first** (Jonny, 3 Dec 2026: "when we have scenery or want to create outstanding high
+  quality characters or sceneries sol should be asked to write a design we then can lean on. like we did with the
+  panel images for potatobrawl"): a hero character, the creature and the hero scenery (frame 0, the image-ladder
+  images) get Sol reference images before any code; builders and Fable's check lean on them like Jonny's PotatoBrawl
+  panels (images.md). Ordinary sets and props keep the code-first path.
 - **Big in frame:** close and medium shots carry the film; a wide shot only to place the threat.
 - **Two channels, two looks, never mixed** (Jonny, 3 Dec 2026: "the crime video should have their own style its the first
   style we figured out with the dancing plague. and the folklore should have the paintery style ... since we started both
