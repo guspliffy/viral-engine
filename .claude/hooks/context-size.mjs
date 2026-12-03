@@ -6,6 +6,8 @@
 import { openSync, readSync, fstatSync, closeSync } from "node:fs";
 
 const LINE = Number(process.env.CONTEXT_REPORT_AT || 150000);
+// Hard line (cost.md "Lock the look", 3 Dec 2026): Bodom and Erlking threads read the 150k note and ran on to 380k.
+const HAND = Number(process.env.CONTEXT_HANDOFF_AT || 200000);
 try {
   let raw = "";
   for await (const c of process.stdin) raw += c;
@@ -27,7 +29,14 @@ try {
     ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
     break;
   }
-  if (ctx >= LINE) {
+  if (ctx >= HAND) {
+    const k = Math.round(ctx / 1000);
+    console.log(
+      `CONTEXT ${k}k: PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Lock the look" rule 3). ` +
+      `Start no new work in this thread. Write the report now (NOTES.md STATE block: decisions, open items, files + ` +
+      `line ranges, cost so far) and ask for a fresh thread from it; only finish a step that is already running.`
+    );
+  } else if (ctx >= LINE) {
     const k = Math.round(ctx / 1000);
     console.log(
       `CONTEXT ${k}k (report line ${Math.round(LINE / 1000)}k, docs/rules/cost.md "The report"): every step now re-reads ${k}k. ` +

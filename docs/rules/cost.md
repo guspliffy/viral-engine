@@ -186,6 +186,55 @@ Ranked by $ a video, each with its prevention:
 Hooks self-test: `node tools/hooks/selftest.mjs`. Judged on the next new video with the per-phase cost lines: agents
 under ~130k, under 5 cache re-writes, no Opus builder without a named reason.
 
+## Lock the look before the build, hand over on time, render on the farm (Jonny, 3 Dec 2026, ON TRIAL)
+
+Jonny 3 Dec 2026 (21:38 Berlin): "how can these video take so long? thats also not acceptable" and "the videos were
+super expensive". Measured the same evening (each thread's usage record, list-price dollars):
+- **Lake Bodom $209 in 5 threads, ~9 h** (still drafting): story $3.8, code design $43.2 (look dropped 1.5 h later),
+  Hinterkaifeck restyle $77.8, Sol hero sets + traced plates route $45.0, board + draft $38.9.
+- **Erlking $198 in 5 threads, ~9 h** (still polishing): story $17.7, first libs $25.1 (below the new bar), painterly
+  restyle + Sol rounds 2-4 + traced king $93.1, parts + Sol checks (66 items) $56.1, polish $5.8.
+- **About $60-90 per video paid for work later thrown away**: both looks changed in the middle of the build (crime to
+  the Hinterkaifeck look #473, folklore to the Lechuza look #472), then the way to reach that look changed again
+  (Sol hero refs, then traced Sol plates/puppet parts #474). Each change re-did design, libs and sheets.
+- **About half of every dollar is re-reading context**: threads ended at 216-383k (cache reads ~450M tokens per
+  video). The 150k context hook only warns, and the environment still compacts at 384k (the 40 % setting is not set).
+- **Hours**: ~4-5 h per video went to the look changes and their card waits; a full board render took 2-2.5 h in one
+  container (~2-3 s a frame).
+
+The four rules:
+1. **Look lock before any build: Sol paints a few references and writes the build prompt** (Jonny 3 Dec 21:43
+   Berlin: "the sol backgrounds really were too much we should just do very strong images with sol and the main scary
+   character ... maybe we should create the images with sol and then let sol write a detailed prompt for you to
+   execute + the refference images"). In the story thread, after the story lock and before any design code, Sol
+   paints only (a) the main scary character (one sheet: full figure, face states, hands) and (b) the 3-5 strongest
+   images of the image ladder (frame 0 and the peaks), in the current look rule. For each, Sol also writes a build
+   prompt for our code builders: shapes and proportions, palette as hex, line weight, layer order front to back,
+   what moves and how, in svg2d terms (give Sol `tools/svg2d/API.md` section names). Jonny OKs the references once,
+   then the build starts. Builders code from reference + prompt; Fable designs the other people and does the one
+   check as before, reading Sol's prompt for the scary character instead of writing a new spec. One Sol compare round
+   per reference (coded frame next to the Sol image) replaces the Sol look rounds. **No Sol set plates for every
+   shot, no puppet parts on green, no tracing** by default (Bodom plates and the Erlking king cost ~$45-90 and 2-3 h
+   each with many hand steps). Every other set is code.
+2. **A new look rule during a build goes to the next video.** When Jonny sets a new look rule while a video is
+   building, the running video keeps its locked look. Only if Jonny asks for it on the running video, the card shows
+   each option's extra dollars and hours (from `get_session` and this section's numbers), and "next video" is the
+   recommended option. The look freeze after the draft (rule 2 of "The four rules") stays.
+3. **Hand over at 200k, render on the farm.** A director or build thread hands over at 200k at the latest: at 150k
+   the hook asks for the report, from 200k it tells the thread to stop new work and hand over now
+   (`.claude/hooks/context-size.mjs`). Full board and final renders go on the GitHub board-render farm
+   (`.github/workflows/board-render.yml`, push `render/<name>` with `render-job.json`; ~15 min on 20 runners instead
+   of ~2.5 h; the repo is public, so the runners cost nothing) once Erlking's test run proves it and the workflow is
+   on main; the thread does not wait in a loop, the run's end wakes it. Short checks and strips stay local.
+4. **No hand steps for Jonny.** Sol runs write into `D:\viral engine\out\sol-<video>\` on his PC. The results
+   come into the cloud with `device_stage_files` from a thread that did not start the Remote Control session (folder
+   tools stay gone in the thread that started it, 3 Dec), usually the coordinator; Jonny drags nothing. With only 3-5
+   references per video there is one fetch. If the fetch fails, the thread says so once and asks the coordinator.
+
+Expected per video (estimate, judged on the next new video's cost lines): look lock with Sol references + build
+prompt $60-90 and 3-5 h less, hand-over
+at 200k ~$30-40 less, farm ~2 h less. Judged on: no design thrown away, no PNG dragged by Jonny, no thread past 220k, render under 20 min.
+
 ## The trial
 
 - Starts with the next new video; the five running on 2 Dec (Mano Peluda, Bloody Mary, Aufhocker, Villisca, Setagaya)
