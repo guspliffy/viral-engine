@@ -1,6 +1,6 @@
-// The posted speed-up: POSTED_SPEED in posted-speed.mjs (1.12x since the Lake Bodom loop, 3 Dec 2026; was 1.05x
+// The posted speed-up: POSTED_SPEED in posted-speed.mjs (1.08x since the Lake Bodom loop, 3 Dec 2026; was 1.05x
 // from 1 Dec) is the default for every new video, so the draft Jonny sees is already at the posted speed.
-//   node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.12]   -> <final-1x>-1.12x.mp4 next to it (pitch kept)
+//   node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.08]   -> <final-1x>-1.08x.mp4 next to it (pitch kept)
 // Another speed only when Jonny asks for it for that video.
 import { spawnSync } from "node:child_process";
 import { POSTED_SPEED } from "./posted-speed.mjs";

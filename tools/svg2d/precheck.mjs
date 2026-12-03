@@ -3,7 +3,7 @@
 // over 17 videos, 28 Nov - 1 Dec: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light/colour jumps 22 %, small or
 // cropped figures 18 %, feet sliding 13 %; one item can be in two kinds).
 //   node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
-// --speed is the speed of the video file (a 1x draft: 1; a posted 1.12x file: 1.12); the opening check always judges
+// --speed is the speed of the video file (a 1x draft: 1; a posted 1.08x file: 1.08); the opening check always judges
 // the opening at POSTED_SPEED (posted-speed.mjs). Runs: scalecheck (the scene + --lib files), framecheck (the scene's probe), motioncheck
 // (SNAP, DEAD_HOLD, CUT_POP, with the scene's TIMELINE), armcheck (ARM_RATIO, ARM_LONG / SHORT, ELBOW_UP, CROSS, CUFF_GAP, ARM_POP
 // from the arms the board draws, no render), headcheck (NECK_GAP, NECK_LONG / SHORT, HEAD_TILT, HEAD_POP, NECK_POP from the heads the board draws, no render; a pose jump gets " + HEAD <kind>" in LOOK FIRST when headcheck sees a head or neck jump in the same shot and time), handcheck (HAND_ALONE, HAND_EDGE, HAND_SIZE, WRIST_BEND, HAND_IN_FACE,

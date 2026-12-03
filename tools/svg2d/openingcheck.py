@@ -1,5 +1,5 @@
 """Opening check (1 Dec 2026, from the El Coco legend): the first seconds must not read as one image.
-  python3 tools/svg2d/openingcheck.py <video.mp4> [--speed 1.12] [--until 10] [--hold 2.5] [--same 0.66] [--cuts 1.62,2.94]
+  python3 tools/svg2d/openingcheck.py <video.mp4> [--speed 1.08] [--until 10] [--hold 2.5] [--same 0.66] [--cuts 1.62,2.94]
 Jonny's rule (30 Nov, Strigoi final): "we still have the same image over the first 8 seconds ... max hold this for
 2.5 sec and then show a different angle". El Coco draft 1 met the cut count but cut between five crops of ONE roof
 composition, so it still read as one image; my sheet check caught it by eye, the builder's report said "cuts every
@@ -17,7 +17,7 @@ import numpy as np
 a = sys.argv[1:]
 if not a or a[0].startswith("-"):
     print(__doc__); sys.exit(2)
-video, opt, given = a[0], {"speed": 1.12, "until": 10.0, "hold": 2.5, "same": 0.66}, []
+video, opt, given = a[0], {"speed": 1.08, "until": 10.0, "hold": 2.5, "same": 0.66}, []
 for i in range(1, len(a) - 1, 2):
     k = a[i].lstrip("-")
     if k == "cuts": given = [float(x) for x in a[i + 1].split(",") if x.strip()]

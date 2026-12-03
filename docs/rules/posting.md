@@ -48,10 +48,10 @@ OPENER: A or B · STAKE LINE: "<the first narrator line>"
   (the engine folder moved there from `C:\...\Downloads\viral engine` on 1 Dec, the old path is offline); the thread
   asks for that folder with `device_request_folder_access` (approved for the project, no prompt) and copies the file in
   with `device_stage_files`. No Remote Control session is needed for the fetch.
-- **Posted speed 1.12x** (Lake Bodom loop, 3 Dec 2026; was 1.05x from El Coco, 1 Dec): five of the last six finals
+- **Posted speed 1.08x** (Lake Bodom loop, 3 Dec 2026; was 1.05x from El Coco, 1 Dec): five of the last six finals
   went out faster, three after his own speed ask (Tiktik 1.17, Banshee 1.10, Bodom 1.1235; Rio 1.15, Gardner 1.10,
   Krampus 1.05), so every new video
-  is posted at 1.12x, made once with `node tools/svg2d/speed.mjs <final-1x.mp4>` (default `POSTED_SPEED` in
+  is posted at 1.08x, made once with `node tools/svg2d/speed.mjs <final-1x.mp4>` (default `POSTED_SPEED` in
   `tools/svg2d/posted-speed.mjs`). Another speed only when he asks for it for that video.
 - After 1 hour the producer checks TikTok Studio for a "not eligible for For You" notice and the AI label.
 - Post every video on TikTok, Instagram Reels and YouTube Shorts (the same file); a long film goes to YouTube as a

@@ -396,7 +396,7 @@ at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 >    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). The same
 >    builder fixes the list in the same context, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
 >    One go from Jonny, asked with the story lock, covers every part check of the video.
-> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, the posted speed (1.12x), precheck clean
+> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, the posted speed (1.08x), precheck clean
 >    over the whole film (CUT_POP and the other cross-shot checks). It goes to Jonny as the video, not as a rough cut.
 > 3. **No Sol round after the draft** unless Jonny asks or sees a glitch himself; then only the named shots are fixed
 >    and re-rendered from the cache.

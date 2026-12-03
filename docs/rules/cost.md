@@ -130,7 +130,7 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
 | Design | `design-brief.md` (the process + checklist), `design-guide.md` A0 + the sections the subjects need | one Fable check passed; look frozen from the rough draft on |
 | Board by part + draft (builders, from the director's shot spec; Sol per part, draft = final) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | every part Sol-checked and fixed (one pass, rest OPEN), draft rendered on the farm, sent to Jonny as the final |
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
-| Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at the posted speed (1.12x), cover, post pack, ledger row with the thread's cost |
+| Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at the posted speed (1.08x), cover, post pack, ledger row with the thread's cost |
 
 ## Turn-by-turn read, 3 Dec 2026 (Banshee $109, Krampus $101 at the rough draft; ON TRIAL)
 

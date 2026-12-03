@@ -88,11 +88,11 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   opens on a new twist, fact or question that re-hooks the viewer (MrBeast: one storyline can't hold a long video
   alone). Put them at the block joins, and say in the outline what each one is.
 - **Aim for 90-120 s** (1 Dec 2026, producer: "generally we still should aim for 90-120sec for the video but we would
-  still need them to be interesting so the story needs to be told well"): posted length (1.12x, posting.md) of new videos; reached
+  still need them to be interesting so the story needs to be told well"): posted length (1.08x, posting.md) of new videos; reached
   with real scenes (a second act, a rule tested and broken, escalating scares), each passing the bored check. Script
   check: `tools/svg2d/hookcheck.mjs` notes a script under 90 s or over 120 s posted from its words.
 - **Plan new ideas at about 80 s** (20 Nov, older; the 90-120 s aim above wins): finished
-  videos were sped up 10-25 % then; since 3 Dec 2026 the posted speed is 1.12x (`docs/rules/posting.md`), and length
+  videos were sped up 10-25 % then; since 3 Dec 2026 the posted speed is 1.08x (`docs/rules/posting.md`), and length
   is fine when every beat is interesting (30 Nov: "the story just needs to be packed properly"). The extra length
   comes from real beats (another turn, a plant and payback), never padding, slow holds or repeated lines: a drop is a story problem, not a length problem.
 - **60 s+ videos: a turn every 10-20 s** (18 Nov, ON TRIAL, from the story study; a rule only once finished videos
