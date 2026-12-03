@@ -282,3 +282,97 @@ gallop keys as a black-fill strip at 360 px; frame 0 full size + its strip 0-2.5
 - Hat lost in 26 (default: yes, seen leaving; fallback: no hat in the film at all).
 - The red hood may recall Red Riding Hood (default: keep; red is the one colour that stays saturated in all 4 states).
 - Five daughters (default 5; three if the ring cannot keep 150 px heads).
+
+## 10. v4 addendum (Fable, 3 Dec)
+
+v4 shot numbers, seconds from the shot's start, 1 u = 1 cm. Sections 1-9 carry OLD numbers (DESIGN-SETS SHOT MAP,
+"old" column); this section wins. Void: dead "eyes closed", "never open dead eyes", "swing down not drawn", hat lost in 26.
+**Remap.** `night` 0 to 14, 0.3 at 31, 0.5 at 35, 1 from 39. `cold` 0 to 40, 0.5 at 43, 0.8 at 49, 1 from 55. `frost` 0.15
+at 15, 0.5 at 36, sleeve 40, 0.8 at 50; fist closed 13-57. LANTERN 1-34 (MOON 16-27), DARK 35-50, FARM LAMP 51-58.
+
+### 10.1 Sol's sheets: take / not
+- **1 king.** Take all of it but: two tooth rows (ONE row of 22, lens 3 u), the grin (corners level), nails, round
+  cold eyes with white.
+- **2 frame 0.** Take the colours and the elbow above the shoulder. Not: his size and place (section 8: head (336, 912),
+  crown to hem 642 px, torso 28 deg off upright), hood frost (none in 1; 3: a 12 u patch under the tips; 4: a 5 u band
+  on 20 u of the edge), round eyes, tricorn, rocking-horse legs.
+- **3 grab.** Take the cold face lit from below. Not: teeth, grin, round eyes, dark hair, tall hat. The grip must read
+  as HIS hand: wrist + 60 u of bare forearm from screen-left, 4 lobes round the sleeve, fist 6 u beyond.
+- **4 daughters.** Take hair, knot-holes, shift, no feet. Not: 5 splayed fingers (thumb + 3 lobes, side by side); frozen
+  human arms and toothed smile (two 9 u limbs, 3 stub twigs, a closed split, pollard outline).
+
+### 10.2 Missing poses (contacts named)
+**A. Lukas dies awake (54-55, held to 57).** H = the word "home".
+- 54 to H: `smile` 0 -> 0.35 by 0.9 s (corners up 1.2 u, lips parted 1 u), `open` 0.85, eyes on the father's, ONE blink
+  at 0.4 s (his last). H: fist halo r 9 -> 40 u in 4 frames, `#ffffff`, held 6, down in 15 to r 4 u; the breath puff
+  that starts on H thins for 0.8 s, none after; chest rise 0 from H+0.3 s.
+- Open but dead, in order: the gaze stops following (the father rocks, the eyes keep their H angle) · small glint out
+  at H+0.2 s, main glint gone by H+1.1 s; the lamp never puts one back (the father's eyes hold a warm one, `#ffc070`)
+  · pupil radius x1.6 in 0.8 s · lids sag to `open` 0.7, never under 0.6 (half-shut reads asleep) · `smile` eases to
+  0.25 and stays · head tips back 8 deg, then lags the father's rock by 0.15 s. No blink to 57; the father blinks 3 times.
+- 55: the face stays cold in the lamp (`#e3e1df` / `#9aa6c8`; warm only as a 1 u hood rim). Lash ticks 5 -> 9 per eye,
+  1.2 -> 2.5 u; a 0.4 u white line on each lower lid; a cheek fern from the lamp-side lid, 0 -> 14 u in 1.2 s; lips `#9a8fb0`.
+**B. King's hand, eyes to fist (50; 1.7 s).** One acting hand (it left the forearm before 49; 4 frost bands stay on the
+sleeve). 0.0 `cover`, 12 u over the brow, sinking · 0.5 stops 4 u over the open eyes, held 0.35 s · 0.85 cold smile in
+8 frames (corners up 1.5 u; his mouth in the top-left corner) · 0.85-1.45 the palm slides 45 u down, 3 u clear of the
+cheek · 1.45 new pose `rest`: palm on the back of the fist, 4 lobes draped over the knuckles toward the wrist, thumb
+under the little-finger side, no squeeze. Lukas never looks at it: `open` 1.3, jaw tremor 1 u at 10 Hz.
+**C. King's hand on the cloak (5; 2.5 s).** 0.0 `reach`, 8 u over the hood · 1.0-1.5 the father's RIGHT hand grips the
+cloak edge 10 u under the hood point and pulls it 25 u up and over; the king's hand lifts 6 u to let it pass · 1.6-1.9
+`rest` on the mound's top: palm flat, lobes down the side to the hidden cheek, cloth dented 1.5 u. No frost on the teal
+(cold rim only). The two hands end 6 u apart and never touch.
+**D. Daughters' cradle (23; 2.3 s).** 4 forearms + hands enter over the top and upper sides (elbows off frame), palms
+down, 25-40 u above his head, in front of the riders, touching no one. Each swings +-9 deg, period 2.4 s slowing to
+3.0, 0.2 s lag arm to arm (one wave). Lukas's head rocks +-4 deg on THEIR beat; `open` 0.8, 0.55, 0.35, 0.15, a step per
+swing end (0.6, 1.2, 1.8 s). 1.0 the king's `cover` hand enters top, 40 -> 6 u over the brow by 2.3; the arms part 10 deg.
+**E. Carry C, seated (16-19, 28-30).** Lukas across the saddle front, legs to the horse's RIGHT, back in the father's
+right arm: his LEFT hand is the forward one, the right fist inboard on his chest, under a cloak fold.
+- 17 tug: left hand `grip` on the cloak's front edge at the breastbone; tugs at 0.2 and 0.6 s, 4 u down in 0.12 s,
+  back in 0.2; head back 25 deg, `open` 1.1.
+- 19 horn (1.5 s; horn 9 u, cap 5 u): the father's LEFT hand (reins looped on the thumb) holds the boy's left wrist from
+  above · 0-0.35 presses the palm on the cap, 4 lobes curl round the front, thumb round the back · 0.35-0.7 slides
+  forward and closes over it; the boy's thumb and red cuff stay visible · 0.7 a 1 u squeeze · 0.8 `smile` 0.6 / 0.4.
+  The boy's breath: `#f4fbff` at 0.85, 1.2 s, sinking (the father's 0.4, 0.6 s, rising).
+**F. The father.**
+- 46 cut (1.0 s): a twig crosses 0.35-0.45; on the camera-side cheekbone, 4 u under the outer eye corner, a line 9 x
+  0.9 u slanting 25 deg to the ear, `#492555` (farm lamp `#7a2a4a`); a 1.4 u bead runs 6 u in 0.5 s. Head snaps 12 deg
+  away in 2 frames, no hand to it. It stays, dry, to 58.
+- 49 (2.5 s): carry B; the right elbow lifts the head 18 u, the RIGHT hand cups the jaw (thumb on the near cheekbone,
+  4 lobes under the jaw to the far ear); reins LEFT. Faces 14 u apart, his down 30 deg, the boy's up 35, bouncing as
+  ONE unit; `talk` 0.9, inner brows up 1.5 u (fear, not anger). Lukas `open` 0.2, forced to 0.7 at 1.6 s. The king's
+  `cover` hand enters past the far shoulder at 1.5 s.
+- 53 (1.0 s): `stand`, boy on both forearms (right under the shoulders, left under the knees); nose and mouth in the
+  hair above the brow (hood back 6 u); the visible eye shut, open laugh in the beard, shoulders shake 1.5 u at 5 Hz in
+  two 0.3 s bursts, one tear line; torso rocks +-5 deg, period 1.4 s.
+**G. Horse (own keys; never the kit's biped `stumble`).**
+- 28 slide (1.5 s): 0.3 both hinds slip 35 u forward in 0.35 s, hocks to 70 deg, croup drops 25 u (it sits), forelegs
+  braced, head up 20 deg, father leans BACK 15 deg · 0.65 hinds bite, croup up 15 u · 1.0 two steps.
+- 34 plunge (1.4 s): 0.0 heels in · 0.25 off the edge, K0 ball for 5 frames · 0.42 fores in to the knee (45 u) · 0.55
+  hinds in; then 3 bounds of 10 frames, legs hidden below knee and hock, forehand up 12 deg, neck low.
+- 36 scramble (1.4 s): fores on the bank, hinds in the water, body pitched up 25 deg; two digging strokes of 0.25 s,
+  each hoof slipping 8 u; 0.6 hinds up, one slips 12 u; level at 0.9. 12-16 streams off the belly for 1 s.
+- 48 stumble (1.0 s): 0-0.3 fog tongues with 4 lobes close on both hind cannons; at K2 the hinds drag 3 frames to
+  G-95, croup down 10 u, nose down 20 u · 0.45 the tongues stretch to 60 u threads and snap; back on 0.4 s by 1.0.
+**H. King up the leash (38; 1.9 s).** 0-0.4 a 30 u fog knot runs up the thread from the river · 0.4-1.0 he rises out of
+it crown first, 5 fog bands closing into the solid zone (rule 6 reversed), tilted 35 deg along the thread, reeled in:
+no stride, no bob · 1.0-1.4 level at screen-left, the lean, sweet face · 1.3 Lukas shakes his head twice (+-15 deg)
+and turns 70 deg into the coat. 32: `smile` 0, mouth closed, `offer` with no flower.
+**I. Lukas pries (37; 1.4 s).** Right fist knuckles up; the LEFT hand's lobe band hooks under the right lobes' tips ·
+0.15-0.45 pull: the lobes move 0 u, the whole fist is dragged 2 u and springs back · 0.5-0.9 harder, shaking 1 u at
+12 Hz · 0.9 it slips off 6 u · 1.0 clamps over the fist. Halo r 9 -> 14 -> 9 u once a second. The thread, from between
+ring and little lobe: sag 12 u -> straight in 4 frames at 0.9, fist pulled 4 u left.
+
+### 10.3 Kit sets, kit moves, own rigs
+- **Father** `slim`: `stand` (52-57), `turn` head + chest only (5), `reach` for every hand contact above. Seat =
+  `sitToStand`'s seated end pose, hips pinned to the horse's saddle point, head level. Keyed for this film: carries
+  A/B/C; the slide down (52: right leg over the pommel 0.2-0.6, 100 u down the flap, lands 0.95).
+- **Lukas** `slimChild`: never stands, no feet contacts, root pinned to the father's arm; `recoil` upper body (24, 41),
+  `lieInBed` head roll (carry B, dead weight), `reach` (4, 12, 17, 19, 37).
+- **Mother** `slimWoman`: `stand` (51), `walk` run then quiet (52-53), `reach` (lamp; 56 palm on her lips).
+- **Own rigs.** KING (hand via `skin.hand` + `logHand`): zero bob beside a 6 u bounce, constant arm length, sweet to
+  cold in 6 frames, banding (35), re-forming (38). DAUGHTERS x5: footless glide, heads locked on the boy, cradle,
+  12-frame freeze, knob turn (27). HORSE (hock + knee): gallop ball/line, canter (16-19: 0.5 s stride), walk, rear,
+  G's four, stop and heave (51).
+
+### 10.4 Defaults
+Hat on to 46; 46's branch lifts it out of the top of frame in frames 24-30; gone from 47. Dog in 51 unseen: no dog rig.
