@@ -48,9 +48,9 @@ const cell = (name, f) => CELLS.push({ name, f });
 // hand-reach), face centre at (24 % w, 34.5 % h), drawn BEHIND the horse layers; his fingertips are 25 u above the hood centre at t 0 and 8 u at t 1.8. The moon (disc 19 % of the frame height) is centred
 // 30 u above and 25 u right of his face centre (st.f0.moon). Ribbons: the puppet draws them in one group (no z-order option), so all trail behind the horse (OPEN: 3 in front of the hind legs, FIT item 28).
 const PXU = 4.6;
-const F0 = { k: PXU, gy: 1735, S: +(process.env.F0S ?? 0), kk: +(process.env.F0K ?? 1.22), na: +(process.env.F0NA ?? -25), nl: +(process.env.F0NL ?? 0.4), hy: +(process.env.F0HY ?? 0.34), moonR: 0.095 * 1920, father: [0.58 * 1080, 0.34 * 1920], head: [0.24 * 1080, 0.345 * 1920] };
+const F0 = { k: PXU, gy: 1735, S: +(process.env.F0S ?? 86), kk: +(process.env.F0K ?? 1.22), na: +(process.env.F0NA ?? -25), nl: +(process.env.F0NL ?? 0.4), hy: +(process.env.F0HY ?? 0.34), moonR: 0.095 * 1920, father: [0.58 * 1080, 0.34 * 1920], head: [0.24 * 1080, 0.345 * 1920] };
 F0.head[1] = (process.env.F0HY ?? 0.34) * 1920;
-F0.father[0] += F0.S; F0.moon = { x: F0.head[0] + 25 * PXU, y: F0.head[1] - 30 * PXU, r: F0.moonR };
+F0.father[0] += F0.S; F0.moon = EKP.frame0(0).moonDisc;   // fix-libs-1 (3 Dec): the king + moon come from EKP.frame0 (FIX 1: face (330, 720), k 0.70, moon r 182), the riders + horse S = 86 px right
 const sm01 = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 // the puppet placed so its face centre lands on headT and its reach arm points at tipT (the arm length is fixed: the tip lands on that ray)
 function aimKing(base, headT, tipT) {
@@ -73,12 +73,11 @@ function frame0(t = 0) {
   resetAll(); const { r, h, rd, th } = f0parts(t, hx);
   LK.mood(th);
   const hood = rd.AL.head, gap = 25 + (8 - 25) * sm01(t / 1.8), tipT = [hood[0], hood[1] - gap * PXU];
-  const base = { view: "34", head: "head-lure", arm: "reach", hand: "hand-reach", k: F0.kk, neckAngle: F0.na, neckLen: F0.nl, t, ribbons: true, mood: true, moon: [F0.moon.x, F0.moon.y] };
-  const kg = EKP.king(aimKing(base, F0.head, tipT));
+  const kg = EKP.king({ ...EKP.frame0(t), ribbons: true, mood: true, ...(process.env.F0AF ? { afterFan: JSON.parse(process.env.F0AF) } : {}) });   // layers { back, ribbons, arm }: the ribbons + the arm are drawn after the horse and the riders (FIX 3)
   LK.mood(th);
   const mt = kg.m.tip, gapU = Math.hypot(mt[0] - hood[0], mt[1] - hood[1]) / PXU;
   frame0.m = { t, head: kg.m.head, headPct: [+(kg.m.head[0] / 10.8).toFixed(1), +(kg.m.head[1] / 19.2).toFixed(1)], hood, tip: mt, tipGapUVertical: +((hood[1] - mt[1]) / PXU).toFixed(1), tipDistU: +gapU.toFixed(1), want: +gap.toFixed(1), moonPct: +(F0.moon.r * 2 / 19.2).toFixed(1), hx, S: F0.S, k: F0.kk, shoulder: kg.m.shoulder };
-  return page(r.layers.back + kg.svg + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.wristL, { by: "father.L" })}</g>` + r.layers.front, { lift: 0.3, vig: 0.1 });
+  return page(r.layers.back + kg.layers.back + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.wristL, { by: "father.L" })}</g>` + kg.layers.ribbons + kg.layers.arm + r.layers.front, { lift: 0.3, vig: 0.1 });
 }
 cell("1 frame 0 (forest side, LF, K1)", () => frame0(0));
 // the riding-close rig (shots 2-5): riders on the saddle, P-FOREST plate; kU 4.0 puts the father's head near the rig slot (640, 1000)

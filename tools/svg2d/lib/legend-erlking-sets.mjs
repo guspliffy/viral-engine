@@ -891,7 +891,9 @@ export function forest(cam, t = 0, st = {}) {
     if (wide) front += heroAlders(L, seedF, HA, off.mid, { moonX: mx });
     else if (F0) back += heroAlders(L, seedF, [{ ...HA[0], x: -110 }, ...HA.slice(1)], off.mid, { moonX: mx, only: [0, 1, 2] });   // frame 0: every hero trunk BEHIND the horse and the king (the muzzle at the right edge must not be hidden)
     else { back += heroAlders(L, seedF, [{ ...HA[0], x: -110 }, ...HA.slice(1)], off.mid, { moonX: mx, only: [0] }); front += heroAlders(L, seedF, HA, off.mid, { moonX: mx, only: [1, 2] }); }   // side: the near-left hero trunk moves to the frame edge (x -110, leaning in) and BEHIND the king (last in the back layer)
-    front += alder(L, wrap(F0 ? 4400 : 2000, off.near, 7830, -400), 1800, 3000, 190, seedF + 77, { lvl: 2, shade: mk(M.bark, M.barkS, 0.35) });
+    // FIX 2 (3 Dec): with st.f0 the near pass-by trunk's phase is shifted (raw position 14000 - off.near, drawn only while raw < 7830): it is far right of the frame (x = raw - 400 > 1175) until t 2.34 s
+    // and first covers x 300-760 at t 2.44-2.6 s, after the 2.01 s cut; the 1.5 s spacing (period 7830 px) is kept after it. Without st.f0 the phase is unchanged.
+    if (!F0 || 14000 - off.near < 7830) front += alder(L, wrap(F0 ? 14000 : 2000, off.near, 7830, -400), 1800, 3000, 190, seedF + 77, { lvl: 2, shade: mk(M.bark, M.barkS, 0.35) });
     const fy = F0 ? Math.round(0.5 * (gy - 1500)) : 0;   // frame 0: the foreground bands sink with the ground line, so the hooves stand on lit road and the bottom is not a black bar
     front += fogBand(L, 1640 + fy, 90, 66, { off: off.ground, count: 3, a: 0.72 });
     front += nearBank(1850 + fy, off.near, 500) + fgBand(1700 + fy, 540, off.near);

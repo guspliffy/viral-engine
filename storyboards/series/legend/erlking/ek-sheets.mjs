@@ -123,7 +123,7 @@ export const TRACE_POSES = [
 ];
 const tracePoses = () => { EKP.resetIds(); LK.mood(0); let b = "";
   TRACE_POSES.forEach((P, i) => { const cx = (i % 4) * 800, cy = Math.floor(i / 4) * 1000; let c = "";
-    if (P.id === "f0") { const f = EKP.frame0(0.9), r = EKP.king(f); c = `<svg x="119" y="0" width="562" height="1000" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#3a2f7a"/>${r.svg}<circle cx="${f.tipTarget[0]}" cy="${f.tipTarget[1]}" r="8" fill="none" stroke="#ff4040" stroke-width="3"/><circle cx="508" cy="730" r="10" fill="none" stroke="#40ff40" stroke-width="3"/></svg>`; }
+    if (P.id === "f0") { const f = EKP.frame0(0.9), r = EKP.king(f); c = `<svg x="119" y="0" width="562" height="1000" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#3a2f7a"/>${r.svg}<circle cx="${f.tipTarget[0]}" cy="${f.tipTarget[1]}" r="8" fill="none" stroke="#ff4040" stroke-width="3"/><circle cx="${f.hood[0]}" cy="${f.hood[1]}" r="10" fill="none" stroke="#40ff40" stroke-width="3"/></svg>`; }
     else if (P.id === "s2") [-6, 10].forEach((hr, j) => { c += cellAt(j * 400, 0, 400, 1000, KT({ view: "34", head: "profile", headRot: hr, arm: "reach", hand: "reach", ribbons: false, k: 1.5 }, "head", 170, 450).svg); });
     else if (P.id === "ice") { ["frost1", "frost2", "frost3", "frost4"].forEach((n, j) => c += EKP.frost(n, 110 + j * 190, 420, 1)); ["ice1", "ice2", "ice3", "ice4", "ice5", "ice6"].forEach((n, j) => c += EKP.ice(n, 80 + j * 125, 560, 1)); }
     else if (P.arm) { const w0 = EKP.arm({ ...P.arm, x: 0, y: 0 }).wrist; c = EKP.arm({ ...P.arm, x: P.at[0] - w0[0], y: P.at[1] - w0[1] }).svg; }   // at = the wrist
@@ -133,13 +133,25 @@ const tracePoses = () => { EKP.resetIds(); LK.mood(0); let b = "";
 const traceRibbons = () => { EKP.resetIds(); LK.mood(0); let b = "";
   for (let i = 0; i < 12; i++) b += cellAt(i * 300, 0, 300, 640, EKP.king({ view: "34", head: "lure", arm: "reach", hand: "offer", x: 150, y: 330, k: 0.5, t: i * 0.2 }).svg);
   return svgOf(3600, 640, b); };
-// the puppet in the forest frame-0 set (the set call of inFrame0 above, t moving), placed by EKP.frame0 (v6 frame-0 numbers), moon rim from the set's moon
-const TRACE_MOON = [259, 585];   // combined-sheets F0.moon
-const traceScene = (t) => { if (!ES) return ""; ES.resetIds(); const r = ES.forest(ES.CAM.side, t, { light: "LF", ph: 0 });   // EKP ids: reset once per sheet (12 cells share a page)
-  LK.mood(LK.STATE.LF); const kg = EKP.king({ ...EKP.frame0(t), moon: TRACE_MOON }).svg; LK.mood(LK.STATE.LF);
-  return `${r.layers.back}${kg}${r.layers.front}${ES.grade()}${ES.vignette()}${ES.defs()}`; };
+// the puppet in the forest frame-0 set (t moving), placed by EKP.frame0 (FIX 1 numbers: face (330, 720), k 0.70, moon r 182); the set gets st.f0 (horse stand-in x 700, k 4.6, FIX 2 trunk phase, the moon disc of frame0)
+const traceScene = (t, marks = false) => { if (!ES) return ""; ES.resetIds(); const f = EKP.frame0(t);   // EKP ids: reset once per sheet (cells share a page)
+  const r = ES.forest(ES.CAM.side, t, { light: "LF", ph: 0, f0: { horse: { x: 700, y: 1735, k: 4.6 }, moon: f.moonDisc, pool: { x: 760, y: 1765 }, king: { x: f.moon[0] - 115, y: f.moon[1] + 138, h: 134 } } });
+  LK.mood(LK.STATE.LF); const kg = EKP.king(f).svg; LK.mood(LK.STATE.LF);
+  const mk = marks ? `<circle cx="${f.hood[0]}" cy="${f.hood[1]}" r="9" fill="none" stroke="#40ff40" stroke-width="3"/><circle cx="${f.tipTarget[0]}" cy="${f.tipTarget[1]}" r="7" fill="none" stroke="#ff4040" stroke-width="3"/>` : "";
+  return `${r.layers.back}${kg}${r.layers.front}${ES.grade()}${ES.vignette()}${ES.defs()}${mk}`; };
 const traceInScene = () => { EKP.resetIds(); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${traceScene(0.9)}</svg>`; };
 const traceMotion = () => { EKP.resetIds(); let b = ""; for (let i = 0; i < 12; i++) b += `<svg x="${i * 310}" y="0" width="300" height="420" viewBox="0 300 750 1050" overflow="hidden">${traceScene(i * 0.2)}</svg>`; return svgOf(3720, 420, b); };
+// FIX 1 + 2: frame 0 0-2.4 s at 12 fps (29 frames, 5 x 6 cells 270 x 300 = the frame's y 500-1600), hood green, tip target red; the label is the frame number (no lettering in the video, a sheet may)
+const traceFrame0Strip = () => { EKP.resetIds(); let b = ""; for (let i = 0; i < 29; i++) b += `<svg x="${(i % 5) * 275}" y="${Math.floor(i / 5) * 305}" width="270" height="300" viewBox="0 500 1080 1200" overflow="hidden">${traceScene(i / 12, true)}</svg>`; return svgOf(1375, 1830, b); };
+// FIX 5: the neck at views 34 + side, k 1 and 2.2 (hue / value against the face); arm null, no ribbons
+const traceNeck = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  [["34", 1, 0], ["side", 1, 1], ["34", 2.2, 2], ["side", 2.2, 3]].forEach(([v, k, i]) => { const o = { view: v, head: v === "side" ? "whisper" : "lure", arm: null, arm2: null, ribbons: false, k }, r = KT(o, "head", 420, 520);
+    b += cellAt(i * 840, 0, 840, 1000, r.svg); });
+  return svgOf(3360, 1000, b); };
+// MISSING 1 headTurn: 12 cells at 12 fps (u = i / 11 over ~1 s), head-profile -> head-turn -> head-lure on the same neck
+const traceHeadTurn = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  for (let i = 0; i < 12; i++) b += cellAt(i * 360, 0, 360, 460, KT({ view: "34", headTurn: i / 11, arm: null, arm2: null, ribbons: false, k: 0.8, t: i / 12 }, "neck", 50, 270).svg);
+  return svgOf(4320, 460, b); };
 export const SHEETS = [
   { file: "creature-turnaround-v6", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v6", w: 2280, h: 3260, svg: heads },
   { file: "king-hands-v6", w: 2000, h: 560, svg: hands }, { file: "king-poses-v6", w: 4480, h: 3060, svg: poses }, { file: "king-phone-v6", w: 1800, h: 640, svg: phone }, { file: "king-hero-v6", w: 1600, h: 1100, svg: hero },
@@ -148,6 +160,7 @@ export const SHEETS = [
   { file: "trace-model", w: 1350, h: 2400, svg: traceModel }, { file: "trace-heads", w: 2800, h: 1600, svg: traceHeads }, { file: "trace-hands", w: 2700, h: 920, svg: traceHands },
   { file: "trace-poses", w: 3200, h: 3000, svg: tracePoses }, { file: "trace-ribbons-strip", w: 3600, h: 640, svg: traceRibbons },
   { file: "trace-in-scene", w: 1080, h: 1920, svg: traceInScene }, { file: "trace-motion-strip", w: 3720, h: 420, svg: traceMotion },
+  { file: "trace-frame0-strip", w: 1375, h: 1830, svg: traceFrame0Strip }, { file: "trace-neck", w: 3360, h: 1000, svg: traceNeck }, { file: "trace-headturn-strip", w: 4320, h: 460, svg: traceHeadTurn },
   // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
