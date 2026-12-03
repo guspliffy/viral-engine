@@ -8,9 +8,16 @@
   sets3 libs: crime-bodom-sets3 (B1 light/camKeys), bodom-s3-shore, -tent, -props, -2004, -rooms, -shots (+ sheets under out/bodom/sets3/);
   people: crime-bodom-hk-people.mjs drawTeen (c80fc75). Voices out/bodom/vo (L05 cut at 2.10 s; copy in project files vo/).
 - Kit fix DONE (kneel on HK sets, turn timing HK-only, prone nod -75 + binoc clearance, helmetOff dur (1.2 s ok to k 75 3/4), selftests all ok;
-  shot 33 K6 kneel-up 1.6 s; lieProne + helmetOff changed on kit sets too: SHEET-PENDING, into part Sol check). RUNNING at hand-off time:
-  teens fix round 1 (face shade curve, sleeve shade hue, Seppo cap peak + cap-off resting, bandage sling, no raised finger);
-  cast builder (crime-bodom-hk-cast.mjs: killerOutline K1-K6, Nils 62, carpenter, police, crowd, searcher, kiosk, judges, boys).
+  shot 33 K6 kneel-up 1.6 s; lieProne + helmetOff changed on kit sets too: SHEET-PENDING, into part Sol check). D7/D8 below are SUPERSEDED by the restyle (all people are HK kit skins).
+- Teens fix 1 DONE (curved face shade, same-hue garment shade, Seppo cap, chin sling, open hand). Sheets sent to Jonny 17:35 Berlin
+  (/mnt/project-files/videos/old-cartoon/crime-bodom/design-hk/teens-*-hk-v1.jpg); his look answer PENDING (no answer = frozen).
+- Cast DONE (crime-bodom-hk-cast.mjs: drawCast 15 ids, killerOutline(pose,t,o) stand/raise/push/arms, drawKiller k2/k4/k5/k6, close
+  hands, bareFoot, oldShoe knot, kioskKeeper; sheets out/bodom/hk-cast/cast-0.50.png, killer-0.50.png, moves/). Director read: side
+  cast reads HK (good). FIX LIST cast r1: (1) crowd side-view heads are blank pink blobs: give profiles nose/eye/ear/brow like the
+  teens' side view; (2) K5: one smooth flat outline, hide kit shoulder/hip disc bumps; (3) K4 head + collar read as a hat: sunk head
+  between hunched shoulders, forearm flat ON the canvas readable; (4) K2 real rubber boots (shaft, heel, tread, wet sheen, 3 drops),
+  not a slipper; (5) K3 + close hands less stubby (longer fingers, mitten-simple, clear thumb); (6) far-arm shade on all figures
+  (same hue darker); (7) judges stand (D6), not sit; (8) K1 push elbow 150 px.
 - B6 far sets DONE (bodom-s3-far.mjs farFrame/farCam; sheets out/bodom/sets3/far/sheet-1..3.png). Its assumptions 1-8 accepted (8a/8b/8c
   split, 8c + 25b cameras made, 34 on P2 timing). FIX for B5: 25a lifted moss flap too big at 0.7 m (pull camera back / smaller flap),
   blocky moss; 7 yellow track shoulder; 33 too pale inside the mask, K6 + blond hair must read; 8c forest edge dark; 32 glint match to 12;
