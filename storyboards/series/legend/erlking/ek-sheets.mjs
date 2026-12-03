@@ -37,12 +37,12 @@ const hands = () => { EK.resetIds(); LK.mood(0); let b = ""; const L = [["reach"
 // 4. poses (section 10.2 + frame 0). cells 560 x 1100
 export const POSES = [
   { yaw: 0, lean: 0, tilt: 12, armR: { pose: "offer" }, armL: { pose: "hang" } },                                   // 9 at the boy's ear (front reading)
-  { yaw: 90, lean: 28, tilt: 12, armR: { pose: "reach" }, armL: { pose: "hang" } },                                  // 1 / 5C reach
-  { yaw: 40, lean: 28, armR: { pose: "cover" }, armL: { pose: "hang" }, cold: 1, night: 1 },                          // 28 cover, cold
-  { yaw: 40, lean: 28, armR: { pose: "grip", w: [-18, 56, 70] }, armL: { pose: "hang" }, cold: 1, night: 1 },         // 24 grip
-  { yaw: 0, lean: 0, tilt: 12, armR: { pose: "reach", w: [-34, 4, 44] }, armL: { pose: "reach", w: [34, 4, 44] } },   // 19 arms open 20 deg
+  { yaw: 90, lean: 28, hook: 17, tilt: 12, armR: { pose: "reach", w: [101, 12, 0], pole: "up" }, armL: { pose: "hang", tipH: 95 } },   // v6 the hook (fix 1)                                  // 1 / 5C reach
+  { yaw: 40, lean: 28, hook: 17, armR: { pose: "cover" }, armL: { pose: "hang", tipH: 95 }, cold: 1, night: 1 },                          // 28 cover, cold
+  { yaw: 40, lean: 28, hook: 17, armR: { pose: "grip", w: [-18, 56, 70] }, armL: { pose: "hang", tipH: 95 }, cold: 1, night: 1 },         // 24 grip
+  { yaw: 20, lean: 0, tilt: 12, armR: { pose: "offer" }, armL: { pose: "hang" } },                                    // 19 the ford king (fix 10): offer + a hanging clawed hand, never symmetric
   { yaw: 90, lean: 0, armR: { pose: "offer" }, armL: { pose: "hang" }, cold: 0, night: 0.5 },                        // 21 / 35 profile (banding is an effect: not on the pose sheet, v4)
-  { yaw: 40, lean: 28, armR: { pose: "rest" }, armL: { pose: "hang" }, cold: 1, night: 1 },                           // 50B rest on the fist
+  { yaw: 40, lean: 28, hook: 17, armR: { pose: "rest" }, armL: { pose: "hang", tipH: 95 }, cold: 1, night: 1 },                           // 50B rest on the fist
 ];
 export function draw(t = 0) { EK.resetIds(); let b = ""; POSES.forEach((p, i) => { b += K({ y: 1040, k: 3.3, trainLen: 230, ...p, x: 280 + i * 560 }, t).svg; }); return svgOf(W, H, b); }
 const poses = () => { EK.resetIds(); let b = draw(1).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/^<rect[^>]*\/>/, "");
@@ -68,10 +68,12 @@ let ES = null;
 const inFrame0 = () => { if (!ES) return svgOf(1080, 1920, ""); ES.resetIds(); EK.resetIds(); const r = ES.forest(ES.CAM.side, 0, { light: "LF", ph: 0 });
   LK.mood(LK.STATE.LF); const kg = EK.king({ ...EK.frame0(0), threat: LK.STATE.LF }, 0).svg; LK.mood(LK.STATE.LF);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${r.layers.back}${kg}${r.layers.front}${ES.grade()}${ES.vignette()}${ES.defs()}</svg>`; };
+// 8. the turn (FABLE-CHECK-1 fix 4): 6 frames, sweet -> cold (EK.coldAt), night 1, lit from below by the fist
+const turn = () => { EK.resetIds(); let b = ""; for (let i = 0; i < 6; i++) { const c = EK.coldAt((i + 1) / 30, 0); b += KH({ x: 190 + i * 380, y: 420, k: 8.5, yaw: 20, tilt: 8 * (1 - c), cold: c, night: 1, below: 1, hairEnd: 22, threat: 0.85 }, 1).svg; } return svgOf(2280, 640, b); };
 export const SHEETS = [
-  { file: "creature-turnaround-v4", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v3", w: 2280, h: 3260, svg: heads },
-  { file: "king-hands-v3", w: 2000, h: 560, svg: hands }, { file: "king-poses-v4", w: 3920, h: 3060, svg: poses }, { file: "king-phone-v4", w: 1800, h: 640, svg: phone }, { file: "king-hero-v4", w: 1600, h: 1100, svg: hero },
-  { file: "king-in-frame0-v5", w: 1080, h: 1920, svg: () => inFrame0() },
+  { file: "creature-turnaround-v6", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v6", w: 2280, h: 3260, svg: heads },
+  { file: "king-hands-v6", w: 2000, h: 560, svg: hands }, { file: "king-poses-v6", w: 3920, h: 3060, svg: poses }, { file: "king-phone-v6", w: 1800, h: 640, svg: phone }, { file: "king-hero-v6", w: 1600, h: 1100, svg: hero },
+  { file: "king-in-frame0-v6", w: 1080, h: 1920, svg: () => inFrame0() }, { file: "king-turn-v6", w: 2280, h: 640, svg: turn },
   // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
