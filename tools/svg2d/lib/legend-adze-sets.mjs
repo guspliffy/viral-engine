@@ -64,6 +64,12 @@ const ell = (cx, cy, rx, ry, seed = 1, N = 16, amp = 0.06, rot = 0) => Array.fro
 const bil = (q, u, v) => { const t = [lerp(q[0][0], q[1][0], u), lerp(q[0][1], q[1][1], u)], b = [lerp(q[3][0], q[2][0], u), lerp(q[3][1], q[2][1], u)]; return [lerp(t[0], b[0], v), lerp(t[1], b[1], v)]; };
 const sub = (q, u0, u1, v0, v1) => [bil(q, u0, v0), bil(q, u1, v0), bil(q, u1, v1), bil(q, u0, v1)];
 const blobD = (pts) => LK.smoothPath(pts, true, 0.5);
+// FLAT NESTED DISCS (Sol ref 2 + 3, FIX-SETS-1 item 1): 3-4 concentric hand-cut ellipses, each one flat colour (the light-state colour), hard edge (the callers blur <= 2 px), lightest at the centre.
+// Same signature as LK.lightBlobs(x, y, radii (big to small), col, alphas, seed, squash); fewer than 4 radii get an inner disc added; alphas are lifted x1.35 (cap .62) so the steps read.
+const discs = (x, y, radii, col, alphas, seed = 1, squash = 1) => {
+  const r2 = radii.slice(), a2 = alphas.slice(); while (r2.length < 4 && r2.length > 1) { r2.push(r2[r2.length - 1] * 0.55); a2.push(Math.min(0.5, a2[a2.length - 1] + 0.08)); }
+  return r2.map((r, j) => `<path d="${blobD(ell(x, y, r, r * squash, seed + j * 31, 18, 0.03))}" fill="${col}" opacity="${n(Math.min(0.62, a2[j] * 1.35))}" style="mix-blend-mode:screen"/>`).join("");
+};
 // a painted form: hand-cut outline, base fill, hard tone patches clipped inside, ink
 function shape(pts, fill, tone, line, seed, o = {}) {
   const q = o.raw ? pts : cut(pts, seed, o.amp ?? 3, o.per ?? 70), d = o.smooth ? blobD(q) : D(q), cid = uid("c");
@@ -305,7 +311,9 @@ export function net(o) {
   if (tn > 0 && o.hole) { const h = o.hole; hs.push([[h.x - h.r * 2.6, h.y - h.r * 1.1], [h.x - h.r * 1.8, h.y + h.r * 0.4 + tn * h.r * 5], [h.x - h.r * 1.2, h.y - h.r * 0.9]], [[h.x + h.r * 1.8, h.y - h.r * 2.4], [h.x + h.r * 2.6 + tn * h.r, h.y + h.r * 1.2 + tn * h.r * 4], [h.x + h.r * 3.1, h.y - h.r * 1.6]]); hs.push(rag(h.x - h.r * 3.4, h.y + h.r * 2.8, h.r * 0.55, seed + 5, 6), rag(h.x + h.r * 0.4, h.y + h.r * 3.4, h.r * 0.7, seed + 6, 7)); }
   const d = D(hl) + hs.map((p) => D(p)).join("");
   let s = `<clipPath id="${cid}"><path d="${D(hl)}"/></clipPath><path d="${d}" fill="${M.net}" opacity="${full ? 0.15 : 0.26}" fill-rule="evenodd"/>`;
-  s += `<g clip-path="url(#${cid})">${LK.patches(bbox(hl), [M.netT], seed + 2, 4, 0.18)}`;
+  const pid = uid("m"); s += `<pattern id="${pid}" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0,0 L7,7 M7,0 L0,7" stroke="${M.netFold}" stroke-width="1" fill="none"/></pattern>`;   // sparse 7 px mesh hatch
+  s += `<g clip-path="url(#${cid})">${LK.patches(bbox(hl), [M.netT], seed + 2, 4, 0.18)}<path d="${d}" fill="url(#${pid})" opacity=".09" fill-rule="evenodd"/>`;
+  if (full) for (let i = 0; i < 4; i++) { const x = 130 + i * 270 + jit(seed + i * 3, 40), w = 70 + 30 * hash(seed + i); s += `<path d="M${n(x)},-20 Q${n(x + 30)},900 ${n(x - 20)},1950 L${n(x + w - 20)},1950 Q${n(x + w + 30)},900 ${n(x + w)},-20Z" fill="${M.netT}" opacity=".07"/>`; }   // soft vertical folds (shade bands)
   // 6-8 seeded folds from the ring to the skirt (never a grid)
   const nf = full ? 5 : 6 + Math.floor(hash(seed) * 3);
   for (let i = 0; i < nf; i++) {
@@ -320,6 +328,48 @@ export function net(o) {
   // the hole: loose threads, and the old darn a hand-span away (ochre thread, square)
   if (o.hole) { const h = o.hole; for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4, p0 = [h.x + Math.cos(a) * h.r * 0.9, h.y + Math.sin(a) * h.r * 0.8]; s += `<path d="M${n(p0[0])},${n(p0[1])} q${n(Math.cos(a) * h.r * 0.5)},${n(Math.sin(a) * h.r * 0.5 + h.r * 0.5)} ${n(jit(seed + i, h.r * 0.6))},${n(h.r * (0.8 + hash(seed + i)))}" fill="none" stroke="${M.netFold}" stroke-width="2" opacity=".6" stroke-linecap="round"/>`; } }
   if (o.darn) { const a = o.darn, z = a.s / 2; let dl = ""; for (let i = 0; i < 7; i++) dl += `<path d="M${n(a.x - z)},${n(a.y - z + (i + 0.5) * a.s / 7)} L${n(a.x + z)},${n(a.y - z + (i + 0.5) * a.s / 7 + jit(seed + i, 2))}" stroke="${M.ochre}" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>`; s += `<path d="${D([[a.x - z, a.y - z], [a.x + z, a.y - z + 2], [a.x + z - 1, a.y + z], [a.x - z + 2, a.y + z - 1]])}" fill="${M.net}" opacity=".3"/>${dl}<path d="${D([[a.x - z, a.y - z], [a.x + z, a.y - z + 2], [a.x + z - 1, a.y + z], [a.x - z + 2, a.y + z - 1]])}" fill="none" stroke="${M.ochreT}" stroke-width="2" opacity=".8"/>`; }
+  return s;
+}
+
+// boxNet(cam, o): FIX-SETS-1 item 2. A BOX net hung from a ring on a cord: top rectangle (visible rim + 4 corners), 4 side faces with 4 soft vertical folds each, the hem lying on the mat edge,
+//   a sparse diagonal mesh hatch (7 px, ~9 % alpha), faces .14 each (two faces seen through each other stay <= .35). o { top: [[x,y] x4 at h], hTop 150, base: [[x,y] x4 at the mat edge],
+//   ring: [3D ring points] or null, beam: [x,y,z] where the cord meets the beam, hole { x, y, r } px (on the E face) or null, torn 0..1, darn { x, y, s } or null, seed }
+function boxNet(cam, o) {
+  const seed = o.seed ?? 7, hT = o.hTop ?? 150, T = o.top.map(([x, y]) => [x, y, hT]), Bm = o.base.map(([x, y]) => [x, y, 1.5]), tn = o.torn ?? 0;
+  const P = (p) => { const q = cam.project(p); return [q.x, q.y]; }, ok = (p) => cam.depth(p) > 22;
+  const L3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const pid = uid("m"); let s = `<pattern id="${pid}" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0,0 L7,7 M7,0 L0,7" stroke="${M.netFold}" stroke-width="1" fill="none"/></pattern>`;
+  const rag = (cx, cy, r, sd, N = 9) => Array.from({ length: N }, (_, i) => { const a = i / N * 6.283 + jit(sd + i, 0.3), rr = r * (0.55 + 0.9 * hash(sd + i * 3)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.9]; });
+  const faces = [[0, 1], [1, 2], [2, 3], [3, 0]];   // N, E, S, W: top edge T[a]-T[b], hem Bm[a]-Bm[b]
+  const fp = (a, b, u, v) => L3(L3(T[a], T[b], u), L3(Bm[a], Bm[b], u), v);
+  const hs = []; if (o.hole) { const h = o.hole; hs.push(rag(h.x, h.y, h.r, seed + 1)); if (tn > 0) { hs.push([[h.x - h.r * 2.6, h.y - h.r * 1.1], [h.x - h.r * 1.8, h.y + h.r * 0.4 + tn * h.r * 5], [h.x - h.r * 1.2, h.y - h.r * 0.9]], [[h.x + h.r * 1.8, h.y - h.r * 2.4], [h.x + h.r * 2.6 + tn * h.r, h.y + h.r * 1.2 + tn * h.r * 4], [h.x + h.r * 3.1, h.y - h.r * 1.6]]); hs.push(rag(h.x - h.r * 3.4, h.y + h.r * 2.8, h.r * 0.55, seed + 5, 6), rag(h.x + h.r * 0.4, h.y + h.r * 3.4, h.r * 0.7, seed + 6, 7)); } }
+  const inside = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > pt[1]) !== (poly[j][1] > pt[1]) && pt[0] < (poly[j][0] - poly[i][0]) * (pt[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c; return c; };
+  // the top face (its underside seen from below) and the 4 sides
+  const topQ = cam.poly(T, 20), sides = faces.map(([a, b], i) => ({ i, a, b, q: cam.poly([T[a], T[b], Bm[b], Bm[a]], 20) }));
+  if (topQ.length > 2) s += `<path d="${D(topQ)}" fill="${M.net}" opacity=".12"/>`;
+  sides.forEach((f) => {
+    if (f.q.length < 3) return; const cid = uid("n"), mine = hs.filter((h) => h.length && inside(h[0], f.q)), d = D(f.q) + mine.map((h) => D(h)).join("");
+    s += `<clipPath id="${cid}"><path d="${D(f.q)}"/></clipPath><path d="${d}" fill="${M.net}" opacity=".14" fill-rule="evenodd"/><g clip-path="url(#${cid})">`;
+    s += `<path d="${d}" fill="url(#${pid})" opacity=".1" fill-rule="evenodd"/>`;
+    // 4 soft vertical folds: a shade band (netT .08) and a thin highlight line along a gently swaying curve
+    for (let k = 1; k <= 4; k++) {
+      const u0 = k / 5 + jit(seed + f.i * 9 + k, 0.025), pts = []; for (let j = 0; j <= 6; j++) { const v = j / 6, sw = Math.sin(v * 3.1 + k + f.i) * 0.012; const p3 = fp(f.a, f.b, u0 + sw, v), p3b = fp(f.a, f.b, u0 + sw + 0.07, v); if (ok(p3) && ok(p3b)) pts.push([P(p3), P(p3b)]); }
+      if (pts.length < 2) continue;
+      s += `<path d="${D(pts.map((p) => p[0]).concat(pts.map((p) => p[1]).reverse()))}" fill="${M.netT}" opacity="${n(0.08 + 0.02 * (k % 2))}"/><path d="${D(pts.map((p) => p[0]), false)}" fill="none" stroke="${M.netFold}" stroke-width="2" opacity="${n(0.38 + 0.12 * (k % 2))}" stroke-linecap="round"/>`;
+    }
+    s += "</g>";
+  });
+  // the hem lying on the mat edge: a rolled lip, short tucks
+  Bm.forEach((p, i) => { const q = Bm[(i + 1) % 4]; if (!ok(p) || !ok(q)) return; const a = P(p), b = P(q); s += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.netT}" stroke-width="6" opacity=".5" stroke-linecap="round"/><path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.netFold}" stroke-width="2" opacity=".6" stroke-linecap="round"/>`;
+    for (let j = 1; j < 14; j++) { const t = (j + jit(seed + i * 17 + j, 0.2)) / 14, m = L3(p, q, t), m2 = L3(m, [(o.base[0][0] + o.base[2][0]) / 2, (o.base[0][1] + o.base[2][1]) / 2, 1.5], 0.05); if (ok(m) && ok(m2)) { const u = P(m), w = P(m2); s += `<path d="M${n(u[0])},${n(u[1])} L${n(w[0])},${n(w[1])}" stroke="${M.netT}" stroke-width="2.4" opacity=".4" stroke-linecap="round"/>`; } } });
+  // top rim + corner edges (the readable box)
+  T.forEach((p, i) => { const q = T[(i + 1) % 4]; if (!ok(p) || !ok(q)) return; const a = P(p), b = P(q); s += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.netFold}" stroke-width="4" opacity=".75" stroke-linecap="round"/>`; if (ok(Bm[i])) { const c = P(Bm[i]); s += `<path d="M${n(a[0])},${n(a[1])} L${n(c[0])},${n(c[1])}" stroke="${M.netFold}" stroke-width="3" opacity=".6" stroke-linecap="round"/>`; } });
+  // the ring on its cord: ring over the box, 4 cords to the corners, one cord up to the beam
+  if (o.ring) { const rp = o.ring.filter(ok).map(P); if (rp.length > 3) s += `<path d="${D(rp)}" fill="none" stroke="${M.netFold}" stroke-width="4" opacity=".85"/>`; const rc = [0, 5, 9, 14].map((i) => o.ring[i % o.ring.length]); T.forEach((p, i) => { if (ok(p) && ok(rc[i])) { const a = P(rc[i]), b = P(p); s += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.netFold}" stroke-width="2" opacity=".55"/>`; } });
+    if (o.beam) { const b = P(o.beam), a = P(o.ring[0]), c = P(o.ring[Math.floor(o.ring.length / 2)]); s += `<path d="M${n(b[0])},${n(b[1])} L${n(a[0])},${n(a[1])} M${n(b[0])},${n(b[1])} L${n(c[0])},${n(c[1])}" stroke="${M.ochre}" stroke-width="3" opacity=".8"/>`; } }
+  // threads at the hole, the old darn (ochre, square) a hand-span away
+  if (o.hole) { const h = o.hole; for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4, p0 = [h.x + Math.cos(a) * h.r * 0.9, h.y + Math.sin(a) * h.r * 0.8]; s += `<path d="M${n(p0[0])},${n(p0[1])} q${n(Math.cos(a) * h.r * 0.5)},${n(Math.sin(a) * h.r * 0.5 + h.r * 0.5)} ${n(jit(seed + i, h.r * 0.6))},${n(h.r * (0.8 + hash(seed + i)))}" fill="none" stroke="${M.netFold}" stroke-width="2" opacity=".6" stroke-linecap="round"/>`; } }
+  if (o.darn) { const a = o.darn, z = a.s / 2; let dl = ""; for (let i = 0; i < 7; i++) dl += `<path d="M${n(a.x - z)},${n(a.y - z + (i + 0.5) * a.s / 7)} L${n(a.x + z)},${n(a.y - z + (i + 0.5) * a.s / 7 + jit(seed + i, 2))}" stroke="${M.ochre}" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>`; const sq = D([[a.x - z, a.y - z], [a.x + z, a.y - z + 2], [a.x + z - 1, a.y + z], [a.x - z + 2, a.y + z - 1]]); s += `<path d="${sq}" fill="${M.net}" opacity=".3"/>${dl}<path d="${sq}" fill="none" stroke="${M.ochreT}" stroke-width="2" opacity=".8"/>`; }
   return s;
 }
 
@@ -351,12 +401,25 @@ function marks(cam, w, count, seed, avoid, kind = "wall") {   // Sol's three-arc
   }
   return s;
 }
+function plaster(cam, w, count, seed, avoid) {   // FIX-SETS-1 item 4: finger-smoothed plaster strokes (curved tapered sweeps, 3 tones of the wall row, low contrast, never darker than the wall shade)
+  const cols = [mix(M.wall, M.wallLit, 0.3), M.wallT, mix(M.wall, M.wallT, 0.5)]; let s = "";
+  for (let i = 0; i < count; i++) {
+    const L = 22 + 55 * hash(seed + i * 3 + 2), u0 = lerp(0.03, 0.97, hash(seed + i * 3)) * WLEN[w], v0 = lerp(12, 205, hash(seed + i * 3 + 1)), am = (5 + 10 * hash(seed + i * 7)) * (i % 2 ? 1 : -1), pts = []; let bad = false, sc = 0;
+    for (let j = 0; j <= 4; j++) { const t = j / 4, P3 = WALL[w](Math.min(WLEN[w] - 2, u0 + L * t), v0 + Math.sin(t * 3.14 + i) * am + t * jit(seed + i * 5, 10)); if (cam.depth(P3) < 25) { bad = true; break; } const q = cam.project(P3); pts.push([q.x, q.y]); sc = q.s; }
+    if (bad || pts.every((p) => p[0] < -30 || p[0] > W + 30 || p[1] < -30 || p[1] > H + 30) || pts.some((p) => inBox(p[0], p[1], avoid))) continue;
+    const wd = clamp(sc * (2.2 + 2 * hash(seed + i * 11)), 4, 15);
+    s += `<path d="${LK.taper(pts, wd, wd * 0.25, wd * 0.5, seed + i)}" fill="${cols[i % 3]}" opacity=".7"/>`;
+  }
+  return s;
+}
 function tileBand(cam, w, u0, u1, v0, v1, seed) {   // ochre / turquoise / clay-red tiles with a small motif
   const cols = [M.tileOchre, M.tileTurq, M.tileRed], m = [M.tileTurq, M.tileOchre, M.tileOchre], tw = 16, nt = Math.max(1, Math.round((u1 - u0) / tw)); let s = "";
+  const bk = cam.poly([WALL[w](u0, v1 + 2), WALL[w](u1, v1 + 2), WALL[w](u1, v0 - 2), WALL[w](u0, v0 - 2)], 20); if (bk.length > 2) s += `<path d="${D(bk)}" fill="${M.tileRed}" opacity=".5"/>`;   // painted backing + ochre border lines
+  for (const v of [v0 - 2, v1 + 2]) { const l = cam.poly([WALL[w](u0, v + 0.5), WALL[w](u1, v + 0.5), WALL[w](u1, v - 0.5), WALL[w](u0, v - 0.5)], 20); if (l.length > 2) s += `<path d="${D(l)}" fill="${M.ochre}" opacity=".8"/>`; }
   for (let i = 0; i < nt; i++) {
     const a = u0 + (u1 - u0) * i / nt, b = u0 + (u1 - u0) * (i + 1) / nt, q = cam.poly([WALL[w](a, v0), WALL[w](b, v0), WALL[w](b, v1), WALL[w](a, v1)], 20); if (q.length < 4) continue;
     const c = [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2], sz = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * 0.27, q2 = [0, 1, 2, 3].map((j) => [lerp(c[0], q[j][0], 0.55), lerp(c[1], q[j][1], 0.55)]);
-    s += `<path d="${D(q)}" fill="${cols[(i + Math.floor(hash(seed) * 3)) % 3]}" stroke="${M.wallL}" stroke-width="2"/><path d="${D(q2)}" fill="${m[(i + 1) % 3]}" opacity=".9"/><circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(2, sz))}" fill="${cols[(i + 2) % 3]}"/>`;
+    s += `<path d="${D(q)}" fill="${cols[(i + Math.floor(hash(seed) * 3)) % 3]}" stroke="${M.wallL}" stroke-width="2"/><path d="${D(q2)}" fill="${m[(i + 1) % 3]}" opacity=".9"/>${i % 2 ? `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(2, sz))}" fill="${cols[(i + 2) % 3]}"/>` : [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => `<circle cx="${n(c[0] + dx * sz * 1.9)}" cy="${n(c[1] + dy * sz * 1.9)}" r="${n(Math.max(1.4, sz * 0.45))}" fill="${cols[(i + 2) % 3]}"/>`).join("") + `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(1.6, sz * 0.6))}" fill="${cols[(i + 2) % 3]}"/>`}`;
   }
   return s;
 }
@@ -368,11 +431,17 @@ function doorIn(cam, o) {   // the door seen from inside on the E wall: planks, 
   if (open > 0) s += shape(q, M.dawn, M.dawn2, M.skyD, seed + 2, { raw: true, ink: 3, np: 2 });
   const lq = open > 0 ? [bil(q, 0, 0), bil(q, 1 - 0.7 * open, -0.04 * open), bil(q, 1 - 0.7 * open, 1 + 0.06 * open), bil(q, 0, 1)].map((p, i) => i === 1 || i === 2 ? [p[0], p[1] + (i === 1 ? -50 : 90) * open] : p) : q;
   const hinge = (q2) => { let sh = ""; for (const v of [0.14, 0.78]) { const p = bil(q2, 0.9, v), r = bil(q2, 1, v); sh += `<path d="${D([p, r, [r[0], r[1] + 22], [p[0], p[1] + 22]])}" fill="${M.doorL}"/>`; } return sh; };
+  const dks = cam.project(WALL.E(180, 95)).s;   // px per u at the door itself (the iron dots were sized from the leaf's 2D edge: huge scalloped blobs in the floor view)
   let inn = ""; for (let i = 1; i < 5; i++) { const a = bil(lq, i / 5, 0), b = bil(lq, i / 5, 1); inn += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.doorL}" stroke-width="3" opacity=".9"/>`; }
   for (let i = 0; i < 5; i++) inn += `<path d="${D(sub(lq, i / 5, (i + 1) / 5, 0, 1))}" fill="${i % 2 ? M.doorT : M.door}" opacity=".35"/>`;
-  for (const v of [0.18, 0.8]) { const br = sub(lq, 0, 1, v - 0.045, v + 0.045); inn += `<path d="${D(br)}" fill="${M.doorT}" stroke="${M.doorL}" stroke-width="2.5"/>`; for (let i = 0; i < 6; i++) { const c = bil(lq, (i + 0.5) / 6, v); inn += `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(3, Math.hypot(lq[1][0] - lq[0][0], lq[1][1] - lq[0][1]) * 0.014))}" fill="${M.doorL}"/>`; } }
-  const kh = bil(lq, 0.2, 1 - 95 / 175), ks = Math.hypot(lq[1][0] - lq[0][0], lq[1][1] - lq[0][1]) / 80; inn += `<circle cx="${n(kh[0])}" cy="${n(kh[1])}" r="${n(3.2 * ks)}" fill="${M.thatchL}"/><path d="M${n(kh[0])},${n(kh[1])} v${n(7 * ks)}" stroke="${M.thatchL}" stroke-width="${n(2.2 * ks)}" stroke-linecap="round"/><ellipse cx="${n(kh[0])}" cy="${n(kh[1] + 3 * ks)}" rx="${n(6 * ks)}" ry="${n(8 * ks)}" fill="none" stroke="${M.wallWarm}" stroke-width="1.6" opacity=".35"/>`;
+  for (const v of [0.18, 0.8]) { const br = sub(lq, 0, 1, v - 0.045, v + 0.045); inn += `<path d="${D(br)}" fill="${M.doorT}" stroke="${M.doorL}" stroke-width="2.5"/>`; for (let i = 0; i < 6; i++) { const c = bil(lq, (i + 0.5) / 6, v); inn += `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(2.5, 1.45 * dks))}" fill="${M.doorL}"/>`; } }
+  const kh = bil(lq, 0.2, 1 - 95 / 175), ks = dks; inn += `<circle cx="${n(kh[0])}" cy="${n(kh[1])}" r="${n(3.2 * ks)}" fill="${M.thatchL}"/><path d="M${n(kh[0])},${n(kh[1])} v${n(7 * ks)}" stroke="${M.thatchL}" stroke-width="${n(2.2 * ks)}" stroke-linecap="round"/><ellipse cx="${n(kh[0])}" cy="${n(kh[1] + 3 * ks)}" rx="${n(6 * ks)}" ry="${n(8 * ks)}" fill="none" stroke="${M.wallWarm}" stroke-width="1.6" opacity=".35"/>`;
   s += shape(lq, M.door, M.doorT, M.doorL, seed + 3, { raw: true, ink: 3.5, np: 2, in: inn }) + hinge(lq);
+  return s;
+}
+function thresholdIn(cam, seed) {   // the threshold: a wooden sill on the floor across the foot of the door, its inner edge lit (FIX-SETS-1 item 3); drawn after the floor
+  let s = ""; const th = cam.poly([[340, 136, 0], [336.5, 136, 0], [336.5, 224, 0], [340, 224, 0]], 14);
+  if (th.length > 2) { const e = cam.poly([[337.5, 136, 0], [336.5, 136, 0], [336.5, 224, 0], [337.5, 224, 0]], 14); s += shape(th, M.beam, M.beamT, M.beamL, seed + 7, { raw: true, ink: 2.5, np: 0 }); if (e.length > 2) s += `<path d="${D(e)}" fill="${M.ochre}" opacity=".7"/>`; }
   return s;
 }
 function shutterIn(cam, o) {   // the S wall shutter (u 250-320, sill 110, top 165): planks, 5 panels, 2 bars, nails; o.slits 0..1 = dawn slivers between the planks
@@ -380,6 +449,10 @@ function shutterIn(cam, o) {   // the S wall shutter (u 250-320, sill 110, top 1
   const seed = o.seed ?? 6; let inn = "", s = shape([bil(q, -0.06, -0.08), bil(q, 1.06, -0.08), bil(q, 1.06, 1.08), bil(q, -0.06, 1.08)], M.beam, M.beamT, M.beamL, seed, { raw: true, ink: 3, np: 1 });
   for (let i = 0; i < 5; i++) { const pq = sub(q, i / 5 + 0.008, (i + 1) / 5 - 0.008, 0.02, 0.98); inn += `<path d="${D(pq)}" fill="${i % 2 ? M.shutterT : M.shutter}" stroke="${M.shutterL}" stroke-width="2.2"/>`; if (o.slits) inn += `<path d="${D(sub(q, (i + 1) / 5 - 0.016, (i + 1) / 5 + 0.002, 0.02, 0.98))}" fill="${M.dawn}" opacity="${n(o.slits)}"/>`; }
   for (const v of [0.28, 0.72]) { inn += `<path d="${D(sub(q, 0, 1, v - 0.06, v + 0.06))}" fill="${M.shutterT}" stroke="${M.shutterL}" stroke-width="2.5"/>`; for (let i = 0; i < 4; i++) { const c = bil(q, (i + 0.5) / 4, v), r = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * 0.018; inn += `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(2, r))}" fill="${M.shutterL}"/>`; } }
+  for (let i = 0; i < 5; i++) for (const uu of [0.3, 0.7]) { const p = bil(q, (i + uu) / 5, 0.04), r = bil(q, (i + uu + 0.04) / 5, 0.96); inn += `<path d="M${n(p[0])},${n(p[1])} L${n(r[0])},${n(r[1])}" stroke="${M.shutterL}" stroke-width="2" opacity=".35"/>`; }
+  // a wooden bar across both leaves, longer than the shutter, ochre ties, two pegs
+  const bar = [bil(q, -0.16, 0.44), bil(q, 1.16, 0.44), bil(q, 1.16, 0.56), bil(q, -0.16, 0.56)];
+  inn += shape(bar, M.beam, M.beamT, M.beamL, seed + 2, { raw: true, ink: 2.8, np: 0 }) + [0.04, 0.96].map((u) => { const c = bil(q, u, 0.5); return `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(3, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * 0.02))}" fill="${M.ochre}" stroke="${M.beamL}" stroke-width="2"/>`; }).join("");
   return s + `<g>${inn}</g>`;
 }
 function shelfOn(cam, o) {   // N wall shelf at 100 u (u 20-110): board + two brackets, a calabash, folded cloth, the sister's red ties
@@ -418,7 +491,7 @@ export function room(c, t, opts = {}) {
     const q = cam.poly([WALL[w](0, 0), WALL[w](Lw, 0), ...top.map(([u, v]) => WALL[w](u, v))], 20); if (q.length < 3) continue;
     const lit = (LI === "SMOKE" || LI === "TRUE") ? `<path d="${D(q)}" fill="${M.wallLit}" opacity="${LI === "SMOKE" ? 0.8 : 0.45}"/>` : "";
     let inn = LK.dabs(bbox(q), 26, sd + w.charCodeAt(0), [M.wallT, M.wallL], 60, 7, 0.28) + lit;
-    inn += marks(cam, w, 30 * o.marks, sd * 7 + w.charCodeAt(0), A);
+    inn += plaster(cam, w, 26, sd * 5 + w.charCodeAt(0), A) + marks(cam, w, 30 * o.marks, sd * 7 + w.charCodeAt(0), A);
     if (w === "E" || w === "S") inn += tileBand(cam, w, 0, w === "E" ? 140 : 250, 120, 132, sd + 3) + (w === "E" ? tileBand(cam, w, 220, 300, 120, 132, sd + 4) : tileBand(cam, w, 320, 340, 120, 132, sd + 5));
     if (w === "N") inn += shelfOn(cam, { seed: sd + 2 });
     if (w === "S") inn += shutterIn(cam, { slits: LI === "DAWN" ? 0.75 : 0, seed: sd + 4 });
@@ -431,6 +504,7 @@ export function room(c, t, opts = {}) {
   const bq = cam.poly(planEll(285, 237, 46 * (0.8 + 0.3 * Math.max(0.4, ash)), 52 * (0.8 + 0.3 * Math.max(0.4, ash)), 0.2), 14);
   if (bq.length > 2) fin += `<path d="${D(bq)}" fill="${mix(M.floor, M.floorL, 0.6)}" opacity="${n(0.28 + 0.6 * ash)}"/><path d="${D(cam.poly(planEll(279, 241, 28, 32, 0.2), 14))}" fill="${M.floorL}" opacity="${n(0.2 + 0.4 * ash)}"/>`;
   B += shape(fq, M.floor, M.floorT, M.floorL, sd + 40, { raw: true, ink: 0, in: fin, np: 5, pa: 0.5 });
+  B += thresholdIn(cam, sd + 5);
   // ---- beams (W-E, 215 u)
   for (const y of [75, 150, 225]) { const sg = clipSeg(cam, [0, y, 215], [340, y, 215]); if (!sg) continue; const a = cam.project(sg[0]), b = cam.project(sg[1]); B += beamS([a.x, a.y], [b.x, b.y], 12 * a.s, 12 * b.s, sd + y); }
   // ---- floor props, far to near
@@ -438,6 +512,7 @@ export function room(c, t, opts = {}) {
   const flat = (X, Y, f) => { const p = P3(X, Y); if (cam.depth([X, Y, 0]) > 25) add(p.z, () => f(p)); };
   flat(305, 40, (p) => { place("pot", 305, 40); B += prop("pot", p.x, p.y, p.s, { seed: sd + 61 }); });
   flat(40, 250, (p) => { B += prop("smallPot", p.x, p.y, p.s, { seed: sd + 71 }); });
+  flat(150, 288, (p) => { B += prop("smallPot", p.x, p.y, p.s, { seed: sd + 72 }); }); flat(212, 17, (p) => { B += prop("smallPot", p.x, p.y, p.s, { seed: sd + 73 }); }); flat(238, 22, (p) => { B += prop("smallPot", p.x, p.y, p.s * 0.8, { seed: sd + 74 }); });   // clay pots on the floor (item 4)
   if (o.bowl !== false) flat(315, 100, (p) => { place("bowl", 315, 100); B += prop("bowl", p.x, p.y, p.s, { oil: o.bowl ?? 1 }); });
   if (o.coconut !== false) flat(315, 120, (p) => { place("coconut", 315, 120); B += prop("coconut", p.x, p.y, p.s, { state: o.coconut ?? "whole" }); });
   place("lamp", 322, 238); place("ash", 285, 237); place("door", 340, 180); place("mat", 65, 125); place("jar", 45, 45);
@@ -456,24 +531,26 @@ export function room(c, t, opts = {}) {
     const hp = P3(122, 150, 35), dp = P3(122, 128, 46), hr = (o.hole ?? 1) * 4.5 * hp.s;
     if (o.view === "wide") F += net({ full: true, hole: { x: hp.x, y: hp.y, r: hr }, darn: { x: hp.x - 15 * hp.s, y: hp.y + 4 * hp.s, s: 8 * hp.s }, torn: netMode === "torn" ? 1 : 0, seed: sd + 7 });
     else {
-      const ring = planEll(65, 125, 30, 30, 205, 18).map((p) => { const q = cam.project(p); return [q.x, q.y]; }), base = [[-2, 24, 1], [132, 24, 1], [132, 226, 1], [-2, 226, 1]].map((p) => { const q = cam.project(p); return [q.x, q.y]; }), bm = cam.project([65, 150, 215]);
-      F += net({ ring, base, hole: { x: hp.x, y: hp.y, r: hr }, darn: { x: hp.x - 13 * hp.s, y: hp.y + 3 * hp.s, s: 8 * hp.s }, torn: netMode === "torn" ? 1 : 0, seed: sd + 7, beam: [bm.x, bm.y] });
+      const ring3 = planEll(65, 125, 30, 30, 205, 18), bm3 = [65, 150, 215], he = P3(128.4, 150, 35), da = P3(128.4, 126, 42);   // the hole + darn sit on the box's E face (the door side, the sister's side)
+      F += boxNet(cam, { top: [[6, 30], [124, 30], [124, 220], [6, 220]], hTop: 150, base: [[-2, 24], [130, 24], [130, 226], [-2, 226]], ring: ring3, beam: bm3, hole: { x: he.x, y: he.y, r: (o.hole ?? 1) * 4.5 * he.s }, darn: { x: da.x, y: da.y, s: 8 * da.s }, torn: netMode === "torn" ? 1 : 0, seed: sd + 7 });
+      hp.x = he.x; hp.y = he.y; hp.s = he.s;
     }
     at.hole = { x: hp.x, y: hp.y, k: hp.s }; at.net = { x: P3(65, 125, 205).x, y: P3(65, 125, 205).y, k: hp.s };
   }
   if (o.torch) F += prop("torch", o.torch.x, o.torch.y, o.torch.k ?? 4.7, { rot: o.torch.rot ?? 0, t });
   // ---- light (screen blend). One warm source per room shot: lamp OR fire OR torch
   const lamp = P3(322, 238, 8), glow = o.glow ?? { x: ({ wide: 330, net: P3(45, 45, 12).x, floor: 540, corner: 540 })[o.view], y: ({ wide: 1180, net: P3(45, 45, 12).y, floor: 1180, corner: 1230 })[o.view], r: 220 };
-  const lampPool = () => { const s = lamp.s; return LK.lightBlobs(lamp.x, lamp.y + 8 * s, [27 * s, 17 * s], M.lampPool, [0.28, 0.4], sd + 11, 0.24) + (o.view === "floor" || lamp.x > -100 ? LK.lightBlobs(lamp.x, lamp.y - 12 * s, [24 * s, 15 * s], M.wallWarm, [0.1, 0.16], sd + 12, 1) : ""); };
+  const lampPool = () => { const s = lamp.s; return discs(lamp.x, lamp.y + 8 * s, [27 * s, 17 * s], M.lampPool, [0.28, 0.4], sd + 11, 0.24) + (o.view === "floor" || lamp.x > -100 ? discs(lamp.x, lamp.y - 12 * s, [24 * s, 15 * s], M.wallWarm, [0.1, 0.16], sd + 12, 1) : ""); };
   const blur = (inner, px_) => `<g filter="url(#asb${px_})">${inner}</g>`;
-  const softDefs = `<defs><filter id="asb13" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter><filter id="asb16" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>`;
+  const softDefs = `<defs><filter id="asb13" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="asb5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter><filter id="asb16" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter></defs>`;
   if (LI === "LAMP") L += lampPool();
-  if (LI === "GLOW") L += lampPool() + blur(LK.lightBlobs(glow.x, glow.y, [glow.r * 2, glow.r * 1.35, glow.r * 0.8], M.glow, [0.2, 0.28, 0.38], sd + 13, 0.9), 13);
-  if (LI === "FEED") L += lampPool() + blur(LK.lightBlobs(glow.x, glow.y, [160 * 1.8, 160 * 1.2, 160], M.feed, [0.2, 0.28, 0.36], sd + 14, 0.9), 13);
-  if (LI === "TRUE") { const f = P3(185, 125); L += lampPool() + blur(LK.lightBlobs(f.x, f.y, [290 * 1.6, 290, 290 * 0.6], M.chest, [0.1, 0.16, 0.2], sd + 15, 105 / 290), 13) + LK.lightBlobs(f.x, f.y - 420, [330, 220], M.chest, [0.07, 0.09], sd + 16, 1.3); }
-  if (LI === "FIRE") { const p = P3(322, 238), s = p.s, d = o.view === "floor" ? 1 : -1; L += blur(LK.lightBlobs(p.x + d * 37 * s, p.y - 4 * s, [475, 330, 200], M.firePool, [0.2, 0.26, 0.3], sd + 17, 235 / 475), 16); }
-  if (LI === "TORCH" && o.torch) L += blur(LK.lightBlobs(o.torch.x, o.torch.y - 40 * (o.torch.k ?? 4.7), [300, 200, 110], M.firePool, [0.2, 0.26, 0.32], sd + 18, 1), 13);
-  if (LI === "SMOKE" || LI === "DAWN") { const g = P3(285, 237); if (spark > 0) L += LK.lightBlobs(g.x + 1.2 * g.s, g.y - 7 * g.s, [(o.sparkHalo ?? 90), (o.sparkHalo ?? 90) * 0.5], M.glow, [0.14, 0.22], sd + 19, 1); }
+  const poolOn = (col, r, al, sdp) => blur(discs(glow.x, glow.y, [r * 1.5, r * 1.0, r * 0.62, r * 0.34], col, al, sdp, 0.9), 13) + blur(discs(glow.x, glow.y + r * 0.8, [r * 1.7, r * 1.15, r * 0.7], col, [al[0] * 0.8, al[1] * 0.8, al[2] * 0.8], sdp + 5, 0.24), 13);   // nested discs on the wall + a flat floor pool under them
+  if (LI === "GLOW") L += lampPool() + poolOn(M.glow, glow.r * 1.1, [0.2, 0.26, 0.32, 0.38], sd + 13);
+  if (LI === "FEED") L += lampPool() + poolOn(M.feed, 160, [0.2, 0.26, 0.32, 0.38], sd + 14);
+  if (LI === "TRUE") { const f = P3(185, 125); L += lampPool() + blur(discs(f.x, f.y, [290 * 1.6, 290, 290 * 0.6], M.chest, [0.1, 0.16, 0.2], sd + 15, 105 / 290), 13) + discs(f.x, f.y - 420, [330, 220], M.chest, [0.07, 0.09], sd + 16, 1.3); }
+  if (LI === "FIRE") { const p = P3(322, 238), s = p.s, d = o.view === "floor" ? 1 : -1; L += blur(discs(p.x + d * 37 * s, p.y - 4 * s, [475, 330, 200], M.firePool, [0.2, 0.26, 0.3], sd + 17, 235 / 475), 16); }
+  if (LI === "TORCH" && o.torch) L += blur(discs(o.torch.x, o.torch.y - 40 * (o.torch.k ?? 4.7), [300, 200, 110], M.firePool, [0.2, 0.26, 0.32], sd + 18, 1), 13);
+  if (LI === "SMOKE" || LI === "DAWN") { const g = P3(285, 237); if (spark > 0) L += discs(g.x + 1.2 * g.s, g.y - 7 * g.s, [(o.sparkHalo ?? 90), (o.sparkHalo ?? 90) * 0.5], M.glow, [0.14, 0.22], sd + 19, 1); }
   if (LI === "SMOKE") {
     const g = P3(285, 237); let sm = "";
     for (let i = 0; i < 16; i++) { const cx = g.x + jit(sd + i * 3, 240) + i * 18, cy = g.y - 150 - hash(sd + i * 5) * 700 - i * 14, r = 24 + hash(sd + i * 7) * 70, a = hash(sd + i) * 6.28; sm += shape([[cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.6], [cx + Math.cos(a + 1.9) * r * 1.1, cy + Math.sin(a + 1.9) * r * 0.7], [cx + Math.cos(a + 3.3) * r * 0.5, cy + Math.sin(a + 3.3) * r * 0.3], [cx + Math.cos(a + 4.4) * r * 0.9, cy + Math.sin(a + 4.4) * r * 0.5]], M.smoke, M.smokeT, M.smokeL, sd + i, { raw: true, smooth: true, ink: 2, np: 1 }); }
@@ -481,7 +558,7 @@ export function room(c, t, opts = {}) {
     F += sm;
   }
   if (LI === "DAWN") for (let i = 0; i < 5; i++) { const u = 254 + i * 14, q = cam.poly([[u, 296, 0], [u + 7, 296, 0], [u - 24, 196, 0], [u - 31, 196, 0]], 14); if (q.length > 2) L += `<path d="${D(q)}" fill="${M.dawn}" opacity=".5" style="mix-blend-mode:screen"/>`; }
-  const lift = o.lift ?? 0.55 * clamp((TH - 0.25) / 0.75);   // a violet haze (Sol's #2F2A6E) keeps the drained states off near-black (A8)
+  const lift = o.lift ?? (TH > 0.2 ? 0.12 + 0.86 * clamp((TH - 0.25) / 0.75) : 0);   // a violet haze (Sol's #2F2A6E) keeps the drained states off near-black (A8)
   if (lift > 0.01) L = `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>` + L;
   if (L) L = softDefs + L;
   const tf = (s) => cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`;
@@ -525,7 +602,7 @@ const tileRow = (xs, y0, h, seed, ln) => {   // square ochre / turquoise / clay-
 };
 const leafD = (x, y, len, ang, wid) => { const ca = Math.cos(ang), sa = Math.sin(ang), mx = x + ca * len * 0.46, my = y + sa * len * 0.46, nx = -sa * wid, ny = ca * wid; return { d: `M${n(x)},${n(y)} Q${n(mx + nx)},${n(my + ny)} ${n(x + ca * len)},${n(y + sa * len)} Q${n(mx - nx)},${n(my - ny)} ${n(x)},${n(y)}Z`, half: `M${n(x)},${n(y)} Q${n(mx + nx)},${n(my + ny)} ${n(x + ca * len)},${n(y + sa * len)}Z`, tip: [x + ca * len, y + sa * len] }; };
 const bandPoly = (y0, y1, seed, amp = 7) => cut([[-40, y0], [300, y0], [700, y0], [1120, y0], [1120, y1], [-40, y1]], seed, amp, 90);
-const softD = `<defs><filter id="asb13" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter></defs>`;
+const softD = `<defs><filter id="asb13" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="asb5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
 const keyholePoly = (cx, cy, k, seed) => {   // 2.5 x 5 u keyhole centred at (cx, cy): round top (r 1.25 u) + a tapering slot
   const r = 1.25 * k, cc = cy - 1.25 * k, pts = [];
   for (let i = 0; i <= 12; i++) { const a = Math.PI - 1.2 + (Math.PI + 2.4) * i / 12; pts.push([cx + Math.cos(a) * r, cc + Math.sin(a) * r]); }
@@ -587,16 +664,20 @@ export function doorOutside(c, t, opts = {}) {
   B += LK.ink(kd, Math.max(2.5, 0.12 * k), sd + 77, 0.3, M.thatchL);
   // ---- light: inside glow leaking, and the firefly's ribbon sliding into the keyhole
   const R = o.glow?.r ?? (med ? 130 : 300);
-  if (lit > 0.02) L += `<g filter="url(#asb13)">${LK.lightBlobs(kx, ky, [R * 1.6 * lit, R * 1.05 * lit, R * 0.55 * lit], M.glow, [0.12, 0.18, 0.28], sd + 80, 1.05)}</g>`;
+  if (lit > 0.02) L += `<g filter="url(#asb13)">${discs(kx, ky, [R * 1.6 * lit, R * 1.05 * lit, R * 0.55 * lit], M.glow, [0.12, 0.18, 0.28], sd + 80, 1.05)}</g>`;
   if (o.slide != null) {
     const s0 = clamp(o.slide), sx = o.glow?.x ?? kx - (med ? 330 : 400), sy = o.glow?.y ?? ky - (med ? 60 : 70), amp = med ? 18 : 45, N = 12, pts = [];
     for (let j = 0; j <= N; j++) { const u = lerp(s0, 1, j / N); pts.push([lerp(sx, kx, u), lerp(sy, ky, u) + Math.sin(u * Math.PI * 2) * amp * (1 - u)]); }
-    const wsc = Math.sqrt(1 - s0) * (med ? 0.23 : 1), w0 = lerp(60, 26, s0) * wsc, w1 = 26 * (med ? 0.23 : 1) * Math.min(1, wsc * 1.4 + 0.2);
+    const sc = med ? 0.23 : 1, w0 = lerp(78, 54, s0) * sc, w1 = Math.max(1.8, 5 * sc);   // FIX-SETS-1 item 8: a short TAPERED stream, wide at the firefly, thin at the hole
     if (s0 < 0.97) {
-      const tail = pts[0], hr = R * (1 - s0 * 0.7);
-      L += `<g filter="url(#asb13)">${LK.lightBlobs(tail[0], tail[1], [hr * 1.5, hr, hr * 0.55], M.glow, [0.12, 0.2, 0.3], sd + 81, 1)}${LK.lightBlobs(kx, ky, [hr * 0.7], M.glow, [0.16], sd + 82, 1.1)}</g>`;
-      for (let j = 0; j < 3; j++) { const q = pts[Math.min(N, 1 + j * 3)], r = (med ? 3 : 11) * (1.2 - 0.3 * j); F += `<ellipse cx="${n(q[0] + jit(sd + j, 8))}" cy="${n(q[1] - (med ? 8 : 38) - j * (med ? 4 : 14))}" rx="${n(r)}" ry="${n(r * 1.35)}" fill="${M.glow}" opacity=".9"/>`; }
-      F += `<path d="${LK.taper(pts, w0, w1, med ? 3 : 12, sd + 83)}" fill="${M.glow}" opacity=".95"/><path d="${LK.taper(pts, w0 * 0.45, w1 * 0.5, med ? 1 : 5, sd + 84)}" fill="${M.glowMacro}"/><path d="${LK.taper(pts.map((p) => [p[0], p[1] - w0 * 0.12]), w0 * 0.14, w1 * 0.2, 0, sd + 85)}" fill="${M.chestTongue}" opacity=".7"/>`;
+      const tail = pts[0], hr = R * (1 - s0 * 0.7), nrm = (j) => { const a_ = pts[Math.max(0, j - 1)], b_ = pts[Math.min(N, j + 1)], dx = b_[0] - a_[0], dy = b_[1] - a_[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l, dx / l, dy / l]; };
+      L += `<g filter="url(#asb13)">${discs(tail[0], tail[1], [hr * 1.5, hr, hr * 0.55], M.glow, [0.12, 0.2, 0.3], sd + 81, 1)}${discs(kx, ky, [hr * 0.7], M.glow, [0.16], sd + 82, 1.1)}</g>`;
+      F += `<g filter="url(#asb5)"><path d="${LK.taper(pts, w0 * 1.7, w1 * 3 + 4 * sc, 0, sd + 86)}" fill="${M.glow}" opacity=".34"/></g>`;
+      F += `<path d="${LK.taper(pts, w0, w1, w0 * 0.12, sd + 83)}" fill="${M.glow}" opacity=".95"/><path d="${LK.taper(pts, w0 * 0.5, w1 * 0.55, 0, sd + 84)}" fill="${M.glowMacro}"/><path d="${LK.taper(pts.map((p) => [p[0], p[1] - w0 * 0.1]), w0 * 0.16, w1 * 0.2, 0, sd + 85)}" fill="${M.chestTongue}" opacity=".7"/>`;
+      for (let j = 0; j < 5; j++) {   // 3-5 tiny sparks peeling off the stream, a short tail back to it
+        const idx = Math.min(N - 1, 1 + j * 2), b0 = pts[idx], nn = nrm(idx), sg = j % 2 ? 1 : -1, dist = (22 + 12 * j) * sc * (1 + 0.3 * hash(sd + j)), ahead = (8 + 6 * j) * sc, sp = [b0[0] + nn[0] * sg * dist + nn[2] * ahead, b0[1] + nn[1] * sg * dist + nn[3] * ahead], mp = [lerp(b0[0], sp[0], 0.5) - nn[2] * 5 * sc, lerp(b0[1], sp[1], 0.5) - nn[3] * 5 * sc], r = Math.max(1.6, (7 - j) * 0.9 * sc * (med ? 1.6 : 1));
+        F += `<path d="${LK.taper([b0, mp, sp], Math.max(2, 7 * sc), 0.8, 0, sd + 90 + j)}" fill="${M.glow}" opacity=".75"/><ellipse cx="${n(sp[0])}" cy="${n(sp[1])}" rx="${n(r)}" ry="${n(r * 1.3)}" fill="${M.glowMacro}"/>`;
+      }
     }
   }
   if (o.lift) L = `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(o.lift)}" style="mix-blend-mode:screen"/>` + L;
@@ -605,16 +686,19 @@ export function doorOutside(c, t, opts = {}) {
   return { back: tf(B), front: tf(F), light: tf(L), key: { x: kx, y: ky, k }, k, view: o.view };
 }
 
-function palmTree(cx, cy, s, seed, fill, tone, trunkTo) {   // an oil palm: curved trunk to the crown at (cx, cy), 9 broad notched fronds (crown ~ 260 px across at s 1)
+function palmTree(cx, cy, s, seed, fill, tone, trunkTo) {   // an OIL PALM (item 5): slim curved ringed trunk, a dark fruit cluster under the crown, 14 long arching feather fronds (spine + paired leaflet ticks); crown ~ 300 px across at s 1
   let o = "";
-  const tr = crSample([[cx + 14 * s, trunkTo], [cx + 4 * s, lerp(trunkTo, cy, 0.5)], [cx, cy + 6 * s]], 6);
-  o += `<path d="${LK.taper(tr, 17 * s, 9 * s, 3 * s, seed)}" fill="${tone}"/>`;
-  for (let i = 0; i < 9; i++) {
-    const a = (-172 + i * (164 / 8) + jit(seed + i, 7)) * Math.PI / 180, len = (130 + 60 * hash(seed + i * 3)) * s, dx = Math.cos(a), dy = Math.sin(a);
-    const mid = [[cx, cy], [cx + dx * len * 0.5, cy + dy * len * 0.55 - len * 0.1], [cx + dx * len * 0.85, cy + dy * len * 0.5 + len * 0.18], [cx + dx * len, cy + dy * len * 0.3 + len * 0.45]], sm = crSample(mid, 4), N = sm.length, Lp = [], Rp = [];
-    sm.forEach((p, j) => { const u = j / (N - 1), q = sm[Math.min(N - 1, j + 1)], r = sm[Math.max(0, j - 1)], tx = q[0] - r[0], ty = q[1] - r[1], tl = Math.hypot(tx, ty) || 1, w = 22 * s * Math.pow(Math.sin(Math.PI * (0.08 + 0.92 * u)), 0.7) * (j % 2 ? 1 : 0.4);
-      Lp.push([p[0] - ty / tl * w, p[1] + tx / tl * w]); Rp.push([p[0] + ty / tl * w, p[1] - tx / tl * w]); });
-    o += `<path d="${D(Lp.concat(Rp.reverse()))}" fill="${fill}" stroke="${tone}" stroke-width="2" stroke-linejoin="round"/><path d="${D(sm, false)}" fill="none" stroke="${tone}" stroke-width="${n(3 * s)}" stroke-linecap="round" opacity=".8"/>`;
+  const lite = mix(fill, M.dawn, 0.3), tr = crSample([[cx + 14 * s, trunkTo], [cx + 10 * s, lerp(trunkTo, cy, 0.35)], [cx - 3 * s, lerp(trunkTo, cy, 0.68)], [cx, cy + 6 * s]], 6);
+  o += `<path d="${LK.taper(tr, 13 * s, 7 * s, 1.5 * s, seed)}" fill="${fill}" stroke="${tone}" stroke-width="${n(Math.max(1.5, 1.6 * s))}" stroke-linejoin="round"/>`;
+  tr.forEach((p, k) => { if (k % 2 || k < 2 || k > tr.length - 3) return; const q = tr[k + 1], r = tr[k - 1], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, w = lerp(6.5, 3.5, k / tr.length) * s; o += `<path d="M${n(p[0] - dy / l * w)},${n(p[1] + dx / l * w)} Q${n(p[0])},${n(p[1] + 2.4 * s)} ${n(p[0] + dy / l * w)},${n(p[1] - dx / l * w)}" fill="none" stroke="${tone}" stroke-width="${n(Math.max(1.4, 2 * s))}" stroke-linecap="round" opacity=".85"/>`; });   // trunk rings
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + jit(seed + i, 0.4), fx = cx + Math.cos(a) * 15 * s * hash(seed + i * 3) + (i % 3 - 1) * 5 * s, fy = cy + 17 * s + Math.abs(Math.sin(a)) * 13 * s + hash(seed + i * 5) * 6 * s; o += `<ellipse cx="${n(fx)}" cy="${n(fy)}" rx="${n(7.5 * s)}" ry="${n(10 * s)}" fill="${M.mangoS}" stroke="${tone}" stroke-width="${n(Math.max(1.2, 1.4 * s))}"/><ellipse cx="${n(fx - 2 * s)}" cy="${n(fy - 3 * s)}" rx="${n(2.4 * s)}" ry="${n(3.2 * s)}" fill="${M.mango}" opacity=".9"/>`; }   // dark fruit cluster
+  for (let i = 0; i < 14; i++) {
+    const a = (i < 12 ? -172 + i * (164 / 11) : (i === 12 ? 164 : 16)) * Math.PI / 180 + jit(seed + i, 0.08), len = (i < 12 ? 150 + 60 * hash(seed + i * 3) : 100) * s, droop = 0.5 + 0.25 * hash(seed + i * 5), ca = Math.cos(a), sa = Math.sin(a);
+    const at_ = (t) => [cx + ca * len * t, cy + sa * len * t + droop * len * t * t], N = 20; let spine = "", lf = "";
+    for (let j = 0; j <= N; j++) { const t = j / N, p = at_(t); spine += (j ? "L" : "M") + `${n(p[0])},${n(p[1])}`;
+      if (j < 2) continue; const dx = ca * len, dy = sa * len + 2 * droop * len * t, l = Math.hypot(dx, dy), tx = dx / l, ty = dy / l, ll = 36 * s * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * t)), 0.8);
+      for (const sg of [-1, 1]) { const vx = tx * 0.55 + sg * -ty * 0.83, vy = ty * 0.55 + sg * tx * 0.83 + 0.42, vl = Math.hypot(vx, vy); lf += `M${n(p[0])},${n(p[1])} l${n(vx / vl * ll)},${n(vy / vl * ll)} `; } }
+    o += `<path d="${lf}" fill="none" stroke="${i % 2 ? fill : lite}" stroke-width="${n(Math.max(1.8, 3.8 * s))}" stroke-linecap="round"/><path d="${spine}" fill="none" stroke="${tone}" stroke-width="${n(Math.max(2.2, 4.6 * s))}" stroke-linecap="round"/>`;
   }
   return o;
 }
@@ -647,16 +731,23 @@ export function yard(c, t, opts = {}) {
   for (let i = 0; i < 44; i++) { const u = (i + hash(sd + i)) / 44, p = limb[Math.min(limb.length - 1, Math.floor(u * (limb.length - 1)))], up = i % 2 ? -1 : 1; addLeaf(p[0] + jit(sd + i * 3, 20), p[1] + jit(sd + i * 3 + 1, 14), 70 + 80 * hash(sd + i * 5), (up > 0 ? 1.57 : -1.2) + jit(sd + i * 7, 0.9) + (hash(sd + i) > 0.5 ? 0.5 : -0.5)); }
   for (let i = 0; i < 36; i++) addLeaf(lerp(150, 1000, (i + hash(sd + i * 9)) / 36), 142 + 150 * hash(sd + i * 11), 75 + 75 * hash(sd + i * 13), 1.57 + jit(sd + i * 15, 0.9));
   for (let i = 0; i < 26; i++) addLeaf(lerp(780, 1010, hash(sd + i * 17)), lerp(250, 540, hash(sd + i * 19)), 60 + 75 * hash(sd + i * 21), 1.57 + jit(sd + i * 23, 1.1));
-  leaves.sort((a, b) => a.y - b.y).forEach((l, i) => { const lf = leafD(l.x, l.y, l.len, l.ang, l.len * 0.3), cA = i % 3 ? M.leaf : M.leafS, cB = i % 3 ? M.leafS : M.leaf;
+  // FIX-SETS-1 item 7: a dense dome of clustered leaf blobs, darker underside, the right side as full as the left
+  const yb = (x) => lerp(330, 600, clamp((x - 120) / 970) ** 1.5), dome = []; for (let i = 0; i <= 12; i++) { const x = lerp(110, 1100, i / 12); dome.push([x, yb(x) + jit(sd + i * 3, 14)]); }
+  B += shape([[110, 40], [1100, 40], ...dome.slice().reverse()], M.leafS, M.mangoS, M.mangoS, sd + 95, { raw: false, amp: 12, per: 70, ink: 0, np: 3, pa: 0.5 });
+  const cl = []; for (let i = 0; i < 48; i++) { const u = (i + hash(sd + i * 3 + 600)) / 48, cx = lerp(120, 1090, u), under = i % 3 === 0, cy = under ? yb(cx) - 18 - 40 * hash(sd + i * 3 + 601) : lerp(110, yb(cx) - 70, hash(sd + i * 3 + 602)); cl.push([cx, cy, under, i]); }
+  cl.forEach(([cx, cy, under, i]) => { for (let j = 0; j < 11; j++) { const an = j / 11 * 6.283 + jit(sd + i * 13 + j, 0.4); const lf = { x: cx + Math.cos(an) * 14 * hash(sd + i * 17 + j), y: cy + Math.sin(an) * 12 * hash(sd + i * 19 + j), len: 62 + 50 * hash(sd + i * 23 + j), ang: an, dark: under || Math.sin(an) > 0.45 }; leaves.push(lf); } });
+  leaves.sort((a, b) => a.y - b.y).forEach((l, i) => { const lf = leafD(l.x, l.y, l.len, l.ang, l.len * 0.3), cA = l.dark ? (i % 3 ? M.leafS : M.mangoS) : (i % 3 ? M.leaf : M.leafS), cB = l.dark ? (i % 3 ? M.mangoS : M.leafS) : (i % 3 ? M.leafS : M.leaf);
     B += `<path d="${lf.d}" fill="${cA}" stroke="${mix(M.leafS, M.mangoS, 0.6)}" stroke-width="2" stroke-linejoin="round"/><path d="${lf.half}" fill="${cB}" opacity=".85"/>` + (l.len > 70 ? `<path d="M${n(l.x)},${n(l.y)} L${n(lf.tip[0])},${n(lf.tip[1])}" stroke="${mix(M.leaf, M.dawn, 0.45)}" stroke-width="2" stroke-linecap="round" opacity=".8"/>` : ""); });
   fruit.forEach(([fx, fy], i) => { const w = 28 + 3 * hash(sd + i), h = 50; B += `<ellipse cx="${n(fx)}" cy="${n(fy - h - 2)}" rx="7" ry="4" fill="${M.mangoS}"/>` + shape(cut([[fx, fy - h], [fx + w, fy - h * 0.2], [fx + w * 0.55, fy + h], [fx - w * 0.5, fy + h * 0.95], [fx - w, fy - h * 0.1]], sd + 90 + i, 1.5, 30), mix(M.fruit, M.yardLit, 0.25), mix(M.fruit, M.leaf, 0.45), M.mangoS, sd + 90 + i, { raw: true, smooth: true, ink: 2.8, np: 3, pa: 0.6 }); });
   at.canopy = [120, 130, 1090, 560];
   // ---------------- the low mud wall (x 166-1005, y 906-1190) with three caps, clay marks, a hoe, a mortar and pestle, an upturned hen basket
-  let wi = LK.dabs([166, 906, 1005, 1190], 24, sd + 30, [M.mudT, M.mudL], 80, 8, 0.3);
-  for (let i = 0; i < 18; i++) wi += arcs3(lerp(215, 960, hash(sd + i * 3 + 100)), lerp(950, 1160, hash(sd + i * 3 + 101)), 24 + 26 * hash(sd + i * 7 + 100), mix(M.mud, M.mudL, 0.85), 5, sd + i);
-  const caps = [[330, 0], [640, 0], [925, 0]]; for (const [cx_] of caps) B += shape(ell(cx_, 890, 40, 24, sd + cx_, 14, 0.06), M.mud, M.mudT, M.mudL, sd + cx_, { raw: true, smooth: true, ink: 3, np: 2 });
-  wi += `<path d="${D([[160, 900], [1010, 900], [1010, 936], [160, 936]])}" fill="${mix(M.mud, M.dawn, 0.3)}" opacity=".7"/><path d="${D([[160, 1140], [1010, 1140], [1010, 1195], [160, 1195]])}" fill="${M.mudL}" opacity=".5"/>`;
-  B += shape([[166, 906], [1005, 906], [1005, 1190], [166, 1190]], M.mud, M.mudT, M.mudL, sd + 31, { amp: 5, per: 80, ink: 4, np: 4, pa: 0.5, in: wi });
+  const wf = mix(M.yard, M.wallWarm, 0.16), wT = mix(M.yardT, M.wallWarm, 0.12), wLit = mix(wf, M.wallWarm, 0.32);   // FIX-SETS-1 item 6: the wall one step lighter + warmer than the yard earth, with a lit top edge
+  let wi = LK.dabs([166, 906, 1005, 1190], 24, sd + 30, [wT, M.mudL], 80, 8, 0.3);
+  for (let i = 0; i < 18; i++) wi += arcs3(lerp(215, 960, hash(sd + i * 3 + 100)), lerp(950, 1160, hash(sd + i * 3 + 101)), 24 + 26 * hash(sd + i * 7 + 100), mix(wf, M.mudL, 0.5), 5, sd + i);
+  const caps = [[330, 0], [640, 0], [925, 0]]; for (const [cx_] of caps) B += shape(ell(cx_, 890, 40, 24, sd + cx_, 14, 0.06), wLit, wf, M.mudL, sd + cx_, { raw: true, smooth: true, ink: 3, np: 2 });
+  wi += `<path d="${D([[160, 900], [1010, 900], [1010, 926], [160, 926]])}" fill="${wLit}" opacity=".9"/><path d="${D([[160, 926], [1010, 926], [1010, 934], [160, 934]])}" fill="${wLit}" opacity=".35"/><path d="${D([[160, 1140], [1010, 1140], [1010, 1195], [160, 1195]])}" fill="${M.yardL}" opacity=".45"/>`;
+  B += shape([[166, 906], [1005, 906], [1005, 1190], [166, 1190]], wf, wT, M.mudL, sd + 31, { amp: 5, per: 80, ink: 4, np: 4, pa: 0.5, in: wi });
+  B += `<path d="M166,908 L1005,908" stroke="${mix(wLit, M.wallWarm, 0.35)}" stroke-width="4" opacity=".85" stroke-linecap="round"/>`;   // lit top edge
   B += `<path d="M690,897 L880,893" stroke="${M.beamL}" stroke-width="13" stroke-linecap="round"/><path d="M690,897 L880,893" stroke="${M.beam}" stroke-width="8" stroke-linecap="round"/>` + shape([[660, 896], [698, 872], [722, 886], [706, 922], [680, 930]], M.ashT, M.ash, M.ashL, sd + 40, { raw: true, ink: 2.5, np: 1 });   // the hoe lying on the wall
   B += LK.blades(166, 1005, 1198, 40, 70, sd + 32, [M.palm, M.palmS, M.leafS], 0.1);
   B += shape(cut([[318, 1142], [395, 1142], [380, 1196], [335, 1196]], sd + 41, 2, 30), M.beam, M.beamT, M.beamL, sd + 41, { raw: true, ink: 3, np: 2 }) + shape(ell(356, 1142, 40, 12, sd + 42, 12, 0.05), M.beamT, M.beamL, M.beamL, sd + 42, { raw: true, smooth: true, ink: 2.5, np: 0 }) + shape(taperPts([372, 1140], [412, 1040], 14, 10), M.beam, M.beamT, M.beamL, sd + 43, { raw: true, ink: 2.5, np: 0 });   // mortar + pestle
@@ -664,6 +755,7 @@ export function yard(c, t, opts = {}) {
   // ---------------- the swept yard (y 1187-1760): earth, flat reflected patches, rake strokes, pebbles, three fallen leaves
   let yi = ""; for (const [px2, py2, rx, ry] of [[760, 1300, 290, 44], [420, 1480, 250, 50], [700, 1630, 290, 58], [330, 1230, 150, 26]]) yi += `<path d="${LK.smoothPath(ell(px2, py2, rx, ry, sd + px2, 16, 0.1), true, 0.5)}" fill="${M.yardLit}" opacity=".31"/>`;
   for (let i = 0; i < 27; i++) { const y = lerp(1215, 1735, hash(sd + i * 3 + 200)), s = lerp(0.55, 1.35, (y - 1190) / 570); yi += arcs3(lerp(230, 960, hash(sd + i * 3 + 201)), y, (28 + 82 * hash(sd + i * 7 + 200)) * s, mix(M.yard, M.yardL, 0.62), 3.2 * s + 0.6, sd + i * 3, 0.33); }
+  for (let i = 0; i < 9; i++) { const y = lerp(1250, 1730, (i + hash(sd + i * 3 + 500)) / 9), sc = lerp(0.6, 1.3, (y - 1190) / 570); yi += arcs3(lerp(260, 900, hash(sd + i * 3 + 501)), y, (120 + 130 * hash(sd + i * 3 + 502)) * sc, i % 3 ? mix(M.yard, M.yardL, 0.7) : mix(M.yard, M.yardLit, 0.45), 5 * sc + 1, sd + 500 + i, 0.2); }   // a few broad swept arcs (item 6)
   for (let i = 0; i < 30; i++) { const x = lerp(190, 980, hash(sd + i * 5 + 300)), y = lerp(1210, 1745, hash(sd + i * 5 + 301)), l = 6 + 9 * hash(sd + i * 5 + 302); yi += `<path d="M${n(x)},${n(y)} l${n(l)},${n(jit(sd + i, 1.2))}" stroke="${M.yardL}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`; }
   for (const [lx, ly, la] of [[610, 1395, 0.3], [470, 1655, -0.2], [850, 1250, 0.5]]) { const lf = leafD(lx, ly, 62, la, 13); yi += `<path d="${lf.d}" fill="${M.fruit}" stroke="${M.mangoS}" stroke-width="2"/><path d="${lf.half}" fill="${mix(M.fruit, M.leaf, 0.4)}" opacity=".8"/><path d="M${n(lx)},${n(ly)} L${n(lf.tip[0])},${n(lf.tip[1])}" stroke="${M.mangoS}" stroke-width="1.8" opacity=".8"/>`; }
   B += shape([[150, 1187], [1010, 1187], [1010, 1780], [150, 1780]], M.yard, M.yardT, M.yardL, sd + 50, { amp: 4, per: 90, ink: 0, np: 4, pa: 0.5, in: yi });
@@ -690,7 +782,7 @@ export function yard(c, t, opts = {}) {
   F += shape(lq, M.door, M.doorT, M.doorL, sd + 71, { raw: true, ink: 3, np: 2, in: di });
   at.mother = { x: 270, y: 1863, k: 8.85 }; at.doorway = [163, 138, 995, 1760]; at.sill = 1760; at.sky = [163, 138, 995, 906];
   // ---------------- light: the sill glow #A8C748 .22 (screen), a faint reflected sheen on the earth
-  L += softD + `<g filter="url(#asb13)">${LK.lightBlobs(530, 1780, [390, 300], M.glow, [0.12, 0.16], sd + 80, 40 / 390)}</g>`;
+  L += softD + `<g filter="url(#asb13)">${discs(530, 1780, [390, 300], M.glow, [0.12, 0.16], sd + 80, 40 / 390)}</g>`;
   if (o.lift) L = `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(o.lift)}" style="mix-blend-mode:screen"/>` + L;
   const tf = (s) => cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`;
   return { back: tf(B), mid: tf(Mi), front: tf(F), light: tf(L), at, view: o.view };

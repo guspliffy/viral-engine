@@ -1,0 +1,189 @@
+{
+ "_about": "Legend: the Adze (Ewe, Ghana). Story v3 LOCKED 3 Dec 2026 (STORY.md). Speakers: N narrator, M the mother's remembered voice (echo added in the mix, not here). 29 lines.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a calm West African mother, warm, low, firm, speaking softly at night"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never catch a firefly that gets into your house at night.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "In Ghana, they call it the Adze. It comes in as a light.",
+   "the name slow, quiet"
+  ],
+  [
+   "L03",
+   "N",
+   "And it drinks from children while they sleep.",
+   "quiet, cold on 'drinks'"
+  ],
+  [
+   "L04",
+   "N",
+   "Their mother had left palm oil by the door. For it.",
+   "calm, a small pause before 'For it'"
+  ],
+  [
+   "L05",
+   "M",
+   "If a light comes in, it takes the oil. Keep still. And never catch it.",
+   "a remembered voice, soft, firm, calm"
+  ],
+  [
+   "L06",
+   "N",
+   "It went for the oil. Just like Mother said.",
+   "relief, a breath out"
+  ],
+  [
+   "L07",
+   "N",
+   "But it drank it all... in one breath.",
+   "the relief gone, fast on 'all'"
+  ],
+  [
+   "L08",
+   "N",
+   "And then it found the hole in the net.",
+   "slow, dread"
+  ],
+  [
+   "L09",
+   "N",
+   "It landed on his sister's neck. And it glowed red.",
+   "hushed, tight"
+  ],
+  [
+   "L10",
+   "N",
+   "Keep still, Mother said.",
+   "a whisper, holding breath"
+  ],
+  [
+   "L11",
+   "N",
+   "He didn't.",
+   "short, firm"
+  ],
+  [
+   "L12",
+   "N",
+   "He caught it.",
+   "fast, quiet triumph"
+  ],
+  [
+   "L13",
+   "N",
+   "Trapped. His sister breathing... but she wouldn't wake.",
+   "hope that sours on 'wouldn't wake'"
+  ],
+  [
+   "L14",
+   "N",
+   "Then it looked at him.",
+   "very quiet, slow"
+  ],
+  [
+   "L15",
+   "N",
+   "The glass got warm. Then it cracked.",
+   "rising, tense"
+  ],
+  [
+   "L16",
+   "N",
+   "That's why you never catch one.",
+   "low, heavy, slow"
+  ],
+  [
+   "L17",
+   "N",
+   "And it was still hungry.",
+   "a dark whisper"
+  ],
+  [
+   "L18",
+   "N",
+   "He dragged his sister into the corner.",
+   "fast, urgent"
+  ],
+  [
+   "L19",
+   "N",
+   "It had her.",
+   "short, cold"
+  ],
+  [
+   "L20",
+   "N",
+   "Then he saw the lamp.",
+   "a spark of hope, quiet"
+  ],
+  [
+   "L21",
+   "N",
+   "Still burning.",
+   "soft"
+  ],
+  [
+   "L22",
+   "N",
+   "He smashed it.",
+   "hard, short"
+  ],
+  [
+   "L23",
+   "N",
+   "It couldn't help itself. It went for the oil.",
+   "quick, almost a grin"
+  ],
+  [
+   "L24",
+   "N",
+   "And the fire went with it.",
+   "rising"
+  ],
+  [
+   "L25",
+   "N",
+   "It burst into a thousand sparks.",
+   "big, then falling"
+  ],
+  [
+   "L26",
+   "N",
+   "Their mother ran in. His sister opened her eyes. Alive.",
+   "warm, near tears on 'Alive'"
+  ],
+  [
+   "L27",
+   "N",
+   "At dawn, she swept out the ashes.",
+   "calm, quiet"
+  ],
+  [
+   "L28",
+   "N",
+   "She opened the door... and froze.",
+   "slow, the warmth draining"
+  ],
+  [
+   "L29",
+   "N",
+   "Now they all knew the way in.",
+   "a low whisper, cold"
+  ]
+ ]
+}
