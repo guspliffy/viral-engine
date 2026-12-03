@@ -9,9 +9,13 @@
   lines.json (26 lines, 203 words, hookcheck PASS, ~99 s posted with silent beats).
   STORY-v3.md (3 Dec: full story shot by shot, 54 framings, ~95.2 s posted, swipe-risk + weak-point passes, hookcheck PASS,
   2 optional word PROPOSALS P1/P2 for Jonny, 7 NEW sounds listed; waits for Jonny's lock).
-- Running: (1) helper: story v3 shot by shot (STORY-v3.md, max 2.5 s framings first half / 3 s second half, sound
-  per shot from tools/sound/find.mjs); (2) Fable 5.2: DESIGN-PEOPLE.md (people + Erlking + daughters + horse) and
-  SOL-CREATURE-PROMPT.md; (3) Sol music cue map (high) on Jonny's PC -> SOL-MUSIC.md.
+- Done 3 Dec: STORY-v3.md (helper); SOL-MUSIC.md (Sol high, 13 pieces + 12 sfx, times from v2: re-time at voice lock);
+  DESIGN-PEOPLE.md + SOL-CREATURE-PROMPT.md (Fable 5.2; additions to veto: Lukas red hooded coat, mitten on a string,
+  father's hat lost in shot 26, teal cloak ochre lining; 5 daughters). Copies in project files videos/folklore-legend/erlking/.
+- Running: Sol creature sheets (medium) via RC on Jonny's PC -> D:\viral engine\codex-image-trial\out\sol-erlking-creature\
+  (erlking-ref-1-king / -2-frame0 / -3-grab / -4-daughters.png). Fetch: stop RC, then folder tools + device_stage_files.
+- Note: Fable numbered shots by STORY.md's 33-shot outline, not STORY-v3's 54 framings (map at build).
+- Proposals P1/P2 in STORY-v3 (word changes) not applied: Jonny approved the words.
 - Next: Sol creature reference sheets from the Fable spec -> Jonny picks -> Jonny locks STORY-v3 -> voices read ->
   hand-off to the build thread (design sets/props/light by Opus, combined sheets, one Fable check, board, Sol per part).
 - Open: none from Jonny.
