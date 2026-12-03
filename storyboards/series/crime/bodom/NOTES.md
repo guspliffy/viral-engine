@@ -1,5 +1,16 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
+## BUILD STATE part 3 (build thread 3, 3 Dec 2026 from 17:45 Berlin)
+- Cast fix r1 DONE (c1: adult profile faces, HK mitt close hands, far-arm shade, judges stand; c2: K5 one outline, K4 sunk head +
+  flat forearm (arm targets live in the sheet: hand [3.8, sh+0.2, 0.6], elbow [2.7, sh+0.4, 1.3]: the board must copy them),
+  K2 real boots + drops, K1 push 151 px). Sheets out/bodom/hk-cast-c1/, hk-cast-c2/.
+- Hero pass 1 + far/rooms/2004 fix lists DONE (cdf4c2a). Director read: 1 and 2 OK, 3/11/18/21 weak (cold, flat, 11 bags read
+  as pots, 21 Nils a blob); oldcel finish on the stills closes part of the gap (scratch test), composition is the rest.
+- 18:00 Berlin card to Jonny: Sol hero refs first* / one Opus round / board as is. Sol prompt ready: SOL-HERO-PROMPT.md
+  (6 images 01/03/11/18/21/33; refs style-ref-hk.png (4 HK frames) + design-hk/teens-faces-hk-v1.jpg, both in
+  /mnt/project-files/videos/old-cartoon/crime-bodom/sol-hero/).
+- Open: Jonny's look OK on the teens; one Fable check after the hero refs; then board.
+
 ## HAND-OFF for build thread 3 (written 3 Dec 2026 ~17:25 Berlin; thread 2 cost $63.6 + $45.6 before = ~$109)
 - LOOK: Hinterkaifeck (Jonny 16:22, full restyle 16:24; rule docs/rules/design-guide.md "The crime look", PR #473 merged).
 - SPECS: DESIGN-PEOPLE-HK.md (people, kit skins), DESIGN-SETS-HK.md (3D sets, cameras sect. 7, chunks sect. 8), SHOT-SPEC-P1.md (1-17,

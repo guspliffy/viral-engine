@@ -27,7 +27,7 @@
 //   centre (the shadow is cut there), y down, px at shot 1 size (780 px hip to crown, 580 px across the shoulders) x o.scale. pose:
 //   "stand" (15: upright, arms down) | "raise" (16: right arm hangs, 0.8-1.9 s rises to the fist above the head, elbow leading) | "push"
 //   (1: right fist at chest height + a thin blade shadow 90 px beyond it; 0.30-0.40 s lean in: +6 %, mix 0.58 -> 0.66, edge 6 -> 3 px;
-//   0.40-2.6 s the elbow goes down-in ~140 px) | "arms" (4: two forearm+fist shadows, 500 px each, from o.arms = [{ x, y, ang }] (the
+//   0.40-2.6 s the elbow goes down-in 150 px, ease-out) | "arms" (4: two forearm+fist shadows, 500 px each, from o.arms = [{ x, y, ang }] (the
 //   forearm's root, ang deg 0 = fist up, + clockwise)). o: { x [0], y [0], scale [1], canvas ["#d8cbb0"] (the canvas colour under it),
 //   fill (overrides the mix), mix [0.58], edge [6] px, skew [8] deg (+ = the top leans right), side [1] (the acting arm on screen right),
 //   cut [0] (clip below this local y; null = no cut), blade [true] (push) }.
@@ -52,7 +52,7 @@
 // Deterministic: fixed seeds per person and part, no Math.random, no clock. Never: blood, wounds, stains; never a killer face.
 import { PAL, shape, ink, tube, ticks, dashRow, dots, mix, ell, pp, setInk, smooth, clamp, lerp, rng } from "./oldcel.mjs";
 import { drawFigure, joints, propOf } from "./kit.mjs";
-import { mittHand } from "./limbs.mjs";
+import { mittHand, logHand, handPoints } from "./limbs.mjs";
 import { gripTarget } from "./contacts.mjs";
 import { LIGHT, viewOf } from "./crime-bodom-hk-people.mjs";
 
@@ -308,7 +308,7 @@ export function adultHead(spec, e = {}, view = { v: "front", f: 1 }, o = {}) {
     p += S(prof, SK);
     p += sl > 0 ? F(U(0.5, -0.9, 0.66, -0.86, 0.84, -0.5, 0.9, -0.02, 0.8, 0.34, 0.72, 0.7, 0.4, 0.98, 0.5, 0.6, 0.56, 0.1, 0.55, -0.45), SKS) : F(U(-0.4, -0.95, -0.85, -0.8, -1, -0.1, -0.8, 0.6, -0.42, 0.95, -0.6, 0.5, -0.62, -0.1, -0.55, -0.6), SKS);
     if (young) p += F(ell(0.42 * hw, 0.36 * hh, 0.16 * hw, 0.11 * hh, 10), CHK, 0.7);
-    const R = er0 * 0.85, ex = 0.5 * hw;
+    const R = young ? er0 * 0.85 : Math.max(er0 * 0.85, 0.19 * hw), ex = (young ? 0.5 : 0.52) * hw;   // cast fix c1 #1: the adult profile eye as big as the teens' (er 0.25 x 0.85)
     if (blink) p += L(pp(ex - 0.7 * R, eyY, ex - 0.1 * R, eyY + 0.3 * R, ex + 0.6 * R, eyY + 0.15 * R), { w: Math.max(0.9 * CW, 0.2 * R), seed: sk + 20 });
     else { const ry = R * 0.9 * (1 + 0.2 * shock); p += S(pp(ex - 0.5 * R, eyY - ry, ex + 0.55 * R, eyY - 0.7 * ry, ex + 0.62 * R, eyY + 0.5 * ry, ex - 0.45 * R, eyY + ry), T.S(WHITE), { w: 0.7 * CW, seed: sk + 30, jit: 0.3 * jit });
       p += `<circle cx="${nn(ex + 0.2 * R)}" cy="${nn(eyY + 0.1 * ry)}" r="${nn(0.42 * R * (e.pupil ?? 1))}" fill="${INK}"/>`;
@@ -316,9 +316,14 @@ export function adultHead(spec, e = {}, view = { v: "front", f: 1 }, o = {}) {
     if (bags >= 1) p += FN(pp(ex - 0.5 * R, eyY + 1.1 * R, ex + 0.5 * R, eyY + 1.2 * R), { seed: sk + 80 });
     if (bags >= 2) p += FN(pp(ex - 0.8 * R, eyY - 0.1 * R, ex - 1.2 * R, eyY - 0.35 * R), { seed: sk + 82 }) + FN(U(0.62, 0.36, 0.58, 0.52, 0.62, 0.66), { seed: sk + 84 });
     const bw = br < 0 ? -br : 0;
-    p += ink(pp(ex - 0.6 * R, eyY - 1.9 * R - 0.4 * R * bw, ex + 0.1 * R, eyY - 2.2 * R, ex + 0.75 * R, eyY - 1.8 * R + 0.3 * R * bw), { col: T.C(spec.brow), w: W(Math.max(spec.browW * hw, IW)), seed: sk + 40, taper: 0.35 });
-    p += FN(U(0.86, 0.12, 0.78 + 0.3 * n, 0.3, 0.84, 0.36), { op: 0.6 });
-    p += L(pp(0.45 * hw, my + 0.01 * hh, 0.75 * hw, my), { w: 0.75 * CW, seed: sk + 50 });
+    const bW = young ? Math.max(spec.browW * hw, IW) : Math.max(spec.browW * hw, 0.075 * hw, 1.4 * IW), bx = young ? 0 : 0.15 * R;
+    p += ink(pp(ex - 0.6 * R - bx, eyY - 1.9 * R - 0.4 * R * bw, ex + 0.1 * R, eyY - 2.2 * R, ex + 0.75 * R + bx, eyY - 1.8 * R + 0.3 * R * bw), { col: T.C(spec.brow), w: W(bW), seed: sk + 40, taper: 0.35 });
+    if (!young) {   // cast fix c1 #1: the adult nose as a clear wedge past the profile (skin of its side, inked on its outer edge), a nostril wing
+      const nt = 0.94 + 0.34 * n, NS = sl > 0 ? SKS : SK, nose = U(0.8, -0.16, 0.86, -0.02, nt - 0.04, 0.22, nt, 0.3, nt - 0.08, 0.36, 0.84, 0.38, 0.72, 0.36, 0.7, 0.0);
+      p += F(nose, NS) + L(U(0.84, -0.12, 0.9, 0.02, nt - 0.03, 0.22, nt, 0.3, nt - 0.1, 0.37, 0.8, 0.38), { w: CW, seed: sk + 46, taper: 0.15 });
+      p += L(U(0.8, 0.3, 0.86, 0.24, 0.9, 0.31, 0.84, 0.36), { w: 0.6 * CW, seed: sk + 47, taper: 0.3 });
+    } else p += FN(U(0.86, 0.12, 0.78 + 0.3 * n, 0.3, 0.84, 0.36), { op: 0.6 });
+    p += L(pp((young ? 0.45 : 0.4) * hw, my + 0.01 * hh, (young ? 0.75 : 0.8) * hw, my), { w: (young ? 0.75 : 0.85) * CW, seed: sk + 50 });
     if (mouthKind === "part") p += F(ell(0.66 * hw, my + 0.035 * hh, 0.08 * hw, 0.022 * hh, 8), PAL.mouth);
     if (spec.mous === "walrus") p += S(U(0.5, 0.48, 0.92, 0.5, 0.86, 0.86, 0.62, 0.7, 0.42, 0.62), T.C(GREY), { seed: sk + 93 });
     if (spec.mous === "police") p += ink(U(0.5, 0.5, 0.72, 0.52, 0.9, 0.46), { col: INK, w: W(0.16 * hw), seed: sk + 94, taper: 0.45 });
@@ -456,6 +461,26 @@ function garment(spec, B, c, G, o, T) {
   return { clip, free };
 }
 
+// cast fix c1 #3: the far arm whole in shade, the same hue darker (as the teens' highLayer): an inset fill over the far sleeve (and the bare
+// forearm in skin shade), drawn just over that arm's own depth so it never paints over the near arm. Front-ish views: the arm on the shade side;
+// side views (|sin yaw| >= 0.8): the arm further from the camera.
+function farArm(c, B, o, T) {
+  const { J, k, HD, P, yaw } = c, CW = clamp(0.023 * HD, 3, 12), sd = o.shadeSide ?? 1, aw = P.armW * k, sleeve = B.sleeve ?? 1;
+  const armDepth = (S) => (J["shoulder" + S][2] + J["elbow" + S][2] + J["wrist" + S][2]) / 3 + 0.35;
+  const side = Math.abs(Math.sin((yaw ?? 0) * D2R)) >= 0.8;
+  const S = side ? (armDepth("L") <= armDepth("R") ? "L" : "R") : (sd * (J.shoulderL[0] - J.shoulderR[0]) > 0 ? "L" : "R");
+  const sh = J["shoulder" + S], el = J["elbow" + S], wr = J["wrist" + S], l1 = d2(sh, el), l2 = d2(el, wr), tot = l1 + l2 || 1;
+  if (tot < 2) return "";
+  const at = (u) => { const L_ = u * tot; return L_ <= l1 ? lp(sh, el, L_ / (l1 || 1)) : lp(el, wr, (L_ - l1) / (l2 || 1)); };
+  const wid = (u) => { const e = l1 / tot; return u <= e ? aw * (1 - 0.15 * u / e) : aw * (0.85 - 0.15 * (u - e) / (1 - e)); };
+  const inset = CW * 1.1, e = l1 / tot, run = (u0, u1, col) => {
+    const us = [u0, (u0 + Math.min(u1, e)) / 2, e, (e + u1) / 2, u1].filter((u, i, a) => u >= u0 && u <= u1 && (i === 0 || u - a[i - 1] > 0.01));
+    return us.length < 2 ? "" : tube(us.map(at), us.map((u) => Math.max(1, wid(u) - inset)), col, { line: false });
+  };
+  let s = run(0.06, Math.min(0.97, sleeve), dk(T.C(B.top)));
+  if (sleeve < 0.97) s += run(sleeve + 0.04, 0.97, dk(T.S(B.skin), 0.2));
+  return s ? { depth: armDepth(S) + 0.001, svg: s } : "";
+}
 // ================================================================ the skin + character
 export function castMember(id, o = {}) {
   const spec = CAST[id]; if (!spec) throw new Error(`crime-bodom-hk-cast: unknown cast member ${id}`);
@@ -476,6 +501,7 @@ export function castMember(id, o = {}) {
       if (B.knot && f.S === "L") { const kp = at2(lp(f.heel, f.toe, 0.62), up, 0.32 * L_); s += shape(ell(kp[0], kp[1], 0.07 * Fk, 0.05 * Fk, 6), T.C("#3a3438"), { col: INK, w: W(2), seed: spec.seed + 401 }) + ink([kp, at2(kp, [fw[0] * 0.6 + up[0] * -0.8, fw[1] * 0.6 + up[1] * -0.8], 0.16 * Fk)], { col: T.C("#3a3438"), w: W(0.035 * Fk), seed: spec.seed + 402 }); }
       return s;
     },
+    back: (c) => farArm(c, B, o, T),
     head: (ctx) => {
       const nm = typeof ctx.expr === "string" && CFACES[ctx.expr] ? ctx.expr : null, face = nm ?? o.face ?? "rest";
       const baseE = typeof face === "object" ? face : (spec.young && face === "rest" ? boyRest : CFACES[face] ?? CFACES.rest);
@@ -561,29 +587,43 @@ function killerHeadSvg(ctx, piece, T) {   // never a face: from behind the back 
   } else s += shape(base, T.C(KILLER.k4), { col: INK, w: W(CW), seed: sk, jit }) + shape(U(-0.95, -0.2, -0.9, -0.75, -0.4, -1.02, 0.4, -1.02, 0.9, -0.75, 0.95, -0.2, 0.6, -0.55, -0.6, -0.55), dk(T.C(KILLER.k4), 0.3), { line: false });
   return `<g transform="translate(${nn(ctx.x)},${nn(ctx.y)}) rotate(${nn(ctx.tilt ?? 0)})">${s}</g>`;
 }
-// K2's HK rubber boot over the kit leg (side views): big round toe, sole edge with 5 ticks, ankle seam ring, trouser bagging over the rim, wet
+// K2's HK rubber boot over the kit leg (side views): a knee-high shaft, heel counter, instep and a big round toe cap in one upper; a separate
+// rubber sole: heel block, the arch gap, forefoot sole with toe spring, tread lugs + 5 mould ticks; ankle seam ring, 2 ankle creases, trouser
+// bagging over the rim; wet: darker band to 0.3 of the height, sheen on shin + toe, 4 beads, a grass seed; 3 drops off the toe in the swing
 function k2Boot(f, knee, T, o) {
-  const C = T.C(KILLER.boots), WET = "#14161a", SHEEN = "#5d6f80", sk = KSPEC.seed + 500 + (f.S === "L" ? 0 : 20), Fk = f.k, CW = clamp(0.023 * 1.75 * Fk, 3, 12), IW = 0.6 * CW;
+  const C = T.C(KILLER.boots), WET = "#14161a", SHEEN = "#5d6f80", SOLE = "#2c2f35", sk = KSPEC.seed + 500 + (f.S === "L" ? 0 : 20), Fk = f.k, CW = clamp(0.023 * 1.75 * Fk, 3, 12), IW = 0.6 * CW;
   const fw = upv(f.heel, f.toe), r0 = rightOf(fw), up = r0[1] < 0 ? r0 : [-r0[0], -r0[1]], Lf = d2(f.heel, f.toe), Q = (a, b) => [f.heel[0] + fw[0] * a * Lf + up[0] * b * Lf, f.heel[1] + fw[1] * a * Lf + up[1] * b * Lf];
-  const an = f.ankle, top = lp(an, knee, 0.82), sw = 0.62 * Fk, axis = upv(an, top), ax = rightOf(axis);
-  const aL = [(an[0] - f.heel[0]) * fw[0] + (an[1] - f.heel[1]) * fw[1], (an[0] - f.heel[0]) * up[0] + (an[1] - f.heel[1]) * up[1]].map((v) => v / Lf);
-  const shaft = [at2(top, ax, -sw / 2), at2(top, ax, sw / 2), at2(an, ax, sw / 2 * 0.95), at2(an, ax, -sw / 2 * 0.95)];
-  const foot = [Q(-0.04, 0.02), Q(-0.07, 0.28), Q(aL[0] - 0.2, aL[1] + 0.1), Q(aL[0] + 0.22, aL[1] + 0.1), Q(0.6, 0.4), Q(0.9, 0.36), Q(1.04, 0.2), Q(1.01, 0.0), Q(0.5, -0.02)];
+  const toQ = (p) => [((p[0] - f.heel[0]) * fw[0] + (p[1] - f.heel[1]) * fw[1]) / Lf, ((p[0] - f.heel[0]) * up[0] + (p[1] - f.heel[1]) * up[1]) / Lf];
+  const an = f.ankle, top = lp(an, knee, 0.84), sw = 0.58 * Fk, axis = upv(an, top), ax0 = rightOf(axis), sb = (ax0[0] * fw[0] + ax0[1] * fw[1]) < 0 ? 1 : -1, ax = [ax0[0] * sb, ax0[1] * sb];   // +ax = the back of the leg
+  const sh = (t, w) => at2(lp(an, top, t), ax, w * sw / 2);   // a point on the shaft: t 0 ankle .. 1 rim, w -1 front .. +1 back
+  const afQ = toQ(sh(0.1, -0.96)), abQ = toQ(sh(0.06, 0.98)), ins = [lerp(afQ[0], 0.9, 0.42), lerp(afQ[1], 0.25, 0.42) + 0.035];
+  const upper = [sh(1, 1.06), sh(0.55, 1.0), sh(0.2, 0.96), Q(Math.min(abQ[0], -0.02) - 0.02, Math.max(0.24, abQ[1] - 0.06)), Q(-0.045, 0.14), Q(-0.035, 0.085), Q(0.12, 0.08), Q(0.3, 0.075), Q(0.46, 0.06), Q(0.8, 0.055), Q(0.97, 0.075), Q(1.045, 0.13), Q(1.035, 0.215), Q(0.95, 0.275), Q(0.8, 0.29), Q(...ins), sh(0.12, -0.96), sh(0.55, -1.0), sh(1, -1.06)];
   const cid = `k2b_${hashStr(f.owner)}_${f.S}_${Math.round(an[0])}_${Math.round(an[1])}`;
-  let s = shape(shaft, C, { col: INK, w: W(CW), seed: sk }) + shape(foot, C, { col: INK, w: W(CW), seed: sk + 1 }) + fillOnly([at2(top, ax, -sw / 2 + CW), at2(top, ax, sw / 2 - CW), at2(an, ax, sw / 2 * 0.95 - CW), at2(an, ax, -sw / 2 * 0.95 + CW)], C);
-  // the darker wet band to 0.3 of the height (sole to rim)
-  const Hb = d2(Q(0.5, 0), top), cut = 0.3 * Hb;
-  s += `<clipPath id="${cid}"><path d="${pathD(smooth(foot, true))}"/><path d="${pathD(shaft)}"/></clipPath><g clip-path="url(#${cid})">${fillOnly([Q(-0.3, -0.1), Q(1.3, -0.1), Q(1.3, cut / Lf), Q(0.7, cut / Lf + 0.03), Q(0.2, cut / Lf - 0.02), Q(-0.3, cut / Lf)], WET)}</g>`;
-  s += ink([Q(-0.08, 0.07), Q(0.5, 0.06), Q(1.08, 0.08)], { col: INK, w: W(IW), seed: sk + 2 });   // the sole edge
-  for (let i = 0; i < 5; i++) { const a = 0.05 + i * 0.22; s += ink([Q(a, 0.0), Q(a + 0.02, 0.07)], { col: "#3a3c42", w: W(IW * 0.8), seed: sk + 3 + i }); }
-  const ring = lp(an, top, 0.08); s += ink([at2(ring, ax, -sw / 2 * 0.95), at2(ring, ax, sw / 2 * 0.95)], { col: "#3a3c42", w: W(IW), seed: sk + 9 });   // the ankle seam ring
-  // sheen down the shin and on the toe, 4 beads, a grass seed on the toe
-  const sx = o.lightSide ?? -1; s += fillOnly([at2(lp(an, top, 0.2), ax, sx * sw * 0.3), at2(lp(an, top, 0.9), ax, sx * sw * 0.3), at2(lp(an, top, 0.86), ax, sx * sw * 0.18), at2(lp(an, top, 0.24), ax, sx * sw * 0.2)], SHEEN, 0.85);
-  s += fillOnly([Q(0.78, 0.36), Q(0.98, 0.32), Q(1.02, 0.26), Q(0.84, 0.3)], SHEEN, 0.85);
-  for (const [a, b] of [[0.35, 0.3], [0.86, 0.18], [0.12, 0.38]]) { const p = Q(a, b); s += `<circle cx="${nn(p[0])}" cy="${nn(p[1])}" r="${nn(0.025 * Fk)}" fill="#a9b8c4"/><circle cx="${nn(p[0] - 0.008 * Fk)}" cy="${nn(p[1] - 0.008 * Fk)}" r="${nn(0.009 * Fk)}" fill="#ffffff"/>`; }
-  { const p = lp(an, top, 0.55), b = at2(p, ax, sx * sw * 0.36); s += `<circle cx="${nn(b[0])}" cy="${nn(b[1])}" r="${nn(0.025 * Fk)}" fill="#a9b8c4"/>`; }
-  { const p = Q(0.7, 0.4); s += shape(ell(p[0], p[1], 0.04 * Fk, 0.016 * Fk, 6, 0.4), "#c9b26a", { col: INK, w: W(1.5), seed: sk + 12 }); }
-  if (f.S === "L") { const p = lp(an, top, 0.6); s += shape(ell(p[0], p[1], 0.17 * Fk, 0.11 * Fk, 10, Math.atan2(axis[1], axis[0])), T.C("#2a2d33"), { col: INK, w: W(IW), seed: sk + 13 }) + dots(p[0] - 0.12 * Fk, p[1] - 0.06 * Fk, 0.24 * Fk, 0.12 * Fk, 5, { seed: sk + 14, col: "#4a4e56", r0: 0.008 * Fk, op: 0.8 }); }   // the bicycle-tube patch, left boot's shin
+  let s = shape(upper, C, { col: INK, w: W(CW), seed: sk });
+  // the darker wet band to 0.3 of the height (sole to rim), clipped to the upper
+  const cut = 0.3 * d2(Q(0.5, 0), top) / Lf;
+  s += `<clipPath id="${cid}"><path d="${pathD(smooth(upper, true))}"/></clipPath><g clip-path="url(#${cid})">${fillOnly([Q(-0.3, -0.1), Q(1.3, -0.1), Q(1.3, cut), Q(0.7, cut + 0.03), Q(0.2, cut - 0.02), Q(-0.3, cut)], WET)}</g>`;
+  // the rubber sole: heel block (square corners), the arch gap, the forefoot sole curling up round the toe; tread lugs under both, 5 mould ticks
+  const heel = [Q(-0.05, 0.1), Q(-0.045, 0.1), Q(0.255, 0.098), Q(0.262, 0.092), Q(0.262, 0.012), Q(0.255, 0.0), Q(-0.035, 0.0), Q(-0.05, 0.012)];
+  for (const [x0, x1] of [[-0.03, 0.03], [0.06, 0.12], [0.15, 0.21]]) s += fillOnly([Q(x0, 0.02), Q(x1, 0.02), Q(x1 - 0.008, -0.012), Q(x0 + 0.008, -0.012)], INK);
+  s += shape(heel, SOLE, { col: INK, w: W(CW), seed: sk + 1 }) + ink([Q(-0.04, 0.055), Q(0.25, 0.053)], { col: "#4a4e56", w: W(IW * 0.8), seed: sk + 2 });
+  for (let i = 0; i < 6; i++) { const x0 = 0.43 + i * 0.085; s += fillOnly([Q(x0, 0.02), Q(x0 + 0.05, 0.02), Q(x0 + 0.042, -0.012), Q(x0 + 0.008, -0.012)], INK); }
+  s += tube([Q(0.37, 0.055), Q(0.47, 0.025), Q(0.86, 0.025), Q(0.98, 0.055), Q(1.045, 0.13)], [0.05 * Lf, 0.05 * Lf, 0.048 * Lf, 0.042 * Lf, 0.03 * Lf], SOLE, { col: INK, w: W(CW), seed: sk + 3 });
+  for (let i = 0; i < 5; i++) { const a = 0.5 + i * 0.09; s += ink([Q(a, 0.004), Q(a + 0.01, 0.046)], { col: "#4a4e56", w: W(IW * 0.8), seed: sk + 4 + i }); }
+  // the ankle seam ring and 2 rubber creases on the front of the ankle
+  s += ink([sh(0.1, -0.96), sh(0.13, 0), sh(0.1, 0.96)], { col: "#3a3c42", w: W(IW), seed: sk + 9 });
+  for (const [t, l] of [[0.2, 0.55], [0.3, 0.4]]) s += ink([sh(t, -0.98), sh(t + 0.04, -0.98 + l)], { col: INK, w: W(IW * 0.8), seed: sk + 10 + Math.round(t * 10) });
+  // sheen down the shin and on the toe cap, 4 beads, a grass seed on the toe
+  const sx = -1;   /* the sheen runs down the front of the shin */ s += fillOnly([sh(0.2, 0.55 * sx), sh(0.9, 0.55 * sx), sh(0.86, 0.32 * sx), sh(0.24, 0.36 * sx)], SHEEN, 0.85);
+  s += fillOnly([Q(0.76, 0.26), Q(0.94, 0.245), Q(1.0, 0.2), Q(0.84, 0.23)], SHEEN, 0.85);
+  for (const [a, b] of [[0.62, 0.2], [0.88, 0.13], [0.15, 0.17]]) { const p = Q(a, b); s += `<circle cx="${nn(p[0])}" cy="${nn(p[1])}" r="${nn(0.025 * Fk)}" fill="#a9b8c4"/><circle cx="${nn(p[0] - 0.008 * Fk)}" cy="${nn(p[1] - 0.008 * Fk)}" r="${nn(0.009 * Fk)}" fill="#ffffff"/>`; }
+  { const b = sh(0.55, 0.72 * sx); s += `<circle cx="${nn(b[0])}" cy="${nn(b[1])}" r="${nn(0.025 * Fk)}" fill="#a9b8c4"/>`; }
+  { const p = Q(0.7, 0.28); s += shape(ell(p[0], p[1], 0.04 * Fk, 0.016 * Fk, 6, 0.4), "#c9b26a", { col: INK, w: W(1.5), seed: sk + 12 }); }
+  if (f.S === "L") { const p = lp(an, top, 0.6); s += shape(ell(p[0], p[1], 0.15 * Fk, 0.1 * Fk, 10, Math.atan2(axis[1], axis[0])), T.C("#2a2d33"), { col: INK, w: W(IW), seed: sk + 13 }) + dots(p[0] - 0.1 * Fk, p[1] - 0.05 * Fk, 0.2 * Fk, 0.1 * Fk, 5, { seed: sk + 14, col: "#4a4e56", r0: 0.008 * Fk, op: 0.8 }); }   // the bicycle-tube patch, left boot's shin
+  // 3 drops falling from the toe while the boot swings (screen-down; o.t, if given, runs them)
+  if (!f.planted) { const tp = Q(1.0, 0.07), ph = o.t == null ? 0 : (o.t * 1.7) % 1;
+    for (let i = 0; i < 3; i++) { const fall = ((i / 3 + ph) % 1), y = tp[1] + (0.05 + 0.16 * fall) * Lf, x = tp[0] - 0.03 * fall * Lf * Math.sign(fw[0]), r = (0.045 - 0.007 * i) * Fk;
+      s += `<path d="M${nn(x)},${nn(y - 2.4 * r)}Q${nn(x + r)},${nn(y - 0.4 * r)} ${nn(x + r)},${nn(y + 0.2 * r)}A${nn(r)},${nn(r)} 0 0 1 ${nn(x - r)},${nn(y + 0.2 * r)}Q${nn(x - r)},${nn(y - 0.4 * r)} ${nn(x)},${nn(y - 2.4 * r)}Z" fill="#a9b8c4" stroke="${INK}" stroke-width="${nn(W(IW * 0.5))}"/><circle cx="${nn(x - 0.3 * r)}" cy="${nn(y)}" r="${nn(0.3 * r)}" fill="#ffffff"/>`; } }
   // the trouser cloth bagging over the rim (2 creases)
   const TR = T.C(KILLER.trousers), bag = [at2(top, ax, -sw * 0.58), at2(lp(top, knee, 0.5), ax, -sw * 0.5), at2(lp(top, knee, 0.5), ax, sw * 0.5), at2(top, ax, sw * 0.58), at2(lp(top, an, 0.06), ax, sw * 0.3), at2(lp(top, an, 0.04), ax, -sw * 0.2)];
   s += shape(bag, TR, { col: INK, w: W(CW), seed: sk + 15 }) + ink([at2(lp(top, knee, 0.25), ax, -sw * 0.3), at2(lp(top, knee, 0.12), ax, 0), at2(lp(top, knee, 0.22), ax, sw * 0.3)], { col: "#0c0607", w: W(IW), seed: sk + 16, op: 0.75 });
@@ -610,7 +650,7 @@ export function killerChar(piece = "k6", o = {}) {
       return `<clipPath id="${cid}"><path d="${pathD(smooth(G.pts, true))}"/></clipPath><g clip-path="url(#${cid})">${clip}</g>${ink(smooth(G.pts, true), { seed: 100 + hashStr(c.owner) + 22, closed: true, raw: true })}${free}`;
     },
     foot: (f) => (piece === "k2" && JP && Math.abs(f.view) >= 0.75 ? k2Boot(f, JP["knee" + f.S], T, o) : ""),
-    head: (ctx) => killerHeadSvg(ctx, piece, T),
+    head: (ctx) => (flat ? "" : killerHeadSvg(ctx, piece, T)),   // K4 / K5: drawKiller builds the sunk head into the flat silhouette
   };
   const ch = { name: o.owner ?? "killer", prop: KILLER.set, skin, look: "oldcel" };
   ch.setJoints = (Jp) => { JP = Jp; };
@@ -628,13 +668,25 @@ export function drawKiller(piece, pose, at, o = {}) {
   let fig;
   try { fig = drawFigure(ch, p, A); } finally { setInk(1); INKK = 1; }
   const rimSide = o.rimSide ?? -1, rim3 = 3, fid = `kf_${piece}_${hashStr(owner)}`;
-  if (piece === "k4") {   // flat + inner lines (collar wedge, back seam, hem band, boot tops) + rim on the lake side
-    const LN = KILLER.k4line, w = Math.max(2, 0.6 * clamp(0.023 * HD, 3, 12)), seg = (a, b) => `<path d="M${nn(a[0])},${nn(a[1])}L${nn(b[0])},${nn(b[1])}" stroke="${LN}" stroke-width="${nn(w)}" stroke-linecap="round" fill="none"/>`;
+  if (piece === "k4") {   // flat + inner lines (collar edge round the sunk head, back seam, hem band, boot tops) + rim on the lake side
+    const LN = KILLER.k4line, k = at.k, w = Math.max(2, 0.6 * clamp(0.023 * HD, 3, 12)), seg = (a, b) => `<path d="M${nn(a[0])},${nn(a[1])}L${nn(b[0])},${nn(b[1])}" stroke="${LN}" stroke-width="${nn(w)}" stroke-linecap="round" fill="none"/>`;
+    const crv = (pts) => `<path d="M${pts.map((q) => `${nn(q[0])},${nn(q[1])}`).join("L")}" stroke="${LN}" stroke-width="${nn(w)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
     const nk = Jp.neck, ch_ = Jp.chest, pel = Jp.pelvis, hl = Jp.hipL, hr = Jp.hipR, sL = Jp.shoulderL, sR = Jp.shoulderR;
-    let lines = seg(lp(nk, sL, 0.15), lp(nk, sR, 0.15)) + seg(lp(sL, nk, 0.35), [nk[0], nk[1] - 0.35 * at.k]) + seg(lp(sR, nk, 0.35), [nk[0], nk[1] - 0.35 * at.k]);
+    // the head sunk between hunched shoulders: centre 0.3 u above the neck on the torso axis, behind a shoulder hump that rises 0.62 u
+    const tu = upv(pel, nk), tx = rightOf(tu), sx = Math.sign((sR[0] - sL[0]) * tx[0] + (sR[1] - sL[1]) * tx[1]) || 1, hh = HD / 2.08, hw = KSPEC.r * hh * 0.95;
+    const hc = at2(nk, tu, 0.3 * k), H = (a, b) => at2(at2(hc, tx, a * hw), tu, -b * hh);   // a: across (+ = toward sR when sx 1), b: down
+    const head = shape([H(0, -1), H(-0.8, -0.82), H(-1, -0.1), H(-0.95, 0.6), H(0, 0.9), H(0.95, 0.6), H(1, -0.1), H(0.8, -0.82)].map((q) => q), "#000", { line: false });
+    const out = (S, d) => at2(Jp["shoulder" + S], tx, (S === "R" ? 1 : -1) * sx * d * k);
+    const hump = shape([at2(out("L", 0.3), tu, 0.2 * k), at2(out("L", 0.05), tu, 0.45 * k), at2(lp(sL, nk, 0.5), tu, 0.62 * k), at2(nk, tu, 0.5 * k), at2(lp(sR, nk, 0.5), tu, 0.62 * k), at2(out("R", 0.05), tu, 0.45 * k), at2(out("R", 0.3), tu, 0.2 * k), at2(out("R", 0.36), tu, -0.7 * k), at2(out("L", 0.36), tu, -0.7 * k)], "#000", { line: false });
+    // the press shadow on the canvas under the forearm + hand (soft, under the figure)
+    let press = "";
+    if (o.press !== false) { const e = Jp.elbowL, wr = Jp.wristL, fd = upv(e, wr), hd_ = at2(wr, fd, 0.5 * k), off = [0.1 * k, 0.12 * k];
+      press = `<defs><filter id="${fid}p" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${nn(0.08 * k)}"/></filter></defs><g filter="url(#${fid}p)" opacity="0.45">${tube([at2(e, off, 1), at2(hd_, off, 1)], [0.72 * k, 0.8 * k], "#0e1218", { line: false })}</g>`; }
+    let lines = "";
+    for (const side of [-1, 1]) lines += crv([at2(at2(nk, tx, side * sx * 0.95 * k), tu, 0.42 * k), H(side * sx * 0.98, 0.55), H(side * sx * 0.55, 0.86), H(0, 0.92)]);   // the turned-up collar's edge round the sunk head
     lines += seg(lp(nk, ch_, 0.4), pel) + seg(lp(hl, pel, -0.25).map((v, i) => v + [0, -0.22 * at.k][i]), lp(hr, pel, -0.25).map((v, i) => v + [0, -0.22 * at.k][i]));
     for (const S of ["L", "R"]) { const b = lp(Jp["ankle" + S], Jp["knee" + S], 0.4), ax = rightOf(upv(Jp["ankle" + S], Jp["knee" + S])); lines += seg(at2(b, ax, -0.32 * at.k), at2(b, ax, 0.32 * at.k)); }
-    return `<defs>${flatFilter(fid, T0(o).C(KILLER.k4), KILLER.rim, -rimSide * rim3)}</defs><g filter="url(#${fid})">${fig}</g>${lines}`;
+    return `${press}<defs>${flatFilter(fid, T0(o).C(KILLER.k4), KILLER.rim, -rimSide * rim3)}</defs><g filter="url(#${fid})">${fig}${head}${hump}</g>${lines}`;
   }
   if (piece === "k5") {   // flat, no lines, no rim; two red points at the eye line (core 0.035 hw, halo 2.6 x at 35 %, 0.62 hw apart, the left 0.02 hh lower)
     const hh = HD / 2.08, hw = KSPEC.r * hh, hc = Jp.head, tilt = (pose.head?.tilt ?? 0) * D2R, ey = -0.02 * hh, rc = 0.035 * hw, rh = 2.6 * rc;
@@ -642,7 +694,20 @@ export function drawKiller(piece, pose, at, o = {}) {
     const dim = o.dim ?? 1;
     let eyes = "";
     for (const [sx, dy] of [[-1, 0.02 * hh], [1, 0]]) { const c = pt(sx, dy); eyes += `<circle cx="${nn(c[0])}" cy="${nn(c[1])}" r="${nn(rh)}" fill="#c81e14" opacity="${nn(0.35 * dim * 100) / 100}"/><circle cx="${nn(c[0])}" cy="${nn(c[1])}" r="${nn(rc)}" fill="#ff2a1c" opacity="${nn(dim * 100) / 100}"/>`; }
-    return `<defs>${flatFilter(fid, KILLER.k5, null, 0)}</defs><g filter="url(#${fid})">${fig}</g>${eyes}`;
+    // ONE smooth flat outline (no joint discs): torso + sunk head + collar wedges in one shape, arm and leg tubes, mitts; all KILLER.k5, no line
+    const k = at.k, F = KILLER.k5, rot = (q) => { const lx = q[0], ly = q[1]; return [hc[0] + lx * Math.cos(tilt) - ly * Math.sin(tilt), hc[1] + lx * Math.sin(tilt) + ly * Math.cos(tilt)]; };
+    const sl = Jp.shoulderL[0] < Jp.shoulderR[0] ? "L" : "R", sr = sl === "L" ? "R" : "L", J_ = (n, S) => Jp[n + S], pel = Jp.pelvis, nk = Jp.neck;
+    const off = (q, dx, dy) => [q[0] + dx * k, q[1] + dy * k];
+    const torso = [rot([0, -0.96 * hh]), rot([0.62 * hw, -0.86 * hh]), rot([0.94 * hw, -0.45 * hh]), rot([1.0 * hw, 0.0]), off(nk, 0.86, -0.86), off(nk, 1.12, -0.36), off(J_("shoulder", sr), 0.08, -0.12), off(J_("shoulder", sr), 0.4, 0.3), off(J_("shoulder", sr), 0.36, 1.3),
+      off(J_("hip", sr), 0.32, 0.42), off(pel, 0, 0.5), off(J_("hip", sl), -0.32, 0.42), off(J_("shoulder", sl), -0.36, 1.3), off(J_("shoulder", sl), -0.4, 0.3), off(J_("shoulder", sl), -0.08, -0.12), off(nk, -1.12, -0.36), off(nk, -0.86, -0.86),   // the collar wedges rise beside the sunk head
+      rot([-1.0 * hw, 0.0]), rot([-0.94 * hw, -0.45 * hh]), rot([-0.62 * hw, -0.86 * hh])];
+    let sil = shape(torso, F, { line: false });
+    for (const S of ["L", "R"]) {
+      sil += tube([off(J_("shoulder", S), 0, 0.3), J_("elbow", S), J_("wrist", S)], [0.8 * k, 0.74 * k, 0.66 * k], F, { line: false });
+      const wr = J_("wrist", S), dn = upv(J_("elbow", S), wr), ac = rightOf(dn), mc = at2(wr, dn, 0.42 * k); sil += shape(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 2 * Math.PI; return at2(at2(mc, dn, Math.sin(a) * 0.56 * k), ac, Math.cos(a) * 0.34 * k); }), F, { line: false });   // the mitt
+      sil += tube([off(J_("hip", S), 0, -0.1), J_("knee", S), J_("ankle", S)], [0.92 * k, 0.78 * k, 0.7 * k], F, { line: false }) + shape(ell(J_("ankle", S)[0], J_("ankle", S)[1] + 0.24 * k, 0.42 * k, 0.26 * k, 12), F, { line: false });
+    }
+    return sil + eyes;   // the kit figure is drawn (above) only for its arm / hand / foot logs, not shown
   }
   if (piece === "k6") return `<defs>${flatFilter(fid, null, KILLER.rim, -rimSide * rim3)}</defs><g filter="url(#${fid})">${fig}</g>`;
   return fig;
@@ -673,7 +738,7 @@ export function killerOutline(pose = "stand", t = 0, o = {}) {
     if (pose === "raise") { const v = clamp((t - 0.8) / 1.1); a1 = lerp(8, 160, ease(v)); a2 = lerp(4, 172, ease(clamp((v - 0.2) / 0.8))); }   // the elbow leads
     if (pose === "push") {
       const lean = ease((t - 0.3) / 0.1); grow = 1 + 0.06 * lean; mk = lerp(o.mix ?? 0.58, 0.66, lean); edge = lerp(o.edge ?? 6, 3, lean);
-      const v = ease((t - 0.4) / 2.2); a1 = lerp(40, 12, v); a2 = lerp(150, 135, v);
+      const x = clamp((t - 0.4) / 2.2), v = 1 - (1 - x) * (1 - x); a1 = lerp(62, 32, v); a2 = lerp(150, 135, v);   // the elbow goes down-in 0.906 u = 143 px x the 1.06 grow = 151 px by 2.6 s, slowing with the blade (71 px by 1.0 s)
     }
     const A = arm(side, a1, a2); arm(-side, 8, 4);
     if (pose === "push" && o.blade !== false) {   // a thin single-edged blade shadow 90 px beyond the fist, along the forearm
@@ -690,6 +755,44 @@ export function killerOutline(pose = "stand", t = 0, o = {}) {
 
 // ================================================================ close pieces (hand-built, HK ink)
 const HANDW = 260;   // the limbs.mjs mitt hand is ~260 units wide (thumb to the little-finger edge)
+// the HK close mitt (cast fix c1 #2): the limbs.mjs hand frame (wrist 0,0, fingers up, grip 0,-120; pinch grip -90,-250), drawn in screen px with
+// HK ink: one mitten block with long fingers (3 split lines), a clear separate thumb, the same-hue shade down the little-finger edge
+const MITT = {
+  open: { tip: 368, thumbBehind: true,
+    thumb: [[-70, -20], [-118, -70], [-160, -132], [-174, -188], [-152, -210], [-126, -190], [-104, -138], [-80, -98]],
+    hand: [[-86, 8], [-96, -90], [-94, -180], [-98, -282], [-86, -340], [-50, -362], [0, -368], [44, -354], [78, -326], [90, -282], [92, -180], [96, -90], [84, 8], [0, 30]],
+    shade: [[46, -350], [80, -326], [92, -180], [96, -90], [84, 8], [52, 18], [60, -90], [60, -200], [54, -300]],
+    splits: [[[-46, -362], [-44, -300], [-42, -252]], [[2, -366], [2, -300], [3, -248]], [[44, -352], [45, -300], [46, -256]]] },
+  grip: { tip: 232,
+    thumb: [[-92, -30], [-118, -84], [-104, -140], [-60, -168], [-14, -170], [6, -150], [-8, -128], [-46, -116], [-66, -84], [-62, -40]],
+    hand: [[-86, 8], [-98, -100], [-94, -190], [-60, -226], [0, -234], [56, -224], [90, -192], [96, -100], [84, 8], [0, 30]],
+    shade: [[50, -222], [90, -192], [96, -100], [84, 8], [52, 18], [62, -100], [62, -200]],
+    band: [[-92, -196], [-40, -212], [10, -214], [60, -206], [94, -180], [96, -122], [62, -98], [10, -92], [-40, -94], [-90, -104]],
+    splits: [[[-42, -210], [-41, -160], [-40, -96]], [[8, -212], [8, -160], [9, -94]], [[54, -204], [55, -150], [56, -100]]] },
+  pinch: { tip: 282,
+    thumb: [[-70, -10], [-120, -60], [-150, -140], [-138, -215], [-108, -258], [-82, -252], [-78, -226], [-98, -170], [-90, -100], [-56, -40]],
+    hand: [[-82, 8], [-94, -100], [-90, -180], [-50, -216], [10, -224], [60, -212], [90, -182], [96, -100], [84, 8], [0, 30]],
+    shade: [[50, -210], [90, -182], [96, -100], [84, 8], [52, 18], [62, -100], [60, -190]],
+    band: [[-30, -206], [20, -212], [64, -202], [94, -176], [96, -126], [62, -108], [10, -106], [-30, -114]],
+    splits: [[[18, -210], [18, -160], [19, -108]], [[56, -202], [57, -150], [58, -112]]],
+    index: [[-60, -176], [-80, -206], [-98, -240], [-112, -270], [-100, -292], [-76, -284], [-54, -246], [-28, -206]] },
+};
+MITT.palm = MITT.open; MITT.hold = MITT.grip;
+function hkMitt(wr, ang, scale, skin, pose, CW, sk, log) {
+  const M = MITT[pose] ?? MITT.open, a = ang * D2R, ca = Math.cos(a), sa = Math.sin(a), skS = dk(skin, 0.25);
+  const X = (pts) => pts.map(([x, y]) => [wr.x + (x * ca - y * sa) * scale, wr.y + (x * sa + y * ca) * scale]);
+  const S = (pts, fill, i) => shape(X(pts), fill, { col: INK, w: W(CW), seed: sk + 30 + i, jit: 1.2 });
+  const line = (pts, i, op = 0.85) => ink(X(pts), { col: INK, w: W(0.5 * CW), seed: sk + 40 + i, taper: 0.4, op });
+  if (log && globalThis.__HANDLOG) { const P = handPoints(wr, ang, scale, pose); logHand({ owner: log.owner, wrist: [wr.x, wr.y], tip: X([[0, -M.tip]])[0], grip: P.grip, pose, headH: null, big: true, cover: log.cover }); }
+  let s = M.thumbBehind ? S(M.thumb, skin, 0) : "";
+  s += S(M.hand, skin, 1) + fillOnly(X(M.shade), skS, 0.9);
+  if (M.band) s += S(M.band, mix(skin, "#fff4e6", 0.08), 2) + fillOnly(X(M.band.slice(Math.ceil(M.band.length / 2))), skS, 0.35);
+  M.splits.forEach((p, i) => { s += line(p, i); });
+  if (pose === "open" || pose === "palm") s += line([[-56, -30], [-4, -8], [48, -30]], 9, 0.45);   // the palm crease
+  if (M.index) s += S(M.index, skin, 3);
+  if (!M.thumbBehind) s += S(M.thumb, skin, 4);
+  return s;
+}
 export function closeHand(o = {}) {
   const w = o.w ?? 320, scale = w / HANDW, pose = o.pose ?? "open", ang = o.ang ?? 0, a = ang * D2R, CW = clamp(0.023 * w * 0.8, 3, 12), IW = 0.6 * CW, sk = o.seed ?? 8200;
   const wr = o.wrist ? { x: o.wrist[0], y: o.wrist[1] } : gripTarget({ grip: o.grip ?? [0, 0], pose: pose === "pinch" ? "pinch" : pose, ang, scale });
@@ -706,18 +809,20 @@ export function closeHand(o = {}) {
     if (sl.cuff === "white") { const c = at2(s0, back, 0.0); s += shape([at2(c, across, -sw * 0.64), at2(c, across, sw * 0.64), at2(at2(c, back, 0.32 * sw), across, sw * 0.66), at2(at2(c, back, 0.32 * sw), across, -sw * 0.66)], "#eef0ee", { col: INK, w: W(IW), seed: sk + 14 }); }
     if (fa > 0) s += tube([at2(W0, back, -0.05 * sw), at2(W0, back, 0.1 * sw + fa + 6)], [sw * 0.78, sw * 0.86], skin, { col: INK, w: W(CW), seed: sk + 5 }) + fillOnly([at2(W0, across, 0.15 * sw), at2(W0, across, 0.43 * sw), at2(s0, across, 0.43 * sw), at2(s0, across, 0.15 * sw)], skS, 0.9);
     if (sl.cuff === "rolled") { const c = at2(s0, back, -0.06 * sw); s += tube([at2(c, across, -sw * 0.66), at2(c, across, sw * 0.66)], [0.3 * sw, 0.3 * sw], "#8a8f96", { col: INK, w: W(CW), seed: sk + 6 }) + ink([at2(at2(c, back, 0.04 * sw), across, -sw * 0.5), at2(at2(c, back, 0.04 * sw), across, sw * 0.5)], { col: "#5e6268", w: W(IW), seed: sk + 7 }); }
-    s += mittHand({ hand: wr, ang, scale, skin, pose, owner: o.owner ?? "hand", big: true, cover: "close piece: the sleeve runs off the frame edge" });
+    s += hkMitt(wr, ang, scale, skin, pose, CW, sk, { owner: o.owner ?? "hand", cover: "close piece: the sleeve runs off the frame edge" });
+    const tipY = -(MITT[pose] ?? MITT.open).tip, opn = pose === "open" || pose === "palm";
     // glove overlays in the hand's own frame
     const G = (inner) => `<g transform="translate(${nn(wr.x)},${nn(wr.y)}) rotate(${nn(ang)}) scale(${nn(scale)})">${inner}</g>`;
     if (o.glove === "leather") {
       let g = `<path d="M10,-150 Q46,-120 40,-60 Q20,-40 6,-70 Q-4,-120 10,-150 Z" fill="${o.sheen ?? "#5a4638"}" opacity="0.9"/>`;
       g += `<path d="M-72,-38 Q-62,-90 -52,-130" fill="none" stroke="${o.seam ?? "#6b5444"}" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>`;   // ONE seam round the thumb base
       if (o.split !== false) g += `<path d="M-60,-100 Q-50,-112 -44,-126 Q-56,-120 -64,-104 Z" fill="#6b5444" stroke="${INK}" stroke-width="2"/>`;   // the split: 20 px of paler lining
-      if (o.wet !== false) g += `<path d="M-90,${pose === "grip" ? -150 : -230} Q0,${pose === "grip" ? -175 : -255} 92,${pose === "grip" ? -150 : -230} L94,${pose === "grip" ? -128 : -205} Q0,${pose === "grip" ? -150 : -228} -92,${pose === "grip" ? -128 : -205} Z" fill="#1f1613" opacity="0.9"/><circle cx="30" cy="${pose === "grip" ? -140 : -222}" r="7" fill="#8a7a70"/><circle cx="-36" cy="${pose === "grip" ? -146 : -228}" r="5" fill="#8a7a70"/>`;
+      if (o.wet !== false) { const y0 = opn ? tipY + 26 : pose === "grip" ? -126 : tipY + 16, dy = opn ? 30 : 24, x0 = pose === "pinch" ? -110 : -82, x1 = pose === "pinch" ? -78 : 84, xm = (x0 + x1) / 2;
+        g += `<path d="M${x0},${y0 + 6} Q${xm},${y0 - 14} ${x1},${y0 + 6} L${x1},${y0 + dy} Q${xm},${y0 + dy - 18} ${x0},${y0 + dy} Z" fill="#1f1613" opacity="0.9"/><circle cx="${nn(xm + 0.2 * (x1 - x0))}" cy="${y0 + 4}" r="7" fill="#8a7a70"/><circle cx="${nn(xm - 0.25 * (x1 - x0))}" cy="${y0}" r="5" fill="#8a7a70"/>`; }
       g += `<path d="M-92,-6 Q0,18 90,-6 L92,22 Q0,44 -94,22 Z" fill="${dk(skin, 0.2)}" stroke="${INK}" stroke-width="3"/>`;   // the turned cuff band
       s += G(g);
     }
-    if (o.glove === "latex") s += G(`<path d="M30,-160 Q80,-100 80,-20 L40,-10 Q50,-100 30,-160 Z" fill="${o.shade ?? "#7aa6bd"}" opacity="0.9"/><path d="M-94,-4 Q0,20 92,-4 L94,14 Q0,36 -96,14 Z" fill="${skin}" stroke="${INK}" stroke-width="3"/>`);   // shade + the rolled wrist ring
+    if (o.glove === "latex") s += G(`<path d="M40,${opn ? tipY + 30 : -200} Q84,${opn ? -200 : -150} 84,-20 L46,-10 Q58,${opn ? -160 : -110} 40,${opn ? tipY + 30 : -200} Z" fill="${o.shade ?? "#7aa6bd"}" opacity="0.9"/><path d="M-94,-4 Q0,20 92,-4 L94,14 Q0,36 -96,14 Z" fill="${skin}" stroke="${INK}" stroke-width="3"/>`);   // shade + the rolled wrist ring
     return s;
   } finally { setInk(1); INKK = 1; }
 }

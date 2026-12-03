@@ -69,9 +69,8 @@ function castSheet() {
     s += `<clipPath id="${cid}"><rect x="1290" y="${yc - 7.6 * kc}" width="760" height="${(7.6 - 2.2) * kc}"/></clipPath><g clip-path="url(#${cid})">` + drawCast(id, pc, { x: 1670, y: yc, k: kc, yaw: 10, owner: "n62.cuff" }, { face: "cuffed", outfit: "cuffed" }) + `</g>` + lab("cuffed (30), HD 440, waist up", 1440, y + 70); }
   { const ids = [["judgeW", 2350], ["judgeM60", 2670], ["judgeM40", 2990]];
     for (const [id, x] of ids) s += fig(id, st(id), x, y, 220 / propOf(castSet(id)).headK, 0, `${id}.main`);
-    const id = "judgeM60", k = 220 / 2.15, P = propOf(castSet(id)), ps = sitToStand(0.9, { t0: 0, dur: 1.8, dir: "up" }, castSet(id)), x = 3380;
-    s += `<rect x="${x - 1.0 * k}" y="${nn(y - P.knee * k)}" width="${nn(1.6 * k)}" height="${nn(P.knee * k)}" fill="#6b5a3e" stroke="#170b08" stroke-width="4"/>`;
-    s += fig(id, ps, x, y, k, 90, `${id}.act`) + lab("JUDGES 31, HD 220; stand up (M7)", 2250, y + 70); }
+    const id = "judgeM60", k = 220 / propOf(castSet(id)).headK, x = 3380;   // cast fix c1 #4: judges STAND in 31 (spec 7.7, 8): no bench, no sit-to-stand
+    s += fig(id, st(id, -1), x, y, k, 90, `${id}.act`) + lab("JUDGES 31, HD 220, standing (main / profile)", 2250, y + 70); }
   { const x0 = 3850; s += oldShoe({ x: x0, y: y - 40, len: 220, dir: 1, knot: true }) + oldShoe({ x: x0 + 330, y: y - 40, len: 220, dir: 1 }) + lab("old shoes (6): L knotted", x0 - 150, y + 70);
     s += bareFoot({ x: x0, y: y - 600, len: 220, dir: 1 }) + bareFoot({ x: x0 + 330, y: y - 600, len: 200, dir: 1 }) + lab("bare feet (5) 180-260", x0 - 150, y - 480); }
   // ---- row 3: the crowd (900 px): main + walk (profile)
@@ -114,7 +113,7 @@ function killerSheet() {
   let s = lab("THE KILLER, K1-K6 at shot sizes (spec 6); never a face", 60, 70, 40, "#1a1a1a");
   // K1: the cast shadow on a canvas panel, 780 px hip to crown, cut at the hip
   s += `<rect x="40" y="120" width="2560" height="1300" fill="#d8cbb0"/>`;
-  s += killerOutline("stand", 0, { x: 420, y: 1330 }) + killerOutline("raise", 1.9, { x: 1100, y: 1330 }) + killerOutline("push", 1.0, { x: 1820, y: 1330 });
+  s += killerOutline("stand", 0, { x: 420, y: 1330 }) + killerOutline("raise", 1.9, { x: 1100, y: 1330 }) + killerOutline("push", 1.0, { x: 1760, y: 1330 });
   s += killerOutline("arms", 0, { x: 2350, y: 1330, arms: [{ x: -100, y: 0, ang: 25 }, { x: 100, y: 0, ang: -25 }], scale: 0.0 + 1, cut: null });
   s += lab("K1 stand (15) / raise end (16) / push 1.0 s (1) / forearms 500 px (4)", 60, 1470, 30, "#1a1a1a");
   // K2: boots, knee down 700 px (k 346), walk quiet 1.15 s a step, side view; window = the frame
@@ -128,10 +127,10 @@ function killerSheet() {
   // K4: back-3/4 at the tent wall, stand yaw 150 pitch 25, the left forearm on the canvas, 660 px as bent
   const y2 = 2700;
   { const P = propOf("hkKiller"), b = stand(T0, { contra: 1, blinks: [] }, "hkKiller"); b.root[0] = 0.18; b.pitch = 25; b.head.nod = 20;
-    const p = reach(T0, { base: b, hand: "L", target: [0.7, P.shoulder + 0.5, 1.9], t0: 0, dur: 0.6, pose: "palm", lean: 0 }, "hkKiller");
+    const p = b; p.hands.L = { at: [3.8, P.shoulder + 0.2, 0.6], elbow: [2.7, P.shoulder + 0.4, 1.3], pose: "palm" };   // the left arm raised, the forearm flat on the canvas out to the lake side
     const { Jp } = joints(killerChar("k4"), p, { x: 0, y: 0, k: 1, yaw: 150 }), top = Math.min(Jp.head[1] - 0.875, ...["wristL", "wristR"].map((j) => Jp[j][1])), k = 660 / -top;
     const fl = surface("floor.k4", [100, y2], [1000, y2]);
-    s += `<rect x="40" y="${y2 - 900}" width="1000" height="940" fill="#a9b4bc"/>` + flo(560, y2, 200) + drawKiller("k4", p, { x: 560, y: y2, k, yaw: 150, owner: "k4", floor: fl }, { rimSide: -1 }) + lab("K4 (2): 660 px bent, flat + rim (lake left)", 60, y2 + 80, 30, "#1a1a1a"); }
+    s += `<rect x="40" y="${y2 - 900}" width="1000" height="940" fill="#a9b4bc"/><path d="M40,${y2 - 790}L760,${y2 - 700}L820,${y2 - 250}L40,${y2 - 250}Z" fill="#bdb6a2"/><path d="M40,${y2 - 330}L815,${y2 - 330}" stroke="#9c9580" stroke-width="6"/><path d="M300,${y2 - 760}L280,${y2 - 250}M560,${y2 - 728}L560,${y2 - 250}" stroke="#a7a08b" stroke-width="4"/>` + flo(560, y2, 200) + drawKiller("k4", p, { x: 560, y: y2, k, yaw: 150, owner: "k4", floor: fl }, { rimSide: -1 }) + lab("K4 (2): 660 px bent, flat + rim (lake left)", 60, y2 + 80, 30, "#1a1a1a"); }
   // K5: the memory figure, 640 px and 820 px
   for (const [x, px, dim] of [[1350, 640, 1], [1950, 820, 1]]) {
     const k = px / 8.7, p = stand(T0, { contra: 0, blinks: [] }, "hkKiller"); p.breath = 0; p.head.tilt = 4; p.head.nod = 10; p.root[0] = 0;
