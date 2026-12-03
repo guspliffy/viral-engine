@@ -91,11 +91,11 @@ const lifeE = (seed, e = {}, o = {}) => { const L = idle(seed, o.dartK || 1), lk
 // the skull: a soft egg (x in hw, y in hh; right half, crown -> chin). t = the turn -1..1 (+ = toward screen right): the
 // cheek on the facing side flattens, the back of the skull swells on the other side, the chin swings with the face
 const SKULL = [[0, -1.13], [0.5, -1.06], [0.87, -0.76], [1.0, -0.32], [0.99, 0.1], [0.9, 0.46], [0.7, 0.78], [0.36, 0.98]];
-function skullPts(d, t = 0, pad = 0, yTop = 0) { const { hw, hh } = d, at = Math.abs(t), fs = Math.sign(t) || 1, jw = d.jaw ?? 0.88, R = [], Lf = [];
-  for (let i = 0; i < SKULL.length; i++) for (const sd of [1, -1]) { if (i === 0 && sd < 0) continue; const [x0, y] = SKULL[i]; let x = x0 * (y > 0.3 ? lerp(1, jw, clamp((y - 0.3) / 0.5)) : 1);
+function skullPts(d, t = 0, pad = 0, yTop = 0) { const { hw, hh } = d, at = Math.abs(t), fs = Math.sign(t) || 1, jw = d.jaw ?? 0.88, R = [], Lf = [], SKR = d.skull || SKULL;   // d.skull: the cops' own rows (v3: long hard faces)
+  for (let i = 0; i < SKR.length; i++) for (const sd of [1, -1]) { if (i === 0 && sd < 0) continue; const [x0, y] = SKR[i]; let x = x0 * (y > 0.3 ? lerp(1, jw, clamp((y - 0.3) / 0.5)) : 1);
     if (sd === fs) x *= y > -0.5 ? 1 - 0.13 * at : 1 - 0.04 * at; else x *= y < 0.3 ? 1 + 0.07 * at : 1;
     (sd > 0 ? R : Lf).push([sd * x * hw * (1 + pad) + (y > 0.6 ? t * hw * 0.15 * clamp((y - 0.6) / 0.4) : 0), y * hh * (1 + (y < 0 ? pad * 0.6 + yTop : 0))]); }
-  return { R, Lf, chin: [t * hw * 0.16, hh * 1.03] }; }
+  return { R, Lf, chin: [t * hw * 0.16, hh * (d.chinY ?? 1.03)] }; }
 const skullRing = (S) => [...S.R, S.chin, ...S.Lf.slice().reverse()];
 const arcPts = (S, jL, jR = jL) => [...S.Lf.slice(0, jL).reverse(), ...S.R.slice(0, jR + 1)];   // crown arc from SKULL row jL on the left to row jR on the right
 const hairCols = (c) => ({ D: mix(c, "#1a0a10", 0.4), L: mix(c, "#ffffff", 0.32) });
@@ -198,7 +198,7 @@ function ponyTail(d, tie, dx, hg, e = {}) { const { hw, hh } = d, Ln = 1.4 * hh 
   return s; }
 function headF(who, e, d, t0) {
   const FP = [], BR = [], BKP = [], bkb = (pts, ...a) => { if (HC.on) BKP.push(pts); return blob(pts, ...a); }, frb = (pts, ...a) => { if (HC.on) FP.push(pts); return blob(pts, ...a); }, brd = (axis, ...a) => { if (HC.on) BR.push(axis); return braidS(axis, ...a); };
-  const t = t0, at = Math.abs(t), fs = Math.sign(t) || 1, { hw, hh } = d, kid = d.kid || 0, sk = d.sk || SK, skS = mix(sk, "#a0506a", 0.3), skD = mix(sk, "#7a3a50", 0.45), hair = d.hair, { D: hD, L: hL } = hairCols(hair), seed = d.seed, st = e.night && d.style === "pin" ? "nightplait" : d.style, bowC = e.night ? null : d.bow;
+  const t = t0, at = Math.abs(t), fs = Math.sign(t) || 1, { hw, hh } = d, kid = d.kid || 0, sk = d.sk || SK, copH = d.hat === "cap8", skS = copH ? mix(sk, "#4c4a5e", 0.32) : mix(sk, "#a0506a", 0.3), skD = copH ? mix(sk, "#3a3040", 0.5) : mix(sk, "#7a3a50", 0.45), hair = d.hair, { D: hD, L: hL } = hairCols(hair), seed = d.seed, st = e.night && d.style === "pin" ? "nightplait" : d.style, bowC = e.night ? null : d.bow;
   const tx = t * hw * 0.3, xF = 1 - 0.42 * at, xN = 1 - 0.1 * at, fx = (x) => tx + x * (x * fs > 0 ? xF : xN), xs = (sd) => (sd === fs ? xF : xN), S = skullPts(d, t), ring = e.press ? pressRing(skullRing(S), Math.sign(e.press), hw, hh) : skullRing(S), sw = e.sway || 0, sw2 = e.sway2 ?? sw, hsh = Math.tan((e.hang || 0) * PI / 180);
   const hg = ([x, y]) => [x + Math.max(0, y - hh * 0.2) * hsh + sw2 * 3 * clamp((y - hh * 0.6) / (hh * 1.6)), y];
   const ey = hh * (0.04 + 0.07 * kid - (d.eyeUp || 0)), ex = hw * 0.42, er = hw * (0.2 + 0.03 * kid) * (d.eyeK || 1), ny = hh * (0.37 + 0.03 * kid), my = hh * (0.64 + 0.02 * kid); let bk = "", bk0 = "", s = "", fr = "", top = "", crop_ = "";
@@ -249,6 +249,8 @@ function headF(who, e, d, t0) {
   // ---- ears, the skull, one soft gradient from the light side, the face
   if (st !== "braids") for (const sd of [-1, 1]) if (!(sd !== fs && at > 0.3)) s += ear(sd);
   { const gid = uid("fg"), rd = bzD(ring); s += `<linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0.3"><stop offset="0.42" stop-color="${skS}" stop-opacity="0"/><stop offset="1" stop-color="${skS}" stop-opacity="0.52"/></linearGradient><path d="${rd}" fill="${sk}"/><path d="${rd}" fill="url(#${gid})"/><path d="${rd}" fill="none" stroke="${INK}" stroke-width="${LW(3.2)}" stroke-linejoin="round"/>`; }
+  if (copH) { const id = uid("cp"), pl = (sd) => blob([[fx(sd * hw * 1.1), hh * 0.2], [fx(sd * hw * 0.84), hh * 0.3], [fx(sd * hw * 0.6), hh * 0.4], [fx(sd * hw * 0.44), hh * 0.6], [fx(sd * hw * 0.62), hh * 0.58], [fx(sd * hw * 0.84), hh * 0.62], [fx(sd * hw * 1.1), hh * 0.66]], mix(sk, "#3c3a4e", 0.42), 0, OP(sd > 0 ? 0.6 : 0.32), 0.5);   // v3: the hollow under the cheekbone: ONE wedge per side from the cheek edge toward the mouth corner, the jaw below it lit
+    s += `<clipPath id="${id}"><path d="${bzD(ring)}"/></clipPath><g clip-path="url(#${id})">${pl(-1)}${pl(1)}${blob([[fx(-hw * 0.46), hh * ((d.chinY ?? 1.03) - 0.03)], [fx(0), hh * ((d.chinY ?? 1.03) - 0.05)], [fx(hw * 0.46), hh * ((d.chinY ?? 1.03) - 0.03)], [fx(hw * 0.6), hh * 1.3], [fx(-hw * 0.6), hh * 1.3]], mix(sk, "#3c3a4e", 0.45), 0, OP(0.4), 0.6)}</g>`; }   // + the underside of the chin
   s += crop_;   // the cops' sideburns sit under the brim shadow
   if (d.stubble) s += blob([[fx(-hw * 0.74), hh * 0.42], [fx(-hw * 0.3), hh * 0.5], [fx(hw * 0.3), hh * 0.5], [fx(hw * 0.74), hh * 0.42], [fx(hw * 0.5), hh * 0.86], [tx * 0.5, hh * 0.98], [fx(-hw * 0.5), hh * 0.86]], "#5a4a52", 0, OP(0.13));
   for (const sd of [-1, 1]) { const bx = fx(sd * hw * 0.6), k = xs(sd); if (d.blush) s += elp(bx, hh * (0.4 + 0.02 * kid), hw * 0.24 * k, hh * 0.13, "#ec8078", OP(d.blush * 0.45)) + elp(bx, hh * (0.4 + 0.02 * kid), hw * 0.15 * k, hh * 0.08, "#ec8078", OP(d.blush * 0.6));
@@ -259,18 +261,25 @@ function headF(who, e, d, t0) {
     if (d.age >= 2) s += lnS([[cx + sd * er * 1.3 * k, ey - er * 0.2], [cx + sd * er * 1.7 * k, ey - er * 0.45]], 1.1, skD, 0.5) + lnS([[cx + sd * er * 1.3 * k, ey + er * 0.2], [cx + sd * er * 1.7 * k, ey + er * 0.4]], 1.1, skD, 0.5) + lnS([[fx(sd * hw * 0.2), ny + hh * 0.02], [fx(sd * hw * 0.37), my - hh * 0.08], [fx(sd * hw * 0.4), my + hh * 0.05]], 1.3, skD, 0.5); }
   if (d.age >= 2) s += lnS(Hm([[-0.4, -0.5], [0, -0.53], [0.4, -0.5]]), 1.2, skD, 0.4) + lnS(Hm([[-0.32, -0.4], [0, -0.43], [0.32, -0.4]]), 1.2, skD, 0.35);
   { const nx = fx(0) + t * hw * 0.14, nw = hw * (0.15 - 0.04 * kid) * (d.nose || 1) * (1 - 0.15 * at), bs = at > 0.12 ? fs : 1;
-    s += elp(nx, ny - hh * 0.035, nw * 0.9, hh * 0.07, mix(sk, "#e07a6a", 0.22), OP(0.7)) + lnS([[nx + bs * nw * 0.4 - t * hw * 0.1, ey + er * 0.6], [nx + bs * nw * (0.8 + 0.3 * at), ny - hh * 0.14], [nx + bs * nw * 1.02, ny - hh * 0.045]], 1.6, skD, 0.3 + 0.55 * at);
+    s += (copH ? "" : elp(nx, ny - hh * 0.035, nw * 0.9, hh * 0.07, mix(sk, "#e07a6a", 0.22), OP(0.7))) + lnS([[nx + bs * nw * 0.4 - t * hw * 0.1, ey + er * 0.6], [nx + bs * nw * (0.8 + 0.3 * at), ny - hh * 0.14], [nx + bs * nw * 1.02, ny - hh * 0.045]], 1.6, skD, 0.3 + 0.55 * at);
     s += lnS([[nx - nw, ny - hh * 0.045], [nx - nw * 0.72, ny + hh * 0.028], [nx, ny + hh * 0.048], [nx + nw * 0.72, ny + hh * 0.028], [nx + nw, ny - hh * 0.045]], 2, mix(INK, skD, 0.4));
     if (d.noseL) { s += lnS([[nx + nw * 0.5, ny - 0.3 * hh], [nx + nw * 0.85, ny - 0.1 * hh], [nx + nw * 0.9, ny - 0.03 * hh]], 1.5, skD, 0.6) + blob([[nx + nw * 0.6, ny - 0.28 * hh], [nx + nw * 1.5, ny - 0.18 * hh], [nx + nw * 1.3, ny], [nx + nw * 0.9, ny - 0.04 * hh]], skS, 0, OP(0.35));   // Isabella: a longer nose line (0.30 hh) + one shade plane; a soft plane under each cheekbone
       for (const sd of [-1, 1]) s += elp(fx(sd * hw * 0.62), hh * 0.36, hw * 0.2, hh * 0.08, skS, OP(0.3)); } }
-  if (capB) { const [shs, core, yc0] = brimShadow(d, ring, e.brim, (u) => fx(u * hw), sk, fx(0) + t * hw * 0.14); s += shs;   // brim shadow: eyes DARKER than the shadow, never pale ovals, no whites
+  if (capB) { const [shs, core, yc0] = brimShadow(d, ring, e.brim, (u) => fx(u * hw), sk, fx(0) + t * hw * 0.14); s += shs;
+    { const gid = uid("bg"), cid = uid("bc"); s += `<linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${BRIM_C}" stop-opacity="0.3"/><stop offset="1" stop-color="${BRIM_C}" stop-opacity="0"/></linearGradient><clipPath id="${cid}"><path d="${bzD(ring)}"/></clipPath><rect x="${n(-hw * 1.4)}" y="${n(yc0 - 0.3 * hh)}" width="${n(hw * 2.8)}" height="${n(0.75 * hh)}" fill="url(#${gid})" clip-path="url(#${cid})"/>`; }   // v3: the skin greyer under the brim, fading out by the mouth   // brim shadow: eyes DARKER than the shadow, never pale ovals, no whites
     const lk = e.look || [0, 0];
-    for (const sd of [-1, 1]) { const cx = fx(sd * ex), k = xs(sd); s += `<g opacity="0.55">${browF(cx, ey, er, k, sd, { ...e, brow: 0, shock: 0 }, { ...d, browC: INK, browW: (d.browW || 1) * 0.8 })}</g>`;
-      if (yc0 > ey - er * 0.6) { const ax = er * 1.15 * k, ay = er * 0.52, iy = ey + er * 0.08; s += blob([[cx - ax, iy + ay * 0.1], [cx - ax * 0.4, iy - ay], [cx + ax * 0.45, iy - ay * 0.95], [cx + ax, iy], [cx + ax * 0.3, iy + ay * 0.85], [cx - ax * 0.45, iy + ay * 0.8]], mix(core, "#141024", 0.25), 0, "", 0.9);
-        const ix = cx + clamp(lk[0], -1, 1) * ax * 0.45; s += circ(ix, iy + clamp(lk[1], -1, 1) * ay * 0.3, 0.11 * hw, "#1a1420") + lnS([[cx - ax * 0.6, iy + ay * 0.85], [cx, iy + ay * 1.05], [cx + ax * 0.6, iy + ay * 0.85]], 1.2, mix(core, sk, 0.25), 0.9);
-        if (e.glint) s += circ(ix - 0.03 * hw, iy - 0.03 * hh, 0.035 * hw, "#cfe0ff", OP(clamp(e.glint))); } } }
+    for (const sd of [-1, 1]) { const cx = fx(sd * ex), k = xs(sd), ax = er * 0.9 * k, ay = er * 0.3, iy = ey + er * 0.14, by = iy - er * 0.64, bt = er * 0.28 * (d.browW || 1), bi = cx - sd * er * 1.0 * k, bo = cx + sd * er * 1.22 * k;
+      // v3 (director 3 Dec, real danger): the brow LOW and FLAT, its inner end a touch lower (a held frown); the eye a narrow slit darker than the
+      // shadow, the upper lid flat, no white, no round pupil; only a small cold glint (e.glint, default 0.55) shows where he looks
+      s += blob([[bi, by + er * 0.12 - bt * 0.5], [cx, by - bt * 0.5], [bo, by - er * 0.04 - bt * 0.4], [bo, by - er * 0.04 + bt * 0.3], [cx, by + bt * 0.5], [bi, by + er * 0.12 + bt * 0.5]], mix(core, "#0c0a14", 0.5), 0, OP(0.8), 0.7);
+      if (yc0 > ey - er * 0.6) { s += blob([[cx - sd * ax, iy + ay * 0.1], [cx - sd * ax * 0.35, iy - ay * 0.6], [cx + sd * ax * 0.5, iy - ay * 0.72], [cx + sd * ax, iy - ay * 0.4], [cx + sd * ax * 0.45, iy + ay * 0.7], [cx - sd * ax * 0.45, iy + ay * 0.66]], mix(core, "#08060e", 0.62), 0, "", 0.85);
+        const gl = clamp(e.glint ?? 0.55), ix = cx + clamp(lk[0], -1, 1) * ax * 0.42; if (gl > 0) s += circ(ix, iy - ay * 0.08 + clamp(lk[1], -1, 1) * ay * 0.2, 0.03 * hw, "#e2ecff", OP(gl)); } } }
   { const mx = fx(0) + t * hw * 0.08 - Math.sign(e.press || 0) * hw * 0.03, cop = d.hat === "cap8", em = cop ? { ...e, mouth: e.mouth === "tight" ? "tight" : "level" } : d.mous === "walrus" && (e.mouth || "line") !== "o" && e.mouth !== "open" ? { ...e, mouth: "line" } : e;   // cops never show the inside of a mouth; their mouth line is level
-    s += mouthF(mx, my, d, em, xN, xF, fs); if (d.mous) s += mousF(mx, my - (d.mous === "walrus" && !cop ? 0 : cop ? 0 : hh * 0.02), d, xN, xF, fs, e); }
+    if (cop) { const w0 = hw * (d.mw || 0.3), X = (q) => mx + q * w0 * (q * fs > 0 ? xF : xN), y = my - hh * (d.mous === "walrus" ? 0.03 : 0.015), tk = em.mouth === "tight" ? 1 : 0;   // v3: a thin level line, the corners a hair down
+      s += lnS([[X(-1.0), y + hh * 0.014], [X(-0.8), y], [X(0.8), y], [X(1.0), y + hh * 0.014]], 2.0 + 0.5 * tk, mix(INK, "#1a1014", 0.3));
+      if (e.talk) s += lnS([[X(-0.4), y + hh * (0.05 + 0.02 * e.talk)], [X(0), y + hh * (0.06 + 0.02 * e.talk)], [X(0.4), y + hh * (0.05 + 0.02 * e.talk)]], 1.6, skD, 0.8);
+      s += lnS([[X(-0.32), my + hh * 0.2], [X(0.32), my + hh * 0.2]], 1.3, skD, 0.5); }
+    else s += mouthF(mx, my, d, em, xN, xF, fs); if (d.mous) s += mousF(mx, my - (d.mous === "walrus" && !cop ? 0 : cop ? 0 : hh * 0.02), d, xN, xF, fs, e); }
   if (d.chinHair) for (let i = 0; i < 5; i++) s += lnS([[fx((i - 2) * hw * 0.07), my + hh * (0.2 + 0.01 * (i % 2))], [fx((i - 2) * hw * 0.07 + hw * 0.01), my + hh * (0.25 + 0.015 * (i % 2))]], 1.3, hair, 0.3);
   if (d.older) { for (const sd of [-1, 1]) { const cx = fx(sd * ex), k = xs(sd); s += lnS([[cx + sd * er * 1.4 * k, ey + er * 0.0], [cx + sd * er * 1.9 * k, ey - er * 0.3]], 1.1, skD, 0.6) + lnS([[cx + sd * er * 1.4 * k, ey + er * 0.35], [cx + sd * er * 1.85 * k, ey + er * 0.5]], 1.1, skD, 0.6) + lnS([[fx(sd * hw * 0.3), my - hh * 0.04], [fx(sd * hw * 0.34), my + hh * 0.06]], 1.2, skD, 0.6); }
     // stubble (F9): ONE flat tone on jaw and upper lip + 8 dots, never dashes; a short second line under the chin (the softer jaw)
@@ -372,8 +381,8 @@ function headSideL(who, e = {}) { const d = e.older ? olderOf(HD[who]) : HD[who]
     if (st === "cow") bk0 += blob([[hd * 0.1, -hh * 1.05], [hd * -0.06 - sw * 2, -hh * 1.26], [hd * -0.34 - sw * 4, -hh * 1.34], [hd * -0.26 - sw * 2, -hh * 1.2], [hd * -0.42, -hh * 1.04]], hair, 2.8);
     if (st === "long") top = bowS(-hd * 0.5, -hh * 1.14, hw * 0.44, d.bow || "#c86a7a", sw * 1.5);
     if (st === "braids") top = brd([hg([-hd * 0.34, hh * 0.32]), hg([-hd * 0.4, hh * 1.0]), hg([-hd * 0.16, hh * 1.75]), hg([-hd * 0.06, hh * 2.35])], hw * 0.34, hair, d.bow, d.seed); }
-  if (capB) { const yc = lerpN(-0.30, 0.28, clamp(e.brim, 0, 1.2)) * hh, core = mix(sk, "#2a1c3a", 0.64), edge = mix(sk, "#2a1c3a", 0.30), cid = uid("sb"), sh = (dy, c) => blob([[-0.1 * hd, -1.3 * hh], [1.3 * hd, -1.3 * hh], [1.3 * hd, yc - 0.1 * hh + dy], [0.95 * hd, yc - 0.04 * hh + dy], [0.6 * hd, yc + dy], [0.3 * hd, yc - 0.06 * hh + dy], [-0.1 * hd, yc - 0.2 * hh + dy]], c, 0, "", 0.7);
-    s += `<clipPath id="${cid}"><path d="${bzD(ring)}"/></clipPath><g clip-path="url(#${cid})">${sh(0.08 * hh, edge)}${sh(0, core)}${blob([[exx - er * 0.7, ey + er * 0.1], [exx, ey - er * 0.45], [exx + er * 0.7, ey], [exx, ey + er * 0.5]], mix(core, "#141024", 0.25), 0, "", 0.9)}${circ(exx + er * 0.3, ey + er * 0.05, 0.1 * hw, "#1a1420")}</g>`; }
+  if (capB) { const yc = lerpN(-0.30, 0.28, clamp(e.brim, 0, 1.2)) * hh, core = mix(sk, BRIM_C, 0.68), edge = mix(sk, BRIM_C, 0.36), cid = uid("sb"), sh = (dy, c) => blob([[-0.1 * hd, -1.3 * hh], [1.3 * hd, -1.3 * hh], [1.3 * hd, yc - 0.1 * hh + dy], [0.95 * hd, yc - 0.04 * hh + dy], [0.6 * hd, yc + dy], [0.3 * hd, yc - 0.06 * hh + dy], [-0.1 * hd, yc - 0.2 * hh + dy]], c, 0, "", 0.7);
+    s += `<clipPath id="${cid}"><path d="${bzD(ring)}"/></clipPath><g clip-path="url(#${cid})">${sh(0.08 * hh, edge)}${sh(0, core)}${blob([[exx - er * 1.0, ey - er * 0.5], [exx + er * 0.9, ey - er * 0.62], [exx + er * 0.9, ey - er * 0.4], [exx - er * 1.0, ey - er * 0.26]], mix(core, "#0c0a14", 0.5), 0, OP(0.8), 0.7)}${blob([[exx - er * 0.55, ey + er * 0.12], [exx + er * 0.1, ey - er * 0.14], [exx + er * 0.62, ey - er * 0.06], [exx + er * 0.1, ey + er * 0.3]], mix(core, "#08060e", 0.62), 0, "", 0.85)}${circ(exx + er * 0.36, ey + er * 0.0, 0.03 * hw, "#e2ecff", OP(clamp(e.glint ?? 0.55)))}</g>`; }
   if (d.chinHair) for (let i = 0; i < 5; i++) s += lnS(P([[0.5 + 0.05 * i, 0.9], [0.5 + 0.05 * i - 0.01, 0.95]]), 1.2, hair, 0.3);
   if (e.tape > 0) s += tapeF(d, e, ring, ey, d.seed, e.light ?? -1, { noTear: false });
   if (e.sweat > 0) s += sweatF(d, e.sweat, ring, 1, ey, d.seed);
@@ -504,7 +513,7 @@ export function fig(o) {
   const L = idle(seed, o.dartK || 1), st = !!o.still, br = (o.breathP ? Math.sin(2 * PI * TT / o.breathP + seed) : L.breath) * (o.breathK || 1) * (st ? 0.5 : 1), sway = st ? 0 : L.sway, sway2 = st ? 0 : L.sway2, wk = !!o.walk, f = wk ? o.walk * 2 * PI : 0, sw = wk ? Math.sin(f) : 0;
   const sit = o.pose === "sit", chair = o.pose === "chair", floor = o.pose === "floor", seat = o.seat ?? 215, nl = o.neckL ?? 20, tK = o.tK ?? 0.29, w0 = -(H - hh * 1.13) + hh * 1.02 + nl + H * tK, dy = floor ? -0.11 * H - w0 : sit ? H * 0.4 : chair ? -w0 - seat - 64 : 0, bob = wk && !o.noBob ? Math.abs(Math.cos(f)) * 10 : 0;
   const hc = -(H - hh * 1.13) + dy + bob, chin = hc + hh * 1.02, shB = chin + nl, shY = shB - br * 2, tH = H * (sit ? 0.27 : tK), waist = shB + tH, wy = shB + tH * 0.72;
-  const sho = bw / 2, aw = o.aw ?? clamp(bw * 0.2 + 5, 26, 54), sl = o.slope ?? (fem ? 24 : kidB ? 18 : 16), nw = hw * (o.neckK ?? (kidB ? 0.36 : fem ? 0.36 : 0.46)), chest = sho - aw * 0.62, wst = sho * (o.waistK ?? (o.gown ? 0.74 : fem && !kidB ? 0.58 : 0.72)), hip = sho * (o.hipK ?? (fem && !kidB ? 0.8 : 0.7)) * (floor ? 1.1 : 1);
+  const sho = bw / 2, aw = o.aw ?? clamp(bw * 0.2 + 5, 26, 54), hun = (o.hunch || 0) * clamp(Math.max(0, o.lean || 0) / 35), sl = (o.slope ?? (fem ? 24 : kidB ? 18 : 16)) - 10 * hun, nw = hw * (o.neckK ?? (kidB ? 0.36 : fem ? 0.36 : 0.46)), chest = sho - aw * 0.62, wst = sho * (o.waistK ?? (o.gown ? 0.74 : fem && !kidB ? 0.58 : 0.72)), hip = sho * (o.hipK ?? (fem && !kidB ? 0.8 : 0.7)) * (floor ? 1.1 : 1);
   const skc = o.skirtCol || col, legs = o.legs || "#e8d8c8", shoeC = o.shoe || "#3a2a22", dkOf = (c) => mix(c, "#1a1440", 0.42), sx = sway * 4 + sw * 12;
   // the 3/4 map (the far half narrower, the centre line toward the side he faces) + the weight shift (hips over the standing leg)
   const q = back ? 0 : clamp(o.q || 0, -1, 1), aq = Math.abs(q), fs = Math.sign(q) || 1, kw = (1 - 0.2 * aq) * (o.squeeze ?? 1), qc = q * sho * 0.2 * (o.squeeze ?? 1), QX = (x) => (x * fs >= 0 ? qc + x * (kw - Math.abs(qc) / sho) : qc + x * (kw + Math.abs(qc) / sho));
@@ -604,8 +613,10 @@ export function fig(o) {
   // ---- NECK + TORSO (one silhouette: neck, sloped shoulders, chest, waist; a gown or a coat carries on down)
   const turn0 = (o.e && o.e.turn != null) ? o.e.turn : q * 0.85, HR = (o.tilt || 0) + (st ? 0 : L.nod * 1.3 + sway * 0.5), HX = (o.headX || 0) + X(0, shB) * 0.85 + (st ? 0 : sway) + (o.older ? hw * 0.12 : 0), HY = hc - br * 2 + (o.headY || 0);
   // draft-3: the head's layers first; the hair that hangs BEHIND the neck and shoulders goes under the neck and the body
+  // o.hunch (the cops, v3): in a forward lean the shoulders come up and forward (flatter slope above) and the chin goes down: the face 6 %
+  // shorter (foreshortened), the brim 0.15 deeper over the eyes, more crown. The head does not drop further (the neck keeps headcheck's 0.05 head)
   const hk = (o.hs || 1) * (1 + 0.004 * Math.max(0, lean)), hDrop = clamp(lean / 25) * (o.neckL ?? 20) * 0.9 / sqY;
-  const e = { ...lifeE(seed, o.e || {}, o), breath: br, crown: (o.e && o.e.crown) ?? 0.2 * clamp(lean / 35) }, turn = clamp(turn0 + (st || back || Math.abs(turn0) > 0.7 ? 0 : L.turn), -1.2, 1.2), HT = { x: HX, y: HY + Math.max(0, hDrop), r: HR, sx: hk / sqX, sy: hk / sqY };
+  const e0 = lifeE(seed, o.e || {}, o), e = { ...e0, ...(hun && e0.brim != null ? { brim: e0.brim + 0.15 * hun } : {}), breath: br, crown: (o.e && o.e.crown) ?? (0.2 + 0.1 * hun) * clamp(lean / 35) }, turn = clamp(turn0 + (st || back || Math.abs(turn0) > 0.7 ? 0 : L.turn), -1.2, 1.2), HT = { x: HX, y: HY + Math.max(0, hDrop), r: HR, sx: hk / sqX, sy: hk / sqY * (1 - 0.06 * hun) };
   const HL = headL(o.who, { ...e, back, turn, hang: HR, night: o.wear === "night" }), hcCur = HC.on ? HC.cur : null;
   const neckO = { base: { x: X(0, shB), y: shY + 14 }, head: { x: HX, y: HT.y }, rot: HR, scale: hk, jaw: hh * (back ? 0.7 : Math.abs(turn) > 0.86 || (o.e && o.e.prof) ? 0.62 : 0.92), wTop: nw * 0.9, wBot: nw * 1.05, skin: sk, skinS: mix(sk, "#5a2a50", 0.4), lw: 3 * AK, owner: o.owner || o.who, headH: 2.05 * hh, headW: 2 * hw, k: o.k || 1, view: back ? "back" : "front" };
   if (HL.back && !HC.old) s += g(HL.back, HT);
@@ -776,19 +787,19 @@ export function turnaround(who, view, o = {}) {
 }
 
 // ================================================================ THE CAST (DESIGN-PEOPLE.md sections 1-4, 6). hw / hh = half width / height of the head in card px.
-export const SKIN_COP = { cop_s: "#dcae8c", cop_t: "#e4b594" };
+export const SKIN_COP = { cop_s: "#cca78f", cop_t: "#d3ae98" };   // v3: a little greyer (was #dcae8c / #e4b594)
 export const HD = {
   // COP_S (F2, draft 2): the shorter, wider one, does the talking. Square wide jaw, broad nose, no visible neck, `walrus` moustache (rounded ends)
-  cop_s: { hw: 57, hh: 58, hair: "#3a2c28", style: "crop", hat: "cap8", seed: 71100, iris: "#3a3028", mous: "walrus", mousC: "#2a1e1c", mousTilt: 0, sk: "#dcae8c", jaw: 1.06, age: 1, browW: 1.3, nose: 1.1, capLow: 0 },
+  cop_s: { hw: 57, hh: 58, hair: "#3a2c28", style: "crop", hat: "cap8", seed: 71100, iris: "#3a3028", mous: "walrus", mousC: "#1a1210", mousTilt: 0, sk: "#cca78f", jaw: 1, chinY: 1.08, skull: [[0, -1.13], [0.5, -1.06], [0.87, -0.76], [0.98, -0.32], [0.98, 0.08], [0.92, 0.34], [0.89, 0.58], [0.9, 0.78], [0.78, 0.95], [0.42, 1.05]], age: 1, browW: 1.3, nose: 1.1, capLow: 0 },
   // COP_T: the taller, thin one, never talks. Long chin, long nose, long neck + Adam's apple, `brush` moustache sitting crooked (10 deg, his left end low, the high end lifted off the lip)
-  cop_t: { hw: 48, hh: 66, hair: "#4a3a30", style: "crop", hat: "cap8", seed: 71200, iris: "#3a3028", mous: "brush", mousC: "#33241e", mousTilt: 10, mousGap: 1, sk: "#e4b594", jaw: 0.80, age: 1, browW: 1.0, nose: 1.2, capLow: 0.04, adam: 1 },
+  cop_t: { hw: 48, hh: 66, hair: "#4a3a30", style: "crop", hat: "cap8", seed: 71200, iris: "#3a3028", mous: "brush", mousC: "#1e1512", mousTilt: 10, mousGap: 1, sk: "#d3ae98", jaw: 1, chinY: 1.12, skull: [[0, -1.13], [0.5, -1.06], [0.87, -0.76], [0.96, -0.32], [0.94, 0.08], [0.8, 0.38], [0.74, 0.62], [0.74, 0.84], [0.62, 0.98], [0.34, 1.08]], age: 1, browW: 1.0, nose: 1.2, capLow: 0.04, adam: 1 },
   guard: { hw: 49, hh: 60, hair: "#8a6438", style: "pony", seed: 71300, iris: "#5f7f9a", sk: "#efc3a2", jaw: 0.86, blush: 0.22, kid: 0.25, browW: 0.8, chinHair: 1, strand: 1, neckK: 0.36 },
   guard2: { hw: 55, hh: 60, hair: "#2a2220", style: "curl", seed: 71400, iris: "#4a3626", sk: "#c68f66", jaw: 1.02, browW: 1.2, blush: 0.12, dblChin: 1 },
   morning: { hw: 52, hh: 61, hair: "#6a625e", style: "side", seed: 71500, iris: "#4a4a50", sk: "#e6b896", jaw: 0.95, age: 1, specs: 1, greyTemples: 1 },
   isabella: { hw: 47, hh: 60, hair: "#6a3a26", style: "pin", seed: 71600, fem: 1, iris: "#5a6a78", sk: "#ecd3bd", jaw: 0.82, blush: 0.08, lipK: 0.25, paint: 1, noLash: 1, eyeK: 0.9, noseL: 1 },
 };
 const NAVY = "#232a46", GLOVE = "#17161d", SILV = "#c9ced6", SILV_D = "#8b93a3";
-const COP = (H, bw, x = {}) => ({ H, bw, kind: "pants", col: NAVY, legs: NAVY, shoe: "#101017", jacket: "patrol", tieC: "#12141f", belt: GLOVE, buckle: SILV, gloved: true, still: true, cuff: GLOVE, patch: 1, e: { brim: 0.85 }, ...x });
+const COP = (H, bw, x = {}) => ({ H, bw, hunch: 1, kind: "pants", col: NAVY, legs: NAVY, shoe: "#101017", jacket: "patrol", tieC: "#12141f", belt: GLOVE, buckle: SILV, gloved: true, still: true, cuff: GLOVE, patch: 1, e: { brim: 0.85 }, ...x });
 const GUARD_U = { shirt: "#cdbb93", trou: "#4d4638", tie: "#8c2f2c", belt: "#2a2420", shoe: "#2a2220" };
 // neckL = chin to the shoulder base (card px), tK = trunk (shoulder base to waist) / H: they set the leg length (COP_S legs 47 % of H, COP_T 53 %)
 export const W_ = {
@@ -893,7 +904,8 @@ function ringRow(ring, y) { const xs = []; for (let i = 0, j = ring.length - 1; 
 // lowest on the nose line at y = lerp(-0.30, 0.28, brim) hh, rising 0.22 hh toward both cheek edges, with a lit notch 0.12 hw wide where the nose
 // comes out; the arc's lowest point is clamped 0.02 hh above the moustache top. Two steps of the skin's own colour: core mix(sk, #2a1c3a, 0.64),
 // under it an edge band 0.08 hh high of mix(sk, #2a1c3a, 0.30). xm(u) maps hw units to x, nx = the nose x. Returns [svg, coreColour, edgeY].
-function brimShadow(d, ring, brim, xm, sk, nx = xm(0)) { const { hw, hh } = d, yc = Math.min(lerpN(-0.30, 0.28, clamp(brim, 0, 1.2)), d.mous ? 0.64 - 0.2 - 0.02 : 1) * hh, core = mix(sk, "#2a1c3a", 0.64), edge = mix(sk, "#2a1c3a", 0.30), id = uid("br");
+const BRIM_C = "#1c1c2a";   // v3: the brim shadow is a cold grey-blue, not mauve (skin greyer under the brim)
+function brimShadow(d, ring, brim, xm, sk, nx = xm(0)) { const { hw, hh } = d, yc = Math.min(lerpN(-0.30, 0.28, clamp(brim, 0, 1.2)), d.mous ? 0.64 - 0.2 - 0.02 : 1) * hh, core = mix(sk, BRIM_C, 0.68), edge = mix(sk, BRIM_C, 0.36), id = uid("br");
   const us = [-1.5, -1.1, -0.7, -0.35, -0.1, -0.06, 0, 0.06, 0.1, 0.35, 0.7, 1.1, 1.5], ye = (u) => yc - 0.22 * hh * Math.min(1, Math.pow(Math.abs(u) / 0.85, 1.6)) - (Math.abs(u) < 0.065 ? 0.06 * hh * (1 - Math.abs(u) / 0.065) : 0);
   const arc = (dy) => us.map((u) => [nx + (xm(u) - xm(0)), ye(u) + dy]), lid = (dy) => [[xm(1.6), -1.6 * hh], ...arc(dy).reverse(), [xm(-1.6), -1.6 * hh]];
   return [`<clipPath id="${id}"><path d="${bzD(ring)}"/></clipPath><g clip-path="url(#${id})">${blob([[xm(-1.6), -1.6 * hh], ...arc(0.08 * hh), [xm(1.6), -1.6 * hh]], edge, 0, "", 0.7)}${blob([[xm(-1.6), -1.6 * hh], ...arc(0), [xm(1.6), -1.6 * hh]], core, 0, "", 0.7)}</g>`, core, yc]; }
@@ -943,18 +955,19 @@ function olderOf(d) { return { ...d, hair: "#6a5038", kid: 0, jaw: 0.92, lipK: 0
 function mousHeist(mx, my, d, xn, xf, fs, e) { const { hw, hh } = d, k = d.mous, c = d.mousC, K = e.mousK || 1, tilt = (e.mousTilt ?? d.mousTilt ?? 0) * PI / 180, sh = k === "brush" && tilt ? 0.06 * hw : 0, X = (q) => mx + sh + q * hw * K * (q * fs > 0 ? xf : xn), Y = (v) => my + v * hh * K, sk = d.sk || SK, D = mix(c, "#0a0608", 0.35), Lc = mix(c, "#ffffff", 0.28);
   const piv = [X(0), Y(-0.2)], R = (p) => rot2(p, tilt, piv), gap = d.mousGap && tilt ? 1 : 0;
   // right half outline (q in hw, v in hh from the mouth line), mirrored
-  const H_ = k === "walrus" ? [[0, -0.185], [0.12, -0.2], [0.26, -0.18], [0.34, -0.11], [0.36, -0.03], [0.345, 0.025], [0.31, 0.035], [0.285, 0.0], [0.25, -0.05], [0.14, -0.06], [0.05, -0.055], [0, -0.075]]
-    : [[0, -0.175], [0.05, -0.2], [0.3, -0.195], [0.38, -0.175], [0.42, -0.12], [0.41, -0.07], [0.37, -0.062], [0.33, -0.072], [0.27, -0.058], [0.2, -0.07], [0.13, -0.056], [0.06, -0.068], [0, -0.058]];   // lower edge = combed hair tips
-  const lift = (q, v) => (gap && q < -0.24 ? v - 0.03 * clamp((-q - 0.24) / 0.1) : v);   // the high end (screen left) stands off the lip
+  // v3: TRIMMED (director 3 Dec): thinner and shorter, darker; the walrus keeps its ends dropping to the mouth corners, the brush stays a clipped flat bar
+  const H_ = k === "walrus" ? [[0, -0.165], [0.12, -0.175], [0.24, -0.16], [0.3, -0.11], [0.315, -0.04], [0.3, -0.005], [0.275, -0.02], [0.25, -0.045], [0.14, -0.055], [0.05, -0.05], [0, -0.062]]
+    : [[0, -0.165], [0.05, -0.18], [0.26, -0.178], [0.32, -0.162], [0.345, -0.125], [0.335, -0.09], [0.3, -0.084], [0.24, -0.09], [0.17, -0.083], [0.1, -0.09], [0.04, -0.083], [0, -0.088]];   // lower edge = clipped hair tips
+  const lift = (q, v) => (gap && q < -0.2 ? v - 0.03 * clamp((-q - 0.2) / 0.1) : v);   // the high end (screen left) stands off the lip
   const P = [...H_.map(([q, v]) => R([X(q), Y(v)])), ...H_.slice(1, -1).reverse().map(([q, v]) => R([X(-q), Y(lift(-q, v))]))];
   let s2 = "";
-  if (gap) s2 += blob([R([X(-0.42), Y(-0.1)]), R([X(-0.24), Y(-0.07)]), R([X(-0.24), Y(-0.04)]), R([X(-0.42), Y(-0.06)])], mix(sk, "#fff6ea", 0.28), 0, "", 0.6)
-    + lnS([R([X(-0.41), Y(-0.075)]), R([X(-0.3), Y(-0.07)])], 2 / Math.max(0.6, AK), mix(sk, "#5a2a40", 0.5), 0.8);   // the lit gap + the shadow under the lifted end
+  if (gap) s2 += blob([R([X(-0.35), Y(-0.11)]), R([X(-0.2), Y(-0.085)]), R([X(-0.2), Y(-0.06)]), R([X(-0.35), Y(-0.075)])], mix(sk, "#fff6ea", 0.18), 0, "", 0.6)
+    + lnS([R([X(-0.34), Y(-0.09)]), R([X(-0.25), Y(-0.085)])], 2 / Math.max(0.6, AK), mix(sk, "#5a2a40", 0.5), 0.8);   // the lit gap + the shadow under the lifted end
   s2 += blob(P, c, 2.2, "", k === "brush" ? 0.6 : 0.9);
-  const nS = k === "walrus" ? 5 : 6, top = k === "walrus" ? -0.17 : -0.18;
-  for (const sd of [-1, 1]) for (let i = 0; i < nS; i++) { const u = (i + 0.5) / nS, q0 = sd * (0.03 + u * (k === "walrus" ? 0.28 : 0.36)), q1 = q0 + sd * (k === "walrus" ? 0.02 + 0.03 * u : 0.01), v1 = k === "walrus" ? -0.07 + 0.09 * u * u : -0.075;
+  const nS = k === "walrus" ? 4 : 5, top = k === "walrus" ? -0.155 : -0.165;
+  for (const sd of [-1, 1]) for (let i = 0; i < nS; i++) { const u = (i + 0.5) / nS, q0 = sd * (0.03 + u * (k === "walrus" ? 0.24 : 0.29)), q1 = q0 + sd * (k === "walrus" ? 0.02 + 0.03 * u : 0.01), v1 = k === "walrus" ? -0.085 + 0.08 * u * u : -0.095;
     s2 += lnS([R([X(q0), Y(lift(q0, top + 0.015 * u))]), R([X(q1), Y(lift(q1, v1))])], 1.2, D, 0.7); }
-  if (k === "brush") s2 += lnS([R([X(-0.2), Y(-0.165)]), R([X(0.12), Y(-0.168)])], 1.8, Lc, 0.75); else s2 += lnS([R([X(-0.22), Y(-0.165)]), R([X(-0.05), Y(-0.175)])], 1.6, Lc, 0.6);
+  if (k === "brush") s2 += lnS([R([X(-0.18), Y(-0.152)]), R([X(0.1), Y(-0.155)])], 1.5, Lc, 0.45); else s2 += lnS([R([X(-0.2), Y(-0.15)]), R([X(-0.05), Y(-0.158)])], 1.4, Lc, 0.4);
   return s2; }
 
 // ================================================================ ISABELLA (section 6): a PAINTING of her, never a living figure. Built on the rig (fig q 0, woman's proportions), then repainted:

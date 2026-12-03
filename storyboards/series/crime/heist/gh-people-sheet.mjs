@@ -64,7 +64,7 @@ export function measure() { const ts = capTop("cop_s"), tt = capTop("cop_t"), d 
 
 // ================================================================ 3. FACES at head 450 px (6 per cell: 2 columns x 3 rows, each 540 x 640)
 const faceAt = (who, e, i, o = {}) => { const k = P.kFor(who, 450), cx = 270 + (i % 2) * 540, y0 = 40 + Math.floor(i / 2) * 640, g = P.geo(who, o.cast || {}), id = `fc${i}`; P.setClock(o.t ?? 1.3);
-  const cy = y0 + 270, oy = cy - g.hc * k;
+  const cy = y0 + 270, oy = cy - g.hc * k + (o.dy || 0);
   return `<clipPath id="${id}"><rect x="${cx - 270}" y="${y0}" width="540" height="620"/></clipPath><g clip-path="url(#${id})">${at(P.cast(who, { q: o.q ?? 0.18, tilt: 0, ...(o.cast || {}), e: { turn: o.q ?? 0.18, ...e }, still: o.still ?? true, k }), cx, oy, k)}</g>`; };
 const faceCell = (list) => () => { let s = `<rect width="1080" height="1920" fill="#e8dcc4"/>`; list.forEach((it, i) => { if (!it) return; const [who, e, o] = it; s += who === "isab" ? isabHead(i) : faceAt(who, e, i, o || {}); }); return s; };
 const isabHead = (i) => { const cx = 270 + (i % 2) * 540, y0 = 40 + Math.floor(i / 2) * 640, g = P.geo("isabella"), k = P.kFor("isabella", 450); P.setClock(1.3);
@@ -255,8 +255,25 @@ const STRIPS = [...strip("frame0", shot1, 0, 2.5), ...strip("8", shot8, 0, 1.5),
 const bf = (fn) => () => { BF = true; try { return fn(); } finally { BF = false; } };
 const BLACK = [["2", bf(() => shot2())], ["5", bf(() => shot5())], ["8", bf(() => shot8())], ["10", bf(() => shot10())], ["12", bf(() => shot12())], ["22", bf(() => shot22())], ["30", bf(() => shot30())], ["32", bf(() => shot32())], ["33", bf(() => shot33())], ["35", bf(() => shot35())]];
 
+// ================================================================ 8. v3 COPS (director 3 Dec: real danger, not friendly dads): faces at head 450 + the two cops front / 3/4 / lean, shot 30, the feed card
+const V3FACES = [
+  ["v3 COP_S front brim 1.0 + glint; COP_T front brim 1.0 + glint; COP_S 3/4 talking; COP_T 3/4 (crook)", faceCell([
+    ["cop_s", { brim: 1.0, glint: 0.8 }], ["cop_t", { brim: 1.0, glint: 0.8 }], ["cop_s", { brim: 1.0, glint: 0.8, talk: 0.7 }, { q: 0.55 }], ["cop_t", { brim: 1.0, glint: 0.8, look: [-0.4, 0] }, { q: -0.55 }],
+    ["cop_s", { brim: 0.85, glint: 0.6 }], ["cop_t", { brim: 0.85, glint: 0.6 }]])],
+  ["v3 style check: COP_S / GUARD, COP_T / GUARD2 (same kit); COP_S + COP_T leaning 35 (chin down)", faceCell([
+    ["cop_s", { brim: 1.0, glint: 0.8 }, { q: 0.25 }], ["guard", { mouth: "half", brow: 0.4, lid: 0, look: [0.3, 0] }, { t: 0.4, q: -0.25 }], ["cop_t", { brim: 1.0, glint: 0.8 }, { q: 0.25 }], ["guard2", { lid: 0.42, brow: 0, mouth: "line" }, { q: -0.25 }],
+    ["cop_s", { brim: 1.0, glint: 0.8 }, { q: 0, dy: -250, cast: { lean: 35 } }], ["cop_t", { brim: 1.0, glint: 0.8 }, { q: 0, dy: -250, cast: { lean: 35 } }]])],
+];
+const v3Lean = () => { P.setClock(31.6); let s = BG(BASEMENT(540, 700, 800));
+  const one = (who, x, y, lean, hp) => { const g = P.geo(who), bw = P.W_[who]({}).bw, H_ = P.castH(who), kn = [[-0.4 * bw, g.waist + 0.24 * H_], [0.4 * bw, g.waist + 0.24 * H_]];
+    return put(who, { q: 0, lean, tilt: who === "cop_s" ? -6 : 4, e: { brim: 1.0, glint: 0.8 }, mode: "basement", poolF: [540, 700, 700], arms: [{ to: kn[0], elbow: [kn[0][0] - 0.55 * bw, (g.shY + kn[0][1]) / 2], pose: "palm" }, { to: kn[1], elbow: [kn[1][0] + 0.55 * bw, (g.shY + kn[1][1]) / 2], pose: "palm" }] }, hp, x, y).svg; };
+  return s + F(one("cop_s", 290, 760, 40, 260) + one("cop_t", 800, 700, 35, 250)); };
+const feedBig = (t = 0.45) => { P.setClock(t); return `<rect width="1080" height="1920" fill="#2a3050"/>` + P.feedCard(t, { x: 40, y: 560, w: 1000, h: 750 }, {}); };
+const V3COPS = [["COP_S front, true 3/4", turnCell("cop_s", ["front", "3/4"])], ["COP_T front, true 3/4", turnCell("cop_t", ["front", "3/4"])], ["both lean 40 / 35 (chin down, shoulders forward)", v3Lean],
+  ["5: COP_S over the ledge", () => shot5()], ["30: the two lean into the lens", () => shot30()], ["1: the feed card (shot 1, t 0.45)", () => shot1(0.45)], ["1: the feed card enlarged (t 0.45)", () => feedBig(0.45)], ["1: the feed card enlarged (t 1.25, COP_S head back)", () => feedBig(1.25)]];
+
 export const FRAME0 = [["frame0-people-v2", () => shot1(0)]];
-const PARTS = { turn: TURN, line: LINEUP, faces: FACES, acting: ACTING, floor: FLOOR, inset: INSET, strips: STRIPS, black: BLACK, frame0: FRAME0 };
+const PARTS = { v3faces: V3FACES, v3cops: V3COPS, turn: TURN, line: LINEUP, faces: FACES, acting: ACTING, floor: FLOOR, inset: INSET, strips: STRIPS, black: BLACK, frame0: FRAME0 };
 const SEL = (process.env.GH_PART || "turn,line,faces,acting,floor,inset,strips,black,frame0").split(",");
 const CELLS = SEL.flatMap((p) => PARTS[p].map((c) => ({ part: p, label: c[0], fn: c[1], group: c[2] })));
 export const PANELS = CELLS;
@@ -318,10 +335,12 @@ elif part == "floor": grid(ims, labels, 540, 960, 4, "people-v2-floor.jpg")
 elif part == "inset": grid(ims, labels, 540, 960, 4, "people-v2-inset.jpg", extra)
 elif part == "black": grid(ims, labels, 360, 640, 5, "people-v2-blackfill.jpg")
 elif part == "strips": strips(ims, labels, groups, 180, 320, "people-v2-strips.jpg")
+elif part == "v3faces": grid(ims, labels, 720, 1280, 2, "people-v3-faces.jpg")
+elif part == "v3cops": grid(ims, labels, 405, 720, 4, "people-v3-cops.jpg")
 elif part == "frame0": ims[0].save("%s/frame0-people-v2.jpg" % outDir, quality=90); print("wrote frame0-people-v2.jpg", ims[0].size)
 `;
   const M = measure();
-  fs.writeFileSync(`${outDir}/people-v2-measure.txt`, M.join("\n") + "\n");
+  if (SEL.some((x) => !x.startsWith("v3"))) fs.writeFileSync(`${outDir}/people-v2-measure.txt`, M.join("\n") + "\n");
   for (const part of SEL) {
     const dir = `out/gh-people-v2/${part}`, cells = PARTS[part], N = cells.length; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const r = spawnSync("node", ["tools/svg2d/render.mjs", "storyboards/series/crime/heist/gh-people-sheet.mjs", `out/gh-people-${part}.mp4`, "--stills", Array.from({ length: N }, (_, i) => i).join(","), "--dir", dir], { stdio: "inherit", env: { ...process.env, GH_PART: part } }); if (r.status) process.exit(r.status);
