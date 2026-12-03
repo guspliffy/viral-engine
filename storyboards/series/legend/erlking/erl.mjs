@@ -19,7 +19,7 @@ import { shots as shots2 } from "./erl-p2.mjs";
 import { shots as shots3 } from "./erl-p3.mjs";
 const { lerp, clamp, ease, n } = L;
 
-export const HAVE = { headTurn: false, kingLayers: false, cover: false, giftClose: false, gaitBlend: false, foldMotion: false, kingForm: false };
+export const HAVE = { headTurn: true, kingLayers: true, cover: true, giftClose: true, gaitBlend: true, foldMotion: true, kingForm: false };
 
 export const W = 1080, H = 1920, FPS = 30;
 const VO = "out/legend-erlking/vo", SPEC = JSON.parse(readFileSync("storyboards/series/legend/erlking/lines.json", "utf8"));

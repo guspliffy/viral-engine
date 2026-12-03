@@ -14,13 +14,6 @@ export function shots(K) {
   const bobPx = (tt, ku = 3) => 6 * Math.min(ku, 3.5) * Math.sin(TAU * 2.5 * tt);   // riders bob 6 u at 2.5 Hz (capped at 3.5 px/u: a close-up must not swing the frame)
   // the pale-blue cold breath (not warm), 3 puffs rising from (x, y), period per
   const puff = (x, y, tt, per, k, col = "#f4fbff", dir = 1) => [0, 1, 2].map((j) => { const a = (((tt / per) + j / 3) % 1); return `<ellipse cx="${(x + dir * a * 46 * k).toFixed(1)}" cy="${(y - a * 34 * k).toFixed(1)}" rx="${(6 + a * 14) * k}" ry="${(5 + a * 10) * k}" fill="${col}" opacity="${(0.55 * Math.sin(Math.PI * a)).toFixed(2)}"/>`; }).join("");
-  // the board's cloak shape over Lukas's head (MISSING 3 fallback): M.cloak, one shade crescent M.cloakS, LK.ink 3 px; c = head centre px, r = radius px, up = extra height px over the hood point
-  const cover = (c, r, up = 0, rot = 0, a = 1) => {
-    const M = Mc(), top = c[1] - r * 0.95 - up, yb = c[1] + r * 1.15, ry = yb - top, rx = 1.2 * r;
-    const d = `M${c[0] - rx},${yb} L${c[0] - rx},${top + ry * 0.55} A${rx},${ry * 0.55} 0 0 1 ${c[0] + rx},${top + ry * 0.55} L${c[0] + rx},${yb} Z`;
-    const dS = `M${c[0] + rx * 0.35},${top + 0.08 * ry} A${rx * 0.65},${ry * 0.5} 0 0 1 ${c[0] + rx},${top + ry * 0.55} L${c[0] + rx},${yb} L${c[0] + rx * 0.6},${yb} Q${c[0] + rx * 0.95},${top + ry * 0.55} ${c[0] + rx * 0.35},${top + 0.08 * ry} Z`;
-    return `<g opacity="${a}" transform="rotate(${rot} ${c[0]} ${c[1]})"><path d="${d}" fill="${M.cloak}"/><path d="${dS}" fill="${M.cloakS}"/><path d="${LK.ink(d, 3, 11, 1)}" fill="none"/></g>`;
-  };
   // the king's puppet placed so its face centre lands on headT and its reach arm's tip on the ray toward tipT (the arm length is fixed): the sheets' aimKing
   const aim = (base, headT, tipT, arm = true) => {
     const m0 = K.quiet(() => EKP.king({ ...base, x: 0, y: 0, armRot: 0, t: K.tt }).m), x = headT[0] - m0.head[0], y = headT[1] - m0.head[1];
@@ -30,7 +23,8 @@ export function shots(K) {
     return { ...base, x, y, armRot: Math.round(armRot * 100) / 100 };
   };
   // an arm alone (EKP.arm) with the shoulder solved so the tip lands on tipT, the arm coming from direction `dir` (deg, screen: 0 = along +x)
-  const armTo = (o, tipT, dir) => {
+  const armTo = (o0, tipT, dir) => {
+    const o = { look: true, t: K.tt, mood: true, tint: 0.25, grain: true, moon: [230, 560], ...o0 };   // FIX 9: the lone arm moves (life rotation) and carries the scene's tint, moon rim and grain
     const r0 = EKP.arm({ ...o, x: 0, y: 0, armRot: 0 }), L0 = Math.hypot(r0.tip[0] - 0, r0.tip[1] - 0), a0 = Math.atan2(r0.tip[1], r0.tip[0]), a = dir * Math.PI / 180;
     const sx = tipT[0] - Math.cos(a) * L0, sy = tipT[1] - Math.sin(a) * L0, rot = (a - a0) * 180 / Math.PI;
     return EKP.arm({ ...o, x: sx, y: sy, armRot: rot });
@@ -59,7 +53,7 @@ export function shots(K) {
       LK.mood(th);
       const r = E.forest(E.CAM.side, tt, { light: "LF", threat: th, ph: 0, speed: 8.8, f0: { horse: { x: hx, y: gy, k: PXU }, moon, pool: { x: h.hook.x, y: gy + 30 }, king: { x: headC[0], y: headC[1], h: 7 / 100 * 1920 } } });
       LK.mood(th);
-      const kg = K.king({ ...aim({ ...base, t: tt, moon: [moon.x, moon.y] }, headC, tipT) });
+      const kg = K.king({ ...aim({ ...base, t: tt, moon: [moon.x, moon.y], afterFan: [-35, -50, -65] }, headC, tipT) });
       const rd = K.riders({ x: s.x, y: s.y, k: 27 * PXU, yaw: 50, rot: s.rot * 0.5 }, "A", f0Pose.F, f0Pose.Lk, {});
       K.face(headC[0], headC[1], 90); K.face(rd.AL.head[0], rd.AL.head[1], 70); K.face(rd.A.head[0], rd.A.head[1], 70);
       return r.layers.back + kg.back + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + kg.ribbons + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>` + kg.arm + r.layers.front
@@ -74,28 +68,39 @@ export function shots(K) {
     return K.push(lerp(1.0, 1.05, E01(u / x.d)), 560, 1010, () => {
       const rg = rigBack(tt, th);
       const hn = HAVE.headTurn ? undefined : headSeq(tt), hr = lerp(10, 20, E01((tt - 2.11) / 0.79));
-      const base = { view: "34", head: hn ?? "head-lure", headRot: hr, arm: "reach", hand: "hand-reach", k: 2.2, glow: true, moon: [230, 560] };
+      const hu = clamp(0.25 + (tt - 2.30), 0, 1);   // headTurn u: the two swaps (u 0.25, 0.75) land on 2.30 and 2.80
+      const base = { view: "34", head: hn ?? "head-lure", ...(HAVE.headTurn ? { headTurn: hu } : {}), headRot: hr, arm: "reach", hand: "hand-reach", k: 2.2, glow: true, moon: [230, 560] };
       const kg = K.king(aim(base, [560, 1010], [980, 1700]));
       const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: 130 }, faceVisible: false, expr: { open: 1.1, brow: 0.5 } }, { fit: { who: "lukas", at: [1000, 1380], k: 300 } });
       // MISSING 1 fallback: each head swap (2.30, 2.80) hides under an E.tongue crossing the face for 4 frames (a 0.85, 3 tones)
       let tg = ""; if (!HAVE.headTurn) for (const sw of [2.30, 2.80]) { const p = (tt - (sw - 2 / 30)) / (4 / 30); if (p >= 0 && p <= 1) tg += E.tongue(lerp(300, 900, p), 1010, 620, 240, 5 + sw, [Mc().fogL, Mc().fog], { a: 0.85 }); }
       K.face(560, 1010, 190);
-      return rg.svg + rd.svg + kg.back + tg + kg.arm + K.fogOver(1520, 1900, 9, 0.6);
+      return rg.svg + rd.svg + kg.back + tg + kg.ribbons + kg.arm + K.fogOver(1520, 1900, 9, 0.6);
     });
   }, { capY: 420 });
 
   // ================================================================ 3
+  // FIX 2 (3 Dec): hood at 520 px per head, head (600,1450). The hood's knit (rows of short V strokes 14 px apart, M.hoodS a 0.35), two fold shades and the moon rim on its left edge are board paint clipped to the hood outline (EP.lukas's hood polygon in u, fx 0).
+  const hoodPoly = (c, kU) => [[-14.6, 7], [-15.4, -6], [-11, -15.5], [-5, -22], [-6, -27.5], [-0.4, -24], [10.4, -16], [15.4, -5], [14.6, 7], [10.5, 14.5], [0, 16.8], [-10.5, 14.5]].map(([x, y]) => [c[0] + x * kU, c[1] + y * kU]);
+  const hoodPaint = (c, kU, tt) => {
+    const M = Mc(), P = hoodPoly(c, kU), d = "M" + P.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L") + " Z", id = "erlhood3";
+    let v = ""; const x0 = c[0] - 16 * kU, x1 = c[0] + 16 * kU, y0 = c[1] - 29 * kU, y1 = c[1] + 18 * kU;
+    for (let r = 0, y = y0; y < y1; y += 14, r++) for (let x = x0 + (r % 2) * 7; x < x1; x += 14) v += `M${(x - 4).toFixed(1)},${(y - 5).toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)} L${(x + 4).toFixed(1)},${(y - 5).toFixed(1)} `;
+    const fold1 = `M${c[0] - 8 * kU},${c[1] + 12 * kU} Q${c[0] - 14 * kU},${c[1] - 6 * kU} ${c[0] - 6 * kU},${c[1] - 24 * kU} Q${c[0] - 9 * kU},${c[1] - 4 * kU} ${c[0] - 3 * kU},${c[1] + 14 * kU} Z`;
+    const fold2 = `M${c[0] + 6 * kU},${c[1] + 15 * kU} Q${c[0] + 15 * kU},${c[1] - 2 * kU} ${c[0] + 4 * kU},${c[1] - 20 * kU} Q${c[0] + 11 * kU},${c[1]} ${c[0] + 12 * kU},${c[1] + 12 * kU} Z`;
+    const rim = `M${c[0] - 14.6 * kU},${c[1] + 7 * kU} L${c[0] - 15.4 * kU},${c[1] - 6 * kU} L${c[0] - 11 * kU},${c[1] - 15.5 * kU} L${c[0] - 5 * kU},${c[1] - 22 * kU} L${c[0] - 6 * kU},${c[1] - 27.5 * kU}`;
+    return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${fold1}" fill="${M.hoodS}" opacity="0.4"/><path d="${fold2}" fill="${M.hoodS}" opacity="0.32"/><path d="${v}" fill="none" stroke="${M.hoodS}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/><path d="${rim}" fill="none" stroke="#cfe6ff" stroke-width="7" stroke-linejoin="round" opacity="0.5"/></g>`;
+  };
   add("3", () => WD("L02", "and"), (u, x) => {
-    const tt = x.tt, th = 0.5, bob = bobPx(tt, 3);
+    const tt = x.tt, th = 0.5, bob = bobPx(tt, 3), hf = E01((tt - 4.25) / 1.2);
     const rg = rigBack(tt, th);
-    const rd = K.riders({ x: 560, y: 1500, k: 760, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -115 }, faceVisible: false, expr: { open: 1, brow: 0.3 } }, { fit: { who: "lukas", at: [600, 1350 + bob], k: 760 }, lukas: { hoodFrost: lerp(0, 1, E01((tt - 4.25) / 1.2)) } });
-    const edgeY = 1040 + bob, gap = 40 + 8 * Math.sin(TAU * 1.3 * tt), tipT = [560, edgeY - gap];
+    const rd = K.riders({ x: 560, y: 1500, k: 760, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -115 }, faceVisible: false, expr: { open: 1, brow: 0.3 } }, { fit: { who: "lukas", at: [600, 1450 + bob], k: 520 }, lukas: { hoodFrost: hf } });
+    const kU = 520 / 22.7, hc = rd.AL.head, edgeY = hc[1] - 25 * kU, gap = 40 + 8 * Math.sin(TAU * 1.3 * tt), tipT = [hc[0], edgeY - gap];
     LK.mood(th);
-    const arm = armTo({ arm: "reach", hand: "hand-frost", k: 2.0 }, tipT, 33);
-    const fr = E.frost(560, edgeY + 5, 260, E01((tt - 4.25) / 1.2), 3);
-    const rise = E01((tt - 4.4) / 0.6), f2 = rise > 0 && tt < 5.45 ? `<g opacity="${(0.9 * Math.sin(Math.PI * clamp((tt - 4.4) / 1.05))).toFixed(2)}">${EKP.frost("frost2", tipT[0] + 30, tipT[1] + 30 - 40 * rise, 1.2, 8)}</g>` : "";
-    const rings = E.rings(560, edgeY + 20, 160, "#cfe6ff", 0.35);
-    return rg.svg + rd.svg + rings + fr + arm.svg + f2;
+    const arm = armTo({ arm: "reach", hand: "hand-frost", k: 1.6 }, tipT, 33);
+    const hp3 = "M" + hoodPoly(hc, kU * 1.02).map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L") + " Z", fr = `<clipPath id="erlfr3"><path d="${hp3}"/></clipPath><g clip-path="url(#erlfr3)">` + E.frost(tipT[0], edgeY + 30, 200, hf, 3, { arms: 6, a0: 0.3, span: 2.5 }) + E.frost(tipT[0] - 130, edgeY + 110, 120, E01((tt - 4.5) / 1.1), 7, { arms: 4, a0: 0.4, span: 2.2 }) + `</g>`;   // frost clipped to the wool   // fern crystals fanned down over the wool from the tip point (no snowflake icon)
+    const rings = E.rings(tipT[0], edgeY + 30, 160, "#cfe6ff", 0.35);
+    return rg.svg + rd.svg + hoodPaint(hc, kU, tt) + rings + fr + arm.svg;
   }, { capY: 420 });
 
   // ================================================================ 4
@@ -113,39 +118,62 @@ export function shots(K) {
   }, { capY: 420 });
 
   // ================================================================ 5
+  // FIX 3 (3 Dec): over the king's shoulder = combined-sheet-v3 cell 2 numbers (king head (800,1000) mirrored, father head (380,1150) at 108 px per head, Lukas hood ~(470,1250)), the father MOUNTED: EH.horse
+  // (k 4.0 = the rig's px per u, yaw 70) with its seat solved onto the father's seat. Cell 2 reaches the hood only with the riders on the king's side: the riders + horse are drawn pre-mirrored (group flipped about x 540, they face LEFT, the cell's picture mirrored like the king) so the father head lands (380,1150) and the hood ~(555,1250). The C5 pull is EP.foldMotion("C5") + Lukas's `cover` (the lib's cloak, no board shape).
   add("5", () => K.LN("L04").at - 0.25, (u, x) => {
     const tt = x.tt, th = 0.5, bob = bobPx(tt, 3);
     const rg = rigBack(tt, th);
-    const turn = tr([[8.28, 0], [8.68, -60, "out"], [10.20, -60], [10.60, -10]], tt), pull = E01((tt - 9.28) / 0.5), sheet = tt >= 9.28;
-    const rd = K.riders({ x: 380, y: 1500, k: 108, yaw: 70, rot: 0 }, "C", (c) => ({ lean: 6, twist: -10, head: { yaw: turn }, expr: { open: 1.05, brow: 0.2, look: -0.4 }, hands: { R: { on: "hood", pose: "grip", ang: -10 } } }),
-      { expr: { open: 1.1, brow: 0.5, look: -0.6, lookY: -0.8 } }, { fit: { who: "father", at: [380, 1150 + bob], k: 108 } });
-    const kU = rd.atL.k / 22.7, hood = rd.AL.head;
-    // MISSING 3 + 6 fallback: the cloak shape over Lukas's hood rises 25 u over 9.28-9.78 (the father's R hand holds the edge)
-    const cv = tt >= 9.28 ? cover(hood, 1.0 * rd.atL.k * 0.6, 25 * kU * pull, -6) : "";
-    const lift = tr([[8.28, 0], [9.28, 0], [9.5, 6, "out"], [9.88, 6], [10.18, 0]], tt), mound = [hood[0], hood[1] - 25 * kU - 0.6 * rd.atL.k * 0.95 + 1.5 * kU];
-    const kk = 0.22 * 1920 / (EKP.part("head-lure").h * EKP.SHEET.head);
+    const turn = tr([[8.28, 0], [8.68, -60, "out"], [10.20, -60], [10.60, -10]], tt), fm = EP.foldMotion("C5", tt - 8.28);
+    const poseF = { ...fm.father, head: { yaw: turn }, hands: { R: { ...fm.father.hands.R, touch: "lukas" } } }, poseL = { ...fm.lukas, expr: { ...fm.lukas.expr, look: -0.6, lookY: -0.8 } };
+    const ro = { fit: { who: "father", at: [700, 1150 + bob], k: 108 }, lukas: { cover: fm.cover, gap: fm.gap } };
+    const m0 = K.riders({ x: 700, y: 1500, k: 108, yaw: 70, rot: 0 }, "A", poseF, poseL, { ...ro, measure: true });
+    const hst = (x0, y0) => ({ x: x0, y: y0, k: 4, yaw: 70, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 });
+    const hs = K.quiet(() => EH.horse(hst(0, 0), tt)).seat; LK.mood(th);
+    const h = EH.horse(hst(m0.atF.x - hs.x, m0.atF.y - hs.y), tt), sd = h.seat;
+    const rd = K.riders({ x: sd.x, y: sd.y, k: 108, yaw: 70, rot: sd.rot * 0.5 }, "A", poseF, poseL, { lukas: { cover: fm.cover, gap: fm.gap } });
+    const kU = rd.atL.k / 22.7, hood = [1080 - rd.AL.head[0], rd.AL.head[1]], topY = hood[1] + lerp(15, -33, fm.cover) * kU;   // the cloak's top edge (head frame u -> px)
+    const hover = tr([[8.28, 8], [9.28, 8], [9.5, 14], [9.88, 14], [10.18, -1.5]], tt);           // u over the cloak top: 8 u, lifts 6 u to let the cloth pass, rests (dent 1.5 u) from 10.18
+    const kk = 0.22 * 1920 / (EKP.part("head-lure").h * EKP.SHEET.head), tipT = [hood[0], topY - hover * kU];
     LK.mood(th);
-    const hand = tt < 9.88 ? "hand-reach" : "hand-rest", tipT = tt < 9.28 ? [hood[0], hood[1] - 8 * kU * 1.0] : [mound[0], mound[1] - lift * kU * 1.0 - 1.5 * kU * clamp((tt - 9.88) / 0.3)];
     // the king is drawn mirrored (faces left to the riders): the group is flipped about x = 800; the moon rim flips with it
-    const kg = K.king(aim({ view: "34", head: "head-lure", arm: "reach", hand, k: kk, glow: true, moonDir: [0.5, -0.87], headRot: 20 }, [800, 1000], [2 * 800 - tipT[0], tipT[1]]));
-    K.face(380, 1150, 70); K.face(800, 1000, 190);
+    const kg = K.king(aim({ view: "34", head: "head-lure", arm: "reach", hand: tt < 9.88 ? "hand-reach" : "hand-rest", k: kk, glow: true, moonDir: [0.5, -0.87], headRot: 20, afterFan: [-35, -50, -65] }, [800, 1000], [2 * 800 - tipT[0], tipT[1]]));
+    K.face(1080 - rd.A.head[0], rd.A.head[1], 70); K.face(800, 1000, 190);
     const pool = E.rings(230, 1650, 200, Mc().lamp, 0.4);
-    return rg.svg + pool + saddle(rd) + rd.svg + cv + `<g transform="translate(1600 0) scale(-1 1)">${kg.back + kg.arm}</g>` + K.fogOver(1500, 1900, 4, 0.5);
+    return rg.svg + pool + `<g transform="translate(1080 0) scale(-1 1)">${h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>`}</g>` + `<g transform="translate(1600 0) scale(-1 1)">${kg.back + kg.ribbons + kg.arm}</g>`;
   }, { capY: 420 });
 
   // ================================================================ 6
+  // FIX 4 (3 Dec): the board draws the cloak's inside (the sets' uc 6 tent read as a yellow door): teal-dark lining (M.cloakS mixed 0.6 with the UC6 dark = M.sky1, assumption), the ochre lining band only along the slit's edges, the slit a dark-blue
+  // night gap (x 80-220) with fog tongues coming in, the father's brown coat front on the right third; Lukas lies tilted 12 deg: only his hood + face + one mittened hand at the chin (the figure clipped above the collar).
   add("6", () => K.LN("L04").end + 0.18, (u, x) => {
     const tt = x.tt, th = 0.35;
     return K.push(lerp(1.0, 1.03, E01(u / x.d)), 600, 1050, () => {
-      const rg = E.rig(E.CAM.rig, tt, { uc: 6, threat: th, ph: 0 }); LK.mood(th);
+      LK.mood(th); const M = Mc(), Lp = E.light("UC6", th); LK.mood(th);
       const open = tr([[11.4, 0.8], [12.0, 0.45]], tt), shiver = tt >= 11.6 && tt <= 12.1 ? 2 * Math.sin(TAU * 6 * tt) : 0, lk = tr([[10.78, 0], [10.95, -1], [11.4, -1], [11.7, 0]], tt);
-      const lu = EP.lukas({ light: "lantern", cold: 0.2, t: tt }), pose = { ...EP.stand(tt), head: { yaw: 10, tilt: 12 + shiver, nod: 0 }, breath: 0.6, hands: { L: { hide: true }, R: { hide: true } }, expr: { open: tt < 11.4 ? 0.8 : open, brow: 0.3, look: lk, sweat: 1, flush: 1 }, talk: 0 };
+      const base = L.mix(M.cloakS, M.sky1, 0.6), lit = L.mix(base, M.cloak, 0.45), deep = L.mix(base, LK.INK, 0.35);
+      const slitD = "M150,600 C 214,800 226,1250 164,1500 C 112,1420 82,900 150,600 Z";
+      const ink = (d, w, sd) => LK.ink(d, w, sd, 1);
+      let bg = `<rect x="-100" y="-100" width="1280" height="2120" fill="${base}"/>`;
+      bg += `<clipPath id="erl6c"><rect x="-100" y="-100" width="1280" height="2120"/></clipPath><g clip-path="url(#erl6c)">` + LK.patches([-100, 0, 1180, 1920], [lit, deep, L.mix(base, M.cloakS, 0.5)], 61, 9, 0.5);
+      for (const [d, c, w, a] of [["M-60,300 C 300,420 520,380 900,160", lit, 70, 0.4], ["M-60,1500 C 260,1380 420,1700 700,1900", deep, 90, 0.5], ["M300,0 C 380,500 300,1100 420,1920", deep, 60, 0.4], ["M520,250 C 640,640 700,1200 560,1800", lit, 46, 0.35], ["M-80,800 C 40,900 60,1200 -80,1400", deep, 80, 0.5]])
+        bg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${a}"/>`;
+      bg += LK.dabs([-60, 0, 1100, 1900], 120, 71, [lit, deep, L.mix(base, M.cloak, 0.2)], 46, 7, 0.4) + `</g>`;
+      // the slit: ochre lining band along its edges only, the night gap inside, a faint moon haze at its top
+      bg += `<path d="${slitD}" fill="none" stroke="${Lp.lining[1]}" stroke-width="40" stroke-linejoin="round"/><path d="${slitD}" fill="none" stroke="${Lp.lining[0]}" stroke-width="24" stroke-linejoin="round"/>`;
+      bg += `<clipPath id="erl6s"><path d="${slitD}"/></clipPath><path d="${slitD}" fill="${M.sky1}"/><g clip-path="url(#erl6s)">${LK.lightBlobs(150, 760, [50, 110], M.moon, [0.1, 0.07], 5, 1.6)}${LK.patches([80, 600, 230, 1500], [M.sky0, M.sky2], 8, 3, 0.45)}</g>` + ink(slitD, 4, 7);
+      // the father's coat front (brown) fills the right third
+      const coat = "M1120,260 C 930,340 790,640 764,1060 C 752,1460 806,1760 880,1960 L1120,1960 Z", cc = L.mix(M.coat, base, 0.1), cs = L.mix(M.coatS, base, 0.1);
+      bg += `<clipPath id="erl6k"><path d="${coat}"/></clipPath><path d="${coat}" fill="${cs}"/><g clip-path="url(#erl6k)"><path d="${coat}" fill="${cc}" transform="translate(30 -6)"/>${LK.patches([760, 260, 1120, 1960], [cs, L.mix(cc, M.cloak, 0.25)], 17, 5, 0.4)}${LK.dabs([760, 300, 1120, 1900], 60, 81, [cs, L.mix(cc, M.lamp, 0.12)], 40, 7, 0.4)}<path d="M980,500 C 930,900 940,1300 1000,1800" fill="none" stroke="${cs}" stroke-width="16" opacity="0.6" stroke-linecap="round"/></g>` + ink(coat, 4, 9);
+      // Lukas: face + hood + one mittened hand at the chin, figure clipped above the collar, lying tilted 12 deg
+      const lu = EP.lukas({ light: "lantern", cold: 0.2, t: tt }), pose = { ...EP.stand(tt), head: { yaw: 10, tilt: shiver, nod: 0 }, breath: 0.6, hands: { L: { px: [560, 1245], pose: "grip", touch: "lukas6" }, R: { hide: true } }, expr: { open: tt < 11.4 ? 0.8 : open, brow: 0.3, look: lk, sweat: 1, flush: 1 }, talk: 0 };
       const a0 = { x: 600, y: 1700, k: 420, yaw: 10, owner: "lukas6" }, hd = K.quiet(() => EP.joints(lu, pose, a0).Jp.head), at = { ...a0, x: a0.x + 600 - hd[0], y: a0.y + 1050 - hd[1] };
       const fig = EP.drawFigure(lu, pose, at); K.face(600, 1050, 150);
+      const fid = "erl6f", figG = `<clipPath id="${fid}"><path d="M150,380 L1050,380 L1050,1290 C 950,1390 800,1425 600,1425 C 400,1425 250,1390 150,1290 Z"/></clipPath><g transform="rotate(12 600 1050)"><g clip-path="url(#${fid})">${fig}</g></g>`;
+      const fold = "M80,1500 C 350,1400 800,1390 1100,1480 L1100,2000 L80,2000 Z", fid2 = "erl6g", foldG = `<clipPath id="${fid2}"><path d="${fold}"/></clipPath><path d="${fold}" fill="${deep}"/><g clip-path="url(#${fid2})"><path d="${fold}" fill="${lit}" opacity="0.5" transform="translate(0 -16)"/>${LK.patches([80, 1400, 1100, 2000], [lit, base, deep], 33, 5, 0.45)}${LK.dabs([80, 1420, 1100, 1950], 40, 91, [lit, deep], 50, 7, 0.4)}<path d="M200,1620 C 420,1540 700,1560 900,1700" fill="none" stroke="${lit}" stroke-width="30" stroke-linecap="round" opacity="0.4"/></g>` + ink(fold, 4, 12);   // the cloak's fold under the chin hides the figure's cut
       let tg = ""; const len = 40 + 380 * E01(u / x.d);
       for (const [yy, sd] of [[1000, 3], [1180, 4]]) tg += E.tongue(120, yy, len, 90, sd, [Mc().fogL, Mc().fog], { a: 0.8, curl: 1.2 });
       const slit = E.rings(250, 1050, 200, Mc().lamp, 0.3, { sq: 1.8, seed: 5 });
-      return rg.svg + fig + tg + slit;
+      return bg + figG + foldG + tg + slit;
     });
   }, { capY: 420 });
 
@@ -155,14 +183,13 @@ export function shots(K) {
     const tt = x.tt, th = 0.3; LK.mood(th);
     const r = E.forest(wideCam, tt, { view: "wide", light: "LF", threat: th, ph: 0, speed: 8.8 }); LK.mood(th);
     const hx = 440, gy = 1560, k = 3.4, h = EH.horse({ x: hx, y: gy, k, yaw: 90, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 }, tt), s = h.seat;
-    const rd = K.riders({ x: s.x, y: s.y, k: 27 * k, yaw: 90, rot: s.rot * 0.5 }, "A", { lean: 15, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, {});
-    const hp = EKP.part("head-profile"), kk = 0.32, crown = [(260 - 540) / 1.1 + 540, (960 - 960) / 1.1 + 883], headT = [crown[0], crown[1] + 0.55 * hp.h * EKP.SHEET.head * kk];
-    const kg = K.king(aim({ view: "side", head: "head-profile", arm: null, k: kk, moon: [300, 760] }, headT, null, false));
+    const rd = K.riders({ x: s.x, y: s.y, k: 27 * k, yaw: 90, rot: s.rot * 0.5 }, "A", { lean: 15, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, { lukas: { cover: 1 } });
+    const hp = EKP.part("head-profile"), kk = 0.46, crown = [(970 - 540) / 1.1 + 540, (960 - 960) / 1.1 + 883], headT = [crown[0], crown[1] + 0.55 * hp.h * EKP.SHEET.head * kk];
+    const kg = K.king(aim({ view: "side", head: "head-profile", arm: null, k: kk, moon: [300, 760], glow: true }, headT, null, false));
     const Lp = E.light("LF", th); LK.mood(th);
     const band = E.fogBank(Lp, (1230 - 960) / 1.1 + 883, (1400 - 960) / 1.1 + 883, 6, { a: 0.9 });
     K.face(rd.A.head[0], rd.A.head[1], 60);
-    const cl = cover(rd.AL.head.map((v) => v), rd.atL.k * 0.6, 0, 0);
-    return r.layers.back + E.frame(wideCam, kg.back + band + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + kg.ribbons + rd.svg + cl + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>`) + r.layers.front;
+    return r.layers.back + E.frame(wideCam, kg.back + band + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + kg.ribbons + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>`) + r.layers.front;
   }, { capY: 420 });
 
   // ================================================================ 8
@@ -173,38 +200,32 @@ export function shots(K) {
       const snap = tr([[14.00, 0], [14.075, 1], [14.15, 0]], tt), spur = tr([[14.00, 0], [14.10, 1], [14.40, 0]], tt);
       let tg = ""; for (let i = 0; i < 4; i++) tg += E.tongue(-420 + 80 * u + i * 60, 940 + i * 100, 480, 90, 7 + i, [Mc().fogL, Mc().fog], { a: 0.8, curl: 1 });
       const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 50, rot: 0 }, "A", { lean: 18 + 6 * spur, expr: { open: 0.85, brow: -0.3 }, hands: { L: { at: [5, 26 - 6 * snap, 34], pose: "grip", holds: "eh.reins" } } }, { head: { yaw: 150 }, faceVisible: false },
-        { fit: { who: "father", at: [600, 1000], k: 360, yaw: 50 }, father: { wind: 1 } });
-      const cv = cover([rd.AL.head[0], rd.AL.head[1]], rd.atL.k * 0.6, 0, 0), g = rd.A.gripL;
+        { fit: { who: "father", at: [600, 1000], k: 360, yaw: 50 }, father: { wind: 1 }, lukas: { cover: 1 } });
+      const g = rd.A.gripL;
       const reins = `<path d="M${g[0]},${g[1]} Q${g[0] - 30},${g[1] + 300} ${g[0] - 60},2000" fill="none" stroke="${Mc().leather}" stroke-width="9" stroke-linecap="round"/>`;
       K.face(600, 1000, 110); logProp({ id: "eh.reins", at: [g[0] - 30, g[1] + 150], base: g, grip: g, heldBy: "father.L" });
-      return rg.svg + tg + rd.svg + cv + reins;
+      return rg.svg + tg + rd.svg + reins;
     });
   }, { capY: 420 });
 
   // ================================================================ 9 / 9b (the whisper)
-  // MISSING 3 fallback: a cloak-edge ring round Lukas's face (evenodd: outer ellipse 1.3 r, inner opening 0.8 x 0.95 r)
-  const cloakEdge = (c, r) => {
-    const M = Mc(), e = (cx, cy, rx, ry) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${2 * rx},0 a${rx},${ry} 0 1,0 ${-2 * rx},0 Z`, d = e(c[0], c[1] + 0.1 * r, 1.35 * r, 1.3 * r) + e(c[0], c[1] - 0.02 * r, 0.82 * r, 0.98 * r);
-    return `<path d="${d}" fill="${M.cloak}" fill-rule="evenodd"/><path d="${e(c[0] + 0.25 * r, c[1] + 0.3 * r, 1.0 * r, 1.0 * r)}${e(c[0], c[1] - 0.02 * r, 0.82 * r, 0.98 * r)}" fill="${M.cloakS}" fill-rule="evenodd" opacity="0.6"/><path d="${LK.ink(e(c[0], c[1] - 0.02 * r, 0.82 * r, 0.98 * r), 3, 13, 1)}" fill="none"/>`;
-  };
   add("9", () => K.LN("L06").at - 0.15, (u, x) => {
     const tt = x.tt, th = 0.45, bob = bobPx(tt, 3), g = E01((tt - 15.08) / 0.82), peek = E01((tt - 15.90) / 0.35);
     const rg = rigBack(tt, th);
-    const rd = K.riders({ x: 560, y: 1625 + bob, k: 108, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: lerp(-115, -20, peek) }, faceVisible: peek > 0.5, expr: { open: 1, brow: 0.5, look: -0.6, lookY: -0.8 } }, { fit: { who: "lukas", at: [620, 1040 + bob], k: 230 } });
-    const hd = rd.AL.head, r0 = rd.atL.k * 0.62;
-    const kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.1, headRot: 12 * peek + 20, moon: [230, 560] }, [lerp(300, 520, g), lerp(800, 920, g)], null, false));
-    const cv = peek < 1 ? cover(hd, r0, 0, 0, 1 - peek) : "", edge = peek > 0 ? `<g opacity="${peek}">${cloakEdge(hd, r0)}</g>` : "";
+    const rd = K.riders({ x: 560, y: 1625 + bob, k: 108, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: lerp(-115, -20, peek) }, faceVisible: peek > 0.5, expr: { open: 1, brow: 0.5, look: -0.6, lookY: -0.8 } }, { fit: { who: "lukas", at: [620, 1040 + bob], k: 230 }, lukas: { cover: 1, gap: peek } });
+    const hd = rd.AL.head;
+    const kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.1, headRot: 12 * peek + 20, moon: [230, 560], afterFan: [-35, -50, -65] }, [lerp(300, 520, g), lerp(800, 920, g)], null, false));
     K.face(520, 920, 130); K.face(hd[0], hd[1], 70);
-    return rg.svg + kg.back + saddle(rd) + rd.svg + cv + edge + kg.arm + K.fogOver(1500, 1900, 6, 0.5);
+    return rg.svg + kg.back + saddle(rd) + rd.svg + kg.ribbons + kg.arm + K.fogOver(1500, 1900, 6, 0.5);
   }, { capY: 420 });
   add("9b", () => K.WD("L06", "little") - 0.1, (u, x) => {
     const tt = x.tt, th = 0.5;
     return K.push(lerp(1.0, 1.04, E01(u / x.d)), 500, 1050, () => {
       const rg = rigBack(tt, th), sw = tr([[17.3, 0], [17.4, 1], [17.55, 0]], tt), nod = tr([[16.88, 0], [17.05, 4], [17.4, 0]], tt), sl = E01((tt - 16.80) / 0.25);
-      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -10, tilt: 0, nod: 3 * sw }, expr: { open: 0.7, brow: 0.5, look: lerp(0.3, -0.9, sl), lookY: 0 } }, { fit: { who: "lukas", at: [640, 1150], k: 360 } });
-      const hd = rd.AL.head, kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.8, headRot: 32 + nod, moon: [230, 560] }, [360, 950], null, false));
+      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -10, tilt: 0, nod: 3 * sw }, expr: { open: 0.7, brow: 0.5, look: lerp(0.3, -0.9, sl), lookY: 0 } }, { fit: { who: "lukas", at: [640, 1150], k: 360 }, lukas: { cover: 1, gap: 1 } });
+      const hd = rd.AL.head, kg = K.king(aim({ view: "side", head: "head-whisper", arm: "hang", hand: "hand-rest", neckAngle: 45, k: 1.8, headRot: 32 + nod, moon: [230, 560], afterFan: [-35, -50, -65] }, [360, 950], null, false));
       K.face(360, 950, 170); K.face(hd[0], hd[1], 120);
-      return rg.svg + rd.svg + cloakEdge(hd, rd.atL.k * 0.62) + kg.back + kg.arm + puff(hd[0] + 60, hd[1] + 120, tt, 1.3, 2.2, "#f4fbff");
+      return rg.svg + rd.svg + kg.back + kg.ribbons + kg.arm + puff(hd[0] + 60, hd[1] + 120, tt, 1.3, 2.2, "#f4fbff");
     });
   }, { capY: 420 });
 
@@ -219,7 +240,7 @@ export function shots(K) {
       const hs = K.quiet(() => EH.horse({ x: 0, y: 0, k: kU, yaw: 55, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 }, tt)).seat;
       const sx = rd.atF.x - hs.x, sy = rd.atF.y - hs.y; LK.mood(th);
       const h = EH.horse({ x: sx, y: sy, k: kU, yaw: 55, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1 }, tt), sd = h.seat;
-      const rr = K.riders({ x: sd.x, y: sd.y, k: 27 * kU, yaw: 60, rot: sd.rot * 0.5 }, "A", { lean: 12 }, { head: { yaw: -20 }, expr: { open: 1, brow: 0.3, look: -0.8 + 0.3 * Math.sin(TAU * 0.5 * u), lookY: 0 } }, {});
+      const rr = K.riders({ x: sd.x, y: sd.y, k: 27 * kU, yaw: 60, rot: sd.rot * 0.5 }, "A", { lean: 12 }, { head: { yaw: -20 }, expr: { open: 1, brow: 0.3, look: -0.8 + 0.3 * Math.sin(TAU * 0.5 * u), lookY: 0 } }, { lukas: { cover: 1, gap: 1 } });
       K.face(rr.AL.head[0], rr.AL.head[1], 90);
       return r.layers.back + h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rr.svg + h.layers.front + r.layers.front;
     });
@@ -240,11 +261,13 @@ export function shots(K) {
     const tt = x.tt, th = 0.45, e = E01(u / x.d), cam = { x: lerp(540, 600, e), y: 960, z: lerp(1.0, 1.06, e) };
     LK.mood(th);
     const r = E.forest(cam, tt, { view: "verge", light: "LF", threat: th, ph: 0, flowers: 1, chestX: lerp(60, 1300, e) }); LK.mood(th);
-    const h = EH.horse({ x: 1000, y: 1560, k: 6.5, yaw: 75, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 0 }, tt);
+    const h = EH.horse({ x: 1000, y: 1560, k: 6.5, yaw: 75, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 0 }, tt), sd = h.seat;
+    // FIX 5: no empty saddle: the riders sit it (FIX-P1-1 option 2: the riders' legs + stirrups; the whole pair, Lukas covered, so the crop still reads horse-with-riders)
+    const rd = K.riders({ x: sd.x, y: sd.y, k: 27 * 6.5, yaw: 75, rot: sd.rot * 0.5 }, "A", { lean: 14, expr: { open: 1, brow: -0.15 } }, { head: { yaw: 150 }, faceVisible: false, expr: { open: 0.3 } }, { lukas: { cover: 1 } });
     const lift = E01((tt - 22.40) / 1.2), fx = lerp(420, 620, lift), fy = lerp(1500, 900, lift) - 140 * Math.sin(Math.PI * lift) * 0.6;
     const fl = ED.flower(fx, fy, 12, { floating: 1, open: 1, t: tt }), halo = E.flowerHalo(fx, fy, 2);
     let motes = ""; if (tt > 22.40) for (let i = 0; i < 3; i++) { const a = clamp((tt - 22.40 - i * 0.18) / 0.9); if (a > 0 && a < 1) motes += `<circle cx="${(fx - 20 + 30 * i - 40 * a).toFixed(1)}" cy="${(fy + 60 + 120 * a).toFixed(1)}" r="${6 - 2 * i}" fill="${Mc().flowerL}" opacity="${(0.8 * (1 - a)).toFixed(2)}"/>`; }
-    return r.layers.back + E.frame(cam, h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + h.layers.front + halo + fl + motes) + r.layers.front;
+    return r.layers.back + E.frame(cam, h.layers.under + h.layers.tail + h.layers.back + h.layers.mid + rd.svg + h.layers.front + `<g>${h.reins(rd.A.gripL, { by: "father.L" })}</g>` + halo + fl + motes) + r.layers.front;
   }, { capY: 420 });
 
   // ================================================================ 12
@@ -252,7 +275,7 @@ export function shots(K) {
     const tt = x.tt, th = 0.5;
     return K.push(lerp(1.0, 1.06, E01(u / x.d)), 500, 1150, () => {
       const rg = rigBack(tt, th), re = E01((tt - 23.80) / 0.80);
-      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -15 }, talk: K.talk("L07", tt), expr: { open: 0.75, brow: 0.3, look: -0.7, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(600, 440, re), lerp(1300, 1080, re)], pose: tt < 24.0 ? "hold" : "open", elbow: 1 } } }, { fit: { who: "lukas", at: [720, 1000], k: 300 } });
+      const rd = K.riders({ x: 560, y: 1500, k: 360, yaw: 70, rot: 0 }, "A", { lean: 12 }, { head: { yaw: -15 }, talk: K.talk("L07", tt), expr: { open: 0.75, brow: 0.3, look: -0.7, lookY: 0 }, hands: { R: { on: undefined, px: [lerp(600, 440, re), lerp(1300, 1080, re)], pose: tt < 24.0 ? "hold" : "open", elbow: 1 } } }, { fit: { who: "lukas", at: [720, 1000], k: 300 }, lukas: { cover: 1, gap: 1 } });
       const fl = ED.flower(380, 1050, 10, { floating: 1, open: 1, t: tt });
       K.face(rd.AL.head[0], rd.AL.head[1], 110);
       return rg.svg + rd.svg + E.rings(400, 1050, 150, "#cfe6ff", 0.3) + E.flowerHalo(380, 1050, 2) + fl;
@@ -265,7 +288,7 @@ export function shots(K) {
     const pull = E01((tt - 25.60) / 0.70), desc = E01((tt - 25.19) / 0.26), pulse = Math.max(0, Math.sin(Math.PI * clamp((tt - 25.19) / 0.3)));
     const dx = 270 * pull * pull, dy = 270 * pull * pull;   // ease-in: 380 px down-right
     LK.mood(th);
-    const gh = EP.giftHand(520 + dx, 1200 + dy, k, { cloak: true, t: tt, id: "g13", bloom: (px, py, kk) => E.flowerHalo(px, py, kk / 12 * (1 + 0.25 * pulse)) + ED.flower(px, py - 60 * (1 - desc), kk, { open: 1, glow: 0, frost: 0.3, floating: 0, t: tt }).svg });
+    const gh = EP.giftHand(520 + dx, 1200 + dy, k, { cloak: true, t: tt, id: "g13", close: E01((tt - 25.45) / 0.2), bloom: (px, py, kk) => E.flowerHalo(px, py, kk / 12 * (1 + 0.25 * pulse)) + ED.flower(px, py - 60 * (1 - desc), kk, { open: 1, glow: 0, frost: 0.3, floating: 0, t: tt }).svg });
     LK.mood(th);
     // the father (seated, off frame 872 px per head): his R hand grips the boy's wrist (px target) from 25.45
     const fa = EP.father({ hat: true, light: "dark", wind: 0, t: tt }), fp = EP.ride("father", { carry: "A", t: tt, lean: 0, hands: { R: { on: undefined, px: [gh.wrist[0] + 10, gh.wrist[1] + 10], pose: tt >= 25.45 ? "grip" : "open" } } });
@@ -281,13 +304,12 @@ export function shots(K) {
     const tt = x.tt, th = 0.35, bob = bobPx(tt, 3);
     const rg = rigBack(tt, th), e = E01((tt - 26.90) / 1.2);
     const rd = K.riders({ x: 560, y: 1500, k: 300, yaw: 40, rot: 0 }, "A", { lean: 14, head: { nod: 18 }, expr: { open: 0.9, brow: 0.2, smile: lerp(0, 0.4, E01((tt - 27.2) / 0.3)) } }, { head: { yaw: 150 }, faceVisible: false },
-      { fit: { who: "father", at: [640, 1050 + bob], k: 300 }, father: { wind: 1 } });
+      { fit: { who: "father", at: [640, 1050 + bob], k: 300 }, father: { wind: 1 }, lukas: { cover: 1 } });
     const kg = K.king(aim({ view: "34", head: "head-lure", arm: "hang", hand: "hand-rest", k: 0.9, headRot: lerp(20, 0, e), moon: [230, 560] }, [lerp(260, 200, e), lerp(880, 820, e)], null, false));
-    const cv = cover([rd.AL.head[0], rd.AL.head[1]], rd.atL.k * 0.6, 0, 0);
     let leaves = ""; const gu = tt - 27.00; if (gu > 0 && gu < 0.8) for (let i = 0; i < 12; i++) { const a = gu / 0.8, lx = 1200 - (1400 * a + 60 * i) + 40 * Math.sin(i), ly = 700 + 90 * i % 700 + 40 * Math.sin(a * 8 + i); leaves += E.leaf(lx, ly, 14, 40 * i + 300 * a, [Mc().dirt2, Mc().barkL, Mc().grass2][i % 3]); }
     let tg = ""; for (let i = 0; i < 3; i++) tg += E.tongue(60 + 90 * i, 1000 + 60 * i - 140 * e, 360, 110, 31 + i, [Mc().fogL, Mc().fog], { a: 0.85 * e });
     K.face(rd.A.head[0], rd.A.head[1], 100); K.face(lerp(260, 200, e), lerp(880, 820, e), 120);
-    return rg.svg + kg.back + tg + rd.svg + cv + kg.arm + leaves;
+    return rg.svg + kg.back + tg + rd.svg + kg.ribbons + kg.arm + leaves;
   }, { capY: 420 });
 
   // ================================================================ 15 (the fist)
@@ -307,8 +329,11 @@ export function shots(K) {
   const meadCam = { x: 540, y: 870, z: 1.2 };
   add("16", () => K.LN("L08").end + 1.65, (u, x) => {
     const tt = x.tt, th = 0.2; LK.mood(th);
-    const sw = 29.8, can = tt >= sw && !HAVE.gaitBlend, gst = (hx, hy) => (can ? { x: hx, y: hy, k: 3.4, yaw: 55, gait: "canter", ph0: 0, light: "lantern", lantern: 1, steam: 0.7 } : { x: hx, y: hy, k: 3.4, yaw: 55, gait: "gallop", ph0: 0.5, light: "lantern", lantern: 1, steam: 0.7 });
-    const tg = can ? tt - sw : tt;   // MISSING 5 fallback: gallop -> canter switched at a K0 frame (gallop phase 0 at 29.8), the canter cycle starts there
+    // gaitBlend (HAVE.gaitBlend): gallop until 29.60, then EH.horse({ gait: "canter", from: "gallop", blend: 0.8 }) (t = s from the blend start; the gallop's phase and ground travel at the switch carry over)
+    const sw = 29.60, g0 = { gait: "gallop", ph0: 0.5 }, blend = HAVE.gaitBlend && tt >= sw, can = !HAVE.gaitBlend && tt >= 29.8;
+    const gst = (hx, hy) => { const b0 = { x: hx, y: hy, k: 3.4, yaw: 55, light: "lantern", lantern: 1, steam: 0.7 };
+      return blend ? { ...b0, gait: "canter", from: "gallop", blend: 0.8, fromPh: EH.gaitPhase(g0, sw), ph0: 0, d0: EH.travel(g0, sw) } : can ? { ...b0, gait: "canter", ph0: 0 } : { ...b0, ...g0 }; };
+    const tg = blend ? tt - sw : can ? tt - 29.8 : tt;
     const r = E.meadow(meadCam, tt, { view: "track", light: "MM", threat: th, ph: 0 }); LK.mood(th);
     const h = EH.horse(gst(460, 1520), tg), s = h.seat;
     const rd = K.riders({ x: s.x, y: s.y, k: 27 * 3.4, yaw: 55, rot: s.rot * 0.5 }, "C", { lean: tr([[29.46, 18], [30.4, 8]], tt), expr: { open: 0.9, brow: 0.1 } },
@@ -332,15 +357,21 @@ export function shots(K) {
   }, { capY: 420 });
 
   // ================================================================ 18 (the river)
+  // FIX 6 (3 Dec): father from behind-right at 700 px per head (head + hat at (820,880)), R arm pointing ahead-down, Lukas's hood at his chest; the river band y 1180-1240 brighter (M.waterL, a 0.8), E.farWindow at (430,1150) with a warm glow ring r 40.
   add("18", () => K.LN("L10").at - 0.2, (u, x) => {
     const tt = x.tt, th = 0.15;
     return K.push(lerp(1.0, 1.10, E01(u / x.d)), 430, 1150, () => {
       LK.mood(th);
       const r = E.meadow(E.CAM.shoulder, tt, { view: "shoulder", light: "MM", threat: th, ph: 0, window: 1 }); LK.mood(th);
-      const pt = E01((tt - 33.30) / 0.30), bob = 5 * Math.sin(TAU * 2 * tt);
-      const rd = K.riders({ x: 900, y: 2300 + bob, k: 1100, yaw: 160, rot: 0 }, "C", (c) => ({ lean: 6, hands: { R: { on: undefined, px: [lerp(900, 470, pt), lerp(1500, 1190, pt)], pose: pt > 0.5 ? "point" : "palm" } } }), { head: { yaw: 150 } },
-        { fit: { who: "father", at: [1500, 420 + bob], k: 1100, yaw: 160 }, father: { wind: 1 } });
-      return r.layers.back + rd.svg + puff(rd.A.head[0] - 200, rd.A.head[1] + 300, tt - 34.20, 1.4, 4) * 0 + r.layers.front;
+      const M = Mc(), pt = E01((tt - 33.30) / 0.30), bob = 5 * Math.sin(TAU * 2 * tt);
+      const rd = K.riders({ x: 900, y: 2300 + bob, k: 700, yaw: 160, rot: 0 }, "C", (c) => ({ lean: 6, hands: { R: { on: undefined, px: [lerp(900, 650, pt), lerp(1500, 1330, pt)], pose: pt > 0.5 ? "point" : "palm" } } }), { head: { yaw: 150 } },
+        { fit: { who: "father", at: [1100, 880 + bob], k: 700, yaw: 160 }, father: { wind: 1 } });
+      let riv = ""; const top = (xx) => 1180 + 5 * Math.sin(xx / 90), bot = (xx) => 1240 + 4 * Math.sin(xx / 70 + 1);
+      const xs = Array.from({ length: 14 }, (_, i) => -60 + i * 90);
+      riv += `<path d="M${xs.map((xx) => xx + "," + top(xx).toFixed(1)).join(" L")} L${xs.slice().reverse().map((xx) => xx + "," + bot(xx).toFixed(1)).join(" L")} Z" fill="${M.waterL}" opacity="0.8"/>`;
+      for (let i = 0; i < 9; i++) { const xx = 20 + i * 120 + 30 * Math.sin(i * 2.1 + tt * 1.5), yy = 1195 + 40 * ((i * 37) % 10) / 10; riv += `<path d="M${xx},${yy} l${50 + 20 * (i % 3)},0" stroke="${M.moon}" stroke-width="4" stroke-linecap="round" opacity="${(0.5 + 0.4 * Math.sin(tt * 3 + i) ** 2).toFixed(2)}"/>`; }
+      const win = E.farWindow(430, 1150) + E.rings(430, 1150, 40, "#ffb040", 0.5);
+      return r.layers.back + riv + win + rd.svg + r.layers.front;
     });
   }, { capY: 420 });
 
@@ -348,10 +379,9 @@ export function shots(K) {
   add("19", () => K.WD("L10", "hold") - 0.2, (u, x) => {
     const tt = x.tt, th = 0.15;
     const rg = E.rig(E.CAM.rig, tt, { plate: "P-MEADOW", props: 0, threat: th, ph: 0 }); LK.mood(th);
-    const sm1 = tt >= 35.43 ? 1 : 0;
-    // MISSING 6 fallback: the E19 end pose from 34.74 (father L hand on the boy's L wrist over the horn, smiles from 35.43); high angle = the group turned 25 deg
-    const rd = K.riders({ x: 560, y: 1500, k: 380, yaw: -70, rot: 25 }, "C", { lean: 4, head: { nod: 14 }, expr: { open: 0.8, smile: 0.6 * sm1, look: -0.4, lookY: 0.6 }, hands: { L: { on: "wristL", pose: "palm", ang: 10 } } },
-      { talk: 0, expr: { open: 0.75, smile: 0.4 * sm1, lookY: 0.3 }, hands: { L: { on: "fHorn", pose: "palm", ang: 10 } } }, { fit: { who: "lukas", at: [600, 860], k: 320 } });
+    // 10.2 E19 = EP.foldMotion("E19", t from 34.74): the father's L hand presses the boy's L palm on the cap, closes over it (thumb + red cuff), squeeze, smiles; high angle = the group turned 25 deg
+    const fm = EP.foldMotion("E19", tt - 34.74);
+    const rd = K.riders({ x: 560, y: 1500, k: 380, yaw: -70, rot: 25 }, "C", { ...fm.father }, { talk: 0, ...fm.lukas }, { fit: { who: "lukas", at: [600, 860], k: 320 }, lukas: { cover: fm.cover, gap: fm.gap } });
     // the horn cap is drawn where the boy's L hand is computed to grip it (EP.fatherAnchor fHorn): the saddle prop horn (brass cap at 25, -27.5 u of its origin), cap 260 px = k 35
     const hp = EP.fatherAnchor("fHorn") ?? [540, 1250], kh = 35, horn = E.saddle(hp[0] - 25 * kh, hp[1] + 27.5 * kh, kh, { hornOnly: 1 });
     const br = (x0, y0, t0, dir) => (tt >= t0 && tt < t0 + 0.7 ? puff(x0, y0, tt - t0, 0.7, 1.8, "#f4fbff", dir) : "");
