@@ -1,5 +1,25 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
+## HAND-OFF for build thread 4 (written 3 Dec 2026 ~19:55 Berlin; head after this commit)
+- ROUTE (Jonny 18:48 Berlin: "near sols quality", "shouldnt look like imported images", "shouldnt be still frames"): EVERY shot =
+  Sol-painted EMPTY set plates traced to vector (tools/svg2d/plate-trace.py, needs pip vtracer; JSON gitignored, sources
+  assets/plates/bodom/src/, layers storyboards/series/crime/bodom/plates/*.layers.json) + 2.5D parallax (tools/svg2d/lib/plate25.mjs,
+  selftest tools/svg2d/plate25-selftest.mjs) + code motion on top; oldcel finish. Plan: PLATES-PLAN.md (14 plates, shot rows, chunks
+  T1-T9); Sol prompt SOL-PLATES-PROMPT.md (p04-p14 + k2 still to paint).
+- DONE: T1 trace kit, T2 plate25, T3 bodom-tent2d.mjs (traced tent pieces k1a/k1b: shake/bulge/collapse, canvasFx shadow+blade,
+  mist/birds/ripples/glints), T4 proof bodom-p25-shots.mjs + scenes/bodom-proof.mjs -> /mnt/project-files/videos/old-cartoon/
+  crime-bodom/proof/bodom-proof.mp4 + proof-vs-sol.jpg (sent 19:50 Berlin).
+- Director read of proof: plates at Sol level, camera depth good. Weak = code people/bags look pasted, shot 1 killer shadow a blob
+  (Sol's: hat + knife in hand), shot 18 mist renders as white circles, blade small/far from Maila, 11 Nils half-open eyes read as glasses,
+  18 pole break ~100 px. Card to Jonny 19:50: "Sol paints people pieces too (sleepers in bags, Maila+Nils pair, killer shadow, blade)
+  on green, traced like the tent, code animates*" / "keep code people + fix list". ANSWER PENDING.
+- Sol on PC: RC + codex exec (gpt-6.2-sol medium, full paths, -C, prompt before -i, no leading cd). Folder tools do NOT come back
+  after an RC stops: open the folder with RC (explorer.exe /select,...) and ask Jonny to drag the PNGs into the thread. Sol files on PC:
+  D:\viral engine\out\sol-bodom-hero\. Copies: /mnt/project-files/videos/old-cartoon/crime-bodom/sol-hero/.
+- Sol hero frames (Jonny liked): sol-hero/bodom-hero-01/03/11/18/21/33.png = composition targets (01 fix: no boots on sleepers).
+- Still open: Jonny's OK on the teens' look (old HK teens may be replaced by traced Sol pieces), Fable check, board, Sol per part,
+  draft, cover (no weapon), post pack, loop. Thread 3 cost: see session usage (weekly limit at WARNING).
+
 ## BUILD STATE part 3 (build thread 3, 3 Dec 2026 from 17:45 Berlin)
 - Cast fix r1 DONE (c1: adult profile faces, HK mitt close hands, far-arm shade, judges stand; c2: K5 one outline, K4 sunk head +
   flat forearm (arm targets live in the sheet: hand [3.8, sh+0.2, 0.6], elbow [2.7, sh+0.4, 1.3]: the board must copy them),
