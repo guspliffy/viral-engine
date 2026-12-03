@@ -164,7 +164,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 5. Sol round(s)
 
-- **Sol checks each part (~15 shots) right after it is built, the same builder fixes it, and the draft (board-render crf 17, final mix, 1.05x) is the final; details `workflow.md` "The Sol check" top box.** Videos started before 3 Dec: `workflow.md` "The Sol check" as written there. [W Sol; ON TRIAL since 3 Dec]
+- **Sol checks each part (~15 shots) right after it is built, the same builder fixes it, and the draft (board-render crf 17, final mix, posted speed 1.08x) is the final; details `workflow.md` "The Sol check" top box.** Videos started before 3 Dec: `workflow.md` "The Sol check" as written there. [W Sol; ON TRIAL since 3 Dec]
 
 - Sol = GPT-6.2 Sol xhigh in Codex on Jonny's PC, own Remote Control session, never the video file [W Sol 3; IN FORCE]
 - The prompt is SOL filled: story chain with times, his notes, KNOWN AND INTENDED from PRECHECK.md, sheet and strip paths, his watch list (movement; arms, feet, heads, necks; contacts; unnatural scenes; glitches; logic), last line VERDICT [SOL; IN FORCE since 2 Dec]
@@ -179,7 +179,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 - New videos: his OK on the draft is the delivery, no separate full render; full renders run on the board-render farm (`node tools/svg2d/farm.mjs <board.mjs> --name <video>`, ~10 min), never in a container (Erlking 3 Dec: 10 min instead of ~2.5 h) [W rule 7; C rule 3; IN FORCE]
 - Look at the final's contact and phone sheets yourself; no review B unless the cut changed [W 7; IN FORCE]
-- Posted speed 1.05x: `node tools/svg2d/speed.mjs <final-1x.mp4>` [P; IN FORCE since 1 Dec]
+- Posted speed 1.08x (`tools/svg2d/posted-speed.mjs`): `node tools/svg2d/speed.mjs <final-1x.mp4>` [P; 1.05x from 1 Dec, 1.08x ON TRIAL since 3 Dec]
 - Covers painted in Codex from a prompt + 2-3 clean frames, never a render frame; deliver lettered + clean [P; IN FORCE since 28 Nov]
 - Crime and folklore covers: the title only, "bone" style, `python3 tools/cover-title.py` [P; IN FORCE since 1 Dec]
 - Covers to `/mnt/project-files/covers/<series>/<video>/<video>-cover-<A|B>-lettered.jpg` and `-clean.jpg` + a line in `covers/INDEX.md` [P; IN FORCE]
