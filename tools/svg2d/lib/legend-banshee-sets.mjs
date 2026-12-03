@@ -9,8 +9,14 @@
 //   silence 0.5), "embers" = E (embers + moon); grade() is empty (no cold multiply). room(frame0Cam(u), t, st) is the FLAT frame-0 layout in pixels (F0 numbers in the frame0Room comment):
 //   r.window.glass = the clear pane 157-923 x 524-1289 (u 0..1 left->right, v 0..1 bottom->top), r.window.face = (505, 830), r.slots.nora = (300, 1590, s 1500), r.slots.fist = (455, 1800), r.slots.sill = the candle foot (92, 1229).
 //   Window: 52 x 62 cm frame, clear pane 45 x 45 (h 100-145), transom h 145-147, top lights 8 with one upright bar, glassX 2.85; iron drop bar on the screen-right stile (st.latch 0..1 lifts it, never over glass).
-//   Candle = tallow stub 7 x 3.5 cm on a tin saucer (no jar). Chair = Granny's numbers + undyed knitted blanket; st.empty draws nothing extra (the people lib lays shawl + thread). Props scarf and shoes are deleted.
+//   Candle = tallow stub 7 x 3.5 cm on a tin saucer (no jar). Chair = Granny's numbers + undyed knitted blanket; st.empty lays the folded shawl + red thread (ROUND 3). Props scarf and shoes are deleted.
 //   Exterior: CAM.ext = travelling frame 2.8 m (windows 1.6 m apart), CAM.extWin = shot 3 close (exteriorClose). Stile cameras: CAM.stile / comb / stream / stileEmpty. Street: CAM.streetClose for shot 41; far shape slot 220 px at Z 12.6.
+// ROUND 3 (3 Dec 2026, SHOT-SPEC MISSING API 1, 4, 6, 8, 9), usage one line each (details above each function at the end of the file):
+//   1 bansheeShadow(c, t, { plane: "back"|"right"|"left"|"floor"|"ext", pass 0..1, dir +1|-1, h 190, op .55, part "all"|"locks" })  | room(c, t, { shadowPass: 0..1, shadow: { plane, dir, ... } }) | exterior(c, t, { shadowPass, shadow })
+//   4 WORLD.chair(c, t, { rock, empty: true })  (room: empty: true, rock) lays the folded shawl + red thread, both ride the rock; { shawl: false } or { thread: false } turn them off
+//   6 breathRoll(c, t, { p 0..1, open })  | room(c, t, { breath: 0..1 })      three #dfe9f5 lobes at 40 %, 20 cm in over p 0-.55, gone at p 1
+//   8 prop("hearth", x, y, k, { fire, sparks: 0..1 (burst age; 0 none), sparkAt: [x, y] cm }, t)  | room(c, t, { sparks: 0..1 })
+//   9 wetStile(c, t, { p }) | stile(c, t, { wet: 0..1 }) (9b);  glassWet(r.window, t, { dots: [{ u, v, p }] }) | room(c, t, { wetDots: [...] }) (15a);  sillWet(c, t, { p }) | room(c, t, { wetSill: 0..1 }) (18);  floorDrops(c, t, { x, z, p, n }) | room(c, t, { drops: { ... } })
 // ============================== USAGE (v1 text below; the notes above win where they differ) ==============================
 // CALL ORDER PER FRAME: resetIds(); lightState(name) (or mood(threat | "day" | "morn")) FIRST; defs() once inside the <svg>; then a scene
 //   r = room(cam, t, { ...lightState("night-calm"), open: 0.12, ... }) | exterior(cam, t, st) | stile(cam, t, st) | street(cam, t, st)
@@ -31,7 +37,7 @@
 //   lean 0 (-1..1 candle flame leans to the window gap, + = toward +X), open 0 (0 shut, 0.12 = 10 cm crack, 0.3 = the 19 cm tongs gap, 1 = wide),
 //   latch 0 (0..1 the iron latch lifts by itself), fog 0 (0..1 her breath on the glass), streaks 0 (0..1 wet finger streaks), rim (cold rim on the window; default
 //   max(0, threat)), rattle 0 (0..1 cups on the dresser), swing 0 (0..1 Saint Brigid's cross swings), rock 0 (rocking-chair angle in degrees, + = tips forward),
-//   empty false (shot 38: shawl + red scarf on the seat; the chair itself is always drawn), shawl true, sun 0 (0..1 morning shaft from the window across the chair),
+//   empty false (shot 38: the folded shawl + red thread on the chair, ROUND 3), shawl true (false = leave the shawl off), sun 0 (0..1 morning shaft from the window across the chair),
 //   dust 0 (0..1 motes in the shaft), moon [x, y, r] cm in window-local (default behind the face), faraway 0 (0..1 the pale far shape in the field, shot 26),
 //   far [x, y] cm in glass-local, mistW 1 (mist in the window view), shade (override of the night multiply 0..1), base true (draw the dark base in `outside`).
 //   WORLD: ROOM, HEARTH, CHAIR, DRESSER, BED, WIN (glass X 3.0, Z 3.575..4.025, Y 1.00..1.55, sill 0.97, wall X 2.6), SILL, CANDLE, TONGS, CROSS, RUG, STOOL, BUCKET.
@@ -311,6 +317,7 @@ const PR = {
       s += f(1, mix(M.fire, "#ff5a20", 0.45), 0.95) + f(0.68, M.fire, 1) + f(0.38, "#fff0b0", 1);
     });
     if (fire > 0.05) for (let i = 0; i < 6; i++) { const ph = (t * 0.6 + hash(i + 70)) % 1; s += `<circle cx="${n(-20 + hash(i + 80) * 40 + Math.sin(t * 3 + i) * 5)}" cy="${n(-30 - ph * 60 * fire)}" r="${n(0.9 + hash(i + 90))}" fill="${M.fire}" opacity="${n((1 - ph) * 0.8 * fire)}"/>`; }
+    if (st.sparks > 0) s += sparksSvg(k, st.sparks, st.sparkAt);   // MISSING API 8: sparks from the jab
     // the hearth stone lip, the turf basket on the left of the slab
     s += `<path d="M-82,0 L-82,-8 L82,-8 L82,0 Z" fill="${M.flag}" ${ink(w)}/><path d="M-12,-8 L-12,0 M40,-8 L40,0" stroke="${M.flagS}" stroke-width="1.6" opacity="0.7"/>`;
     s += `<g transform="translate(-60,-8)"><path d="M-14,-18 L14,-18 L11,0 L-11,0 Z" fill="${mix(M.thatch, M.thatchS, 0.4)}" ${ink(w)}/>${[-8, -2, 4, 9].map((x) => `<path d="M${x},-17 L${x - 0.5},-1" stroke="${M.thatchS}" stroke-width="1" opacity="0.8"/>`).join("")}<path d="M-12,-8 L12,-8" stroke="${M.thatchS}" stroke-width="1"/>${[[-9, -23], [0, -25], [8, -22]].map(([x, y]) => `<rect x="${x - 6}" y="${y}" width="12" height="8" rx="2" fill="#2a1a14" ${ink(w * 0.7)}/>`).join("")}</g>`;
@@ -421,6 +428,30 @@ const WORLD = {
     // seat: a worn cushion quad, 48 wide x 44 deep
     const seat = [w3(-HA - 0.02, 0.42, FB + 0.02), w3(HA + 0.02, 0.42, FB + 0.02), w3(HA + 0.02, 0.42, -FB), w3(-HA - 0.02, 0.42, -FB)];
     parts.push(part(c, mid(seat[0], seat[2]), shape(c, seat, mix(woodL, M.thatch, 0.4), 41, 2.6)));
+    // MISSING API 4 (shot 38): st.empty lays Granny's folded shawl on the seat (34 x 30 x 6, heather-plum wool, cream check, 7 cm knotted fringe over the front edge) and the red thread over the right arm; both ride the rock
+    if (st.empty && st.shawl !== false) {
+      const plum = tintS("#8a5a86"), plumS = tintS("#5c3a63"), cream = tintS("#f0e0c0"), red = tintS("#d5402f"), AA = 0.17, B0 = -0.065, B1 = 0.235, y0 = 0.425, y1 = 0.485, amt = Math.min(1, Math.abs(st.rock || 0) / 2);
+      const q = (a, y, b) => w3(a, y, b), cen = (pp) => [0, 1, 2].map((i) => pp.reduce((u, v) => u + v[i], 0) / pp.length);
+      const faces = [[[q(-AA, y1, B0), q(AA, y1, B0), q(AA, y1, B1), q(-AA, y1, B1)], plum, 1], [[q(-AA, y1, B1), q(AA, y1, B1), q(AA, y0, B1), q(-AA, y0, B1)], plumS, 2], [[q(-AA, y1, B0), q(AA, y1, B0), q(AA, y0, B0), q(-AA, y0, B0)], plumS, 3],
+        [[q(-AA, y1, B0), q(-AA, y1, B1), q(-AA, y0, B1), q(-AA, y0, B0)], plumS, 4], [[q(AA, y1, B0), q(AA, y1, B1), q(AA, y0, B1), q(AA, y0, B0)], plumS, 5]];
+      let sh = faces.map(([pp, col, i]) => ({ d: depthOf(c, ...cen(pp)), s: shape(c, pp, col, 90 + i, 2.6) })).sort((u, v) => v.d - u.d).map((f) => f.s).join("");
+      const top = sp(c, faces[0][0]);
+      if (top.length === 4) for (const f of [0.25, 0.5, 0.75]) sh += `<path d="M${pt(quadPt(top, f, 0.04))} L${pt(quadPt(top, f, 0.96))} M${pt(quadPt(top, 0.04, f))} L${pt(quadPt(top, 0.96, f))}" stroke="${cream}" stroke-width="2.2" opacity="0.85" fill="none" stroke-linecap="round"/>`;
+      if (top.length === 4) sh += `<path d="M${pt(quadPt(top, 0.02, 0.5))} L${pt(quadPt(top, 0.98, 0.5))}" stroke="${plumS}" stroke-width="2" opacity="0.5" fill="none"/>`;
+      const sw = Math.max(2, 0.006 * PC(c, ...q(0, y1, B1)).s);
+      let fr = "";
+      for (let i = 0; i < 11; i++) { const a = -AA + 0.012 + i * (2 * AA - 0.024) / 10, lag = 0.012 * amt * Math.sin(t * 3.4 + i * 0.7), A = q(a, y1 - 0.012, B1 + 0.004), Bq = q(a + 0.004, y0 - 0.06, B1 + 0.014 + lag), d1 = sp(c, [A, Bq]); if (d1.length === 2) fr += `<path d="M${pt(d1[0])} L${pt(d1[1])}" stroke="${INK}" stroke-width="${n(sw + 2.2)}" stroke-linecap="round" fill="none"/><path d="M${pt(d1[0])} L${pt(d1[1])}" stroke="${cream}" stroke-width="${n(sw)}" stroke-linecap="round" fill="none"/>`; }
+      parts.push({ ...part(c, q(0, y1, 0.1), sh + fr), fr: false });
+      // the red wool thread over the right arm: one pass across the arm top, an inside tail 15 cm, an outside tail 24 cm with a knot; the tails hang in the world and lag the rock
+      if (st.thread !== false) {
+        const bA = 0.02, aTop = [q(HA - 0.03, 0.668, bA), q(HA + 0.03, 0.668, bA)], hang = (base, len, k) => Array.from({ length: 7 }, (_, j) => { const u = j / 6, sx = (0.01 * amt * Math.sin(t * 2.6 + k) + 0.0018 * (ph * 57.3)) * u; return [base[0] + r[0] * sx + f[0] * (-ph * 0.4 * len * u), base[1] - len * u, base[2] + r[1] * sx + f[1] * (-ph * 0.4 * len * u)]; });
+        const tsw = Math.max(2.2, 0.0055 * PC(c, ...aTop[0]).s), stroke = (pp, col, w2) => { const a2 = pp.map((p3) => PC(c, ...p3)); return `<path d="${lineD(a2)}" stroke="${col}" stroke-width="${n(w2)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; };
+        const inn = hang(aTop[0], 0.15, 1), out = hang(aTop[1], 0.24, 2), all = [[inn, 0], [out, 1]].map(([pp]) => pp);
+        let th = ""; for (const [col, w2] of [[INK, tsw + 2.6], [red, tsw]]) th += stroke(all[0], col, w2) + stroke(all[1], col, w2) + stroke(aTop, col, w2);
+        const kn = PC(c, ...out[6]); th += `<circle cx="${n(kn.x)}" cy="${n(kn.y)}" r="${n(tsw * 0.9 + 1)}" fill="${red}" stroke="${INK}" stroke-width="2"/>`;
+        parts.push({ d: depthOf(c, ...q(HA, 0.64, bA)) - 0.08, s: th, fr: HA * nearSgn > 0 });
+      }
+    }
     // back: curved top rail 6 high x 46 wide, a lower rail, five spindles
     const railTop = [], railBot = [];
     for (let i = 0; i <= 8; i++) { const a = -0.23 + 0.46 * i / 8, k2 = (2 * i / 8 - 1) ** 2, yt = 1.08 - 0.022 * k2; railTop.push(w3(a, yt, bk(yt))); railBot.unshift(w3(a, yt - 0.06, bk(yt - 0.06))); }
@@ -550,6 +581,7 @@ function winWood(k, o = {}) {
 }
 // the glass over the clear pane: tint, two gloss bands at 10 % that miss her eyes, the fire's reflection as two slanted strokes (lower left), fog, wet finger streaks. low = [TL TR BR BL] screen points
 function glassLayer(low, o, fire, flick, t) {
+  if (low.length < 4) return "";   // window behind the lens (cameras that do not see it, shot 12-13b)
   const night = MODE === "night", wd = Math.hypot(low[1].x - low[0].x, low[1].y - low[0].y), pc = wd / 45, Qp = (u, v) => quadPt(low, u, v), id = `bsp${UID++}`;
   let g = `<clipPath id="${id}"><polygon points="${pts(low)}"/></clipPath><g clip-path="url(#${id})"><polygon points="${pts(low)}" fill="${M.glassC}" opacity="0.05"/>`;
   for (const [b0, b1, t0, t1] of [[0.03, 0.075, 0.15, 0.2], [0.8, 0.85, 0.92, 0.97]]) g += `<polygon points="${pts([Qp(t0, 0), Qp(t1, 0), Qp(b1, 1), Qp(b0, 1)])}" fill="#ffffff" opacity="0.1"/>`;
@@ -755,13 +787,13 @@ function roomImpl(c, t, st = {}) {
   const objs = [];
   const add = (at, svg, fr = false) => objs.push({ d: depthOf(c, ...at), s: svg, fr });
   add([-1.65, 0.1, 4.7], box(c, HEARTH.slab.x0, HEARTH.slab.x1, 0, HEARTH.slab.y, HEARTH.slab.z0, HEARTH.slab.z1, { front: M.flag, top: mix(M.flag, "#ffffff", 0.08), side: M.flagS }, 101));
-  add([-1.65, 1, 4.79], sprite(c, [-1.65, 0, 4.8], [1, 0, 0], (k) => PR.hearth(k, { fire: o.fire, gutter: o.gutter }, t)));
+  add([-1.65, 1, 4.79], sprite(c, [-1.65, 0, 4.8], [1, 0, 0], (k) => PR.hearth(k, { fire: o.fire, gutter: o.gutter, sparks: o.sparks, sparkAt: o.sparkAt }, t)));
   add([0.1, 1, 4.79], sprite(c, [DRESSER.x0 / 2 + DRESSER.x1 / 2, 0, 4.8], [1, 0, 0], (k) => PR.dresser(k, { rattle: o.rattle, fire: o.fire }, t)));
   add([0.1, 2, 4.79], sprite(c, [CROSS.X, CROSS.Y, 4.8], [1, 0, 0], (k) => PR.cross(k, { swing: o.swing * 9 * Math.sin(t * 5.5) })));
   add([STOOL.X, 0.15, STOOL.Z], WORLD.stool(c, t));
   add([BUCKET.X, 0.1, BUCKET.Z], WORLD.bucket(c, t));
-  add([CHAIR.X, 0.5, CHAIR.Z], WORLD.chair(c, t, { rock: o.rock, empty: o.empty, part: "back" }));
-  add([CHAIR.X, 0.5, CHAIR.Z], WORLD.chair(c, t, { rock: o.rock, empty: o.empty, part: "front" }), true);
+  add([CHAIR.X, 0.5, CHAIR.Z], WORLD.chair(c, t, { rock: o.rock, empty: o.empty, shawl: o.shawl, part: "back" }));
+  add([CHAIR.X, 0.5, CHAIR.Z], WORLD.chair(c, t, { rock: o.rock, empty: o.empty, shawl: o.shawl, part: "front" }), true);
   add([1.9, 0.4, 3.8], WORLD.bed(c, t, { part: "back" }));
   add([1.9, 0.4, 3.8], WORLD.bed(c, t, { part: "front" }), true);
   // from shot 17 (candle out): a cold patch in the shape of the pane and its bar, #7f8fd0 at 45 %, crisp, on the quilt and the floor under the window
@@ -791,6 +823,7 @@ function roomImpl(c, t, st = {}) {
   Wn += `<path d="${polyD(fr)} ${polyD(low)} ${polyD(uL)} ${polyD(uR)}" fill="${M.wood}" fill-rule="evenodd" ${sk(3)}/>`;
   Wn += sprite(c, G.S(0, G.yT), G.dir, (k) => winWood(k, { latch: o.latch }));
   Wn += `<polygon points="${pts(uL)}" fill="${M.glassC}" opacity="0.06"/><polygon points="${pts(uR)}" fill="${M.glassC}" opacity="0.06"/>` + glassLayer(low, o, night ? fire : 0, flick, t);
+  if (o.wetDots) Wn += glassWet({ at: (u, v) => quadPt(low, u, 1 - v), glassPx: { w: Math.hypot(low[1].x - low[0].x, low[1].y - low[0].y) } }, t, { dots: o.wetDots });
   // the sill plank: 5 thick, worn front edge, 3 grain lines, a frozen wax run beside the candle; its shadow on the wall under it
   { const sillTop = morn ? "#f0e2c4" : mix(M.wood, M.woodL, 0.5), z0 = FACE.z0 - 0.02, z1 = FACE.z1 + 0.02;
     Wn += flat(c, [[ROOM.x1, 0.985, z1], [ROOM.x1, 0.985, z0], [ROOM.x1, 0.84, z0 + 0.03], [ROOM.x1, 0.84, z1 - 0.03]], T.deep, 'opacity="0.5"');
@@ -805,12 +838,15 @@ function roomImpl(c, t, st = {}) {
     const tl = holeS[0];
     Wn += `<g clip-path="url(#${wid})">${wallArt((u, v) => PC(c, ROOM.x1, lerp(ROOM.ceil, 0, v), lerp(ROOM.z1, ROOM.z0, u)), { seed: 4, sc: thr ? 1.15 : 1, k: kk, crack0: tl, soot: (() => { const p = PC(c, CANDLE.X, CANDLE.Y + 0.13, CANDLE.Z); return { x: p.x, y: p.y - 0.02 * p.s }; })() })}</g>`; }
   if (o.rim > 0.02) Wn += `<path d="${polyD(holeS)}" fill="none" stroke="${M.rim}" stroke-width="${n(3 + 1.5 * o.rim)}" stroke-linejoin="round" opacity="${n(0.85 * o.rim)}"/>`;
+  if (o.wetSill > 0) Wn += sillWet(c, t, { p: o.wetSill });
   B += Wn;
+  if (o.shadowPass != null) B += bansheeShadow(c, t, { ...(o.shadow || {}), pass: o.shadowPass });   // MISSING API 1: on the wall, under the furniture
+  if (o.drops) B += floorDrops(c, t, o.drops);
   B += objs.filter((q) => !q.fr).sort((a, b) => b.d - a.d).map((q) => q.s).join("");
   F += objs.filter((q) => q.fr).sort((a, b) => b.d - a.d).map((q) => q.s).join("");
 
   // ---- window info for the people layers
-  const lowS = low, glassTop = lowS[0], glassBot = lowS[3], face = quadPt(lowS, 0.5, 0.5);
+  const lowS = low.length === 4 ? low : [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }], glassTop = lowS[0], glassBot = lowS[3], face = quadPt(lowS, 0.5, 0.5);
   const winInfo = {
     glass: lowS, sash: fr, clip: `${polyD(holeS)}`, aperture: holeS,
     glassPx: { cx: face.x, cy: face.y, w: Math.hypot(lowS[1].x - lowS[0].x, lowS[1].y - lowS[0].y), h: Math.hypot(glassBot.x - glassTop.x, glassBot.y - glassTop.y) },
@@ -851,8 +887,9 @@ function roomImpl(c, t, st = {}) {
     const g0 = [[ROOM.x1, FACE.yT, fz1], [ROOM.x1, FACE.yT, fz0], [ROOM.x1, FACE.yB, fz0], [ROOM.x1, FACE.yB, fz1]], land = [[-0.7, 0, 3.15], [-1.9, 0, 3.15], [-1.9, 0, 4.05], [-0.7, 0, 4.05]], hl = hull(sp(c, g0).concat(sp(c, land)));
     L += `<polygon points="${pts(hl)}" fill="${M.sun}" opacity="${n(0.12 * o.sun)}" ${scr}/>`;
     const dn = Math.round(24 * clamp(o.dust));
-    for (let i = 0; i < dn; i++) { const u = hash(i + 800), v = hash(i + 810), a = sp(c, [[ROOM.x1, lerp(G.yB, G.yT, v), lerp(fz0, fz1, u)]])[0], b = sp(c, [[lerp(-0.7, -1.9, v), 0.2, lerp(3.15, 4.05, u)]])[0], w = hash(i + 820), p = { x: lerp(a.x, b.x, w) + Math.sin(t * 0.7 + i) * 6, y: lerp(a.y, b.y, w) - ((t * 6 * (0.5 + hash(i))) % 30) }; L += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(1.3 + 2 * hash(i + 830))}" fill="#fff0b0" opacity="${n(o.sun * (0.35 + 0.4 * Math.sin(t + i) ** 2))}" ${scr}/>`; }
+    for (let i = 0; i < dn; i++) { const u = hash(i + 800), v = hash(i + 810), a = sp(c, [[ROOM.x1, lerp(G.yB, G.yT, v), lerp(fz0, fz1, u)]])[0], b = sp(c, [[lerp(-0.7, -1.9, v), 0.2, lerp(3.15, 4.05, u)]])[0], w = hash(i + 820); if (!a || !b) continue; const p = { x: lerp(a.x, b.x, w) + Math.sin(t * 0.7 + i) * 6, y: lerp(a.y, b.y, w) - ((t * 6 * (0.5 + hash(i))) % 30) }; L += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(1.3 + 2 * hash(i + 830))}" fill="#fff0b0" opacity="${n(o.sun * (0.35 + 0.4 * Math.sin(t + i) ** 2))}" ${scr}/>`; }
   }
+  if (o.breath > 0) F += breathRoll(c, t, { p: o.breath, open: o.open });   // MISSING API 6
   return { outside: OUT, back: B, front: F, light: L, window: winInfo, slots };
 }
 export const room = inside(roomImpl);
@@ -976,6 +1013,7 @@ export function exterior(c, t, st = {}) {
   B += `<polygon points="${pts(wall)}" fill="${M.whitewash}" ${sk(3)}/>`;
   for (let i = 0; i < 9; i++) { const a = gx(lerp(Hs.x0, Hs.x1, hash(i + 450)), lerp(0.1, 1.7, hash(i + 451))); B += `<ellipse cx="${n(a.x)}" cy="${n(a.y)}" rx="${n(0.3 * a.s * (0.4 + hash(i + 452)))}" ry="${n(0.12 * a.s * (0.4 + hash(i + 453)))}" fill="${M.whitewashS}" opacity="0.2"/>`; }
   B += `<polygon points="${pts([gx(Hs.x0, 0.35), gx(Hs.x1, 0.35), gx(Hs.x1, 0), gx(Hs.x0, 0)])}" fill="${M.whitewashS}" opacity="0.35"/>`;
+  if (o.shadowPass != null) B += bansheeShadow(c, t, { plane: "ext", ...(o.shadow || {}), pass: o.shadowPass });   // MISSING API 1
   // windows (3) + half-door
   const winAt = [];
   Hs.windows.forEach((X, i) => {
@@ -1062,6 +1100,7 @@ export function stile(c, t, st = {}) {
     B += flat(c, ring3(X + 0.03, s0.y + 0.012, Z - 0.02, 0.28, 0.21, 14, 722, 0.2), mg[1]) + flat(c, ring3(X + 0.06, s0.y + 0.024, Z - 0.05, 0.16, 0.12, 12, 724, 0.22), mg[2]);
     B += flat(c, ring3((s0.x0 + s0.x1) / 2 + 0.2, s0.y + 0.03, (s0.z0 + s0.z1) / 2 - 0.1, 0.1, 0.07, 10, 730, 0.2), "#ffffff", 'opacity="0.32"');
     for (let i = 0; i < 26; i++) { const a = hash(i + 740) * 6.283, r = Math.sqrt(hash(i + 741)), p = PC(c, X + Math.cos(a) * 0.24 * r, s0.y + 0.03, Z + Math.sin(a) * 0.15 * r); B += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(Math.max(1.6, 0.007 * p.s))}" fill="#e8f4ff" stroke="#3a5a30" stroke-width="0.9" opacity="0.9"/><circle cx="${n(p.x - 0.0015 * p.s)}" cy="${n(p.y - 0.0025 * p.s)}" r="${n(Math.max(0.7, 0.0025 * p.s))}" fill="#ffffff"/>`; } }
+  if (o.wet > 0.002) B += wetStile(c, t, { p: o.wet });   // MISSING API 9: water on the top stone
   // ferns and (greyed) foxgloves at the foot of the wall
   for (let i = 0; i < 9; i++) { const X = -3.2 + i * 0.8 + jit(i + 800, 0.25), p = PC(c, X, 0, Zw - 0.5 - hash(i + 810) * 0.5); if (i === 3 || i === 4) continue; B += i % 3 === 1 ? foxglove(p.x, p.y, 1.1 * p.s, i + 820) : fern(p.x, p.y, 0.7 * p.s, M.grass, M.grassS, i + 830); }
   for (let i = 0; i < 5; i++) { const p = PC(c, 1.1 + i * 0.7 + jit(i + 850, 0.2), 0, Zw - 0.5 - hash(i + 855) * 0.4); B += i % 2 ? fern(p.x, p.y, 0.7 * p.s, M.grass, M.grassS, i + 860) : foxglove(p.x, p.y, 1.2 * p.s, i + 870); }
@@ -1144,4 +1183,123 @@ export function street(c, t, st = {}) {
   // far haze at the end of the street (the pale shape stands beyond the last lamp)
   L += `<ellipse cx="${n(far.x)}" cy="${n(far.y - 0.5 * far.s)}" rx="${n(160)}" ry="${n(80)}" fill="url(#bsSodium)" opacity="0.18" ${scr}/>`;
   return { back: B, front: F, light: L, slots };
+}
+
+// ================================================================ ROUND 3: the MISSING APIs 1, 4 (in WORLD.chair), 6, 8, 9 (SHOT-SPEC "MISSING API"). All seeded (hash) or functions of t / the param.
+// ---- 8: sparks from the tongs' jab into the turf. Drawn in the hearth sprite (local cm, +y down): PR.hearth st.sparks 0..1 = the burst's age (0 = none, 1 = all gone, 1.1 s); st.sparkAt [x, y] cm (default the turf pile top, [-6, -44]).
+function sparksSvg(k, p, at) {
+  p = clamp(p); if (p < 0.002 || p > 0.998) return "";
+  const [x0, y0] = at || [-6, -44], tau = p * 1.1; let s = "";
+  if (p < 0.16) s += `<circle cx="${n(x0)}" cy="${n(y0)}" r="${n(9 * (1 - p / 0.16) + 3)}" fill="#fff0b8" opacity="${n(0.75 * (1 - p / 0.16))}"/>`;
+  for (let i = 0; i < 26; i++) {
+    const life = 0.45 + 0.55 * hash(i + 950), age = p / life; if (age >= 1) continue;
+    const d = (hash(i + 951) - 0.5) * 1.75, v = 90 + 170 * hash(i + 952), vx = Math.sin(d) * v, vu = Math.cos(d) * v, sx = x0 + (hash(i + 953) - 0.5) * 20;
+    const at2 = (tt) => [sx + vx * tt, y0 - vu * tt + 160 * tt * tt], a = at2(tau), b = at2(Math.max(0, tau - 0.05));
+    const r = Math.max(0.8, 2.2 / k) * (0.7 + 0.6 * hash(i + 954)) * (1 - 0.6 * age * age), op = clamp((1 - age) * 1.8) * (hash(i + 955) > 0.5 ? 0.75 + 0.25 * Math.sin(tau * 40 + i) : 1);
+    s += `<path d="M${n(b[0])},${n(b[1])} L${n(a[0])},${n(a[1])}" stroke="${age < 0.5 ? M.fire : M.ember}" stroke-width="${n(r * 1.5)}" stroke-linecap="round" opacity="${n(op)}"/><circle cx="${n(a[0])}" cy="${n(a[1])}" r="${n(r * 0.8)}" fill="#fff0b8" opacity="${n(op)}"/>`;
+  }
+  return s;
+}
+
+// ---- 1: her moon shadow, ONE flat multiply shape (gown, head AHEAD of the body on a forward neck, 7-9 lock shadows swaying out of step, the hanging three-lobe hand, no legs) laid on a plane and swept across it.
+// bansheeShadow(c, t, { plane: "back" | "right" | "left" | "floor" | "ext", pass 0..1, dir +1 | -1 (+1 = world +X on back/floor/ext, +Z on right/left), h cm 190, op 0.55, part "all" | "locks", locks 8, sway 1, z (floor row), fl (floor depth squash) 0.5, from, to (override the sweep, metres along the axis), col })
+// returns svg to draw on the wall (under furniture + people); inside room()/exterior() it is st.shadowPass = pass with the other keys in st.shadow = { plane, dir, h, ... }. Clipped to its wall.
+export function bansheeShadow(c, t, st = {}) {
+  const o = { plane: "back", pass: 0.5, dir: 1, h: 190, op: 0.55, part: "all", locks: 8, sway: 1, z: 3.0, fl: 0.5, col: null, ...st }, T = INTS[IS] || INT_W, sc = o.h / 190, pl = o.plane, D = o.dir >= 0 ? 1 : -1;
+  const rg = { back: [ROOM.x0, ROOM.x1], right: [ROOM.z0, ROOM.z1], left: [ROOM.z0, ROOM.z1], floor: [ROOM.x0, ROOM.x1], ext: [-4.4, 1.8] }[pl], m = 0.5 + 0.55 * sc;
+  const a0 = o.from ?? (D > 0 ? rg[0] - m : rg[1] + m), a1 = o.to ?? (D > 0 ? rg[1] + m : rg[0] - m), a = lerp(a0, a1, clamp(o.pass));
+  const W3 = (lx, ly) => { const f = D * lx * sc / 100, up = ly * sc / 100;
+    return pl === "back" ? [a + f, up, ROOM.z1 - 0.004] : pl === "right" ? [ROOM.x1 - 0.004, up, a + f] : pl === "left" ? [ROOM.x0 + 0.004, up, a + f] : pl === "floor" ? [a + f, 0.004, o.z - up * o.fl] : [a + f, up, HOUSE.Z - 0.004]; };
+  const S = (lx, ly) => PC(c, ...W3(lx, ly)), poly = (pp) => lineD(pp.map((p) => S(p[0], p[1])), true);
+  const ribbon = (cl, w0, w1) => { const Lh = [], Rh = []; cl.forEach((p, i) => { const q = cl[Math.min(i + 1, cl.length - 1)], r0 = cl[Math.max(i - 1, 0)], dx = q[0] - r0[0], dy = q[1] - r0[1], d = Math.hypot(dx, dy) || 1, w = lerp(w0, w1, i / (cl.length - 1)) / 2; Lh.push(S(p[0] - dy / d * w, p[1] + dx / d * w)); Rh.push(S(p[0] + dy / d * w, p[1] - dx / d * w)); }); return `<path d="${lineD(Lh.concat(Rh.reverse()), true)}"/>`; };
+  const ell = (cx, cy, rx, ry, N = 18) => poly(Array.from({ length: N }, (_, i) => [cx + Math.cos(i / N * 6.283) * rx, cy + Math.sin(i / N * 6.283) * ry]));
+  const col = o.col || mix(T.deep, INK, 0.25), core = mix(col, INK, 0.5), sw = o.sway, all = o.part === "all";
+  let g = "", cr = "";
+  const hx = 24, hy = 170;
+  if (all) {
+    // gown: ragged hem 10 cm off the floor (she glides), back edge ripples, shoulders, front
+    const hem = Array.from({ length: 11 }, (_, i) => [26 - i * 6.2, 10 + (i % 2 ? 6 : 0) * (0.6 + hash(i + 960)) + 2.5 * Math.sin(t * 2 + i)]);
+    const rip = (y) => 2.5 * sw * Math.sin(t * 1.6 + y * 0.05);
+    g += `<path d="${poly([...hem, [-31 + rip(40), 40], [-29 + rip(80), 80], [-24 + rip(115), 115], [-19, 146], [-4, 154], [14, 148], [20, 108], [23, 58]])}"/>`;
+    g += ribbon([[-2, 146], [8, 152], [18, 160], [hx, hy - 8]], 13, 10);                                  // the neck, craned forward
+    g += `<path d="${ell(hx, hy, 15, 23)}"/><path d="${poly([[hx + 8, hy - 16], [hx + 24, hy - 14], [hx + 16, hy - 2]])}"/>`;   // head + the hooked nose-and-chin point
+    cr += `<path d="${poly([[-26, 112], [-19, 146], [-4, 154], [14, 148], [20, 108], [10, 84], [-18, 84]])}"/><path d="${ell(hx, hy, 15, 23)}"/>`;
+    // the arm and the hanging three-lobe hand
+    const arm = Array.from({ length: 7 }, (_, j) => { const u = j / 6; return [lerp(-2, 6, u) + 3 * sw * Math.sin(t * 1.3 + u * 2) * u, lerp(140, 76, u)]; });
+    g += ribbon(arm, 10, 6) + `<path d="${ell(arm[6][0], arm[6][1] - 4, 5.5, 7)}"/>`;
+    [[-3.5, 27], [0, 31], [3.5, 25]].forEach(([dx, L], i) => { const cl = Array.from({ length: 6 }, (_, j) => { const u = j / 5; return [arm[6][0] + dx + (2 * u * u + 3 * sw * Math.sin(t * 2.1 + i * 1.7 - u * 2) * u), arm[6][1] - 8 - u * L]; }); g += ribbon(cl, 4.2, 1.8); });
+  }
+  // locks: 7-9 separate ribbons from the head, swaying out of step (own frequency + phase per lock)
+  const nl = Math.max(0, Math.round(o.locks));
+  for (let i = 0; i < nl; i++) {
+    const th = (40 + i * 150 / Math.max(1, nl - 1)) * Math.PI / 180, rx = hx + Math.cos(th) * 13, ry = hy + Math.sin(th) * 20, L = 75 + 55 * hash(i + 970), ph = hash(i + 971) * 6.283, om = 1.6 + 1.2 * hash(i + 972);
+    const cl = Array.from({ length: 10 }, (_, j) => { const u = j / 9; return [rx - L * (0.12 * u + 0.38 * u * u) + sw * Math.sin(t * om + ph - 3.2 * u) * (3 + 14 * u) * u, ry - L * 0.88 * u + (all ? 0 : -20 * (1 - u))]; });
+    g += ribbon(cl, 5.5, 1.4);
+  }
+  // one flat shape: solid fill inside a group, so the overlaps do not darken; the head + chest take one darker shade
+  const edge = pl === "ext" ? [[HOUSE.x0, HOUSE.wall, HOUSE.Z], [HOUSE.x1, HOUSE.wall, HOUSE.Z], [HOUSE.x1, 0, HOUSE.Z], [HOUSE.x0, 0, HOUSE.Z]] : planeQ[pl] ? (({ back: planeQ.back, right: planeQ.right, left: planeQ.left })[pl])(0, ROOM.ceil) : null;
+  const cid = `bssh${UID++}`, clip = edge ? `<clipPath id="${cid}"><path d="${polyD(sp(c, edge))}"/></clipPath>` : "";
+  return `${clip}<g ${edge ? `clip-path="url(#${cid})"` : ""}><g style="mix-blend-mode:multiply" opacity="${n(o.op)}"><g fill="${col}">${g}</g><g fill="${core}" opacity="0.55">${cr}</g></g></g>`;
+}
+
+// ---- 6: her cold breath rolling in through the gap at sill height: THREE crisp lobes #dfe9f5 at 40 % (one flat group, no overlap darkening), 20 cm in over the first 55 % of the life, gone by p 1 (0.9 s).
+// breathRoll(c, t, { p 0..1 (life), open 0.12 }) -> svg for the front layer; inside room() it is st.breath = p.
+export function breathRoll(c, t, st = {}) {
+  const p = clamp(st.p ?? 0); if (p < 0.004 || p > 0.998) return "";
+  const gap = winGap(st.open ?? 0.12), X0 = WIN.glassX - gap * 0.5, Zc = WIN.zFree + 0.06, env = Math.min(clamp(p / 0.12), clamp((1 - p) / 0.45));
+  let s = "";
+  for (let i = 0; i < 3; i++) {
+    const a = ease(clamp(p / 0.55 - i * 0.07), "out"), P0 = PC(c, X0 - 0.2 * a * (1 - 0.12 * i), SILL.Y + 0.04 + 0.025 * i * a, Zc + (i - 1) * 0.055 * (0.4 + 0.6 * a)), r = (0.02 + 0.028 * a) * (i === 1 ? 1.15 : 1) * P0.s;
+    const bl = (sx, rr, sd) => `<path d="${blob(Array.from({ length: 9 }, (_, j) => { const an = j / 9 * 6.283, q = 1 + jit(i * 20 + j + sd, 0.16); return { x: P0.x + sx + Math.cos(an) * rr * 1.5 * q, y: P0.y + Math.sin(an) * rr * 0.95 * q }; }))}"`;
+    s += `${bl(0, r, 985)} fill="#dfe9f5"/>${bl(-0.15 * r, r * 0.55, 995)} fill="#f4f8ff" opacity="0.7"/>`;
+  }
+  return `<g opacity="${n(0.4 * env)}">${s}</g>`;
+}
+
+// ---- 9: wet marks. Dark flat shade + one white highlight stroke + a bead; no ink.
+// wetStile(c, t, { p 0..1 }): the wet patch under the palm on the top stone + 5 trails down its near face (shot 9b); stile st.wet = p draws it.
+export function wetStile(c, t, st = {}) {
+  const p = clamp(st.p ?? 1); if (p < 0.004) return "";
+  const S0 = STILE.steps[2], y = S0.y, z0 = S0.z0 - 0.003, xh = st.x ?? S0.x1 - 0.14, zh = st.z ?? S0.z0 + 0.22, dark = mix(M.stoneS, INK, 0.3), e = ease(p);
+  let s = flat(c, ring3(xh, y + 0.003, zh, 0.2 * (0.5 + 0.5 * e), 0.13 * (0.5 + 0.5 * e), 14, 1040, 0.12), dark, 'opacity="0.55"') + flat(c, ring3(xh - 0.06, y + 0.004, zh + 0.02, 0.08 * e, 0.035 * e, 10, 1042, 0.15), "#ffffff", 'opacity="0.4"');
+  for (let i = 0; i < 5; i++) {
+    const x = xh - 0.2 + i * 0.1 + jit(i + 1050, 0.02), len = (0.05 + 0.07 * hash(i + 1055)) * e, dr = jit(i + 1060, 0.012), w = 0.013;
+    s += flat(c, [[x - w, y, z0], [x + w, y, z0], [x + w * 0.7 + dr, y - len, z0], [x - w * 0.7 + dr, y - len, z0]], dark, 'opacity="0.6"') + flat(c, [[x - w * 0.3, y - 0.004, z0 - 0.001], [x + w * 0.4, y - 0.004, z0 - 0.001], [x + w * 0.4 + dr, y - len * 0.8, z0 - 0.001], [x - w * 0.3 + dr, y - len * 0.8, z0 - 0.001]], "#ffffff", 'opacity="0.6"');
+    const b = PC(c, x + dr, y - len, z0 - 0.002); s += `<ellipse cx="${n(b.x)}" cy="${n(b.y + 0.008 * b.s)}" rx="${n(Math.max(2, 0.011 * b.s))}" ry="${n(Math.max(2.6, 0.016 * b.s))}" fill="${dark}" opacity="0.7"/><circle cx="${n(b.x - 0.003 * b.s)}" cy="${n(b.y + 0.004 * b.s)}" r="${n(Math.max(1, 0.004 * b.s))}" fill="#ffffff" opacity="0.8"/>`;
+  }
+  return s;
+}
+// glassWet(win, t, { dots: [{ u, v (0..1 on the clear pane, u left->right, v bottom->top), p (0 = the knock, then it spreads and a runlet creeps down; < 0 = not yet), size 1 }] }): the wet dot per knock (shot 15a), on the glass, over the hand.
+// win = r.window (uses win.at(u, v) and win.glassPx.w); inside room() it is st.wetDots = [...]. Draw inside the aperture clip.
+export function glassWet(win, t, st = {}) {
+  const pc = win.glassPx.w / 45; let s = "";
+  (st.dots || []).forEach((d, i) => {
+    const p = d.p ?? 1; if (p < 0) return;
+    const P0 = win.at(d.u, d.v), r = (0.8 + 0.5 * ease(p / 0.2)) * pc * (d.size || 1), ln = Math.max(0, p - 0.25) / 0.75 * (3 + 5 * hash(i + 1070)) * pc, sx = jit(i + 1075, 0.8) * pc, op = p > 0.85 ? lerp(1, 0.55, (p - 0.85) / 0.15) : 1;
+    if (ln > 1) s += `<path d="M${n(P0.x)},${n(P0.y)} Q${n(P0.x + sx)},${n(P0.y + ln / 2)} ${n(P0.x + sx * 0.6)},${n(P0.y + ln)}" stroke="#ffffff" stroke-width="${n(0.5 * pc * 1.6)}" fill="none" stroke-linecap="round" opacity="${n(0.32 * op)}"/><path d="M${n(P0.x)},${n(P0.y)} Q${n(P0.x + sx)},${n(P0.y + ln / 2)} ${n(P0.x + sx * 0.6)},${n(P0.y + ln)}" stroke="${M.glassC}" stroke-width="2" fill="none" stroke-linecap="round" opacity="${n(0.5 * op)}"/><circle cx="${n(P0.x + sx * 0.6)}" cy="${n(P0.y + ln)}" r="${n(0.45 * pc)}" fill="#ffffff" opacity="${n(0.45 * op)}"/>`;
+    s += `<ellipse cx="${n(P0.x)}" cy="${n(P0.y)}" rx="${n(r)}" ry="${n(r * 1.18)}" fill="#ffffff" opacity="${n(0.34 * op)}"/><ellipse cx="${n(P0.x)}" cy="${n(P0.y)}" rx="${n(r)}" ry="${n(r * 1.18)}" fill="none" stroke="${M.glassC}" stroke-width="2" opacity="${n(0.55 * op)}"/><circle cx="${n(P0.x - r * 0.35)}" cy="${n(P0.y - r * 0.4)}" r="${n(Math.max(1.4, r * 0.25))}" fill="#ffffff" opacity="${n(0.85 * op)}"/>`;
+  });
+  return s;
+}
+// sillWet(c, t, { p 0..1 }): the wet smear where the hand slid in along the sill: a palm patch + three finger tracks that lengthen 18 cm toward +Z (screen-left in K18) with beads at their ends (shot 18); inside room() st.wetSill = p.
+export function sillWet(c, t, st = {}) {
+  const p = clamp(st.p ?? 0); if (p < 0.004) return "";
+  const Y = SILL.Y + 0.002, zg = WIN.zFree + 0.075, dark = mix(M.woodS, INK, 0.25), e = ease(p);
+  let s = flat(c, ring3(2.72, Y, zg, 0.075 * (0.4 + 0.6 * ease(Math.min(1, p * 4))), 0.05, 20, 1080, 0.08), dark, 'opacity="0.4"');
+  for (let i = 0; i < 3; i++) {
+    const x = 2.64 + i * 0.07, ze = zg + 0.18 * e * (1 - 0.14 * i), w = 0.0085;
+    s += flat(c, [[x - w, Y, zg], [x + w, Y, zg], [x + w * 0.7, Y, ze], [x - w * 0.7, Y, ze]], dark, 'opacity="0.6"') + flat(c, [[x - w * 0.15, Y + 0.001, zg + 0.01], [x + w * 0.3, Y + 0.001, zg + 0.01], [x + w * 0.3, Y + 0.001, ze - 0.01], [x - w * 0.15, Y + 0.001, ze - 0.01]], "#dfe9f5", 'opacity="0.5"');
+    const b = PC(c, x, Y + 0.002, ze); s += `<ellipse cx="${n(b.x)}" cy="${n(b.y)}" rx="${n(Math.max(2, 0.011 * b.s))}" ry="${n(Math.max(1.6, 0.008 * b.s))}" fill="#dfe9f5" opacity="0.7"/>`;
+  }
+  return s;
+}
+// floorDrops(c, t, { x, z, y (fall from, default the sill top), p 0..1 (one drop: falls 0-0.62, splashes 0.62-1), n (older wet spots 0..5) }): water dripping from the sill edge to the floor; inside room() st.drops = { ... }.
+export function floorDrops(c, t, st = {}) {
+  const X = st.x ?? 2.42, Z = st.z ?? 3.7, p = clamp(st.p ?? 0), y0 = st.y ?? SILL.Y, dark = mix(M.flagS, INK, 0.3); let s = "";
+  for (let k = 0; k < Math.round(st.n ?? 0); k++) s += flat(c, ring3(X + jit(k + 1090, 0.05), 0.003, Z + jit(k + 1095, 0.12), 0.02 + 0.012 * hash(k + 1100), 0.012 + 0.008 * hash(k + 1105), 8, 1110 + k, 0.15), dark, 'opacity="0.55"');
+  if (p > 0.004 && p < 0.62) { const q = p / 0.62, P0 = PC(c, X, y0 * (1 - q * q), Z); s += `<ellipse cx="${n(P0.x)}" cy="${n(P0.y)}" rx="${n(Math.max(2, 0.008 * P0.s))}" ry="${n(Math.max(3, 0.016 * P0.s + 14 * q))}" fill="#dfe9f5" opacity="0.85"/>`; }
+  else if (p >= 0.62 && p < 1) { const q = (p - 0.62) / 0.38, P0 = PC(c, X, 0.004, Z);
+    s += `<ellipse cx="${n(P0.x)}" cy="${n(P0.y)}" rx="${n(0.07 * P0.s * q + 3)}" ry="${n(0.028 * P0.s * q + 1.5)}" fill="none" stroke="#dfe9f5" stroke-width="2.4" opacity="${n(0.8 * (1 - q))}"/>`;
+    for (let j = 0; j < 3; j++) s += `<circle cx="${n(P0.x + (j - 1) * 0.035 * P0.s * q * 2)}" cy="${n(P0.y - 0.05 * P0.s * Math.sin(q * 3.1416) * (0.6 + 0.4 * hash(j + 1120)))}" r="${n(Math.max(1.4, 0.004 * P0.s))}" fill="#dfe9f5" opacity="${n(0.9 * (1 - q))}"/>`; }
+  return s;
 }

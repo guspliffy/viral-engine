@@ -61,6 +61,30 @@ export const CELLS = [
   { id: "s5-street-comb", label: "SET5 comb spot + hair in the puddle (41)", draw: street(BS.CAM.streetClose, { hair: 1 }, (r) => `<g opacity="0.9"><rect x="${r.slots.comb.x - 165}" y="${r.slots.comb.y - 20}" width="330" height="40" rx="8" fill="#e8ecf8" stroke="${INK}" stroke-width="3"/></g>`), grade: false },
   { id: "s5-street-far", label: "SET5 pale shape slot 220 px (42)", draw: street(BS.CAM.street, { far: 1 }, (r) => `<rect x="${r.slots.far.x - 30}" y="${r.slots.far.y - 220}" width="60" height="220" rx="26" fill="#e8ecf8" opacity="0.9"/>`), grade: false },
 ];
+
+// ---- MISSING sheet (3 Dec 2026): the set-side APIs of SHOT-SPEC "MISSING API" 1, 4, 6, 8, 9, each in its shot's framing, 3 time steps. BANSHEE_SHEET=missing selects it (one still per cell, t = index + 0.5):
+//   BANSHEE_SHEET=missing node tools/svg2d/render.mjs tools/svg2d/scenes/banshee-sheet.mjs out/banshee/missing.mp4 --stills $(seq -s, 0.5 1 26.5) --dir out/banshee/missing
+//   then COMPOSE_MISSING (node -e "import('./tools/svg2d/scenes/banshee-sheet.mjs').then(m=>process.stdout.write(m.COMPOSE_MISSING))" > /tmp/cm.py; python3 /tmp/cm.py out/banshee/missing <dir>/missing-apis-sets-v1.jpg)
+const MISSING_MODE = typeof process !== "undefined" && process.env && process.env.BANSHEE_SHEET === "missing";
+const K12 = { x: 0.75, y: 1, z: 1.75, yaw: -47.66, f: 1682, h0: 945 }, K27 = { x: -0.15, y: 1.1, z: 1.95, yaw: 46.2, f: 1478, h0: 945 }, K16 = { x: 0.3, y: 1.05, z: 2.6, yaw: -42.7, f: 1876, h0: 849 };
+const K17 = { x: 1.6, y: 1.25, z: 3.5, yaw: 75.82, f: 1671, h0: 809 }, K18 = { x: 2.05, y: 1.55, z: 3.6, yaw: 88.24, f: 975, h0: 307 }, K15a = { x: 2.2, y: 1.1, z: 3.62, yaw: 90, f: 1430, h0: 956 }, K38b = { x: 0.4, y: 1.05, z: 2, yaw: -45, f: 1810, h0: 800 };
+const lerpN = (a, b, u) => a + (b - a) * u;
+const C13 = (u) => ({ ...BS.CAM.ext, x: lerpN(-2.0, -0.6, u / 1.85) });
+const knock = (ps) => ps.map((p, i) => ({ u: 0.944 + [0, 0.012, -0.008][i], v: 0.067 + [0, 0.01, 0.018][i], p, size: 1.5 }));
+const gwet = (ps) => (t) => { BS.resetIds(); const p = BS.lightState("night-calm"), r = BS.room(K15a, t, { ...p, wetDots: knock(ps) }); const hand = `<g clip-path="url(#bsClipAp15)"><path d="M470,1180 Q540,1070 640,1090 L660,1230 Q560,1290 470,1250 Z" fill="#e8ecf8" stroke="${INK}" stroke-width="3"/></g>`;
+  return svg(r.outside + `<clipPath id="bsClipAp15"><path d="${r.window.clip}"/></clipPath>` + hand + r.back + r.front + r.light); };
+const roomM = (name, cam, over) => (t) => { const p = BS.lightState(name); return roomAll(BS.room(cam, t, { ...p, ...over })); };
+export const MISSING = [
+  ...[[0.38, 0.3], [0.47, 0.9], [0.56, 1.5]].map(([ps, u]) => ({ id: "13a", label: `1 shadow, 13a exterior wall, pass ${ps}`, draw: ext("night-threat", C13(u), { passes: 1 + u / 1.85, shadowPass: ps, shadow: { plane: "ext", dir: 1, h: 200 } }) })),
+  ...[0.15, 0.5, 0.85].map((ps) => ({ id: "13b", label: `1 shadow, 13b left wall (K12 sees it), pass ${ps}`, draw: roomM("night-calm", K12, { shadowPass: ps, shadow: { plane: "left", dir: -1, h: 210, from: 5.8, to: 2.6 } }) })),
+  ...[0.5, 0.65, 0.8].map((ps) => ({ id: "27", label: `1 lock shadows, 27, pass ${ps}`, draw: roomM("night-threat", K27, { gutter: 1, shadowPass: ps, shadow: { plane: "back", dir: 1, h: 230, part: "locks" } }) })),
+  ...[0.12, 0.35, 0.7].map((sp) => ({ id: "16", label: `8 sparks, 16 hearth, burst ${sp}`, draw: roomM("night-calm", K16, { fire: 1, gutter: 0, sparks: sp }) })),
+  ...[0.2, 0.5, 0.8].map((b) => ({ id: "17", label: `6 breath, 17 gap, p ${b}`, draw: roomM("night-threat", K17, { open: 0.12, latch: 1, candle: 0, smoke: 0.3, lean: 1, breath: b }) })),
+  ...[[0.3, 2.6], [0.7, -1.6], [1.1, 0.7]].map(([tt, rk]) => ({ id: "38b", label: `4 shawl + thread, 38b, rock ${rk}`, draw: (t) => roomM("morning", K38b, { empty: true, rock: rk, sun: 1, dust: 1 })(tt + t * 0) })),
+  ...[0.2, 0.6, 1].map((w) => ({ id: "9b", label: `9 wet stile, 9b, p ${w}`, draw: stile(BS.CAM.stileEmpty, { wet: w }), grade: false })),
+  ...[[0.05, -1, -1], [0.3, 0.05, -1], [0.7, 0.35, 0.05]].map((ps, i) => ({ id: "15a", label: `9 wet dots, 15a, ${i + 1} to 3 knocks`, draw: null, special: gwet(ps), grade: false })),
+  ...[0.25, 0.6, 1].map((w) => ({ id: "18", label: `9 wet sill streak + floor drop, 18, p ${w}`, draw: roomM("night-threat", K18, { open: 0.12, wetSill: w, drops: { x: 2.42, z: 3.62, p: w * 0.9, n: Math.round(w * 3) } }) })),
+];
 const fn = (c) => c.special ? c.special : (t) => svg(c.draw(t), c.grade !== false);
 
 // ---- the props sheet: 3 columns x 6 rows of 360 x 320 cells
@@ -100,10 +124,29 @@ function propsSheet(t) {
 }
 export function draw(t) {
   const k = Math.floor(t + 1e-6); BS.resetIds();
+  if (MISSING_MODE) { const c = MISSING[Math.min(k, MISSING.length - 1)]; return fn(c)(1.3 + k * 0.37); }
   if (k >= CELLS.length) return propsSheet(1.3);
   const c = CELLS[k]; return fn(c)(1.3 + k * 0.37);
 }
-export const IDS = CELLS.map((c) => `${c.id}|${c.label}`).join("\n");
+export const IDS = (MISSING_MODE ? MISSING : CELLS).map((c) => `${c.id}|${c.label}`).join("\n");
+export const COMPOSE_MISSING = String.raw`
+import sys, glob, os
+from PIL import Image, ImageDraw, ImageFont
+src, dst = sys.argv[1], sys.argv[2]
+font = lambda n: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", n)
+files = sorted(glob.glob(os.path.join(src, "missing-*.png")), key=lambda f: float(os.path.basename(f)[8:-4]))
+ims = [Image.open(f).convert("RGB") for f in files]
+labels = [l for l in open(os.path.join(src, "ids.txt")).read().splitlines()]
+cw, ch, lab, cols = 270, 480, 34, 6
+rows = (len(ims) + cols - 1) // cols
+sheet = Image.new("RGB", (cols * (cw + 6) + 6, rows * (ch + lab + 6) + 6), (16, 14, 28)); d = ImageDraw.Draw(sheet)
+for i, im in enumerate(ims):
+    x = 6 + (i % cols) * (cw + 6); y = 6 + (i // cols) * (ch + lab + 6)
+    sheet.paste(im.resize((cw, ch), Image.LANCZOS), (x, y))
+    sid, txt = labels[i].split("|", 1)
+    d.text((x + 2, y + ch + 2), "shot " + sid, fill=(255, 232, 200), font=font(12)); d.text((x + 2, y + ch + 17), txt[:44], fill=(160, 200, 255), font=font(11))
+sheet.save(dst, quality=88); print(dst, os.path.getsize(dst) // 1024, "KB", len(ims), "cells")
+`
 export const COMPOSE = String.raw`
 import sys, glob, os
 from PIL import Image, ImageDraw, ImageFont
