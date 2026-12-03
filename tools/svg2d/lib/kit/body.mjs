@@ -77,7 +77,7 @@ export function drawFigure(ch, pose, at) {
   const u1 = upv(pel, wai), u2 = upv(wai, che), rightOf = (u) => [-u[1], u[0]], R1 = rightOf(u1), R2 = rightOf(u2);
   const ex = (a, b) => Math.sqrt((a * cY) ** 2 + (b * sY) ** 2), nearLeft = sY > 0, asym = 1 + 0.15 * Math.abs(Math.sin(2 * Y * D2R));
   const half = (a) => { const e = ex(a, P.torsoDepth / 2) * k; return nearLeft ? [e * asym, e] : [e, e * asym]; };   // [screen-left, screen-right]; the near half is wider in 3/4
-  const sSh = half(P.sw + 0.12), sW = half(P.hw * 0.95), sH = half(P.hipX + P.legW * 0.44 - 0.03), at2 = (c, d, a) => [c[0] + d[0] * a, c[1] + d[1] * a];
+  const sSh = half(P.sw + 0.12), sW = half(P.hw * 0.95), sH = half(P.hipX + P.legW * 0.44 + 0.03), at2 = (c, d, a) => [c[0] + d[0] * a, c[1] + d[1] * a];
   const lvl = (c, R, e) => [at2(c, R, -e[0]), at2(c, R, e[1])];   // [left point, right point] in screen
 
   // ---- skin hook: back (long hair, a cape), drawn first
@@ -102,12 +102,12 @@ export function drawFigure(ch, pose, at) {
   // ---- the pelvis bean (pelvisShape above): bottom garment colour (the hem colour under a skirt / robe), outlined under both legs, fill-only over each thigh root, under the torso
   const pelv = pelvisShape(J, P, at, Y), pelCol = under ? bot.col : legCol, pcx = pelv.pts.reduce((t, q) => t + q[0], 0) / pelv.pts.length, pcy = pelv.pts.reduce((t, q) => t + q[1], 0) / pelv.pts.length;
   const pelInset = pelv.pts.map((q) => { const dx = q[0] - pcx, dy = q[1] - pcy, m = Math.hypot(dx, dy) || 1; return [q[0] - dx / m * 2, q[1] - dy / m * 2]; });
-  JOINTS.pelvis.push({ owner, poly: pelv.poly, pelvis: pel, fw: pelv.fw, half: pelv.half, sit: pelv.sit, hem: [hl, hr], k });
+  JOINTS.pelvis.push({ owner, poly: pelv.poly, pelvis: pel, fw: pelv.fw, half: pelv.half, sit: pelv.sit, hem: [hl, hr], waist: [wl, wr], k });
   const frontish = Math.abs(sY) < 0.5;
   for (const S of ["R", "L"]) {
     const hip = xy(project(add(J.pelvis, sub3(J["hip" + S], J.pelvis).map((v) => v * P.hipX / P.hw)), at, Y, J.pelvis)), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
     // Sol r2 #35-#48 (dome replaced by the pelvis bean, 3 Dec): the thigh root never shows a square top, and the part of the leg that lies inside the torso outline (grown 1.5 px) within one thigh length of the hip is clipped away: the thigh comes out from under the hem at any leg angle, yaw or lean
-    // the thigh is DRAWN from hipX (0.08 hh inside the hip joint; the joint and every move stay as they are) so the pelvis bean stays narrow; the hip discs are gone (they bulged past the hem as two knobs): the leg tube, then the pelvis bean fill-only (inset 2 px) over its root, so pelvis + near thigh read as one silhouette
+    // the thigh is DRAWN from hipX (inside the hip joint, so the hips stay as narrow as the waist + 0.03 hh; the joint and every move stay as they are) so the pelvis bean stays narrow; the hip discs are gone (they bulged past the hem as two knobs): the leg tube, then the pelvis bean fill-only (inset 2 px) over its root, so pelvis + near thigh read as one silhouette
     const tdir = upv(hip, kn), sh = P.legW * 0.88 * k / 2, corners = [[hip[0] - tdir[1] * sh, hip[1] + tdir[0] * sh], [hip[0] + tdir[1] * sh, hip[1] - tdir[0] * sh]];
     let s = look.tube([hip, kn, an], [P.legW * 0.88 * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) }) + look.shape(pelInset, pelCol, { seed: sd0 + 23, line: false });
     JOINTS.hips.push({ owner: `${owner}.${S}`, hip, corners, startHalf: sh, R: P.thigh * k * 0.95, cover: coverPts, pelvis: pel, pelvisPoly: pelv.poly, k });

@@ -23,7 +23,7 @@ export const PROPS = {
 };
 for (const k of ["slim", "slimWoman", "slimChild"]) Object.assign(PROPS[k], { armW: 0.3, legW: 0.42, neckW: 0.28, pelvisBack: 0.27 });
 const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55, pelvisFront: 0.28, pelvisBack: 0.31 };
-// the hips (Fable 5.2 design, 3 Dec 2026, Jonny "the hips look weird"): each thigh is DRAWN from hipX, 0.08 hh inside the hip joint (the joints and moves keep hw), and the pelvis is one rounded
+// the hips (Fable 5.2 design, 3 Dec 2026, Jonny "the hips look weird"): each thigh is DRAWN from hipX, inside the hip joint, so the hips are no wider than the waist + 0.03 hh (the joints and moves keep hw), and the pelvis is one rounded
 // bean in the bottom garment colour (body.mjs pelvisShape): front pelvisFront, seat pelvisBack behind the joint, half width hipX + legW * 0.44 + 0.03
 // a set by name, or a board's own object with the same fields; defaults for the drawing widths; derived bones
 export function propOf(prop = "adult") {
@@ -31,7 +31,8 @@ export function propOf(prop = "adult") {
   if (!P) throw new Error(`kit: unknown proportion set ${prop}`);
   if (P._d) return P;
   const Q = { ...DEF, ...P };
-  Q.hipX = Q.hipX ?? Q.hw - 0.08; Q.thigh = Q.hip - Q.knee; Q.shin = Q.knee - Q.ankle; Q.waistH = Q.hip + 0.7; Q.upper = Q.shoulder - Q.waistH;
+  Q.hipX = Q.hipX ?? Q.hw * 0.95 - Q.legW * 0.44;   // Jonny 3 Dec: the hips are never wider than the body: bean half width hipX + legW * 0.44 + 0.03 = the waist (hw * 0.95) + 0.03, the torso meets it flush
+  Q.thigh = Q.hip - Q.knee; Q.shin = Q.knee - Q.ankle; Q.waistH = Q.hip + 0.7; Q.upper = Q.shoulder - Q.waistH;
   Object.defineProperty(Q, "_d", { value: true });
   return Q;
 }
