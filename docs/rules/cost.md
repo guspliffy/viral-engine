@@ -80,6 +80,11 @@ whole conversation" (his card pick: report + a fresh helper per phase). Why: eve
 Banshee's director ran at 380k (~11 cents a step to re-read) and Gardner was at 265k with only the story done. A report
 alone saves nothing, because the thread still re-reads its chat; the saving comes when the work runs from the report.
 
+- **Two threads per video (Jonny, 3 Dec 2026: "one story outline thread and one building thread with clear
+  instructions"):** the story thread does options, script, hookcheck, the full story shot by shot with the
+  swipe-risk pass and voices, and ends at Jonny's story lock with `STORY.md` + the report. The coordinator then starts
+  the build thread (design, board, drafts, Sol, delivery) from those two files only; none of the story chat travels
+  with it. A story change after the lock goes back to `STORY.md` first.
 - **The director thread is for Jonny and decisions:** talking with him, his picks, the story lock, looking at the
   drafts and sheets it must judge, approving. It does no phase work itself.
 - **Each phase runs in a fresh Opus helper** (Agent, model opus): story options + script, design specs, the shot spec,
