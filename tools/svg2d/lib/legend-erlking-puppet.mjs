@@ -33,7 +33,15 @@
 //     t 0 (s)  x 540, y 1700 (px: the ORIGIN = the hem's centre on its lowest point; the ribbons hang below it)  k 1 (px per body-sheet px)
 //   m (px): head (face centre), neck (the body's collar point = the tube's root), shoulder (primary), wrist, tip (hand's far end), shoulder2, wrist2, hem, ground, k
 //   EKP.frost(name, x, y, k, rot)  frost1-4, origin = the stem's foot (bottom centre).  EKP.ice(name, x, y, k, rot)  ice1-6, origin = the top centre.
-//   EKP.arm(o) -> { svg, wrist, tip }  one arm + hand alone: o.arm, x, y (= the shoulder point), k, armRot, hand, handRot, mirror, gripObject.
+//   EKP.arm(o) -> { svg, wrist, tip }  one arm + hand alone: o.arm, x, y (= the shoulder point), k, armRot, hand, handRot, mirror, gripObject, handTo / handU (below).
+//     armLook (3 Dec, MISSING 8): o.t (s, the 1x clock) = LIFE (arm +-2 deg 3.7 s, hand +-3 deg 2.9 s, as the king's primary arm; no drift, the shoulder stays at x, y; wrist / tip include it),
+//     tint (o.tint 0.25, o.mood), moon rim (o.moon [x, y] px | o.moonDir [-0.5, -0.87]) and grain (o.grain) like the king; o.look false = the bare round-1 arm. Add K.fogOver on the board.
+//   handPose (3 Dec, MISSING 20; king: handTo / handU / hand2To / hand2U, same on EKP.arm): `hand: "reach", handTo: "grip", handU: 0..1` = the drawing change as a MOVE, no dissolve: before u 0.5 the
+//     first drawing turns about the wrist + squashes along the forearm (ease-in), at u 0.5 it swaps on the aligned frame, then the second eases out of the same turn to rest; u 0 / 1 = plain
+//     hand / handTo; run u 1 -> 0 for the reverse. Wanted: ~0.25-0.4 s (3-5 frames at 12 fps). Per-pair turn + squash in HPOSE (reach>grip, cover>rest; others HPOSE.def).
+//   kingForm (3 Dec, MISSING 7): king o.form 0..1 (1 = default, whole king): 5 height zones (crown -> lowest ribbon) close from fog into solid, crown first, fog haze between; 1 -> 0 = the banding.
+//   kingMirror (3 Dec, MISSING 12): king o.mirror true = faces screen-left (art, arms, eyes, drops flipped about x; m mirrored; tint / rim / grain wrap NOT flipped: the rim stays on the moon side;
+//     moon / moonDir are screen directions).
 //   EKP.frame0(t) -> king opts for frame 0 (the hook behind the horse: lure head level, reach arm, hand-reach; placed like EK.frame0 v6).
 //   EKP.part(name) -> { inner, w, h, paths }   EKP.resetIds()  once per page (mask / clip ids).
 // SIZES (k 1): body-34 546 x 771, head ~ 340 x 365 incl. crown (face hairline->chin ~140), arm-reach 503 long at SHEET.arm 0.6, ribbons ~395 long.
@@ -153,7 +161,19 @@ export const HAND_OVERLAP = 10;   // arm-sheet px: the bare hand's cut edge sits
 const handClip = (Hp, hp, gripObject) => { const E = Hp.edge, L = E[E.length - 1];
   const P = [[[-5, -5], [E[0][0], -5], ...E, [L[0] + 12, L[1]], [L[0] + 12, hp.h + 5], [-5, hp.h + 5]]];
   if (Hp.stick && !gripObject) P.push(...Hp.stick); return holes(P); };
-function armAt(armName, at, rot, mirror, ka, handName, handRot, gripObject) {
+// HANDPOSE (MISSING 20, 3 Dec): a hand drawing change as a MOVE, no cross-dissolve. hs = { to, u }: u 0..1 goes hand -> to (u 0 = the first drawing, 1 = the second; 1 -> 0 plays it back).
+// Both halves ease IN to the swap (q 0 -> 1 -> 0, quadratic): the drawing turns about the wrist by HPOSE[pair][0] deg and squashes along the forearm to HPOSE[pair][2] while it
+// is still the first one; the swap happens at u 0.5 (the aligned frame, fastest point, no hold); the second drawing starts turned by HPOSE[pair][1] and eases out to 0 / 1.
+// Rotation + (deg, + = clockwise on screen, for the unmirrored arm): [out of the first, into the second, squash]. A pair not listed uses HPOSE.def; "a>b" also serves "b>a" reversed.
+export const HPOSE = { "hand-reach>hand-grip": [-14, 10, 0.78], "hand-cover>hand-rest": [-10, 8, 0.85], def: [-8, 8, 0.85] };
+const hposeOf = (a, b) => HPOSE[a + ">" + b] ?? (HPOSE[b + ">" + a] ? [HPOSE[b + ">" + a][1], HPOSE[b + ">" + a][0], HPOSE[b + ">" + a][2]] : HPOSE.def);
+export function handPoseAt(a, to, u) {   // -> { name, rot, sx, sy } for the drawing shown at u
+  if (!to || to === a || u == null) return { name: a, rot: 0, sx: 1, sy: 1 };
+  u = Math.max(0, Math.min(1, u)); if (u <= 0) return { name: a, rot: 0, sx: 1, sy: 1 }; if (u >= 1) return { name: to, rot: 0, sx: 1, sy: 1 };
+  const [ra, rb, S] = hposeOf(a, to), first = u < 0.5, q = first ? (2 * u) ** 2 : (2 - 2 * u) ** 2;
+  return { name: first ? a : to, rot: (first ? ra : rb) * q, sx: lerp(1, S, q), sy: lerp(1, 1 + (1 - S) * 0.4, q) };
+}
+function armAt(armName, at, rot, mirror, ka, handName, handRot, gripObject, hs) {
   const A = PIVOTS[armName], mx = mirror ? -1 : 1, P = place(at, rot, mx * ka, ka, A.sh), cut = holes([A.cut]);
   let body = inner(armName, A.drop), defs = cut.def;
   if (A.tabBox) { const [x0, y0, x1, y1] = A.tabBox, ap = part(armName), id = nid(), S = new Set(A.drop);
@@ -163,13 +183,21 @@ function armAt(armName, at, rot, mirror, ka, handName, handRot, gripObject) {
   let svg = `<g transform="${P.tf}">${defs}<g clip-path="url(#${cut.id})">${body}</g></g>`;
   const wrist = P.map(A.wrist), th = rot + Math.atan2(Math.sin(A.axis * D), mx * Math.cos(A.axis * D)) / D;
   let tip = wrist;
-  if (handName) { const Hp = PIVOTS[handName], hp = part(handName), phi = Math.atan2(Math.sin(Hp.axis * D), mx * Math.cos(Hp.axis * D)) / D, hr = th - phi + (handRot ?? 0);
+  if (handName) { const hpz = handPoseAt(handName, hs?.to ? nm("hand-", hs.to) : null, hs?.u), hN = hpz.name, Hp = PIVOTS[hN], hp = part(hN), phi = Math.atan2(Math.sin(Hp.axis * D), mx * Math.cos(Hp.axis * D)) / D, hr = th - phi + (handRot ?? 0) + mx * hpz.rot;
     const hc = handClip(Hp, hp, gripObject), ha = [wrist[0] - HAND_OVERLAP * ka * Math.cos(th * D), wrist[1] - HAND_OVERLAP * ka * Math.sin(th * D)];
-    const Q = place(ha, hr, mx * ka, ka, Hp.wrist); svg += `<g transform="${Q.tf}">${hc.def}<g clip-path="url(#${hc.id})">${hp.inner}</g></g>`; tip = Q.map([hp.w - 10, Hp.wrist[1]]); }
+    const Q = place(ha, hr, mx * ka * hpz.sx, ka * hpz.sy, Hp.wrist); svg += `<g transform="${Q.tf}">${hc.def}<g clip-path="url(#${hc.id})">${hp.inner}</g></g>`; tip = Q.map([hp.w - 10, Hp.wrist[1]]); }
   return { svg, wrist, tip, dir: th };
 }
-export function arm(o = {}) { const r = armAt(nm("arm-", o.arm ?? "reach"), [o.x ?? 0, o.y ?? 0], o.armRot ?? 0, !!o.mirror, (o.k ?? 1) * SHEET.arm, nm("hand-", o.hand === undefined ? "offer" : o.hand), o.handRot ?? 0, !!o.gripObject);
-  return { svg: `<g>${r.svg}</g>`, wrist: r.wrist.map(F), tip: r.tip.map(F) }; }
+// one arm + hand alone, with the king's LOOK (MISSING 8 armLook, 3 Dec: never still, never pasted): LIFE arm +-2 deg (3.7 s) + hand +-3 deg (2.9 s) from o.t (the same phases as the king's primary arm,
+// so arm and king agree; no drift: the shoulder stays where o.x / o.y says, so tip solvers stay exact; the returned wrist / tip include the LIFE rotation), then the king's tint (o.mood, o.tint 0.25), moon rim
+// (o.moon [x, y] px of the moon, else o.moonDir [-0.5, -0.87]; screen side, never mirrored) and grain (o.grain). o.look false = the bare arm of round 1 (no life, no filter).
+export function arm(o = {}) { const look = o.look !== false, t = o.t ?? 0, k = o.k ?? 1, hs = o.handTo ? { to: o.handTo, u: o.handU ?? 0 } : null;
+  const r = armAt(nm("arm-", o.arm ?? "reach"), [o.x ?? 0, o.y ?? 0], (o.armRot ?? 0) + (look ? 2 * wav(t, 3.7, 0.3) : 0), !!o.mirror, k * SHEET.arm, nm("hand-", o.hand === undefined ? "offer" : o.hand),
+    (o.handRot ?? 0) + (look ? 3 * wav(t, 2.9, 0.6) : 0), !!o.gripObject, hs);
+  let svg = `<g>${r.svg}</g>`;
+  if (look) { const mid = [((o.x ?? 0) + r.wrist[0]) / 2, ((o.y ?? 0) + r.wrist[1]) / 2], md = o.moon ? (() => { const v = [o.moon[0] - mid[0], o.moon[1] - mid[1]], l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; })() : (o.moonDir ?? [-0.5, -0.87]);
+    svg = lookWrap(r.svg, "", o, k, o.x ?? 0, o.y ?? 0, md); }
+  return { svg, wrist: r.wrist.map(F), tip: r.tip.map(F) }; }
 
 const hemY = (H, x) => { const P = H.prof; if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[P.length - 1][1]; };
 
@@ -240,6 +268,21 @@ function headAt(headName, at, rot, kh, solid) {
   return { svg: `<g transform="${P.tf}">${mask}<g mask="url(#${id})">${hp.inner}</g></g>`, map: P.map, face: P.map([hp.w * 0.55, hp.h * 0.55]), chin: P.map([hp.w * 0.62, hp.h * 0.74]), kh: kh * hp.h };
 }
 
+// the LOOK round a puppet piece (king, layers, lone arm): night tint (feColorMatrix, luminance kept), moon rim on the md side (screen space), grain inside the silhouette.
+// o = { tint 0.25, mood, grain }, k = scale, (x, y) = the grain's anchor px, md = unit vector towards the moon. Fresh ids each call.
+function lookWrap(inner, extra, o, k, x, y, md) {
+  const M = LK.M, sN = o.tint ?? 0.25, N = rgbOf(M.night ?? M.sky1), nmx = Math.max(...N, 1), Nn = N.map((c) => c / nmx);
+  const mrow = (i) => [0, 1, 2].map((j) => F((i === j ? 1 - sN : 0) + sN * Nn[i] * [0.3, 0.59, 0.11][j] * 1.15)).join(" ") + " 0 0";
+  const rw = 3 * Math.min(2, Math.max(0.6, k)), useMood = o.mood !== false, kid = nid(), fid = nid(), wid = nid(), gm = nid();
+  const filt = `<filter id="${fid}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">`
+    + (useMood ? `<feColorMatrix in="SourceGraphic" type="matrix" values="${mrow(0)} ${mrow(1)} ${mrow(2)} 0 0 0 1 0" result="tint"/>` : `<feOffset in="SourceGraphic" result="tint"/>`)
+    + `<feOffset in="SourceAlpha" dx="${F(-md[0] * rw)}" dy="${F(-md[1] * rw)}" result="sh"/><feComposite in="SourceAlpha" in2="sh" operator="out" result="rim"/>`
+    + `<feFlood flood-color="${M.moon ?? M.frost}" flood-opacity="0.5"/><feComposite in2="rim" operator="in" result="rimc"/><feMerge><feMergeNode in="tint"/><feMergeNode in="rimc"/></feMerge></filter>`
+    + `<filter id="${wid}"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>`
+    + `<mask id="${gm}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><use href="#${kid}" filter="url(#${wid})"/></mask>`;
+  const gs = Math.max(1, k), grain = o.grain === false ? "" : `<g mask="url(#${gm})"><g transform="translate(${F(x)} ${F(y)}) scale(${F(gs)}) translate(-540 -1300)">${LK.grain(7, 0.045)}</g></g>`;
+  return `<g>${filt}<g filter="url(#${fid})"><g id="${kid}">${inner}</g></g>${grain}${extra}</g>`; }
+
 export function king(o = {}) {
   const view = String(o.view ?? "34"), bn = BODY[view], Bv = PIVOTS[bn], bp = part(bn), k = o.k ?? 1, t = o.t ?? 0, sB = k * SHEET.body, ka = k * SHEET.arm, kh = k * SHEET.head;
   const x = (o.x ?? 540) + 6 * wav(t, 5.3, 0.13) * Math.max(0.5, k), y = (o.y ?? 1700) + 4 * wav(t, 4.1, 0.71) * Math.max(0.5, k), org = [(Bv.hem.x0 + Bv.hem.x1) / 2, Math.max(...Bv.hem.prof.map((p) => p[1]))], Bp = place([x, y], 0, sB, sB, org);
@@ -253,9 +296,9 @@ export function king(o = {}) {
   const bc = holes(cuts);
   const RB = o.ribbons === false ? null : ribbonsSvg(view, Bv, Bp, sB, t, o.fog !== false, o.groundRibbons !== false, o.afterFan ?? null), back = RB ? RB.back : "";
   const body = `<g transform="${Bp.tf}">${patch}${bc.def}<g clip-path="url(#${bc.id})">${inner(bn)}</g></g>`;
-  const armIn = (sl, an, rot, hn, hr, mirror) => { const S = Bv.sh[sl], A = PIVOTS[an]; return armAt(an, Bp.map(S[A.anchor]), rot, mirror, ka, hn, hr, !!o.gripObject); };
+  const armIn = (sl, an, rot, hn, hr, mirror, hs) => { const S = Bv.sh[sl], A = PIVOTS[an]; return armAt(an, Bp.map(S[A.anchor]), rot, mirror, ka, hn, hr, !!o.gripObject, hs); };
   const A2 = a2 ? armIn(s2, a2, (o.arm2Rot ?? 0) + 2 * wav(t, 3.9, 0.55), h2, (o.hand2Rot ?? 0) + 3 * wav(t, 3.1, 0.2), view === "front") : null;
-  const A1 = a1 ? armIn(s1, a1, (o.armRot ?? 0) + 2 * wav(t, 3.7, 0.3), h1, (o.handRot ?? 0) + 3 * wav(t, 2.9, 0.6), false) : null;
+  const A1 = a1 ? armIn(s1, a1, (o.armRot ?? 0) + 2 * wav(t, 3.7, 0.3), h1, (o.handRot ?? 0) + 3 * wav(t, 2.9, 0.6), false, o.handTo ? { to: o.handTo, u: o.handU ?? 0 } : null) : null;
   // headTurn u 0..1 (MISSING 1): 3 drawings head-profile (0) -> head-turn (0.5) -> head-lure (1), swapped by a short cross-dissolve (0.3 of a half-turn, ~2 frames per second of turn),
   // headRot eased from the lure's value + HEAD_TURN_RING deg to it (profile / turn / lure rings lie at -1.9 / -0.7 / +5.9 deg in their sheets: headRot + ring tilt stays level)
   const TS = ["head-profile", "head-turn", "head-lure"], tu = o.headTurn == null ? null : Math.max(0, Math.min(1, o.headTurn)), ts = tu == null ? 0 : 2 * tu;
@@ -282,25 +325,28 @@ export function king(o = {}) {
   if (RB) { const Lr = (part("rib1").h - RIB.cut) * 1.5 * SHEET.fog * sB, T = RB.tips, tx = T.map((p) => p[0]), yb = Bp.map([0, T.reduce((a, p) => a + p[1], 0) / T.length])[1];
     for (let i = 0; i < 5; i++) { const bx = Bp.map([lerp(Math.min(...tx) - 40, Math.max(...tx) + 40, i / 4), 0])[0] + 12 * k * wav(t, 6.5, i * 0.21);
       band += LK.lightBlobs(bx, yb, [0.5 * Lr, 0.32 * Lr], i % 2 ? M.fogL ?? M.fog : M.fog, [0.32, 0.3], 31 + i, 0.32); } }
-  const sN = o.tint ?? 0.25, N = rgbOf(M.night ?? M.sky1), nmx = Math.max(...N, 1), Nn = N.map((c) => c / nmx);
-  const mrow = (i) => [0, 1, 2].map((j) => F((i === j ? 1 - sN : 0) + sN * Nn[i] * [0.3, 0.59, 0.11][j] * 1.15)).join(" ") + " 0 0";
-  const md = o.moon && Hd.face ? (() => { const v = [o.moon[0] - Hd.face[0], o.moon[1] - Hd.face[1]], l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; })() : (o.moonDir ?? [-0.5, -0.87]);
-  const rw = 3 * Math.min(2, Math.max(0.6, k)), useMood = o.mood !== false;
-  // one tint / moon-rim / grain group round `inner` (fresh ids each call: svg and the three layers are alternatives, never drawn together)
-  const wrapG = (inner, extra = "") => { const kid = nid(), fid = nid(), wid = nid(), gm = nid();
-    const filt = `<filter id="${fid}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">`
-      + (useMood ? `<feColorMatrix in="SourceGraphic" type="matrix" values="${mrow(0)} ${mrow(1)} ${mrow(2)} 0 0 0 1 0" result="tint"/>` : `<feOffset in="SourceGraphic" result="tint"/>`)
-      + `<feOffset in="SourceAlpha" dx="${F(-md[0] * rw)}" dy="${F(-md[1] * rw)}" result="sh"/><feComposite in="SourceAlpha" in2="sh" operator="out" result="rim"/>`
-      + `<feFlood flood-color="${M.moon ?? M.frost}" flood-opacity="0.5"/><feComposite in2="rim" operator="in" result="rimc"/><feMerge><feMergeNode in="tint"/><feMergeNode in="rimc"/></feMerge></filter>`
-      + `<filter id="${wid}"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>`
-      + `<mask id="${gm}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><use href="#${kid}" filter="url(#${wid})"/></mask>`;
-    const gs = Math.max(1, k), grain = o.grain === false ? "" : `<g mask="url(#${gm})"><g transform="translate(${F(x)} ${F(y)}) scale(${F(gs)}) translate(-540 -1300)">${LK.grain(7, 0.045)}</g></g>`;
-    return `<g>${filt}<g filter="url(#${fid})"><g id="${kid}">${inner}</g></g>${grain}${extra}</g>`; };
+  // mirror (MISSING 12, 3 Dec): o.mirror true = faces screen-left: the ART (back, ribbons, arm, eyes / drops) is flipped about the king's x, the tint / rim / grain wrap stays outside the flip,
+  // so the moon rim stays on the moon side (o.moon / o.moonDir are SCREEN directions: [-0.5, -0.87] = rim on the upper left whichever way he faces). m is mirrored too (hem / ground keep x).
+  const mirror = !!o.mirror, mir = (g) => mirror && g ? `<g transform="translate(${F(2 * x)} 0) scale(-1 1)">${g}</g>` : g, mp = (p) => p && mirror ? [2 * x - p[0], p[1]] : p;
+  const face = mp(Hd.face), md = o.moon && face ? (() => { const v = [o.moon[0] - face[0], o.moon[1] - face[1]], l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; })() : (o.moonDir ?? [-0.5, -0.87]);
+  // kingForm (MISSING 7, 3 Dec): o.form 0..1 (default 1 = solid). The king's height (crown -> lowest ribbon tip) is cut into 5 zones; zone i shows a slice p_i of its height round its centre,
+  // p_i = smoothstep((form - 0.12 i) / 0.52), so the CROWN zone closes first and the lowest last; between the slices fog haze (M.fog / fogL blobs) that thins as they close. form 1 = the
+  // whole king, nothing added; form 0 = only fog; playing form 1 -> 0 is the banding (he dissolves from the feet up). The outer zones' edges run on to +-3000 px as p reaches 1 (hair, ribbons, arm).
+  const form = o.form == null ? 1 : Math.max(0, Math.min(1, o.form));
+  const formWrap = (g, haze) => { if (form >= 1) return g;
+    const top = Math.min(Hd.map([part(hn).w / 2, 0])[1], y) - 10, bot = RB ? Math.max(y, ...RB.tips.map((p) => Bp.map(p)[1])) : y + 60, Z = Math.max(60, (bot - top) / 5), id = nid(), wd = 0.9 * (Bv.hem.x1 - Bv.hem.x0) * sB;
+    let rects = "", fog = ""; const P = [0, 1, 2, 3, 4].map((i) => sm((form - 0.12 * i) / 0.52));
+    P.forEach((pp, i) => { if (pp <= 0.002) return; const zc = top + (i + 0.5) * Z, hh = Z / 2 * pp + (i > 0 && i < 4 ? 0.6 : 0), ext = 3000 * sm((pp - 0.6) / 0.4);
+      const y0 = i === 0 ? zc - hh - ext : zc - hh, y1 = i === 4 ? zc + hh + ext : zc + hh; rects += `<rect x="-5000" y="${F(y0)}" width="11000" height="${F(y1 - y0)}" fill="#fff" fill-opacity="${F(sm(pp / 0.5))}"/>`; });   // a thin slice is also faint
+    if (haze) for (let i = 0; i < 5; i++) { const zc = top + (i + 0.5) * Z, q = 1 - P[i];   // haze over the zone (1 - p) + in the gap below it (to the next zone)
+      if (q > 0.01) fog += LK.lightBlobs(x - 0.25 * wd, zc, [0.62 * wd, 0.4 * wd], i % 2 ? M.fogL ?? M.fog : M.fog, [0.26 * q, 0.2 * q], 61 + i, Z * 0.42 / (0.62 * wd)); }
+    return `<g><mask id="${id}" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="12000" height="12000">${rects || '<rect width="1" height="1" fill="#000"/>'}</mask><g mask="url(#${id})">${g}</g>${fog}</g>`; };
+  const wrapG = (inner, extra = "", haze = false) => formWrap(lookWrap(inner, extra, o, k, x, y, md), haze);
   // FIX 3 layers: back = ribbons behind + far arm + body + front ribbons + band + neck + head (+ eye glow, frost drops); ribbons = RIB.after (3 of the 9, below the hem line);
   // arm = the primary arm + hand. svg = back + ribbons + arm in the one group (the look of every old caller)
   const bk = `${back}${A2 ? A2.svg : ""}${body}${RB ? RB.front + RB.fog : ""}${band}${tube}${glow}${Hd.svg}${under}`, rl = RB ? RB.rib : "", am = A1 ? A1.svg : "", ex = eyes + drops;
-  const svg = wrapG(bk + rl + am, ex), layers = { back: wrapG(bk, ex), ribbons: wrapG(rl), arm: wrapG(am) };
-  const P2 = (p) => p ? p.map(F) : null;
+  const svg = wrapG(mir(bk + rl + am), mir(ex), true), layers = { back: wrapG(mir(bk), mir(ex), true), ribbons: wrapG(mir(rl)), arm: wrapG(mir(am)) };
+  const P2 = (p) => p ? mp(p).map(F) : null;
   const m = { head: P2(Hd.face), neck: P2(neck), shoulder: A1 ? P2(Bp.map(Bv.sh[s1][PIVOTS[a1].anchor])) : null, wrist: A1 ? P2(A1.wrist) : null, tip: A1 ? P2(A1.tip) : null,
     shoulder2: A2 ? P2(Bp.map(Bv.sh[s2][PIVOTS[a2].anchor])) : null, wrist2: A2 ? P2(A2.wrist) : null, hem: [F(x), F(y)], ground: [F(x), F(y)], k };
   return { svg, layers, m };

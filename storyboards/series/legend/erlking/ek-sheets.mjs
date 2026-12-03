@@ -6,7 +6,7 @@
 // SLOT for the daughters / flower builder: push { file: "daughters-turnaround-v3", w, h, svg: () => "<svg ...>" } onto SHEETS in your own file that imports this one,
 // or add the entries in the marked block at the bottom of this file. Sheets are independent: this file never calls a daughter or flower function.
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import * as EK from "../../../../tools/svg2d/lib/legend-erlking-king.mjs";
@@ -152,6 +152,25 @@ const traceNeck = () => { EKP.resetIds(); LK.mood(0); let b = "";
 const traceHeadTurn = () => { EKP.resetIds(); LK.mood(0); let b = "";
   for (let i = 0; i < 12; i++) b += cellAt(i * 360, 0, 360, 460, KT({ view: "34", headTurn: i / 11, arm: null, arm2: null, ribbons: false, k: 0.8, t: i / 12 }, "neck", 50, 270).svg);
   return svgOf(4320, 460, b); };
+// ---- fix-libs-3 (3 Dec): armLook, handPose, kingMirror, kingForm. SHEET=fl3 node ek-sheets.mjs out/legend-erlking/fix-libs-3/  (files fixlibs3-*)
+const MOON3 = [40, 40];   // the moon, px in a 400 x 640 cell (upper left): the rim must stay on that side
+const flKing = (i, o, extra = "") => cellAt(i * 400, 0, 400, 640, KT({ k: 0.42, mood: true, moon: MOON3, ...o }, "neck", 200, 190).svg + extra);
+const fl3Arm = () => { EKP.resetIds(); LK.mood(0); let b = "";   // lone arm, t 0..3.3 s in 0.3 s steps (LIFE visible); row 2 = o.look false (the old bare arm, still) for comparison
+  for (let i = 0; i < 12; i++) { const o = { arm: "reach", hand: "offer", k: 1.0, moon: [40, 20] }, w0 = EKP.arm({ ...o, x: 0, y: 0 }).wrist;
+    b += cellAt(i * 330, 0, 330, 300, EKP.arm({ ...o, t: i * 0.3, x: 180 - w0[0], y: 160 - w0[1] }).svg);
+    b += cellAt(i * 330, 310, 330, 300, EKP.arm({ ...o, look: false, t: i * 0.3, x: 180 - w0[0], y: 160 - w0[1] }).svg); }
+  return svgOf(3960, 610, b); };
+const fl3Hand = () => { EKP.resetIds(); LK.mood(0); let b = "";   // u = i / 11 across ~1 s at 12 fps (slow on purpose); row 1 reach -> grip, row 2 cover -> rest, row 3 grip -> reach (reverse u 1 -> 0)
+  [["reach", "grip", 0], ["cover", "rest", 0], ["reach", "grip", 1]].forEach(([h, to, rev], r) => { for (let i = 0; i < 12; i++) { const u = rev ? 1 - i / 11 : i / 11, o = { arm: "reach", hand: h, handTo: to, handU: u, k: 1.0, look: false }, w0 = EKP.arm({ ...o, x: 0, y: 0 }).wrist;
+    b += cellAt(i * 330, r * 310, 330, 300, EKP.arm({ ...o, x: 110 - w0[0], y: 150 - w0[1] }).svg); } });
+  return svgOf(3960, 920, b); };
+const fl3Mirror = () => { EKP.resetIds(); LK.mood(0); let b = "";   // moon upper left in every cell; row: 34 normal | 34 mirrored | side normal | side mirrored | front mirrored | head only mirrored
+  const C = [{}, { mirror: true }, { view: "side", head: "profile", arm: "hang", hand: "rest" }, { view: "side", head: "profile", arm: "hang", hand: "rest", mirror: true }, { view: "front", head: "front", arm: "hang", hand: "rest", arm2: "hang", hand2: "rest", mirror: true }, { mirror: true, arm: "reach", hand: "grip", armRot: 15 }];
+  C.forEach((o, i) => { b += flKing(i, { view: "34", head: "lure", arm: "reach", hand: "offer", t: 0.6, ...o }); });
+  return svgOf(2400, 640, b); };
+const fl3Form = () => { EKP.resetIds(); LK.mood(0); let b = "";   // form 0 -> 1 in 12 steps (12 fps: 1 s); reverse = the banding
+  for (let i = 0; i < 12; i++) b += flKing(i, { view: "34", head: "lure", arm: "reach", hand: "offer", t: 0.6, form: i / 11 });
+  return svgOf(4800, 640, b); };
 export const SHEETS = [
   { file: "creature-turnaround-v6", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v6", w: 2280, h: 3260, svg: heads },
   { file: "king-hands-v6", w: 2000, h: 560, svg: hands }, { file: "king-poses-v6", w: 4480, h: 3060, svg: poses }, { file: "king-phone-v6", w: 1800, h: 640, svg: phone }, { file: "king-hero-v6", w: 1600, h: 1100, svg: hero },
@@ -161,10 +180,11 @@ export const SHEETS = [
   { file: "trace-poses", w: 3200, h: 3000, svg: tracePoses }, { file: "trace-ribbons-strip", w: 3600, h: 640, svg: traceRibbons },
   { file: "trace-in-scene", w: 1080, h: 1920, svg: traceInScene }, { file: "trace-motion-strip", w: 3720, h: 420, svg: traceMotion },
   { file: "trace-frame0-strip", w: 1375, h: 1830, svg: traceFrame0Strip }, { file: "trace-neck", w: 3360, h: 1000, svg: traceNeck }, { file: "trace-headturn-strip", w: 4320, h: 460, svg: traceHeadTurn },
+  { file: "fixlibs3-armlook", w: 3960, h: 610, svg: fl3Arm }, { file: "fixlibs3-handpose", w: 3960, h: 920, svg: fl3Hand }, { file: "fixlibs3-mirror", w: 2400, h: 640, svg: fl3Mirror }, { file: "fixlibs3-form", w: 4800, h: 640, svg: fl3Form },
   // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : (process.env.SHEET === "trace" ? "trace-" : null), write = args.includes("--write");
+  const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : (process.env.SHEET === "trace" ? "trace-" : process.env.SHEET === "fl3" ? "fixlibs3-" : null), write = args.includes("--write");
   const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--only"), WORK = pos[0] || "/home/user/erlking-look/king/";
   const SUF = process.env.SUFFIX ?? ""; mkdirSync(WORK, { recursive: true });
   ES = await import("../../../../tools/svg2d/lib/legend-erlking-sets.mjs").catch((e) => { console.log("sets lib not loadable:", e.message); return null; });
@@ -178,7 +198,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (!only || "king-sol-fit".includes(only) || only.includes("sol-fit")) {   // side by side: Sol 1, Sol 2 | ours: model, faces (all scaled to 1600 px high)
     const D_ = "/mnt/project-files/videos/folklore-legend/erlking/design/", L = [`${D_}erlking-style-1-king.jpg`, `${D_}erlking-style-2-faces.jpg`, `${WORK}king-sol-fit-model.png`, `${WORK}king-sol-fit-faces.png`];
     execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1],quality=88)`, `${WORK}king-sol-fit-compare.jpg`, ...L]); console.log("rendered king-sol-fit-compare"); }
-  if (only && only.startsWith("trace")) {   // trace-model | Sol's sheet 1, both 1600 px high
+  if (only && only.startsWith("trace") && existsSync(`${WORK}trace-model${SUF}.png`)) {   // trace-model | Sol's sheet 1, both 1600 px high
     const L = [`${WORK}trace-model${SUF}.png`, "/mnt/project-files/videos/folklore-legend/erlking/design/erlking-style-1-king.jpg"];
     execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1])`, `${WORK}trace-compare${SUF}.png`, ...L]); console.log("rendered trace-compare" + SUF); }
   if (write) for (const S of SHEETS) { if (only && !S.file.includes(only)) continue; execFileSync("cp", [`${WORK}${S.file}${SUF}.jpg`, `/mnt/project-files/videos/folklore-legend/erlking/design/${S.file}${SUF}.jpg`]); console.log("wrote", S.file); }
