@@ -32,6 +32,9 @@ import * as S from "./crime-bodom-sets3.mjs";
 import { dim, decal, plaster3 } from "./crime-hk-rooms.mjs";
 import { shutter } from "./bodom-s3-props.mjs";
 import { shoreInto, shoreGrade, groundY, birchSvg } from "./bodom-s3-shore.mjs";
+import { teenHead } from "./crime-bodom-hk-people.mjs";
+import { kioskKeeper } from "./crime-bodom-hk-cast.mjs";
+import { logHand } from "./limbs.mjs";
 
 const { LIGHT } = S, PI = Math.PI, TAU = 2 * PI, sin = Math.sin, cos = Math.cos, INK = "#170b08";
 let ID = 0; const uid = (p) => `b7${p}${ID++}`;
@@ -74,6 +77,48 @@ export function person(K, Ls, pos, o = {}) {
   const c = card(K, pos, mpp, build, {}); if (!c) return null;
   return { z: c.z, svg: o.flat ? c.svg : dim(c.svg, litK(Ls, [pos[0], pos[1] + 0.8, pos[2]])) };
 }
+
+
+// ---------------------------------------------------------------- the HK people of this file (people lib: teenHead for Nils 18 in bed, cast kioskKeeper in the hatch); screen-px cards (k = 1: the people's ink scales from their head)
+const card1 = (K, pos, build, o = {}) => { const d = dep(K, pos); if (d < 0.45) return null; return card(K, pos, d / K.f3, build, o); };
+const softLit = (svg, Ls, p) => dim(svg, 0.78 + 0.22 * litK(Ls, p));
+// Nils (18) in the hospital bed, shot 23 (room, from the foot side) and the 0-1.2 s of 24 (extreme close). t = seconds since the shot started (real s; the spec's acting times).
+// 23: looks at the window (the only light), +0.8 slow blink, +1.6 the eyes leave the window and the brow lifts (he is trying to remember), +1.9 the hand closes on the blanket edge (grip).
+// 24: eyes close up, the irises tremble 0.2-0.7 s, he speaks "A man in" 0.45-1.2 s (bandaged: the lips barely move).
+const mixE = (a, b, u) => ({ ...a, ...Object.fromEntries(Object.keys(b).filter((k) => typeof b[k] === "number" && typeof a[k] === "number").map((k) => [k, lerp(a[k], b[k], u)])), look: [lerp(a.look[0], b.look[0], u), lerp(a.look[1], b.look[1], u)], mouth: b.mouth ?? a.mouth });
+function nilsActing(t, close) {
+  if (close) {
+    const trem = clamp((t - 0.2) / 0.5) * clamp((0.7 - t) / 0.1 + 1), sp = clamp((t - 0.45) / 0.1) * clamp((1.25 - t) / 0.1);
+    return { e: { lid: 0.34, brow: -0.3, shock: 0.05, mouth: "part", open: sp * (0.008 + 0.012 * Math.abs(sin(t * 11))), look: [0.55 + 0.16 * trem * sin(t * 62), 0.05 + 0.1 * trem * sin(t * 47 + 1)] }, yaw: 6 + 1.5 * sin(t * 0.7), tilt: 4 + 0.8 * sin(t * 0.9), grip: 0 };
+  }
+  const win = { lid: 0.3, brow: -0.3, shock: 0, mouth: "line", look: [1, 0] }, mem = { lid: 0.12, brow: -0.15, shock: 0.3, mouth: "line", look: [-0.1, 0.55] };
+  let e = mixE(win, mem, sstep(1.6, 1.95, t));
+  const bl = sstep(0.8, 0.95, t) * (1 - sstep(1.1, 1.3, t));   // the slow blink: the lid sinks over 0.15 s, shut at 0.95-1.1, opens by 1.3
+  e = { ...e, lid: lerp(e.lid, 1, bl), blink: bl > 0.85 ? 1 : 0 };
+  return { e, yaw: 34 + 2 * sin(t * 0.6), tilt: 6 + 0.8 * sin(t * 0.8), grip: sstep(1.9, 2.15, t) };
+}
+function nilsBed(HDm, t, K, hp, close) {
+  const d = dep(K, hp), u = K.f3 / d, HD = HDm * u, act = nilsActing(t, close), br = sin(TAU * t / 3.4), SKIN = "#f6bdb2", PJ = "#f0eee6";
+  return card1(K, hp, () => {
+    const sy = -0.004 * HD * br;
+    let g = `<path d="${pth(ell(0, -0.3 * HD, 0.52 * HD, 0.1 * HD, 14))}Z" fill="#7a7a96" opacity="0.28"/>`;                                   // the soft shadow of head and shoulders on the pillow
+    g += `<g transform="translate(0 ${n(sy)})">` + shape([[-0.12 * HD, -0.46 * HD], [0.12 * HD, -0.46 * HD], [0.14 * HD, -0.3 * HD], [-0.14 * HD, -0.3 * HD]], SKIN, { seed: 5101, w: 4 })       // neck
+      + shape([[-0.64 * HD, 0], [-0.6 * HD, -0.18 * HD], [-0.42 * HD, -0.3 * HD], [-0.16 * HD, -0.35 * HD], [0.16 * HD, -0.35 * HD], [0.42 * HD, -0.3 * HD], [0.6 * HD, -0.18 * HD], [0.64 * HD, 0]], PJ, { seed: 5102, w: Math.max(4, 0.016 * HD) })
+      + ink([[-0.15 * HD, -0.35 * HD], [0, -0.22 * HD], [0.15 * HD, -0.35 * HD]], { col: "#9a9a96", w: Math.max(3, 0.012 * HD), seed: 5103 }) + `</g>`;                            // pyjama collar
+    g += `<g transform="translate(${n(0.012 * HD * sin(t * 0.5))} ${n(sy * 1.4)})"><g transform="translate(0 ${n(-0.6 * HD)})">${teenHead("nils", { ...act.e }, { HD, yaw: act.yaw, tilt: act.tilt, outfit: "hospital", light: "hospital", shadeSide: -1 })}</g></g>`;
+    return g;
+  });
+}
+const handOnBlanket = (K, Ls, p, grip, t) => {   // Nils's hand on the blanket edge: the back of the hand, 4 fingers over the edge; grip 0 open .. 1 a fist (the knuckles whiten, the fingers curl in)
+  const d = dep(K, p), u = K.f3 / d, SK = "#f6bdb2", SKS = "#e29c92";
+  return card1(K, p, (S) => {
+    const L = 0.1 * u, W = 0.05 * u; logHand({ owner: "nils.R", wrist: [S[0] + L * 0.9, S[1] - 0.2 * W], tip: [S[0] - L * (1.55 - 0.4 * grip), S[1] - 0.2 * W], grip: [S[0] - L * 0.5, S[1]], pose: grip > 0.5 ? "grip" : "open", arm: true, cover: "the sleeve and arm lie under the blanket", headH: 0.42 * u }); let g = shape(ell(0, -0.2 * W, L * (1 - 0.25 * grip), W, 14), SK, { seed: 5110, w: 4 });
+    for (let i = 0; i < 4; i++) { const fy = (i - 1.5) * W * 0.5, fl = L * (0.72 - 0.34 * grip), fx = -L * 0.55 - fl * 0.5, fw = W * 0.26;
+      g += shape(ell(fx, -0.2 * W + fy + grip * W * 0.2, fl * 0.5, fw, 10), i % 2 ? SKS : SK, { seed: 5111 + i, w: 3 }); }
+    g += shape(ell(L * 0.35, -W * 0.95 + grip * W * 0.3, L * 0.34, W * 0.3, 10), SK, { seed: 5116, w: 3 });
+    return g;
+  });
+};
 
 // ---------------------------------------------------------------- small drawing helpers
 // a round rod / tube from A to B (radius r m): ink outline, a toned fill, an optional chrome highlight. Screen stroke, width from the depth.
@@ -202,9 +247,10 @@ export function hospital(K, t, o = {}) {
     const pil = S.mesh3(K, Ls, 8, 6, (i, j) => { const u = i / 8 * 2 - 1, v = j / 6 * 2 - 1, hh = 0.11 * (1 - u ** 6) * (1 - v ** 4) + 0.01; return [-0.1 + u * 0.3, top + 0.03 + hh, -1.74 + v * 0.18]; }, () => "#f4f2ea", { inside: [-0.1, top - 0.1, -1.74], edgeW: 2.6 });
     B.add([-0.1, top + 0.1, -1.76], pil.svg, 0.12);
     B.add([0, top + 0.05, -0.75], blanM.svg + windowPool(K, Ls, top + 0.075, [bx0, bx1, -1.4, bz1], t, { op: 0.4 }), -0.1);
-    // Nils: the placeholder head on the pillow and the hand on the blanket edge (people lib replaces both)
-    if (o.nils !== false) { const hp = o.head || [-0.08, 0.77, -1.64], hc = person(K, Ls, hp, { kind: "head", mpp: 0.001 }); if (hc) B.put(dep(K, hp) - 1.2, hc.svg);
-      const hn = card(K, [0.12, top + 0.075, -1.3], 0.001, () => shape(ell(0, -28, 80, 38, 12), "#8a8a92", { seed: 7720, w: 5 })); if (hn) B.put(hn.z - 1.25, dim(hn.svg, litK(Ls, [0.12, 0.8, -1.3]))); }
+    // Nils (18, people lib): head + shoulders on the pillow with the chin sling, the hand on the blanket edge. Shot 24's room cut (camera at the bed head) is the extreme close: told by the camera.
+    if (o.nils !== false) { const close = o.shot === 24 || (o.shot == null && K.C[2] < -0.5), hp = o.head || [-0.08, 0.74, -1.64], hc = nilsBed(0.42, t, K, hp, close);
+      if (hc) B.put(dep(K, hp) - 1.2, softLit(hc.svg, Ls, [hp[0], 0.95, hp[2]]));
+      const hq = [0.12, top + 0.075, -1.3], hn = close ? null : handOnBlanket(K, Ls, hq, nilsActing(t, false).grip, t); if (hn) B.put(hn.z - 1.25, softLit(hn.svg, Ls, [0.12, 0.8, -1.3])); }
   }
   // ---- cabinet (0.6, -1.8): lily-of-the-valley, a glass with a bent glass straw, a kidney dish
   { const cx0 = 0.38, cx1 = 0.82, cz0 = -2.05, cz1 = -1.55, ct = 0.8; let cab = S.boxL(K, Ls, [cx0, 0, cz0], [cx1, ct, cz1], "#e2dfd2", 7800, { w: 3 });
@@ -313,8 +359,11 @@ export function kiosk(K, t, o = {}) {
   // fly-paper strip turning, hung inside the hatch top
   { const fx = -0.3, fy1 = 1.66, fy0 = 1.18, fz = ZF - 0.12, wd = 0.045 * Math.abs(cos(t * 0.9 + 0.5)) + 0.004, P = [[fx - wd, fy1, fz], [fx + wd, fy1, fz], [fx + wd, fy0, fz], [fx - wd, fy0, fz]], q = P3(K, P);
     if (q) { let fp = `<path d="${pth(q)}Z" fill="${S.tone(Ls, "#d8b860", [fx, 1.4, fz], [0, 0, 1])}" stroke="${INK}" stroke-width="2.6"/>`; const r = rng(8320); for (let i = 0; i < 9; i++) { const p = proj(K, [fx + (r() - 0.5) * wd * 1.4, lerp(fy0 + 0.04, fy1 - 0.06, r()), fz]); if (p) fp += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(clamp(0.006 * kpx(K, P[0]), 1.5, 6))}" fill="#1a1620"/>`; } const tq = proj(K, [fx, fy1, fz]); if (tq) fp += `<path d="M${n(tq[0])},${n(tq[1])}l0,-14" stroke="#1e1e24" stroke-width="2.4"/>`; B.add([fx, 1.4, fz], fp, 0.2); } }
-  // the man behind the hatch: a flat dark placeholder card (backlit)
-  if (o.man !== false) { const mp = [0.05, 0, 0.45], mc = person(K, Ls, mp, { h: 1.75, flat: "#120e16" }); if (mc) B.put(mc.z + 0.25, mc.svg); }
+  // the keeper behind the hatch (cast kioskKeeper: one flat backlit shape, head + shoulders): still, breathing; from lib 1.74 s the head turns after the campers (one ear appears), from 1.85 s an arm
+  // reaches up for the shutter cord and is up as the shutter starts to fall (the lib's shutter drops from 2.2 s; the spec's 3.55 s of 4.04 s sits after it: ASSUMPTION, cord timed to the lib's shutter)
+  if (o.man !== false) { const mp = [0.05, 0.9, 0.5], tl = t / (o.s ?? 1), turn = sstep(1.74, 2.2, tl), cord = sstep(1.85, 2.2, tl) * (1 - sstep(2.5, 2.8, tl)), W = 0.62, br = sin(TAU * t / 3.4);
+    const mc = card1(K, mp, () => { const w = W * K.f3 / dep(K, mp); return `<g transform="translate(${n(0.004 * w * sin(t * 0.7))} ${n(-0.006 * w * br)})">${kioskKeeper({ x: 0, y: 0, w, turn, cord })}</g>`; });
+    if (mc) B.put(mc.z + 0.25, mc.svg); }
   // the shutter (props lib): u 0 propped open .. 1 shut
   { const sr = shutter(K, name, [0, 1.7, ZF], { u, ground: 0 }); B.put(dep(K, [0, 1.5, ZF + 0.4]), sr.svg); }
   // crate of 12 blank-capped bottles with glints, at the foot of the left-front corner

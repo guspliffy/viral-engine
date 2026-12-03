@@ -19,11 +19,13 @@
 //   shotFrame(shot, t, o) -> { K, svg }  shot 6 | 29 | 30 | 31 with its camera keys (CAMS), its drivers and the placeholders. o.s = real shot length / spec length [1], o.sway [1].
 //   CAMS[shot] = { dur, state, keys }   (the director's rows, typed in; hero shots 6 and 30). camera(shot, s, t, o) -> K.   gavelLift(t, s) -> degrees (shot 6: held up 55 deg, down on the block at 2.2 s).
 //   doorAt(t, s) -> 0..1 (shot 31: opens from 2.4 s over 0.5 s).  swabAt(t, s) -> 0..1 (shot 29: touches at 2.6 s).  cuffAt(t, s) -> { k, since } (shot 30: the ratchet shuts at 0.8 s over 0.15 s).
-import { n, mix, clamp, lerp, ink, shape, pp, ell, glint, motes } from "./oldcel.mjs";
+import { n, mix, clamp, lerp, ink, shape, pp, ell, glint, motes, tube } from "./oldcel.mjs";
 import { P3, toCam, proj, pth, vsub, vadd, vdot, vnorm, vcross, cen, h2, card, onScr } from "./oldcel3d.mjs";
 import * as S from "./crime-bodom-sets3.mjs";
 import { dim, seated, wainscot } from "./crime-hk-rooms.mjs";
 import { HK } from "./crime-hk.mjs";
+import { drawCast, castSet, castMember, cuffsSvg, officerHand } from "./crime-bodom-hk-cast.mjs";
+import { stand, reach, joints, propOf } from "./kit.mjs";
 const { LIGHT, lights, bin, camKeys, castHull, cylinder, faceL, boxL, litPlane, ink3, tone, lum, band, TH, grade } = S;
 const PR = await import("./bodom-s3-props.mjs").catch(() => ({}));   // cuffs, gavel, shoe: the props builder's file (placeholders drawn here when a prop is not in it yet)
 const PI = Math.PI, TAU = 2 * PI, sin = Math.sin, cos = Math.cos, UP = [0, 1, 0];
@@ -96,15 +98,40 @@ const boxPts = (a, b) => { const v = []; for (const x of [a[0], b[0]]) for (cons
 const litK = (Ls, p) => clamp(0.35 + lum(Ls, p, null) * 0.9, 0.3, 1);
 const Z = (K, p) => toCam(K, p)[2];
 
-// grey placeholder people at true scale (design px = 1 cm): 1.78 m standing
-const dude = (col = "#9a9aa4", h = 178) => (S0, k) => {
-  const f = h / 178, c2 = mix(col, "#2a2a34", 0.35);
-  return shape(pp(-17 * f, -94 * f, -21 * f, 0, -4 * f, 0, 0, -62 * f), c2, { seed: 11, w: 3 }) + shape(pp(0, -62 * f, 4 * f, 0, 21 * f, 0, 17 * f, -94 * f), c2, { seed: 12, w: 3 })
-    + shape(pp(-27 * f, -148 * f, 27 * f, -148 * f, 24 * f, -92 * f, -24 * f, -92 * f), col, { seed: 13, w: 3 }) + shape(pp(-31 * f, -146 * f, -35 * f, -88 * f, -27 * f, -86 * f, -24 * f, -144 * f), col, { seed: 14, w: 3 })
-    + shape(pp(31 * f, -146 * f, 35 * f, -88 * f, 27 * f, -86 * f, 24 * f, -144 * f), col, { seed: 15, w: 3 }) + shape(ell(0, -164 * f, 10.5 * f, 12.5 * f, 12), mix(col, "#ffffff", 0.12), { seed: 16, w: 3 });
-};
-const shin = (S0, k) => shape(pp(-9, -48, 9, -48, 8, -9, -8, -9), "#7a7a86", { seed: 21, w: 3 }) + shape(pp(-10, 0, 17, 0, 20, -5, 12, -10, -8, -10), "#4a4a56", { seed: 22, w: 3 });
-const putCard = (K, B, Ls, p, build, o = {}) => { const c = o.seat ? seated(K, p, 0.01, build, o.seat, o) : card(K, p, 0.01, build, o); if (c) B.put(c.z + (o.bias || 0), dim(c.svg, litK(Ls, [p[0], p[1] + 1, p[2]]))); };
+// ---------------------------------------------------------------- the HK people (cast lib: drawCast / kit stand), one flat card each, 1 card px = 1 screen px (k = 1: the cast's ink scales from the head)
+const sstp = (a, b, u) => ease((u - a) / (b - a));
+const softLit = (svg, Ls, p) => dim(svg, 0.72 + 0.28 * litK(Ls, p));   // faces stay pink: a mild brightness only (the cast's own light state does the tint)
+const card1 = (K, pos, build, o = {}) => { const d = Z(K, pos); if (d < 0.45) return null; return card(K, pos, d / K.f3, build, o); };
+// the contact shadow of a foot / shoe / chair-less stance: a flat ellipse on the floor plane y, rx / rz metres, hard-edged
+const floorShadow = (K, c, rx, rz, y, op = 0.34) => { const q = P3(K, Array.from({ length: 16 }, (_, i) => [c[0] + cos(i / 16 * TAU) * rx, y + 0.002, c[2] + sin(i / 16 * TAU) * rz])); return q ? `<path d="${pth(q)}Z" fill="#1c1a28" opacity="${op}"/>` : ""; };
+// a cast person: pos = the floor point under the feet (or, with o.seat, the PELVIS point: the card is clipped just under it, the chair hides the rest)
+// o { hd: head height px on screen | H: metres [1.75], t, contra, blinks, yaw, head {yaw, nod, tilt}, face, e, outfit, light, seat, pose(kpx) -> pose, extra(Jp, kpx) -> svg in card px, owner, hip }
+function person(K, Ls, id, pos, o = {}) {
+  const d = Z(K, pos); if (d < 0.45) return null;
+  const set = castSet(id), kpx = o.hd ? o.hd / (propOf(set).headK ?? 2.1) : (o.H ?? 1.75) / 7.5 * K.f3 / d, owner = o.owner ?? id;
+  const pose = o.pose ? o.pose(kpx) : stand(o.t ?? 0, { contra: o.contra ?? 1, blinks: o.blinks }, set);
+  if (o.head) pose.head = { ...(pose.head ?? {}), ...o.head };
+  const at = { x: 0, y: 0, k: kpx, yaw: o.yaw ?? 0, owner }, ch = castMember(id, { owner, outfit: o.outfit, light: o.light }), Jp = joints(ch, pose, at).Jp;
+  const anc = o.seat ? Jp.pelvis : [0, 0], cid = uid("pc");
+  const c = card1(K, pos, () => {
+    const fig = drawCast(id, pose, at, { face: o.face ?? "rest", e: o.e, outfit: o.outfit, light: o.light }) + (o.extra ? o.extra(Jp, kpx) : "");
+    const body = `<g transform="translate(${n(-anc[0])} ${n(-anc[1])})">${fig}</g>`;
+    return o.seat ? `<clipPath id="${cid}"><rect x="-4000" y="-8000" width="8000" height="${n(8000 + (o.below ?? 0))}"/></clipPath><g clip-path="url(#${cid})">${body}</g>` : body;
+  });
+  return c ? { z: c.z, svg: softLit(c.svg, Ls, [pos[0], pos[1] + 1.0, pos[2]]), Jp, kpx } : null;
+}
+// Nils 62 from behind: thin ankle, grey sock, black lace-up (back view; the cast's oldShoe is a side view): u px per metre, origin = the floor under the ankle.
+// lift 0..1 = the heel rises (0.03 m), turn 0..1 = the foot turns in (the toe shows past the heel, the heel steps out)
+function backShoe(u, o = {}) {
+  const lift = o.lift ?? 0, turn = o.turn ?? 0, sd = o.seed ?? 6100, C = "#1e1a1c", SOCK = "#8a8f96", TR = "#343a44", m = (v) => v * u, dx = -turn * m(0.012), dy = -lift * m(0.03);
+  let s = tube([[dx * 0.4, dy - m(0.1)], [dx * 0.2, m(-0.26)]], [m(0.054), m(0.062)], SOCK, { col: "#170b08", w: 3, seed: sd + 1 });   // thin ankle in a grey sock
+  s += tube([[dx * 0.2, m(-0.2)], [0, m(-0.62)]], [m(0.098), m(0.118)], TR, { col: "#170b08", w: 3, seed: sd });                             // the trouser leg up under the seat (its hem over the sock)
+  if (turn > 0.02) s += shape([[m(0.03), m(-0.005)], [m(0.03 + 0.06 * turn), m(-0.02)], [m(0.034 + 0.07 * turn), m(-0.045)], [m(0.02), m(-0.07)]], C, { col: "#170b08", w: 3, seed: sd + 2 });   // the toe, past the heel
+  const hx = dx, hy = dy;
+  s += shape([[hx - m(0.052), hy], [hx - m(0.056), hy - m(0.03)], [hx - m(0.05), hy - m(0.07)], [hx - m(0.032), hy - m(0.094)], [hx + m(0.032), hy - m(0.094)], [hx + m(0.05), hy - m(0.07)], [hx + m(0.056), hy - m(0.03)], [hx + m(0.052), hy]], C, { col: "#170b08", w: 3, seed: sd + 3 });
+  s += ink([[hx - m(0.056), hy - m(0.012)], [hx, hy - m(0.01)], [hx + m(0.056), hy - m(0.012)]], { col: "#3a3438", w: 3, seed: sd + 4 }) + ink([[hx + m(0.014), hy - m(0.074)], [hx + m(0.032), hy - m(0.056)]], { col: "#5a5660", w: 3, seed: sd + 5 });   // sole line, one sheen
+  return s;
+}
 // frame-level screen guard for fills drawn straight on the screen
 const lampDisc = (K, p, r, col) => { const q = proj(K, p), c = toCam(K, p); if (!q || c[2] < 0.3) return ""; return `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(r * K.f3 / c[2])}" fill="${col}" stroke="${INK}" stroke-width="3"/>`; };
 
@@ -242,10 +269,22 @@ export function doorway(K, t, o = {}) {
   // the bristle doormat (detail 3) on the stairwell side of the threshold
   { const x0 = -0.4, x1 = 0.4, z0 = 0.16, z1 = 0.62, m = boxL(K, Ls, [x0, 0, z0], [x1, 0.022, z1], "#6a4a2a", 460, { w: 2.2 }); let br = ""; for (let i = 0; i < 90; i++) { const x = lerp(x0 + 0.02, x1 - 0.02, h2(i, 1, 60)), z = lerp(z0 + 0.02, z1 - 0.02, h2(i, 2, 60)), a = proj(K, [x, 0.022, z]), b = proj(K, [x + 0.004 * (h2(i, 3, 60) - 0.5), 0.036, z]), c = Z(K, [x, 0, z]); if (a && b && c > 0.4) br += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`; }
     B.add([0, 0.01, 0.4], m + `<path d="${br}" stroke="#a88858" stroke-width="2" stroke-linecap="round" fill="none"/>`); }
-  // Nils on the threshold (grey placeholder), the cuffs at his wrists
-  if (o.cards !== false) putCard(K, B, Ls, [-0.2, 0, 0.02], dude("#9a9aa4"), { bias: 0.6 });   // B8 fix: stands left of the opening centre so the hall + pendant + door read on the right   // bias: the card is sorted by its feet, the cuffs at his wrists must draw over it
-  { const cp = o.cuffP || [-0.2, 0.98, 0.14], ck = o.cuff ?? 0, r = PR.cuffs ? PR.cuffs(K, Nm, cp, { yaw: 0, k: ck, since: o.cuffSince ?? 0 }) : null;
-    if (r) { s += r.shadow || ""; B.put(r.z ?? Z(K, cp) - 0.02, r.svg); } else { const q = proj(K, cp), z = Z(K, cp); if (q && z > 0.3) B.put(z - 0.02, `<circle cx="${n(q[0] - 0.05 * K.f3 / z)}" cy="${n(q[1])}" r="${n(0.032 * K.f3 / z)}" fill="none" stroke="#c8ccd4" stroke-width="${n(0.008 * K.f3 / z)}"/><circle cx="${n(q[0] + 0.05 * K.f3 / z)}" cy="${n(q[1])}" r="${n(0.032 * K.f3 / z)}" fill="none" stroke="#c8ccd4" stroke-width="${n(0.008 * K.f3 / z)}"/>`); } }
+  // old Nils on the threshold (HK cast "cuffed" outfit, wrists held forward), the steel cuffs on both wrists, the officer = a sleeve + hand from frame left (spec 30)
+  if (o.cards !== false) {
+    const ck = o.cuff ?? 0, since = o.cuffSince ?? 0, np = [-0.2, 0, -0.45], ss = o.s ?? 1;
+    const look = t < 0.9 * ss ? { lid: 0.5, brow: -0.1, mouth: "tight", look: [0.4, 0.2] } : t < 1.3 * ss ? { lid: 0.5, brow: 0.2, mouth: "line", look: [0, 0.8] } : { lid: 0.62, brow: -0.2, mouth: "tight", look: [0.5, -0.35] };   // looks at the officer, down at the cuffs (0.9), then lifts past the lens (1.3), lids heavy
+    const nils = person(K, Ls, "nils62", np, { H: 1.62, t, yaw: 0, outfit: "cuffed", light: "lab", contra: -1, blinks: [1.5], face: "cuffed", e: look,
+      head: { yaw: 3 * sin(t * 0.9), nod: 4 + 3 * sin(t * 0.5) },
+      pose: () => { const b = stand(t, { contra: -1, blinks: [1.5] }, "hkElder"), P = propOf("hkElder"), hold = (S, sd, base) => reach(t, { hand: S, base, t0: -9, dur: 0.1, lean: 8, target: [sd * 0.3, P.hip + 0.75 - 0.012 * 0, 1.25] }, "hkElder");   // both wrists held forward at the belt, side by side
+        return hold("R", -1, hold("L", 1, b)); },
+      extra: (J, k) => {
+        const wl = [J.wristL[0], J.wristL[1] + ck * 0 - 3 * Math.sin(PI * clamp((t - 0.63 * ss) / 0.3))], wr = [J.wristR[0], J.wristR[1] - 3 * Math.sin(PI * clamp((t - 0.63 * ss) / 0.3))], rec = since > 0 && since < 0.1 ? 2 * (1 - since / 0.1) : 0;
+        const cu = ck > 0 ? cuffsSvg([wl[0] + rec, wl[1]], [wr[0] - rec, wr[1]], k) : cuffsSvg(wl, wl, k) + `<path d="M${n(wl[0])},${n(wl[1] + 0.07 * k)}Q${n(wl[0] - 0.5 * k)},${n(wl[1] + 0.5 * k)} ${n(wr[0] - 0.2 * k)},${n(wr[1] + 0.35 * k)}" stroke="#aeb4b8" stroke-width="${n(0.05 * k)}" fill="none" stroke-linecap="round"/>`;
+        const mid = [(wl[0] + wr[0]) / 2, (wl[1] + wr[1]) / 2], hnd = officerHand({ grip: [mid[0] - 0.45 * k, mid[1] + 0.42 * k], ang: 70, w: 0.95 * k, owner: "officer.hand" });
+        return cu + hnd;
+      } });
+    if (nils) { s += floorShadow(K, np, 0.3, 0.16, 0, 0.36); B.put(nils.z, nils.svg); }
+  }
   s += B.out();
   { const q = proj(K, pend); if (q) s += ""; }
   return s + motes(t, 30, 12, { x0: 300, y0: 500, w: 500, h: 700, col: "#ffe8b8" }) + grade(K, Nm, { Ls });
@@ -320,11 +359,26 @@ export function court(K, t, o = {}) {
     for (const [dx, dz] of legs) B.add([cx + dx, 0.2, cz + dz], lathe(K, Ls, [cx + dx, 0, cz + dz], [[0, 0.016], [0.1, 0.024], [0.18, 0.016], [0.28, 0.022], [0.43, 0.017]], wood, 650 + Math.round(dx * 10 + dz * 5), { w: 1.8, facets: 10 }));
     B.add([cx, 0.45, cz], boxL(K, Ls, [cx - 0.23, 0.43, cz - 0.23], [cx + 0.23, 0.47, cz + 0.23], wood, 660, { w: 2.4 }) + boxL(K, Ls, [cx - 0.22, 0.47, cz - 0.23], [cx - 0.19, 0.95, cz - 0.2], wood, 661, { w: 2 }) + boxL(K, Ls, [cx + 0.19, 0.47, cz - 0.23], [cx + 0.22, 0.95, cz - 0.2], wood, 662, { w: 2 }) + boxL(K, Ls, [cx - 0.22, 0.62, cz - 0.23], [cx + 0.22, 0.92, cz - 0.21], "#b89258", 663, { w: 2 }));
     s += castHull(K, Nm, boxPts([-2.05, 0.2, 5.0], [2.05, 1.15, 5.55]), { dir: vnorm([0.8, -0.5, 0.18]), y: 0.2, ground: "#b89868", op: 0.5 }); }
-  // the placeholders: Nils seated + shins, three judges standing on the dais
+  // the people (HK cast): Nils 62 seated from behind + his ankles, three judges. Shot 6: judges seated; shot 31: ALREADY STANDING (D6), Nils's head bows on "free", lifts to the door light later.
   if (o.cards !== false) {
-    putCard(K, B, Ls, [-1.3, 0.46, 0.58], dude("#9a9aa4"), { seat: 94, below: 0 });
-    for (const x of [-1.42, -1.18]) putCard(K, B, Ls, [x, 0, 0.98], shin);
-    for (const x of [-1.25, 0, 1.25]) putCard(K, B, Ls, [x, 0.2, 5.86], dude("#7a7a88", 172));
+    const sh = o.shot ?? 6, ss = o.s ?? 1, bow = sh === 31 ? sstp(1.0, 1.8, t) * (1 - 0.5 * sstp(4.3, 5.1, t)) : 0;
+    const ny = sh === 31 ? -150 : 180;                                                                                // yaw: back to the lens (31: seen over his left shoulder, he faces the bench)
+    const nils = person(K, Ls, "nils62", [-1.3, 0.56, 0.58], { H: 1.7, t, seat: true, yaw: ny, outfit: "suit", light: "morning", contra: -1, blinks: [],
+      head: { yaw: 2.5 * sin(t * 0.6), nod: 3 * sin(t * 0.45 + 1) + 30 * bow, tilt: 1.2 * sin(t * 0.37) } });
+    if (nils) { B.put(nils.z, nils.svg); }
+    // ankles + shoes, seen from behind (spec 6: right heel lifts a little 0.4-0.9, the left foot turns in 1.3-1.6; the heel flinches again on the gavel, out of frame)
+    for (const [x, right] of [[-1.42, 0], [-1.18, 1]]) {
+      const fp = [x, 0, 0.98], d = Z(K, fp), lift = right ? Math.sin(PI * clamp((t - 0.4) / 0.5)) * 0.9 : 0, turn = right ? 0 : sstp(1.3, 1.6, t);
+      const c = d > 0.45 ? card1(K, fp, () => backShoe(K.f3 / d, { lift, turn, seed: 6100 + right * 10 })) : null;
+      if (c) { s += floorShadow(K, fp, 0.1, 0.07, 0, 0.4); B.put(c.z, softLit(c.svg, Ls, [x, 0.3, 0.98])); }
+    }
+    const judges = [["judgeM60", -1.25], ["judgeW", 0], ["judgeM40", 1.25]];
+    judges.forEach(([id, x], i) => {
+      const standing = sh === 31, pos = standing ? [x, 0.2, 5.8] : [x, 0.69, 5.8];
+      const j = person(K, Ls, id, pos, { H: standing ? 1.86 - 0.04 * (i % 2) : 1.74 - 0.03 * (i % 2), t: t + i * 0.9, seat: !standing, yaw: (i - 1) * -6, light: "morning", contra: i % 2 ? 1 : -1, blinks: [1.1 + i * 0.7, 3.4 + i * 0.5],
+        head: { yaw: (i - 1) * 8 * -1 + 2 * sin(t * 0.5 + i * 2), nod: 2 + 2 * sin(t * 0.4 + i) } });
+      if (j) { if (standing) s += floorShadow(K, [x, 0.2, 5.8], 0.2, 0.12, 0.2, 0.4); B.put(j.z, j.svg); }
+    });
   }
   s += B.out();
   s += motes(t, 31, 22, { x0: 100, y0: 300, w: 900, h: 1300, col: "#fffaf0" });
@@ -336,6 +390,6 @@ export function shotFrame(shot, t, o = {}) {
   const s = o.s ?? 1, K = camera(shot, s, t, { sway: o.sway ?? 1 });
   if (shot === 29) return { K, svg: lab(K, t, { swab: swabAt(t, s), ...o }) };
   if (shot === 30) { const c = cuffAt(t, s); return { K, svg: doorway(K, t, { cuff: c.k, cuffSince: c.since, ...o }) }; }
-  if (shot === 6) return { K, svg: court(K, t, { gavel: gavelLift(t, s), ...o }) };
-  return { K, svg: court(K, t, { door: doorAt(t, s), gavel: 0, ...o }) };
+  if (shot === 6) return { K, svg: court(K, t, { gavel: gavelLift(t, s), shot: 6, ...o }) };
+  return { K, svg: court(K, t, { door: doorAt(t, s), gavel: 0, shot: 31, ...o }) };
 }
