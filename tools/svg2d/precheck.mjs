@@ -3,8 +3,8 @@
 // over 17 videos, 28 Nov - 1 Dec: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light/colour jumps 22 %, small or
 // cropped figures 18 %, feet sliding 13 %; one item can be in two kinds).
 //   node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
-// --speed is the speed of the video file (a 1x draft: 1; a posted 1.05x file: 1.05); the opening check always judges
-// the posted 1.05x opening. Runs: scalecheck (the scene + --lib files), framecheck (the scene's probe), motioncheck
+// --speed is the speed of the video file (a 1x draft: 1; a posted 1.12x file: 1.12); the opening check always judges
+// the opening at POSTED_SPEED (posted-speed.mjs). Runs: scalecheck (the scene + --lib files), framecheck (the scene's probe), motioncheck
 // (SNAP, DEAD_HOLD, CUT_POP, with the scene's TIMELINE), armcheck (ARM_RATIO, ARM_LONG / SHORT, ELBOW_UP, CROSS, CUFF_GAP, ARM_POP
 // from the arms the board draws, no render), headcheck (NECK_GAP, NECK_LONG / SHORT, HEAD_TILT, HEAD_POP, NECK_POP from the heads the board draws, no render; a pose jump gets " + HEAD <kind>" in LOOK FIRST when headcheck sees a head or neck jump in the same shot and time), handcheck (HAND_ALONE, HAND_EDGE, HAND_SIZE, WRIST_BEND, HAND_IN_FACE,
 // HAND_POP, HAND_SNAP from the hands the board draws, no render), contactcheck (GRIP_GAP, REACH_SHORT, PROP_FLOAT / SINK /
@@ -23,11 +23,12 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { POSTED_SPEED } from "./posted-speed.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url)), a = process.argv.slice(2), o = { lib: [] };
 for (let i = 0; i < a.length; i++) { const k = a[i].replace(/^--/, ""); k === "lib" ? o.lib.push(a[++i]) : (o[k] = a[++i]); }
 if (!o.scene || !o.video) { console.log("usage: precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <lib.mjs> ...] [--out <dir>]"); process.exit(2); }
-const speed = +(o.speed || 1), POSTED = 1.05;
+const speed = +(o.speed || 1), POSTED = POSTED_SPEED;
 const run = (name, cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
   const text = ((r.stdout || "") + (r.stderr || "")).trim();

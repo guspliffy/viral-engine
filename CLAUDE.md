@@ -26,7 +26,7 @@ On a fork, "Jonny" in every rule means that fork's producer: read `START-HERE.md
 ```bash
 # Folklore + crime (svg2d boards; all tools: tools/svg2d/API.md)
 node tools/svg2d/armcheck.mjs <board> --lib <lib>; node tools/svg2d/precheck.mjs --scene <board> --video <mp4> --lib <lib>  # board built; each part + draft
-node tools/svg2d/farm.mjs <board.mjs> --name <video>; node tools/svg2d/speed.mjs <final-1x.mp4>  # full render on the GitHub farm (~10 min); posted 1.05x
+node tools/svg2d/farm.mjs <board.mjs> --name <video>; node tools/svg2d/speed.mjs <final-1x.mp4>  # full render on the GitHub farm (~10 min); posted 1.12x
 # 3D potato clips (Three.js engine)
 node storyboards/<topic>/make-<clip>.mjs                       # generator -> storyboard JSON
 node qa/preflight.mjs <sb>                                     # one verdict before any render; FAIL blocks

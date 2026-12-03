@@ -24,6 +24,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { POSTED_SPEED } from "./posted-speed.mjs";
 
 // Voice refs (Jonny, 2 Dec 2026: legend-kid-ref came back in Bloody Mary after he had rejected it twice): every "ref" a
 // lines.json names (any depth: "voices": {"K": {"ref": "engine/voice/targets/x.wav"}}, "targets/x.wav", absolute paths)
@@ -73,9 +74,9 @@ export function scan(lines, { wps = 3.0, until = 10 } = {}) {
 // Yuki-onna 191 -> 73.9 s) plus 0.3 s between lines. Silent beats and songs come on top (El Coco 101 words -> 69.4 s),
 // so this is a floor. A NOTE, never a fail. TARGET (Jonny, 1 Dec 2026 16:52 Berlin, Bloody Mary outline): "generally we
 // still should aim for 90-120sec for the video but we would still need them to be interesting so the story needs to be
-// told well" = 90-120 s at the posted speed (1.05x), reached with real scenes, never padding.
+// told well" = 90-120 s at the posted speed (POSTED_SPEED, posted-speed.mjs), reached with real scenes, never padding.
 export function estLength(lines) { const w = lines.reduce((a, l) => a + l[2].split(/\s+/).filter(Boolean).length, 0); return { words: w, s: w / 2.6 + 0.3 * Math.max(0, lines.length - 1) }; }
-export const POSTED = 1.05, SHORT_S = 90, LONG_S = 120; // posted seconds
+export const POSTED = POSTED_SPEED, SHORT_S = 90, LONG_S = 120; // posted seconds
 // shot table rows: | # | <line ref> | <shot text> | ...  -> rows whose line starts before `until`
 export function scanShots(md, early) {
   const out = [];

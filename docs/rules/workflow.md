@@ -396,7 +396,7 @@ at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 >    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). The same
 >    builder fixes the list in the same context, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
 >    One go from Jonny, asked with the story lock, covers every part check of the video.
-> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, 1.05x, precheck clean
+> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, the posted speed (1.12x), precheck clean
 >    over the whole film (CUT_POP and the other cross-shot checks). It goes to Jonny as the video, not as a rough cut.
 > 3. **No Sol round after the draft** unless Jonny asks or sees a glitch himself; then only the named shots are fixed
 >    and re-rendered from the cache.
@@ -444,7 +444,7 @@ has passed it. The order:
    would change the story Jonny approved goes to him as a question with a default instead.
    **Before every Sol pack, the pre-Sol check** (Jonny, 1 Dec 2026: catch glitches before Sol, not after; ON TRIAL):
    `node tools/svg2d/precheck.mjs --scene <board.mjs> --video <draft.mp4> --lib <clip lib.mjs>` runs every automatic
-   check in one go (scalecheck, framecheck, motioncheck with SNAP / DEAD_HOLD / CUT_POP, openingcheck at 1.05x, ~15 s)
+   check in one go (scalecheck, framecheck, motioncheck with SNAP / DEAD_HOLD / CUT_POP, openingcheck at the posted speed, ~15 s)
    and writes PRECHECK.md next to the draft. It also runs `tools/svg2d/armcheck.mjs` (2 Dec, from Setagaya: 17 of Sol's
    40 were arm and body joins): ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS (sleeve across the chest), CUFF_GAP, ARM_POP
    from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
