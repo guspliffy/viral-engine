@@ -171,8 +171,26 @@ export function neckPoints(o = {}) {
   const tx = jx + (h.x - jx) * 0.35, ty = jyy + (h.y - jyy) * 0.35;           // the top ends inside the head, which covers it
   return { bx: b.x, by: b.y, tx, ty };
 }
+// Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logArm:
+// only when globalThis.__HEADLOG is an array; otherwise nothing runs. attachedNeck() logs by itself when o.owner is given; a rig that
+// places its own head calls logHead() once per head drawn, in ITS OWN units, with k = screen px per unit (1 = already px):
+//   logHead({ owner: "mama", head: [x, y] (the head's origin), rot (deg, 0 = upright, + = clockwise on screen), headH, headW (head height / width,
+//             same units), jaw: [x, y] (where the neck enters the head), neckTop: [x, y], neckBase: [x, y], k, view: 'front' | 'side' | 'back',
+//             hidden (the neck is covered by a collar / hair / hood on purpose: no neck length is judged) })
+export function logHead(e) {
+  const L = globalThis.__HEADLOG;
+  if (!Array.isArray(L)) return null;
+  const entry = { k: 1, view: "front", hidden: false, ...e };
+  L.push(entry);
+  return entry;
+}
 export function attachedNeck(o = {}) {
-  const { bx, by, tx, ty } = neckPoints(o), wTop = o.wTop ?? 3.8, wBot = o.wBot ?? 5, skin = o.skin ?? "#c48a5e", skinS = o.skinS ?? mixc(skin, "#3a1a10", 0.38), lw = o.lw ?? 1.6;
+  const { bx, by, tx, ty } = neckPoints(o);
+  if (o.owner && Array.isArray(globalThis.__HEADLOG)) {
+    const h = o.head ?? { x: 0, y: -20 }, a = (o.rot ?? 0) * Math.PI / 180, sc = o.scale ?? 1, jy = o.jaw ?? 10;
+    logHead({ owner: o.owner, head: [h.x, h.y], rot: o.rot ?? 0, headH: o.headH ?? null, headW: o.headW ?? null, jaw: [h.x - Math.sin(a) * jy * sc, h.y + Math.cos(a) * jy * sc], neckTop: [tx, ty], neckBase: [bx, by], k: o.k ?? 1, view: o.view ?? "front", hidden: !!o.hidden });
+  }
+  const wTop = o.wTop ?? 3.8, wBot = o.wBot ?? 5, skin = o.skin ?? "#c48a5e", skinS = o.skinS ?? mixc(skin, "#3a1a10", 0.38), lw = o.lw ?? 1.6;
   const L = Math.hypot(tx - bx, ty - by) || 1, nx = -(ty - by) / L, ny = (tx - bx) / L;
   const P0 = [bx + nx * wBot, by + ny * wBot], P1 = [tx + nx * wTop, ty + ny * wTop], P2 = [tx - nx * wTop, ty - ny * wTop], P3 = [bx - nx * wBot, by - ny * wBot];
   const mid = (A, B, s) => [(A[0] + B[0]) / 2 + s * nx * wBot * 0.12, (A[1] + B[1]) / 2 + s * ny * wBot * 0.12], mL = mid(P0, P1, -1), mR = mid(P3, P2, 1);

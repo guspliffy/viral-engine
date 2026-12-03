@@ -19,7 +19,7 @@ and every video's review rounds update it (step 5).
 
 ## The process (five steps, in this order)
 
-1. **Fable 5.2 designs the characters and creatures** (a Fable subagent, model claude-fable-5-2, effort xhigh, or a
+1. **Fable 5.2 designs the characters and creatures** (a Fable subagent, model claude-fable-5-2, effort high, or a
    Fable design thread; this file and the design guide in its prompt): every person, animal and monster, with the
    turnaround (front, true 3/4, side, back), the poses the film uses (seated, in bed, reaching: guide A4, A5, A7), the
    face and its expressions, the hands, and the acting params. Nothing else in the video is Fable's to design.
@@ -33,7 +33,7 @@ and every video's review rounds update it (step 5).
    frozen mid-run on the candle", "darned patch on the quilt corner"). Run the checklist below against the sheets. Any
    NO -> go back, redo, re-render. Add the guide's phone sheet and measuring pass (A12): every shot still at 360x640
    with what a stranger would call it, and the measured sizes and light values next to each hero still.
-3. **One Fable check of the combined sheets, EARLY** (subagent, model claude-fable-5-2, effort xhigh), before any
+3. **One Fable check of the combined sheets, EARLY** (subagent, model claude-fable-5-2, effort high), before any
    shot is built: the characters standing, sitting and lying IN the sets, frame 0, the held moment, the props sheet.
    Fable gets the sheets + this file + the design guide + the bar sheets, and returns a numbered fix list (each item:
    where, what is wrong, the concrete fix, and the guide section it breaks or `NEW`) and a last line `DESIGN: PASS` or

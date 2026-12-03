@@ -41,6 +41,8 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 13 poll steps in 17 min at ~280k waiting for one render; 4-5 wakes at ~230k just to see CI still running).
 - **Builders stay small:** at most ~12 fix items per builder, then a fresh one. `NOTES.md` keeps a function ->
   file:line map so builders read 40-line slices; no whole-file reads of a lib over 50 KB.
+  svg2d: read `tools/svg2d/API.md` (20 KB, all shared libs), then `node tools/svg2d/shot.mjs <board> <id> --calls --print`
+  for each shot on the list (its lines + the helpers it calls, file:line); on Perchta ~7-9k tokens a shot instead of ~130k.
 - **No polling:** a render, a CI run or a PC job runs in the background with one wake when done (run_in_background or
   Monitor; `gh pr checks --watch`), never a sleep-and-check loop or retry timers.
 - **The brief names the tools:** exact commands and paths for stills, strips (`tools/svg2d/strips.mjs`), precheck and
@@ -50,6 +52,28 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
   on earlier videos because items were called fixed without this; it is also what makes one Sol round safe.
 - **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
   small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.
+
+## Before Sol is where the money goes now (3 Dec 2026 read, ON TRIAL)
+
+Measured 3 Dec 2026 07:58 UTC from each thread's usage record (list price): Banshee $109 and Krampus $102 at the rough
+draft, before any Sol round (Perchta cost $109 for the whole video). Split for the two: Opus director $39-53, Sonnet
+builders $31-35 (12-16 builders, each loading ~290k), Fable $21-31 (two runs at effort xhigh, ~70 % thinking).
+About 40 % of it is re-reading contexts of 280-380k. The engine tools #440-#444 are used, but they shrink the Sol fix
+phase, which comes after this money is spent.
+
+- **A cost line per phase.** At each phase end the director calls `get_session` on its own session and writes one
+  line in `NOTES.md`: phase, cost so far, context size. Not a budget stop (Jonny, 10 Nov): it makes the spend visible
+  while the video is made, and the delivery ledger row takes the lines from there.
+- **One Fable check means one.** Its numbered fix list goes to a builder; the director checks the fixed sheets.
+  Fable looks again only when Jonny asks or a blocking item is still open after two builder rounds (Banshee ran the
+  check, two fix rounds and a third design fix).
+- **One builder per subject, reading by range.** One builder per character, creature or set, its brief naming that
+  subject's line range in `DESIGN-PEOPLE.md` / `DESIGN-SETS.md`, `tools/svg2d/API.md` for the shared rigs, and
+  nothing else. Board build: one builder per ~15 shots with the `SHOT-SPEC.md` line range of those shots
+  (the Krampus and Banshee specs are 84-86 KB; no builder reads the whole file).
+- **Effort:** the Fable designer runs at high (was xhigh); builders stay at high (Jonny, 3 Dec).
+- **Director thread compacts near ~190k** (environment setting `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, set by Jonny;
+  was 384k). `NOTES.md` is the hand-over, so keep it current at each phase end as rule 1 says.
 
 ## The four rules
 
@@ -71,6 +95,33 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
 
+## The report and phase helpers (Jonny, 3 Dec 2026, ON TRIAL)
+
+Jonny: "write a conclusion every x token so the agent or builder just needs to read the conclusion instead of the
+whole conversation" (his card pick: report + a fresh helper per phase). Why: every step re-reads the whole thread;
+Banshee's director ran at 380k (~11 cents a step to re-read) and Gardner was at 265k with only the story done. A report
+alone saves nothing, because the thread still re-reads its chat; the saving comes when the work runs from the report.
+
+- **Two threads per video (Jonny, 3 Dec 2026: "one story outline thread and one building thread with clear
+  instructions"):** the story thread does options, script, hookcheck, the full story shot by shot with the
+  swipe-risk pass and voices, and ends at Jonny's story lock with `STORY.md` + the report. The coordinator then starts
+  the build thread (design, board, drafts, Sol, delivery) from those two files only; none of the story chat travels
+  with it. A story change after the lock goes back to `STORY.md` first.
+- **The director thread is for Jonny and decisions:** talking with him, his picks, the story lock, looking at the
+  drafts and sheets it must judge, approving. It does no phase work itself.
+- **Each phase runs in a fresh Opus helper** (Agent, model opus): story options + script, design specs, the shot spec,
+  each Sol round's fix list, the delivery pack. The helper starts from the report + the phase card below and the
+  files it names, never the conversation. It writes the spec, list or pack to files and returns under 40 lines. The
+  director spawns the builders and Fable with what the helper wrote, and a fresh helper reviews their sheets.
+- **The report** is the `STATE` block at the top of the clip's `NOTES.md`, at most ~60 lines: phase, Jonny's
+  decisions (with time), open items, files with line ranges, cost so far (`get_session` cost_usd + context size),
+  next step. Written at each phase end and whenever the context guard fires. Builders and helpers read it, not the
+  thread.
+- **The context guard:** `.claude/hooks/context-size.mjs` (UserPromptSubmit) prints the thread's size every turn from
+  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment's compact point (40 %, ~190k) is only
+  the safety net.
+- **Judged on the next new video:** director thread under ~150k for the whole video, and the per-phase cost lines.
+
 ## Phase cards (read the card, then only the sections named)
 
 | Phase | Read | Done when |
@@ -80,6 +131,22 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 | Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
 | Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
+
+## Turn-by-turn read, 3 Dec 2026 (Banshee $109, Krampus $101 at the rough draft; ON TRIAL)
+
+- **Start lean.** Both directors were at 140-145k on their first reply, before any work, from reading rule files up
+  front; every later step paid for that base. A thread starts under ~60k: CLAUDE.md, `playbook.md` section 0, its
+  phase card, the report. A full rule section only when a step needs it.
+- **Sol paints first, then Fable writes the spec once.** Krampus paid Fable $8.2 to rewrite its people spec to
+  Sol's sheets after both existed (Fable total $31). Order: a short look brief (Opus, half a page) -> Sol reference
+  sheets -> Fable writes `DESIGN-PEOPLE.md` once, to the picked sheets -> builders -> the one Fable check.
+- **The locked story is the shot-spec skeleton.** The shot spec helper cost $12.4 (Banshee, 84 KB, 1.1M tokens of
+  cold-cache rewrites) and $6.0 (Krampus) re-writing shots the locked story already lists. It adds only camera,
+  timing and the builder columns of `docs/templates/SHOT-SPEC.md` to the story's own shot lines, in one pass, by
+  part (one helper per ~20 shots), so no helper holds the whole film.
+- **A builder that is BLOCKED gets an answer, not a takeover.** Banshee's costliest turn ($13.2) was the director
+  solving a builder's posture question itself at length. Answer in a numbered line from the design spec; if the spec
+  has no answer, that is a design gap: one Fable question, then back to the builder.
 
 ## The trial
 
