@@ -19,7 +19,7 @@ Part files never import each other or board.mjs: every shared helper comes in `K
 draw to that part's shots (DUR unchanged). Render `node tools/svg2d/board-render.mjs storyboards/series/legend/adze/board.mjs
 out/legend-adze/draft1.mp4 out/legend-adze/draft1-nosubs.mp4 [--from s --to s]`; strips `node tools/svg2d/strips.mjs
 storyboards/series/legend/adze/board.mjs out/legend-adze/draft1.mp4 out/legend-adze/strips --fps 12 [--shots 1,2]`. Out dir
-`out/legend-adze/`. Delivery 1.05x (`tools/svg2d/speed.mjs`). Full render on the farm (`tools/svg2d/farm.mjs`), not locally.
+`out/legend-adze/`. Delivery at the default posted speed 1.08x (`tools/svg2d/speed.mjs`, POSTED_SPEED). Full render on the farm (`tools/svg2d/farm.mjs`), not locally.
 
 **Libs (nothing else draws).** `* as L` legend.mjs (lerp clamp ease hash tr) · `* as LK` legend-adze-look.mjs ·
 `* as AS` legend-adze-sets.mjs · `* as AP` legend-adze-people.mjs · `* as AC` legend-adze-creature.mjs (all in
