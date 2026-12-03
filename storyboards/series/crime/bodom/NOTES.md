@@ -17,6 +17,11 @@
   after an RC stops: open the folder with RC (explorer.exe /select,...) and ask Jonny to drag the PNGs into the thread. Sol files on PC:
   D:\viral engine\out\sol-bodom-hero\. Copies: /mnt/project-files/videos/old-cartoon/crime-bodom/sol-hero/.
 - Sol hero frames (Jonny liked): sol-hero/bodom-hero-01/03/11/18/21/33.png = composition targets (01 fix: no boots on sleepers).
+- ROUTE CHANGE (Jonny 19:55 Berlin): "sol should just be used for strong images" -> card picked SIX HERO SHOTS ONLY (1, 3, 11, 18,
+  21, 33): Sol plates p01 (1, also 4/15/16), p02 (11), p03 (2, 18, 33), p06 (3, 21; src added, needs layers.json + trace). ALL
+  OTHER SHOTS = the code sets3 libs (cdf4c2a fixes) with the same people + oldcel finish; PLATES-PLAN rows for p04/p05/p07-p14/k2
+  are DROPPED (Sol run stopped; nothing else painted). Jonny on proof 19:51: "bodies cut off [11] ... the rest is good" -> keep
+  code people (card). Proof fix r1 (11 bodies under one blanket, 1 Sol-like shadow + bigger blade, 18 mist bands) -> bodom-proof-v2.
 - Still open: Jonny's OK on the teens' look (old HK teens may be replaced by traced Sol pieces), Fable check, board, Sol per part,
   draft, cover (no weapon), post pack, loop. Thread 3 cost: see session usage (weekly limit at WARNING).
 
