@@ -86,15 +86,15 @@ export function footFrame(foot, P) {
 
 // ---- the torso: spine, shoulders, neck, head from the pose (no limbs). Returns the frames too.
 export function torso(pose, prop) {
-  const P = propOf(prop), root = pose.root ?? [0, P.hip, 0], br = (pose.breath ?? 0) * 0.03;
+  const P = propOf(prop), root = pose.root ?? [0, P.hip, 0], ba = pose.breathAmp ?? 0.03, br = (pose.breath ?? 0) * ba, brS = (pose.breath ?? 0) * (pose.breathSh ?? ba);   // breathAmp: how far the chest rises (hh, default 0.03); breathSh: the shoulders (default the same)
   const bend = (pose.bend ?? 0) + P.hunch, Rl = mm(Rz(-(pose.side ?? 0)), Rx(pose.pitch ?? 0));
   const Ru = mm(mm(Rl, Rx(bend)), Ry(pose.twist ?? 0));
   const waist = add(root, mv(Rl, [0, 0.7, 0])), chest = add(add(waist, mv(Ru, [0, P.upper, 0])), [0, br, 0]);
   const neck = add(chest, mv(Ru, [0, P.neck - P.shoulder, 0]));
   const hd = pose.head ?? {}, hy = clamp(hd.yaw ?? 0, -80, 80), hn = clamp(hd.nod ?? 0, -40, 50);
   const Rh = mm(mm(mm(Ru, Rx(-0.6 * bend)), Ry(hy)), mm(Rz(-(hd.tilt ?? 0)), Rx(hn)));
-  const head = add(neck, mv(Rh, [0, P.head - P.neck, 0]));
-  const sL = add(chest, mv(Ru, [P.sw, 0, 0])), sR = add(chest, mv(Ru, [-P.sw, 0, 0]));
+  const head = add(add(neck, mv(Rh, [0, P.head - P.neck, 0])), [0, hd.dy ?? 0, 0]);   // hd.dy: the head bobs on the neck (hh, default 0)
+  const sL = add(add(chest, mv(Ru, [P.sw, 0, 0])), [0, brS - br, 0]), sR = add(add(chest, mv(Ru, [-P.sw, 0, 0])), [0, brS - br, 0]);
   return { P, root, waist, chest, neck, head, sL, sR, Ru, Rl, Rh };
 }
 
