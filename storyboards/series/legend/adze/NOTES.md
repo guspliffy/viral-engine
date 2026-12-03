@@ -1,5 +1,20 @@
 # NOTES: legend-adze (The Adze, Ewe folklore, Ghana)
 
+## STATE part 2 (thread "Finish Adze folklore video", 4 Dec ~01:30 Berlin; read this first)
+- Done: FIX-PEOPLE-1 12/12 (6d914b5), FIX-SETS-1 8/8 (79d9c41), voices (lines.json; out/legend-adze/vo L01-L29 + words.json,
+  74.0 s speech at x1.15; copies /mnt/project-files/videos/folklore-legend/adze/vo/; L29 first take ran 24 s of junk after the
+  words -> retake with a non-whisper tone; L08/L29 got a brightening EQ, voicebright PASS), combined-sheets.mjs (8 cells),
+  FABLE-CHECK-1.md (20 items, 15 BLOCKING), SHOT-SPEC-P1/P2/P3.md (subtitles ON = director override of its OPEN CHOICE 1;
+  posted speed 1.08x).
+- Running: C-FIX2 creature (Opus builder: items 2 mask, 3, 4, 10, 11-14, 16), S-FIX2 sets+look (1 pools, 2 jar, 5, 6, 20 +
+  AS.room custom view, keyhole from inside, jar root print, door open), P-FIX2 people (1 rims, 7-9, 15, 17-19 + boy frozen,
+  brace head turn), B-P1 board part 1 (board.mjs, board-p1.mjs, adze-mix.mjs; told: light pools UNDER figures, frame 0
+  jar 35-55 % from top with the child's hand + net edge in frame, glow shots at C or closer).
+- Next: check the fixed sheets (director, no second Fable look) -> commit -> B-P2 + B-P3 in parallel -> part strips ->
+  Sol check per part on Jonny's PC (coordinate with the Changeling thread) -> farm render -> 1.08x -> post pack -> loop.
+- Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
+  its words' end.
+
 ## STATE (director thread "Make Adze folklore video", 3 Dec ~23:45 Berlin; builders and helpers read THIS first)
 - Phase: DESIGN CODE (look module, then sets / people / creature libs + sheets), then one Fable check, then shot spec by part.
 - Jonny's decisions (3 Dec, Berlin):
