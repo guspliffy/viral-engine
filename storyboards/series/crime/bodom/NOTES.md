@@ -2,7 +2,9 @@
 
 ## BUILD STATE (build thread, 3 Dec 2026 ~14:50 Berlin) - read first after a compaction
 
-- Step: DESIGN running. Fable 5.2 -> DESIGN-PEOPLE.md, Opus -> DESIGN-SETS.md (parallel, written once). Next: Sonnet builders code
+- Step (~15:45 Berlin): Fable check = FIX 15 (FABLE-CHECK.md, defaults taken). Fix round running: Opus senior = F1-F3 + P1-P5
+  (people lib + new scene tools/svg2d/scenes/bodom-frame0.mjs), Sonnet = S1-S7 (sets lib). Voices DONE: 32 lines, 109.2 s spoken.
+- Earlier: DESIGN running. Fable 5.2 -> DESIGN-PEOPLE.md, Opus -> DESIGN-SETS.md (parallel, written once). Next: Sonnet builders code
   libs `tools/svg2d/lib/crime-bodom-people.mjs` + `crime-bodom-sets.mjs` + sheets `out/bodom/design/` -> ONE Fable check -> shot spec by part.
 - Voices: `out/bodom/vo/` (read-lines.py, logs out/bodom/vo-*.log). S (Nils L21) = teo-ref, soft/flat direction (build pick).
 - Decided: no Sol reference sheets for designs (the series look exists in heist-rio/Villisca; saves a PC round + a Fable rewrite);
