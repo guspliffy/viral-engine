@@ -55,6 +55,22 @@ checked as CONFIRMED, so they cannot be plain HARVESTED.
 - `recoil`: the wrists come up over 0.5 s and come down at a constant speed in the settle (a 0.3 s ease popped over the limit); not in the spec.
 - Sheet scale: kneel 120 / 150, crawl 100 / 150, stairs 110 / 120, hag 110, stumble 100, fall 65, recoil 130.
 
+## Sol status of the sheet shots (3 Dec 2026, two Sol rounds = the house maximum)
+
+Round 1: FIX 31. Round 2 (with a joints pass at Jonny's ask): FIX 34; answer copied to the project files `kit/sol-r2/answer.md`.
+Then one last fix round (joints in body.mjs, motion in moves.mjs, guards in kit-selftest sections 2d and 2e); no third Sol round
+without Jonny's OK.
+
+- **PROVEN (3 Dec 2026, Sol r2):** `walk-back-side`, `sit-down-side`, `handover-side`, `kneel-down-side`, `crawl-side`,
+  `slim-walk-side`, `slim-stand-front`. The last fix round still touched walk (bob, track), stand (weight, breath), crawl (head
+  lift) and every body's joints (hips, shoulders, waist, elbows), so by the "proven moves stay proven" rule (character-kit.md)
+  these shots go into the trial video's first Sol check.
+- **FIXED AFTER SOL R2, not re-checked by Sol:** every other shot (Sol r2 #1-5, 7, 8, 10, 12, 14, 16, 18, 22, 24, 29, 32-48).
+  A video may use them; their sheet shot goes into that video's Sol check with the shots that use them.
+- **OPEN:** #23 stairs-down first heel crossing still 0.25 hh over the nosing (target 0.15; lower clipped the edge); #27 a
+  planted flat palm still dips about 0.19 hh under the floor line on screen (needs a thinner flat hand in limbs.mjs `mittHand`,
+  same as the crawl Sol passed); #40 a faint second contour behind the left shoulder cap at turn-0-45.
+
 ## Fix log (character-kit.md section 7)
 
 One row per bug fixed in the kit, newest last: date, video, item (Sol r1 #n, a check, Fable, Jonny), what was wrong, what
