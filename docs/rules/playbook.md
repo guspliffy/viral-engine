@@ -63,6 +63,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Bored check: table "spot, why bored, fix"; never two lows in a row, each low between two highs; then a second-by-second swipe review [S1; S4; IN FORCE since 29-30 Nov]
 - Optional craft tools, trials with no verdict: a "but" every 10-20 s in 60 s+ videos; one feeling per beat; facts only as causes; 2-3 plants paid back; a second question at ~70 %; a laugh at the low point; a narrator with one attitude; each episode changes its shape and its ending [S1; ON TRIAL since 15/18 Nov]
 
+- Image ladder: 8-10 signature images (hooking or touching), 2-3 in 0-10 s, one before every dip on the tension curve; hope/twist ladder about every 10 s [S2 "Image ladder"; IN FORCE since 3 Dec]
+
 **Opening (first 10 s)**
 - No lettering of ours burned in (label, hook statement, title, banner); the text goes in the post pack; spoken subtitles stay [S2; IN FORCE since 25/28 Nov]
 - Frame 0: one strong, slightly weird image raising a question, readable by 1 s, subject ≥1/4 of frame height, slow push or one action between two big characters; never a fast-forward, near-black frame, tiny figure in the dark, empty POV or title card [S2; IN FORCE since 28 Nov; size ON TRIAL: ≤45 % gone by 3 s on 2 of 3]
