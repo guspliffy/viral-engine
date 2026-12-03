@@ -22,7 +22,7 @@ const poly3 = (pts, fill, ex = "") => { const q = P3(K, pts); return q ? `<path 
 const seg = (a, b, w, col, op = 1) => { const q = []; for (let i = 0; i <= 40; i++) { const u = i / 40, p = proj(K, [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]); if (p && Math.abs(p[0]) < 6000 && Math.abs(p[1]) < 6000) q.push(p); } return q.length < 2 ? "" : `<path d="${q.map((p, i) => `${i ? "L" : "M"}${n(p[0])},${n(p[1])}`).join("")}" stroke="${col}" stroke-width="${w}" opacity="${op}" fill="none" stroke-linecap="round"/>`; };
 const lab = (t, x, y, sz = 22, fill = "#1c1a28") => `<text x="${x}" y="${y}" font-family="DejaVu Sans, sans-serif" font-size="${sz}" fill="${fill}">${t}</text>`;
 const SLOPE = [[-1.1, 0.35, 1.15], [1.1, 0.35, 1.15], [1.1, 1.45, 0], [-1.1, 1.45, 0]], CUT = P3(K, SLOPE);
-const ENTRY = [752, 822], TIPDIR = (() => { const d = [717 - 752, 987 - 822], l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; })();
+const ENTRY = [725, 820], TIPDIR = (() => { const d = [690 - 725, 985 - 820], l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; })();
 // the blade length keys (px inside the tent): 0.40-0.80 -> 80, 1.0 -> 110, 1.8 -> 170, hold + 2 px tremble at 1.5 Hz
 const bladeLen = (t) => t < 0.4 ? 0 : t < 0.8 ? 80 * ez((t - 0.4) / 0.4) : t < 1.0 ? 80 + 30 * ez((t - 0.8) / 0.2) : t < 1.8 ? 110 + 60 * ez((t - 1.0) / 0.8) : 170 + 2 * Math.sin(2 * PI * 1.5 * (t - 1.8));
 // the shadow fit: body outline (KNEEL_OUT, true metres) -> card (u, v) by ONE affine map solved so that hip, crown and the door-side shoulder
@@ -37,13 +37,20 @@ const ARM = (() => { const e0 = bodyOf([820, 690]), e1 = bodyOf([860, 835]), fi 
 const KFIG = (pose, t) => B.KNEEL_OUT({ ...ARM, ...pose }, t).map(FIT.map);
 // F3's outline is specified as SCREEN numbers (the slope is seen obliquely, so a true-metres body shears into a bird: tried, OPEN note):
 // the read silhouette is laid out on screen, taken back to the canvas card by inv(), and shadowOnCanvas projects it (lands on the same px).
-const SIL = (grow, arm, t) => { const Hh = [675, 1005], C = [330, 580], A = [(C[0] - Hh[0]) / 547, (C[1] - Hh[1]) / 547], Sd = (() => { const pa = [-A[1], A[0]], c = Math.cos(15 * PI / 180), sn = Math.sin(15 * PI / 180); return [pa[0] * c - pa[1] * sn, pa[0] * sn + pa[1] * c]; })(), S = [Hh[0] + A[0] * 400, Hh[1] + A[1] * 400], br = 3 * Math.sin(2 * PI * t / 4.2);
-  const P = (p, x, y) => [p[0] + Sd[0] * x + A[0] * y, p[1] + Sd[1] * x + A[1] * y], head = [];
-  const hc = P(C, 0, -70); for (let i = 0; i <= 14; i++) { const th = PI + 0.25 + (i / 14) * (PI - 0.5); head.push(P(hc, 66 * Math.cos(th) * -1, 72 * Math.sin(th) * -1)); }
-  const el = [840 + 50 * arm, 690 + 140 * arm], fi = [765, 812], fa = [fi[0] - el[0], fi[1] - el[1]], fl = Math.hypot(fa[0], fa[1]), fn = [-fa[1] / fl, fa[0] / fl];
-  const pts = [P(Hh, -120, -20), P(S, -145, -150), P(S, -165, -40), P(S, -158, 0 + br), P(S, -130, 18 + br), P(S, -60, 30), P(S, -50, 46), P(S, -38, 34), ...head.reverse(), P(S, 38, 34), P(S, 50, 46), P(S, 60, 30), P(S, 130, 18 + br), P(S, 150, -10 + br),
-    [el[0] - 30, el[1] - 52], [el[0] + 30, el[1] - 46], [el[0] + 50, el[1] + 4], [fi[0] + fn[0] * -44 + 20, fi[1] + fn[1] * -44], [fi[0] + 30, fi[1] + 34], [fi[0] - 22, fi[1] + 36], [fi[0] - 40, fi[1] - 6],
-    [el[0] - 38, el[1] + 44], [el[0] - 80, el[1] + 40], P(S, 140, -70), P(Hh, 110, -40), P(Hh, 110, 40), P(Hh, -120, 40)];
+// T5 (F3 leftover): no bird. Far shoulder rounded (no wing tip), head oval sunk into the collar, the knife arm RAISED: shoulder joint (600, 760) ->
+// elbow up and out (825, 660; within the 40 px tolerance of (800, 690) so the arm reads raised) -> fist (735, 812) at the blade entry; upper arm
+// 95 px, forearm 80, fist r 40; the light gap forearm -> torso 80 px or more. The elbow travels 60 px down-forward over 0.40-2.6 s and stays
+// above the fist (150 px would drop it below the fist = a hanging wing again: OPEN number for the director).
+const SIL = (grow, arm, t) => { const Hh = [675, 1005], C = [330, 580], A = [(C[0] - Hh[0]) / 547, (C[1] - Hh[1]) / 547], Sd = (() => { const pa = [-A[1], A[0]], c = Math.cos(15 * PI / 180), sn = Math.sin(15 * PI / 180); return [pa[0] * c - pa[1] * sn, pa[0] * sn + pa[1] * c]; })(), S = [Hh[0] + A[0] * 345, Hh[1] + A[1] * 345], br = 3 * Math.sin(2 * PI * t / 4.2);
+  const P = (p, x, y) => [p[0] + Sd[0] * x + A[0] * y, p[1] + Sd[1] * x + A[1] * y], head = [], nr = (v) => { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }, add = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
+  const hc = P(C, 0, -76); for (let i = 0; i <= 16; i++) { const th = PI + 0.15 + (i / 16) * (PI - 0.3); head.push(P(hc, 66 * Math.cos(th) * -1, 76 * Math.sin(th) * -1)); }
+  const SH = [600, 760], el = [825 - 20 * arm, 660 + 57 * arm], fi = [735, 812], u = nr([el[0] - SH[0], el[1] - SH[1]]), nu = [u[1], -u[0]], w = nr([fi[0] - el[0], fi[1] - el[1]]), wo = [w[1], -w[0]];
+  const arc = (c, r, a0, a1, m = 6) => { const q = []; for (let i = 0; i <= m; i++) { const a = a0 + (a1 - a0) * i / m; q.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return q; };
+  let aN = Math.atan2(nu[1], nu[0]), aW = Math.atan2(wo[1], wo[0]); while (aW < aN) aW += 2 * PI;
+  let fA = Math.atan2(wo[1], wo[0]), fB = Math.atan2(-wo[1], -wo[0]); while (fB < fA) fB += 2 * PI;
+  const crease = add(el, nr([-wo[0] - nu[0], -wo[1] - nu[1]]), 44);
+  const pts = [P(Hh, -125, 40), P(Hh, -124, -20), P(S, -128, -150), P(S, -146, -90), P(S, -150, -40 + br), P(S, -140, -8 + br), P(S, -118, 14 + br), P(S, -88, 26), P(S, -56, 30), P(S, -48, 50), P(S, -36, 38), ...head.reverse(), P(S, 36, 38), P(S, 48, 50), P(S, 58, 30), P(S, 100, 22 + br), P(S, 132, 8 + br),
+    ...arc(el, 47.5, aN, aW, 7), ...arc(fi, 40, fA, fB, 7), crease, add(SH, nu, -47.5), [604, 806], P(Hh, 92, -60), P(Hh, 100, 40)];
   const g = 1 + 0.06 * grow; return pts.map((p) => [Hh[0] + (p[0] - Hh[0]) * g, Hh[1] + (p[1] - Hh[1]) * g]); };
 const lean = (t) => ez((t - 0.3) / 0.1);   // 0.30-0.40 lean in
 
@@ -104,7 +111,7 @@ function peopleLayer(t, sil = null) {
     arm: { elbow: [430, 1335], wrist: [610, 1330], pose: "open" } });
   // Maila on her side facing Nils and the camera, her open hand on his upper arm near (500, 1250)
   const ma = B.lyingInBag("maila", { head: [585, 1168], hip: [1080, 1300], hpx: 155, roll: 52, t, ph: 0.9, wS: 200, wH: 250, e: { asleep: 1, mouth: "sleep", turn: -0.45 },
-    hand: { root: [600, 1262], wrist: [528, 1268] } });
+    hand: { root: [648, 1272], wrist: [540, 1262], scale: 155 / 270 } });
   // the valley between the two bags (20-30 px dark)
   const v = `<path d="M470,1240 Q760,1300 1080,1395" stroke="#141a30" stroke-width="26" fill="none" opacity="0.85" stroke-linecap="round"/>`;
   // Seppo's tweed cap + ONE enamel mug at the gable foot
