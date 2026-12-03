@@ -72,7 +72,7 @@ const KEY = /^(never|friday|noon|poem|wig|guns?|floor|smiled|vault|snipers|toys?
 const CAPY = 430;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 900, wrapAt: 17, reveal: true, y: CAPY };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.02 : 1e9, LINE[ORDER[i]].end + 0.3);
-const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
+const lineAtTime = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.001 && t < holdEnd(i)) k = ln; }); return k; };
 const capBox = (ph) => {
   const ws = ph.ws.map((q) => q[0]), len = (a) => a.join(" ").length; let k = ws.length;
   if (len(ws) > OPT.wrapAt && ws.length > 1) { let best = 1e9; for (let i = 1; i < ws.length; i++) { const d = Math.abs(len(ws.slice(0, i)) - len(ws.slice(i))); if (d < best) { best = d; k = i; } } }

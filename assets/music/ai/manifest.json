@@ -11602,6 +11602,762 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "hr-p01",
+   "kind": "music",
+   "files": [
+    "hr-p01/hr-p01-01.ogg",
+    "hr-p01/hr-p01-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.5,
+   "prompt": [
+    "Dry upright piano E3 tick then a bowed cello and double bass swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start on a close, dry upright-piano E3 tick, with space to hard-cut its tail. Bring back the sparse E3 and B-flat3 clock. Then grow one bowed cello and double-bass siege swell and end with a clean bow release. Severe and compressed.",
+    "Dry upright piano E3 tick then a bowed cello and double bass swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. A single close dry upright piano note E3, silence, sparse clock-like piano notes E and B flat, then one low bowed cello and double bass crescendo that releases cleanly. Tense, severe."
+   ],
+   "seed": [
+    14001,
+    14001
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p01/hr-p01-01.ogg",
+     "seed": 14001,
+     "durationSec": 6.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.056,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "hr-p01/hr-p01-02.ogg",
+     "seed": 14001,
+     "durationSec": 6.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.043,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.5
+  },
+  {
+   "id": "hr-p02",
+   "kind": "music",
+   "files": [
+    "hr-p02/hr-p02-01.ogg",
+    "hr-p02/hr-p02-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.2,
+   "prompt": [
+    "A clipped bandoneon D4 then a soft upright piano clock. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Open cold with one clipped bandoneon D4. Leave space behind it, then resume the soft upright-piano clock. Add one muted viola pizzicato. Increase the pressure through articulation and end in a hard mute.",
+    "A clipped bandoneon D4 then a soft upright piano clock. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One short clipped bandoneon note, silence, quiet ticking upright piano notes, a muted viola pizzicato, growing pressure with short articulated strings, then a sudden hard stop."
+   ],
+   "seed": [
+    14011,
+    14011
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p02/hr-p02-01.ogg",
+     "seed": 14011,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.001,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "hr-p02/hr-p02-02.ogg",
+     "seed": 14011,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.009,
+     "loudnessLUFS": -16.3
+    }
+   ],
+   "targetSec": 7.2
+  },
+  {
+   "id": "hr-p03",
+   "kind": "music",
+   "files": [
+    "hr-p03/hr-p03-01.ogg",
+    "hr-p03/hr-p03-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 5.6,
+   "prompt": [
+    "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start low with two spaced cello and viola pizzicati, close enough to feel like a heartbeat. Leave an opening, then let cello and double bass make one measured bowed swell. Pull the bows away cleanly.",
+    "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Two low plucked cello and viola notes like a heartbeat, a gap, then one measured bowed cello and double bass swell that ends with a clean release."
+   ],
+   "seed": [
+    14021,
+    14021
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p03/hr-p03-01.ogg",
+     "seed": 14021,
+     "durationSec": 5.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.074,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p03/hr-p03-02.ogg",
+     "seed": 14021,
+     "durationSec": 5.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.094,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 5.6
+  },
+  {
+   "id": "hr-p04",
+   "kind": "music",
+   "files": [
+    "hr-p04/hr-p04-01.ogg",
+    "hr-p04/hr-p04-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.4,
+   "prompt": [
+    "One quiet upright piano E3 then a restrained piano and cello pizzicato figure. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Open with one quiet upright-piano E3 and let its short decay fall into a silent beat. Then begin a restrained piano and cello-pizzicato figure with holes in it. Tighten the attacks and stop clean.",
+    "One quiet upright piano E3 then a restrained piano and cello pizzicato figure. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One quiet piano note, a pause, then a sparse restrained figure of upright piano and plucked cello with gaps between notes, attacks getting tighter, then a clean stop."
+   ],
+   "seed": [
+    14031,
+    14031
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p04/hr-p04-01.ogg",
+     "seed": 14031,
+     "durationSec": 6.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p04/hr-p04-02.ogg",
+     "seed": 14031,
+     "durationSec": 6.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.4
+  },
+  {
+   "id": "hr-p05",
+   "kind": "music",
+   "files": [
+    "hr-p05/hr-p05-01.ogg",
+    "hr-p05/hr-p05-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.7,
+   "prompt": [
+    "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Leave space at the head. Answer with a soft, cool bandoneon A3 and a quick release. Then bring in the dry E3 and B-flat3 upright-piano clock and one low double-bass pluck. End on an unfinished pulse.",
+    "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Silence, then one soft cool bandoneon note A and a quick release, then dry ticking upright piano notes E and B flat, one low plucked double bass note, an unfinished pulse that stops."
+   ],
+   "seed": [
+    14041,
+    14041
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p05/hr-p05-01.ogg",
+     "seed": 14041,
+     "durationSec": 6.7,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.024,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "hr-p05/hr-p05-02.ogg",
+     "seed": 14041,
+     "durationSec": 6.7,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.028,
+     "loudnessLUFS": -16.1
+    }
+   ],
+   "targetSec": 6.7
+  },
+  {
+   "id": "hr-p06",
+   "kind": "music",
+   "files": [
+    "hr-p06/hr-p06-01.ogg",
+    "hr-p06/hr-p06-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.5,
+   "prompt": [
+    "Close piano and irregular string pizzicato thinning to one cello pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Begin with close piano and irregular string pizzicato, with space for gaps. Thin to one cello pluck, then let the rhythm ease. Play a very short, cool D and A in cello and viola. Finish by gathering a little bow pressure into a swell.",
+    "Close piano and irregular string pizzicato thinning to one cello pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Irregular plucked strings and close upright piano with gaps, thinning to a single cello pluck, a very short cool cello and viola D and A, then a little rising bow pressure."
+   ],
+   "seed": [
+    14051,
+    14051
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p06/hr-p06-01.ogg",
+     "seed": 14051,
+     "durationSec": 7.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.011,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p06/hr-p06-02.ogg",
+     "seed": 14051,
+     "durationSec": 7.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.028,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 7.5
+  },
+  {
+   "id": "hr-p07",
+   "kind": "music",
+   "files": [
+    "hr-p07/hr-p07-01.ogg",
+    "hr-p07/hr-p07-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Bowed cello and bass gesture then a lone deadpan bandoneon A3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with one bowed cello and bass gesture, growing from pianissimo and releasing promptly. Strip back to a lone, deadpan bandoneon A3. Add a soft upright-piano pickup, then cut the instruments and room tail together.",
+    "Bowed cello and bass gesture then a lone deadpan bandoneon A3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One very quiet bowed cello and double bass swell that releases quickly, then a lone dry deadpan bandoneon note A, a soft upright piano pickup, and a sudden hard cut of everything."
+   ],
+   "seed": [
+    14061,
+    14061
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p07/hr-p07-01.ogg",
+     "seed": 14061,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p07/hr-p07-02.ogg",
+     "seed": 14061,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.037,
+     "loudnessLUFS": -18.5
+    }
+   ],
+   "targetSec": 8.0
+  },
+  {
+   "id": "hr-p08",
+   "kind": "music",
+   "files": [
+    "hr-p08/hr-p08-01.ogg",
+    "hr-p08/hr-p08-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.3,
+   "prompt": [
+    "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, clock at 120 BPM. Begin exposed, with a rest. Give one short cello-and-viola D and E-flat accent with a choked release. Leave a single soft upright-piano E3. End with two seconds of silence.",
+    "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor. A silent gap, one short cello and viola accent on D and E flat with a choked release, one soft upright piano note E, then two seconds of silence at the end."
+   ],
+   "seed": [
+    14071,
+    14071
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p08/hr-p08-01.ogg",
+     "seed": 14071,
+     "durationSec": 6.3,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p08/hr-p08-02.ogg",
+     "seed": 14071,
+     "durationSec": 6.3,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.17,
+     "loudnessLUFS": -18.4
+    }
+   ],
+   "targetSec": 6.3
+  },
+  {
+   "id": "hr-p09",
+   "kind": "music",
+   "files": [
+    "hr-p09/hr-p09-01.ogg",
+    "hr-p09/hr-p09-02.ogg"
+   ],
+   "tags": [
+    "hit"
+   ],
+   "mood": "hit",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 3.0,
+   "prompt": [
+    "One dry forceful full tango orchestra accent D A E-flat with a tight choke. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free-time attack. Begin with a short silent lead. Play one dry, forceful D, A, E-flat accent with both bandoneones, piano, violins, viola, cello and double bass together. End in silence after a tight choke.",
+    "One dry forceful full tango orchestra accent D A E-flat with a tight choke. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time. A short silence, then one single dry forceful chord hit of the whole tango orchestra, bandoneones piano violins viola cello and double bass together, then a tight choke into silence."
+   ],
+   "seed": [
+    14081,
+    14081
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p09/hr-p09-01.ogg",
+     "seed": 14081,
+     "durationSec": 3.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.098,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "hr-p09/hr-p09-02.ogg",
+     "seed": 14081,
+     "durationSec": 3.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.1,
+     "loudnessLUFS": -19.1
+    }
+   ],
+   "targetSec": 3.0
+  },
+  {
+   "id": "hr-p10",
+   "kind": "music",
+   "files": [
+    "hr-p10/hr-p10-01.ogg",
+    "hr-p10/hr-p10-02.ogg"
+   ],
+   "tags": [
+    "tango"
+   ],
+   "mood": "tango",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.2,
+   "prompt": [
+    "A low bandoneon D4 then the two-bar robber tango motif with dry bellows. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with silence, then one low-level bandoneon D4. After two seconds play a two-bar solo bandoneon tango motif D F E-flat, A, B-flat A F E-flat D with dry bellows, restrained dynamics and rests. End with a closed bellows and a clean edge.",
+    "A low bandoneon D4 then the two-bar robber tango motif with dry bellows. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. A single quiet bandoneon note D, then a short solo bandoneon tango phrase, dry and close, clipped accents with rests between them, ending with closing bellows."
+   ],
+   "seed": [
+    14091,
+    14091
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p10/hr-p10-01.ogg",
+     "seed": 14091,
+     "durationSec": 6.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p10/hr-p10-02.ogg",
+     "seed": 14091,
+     "durationSec": 6.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.098,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.2
+  },
+  {
+   "id": "hr-p11",
+   "kind": "music",
+   "files": [
+    "hr-p11/hr-p11-01.ogg",
+    "hr-p11/hr-p11-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.6,
+   "prompt": [
+    "One quiet bowed cello gesture then a short dry viola pizzicato. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free time. Open with one finite, pianissimo cello bow gesture. Leave space with almost nothing. End with one short, dry viola pizzicato and a clean edge.",
+    "One quiet bowed cello gesture then a short dry viola pizzicato. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time D minor. One very quiet short bowed cello gesture, then near silence with only room tone, then one short dry plucked viola note."
+   ],
+   "seed": [
+    14101,
+    14101
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p11/hr-p11-01.ogg",
+     "seed": 14101,
+     "durationSec": 6.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.059,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p11/hr-p11-02.ogg",
+     "seed": 14101,
+     "durationSec": 6.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.068,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.6
+  },
+  {
+   "id": "hr-p12",
+   "kind": "music",
+   "files": [
+    "hr-p12/hr-p12-01.ogg",
+    "hr-p12/hr-p12-02.ogg"
+   ],
+   "tags": [
+    "tango"
+   ],
+   "mood": "tango",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 8.4,
+   "prompt": [
+    "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with restrained cello and double-bass pizzicato. Bring in upright piano and clipped bandoneon, then build a low tango pulse. Thin the ensemble, use one short violin chicharra scratch in a clear gap, then bring the rhythm back. End mid-motion on a hard stop.",
+    "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Plucked cello and double bass, then upright piano and clipped bandoneon join, a low driving tango rhythm, thinning out, one short scratchy violin bow chicharra, the rhythm returns and stops hard mid-phrase."
+   ],
+   "seed": [
+    14111,
+    14111
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p12/hr-p12-01.ogg",
+     "seed": 14111,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.056,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p12/hr-p12-02.ogg",
+     "seed": 14111,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.067,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 8.4
+  },
+  {
+   "id": "hr-p13",
+   "kind": "music",
+   "files": [
+    "hr-p13/hr-p13-01.ogg",
+    "hr-p13/hr-p13-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.2,
+   "prompt": [
+    "One soft sul tasto viola D4 in an almost silent room. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free time. Open with space, then one soft, finite sul-tasto viola D4 and let it release. Leave the rest of the piece silent.",
+    "One soft sul tasto viola D4 in an almost silent room. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time D minor. Quiet room, one soft gentle bowed viola note D, played over the fingerboard, that fades away, then silence."
+   ],
+   "seed": [
+    14121,
+    14121
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p13/hr-p13-01.ogg",
+     "seed": 14121,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.022,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p13/hr-p13-02.ogg",
+     "seed": 14121,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 7.2
+  },
+  {
+   "id": "hr-p14",
+   "kind": "music",
+   "files": [
+    "hr-p14/hr-p14-01.ogg",
+    "hr-p14/hr-p14-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 4.8,
+   "prompt": [
+    "A brief piano viola and cello jab then one warm bandoneon D major chord. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor into a single D-major chord, free time. Start with a brief piano, viola and cello jab, then release fully. Play one warm, gently opened bandoneon chord D3, A3, F-sharp4. Close the bellows and end dry.",
+    "A brief piano viola and cello jab then one warm bandoneon D major chord. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time. One short sharp piano viola and cello jab in D minor, silence, then one single warm gently opened D major chord on bandoneon, then the bellows close and it ends dry."
+   ],
+   "seed": [
+    14131,
+    14131
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p14/hr-p14-01.ogg",
+     "seed": 14131,
+     "durationSec": 4.8,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.028,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p14/hr-p14-02.ogg",
+     "seed": 14131,
+     "durationSec": 4.8,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.003,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 4.8
   }
  ]
 }

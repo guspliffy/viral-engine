@@ -6838,6 +6838,543 @@
     "ambience"
    ]
   },
+  "ai/hr-siren-police": {
+   "family": "unsorted",
+   "says": "Argentine police car sirens wailing outside, several sirens arriving and stacking up, loud wailing rising and falling, outdoors, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-siren-police/hr-siren-police-01.wav",
+    "ai/hr-siren-police/hr-siren-police-02.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "siren",
+    "police"
+   ]
+  },
+  "ai/hr-siren-muffled": {
+   "family": "unsorted",
+   "says": "muffled police sirens heard from far above through an iron grate in an underground tunnel, distant wailing, echoing, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-siren-muffled/hr-siren-muffled-01.wav",
+    "ai/hr-siren-muffled/hr-siren-muffled-02.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "siren",
+    "muffled",
+    "underground"
+   ]
+  },
+  "ai/hr-car-doors": {
+   "family": "unsorted",
+   "says": "police car doors slamming one after another, heavy metal car door thuds, street, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-car-doors/hr-car-doors-01.wav",
+    "ai/hr-car-doors/hr-car-doors-02.wav",
+    "ai/hr-car-doors/hr-car-doors-03.wav",
+    "ai/hr-car-doors/hr-car-doors-04.wav",
+    "ai/hr-car-doors/hr-car-doors-05.wav",
+    "ai/hr-car-doors/hr-car-doors-06.wav",
+    "ai/hr-car-doors/hr-car-doors-07.wav",
+    "ai/hr-car-doors/hr-car-doors-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "car",
+    "door",
+    "police"
+   ]
+  },
+  "ai/hr-heels-marble": {
+   "family": "unsorted",
+   "says": "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-heels-marble/hr-heels-marble-01.wav",
+    "ai/hr-heels-marble/hr-heels-marble-02.wav",
+    "ai/hr-heels-marble/hr-heels-marble-03.wav",
+    "ai/hr-heels-marble/hr-heels-marble-04.wav",
+    "ai/hr-heels-marble/hr-heels-marble-05.wav",
+    "ai/hr-heels-marble/hr-heels-marble-06.wav",
+    "ai/hr-heels-marble/hr-heels-marble-07.wav",
+    "ai/hr-heels-marble/hr-heels-marble-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "steps",
+    "marble",
+    "shoes"
+   ]
+  },
+  "ai/hr-sob": {
+   "family": "unsorted",
+   "says": "a woman quietly sobbing and sniffling in a big quiet room, muffled crying, close recording, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-sob/hr-sob-01.wav",
+    "ai/hr-sob/hr-sob-02.wav",
+    "ai/hr-sob/hr-sob-03.wav",
+    "ai/hr-sob/hr-sob-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "sob",
+    "cry",
+    "voice"
+   ]
+  },
+  "ai/hr-screams": {
+   "family": "unsorted",
+   "says": "several people screaming in panic inside a bank hall, short startled screams and gasps, echoing room, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-screams/hr-screams-01.wav",
+    "ai/hr-screams/hr-screams-02.wav",
+    "ai/hr-screams/hr-screams-03.wav",
+    "ai/hr-screams/hr-screams-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "voice",
+    "crowd"
+   ]
+  },
+  "ai/hr-street-noon": {
+   "family": "unsorted",
+   "says": "busy suburban street at noon in Buenos Aires, traffic passing, distant voices, birds, hot summer day, outdoors ambience, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-street-noon/hr-street-noon-01.wav",
+    "ai/hr-street-noon/hr-street-noon-02.wav",
+    "ai/hr-street-noon/hr-street-noon-03.wav",
+    "ai/hr-street-noon/hr-street-noon-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "street",
+    "ambience",
+    "city"
+   ]
+  },
+  "ai/hr-pigeons": {
+   "family": "unsorted",
+   "says": "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-pigeons/hr-pigeons-01.wav",
+    "ai/hr-pigeons/hr-pigeons-02.wav",
+    "ai/hr-pigeons/hr-pigeons-03.wav",
+    "ai/hr-pigeons/hr-pigeons-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "pigeons",
+    "birds",
+    "wings"
+   ]
+  },
+  "ai/hr-drill": {
+   "family": "unsorted",
+   "says": "an electric hammer drill boring through a concrete wall, muffled behind a wall, rhythmic grinding and pounding, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-drill/hr-drill-01.wav",
+    "ai/hr-drill/hr-drill-02.wav",
+    "ai/hr-drill/hr-drill-03.wav",
+    "ai/hr-drill/hr-drill-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "drill",
+    "tool"
+   ]
+  },
+  "ai/hr-drill-faint": {
+   "family": "unsorted",
+   "says": "a faint muffled drill whirring through a thick wall in the next room, quiet distant vibration, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-drill-faint/hr-drill-faint-01.wav",
+    "ai/hr-drill-faint/hr-drill-faint-02.wav",
+    "ai/hr-drill-faint/hr-drill-faint-03.wav",
+    "ai/hr-drill-faint/hr-drill-faint-04.wav"
+   ],
+   "gain": 0.3,
+   "tags": [
+    "drill",
+    "muffled",
+    "faint"
+   ]
+  },
+  "ai/hr-box-pop": {
+   "family": "unsorted",
+   "says": "a crowbar forcing open a steel safe deposit box, sharp metal pop and snap, then the drawer sliding out, one at a time, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-box-pop/hr-box-pop-01.wav",
+    "ai/hr-box-pop/hr-box-pop-02.wav",
+    "ai/hr-box-pop/hr-box-pop-03.wav",
+    "ai/hr-box-pop/hr-box-pop-04.wav",
+    "ai/hr-box-pop/hr-box-pop-05.wav",
+    "ai/hr-box-pop/hr-box-pop-06.wav",
+    "ai/hr-box-pop/hr-box-pop-07.wav",
+    "ai/hr-box-pop/hr-box-pop-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "metal",
+    "pop",
+    "crowbar"
+   ]
+  },
+  "ai/hr-vault-hinge": {
+   "family": "unsorted",
+   "says": "a massive steel vault door swinging open on heavy hinges, deep metallic groan and clunk, echoing room, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-vault-hinge/hr-vault-hinge-01.wav",
+    "ai/hr-vault-hinge/hr-vault-hinge-02.wav",
+    "ai/hr-vault-hinge/hr-vault-hinge-03.wav",
+    "ai/hr-vault-hinge/hr-vault-hinge-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "vault",
+    "hinge",
+    "door"
+   ]
+  },
+  "ai/hr-boots": {
+   "family": "unsorted",
+   "says": "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-boots/hr-boots-01.wav",
+    "ai/hr-boots/hr-boots-02.wav",
+    "ai/hr-boots/hr-boots-03.wav",
+    "ai/hr-boots/hr-boots-04.wav",
+    "ai/hr-boots/hr-boots-05.wav",
+    "ai/hr-boots/hr-boots-06.wav",
+    "ai/hr-boots/hr-boots-07.wav",
+    "ai/hr-boots/hr-boots-08.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "boots",
+    "steps",
+    "marble"
+   ]
+  },
+  "ai/hr-glass-windows": {
+   "family": "unsorted",
+   "says": "large shop front windows smashed inward all at once, huge crash of glass bursting and falling on a marble floor, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-glass-windows/hr-glass-windows-01.wav",
+    "ai/hr-glass-windows/hr-glass-windows-02.wav",
+    "ai/hr-glass-windows/hr-glass-windows-03.wav",
+    "ai/hr-glass-windows/hr-glass-windows-04.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "glass",
+    "smash",
+    "windows"
+   ]
+  },
+  "ai/hr-plastic-click": {
+   "family": "unsorted",
+   "says": "a hollow plastic click of a toy pistol trigger pulled, dry, hollow, single click, close up foley, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-plastic-click/hr-plastic-click-01.wav",
+    "ai/hr-plastic-click/hr-plastic-click-02.wav",
+    "ai/hr-plastic-click/hr-plastic-click-03.wav",
+    "ai/hr-plastic-click/hr-plastic-click-04.wav",
+    "ai/hr-plastic-click/hr-plastic-click-05.wav",
+    "ai/hr-plastic-click/hr-plastic-click-06.wav",
+    "ai/hr-plastic-click/hr-plastic-click-07.wav",
+    "ai/hr-plastic-click/hr-plastic-click-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "click",
+    "plastic",
+    "toy"
+   ]
+  },
+  "ai/hr-cupboard-creak": {
+   "family": "unsorted",
+   "says": "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-cupboard-creak/hr-cupboard-creak-01.wav",
+    "ai/hr-cupboard-creak/hr-cupboard-creak-02.wav",
+    "ai/hr-cupboard-creak/hr-cupboard-creak-03.wav",
+    "ai/hr-cupboard-creak/hr-cupboard-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cupboard",
+    "creak",
+    "wood"
+   ]
+  },
+  "ai/hr-tunnel-scrape": {
+   "family": "unsorted",
+   "says": "someone crawling through a narrow earth tunnel, scraping of clothes and a bag on dirt and clay walls, heavy breathing, close, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-tunnel-scrape/hr-tunnel-scrape-01.wav",
+    "ai/hr-tunnel-scrape/hr-tunnel-scrape-02.wav",
+    "ai/hr-tunnel-scrape/hr-tunnel-scrape-03.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "tunnel",
+    "scrape",
+    "crawl"
+   ]
+  },
+  "ai/hr-drip-drain": {
+   "family": "unsorted",
+   "says": "single water drops dripping into dark water in a large brick storm drain, slow echoing plink, long reverb, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-drip-drain/hr-drip-drain-01.wav",
+    "ai/hr-drip-drain/hr-drip-drain-02.wav",
+    "ai/hr-drip-drain/hr-drip-drain-03.wav",
+    "ai/hr-drip-drain/hr-drip-drain-04.wav",
+    "ai/hr-drip-drain/hr-drip-drain-05.wav",
+    "ai/hr-drip-drain/hr-drip-drain-06.wav",
+    "ai/hr-drip-drain/hr-drip-drain-07.wav",
+    "ai/hr-drip-drain/hr-drip-drain-08.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "drip",
+    "water",
+    "drain"
+   ]
+  },
+  "ai/hr-water-drain": {
+   "family": "unsorted",
+   "says": "slow dark water flowing and lapping in a huge round brick storm drain, hollow echoing ambience, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-water-drain/hr-water-drain-01.wav",
+    "ai/hr-water-drain/hr-water-drain-02.wav",
+    "ai/hr-water-drain/hr-water-drain-03.wav",
+    "ai/hr-water-drain/hr-water-drain-04.wav"
+   ],
+   "gain": 0.35,
+   "tags": [
+    "water",
+    "drain",
+    "ambience"
+   ]
+  },
+  "ai/hr-outboard": {
+   "family": "unsorted",
+   "says": "a small outboard boat motor purring quietly at low idle on water, steady soft putter, inside an echoing tunnel, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-outboard/hr-outboard-01.wav",
+    "ai/hr-outboard/hr-outboard-02.wav",
+    "ai/hr-outboard/hr-outboard-03.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "motor",
+    "boat",
+    "outboard"
+   ]
+  },
+  "ai/hr-outboard-start": {
+   "family": "unsorted",
+   "says": "pulling the starter cord of a small outboard motor, rip of the cord then the engine catches and purrs, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-outboard-start/hr-outboard-start-01.wav",
+    "ai/hr-outboard-start/hr-outboard-start-02.wav",
+    "ai/hr-outboard-start/hr-outboard-start-03.wav",
+    "ai/hr-outboard-start/hr-outboard-start-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "motor",
+    "boat",
+    "pull cord"
+   ]
+  },
+  "ai/hr-manhole": {
+   "family": "unsorted",
+   "says": "a heavy cast iron manhole cover lifted and scraped aside on asphalt, grinding metal scrape and clunk, street, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-manhole/hr-manhole-01.wav",
+    "ai/hr-manhole/hr-manhole-02.wav",
+    "ai/hr-manhole/hr-manhole-03.wav",
+    "ai/hr-manhole/hr-manhole-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "manhole",
+    "scrape",
+    "iron"
+   ]
+  },
+  "ai/hr-van-door": {
+   "family": "unsorted",
+   "says": "a van side sliding door rolling open on its rail and clunking, metal rumble then a thud, street, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-van-door/hr-van-door-01.wav",
+    "ai/hr-van-door/hr-van-door-02.wav",
+    "ai/hr-van-door/hr-van-door-03.wav",
+    "ai/hr-van-door/hr-van-door-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "van",
+    "door",
+    "slide"
+   ]
+  },
+  "ai/hr-dial": {
+   "family": "unsorted",
+   "says": "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-dial/hr-dial-01.wav",
+    "ai/hr-dial/hr-dial-02.wav",
+    "ai/hr-dial/hr-dial-03.wav",
+    "ai/hr-dial/hr-dial-04.wav",
+    "ai/hr-dial/hr-dial-05.wav",
+    "ai/hr-dial/hr-dial-06.wav",
+    "ai/hr-dial/hr-dial-07.wav",
+    "ai/hr-dial/hr-dial-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "phone",
+    "dial",
+    "click"
+   ]
+  },
+  "ai/hr-bag-rip": {
+   "family": "unsorted",
+   "says": "a heavy canvas sports bag ripping open at the seam, loud tear, then bundles of paper money thudding onto pavement, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-bag-rip/hr-bag-rip-01.wav",
+    "ai/hr-bag-rip/hr-bag-rip-02.wav",
+    "ai/hr-bag-rip/hr-bag-rip-03.wav",
+    "ai/hr-bag-rip/hr-bag-rip-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "bag",
+    "rip",
+    "money"
+   ]
+  },
+  "ai/hr-phone-ring": {
+   "family": "unsorted",
+   "says": "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-phone-ring/hr-phone-ring-01.wav",
+    "ai/hr-phone-ring/hr-phone-ring-02.wav",
+    "ai/hr-phone-ring/hr-phone-ring-03.wav",
+    "ai/hr-phone-ring/hr-phone-ring-04.wav",
+    "ai/hr-phone-ring/hr-phone-ring-05.wav",
+    "ai/hr-phone-ring/hr-phone-ring-06.wav",
+    "ai/hr-phone-ring/hr-phone-ring-07.wav",
+    "ai/hr-phone-ring/hr-phone-ring-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "phone",
+    "ring",
+    "office"
+   ]
+  },
+  "ai/hr-scope-click": {
+   "family": "unsorted",
+   "says": "a sniper rifle scope adjustment click and a slow calm breath, quiet, close up, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-scope-click/hr-scope-click-01.wav",
+    "ai/hr-scope-click/hr-scope-click-02.wav",
+    "ai/hr-scope-click/hr-scope-click-03.wav",
+    "ai/hr-scope-click/hr-scope-click-04.wav",
+    "ai/hr-scope-click/hr-scope-click-05.wav",
+    "ai/hr-scope-click/hr-scope-click-06.wav",
+    "ai/hr-scope-click/hr-scope-click-07.wav",
+    "ai/hr-scope-click/hr-scope-click-08.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "scope",
+    "click",
+    "rifle"
+   ]
+  },
+  "ai/hr-suit-breath": {
+   "family": "unsorted",
+   "says": "slow heavy breathing inside a thick bomb disposal suit helmet, muffled, claustrophobic, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-suit-breath/hr-suit-breath-01.wav",
+    "ai/hr-suit-breath/hr-suit-breath-02.wav",
+    "ai/hr-suit-breath/hr-suit-breath-03.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "breath",
+    "suit",
+    "muffled"
+   ]
+  },
+  "ai/hr-paper-bags": {
+   "family": "unsorted",
+   "says": "brown paper grocery bags set down and dragged across a floor, crinkling paper rustle, realistic close up (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-paper-bags/hr-paper-bags-01.wav",
+    "ai/hr-paper-bags/hr-paper-bags-02.wav",
+    "ai/hr-paper-bags/hr-paper-bags-03.wav",
+    "ai/hr-paper-bags/hr-paper-bags-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "paper",
+    "bags",
+    "food"
+   ]
+  },
+  "ai/hr-splash-echo": {
+   "family": "unsorted",
+   "says": "a heavy bag dropped into water far below in a deep dark shaft, one splash with a long echo, realistic (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/hr-splash-echo/hr-splash-echo-01.wav",
+    "ai/hr-splash-echo/hr-splash-echo-02.wav",
+    "ai/hr-splash-echo/hr-splash-echo-03.wav",
+    "ai/hr-splash-echo/hr-splash-echo-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "splash",
+    "echo",
+    "water"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
