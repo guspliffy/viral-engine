@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import * as E from "../../../../tools/svg2d/lib/legend-erlking-sets.mjs";
+import * as EKP from "../../../../tools/svg2d/lib/legend-erlking-puppet.mjs";
 const require = createRequire(new URL("../../../../package.json", import.meta.url));
 const { chromium } = require("playwright");
 const OUT = process.argv[2] || "/mnt/project-files/videos/folklore-legend/erlking/design/", V = process.argv[3] || "v1", LOCAL = !OUT.startsWith("/mnt/project-files"), WORK = process.argv[4] || (LOCAL ? `${OUT}work-v${V}/` : `/tmp/es-sheets-${V}/`);   // a local OUT (not project files) gets the JPGs always
@@ -37,6 +38,47 @@ if (process.env.ES_FIX5) {
   await browser.close();
   const py = `from PIL import Image, ImageDraw\nn=${cl.length}\nsh=Image.new("RGB",(10+n*550,10+960+24),(236,228,242));d=ImageDraw.Draw(sh)\nL=${JSON.stringify(cl.map((c) => c.name))}\nfor i in range(n):\n    sh.paste(Image.open("${WORK}fix5-%d.png"%i).convert("RGB").resize((540,960),Image.LANCZOS),(10+i*550,10)); d.text((10+i*550,974),L[i],fill=(40,30,60))\nsh.save("${O}fixlibs5-sets.jpg",quality=90)\n`;
   writeFileSync(`${WORK}fix5.py`, py); execFileSync("python3", ["-I", `${WORK}fix5.py`]); console.log("wrote", O + "fixlibs5-sets.jpg"); process.exit(0);
+}
+// ES_FIX6=<outDir/>: the fix-libs-6 proof (frost look): frost() at R 60 / 200 / 400 over wool red and skin, prog 0.3 / 0.7 / 1 (R 400 shown at half size), a 1:1 crop of R 400 prog 1, and EKP.frost at k 1 and k 4; one sheet fixlibs6-frost.jpg, then exit
+if (process.env.ES_FIX6) {
+  const O = process.env.ES_FIX6; mkdirSync(O, { recursive: true }); E.light("LF");
+  const wool = (w, h) => `<rect width="${w}" height="${h}" fill="#c8283f"/>` + Array.from({ length: Math.round(w * h / 90) }, (_, i) => { const x = (i * 97.3) % w, y = (i * 53.7) % h, a = ((i * 31) % 7) * 0.4; return `<path d="M${x.toFixed(1)},${y.toFixed(1)} l${(Math.cos(a) * 7).toFixed(1)},${(Math.sin(a) * 7).toFixed(1)}" stroke="${i % 2 ? "#a01a3a" : "#e04a5c"}" stroke-width="2" opacity="0.5"/>`; }).join("");
+  const skin = (w, h) => `<rect width="${w}" height="${h}" fill="#e5baad"/><ellipse cx="${w * 0.3}" cy="${h * 0.3}" rx="${w * 0.3}" ry="${h * 0.2}" fill="#f0c8b8" opacity="0.5"/>`;
+  const cells = [];   // [file, w, h, svg]
+  for (const [bn, bg] of [["wool", wool], ["skin", skin]]) for (const R of [60, 200, 400]) for (const pr of [0.3, 0.7, 1]) { const w = R * 2 + 40, h = w; E.resetIds(); cells.push([`${bn}-R${R}-p${pr}`, w, h, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${bg(w, h)}${E.frost(w / 2, h / 2, R, pr, 7)}</svg>`]); }
+  for (const [nmx, k] of [["frost1", 1], ["frost2", 1], ["frost3", 1], ["frost4", 1], ["frost3", 4], ["frost4", 4]]) { const w = k === 1 ? 300 : 1300, h = k === 1 ? 300 : 1300; cells.push([`ekp-${nmx}-k${k}`, w, h, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#2a2470"/>${EKP.frost(nmx, w / 2, h / 2 + 50, k, 0)}</svg>`]); }
+  for (const c of cells) await shot(c[3], c[1], c[2], `${WORK}fix6-${c[0]}.png`);
+  await browser.close();
+  const py = `from PIL import Image, ImageDraw
+import glob
+W="${WORK}"
+def L(n): return Image.open(W+"fix6-"+n+".png").convert("RGB")
+CW,CH=460,460
+rows=[]
+sh=Image.new("RGB",(10+3*(CW+10)+3*(CW+10)+10, 10+6*(CH+30)),(236,228,242)); d=ImageDraw.Draw(sh)
+# left block: wool, right block: skin; rows R60, R200, R400(half); 3 columns prog
+y=10
+for ri,R in enumerate([60,200,400]):
+    for bi,bn in enumerate(["wool","skin"]):
+        for pi,pr in enumerate([0.3,0.7,1]):
+            im=L("%s-R%d-p%s"%(bn,R,pr))
+            if R==400: im=im.resize((im.width//2,im.height//2),Image.LANCZOS)
+            x=10+(bi*3+pi)*(CW+10)
+            sh.paste(im,(x,y)); d.text((x,y+im.height+4),"%s R%d prog %s%s"%(bn,R,pr," (half size)" if R==400 else ""),fill=(40,30,60))
+    y+=[170,430,430][ri]+30
+# 1:1 crops of R400 prog1 and the EKP cells
+c1=L("wool-R400-p1").crop((100,100,700,500)); c2=L("skin-R400-p1").crop((100,100,700,500))
+sh.paste(c1,(10,y)); sh.paste(c2,(620,y)); d.text((10,y+404),"wool R400 prog 1, 1:1 crop",fill=(40,30,60)); d.text((620,y+404),"skin R400 prog 1, 1:1 crop",fill=(40,30,60))
+x=1230
+for nmx in ["frost1","frost2","frost3","frost4"]:
+    im=L("ekp-%s-k1"%nmx).resize((150,150),Image.LANCZOS) if False else L("ekp-%s-k1"%nmx).crop((75,75,225,225)); sh.paste(im,(x,y)); d.text((x,y+154),"EKP %s k1"%nmx,fill=(40,30,60)); x+=160
+y+=440
+for nmx in ["frost3","frost4"]:
+    im=L("ekp-%s-k4"%nmx).resize((650,650),Image.LANCZOS); 
+    sh.paste(im.crop((0,0,650,650)).resize((450,450),Image.LANCZOS),(10+(0 if nmx=="frost3" else 460),y)); d.text((10+(0 if nmx=="frost3" else 460),y+454),"EKP %s k4 (half size)"%nmx,fill=(40,30,60))
+sh=sh.crop((0,0,sh.width,y+480)); sh.save("${O}fixlibs6-frost.jpg",quality=90)
+`;
+  writeFileSync(`${WORK}fix6.py`, py); execFileSync("python3", ["-I", `${WORK}fix6.py`]); console.log("wrote", O + "fixlibs6-frost.jpg"); process.exit(0);
 }
 if (ONLY) { const keep = CELLS.filter((c) => ONLY.test(c.name)); CELLS.length = 0; CELLS.push(...keep); }
 // 1. every cell at 1080x1920

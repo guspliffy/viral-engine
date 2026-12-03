@@ -44,7 +44,7 @@
 //   tongue(x,y,len,h,seed,tones,{dir,curl,a}) one fog tongue lying flat on the ground, fogS underside + body + lit core + a lit top rim, its tip curling into a small spiral   fogBand(L,y,h,seed,{off,count,dir,a}) ground fog: 3 layers of such tongues
 //   alder(L,x,yb,ht,wb,seed,{lvl 0 far | 1 mid | 2 near, shade (body), dark, lit, rim}) one crooked bare alder (2-3 bends, fork in the upper third, 3-6 branches, twigs, catkins)   alderWood(L,seed,{yb,off:{a,b,c,band},hs,w,far:{yb,ht},lvlMax}) the far band + 3 rows of value
 //   lanternPool(L,x,y,{w 250,sq,seed}) the warm pool on the ground: painted lightBlobs (screen) over a dim shade, centre 2:1 (POOLS logs each one for the sheet's measure)   fogBank(L,y0,y1,seed)   rings(x,y,r,col,aPeak,{steps,sq,seed}) a painted light (screen blobs)
-//   frost(x,y,R,prog,seed,{skin})   FROST SPREAD ferns (arms, 35-55 deg branches, 6-point stars at the tips)    FROST_T  the eight timings of DESIGN-SETS
+//   frost(x,y,R,prog,seed,{skin,arms,a0,span})   FROST SPREAD lacy fern patch (3 / 2.4 / 1.5 px strokes, tip stars <= 14 px; arms 8 -> 14 and 3 branch levels as R passes 120 px)    FROST_T  the eight timings of DESIGN-SETS
 //   leash(a,b,{t,slack,pulse})   FOG LEASH 10 -> 40 px, 3 strands    floatingFlowers(cx,cy,rx,ry,t,k)   goldCarousel(cx,cy,t,{wrist,prog})   blowout(x,y,k,s)   fistGlow(x,y,k,pulse)   fistFlare(x,y,k,s)
 //   moonPatch(poly,{seed})   MOON PATCH moonlit painted bark (T-C2; was a flat #cfe6ff)    flowerHalo(x,y,k)   fogCrown(x,y,hPx,slump,seed)   fogHands(pts,s,seed)   roadsideFlowers(x0,y,k,chestX,t)   farWindow(x,y,wPx)   droplets(x,y,s)
 //  HOOKS  the people / horse / king / daughters / flower are the other builders'; useProps({ horse, rider, king, girl, flower }) registers a drawer (x, y, h, st) that replaces the grey placeholder (none wired yet).
@@ -533,22 +533,33 @@ function bankPaint(L, poly, topLine, seed, o = {}) {
 
 // ================================================================ EFFECTS (screen px)
 export const FROST_T = [[4.4, "hood wool from the fingertips (3)", 260, 1.2], [25.5, "one line over the knuckles (15)", 120, 0.9], [58.6, "knuckles -> wrist along the gold-thread spiral (36)", 220, 0.5], [65.0, "sleeve, out from each of the king's finger lobes (40)", 300, 1.0], [70.0, "the father's 4 fingertips on the cheek (43)", 40, 0.6], [73.3, "stones and puddle rim where the train passed (45)", 0, 0.3], [78.1, "lashes, 5 white ticks per eye (49)", 0, 0], [89.5, "lashes -> cheek (55)", 180, 1.4]];
-// FROST SPREAD: ferns (arms of branching lines 6-9 px #f4fbff over a 2 px #9fb8f0 edge, branch angles 35-55 deg, 6-point stars 10-14 px at the tips); the skin / wool under them shifts to #9db0d8
+// FROST SPREAD (screen px): a lacy fern patch creeping over the material (skin / wool), never one big icon. Arms of branching lines (35-55 deg side branches, 3 levels at R > 120),
+// strokes 3 / 2.4 / 2 px of M.frost (soft edge, 0.55) under 2.4 / 1.8 / 1.5 px of M.frostL (M.frostL if the mood has it, else M.frost mixed to white); a 0.35 pale veil (M.frost, two soft blobs) under the ferns.
+// Tip stars are 6-point, at most 14 px radius whatever R is (only on arm tips and some twig tips). Arms: o.arms (default 8); at R > 120 the count grows with R (8 + (R-120)/50, up to 14) and the side branches multiply.
+// prog 0..1 grows it: the arms first (0..0.8), the branches follow (level d starts at 0.2 d), the stars open last (0.5..0.9): nothing pops.
+// Arms are uneven (length 0.42-1 R, angle +-0.5 slot) and ~40 % of the side branches are left out, so it reads as a patch, not a snowflake.
+// o { arms, a0 / span (a fan instead of the full circle), skin 0 (no veil), sq (veil squash) }
 export function frost(x, y, R, prog = 1, seed = 1, o = {}) {
-  const arms = o.arms ?? 8, lines = [], stars = []; prog = clamp(prog);
+  prog = clamp(prog); if (prog <= 0.001) return "";
+  const big = R > 120, arms = Math.max(1, Math.min(14, Math.round(Math.max(o.arms ?? 8, big ? 8 + (R - 120) / 50 : 0)))), maxD = big ? 3 : 2, lines = [], stars = [];
+  const FL = M.frostL ?? mix(M.frost, "#ffffff", 0.6), starR = Math.min(14, 4 + 0.07 * R);
   const grow = (x0, y0, ang, len, depth, sd) => {
-    const L = len * prog; if (L < 5) return; const x1 = x0 + Math.cos(ang) * L, y1 = y0 + Math.sin(ang) * L; lines.push([x0, y0, x1, y1, depth]);
-    if (depth < 2) { const nb = depth === 0 ? 4 : 2; for (let i = 1; i <= nb; i++) for (const sg of [-1, 1]) { const u = i / (nb + 1) * 0.95, a2 = ang + sg * (35 + hash(sd + i * 3 + sg) * 20) * Math.PI / 180; grow(lerp(x0, x1, u), lerp(y0, y1, u), a2, len * (depth === 0 ? 0.36 : 0.45) * (1 - u * 0.45), depth + 1, sd + i * 17 + sg * 5); } }
-    if (prog > 0.45) stars.push([x1, y1, (10 + hash(sd) * 4) * Math.min(1, prog * 1.2)]);
+    const g = clamp((prog - 0.2 * depth) / 0.8), L = len * g; if (L < 1.2) return;
+    const x1 = x0 + Math.cos(ang) * L, y1 = y0 + Math.sin(ang) * L; lines.push([x0, y0, x1, y1, depth]);
+    if (depth < maxD) { const nb = (depth === 0 ? 4 + (big ? Math.min(4, Math.floor(R / 100)) : 0) : depth === 1 ? 2 + (big ? 1 : 0) : 1);
+      for (let i = 1; i <= nb; i++) for (const sg of [-1, 1]) { if (hash(sd + i * 11 + sg * 7) < [0.12, 0.38, 0.55][depth]) continue; const u = i / (nb + 1) * 0.95, a2 = ang + sg * (35 + hash(sd + i * 3 + sg) * 20) * Math.PI / 180; grow(lerp(x0, x1, u), lerp(y0, y1, u), a2, len * (depth === 0 ? 0.36 : 0.45) * (1 - u * 0.45), depth + 1, sd + i * 17 + sg * 5); } }
+    const so = clamp((prog - 0.5) / 0.4);
+    if (so > 0 && (depth === 0 || (depth === 1 && hash(sd + 3) > 0.55))) stars.push([x1, y1, starR * (0.65 + hash(sd) * 0.35) * (depth === 0 ? 1 : 0.6) * so]);
   };
   const a0 = o.a0 ?? 0, span = o.span ?? TAU;
-  for (let i = 0; i < arms; i++) grow(x, y, a0 + (i + jit(seed + i, 0.25)) * span / arms, R * (0.8 + hash(seed + i * 2) * 0.2), 0, seed + i * 31);
-  const wd = (d) => [8.5, 7, 6][d];
-  let s = o.skin === 0 ? "" : blob(x, y, R * prog * 0.78, R * prog * 0.78 * (o.sq ?? 1), seed, "#9db0d8", `opacity="0.6"`, 14, 0.14);
-  s += lines.map((l) => `<path d="M${n(l[0])},${n(l[1])} L${n(l[2])},${n(l[3])}" stroke="#9fb8f0" stroke-width="${wd(l[4]) + 4}" stroke-linecap="round"/>`).join("");
-  s += stars.map((t) => [0, 1, 2].map((i) => { const a = i * Math.PI / 3 + 0.2, r = t[2]; return `<path d="M${n(t[0] - Math.cos(a) * r)},${n(t[1] - Math.sin(a) * r)} L${n(t[0] + Math.cos(a) * r)},${n(t[1] + Math.sin(a) * r)}" stroke="#9fb8f0" stroke-width="7" stroke-linecap="round"/>`; }).join("")).join("");
-  s += lines.map((l) => `<path d="M${n(l[0])},${n(l[1])} L${n(l[2])},${n(l[3])}" stroke="#f4fbff" stroke-width="${wd(l[4])}" stroke-linecap="round"/>`).join("");
-  s += stars.map((t) => [0, 1, 2].map((i) => { const a = i * Math.PI / 3 + 0.2, r = t[2]; return `<path d="M${n(t[0] - Math.cos(a) * r)},${n(t[1] - Math.sin(a) * r)} L${n(t[0] + Math.cos(a) * r)},${n(t[1] + Math.sin(a) * r)}" stroke="#f4fbff" stroke-width="3.2" stroke-linecap="round"/>`; }).join("")).join("");
+  for (let i = 0; i < arms; i++) grow(x, y, a0 + (i + jit(seed + i, 0.5)) * span / arms, R * (0.42 + hash(seed + i * 2) * 0.58), 0, seed + i * 31);
+  const wd = (d) => [2.4, 1.8, 1.5, 1.5][d], wu = (d) => [3, 2.4, 2, 2][d];
+  const star = (t) => [0, 1, 2].map((i) => { const a = i * Math.PI / 3 + 0.2, r = t[2]; return `M${n(t[0] - Math.cos(a) * r)},${n(t[1] - Math.sin(a) * r)} L${n(t[0] + Math.cos(a) * r)},${n(t[1] + Math.sin(a) * r)}`; }).join(" ");
+  const grp = (f) => [0, 1, 2, 3].map((d) => { const ls = lines.filter((l) => l[4] === d); return ls.length ? `<path d="${ls.map((l) => `M${n(l[0])},${n(l[1])} L${n(l[2])},${n(l[3])}`).join(" ")}" ${f(d)} fill="none" stroke-linecap="round"/>` : ""; }).join("");
+  const sp = (col, w, op) => stars.length ? `<path d="${stars.map((t) => star(t)).join(" ")}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity="${op}"/>` : "";
+  let s = o.skin === 0 ? "" : blob(x, y, R * prog * 0.7, R * prog * 0.7 * (o.sq ?? 1), seed, M.frost, `opacity="0.2"`, 14, 0.2) + blob(x, y, R * prog * 0.4, R * prog * 0.4 * (o.sq ?? 1), seed + 5, M.frost, `opacity="0.15"`, 12, 0.2);
+  s += grp((d) => `stroke="${M.frost}" stroke-width="${wu(d)}" opacity="0.55"`) + sp(M.frost, 3, 0.55);
+  s += grp((d) => `stroke="${FL}" stroke-width="${wd(d)}"`) + sp(FL, 1.5, 1);
   return s;
 }
 // FOG LEASH: 3-strand twisted thread a (the fist, 10 px) -> b (his mist zone, 40 px). o { t clock, slack 1 (sag 60 px, sway 6 px at 1.5 Hz) .. 0 (taut: straight, one 2 px tremble), pulse 0..1 brightens }

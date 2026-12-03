@@ -32,7 +32,7 @@
 //     glow false      pale ice-blue LK.lightBlobs round the face (alpha 0.18 at the centre); head-turn always gets an underlight blob (under 0 = off)
 //     t 0 (s)  x 540, y 1700 (px: the ORIGIN = the hem's centre on its lowest point; the ribbons hang below it)  k 1 (px per body-sheet px)
 //   m (px): head (face centre), neck (the body's collar point = the tube's root), shoulder (primary), wrist, tip (hand's far end), shoulder2, wrist2, hem, ground, k
-//   EKP.frost(name, x, y, k, rot)  frost1-4, origin = the stem's foot (bottom centre).  EKP.ice(name, x, y, k, rot)  ice1-6, origin = the top centre.
+//   EKP.frost(name, x, y, k, rot, prog 1)  frost1-4, origin = the stem's foot (bottom centre); never over 90 px on screen: a bigger k draws the piece at 90 px + frost() ferns (sets lib) for the rest.  EKP.ice(name, x, y, k, rot)  ice1-6, origin = the top centre.
 //   EKP.arm(o) -> { svg, wrist, tip }  one arm + hand alone: o.arm, x, y (= the shoulder point), k, armRot, hand, handRot, mirror, gripObject, handTo / handU (below).
 //     armLook (3 Dec, MISSING 8): o.t (s, the 1x clock) = LIFE (arm +-2 deg 3.7 s, hand +-3 deg 2.9 s, as the king's primary arm; no drift, the shoulder stays at x, y; wrist / tip include it),
 //     tint (o.tint 0.25, o.mood), moon rim (o.moon [x, y] px | o.moonDir [-0.5, -0.87]) and grain (o.grain) like the king; o.look false = the bare round-1 arm. Add K.fogOver on the board.
@@ -50,6 +50,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as LK from "./legend-erlking-look.mjs";
+import { frost as fernFrost } from "./legend-erlking-sets.mjs";   // frost ferns for what a traced frost piece may not cover (3 Dec fix-libs-6)
 
 const DIR = fileURLToPath(new URL("../../../assets/svg2d/erlking/", import.meta.url));
 const D = Math.PI / 180, TAU = Math.PI * 2;
@@ -352,7 +353,15 @@ export function king(o = {}) {
   return { svg, layers, m };
 }
 
-export function frost(name, x, y, k = 1, rot = 0) { const p = part(nm("frost", String(name).replace(/^frost/, ""))), s = k * SHEET.fog; return `<g transform="${place([x, y], rot, s, s, [p.w / 2, p.h - 8]).tf}">${p.inner}</g>`; }
+// a traced frost piece is never drawn larger than 90 px on screen (its longer side; at close-up scale it read as one clip-art snowflake): a caller asking for more gets the piece at 90 px
+// plus fernFrost() (legend-erlking-sets.mjs frost: lacy ferns, strokes 1.5-3 px) for the rest, centred on the piece. prog 0..1 (default 1) grows ferns and piece together (nothing pops).
+export function frost(name, x, y, k = 1, rot = 0, prog = 1) {
+  const p = part(nm("frost", String(name).replace(/^frost/, ""))), want = Math.max(p.w, p.h) * k * SHEET.fog; prog = Math.max(0, Math.min(1, prog)); if (prog <= 0.001) return "";
+  const cap = Math.min(1, 90 / want), s = k * SHEET.fog * cap * (0.35 + 0.65 * prog), c = place([x, y], rot, s, s, [p.w / 2, p.h - 8]);
+  let g = `<g transform="${c.tf}">${p.inner}</g>`;
+  if (want > 130) { const R = Math.min(500, want * 0.5), ctr = c.map([p.w / 2, p.h / 2]); g = fernFrost(ctr[0], ctr[1], R, prog, 11 + Math.round(want), { skin: 0 }) + g; }
+  return g;
+}
 export function ice(name, x, y, k = 1, rot = 0) { const p = part(nm("ice", String(name).replace(/^ice/, ""))), s = k * SHEET.fog; return `<g transform="${place([x, y], rot, s, s, [p.w / 2, 8]).tf}">${p.inner}</g>`; }
 
 // frame 0 (the hook), FIX 1 (3 Dec, FABLE-SOL-FIT 25-27): the riders + horse stand 86 px further right (hood (594, 730), was (508, 730)), so the face centre is (330, 720) at t 0 (+20 px gain by 1.8 s,
