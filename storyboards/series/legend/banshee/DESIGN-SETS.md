@@ -43,8 +43,11 @@ between them (thatchS, straw strokes).
   shot 15: param `rattle` 0..1, 2-3 px jitter seeded), a Saint Brigid's cross of rushes on a nail above it.
 - Right wall: Nora's BOX BED (an enclosed wooden bed in a recess) X 1.2..2.6, Y 0..0.55 mattress, Z 3.0..4.6, with a red-and-
   cream patchwork quilt (5 colours #c0303a #f0e0c0 #3a6a8a #e09a3a #6a4a7a, stitch dashes), a flat pillow.
-- THE WINDOW: directly above the bed in the right wall, deep stone recess, small (0.6 x 0.75 m, sill at Y 0.95), 4 panes in a
-  wooden frame that opens inward on the left hinge; an iron LATCH (a hook) mid-frame. Params: `open` 0..1 (0 shut, 0.12 = the
+- THE WINDOW: directly above the bed in the right wall, deep stone recess. NUMBERS (director confirms Fable's, DESIGN-PEOPLE
+  rule 0): glass 45 wide x 55 high, bottom edge at Y 1.00; inner sill top Y 0.97, 40 cm deep; mattress top Y 0.55; eaves Y 2.05;
+  rocking chair seat 0.42 / arms 0.64 / back 1.08; stile top stone 0.78. ONE clear lower pane (45 x 38) where her face goes,
+  two small panes above it: no glazing bar ever crosses her eyes or mouth. The casement opens inward on the left hinge;
+  gap 10 cm in shots 17-21, dragged to 18-20 cm by the yank in 21-22; an iron LATCH (a hook) mid-frame. Params: `open` 0..1 (0 shut, 0.12 = the
   crack fingers come through, 0.3 = the tongs gap), `latch` 0..1 (lifting by itself), `fog` 0..1 (her breath on the glass),
   `streaks` 0..1 (wet finger streaks), `face` (the Banshee layer goes BETWEEN outside sky and glass, glass drawn over her with
   a 0.12 white reflection band + the fire's reflection). Deep sill: a candle in a jar (lit until shot 17, `candle` 0..1), later
