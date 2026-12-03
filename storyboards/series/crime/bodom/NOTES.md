@@ -41,6 +41,7 @@
   Sound DONE: SOUND-PICKS.md + 16 new library sounds (commit 2ebc1d8), cards sent to Jonny for takes. People skins builder (teens) running.
 - B8 2004 done (bodom-s3-2004.mjs; out/bodom/sets3/2004/sheet.png; lab/doorway/court read as HK rooms). FIX later: shot 6 gavel tiny
   + judge crowds table; 31 door shaft hidden behind Nils; light-pool rings blobby on lab walls.
+- 17:07 Berlin Jonny: "all sounds are good" -> take 1 of every new sound unless the mix needs another; kantele/jouhikko trimmed in the mix.
 ## BUILD STATE (hand-off, design thread 3 Dec 2026 16:15 Berlin) - the NEXT build thread starts from this block only
 
 - Step: DESIGN DONE (one Fable check FIX 15 -> 6 fix rounds; look in /mnt/project-files/videos/old-cartoon/crime-bodom/design/*-v2.jpg).
