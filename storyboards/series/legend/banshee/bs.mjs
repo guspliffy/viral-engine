@@ -471,22 +471,32 @@ shot("14b", 33.35, 35.75, (u, x) => {
 // D1 fix 3: the arm comes THROUGH the gap: the hand + a long bare forearm in the room, cut by the gap's right edge (the wall), and in the gap a wet grey cloak cuff with drips.
 // wy = the forearm's screen y at the gap, k = px per cm. Draws what lies in the gap too (call between r.back and r.front).
 function gapArm(r, handSvg, wy, k, T, o = {}) {
-  const c = r.window.crack, gx0 = Math.min(c[0].x, c[3].x), gx1 = Math.max(c[1].x, c[2].x), id = `bsGa${GID++}`, ink = "#1b1626", S = o.shift ?? 0;
-  const x0 = gx0 - 14, h0 = 9 * k, h1 = 14 * k, xr = gx1;   // Sol r1 item 3: the sleeve ends AT the gap's right edge (nothing pale crosses the stone jamb)
-  const top = (x) => wy - lerp(h0, h1, clamp((x - x0) / (xr - x0))) / 2, bot = (x) => wy + lerp(h0, h1, clamp((x - x0) / (xr - x0))) / 2;
-  const rag = [[x0, 0.5], [x0 + 10, 0.18], [x0 + 5, 0.62], [x0 + 22, 0.9], [x0 + 12, 1.02]].map(([x, v]) => [x, top(x) + (bot(x) - top(x)) * v]);
-  const pts = [[x0, top(x0)], [(x0 + xr) / 2, top((x0 + xr) / 2)], [xr, top(xr)], [xr, bot(xr)], [(x0 + xr) / 2, bot((x0 + xr) / 2) + 6], ...[...rag].reverse()];
-  let g = `<polygon points="${pts.map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}" fill="#7a8594" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
-  g += `<path d="M${f1(x0 + 30)},${f1(top(x0 + 30) + 10)} L${f1(xr)},${f1(top(xr) + 12)} L${f1(xr)},${f1(top(xr) + 30)} L${f1(x0 + 30)},${f1(top(x0 + 30) + 24)} Z" fill="#9aa6b6" opacity="0.6"/>`;
-  g += `<path d="M${f1(x0 + 30)},${f1(bot(x0 + 30) - 22)} L${f1(xr)},${f1(bot(xr) - 26)} L${f1(xr)},${f1(bot(xr))} L${f1(x0 + 30)},${f1(bot(x0 + 30))} Z" fill="#4b5368" opacity="0.8"/>`;
-  g += [0.2, 0.4, 0.6, 0.8].map((v, i) => { const x = x0 + (xr - x0) * v; return `<path d="M${f1(x)},${f1(top(x) + 4)} q${i % 2 ? 6 : -6},${f1((bot(x) - top(x)) / 2)} 2,${f1(bot(x) - top(x) - 8)}" stroke="#3b4258" stroke-width="3" fill="none" opacity="0.7"/>`; }).join("");
-  // torn hanging strips below the hem and the drips
-  g += [0.3, 0.62, 0.9].map((v, i) => { const x = x0 + (xr - x0) * v, y = bot(x), L = (12 + 7 * i) * k / 15, w = 16 * k / 15; return `<path d="M${f1(x - w)},${f1(y - 3)} L${f1(x + w)},${f1(y - 3)} L${f1(x + 2)},${f1(y + L)} Z" fill="#59627a" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`; }).join("");
-  const dr = [0.2, 0.42, 0.66, 0.9].map((v, i) => { const x = x0 + (xr - x0) * v, ph = frac(T * 0.9 + i * 0.37), y = bot(x) + (30 + 12 * i) * k / 15 + 120 * ph * ph; return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(4 * k / 15)}" ry="${f1(7 * k / 15)}" fill="#dcecff" opacity="${f2(0.9 * (1 - ph))}" stroke="#8fb2e0" stroke-width="1.5"/>`; }).join("");
-  const wet = [0.15, 0.3, 0.5, 0.7, 0.9].map((v, i) => { const x = x0 + (xr - x0) * v; return `<ellipse cx="${f1(x)}" cy="${f1(top(x) + 14 + 9 * (i % 2))}" rx="${f1(5 * k / 15)}" ry="${f1(3.5 * k / 15)}" fill="#e8f2ff" opacity="0.75"/>`; }).join("");
-  const skinDrops = (o.dropsFrom != null ? [0, 1, 2, 3].map((i) => `<ellipse cx="${f1(o.dropsFrom + 70 + 85 * i)}" cy="${f1(wy + (i % 2 ? 14 : -16))}" rx="${f1(4 * k / 15)}" ry="${f1(5.5 * k / 15)}" fill="#e8f2ff" opacity="0.85" stroke="#9fb4d8" stroke-width="1.2"/>`).join("") : "");
-  const rot = o.rot ?? 0;   // deg about the gap's sill point: the arm lies along the sill top (it recedes along the wall at this camera)
-  return `<clipPath id="${id}"><rect x="-2000" y="-400" width="${f1(gx1 + 2000)}" height="3200"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${f2(rot)} ${f1(gx1)} ${f1(wy)})">${handSvg}${skinDrops}${g}${wet}${dr}</g></g>`;
+  // Sol r4 (18 / 20b / 21a): the arm comes IN THROUGH THE GAP. The wet grey cloak sleeve fills the gap opening (crack strip, 50-70 px) at the glass bottom, a long thin pale forearm leaves it at the sill top line, runs down onto the
+  // sill top and joins the wrist (wx = o.dropsFrom, wy) with no cuff block; the sill is a stone slab (lighter top face, darker front face); soft contact shadow under the palm, the fingers and the forearm; wet drops.
+  const c = r.window.crack, id = `bsGa${GID++}`, ink = "#1b1626", P = B.bansheePal("O"), wx = o.dropsFrom ?? 600, gx1 = Math.max(c[1].x, c[2].x), gl = Math.min(c[0].x, c[3].x), gx = (gl + gx1) / 2, yS = 937;
+  // the sill: a stone slab, lighter moonlit top face (far edge brightest), darker front face under the near edge, grain + rim lines
+  const stone = `<defs><linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b79f"/><stop offset="0.5" stop-color="#a39279"/><stop offset="1" stop-color="#7d6c58"/></linearGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4a3d"/><stop offset="1" stop-color="#3a2d27"/></linearGradient></defs>`
+    + `<polygon points="677,${yS + 1} -20,923 -421,1343 677,1381" fill="url(#${id}t)" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
+    + `<polygon points="677,1381 -421,1343 -421,1443 677,1487" fill="url(#${id}f)" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
+    + `<path d="M677,${yS + 4} L-20,926" stroke="#efe4cf" stroke-width="4" opacity="0.75"/><path d="M677,1378 L-421,1340" stroke="#e1d3bb" stroke-width="3" opacity="0.5"/>`
+    + [0.2, 0.42, 0.63, 0.82].map((v, i) => `<path d="M${f1(lerp(677, -330, v))},${f1(lerp(yS + 8, 1330, v))} q${f1(-160 + 40 * i)},${f1(5 - 6 * i)} ${f1(-300 - 20 * i)},${f1(-6)}" stroke="#7d6c58" stroke-width="2" fill="none" opacity="0.5"/>`).join("");
+  // the sleeve in the gap: wet grey cloak filling the crack strip from y 740 to the sill line, torn hem, drips
+  const sx0 = gl + 4, sx1 = gx1 - 2, sy0 = 740, sy1 = yS + 22;
+  let sl = `<polygon points="${f1(sx0)},${sy0} ${f1(sx1)},${sy0} ${f1(sx1)},${f1(sy1 - 6)} ${f1(lerp(sx0, sx1, 0.8))},${f1(sy1 + 8)} ${f1(lerp(sx0, sx1, 0.6))},${f1(sy1 - 4)} ${f1(lerp(sx0, sx1, 0.4))},${f1(sy1 + 10)} ${f1(lerp(sx0, sx1, 0.2))},${f1(sy1 - 2)} ${f1(sx0)},${f1(sy1 + 4)}" fill="#7a8594" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
+    + `<rect x="${f1(sx0 + 3)}" y="${sy0}" width="${f1((sx1 - sx0) * 0.3)}" height="${sy1 - sy0 - 8}" fill="#9aa6b6" opacity="0.55"/><rect x="${f1(sx1 - (sx1 - sx0) * 0.3)}" y="${sy0}" width="${f1((sx1 - sx0) * 0.3 - 2)}" height="${sy1 - sy0 - 8}" fill="#4b5368" opacity="0.7"/>`
+    + [0.35, 0.65].map((v) => `<path d="M${f1(lerp(sx0, sx1, v))},${sy0 + 10} q4,${f1((sy1 - sy0) / 2)} 0,${sy1 - sy0 - 24}" stroke="#3b4258" stroke-width="2.4" fill="none" opacity="0.7"/>`).join("")
+    + [0.25, 0.55, 0.8].map((v, i) => `<ellipse cx="${f1(lerp(sx0, sx1, v))}" cy="${f1(sy0 + 40 + 55 * i + 20 * frac(T * 0.9 + i * 0.37))}" rx="3.2" ry="5.5" fill="#dcecff" opacity="0.85" stroke="#8fb2e0" stroke-width="1.2"/>`).join("");
+  // the forearm: down from the sleeve at the sill line, a bend, then along the sill to the wrist; pale, thin, wet highlight
+  const c2x = Math.min(gx - 10, wx + 70), d = `M${f1(gx)},${yS + 12} C${f1(gx - 2)},${f1(lerp(yS, wy, 0.7))} ${f1(c2x)},${f1(wy)} ${f1(wx + 8)},${f1(wy)}`;
+  const arm = `<path d="${d}" fill="none" stroke="${ink}" stroke-width="47" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${P.skin}" stroke-width="40" stroke-linecap="round"/>`
+    + `<path d="${d}" fill="none" stroke="${P.skinS}" stroke-width="10" stroke-linecap="round" opacity="0.5" transform="translate(7,9)"/><path d="${d}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.55" transform="translate(-9,-7)"/>`;
+  // soft contact shadows on the stone: under the forearm and under the palm and fingers
+  const sh = `<path d="${d}" fill="none" stroke="#1a1226" stroke-width="44" stroke-linecap="round" opacity="0.28" transform="translate(10,20)"/><ellipse cx="${f1(wx - 205)}" cy="${f1(wy + 26)}" rx="225" ry="34" fill="#1a1226" opacity="0.30"/><ellipse cx="${f1(wx - 270)}" cy="${f1(wy + 32)}" rx="150" ry="20" fill="#1a1226" opacity="0.2"/>`;
+  const drops = [0, 1, 2, 3].map((i) => `<ellipse cx="${f1(wx - 60 - 85 * i)}" cy="${f1(wy + (i % 2 ? 22 : -18))}" rx="4" ry="5.5" fill="#e8f2ff" opacity="0.85" stroke="#9fb4d8" stroke-width="1.2"/>`).join("");
+  const dripY = [0.2, 0.6].map((v, i) => `<ellipse cx="${f1(gx + 6 - 10 * i)}" cy="${f1(yS + 40 + 90 * v + 30 * frac(T * 0.8 + i * 0.5))}" rx="3.4" ry="5.2" fill="#dcecff" opacity="0.8"/>`).join("");
+  const clip = `<clipPath id="${id}"><polygon points="${f1(gl)},240 ${f1(gx1)},240 ${f1(gx1)},1500 -2000,1500 -2000,${yS - 1} ${f1(gl)},${yS - 1}"/></clipPath>`;
+  if (o.part === "stone") return stone;
+  return `${o.part === "arm" ? "" : stone}${clip}<g clip-path="url(#${id})">${sh}${sl}${arm}${handSvg}${drops}${dripY}</g>`;
 }
 // ---- 15a three knocks on the glass
 const K15a = { x: 2.2, y: 1.1, z: 3.62, yaw: 90, f: 1430, h0: 956 };
@@ -536,7 +546,7 @@ shot("16", 37.20, 39.60, (u, x) => {
 const K17 = { x: 1.6, y: 1.25, z: 3.5, yaw: 75.82, f: 1671, h0: 809 };
 shot("17", 39.60, 41.70, (u, x) => {
   const T = x.t, p = BS.lightState(u < 1.2 ? "night-calm" : "night-threat");
-  const r = BS.room(K17, T, { ...p, latch: tr([[0, 0], [0.3, 1]], u), open: tr([[0.3, 0], [0.9, 0.12]], u), lean: tr([[0.9, 0], [1.2, 1]], u), candle: u < 1.2 ? 1 : 0, smoke: tr([[1.2, 0], [2.1, 1]], u), breath: clamp((u - 0.9) / 0.4) });
+  const r = BS.room(K17, T, { ...p, latch: tr([[0, 0], [0.3, 1]], u), open: tr([[0.3, 0], [0.9, 0.25]], u), lean: tr([[0.9, 0], [1.2, 1]], u), candle: u < 1.2 ? 1 : 0, smoke: tr([[1.2, 0], [2.1, 1]], u), breath: clamp((u - 0.9) / 0.4) });
   let lock = "";
   if (u >= 1.3 && u <= 2.0) {
     const c = r.window.crack, gx = (c[0].x + c[3].x) / 2, gy = (c[0].y + c[3].y) / 2 + 100;
@@ -547,16 +557,16 @@ shot("17", 39.60, 41.70, (u, x) => {
 // ---- 18 long white fingers curl in through the gap and feel along the sill toward Nora's bed
 const K18 = { x: 2.05, y: 1.55, z: 3.6, yaw: 88.24, f: 975, h0: 307 };
 // Sol r1 item 3: at K18 the sill top recedes along the wall (its back edge runs (18,1008) -> (640,1124): slope 0.187 = 10.6 deg). The arm lies ON the sill top: 55 px in front of that edge at the gap (y 1181 at x 677), rotated 10.8 deg about the gap, clipped at the gap's right edge.
-const YG = 1181, ROT18 = 10.8, palmAt = (dx) => { const a = ROT18 * Math.PI / 180, d = 677 - (600 + dx); return { x: 677 - d * Math.cos(a), y: YG - d * Math.sin(a) }; };
+const YG = 1200, ROT18 = 0, palmAt = (dx) => ({ x: 600 + dx, y: YG });   // Sol r4 (18/20b/21a): the wrist lies on the sill top at y 1200; the forearm comes down from the gap (gapArm)
 shot("18", 41.70, 43.70, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
-  const r = BS.room(K18, T, { ...p, open: 0.12, latch: 1 });
+  const r = BS.room(K18, T, { ...p, open: 0.25, latch: 1 });
   // gap (643, 936), sill foot (643, 980); the palm lies on the sill, fingers to screen-left (ang -90)
   const reach = 90 * (E((u - 1.0) / 0.25) + E((u - 1.25) / 0.25) + E((u - 1.5) / 0.3)), lobes = [0, 1, 2].map((i) => 1.5 * 15 * Math.sin(Math.PI * clamp(((u - 1.0) % 0.25) / 0.25 + 0.0 - 0.1 * i)));
   const tap = Math.max(Math.sin(Math.PI * clamp((u - 1.80) / 0.1)), Math.sin(Math.PI * clamp((u - 1.90) / 0.1))) * 0.6;
   let hand, wx, wyy;
-  if (u < 0.7) { wx = lerp(760, 600, E(u / 0.7)); wyy = YG; hand = B.bansheeHand({ pose: "BH2", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 42, curl: [E((u - 0.4) / 0.3), E((u - 0.45) / 0.3), E((u - 0.5) / 0.3)].map((v) => 0.6 * v), owner: "bs18a" }); }
-  else { wx = 600 - reach; wyy = YG + 7 * E((u - 0.7) / 0.3); hand = B.bansheeHand({ pose: "BH3", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 42, lift: lobes.map((v) => v / 15), curl: [tap, 0, 0], owner: "bs18b" }); }
+  if (u < 0.7) { wx = lerp(680, 600, E(u / 0.7)); wyy = lerp(1010, YG, E(u / 0.7)); /* Sol r4: the wrist comes down out of the gap onto the sill (never slides in across the jamb) */ hand = B.bansheeHand({ pose: "BH2", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 0, curl: [E((u - 0.4) / 0.3), E((u - 0.45) / 0.3), E((u - 0.5) / 0.3)].map((v) => 0.6 * v), owner: "bs18a" }); }
+  else { wx = 600 - reach; wyy = YG + 7 * E((u - 0.7) / 0.3); hand = B.bansheeHand({ pose: "BH3", light: "O", ts: -1, sleeve: false, k: 15, ang: -90, x: wx, y: wyy, fore: 0, lift: lobes.map((v) => v / 15), curl: [tap, 0, 0], owner: "bs18b" }); }
   return push(lerp(1.0, 1.03, E(u / x.dur)), 640, 940, () => r.outside + r.back + gapArm(r, hand.svg, wyy, 15, T, { dropsFrom: wx, rot: ROT18 }) + r.front + r.light);
 }, NOCAP);
 // the iron tongs with the comb at their tips: tips at (tx, ty), pointing along (dx, dy); k px per cm
@@ -599,22 +609,22 @@ shot("20a", 45.90, 47.30, (u, x) => {
 // ---- 20b the hand lies open on the sill, waiting; the comb comes to it
 shot("20b", 47.30, 48.42, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
-  const r = BS.room(K18, T, { ...p, open: 0.12, latch: 1 });
+  const r = BS.room(K18, T, { ...p, open: 0.25, latch: 1 });
   const rip = [0, 1, 2].map((i) => Math.sin(Math.PI * clamp((u - 0.6 - i * 0.04) / 0.27)) * 0.5);
-  const hand = B.bansheeHand({ pose: "BH4", light: "O", ts: -1, fore: 42, sleeve: false, k: 15, ang: -90, x: 600, y: YG, curl: rip, owner: "bs20b" });
-  const e = u / 1.12, pa = palmAt(0), tx = lerp(477, pa.x - 43, e), ty = lerp(1700, pa.y + 95, e), tg = 1.5 * 15 * Math.sin(2 * Math.PI * 6 * T);
+  const hand = B.bansheeHand({ pose: "BH4", light: "O", ts: -1, fore: 0, sleeve: false, k: 15, ang: -90, x: 600, y: YG, curl: rip, owner: "bs20b" });
+  const e = u / 1.12, pa = palmAt(0), tx = lerp(477, pa.x - 100, e), ty = lerp(1700, pa.y + 30, e), tg = 1.5 * 15 * Math.sin(2 * Math.PI * 6 * T);
   const tg2 = tongsAt(tx + tg * 0.3, ty + tg, 80 / 620, -1, 15, { heat: 0.6 });   // the comb stays in the tong tips (same state in 21a); drawn before the hand so the fingers close over it
-  return push(1.03, 640, 940, () => r.outside + r.back + tg2 + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600, rot: ROT18 }) + r.front + r.light);
+  return push(1.03, 640, 940, () => r.outside + r.back + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600, part: "stone" }) + tg2 + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600, part: "arm" }) + r.front + r.light);
 }, NOCAP);
 // ---- 21a the hand snaps shut on the comb, faster than anything, and yanks
 shot("21a", 48.42, 48.97, (u, x) => {
   const T = x.t, p = BS.lightState("night-threat");
-  const op = tr([[0.23, 0.12], [0.33, 0.32]], u), r = BS.room(K18, T, { ...p, open: op, latch: 1 });
+  const op = tr([[0.23, 0.25], [0.33, 0.32]], u), r = BS.room(K18, T, { ...p, open: op, latch: 1 });
   const sn = E((u - 0.13) / 0.10), out = 35 * 15 * E((u - 0.23) / 0.10), shk = u >= 0.13 && u < 0.13 + 4 / 30 ? 6 * Math.sin(u * 120) : 0;
-  const hand = B.bansheeHand({ pose: "BH4", snap: sn, light: "O", ts: -1, fore: 42, sleeve: false, k: 15, ang: -90, x: 600 + out * 0.2, y: YG, owner: "bs21a" });
+  const hand = B.bansheeHand({ pose: "BH4", snap: sn, light: "O", ts: -1, fore: 0, sleeve: false, k: 15, ang: -90, x: 600 + out * 0.2, y: YG, owner: "bs21a" });
   const pa = palmAt(out * 0.2), pa0 = palmAt(0), tgc = 1.5 * 15 * Math.sin(2 * Math.PI * 6 * T) * (1 - E(u / 0.13));   // the comb stays clamped in the tong tips across the cut (jaws closed, tips on the palm); the fist then closes over it and the tips follow the fist
-  const tg2 = tongsAt(pa.x - 43 + tgc * 0.3 * 0, pa.y + 95 + tgc * 0, 80 / 620, -1, 15, { heat: 0.6 });
-  return cam(1.03, 640, 940, shk, 0, () => r.outside + r.back + tg2 + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600 + out * 0.2, rot: ROT18 }) + r.front + r.light);
+  const tg2 = tongsAt(pa.x - 100 + tgc * 0.3 * 0, pa.y + 30 * (1 - E(u / 0.13)), 80 / 620, -1, 15, { heat: 0.6 });   // Sol r4: the comb centre sits on the palm centre at u 0.13, the fingers close over it, the tips follow the fist
+  return cam(1.03, 640, 940, shk, 0, () => r.outside + r.back + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600 + out * 0.2, part: "stone" }) + tg2 + gapArm(r, hand.svg, YG, 15, T, { dropsFrom: 600 + out * 0.2, part: "arm" }) + r.front + r.light);
 }, NOCAP);
 // ---- 21b Nora is pulled toward the window; Granny grabs her round the waist
 const K21b = { x: 1, y: 1.05, z: 1.3, yaw: 31.5, f: 1309, h0: 970 };
@@ -880,7 +890,7 @@ shot("36", 84.27, 88.17, (u, x) => {
     W: { R: [lerp(-24.4, -28.3, kb), lerp(38.7, 35.3, kb), lerp(43.7, 43, kb)], L: [lerp(-16, -14.9, kb), lerp(38, 36, kb), lerp(40.3, 45.8, kb)] }, H: { R: "grip", L: "grip" } });
   const nr = NO(cn, nst, T);
   const g2 = B.granny({ ...gst, x: cg.x, y: cg.y, k: cg.k, t: T, breathe: 1 }, T).svg, hh = nr.A.L.hold ?? nr.A.L;
-  return push(lerp(1.0, 1.12, E(u / x.dur)), 450, 1100, () => r.outside + her + r.back + r.front + gr.svg + nr.svg + overlayHand(g2, hh.x + 6, hh.y + 6, 80) + r.light);
+  return cam(lerp(1.0, 1.03, E(u / x.dur)), 540, 960, 0, -90, () => r.outside + her + r.back + r.front + gr.svg + nr.svg + overlayHand(g2, hh.x + 6, hh.y + 6, 80) + r.light);   // Sol r4 (36): pulled back and lowered so Nora's knees, shins and the floor line are in frame (the zoom-in is gone)
 }, cap(330));
 // ---- 37 Nora's eyes close; behind her the face leaves the glass... and the latch lifts by itself
 const K37 = { x: -2.2, y: 0.75, z: 3, yaw: 83.19, f: 2879, h0: 1150 };
