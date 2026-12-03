@@ -140,3 +140,66 @@ export function grain(seed = 1, a = 0.06) {
   return s;
 }
 export { INK, W, H, n, lerp, clamp, hash, mix };
+
+// ---- ADDED by the king builder (T-K1, 3 Dec 2026): painterly figure helpers, shared by the king and (later) the daughters. Nothing above changed.
+//   LK.smoothPath(pts, closed, ten)   Catmull-Rom through [x,y] points -> path d (ten 0.5 = round, 0.3 = tighter)
+//   LK.taper(pts, w0, w1, swell, seed)  a brush stroke along a centreline: filled path d whose width runs w0 -> w1 and SWELLS by `swell` mid-stroke
+//                                       (seeded wobble of the width: never an even tube). Fill it with the stroke colour.
+//   LK.paint(pts, o)                  a painted form from a closed outline: shade base, lit shape pushed toward the moon (one hard shade crescent on the
+//                                       far side), 2-3 tone patches inside, an inner moon-rim crescent, swelling ink on top. o { id (unique clip id, required),
+//                                       fill, shade, rim, side (+1 moon screen-right), off (shade width), rimW, cols (patch colours), np, pa, seed, ink (width;
+//                                       0 = none), kd (ink dash scale), ten, extra (svg drawn inside the clip: folds, dabs) }
+const f2 = (v) => Math.round(v * 100) / 100, pt2 = (p) => `${f2(p.x ?? p[0])},${f2(p.y ?? p[1])}`;
+export function smoothPath(pts, closed = true, ten = 0.5) {
+  const N = pts.length; if (N < 3) return "M" + pts.map(pt).join("L") + (closed ? "Z" : "");
+  const P = (i) => closed ? pts[(i + N) % N] : pts[Math.max(0, Math.min(N - 1, i))], X = (p) => p.x ?? p[0], Y = (p) => p.y ?? p[1];
+  let d = `M${pt2(pts[0])}`; const last = closed ? N : N - 1;
+  for (let i = 0; i < last; i++) { const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    d += `C${f2(X(p1) + (X(p2) - X(p0)) * ten / 3)},${f2(Y(p1) + (Y(p2) - Y(p0)) * ten / 3)} ${f2(X(p2) - (X(p3) - X(p1)) * ten / 3)},${f2(Y(p2) - (Y(p3) - Y(p1)) * ten / 3)} ${pt2(p2)}`; }
+  return d + (closed ? "Z" : "");
+}
+export function taperPts(pts, w0, w1, swell = 0, seed = 1) {
+  const N = pts.length, L = [], R = [], X = (p) => p.x ?? p[0], Y = (p) => p.y ?? p[1];
+  for (let i = 0; i < N; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = X(b) - X(a), dy = Y(b) - Y(a), l = Math.hypot(dx, dy) || 1, s = i / Math.max(1, N - 1);
+    const w = Math.max(0.05, (lerp(w0, w1, s) + swell * Math.sin(Math.PI * s) * (0.7 + 0.6 * hash(seed + i * 3.3))) / 2);
+    L.push([X(pts[i]) - dy / l * w, Y(pts[i]) + dx / l * w]); R.push([X(pts[i]) + dy / l * w, Y(pts[i]) - dx / l * w]);
+  }
+  return L.concat(R.reverse());
+}
+export const taper = (pts, w0, w1, swell = 0, seed = 1) => smoothPath(taperPts(pts, w0, w1, swell, seed), true, 0.4);
+export function paint(pts, o = {}) {
+  const ten = o.ten ?? 0.5, d = smoothPath(pts, true, ten), side = o.side ?? 1, off = o.off ?? 2, rw = o.rimW ?? 0, X = (p) => p.x ?? p[0], Y = (p) => p.y ?? p[1];
+  const xs = pts.map(X), ys = pts.map(Y), bx = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], sh = (dx, dy) => smoothPath(pts.map((p) => [X(p) + dx, Y(p) + dy]), true, ten);
+  let s = `<clipPath id="${o.id}"><path d="${d}"/></clipPath><path d="${d}" fill="${o.shade ?? o.fill}"/><g clip-path="url(#${o.id})">`;
+  if (o.shade) s += `<path d="${sh(side * off, -off * 0.3)}" fill="${o.fill}"/>`;
+  if (o.cols) s += patches(bx, o.cols, o.seed ?? 1, o.np ?? 3, o.pa ?? 0.3);
+  if (o.extra) s += o.extra;
+  if (rw > 0 && o.rim) s += `<path fill-rule="evenodd" d="M${f2(bx[0] - 99)},${f2(bx[1] - 99)}H${f2(bx[2] + 99)}V${f2(bx[3] + 99)}H${f2(bx[0] - 99)}Z ${sh(-side * rw, rw * 0.35)}" fill="${o.rim}"/>`;
+  s += `</g>`;
+  if (o.ink !== 0) s += ink(d, o.ink ?? 0.8, o.seed ?? 1, o.kd ?? 0.25);
+  return s;
+}
+
+// ---- PEOPLE palette (EP builder T-P1, 3 Dec 2026): ADDED keys only, same [relief, calm, threat] scheme; no existing value changed.
+// Clothes and faces of the father, Lukas and the mother (DESIGN-PEOPLE 3-5), so the people lib takes every colour from M.
+Object.assign(MOODS, {
+  shirt: ["#fbe8c4", "#eadcd0", "#b4c4d4"], shirtS: ["#c89a88", "#a890a8", "#6a7a98"],
+  breech: ["#d8ac72", "#b8987e", "#5a6a7a"], breechS: ["#9a6a4a", "#7a6070", "#34405a"],
+  boot: ["#3a2026", "#2b1d2c", "#141a28"], bootL: ["#7a4a3a", "#5a4054", "#2e3c50"], bootTop: ["#8a4a26", "#6a3a32", "#33384a"],
+  coatS: ["#5a3428", "#43303e", "#1c2838"],
+  hatL: ["#7a4a40", "#5a4060", "#34405a"], band: ["#e0902f", "#c9772e", "#8a8a80"],
+  beard: ["#4a2a1a", "#3a2416", "#1e2030"], beardL: ["#8a5a36", "#6b4a3e", "#3a4658"], grey: ["#b0a0a0", "#8a7f86", "#8090a0"],
+  straw: ["#f4c868", "#d9b25a", "#a8b4b0"], strawS: ["#b8803a", "#a8823a", "#5a6a78"],
+  trous: ["#6a4a44", "#4e4050", "#232c40"], shoe: ["#3a2a2a", "#2e2432", "#141a26"],
+  bodice: ["#d86048", "#c35846", "#7a4a6a"], bodiceS: ["#82304a", "#6a284c", "#3a2a4a"],
+  skirt: ["#3c4c98", "#2e3a78", "#1a2a4a"], skirtS: ["#232a62", "#1c2256", "#0e1a30"],
+  apron: ["#fff0d6", "#eadccc", "#b8c8d4"], apronS: ["#d8b898", "#b0a0b4", "#7a8aa0"], cap: ["#fff4d0", "#f5e5c0", "#c8d8e4"],
+  mHair: ["#a8703a", "#8a5a2e", "#3a3a4a"], mHairS: ["#6a4020", "#5a3a2a", "#222838"],
+  lip: ["#c05a50", "#a5463f", "#6a5a7a"], mouthIn: ["#5a1a26", "#4a1a2a", "#1e1428"], tooth: ["#fff4e8", "#f0eaf0", "#e6edf2"],
+  irisF: ["#5a3418", "#3a2416", "#2a2a3a"], irisL: ["#5a88b8", "#4a6a9a", "#6a90b8"], irisM: ["#6a4a24", "#5a4020", "#3a3a48"],
+  eyeW: ["#fff4e6", "#f3ede6", "#e6eef6"], flush: ["#ff6040", "#e0503a", "#9a6a8a"], clasp: ["#d8d0d0", "#a9a7b0", "#a8b8c8"],
+  rimC: ["#ffd8b8", "#cfe6ff", "#bfe9ff"], warm: ["#ffb060", "#ffa040", "#ff9a3a"],
+  mitten: ["#f0304a", "#d8402f", "#b03a5a"], wool: ["#f4e4c8", "#eadfc8", "#c4d0dc"],
+});
+mood(TH);
