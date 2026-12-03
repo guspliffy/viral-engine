@@ -5,6 +5,9 @@ Claude never posts. The producer posts by hand and labels the video as AI conten
 
 ## The post pack (on every delivery and every "go", unasked)
 
+Deliver ONE video: the subtitled final (producer, 28 Nov + 3 Dec 2026: "why did you send a version without subs?").
+A no-subs render is internal only (clean cover reference frames), never attached or left in project files.
+
 Every delivery message, and the reply to the producer's go on a video, ends with one copy-paste block:
 
 ```
