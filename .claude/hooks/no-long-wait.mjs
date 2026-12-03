@@ -3,12 +3,31 @@
 // 5-minute prompt cache: a Bash call that keeps the agent waiting longer (a render in the foreground, or
 // `timeout 590 bash -c 'while pgrep ...; do sleep 15; done'`) lets it expire, and the next step writes the agent's
 // whole context again (6 videos measured: 85 such rewrites, ~$0.3-0.6 each for a builder at 200-380k, $2-3 for Fable
-// or an Opus helper). PreToolUse on Bash, inside subagents only (the thread runs on the 1-hour cache): refuses a
+// or an Opus helper). PreToolUse on Bash. Inside subagents (the thread runs on the 1-hour cache) it refuses a
 // foreground call with a Bash timeout over 280 s or a `sleep` over 270 s and says what to do instead.
 const MAX_MS = 280000, MAX_SLEEP = 270;
 
+// The thread itself (no agent_id, 3 Dec 2026 late read, cost.md "Typed agents and the model per role"): it sits at
+// 150-380k, so every poll step re-reads all of it (Finish Bodom ran 10 sleep/until polls). Its background jobs and
+// the farm run wake it when done, so a foreground wait loop or a sleep of 60 s or more is refused there.
+export function threadVerdict(input) {
+  if (input.agent_id || input.tool_name !== "Bash") return null;
+  const t = input.tool_input || {};
+  if (t.run_in_background) return null;
+  const cmd = String(t.command || "");
+  const sleeps = [...cmd.matchAll(/\bsleep\s+(\d+)/g)].map((m) => Number(m[1]));
+  const loop = /\b(while|until)\b[\s\S]*\bsleep\b/.test(cmd);
+  if (!loop && !sleeps.some((s) => s >= 60)) return null;
+  return (
+    "Refused: the thread does not wait in a loop; each poll step re-reads its whole context (docs/rules/cost.md " +
+    "\"No polling\"). Start the job with run_in_background: true (its end wakes you), or for the farm/CI end the " +
+    "turn: the run's end wakes the thread. Do other work or end the turn meanwhile."
+  );
+}
+
 export function verdict(input) {
-  if (!input.agent_id || input.tool_name !== "Bash") return null;
+  if (!input.agent_id) return threadVerdict(input);
+  if (input.tool_name !== "Bash") return null;
   const t = input.tool_input || {};
   if (t.run_in_background) return null;
   const cmd = String(t.command || "");

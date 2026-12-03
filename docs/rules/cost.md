@@ -235,6 +235,34 @@ Expected per video (estimate, judged on the next new video's cost lines): look l
 prompt $60-90 and 3-5 h less, hand-over
 at 200k ~$30-40 less, farm ~2 h less. Judged on: no design thrown away, no PNG dragged by Jonny, no thread past 220k, render under 20 min.
 
+## Typed agents and the model per role (3 Dec 2026 late read, ON TRIAL)
+
+Measured on Erlking ($206) + Bodom ($212), 10 threads, each thread's own per-model usage (list price):
+Opus $258 (62 %), Sonnet $122 (29 %), Fable $35 (8 %). Opus alone: cache re-reads ~$169, output ~$58, cache writes
+~$51. Restyle Erlking + Finish Bodom spawned 34 builders, 12 of them with `model: opus`, and 7 more agents as
+`claude`/general-purpose on Opus, because the typed agents were missing.
+
+1. **The typed agents load in every thread.** Threads start in `/home/user` with the repo beside it, so Claude Code
+   never reads `.claude/agents` at start; `register_repo_root` does not add them later (tested 3 Dec: "Agent type
+   'clerk' not found" after it). The environment's Setup script installs them in `~/.claude/agents` before the
+   thread starts: `curl -fsSL https://raw.githubusercontent.com/guspliffy/viral-engine/main/tools/setup/cloud-setup.sh | bash`
+   (`tools/setup/cloud-setup.sh`; `tools/hooks/selftest.mjs` checks it lists every agent file).
+2. **The model per role is enforced** by `.claude/hooks/agent-model.mjs` (PreToolUse on Agent): builder and clerk
+   never on Opus or Fable; a `claude`/general-purpose agent must name its model (it would inherit Opus), and Sonnet
+   when its prompt gives it the builder or clerk role. Opus stays for helpers, Fable for creative-director.
+   `opus-ok: <Jonny's words>` in the prompt only when Jonny asked for a bigger model.
+
+3. **The thread never waits in a loop** (Jonny's pick, 3 Dec late): `.claude/hooks/no-long-wait.mjs` now also
+   refuses, in the thread itself, a foreground `while`/`until` loop with `sleep` or a `sleep` of 60 s or more
+   (Finish Bodom: 10 polls at ~300k+). Background jobs and the farm run wake the thread when done.
+4. **Overview looks at half size** (Jonny's pick, 3 Dec late): `node tools/preview.mjs <img>` writes
+   `<name>.half.jpg` (~0.7k tokens instead of ~1.8k for a 1080x1920 sheet; Restyle Erlking read 45 images in its own
+   thread). Use it to see what a sheet shows and pick the cells; open the full image for every cell you judge, so
+   judging keeps full detail.
+
+Expected per video (estimate): ~$8-10 from typed agents starting at 8-10k instead of 40-48k, ~$6 from no Opus
+builders, ~$3-5 from no polls and half-size overviews. Judged on the next new video: no "Agent type not found", no Opus builder in the cost lines.
+
 ## The trial
 
 - Starts with the next new video; the five running on 2 Dec (Mano Peluda, Bloody Mary, Aufhocker, Villisca, Setagaya)
