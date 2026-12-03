@@ -384,6 +384,25 @@ at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 
 ## The Sol check: glitches and logic before the full render (Jonny, 18 Nov 2026, on trial)
 
+> **Since 3 Dec 2026 (Jonny, ON TRIAL from the next new video): Sol per part, before the draft; no Sol round after
+> it; the draft is the final.** Jonny: "id like to have most item fixed before the first sol round. maybe we should
+> cut the post draft sol rounds because they seem really expensive we should catch all bugs and glitches already
+> before the draft. optimally the first draft is glitch free and we can use the draft to upload because i rarely see
+> a difference in quality between the draft and the full render." Why: the story is locked shot by shot before any
+> build (2 Dec), so Sol no longer risks checking something he will change; Sol itself costs no Claude tokens, while
+> every post-draft round paid fresh builders to reload the board and libs. The order now:
+> 1. **Per part (~15 shots):** the part's builder runs armcheck, headcheck and precheck on its shots, renders the
+>    part's strips (`tools/svg2d/strips.mjs`, shot cache) including the cut into the next part's first shot, and a
+>    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). The same
+>    builder fixes the list in the same context, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
+>    One go from Jonny, asked with the story lock, covers every part check of the video.
+> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, 1.05x, precheck clean
+>    over the whole film (CUT_POP and the other cross-shot checks). It goes to Jonny as the video, not as a rough cut.
+> 3. **No Sol round after the draft** unless Jonny asks or sees a glitch himself; then only the named shots are fixed
+>    and re-rendered from the cache.
+> 4. **His OK on the draft = delivery:** no separate full render; covers, post pack and PRs follow.
+> The steps below stay for a video started before 3 Dec and for a Sol round Jonny asks for.
+
 Jonny, 18 Nov 2026: "rough draft to me for story check, if the story is approved, send it to codex sol xhigh to check
 for bugs, glitches and logic issues. then fix the bugs, glitches, send to sol again, if approved full render." The
 same day a draft reached him with 27 glitches a Sol check had already listed "for polish", and he asked why they were
