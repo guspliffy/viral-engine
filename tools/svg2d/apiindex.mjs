@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, "../.."), LIB = join(HERE, "lib"), API = join(HERE, "API.md");
-const SHARED = ["captions", "limbs", "legend", "oldcel", "oldcel3d"].map((n) => `${n}.mjs`);
+const SHARED = ["captions", "contacts", "limbs", "legend", "oldcel", "oldcel3d"].map((n) => `${n}.mjs`);
 const KW = new Set(["return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "else", "do", "instanceof", "yield", "await"]);
 
 // Scanner: returns the source with strings, comments, regex literals and template text blanked (same length, newlines kept),

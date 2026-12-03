@@ -544,6 +544,7 @@ This paper is only worth its length if old mistakes stop coming back. So, in the
 | Bloody Mary (1 Dec) | Opus (Fable people v5-v7 after Jonny's notes) | yes | 15 (7 blocking): FAILED the 7-or-fewer line | yes, 12 (then v3 + v4 by the director) | 40 (31 blocking; r2 37, 20 blocking) | 6 lines (fear face, wet locks, glass + mirrors, neck on close heads, bumps under cloth) + 5 read-as rows |
 | Villisca (1 Dec) | Opus | yes | 8 (merged by root cause; item 2 alone spans 15 shots), FAIL by the trial rule | yes, 2 | 34 (one round; walks without steps 4, hand on prop 7, sleepers propped up 3, crowd copies of a main character 2 NEW, prop not matching between angles 2 NEW, caption over the action 2) | 2 (A11 threat as parts only, A2 ceiling from below), added after the fix is confirmed |
 | Setagaya (1 Dec) | Opus (Fable faces pass after r2) | yes | 15 (all 6 models + every opening angle) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) | 40 (one round; 17 arms/legs/body joins, 9 picture vs line timing, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
+| Tiktik (2 Dec) | Fable people (Sol creature ref), Opus sets | yes | 15 (people 10, sets 4, combined 1) | no (Sonnet r2 + Opus senior r3 for the held face) | 26 (one round, 3 blocking: floating blade, elbow flip, salt path) | 0 |
 
 From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
 

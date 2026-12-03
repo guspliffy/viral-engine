@@ -1,0 +1,23 @@
+// Self-test for tools/svg2d/cutcheck.mjs: continuity across a cut, modelled on real Sol round-1 items.  node tools/svg2d/cutcheck-selftest.mjs
+import { side, judgeCut } from "./cutcheck.mjs";
+let bad = 0; const want = (name, got, w) => { if (got !== w) { bad++; console.error(`FAIL ${name}: got "${got}", want "${w}"`); } };
+const k = (A, B) => judgeCut(side(A), side(B)).map((f) => f.kind).join(" ");
+const sill = { id: "sill", a: [300, 1200], b: [800, 1200] };
+const bowl = (p) => ({ id: "bowl", k: 1, o: [0, 0], at: [540, 1170], base: [540, 1200], grip: [540, 1180], ...p });
+const hand = (p) => ({ owner: "mama.R", k: 1, o: [0, 0], wrist: [540, 1100], tip: [540, 960], grip: [540, 1030], pose: "hold", ...p });
+const arm = (p) => ({ owner: "mama.R", k: 1, o: [0, 0], shoulder: [500, 800], elbow: [520, 950], wrist: [540, 1100], headH: 200, ...p });
+want("same on both sides", k({ props: [bowl({ on: "sill" })], surfaces: [sill] }, { props: [bowl({ on: "sill", at: [300, 1000], base: [300, 1030] })], surfaces: [sill] }), "");
+want("Perchta FIX 19: bowl on the sill, then in Mama's hands", k({ props: [bowl({ on: "sill" })], surfaces: [sill] }, { props: [bowl({ heldBy: "mama.R" })], hands: [hand()] }), "CUT_HOLDER");
+want("Perchta FIX 4: from Leni's hands to Perchta's", k({ props: [bowl({ heldBy: "leni.R" })] }, { props: [bowl({ heldBy: "perchta.L" })] }), "CUT_HOLDER");
+want("a falling cup lands", k({ props: [bowl({ free: "falling" })] }, { props: [bowl({ on: "sill" })], surfaces: [sill] }), "");
+want("Perchta FIX 11: door open in the wide, shut in the close-up", k({ props: [bowl({ id: "door", free: "hinged", state: "open" })] }, { props: [bowl({ id: "door", free: "hinged", state: "shut" })] }), "CUT_STATE");
+want("Bloody Mary FIX 19: the prop vanishes while the hand stays", k({ props: [bowl({ heldBy: "mama.R" })], hands: [hand()] }, { props: [], hands: [hand()] }), "CUT_GONE");
+want("Barber FIX 13: an empty fist after the cut", k({ props: [], hands: [hand()] }, { props: [bowl({ heldBy: "mama.R" })], hands: [hand()] }), "CUT_NEW");
+want("Mano FIX 20 / El Coco FIX 6: hand high, then low after the cut", k({ hands: [hand({ wrist: [540, 700], tip: [540, 560], grip: [540, 630] })], arms: [arm({ wrist: [540, 700], elbow: [560, 760] })] }, { hands: [hand()], arms: [arm()] }), "CUT_REACH");
+want("reverse angle: same reach mirrored", k({ hands: [hand()], arms: [arm()] }, { hands: [hand({ wrist: [400, 1100], tip: [400, 960], grip: [400, 1030] })], arms: [arm({ shoulder: [440, 800], elbow: [420, 950], wrist: [400, 1100] })] }), "");
+want("hand grip -> open", k({ hands: [hand()] }, { hands: [hand({ pose: "open" })] }), "CUT_POSE");
+const head = (rot) => ({ owner: "coco", k: 1, o: [0, 0], head: [540, 600], headH: 200, headW: 160, rot });
+want("El Coco FIX 7: folded over, then upright", k({ heads: [head(55)] }, { heads: [head(5)] }), "CUT_TILT");
+want("mirrored reverse angle keeps the tilt", k({ heads: [head(20)] }, { heads: [head(-22)] }), "");
+console.log(bad ? `cutcheck selftest: ${bad} FAIL` : "cutcheck selftest ok");
+process.exit(bad ? 1 : 0);

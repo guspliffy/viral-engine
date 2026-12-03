@@ -384,6 +384,25 @@ at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 
 ## The Sol check: glitches and logic before the full render (Jonny, 18 Nov 2026, on trial)
 
+> **Since 3 Dec 2026 (Jonny, ON TRIAL from the next new video): Sol per part, before the draft; no Sol round after
+> it; the draft is the final.** Jonny: "id like to have most item fixed before the first sol round. maybe we should
+> cut the post draft sol rounds because they seem really expensive we should catch all bugs and glitches already
+> before the draft. optimally the first draft is glitch free and we can use the draft to upload because i rarely see
+> a difference in quality between the draft and the full render." Why: the story is locked shot by shot before any
+> build (2 Dec), so Sol no longer risks checking something he will change; Sol itself costs no Claude tokens, while
+> every post-draft round paid fresh builders to reload the board and libs. The order now:
+> 1. **Per part (~15 shots):** the part's builder runs armcheck, headcheck and precheck on its shots, renders the
+>    part's strips (`tools/svg2d/strips.mjs`, shot cache) including the cut into the next part's first shot, and a
+>    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). The same
+>    builder fixes the list in the same context, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
+>    One go from Jonny, asked with the story lock, covers every part check of the video.
+> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, 1.05x, precheck clean
+>    over the whole film (CUT_POP and the other cross-shot checks). It goes to Jonny as the video, not as a rough cut.
+> 3. **No Sol round after the draft** unless Jonny asks or sees a glitch himself; then only the named shots are fixed
+>    and re-rendered from the cache.
+> 4. **His OK on the draft = delivery:** no separate full render; covers, post pack and PRs follow.
+> The steps below stay for a video started before 3 Dec and for a Sol round Jonny asks for.
+
 Jonny, 18 Nov 2026: "rough draft to me for story check, if the story is approved, send it to codex sol xhigh to check
 for bugs, glitches and logic issues. then fix the bugs, glitches, send to sol again, if approved full render." The
 same day a draft reached him with 27 glitches a Sol check had already listed "for polish", and he asked why they were
@@ -425,7 +444,19 @@ has passed it. The order:
    40 were arm and body joins): ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS (sleeve across the chest), CUFF_GAP, ARM_POP
    from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
    the board is built, before the first draft render (Jonny, 2 Dec 2026: "the arms should be checked even before the draft
-   so we dont waste token on double checks"); the precheck run here only confirms nothing came back.
+   so we dont waste token on double checks"); the precheck run here only confirms nothing came back. `tools/svg2d/handcheck.mjs`
+   does the same for hands (3 Dec, Sol's most common kind, 36 %): HAND_ALONE (no arm meets the wrist), HAND_EDGE (fingers at
+   the frame edge, arm out of shot), HAND_SIZE, WRIST_BEND, HAND_IN_FACE, HAND_POP, HAND_SNAP; attachedArm and mittHand log
+   their hands, a rig with its own hands calls `logHand` (limbs.mjs) once per hand, in the same units as its `logArm`.
+   `tools/svg2d/contactcheck.mjs` does it for contacts (3 Dec, 33 % of Sol items, sliding feet 13 %): GRIP_GAP, HELD_NO_HAND,
+   REACH_SHORT, PROP_FLOAT / SINK / SLIDE / POP, OFF_EDGE, NO_SUPPORT, FOOT_FLOAT / SINK / SLIDE / GLIDE; the board logs each
+   movable prop (`logProp`), each surface it rests on (`logSurface`) and each foot (`logFoot`), lib/contacts.mjs.
+   Contacts are computed, not placed (Jonny 3 Dec): `gripTarget` (wrist from the prop's grip point), `heldProp` (prop from the
+   hand's grip point), `restOn` (base on a `surface`), `plantFeet` (feet from the body's travel; `stopAt` ends a walk with both
+   feet down). They log themselves, so contactcheck judges them with no extra call. `tools/svg2d/cutcheck.mjs` compares both
+   sides of every cut from the same logs (3 Dec; pops at cuts 25 %, and motioncheck's CUT_POP only sees one-frame spikes):
+   CUT_HOLDER, CUT_STATE (give a prop `state`), CUT_GONE / CUT_NEW, CUT_POSE, CUT_REACH, CUT_TILT; a cut to a new moment gets
+   `cut: "time"` on its TIMELINE shot. Give every hand, arm and head an owner, or nothing pairs across the cut.
    PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
    blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
    director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.
