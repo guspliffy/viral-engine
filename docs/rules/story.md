@@ -154,6 +154,26 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   - Trial read: Jonny's rough-draft story check (pass = no "random", "nothing at stake" or "you lost me" note) and the
     24 h Studio curve (share of 8 s viewers still there at 30 s vs the channel's last 3 videos; pass = better on 2 of
     3, finish not below the channel median). After the third video each rule is kept, changed or dropped.
+- **Channel read 3 Dec 2026** (Jonny 3 Dec 13:50 Berlin "agree"; data and curves in
+  `analytics/2026-12-03-channel-read/README.md` in project files). IN FORCE for folklore AND true crime:
+  - **Ending inside the story:** the last shot is the story's own final beat (the creature's last move, the victim's
+    or the killer's fate in that night), then cut. No closing turn to a new time or situation: no "So tonight...",
+    no YOU line over a new image, no epilogue. Tiktik (door, "So tonight, if...") and Setagaya (case board, then
+    "check your bathroom window") lost about a third to half of their remaining viewers in the last ~6 s on BOTH
+    TikTok and Instagram; videos that end inside the story stay flat to the last frame. Replaces the 2 Dec read's
+    "the threat comes back to the viewer's house tonight".
+  - **True crime facts before the last scene:** the reward, "never caught", "still unsolved" and other facts sit at
+    ~70-80 %; the final shot stays in that night.
+  - **Danger close to a person:** the danger is already on the person or in their space (bed, room, door, their back,
+    Yuki-onna, Aufhocker), or comes straight at them in a creepy place (Night Marchers). A creepy place with no danger
+    close to someone is not enough (Hachishakusama, Ghost Month ~12 % TikTok finish).
+  - **Folklore with no real danger** (object, wish and moral tales are our TikTok bottom: 1.7-8.2 % finish): find
+    the danger inside the tale (what happens to the one who breaks the rule) and tell it from that person's night.
+  - **Length:** 90-120 s; the middle holds on both apps (Tiktik 21 % at 10 s, still 13 % at 76 s on TikTok). Learn
+    within 120 s before going longer. For crime cases of 100 s+, put a second hook at 10-20 s (Setagaya fell from 46
+    to 26 % there on TikTok): a recurring wrong detail (the unlocked door, the ice cream) that returns worse each time.
+  - **One named person** whose fate we follow, with a name and a small want early (crime always has one; folklore
+    gives the woman, the boy a name too).
 
 ## 2. The opening (first 3 seconds)
 
@@ -276,6 +296,14 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   don't look, don't answer, don't open your eyes). Command openings are allowed; the command must be about something
   the viewer really does (a seed-sweeping command lost, Strigoi). "In <country>, they call him..." is one option among
   others, not the default for every legend. Each outline offers both kinds and stars the stronger one.
+- **The threat stays in frame to 10 s** (Jonny 3 Dec 2026 "sounds good", IN FORCE, folklore and true crime): the
+  threat or its sign (eyes, hand, shadow, ladder, open window, the weapon) is in every shot until 10 s, each one
+  closer. Name, place, date and time only ever appear as captions over a threat shot, never over an empty or wide
+  setting shot. The new folklore posts lost most TikTok viewers at 4-7 s exactly where the threat left the screen
+  (Tiktik: ~4 s on an empty roof, 42 -> 24 %; Kelpie: wide "Loch Sunart, Scotland. Eleven at night.", 60 -> 26 %).
+  A real date or report may come as such a caption ("Reported in 1921..."). Fallback if it gets too still: the crime
+  C1 opening (the worst minute first, staying in that night), which passed on Axeman (10 s 37 % = 64 % of 3 s
+  viewers) and Sodder.
 
 ## 3. Narrator, voices and text
 
