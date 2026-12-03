@@ -1,0 +1,33 @@
+# Skin rules (Fable gets this file with every kit design brief)
+
+A kit character is a skin on the shared skeleton (`docs/rules/character-kit.md`, build spec `SPEC.md`). These rules come
+from bugs found by Sol, the checks, Fable or Jonny; each line was added the day its bug was fixed (character-kit.md
+section 7), so a new design does not repeat it. Format: rule, then [date, video, item].
+
+## Built into the kit (the skin must not fight them)
+
+- Draw the head centred on ctx.x, ctx.y at ctx.k px per head height, turned by ctx.yaw (0 front, 90 facing screen
+  right, 180 back); the kit draws the neck and logs the head, so a skin never places a head of its own. [3 Dec, kit 1]
+- Hands are the shared mitten hands (Jonny's simple-hands rule); a skin only picks the skin colour. A creature hand
+  goes through `skin.hand` and must still call `logHand`. [3 Dec, kit 1]
+- Garments hang on joints (ctx.J), never on fixed points, so they move with every move; a hem follows the knees.
+  [3 Dec, kit 1]
+
+## Learned from videos
+
+The two series look different on purpose, so their design rules are kept apart; a rule that holds for both goes in
+"Both".
+
+### Both
+
+(none yet)
+
+### Folklore (legend look, `look: "legend"`)
+
+- The first look (Lechuza, Night Marchers, ep01): slim bodies, longer limbs, smaller heads, almond eyes with small
+  pupils, thin dark outlines, flat fills + one shade tone, bold saturated colour; never big-headed round-eyed cartoon
+  kids. Use the slim proportion sets for folklore people. [1 Dec, Bloody Mary draft 1b, Jonny]
+
+### Crime (old hand-inked cel look, `look: "oldcel"`)
+
+(none yet: the first kit crime video adds them)
