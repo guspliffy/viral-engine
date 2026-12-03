@@ -621,7 +621,7 @@ shot("26b", () => WD("L25", "i") - 0.12, (u, x) => {
   return push(lerp(1, 1.05, E(u / x.dur)), 420, 1000, () => { faceS(resi.anchors.head, 140); return set.svg + resi.svg; });
 }, cap(1560));
 // ---- 27 L26 it turns: its head swings all the way round to her on a wrong neck; the claw leaves Fini's blanket
-const HY27 = +(process.env.HY27 ?? 180), CAM27 = camF(740, 1042, 2.1);
+const HY27 = +(process.env.HY27 ?? 180), CAM27 = camF(740, 960, 1.8);
 // FIX-D1 3: a warm hall-lamp pool on the creature (screen-blended ellipse in the camera frame); Resi's shoulder + plait stand in the near-left 20 % (camera at her eye height just behind her)
 const resiShoulder = (t) => KP.resi.length >= 0 ? placeBy(KP.resi, { pose: "stand", view: 180, k: 10, light: "hall", rimSide: 1, breathe: 1, tremble: 0.4, flip: 1 }, "head", [-5, 790], t) : null;
 shot("27", () => LN("L25").end + 0.3, (u, x) => {
@@ -732,7 +732,7 @@ shot("34b", () => WD("L31", "you'll") - 0.2, (u, x) => {
   if (process.env.DBG) console.error("34b head px", (21 * kr * Z34B).toFixed(0), "fist screen y", (960 + (fy - cm.y) * Z34B).toFixed(0), "link px", (11 * chainK(resi) * Z34B).toFixed(0));
   faceC(cm, resi.anchors.head, 110);
   return push(lerp(1, 1.03, E(u / x.dur)), 540, 1100, () => set.svg + K.frame(cm, chain + resi.svg));
-}, cap(380));
+}, cap(170));
 // ---- 35 L32 inside, Mama is asleep in her bed, mouth shut
 shot("35", () => LN("L31").end + 0.3, (u, x) => {
   const t = x.t, set = K.parentsRoom(K.CAM.parentsRoom, t, { moon: 1, ph: 0, threat: 0.2 }), s = set.slots.mama;
@@ -773,7 +773,7 @@ shot("38", () => LN("L33").end + 1.3, (u, x) => {
   faceC(CAM38, papa.anchors.head, 28);
   const fig = K.frame(CAM38, chain + resi.svg + papa.svg);
   return push(lerp(1, 1.05, E(u / x.dur)), 760, 1250, () => (ly ? ly.back + ly.door + fig + ly.front : set.svg + fig));
-}, cap(380));
+}, cap(1560));
 // ---- 38b L34 the chain is still wrapped in her fist (screen px)
 shot("38b", () => WD("L34", "the", 1) - 0.12, (u, x) => {
   const t = x.t, cm = camF(700, 1170, 1.3), set = K.frontStep(cm, t, { view: "wide", morning: 1, ph: 0, resi: 0, papa: 0 });
