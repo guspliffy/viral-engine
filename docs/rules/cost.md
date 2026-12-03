@@ -53,6 +53,28 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 - **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
   small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.
 
+## Before Sol is where the money goes now (3 Dec 2026 read, ON TRIAL)
+
+Measured 3 Dec 2026 07:58 UTC from each thread's usage record (list price): Banshee $109 and Krampus $102 at the rough
+draft, before any Sol round (Perchta cost $109 for the whole video). Split for the two: Opus director $39-53, Sonnet
+builders $31-35 (12-16 builders, each loading ~290k), Fable $21-31 (two runs at effort xhigh, ~70 % thinking).
+About 40 % of it is re-reading contexts of 280-380k. The engine tools #440-#444 are used, but they shrink the Sol fix
+phase, which comes after this money is spent.
+
+- **A cost line per phase.** At each phase end the director calls `get_session` on its own session and writes one
+  line in `NOTES.md`: phase, cost so far, context size. Not a budget stop (Jonny, 10 Nov): it makes the spend visible
+  while the video is made, and the delivery ledger row takes the lines from there.
+- **One Fable check means one.** Its numbered fix list goes to a builder; the director checks the fixed sheets.
+  Fable looks again only when Jonny asks or a blocking item is still open after two builder rounds (Banshee ran the
+  check, two fix rounds and a third design fix).
+- **One builder per subject, reading by range.** One builder per character, creature or set, its brief naming that
+  subject's line range in `DESIGN-PEOPLE.md` / `DESIGN-SETS.md`, `tools/svg2d/API.md` for the shared rigs, and
+  nothing else. Board build: one builder per ~15 shots with the `SHOT-SPEC.md` line range of those shots
+  (the Krampus and Banshee specs are 84-86 KB; no builder reads the whole file).
+- **Effort:** the Fable designer runs at high (was xhigh); builders stay at high (Jonny, 3 Dec).
+- **Director thread compacts near ~190k** (environment setting `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, set by Jonny;
+  was 384k). `NOTES.md` is the hand-over, so keep it current at each phase end as rule 1 says.
+
 ## The four rules
 
 1. **A fresh, small context per phase.** The phases are: story (options, script, first-10-s check), design, board build
@@ -73,6 +95,33 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
 
+## The report and phase helpers (Jonny, 3 Dec 2026, ON TRIAL)
+
+Jonny: "write a conclusion every x token so the agent or builder just needs to read the conclusion instead of the
+whole conversation" (his card pick: report + a fresh helper per phase). Why: every step re-reads the whole thread;
+Banshee's director ran at 380k (~11 cents a step to re-read) and Gardner was at 265k with only the story done. A report
+alone saves nothing, because the thread still re-reads its chat; the saving comes when the work runs from the report.
+
+- **Two threads per video (Jonny, 3 Dec 2026: "one story outline thread and one building thread with clear
+  instructions"):** the story thread does options, script, hookcheck, the full story shot by shot with the
+  swipe-risk pass and voices, and ends at Jonny's story lock with `STORY.md` + the report. The coordinator then starts
+  the build thread (design, board, drafts, Sol, delivery) from those two files only; none of the story chat travels
+  with it. A story change after the lock goes back to `STORY.md` first.
+- **The director thread is for Jonny and decisions:** talking with him, his picks, the story lock, looking at the
+  drafts and sheets it must judge, approving. It does no phase work itself.
+- **Each phase runs in a fresh Opus helper** (Agent, `subagent_type: helper`, `.claude/agents/helper.md`): story options + script, design specs, the shot spec,
+  each Sol round's fix list, the delivery pack. The helper starts from the report + the phase card below and the
+  files it names, never the conversation. It writes the spec, list or pack to files and returns under 40 lines. The
+  director spawns the builders and Fable with what the helper wrote, and a fresh helper reviews their sheets.
+- **The report** is the `STATE` block at the top of the clip's `NOTES.md`, at most ~60 lines: phase, Jonny's
+  decisions (with time), open items, files with line ranges, cost so far (`get_session` cost_usd + context size),
+  next step. Written at each phase end and whenever the context guard fires. Builders and helpers read it, not the
+  thread.
+- **The context guard:** `.claude/hooks/context-size.mjs` (UserPromptSubmit) prints the thread's size every turn from
+  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment's compact point (40 %, ~190k) is only
+  the safety net.
+- **Judged on the next new video:** director thread under ~150k for the whole video, and the per-phase cost lines.
+
 ## Phase cards (read the card, then only the sections named)
 
 | Phase | Read | Done when |
@@ -82,6 +131,60 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
 | Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
 | Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
+
+## Turn-by-turn read, 3 Dec 2026 (Banshee $109, Krampus $101 at the rough draft; ON TRIAL)
+
+- **Start lean.** Both directors were at 140-145k on their first reply, before any work, from reading rule files up
+  front; every later step paid for that base. A thread starts under ~60k: CLAUDE.md, `playbook.md` section 0, its
+  phase card, the report. A full rule section only when a step needs it.
+- **Sol paints first, then Fable writes the spec once.** Krampus paid Fable $8.2 to rewrite its people spec to
+  Sol's sheets after both existed (Fable total $31). Order: a short look brief (Opus, half a page) -> Sol reference
+  sheets -> Fable writes `DESIGN-PEOPLE.md` once, to the picked sheets -> builders -> the one Fable check.
+- **The locked story is the shot-spec skeleton.** The shot spec helper cost $12.4 (Banshee, 84 KB, 1.1M tokens of
+  cold-cache rewrites) and $6.0 (Krampus) re-writing shots the locked story already lists. It adds only camera,
+  timing and the builder columns of `docs/templates/SHOT-SPEC.md` to the story's own shot lines, in one pass, by
+  part (one helper per ~20 shots), so no helper holds the whole film.
+- **A builder that is BLOCKED gets an answer, not a takeover.** Banshee's costliest turn ($13.2) was the director
+  solving a builder's posture question itself at length. Answer in a numbered line from the design spec; if the spec
+  has no answer, that is a design gap: one Fable question, then back to the builder.
+
+## Common waste, measured on 6 videos (3 Dec 2026, ON TRIAL)
+
+Jonny, 3 Dec: "review every step and look where we waste token and which token waste is common and can be prevented".
+Read from every API call of Perchta, Tiktik, Bloody Mary, Villisca, Banshee and Krampus (thread + all agents, list
+price). Input side (cache reads + writes) averaged $98 a video; output comes on top. About 60 % of all context growth
+is the agents' own thinking and text, which stays in context and is re-read every step; files read are ~30 %.
+Ranked by $ a video, each with its prevention:
+
+1. **Agents run on past 120k: $19.5** (builders $8, Opus agents $9, Fable $2.4; the thread itself $9.7 more, already
+   guarded at 150k). Builders and helpers reached 290-385k. **Prevention:** `.claude/hooks/agent-context.mjs` tells an
+   agent at 120k (and every 40k above) to finish its item and hand back its report; the director starts a fresh
+   agent from that report (builder.md, helper.md). Expected ~$10-13 less.
+2. **The cache expires inside agents: $17.5, 24 whole-context re-writes a video.** Agents use a 5-minute cache.
+   Fable's long turns ($9.3: thinking or a long spec over 5 min) -> **Fable (`creative-director`) runs on the 1-hour
+   cache** (expected ~$7 less). Builders waiting on renders or soundgen in the foreground (590 s `while pgrep` loops,
+   ~$6) -> **`.claude/hooks/no-long-wait.mjs` refuses foreground waits over 280 s inside agents**: background the
+   job, check in steps of at most 270 s. Agents resumed after sitting idle ($3.4) -> **a finished agent idle over
+   5 minutes or over 120k is not resumed**: a fresh one gets the next list with the old one's report.
+3. **Opus doing builder work: $12.5** (Bloody Mary $34.8, Banshee $18.7, Krampus $16.0, Tiktik $5.1). **Prevention:**
+   Opus decides sets, props and light in a written spec (`helper`), a Sonnet builder codes it; an Opus builder only
+   for an item a Sonnet builder failed twice, named in `NOTES.md`. Expected ~$6 less.
+4. **Thread wakes that do nothing: $7.5** (25-73 `no_reply` wakes a video at 300k+; every agent that finishes in the
+   background wakes the thread twice; lone checklist or post calls; ToolSearch one tool at a time). **Prevention:**
+   when the next step waits on an agent, spawn it in the foreground (`run_in_background: false`); checklist, memory
+   and reply go in the same response as the work; load all deferred tools in one ToolSearch at thread start.
+5. **Images: $7.1** (225-509 image opens a video, mostly builders re-opening strips). **Prevention:** each sheet
+   once per batch, after a fix only the changed item's sheet (builder.md).
+6. **Big files into long contexts: $5.9** (rule files, `API.md`, whole libs and memory files at a thread's start,
+   carried for 100-370 steps). **Prevention:** the start-lean and line-range rules above; nothing new.
+7. **Same file read again in the same agent: $2.9** (55-153 re-reads a video). **Prevention:** note line ranges
+   in `NOTES.md` once; re-read only a range that changed.
+8. **General-purpose agents start at 40-48k** (typed agents 8-10k): all Perchta builders and Fable, every Opus
+   shot-spec helper. **Prevention:** phase helpers run as the `helper` agent type, Fable as `creative-director`,
+   builders as `builder`, never general-purpose.
+
+Hooks self-test: `node tools/hooks/selftest.mjs`. Judged on the next new video with the per-phase cost lines: agents
+under ~130k, under 5 cache re-writes, no Opus builder without a named reason.
 
 ## The trial
 
