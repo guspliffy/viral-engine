@@ -209,7 +209,7 @@ export function lieInBed(t, o = {}, prop = "adult") {
   p.root = [0, standY(P) - 0.02, 0]; p.feet = { L: planted(gapX(P) * 0.6, 0.12), R: planted(-gapX(P) * 0.6, 0.12) };
   fitRoot(P, p, 0.975);
   p.head = { yaw: o.roll ?? 30, tilt: 0, nod: -5 + -15 * pk }; p.bend = 25 * pk; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
-  armsHang(p, P, [0, 0], [14, 14]);
+  armsHang(p, P, [-8, -8], [14, 14]);   // the upper arm a little back into the quilt, so the forearm lies flat
   for (const s of ["L", "R"]) p.hands[s].pose = "palm";
   return p;
 }
