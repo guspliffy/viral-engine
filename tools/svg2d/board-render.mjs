@@ -20,6 +20,10 @@
 // point into the snapshot.) Writes <out-subs>.snap.json { snap, files: [{ path, sha }], gitHead, dirty }.
 //   --snap <id>  reuse an existing snapshot (chunked renders of one version);  --live  render from the working tree.
 // At the end lengthcheck.mjs runs on each output (FAIL = exit 1).
+// Before any frame is drawn, framecheck.mjs runs on the board when it exports probe(t) (seconds, no browser): a FAIL stops the
+// render (exit 1) unless --force "<reason>" is given (the reason is printed and kept in <out-subs>.snap.json). Why (heist-rio,
+// 3 Dec 2026): 11 CAPTION_EARLY fails (a caption one frame before the cut) were only found by precheck on the 40-min draft 1,
+// and fixing them cost a second render of the 11 shots after Jonny had already approved the draft.
 import { createRequire } from "node:module";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -30,10 +34,10 @@ import { lengthcheck } from "./lengthcheck.mjs";
 import { tmpdir } from "node:os";
 
 const argv = process.argv.slice(2), pos = [];
-let from = 0, to = 1e9, cacheDir = null, useCache = true, snapId = null, live = false;
+let from = 0, to = 1e9, cacheDir = null, useCache = true, snapId = null, live = false, force = null;
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === "--from") from = +argv[++i]; else if (argv[i] === "--to") to = +argv[++i];
-  else if (argv[i] === "--cache") cacheDir = argv[++i]; else if (argv[i] === "--no-cache") useCache = false; else if (argv[i] === "--snap") snapId = argv[++i]; else if (argv[i] === "--live") live = true; else pos.push(argv[i]);
+  else if (argv[i] === "--cache") cacheDir = argv[++i]; else if (argv[i] === "--no-cache") useCache = false; else if (argv[i] === "--snap") snapId = argv[++i]; else if (argv[i] === "--live") live = true; else if (argv[i] === "--force") force = argv[++i] || "?"; else pos.push(argv[i]);
 }
 const [boardArg, outSubs, outNo] = pos;
 if (!boardArg || !outSubs) { console.error("usage: board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache]"); process.exit(2); }
@@ -80,6 +84,18 @@ if (!live) {
   console.log(`snapshot ${snapId} (${files.length} files)`);
 }
 const S = await import(pathToFileURL(boardPath).href);
+// ---- framecheck gate (the frozen board, so the check sees exactly what will be rendered)
+if (typeof S.probe === "function") {
+  let out = "", code = 0;
+  try { out = execFileSync("node", [resolve("tools/svg2d/framecheck.mjs"), boardPath], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); }
+  catch (e) { out = (e.stdout || "") + (e.stderr || ""); code = e.status ?? 1; }
+  const fails = out.split("\n").filter((l) => /\bFAIL\b/.test(l));
+  if (code !== 0) {
+    console.log(fails.slice(0, 20).join("\n") || out.trim().split("\n").slice(-5).join("\n"));
+    if (!force) { console.error(`FAIL framecheck before render (${fails.length} lines above); fix the board, or add --force "<reason>"`); process.exit(1); }
+    console.log(`framecheck FAIL forced: ${force}`); if (snapInfo) snapInfo.forced = force;
+  } else console.log("framecheck ok");
+}
 const hasParts = typeof S.parts === "function", twoOut = hasParts && !!outNo;
 if (outNo && !hasParts) console.log("board has no parts(): single output, ignoring", outNo);
 const sha = (...x) => { const h = createHash("sha256"); for (const s of x) h.update(String(s)).update("\0"); return h.digest("hex"); };

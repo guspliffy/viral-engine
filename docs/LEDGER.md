@@ -303,6 +303,12 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   every item WAS | NOW on one sheet that the director checks in full before the next Sol pack. Should lower Sol r2's
   STILL + NEW counts (Banshee 16 + 23). Proof: Banshee SOL-R1.md, draft1c -> draft2: 30 items, 1 min 54 s, proof.jpg
   shows R1-10 (window arm, STILL in Sol r2) unchanged WAS vs NOW; old pattern 0 items. selftest 8 cases.
+- board framecheck gate (3 Dec, from the Banco Rio heist; waits for Jonny's "add them"): board-render.mjs drew all 46 shots
+  (39 min) of draft 1 with a caption lead of -0.04 s, so 11 captions showed one frame before their cut; precheck found the
+  11 CAPTION_EARLY FAILs only on the finished draft, and the fix re-rendered 11 shots after Jonny had approved it.
+  board-render now runs framecheck.mjs on the frozen board before drawing any frame (~15 s); a FAIL stops the render unless
+  --force "<reason>" (kept in the .snap.json). Should bring framecheck FAILs found after a draft to 0. Proof: heist-rio
+  board with the old lead -> 11 FAIL, render refused in 17 s; fixed board -> "framecheck ok", renders.
 
 ## Rows
 
