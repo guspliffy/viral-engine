@@ -72,8 +72,8 @@ phase, which comes after this money is spent.
   nothing else. Board build: one builder per ~15 shots with the `SHOT-SPEC.md` line range of those shots
   (the Krampus and Banshee specs are 84-86 KB; no builder reads the whole file).
 - **Effort:** the Fable designer runs at high (was xhigh); builders stay at high (Jonny, 3 Dec).
-- **Director thread compacts near ~190k** (environment setting `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, set by Jonny;
-  was 384k). `NOTES.md` is the hand-over, so keep it current at each phase end as rule 1 says.
+- **The compact point is still 384k:** `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` is not active (all 10 Bodom and Erlking
+  threads showed a 384k threshold on 3 Dec). The line that counts is the 200k hand-over in "Lock the look" rule 3.
 
 ## The four rules
 
@@ -90,7 +90,7 @@ phase, which comes after this money is spent.
 3. **Builders fix the Sol lists.** The director reads each Sol round, decides how every item is fixed (acting,
    camera and story items included) and sends the builder a numbered fix list with the how. The builder fixes in
    its own context with `NOTES.md`, the files and design-guide Part B; the director checks its strips and precheck,
-   then drafts. Max 2 Sol rounds stays.
+   then drafts. Since 3 Dec Sol checks each part once (`workflow.md` "The Sol check" top box).
 4. **Read only what the phase needs.** Not whole rule files at the start; each phase reads `docs/rules/playbook.md` (section 0 + its own section), then its card below, and a
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
@@ -118,8 +118,8 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
   next step. Written at each phase end and whenever the context guard fires. Builders and helpers read it, not the
   thread.
 - **The context guard:** `.claude/hooks/context-size.mjs` (UserPromptSubmit) prints the thread's size every turn from
-  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment's compact point (40 %, ~190k) is only
-  the safety net.
+  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment still compacts at 384k, so the 200k
+  hand-over ("Lock the look" rule 3) is the real line.
 - **Judged on the next new video:** director thread under ~150k for the whole video, and the per-phase cost lines.
 
 ## Phase cards (read the card, then only the sections named)
@@ -128,7 +128,7 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
 |---|---|---|
 | Story | `story.md` 1 and 2, `workflow.md` "First 10 seconds", the topic check | options picked, script passes hookcheck, full story locked shot by shot (SHOT-SPEC per shot) with the swipe-risk pass, Jonny's OK on it before any design or build (2 Dec), voices read |
 | Design | `design-brief.md` (the process + checklist), `design-guide.md` A0 + the sections the subjects need | one Fable check passed; look frozen from the rough draft on |
-| Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
+| Board by part + draft (builders, from the director's shot spec; Sol per part, draft = final) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | every part Sol-checked and fixed (one pass, rest OPEN), draft rendered on the farm, sent to Jonny as the final |
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
 | Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
 
