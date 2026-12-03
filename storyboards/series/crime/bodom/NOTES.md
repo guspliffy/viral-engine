@@ -13,6 +13,13 @@
   D2 accepted exceptions to A1 sizes: shot 12 tent ~150 px (the plant must stay tiny), shot 33 blond man ~430 px in the mask (far is the point).
   D3 the killer is one tall heavy adult in a dark jacket + rubber boots in every piece, never Nils-like (fact care, Fable 7).
   D4 props (tent states, bikes, shoes, binoculars, blade sliver) are the SETS lib's; people lib keeps placeholders at spec size.
+  D5 HERO IMAGES (Jonny 3 Dec 15:09 Berlin, via coordinator: "very strong images ... hooking and touching ... in the first 10
+     seconds, then work them in before points the viewer could get bored"): these shots get loving detail FIRST, the strongest
+     light and composition, and are judged on their own still before anything else: 1 shadow + blade over sleeping Maila;
+     2 tent shaking in mist, birds burst; 3 flat tent, barefoot boy's fingers twitch; 6 bare feet -> old man's ankles (match cut);
+     8 the gold lake opening up (beauty before the low at 14-23 s); 11 Maila asleep on his shoulder + the shoes; 12 dawn wide with
+     the glint; 18 tent falls flat, mist rolls over; 21 the boy's chest moves (warm chord); 24 red-eyes figure in the pines;
+     25 hand parts moss -> the shoes; 28 ripples close on the dark lake; 30 handcuffs on grey old Nils; 33 binocular POV.
 - Music: library first (`node tools/sound/find.mjs --music --mood horror`: cl-strings, wl-creep, wl-hit, wl-relief, cl-swell,
   wl-dark, wl-sting fit); only a kantele motif + jouhikko scrape are new (engine/soundgen).
 
