@@ -314,11 +314,19 @@ export function kneel(t, o = {}, prop = "adult") {
     const shE = Tn(1), La = P.ua + P.fa, dyh = shE[1] - PALM_Y, dz = Math.sqrt(Math.max(0, (0.9 * La) ** 2 - dyh * dyh)), wr = [shE[0], PALM_Y, shE[2] + dz];
     let vp = 1; for (let vv = 0.75; vv <= 1.0001; vv += 0.01) if (dist3(Tn(vv), wr) <= 0.955 * La) { vp = vv; break; }
     const sh = torso(p, P)[N === "L" ? "sL" : "sR"], hang = armFK(P, sh, sdOf(N), 0, 14), w = ease((v - 0.5) / Math.max(0.05, vp - 0.5)), planted = v >= vp;
-    const toward = mix3(hang.at, wr, w), dd = sub(toward, sh), dl = len(dd), capd = 0.97 * La, tgt = planted ? wr : dl > capd ? add(sh, mul(dd, capd / dl)) : toward;   // the hand never goes past the reach of the arm on its way down
-    p.hands[N] = { at: tgt, elbow: mix3(hang.elbow, add(sh, [sdOf(N) * 1, 0.1, -0.35]), w), pose: planted ? "palm" : "open", dir: planted ? palmDir : undefined };
+    const toward = mix3(hang.at, wr, w), dd = sub([toward[0], Math.max(toward[1], PALM_Y), toward[2]], sh), dl = len(dd), capd = 0.97 * La, tgt = planted ? wr : dl > capd ? add(sh, mul(dd, capd / dl)) : add(sh, dd);   // the wrist never goes under floor + PALM_Y (the hanging arm of a low shoulder would); the hand never goes past the reach of the arm on its way down
+    // the hand turns flat over the last 0.25 s before the touch (and stays flat until 0.25 s after the lift): a = 0 along the forearm, 1 flat. Its fingers never go under the floor.
+    const invS = (y) => { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ease(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const aF = down ? ease((t - (t0 + invS(vp) * dur - 0.25)) / 0.25) : 1 - ease((t - (t0 + invS(1 - vp) * dur)) / 0.25), pole = mix3(hang.elbow, add(sh, [sdOf(N) * 1, 0.1, -0.35]), w);
+    const fd = (() => { const e = ik2(sh, tgt, P.ua, P.fa, pole); return unit(sub(e.end, e.joint)); })();
+    let hd = unit(mix3(fd, palmDir, clamp(aF))); const minY = -(tgt[1] - 0.03) / P.hand; if (hd[1] < minY) { const h = Math.sqrt(Math.max(1e-9, 1 - hd[0] ** 2 - hd[2] ** 2)), hz = Math.sqrt(Math.max(0, 1 - minY * minY)) / (Math.hypot(hd[0], hd[2]) || 1); hd = [hd[0] * hz, minY, hd[2] * hz]; void h; }
+    p.hands[N] = { at: tgt, elbow: pole, pose: planted || aF >= 0.5 ? "palm" : "open", dir: hd };
     p.contacts["hand" + N] = { p: [wr[0], 0, wr[2] + 0.35 * P.hand], planted };
-    const shF = torso(p, P)[Fa === "L" ? "sL" : "sR"], hgF = armFK(P, shF, sdOf(Fa), 0, 14), onThigh = [sdOf(Fa) * P.hw, KNEE_Y + 0.5, Kfar[2] - 0.45];   // the other hand rests on its thigh, just above the knee
-    p.hands[Fa] = { at: capReach(shF, mix3(hgF.at, onThigh, ease((v - 0.5) / 0.5)), La), elbow: mix3(hgF.elbow, add(shF, [sdOf(Fa) * 1, 0.1, -0.35]), ease((v - 0.5) / 0.5)), pose: "open" };
+    // the far arm rests: the wrist on top of the far thigh near the knee, the elbow below the shoulder, pointing down and back
+    const shF = torso(p, P)[Fa === "L" ? "sL" : "sR"], hgF = armFK(P, shF, sdOf(Fa), 0, 14), Jc = solve(p, P).J, hipF = Jc["hip" + Fa], knF = Jc["knee" + Fa], th = unit(sub(knF, hipF));
+    const onThigh = add(add(hipF, mul(sub(knF, hipF), 0.8)), [0, 0.22, 0]), uF = ease((v - 0.5) / 0.5), poleF = mix3(hgF.elbow, add(shF, [sdOf(Fa) * 0.3, -1.2, -1.0]), uF);
+    const tF2 = capReach(shF, mix3(hgF.at, onThigh, uF), La), eF = ik2(shF, tF2, P.ua, P.fa, poleF), fdF = unit(sub(eF.end, eF.joint));
+    p.hands[Fa] = { at: tF2, elbow: poleF, pose: "open", dir: unit(mix3(fdF, th, uF)) };
   }
   return p;
 }

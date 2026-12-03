@@ -168,6 +168,26 @@ moveShot("stumble-side", 3.2, 90, 100, -0.8, 150, (lt) => stumble(lt, { t0: 0.64
 }
 moveShot("recoil-34", 2.5, 45, 130, -1.0, 200, (lt) => recoil(lt, { t0: 0.4 }, MAN.prop));
 
+// ---- the slim folklore sets (SPEC "Proportion sets"): legend look, mannequin skin
+const SLIMS = [["slim", "slim"], ["slimWoman", "slimWoman"], ["slimChild", "slimChild"]].map(([name, prop]) => ({ name, prop, skin: MANNEQUIN, look: "legend" }));
+// three rows on the sheet: the bottom row stands on the sheet floor line, the other two on a floor line of their own (every one logged as a surface)
+{
+  const KW = 56, ROWS = [FLOOR - 2 * 490, FLOOR - 490, FLOOR], dur = 3.5, o = { gait: "quiet", steps: 6 };
+  def("slim-walk-side", dur, (lt, floor) => {
+    let s = "";
+    SLIMS.forEach((ch, i) => {
+      const y = ROWS[i], fl = i === 2 ? floor : surface(`floor.${ch.name}`, [0, y], [W, y]), z0 = walk(0, o, ch.prop).root[2], x = 120 - z0 * KW, a = { x, y, k: KW, yaw: 90, dz: 0, owner: ch.name, floor: fl }, pose = walk(lt, o, ch.prop);
+      let tk = ""; for (let xx = 0; xx <= W; xx += 0.5 * KW) tk += `<line x1="${n(xx)}" y1="${y}" x2="${n(xx)}" y2="${y + 10}" stroke="${LINE}" stroke-width="3"/>`;
+      s += (i === 2 ? "" : `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${LINE}" stroke-width="4"/>`) + tk + drawFigure(ch, pose, a) + footDots({ ch, at: a }, pose);
+    });
+    return s;
+  });
+  def("slim-stand-front", 2, (lt, floor) => SLIMS.map((ch, i) => {
+    const a = place(ch, 150, [200, 540, 880][i], 0, { floor }), pose = stand(lt, { contra: i % 2 ? -1 : 1, blinks: [0.8 + 0.4 * i] }, ch.prop);
+    return drawFigure(ch, pose, a.at) + footDots(a, pose);
+  }).join(""));
+}
+
 // ---- timeline, draw, probe
 let t = 0;
 export const TIMELINE = DEFS.map((d) => { const s = { id: d.id, at: t, end: t + d.dur, cut: "time" }; t += d.dur; return s; });

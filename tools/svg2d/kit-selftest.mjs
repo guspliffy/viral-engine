@@ -28,7 +28,7 @@ const rnd = (() => { let a = 12345; return () => { a = (Math.imul(a, 1664525) + 
 }
 
 // ---- 2. every move, every set
-const SETS = ["adult", "woman", "child", "elder", "hag", "tall"];
+const SETS = ["adult", "woman", "child", "elder", "hag", "tall", "slim", "slimWoman", "slimChild"];
 const MOVE_CASES = [
   ["stand", (t, p) => stand(t, { contra: 1, blinks: [1] }, p)], ["stand-contra", (t, p) => stand(t, { contra: -1 }, p)],
   ["walk-quiet", (t, p) => walk(t, { gait: "quiet", steps: 3 }, p)], ["walk-shut", (t, p) => walk(t, { gait: "shut", steps: 2 }, p)], ["walk-back", (t, p) => walk(t, { gait: "back" }, p)],
@@ -93,6 +93,33 @@ const MOVE_CASES = [
   ok(bl === 0, `blend moved ${bl} planted feet`); console.log(`  blend: planted-in-both feet kept ${bl ? "FAIL" : "ok"}`);
 }
 
+// ---- 2b. kneel-over (lean): the planting hand never goes under the floor, comes in flat, touches on the first planted frame; the far arm rests on its thigh (director review 3 Dec)
+{
+  let bad = 0, samples = 0, touches = 0;
+  const say = (m) => { bad++; if (bad < 6) console.log("  kneel-over: " + m); };
+  for (const set of SETS) for (const dir of ["down", "up"]) for (const dur of [1.2, 2.0]) {
+    const P = propOf(set), N = 3.5; let prev = null;
+    for (let i = 0; i <= N * 60; i++) {
+      const t = i / 60, pose = kneel(t, { t0: 0.2, dur, lean: 1, dir }, set), { J } = solve(pose, set), h = pose.hands.R, w = J.wristR; samples++;
+      const d = h.dir;
+      if (w[1] < 0.1 - 1e-6) say(`${set} ${dir} t=${t.toFixed(3)} wrist ${w[1].toFixed(3)} under floor + 0.1`);
+      for (const s of [0.25, 0.5, 0.75, 1]) { const y = w[1] + d[1] * s * P.hand; if (y < -1e-6) say(`${set} ${dir} t=${t.toFixed(3)} palm point at ${s} hand is ${y.toFixed(3)} under the floor line`); }
+      const pl = pose.contacts.handR.planted;
+      if (prev && prev.pl !== pl) {   // the touch / lift frame: the palm is flat, the wrist did not jump
+        touches++;
+        if (Math.abs(d[1]) > 0.05) say(`${set} ${dir} t=${t.toFixed(3)} palm not flat at the touch (dir y ${d[1].toFixed(3)})`);
+        if (Math.abs(w[1] - prev.w[1]) > 0.12) say(`${set} ${dir} t=${t.toFixed(3)} wrist jumps ${(w[1] - prev.w[1]).toFixed(3)} at the touch`);
+      }
+      prev = { pl, w };
+    }
+    // the far arm (L) at rest: elbow below the shoulder and behind it, the wrist on the far thigh near the knee
+    const e = solve(kneel(N, { t0: 0.2, dur, lean: 1, dir: "down" }, set), set).J, thv = sub(e.kneeL, e.hipL), q = sub(e.wristL, e.hipL), u = Math.max(0, Math.min(1, (q[0] * thv[0] + q[1] * thv[1] + q[2] * thv[2]) / (thv[0] ** 2 + thv[1] ** 2 + thv[2] ** 2))), on = [e.hipL[0] + thv[0] * u, e.hipL[1] + thv[1] * u, e.hipL[2] + thv[2] * u];
+    if (!(e.elbowL[1] < e.shoulderL[1] - 0.3 && e.elbowL[2] < e.shoulderL[2])) say(`${set} far elbow ${e.elbowL.map((x) => x.toFixed(2))} not below / behind the shoulder ${e.shoulderL.map((x) => x.toFixed(2))}`);
+    if (dist3(e.wristL, on) > 0.45 || u < 0.6) say(`${set} far wrist ${dist3(e.wristL, on).toFixed(2)} from the thigh (at ${u.toFixed(2)} of it)`);
+  }
+  ok(bad === 0, `kneel-over: ${bad} problems`); console.log(`2b kneel-over: ${samples} samples every 1/60 s, ${touches} touches / lifts ${bad ? "FAIL" : "ok"}`);
+}
+
 // ---- 3. determinism
 const S = await import("./scenes/kit-moves.mjs");
 {
@@ -112,6 +139,7 @@ const EXPECTED = {
   "stumble-side": { NECK_POP: "the 25 deg pitch in 0.15 s is the spec: the neck base moves 72.7 px in 1/12 s (21 % over the limit, under the 25 % allowed for stumble / fall)", HAND_POP: "both arms fly forward and out in the catch: 70.15 px against a limit of 70 (0.2 % over)" },
   "fall-side": { NECK_POP: "the knees hit at 0.4 s from standing (spec): the neck base travels about 4.5 hh in 0.4 s, 70.5 px in 1/12 s at k 65 (17 % over, under the 25 % allowed)" },
   "recoil-34": { ARM_RATIO: "one sample mid-settle: the forearm swings through the camera axis of the 3/4 view (elbow out, wrist forward), so it projects 2.8 x shorter than the upper arm" },
+  "slim-walk-side": { NECK_SHORT: "slimChild (the director's numbers): head centre 5.9 - neck base 5.35 = 0.55 hh, the head's radius is 0.5, so the neck shows 0.05 head heights, exactly the limit (the hag set is the same)" },
   "walk-run-side": { ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
 };
 const CHECKS = [["armcheck", ["--lib", "tools/svg2d/lib/kit/body.mjs"]], ["handcheck", []], ["headcheck", []], ["contactcheck", []], ["cutcheck", []]];

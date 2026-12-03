@@ -41,6 +41,11 @@ Joint heights at rest, in hh. Bone lengths are FIXED per set and never change in
 | elder | 6.8 | 3.5 | 1.9 | 0.27 | 5.55 | 5.7 | 6.25 | 0.88 | 0.6 | 1.3 | 1.15 | 0.72 | 0.95 | 14 |
 | hag | 6.4 | 3.3 | 1.8 | 0.26 | 5.2 | 5.3 | 5.75 | 0.8 | 0.58 | 1.3 | 1.15 | 0.75 | 1.0 | 34 |
 | tall | 9.5 | 5.0 | 2.7 | 0.36 | 7.9 | 8.05 | 8.75 | 1.1 | 0.7 | 1.95 | 1.75 | 1.0 | 1.3 | 0 |
+| slim | 7.8 | 4.05 | 2.2 | 0.3 | 6.55 | 6.7 | 7.3 | 0.92 | 0.56 | 1.55 | 1.35 | 0.75 | 1.05 | 0 |
+| slimWoman | 7.6 | 3.95 | 2.15 | 0.29 | 6.38 | 6.52 | 7.1 | 0.8 | 0.62 | 1.5 | 1.3 | 0.7 | 0.95 | 0 |
+| slimChild | 6.4 | 3.2 | 1.75 | 0.26 | 5.22 | 5.35 | 5.9 | 0.72 | 0.5 | 1.2 | 1.08 | 0.62 | 0.85 | 0 |
+
+The three `slim*` sets are the folklore people (SKIN-RULES "Folklore": slim bodies, longer limbs, smaller heads; added 3 Dec 2026, director review of the kit sheet). Their drawing widths are slimmer: `armW` 0.3, `legW` 0.42, `neckW` 0.28.
 
 Thigh = hip - knee, shin = knee - ankle (so the leg is straight at rest). Spine: pelvis (hip height) -> waist (hip + 0.7)
 -> chest (shoulder line) as two segments; hunch (deg) bends the upper segment forward at rest and pushes the head
@@ -177,7 +182,7 @@ PR 2 moves (built 3 Dec 2026, sheet shots in kit-moves.mjs; every number below i
 7. `kneel(t, o)`: o = { t0, dur = 1.2, dir: "down" | "up", knees: "both" | "one", lean = 0, near = "R" }. From stand the balls of both feet stay planted. Phases of the eased progress v: 0-0.4 hips go back
    and down (pitch 20); 0.4-0.75 the near knee lowers to the floor (knee y 0.12 hh, foot onto the toes, pitch up to 70); 0.75-1 ("both") the other knee comes down and the hips settle back over the heels, torso
    upright; ("one") the far foot stays flat with the shin vertical, a proposal kneel. "up" = reversed. `lean` 0..1 (Yuki `kneelOver`): torso pitch 55, the near hand plants PALM-DOWN on the floor ahead of the
-   knees (wrist 0.1 hh above it, fingers forward, contact `handR`), the other hand rests on its thigh, the head stays up (nod -25). Yuki FIX 2, 6, 10. DEVIATIONS (fixed bones): the shin lies along the floor, so
+   knees (wrist 0.1 hh above it, fingers forward, contact `handR`; the hand turns flat over the last 0.25 s before the touch, never under the floor), the other hand rests on top of its thigh near the knee (elbow below and behind the shoulder), the head stays up (nod -25). Yuki FIX 2, 6, 10. DEVIATIONS (fixed bones): the shin lies along the floor, so
    the knees land 1.7 hh AHEAD of the toes and the hips travel 2 hh forward and 2.8 hh down (the move is fast: the sheet runs it at dur 2.0); "one": the near foot must step back (lift, swing, plant on the
    toes, 0-0.4) because a proposal kneel puts the knee 3.5 hh from the front foot, which stays flat as asked.
 8. `crawl(t, o)`: o = { speed = 0.8, stride = 0.9, steps = Infinity, z0 = 0, ramp = 0.5 }. Hands and knees along +z; phase = distance / stride (Yuki FIX 27, 44); diagonal pairs (left hand + right knee, then
@@ -233,9 +238,10 @@ node tools/svg2d/apiindex.mjs --write     # after adding "kit" to SHARED in apii
 ## Selftest (kit-selftest.mjs) must check
 
 1. ik2: lengths kept for 200 targets (inside, at, and past reach); past reach -> short, wrist on the line.
-2. For every move, every set (adult, woman, child, elder, hag, tall), every 1/12 s over 3 s: each bone length equal to
+2. For every move, every set (adult, woman, child, elder, hag, tall, slim, slimWoman, slimChild), every 1/12 s over 3 s: each bone length equal to
    the set's within 0.5 %; planted feet do not move between samples (max 0.01 hh); `blend` of two moves with a foot
    planted in both keeps it still.
+2b. `kneel` with lean, every 1/60 s, every set, down and up: the planting wrist never under floor + 0.1 hh, no palm point under the floor line, the palm flat and the wrist without a jump at the touch / lift; the far elbow below and behind the shoulder, the far wrist on its thigh.
 3. Determinism: `draw(t)` of kit-moves twice gives the same string, and in reverse order of t.
 4. kit-moves passes armcheck, handcheck, headcheck, contactcheck and cutcheck with 0 WARN (run them as functions if they
    export one, else spawn them and count WARN lines). A WARN that is right on purpose (reach-short demo) is listed by
