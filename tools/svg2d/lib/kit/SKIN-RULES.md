@@ -12,6 +12,14 @@ section 7), so a new design does not repeat it. Format: rule, then [date, video,
   goes through `skin.hand` and must still call `logHand`. [3 Dec, kit 1]
 - Garments hang on joints (ctx.J), never on fixed points, so they move with every move; a hem follows the knees.
   [3 Dec, kit 1]
+- Thigh roots are hidden under the hip cover at any leg angle: the kit draws a round hip disc and clips the leg by the
+  torso outline near the hip. A skin must not draw its own hem, belt or bottom garment over the hip with a square edge
+  or a flat leg top; its `over` hook may draw a belt line only. [3 Dec, Sol r2 #35-#48]
+- The sleeve root sits on the torso's projected shoulder point at every yaw: the kit puts the chest outline's shoulder
+  points on the projected joints and starts every sleeve inside a round shoulder cap. A skin must not add shoulder pads,
+  collars or epaulettes wider than that cap, and must not draw a second shoulder contour. [3 Dec, Sol r2 #38 #40]
+- The waist is one mitred outline at any bend or pitch, and every elbow is a round disc with a tight bend, so a skin's
+  garment hooks (`over`) hang on the joints and never on a fixed waist line. [3 Dec, Sol r2 #42 #45 #47]
 
 ## Learned from videos
 
