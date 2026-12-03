@@ -13,7 +13,7 @@ const require = createRequire(new URL("../../../../package.json", import.meta.ur
 const { chromium } = require("playwright");
 const OUT = process.argv[2] || "/mnt/project-files/videos/folklore-legend/erlking/design/", V = process.argv[3] || "v1", LOCAL = !OUT.startsWith("/mnt/project-files"), WORK = process.argv[4] || (LOCAL ? `${OUT}work-v${V}/` : `/tmp/es-sheets-${V}/`);   // a local OUT (not project files) gets the JPGs always
 mkdirSync(WORK, { recursive: true });
-const T0 = 1.0;
+const T0 = process.env.ES_T != null ? +process.env.ES_T : 1.0;   // the cell clock; the forest cells are frame 0 (t = 0: the moon clear of trunks is designed at off = 0)
 // the cells: main camera of each set per light state first, then every other view (extra)
 const CELLS = [];
 for (const [id, S] of Object.entries(E.SETS)) for (const [sn, st] of Object.entries(S.states)) CELLS.push({ id, name: `${id} ${sn}${st.view ? " / " + st.view : ""}`, fn: S.fn, st, main: id === "rig" || sn === Object.keys(S.states)[0] || true, extra: false });
@@ -22,7 +22,7 @@ const MAIN_N = CELLS.length;
 const lightOf = { forest: "LF", meadow: "MM", willows: "WF", ford: "FD", farm: "FL" };
 for (const [id, vs] of Object.entries(E.VIEWS)) { if (id === "rig") continue; for (const v of vs) { const S = E.SETS[id]; if (CELLS.some((c) => c.id === id && c.st.view === v)) continue; const st = { view: v, ...(id === "farm" && (v === "close") ? { light: "FC" } : {}), ...(id === "farm" && v === "gate" ? { light: "FC" } : {}) }; CELLS.push({ id, name: `${id} ${v}`, fn: S.fn, st, extra: true }); } }
 // the set first (it sets LK.mood), then grain + grade + vignette, then defs() in that mood (T-L1: the La Lechuza / Night Marchers finish over every cell)
-const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, T0, c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.grade()}${E.vignette()}${E.defs()}</svg>`; };
+const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, c.id === "forest" ? 0 : T0, c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.grade()}${E.vignette()}${E.defs()}</svg>`; };
 const browser = await chromium.launch();
 async function shot(svg, w, h, file) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });

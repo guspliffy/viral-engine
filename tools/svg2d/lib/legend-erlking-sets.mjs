@@ -96,7 +96,7 @@ export const LIGHT = {
   WF: { poolOn: 1, poolR: 200, poolA: 0.55, moonR: 120, name: "WF willow fog-glow" },
   FD: { poolOn: 1, poolR: 200, poolA: 0.5, moonR: 120, name: "FD ford" },
   DK: { poolOn: 0, poolR: 0, poolA: 0, moonR: 120, name: "DK dark (lantern dead)" },
-  FL: { poolOn: 1, poolR: 260, poolA: 0.5, moonR: 100, yardDim: 0.12, name: "FL farm lamp" },
+  FL: { poolOn: 1, poolR: 260, poolA: 0.5, moonR: 100, yardDim: 0.16, name: "FL farm lamp" },
   FC: { poolOn: 1, poolR: 180, poolA: 0.5, moonR: 100, yardDim: 0.4, name: "FC farm cold" },
   UC6: { poolOn: 1, name: "UC6 under the cloak (lantern slit)" }, UC15: { poolOn: 0, name: "UC15 under the cloak (fist glow)" },
 };
@@ -104,7 +104,7 @@ export const LIGHT = {
 export function light(key, threat) {
   LK.mood(threat ?? LK.STATE[key] ?? 0);
   const B = LIGHT[key] ?? LIGHT.LF, dk = key === "DK", uc15 = key === "UC15", tq = Math.max(0, LK.threat()), lift = (c) => mk(c, M.fog, 0.4 * tq);   // lift: carry-over shade tones rise toward the fog as threat rises (A8 near-black)
-  return { key, ...B,
+  return CURL = { key, ...B,
     sky: [M.sky0, M.sky1, M.sky2], sky3: M.sky3, sky4: M.sky4, cloud: M.cloud, halo: M.halo, moon: M.moon, moonS: M.moonS,
     fog: [M.fogL, M.fog], fogS: M.fogS,
     road: [M.dirt, lift(mk(M.dirtS, M.dirt, 0.35))], dirt2: M.dirt2, rut: mk(M.dirtS, INK, 0.3), puddle: M.water2, ground: M.dirtS,
@@ -192,6 +192,13 @@ function skyBands(L, hy, seed = 3, o = {}) {
     const d = curve(tp);
     s += `<path d="${d} Q${n(x + w * 0.6)},${n(y + hh * 0.35)} ${n(x)},${n(y)} Z" fill="${L.cloud}" opacity="${op(0.5 + 0.25 * hash(seed + i + 2))}"/><path d="${curve(tp.map((p, k) => [p[0], p[1] + (y - p[1]) * 0.45]))} Q${n(x + w * 0.6)},${n(y + hh * 0.2)} ${n(x)},${n(y)} Z" fill="${mk(L.cloud, L.sky3, 0.35)}" opacity="0.45"/><path d="${d}" fill="none" stroke="${L.halo}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${n(40 + 60 * hash(i))} ${n(18 + 30 * hash(i + 1))}" opacity="0.45"/>`;
   }
+  // 3 long painted horizontal cloud streaks (La Lechuza): flat, wobbled ends, a lit rim under the moon side
+  if (o.streaks !== 0) for (let i = 0; i < 3; i++) {
+    const y = top + (0.07 + 0.15 * i + 0.05 * hash(seed + i + 500)) * (hy - top), x = -260 + hash(seed + i * 3 + 510) * 520, w = 760 + 420 * hash(seed + i + 520), h = 16 + 14 * hash(seed + i + 530), pts = [];
+    for (let k = 0; k <= 8; k++) pts.push([x + w * k / 8, y - h * Math.sin(k / 8 * Math.PI) * (0.5 + 0.6 * hash(seed + i * 9 + k + 540))]);
+    const low = pts.map((p, k) => [p[0], y + h * 0.35 * Math.sin(k / 8 * Math.PI) * (0.4 + hash(seed + i * 7 + k + 560))]).reverse();
+    s += `<path d="${curve([...pts, ...low])} Z" fill="${mk(L.cloud, L.sky[1], 0.25 + 0.2 * i)}" opacity="${op(0.62 - 0.08 * i)}"/><path d="${curve(low.reverse())}" fill="none" stroke="${L.halo}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${n(70 + 90 * hash(seed + i))} ${n(24 + 34 * hash(seed + i + 1))}" opacity="0.38"/>`;
+  }
   return s;
 }
 // stars: little hand-cut four-point sparks and dots, no two alike
@@ -199,7 +206,7 @@ const stars = (seed, cnt, y1) => Array.from({ length: cnt }, (_, i) => { const x
   return r > 3 ? `<path d="M0,${n(-r)} L${n(q)},${n(-q)} L${n(r * 0.9)},0 L${n(q)},${n(q)} L0,${n(r)} L${n(-q)},${n(q)} L${n(-r)},0 L${n(-q)},${n(-q)} Z" fill="${M.moon}" opacity="${o_}" transform="translate(${n(x)},${n(y)}) rotate(${n(jit(seed + i, 20))})"/>` : `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.55)}" fill="${M.moon}" opacity="${o_}"/>`; }).join("");
 // THE MOON: big cream disc, painted halo (screen blobs), a shade side and craters
 function moonDisc(L, x, y, r, seed = 5) {
-  let s = LK.lightBlobs(x, y, [r * 3.4, r * 2.5, r * 1.8, r * 1.32], L.halo ?? M.halo, [0.06, 0.1, 0.14, 0.2], seed);
+  let s = LK.lightBlobs(x, y, [r * 2.8, r * 2.1, r * 1.55, r * 1.25], L.halo ?? M.halo, [0.06, 0.1, 0.14, 0.2], seed);
   s += `<path d="${blobD(blobPts(x, y, r, r, seed + 3, 24, 0.012))}" fill="${L.moon ?? M.moon}"/>`;
   s += `<path d="M${n(x + r * 0.2)},${n(y - r * 0.97)} Q${n(x + r * 1.32)},${n(y)} ${n(x + r * 0.15)},${n(y + r * 0.98)} Q${n(x + r * 0.82)},${n(y)} ${n(x + r * 0.2)},${n(y - r * 0.97)} Z" fill="${L.moonS ?? M.moonS}" opacity="0.7"/>`;
   for (const [ax, ay, cr, i] of [[-0.32, -0.3, 0.17, 1], [0.2, 0.34, 0.12, 2], [-0.42, 0.36, 0.08, 3], [0.32, -0.46, 0.07, 4], [-0.08, 0.08, 0.06, 5], [-0.6, -0.02, 0.05, 6], [0.5, 0.05, 0.09, 7]]) s += blob(x + ax * r, y + ay * r, cr * r, cr * r * 0.85, seed + i * 13, L.moonS ?? M.moonS, `opacity="0.75"`, 9, 0.18);
@@ -236,7 +243,8 @@ function fogBank(L, y0, y1, seed, o = {}) {
   const top = (y, sd) => Array.from({ length: 13 }, (_, i) => [-100 + i * 100, y + jit(sd + i * 3.3, 26)]);
   const t1 = top(y0, seed), t2 = top(y0 + (y1 - y0) * 0.22, seed + 50), at = (x) => { const i = Math.min(11, Math.max(0, Math.floor((x + 100) / 100))), u = (x + 100) / 100 - i; return lerp(t1[i][1], t1[i + 1][1], u); };
   const arms = [0, 1, 2, 3, 4].map((i) => { const x = 40 + (i + hash(seed + i * 5) * 0.7) * 215; return tongue(x, at(x) + 20, 230 + hash(seed + i) * 130, 40 + hash(seed + i * 3) * 14, seed + i, [mk(L.fog[0], L.fog[1], 0.35), L.fog[1]], { a: 1, curl: 1 }); }).join("");
-  return `<g opacity="${op(o.a ?? 1)}">${shp([...t1, [W + 100, y1], [-100, y1]], L.fog[1], { ink: 0 })}${arms}${shp([...t2, [W + 100, y0 + (y1 - y0) * 0.6], [-100, y0 + (y1 - y0) * 0.6]], mk(L.fog[0], L.fog[1], 0.5), { ink: 0 })}${shp([...t2.map((p) => [p[0], p[1] + 38]), [W + 100, y0 + (y1 - y0) * 0.46], [-100, y0 + (y1 - y0) * 0.46]], L.fog[0], { ink: 0, op: 0.85 })}${ln(t2.map((p) => [p[0], p[1] + 36]), mk(L.fog[0], M.moon, 0.4), 4, { op: 0.6 })}${shp([[-100, y0 + (y1 - y0) * 0.75], ...waveY(y0 + (y1 - y0) * 0.75, seed + 9, 14, 140).slice(1), [W + 100, y1], [-100, y1]], L.fogS ?? M.fogS, { ink: 0, op: 0.35 })}</g>`;
+  const by = o.body ?? 1;   // body: the opacity of the flat fog masses (the tongues and the lit rim stay)
+  return `<g opacity="${op(o.a ?? 1)}">${shp([...t1, [W + 100, y1], [-100, y1]], L.fog[1], { ink: 0, op: by })}${arms}${shp([...t2, [W + 100, y0 + (y1 - y0) * 0.6], [-100, y0 + (y1 - y0) * 0.6]], mk(L.fog[0], L.fog[1], 0.5), { ink: 0, op: by })}${shp([...t2.map((p) => [p[0], p[1] + 38]), [W + 100, y0 + (y1 - y0) * 0.46], [-100, y0 + (y1 - y0) * 0.46]], L.fog[0], { ink: 0, op: 0.85 * by })}${ln(t2.map((p) => [p[0], p[1] + 36]), mk(L.fog[0], M.moon, 0.4), 4, { op: 0.6 })}${shp([[-100, y0 + (y1 - y0) * 0.75], ...waveY(y0 + (y1 - y0) * 0.75, seed + 9, 14, 140).slice(1), [W + 100, y1], [-100, y1]], L.fogS ?? M.fogS, { ink: 0, op: 0.35 * by })}</g>`;
 }
 export { fogBank };
 // an old-style straight trunk (meadow / farm / ford wood lines; carry-over), base (x, yb), top yt, widths wb / wt; moon-lit left edge; bark dabs
@@ -272,7 +280,7 @@ const spline = (k, per = 6) => { const out = []; for (let i = 0; i < k.length - 
 function alder(L, x, yb, ht, wb, seed, o = {}) {
   const lvl = o.lvl ?? (o.far ? 0 : 2), far = lvl === 0, fk = o.fk ?? (0.7 + hash(seed + 2) * 0.06);
   const body = o.shade ?? (lvl === 2 ? M.bark : lvl === 1 ? M.treeMid : M.treeFar), dark = o.dark ?? mk(body, M.barkS, lvl === 2 ? 0.75 : 0.55), lit = o.lit ?? mk(body, M.barkL, lvl === 2 ? 0.3 : 0.2), rim = o.rim ?? (lvl === 2 ? M.barkL : mk(M.barkL, body, 0.35)), twig = o.twig ?? (far ? body : mk(dark, body, 0.3));
-  const lean = Math.tan(jit(seed, 6) * Math.PI / 180), sg = hash(seed + 1) > 0.5 ? 1 : -1, amp = 4 + wb * 0.32;
+  const rs = o.rimSide ?? -1, lean = Math.tan(jit(seed, 6) * Math.PI / 180), sg = hash(seed + 1) > 0.5 ? 1 : -1, amp = 4 + wb * 0.32;
   const knots = [0, 0.16, 0.34, 0.52, fk].map((f, i) => [x + lean * ht * f + (i === 0 ? 0 : sg * (i % 2 ? 1 : -1) * amp * (0.3 + hash(seed + 5 + i) * 0.9)), yb - ht * f]);
   const cl = spline(knots, 7), wf = (u) => wb * (1 - 0.5 * u ** 0.9) * (u < 0.05 ? 1.12 - u * 2.4 : 1), F = cl[cl.length - 1], wF = wf(1);
   const trunkP = ribbon(cl, wf);
@@ -281,17 +289,17 @@ function alder(L, x, yb, ht, wb, seed, o = {}) {
     const cid = "esa" + UID++, ys = cl.map((p) => p[1]), xs = trunkP.map((p) => p[0]), box = [Math.min(...xs), Math.max(-60, Math.min(...ys)), Math.max(...xs), yb];
     s += `<clipPath id="${cid}"><path d="${D(trunkP)}"/></clipPath>` + shp(trunkP, body, { ink: 0 }) + `<g clip-path="url(#${cid})">`;
     s += LK.patches(box, [dark, lit, mk(body, M.lining, 0.18)], seed + 3, 4, 0.45);
-    s += shp(ribbon(cl, wf, 0.14, 0.5), dark, { ink: 0, op: 0.72 }) + shp(ribbon(cl, wf, -0.5, -0.22), lit, { ink: 0, op: 0.85 });
+    s += shp(ribbon(cl, wf, rs < 0 ? 0.14 : -0.5, rs < 0 ? 0.5 : -0.14), dark, { ink: 0, op: 0.72 }) + shp(ribbon(cl, wf, rs < 0 ? -0.5 : 0.22, rs < 0 ? -0.22 : 0.5), lit, { ink: 0, op: 0.85 });
     const nd = Math.min(70, Math.round((box[3] - box[1]) / 22));
     s += LK.dabs(box, Math.round(nd * 1.6), seed + 11, [mk(dark, INK, 0.35), dark, mk(lit, M.barkL, 0.25)], wb * 0.34, 4.5, 0.75);   // alder bark: horizontal lenticels and cracks
-    s += LK.dabs([box[0], box[1], lerp(box[0], box[2], 0.45), box[3]], Math.round(nd * 0.6), seed + 13, [mk(lit, M.barkL, 0.5)], wb * 0.24, 3.4, 0.7);
+    s += LK.dabs(rs < 0 ? [box[0], box[1], lerp(box[0], box[2], 0.45), box[3]] : [lerp(box[0], box[2], 0.55), box[1], box[2], box[3]], Math.round(nd * 0.6), seed + 13, [mk(lit, M.barkL, 0.5)], wb * 0.24, 3.4, 0.7);
     s += `</g>`;
     for (let i = 0; i < 2 + Math.floor(hash(seed + 17) * 2); i++) { const u = 0.15 + hash(seed + 19 + i) * 0.55, ci = Math.round(u * (cl.length - 1)), p = cl[ci], w = wf(u); s += ell(p[0] + w * 0.08, p[1], w * 0.16, w * 0.24, mk(dark, INK, 0.4)) + ln([[p[0] - w * 0.12, p[1] - w * 0.2], [p[0] + w * 0.05, p[1] - w * 0.3], [p[0] + w * 0.25, p[1] - w * 0.18]], lit, 3, { op: 0.8 }); }
-    s += rimLn(edgeOf(cl, wf, -0.4), rim, Math.max(3, wb * 0.09), seed + 21, { op: 0.95 });
+    s += rimLn(edgeOf(cl, wf, rs * 0.4), rim, Math.max(3, wb * 0.09), seed + 21, { op: 0.95 });
     s += inkC(edgeOf(cl, wf, -0.5), 2.6, seed + 23, 1.1) + inkC(edgeOf(cl, wf, 0.5), 3.6, seed + 25, 1.1);
   } else if (lvl === 1) {
-    s += shp(trunkP, body, { ink: 0 }) + shp(ribbon(cl, wf, -0.5, -0.15), lit, { ink: 0, op: 0.8 }) + shp(ribbon(cl, wf, 0.2, 0.5), dark, { ink: 0, op: 0.6 });
-    s += rimLn(edgeOf(cl, wf, -0.42), rim, 2.6, seed + 21, { op: 0.8 }) + ln(edgeOf(cl, wf, 0.5), mk(dark, INK, 0.5), 2, { op: 0.8 });
+    s += shp(trunkP, body, { ink: 0 }) + shp(ribbon(cl, wf, rs < 0 ? -0.5 : 0.15, rs < 0 ? -0.15 : 0.5), lit, { ink: 0, op: 0.8 }) + shp(ribbon(cl, wf, rs < 0 ? 0.2 : -0.5, rs < 0 ? 0.5 : -0.2), dark, { ink: 0, op: 0.6 });
+    s += rimLn(edgeOf(cl, wf, rs * 0.42), rim, 2.6, seed + 21, { op: 0.8 }) + ln(edgeOf(cl, wf, -rs * 0.5), mk(dark, INK, 0.5), 2, { op: 0.8 });
   } else s += shp(trunkP, body, { ink: 0 });
   const nbr = far ? 3 + Math.floor(hash(seed + 3) * 2) : 3 + Math.floor(hash(seed + 3) * 4), top = ht * (1 - fk), lead = Math.floor(nbr / 2);
   const dirs = Array.from({ length: nbr }, (_, i) => { const th = ((i - (nbr - 1) / 2) / Math.max(1, (nbr - 1) / 2)) * (30 + hash(seed + 11 + i) * 16) + jit(seed + 12 + i, 6) + (i === lead ? lean * 40 : 0); return th * Math.PI / 180; });
@@ -319,26 +327,38 @@ function alder(L, x, yb, ht, wb, seed, o = {}) {
   return s + tw + cat;
 }
 // the alder wood of one plate: a soft far band (treeFar, fog-hazed) + 3 rows of value (treeMid hazed, treeMid, bark) with irregular seeded gaps and some twin trunks, scrolling with off { band, c, b, a } px.
-// o { yb (ground y of the near row), off, hs (height scale), far { ht [lo, hi], yb }, w (width scale), lvlMax (2), afterFar (svg drawn between the far band and the rows), haze (0.22), vals [far, c, b, a] body colours }
+// o { yb (ground y of the near row), off, hs (height scale), far { ht [lo, hi], yb }, w (width scale), lvlMax (2), afterFar (svg drawn between the far band and the rows), haze (0.22), vals [far, c, b, a] body colours,
+//     gapK (gap scale of the two mid rows, 1.65 = 40 % fewer trunks), gapN (gap scale of the near row),
+//     clear [x0, x1] (a screen span, at off = 0, that no trunk may stand in: the moon; trunks are nudged out of it in unwrapped space, so they only cross it when they scroll), moonX (rim light side) }
 function alderWood(L, seed, o) {
-  const off = o.off ?? {}, hs = o.hs ?? 1, ws = o.w ?? 1, yb = o.yb, bx = o.far?.yb ?? yb - 90, fh = o.far?.ht ?? [380, 520], lmax = o.lvlMax ?? (o.ink0 ? 1 : 2), hz = o.haze ?? 0.14;
+  const off = o.off ?? {}, hs = o.hs ?? 1, ws = o.w ?? 1, yb = o.yb, bx = o.far?.yb ?? yb - 90, fh = o.far?.ht ?? [380, 520], lmax = o.lvlMax ?? (o.ink0 ? 1 : 2), hz = o.haze ?? 0.14, gk = o.gapK ?? 1, gn = o.gapN ?? 1;
   const V = o.vals ?? [mk(M.treeFar, M.fogS, 0.25), mk(M.treeMid, M.fog, 0.3), mk(M.treeMid, M.bark, 0.35), mk(M.bark, M.barkS, 0.3)];
+  const clr = o.clear, rsOf = (x) => o.moonX == null ? -1 : (x < o.moonX ? 1 : -1);
+  // nudge a base position (unwrapped, off = 0) out of the clear span: returns the px shift to add to the seeded position
+  const nudge = (px, Pn, min, wb) => { if (!clr) return 0; const p0 = ((px % Pn) + Pn) % Pn + min, m = wb * 0.8 + 14; if (p0 < clr[0] - m || p0 > clr[1] + m) return 0; return (p0 < (clr[0] + clr[1]) / 2 ? clr[0] - m : clr[1] + m) - p0; };
   let s = "";
   const fs = spaced(seed + 999, 2400, 44, 96, 0);
-  fs.xs.forEach((px, i) => { const x = wrap(px, off.band ?? 0, fs.P, -350); s += alder(L, x, bx + jit(seed + i, 14), lerp(fh[0], fh[1], hash(seed + i * 3.1)), 6 + hash(seed + i * 7) * 6, seed + 700 + i * 13, { lvl: 0, shade: V[0], fk: 0.5 + hash(seed + i) * 0.1 }); });
+  fs.xs.forEach((px, i) => { const wb = 6 + hash(seed + i * 7) * 6, x = wrap(px + nudge(px, fs.P, -350, wb), off.band ?? 0, fs.P, -350); s += alder(L, x, bx + jit(seed + i, 14), lerp(fh[0], fh[1], hash(seed + i * 3.1)), wb, seed + 700 + i * 13, { lvl: 0, shade: V[0], fk: 0.5 + hash(seed + i) * 0.1 }); });
   s += o.afterFar ?? "";
   const haze = (y0, a) => shp([...waveY(y0, seed + a * 100, 30, 160), [W + 100, yb + 40], [-100, yb + 40]], M.fog, { ink: 0, op: a });
-  const rows = [{ w: [14, 22], ht: [800, 920], gap: [150, 320], dy: -55, off: off.c, lvl: 1, col: V[1] }, { w: [24, 34], ht: [980, 1110], gap: [240, 480], dy: -26, off: off.b, lvl: 1, col: V[2] }, { w: [36, 50], ht: [1130, 1290], gap: [380, 760], dy: 0, off: off.a, lvl: 2, col: V[3] }];
+  const rows = [{ w: [14, 22], ht: [800, 920], gap: [150 * gk, 320 * gk], dy: -55, off: off.c, lvl: 1, col: V[1] }, { w: [24, 34], ht: [980, 1110], gap: [240 * gk, 480 * gk], dy: -26, off: off.b, lvl: 1, col: V[2] }, { w: [36, 50], ht: [1130, 1290], gap: [380 * gn, 760 * gn], dy: 0, off: off.a, lvl: 2, col: V[3] }];
   rows.forEach((r, ri) => {
     if (hz > 0 && ri < 2) s += haze(yb - 520 - ri * 120, hz * (ri ? 0.5 : 1));
     const sp = spaced(seed + ri * 101, 2400, r.gap[0], r.gap[1], 0);
-    sp.xs.forEach((px, i) => { const x = wrap(px, r.off ?? 0, sp.P, -350), sd = seed + ri * 1009 + i * 37, wb = lerp(r.w[0], r.w[1], hash(sd + 2)) * ws, ht = lerp(r.ht[0], r.ht[1], hash(sd + 1)) * hs, lv = Math.min(lmax, r.lvl);
-      if (hash(sd + 9) > 0.72) s += alder(L, x + wb * (1.3 + hash(sd + 4)), yb + r.dy + 6, ht * 0.84, wb * 0.7, sd + 5, { lvl: lv, shade: r.col });   // a twin from the same stool
-      s += alder(L, x, yb + r.dy + jit(sd, 8), ht, wb, sd, { lvl: lv, shade: r.col }); });
+    sp.xs.forEach((px0, i) => { const sd = seed + ri * 1009 + i * 37, wb = lerp(r.w[0], r.w[1], hash(sd + 2)) * ws, px = px0 + nudge(px0, sp.P, -350, wb), x = wrap(px, r.off ?? 0, sp.P, -350), ht = lerp(r.ht[0], r.ht[1], hash(sd + 1)) * hs, lv = Math.min(lmax, r.lvl), rs = rsOf(x);
+      if (hash(sd + 9) > 0.72 && !(clr && Math.abs(nudge(px0 + wb * 1.9, sp.P, -350, wb * 0.7)) > 0)) s += alder(L, x + wb * (1.3 + hash(sd + 4)), yb + r.dy + 6, ht * 0.84, wb * 0.7, sd + 5, { lvl: lv, shade: r.col, rimSide: rs });   // a twin from the same stool
+      s += alder(L, x, yb + r.dy + jit(sd, 8), ht, wb, sd, { lvl: lv, shade: r.col, rimSide: rs }); });
   });
   return s;
 }
-export { alder, alderWood };
+// the hero alders: 2-3 big painted trunks (base 70-110 px) framing the shot IN FRONT (call into the front layer), darker than the wood behind so the rows behind fall back; scroll with off (mid speed), period 2600
+function heroAlders(L, seed, heroes, off = 0, o = {}) {
+  let s = "";
+  heroes.forEach((h, i) => { const x = wrap(h.x + 300, off, 2600, -300), wb = h.w ?? 90, sd = seed + 5000 + i * 61, yb = (h.yb ?? 1500) + jit(sd, 6);
+    s += alder(L, x, yb, h.ht ?? 1550, wb, sd, { lvl: 2, shade: mk(mk(M.bark, M.barkS, 0.4), M.fog, 0.35 * Math.max(0, LK.threat())), dark: mk(mk(M.barkS, INK, 0.25), M.fog, 0.4 * Math.max(0, LK.threat())), rimSide: o.moonX == null ? -1 : (x < o.moonX ? 1 : -1), fk: 0.7 + hash(sd) * 0.04 }) + tuft(x - wb * 0.7, yb + 6, 42, M.grass, sd + 1) + tuft(x + wb * 0.6, yb + 8, 36, M.grass2, sd + 2) + stone(x + wb * 0.9, yb + 12, 12, mk(M.dirt2, M.fog, 0.35), sd + 3); });
+  return s;
+}
+export { alder, alderWood, heroAlders };
 // a row of trunks scrolling with off: period P, count items; base y yb, top off frame (carry-over sets)
 function trunkRow(L, seed, o) {
   const P1 = o.P ?? 1700, cnt = o.count ?? 6, minx = o.min ?? -200; let s = "";
@@ -420,6 +440,96 @@ function frostWeeds(x, yb, h, seed, o = {}) {
   return s + bladeRow(x - h * 0.6, x + h * 0.6, yb, h * 0.45, 26, seed + 40, [M.grass, M.grass2, mk(M.grass2, M.frost, 0.3)], 0.1, 0, { frost: 0.6, rim: 0.3 });
 }
 export { road, verge, bladeRow, frostWeeds, puddle, spaced, wrap, waveY, skyBands, moonDisc, stars, tuft, stone, leaf, wpts, shp, ln, ell, blob, blobPts, P, rectp, mk, jit, op, n3, TAU };
+
+// ---------------------------------------------------------------- CARRY-OVER helpers (T-L2, 3 Dec 2026): the forest's marks (blades, dabs, patches, rim light) for the other four sets
+let CURL = null;   // the palette of the last light() call: props that need the light's palette (pollard) read it
+// one blade (same shape as bladeRow): base (x, y), height hh, half width w, lean l
+const bladeD = (x, y, hh, w, l) => `M${n(x - w)},${n(y)} Q${n(x + l * 0.4)},${n(y - hh * 0.6)} ${n(x + l)},${n(y - hh)} Q${n(x + l * 0.3 + w * 0.3)},${n(y - hh * 0.5)} ${n(x + w)},${n(y)} Z`;
+// blades along a polyline (sorted by x), so a sloped bank edge carries grass; o { frost, rim, w }
+function lineBlades(line, h, count, seed, cols, lean = 0, o = {}) {
+  const x0 = line[0][0], x1 = line[line.length - 1][0], yAt = (x) => { for (let i = 0; i < line.length - 1; i++) if (x <= line[i + 1][0]) return lerp(line[i][1], line[i + 1][1], (x - line[i][0]) / Math.max(1, line[i + 1][0] - line[i][0])); return line[line.length - 1][1]; };
+  let s = "", fr = "";
+  for (let i = 0; i < count; i++) {
+    const x = lerp(x0, x1, hash(seed + i * 1.7)), y = yAt(x) + hash(seed + i * 5.9) * (o.yj ?? 10), hh = h * (0.5 + 0.7 * hash(seed + i * 2.3)), w = (o.w ?? 1) * (2.6 + 5 * hash(seed + i * 3.1)), l = lean * hh + jit(seed + i * 4.3, hh * 0.28), tx = x + l, ty = y - hh;
+    s += `<path d="${bladeD(x, y, hh, w, l)}" fill="${cols[i % cols.length]}"/>`;
+    if (hash(seed + i * 6.1) < (o.rim ?? 0.25)) s += `<path d="M${n(x - w * 0.6)},${n(y - hh * 0.1)} Q${n(x + l * 0.4 - w * 0.4)},${n(y - hh * 0.6)} ${n(tx)},${n(ty)}" stroke="${M.grassL}" stroke-width="1.8" fill="none" opacity="0.65"/>`;
+    if (hash(seed + i * 7.3) < (o.frost ?? 0.3)) fr += `<path d="M${n(lerp(x, tx, 0.78))},${n(lerp(y, ty, 0.78))} Q${n(lerp(x, tx, 0.9) + w * 0.2)},${n(lerp(y, ty, 0.9))} ${n(tx)},${n(ty)}" stroke="${M.frost}" stroke-width="${n(1.4 + w * 0.16)}" stroke-linecap="round" fill="none" opacity="0.8"/>`;
+  }
+  return s + fr;
+}
+// the darkest band across the bottom of a frame (the Night Marchers grass in front): a dark ground strip with dabs and tall dark single blades, scrolls with off. y = its top edge
+function fgBand(y, seed, off = 0, o = {}) {
+  const lf = (c) => mk(c, M.fog, 0.45 * Math.max(0, LK.threat())), g0 = lf(mk(M.dirtS, M.grass, 0.28)), g1 = lf(mk(M.grass, M.dirtS, 0.62)), g2 = lf(mk(M.dirtS, M.grass, 0.15)), a = o.a ?? 0.95;
+  let s = shp([...waveY(y, seed, 12, 110), [W + 100, H + 60], [-100, H + 60]], g0, { ink: 0, op: a }) + LK.patches([-100, y, W + 100, H], [g1, M.dirtS, mk(M.dirtS, M.grass2, 0.2)], seed + 2, 5, 0.4);
+  s += sdabs([-100, y + 10, W + 100, H], 70, seed + 3, [g1, mk(M.dirtS, M.fogS, 0.25), g2], 60, 10, 0.55, off, 2400);
+  s += bladeRow(-100, W + 100, y + 20, (o.bh ?? 110) * 0.8, 120, seed + 4, [g2, g1, mk(g1, M.dirtS, 0.5)], 0.1, off, { yj: 60, frost: 0.1, rim: 0.12, w: 1.5, P: 1700 });
+  s += bladeRow(-100, W + 100, y + 90, o.bh ?? 110, 90, seed + 5, [g1, g2, mk(M.grass, M.dirtS, 0.75)], 0.08, off * 1.15, { yj: 60, frost: 0.14, rim: 0.12, w: 1.9, P: 1900 });
+  return s;
+}
+// a far painted treeline: a crooked band of alder silhouettes in clumps and gaps (never a row of posts), two depths, a low painted undergrowth at the foot. o { x0, x1, ht [lo, hi], gap [lo, hi], col, bush }
+function farWoodBand(L, yb, seed, o = {}) {
+  const x0 = o.x0 ?? -160, x1 = o.x1 ?? W + 160, ht = o.ht ?? [180, 330], col = o.col ?? mk(M.treeFar, M.fog, 0.28), g = o.gap ?? [60, 230];
+  let s = "";
+  for (let layer = 0; layer < 2; layer++) {
+    let x = x0 + hash(seed + layer * 3) * 70, i = 0; const c = layer ? mk(col, M.treeFar, 0.4) : mk(col, M.fog, 0.22), yy = yb + (layer ? 18 : -4);
+    while (x < x1) {
+      const clump = hash(seed + layer * 71 + i * 5) < 0.38;
+      x += clump ? 12 + hash(seed + layer * 71 + i * 7) * 30 : g[0] + hash(seed + layer * 71 + i * 7) * (g[1] - g[0]);
+      const h = lerp(ht[0], ht[1], hash(seed + layer * 71 + i * 11) ** 1.3) * (layer ? 0.82 : 1) * (clump ? 0.85 : 1), wb = (layer ? 7 : 6) + hash(seed + layer * 71 + i * 13) * 8;
+      s += alder(L, x, yy + jit(seed + i + layer * 9, 10), h, wb, seed + layer * 300 + i * 17, { lvl: 0, shade: c, fk: 0.46 + hash(seed + i) * 0.12 });
+      if (clump && hash(seed + i * 3 + layer) > 0.4) s += alder(L, x + 16 + hash(seed + i) * 20, yy + 6, h * 0.62, wb * 0.7, seed + layer * 300 + i * 17 + 5, { lvl: 0, shade: c, fk: 0.5 });
+      i++;
+    }
+  }
+  // the low undergrowth: hand-cut dark bush blobs with a lit top
+  const bc = mk(col, M.treeFar, 0.55);
+  for (let i = 0; i < (o.bush ?? 16); i++) { const x = lerp(x0, x1, (i + hash(seed + i * 5)) / (o.bush ?? 16)), r = 40 + hash(seed + i * 7) * 70; s += blob(x, yb + 14, r, r * 0.34, seed + i * 3, bc, "", 12, 0.12) + ln([[x - r * 0.7, yb + 4 - r * 0.06], [x - r * 0.1, yb - r * 0.1], [x + r * 0.5, yb]], mk(bc, M.fog, 0.55), 2.6, { op: 0.6 }); }
+  return s;
+}
+// painted bark on a ribbon trunk (willows): shade body, clipped tone patches, flanks, lenticel dabs, knots, a broken moon rim, swelling ink. cl centreline, wf width(u). o { side (+1 rim on the screen-right, default -1), np }
+function barkBody(cl, wf, seed, body, dark, lit, rim, o = {}) {
+  const tp = ribbon(cl, wf), cid = "esb" + UID++, rs = o.side ?? -1, ys = cl.map((p) => p[1]), xs = tp.map((p) => p[0]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], bw = box[2] - box[0];
+  let s = `<clipPath id="${cid}"><path d="${D(tp)}"/></clipPath>` + shp(tp, body, { ink: 0 }) + `<g clip-path="url(#${cid})">`;
+  s += LK.patches(box, [dark, lit, mk(body, M.lining, 0.2), mk(body, M.grass, 0.18)], seed + 3, o.np ?? 5, 0.42);
+  s += shp(ribbon(cl, wf, rs < 0 ? 0.12 : -0.5, rs < 0 ? 0.5 : -0.12), dark, { ink: 0, op: 0.7 }) + shp(ribbon(cl, wf, rs < 0 ? -0.5 : 0.2, rs < 0 ? -0.2 : 0.5), lit, { ink: 0, op: 0.8 });
+  const nd = Math.max(8, Math.min(60, Math.round((box[3] - box[1]) / 18)));
+  s += LK.dabs(box, Math.round(nd * 1.5), seed + 11, [mk(dark, INK, 0.35), dark, mk(lit, M.barkL, 0.25)], bw * 0.3, 4.5, 0.7) + LK.dabs(rs < 0 ? [box[0], box[1], lerp(box[0], box[2], 0.45), box[3]] : [lerp(box[0], box[2], 0.55), box[1], box[2], box[3]], Math.round(nd * 0.6), seed + 13, [mk(lit, M.barkL, 0.5)], bw * 0.22, 3.2, 0.65) + `</g>`;
+  for (let i = 0; i < 3; i++) { const u = 0.2 + hash(seed + 19 + i) * 0.6, p = cl[Math.round(u * (cl.length - 1))], w = wf(u); s += ell(p[0] + w * 0.1, p[1], w * 0.14, w * 0.2, mk(dark, INK, 0.4)) + ln([[p[0] - w * 0.12, p[1] - w * 0.18], [p[0] + w * 0.05, p[1] - w * 0.27], [p[0] + w * 0.22, p[1] - w * 0.16]], lit, 3, { op: 0.75 }); }
+  return s + rimLn(edgeOf(cl, wf, rs * 0.4), rim, Math.max(3, bw * 0.07), seed + 21, { op: 0.95 }) + inkC(edgeOf(cl, wf, -0.5), 2.4, seed + 23, 1.1) + inkC(edgeOf(cl, wf, 0.5), 3.2, seed + 25, 1.1);
+}
+// a small spiral (foam curl, tongue curl): centre (x, y), start radius r, turns, dir +1 | -1
+const spiral = (x, y, r, turns = 1.1, dir = 1, a0 = 0) => Array.from({ length: 16 }, (_, i) => { const u = i / 15, an = a0 + dir * u * turns * TAU; return [x + Math.cos(an) * r * (1 - 0.82 * u), y + Math.sin(an) * r * (1 - 0.82 * u) * 0.8]; });
+// the stream / river painted: base, hand-cut tone patches, a lit sky band at the far edge, long wobbled streak bands (water / water2 / waterL) scrolling with cur, a broken moon-reflection column (lightBlobs + cream dabs), glints.
+// o { mx (moon x), moon 0|1, band (px of sky band) , dk (extra dark) }
+function waterPaint(L, y0, y1, seed, cur, t, o = {}) {
+  const mx = o.mx ?? 240, hgt = y1 - y0, P1 = 2100; let s = shp([...waveY(y0, seed, 5), [W + 100, y1], [-100, y1]], o.base ?? L.water, { ink: 0 });
+  s += LK.patches([-100, y0, W + 100, y1], [M.water2, mk(M.water, INK, 0.25), mk(M.water2, M.sky3, 0.3), mk(M.water, M.fogS, 0.3)], seed + 1, 6, 0.3);
+  s += shp([...waveY(y0, seed, 5), ...waveY(y0 + Math.min(hgt * 0.14, o.band ?? 90), seed + 3, 5).reverse()], mk(M.water2, M.sky3, 0.45), { ink: 0, op: 0.5 });
+  const reflect = (o.moon ?? 1) ? LK.lightBlobs(mx, y0 + hgt * 0.34, [hgt * 0.18, hgt * 0.12], M.halo, [0.06, 0.09], seed + 2, 3) : "";
+  s += reflect;
+  for (let i = 0; i < 34; i++) {
+    const u = hash(seed + i * 3) ** 0.9, y = y0 + 12 + u * (hgt - 18), len = (150 + hash(seed + i * 5) * 380) * (0.5 + u * 1.1), h = (5 + hash(seed + i * 9) * 9) * (0.5 + u * 1.2), x = wrap(hash(seed + i * 7) * P1, cur * (0.5 + u * 0.9), P1, -440), k = i % 3;
+    s += blob(x + len / 2, y, len / 2, h / 2, seed + i * 17, k === 0 ? M.waterL : k === 1 ? L.stream : mk(M.water, INK, 0.3), `opacity="${op(k === 0 ? 0.34 : 0.5)}"`, 10, 0.1);
+    if (k === 0) s += ln([[x + len * 0.08, y - h * 0.32], [x + len * 0.78, y - h * 0.38]], M.waterL, 2.2, { op: 0.55 });
+  }
+  if (o.moon ?? 1) for (let i = 0; i < 15; i++) { const u = (i + 0.5) / 15, y = y0 + 12 + u * hgt * 0.8; if (hash(seed + i * 11) < 0.24) continue; const w = (34 + u * 140) * (0.5 + hash(seed + i * 5) * 0.9), dx = Math.sin(t * 2.2 + i * 1.7) * (5 + u * 10) + jit(seed + i * 3, 16); s += blob(mx + dx, y, w / 2, 2.6 + u * 5, seed + i * 13, M.moon, `opacity="${op(0.88 - 0.5 * u)}"`, 8, 0.12); }
+  for (let i = 0; i < 22; i++) { const y = lerp(y0 + 14, y1, hash(seed + i * 11)), x = hash(seed + i * 5) * W; s += ln([[x, y], [x + 12 + hash(seed + i) * 26, y]], M.waterL, 2.6, { op: op(0.3 + 0.7 * Math.sin(t * 6 + i * 2) ** 2) }); }
+  return s;
+}
+// foam at a stone: a dark half-sunk stone with a moon rim, 3 curled crest arcs on the upstream side ending in small spirals, streaming wake bands on the lee side
+const foam = (cx, cy, rx, seed) => {
+  const pale = M.waterL, mid = mk(M.waterL, M.water2, 0.4); let s = blob(cx + rx * 0.05, cy + rx * 0.02, rx * 0.36, rx * 0.15, seed + 40, mk(M.water, INK, 0.45), "", 10, 0.14) + blob(cx - rx * 0.04, cy - rx * 0.05, rx * 0.26, rx * 0.07, seed + 41, mk(M.fogS, M.moon, 0.25), "", 9, 0.12) + ln([[cx - rx * 0.26, cy - rx * 0.1], [cx, cy - rx * 0.14], [cx + rx * 0.18, cy - rx * 0.09]], M.moon, Math.max(2, rx * 0.025), { op: 0.7 });
+  for (let i = 0; i < 3; i++) { const r = rx * (0.5 + 0.2 * i), a = [[cx - r * 0.9, cy + rx * 0.06 + i * 4], [cx - r * 0.6, cy - rx * 0.12 - i * 3], [cx - r * 0.25, cy - rx * 0.16 - i * 2], [cx, cy - rx * 0.1]]; s += `<path d="${curve(a)}" fill="none" stroke="${i ? mid : pale}" stroke-width="${n(Math.max(2.6, rx * 0.04))}" stroke-linecap="round" opacity="${op(0.85 - i * 0.15)}"/>` + ln(spiral(cx - r * 0.9, cy + rx * 0.06 + i * 4, rx * 0.07, 1.1, -1, 0.4), i ? mid : pale, Math.max(2, rx * 0.03), { op: 0.8 }); }
+  for (let i = 0; i < 4; i++) { const y = cy + (i - 1.5) * rx * 0.07, L1 = rx * (0.7 + 0.7 * hash(seed + i * 3)); s += `<path d="${LK.taper([[cx + rx * 0.2, y], [cx + rx * 0.2 + L1 * 0.5, y + jit(seed + i, 3)], [cx + rx * 0.2 + L1, y + jit(seed + i + 4, 4)]], Math.max(4, rx * 0.06), 1.4, 2, seed + i)}" fill="${i % 2 ? mid : pale}" opacity="${op(0.55 - i * 0.07)}"/>`; }
+  return s + LK.dabs([cx - rx * 0.8, cy - rx * 0.1, cx + rx * 0.8, cy + rx * 0.1], 6, seed + 50, [pale], rx * 0.12, 3, 0.7);
+};
+// a painted bank: a fill with hand-cut tone patches + dabs, a lit lip along topLine, single blades with frost on the lip. poly closed, topLine the polyline of the lip. o { fill, cols, np, nd, bh, nb, ink }
+function bankPaint(L, poly, topLine, seed, o = {}) {
+  const cid = "esg" + UID++, xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  let s = `<clipPath id="${cid}"><path d="${D(poly)}"/></clipPath>` + shp(poly, o.fill ?? L.bank[0], { ink: o.ink ?? 2 }) + `<g clip-path="url(#${cid})">` + LK.patches(box, o.cols ?? [L.bank[1], M.grass2, mk(M.grass, M.fog, 0.3), M.dirtS], seed + 3, o.np ?? 6, 0.36) + sdabs(box, o.nd ?? 60, seed + 5, [L.bank[1], mk(L.bank[0], M.moon, 0.2), M.dirtS, mk(L.bank[0], M.grassL, 0.2)], 46, 8, 0.5) + `</g>`;
+  s += ln(topLine, mk(L.bank[0], M.moon, 0.4), 4, { op: 0.55 });
+  return s + lineBlades(topLine, o.bh ?? 60, o.nb ?? 70, seed + 9, [mk(M.grass, M.dirtS, 0.3), M.grass, M.grass2, mk(M.grass2, M.grassL, 0.25)], 0.1, { frost: 0.35, rim: 0.3 });
+}
 
 // ================================================================ EFFECTS (screen px)
 export const FROST_T = [[4.4, "hood wool from the fingertips (3)", 260, 1.2], [25.5, "one line over the knuckles (15)", 120, 0.9], [58.6, "knuckles -> wrist along the gold-thread spiral (36)", 220, 0.5], [65.0, "sleeve, out from each of the king's finger lobes (40)", 300, 1.0], [70.0, "the father's 4 fingertips on the cheek (43)", 40, 0.6], [73.3, "stones and puddle rim where the train passed (45)", 0, 0.3], [78.1, "lashes, 5 white ticks per eye (49)", 0, 0], [89.5, "lashes -> cheek (55)", 180, 1.4]];
@@ -540,18 +650,50 @@ export const lantern = (x, y, k, st = {}) => P(x, y, k, lantern_(st.flame ?? "on
 export const saddle = (x, y, k, st = {}) => { const bl = M.blanket, bd = mk(M.blanket, INK, 0.35), le = M.leather, ld = mk(M.leather, INK, 0.4), wo = mk(M.leather, M.lining, 0.35); return P(x, y, k,
   (st.hornOnly ? "" : pp([[-38, 0], [38, 0], [42, 20], [34, 24], [-34, 24], [-42, 20]], bl, k) + pp([[-38, 14], [38, 14], [40, 20], [34, 24], [-34, 24], [-40, 20]], bd, k, `opacity="0.6"`) + ln([[-40, 18], [40, 18]], M.lining, 1.6 / k) + ln([[-39, 9], [39, 9]], mk(M.lining, bl, 0.4), 1.4 / k) + pp([[-26, -2], [26, -2], [30, -9], [24, -13], [-18, -13], [-30, -8]], le, k) + ln([[-24, -11], [20, -11]], wo, 1.6 / k) + ln([[-22, -4], [22, -4]], ld, 1.6 / k)) +
   pp([[18, -12], [22, -24], [28, -24], [30, -12]], le, k) + pp([[19.5, -23], [20.5, -26], [29.5, -26], [29, -23]], wo, k) + pp([[21, -26], [22, -29], [27.5, -29], [28.5, -26]], M.brass, k) + ln([[22.5, -28], [26, -28.4]], M.flame, 0.8 / k)); };
-// the gate: 2 leaves of 3 rails + one brace, 130 u high, two stone-capped posts (cap #8a86b0), latch bar; right leaf open into the yard (foreshortened), left shut; wattle fence either side. origin = ground, centre
+// ---- T-L2 prop helpers (3 Dec 2026): every prop is painted like the forest: tone patches inside the shape, grain / lenticel dabs, a moon-side rim, swelling ink. Colours from M only.
+const wd = () => ({ body: mk(M.timber, M.bark, 0.5), dark: mk(M.barkS, M.timber, 0.55), lit: mk(M.bark, M.barkL, 0.4) });
+const stc = () => ({ body: mk(M.fogS, M.barkL, 0.26), dark: mk(M.fogS, M.barkS, 0.55), lit: mk(M.fog, M.barkL, 0.32) });
+// a round post / rail / limb from a to b, width w (units): ink under-stroke, body, lit side stroke, a few grain strokes
+function stick(a, b, w, k, seed, o = {}) {
+  const c = wd(), body = o.body ?? c.body, dx = b[0] - a[0], dy = b[1] - a[1], Ln = Math.hypot(dx, dy) || 1, nx = -dy / Ln, ny = dx / Ln;
+  let s = ln([a, b], mk(M.barkS, INK, 0.5), w + 2.4 / k) + ln([a, b], body, w) + ln([[a[0] + nx * w * 0.26, a[1] + ny * w * 0.26], [b[0] + nx * w * 0.26, b[1] + ny * w * 0.26]], o.lit ?? c.lit, Math.max(1.2 / k, w * 0.22), { op: 0.8 });
+  for (let i = 0; i < clamp(Math.round(Ln * k / 36), 1, 6); i++) { const u = hash(seed + i * 3) * 0.7, v = (hash(seed + i * 5) - 0.5) * w * 0.55, p = [a[0] + dx * u + nx * v, a[1] + dy * u + ny * v]; s += ln([p, [p[0] + dx * 0.22, p[1] + dy * 0.22]], i % 2 ? c.dark : mk(c.lit, c.body, 0.4), Math.max(0.9 / k, w * 0.07), { op: 0.7 }); }
+  return s;
+}
+// a painted board (x0,y0)-(x1,y1): wobbled outline, ink, grain strokes along its length, a lit edge
+function board(x0, y0, x1, y1, k, seed, o = {}) {
+  const c = wd(), body = o.body ?? c.body, horiz = (x1 - x0) >= (y1 - y0), Ln = horiz ? x1 - x0 : y1 - y0; let s = pp(wpts([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], seed, 1.1, k), body, k);
+  for (let i = 0; i < clamp(Math.round(Ln * k / 30), 2, 9); i++) { const u = hash(seed + i * 3) * 0.75, v = 0.18 + 0.64 * hash(seed + i * 5), p = horiz ? [x0 + Ln * u, y0 + (y1 - y0) * v] : [x0 + (x1 - x0) * v, y0 + Ln * u], q = horiz ? [p[0] + Ln * 0.25, p[1] + jit(seed + i, 0.6)] : [p[0] + jit(seed + i, 0.6), p[1] + Ln * 0.25]; s += ln([p, q], i % 2 ? c.dark : mk(c.lit, body, 0.35), 1.3 / k, { op: 0.7 }); }
+  s += horiz ? ln([[x0 + 1, y0 + (y1 - y0) * 0.14], [x1 - 1, y0 + (y1 - y0) * 0.14]], c.lit, 1.7 / k, { op: 0.8 }) : ln([[x0 + (x1 - x0) * 0.16, y0 + 1], [x0 + (x1 - x0) * 0.16, y1 - 1]], c.lit, 1.7 / k, { op: 0.8 });
+  if (o.frost) s += ln([[x0 + 2, y0 - 0.4], [x1 - 2, y0 - 0.4]], M.frost, 2 / k, { op: 0.8 });
+  return s;
+}
+// a painted stone (blob): tone patches, a dark underside, a moon rim, optional lichen dabs
+function rock(cx, cy, rx, ry, k, seed, o = {}) {
+  const c = stc(), body = o.body ?? c.body, pts = wpts(blobPts(cx, cy, rx, ry, seed, 10, 0.12), seed, 1, k), cid = "esr" + UID++;
+  let s = `<clipPath id="${cid}"><path d="${D(pts)}"/></clipPath>` + pp(pts, body, k) + `<g clip-path="url(#${cid})">` + LK.patches([cx - rx, cy - ry, cx + rx, cy + ry], [c.dark, c.lit, mk(body, M.grass, 0.25)], seed + 3, 3, 0.42) + `<path d="${D([[cx - rx, cy + ry * 0.35], [cx + rx, cy + ry * 0.2], [cx + rx, cy + ry], [cx - rx, cy + ry]])}" fill="${c.dark}" opacity="0.5"/></g>`;
+  s += ln(pts.filter((p) => p[1] < cy - ry * 0.2 && p[0] < cx + rx * 0.3), mk(body, M.moon, 0.5), 1.8 / k, { op: 0.8 });
+  for (let i = 0; i < (o.lichen ?? 0); i++) s += blob(cx + jit(seed + i * 3, rx * 0.6), cy + jit(seed + i * 5, ry * 0.5), 1.6 + hash(seed + i) * 2.4, 1.3 + hash(seed + i + 2) * 1.6, seed + i, [mk(M.grass2, M.lining, 0.45), mk(M.lining, M.moon, 0.3), mk(M.grass, M.frost, 0.3)][i % 3], `opacity="0.85"`, 8, 0.18);
+  return s;
+}
+// hay / straw: short strokes in 4 tones, box in units
+const hayCols = () => [mk(M.straw, M.sky2, 0.3), mk(M.strawS, M.straw, 0.5), M.strawS, mk(M.straw, M.fog, 0.4)];
+const hayStrokes = (x0, y0, x1, y1, cnt, k, seed, len = 22) => { const hc = hayCols(); let s = ""; for (let i = 0; i < cnt; i++) { const x = lerp(x0, x1, hash(seed + i * 3)), y = lerp(y0, y1, hash(seed + i * 3 + 1)), a = Math.PI / 2 + jit(seed + i * 5, 0.9), l = len * (0.5 + hash(seed + i * 7)); s += ln([[x, y], [x + Math.cos(a) * l * 0.5 + jit(seed + i, 2), y + Math.sin(a) * l * 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], hc[i % 4], (1.4 + hash(seed + i * 11) * 1.2) / k * 1.6, { op: 0.9 }); } return s; };
+
+// the gate: 2 leaves of vertical boards on 3 rails + a brace, 130 u high, two stone-capped posts of mortared stones, iron hinges, latch bar; right leaf open into the yard (foreshortened), left shut; wattle fence either side. origin = ground, centre
 export function gate(x, y, k, st = {}) {
-  const Wd = "#7a5a4a", Ws = "#4a3040", ps = (x0) => pp([[x0 - 8, 0], [x0 + 8, 0], [x0 + 8, -138], [x0 - 8, -138]], Ws, k) + pp([[x0 - 11, -138], [x0 + 11, -138], [x0 + 9, -150], [x0 - 9, -150]], "#8a86b0", k);
-  let s = "";
-  for (const sg of [-1, 1]) { const x0 = sg * 215; s += pp([[x0 - sg * 10, -70], [x0 + sg * 160, -70], [x0 + sg * 160, 0], [x0 - sg * 10, 0]], mk(Ws, "#8a7aa8", 0.15), k, `opacity="0.95"`); for (let i = 0; i < 9; i++) s += ln([[x0 - sg * 10 + sg * i * 20, -68], [x0 - sg * 10 + sg * i * 20 + sg * 6, -4]], Wd, 3.2 / k, { op: 0.8 }); for (let j = 0; j < 3; j++) s += ln(wpts([[x0 - sg * 10, -14 - j * 22], [x0 + sg * 160, -14 - j * 22]], 20 + j, 3, k, false), Ws, 3 / k); }
-  s += ps(-140) + ps(140);
-  for (let j = 0; j < 3; j++) s += pp([[-132, -30 - j * 40], [0, -30 - j * 40], [0, -38 - j * 40], [-132, -38 - j * 40]], Wd, k);
-  s += pp([[-132, -2], [-124, -2], [0, -126], [-8, -126]], Ws, k);   // brace
-  s += pp([[-6, 0], [0, 0], [0, -130], [-6, -130]], Ws, k);
-  if (st.open === 0) { for (let j = 0; j < 3; j++) s += pp([[0, -30 - j * 40], [132, -30 - j * 40], [132, -38 - j * 40], [0, -38 - j * 40]], Wd, k); }
-  else for (let j = 0; j < 3; j++) s += pp([[134, -30 - j * 40], [160, -26 - j * 40 - 6], [160, -34 - j * 40 - 6], [134, -38 - j * 40]], Wd, k);
-  s += pp([[-10, -72], [24, -72], [24, -78], [-10, -78]], "#4a3040", k);   // latch bar
+  const c = wd(), sc = stc(); let s = "";
+  const post = (x0, sd) => { let g = ""; for (let r = 0; r < 4; r++) g += rock(x0 + jit(sd + r, 1.4), -9 - r * 31, 11 + hash(sd + r) * 1.5, 15, k, sd + r * 7, { lichen: r === 2 ? 3 : 1, body: mk(sc.body, M.fogS, 0.12 * r) }); return g + `<path d="${D([[x0 - 14, -134], [x0 + 14, -134], [x0 + 12, -146], [x0 - 12, -146]])}" fill="${mk(sc.lit, M.barkL, 0.15)}" stroke="${INK}" stroke-width="${n3(2.4 / k)}" stroke-linejoin="round"/>` + ln([[x0 - 12, -145], [x0 + 12, -145]], M.frost, 2 / k, { op: 0.85 }) + ln([[x0 - 13, -136], [x0 - 12, -144]], M.moon, 1.6 / k, { op: 0.6 }); };
+  for (const sg of [-1, 1]) { const x0 = sg * 215, a = x0 - sg * 10, b = x0 + sg * 160;   // wattle: stakes + woven withies
+    for (let i = 0; i < 9; i++) s += ln([[a + sg * i * 18.5, -72 + jit(i + 9, 3)], [a + sg * i * 18.5 + sg * 1.5, 0]], i % 2 ? c.dark : c.body, 4.4 / k * 1.6);
+    for (let j = 0; j < 7; j++) s += ln(wpts([[a, -10 - j * 10], [b, -10 - j * 10 - (j % 2) * 3]], 20 + j + (sg > 0 ? 9 : 0), 2.4, k, false), j % 2 ? mk(M.thatch, M.bark, 0.5) : mk(c.lit, M.thatch, 0.3), 3.6 / k * 1.5, { op: 0.9 });
+    s += ln([[a, -72], [b, -74]], mk(c.lit, M.frost, 0.3), 2 / k * 1.5, { op: 0.8 }); }
+  s += post(-140, 5) + post(140, 9);
+  const leaf = (x0, x1, sd) => { let g = ""; const w = (x1 - x0) / 5; for (let i = 0; i < 5; i++) g += board(x0 + i * w, -126, x0 + (i + 1) * w - 0.6, -2, k, sd + i * 11, { body: mk(c.body, c.lit, 0.08 * (i % 3)) }); for (let j = 0; j < 3; j++) g += stick([x0, -30 - j * 40], [x1, -30 - j * 40 - 1], 4, k, sd + 40 + j); return g + stick([x0 + 2, -4], [x1 - 2, -124], 4.4, k, sd + 50) + [-32, -112].map((hy) => `<path d="${D([[x1 - 3, hy], [x1 - 22, hy - 3], [x1 - 22, hy + 3]])}" fill="${mk(M.barkS, INK, 0.5)}" stroke="${INK}" stroke-width="${n3(1.2 / k)}"/>`).join(""); };
+  s += leaf(-132, -6, 70);
+  if (st.open === 0) s += leaf(6, 132, 90);
+  else { for (let j = 0; j < 3; j++) s += board(134, -34 - j * 40, 162, -26 - j * 40 - 6, k, 100 + j); s += board(134, -126, 164, -4, k, 110, { body: mk(c.body, M.barkS, 0.3) }); }
+  s += board(-8, -78, 26, -71, k, 120, { body: mk(M.barkS, INK, 0.3) });
   return P(x, y, k, s);
 }
 // the mother's hand lamp, 24 u: tin body, pierced cone top, ONE big horn window (honey), ring on top; origin = base; grip = the ring (0,-24)
@@ -575,24 +717,74 @@ export const log_ = (x, y, k) => { const b = mk(M.bark, M.barkS, 0.2), d = mk(M.
   Array.from({ length: 18 }, (_, i) => ln([[-90 + i * 10 + jit(i, 3), -18 + jit(i + 4, 8)], [-84 + i * 10 + jit(i, 3), -18 + jit(i + 4, 8)]], d, 1.8 / k)).join("") + ell(104, -16, 13, 16, mk(M.lining, M.bark, 0.55), `${pk(k)}`) + ell(104, -16, 8, 10, "none", `stroke="${mk(M.lining, M.bark, 0.75)}" stroke-width="${n3(1.4 / k)}"`) + ell(104, -16, 3, 4, d) +
   [-40, -8, 26, 60].map((dx, i) => `<path d="M${dx},${-30 + (i % 2) * 4} q10,-9 22,-2 q-4,8 -22,2 Z" fill="${mk(M.plaster, M.bark, 0.25)}" ${pk(k, 1.6)}/><path d="M${dx + 2},${-31 + (i % 2) * 4} q9,-7 18,-2" stroke="${M.flame}" stroke-width="${n3(1 / k)}" fill="none" opacity="0.6"/>`).join("") + [-70, 10, 80].map((dx, i) => blob(dx, -3, 14, 4, 30 + i, mk(M.grass2, M.grass, 0.4))).join("")); };
 export { log_ as log };
-export const hayRack = (x, y, k) => P(x, y, k, [-80, 80].map((dx) => ln([[dx, 0], [dx * 0.6, -150]], "#5a3a4a", 7 / k)).join("") + pp([[-70, -150], [70, -150], [90, -60], [-90, -60]], "#a89a6a", k) + [-70, -40, -10, 20, 50].map((dx, i) => ln([[dx, -148], [dx + jit(i, 14), -70]], "#d8c890", 3 / k)).join("") + pp([[-96, -62], [96, -62], [92, -48], [-92, -48]], "#5a3a4a", k) + [-50, 0, 50].map((dx, i) => ln([[dx, -60], [dx + jit(i + 3, 10), -20]], "#c0b078", 3 / k)).join(""));
-export const railFence = (x, y, k) => { const pw = mk(M.bark, M.barkS, 0.3), rw = mk(M.bark, M.barkL, 0.15); return P(x, y, k, [-120, 0, 120].map((dx, i) => pp([[dx - 5, 0], [dx + 5, 0], [dx + 4, -100], [dx - 4, -102]], pw, k) + ln([[dx - 3, -4], [dx - 2.5, -98]], mk(M.barkL, pw, 0.4), 1.4 / k) + ell(dx, -102, 6, 2.6, M.frost, `opacity="0.85"`)).join("") + [-30, -58, -86].map((dy, i) => pp([[-126, dy], [126, dy - 6 + i * 3], [126, dy - 14 + i * 3], [-126, dy - 8]], rw, k) + ln([[-124, dy - 8], [124, dy - 14 + i * 3]], M.frost, 1.6 / k, { op: 0.7 })).join("")); };
-export const boundaryStone = (x, y, k) => P(x, y, k, pp(wpts([[-22, 0], [22, 0], [20, -36], [10, -52], [-10, -52], [-20, -36]], 4, 2, k), "#8a86b0", k) + pp([[-22, 0], [-6, 0], [-8, -36], [-20, -36]], "#5a5688", k, `opacity="0.7"`) + ln([[-4, -40], [4, -22]], "#5a5688", 2 / k));
-export const pollard = (x, y, k, st = {}) => { const sw = st.freeze ? 0 : Math.sin((st.t ?? 0) * TAU * 0.25) * 4; let s = pp(wpts([[-22, 0], [22, 0], [16, -70], [-16, -70]], 8, 2, k), "#5a5a7a", k) + pp(blobPts(0, -86, 30, 22, 9, 10, 0.12), "#4a4a68", k); for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.2, l = 60 + hash(i * 3 + (st.seed ?? 0)) * 50; s += ln([[(i - 4) * 5, -96], [Math.cos(a) * l * 0.5 + sw * 0.5, -96 + Math.sin(a) * l * 0.6], [Math.cos(a) * l * 0.9 + sw, -96 + Math.sin(a) * l * 0.5 + 20]], "#6a8a6a", 2.6 / k); } return P(x, y, k, s); };
-export const footbridge = (x, y, k) => P(x, y, k, pp([[-90, 0], [-70, 0], [-70, -12], [-90, -10]], "#6a6a8a", k) + pp([[70, 0], [92, 0], [92, -10], [70, -12]], "#6a6a8a", k) + pp([[-96, -12], [96, -12], [96, -20], [-96, -20]], "#7a5a4a", k) + ln([[-90, -16], [90, -16]], "#4a3040", 1.6 / k));
-export const withies = (x, y, k) => P(x, y, k, Array.from({ length: 11 }, (_, i) => ln([[(i - 5) * 4, 0], [(i - 5) * 6 + jit(i, 3), -120 - hash(i) * 14]], i % 2 ? "#a86a4a" : "#c08a5a", 3.2 / k)).join("") + pp([[-26, -40], [26, -40], [26, -34], [-26, -34]], "#5a3a2a", k));
-export const eelTrap = (x, y, k) => P(x, y, k, pp([[-48, -6], [20, -22], [20, 2], [-48, 8]], "#9a7a5a", k) + [-34, -18, -2, 12].map((dx) => ln([[dx, -16 + dx * 0.2], [dx + 2, 2 - dx * 0.05]], "#5a3a2a", 2 / k)).join("") + [-8, 2].map((dy) => ln([[-46, dy], [18, dy - 14]], "#6a4a3a", 2 / k)).join("") + pp(blobPts(26, -10, 10, 14, 3, 8, 0.08), "#3a2a34", k));
-export const reeds = (x, y, k) => P(x, y, k, Array.from({ length: 12 }, (_, i) => ln([[(i - 6) * 6, 0], [(i - 6) * 7 + jit(i, 8), -90 - hash(i * 3) * 50], [(i - 6) * 8 + jit(i + 9, 18), -130 - hash(i * 3) * 50]], "#5c6648", 3.4 / k)).join("") + [-12, 6].map((dx, i) => ell(dx, -108 - i * 14, 3, 12, "#3a3a34")).join(""));
-export const fordPole = (x, y, k, st = {}) => { const t = st.t ?? 0; return P(x, y, k, pp([[-3.5, 0], [3.5, 0], [3, -140], [-3, -140]], "#6a4a5a", k) + pp([[-3.2, -62], [0, -57], [3.2, -62]], "#2a2440", k, `opacity="0.95"`) + ln([[3, -102], [8, -101]], "#2a2440", 2.4 / k) + (st.rag ? tongue_(10, -101, 38, 20, 7, t) : "")); };
-const tongue_ = (x, y, len, h, seed, t) => `<g opacity="0.9"><path d="M${x},${y} q${len * 0.4},${-h * 0.6 + Math.sin(t * 5 + seed) * 4} ${len * 0.8},${h * 0.2 + Math.sin(t * 4) * 5} q${len * 0.18},${h * 0.5} -${len * 0.08},${h * 0.7} q-${len * 0.5},${-h * 0.1} -${len * 0.7},${-h * 0.3} Z" fill="#c8c8ff"/></g>`;
-export const steppingStones = (x, y, k) => P(x, y, k, [[-70, 0, 26], [-10, -4, 22], [48, 2, 28]].map(([dx, dy, r], i) => ell(dx, dy, r, r * 0.4, "#6a6a9a", pk(k)) + ell(dx - 4, dy - 3, r * 0.6, r * 0.2, "#8a86b0")).join(""));
-export const cartWheel = (x, y, k) => P(x, y, k, `<circle cx="0" cy="-40" r="42" fill="none" ${pk(k, 3)} stroke-width="${n3(11 / k)}" stroke="#5a3a4a"/><circle cx="0" cy="-40" r="42" fill="none" stroke="#7a5a6a" stroke-width="${n3(7 / k)}"/>` + Array.from({ length: 8 }, (_, i) => ln([[0, -40], [Math.cos(i * Math.PI / 4 + 0.3) * 38, -40 + Math.sin(i * Math.PI / 4 + 0.3) * 38]], "#5a3a4a", 4 / k)).join("") + `<circle cx="0" cy="-40" r="7" fill="#3a2840"/>`);
-export const snag = (x, y, k, st = {}) => P(x, y, k, pp(wpts([[-12, 0], [12, 0], [7, -110], [2, -150], [-4, -118], [-9, -80]], 6, 2, k), "#3a2a4a", k) + ln([[6, -90], [40, -122]], "#3a2a4a", 6 / k) + ln([[-6, -70], [-34, -96]], "#3a2a4a", 5 / k) + (st.rag ? tongue_(40, -122, 60, 24, 4, st.t ?? 0) : ""));
-export const woodpile = (x, y, k, st = {}) => P(x, y, k, pp([[-80, 0], [80, 0], [80, -64], [-80, -64]], "#3a2a40", k) + Array.from({ length: 24 }, (_, i) => { const r = i % 8, c = Math.floor(i / 8); return `<circle cx="${-70 + r * 20 + (c % 2) * 10}" cy="${-10 - c * 20}" r="9.4" fill="#a87a5a" stroke="${INK}" stroke-width="${n3(1.6 / k)}"/><circle cx="${-70 + r * 20 + (c % 2) * 10}" cy="${-10 - c * 20}" r="4" fill="#7a5a4a"/>`; }).join("") + pp([[96, 0], [130, 0], [128, -30], [98, -30]], "#5a3a4a", k) + (st.axe === 0 ? "" : ln([[112, -30], [128, -66]], "#7a5a4a", 4 / k) + pp([[120, -62], [138, -70], [136, -52], [124, -52]], "#8a86b0", k)));
-export const well = (x, y, k) => P(x, y, k, pp(wpts([[-46, 0], [46, 0], [44, -52], [-44, -52]], 5, 2, k), "#8a86b0", k) + [-30, -10, 14, 30].map((dx, i) => ln([[dx, -2], [dx + 2, -50]], "#5a5688", 2 / k)).join("") + ln([[-40, -52], [-40, -120]], "#5a3a4a", 7 / k) + ln([[40, -52], [40, -120]], "#5a3a4a", 7 / k) + pp([[-50, -120], [50, -120], [0, -146]], "#6a4a5a", k) + ln([[-40, -100], [40, -100]], "#7a5a4a", 5 / k) + ln([[10, -100], [10, -78]], "#2a2440", 1.6 / k) + pp([[2, -78], [18, -78], [16, -58], [4, -58]], "#7a5a4a", k));
+export const hayRack = (x, y, k) => { const c = wd(); let g = "";
+  for (const dx of [-80, 80]) g += stick([dx, 0], [dx * 0.62, -150], 8, k, 5 + dx);
+  g += stick([-62, -142], [62, -142], 6, k, 31) + stick([-92, -56], [92, -56], 7, k, 32);
+  for (let i = 0; i < 7; i++) { const u = i / 6; g += stick([lerp(-66, -78, u) + i * 4, -142], [lerp(-86, 86, u), -58], 3.2, k, 40 + i); }
+  g += hayStrokes(-88, -150, 88, -60, 90, k, 7, 26) + hayStrokes(-98, -62, 98, -22, 40, k, 9, 22);
+  g += ln([[-92, -150], [-30, -156], [40, -152], [88, -148]], M.frost, 2.2 / k, { op: 0.75 });
+  return P(x, y, k, g); };
+export const railFence = (x, y, k) => { let g = ""; const c = wd();
+  [-120, 0, 120].forEach((dx, i) => { g += stick([dx, 0], [dx + jit(i + 3, 2), -100], 9, k, 11 + i * 7) + ell(dx + jit(i + 3, 2), -102, 6.4, 2.6, M.frost, `opacity="0.85"`) + blob(dx, -2, 11, 3.4, 5 + i, mk(M.grass, M.dirtS, 0.3)); });
+  [-30, -58, -86].forEach((dy, i) => { g += board(-128, dy - 9, 128, dy, k, 60 + i * 13, { frost: 1, body: mk(c.body, c.lit, 0.12 * i) }) + blob(-60 + i * 50, dy - 4, 8, 2.4, 70 + i, mk(M.grass2, M.lining, 0.4), `opacity="0.7"`, 8, 0.15); });
+  return P(x, y, k, g); };
+export const boundaryStone = (x, y, k) => { const c = stc(), poly = wpts([[-22, 0], [22, 0], [20, -36], [10, -52], [-10, -52], [-20, -36]], 4, 2, k), cid = "esr" + UID++;
+  let g = `<clipPath id="${cid}"><path d="${D(poly)}"/></clipPath>` + pp(poly, c.body, k) + `<g clip-path="url(#${cid})">` + LK.patches([-22, -52, 22, 0], [c.dark, c.lit, mk(c.body, M.grass, 0.3), mk(c.body, M.lining, 0.2)], 8, 5, 0.42) + `<path d="${D([[8, -52], [22, -52], [22, 0], [2, 0]])}" fill="${c.dark}" opacity="0.5"/>` + LK.dabs([-22, -50, 22, 0], 14, 3, [c.dark, c.lit], 9, 1.4, 0.7) + `</g>`;
+  g += ln([[-19, -36], [-10, -50]], M.moon, 1.8 / k, { op: 0.75 }) + ln([[-4, -42], [3, -26], [-1, -18]], c.dark, 1.5 / k, { op: 0.8 }) + ell(0, -52, 10, 2.4, M.frost, `opacity="0.85"`);
+  for (let i = 0; i < 16; i++) g += blob(-14 + hash(i * 3 + 1) * 20 - (i > 10 ? 0 : 0), -8 - hash(i * 5 + 2) * 36, 1.5 + hash(i) * 3, 1.2 + hash(i + 7) * 2, 20 + i, [mk(M.grass2, M.lining, 0.45), mk(M.lining, M.moon, 0.3), mk(M.grass, M.frost, 0.3)][i % 3], `opacity="0.85"`, 8, 0.2);
+  return P(x, y, k, g); };
+export const pollard = (x, y, k, st = {}) => P(x, y, k, willow(CURL ?? light("MM"), 0, 0, 70, 44, st.seed ?? 3, st.t ?? 0, { freeze: st.freeze, ink: 2, whip: 62, moonX: 1e9 }));
+export const footbridge = (x, y, k) => { let g = rock(-84, -3, 16, 9, k, 2) + rock(86, -3, 18, 10, k, 3); for (let i = 0; i < 6; i++) g += board(-96 + i * 32.6, -22, -96 + i * 32.6 + 31, -12, k, 10 + i * 7, { frost: 1 }); return P(x, y, k, g + stick([-96, -16], [96, -16], 4, k, 4) + ln([[-90, -9], [90, -9]], mk(M.barkS, INK, 0.4), 2 / k, { op: 0.6 })); };
+export const withies = (x, y, k) => { const wc = [mk(M.thatch, M.lining, 0.35), mk(M.leather, M.blanket, 0.25), mk(M.thatch, M.barkL, 0.3), mk(M.lining, M.leather, 0.5)]; let g = "";
+  for (let i = 0; i < 16; i++) { const v = i - 7.5, x1 = v * 5.6 + jit(i, 3), h = 124 + hash(i) * 16; g += ln([[v * 3.4, 0], [x1 * 0.8, -h * 0.5], [x1, -h]], wc[i % 4], 3.4 / k * 1.2); g += `<circle cx="${n(x1)}" cy="${n(-h)}" r="${n(1.8)}" fill="${mk(M.lining, M.moon, 0.4)}"/>`; }
+  for (const by of [-34, -86]) g += ln([[-30, by], [0, by + 3], [30, by]], mk(M.barkS, M.leather, 0.4), 6 / k * 1.2) + ln([[-30, by - 2], [0, by + 1], [30, by - 2]], mk(M.lining, M.leather, 0.4), 2 / k * 1.2, { op: 0.7 });
+  return P(x, y, k, g + ln([[-26, -118], [0, -124], [26, -118]], M.frost, 2 / k * 1.3, { op: 0.7 })); };
+export const eelTrap = (x, y, k) => { const c = wd(), pts = [[-48, -6], [20, -22], [20, 2], [-48, 8]], cid = "esr" + UID++, wv = mk(M.thatch, M.lining, 0.3); let g = `<clipPath id="${cid}"><path d="${D(pts)}"/></clipPath>` + pp(pts, wv, k) + `<g clip-path="url(#${cid})">` + LK.patches([-48, -22, 20, 8], [c.dark, c.lit, mk(wv, M.leather, 0.3)], 4, 3, 0.4);
+  for (let i = 0; i < 16; i++) g += ln([[-50 + i * 5, -26], [-40 + i * 5, 12]], i % 2 ? c.dark : mk(wv, M.moon, 0.25), 1.4 / k, { op: 0.8 });
+  for (let j = 0; j < 5; j++) g += ln([[-50, -4 + j * 3.4 - 6], [22, -22 + j * 5 + 2]], j % 2 ? mk(wv, M.leather, 0.5) : mk(wv, M.moon, 0.2), 1.4 / k, { op: 0.8 });
+  g += `</g>` + [-34, -14, 6].map((dx, i) => ln([[dx, -16 + dx * 0.2 - 4], [dx + 2, 4 - dx * 0.05]], mk(M.barkS, M.leather, 0.4), 2.4 / k)).join("") + blob(26, -10, 10, 14, 3, mk(M.sky0, INK, 0.3), ik(2), 8, 0.08) + ln([[26, -22], [34, -4]], wv, 2 / k, { op: 0.8 });
+  return P(x, y, k, g + stick([-50, 8], [-58, -36], 3, k, 8)); };
+export const reeds = (x, y, k) => { const rc = [mk(M.grass, M.thatch, 0.4), mk(M.grass2, M.thatch, 0.5), mk(M.grass, M.dirtS, 0.4), mk(M.thatch, M.lining, 0.4)]; let g = "";
+  for (let i = 0; i < 22; i++) { const v = i - 10.5, hh = 78 + hash(i * 3) * 66, bx = v * 4.2, tx = bx + jit(i + 9, 22) + v * 1.2, w = 2.2 + hash(i * 7) * 1.4;
+    g += `<path d="M${n(bx - w)},0 Q${n(bx + (tx - bx) * 0.1)},${n(-hh * 0.6)} ${n(tx)},${n(-hh)} Q${n(bx + (tx - bx) * 0.2 + w)},${n(-hh * 0.5)} ${n(bx + w)},0 Z" fill="${rc[i % 4]}"/>`;
+    if (i % 3 === 0) g += ln([[bx - w * 0.4, -4], [bx + (tx - bx) * 0.1, -hh * 0.6], [tx, -hh]], M.grassL, 1 / k, { op: 0.5 });
+    if (i % 5 === 1) g += ell(bx + (tx - bx) * 0.9, -hh * 0.84, 3.4, 12, mk(M.barkS, M.leather, 0.4)) + ell(bx + (tx - bx) * 0.9 - 1, -hh * 0.86, 1, 8, mk(M.leather, M.barkL, 0.3), `opacity="0.7"`);
+    if (i % 4 === 2) g += `<circle cx="${n(tx)}" cy="${n(-hh)}" r="1.6" fill="${M.frost}"/>`; }
+  return P(x, y, k, g); };
+export const fordPole = (x, y, k, st = {}) => { const t = st.t ?? 0, c = wd(); let g = blob(0, -1, 14, 3.4, 6, mk(M.dirtS, M.grass, 0.4)) + `<path d="${D(wpts([[-3.8, 0], [3.8, 0], [3, -140], [-3, -140]], 5, 1, k))}" fill="${c.body}" stroke="${INK}" stroke-width="${n3(2.4 / k)}" stroke-linejoin="round"/>` + ln([[-2.4, -2], [-2, -138]], c.lit, 1.6 / k, { op: 0.85 }) + LK.dabs([-2.6, -136, 2.6, -4], 12, 4, [c.dark, mk(c.lit, c.body, 0.4)], 12, 1.2, 0.7);
+  g += `<path d="M-3.4,-62 L0,-57 L3.4,-62 L0,-66 Z" fill="${mk(M.sky0, INK, 0.3)}"/>` + [-30, -46, -80, -96, -112].map((yy) => ln([[-3.4, yy], [3.4, yy]], c.dark, 1.2 / k)).join("") + ln([[3, -102], [9, -101]], mk(M.barkS, INK, 0.4), 2.4 / k) + ell(0, -141, 3.4, 1.4, M.frost, `opacity="0.85"`);
+  return P(x, y, k, g + (st.rag ? tongue(9, -101 + Math.sin(t * 5) * 1.5, 38, 20, 7, [M.fogL, M.fog], { a: 0.95, curl: 0.7 }) : "")); };
+export const steppingStones = (x, y, k) => P(x, y, k, [[-70, 0, 26], [-10, -4, 22], [48, 2, 28]].map(([dx, dy, r], i) => rock(dx, dy, r, r * 0.42, k, 3 + i * 5, { lichen: 3 }) + ln([[dx - r * 0.7, dy + r * 0.34], [dx, dy + r * 0.42], [dx + r * 0.6, dy + r * 0.36]], M.waterL, 2 / k, { op: 0.6 })).join(""));
+export const cartWheel = (x, y, k) => { const c = wd(); let g = `<circle cx="0" cy="-40" r="42" fill="none" stroke="${mk(M.barkS, INK, 0.5)}" stroke-width="${n3(12 / k)}"/><circle cx="0" cy="-40" r="42" fill="none" stroke="${c.body}" stroke-width="${n3(8.4 / k)}"/>`;
+  for (let i = 0; i < 6; i++) { const a0 = i * Math.PI / 3 + 0.12, a1 = a0 + 0.9; g += `<path d="M${n(Math.cos(a0) * 42)},${n(-40 + Math.sin(a0) * 42)} A42,42 0 0 1 ${n(Math.cos(a1) * 42)},${n(-40 + Math.sin(a1) * 42)}" fill="none" stroke="${i % 2 ? c.dark : c.lit}" stroke-width="${n3(3 / k)}" opacity="0.7"/>`; }
+  for (let i = 0; i < 8; i++) g += stick([0, -40], [Math.cos(i * Math.PI / 4 + 0.3) * 38, -40 + Math.sin(i * Math.PI / 4 + 0.3) * 38], 4, k, 20 + i);
+  return P(x, y, k, blob(0, -2, 38, 6, 3, mk(M.dirtS, M.grass, 0.3)) + g + rock(0, -40, 8, 8, k, 4, { body: mk(M.barkS, INK, 0.3) }) + ln([[-30, -6], [30, -6]], M.waterL, 1.6 / k, { op: 0.5 })); };
+export const snag = (x, y, k, st = {}) => { const c = wd(), pts = wpts([[-13, 0], [13, 0], [8, -110], [2, -150], [-4, -118], [-10, -80]], 6, 2, k), cid = "esr" + UID++;
+  let g = `<clipPath id="${cid}"><path d="${D(pts)}"/></clipPath>` + pp(pts, mk(M.barkS, M.bark, 0.35), k) + `<g clip-path="url(#${cid})">` + LK.patches([-13, -150, 13, 0], [c.dark, c.lit, mk(c.body, M.lining, 0.2)], 3, 4, 0.42) + LK.dabs([-13, -148, 13, 0], 26, 5, [c.dark, mk(c.lit, M.barkL, 0.3)], 9, 1.6, 0.7) + `</g>` + ln([[-12, -4], [-9, -80], [-4, -118]], M.barkL, 2 / k, { op: 0.7 });
+  g += stick([6, -90], [40, -122], 5, k, 8, { body: mk(M.barkS, M.bark, 0.4) }) + stick([-6, -70], [-34, -96], 4, k, 9, { body: mk(M.barkS, M.bark, 0.4) }) + ln([[8, -92], [38, -121]], M.frost, 1.6 / k, { op: 0.7 }) + blob(0, -1, 18, 4, 7, mk(M.dirtS, M.grass, 0.35));
+  return P(x, y, k, g + (st.rag ? tongue(40, -122 + Math.sin((st.t ?? 0) * 4) * 2, 60, 24, 4, [M.fogL, M.fog], { a: 0.95, curl: 0.8 }) : "")); };
+export const woodpile = (x, y, k, st = {}) => { const c = wd(); let g = blob(0, -26, 92, 36, 3, mk(M.sky0, INK, 0.3), `opacity="0.85"`, 12, 0.05);
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 8 - (r % 2); q++) { const cx = -70 + q * 20 + (r % 2) * 10 + jit(r * 9 + q, 1.6), cy = -10 - r * 17.5, rr = 9.2 + hash(r * 13 + q * 3) * 1.8;
+    g += blob(cx, cy, rr, rr, r * 17 + q, mk(M.barkS, M.bark, 0.45), ik(1.4), 10, 0.06) + blob(cx + 0.4, cy, rr * 0.8, rr * 0.8, r * 17 + q + 2, mk(M.lining, M.bark, 0.5 + 0.1 * (q % 3)), "", 10, 0.05) + `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(rr * 0.5)}" fill="none" stroke="${mk(M.leather, M.bark, 0.3)}" stroke-width="${n3(0.9 / k)}" opacity="0.75"/><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(rr * 0.2)}" fill="${mk(M.leather, INK, 0.2)}"/>` + ln([[cx, cy], [cx + rr * 0.8, cy + jit(q + r, 4)]], mk(M.barkS, INK, 0.3), 0.9 / k, { op: 0.7 }); }
+  g += ln([[-84, -78], [84, -80]], M.frost, 2.6 / k, { op: 0.8 }) + rock(112, -14, 17, 14, k, 7, { body: mk(c.body, M.lining, 0.2) }) + ln([[100, -26], [114, -26]], mk(M.lining, M.bark, 0.5), 2 / k) + (st.axe === 0 ? "" : stick([112, -26], [128, -68], 3.6, k, 12, { body: mk(M.leather, M.lining, 0.3) }) + pp([[120, -66], [140, -74], [138, -52], [126, -54]], mk(M.fogS, M.barkL, 0.35), k) + ln([[122, -64], [138, -72]], M.moon, 1.4 / k, { op: 0.8 }));
+  return P(x, y, k, g); };
+export const well = (x, y, k) => { const sc = stc(), c = wd(); let g = "";
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 5; q++) g += rock(-36 + q * 18 + (r % 2) * 9 + jit(r * 7 + q, 1.5), -9 - r * 17, 10.2, 8.6, k, r * 19 + q * 3, { lichen: r === 1 ? 2 : 0, body: mk(sc.body, M.fogS, 0.1 * r + 0.06 * (q % 2)) });
+  g += ln([[-46, -52], [46, -52]], M.frost, 2.6 / k, { op: 0.85 }) + stick([-40, -50], [-40, -122], 7, k, 14) + stick([40, -50], [40, -122], 7, k, 15) + stick([-48, -108], [48, -108], 5.4, k, 16);
+  g += pp([[-52, -122], [52, -122], [0, -150]], mk(c.body, M.barkS, 0.3), k);
+  for (let i = 0; i < 5; i++) g += ln([[-44 + i * 18, -123], [-18 + i * 9, -146 + Math.abs(i - 2) * 3]], i % 2 ? c.dark : c.lit, 1.6 / k, { op: 0.8 });
+  g += ln([[-50, -122], [0, -150], [50, -122]], M.frost, 1.6 / k, { op: 0.7 }) + ln([[10, -104], [10, -76]], mk(M.lining, M.leather, 0.5), 1.8 / k) + board(2, -76, 18, -58, k, 17) + ln([[2, -70], [18, -70]], mk(M.fogS, INK, 0.3), 1.2 / k);
+  return P(x, y, k, g); };
 export const horseshoe = (x, y, k, st = {}) => P(x, y, k, `<path d="M-8,0 Q-12,-18 0,-20 Q12,-18 8,0" fill="none" stroke="${INK}" stroke-width="${n3(6.4 / k)}" stroke-linecap="round"/><path d="M-8,0 Q-12,-18 0,-20 Q12,-18 8,0" fill="none" stroke="${mk("#6a6a8a", "#cfe6ff", st.lit ?? 0)}" stroke-width="${n3(3.6 / k)}" stroke-linecap="round"/>`);
-export const bench = (x, y, k) => P(x, y, k, pp([[-60, -40], [60, -40], [60, -46], [-60, -46]], "#7a5a4a", k) + [-50, 50].map((dx) => pp([[dx - 4, -40], [dx + 4, -40], [dx + 4, 0], [dx - 4, 0]], "#4a3040", k)).join(""));
-export const kennel = (x, y, k) => P(x, y, k, pp([[-40, 0], [40, 0], [40, -44], [0, -66], [-40, -44]], "#5a3a4a", k) + pp([[-14, 0], [14, 0], [14, -30], [0, -38], [-14, -30]], "#120a2e", k) + ln([[14, -4], [40, -2], [58, -2], [74, -4]], "#6a6a8a", 2.4 / k) + ln([[58, -2], [58, -14]], "#6a6a8a", 2.4 / k));
+export const bench = (x, y, k) => { const c = wd(); let g = ""; for (const dx of [-50, 50]) g += stick([dx, -40], [dx + jit(dx, 2), 0], 6, k, 3 + dx) + blob(dx, 0, 9, 2.4, dx, mk(M.dirtS, M.grass, 0.4)); return P(x, y, k, g + board(-64, -48, 64, -39, k, 8, { frost: 1 }) + ln([[-40, -34], [40, -34]], c.dark, 1.4 / k, { op: 0.6 })); };
+export const kennel = (x, y, k) => { const c = wd(); let g = "";
+  for (let i = 0; i < 8; i++) g += board(-40 + i * 10, -(44 - (i < 4 ? i : 7 - i) * 0), -30 + i * 10 - 0.5, -2, k, 5 + i * 3, { body: mk(c.body, c.lit, 0.07 * (i % 4)) });
+  g += `<path d="${D([[-14, 0], [14, 0], [14, -30], [0, -38], [-14, -30]])}" fill="${mk(M.sky0, INK, 0.35)}" stroke="${INK}" stroke-width="${n3(2.4 / k)}"/>`;
+  g += pp([[-46, -40], [0, -72], [46, -40], [44, -36], [0, -64], [-44, -36]], mk(c.body, M.barkS, 0.25), k);
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 6; q++) g += ln([[-40 + q * 7 + r * 6 + (r % 2) * 2, -44 - r * 8 + q * 0.2 * 0], [-36 + q * 7 + r * 6, -49 - r * 8]], (q + r) % 2 ? c.dark : c.lit, 2 / k, { op: 0.7 });
+  g += ln([[-44, -39], [0, -70], [44, -39]], M.frost, 2 / k, { op: 0.85 });
+  const ch = Array.from({ length: 9 }, (_, i) => [14 + i * 8, -6 + 5 * Math.sin(i / 8 * Math.PI)]); g += ch.map((p, i) => `<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="3.4" ry="2" fill="none" stroke="${mk(M.fogS, M.barkL, 0.4)}" stroke-width="${n3(1.4 / k)}" transform="rotate(${i % 2 ? 90 : 0} ${n(p[0])} ${n(p[1])})"/>`).join("") + rock(78, -3, 8, 4, k, 4) + blob(100, -3, 11, 4, 6, mk(M.barkS, M.leather, 0.4), ik(1.6), 8, 0.1);
+  return P(x, y, k, g); };
 
 // ================================================================ SETS
 const FRAMED = (cam, back, ph, front, slots, extra = {}) => ({ svg: frame(cam, back + ph + front), layers: { back: frame(cam, back), front: frame(cam, front) }, slots, screen: Object.fromEntries(Object.entries(slots).map(([k, v]) => [k, v && typeof v === "object" && v.x != null ? camPt(cam, v) : v])), ...extra });
@@ -605,21 +797,29 @@ function streaks(L, y0, y1, seed, off, count = 22, o = {}) {
   for (let i = 0; i < count; i++) { const y = lerp(y0, y1, hash(seed + i * 3)), len = 90 + hash(seed + i * 5) * 170, x = wrap(hash(seed + i * 7) * P1, off, P1, -260), sc = 0.6 + 0.8 * (y - y0) / (y1 - y0); s += ln(wpts([[x, y], [x + len * sc, y + jit(seed + i, 3)]], seed + i, 1, 1, false), o.col ?? L.streak, (3 + hash(seed + i * 9) * 3) * sc, { op: 0.9 }); }
   return s;
 }
-const foam = (cx, cy, rx, seed) => blob(cx, cy, rx, rx * 0.28, seed, M.waterL, "", 10, 0.12) + blob(cx, cy + 2, rx * 0.6, rx * 0.16, seed + 3, mk(M.waterL, M.water2, 0.35), "", 8, 0.1);
-// a willow (pollard): trunk base (x, yb) height h, knob head, whips swaying 0.25 Hz
+// a pollard willow: a fat knobbly trunk (flared base, belly bumps, a swollen knob head) painted like the alders (tone patches, lenticel dabs, moon rim), stubs on the head, and a crown of thin whips (a fan of many curved lines in 2 tones) swaying 0.25 Hz.
+// base (x, yb), height h, trunk width w. o { ink (2 = small / far), whip (px), freeze, freezeAt, moonX (rim light side: trunks left of it rim on the right) }
 function willow(L, x, yb, h, w, seed, t, o = {}) {
-  const sw = o.freeze ? Math.sin(o.freezeAt ?? 0.3) : Math.sin(t * TAU * 0.25 + seed), tr = [[x - w / 2, yb], [x - w * 0.36, yb - h * 0.55], [x - w * 0.42, yb - h], [x + w * 0.42, yb - h], [x + w * 0.36, yb - h * 0.55], [x + w / 2, yb]];
-  let s = shp(wpts(tr, seed, 2), L.tree[1], { ink: o.ink ?? 3 }) + shp(wpts([tr[0], tr[1], tr[2], [tr[2][0] + w * 0.36, tr[2][1]], [tr[1][0] + w * 0.3, tr[1][1]], [tr[0][0] + w * 0.34, yb]], seed + 3, 1.5), L.tree[0], { ink: 0 }) + rimLn([tr[0], tr[1], tr[2]], L.rim, o.ink === 2 ? 2.5 : 4, seed);
-  if ((o.ink ?? 3) > 2) s += LK.dabs([x - w * 0.4, yb - h, x + w * 0.4, yb], Math.round(h / 30), seed + 7, [L.tree[1], mk(L.tree[0], L.rim, 0.3)], w * 0.3, 4, 0.5);
-  const hr = w * 0.62;
-  s += shp(blobPts(x, yb - h - hr * 0.35, hr, hr * 0.7, seed + 5, 12, 0.1), L.tree[1], { ink: o.ink ?? 3 }) + shp(blobPts(x - hr * 0.2, yb - h - hr * 0.5, hr * 0.6, hr * 0.4, seed + 6, 10, 0.1), mk(L.tree[0], L.rim, 0.2), { ink: 0, op: 0.7 });
-  const wh = o.whip ?? h * 0.55;
-  // the withies: a fountain of winter rods (orange / red-brown, a few frosted tips) rising from the knob and arching out
-  const wc = [mk(M.thatch, M.lining, 0.35), mk(M.leather, M.blanket, 0.25), mk(M.thatch, L.tree[0], 0.4), mk(M.lining, M.leather, 0.5)], nw = o.ink === 2 ? 22 : 34;
-  for (let i = 0; i < nw; i++) { const v = i / (nw - 1) - 0.5, a = -Math.PI / 2 + v * 2.1 + jit(seed + i, 0.08), l = wh * (0.75 + hash(seed + i * 3) * 0.75), bx = x + v * hr * 1.3, by = yb - h - hr * 0.6 + Math.abs(v) * hr * 0.3, sx = sw * 8 * (l / wh);
+  const sw = o.freeze ? Math.sin(o.freezeAt ?? 0.3) : Math.sin(t * TAU * 0.25 + seed), small = o.ink === 2, lean = jit(seed, w * 0.1), moonX = o.moonX ?? 230;
+  const knots = [[x, yb], [x + lean * 0.3 + jit(seed + 1, w * 0.05), yb - h * 0.3], [x + lean * 0.8, yb - h * 0.6], [x + lean + jit(seed + 2, w * 0.04), yb - h * 0.86], [x + lean, yb - h]];
+  const cl = spline(knots, 6), sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
+  const wf = (u) => w * (1 + 0.3 * (1 - sm(0, 0.16, u)) + 0.08 * Math.sin(u * 10 + seed) + 0.26 * sm(0.74, 1, u)), side = x < moonX ? 1 : -1;
+  const body = mk(M.bark, L.tree[1], 0.5), dark = L.tree[1], lit = mk(M.bark, M.barkL, 0.28);
+  let s = barkBody(cl, wf, seed, body, dark, lit, M.barkL, { side, np: small ? 3 : 5 });
+  const hx = x + lean, hy = yb - h, hr = w * 0.72;
+  // the knob: a swollen head with 4-6 cut stubs, lit rim on the moon side
+  s += blob(hx, hy - hr * 0.1, hr, hr * 0.62, seed + 5, body, ik(small ? 1.6 : 2.6), 12, 0.09) + blob(hx - side * hr * 0.2, hy - hr * 0.2, hr * 0.55, hr * 0.3, seed + 6, mk(lit, M.barkL, 0.15), "", 10, 0.1) + ln(wpts(blobPts(hx, hy - hr * 0.1, hr, hr * 0.62, seed + 5, 12, 0.09), seed, 1).filter((p) => (p[0] - hx) * side > hr * 0.3 && p[1] < hy), M.barkL, small ? 2 : 3.4, { op: 0.8 });
+  const nst = small ? 3 : 5;
+  for (let i = 0; i < nst; i++) { const v = (i + 0.5) / nst - 0.5, bx = hx + v * hr * 1.5, by = hy - hr * (0.42 - Math.abs(v) * 0.3); s += ln([[bx, by + 4], [bx + v * 8, by - hr * 0.28]], mk(dark, body, 0.4), (small ? 5 : 9) * (0.8 + hash(seed + i) * 0.4)) + ell(bx + v * 8, by - hr * 0.28, small ? 2.4 : 4.4, small ? 1.4 : 2.4, mk(M.lining, M.bark, 0.55)); }
+  s += tuft(x - w * 0.6, yb + 4, small ? 20 : 46, M.grass, seed + 7) + tuft(x + w * 0.55, yb + 6, small ? 16 : 38, M.grass2, seed + 8);
+  const wh = o.whip ?? h * 0.55, nw = small ? 26 : 46, wc = [mk(M.thatch, M.lining, 0.35), mk(M.leather, M.blanket, 0.25), mk(M.thatch, L.tree[0], 0.4), mk(M.lining, M.leather, 0.5)], wc2 = mk(M.barkS, M.thatch, 0.45);
+  for (let i = 0; i < nw; i++) {
+    const v = i / (nw - 1) - 0.5, a = -Math.PI / 2 + v * 2.2 + jit(seed + i, 0.08), l = wh * (0.7 + hash(seed + i * 3) * 0.8), bx = hx + v * hr * 1.4, by = hy - hr * (0.5 - Math.abs(v) * 0.2), sx = sw * 8 * (l / wh);
     const p = [[bx, by], [bx + Math.cos(a) * l * 0.45 + sx * 0.4, by + Math.sin(a) * l * 0.55], [bx + Math.cos(a) * l * 0.85 + sx + v * l * 0.4, by + Math.sin(a) * l * 0.6 + l * 0.18], [bx + Math.cos(a) * l * 0.95 + sx * 1.3 + v * l * 0.7, by + Math.sin(a) * l * 0.35 + l * 0.42 * Math.abs(v) * 2]];
-    s += `<path d="${curve(p)}" stroke="${wc[i % wc.length]}" stroke-width="${n((o.ink === 2 ? 2.2 : 3.4) * (0.7 + hash(seed + i * 5) * 0.6))}" fill="none" stroke-linecap="round"/>`;
-    if (hash(seed + i * 7) > 0.7) s += ln([p[2], p[3]], M.frost, 1.6, { op: 0.6 }); }
+    s += `<path d="${curve(p)}" stroke="${i % 3 === 0 ? wc2 : wc[i % wc.length]}" stroke-width="${n((small ? 2 : 3.2) * (0.6 + hash(seed + i * 5) * 0.7))}" fill="none" stroke-linecap="round" opacity="${i % 3 === 0 ? 0.9 : 1}"/>`;
+    if (i % 4 === 1) s += `<path d="${curve(p.map((q) => [q[0] + side * 1.6, q[1] - 1.2]))}" stroke="${mk(wc[i % 4], M.moon, 0.35)}" stroke-width="1.3" fill="none" opacity="0.6"/>`;
+    if (hash(seed + i * 7) > 0.72) s += ln([p[2], p[3]], M.frost, 1.6, { op: 0.6 });
+  }
   return s;
 }
 const ruts2 = (y0) => [y0 + 70, y0 + 150];
@@ -650,12 +850,16 @@ export function forest(cam, t = 0, st = {}) {
   const speed = st.speed ?? ((view === "side" || view === "wide") ? 8.8 : 0), off = gallopOffsets(speed, t), sw = swingOf(st, t);
   const lanternOn = (st.lantern ?? 1) && L.poolOn;
   let back = "", front = "", mid = "", slots = {};
-  const sky = (hy, mx, my, mr = L.moonR) => skyBands(L, hy, 3, { t }) + stars(9, 80, hy * 0.62) + moonDisc(L, mx, my, mr);
+  const sky = (hy, mx, my, mr = L.moonR) => skyBands(L, hy, 3, { t }) + stars(9, 80, hy * 0.62) + stars(37, 55, 620) + moonDisc(L, mx, my, mr);
+  // the wood of every forest view (T-L2 F1): the mid rows 40 % fewer and fog-faded so the near trunks separate, no trunk in front of the moon (clear), rim light on the moon side of each trunk
+  const WK = { gapK: 1.65, gapN: 1.25, haze: 0.2, vals: [mk(M.treeFar, M.fog, 0.35), mk(M.treeMid, M.fog, 0.52), mk(mk(M.treeMid, M.fog, 0.4), M.bark, 0.3), mk(mk(M.bark, M.barkS, 0.45), M.fog, 0.3 * Math.max(0, LK.threat()))] };
+  const wk = (mx, mr = L.moonR) => ({ ...WK, clear: [mx - mr * 1.12 - 8, mx + mr * 1.12 + 8], moonX: mx });
   const lanternGlow = (x, y, k) => lanternOn ? LK.lightBlobs(x, y + 24 * k, [44 * k, 28 * k, 15 * k], M.lamp, [0.12, 0.16, 0.24], 71) : "";
   if (view === "side" || view === "wide") {
     const wide = view === "wide", hy = wide ? 1180 : 1150, gy = wide ? 1560 : 1500, rt = wide ? 1500 : 1440, k = wide ? 3.4 : 3.0, hx = wide ? 440 : 480;
-    back += sky(hy, wide ? 300 : 320, wide ? 760 : 800);
-    back += alderWood(L, seedF, { yb: rt - 25, off: woodOff(off), far: { yb: rt - 90, ht: wide ? [250, 340] : [400, 540] }, afterFar: fogBank(L, wide ? 1130 : 1170, rt + 80, 21) });
+    const mx = wide ? 300 : 320;
+    back += sky(hy, mx, wide ? 760 : 800);
+    back += alderWood(L, seedF, { ...wk(mx), yb: rt - 25, off: woodOff(off), far: { yb: rt - 90, ht: wide ? [250, 340] : [400, 540] }, afterFar: fogBank(L, wide ? 1130 : 1170, rt + 80, 21, { body: 0.5 }) });
     back += tongue(-200 - (off.bank % 2000), rt - 60, 900, 120, 6, L.fog, { a: 0.8 }) + tongue(620 - (off.bank % 2000), rt - 90, 700, 90, 8, L.fog, { a: 0.7, dir: -1 });
     back += verge(L, rt - 40, 14, off.ground);
     const cx = wrap(900, off.mid, 2600, -150);
@@ -668,15 +872,16 @@ export function forest(cam, t = 0, st = {}) {
     slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: wide ? { x: 830, y: 1180, h: 150 } : { x: 300, y: gy, h: 230 * k }, lantern: hook, chest: { x: hx + 70 * k }, cross: { x: cx, y: rt + 10 } };
     const lk = wide ? 4.4 : 3.8;
     mid = (ph ? phKing(slots.king.x, slots.king.y, slots.king.h) + phHorse(hx, gy, k) : "") + (lanternOn ? lantern(hook.x, hook.y, lk, { swing: sw }) + lanternGlow(hook.x, hook.y, lk) : "");
+    front += heroAlders(L, seedF, [{ x: 100, w: 98, ht: 1560, yb: rt + 40 }, { x: 990, w: 82, ht: 1480, yb: rt + 20 }, { x: 1780, w: 90, ht: 1520, yb: rt + 30 }], off.mid, { moonX: mx });
     front += alder(L, wrap(2000, off.near, 7830, -400), 1800, 3000, 190, seedF + 77, { lvl: 2, shade: mk(M.bark, M.barkS, 0.35) });
-    front += fogBand(L, 1640, 90, 66, { off: off.ground, count: 3, a: 0.88 });
-    front += nearBank(1850, off.near, 500);
+    front += fogBand(L, 1640, 90, 66, { off: off.ground, count: 3, a: 0.72 });
+    front += nearBank(1850, off.near, 500) + fgBand(1700, 540, off.near);
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "roadside" || view === "verge") {
     const hy = view === "verge" ? 1000 : 1130, rt = view === "verge" ? 1380 : 1440;
     back += sky(hy, view === "verge" ? 250 : 300, 700);
-    back += alderWood(L, seedF + 3, { yb: rt - 25, off: {}, far: { yb: rt - 80, ht: [380, 520] }, afterFar: fogBank(L, hy + 30, rt + 60, 22) });
+    back += alderWood(L, seedF + 3, { ...wk(view === "verge" ? 250 : 300), yb: rt - 25, off: {}, far: { yb: rt - 80, ht: [380, 520] }, afterFar: fogBank(L, hy + 30, rt + 60, 22, { body: 0.5 }) });
     back += `<g transform="rotate(${view === "verge" ? -3 : -6} 540 1600)">` + verge(L, rt - 40, 17, 0) + vergeStory(L, rt - 40, 0, 130, { fence: 760, brush: 80, log: 2000, weeds: 420 }) + road(L, rt, seedF + 95, { ruts: ruts2(rt), lanternX: 1 }) + `</g>`;
     if (view === "roadside") {
       back += tongue(60, 1330, 560, 260, 91, L.fog, { a: 0.95 }) + goldCarousel(300, 1250, t, { L, wrist: { x: 700, y: 1380 }, prog: st.gold ?? 0 });
@@ -687,12 +892,13 @@ export function forest(cam, t = 0, st = {}) {
       slots = { horse: { x: 940, y: 1560, k: 3 }, chest: { x: st.chestX ?? 640 } };
       mid = ph ? phHorse(940, 1560, 3) : ""; if (lanternOn) back += lanternPool(L, 960, 1585, { seed: 33 });
     }
-    front += fogBand(L, 1700, 90, 67, { count: 3, a: 0.88 }) + frostWeeds(40, 1960, 220, 511);
+    front += heroAlders(L, seedF + 3, [{ x: 90, w: 92, ht: 1500, yb: rt + 30 }, { x: 1000, w: 78, ht: 1450, yb: rt + 20 }], 0, { moonX: view === "verge" ? 250 : 300 });
+    front += fogBand(L, 1700, 90, 67, { count: 3, a: 0.72 }) + frostWeeds(40, 1960, 220, 511) + fgBand(1730, 541, 0, { bh: 100 });
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "lowfront") {
     const vy = 1100; back += sky(vy, 780, 640, 95);
-    back += alderWood(L, seedF + 7, { yb: vy + 60, off: {}, hs: 0.35, w: 0.5, far: { yb: vy + 40, ht: [200, 330] }, lvlMax: 1, afterFar: fogBank(L, vy - 30, vy + 160, 23) });
+    back += alderWood(L, seedF + 7, { ...wk(780, 95), yb: vy + 60, off: {}, hs: 0.35, w: 0.5, far: { yb: vy + 40, ht: [200, 330] }, lvlMax: 1, afterFar: fogBank(L, vy - 30, vy + 160, 23, { body: 0.5 }) });
     back += shp(rectp(-100, vy + 120, W + 200, H), mk(M.dirtS, M.grass, 0.25), { ink: 0 });
     back += sdabs([-100, vy + 130, W + 100, H], 70, 41, [mk(M.grass, M.dirtS, 0.3), M.dirtS], 50, 9, 0.5);
     const Vl = [[540, vy], [-420, H + 20], [1500, H + 20]];
@@ -708,12 +914,12 @@ export function forest(cam, t = 0, st = {}) {
     back += fogBand(L, 1440, 180, 57, { count: 5, a: 0.8 });
     slots = { horse: { x: 540, y: 1750, h: 900 + 400 * clamp(t / 2) } };
     mid = ph ? `<g opacity="0.5">${sk([[540, 1740], [540, 1100]], 380)}${dsc(540, 960, 150)}${sk([[430, 1780], [430, 1400]], 90)}${sk([[650, 1780], [650, 1400]], 90)}</g>` : "";
-    front += fogBand(L, 1780, 120, 68, { count: 4, a: 0.9 });
+    front += fogBand(L, 1780, 120, 68, { count: 4, a: 0.75 }) + fgBand(1790, 542, 0, { bh: 90 });
     return FRAMED(cam, back, mid, front, slots);
   }
   // ground views: hooves (45) and legs (48): the camera sits on the road
   const hy = view === "hooves" ? 1000 : 1120, rt = view === "hooves" ? 1180 : 1300;
-  back += sky(hy, 760, 560, 95) + alderWood(L, seedF + 12, { yb: rt - 15, off: {}, far: { yb: rt - 60, ht: [320, 460] }, afterFar: fogBank(L, hy - 20, rt + 40, 24) });
+  back += sky(hy, 760, 560, 95) + alderWood(L, seedF + 12, { ...wk(760, 95), yb: rt - 15, off: {}, far: { yb: rt - 60, ht: [320, 460] }, afterFar: fogBank(L, hy - 20, rt + 40, 24, { body: 0.5 }) });
   back += verge(L, rt - 30, 19, 0) + road(L, rt, seedF + 96, { ruts: [rt + 200, rt + 420], puddles: 0 });
   [[300, rt + 190, 190], [820, rt + 410, 230], [620, rt + 130, 110]].forEach(([x, y, r], i) => { back += puddle(x, y, r, r * 0.17, 70 + i, { warm: L.poolOn }); });
   back += [0, 1, 2, 3, 4, 5].map((i) => stone(100 + i * 170 + jit(i, 40), rt + 80 + hash(i * 3) * 600, 16 + hash(i) * 14, mk(M.dirt2, M.fog, 0.35), 50 + i)).join("");
@@ -723,7 +929,7 @@ export function forest(cam, t = 0, st = {}) {
   slots = view === "hooves" ? { hooves: [{ x: 300, y: hoofY }, { x: 520, y: hoofY + 30 }, { x: 760, y: hoofY }, { x: 940, y: hoofY + 24 }], horse: { x: 620, y: hoofY, k: 6 } } : { hooves: [{ x: 220, y: hoofY }, { x: 450, y: hoofY + 30 }, { x: 700, y: hoofY }, { x: 900, y: hoofY + 30 }], cannons: [{ x: 220, y: 1300 }, { x: 560, y: 1300 }, { x: 900, y: 1300 }] };
   mid = ph ? `<g opacity="0.5">${slots.hooves.map((h) => sk([[h.x, h.y], [h.x + 8, h.y - (view === "hooves" ? 420 : 560)]], 52)).join("")}${view === "legs" ? sk([[100, 900], [1000, 880]], 160) : ""}</g>` : "";
   if (view === "legs" && st.hands) mid += fogHands(slots.cannons, st.tear ?? 0, 9, L);
-  front += fogBand(L, 1800, 100, 69, { count: 3, a: 0.88 }) + frostWeeds(60, 1960, 200, 521) + frostWeeds(1020, 1960, 170, 522);
+  front += fogBand(L, 1800, 100, 69, { count: 3, a: 0.75 }) + frostWeeds(60, 1960, 200, 521) + frostWeeds(1020, 1960, 170, 522) + fgBand(1830, 543, 0, { bh: 90 });
   return FRAMED(cam, back, mid, front, slots);
 }
 
@@ -813,77 +1019,85 @@ function underCloak(cam, t, st) {
 }
 
 // ---------------------------------------------------------------- SET 3: MOONLIT STRETCH (meadow terrace)
-const grassTips = (L, y0, y1, seed, t, cnt = 70, x0 = -50, x1 = 1130) => Array.from({ length: cnt }, (_, i) => { const x = lerp(x0, x1, hash(seed + i * 3)), y = lerp(y0, y1, hash(seed + i * 7 + 1)), h = 12 + (y - y0) / (y1 - y0) * 26, sw = Math.sin(t * 1.6 + i) * 3; return ln([[x, y], [x + sw + jit(seed + i, 3), y - h]], L.grass[1], 3.4) + ell(x + sw + jit(seed + i, 3), y - h, 2.4, 2.4, L.frost); }).join("");
+// meadow grass: single blades in 3 depth rows (far fog-faded and short, near tall and dark) with frost tips, swaying a little; y0..y1 the band
+const meadowGrass = (y0, y1, seed, t, x0 = -100, x1 = W + 100, o = {}) => [0, 1, 2].map((r) => { const f = r / 2, yb = lerp(y0 + (y1 - y0) * 0.2, y1, (r + 0.5) / 3);
+  return bladeRow(x0, x1, yb, lerp(34, 112, f) * (o.hk ?? 1), Math.round(lerp(120, 56, f) * (o.nk ?? 1)), seed + r * 17, [mk(mk(M.grass, M.fog, 0.4 - 0.3 * f), M.dirtS, 0.15 * f), M.grass, M.grass2, mk(M.grass2, M.frost, 0.2)], 0.1 + 0.06 * Math.sin(t * 1.6 + r * 1.3), 0, { yj: (y1 - y0) / 4, frost: 0.4, rim: 0.3, w: 0.5 + f * 0.55, P: x1 - x0 }); }).join("");
+// a painted silver stream S-band: a lit base, dark edge, long streak bands, moon glints
+const streamS = (pts, thick, seed, t) => { const top = pts.map((p, i) => [p[0], p[1] - thick[i] / 2]), bot = pts.map((p, i) => [p[0], p[1] + thick[i] / 2]); let s = shp([...top, ...bot.reverse()], M.water2, { ink: 0 }) + ln(pts.map((p, i) => [p[0], p[1] + thick[i] * 0.3]), mk(M.water, INK, 0.3), 5, { op: 0.7 }) + ln(pts.map((p) => [p[0], p[1] - 2]), M.waterL, 7, { op: 0.9 });
+  for (let i = 0; i < 16; i++) { const j = Math.floor(hash(seed + i) * (pts.length - 2)), p = pts[j], q = pts[j + 1], u = hash(seed + i * 3); s += ln([[lerp(p[0], q[0], u), lerp(p[1], q[1], u) + jit(seed + i * 5, 4)], [lerp(p[0], q[0], u) + 28 + hash(seed + i) * 40, lerp(p[1], q[1], u) + jit(seed + i * 5, 4)]], i % 2 ? M.moon : mk(M.waterL, M.water2, 0.3), 2.8, { op: op(0.4 + 0.5 * Math.sin(t * 4 + i) ** 2) }); }
+  return s; };
 export function meadow(cam, t = 0, st = {}) {
-  const L = begin(cam, st, "MM"), view = st.view ?? "track", ph = phOn(st); let back = "", mid = "", slots = {};
-  const dark = { ...L, tree: [M.treeMid, mk(M.treeFar, M.fog, 0.15)] };
-  const wood = (y, seed) => Array.from({ length: 22 }, (_, i) => { const x = i * 52 + jit(seed + i, 14), top = y - 70 - hash(seed + i) * 50; return trunk(dark, x, y + 30, top, 16, 11, seed + i, { far: true, ink: 2 }) + crown(dark, x, top, 34, seed + i * 3, { w: 4 }); }).join("");
+  const L = begin(cam, st, "MM"), view = st.view ?? "track", ph = phOn(st); let back = "", mid = "", front = "", slots = {};
+  const sky = (hy, mx, my, y3 = 700) => skyBands(L, hy, 3, { t }) + stars(9, 36, y3) + stars(41, 40, 560) + moonDisc(L, mx, my, L.moonR);
+  const tl = (y, seed, o = {}) => shp([...waveY(y + 40, seed, 10), [W + 100, y + 640], [-100, y + 640]], mk(mk(M.grass, M.fog, 0.4), M.treeFar, 0.35), { ink: 0 }) + farWoodBand(L, y + 40, seed, { ht: [150, 300], ...o });
   if (view === "track") {
     const hy = 1050, gy = 1520, hx = 460, k = 3.4;
-    back += skyBands(L, hy, 3) + stars(9, 30, 700) + moonDisc(L, 230, 360, L.moonR);
-    back += shp([...waveY(hy + 60, 11, 10), [W + 100, 1300], [-100, 1300]], mk(M.treeFar, M.fog, 0.15), { ink: 0 }) + wood(hy + 50, 61) + fogBank(L, hy + 80, 1300, 25, { a: 1 });
-    back += shp([[-100, 1200], [200, 1250], [620, 1420], [900, 1500], [W + 100, 1500], [W + 100, H + 50], [-100, H + 50]], L.grass[0], { ink: 2 }) + shp([[-100, 1500], [300, 1450], [620, 1520], [900, 1540], [W + 100, 1520], [W + 100, H + 50], [-100, H + 50]], L.grass[1], { ink: 0, op: 0.8 });
-    back += grassTips(L, 1320, 1700, 4, t, 80, -50, 700);
-    for (let i = 0; i < 11; i++) back += willow(L, 80 + i * 78, 1300 + i * 4, 60, 22, i * 5 + 1, t, { ink: 2, whip: 55 });
-    back += trunkRow(L, 120, { count: 3, P: 600, off: 0, w: [40, 70], yb: 1440, min: -40, yt: -80, lean: 4 });
+    back += sky(hy, 230, 360) + tl(hy + 10, 61) + fogBank(L, hy + 80, 1300, 25, { a: 1, body: 0.7 });
+    back += bankPaint(L, [[-100, 1200], [200, 1250], [620, 1420], [900, 1500], [W + 100, 1500], [W + 100, H + 50], [-100, H + 50]], [[-100, 1200], [200, 1250], [620, 1420], [900, 1500], [W + 100, 1500]], 3, { fill: L.grass[0], bh: 44, nb: 80 });
+    back += bankPaint(L, [[-100, 1500], [300, 1450], [620, 1520], [900, 1540], [W + 100, 1520], [W + 100, H + 50], [-100, H + 50]], [[-100, 1500], [300, 1450], [620, 1520], [900, 1540], [W + 100, 1520]], 5, { fill: mk(L.grass[1], L.grass[0], 0.3), bh: 60, nb: 60, ink: 0 });
+    back += meadowGrass(1320, 1720, 4, t, -100, 760);
+    [[60, 84, 26], [150, 58, 20], [236, 98, 28], [330, 50, 17], [640, 42, 15]].forEach(([wx, wh, ww], i) => { back += willow(L, wx, 1300 + wh * 0.1 + i * 4, wh, ww, i * 5 + 1, t, { ink: 2, whip: wh * 0.9, moonX: 230 }); });
     back += tongue(-60, 1500, 420, 180, 44, [M.fogL, M.fog], { a: 0.95 });
-    back += shp([[100, H + 50], [700, 1500], [W + 100, 1500], [W + 100, H + 50]], L.road[0], { ink: 3 }) + shp([[400, H + 50], [840, 1640], [W + 100, 1640], [W + 100, H + 50]], L.road[1], { ink: 0 }) + ln([[480, H], [800, 1560], [W + 80, 1560]], L.rut, 10) + ln([[620, H], [900, 1620], [W + 80, 1630]], L.rut, 10);
+    back += bankPaint(L, [[100, H + 50], [700, 1500], [W + 100, 1500], [W + 100, H + 50]], [[100, H + 50], [700, 1500], [W + 100, 1500]], 8, { fill: L.road[0], cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], ink: 3, nb: 30, bh: 30, nd: 90 }) + shp([[400, H + 50], [840, 1640], [W + 100, 1640], [W + 100, H + 50]], L.road[1], { ink: 0, op: 0.8 });
+    back += [[[480, H], [800, 1560], [W + 80, 1560]], [[620, H], [900, 1620], [W + 80, 1630]]].map((r) => ln(r, L.rut, 12) + ln(r.map((p) => [p[0], p[1] + 8]), mk(M.dirt2, M.moon, 0.25), 3, { op: 0.6 })).join("") + LK.dabs([480, 1560, W, H], 24, 9, [M.frost], 18, 3.4, 0.5);
+    back += heroAlders(L, 700, [{ x: 40, w: 76, ht: 800, yb: 1470 }, { x: 1040, w: 62, ht: 760, yb: 1490 }], 0, { moonX: 230 });
     back += railFence(960, 1500, 1.9) + hayRack(150, 1260, 1.1) + boundaryStone(1000, 1620, 3.2) + pollard(560, 1330, 1.5, { t, seed: 3 });
     back += lanternPool(L, hx + 70 * k + swingOf(st, t) * 3, gy + 70, { seed: 34 });
     back += fogBand(L, gy + 20, 70, 59, { count: 4, a: 0.8, off: t * 40 });
     slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: { x: hx - 330, y: gy, h: 230 * k }, lantern: { x: hx + 70 * k, y: gy - 86 * k + 60 }, fogLive: { x: 130, y: 1480 }, steam: { x: hx + 150 * k, y: gy - 150 * k } };
     mid = (ph ? phKing(slots.king.x, slots.king.y, slots.king.h) + phHorse(hx, gy, k) : "") + (L.poolOn ? lantern(slots.lantern.x, slots.lantern.y, 3.8, { swing: swingOf(st, t) }) : "");
-    return FRAMED(cam, back, mid, "", slots);
+    front += fgBand(1830, 560, 0, { bh: 90 });
+    return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "shoulder") {
-    const hy = 1000; back += skyBands(L, hy, 3) + stars(9, 34, 700) + moonDisc(L, 760, 400, L.moonR);
-    back += shp([...waveY(1080, 7, 12), [W + 100, 1250], [-100, 1250]], mk(M.treeFar, M.fog, 0.15), { ink: 0 }) + wood(1090, 71);
-    back += fogBank(L, 1130, 1380, 27) + shp([...waveY(1300, 8, 10), [W + 100, H + 50], [-100, H + 50]], L.grass[0], { ink: 2 }) + shp([...waveY(1520, 9, 14), [W + 100, H + 50], [-100, H + 50]], L.grass[1], { ink: 0 });
-    const riv = Array.from({ length: 14 }, (_, i) => [-80 + i * 100, 1210 + Math.sin(i * 0.7 + 0.5) * 32]), thick = riv.map((p, i) => 14 + 8 * (1 + Math.sin(i * 1.3)));
-    back += shp([...riv.map((p, i) => [p[0], p[1] - thick[i] / 2]), ...riv.map((p, i) => [p[0], p[1] + thick[i] / 2]).reverse()], M.water2, { ink: 0 }) + ln(riv.map((p) => [p[0], p[1] - 2]), M.waterL, 8);
-    back += grassTips(L, 1340, 1800, 5, t, 70);
+    const hy = 1000; back += sky(hy, 760, 400) + tl(1060, 71) + fogBank(L, 1130, 1380, 27, { body: 0.7 });
+    back += bankPaint(L, [...waveY(1300, 7, 12), [W + 100, H + 50], [-100, H + 50]], waveY(1300, 7, 12), 7, { fill: L.grass[0], bh: 40, nb: 90 }) + bankPaint(L, [[-100, 1520], ...waveY(1520, 9, 14), [W + 100, H + 50], [-100, H + 50]], waveY(1520, 9, 14), 9, { fill: mk(L.grass[1], L.grass[0], 0.3), ink: 0, bh: 56, nb: 60 });
+    const riv = Array.from({ length: 14 }, (_, i) => [-80 + i * 100, 1210 + Math.sin(i * 0.7 + 0.5) * 32]);
+    back += streamS(riv, riv.map((p, i) => 14 + 8 * (1 + Math.sin(i * 1.3))), 5, t) + meadowGrass(1340, 1800, 5, t);
     if (st.window ?? 1) back += farWindow(430, 1150);
     slots = { shoulder: { x: 860, y: 1500 }, arm: { x: 780, y: 1250 }, window: { x: 430, y: 1150 } };
     mid = ph ? `<g opacity="0.5">${sk([[1050, 1920], [930, 1500], [780, 1250], [680, 1100]], 150)}${sk([[700, 1000], [880, 1060]], 120)}</g>` : "";
-    return FRAMED(cam, back, mid, "", slots);
+    return FRAMED(cam, back, mid, front, slots);
   }
   // reverse (25): over the riders' backs, road downhill to the vanishing point (540, 1180)
-  const vy = 1180; back += skyBands(L, vy, 3) + stars(9, 30, 800) + moonDisc(L, 200, 520, L.moonR) + shp([...waveY(vy - 10, 7, 10), [W + 100, vy + 120], [-100, vy + 120]], mk(M.treeFar, M.fog, 0.15), { ink: 0 }) + wood(vy - 2, 81);
-  back += fogBank(L, vy + 10, vy + 160, 28) + shp([[-100, vy + 60], [W + 100, vy + 60], [W + 100, H + 50], [-100, H + 50]], L.grass[0], { ink: 0 }) + grassTips(L, vy + 80, 1800, 6, t, 90);
+  const vy = 1180; back += sky(vy, 200, 520, 800) + tl(vy - 40, 81, { ht: [120, 230] }) + fogBank(L, vy + 10, vy + 160, 28, { body: 0.7 });
+  back += bankPaint(L, [[-100, vy + 60], [W + 100, vy + 60], [W + 100, H + 50], [-100, H + 50]], [[-100, vy + 60], [W + 100, vy + 60]], 6, { fill: L.grass[0], ink: 0, bh: 40, nb: 100 }) + meadowGrass(vy + 80, 1800, 6, t, -100, W + 100, { hk: 0.8 });
   const rv = Array.from({ length: 12 }, (_, i) => [-100 + i * 100, vy + 40 + Math.sin(i * 0.8) * 8]);
-  back += ln(rv, M.waterL, 22) + ln(rv, M.water2, 6);
-  back += shp([[540, vy + 20], [-120, H + 30], [1200, H + 30]], L.road[0], { ink: 3 }) + shp([[540, vy + 20], [160, H + 30], [840, H + 30]], L.road[1], { ink: 0, op: 0.6 }) + ln([[540, vy + 30], [320, H]], L.rut, 12) + ln([[540, vy + 30], [760, H]], L.rut, 12);
+  back += streamS(rv, rv.map(() => 20), 11, t);
+  back += bankPaint(L, [[540, vy + 20], [-120, H + 30], [1200, H + 30]], [[-120, H + 30], [540, vy + 20], [1200, H + 30]], 12, { fill: L.road[0], ink: 3, cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], nb: 30, bh: 28, nd: 90 }) + shp([[540, vy + 20], [160, H + 30], [840, H + 30]], L.road[1], { ink: 0, op: 0.6 }) + ln([[540, vy + 30], [320, H]], L.rut, 12) + ln([[540, vy + 30], [760, H]], L.rut, 12);
   for (let i = 0; i < 6; i++) { const f = 1 / (1 + i * 0.7), x = 540 - (140 + 360 * f), y = vy + 30 + (H - vy - 30) * f ** 1.1 * 0.8; back += railFence(x, y, 1.9 * f); }
   const kx = 640, ky = 1520; back += tongue(300 - (t * 90) % 800, 1380, 800, 260, 31, L.fog, { a: 0.95 }) + tongue(100 - (t * 160) % 900, 1560, 900, 220, 32, L.fog, { a: 0.95 }) + lanternPool(L, 380, 1700, { seed: 35 });
   slots = { horse: { x: 540, y: 1860, k: 4.2, back: 1 }, king: { x: kx, y: ky, h: 460 }, river: { x: 540, y: vy + 40 } };
   back += fogCrown(kx, ky + 6, 320, 0, 4, L);
   mid = ph ? phKing(kx, ky, 460) + `<g opacity="0.5">${sk([[540, 1900], [540, 1560]], 320)}${dsc(480, 1330, 80)}${dsc(600, 1330, 90)}${sk([[480, 1420], [480, 1600]], 110)}${sk([[600, 1420], [600, 1600]], 130)}</g>` : "";
-  return FRAMED(cam, back, mid, "", slots);
+  return FRAMED(cam, back, mid, front, slots);
 }
 
 // ---------------------------------------------------------------- SET 4: WILLOWS BY THE STREAM
 export function willows(cam, t = 0, st = {}) {
   const L = begin(cam, st, "WF"), view = st.view ?? "low", ph = phOn(st), tt = st.freeze ? (st.freezeAt ?? 1.3) : t, wo = { freeze: st.freeze, freezeAt: 1.3 };
   let back = "", mid = "", front = "", slots = {};
-  const stream = (y0, y1, seed) => shp([...waveY(y0, seed, 6), [W + 100, y1], [-100, y1]], L.stream, { ink: 0 }) + Array.from({ length: 26 }, (_, i) => ln([[hash(seed + i * 3) * W, lerp(y0 + 6, y1 - 6, hash(seed + i * 7))], [hash(seed + i * 3) * W + 24 + hash(seed + i) * 40, lerp(y0 + 6, y1 - 6, hash(seed + i * 7))]], L.glint, 3.4, { op: 0.6 + 0.4 * Math.sin(t * 5 + i) ** 2 })).join("");
+  const stream = (y0, y1, seed) => waterPaint(L, y0, y1, seed, t * 40, t, { mx: 230, band: 40 });
+  const bk = (y, seed, fill, o = {}) => bankPaint(L, [...waveY(y, seed, o.amp ?? 8), [W + 100, H + 50], [-100, H + 50]], waveY(y, seed, o.amp ?? 8), seed, { fill, ...o });
+  const stars2 = (n1, y1) => stars(9, n1, y1) + stars(43, 40, 560);
   const fogRise = (y, seed, n1 = 6) => Array.from({ length: n1 }, (_, i) => tongue(hash(seed + i * 3) * 1200 - 250, y - ((t * 40 + i * 120) % 360) * (i % 2 ? 0.7 : 1) + 60, 300 + hash(seed + i) * 400, 150, seed + i, L.fog, { dir: i % 2 ? -1 : 1, a: 0.7 + 0.15 * (i % 2) })).join("");
   if (view === "low") {
-    const gy = 1640; back += skyBands(L, 1100, 3) + stars(9, 20, 700) + moonDisc(L, 220, 620, 110);
+    const gy = 1640; back += skyBands(L, 1100, 3) + stars2(24, 700) + moonDisc(L, 220, 620, 110);
     back += fogBank(L, 1150, 1500, 29) + stream(1330, 1420, 5);
-    back += shp([...waveY(1440, 4, 10), [W + 100, gy - 10], [-100, gy - 10]], L.bank[0], { ink: 2 }) + shp([[-100, 1570], ...waveY(1570, 6, 8), [W + 100, H + 50], [-100, H + 50]], L.bank[1], { ink: 0 });
+    back += bankPaint(L, [...waveY(1440, 4, 10), [W + 100, gy - 10], [-100, gy - 10]], waveY(1440, 4, 10), 4, { bh: 50, nb: 100 }) + bk(1570, 6, L.bank[1], { ink: 0, bh: 56, nb: 70 });
     for (let i = 0; i < 6; i++) back += willow(L, 60 + i * 215 + jit(i, 25), 1500 + jit(i + 3, 8), 330 - (i % 2) * 40, 92, i * 11 + 2, tt, wo);
-    back += fogRise(1500, 17) + reeds(900, 1560, 2.6) + shp([...waveY(gy, 7, 6), [W + 100, H + 50], [-100, H + 50]], L.road[0], { ink: 3 }) + shp([[-100, 1780], [W + 100, 1790], [W + 100, H + 50], [-100, H + 50]], L.road[1], { ink: 0 }) + ln(waveY(1720, 8, 5), L.rut, 12);
+    back += fogRise(1500, 17) + reeds(900, 1560, 2.6) + reeds(60, 1570, 2.2) + bankPaint(L, [...waveY(gy, 7, 6), [W + 100, H + 50], [-100, H + 50]], waveY(gy, 7, 6), 7, { fill: L.road[0], ink: 3, cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], bh: 26, nb: 50, nd: 100 }) + shp([[-100, 1780], [W + 100, 1790], [W + 100, H + 50], [-100, H + 50]], L.road[1], { ink: 0, op: 0.8 }) + ln(waveY(1720, 8, 5), L.rut, 12) + ln(waveY(1728, 8, 5), mk(M.dirt2, M.moon, 0.25), 3, { op: 0.6 });
     back += lanternPool(L, 700, 1735, { seed: 36 });
     slots = { riders: { x: 620, y: gy, k: 2.0 }, bankTop: { y: 1500 } };
     mid = ph ? phHorse(620, gy + 20, 2.0) : "";
-    front += fogBand(L, 1800, 110, 71, { count: 3, a: 0.85, off: t * 30 });
+    front += fogBand(L, 1800, 110, 71, { count: 3, a: 0.8, off: t * 30 }) + fgBand(1840, 580, 0, { bh: 80 });
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "bank" || view === "lane") {
-    const top = view === "bank" ? 1450 : 1300; back += skyBands(L, 1050, 3) + stars(9, 24, 600) + moonDisc(L, 230, 480, 110);
+    const top = view === "bank" ? 1450 : 1300; back += skyBands(L, 1050, 3) + stars2(24, 600) + moonDisc(L, 230, 480, 110);
     back += fogBank(L, 1100, 1360, 29) + stream(1250, 1330, 9);
     for (let i = 0; i < 5; i++) back += willow(L, 100 + i * 250 + jit(i, 30), top - 40 + jit(i + 3, 10), 200, 62, i * 7 + 3, tt, { ...wo, ink: 2, whip: 150 });
-    back += reeds(950, top + 30, 2.4) + shp([...waveY(top, 4, 8), [W + 100, H + 50], [-100, H + 50]], L.bank[0], { ink: 3 }) + shp([[-100, top + 260], ...waveY(top + 260, 6, 8), [W + 100, H + 50], [-100, H + 50]], L.bank[1], { ink: 0 });
+    back += reeds(950, top + 30, 2.4) + reeds(330, top + 36, 1.8) + bk(top, 4, L.bank[0], { ink: 3, bh: 64, nb: 110 }) + bk(top + 260, 6, L.bank[1], { ink: 0, bh: 70, nb: 70 });
     back += fogRise(top, 19, 5) + withies(960, top + 120, 2.2) + eelTrap(130, top + 40, 2.6) + footbridge(540, top + 20, 2.4);
     back += lanternPool(L, 600, 1800, { seed: 37 });
     slots = view === "bank" ? { girls: [{ x: 300, y: top, h: 1280 }, { x: 760, y: top, h: 980 }, { x: 1040, y: top, h: 800 }] } : { bankTop: { y: top }, armsFrom: { x: 200, y: top - 200 } };
@@ -892,23 +1106,25 @@ export function willows(cam, t = 0, st = {}) {
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "wide") {
-    const gy = 1580; back += skyBands(L, 1120, 3) + stars(9, 20, 700) + moonDisc(L, 800, 560, 110) + fogBank(L, 1150, 1480, 30) + stream(1340, 1420, 11);
-    back += shp([[-100, 1400], [W + 100, 1470], [W + 100, H + 50], [-100, H + 50]], L.bank[0], { ink: 2 });
-    for (let i = 10; i >= 0; i--) { const f = 1 / (1 + i * 0.28), x = 220 + (1 - f) * 700 + (10 - i) * 20, yb = 1440 + f * 110; back += willow(L, x, yb, 300 * f, 85 * f, i * 5, tt, { ...wo, ink: f < 0.5 ? 2 : 3, whip: 190 * f }); }
-    back += shp([[-100, gy], ...waveY(gy, 5, 6).slice(1), [W + 100, H + 50], [-100, H + 50]], L.road[0], { ink: 3 }) + ln(waveY(gy + 90, 8, 5), L.rut, 12) + fogRise(1450, 23, 6);
+    const gy = 1580; back += skyBands(L, 1120, 3) + stars(9, 20, 700) + moonDisc(L, 800, 560, 110) + stars(43, 40, 560) + fogBank(L, 1150, 1480, 30) + stream(1340, 1420, 11);
+    back += bankPaint(L, [[-100, 1400], [W + 100, 1470], [W + 100, H + 50], [-100, H + 50]], [[-100, 1400], [W + 100, 1470]], 5, { bh: 50, nb: 110 });
+    for (let i = 10; i >= 0; i--) { const f = 1 / (1 + i * 0.28), x = 220 + (1 - f) * 700 + (10 - i) * 20, yb = 1440 + f * 110; back += willow(L, x, yb, 300 * f, 85 * f, i * 5, tt, { ...wo, ink: f < 0.5 ? 2 : 3, whip: 190 * f, moonX: 800 }); }
+    back += bankPaint(L, [[-100, gy], ...waveY(gy, 5, 6).slice(1), [W + 100, H + 50], [-100, H + 50]], waveY(gy, 5, 6), 15, { fill: L.road[0], ink: 3, cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], bh: 24, nb: 40, nd: 90 }) + ln(waveY(gy + 90, 8, 5), L.rut, 12) + ln(waveY(gy + 98, 8, 5), mk(M.dirt2, M.moon, 0.25), 3, { op: 0.6 }) + fogRise(1450, 23, 6);
     back += lanternPool(L, 780, 1710, { seed: 38 });
     slots = { horse: { x: 760, y: gy + 40, k: 2.6 }, bankTop: { y: 1450 } };
     mid = ph ? phHorse(760, gy + 40, 2.6) : "";
     return FRAMED(cam, back, mid, "", slots);
   }
   // trunk (27): the near trunk 1280 px at screen-left x 40-560, its bark face in a moon patch #b9cdf0 with rim #cfe6ff
-  back += skyBands(L, 1050, 3) + stars(9, 24, 600) + moonDisc(L, 840, 420, 110) + fogBank(L, 1100, 1450, 31) + stream(1300, 1400, 12);
-  for (let i = 0; i < 4; i++) back += willow(L, 640 + i * 190, 1520, 190, 50, i * 9 + 4, tt, { ...wo, ink: 2, whip: 130 });
-  back += shp([...waveY(1520, 4, 8), [W + 100, H + 50], [-100, H + 50]], L.bank[0], { ink: 3 }) + shp([[-100, 1700], ...waveY(1700, 6, 8), [W + 100, H + 50], [-100, H + 50]], L.bank[1], { ink: 0 });
+  back += skyBands(L, 1050, 3) + stars2(24, 600) + moonDisc(L, 840, 420, 110) + fogBank(L, 1100, 1450, 31) + stream(1300, 1400, 12);
+  for (let i = 0; i < 4; i++) back += willow(L, 640 + i * 190, 1520, 190, 50, i * 9 + 4, tt, { ...wo, ink: 2, whip: 130, moonX: 840 });
+  back += bk(1520, 4, L.bank[0], { ink: 3, bh: 64, nb: 110 }) + bk(1700, 6, L.bank[1], { ink: 0, bh: 70, nb: 60 });
   if (ph) back += phHorse(780, 1600, 1.9);
   const tb = 1760, tt0 = 480, outline = [[40, tb], [90, 1200], [60, 850], [110, tt0 + 140], [180, tt0 + 10], [440, tt0], [520, tt0 + 150], [540, 900], [510, 1250], [560, tb]];
-  back += shp(wpts(outline, 15, 3), L.tree[1], { ink: 3 }) + shp(wpts([[40, tb], [90, 1200], [60, 850], [110, tt0 + 140], [180, tt0 + 10], [250, tt0 + 6], [220, 900], [240, 1250], [260, tb]], 16, 2), L.tree[0], { ink: 0 }) + ln(wpts([[40, tb], [90, 1200], [60, 850], [110, tt0 + 140]], 17, 2, 1, false), L.rim, 5);
-  back += [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ln([[160 + i * 38 + jit(i, 10), 620 + jit(i + 4, 60)], [150 + i * 40 + jit(i + 9, 14), 1500 + jit(i + 2, 100)]], L.tree[1], 4, { op: 0.8 })).join("");
+  { const cid = "esn" + UID++, tr = wpts(outline, 15, 3), box = [30, tt0, 570, tb];
+    back += `<clipPath id="${cid}"><path d="${D(tr)}"/></clipPath>` + shp(tr, mk(M.bark, L.tree[1], 0.5), { ink: 0 }) + `<g clip-path="url(#${cid})">` + LK.patches(box, [L.tree[1], mk(M.bark, M.barkL, 0.28), mk(M.bark, M.lining, 0.2), mk(M.bark, M.grass, 0.18)], 18, 8, 0.42) + shp([[40, tb], [90, 1200], [60, 850], [110, tt0 + 140], [180, tt0 + 10], [250, tt0 + 6], [220, 900], [240, 1250], [260, tb]], mk(M.bark, M.barkL, 0.3), { ink: 0, op: 0.55 }) + shp([[560, tb], [510, 1250], [540, 900], [520, tt0 + 150], [440, tt0], [360, tt0 + 8], [420, 900], [400, 1250], [380, tb]], L.tree[1], { ink: 0, op: 0.6 }) + LK.dabs(box, 140, 19, [mk(L.tree[1], INK, 0.35), L.tree[1], mk(M.bark, M.barkL, 0.4)], 70, 7, 0.7) + `</g>`;
+    back += LK.ink(LK.smoothPath(tr, true, 0.4), 3.4, 17, 1.2) + rimLn(wpts([[40, tb], [90, 1200], [60, 850], [110, tt0 + 140]], 17, 2, 1, false), M.barkL, 6, 31, { op: 0.95 });
+    for (const [kx, ky, kr] of [[160, 1000, 36], [430, 1300, 30], [120, 1500, 26]]) back += ell(kx, ky, kr, kr * 1.5, mk(L.tree[1], INK, 0.4)) + ln([[kx - kr, ky - kr], [kx, ky - kr * 1.6], [kx + kr, ky - kr * 0.8]], M.barkL, 4, { op: 0.8 }); }
   back += moonPatch([[200, 760], [430, 740], [470, 1050], [380, 1290], [230, 1200], [190, 960]], { seed: 21 }) + shp(wpts(blobPts(470, 1110, 30, 56, 9, 8, 0.1), 3, 1), mk(L.tree[1], INK, 0.2), { ink: 2 });
   front += fogBand(L, 1840, 100, 73, { count: 2, a: 0.8 });
   slots = { riders: { x: 780, y: 1600, k: 1.9 }, trunk: { x: 300, y: tb, h: 1280 } };
@@ -919,14 +1135,14 @@ export function willows(cam, t = 0, st = {}) {
 export function ford(cam, t = 0, st = {}) {
   const view = st.view ?? "overBacks", L = begin(cam, st, view === "farBank" ? "DK" : "FD"), ph = phOn(st), cur = (st.speed ?? 260) * t;
   let back = "", mid = "", front = "", slots = {};
-  const farWood = (y, seed) => shp([...waveY(y, seed, 18), [W + 100, y + 400], [-100, y + 400]], mk(L.tree[1], L.sky[2], 0.12), { ink: 0 }) + trunkRow(L, seed + 3, { far: true, count: 12, P: 1500, off: 0, w: [22, 40], yb: y + 40, yt: y - 220, ybj: 12, lean: 3 }) + Array.from({ length: 12 }, (_, i) => crown(L, ((i + 0.3 + hash(seed + 3 + i * 3) * 0.4) / 12 * 1500 + 1300) % 1500 - 200, y - 190 + jit(i, 20), 50, seed + i, { w: 5 })).join("");
-  const water = (y0, seed) => shp([...waveY(y0, seed, 5), [W + 100, H + 50], [-100, H + 50]], L.water, { ink: 0 }) + streaks(L, y0 + 30, H - 20, seed, cur, 30) + Array.from({ length: 24 }, (_, i) => `<circle cx="${n(hash(seed + i * 5) * W)}" cy="${n(lerp(y0 + 20, H, hash(seed + i * 11)))}" r="${n(2 + hash(seed + i) * 2.6)}" fill="${L.glint}" opacity="${op(0.5 + 0.5 * Math.sin(t * 6 + i * 2) ** 2)}"/>`).join("");
-  const sky = (hy) => skyBands(L, hy, 3) + stars(9, 22, 700) + moonDisc(L, 240, hy - 380, 110);
+  const farWood = (y, seed) => shp([...waveY(y + 30, seed, 14), [W + 100, y + 700], [-100, y + 700]], mk(mk(M.grass, M.fog, 0.4), M.treeFar, 0.35), { ink: 0 }) + farWoodBand(L, y + 30, seed, { ht: [170, 310], gap: [50, 200] });
+  const water = (y0, seed) => waterPaint(L, y0, H + 50, seed, cur, t, { mx: 240, band: 70 });
+  const sky = (hy) => skyBands(L, hy, 3) + stars(9, 26, 700) + stars(43, 40, 560) + moonDisc(L, 240, hy - 380, 110);
   if (view === "overBacks") {
     back += sky(1000) + farWood(1020, 5) + fogBank(L, 1100, 1400, 33) + water(1250, 3) + foam(300, 1340, 70, 3) + foam(860, 1420, 90, 4) + foam(560, 1560, 60, 5);
     back += tongue(200, 1360, 700, 280, 71, L.fog, { a: 0.97 }) + tongue(540, 1190, 480, 200, 72, L.fog, { a: 0.97, dir: -1 });
-    back += shp([[-100, 1700], ...waveY(1690, 6, 10).slice(1), [W + 100, H + 50], [-100, H + 50]], L.bank[0], { ink: 3 }) + shp([[-100, 1790], ...waveY(1790, 7, 8).slice(1), [W + 100, H + 50], [-100, H + 50]], L.bank[1], { ink: 0 });
-    back += [0, 1, 2, 3].map((i) => ln([[120 + i * 250, 1730], [190 + i * 250, 1920]], L.bank[1], 6, { op: 0.8 })).join("");
+    back += bankPaint(L, [[-100, 1700], ...waveY(1690, 6, 10).slice(1), [W + 100, H + 50], [-100, H + 50]], [[-100, 1700], ...waveY(1690, 6, 10).slice(1)], 6, { bh: 56, nb: 100 }) + bankPaint(L, [[-100, 1790], ...waveY(1790, 7, 8).slice(1), [W + 100, H + 50], [-100, H + 50]], [[-100, 1790], ...waveY(1790, 7, 8).slice(1)], 7, { fill: L.bank[1], ink: 0, bh: 60, nb: 60 });
+    back += [0, 1, 2, 3].map((i) => `<path d="${LK.taper([[120 + i * 250, 1730], [150 + i * 250, 1830], [190 + i * 250, 1920]], 14, 4, 3, 50 + i)}" fill="${mk(M.dirtS, M.bark, 0.3)}" opacity="0.8"/>`).join("") + reeds(80, 1730, 2.2) + reeds(990, 1740, 2.6);
     if (L.poolOn) back += [0, 1, 2, 3, 4, 5].map((i) => ln([[780 + i * 14 + jit(i, 18), 1560 + i * 20], [830 + i * 14 + jit(i, 18), 1560 + i * 20]], L.pool, 6)).join("");
     slots = { horse: { x: 540, y: 1880, k: 4.2, back: 1 }, mist: { x: 540, y: 1300, w: 700 }, king: { x: 560, y: 1340, h: 360 } };
     mid = ph ? `<g opacity="0.5">${sk([[540, 1900], [540, 1500]], 330)}${dsc(470, 1280, 70)}${dsc(610, 1280, 80)}${sk([[470, 1420], [470, 1560]], 110)}${sk([[610, 1420], [610, 1560]], 120)}</g>` : "";
@@ -950,7 +1166,7 @@ export function ford(cam, t = 0, st = {}) {
   }
   if (view === "side" || view === "behind") {
     back += sky(1000) + farWood(1050, 11) + fogBank(L, 1130, 1420, 36) + water(1280, 6) + foam(200, 1500, 130, 15) + foam(800, 1560, 150, 16);
-    back += shp([[-100, 1500], [400, 1640], [W + 100, 1760], [W + 100, H + 50], [-100, H + 50]], L.bank[0], { ink: 3 }) + shp([[-100, 1700], [400, 1760], [W + 100, 1880], [W + 100, H + 50], [-100, H + 50]], L.bank[1], { ink: 0 }) + fordPole(960, 1500, 3.2, { rag: st.rag, t }) + steppingStones(250, 1560, 2.5) + cartWheel(780, 1500, 2.2) + snag(80, 1510, 3, { rag: 1, t });
+    back += bankPaint(L, [[-100, 1500], [400, 1640], [W + 100, 1760], [W + 100, H + 50], [-100, H + 50]], [[-100, 1500], [400, 1640], [W + 100, 1760]], 8, { bh: 56, nb: 90 }) + bankPaint(L, [[-100, 1700], [400, 1760], [W + 100, 1880], [W + 100, H + 50], [-100, H + 50]], [[-100, 1700], [400, 1760], [W + 100, 1880]], 9, { fill: L.bank[1], ink: 0, bh: 60, nb: 50 }) + reeds(560, 1700, 2.4) + fordPole(960, 1500, 3.2, { rag: st.rag, t }) + steppingStones(250, 1560, 2.5) + cartWheel(780, 1500, 2.2) + snag(80, 1510, 3, { rag: 1, t });
     slots = { horse: { x: 420, y: view === "side" ? 1650 : 1620, k: view === "side" ? 3.4 : 2.6, rear: 1 }, pole: { x: 960, y: 1500 } };
     mid = ph ? phHorse(420, slots.horse.y, slots.horse.k) : "";
     front += st.drops ? droplets(420, 1400, st.drops) : "";
@@ -958,9 +1174,9 @@ export function ford(cam, t = 0, st = {}) {
   }
   // farBank (36): the horse scrambles up the far bank; the black water behind carries the leash
   back += sky(900) + farWood(960, 13) + fogBank(L, 1050, 1250, 37);
-  back += shp([...waveY(1220, 4, 6), [W + 100, 1700], [-100, 1700]], mk(L.water, M.sky0, 0.22), { ink: 0 }) + streaks(L, 1260, 1650, 7, cur, 20, { col: mk(L.streak, M.sky0, 0.2) }) + Array.from({ length: 14 }, (_, i) => `<circle cx="${n(hash(i * 5) * 700)}" cy="${n(1280 + hash(i * 11) * 330)}" r="3" fill="${L.glint}" opacity="0.8"/>`).join("") + tongue(40, 1280, 420, 200, 75, L.fog, { a: 0.95 });
-  back += shp([[-100, 1700], [380, 1560], [700, 1380], [W + 100, 1340], [W + 100, H + 50], [-100, H + 50]], L.bank[0], { ink: 3 }) + shp([[-100, 1860], [500, 1700], [W + 100, 1560], [W + 100, H + 50], [-100, H + 50]], L.bank[1], { ink: 0 });
-  back += [0, 1, 2, 3, 4].map((i) => ln([[380 + i * 130, 1560 - i * 38], [350 + i * 130, 1680 - i * 38], [380 + i * 130, 1760 - i * 30]], M.dirtS, 9)).join("");
+  back += waterPaint(L, 1220, 1700, 4, cur, t, { base: mk(L.water, M.sky0, 0.22), moon: 0 }) + tongue(40, 1280, 420, 200, 75, L.fog, { a: 0.95 });
+  back += bankPaint(L, [[-100, 1700], [380, 1560], [700, 1380], [W + 100, 1340], [W + 100, H + 50], [-100, H + 50]], [[-100, 1700], [380, 1560], [700, 1380], [W + 100, 1340]], 10, { bh: 56, nb: 90 }) + bankPaint(L, [[-100, 1860], [500, 1700], [W + 100, 1560], [W + 100, H + 50], [-100, H + 50]], [[-100, 1860], [500, 1700], [W + 100, 1560]], 11, { fill: L.bank[1], ink: 0, bh: 60, nb: 50 });
+  back += [0, 1, 2, 3, 4].map((i) => `<path d="${LK.taper([[380 + i * 130, 1560 - i * 38], [350 + i * 130, 1680 - i * 38], [380 + i * 130, 1760 - i * 30]], 16, 4, 4, 60 + i)}" fill="${mk(M.dirtS, M.bark, 0.2)}" stroke="${INK}" stroke-width="1.6"/>`).join("");
   const fist = { x: 640, y: 1330 }, king = { x: 300, y: 1340 };
   slots = { horse: { x: 640, y: 1540, k: 2.8 }, fist, king, leashFrom: fist };
   mid = ph ? phHorse(640, 1540, 2.8) + phKing(king.x, king.y, 360) : "";
@@ -972,30 +1188,55 @@ export function ford(cam, t = 0, st = {}) {
 
 // ---------------------------------------------------------------- SET 6: FARM YARD
 function house(L, x0, x1, yTop, yGround, seed, o = {}) {
-  const w = x1 - x0, wallTop = yTop + 120, cols = Math.max(3, Math.round(w / 150)), dm = (c) => L.yardDim ? mk(c, M.sky1, L.yardDim) : c, la = o.litAt ?? { x: (x0 + x1) / 2, y: (wallTop + yGround) / 2, r: 420 }, cid = "esc" + UID++;
+  const w = x1 - x0, wallTop = yTop + 120, cols = Math.max(3, Math.round(w / 150)), dm = (c) => L.yardDim ? mk(c, M.sky1, L.yardDim) : c, la = o.litAt ?? { x: (x0 + x1) / 2, y: (wallTop + yGround) / 2, r: 420 }, cid = "esc" + UID++, mid = (yGround + wallTop) / 2;
   const wall = [[x0, wallTop], [x1, wallTop], [x1, yGround], [x0, yGround]];
   let s = `<clipPath id="${cid}"><path d="${D(wall)}"/></clipPath>` + shp(wall, dm(L.plaster[1]), { ink: 3 });
-  s += `<g clip-path="url(#${cid})">` + [1, 0.72, 0.46].map((f, i) => blob(la.x, la.y, la.r * f, la.r * f * 0.85, seed + i * 5, dm(mk(L.plaster[1], L.plaster[0], 0.4 + i * 0.3)), "", 16, 0.05)).join("") + shp([[x0, yGround - 120], [x1, yGround - 120], [x1, yGround], [x0, yGround]], mk(L.plaster[1], M.sky1, 0.35), { ink: 0, op: 0.7 }) + `</g>`;
-  for (let i = 0; i <= cols; i++) s += ln(wpts([[x0 + w * i / cols, wallTop], [x0 + w * i / cols + jit(seed + i, 3), yGround]], seed + i, 2, 1, false), L.beam, 14);
-  const mid = (yGround + wallTop) / 2;
-  s += ln(wpts([[x0, wallTop], [x1, wallTop]], seed + 40, 3, 1, false), L.beam, 18) + ln(wpts([[x0, mid], [x1, mid]], seed + 41, 3, 1, false), L.beam, 14) + ln([[x0 + w * 0.5, yGround], [x0 + w * 0.5 + w / cols, mid]], L.beam, 12);
-  s += shp(wpts([[x0 - 60, yTop + 150], [x0 + w * 0.12, yTop + 10], [x1 - w * 0.12, yTop + 10], [x1 + 60, yTop + 150]], seed + 7, 3), L.thatch[1], { ink: 3 }) + shp(wpts([[x0 - 40, yTop + 120], [x0 + w * 0.14, yTop + 30], [x1 - w * 0.14, yTop + 30], [x1 + 40, yTop + 120]], seed + 8, 3), dm(L.thatch[0]), { ink: 0, op: 0.9 });
-  return s + [0, 1, 2, 3, 4].map((i) => blob(x0 + w * (0.1 + i * 0.2), yTop + 70 + jit(seed + i, 18), 28, 12, seed + i * 3, mk(L.thatch[1], mk(M.grass, M.thatch, 0.4), 0.6), "", 8, 0.1)).join("");
+  s += `<g clip-path="url(#${cid})">` + [1, 0.72, 0.46].map((f, i) => blob(la.x, la.y, la.r * f, la.r * f * 0.85, seed + i * 5, dm(mk(L.plaster[1], L.plaster[0], 0.4 + i * 0.3)), "", 16, 0.05)).join("");
+  // the infill panels between the beams: each a hand-cut plaster panel with its own tone patches, a cracked corner and chipped dabs showing the lath
+  for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) {
+    const px0 = x0 + w * c / cols + 8, px1 = x0 + w * (c + 1) / cols - 8, py0 = r ? mid + 8 : wallTop + 10, py1 = r ? yGround - 4 : mid - 8, sd = seed + r * 41 + c * 7, d = Math.hypot((px0 + px1) / 2 - la.x, (py0 + py1) / 2 - la.y) / la.r;
+    s += LK.patches([px0, py0, px1, py1], [dm(mk(L.plaster[0], L.plaster[1], clamp(d * 0.6))), dm(L.plaster[1]), dm(mk(L.plaster[1], M.sky1, 0.25))], sd, 3, 0.3 * (0.4 + clamp(1 - d)));
+    s += LK.dabs([px0 + 6, py0 + 6, px1 - 6, py1 - 6], 5, sd + 3, [dm(mk(L.plaster[1], M.timber, 0.35)), dm(mk(L.plaster[0], L.plaster[1], 0.5))], 18, 3, 0.55);
+    if (hash(sd) > 0.45) s += blob(hash(sd + 1) > 0.5 ? px0 + 12 : px1 - 12, py1 - 10, 11 + hash(sd + 2) * 8, 6 + hash(sd + 3) * 4, sd + 5, dm(mk(L.beam, L.plaster[1], 0.35)), "", 8, 0.2) + ln([[px0 + 20, py0 + 14], [px0 + 32, py0 + 30], [px0 + 26, py0 + 44]], dm(mk(L.plaster[1], L.beam, 0.5)), 1.8, { op: 0.7 });
+  }
+  s += (L.yardDim > 0.3 ? LK.lightBlobs(x1 - w * 0.25, wallTop + 120, [w * 0.8, w * 0.55, w * 0.32], M.halo, [0.07, 0.1, 0.12], seed + 3, 0.8) : "") + shp([[x0, yGround - 120], [x1, yGround - 120], [x1, yGround], [x0, yGround]], mk(L.plaster[1], M.sky1, 0.35), { ink: 0, op: 0.55 }) + `</g>`;
+  const beam = (pts, wd0, sd) => ln(pts, mk(L.beam, INK, 0.45), wd0 + 4) + ln(pts, L.beam, wd0) + ln(pts.map((p) => [p[0] - wd0 * 0.22, p[1] - wd0 * 0.22]), mk(L.beam, M.barkL, 0.35), Math.max(2, wd0 * 0.16), { op: 0.7 }) + LK.dabs([Math.min(pts[0][0], pts[pts.length - 1][0]) - 4, Math.min(pts[0][1], pts[pts.length - 1][1]) - wd0 / 2, Math.max(pts[0][0], pts[pts.length - 1][0]) + 4, Math.max(pts[0][1], pts[pts.length - 1][1]) + wd0 / 2], Math.round(Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) / 24), sd, [mk(L.beam, INK, 0.4), mk(L.beam, M.barkL, 0.3)], 34, 2.2, 0.6);
+  for (let i = 0; i <= cols; i++) s += beam(wpts([[x0 + w * i / cols, wallTop], [x0 + w * i / cols + jit(seed + i, 3), yGround]], seed + i, 2, 1, false), 14, seed + 60 + i);
+  s += beam(wpts([[x0, wallTop], [x1, wallTop]], seed + 40, 3, 1, false), 18, seed + 80) + beam(wpts([[x0, mid], [x1, mid]], seed + 41, 3, 1, false), 14, seed + 81) + beam([[x0 + w * 0.5, yGround], [x0 + w * 0.5 + w / cols, mid]], 12, seed + 82);
+  // the thatch: the roof shape, then many short strokes in 3 tones laid along the slope, a ragged eave
+  const roof = wpts([[x0 - 60, yTop + 150], [x0 + w * 0.12, yTop + 10], [x1 - w * 0.12, yTop + 10], [x1 + 60, yTop + 150]], seed + 7, 3), rid = "esc" + UID++, tc = [dm(L.thatch[0]), L.thatch[1], dm(mk(L.thatch[0], L.thatch[1], 0.5)), dm(mk(L.thatch[0], M.grass, 0.25))];
+  s += `<clipPath id="${rid}"><path d="${D(roof)}"/></clipPath>` + shp(roof, L.thatch[1], { ink: 3 }) + `<g clip-path="url(#${rid})">` + shp(wpts([[x0 - 40, yTop + 120], [x0 + w * 0.14, yTop + 30], [x1 - w * 0.14, yTop + 30], [x1 + 40, yTop + 120]], seed + 8, 3), tc[0], { ink: 0, op: 0.6 });
+  for (let i = 0; i < Math.round(w * 0.9); i++) { const u = hash(seed + i * 3), v = hash(seed + i * 3 + 1), x = lerp(x0 - 60, x1 + 60, u), yy = lerp(yTop + 10, yTop + 150, v), sl = Math.atan2(yTop + 140, w * 0.12 + 60) * (x < (x0 + x1) / 2 ? 1 : -1), a = Math.PI / 2 - sl * 0.25 + jit(seed + i, 0.3), l = 22 + hash(seed + i * 5) * 22;
+    s += `<path d="M${n(x)},${n(yy)} l${n(Math.cos(a) * l)},${n(Math.sin(a) * l)}" stroke="${tc[i % 4]}" stroke-width="${n(2.4 + hash(seed + i * 7) * 3)}" stroke-linecap="round" opacity="${op(0.55 + 0.4 * hash(seed + i * 9))}"/>`; }
+  s += LK.dabs([x0 - 40, yTop + 20, x1 + 40, yTop + 140], 60, seed + 9, [mk(L.thatch[0], M.moon, 0.3), mk(L.thatch[0], M.lining, 0.3)], 30, 2.4, 0.5) + `</g>`;
+  for (let i = 0; i < Math.round(w / 12); i++) { const x = lerp(x0 - 50, x1 + 50, (i + hash(seed + i) * 0.7) / Math.round(w / 12)), yy = yTop + 148 - Math.abs(x - (x0 + x1) / 2) / (w / 2) * 3 + jit(seed + i, 5); s += ln([[x, yy - 8], [x + jit(seed + i + 1, 3), yy + 6 + hash(seed + i + 2) * 12]], tc[(i + 1) % 3], 4 + hash(seed + i) * 2.5, { op: 0.9 }); }
+  s += ln(wpts([[x0 + w * 0.12 + 4, yTop + 12], [x1 - w * 0.12 - 4, yTop + 12]], seed + 11, 3, 1, false), M.frost, 3, { op: 0.6 });
+  return s + [0, 1, 2, 3, 4].map((i) => blob(x0 + w * (0.1 + i * 0.2), yTop + 70 + jit(seed + i, 18), 28, 12, seed + i * 3, mk(L.thatch[1], mk(M.grass, M.thatch, 0.4), 0.6), `opacity="0.8"`, 8, 0.1)).join("");
 }
-const farmWin = (L, x, y, wPx, lit = 1) => { const h = wPx * 0.78, pw = wPx / 4, ph_ = h / 3, bw = Math.max(3, wPx * 0.02); let s = shp(rectp(x - wPx / 2 - 10, y - h / 2 - 10, wPx + 20, h + 20), L.beam, { ink: 3 }) + shp(rectp(x - wPx / 2, y - h / 2, wPx, h), lit ? L.pane : mk(M.barkS, INK, 0.2), { ink: 0 });
-  if (lit) s += `<rect x="${n(x - wPx * 0.3)}" y="${n(y - h * 0.3)}" width="${n(wPx * 0.6)}" height="${n(h * 0.6)}" fill=mk(M.lamp, M.flame, 0.5) opacity="0.5"/>`;
+// a painted door: a frame, a warm lit interior when o.lit, the open upper leaf and a shut lower leaf of vertical boards with grain, iron hinges
+function farmDoor(L, x0, x1, yt, yb, seed, o = {}) {
+  const c = wd(), w = x1 - x0, pc = L.yardDim ? 1 : 1; let s = shp(rectp(x0 - 12, yt - 12, w + 24, yb - yt + 12), L.beam, { ink: 3 }) + shp(rectp(x0, yt, w, yb - yt), mk(M.sky0, INK, 0.4), { ink: 0 });
+  if (o.lit) s += LK.lightBlobs((x0 + x1) / 2, yb - (yb - yt) * 0.35, [w * 0.9, w * 0.62, w * 0.36], M.lamp, [0.2, 0.3, 0.4], seed, 1.5);
+  const my = lerp(yt, yb, 0.52);
+  s += shp(rectp(x0, my, w, yb - my), mk(c.body, M.lamp, o.lit ? 0.12 : 0), { ink: 3 });
+  for (let i = 1; i < 5; i++) s += ln([[x0 + w * i / 5, my + 4], [x0 + w * i / 5 + jit(seed + i, 2), yb - 3]], mk(c.dark, INK, 0.2), 2.4) + LK.dabs([x0 + w * (i - 1) / 5 + 4, my + 10, x0 + w * i / 5 - 2, yb - 10], 3, seed + i * 3, [c.dark, c.lit], 22, 2.2, 0.6);
+  s += shp(wpts([[x0 - 4, yt + 6], [x0 + w * 0.34, yt + 14], [x0 + w * 0.34, my - 2], [x0 - 4, my - 2]], seed + 9, 2), mk(c.body, M.barkS, 0.25), { ink: 2.4 }) + [0.2, 0.7].map((f) => ln([[x0, lerp(yt, my, f)], [x0 + w * 0.3, lerp(yt, my, f)]], mk(M.barkS, INK, 0.5), 5)).join("");
+  return s + ln([[x0 - 14, yb + 4], [x1 + 14, yb + 4]], mk(M.fogS, M.barkL, 0.3), 12) + ln([[x0 - 12, yb], [x1 + 12, yb]], M.frost, 3, { op: 0.6 });
+}
+const farmWin = (L, x, y, wPx, lit = 1) => { const h = wPx * 0.78, pw = wPx / 4, ph_ = h / 3, bw = Math.max(3, wPx * 0.02); let s = (lit ? LK.lightBlobs(x, y, [wPx * 1.15, wPx * 0.8, wPx * 0.55], M.lamp, [0.05, 0.08, 0.12], 77, 0.85) : "") + shp(rectp(x - wPx / 2 - 10, y - h / 2 - 10, wPx + 20, h + 20), L.beam, { ink: 3 }) + shp(rectp(x - wPx / 2, y - h / 2, wPx, h), lit ? L.pane : mk(M.barkS, INK, 0.2), { ink: 0 });
+  if (lit) s += `<rect x="${n(x - wPx * 0.3)}" y="${n(y - h * 0.3)}" width="${n(wPx * 0.6)}" height="${n(h * 0.6)}" fill="${mk(M.lamp, M.flame, 0.5)}" opacity="0.5"/>`;
   for (let i = 1; i < 4; i++) s += ln([[x - wPx / 2 + i * pw, y - h / 2], [x - wPx / 2 + i * pw, y + h / 2]], L.bar, bw); for (let j = 1; j < 3; j++) s += ln([[x - wPx / 2, y - h / 2 + j * ph_], [x + wPx / 2, y - h / 2 + j * ph_]], L.bar, bw);
   return s + shp(rectp(x - wPx / 2 - 18, y + h / 2 + 8, wPx + 36, 14), L.beam, { ink: 3 }) + shp(blobPts(x + wPx * 0.28, y + h / 2 - 2, wPx * 0.06, wPx * 0.05, 4, 7, 0.1), mk(M.timber, M.bark, 0.4), { ink: 2 }); };
 export function farm(cam, t = 0, st = {}) {
   const view = st.view ?? "shoulder", L = begin(cam, st, view === "gate" ? "FC" : "FL"), ph = phOn(st); let back = "", mid = "", front = "", slots = {};
   const flameBend = st.flameBend ?? (L.key === "FC" ? 20 : 0), flare = st.flare ?? -1;
-  const skyW = (hy) => skyBands(L, hy, 3) + stars(9, 24, hy * 0.7) + moonDisc(L, 880, 330, 90);
-  const yardG = (y0, seed) => shp([...waveY(y0, seed, 6), [W + 100, H + 50], [-100, H + 50]], L.yard[0], { ink: 2 }) + shp([[-100, y0 + 120], ...waveY(y0 + 120, seed + 2, 10), [W + 100, H + 50], [-100, H + 50]], L.yard[1], { ink: 0, op: 0.9 }) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => stone(80 + i * 135 + jit(i, 30), y0 + 60 + hash(i * 3 + seed) * 250, 10 + hash(i) * 10, mk(L.yard[0], L.moon, 0.3), seed + i)).join("");
-  const wood = (y) => shp([...waveY(y, 4, 14), [W + 100, y + 400], [-100, y + 400]], mk(M.treeFar, M.fog, 0.15), { ink: 0 }) + trunkRow(L, 5, { far: true, count: 9, P: 1300, off: 0, w: [26, 44], yb: y + 50, yt: y - 380, lean: 3, shade: mk(M.treeFar, M.fog, 0.15), lit: M.treeMid });
+  const skyW = (hy) => skyBands(L, hy, 3) + stars(9, 30, hy * 0.7) + stars(43, 40, 520) + moonDisc(L, 880, 330, 90);
+  const yardG = (y0, seed) => shp([...waveY(y0, seed, 6), [W + 100, H + 50], [-100, H + 50]], L.yard[0], { ink: 2 }) + shp([[-100, y0 + 120], ...waveY(y0 + 120, seed + 2, 10), [W + 100, H + 50], [-100, H + 50]], L.yard[1], { ink: 0, op: 0.9 }) + LK.patches([-100, y0, W + 100, H], [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3), mk(M.dirt, M.lining, 0.2)], seed + 4, 7, 0.34) + sdabs([-100, y0 + 10, W + 100, H], 140, seed + 5, [M.dirt2, M.dirtS, mk(M.dirt, M.moon, 0.22), mk(M.dirtS, INK, 0.3)], 50, 8, 0.55) + sdabs([-100, y0 + 20, W + 100, H], 90, seed + 6, [M.straw, M.strawS, mk(M.straw, M.fog, 0.4)].map((c) => mk(c, M.dirt, 0.35)), 30, 3, 0.8) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => stone(80 + i * 135 + jit(i, 30), y0 + 60 + hash(i * 3 + seed) * 250, 10 + hash(i) * 10, mk(L.yard[0], L.moon, 0.3), seed + i)).join("");
+  const wood = (y) => shp([...waveY(y, 4, 14), [W + 100, y + 700], [-100, y + 700]], mk(mk(M.grass, M.fog, 0.4), M.treeFar, 0.35), { ink: 0 }) + farWoodBand(L, y + 40, 5, { ht: [200, 400], gap: [50, 180] });
   if (view === "shoulder") {
     const gy = 1700, wp = 420 * (0.4 + 0.6 * ease(st.push ?? 1));
     back += skyW(900) + wood(820) + house(L, 40, 1040, 560, gy - 120, 7, { litAt: { x: 300, y: 1050, r: 560 } }) + yardG(gy - 120, 8) + rings(300, 1060, L.poolR * 0.9, L.pane, 0.28, { sq: 0.8, seed: 51, steps: 4 }) + farmWin(L, 300, 1050, wp);
-    back += shp([[600, gy - 20], [820, gy - 20], [820, gy - 360], [600, gy - 360]], mk(M.timber, INK, 0.35), { ink: 3 }) + shp([[600, gy - 20], [820, gy - 20], [820, gy - 230], [600, gy - 230]], M.lamp, { ink: 0, op: 0.35 }) + horseshoe(710, gy - 380, 2.6);
+    back += LK.lightBlobs(300, gy + 30, [520, 380, 250], M.lamp, [0.05, 0.07, 0.1], 55, 0.2) + farmDoor(L, 600, 820, gy - 360, gy - 20, 21, { lit: 1 }) + horseshoe(710, gy - 380, 2.6);
     back += woodpile(940, gy - 70, 1.0, {}) + well(200, gy + 60, 1.6) + bench(500, gy - 10, 1.4) + cartWheel(1000, gy - 20, 1.2) + kennel(120, gy - 10, 1.6);
     slots = { mother: { x: 710, y: gy - 20, h: 340, x0: 600, x1: 820 }, window: { x: 300, y: 1050, w: wp }, dog: { x: 120, y: gy - 10 }, father: { x: 940, y: 1450 } };
     mid = ph ? phPerson(710, gy - 20, 330) + `<g opacity="0.5">${sk([[1120, 1920], [980, 1540], [880, 1450]], 260)}${dsc(900, 1350, 100)}</g>` : "";
@@ -1006,7 +1247,7 @@ export function farm(cam, t = 0, st = {}) {
     const cl = view === "close", gy = cl ? 1700 : 1500, lampX = cl ? 640 : 540, lampY = cl ? 1180 : 1120;
     back += skyW(cl ? 700 : 900) + wood(cl ? 700 : 900) + (cl ? house(L, -200, 1300, 300, gy, 11, { litAt: { x: 880, y: 760, r: 640 } }) : house(L, 150, 1030, 540, gy - 40, 11, { litAt: { x: 760, y: 1050, r: 420 } })) + yardG(gy - 40, 12);
     if (cl) back += farmWin(L, 880, 760, 400) + horseshoe(260, 560, 3);
-    else back += farmWin(L, 760, 1050, 190) + shp([[290, gy - 50], [440, gy - 50], [440, gy - 330], [290, gy - 330]], mk(M.timber, INK, 0.35), { ink: 3 }) + horseshoe(365, gy - 340, 1.8) + bench(380, gy - 50, 1.2) + woodpile(940, gy - 60, 0.9, {}) + well(640, gy + 40, 1.3) + cartWheel(180, gy - 40, 1.1) + kennel(1000, gy - 40, 1.1);
+    else back += LK.lightBlobs(760, gy + 10, [420, 300, 190], M.lamp, [0.07, 0.1, 0.14], 56, 0.2) + farmWin(L, 760, 1050, 190) + farmDoor(L, 290, 440, gy - 330, gy - 50, 22, { lit: 1 }) + horseshoe(365, gy - 340, 1.8) + bench(380, gy - 50, 1.2) + woodpile(940, gy - 60, 0.9, {}) + well(640, gy + 40, 1.3) + cartWheel(180, gy - 40, 1.1) + kennel(1000, gy - 40, 1.1);
     back += rings(lampX, lampY, L.poolR * (flare >= 0 ? 0.9 : 1) * (cl ? 1.2 : 1), L.pool, L.poolA, { sq: 0.9, seed: 52 });
     back += tongue(-150, cl ? 1600 : 1340, 500, 260, 82, L.fog, { a: 0.95 }) + gate(120, gy + 20, cl ? 3.0 : 1.9, { open: 1 }) + fogBand(L, gy + 30, 90, 83, { count: 3, a: 0.8, off: t * 20 });
     slots = { father: { x: lampX - 160, y: lampY + 60, h: cl ? 900 : 480 }, boy: { x: lampX + 160, y: lampY + 140, h: cl ? 800 : 420 }, lamp: { x: lampX + 260, y: lampY - 60 }, gate: { x: 120, y: gy }, fist: { x: lampX + 40, y: lampY + 300 } };
