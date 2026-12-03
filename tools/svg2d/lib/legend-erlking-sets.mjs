@@ -23,13 +23,15 @@
 //  SETS (cam, t, st)   every one: st.light (set default in brackets), st.threat (overrides LK.STATE[light]), st.view (the shot's layout, see VIEWS), st.ph 1|0 placeholders (1)
 //   forest   SET 1 [LF]  alder wood road. views: side (shot 1, ground line 1500) | wide (7, horizon 1180, crown above the far treeline, wayside cross) | roadside (10, 3/4 fwd + gold carousel st.gold 0..1 wind) |
 //            verge (11, st.flowers 0..1 roadside flowers open as the chest passes) | lowfront (44, V road to y 1100) | hooves (45, cart ruts + puddles) | legs (48).
-//            st { speed m/s (8.8 gallop, 5 canter, 1.6 walk; the parallax of DESIGN-SETS), gust 0|1 (12 leaves, shot 14), swing deg (lantern, default 12 sin at 2.5 Hz), lantern 0|1 (pool + the saddle lantern slot), fogBoost }.
+//            st { speed m/s (8.8 gallop, 5 canter, 1.6 walk; the parallax of DESIGN-SETS), gust 0|1 (12 leaves, shot 14), swing deg (lantern, default 12 sin at 2.5 Hz), lantern 0|1 (pool + the saddle lantern slot), fogBoost,
+//            scroll { speed m/s, t s } (views verge | roadside; default off): the road, verge, trees, flowers, fence, fog and foreground pass right to left at the DESIGN-SETS gallop-parallax rates for that speed (ground 87 / near 174 / mid 29 / far 11 px per 30 fps frame at 8.8 m/s, linear in speed), wrapping seamlessly, deterministic in scroll.t (default: the clock t); the horse and king stay,
+//            ring false (view roadside: the set's own gold carousel off; default on, the board draws the only ring) }.
 //            DK (44-48): same view with st.light "DK": no warm pool, fog brighter. slots: horse {x,y hoof,k px/u}, boy, father, king, lantern {x,y hook}, chest {x}, cross {x,y}.
 //   rig      SET 2 [LF] riding-close rig: st { plate "P-FOREST"|"P-MEADOW"|"P-WILLOW"|"P-FORD"|"P-DARK", speed, bob 0|1 (riders 6 u at 2.5 Hz; the king 0), props 1|0 (saddle + horn + blanket + lantern pool + reins),
 //            uc 0|6|15 (the sub-set UNDER THE CLOAK: ochre tent 600-900 px, slit at screen-left, face / fist at y 900-1200; 15 = glow only), hornZoom 1 (shot 19: horn 260 px) } . slots: boy, father, king, fist, lantern, horn.
-//   meadow   SET 3 [MM] moonlit terrace. views: track (16) | shoulder (18, st.window 1 the far farm dot at (430,1150)) | reverse (25, fog + crown streaming at 2x; st.crown 0 drops the static fog crown at (640,1526), default keeps it). props: hay rack, rail fence, boundary stone, lone pollard.
+//   meadow   SET 3 [MM] moonlit terrace. views: track (16) | shoulder (18, st.window 1 the far farm dot at (430,1150)) | reverse (25, fog + crown streaming at 2x; st.crown 0 drops the static fog crown at (640,1526), default keeps it). props: hay rack, rail fence, boundary stone, lone pollard. track: st.scroll { speed m/s, t s } (default off) = treeline, willows, fog, grass, road stones / leaves / puddles, fence, rack, stone, pollard and hero trunks pass right to left at the gallop-parallax rates (shot 16: speed 5); the horse and king stay.
 //   willows  SET 4 [WF] sunken lane + 11 pollard willows. views: low (20) | bank (22, 3 grey daughters) | wide (26) | trunk (27, near trunk 1280 px + moon patch) | lane (23, plate for the cradle arms).
-//            st { freeze 0|1 (26: every whip stops on one frame), fog rising 40 px/s }.
+//            st { freeze 0|1 (26: every whip stops on one frame), fog rising 40 px/s, pool false (every view: no lantern pool on the road; default on) }.
 //   ford     SET 5 [FD] views: overBacks (28) | waterline (29) | bankTop (31, st.disc 1 still disc r 160 u + 11 floating flowers) | across (32) | side (33) | behind (34) | farBank (36, light DK, st.leash {slack 1..0, pulse, rise, from [x, y] = where the leash starts (the fist; default [640,1330]; slots.fist / leashFrom follow)}).
 //            st { drops 0..1 (20 drops off the horse), speed (current 260 px/s), rag 0|1 (the fog rag on the pole), blowout s (shot 35: seconds since the lantern flame leaned) }.
 //   farm     SET 6 [FL] views: shoulder (51, window grows with st.push 0..1 to 420 px) | yard (52) | close (53-56) | gate (58, fog crown st.crown 0..1 + st.slump 0..1). light "FC" for 55-58.
@@ -132,6 +134,8 @@ export const CAM = new Proxy({}, { get: (_, k) => ({ ...C0 }) });   // every vie
 export const SPEED = { gallop: 8.8, canter: 5, walk: 1.6 };
 const PXF = { ground: 87, near: 174, fog: 75, mid: 29, far: 11, bank: 3.6 };
 export const gallopOffsets = (speed = 8.8, t = 0) => { const r = speed / 8.8, o = {}; for (const k of Object.keys(PXF)) o[k] = PXF[k] * 30 * r * t; return o; };
+// st.scroll { speed m/s, t s } (fix-libs-7, item 7 SOL-P1): the per-depth-layer offsets of the DESIGN-SETS gallop parallax table at that speed and scroll clock (null when off; +0.01 px so the wrapped layouts never jump at t 0)
+const scrollOff = (st, t) => { if (!st.scroll) return null; const o = gallopOffsets(st.scroll.speed ?? 8.8, st.scroll.t ?? t); for (const k of Object.keys(o)) o[k] += 0.01; return o; };
 const wrap = (x, off, Pn, min = -300) => ((((x - off) % Pn) + Pn) % Pn) + min;
 // seeded spacing: xs with gaps in [lo, hi] that are never within 10 px of a multiple of `step` (the per-frame ground step); returns { xs, P }
 function spaced(seed, Ptarget, lo, hi, step = 0) { const xs = []; let x = 0, i = 0; while (x < Ptarget) { let g = lo + hash(seed + i * 9.7) * (hi - lo); if (step) { const r = g % step; if (r < 10 || step - r < 10) g += 14; } x += g; xs.push(x); i++; } return { xs, P: x }; }
@@ -640,9 +644,9 @@ export function fogHands(pts, tear = 0, seed = 9, L = { fog: [M.fogL, M.fog] }) 
   return s;
 }
 // ROADSIDE FLOWERS (11): alder twigs stuck in the verge every 1.1-1.6 m (seeded), each opening as the horse's chest (x chestX) passes, 0.4-0.8 s apart; 5 open in frame. open 0..1 = lead
-export function roadsideFlowers(y, k, chestX, t = 0) {
+export function roadsideFlowers(y, k, chestX, t = 0, off = 0) {   // off = px scrolled (right to left, ground rate), the flowers wrap over -120..W+120 (off 0: the static layout x 80..1000)
   const sp = spaced(404, 2600, 1.1 * 100 * k * 0.5, 1.6 * 100 * k * 0.5, 0); let s = "";
-  sp.xs.forEach((px, i) => { const x = wrap(px, 0, sp.P, 80); if (x > 1000) return; const o = clamp((chestX - x) / 200 + 0.2), h = 70 + hash(i * 3.1) * 30; s += ln([[x, y], [x + jit(i, 8), y - h * 0.6], [x + jit(i + 5, 14), y - h]], "#4a3a52", 5) + ln([[x, y - 20], [x + 26, y - 50]], "#4a3a52", 3) + (o > 0.05 ? bloom(x + jit(i + 5, 14), y - h - 8, 22 * o, i * 21) : ell(x + jit(i + 5, 14), y - h - 4, 5, 8, "#2e2a6a")); });
+  sp.xs.forEach((px, i) => { const x = wrap(px, off, sp.P, off ? -120 : 80); if (x > (off ? W + 120 : 1000)) return; const o = clamp((chestX - x) / 200 + 0.2), h = 70 + hash(i * 3.1) * 30; s += ln([[x, y], [x + jit(i, 8), y - h * 0.6], [x + jit(i + 5, 14), y - h]], "#4a3a52", 5) + ln([[x, y - 20], [x + 26, y - 50]], "#4a3a52", 3) + (o > 0.05 ? bloom(x + jit(i + 5, 14), y - h - 8, 22 * o, i * 21) : ell(x + jit(i + 5, 14), y - h - 4, 5, 8, "#2e2a6a")); });
   return s;
 }
 // droplets off the horse (20 drops 6-10 px, falling from s = 0)
@@ -912,20 +916,21 @@ export function forest(cam, t = 0, st = {}) {
   }
   if (view === "roadside" || view === "verge") {
     const hy = view === "verge" ? 1000 : 1130, rt = view === "verge" ? 1380 : 1440;
+    const so = scrollOff(st, t), sx = (x, P1 = 3600, mn = -900) => so ? wrap(x - mn, so.fog, P1, mn) : x;   // st.scroll { speed, t }: road, verge, trees, flowers, fence and fog pass right to left at the DESIGN-SETS rates
     back += sky(hy, view === "verge" ? 250 : 300, 700);
-    back += alderWood(L, seedF + 3, { ...wk(view === "verge" ? 250 : 300), yb: rt - 25, off: {}, far: { yb: rt - 80, ht: [380, 520] }, afterFar: fogBank(L, hy + 30, rt + 60, 22, { body: 0.5 }) });
-    back += `<g transform="rotate(${view === "verge" ? -3 : -6} 540 1600)">` + verge(L, rt - 40, 17, 0) + vergeStory(L, rt - 40, 0, 130, { fence: 760, brush: 80, log: 2000, weeds: 420 }) + road(L, rt, seedF + 95, { ruts: ruts2(rt), lanternX: 1 }) + `</g>`;
+    back += alderWood(L, seedF + 3, { ...wk(view === "verge" ? 250 : 300), yb: rt - 25, off: so ? woodOff(so) : {}, far: { yb: rt - 80, ht: [380, 520] }, afterFar: fogBank(L, hy + 30, rt + 60, 22, { body: 0.5 }) });
+    back += `<g transform="rotate(${view === "verge" ? -3 : -6} 540 1600)">` + verge(L, rt - 40, 17, so?.ground ?? 0) + vergeStory(L, rt - 40, so?.ground ?? 0, 130, { fence: 760, brush: 80, log: 2000, weeds: 420 }) + road(L, rt, seedF + 95, { ruts: ruts2(rt), lanternX: 1, ...(so ? { off: so.ground, step: 87 * (st.scroll.speed ?? 8.8) / 8.8 } : {}) }) + `</g>`;
     if (view === "roadside") {
-      back += tongue(60, 1330, 560, 260, 91, L.fog, { a: 0.95 }) + goldCarousel(300, 1250, t, { L, wrist: { x: 700, y: 1380 }, prog: st.gold ?? 0 });
+      back += tongue(sx(60), 1330, 560, 260, 91, L.fog, { a: 0.95 }) + (st.ring === false ? "" : goldCarousel(300, 1250, t, { L, wrist: { x: 700, y: 1380 }, prog: st.gold ?? 0 }));   // st.ring false (item 15): the set's own gold ring off, the board draws the only one
       slots = { horse: { x: 800, y: 1560, k: 2.4 }, boy: { x: 780, y: 1000, h: 250 }, carousel: { x: 300, y: 1250, w: 360 }, wrist: { x: 700, y: 1380 } };
       mid = ph ? phHorse(800, 1560, 2.4) : ""; if (lanternOn) back += lanternPool(L, 940, 1610, { seed: 32 });
     } else {
-      back += tongue(-100, 1470, 700, 140, 92, L.fog, { a: 0.9 }) + roadsideFlowers(1470, 3, st.chestX ?? 640, t);
+      back += tongue(sx(-100), 1470, 700, 140, 92, L.fog, { a: 0.9 }) + roadsideFlowers(1470, 3, st.chestX ?? 640, t, so?.ground ?? 0);
       slots = { horse: { x: 940, y: 1560, k: 3 }, chest: { x: st.chestX ?? 640 } };
       mid = ph ? phHorse(940, 1560, 3) : ""; if (lanternOn) back += lanternPool(L, 960, 1585, { seed: 33 });
     }
-    front += heroAlders(L, seedF + 3, [{ x: 90, w: 92, ht: 1500, yb: rt + 30 }, { x: 1000, w: 78, ht: 1450, yb: rt + 20 }], 0, { moonX: view === "verge" ? 250 : 300 });
-    front += fogBand(L, 1700, 90, 67, { count: 3, a: 0.72 }) + frostWeeds(40, 1960, 220, 511) + fgBand(1730, 541, 0, { bh: 100 });
+    front += heroAlders(L, seedF + 3, [{ x: 90, w: 92, ht: 1500, yb: rt + 30 }, { x: 1000, w: 78, ht: 1450, yb: rt + 20 }], so?.mid ?? 0, { moonX: view === "verge" ? 250 : 300 });
+    front += fogBand(L, 1700, 90, 67, { count: 3, a: 0.72, ...(so ? { off: so.ground } : {}) }) + frostWeeds(so ? wrap(440, so.near, 2600, -400) : 40, 1960, 220, 511) + fgBand(1730, 541, so?.near ?? 0, { bh: 100 });
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "lowfront") {
@@ -1053,7 +1058,7 @@ function underCloak(cam, t, st) {
 // ---------------------------------------------------------------- SET 3: MOONLIT STRETCH (meadow terrace)
 // meadow grass: single blades in 3 depth rows (far fog-faded and short, near tall and dark) with frost tips, swaying a little; y0..y1 the band
 const meadowGrass = (y0, y1, seed, t, x0 = -100, x1 = W + 100, o = {}) => [0, 1, 2].map((r) => { const f = r / 2, yb = lerp(y0 + (y1 - y0) * 0.2, y1, (r + 0.5) / 3);
-  return bladeRow(x0, x1, yb, lerp(34, 112, f) * (o.hk ?? 1), Math.round(lerp(120, 56, f) * (o.nk ?? 1)), seed + r * 17, [mk(mk(M.grass, M.fog, 0.4 - 0.3 * f), M.dirtS, 0.15 * f), M.grass, M.grass2, mk(M.grass2, M.frost, 0.2)], 0.1 + 0.06 * Math.sin(t * 1.6 + r * 1.3), 0, { yj: (y1 - y0) / 4, frost: 0.4, rim: 0.3, w: 0.5 + f * 0.55, P: x1 - x0 }); }).join("");
+  return bladeRow(x0, x1, yb, lerp(34, 112, f) * (o.hk ?? 1), Math.round(lerp(120, 56, f) * (o.nk ?? 1)), seed + r * 17, [mk(mk(M.grass, M.fog, 0.4 - 0.3 * f), M.dirtS, 0.15 * f), M.grass, M.grass2, mk(M.grass2, M.frost, 0.2)], 0.1 + 0.06 * Math.sin(t * 1.6 + r * 1.3), o.off ?? 0, { yj: (y1 - y0) / 4, frost: 0.4, rim: 0.3, w: 0.5 + f * 0.55, P: x1 - x0 }); }).join("");
 // a painted silver stream S-band: a lit base, dark edge, long streak bands, moon glints
 const streamS = (pts, thick, seed, t) => { const top = pts.map((p, i) => [p[0], p[1] - thick[i] / 2]), bot = pts.map((p, i) => [p[0], p[1] + thick[i] / 2]); let s = shp([...top, ...bot.reverse()], M.water2, { ink: 0 }) + ln(pts.map((p, i) => [p[0], p[1] + thick[i] * 0.3]), mk(M.water, INK, 0.3), 5, { op: 0.7 }) + ln(pts.map((p) => [p[0], p[1] - 2]), M.waterL, 7, { op: 0.9 });
   for (let i = 0; i < 16; i++) { const j = Math.floor(hash(seed + i) * (pts.length - 2)), p = pts[j], q = pts[j + 1], u = hash(seed + i * 3); s += ln([[lerp(p[0], q[0], u), lerp(p[1], q[1], u) + jit(seed + i * 5, 4)], [lerp(p[0], q[0], u) + 28 + hash(seed + i) * 40, lerp(p[1], q[1], u) + jit(seed + i * 5, 4)]], i % 2 ? M.moon : mk(M.waterL, M.water2, 0.3), 2.8, { op: op(0.4 + 0.5 * Math.sin(t * 4 + i) ** 2) }); }
@@ -1064,21 +1069,31 @@ export function meadow(cam, t = 0, st = {}) {
   const tl = (y, seed, o = {}) => shp([...waveY(y + 40, seed, 10), [W + 100, y + 640], [-100, y + 640]], mk(mk(M.grass, M.fog, 0.4), M.treeFar, 0.35), { ink: 0 }) + farWoodBand(L, y + 40, seed, { ht: [150, 300], ...o });
   if (view === "track") {
     const hy = 1050, gy = 1520, hx = 460, k = 3.4;
-    back += sky(hy, 230, 360) + tl(hy + 10, 61) + fogBank(L, hy + 80, 1300, 25, { a: 1, body: 0.7 });
+    // st.scroll { speed, t } (fix-libs-7, item 7): the treeline, willows, fog, grass, road marks (stones / leaves / puddles), fence, rack, stone, pollard and hero trunks pass right to left at the DESIGN-SETS rates; the horse and king stay
+    const so = scrollOff(st, t), sc = (x, off, P1 = 2800, mn = -700) => so ? wrap(x - mn, off, P1, mn) : x, PT = 1500, ot = so ? so.far % PT : 0;
+    const tlBand = () => { const g = farWoodBand(L, hy + 50, 61, { ht: [150, 300], x0: 0, x1: PT, bush: 18 }); return `<g transform="translate(${n(-ot)} 0)">${g}</g><g transform="translate(${n(PT - ot)} 0)">${g}</g>`; };
+    back += sky(hy, 230, 360) + (so ? shp([...waveY(hy + 50, 61, 10), [W + 100, hy + 650], [-100, hy + 650]], mk(mk(M.grass, M.fog, 0.4), M.treeFar, 0.35), { ink: 0 }) + tlBand() : tl(hy + 10, 61)) + fogBank(L, hy + 80, 1300, 25, { a: 1, body: 0.7 });
     back += bankPaint(L, [[-100, 1200], [200, 1250], [620, 1420], [900, 1500], [W + 100, 1500], [W + 100, H + 50], [-100, H + 50]], [[-100, 1200], [200, 1250], [620, 1420], [900, 1500], [W + 100, 1500]], 3, { fill: L.grass[0], bh: 44, nb: 80 });
     back += bankPaint(L, [[-100, 1500], [300, 1450], [620, 1520], [900, 1540], [W + 100, 1520], [W + 100, H + 50], [-100, H + 50]], [[-100, 1500], [300, 1450], [620, 1520], [900, 1540], [W + 100, 1520]], 5, { fill: mk(L.grass[1], L.grass[0], 0.3), bh: 60, nb: 60, ink: 0 });
-    back += meadowGrass(1320, 1720, 4, t, -100, 760);
-    [[60, 84, 26], [150, 58, 20], [236, 98, 28], [330, 50, 17], [640, 42, 15]].forEach(([wx, wh, ww], i) => { back += willow(L, wx, 1300 + wh * 0.1 + i * 4, wh, ww, i * 5 + 1, t, { ink: 2, whip: wh * 0.9, moonX: 230 }); });
-    back += tongue(-60, 1500, 420, 180, 44, [M.fogL, M.fog], { a: 0.95 });
+    back += so ? meadowGrass(1320, 1720, 4, t, -100, W + 100, { off: so.ground }) : meadowGrass(1320, 1720, 4, t, -100, 760);
+    [[60, 84, 26], [150, 58, 20], [236, 98, 28], [330, 50, 17], [640, 42, 15]].forEach(([wx0, wh, ww], i) => { const wx = sc(wx0, so ? lerp(so.mid, so.far, 0.5) : 0); back += willow(L, wx, 1300 + wh * 0.1 + i * 4, wh, ww, i * 5 + 1, t, { ink: 2, whip: wh * 0.9, moonX: 230 }); });
+    back += tongue(sc(-60, so?.fog ?? 0, 3600, -900), 1500, 420, 180, 44, [M.fogL, M.fog], { a: 0.95 });
     back += bankPaint(L, [[100, H + 50], [700, 1500], [W + 100, 1500], [W + 100, H + 50]], [[100, H + 50], [700, 1500], [W + 100, 1500]], 8, { fill: L.road[0], cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], ink: 3, nb: 30, bh: 30, nd: 90 }) + shp([[400, H + 50], [840, 1640], [W + 100, 1640], [W + 100, H + 50]], L.road[1], { ink: 0, op: 0.8 });
     back += [[[480, H], [800, 1560], [W + 80, 1560]], [[620, H], [900, 1620], [W + 80, 1630]]].map((r) => ln(r, L.rut, 12) + ln(r.map((p) => [p[0], p[1] + 8]), mk(M.dirt2, M.moon, 0.25), 3, { op: 0.6 })).join("") + LK.dabs([480, 1560, W, H], 24, 9, [M.frost], 18, 3.4, 0.5);
-    back += heroAlders(L, 700, [{ x: 40, w: 76, ht: 800, yb: 1470 }, { x: 1040, w: 62, ht: 760, yb: 1490 }], 0, { moonX: 230 });
-    back += railFence(960, 1500, 1.9) + hayRack(150, 1260, 1.1) + boundaryStone(1000, 1620, 3.2) + pollard(560, 1330, 1.5, { t, seed: 3 });
+    if (so) {   // road marks: stones, leaves, puddles and dabs at the ground rate (ruts run WITH the motion), clipped to the road
+      const cidR = "esm" + UID++, spR = spaced(78, 2600, 150, 320, 87 * (st.scroll.speed ?? 8.8) / 8.8), lc = leafCols();
+      back += `<clipPath id="${cidR}"><path d="${D([[100, H + 50], [700, 1500], [W + 100, 1500], [W + 100, H + 50]])}"/></clipPath><g clip-path="url(#${cidR})">` + sdabs([-100, 1520, W + 100, H], 110, 77, [M.dirt2, M.dirtS, mk(M.dirt, M.moon, 0.25), mk(M.dirtS, INK, 0.3)], 46, 8, 0.7, so.ground, 2400);
+      spR.xs.forEach((px, i) => { const x = wrap(px, so.ground, spR.P, -200), y = 1570 + hash(78 + i * 3) * 300, dep = clamp((y - 1500) / 420), kd = i % 3;
+        back += kd === 0 ? puddle(x, y, (60 + hash(78 + i) * 40) * (0.7 + dep), 15 * (0.7 + dep), 78 + i, {}) : kd === 1 ? stone(x, y, (9 + hash(78 + i) * 8) * (0.8 + dep), mk(M.dirt2, M.fog, 0.35), 78 + i) : [0, 1, 2].map((j) => leaf(x + jit(78 + i * 5 + j, 30), y + jit(78 + i + j, 12), (8 + hash(78 + i + j * 3) * 5) * (0.8 + dep), hash(78 + i * 7 + j) * 180, lc[(i + j) % lc.length])).join(""); });
+      back += `</g>`;
+    }
+    back += heroAlders(L, 700, [{ x: 40, w: 76, ht: 800, yb: 1470 }, { x: 1040, w: 62, ht: 760, yb: 1490 }], so?.mid ?? 0, { moonX: 230 });
+    back += railFence(sc(960, so?.ground ?? 0), 1500, 1.9) + hayRack(sc(150, so?.mid ?? 0), 1260, 1.1) + boundaryStone(sc(1000, so?.ground ?? 0), 1620, 3.2) + pollard(sc(560, so?.mid ?? 0), 1330, 1.5, { t, seed: 3 });
     back += lanternPool(L, hx + 70 * k + swingOf(st, t) * 3, gy + 70, { seed: 34 });
-    back += fogBand(L, gy + 20, 70, 59, { count: 4, a: 0.8, off: t * 40 });
+    back += fogBand(L, gy + 20, 70, 59, { count: 4, a: 0.8, off: t * 40 + (so?.fog ?? 0) });
     slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: { x: hx - 330, y: gy, h: 230 * k }, lantern: { x: hx + 70 * k, y: gy - 86 * k + 60 }, fogLive: { x: 130, y: 1480 }, steam: { x: hx + 150 * k, y: gy - 150 * k } };
     mid = (ph ? phKing(slots.king.x, slots.king.y, slots.king.h) + phHorse(hx, gy, k) : "") + (L.poolOn ? lantern(slots.lantern.x, slots.lantern.y, 3.8, { swing: swingOf(st, t) }) : "");
-    front += fgBand(1830, 560, 0, { bh: 90 });
+    front += fgBand(1830, 560, so?.near ?? 0, { bh: 90 });
     return FRAMED(cam, back, mid, front, slots);
   }
   if (view === "shoulder") {
@@ -1110,6 +1125,7 @@ export function willows(cam, t = 0, st = {}) {
   // T-C2 (FABLE-CHECK-1 item 24): the willow set was muted grey-blue (threat 0.55 pulls every tone to the silver-teal end); its PALETTE now stays in the film's violet / rose night (threat 0.22 unless st.threat says otherwise); the daughters keep their own colder threat
   const L = begin(cam, { ...st, threat: st.threat ?? 0.22 }, "WF"), view = st.view ?? "low", ph = phOn(st), tt = st.freeze ? (st.freezeAt ?? 1.3) : t, wo = { freeze: st.freeze, freezeAt: 1.3 };
   let back = "", mid = "", front = "", slots = {};
+  const pool = (...a) => st.pool === false ? "" : lanternPool(...a);   // st.pool false (item 22): no lantern pool on the road (no riders in the shot)
   const stream = (y0, y1, seed) => waterPaint(L, y0, y1, seed, t * 40, t, { mx: 230, band: 40 });
   const bk = (y, seed, fill, o = {}) => bankPaint(L, [...waveY(y, seed, o.amp ?? 8), [W + 100, H + 50], [-100, H + 50]], waveY(y, seed, o.amp ?? 8), seed, { fill, ...o });
   const stars2 = (n1, y1) => stars(9, n1, y1) + stars(43, 40, 560);
@@ -1120,7 +1136,7 @@ export function willows(cam, t = 0, st = {}) {
     back += bankPaint(L, [...waveY(1440, 4, 10), [W + 100, gy - 10], [-100, gy - 10]], waveY(1440, 4, 10), 4, { bh: 50, nb: 100 }) + bk(1570, 6, L.bank[1], { ink: 0, bh: 56, nb: 70 });
     for (let i = 0; i < 6; i++) back += willow(L, 60 + i * 215 + jit(i, 25), 1500 + jit(i + 3, 8), 330 - (i % 2) * 40, 92, i * 11 + 2, tt, wo);
     back += fogRise(1500, 17) + reeds(900, 1560, 2.6) + reeds(60, 1570, 2.2) + bankPaint(L, [...waveY(gy, 7, 6), [W + 100, H + 50], [-100, H + 50]], waveY(gy, 7, 6), 7, { fill: L.road[0], ink: 3, cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], bh: 26, nb: 50, nd: 100 }) + shp([[-100, 1780], [W + 100, 1790], [W + 100, H + 50], [-100, H + 50]], L.road[1], { ink: 0, op: 0.8 }) + ln(waveY(1720, 8, 5), L.rut, 12) + ln(waveY(1728, 8, 5), mk(M.dirt2, M.moon, 0.25), 3, { op: 0.6 });
-    back += lanternPool(L, 700, 1735, { seed: 36 });
+    back += pool(L, 700, 1735, { seed: 36 });
     slots = { riders: { x: 620, y: gy, k: 2.0 }, bankTop: { y: 1500 } };
     mid = ph ? phHorse(620, gy + 20, 2.0) : "";
     front += fogBand(L, 1800, 110, 71, { count: 3, a: 0.8, off: t * 30 }) + fgBand(1840, 580, 0, { bh: 80 });
@@ -1132,7 +1148,7 @@ export function willows(cam, t = 0, st = {}) {
     for (let i = 0; i < 5; i++) back += willow(L, 100 + i * 250 + jit(i, 30), top - 40 + jit(i + 3, 10), 200, 62, i * 7 + 3, tt, { ...wo, ink: 2, whip: 150 });
     back += reeds(950, top + 30, 2.4) + reeds(330, top + 36, 1.8) + bk(top, 4, L.bank[0], { ink: 3, bh: 64, nb: 110 }) + bk(top + 260, 6, L.bank[1], { ink: 0, bh: 70, nb: 70 });
     back += fogRise(top, 19, 5) + withies(960, top + 120, 2.2) + eelTrap(130, top + 40, 2.6) + footbridge(540, top + 20, 2.4);
-    back += lanternPool(L, 600, 1800, { seed: 37 });
+    back += pool(L, 600, 1800, { seed: 37 });
     slots = view === "bank" ? { girls: [{ x: 300, y: top, h: 1280 }, { x: 760, y: top, h: 980 }, { x: 1040, y: top, h: 800 }] } : { bankTop: { y: top }, armsFrom: { x: 200, y: top - 200 } };
     mid = ph && view === "bank" ? slots.girls.map((g) => phPerson(g.x, g.y + 330, g.h)).join("") : "";
     front += fogBand(L, 1820, 100, 72, { count: 3, a: 0.85 });
@@ -1143,7 +1159,7 @@ export function willows(cam, t = 0, st = {}) {
     back += bankPaint(L, [[-100, 1400], [W + 100, 1470], [W + 100, H + 50], [-100, H + 50]], [[-100, 1400], [W + 100, 1470]], 5, { bh: 50, nb: 110 });
     for (let i = 10; i >= 0; i--) { const f = 1 / (1 + i * 0.28), x = 220 + (1 - f) * 700 + (10 - i) * 20, yb = 1440 + f * 110; back += willow(L, x, yb, 300 * f, 85 * f, i * 5, tt, { ...wo, ink: f < 0.5 ? 2 : 3, whip: 190 * f, moonX: 800 }); }
     back += bankPaint(L, [[-100, gy], ...waveY(gy, 5, 6).slice(1), [W + 100, H + 50], [-100, H + 50]], waveY(gy, 5, 6), 15, { fill: L.road[0], ink: 3, cols: [M.dirt2, M.dirtS, mk(M.dirt, M.fog, 0.3)], bh: 24, nb: 40, nd: 90 }) + ln(waveY(gy + 90, 8, 5), L.rut, 12) + ln(waveY(gy + 98, 8, 5), mk(M.dirt2, M.moon, 0.25), 3, { op: 0.6 }) + fogRise(1450, 23, 6);
-    back += lanternPool(L, 780, 1710, { seed: 38 });
+    back += pool(L, 780, 1710, { seed: 38 });
     slots = { horse: { x: 760, y: gy + 40, k: 2.6 }, bankTop: { y: 1450 } };
     mid = ph ? phHorse(760, gy + 40, 2.6) : "";
     return FRAMED(cam, back, mid, "", slots);

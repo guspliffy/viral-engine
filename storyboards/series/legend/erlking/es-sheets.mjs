@@ -23,7 +23,7 @@ const MAIN_N = CELLS.length;
 const lightOf = { forest: "LF", meadow: "MM", willows: "WF", ford: "FD", farm: "FL" };
 for (const [id, vs] of Object.entries(E.VIEWS)) { if (id === "rig") continue; for (const v of vs) { const S = E.SETS[id]; if (CELLS.some((c) => c.id === id && c.st.view === v)) continue; const st = { view: v, ...(id === "farm" && (v === "close") ? { light: "FC" } : {}), ...(id === "farm" && v === "gate" ? { light: "FC" } : {}) }; CELLS.push({ id, name: `${id} ${v}`, fn: S.fn, st, extra: true }); } }
 // the set first (it sets LK.mood), then grain + grade + vignette, then defs() in that mood (T-L1: the La Lechuza / Night Marchers finish over every cell)
-const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, c.id === "forest" ? 0 : T0, c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.grade()}${E.vignette()}${E.defs()}</svg>`; };
+const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, c.t ?? (c.id === "forest" ? 0 : T0), c.st); c.pools = E.POOLS.map((p) => ({ ...p })); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.grade()}${E.vignette()}${E.defs()}</svg>`; };
 const browser = await chromium.launch();
 async function shot(svg, w, h, file) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
@@ -38,6 +38,18 @@ if (process.env.ES_FIX5) {
   await browser.close();
   const py = `from PIL import Image, ImageDraw\nn=${cl.length}\nsh=Image.new("RGB",(10+n*550,10+960+24),(236,228,242));d=ImageDraw.Draw(sh)\nL=${JSON.stringify(cl.map((c) => c.name))}\nfor i in range(n):\n    sh.paste(Image.open("${WORK}fix5-%d.png"%i).convert("RGB").resize((540,960),Image.LANCZOS),(10+i*550,10)); d.text((10+i*550,974),L[i],fill=(40,30,60))\nsh.save("${O}fixlibs5-sets.jpg",quality=90)\n`;
   writeFileSync(`${WORK}fix5.py`, py); execFileSync("python3", ["-I", `${WORK}fix5.py`]); console.log("wrote", O + "fixlibs5-sets.jpg"); process.exit(0);
+}
+// ES_FIX7=<outDir/>: the fix-libs-7 proof (SOL-P1 items 7, 15, 22): forest verge + meadow track with st.scroll at speed 5 and 8.8 (6 frames 0.2 s apart each), roadside ring default | ring false, willows low pool default | pool false; one sheet fixlibs7-sets.jpg, then exit
+if (process.env.ES_FIX7) {
+  const O = process.env.ES_FIX7, cl = [];
+  for (const [id, v, extra] of [["forest", "verge", { flowers: 1, chestX: 640 }], ["meadow", "track", {}]]) for (const sp of [5, 8.8]) for (let i = 0; i < 6; i++) cl.push({ id, name: `${id} ${v} speed ${sp} t ${(i * 0.2).toFixed(1)}`, fn: E.SETS[id].fn, t: i * 0.2, st: { view: v, ph: 0, ...extra, scroll: { speed: sp, t: i * 0.2 } } });
+  cl.push({ id: "forest", name: "roadside gold 1 ring default", fn: E.SETS.forest.fn, t: 40.5, st: { view: "roadside", ph: 0, gold: 1 } }, { id: "forest", name: "roadside gold 1 ring false", fn: E.SETS.forest.fn, t: 40.5, st: { view: "roadside", ph: 0, gold: 1, ring: false } },
+    { id: "willows", name: "willows low pool default", fn: E.SETS.willows.fn, t: 1, st: { view: "low", ph: 0 } }, { id: "willows", name: "willows low pool false", fn: E.SETS.willows.fn, t: 1, st: { view: "low", ph: 0, pool: false } });
+  mkdirSync(O, { recursive: true });
+  for (let i = 0; i < cl.length; i++) await shot(full(cl[i]), 1080, 1920, `${WORK}fix7-${i}.png`);
+  await browser.close();
+  const py = `from PIL import Image, ImageDraw\nn=${cl.length}\nL=${JSON.stringify(cl.map((c) => c.name))}\nCW,CH=216,384\ncols=6\nrows=(n+cols-1)//cols\nsh=Image.new("RGB",(10+cols*(CW+10),10+rows*(CH+26)),(236,228,242));d=ImageDraw.Draw(sh)\nfor i in range(n):\n    x=10+(i%cols)*(CW+10);y=10+(i//cols)*(CH+26)\n    sh.paste(Image.open("${WORK}fix7-%d.png"%i).convert("RGB").resize((CW,CH),Image.LANCZOS),(x,y));d.text((x,y+CH+4),L[i],fill=(40,30,60))\nsh.save("${O}fixlibs7-sets.jpg",quality=90)\n`;
+  writeFileSync(`${WORK}fix7.py`, py); execFileSync("python3", ["-I", `${WORK}fix7.py`]); console.log("wrote", O + "fixlibs7-sets.jpg"); process.exit(0);
 }
 // ES_FIX6=<outDir/>: the fix-libs-6 proof (frost look): frost() at R 60 / 200 / 400 over wool red and skin, prog 0.3 / 0.7 / 1 (R 400 shown at half size), a 1:1 crop of R 400 prog 1, and EKP.frost at k 1 and k 4; one sheet fixlibs6-frost.jpg, then exit
 if (process.env.ES_FIX6) {
