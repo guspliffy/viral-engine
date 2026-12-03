@@ -43,6 +43,33 @@ export function logArm(e) {
   return entry;   // a rig may set entry.under = true later (the arm ended up drawn behind its torso)
 }
 
+// Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
+// often a hand with no wrist or arm joined to it, fingertips at the frame edge with the arm out of shot, an oversized hand, a claw
+// sinking into a face, a hand that jumps and changes shape at once). Same pattern as logArm: only when globalThis.__HANDLOG is an
+// array. attachedArm() and mittHand() log their hands themselves; a rig with its own hands calls logHand() once per hand drawn:
+//   logHand({ owner: "man.R" (the same owner as its logArm entry), wrist: [x, y], tip: [x, y] (the far end of the hand: the middle
+//             fingertip, or the knuckles of a fist), grip: [x, y] (where a held thing sits: the fist's hole, the pinch point),
+//             pose: "open" | "grip" | "palm" | "point" | "pinch" | "hold" | any name, k: px per unit, o: [x, y] (screen point of
+//             the rig's 0,0, so screen = o + p * k; leave out when already screen px), headH (same units), arm: true (the rig
+//             drew this hand joined to its sleeve but logs no arm), cover: "<what hides the wrist on purpose>", big: true (an
+//             oversized hand by design: no size judged), holds: "<prop id>", reach: "<prop id it reaches for>",
+//             touch: { id: "<head owner or surface id>", at: [x, y] } (an intended touch: no HAND_IN_FACE for that head) })
+// Log the arm in the same units (logArm with the same k and o), or handcheck cannot join the hand to it.
+export function logHand(e) {
+  const L = globalThis.__HANDLOG;
+  if (!Array.isArray(L)) return null;
+  const entry = { k: 1, o: [0, 0], ...e };
+  L.push(entry);
+  return entry;
+}
+// a hand's length (wrist -> tip) and grip point in the limbs.mjs hand frame (wrist at 0,0, fingers up), per pose
+const HAND_TIP = { open: 280, palm: 290, grip: 200, point: 330, pinch: 250, hold: 190 }, HAND_GRIP = { pinch: [-90, -250] };
+function logLimbsHand(owner, w, ang, k, pose, extra = {}) {
+  const a = ang * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), at = (x, y) => [w.x + (x * Math.cos(a) - y * Math.sin(a)) * k, w.y + (x * Math.sin(a) + y * Math.cos(a)) * k];
+  const L = HAND_TIP[pose] ?? HAND_TIP.open, g = HAND_GRIP[pose] ?? [0, -120];
+  logHand({ owner, wrist: [w.x, w.y], tip: [w.x + ux * L * k, w.y + uy * L * k], grip: at(g[0], g[1]), pose: pose ?? "open", ...extra });
+}
+
 // where the arm enters: a point outside the frame edge, or the given body point
 export function rootPoint(root, W = 1080, H = 1920) {
   if (root && typeof root === "object" && root.x != null) return { x: root.x, y: root.y, body: true };
@@ -122,6 +149,7 @@ function mittShape(pose, skin, skinS) {
 // mittHand({ hand: { x, y } the wrist, ang (deg, 0 = fingers up), scale, skin, pose, bar }) -> svg
 export function mittHand(o = {}) {
   const k = o.scale ?? 1, skin = o.skin ?? "#c48a5e", skinS = mixc(skin, "#3a1a10", 0.38), w = o.hand ?? { x: 0, y: 0 };
+  if (globalThis.__HANDLOG) logLimbsHand(o.owner ?? "mittHand", w, o.ang ?? 0, k, o.pose, { headH: o.headH ?? null, cover: o.cover, big: o.big, holds: o.holds, reach: o.reach, touch: o.touch });
   return `<g transform="translate(${n(w.x)},${n(w.y)}) rotate(${n(o.ang ?? 0)}) scale(${n(k)})">` + (o.pose === "hold" ? holdHand(o, k, skin, skinS) : mittShape(o.pose, skin, skinS)) + "</g>";
 }
 export function attachedArm(o = {}) {
@@ -131,6 +159,7 @@ export function attachedArm(o = {}) {
   const sleeve = o.sleeve ?? "#8a2e3a", skin = o.skin ?? "#c48a5e", skinS = mixc(skin, "#3a1a10", 0.38), sleeveS = mixc(sleeve, "#000000", 0.35);
   const P = POSE[o.pose] ?? POSE.open, cl = P.curl, th = P.thumb, L = len / k;     // L = arm length in the hand's own units
   if (globalThis.__ARMLOG) logArm({ owner: o.owner ?? "attachedArm", shoulder: [r.x, r.y], elbow: null, wrist: [w.x, w.y], headH: o.headH ?? null, handLen: 300 * k, sleeveW: 2 * (r.body ? 118 : 120) * k, cuff: [w.x, w.y], glove: [w.x, w.y], holding: o.pose === "hold" || o.pose === "pinch", edge: !r.body });
+  if (globalThis.__HANDLOG) logLimbsHand(o.owner ?? "attachedArm", w, ang, k, o.pose, { headH: o.headH ?? null, arm: true, cover: o.cover, big: o.big, holds: o.holds, reach: o.reach, touch: o.touch });
   const wr = 85, ro = r.body ? 118 : 120;                                          // half-widths at the wrist and at the root
   let s = `<g transform="translate(${n(w.x)},${n(w.y)}) rotate(${n(ang)}) scale(${n(k)})">`;
   // ONE tapered shape: root -> wrist (a body root gets a round shoulder cap), a cuff band at the wrist, creases
