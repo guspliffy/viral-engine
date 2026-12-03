@@ -37,7 +37,7 @@ export const SHOTS = {
     plate: "p03", s: 1.40, light: "dawnOut", d: DEP,
     keys: [[0, 0.590, 0.490, 1.40], [1.4, 0.600, 0.486, 1.456, "smooth"]],   // push ~4 %
     cam: { life: "drift" },
-    fx: { tent: { x: 0.60, y: 0.522, w: 0.58, mode: "shake", t0: 0.2, t1: 1.2, amp: 1, dentK: { lean: [0.3, 0.8] } }, killer: { lean: [0.3, 0.8] },
+    fx: { tent: { x: 0.60, y: 0.522, w: 0.62, mode: "shake", t0: 0.2, t1: 1.2, amp: 1, dentK: { lean: [0.3, 0.8] } }, killer: { lean: [0.3, 0.8] },
       birds: [{ t0: 0.5, from: [360, 1420], to: [-200, 260], dur: 1.45, n: 9, size: 78 }], reeds: true, glints: true,
       mist: { bands: [{ y: 0.455, h: 230, n: 1, steps: 5, speed: 10, seed: 17, op: 0.40, slot: 0.95 }, { y: 0.578, h: 60, n: 1, steps: 4, speed: 12, seed: 18, op: 0.46, slot: 1.0 }] } },
   },
@@ -66,7 +66,27 @@ export const SHOTS = {
       mist: { bands: [{ y: 0.462, h: 200, n: 1, steps: 5, speed: 8, seed: 17, op: 0.36, slot: 0.95 }, { y: 0.536, h: 70, n: 1, steps: 4, speed: 10, seed: 21, op: 0.34, slot: 1.0 }] } },
   },
 };
+SHOTS[12] = {   // ROW 12 (image-ladder hero, silent 2.0 s): a cold grey-blue dawn across the still lake, the small tent on the bank, a star of light in the fg reeds
+  plate: "p03", s: 2.0, light: "cold", cold: true, d: DEP,
+  keys: [[0, 0.47, 0.445, 1.25], [2.0, 0.53, 0.445, 1.26, "smooth"]],   // slow tele drift (PLATES-PLAN row 12)
+  cam: { life: "drift" },
+  fx: { tent: { x: 0.635, y: 0.522, w: 0.32, mode: "stand" },
+    // the glint (shot 32 matches it): a 4-point star ~40 px across, white-gold, 0.25 s each, centred 0.6 s and 1.5 s, on the spike of the fg cattail head (fg plate px 317,1330).
+    // FRAME POSITION (1080x1920, the cattail rides the tele drift): 0.6 s = (338, 1800); 1.5 s = (266, 1806).
+    glintPts: { at: [0.6, 1.5], pts: [[317, 1330], [317, 1330]], size: 15, dur: 0.25 },
+    mist: { bands: [{ y: 0.468, h: 190, n: 1, steps: 5, speed: 6, seed: 17, op: 0.42, slot: 0.95 }, { y: 0.535, h: 70, n: 1, steps: 4, speed: 8, seed: 18, op: 0.46, slot: 1.0 }] }, reeds: true },
+};
 export const shotDur = (id) => SHOTS[id].s;
+
+// ---------------------------------------------------------------- COLD grade of p03 (row 12): the painted dusk-pink plate -> a grey-blue dawn. Exact palette work (relight), as bodom-p25-gold DAWN_MAP.
+const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const hexOf = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+function coldGrade(h) {
+  const c = rgbOf(h), l = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255, l2 = 0.5 + 0.7 * (l - 0.5), g = l2 * 255;
+  const warm = clamp((c[0] - c[2]) / 90, 0, 1) * clamp((l - 0.45) / 0.3, 0, 1);   // light pinks / peaches (sky, lit water, horizon): pulled hard to blue-grey
+  const des = c.map((v) => g + (0.30 - 0.2 * warm) * (v - g));
+  return mix(hexOf(des), warm > 0.3 ? "#9fb0c6" : "#7f94ac", 0.40 + 0.35 * warm - 0.10 * clamp((l - 0.3) / 0.5, 0, 1));
+}
 
 // ---------------------------------------------------------------- tent states (tent2d piece A, DAWN remap)
 const tentCall = (F, P, t, state, o = {}) => T2call("tentPiece", "A", state, t, { x: F.x * P.w, y: F.y * P.h, scale: F.w * P.w / 904, light: "DAWN", ...o });
@@ -81,6 +101,7 @@ function tentX(F, P, t) {
     const paths = [...m[6].matchAll(/<path d="([^"]*)" fill="([^"]*)"\/>/g)].map((q) => ({ d: q[1], fill: q[2] }));
     return `<g transform="translate(${a} ${b}) scale(${sc} ${sc}) translate(${c} ${d})">${Q.warp(paths, fn).map((q) => `<path d="${q.d}" fill="${q.fill}"/>`).join("")}</g>`;
   }
+  if (F.mode === "stand") return tentCall(F, P, t, "STANDING", { ground: false });   // 12: calm, breath only
   if (F.mode === "shake") return tentCall(F, P, t, "SHAKE", { amp: F.amp * ramp(t, F.t0, F.t1) });
   if (F.mode === "flat") return H.tentSvg({ ...F, t0: -5, dur: 1.06 }, P, t);   // = row 18's end state (COLLAPSE done: flat piece + the snapped pole)
   if (F.mode === "fall") {
@@ -100,34 +121,33 @@ function tentX(F, P, t) {
   return "";
 }
 
-// ---------------------------------------------------------------- the killer of shot 2 (Fable check 2, fix 1): ONE flat #1c2230 silhouette, no rim, no inner lines
-// Hand-built in SCREEN px (design frame = the tent anchor's screen spot at t 0.7: (549, 1050), plate scale 1.64), drawn into the plate as offsets from the tent anchor,
-// so he rides with the camera. A big heavy man bent ~25 deg at the hip (hip fixed, torso pivots), both forearms ON the canvas (elbows + wrists fixed in the world, the
-// lean moves the torso only), head sunk 100 px into the shoulders (no face), legs solid + planted, lost in a mist band below y ~950. Lean-ins at K.lean [0.3, 0.8] s.
-const KFLAT = "#1c2230", DES = { ax: 549, ay: 1050, s: 1.64 };
+// ---------------------------------------------------------------- the killer of shot 2 (3 Dec, fix 2): the cast lib's K4, ONE flat #1c2230 silhouette (inner lines stripped), back 3/4
+// (yaw 150), standing on the bank grass right of the tent, upper body bent ~40 deg onto the canvas, BOTH forearms flat on the slope (the right one behind his shoulder),
+// the head sunk into the shoulders (a round skull between the hunched shoulders), legs apart, a contact shadow. ~640 px tall on screen. A thin cold rim (#8fa2b8, ~1.5 px)
+// only along the top of the head + shoulders (clipped above the chest), left side. He is drawn in SCREEN px at the design frame = the tent anchor's screen spot at t 0.7
+// (549, 1050), plate scale 1.64, then placed into the plate as offsets from the tent anchor, so he rides with the camera. Lean-ins at K.lean [0.3, 0.8] s (pitch 40 -> 45).
+const KFLAT = "#1c2230", DES = { ax: 549, ay: 1050, s: 1.64 }, KRIM = "#8fa2b8";
 const plateOf2 = (F, P, sx, sy) => [F.x * P.w + (sx - DES.ax) / DES.s, F.y * P.h + (sy - DES.ay) / DES.s];
 const leanOf = (K, t) => clamp(K.lean.reduce((a, t0) => a + (t < t0 ? 0 : t < t0 + 0.15 ? ez((t - t0) / 0.15) : Math.max(0, 1 - ez((t - t0 - 0.15) / 0.55))), 0), 0, 1);   // drops in over 0.15 s, slow return
-// the forearm lines (screen px, design frame): world-fixed
-const ARMS = [{ sh: [-96, -236], el: [812, 822], wr: [650, 830], up: 52, fo: 44, fist: 25 }, { sh: [60, -250], el: [856, 770], wr: [676, 774], up: 48, fo: 41, fist: 23 }];
-export const killerDents = (K, t) => { const d = 40 + 8 * leanOf(K, t); return ARMS.map((A) => ({ x: (A.el[0] + A.wr[0]) / 2 - 10, y: (A.el[1] + A.wr[1]) / 2 + 30, rx: 120, ry: 44, d })); };
+const K4 = { X0: 800, Y0: 1090, H: 640 };
+function k4pose(t, lean) {
+  const P = propOf("hkKiller"), p = stand(t, { contra: 1, blinks: [] }, "hkKiller"); p.root[0] = 0.18; p.pitch = 40 + 5 * lean; p.head.nod = 20;
+  p.hands.L = { at: [3.8, 3.9, 0.6], elbow: [2.7, 4.1, 1.3], pose: "palm" }; p.hands.R = { at: [3.8, 3.9, -0.6], elbow: [2.7, 4.1, -1.3], pose: "palm" };
+  const ref = joints(killerChar("k4"), p, { x: 0, y: 0, k: 1, yaw: 150 }).Jp, top = Math.min(ref.head[1] - 0.875, ref.wristL[1], ref.wristR[1]), k = K4.H / -top;
+  void P; return { p, k };
+}
+export const killerDents = (K, t) => {   // the dents under both forearms (screen px, design frame): centred just under each forearm
+  const lean = leanOf(K, t), { p, k } = k4pose(t, lean), { Jp } = joints(killerChar("k4"), p, { x: K4.X0, y: K4.Y0, k, yaw: 150 }), d = 34 + 8 * lean;
+  return ["L", "R"].map((S) => { const e = Jp["elbow" + S], w = Jp["wrist" + S]; return { x: (e[0] + w[0]) / 2, y: (e[1] + w[1]) / 2 + 28, rx: 0.5 * Math.hypot(e[0] - w[0], e[1] - w[1]) + 50, ry: 40, d }; });
+};
 function killerSvg(F, P, K, t) {
-  const lean = leanOf(K, t), a = (25 + 6 * lean) * Math.PI / 180, br = 1.2 * sin(TAU * 0.35 * t), HIP = [884, 850 + br];
-  const T = ([lx, ly]) => [HIP[0] + lx * cos(a) + ly * sin(a), HIP[1] - lx * sin(a) + ly * cos(a)];   // torso-local (up = -y) -> screen, leaning left
-  const Q2 = (p) => { const q = plateOf2(F, P, p[0], p[1]); return `${f2(q[0])},${f2(q[1])}`; }, u = 1 / DES.s;
-  const torso = `<g transform="translate(${Q2(HIP).replace(",", " ")}) rotate(${f2(-(25 + 6 * lean))}) scale(${f2(u)})"><path d="M-105,16C-120,-60 -112,-120 -130,-190C-142,-235 -152,-262 -120,-282Q-90,-298 -40,-300L30,-300Q100,-298 134,-272C162,-240 152,-170 142,-100C136,-50 130,-10 122,16Z"/><ellipse cx="-30" cy="-324" rx="50" ry="52"/><path d="M-84,-292L-64,-345L12,-345L74,-288Z"/></g>`;
-  // legs: planted, wide, solid; boots toe-left (they are lost in the mist below y ~950)
-  const leg = (pts) => `<path d="M${pts.map(Q2).join("L")}Z"/>`;
-  const L1 = [[802, 826], [906, 826], [904, 900], [896, 960], [890, 1052], [904, 1066], [906, 1090], [770, 1090], [770, 1072], [790, 1060], [792, 960], [790, 900]], L2 = [[890, 826], [996, 826], [1006, 900], [1002, 960], [1000, 1052], [1014, 1068], [1016, 1092], [880, 1092], [880, 1074], [900, 1060], [902, 960], [894, 900]];
-  const legs = leg(L1) + leg(L2);
-  let arms = "";
-  for (const A of ARMS) { const s0 = T(A.sh), w = (v) => v / DES.s, wq = Q2(A.wr).split(",");
-    arms += `<path d="M${Q2(s0)}L${Q2(A.el)}" stroke="${KFLAT}" stroke-width="${f2(w(A.up))}" stroke-linecap="round" fill="none"/><path d="M${Q2(A.el)}L${Q2(A.wr)}" stroke="${KFLAT}" stroke-width="${f2(w(A.fo))}" stroke-linecap="round" fill="none"/>`
-      + `<ellipse cx="${wq[0]}" cy="${wq[1]}" rx="${f2(w(A.fist) * 1.15)}" ry="${f2(w(A.fist))}"/>`; }
-  // the mist band over the legs (flat stepped bands, drifting), from y 950 down, clipped to the legs
-  const mx = (y0, op, ph) => { const pts = []; for (let i = 0; i <= 12; i++) { const sx = 740 + i * 40, sy = y0 + 6 * sin(i * 0.9 + ph + t * 0.6); pts.push(Q2([sx, sy])); } return `<path d="M${pts.join("L")}L${Q2([1240, 1140])}L${Q2([740, 1140])}Z" fill="#8c98a4" opacity="${op}"/>`; };
-  const mist = `<clipPath id="k2legs">${legs}</clipPath><g clip-path="url(#k2legs)">${mx(950, 0.4, 0)}${mx(990, 0.45, 2)}${mx(1030, 0.5, 4)}</g>`;
-  const sh = 2.5 * ramp(t, 0.2, 1.2) * sin(TAU * 4.4 * t), c = plateOf2(F, P, 885, 1088);
-  return `<ellipse cx="${f2(c[0])}" cy="${f2(c[1])}" rx="${f2(190 / DES.s)}" ry="${f2(18 / DES.s)}" fill="#1a1f2c" opacity="0.45"/><g transform="translate(${f2(sh)},0)"><g fill="${KFLAT}">${legs}${torso}${arms}</g>${mist}</g>`;
+  const lean = leanOf(K, t), { p, k } = k4pose(t, lean), at = { x: K4.X0, y: K4.Y0, k, yaw: 150, owner: "k4", floor: surface("floor.k4.shot2", [K4.X0 - 300, K4.Y0], [K4.X0 + 300, K4.Y0]) };
+  const raw = drawKiller("k4", p, at, { rimSide: 0 }), fig = raw.slice(0, raw.lastIndexOf("</g>") + 4);   // rimSide 0 = no filter rim; the inner lines come after the last </g>: cut
+  const { Jp } = joints(killerChar("k4"), p, { x: K4.X0, y: K4.Y0, k, yaw: 150 }), cy = Jp.chest[1] + 10, o = plateOf2(F, P, 0, 0), u = 1 / DES.s;
+  const rim = `<filter id="k2rim" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="1.2" dy="1.6" result="sh"/><feComposite in="SourceAlpha" in2="sh" operator="out" result="edge"/><feFlood flood-color="${KRIM}"/><feComposite in2="edge" operator="in"/></filter>`;
+  const sh = 1.5 * ramp(t, 0.2, 1.2) * sin(TAU * 4.4 * t), c = plateOf2(F, P, K4.X0 + 10, K4.Y0 + 6);
+  return `<ellipse cx="${f2(c[0])}" cy="${f2(c[1])}" rx="${f2(170 / DES.s)}" ry="${f2(16 / DES.s)}" fill="#1a1f2c" opacity="0.5"/>`
+    + `<g transform="translate(${f2(o[0] + sh)},${f2(o[1])}) scale(${f2(u)})"><defs>${rim}<clipPath id="k2rimc"><rect x="-500" y="-2000" width="4000" height="${f2(2000 + cy)}"/></clipPath></defs>${fig}<g clip-path="url(#k2rimc)"><g filter="url(#k2rim)">${fig}</g></g></g>`;
 }
 
 // ---------------------------------------------------------------- the blond man K6 (shot 33): kneel up 1.7-2.4, then the proven quiet walk away
@@ -233,7 +253,7 @@ function dropSvg(P, t, F, M) {
 // ---------------------------------------------------------------- the frame
 const INK = {};
 export function shotFrame(id, t, o = {}) {
-  const S = SHOTS[id], P = plateOf(S, id), fx = S.fx, seed = `shore${id}`, C = S.cam || {};
+  const S = SHOTS[id], P = S.cold ? Q.relight(plateOf(S, id), null, coldGrade) : plateOf(S, id), fx = S.fx, seed = `shore${id}`, C = S.cam || {};
   const life = typeof C.life === "object" ? C.life : { life: C.life ?? "drift" };
   const co = { P, seed, life: life.life, amp: life.amp ?? C.amp, hz: life.hz ?? C.hz, shake: C.shake, jolts: C.jolts };
   const cam = Q.cam25(S.keys, t, co);
@@ -255,6 +275,7 @@ export function shotFrame(id, t, o = {}) {
   if (fx.marks) slots.push({ at: "near", svg: dropSvg(P, t, F, fx.marks) });
   for (const m of mist) slots.push(m);
   if (fx.glints && !fx.marks) slots.push({ at: "fg", svg: T2call("glints", t, { light: "DAWN", rect: [300, 1180, 880, 1380], n: 9, hz: 0.7, size: 16, seed: 4, col: "#ffffff" }) });
+  if (fx.glintPts) { const G = fx.glintPts; slots.push({ at: "fg", svg: T2call("glints", t, { light: "DAWN", pts: G.pts, at: G.at, dur: G.dur, size: G.size, col: "#fff4d0" }) }); }
   for (const b of fx.birds || []) slots.push({ at: 1.0, space: "screen", svg: T2call("birds", t, { light: "DAWN", from: b.from, to: b.to, t0: b.t0, dur: b.dur, n: b.n, size: b.size, flap: 6.5, seed: 33 + b.t0 * 10, col: "#2a2e3a" }) });
   let PP = P;
   if (fx.reeds) {   // the cattails (fg) sway: two clumps, tips +-5 plate px, 0.35 / 0.42 Hz (row 18)
