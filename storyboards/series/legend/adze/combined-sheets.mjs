@@ -46,13 +46,18 @@ function frame0(t) {
   const dx = J.x - 540 - (p.x - 540) * Z, dy = J.y - 1000 - (p.y - 1000) * Z, z = 1 + 0 * t;
   const gx = 540 + (J.x - 540 - dx) / Z, gy = 540 * 0 + 1000 + ((J.y - 418) - 1000 - dy) / Z;
   const push = 1 + 0.045 * t;   // slow push in (the whole picture about the jar)
-  const r = AS.room({ zoom: Z, dx, dy }, t, { view: "wide", light: "GLOW", net: false, glow: { x: gx, y: gy, r: 520 / Z } });
+  // FABLE-CHECK-1 item 2 (Sol 2): the room has NO green pool of its own here (pool: false); ONE floor pool #C6D744 (493 x 126 px, blur 9, NORMAL blend alpha .5: screen turns the violet floor grey) behind the jar; ONE glow disc #A3BD45 (alpha .33, r 4.9 u = 215 px)
+  // is the jar's own (glow: 1, clipped to the glass, behind the fly); the fly draws NO halo (halo 0) and is clipped to the glass; mask 143 px wide (181 px while pressed, 0.5-0.85 s): the spec's 170 / 215 do not fit this 572 px glass (wings would be 95 % of the glass width), see report.
+  const r = AS.room({ zoom: Z, dx, dy }, t, { view: "wide", light: "GLOW", net: false, pool: false });
   MOOD("GLOW");
-  const jar = (part) => AS.prop("jar", J.x, J.y, J.k, { glow: 0, part, seed: 5 }, t);
-  const fl = AC.fly({ x: J.x, y: J.y - 9.5 * J.k }, { glow: 230, face: t < 0.5 ? "watch" : "press", wing: 0.2, halo: 1.2 }, t);
+  const jar = (part) => AS.prop("jar", J.x, J.y, J.k, { glow: 1, part, seed: 5 }, t);
+  const pressed = t >= 0.5 && t <= 0.85, S = pressed ? 800 : 650, gid = "f0g";
+  const pool = `<defs><filter id="f0b" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs><ellipse cx="${J.x}" cy="${J.y + 22}" rx="493" ry="126" fill="${LK.M.glowMacro}" opacity=".5" filter="url(#f0b)"/>`;
+  const R6 = [[5.6, -17], [6.5, -15.3], [6.8, -12.5], [6.8, -5], [6.5, -2], [5.6, -0.4]], gl = [...R6, [2.5, 0.2], [0, 0.3], [-2.5, 0.2], ...R6.slice().reverse().map(([a, b]) => [-a, b])].map(([a, b]) => `${f1(J.x + a * J.k)},${f1(J.y + b * J.k)}`).join(" ");
+  const fl = `<clipPath id="${gid}"><polygon points="${gl}"/></clipPath><g clip-path="url(#${gid})">` + AC.fly({ x: J.x, y: J.y - 7 * J.k - 53 * S / 220 }, { size: S, face: pressed ? "press" : "watch", wing: 0.2, halo: 0 }, t) + `</g>`;
   const mid = jar("back") + fl + jar("front");
-  FIT.f0 = { jarPx: f1(20 * J.k), glowPx: 230, flyBoxPx: f1(230 / 0.373), jar: J };
-  const inner = r.back + mid + r.front + r.light;
+  FIT.f0 = { jarPx: f1(20 * J.k), glowDiscPx: f1(4.9 * J.k), flySize: S, maskPx: f1(49 * S / 220), jar: J };
+  const inner = r.layers.room + pool + r.layers.props + mid + r.front + r.light;
   return finish(`<g transform="translate(540,${J.y}) scale(${push}) translate(-540,${-J.y})">${inner}</g>`, "", "", "");
 }
 cell("1 shot 1 FRAME 0 (GLOW, jar X scale)", () => frame0(0.5));
@@ -62,7 +67,7 @@ const NV = { sis: { x: 700, y: 1470, u: 4.3 }, boy: { x: 640, y: 1600, u: 4.9 } 
 function netRoom(light, o = {}) { return AS.room({}, 0.3, { view: "net", light, ...o }); }
 // 2 shot 3: both asleep under the net, the fly above them
 cell("2 shot 3 (GLOW, net: both asleep)", () => {
-  const r = netRoom("GLOW", { glow: { x: 470, y: 1330, r: 190 } }); MOOD("GLOW");
+  const r = netRoom("GLOW", { glow: { x: 470, y: 1330, r: 90 } }); MOOD("GLOW");
   const mid = fig("sister", "GLOW", "lying_asleep", {}, NV.sis) + fig("boy", "GLOW", "lying_eyes", {}, NV.boy)
     + AC.fly({ x: 470, y: 1320 }, { size: 150, face: "smile", wing: 0.3 }, 1.2);
   return finish(r.back, mid, r.front, r.light);
@@ -70,7 +75,7 @@ cell("2 shot 3 (GLOW, net: both asleep)", () => {
 // 3 shot 10: the fly red on her neck
 cell("3 shot 10 I3 (FEED, net: red on her neck)", () => {
   const sis = { ...NV.sis }, J = jts("sister", "FEED", "lying_cool", {}, sis, { skinCool: 0.7, mark: 1 }).Jp, nk = J.neck;
-  const r = netRoom("FEED", { glow: { x: nk[0], y: nk[1], r: 110 } }); MOOD("FEED");
+  const r = netRoom("FEED", { glow: { x: nk[0], y: nk[1], r: 220 } }); MOOD("FEED");
   FIT.neck3 = nk.map(f1);
   const mid = fig("sister", "FEED", "lying_cool", {}, sis, { skinCool: 0.7, mark: 1 }) + fig("boy", "FEED", "lying_eyes", { expr: { brow: 0.9, open: 1.2 } }, NV.boy)
     + AC.fly({ x: nk[0], y: nk[1] - 8 }, { size: 150, face: "smile", feed: 1, wing: 0.1 }, 1.2);
@@ -84,7 +89,7 @@ cell("4 shot 13 I4 (GLOW, net: jar over the light)", () => {
   const jarTopY = nk[1] - 21 * k;   // the base (hand) 20 u above her neck
   const bat = { ...bat0, x: nk[0] - g0[0] + 6, y: bat0.y + (jarTopY - g0[1]) };
   const bJ = jts("boy", "GLOW", "kneel_slam", {}, bat).Jp; FIT.jar4 = { grip: bJ.gripR.map(f1), neck: nk.map(f1), boyFloorY: bat.y };
-  const r = netRoom("GLOW", { glow: { x: nk[0], y: nk[1], r: 110 } }); MOOD("GLOW");
+  const r = netRoom("GLOW", { glow: { x: nk[0], y: nk[1], r: 90 } }); MOOD("GLOW");
   const gx = bJ.gripR[0], gy = bJ.gripR[1];
   const jar = `<g transform="translate(${f1(gx)},${f1(gy)}) rotate(180) translate(${-f1(gx)},${-f1(gy)})">${AS.prop("jar", gx, gy + 1 * k, k, { glow: 0, state: "clear", seed: 5 }, 1)}</g>`;
   const mid = fig("sister", "GLOW", "lying_cool", {}, sis, { skinCool: 0.7, mark: 1 })
@@ -94,7 +99,7 @@ cell("4 shot 13 I4 (GLOW, net: jar over the light)", () => {
 });
 // 5 shot 18: the Adze true shape under the beams, the boy small in the foreground with his sister
 cell("5 shot 18 I5 (TRUE, net: the true shape)", () => {
-  const r = AS.room({}, 0.3, { view: "net", light: "TRUE", jar: "shards", jarAt: [150, 125] }); MOOD("TRUE");
+  const r = AS.room({}, 0.3, { view: "net", light: "TRUE", jar: "shards", jarAt: [150, 125], adze: { x: 700, y: 1050, rx: 420, ry: 520 } }); MOOD("TRUE");
   const cey = r.cam.project([185, 125, 215]).y;
   const ad = AC.adze({ x: 660, y: 1380 }, { pose: "loom", k: 1.25, light: "TRUE", mouth: 0.6, ceilingY: Math.max(380, cey - 40) }, 1.4);
   // the pair in the foreground: sister limp, boy behind her (people-sheets drag)
@@ -107,7 +112,7 @@ cell("5 shot 18 I5 (TRUE, net: the true shape)", () => {
 // ---------------------------------------------------------------- the wide view (cells 6, 7)
 // 6 shot 21: root fingers on her ankle, he holds her wrists, they slide toward the door (right)
 cell("6 shot 21 (TRUE, wide: root fingers on the ankle)", () => {
-  const r = AS.room({}, 0.3, { view: "wide", light: "TRUE", net: "torn" }); MOOD("TRUE");
+  const r = AS.room({}, 0.3, { view: "wide", light: "TRUE", net: "torn", adze: { x: 880, y: 800, rx: 330, ry: 620 } }); MOOD("TRUE");
   const U = 5.6, FY = 1500, sa = { x: 880, y: FY - 10 * U, u: U }, sJ = jts("sister", "TRUE", "lying_back", {}, sa).Jp, o = { L: sJ.gripL, R: sJ.gripR };
   const bJ = jts("boy", "TRUE", "brace", o, { x: 0, y: FY, u: U }).Jp, mid = (bJ.shoulderL[0] + bJ.shoulderR[0]) / 2;
   const bat = { x: sJ.gripL[0] - 32 * U - mid, y: FY, u: U };

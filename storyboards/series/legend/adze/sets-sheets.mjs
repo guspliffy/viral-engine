@@ -23,6 +23,10 @@ for (const v of VIEWS) {
   for (const st of STATES2) add(`${v} ${st}`, "room2", () => { AS.resetIds(); const r = AS.room({}, 0.3, { view: v, light: st, torch: st === "TORCH" ? TORCH[v] : null }); return page(r.back + r.front + r.light + LK.grade() + LK.vignette() + LK.grain(5)); });
   add(`${v} torn net, jar cracked`, "room2", () => { AS.resetIds(); const r = AS.room({}, 0.3, { view: v, light: "GLOW", net: "torn", jar: "cracked", jarAt: [130, 120] }); return page(r.back + r.front + r.light + LK.grade() + LK.vignette() + LK.grain(5)); });
 }
+// ---- room3: the four pieces the shot spec needs (S-FIX2): MISSING 1 custom view objects (D2B, X15 from SHOT-SPEC), 3 keyRibbon (shot 2b, u .3 / .7 / 1), 4 the root print on the fogged jar (shot 16, print 0 / .5 / 1)
+const D2B = { C: [230, 168, 85], yaw: -5, pitch: 0, F: 900, cx: 540, cy: 1000 }, X15 = { C: [60, 145, 114], yaw: -90, pitch: 0, F: 1600, cx: 540, cy: 980 };
+for (const u of [0.3, 0.7, 1]) add(`2b keyRibbon u ${u}`, "room3", () => { AS.resetIds(); const r = AS.room({}, 0.3, { view: D2B, light: "GLOW", net: false, glow: { x: 440, y: 960, r: 90 }, keyRibbon: { u, to: [440, 960], gather: u > 0.9 ? 0.6 : 0 } }); return page(r.back + r.front + r.light + LK.grade() + LK.vignette() + LK.grain(5)); });
+for (const p of [0, 0.5, 1]) add(`16 jar fogged print ${p}`, "room3", () => { AS.resetIds(); const r = AS.room({}, 0.3, { view: X15, light: "GLOW", net: false, pool: false }); LK.mood(LK.STATE.GLOW); return page(r.back + AS.prop("jar", 540, 1620, 46, { state: "fogged", glow: 0.6, print: p, printAt: [0.4, -8] }, 0.3) + r.front + r.light + LK.grade() + LK.vignette() + LK.grain(5)); });
 // ---- props sheet: 1800 x 1500 at 1:1; cells 300 x 300 (label under); k per prop so it is about 200 px tall
 const PCELLS = [
   ["jar clear +grass +cord", "jar", { glow: 0 }, 9], ["jar glow", "jar", { glow: 1 }, 9], ["jar fogged", "jar", { state: "fogged", glow: 0.6 }, 9], ["jar cracked", "jar", { state: "cracked", glow: 0.8 }, 9], ["shards", "shards", {}, 7], ["jar X scale", "jar", { glow: 1 }, 14],
@@ -72,7 +76,7 @@ def sheet(name, cols, rows):
         x, y = G + c * (360 + G), G + r * (640 + G + 16)
         sh.paste(im.resize((360, 640), Image.LANCZOS), (x, y)); d.text((x, y + 642), "%s  L %.0f%% nb %.0f%%" % (m["name"], mean, nb), fill=(40, 30, 60))
     sh.save(O + "sets-" + name + ".png")
-sheet("room", 5, 4); sheet("room2", 4, 4)
+sheet("room", 5, 4); sheet("room2", 4, 4); sheet("room3", 3, 2)
 `;
 writeFileSync(`${WORK}compose.py`, py);
 console.log(execFileSync("python3", ["-I", `${WORK}compose.py`], { encoding: "utf8" }));

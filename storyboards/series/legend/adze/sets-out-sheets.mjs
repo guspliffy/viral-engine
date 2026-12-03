@@ -15,6 +15,7 @@ const fin = () => LK.grade() + LK.vignette() + LK.grain(5);
 const CELLS = [];
 for (const [g, s] of [[0, 0], [0.5, 0.5], [1, 1]]) CELLS.push({ name: `keyhole close keyGlow ${g}`, f: () => { AS.resetIds(); const r = AS.doorOutside({}, 0.3, { view: "close", keyGlow: g, slide: s }); return page(r.back + r.front + r.light + fin()); } });
 CELLS.push({ name: "door medium keyGlow .5", f: () => { AS.resetIds(); const r = AS.doorOutside({}, 0.3, { view: "medium", keyGlow: 0.5, slide: 0.5 }); return page(r.back + r.front + r.light + fin()); } });
+CELLS.push({ name: "door medium OPEN (shot 34)", f: () => { AS.resetIds(); const r = AS.doorOutside({}, 0.3, { view: "medium", keyGlow: 0, threat: 0.3, open: 1 }); return page(r.back + r.front + r.light + fin()); } });
 CELLS.push({ name: "yard fromDoor", f: () => { AS.resetIds(); const r = AS.yard({}, 0.3, { view: "fromDoor", light: "DAWN" }); return page(r.back + r.mid + r.front + r.light + fin()); } });
 CELLS.push({ name: "yard + mother box", f: () => { AS.resetIds(); const r = AS.yard({}, 0.3, { view: "fromDoor", light: "DAWN" }), m = r.at.mother; const box = `<rect x="${m.x - 160}" y="${m.y - 1460}" width="320" height="1460" rx="60" fill="#000" opacity=".35"/>`; return page(r.back + r.mid + box + r.front + r.light + fin()); } });
 const browser = await chromium.launch();
@@ -29,7 +30,7 @@ writeFileSync(`${WORK}meta-out.json`, JSON.stringify(meta));
 const py = `
 import json
 from PIL import Image, ImageDraw
-O = "${OUT}"; meta = json.load(open("${WORK}meta-out.json")); cols = 3; rows = 2; G = 8
+O = "${OUT}"; meta = json.load(open("${WORK}meta-out.json")); cols = 4; rows = 2; G = 8
 sh = Image.new("RGB", (G + cols * (360 + G), G + rows * (640 + G + 16)), (236, 228, 242)); d = ImageDraw.Draw(sh)
 for idx, m in enumerate(meta):
     im = Image.open(m["file"]).convert("RGB"); h = im.convert("L").histogram(); n = sum(h)

@@ -24,6 +24,11 @@
 //   SMOKE / DAWN 1); opts.spark 0..1 green spark in the ash (default SMOKE .9, DAWN .8); opts.avoid [[x0, y0, x1, y1], ...] screen boxes (faces) kept free of wall marks;
 //   opts.door 0..1 door open (default 0; the leaf swings inward to the S, the pre-dawn field shows in the gap); opts.torch false | { x, y, k, rot } palm-frond torch (TORCH light draws the warm pool at x, y);
 //   opts.lift 0..1 violet screen haze (default .55 x threat above .25: FEED, FIRE, SMOKE, TRUE stay off near-black); opts.seed 1; opts.broom true (default true in the floor view); opts.marks 1 density of the three-arc clay marks.
+//   opts.view may be an OBJECT { C: [x, y, h], yaw, pitch, F, cx, cy } (a custom camera; name optional); the net / jar / lamp logic then follows the view's `name` (none = like a named view that is not wide / net / floor / corner);
+//   opts.pool false = no glow / feed / true pool (the board draws its own); r.layers { room, pool, props }: r.back = room + pool + props (the light pools sit above the room, BELOW props, people, creature, net).
+//   opts.keyRibbon { u 0..1, to [x, y] px, w px, gather 0..1 } = the firefly's light pouring out of the keyhole (340, 155, 95) into the room, seen from INSIDE (shot 2b), drawn in r.front.
+//   AS.doorOutside(c, t, { view: "medium", open: 1 }) = the door OPEN (shot 34): dark interior in the doorway, the leaf a foreshortened slab on the hinge jamb.
+//   PROPS jar: st.print 0..1 (state "fogged") = the Adze's three-lobe root print wiped into the fog (6 u wide, centre st.printAt [a, b] cm from the base, default [0.4, -8]).
 // PROPS: AS.prop(kind, x, y, k, st, t) -> svg string. x, y = ORIGIN in screen px, k = px per cm (DESIGN-SETS 2: W 4.7, M 9, C 22, X 44), +y down; local units cm, y up is negative.
 //   kind      origin (0, 0)                      size (u)                      st (default)                                    where a hand holds it
 //   jar       bottom centre of the base          13 x 20, lid 15, glass 13      state "clear" | "fogged" | "cracked" (clear), glow 0..1 (0: the jar          hold (0, -9): fingers round the body; the lid is
@@ -139,6 +144,13 @@ PR.jar = (x, y, k, st = {}) => {
     s += `<path d="${D(PL([[-6.6, -14.5], [-5.9, -14.6], [-5.6, -6], [-6.3, -3.8], [-6.6, -5]]))}" fill="${M.jarT}" opacity=".9"/><path d="${D(PL([[6.5, -14], [5.8, -13.2], [5.5, -8], [6.2, -4.6], [6.6, -6]]))}" fill="${M.jarT}" opacity=".9"/>`;
     s += `<path d="${D(PL([[-4.9, -15.2], [-3.2, -15.6], [-4.4, -11.5], [-5.6, -12.2]]))}" fill="${M.jarChip}" opacity=".35"/><path d="${D(PL([[3.2, -14.4], [4.6, -13.6], [3.4, -9.8], [2.6, -10.6]]))}" fill="${M.jarChip}" opacity=".35"/>`;
     if (state === "fogged") { s += `<path d="${D(PL([[-6.8, -16], [6.8, -16], [6.8, -0.5], [-6.8, -0.5]]))}" fill="${M.jarChip}" opacity=".3"/>`; for (let i = 0; i < 16; i++) s += `<circle cx="${n(cx(jit(seed + i * 3, 5.8)))}" cy="${n(y - (2 + hash(seed + i * 5) * 13) * k)}" r="${n(px(k, 0.28 + 0.3 * hash(seed + i), 1.4))}" fill="${M.netFold}" opacity=".5"/>`; s += line([P(-4, -10), P(-1, -12.2), P(2.4, -10.4)], M.netFold, px(k, 0.5, 2), 0.45); }
+    if ((st.print ?? 0) > 0) {   // SHOT SPEC MISSING 4 (shot 16): the Adze's ROOT PRINT wiped into the fog: a palm pad + THREE tapered root lobes (long middle, curled tips), 6 u wide x 8 u tall, centre st.printAt (default (0.4, -8)); print 0..1 = how much has appeared (fades in from the pad up the lobes)
+      const pr = clamp(st.print), pc = st.printAt ?? [0.4, -8], Q = (a, b) => P(pc[0] + a, pc[1] + b), pa = n(0.82 * Math.min(1, pr * 2)), lobes = [[[-1.7, 0.4], [-2.4, -1.8], [-2.9, -3.3], [-2.4, -4.2]], [[0.1, 0.2], [0.2, -2.4], [0.3, -4.2], [-0.2, -5.2]], [[1.8, 0.6], [2.6, -1.4], [3.0, -2.6], [3.4, -3.4]]];
+      const fog = (cols, w0, w1, sw) => `<path d="${LK.taper(cols, w0, w1, sw, seed + 41)}" fill="${M.jar}" opacity="${pa}"/>`;
+      s += `<path d="${blobD(ell(Q(0, 1.6)[0], Q(0, 1.6)[1], 2.7 * k, 1.9 * k, seed + 40, 14, 0.05))}" fill="${M.jar}" opacity="${pa}"/>`;   // the pad
+      lobes.forEach((lb, j) => { const ln = clamp(pr * 3.2 - 0.9 * j * 0.4 - 0.2); if (ln <= 0.02) return; const pts = lb.map(([a, b], q) => Q(a * 1, b * 1)), cut = Math.max(2, Math.round(pts.length * ln)), sub = pts.slice(0, Math.min(pts.length, Math.max(2, cut))); s += fog(sub, 2.1 * k, 0.8 * k, 0.5 * k); });
+      s += `<path d="${blobD(ell(Q(0, 1.6)[0], Q(0, 1.6)[1], 2.7 * k, 1.9 * k, seed + 40, 14, 0.05))}" fill="none" stroke="${M.jarChip}" stroke-width="${n(px(k, 0.12, 1.2))}" opacity="${n(0.5 * pr)}"/>`;
+    }
     if (state === "cracked") { s += line([P(-3.2, -16.6), P(-2.3, -13.8), P(-3.3, -11.2), P(-1.7, -8.4), P(-2.4, -5.8)], M.jarL, px(k, 0.22, 2)) + line([P(-3.2, -16.6), P(-2.3, -13.8), P(-3.3, -11.2), P(-1.7, -8.4), P(-2.4, -5.8)], M.jarChip, px(k, 0.1, 1), 0.8) + line([P(-2.3, -13.8), P(0.2, -12.6), P(1.4, -9.6)], M.jarL, px(k, 0.16, 1.5)) + line([P(-3.3, -11.2), P(-5.6, -10.2)], M.jarL, px(k, 0.14, 1.5)); s += `<path d="${D(PL([[-5.6, -17], [-3.4, -17], [-4.5, -15.5], [-5.7, -15.2]]))}" fill="${M.jarL}"/>`; }
     s += `</g>`;
     // woven lid on the neck: skirt, top disc with herringbone, three lip bands, three paired loop ties, the red hair-tie loop under it
@@ -384,7 +396,7 @@ function net3d(cam, o) {
   const P = (p) => { const q = cam.project(p); return [q.x, q.y]; };
   const g = (ph) => nf * ph + fph + 0.7 * Math.sin(3 * ph);
   const bow = (ph) => 12 + 2 * Math.sin(2 * ph + seed);   // 10-14 u
-  const hemT = (ph) => { const c = Math.cos(ph), s = Math.sin(ph); return Math.min(HX / Math.max(1e-4, Math.abs(c)), HY / Math.max(1e-4, Math.abs(s))) + 1.2 * Math.sin(nw * ph + wph); };
+  const hemT = (ph) => { const c = Math.cos(ph), s = Math.sin(ph); return Math.min(HX / Math.max(1e-4, Math.abs(c)), HY / Math.max(1e-4, Math.abs(s))) + 2.6 * Math.sin(nw * ph + wph); };
   const S = (ph, v) => {   // a point of the veil surface, v 0 (ring) .. 1 (hem)
     const c = Math.cos(ph), s = Math.sin(ph), t = hemT(ph), top = [CX + RR * c, CY + RR * s, RH], bot = [CX + t * c, CY + t * s, 1.5];
     const sv = Math.sin(Math.PI * v), r = -bow(ph) * sv + 2.3 * Math.sin(g(ph)) * Math.pow(sv, 0.7);   // inward bow + the folds (radial, in u)
@@ -401,6 +413,7 @@ function net3d(cam, o) {
     grp[side].push(D(q)); if (Math.cos(g(pm)) < 0) shade[side].push(D(q));
   }
   const cid = uid("nv"), mid = uid("nm"), hs = [];
+  const aS = (Math.abs(cam.C[0] - CX) < HX && Math.abs(cam.C[1] - CY) < HY) ? 0.5 : 1;   // the lens is INSIDE the net (wide view): the veil is seen head-on through one face, half as dense, so the wide room does not go milky
   // ---- the hole and the darn sit on the surface: the surface point nearest to (122, 150, 35) and (121, 132, 42)
   const near = (T) => { let best = [1e9, 0, 0]; for (let i = 0; i < 360; i++) for (let j = 1; j < 60; j++) { const ph = i / 360 * 6.283, v = j / 60, p = S(ph, v), d = Math.hypot(p[0] - T[0], p[1] - T[1], p[2] - T[2]); if (d < best[0]) best = [d, ph, v]; } return S(best[1], best[2]); };
   const hp3 = near([122, 150, 35]), dp3 = near([121, 132, 42]), hq = cam.project(hp3), dq = cam.project(dp3), hr = (o.hole ?? 1) * 4.5 * hq.s, h = { x: hq.x, y: hq.y, r: hr };
@@ -409,13 +422,13 @@ function net3d(cam, o) {
     if (tn > 0) { hs.push([[h.x - h.r * 2.6, h.y - h.r * 1.1], [h.x - h.r * 1.8, h.y + h.r * 0.4 + tn * h.r * 5], [h.x - h.r * 1.2, h.y - h.r * 0.9]], [[h.x + h.r * 1.8, h.y - h.r * 2.4], [h.x + h.r * 2.6 + tn * h.r, h.y + h.r * 1.2 + tn * h.r * 4], [h.x + h.r * 3.1, h.y - h.r * 1.6]]); hs.push(rag(h.x - h.r * 3.4, h.y + h.r * 2.8, h.r * 0.55, seed + 5, 6), rag(h.x + h.r * 0.4, h.y + h.r * 3.4, h.r * 0.7, seed + 6, 7)); } }
   let s = `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1900" height="2800"><rect x="-400" y="-400" width="1900" height="2800" fill="#fff"/>${hs.map((p) => `<path d="${D(p)}" fill="#000"/>`).join("")}</mask><g mask="url(#${mid})">`;
   for (let side = 0; side < 2; side++) {
-    if (grp[side].length) s += `<g opacity=".26"><path d="${grp[side].join("")}" fill="${M.net}" stroke="${M.net}" stroke-width=".8" stroke-linejoin="round"/></g>`;
-    if (shade[side].length) s += `<g opacity=".18"><path d="${shade[side].join("")}" fill="${M.netT}" stroke="${M.netT}" stroke-width=".8" stroke-linejoin="round"/></g>`;
+    if (grp[side].length) s += `<g opacity="${n(0.26 * aS)}"><path d="${grp[side].join("")}" fill="${M.net}" stroke="${M.net}" stroke-width=".8" stroke-linejoin="round"/></g>`;
+    if (shade[side].length) s += `<g opacity="${n(0.18 * aS)}"><path d="${shade[side].join("")}" fill="${M.netT}" stroke="${M.netT}" stroke-width=".8" stroke-linejoin="round"/></g>`;
   }
   s += "</g>";
   // ---- seams: 4 ridges from the ring to the mat corners (bowed 12 u), the fold crests, the hem, the ring, the cord
   const poly3 = (pts3, zn = 20) => { const out = []; let cur = []; pts3.forEach((p) => { if (cam.depth(p) > zn) cur.push(P(p)); else { if (cur.length > 1) out.push(cur); cur = []; } }); if (cur.length > 1) out.push(cur); return out; };
-  const stroke = (pts, w, a, col = M.netFold) => `<path d="${LK.smoothPath(pts, false, 0.5)}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${a}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const stroke = (pts, w, a, col = M.netFold) => `<path d="${LK.smoothPath(pts, false, 0.5)}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${n(a * aS)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const cors = [Math.atan2(-HY, HX), Math.atan2(HY, HX), Math.atan2(HY, -HX), Math.atan2(-HY, -HX)].map((a) => (a + 6.283) % 6.283);
   for (const ph of cors) for (const seg of poly3(Array.from({ length: 15 }, (_, j) => S(ph, j / 14)))) s += stroke(seg, 2, 0.34);
   const crests = []; for (let i = 0; i < 720; i++) { const a = i / 720 * 6.283, b = (i + 1) / 720 * 6.283; if (Math.cos(g(a)) > 0 && Math.cos(g(b)) <= 0 && Math.sin(g(a)) > 0) crests.push((a + b) / 2); }
@@ -431,6 +444,30 @@ function net3d(cam, o) {
   if (hr > 0.5) for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4, p0 = [h.x + Math.cos(a) * h.r * 0.9, h.y + Math.sin(a) * h.r * 0.8]; s += `<path d="M${n(p0[0])},${n(p0[1])} q${n(Math.cos(a) * h.r * 0.5)},${n(Math.sin(a) * h.r * 0.5 + h.r * 0.5)} ${n(jit(seed + i, h.r * 0.6))},${n(h.r * (0.8 + hash(seed + i)))}" fill="none" stroke="${M.netFold}" stroke-width="2" opacity=".34" stroke-linecap="round"/>`; }
   { const z = 4 * dq.s, sq = D([[dq.x - z, dq.y - z], [dq.x + z, dq.y - z + 2], [dq.x + z - 1, dq.y + z], [dq.x - z + 2, dq.y + z - 1]]); let dl = ""; for (let i = 0; i < 7; i++) dl += `<path d="M${n(dq.x - z)},${n(dq.y - z + (i + 0.5) * 2 * z / 7)} L${n(dq.x + z)},${n(dq.y - z + (i + 0.5) * 2 * z / 7 + jit(seed + i, 2))}" stroke="${M.ochre}" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>`; s += `<path d="${sq}" fill="${M.net}" opacity=".3"/>${dl}<path d="${sq}" fill="none" stroke="${M.ochreT}" stroke-width="2" opacity=".8"/>`; }
   return { svg: s, hole: { x: hq.x, y: hq.y, s: hq.s }, ring: P([CX, CY, RH]) };
+}
+
+// keyRibbon(cam, o, sd): SHOT SPEC MISSING 3 (shot 2b). The firefly's light pouring out of the keyhole INTO the room, seen from inside (the door's inner face, keyhole at (340, 155, 95)).
+//   o { u 0..1 how far it has poured (0 = nothing, 1 = the head has reached `to`), to [x, y] px the head's end point (default 70 px left and 40 px down of the keyhole, where the fly gathers), w head width px (default 5 u at the keyhole),
+//       gather 0..1 (0 = a stream, 1 = the head swells into a round fly-sized blob and the tail thins away; optional) }
+//   A short TAPERED stream (wide at the head, 3 px at the keyhole), a soft halo under it, 3-5 tiny sparks peeling off, and the keyhole itself filling green-gold. Colours M.glow / M.glowMacro / M.chestTongue. Returns an svg string (own blur filter).
+function keyRibbon(cam, o, sd) {
+  const kp = cam.project([340, 155, 95]), kx = kp.x, ky = kp.y, u = clamp(o.u ?? 0), to = o.to ?? [kx - 70, ky + 40], w0 = (o.w ?? 7 * kp.s), N = 14, pts = [];
+  const bid = uid("kr"), len = Math.hypot(to[0] - kx, to[1] - ky), amp = Math.min(40, len * 0.12);
+  if (u <= 0.001) return "";
+  const hu = u, tu = Math.max(0, hu - 0.55 - 0.45 * clamp(o.gather ?? 0));   // the stream is 55 % of the path long (tail leaves the hole as it gathers)
+  for (let j = 0; j <= N; j++) { const q = lerp(hu, tu, j / N); pts.push([lerp(kx, to[0], q), lerp(ky, to[1], q) + Math.sin(q * Math.PI * 2) * amp * (1 - q) * (1 - 0.7 * clamp(o.gather ?? 0))]); }
+  const wi = w0 * (0.55 + 0.45 * Math.sqrt(hu)), w1 = 3;
+  let s = `<defs><filter id="${bid}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+  s += `<ellipse cx="${n(kx)}" cy="${n(ky)}" rx="${n(wi * 0.9)}" ry="${n(wi * 1.1)}" fill="${M.glow}" opacity="${n(0.34 * Math.min(1, u * 2))}" filter="url(#${bid})"/>`;   // the keyhole fills
+  s += `<g filter="url(#${bid})"><path d="${LK.taper(pts, wi * 1.7, w1 * 3 + 4, 0, sd + 86)}" fill="${M.glow}" opacity=".34"/></g>`;
+  s += `<path d="${LK.taper(pts, wi, w1, wi * 0.12, sd + 83)}" fill="${M.glow}" opacity=".95"/><path d="${LK.taper(pts, wi * 0.5, w1 * 0.55, 0, sd + 84)}" fill="${M.glowMacro}"/><path d="${LK.taper(pts.map((p) => [p[0], p[1] - wi * 0.1]), wi * 0.16, w1 * 0.2, 0, sd + 85)}" fill="${M.chestTongue}" opacity=".7"/>`;
+  s += `<path d="${blobD(ell(kx, ky, w1 * 1.4 + 0.12 * wi, w1 * 1.9 + 0.16 * wi, sd + 87, 12, 0.04))}" fill="${M.glowMacro}"/>`;   // the lit hole
+  for (let j = 0; j < 4; j++) {
+    const idx = Math.min(N - 1, 1 + j * 3), b0 = pts[idx], b1 = pts[Math.min(N, idx + 1)], dx = b1[0] - b0[0], dy = b1[1] - b0[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sg = j % 2 ? 1 : -1, dist = (0.8 + 0.5 * j + 0.3 * hash(sd + j)) * wi * 0.6, ahead = (0.3 + 0.2 * j) * wi * 0.4;
+    const sp = [b0[0] + nx * sg * dist - dx / l * ahead, b0[1] + ny * sg * dist - dy / l * ahead], r = Math.max(1.8, (0.12 - 0.02 * j) * wi);
+    s += `<path d="${LK.taper([b0, [lerp(b0[0], sp[0], 0.5) + dx / l * 4, lerp(b0[1], sp[1], 0.5) + dy / l * 4], sp], Math.max(2, 0.12 * wi), 0.8, 0, sd + 90 + j)}" fill="${M.glow}" opacity=".75"/><ellipse cx="${n(sp[0])}" cy="${n(sp[1])}" rx="${n(r)}" ry="${n(r * 1.3)}" fill="${M.glowMacro}"/>`;
+  }
+  return s;
 }
 
 // ---------------------------------------------------------------- the room
@@ -711,6 +748,7 @@ export function doorOutside(c, t, opts = {}) {
   if (med) B += beamS([X(90), Y(181.5)], [X(-10), Y(181.5)], 13 * k, 13 * k, sd + 33);
   // ---- the door leaf: five planks of 16 u, 2 braces, iron dots, grain, knots
   const y0v = Math.max(Y(175), -260), y1v = Math.min(Y(0), H + 260);
+  const bDoor = B.length;   // everything drawn on the leaf starts here (opts.open replaces it)
   for (let i = 0; i < 5; i++) {
     const u0 = i * 16, u1 = u0 + 16, xa = X(u1), xb = X(u0); let inn = LK.dabs([xa, y0v, xb, y1v], med ? 10 : 22, sd + 40 + i, [M.doorT, M.doorL], med ? 70 : 220, med ? 6 : 16, 0.2);
     for (let j = 0; j < (med ? 7 : 15); j++) { const x = lerp(xa, xb, 0.06 + 0.88 * hash(sd + i * 31 + j * 3)), yc = lerp(y0v, y1v, hash(sd + i * 31 + j * 3 + 1)), Lh = (med ? 160 : 520) * (0.4 + hash(sd + i * 31 + j * 3 + 2)), jj = (a) => jit(sd + i * 77 + j * 5 + a, med ? 3 : 14);
@@ -733,6 +771,19 @@ export function doorOutside(c, t, opts = {}) {
   B += `<path d="${kd}" fill="${kcol}"/>`;
   if (lit > 0.3) { const ks = keyholePoly(kx, ky - 0.2 * k, k * 0.55, sd + 76); B += `<path d="${D(ks)}" fill="${M.glowMacro}" opacity="${n(lit)}"/>`; }
   B += LK.ink(kd, Math.max(2.5, 0.12 * k), sd + 77, 0.3, M.thatchL);
+  if (med && (o.open ?? 0) > 0.5) {
+    // SHOT SPEC MISSING 5 (shot 34): the door OPEN (opts.open 1, medium view). The leaf swings outward to the left and is seen as a foreshortened slab on the hinge jamb (8 u wide, taller: it is nearer the lens);
+    // the doorway is the dark interior (#2D2562 with #211A3E jamb + lintel shade, a #231B48 floor strip 22 u high, a faint lit floor sliver): the room behind the mother. No keyhole glow, no lock box.
+    let od = shape(RU(0, 80, 0, 175), M.wallT, M.wallT, M.wallT, sd + 100, { raw: true, ink: 0, np: 1 });
+    od += `<path d="${D(RU(0, 80, 150, 175))}" fill="${M.doorL}" opacity=".8"/><path d="${D(RU(0, 9, 0, 150))}" fill="${M.doorL}" opacity=".7"/><path d="${D(RU(71, 80, 0, 150))}" fill="${M.doorL}" opacity=".7"/>`;
+    od += shape(RU(0, 80, 0, 22), M.wallL, M.wallL, M.wallL, sd + 101, { raw: true, ink: 0, np: 1, alpha: 0.85 });
+    od += `<path d="${D(RU(4, 76, 0, 1.6))}" fill="${M.wallT}" opacity=".7"/>`;
+    const lq = [[X(80), Y(175)], [X(72.4), Y(186)], [X(72.4), Y(-9)], [X(80), Y(0)]]; let li = "";
+    for (let i = 1; i < 3; i++) li += `<path d="M${n(lerp(lq[0][0], lq[1][0], i / 3))},${n(lerp(lq[0][1], lq[1][1], i / 3))} L${n(lerp(lq[3][0], lq[2][0], i / 3))},${n(lerp(lq[3][1], lq[2][1], i / 3))}" stroke="${M.doorL}" stroke-width="${n(Math.max(2, k * 0.12))}" opacity=".8"/>`;
+    for (const h of [143, 35]) li += `<path d="${D([[X(80), Y(h + 5)], [X(72.4), Y(h + 5 + 1.2 * (h > 100 ? 1 : -1))], [X(72.4), Y(h - 5)], [X(80), Y(h - 5)]])}" fill="${M.doorL}" opacity=".9"/>`;
+    od += shape(lq, M.door, M.doorT, M.doorL, sd + 102, { raw: true, ink, np: 2, pa: 0.5, in: li });
+    B = B.slice(0, bDoor) + od;
+  }
   // ---- light: inside glow leaking, and the firefly's ribbon sliding into the keyhole
   const R = o.glow?.r ?? (med ? 130 : 300);
   if (lit > 0.02) L += `<g filter="url(#asb13)">${discs(kx, ky, [R * 1.6 * lit, R * 1.05 * lit, R * 0.55 * lit], M.glow, [0.12, 0.18, 0.28], sd + 80, 1.05)}</g>`;
