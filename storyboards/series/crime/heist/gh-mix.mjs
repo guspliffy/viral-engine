@@ -7,7 +7,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { LINE, DUR } from "./heist.mjs";
-const PENDING = false;
+const PENDING = true;   // FIX-D1 13: Jonny approved all library sounds (12:30 Berlin, "all sounds are good")
 const [mixPath = "out/heist-draft/mix.wav"] = process.argv.slice(2), VO = "out/heist/vo", missing = [], CUES = [], SHORT = [];
 const ins = [], bus = { v: [], m: [], s: [] };
 const add = (b, file, t0, gain, extra = "") => { if (!file) return; ins.push("-i", file); const k = ins.length / 2 - 1; bus[b].push(`[${k}:a]${extra}volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); return k; };
@@ -15,7 +15,16 @@ const dur = (f) => +execFileSync("ffprobe", ["-v", "error", "-show_entries", "fo
 const sfxFile = (id, k = 0) => { const d = `assets/sfx/ai/${id}`; if (!existsSync(d)) { missing.push(id); return null; } const f = readdirSync(d).filter((x) => /\.wav$/.test(x)).sort(); return f.length ? `${d}/${f[k % f.length]}` : (missing.push(id), null); };
 const musFile = (id, k = 0) => { const f = `assets/music/ai/${id}/${id}-0${k + 1}.ogg`; if (!existsSync(f)) { missing.push(id); return null; } return f; };
 // a music take placed at t0, cut at t1 (the take's own end if it is shorter)
-const M = (id, t0, t1, gain = 0.8, fi = 0.05, fo = 0.4, k = 0) => { const f = musFile(id, k); if (!f) return; const len = dur(f), end = Math.min(t1 - t0, len); if (len < t1 - t0 - 0.05) SHORT.push(`${id} ends ${(t0 + len).toFixed(2)} (cue to ${t1.toFixed(2)}, short ${(t1 - t0 - len).toFixed(1)} s)`); CUES.push(`${id} ${t0.toFixed(2)}-${(t0 + end).toFixed(2)}`);
+const M = (id, t0, t1, gain = 0.8, fi = 0.05, fo = 0.4, k = 0) => {
+  const f = musFile(id, k); if (!f) return; const len = dur(f), want = t1 - t0;
+  if (len < want - 1.0) {   // FIX-D1 14: more than 1 s short -> take 02 chained behind take 01 with a 0.4 s crossfade, cut at the cue end with a 0.6 s fade (no loop of one take)
+    const f2 = musFile(id, k + 1); if (f2) { const len2 = dur(f2), tot = len + len2 - 0.4, end = Math.min(want, tot), fo2 = 0.6;
+      if (tot < want - 0.05) SHORT.push(`${id} ends ${(t0 + tot).toFixed(2)} (cue to ${t1.toFixed(2)}, short ${(want - tot).toFixed(1)} s even chained)`);
+      CUES.push(`${id} ${t0.toFixed(2)}-${(t0 + end).toFixed(2)} (01+02 chained)`);
+      ins.push("-i", f, "-i", f2); const k1 = ins.length / 2 - 2, k2 = k1 + 1;
+      bus.m.push(`[${k1}:a][${k2}:a]acrossfade=d=0.4:c1=tri:c2=tri,atrim=0:${end.toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, end - fo2).toFixed(2)}:d=${fo2},volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k1}]`);
+      return; } }
+  const end = Math.min(want, len); if (len < want - 0.05) SHORT.push(`${id} ends ${(t0 + len).toFixed(2)} (cue to ${t1.toFixed(2)}, short ${(want - len).toFixed(1)} s)`); CUES.push(`${id} ${t0.toFixed(2)}-${(t0 + end).toFixed(2)}`);
   add("m", f, t0, gain, `atrim=0:${end.toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, end - fo).toFixed(2)}:d=${fo},`); };
 // one-shot sfx: t, gain, len (s), variation k
 const one = (id, t0, gain, len = 4, k = 0, fo = 0.15, pend = false) => { if (pend && !PENDING) return; const f = sfxFile(id, k); if (!f) return; const l = Math.min(len, dur(f)); add("s", f, t0, gain, `atrim=0:${l.toFixed(2)},afade=t=out:st=${Math.max(0, l - fo).toFixed(2)}:d=${fo},`); };

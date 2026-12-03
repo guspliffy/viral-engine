@@ -3,10 +3,10 @@
 # -> shots sheet + strips. Copy of villisca/vl-make.sh, D=out/heist-draft.
 #   bash storyboards/series/crime/heist/gh-make.sh [out-dir]       (KEEP=1 reuses finished shards; ALLOW_MISSING=1 lets the mix miss sounds; ALLOW_THROW=1 lets a lib throw pass)
 # Fails when a render log has a "THROW" line (a set threw and a neighbouring frame was drawn), when the opening rule is broken, when sounds are missing, or when the length is wrong.
-# Output: <out-dir>/heist-draft1.mp4 (1x, with sound) + heist-draft1-1.05x.mp4 + shots-draft1.jpg; out/heist-draft/final-1x.mp4 (the file precheck reads).
+# Output (draft 1b, FIX-D1): <out-dir>/heist-draft1b.mp4 (1x, with sound) + heist-draft1b-1.05x.mp4 + shots-draft1b.jpg; out/heist-draft/final-1x.mp4 (the file precheck reads).
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
-OD="${1:-/mnt/project-files/videos/old-cartoon/crime-heist/draft1}"
+OD="${1:-/mnt/project-files/videos/old-cartoon/crime-heist/draft1b}"
 D=out/heist-draft; mkdir -p "$D" "$OD"; CL=storyboards/series/crime/heist; NS=${SHARDS:-4}
 DUR=$(node -e 'import("./'$CL'/heist.mjs").then(s=>console.log(s.DUR))')
 node -e 'import("./'$CL'/heist.mjs").then(s=>{if(!s.OPENING_OK){console.error("OPENING RULE broken (a shot over 2.6 s before 10.5 s):",JSON.stringify(s.OPENING.filter(x=>!x.ok)));process.exit(5)}})'
@@ -29,7 +29,10 @@ ffmpeg -v error -y -i $D/finish.mp4 -i $D/mix.wav -map 0:v -map 1:a -c:v copy -c
 node tools/svg2d/speed.mjs $D/final-1x.mp4 && mv -f $D/final-1x-1.05x.mp4 $D/final.mp4
 LEN=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $D/final-1x.mp4)
 node -e "if(Math.abs($DUR-$LEN)>0.2){console.error('LENGTH MISMATCH: 1x '+$LEN+' vs DUR $DUR');process.exit(4)} console.log('length ok 1x',$LEN,'DUR',$DUR)"
-cp $D/final-1x.mp4 "$OD/heist-draft1.mp4"; cp $D/final.mp4 "$OD/heist-draft1-1.05x.mp4"
-node $CL/gh-strip.mjs $D/final-1x.mp4 "$OD/shots-draft1.jpg" out/heist-strips
-echo "draft $OD/heist-draft1.mp4 timeline ${DUR}s"
+cp $D/final-1x.mp4 "$OD/heist-draft1b.mp4"; cp $D/final.mp4 "$OD/heist-draft1b-1.05x.mp4"
+node $CL/gh-strip.mjs $D/final-1x.mp4 "$OD/shots-draft1b.jpg" out/heist-strips
+echo "draft $OD/heist-draft1b.mp4 timeline ${DUR}s"
 echo "openingcheck:"; python3 tools/svg2d/openingcheck.py $D/final-1x.mp4 --speed 1.05 || true
+node tools/svg2d/lengthcheck.mjs $CL/heist.mjs $D/final-1x.mp4 | tee "$OD/lengthcheck.txt" || true
+node tools/svg2d/precheck.mjs --scene $CL/heist.mjs --video $D/final-1x.mp4 --lib tools/svg2d/lib/crime-heist-people.mjs --lib tools/svg2d/lib/crime-heist-sets.mjs --out "$OD" > $D/precheck.log 2>&1 || true
+cat $D/precheck.log | tail -12
