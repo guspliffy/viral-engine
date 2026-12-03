@@ -132,6 +132,22 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
 | Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
 
+## Turn-by-turn read, 3 Dec 2026 (Banshee $109, Krampus $101 at the rough draft; ON TRIAL)
+
+- **Start lean.** Both directors were at 140-145k on their first reply, before any work, from reading rule files up
+  front; every later step paid for that base. A thread starts under ~60k: CLAUDE.md, `playbook.md` section 0, its
+  phase card, the report. A full rule section only when a step needs it.
+- **Sol paints first, then Fable writes the spec once.** Krampus paid Fable $8.2 to rewrite its people spec to
+  Sol's sheets after both existed (Fable total $31). Order: a short look brief (Opus, half a page) -> Sol reference
+  sheets -> Fable writes `DESIGN-PEOPLE.md` once, to the picked sheets -> builders -> the one Fable check.
+- **The locked story is the shot-spec skeleton.** The shot spec helper cost $12.4 (Banshee, 84 KB, 1.1M tokens of
+  cold-cache rewrites) and $6.0 (Krampus) re-writing shots the locked story already lists. It adds only camera,
+  timing and the builder columns of `docs/templates/SHOT-SPEC.md` to the story's own shot lines, in one pass, by
+  part (one helper per ~20 shots), so no helper holds the whole film.
+- **A builder that is BLOCKED gets an answer, not a takeover.** Banshee's costliest turn ($13.2) was the director
+  solving a builder's posture question itself at length. Answer in a numbered line from the design spec; if the spec
+  has no answer, that is a design gap: one Fable question, then back to the builder.
+
 ## The trial
 
 - Starts with the next new video; the five running on 2 Dec (Mano Peluda, Bloody Mary, Aufhocker, Villisca, Setagaya)
