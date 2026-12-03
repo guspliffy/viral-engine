@@ -34,7 +34,9 @@
     broom + basket grips, hands too small (F.hand up), boy hair back bare in profile; armcheck 75 WARN (CROSS on pair
     and lying cells), handcheck 81 HAND_SIZE.
   - T4 creature (f54b720): fly() GOOD; true shape far from Sol -> FIX-CREATURE-1.md (9 items) given to an Opus senior
-    builder (round 1 running at 00:35).
+    builder: round 1 DONE c0ce7ed (key points within 22 px of Sol; director looked: much closer, real danger).
+    OPEN: wings dome smoothly like a beetle shell (want Sol's ragged, torn, patterned cases), three heavy smoke tails
+    read as legs, hands still dark mitten blobs before the roots, ceiling bend caps at 30 deg. These go to the Fable check.
   - T5 doorOutside + yard DONE (241acea; sets-out.png, L 25-37 %). OPEN: palms read as bushy trees (want oil palms),
     mud wall vs yard earth too close in tone, mango canopy sparse on the right, keyhole ribbon a bit noodle-like.
   - Sheets (jpg copies) for anyone: /mnt/project-files/videos/folklore-legend/adze/design/sheets/.
