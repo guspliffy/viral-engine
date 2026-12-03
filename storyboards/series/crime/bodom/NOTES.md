@@ -10,7 +10,10 @@
 - RUNNING at hand-off time: kit fix (kneel on HK sets for 33, turn timing, prone head cap, binoc stop, helmetOff dur, selftest expected);
   teens fix round 1 (face shade curve, sleeve shade hue, Seppo cap peak + cap-off resting, bandage sling, no raised finger);
   cast builder (crime-bodom-hk-cast.mjs: killerOutline K1-K6, Nils 62, carpenter, police, crowd, searcher, kiosk, judges, boys).
-- B6 far sets (bodom-s3-far.mjs: track 7, spit 32-34, forest floor 25; cameras 7, 8a-c, 25, 32-34) running.
+- B6 far sets DONE (bodom-s3-far.mjs farFrame/farCam; sheets out/bodom/sets3/far/sheet-1..3.png). Its assumptions 1-8 accepted (8a/8b/8c
+  split, 8c + 25b cameras made, 34 on P2 timing). FIX for B5: 25a lifted moss flap too big at 0.7 m (pull camera back / smaller flap),
+  blocky moss; 7 yellow track shoulder; 33 too pale inside the mask, K6 + blond hair must read; 8c forest edge dark; 32 glint match to 12;
+  spit reflection + tent shadow.
 - NEXT: (1) people sheets to Jonny for the look OK (teens turn/faces + cast); (2) one Fable check of combined sheets vs HK v3 sheet;
   (3) B5 hero pass (1, 2, 3, 11, 12, 18, 21 + the FIX lists below for shore/tent/props/2004/rooms/shots); (4) board
   tools/svg2d/scenes/bodom.mjs per heist-rio NOTES "Board contract", people swapped into PEOPLE/placeholders, oldcel-finish pass,
