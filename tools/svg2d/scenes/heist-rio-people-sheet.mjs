@@ -9,8 +9,9 @@
 //   node tools/svg2d/render.mjs tools/svg2d/scenes/heist-rio-people-sheet.mjs out/x.mp4 --stills 0.5,1.5 --dir out/heist-rio/design/raw/<sheet>
 // Labels sit on the sheet margin only. Deterministic: clip time only.
 import * as HR from "../lib/crime-heist-rio-people.mjs";
+import * as SETS from "../lib/crime-heist-rio-sets.mjs";   // imported only (rifleD, hall): the sets builder owns it
 const MODE = process.env.HRSHEET || "people";
-const SIZE = { people: [2400, 1500], faces: [2400, 1500], floor: [2400, 1500], frame0: [1080, 1920], pistol: [2400, 1500], phone: [360, 640] };
+const SIZE = { poses: [2400, 1500], hands: [2400, 1500], people: [2400, 1500], faces: [2400, 1500], floor: [2400, 1500], frame0: [1080, 1920], pistol: [2400, 1500], phone: [360, 640] };
 export const [W, H] = SIZE[MODE] || [2400, 1500];
 export const FPS = 30;
 const wrap = (b, bg = "#e8dcc4") => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${bg}"/>${b}</svg>`;
@@ -23,17 +24,17 @@ const add = (label, fn) => PANELS.push([label, fn]);
 // ---------------------------------------------------------------- people
 if (MODE === "people") {
   const K = 180 / 127, KA = 1.0;
-  const view = (who, v, x, y, k) => at(HR.cast(who, v === 0 ? { k } : v === 1 ? { q: 0.7, k } : v === 2 ? { side: 1, k } : { back: true, k }), x, y, k);
+  const E0 = { e: { blink: 0 } }, view = (who, v, x, y, k) => at(HR.cast(who, v === 0 ? { k, ...E0 } : v === 1 ? { q: 0.7, k, ...E0 } : v === 2 ? { side: 1, k, ...E0 } : { back: true, k }), x, y, k);   // v2: open eyes in every turnaround
   const page = (who, poses, name) => () => { let s = ""; const by = 1360;
     for (let i = 0; i < 4; i++) { const x = 230 + i * 330; s += floor(x, by, 120) + view(who, i, x, by, K); }
     poses.forEach((p, i) => { const x = 1640 + i * 380; s += floor(x, by, 130) + at(HR.cast(who, { ...p[1], k: 1.2 }), x, by, 1.2) + lab(p[0], x - 120, by + 56, 24); });
     return wrap(s + lab(name, 30, 56, 34) + lab("front · true 3/4 · side · back (head 180 px)", 30, by + 56, 24)); };
-  add("talker", page("talker", [["swing (frame 0)", { pose: "swing" }], ["stage (13)", { pose: "stage" }], ["nod, briefcase (5)", { pose: "nod" }]], "THE TALKER"));
+  add("talker", page("talker", [["swing start (frame 0: frame0-pose)", { pose: "swing" }], ["stage (13)", { pose: "stage" }], ["nod, briefcase (5)", { pose: "nod" }]], "THE TALKER"));
   add("wig", page("wig", [["stands (default)", { pose: "stand" }], ["shout (6), gun under chin", { pose: "shout" }], ["hand in apron pocket (5b)", { pose: "pocket" }]], "THE WIG"));
   add("planner", page("planner", [["crowbar low (10)", { pose: "work" }], ["listen (20)", { pose: "listen" }], ["bare hand on the cord (34)", { pose: "cord" }]], "THE PLANNER"));
   add("teller", page("teller", [["work (5)", { pose: "work" }], ["whisper, flip phone (25)", { pose: "whisper" }], ["cover (26)", { pose: "cover" }]], "THE TELLER"));
   add("others", () => { const rest = ["guard", "pregnant", "negotiator", "wife", "p1", "p2", "p3", "p4", "sf", "bomb", "h1", "h2", "h3", "h4", "h5", "h6"]; let s = ""; const k = 0.55;
-    rest.forEach((who, i) => { const col = i % 8, row = Math.floor(i / 8), x = 150 + col * 290, by = 640 + row * 760; s += floor(x, by, 90) + floor(x + 100, by, 90) + at(HR.cast(who, { k }), x - 30, by, k) + at(HR.cast(who, { q: 0.7, k }), x + 100, by, k) + lab(who, x - 60, by + 38, 22); });
+    rest.forEach((who, i) => { const col = i % 8, row = Math.floor(i / 8), x = 150 + col * 290, by = 640 + row * 760; s += floor(x, by, 90) + floor(x + 100, by, 90) + at(HR.cast(who, { k, e: { blink: 0 } }), x - 30, by, k) + at(HR.cast(who, { q: 0.7, k, e: { blink: 0 } }), x + 100, by, k) + lab(who, x - 60, by + 38, 22); });
     return wrap(s + lab("OTHERS: front + true 3/4 (head ~70 px)", 30, 50, 32)); });
 }
 
@@ -47,35 +48,52 @@ if (MODE === "faces") {
     rows.forEach(([who, l, e], j) => { const col = j % 5, row = Math.floor(j / 5); s += cell(who, `${who}: ${l}`, e, 240 + col * 480, 330 + row * 700); });
     return wrap(s + lab("FACES at head 450 px · " + name, 30, 46, 32)); });
 }
+// FIX 7: ONE prone (a mound, the head on its side); shot 2 layout; `side`; breathing keys. Prone origin = the floor under the neck base.
+const HPX = (who, px) => px / HR.headPx(who);
+var shot2 = (kk = 1, ox = 0, oy = 0, noFloor = false) => { const k4 = HPX("h4", 300) * kk, P = (who, dir, diag, k, hx, fy) => { const d = HR.HDATA[who], c = Math.cos(diag * Math.PI / 180); return at(HR.prone(who, { dir, diag, arms: who === "h1" ? "head" : "flat", hostage: true, e: { blink: 0, brow: 0.5, mouth: "line" } }), hx + dir * 1.52 * d.hh * c * k, fy, k); };
+  // z 5.0 / 4.2 / 3.4 = scale 0.66 / 0.8 / 1.0, diagonals +15 / -25 / +30, heads alternating; the floor lines from a 0.12 m camera (horizon y 1100)
+  return (noFloor ? "" : `<g transform="translate(${ox},${oy}) scale(${kk})"><rect x="0" y="1100" width="1080" height="820" fill="#cbbfa6"/></g>`) + P("h5", 1, 15, k4 * 0.66, ox + 330 * kk, oy + 1397 * kk) + P("h1", -1, -25, k4 * 0.8, ox + 830 * kk, oy + 1460 * kk) + P("h4", 1, 30, k4, ox + 350 * kk, oy + 1550 * kk); };
 if (MODE === "floor") {
-  const PRONE = [["teller", "flat", "7 / 15 / 22 / 26: pen in the right hand"], ["h1", "head", "H1 hands laced on the head"], ["h2", "cheek", "H2 cheek down, handbag"], ["h3", "chin", "H3 chin on fists"], ["h4", "flat", "H4 turned to the Teller"], ["h5", "wide", "H5 arms wide, palms flat"]];
-  add("prone-side", () => { let s = ""; PRONE.forEach(([who, arms, l], j) => { const col = j % 2, row = Math.floor(j / 2), x = 150 + col * 1180, y = 440 + row * 480, k = 0.78; HR.setTime(1.0 + j * 0.37);
-    s += at(HR.prone(who, { arms, hostage: true, e: { mouth: who === "teller" ? "oval" : "line", mw: 0.2, mh: 0.14, brow: who === "h1" ? 0 : 0.5, shock: who === "teller" ? 0.5 : 0, blink: j === 2 ? 1 : 0 }, prop: who === "h2" ? `<ellipse cx="260" cy="-26" rx="46" ry="30" fill="#7a4a3a" stroke="#2b1d1b" stroke-width="3"/>` : "" }), x, y, k) + lab(l, x, y + 52, 24); });
-    return wrap(s + lab("PRONE hostages (side), face turned, cheek on the floor, back arched 0.13 H", 30, 44, 30)); });
-  add("prone-front-and-side-lie", () => { let s = ""; HR.setTime(1.2);
-    s += at(HR.proneFront("h1", { arms: "head" }), 300, 700, 1.6) + at(HR.proneFront("h4", { arms: "flat", e: { look: [0, 0.7], blink: 0 } }), 800, 700, 1.6) + at(HR.proneFront("h5", { arms: "wide", e: { look: [-0.6, 0.3] } }), 1300, 700, 1.6) + at(HR.proneFront("h6", { arms: "mouth" }), 1800, 700, 1.6) + lab("floor camera, heads toward us (depth 0.32): H1 · H4 · H5 · H6", 40, 80, 28);
-    s += at(HR.sideLie("pregnant", {}), 160, 1380, 1.0) + at(HR.prone("h6", { arms: "mouth", hostage: true }), 1250, 1380, 0.78) + lab("`side`: the pregnant client, knees up, hand on the belly", 160, 1450, 24) + lab("H6 cries silently", 1250, 1450, 24);
+  const PRONE = [["teller", "flat", "Teller (7 / 15 / 22 / 26): forearm flat, hand by the face"], ["h1", "head", "H1: the far hand on the head"], ["h2", "flat", "H2: cheek down (handbag by her)"], ["h3", "mouth", "H3: the near hand at the mouth"], ["h4", "flat", "H4: knees 18 deg"], ["h5", "wide", "H5: the far arm past the head"]];
+  add("prone", () => { let s = ""; PRONE.forEach(([who, arms, l], j) => { const col = j % 2, row = Math.floor(j / 2), x = 260 + col * 1180, y = 440 + row * 460, k = 1.0; HR.setTime(1.0 + j * 0.37);
+    s += at(HR.prone(who, { arms, hostage: true, knee: who === "h4" ? 18 : undefined, e: { mouth: who === "teller" ? "oval" : "line", mw: 0.2, mh: 0.14, brow: who === "h1" ? 0 : 0.5, shock: who === "teller" ? 0.5 : 0, blink: j === 2 ? 1 : 0 }, prop: who === "h2" ? `<ellipse cx="-215" cy="-30" rx="46" ry="30" fill="#7a4a3a" stroke="#2b1d1b" stroke-width="3"/>` : "" }), x, y, k) + `<line x1="${x - 200}" x2="${x + 860}" y1="${y}" y2="${y}" stroke="#6a5a4a" stroke-width="2"/>` + lab(l, x - 200, y + 44, 24); });
+    return wrap(s + lab("PRONE (FIX 7): a low mound, the head on its side (rotated 85, cheek on the floor), shoulders 0.17 H, waist 0.10, hips 0.14", 30, 44, 28)); });
+  add("shot2-and-side", () => { HR.setTime(1.2); let s = `<svg x="40" y="80" width="670" height="1190" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#d8d4cc"/>${shot2(1, 0, 0)}</svg><rect x="40" y="80" width="670" height="1190" fill="none" stroke="#3a2a2a" stroke-width="2"/>`;
+    s += lab("shot 2 (1080x1920 frame at x0.62): z 3.4 / 4.2 / 5.0, scale 1.0 / 0.8 / 0.66, diagonals +30 / -25 / +15, heads alternating; H4 head 300 px", 40, 50, 24);
+    s += at(HR.sideLie("pregnant", {}), 1000 + 160, 700, 1.3) + `<line x1="1000" x2="2300" y1="700" y2="700" stroke="#6a5a4a" stroke-width="2"/>` + lab("`side`: the pregnant client, hip peak 0.16 H, knees bent in the dress, feet at the hem, belly bulge 0.17 H", 1000, 750, 24);
+    s += at(HR.prone("h6", { arms: "mouth", hostage: true, knee: 14, e: { brow: 0.8, mouth: "line", blink: 0 } }), 1200, 1250, 1.0) + `<line x1="1000" x2="2300" y1="1250" y2="1250" stroke="#6a5a4a" stroke-width="2"/>` + lab("H6 cries silently (the near hand at her mouth)", 1000, 1300, 24);
     return wrap(s); });
-  add("breathing", () => { let s = ""; [0, 0.5, 1.0, 1.5].forEach((t, j) => { HR.setTime(t); const x = 120, y = 300 + j * 340; s += at(HR.prone("teller", { arms: "flat", hostage: true, e: { blink: j === 2 ? 1 : 0, brow: 0.8, shock: 0.5, mouth: "oval" } }), x, y, 1.0) + `<line x1="0" x2="1400" y1="${y - 82}" y2="${y - 82}" stroke="#c0402a" stroke-width="1.5" stroke-dasharray="6 6"/>` + lab(`breath key t = ${t.toFixed(1)} s (period 2.0 s, back +- 5 px; dashed = the neutral back line)`, 1500, y - 80, 24); });
+  add("breathing", () => { let s = ""; [0, 0.5, 1.0, 1.5].forEach((t, j) => { HR.setTime(t); const x = 300, y = 300 + j * 330, Hh = HR.castH("teller"); s += at(HR.prone("teller", { arms: "flat", hostage: true, e: { blink: j === 2 ? 1 : 0, brow: 0.8, shock: 0.5, mouth: "oval" } }), x, y, 1.0) + `<line x1="100" x2="1400" y1="${y - Hh * 0.17}" y2="${y - Hh * 0.17}" stroke="#c0402a" stroke-width="1.5" stroke-dasharray="6 6"/>` + lab(`breath key t = ${t.toFixed(1)} s (period 2.0 s; the shoulder mound rises 0.02 H over the dashed 0.17 H line)`, 1450, y - 60, 24); });
     return wrap(s + lab("BREATHING KEYS: the Teller prone", 30, 44, 30)); });
 }
 if (MODE === "frame0" || MODE === "phone") {
-  const GEO = HR.HDATA;
-  const T = (u) => u * u * (3 - 2 * u);
-  var frame0 = (t, o = {}) => { const k = 430 / HR.headPx("talker"), G = { shY: -646.7 }, u = T(Math.min(1, t / 0.4)), tilt = t > 1.4 ? 6 * T(Math.min(1, (t - 1.4) / 0.4)) : 0, sm = t < 1.6 ? 0.35 : 0.35 + 0.25 * T(Math.min(1, (t - 1.6) / 0.5)), q = 0.5;
-    HR.setTime(t);
-    const lowTo = [-108, G.shY + 340], hiTo = [-150, G.shY + 120], lerp2 = (a, b) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-    const arm = t < 0.25 ? { to: lerp2(lowTo, hiTo), elbow: [-150, G.shY + 190], pose: "gun", toy: 0.3 } : { custom: HR.frame0Arm, to: hiTo, elbow: [-120, G.shY + 190] };
-    const fig = HR.cast("talker", { q, tilt, k, e: { half: -0.8, glint: 1, sm, mouth: "actor", turn: q * 0.85 }, arms: [arm, { to: [24, G.shY + 190], elbow: [90, G.shY + 190], pose: "open" }] });
-    return wrapHook(at(HR.lit(fig, "hook", t, k), 600, 3267, k), t); };
+  // FIX 1 + 2: frame 0 = the Talker (bladed, q 0.7, head turned to the lens, 430 px head, crown y ~605) + ONE gun arm chain (HR.frame0Gun:
+  // one yawed pistol, one sleeve, the glove) in frame px. 0.5-2.3 s one slow step at the lens: figure x1.10 about (540, 1100); shoulders
+  // dip 10 px at 1.1 s; blink 0.95 s (0.22 s); head tilt 6 deg from 1.4 s over 0.6 s; near mouth corner from 1.6 s; breath ~4 px.
+  // HRBG=hall: the sets lib's frame-0 hall behind him (item 15a); default = the pale glass.
+  const T = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  var frame0 = (t, o = {}) => { const k = 430 / HR.headPx("talker"), X0 = 470, Y0 = 3324, st = T((t - 0.5) / 1.8), fs = 1 + 0.1 * st;
+    const dip = 10 * (t < 1.1 ? T((t - 0.8) / 0.3) : 1 - T((t - 1.1) / 0.45)), tilt = 6 * T((t - 1.4) / 0.6), sm = 0.35 + 0.25 * T((t - 1.6) / 0.5), blink = Math.max(0, 1 - Math.abs(t - 1.06) / 0.11);
+    HR.setTime(t); let cap = null;
+    const fig = HR.cast("talker", { q: 0.7, k, headTilt: -tilt, breathP: 4.5, breathK: 0.62, e: { half: -0.8, glint: 1, sm, mouth: "actor", lid: 0.5, pitch: 7, turn: 0.05, blink }, arms: [{ custom: (c) => { cap = c; return ""; } }, { fk: [4, 170, 1] }] });
+    const F = (q) => [540 + (X0 + k * q[0] - 540) * fs, 1100 + (Y0 + dip + k * q[1] - 1100) * fs];   // card -> frame (the figure's own transform)
+    const S = cap ? F([cap.S0.x, cap.S0.y]) : [420, 1120], gun = HR.frame0Gun(t, { S, headH: 430 * fs, aw: (cap ? cap.aw : 50) * k * fs * 0.95, sleeve: "#8d9299" });
+    const body = `<g transform="translate(540,1100) scale(${fs.toFixed(5)}) translate(-540,-1100)">${at(fig, X0, Y0 + dip, k)}</g>` + gun.svg;
+    return (o.bg || wrapHook)(HR.lit(body, "hook", t, 1, 9), t); };
   var wrapHook = (b, t) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 1080 1920"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8f0f6"/><stop offset="1" stop-color="#c8d6e2"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#gl)"/><rect x="40" y="0" width="30" height="1920" fill="#9aa8b4"/>${b}</svg>`;
 }
-if (MODE === "frame0") for (let i = 0; i < 31; i++) add(`t ${(i / 12).toFixed(2)}`, () => frame0(i / 12));
+if (MODE === "frame0" && process.env.HRBG === "hall") {
+  // item 15a: the frame-0 composite, the sets lib's own frame-0 call (heist-rio-sets-sheet.mjs "f0"), imported, never edited
+  const S = await import("../lib/crime-heist-rio-sets.mjs"), { DEPTH_DEFS } = await import("../lib/oldcel.mjs"), ez = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, L = (a, b, u) => a + (b - a) * u;
+  var hallBg = (b, t) => { const e = ez(t / 2.6); const bg = S.hall(S.mkCam([0.35, 1.56, L(3.30, 3.18, e)], [0.30, 1.54, 0], 1500), t, { mode: "HOOK", dusk: 1, glassMix: 0.60, gamt: 0.45, cars: 2, reflect: true, clock: [12, 20, 0], spill: false, glares: 1, glareScale: 1.5, panes: 1, blur: 8 });
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>${DEPTH_DEFS}</defs>${bg}${b}</svg>`; };
+}
+if (MODE === "frame0") for (let i = 0; i < 31; i++) add(`t ${(i / 12).toFixed(2)}`, () => frame0(i / 12, { bg: typeof hallBg === "function" ? hallBg : null }));
 if (MODE === "pistol") {
   const lw = 1.2;
   add("toy-pistol", () => { let s = lab("TOY PISTOL (spec section 9): left = in a robber's hand (toy 0 / frame 0 toy 0.3), right = shot 27 plastic (toy 1)", 30, 44, 28);
     s += lab("side, toy 0", 90, 140, 22) + at(HR.pistol("side", { toy: 0, lw }), 330, 400, 3.3);
-    s += lab("top-front 3/4, toy 0.3 (frame 0), seam catching light", 90, 740, 22) + at(HR.pistol("front34", { toy: 0.3, lw, seamHit: 0.6 }), 250, 1000, 5.2);
+    s += lab("FIX 1: ONE model, yaw 90 (t 0) / 60 / 25 (held), toy 0.3, x0.8", 90, 740, 22) + [90, 60, 25].map((yaw, i) => HR.pistolYaw({ yaw, sc: 0.8, anchor: [380 + i * 330, 1130], toy: 0.3, seamHit: yaw === 25 ? 0.6 : 0 }).svg).join("");
     s += lab("side, toy 1", 1290, 140, 22) + at(HR.pistol("side", { toy: 1, lw, stress: 1, wob: 6 }), 1530, 400, 3.3);
     s += lab("top-front 3/4, toy 1", 1290, 740, 22) + at(HR.pistol("front34", { toy: 1, lw }), 1450, 1000, 5.2);
     s += lab("from below, toy 1: hollow grip, 3 ribs, no magazine", 1950, 740, 20) + at(HR.pistol("below", { toy: 1, lw }), 1950, 1150, 2.8);
@@ -87,17 +105,60 @@ if (MODE === "pistol") {
 if (MODE === "phone") {
   const BG = "#e8dcc4", frame = (b, bg = BG, black = false) => `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="${black ? "#e8e8e8" : bg}"/>${b}</svg>`;
   const BK = (svg, on) => (on ? HR.silhouette(svg, "#000000") : svg);
+  // an SF crouch with the rifle (the sets lib's rifleD, imported) in both hands, in the rotated upper body (sideFig prop): butt in the shoulder,
+  // the rifle aim deg below level (negative = up); the near hand on the grip, the far hand on the handguard
+  var sfC = (side, knee, lean, aim, x, y, k) => { const G = HR.figGeo("sf", 790), a = (aim - lean) * Math.PI / 180, B = [30, G.shY + 44], sc = 0.6, R = (u, v) => [B[0] + (u * Math.cos(a) - v * Math.sin(a)) * sc, B[1] + (u * Math.sin(a) + v * Math.cos(a)) * sc];
+    const grip = R(338, 40), fore = R(480, 0), rifle = `<g transform="translate(${B[0]},${B[1]}) rotate(${aim - lean}) scale(${sc}) translate(40,30)">${SETS.rifleD()}</g>`;
+    return at(HR.cast("sf", { side, k, crouch: { knee, lean }, prop: rifle, arms: [{ to: [fore[0] - 14, fore[1] + 26], pose: "grip" }, { to: [grip[0] - 18, grip[1] + 20], pose: "grip" }] }), x, y, k); };
   const SHOTS = {
-    "1 Talker": (b) => BK(at(HR.cast("talker", { q: 0.5, pose: "swing", k: 3.38, e: { half: -0.8, glint: 1, turn: 0.42 } }), 600, 3267, 3.38), b),
-    "2 floor cam": (b) => BK(at(HR.proneFront("h1", { arms: "head" }), 280, 1500, 2.2) + at(HR.proneFront("h4", { arms: "flat" }), 640, 1380, 2.52) + at(HR.proneFront("h5", { arms: "wide" }), 900, 1560, 2.2) + `<rect x="420" y="560" width="70" height="110" rx="10" fill="#17161d"/><rect x="560" y="500" width="70" height="110" rx="10" fill="#17161d"/>`, b),
+    "2 floor cam": (b) => (b ? "" : `<rect x="0" y="1100" width="1080" height="820" fill="#cbbfa6"/>`) + BK(shot2(1, 0, 0, true) + `<rect x="420" y="560" width="70" height="110" rx="10" fill="#17161d"/><rect x="560" y="500" width="70" height="110" rx="10" fill="#17161d"/>`, b),
     "5b Wig": (b) => BK(at(HR.cast("wig", { q: 0.4, pose: "pocket", k: 4.0 }), 640, 3300, 4.0) + at(HR.cast("teller", { q: 0.5, e: { mouth: "smile", look: [0.2, 0.6] }, k: 3.5 }), 190, 3380, 3.5), b),
-    "6 Wig + guard": (b) => BK(at(HR.cast("guard", { q: -0.5, k: 3.6, e: { shock: 0.7, look: [-0.4, 0.8], askew: 4 }, arms: [{ to: [-120, -430], elbow: [-170, -400], pose: "open" }, { to: [120, -430], elbow: [170, -400], pose: "open" }], dress: undefined }), 330, 3480, 3.6) + at(HR.cast("wig", { side: -1, k: 3.6, pose: "shout", e: { mouth: "line", brim: 0.7, glint: 0.6 }, arms: [{ to: [-120, -520], elbow: [-170, -400], pose: "gun", toy: 0 }, "down"] }), 800, 3480, 3.6), b),
-    "7 Teller floor": (b) => BK(at(HR.prone("teller", { arms: "flat", hostage: true, e: { mouth: "oval", brow: 0.8, shock: 0.5 } }), 120, 1300, 4.3) + at(HR.sideLie("pregnant", {}), 90, 1750, 1.2), b),
+    // FIX 6, shot 6: heads 1.4 head widths apart (437 px), the Wig in profile facing the Guard, his RIGHT arm (near = camera side), the pistol
+    // 0.63 head heights = 220 px (k 2.84), the barrel up under the jaw (wrist cocked); Guard chin up 14, mouth open 0.12 hw, open hands at chest height
+    "6 Wig + guard": (b) => (b ? "" : `<rect width="1080" height="1920" fill="#dfe8ef"/><rect x="0" y="0" width="1080" height="380" fill="#c9d6e0"/>`) + BK(at(HR.cast("guard", { q: -0.5, k: 2.84, e: { shock: 0.7, mouth: "oval", mw: 0.24, mh: 0.12, look: [0.5, 0.2], askew: 4, pitch: -14, blink: 0 }, arms: [{ to: [-150, -560], elbow: [-150, -430], pose: "open" }, { to: [125, -560], elbow: [135, -435], pose: "open" }] }), 386, 2770, 2.84) + at(HR.cast("wig", { side: -1, k: 2.84, e: { brim: 0.7, glint: 0.6, brow: -0.5, lid: 0.55, mouth: "grim", blink: 0 }, arms: ["down", { to: [135, -528], pose: "gun", toy: 0, gloved: "latex", handAng: 5 }] }), 790, 2780, 2.84), b),
+    // FIX 7, shot 7: the Teller prone, head 520 px; the pregnant client `side` behind her
+    "7 Teller floor": (b) => { const k = HPX("teller", 520), d = HR.HDATA.teller; return BK((b ? "" : `<rect x="0" y="1000" width="1080" height="920" fill="#cbbfa6"/>`) + at(HR.sideLie("pregnant", {}), 560, 1060, k * 0.42) + at(HR.prone("teller", { arms: "flat", hostage: true, e: { mouth: "oval", brow: 0.8, shock: 0.5, blink: 0 } }), 40 + 1.52 * d.hh * k, 1560, k), b); },
     "10 Planner": (b) => BK(at(HR.cast("planner", { back: true, k: 3.0, pose: "work" }), 480, 2900, 3.0) + at(HR.cast("sil1", { side: 1, k: 2.6 }), 820, 2900, 2.6) + at(HR.cast("sil2", { side: 1, k: 2.6 }), 960, 2750, 2.4), b),
-    "13 Talker + floor": (b) => BK(at(HR.cast("talker", { q: 0.5, pose: "stage", k: 2.0 }), 540, 1100, 2.0) + at(HR.proneFront("h1", { arms: "head" }), 250, 1700, 1.5) + at(HR.proneFront("h2", { arms: "cheek" }), 560, 1760, 1.5) + at(HR.proneFront("h4", { arms: "flat" }), 860, 1700, 1.5), b),
-    "26 SF + floor": (b) => BK(at(HR.cast("sf", { q: 0.5, k: 1.7 }), 220, 1100, 1.7) + at(HR.cast("sf", { q: -0.5, k: 1.7 }), 560, 1060, 1.7) + at(HR.cast("sf", { q: 0.5, k: 1.7 }), 880, 1100, 1.7) + at(HR.proneFront("h1", { arms: "head" }), 250, 1750, 1.6) + at(HR.proneFront("teller", { arms: "flat" }), 560, 1790, 1.6) + at(HR.proneFront("h6", { arms: "mouth" }), 860, 1750, 1.6), b),
+    "13 Talker + floor": (b) => BK(at(HR.cast("talker", { q: 0.5, pose: "stage", k: 1.5 }), 560, 1520, 1.5) + at(HR.prone("h1", { arms: "head", diag: 20 }), 140, 1660, 1.3) + at(HR.prone("h2", { dir: -1, diag: -15 }), 960, 1760, 1.3) + at(HR.prone("h4", { diag: 25 }), 180, 1880, 1.45), b),
+    // FIX 13, shot 26: three different crouches (knees 70 / 95 / 110, lean 25 / 35 / 15), rifles in hand, three sectors (stairs up, the hall level, the floor down)
+    "26 SF + floor": (b) => BK(sfC(1, 70, 25, -12, 230, 1180, 1.7) + sfC(-1, 95, 35, 8, 560, 1150, 1.6) + sfC(1, 110, 15, 22, 860, 1190, 1.7) + at(HR.prone("h1", { arms: "head", diag: 20 }), 120, 1700, 1.25) + at(HR.prone("teller", { dir: -1, diag: -15 }), 960, 1790, 1.3) + at(HR.prone("h6", { arms: "mouth", diag: 25 }), 160, 1900, 1.4), b),
   };
+  add("1 Talker colour", () => frame0(1.4)); add("1 Talker black fill", () => frame0(1.4, { bg: (bd) => frame(HR.silhouette(bd, "#000000").replace(/flood-color="[^"]*"/g, 'flood-color="#000000"'), BG, true) }));   // FIX 1: frame 0 at 1.4 s
   for (const [name, fn] of Object.entries(SHOTS)) { add(name + " colour", () => frame(fn(false))); add(name + " black fill", () => frame(fn(true), BG, true)); }
+}
+// ---------------------------------------------------------------- item 15d: the missing film poses (one per cell, ~60 % of the cell width) + hands at 150 px+
+if (MODE === "poses") {
+  const F = (who, name) => Object.fromEntries(HR.FACES[who])[name] || {}, cellW = 480, base = 1330, clip = (i, body) => `<clipPath id="pc${i}"><rect x="${i * cellW + 4}" y="70" width="${cellW - 8}" height="1400"/></clipPath><g clip-path="url(#pc${i})">${body}</g><rect x="${i * cellW + 4}" y="70" width="${cellW - 8}" height="1400" fill="none" stroke="#b8a888" stroke-width="2"/>`;
+  const cx = (i) => i * cellW + cellW / 2;
+  add("poses-a", () => { HR.setTime(0.8); let s = ""; const k = 1.15;
+    // 1 sitDesk (12, 19): on the desk edge, 3/4, phone at the ear (left), the gun hand planted on the desk (pistol flat under the palm)
+    { const G = HR.figGeo("talker", 840, "chair", 300), x = cx(0); s += clip(0, `<rect x="${x - 250}" y="${base - 364 * k}" width="520" height="${364 * k}" fill="#8a6a4a" stroke="#2b1d1b" stroke-width="3"/><rect x="${x - 250}" y="${base - 364 * k}" width="520" height="16" fill="#a8885e"/>` + at(HR.pistol("side", { toy: 0, lw: 1.6 }), x - 170, base - 364 * k - 6, 1.1) + at(HR.cast("talker", { q: 0.6, pose: "chair", seat: 300, k, e: F("talker", "bored"), arms: [{ fk: [28, 160, 1], pose: "palm" }, { to: [60, G.chin + 10], elbow: [120, G.shY + 160], pose: "phone", handset: { col: "#d8cfb4", cord: true } }] }), x + 20, base, k) + lab("sitDesk (12, 19)", x - 200, 1460, 22)); }
+    // 2 the window smile (9): 3/4 q -0.6, left hand on the tie knot, the pistol hanging at his side
+    { const G = HR.figGeo("talker", 840), x = cx(1); s += clip(1, at(HR.cast("talker", { q: -0.6, k, e: F("talker", "window smile"), arms: [{ fk: [6, 170, 1], pose: "gun", toy: 0 }, { to: [-6, G.shY + 50], elbow: [70, G.shY + 190], pose: "grip" }] }), x, base, k) + lab("window smile (9)", x - 200, 1460, 22)); }
+    // 3 the gun over her head (15): the Teller prone, close; the Wig's hanging right arm + pistol (latex) from the top, muzzle down 110 px above her hair
+    { const x = cx(2), kT = 2.2, d = HR.HDATA.teller; s += clip(2, at(HR.prone("teller", { arms: "flat", hostage: true, e: { mouth: "oval", brow: 0.8, shock: 0.5, look: [0.3, -0.8], blink: 0 } }), x - 160 + 1.52 * d.hh * kT, 1250, kT) + `<clipPath id="wigtop"><rect x="${x - 240}" y="70" width="480" height="930"/></clipPath><g clip-path="url(#wigtop)">${at(HR.cast("wig", { q: 0, k: 2.4, e: { blink: 0 }, arms: [{ fk: [2, 178, 1], pose: "gun", toy: 0, gloved: "latex" }, "down"] }), x + 30, 1250 + 260, 2.4)}</g>` + lab("gun over her head (15)", x - 200, 1460, 22)); }
+    // 4 the squeeze (27): P1's bare hand, toy 1, close
+    { const x = cx(3), kk = 4.0, G = HR.figGeo("p1", 778); s += clip(3, at(HR.cast("p1", { q: 0, k: kk, arms: [{ to: [-100, G.shY + 300], elbow: [-150, G.shY + 190], pose: "squeeze", toy: 1 }, "down"] }), x + 330, 700 + 340 * kk, kk) + lab("squeeze (27), toy 1, bare hand", x - 200, 1460, 22)); }
+    // 5 the Wife on the phone (38): 3/4 q -0.5, the handset at her ear, the right lobe on the keys of the wall phone
+    { const G = HR.figGeo("wife", 748), x = cx(4); s += clip(4, `<rect x="${x + 90}" y="${base - 640 * k}" width="96" height="150" rx="10" fill="#d8cfb4" stroke="#2b1d1b" stroke-width="3"/>` + at(HR.cast("wife", { q: -0.5, k, e: F("wife", "hard"), arms: [{ to: [-72, G.hc + 10], elbow: [-120, G.shY + 150], pose: "phone", handset: { col: "#d8cfb4", cord: true } }, { to: [130, G.shY + 30], elbow: [150, G.shY + 190], pose: "pin", press: 0.6 }] }), x - 20, base, k) + lab("the Wife on the phone (38)", x - 200, 1460, 22)); }
+    return wrap(s + lab("MISSING FILM POSES (item 15d), page a", 30, 50, 30)); });
+  add("poses-b", () => { HR.setTime(0.8); let s = ""; const k = 1.15;
+    // 6 the arrest (39): the husband 3/4 back in colour (white polo, jeans), P3 grips his right wrist, P4 his left shoulder
+    { const x = cx(0) + 240, ka = 0.7; s += clip(0, at(HR.cast("p3", { side: 1, k: ka, arms: ["down", { to: [150, -470], pose: "grip" }] }), x - 150, base, ka) + at(HR.cast("husband", { back: true, k: ka, tilt: -6, held: `<rect x="-150" y="-60" width="170" height="60" rx="20" fill="#2a4a8a" stroke="#2b1d1b" stroke-width="3"/>` }), x, base, ka) + at(HR.cast("p4", { side: -1, k: ka, arms: ["down", { to: [140, -600], pose: "palm" }] }), x + 150, base, ka)) + lab("the arrest (39): the husband (back), P3 + P4 from both sides", cx(0) - 200, 1460, 22); }
+    // 7 boat + duck (35): seated low, knees up, duck 0 / 1 (lean 10 -> 40, the head down)
+    { const x = cx(2); s += clip(2, `<path d="M${x - 230},${base - 120} Q${x},${base - 60} ${x + 230},${base - 120} L${x + 210},${base} L${x - 210},${base}Z" fill="#c84a2a" stroke="#2b1d1b" stroke-width="3"/>` + at(HR.cast("talker", { side: 1, k: 0.8, crouch: { knee: 60, lean: 10 } }), x - 150, base - 40, 0.8) + at(HR.cast("wig", { side: 1, k: 0.8, crouch: { knee: 55, lean: 40 }, headY: 30 }), x + 40, base - 40, 0.8) + lab("boat: duck 0 (Talker) / duck 1 (Wig)", x - 200, 1460, 22)); }
+    // 8 aim (3, 23): belly down, the rifle forward, cheek to the stock (side approximation of the 3/4-from-behind view)
+    { const x = cx(3), kk = 0.8; s += clip(3, at(HR.prone("p4", { dir: -1, arms: "wide", e: { blink: 0 } }), x + 40, base, kk) + `<g transform="translate(${x - 200},${base - 70}) scale(0.5)">${SETS.sniperRifle()}</g>` + lab("aim (3, 23): approximation", x - 200, 1460, 22)); }
+    // 9 crawl (33): not built (see the report)
+    s += clip(4, lab("crawl (33): NOT BUILT", cx(4) - 160, 700, 26) + lab("feet-first on the back,", cx(4) - 160, 740, 22) + lab("3/4 from above: no rig", cx(4) - 160, 770, 22));
+    return wrap(s + lab("MISSING FILM POSES (item 15d), page b", 30, 50, 30)); });
+}
+if (MODE === "hands") {
+  // hands gun / phone / pin / squeeze at 150 px+ (the hand drawn at k so its 238-unit length * hs * k >= 150 px)
+  add("hands", () => { HR.setTime(0.8); let s = ""; const G = HR.figGeo("talker", 840), kk = 3.6;
+    const cell = (i, pose, extra, lbl) => { const x = 60 + i * 590; return `<clipPath id="hc${i}"><rect x="${x}" y="90" width="560" height="1340"/></clipPath><g clip-path="url(#hc${i})">${at(HR.cast("talker", { q: 0, k: kk, gloved: pose === "squeeze" ? undefined : "leather", arms: [{ to: [-108, G.shY + 300], elbow: [-150, G.shY + 190], pose, ...extra }, "down"] }), x + 280 + 108 * kk, 760 + (300 - 680) * -kk - 160, kk)}</g><rect x="${x}" y="90" width="560" height="1340" fill="none" stroke="#b8a888" stroke-width="2"/>` + lab(lbl, x, 1465, 24); };
+    s += cell(0, "gun", { toy: 0 }, "gun (glove)") + cell(1, "phone", { handset: { col: "#d8cfb4", cord: true } }, "phone") + cell(2, "pin", { press: 0.6 }, "pin (press 0.6)") + cell(3, "squeeze", { toy: 1 }, "squeeze (bare, toy 1)");
+    return wrap(s + lab("HANDS at 150 px+ (item 15)", 30, 50, 30)); });
 }
 export const DUR = Math.max(1, PANELS.length);
 
