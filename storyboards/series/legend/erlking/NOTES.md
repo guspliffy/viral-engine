@@ -13,8 +13,8 @@
   grain, fog band). Route: king(..., look:'trace'). Jonny rule 18:48: traced art never looks imported, never still.
 - Targets: Sol round 3 in our style, project files design/erlking-style-{1-king,2-faces,3-frame0,4-gift}.jpg; spec
   FABLE-SOL-FIT.md (37 items; the code-king items are superseded by the puppet).
-- Daughters + flower + gift hand: code (legend-erlking-daughters.mjs, EP.giftHand). Decision card (19:50): trace the
-  daughters from Sol too (prompt ready: design/SOL-DAUGHTERS-PARTS-PROMPT.md) or keep code.
+- Daughters + flower + gift hand: code (legend-erlking-daughters.mjs, EP.giftHand). Jonny 19:19 Berlin: KEEP the
+  code daughters (not traced). Next thread: start at the shot spec by part.
 - PC hand-off: folder tools often don't come back after an RC session; Jonny can drop PNGs into the thread. A leftover
   unpushed clone D:\viral engine\codex-image-trial\tmp-sol-parts-wt can be deleted.
 - Rule PR #474 (monster = shadow or Sol design; Sol paints in OUR style) waits "add them", docs green.
