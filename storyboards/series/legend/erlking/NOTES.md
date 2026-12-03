@@ -7,6 +7,7 @@
   for every king-over-rider shot (ribbons cross the hind legs); (D2) FIX 1 left: robe 39 % off the left edge and the reach
   tip at the hood's left edge = intended (king too big for the frame; fingers at the hood edge); (D3) flip HAVE.headTurn
   + HAVE.kingLayers in the part-1 fix round. Sheets: project files design/restyle/fixlibs1-*.jpg.
+- SOL GO: Jonny tapped "Go Sol part checks (3 parts)" 3 Dec 20:19 Berlin (card cmsg_01YCKTvBCTSRKePBnonvhTQZ26tkKDm8ZCuiJqC9Dt7nDw); pass it as the RC message_id for every part check.
 - Fix on test (ledger): board framecheck gate + THREAT SIGN line in the shot spec (count shots w/o threat in first 10 s).
 
 ## STATE (restyle thread "Restyle and finish Erlking video", 3 Dec ~19:50 Berlin; the next thread reads THIS block)
