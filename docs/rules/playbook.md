@@ -90,6 +90,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Music fits the story's country and the scene's mood; ask Sol (high) for instruments + 2 reference scores [m:music-matches-country-and-mood (memory only); IN FORCE]
 - A music cue per shot (build, hold, silence, sting, release); first warm chord on the payoff [S4; IN FORCE]
 - Realistic sounds only; machine sounds in short bursts at half level; ambience ~0.06 under a voice [S4; O; m:burner-blasts (memory only); IN FORCE]
+- Library first: search `tools/sound/find.mjs` for every sound and music cue, generate only what has no fit (listed in NOTES.md with why), new recipes get plain ids [S4; ON TRIAL since 3 Dec]
 - -14 LUFS (-15.5 to -12.5), peak ≤-1 dBTP, lines ≥6 dB over the rest in the phone band; one score per film, levelled once at the join [O; IN FORCE]
 - Mute test before a draft goes out [S4; ON TRIAL since 15 Nov]
 
