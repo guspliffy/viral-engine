@@ -5,7 +5,10 @@
   "designed from a human, a bit more paintery and artistic", "is there a way to implement this into the current myth
   video already?" -> rule PR #472 (design-guide "The folklore look" + playbook line; waits "add them") and a decision card
   in the build thread: (1*) restyle now, Opus draws frame 0 + king + forest from the old code, Sonnet extends (+~$30);
-  (2) Sonnet only (+$15); (3) Erlking as is. Waits his pick.
+  (2) Sonnet only (+$15); (3) Erlking as is. PICKED 1: Jonny 16:03 Berlin "then go" (after asking why it costs
+  more: ~$10 rework of today's libs, ~$15 Opus look-setting pieces, ~$5 Sonnet carry-over; future videos ~$10 Opus share).
+  PR #472 still waits "add them" (docs check green). Restyle = an Opus builder (builder agent, model opus) for the
+  look-setting pieces: MOODS/mood/grade/lightBlobs on the sets, frame 0, the king, the forest; then Sonnet builders.
 - Story: STORY-v4.md LOCKED (58 framings, image ladder I1-I10). lines.json v4 (L18/L23 tone text changed for re-reads;
   say map L18 "Lukas."). Voices DONE: out/legend-erlking/vo/L01-L29.wav + .words.json (VoxCPM2 x1.15; read.log, read2.log;
   sum 1x 90.3 s, ~107 s posted with gaps + silent beats; voicecut PASS; L18 last 90 ms breath tail faded). NOT in git
