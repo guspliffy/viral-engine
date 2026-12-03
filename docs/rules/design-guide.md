@@ -60,6 +60,12 @@ folklore video looks like La Lechuza (ep02) and Night Marchers. Refs: project fi
   are for crime (`oldcel`), not folklore. **Creatures** reach the Lechuza owl's detail (feather by feather) and
   look like real danger.
 - **Big in frame:** close and medium shots carry the film; a wide shot only to place the threat.
+- **Two channels, two looks, never mixed** (Jonny, 3 Dec 2026: "the crime video should have their own style its the first
+  style we figured out with the dancing plague. and the folklore should have the paintery style ... since we started both
+  chanels their style kind of merged but took only the bad looking parts"): folklore never borrows from the crime look
+  (the dancing plague / Hinterkaifeck old-cartoon code look: `oldcel`, kit skins, its inks, its flat fills, its palette),
+  and crime never borrows from this one. A shared lib or helper is fine only if it carries no look; a sheet that mixes
+  the two is a FIX.
 - Design check: Fable compares the combined sheets with the two ref sheets side by side; "below Lechuza" is a FIX.
 
 ## A0. The order of work (most fixes came from skipping steps 1-5)
