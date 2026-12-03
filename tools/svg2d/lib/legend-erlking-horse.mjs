@@ -154,7 +154,10 @@ function gaitState(st, t) {
   }
   if (g === "rear") {   // 19: squat 0.1, up 0.25, held 0.7, down 0.3 (1.35 s)
     const up = tr1([[0, 0], [0.1, 0], [0.35, 1]], t) * (1 - sm((t - 1.05) / 0.3)), sq = bump(t, 0, 0.1, 0.1, 0.35) * 0.9 * (1 - up), rw = up;
-    const paw = (a) => bump(t, a, a + 0.12, a + 0.2, a + 0.32), pr = paw(0.5), pl = paw(0.82);
+    const paw = (a) => bump(t, a, a + 0.12, a + 0.2, a + 0.32);
+    // st.paw (optional; default = the two strokes above): { L, R: phase s, amp: 1 = the default stroke, per: 0.4 s, n: 2 strokes, at: 0.35 first stroke } = the fore hooves paw alternately at the top of the rear
+    const PW = st.paw, pwv = (ph) => { let m = 0; for (let j = 0; j < (PW.n ?? 2); j++) m = Math.max(m, paw((PW.at ?? 0.35) + ph + j * (PW.per ?? 0.4))); return m * (PW.amp ?? 1); };
+    const pr = PW ? pwv(PW.R ?? 0) : paw(0.5), pl = PW ? pwv(PW.L ?? 0) : paw(0.82);
     const pf = (z, p) => ({ x: 52 + 6 * p, y: 128 + 14 * p + 6 * Math.sin(p * Math.PI) - (1 - rw) * 128, cA: -100 - 20 * p, psi: 55, planted: 0 });
     const legs = standLegs({ HR: { x: -92, cA: lerp(0, 20, rw) }, HL: { x: -62, cA: lerp(0, 20, rw) } });
     legs.FR = { ...legs.FR, ...(rw > 0.05 ? mixLeg(legs.FR, pf(1, pr), rw) : {}) }; legs.FL = { ...legs.FL, ...(rw > 0.05 ? mixLeg(legs.FL, pf(-1, pl), rw) : {}) };

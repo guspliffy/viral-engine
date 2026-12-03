@@ -362,7 +362,10 @@ export function king(o = {}) {
     const top = Math.min(Hd.map([part(hn).w / 2, 0])[1], y) - 10, bot = RB ? Math.max(y, ...RB.tips.map((p) => Bp.map(p)[1])) : y + 60, Z = Math.max(60, (bot - top) / 5), id = nid(), wd = 0.9 * (Bv.hem.x1 - Bv.hem.x0) * sB;
     let rects = "", fog = ""; const P = [0, 1, 2, 3, 4].map((i) => sm((form - 0.12 * i) / 0.52));
     P.forEach((pp, i) => { if (pp <= 0.002) return; const zc = top + (i + 0.5) * Z, hh = Z / 2 * pp + (i > 0 && i < 4 ? 0.6 : 0), ext = 3000 * sm((pp - 0.6) / 0.4);
-      const y0 = i === 0 ? zc - hh - ext : zc - hh, y1 = i === 4 ? zc + hh + ext : zc + hh; rects += `<rect x="-5000" y="${F(y0)}" width="11000" height="${F(y1 - y0)}" fill="#fff" fill-opacity="${F(sm(pp / 0.5))}"/>`; });   // a thin slice is also faint
+      const y0 = i === 0 ? zc - hh - ext : zc - hh, y1 = i === 4 ? zc + hh + ext : zc + hh; const fo = sm(pp / 0.5), ff = o.formFeather ?? 0;
+      if (ff > 0) { const gid = id + "g" + i, ya = y0 - (i > 0 ? ff * 0.5 : 0), yb = y1 + (i < 4 ? ff * 0.5 : 0), hgt = yb - ya, r = Math.min(ff, hgt / 2.2) / hgt, R = (v) => v.toFixed(7);
+        rects += `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${F(ya)}" x2="0" y2="${F(yb)}"><stop offset="0" stop-color="#fff" stop-opacity="${i === 0 ? F(fo) : 0}"/><stop offset="${R(r)}" stop-color="#fff" stop-opacity="${F(fo)}"/><stop offset="${R(1 - r)}" stop-color="#fff" stop-opacity="${F(fo)}"/><stop offset="1" stop-color="#fff" stop-opacity="${i === 4 ? F(fo) : 0}"/></linearGradient><rect x="-5000" y="${F(ya)}" width="11000" height="${F(hgt)}" fill="url(#${gid})"/>`; }
+      else rects += `<rect x="-5000" y="${F(y0)}" width="11000" height="${F(y1 - y0)}" fill="#fff" fill-opacity="${F(fo)}"/>`; });   // a thin slice is also faint
     if (haze) for (let i = 0; i < 5; i++) { const zc = top + (i + 0.5) * Z, q = 1 - P[i];   // haze over the zone (1 - p) + in the gap below it (to the next zone)
       if (q > 0.01) fog += LK.lightBlobs(x - 0.25 * wd, zc, [0.62 * wd, 0.4 * wd], i % 2 ? M.fogL ?? M.fog : M.fog, [0.26 * q, 0.2 * q], 61 + i, Z * 0.42 / (0.62 * wd)); }
     return `<g><mask id="${id}" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="12000" height="12000">${rects || '<rect width="1" height="1" fill="#000"/>'}</mask><g mask="url(#${id})">${g}</g>${fog}</g>`; };
