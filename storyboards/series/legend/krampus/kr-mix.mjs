@@ -28,21 +28,21 @@ M("kr-m01", 0, 10.97); M("kr-m02", 10.97, 23.58); M("kr-m03", 23.58, 24.84); M("
 M("kr-m06", 45.36, 47.70); M("kr-m07", 47.70, 65.14, 0.02, 0.1); M("kr-m08", 70.48, 75.33, 0.02, 0.01); M("kr-m09", 79.45, 84.36); M("kr-m10", 84.36, 95.06, 0.02, 0.05);
 M("kr-m11", 95.36, 98.70); M("kr-m12", 98.70, 101.72); M("kr-m13", 101.72, 107.54, 0.02, 0.05);
 // ---- sfx (library ids, SHOT-SPEC SFX table)
-const PENDING = true;   // none approved by ear: set false to drop them all
+const PENDING = true;   // kr-* takes approved by Jonny 3 Dec ("i like all the sounds"): set false to drop them all
 const one = (id, t, g = 0.8, len = 3, k = 0) => add(find(SFX, "sfx", id, k), t, g, `atrim=0:${len},afade=t=out:st=${Math.max(0, len - 0.3)}:d=0.3,`);
 const lp = (id, a, b, g, fi = 0.3, fo = 0.3) => loop(find(SFX, "sfx", id, 0), a, b, g, fi, fo);
 if (PENDING) {
-  one("ax-bell", 0.05, 0.8); one("ax-bell", 3.45, 0.4); one("ax-bell", 23.70, 0.3); one("ax-bell", 36.40, 0.6); one("ax-bell", 98.80, 0.3);
-  one("wa-chain", 0.40, 0.7, 1.5); [4.40, 4.85, 5.30, 5.75].forEach((t, i) => one("wa-chain", t, 0.5, 0.6, i)); one("wa-chain", 107.54, 0.8, 1.5); lp("wa-chain", 108.0, 111.8, 0.35, 0.3, 0.4);
-  one("step-wood", 6.47, 0.8, 1); one("step-wood", 8.20, 0.5, 1); one("step-wood", 8.75, 0.5, 1); one("step-wood", 80.86, 0.6, 1);
-  lp("yo-frost", 6.70, 8.00, 0.4, 0.2, 0.2); one("low-breath", 7.75, 0.5, 1.6); one("low-breath", 52.75, 0.6, 1.4); one("low-breath", 54.10, 0.6, 1.4);
-  lp("sheep-bells", 10.97, 12.60, 0.8, 0.02, 0.3); { const a = find(SFX, "sfx", "sheep-bells"); if (a) { ins.push("-i", a); const k = ins.length / 2 - 1; f.push(`[${k}:a]aloop=loop=-1:size=2e9,atrim=0:2.57,afade=t=out:st=0:d=2.57,volume=0.5,adelay=33780:all=1[a${k}]`); } }
-  one("bear-roar", 10.97, 0.5, 0.8); one("wa-chain", 20.03, 0.8, 1.2, 1); one("wa-chain", 75.33, 1.0, 1.2, 2); one("wa-chain", 80.86, 0.9, 1.2, 3);
+  one("kr-iron-bell", 0.05, 0.8); one("kr-iron-bell", 3.45, 0.4); one("kr-iron-bell", 23.70, 0.3); one("kr-iron-bell", 36.40, 0.6); one("kr-iron-bell", 98.80, 0.3);
+  one("kr-chain-wood", 0.40, 0.7, 1.5); [4.40, 4.85, 5.30, 5.75].forEach((t, i) => one("kr-chain-wood", t, 0.5, 0.6, i)); one("kr-chain-snap", 107.54, 0.8, 1.5); lp("kr-chain-snow", 108.0, 111.8, 0.35, 0.3, 0.4);
+  one("kr-hoof-stairs", 6.47, 0.8, 1); one("kr-hoof-stairs", 8.20, 0.5, 1); one("kr-hoof-stairs", 8.75, 0.5, 1); one("kr-hoof-stairs", 80.86, 0.6, 1);
+  lp("yo-frost", 6.70, 8.00, 0.4, 0.2, 0.2); one("kr-breath-wet", 7.75, 0.5, 1.6); one("kr-breath-wet", 52.75, 0.6, 1.4); one("kr-breath-wet", 54.10, 0.6, 1.4);
+  lp("kr-cowbells", 10.97, 12.60, 0.8, 0.02, 0.3); { const a = find(SFX, "sfx", "kr-cowbells"); if (a) { ins.push("-i", a); const k = ins.length / 2 - 1; f.push(`[${k}:a]aloop=loop=-1:size=2e9,atrim=0:2.57,afade=t=out:st=0:d=2.57,volume=0.5,adelay=33780:all=1[a${k}]`); } }
+  one("kr-door-burst", 10.97, 0.8, 2.0); one("kr-roar", 10.97, 0.4, 0.8); one("kr-chain-snap", 20.03, 0.8, 1.2, 1); one("kr-chain-snap", 75.33, 1.0, 1.2, 2); one("kr-chain-snap", 80.86, 0.9, 1.2, 3);
   one("wood-door-creak", 50.70, 0.6, 2.0); one("wood-door-creak", 62.08, 0.7, 2.0); one("wood-door-creak", 95.40, 0.5, 2.0);
-  one("sniff", 56.10, 0.5, 0.7); one("sniff", 56.80, 0.5, 0.7, 1); one("bear-growl", 77.70, 0.5, 1.4); one("bear-growl", 89.70, 0.5, 1.4); one("bear-roar", 71.93, 0.9, 1.6, 1);
-  lp("winter-wind", 82.78, 95.06, 0.25, 0.5, 0.3); lp("winter-wind", 98.70, 101.72, 0.2, 0.3, 0.3); one("chapel-bell", 95.50, 0.4, 3);
-  for (let i = 0; i < 6; i++) { const t = 101.8 + i * (5.6 / 5), g = 0.2 + i * 0.08; one(i % 2 ? "wa-chain" : "ax-bell", t, g, 1.2, i); }
-  one("wa-chain", 94.66, 0.6, 1.0, 4);
+  one("sniff", 56.10, 0.5, 0.7); one("sniff", 56.80, 0.5, 0.7, 1); one("kr-growl", 77.70, 0.5, 1.4); one("kr-growl", 89.70, 0.5, 1.4); one("kr-roar", 71.93, 0.9, 1.6, 1);
+  lp("kr-wind-door", 82.78, 95.06, 0.25, 0.5, 0.3); lp("kr-wind-door", 98.70, 101.72, 0.2, 0.3, 0.3); one("kr-church-bell", 95.50, 0.4, 3);
+  for (let i = 0; i < 6; i++) { const t = 101.8 + i * (5.6 / 5), g = 0.2 + i * 0.08; one(i % 2 ? "kr-chain-snow" : "kr-iron-bell", t, g, 1.2, i); }
+  one("kr-chain-snap", 94.66, 0.6, 1.0, 4);
 }
 const k = ins.length / 2;
 // full silence: the whole mix muted (40.47-42.57 shot 16, 95.06-95.36, 112.14-end); applied after the loudnorm
