@@ -1,0 +1,375 @@
+{
+ "_note": "Lake Bodom (SomeOnesCrime, 4 June 1960): Finnish night orchestra extras: kantele, jouhikko and effects the library lacked. Same generator and settings as the crime library cues (d minor, free-time rubato cues).",
+ "sfx": [
+  {
+   "id": "canvas-creak",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3.5
+   ],
+   "duration": 8,
+   "tags": [
+    "tent",
+    "canvas",
+    "creak"
+   ],
+   "prompts": [
+    "a canvas tent creaking and straining as someone shifts inside, taut fabric, soft rubbing, a few slow creaks, quiet night, realistic, no music",
+    "old canvas tent fabric creaking slowly in a light wind, taut ropes, close, realistic, no music"
+   ],
+   "seeds": [
+    9841,
+    9842
+   ],
+   "gain": 0.5,
+   "label": "a canvas tent creaking"
+  },
+  {
+   "id": "birds-burst",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "birds",
+    "reeds",
+    "wings",
+    "startled"
+   ],
+   "prompts": [
+    "a flock of waterbirds suddenly bursting up out of reeds at a lake, loud wing beats and startled quacks, then fading away, early morning, realistic, no music",
+    "ducks and geese flapping up in panic from lakeside reeds, many wing flaps, splashing, realistic, no music"
+   ],
+   "seeds": [
+    9851,
+    9852
+   ],
+   "gain": 0.5,
+   "label": "birds bursting up out of lake reeds"
+  },
+  {
+   "id": "key-tag-rattle",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "key",
+    "clink",
+    "metal"
+   ],
+   "prompts": [
+    "a small metal motorbike key with a leather tag being pulled out of an ignition, a soft jingle and two quiet taps of the tag, close, realistic, no music",
+    "a key and a small tag rattling softly against metal, two light taps, delicate, close microphone, realistic, no music"
+   ],
+   "seeds": [
+    9881,
+    9882
+   ],
+   "gain": 0.5,
+   "label": "a key tag rattling softly"
+  },
+  {
+   "id": "loon",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "loon",
+    "bird",
+    "night",
+    "lake"
+   ],
+   "prompts": [
+    "a common loon calling far away across a still lake at night, a long haunting wavering wail, distant, echo over water, realistic, no music",
+    "a distant loon call over a misty lake at dawn, eerie, long, with water echo, realistic, no music"
+   ],
+   "seeds": [
+    9891,
+    9892
+   ],
+   "gain": 0.5,
+   "label": "a far loon calling over a lake"
+  },
+  {
+   "id": "moss-tear",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "moss",
+    "tear",
+    "forest",
+    "wet"
+   ],
+   "prompts": [
+    "a hand pulling and tearing up a thick mat of damp moss from the forest floor, wet ripping and soft crumble, close, realistic, no music",
+    "damp moss and roots being torn apart by hands, soft wet tearing, forest, close, realistic, no music"
+   ],
+   "seeds": [
+    9911,
+    9912
+   ],
+   "gain": 0.5,
+   "label": "damp moss being torn up by a hand"
+  },
+  {
+   "id": "water-close",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "water",
+    "lake",
+    "sink",
+    "ripples"
+   ],
+   "prompts": [
+    "water slowly closing over a spot in a dark lake, a soft gulp and bubbling, then ripples lapping and quiet, realistic, no music",
+    "a heavy object sinking into a calm lake: a plop, bubbles, then rings of water settling, realistic, no music"
+   ],
+   "seeds": [
+    9931,
+    9932
+   ],
+   "gain": 0.5,
+   "label": "lake water closing over something that sank"
+  },
+  {
+   "id": "moto-2stroke",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "motorbike",
+    "engine",
+    "vintage"
+   ],
+   "prompts": [
+    "two old 1960 single-cylinder motorcycles puttering and rumbling along a bumpy forest track, rattling, outdoors, popping exhaust, realistic, no music",
+    "vintage 1950s motorbikes idling and driving away on a dirt road, putt-putt two-stroke engines, realistic, no music"
+   ],
+   "seeds": [
+    9941,
+    9942
+   ],
+   "gain": 0.55,
+   "label": "two vintage motorbikes rumbling along a forest track"
+  },
+  {
+   "id": "canvas-thump",
+   "kind": "split",
+   "len": [
+    0.2,
+    0.9
+   ],
+   "duration": 8,
+   "tags": [
+    "canvas",
+    "thump",
+    "tent"
+   ],
+   "prompts": [
+    "a dull soft thump of a hand pushing into taut canvas tent wall from outside, muffled, close, realistic, no music",
+    "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music"
+   ],
+   "seeds": [
+    9961,
+    9962
+   ],
+   "gain": 0.5,
+   "label": "a dull push into a canvas wall"
+  },
+  {
+   "id": "canvas-brush",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "canvas",
+    "brush",
+    "tent"
+   ],
+   "prompts": [
+    "a sleeve slowly brushing along a canvas tent wall from outside, soft dry fabric rub, quiet night, realistic, no music",
+    "a dry soft slide of cloth across stretched tent canvas, a long gentle brush, realistic, no music"
+   ],
+   "seeds": [
+    9971,
+    9972
+   ],
+   "gain": 0.5,
+   "label": "a sleeve brushing along tent canvas"
+  },
+  {
+   "id": "engine-tick",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "engine",
+    "tick",
+    "cooling",
+    "metal"
+   ],
+   "prompts": [
+    "a motorcycle engine cooling down after being switched off, metal ticking slowly and pinging, quiet, outdoors by a lake, realistic, no music",
+    "hot exhaust and engine metal ticking as it cools, slow irregular ticks, quiet forest, realistic, no music"
+   ],
+   "seeds": [
+    9981,
+    9982
+   ],
+   "gain": 0.5,
+   "label": "a cooling motorbike engine ticking"
+  },
+  {
+   "id": "water-lap",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "water",
+    "lake",
+    "lap",
+    "shore"
+   ],
+   "prompts": [
+    "small gentle waves lapping on a pebbly lake shore, calm, soft rhythmic water, evening, realistic, no music",
+    "a calm lake gently lapping against the shore and reeds, quiet water, birds far away, realistic, no music"
+   ],
+   "seeds": [
+    9991,
+    9992
+   ],
+   "gain": 0.5,
+   "label": "small waves lapping on a lake shore"
+  },
+  {
+   "id": "reeds-lap",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "reeds",
+    "water",
+    "lake",
+    "dawn"
+   ],
+   "prompts": [
+    "wind in tall lake reeds and water lapping softly around a grassy hummock, close, dawn, realistic, no music",
+    "reeds rustling and small ripples of lake water around marsh grass, quiet, early morning, realistic, no music"
+   ],
+   "seeds": [
+    10001,
+    10002
+   ],
+   "gain": 0.5,
+   "label": "reeds rustling with water lapping"
+  },
+  {
+   "id": "teens-laugh-muffled",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "laugh",
+    "teens",
+    "tent",
+    "muffled"
+   ],
+   "prompts": [
+    "four teenagers laughing quietly inside a canvas tent, heard from outside and far away, muffled through fabric, giggles, night, realistic, no music",
+    "muffled young voices laughing and giggling inside a tent, distant, through canvas, no words, realistic, no music"
+   ],
+   "seeds": [
+    10011,
+    10012
+   ],
+   "gain": 0.45,
+   "label": "four teens laughing, muffled through canvas"
+  }
+ ],
+ "music": [
+  {
+   "id": "kantele-warm",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor pentatonic. A solo Finnish kantele, plucked zither strings, a slow warm phrase of five notes, sparse with long silences, summer evening by a lake, gentle and bittersweet, a little ring and room. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score.",
+    "A single plucked Finnish kantele playing a quiet simple five note folk phrase in D minor pentatonic, slow, warm, nostalgic, evening, very sparse. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9811,
+    9812
+   ],
+   "label": "a warm sparse five-note Finnish kantele phrase",
+   "free": true
+  },
+  {
+   "id": "kantele-cold",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor pentatonic. A solo Finnish kantele, a few single plucked notes far apart, cold, thin and lonely, night, long silences, uneasy, dry and quiet. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score.",
+    "One Finnish kantele playing only three or four isolated plucked notes in D minor, hollow and cold, a lake at night, with long empty gaps. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9821,
+    9822
+   ],
+   "label": "a few cold single Finnish kantele notes at night",
+   "free": true
+  },
+  {
+   "id": "jouhikko",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "prompts": [
+    "A Finnish jouhikko bowed lyre, one long rough scrape of a horsehair bow across the strings, harsh and raspy, a gritty eerie drone with a sliding pitch, then silence, D minor, about two seconds. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score.",
+    "A single rough bowed scrape on a Finnish jouhikko, coarse horsehair, scratchy, eerie and menacing, sliding down in pitch, short, then silence. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9831,
+    9832
+   ],
+   "label": "one rough eerie jouhikko bow scrape",
+   "free": true
+  }
+ ]
+}

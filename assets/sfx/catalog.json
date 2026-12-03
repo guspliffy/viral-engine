@@ -8404,6 +8404,237 @@
     "torch"
    ]
   },
+  "ai/canvas-creak": {
+   "family": "unsorted",
+   "says": "a canvas tent creaking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/canvas-creak/canvas-creak-01.wav",
+    "ai/canvas-creak/canvas-creak-02.wav",
+    "ai/canvas-creak/canvas-creak-03.wav",
+    "ai/canvas-creak/canvas-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tent",
+    "canvas",
+    "creak"
+   ]
+  },
+  "ai/birds-burst": {
+   "family": "unsorted",
+   "says": "birds bursting up out of lake reeds (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/birds-burst/birds-burst-01.wav",
+    "ai/birds-burst/birds-burst-02.wav",
+    "ai/birds-burst/birds-burst-03.wav",
+    "ai/birds-burst/birds-burst-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "birds",
+    "reeds",
+    "wings",
+    "startled"
+   ]
+  },
+  "ai/key-tag-rattle": {
+   "family": "unsorted",
+   "says": "a key tag rattling softly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/key-tag-rattle/key-tag-rattle-01.wav",
+    "ai/key-tag-rattle/key-tag-rattle-02.wav",
+    "ai/key-tag-rattle/key-tag-rattle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "key",
+    "clink",
+    "metal"
+   ]
+  },
+  "ai/loon": {
+   "family": "unsorted",
+   "says": "a far loon calling over a lake (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/loon/loon-01.wav",
+    "ai/loon/loon-02.wav",
+    "ai/loon/loon-03.wav",
+    "ai/loon/loon-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "loon",
+    "bird",
+    "night",
+    "lake"
+   ]
+  },
+  "ai/moss-tear": {
+   "family": "unsorted",
+   "says": "damp moss being torn up by a hand (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/moss-tear/moss-tear-01.wav",
+    "ai/moss-tear/moss-tear-02.wav",
+    "ai/moss-tear/moss-tear-03.wav",
+    "ai/moss-tear/moss-tear-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "moss",
+    "tear",
+    "forest",
+    "wet"
+   ]
+  },
+  "ai/water-close": {
+   "family": "unsorted",
+   "says": "lake water closing over something that sank (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/water-close/water-close-01.wav",
+    "ai/water-close/water-close-02.wav",
+    "ai/water-close/water-close-03.wav",
+    "ai/water-close/water-close-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "water",
+    "lake",
+    "sink",
+    "ripples"
+   ]
+  },
+  "ai/moto-2stroke": {
+   "family": "unsorted",
+   "says": "two vintage motorbikes rumbling along a forest track (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/moto-2stroke/moto-2stroke-01.wav",
+    "ai/moto-2stroke/moto-2stroke-02.wav",
+    "ai/moto-2stroke/moto-2stroke-03.wav",
+    "ai/moto-2stroke/moto-2stroke-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "motorbike",
+    "engine",
+    "vintage"
+   ]
+  },
+  "ai/canvas-thump": {
+   "family": "unsorted",
+   "says": "a dull push into a canvas wall (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/canvas-thump/canvas-thump-01.wav",
+    "ai/canvas-thump/canvas-thump-02.wav",
+    "ai/canvas-thump/canvas-thump-03.wav",
+    "ai/canvas-thump/canvas-thump-04.wav",
+    "ai/canvas-thump/canvas-thump-05.wav",
+    "ai/canvas-thump/canvas-thump-06.wav",
+    "ai/canvas-thump/canvas-thump-07.wav",
+    "ai/canvas-thump/canvas-thump-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "canvas",
+    "thump",
+    "tent"
+   ]
+  },
+  "ai/canvas-brush": {
+   "family": "unsorted",
+   "says": "a sleeve brushing along tent canvas (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/canvas-brush/canvas-brush-01.wav",
+    "ai/canvas-brush/canvas-brush-02.wav",
+    "ai/canvas-brush/canvas-brush-03.wav",
+    "ai/canvas-brush/canvas-brush-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "canvas",
+    "brush",
+    "tent"
+   ]
+  },
+  "ai/engine-tick": {
+   "family": "unsorted",
+   "says": "a cooling motorbike engine ticking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/engine-tick/engine-tick-01.wav",
+    "ai/engine-tick/engine-tick-02.wav",
+    "ai/engine-tick/engine-tick-03.wav",
+    "ai/engine-tick/engine-tick-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "engine",
+    "tick",
+    "cooling",
+    "metal"
+   ]
+  },
+  "ai/water-lap": {
+   "family": "unsorted",
+   "says": "small waves lapping on a lake shore (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/water-lap/water-lap-01.wav",
+    "ai/water-lap/water-lap-02.wav",
+    "ai/water-lap/water-lap-03.wav",
+    "ai/water-lap/water-lap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "water",
+    "lake",
+    "lap",
+    "shore"
+   ]
+  },
+  "ai/reeds-lap": {
+   "family": "unsorted",
+   "says": "reeds rustling with water lapping (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/reeds-lap/reeds-lap-01.wav",
+    "ai/reeds-lap/reeds-lap-02.wav",
+    "ai/reeds-lap/reeds-lap-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "reeds",
+    "water",
+    "lake",
+    "dawn"
+   ]
+  },
+  "ai/teens-laugh-muffled": {
+   "family": "unsorted",
+   "says": "four teens laughing, muffled through canvas (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/teens-laugh-muffled/teens-laugh-muffled-01.wav",
+    "ai/teens-laugh-muffled/teens-laugh-muffled-02.wav",
+    "ai/teens-laugh-muffled/teens-laugh-muffled-03.wav",
+    "ai/teens-laugh-muffled/teens-laugh-muffled-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "laugh",
+    "teens",
+    "tent",
+    "muffled"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

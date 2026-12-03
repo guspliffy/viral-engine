@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
     }
    ]
   },
@@ -27311,6 +27311,1041 @@
      "clap": -0.053,
      "snrDb": 81.8,
      "loudnessLUFS": -25.6
+    }
+   ]
+  },
+  {
+   "id": "canvas-creak",
+   "kind": "sfx",
+   "files": [
+    "canvas-creak/canvas-creak-01.wav",
+    "canvas-creak/canvas-creak-02.wav",
+    "canvas-creak/canvas-creak-03.wav",
+    "canvas-creak/canvas-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tent",
+    "canvas",
+    "creak"
+   ],
+   "durationSec": 2.551,
+   "prompt": [
+    "a canvas tent creaking and straining as someone shifts inside, taut fabric, soft rubbing, a few slow creaks, quiet night, realistic, no music",
+    "old canvas tent fabric creaking slowly in a light wind, taut ropes, close, realistic, no music"
+   ],
+   "seed": [
+    9841,
+    9841,
+    9842,
+    9842
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "canvas-creak/canvas-creak-01.wav",
+     "take": "p0-s9841",
+     "prompt": "a canvas tent creaking and straining as someone shifts inside, taut fabric, soft rubbing, a few slow creaks, quiet night, realistic, no music",
+     "seed": 9841,
+     "startSec": 4.43,
+     "durationSec": 1.067,
+     "clap": 0.016,
+     "snrDb": 54.3,
+     "loudnessLUFS": -27.4
+    },
+    {
+     "file": "canvas-creak/canvas-creak-02.wav",
+     "take": "p1-s9841",
+     "prompt": "old canvas tent fabric creaking slowly in a light wind, taut ropes, close, realistic, no music",
+     "seed": 9841,
+     "startSec": 1.57,
+     "durationSec": 2.68,
+     "clap": -0.037,
+     "snrDb": 43.7,
+     "loudnessLUFS": -18.5
+    },
+    {
+     "file": "canvas-creak/canvas-creak-03.wav",
+     "take": "p0-s9842",
+     "prompt": "a canvas tent creaking and straining as someone shifts inside, taut fabric, soft rubbing, a few slow creaks, quiet night, realistic, no music",
+     "seed": 9842,
+     "startSec": 3.082,
+     "durationSec": 3.5,
+     "clap": -0.072,
+     "snrDb": 54.4,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "canvas-creak/canvas-creak-04.wav",
+     "take": "p0-s9842",
+     "prompt": "a canvas tent creaking and straining as someone shifts inside, taut fabric, soft rubbing, a few slow creaks, quiet night, realistic, no music",
+     "seed": 9842,
+     "startSec": 0.301,
+     "durationSec": 2.422,
+     "clap": -0.089,
+     "snrDb": 43.3,
+     "loudnessLUFS": -28.7
+    }
+   ]
+  },
+  {
+   "id": "birds-burst",
+   "kind": "sfx",
+   "files": [
+    "birds-burst/birds-burst-01.wav",
+    "birds-burst/birds-burst-02.wav",
+    "birds-burst/birds-burst-03.wav",
+    "birds-burst/birds-burst-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "birds",
+    "reeds",
+    "wings",
+    "startled"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a flock of waterbirds suddenly bursting up out of reeds at a lake, loud wing beats and startled quacks, then fading away, early morning, realistic, no music",
+    "ducks and geese flapping up in panic from lakeside reeds, many wing flaps, splashing, realistic, no music"
+   ],
+   "seed": [
+    9852,
+    9851,
+    9851,
+    9852
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "birds-burst/birds-burst-01.wav",
+     "take": "p0-s9852",
+     "prompt": "a flock of waterbirds suddenly bursting up out of reeds at a lake, loud wing beats and startled quacks, then fading away, early morning, realistic, no music",
+     "seed": 9852,
+     "startSec": 0.175,
+     "durationSec": 4.0,
+     "clap": 0.039,
+     "snrDb": 68.0,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "birds-burst/birds-burst-02.wav",
+     "take": "p1-s9851",
+     "prompt": "ducks and geese flapping up in panic from lakeside reeds, many wing flaps, splashing, realistic, no music",
+     "seed": 9851,
+     "startSec": 0.117,
+     "durationSec": 4.0,
+     "clap": -0.105,
+     "snrDb": 43.8,
+     "loudnessLUFS": -25.9
+    },
+    {
+     "file": "birds-burst/birds-burst-03.wav",
+     "take": "p0-s9851",
+     "prompt": "a flock of waterbirds suddenly bursting up out of reeds at a lake, loud wing beats and startled quacks, then fading away, early morning, realistic, no music",
+     "seed": 9851,
+     "startSec": 0.146,
+     "durationSec": 4.0,
+     "clap": -0.129,
+     "snrDb": 63.2,
+     "loudnessLUFS": -16.9
+    },
+    {
+     "file": "birds-burst/birds-burst-04.wav",
+     "take": "p1-s9852",
+     "prompt": "ducks and geese flapping up in panic from lakeside reeds, many wing flaps, splashing, realistic, no music",
+     "seed": 9852,
+     "startSec": 2.302,
+     "durationSec": 4.0,
+     "clap": -0.184,
+     "snrDb": 27.8,
+     "loudnessLUFS": -20.8
+    }
+   ]
+  },
+  {
+   "id": "key-tag-rattle",
+   "kind": "sfx",
+   "files": [
+    "key-tag-rattle/key-tag-rattle-01.wav",
+    "key-tag-rattle/key-tag-rattle-02.wav",
+    "key-tag-rattle/key-tag-rattle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "key",
+    "clink",
+    "metal"
+   ],
+   "durationSec": 0.279,
+   "prompt": [
+    "a small metal motorbike key with a leather tag being pulled out of an ignition, a soft jingle and two quiet taps of the tag, close, realistic, no music",
+    "a key and a small tag rattling softly against metal, two light taps, delicate, close microphone, realistic, no music"
+   ],
+   "seed": [
+    9881,
+    9882,
+    9881
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "key-tag-rattle/key-tag-rattle-01.wav",
+     "take": "p1-s9881",
+     "prompt": "a key and a small tag rattling softly against metal, two light taps, delicate, close microphone, realistic, no music",
+     "seed": 9881,
+     "startSec": 2.575,
+     "durationSec": 0.279,
+     "clap": -0.112,
+     "snrDb": 20.0,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "key-tag-rattle/key-tag-rattle-02.wav",
+     "take": "p1-s9882",
+     "prompt": "a key and a small tag rattling softly against metal, two light taps, delicate, close microphone, realistic, no music",
+     "seed": 9882,
+     "startSec": 5.468,
+     "durationSec": 0.255,
+     "clap": -0.153,
+     "snrDb": 20.1,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "key-tag-rattle/key-tag-rattle-03.wav",
+     "take": "p1-s9881",
+     "prompt": "a key and a small tag rattling softly against metal, two light taps, delicate, close microphone, realistic, no music",
+     "seed": 9881,
+     "startSec": 0.743,
+     "durationSec": 0.369,
+     "clap": -0.2,
+     "snrDb": 30.8,
+     "loudnessLUFS": -22.9
+    }
+   ]
+  },
+  {
+   "id": "loon",
+   "kind": "sfx",
+   "files": [
+    "loon/loon-01.wav",
+    "loon/loon-02.wav",
+    "loon/loon-03.wav",
+    "loon/loon-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "loon",
+    "bird",
+    "night",
+    "lake"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "a common loon calling far away across a still lake at night, a long haunting wavering wail, distant, echo over water, realistic, no music",
+    "a distant loon call over a misty lake at dawn, eerie, long, with water echo, realistic, no music"
+   ],
+   "seed": [
+    9892,
+    9891,
+    9892,
+    9891
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "loon/loon-01.wav",
+     "take": "p1-s9892",
+     "prompt": "a distant loon call over a misty lake at dawn, eerie, long, with water echo, realistic, no music",
+     "seed": 9892,
+     "startSec": 0.37,
+     "durationSec": 5.0,
+     "clap": -0.08,
+     "snrDb": 68.2,
+     "loudnessLUFS": -9.5
+    },
+    {
+     "file": "loon/loon-02.wav",
+     "take": "p0-s9891",
+     "prompt": "a common loon calling far away across a still lake at night, a long haunting wavering wail, distant, echo over water, realistic, no music",
+     "seed": 9891,
+     "startSec": 0.158,
+     "durationSec": 5.0,
+     "clap": -0.118,
+     "snrDb": 69.0,
+     "loudnessLUFS": -10.5
+    },
+    {
+     "file": "loon/loon-03.wav",
+     "take": "p0-s9892",
+     "prompt": "a common loon calling far away across a still lake at night, a long haunting wavering wail, distant, echo over water, realistic, no music",
+     "seed": 9892,
+     "startSec": 0.321,
+     "durationSec": 5.0,
+     "clap": -0.126,
+     "snrDb": 71.4,
+     "loudnessLUFS": -9.6
+    },
+    {
+     "file": "loon/loon-04.wav",
+     "take": "p1-s9891",
+     "prompt": "a distant loon call over a misty lake at dawn, eerie, long, with water echo, realistic, no music",
+     "seed": 9891,
+     "startSec": 0.456,
+     "durationSec": 5.0,
+     "clap": -0.15,
+     "snrDb": 67.9,
+     "loudnessLUFS": -10.4
+    }
+   ]
+  },
+  {
+   "id": "moss-tear",
+   "kind": "sfx",
+   "files": [
+    "moss-tear/moss-tear-01.wav",
+    "moss-tear/moss-tear-02.wav",
+    "moss-tear/moss-tear-03.wav",
+    "moss-tear/moss-tear-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "moss",
+    "tear",
+    "forest",
+    "wet"
+   ],
+   "durationSec": 1.573,
+   "prompt": [
+    "a hand pulling and tearing up a thick mat of damp moss from the forest floor, wet ripping and soft crumble, close, realistic, no music",
+    "damp moss and roots being torn apart by hands, soft wet tearing, forest, close, realistic, no music"
+   ],
+   "seed": [
+    9911,
+    9912,
+    9911,
+    9911
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "moss-tear/moss-tear-01.wav",
+     "take": "p1-s9911",
+     "prompt": "damp moss and roots being torn apart by hands, soft wet tearing, forest, close, realistic, no music",
+     "seed": 9911,
+     "startSec": 0.44,
+     "durationSec": 1.856,
+     "clap": 0.231,
+     "snrDb": 67.0,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "moss-tear/moss-tear-02.wav",
+     "take": "p1-s9912",
+     "prompt": "damp moss and roots being torn apart by hands, soft wet tearing, forest, close, realistic, no music",
+     "seed": 9912,
+     "startSec": 1.049,
+     "durationSec": 1.287,
+     "clap": 0.176,
+     "snrDb": 67.4,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "moss-tear/moss-tear-03.wav",
+     "take": "p1-s9911",
+     "prompt": "damp moss and roots being torn apart by hands, soft wet tearing, forest, close, realistic, no music",
+     "seed": 9911,
+     "startSec": 3.352,
+     "durationSec": 1.594,
+     "clap": 0.175,
+     "snrDb": 60.6,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "moss-tear/moss-tear-04.wav",
+     "take": "p0-s9911",
+     "prompt": "a hand pulling and tearing up a thick mat of damp moss from the forest floor, wet ripping and soft crumble, close, realistic, no music",
+     "seed": 9911,
+     "startSec": 4.901,
+     "durationSec": 1.552,
+     "clap": 0.172,
+     "snrDb": 51.3,
+     "loudnessLUFS": -22.1
+    }
+   ]
+  },
+  {
+   "id": "water-close",
+   "kind": "sfx",
+   "files": [
+    "water-close/water-close-01.wav",
+    "water-close/water-close-02.wav",
+    "water-close/water-close-03.wav",
+    "water-close/water-close-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "water",
+    "lake",
+    "sink",
+    "ripples"
+   ],
+   "durationSec": 3.524,
+   "prompt": [
+    "water slowly closing over a spot in a dark lake, a soft gulp and bubbling, then ripples lapping and quiet, realistic, no music",
+    "a heavy object sinking into a calm lake: a plop, bubbles, then rings of water settling, realistic, no music"
+   ],
+   "seed": [
+    9932,
+    9932,
+    9931,
+    9931
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "water-close/water-close-01.wav",
+     "take": "p0-s9932",
+     "prompt": "water slowly closing over a spot in a dark lake, a soft gulp and bubbling, then ripples lapping and quiet, realistic, no music",
+     "seed": 9932,
+     "startSec": 0.045,
+     "durationSec": 4.0,
+     "clap": -0.097,
+     "snrDb": 49.9,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "water-close/water-close-02.wav",
+     "take": "p1-s9932",
+     "prompt": "a heavy object sinking into a calm lake: a plop, bubbles, then rings of water settling, realistic, no music",
+     "seed": 9932,
+     "startSec": 0.648,
+     "durationSec": 3.68,
+     "clap": -0.098,
+     "snrDb": 70.7,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "water-close/water-close-03.wav",
+     "take": "p1-s9931",
+     "prompt": "a heavy object sinking into a calm lake: a plop, bubbles, then rings of water settling, realistic, no music",
+     "seed": 9931,
+     "startSec": 0.801,
+     "durationSec": 3.367,
+     "clap": -0.139,
+     "snrDb": 58.9,
+     "loudnessLUFS": -17.0
+    },
+    {
+     "file": "water-close/water-close-04.wav",
+     "take": "p0-s9931",
+     "prompt": "water slowly closing over a spot in a dark lake, a soft gulp and bubbling, then ripples lapping and quiet, realistic, no music",
+     "seed": 9931,
+     "startSec": 4.376,
+     "durationSec": 1.023,
+     "clap": -0.165,
+     "snrDb": 43.7,
+     "loudnessLUFS": -23.2
+    }
+   ]
+  },
+  {
+   "id": "moto-2stroke",
+   "kind": "sfx",
+   "files": [
+    "moto-2stroke/moto-2stroke-01.wav",
+    "moto-2stroke/moto-2stroke-02.wav",
+    "moto-2stroke/moto-2stroke-03.wav",
+    "moto-2stroke/moto-2stroke-04.wav"
+   ],
+   "gain": 0.55,
+   "tags": [
+    "motorbike",
+    "engine",
+    "vintage"
+   ],
+   "durationSec": 6.87,
+   "prompt": [
+    "two old 1960 single-cylinder motorcycles puttering and rumbling along a bumpy forest track, rattling, outdoors, popping exhaust, realistic, no music",
+    "vintage 1950s motorbikes idling and driving away on a dirt road, putt-putt two-stroke engines, realistic, no music"
+   ],
+   "seed": [
+    9941,
+    9942,
+    9941,
+    9942
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "moto-2stroke/moto-2stroke-01.wav",
+     "take": "p1-s9941",
+     "prompt": "vintage 1950s motorbikes idling and driving away on a dirt road, putt-putt two-stroke engines, realistic, no music",
+     "seed": 9941,
+     "startSec": 0.002,
+     "durationSec": 7.057,
+     "clap": 0.108,
+     "snrDb": 48.8,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "moto-2stroke/moto-2stroke-02.wav",
+     "take": "p1-s9942",
+     "prompt": "vintage 1950s motorbikes idling and driving away on a dirt road, putt-putt two-stroke engines, realistic, no music",
+     "seed": 9942,
+     "startSec": 0.028,
+     "durationSec": 7.04,
+     "clap": 0.07,
+     "snrDb": 52.5,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "moto-2stroke/moto-2stroke-03.wav",
+     "take": "p0-s9941",
+     "prompt": "two old 1960 single-cylinder motorcycles puttering and rumbling along a bumpy forest track, rattling, outdoors, popping exhaust, realistic, no music",
+     "seed": 9941,
+     "startSec": 0.84,
+     "durationSec": 6.7,
+     "clap": -0.143,
+     "snrDb": 50.4,
+     "loudnessLUFS": -27.3
+    },
+    {
+     "file": "moto-2stroke/moto-2stroke-04.wav",
+     "take": "p0-s9942",
+     "prompt": "two old 1960 single-cylinder motorcycles puttering and rumbling along a bumpy forest track, rattling, outdoors, popping exhaust, realistic, no music",
+     "seed": 9942,
+     "startSec": 0.837,
+     "durationSec": 5.69,
+     "clap": -0.27,
+     "snrDb": 71.2,
+     "loudnessLUFS": -23.6
+    }
+   ]
+  },
+  {
+   "id": "canvas-thump",
+   "kind": "sfx",
+   "files": [
+    "canvas-thump/canvas-thump-01.wav",
+    "canvas-thump/canvas-thump-02.wav",
+    "canvas-thump/canvas-thump-03.wav",
+    "canvas-thump/canvas-thump-04.wav",
+    "canvas-thump/canvas-thump-05.wav",
+    "canvas-thump/canvas-thump-06.wav",
+    "canvas-thump/canvas-thump-07.wav",
+    "canvas-thump/canvas-thump-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "canvas",
+    "thump",
+    "tent"
+   ],
+   "durationSec": 0.579,
+   "prompt": [
+    "a dull soft thump of a hand pushing into taut canvas tent wall from outside, muffled, close, realistic, no music",
+    "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music"
+   ],
+   "seed": [
+    9962,
+    9962,
+    9961,
+    9962,
+    9961,
+    9962,
+    9961,
+    9962
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "canvas-thump/canvas-thump-01.wav",
+     "take": "p1-s9962",
+     "prompt": "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music",
+     "seed": 9962,
+     "startSec": 2.385,
+     "durationSec": 0.698,
+     "clap": 0.019,
+     "snrDb": 57.5,
+     "loudnessLUFS": -23.4
+    },
+    {
+     "file": "canvas-thump/canvas-thump-02.wav",
+     "take": "p1-s9962",
+     "prompt": "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music",
+     "seed": 9962,
+     "startSec": 4.004,
+     "durationSec": 0.613,
+     "clap": -0.011,
+     "snrDb": 63.0,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "canvas-thump/canvas-thump-03.wav",
+     "take": "p1-s9961",
+     "prompt": "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music",
+     "seed": 9961,
+     "startSec": 2.067,
+     "durationSec": 0.334,
+     "clap": -0.022,
+     "snrDb": 40.0,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "canvas-thump/canvas-thump-04.wav",
+     "take": "p0-s9962",
+     "prompt": "a dull soft thump of a hand pushing into taut canvas tent wall from outside, muffled, close, realistic, no music",
+     "seed": 9962,
+     "startSec": 4.92,
+     "durationSec": 0.659,
+     "clap": -0.026,
+     "snrDb": 30.4,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "canvas-thump/canvas-thump-05.wav",
+     "take": "p1-s9961",
+     "prompt": "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music",
+     "seed": 9961,
+     "startSec": 1.576,
+     "durationSec": 0.232,
+     "clap": -0.069,
+     "snrDb": 77.8,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "canvas-thump/canvas-thump-06.wav",
+     "take": "p0-s9962",
+     "prompt": "a dull soft thump of a hand pushing into taut canvas tent wall from outside, muffled, close, realistic, no music",
+     "seed": 9962,
+     "startSec": 4.659,
+     "durationSec": 0.261,
+     "clap": -0.082,
+     "snrDb": 56.2,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "canvas-thump/canvas-thump-07.wav",
+     "take": "p0-s9961",
+     "prompt": "a dull soft thump of a hand pushing into taut canvas tent wall from outside, muffled, close, realistic, no music",
+     "seed": 9961,
+     "startSec": 5.544,
+     "durationSec": 0.754,
+     "clap": -0.096,
+     "snrDb": 73.9,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "canvas-thump/canvas-thump-08.wav",
+     "take": "p1-s9962",
+     "prompt": "a muffled push against stretched canvas tent fabric, one dull thud with a little flap, realistic, no music",
+     "seed": 9962,
+     "startSec": 1.56,
+     "durationSec": 0.544,
+     "clap": -0.097,
+     "snrDb": 68.5,
+     "loudnessLUFS": -21.2
+    }
+   ]
+  },
+  {
+   "id": "canvas-brush",
+   "kind": "sfx",
+   "files": [
+    "canvas-brush/canvas-brush-01.wav",
+    "canvas-brush/canvas-brush-02.wav",
+    "canvas-brush/canvas-brush-03.wav",
+    "canvas-brush/canvas-brush-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "canvas",
+    "brush",
+    "tent"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "a sleeve slowly brushing along a canvas tent wall from outside, soft dry fabric rub, quiet night, realistic, no music",
+    "a dry soft slide of cloth across stretched tent canvas, a long gentle brush, realistic, no music"
+   ],
+   "seed": [
+    9972,
+    9971,
+    9971,
+    9972
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "canvas-brush/canvas-brush-01.wav",
+     "take": "p0-s9972",
+     "prompt": "a sleeve slowly brushing along a canvas tent wall from outside, soft dry fabric rub, quiet night, realistic, no music",
+     "seed": 9972,
+     "startSec": 2.554,
+     "durationSec": 2.5,
+     "clap": 0.143,
+     "snrDb": 43.1,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "canvas-brush/canvas-brush-02.wav",
+     "take": "p1-s9971",
+     "prompt": "a dry soft slide of cloth across stretched tent canvas, a long gentle brush, realistic, no music",
+     "seed": 9971,
+     "startSec": 0.235,
+     "durationSec": 2.5,
+     "clap": 0.105,
+     "snrDb": 45.1,
+     "loudnessLUFS": -14.7
+    },
+    {
+     "file": "canvas-brush/canvas-brush-03.wav",
+     "take": "p0-s9971",
+     "prompt": "a sleeve slowly brushing along a canvas tent wall from outside, soft dry fabric rub, quiet night, realistic, no music",
+     "seed": 9971,
+     "startSec": 0.462,
+     "durationSec": 2.5,
+     "clap": 0.094,
+     "snrDb": 54.1,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "canvas-brush/canvas-brush-04.wav",
+     "take": "p1-s9972",
+     "prompt": "a dry soft slide of cloth across stretched tent canvas, a long gentle brush, realistic, no music",
+     "seed": 9972,
+     "startSec": 1.887,
+     "durationSec": 2.5,
+     "clap": 0.088,
+     "snrDb": 34.0,
+     "loudnessLUFS": -15.1
+    }
+   ]
+  },
+  {
+   "id": "engine-tick",
+   "kind": "sfx",
+   "files": [
+    "engine-tick/engine-tick-01.wav",
+    "engine-tick/engine-tick-02.wav",
+    "engine-tick/engine-tick-03.wav",
+    "engine-tick/engine-tick-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "engine",
+    "tick",
+    "cooling",
+    "metal"
+   ],
+   "durationSec": 5.061,
+   "prompt": [
+    "a motorcycle engine cooling down after being switched off, metal ticking slowly and pinging, quiet, outdoors by a lake, realistic, no music",
+    "hot exhaust and engine metal ticking as it cools, slow irregular ticks, quiet forest, realistic, no music"
+   ],
+   "seed": [
+    9981,
+    9982,
+    9982,
+    9982
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "engine-tick/engine-tick-01.wav",
+     "take": "p1-s9981",
+     "prompt": "hot exhaust and engine metal ticking as it cools, slow irregular ticks, quiet forest, realistic, no music",
+     "seed": 9981,
+     "startSec": 1.646,
+     "durationSec": 6.0,
+     "clap": 0.042,
+     "snrDb": 29.7,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "engine-tick/engine-tick-02.wav",
+     "take": "p1-s9982",
+     "prompt": "hot exhaust and engine metal ticking as it cools, slow irregular ticks, quiet forest, realistic, no music",
+     "seed": 9982,
+     "startSec": 0.964,
+     "durationSec": 4.122,
+     "clap": -0.022,
+     "snrDb": 25.9,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "engine-tick/engine-tick-03.wav",
+     "take": "p1-s9982",
+     "prompt": "hot exhaust and engine metal ticking as it cools, slow irregular ticks, quiet forest, realistic, no music",
+     "seed": 9982,
+     "startSec": 5.233,
+     "durationSec": 2.426,
+     "clap": -0.082,
+     "snrDb": 27.7,
+     "loudnessLUFS": -21.7
+    },
+    {
+     "file": "engine-tick/engine-tick-04.wav",
+     "take": "p0-s9982",
+     "prompt": "a motorcycle engine cooling down after being switched off, metal ticking slowly and pinging, quiet, outdoors by a lake, realistic, no music",
+     "seed": 9982,
+     "startSec": 0.0,
+     "durationSec": 6.0,
+     "clap": -0.094,
+     "snrDb": 54.3,
+     "loudnessLUFS": -15.7
+    }
+   ]
+  },
+  {
+   "id": "water-lap",
+   "kind": "sfx",
+   "files": [
+    "water-lap/water-lap-01.wav",
+    "water-lap/water-lap-02.wav",
+    "water-lap/water-lap-03.wav",
+    "water-lap/water-lap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "water",
+    "lake",
+    "lap",
+    "shore"
+   ],
+   "durationSec": 4.521,
+   "prompt": [
+    "small gentle waves lapping on a pebbly lake shore, calm, soft rhythmic water, evening, realistic, no music",
+    "a calm lake gently lapping against the shore and reeds, quiet water, birds far away, realistic, no music"
+   ],
+   "seed": [
+    9991,
+    9992,
+    9991,
+    9992
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "water-lap/water-lap-01.wav",
+     "take": "p0-s9991",
+     "prompt": "small gentle waves lapping on a pebbly lake shore, calm, soft rhythmic water, evening, realistic, no music",
+     "seed": 9991,
+     "startSec": 0.015,
+     "durationSec": 1.689,
+     "clap": -0.034,
+     "snrDb": 26.7,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "water-lap/water-lap-02.wav",
+     "take": "p0-s9992",
+     "prompt": "small gentle waves lapping on a pebbly lake shore, calm, soft rhythmic water, evening, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.0,
+     "durationSec": 7.155,
+     "clap": -0.092,
+     "snrDb": 59.7,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "water-lap/water-lap-03.wav",
+     "take": "p1-s9991",
+     "prompt": "a calm lake gently lapping against the shore and reeds, quiet water, birds far away, realistic, no music",
+     "seed": 9991,
+     "startSec": 3.289,
+     "durationSec": 1.887,
+     "clap": -0.13,
+     "snrDb": 27.1,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "water-lap/water-lap-04.wav",
+     "take": "p1-s9992",
+     "prompt": "a calm lake gently lapping against the shore and reeds, quiet water, birds far away, realistic, no music",
+     "seed": 9992,
+     "startSec": 0.0,
+     "durationSec": 7.154,
+     "clap": -0.145,
+     "snrDb": 64.9,
+     "loudnessLUFS": -24.3
+    }
+   ]
+  },
+  {
+   "id": "reeds-lap",
+   "kind": "sfx",
+   "files": [
+    "reeds-lap/reeds-lap-01.wav",
+    "reeds-lap/reeds-lap-02.wav",
+    "reeds-lap/reeds-lap-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "reeds",
+    "water",
+    "lake",
+    "dawn"
+   ],
+   "durationSec": 1.593,
+   "prompt": [
+    "wind in tall lake reeds and water lapping softly around a grassy hummock, close, dawn, realistic, no music",
+    "reeds rustling and small ripples of lake water around marsh grass, quiet, early morning, realistic, no music"
+   ],
+   "seed": [
+    10001,
+    10001,
+    10002
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "reeds-lap/reeds-lap-01.wav",
+     "take": "p0-s10001",
+     "prompt": "wind in tall lake reeds and water lapping softly around a grassy hummock, close, dawn, realistic, no music",
+     "seed": 10001,
+     "startSec": 4.095,
+     "durationSec": 1.593,
+     "clap": -0.146,
+     "snrDb": 33.0,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "reeds-lap/reeds-lap-02.wav",
+     "take": "p1-s10001",
+     "prompt": "reeds rustling and small ripples of lake water around marsh grass, quiet, early morning, realistic, no music",
+     "seed": 10001,
+     "startSec": 3.286,
+     "durationSec": 1.579,
+     "clap": -0.18,
+     "snrDb": 24.2,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "reeds-lap/reeds-lap-03.wav",
+     "take": "p1-s10002",
+     "prompt": "reeds rustling and small ripples of lake water around marsh grass, quiet, early morning, realistic, no music",
+     "seed": 10002,
+     "startSec": 2.093,
+     "durationSec": 2.688,
+     "clap": -0.244,
+     "snrDb": 31.1,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "teens-laugh-muffled",
+   "kind": "sfx",
+   "files": [
+    "teens-laugh-muffled/teens-laugh-muffled-01.wav",
+    "teens-laugh-muffled/teens-laugh-muffled-02.wav",
+    "teens-laugh-muffled/teens-laugh-muffled-03.wav",
+    "teens-laugh-muffled/teens-laugh-muffled-04.wav"
+   ],
+   "gain": 0.45,
+   "tags": [
+    "laugh",
+    "teens",
+    "tent",
+    "muffled"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "four teenagers laughing quietly inside a canvas tent, heard from outside and far away, muffled through fabric, giggles, night, realistic, no music",
+    "muffled young voices laughing and giggling inside a tent, distant, through canvas, no words, realistic, no music"
+   ],
+   "seed": [
+    10011,
+    10011,
+    10012,
+    10012
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "teens-laugh-muffled/teens-laugh-muffled-01.wav",
+     "take": "p1-s10011",
+     "prompt": "muffled young voices laughing and giggling inside a tent, distant, through canvas, no words, realistic, no music",
+     "seed": 10011,
+     "startSec": 4.493,
+     "durationSec": 2.792,
+     "clap": 0.218,
+     "snrDb": 30.0,
+     "loudnessLUFS": -16.7
+    },
+    {
+     "file": "teens-laugh-muffled/teens-laugh-muffled-02.wav",
+     "take": "p0-s10011",
+     "prompt": "four teenagers laughing quietly inside a canvas tent, heard from outside and far away, muffled through fabric, giggles, night, realistic, no music",
+     "seed": 10011,
+     "startSec": 0.227,
+     "durationSec": 4.0,
+     "clap": 0.198,
+     "snrDb": 53.3,
+     "loudnessLUFS": -15.7
+    },
+    {
+     "file": "teens-laugh-muffled/teens-laugh-muffled-03.wav",
+     "take": "p1-s10012",
+     "prompt": "muffled young voices laughing and giggling inside a tent, distant, through canvas, no words, realistic, no music",
+     "seed": 10012,
+     "startSec": 0.041,
+     "durationSec": 4.0,
+     "clap": 0.202,
+     "snrDb": 35.2,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "teens-laugh-muffled/teens-laugh-muffled-04.wav",
+     "take": "p0-s10012",
+     "prompt": "four teenagers laughing quietly inside a canvas tent, heard from outside and far away, muffled through fabric, giggles, night, realistic, no music",
+     "seed": 10012,
+     "startSec": 0.307,
+     "durationSec": 4.0,
+     "clap": 0.181,
+     "snrDb": 77.4,
+     "loudnessLUFS": -16.9
     }
    ]
   }

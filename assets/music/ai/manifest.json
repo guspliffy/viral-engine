@@ -12623,7 +12623,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8511,
@@ -12831,7 +12831,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8551,
@@ -15368,6 +15368,165 @@
      "durationSec": 10.0,
      "generatedSec": 10.0,
      "clap": -0.039,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kantele-warm",
+   "kind": "music",
+   "files": [
+    "kantele-warm/kantele-warm-01.ogg",
+    "kantele-warm/kantele-warm-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "60 BPM, D minor pentatonic. A solo Finnish kantele, plucked zither strings, a slow warm phrase of five notes, sparse with long silences, summer evening by a lake, gentle and bittersweet, a little ring and room. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score.",
+    "A single plucked Finnish kantele playing a quiet simple five note folk phrase in D minor pentatonic, slow, warm, nostalgic, evening, very sparse. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9812,
+    9811
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kantele-warm/kantele-warm-01.ogg",
+     "seed": 9812,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kantele-warm/kantele-warm-02.ogg",
+     "seed": 9811,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kantele-cold",
+   "kind": "music",
+   "files": [
+    "kantele-cold/kantele-cold-01.ogg",
+    "kantele-cold/kantele-cold-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "60 BPM, D minor pentatonic. A solo Finnish kantele, a few single plucked notes far apart, cold, thin and lonely, night, long silences, uneasy, dry and quiet. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score.",
+    "One Finnish kantele playing only three or four isolated plucked notes in D minor, hollow and cold, a lake at night, with long empty gaps. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9822,
+    9821
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kantele-cold/kantele-cold-01.ogg",
+     "seed": 9822,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kantele-cold/kantele-cold-02.ogg",
+     "seed": 9821,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "jouhikko",
+   "kind": "music",
+   "files": [
+    "jouhikko/jouhikko-01.ogg",
+    "jouhikko/jouhikko-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A Finnish jouhikko bowed lyre, one long rough scrape of a horsehair bow across the strings, harsh and raspy, a gritty eerie drone with a sliding pitch, then silence, D minor, about two seconds. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score.",
+    "A single rough bowed scrape on a Finnish jouhikko, coarse horsehair, scratchy, eerie and menacing, sliding down in pitch, short, then silence. No vocals. No synth. Recorded instruments, close-recorded, cinematic true crime documentary score."
+   ],
+   "seed": [
+    9831,
+    9832
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "jouhikko/jouhikko-01.ogg",
+     "seed": 9831,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.189,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "jouhikko/jouhikko-02.ogg",
+     "seed": 9832,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.032,
      "loudnessLUFS": -16.0
     }
    ]
