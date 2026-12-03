@@ -177,6 +177,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache] [--snap <id> | --live]
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
 - contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
+- cutcheck.mjs: node tools/svg2d/cutcheck.mjs <board.mjs> (run from the repo root, like the board)
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
 - handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)

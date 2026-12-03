@@ -434,7 +434,10 @@ has passed it. The order:
    movable prop (`logProp`), each surface it rests on (`logSurface`) and each foot (`logFoot`), lib/contacts.mjs.
    Contacts are computed, not placed (Jonny 3 Dec): `gripTarget` (wrist from the prop's grip point), `heldProp` (prop from the
    hand's grip point), `restOn` (base on a `surface`), `plantFeet` (feet from the body's travel; `stopAt` ends a walk with both
-   feet down). They log themselves, so contactcheck judges them with no extra call.
+   feet down). They log themselves, so contactcheck judges them with no extra call. `tools/svg2d/cutcheck.mjs` compares both
+   sides of every cut from the same logs (3 Dec; pops at cuts 25 %, and motioncheck's CUT_POP only sees one-frame spikes):
+   CUT_HOLDER, CUT_STATE (give a prop `state`), CUT_GONE / CUT_NEW, CUT_POSE, CUT_REACH, CUT_TILT; a cut to a new moment gets
+   `cut: "time"` on its TIMELINE shot. Give every hand, arm and head an owner, or nothing pairs across the cut.
    PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
    blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
    director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.
