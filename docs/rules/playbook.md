@@ -31,6 +31,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Models: director Opus 5.5 xhigh; Fable 5.2 xhigh only for people/creature design and its check; Sonnet 5.5 high builders, max 3 at once; never spawn an agent without a model [W Roles; IN FORCE]
 - Builders write all the code (board, rigs, sets, sound, fixes) from a filled spec; the director decides and reviews; a builder that would guess asks [C; SPEC; ON TRIAL since 2 Dec: the next new video]
 - A fresh small context per phase; the director keeps decisions and reads sheets, not code; NOTES.md is the hand-over [C rule 1; ON TRIAL since 2 Dec: thread mostly under ~180k per step]
+- Agents hand back at 120k (hook), never wait over 270 s in the foreground (hook), are not resumed after 5 min idle; phase helpers are `helper`, Fable `creative-director` (1-hour cache), Opus specs and Sonnet codes; foreground spawn when the next step waits on the agent [C "Common waste"; ON TRIAL since 3 Dec: the next new video]
 - No fixed budget; trial mark ~$40 per posted minute with Sol round 1 and Jonny's verdict no worse [C; ON TRIAL since 2 Dec]
 - Four videos may run side by side; one heavy job at a time inside a thread and on Jonny's PC; Sol sessions run in parallel [W "Several videos overnight"; m:sol-runs-parallel; IN FORCE]
 - Never trade quality for a count or skip a check to improve one [W loop; IN FORCE]
@@ -54,6 +55,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - One cause-and-effect chain "X, so Y, so Z" to the last frame; no "and then", time jump or card; "but"/"therefore" written between beats; every cause on screen first [S1; W "story chain"; IN FORCE]
 - Clear images: each beat one action a child could name; every strange thing pays off or goes; say the motive aloud; Q&A exchanges ≤3 lines [S1; S2; IN FORCE]
 - Llorona lessons (check table, crime + folklore): never leave the danger for backstory (one line); build around one moment worth sending; the climax pays off the rule and the threat reaches the hero; the fascinating idea early; something hidden early returns in the last shot; the hero acts, no luck; after the turn a live danger sign in every shot, camera never pulls back; cut boring parts, never aim at a runtime [m:llorona-tension-lessons-1-8 (memory only); IN FORCE since 29 Nov]
+- Channel read 3 Dec: ending inside the story (no "So tonight", no epilogue; crime facts at ~70-80 %), threat or its sign in every shot to 10 s with name/place/date only as captions over it, danger close to a person, second hook at 10-20 s for crime 100 s+, stay within 120 s for now [story.md section 1 + 2; IN FORCE since 3 Dec]
 - Rehook every 15-20 s (foreshadow, false relief that turns, viewer sees first), each device once [m:llorona-lessons; S1 T6; IN FORCE]
 - Tension study: question ladder (1 main + 2-3, main paid at 70-90 %, crime says what is unknown); strangeness ≤3, grounded at home by 10 s; the want by 10 s (crime victim by 20 s); 4-6 danger shots far to near, threat only traces [S1 T1-T5; ON TRIAL since 29 Nov: 3 videos, past, see end]
 - True crime: tension pass before voices; every line in the first 8 s raises the threat; frame 0 scary and moving; danger shown in more shots [m:true-crime-tension-2026-11-29 (memory only); IN FORCE]
@@ -90,6 +92,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Music fits the story's country and the scene's mood; ask Sol (high) for instruments + 2 reference scores [m:music-matches-country-and-mood (memory only); IN FORCE]
 - A music cue per shot (build, hold, silence, sting, release); first warm chord on the payoff [S4; IN FORCE]
 - Realistic sounds only; machine sounds in short bursts at half level; ambience ~0.06 under a voice [S4; O; m:burner-blasts (memory only); IN FORCE]
+- Library first: search `tools/sound/find.mjs` for every sound and music cue, generate only what has no fit (listed in NOTES.md with why), new recipes get plain ids [S4; ON TRIAL since 3 Dec]
 - -14 LUFS (-15.5 to -12.5), peak ≤-1 dBTP, lines ≥6 dB over the rest in the phone band; one score per film, levelled once at the join [O; IN FORCE]
 - Mute test before a draft goes out [S4; ON TRIAL since 15 Nov]
 
@@ -138,8 +141,10 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Jonny's panels are the target: one shot per panel; departures asked before the build [S5; WC; IN FORCE]
 - 3D potato clips only: `clip-template.mjs`, PANELS.md + staging proof + review A before builders, `qa/clear.mjs` + `qa/camfit.mjs` before layouts, holds via `grips.mjs`, 1 frame per 10 cm of hand travel, palm turns over 6-8 frames, only the director writes `allowClip` windows, grip rules 1-16 [W; WC; CG; M; IN FORCE]
 - Before the draft goes out: every body and held prop on a 1 fps sheet, a close still per contact, 15 fps strips of grabs and releases [CL; S5; IN FORCE]
-- Arm check BEFORE the draft render (Jonny, 2 Dec: "the arms should be checked even before the draft so we dont waste token on double checks"): the builder runs `node tools/svg2d/armcheck.mjs <board> --lib <lib>` right after the board is built (seconds, no render); a rig with its own arms calls `logArm`; the director fixes or marks "intended" every WARN before the first draft render, so neither Jonny nor Sol spends a look on arms [W Sol 4; ON TRIAL since 2 Dec: Sol round 1 arm items near 0 (Setagaya: 17 of 40)]
+- Arm check BEFORE the draft render (Jonny, 2 Dec: "the arms should be checked even before the draft so we dont waste token on double checks"): the builder runs `node tools/svg2d/armcheck.mjs <board> --lib <lib>` right after the board is built (seconds, no render); a rig with its own arms calls `logArm`; the director fixes or marks "intended" every WARN before the first draft render, so neither Jonny nor Sol spends a look on arms; `tools/svg2d/handcheck.mjs` the same way for hands (3 Dec; a rig with its own hands calls `logHand`) and `contactcheck.mjs` for held props, props on surfaces and planted feet (3 Dec; `logProp` / `logSurface` / `logFoot`); contacts are computed with lib/contacts.mjs `gripTarget` / `heldProp` / `restOn` / `plantFeet`, never placed by eye (Jonny 3 Dec: "sounds good"); `cutcheck.mjs` for continuity across cuts (a cut to a new moment: `cut: "time"`) [W Sol 4; ON TRIAL since 2 Dec: Sol round 1 arm items near 0 (Setagaya: 17 of 40)]
 - Precheck (also on the draft): `node tools/svg2d/precheck.mjs --scene --video --lib`; fix each finding or mark "intended: <why>" [W Sol 4; ON TRIAL since 1 Dec: next 4 videos, Sol round 1 under 15 (now 39)]
+- **Only proven moves (Jonny, 3 Dec 2026, ON TRIAL):** a body move between poses (walk, sit-to-stand, kneel, stumble, turn, reach) comes from a move already proven on a character's motion sheet (Sol-checked at design time); the shot spec names the move, not a hand-made in-between. A move the film needs that is not proven yet is built and checked on the motion sheet first, then used. Characters move as much as before. [C; ON TRIAL since 3 Dec]
+- **Builder self-check, one pass, no loops (Jonny, 3 Dec 2026, ON TRIAL):** before handing back, the builder looks at its own strips ONCE against the watch list and design-guide Part B, fixes what it finds in ONE pass, and hands back; anything still wrong after that one pass goes into the report as OPEN with its shot and time, never a second self-check round. Jonny: builders must not "run in loops and waste token before handing the work". [C; ON TRIAL since 3 Dec]
 
 ## 4. Story check with Jonny
 
@@ -152,6 +157,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 5. Sol round(s)
 
+- **Since 3 Dec (ON TRIAL from the next new video): Sol checks each part (~15 shots) right after it is built, the same builder fixes it, no Sol round after the draft unless Jonny asks, and the draft (board-render crf 17, final mix, 1.05x) is the final; details `workflow.md` "The Sol check" top box.** The lines below apply to older videos and to a round he asks for. [W Sol; ON TRIAL since 3 Dec]
+
 - Sol = GPT-6.2 Sol xhigh in Codex on Jonny's PC, own Remote Control session, never the video file [W Sol 3; IN FORCE]
 - The prompt is SOL filled: story chain with times, his notes, KNOWN AND INTENDED from PRECHECK.md, sheet and strip paths, his watch list (movement; arms, feet, heads, necks; contacts; unnatural scenes; glitches; logic), last line VERDICT [SOL; IN FORCE since 2 Dec]
 - Sol on medium/high for images and design help, xhigh only for glitch checks [m:design-questions-to-sol (memory only); IN FORCE]
@@ -163,7 +170,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 6. Final render, cover, post pack, delivery
 
-- One full render after Sol's PASS or the last fixes; a second needs a reason in DELIVERY.md; start it in the background and end the turn [W rule 7; IN FORCE]
+- New videos (3 Dec trial): his OK on the draft is the delivery, no separate full render. Older videos: one full render after Sol's PASS or the last fixes; a second needs a reason in DELIVERY.md; start it in the background and end the turn [W rule 7; IN FORCE]
 - Look at the final's contact and phone sheets yourself; no review B unless the cut changed [W 7; IN FORCE]
 - Posted speed 1.05x: `node tools/svg2d/speed.mjs <final-1x.mp4>` [P; IN FORCE since 1 Dec]
 - Covers painted in Codex from a prompt + 2-3 clean frames, never a render frame; deliver lettered + clean [P; IN FORCE since 28 Nov]
@@ -175,6 +182,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Same file to TikTok, Reels, Shorts [P; IN FORCE, see end #20]
 - Titles, merges and post packs in a short thread; open the PR when the final passed [W 7; IN FORCE]
 - The PotatoBrawl account carries the potato cast only [IDX (memory only); IN FORCE]
+- **Chores go to the clerk (Jonny, 3 Dec 2026, ON TRIAL):** cover lettering, the post pack draft, the ledger row, covers/INDEX.md, merge prep and NOTES/memory notes run in a `clerk` subagent (`.claude/agents/clerk.md`, Sonnet, medium) from a short checklist with the exact titles, numbers and paths, not in the director's thread. The director checks the post pack and posts the delivery message. [C; ON TRIAL since 3 Dec]
 
 ## 7. Improvement loop and ledger
 

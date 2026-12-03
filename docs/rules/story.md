@@ -129,6 +129,11 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
 - **Story tension study, six rules** (29 Nov, ON TRIAL on the next three new story videos: Baba Yaga draft 2,
   Hinterkaifeck draft 2, Ghost Month night; study doc https://claude.ai/artifact/B8M9MnJbyKAepnZYvTDUUF). They add to
   the spine, hook pattern, attention anchor and rehooks above; they replace nothing.
+- **Story first** (Jonny, 2 Dec 2026, ON TRIAL): the whole story is written, reviewed and locked before anything is
+  built: `docs/rules/story-first.md`.
+- **Curiosity chain** (Jonny, 2 Dec 2026, IN FORCE; makes T1 below a standing rule): retention is won by the hook and
+  the telling, not by length. The hook opens a strong curiosity gap; the outline carries a chain table (question opened,
+  where answered, the BIGGER question that answer opens) and no answer lands without a bigger open question right after it.
   - **T1 Question ladder:** the outline names the main question and 2-3 ladder questions with the second each opens
     and closes; each answer raises the next question. At most 1 main + 1 small question open in 80 s, 1 main + 2 small
     in 3 min. The main question is always paid off, at 70-90 % (an unresolved suspense story was liked about half as
@@ -149,6 +154,27 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   - Trial read: Jonny's rough-draft story check (pass = no "random", "nothing at stake" or "you lost me" note) and the
     24 h Studio curve (share of 8 s viewers still there at 30 s vs the channel's last 3 videos; pass = better on 2 of
     3, finish not below the channel median). After the third video each rule is kept, changed or dropped.
+- **Channel read 3 Dec 2026** (Jonny 3 Dec 13:50 Berlin "agree"; data and curves in
+  `analytics/2026-12-03-channel-read/README.md` in project files). IN FORCE for folklore AND true crime:
+  - **Ending inside the story:** the last shot is the story's own final beat (the creature's last move, the victim's
+    or the killer's fate in that night), then cut. It is a bit surprising but still fits the story (a last turn
+    the story planted, never a new time or situation). No "So tonight...", no YOU moment at all for now (Jonny 3 Dec
+    14:06 Berlin; Yuki-onna's in-story YOU window held, so it may come back after a test), no epilogue. Tiktik (door, "So tonight, if...") and Setagaya (case board, then
+    "check your bathroom window") lost about a third to half of their remaining viewers in the last ~6 s on BOTH
+    TikTok and Instagram; videos that end inside the story stay flat to the last frame. Replaces the 2 Dec read's
+    "the threat comes back to the viewer's house tonight".
+  - **True crime facts before the last scene:** the reward, "never caught", "still unsolved" and other facts sit at
+    ~70-80 %; the final shot stays in that night.
+  - **Danger close to a person:** the danger is already on the person or in their space (bed, room, door, their back,
+    Yuki-onna, Aufhocker), or comes straight at them in a creepy place (Night Marchers). A creepy place with no danger
+    close to someone is not enough (Hachishakusama, Ghost Month ~12 % TikTok finish).
+  - **Folklore with no real danger** (object, wish and moral tales are our TikTok bottom: 1.7-8.2 % finish): find
+    the danger inside the tale (what happens to the one who breaks the rule) and tell it from that person's night.
+  - **Length:** 90-120 s; the middle holds on both apps (Tiktik 21 % at 10 s, still 13 % at 76 s on TikTok). Learn
+    within 120 s before going longer. For crime cases of 100 s+, put a second hook at 10-20 s (Setagaya fell from 46
+    to 26 % there on TikTok): a recurring wrong detail (the unlocked door, the ice cream) that returns worse each time.
+  - **One named person** whose fate we follow, with a name and a small want early (crime always has one; folklore
+    gives the woman, the boy a name too).
 
 ## 2. The opening (first 3 seconds)
 
@@ -271,6 +297,14 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   don't look, don't answer, don't open your eyes). Command openings are allowed; the command must be about something
   the viewer really does (a seed-sweeping command lost, Strigoi). "In <country>, they call him..." is one option among
   others, not the default for every legend. Each outline offers both kinds and stars the stronger one.
+- **The threat stays in frame to 10 s** (Jonny 3 Dec 2026 "sounds good", IN FORCE, folklore and true crime): the
+  threat or its sign (eyes, hand, shadow, ladder, open window, the weapon) is in every shot until 10 s, each one
+  closer. Name, place, date and time only ever appear as captions over a threat shot, never over an empty or wide
+  setting shot. The new folklore posts lost most TikTok viewers at 4-7 s exactly where the threat left the screen
+  (Tiktik: ~4 s on an empty roof, 42 -> 24 %; Kelpie: wide "Loch Sunart, Scotland. Eleven at night.", 60 -> 26 %).
+  A real date or report may come as such a caption ("Reported in 1921..."). Fallback if it gets too still: the crime
+  C1 opening (the worst minute first, staying in that night), which passed on Axeman (10 s 37 % = 64 % of 3 s
+  viewers) and Sodder.
 
 ## 3. Narrator, voices and text
 
@@ -330,6 +364,12 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   effects only). Every beat must still read and hold on picture and sound alone; a beat that dies gets a real sound,
   a music change or a clearer picture. Say in the delivery which beats failed and what changed.
 - **Wind and room sound far under the mix** (`sound.ambience` ~0.06 with a voiceover, 0.1 without).
+- **Library first** (Jonny, 3 Dec 2026, ON TRIAL: "we should start reusing sounds for different videos if they fit
+  the scene"): every SOUND line and music cue is first searched in the library, `node tools/sound/find.mjs <words>`
+  (`--music --mood horror`, `--used` for sounds a merged video already used, so they passed Jonny's ear). A fit is
+  used as it is; soundgen makes only what has no fit, and `NOTES.md` lists each new sound with why none fit (a
+  scenario's own instruments, a creature's voice). New recipes get plain ids and tags (`night-crickets-barn`, not
+  `kr-crickets`) so the next video finds them. Seven cricket-night beds and four clock sounds were generated before this.
 - The producer judges sound by ear: name the timestamps `qa/risky.mjs` picks.
 
 ## 5. Picture and cast

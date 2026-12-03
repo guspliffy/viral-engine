@@ -20,20 +20,37 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 70 fn titleSlot(box, { captionY = 560, maxFs = 74, rows = 2, top = 190, gap = 20, x = 540, maxW = 960 } =…)
 ```
 
-### lib/limbs.mjs (21 KB)
+### lib/contacts.mjs (9 KB)
+```
+13 afn logSurface(e)
+14 afn logProp(e)
+15 afn logFoot(e)
+29 fn surface(id, a, b, o = {}) // a surface: log it and get it back, to pass to restOn / plantFeet. a -> b left to right, screen px (or o + p * k).
+31 fn along(sf, s) // the screen point s px along a surface from its a end, and the surface's slope in degrees
+41 fn restOn(o) // a prop resting on a surface: where to draw it so its base sits ON the line.
+54 fn gripTarget(o) // a hand going to a prop: the wrist position (for attachedArm's hand, or a rig's arm IK target) that puts a limbs.mjs hand's grip
+71 fn heldProp(o) // a held prop: where to draw it so ITS grip point sits in the hand's grip point, turning with the hand.
+86 fn plantFeet(o) // a walking figure's feet, from how far its body travelled along the floor: a foot stays exactly where it landed until the
+105 fn stopAt(d, o) // the nearest body position at or after d where both feet are planted (end a walk there, or a foot stays in the air)
+```
+
+### lib/limbs.mjs (24 KB)
 ```
 27 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
 38 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
-47 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
-57 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
-63 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
-82 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
-112 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
-123 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
-127 fn attachedArm(o = {})
-167 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
-179 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
-186 fn attachedNeck(o = {})
+58 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
+69 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
+74 local logLimbsHand(owner, w, ang, k, pose, extra = {})
+80 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
+90 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
+96 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
+115 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
+145 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
+156 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
+161 fn attachedArm(o = {})
+202 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
+214 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
+221 fn attachedNeck(o = {})
 ```
 
 ### lib/legend.mjs (58 KB)
@@ -157,18 +174,22 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 
 - apiindex.mjs: node tools/svg2d/apiindex.mjs --write regenerate tools/svg2d/API.md (commit it; --check fails when it is stale)
 - armcheck.mjs: node tools/svg2d/armcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
-- board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache]
+- board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache] [--snap <id> | --live]
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
+- contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
+- cutcheck.mjs: node tools/svg2d/cutcheck.mjs <board.mjs> (run from the repo root, like the board)
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
+- handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
+- lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
 - precheck.mjs: node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
 - render.mjs: node tools/svg2d/render.mjs <scene.mjs> <out.mp4> [--stills 0.5,2.5,4.8 --dir <dir>] [--from s --to s]
 - scalecheck.mjs: node tools/svg2d/scalecheck.mjs [file.mjs ...] (default: storyboards/series + tools/svg2d/lib)
 - shot.mjs: node tools/svg2d/shot.mjs <board.mjs> <shotId> [--calls] [--print]
-- solcheck.mjs: node tools/svg2d/solcheck.mjs <answer.md> <video.mp4> <outdir> [--w 270] [--step 0.1]
+- solcheck.mjs: node tools/svg2d/solcheck.mjs <answer.md> <video.mp4> <outdir> [--w 270] [--step 0.1] [--before <old draft.mp4>] [--round 1]
 - speed.mjs: node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.05] -> <final-1x>-1.05x.mp4 next to it (pitch kept)
 - strips.mjs: node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
 

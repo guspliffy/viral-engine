@@ -11602,6 +11602,3025 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "tk-01-roof",
+   "kind": "music",
+   "files": [
+    "tk-01-roof/tk-01-roof-01.ogg",
+    "tk-01-roof/tk-01-roof-02.ogg",
+    "tk-01-roof/tk-01-roof-03.ogg",
+    "tk-01-roof/tk-01-roof-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 120.1,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": true,
+   "durationSec": 7.994,
+   "prompt": [
+    "Horror film underscore, 120 BPM, D Phrygian, dry viola pizzicato pairs like ticking, a bamboo jaw harp twang on each pair, divisi violins climbing in measured tremolo mezzo-forte to forte over moving cello eighth notes, tense and creeping Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror score, Philippine kubing jaw harp plucks doubled by plucked violas, rising string tremolo, cellos moving underneath, 120 BPM, D Phrygian, something on the roof Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7601,
+    7602,
+    7601,
+    7602
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-01-roof/tk-01-roof-01.ogg",
+     "seed": 7601,
+     "durationSec": 7.999,
+     "bars": 4,
+     "bpm": 120.0,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": -0.024,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-01-roof/tk-01-roof-02.ogg",
+     "seed": 7602,
+     "durationSec": 7.988,
+     "bars": 4,
+     "bpm": 120.2,
+     "beatSpread": 0.014,
+     "steadyBeat": true,
+     "clap": -0.118,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-01-roof/tk-01-roof-03.ogg",
+     "seed": 7601,
+     "durationSec": 7.988,
+     "bars": 4,
+     "bpm": 120.2,
+     "beatSpread": 0.023,
+     "steadyBeat": true,
+     "clap": -0.014,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-01-roof/tk-01-roof-04.ogg",
+     "seed": 7602,
+     "durationSec": 16.01,
+     "bars": 8,
+     "bpm": 119.9,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": 0.085,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-02-porch",
+   "kind": "music",
+   "files": [
+    "tk-02-porch/tk-02-porch-01.ogg",
+    "tk-02-porch/tk-02-porch-02.ogg",
+    "tk-02-porch/tk-02-porch-03.ogg",
+    "tk-02-porch/tk-02-porch-04.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 61.8,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 7.604,
+   "prompt": [
+    "Gentle lullaby in F major, 6/8, 60 BPM, Filipino bandurria picking a simple tender melody, warm cello and soft viola, sunny afternoon, intimate Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender folk lullaby, bandurria mandolin-like melody over warm cello, 6/8, F major, slow and loving, slightly uneasy at the end Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7611,
+    7612,
+    7611,
+    7612
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-02-porch/tk-02-porch-01.ogg",
+     "seed": 7611,
+     "durationSec": 3.657,
+     "bars": 1,
+     "bpm": 65.6,
+     "beatSpread": 0.049,
+     "steadyBeat": true,
+     "clap": 0.171,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-02-porch/tk-02-porch-02.ogg",
+     "seed": 7612,
+     "durationSec": 11.134,
+     "bars": 3,
+     "bpm": 64.7,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": 0.054,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-02-porch/tk-02-porch-03.ogg",
+     "seed": 7611,
+     "durationSec": 12.852,
+     "bars": 3,
+     "bpm": 56.0,
+     "beatSpread": 0.092,
+     "steadyBeat": false,
+     "clap": 0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-02-porch/tk-02-porch-04.ogg",
+     "seed": 7612,
+     "durationSec": 4.075,
+     "bars": 1,
+     "bpm": 58.9,
+     "beatSpread": 0.025,
+     "steadyBeat": true,
+     "clap": -0.012,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-03-reflection",
+   "kind": "music",
+   "files": [
+    "tk-03-reflection/tk-03-reflection-01.ogg",
+    "tk-03-reflection/tk-03-reflection-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 30.0,
+   "prompt": [
+    "Unsettling string underscore, 6/8, slow, muted viola tremolo rising chromatically over spaced cello pizzicato, bass clarinet descending, a lullaby melody turned upside down on a muted violin, F minor to D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror reveal, muted solo violin plays a twisted lullaby over low strings and bass clarinet, quiet and wrong, slow 6/8, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7621,
+    7621
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-03-reflection/tk-03-reflection-01.ogg",
+     "seed": 7621,
+     "durationSec": 30.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-03-reflection/tk-03-reflection-02.ogg",
+     "seed": 7621,
+     "durationSec": 30.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.04,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-04-vigil",
+   "kind": "music",
+   "files": [
+    "tk-04-vigil/tk-04-vigil-01.ogg",
+    "tk-04-vigil/tk-04-vigil-02.ogg",
+    "tk-04-vigil/tk-04-vigil-03.ogg",
+    "tk-04-vigil/tk-04-vigil-04.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 89.8,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 84,
+   "loopable": false,
+   "durationSec": 10.687,
+   "prompt": [
+    "Night watch underscore, 84 BPM, D minor, rocking cello and viola pizzicato, a bowed violin line climbing slowly, quiet suspense, a cradle swaying Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet suspense, pizzicato low strings rocking, a lonely violin line rising, 84 BPM, D minor, waiting in the dark Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7631,
+    7632,
+    7631,
+    7632
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-04-vigil/tk-04-vigil-01.ogg",
+     "seed": 7631,
+     "durationSec": 10.67,
+     "bars": 4,
+     "bpm": 90.0,
+     "beatSpread": 0.022,
+     "steadyBeat": true,
+     "clap": -0.249,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-04-vigil/tk-04-vigil-02.ogg",
+     "seed": 7632,
+     "durationSec": 10.704,
+     "bars": 4,
+     "bpm": 89.7,
+     "beatSpread": 0.099,
+     "steadyBeat": false,
+     "clap": -0.299,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "tk-04-vigil/tk-04-vigil-03.ogg",
+     "seed": 7631,
+     "durationSec": 11.656,
+     "bars": 4,
+     "bpm": 82.4,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": -0.238,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-04-vigil/tk-04-vigil-04.ogg",
+     "seed": 7632,
+     "durationSec": 9.985,
+     "bars": 4,
+     "bpm": 96.1,
+     "beatSpread": 0.059,
+     "steadyBeat": true,
+     "clap": -0.157,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-05-far-call",
+   "kind": "music",
+   "files": [
+    "tk-05-far-call/tk-05-far-call-01.ogg",
+    "tk-05-far-call/tk-05-far-call-02.ogg",
+    "tk-05-far-call/tk-05-far-call-03.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 120.5,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 3.982,
+   "prompt": [
+    "One loud horror motif statement, 120 BPM, D Phrygian, bamboo jaw harp and plucked violas in paired attacks, cellos climbing, a horn answering, a creature calling from far away Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror sting, kubing jaw harp twang pairs, viola pizzicato, horn call, cellos rising, 120 BPM Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7641,
+    7642,
+    7641
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-05-far-call/tk-05-far-call-01.ogg",
+     "seed": 7641,
+     "durationSec": 3.971,
+     "bars": 2,
+     "bpm": 120.9,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.165,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "tk-05-far-call/tk-05-far-call-02.ogg",
+     "seed": 7642,
+     "durationSec": 3.982,
+     "bars": 2,
+     "bpm": 120.5,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.193,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "tk-05-far-call/tk-05-far-call-03.ogg",
+     "seed": 7641,
+     "durationSec": 4.423,
+     "bars": 2,
+     "bpm": 108.5,
+     "beatSpread": 0.072,
+     "steadyBeat": false,
+     "clap": -0.311,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-06-breath",
+   "kind": "music",
+   "files": [
+    "tk-06-breath/tk-06-breath-01.ogg",
+    "tk-06-breath/tk-06-breath-02.ogg",
+    "tk-06-breath/tk-06-breath-03.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 62.3,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 4.005,
+   "prompt": [
+    "Warm release, bassoon and soft bandurria sing a short tender lullaby over legato strings, F major, 6/8, 60 BPM, relief Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Brief warm cadence, bassoon melody, soft strings, gentle and safe, F major Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7651,
+    7652,
+    7652
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-06-breath/tk-06-breath-01.ogg",
+     "seed": 7651,
+     "durationSec": 4.005,
+     "bars": 1,
+     "bpm": 59.9,
+     "beatSpread": 0.036,
+     "steadyBeat": true,
+     "clap": -0.24,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-06-breath/tk-06-breath-02.ogg",
+     "seed": 7652,
+     "durationSec": 7.709,
+     "bars": 2,
+     "bpm": 62.3,
+     "beatSpread": 0.116,
+     "steadyBeat": false,
+     "clap": -0.131,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-06-breath/tk-06-breath-03.ogg",
+     "seed": 7652,
+     "durationSec": 3.355,
+     "bars": 1,
+     "bpm": 71.5,
+     "beatSpread": 0.043,
+     "steadyBeat": true,
+     "clap": -0.085,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-07-closer",
+   "kind": "music",
+   "files": [
+    "tk-07-closer/tk-07-closer-01.ogg",
+    "tk-07-closer/tk-07-closer-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 12.667,
+   "prompt": [
+    "Receding tension, quiet, one soft pair of plucked viola notes then a single slurred string phrase falling, bass clarinet descending, getting quieter to almost nothing, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very quiet suspense, strings fading out, bass clarinet low line, something is very close, pianissimo Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7661,
+    7661
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-07-closer/tk-07-closer-01.ogg",
+     "seed": 7661,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.075,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-07-closer/tk-07-closer-02.ogg",
+     "seed": 7661,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.105,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-08-claw",
+   "kind": "music",
+   "files": [
+    "tk-08-claw/tk-08-claw-01.ogg",
+    "tk-08-claw/tk-08-claw-02.ogg",
+    "tk-08-claw/tk-08-claw-03.ogg",
+    "tk-08-claw/tk-08-claw-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 119.9,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 144,
+   "loopable": false,
+   "durationSec": 7.581,
+   "prompt": [
+    "Violent horror cue, 144 BPM, sforzando viola stab with bassoon, staggered string tremolo climbing fast, cellos sliding down in even eighths, D Phrygian, a claw tearing through a roof Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Aggressive horror strings, sharp stabs, rising tremolo, contrary motion, 144 BPM, intense and scary Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7671,
+    7672,
+    7671,
+    7672
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-08-claw/tk-08-claw-01.ogg",
+     "seed": 7671,
+     "durationSec": 7.999,
+     "bars": 4,
+     "bpm": 120.0,
+     "beatSpread": 0.046,
+     "steadyBeat": true,
+     "clap": -0.226,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-08-claw/tk-08-claw-02.ogg",
+     "seed": 7672,
+     "durationSec": 8.011,
+     "bars": 4,
+     "bpm": 119.8,
+     "beatSpread": 0.028,
+     "steadyBeat": true,
+     "clap": -0.241,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-08-claw/tk-08-claw-03.ogg",
+     "seed": 7671,
+     "durationSec": 4.679,
+     "bars": 2,
+     "bpm": 102.6,
+     "beatSpread": 0.056,
+     "steadyBeat": true,
+     "clap": -0.118,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-08-claw/tk-08-claw-04.ogg",
+     "seed": 7672,
+     "durationSec": 7.163,
+     "bars": 4,
+     "bpm": 134.0,
+     "beatSpread": 0.101,
+     "steadyBeat": false,
+     "clap": -0.187,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-09-bolo",
+   "kind": "music",
+   "files": [
+    "tk-09-bolo/tk-09-bolo-01.ogg",
+    "tk-09-bolo/tk-09-bolo-02.ogg",
+    "tk-09-bolo/tk-09-bolo-03.ogg",
+    "tk-09-bolo/tk-09-bolo-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 119.8,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 144,
+   "loopable": false,
+   "durationSec": 3.529,
+   "prompt": [
+    "Climactic horror hit, timpani and bass trombone strike on a sword swing, hard string downbows, cellos racing upward into a violin scrape, then falling release, 144 BPM, D minor Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Action horror cue, timpani hits, low brass, frantic strings, then strings fall away in F minor Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7681,
+    7682,
+    7681,
+    7682
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-09-bolo/tk-09-bolo-01.ogg",
+     "seed": 7681,
+     "durationSec": 2.009,
+     "bars": 1,
+     "bpm": 119.5,
+     "beatSpread": 0.03,
+     "steadyBeat": true,
+     "clap": -0.296,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-09-bolo/tk-09-bolo-02.ogg",
+     "seed": 7682,
+     "durationSec": 2.961,
+     "bars": 2,
+     "bpm": 162.1,
+     "beatSpread": 0.071,
+     "steadyBeat": false,
+     "clap": -0.295,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-09-bolo/tk-09-bolo-03.ogg",
+     "seed": 7681,
+     "durationSec": 7.999,
+     "bars": 4,
+     "bpm": 120.0,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": -0.23,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "tk-09-bolo/tk-09-bolo-04.ogg",
+     "seed": 7682,
+     "durationSec": 4.098,
+     "bars": 2,
+     "bpm": 117.1,
+     "beatSpread": 0.1,
+     "steadyBeat": false,
+     "clap": -0.191,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-10-wait",
+   "kind": "music",
+   "files": [
+    "tk-10-wait/tk-10-wait-01.ogg",
+    "tk-10-wait/tk-10-wait-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 32.667,
+   "prompt": [
+    "Slow dread, D Phrygian, cello and bassoon exchanging drooping three-note phrases, muted violins with soft rising tremolo, long night, rubato, pianissimo Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very slow suspense underscore, muted strings, bassoon and bass clarinet, waiting all night for something that never comes Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7691,
+    7692
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-10-wait/tk-10-wait-01.ogg",
+     "seed": 7691,
+     "durationSec": 32.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.022,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-10-wait/tk-10-wait-02.ogg",
+     "seed": 7692,
+     "durationSec": 32.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.035,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-11-face",
+   "kind": "music",
+   "files": [
+    "tk-11-face/tk-11-face-01.ogg",
+    "tk-11-face/tk-11-face-02.ogg",
+    "tk-11-face/tk-11-face-03.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 120.4,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.976,
+   "prompt": [
+    "Horror reveal, violins sul ponticello tremolo climbing, a pinched high string stab, then a soft low cello slur, then violent violin sixteenths and timpani on a throw, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Jump scare strings, eerie ponticello tremolo, sharp stab, timpani hits, frantic violins, 120 to 144 BPM Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7701,
+    7702,
+    7702
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-11-face/tk-11-face-01.ogg",
+     "seed": 7701,
+     "durationSec": 7.314,
+     "bars": 4,
+     "bpm": 131.2,
+     "beatSpread": 0.098,
+     "steadyBeat": false,
+     "clap": -0.172,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-11-face/tk-11-face-02.ogg",
+     "seed": 7702,
+     "durationSec": 8.162,
+     "bars": 4,
+     "bpm": 117.6,
+     "beatSpread": 0.052,
+     "steadyBeat": true,
+     "clap": -0.137,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "tk-11-face/tk-11-face-03.ogg",
+     "seed": 7702,
+     "durationSec": 7.976,
+     "bars": 4,
+     "bpm": 120.4,
+     "beatSpread": 0.026,
+     "steadyBeat": true,
+     "clap": -0.167,
+     "loudnessLUFS": -17.1
+    }
+   ]
+  },
+  {
+   "id": "tk-12-waking",
+   "kind": "music",
+   "files": [
+    "tk-12-waking/tk-12-waking-01.ogg",
+    "tk-12-waking/tk-12-waking-02.ogg",
+    "tk-12-waking/tk-12-waking-03.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 114.8,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 96,
+   "loopable": false,
+   "durationSec": 3.889,
+   "prompt": [
+    "Release after a scream, cellos and bassoon descending, viola settling, D minor opening to C major, village lights coming on Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Calming string cadence after horror, descending cellos, resolving to major Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7711,
+    7712,
+    7711
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-12-waking/tk-12-waking-01.ogg",
+     "seed": 7711,
+     "durationSec": 3.889,
+     "bars": 2,
+     "bpm": 123.4,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": -0.226,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-12-waking/tk-12-waking-02.ogg",
+     "seed": 7712,
+     "durationSec": 4.18,
+     "bars": 2,
+     "bpm": 114.8,
+     "beatSpread": 0.069,
+     "steadyBeat": false,
+     "clap": -0.253,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-12-waking/tk-12-waking-03.ogg",
+     "seed": 7711,
+     "durationSec": 2.287,
+     "bars": 1,
+     "bpm": 104.9,
+     "beatSpread": 0.046,
+     "steadyBeat": true,
+     "clap": -0.173,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-13-morning",
+   "kind": "music",
+   "files": [
+    "tk-13-morning/tk-13-morning-01.ogg",
+    "tk-13-morning/tk-13-morning-02.ogg",
+    "tk-13-morning/tk-13-morning-03.ogg",
+    "tk-13-morning/tk-13-morning-04.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 57.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.547,
+   "prompt": [
+    "Morning lullaby, bandurria and warm strings, F major, 6/8, 60 BPM, safe and sunny, with one cold plucked note in the middle Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender folk lullaby on bandurria with strings, gentle, newborn baby, a short uneasy turn at the end Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7721,
+    7722,
+    7721,
+    7722
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-13-morning/tk-13-morning-01.ogg",
+     "seed": 7721,
+     "durationSec": 20.016,
+     "bars": 5,
+     "bpm": 60.0,
+     "beatSpread": 0.016,
+     "steadyBeat": true,
+     "clap": -0.019,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-13-morning/tk-13-morning-02.ogg",
+     "seed": 7722,
+     "durationSec": 20.004,
+     "bars": 5,
+     "bpm": 60.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.024,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-13-morning/tk-13-morning-03.ogg",
+     "seed": 7721,
+     "durationSec": 8.812,
+     "bars": 2,
+     "bpm": 54.5,
+     "beatSpread": 0.077,
+     "steadyBeat": false,
+     "clap": -0.166,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-13-morning/tk-13-morning-04.ogg",
+     "seed": 7722,
+     "durationSec": 9.091,
+     "bars": 2,
+     "bpm": 52.8,
+     "beatSpread": 0.089,
+     "steadyBeat": false,
+     "clap": -0.176,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-14-ceiling",
+   "kind": "music",
+   "files": [
+    "tk-14-ceiling/tk-14-ceiling-01.ogg",
+    "tk-14-ceiling/tk-14-ceiling-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 12.667,
+   "prompt": [
+    "Quiet final dread, muted cello and viola bowed phrase falling, D Phrygian, pianissimo, fading Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Soft ominous strings fading to nothing, night, bedroom Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7731,
+    7731
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-14-ceiling/tk-14-ceiling-01.ogg",
+     "seed": 7731,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.023,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "tk-14-ceiling/tk-14-ceiling-02.ogg",
+     "seed": 7731,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.069,
+     "loudnessLUFS": -17.7
+    }
+   ]
+  },
+  {
+   "id": "bs-p01",
+   "kind": "music",
+   "files": [
+    "bs-p01/bs-p01-01.ogg",
+    "bs-p01/bs-p01-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "Close-recorded acoustic cello and viola with a single D uilleann-pipe chanter. Quarter = 80, D Phrygian, p to mp and back to p. Immediate dry bowed G3, short staggered notes, cold and urgent. Thin sharply at 7.0 s. At 9.2 s play one detached chanter D5 for 0.30 s, followed by open space. Chanter only with drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8501,
+    8504
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p01/bs-p01-01.ogg",
+     "seed": 8501,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.08,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p01/bs-p01-02.ogg",
+     "seed": 8504,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.124,
+     "loudnessLUFS": -15.9
+    }
+   ]
+  },
+  {
+   "id": "bs-p02",
+   "kind": "music",
+   "files": [
+    "bs-p02/bs-p02-01.ogg",
+    "bs-p02/bs-p02-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8511,
+    8513
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p02/bs-p02-01.ogg",
+     "seed": 8511,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.079,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p02/bs-p02-02.ogg",
+     "seed": 8513,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.077,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p03",
+   "kind": "music",
+   "files": [
+    "bs-p03/bs-p03-01.ogg",
+    "bs-p03/bs-p03-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close acoustic cello, viola and D uilleann-pipe chanter, quarter = 80, D Phrygian, pp to p. Two low short string responses with air between them, as if someone has recognised a sound. At 5.0 s play chanter D5 eighth then E-flat5 eighth with clean tongueless breaks and a dry stop. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8522,
+    8521
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p03/bs-p03-01.ogg",
+     "seed": 8522,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.013,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p03/bs-p03-02.ogg",
+     "seed": 8521,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.056,
+     "loudnessLUFS": -15.7
+    }
+   ]
+  },
+  {
+   "id": "bs-p04",
+   "kind": "music",
+   "files": [
+    "bs-p04/bs-p04-01.ogg",
+    "bs-p04/bs-p04-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close acoustic chamber strings, cello and viola leading with short low bows. Quarter = 80, D Phrygian, pp to mp. Something is circling the cottage. Move through D4, E-flat4, C4 and A3. Start with about 1.2 s between attacks and compress to about 0.5 s, then release into a clean gap by 6.4 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8531,
+    8534
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p04/bs-p04-01.ogg",
+     "seed": 8531,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.081,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p04/bs-p04-02.ogg",
+     "seed": 8534,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.07,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p05",
+   "kind": "music",
+   "files": [
+    "bs-p05/bs-p05-01.ogg",
+    "bs-p05/bs-p05-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic viola and cello, quarter = 80, D Phrygian, p to mp. Two short, agitated strokes on G3 and E-flat4 in the first second, as hands rush to the fire. Give the strokes distinct attacks and choke all resonance by 1.1 s. Leave empty edit space after the phrase. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8544,
+    8543
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p05/bs-p05-01.ogg",
+     "seed": 8544,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.058,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p05/bs-p05-02.ogg",
+     "seed": 8543,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.081,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p06",
+   "kind": "music",
+   "files": [
+    "bs-p06/bs-p06-01.ogg",
+    "bs-p06/bs-p06-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8551,
+    8554
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p06/bs-p06-01.ogg",
+     "seed": 8551,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.125,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p06/bs-p06-02.ogg",
+     "seed": 8554,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.138,
+     "loudnessLUFS": -15.9
+    }
+   ]
+  },
+  {
+   "id": "bs-p07",
+   "kind": "music",
+   "files": [
+    "bs-p07/bs-p07-01.ogg",
+    "bs-p07/bs-p07-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Close dry acoustic chamber strings, first and second violins, viola and cello. Quarter = 80, D Phrygian, f for one menacing 0.20 s down-bow stab at the start. Voice D4, E-flat4, A4 and D5 across the quartet. Cut the bow and room hard, leaving silence after the stab. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8564,
+    8562
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p07/bs-p07-01.ogg",
+     "seed": 8564,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.008,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p07/bs-p07-02.ogg",
+     "seed": 8562,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p08",
+   "kind": "music",
+   "files": [
+    "bs-p08/bs-p08-01.ogg",
+    "bs-p08/bs-p08-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Solo acoustic Irish fiddle, 3/4, quarter = 80, D major, p. A warm, relieved lullaby, with the first note played against open D4. Start at the head with D5 eighth, E5 eighth, F-sharp5 quarter, D5 quarter. Release gently by 2.25 s and leave clean space. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8571,
+    8574
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p08/bs-p08-01.ogg",
+     "seed": 8571,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.045,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p08/bs-p08-02.ogg",
+     "seed": 8574,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.061,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p09",
+   "kind": "music",
+   "files": [
+    "bs-p09/bs-p09-01.ogg",
+    "bs-p09/bs-p09-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "Close acoustic viola and cello, quarter = 80, D Phrygian, pp to mp back to pp. Leave space at the head for a far sound, then short, changing-pitch phrases gain urgency after about 2.4 s. Thin by 4.2 s as the feeling turns inward. At 7.0 s play only a short cello A3 and let it go. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8583,
+    8582
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p09/bs-p09-01.ogg",
+     "seed": 8583,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.021,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "bs-p09/bs-p09-02.ogg",
+     "seed": 8582,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.019,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p10",
+   "kind": "music",
+   "files": [
+    "bs-p10/bs-p10-01.ogg",
+    "bs-p10/bs-p10-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Dry acoustic cello, D uilleann-pipe chanter and solo Irish fiddle, 3/4, quarter = 80, pp to p to pp. Tender and grave. Short cello entrance. At 0.60 s play chanter D5 eighth, E-flat5 eighth, A4 quarter in D Phrygian. At 4.20 s both soloists play D5 eighth together, chanter releases, and fiddle alone plays E5 eighth, F-sharp5 quarter, D5 quarter in D major. Leave a gap, then offer a separate soft fiddle D5 and two spaced quiet cello notes for the vigil. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8594,
+    8591
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p10/bs-p10-01.ogg",
+     "seed": 8594,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.097,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p10/bs-p10-02.ogg",
+     "seed": 8591,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.1,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p11",
+   "kind": "music",
+   "files": [
+    "bs-p11/bs-p11-01.ogg",
+    "bs-p11/bs-p11-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic viola and D uilleann-pipe chanter, 3/4, quarter = 80, D Phrygian, pp. Cold evidence at daybreak. Start with a dry viola A4, about 0.18 s. At 0.25 s enter with chanter D5 eighth, E-flat5 eighth, A4 quarter, D5 quarter. One statement, then clean space. Drones and regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8604,
+    8602
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p11/bs-p11-01.ogg",
+     "seed": 8604,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "bs-p11/bs-p11-02.ogg",
+     "seed": 8602,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.059,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "bs-p12",
+   "kind": "music",
+   "files": [
+    "bs-p12/bs-p12-01.ogg",
+    "bs-p12/bs-p12-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Dry acoustic cello pizzicato and one viola bow stroke, quarter = 80, D Phrygian, pp to p. Bare and uneasy, with the space of a wet street. Two isolated plucks on A3 and E-flat4, then a short detached viola D4 at about 2.6 s. Release promptly and leave room for the final spoken warning. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    8612,
+    8614
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "bs-p12/bs-p12-01.ogg",
+     "seed": 8612,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.116,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "bs-p12/bs-p12-02.ogg",
+     "seed": 8614,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.159,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m01",
+   "kind": "music",
+   "files": [
+    "kr-m01/kr-m01-01.ogg",
+    "kr-m01/kr-m01-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Sparse chamber horror underscore, 100 BPM, 4/4, D with flat second and flat fifth (E-flat, A-flat). A short motif: cello and bass trombone in unison play D, A-flat, rest, E-flat, with a rusty iron bell struck and choked on the first notes, then long gaps of silence, one choked iron bell answering a short viola E-flat, cello bow strokes D, E-flat, A-flat with an iron chain rattling on alternate eighths, a dead silent gap in the middle, two soft cello and viola eighths at the end. Quiet, creeping, a creature on the stairs. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror cue, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Bass trombone and cello in unison on a three-note creeping motif, rusty iron hand bells choked short, short viola E-flat, iron chain links dragging, cello short bow strokes climbing, lots of rests and one full stop of silence, mezzo-piano. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8412,
+    8411
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m01/kr-m01-01.ogg",
+     "seed": 8412,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m01/kr-m01-02.ogg",
+     "seed": 8411,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.119,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m02",
+   "kind": "music",
+   "files": [
+    "kr-m02/kr-m02-01.ogg",
+    "kr-m02/kr-m02-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 18.8,
+   "prompt": [
+    "Gentle alpine Advent scene turning uneasy, 75 BPM, 3/4, D major. One mezzo-forte horn and viola open fifth D and A attack, then a close finger-plucked concert zither plays a small rising tune D, F-sharp, A, D, stopped on beat three, then sparse open D and A zither plucks with long silences, one soft chain stroke with a short horn D at the end. Piano, intimate. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet Alpine folk chamber music in D major, 75 BPM, slow waltz feel, close plucked concert zither carrying a tiny Advent tune, a single warm horn open fifth, soft viola, spaced plucks, a single metallic chain clink, room for narration. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8422,
+    8421
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m02/kr-m02-01.ogg",
+     "seed": 8422,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.098,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m02/kr-m02-02.ogg",
+     "seed": 8421,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.122,
+     "loudnessLUFS": -15.8
+    }
+   ]
+  },
+  {
+   "id": "kr-m03",
+   "kind": "music",
+   "files": [
+    "kr-m03/kr-m03-01.ogg",
+    "kr-m03/kr-m03-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 8.4,
+   "prompt": [
+    "One single distant rusty iron bell stroke over a clipped low cello E-flat bow stroke, 100 BPM, D with flat second and flat fifth (E-flat, A-flat), piano, dark, short decay and then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A lone far-away iron bell and a short cello E-flat note, then silence, horror sting, quiet. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8431,
+    8432
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m03/kr-m03-01.ogg",
+     "seed": 8431,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.041,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "kr-m03/kr-m03-02.ogg",
+     "seed": 8432,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m04",
+   "kind": "music",
+   "files": [
+    "kr-m04/kr-m04-01.ogg",
+    "kr-m04/kr-m04-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 18.8,
+   "prompt": [
+    "Sparse chamber music, 75 BPM, 3/4, D major then D minor then D major again. Strings drop out, a single soft concert zither D, one pizzicato viola F over a low cello D, then zither D and F as two separate plucks with silence between, then a falling zither line F-sharp, E, D over a soft cello A that releases. Pianissimo, guilt, gentle, a lantern walking away. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very quiet Alpine zither phrases with long rests, close finger-plucked, a pizzicato viola note, a low cello, 75 BPM, D major turning D minor and back to D major, solemn and tender. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8441,
+    8442
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m04/kr-m04-01.ogg",
+     "seed": 8441,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m04/kr-m04-02.ogg",
+     "seed": 8442,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.042,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m05",
+   "kind": "music",
+   "files": [
+    "kr-m05/kr-m05-01.ogg",
+    "kr-m05/kr-m05-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 10.8,
+   "prompt": [
+    "One loud full creature motif then a dry stop, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Cello and bass trombone in unison play D, A-flat, rest, E-flat with a rusty iron bell hit, mezzo-piano, then two short falling cello notes E-flat, D against two quiet iron chain strokes, dying away to silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror sting with bass trombone and cello in unison, rusty bell struck and choked, short dry tail, then two quiet chain clinks and two falling cello notes, 100 BPM. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8451,
+    8452
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m05/kr-m05-01.ogg",
+     "seed": 8451,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.201,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m05/kr-m05-02.ogg",
+     "seed": 8452,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.239,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m06",
+   "kind": "music",
+   "files": [
+    "kr-m06/kr-m06-01.ogg",
+    "kr-m06/kr-m06-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 9.2,
+   "prompt": [
+    "Two soft zither chords only, A dominant seventh then D major, 75 BPM, pianissimo, the D chord settles and stops. Close finger-plucked concert zither, tender reassurance. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A single quiet concert zither cadence, A7 chord resolving to a D major chord, gentle, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8461,
+    8462
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m06/kr-m06-01.ogg",
+     "seed": 8461,
+     "durationSec": 9.2,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.027,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m06/kr-m06-02.ogg",
+     "seed": 8462,
+     "durationSec": 9.2,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.033,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "kr-m07",
+   "kind": "music",
+   "files": [
+    "kr-m07/kr-m07-01.ogg",
+    "kr-m07/kr-m07-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 25.2,
+   "prompt": [
+    "Chamber horror build, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). The creature motif D, A-flat, rest, E-flat on cello with its upper octave on viola, saved iron, a rest at the threshold, bass clarinet and cello alternating short D and E-flat, two dry viola down-bows A-flat and E-flat spaced apart with silence, then cello D, A-flat answered by viola E-flat, alternating cello and viola eighths with rests, finally measured rising violin tremolo A-flat to A natural over cello D to E-flat, growing mezzo-forte. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Slow creeping string tension, 100 BPM, cello and viola trading short notes on D, E-flat and A-flat with rests between cells, bass clarinet shadowing the cello, dry down-bow viola attacks near the face, ending in a rising measured violin tremolo, a monster in the hall. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8471,
+    8472
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m07/kr-m07-01.ogg",
+     "seed": 8471,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m07/kr-m07-02.ogg",
+     "seed": 8472,
+     "durationSec": 25.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.114,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m08",
+   "kind": "music",
+   "files": [
+    "kr-m08/kr-m08-01.ogg",
+    "kr-m08/kr-m08-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 150.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 150,
+   "loopable": false,
+   "durationSec": 12.4,
+   "prompt": [
+    "Fast horror charge, 150 BPM, D with flat second and flat fifth (E-flat, A-flat). A compressed creature motif forte attack falling to piano: cello and bass trombone in unison, rusty bell strokes, viola octave on the final E-flat, then descending violin and viola spiccato sixteenth notes E-flat, D, A-flat, E-flat with a bass drum hit and a low bowed double bass E-flat on the first bow attack, a dry chain stroke, then rising cello and viola sixteenths, cut off mid-run. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Orchestral horror rush, 150 BPM, descending violin and viola spiccato sixteenths, bass drum, bowed double bass, bass trombone tongued attacks, rusty iron bells, chain stroke, rising cello run that stops abruptly. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8482,
+    8481
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m08/kr-m08-01.ogg",
+     "seed": 8482,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 150.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.177,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m08/kr-m08-02.ogg",
+     "seed": 8481,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 150.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.192,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "kr-m09",
+   "kind": "music",
+   "files": [
+    "kr-m09/kr-m09-01.ogg",
+    "kr-m09/kr-m09-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 13.2,
+   "prompt": [
+    "Uneven slow procession, 100 BPM, D with flat second and flat fifth (E-flat, A-flat) turning to D major. Pizzicato cello and soft horn trade two bars of the creature motif D, A-flat, rest, E-flat, one iron chain stroke and a short D timpani hit with a bowed viola on the jerk, then one soft viola and cello D, A, F-sharp chord, pianissimo, released within a second. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet stalking chamber music, pizzicato cello, soft horn answering, a single chain clank, one dull timpani hit, bowed viola, then a gentle D major chord fading out, 100 BPM. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8491,
+    8492
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m09/kr-m09-01.ogg",
+     "seed": 8491,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.031,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m09/kr-m09-02.ogg",
+     "seed": 8492,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.094,
+     "loudnessLUFS": -16.3
+    }
+   ]
+  },
+  {
+   "id": "kr-m10",
+   "kind": "music",
+   "files": [
+    "kr-m10/kr-m10-01.ogg",
+    "kr-m10/kr-m10-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 18.8,
+   "prompt": [
+    "Warm zither lullaby that breaks, 75 BPM, 3/4. Close concert zither plays one rising Advent tune D, F-sharp, A, D in D major, then the tune turned upside down in D minor, dry hand-damped plucks with a missing note, one short cello D, E-flat answer, then one dry iron chain stroke and silence. Pianissimo, a child holding a chain at night. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender Alpine zither tune in D major that turns minor and broken, dry damped plucks, a gap where a note should be, a low cello answer, a single chain clink, 75 BPM, sparse and quiet. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8502,
+    8501
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m10/kr-m10-01.ogg",
+     "seed": 8502,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.184,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m10/kr-m10-02.ogg",
+     "seed": 8501,
+     "durationSec": 18.8,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.251,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m11",
+   "kind": "music",
+   "files": [
+    "kr-m11/kr-m11-01.ogg",
+    "kr-m11/kr-m11-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 75.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 75,
+   "loopable": false,
+   "durationSec": 12.4,
+   "prompt": [
+    "One complete small Advent tune on close concert zither, D, F-sharp, A, D, 75 BPM, D major, warm, with a soft cello A arriving on the top D, the phrase finishes and rings, pink morning. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A single warm plucked zither phrase rising to a high D with a soft low cello note under it, gentle sunrise, D major, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8512,
+    8511
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m11/kr-m11-01.ogg",
+     "seed": 8512,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m11/kr-m11-02.ogg",
+     "seed": 8511,
+     "durationSec": 12.4,
+     "bars": 0,
+     "bpm": 75.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.078,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m12",
+   "kind": "music",
+   "files": [
+    "kr-m12/kr-m12-01.ogg",
+    "kr-m12/kr-m12-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 10.8,
+   "prompt": [
+    "One distant rusty iron bell with a short cello E-flat and its viola octave, 100 BPM, D with flat second and flat fifth (E-flat, A-flat), pianissimo, the answer decays into stillness. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A far-off iron bell, a quiet bowed cello E-flat and viola octave, empty and cold, then decay into silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8521,
+    8522
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m12/kr-m12-01.ogg",
+     "seed": 8521,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.064,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m12/kr-m12-02.ogg",
+     "seed": 8522,
+     "durationSec": 10.8,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.109,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "kr-m13",
+   "kind": "music",
+   "files": [
+    "kr-m13/kr-m13-01.ogg",
+    "kr-m13/kr-m13-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 13.2,
+   "prompt": [
+    "Approaching rhythmic metal, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Rusty iron bells, an iron chain and pizzicato cello play the creature rhythm D, A-flat, rest, E-flat, attacks coming closer and louder, a short horn answer on E-flat, then two short viola D strokes, an E-flat answer, and one dry chain stroke with a clipped viola E-flat choked short. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror build outside a door, iron bells and chain links ringing on a creeping rhythm, pizzicato cello, a short horn answer, two short viola notes, then one clipped viola note and a chain clank, 100 BPM, piano rising to mezzo-piano. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    8531,
+    8532
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "kr-m13/kr-m13-01.ogg",
+     "seed": 8531,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.276,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "kr-m13/kr-m13-02.ogg",
+     "seed": 8532,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.304,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "hr-p01",
+   "kind": "music",
+   "files": [
+    "hr-p01/hr-p01-01.ogg",
+    "hr-p01/hr-p01-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.5,
+   "prompt": [
+    "Dry upright piano E3 tick then a bowed cello and double bass swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start on a close, dry upright-piano E3 tick, with space to hard-cut its tail. Bring back the sparse E3 and B-flat3 clock. Then grow one bowed cello and double-bass siege swell and end with a clean bow release. Severe and compressed.",
+    "Dry upright piano E3 tick then a bowed cello and double bass swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. A single close dry upright piano note E3, silence, sparse clock-like piano notes E and B flat, then one low bowed cello and double bass crescendo that releases cleanly. Tense, severe."
+   ],
+   "seed": [
+    14001,
+    14001
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p01/hr-p01-01.ogg",
+     "seed": 14001,
+     "durationSec": 6.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.056,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "hr-p01/hr-p01-02.ogg",
+     "seed": 14001,
+     "durationSec": 6.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.043,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.5
+  },
+  {
+   "id": "hr-p02",
+   "kind": "music",
+   "files": [
+    "hr-p02/hr-p02-01.ogg",
+    "hr-p02/hr-p02-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.2,
+   "prompt": [
+    "A clipped bandoneon D4 then a soft upright piano clock. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Open cold with one clipped bandoneon D4. Leave space behind it, then resume the soft upright-piano clock. Add one muted viola pizzicato. Increase the pressure through articulation and end in a hard mute.",
+    "A clipped bandoneon D4 then a soft upright piano clock. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One short clipped bandoneon note, silence, quiet ticking upright piano notes, a muted viola pizzicato, growing pressure with short articulated strings, then a sudden hard stop."
+   ],
+   "seed": [
+    14011,
+    14011
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p02/hr-p02-01.ogg",
+     "seed": 14011,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.001,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "hr-p02/hr-p02-02.ogg",
+     "seed": 14011,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.009,
+     "loudnessLUFS": -16.3
+    }
+   ],
+   "targetSec": 7.2
+  },
+  {
+   "id": "hr-p03",
+   "kind": "music",
+   "files": [
+    "hr-p03/hr-p03-01.ogg",
+    "hr-p03/hr-p03-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 5.6,
+   "prompt": [
+    "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start low with two spaced cello and viola pizzicati, close enough to feel like a heartbeat. Leave an opening, then let cello and double bass make one measured bowed swell. Pull the bows away cleanly.",
+    "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Two low plucked cello and viola notes like a heartbeat, a gap, then one measured bowed cello and double bass swell that ends with a clean release."
+   ],
+   "seed": [
+    14021,
+    14021
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p03/hr-p03-01.ogg",
+     "seed": 14021,
+     "durationSec": 5.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.074,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p03/hr-p03-02.ogg",
+     "seed": 14021,
+     "durationSec": 5.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.094,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 5.6
+  },
+  {
+   "id": "hr-p04",
+   "kind": "music",
+   "files": [
+    "hr-p04/hr-p04-01.ogg",
+    "hr-p04/hr-p04-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.4,
+   "prompt": [
+    "One quiet upright piano E3 then a restrained piano and cello pizzicato figure. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Open with one quiet upright-piano E3 and let its short decay fall into a silent beat. Then begin a restrained piano and cello-pizzicato figure with holes in it. Tighten the attacks and stop clean.",
+    "One quiet upright piano E3 then a restrained piano and cello pizzicato figure. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One quiet piano note, a pause, then a sparse restrained figure of upright piano and plucked cello with gaps between notes, attacks getting tighter, then a clean stop."
+   ],
+   "seed": [
+    14031,
+    14031
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p04/hr-p04-01.ogg",
+     "seed": 14031,
+     "durationSec": 6.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p04/hr-p04-02.ogg",
+     "seed": 14031,
+     "durationSec": 6.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.4
+  },
+  {
+   "id": "hr-p05",
+   "kind": "music",
+   "files": [
+    "hr-p05/hr-p05-01.ogg",
+    "hr-p05/hr-p05-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.7,
+   "prompt": [
+    "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Leave space at the head. Answer with a soft, cool bandoneon A3 and a quick release. Then bring in the dry E3 and B-flat3 upright-piano clock and one low double-bass pluck. End on an unfinished pulse.",
+    "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Silence, then one soft cool bandoneon note A and a quick release, then dry ticking upright piano notes E and B flat, one low plucked double bass note, an unfinished pulse that stops."
+   ],
+   "seed": [
+    14041,
+    14041
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p05/hr-p05-01.ogg",
+     "seed": 14041,
+     "durationSec": 6.7,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.024,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "hr-p05/hr-p05-02.ogg",
+     "seed": 14041,
+     "durationSec": 6.7,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.028,
+     "loudnessLUFS": -16.1
+    }
+   ],
+   "targetSec": 6.7
+  },
+  {
+   "id": "hr-p06",
+   "kind": "music",
+   "files": [
+    "hr-p06/hr-p06-01.ogg",
+    "hr-p06/hr-p06-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.5,
+   "prompt": [
+    "Close piano and irregular string pizzicato thinning to one cello pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Begin with close piano and irregular string pizzicato, with space for gaps. Thin to one cello pluck, then let the rhythm ease. Play a very short, cool D and A in cello and viola. Finish by gathering a little bow pressure into a swell.",
+    "Close piano and irregular string pizzicato thinning to one cello pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Irregular plucked strings and close upright piano with gaps, thinning to a single cello pluck, a very short cool cello and viola D and A, then a little rising bow pressure."
+   ],
+   "seed": [
+    14051,
+    14051
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p06/hr-p06-01.ogg",
+     "seed": 14051,
+     "durationSec": 7.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.011,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p06/hr-p06-02.ogg",
+     "seed": 14051,
+     "durationSec": 7.5,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.028,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 7.5
+  },
+  {
+   "id": "hr-p07",
+   "kind": "music",
+   "files": [
+    "hr-p07/hr-p07-01.ogg",
+    "hr-p07/hr-p07-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Bowed cello and bass gesture then a lone deadpan bandoneon A3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with one bowed cello and bass gesture, growing from pianissimo and releasing promptly. Strip back to a lone, deadpan bandoneon A3. Add a soft upright-piano pickup, then cut the instruments and room tail together.",
+    "Bowed cello and bass gesture then a lone deadpan bandoneon A3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One very quiet bowed cello and double bass swell that releases quickly, then a lone dry deadpan bandoneon note A, a soft upright piano pickup, and a sudden hard cut of everything."
+   ],
+   "seed": [
+    14061,
+    14061
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p07/hr-p07-01.ogg",
+     "seed": 14061,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.026,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p07/hr-p07-02.ogg",
+     "seed": 14061,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.037,
+     "loudnessLUFS": -18.5
+    }
+   ],
+   "targetSec": 8.0
+  },
+  {
+   "id": "hr-p08",
+   "kind": "music",
+   "files": [
+    "hr-p08/hr-p08-01.ogg",
+    "hr-p08/hr-p08-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.3,
+   "prompt": [
+    "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, clock at 120 BPM. Begin exposed, with a rest. Give one short cello-and-viola D and E-flat accent with a choked release. Leave a single soft upright-piano E3. End with two seconds of silence.",
+    "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor. A silent gap, one short cello and viola accent on D and E flat with a choked release, one soft upright piano note E, then two seconds of silence at the end."
+   ],
+   "seed": [
+    14071,
+    14071
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p08/hr-p08-01.ogg",
+     "seed": 14071,
+     "durationSec": 6.3,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p08/hr-p08-02.ogg",
+     "seed": 14071,
+     "durationSec": 6.3,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.17,
+     "loudnessLUFS": -18.4
+    }
+   ],
+   "targetSec": 6.3
+  },
+  {
+   "id": "hr-p09",
+   "kind": "music",
+   "files": [
+    "hr-p09/hr-p09-01.ogg",
+    "hr-p09/hr-p09-02.ogg"
+   ],
+   "tags": [
+    "hit"
+   ],
+   "mood": "hit",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 3.0,
+   "prompt": [
+    "One dry forceful full tango orchestra accent D A E-flat with a tight choke. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free-time attack. Begin with a short silent lead. Play one dry, forceful D, A, E-flat accent with both bandoneones, piano, violins, viola, cello and double bass together. End in silence after a tight choke.",
+    "One dry forceful full tango orchestra accent D A E-flat with a tight choke. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time. A short silence, then one single dry forceful chord hit of the whole tango orchestra, bandoneones piano violins viola cello and double bass together, then a tight choke into silence."
+   ],
+   "seed": [
+    14081,
+    14081
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p09/hr-p09-01.ogg",
+     "seed": 14081,
+     "durationSec": 3.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.098,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "hr-p09/hr-p09-02.ogg",
+     "seed": 14081,
+     "durationSec": 3.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.1,
+     "loudnessLUFS": -19.1
+    }
+   ],
+   "targetSec": 3.0
+  },
+  {
+   "id": "hr-p10",
+   "kind": "music",
+   "files": [
+    "hr-p10/hr-p10-01.ogg",
+    "hr-p10/hr-p10-02.ogg"
+   ],
+   "tags": [
+    "tango"
+   ],
+   "mood": "tango",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.2,
+   "prompt": [
+    "A low bandoneon D4 then the two-bar robber tango motif with dry bellows. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with silence, then one low-level bandoneon D4. After two seconds play a two-bar solo bandoneon tango motif D F E-flat, A, B-flat A F E-flat D with dry bellows, restrained dynamics and rests. End with a closed bellows and a clean edge.",
+    "A low bandoneon D4 then the two-bar robber tango motif with dry bellows. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. A single quiet bandoneon note D, then a short solo bandoneon tango phrase, dry and close, clipped accents with rests between them, ending with closing bellows."
+   ],
+   "seed": [
+    14091,
+    14091
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p10/hr-p10-01.ogg",
+     "seed": 14091,
+     "durationSec": 6.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p10/hr-p10-02.ogg",
+     "seed": 14091,
+     "durationSec": 6.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.098,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.2
+  },
+  {
+   "id": "hr-p11",
+   "kind": "music",
+   "files": [
+    "hr-p11/hr-p11-01.ogg",
+    "hr-p11/hr-p11-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 6.6,
+   "prompt": [
+    "One quiet bowed cello gesture then a short dry viola pizzicato. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free time. Open with one finite, pianissimo cello bow gesture. Leave space with almost nothing. End with one short, dry viola pizzicato and a clean edge.",
+    "One quiet bowed cello gesture then a short dry viola pizzicato. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time D minor. One very quiet short bowed cello gesture, then near silence with only room tone, then one short dry plucked viola note."
+   ],
+   "seed": [
+    14101,
+    14101
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p11/hr-p11-01.ogg",
+     "seed": 14101,
+     "durationSec": 6.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.059,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p11/hr-p11-02.ogg",
+     "seed": 14101,
+     "durationSec": 6.6,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.068,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 6.6
+  },
+  {
+   "id": "hr-p12",
+   "kind": "music",
+   "files": [
+    "hr-p12/hr-p12-01.ogg",
+    "hr-p12/hr-p12-02.ogg"
+   ],
+   "tags": [
+    "tango"
+   ],
+   "mood": "tango",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 8.4,
+   "prompt": [
+    "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with restrained cello and double-bass pizzicato. Bring in upright piano and clipped bandoneon, then build a low tango pulse. Thin the ensemble, use one short violin chicharra scratch in a clear gap, then bring the rhythm back. End mid-motion on a hard stop.",
+    "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Plucked cello and double bass, then upright piano and clipped bandoneon join, a low driving tango rhythm, thinning out, one short scratchy violin bow chicharra, the rhythm returns and stops hard mid-phrase."
+   ],
+   "seed": [
+    14111,
+    14111
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p12/hr-p12-01.ogg",
+     "seed": 14111,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.056,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p12/hr-p12-02.ogg",
+     "seed": 14111,
+     "durationSec": 8.4,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.067,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 8.4
+  },
+  {
+   "id": "hr-p13",
+   "kind": "music",
+   "files": [
+    "hr-p13/hr-p13-01.ogg",
+    "hr-p13/hr-p13-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.2,
+   "prompt": [
+    "One soft sul tasto viola D4 in an almost silent room. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free time. Open with space, then one soft, finite sul-tasto viola D4 and let it release. Leave the rest of the piece silent.",
+    "One soft sul tasto viola D4 in an almost silent room. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time D minor. Quiet room, one soft gentle bowed viola note D, played over the fingerboard, that fades away, then silence."
+   ],
+   "seed": [
+    14121,
+    14121
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p13/hr-p13-01.ogg",
+     "seed": 14121,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.022,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p13/hr-p13-02.ogg",
+     "seed": 14121,
+     "durationSec": 7.2,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 7.2
+  },
+  {
+   "id": "hr-p14",
+   "kind": "music",
+   "files": [
+    "hr-p14/hr-p14-01.ogg",
+    "hr-p14/hr-p14-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 4.8,
+   "prompt": [
+    "A brief piano viola and cello jab then one warm bandoneon D major chord. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor into a single D-major chord, free time. Start with a brief piano, viola and cello jab, then release fully. Play one warm, gently opened bandoneon chord D3, A3, F-sharp4. Close the bellows and end dry.",
+    "A brief piano viola and cello jab then one warm bandoneon D major chord. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time. One short sharp piano viola and cello jab in D minor, silence, then one single warm gently opened D major chord on bandoneon, then the bellows close and it ends dry."
+   ],
+   "seed": [
+    14131,
+    14131
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "hr-p14/hr-p14-01.ogg",
+     "seed": 14131,
+     "durationSec": 4.8,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.028,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "hr-p14/hr-p14-02.ogg",
+     "seed": 14131,
+     "durationSec": 4.8,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.003,
+     "loudnessLUFS": -16.0
+    }
+   ],
+   "targetSec": 4.8
   }
  ]
 }

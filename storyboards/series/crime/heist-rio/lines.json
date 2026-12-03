@@ -1,0 +1,261 @@
+{
+ "_about": "SomeOnesCrime heist 2: Banco Río, Acassuso (Buenos Aires), 13 Jan 2006. No murder (Jonny 3 Dec). Story v1 locked on my starred picks after Jonny 3 Dec 01:45 Berlin: 'i trust you to pick right'. STORY.md 41 shots. Speakers: N narrator, T the talker in the grey suit (calm, amused), W the man in the apron and wig (one shout). No names said. v1b: trimmed to ~305 words (hookcheck length note). L10 + L28 cut (shots 8 + 28 picture only).",
+ "tempo": 1.15,
+ "say": {},
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  },
+  "T": {
+   "ref": "engine/voice/targets/dragon-male-ref.wav",
+   "style": "a smooth, amused man in his forties who took acting classes, totally calm, almost charming",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "W": {
+   "ref": "engine/voice/targets/viking-ref.wav",
+   "style": "a rough man shouting an order, hard and loud",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never go to your bank on a Friday at noon.",
+   "low, close, a warning, power on 'Never'"
+  ],
+  [
+   "L02",
+   "N",
+   "Twenty-three people did.",
+   "flat, heavy"
+  ],
+  [
+   "L03",
+   "N",
+   "By evening, three hundred police had them surrounded.",
+   "rising, tense"
+  ],
+  [
+   "L04",
+   "N",
+   "And the robbers left them a poem.",
+   "quiet, puzzled, a small smile in the voice"
+  ],
+  [
+   "L05",
+   "N",
+   "Just after noon, a man in a grey suit walked in.",
+   "calm, setting it up"
+  ],
+  [
+   "L06",
+   "N",
+   "Behind him... a man in a wig.",
+   "a beat, then odd"
+  ],
+  [
+   "L07",
+   "N",
+   "Then the guns came out.",
+   "sudden, hard"
+  ],
+  [
+   "L08",
+   "W",
+   "Everybody on the floor!",
+   "a loud harsh shout"
+  ],
+  [
+   "L09",
+   "N",
+   "Customers, tellers, a pregnant woman.",
+   "tight, fearful"
+  ],
+  [
+   "L11",
+   "N",
+   "And the man in the suit... smiled.",
+   "slow, unsettling"
+  ],
+  [
+   "L12",
+   "N",
+   "Because behind him, the others were already in the vault.",
+   "low, a secret"
+  ],
+  [
+   "L13",
+   "N",
+   "Snipers took the rooftops.",
+   "short, cold"
+  ],
+  [
+   "L14",
+   "N",
+   "The negotiator called.",
+   "neutral"
+  ],
+  [
+   "L15",
+   "T",
+   "Relax. We're in no hurry.",
+   "smooth, amused, totally calm"
+  ],
+  [
+   "L16",
+   "N",
+   "He'd taken acting classes. He kept them talking for hours.",
+   "dry, impressed"
+  ],
+  [
+   "L17",
+   "N",
+   "In the back, box after box was cracked open.",
+   "quick, greedy rhythm"
+  ],
+  [
+   "L18",
+   "N",
+   "At two, they let the guard go.",
+   "matter of fact"
+  ],
+  [
+   "L19",
+   "N",
+   "Then the pregnant woman.",
+   "softer"
+  ],
+  [
+   "L20",
+   "N",
+   "Every door was covered. So how did they plan to get out?",
+   "rising question, the big one"
+  ],
+  [
+   "L21",
+   "N",
+   "At four thirty, they asked for food.",
+   "dry, almost funny"
+  ],
+  [
+   "L22",
+   "N",
+   "Then the footsteps went away.",
+   "quiet, uneasy"
+  ],
+  [
+   "L23",
+   "N",
+   "Outside, the snipers kept aiming.",
+   "tense"
+  ],
+  [
+   "L24",
+   "N",
+   "For two hours... at a bank with no robbers in it.",
+   "slow reveal, hit 'no robbers'"
+  ],
+  [
+   "L25",
+   "N",
+   "Finally, a hostage got word out: no sound for minutes.",
+   "whispered urgency"
+  ],
+  [
+   "L26",
+   "N",
+   "At seven, special forces smashed through the windows.",
+   "fast, loud"
+  ],
+  [
+   "L27",
+   "N",
+   "The robbers' guns lay on the floor. Toys.",
+   "beat before 'Toys', disbelief"
+  ],
+  [
+   "L29",
+   "T",
+   "In a rich man's neighbourhood, with no guns and no grudges... it's only money, not love.",
+   "reading it like a poem, proud, slow"
+  ],
+  [
+   "L30",
+   "N",
+   "Behind a cupboard: a hole in the floor.",
+   "low"
+  ],
+  [
+   "L31",
+   "N",
+   "And in the tunnel... a bomb.",
+   "sudden fear"
+  ],
+  [
+   "L32",
+   "N",
+   "It took two hours to find out: fake.",
+   "dry, a release"
+  ],
+  [
+   "L33",
+   "N",
+   "They'd spent a year digging that tunnel.",
+   "impressed, low"
+  ],
+  [
+   "L34",
+   "N",
+   "Into the storm drain... where two rubber boats were waiting.",
+   "building"
+  ],
+  [
+   "L35",
+   "N",
+   "Under the streets, while police watched the windows.",
+   "tense, close"
+  ],
+  [
+   "L36",
+   "N",
+   "Fourteen blocks away, they climbed out.",
+   "landing, final"
+  ],
+  [
+   "L37",
+   "N",
+   "But weeks later, one robber's wife found out he was running off... with another woman.",
+   "turn, a sharp 'But'"
+  ],
+  [
+   "L38",
+   "N",
+   "So she called the police. And gave them every name.",
+   "cold, satisfied"
+  ],
+  [
+   "L39",
+   "N",
+   "Their poem said: it's only money, not love.",
+   "slow, ironic"
+  ],
+  [
+   "L40",
+   "N",
+   "In the end... love is what caught them.",
+   "warm, a smile"
+  ],
+  [
+   "L41",
+   "N",
+   "And most of the money? It was never found.",
+   "low, a question left open"
+  ]
+ ]
+}
