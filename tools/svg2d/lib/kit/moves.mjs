@@ -20,8 +20,8 @@ const TAU = Math.PI * 2;
 // 15 px clearance, 6 px bob; shut FIX 7 = heel release 0.14 s into double support; back FIX 16 = 15 px clearance, the hip
 // moves 12 px over the new stance foot at turn 0.55 (lat 0.059 x cos-projection). Shots override per shot via walk.tune.
 export const GAITS = {
-  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.15, heelUp: 0.07, settle: 0.05, land: 6, push: 30, bob: 0.033, bobPh: 0.075, lean: 13, clear: 0.13, liftPow: 0.6, arm: [28, -35], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
-  quiet: { T: 0.80, step: 0.23, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.02, bobPh: 0.04, lean: 5, clear: 0.048, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
+  run:   { T: 0.56, step: 0.62, ahead: 0.18, stance: 0.15, heelUp: 0.07, settle: 0.05, land: 6, push: 30, bob: 0.06, bobPh: 0.075, lean: 13, clear: 0.13, liftPow: 0.6, arm: [28, -35], elbow: 90, armLean: 0, armRoot: 0.45, armIn: [30, 76], hand: "grip", width: 0, lat: 0, yaw: 0, chin: 0 },
+  quiet: { T: 0.80, step: 0.23, stance: 0.52, heelUp: 0.06, settle: 0.10, land: 10, push: 15, bob: 0.035, bobPh: 0.04, lean: 5, clear: 0.048, arm: [8, -8], elbow: 12, width: 0, lat: 0, yaw: 0, chin: 0 },
   shut:  { T: 1.42, step: 0.27, stance: 0.95, heelUp: 0.10, settle: 0.10, land: 10, push: 15, bob: 0.016, bobPh: 0.08, lean: 4, clear: 0.055, arm: [5, -5], elbow: 10, width: 0.22, lat: 0.023, yaw: 3, chin: 6 },
   back:  { T: 1.20, step: 0.25, stance: 0.80, heelUp: 0.05, settle: 0.10, land: 12, push: 10, bob: 0.019, bobPh: 0.05, lean: 0, clear: 0.047, arm: [4, -4], elbow: 10, width: 0, lat: 0.059, yaw: 0, chin: 0, dir: -1, steps: 2 },
 };
@@ -32,7 +32,9 @@ export function gaitAt(name, t, L, o = {}) {
   const G = { ...(GAITS[name] ?? GAITS.quiet), ...(o.tune ?? {}) }, half = G.T / 2, sw = G.T - G.stance, dir = G.dir ?? 1, step = G.step * L, v = step / half;
   const n = o.steps ?? G.steps ?? Infinity, tl = half - sw, rin = Math.min(0.3, half), rout = 0.3, tn = n * half, fin = Number.isFinite(n);
   const Fr = (x, x0, r) => x <= x0 ? 0 : x < x0 + r ? r * sInt((x - x0) / r) : r * 0.5 + (x - x0 - r);
-  const X = (x) => dir * v * (Fr(x, tl, rin) - (fin ? Fr(x, tn, rout) : 0)), sp = clamp(sstep((t - tl) / rin) * (fin ? 1 - sstep((t - tn) / rout) : 1));
+  // Sol r1 #6 (3 Dec 2026): a finite gait's last two half-steps shrink to 0.6 and 0.3 of a step (speed ramps over rs at tn - 2 half and tn - half; each ramp keeps the plants P(j) = X(j half) + ahead, so the feet follow)
+  const rs = Math.min(0.2, half * 0.7), ta = fin ? Math.max(tn - 2 * half, tl + rin * 0.5) : 0, tb = fin ? Math.max(tn - half, ta + 0.1) : 0;
+  const X = (x) => dir * v * (Fr(x, tl, rin) - (fin ? 0.4 * Fr(x, ta, rs) + 0.3 * Fr(x, tb, rs) + 0.3 * Fr(x, tn, rout) : 0)), sp = clamp(sstep((t - tl) / rin) * (fin ? 1 - sstep((t - tn) / rout) : 1));
   const bo = 0.11 * L, ahead = G.ahead != null ? dir * G.ahead * L : dir * step / 2 + bo;   // ball ahead of the pelvis at contact
   const P = (j) => j <= 0 ? X(0) + ahead - (j < 0 ? dir * step : 0) : (j === n && o.gap != null ? P(j - 1) + dir * o.gap * L : X(j * half) + ahead);
   const rest = fin ? (P(n) + P(n - 1)) / 2 - bo : 0, sw0 = 0.03 * L, soft = (x) => { const a = dir * x, r = dir * rest; return dir * (a < r - sw0 ? a : r - sw0 * Math.exp(-(a - r + sw0) / sw0)); };   // Sol r2: the pelvis eases INTO its rest over the ankles, never past it and back
@@ -49,8 +51,9 @@ export function gaitAt(name, t, L, o = {}) {
     if (moving && t > ts - G.heelUp) pitch = Math.max(pitch, G.push * sstep((t - ts + G.heelUp) / G.heelUp));   // the heel rises about the locked ball
     return { x: P(jc), lift: 0, pitch, planted: true, scale, u: 0 };
   };
+  // bob = the DROP of the pelvis below its top (0 .. G.bob L): lowest at bobPh after each contact (walk: double support; run: mid-stance), highest half a step later (Sol r1 #1, #5)
   const th = (q) => (q * (G.arm[0] - G.arm[1]) / 2 + (G.arm[0] + G.arm[1]) / 2) * sp, cy = Math.cos(TAU * t / G.T);
-  return { x: Xt, sp, bob: G.bob * L / 2 * Math.cos(TAU * (t - G.bobPh) / half) * sp, lat: G.lat * L / 2 * Math.cos(TAU * (t / G.T - 0.3)) * sp, yaw: G.yaw * Math.sin(TAU * t / G.T) * sp,
+  return { x: Xt, sp, bob: G.bob * L * (0.5 + 0.5 * Math.cos(TAU * (t - G.bobPh) / half)) * sp, lat: G.lat * L / 2 * Math.cos(TAU * (t / G.T - 0.3)) * sp, yaw: G.yaw * Math.sin(TAU * t / G.T) * sp,
     lean: G.lean * sp, chin: G.chin, feet: [foot(0), foot(1)], arm: [th(-cy), th(cy)], elbow: G.elbow, width: G.width * L, G };
 }
 
@@ -123,17 +126,51 @@ export function stand(t, o = {}, prop = "adult") {
 }
 
 // ================================================================ 2. walk (gaitAt ported above)
-// o: gait (run | quiet | shut | back), steps, gap, tune, from (start z). L = the set's hip height. Gait forward = +z. A finite walk ends with both feet planted.
+// o: gait (run | quiet | shut | back), steps, gap, tune, from (start z), blinks. L = the set's hip height. Gait forward = +z.
+// Track (Sol r1 #3, #4): every foot keeps a lateral track of +-(gapX + 0.12) hh (the stand's +-gapX plus 0.12, so the feet never superimpose in a 3/4 view); the swing foot passes beside the support foot.
+// Pelvis (Sol r1 #1, #2, #5): it drops by G.bob L at each contact (walk: double support, run: mid-stance), is at its top half a step later; the hip on the swing side sits 2 deg low (pose.roll); the head rides on the pelvis.
+// End (Sol r1 #6, #30): a FINITE walk or run ends with a settle. The last two half-steps shrink to 0.6 and 0.3 (gaitAt); from the last contact tn the trailing foot steps up beside the other (lift, 0.45 s), and the pelvis
+// (height, x, z), trunk and arms ease to stand() over the same 0.45 s; from tn + 0.45 the pose IS stand(t, { contra }) moved to where the walk ended, so the idle breath goes on (selftest: within 0.02 hh at tn + 0.6).
+const SETTLE = 0.45;
+const shiftZ = (pose, dz) => {
+  pose.root = [pose.root[0], pose.root[1], pose.root[2] + dz];
+  for (const S of ["L", "R"]) { const f = pose.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] + dz]; const h = pose.hands[S]; if (h) { h.at = [h.at[0], h.at[1], h.at[2] + dz]; h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] + dz]; } }
+  return pose;
+};
 export function walk(t, o = {}, prop = "adult") {
-  const P = propOf(prop), name = o.gait ?? "quiet", L = P.hip, g = gaitAt(name, t, L, { steps: o.steps, gap: o.gap, tune: o.tune }), G = g.G, z0 = o.from ?? 0;
-  const gx = G.width > 0 ? G.width * L / 2 : gapX(P), p = basePose(P);
-  const foot = (f, sx) => ({ ball: [sx, f.lift, z0 + f.x], pitch: f.pitch, planted: f.planted, yaw: 0 });
-  p.feet = { R: foot(g.feet[0], -gx), L: foot(g.feet[1], gx) };
-  p.root = [g.lat, standY(P) + g.bob, z0 + g.x];
+  const P = propOf(prop), name = o.gait ?? "quiet", L = P.hip, g = gaitAt(name, t, L, { steps: o.steps, gap: o.gap, tune: o.tune }), G = g.G, z0 = o.from ?? 0, dir = G.dir ?? 1;
+  const gs = gapX(P), gx = Math.max(G.width * L / 2, gs + 0.12), p = basePose(P), sdI = (i) => (i === 0 ? -1 : 1);   // feet[0] = R, feet[1] = L
+  const n = o.steps ?? G.steps ?? Infinity, fin = Number.isFinite(n), half = G.T / 2, tn = n * half, e = fin && t > tn ? sstep((t - tn) / SETTLE) : 0;
+  // the end: which foot stays (the last plant, index n % 2), which steps up, where the stand puts the pelvis (the free foot of stand() is the one 0.1 hh ahead)
+  let stay = 0, mover = 1, zr = 0, zm = 0, zMove0 = 0, xs = 0, xm = 0, contra = 1;
+  if (fin) {
+    const ge = gaitAt(name, tn + 0.01, L, { steps: o.steps, gap: o.gap, tune: o.tune });
+    stay = n % 2; mover = 1 - stay; const freeI = dir > 0 ? stay : mover; contra = freeI === 0 ? 1 : -1;
+    const zS = z0 + ge.feet[stay].x; zMove0 = z0 + ge.feet[mover].x;
+    zr = dir > 0 ? zS - bz0(P) - 0.1 : zS - bz0(P); zm = zr + bz0(P) + (mover === freeI ? 0.1 : 0);
+    xs = sdI(stay) * gs * (stay === freeI ? 0.9 : 1); xm = sdI(mover) * gs * (mover === freeI ? 0.9 : 1);
+  }
+  const foot = (f, i) => {
+    let x = sdI(i) * gx;
+    if (fin && i === stay) { if (f.u > 0 && t > tn - (G.T - G.stance) - 1e-9) x = lerp(x, xs, sstep(f.u)); else if (t >= tn - 1e-9) x = xs; }   // the last swing lands on the stand's track
+    if (fin && i === mover && t > tn) { const u = clamp((t - tn) / SETTLE), c = Math.min(G.clear, 0.045) * L; return { ball: [lerp(x, xm, sstep(u)), c * Math.sin(Math.PI * u) ** 2, lerp(zMove0, zm, sstep(u))], pitch: 25 * Math.sin(Math.PI * u) ** 2, planted: u >= 1, yaw: 0 }; }
+    return { ball: [x, f.lift, z0 + f.x], pitch: f.pitch, planted: f.planted, yaw: 0 };
+  };
+  p.feet = { R: foot(g.feet[0], 0), L: foot(g.feet[1], 1) };
+  const top = P.ankle + 0.975 * (P.hip - P.ankle);   // the highest the pelvis can be with the legs at 0.975 (fitRoot's cap)
+  p.root = [g.lat, lerp(standY(P), top, g.sp) - g.bob, z0 + g.x];
   p.pitch = g.lean; p.side = g.lat / L * 30; p.twist = g.yaw; p.head.nod = g.chin;
+  const swingW = (f) => (f.planted ? 0 : Math.sin(Math.PI * clamp(f.u))), rollA = 2 * g.sp * (swingW(g.feet[1]) - swingW(g.feet[0]));   // the pelvis drops 2 deg on the swing side
+  p.roll = rollA;
   fitRoot(P, p, 0.975);
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
-  return armsHang(p, P, [g.arm[1], g.arm[0]], [G.elbow, G.elbow], G.hand ?? "open");   // the arm opposite the leading foot swings forward
+  armsHang(p, P, [g.arm[1], g.arm[0]], [G.elbow, G.elbow], G.hand ?? "open");   // the arm opposite the leading foot swings forward
+  if (!fin || t <= tn) return p;
+  const F = shiftZ(stand(t, { contra, blinks: o.blinks }, prop), zr);
+  if (e >= 1) return F;
+  const feet = p.feet, q = mixVal(p, F, e);   // root, trunk, head, hands ease to the stand; the feet are the walk's own (stay planted, the mover steps up)
+  q.feet = feet; q.roll = rollA * (1 - e);
+  return fitRoot(P, q, 0.985);
 }
 
 // ================================================================ 3. sit to stand
@@ -218,19 +255,28 @@ export function lieInBed(t, o = {}, prop = "adult") {
 
 // ================================================================ 6. turn
 // o: { from, to (yaw deg), t0, dur = 0.5 }. The head leads (0.12 s early), the chest follows, the hips come last (Mary Sol r2 FIX 6: shoulders against hips).
-// Over 60 deg: two small steps in place (each foot lifts 0.06 hh and lands at the new stance); under 60 the feet pivot on their balls.
+// Head (Sol r1 #14): its yaw speed never passes 360 deg/s (its ease takes max(dur, 1.5 |turn| / 360) s, so a 180 turn takes the head 0.75 s) and it is never more than 60 deg ahead of the chest,
+// so every view between the start and the end is drawn (front, 3/4, side, back): the head cannot flip in one sample.
+// Over 60 deg: two small steps in place (each foot lifts 0.06 hh and lands at the new stance). Under 60 (Sol r1 #16): one foot at a time pivots on its ball, the foot on the turn side
+// over 0.0-0.5 of dur, the other over 0.4-0.9; the pelvis shifts 0.06 hh over the foot that is NOT pivoting; each knee points the way its own foot does.
 // pose.yaw is the hips' ABSOLUTE yaw: set at.yaw = 0. Planted feet are held still in the world by counter-turning them in figure space.
 export function turn(t, o = {}, prop = "adult") {
-  const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.5, tot = to - from;
-  const at = (delay) => from + tot * ease((t - t0 - delay) / dur), headA = at(-0.12), chestA = at(0), hipA = at(0.08);
+  const P = propOf(prop), p = basePose(P), from = o.from ?? 0, to = o.to ?? 90, t0 = o.t0 ?? 0, dur = o.dur ?? 0.5, tot = to - from, sg = tot >= 0 ? 1 : -1;
+  const at = (delay, d = dur) => from + tot * ease((t - t0 - delay) / d), dh = Math.max(dur, 1.5 * Math.abs(tot) / 360), chestA = at(0), hipA = at(0.08);
+  const headA = chestA + sg * Math.min(sg * (at(-0.12, dh) - chestA), 60);   // the lead over the chest is capped at 60 deg (a lag is not)
   p.yaw = hipA; p.twist = chestA - hipA; p.head.yaw = headA - chestA;
-  const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] };
+  const g = gapX(P), base = { L: [g, 0, bz0(P)], R: [-g, 0, bz0(P)] }, two = Math.abs(tot) >= 60, step = { L: [0.2, 0.5], R: [0.5, 0.8] }, tau = (t - t0) / dur;
+  const sT = sg > 0 ? "L" : "R", pivot = { [sT]: [0, 0.5], [other(sT)]: [0.4, 0.9] }, bump = ([a, b]) => Math.sin(Math.PI * clamp((tau - a) / (b - a))) ** 2;
+  if (!two) p.root = [0.06 * sdOf(sT) * (bump(pivot[other(sT)]) - bump(pivot[sT])), p.root[1], p.root[2]];   // over the foot that is not pivoting
   for (const S of ["L", "R"]) {
-    const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]), tau = (t - t0) / dur;
+    const w0 = mv(Ry(from), base[S]), w1 = mv(Ry(to), base[S]);
     let wp = w0, wy = hipA, lift = 0, pl = true;
     if (two) {
       const s = clamp((tau - step[S][0]) / (step[S][1] - step[S][0])), es = ease(s);
       wp = mix3(w0, w1, es); wy = lerp(from, to, es); lift = 0.06 * Math.sin(Math.PI * s); pl = !(s > 0 && s < 1);
+    } else {
+      wy = lerp(from, to, ease((tau - pivot[S][0]) / (pivot[S][1] - pivot[S][0])));   // the ball stays where it is, the foot turns about it
+      (p.legPoles ??= {})[S] = mv(Ry(wy - hipA), [sdOf(S) * 0.2, -0.4, 1]);
     }
     p.feet[S] = { ball: add(mv(Ry(-hipA), wp), [0, lift, 0]), pitch: 0, planted: pl, yaw: wy - hipA };
   }

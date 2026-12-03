@@ -5,7 +5,7 @@
 //  3 determinism: draw(t) of kit-moves twice gives the same string, and in reverse order of t
 //  4 kit-moves passes armcheck, handcheck, headcheck, contactcheck, cutcheck: 0 WARN, except the EXPECTED list below (shot id + why)
 import { spawnSync } from "node:child_process";
-import { ik2, REACH, PROPS, propOf, solve, add, sub, len, dist3, mv, Ry, stand, walk, sitToStand, reach, lieInBed, turn, blend, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil } from "./lib/kit.mjs";
+import { ik2, REACH, PROPS, propOf, solve, add, sub, len, dist3, mv, Ry, GAITS, MANNEQUIN, DEMO, drawFigure, SHOULDERS, inPoly, stand, walk, sitToStand, reach, lieInBed, turn, blend, kneel, crawl, climbStairs, hagWalk, stumble, fall, recoil } from "./lib/kit.mjs";
 
 let fails = 0;
 const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL " + msg); } return c; };
@@ -118,6 +118,71 @@ const MOVE_CASES = [
     if (dist3(e.wristL, on) > 0.45 || u < 0.6) say(`${set} far wrist ${dist3(e.wristL, on).toFixed(2)} from the thigh (at ${u.toFixed(2)} of it)`);
   }
   ok(bad === 0, `kneel-over: ${bad} problems`); console.log(`2b kneel-over: ${samples} samples every 1/60 s, ${touches} touches / lifts ${bad ? "FAIL" : "ok"}`);
+}
+
+// ---- 2c. Sol r1 fixes, group A (3 Dec 2026): the gait, the end settle, the turn, the shoulder (MOVES.md fix log rows "Sol r1 #n")
+{
+  let bad = 0;
+  const say = (m) => { bad++; if (bad < 12) console.log("  2c: " + m); };
+  const ks = (steps, gait) => steps * GAITS[gait].T / 2;
+  // #6 / #30: a finite walk or run ENDS in stand(): from the last contact + 0.6 s every joint is within 0.02 hh of stand(t) (moved to where the walk ended), for every gait and set
+  let endN = 0;
+  for (const set of SETS) for (const [gait, steps] of [["quiet", 3], ["quiet", 6], ["shut", 2], ["back", 2], ["run", 3], ["run", 5]]) for (const dt of [0.6, 0.9, 1.7]) {
+    const t = ks(steps, gait) + dt, J = solve(walk(t, { gait, steps }, set), set).J; let best = 9; endN++;
+    for (const c of [1, -1]) { const Js = solve(stand(t, { contra: c }, set), set).J, dz = J.pelvis[2] - Js.pelvis[2]; let m = 0; for (const k of Object.keys(Js)) m = Math.max(m, Math.hypot(J[k][0] - Js[k][0], J[k][1] - Js[k][1], J[k][2] - Js[k][2] - dz)); best = Math.min(best, m); }
+    if (best > 0.02) say(`${gait} x${steps} ${set} at last contact + ${dt}: ${best.toFixed(3)} hh from stand() (limit 0.02)`);
+  }
+  // #6: the last half-steps shrink to 0.6 and 0.3 of a step (adult, quiet x 6: the pelvis travel of the half-steps before the end)
+  { const o = { gait: "quiet", steps: 6 }, T = GAITS.quiet.T / 2, z = (j) => walk(j * T, o, "adult").root[2], d = (j) => z(j) - z(j - 1);
+    if (!(d(5) / d(3) < 0.75 && d(5) / d(3) > 0.45 && d(6) / d(3) < 0.4 && d(6) / d(3) > 0.2)) say(`half-step lengths ${d(4).toFixed(2)} ${d(5).toFixed(2)} ${d(6).toFixed(2)} do not shrink 1 -> 0.6 -> 0.3`); }
+  // #1 #2 #5: pelvis bob, lowest at the contact (run: mid-stance), highest half a step later; quiet 0.035 L, run 0.06 L; the head rides on the pelvis; the swing-side hip sits 2 deg low
+  for (const [gait, lo, hi] of [["quiet", 0.025, 0.04], ["run", 0.05, 0.065]]) {
+    const G = GAITS[gait], P = propOf("adult"), half = G.T / 2, o = { gait, steps: 12 }; let mn = 9, mx = -9, tmn = 0, hmn = 9, hmx = -9, rl = 0;
+    for (let t = 4 * half; t < 8 * half; t += 0.005) { const w = walk(t, o, "adult"), y = w.root[1]; if (y < mn) { mn = y; tmn = t; } mx = Math.max(mx, y); const hj = solve(w, "adult").J; hmn = Math.min(hmn, hj.head[1] - y); hmx = Math.max(hmx, hj.head[1] - y); rl = Math.max(rl, Math.abs(w.roll)); }
+    const ph = (((tmn - G.bobPh) / half) % 1 + 1) % 1, pp = (mx - mn) / P.hip;
+    if (pp < lo || pp > hi) say(`${gait} pelvis bob ${pp.toFixed(4)} L, wanted ${lo}-${hi}`);
+    if (Math.min(ph, 1 - ph) > 0.12) say(`${gait} pelvis lowest at ${(ph * half).toFixed(3)} s off its contact phase`);
+    if (hmx - hmn > 0.06) say(`${gait} the head moves ${(hmx - hmn).toFixed(3)} hh against the pelvis`);
+    if (gait === "quiet" && Math.abs(rl - 2) > 0.3) say(`quiet pelvis roll ${rl.toFixed(2)} deg, wanted 2`);
+  }
+  // #3 #4: every gait keeps its lateral track (ball x >= gapX + 0.12 hh from the midline, never crossing); the shut swing foot passes 0.055 L up
+  for (const [gait, steps] of [["quiet", 8], ["shut", 5], ["run", 8], ["back", 8]]) for (const set of ["adult", "woman", "slim"]) {
+    const P = propOf(set), gs = ((P.sw < 0.85 ? 0.12 : 0.25) / 2 + 0.2); let mnx = 9, lift = 0;
+    for (let t = 0; t < ks(steps, gait) - GAITS[gait].T; t += 1 / 30) { const w = walk(t, { gait, steps }, set); for (const [S, sd] of [["L", 1], ["R", -1]]) { mnx = Math.min(mnx, sd * w.feet[S].ball[0]); lift = Math.max(lift, w.feet[S].ball[1]); } }
+    if (mnx < gs + 0.12 - 1e-6) say(`${gait} ${set}: a foot comes inside the track (ball x ${mnx.toFixed(3)} < ${(gs + 0.12).toFixed(3)})`);
+    if (gait === "shut" && lift < 0.055 * P.hip * 0.98) say(`shut ${set}: swing clearance ${(lift / P.hip).toFixed(4)} L < 0.055`);
+  }
+  { const P = propOf("adult"), w = walk(ks(4, "quiet") + 1.5, { gait: "quiet", steps: 4 }, "adult"), gs = 0.325, dx = w.feet.L.ball[0] - w.feet.R.ball[0];
+    if (Math.abs(dx - 1.9 * gs) > 0.01 || Math.abs(Math.abs(w.feet.L.ball[2] - w.feet.R.ball[2]) - 0.1) > 0.01) say(`the end hold has the feet ${dx.toFixed(3)} apart sideways (stand: ${(1.9 * gs).toFixed(3)}), ${Math.abs(w.feet.L.ball[2] - w.feet.R.ball[2]).toFixed(3)} apart in z (stand: 0.1)`); void P; }
+  // #14: the head's yaw speed never passes 360 deg/s, is never over 60 deg ahead of the chest, and every view between the ends is drawn (no sample jumps over the side view: <= 30 deg per 1/12 s at 360)
+  for (const [to, dur] of [[180, 0.5], [-180, 0.5], [90, 0.5], [180, 0.8], [45, 0.5]]) {
+    let worst = 0, lead = 0, prev = null, worst12 = 0, p12 = null;
+    for (let i = 0; i <= 1.8 * 60; i++) { const t = i / 60, p = turn(t, { from: 0, to, t0: 0.3, dur }, "adult"), H = p.yaw + p.twist + p.head.yaw; if (prev != null) worst = Math.max(worst, Math.abs(H - prev) * 60); prev = H; lead = Math.max(lead, Math.sign(to) * p.head.yaw); if (i % 5 === 0) { if (p12 != null) worst12 = Math.max(worst12, Math.abs(H - p12)); p12 = H; } }
+    if (worst > 360.5) say(`turn 0 -> ${to} (${dur} s): head yaw speed ${worst.toFixed(0)} deg/s over 360`);
+    if (lead > 60.01) say(`turn 0 -> ${to}: the head is ${lead.toFixed(1)} deg ahead of the chest (limit 60)`);
+    if (worst12 > 30.01) say(`turn 0 -> ${to}: the head moves ${worst12.toFixed(1)} deg between two 1/12 s samples (limit 30: a view would be skipped)`);
+  }
+  // #16: a turn under 60 deg pivots one foot at a time: the turn-side foot over 0.0-0.5 of dur, the other over 0.4-0.9; the pelvis moves 0.06 hh over the foot that is not pivoting; each knee follows its own foot
+  for (const to of [45, -45]) {
+    const o = { from: 0, to, t0: 0.3, dur: 0.5 }, sT = to > 0 ? "L" : "R", sO = to > 0 ? "R" : "L", yawOf = (t, S) => { const p = turn(t, o, "adult"); return p.feet[S].yaw + p.yaw; };
+    if (Math.abs(yawOf(0.3 + 0.2, sO)) > 1e-6 || Math.abs(yawOf(0.3 + 0.19, sO)) > 1e-6) say(`turn ${to}: the second foot turns before 0.4 of dur`);
+    if (Math.abs(yawOf(0.3 + 0.25, sT) - to) > 1e-6 || Math.abs(yawOf(0.3 + 0.45, sO) - to) > 1e-6) say(`turn ${to}: a foot is not at the end yaw (turn side by 0.5 dur, other by 0.9)`);
+    if (Math.abs(yawOf(0.3 + 0.1, sT)) < 1) say(`turn ${to}: the turn-side foot has not started by 0.2 of dur`);
+    let mx = 0, kn = 0; for (let i = 0; i <= 60; i++) { const p = turn(0.3 + i / 120, o, "adult"); mx = Math.max(mx, Math.abs(p.root[0])); const pl = p.legPoles[sT]; kn = Math.max(kn, Math.abs(Math.atan2(pl[0], pl[2]) / (Math.PI / 180) - 11.3 * (to > 0 ? 1 : -1) * 0) ); }
+    if (Math.abs(mx - 0.06) > 0.005) say(`turn ${to}: pelvis shift ${mx.toFixed(3)} hh, wanted 0.06`);
+    const pm = turn(0.3 + 0.2, o, "adult"), polesDiff = Math.abs(Math.atan2(pm.legPoles[sT][0], pm.legPoles[sT][2]) - Math.atan2(pm.legPoles[sO][0] * -1, pm.legPoles[sO][2]));
+    if (!(polesDiff > 0.1)) say(`turn ${to}: the two knees point the same way while only one foot has turned`); void kn;
+  }
+  // #15 #21: every sleeve starts inside the projected torso polygon: stand over a yaw sweep 0..360 step 5 (also twisted and pitched), crawl every 1/12 s, in both looks
+  let shN = 0, shMax = 0;
+  for (const look of ["legend", "oldcel"]) for (const set of ["adult", "woman", "slim", "child", "hag"]) {
+    const ch = { name: "g", prop: set, skin: look === "legend" ? MANNEQUIN : DEMO, look }, chk = (pose, at, what) => { drawFigure(ch, pose, at); for (const a of SHOULDERS) { shN++; shMax = Math.max(shMax, Math.hypot(a.p[0] - a.joint[0], a.p[1] - a.joint[1]) / at.k); if (!inPoly(a.p, a.poly)) say(`${look} ${set} ${what}: the sleeve of ${a.owner} starts outside the torso`); } };
+    for (let yaw = 0; yaw < 360; yaw += 5) { const at = { x: 500, y: 1500, k: 150, yaw, dz: 0, owner: "g" }; chk(stand(0.5, {}, set), at, `stand yaw ${yaw}`); chk({ ...stand(0.5, {}, set), twist: 50, pitch: 20 }, at, `stand twisted yaw ${yaw}`); }
+    for (let t = 0; t <= 2.8; t += 1 / 12) for (const yaw of [45, 90, 135]) chk(crawl(t, { steps: 2 }, set), { x: 500, y: 1500, k: 150, yaw, dz: 0, owner: "g" }, `crawl yaw ${yaw} t=${t.toFixed(2)}`);
+    for (let t = 0; t <= 1.6; t += 1 / 12) chk(turn(t, { from: 0, to: 180, t0: 0.3 }, set), { x: 500, y: 1500, k: 150, yaw: 0, dz: 0, owner: "g" }, `turn t=${t.toFixed(2)}`);
+  }
+  ok(shMax < 1.0, `a sleeve start is ${shMax.toFixed(2)} hh from its joint (marched too far)`);
+  ok(bad === 0, `2c: ${bad} problems`); console.log(`2c Sol r1 group A: ${endN} end poses, bob, track, head, pivots; ${shN} sleeve starts (farthest ${shMax.toFixed(2)} hh from the joint) ${bad ? "FAIL" : "ok"}`);
 }
 
 // ---- 3. determinism
