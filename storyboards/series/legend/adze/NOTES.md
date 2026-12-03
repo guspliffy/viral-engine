@@ -23,4 +23,9 @@
 - Libs (planned, prefix): tools/svg2d/lib/legend-adze-look.mjs (LK), legend-adze-sets.mjs (AS), legend-adze-people.mjs (AP),
   legend-adze-creature.mjs (AC). Sheets: storyboards/series/legend/adze/*-sheets.mjs -> out/legend-adze/sheets/.
 - Cost: thread ~$? at 23:45 (fill from get_session at the next STATE).
-- Next: T1 look module -> T2 sets, T3 people, T4 creature in parallel -> combined sheets -> one Fable check -> shot spec.
+- Design code status (~00:10 Berlin 4 Dec): T1 look module DONE 71a46e5. T2 room+props DONE 6ec76d4 (sets-room.png 4 views x 5
+  states, L 19-45 %, nb <=16 %); OPEN for the Fable check: glow/feed pools muddy (want Sol's flat nested discs), net view veil
+  reads as a big sail, dark scalloped shape by the door in 'floor' view, walls sparser than Sol (finger strokes, pots, tiles).
+  T3 people first pass 4d33e6c REJECTED by director (stick figures far below bar) -> T3b re-port of the Erlking people rig
+  (origin/legend-erlking legend-erlking-people.mjs) running. T4 creature running. T5 door-outside + yard NOT briefed yet.
+- Next (old line): T1 look module -> T2 sets, T3 people, T4 creature in parallel -> combined sheets -> one Fable check -> shot spec.
