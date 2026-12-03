@@ -1,22 +1,28 @@
 # NOTES: legend-erlking
 
-## STATE (part 3 thread "Finish Erlking folklore video", 3 Dec ~21:55 Berlin; read THIS first)
+## STATE (hand-off from part 3 thread, 3 Dec ~22:40 Berlin; the PART 4 thread reads THIS first)
 - Spec: SHOT-SPEC.md (header 1-198 + part 1), SHOT-SPEC-P2.md, SHOT-SPEC-P3.md (DIRECTOR DECISIONS at their tops bind).
-  DUR 105.87 s 1x = ~100.8 s posted. Board: erl.mjs (core, kit K, HAVE, ERL_PART filter) + erl-p1/p2/p3.mjs; mix erl-mix.mjs.
-- Libs: rounds 1+2 + frost look landed (puppet: layers/afterFan, headTurn, neck, armLook, mirror, handPose, form;
-  people: cover, giftClose, foldMotion, recoil, crush, dismount; horse: gaitBlend, eyeWhite/foam; sets: crownOff,
-  leashFrom, frost ferns; daughters: knobTurn, flowerMist). Sheets: project files design/restyle/fixlibs1-6-*.jpg.
-- Fix rounds from director sheet checks: FIX-P1-1 (done), FIX-P2-1 (done), FIX-P3-1 + FIX-P3-2 (P3-2 builder running:
-  shot 42 POV, cradle carry 52-54, 40 sleeve grip, then part-3 strips).
-- SOL per part (go: card cmsg_01YCKTvBCTSRKePBnonvhTQZ26tkKDm8ZCuiJqC9Dt7nDw, Jonny 20:19 Berlin): pack = orphan branch
-  tmp-sol-erlking-p<n> (prompt.md + strips + contact sheet), RC clones it into D:\viral engine\codex-image-trial\out\
-  sol-erlking-p<n> and runs codex (full paths, -C, no cd); worked twice with no block. P1: 22 items -> SOL-P1.md (fixer
-  running); P2: 16 items -> SOL-P2.md (fixer running); P3: pack after the P3-2 strips.
-- Then: whole-film precheck, board-render draft (crf 17; ~3 s/frame, use the shot cache; framecheck FAILs at 35 FACE_EDGE
-  intended + 43/44 to fix), mix, speed 1.05x -> Jonny. Post pack #folklore #animation #erlking; improvement loop.
-- Sound builder (score er-m01..14, sfx, erl-mix) still running at 21:55; extra cues P2/P3 sent to it.
-- Fix on test (ledger): board framecheck gate + THREAT SIGN line. Cost: this thread $47 at 21:55 Berlin, context 310k
-  (over hand-off line: next thread starts from here).
+  DUR 105.87 s 1x = ~100.8 s posted. Board: erl.mjs (core, kit K, HAVE, ERL_PART filter) + erl-p1/p2/p3.mjs; mix erl-mix.mjs
+  (out/legend-erlking/mix.wav, -15.4 LUFS; Jonny has erlking-mix-v1.mp3 in project files sound/ for an early listen,
+  5 listen times 0:00, 0:22, 0:36, 1:11, 1:36 at 1x; answer pending). Score er-m01..14 + 6 er-* sfx committed.
+- Libs done (see fixlibs1-7 sheets in project files design/restyle/). Option still to WIRE in boards: sets
+  `scroll: {speed, t}` (P1 item 7: shot 11 verge speed 8.8 with a FIXED chestX, shot 16 meadow track speed 5),
+  `ring: false` (P1 item 15, shot 10), willows `pool: false` (P1 item 22, shot 20 in erl-p2).
+- SOL per part (go: card cmsg_01YCKTvBCTSRKePBnonvhTQZ26tkKDm8ZCuiJqC9Dt7nDw; pack = orphan branch tmp-sol-erlking-p<n>,
+  RC clones it to D:\viral engine\codex-image-trial\out\sol-erlking-p<n>, codex full paths + -C; ran 3x unblocked):
+  P1 22 items -> SOL-P1.md: 19 typed (7ecf07f), render+strips+proof chain queued by setsid
+  (scratchpad run-r1.sh -> out/legend-erlking/p1-r1.mp4, p1-strips-r1/, p1-proof-r1/, log p1-r1.log): check the proof;
+  open: 7, 15, 22 (wire options above), 11 forearm strip, 17 flower orb.
+  P2 16 items -> SOL-P2.md: fixer builder running at 22:40 (erl-p2.mjs; strips p2-strips-r1/, proof).
+  P3 28 items (4 blocking) -> SOL-P3.md: NOT started: next thread's first builder (erl-p3.mjs), ~2 builders (14 each).
+- framecheck FAILs to fix before the draft: 35 FACE_EDGE at 62.10 (king entering: start him with the face inside or mark
+  intended), 43 76.00-76.70 and 44 78.40 (FACE_EDGE / CAPTION_FACE).
+- Then: whole-film precheck, board-render draft (crf 17; ~3 s/frame: run in the background with setsid, shot cache),
+  final mix, speed 1.05x -> Jonny = the delivery. Post pack #folklore #animation #erlking + 1 legend tag; cover in Codex;
+  improvement loop (ledger row, fix-on-test verdicts: framecheck gate + THREAT SIGN line).
+- Lessons this thread: builders hit 250-380k (cap at 120k ignored); board-render 3 s/frame makes strips slow; renders
+  queue behind each other (one heavy job); typed agents load only after register_repo_root (first helper ran general).
+- Cost: this thread ~$50 at 22:40 Berlin, context ~345k.
 
 ## STATE (restyle thread "Restyle and finish Erlking video", 3 Dec ~19:50 Berlin; the next thread reads THIS block)
 - Phase: DESIGN almost done -> next: shot spec by part (helper) -> board (builder) -> Sol per part -> draft = final.
