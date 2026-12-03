@@ -108,14 +108,15 @@ const floorShadow = (K, c, rx, rz, y, op = 0.34) => { const q = P3(K, Array.from
 // a neck with a shirt collar. c = the head centre in card px, HD = head px. bow 0..1 = the head bows: it drops, foreshortens and tips (the neck shows less).
 function backHead(c, HD, bow, t) {
   // Fable check 2 fix 8: the back of the head is ALL grey hair #a9a9a6 (no pink scalp, no ear cups, no pale collar band: it read as headphones + a neck brace); a short neck, a 14 px collar strip
-  const hh = HD / 2.08, SK = "#e08a82", SKS = mix(SK, "#7a3e24", 0.22), HR = "#a9a9a6", HRS = mix(HR, "#4a4a50", 0.3), INKc = "#170b08", W = Math.max(3, 0.023 * HD), sd = 6050;
+  // Jonny 3 Dec 22:22 Berlin (court, sec 93): the head was too big and not attached: 0.62 x, anchored at the collar line so the neck meets the jacket
+  const hh0 = HD / 2.08, hh = 0.62 * hh0, drop = 1.3 * 1.1 * (hh0 - hh), SK = "#e08a82", SKS = mix(SK, "#7a3e24", 0.22), HR = "#a9a9a6", HRS = mix(HR, "#4a4a50", 0.3), INKc = "#170b08", W = Math.max(3, 0.023 * HD), sd = 6050;
   const P = (...a) => { const r = []; for (let i = 0; i < a.length; i += 2) r.push([a[i] * hh, a[i + 1] * hh]); return r; };
   const dy = 0.06 * bow * hh, sy = 1 - 0.1 * bow, tip = 5 * bow + 1.2 * sin(t * 0.37), strip = 14 / 1.1;
-  let g = `<g transform="translate(${n(c[0])} ${n(c[1] + dy)}) rotate(${n(tip)}) scale(1.1 ${n(1.1 * sy)})">`;
+  let g = `<g transform="translate(${n(c[0])} ${n(c[1] + dy + drop)}) rotate(${n(tip)}) scale(1.1 ${n(1.1 * sy)})">`;
   g += tube(P(0, 0.7, 0, 1.3), [0.5 * hh, 0.62 * hh], SK, { col: INKc, w: W, seed: sd });                                                       // a short neck (narrower than the skull)
   g += shape([[-0.5 * hh, 1.3 * hh - strip * 0.2], [0.5 * hh, 1.3 * hh - strip * 0.2], [0.55 * hh, 1.3 * hh + strip], [-0.55 * hh, 1.3 * hh + strip]], "#e6e2d6", { col: INKc, w: W * 0.7, seed: sd + 1 })   // the shirt collar: ONE 14 px strip
     + shape(P(-0.55, 1.34, 0.55, 1.34, 0.7, 1.5, -0.7, 1.5), "#343a44", { col: INKc, w: W * 0.8, seed: sd + 2 }).replace(/^/, "");
-  for (const sg of [-1, 1]) g += shape(ell(sg * 0.8 * hh, 0.18 * hh, 0.1 * hh, 0.2 * hh, 10), sg > 0 ? SKS : SK, { col: INKc, w: W * 0.7, seed: sd + 3 + sg });   // the ears: small slivers, tucked in
+  for (const sg of [-1, 1]) g += shape(ell(sg * 0.86 * hh, 0.14 * hh, 0.15 * hh, 0.26 * hh, 10), sg > 0 ? SKS : SK, { col: INKc, w: W * 0.7, seed: sd + 3 + sg });   // the ears: small slivers, tucked in
   g += shape(ell(0, -0.04 * hh, 0.86 * hh, 1.02 * hh, 20), HR, { col: INKc, w: W, seed: sd + 5 });                                              // the round head, all hair
   g += `<path d="${P(0.3, -1.0, 0.62, -0.78, 0.82, -0.3, 0.76, 0.5, 0.5, 0.9, 0.4, 0.6, 0.62, 0.0, 0.5, -0.5).map((q, i) => (i ? "L" : "M") + n(q[0]) + "," + n(q[1])).join("")}Z" fill="${HRS}" opacity="0.5"/>`;   // the shade side (light from the window on the left)
   for (let i = 0; i < 7; i++) g += ink(P(-0.66 + i * 0.22, 0.0, -0.6 + i * 0.2, -0.46 - 0.07 * (i % 2), -0.5 + i * 0.16, -0.86), { col: HRS, w: W * 0.4, seed: sd + 10 + i, taper: 0.3, op: 0.8 });   // hair strands
@@ -123,6 +124,9 @@ function backHead(c, HD, bow, t) {
 }
 // a cast person: pos = the floor point under the feet (or, with o.seat, the PELVIS point: the card is clipped just under it, the chair hides the rest)
 // o { hd: head height px on screen | H: metres [1.75], t, contra, blinks, yaw, head {yaw, nod, tilt}, face, e, outfit, light, seat, pose(kpx) -> pose, extra(Jp, kpx) -> svg in card px, owner, hip }
+// back view with backHead: the cast's own neck + head (the last two groups inside the kit figure: <g class="neck"> then the head group) are cut out,
+// so only backHead's head shows (Jonny 3 Dec 22:22 Berlin: the head was not attached)
+function stripHead(fig, on) { if (!on) return fig; const i = fig.lastIndexOf('<g class="neck"'); return i < 0 ? fig : fig.slice(0, i) + "</g>"; }
 function person(K, Ls, id, pos, o = {}) {
   const d = Z(K, pos); if (d < 0.45) return null;
   const set = castSet(id), kpx = o.hd ? o.hd / (propOf(set).headK ?? 2.1) : (o.H ?? 1.75) / 7.5 * K.f3 / d, owner = o.owner ?? id;
@@ -131,7 +135,7 @@ function person(K, Ls, id, pos, o = {}) {
   const at = { x: 0, y: 0, k: kpx, yaw: o.yaw ?? 0, owner }, ch = castMember(id, { owner, outfit: o.outfit, light: o.light }), Jp = joints(ch, pose, at).Jp;
   const anc = o.seat ? Jp.pelvis : [0, 0], cid = uid("pc");
   const c = card1(K, pos, () => {
-    const fig = drawCast(id, pose, at, { face: o.face ?? "rest", e: o.e, outfit: o.outfit, light: o.light }) + (o.backHead ? backHead(Jp.head, o.backHead.hd ?? kpx * 2.1, o.backHead.bow ?? 0, o.t ?? 0) : "") + (o.extra ? o.extra(Jp, kpx) : "");
+    const fig = stripHead(drawCast(id, pose, at, { face: o.face ?? "rest", e: o.e, outfit: o.outfit, light: o.light }), !!o.backHead) + (o.backHead ? backHead(Jp.head, o.backHead.hd ?? kpx * 2.1, o.backHead.bow ?? 0, o.t ?? 0) : "") + (o.extra ? o.extra(Jp, kpx) : "");
     const body = `<g transform="translate(${n(-anc[0])} ${n(-anc[1])})">${fig}</g>`;
     return o.seat ? `<clipPath id="${cid}"><rect x="-4000" y="-8000" width="8000" height="${n(8000 + (o.below ?? 0))}"/></clipPath><g clip-path="url(#${cid})">${body}</g>` : body;
   });
