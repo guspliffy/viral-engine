@@ -1,6 +1,10 @@
 // Erlking folklore video: THE HORSE (a black farm riding horse, withers 160 u), code-drawn SVG, prefix EH. Spec: storyboards/series/legend/erlking/DESIGN-PEOPLE.md
 // sections 0 (light states), 6 (the horse, gaits, gallop keys), 8 (frame 0) and 10 (v4: G the horse moves, 10.3 the seat), DESIGN-SETS.md "Gallop parallax".
-// Own rig (3D skeleton in cm, orthographic view, every form a hull of ellipse rings): the same horse in side, 3/4 front, front, 3/4 back; hooves plant, mane and tail follow
+// LOOK (T-H2, 3 Dec 2026, folklore look of La Lechuza / Night Marchers): every form is a SMOOTH painted shape, never facets. Body = barrel + neck (+ head in side views) as ONE merged silhouette
+// (one swelling ink outline, no seams inside); each leg = tapered capsules with real joint bulges (hock / knee points, fetlock), a slim cannon and a rounded-wedge hoof; head with jaw curve, almond eye,
+// nostril, leaf ears, leather bridle with brass; mane 9 locks + tail 8 locks (taper shapes, 2 tones + a light strand) that keep the gait follow-through. Paint: M.horse base, M.horseS shade, lifted patches
+// on shoulder / haunch, M.horseL moon rim on the key side, thin M.lamp rim on the lamp side, coat dabs; ALL colours from LK.M (call LK.mood(threat) first). The rig (skeleton, gaits, anchors) is unchanged.
+// Own rig (3D skeleton in cm, orthographic view, every form a sweep of ellipse rings): the same horse in side, 3/4 front, front, 3/4 back; hooves plant, mane and tail follow
 // through (the transform of 0.03-0.14 s ago), real anatomy (shoulder, elbow, carpus, hock, stifle, fetlock, hoof). Deterministic: hash seeds + t only, no Math.random, no clock.
 //
 // USAGE   import * as EH from "./legend-erlking-horse.mjs";   EH.resetIds();                       (once per svg)
@@ -28,6 +32,8 @@
 import { hash, INK, mix } from "./legend.mjs";
 import { logFoot, logSurface, logProp } from "./contacts.mjs";
 import { saddle as saddleProp, lantern as lanternProp } from "./legend-erlking-sets.mjs";
+import * as LK from "./legend-erlking-look.mjs";
+const M = LK.M, smoothPath = LK.smoothPath, taper = LK.taper;
 
 const D2R = Math.PI / 180, TAU = Math.PI * 2;
 const f = (v) => Math.round(v * 100) / 100, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u;
@@ -37,13 +43,15 @@ export function resetIds() { UID = 0; }
 export const SEAT_U = 156, KEYS = { K0: 0, K1: 0.25, K2: 0.5, K3: 0.75 };
 
 // ------------------------------------------------------------------ colours: DESIGN-PEOPLE section 0 horse row + section 6
-const LIGHTS = {
-  lantern: { sheen: "#6a4032", rims: [["key", "#9fd0ff", 1], ["lamp", "#f0a050", 1]] },
-  moon: { sheen: "#4a5aa8", rims: [["key", "#b9cdf0", 1]] },
-  dark: { sheen: "#3a4a9a", rims: [["key", "#bfe9ff", 1.2]] },
-  farm: { sheen: "#6a4636", rims: [["lamp", "#ffc070", 1]] },
-};
-export const COL = { base: "#1c1a33", shade: "#100e20", mane: "#0f0d1c", strand: "#3a3f7a", iris: "#2a1d24", white: "#f3ede6", nostril: "#7a2a3a", hoof: "#2b2740", shoe: "#b9cdf0", bridle: "#6a3a22", brass: "#d9a441", black: "#0b0918", fog: ["#e9eef5", "#c5d2ea", "#9db0d8"], steam: "#dfe9f7", mouth: "#3a1a28" };
+// light states (DESIGN-PEOPLE section 0 horse row): rim lists [dir, colour, width u*k px, alpha]; evaluated per call because M changes with LK.mood
+const lightOf = (light) => ({
+  lantern: { sheen: mix(M.horseL, M.lamp, 0.35), rims: [["key", M.horseL, 1.9, 0.95], ["lamp", M.lamp, 1.0, 0.9]] },
+  moon: { sheen: M.horseL, rims: [["key", M.horseL, 2.0, 0.95]] },
+  dark: { sheen: M.horseL, rims: [["key", M.horseL, 2.2, 0.95]] },
+  farm: { sheen: mix(M.horseL, M.lamp, 0.6), rims: [["lamp", M.lamp, 1.2, 0.95]] },
+})[light] ?? null;
+// COL: kept for older callers, every entry now reads the mood palette (LK.M)
+export const COL = { get base() { return M.horse; }, get shade() { return M.horseS; }, get mane() { return M.horseS; }, get strand() { return M.horseL; }, get iris() { return M.irisM; }, get white() { return M.eyeW; }, get nostril() { return M.mouthIn; }, get hoof() { return M.horseS; }, get shoe() { return M.horseL; }, get bridle() { return M.leather; }, get brass() { return M.brass; }, get black() { return INK; }, get fog() { return [M.fogL, M.fog, mix(M.fog, M.fogL, 0.5)]; }, get steam() { return M.frost; }, get mouth() { return M.mouthIn; } };
 export const GAITS = ["stand", "heave", "walk", "canter", "gallop", "rear", "slide", "plunge", "scramble", "stumble"];
 
 // ------------------------------------------------------------------ small maths
@@ -77,7 +85,7 @@ const LEGS = { HR: { hind: 1, z: -HZ }, HL: { hind: 1, z: HZ }, FR: { hind: 0, z
 const BARREL = [[52, 112, 28, 16], [40, 120, 36, 19], [18, 121, 39, 21], [-18, 117.4, 36, 22], [-55, 121, 32, 21], [-85, 122, 31, 21], [-104, 119, 23, 17]];   // x, y, ry, rz
 const backTop = (x) => { const r = BARREL; for (let i = 0; i < r.length - 1; i++) if (x <= r[i][0] && x >= r[i + 1][0]) { const u = (x - r[i + 1][0]) / (r[i][0] - r[i + 1][0]); return lerp(r[i + 1][1] + r[i + 1][2], r[i][1] + r[i][2], u); } return r[0][1] + r[0][2]; };
 const SEAT_X = -14, NECK_BASE = [44, 126], NECK_LEN = 78, NECK_R = [[26, 15], [22, 13], [18, 11.5], [14, 10], [11.5, 9]];
-const HEAD = [[0, 12, 9.5, 0], [10, 15, 10, -1], [24, 14, 8.5, -1.5], [38, 9.5, 7, -0.5], [50, 8, 6.4, 0], [61, 7.4, 7.2, 0]];   // t along the face, ry, rz, offset along up
+const HEAD = [[0, 11.5, 9.5, 0], [10, 15, 10, -1.5], [22, 14.2, 8.8, -2.2], [36, 9.8, 7, -1.2], [49, 7.6, 6.2, -0.4], [61, 7.2, 6.8, 0]];   // t along the face, ry, rz, offset along up
 
 // ------------------------------------------------------------------ gait plans: a hoof is planted in the GROUND frame (x = xl - S * (p - land)), so with the camera on the horse it moves back at the stride speed
 function plan(P) {   // P = { land, off, xl, S, stance: [cA land, cA off], psi, sw: [[p, x, y, cA, psi]...] } -> fn(ph) -> { x, y, cA, psi, planted }
@@ -226,7 +234,6 @@ function build(st, t) {
   // ears: base on the poll, tip along the head normal turned back
   const earA = (st.ears ?? G.ears) * D2R, ea = (90 - G.hp) * D2R + earA;
   O.ears = [-1, 1].map((s) => { const b = headC(2, 8, s * 5.5), dirv = hrot([Math.cos(ea), Math.sin(ea), 0]), d3 = tv([dirv[0], dirv[1], 0]); d3[2] = dirv[2] + s * 0.18; const tip = [b[0] + d3[0] * 15, b[1] + d3[1] * 15, b[2] + d3[2] * 15]; return { b, tip, s }; });
-  for (const e of O.ears) unit("ear", [{ c: e.b, u: hUv, w: hW, a: 3.4, b: 2.2 }, { c: [e.b[0] + (e.tip[0] - e.b[0]) * 0.55, e.b[1] + (e.tip[1] - e.b[1]) * 0.55, e.b[2] + (e.tip[2] - e.b[2]) * 0.55], u: hUv, w: hW, a: 3, b: 1.7 }, { c: e.tip, u: hUv, w: hW, a: 0.8, b: 0.6 }], { sd: 0, depthBias: 3.2 });
   // ---- legs
   O.legs = {}; O.hooves = {};
   for (const [name, L] of Object.entries(LEGS)) {
@@ -241,18 +248,18 @@ function build(st, t) {
     if (!joint) { const c2 = lg.cA * D2R; joint = [fet[0] - Math.sin(c2) * g.can, fet[1] + Math.cos(c2) * g.can]; O.unreach = (O.unreach ?? []).concat(name); }
     const mid = ik2([root[0], root[1]], joint, g.l1, g.l2, g.sign);
     const P3 = (p) => [p[0], p[1], z], seg = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l, 0]; };
-    const dUp = seg(root, mid), dLo = seg(mid, joint);
-    const rr = (c, u, a, b = a) => ({ c: P3(c), u, w: Z3, a, b });
-    const upper = L.hind
-      ? [rr([root[0] - 3, root[1] - 2], dUp, 21, 17), rr(mid, dUp, 14, 11.5), rr([(mid[0] + joint[0]) / 2, (mid[1] + joint[1]) / 2], dLo, 10.5, 8.5), rr(joint, dLo, 7.4, 6.4), rr([joint[0] - 3.5, joint[1] + 1.5], dLo, 4.2, 4)]
-      : [rr(root, dUp, 13, 11), rr(mid, dUp, 9.5, 8.5), rr([(mid[0] + joint[0]) / 2, (mid[1] + joint[1]) / 2], dLo, 7.4, 6.8), rr(joint, dLo, 6.6, 6.4), rr([joint[0] + 2, joint[1]], dLo, 5, 4.6)];
-    const dCan = seg(joint, fet), tuft = [fet[0] - 4.5, fet[1] - 7.5];
-    const lower = [rr(joint, dCan, L.hind ? 5.2 : 5.4), rr([(joint[0] + fet[0]) / 2, (joint[1] + fet[1]) / 2], dCan, 4.3), rr(fet, dCan, 5.8), rr(cor, seg(fet, cor), 5, 4.8)];
-    const feather = [rr(fet, dCan, 5.2, 4.4), rr([tuft[0], tuft[1] + 1], dCan, 2.6, 2.6), rr([fet[0] - 1.6, fet[1] - 3.5], dCan, 4, 3.2)];
-    const ta = (tau + (lg.y > 1 ? -18 : 0)) * D2R, soleU = [Math.cos(ta), Math.sin(ta), 0], hoofR = [rr(cor, seg(fet, cor), 5.4, 5.1), { c: [sole[0], sole[1] + 0.4, z], u: soleU, w: Z3, a: 7.5, b: 5.7 }];
-    const base = L.hind ? 1.8 : 1.6;
+    const nrm = (a, b) => seg(a, b), mk = (a, b, ra, rb) => ra.map((r, i) => { const s = i / (ra.length - 1); return { c: P3([lerp(a[0], b[0], s), lerp(a[1], b[1], s)]), u: nrm(a, b), w: Z3, a: r, b: rb[i] }; });
+    const ball = (c, rx, rz = rx, ry = rx) => [{ c: P3(c), u: [0, 1, 0], w: Z3, a: ry, b: rz }, { c: P3(c), u: [1, 0, 0], w: Z3, a: rx, b: rz }, { c: P3(c), u: [1, 0, 0], w: [0, 1, 0], a: rx, b: ry }];
+    const v1 = (() => { const a = [mid[0] - joint[0], mid[1] - joint[1]], b = [fet[0] - joint[0], fet[1] - joint[1]], la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1, s = [a[0] / la + b[0] / lb, a[1] / la + b[1] / lb], ls = Math.hypot(...s); return ls < 0.2 ? [-1, 0] : [-s[0] / ls, -s[1] / ls]; })();   // the outer side of the joint: hock point (back) / knee (front)
+    const jp = [joint[0] + v1[0] * 2.8, joint[1] + v1[1] * 2.8], tuft = [fet[0] - 4.5, fet[1] - 7.5];
+    const ta = (tau + (lg.y > 1 ? -18 : 0)) * D2R, ca = Math.cos(ta), sa = Math.sin(ta);
+    const parts = L.hind
+      ? [ball([root[0] - 3, root[1] - 2], 15, 12, 15), mk(root, mid, [17, 15, 12.5, 10.8], [14, 12.5, 10.8, 9.4]), mk(mid, joint, [10.8, 10.4, 8.6, 6.6], [9.4, 9, 7.4, 5.8]), ball(joint, 6.6, 5.6, 6.6), ball(jp, 4.2, 3.8, 4.2), mk(joint, fet, [4.8, 4, 4.1, 4.6], [4.3, 3.7, 3.8, 4.2]), ball(fet, 5.3, 4.7, 5.1), mk(fet, cor, [4.4, 4.1, 4.6], [4.2, 3.9, 4.3])]
+      : [ball(root, 11, 9.5, 11), mk(root, mid, [11.5, 10.6, 9.6], [10, 9.3, 8.4]), mk(mid, joint, [9.6, 8.8, 7.5, 6.3], [8.4, 7.7, 6.8, 5.9]), ball(joint, 6.4, 5.7, 6.4), ball(jp, 4, 3.6, 4), mk(joint, fet, [4.5, 3.8, 3.9, 4.4], [4.1, 3.5, 3.6, 4]), ball(fet, 5, 4.5, 4.9), mk(fet, cor, [4.3, 4, 4.5], [4.1, 3.8, 4.2])];
+    const hoofLoc = [[8.6, 0.3], [6.8, 3.8], [2.6, 8.6], [-1.2, 10.4], [-6.4, 10], [-8.2, 5.6], [-7.8, 1.6], [-6, 0.1], [0, -0.2], [5, -0.1]];   // rounded wedge: flat sole, sloped front wall, heel
+    const hoofPts = hoofLoc.map(([x, y]) => [sole[0] + x * ca - y * sa, sole[1] + y * ca + x * sa, z]);
+    O.legGeo ??= []; O.legGeo.push({ name, z, parts, hoof: hoofPts, tuft: [[fet[0] - 2.4, fet[1] + 0.8, z], [fet[0] - 3.8, fet[1] - 3.4, z], [tuft[0] - 0.6, tuft[1] - 0.8, z]], root: P3(root), mid: P3(mid) });
     O.legs[name] = { root, mid, joint, fet, cor, sole: [sole[0], sole[1], z], z, cA, tuft };
-    unit("leg-" + name, upper, { sd: 4.5, depthBias: 0, leg: name, z }); unit("low-" + name, lower, { sd: 3, leg: name, z, lowerOf: name }); unit("fth-" + name, feather, { sd: 0, leg: name, z, feather: 1 }); unit("hoof-" + name, hoofR, { sd: 0, leg: name, z, hoof: 1, hoofOf: name });
     O.hooves[name] = { at: [sole[0], sole[1], z], planted: lg.planted && lg.y < 0.8 ? 1 : 0, y: lg.y, slip: lg.slip ?? 0 };
   }
   // ---- lantern hook + bit + belly points
@@ -264,8 +271,8 @@ function build(st, t) {
   const crestLocal = (g, u) => { const { p, a } = neckGeo(g), x = u * 4, i = Math.min(3, Math.floor(x)), fr = x - i, c = [lerp(p[i][0], p[i + 1][0], fr), lerp(p[i][1], p[i + 1][1], fr)], an = a[i], r = lerp(NECK_R[0][0], NECK_R[4][0], u) * 0.86 + 2; return [c[0] - Math.sin(an) * r, c[1] + Math.cos(an) * r, 0]; };
   const lagG = (lag) => (lag > 0 ? Gp(t - lag) : G), lagPt = (local, lag) => tfFor(lagG(lag))(local);
   const wnd = G.wind, up = G.maneUp ?? 0;
-  O.mane = Array.from({ length: 13 }, (_, i) => {
-    const u = 0.04 + 0.94 * i / 12, seed = (st.seed ?? 0) * 7 + i, len = 21 + 9 * hash(seed + 3) - (i === 0 ? 5 : 0), lag = 0.03 + 0.09 * (1 - u) + 0.02 * hash(seed + 5);
+  O.mane = Array.from({ length: 9 }, (_, i) => {
+    const u = 0.04 + 0.94 * i / 8, seed = (st.seed ?? 0) * 7 + i, len = 40 + 16 * hash(seed + 3) - (i === 0 ? 10 : 0), lag = 0.03 + 0.09 * (1 - u) + 0.02 * hash(seed + 5);
     const gl = lagG(lag), cr = crestLocal(gl, u), lay = [-len * (0.15 + 0.85 * wnd + 0.45 * up), len * (-0.78 + 0.95 * wnd + 1.4 * up), len * 0.5 * (1 - 0.7 * wnd)];
     return { root: tf(crestLocal(G, u)), tip: tfFor(gl)([cr[0] + lay[0], cr[1] + lay[1], cr[2] + lay[2]]), len };
   });
@@ -278,116 +285,147 @@ function build(st, t) {
     }
     O.tail = tail; }
   O.G = G; O.V = V; O.tf = tf; O.tv = tv;
-  return { units, O, G, V };
+  return { units, O, G, V, legGeo: O.legGeo };
 }
 
-// ------------------------------------------------------------------ draw
-function densify(R, n = 3) {   // Catmull-Rom through the ring centres and radii: smooth outlines instead of straight hull edges
+// ------------------------------------------------------------------ draw (smooth painted shapes)
+function densify(R, n = 3) {   // Catmull-Rom through the ring centres and radii: smooth sweeps instead of straight hull edges
   if (R.length < 4) return R; const out = [], cr = (a, b, c, d, t) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
   for (let i = 0; i < R.length - 1; i++) { const A = R[Math.max(0, i - 1)], B = R[i], C = R[i + 1], D = R[Math.min(R.length - 1, i + 2)]; for (let j = 0; j < n; j++) { const t = j / n; out.push({ c: [0, 1, 2].map((q) => cr(A.c[q], B.c[q], C.c[q], D.c[q], t)), u: [0, 1, 2].map((q) => lerp(B.u[q], C.u[q], t)), w: B.w, a: cr(A.a, B.a, C.a, D.a, t), b: cr(A.b, B.b, C.b, D.b, t) }); } }
   out.push(R[R.length - 1]); return out;
 }
-function polysOf(u, V) {
-  const P = (u.id === "ear" ? u.rings : densify(u.rings)).map((r) => ring(r.c, r.u, r.w, r.a, r.b).map((p) => proj(V, p))), out = [];
-  for (let i = 0; i < P.length - 1; i++) out.push(hull2(P[i].concat(P[i + 1])));
-  if (P.length === 1) out.push(hull2(P[0]));
-  return out;
-}
-const dOf = (polys) => polys.map((p) => "M" + p.map((q) => `${f(q[0])},${f(q[1])}`).join("L") + "Z").join("");
-function bbox(polys, pad) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of polys) for (const q of p) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a - pad, b - pad, c - a + pad * 2, d - b + pad * 2]; }
-function shaded(d, bb, o) {   // ink, base fill (shade colour), the lit shape on top (shift toward the light), rim strips (mask: the shape minus itself shifted away)
-  const { base, shade, ink, sdPx, key, rims, k, black } = o;
-  if (black) return `<path d="${d}" fill="${COL.black}" stroke="${COL.black}" stroke-width="${f(k * 0.4)}" stroke-linejoin="round"/>`;
-  const id = UID++, bx = `x="${f(bb[0])}" y="${f(bb[1])}" width="${f(bb[2])}" height="${f(bb[3])}"`;
-  let s = `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${f(k * 1.0)}" stroke-linejoin="round"/>`;
-  if (sdPx > 0) s += `<clipPath id="eh${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#eh${id})"><path d="${d}" fill="${base}" transform="translate(${f(key[0] * sdPx)},${f(key[1] * sdPx)})"/></g>`;
-  else s += `<path d="${d}" fill="${base}"/>`;
-  for (const [dir, col, w] of rims) { const m = `ehm${id}${col.slice(1)}${dir}`, sx = -dir[0] * k * w, sy = -dir[1] * k * w; s += `<mask id="${m}" maskUnits="userSpaceOnUse" ${bx}><path d="${d}" fill="#fff"/><path d="${d}" fill="#000" transform="translate(${f(sx)},${f(sy)})"/></mask><path d="${d}" fill="${col}" mask="url(#${m})"/>`; }
-  return s;
-}
 const norm2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
-const ribbon = (pts, w0, w1, wm = 1) => {   // a tapered ribbon along screen points (w in px, root w0 to tip w1, belly wm)
-  const L = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], n = norm2([-(b[1] - a[1]), b[0] - a[0]]), u = i / (pts.length - 1), w = lerp(w0, w1, u) * (1 + (wm - 1) * Math.sin(Math.PI * u)); return [[p[0] + n[0] * w / 2, p[1] + n[1] * w / 2], [p[0] - n[0] * w / 2, p[1] - n[1] * w / 2]]; });
-  return "M" + L.map((l) => `${f(l[0][0])},${f(l[0][1])}`).join("L") + "L" + L.slice().reverse().map((l) => `${f(l[1][0])},${f(l[1][1])}`).join("L") + "Z";
-};
-const smoothP = (pts) => { if (pts.length < 3) return pts; const out = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)]; for (let j = 0; j < 3; j++) { const u = j / 3, u2 = u * u, u3 = u2 * u; out.push([0, 1].map((q) => 0.5 * ((2 * b[q]) + (-a[q] + c[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * u3))); } } out.push(pts[pts.length - 1]); return out; };
+const thin = (pts, n) => (pts.length <= n ? pts : Array.from({ length: n }, (_, i) => pts[Math.floor(i * pts.length / n)]));
+// the screen outline of a sweep of ellipse rings: left and right envelope along the screen axis (a foreshortened sweep: the hull of its rings), as points for one smooth closed path
+function sweepPts(R0, V) {
+  const R = densify(R0, 3), C = R.map((r) => proj(V, r.c)), P = R.map((r) => ring(r.c, r.u, r.w, r.a, r.b, 20).map((p) => proj(V, p)));
+  let len = 0, rmax = 0; for (let i = 0; i + 1 < C.length; i++) len += dist2(C[i], C[i + 1]); P.forEach((ps, i) => ps.forEach((p) => { rmax = Math.max(rmax, dist2(p, C[i])); }));
+  if (R.length < 2 || len < 1.4 * rmax) return thin(hull2(P.flat()), 28);
+  const n = C.length, ax = C.map((c, i) => norm2([C[Math.min(i + 1, n - 1)][0] - C[Math.max(i - 1, 0)][0], C[Math.min(i + 1, n - 1)][1] - C[Math.max(i - 1, 0)][1]]));
+  const Ls = [], Rs = []; let c0 = 0, c1 = 0;
+  P.forEach((ps, i) => { const [ux, uy] = ax[i], nx = -uy, ny = ux; let hi = -1e9, lo = 1e9, ah = -1e9, al = 1e9; for (const p of ps) { const dx = p[0] - C[i][0], dy = p[1] - C[i][1], d = dx * nx + dy * ny, e = dx * ux + dy * uy; hi = Math.max(hi, d); lo = Math.min(lo, d); ah = Math.max(ah, e); al = Math.min(al, e); } Ls.push([C[i][0] + nx * hi, C[i][1] + ny * hi]); Rs.push([C[i][0] + nx * lo, C[i][1] + ny * lo]); if (i === 0) c0 = al; if (i === n - 1) c1 = ah; });
+  const capS = [C[0][0] + ax[0][0] * Math.min(0, c0), C[0][1] + ax[0][1] * Math.min(0, c0)], capE = [C[n - 1][0] + ax[n - 1][0] * Math.max(0, c1), C[n - 1][1] + ax[n - 1][1] * Math.max(0, c1)];
+  return [capS, ...Ls, capE, ...Rs.reverse()];
+}
+const piece = (pts, ten = 0.5) => ({ pts, d: smoothPath(pts, true, ten) });
+const pieceR = (R, V) => piece(sweepPts(R, V));
+const bboxOf = (pcs, pad) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of pcs) for (const q of p.pts) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a - pad, b - pad, c - a + pad * 2, d - b + pad * 2]; };
+const blob = (cx, cy, rx, ry, rot, seed, col, a) => { const c = Math.cos(rot), s = Math.sin(rot), pts = Array.from({ length: 10 }, (_, j) => { const an = j / 10 * TAU, rr = 1 + (hash(seed + j * 3.7) - 0.5) * 0.3, x = Math.cos(an) * rx * rr, y = Math.sin(an) * ry * rr; return [cx + x * c - y * s, cy + x * s + y * c]; }); return `<path d="${smoothPath(pts, true, 0.5)}" fill="${col}" opacity="${f(a)}"/>`; };
+// one painted form out of merged pieces: ONE swelling ink outline round the union, shade base, the lit shape pushed toward the key light, rims (the shape minus itself pushed away from the light), paint inside the clip
+function paintG(pcs, o) {
+  const id = "eh" + (UID++), k = o.k, use = (x = "") => pcs.map((_, i) => `<use href="#${id}p${i}"${x}/>`).join("");
+  let s = `<defs>${pcs.map((p, i) => `<path id="${id}p${i}" d="${p.d}"/>`).join("")}</defs>`;
+  if (o.black) return s + `<g fill="${INK}" stroke="${INK}" stroke-width="${f(k * 0.5)}" stroke-linejoin="round">${use()}</g>`;
+  const bb = bboxOf(pcs, o.ink * 2 + 6 * k), bx = `x="${f(bb[0])}" y="${f(bb[1])}" width="${f(bb[2])}" height="${f(bb[3])}"`, da = Array.from({ length: 6 }, (_, i) => f((7 + hash(o.seed * 7 + i) * 30) * k * 0.25)).join(" ");
+  let mk = "", mA = "";
+  if (o.fade) { const [a, b] = o.fade; mk = `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}k" maskUnits="userSpaceOnUse" ${bx}><rect ${bx} fill="url(#${id}g)"/></mask>`; mA = ` mask="url(#${id}k)"`; }
+  s += mk + `<g${mA}><g fill="${INK}" stroke="${INK}" stroke-width="${f(o.ink * 2)}" stroke-linejoin="round">${use()}</g><g fill="${INK}" stroke="${INK}" stroke-width="${f(o.ink * 2.7)}" stroke-dasharray="${da}" stroke-linecap="round" stroke-linejoin="round" opacity="0.4">${use()}</g></g>`;
+  s += `<g fill="${o.shade}">${use()}</g><clipPath id="${id}c">${use()}</clipPath><g clip-path="url(#${id}c)">`;
+  s += `<g fill="${o.base}" transform="translate(${f(o.key[0] * o.sd)},${f(o.key[1] * o.sd)})">${use()}</g>`;
+  s += o.extra ?? "";
+  if (o.fade) s += `<g${mA}>`;
+  o.rims.forEach(([dir, col, w, al], j) => { const m = `${id}m${j}`; s += `<mask id="${m}" maskUnits="userSpaceOnUse" ${bx}><g fill="#fff">${use()}</g><g fill="#000" transform="translate(${f(-dir[0] * k * w)},${f(-dir[1] * k * w)})">${use()}</g></mask><rect ${bx} fill="${col}" mask="url(#${m})" opacity="${al}"/>`; });
+  if (o.fade) s += `</g>`;
+  return s + `</g>`;
+}
+const lockPts = (r, t, i, wave, flow) => { const dx = t[0] - r[0], dy = t[1] - r[1], L = Math.hypot(dx, dy) || 1, n = [-dy / L, dx / L], A = L * wave, ph = flow + i * 0.9;
+  return [r, [r[0] + dx * 0.3 + n[0] * A * Math.sin(ph), r[1] + dy * 0.3 + n[1] * A * Math.sin(ph)], [r[0] + dx * 0.64 + n[0] * A * 1.25 * Math.sin(ph + 1.5), r[1] + dy * 0.64 + n[1] * A * 1.25 * Math.sin(ph + 1.5)], [t[0] + dx * 0.14 + n[0] * A * 0.9 * Math.sin(ph + 3), t[1] + dy * 0.14 + n[1] * A * 0.9 * Math.sin(ph + 3)]]; };
 
 export function horse(st = {}, t = 0) {
-  const { units, O, G, V } = build(st, t), k = V.k, black = !!st.black, light = st.light ?? "lantern", LC = LIGHTS[light] ?? LIGHTS.lantern;
+  const { units, O, G, V, legGeo } = build(st, t), k = V.k, black = !!st.black, light = st.light ?? "lantern", LC = lightOf(light) ?? lightOf("lantern");
   const key = norm2(st.key ?? [-0.5, -0.85]), lamp = norm2(st.lamp ?? [0.8, 0.25]);
-  const rims = black ? [] : LC.rims.map(([w, col, wd]) => [w === "key" ? key : lamp, col, wd]);
-  const items = [], under = [], front = [], tailS = [], dark = [];
-  const D = (p) => depthOf(V, p), center = (u) => u.rings.reduce((a, r) => a + D(r.c), 0) / u.rings.length, latD = (u) => (u.z != null ? -u.z * V.sa : 0);
-  let sheenClipD = "";
-  const wet = st.wet ?? 0, baseC = wet > 0 ? mix(COL.base, "#0e0c1f", wet * 0.5) : COL.base;
-  for (const u of units) {
-    if (u.id === "ear") { /* drawn with the head */ }
-    const polys = polysOf(u, V), d = dOf(polys), bb = bbox(polys, 4 * k), sd = (u.sd ?? 0) * k;
-    const lat = latD(u), farT = u.leg ? cl(-lat / 22) : 0;
-    let base = u.hoof ? COL.hoof : baseC, shade = COL.shade;
-    if (u.leg && !u.hoof) base = mix(baseC, COL.shade, farT * 0.85);
-    if (u.hoof) base = mix(COL.hoof, COL.shade, farT * 0.7);
-    if (u.feather && wet > 0) base = mix(base, "#0a0817", 0.3);
-    const rimsU = farT > 0.5 ? [] : rims;
-    const svg = shaded(d, bb, { base, shade, sdPx: u.hoof ? 0 : sd, key, rims: u.hoof ? rimsU.slice(0, 1) : rimsU, k, black });
-    let extra = "";
-    if (u.hoof && !black) { const L = O.legs[u.hoofOf], sole = proj(V, L.sole); extra = `<path d="M${f(sole[0] - 6.4 * k)},${f(sole[1] + 0.5 * k)} L${f(sole[0] + 7 * k)},${f(sole[1] + 0.5 * k)}" stroke="${COL.shoe}" stroke-width="${f(k * 0.7)}" stroke-linecap="round" opacity="${farT > 0.5 ? 0.35 : 0.9}"/>`; }
-    let dep = u.leg ? center(u) : u.id === "barrel" ? 0 : center(u) * 0.01, order = u.leg ? (u.hoof ? 0.3 : u.feather ? 0.2 : u.lowerOf ? 0.1 : 0) : 0;
-    if (u.id === "neck") { dep = center(u) * 0.2 + 0.5; order = 0; } if (u.id === "head") { dep = center(u) * 0.2 + 0.9; order = 0; } if (u.id === "ear") { dep = center(u) * 0.2 + 1.0; order = 0.1; }
-    if (u.leg) dep = center(u) + (u.lowerOf || u.hoof ? 0.01 : 0);
-    items.push({ dep, order, svg: svg + extra, id: u.id });
-    if (u.sheen) sheenClipD += d;
-  }
-  // far side: legs with depth below the body sort first automatically (centre depth < 0); the body at 0
-  // ---- sheen (one ribbon: neck crest, withers, back, croup)
-  let sheen = "";
+  const rims = black ? [] : LC.rims.map(([w, col, wd, al]) => [w === "key" ? key : lamp, col, wd, al]);
+  const items = [], under = [], front = [], tailS = [];
+  const D = (p) => depthOf(V, p), cen = (R) => R.reduce((a, r) => a + D(r.c), 0) / R.length, U = (id) => units.find((u) => u.id === id).rings;
+  const wet = st.wet ?? 0, baseC = wet > 0 ? mix(M.horse, M.horseS, wet * 0.5) : M.horse, nearZ = -Math.sign(V.sa || 1) * 12;
+  const aPx = (x, y, z = nearZ) => proj(V, O.tf([x, y, z]));
+  const mergeHead = Math.abs(V.sa) > 0.9;
+  // ---- BODY: barrel + neck (+ head in side views) + both haunches = one silhouette
+  const bodyP = [pieceR(U("barrel"), V), pieceR(U("neck"), V)];
+  const hip = [HIP0[0] - 3, HIP0[1] - 2]; for (const z of [-HZ, HZ]) { const c = O.tf([hip[0], hip[1], z]), b = ring(c, [0, 1, 0], Z3, 16, 11, 12).concat(ring(c, [1, 0, 0], Z3, 17, 11, 12), ring(c, [1, 0, 0], [0, 1, 0], 17, 16, 12)); bodyP.push(piece(thin(hull2(b.map((p) => proj(V, p))), 22))); }
+  const headR = U("head"), headP = pieceR(headR, V);
+  if (mergeHead) bodyP.push(headP);
+  let bodyX = "";
   if (!black) {
-    const sp = [...units.find((u) => u.id === "neck").rings.map((r) => [r.c[0] + r.u[0] * (r.a - 4.5), r.c[1] + r.u[1] * (r.a - 4.5), r.c[2] - V.sa * 5 * 0]).reverse(), ...units.find((u) => u.id === "barrel").rings.slice(3, 8).map((r) => [r.c[0], r.c[1] + r.u[1] * (r.a - 9), r.c[2]])].map((p) => proj(V, [p[0], p[1], p[2] + (V.sa >= 0 ? -1 : 1) * 4]));
-    const id = UID++; sheen = `<clipPath id="ehs${id}"><path d="${sheenClipD}"/></clipPath><path d="${ribbon(smoothP(sp), 1.2 * k, 1.2 * k, 3.2)}" fill="${LC.sheen}" clip-path="url(#ehs${id})" opacity="0.92"/>`;
-    items.push({ dep: 0.6, order: 0.05, svg: sheen, id: "sheen" });
+    const sh = aPx(40, 112), hp = aPx(-70, 116), bl = aPx(8, 88), lift = mix(M.horse, M.horseL, 0.3);
+    bodyX += blob(bl[0], bl[1], 62 * k, 13 * k, 0, 5, M.horseS, 0.6) + blob(sh[0], sh[1], 22 * k, 19 * k, -0.5, 11, lift, 0.5) + blob(hp[0], hp[1], 25 * k, 20 * k, 0.35, 17, lift, 0.5);
+    const nk = U("neck"), nc = proj(V, nk[2].c); bodyX += blob(nc[0], nc[1], 16 * k, 25 * k, 0.5, 23, M.horseS, 0.35);
+    // sheen: one painted stroke along crest, withers, back, croup + a few coat dabs
+    const sp = [...nk.map((r) => [r.c[0] + r.u[0] * (r.a - 4.5), r.c[1] + r.u[1] * (r.a - 4.5), r.c[2]]).reverse(), ...U("barrel").slice(3, 8).map((r) => [r.c[0], r.c[1] + r.u[1] * (r.a - 9), r.c[2]])].map((p) => proj(V, [p[0], p[1], p[2] + (V.sa >= 0 ? -1 : 1) * 4]));
+    const dense = sp.length > 2 ? sp : sp; bodyX += `<path d="${taper(dense, 1.2 * k, 0.5 * k, 2.6 * k, 3)}" fill="${LC.sheen}" opacity="0.4"/>`;
+    const bb = bboxOf(bodyP, 0); bodyX += LK.dabs([bb[0] + bb[2] * 0.15, bb[1] + bb[3] * 0.2, bb[0] + bb[2] * 0.85, bb[1] + bb[3] * 0.55], 9, 41, [M.horseL, LC.sheen], 14 * k, 1.3 * k, 0.22);
   }
-  // ---- head details
+  items.push({ dep: 0, order: 0, svg: paintG(bodyP, { k, base: baseC, shade: M.horseS, key, sd: 7.5 * k, ink: 0.95 * k, rims, extra: bodyX, seed: 3, black }), id: "body" });
+  // ---- LEGS
+  for (const L of legGeo) {
+    const lat = -L.z * V.sa, farT = cl(-lat / 22), allR = L.parts.flat(), dep = cen(allR);
+    const pcs = L.parts.map((r) => pieceR(r, V)), tf3 = L.tuft.map((p) => proj(V, p)); pcs.push(piece(LK.taperPts(tf3, 5 * k, 1.2 * k, 0.8 * k, 4), 0.4));
+    const base = mix(baseC, M.horseS, farT * 0.85), rm = farT > 0.5 ? [] : rims;
+    const fade = farT > 0.5 ? null : [0.3, 0.95].map((u) => { const a = proj(V, L.root), b = proj(V, L.mid); return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; });
+    const bb = bboxOf(pcs, 0);
+    items.push({ dep, order: 0, svg: paintG(pcs, { k, base, shade: mix(M.horseS, INK, 0.2), key, sd: 3.4 * k, ink: (farT > 0.5 ? 0.75 : 0.9) * k, rims: rm, seed: 5 + L.name.length + (L.name === "HR" ? 1 : 0), black, fade: black ? null : fade }), id: "leg" });
+    const hp = piece(thin(hull2([...L.hoof.map((p) => proj(V, [p[0], p[1], p[2] - 5.2])), ...L.hoof.map((p) => proj(V, [p[0], p[1], p[2] + 5.2]))]), 16), 0.38), hb = mix(M.horseS, M.horse, 0.45 * (1 - farT));
+    items.push({ dep: dep + 0.01, order: 0.3, svg: paintG([hp], { k, base: hb, shade: mix(M.horseS, INK, 0.4), key, sd: 1.6 * k, ink: 0.7 * k, rims: farT > 0.5 ? [] : rims.slice(0, 1).map(([d, c, w, a]) => [d, c, w * 0.75, a * 0.85]), seed: 8, black }), id: "hoof" });
+  }
+  // ---- head parts (eye, nostril, mouth, bridle, ears)
+  if (!mergeHead) { const headCtr = cen(headR); items.push({ dep: headCtr * 0.2 + 0.9, order: 0, svg: paintG([headP], { k, base: baseC, shade: M.horseS, key, sd: 4 * k, ink: 0.9 * k, rims, seed: 9, black }), id: "headshape" }); }
   { const hd = [];
-    const headRing = (tt) => { const R = units.find((u) => u.id === "head").rings; const j = HEAD.findIndex((h) => h[0] >= tt); const a = R[Math.max(0, j - 1)], b = R[j], u = (tt - HEAD[Math.max(0, j - 1)][0]) / ((HEAD[j][0] - HEAD[Math.max(0, j - 1)][0]) || 1); return { c: [0, 1, 2].map((q) => lerp(a.c[q], b.c[q], u)), a: lerp(a.a, b.a, u), b: lerp(a.b, b.b, u) }; };
+    const headRing = (tt) => { const R = headR; const j = Math.max(1, HEAD.findIndex((h) => h[0] >= tt)); const a = R[j - 1], b = R[j], u = (tt - HEAD[j - 1][0]) / ((HEAD[j][0] - HEAD[j - 1][0]) || 1); return { c: [0, 1, 2].map((q) => lerp(a.c[q], b.c[q], u)), a: lerp(a.a, b.a, u), b: lerp(a.b, b.b, u) }; };
     const onHead = (tt, off, side) => { const r = headRing(tt); return [r.c[0] + O.hdU[0] * r.a * off + O.hW[0] * r.b * side, r.c[1] + O.hdU[1] * r.a * off + O.hW[1] * r.b * side, r.c[2] + O.hdU[2] * r.a * off + O.hW[2] * r.b * side]; };
-    const vis = (side) => (side < 0 ? V.sa : -V.sa) > -0.34;
+    const vis = (side) => (side < 0 ? V.sa : -V.sa) > -0.34, P2 = (q) => `${f(q[0])},${f(q[1])}`;
+    const cloud = (a, b, cc, w, col, ink = true) => `<path d="M${P2(a)} Q${P2(b)} ${P2(cc)}" fill="none" ${ink ? `stroke="${INK}" stroke-width="${f(w + 0.9 * k)}" stroke-linecap="round"/><path d="M${P2(a)} Q${P2(b)} ${P2(cc)}" fill="none" ` : ""}stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round"/>`;
     for (const side of [-1, 1]) {
       if (!vis(side) || black) continue;
-      const e = proj(V, onHead(21, 0.5, side * 0.97)), cosv = Math.max(0.35, Math.abs(V.sa) * 0.8 + 0.3), open = 1, ew = 3.4 * k, eh = (G.eyeW > 0.5 ? 3.0 : 2.3) * k;
-      const irisR = G.eyeW > 0.5 ? 1.0 : 1.5;
-      hd.push(`<g transform="translate(${f(e[0])},${f(e[1])}) rotate(${f(-8 + (V.sa > 0 ? 0 : 16) * 0)})"><ellipse rx="${f(ew * cosv)}" ry="${f(eh * 0.62)}" fill="${G.eyeW > 0.5 ? COL.white : "#0e0c1e"}" stroke="${INK}" stroke-width="${f(k * 0.4)}"/><ellipse rx="${f(ew * cosv * (G.eyeW > 0.5 ? 0.42 : 0.62))}" ry="${f(eh * 0.5)}" fill="${COL.iris}" cx="${f(G.eyeW > 0.5 ? -ew * cosv * 0.2 : 0)}"/><circle cx="${f(-ew * cosv * 0.15)}" cy="${f(-eh * 0.22)}" r="${f(k * 0.55)}" fill="#fff" opacity="0.8"/></g>`);
-      const nst = proj(V, onHead(58, 0.35, side * 0.95)), nr = (1.5 + 1.8 * G.nost) * k;
-      hd.push(`<ellipse cx="${f(nst[0])}" cy="${f(nst[1])}" rx="${f(nr * 0.7)}" ry="${f(nr)}" fill="${COL.nostril}" stroke="${INK}" stroke-width="${f(k * 0.35)}" transform="rotate(${f(30)} ${f(nst[0])} ${f(nst[1])})"/>`);
-      const m = [[60, -0.1], [52, -0.5], [44, -0.78], [36, -0.8]].map(([tt, off]) => proj(V, onHead(tt, off, side * 0.98)));
-      hd.push(`<path d="M${m.map((q) => `${f(q[0])},${f(q[1])}`).join("L")}" fill="none" stroke="${INK}" stroke-width="${f(k * 0.55)}" stroke-linecap="round"/>`);
+      const e = proj(V, onHead(21, 0.42, side * 0.97)), cosv = Math.max(0.35, Math.abs(V.sa) * 0.8 + 0.3), wide = G.eyeW > 0.5, ew = 3.9 * k * cosv, eh = (wide ? 3.4 : 2.6) * k;
+      hd.push(`<g transform="translate(${f(e[0])},${f(e[1])}) rotate(-12)"><path d="M${f(-ew)},${f(eh * 0.15)} Q${f(-ew * 0.1)},${f(-eh * 1.15)} ${f(ew)},${f(-eh * 0.15)} Q${f(ew * 0.1)},${f(eh * 0.95)} ${f(-ew)},${f(eh * 0.15)}Z" fill="${wide ? M.eyeW : M.horseS}" stroke="${INK}" stroke-width="${f(k * 0.45)}" stroke-linejoin="round"/><ellipse cx="${f(wide ? -ew * 0.2 : ew * 0.05)}" cy="${f(-eh * 0.05)}" rx="${f(ew * (wide ? 0.42 : 0.62))}" ry="${f(eh * 0.7)}" fill="${M.irisM}"/><circle cx="${f(-ew * 0.22)}" cy="${f(-eh * 0.32)}" r="${f(k * 0.6)}" fill="${M.flame}" opacity="0.9"/></g>`);
+      const nst = proj(V, onHead(58.5, 0.3, side * 0.95)), nr = (1.5 + 1.8 * G.nost) * k;
+      hd.push(`<path d="M${f(nst[0] - nr * 0.9)},${f(nst[1] - nr * 0.2)} Q${f(nst[0])},${f(nst[1] - nr * 1.15)} ${f(nst[0] + nr * 0.8)},${f(nst[1] + nr * 0.5)} Q${f(nst[0] - nr * 0.2)},${f(nst[1] + nr * 0.9)} ${f(nst[0] - nr * 0.9)},${f(nst[1] - nr * 0.2)}Z" fill="${M.mouthIn}" stroke="${INK}" stroke-width="${f(k * 0.35)}" stroke-linejoin="round"/>`);
+      const m = [[60, -0.1], [52, -0.5], [44, -0.72], [36, -0.74]].map(([tt, off]) => proj(V, onHead(tt, off, side * 0.98)));
+      hd.push(`<path d="${smoothPath(m, false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(k * 0.5)}" stroke-linecap="round"/>`);
+      const ch = proj(V, onHead(24, -0.45, side * 0.98)); hd.push(blob(ch[0], ch[1], 6 * k, 4 * k, -0.6, 31 + side, M.horseL, 0.22));   // cheek light
     }
-    if (O.jawR && !black) { const dr = O.jawR.map((r) => proj(V, r.c)), up = [onHead(58, -0.5, 0), onHead(50, -0.8, 0), onHead(30, -0.8, 0)].map((p) => proj(V, p)); hd.push(`<path d="M${up.map((q) => `${f(q[0])},${f(q[1])}`).join("L")}L${dr.slice().reverse().map((q) => `${f(q[0])},${f(q[1])}`).join("L")}Z" fill="${COL.mouth}" stroke="${INK}" stroke-width="${f(k * 0.4)}"/><path d="M${dr.map((q) => `${f(q[0])},${f(q[1])}`).join("L")}" fill="none" stroke="${INK}" stroke-width="${f(k * 5.5)}" stroke-linecap="round"/><path d="M${dr.map((q) => `${f(q[0])},${f(q[1])}`).join("L")}" fill="none" stroke="${COL.base}" stroke-width="${f(k * 4.2)}" stroke-linecap="round"/>`); }
-    // bridle: noseband, cheek strap, browband, bit rings
+    if (O.jawR && !black) { const dr = O.jawR.map((r) => proj(V, r.c)), up = [onHead(58, -0.5, 0), onHead(50, -0.8, 0), onHead(30, -0.8, 0)].map((p) => proj(V, p)); hd.push(`<path d="M${up.map(P2).join("L")}L${dr.slice().reverse().map(P2).join("L")}Z" fill="${M.mouthIn}" stroke="${INK}" stroke-width="${f(k * 0.4)}"/><path d="${smoothPath(dr, false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(k * 5.8)}" stroke-linecap="round"/><path d="${smoothPath(dr, false, 0.5)}" fill="none" stroke="${baseC}" stroke-width="${f(k * 4.4)}" stroke-linecap="round"/>`); }
+    // bridle: noseband, cheek strap, browband, throatlash, brass rings
     if (st.tack !== 0 && !black) {
-      const nb = ring(headRing(46).c, O.hdU, O.hW, headRing(46).a * 1.12, headRing(46).b * 1.12, 16).map((p) => proj(V, p)), idx = nb.map((p, i) => [p, depthOf(V, ring(headRing(46).c, O.hdU, O.hW, 1, 1, 16)[i]) - depthOf(V, headRing(46).c)]), fr = idx.filter((x) => x[1] >= -2).map((x) => x[0]);
-      hd.push(`<path d="${hull2(nb).length ? "" : ""}M${fr.map((q) => `${f(q[0])},${f(q[1])}`).join("L")}" fill="none" stroke="${COL.bridle}" stroke-width="${f(k * 1.1)}" stroke-linecap="round"/>`);
+      const r46 = headRing(46), rr = ring(r46.c, O.hdU, O.hW, r46.a * 1.12, r46.b * 1.12, 20), cc0 = proj(V, r46.c), fr = rr.filter((p) => depthOf(V, p) - depthOf(V, r46.c) >= -2).map((p) => proj(V, p));
+      if (fr.length > 2) hd.push(`<path d="${smoothPath(fr, false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${f(k * 1.9)}" stroke-linecap="round"/><path d="${smoothPath(fr, false, 0.5)}" fill="none" stroke="${M.leather}" stroke-width="${f(k * 1.1)}" stroke-linecap="round"/>`);
       for (const side of [-1, 1]) if (vis(side)) {
-        const a = proj(V, onHead(3, 0.9, side * 0.98)), b = proj(V, onHead(20, -0.2, side * 0.99)), c = proj(V, onHead(46, 0.3, side * 1.02));
-        hd.push(`<path d="M${f(a[0])},${f(a[1])} Q${f(b[0] + k)},${f(b[1])} ${f(c[0])},${f(c[1])}" fill="none" stroke="${COL.bridle}" stroke-width="${f(k * 1.0)}" stroke-linecap="round"/>`);
-        const bt = proj(V, O.bit[side < 0 ? 0 : 1]); hd.push(`<circle cx="${f(bt[0])}" cy="${f(bt[1])}" r="${f(k * 2.1)}" fill="none" stroke="${COL.brass}" stroke-width="${f(k * 0.9)}"/>`);
+        const a = proj(V, onHead(3, 0.9, side * 0.98)), b = proj(V, onHead(20, -0.2, side * 0.99)), c = proj(V, onHead(46, 0.3, side * 1.02)), th = proj(V, onHead(6, -0.7, side * 0.9)), jw = proj(V, onHead(16, -1.1, side * 0.2));
+        hd.push(cloud(a, [b[0] + k, b[1]], c, k * 1.1, M.leather));
+        hd.push(cloud(th, [(th[0] + jw[0]) / 2 + k, (th[1] + jw[1]) / 2 + k * 3], jw, k * 0.9, M.leather));
+        const bt = proj(V, O.bit[side < 0 ? 0 : 1]); hd.push(`<circle cx="${f(bt[0])}" cy="${f(bt[1])}" r="${f(k * 2.2)}" fill="none" stroke="${INK}" stroke-width="${f(k * 1.6)}"/><circle cx="${f(bt[0])}" cy="${f(bt[1])}" r="${f(k * 2.2)}" fill="none" stroke="${M.brass}" stroke-width="${f(k * 0.9)}"/>`);
+        hd.push(`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(k * 1.2)}" fill="${M.brass}" stroke="${INK}" stroke-width="${f(k * 0.3)}"/>`);
       }
-      const br0 = proj(V, onHead(4, 0.9, -0.9)), br1 = proj(V, onHead(4, 0.9, 0.9)); hd.push(`<path d="M${f(br0[0])},${f(br0[1])} L${f(br1[0])},${f(br1[1])}" stroke="${COL.bridle}" stroke-width="${f(k * 1.0)}" stroke-linecap="round"/>`);
+      const br0 = proj(V, onHead(4, 0.9, -0.9)), br1 = proj(V, onHead(4, 0.9, 0.9)); hd.push(`<path d="M${P2(br0)} L${P2(br1)}" stroke="${INK}" stroke-width="${f(k * 1.9)}" stroke-linecap="round"/><path d="M${P2(br0)} L${P2(br1)}" stroke="${M.leather}" stroke-width="${f(k * 1.1)}" stroke-linecap="round"/>`);
     }
-    items.push({ dep: center(units.find((u) => u.id === "head")) * 0.2 + 0.95, order: 0.05, svg: hd.join(""), id: "headfx" });
+    // ears: leaves from the poll
+    for (const e of O.ears) {
+      const b = proj(V, e.b), tp = proj(V, e.tip), mdp = [(b[0] + tp[0]) / 2 + (tp[1] - b[1]) * 0.12, (b[1] + tp[1]) / 2 - (tp[0] - b[0]) * 0.12], far = depthOf(V, e.b) < depthOf(V, O.poll) - 0.5;
+      const ed = taper([b, mdp, tp], 4.6 * k * Math.max(0.55, Math.abs(V.sa)), 0.4 * k, 2.2 * k, 6 + e.s);
+      hd.push(black ? `<path d="${ed}" fill="${INK}" stroke="${INK}" stroke-width="${f(k * 0.4)}"/>` : `<path d="${ed}" fill="${INK}" stroke="${INK}" stroke-width="${f(k * 1.8)}" stroke-linejoin="round"/><path d="${ed}" fill="${far ? M.horseS : baseC}"/><path d="${taper([b, mdp, [lerp(b[0], tp[0], 0.85), lerp(b[1], tp[1], 0.85)]], 2.2 * k, 0.3 * k, 0.8 * k, 2 + e.s)}" fill="${M.horseS}" opacity="0.8"/>`);
+    }
+    items.push({ dep: cen(headR) * 0.2 + 0.95, order: 0.05, svg: hd.join(""), id: "headfx" });
   }
-  // ---- mane (follows the neck 0.04-0.14 s late), forelock
-  { const mane = O.mane.map((m) => ({ r: proj(V, m.root), t: proj(V, m.tip), len: m.len })), strands = [];
-    const sa = V.sa >= -0.05;   // right side toward the camera: the mane lies on the far side and shows above the crest
+  // ---- mane (follows the neck 0.04-0.14 s late): 9 locks, 2 tones + light strands; forelock
+  { const flow = TAU * (G.ph != null ? G.ph * 2 : t * 1.4), wv = 0.07 + 0.1 * G.wind, mane = O.mane.map((m, i) => ({ pts: lockPts(proj(V, m.root), proj(V, m.tip), i, wv, flow), i }));
+    let s = ""; const sa = V.sa >= -0.05, darkC = mix(M.horseS, INK, 0.25), midC = mix(M.horseS, M.horse, 0.55);
+    for (const m of mane) { const w = (4.6 + 1.6 * hash(m.i * 2.3)) * k, d = taper(m.pts, w, 0.5 * k, 2.2 * k, m.i * 5 + 1); s += black ? `<path d="${d}" fill="${INK}"/>` : `<path d="${d}" fill="${m.i % 2 ? midC : darkC}" stroke="${INK}" stroke-width="${f(k * 0.4)}" stroke-linejoin="round"/>`; }
+    if (!black) for (const m of mane) if (m.i % 3 === 1) s += `<path d="${smoothPath(m.pts.map((p, j) => [lerp(m.pts[0][0], p[0], 0.96) + 0.8 * k, p[1] - 0.5 * k]).slice(0, 4), false, 0.5)}" fill="none" stroke="${M.horseL}" stroke-width="${f(k * 0.5)}" stroke-linecap="round" opacity="0.55"/>`;
+    const fb = proj(V, O.fore.b), ft = proj(V, O.fore.tip), fl = `<path d="${taper([fb, [lerp(fb[0], ft[0], 0.5) + k, lerp(fb[1], ft[1], 0.5)], ft], 5.5 * k, 0.6 * k, 1.5 * k, 77)}" fill="${black ? INK : darkC}" ${black ? "" : `stroke="${INK}" stroke-width="${f(k * 0.3)}"`}/>`;
+    items.push({ dep: sa ? -0.5 : 1.5, order: 0, svg: s, id: "mane" }); items.push({ dep: 1.2, order: 0.2, svg: fl, id: "forelock" });
+  }
+  // ---- tail: 8 locks fanning from the dock, wave along the tail (its own layer: behind the body)
+  { const p = O.tail.map((q) => proj(V, q)), n = p.length, flow = TAU * (G.ph != null ? G.ph * 2 : t * 1.1), darkC = mix(M.horseS, INK, 0.25), midC = mix(M.horseS, M.horse, 0.55);
+    const nrmAt = (i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)]; return norm2([-(b[1] - a[1]), b[0] - a[0]]); };
+    const last = [p[n - 1][0] + (p[n - 1][0] - p[n - 2][0]) * 0.9, p[n - 1][1] + (p[n - 1][1] - p[n - 2][1]) * 0.9 + 3 * k];
     let s = "";
-    for (let i = 0; i < mane.length; i++) { const m = mane[i], mid = [lerp(m.r[0], m.t[0], 0.55) + (hash(i * 3.3 + (st.seed ?? 0)) - 0.5) * 2 * k, lerp(m.r[1], m.t[1], 0.5) - 2 * k]; const w = (black ? 5.5 : 6.5) * k, pts = smoothP([m.r, mid, m.t]); s += `<path d="${ribbon(pts, w, 0.7 * k, 1.25)}" fill="${black ? COL.black : COL.mane}" ${black ? "" : `stroke="${INK}" stroke-width="${f(k * 0.35)}" stroke-linejoin="round"`}/>`; }
-    if (!black) for (let i = 1; i < mane.length - 1; i += 2.5) { const m = mane[Math.round(i)], mid = [lerp(m.r[0], m.t[0], 0.55), lerp(m.r[1], m.t[1], 0.5) - 2 * k]; s += `<path d="M${f(m.r[0])},${f(m.r[1])} Q${f(mid[0])},${f(mid[1])} ${f(lerp(m.r[0], m.t[0], 0.9))},${f(lerp(m.r[1], m.t[1], 0.9))}" stroke="${COL.strand}" stroke-width="${f(k * 0.4)}" fill="none" stroke-linecap="round" opacity="0.9"/>`; }
-    const fb = proj(V, O.fore.b), ft = proj(V, O.fore.tip);
-    const fl = `<path d="${ribbon(smoothP([fb, [lerp(fb[0], ft[0], 0.5) + k, lerp(fb[1], ft[1], 0.5)], ft]), 5 * k, 0.8 * k, 1.1)}" fill="${black ? COL.black : COL.mane}"/>`;
-    items.push({ dep: (sa ? -0.5 : 1.5) + 0.0, order: 0, svg: s, id: "mane" }); items.push({ dep: 1.2, order: 0.2, svg: fl, id: "forelock" });
-  }
-  // ---- tail (its own layer: behind the body; the king's frame 0 puts mist in front)
-  { const p = O.tail.map((q) => proj(V, q)), pts = smoothP(p); let s = `<path d="${ribbon(pts, 9 * k, 3 * k, 1.5)}" fill="${black ? COL.black : COL.mane}" ${black ? "" : `stroke="${INK}" stroke-width="${f(k * 0.4)}" stroke-linejoin="round"`}/>`;
-    if (!black) { for (let j = 0; j < 4; j++) { const off = (j - 1.5) * 1.7 * k, q = pts.map((a, i) => [a[0], a[1] + off * Math.sin(Math.PI * i / pts.length)]); s += `<path d="M${q.slice(0, Math.ceil(q.length * 0.9)).map((a) => `${f(a[0])},${f(a[1])}`).join("L")}" fill="none" stroke="${COL.strand}" stroke-width="${f(k * 0.35)}" stroke-linecap="round" opacity="0.85"/>`; } }
+    for (let j = 0; j < 8; j++) {
+      const sp = (j - 3.5) / 3.5, cut = 0.72 + 0.28 * hash(j * 1.7 + (st.seed ?? 0)), pts = [];
+      for (let i = 0; i < n; i++) { const u = i / (n - 1), nm = nrmAt(i), off = sp * (2.5 + 14 * u) * k + Math.sin(flow + j * 0.8 + i * 0.7) * 3.6 * k * u * (0.3 + G.wind); pts.push([p[i][0] + nm[0] * off, p[i][1] + nm[1] * off]); }
+      const ext = [pts[n - 1][0] + (last[0] - p[n - 1][0]), pts[n - 1][1] + (last[1] - p[n - 1][1])]; pts.push(ext);
+      const use = thin(pts.slice(0, Math.max(4, Math.round(pts.length * cut))), 9), w = (5.6 + 1.8 * hash(j * 3.1)) * k, d = taper(use, w, 0.5 * k, 3 * k, j * 3 + 2);
+      s += black ? `<path d="${d}" fill="${INK}"/>` : `<path d="${d}" fill="${j % 2 ? midC : darkC}" stroke="${INK}" stroke-width="${f(k * 0.35)}" stroke-linejoin="round"/>` + (j === 2 || j === 5 ? `<path d="${smoothPath(use.slice(0, Math.max(3, use.length - 2)).map((q) => [q[0] + k * 0.7, q[1] - k * 0.5]), false, 0.5)}" fill="none" stroke="${M.horseL}" stroke-width="${f(k * 0.5)}" stroke-linecap="round" opacity="0.6"/>` : "");
+    }
     tailS.push(s); }
   // ---- saddle, blanket, lantern, shadows, steam, fog, streams
   const seatPx = proj(V, O.seat), backPx = proj(V, O.seatBack), tiltDeg = (() => { const a = proj(V, O.tf([SEAT_X - 20, backTop(SEAT_X - 20), 0])), b = proj(V, O.tf([SEAT_X + 20, backTop(SEAT_X + 20), 0])); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI * Math.sign(V.sa || 1) * (V.sa >= 0 ? 1 : -1); })();
@@ -404,7 +442,7 @@ export function horse(st = {}, t = 0) {
   if (swing == null) swing = ["gallop", "stumble"].includes(st.gait) ? 12 * Math.sin(TAU * 2.5 * t) : st.gait === "canter" ? 8 * Math.sin(TAU * 2 * t) : st.gait === "walk" ? 3 * Math.sin(TAU * t * 1.2) : 0.5 * Math.sin(TAU * t);
   if (st.lantern) {
     const out = st.lantern === "out", ln = lanternProp(hookPx[0], hookPx[1], k * 0.9, { swing, flame: out ? "out" : "on" });
-    front.push(`<path d="M${f(hookPx[0] - 3 * k)},${f(hookPx[1] - 5 * k)} Q${f(hookPx[0] - 2 * k)},${f(hookPx[1] - 9 * k)} ${f(hookPx[0])},${f(hookPx[1] - 1.5 * k)}" fill="none" stroke="#3a2a30" stroke-width="${f(k * 1.3)}" stroke-linecap="round"/>` + ln);
+    front.push(`<path d="M${f(hookPx[0] - 3 * k)},${f(hookPx[1] - 5 * k)} Q${f(hookPx[0] - 2 * k)},${f(hookPx[1] - 9 * k)} ${f(hookPx[0])},${f(hookPx[1] - 1.5 * k)}" fill="none" stroke="${M.horseS}" stroke-width="${f(k * 1.3)}" stroke-linecap="round"/>` + ln);
     logProp({ id: "eh.lantern", at: [hookPx[0], hookPx[1] + 17 * k], base: hookPx, grip: hookPx, free: "hanging on its iron hook" });
   }
   // contact shadows + feet logs
@@ -413,12 +451,12 @@ export function horse(st = {}, t = 0) {
     const p = proj(V, h.at), tr0 = travel(st, t), a = proj(V, [-4000 - tr0, 0, h.at[2]]), b = proj(V, [4000 - tr0, 0, h.at[2]]);
     logSurface({ id: `eh.g.${name}`, a, b }); logFoot({ owner: `horse.${name}`, at: p, planted: !!h.planted, on: `eh.g.${name}` });
     feet.push({ name, at: p, planted: !!h.planted, y: h.y, slip: h.slip });
-    if (st.shadow !== 0 && h.planted && !black) under.push(`<ellipse cx="${f(p[0])}" cy="${f(p[1] + 0.6 * k)}" rx="${f(10 * k)}" ry="${f(3 * k)}" fill="#0b0818" opacity="0.5"/>`);
+    if (st.shadow !== 0 && h.planted && !black) under.push(`<ellipse cx="${f(p[0])}" cy="${f(p[1] + 0.6 * k)}" rx="${f(10 * k)}" ry="${f(3 * k)}" fill="${INK}" opacity="0.5"/>`);
   }
-  if ((st.steam ?? G.steam ?? 0) > 0 || st.gait === "walk" || st.gait === "stand" || st.gait === "heave") { const sv = st.steam ?? (G.steam ? 1 : st.gait === "walk" ? 0.7 : 0.4), nz = proj(V, O.nose), per = st.gait === "heave" ? 0.9 : 1.6; for (let j = 0; j < 3; j++) { const age = (((t / per) + j / 3) % 1), x = nz[0] + (V.sa >= 0 ? 1 : -1) * (6 + age * 34) * k * 0.7, y = nz[1] - age * 18 * k, r = (3 + 7 * age) * k; if (sv > 0) front.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${COL.steam}" opacity="${f(0.55 * sv * (1 - age))}"/>`); } }
+  if ((st.steam ?? G.steam ?? 0) > 0 || st.gait === "walk" || st.gait === "stand" || st.gait === "heave") { const sv = st.steam ?? (G.steam ? 1 : st.gait === "walk" ? 0.7 : 0.4), nz = proj(V, O.nose), per = st.gait === "heave" ? 0.9 : 1.6; for (let j = 0; j < 3; j++) { const age = (((t / per) + j / 3) % 1), x = nz[0] + (V.sa >= 0 ? 1 : -1) * (6 + age * 34) * k * 0.7, y = nz[1] - age * 18 * k, r = (3 + 7 * age) * k; if (sv > 0) front.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${M.frost}" opacity="${f(0.55 * sv * (1 - age))}"/>`); } }
   const fogOpt = st.fog ?? 0;
-  if (fogOpt > 0 || G.fog) { for (const name of ["HR", "HL", "FR", "FL"]) { const L = O.legs[name]; if (G.fog && !LEGS[name].hind) continue; const c = proj(V, [(L.joint[0] + L.fet[0]) / 2, (L.joint[1] + L.fet[1]) / 2, L.z]); front.push(fogLobes(c, 6.5 * k * (G.fog ? 0.6 + 0.6 * G.fog.close : fogOpt), name.length + (st.seed ?? 0) + (name === "HR" ? 1 : 0), k, G.fog)); if (G.fog) { const th = G.fog; if (th.thread > 0) { const len = lerp(8, 60, th.thread) * k * (1 - th.snap), far = [c[0] - (V.sa >= 0 ? 1 : -1) * len, c[1] + len * 0.25]; front.push(`<path d="M${f(c[0])},${f(c[1])} Q${f(c[0] - len * 0.5)},${f(c[1] + len * 0.08)} ${f(far[0])},${f(far[1])}" stroke="${COL.fog[1]}" fill="none" stroke-width="${f(k * (1.4 - th.snap))}" stroke-linecap="round" opacity="${f(0.9 * (1 - th.snap))}"/>`); } } } }
-  if (G.streams) for (let i = 0; i < 14; i++) { const bp = proj(V, O.belly[i % 6]), ph2 = ((t * 1.7 + hash(i * 3.1)) % 1), x = bp[0] + (hash(i) - 0.5) * 30 * k * 0.5, y = bp[1] + ph2 * 36 * k; front.push(`<path d="M${f(x)},${f(y)} l${f(0.4 * k)},${f(9 * k * (0.5 + hash(i + 4)))}" stroke="#cfe6ff" stroke-width="${f(k * 0.9)}" stroke-linecap="round" opacity="${f(0.85 * (1 - ph2))}"/>`); }
+  if (fogOpt > 0 || G.fog) { for (const name of ["HR", "HL", "FR", "FL"]) { const L = O.legs[name]; if (G.fog && !LEGS[name].hind) continue; const c = proj(V, [(L.joint[0] + L.fet[0]) / 2, (L.joint[1] + L.fet[1]) / 2, L.z]); front.push(fogLobes(c, 6.5 * k * (G.fog ? 0.6 + 0.6 * G.fog.close : fogOpt), name.length + (st.seed ?? 0) + (name === "HR" ? 1 : 0), k, G.fog)); if (G.fog) { const th = G.fog; if (th.thread > 0) { const len = lerp(8, 60, th.thread) * k * (1 - th.snap), far = [c[0] - (V.sa >= 0 ? 1 : -1) * len, c[1] + len * 0.25]; front.push(`<path d="M${f(c[0])},${f(c[1])} Q${f(c[0] - len * 0.5)},${f(c[1] + len * 0.08)} ${f(far[0])},${f(far[1])}" stroke="${M.fog}" fill="none" stroke-width="${f(k * (1.4 - th.snap))}" stroke-linecap="round" opacity="${f(0.9 * (1 - th.snap))}"/>`); } } } }
+  if (G.streams) for (let i = 0; i < 14; i++) { const bp = proj(V, O.belly[i % 6]), ph2 = ((t * 1.7 + hash(i * 3.1)) % 1), x = bp[0] + (hash(i) - 0.5) * 30 * k * 0.5, y = bp[1] + ph2 * 36 * k; front.push(`<path d="M${f(x)},${f(y)} l${f(0.4 * k)},${f(9 * k * (0.5 + hash(i + 4)))}" stroke="${M.fogL}" stroke-width="${f(k * 0.9)}" stroke-linecap="round" opacity="${f(0.85 * (1 - ph2))}"/>`); }
   // ---- exposures
   const wp = (p) => { const q = proj(V, p); return { x: f(q[0]), y: f(q[1]) }; };
   const seatS = { x: f(seatPx[0]), y: f(seatPx[1]), rot: f(V.sa >= 0 ? tiltDeg : -tiltDeg) };
@@ -428,13 +466,13 @@ export function horse(st = {}, t = 0) {
   const wClip = st.water != null ? `<clipPath id="ehw${UID}"><rect x="-4000" y="-4000" width="9000" height="${f(st.water + 4000)}"/></clipPath>` : "";
   const wrap = (s) => (st.water != null ? `<g clip-path="url(#ehw${UID})">${s}</g>` : s);
   const layers = { under: underL, tail: wClip + wrap(tailLayer), back: wrap(back), mid: wrap(midL), front: frontL };
-  const reinsFn = (hand, o = {}) => { const slack = o.slack ?? 1, bi = proj(V, O.bitMid), sag = (10 + 6 * Math.sin(TAU * 1.3 * t)) * k * slack * (G.speed > 300 ? 0.45 : 1), c = [(bi[0] + hand[0]) / 2, (bi[1] + hand[1]) / 2 + sag]; logProp({ id: "eh.reins", at: c, base: hand, grip: [hand[0], hand[1]], heldBy: o.by ?? "father.L" }); return `<path d="M${f(bi[0])},${f(bi[1])} Q${f(c[0])},${f(c[1])} ${f(hand[0])},${f(hand[1])}" fill="none" stroke="${INK}" stroke-width="${f(k * 1.5)}" stroke-linecap="round"/><path d="M${f(bi[0])},${f(bi[1])} Q${f(c[0])},${f(c[1])} ${f(hand[0])},${f(hand[1])}" fill="none" stroke="${black ? COL.black : COL.bridle}" stroke-width="${f(k * 0.9)}" stroke-linecap="round"/>`; };
+  const reinsFn = (hand, o = {}) => { const slack = o.slack ?? 1, bi = proj(V, O.bitMid), sag = (10 + 6 * Math.sin(TAU * 1.3 * t)) * k * slack * (G.speed > 300 ? 0.45 : 1), c = [(bi[0] + hand[0]) / 2, (bi[1] + hand[1]) / 2 + sag]; logProp({ id: "eh.reins", at: c, base: hand, grip: [hand[0], hand[1]], heldBy: o.by ?? "father.L" }); return `<path d="M${f(bi[0])},${f(bi[1])} Q${f(c[0])},${f(c[1])} ${f(hand[0])},${f(hand[1])}" fill="none" stroke="${INK}" stroke-width="${f(k * 1.5)}" stroke-linecap="round"/><path d="M${f(bi[0])},${f(bi[1])} Q${f(c[0])},${f(c[1])} ${f(hand[0])},${f(hand[1])}" fill="none" stroke="${black ? INK : M.leather}" stroke-width="${f(k * 0.9)}" stroke-linecap="round"/>`; };
   const m = { stride: G.speed ? 350 : 0, dy: f(G.dy), pitch: f(G.pitch), seatU: f(O.seat[1]), nose: wp(O.nose), unreach: O.unreach ?? [], hoof: Object.fromEntries(Object.entries(O.hooves).map(([n, h]) => [n, { x: f(h.at[0]), y: f(h.y), planted: h.planted }])), noseU: f(O.nose[0]), tailU: f(O.tail[O.tail.length - 1][0]), waterU: G.waterU, hockDeg: Object.fromEntries(["HR", "HL"].map((n) => { const L = O.legs[n], a = [L.root[0] - L.mid[0], L.root[1] - L.mid[1]], b = [L.joint[0] - L.mid[0], L.joint[1] - L.mid[1]]; return [n, f(Math.acos((a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))) / D2R)]; })) };
   return { svg: layers.under + layers.tail + layers.back + layers.mid + layers.front, layers, seat: seatS, horn: hornPx, hook: wp(O.hook), bit: { L: wp(O.bit[1]), R: wp(O.bit[0]) }, poll: wp(O.poll), nose: wp(O.nose), withers: wp(O.withers), croup: wp(O.croup), tail: wp(O.tail[0]), tailTip: wp(O.tail[O.tail.length - 1]), belly: O.belly.map(wp), feet, m, hint: G.hint ?? {}, reins: reinsFn, state: G };
 }
 export const measure = (st, t = 0) => { const h = horse({ ...st, black: 1 }, t); return h.m; };
 
 function fogLobes(c, r, seed, k, fo) {   // four lobes round a cannon (fog tongues), 3 flat tones
-  let s = ""; for (let j = 0; j < 4; j++) { const a = (j / 4) * TAU + hash(seed + j) * 1.2, cx = c[0] + Math.cos(a) * r * 0.55, cy = c[1] + Math.sin(a) * r * 0.55 * 0.8, rr = r * (0.55 + 0.2 * hash(seed + 9 + j)); s += `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rr)}" ry="${f(rr * 0.8)}" fill="${COL.fog[j % 3]}" opacity="${f(0.85)}"/>`; }
-  return s + `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(r * 0.7)}" ry="${f(r * 0.6)}" fill="${COL.fog[1]}" opacity="0.9"/>`;
+  let s = ""; for (let j = 0; j < 4; j++) { const a = (j / 4) * TAU + hash(seed + j) * 1.2, cx = c[0] + Math.cos(a) * r * 0.55, cy = c[1] + Math.sin(a) * r * 0.55 * 0.8, rr = r * (0.55 + 0.2 * hash(seed + 9 + j)); s += `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rr)}" ry="${f(rr * 0.8)}" fill="${[M.fogL, M.fog, mix(M.fog, M.fogL, 0.5)][j % 3]}" opacity="${f(0.85)}"/>`; }
+  return s + `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(r * 0.7)}" ry="${f(r * 0.6)}" fill="${M.fog}" opacity="0.9"/>`;
 }

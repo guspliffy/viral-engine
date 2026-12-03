@@ -2,10 +2,11 @@
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/eh-sheets.mjs out/eh.mp4 --stills 0.5 --dir out/eh      (SHEET=check: a 14 s board for contactcheck)
 // Background #2a2466, no lettering. Checks: armcheck / handcheck / contactcheck (tools/svg2d/*.mjs <this file> --lib tools/svg2d/lib/legend-erlking-horse.mjs).
 import * as EH from "../../../../tools/svg2d/lib/legend-erlking-horse.mjs";
+import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
 import * as EP from "../../../../tools/svg2d/lib/legend-erlking-people.mjs";
 import { logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], check: [1080, 800] };
+const SIZES = { turn: [2600, 2100], gallop: [2160, 1100], moves: [3040, 3300], phone: [360, 640], big: [2200, 1000], check: [1080, 800] };
 export const [W, H] = SIZES[SHEET];
 export const FPS = 30, DUR = SHEET === "check" ? 14 : 1;
 export const TIMELINE = SHEET === "check"
@@ -63,5 +64,7 @@ function check(t) {
   const st = { x: 540, y: 640, k: 1.9, yaw: 80, gait: g, light: "lantern", lantern: 1, water: g === "plunge" ? 640 + 15 * 1.9 : g === "scramble" ? 640 + 24 * 1.9 : undefined };
   return withRiders(st, s0, 1.9, { yaw: 80 });
 }
-const SHEETS = { turn, gallop, moves, phone };
-export function draw(t) { EH.resetIds(); return svg(SHEET === "check" ? check(t) : SHEETS[SHEET](t)); }
+// two big gallop keys without riders (look checks), then K2 with the lantern light
+function big() { let s = "", id = 0; [0, 0.5].forEach((ph, i) => { const h = EH.horse({ x: i * 1100 + 560, y: 850, k: 3.4, view: "side", gait: "gallop", ph, light: "lantern", lantern: 1 }, 0); s += cell(i * 1100, 0, 1100, 1000, gnd(i * 1100, 850, 1100) + h.svg, id++); }); return s; }
+const SHEETS = { turn, gallop, moves, phone, big };
+export function draw(t) { LK.mood(Number(process.env.THREAT ?? LK.STATE.LF)); EH.resetIds(); return svg(SHEET === "check" ? check(t) : SHEETS[SHEET](t)); }
