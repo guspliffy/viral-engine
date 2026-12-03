@@ -42,7 +42,7 @@
 // BED POSES draw only what shows over the quilt edge; quiltCm = height of the edge above the mattress that the pose expects (head sunk 30 % in a
 //   pillow 12 cm thick): Leni 1: 21 at the chin curving to 16 at the shoulder; the sets lib draws the quilt, curving round the neck.
 import * as L from "./legend.mjs";
-import { attachedNeck, neckPoints } from "./limbs.mjs";
+import { attachedNeck, neckPoints, logHead } from "./limbs.mjs";
 import * as S from "./legend-perchta-sets.mjs";   // the bowl, pot and ladle are the sets lib's (one design per object): poses hold the real ones
 
 const { INK, hash, mix, lerp, clamp } = L;
@@ -475,6 +475,11 @@ function figureCore(spec, st = {}, t = 0) {
   const mouthLocal = rotPt([0, Hh.mouthY], [0, 0], rotE);
   const anchors = { head: toPx(headC), mouth: toPx(Mh([Oh[0] + mouthLocal[0], Oh[1] + mouthLocal[1]])), collar: toPx(Mh([0, -spec.collarH])), wrL: toPx(arms.L.pts[3]), wrR: toPx(arms.R.pts[3]), hip: toPx(Pj(hip)), floorY: st.y };
   const wrap = (inner) => `<g transform="translate(${f2(st.x)},${f2(st.y)}) scale(${f2(fl * k)},${f2(k)})">${inner}</g>`;
+  if (globalThis.__HEADLOG) {   // headcheck (geometry only): head origin, chin, neck top and collar point in px (rig cm -> Mh -> toPx); the picture is unchanged
+    const ra = rotE * D, nk = neckPoints({ base: { x: 0, y: -(spec.collarH - 1.4) }, head: neckHead, rot: rotE, scale: 1, jaw: chinD });
+    const hP = toPx(Mh(Oh)), jP = toPx(Mh([Oh[0] - Math.sin(ra) * chinD, Oh[1] + Math.cos(ra) * chinD])), tP = toPx(Mh([nk.tx, nk.ty])), bP = toPx(Mh([nk.bx, nk.by]));
+    logHead({ owner: spec.name, head: hP, rot: Math.atan2(hP[0] - jP[0], jP[1] - hP[1]) * 180 / Math.PI, headH: Hh.ry * (1 + Hh.chin) * k, headW: 2 * Hh.rx * k, jaw: jP, neckTop: tP, neckBase: bP, k: 1, view: hd.mode });
+  }
   // held props (the sets lib's own bowl / pot / ladle) sit between the sleeves and the gripping hands; placed in px with the rig's k, mirrored with the rig
   const PR = P.props ? P.props({ ...ctx, headC, collarC }) : [];
   const propSvg = PR.map((o) => { const px = toPx(o.at); let inner = S[o.type](px[0], px[1], k * (o.scale ?? 1), o.st || {});
