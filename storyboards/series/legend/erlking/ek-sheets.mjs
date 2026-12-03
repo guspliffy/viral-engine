@@ -14,7 +14,7 @@ import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
 // the look: every cell sets the beat colour first (st.threat; default 0 calm night, 0.85 for cold cells), then draws
 const K = (st, t) => { LK.mood(st.threat ?? (st.cold > 0.5 ? 0.85 : 0)); return EK.king(st, t); };
 const KH = (st, t) => { LK.mood(st.threat ?? (st.cold > 0.5 ? 0.85 : 0)); return EK.head(st, t); };
-export const W = 3920, H = 1100, FPS = 30, DUR = 1;
+export const W = 4480, H = 1100, FPS = 30, DUR = 1;
 export const TIMELINE = [{ id: "poses", at: 0, end: 1 }];
 export const probe = () => ({ faces: [], captions: [] });
 const BG = "#2a2466", svgOf = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${BG}"/>${body}</svg>`;
@@ -44,10 +44,12 @@ export const POSES = [
   { yaw: 90, lean: 0, armR: { pose: "offer" }, armL: { pose: "hang" }, cold: 0, night: 0.5 },                        // 21 / 35 profile (banding is an effect: not on the pose sheet, v4)
   { yaw: 40, lean: 28, hook: 17, armR: { pose: "rest" }, armL: { pose: "hang", tipH: 95 }, cold: 1, night: 1 },                           // 50B rest on the fist
 ];
-export function draw(t = 0) { EK.resetIds(); let b = ""; POSES.forEach((p, i) => { b += K({ y: 1040, k: 3.3, trainLen: 230, ...p, x: 280 + i * 560 }, t).svg; }); return svgOf(W, H, b); }
+export function draw(t = 0) { EK.resetIds(); let b = ""; POSES.forEach((p, i) => { b += K({ y: 1040, k: 3.3, trainLen: 230, ...p, x: 280 + i * 560 }, t).svg; });
+  b += K({ look: "sol", y: 900, k: 2.4, x: 4200, armR: { pose: "reach" }, armL: { pose: "hang" } }, t).svg;   // the Sol-fit hook (FABLE-SOL-FIT), arms logged
+  return svgOf(W, H, b); }
 const poses = () => { EK.resetIds(); let b = draw(1).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/^<rect[^>]*\/>/, "");
   [0, 1.8, 2.6].forEach((tt, i) => { const f = EK.frame0(tt), r = K({ ...f }, tt); b += `<svg x="${20 + i * 1100}" y="1120" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#3a2f7a"/>${r.svg}${i < 2 ? `<circle cx="${r.m.tipR[0]}" cy="${r.m.tipR[1]}" r="6" fill="none" stroke="#ff4040"/>` : ""}</svg>`; });
-  return svgOf(3920, 3060, b); };
+  return svgOf(4480, 3060, b); };
 // 5. phone: 5 cells 360 x 640
 const phone = () => { EK.resetIds(); let b = ""; const cell = (i, body) => `<svg x="${i * 360}" y="0" width="360" height="640" viewBox="0 0 360 640" overflow="hidden">${body}</svg>`;
   b += cell(0, K({ x: 180, y: 600, k: 2, yaw: 0, tilt: 12, trainLen: 150 }, 1).svg);
@@ -70,10 +72,25 @@ const inFrame0 = () => { if (!ES) return svgOf(1080, 1920, ""); ES.resetIds(); E
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${r.layers.back}${kg}${r.layers.front}${ES.grade()}${ES.vignette()}${ES.defs()}</svg>`; };
 // 8. the turn (FABLE-CHECK-1 fix 4): 6 frames, sweet -> cold (EK.coldAt), night 1, lit from below by the fist
 const turn = () => { EK.resetIds(); let b = ""; for (let i = 0; i < 6; i++) { const c = EK.coldAt((i + 1) / 30, 0); b += KH({ x: 190 + i * 380, y: 420, k: 8.5, yaw: 20, tilt: 8 * (1 - c), cold: c, night: 1, below: 1, hairEnd: 22, threat: 0.85 }, 1).svg; } return svgOf(2280, 640, b); };
+// 9. SOL FIT (FABLE-SOL-FIT.md items 1-24): a model sheet like Sol's sheet 1 (the hook, the hanging side view, the front head, the hands row) and a 2 x 2
+//    face-stage sheet like Sol's sheet 2 (lure, cracks, the turn, end of night); look "sol". Side by side with Sol's sheets: king-sol-fit-compare (main block).
+const SOL = { look: "sol" };
+const solModel = () => { EK.resetIds(); LK.mood(0); let b = "";
+  b += EK.king({ ...SOL, x: 560, y: 1240, k: 3.8, armR: { pose: "offer" }, armL: { pose: "hang" } }, 1).svg;
+  b += EK.head({ ...SOL, view: "front", x: 330, y: 1960, k: 10 }, 1).svg;
+  b += EK.king({ ...SOL, x: 980, y: 2140, k: 1.9, tilt: 20, armR: { pose: "hang" }, armL: { pose: "hang" } }, 1).svg;
+  [["offer", 70], ["reach", 70], ["grip", 50], ["cover", 10], ["rest", 40]].forEach(([pose, ha], i) => { b += EK.solHandCell({ x: 110 + i * 265, y: 2640, k: 5.5, pose, ang: 0, handAng: ha }); });
+  return svgOf(1350, 2700, b); };
+const STAGES = [{ night: 0 }, { night: 0.5 }, { stage: "turn", cold: 1, night: 0.5 }, { night: 1 }];
+const solFaces = () => { EK.resetIds(); LK.mood(0); let b = "";
+  STAGES.forEach((s, i) => { const cx = (i % 2) * 1100, cy = Math.floor(i / 2) * 1300, k = 15, r0 = EK.king({ ...SOL, ...s, x: 0, y: 0, k, log: 0, armR: { pose: "offer" } }, 1), dx = 560 - r0.m.head[0], dy = 600 - r0.m.head[1];
+    b += `<svg x="${cx}" y="${cy}" width="1100" height="1300" viewBox="0 0 1100 1300" overflow="hidden"><rect width="1100" height="1300" fill="${BG}"/>${EK.king({ ...SOL, ...s, x: dx, y: dy, k, log: 0, armR: { pose: "offer" } }, 1).svg}</svg>`; });
+  return svgOf(2200, 2600, b); };
 export const SHEETS = [
   { file: "creature-turnaround-v6", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v6", w: 2280, h: 3260, svg: heads },
-  { file: "king-hands-v6", w: 2000, h: 560, svg: hands }, { file: "king-poses-v6", w: 3920, h: 3060, svg: poses }, { file: "king-phone-v6", w: 1800, h: 640, svg: phone }, { file: "king-hero-v6", w: 1600, h: 1100, svg: hero },
+  { file: "king-hands-v6", w: 2000, h: 560, svg: hands }, { file: "king-poses-v6", w: 4480, h: 3060, svg: poses }, { file: "king-phone-v6", w: 1800, h: 640, svg: phone }, { file: "king-hero-v6", w: 1600, h: 1100, svg: hero },
   { file: "king-in-frame0-v6", w: 1080, h: 1920, svg: () => inFrame0() }, { file: "king-turn-v6", w: 2280, h: 640, svg: turn },
+  { file: "king-sol-fit-model", w: 1350, h: 2700, svg: solModel }, { file: "king-sol-fit-faces", w: 2200, h: 2600, svg: solFaces },
   // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
@@ -88,5 +105,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     execFileSync("python3", ["-I", "-c", `from PIL import Image; Image.open("${WORK}${S.file}.png").convert("RGB").save("${WORK}${S.file}.jpg", quality=90)`]);
     console.log("rendered", S.file); }
   await br.close();
+  if (!only || "king-sol-fit".includes(only) || only.includes("sol-fit")) {   // side by side: Sol 1, Sol 2 | ours: model, faces (all scaled to 1600 px high)
+    const D_ = "/mnt/project-files/videos/folklore-legend/erlking/design/", L = [`${D_}erlking-style-1-king.jpg`, `${D_}erlking-style-2-faces.jpg`, `${WORK}king-sol-fit-model.png`, `${WORK}king-sol-fit-faces.png`];
+    execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1],quality=88)`, `${WORK}king-sol-fit-compare.jpg`, ...L]); console.log("rendered king-sol-fit-compare"); }
   if (write) for (const S of SHEETS) { if (only && !S.file.includes(only)) continue; execFileSync("cp", [`${WORK}${S.file}.jpg`, `/mnt/project-files/videos/folklore-legend/erlking/design/${S.file}.jpg`]); console.log("wrote", S.file); }
 }
