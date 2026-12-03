@@ -2,7 +2,7 @@
 name: builder
 description: "Builds one specced task in viral-engine from a TASK brief (a props file + bench, a painted plate or env set, a grip test, a measured fix, and since the 2 Dec 2026 trial the board itself from the director's filled shot spec) and owns only the files the brief lists. Never makes a creative choice of its own: staging, camera, acting and timing come from the spec. Spawned by the thread (director)."
 model: claude-sonnet-5-5
-effort: high
+effort: medium
 tools: Read, Edit, Write, Bash, Glob, Grep
 ---
 
