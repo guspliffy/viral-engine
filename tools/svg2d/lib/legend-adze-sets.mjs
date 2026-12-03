@@ -1,7 +1,7 @@
 // The Adze (Ghana firefly legend): the ROOM and its PROPS (T2, 3 Dec 2026, prefix AS). One clay room at night carries 30 of 34 shots.
 // Painterly folklore look of Sol's refs (ref/adze-look-2 / -3 / -4), code-drawn. Design: storyboards/series/legend/adze/DESIGN-SETS.md (1a plan, 1b light, 2 sizes, 3 framings).
 // EVERY colour comes from LK.M (legend-adze-look.mjs) after LK.mood(threat); no hex here except none. Deterministic: hash seeds + t only.
-// Screen space 1080x1920. Out of scope here: people, the creature, the yard and the door seen from outside (T5).
+// Screen space 1080x1920. Out of scope here: people, the creature. The door seen from outside and the yard: doorOutside() / yard(), see USAGE (T5) at the end of the file.
 //
 // ============================== USAGE ==============================
 // import * as AS from "./legend-adze-sets.mjs"; import * as LK from "./legend-adze-look.mjs";
@@ -488,3 +488,210 @@ export function room(c, t, opts = {}) {
   return { back: tf(B), light: tf(L), front: tf(F), cam, at, k: P3(185, 125).s, view: o.view };
 }
 export const VIEW_NAMES = Object.keys(VIEWS);
+
+// ================================================================ T5 (4 Dec 2026): the OUTSIDE sets, doorOutside (shot 2) and yard (shots 32-34)
+// ============================== USAGE (T5) ==============================
+// Same call order as room(): AS.resetIds(); r = AS.doorOutside(c, t, opts) | AS.yard(c, t, opts); each calls LK.mood(...) itself; then in ONE <svg> with LK.defs():
+//   r.back -> [swarm / people / creature, see each] -> r.mid -> r.front -> r.light (screen blend) -> LK.grade() -> LK.vignette() -> LK.grain(seed). c = { zoom 1, dx 0, dy 0 } slow push about (540,1000).
+// doorOutside(c, t, opts)   the house door seen from OUTSIDE at night (shot 2, DESIGN-SETS 1c): clay wall #614782, teal door (5 planks of 16 u, 2 braces, iron dots), beam jamb + lintel,
+//   carved lock box (14 x 22 u at 95 u: chevron border, 4 nails, a cowrie on a cord), worn pale ring round the keyhole (2.5 x 5 u, inside #17122D). 1 u = 1 cm.
+//   opts.view     "close" (default) 44 px/u: keyhole 110 x 220 px at (440, 900), lock box 616 x 968, planks 704 px wide, jamb at the right edge; the glow comes from the LEFT
+//                 "medium" 8 px/u: door 640 x 1400 px (x 220-860), keyhole 20 x 40 px at (764, 1030), lintel, tile band, thatch eave, #36428A sky strip, step + yard strip, wall clay both sides
+//   opts.keyGlow  0..1 the glow INSIDE the house leaking out: 0 keyhole dark; .3-1 the keyhole fills green-gold (#A8C748 / #C6D744 core) and its halo (300 px close, 140 medium) grows on the planks
+//   opts.slide    undefined = no outside light. 0..1 the firefly's light on the door: a liquid ribbon (60 -> 26 px close) from opts.glow = { x, y, r } (default 400 px left of the keyhole,
+//                 r 300 close / 130 medium) to the keyhole; slide = how much of it has already gone in (0 the whole ribbon outside, 1 gone: keyGlow 1 is lit from inside)
+//   opts.threat   override the mood (default LK.STATE.DOOR .15); opts.seed 3; opts.k px per u (override); opts.lift 0..1 violet screen haze (default 0)
+//   returns { back, front (the ribbon), light, key: { x, y, k } keyhole centre px, k, view }. The board puts the firefly itself at opts.glow (creature lib).
+// yard(c, t, opts)   the pre-dawn yard seen from inside the open door (shots 32-34, Sol SOL-BUILD-PROMPTS 5; ref/adze-look-5-yard.jpg minus lamp and mat corner), all in Sol's 1080 x 1920 coordinates.
+//   opts.view     "fromDoor" (default; the only one): doorway open x 163-995 below y 138; the left third is FREE for the mother (people lib, feet ~ (270, 1863), 1460 px tall = 8.85 px/u)
+//   opts.light    "DAWN" (default; mood LK.STATE.DAWN .3) | any LK.STATE key; opts.threat override; opts.seed 1; opts.lift 0..1 violet haze (default 0)
+//   LAYERS (paint order the board follows):  r.back (dawn bands, oil palms, tree line, mango with 4 fruit, mud wall + caps + hoe + mortar + hen basket, swept yard)
+//        -> THE SWARM (creature lib swarm(): flies over everything in back; keep the doorway centre and the mother's head clear)
+//        -> r.mid (interior: red clay wall x 0-151, tile band, post, lintel, thatch, water pot at the left edge, floor + sill)
+//        -> THE MOTHER -> r.front (the open teal door leaf on the right edge, post strip) -> r.light (sill glow #A8C748 .22, screen).
+//   returns { back, mid, front, light, at, view }; at = { mother {x, y, k}, doorway [x0, y0, x1, y1], wallTop y, canopy [x0, y0, x1, y1] (mango leaf zone), sky [..], palms [{x, y}], yardBox [..], sill y }.
+//   No orange, no moon, no lamp. t is accepted, the set is still (the board animates the swarm and the mother).
+const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const crSample = (pts, per = 8) => {   // Catmull-Rom through points (open), sampled
+  const out = []; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; for (let j = 0; j < per; j++) { const u = j / per, u2 = u * u, u3 = u2 * u; out.push([0, 1].map((a) => 0.5 * (2 * p1[a] + (-p0[a] + p2[a]) * u + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * u2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * u3))); } }
+  out.push(pts[pts.length - 1]); return out;
+};
+const arcs3 = (x, y, r, col, w, seed, fl = 1) => { let s = ""; for (let j = 0; j < 3; j++) { const rr = r * (1 - j * 0.3) * (0.9 + 0.2 * hash(seed + j)); s += `<path d="M${n(x - rr * 0.87)},${n(y + rr * 0.5 * fl)} A${n(rr)},${n(rr * fl)} 0 0 1 ${n(x + rr * 0.87)},${n(y + rr * 0.5 * fl)}" fill="none" stroke="${col}" stroke-width="${n(w - j * 0.6)}" stroke-linecap="round" opacity=".9"/>`; } return s; };
+const tileRow = (xs, y0, h, seed, ln) => {   // square ochre / turquoise / clay-red tiles with a diamond and a dot
+  const cols = [M.tileOchre, M.tileTurq, M.tileRed], mc = [M.tileTurq, M.tileOchre, M.tileOchre]; let s = "";
+  xs.forEach((x, i) => { const q = cut([[x, y0], [x + h, y0], [x + h, y0 + h], [x, y0 + h]], seed + i, 1.4, 40), cx = x + h / 2, cy = y0 + h / 2;
+    s += `<path d="${D(q)}" fill="${cols[(i + Math.floor(hash(seed) * 3)) % 3]}" stroke="${ln}" stroke-width="2.4" stroke-linejoin="round"/><path d="${D([[cx, y0 + 0.18 * h], [x + 0.82 * h, cy], [cx, y0 + 0.82 * h], [x + 0.18 * h, cy]])}" fill="${mc[(i + 1) % 3]}" opacity=".92"/><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(h * 0.1)}" fill="${cols[(i + 2) % 3]}"/>`; });
+  return s;
+};
+const leafD = (x, y, len, ang, wid) => { const ca = Math.cos(ang), sa = Math.sin(ang), mx = x + ca * len * 0.46, my = y + sa * len * 0.46, nx = -sa * wid, ny = ca * wid; return { d: `M${n(x)},${n(y)} Q${n(mx + nx)},${n(my + ny)} ${n(x + ca * len)},${n(y + sa * len)} Q${n(mx - nx)},${n(my - ny)} ${n(x)},${n(y)}Z`, half: `M${n(x)},${n(y)} Q${n(mx + nx)},${n(my + ny)} ${n(x + ca * len)},${n(y + sa * len)}Z`, tip: [x + ca * len, y + sa * len] }; };
+const bandPoly = (y0, y1, seed, amp = 7) => cut([[-40, y0], [300, y0], [700, y0], [1120, y0], [1120, y1], [-40, y1]], seed, amp, 90);
+const softD = `<defs><filter id="asb13" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter></defs>`;
+const keyholePoly = (cx, cy, k, seed) => {   // 2.5 x 5 u keyhole centred at (cx, cy): round top (r 1.25 u) + a tapering slot
+  const r = 1.25 * k, cc = cy - 1.25 * k, pts = [];
+  for (let i = 0; i <= 12; i++) { const a = Math.PI - 1.2 + (Math.PI + 2.4) * i / 12; pts.push([cx + Math.cos(a) * r, cc + Math.sin(a) * r]); }
+  pts.push([cx + 0.75 * k, cy + 2.5 * k], [cx - 0.75 * k, cy + 2.5 * k]);
+  return cut(pts, seed, Math.max(0.8, 0.03 * k), 30);
+};
+
+export function doorOutside(c, t, opts = {}) {
+  const o = { view: "close", seed: 3, keyGlow: 0, ...opts }, med = o.view === "medium", sd = o.seed, g = clamp(o.keyGlow);
+  LK.mood(o.threat ?? LK.STATE.DOOR);
+  const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) }, k = o.k ?? (med ? 8 : 44);
+  const jx = med ? 860 : 440 + 12 * k, gy = med ? 1790 : 900 + 95 * k, X = (u) => jx - u * k, Y = (h) => gy - h * k;
+  const kx = X(12), ky = Y(95), RU = (u0, u1, h0, h1) => [[X(u0), Y(h1)], [X(u1), Y(h1)], [X(u1), Y(h0)], [X(u0), Y(h0)]], ink = Math.max(3, k * 0.09), lit = sstep(0.28, 1, g);
+  let B = "", F = "", L = "";
+  // ---- the clay wall (outside = the yard wall clay) with Sol's three-arc marks
+  let wi = LK.dabs([0, 0, W, H], 30, sd + 2, [M.mudT, M.mudL], 90, 9, 0.3);
+  if (med) for (let i = 0; i < 18; i++) { const x = lerp(30, 1050, hash(sd + i * 3)), y = lerp(260, 1740, hash(sd + i * 3 + 1)); if (x > 140 && x < 940 && y > 250) continue; wi += arcs3(x, y, 36 + 30 * hash(sd + i * 7), mix(M.mud, M.mudL, 0.72), 5, sd + i); }
+  B += shape([[-40, -40], [W + 40, -40], [W + 40, H + 40], [-40, H + 40]], M.mud, M.mudT, M.mudL, sd, { raw: true, ink: 0, np: 5, pa: 0.5, in: wi });
+  if (med) {
+    // ---- sky strip (#36428A) and the thatch eave
+    B += shape(bandPoly(-40, 100, sd + 1, 5), M.skyD, M.dawn2, M.mudL, sd + 1, { raw: true, ink: 0, np: 2, pa: 0.45 });
+    const ev = cut([[-40, 80], [W + 40, 80], [W + 40, 196], [-40, 196]], sd + 4, 7, 70);
+    B += thatch(ev, 4, sd * 9) + LK.ink(D(ev.slice(Math.floor(ev.length / 2) + 1), false), 4, sd + 5, 0.3, M.thatchL);
+    // ---- tile band at 120-132 u (the same band as inside) left and right of the frame
+    B += tileRow([X(88) - 96, X(88) - 192, X(88) - 288], Y(132), 96, sd + 7, M.mudL) + tileRow([X(-6) + 0, X(-6) + 96], Y(132), 96, sd + 8, M.mudL);
+    // ---- ground strip + step
+    let gi = LK.dabs([0, 1790, W, 1920], 12, sd + 9, [M.yardT, M.yardL], 70, 6, 0.3); for (let i = 0; i < 6; i++) gi += arcs3(lerp(40, 1040, hash(sd + i * 5 + 40)), lerp(1830, 1900, hash(sd + i * 5 + 41)), 40 + 30 * hash(sd + i), mix(M.yard, M.yardL, 0.7), 4, sd + 60 + i, 0.4);
+    gi += LK.blades(0, W, 1800, 46, 26, sd + 11, [M.palm, M.palmS, M.leafS], 0.1);
+    B += shape([[-40, 1790], [W + 40, 1790], [W + 40, H + 40], [-40, H + 40]], M.yard, M.yardT, M.yardL, sd + 12, { raw: true, ink: 3, np: 3, pa: 0.5, in: gi });
+    B += shape(RU(-9, 89, -4, 0.2), mix(M.mud, M.yard, 0.5), M.mudT, M.mudL, sd + 13, { raw: true, ink: 3, np: 2 });
+  }
+  // ---- the frame: beam jamb both sides + lintel (palm-rib beams with ochre ties)
+  const post = (u) => beamS([X(u), Y(med ? 190 : -40)], [X(u), Y(med ? 0 : 214)], 5 * k, 5 * k, sd + 30 + Math.floor(u));
+  B += post(med ? 82.5 : -2.5) + (med ? post(-2.5) : "");
+  if (med) B += beamS([X(90), Y(181.5)], [X(-10), Y(181.5)], 13 * k, 13 * k, sd + 33);
+  // ---- the door leaf: five planks of 16 u, 2 braces, iron dots, grain, knots
+  const y0v = Math.max(Y(175), -260), y1v = Math.min(Y(0), H + 260);
+  for (let i = 0; i < 5; i++) {
+    const u0 = i * 16, u1 = u0 + 16, xa = X(u1), xb = X(u0); let inn = LK.dabs([xa, y0v, xb, y1v], med ? 10 : 22, sd + 40 + i, [M.doorT, M.doorL], med ? 70 : 220, med ? 6 : 16, 0.2);
+    for (let j = 0; j < (med ? 7 : 15); j++) { const x = lerp(xa, xb, 0.06 + 0.88 * hash(sd + i * 31 + j * 3)), yc = lerp(y0v, y1v, hash(sd + i * 31 + j * 3 + 1)), Lh = (med ? 160 : 520) * (0.4 + hash(sd + i * 31 + j * 3 + 2)), jj = (a) => jit(sd + i * 77 + j * 5 + a, med ? 3 : 14);
+      inn += `<path d="${LK.smoothPath([[x + jj(1), yc - Lh / 2], [x + jj(2), yc], [x + jj(3), yc + Lh / 2]], false, 0.5)}" fill="none" stroke="${j % 3 ? M.doorL : M.doorT}" stroke-width="${n(j % 3 ? Math.max(2, k * 0.06) : Math.max(3, k * 0.14))}" stroke-linecap="round" opacity="${j % 3 ? 0.5 : 0.7}"/>`; }
+    for (let j = 0; j < 2; j++) { const x = lerp(xa, xb, 0.25 + 0.5 * hash(sd + i * 9 + j)), y = lerp(Y(160), Y(20), hash(sd + i * 9 + j + 3)); if (y < -200 || y > H + 200) continue; inn += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(0.9 * k)}" ry="${n(1.5 * k)}" fill="${M.doorT}" stroke="${M.doorL}" stroke-width="${n(Math.max(2, k * 0.08))}"/><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(0.4 * k)}" ry="${n(0.8 * k)}" fill="${M.doorL}" opacity=".6"/>`; }
+    B += shape(RU(u0, u1, 0, 175), i % 2 ? mix(M.door, M.doorT, 0.4) : M.door, M.doorT, M.doorL, sd + 20 + i, { raw: false, amp: Math.max(1.5, k * 0.05), per: 90, ink, np: 3, pa: 0.5, in: inn });
+  }
+  for (const h of [143, 35]) { let inn = ""; for (let i = 0; i < 6; i++) { const cx = X(6 + i * 13.6), cy = Y(h), r = Math.max(3.5, k * 0.5); if (cx < -60 || cx > W + 60 || cy < -60 || cy > H + 60) continue; inn += `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="${M.doorL}"/><circle cx="${n(cx - r * 0.25)}" cy="${n(cy - r * 0.25)}" r="${n(r * 0.35)}" fill="${M.doorT}" opacity=".7"/>`; } B += shape(RU(0, 80, h - 7.5, h + 7.5), M.doorT, M.doorL, M.doorL, sd + 50 + h, { raw: true, ink, np: 0, in: inn + LK.dabs(bbox(RU(0, 80, h - 7.5, h + 7.5)), 6, sd + h, [M.doorL], med ? 40 : 160, med ? 3 : 8, 0.25) }); }
+  // ---- carved lock box at 95 u, worn ring, keyhole, cowrie on a nail
+  let bi = ""; const bx0 = X(19), bx1 = X(5), by0 = Y(106), by1 = Y(84), ins = 1.3 * k, zz = [];
+  for (let i = 0; i <= 14; i++) zz.push([lerp(bx0 + ins, bx1 - ins, i / 14), i % 2 ? by0 + ins * 0.55 : by0 + ins * 1.45]);
+  bi += `<path d="${D(zz, false)}" fill="none" stroke="${M.beamL}" stroke-width="${n(Math.max(2.5, 0.22 * k))}" stroke-linejoin="round" opacity=".85"/><path d="${D(zz.map((p) => [p[0], by1 + by0 - p[1]]), false)}" fill="none" stroke="${M.beamL}" stroke-width="${n(Math.max(2.5, 0.22 * k))}" stroke-linejoin="round" opacity=".85"/>`;
+  bi += `<path d="M${n(bx0 + ins * 0.4)},${n(by0 + ins * 2)} V${n(by1 - ins * 2)} M${n(bx1 - ins * 0.4)},${n(by0 + ins * 2)} V${n(by1 - ins * 2)}" stroke="${M.beamT}" stroke-width="${n(Math.max(3, 0.5 * k))}" opacity=".8"/>` + LK.dabs([bx0, by0, bx1, by1], med ? 4 : 9, sd + 70, [M.beamT, M.beamL], med ? 20 : 90, med ? 3 : 8, 0.3);
+  B += shape([[bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1]], M.beam, M.beamT, M.beamL, sd + 71, { raw: false, amp: Math.max(1, k * 0.04), per: 60, ink, np: 2, pa: 0.3, in: bi });
+  for (const [u, h] of [[6.2, 85.2], [17.8, 85.2], [6.2, 104.8], [17.8, 104.8]]) B += `<circle cx="${n(X(u))}" cy="${n(Y(h))}" r="${n(Math.max(2.5, 0.55 * k))}" fill="${M.doorL}" stroke="${M.beamL}" stroke-width="2"/><circle cx="${n(X(u) - 0.15 * k)}" cy="${n(Y(h) - 0.15 * k)}" r="${n(Math.max(1, 0.2 * k))}" fill="${M.doorT}" opacity=".8"/>`;
+  const cwx = X(17.8), cwy = Y(104.8);
+  B += `<path d="M${n(cwx)},${n(cwy)} q${n(0.5 * k)},${n(1.3 * k)} ${n(0.1 * k)},${n(2.4 * k)}" fill="none" stroke="${M.beamL}" stroke-width="${n(Math.max(2, 0.18 * k))}" stroke-linecap="round"/>` + shape(ell(cwx + 0.1 * k, cwy + 3.7 * k, 1.05 * k, 1.5 * k, sd + 72, 12, 0.04), M.meat, M.meatT, M.huskL, sd + 72, { raw: true, smooth: true, ink: Math.max(2, k * 0.07), np: 1 }) + `<path d="M${n(cwx + 0.1 * k)},${n(cwy + 2.5 * k)} v${n(2.4 * k)}" stroke="${M.meatT}" stroke-width="${n(Math.max(1.8, 0.28 * k))}" stroke-linecap="round"/>`;
+  B += shape(ell(kx, ky, 3.2 * k, 4.2 * k, sd + 73, 16, 0.08), mix(M.beam, M.ash, 0.4), M.ashT, M.beamL, sd + 73, { raw: true, smooth: true, ink: 0, np: 1, pa: 0.3, alpha: 0.55 }) + `<path d="${LK.smoothPath(ell(kx, ky, 3.2 * k, 4.2 * k, sd + 74, 14, 0.07), true, 0.5)}" fill="none" stroke="${M.ash}" stroke-width="${n(Math.max(2, 0.3 * k))}" opacity=".45" stroke-dasharray="${n(2.5 * k)} ${n(0.8 * k)}"/>`;
+  const kp = keyholePoly(kx, ky, k, sd + 75), kd = D(kp), kcol = mix(M.thatchL, M.glow, lit);
+  B += `<path d="${kd}" fill="${kcol}"/>`;
+  if (lit > 0.3) { const ks = keyholePoly(kx, ky - 0.2 * k, k * 0.55, sd + 76); B += `<path d="${D(ks)}" fill="${M.glowMacro}" opacity="${n(lit)}"/>`; }
+  B += LK.ink(kd, Math.max(2.5, 0.12 * k), sd + 77, 0.3, M.thatchL);
+  // ---- light: inside glow leaking, and the firefly's ribbon sliding into the keyhole
+  const R = o.glow?.r ?? (med ? 130 : 300);
+  if (lit > 0.02) L += `<g filter="url(#asb13)">${LK.lightBlobs(kx, ky, [R * 1.6 * lit, R * 1.05 * lit, R * 0.55 * lit], M.glow, [0.12, 0.18, 0.28], sd + 80, 1.05)}</g>`;
+  if (o.slide != null) {
+    const s0 = clamp(o.slide), sx = o.glow?.x ?? kx - (med ? 330 : 400), sy = o.glow?.y ?? ky - (med ? 60 : 70), amp = med ? 18 : 45, N = 12, pts = [];
+    for (let j = 0; j <= N; j++) { const u = lerp(s0, 1, j / N); pts.push([lerp(sx, kx, u), lerp(sy, ky, u) + Math.sin(u * Math.PI * 2) * amp * (1 - u)]); }
+    const wsc = Math.sqrt(1 - s0) * (med ? 0.23 : 1), w0 = lerp(60, 26, s0) * wsc, w1 = 26 * (med ? 0.23 : 1) * Math.min(1, wsc * 1.4 + 0.2);
+    if (s0 < 0.97) {
+      const tail = pts[0], hr = R * (1 - s0 * 0.7);
+      L += `<g filter="url(#asb13)">${LK.lightBlobs(tail[0], tail[1], [hr * 1.5, hr, hr * 0.55], M.glow, [0.12, 0.2, 0.3], sd + 81, 1)}${LK.lightBlobs(kx, ky, [hr * 0.7], M.glow, [0.16], sd + 82, 1.1)}</g>`;
+      for (let j = 0; j < 3; j++) { const q = pts[Math.min(N, 1 + j * 3)], r = (med ? 3 : 11) * (1.2 - 0.3 * j); F += `<ellipse cx="${n(q[0] + jit(sd + j, 8))}" cy="${n(q[1] - (med ? 8 : 38) - j * (med ? 4 : 14))}" rx="${n(r)}" ry="${n(r * 1.35)}" fill="${M.glow}" opacity=".9"/>`; }
+      F += `<path d="${LK.taper(pts, w0, w1, med ? 3 : 12, sd + 83)}" fill="${M.glow}" opacity=".95"/><path d="${LK.taper(pts, w0 * 0.45, w1 * 0.5, med ? 1 : 5, sd + 84)}" fill="${M.glowMacro}"/><path d="${LK.taper(pts.map((p) => [p[0], p[1] - w0 * 0.12]), w0 * 0.14, w1 * 0.2, 0, sd + 85)}" fill="${M.chestTongue}" opacity=".7"/>`;
+    }
+  }
+  if (o.lift) L = `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(o.lift)}" style="mix-blend-mode:screen"/>` + L;
+  if (L) L = softD + L;
+  const tf = (s) => cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`;
+  return { back: tf(B), front: tf(F), light: tf(L), key: { x: kx, y: ky, k }, k, view: o.view };
+}
+
+function palmTree(cx, cy, s, seed, fill, tone, trunkTo) {   // an oil palm: curved trunk to the crown at (cx, cy), 9 broad notched fronds (crown ~ 260 px across at s 1)
+  let o = "";
+  const tr = crSample([[cx + 14 * s, trunkTo], [cx + 4 * s, lerp(trunkTo, cy, 0.5)], [cx, cy + 6 * s]], 6);
+  o += `<path d="${LK.taper(tr, 17 * s, 9 * s, 3 * s, seed)}" fill="${tone}"/>`;
+  for (let i = 0; i < 9; i++) {
+    const a = (-172 + i * (164 / 8) + jit(seed + i, 7)) * Math.PI / 180, len = (130 + 60 * hash(seed + i * 3)) * s, dx = Math.cos(a), dy = Math.sin(a);
+    const mid = [[cx, cy], [cx + dx * len * 0.5, cy + dy * len * 0.55 - len * 0.1], [cx + dx * len * 0.85, cy + dy * len * 0.5 + len * 0.18], [cx + dx * len, cy + dy * len * 0.3 + len * 0.45]], sm = crSample(mid, 4), N = sm.length, Lp = [], Rp = [];
+    sm.forEach((p, j) => { const u = j / (N - 1), q = sm[Math.min(N - 1, j + 1)], r = sm[Math.max(0, j - 1)], tx = q[0] - r[0], ty = q[1] - r[1], tl = Math.hypot(tx, ty) || 1, w = 22 * s * Math.pow(Math.sin(Math.PI * (0.08 + 0.92 * u)), 0.7) * (j % 2 ? 1 : 0.4);
+      Lp.push([p[0] - ty / tl * w, p[1] + tx / tl * w]); Rp.push([p[0] + ty / tl * w, p[1] - tx / tl * w]); });
+    o += `<path d="${D(Lp.concat(Rp.reverse()))}" fill="${fill}" stroke="${tone}" stroke-width="2" stroke-linejoin="round"/><path d="${D(sm, false)}" fill="none" stroke="${tone}" stroke-width="${n(3 * s)}" stroke-linecap="round" opacity=".8"/>`;
+  }
+  return o;
+}
+
+export function yard(c, t, opts = {}) {
+  const o = { view: "fromDoor", light: "DAWN", seed: 1, ...opts }, sd = o.seed;
+  LK.mood(o.threat ?? LK.STATE[o.light] ?? LK.STATE.DAWN);
+  const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) }, at = {};
+  let B = "", Mi = "", F = "", L = "";
+  // ---------------- back: three flat dawn bands (no orange, no moon), cloud streaks, tree line, oil palms
+  B += `<rect width="${W}" height="${H}" fill="${M.skyD}"/>`;
+  B += shape(bandPoly(10, 1000, sd + 1, 3), M.skyD, M.dawn2, M.mudL, sd + 1, { raw: true, ink: 0, np: 3, pa: 0.4 });
+  B += shape(bandPoly(470, 1000, sd + 2, 9), M.dawn2, M.dawn, M.mudL, sd + 2, { raw: true, ink: 0, np: 2, pa: 0.4 });
+  B += shape(bandPoly(660, 1000, sd + 3, 9), M.dawn, M.dawn2, M.mudL, sd + 3, { raw: true, ink: 0, np: 2, pa: 0.35 });
+  B += LK.dabs([160, 330, 1000, 700], 9, sd + 4, [M.dawn2, M.dawn], 260, 13, 0.55);
+  // distant tree line (scalloped, #1D2B51) with three small palms behind the big ones
+  const tl = []; for (let x = -40; x <= 1120; x += 38) tl.push([x, 800 + 22 * Math.sin(x / 61) + jit(sd + x, 12) - (x > 540 ? 6 : 0)]);
+  for (const [px_, py_, ps] of [[330, 800, 0.62], [690, 785, 0.55], [1010, 820, 0.5], [180, 830, 0.5]]) B += palmTree(px_, py_ - 92 * ps, ps, sd + Math.floor(px_), M.palmS, M.palmS, py_ + 70);
+  B += shape([...tl, [1120, 940], [-40, 940]], M.palmS, M.palm, M.palmS, sd + 5, { raw: true, ink: 0, np: 3, pa: 0.5 });
+  B += palmTree(475, 752, 1.0, sd + 11, M.palm, M.palmS, 905) + palmTree(892, 705, 1.12, sd + 12, M.palm, M.palmS, 905);
+  at.palms = [{ x: 475, y: 752 }, { x: 892, y: 705 }];
+  B += shape(cut([[-40, 868], [1120, 868], [1120, 940], [-40, 940]], sd + 6, 12, 40), M.palm, M.palmS, M.palmS, sd + 6, { raw: true, ink: 0, np: 2, pa: 0.5, in: LK.blades(-40, 1120, 900, 54, 70, sd + 7, [M.palm, M.palmS, M.leafS], 0.15) });
+  // ---------------- the mango: one limb from the right edge, twigs, 70 pointed leaves, 4 fruit
+  const limb = crSample([[1090, 590], [1000, 556], [905, 386], [592, 231], [271, 173], [120, 150]], 10);
+  B += `<path d="${LK.taper(limb, 46, 7, 10, sd + 20)}" fill="${M.mango}" stroke="${M.mangoS}" stroke-width="3" stroke-linejoin="round"/><path d="${LK.taper(limb.map((p) => [p[0] + 3, p[1] + 9]), 18, 3, 3, sd + 21)}" fill="${M.mangoS}" opacity=".75"/>`;
+  const twigs = [[0.58, [-10, 95]], [0.64, [30, 120]], [0.74, [-30, 120]], [0.79, [30, 90]]];   // fruit twigs hang from the limb
+  const fruit = [[470, 258], [502, 304], [643, 367], [614, 396]];
+  fruit.forEach(([fx, fy], i) => { const lp = limb[Math.floor(twigs[i][0] * (limb.length - 1))]; B += `<path d="M${n(lp[0])},${n(lp[1])} Q${n(lerp(lp[0], fx, 0.3) + 12)},${n(lerp(lp[1], fy, 0.6))} ${n(fx)},${n(fy - 36)}" fill="none" stroke="${M.mangoS}" stroke-width="5" stroke-linecap="round"/>`; });
+  const leaves = [], addLeaf = (x, y, len, ang) => leaves.push({ x, y, len, ang });
+  for (let i = 0; i < 44; i++) { const u = (i + hash(sd + i)) / 44, p = limb[Math.min(limb.length - 1, Math.floor(u * (limb.length - 1)))], up = i % 2 ? -1 : 1; addLeaf(p[0] + jit(sd + i * 3, 20), p[1] + jit(sd + i * 3 + 1, 14), 70 + 80 * hash(sd + i * 5), (up > 0 ? 1.57 : -1.2) + jit(sd + i * 7, 0.9) + (hash(sd + i) > 0.5 ? 0.5 : -0.5)); }
+  for (let i = 0; i < 36; i++) addLeaf(lerp(150, 1000, (i + hash(sd + i * 9)) / 36), 142 + 150 * hash(sd + i * 11), 75 + 75 * hash(sd + i * 13), 1.57 + jit(sd + i * 15, 0.9));
+  for (let i = 0; i < 26; i++) addLeaf(lerp(780, 1010, hash(sd + i * 17)), lerp(250, 540, hash(sd + i * 19)), 60 + 75 * hash(sd + i * 21), 1.57 + jit(sd + i * 23, 1.1));
+  leaves.sort((a, b) => a.y - b.y).forEach((l, i) => { const lf = leafD(l.x, l.y, l.len, l.ang, l.len * 0.3), cA = i % 3 ? M.leaf : M.leafS, cB = i % 3 ? M.leafS : M.leaf;
+    B += `<path d="${lf.d}" fill="${cA}" stroke="${mix(M.leafS, M.mangoS, 0.6)}" stroke-width="2" stroke-linejoin="round"/><path d="${lf.half}" fill="${cB}" opacity=".85"/>` + (l.len > 70 ? `<path d="M${n(l.x)},${n(l.y)} L${n(lf.tip[0])},${n(lf.tip[1])}" stroke="${mix(M.leaf, M.dawn, 0.45)}" stroke-width="2" stroke-linecap="round" opacity=".8"/>` : ""); });
+  fruit.forEach(([fx, fy], i) => { const w = 28 + 3 * hash(sd + i), h = 50; B += `<ellipse cx="${n(fx)}" cy="${n(fy - h - 2)}" rx="7" ry="4" fill="${M.mangoS}"/>` + shape(cut([[fx, fy - h], [fx + w, fy - h * 0.2], [fx + w * 0.55, fy + h], [fx - w * 0.5, fy + h * 0.95], [fx - w, fy - h * 0.1]], sd + 90 + i, 1.5, 30), mix(M.fruit, M.yardLit, 0.25), mix(M.fruit, M.leaf, 0.45), M.mangoS, sd + 90 + i, { raw: true, smooth: true, ink: 2.8, np: 3, pa: 0.6 }); });
+  at.canopy = [120, 130, 1090, 560];
+  // ---------------- the low mud wall (x 166-1005, y 906-1190) with three caps, clay marks, a hoe, a mortar and pestle, an upturned hen basket
+  let wi = LK.dabs([166, 906, 1005, 1190], 24, sd + 30, [M.mudT, M.mudL], 80, 8, 0.3);
+  for (let i = 0; i < 18; i++) wi += arcs3(lerp(215, 960, hash(sd + i * 3 + 100)), lerp(950, 1160, hash(sd + i * 3 + 101)), 24 + 26 * hash(sd + i * 7 + 100), mix(M.mud, M.mudL, 0.85), 5, sd + i);
+  const caps = [[330, 0], [640, 0], [925, 0]]; for (const [cx_] of caps) B += shape(ell(cx_, 890, 40, 24, sd + cx_, 14, 0.06), M.mud, M.mudT, M.mudL, sd + cx_, { raw: true, smooth: true, ink: 3, np: 2 });
+  wi += `<path d="${D([[160, 900], [1010, 900], [1010, 936], [160, 936]])}" fill="${mix(M.mud, M.dawn, 0.3)}" opacity=".7"/><path d="${D([[160, 1140], [1010, 1140], [1010, 1195], [160, 1195]])}" fill="${M.mudL}" opacity=".5"/>`;
+  B += shape([[166, 906], [1005, 906], [1005, 1190], [166, 1190]], M.mud, M.mudT, M.mudL, sd + 31, { amp: 5, per: 80, ink: 4, np: 4, pa: 0.5, in: wi });
+  B += `<path d="M690,897 L880,893" stroke="${M.beamL}" stroke-width="13" stroke-linecap="round"/><path d="M690,897 L880,893" stroke="${M.beam}" stroke-width="8" stroke-linecap="round"/>` + shape([[660, 896], [698, 872], [722, 886], [706, 922], [680, 930]], M.ashT, M.ash, M.ashL, sd + 40, { raw: true, ink: 2.5, np: 1 });   // the hoe lying on the wall
+  B += LK.blades(166, 1005, 1198, 40, 70, sd + 32, [M.palm, M.palmS, M.leafS], 0.1);
+  B += shape(cut([[318, 1142], [395, 1142], [380, 1196], [335, 1196]], sd + 41, 2, 30), M.beam, M.beamT, M.beamL, sd + 41, { raw: true, ink: 3, np: 2 }) + shape(ell(356, 1142, 40, 12, sd + 42, 12, 0.05), M.beamT, M.beamL, M.beamL, sd + 42, { raw: true, smooth: true, ink: 2.5, np: 0 }) + shape(taperPts([372, 1140], [412, 1040], 14, 10), M.beam, M.beamT, M.beamL, sd + 43, { raw: true, ink: 2.5, np: 0 });   // mortar + pestle
+  { let hi = ""; for (let i = 0; i < 4; i++) hi += `<path d="M${n(740 - 20 + i * 6)},${n(1198)} Q${n(790)},${n(1128 - i * 4)} ${n(860 + 20 - i * 6)},${n(1198)}" fill="none" stroke="${i % 2 ? M.frondL : M.frondT}" stroke-width="3" opacity=".7"/>`; B += shape(cut([[736, 1198], [748, 1150], [790, 1124], [838, 1148], [856, 1198]], sd + 44, 2, 30), M.frond, M.frondT, M.frondL, sd + 44, { raw: true, smooth: true, ink: 3, np: 2, in: hi }); }   // upturned hen basket
+  // ---------------- the swept yard (y 1187-1760): earth, flat reflected patches, rake strokes, pebbles, three fallen leaves
+  let yi = ""; for (const [px2, py2, rx, ry] of [[760, 1300, 290, 44], [420, 1480, 250, 50], [700, 1630, 290, 58], [330, 1230, 150, 26]]) yi += `<path d="${LK.smoothPath(ell(px2, py2, rx, ry, sd + px2, 16, 0.1), true, 0.5)}" fill="${M.yardLit}" opacity=".31"/>`;
+  for (let i = 0; i < 27; i++) { const y = lerp(1215, 1735, hash(sd + i * 3 + 200)), s = lerp(0.55, 1.35, (y - 1190) / 570); yi += arcs3(lerp(230, 960, hash(sd + i * 3 + 201)), y, (28 + 82 * hash(sd + i * 7 + 200)) * s, mix(M.yard, M.yardL, 0.62), 3.2 * s + 0.6, sd + i * 3, 0.33); }
+  for (let i = 0; i < 30; i++) { const x = lerp(190, 980, hash(sd + i * 5 + 300)), y = lerp(1210, 1745, hash(sd + i * 5 + 301)), l = 6 + 9 * hash(sd + i * 5 + 302); yi += `<path d="M${n(x)},${n(y)} l${n(l)},${n(jit(sd + i, 1.2))}" stroke="${M.yardL}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`; }
+  for (const [lx, ly, la] of [[610, 1395, 0.3], [470, 1655, -0.2], [850, 1250, 0.5]]) { const lf = leafD(lx, ly, 62, la, 13); yi += `<path d="${lf.d}" fill="${M.fruit}" stroke="${M.mangoS}" stroke-width="2"/><path d="${lf.half}" fill="${mix(M.fruit, M.leaf, 0.4)}" opacity=".8"/><path d="M${n(lx)},${n(ly)} L${n(lf.tip[0])},${n(lf.tip[1])}" stroke="${M.mangoS}" stroke-width="1.8" opacity=".8"/>`; }
+  B += shape([[150, 1187], [1010, 1187], [1010, 1780], [150, 1780]], M.yard, M.yardT, M.yardL, sd + 50, { amp: 4, per: 90, ink: 0, np: 4, pa: 0.5, in: yi });
+  at.wallTop = 906; at.yardBox = [166, 1190, 1005, 1760];
+  // ---------------- mid: the red clay side wall (x 0-151), tile band, post, lintel + thatch, water pot, floor + sill
+  let li = ""; for (let i = 0; i < 12; i++) { const y = lerp(250, 1700, (i + hash(sd + i)) / 12); if (y > 840 && y < 960) continue; li += arcs3(lerp(28, 130, hash(sd + i * 3 + 400)), y, 22 + 30 * hash(sd + i * 3 + 401), mix(M.doorWall, M.doorWallL, 0.55), 5, sd + 400 + i); }
+  li += tileRow([91, 31, -29], 872, 60, sd + 55, M.doorWallL);
+  Mi += shape(cut([[-40, 100], [151, 100], [151, 1782], [-40, 1782]], sd + 56, 3, 90), M.doorWall, M.doorWallT, M.doorWallL, sd + 56, { raw: true, ink: 3, np: 4, pa: 0.5, in: li + LK.dabs([0, 140, 151, 1780], 18, sd + 57, [M.doorWallT, M.doorWallL], 60, 7, 0.28) });
+  Mi += shape([[-40, 1782], [1120, 1782], [1120, 1960], [-40, 1960]], M.floor, M.floorT, M.floorL, sd + 58, { raw: true, ink: 0, np: 3, pa: 0.5, in: LK.dabs([0, 1782, 1080, 1920], 14, sd + 59, [M.floorT, M.floorL], 90, 8, 0.25) });
+  Mi += shape(cut([[150, 1752], [1003, 1752], [1003, 1790], [150, 1790]], sd + 60, 2, 80), M.mud, M.mudT, M.mudL, sd + 60, { raw: true, ink: 3, np: 2 });
+  Mi += shape([[126, 137], [163, 137], [163, 1790], [126, 1790]], M.beam, M.beamT, M.beamL, sd + 61, { amp: 2, per: 90, ink: 3, np: 2 });
+  Mi += prop("pot", -40, 1818, 6.2, { seed: sd + 62 });
+  const ev = cut([[-40, -40], [1120, -40], [1120, 50], [-40, 50]], sd + 63, 3, 80); Mi += thatch(ev, 4, sd * 9 + 4);
+  let bi = ""; for (let i = 0; i < 12; i++) { const x = 52 + i * 85, c0 = i % 2 ? M.ochre : mix(M.ochre, M.lintel, 0.25); bi += `<path d="${D([[x, 90.5 - 14], [x + 22, 90.5], [x, 90.5 + 14], [x - 22, 90.5]])}" fill="${c0}" stroke="${M.lintelL}" stroke-width="2.2" stroke-linejoin="round"/>`; }
+  for (const x0 of [200, 860]) for (let j = 0; j < 4; j++) bi += `<path d="M${n(x0 + j * 21)},${n(34)} V${n(147)}" stroke="${M.ochreL}" stroke-width="13" stroke-linecap="round"/><path d="M${n(x0 + j * 21)},${n(37)} V${n(144)}" stroke="${M.ochre}" stroke-width="8" stroke-linecap="round"/>`;
+  Mi += shape(cut([[-40, 44], [1120, 44], [1120, 137], [-40, 137]], sd + 64, 2.2, 80), M.lintel, M.lintelT, M.lintelL, sd + 64, { raw: true, ink: 3, np: 3, pa: 0.5, in: bi });
+  Mi += `<path d="${D([[151, 137], [995, 137], [995, 176], [151, 176]])}" fill="${M.wallL}" opacity=".3"/>`;   // the lintel's shade on the doorway
+  // ---------------- front: the open door leaf (right edge) + its post strip
+  const lq = [[995, 288], [1090, 150], [1090, 1930], [985, 1765]], lb = (u, v) => [lerp(lerp(lq[0][0], lq[1][0], u), lerp(lq[3][0], lq[2][0], u), v), lerp(lerp(lq[0][1], lq[1][1], u), lerp(lq[3][1], lq[2][1], u), v)];
+  F += shape([[968, 190], [994, 190], [986, 1775], [964, 1775]], M.beam, M.beamT, M.beamL, sd + 70, { raw: true, ink: 3, np: 1 });
+  let di = ""; for (let i = 0; i < 5; i++) { const q = [lb(i / 5, 0), lb((i + 1) / 5, 0), lb((i + 1) / 5, 1), lb(i / 5, 1)]; di += `<path d="${D(q)}" fill="${i % 2 ? M.doorT : M.door}" opacity=".4"/><path d="M${n(q[0][0])},${n(q[0][1])} L${n(q[3][0])},${n(q[3][1])}" stroke="${M.doorL}" stroke-width="3" opacity=".9"/>`;
+    for (let j = 0; j < 6; j++) { const uu = lerp(i / 5, (i + 1) / 5, 0.12 + 0.76 * hash(sd + i * 11 + j)), v0 = hash(sd + i * 13 + j * 3), a = lb(uu, v0), b = lb(uu + jit(sd + j, 0.01), Math.min(1, v0 + 0.15 + 0.35 * hash(sd + i + j * 7))); di += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.doorL}" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>`; } }
+  for (const v of [0.2, 0.7]) { const br = [lb(0, v - 0.035), lb(1, v - 0.035), lb(1, v + 0.035), lb(0, v + 0.035)]; di += `<path d="${D(br)}" fill="${M.doorT}" stroke="${M.doorL}" stroke-width="3"/>`; for (let i = 0; i < 5; i++) { const p = lb(0.08 + i * 0.2, v); di += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="5" fill="${M.doorL}"/>`; } }
+  F += shape(lq, M.door, M.doorT, M.doorL, sd + 71, { raw: true, ink: 3, np: 2, in: di });
+  at.mother = { x: 270, y: 1863, k: 8.85 }; at.doorway = [163, 138, 995, 1760]; at.sill = 1760; at.sky = [163, 138, 995, 906];
+  // ---------------- light: the sill glow #A8C748 .22 (screen), a faint reflected sheen on the earth
+  L += softD + `<g filter="url(#asb13)">${LK.lightBlobs(530, 1780, [390, 300], M.glow, [0.12, 0.16], sd + 80, 40 / 390)}</g>`;
+  if (o.lift) L = `<rect width="${W}" height="${H}" fill="${M.wallBack}" opacity="${n(o.lift)}" style="mix-blend-mode:screen"/>` + L;
+  const tf = (s) => cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`;
+  return { back: tf(B), mid: tf(Mi), front: tf(F), light: tf(L), at, view: o.view };
+}
