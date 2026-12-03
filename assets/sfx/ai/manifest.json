@@ -19538,6 +19538,654 @@
      "loudnessLUFS": -14.1
     }
    ]
+  },
+  {
+   "id": "tk-thatch-tear",
+   "kind": "sfx",
+   "files": [
+    "tk-thatch-tear/tk-thatch-tear-01.wav",
+    "tk-thatch-tear/tk-thatch-tear-02.wav",
+    "tk-thatch-tear/tk-thatch-tear-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thatch",
+    "tear"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "dry palm leaves of a thatched roof being torn apart by hands, crackling, realistic, no music"
+   ],
+   "seed": [
+    7811,
+    7813,
+    7812
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-thatch-tear/tk-thatch-tear-01.wav",
+     "take": "p0-s7811",
+     "prompt": "dry palm leaves of a thatched roof being torn apart by hands, crackling, realistic, no music",
+     "seed": 7811,
+     "startSec": 0.618,
+     "durationSec": 3.0,
+     "clap": 0.082,
+     "snrDb": 72.7,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "tk-thatch-tear/tk-thatch-tear-02.wav",
+     "take": "p0-s7813",
+     "prompt": "dry palm leaves of a thatched roof being torn apart by hands, crackling, realistic, no music",
+     "seed": 7813,
+     "startSec": 1.093,
+     "durationSec": 3.0,
+     "clap": 0.068,
+     "snrDb": 78.5,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "tk-thatch-tear/tk-thatch-tear-03.wav",
+     "take": "p0-s7812",
+     "prompt": "dry palm leaves of a thatched roof being torn apart by hands, crackling, realistic, no music",
+     "seed": 7812,
+     "startSec": 0.667,
+     "durationSec": 3.0,
+     "clap": 0.034,
+     "snrDb": 65.9,
+     "loudnessLUFS": -23.7
+    }
+   ]
+  },
+  {
+   "id": "tk-wet-slide",
+   "kind": "sfx",
+   "files": [
+    "tk-wet-slide/tk-wet-slide-01.wav",
+    "tk-wet-slide/tk-wet-slide-02.wav",
+    "tk-wet-slide/tk-wet-slide-03.wav",
+    "tk-wet-slide/tk-wet-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wet"
+   ],
+   "durationSec": 3.524,
+   "prompt": [
+    "a slow wet slimy sound, something long and wet sliding, close, realistic, no music"
+   ],
+   "seed": [
+    7823,
+    7823,
+    7822,
+    7821
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-wet-slide/tk-wet-slide-01.wav",
+     "take": "p0-s7823",
+     "prompt": "a slow wet slimy sound, something long and wet sliding, close, realistic, no music",
+     "seed": 7823,
+     "startSec": 5.637,
+     "durationSec": 3.048,
+     "clap": 0.007,
+     "snrDb": 31.8,
+     "loudnessLUFS": -23.5
+    },
+    {
+     "file": "tk-wet-slide/tk-wet-slide-02.wav",
+     "take": "p0-s7823",
+     "prompt": "a slow wet slimy sound, something long and wet sliding, close, realistic, no music",
+     "seed": 7823,
+     "startSec": 0.027,
+     "durationSec": 3.493,
+     "clap": -0.019,
+     "snrDb": 37.9,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "tk-wet-slide/tk-wet-slide-03.wav",
+     "take": "p0-s7822",
+     "prompt": "a slow wet slimy sound, something long and wet sliding, close, realistic, no music",
+     "seed": 7822,
+     "startSec": 5.294,
+     "durationSec": 3.556,
+     "clap": -0.021,
+     "snrDb": 27.9,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "tk-wet-slide/tk-wet-slide-04.wav",
+     "take": "p0-s7821",
+     "prompt": "a slow wet slimy sound, something long and wet sliding, close, realistic, no music",
+     "seed": 7821,
+     "startSec": 5.426,
+     "durationSec": 4.0,
+     "clap": -0.063,
+     "snrDb": 68.7,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "tk-shriek",
+   "kind": "sfx",
+   "files": [
+    "tk-shriek/tk-shriek-01.wav",
+    "tk-shriek/tk-shriek-02.wav",
+    "tk-shriek/tk-shriek-03.wav",
+    "tk-shriek/tk-shriek-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "creature"
+   ],
+   "durationSec": 1.681,
+   "prompt": [
+    "an inhuman shrill creature shriek, a bird-like scream of pain, night, realistic, no music"
+   ],
+   "seed": [
+    7841,
+    7842,
+    7841,
+    7842
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -11.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-shriek/tk-shriek-01.wav",
+     "take": "p0-s7841",
+     "prompt": "an inhuman shrill creature shriek, a bird-like scream of pain, night, realistic, no music",
+     "seed": 7841,
+     "startSec": 6.978,
+     "durationSec": 1.686,
+     "clap": 0.222,
+     "snrDb": 87.6,
+     "loudnessLUFS": -13.1
+    },
+    {
+     "file": "tk-shriek/tk-shriek-02.wav",
+     "take": "p0-s7842",
+     "prompt": "an inhuman shrill creature shriek, a bird-like scream of pain, night, realistic, no music",
+     "seed": 7842,
+     "startSec": 2.263,
+     "durationSec": 1.04,
+     "clap": 0.218,
+     "snrDb": 79.4,
+     "loudnessLUFS": -11.9
+    },
+    {
+     "file": "tk-shriek/tk-shriek-03.wav",
+     "take": "p0-s7841",
+     "prompt": "an inhuman shrill creature shriek, a bird-like scream of pain, night, realistic, no music",
+     "seed": 7841,
+     "startSec": 4.549,
+     "durationSec": 1.72,
+     "clap": 0.203,
+     "snrDb": 89.7,
+     "loudnessLUFS": -11.2
+    },
+    {
+     "file": "tk-shriek/tk-shriek-04.wav",
+     "take": "p0-s7842",
+     "prompt": "an inhuman shrill creature shriek, a bird-like scream of pain, night, realistic, no music",
+     "seed": 7842,
+     "startSec": 7.007,
+     "durationSec": 1.677,
+     "clap": 0.185,
+     "snrDb": 83.2,
+     "loudnessLUFS": -12.0
+    }
+   ]
+  },
+  {
+   "id": "tk-wings",
+   "kind": "sfx",
+   "files": [
+    "tk-wings/tk-wings-01.wav",
+    "tk-wings/tk-wings-02.wav",
+    "tk-wings/tk-wings-03.wav",
+    "tk-wings/tk-wings-04.wav",
+    "tk-wings/tk-wings-05.wav",
+    "tk-wings/tk-wings-06.wav",
+    "tk-wings/tk-wings-07.wav",
+    "tk-wings/tk-wings-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wings",
+    "flap"
+   ],
+   "durationSec": 0.615,
+   "prompt": [
+    "large leathery wings flapping heavily, a big bat flying away, realistic, no music"
+   ],
+   "seed": [
+    7853,
+    7853,
+    7853,
+    7852,
+    7851,
+    7852,
+    7851,
+    7851
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-wings/tk-wings-01.wav",
+     "take": "p0-s7853",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7853,
+     "startSec": 1.05,
+     "durationSec": 0.671,
+     "clap": 0.064,
+     "snrDb": 53.7,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "tk-wings/tk-wings-02.wav",
+     "take": "p0-s7853",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7853,
+     "startSec": 2.263,
+     "durationSec": 0.445,
+     "clap": 0.062,
+     "snrDb": 56.2,
+     "loudnessLUFS": -24.4
+    },
+    {
+     "file": "tk-wings/tk-wings-03.wav",
+     "take": "p0-s7853",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7853,
+     "startSec": 8.282,
+     "durationSec": 0.463,
+     "clap": 0.043,
+     "snrDb": 56.5,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "tk-wings/tk-wings-04.wav",
+     "take": "p0-s7852",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7852,
+     "startSec": 1.107,
+     "durationSec": 0.736,
+     "clap": 0.034,
+     "snrDb": 50.6,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "tk-wings/tk-wings-05.wav",
+     "take": "p0-s7851",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7851,
+     "startSec": 3.098,
+     "durationSec": 0.6,
+     "clap": 0.025,
+     "snrDb": 56.1,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "tk-wings/tk-wings-06.wav",
+     "take": "p0-s7852",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7852,
+     "startSec": 2.046,
+     "durationSec": 0.633,
+     "clap": 0.022,
+     "snrDb": 43.2,
+     "loudnessLUFS": -21.8
+    },
+    {
+     "file": "tk-wings/tk-wings-07.wav",
+     "take": "p0-s7851",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7851,
+     "startSec": 0.084,
+     "durationSec": 0.63,
+     "clap": 0.02,
+     "snrDb": 53.6,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "tk-wings/tk-wings-08.wav",
+     "take": "p0-s7851",
+     "prompt": "large leathery wings flapping heavily, a big bat flying away, realistic, no music",
+     "seed": 7851,
+     "startSec": 8.248,
+     "durationSec": 0.576,
+     "clap": 0.018,
+     "snrDb": 59.8,
+     "loudnessLUFS": -24.1
+    }
+   ]
+  },
+  {
+   "id": "tk-salt",
+   "kind": "sfx",
+   "files": [
+    "tk-salt/tk-salt-01.wav",
+    "tk-salt/tk-salt-02.wav",
+    "tk-salt/tk-salt-03.wav",
+    "tk-salt/tk-salt-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "salt",
+    "hiss"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "a handful of coarse salt thrown, grains scattering and hissing, realistic, no music"
+   ],
+   "seed": [
+    7861,
+    7862,
+    7863,
+    7863
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-salt/tk-salt-01.wav",
+     "take": "p0-s7861",
+     "prompt": "a handful of coarse salt thrown, grains scattering and hissing, realistic, no music",
+     "seed": 7861,
+     "startSec": 0.511,
+     "durationSec": 2.0,
+     "clap": 0.188,
+     "snrDb": 54.4,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "tk-salt/tk-salt-02.wav",
+     "take": "p0-s7862",
+     "prompt": "a handful of coarse salt thrown, grains scattering and hissing, realistic, no music",
+     "seed": 7862,
+     "startSec": 0.681,
+     "durationSec": 2.0,
+     "clap": 0.149,
+     "snrDb": 54.9,
+     "loudnessLUFS": -15.4
+    },
+    {
+     "file": "tk-salt/tk-salt-03.wav",
+     "take": "p0-s7863",
+     "prompt": "a handful of coarse salt thrown, grains scattering and hissing, realistic, no music",
+     "seed": 7863,
+     "startSec": 4.754,
+     "durationSec": 1.826,
+     "clap": 0.147,
+     "snrDb": 70.3,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-salt/tk-salt-04.wav",
+     "take": "p0-s7863",
+     "prompt": "a handful of coarse salt thrown, grains scattering and hissing, realistic, no music",
+     "seed": 7863,
+     "startSec": 0.109,
+     "durationSec": 2.0,
+     "clap": 0.122,
+     "snrDb": 69.4,
+     "loudnessLUFS": -15.3
+    }
+   ]
+  },
+  {
+   "id": "tk-rooster",
+   "kind": "sfx",
+   "files": [
+    "tk-rooster/tk-rooster-01.wav",
+    "tk-rooster/tk-rooster-02.wav",
+    "tk-rooster/tk-rooster-03.wav",
+    "tk-rooster/tk-rooster-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rooster"
+   ],
+   "durationSec": 2.662,
+   "prompt": [
+    "a single rooster crowing in the morning, distant village, realistic, no music"
+   ],
+   "seed": [
+    7883,
+    7882,
+    7883,
+    7881
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -11.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-rooster/tk-rooster-01.wav",
+     "take": "p0-s7883",
+     "prompt": "a single rooster crowing in the morning, distant village, realistic, no music",
+     "seed": 7883,
+     "startSec": 0.56,
+     "durationSec": 2.444,
+     "clap": 0.385,
+     "snrDb": 60.6,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "tk-rooster/tk-rooster-02.wav",
+     "take": "p0-s7882",
+     "prompt": "a single rooster crowing in the morning, distant village, realistic, no music",
+     "seed": 7882,
+     "startSec": 0.727,
+     "durationSec": 3.0,
+     "clap": 0.384,
+     "snrDb": 69.5,
+     "loudnessLUFS": -12.0
+    },
+    {
+     "file": "tk-rooster/tk-rooster-03.wav",
+     "take": "p0-s7883",
+     "prompt": "a single rooster crowing in the morning, distant village, realistic, no music",
+     "seed": 7883,
+     "startSec": 3.564,
+     "durationSec": 2.879,
+     "clap": 0.337,
+     "snrDb": 61.7,
+     "loudnessLUFS": -11.2
+    },
+    {
+     "file": "tk-rooster/tk-rooster-04.wav",
+     "take": "p0-s7881",
+     "prompt": "a single rooster crowing in the morning, distant village, realistic, no music",
+     "seed": 7881,
+     "startSec": 0.545,
+     "durationSec": 2.195,
+     "clap": 0.289,
+     "snrDb": 50.0,
+     "loudnessLUFS": -11.4
+    }
+   ]
+  },
+  {
+   "id": "tk-dogs",
+   "kind": "sfx",
+   "files": [
+    "tk-dogs/tk-dogs-01.wav",
+    "tk-dogs/tk-dogs-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dogs"
+   ],
+   "durationSec": 3.786,
+   "prompt": [
+    "several village dogs barking in the distance at night, realistic, no music"
+   ],
+   "seed": [
+    7893,
+    7892
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-dogs/tk-dogs-01.wav",
+     "take": "p0-s7893",
+     "prompt": "several village dogs barking in the distance at night, realistic, no music",
+     "seed": 7893,
+     "startSec": 0.032,
+     "durationSec": 5.0,
+     "clap": 0.103,
+     "snrDb": 42.5,
+     "loudnessLUFS": -15.6
+    },
+    {
+     "file": "tk-dogs/tk-dogs-02.wav",
+     "take": "p0-s7892",
+     "prompt": "several village dogs barking in the distance at night, realistic, no music",
+     "seed": 7892,
+     "startSec": 0.0,
+     "durationSec": 2.572,
+     "clap": 0.027,
+     "snrDb": 39.4,
+     "loudnessLUFS": -15.6
+    }
+   ]
+  },
+  {
+   "id": "tk-tik",
+   "kind": "sfx",
+   "files": [
+    "tk-tik/tk-tik-01.wav",
+    "tk-tik/tk-tik-02.wav",
+    "tk-tik/tk-tik-03.wav",
+    "tk-tik/tk-tik-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tick",
+    "tap"
+   ],
+   "durationSec": 0.112,
+   "prompt": [
+    "sharp dry wooden ticks, a hard fingernail clicking on dry bamboo, slow irregular ticks with pauses, close microphone, quiet room, realistic, no music",
+    "pairs of dry clicks, tick tick, pause, tick tick, a claw tapping on wood, close, realistic, no music"
+   ],
+   "seed": [
+    8103,
+    8103,
+    8102,
+    8103
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-tik/tk-tik-01.wav",
+     "take": "p0-s8103",
+     "prompt": "sharp dry wooden ticks, a hard fingernail clicking on dry bamboo, slow irregular ticks with pauses, close microphone, quiet room, realistic, no music",
+     "seed": 8103,
+     "startSec": 8.177,
+     "durationSec": 0.103,
+     "clap": -0.035,
+     "snrDb": 65.0,
+     "loudnessLUFS": -24.0
+    },
+    {
+     "file": "tk-tik/tk-tik-02.wav",
+     "take": "p0-s8103",
+     "prompt": "sharp dry wooden ticks, a hard fingernail clicking on dry bamboo, slow irregular ticks with pauses, close microphone, quiet room, realistic, no music",
+     "seed": 8103,
+     "startSec": 8.83,
+     "durationSec": 0.115,
+     "clap": -0.082,
+     "snrDb": 62.8,
+     "loudnessLUFS": -26.7
+    },
+    {
+     "file": "tk-tik/tk-tik-03.wav",
+     "take": "p0-s8102",
+     "prompt": "sharp dry wooden ticks, a hard fingernail clicking on dry bamboo, slow irregular ticks with pauses, close microphone, quiet room, realistic, no music",
+     "seed": 8102,
+     "startSec": 8.741,
+     "durationSec": 0.126,
+     "clap": -0.093,
+     "snrDb": 60.8,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "tk-tik/tk-tik-04.wav",
+     "take": "p0-s8103",
+     "prompt": "sharp dry wooden ticks, a hard fingernail clicking on dry bamboo, slow irregular ticks with pauses, close microphone, quiet room, realistic, no music",
+     "seed": 8103,
+     "startSec": 0.364,
+     "durationSec": 0.109,
+     "clap": -0.103,
+     "snrDb": 63.5,
+     "loudnessLUFS": -24.8
+    }
+   ]
+  },
+  {
+   "id": "tk-bolo-swing",
+   "kind": "sfx",
+   "files": [
+    "tk-bolo-swing/tk-bolo-swing-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whoosh",
+    "blade"
+   ],
+   "durationSec": 0.302,
+   "prompt": [
+    "a fast sword swing whoosh through the air, single swish, close, realistic, no music",
+    "a machete slashing through air then a hard chop into wood, single, realistic, no music"
+   ],
+   "seed": [
+    8112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tk-bolo-swing/tk-bolo-swing-01.wav",
+     "take": "p0-s8112",
+     "prompt": "a fast sword swing whoosh through the air, single swish, close, realistic, no music",
+     "seed": 8112,
+     "startSec": 5.996,
+     "durationSec": 0.302,
+     "clap": 0.177,
+     "snrDb": 81.9,
+     "loudnessLUFS": -23.9
+    }
+   ]
   }
  ]
 }

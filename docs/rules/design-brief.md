@@ -51,7 +51,12 @@ and every video's review rounds update it (step 5).
 
 Look at these before drawing a line (producer's project files, videos/folklore-legend/):
 - **Tiger at the Door** (`tiger-door/design/korea-sheet.jpg`): warm, coherent palette per scene (dusk purple, moonlit
-  blue, lamp amber), clean appealing faces, the creature readable and charming-scary, sets with real architecture.
+  blue, lamp amber), clean appealing faces, the creature readable, sets with real architecture. Creatures since 2 Dec (Jonny: "rich in detail and look scary like real danger"): real danger by design (silhouette, eyes, posture, claws, wet texture), the film's biggest detail budget, never charming and never scary by looking broken. Toolbox, picked to fit each monster (Jonny 2 Dec: "depending on the monster ... generally they should look very scary and dangerous"; first used on the Tiktik v2): corpse-like colour, never bright
+  cartoon green; almost human but wrong anatomy (too-long arms or neck, joints bending wrong, bones through skin; hands
+  stay simple); a predator crouch, never standing like a person; a mouth wider than human with needle teeth; nothing
+  cute (no curls); eyes with little white and a pinpoint pupil, the face half in shadow; one day-vs-night detail that
+  decays. Sol paints reference sheets from Fable's spec, Jonny picks one, Fable rewrites the spec to it
+  (refs: project files `videos/folklore-legend/tiktik/design/tiktik-v2-*.png`).
 - **Sandman** (`sandman/design/sandman-sheet.jpg`): one strong light idea per shot (gold sand glow in blue night),
   simple shapes that read instantly on a phone.
 - **Baba Yaga** (`baba-yaga/design/`): rich props and set dressing (bone fence, skull lanterns, log house detail).

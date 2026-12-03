@@ -11602,6 +11602,956 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "tk-01-roof",
+   "kind": "music",
+   "files": [
+    "tk-01-roof/tk-01-roof-01.ogg",
+    "tk-01-roof/tk-01-roof-02.ogg",
+    "tk-01-roof/tk-01-roof-03.ogg",
+    "tk-01-roof/tk-01-roof-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 120.1,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": true,
+   "durationSec": 7.994,
+   "prompt": [
+    "Horror film underscore, 120 BPM, D Phrygian, dry viola pizzicato pairs like ticking, a bamboo jaw harp twang on each pair, divisi violins climbing in measured tremolo mezzo-forte to forte over moving cello eighth notes, tense and creeping Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror score, Philippine kubing jaw harp plucks doubled by plucked violas, rising string tremolo, cellos moving underneath, 120 BPM, D Phrygian, something on the roof Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7601,
+    7602,
+    7601,
+    7602
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-01-roof/tk-01-roof-01.ogg",
+     "seed": 7601,
+     "durationSec": 7.999,
+     "bars": 4,
+     "bpm": 120.0,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": -0.024,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-01-roof/tk-01-roof-02.ogg",
+     "seed": 7602,
+     "durationSec": 7.988,
+     "bars": 4,
+     "bpm": 120.2,
+     "beatSpread": 0.014,
+     "steadyBeat": true,
+     "clap": -0.118,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-01-roof/tk-01-roof-03.ogg",
+     "seed": 7601,
+     "durationSec": 7.988,
+     "bars": 4,
+     "bpm": 120.2,
+     "beatSpread": 0.023,
+     "steadyBeat": true,
+     "clap": -0.014,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-01-roof/tk-01-roof-04.ogg",
+     "seed": 7602,
+     "durationSec": 16.01,
+     "bars": 8,
+     "bpm": 119.9,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": 0.085,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-02-porch",
+   "kind": "music",
+   "files": [
+    "tk-02-porch/tk-02-porch-01.ogg",
+    "tk-02-porch/tk-02-porch-02.ogg",
+    "tk-02-porch/tk-02-porch-03.ogg",
+    "tk-02-porch/tk-02-porch-04.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 61.8,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 7.604,
+   "prompt": [
+    "Gentle lullaby in F major, 6/8, 60 BPM, Filipino bandurria picking a simple tender melody, warm cello and soft viola, sunny afternoon, intimate Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender folk lullaby, bandurria mandolin-like melody over warm cello, 6/8, F major, slow and loving, slightly uneasy at the end Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7611,
+    7612,
+    7611,
+    7612
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-02-porch/tk-02-porch-01.ogg",
+     "seed": 7611,
+     "durationSec": 3.657,
+     "bars": 1,
+     "bpm": 65.6,
+     "beatSpread": 0.049,
+     "steadyBeat": true,
+     "clap": 0.171,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-02-porch/tk-02-porch-02.ogg",
+     "seed": 7612,
+     "durationSec": 11.134,
+     "bars": 3,
+     "bpm": 64.7,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": 0.054,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-02-porch/tk-02-porch-03.ogg",
+     "seed": 7611,
+     "durationSec": 12.852,
+     "bars": 3,
+     "bpm": 56.0,
+     "beatSpread": 0.092,
+     "steadyBeat": false,
+     "clap": 0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-02-porch/tk-02-porch-04.ogg",
+     "seed": 7612,
+     "durationSec": 4.075,
+     "bars": 1,
+     "bpm": 58.9,
+     "beatSpread": 0.025,
+     "steadyBeat": true,
+     "clap": -0.012,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-03-reflection",
+   "kind": "music",
+   "files": [
+    "tk-03-reflection/tk-03-reflection-01.ogg",
+    "tk-03-reflection/tk-03-reflection-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 30.0,
+   "prompt": [
+    "Unsettling string underscore, 6/8, slow, muted viola tremolo rising chromatically over spaced cello pizzicato, bass clarinet descending, a lullaby melody turned upside down on a muted violin, F minor to D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror reveal, muted solo violin plays a twisted lullaby over low strings and bass clarinet, quiet and wrong, slow 6/8, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7621,
+    7621
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-03-reflection/tk-03-reflection-01.ogg",
+     "seed": 7621,
+     "durationSec": 30.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.072,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-03-reflection/tk-03-reflection-02.ogg",
+     "seed": 7621,
+     "durationSec": 30.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.04,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-04-vigil",
+   "kind": "music",
+   "files": [
+    "tk-04-vigil/tk-04-vigil-01.ogg",
+    "tk-04-vigil/tk-04-vigil-02.ogg",
+    "tk-04-vigil/tk-04-vigil-03.ogg",
+    "tk-04-vigil/tk-04-vigil-04.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 89.8,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 84,
+   "loopable": false,
+   "durationSec": 10.687,
+   "prompt": [
+    "Night watch underscore, 84 BPM, D minor, rocking cello and viola pizzicato, a bowed violin line climbing slowly, quiet suspense, a cradle swaying Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet suspense, pizzicato low strings rocking, a lonely violin line rising, 84 BPM, D minor, waiting in the dark Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7631,
+    7632,
+    7631,
+    7632
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-04-vigil/tk-04-vigil-01.ogg",
+     "seed": 7631,
+     "durationSec": 10.67,
+     "bars": 4,
+     "bpm": 90.0,
+     "beatSpread": 0.022,
+     "steadyBeat": true,
+     "clap": -0.249,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-04-vigil/tk-04-vigil-02.ogg",
+     "seed": 7632,
+     "durationSec": 10.704,
+     "bars": 4,
+     "bpm": 89.7,
+     "beatSpread": 0.099,
+     "steadyBeat": false,
+     "clap": -0.299,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "tk-04-vigil/tk-04-vigil-03.ogg",
+     "seed": 7631,
+     "durationSec": 11.656,
+     "bars": 4,
+     "bpm": 82.4,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": -0.238,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-04-vigil/tk-04-vigil-04.ogg",
+     "seed": 7632,
+     "durationSec": 9.985,
+     "bars": 4,
+     "bpm": 96.1,
+     "beatSpread": 0.059,
+     "steadyBeat": true,
+     "clap": -0.157,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-05-far-call",
+   "kind": "music",
+   "files": [
+    "tk-05-far-call/tk-05-far-call-01.ogg",
+    "tk-05-far-call/tk-05-far-call-02.ogg",
+    "tk-05-far-call/tk-05-far-call-03.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 120.5,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 3.982,
+   "prompt": [
+    "One loud horror motif statement, 120 BPM, D Phrygian, bamboo jaw harp and plucked violas in paired attacks, cellos climbing, a horn answering, a creature calling from far away Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror sting, kubing jaw harp twang pairs, viola pizzicato, horn call, cellos rising, 120 BPM Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7641,
+    7642,
+    7641
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-05-far-call/tk-05-far-call-01.ogg",
+     "seed": 7641,
+     "durationSec": 3.971,
+     "bars": 2,
+     "bpm": 120.9,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.165,
+     "loudnessLUFS": -21.6
+    },
+    {
+     "file": "tk-05-far-call/tk-05-far-call-02.ogg",
+     "seed": 7642,
+     "durationSec": 3.982,
+     "bars": 2,
+     "bpm": 120.5,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.193,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "tk-05-far-call/tk-05-far-call-03.ogg",
+     "seed": 7641,
+     "durationSec": 4.423,
+     "bars": 2,
+     "bpm": 108.5,
+     "beatSpread": 0.072,
+     "steadyBeat": false,
+     "clap": -0.311,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-06-breath",
+   "kind": "music",
+   "files": [
+    "tk-06-breath/tk-06-breath-01.ogg",
+    "tk-06-breath/tk-06-breath-02.ogg",
+    "tk-06-breath/tk-06-breath-03.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 62.3,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 4.005,
+   "prompt": [
+    "Warm release, bassoon and soft bandurria sing a short tender lullaby over legato strings, F major, 6/8, 60 BPM, relief Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Brief warm cadence, bassoon melody, soft strings, gentle and safe, F major Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7651,
+    7652,
+    7652
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-06-breath/tk-06-breath-01.ogg",
+     "seed": 7651,
+     "durationSec": 4.005,
+     "bars": 1,
+     "bpm": 59.9,
+     "beatSpread": 0.036,
+     "steadyBeat": true,
+     "clap": -0.24,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-06-breath/tk-06-breath-02.ogg",
+     "seed": 7652,
+     "durationSec": 7.709,
+     "bars": 2,
+     "bpm": 62.3,
+     "beatSpread": 0.116,
+     "steadyBeat": false,
+     "clap": -0.131,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-06-breath/tk-06-breath-03.ogg",
+     "seed": 7652,
+     "durationSec": 3.355,
+     "bars": 1,
+     "bpm": 71.5,
+     "beatSpread": 0.043,
+     "steadyBeat": true,
+     "clap": -0.085,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-07-closer",
+   "kind": "music",
+   "files": [
+    "tk-07-closer/tk-07-closer-01.ogg",
+    "tk-07-closer/tk-07-closer-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 12.667,
+   "prompt": [
+    "Receding tension, quiet, one soft pair of plucked viola notes then a single slurred string phrase falling, bass clarinet descending, getting quieter to almost nothing, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very quiet suspense, strings fading out, bass clarinet low line, something is very close, pianissimo Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7661,
+    7661
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-07-closer/tk-07-closer-01.ogg",
+     "seed": 7661,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.075,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-07-closer/tk-07-closer-02.ogg",
+     "seed": 7661,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.105,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-08-claw",
+   "kind": "music",
+   "files": [
+    "tk-08-claw/tk-08-claw-01.ogg",
+    "tk-08-claw/tk-08-claw-02.ogg",
+    "tk-08-claw/tk-08-claw-03.ogg",
+    "tk-08-claw/tk-08-claw-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 119.9,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 144,
+   "loopable": false,
+   "durationSec": 7.581,
+   "prompt": [
+    "Violent horror cue, 144 BPM, sforzando viola stab with bassoon, staggered string tremolo climbing fast, cellos sliding down in even eighths, D Phrygian, a claw tearing through a roof Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Aggressive horror strings, sharp stabs, rising tremolo, contrary motion, 144 BPM, intense and scary Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7671,
+    7672,
+    7671,
+    7672
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-08-claw/tk-08-claw-01.ogg",
+     "seed": 7671,
+     "durationSec": 7.999,
+     "bars": 4,
+     "bpm": 120.0,
+     "beatSpread": 0.046,
+     "steadyBeat": true,
+     "clap": -0.226,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-08-claw/tk-08-claw-02.ogg",
+     "seed": 7672,
+     "durationSec": 8.011,
+     "bars": 4,
+     "bpm": 119.8,
+     "beatSpread": 0.028,
+     "steadyBeat": true,
+     "clap": -0.241,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-08-claw/tk-08-claw-03.ogg",
+     "seed": 7671,
+     "durationSec": 4.679,
+     "bars": 2,
+     "bpm": 102.6,
+     "beatSpread": 0.056,
+     "steadyBeat": true,
+     "clap": -0.118,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-08-claw/tk-08-claw-04.ogg",
+     "seed": 7672,
+     "durationSec": 7.163,
+     "bars": 4,
+     "bpm": 134.0,
+     "beatSpread": 0.101,
+     "steadyBeat": false,
+     "clap": -0.187,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-09-bolo",
+   "kind": "music",
+   "files": [
+    "tk-09-bolo/tk-09-bolo-01.ogg",
+    "tk-09-bolo/tk-09-bolo-02.ogg",
+    "tk-09-bolo/tk-09-bolo-03.ogg",
+    "tk-09-bolo/tk-09-bolo-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 119.8,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 144,
+   "loopable": false,
+   "durationSec": 3.529,
+   "prompt": [
+    "Climactic horror hit, timpani and bass trombone strike on a sword swing, hard string downbows, cellos racing upward into a violin scrape, then falling release, 144 BPM, D minor Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Action horror cue, timpani hits, low brass, frantic strings, then strings fall away in F minor Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7681,
+    7682,
+    7681,
+    7682
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-09-bolo/tk-09-bolo-01.ogg",
+     "seed": 7681,
+     "durationSec": 2.009,
+     "bars": 1,
+     "bpm": 119.5,
+     "beatSpread": 0.03,
+     "steadyBeat": true,
+     "clap": -0.296,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-09-bolo/tk-09-bolo-02.ogg",
+     "seed": 7682,
+     "durationSec": 2.961,
+     "bars": 2,
+     "bpm": 162.1,
+     "beatSpread": 0.071,
+     "steadyBeat": false,
+     "clap": -0.295,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-09-bolo/tk-09-bolo-03.ogg",
+     "seed": 7681,
+     "durationSec": 7.999,
+     "bars": 4,
+     "bpm": 120.0,
+     "beatSpread": 0.017,
+     "steadyBeat": true,
+     "clap": -0.23,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "tk-09-bolo/tk-09-bolo-04.ogg",
+     "seed": 7682,
+     "durationSec": 4.098,
+     "bars": 2,
+     "bpm": 117.1,
+     "beatSpread": 0.1,
+     "steadyBeat": false,
+     "clap": -0.191,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-10-wait",
+   "kind": "music",
+   "files": [
+    "tk-10-wait/tk-10-wait-01.ogg",
+    "tk-10-wait/tk-10-wait-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 32.667,
+   "prompt": [
+    "Slow dread, D Phrygian, cello and bassoon exchanging drooping three-note phrases, muted violins with soft rising tremolo, long night, rubato, pianissimo Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very slow suspense underscore, muted strings, bassoon and bass clarinet, waiting all night for something that never comes Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7691,
+    7692
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-10-wait/tk-10-wait-01.ogg",
+     "seed": 7691,
+     "durationSec": 32.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.022,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-10-wait/tk-10-wait-02.ogg",
+     "seed": 7692,
+     "durationSec": 32.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.035,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-11-face",
+   "kind": "music",
+   "files": [
+    "tk-11-face/tk-11-face-01.ogg",
+    "tk-11-face/tk-11-face-02.ogg",
+    "tk-11-face/tk-11-face-03.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 120.4,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 7.976,
+   "prompt": [
+    "Horror reveal, violins sul ponticello tremolo climbing, a pinched high string stab, then a soft low cello slur, then violent violin sixteenths and timpani on a throw, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Jump scare strings, eerie ponticello tremolo, sharp stab, timpani hits, frantic violins, 120 to 144 BPM Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7701,
+    7702,
+    7702
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-11-face/tk-11-face-01.ogg",
+     "seed": 7701,
+     "durationSec": 7.314,
+     "bars": 4,
+     "bpm": 131.2,
+     "beatSpread": 0.098,
+     "steadyBeat": false,
+     "clap": -0.172,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-11-face/tk-11-face-02.ogg",
+     "seed": 7702,
+     "durationSec": 8.162,
+     "bars": 4,
+     "bpm": 117.6,
+     "beatSpread": 0.052,
+     "steadyBeat": true,
+     "clap": -0.137,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "tk-11-face/tk-11-face-03.ogg",
+     "seed": 7702,
+     "durationSec": 7.976,
+     "bars": 4,
+     "bpm": 120.4,
+     "beatSpread": 0.026,
+     "steadyBeat": true,
+     "clap": -0.167,
+     "loudnessLUFS": -17.1
+    }
+   ]
+  },
+  {
+   "id": "tk-12-waking",
+   "kind": "music",
+   "files": [
+    "tk-12-waking/tk-12-waking-01.ogg",
+    "tk-12-waking/tk-12-waking-02.ogg",
+    "tk-12-waking/tk-12-waking-03.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 114.8,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 96,
+   "loopable": false,
+   "durationSec": 3.889,
+   "prompt": [
+    "Release after a scream, cellos and bassoon descending, viola settling, D minor opening to C major, village lights coming on Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Calming string cadence after horror, descending cellos, resolving to major Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7711,
+    7712,
+    7711
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-12-waking/tk-12-waking-01.ogg",
+     "seed": 7711,
+     "durationSec": 3.889,
+     "bars": 2,
+     "bpm": 123.4,
+     "beatSpread": 0.065,
+     "steadyBeat": false,
+     "clap": -0.226,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-12-waking/tk-12-waking-02.ogg",
+     "seed": 7712,
+     "durationSec": 4.18,
+     "bars": 2,
+     "bpm": 114.8,
+     "beatSpread": 0.069,
+     "steadyBeat": false,
+     "clap": -0.253,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-12-waking/tk-12-waking-03.ogg",
+     "seed": 7711,
+     "durationSec": 2.287,
+     "bars": 1,
+     "bpm": 104.9,
+     "beatSpread": 0.046,
+     "steadyBeat": true,
+     "clap": -0.173,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-13-morning",
+   "kind": "music",
+   "files": [
+    "tk-13-morning/tk-13-morning-01.ogg",
+    "tk-13-morning/tk-13-morning-02.ogg",
+    "tk-13-morning/tk-13-morning-03.ogg",
+    "tk-13-morning/tk-13-morning-04.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 57.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.547,
+   "prompt": [
+    "Morning lullaby, bandurria and warm strings, F major, 6/8, 60 BPM, safe and sunny, with one cold plucked note in the middle Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender folk lullaby on bandurria with strings, gentle, newborn baby, a short uneasy turn at the end Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7721,
+    7722,
+    7721,
+    7722
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-13-morning/tk-13-morning-01.ogg",
+     "seed": 7721,
+     "durationSec": 20.016,
+     "bars": 5,
+     "bpm": 60.0,
+     "beatSpread": 0.016,
+     "steadyBeat": true,
+     "clap": -0.019,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-13-morning/tk-13-morning-02.ogg",
+     "seed": 7722,
+     "durationSec": 20.004,
+     "bars": 5,
+     "bpm": 60.0,
+     "beatSpread": 0.007,
+     "steadyBeat": true,
+     "clap": -0.024,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-13-morning/tk-13-morning-03.ogg",
+     "seed": 7721,
+     "durationSec": 8.812,
+     "bars": 2,
+     "bpm": 54.5,
+     "beatSpread": 0.077,
+     "steadyBeat": false,
+     "clap": -0.166,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "tk-13-morning/tk-13-morning-04.ogg",
+     "seed": 7722,
+     "durationSec": 9.091,
+     "bars": 2,
+     "bpm": 52.8,
+     "beatSpread": 0.089,
+     "steadyBeat": false,
+     "clap": -0.176,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tk-14-ceiling",
+   "kind": "music",
+   "files": [
+    "tk-14-ceiling/tk-14-ceiling-01.ogg",
+    "tk-14-ceiling/tk-14-ceiling-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 72.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 72,
+   "loopable": false,
+   "durationSec": 12.667,
+   "prompt": [
+    "Quiet final dread, muted cello and viola bowed phrase falling, D Phrygian, pianissimo, fading Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Soft ominous strings fading to nothing, night, bedroom Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seed": [
+    7731,
+    7731
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tk-14-ceiling/tk-14-ceiling-01.ogg",
+     "seed": 7731,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.023,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "tk-14-ceiling/tk-14-ceiling-02.ogg",
+     "seed": 7731,
+     "durationSec": 12.667,
+     "bars": 0,
+     "bpm": 72.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.069,
+     "loudnessLUFS": -17.7
+    }
+   ]
   }
  ]
 }

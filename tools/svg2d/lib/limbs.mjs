@@ -8,6 +8,7 @@
 //     hand   { x, y } the WRIST (the hand sits beyond it, pointing the way the arm runs)
 //     scale  hand size from depth (1 = a 190 px palm); clamped to [0.15, armLength / 300]
 //     sleeve / skin  colours (default: a maroon hoodie cuff, medium-brown skin)
+//     cuff   false = no cuff band at the wrist (a bare forearm); default true
 //     pose   'open' (fingers out) | 'grip' (a loose fist) | 'palm' (flat, thumb out: pushing) | 'point' (index out)
 //            | 'pinch' (thumb tip to index tip: something thin held at about (-106, -282); simple look draws it as a grip)
 //            | 'hold' (the fist CLOSED AROUND a bar: torch, latch, handle, rail, key bow, cloth hem)
@@ -171,7 +172,7 @@ export function attachedArm(o = {}) {
   // ONE tapered shape: root -> wrist (a body root gets a round shoulder cap), a cuff band at the wrist, creases
   s += `<path d="M${-wr},10 L${wr},10 L${ro},${n(L)} L${-ro},${n(L)} Z" fill="${sleeve}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
   if (r.body) s += `<circle cx="0" cy="${n(L)}" r="${ro}" fill="${sleeve}" stroke="${INK}" stroke-width="3"/>`;
-  s += `<path d="M${-wr - 5},26 Q0,48 ${wr + 5},26 L${wr + 7},62 Q0,84 ${-wr - 7},62 Z" fill="${mixc(sleeve, "#ffffff", 0.08)}" stroke="${INK}" stroke-width="2.4"/>`;
+  if (o.cuff !== false) s += `<path d="M${-wr - 5},26 Q0,48 ${wr + 5},26 L${wr + 7},62 Q0,84 ${-wr - 7},62 Z" fill="${mixc(sleeve, "#ffffff", 0.08)}" stroke="${INK}" stroke-width="2.4"/>`;   // cuff:false = bare forearm, no cuff band (default true: unchanged)
   s += `<path d="M-40,${n(Math.min(L * 0.3, 260))} Q-50,${n(Math.min(L * 0.55, 480))} -${ro - 30},${n(L * 0.9)} M44,${n(Math.min(L * 0.35, 300))} Q54,${n(Math.min(L * 0.6, 520))} ${ro - 20},${n(L * 0.95)}" fill="none" stroke="${sleeveS}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>`;
   if (o.mitt && o.pose !== "hold") return s + mittShape(o.pose, skin, skinS) + "</g>";
   if (o.look !== "detailed") return s + simpleHand(o, k, skin, skinS) + "</g>";
