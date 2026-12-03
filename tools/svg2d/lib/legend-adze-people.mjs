@@ -52,11 +52,11 @@ const mouthIn = () => mix(M.skinBL, M.scarfT, 0.5);
 
 // ---- figures (u = cm; Y up from the ground; torso levels [Y, half width, half depth, forward shift in profile])
 const FIG = {
-  boy: { hh: 27, rx: 10.8, ry: 13.5, chin: 1.0, ear: 2.7, headY: 119, shY: 101.5, shX: 14, hipY: 61, hipX: 5.5, thigh: 29, shin: 27, ankle: 5, foot: 21, ua: 25, fa: 23, hand: 14,
+  boy: { hh: 27, rx: 10.8, ry: 13.5, chin: 1.0, ear: 2.7, headY: 119, shY: 101.5, shX: 14, hipY: 61, hipX: 5.5, thigh: 29, shin: 27, ankle: 5, foot: 21, ua: 25, fa: 23, hand: 16.1,
     torso: [[104, 14, 8, 0], [91, 14.8, 8.8, 1], [77, 13.6, 8.2, 0.5], [63, 13.4, 8, -0.5]], armW: [7.6, 6.4, 5], legW: [8.2, 6.6, 5.4], neckW: 6 },
-  sister: { hh: 24, rx: 11, ry: 12, chin: 0.94, ear: 2.1, headY: 91.5, shY: 76.5, shX: 12, hipY: 44.5, hipX: 5, thigh: 21, shin: 19, ankle: 4.5, foot: 15.5, ua: 17, fa: 15, hand: 10,
+  sister: { hh: 24, rx: 11, ry: 12, chin: 0.94, ear: 2.1, headY: 91.5, shY: 76.5, shX: 12, hipY: 44.5, hipX: 5, thigh: 21, shin: 19, ankle: 4.5, foot: 15.5, ua: 17, fa: 15, hand: 11.5,
     torso: [[79, 12, 7.5, 0], [68, 12.6, 8.4, 1], [56, 12.4, 8.4, 0.5], [47, 12.8, 8, -0.5]], armW: [6.4, 5.6, 4.6], legW: [6.8, 5.6, 4.6], neckW: 5.4 },
-  mother: { hh: 25.8, rx: 10.2, ry: 12.9, chin: 1.05, ear: 2.2, headY: 152, shY: 132, shX: 14, hipY: 85, hipX: 8, thigh: 39, shin: 39, ankle: 7, foot: 22, ua: 29, fa: 25, hand: 16,
+  mother: { hh: 25.8, rx: 10.2, ry: 12.9, chin: 1.05, ear: 2.2, headY: 152, shY: 132, shX: 14, hipY: 85, hipX: 8, thigh: 39, shin: 39, ankle: 7, foot: 22, ua: 29, fa: 25, hand: 18.4,
     torso: [[134, 15, 8.5, 0], [119, 15, 10, 1.5], [103, 11.5, 8.5, 0.5], [87, 16.5, 10.5, -1]], armW: [8, 6.8, 5.4], legW: [11, 9, 7], neckW: 7.2 },
 };
 export const SETS = Object.fromEntries(Object.entries(FIG).map(([k, v]) => [k, { ...v, head: v.headY / v.hh, H: { boy: 135, sister: 106, mother: 165 }[k] }]));
@@ -172,7 +172,7 @@ function rig(ch, pose, at) {
   return R;
 }
 // hand geometry per pose (units of the open hand length L): tip, grip distance from the wrist
-const HP = { open: { tip: 1, grip: 0.5 }, palm: { tip: 1, grip: 0.45 }, grip: { tip: 0.75, grip: 0.42 }, hold: { tip: 0.75, grip: 0.42 }, point: { tip: 1.05, grip: 0.42 }, pinch: { tip: 0.85, grip: 0.7 } };
+const HP = { open: { tip: 1, grip: 0.5 }, palm: { tip: 1, grip: 0.45 }, grip: { tip: 0.8, grip: 0.42 }, hold: { tip: 0.8, grip: 0.42 }, point: { tip: 1.05, grip: 0.42 }, pinch: { tip: 0.85, grip: 0.7 } };
 // solve one arm: target T (local u) is where the GRIP lands (h.wrist: T is the wrist). Elbows hang low and toward the back.
 function solveArm(R, S, T, h = {}) {
   const F = R.F, Sh = S === "L" ? R.shL : R.shR, pose = h.pose ?? "open", Lh = F.hand * (HP[pose]?.grip ?? 0.5), bendH = (h.ang ?? 0);
@@ -304,14 +304,15 @@ function faceCommon(R, E, S, o) {   // eyes, brows, nose, mouth, cheek patch sha
 }
 function boyHead(R, E, Lt) {
   const F = R.F, fx = R.fx, S = R.S, hair = M.hairB, hairS = mix(hair, INK, 0.45), hx = fx * 2;
-  const cap = [[hx - F.rx * 1.05 - fx * 1.2, -0.5], [hx - F.rx * 1.08 - fx * 1.2, -8], [hx - 6, -F.ry * 1.08], [hx + 6, -F.ry * 1.08], [hx + F.rx * 1.06, -8], [hx + F.rx * 1.03, -1.5], [hx + F.rx * 0.84, -6.2], [hx + 4, -9.6], [hx, -9.8], [hx - 4, -9.6], [hx - F.rx * 0.84, -6.2]];
+  const nape = 3.8 * Math.min(1, Math.abs(fx) / 0.8), cap = [[hx - F.rx * 1.05 - fx * 1.2, -0.5 + nape], [hx - F.rx * 1.08 - fx * 1.2, -8], [hx - 6, -F.ry * 1.08], [hx + 6, -F.ry * 1.08], [hx + F.rx * 1.06, -8], [hx + F.rx * 1.03, -1.5], [hx + F.rx * 0.84, -6.2], [hx + 4, -9.6], [hx, -9.8], [hx - 4, -9.6], [hx - F.rx * 0.84, -6.2]];
   const crown = () => { let c = ""; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.12 + 0.76 * (i + 0.5 * hash(5 + i)) / 9); c += curl(hx + F.rx * 1.02 * Math.cos(a) - fx * 1.2 * (1 - Math.abs(Math.cos(a))), F.ry * 1.04 * Math.sin(a) + 0.6, a, hairS); } return c; };
   if (R.hback) return paint([[-F.rx * 1.06, 3], [-F.rx * 1.08, -8], [-6, -F.ry * 1.08], [6, -F.ry * 1.08], [F.rx * 1.08, -8], [F.rx * 1.06, 3], [F.rx * 0.8, 8], [0, 10], [-F.rx * 0.8, 8]], hair, hairS, Lt, { seed: 211, tones: false, inkW: 0.8 }) + crown();
   let s = paint(cap.map((p, i) => i < 7 ? [p[0], p[1] + 1] : p), hair, hairS, Lt, { seed: 212, tones: false, inkW: 0.5, ink: false });
   const hb = headBase(R, S.sk, S.skS, Lt); s += hb.s;
   s += faceCommon(R, E, S, { hb, ey: -0.6, ew: 3.0, eh: 2.3, iris: mix(M.hairB, M.skinBL, 0.5), browY: 4.9, brow: 0.3, browCol: hair, my: 8.2, mw: 2.7, flick: false, irisK: 0.56 });
   s += paint(cap, hair, hairS, Lt, { seed: 213, amp: 0.15, per: 3, tones: [mix(hair, M.backEdge, 0.3)], pa: 0.4, inkW: 0.8, shX: 0.16 });
-  return s + crown();
+  const sg = Math.sign(fx), nb = Math.abs(fx) > 0.35 ? [0, 1, 2, 3, 4].map((i) => curl(hx - sg * F.rx * (1.0 - 0.04 * i), -7.5 + i * 2.7 + (i % 2) * 0.5, sg > 0 ? Math.PI : 0, hairS)).join("") : "";   // the cropped hair carried round to the back of the head in profile
+  return s + crown() + nb;
 }
 function puffShape(cx, cy, r, seed) { return Array.from({ length: 11 }, (_, i) => { const a = Math.PI * 2 * i / 11, rr = r * (i % 2 ? 0.86 : 1.08) * (1 + 0.1 * (hash(seed + i) - 0.5)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.92]; }); }
 function sisterHead(R, E, Lt) {
@@ -521,37 +522,37 @@ const KNEEL = { L: { hip: 8, knee: 98, foot: 180 }, R: { hip: 8, knee: 98, foot:
 const HEELS = { L: { hip: 82, knee: 172, foot: 180 }, R: { hip: 82, knee: 172, foot: 180 } };   // sitting on the heels
 const base = (who, t, o, p) => ({ t, blink: blinkOf(t, SEED[who], o.noBlink), legs: LEG0, hands: {}, head: { yaw: 0, tilt: 0, nod: 0, ...(o.head ?? {}) }, ...p, expr: { ...(p.expr ?? {}), ...(o.expr ?? {}) }, ...(o.at ? { at: { ...(p.at ?? {}), ...o.at } } : {}) });
 const sw = (a, b, k) => a + (b - a) * k;   // blend
-const lyingB = { at: { yaw: 25, rot: -90 }, pitch: 8, bend: 10, legs: { L: { hip: 50, knee: 80 }, R: { hip: 62, knee: 95 } }, head: { yaw: 0, tilt: 3, nod: 0 }, hands: { R: { at: [-9, 72, 15], pose: "open" }, L: { at: [8, 66, 8], pose: "open" } } };
+const lyingB = { at: { yaw: 10, rot: -90 }, pitch: 8, bend: 10, legs: { L: { hip: 50, knee: 80 }, R: { hip: 62, knee: 95 } }, head: { yaw: 0, tilt: 3, nod: 0 }, hands: { R: { hide: true }, L: { at: [9, 58, 26], pose: "open", elbow: -1 } } };   // on his side, front to the camera, upper arm laid forward over the cloth
 export const POSES = {
   boy: {
     stand: (t, o) => base("boy", t, o, { expr: { brow: 0.3 } }),
     lying_asleep: (t, o) => base("boy", t, o, { ...lyingB, expr: { shut: true, part: 0.6 } }),
     lying_eyes: (t, o) => base("boy", t, o, { ...lyingB, expr: { open: 1, brow: 0.55, look: 0.5, part: 0.3 } }),
-    kneel_slam: (t, o) => base("boy", t, o, { at: { yaw: 45 }, root: [0, 36, 0], pitch: 38, bend: 8, legs: KNEEL, head: { yaw: 0, tilt: 0, nod: -22 }, hands: { R: { at: [-3, 24, 26], pose: "palm", holds: "jar" }, L: { at: [10, 8, 30], pose: "palm" } }, expr: { brow: -0.7, part: 0.5 } }),
-    jar_up: (t, o) => base("boy", t, o, { at: { yaw: 30 }, pitch: -6, legs: { L: { hip: 4, knee: 6 }, R: { hip: -4, knee: 4 } }, hands: { R: { at: [-5.5, 118, 22], pose: "palm", holds: "jar" }, L: { at: [6.5, 118, 22], pose: "palm", holds: "jar" } }, expr: { brow: 0.6, part: 0.4 } }),
+    kneel_slam: (t, o) => base("boy", t, o, { at: { yaw: 45 }, root: [0, 36, 0], pitch: 64, bend: 8, legs: KNEEL, head: { yaw: 0, tilt: 0, nod: -8 }, hands: { R: { at: [-3, 22, 56], pose: "palm", holds: "jar" }, L: { at: [8, 4, 64], pose: "palm" } }, expr: { brow: -0.7, part: 0.5 } }),   // kneeling over the jar (mouth down, 32 u in front of the knees): R hand flat on the base, L hand slides the lid under at the rim
+    jar_up: (t, o) => base("boy", t, o, { at: { yaw: 30 }, pitch: -6, legs: { L: { hip: 4, knee: 6 }, R: { hip: -4, knee: 4 } }, hands: { R: { at: [-1, 118, 31], pose: "palm", holds: "jar" }, L: { at: [14, 118, 31], pose: "palm", holds: "jar" } }, expr: { brow: 0.6, part: 0.4 } }),
     drag: (t, o) => base("boy", t, o, { at: { yaw: 90 }, pitch: -22, legs: { L: { hip: -18, knee: 30 }, R: { hip: 8, knee: 36 } }, hands: { L: { px: o.L, pose: "grip" }, R: { px: o.R, pose: "grip" } }, expr: { brow: 0.7, part: 0.8 } }),
-    wrists: (t, o) => base("boy", t, o, { at: { yaw: 90 }, pitch: -30, root: [0, 7, 0], seated: true, legs: { L: { hip: 78, knee: 98 }, R: { hip: 70, knee: 104 } }, hands: { L: { px: o.L, pose: "grip" }, R: { px: o.R, pose: "grip" } }, expr: { brow: 0.7, part: 0.8 } }),
-    brace: (t, o) => base("boy", t, o, { at: { yaw: 90 }, pitch: -24, legs: { L: { hip: 42, knee: 8, foot: -8 }, R: { hip: -14, knee: 24 } }, hands: { L: { px: o.L, pose: "grip" }, R: { px: o.R, pose: "grip" } }, expr: { brow: 0.8, part: 0.6 } }),
+    wrists: (t, o) => base("boy", t, o, { at: { yaw: 90 }, pitch: -30, root: [0, 8, 0], seated: true, legs: { L: { hip: 115, knee: 165 }, R: { hip: 110, knee: 166 } }, hands: { L: { px: o.L, pose: "grip" }, R: { px: o.R, pose: "grip" } }, expr: { brow: 0.7, part: 0.8 } }),
+    brace: (t, o) => base("boy", t, o, { at: { yaw: 90 }, pitch: -24, root: [0, 49, 0], legs: { L: { hip: 42, knee: 8, foot: -8 }, R: { hip: -14, knee: 28 } }, hands: { L: { px: o.L, pose: "grip" }, R: { px: o.R, pose: "grip" } }, expr: { brow: 0.8, part: 0.6 } }),
     smash_wind: (t, o) => base("boy", t, o, { at: { yaw: 70 }, pitch: -8, twist: -26, legs: { L: { hip: 4, knee: 6 }, R: { hip: -16, knee: 14 } }, hands: { R: { at: [-6, 156, -14], pose: "hold", holds: "lamp" }, L: { at: [14, 106, 14], pose: "open" } }, expr: { brow: -0.8, part: 0.3 } }),
     smash: (t, o) => base("boy", t, o, { at: { yaw: 70 }, pitch: 30, twist: 10, legs: { L: { hip: 28, knee: 40 }, R: { hip: -10, knee: 18 } }, hands: { R: { at: [-6, 40, 42], pose: "hold", holds: "lamp" }, L: { at: [10, 70, 12], pose: "open" } }, expr: { brow: -0.8, part: 1.1 } }),
-    sit_hold: (t, o) => base("boy", t, o, { at: { yaw: 40 }, root: [0, 11, 0], pitch: 10, seated: true, legs: HEELS, head: { yaw: 0, tilt: 8, nod: 14 }, hands: { L: { px: o.L, pose: "grip" }, R: { px: o.R, pose: "grip" } }, expr: { brow: 0.7 } }),
+    sit_hold: (t, o) => base("boy", t, o, { at: { yaw: 20 }, root: [0, 11, 0], pitch: 32, side: o.side ?? -36, seated: true, legs: HEELS, head: { yaw: 0, tilt: 22, nod: 12 }, hands: { L: { px: o.L, pose: "grip", elbow: o.eL }, R: { px: o.R, pose: "grip", elbow: o.eR } }, expr: { brow: 0.7 } }),   // sits on his heels (front to the camera), leans toward her; L hand behind her shoulders, R hand on her knees
   },
   sister: {
     stand: (t, o) => base("sister", t, o, { expr: { brow: 0.1 } }),
-    lying_asleep: (t, o) => base("sister", t, o, { at: { yaw: -25, rot: -90 }, pitch: 6, bend: 10, legs: { L: { hip: 52, knee: 84 }, R: { hip: 60, knee: 98 } }, head: { yaw: 0, tilt: -4, nod: 0 }, hands: { R: { at: [-4, 88, 12], pose: "palm" }, L: { at: [8, 58, 8], pose: "open" } }, expr: { shut: true, part: 0.7 } }),
-    lying_finger: (t, o) => base("sister", t, o, { at: { yaw: 90, rot: -90 }, legs: { L: { hip: 58, knee: 92 }, R: { hip: 66, knee: 100 } }, hands: { R: { at: [-12, 76, 33], pose: "point" }, L: { at: [12, 68, 14], pose: "open" } }, expr: { shut: true, part: 0.9 } }),
+    lying_asleep: (t, o) => base("sister", t, o, { at: { yaw: -15, rot: -90 }, pitch: 4, bend: 8, legs: { L: { hip: 52, knee: 84 }, R: { hip: 60, knee: 98 } }, head: { yaw: 0, tilt: 8, nod: 0 }, hands: { R: { at: [-12, 89, 12], pose: "palm", elbow: -1 }, L: { at: [9, 56, 16], pose: "open", elbow: -1 } }, expr: { shut: true, part: 0.7 } }),   // on her side, a hand under the cheek
+    lying_finger: (t, o) => base("sister", t, o, { at: { yaw: 25, rot: -90 }, pitch: 4, bend: 8, legs: { L: { hip: 58, knee: 92 }, R: { hip: 66, knee: 100 } }, head: { yaw: 0, tilt: 6, nod: 0 }, hands: { R: { at: [-12, 89, 12], pose: "palm", elbow: -1 }, L: { at: [8, 86, 26], pose: "point", elbow: 1, ang: 30 } }, expr: { shut: true, part: 0.9 } }),   // on her side, the lower arm bent under her head, ONE index lobe poking forward-up
     lying_cool: (t, o) => base("sister", t, o, { at: { yaw: 70, rot: -90 }, pitch: -4, legs: { L: { hip: 40, knee: 70 }, R: { hip: 48, knee: 84 } }, head: { yaw: 0, tilt: 12, nod: -12 }, hands: { R: { at: [-8, 62, 18], pose: "open" }, L: { at: [12, 66, 6], pose: "open" } }, expr: { shut: true, part: 1.6 } }),
     limp: (t, o) => base("sister", t, o, { at: { yaw: 90 }, root: [0, 8, 0], pitch: -55, seated: true, legs: { L: { hip: 86, knee: 8, foot: 25 }, R: { hip: 80, knee: 12, foot: 25 } }, head: { yaw: 0, tilt: 16, nod: 16 }, hands: { L: { at: [12, 3, 10], pose: "open" }, R: { at: [-12, 3, 10], pose: "open" } }, expr: { shut: true, part: 0.8 } }),
     lying_back: (t, o) => base("sister", t, o, { at: { yaw: 90, rot: -90 }, legs: { L: { hip: 2, knee: 4, foot: 25 }, R: { hip: -2, knee: 2, foot: 25 } }, head: { yaw: 0, tilt: 8, nod: 6 }, hands: { L: { at: [11, 114, 2], pose: "open" }, R: { at: [-11, 114, 2], pose: "open" } }, expr: { shut: true, part: 0.8 } }),
-    reach: (t, o) => base("sister", t, o, { at: { yaw: 60, rot: -70 }, legs: { L: { hip: 30, knee: 30 }, R: { hip: 24, knee: 28 } }, head: { yaw: 0, tilt: -6, nod: 6 }, hands: { R: o.R ? { px: o.R, pose: "palm" } : { at: [-8, 100, 28], pose: "palm" }, L: { at: [12, 62, 10], pose: "open" } }, expr: { open: 0.55, brow: 0.4, part: 0.5, look: 0.3 } }),
+    reach: (t, o) => base("sister", t, o, { at: { yaw: -90, rot: 90 }, legs: { L: { hip: 2, knee: 72 }, R: { hip: 4, knee: 66 } }, head: { yaw: 0, tilt: 8, nod: -6 }, hands: { R: o.R ? { px: o.R, pose: "palm", elbow: o.eR } : { at: [-9, 60, 8], pose: "open" }, L: { at: [12, 58, 8], pose: "open" } }, expr: { open: 0.55, brow: 0.4, part: 0.5, look: 0.3 } }),   // lies on her back across his lap, head to screen right (rot 90)
   },
   mother: {
     stand: (t, o) => base("mother", t, o, { expr: { brow: 0 } }),
-    burst: (t, o) => base("mother", t, o, { at: { yaw: 50 }, pitch: 5, twist: 8, legs: { L: { hip: 34, knee: 22 }, R: { hip: -8, knee: 6 } }, head: { yaw: -14, tilt: 0, nod: 4 }, hands: { R: { at: [-24, 178, 8], pose: "hold", holds: "torch" }, L: { at: [30, 140, 20], pose: "palm" } }, expr: { brow: 0.9, part: 0.9 } }),
-    wrap: (t, o) => base("mother", t, o, { at: { yaw: 70 }, root: [0, 40, 0], pitch: 36, bend: 8, legs: KNEEL, head: { yaw: 0, tilt: 0, nod: -18 }, hands: { L: { px: o.L, pose: "palm" }, R: { px: o.R, pose: "palm" } }, expr: { brow: 0.8, part: 0.5 } }),
-    sweep: (t, o) => { const k = o.k ?? 0; return base("mother", t, o, { at: { yaw: 70 }, pitch: sw(34, 24, k), bend: 8, legs: { L: { hip: 12, knee: 10 }, R: { hip: -6, knee: 14 } }, head: { yaw: 0, tilt: 0, nod: -14 }, hands: { R: { at: [-14, sw(20, 40, k), sw(46, 30, k)], pose: "hold", holds: "broom" }, L: { at: [22, 86, 14], pose: "hold", holds: "basket" } }, expr: { brow: 0 } }); },
-    door: (t, o) => base("mother", t, o, { at: { yaw: 150 }, legs: { L: { hip: 4, knee: 4 }, R: { hip: -2, knee: 10 } }, head: { yaw: -40, tilt: 0, nod: 0 }, hands: { R: { at: [-22, 128, 26], pose: "palm" }, L: { at: [24, 88, 14], pose: "hold", holds: "basket" } }, expr: { brow: 0.1 } }),
-    freeze: (t, o) => base("mother", t, o, { at: { yaw: 18 }, legs: { L: { hip: 2, knee: 2 }, R: { hip: -2, knee: 6 } }, head: { yaw: 6, tilt: 0, nod: 0 }, hands: { R: { at: [-26, 126, 20], pose: "palm" }, L: { at: [24, 88, 14], pose: "hold", holds: "basket" } }, blink: 0, expr: { open: 1.15, brow: 0.9, part: 0.7, glint: 0.8 } }),
+    burst: (t, o) => base("mother", t, o, { at: { yaw: 50 }, pitch: 5, twist: 8, legs: { L: { hip: 34, knee: 22 }, R: { hip: -8, knee: 6 } }, head: { yaw: -14, tilt: 0, nod: 4 }, hands: { R: { at: [-12, 156, 58], pose: "hold", holds: "torch" }, L: { at: [30, 134, 4], pose: "palm" } }, expr: { brow: 0.9, part: 0.9 } }),   // torch hand at head height held out from the body (arm ~45 deg up), L hand flat on an implied jamb at shoulder height
+    wrap: (t, o) => base("mother", t, o, { at: { yaw: -22 }, root: [0, 40, 0], pitch: 24, bend: 8, side: o.side ?? 26, legs: KNEEL, head: { yaw: 0, tilt: o.tilt ?? 14, nod: 6 }, hands: { L: { px: o.L, pose: "palm", elbow: o.eL }, R: { px: o.R, pose: "palm", elbow: o.eR } }, expr: { brow: 0.8, part: 0.5 } }),   // kneels behind them, leaning in, forehead toward the boy's head; hands on the children's shoulders (px targets)
+    sweep: (t, o) => { const k = o.k ?? 0; return base("mother", t, o, { at: { yaw: 70 }, root: [0, 54, 0], pitch: sw(56, 50, k), bend: 8, legs: { L: { hip: 65, knee: 108 }, R: { hip: 58, knee: 100 } }, head: { yaw: 0, tilt: 0, nod: -14 }, hands: { R: { at: [-12, sw(32, 31, k), sw(30, 44, k)], pose: "hold", holds: "handbroom", elbow: -1 }, L: { at: [10, 16, 50], pose: "hold", holds: "basket", elbow: -1 } }, expr: { brow: 0 } }); },   // bent from the hips ~50 deg (knees bent so the hands reach the floor); k0 pull (broom at arm's length), k1 lift (broom at the basket lip)
+    door: (t, o) => base("mother", t, o, { at: { yaw: 150 }, legs: { L: { hip: 4, knee: 4 }, R: { hip: -2, knee: 10 } }, head: { yaw: -40, tilt: 0, nod: 0 }, hands: { R: { at: [-34, 128, 28], pose: "palm", elbow: -1 }, L: { at: [22, 96, 8], pose: "hold", holds: "basket" } }, expr: { brow: 0.1 } }),   // from behind: basket on her L hip (L hand on its rim), R hand flat on the door edge at shoulder height
+    freeze: (t, o) => base("mother", t, o, { at: { yaw: 18 }, legs: { L: { hip: 2, knee: 2 }, R: { hip: -2, knee: 6 } }, head: { yaw: 6, tilt: 0, nod: 0 }, hands: { R: { at: [-36, 128, 20], pose: "palm", elbow: 1 }, L: { at: [22, 96, 8], pose: "hold", holds: "basket" } }, blink: 0, expr: { open: 1.15, brow: 0.9, part: 0.7, glint: 0.8 } }),
   },
 };
 export const POSE_NAMES = Object.fromEntries(Object.entries(POSES).map(([k, v]) => [k, Object.keys(v)]));
@@ -573,12 +574,13 @@ export const project = (p3, at, yaw = 0) => { const q = proj(p3, yaw * D2R); con
 
 // =====================================================================================================================================================
 // PROPS: placeholder boxes at DESIGN-SETS section 2 sizes, origin = the grip point, k px per u. Colours are M.
-const PROP = { jar: { grip: [0, 0] }, lamp: { grip: [0, 3] }, broom: { grip: [0, 0] }, basket: { grip: [-13, 0] }, torch: { grip: [0, 8] } };
+const PROP = { jar: { grip: [0, 0] }, lamp: { grip: [0, 3] }, broom: { grip: [0, 0] }, basket: { grip: [-13, 0] }, handbroom: { grip: [0, 0] }, torch: { grip: [0, 8] } };
 export function prop(kind, x, y, k, o = {}) {
   const fl = o.flame ?? 1, T = (inner) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(o.rot ?? 0)}) scale(${f(k)})">${inner}</g>`;
   if (kind === "jar") return T(`<rect x="-6.5" y="-10" width="13" height="20" rx="3" fill="${M.jar}" stroke="${INK}" stroke-width="0.7"/><rect x="-5.2" y="-8" width="2.4" height="14" rx="1.2" fill="${M.jarT}" opacity="0.8"/><rect x="-6.4" y="6.5" width="12.8" height="3.4" rx="1.4" fill="${M.jarBase}" opacity="0.5"/><path d="M-7.5,-10 L7.5,-10 L6.8,-12.6 L-6.8,-12.6 Z" fill="${M.ochre}" stroke="${INK}" stroke-width="0.7"/>`);
   if (kind === "lamp") return T(`<path d="M-9,-3 Q0,2.4 9,-3 L8,3 Q0,6 -8,3 Z" fill="${M.lampLit}" stroke="${INK}" stroke-width="0.7"/><path d="M-2.4,3 L2.4,3 L3.4,9 L-3.4,9 Z" fill="${M.lampOff}" stroke="${INK}" stroke-width="0.6"/><ellipse cx="0" cy="-5.6" rx="1.3" ry="${f(2.6 * fl)}" fill="${M.flame}"/>`);
   if (kind === "broom") return T(`<path d="M-2.2,-27 L2.2,-27 L4.6,28 L-4.6,28 Z" fill="${M.beam}" stroke="${INK}" stroke-width="0.7"/><path d="M-1,-26 L-2,28 M1,-26 L2,28" stroke="${M.beamT}" stroke-width="0.5"/><rect x="-3.4" y="-2" width="6.8" height="2.6" fill="${M.ochre}" stroke="${INK}" stroke-width="0.4"/>`);
+  if (kind === "handbroom") return T(`<path d="M-2.6,6 L2.6,6 L5.6,34 L-5.6,34 Z" fill="${M.frond}" stroke="${INK}" stroke-width="0.7"/><path d="M-1.2,8 L-2.4,33 M0.6,8 L0.4,33 M2,8 L3,33" stroke="${M.frondT}" stroke-width="0.5"/><rect x="-1.9" y="-4" width="3.8" height="12" rx="1.4" fill="${M.beam}" stroke="${INK}" stroke-width="0.6"/><rect x="-3.1" y="4.6" width="6.2" height="2.6" fill="${M.ochre}" stroke="${INK}" stroke-width="0.4"/>`);   // short palm-rib hand broom ~38 u, origin = the grip, bristles to +y
   if (kind === "basket") return T(`<path d="M-15,-7 L15,-7 L12,7 L-12,7 Z" fill="${M.frond}" stroke="${INK}" stroke-width="0.8"/><path d="M-13,-3 L13,-3 M-12.5,1 L12.5,1" stroke="${M.frondT}" stroke-width="0.6"/><ellipse cx="0" cy="-7" rx="15" ry="2" fill="${M.ash}" stroke="${INK}" stroke-width="0.6"/>`);
   if (kind === "torch") return T(`<path d="M-3.4,-24 L3.4,-24 L2,30 L-2,30 Z" fill="${M.frond}" stroke="${INK}" stroke-width="0.7"/><path d="M-1.4,-22 L-0.6,28 M1.4,-22 L0.6,28" stroke="${M.frondT}" stroke-width="0.5"/>` + LK.lightBlobs(0, -42 * fl, [20 * fl, 11 * fl], M.firePool, [0.2, 0.4], 3, 1.4) + `<path d="M-5,-23 Q-9,-38 0,-56 Q9,-38 5,-23 Z" fill="${M.fire}" stroke="${M.fireHot}" stroke-width="0.6"/><path d="M-2.6,-24 Q-4.6,-34 0,-45 Q4.6,-34 2.6,-24 Z" fill="${M.fireHot}"/><path d="M-1.2,-24 Q-1.8,-30 0,-35 Q1.8,-30 1.2,-24 Z" fill="${M.fireCore}"/>`);
   return "";
