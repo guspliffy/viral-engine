@@ -31,6 +31,21 @@
 //   boatSvg, bagSvg (evidence bag), goldWatch, bundle, glassShards, crowbar, hammerDrill, mateSet, sniperRifle.
 // Light: LIGHT.<NAME> = { hot, dark, amb, grade, amt, glow } (same fields as Villisca MODES); policeAt(t, o) -> { side, red,
 //   blue, amt, x }; rimAt(t) -> { red, blue, x } for the people lib (same phase). gradeFrame(K, mode, Ls, o) = the grade overlay.
+// ---- added 3 Dec 2026 (SHOT-SPEC MISSING APIs 9-18), every option below defaults to "off" = the old picture
+//   figs (every 3D set: hall, street, vault, tunnel, drain, manhole, kitchen, arrest)  o.figs = [{ at:[x,y,z], svg, bias, clip }]: svg is a frame-px drawing (a people-lib figure), `at` its depth in
+//        the set's own depth bin (the counter, car bodies, cupboard, kitchen table... stand in front of it when they are nearer); bias (m) shifts the depth. clip "floor" (cut below the floor line
+//        at `at`, or clipAt [x,y,z]), "hole" (below the near edge of the vault hole, or f.hole = 4 world points), "rim" (below the near edge of the manhole rim, or f.rim = {c, r}) cut the figure on screen.
+//        fig.car = i puts the figure inside car i's own face sort (behind its open door; street); fig.boat = 1|2 puts it between that boat's far and near tube (drain). street: o.parapet (auto when
+//        a fig has z < -14.1) adds the opposite roof parapet as a depth item, so a sniper behind it is cut by it.
+//   arrive (street, hall)  [{ i, at, dur 0.6, from +1|-1 }]: car i (CAR_LAY index) is hidden before `at`, drives in on an arc from ~20 m away, brakes (ease-out), nose dips 2 deg at u 0.6, bar on, doors as in the layout once parked.
+//   whipSmear(svg, px)  horizontal motion blur filter (stdDeviation "px 0") with its defs over the whole frame svg; px 0 = untouched.
+//   scope(t, o)   o.view [dx, dy] pans the pane inside the ring (crosshair stays at the centre), o.inner = svg or fn(t) in the pane's coordinates (window x 40..1040, y 640..1280), drawn behind the glass tint, under the blinds.
+//   hall   o.backDoor 0..1 = the vault-room door leaf swinging shut (0 = open 70 deg into the vault room, 1 = shut; unset = the old fixed slab); o.closer follows backDoor unless given.
+//          o.offHook (true) = the desk phone cradle without the handset (coiled cord to o.cordTo [x, y] design px; the line lamp stays on, no ring); deskPhoneSvg({ offHook }) too.
+//   vault  o.note false | 0..1 | true: no note on the cork (shots 10, 14, 20) | 0 in the hand, > 0 slides up 5 cm from below, 1 = the pin goes in | pinned (default).
+//   noteClose(t, { spot: [x, y] })  the hot spot centre in frame px from the caller (the 5 Hz tremble stays); unset = the old slide.
+//   photoTicket({ crumple 0..1, place { x, y, rot, scale }, photo {..}, ticket {..} })  crumple buckles each sheet in 2 creases; place = the item centre in frame px (photo 225,367 / ticket 690,275), rot deg, scale.
+//   arrest  o.pigeons = seconds since the lift-off of the 5 pigeons on the pavement (< 0 pecking, 0..0.8 flying out, > 0.8 gone); unset = the old six birds that follow o.bundles.
 // Where the origin is: sets use world metres (hall z 0 = glass front, vault z 0 = round-door wall); props sit with their
 // base centre at (0,0) in local px (1 unit = 1 cm of the real object, scaled by the caller); no prop is held by a hand here.
 import { PAL, n, ns, lerp, clamp, mix, shade, rng, pp, ell, g, ink, fine, shape, poly, tube, dots, glint, setInk, smooth, ticks } from "./oldcel.mjs";
@@ -111,6 +126,23 @@ function bin(K) {
     out() { return it.sort((a, b) => b[0] - a[0]).map((x) => x[1]).join(""); },
   };
 }
+// ---- figure insertion (item 10): o.figs = [{ at:[x,y,z], svg (frame px), bias, clip, + clipAt/floorY/hole/rim, car, boat }] on every 3D set
+const VAULT_HOLE = [[2.5, 0, 0.5], [2.95, 0, 0.5], [2.95, 0, 1.2], [2.5, 0, 1.2]];
+const scrYmax = (K, pts) => { let m = -1e9; for (const p of pts) { const q = proj(K, p); if (q) m = Math.max(m, q[1]); } return m; };
+function figSvg(K, f) {
+  let sv = typeof f.svg === "function" ? f.svg() : f.svg; if (!sv) return "";
+  if (f.clip) {   // everything below the screen line of the floor / the hole's near edge / the rim's near edge is cut
+    let y = NaN;
+    if (f.clip === "floor") { const q = proj(K, f.clipAt || [f.at[0], f.floorY ?? 0, f.at[2]]); if (q) y = q[1]; }
+    else if (f.clip === "hole") y = scrYmax(K, f.hole || VAULT_HOLE);
+    else if (f.clip === "rim") { const r = f.rim || { c: [0, 0, 0], r: 0.33 }; y = scrYmax(K, circ3(r.c, [1, 0, 0], [0, 0, 1], r.r, 20)); }
+    if (Number.isFinite(y) && y > -1e8) { const id = uid("fc"); sv = `<clipPath id="${id}"><rect x="-2000" y="-4000" width="5080" height="${n(y + 4000)}"/></clipPath><g clip-path="url(#${id})">${sv}</g>`; }
+  }
+  return sv;
+}
+// figs with .car go into that car's own face sort, .boat between that boat's far and near tube; all others into the set's depth bin
+function putFigs(K, S, figs) { for (const f of figs || []) if (f.car == null && f.boat == null) S.add(f.at, figSvg(K, f), f.bias ?? 0); }
+const figsFor = (figs, key, v) => (figs || []).filter((f) => f[key] === v);
 const Lt = (mode, pos, o = {}) => R.light(pos, { R: 2.2, k: 1, amb: LIGHT[mode].amb, hot: LIGHT[mode].hot, dark: LIGHT[mode].dark, gr: 420, ...o });
 const fq = (K, Ls, P, nr, col, seed, o = {}) => face3(K, P, o.flat ? col : R.tone(Ls, col, P, nr), { seed, nr: o.cull === false ? null : nr, w: o.w ?? 2.2, line: o.line ?? true });
 const bx = (K, Ls, a, b, col, seed, o = {}) => R.boxL(K, Ls, ...sortB(a, b), col, seed, { w: o.w ?? 2.2, ...o });
@@ -247,7 +279,8 @@ const CARCOL = { white: ["#f2f2ee", "#b8bccc"], red: ["#8a2a2c", "#5a1a1e"], ste
 function policeCar(K, Ls, c, ang, t, o = {}) {
   const kind = o.kind || "sedan", PR = carProfile(kind), Lh = PR.L / 2, Wh = PR.W / 2, [bodyC, bodyD] = CARCOL[o.paint || "white"];
   const ux = [Math.cos(ang), 0, Math.sin(ang)], uz = [-Math.sin(ang), 0, Math.cos(ang)];
-  const B = (xp, y, l) => [c[0] + ux[0] * (Lh - xp) + uz[0] * l, y, c[2] + ux[2] * (Lh - xp) + uz[2] * l];
+  const pit = Math.sin((o.pitch || 0) * PI / 180);   // nose dip while braking (item 11): the body rotates about its centre, the contact shadow stays flat
+  const B = (xp, y, l) => [c[0] + ux[0] * (Lh - xp) + uz[0] * l, y > 0.1 && pit ? y - (Lh - xp) * pit : y, c[2] + ux[2] * (Lh - xp) + uz[2] * l];
   const inW = (p) => vdot(vsub(K.C, [c[0], 0, c[2]]), uz) > 0 ? 1 : -1;   // the side the camera sees: +1 = +uz side
   const sd = inW(), cen0 = [c[0], 0.7, c[2]];
   let s = "";
@@ -286,6 +319,7 @@ function policeCar(K, Ls, c, ang, t, o = {}) {
       faces.push([toCam(K, vadd(hp, Dv, ln / 2))[2] - 0.6, slab(K, Ls, hp, vscale(Dv, ln), [0, 0.72, 0], vscale(th, 0.02), bodyC, 7300 + (o.i || 0), { w: 1.8 })]); }
   };
   sideFace(1); sideFace(-1);
+  for (const f of o.carFigs || []) faces.push([toCam(K, f.at)[2] + (f.bias ?? 0), figSvg(K, f)]);   // item 10: a figure standing between the car's own faces (behind its open door)
   // front: black bumper, grille, 2 lamps #fff4c8; rear: bumper + red lamps
   const endFace = (xp, sgn, lampCol, grille) => { const nr = vscale(ux, sgn), ox = (v) => xp - sgn * v;
     const bq = (y0, y1, l1, col, off, w) => addF([B(ox(off), y0, -l1), B(ox(off), y0, l1), B(ox(off), y1, l1), B(ox(off), y1, -l1)], col, nr, 7500 + Math.round(y0 * 10) + Math.round(l1 * 10), { bias: -0.3, w, flat: true });
@@ -310,6 +344,19 @@ const van = (K, Ls, c, col, seed, o = {}) => { const L = o.L || 2.7, Wd = o.W ||
   s += bx(K, Ls, [c[0] + L * 0.55, 1.0, c[2] - Wd - 0.01], [c[0] + L * 0.98, 1.7, c[2] + Wd + 0.01], "#4e5a6e", seed + 3, { w: 1.4 });
   if (o.band) s += bx(K, Ls, [c[0] - L, 0.9, c[2] - Wd - 0.02], [c[0] + L * 0.5, 1.1, c[2] + Wd + 0.02], o.band, seed + 4, { w: 1 });
   return s; };
+// item 11: car i drives in on a quadratic arc from off frame (about 20 m along the street) to its CAR_LAY spot, `dur` 0.6 s, braking (ease-out), nose dips 2 deg at its peak (u 0.6).
+// arrive = [{ i, at, dur 0.6, from +1|-1 }]: hidden before `at`, parked (doors as in the layout) after at + dur. Returns { x, z, ang, pitch, done } or null.
+function carArrival(i, t, a) {
+  const [ex, ez, yw] = CAR_LAY[i], dur = a.dur ?? 0.6, u0 = (t - a.at) / dur; if (u0 < 0) return null;
+  const h = [Math.sin(yw * PI / 180), Math.cos(yw * PI / 180)], u = clamp(u0), sp = 1 - (1 - u) * (1 - u);   // quadratic ease-out: starts fast, brakes into the spot
+  let S_, C_; const sx = a.from ?? (Math.abs(h[0]) > 0.15 ? (h[0] > 0 ? 1 : -1) : (ex >= 0 ? -1 : 1));
+  if (Math.abs(h[1]) > 0.3) { S_ = [ex - sx * 20, ez - 3.4]; const k = (S_[1] - ez) / h[1]; C_ = [ex + h[0] * k, S_[1]]; }
+  else { S_ = [ex - sx * 22, ez - 1.6]; C_ = [ex - sx * 8, ez]; }
+  const E_ = [ex, ez], b = (v) => [0, 1].map((d) => (1 - v) * (1 - v) * S_[d] + 2 * (1 - v) * v * C_[d] + v * v * E_[d]), P_ = b(sp);
+  const dv = [0, 1].map((d) => 2 * (1 - sp) * (C_[d] - S_[d]) + 2 * sp * (E_[d] - C_[d])), ang = Math.atan2(dv[1], dv[0]);
+  const endAng = Math.atan2(Math.cos(yw * PI / 180), Math.sin(yw * PI / 180));
+  return { x: P_[0], z: P_[1], ang: u >= 1 ? endAng : ang, pitch: u >= 1 ? 0 : 2 * Math.sin(PI * clamp((u - 0.2) / 0.8)), done: u >= 1 };
+}
 // the street (S2). inside = the camera stands in the hall (skip the bank facade and the near sidewalk shadow)
 export function street(K, t, o = {}) {
   const mode = o.mode || "NOON_OUT", Ls = [Lt(mode, [-26, 34, -12], { R: 70, k: 1.4, amb: LIGHT[mode].amb })], out = []; let s = "";
@@ -351,7 +398,11 @@ export function street(K, t, o = {}) {
   for (const [x, z] of [[-9, -2.4], [8, -2.4]]) s += tipa(K, Ls, x, z, 6100 + x, t, { n: 10 });
   // the police cars (final layout), vans, tape, the crowd, the negotiator table
   const nc = o.cars ?? 10; const bin_ = bin(K);
-  for (let i = 0; i < Math.min(nc, 10); i++) { const [x, z, yw, kind] = CAR_LAY[i]; bin_.add([x, 0, z], policeCar(K, Ls, [x, 0, z], Math.atan2(Math.cos(yw * PI / 180), Math.sin(yw * PI / 180)), t, { far: i ? farCar(t, i) : null, doors: i < 6 && i % 2 === 0, kind, i }), 0); }
+  for (let i = 0; i < 10; i++) { const [x, z, yw, kind] = CAR_LAY[i], arr = (o.arrive || []).find((a) => a.i === i);
+    if (!arr && i >= nc) continue;   // an arriving car is drawn from its own time on, whatever o.cars says
+    const pose = arr ? carArrival(i, t, arr) : null; if (arr && !pose) continue;
+    const cf = figsFor(o.figs, "car", i), ps = pose || { x, z, ang: Math.atan2(Math.cos(yw * PI / 180), Math.sin(yw * PI / 180)), pitch: 0, done: true };
+    bin_.add([ps.x, 0, ps.z], policeCar(K, Ls, [ps.x, 0, ps.z], ps.ang, t, { far: i ? farCar(t, i) : null, doors: ps.done && i < 6 && i % 2 === 0, kind, i, pitch: ps.pitch, carFigs: cf }), 0); }
   if (nc >= 3) { bin_.add([22, 0, -9], van(K, Ls, [22, 0, -9], "#24407a", 6201, { L: 2.7, W: 1.0 })); bin_.add([-21, 0, -9], van(K, Ls, [-21, 0, -9], "#f2f2ee", 6202, { L: 2.9, W: 1.1, band: "#e8903a" })); bin_.add([-27, 0, -9.6], van(K, Ls, [-27, 0, -9.6], "#f2f2ee", 6203, { L: 2.7, W: 1.1 }) + cyl(K, Ls, [-27, 0, -9.6], 0.05, 2.0, 4.6, "#3a3a44", 6204, { w: 1.6 })); }
   if (o.table !== false) { const tb = [-5.5, 0, -9.5]; bin_.add(tb, bx(K, Ls, [-6.0, 0.72, -9.9], [-5.0, 0.77, -9.1], "#9a6a40", 6301, { w: 1.6 }) + segs3(K, [[[-6, 0, -9.9], [-6, 0.72, -9.9]], [[-5, 0, -9.9], [-5, 0.72, -9.9]], [[-6, 0, -9.1], [-6, 0.72, -9.1]], [[-5, 0, -9.1], [-5, 0.72, -9.1]]], "#4a3a2a", 0.04, 1, 3) + bx(K, Ls, [-5.9, 0.77, -9.6], [-5.65, 0.9, -9.3], SC.field, 6302, { w: 1.4 }) + cyl(K, Ls, [-5.25, 0, -9.7], 0.045, 0.77, 0.98, "#9aa0a6", 6303, { w: 1.4 }) + bx(K, Ls, [-5.45, 0.77, -9.35], [-5.2, 0.775, -9.1], "#f4efe0", 6304, { w: 1, line: false }));
     const cab = [[-5.7, 0.8, -9.5], [-5.2, 0.004, -9.0], [-4.2, 0.004, -8.4], [-3.2, 0.004, -7.7], [-2.0, 0.004, -6.4], [-1.4, 0.004, -5.2], [-0.6, 0.004, -4.0], [0, 0.004, -3.1], [0.3, 0.004, -1.5], [0.4, 0.004, 0]].map((p, i) => [p[0] + (i && i < 9 ? 0.22 * Math.sin(i * 2.1) : 0), p[1], p[2] + (i && i < 9 ? 0.2 * Math.cos(i * 1.7) : 0)]);
@@ -360,7 +411,9 @@ export function street(K, t, o = {}) {
     let cr = ""; for (let i = 0; i < 16; i++) { const z = -3.6 - i * 0.45, x = sx + Math.sign(sx) * (0.7 + 0.5 * h2(i, 1, 48)), hh = 1.55 + 0.25 * h2(i, 2, 48), q = proj(K, [x, hh, z]), q0 = proj(K, [x, 0.9, z]), zz = toCam(K, [x, 1, z])[2]; if (!q || zz < 0.6) continue; const r = 0.13 * K.f3 / zz; const col = ["#5a5a68", "#6a5a58", "#4e5a68", "#6a6a58"][i % 4]; cr += `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(r)}" ry="${n(r * 1.15)}" fill="${col}"/><path d="M${n(q[0] - r * 1.7)},${n(q0[1] + r * 5)}Q${n(q[0] - r * 1.4)},${n(q[1] + r * 1.4)} ${n(q[0])},${n(q[1] + r * 1.3)}Q${n(q[0] + r * 1.4)},${n(q[1] + r * 1.4)} ${n(q[0] + r * 1.7)},${n(q0[1] + r * 5)}Z" fill="${col}"/>`; } bin_.put(toCam(K, [sx, 1, -7])[2] - 0.5, cr); }
   // the BA trash basket on its pole at the kerb
   bin_.add([-2.6, 0, -2.9], cyl(K, Ls, [-2.6, 0, -2.9], 0.03, 0, 1.0, "#3a3a44", 6401, { w: 1.4, cap: false }) + cyl(K, Ls, [-2.6, 0, -2.9], 0.2, 1.0, 1.35, "#2a5a8a", 6402, { w: 1.8, r1: 0.25 }));
-  s += bin_.out();
+  // the roof parapet of the opposite building as a depth item: figures behind it (z < -14.1) are cut by its wall, in front of it they stand over it
+  if (o.parapet ?? (o.figs || []).some((f) => f.car == null && f.at[2] < -14.1)) bin_.put(toCam(K, [0, 10, -14.1])[2], bx(K, Ls, [-40, 9.6, -14.35], [40, 10.5, -14.0], mix(SC.ochre, "#6a5030", 0.25), 6510, { w: 2.2 }));
+  putFigs(K, bin_, o.figs); s += bin_.out();
   // falling blossoms / leaves (4-6 at any time), heat shimmer
   { let f = ""; for (let i = 0; i < 6; i++) { const u = ((t * 0.12 + h2(i, 1, 49)) % 1), p = [-8 + h2(i, 2, 49) * 16 + 0.5 * Math.sin(t * 1.4 + i * 2), 6.5 - u * 6.3, -3 - h2(i, 3, 49) * 6], c = toCam(K, p); if (c[2] < 0.6) continue; const q = scrK(K, c), r = clamp(0.07 * K.f3 / c[2], 2, 14); f += `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(r)}" ry="${n(r * 0.6)}" fill="${i % 2 ? SC.tipa : SC.leaf}" transform="rotate(${n(t * 90 + i * 40)} ${n(q[0])} ${n(q[1])})"/>`; } s += f; }
   if (mode === "NOON_OUT" && !o.inside) { let hz = ""; const q0 = proj(K, [0, 0.4, -9]); if (q0) for (let i = 0; i < 5; i++) hz += `<path d="M0,${n(q0[1] + i * 18)}${Array.from({ length: 12 }, (_, k) => `Q${n(k * 90 + 45)},${n(q0[1] + i * 18 + 5 * Math.sin(t * 2.2 + k + i))} ${n(k * 90 + 90)},${n(q0[1] + i * 18)}`).join("")}" fill="none" stroke="#fffbe6" stroke-width="3" opacity="0.14"/>`; s += hz; }
@@ -515,10 +568,25 @@ export function hallLights(mode, o = {}) {
   if (o.cones) for (const c of o.cones) Ls.push(Lt(mode, vadd(c.to, vnorm(vsub(c.from, c.to)), 0.4), { R: 2.2, k: 0.9, hot: "#fff4d8", glow: 0.5 }));
   return Ls;
 }
+// item 13: the vault-room door leaf (x 3.7..4.7, h 2.15, hinge x 3.7) swinging into the vault room: backDoor 0 = open 70 deg, 1 = shut; the closer arm folds with it (closer defaults to backDoor)
+function backDoor(K, Ls, S, bd, closer) {
+  const u = clamp(bd), a = 70 * PI / 180 * (1 - u), ca = Math.cos(a), sa = Math.sin(a), H3 = [3.7, 0, 9.88], cl = clamp(closer ?? u);
+  const rot = (p) => { const dx = p[0] - H3[0], dz = p[2] - H3[2]; return [H3[0] + dx * ca - dz * sa, p[1], H3[2] + dx * sa + dz * ca]; };   // z axis -> (-sin a, cos a)
+  const Q = (xs, ys, z) => [[xs[0], ys[0], z], [xs[1], ys[0], z], [xs[1], ys[1], z], [xs[0], ys[1], z]].map(rot);
+  let hole = "";
+  if (u < 0.98) { hole = pg(K, [[3.7, 0, 9.995], [4.7, 0, 9.995], [4.7, 2.15, 9.995], [3.7, 2.15, 9.995]], "#14101c") + pg(K, [[3.7, 0, 9.99], [4.7, 0, 9.99], [4.7, 0.5, 9.99], [3.7, 0.5, 9.99]], "#2c2434") + pool3(K, [4.2, 0.02, 9.9], [1, 0, 0], [0, 0, 1], 0.9, "#ffc870", 0.25 * (1 - u)); }
+  S.add([4.2, 1, 9.95], hole, 0.06);
+  const U1 = [ca, 0, sa], leafS = slab(K, Ls, H3, U1, [0, 2.15, 0], [-sa * 0.12, 0, ca * 0.12], SC.walnut, 3101, { w: 2.2 });
+  const face = pgi(K, Q([3.7, 4.7], [0, 2.15], 9.87), R.tone(Ls, SC.walnut, rot([4.2, 1, 9.87]), [-sa, 0, -ca]), { seed: 3102, w: 2.2 });
+  const knob = pgi(K, Q([4.5, 4.64], [0.95, 1.25], 9.86), SC.brass, { seed: 3103, w: 1.6 });
+  const A = [3.72, 2.24, 9.84], Bp = rot([3.72 + lerp(0.78, 0.14, cl), 2.3, 9.76]), E = [lerp(A[0], Bp[0], 0.5), 2.24 + 0.1 * (1 - cl), lerp(A[2], Bp[2], 0.5) - 0.12 * (1 - cl)];
+  const arm = bx(K, Ls, [3.7, 2.17, 9.84], [3.95, 2.3, 9.98], "#6a5a40", 3104, { w: 1.4 }) + ink3(K, [A, E, Bp], { w: 4, col: "#4a3a20" });
+  S.add([4.2, 1, 9.9], leafS + face + knob + arm, -0.05);
+}
 const HALL_FAR = new Set(["NIGHT", "DUSK"]);
 export function hall(K, t, o = {}) {
   const mode = o.mode || "NOON", M = LIGHT[mode], Ls = hallLights(mode, o), S = bin(K);
-  let s = street(K, t, { mode: o.outside || (o.dusk ? "DUSK" : mode === "NOON" || mode === "HOOK" ? "NOON" : mode === "LATE" ? "LATE" : mode === "EVENING" ? "EVENING" : "DUSK"), inside: true, cars: o.cars ?? (mode === "HOOK" ? 2 : mode === "DUSK" || mode === "NIGHT" ? 10 : 0), table: false, tape: mode !== "NOON" && mode !== "HOOK" && mode !== "LATE", door: o.door || 0 });
+  let s = street(K, t, { mode: o.outside || (o.dusk ? "DUSK" : mode === "NOON" || mode === "HOOK" ? "NOON" : mode === "LATE" ? "LATE" : mode === "EVENING" ? "EVENING" : "DUSK"), inside: true, cars: o.cars ?? (mode === "HOOK" ? 2 : mode === "DUSK" || mode === "NIGHT" ? 10 : 0), table: false, tape: mode !== "NOON" && mode !== "HOOK" && mode !== "LATE", door: o.door || 0, arrive: o.arrive });
   if (o.blur) s = `<g filter="url(#dof${o.blur})">${s}</g>`;
   if (o.blur) s += pg(K, [[-6, 0.25, 0.001], [6, 0.25, 0.001], [6, 3.6, 0.001], [-6, 3.6, 0.001]], o.dusk ? "#5a6890" : "#9a9082", `opacity="0.28"`);
   // item 3 (Fable): the through-glass view is mix(view, #1e2a5e, glassMix): 0.60 in the dusk hook (shots 1-3), 0.40 in the story-noon hook (8, 9)
@@ -534,7 +602,8 @@ export function hall(K, t, o = {}) {
   // ---- the back wall: picture, vault-room door + closer arm, security dome
   const tr = (o.pic || 0) * Math.sin(t * 9 * 2 * PI), pc = R.decal(K, [-3.6 - 0.35, 1.75 + 0.25, 9.97], [1, 0, 0], [0, -1, 0], 0.0025, () => pictureD(tr), { minZ: 0.5, nr: [0, 0, -1] }); if (pc) s += pc.svg;
   if (o.dust) { let d = ""; for (let i = 0; i < 14; i++) { const u = ((t * 0.5 + h2(i, 1, 14)) % 1), p = [-3.6 + (h2(i, 2, 14) - 0.5) * 0.7, 2.0 - u * 1.1, 9.9]; const q = proj(K, p), zz = toCam(K, p)[2]; if (q && zz > 0.5) d += cp(q[0], q[1], clamp(0.012 * K.f3 / zz, 1, 5)); } s += `<path d="${d}" fill="#efe4cf" opacity="${n(0.7 * o.dust)}"/>`; }
-  S.add([4.2, 1, 9.9], slab(K, Ls, [3.7, 0, 9.88], [1, 0, 0], [0, 2.15, 0], [0, 0, 0.12], SC.walnut, 3101, { w: 2.2 }) + pgi(K, [[3.7, 0, 9.87], [4.7, 0, 9.87], [4.7, 2.15, 9.87], [3.7, 2.15, 9.87]], R.tone(Ls, SC.walnut, [4.2, 1, 9.87], [0, 0, -1]), { seed: 3102, w: 2.2 }) + pgi(K, [[4.5, 0.95, 9.86], [4.64, 0.95, 9.86], [4.64, 1.25, 9.86], [4.5, 1.25, 9.86]], SC.brass, { seed: 3103, w: 1.6 }) + (() => { const f = 1 - clamp(o.closer ?? 0, 0, 1), A = [3.72, 2.24, 9.84], E = [3.72 + 0.28 * f + 0.05, 2.24 + 0.1 * f, 9.84 - 0.1 * f], B = [3.72 + 0.46 * (0.3 + 0.7 * f), 2.38 - 0.1 * (1 - f), 9.76]; return bx(K, Ls, [3.7, 2.17, 9.84], [3.95, 2.3, 9.98], "#6a5a40", 3104, { w: 1.4 }) + ink3(K, [A, E, B], { w: 4, col: "#4a3a20" }); })(), -0.05);
+  if (o.backDoor == null) S.add([4.2, 1, 9.9], slab(K, Ls, [3.7, 0, 9.88], [1, 0, 0], [0, 2.15, 0], [0, 0, 0.12], SC.walnut, 3101, { w: 2.2 }) + pgi(K, [[3.7, 0, 9.87], [4.7, 0, 9.87], [4.7, 2.15, 9.87], [3.7, 2.15, 9.87]], R.tone(Ls, SC.walnut, [4.2, 1, 9.87], [0, 0, -1]), { seed: 3102, w: 2.2 }) + pgi(K, [[4.5, 0.95, 9.86], [4.64, 0.95, 9.86], [4.64, 1.25, 9.86], [4.5, 1.25, 9.86]], SC.brass, { seed: 3103, w: 1.6 }) + (() => { const f = 1 - clamp(o.closer ?? 0, 0, 1), A = [3.72, 2.24, 9.84], E = [3.72 + 0.28 * f + 0.05, 2.24 + 0.1 * f, 9.84 - 0.1 * f], B = [3.72 + 0.46 * (0.3 + 0.7 * f), 2.38 - 0.1 * (1 - f), 9.76]; return bx(K, Ls, [3.7, 2.17, 9.84], [3.95, 2.3, 9.98], "#6a5a40", 3104, { w: 1.4 }) + ink3(K, [A, E, B], { w: 4, col: "#4a3a20" }); })(), -0.05);
+  else backDoor(K, Ls, S, o.backDoor, o.closer);
   if (o.latch) S.add([4.7, 1, 9.9], "");
   { const q = proj(K, [-5.8, 3.45, 9.8]), z_ = toCam(K, [-5.8, 3.45, 9.8])[2]; if (q && z_ > 0.5) { const r = 0.14 * K.f3 / z_; S.put(z_, `<path d="M${n(q[0] - r)},${n(q[1])}a${n(r)},${n(r)} 0 0,1 ${n(2 * r)},0Z" fill="#2a2a32" stroke="${PAL.ink}" stroke-width="2"/><path d="M${n(q[0] - r * 0.7)},${n(q[1] - r * 0.4)}q${n(r * 0.3)},${n(-r * 0.5)} ${n(r * 0.8)},${n(-r * 0.45)}" fill="none" stroke="#6a6a76" stroke-width="2"/>` + ((t % 1) < 0.5 ? `<circle cx="${n(q[0] + r * 0.4)}" cy="${n(q[1] - r * 0.25)}" r="${n(Math.max(1.6, r * 0.12))}" fill="${SC.lamp}"/>` + pool(q[0] + r * 0.4, q[1] - r * 0.25, r * 0.8, r * 0.8, SC.lamp, 0.4) : "")); } }
   // ---- the counter: fluted front standing on brass feet (a 0.14 m gap), green marble top, brass kick rail, glass screen, flap
@@ -568,7 +637,7 @@ export function hall(K, t, o = {}) {
   // floor reflections of what stands on it
   if (o.mirror !== false) S.put(1e3, reflectBoxes(K, Ls, [[[CX0, 0.14, 6.06], [CX1, 1.0, 6.62], SC.wood, 7001]]) + reflectBoxes(K, Ls, [[[3.6, 0, 2.25], [5.0, 0.76, 2.95], "#7a5a40", 7002]]) + [0, 1, 2].map((i) => reflectBoxes(K, Ls, [[[-5.83, 0, 2.07 + i * 0.6], [-5.37, 0.98, 2.53 + i * 0.6], "#26262c", 7010 + i]])).join(""));
   s += fanShadows(K, t);
-  s += S.out();
+  putFigs(K, S, o.figs); s += S.out();
   if (o.reflect) s += glassReflection(K, t, o);
   if (o.shards) s += glassShards(K, t, o);
   s += hallFX(K, t, Ls, mode, o);
@@ -600,15 +669,15 @@ export function clockD(h = 12, m = 20, sc = 0, r = 100) {
 }
 // the desk phone, as a 3D-placed decal (cream, coiled cord, red line lamp; the handset rattles 2 px at 12 Hz in 0.5 s bursts while it rings)
 function phoneProp3(K, Ls, p, t, o) {
-  const ring = o.ring ?? (o.phoneRing ? 1 : 0), burst = ring && ((t % 1) < 0.5), rat = burst ? 2 * Math.sin(t * 12 * 2 * PI) : 0, lampOn = ring ? Math.sin(t * PI * 2 * 1.6) > 0 : !!o.lampOn;
-  const d = R.decal(K, [p[0] - 0.12, p[1] + 0.2, p[2] - 0.02], [1, 0, 0], [0, -1, 0], 0.0012, () => deskPhoneD({ rat, lampOn }), { minZ: 0.4 });
+  const ring = o.offHook ? 0 : (o.ring ?? (o.phoneRing ? 1 : 0)), burst = ring && ((t % 1) < 0.5), rat = burst ? 2 * Math.sin(t * 12 * 2 * PI) : 0, lampOn = o.offHook ? true : ring ? Math.sin(t * PI * 2 * 1.6) > 0 : !!o.lampOn;
+  const d = R.decal(K, [p[0] - 0.12, p[1] + 0.2, p[2] - 0.02], [1, 0, 0], [0, -1, 0], 0.0012, () => deskPhoneD({ rat, lampOn, offHook: !!o.offHook, cordTo: o.cordTo }), { minZ: 0.4 });
   return d ? d.svg : "";
 }
 export function deskPhoneD(o = {}) {
-  const { rat = 0, lampOn = false } = o;   // design px, base 0..200 x 0..170 (1 px = 1.2 mm): body, handset on top, coiled cord, line lamp
+  const { rat = 0, lampOn = false, offHook = false, cordTo } = o;   // offHook (item 15): the cradle without the handset + its coiled cord going to cordTo [x, y] (design px; default off the left edge, slack); lamp stays on   // design px, base 0..200 x 0..170 (1 px = 1.2 mm): body, handset on top, coiled cord, line lamp
   let s = `<path d="M30,150h170l-12,-52h-146Z" fill="${SC.phone}" stroke="${PAL.ink}" stroke-width="3"/><path d="M32,128h166l2,22h-170Z" fill="${SC.phoneD}"/><path d="M44,98h142l3,14h-148Z" fill="${SC.phoneD}" opacity="0.75"/><path d="M42,98h146l-6,-22h-134Z" fill="${SC.phoneD}" stroke="${PAL.ink}" stroke-width="3"/>`;
   const D = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) D.push([86 + c * 24, 114 + r * 9]); s += D.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff8e8" stroke="${PAL.ink}" stroke-width="1.6"/>`).join("");
-  s += `<path d="M30,82h160q4,10 -10,12h-140q-14,-2 -10,-12Z" fill="${SC.phoneD}" opacity="0.9" transform="translate(0 6)"/><g transform="translate(0 ${n(rat)})"><path d="M20,70q0,-26 30,-26h120q30,0 30,26q0,10 -12,10h-12q-6,-18 -26,-18h-80q-20,0 -26,18h-12q-12,0 -12,-10Z" fill="${SC.phone}" stroke="${PAL.ink}" stroke-width="3"/><ellipse cx="38" cy="74" rx="16" ry="9" fill="${SC.phoneD}" stroke="${PAL.ink}" stroke-width="2.4"/><ellipse cx="182" cy="74" rx="16" ry="9" fill="${SC.phoneD}" stroke="${PAL.ink}" stroke-width="2.4"/></g>`;
+  s += `<path d="M30,82h160q4,10 -10,12h-140q-14,-2 -10,-12Z" fill="${SC.phoneD}" opacity="0.9" transform="translate(0 6)"/>${offHook ? `<path d="M30,78v-14h14v14ZM176,78v-14h14v14Z" fill="${SC.phoneD}" stroke="${PAL.ink}" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="110" cy="86" rx="60" ry="5" fill="#2a1a30" opacity="0.18"/><path d="M24,92q-34,10 -40,30t${n((cordTo ? cordTo[0] : -70) + 60)},${n((cordTo ? cordTo[1] : 60) - 20)}" fill="none" stroke="${SC.cord}" stroke-width="5" stroke-dasharray="6 4" stroke-linecap="round"/>` : `<g transform="translate(0 ${n(rat)})"><path d="M20,70q0,-26 30,-26h120q30,0 30,26q0,10 -12,10h-12q-6,-18 -26,-18h-80q-20,0 -26,18h-12q-12,0 -12,-10Z" fill="${SC.phone}" stroke="${PAL.ink}" stroke-width="3"/><ellipse cx="38" cy="74" rx="16" ry="9" fill="${SC.phoneD}" stroke="${PAL.ink}" stroke-width="2.4"/><ellipse cx="182" cy="74" rx="16" ry="9" fill="${SC.phoneD}" stroke="${PAL.ink}" stroke-width="2.4"/></g>`}`;
   s += `<path d="M200,138q30,6 22,18t-24,10t-24,16" fill="none" stroke="${SC.cord}" stroke-width="5" stroke-dasharray="6 4"/><circle cx="168" cy="108" r="7" fill="${lampOn ? SC.lamp : "#7a2a26"}" stroke="${PAL.ink}" stroke-width="2"/>`;
   return s + (lampOn ? `<circle cx="168" cy="108" r="22" fill="${SC.lamp}" opacity="0.35"/>` : "");
 }
@@ -804,7 +873,8 @@ export function vault(K, t, o = {}) {
   s += boxWall(K, Ls, VW[0], o, t) + boxWall(K, Ls, VW[1], o, t);
   // cork board with 2 blank memos, the note on its brass pushpin
   { const nr = [0, 0, -1]; if (vdot(nr, vsub(K.C, [1.65, 1.6, 5])) > 0) { s += pgi(K, [[1.40, 1.30, 4.99], [1.90, 1.30, 4.99], [1.90, 1.90, 4.99], [1.40, 1.90, 4.99]].reverse(), R.tone(Ls, SC.cork, [1.65, 1.6, 4.99], nr), { seed: 6101, w: 2.4 }); s += pg(K, [[1.78, 1.40, 4.985], [1.86, 1.40, 4.985], [1.86, 1.52, 4.985], [1.78, 1.52, 4.985]], "#f0e8d0") + pg(K, [[1.43, 1.74, 4.985], [1.51, 1.74, 4.985], [1.51, 1.86, 4.985], [1.43, 1.86, 4.985]], "#e8e0c0");
-    const kk = 1 / Math.max(0.2, pxAt(K, [1.65, 1.6, 5]) * 0.001), nd = R.decal(K, [1.545, 1.75, 4.985], [1, 0, 0], [0, -1, 0], 0.001, () => `<g transform="rotate(${n(o.noteSwing ?? 0)} 105 14)">${noteD({ k: kk })}</g>`, { minZ: 0.4 }); if (nd) s += dimG(nd.svg, 1); } }
+    const kk = 1 / Math.max(0.2, pxAt(K, [1.65, 1.6, 5]) * 0.001), np_ = o.note === false ? 0 : typeof o.note === "number" ? clamp(o.note) : 1,   // item 14: false = no note (shots 10, 14, 20), 0..1 = pinned progress (4: 0 in the hand, slides up 5 cm, the pin goes in at 1), default true
+      nd = np_ > 0 ? R.decal(K, [1.545, 1.75 - 0.05 * (1 - ease(np_)), 4.985], [1, 0, 0], [0, -1, 0], 0.001, () => `<g transform="rotate(${n(o.noteSwing ?? 0)} 105 14)">${noteD({ k: kk, pin: np_ >= 1 })}</g>`, { minZ: 0.4 }) : null; if (nd) s += dimG(nd.svg, 1); } }
   // the work lamp (swings 3 deg at 0.5 Hz) hung from a box handle, its warm pool on the back boxes
   if (mode === "VAULT_WORK" && o.lamp !== false) { const sw = 3 * PI / 180 * Math.sin(t * 0.5 * 2 * PI), top = [-0.4, 1.9, 4.95], bot = [top[0] + Math.sin(sw) * 0.35, top[1] - Math.cos(sw) * 0.35, top[2] - 0.08];
     const hs = ink3(K, [top, bot], { w: 3.4, col: "#2a2a30" }) + cyl(K, Ls, [bot[0], 0, bot[2]], 0.07, bot[1] - 0.12, bot[1] + 0.02, "#ffe9b0", 6201, { w: 2, flat: true }) + cyl(K, Ls, [bot[0], 0, bot[2]], 0.045, bot[1] + 0.02, bot[1] + 0.2, "#e8782a", 6202, { w: 2, flat: true });
@@ -817,7 +887,7 @@ export function vault(K, t, o = {}) {
   S.add([0, 0.5, 3.0], bx(K, Ls, [-0.6, 0.88, 2.7], [0.6, 0.92, 3.3], SC.steel, 6501, { w: 2 }) + [[-0.58, 2.72], [0.58, 2.72], [-0.58, 3.28], [0.58, 3.28]].map(([x, z], i) => bx(K, Ls, [x - 0.02, 0, z - 0.02], [x + 0.02, 0.88, z + 0.02], SC.steelD, 6510 + i, { w: 1.4 })).join("") + shadowRect(K, -0.62, 0.62, 2.68, 3.32, 0.2));
   s += cupboard(K, Ls, t, o, S);
   if (o.mess) s += mess(K, Ls, t, S, o);
-  s += S.out();
+  putFigs(K, S, o.figs); s += S.out();
   for (const c of o.cones || []) s += cone(K, t, c.from, c.to, { r: c.r, tremble: c.tremble, k: c.k });
   if (o.dust) { let d = ""; for (let i = 0; i < 30; i++) { const u = ((t * 0.9 + h2(i, 1, 64)) % 1), p = [-0.5 + (h2(i, 2, 64) - 0.5) * 0.8, 1.6 - u * 1.3, 4.9 - 0.2 * h2(i, 3, 64)], q = proj(K, p), z_ = toCam(K, p)[2]; if (q && z_ > 0.3) d += cp(q[0], q[1], clamp(0.01 * K.f3 / z_, 1, 4)); } s += `<path d="${d}" fill="#e8ece8" opacity="${n(0.7 * o.dust)}"/>`; }
   s += motes(K, t, [0.6, 1.4, 2.4], [1.6, 0.9, 1.8], 18, 59030, mode === "NOON" ? "#fffaf0" : "#ffe0a0");
@@ -909,7 +979,7 @@ export function tunnel(K, t, o = {}) {
   s += bx(K, Ls, [-0.35, 0, -0.9], [-0.33, 3.0, -0.3], SC.clayD, 7401, { w: 1 }) + pg(K, [[-0.35, 0, -0.3], [0.35, 0, -0.3], [0.35, 3.0, -0.3], [-0.35, 3.0, -0.3]], SC.clayD) + ink3(K, [[0, 3.0, -0.28], [0, 0, -0.28]], { w: 4, col: "#8a6a3a" });
   // the fake bomb at z 4.5 on the planks, a rope tied round it back to the ladder
   if (o.bomb !== "none") { S.add([0, 0.2, 4.5], bombBox3(K, Ls, [0, 0.05, 4.5], t, o.bomb || "full", o)); S.put(toCam(K, [0, 0.05, 2.5])[2], tube3(K, [[0.1, 0.05, 4.3], [0.2, 0.03, 3.5], [0.05, 0.03, 2.5], [0.1, 0.03, 1.4], [0, 0.03, 0.2], [0, 1.0, -0.28]], 0.012, "#c8b890", 7501, { hi: false })); }
-  s += S.out();
+  putFigs(K, S, o.figs); s += S.out();
   if (o.trickle !== false) { let d = ""; for (let i = 0; i < 18; i++) { const z = 1 + h2(i, 1, 72) * 12, u = ((t / 0.7 + h2(i, 2, 72)) % 1), p = [(h2(i, 3, 72) - 0.5) * 0.5, 0.95 - u * 0.9, z]; const q = proj(K, p), zz = toCam(K, p)[2]; if (q && zz > 0.3 && h2(i, 4, 72) < 0.5) d += cp(q[0], q[1], clamp(0.008 * K.f3 / zz, 1, 4)); } s += `<path d="${d}" fill="${SC.clay}" opacity="0.9"/>`; }
   for (const c of o.cones || []) s += cone(K, t, c.from, c.to, { r: c.r ?? 0.35, k: c.k, tremble: c.tremble });
   s += motes(K, t, [0, 0.5, 3.5], [0.4, 0.4, 3], 18, 59040, "#ffe8b0");
@@ -969,7 +1039,7 @@ function boat(K, Ls, c, which, t, o = {}) {
     if (o.rim) q += ink3(K, P_.map((p) => [p[0], p[1] + r * 0.8, p[2]]), { w: 2.6, col: "#9fd0e0", op: 0.7 });
     for (let k = 0; k < 4; k++) { const x = x0 + 0.4 + k * 0.52, zs = cz + sg * (hw + r * 0.92); q += ink3(K, Array.from({ length: 7 }, (_, i) => { const a = PI * i / 6; return [x + 0.1 * Math.cos(a), yt - 0.03 - 0.13 * Math.sin(a), zs + sg * 0.045 * Math.sin(a)]; }), { w: 2.4, col: "#d8c898" }); }
     return q; };
-  s += order.map(tubeSide).join("");
+  { const tsd = order.map(tubeSide); s += tsd[0] + (o.figs || []).map((f) => figSvg(K, f)).join("") + tsd[1]; }   // item 10: people seated in the boat sit between the far and the near tube
   // transom + outboard
   const tx = x0 - 0.02; s += pgi(K, [[tx, WY + 0.05, cz - hw + 0.05], [tx, WY + 0.05, cz + hw - 0.05], [tx, yt + 0.1, cz + hw - 0.05], [tx, yt + 0.1, cz - hw + 0.05]], "#c8a870", { seed: 9130, w: 2 });
   const vib = (Math.round(t * 30) % 2 ? 1 : -1) * (o.motor === false ? 0 : 1);
@@ -1041,9 +1111,9 @@ export function drain(K, t, o = {}) {
       s += pgi(K, Q(0.04), "#e8dcc8", { seed: 9400 + i, w: 1.2 }) + pgi(K, Q(0), i % 3 ? SC.brick : SC.brickD, { seed: 9430 + i, w: 1.4 }); }
     const ramp = [[-0.35, 1.2, wallZ(1.2) - 0.08], [0.35, 1.2, wallZ(1.2) - 0.08], [0.35, WY + 0.02, 1.05], [-0.35, WY + 0.02, 1.05]]; s += pgi(K, ramp, SC.pine, { seed: 9410, w: 2 }) + [-0.12, 0.12].map((x) => ink3(K, [[x, 1.2, wallZ(1.2) - 0.08], [x, WY + 0.02, 1.05]], { w: 1.8, col: "#6a4a28" })).join(""); }
   // the boats
-  if (o.boats !== false) { const b1 = o.boat1 || [-0.7, WY, 0.3], b2 = o.boat2 || [2.5, WY, 0.1]; S.add(b1, boat(K, Ls, b1, 1, t, { exhaust: o.exhaust }), 0); S.add(b2, boat(K, Ls, b2, 2, t, { motor: !o.grate, rim: !!o.rimBoat2 }), 0);
+  if (o.boats !== false) { const b1 = o.boat1 || [-0.7, WY, 0.3], b2 = o.boat2 || [2.5, WY, 0.1]; S.add(b1, boat(K, Ls, b1, 1, t, { exhaust: o.exhaust, figs: figsFor(o.figs, "boat", 1) }), 0); S.add(b2, boat(K, Ls, b2, 2, t, { motor: !o.grate, rim: !!o.rimBoat2, figs: figsFor(o.figs, "boat", 2) }), 0);
     S.put(toCam(K, [1.6, 1, 0.8])[2] - 0.3, ink3(K, [[1.0, 1.02, 0.6], [2.2, 1.05, 0.9], [3.5, 1.1, wallZ(1.1) - 0.15]], { w: 2.6, col: "#c8b890" }) + ink3(K, [[-0.2, 1.0, 0.6], [1.5, 1.0, 1.0], [3.5, 1.1, wallZ(1.1) - 0.15]], { w: 2.6, col: "#c8b890" })); }
-  s += S.out();
+  putFigs(K, S, o.figs); s += S.out();
   if (o.grate) s += grateView(K, t, Ls, o);
   s += motes(K, t, [cx + 2, 1.8, 0], [4, 1.2, 1.2], 20, 59060, "#e8f4f0");
   s = flashback(s, K) + vignette(0.18);
@@ -1096,7 +1166,7 @@ export function manhole(K, t, o = {}) {
     if (u > 0.05) { const rim = P3(K, [[c[0] - 0.33, c[1], c[2]], [c[0] + 0.33, c[1], c[2]], [c[0] + 0.33, 0, c[2]], [c[0] - 0.33, 0, c[2]]]); if (rim) s += `<path d="${pth(rim)}Z" fill="#2a2a30" opacity="0.7"/>`; } }
   // a sleeping dog on the warm cobbles that lifts its head; leaves
   { const hd = (o.dogHead ?? Math.max(0, Math.sin(t * 0.8))) * 0.18, q = proj(K, [-2.8, 0.2, 0.3]), zz = toCam(K, [-2.8, 0.2, 0.3])[2]; if (q && zz > 0.5) { const r = 0.3 * K.f3 / zz; S.put(zz, shape(ell(q[0], q[1], r * 1.3, r * 0.55, 12), "#b88a58", { seed: 8601, w: 2 }) + shape(ell(q[0] - r * 1.2, q[1] - r * (0.15 + hd), r * 0.5, r * 0.4, 10), "#a87a48", { seed: 8602, w: 2 }) + shape(ell(q[0] - r * 1.35, q[1] - r * (0.4 + hd), r * 0.18, r * 0.3, 8), "#6a4a30", { seed: 8603, w: 1.6 })); } }
-  s += S.out();
+  putFigs(K, S, o.figs); s += S.out();
   { let f = ""; for (let i = 0; i < 6; i++) { const u2 = ((t * 0.1 + h2(i, 1, 82)) % 1), p = [-6 + h2(i, 2, 82) * 12 + 0.6 * Math.sin(t * 1.3 + i), 5.5 - u2 * 5.3, 2 + h2(i, 3, 82) * 5], c = toCam(K, p); if (c[2] < 0.6) continue; const q = scrK(K, c), r = clamp(0.08 * K.f3 / c[2], 2, 14); f += `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(r)}" ry="${n(r * 0.6)}" fill="#7a8a4a" transform="rotate(${n(t * 90 + i * 40)} ${n(q[0])} ${n(q[1])})"/>`; } s += f; }
   s = flashback(s, K) + vignette(0.18);
   return s + gradeFrame(K, "NOON_OUT", Ls, { amt: 0.03, noLights: true });
@@ -1130,7 +1200,7 @@ export function kitchen(K, t, o = {}) {
   // the wall phone (cream, blank keys, coiled cord, swinging in 38) on the left wall beside the door frame; a lipstick-marked cup in the drying rack
   { const sw = (o.cord ?? 0) * Math.sin(t * 5) * 0.12, d = R.decal(K, [-1.49, 1.65, 1.0], [0, 0, 1], [0, -1, 0], 0.0012, () => deskPhoneD({}).replace(/<g transform="translate\(0 [^)]*\)">/, "<g>"), { minZ: 0.3, nr: [1, 0, 0] }); if (d) s += d.svg; S.put(toCam(K, [-1.45, 1.3, 1.2])[2] - 0.05, tube3(K, Array.from({ length: 12 }, (_, i) => [-1.46 + 0.06 * Math.sin(i * 1.2), 1.45 - i * 0.09 + 0.01, 1.1 + sw * (i / 11) + 0.02 * Math.cos(i * 1.4)]), 0.012, SC.cord, 9350, { hi: false })); }
   S.add([0.5, 0.95, 2.3], cyl(K, Ls, [0.4, 0, 2.3], 0.06, 0.92, 1.05, "#f4f4f0", 9360, { w: 1.4 }) + pg(K, circ3([0.4, 1.03, 2.3], [1, 0, 0], [0, 0, 1], 0.06, 8, 0.01), "#c82840", ""));
-  s += S.out();
+  putFigs(K, S, o.figs); s += S.out();
   { const a = t * 2.4, q = proj(K, [-1.0 + Math.cos(a) * 0.28, 1.5 + 0.12 * Math.sin(a * 1.7), 2.25 + Math.sin(a) * 0.12]), zz = toCam(K, [-1.0, 1.5, 2.2])[2]; if (q && zz > 0.3) s += `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(clamp(0.025 * K.f3 / zz, 2, 18))}" ry="${n(clamp(0.015 * K.f3 / zz, 1.4, 11))}" fill="#e8dcc0" stroke="${PAL.ink}" stroke-width="1.4" transform="rotate(${n(Math.sin(a * 8) * 40)} ${n(q[0])} ${n(q[1])})"/>`; }
   // the hood lamp pool on the table (250 px) + its glow
   { const q = proj(K, [-0.3, 0.77, 1.3]), zz = toCam(K, [-0.3, 0.77, 1.3])[2]; if (q && zz > 0.3) s += pool(q[0], q[1], 125 * (K.f3 / 1100) * (1.6 / zz) * 1.0 * 1.4, 70 * (K.f3 / 1100) * (1.6 / zz) * 1.4, "#ffcf7a", 0.55); const l = proj(K, [-1.0, 1.58, 2.35]); if (l) s += pool(l[0], l[1], 200, 200, "#ffcf7a", 0.6); }
@@ -1213,6 +1283,21 @@ export function carProp(paint = "white") {   // the police car as a prop: a 3/4 
   const K = mkCam([-6.4, 2.4, -7.2], [0, 0.7, 0], 760), Ls = [Lt("NOON_OUT", [-26, 34, -12], { R: 70, k: 1.4, amb: LIGHT.NOON_OUT.amb })];
   return { svg: policeCar(K, Ls, [0, 0, 0], 0.15, 0.3, { kind: "sedan", paint, doors: false }), bbox: [330, 880, 780, 1120] };
 }
+// item 18: 5 pigeons on the pavement (y 0.15) that lift off at o.pigeons = 0 (seconds since the lift-off; < 0 = still pecking, > 0.8 = gone). Seeded paths, 0.8 s, up + toward the camera side + sideways, out of frame by 0.8 s
+function pigeons(K, S, t, tau) {
+  if (tau > 0.8) return;
+  const u = clamp(tau / 0.8);
+  for (let i = 0; i < 5; i++) {
+    const p0 = [-2.6 + i * 1.35 + (h2(i, 1, 61) - 0.5) * 0.6, 0.15, 0.5 + 1.5 * h2(i, 2, 61)], dir = h2(i, 3, 61) < 0.5 ? -1 : 1, dl = tau > 0 ? 0.15 * h2(i, 4, 61) : 0, uu = clamp((tau - dl) / (0.8 - dl));
+    const p = tau <= 0 || uu <= 0 ? p0 : [p0[0] + dir * (2.2 + 3.5 * h2(i, 5, 61)) * uu ** 1.2, p0[1] + 9 * uu ** 1.5 + 0.3 * Math.sin(uu * PI), p0[2] - (2.5 + 3 * h2(i, 6, 61)) * uu ** 1.2];
+    const q = proj(K, p), zz = toCam(K, p)[2]; if (!q || zz < 0.4) continue;
+    const r = 0.17 * K.f3 / zz, fl = tau > 0 ? Math.sin((tau - dl) * 2 * PI * 9 + i) : 0, bob = tau <= 0 ? (Math.sin(t * 7 + i * 2.3) > 0.7 ? 0.45 : 0) : 0, up = tau > 0 ? -0.35 * Math.min(1, uu * 3) : 0;
+    const wing = tau > 0 ? `<path d="M${n(-r * 0.2)},${n(-r * 0.3)}Q${n(-r * 0.2)},${n(-r * (1.5 + 0.9 * fl))} ${n(r * 0.7)},${n(-r * (1.1 + 1.0 * fl))}Q${n(r * 0.5)},${n(-r * 0.5)} ${n(r * 0.3)},${n(-r * 0.2)}Z" fill="#9a9eac" stroke="${PAL.ink}" stroke-width="1.4"/>` : `<path d="M${n(-r * 0.7)},${n(-r * 0.15)}Q${n(r * 0.1)},${n(-r * 0.75)} ${n(r * 0.8)},${n(-r * 0.1)}Q${n(r * 0.1)},${n(r * 0.15)} ${n(-r * 0.7)},${n(-r * 0.15)}Z" fill="#8a8e9c" stroke="${PAL.ink}" stroke-width="1.2"/>`;
+    S.put(zz, `<g transform="translate(${n(q[0])} ${n(q[1])}) scale(${dir} 1) rotate(${n(up * 60)})">` + (tau <= 0 ? `<path d="M${n(-r * 0.1)},0V${n(r * 0.55)}M${n(r * 0.25)},0V${n(r * 0.55)}" stroke="#c8788a" stroke-width="${n(Math.max(1.4, r * 0.12))}"/><path d="M${n(-r * 0.7)},${n(-r * 0.2)}L${n(-r * 1.5)},${n(-r * 0.05)}L${n(-r * 0.7)},${n(r * 0.1)}Z" fill="#5a5e6c" stroke="${PAL.ink}" stroke-width="1.2"/>` : `<path d="M${n(-r * 0.7)},${n(-r * 0.1)}L${n(-r * 1.6)},${n(-r * 0.3)}L${n(-r * 1.5)},${n(r * 0.25)}Z" fill="#5a5e6c" stroke="${PAL.ink}" stroke-width="1.2"/>`)
+      + `<ellipse cx="0" cy="${n(-r * 0.35)}" rx="${n(r * 0.95)}" ry="${n(r * 0.5)}" fill="#7a7e8c" stroke="${PAL.ink}" stroke-width="1.6"/><ellipse cx="${n(r * 0.55)}" cy="${n(-r * 0.4)}" rx="${n(r * 0.34)}" ry="${n(r * 0.3)}" fill="#4a7a6a" opacity="0.85"/>` + wing
+      + `<g transform="translate(${n(r * 0.8)} ${n(-r * (0.85 - bob))})"><circle r="${n(r * 0.26)}" fill="#6a6e7c" stroke="${PAL.ink}" stroke-width="1.4"/><path d="M${n(r * 0.22)},${n(-r * 0.04)}L${n(r * 0.5)},${n(r * 0.04)}L${n(r * 0.22)},${n(r * 0.1)}Z" fill="#d8b890" stroke="${PAL.ink}" stroke-width="1"/><circle cx="${n(r * 0.08)}" cy="${n(-r * 0.08)}" r="${n(Math.max(1, r * 0.06))}" fill="#e8a040"/></g></g>`);
+  }
+}
 // ================================================================ S9 ARREST STREET (shot 39, ARREST): bundles burst from the split navy duffel and slide toward the camera
 export function arrest(K, t, o = {}) {
   const mode = "ARREST", Ls = [Lt(mode, [-12, 18, -8], { R: 40, k: 1.2, amb: LIGHT.ARREST.amb })], S = bin(K); let s = skyFill(K, "NOON_OUT", t);
@@ -1233,8 +1318,9 @@ export function arrest(K, t, o = {}) {
   if (T0 > 0.001) for (const b of bundles) { const ux = [Math.cos(b.ang), 0, Math.sin(b.ang)], uz = [-Math.sin(b.ang), 0, Math.cos(b.ang)], O = vadd(vadd(b.p, ux, -0.078), uz, -0.033), cols = [SC.note, SC.note, SC.noteD, SC.note, SC.noteD, SC.note], ban = b.i % 3 === 0 ? SC.mustard : SC.band;
     S.add(b.p, shadowRect(K, b.p[0] - 0.09, b.p[0] + 0.09, b.p[2] - 0.05, b.p[2] + 0.05, 0.25 * (1 - clamp(b.p[1] * 3)), 0.152) + slab(K, Ls, [O[0], b.p[1] + 0.15 * 0 + 0.15, O[2]], vscale(ux, 0.156), [0, 0.015, 0], vscale(uz, 0.066), SC.note, 9900 + b.i, { w: 1.4, cols }) + pg(K, [vadd(vadd([b.p[0], b.p[1] + 0.166, b.p[2]], ux, -0.012), uz, -0.033), vadd(vadd([b.p[0], b.p[1] + 0.166, b.p[2]], ux, 0.012), uz, -0.033), vadd(vadd([b.p[0], b.p[1] + 0.166, b.p[2]], ux, 0.012), uz, 0.033), vadd(vadd([b.p[0], b.p[1] + 0.166, b.p[2]], ux, -0.012), uz, 0.033)], ban), 0); }
   for (let i = 0; i < 5; i++) { const f = clamp((T0 - 0.1) / 1.2), p = [0.2 + (h2(i, 1, 40) - 0.5) * 1.6 + 0.3 * Math.sin(f * 6 + i), 1.4 * (1 - f) + 0.02, 0.6 - 0.9 * f * (0.4 + h2(i, 2, 40))], q = P3(K, [[p[0] - 0.078, p[1], p[2] - 0.033], [p[0] + 0.078, p[1], p[2] - 0.033 + 0.05 * Math.sin(f * 7 + i)], [p[0] + 0.078, p[1] + 0.02, p[2] + 0.033], [p[0] - 0.078, p[1] + 0.02, p[2] + 0.033]]); if (q && T0 > 0.05) S.put(toCam(K, p)[2], `<path d="${pth(q)}Z" fill="${SC.note}" stroke="${PAL.ink}" stroke-width="1.6"/>`); }
-  for (let i = 0; i < 6; i++) { const f = clamp((T0 - 0.05) / 1.4), p0 = [-1.8 + i * 0.9, 0.2, 1.4 + 0.3 * (i % 2)], p = [p0[0] + f * (h2(i, 1, 41) - 0.3) * 4, p0[1] + f * 3.4 * (0.6 + h2(i, 2, 41)), p0[2] + f * 2], q = proj(K, p), zz = toCam(K, p)[2]; if (q && zz > 0.5) { const r = 0.14 * K.f3 / zz, fl = Math.sin(t * 22 + i) * r * 0.9; S.put(zz, `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(r)}" ry="${n(r * 0.55)}" fill="#7a7a86" stroke="${PAL.ink}" stroke-width="1.6"/><path d="M${n(q[0])},${n(q[1])}l${n(-r * 0.4)},${n(-r * 0.5 - fl)}l${n(r * 1.1)},${n(r * 0.4)}Z" fill="#9a9aa6" stroke="${PAL.ink}" stroke-width="1.4"/>`); } }
-  s += S.out();
+  for (let i = 0; i < (o.pigeons == null ? 6 : 0); i++) { const f = clamp((T0 - 0.05) / 1.4), p0 = [-1.8 + i * 0.9, 0.2, 1.4 + 0.3 * (i % 2)], p = [p0[0] + f * (h2(i, 1, 41) - 0.3) * 4, p0[1] + f * 3.4 * (0.6 + h2(i, 2, 41)), p0[2] + f * 2], q = proj(K, p), zz = toCam(K, p)[2]; if (q && zz > 0.5) { const r = 0.14 * K.f3 / zz, fl = Math.sin(t * 22 + i) * r * 0.9; S.put(zz, `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(r)}" ry="${n(r * 0.55)}" fill="#7a7a86" stroke="${PAL.ink}" stroke-width="1.6"/><path d="M${n(q[0])},${n(q[1])}l${n(-r * 0.4)},${n(-r * 0.5 - fl)}l${n(r * 1.1)},${n(r * 0.4)}Z" fill="#9a9aa6" stroke="${PAL.ink}" stroke-width="1.4"/>`); } }
+  if (o.pigeons != null && o.pigeons !== false) pigeons(K, S, t, o.pigeons === true ? 0 : o.pigeons);
+  putFigs(K, S, o.figs); s += S.out();
   { const q = proj(K, [-1.0, 0.25, 0.1]), zz = toCam(K, [-1, 0.25, 0.1])[2]; if (q && zz > 0.3) s += pool(q[0], q[1], 260, 160, "#fff0d0", 0.25); }
   for (let i = 0; i < 90; i++) { const x = -8 + h2(i, 1, 42) * 16, z = -0.1 + h2(i, 2, 42) * 3.3; s += pg(K, circ3([x, 0.153, z], [1, 0, 0], [0, 0, 1], 0.35 + 0.6 * h2(i, 3, 42), 8, 0.25 + 0.35 * h2(i, 4, 42)), i % 2 ? "#6a7aa0" : "#fff2c8", `opacity="${i % 2 ? 0.3 : 0.5}"`); }
   return s + gradeFrame(K, mode, Ls, { noLights: true });
@@ -1290,15 +1376,17 @@ export function lastGrate(t, o = {}) {
 // from the ring to 120 px from the centre, centre gap 24 px; inside: the bank's office pane at ~25 m, 2.4 m wide, breath sway +-12 px at 0.25 Hz + 2 px tremble
 export function scope(t, o = {}) {
   const mode = o.mode || "NOON", dusk = o.dusk ?? 0, cx = 540, cy = 980, Rr = 500;
+  const [vx, vy] = o.view || [0, 0];
   const sx = 12 * Math.sin(t * 0.25 * 2 * PI) + 2 * Math.sin(t * 31), sy = 9 * Math.sin(t * 0.25 * 2 * PI + 1) + 2 * Math.cos(t * 27);
   const sky = mode === "NOON" ? ["#a8c8ec", "#e8e4d0"] : [mix("#7a8ec4", "#1f2f6e", dusk), mix("#f0a864", "#3a4a8e", dusk)];
   let s = `<rect width="1080" height="1920" fill="#101018"/>`;
   s += `<g ${blurDef(14)}><rect width="1080" height="1920" fill="${sky[0]}"/><rect y="1100" width="1080" height="820" fill="#5a5048"/><path d="M0,1100H1080V1180H0Z" fill="#8a8478"/><rect x="40" y="800" width="260" height="300" fill="#6a6a72"/><rect x="760" y="760" width="200" height="340" fill="#7a7468"/></g><rect width="1080" height="1920" fill="#000" opacity="0.65"/>`;
-  const id = uid("sc"); s += `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${Rr}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${n(sx)} ${n(sy)})">`;
+  const id = uid("sc"); s += `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${Rr}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${n(sx + vx)} ${n(sy + vy)})">`;   // item 9: o.view [dx, dy] pans the pane inside the fixed ring + crosshair
   // the bank's office pane: cream render wall, a window 2.4 m wide (1.8 px/mm), bronze glass, blinds, the empty office behind
   s += `<rect x="-200" y="300" width="1500" height="1400" fill="${SC.render}"/>`;
   const wx = 540 - 540, ww = 1000, wy = 640, wh = 640;
   s += `<rect x="${40}" y="${wy}" width="${ww}" height="${wh}" fill="${mode === "NOON" ? "#8a9aaa" : mix("#d89050", "#3a4a8e", dusk)}" stroke="${PAL.ink}" stroke-width="10"/>`;
+  if (o.inner) { const ic = uid("si"); s += `<clipPath id="${ic}"><rect x="40" y="${wy}" width="${ww}" height="${wh}"/></clipPath><g clip-path="url(#${ic})">${typeof o.inner === "function" ? o.inner(t) : o.inner}</g>`; }   // item 9: o.inner = svg (or fn(t)) in the pane's coordinates, behind the tint, under the blinds
   s += `<rect x="60" y="${wy + 20}" width="${ww - 40}" height="${wh - 40}" fill="${mode === "NOON" ? "#5e554a" : mix("#6a4a3a", "#2a2f50", dusk)}" opacity="0.55"/>`;
   s += `<rect x="120" y="${wy + 400}" width="420" height="40" fill="#7a5a40"/><rect x="190" y="${wy + 340}" width="120" height="60" fill="#e6dcc2" stroke="${PAL.ink}" stroke-width="3"/><rect x="620" y="${wy + 380}" width="80" height="170" fill="#22222a"/>`;
   for (let i = 0; i < 22; i++) { const sw = Math.sin(t * 1.9 + i * 0.7) * 6; s += `<rect x="${n(80 + i * 42 + sw)}" y="${wy + 20}" width="30" height="${n(wh * 0.55)}" fill="#d8d2c0" stroke="${PAL.ink}" stroke-width="2" opacity="0.92"/>`; }
@@ -1317,12 +1405,40 @@ export function noteClose(t, o = {}) {
   let s = `<rect width="1080" height="1920" fill="#2a3a64"/>` + `<rect x="0" y="360" width="1080" height="1200" fill="${mix(SC.cork, "#1c3058", 0.6)}"/>`;
   for (let i = 0; i < 220; i++) s += `<circle cx="${n(h2(i, 1, 29) * 1080)}" cy="${n(360 + h2(i, 2, 29) * 1200)}" r="${n(2 + 3 * h2(i, 3, 29))}" fill="${i % 2 ? "#6a5030" : "#9a7040"}" opacity="0.6"/>`;
   s += `<g transform="translate(${n(540 - 378 + tr[0] * 0.2)} ${n(480 + tr[1] * 0.2)}) scale(3.6)">${noteD({ k: 1 / 3.6 })}</g>`;
-  const hx = lerp(150, 560, sp) + tr[0], hy = lerp(1500, 980, sp) + tr[1];
+  const hx = (o.spot ? o.spot[0] : lerp(150, 560, sp)) + tr[0], hy = (o.spot ? o.spot[1] : lerp(1500, 980, sp)) + tr[1];   // item 16: o.spot [x, y] = the hot spot centre in frame px from the caller (the 5 Hz tremble stays)
   s += pool(hx, hy, 560, 520, "#fff4d8", 0.5) + pool(hx, hy, 260, 240, "#fff4d8", 0.55);
   return s + `<rect width="1080" height="1920" fill="${LIGHT.NIGHT.grade}" opacity="0.32" style="mix-blend-mode:multiply"/>`;
 }
 // the photo (10 x 15 cm, white border, a woman's head and shoulders as flat tones) and the bus ticket (long, pale green, red stub stripe, blank blocks): photo 330 px wide, ticket 480 px long
+// item 17: photoTicket({ crumple 0..1, place {x, y, rot, scale} (both), photo {...}, ticket {...} }): crumple = the sheet buckles in 2 creases (3 bands, alternating shear, foreshortened,
+// shaded facets, crease lines) and narrows 20 % as a hand closes on it; place = the item's CENTRE in frame px (defaults photo (225, 367), ticket (690, 275)), rot deg, scale
+function buckle(body, w, h, c, seed) {
+  const alongY = h >= w, L = alongY ? h : w, cut = [0, L * (0.36 + 0.04 * h2(seed, 1, 17)), L * (0.68 - 0.03 * h2(seed, 2, 17)), L], sc = 1 - 0.2 * c, K_ = Math.tan(c * 9 * PI / 180);
+  let out = "", off = 0, sh = 0; const creases = [];
+  for (let i = 0; i < 3; i++) {
+    const a = cut[i], b = cut[i + 1], len = b - a, k = (i % 2 ? -1 : 1) * K_ * (1 + 0.3 * i), id = uid("bk");
+    const mat = alongY ? `matrix(1 0 ${n(k)} ${n(sc)} ${n(sh - k * a)} ${n(off - sc * a)})` : `matrix(${n(sc)} ${n(k)} 0 1 ${n(off - sc * a)} ${n(sh - k * a)})`;
+    const rc = alongY ? `<rect x="-6" y="${a}" width="${w + 12}" height="${n(len + (i < 2 ? 0.6 : 6))}"/>` : `<rect x="${a}" y="-6" width="${n(len + (i < 2 ? 0.6 : 6))}" height="${h + 12}"/>`;
+    const tone = [["#ffffff", 0.14], ["#14101e", 0.26], ["#14101e", 0.08]][i], fac = alongY ? `<rect x="-6" y="${a}" width="${w + 12}" height="${len}"/>` : `<rect x="${a}" y="-6" width="${len}" height="${h + 12}"/>`;
+    out += `<clipPath id="${id}">${rc}</clipPath><g transform="${mat}"><g clip-path="url(#${id})">${body}<g fill="${tone[0]}" opacity="${n(tone[1] * c)}">${fac}</g></g></g>`;
+    if (i < 2) creases.push(alongY ? `M${n(sh + k * len)},${n(off + sc * len)}h${w}` : `M${n(off + sc * len)},${n(sh + k * len)}v${h}`);
+    off += sc * len; sh += k * len;
+    if (i < 2) { const kk = creases.length - 1; creases[kk] = alongY ? `M${n(sh)},${n(off)}h${w}` : `M${n(off)},${n(sh)}v${h}`; }
+  }
+  const cr = `<path d="${creases.join("")}" fill="none" stroke="${PAL.ink}" stroke-width="${n(2.6 * c + 0.4)}" stroke-linecap="round" opacity="${n(0.75 * Math.min(1, c * 2.5))}"/>`;
+  const dx = alongY ? -sh / 2 : -(L - off) / 2, dy = alongY ? -(L - off) / 2 : -sh / 2;
+  return `<g transform="translate(${n(dx)} ${n(dy)})">${out}${cr}</g>`;
+}
 export function photoTicket(o = {}) {
-  return `<g transform="translate(60 120)"><rect width="330" height="495" fill="#fffdf6" stroke="${PAL.ink}" stroke-width="4"/><rect x="24" y="24" width="282" height="400" fill="#c8a880"/><path d="M60,424Q70,300 165,290Q260,300 270,424Z" fill="#6a8aa8"/><ellipse cx="165" cy="190" rx="66" ry="84" fill="#e8b890"/><path d="M96,190Q90,90 165,92Q240,90 234,190Q220,130 165,128Q112,130 96,190Z" fill="#4a2a20"/><circle cx="143" cy="190" r="6" fill="${PAL.ink}"/><circle cx="187" cy="190" r="6" fill="${PAL.ink}"/><path d="M148,230Q165,244 182,230" fill="none" stroke="#a83a3a" stroke-width="5"/></g>`
-    + `<g transform="translate(450 180)"><rect width="480" height="190" rx="8" fill="${SC.tkt}" stroke="${PAL.ink}" stroke-width="4"/><rect x="360" y="0" width="120" height="190" fill="#e8d8c8"/><path d="M360,0V190" stroke="${PAL.ink}" stroke-width="3" stroke-dasharray="10 8"/><rect x="0" y="130" width="480" height="22" fill="${SC.red}"/>${[0, 1, 2].map((i) => `<rect x="${24 + i * 100}" y="30" width="76" height="22" fill="#9aae8a"/><rect x="${24 + i * 100}" y="66" width="76" height="14" fill="#9aae8a"/>`).join("")}</g>`;
+  const c = clamp(o.crumple ?? 0), pl = (key) => ({ ...(o.place || {}), ...(o[key] || {}) });
+  const photo = `<rect width="330" height="495" fill="#fffdf6" stroke="${PAL.ink}" stroke-width="4"/><rect x="24" y="24" width="282" height="400" fill="#c8a880"/><path d="M60,424Q70,300 165,290Q260,300 270,424Z" fill="#6a8aa8"/><ellipse cx="165" cy="190" rx="66" ry="84" fill="#e8b890"/><path d="M96,190Q90,90 165,92Q240,90 234,190Q220,130 165,128Q112,130 96,190Z" fill="#4a2a20"/><circle cx="143" cy="190" r="6" fill="${PAL.ink}"/><circle cx="187" cy="190" r="6" fill="${PAL.ink}"/><path d="M148,230Q165,244 182,230" fill="none" stroke="#a83a3a" stroke-width="5"/>`;
+  const ticket = `<rect width="480" height="190" rx="8" fill="${SC.tkt}" stroke="${PAL.ink}" stroke-width="4"/><rect x="360" y="0" width="120" height="190" fill="#e8d8c8"/><path d="M360,0V190" stroke="${PAL.ink}" stroke-width="3" stroke-dasharray="10 8"/><rect x="0" y="130" width="480" height="22" fill="${SC.red}"/>${[0, 1, 2].map((i) => `<rect x="${24 + i * 100}" y="30" width="76" height="22" fill="#9aae8a"/><rect x="${24 + i * 100}" y="66" width="76" height="14" fill="#9aae8a"/>`).join("")}`;
+  const item = (key, x, y, w, h, body, seed) => { const p = pl(key), cx = p.x ?? x + w / 2, cy = p.y ?? y + h / 2;
+    return `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(p.rot ?? 0)}) scale(${n(p.scale ?? 1)}) translate(${-w / 2} ${-h / 2})">${c > 0.005 ? buckle(body, w, h, c, seed) : body}</g>`; };
+  return item("photo", 60, 120, 330, 495, photo, 1) + item("ticket", 450, 180, 480, 190, ticket, 2);
+}
+// item 12: a horizontal motion blur (stdDeviation "px 0") over a whole frame, with its own defs, for the whip-pan frames (px = the horizontal sigma in frame px, 0 = untouched)
+export function whipSmear(svg, px) {
+  const sd = Math.max(0, px || 0); if (sd < 0.4) return svg; const id = uid("ws");
+  return `<defs><filter id="${id}" filterUnits="userSpaceOnUse" x="-${n(sd * 4)}" y="-20" width="${n(W + sd * 8)}" height="${H + 40}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${n(sd)} 0" edgeMode="duplicate"/></filter></defs><g filter="url(#${id})">${svg}</g>`;
 }

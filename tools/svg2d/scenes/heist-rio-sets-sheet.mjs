@@ -35,6 +35,40 @@ function propsPage(pg_, t) {
     if (svg) s += `<ellipse cx="${cx + CW / 2}" cy="${oy + y1 * sc + 4}" rx="${w * sc * 0.46}" ry="${Math.max(5, h * sc * 0.04)}" fill="#1a1030" opacity="0.22"/><g transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${sc.toFixed(4)})">${svg}</g>`; });
   return s;
 }
+
+// ================================================================ the proof cells for SHOT-SPEC MISSING APIs 9-18 (sets)
+// a plain placeholder figure (bright, no face) standing with its feet at world point p, h metres tall, drawn in frame px for camera K
+const person = (K, p, h = 1.75, col = "#e0672c", o = {}) => {
+  const c = S.toCam(K, p), q = S.proj(K, p); if (!q || c[2] < 0.3) return ""; const k = K.f3 / c[2], x = q[0], y = q[1], w = 0.5 * k * (h / 1.75), H_ = h * k, ink = `stroke="#1c1a28" stroke-width="4" stroke-linejoin="round"`;
+  return `<g ${ink}><rect x="${(x - w * 0.42).toFixed(1)}" y="${(y - H_ * 0.5).toFixed(1)}" width="${(w * 0.36).toFixed(1)}" height="${(H_ * 0.5).toFixed(1)}" fill="#3a3c6a"/><rect x="${(x + w * 0.06).toFixed(1)}" y="${(y - H_ * 0.5).toFixed(1)}" width="${(w * 0.36).toFixed(1)}" height="${(H_ * 0.5).toFixed(1)}" fill="#3a3c6a"/>`
+    + `<rect x="${(x - w * 0.5).toFixed(1)}" y="${(y - H_ * 0.87).toFixed(1)}" width="${w.toFixed(1)}" height="${(H_ * 0.4).toFixed(1)}" rx="${(w * 0.2).toFixed(1)}" fill="${col}"/><circle cx="${x.toFixed(1)}" cy="${(y - H_ * 0.93).toFixed(1)}" r="${(H_ * 0.075).toFixed(1)}" fill="#f0c090"/></g>`;
+};
+// the talker's bust in the scope pane's coordinates (window x 40..1040, y 640..1280): head at (655, 850), r 58
+const paneTalker = () => `<g stroke="#1c1a28" stroke-width="5"><rect x="585" y="905" width="140" height="380" rx="40" fill="#8a8e9a"/><circle cx="655" cy="850" r="58" fill="#f0c090"/><path d="M600,830Q655,770 710,830Z" fill="#2a2420"/></g>`;
+const MISSING_CELLS = () => {
+  const mk = (id, name, ts, f) => ({ id, name, ts, f, missing: 1, variant: 1 });
+  const STR = (t, o) => S.street(cam([-6, 1.8, -4], [7, 0.8, -9], 700), t, { mode: "DUSK", cars: 3, ...o });
+  const cells = [];
+  cells.push(mk("m9", "9 scope: view pan (-115, 130 = crosshair on his head) + inner talker", [0.05, 0.8, 1.7], (t) => { const e = ez(t / 1.6); return S.scope(t, { mode: "NOON", view: [-115 * e, 130 * e], inner: paneTalker() }); }));
+  cells.push(mk("m10", "10 figs: counter | car door + car body | boat tube | vault hole clip | manhole rim clip", [0.5, 1.5, 2.5, 3.5, 4.5], (t) => {
+    if (t < 1) { const K = cam([-3.0, 1.45, 3.4], [-3.0, 1.2, 7], 1500); return S.hall(K, 0.3, { mode: "NOON", figs: [{ at: [-3.4, 0, 7.0], svg: person(K, [-3.4, 0, 7.0], 1.75, "#e0672c") }, { at: [-2.2, 0, 4.8], svg: person(K, [-2.2, 0, 4.8], 1.75, "#2ca0e0") }] }); }
+    if (t < 2) { const K = cam([-7, 1.6, -8], [-2, 1.0, -6], 1100); return S.street(K, 0.3, { mode: "NOON_OUT", cars: 10, figs: [{ at: [-3.5, 0, -5.6], svg: person(K, [-3.5, 0, -5.6], 1.75, "#e0672c"), car: 2, bias: 0.4 }, { at: [-8.9, 0, -7.3], svg: person(K, [-8.9, 0, -7.3], 1.75, "#2ca0e0") }, { at: [-1.0, 0, -4.5], svg: person(K, [-1.0, 0, -4.5], 1.75, "#7ac040") }] }); }
+    if (t < 3) { const K = cam([-4.0, 1.9, -0.6], [1.0, 1.0, 0.6], 700); return S.drain(K, 0.3, { figs: [{ at: [-0.7, 0.75, 0.3], boat: 1, svg: person(K, [-0.7, 0.95, 0.3], 1.1, "#e0672c") }] }); }
+    if (t < 4) { const K = cam([0.2, 1.45, 3.0], [2.7, 0.5, 0.85], 900); return S.vault(K, 0.3, { mode: "NIGHT", cupboard: 1, figs: [{ at: [2.72, 0, 0.8], bias: -0.9, clip: "hole", svg: person(K, [2.72, -0.9, 0.85], 1.75, "#e0672c") }] }); }
+    const K = cam([-2.2, 0.9, -2.6], [0.5, 0.5, 0.8], 1000); return S.manhole(K, 0.3, { lid: 1, figs: [{ at: [0, 0, 0.0], clip: "rim", svg: person(K, [0, -1.0, 0.0], 1.75, "#e0672c") }] });
+  }));
+  cells.push(mk("m11", "11 arrive: car 0 drives in (street 0.15 / 0.35 / 0.55, parked 0.9; hall glass 10.40)", [0.15, 0.35, 0.55, 0.9, 10.4], (t) => {
+    if (t >= 10) { const tt = t - 10; return S.hall(cam([-0.5, 1.2, 3.2], [0, 1.5, 0], 850), tt, { mode: "HOOK", glassMix: 0.40, gamt: 0.35, lift: 0, cars: 0, arrive: [{ i: 0, at: 0.0 }, { i: 1, at: 0.1 }], spill: true, spillK: 0.8, glassK: 0 }); }
+    return STR(t, { cars: 0, arrive: [{ i: 0, at: 0.0 }, { i: 1, at: 0.1 }] }); }));
+  cells.push(mk("m12", "12 whipSmear: px 0 / 16 / 46 over the street", [0.1, 0.5, 0.9], (t) => S.whipSmear(S.street(cam([-7.0, 1.6, -8.0], [0, 1.2, 0], 1100), 0.3, { mode: "DUSK", cars: 10 }), t < 0.3 ? 0 : t < 0.7 ? 16 : 46)));
+  cells.push(mk("m13", "13 backDoor 0 (open 70) / 0.5 / 1 (shut) + closer", [0.0, 0.3, 0.6], (t) => S.hall(cam([2.2, 0.2, 5.0], [4.2, 0.9, 10], 1900), 0.3, { mode: "NOON", clock: [16, 48, 0], backDoor: ez(t / 0.6) })));
+  cells.push(mk("m14", "14 vault note: false / 0.5 pinned progress / true", [0.1, 0.5, 0.9], (t) => S.vault(cam([1.95, 1.55, 4.63], [1.4, 1.53, 5.1], 1850), 0.3, { mode: "VAULT_WORK", note: t < 0.3 ? false : t < 0.7 ? 0.5 : true })));
+  cells.push(mk("m15", "15 offHook: ringing on the cradle | off hook (cradle empty, cord)", [0.2, 0.8], (t) => S.hall(cam([3.2, 1.35, 3.9], [4.2, 1.15, 2.6], 1550), t < 0.5 ? 0.2 : 0.8, { mode: "NOON", ring: t < 0.5 ? 1 : 0, offHook: t >= 0.5 })));
+  cells.push(mk("m16", "16 noteClose spot from the caller: line 1 / 2 / 3", [0.2, 1.0, 1.8], (t) => S.noteClose(t, { spot: [t < 0.6 ? 300 : t < 1.4 ? 560 : 760, t < 0.6 ? 800 : t < 1.4 ? 1000 : 1180] })));
+  cells.push(mk("m17", "17 photoTicket crumple 0 / 0.5 / 1 (+ place rot, scale)", [0.0, 0.5, 1.0], (t) => `<rect width="1080" height="1920" fill="#3a2a22"/><g transform="translate(0 500)">${S.photoTicket({ crumple: t, place: t > 0.9 ? { rot: 12, scale: 0.85 } : {} })}</g>`));
+  cells.push(mk("m18", "18 pigeons: pecking -0.2 / lifting 0.2 / 0.45 / gone 0.8", [0.3, 0.7, 0.95, 1.3], (t) => S.arrest(cam([-2.8, 1.25, -3.6], [0.2, 0.7, 0.6], 900), 0.3, { pigeons: t - 0.5 })));
+  return cells;
+};
 // id, name, set, f(t) -> svg, ts = the stills of the sheet, night = a DUSK/NIGHT/VAULT/KITCHEN still (guide A8 measure), meas = measure the hero
 export const SHOTS = [
   { id: "f0", name: "1 frame 0 (S1 HOOK dusk + police)", set: "S1", ts: [0.5], f: (t) => { const e = ez(t / 2.6); return S.hall(cam([0.35, 1.56, L(3.30, 3.18, e)], [0.30, 1.54, 0], 1500), t, { mode: "HOOK", dusk: 1, glassMix: 0.60, gamt: 0.45, cars: 2, reflect: true, clock: [12, 20, 0], spill: false, glares: 1, glareScale: 1.5, panes: 1, blur: 8 }); } },
@@ -90,6 +124,9 @@ export const SHOTS = [
   ...[0, 1, 2].map((pg_) => ({ id: "props" + (pg_ + 1), name: "props page " + (pg_ + 1), set: "props", variant: 1, f: (t) => propsPage(pg_, t) })),
   { id: "v-S4-FLASHBACK", name: "S4 tunnel FLASHBACK", set: "S4", variant: 1, f: (t) => S.tunnel(cam([0.15, 0.8, 9.0], [0, 0.9, 0], 750), t, { mode: "FLASHBACK", bulbs: true }) },
   { id: "v-S6", name: "S6 grate (alone)", set: "S6", variant: 1, f: (t) => S.drain(cam([-1.5, 1.2, 0], [1.5, 2.6, 0], 800), t, { grate: true, grateAt: 0.8, shaftsAt: [3.0, 0.8], slide: 0.1, boat2: [-1.5, 0.75, 0], boat1: [2.5, 0.75, 0.2] }) },
+
+  // ---- SHOT-SPEC "MISSING APIs" items 9-18 (SETS): one cell per item, ts = the time samples; built only with --missing -> missing-sets-v1.png
+  ...MISSING_CELLS(),
 ];
 export const draw = (t) => {
   S.resetIds(); const i = Math.floor(t / 100 + 1e-6), lt = t - i * 100, sh = SHOTS[Math.min(i, SHOTS.length - 1)];
@@ -172,7 +209,7 @@ function pyRun(what, cfg) { const f = `${WORK}/cfg.json`; writeFileSync(f, JSON.
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url && process.argv.includes("--build")) {
   mkdirSync(OUT, { recursive: true });
   const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;
-  const entries = []; SHOTS.forEach((sh, i) => { if (only && !only.includes(sh.id)) return; for (const ts of sh.ts || [0.5]) entries.push({ i, ts, id: sh.id, key: `${sh.id}@${ts}` }); });
+  const entries = []; SHOTS.forEach((sh, i) => { if (sh.missing) return; if (only && !only.includes(sh.id)) return; for (const ts of sh.ts || [0.5]) entries.push({ i, ts, id: sh.id, key: `${sh.id}@${ts}` }); });
   renderAll(entries);
   const night = {}; for (const e of entries) night[e.key] = !!SHOTS[e.i].night;
   const keys = entries.map((e) => e.key), nm = (e) => `${SHOTS[e.i].name}${(SHOTS[e.i].ts || [0.5]).length > 1 ? " t=" + e.ts : ""}`;
@@ -186,6 +223,30 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   pyRun("pair", { ...base, name: "drain-v2", title: "S5 / S6: shot 34 (the drain) and shot 35 (grate bars slide over boat 2)", items: pick(["34", "35"]) });
   if (!only || only.some((o_) => o_.startsWith("props"))) pyRun("props", { ...base, names: [0, 1, 2].map((p_) => PROPS(0).slice(p_ * 9, p_ * 9 + 9).map((q) => q[0])) });
   console.log(readM());
+}
+// --missing: renders the proof cells of MISSING APIs 9-18 and writes out/heist-rio/design/missing-sets-v1.png (one row per item, one cell per time sample)
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url && process.argv.includes("--missing")) {
+  mkdirSync(OUT, { recursive: true }); process.env.FORCE = "1";
+  const ents = []; SHOTS.forEach((sh, i) => { if (!sh.missing) return; for (const ts of sh.ts) ents.push({ i, ts, id: sh.id, key: `${sh.id}@${ts}`, name: sh.name }); });
+  renderAll(ents);
+  const rows = []; for (const e of ents) { let r = rows.find((q) => q.id === e.id); if (!r) rows.push(r = { id: e.id, name: e.name, keys: [] }); r.keys.push(e.key); }
+  const py = String.raw`
+import sys, json
+from PIL import Image, ImageDraw, ImageFont
+cfg = json.load(open(sys.argv[1])); F = lambda s: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", s)
+tw, th, lh = 216, 384, 26; cols = max(len(r["keys"]) for r in cfg["rows"])
+W = cols * (tw + 8) + 8; H = len(cfg["rows"]) * (th + lh + 8) + 8 + 34
+im = Image.new("RGB", (W, H), (236, 232, 224)); d = ImageDraw.Draw(im)
+d.text((8, 8), "SHOT-SPEC MISSING APIs 9-18 (sets): one row per item, one cell per time sample", fill=(30, 30, 40), font=F(18))
+for ri, r in enumerate(cfg["rows"]):
+    y = 34 + ri * (th + lh + 8)
+    d.text((8, y + 4), r["name"], fill=(20, 20, 30), font=F(15))
+    for ci, k in enumerate(r["keys"]):
+        im.paste(Image.open(cfg["fin"] + "/" + k + ".png").convert("RGB").resize((tw, th), Image.LANCZOS), (8 + ci * (tw + 8), y + lh))
+im.save(cfg["out"])
+`;
+  const f = `${WORK}/cfg-missing.json`; writeFileSync(f, JSON.stringify({ fin: `${WORK}/fin`, out: `${OUT}/missing-sets-v1.png`, rows })); run("python3", ["-I", "-c", py, f]);
+  console.log("wrote", `${OUT}/missing-sets-v1.png`);
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url && process.argv.includes("--strip")) {
   const a = process.argv, k = a.indexOf("--strip"), id = a[k + 1], from = +a[k + 2], to = +a[k + 3], fps = +a[k + 4], i = SHOTS.findIndex((x) => x.id === id), ts = [];
