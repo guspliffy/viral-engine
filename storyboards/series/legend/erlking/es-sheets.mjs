@@ -1,0 +1,112 @@
+// Erlking legend: design sheets for the sets lib (tools/svg2d/lib/legend-erlking-sets.mjs). One browser, one pass, deterministic.
+//   node storyboards/series/legend/erlking/es-sheets.mjs [outDir/] [version] [workDir]
+// writes sets-sheet-vN.jpg (every set at its main camera, one cell per light state, then the other views; labels under), sets-phone-vN.jpg (the same cells at 360x640, no labels),
+// props-effects-vN.jpg (props at full size + the effects as frames) and gallop-parallax-vN.jpg (12 fps, 2 s of the forest side view at 8.8 m/s);
+// prints mean luminance + near-black % (pixels under 16 %, design guide A8: PIL 'L', histogram[:40]) of every cell, measured on the 1080x1920 render.
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import * as E from "../../../../tools/svg2d/lib/legend-erlking-sets.mjs";
+const require = createRequire(new URL("../../../../package.json", import.meta.url));
+const { chromium } = require("playwright");
+const OUT = process.argv[2] || "/mnt/project-files/videos/folklore-legend/erlking/design/", V = process.argv[3] || "v1", WORK = process.argv[4] || `/tmp/es-sheets-${V}/`;
+mkdirSync(WORK, { recursive: true });
+const T0 = 1.0;
+// the cells: main camera of each set per light state first, then every other view (extra)
+const CELLS = [];
+for (const [id, S] of Object.entries(E.SETS)) for (const [sn, st] of Object.entries(S.states)) CELLS.push({ id, name: `${id} ${sn}${st.view ? " / " + st.view : ""}`, fn: S.fn, st, main: id === "rig" || sn === Object.keys(S.states)[0] || true, extra: false });
+const MAIN_N = CELLS.length;
+const lightOf = { forest: "LF", meadow: "MM", willows: "WF", ford: "FD", farm: "FL" };
+for (const [id, vs] of Object.entries(E.VIEWS)) { if (id === "rig") continue; for (const v of vs) { const S = E.SETS[id]; if (CELLS.some((c) => c.id === id && c.st.view === v)) continue; const st = { view: v, ...(id === "farm" && (v === "close") ? { light: "FC" } : {}), ...(id === "farm" && v === "gate" ? { light: "FC" } : {}) }; CELLS.push({ id, name: `${id} ${v}`, fn: S.fn, st, extra: true }); } }
+const full = (c) => { E.resetIds(); const cam = E.CAM[c.id], r = c.fn(cam, T0, c.st); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}${E.grade()}</svg>`; };
+const browser = await chromium.launch();
+async function shot(svg, w, h, file) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  await page.setContent(`<body style="margin:0;background:#15101f">${svg}</body>`);
+  writeFileSync(file, await page.screenshot({ clip: { x: 0, y: 0, width: w, height: h } })); await page.close();
+}
+// 1. every cell at 1080x1920
+for (let i = 0; i < CELLS.length; i++) await shot(full(CELLS[i]), 1080, 1920, `${WORK}cell-${String(i).padStart(2, "0")}.png`);
+// 2. props + effects page
+const PW = 360, PH = 470, PC = 6, G = 12, PAPER = "#ece4f2";
+const L = E.LIGHT;
+const props = [
+  ["saddle lantern (hero 374 px, flame on)", "#3a2f7a", (g) => E.lantern(g.x, g.y + 40, 11, { flame: "on" })], ["saddle + horn + blanket", "#6a5a9a", (g) => E.saddle(g.x, g.y + 130, 6, {})], ["farm gate (right leaf open)", "#4a3a98", (g) => E.gate(g.x, g.y + 330, 0.72, {})],
+  ["mother's hand lamp (24 u)", "#4a3a98", (g) => E.motherLamp(g.x, g.y + 330, 10, {})], ["wayside cross, one shingle gone", "#3a2f7a", (g) => E.cross(g.x, g.y + 400, 2.5, {})], ["brushwood bundles", "#3a2f7a", (g) => E.brushwood(g.x - 10, g.y + 300, 2.6)],
+  ["fallen alder log + bracket fungus", "#3a2f7a", (g) => E.log(g.x, g.y + 260, 1.6)], ["hay rack with hay", "#3f7a86", (g) => E.hayRack(g.x, g.y + 340, 1.6)], ["split-rail fence", "#3f7a86", (g) => E.railFence(g.x, g.y + 300, 1.2)],
+  ["boundary stone", "#3f7a86", (g) => E.boundaryStone(g.x, g.y + 330, 5)], ["pollard willow", "#4a6a6a", (g) => E.pollard(g.x, g.y + 400, 2.4, { t: 1 })], ["footbridge plank", "#4a6a6a", (g) => E.footbridge(g.x, g.y + 280, 1.6)],
+  ["cut willow withies", "#4a6a6a", (g) => E.withies(g.x, g.y + 380, 2.6)], ["wicker eel trap", "#4a6a6a", (g) => E.eelTrap(g.x, g.y + 280, 4.5)], ["reeds #5c6648", "#2a3a52", (g) => E.reeds(g.x, g.y + 400, 2.6)],
+  ["ford pole + fog rag on a nail", "#1f3f88", (g) => E.fordPole(g.x - 40, g.y + 420, 2.8, { rag: 1, t: 1 })], ["stepping stones", "#1f3f88", (g) => E.steppingStones(g.x, g.y + 250, 3.2)], ["half-sunk cart wheel", "#6a4a5e", (g) => E.cartWheel(g.x, g.y + 330, 3.2)],
+  ["alder snag + fog rag", "#6a4a5e", (g) => E.snag(g.x - 30, g.y + 410, 2.6, { rag: 1, t: 1 })], ["woodpile + axe in the block", "#6a5a9a", (g) => E.woodpile(g.x - 50, g.y + 320, 1.3, {})], ["well, bucket, windlass", "#6a5a9a", (g) => E.well(g.x, g.y + 360, 2.3)],
+  ["horseshoe, points up (lit cold 0.5)", "#4a2a3a", (g) => E.horseshoe(g.x, g.y + 280, 11, { lit: 0.5 })], ["bench", "#6a5a9a", (g) => E.bench(g.x, g.y + 280, 2.4)], ["kennel, slack chain", "#6a5a9a", (g) => E.kennel(g.x - 30, g.y + 330, 3.4)],
+];
+const GRD = "#2a2470", effects = [
+  ["fog tongues LF (3 tones)", L.LF.sky[1], (g) => E.tongue(g.x - 150, g.y + 150, 320, 110, 1, L.LF.fog) + E.tongue(g.x - 140, g.y + 260, 340, 80, 2, L.LF.fog, { curl: 1.2 }) + E.tongue(g.x + 150, g.y + 360, 300, 90, 3, L.LF.fog, { dir: -1 })],
+  ["light pool: 5 stepped rings (r 215)", "#5e3e66", (g) => E.rings(g.x, g.y + 235, 170, "#f0a050", 0.55, { sq: 1, seed: 3 })],
+  ["moon ring halo + disc", L.LF.sky[1], (g) => E.moonDisc(L.LF, g.x, g.y + 235, 90)],
+  ["frost 25 %", "#c9a8a0", (g) => E.frost(g.x, g.y + 235, 150, 0.25, 7)], ["frost 50 %", "#c9a8a0", (g) => E.frost(g.x, g.y + 235, 150, 0.5, 7)], ["frost 100 % (hood wool)", "#c9a8a0", (g) => E.frost(g.x, g.y + 235, 150, 1, 7)],
+  ["leash: slack, sag 60 px", "#14103a", (g) => E.leash({ x: g.x - 150, y: g.y + 200 }, { x: g.x + 150, y: g.y + 260 }, { t: 0.1, slack: 1 })], ["leash: taut", "#14103a", (g) => E.leash({ x: g.x - 150, y: g.y + 200 }, { x: g.x + 150, y: g.y + 260 }, { t: 0.1, slack: 0 })], ["leash: pulse bright", "#14103a", (g) => E.leash({ x: g.x - 150, y: g.y + 200 }, { x: g.x + 150, y: g.y + 260 }, { t: 0.4, slack: 0.5, pulse: 1 })],
+  ["floating flowers on the still disc", "#1f3f88", (g) => E.rings ? `<ellipse cx="${g.x}" cy="${g.y + 235}" rx="170" ry="70" fill="#2a4a9a"/>` + E.floatingFlowers(g.x, g.y + 235, 150, 55, 1, 2.2) : ""],
+  ["blowout 0.1 s: flame leans 15 deg", "#2a2470", (g) => E.blowout(g.x, g.y + 120, 7, 0.1)], ["blowout 0.25 s: blue bead", "#2a2470", (g) => E.blowout(g.x, g.y + 120, 7, 0.25)],
+  ["blowout 0.35 s: out, ember, panes dark", "#2a2470", (g) => E.blowout(g.x, g.y + 120, 7, 0.35)], ["blowout 0.7 s: smoke thread", "#2a2470", (g) => E.blowout(g.x, g.y + 250, 7, 0.65)],
+  ["fist glow: 3 wedges + halo", "#9a7aa0", (g) => E.fistGlow(g.x, g.y + 235, 14, 1)], ["fist flare 0.25 s (peak)", "#4a3a7a", (g) => E.fistFlare(g.x, g.y + 235, 3, 0.25)], ["fist flare 0.55 s (hold)", "#4a3a7a", (g) => E.fistFlare(g.x, g.y + 235, 3, 0.55)],
+  ["fist flare 1.0 s (dim)", "#4a3a7a", (g) => E.fistFlare(g.x, g.y + 235, 3, 1.0)], ["gold carousel + threads winding", "#6c63c0", (g) => E.goldCarousel(g.x, g.y + 200, 0.4, { L: L.LF, wrist: { x: g.x + 60, y: g.y + 360 }, prog: 0.8 }).replace(/<path/, "<path")],
+  ["fog crown (52)", "#25205a", (g) => E.fogCrown(g.x, g.y + 420, 300, 0, 6)], ["fog crown slumping", "#25205a", (g) => E.fogCrown(g.x, g.y + 420, 300, 0.6, 6)], ["fog hands (48) torn into wisps", "#3a3a88", (g) => E.fogHands([{ x: g.x - 40, y: g.y + 150 }, { x: g.x + 20, y: g.y + 250 }, { x: g.x - 10, y: g.y + 350 }], 0.5, 9, L.DK)],
+  ["roadside flowers opening (chest passes)", "#3a5a6e", (g) => `<g transform="translate(${g.x - 180},${g.y + 40}) scale(0.9)">${E.roadsideFlowers(380, 3, 330, 0)}</g>`], ["moon patch (shaped by a gap)", "#3a3a88", (g) => E.moonPatch([[g.x - 80, g.y + 140], [g.x + 70, g.y + 130], [g.x + 90, g.y + 280], [g.x - 20, g.y + 330], [g.x - 90, g.y + 250]])],
+  ["flower halo r 30/45/60", "#25205a", (g) => E.flowerHalo(g.x, g.y + 235, 1.6) + E.bloom(g.x, g.y + 235, 36, 10)], ["far farm window dot (18)", "#25205a", (g) => E.farWindow(g.x, g.y + 235, 3)], ["droplets off the horse", "#1f3f88", (g) => E.droplets(g.x, g.y + 150, 0.5)],
+];
+{
+  const pr = Math.ceil(props.length / PC), er = Math.ceil(effects.length / PC), w = G + PC * (PW + G), h = G + (pr + er) * (PH + G);
+  E.resetIds(); let b = `<rect width="${w}" height="${h}" fill="${PAPER}"/>`;
+  const cell = (list, row0) => list.forEach(([label, bg, f], i) => { const x = G + (i % PC) * (PW + G), y = G + (row0 + Math.floor(i / PC)) * (PH + G); b += `<svg x="${x}" y="${y}" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}" overflow="hidden"><rect width="${PW}" height="${PH}" fill="${bg}"/>${f({ x: PW / 2, y: 0 })}</svg>`; });
+  cell(props, 0); cell(effects, pr);
+  await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${b}</svg>`, w, h, `${WORK}props-effects.png`);
+  writeFileSync(`${WORK}props-labels.json`, JSON.stringify({ w, h, PW, PH, PC, G, labels: [...props, ...effects].map((p) => p[0]), pr }));
+}
+// 3. gallop strip: 24 frames, 12 fps over 2 s
+for (let i = 0; i < 24; i++) { E.resetIds(); const r = E.forest(E.CAM.forest, i / 12, { view: "side", light: "LF", speed: 8.8 }); await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${r.svg}${E.vignette(0.25)}</svg>`, 1080, 1920, `${WORK}gallop-${String(i).padStart(2, "0")}.png`); }
+await browser.close();
+writeFileSync(`${WORK}cells.json`, JSON.stringify(CELLS.map((c) => ({ name: c.name, extra: c.extra }))));
+const py = `
+import json
+from PIL import Image, ImageDraw
+W = "${WORK}"; OUT = "${OUT}"; V = "${V}"
+cells = json.load(open(W + "cells.json"))
+def meas(im):
+    g = im.convert("L"); h = g.histogram(); n = sum(h)
+    return sum(i * c for i, c in enumerate(h)) / n / 2.55, sum(h[:40]) / n * 100
+res = []
+ims = []
+for i, c in enumerate(cells):
+    im = Image.open(W + "cell-%02d.png" % i).convert("RGB"); ims.append(im); m, nb = meas(im); res.append((c["name"], m, nb))
+    print("%-30s mean %5.1f %%  near-black %5.1f %%%s" % (c["name"], m, nb, "  (extra view)" if c["extra"] else ""))
+def grid(w, h, cols, lab):
+    rows = (len(ims) + cols - 1) // cols; G = 10; LB = 34 if lab else 0
+    sh = Image.new("RGB", (G + cols * (w + G), G + rows * (h + G + LB)), (236, 228, 242)); d = ImageDraw.Draw(sh)
+    for i, im in enumerate(ims):
+        x = G + (i % cols) * (w + G); y = G + (i // cols) * (h + G + LB)
+        sh.paste(im.resize((w, h), Image.LANCZOS), (x, y))
+        if lab: d.text((x, y + h + 4), "%s" % cells[i]["name"], fill=(40, 30, 60)); d.text((x, y + h + 18), "L %.0f%%  nb %.0f%%" % (res[i][1], res[i][2]), fill=(40, 30, 60))
+    return sh
+grid(270, 480, 7, True).save(W + "sets-sheet.jpg", quality=88)
+grid(360, 640, 6, False).save(W + "sets-phone.jpg", quality=88)
+pe = Image.open(W + "props-effects.png").convert("RGB"); meta = json.load(open(W + "props-labels.json")); d = ImageDraw.Draw(pe)
+for i, lab in enumerate(meta["labels"]):
+    row = i // meta["PC"] + (0 if i < 24 else 0)
+n_props = 24
+for i, lab in enumerate(meta["labels"]):
+    j = i if i < n_props else (meta["pr"] * meta["PC"] + i - n_props)
+    x = meta["G"] + (j % meta["PC"]) * (meta["PW"] + meta["G"]); y = meta["G"] + (j // meta["PC"]) * (meta["PH"] + meta["G"])
+    d.rectangle((x, y + meta["PH"] - 22, x + meta["PW"], y + meta["PH"]), fill=(236, 228, 242)); d.text((x + 4, y + meta["PH"] - 17), lab, fill=(40, 30, 60))
+pe.save(W + "props-effects.jpg", quality=90)
+gi = [Image.open(W + "gallop-%02d.png" % i).convert("RGB").resize((270, 480), Image.LANCZOS) for i in range(24)]
+st = Image.new("RGB", (10 + 8 * 280, 10 + 3 * 490), (236, 228, 242))
+for i, im in enumerate(gi): st.paste(im, (10 + (i % 8) * 280, 10 + (i // 8) * 490))
+st.save(W + "gallop-parallax.jpg", quality=88)
+for f, o in [("sets-sheet", "sets-sheet"), ("sets-phone", "sets-phone"), ("props-effects", "props-effects"), ("gallop-parallax", "gallop-parallax")]:
+    pass
+`;
+writeFileSync(`${WORK}compose.py`, py);
+console.log(execFileSync("python3", ["-I", `${WORK}compose.py`], { encoding: "utf8" }));
+if (process.env.ES_WRITE) { mkdirSync(OUT, { recursive: true }); for (const [f, o] of [["sets-sheet", "sets-sheet"], ["sets-phone", "sets-phone"], ["props-effects", "props-effects"], ["gallop-parallax", "gallop-parallax"]]) execFileSync("cp", [`${WORK}${f}.jpg`, `${OUT}${o}-${V}.jpg`]); console.log("wrote", OUT); }
+else console.log("work files in", WORK, "(set ES_WRITE=1 to copy the four JPGs to", OUT + ")");
