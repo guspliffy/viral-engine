@@ -4,6 +4,7 @@
 - P2-D1 shot 24: keep the jerk at the start of L13 (story row wins); the pause is 24b's stare.
 - P2-D2 shot 30/31 (I7 is an image-ladder picture): 30 ends at WD(L15,cross)-0.1 (cut away from Lukas during "cross it"); 31 starts there, the mist parts by 31.start+0.5, the king clear >= 1.2 s before the cut at WD(L16,was)-0.1. L15's last words play over 31.
 - P2-D3 shots 26, 27 (locked sets): add a slow push zoom 1.00 -> 1.04 (easeInOut over the shot), no locked holds.
+- P2-D5 carry continuity: shots 33, 34, 35 use carry C (as 32), not A, so 32-43 stay one carry across the ford (part 3 starts in C). Same head positions, the rig's carry C pose.
 - P2-D4 MISSING 8 armLook and 12 kingMirror are NOT fallback items: Jonny's rule (traced art never imported-looking, never still) needs them; the part-2 lib round builds them before part-2 strips.
 
 
