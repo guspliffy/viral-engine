@@ -150,14 +150,15 @@ function s27(t, lt) {
   if (t < 71.32) sPist = place(K, pp, kp * 1.0, `<g transform="rotate(-8)">${HR.deskPistol(0, 0, "talker", 1, 1)}</g>`, "night", t);
   // P1's bare right hand from the top edge (frame px): reach 70.88-71.32, lift 71.32-71.60 (over-travel 20 px), turn 71.60-72.00, aim at the floor 72.00, squeeze 72.22 / 72.60, pinch + bend 72.88-73.30
   const c0 = S.proj(K, pp) || [540, 960];
+  // FIX-D1 9: the arm enters from the BOTTOM edge (root below the frame), forearm + hand only, <= 200 px wide; the hand's path is the old one mirrored below the pistol, so the face (top, eyes y >= 780) stays clear
   const wx = kf(t, [[70.88, c0[0] + 30], [71.32, c0[0]], [71.60, c0[0] - 10], [72.00, c0[0] + 20], [72.88, c0[0] + 10], [73.30, c0[0] - 20]]);
   const over = t >= 71.32 && t < 71.80 ? 20 * Math.sin(Math.PI * ramp(t, 71.32, 71.80)) : 0;
-  const wy = kf(t, [[70.88, c0[1] - 300], [71.32, c0[1] - 20], [71.60, c0[1] - 300], [72.00, c0[1] - 220], [72.88, c0[1] - 200], [73.30, c0[1] - 160]]) - over;
+  const wy = kf(t, [[70.88, c0[1] + 300], [71.32, c0[1] + 20], [71.60, c0[1] + 300], [72.00, c0[1] + 260], [72.88, c0[1] + 240], [73.30, c0[1] + 260]]) + over;
   const sq = (t >= 72.22 && t < 72.40) || (t >= 72.60 && t < 72.78);
   const pose = t < 71.32 ? "open" : (sq ? "squeeze" : "gun");
   const wob = t >= 72.22 && t < 72.40 ? 6 * Math.sin(Math.PI * ramp(t, 72.22, 72.40)) : t >= 72.60 && t < 72.78 ? 6 * Math.sin(Math.PI * ramp(t, 72.60, 72.78)) : 0;
   const flex = 8 * ezr(t, 72.88, 73.30);
-  const arm = HR.edgeArm({ who: "p1", root: "top", wrist: [wx, wy], elbow: [wx + 110, wy - 330], pose, toy: 1, wob, flex, k: 4.6, id: "p1.27" });
+  const arm = HR.edgeArm({ who: "p1", root: [wx + 120, 2100], wrist: [wx, wy], elbow: [wx + 90, wy + 380], pose, toy: 1, wob, flex, k: 4.0, id: "p1.27" });
   // the flashlight under his arm sways its cone
   const cones = [cone([0.90, 1.0, 4.2], [0.40 + sway, 0.0, 3.0], { r: 0.6 })];
   const sset = S.hall(K, t, { mode: "NIGHT", lift: 0, gamt: 0.68, cars: 10, spill: true, cones, figs: [] });
@@ -241,11 +242,12 @@ function s31(t, lt) {
 
 // ================================================================== SHOT 32A (85.07-86.06) the bomb officer lowers himself into the hole
 function s32A(t, lt) {
-  const e = lt / 0.99, K = cam(v3([0.20, 1.45, 3.00], [0.40, 1.40, 2.70], e), [2.70, 0.50, 0.85], 1700);
+  // FIX-D1 10: the camera sits INSIDE the hole (below the floor) and looks up at him
+  const e = lt / 0.99, K = cam(v3([2.90, -0.20, 0.55], [2.86, -0.18, 0.60], e), [1.95, 1.175, 1.45], lerp(550, 570, e));
   const low = ezr(t, 85.55, 86.00), Hb = HR.castH("bomb"), p = [1.95, -0.27 * Hb * HR.MPP, 1.45], k = kAt(K, p);
   const se = HR.sitEdge("bomb", { lower: low, k, id: "bomb.32A" });
   const bre = (t > 85.30 && t < 85.60) ? 1 : t > 85.80 ? 1 : 0;
-  const fg = { at: p, svg: place(K, p, k, se.svg, "night", t), bias: 0, clip: "hole" };
+  const fg = { at: p, svg: place(K, p, k, se.svg, "night", t), bias: 0 };
   return S.vault(K, t, { mode: "NIGHT", cupboard: 1, fill: 0.5, cones: [cone([-1.0, 1.5, 4.2], [2.6, 0.9, 0.9], { r: 1.0, k: 0.9 })], figs: [fg] });
 }
 
@@ -301,13 +303,14 @@ function s34(t, lt) {
 function s35(t, lt) {
   const tr = 1.2 * lt, e = lt / 3.38;
   const K = cam([4.00 + tr, 1.95, 0.20], [1.60 + tr, 1.10, 0.20], lerp(2100, 2200, e));
-  const slide = clamp((t - 94.68) / 0.9), fgs = [], bx1 = 1.80 + tr, fl = 0.85;
+  // FIX-D1 11: seats lowered 0.25 m so the heads sit at tube height + 0.6 m (was 0.9 m over the tube, all three exactly behind each other at camera height), and the row staggered +-0.28 m across the boat so the Wig and the Planner show beside / above the Talker
+  const slide = clamp((t - 94.68) / 0.9), fgs = [], bx1 = 1.80 + tr, fl = 0.60;
   // ducks: Wig 94.55, Planner 94.65, Talker 94.75 (last and least 0.6), each over 0.2 s; the Talker lifts first 95.70, the others 95.95
   const du = (t0, t1, a = 1) => a * ezr(t, t0, t0 + 0.2) * (1 - ezr(t, t1, t1 + 0.25));
-  const seat = (who, x, o, st) => { const p = [x, fl, 0.20], k = kAt(K, p), g = place(K, p, k, HR.boat(who, { ...o, k }), st, t); if (g) fgs.push({ at: p, svg: g, bias: -0.6 }); };
+  const seat = (who, x, o, st, dz = 0) => { const p = [x, fl, 0.20 + dz], k = kAt(K, p), g = place(K, p, k, HR.boat(who, { ...o, k }), st, t); if (g) fgs.push({ at: p, svg: g, bias: -0.6 }); };
   seat("talker", bx1 + 0.45, { q: -0.2, duck: du(94.75, 95.70, 0.6) }, "flashback");
-  seat("wig", bx1 - 0.45, { q: -0.2, duck: du(94.55, 95.95), wigHand: t > 94.5 && t < 95.9 }, "flashback");
-  seat("planner", bx1 - 1.25, { q: -0.2, duck: du(94.65, 95.95), tiller: true }, "flashback");
+  seat("wig", bx1 - 0.45, { q: -0.2, duck: du(94.55, 95.95), wigHand: t > 94.5 && t < 95.9 }, "flashback", -0.28);
+  seat("planner", bx1 - 1.25, { q: -0.2, duck: du(94.65, 95.95), tiller: true }, "flashback", 0.25);
   return S.drain(K, t, { grate: true, grateAt: 0.8 + tr, shaftsAt: [3.0 + tr, 0.8 + tr], slide, boat2: [-2.0 + tr, 0.75, 0.05], boat1: [bx1, 0.75, 0.20], rimBoat2: true, figs: fgs });
 }
 
@@ -385,7 +388,8 @@ function s39(t, lt) {
   const fgs = [];
   const walk = ez(ramp(t, 106.98, 107.40));
   const hx = lerp(0.10, 0.12, walk), hz = lerp(0.20, 0.30, walk);
-  const mk = (who, p, o, st = "noon") => { const k = kAt(K, p), g = place(K, p, k, HR.cast(who, { ...o, k }), st, t); if (g) fgs.push({ at: p, svg: g, bias: 0 }); };
+  // FIX-D1 12: P3's blank chest panel of the vest (#8fb8e0, a 250 x 90 px bright box) takes the vest's own colour: no bright patch on the chest
+  const mk = (who, p, o, st = "noon") => { const k = kAt(K, p), sv = HR.cast(who, { ...o, k }), g = place(K, p, k, who === "p3" ? sv.replace(/#8fb8e0/g, "#1d2850") : sv, st, t); if (g) fgs.push({ at: p, svg: g, bias: 0 }); };
   const still = t >= 108.60;
   const Hh = HR.castH("husband"), Gh = HR.figGeo("husband", Hh);
   const bagFall = ezr(t, 107.70, 108.10);
@@ -399,7 +403,8 @@ function s39(t, lt) {
   mk("p3", [lerp(-1.0, -0.40, g1), 0, lerp(-0.4, 0.0, g1)], { q: 0.4, walk: t < 107.38 ? (lt * 0.9) % 1 : undefined, stride: 40 });
   mk("p4", [lerp(1.2, 0.60, g2), 0, lerp(1.4, 0.70, g2)], { q: -0.4, walk: t < 107.38 ? (lt * 0.9 + 0.4) % 1 : undefined, stride: 40 });
   if (t >= 107.70 && t < 108.10) { const u = (t - 107.70) / 0.40, bp = [lerp(hx - 0.1, 0.40, u), lerp(1.3, 0, u * u), lerp(hz, 0.60, u)], bk = kAt(K, bp), bq = S.proj(K, bp); if (bq) fgs.push({ at: bp, svg: `<g transform="translate(${n1(bq[0])} ${n1(bq[1])}) rotate(${n1(-70 * u)}) scale(${n1(bk * 0.476 * 1000) / 1000})">${HR.lit(S.duffelSvg({ state: "full" }), "noon", t, bk)}</g>`, bias: 0 }); }
-  return S.arrest(K, t, { bundles: Math.max(0, t - 108.10), pigeons: t - 108.15, figs: fgs });
+  // FIX-D1 12: S.arrest draws its 90 pavement dapple patches (#6a7aa0 0.3 / #fff2c8 0.5) AFTER the figures, so they lay a white glare over the officers' legs: those patches (and only those) are dropped from the set's output
+  return S.arrest(K, t, { bundles: Math.max(0, t - 108.10), pigeons: t - 108.15, figs: fgs }).replace(/<path d="[^"]*" fill="#(?:6a7aa0|fff2c8)" opacity="0\.(?:3|5)"\/>/g, "");
 }
 
 // ================================================================== SHOT 40 (109.85-112.82) the poem in an evidence bag
