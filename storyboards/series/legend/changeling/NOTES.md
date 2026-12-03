@@ -21,4 +21,5 @@
 - Libs (prefix): tools/svg2d/lib/legend-changeling-look.mjs (LK), legend-changeling-sets.mjs (CS),
   legend-changeling-people.mjs (CP), legend-changeling-creature.mjs (CC). Sheets: storyboards/series/legend/changeling/*-sheets.mjs
   -> out/legend-changeling/sheets/. Base files copied from legend-erlking (look, people) for porting.
+- 4 Dec ~01:05 Berlin: T1 look DONE (1152bf3, pushed). DESIGN-SETS.md (Opus) DONE a4442db with director decisions at top. RUNNING: T3 people port (Sonnet), T4 creature (Opus senior), T2a interior sets (Sonnet, owns look module now). NEXT: T2b outside (rath, ratWindow, halfDoor, doorstep; NO sillOut) + T5 real baby + dog when a slot frees (max 3 builders) -> combined sheets -> one Fable check -> voices -> shot spec by part (captions LOW in I1, I9; shot 12 threat 0.3).
 - Builder rule (Adze lesson): hand back at 120k with a report; 3-4 build items per builder.
