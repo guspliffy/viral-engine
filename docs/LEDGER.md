@@ -316,6 +316,12 @@ Opus 5.5 on xhigh before); the line to compare with is the first row.
   start before 10 s posted, the threat or its sign in frame and where, and the place/name/date caption only over such a
   shot. Should bring shots without a threat in the first 10 s to 0 at spec time. Proof: of the heist's first 7 framings
   (1-4b), 3 would have had nothing to fill the line with.
+- board farm (3 Dec, from the Erlking; waits for Jonny's "add them"): one Chromium draws a board frame in ~3 s, so the
+  Erlking's 106 s final was ~2.6 h in the cloud session and the delivery slipped to "tomorrow morning" (Jonny: "thats
+  also not acceptable"). .github/workflows/board-render.yml cuts the board into ~20 chunks at shot starts (snapped to
+  whole frames), renders them on 20 runners and joins them; tools/svg2d/farm.mjs pushes the throwaway render/* branch.
+  Should bring a full board render under 15 min. Proof: Erlking final, 3176 frames, run 47202016864: 10 min push to
+  artifact (each runner ~1 s/frame), frame count exact.
 
 ## Rows
 
