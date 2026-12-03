@@ -384,6 +384,25 @@ at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 
 ## The Sol check: glitches and logic before the full render (Jonny, 18 Nov 2026, on trial)
 
+> **Since 3 Dec 2026 (Jonny, ON TRIAL from the next new video): Sol per part, before the draft; no Sol round after
+> it; the draft is the final.** Jonny: "id like to have most item fixed before the first sol round. maybe we should
+> cut the post draft sol rounds because they seem really expensive we should catch all bugs and glitches already
+> before the draft. optimally the first draft is glitch free and we can use the draft to upload because i rarely see
+> a difference in quality between the draft and the full render." Why: the story is locked shot by shot before any
+> build (2 Dec), so Sol no longer risks checking something he will change; Sol itself costs no Claude tokens, while
+> every post-draft round paid fresh builders to reload the board and libs. The order now:
+> 1. **Per part (~15 shots):** the part's builder runs armcheck, headcheck and precheck on its shots, renders the
+>    part's strips (`tools/svg2d/strips.mjs`, shot cache) including the cut into the next part's first shot, and a
+>    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). The same
+>    builder fixes the list in the same context, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
+>    One go from Jonny, asked with the story lock, covers every part check of the video.
+> 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, 1.05x, precheck clean
+>    over the whole film (CUT_POP and the other cross-shot checks). It goes to Jonny as the video, not as a rough cut.
+> 3. **No Sol round after the draft** unless Jonny asks or sees a glitch himself; then only the named shots are fixed
+>    and re-rendered from the cache.
+> 4. **His OK on the draft = delivery:** no separate full render; covers, post pack and PRs follow.
+> The steps below stay for a video started before 3 Dec and for a Sol round Jonny asks for.
+
 Jonny, 18 Nov 2026: "rough draft to me for story check, if the story is approved, send it to codex sol xhigh to check
 for bugs, glitches and logic issues. then fix the bugs, glitches, send to sol again, if approved full render." The
 same day a draft reached him with 27 glitches a Sol check had already listed "for polish", and he asked why they were
@@ -396,7 +415,11 @@ has passed it. The order:
 3. **Sol checks the draft** for bugs, glitches and logic issues. Sol is GPT-6.2 Sol on xhigh in the Codex CLI on the
    producer's PC, signed in to ChatGPT (no Claude tokens; about 10-15 min), run through a Remote Control session:
    `codex exec --skip-git-repo-check --sandbox workspace-write -m gpt-6.2-sol -c model_reasoning_effort="xhigh" -o answer.md -`
-   with the prompt on stdin. Sol has no checkout of the engine, so the prompt is self-contained: the story chain
+   with the prompt on stdin. In the Remote Control session it is ONE command with full paths and codex's own
+   `-C "<pack folder>"`, no `cd` and no `;` chain: `Get-Content "<pack>\prompt.md" -Raw | codex exec -C "<pack>" ...
+   -o "<pack>\answer.md" -`. The PC's allow rule (`D:\viral engine\.claude\settings.local.json`: `codex exec *`,
+   `Get-Content *`) only matches that form; a `cd` in front sent the whole line to the safety check, which refused it
+   (Banshee + Krampus, 3 Dec 2026), and the same form ran unblocked minutes later. Sol has no checkout of the engine, so the prompt is self-contained: the story chain
    (one line per beat with its time), Jonny's story notes, and full paths to the draft's contact sheet, phone sheet,
    cut strips and the 10-15 fps strips of every contact (`qa/contact.mjs`, step 5). Never the video file. The prompt
    is `docs/templates/SOL-PROMPT.md`, filled: it carries **Jonny's watch list** (2 Dec 2026: "sol should look out for
@@ -410,13 +433,14 @@ has passed it. The order:
    calls for it). That message is passed as the
    `message_id` of the Remote Control session for round 1 AND round 2, with instructions saying it is his ask and to
    report a refusal, never work around it. The same ask gives the copy-paste fallback: the exact command and folder
-   (`cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`, then
-   `Get-Content prompt.md -Raw | codex exec ...` with the line above) so he can start a round himself. Never try to get around the safety check. Judged on the next four videos: kept if no video waits
+   (in PowerShell he may `cd` into the round's pack folder under `D:\viral engine\codex-image-trial\out\`,
+   then `Get-Content prompt.md -Raw | codex exec ...` with the line above; his own typing needs no allow rule) so he can start a round himself. Never try to get around the safety check. Judged on the next four videos: kept if no video waits
    on a missing go between round 1 and round 2.
 4. **Fix every item it lists**, then draft and re-cut the strips of the named shots (svg2d: `node tools/svg2d/strips.mjs
    <board> <video> <dir> --shots <ids>`) and confirm each item in its strip before calling it fixed; per item, the
-   burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir>`, on test) shows the
-   frames before, at and after each time, and its index.md is the tick list. A logic fix that
+   burst sheet around Sol's own times (`node tools/svg2d/solcheck.mjs <answer.md> <video> <dir> --before <the draft Sol saw>`)
+   shows the old draft's frames (WAS) above the fixed draft's (NOW) at each time, index.md is the PASS/STILL list, and
+   proof.jpg shows every item WAS | NOW on one sheet: the director checks it in full before the next Sol pack. A logic fix that
    would change the story Jonny approved goes to him as a question with a default instead.
    **Before every Sol pack, the pre-Sol check** (Jonny, 1 Dec 2026: catch glitches before Sol, not after; ON TRIAL):
    `node tools/svg2d/precheck.mjs --scene <board.mjs> --video <draft.mp4> --lib <clip lib.mjs>` runs every automatic
@@ -425,7 +449,19 @@ has passed it. The order:
    40 were arm and body joins): ARM_RATIO, ARM_LONG/SHORT, ELBOW_UP, CROSS (sleeve across the chest), CUFF_GAP, ARM_POP
    from the arms the board draws, no render; a rig with its own arms calls `logArm` (limbs.mjs). It runs FIRST right after
    the board is built, before the first draft render (Jonny, 2 Dec 2026: "the arms should be checked even before the draft
-   so we dont waste token on double checks"); the precheck run here only confirms nothing came back.
+   so we dont waste token on double checks"); the precheck run here only confirms nothing came back. `tools/svg2d/handcheck.mjs`
+   does the same for hands (3 Dec, Sol's most common kind, 36 %): HAND_ALONE (no arm meets the wrist), HAND_EDGE (fingers at
+   the frame edge, arm out of shot), HAND_SIZE, WRIST_BEND, HAND_IN_FACE, HAND_POP, HAND_SNAP; attachedArm and mittHand log
+   their hands, a rig with its own hands calls `logHand` (limbs.mjs) once per hand, in the same units as its `logArm`.
+   `tools/svg2d/contactcheck.mjs` does it for contacts (3 Dec, 33 % of Sol items, sliding feet 13 %): GRIP_GAP, HELD_NO_HAND,
+   REACH_SHORT, PROP_FLOAT / SINK / SLIDE / POP, OFF_EDGE, NO_SUPPORT, FOOT_FLOAT / SINK / SLIDE / GLIDE; the board logs each
+   movable prop (`logProp`), each surface it rests on (`logSurface`) and each foot (`logFoot`), lib/contacts.mjs.
+   Contacts are computed, not placed (Jonny 3 Dec): `gripTarget` (wrist from the prop's grip point), `heldProp` (prop from the
+   hand's grip point), `restOn` (base on a `surface`), `plantFeet` (feet from the body's travel; `stopAt` ends a walk with both
+   feet down). They log themselves, so contactcheck judges them with no extra call. `tools/svg2d/cutcheck.mjs` compares both
+   sides of every cut from the same logs (3 Dec; pops at cuts 25 %, and motioncheck's CUT_POP only sees one-frame spikes):
+   CUT_HOLDER, CUT_STATE (give a prop `state`), CUT_GONE / CUT_NEW, CUT_POSE, CUT_REACH, CUT_TILT; a cut to a new moment gets
+   `cut: "time"` on its TIMELINE shot. Give every hand, arm and head an owner, or nothing pairs across the cut.
    PRECHECK.md opens with LOOK FIRST (2 Dec, from Perchta: 7 of its top 10 were in Sol's round 1, among them the
    blocking jump to the window): the 10 biggest pose jumps inside shots with a burst sheet each in `look-first/`; the
    director looks at all 10 before the Sol pack and fixes, marks "intended" or lets each go.

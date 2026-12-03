@@ -16,7 +16,7 @@ ACTING: <pose or verb per character with beat times: "2.0 s freezes, 2.4 s slow 
 PROPS: <prop id, who holds it how (grip), where it rests>
 CAMERA: <shot size, framing numbers (centre, zoom), move start-end with easing; "hold" if none>
 LIGHT/LOOK: <palette/light state from the design sheet; nothing new>
-SOUND: <cue id and time, if any>
+SOUND: <cue id and time, if any; library id from `node tools/sound/find.mjs <words>`, or NEW: <why no fit>>
 REF: <design sheet / storyboard panel to match>
 NOT: <the tempting wrong choice, e.g. "no cut away before 10 s", "do not show the face">
 CHECK: <what the director will look for on the strip>
