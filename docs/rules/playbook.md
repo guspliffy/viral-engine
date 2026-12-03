@@ -140,6 +140,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Before the draft goes out: every body and held prop on a 1 fps sheet, a close still per contact, 15 fps strips of grabs and releases [CL; S5; IN FORCE]
 - Arm check BEFORE the draft render (Jonny, 2 Dec: "the arms should be checked even before the draft so we dont waste token on double checks"): the builder runs `node tools/svg2d/armcheck.mjs <board> --lib <lib>` right after the board is built (seconds, no render); a rig with its own arms calls `logArm`; the director fixes or marks "intended" every WARN before the first draft render, so neither Jonny nor Sol spends a look on arms [W Sol 4; ON TRIAL since 2 Dec: Sol round 1 arm items near 0 (Setagaya: 17 of 40)]
 - Precheck (also on the draft): `node tools/svg2d/precheck.mjs --scene --video --lib`; fix each finding or mark "intended: <why>" [W Sol 4; ON TRIAL since 1 Dec: next 4 videos, Sol round 1 under 15 (now 39)]
+- **Only proven moves (Jonny, 3 Dec 2026, ON TRIAL):** a body move between poses (walk, sit-to-stand, kneel, stumble, turn, reach) comes from a move already proven on a character's motion sheet (Sol-checked at design time); the shot spec names the move, not a hand-made in-between. A move the film needs that is not proven yet is built and checked on the motion sheet first, then used. Characters move as much as before. [C; ON TRIAL since 3 Dec]
+- **Builder self-check, one pass, no loops (Jonny, 3 Dec 2026, ON TRIAL):** before handing back, the builder looks at its own strips ONCE against the watch list and design-guide Part B, fixes what it finds in ONE pass, and hands back; anything still wrong after that one pass goes into the report as OPEN with its shot and time, never a second self-check round. Jonny: builders must not "run in loops and waste token before handing the work". [C; ON TRIAL since 3 Dec]
 
 ## 4. Story check with Jonny
 
@@ -152,6 +154,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 5. Sol round(s)
 
+- **Since 3 Dec (ON TRIAL from the next new video): Sol checks each part (~15 shots) right after it is built, the same builder fixes it, no Sol round after the draft unless Jonny asks, and the draft (board-render crf 17, final mix, 1.05x) is the final; details `workflow.md` "The Sol check" top box.** The lines below apply to older videos and to a round he asks for. [W Sol; ON TRIAL since 3 Dec]
+
 - Sol = GPT-6.2 Sol xhigh in Codex on Jonny's PC, own Remote Control session, never the video file [W Sol 3; IN FORCE]
 - The prompt is SOL filled: story chain with times, his notes, KNOWN AND INTENDED from PRECHECK.md, sheet and strip paths, his watch list (movement; arms, feet, heads, necks; contacts; unnatural scenes; glitches; logic), last line VERDICT [SOL; IN FORCE since 2 Dec]
 - Sol on medium/high for images and design help, xhigh only for glitch checks [m:design-questions-to-sol (memory only); IN FORCE]
@@ -163,7 +167,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 6. Final render, cover, post pack, delivery
 
-- One full render after Sol's PASS or the last fixes; a second needs a reason in DELIVERY.md; start it in the background and end the turn [W rule 7; IN FORCE]
+- New videos (3 Dec trial): his OK on the draft is the delivery, no separate full render. Older videos: one full render after Sol's PASS or the last fixes; a second needs a reason in DELIVERY.md; start it in the background and end the turn [W rule 7; IN FORCE]
 - Look at the final's contact and phone sheets yourself; no review B unless the cut changed [W 7; IN FORCE]
 - Posted speed 1.05x: `node tools/svg2d/speed.mjs <final-1x.mp4>` [P; IN FORCE since 1 Dec]
 - Covers painted in Codex from a prompt + 2-3 clean frames, never a render frame; deliver lettered + clean [P; IN FORCE since 28 Nov]
@@ -175,6 +179,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Same file to TikTok, Reels, Shorts [P; IN FORCE, see end #20]
 - Titles, merges and post packs in a short thread; open the PR when the final passed [W 7; IN FORCE]
 - The PotatoBrawl account carries the potato cast only [IDX (memory only); IN FORCE]
+- **Chores go to the clerk (Jonny, 3 Dec 2026, ON TRIAL):** cover lettering, the post pack draft, the ledger row, covers/INDEX.md, merge prep and NOTES/memory notes run in a `clerk` subagent (`.claude/agents/clerk.md`, Sonnet, medium) from a short checklist with the exact titles, numbers and paths, not in the director's thread. The director checks the post pack and posts the delivery message. [C; ON TRIAL since 3 Dec]
 
 ## 7. Improvement loop and ledger
 
