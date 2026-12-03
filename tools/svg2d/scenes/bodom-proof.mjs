@@ -1,4 +1,4 @@
-// Lake Bodom 2.5D PROOF scene (T4, 3 Dec 2026): one plate shot per render, PROOF_SHOT = 1 | 11 | 18 (default 1); the shot's own seconds.
+// Lake Bodom 2.5D PROOF scene (T4, 3 Dec 2026): one plate shot per render, PROOF_SHOT = 1 | 3 | 11 | 18 | 21 (default 1); the shot's own seconds.
 // USAGE (the director reads this):
 //   PROOF_SHOT=11 node tools/svg2d/render.mjs tools/svg2d/scenes/bodom-proof.mjs out/bodom/proof/shot11.mp4 --force "proof: no captions"
 //   PROOF_SHOT=11 node tools/svg2d/render.mjs tools/svg2d/scenes/bodom-proof.mjs x.mp4 --stills 0,1.2,2.4 --dir out/bodom/proof/s11

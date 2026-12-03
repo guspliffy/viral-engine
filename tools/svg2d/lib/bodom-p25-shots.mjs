@@ -17,12 +17,16 @@
 //   plate25 inkShot logs the shot's screen K once.
 // Tent + canvas FX + mist / birds / ripples come from tools/svg2d/lib/bodom-tent2d.mjs (another builder); when that file is missing
 //   the shot draws without them and logs once "p25 shots: tent2d missing".
+// Rows 3 + 21 (p06, the flat tent, MORNING): fx.flat {x, y (anchor, plate px), scale} = tentPiece('flatHigh','FLAT') on near; fx.prone (3) = Nils prone on the canvas
+//   (code: shirt, trousers, bare feet, teenHead, cast closeHand; fingers curl 1.0-1.3 + 1.7-2.0, forearm slides, back breath 3.4 s); fx.side (21) = Nils on his side
+//   (kit lieSide via drawTeen, rot -90, twitch at 2.0 s, breath 3.4 s); fx.gulls (tent2d birds, slow); fx.prints (dew boot prints toward the pines);
+//   fx.sun (hard warm patches, drifting); fx.carp (21: the carpenter from behind, screen space on the fg layer, drifts left, shoulder drops from 1.9 s).
 // Sizes (must read, DESIGN-SETS 5 / 7): 1 heads ~190 px; 11 shoes 270 px (painted in p02), faces 165 px at the end; 18 pole break 150 px.
 import * as Q from "./plate25.mjs";
-import { teenHead, SETS, LIGHT } from "./crime-bodom-hk-people.mjs";
-import { closeHand } from "./crime-bodom-hk-cast.mjs";
-import { propOf } from "./kit.mjs";
-import { shape, ink, mix, setInk, PAL } from "./oldcel.mjs";
+import { teenHead, drawTeen, SETS, LIGHT } from "./crime-bodom-hk-people.mjs";
+import { closeHand, bareFoot } from "./crime-bodom-hk-cast.mjs";
+import { propOf, lieSide } from "./kit.mjs";
+import { shape, ink, mix, setInk, tube, PAL } from "./oldcel.mjs";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -99,6 +103,22 @@ export const SHOTS = {
     // fix r1: mist = flat stepped bands (tent2d mistBands): a tall bank behind the tent from 0.4 s, a low band over the flat tent from 1.0 s, a thin
     // one on the water; the collapse puff circles dropped; the snapped front pole drawn from the cut to the flat piece (pole, ~150 px on screen)
     fx: { tent: { x: 0.635, y: 0.522, w: 0.40, t0: 0.25, dur: 1.06, pole: { at: [-178, 2], k: 1 } }, mist: { t0: 1.0 }, reeds: true },
+  },
+  3: {
+    plate: "p06", s: 2.15, light: "morning",
+    d: { far: 0.85, mid: 0.9, near: 1.0, fg: 1.15 },   // DEP: plan d from the plate (far .3 / mid .6 / fg 1.6); light overrides keep coverage on the crane
+    keys: [[0, 0.50, 0.46, 1.10], [2.15, 0.56, 0.61, 1.30]],
+    people: [], order: [],
+    fx: { flat: { x: 470, y: 1200, scale: 0.78 }, prone: { x: 438, y: 1012, hd: 100 }, gulls: { from: [60, 520], to: [900, 470], dur: 12, n: 5, size: 24 },
+      prints: [[250, 960], [222, 925], [196, 888], [168, 852], [140, 812], [114, 772], [88, 730]] },
+  },
+  21: {
+    plate: "p06", s: 3.2, light: "morning",
+    d: { far: 0.85, mid: 0.9, near: 1.0, fg: 1.15 },   // DEP: as row 3
+    keys: [[0, 0.50, 0.58, 1.30], [3.2, 0.52, 0.60, 1.38]],
+    people: [], order: [],
+    fx: { flat: { x: 470, y: 1150, scale: 0.6 }, side: { x: 586, y: 1123, hd: 112, twitch: 2.0 }, gulls: { from: [500, 540], to: [980, 500], dur: 14, n: 4, size: 22 },
+      sun: [[345, 905], [470, 930], [595, 905], [520, 1015]], carp: true },
   },
 };
 export const shotDur = (id) => SHOTS[id].s;
@@ -246,6 +266,106 @@ function brokenPole(F, P) {
 // tent2d wrappers (another builder's lib; null-safe)
 const T2call = (fn, ...a) => { if (!T2 || typeof T2[fn] !== "function") return ""; const r = T2[fn](...a); return typeof r === "string" ? r : r?.svg ?? ""; };
 
+
+// ---------------------------------------------------------------- rows 3 + 21: Nils on the flat tent, gulls, prints, sun patches, the carpenter
+const litc = (light, c) => { const Lt = LIGHT[light]; return Lt ? mix(c, Lt.tint, Lt.c) : c; };
+const tentOn = (F, t, light) => T2call("tentPiece", "flatHigh", "FLAT", t, { x: F.x, y: F.y, scale: F.scale, light: null, ground: false });
+// an open HK hand with 4 separated fingers + a thumb (not a mitten), skin + one shade side; origin = the wrist, local up = the fingers, ang deg clockwise,
+// L = wrist to middle fingertip (px of the space it is drawn in), curl 0..1 shortens + closes the fingers, flip mirrors it (thumb on the other side)
+function handOpen(o) {
+  const L = o.L, curl = o.curl ?? 0, K = INKC, I = o.w ?? PLATE_INK, skin = o.skin, shd = mix(skin, "#7a3e24", 0.28), fl = o.flip ? -1 : 1;
+  const X = (x) => fl * x * L, Y = (y) => y * L;
+  let s = shape([[X(-0.2), Y(-0.04)], [X(-0.27), Y(-0.34)], [X(-0.22), Y(-0.52)], [X(0.22), Y(-0.52)], [X(0.27), Y(-0.34)], [X(0.2), Y(-0.04)]], skin, { w: I, col: K, jit: 0, seed: 811 });
+  s += shape([[X(0.27), Y(-0.34)], [X(0.22), Y(-0.52)], [X(0.1), Y(-0.5)], [X(0.14), Y(-0.1)], [X(0.2), Y(-0.04)]], shd, { line: false });
+  const fing = [[-0.165, -0.14, 0.50], [-0.055, -0.04, 0.56], [0.055, 0.05, 0.52], [0.165, 0.15, 0.42]];
+  for (const [bx, a, len] of fing) {
+    const ang = (a * 1.7 - curl * 0.1 * Math.sign(bx)) , ln = len * (1 - 0.5 * curl), dx = Math.sin(ang), dy = -Math.cos(ang), base = [X(bx), Y(-0.48)], w0 = 0.125 * L;
+    const mid = [base[0] + fl * dx * ln * L * 0.5, base[1] + dy * ln * L * 0.5 + curl * 0.07 * L], tip = [base[0] + fl * dx * ln * L, base[1] + dy * ln * L + curl * 0.16 * L];
+    s += tube([base, mid, tip], [w0, 0.92 * w0, 0.78 * w0], skin, { col: K, w: I * 0.9, seed: 820 + Math.round(bx * 100) });
+    s += tube([[base[0] + fl * 0.03 * L, base[1]], [mid[0] + fl * 0.03 * L, mid[1]], [tip[0] + fl * 0.02 * L, tip[1]]], [0.03 * L, 0.03 * L, 0.02 * L], shd, { line: false });
+  }
+  const tb = [X(-0.2), Y(-0.2)], tt = [X(-0.52), Y(-0.42 + 0.1 * curl)];
+  s += tube([tb, [(tb[0] + tt[0]) / 2, (tb[1] + tt[1]) / 2 - 0.02 * L], tt], [0.15 * L, 0.13 * L, 0.11 * L], skin, { col: K, w: I * 0.9, seed: 830 });
+  return `<g transform="translate(${f2(o.x)},${f2(o.y)}) rotate(${f2(o.ang)})">${s}</g>`;
+}
+// shot 3: Nils PRONE on the canvas, seen from the high side: trousers + bare feet toward the left, white shirt, head right, the left arm stretched
+// forward with the open hand on the canvas. Origin = the hip (plate px), hd = head height; x right toward the head, y down. No limb under the canvas.
+function proneSvg(F, t, light) {
+  const h = F.hd, br = Math.sin(6.283 * t / 3.4), up = 0.018 * h * (0.5 + 0.5 * br);
+  const cu = (a, b) => clamp((t - a) / (b - a), 0, 1), bump = (a, b) => Math.sin(Math.PI * cu(a, b)), curl = Math.max(bump(1.0, 1.3), bump(1.7, 2.0));
+  const slide = -0.07 * h * curl, trs = litc(light, "#6a4a30"), shirt = litc(light, "#f2eee6"), skin = litc(light, "#f7a99d"), sh = (c) => mix(c, "#1a1420", 0.22), P = ([x, y]) => [x * h, y * h], I = PLATE_INK;
+  const pts = (a) => a.map(P);
+  let s = `<ellipse cx="${f2(0.9 * h)}" cy="${f2(0.62 * h)}" rx="${f2(3.2 * h)}" ry="${f2(0.28 * h)}" fill="#3a3220" opacity="0.18"/>`;   // contact shadow on the canvas
+  s += bareFoot({ x: -2.78 * h, y: 0.72 * h, len: 0.95 * h, dir: -1, leg: 0, skin, seed: 8310 }) + bareFoot({ x: -2.72 * h, y: 0.48 * h, len: 0.95 * h, dir: -1, leg: 0, skin, seed: 8330 });
+  for (const [dy, sd] of [[-0.12, 301], [0.2, 311]]) {
+    s += tube(pts([[-0.05, 0.1 + dy], [-1.1, 0.22 + dy], [-2.1, 0.45 + dy]]), [0.62 * h, 0.5 * h, 0.4 * h], trs, { col: INKC, w: I, seed: sd });
+    s += tube(pts([[-0.05, 0.16 + dy], [-1.1, 0.32 + dy], [-2.1, 0.55 + dy]]), [0.12 * h, 0.1 * h, 0.08 * h], sh(trs), { line: false });
+  }
+  s += ink(pts([[-1.05, 0.0], [-1.0, 0.2], [-1.08, 0.4]]), { w: 0.7 * I, col: sh(trs), seed: 312, taper: 0.4 }) + ink(pts([[-1.0, 0.3], [-0.95, 0.5], [-1.03, 0.66]]), { w: 0.6 * I, col: sh(trs), seed: 313, taper: 0.4 });   // the fold behind each knee
+  s += tube(pts([[0, 0.05 - up / h], [0.7, -0.08 - up / h], [1.35, -0.28 - 1.4 * up / h]]), [0.8 * h + 2 * up, 0.9 * h + 3 * up, 0.92 * h + 3 * up], shirt, { col: INKC, w: I, seed: 320 });
+  s += tube(pts([[0.1, 0.3], [0.7, 0.2], [1.3, 0.05]]), [0.14 * h, 0.16 * h, 0.14 * h], sh(shirt), { line: false });   // the shade side (same hue, darker)
+  s += ink(pts([[0.02, -0.34 - up / h], [0.05, 0.0], [0.0, 0.42]]), { w: 0.9 * I, col: "#2a1a10", seed: 322, taper: 0.1 });   // the belt line
+  s += ink(pts([[0.25, -0.2 - up / h], [0.8, -0.38 - up / h], [1.2, -0.6 - up / h]]), { w: 0.6 * I, col: sh(shirt), seed: 321, taper: 0.4 });   // a crease down the back
+  const sx = 1.45 * h, sy = -0.22 * h - 1.4 * up, wx = 2.52 * h + slide, wy = 0.34 * h, ex = 0.5 * (sx + wx), ey = 0.5 * (sy + wy) - 0.08 * h;
+  s += tube([[sx, sy], [ex, ey], [wx - 0.25 * h, wy - 0.02 * h]], [0.4 * h, 0.34 * h, 0.3 * h], shirt, { col: INKC, w: I, seed: 330 });
+  s += ink([[ex - 0.1 * h, ey - 0.12 * h], [ex - 0.02 * h, ey + 0.02 * h], [ex + 0.06 * h, ey - 0.1 * h]], { w: 0.7 * I, col: sh(shirt), seed: 331, taper: 0.3 });   // the crease at the elbow
+  s += shape([[wx - 0.34 * h, wy - 0.16 * h], [wx - 0.12 * h, wy - 0.12 * h], [wx - 0.12 * h, wy + 0.12 * h], [wx - 0.34 * h, wy + 0.15 * h]], mix(shirt, "#ffffff", 0.2), { w: 0.8 * I, col: INKC, jit: 0, seed: 332 });   // the cuff
+  s += handOpen({ x: wx - 0.12 * h, y: wy, ang: 90, L: 1.0 * h, curl, skin, flip: true, w: I });
+  s += `<g transform="translate(${f2(1.95 * h)},${f2(-0.62 * h - 1.6 * up)}) rotate(${f2(6 + 0.8 * br)})">${teenHead("nils", "sleep", { HD: 0.98 * h, yaw: 72, light })}</g>`;
+  return s;
+}
+// shot 21: Nils on his side (kit lieSide, head left, knees up, bare feet right), the HK teen; the finger twitch at F.twitch, the breath from the move
+function sideSvg(F, t, light) {
+  const Pp = propOf(SETS.nils), k = F.hd / Pp.headK, pose = lieSide(t, { twitches: [F.twitch], blinks: [] }, SETS.nils);
+  return drawTeen("nils", pose, { x: F.x, y: F.y, k, yaw: 0, rot: -90, owner: "nils.lie21", dz: 0 }, { face: "sleep", outfit: "tent", feet: "bare", light });
+}
+// dew prints: boot soles from the tent toward the pines (left), flat ink shapes, a pair of heel + sole ellipses each, rotated along the heading
+function printsSvg(pr) {
+  let s = "";
+  pr.forEach(([x, y], i) => {
+    const nx = pr[Math.min(i + 1, pr.length - 1)], pv = pr[Math.max(i - 1, 0)], a = Math.atan2(nx[1] - pv[1], nx[0] - pv[0]) * 180 / Math.PI, side = i % 2 ? 1 : -1;
+    s += `<g transform="translate(${f2(x)},${f2(y)}) rotate(${f2(a)}) translate(0,${11 * side})" fill="#2a2c0e" opacity="0.85"><ellipse cx="9" cy="0" rx="15" ry="8"/><ellipse cx="-12" cy="0" rx="7" ry="6.5"/></g>`;
+  });
+  return s;
+}
+// hard warm sun patches: flat soft-yellow parallelograms (leaf shadow light), edges hard, drifting a few px (seeded), op 0.25
+function sunSvg(pts, t, clip) {
+  return `<g ${clip ? `clip-path="url(#${clip})"` : ""}>` + pts.map(([x, y], i) => {
+    const dx = 7 * wob("sun" + i, t, 0.35) + 3 * t, dy = 4 * wob("sunY" + i, t, 0.3), w = 92 + 14 * (i % 2), h = 34 + 6 * (i % 3), sk = 26;
+    return `<path d="M${f2(x + dx)},${f2(y + dy)}l${w},0l${-sk},${h}l${-w},0Z" fill="#ffe27a" opacity="0.26"/>`; }).join("") + "</g>";
+}
+// the carpenter over his shoulder, screen space (1080 x 1920; drawn in the hero's 941 x 1672 frame, scaled 1.148): small flat cap (brim edge + button), HK ear,
+// hair + neck shade, jacket with a collar + a rim light on the shoulder edge, braces strap, the raised open hand (rises 0-1.2 s, then a small tremble)
+function carpSvg(t, light) {
+  const u = t / 3.2, dx = -34 * ez(u) + 18, grief = 22 * ez((t - 1.9) / 0.6), jc = litc(light, "#7a4e2e"), jd = mix(jc, "#1a1420", 0.28), skin = litc(light, "#f2928a"), W = 6, K = "#170b08";
+  const pl = (a, c, o = {}) => shape(a, c, { w: W, col: K, jit: 0, seed: 700, ...o }), skd = mix(skin, "#7a3e24", 0.3);
+  let s = pl([[0, 960], [150, 990], [300, 1040], [420, 1120], [500, 1240], [540, 1380], [560, 1672], [0, 1672]], jc, { seed: 701 });
+  s += shape([[300, 1180], [450, 1180], [520, 1310], [560, 1672], [430, 1672], [400, 1400]], jd, { line: false });
+  s += ink([[160, 992], [300, 1042], [420, 1122], [500, 1240]], { w: 5, col: litc(light, "#e9c9a0"), seed: 702, taper: 0.5 });   // rim light on the shoulder edge
+  s += pl([[110, 1085], [190, 1100], [90, 1300], [75, 1672], [0, 1672], [0, 1180]], litc(light, "#8da0b8"), { seed: 703 });   // braces strap
+  s += pl([[0, 1315], [58, 1315], [58, 1405], [0, 1405]], litc(light, "#e0b84a"), { seed: 704, w: 4 });
+  s += pl([[0, 770], [150, 760], [196, 800], [196, 900], [160, 985], [0, 975]], skin, { seed: 705 });   // neck + back of the head
+  s += shape([[130, 790], [196, 800], [196, 900], [160, 985], [100, 985], [120, 880]], skd, { line: false });   // neck shade
+  s += pl([[0, 880], [120, 900], [215, 935], [235, 995], [140, 1030], [0, 1010]], litc(light, "#8a5a38"), { seed: 706 });   // the collar
+  s += pl([[0, 610], [175, 604], [196, 700], [190, 790], [0, 775]], litc(light, "#7a4a30"), { seed: 707 });   // hair
+  for (const q of [[[30, 640], [40, 740]], [[90, 630], [100, 745]], [[145, 625], [150, 735]]]) s += ink(q, { w: 3, col: litc(light, "#4a2a1a"), seed: 708, taper: 0.4 });
+  s += shape([[176, 905], [214, 868], [218, 940], [195, 962]], litc(light, "#b9b6ae"), { w: 3, col: K, jit: 0, seed: 709 });   // grey whisker
+  s += pl([[130, 690], [165, 660], [212, 676], [222, 735], [200, 785], [155, 780]], skin, { seed: 710 });   // the ear (HK size ~ the brim depth)
+  s += ink([[165, 710], [190, 705], [200, 740], [182, 762]], { w: 3.4, col: "#a85a50", seed: 711, taper: 0.3 });
+  const cap = litc(light, "#6c7355");
+  s += pl([[0, 470], [55, 446], [140, 452], [215, 498], [243, 568], [247, 606], [170, 612], [0, 622]], cap, { seed: 712 });
+  s += pl([[170, 566], [248, 560], [254, 612], [172, 620]], mix(cap, "#000000", 0.3), { seed: 713, w: 4 });
+  s += ink([[172, 568], [248, 562]], { w: 3, col: mix(cap, "#ffffff", 0.35), seed: 714, taper: 0.2 });   // the brim edge
+  for (const q of [[[55, 448], [70, 540], [45, 620]], [[140, 452], [155, 540], [130, 616]]]) s += ink(q, { w: 3, col: mix(cap, "#000000", 0.55), seed: 715, taper: 0.4 });
+  s += `<circle cx="56" cy="446" r="8" fill="#d8b040" stroke="${K}" stroke-width="3"/>`;
+  const rise = 1 - ez(t / 1.2), tr = t > 1.2 ? 2.6 * Math.sin(6.283 * 6.5 * t) * ez((t - 1.2) / 0.3) : 0, wy = 1300 + 190 * rise, wxx = 372 + tr;
+  const jl = litc(light, "#a5805a");
+  s += tube([[300, 1672], [330, 1500 + 190 * rise], [wxx - 8, wy + 20]], [150, 125, 100], jc, { col: K, w: W, seed: 716 });   // the forearm (jacket)
+  s += shape([[wxx - 62, wy + 18], [wxx + 50, wy + 8], [wxx + 56, wy + 52], [wxx - 62, wy + 62]], jl, { w: 5, col: K, jit: 0, seed: 717 });   // a lighter cuff between jacket + hand
+  s += handOpen({ x: wxx - 4, y: wy + 8, ang: 14 + 2 * tr, L: 250, skin, w: 5.5 });
+  return `<g transform="translate(${f2(dx)},${f2(grief)}) scale(1.148)">${s}</g>`;
+}
+
 // ---------------------------------------------------------------- the frame
 const INK = {};
 export function shotFrame(id, t, o = {}) {
@@ -260,6 +380,18 @@ export function shotFrame(id, t, o = {}) {
   if (fx.lamp) slots.push({ at: "mid", svg: lampFx(P, t) + (fx.moths ? mothsFx(P, t) : "") });
   if (fx.stars) slots.push({ at: "far", svg: starsFx(P, t) + (fx.flapRipples ? flapRipples(P, t) : "") });
   if (fx.canvas) { const C = fx.canvas === true ? {} : fx.canvas; slots.push({ at: "far", svg: (xf) => T2call("canvasFx", t, { light: "DAWN", plateCam: xf, ...C, sil: C.sil === "KSIL" ? KSIL : C.sil }) }); }
+  if (fx.prints) slots.push({ at: "near", svg: printsSvg(fx.prints) });
+  if (fx.gulls) { const G = fx.gulls; slots.push({ at: "far", svg: T2call("birds", t, { light: "MORNING", from: G.from, to: G.to, dur: G.dur, n: G.n, size: G.size, flap: 2.0, seed: 33, col: "#4a5060" }) }); }
+  if (fx.flat) {
+    slots.push({ at: "near", svg: tentOn(fx.flat, t, S.light) });
+    const nid = "p25cv" + id, F = fx.flat, bb = T2 ? T2.tentBox("flatHigh", { x: F.x, y: F.y, scale: F.scale }) : [0, 0, 0, 0];
+    if (fx.prone) slots.push({ at: 1.0, svg: `<g opacity="0.4" fill="#8a7050"><ellipse cx="735" cy="930" rx="60" ry="17"/><ellipse cx="775" cy="985" rx="38" ry="13"/></g>` });
+    if (fx.prone) slots.push({ at: 1.0, svg: `<g transform="translate(${fx.prone.x},${fx.prone.y})">${proneSvg(fx.prone, t, S.light)}</g>` });
+    if (fx.side) slots.push({ at: 1.0, svg: sideSvg(fx.side, t, S.light) });
+    if (fx.sun) slots.push({ at: 1.0, svg: sunSvg(fx.sun, t, null) });
+    if (fx.carp) slots.push({ at: "fg", space: "screen", svg: carpSvg(t, S.light) });
+    void nid; void bb;
+  }
   let PP = P;
   if (fx.tent) {   // the tent on the near layer + its reflection on the water (flipped about the waterline, clipped to the water, 30 %)
     const F = fx.tent, tent = tentSvg(F, P, t);
