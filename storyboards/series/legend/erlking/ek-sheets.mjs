@@ -41,7 +41,7 @@ export const POSES = [
   { yaw: 40, lean: 28, armR: { pose: "cover" }, armL: { pose: "hang" }, cold: 1, night: 1 },                          // 28 cover, cold
   { yaw: 40, lean: 28, armR: { pose: "grip", w: [-18, 56, 70] }, armL: { pose: "hang" }, cold: 1, night: 1 },         // 24 grip
   { yaw: 0, lean: 0, tilt: 12, armR: { pose: "reach", w: [-34, 4, 44] }, armL: { pose: "reach", w: [34, 4, 44] } },   // 19 arms open 20 deg
-  { yaw: 90, lean: 0, armR: { pose: "offer" }, armL: { pose: "hang" }, bands: 0.6, cold: 0, night: 0.5 },             // 21 / 35 banding
+  { yaw: 90, lean: 0, armR: { pose: "offer" }, armL: { pose: "hang" }, cold: 0, night: 0.5 },                        // 21 / 35 profile (banding is an effect: not on the pose sheet, v4)
   { yaw: 40, lean: 28, armR: { pose: "rest" }, armL: { pose: "hang" }, cold: 1, night: 1 },                           // 50B rest on the fist
 ];
 export function draw(t = 0) { EK.resetIds(); let b = ""; POSES.forEach((p, i) => { b += K({ y: 1040, k: 3.3, trainLen: 230, ...p, x: 280 + i * 560 }, t).svg; }); return svgOf(W, H, b); }
@@ -62,15 +62,23 @@ const hero = () => { EK.resetIds(); let b = `<rect width="1600" height="1100" fi
   b += KH({ x: 360, y: 520, k: 17, yaw: 25, tilt: 10, hairEnd: 30, threat: 0.1 }, 1.2).svg;
   b += K({ x: 1180, y: 1060, k: 3.2, yaw: 60, lean: 20, tilt: 10, trainLen: 300, threat: 0.3, armR: { pose: "reach" } }, 1.2).svg;
   return svgOf(1600, 1100, b); };
+// 7. the king in the forest set, frame 0 (DESIGN-PEOPLE 8; sets: E.forest(E.CAM.side, 0, { light: "LF" }), king slot (v5: x 100, y 1390, k 3.3 = EK.frame0(0), head on the moon)):
+//    set back layer (placeholders off: the grey horse + riders would sit over his face), the king (EK.frame0(0)), the set's front layer, grade + vignette. ES is loaded in the main block only.
+let ES = null;
+const inFrame0 = () => { if (!ES) return svgOf(1080, 1920, ""); ES.resetIds(); EK.resetIds(); const r = ES.forest(ES.CAM.side, 0, { light: "LF", ph: 0 });
+  LK.mood(LK.STATE.LF); const kg = EK.king({ ...EK.frame0(0), threat: LK.STATE.LF }, 0).svg; LK.mood(LK.STATE.LF);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${r.layers.back}${kg}${r.layers.front}${ES.grade()}${ES.vignette()}${ES.defs()}</svg>`; };
 export const SHEETS = [
-  { file: "creature-turnaround-v3", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v3", w: 2280, h: 3260, svg: heads },
-  { file: "king-hands-v3", w: 2000, h: 560, svg: hands }, { file: "king-poses-v3", w: 3920, h: 3060, svg: poses }, { file: "king-phone-v3", w: 1800, h: 640, svg: phone }, { file: "king-hero-v3", w: 1600, h: 1100, svg: hero },
+  { file: "creature-turnaround-v4", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v3", w: 2280, h: 3260, svg: heads },
+  { file: "king-hands-v3", w: 2000, h: 560, svg: hands }, { file: "king-poses-v4", w: 3920, h: 3060, svg: poses }, { file: "king-phone-v4", w: 1800, h: 640, svg: phone }, { file: "king-hero-v4", w: 1600, h: 1100, svg: hero },
+  { file: "king-in-frame0-v5", w: 1080, h: 1920, svg: () => inFrame0() },
   // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null, write = args.includes("--write");
   const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--only"), WORK = pos[0] || "/home/user/erlking-look/king/";
   mkdirSync(WORK, { recursive: true });
+  ES = await import("../../../../tools/svg2d/lib/legend-erlking-sets.mjs").catch((e) => { console.log("sets lib not loadable:", e.message); return null; });
   const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch();
   for (const S of SHEETS) { if (only && !S.file.includes(only)) continue;
     const pg = await br.newPage({ viewport: { width: S.w, height: S.h } }); await pg.setContent(`<body style="margin:0">${S.svg()}</body>`);

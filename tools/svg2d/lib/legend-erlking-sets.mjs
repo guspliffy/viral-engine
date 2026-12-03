@@ -354,7 +354,7 @@ function alderWood(L, seed, o) {
 // the hero alders: 2-3 big painted trunks (base 70-110 px) framing the shot IN FRONT (call into the front layer), darker than the wood behind so the rows behind fall back; scroll with off (mid speed), period 2600
 function heroAlders(L, seed, heroes, off = 0, o = {}) {
   let s = "";
-  heroes.forEach((h, i) => { const x = wrap(h.x + 300, off, 2600, -300), wb = h.w ?? 90, sd = seed + 5000 + i * 61, yb = (h.yb ?? 1500) + jit(sd, 6);
+  heroes.forEach((h, i) => { if (o.only && !o.only.includes(i)) return; const x = wrap(h.x + 300, off, 2600, -300), wb = h.w ?? 90, sd = seed + 5000 + i * 61, yb = (h.yb ?? 1500) + jit(sd, 6);
     s += alder(L, x, yb, h.ht ?? 1550, wb, sd, { lvl: 2, shade: mk(mk(M.bark, M.barkS, 0.4), M.fog, 0.35 * Math.max(0, LK.threat())), dark: mk(mk(M.barkS, INK, 0.25), M.fog, 0.4 * Math.max(0, LK.threat())), rimSide: o.moonX == null ? -1 : (x < o.moonX ? 1 : -1), fk: 0.7 + hash(sd) * 0.04 }) + tuft(x - wb * 0.7, yb + 6, 42, M.grass, sd + 1) + tuft(x + wb * 0.6, yb + 8, 36, M.grass2, sd + 2) + stone(x + wb * 0.9, yb + 12, 12, mk(M.dirt2, M.fog, 0.35), sd + 3); });
   return s;
 }
@@ -857,8 +857,8 @@ export function forest(cam, t = 0, st = {}) {
   const lanternGlow = (x, y, k) => lanternOn ? LK.lightBlobs(x, y + 24 * k, [44 * k, 28 * k, 15 * k], M.lamp, [0.12, 0.16, 0.24], 71) : "";
   if (view === "side" || view === "wide") {
     const wide = view === "wide", hy = wide ? 1180 : 1150, gy = wide ? 1560 : 1500, rt = wide ? 1500 : 1440, k = wide ? 3.4 : 3.0, hx = wide ? 440 : 480;
-    const mx = wide ? 300 : 320;
-    back += sky(hy, mx, wide ? 760 : 800);
+    const mx = wide ? 300 : 130;   // side (king fix round, 3 Dec): the moon sits behind the king's head (frame-0 head (207, 648) on its lower-right edge), was (320, 800)
+    back += sky(hy, mx, wide ? 760 : 530);
     back += alderWood(L, seedF, { ...wk(mx), yb: rt - 25, off: woodOff(off), far: { yb: rt - 90, ht: wide ? [250, 340] : [400, 540] }, afterFar: fogBank(L, wide ? 1130 : 1170, rt + 80, 21, { body: 0.5 }) });
     back += tongue(-200 - (off.bank % 2000), rt - 60, 900, 120, 6, L.fog, { a: 0.8 }) + tongue(620 - (off.bank % 2000), rt - 90, 700, 90, 8, L.fog, { a: 0.7, dir: -1 });
     back += verge(L, rt - 40, 14, off.ground);
@@ -869,10 +869,12 @@ export function forest(cam, t = 0, st = {}) {
     if (lanternOn) back += lanternPool(L, hx + 70 * k + sw * 3, gy + 60, { seed: 31 });
     back += fogBand(L, gy - 10, 100, 55, { off: off.fog + off.bank, count: 6, a: 0.85, tones: L.fog });
     const hook = { x: hx + 70 * k, y: gy - 86 * k + 60 };
-    slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: wide ? { x: 830, y: 1180, h: 150 } : { x: 300, y: gy, h: 230 * k }, lantern: hook, chest: { x: hx + 70 * k }, cross: { x: cx, y: rt + 10 } };
+    slots = { horse: { x: hx, y: gy, k }, boy: { x: hx - 5 * k, y: gy - 253 * k, h: 110 * k }, father: { x: hx - 40 * k, y: gy - 239 * k, h: 110 * k }, king: wide ? { x: 830, y: 1180, h: 150 } : { x: 100, y: 1390, h: 230 * 3.3 }, lantern: hook, chest: { x: hx + 70 * k }, cross: { x: cx, y: rt + 10 } };
     const lk = wide ? 4.4 : 3.8;
     mid = (ph ? phKing(slots.king.x, slots.king.y, slots.king.h) + phHorse(hx, gy, k) : "") + (lanternOn ? lantern(hook.x, hook.y, lk, { swing: sw }) + lanternGlow(hook.x, hook.y, lk) : "");
-    front += heroAlders(L, seedF, [{ x: 100, w: 98, ht: 1560, yb: rt + 40 }, { x: 990, w: 82, ht: 1480, yb: rt + 20 }, { x: 1780, w: 90, ht: 1520, yb: rt + 30 }], off.mid, { moonX: mx });
+    const HA = [{ x: 100, w: 98, ht: 1560, yb: rt + 40 }, { x: 990, w: 82, ht: 1480, yb: rt + 20 }, { x: 1780, w: 90, ht: 1520, yb: rt + 30 }];
+    if (wide) front += heroAlders(L, seedF, HA, off.mid, { moonX: mx });
+    else { back += heroAlders(L, seedF, [{ ...HA[0], x: -110 }, ...HA.slice(1)], off.mid, { moonX: mx, only: [0] }); front += heroAlders(L, seedF, HA, off.mid, { moonX: mx, only: [1, 2] }); }   // side: the near-left hero trunk moves to the frame edge (x -110, leaning in) and BEHIND the king (last in the back layer)
     front += alder(L, wrap(2000, off.near, 7830, -400), 1800, 3000, 190, seedF + 77, { lvl: 2, shade: mk(M.bark, M.barkS, 0.35) });
     front += fogBand(L, 1640, 90, 66, { off: off.ground, count: 3, a: 0.72 });
     front += nearBank(1850, off.near, 500) + fgBand(1700, 540, off.near);

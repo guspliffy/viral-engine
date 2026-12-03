@@ -203,3 +203,18 @@ Object.assign(MOODS, {
   mitten: ["#f0304a", "#d8402f", "#b03a5a"], wool: ["#f4e4c8", "#eadfc8", "#c4d0dc"],
 });
 mood(TH);
+
+// ---- ADDED by the king builder (T-K2, 3 Dec 2026): file weight only, the picture is unchanged. Nothing above changed.
+//   LK.compact(svg, { dec, id })   rounds every path d to `dec` decimals (1 is enough below k 5 px per u), turns each LK.ink pair (solid + dashed copy of the same
+//                                   d) into one path + a <use> (the dashed copy inherits its width from the use), and lets every clipPath <use> the filled path
+//                                   that has the same d (LK.paint and the libs' clipG pattern). id = a prefix unique in the page (e.g. the lib's next clip id).
+export function compact(svg, o = {}) {
+  const dec = o.dec ?? 1, p = 10 ** dec, pre = o.id ?? "lkc";
+  const r = (v) => (Math.round(+v * p) / p).toString().replace(/^(-?)0\./, "$1.");
+  let s = svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/-?\d*\.\d+/g, r)}"`), i = 0;
+  s = s.replace(/<path d="([^"]*)" fill="none" stroke="([^"]*)" stroke-width="([^"]*)" stroke-linejoin="round" stroke-linecap="round"\/><path d="\1" fill="none" stroke="\2" stroke-width="([^"]*)" stroke-dasharray="([^"]*)" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"\/>/g,
+    (m, d, c, w, w2, da) => { const id = `${pre}i${i++}`; return `<g stroke-width="${w}"><path id="${id}" d="${d}" fill="none" stroke="${c}" stroke-linejoin="round" stroke-linecap="round"/></g><use href="#${id}" stroke-width="${w2}" stroke-dasharray="${da}" opacity="0.55"/>`; });
+  s = s.replace(/<path d="([^"]*)" fill="([^"]*)"\/><clipPath id="([^"]*)"><path d="\1"\/><\/clipPath>/g, (m, d, f, id) => `<path id="${id}s" d="${d}" fill="${f}"/><clipPath id="${id}"><use href="#${id}s"/></clipPath>`);
+  s = s.replace(/<clipPath id="([^"]*)"><path d="([^"]*)"\/><\/clipPath><path d="\2" fill="([^"]*)"\/>/g, (m, id, d, f) => `<clipPath id="${id}"><use href="#${id}s"/></clipPath><path id="${id}s" d="${d}" fill="${f}"/>`);
+  return s;
+}

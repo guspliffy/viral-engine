@@ -11,7 +11,7 @@
 // USAGE   import * as EK from "./legend-erlking-king.mjs";  LK.mood(threat); EK.resetIds();   (once per svg; clip ids)
 //   const r = EK.king({ x: 540, y: 1700, k: 3, yaw: 70, lean: 28, ... }, t);   r.svg (the figure), r.m (key points, screen px), r.parts { back, body, head } (layer split)
 //   EK.hand({ x, y, k, pose, ... }) -> { svg, m }       EK.head({ x, y, k, ... }, t) -> { svg, m }      EK.crown({ x, y, k, night, t }) -> svg
-//   EK.frame0(t) -> the king's state for shot 1 (section 8: head (336, 912), crown to hem 642 px at t 0, he GAINS: waist axis x 150 -> 225 by 1.8 s)
+//   EK.frame0(t) -> the king's state for shot 1 (v5 director fix: head up on the moon, near arm level over the boy, see frame0)   st.crownLite (k < 6): 6 long twigs
 //   EK.coldAt(t, t0) -> 0..1 sweet -> cold over 6 frames from t0        EK.mistSeam(a, b, o) -> the king's seam wisps along a px segment
 //   EK.handPoints(pose, wrist, ang, k, o) -> { tip, grip } px       EK.COL  EK.POSES  EK.resetIds
 // UNITS  king / hand: 1 u = 1 cm, origin = the GROUND POINT under the figure (waist axis for the king), y down on screen; x, y px, k px per u (default 3).
@@ -27,9 +27,11 @@
 //   HAIR   hairSway (1) | hairDrift u (5; the hair streams with the train) | hairEndDy u (6: to the waist) | flow (1: hair, sleeves, catkins and train drift slowly)
 //   ARMS   armR / armL = { pose, w:[dx,dy,dz] world u from the shoulder | b:[xs,h,z] torso frame | px:[x,y] screen wrist px | tipPx:[x,y] fingertip px, pole "up"|"down"|"back"|"out",
 //          roll deg, gripR (u), flip, holds, reach, touch }. pose: hang reach offer grip cover close rest (EK.POSES). The far arm is drawn behind the torso. Elbow ABOVE the
-//          shoulder (the mantis fold) = pole "up", the default for every pose but hang. The trumpet sleeve stops mid-forearm (30 u of forearm bare); its drape hangs 40 u
-//          and frays into fog tongues.
-//   TRAIN  trainLen u (420; 300-600) | flow (1) | bands 0..1 (shot 35: the solid zone parts into 5 horizontal fog bands, the face stays whole; 38 backwards) | bandsDx u
+//          shoulder (the mantis fold) = pole "up", the default for every pose but hang. v4 (T-K2): the bell sleeve is ONE curve shoulder -> elbow -> cuff (12 u before the
+//          wrist), 18 -> 34 u, its lower edge sagging up to 30 u under a level forearm (st.sleeveSag), flaring out on a hanging arm; wavy gold-trimmed hem, lining inside.
+//   BODY   v4 (T-K2): ONE robe path round a spine curve (lean-tipped torso, skirt sweeping back) with widths 70 / 52 / 112 u, the trailing edge billowing with t;
+//          6 broad fog lobes below the knees (st.lobes); ONE heavy ink underlay round the whole figure (st.inkW u, 2.6). Output is LK.compact-ed (weight only).
+//   TRAIN  trainLen u (420; 300-600; the longest lobe) | flow (1) | bands 0..1 (shot 35: the solid zone parts into 5 horizontal fog bands, the face stays whole; 38 backwards) | bandsDx u
 //   m  { head, chin, crownTip, shR, shL, elbowR, elbowL, wristR, wristL, tipR, tipL, gripR, gripL, hem, ground, waist, k } in px.
 // HAND pose (EK.hand / inside the king): reach (blade of four, thumb under) | offer (palm up, cupped) | grip (lobes round a forearm of radius gripR, overlap the thumb by 6) | cover (palm on
 //   the brow, fingers down) | close (round the flower) | rest (palm on the back of the fist, lobes draped). Palm 11 x 7, lobes 19 / 21 / 19 / 15 (2.6 -> 1.2, one soft hook at 60 %,
@@ -231,16 +233,18 @@ function crownParts(F_, pal, o) {
   const iceW = night > 0.45 ? sm((night - 0.45) / 0.4) : 0;
   const nCat = night < 0.15 ? 8 : night < 0.4 ? 6 : night < 0.85 ? 3 : 0, anc = [];
   const proj = (p3) => { const q = F_.T(p3[0], p3[1], p3[2]); return { p: [q[0], q[1]], dp: q[2] }; };
+  const lite = o.lite ? 1 : 0;
   TW.forEach(([rx, rz, L0, ax, az], i) => {
-    const Lg = L0 * grow * (1 + (hh(i + seeds * 7) - 0.5) * 0.06), root = [rx, -11.2 - Math.abs(rx) * 0.12, rz];
+    if (lite && i === 3) return;   // lite crown (frame scale): 6 twigs, longer and thicker, one fork each, no twiglets
+    const Lg = L0 * grow * (lite ? 1.22 : 1) * (1 + (hh(i + seeds * 7) - 0.5) * 0.06), root = [rx, -11.2 - Math.abs(rx) * 0.12, rz];
     const dir0 = (a, b) => nrm3([Math.sin(a), -Math.cos(a) * Math.cos(b), Math.sin(b)]);
     const stem = [root]; let p = root.slice(); const nseg = 8;
     for (let s = 1; s <= nseg; s++) { const u = s / nseg, a = ax * (1 + u * 0.6) + Math.sin(u * 3 + i) * 0.12, b = az * 1.8 * (1 + u * 0.4) + Math.cos(u * 2.2 + i) * 0.1, d = dir0(a, b); p = v3.add(p, v3.mul(d, Lg / nseg)); stem.push(p); }
     const branches = [];
     const growBr = (base, d0, da, bl, nS) => { const br = [base]; let q = base.slice(); const a2 = Math.atan2(d0[0], -d0[1]) + da; for (let s = 1; s <= nS; s++) { const u = s / nS, a = a2 + u * 0.3 * Math.sign(da); q = v3.add(q, [Math.sin(a) * Lg * bl / nS, -Math.cos(a) * Lg * bl / nS, d0[2] * Lg * bl / nS + Math.sin(i + s) * 0.15]); br.push(q); } return br; };
     [[0.42, 0.7 * (i % 2 ? 1 : -1), 0.46], [0.68, -0.8 * (i % 2 ? 1 : -1), 0.34]].forEach(([at, da, bl], j) => {
-      if (j === 1 && i % 3 === 0) return; const k0 = Math.round(at * nseg), base = stem[k0], d0 = nrm3(v3.sub(stem[k0 + 1], stem[k0]));
-      const br = growBr(base, d0, da, bl, 5); branches.push({ pts: br, w: 0.85 });
+      if (j === 1 && (lite || i % 3 === 0)) return; const k0 = Math.round(at * nseg), base = stem[k0], d0 = nrm3(v3.sub(stem[k0 + 1], stem[k0]));
+      const br = growBr(base, d0, da, bl, 5); branches.push({ pts: br, w: lite ? 1.4 : 0.85 }); if (lite) return;
       const d1 = nrm3(v3.sub(br[4], br[3])); branches.push({ pts: growBr(br[3], d1, -da * 0.8, bl * 0.42, 3), w: 0.5 });   // the twiglet
     });
     const dpAvg = proj(stem[Math.floor(nseg / 2)]).dp, bucket = dpAvg < 0.1 ? back : front;
@@ -250,7 +254,7 @@ function crownParts(F_, pal, o) {
       s += LK.ink(d, 0.22, sd, 0.06) + `<path d="${d}" fill="${pal.twig}"/>` + brush(pp.slice(0, Math.ceil(pp.length * 0.8)).map((q) => [q[0] + side * w0 * 0.22, q[1] - 0.12]), w0 * 0.2, 0.05, pal.twigL, 0, sd, `opacity="0.8"`);
       return s;
     };
-    let s = ""; branches.slice().reverse().forEach((b, j) => { s += draw(b.pts, b.w, 300 + i * 10 + j); }); s += draw(stem, 1.35, 200 + i);
+    let s = ""; branches.slice().reverse().forEach((b, j) => { s += draw(b.pts, b.w, 300 + i * 10 + j); }); s += draw(stem, lite ? 2.2 : 1.35, 200 + i);
     // buds at the forks: small dark knobs with a lit tick
     [5, 7].forEach((q) => anc.push(proj(stem[q]).p)); branches.forEach((b) => { if (b.w > 0.6) { anc.push(proj(b.pts[3]).p); anc.push(proj(b.pts[5]).p); } });
     bucket.push(s);
@@ -263,7 +267,7 @@ function crownParts(F_, pal, o) {
     let g = strokeP(`M${pt([0, 0])}L${pt([0, 1.2])}`, 0.35, pal.twig);
     const cp = Array.from({ length: 7 }, (_, q) => [Math.sin(q / 6 * 2.2) * 0.3, 1.1 + q / 6 * L]), cd = LK.taper(cp, 1.55, 0.55, 0.35, i + 600);
     g += `<path d="${cd}" fill="${pal.catkin}" stroke="${INK}" stroke-width="0.18"/>` + clipG(cd, brush(cp.map((p) => [p[0] - 0.55, p[1]]), 0.7, 0.3, pal.catkinS, 0, i + 610) + [0.25, 0.45, 0.65, 0.82].map((v) => { const y0 = 1.1 + v * L; return strokeP(`M${pt([-0.8, y0 - 0.2])}Q${pt([0, y0 + 0.35])} ${pt([0.8, y0 - 0.2])}`, 0.16, pal.catkinS); }).join("") + brush(cp.slice(0, 5).map((p) => [p[0] + 0.35, p[1]]), 0.3, 0.1, pal.goldL, 0, i + 620));
-    cat.push(`<g transform="translate(${F(x)} ${F(y)}) rotate(${F(sw)})">${g}</g>`);
+    cat.push(`<g transform="translate(${F(x)} ${F(y)}) rotate(${F(sw)})${lite ? " scale(1.45)" : ""}">${g}</g>`);
   }
   const cone = []; for (let i = 0; i < 5; i++) { const [x, y] = pick(i, 3), c = mix(pal.twig, pal.catkinS, 0.35); cone.push(`<path d="${lozD(x, y + 1.1, 1.0, 1.4, 10)}" fill="${c}" stroke="${INK}" stroke-width="0.2"/>` + strokeP(`M${pt([x - 0.6, y + 0.8])}l1.1,0.3M${pt([x - 0.6, y + 1.5])}l1.1,0.3`, 0.18, pal.twigL)); }
   const leaf = night < 0.12 ? [0, 1].map((i) => { const [x, y] = pick(i + 7, 4), lc = mix(pal.catkinS, pal.twig, 0.25), r = (i ? 25 : -35) + Math.sin(t * TAU * 0.3 + i) * 6; return `<g transform="translate(${F(x)} ${F(y)}) rotate(${F(r)})"><path d="M0,0Q1.9,0.9 1.9,2.9Q1.6,4.3 0.5,4.6L0,4.1L-0.5,4.6Q-1.7,4.3 -1.9,2.9Q-1.9,0.9 0,0Z" fill="${lc}" stroke="${INK}" stroke-width="0.22"/>${strokeP("M0,0.3L0,4", 0.16, pal.goldS)}</g>`; }) : [];
@@ -408,27 +412,51 @@ function bodyFrame(st) {
   const P = (xs, h, z = 0) => { let hh = h, zz = z; if (h > PH) { const d = h - PH; zz = z * ca + d * sa; hh = PH + d * ca - z * sa; } return [xs * cy + zz * sy, -hh, -xs * sy + zz * cy]; };
   return { P, cy, sy, ca, sa, yaw };
 }
-// one fog tongue of the train: rooted in the gown's lower half, broad and overlapping its neighbours, it drops to the hem height and streams back 300-600 u,
-// waving slowly (t), the tip curls up. Flat steps (no alpha, the half-mist rule): shade body, fog body pushed up, a lit top band, lit / shade streaks.
-function tongueSvg(B, st, i, t, pal, NT) {
-  const seed = (st.seed ?? 0) * 11 + i, L = (st.trainLen ?? 420) * (0.55 + 0.45 * hh(seed * 7.3 + 1)), flow = st.flow ?? 1, ph = t * TAU * 0.5 * flow * 0.33 + i * 0.9;
-  const u = i / (NT - 1), h0 = 56 + hh(seed + 5) * 44, [gw, gb, gc] = gownAt(h0), xs0 = lerp(-gw, gw, u) * 0.8, z0 = gc - gb * 0.2, hEnd = 14 + hh(seed + 2) * 46, wroot = 17 + hh(seed + 9) * 8;
-  const N = 20, amp = 4 + hh(seed + 3) * 7, sS = i % 2 ? 1 : -1, C = [];
-  for (let j = 0; j <= N; j++) {
-    const s = j / N, drop = 1 - (1 - s) ** 2.2, curl = Math.max(0, s - 0.84);
-    C.push(B.P(xs0 * (1 + 0.8 * s) + sS * Math.sin(TAU * 1.1 * s - ph * 1.1) * amp * s + (st.drift ?? 0) * s * 40, lerp(h0, hEnd, drop) + Math.sin(TAU * 1.25 * s - ph) * 7 * s + curl * curl * 520, z0 - L * s ** 1.2));
+// ---- v4 BODY (T-K2, 3 Dec 2026): the body is ONE flowing silhouette built from curves, never per-bone boxes. Helpers in u (screen, y down).
+// crSample: open Catmull-Rom through points of any dimension (per samples per span); normals: n = [-ty, tx] (screen-left when the line runs down);
+// arcS: arc-length parameter 0..1; offEdge: one edge of a curve at half-width w (pinched on the inside of a tight bend so it never loops)
+function crSample(P, per = 6) {
+  const out = [], n = P.length, nd = P[0].length;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n - 1, i + 2)];
+    for (let j = 0; j < per; j++) { const u = j / per, u2 = u * u, u3 = u2 * u, q = []; for (let c = 0; c < nd; c++) q.push(0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3)); out.push(q); }
   }
-  const C2 = C.map((p) => [p[0], p[1]]), wf = (s) => wroot * (1 - 0.75 * s ** 1.6) + 1.2, sub = (a, b) => C2.slice(Math.round(a * N), Math.round(b * N) + 1);
-  const band = (pts, s0, s1, wk, dy, col, ex = "") => { const n = pts.length, sh = pts.map((p, j) => [p[0], p[1] - dy * wf(lerp(s0, s1, j / (n - 1)))]); return `<path d="${smoothD(ribbon(sh, (q) => wf(lerp(s0, s1, q)) * wk, 1), true, 0.35)}" fill="${col}" ${ex}/>`; };
-  let s = band(C2, 0, 1, 1, 0, pal.fogS) + band(C2, 0, 1, 0.78, 0.17, pal.fog) + band(sub(0, 0.8), 0, 0.8, 0.32, 0.3, pal.fogL);
-  if (false) s += brush(sub(0.15, 0.9).map((p, j) => [p[0], p[1] + 0.08 * wf(0.15 + j / 26)]), 0.7, 0.15, pal.fogL, 0.4, seed);
-  if (false) s += brush(sub(0.05, 0.7).map((p, j) => [p[0], p[1] + 0.3 * wf(0.05 + j / 30)]), 0.6, 0.1, pal.fogS, 0.3, seed + 1);
-  return s;
+  out.push(P[n - 1].slice()); return out;
 }
-// sleeve fray: small fog tongues off the drape's hem, streaming down and back, waving (t); flat steps
-function frayTongue(p, dir, len, seed, t, pal) {
-  const pts = [], N = 8; for (let j = 0; j <= N; j++) { const s = j / N; pts.push([p[0] + dir[0] * len * s + Math.sin(s * 3 + seed + t * TAU * 0.25) * 2.2 * s, p[1] + dir[1] * len * s]); }
-  return [[pal.fogS, 1, 1], [pal.fog, 0.8, 0.72], [pal.fogL, 0.55, 0.4]].map(([col, e, w]) => `<path d="${LK.taper(pts.slice(0, Math.round(N * e) + 1), 4 * w, 0.3, 0.8 * w, seed)}" fill="${col}"/>`).join("");
+const tangents = (pts) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; return v2.nrm([b[0] - a[0], b[1] - a[1]]); });
+const arcS = (pts) => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = c[c.length - 1] || 1; return c.map((v) => v / L); };
+function offEdge(pts, ws, e, extra) {
+  const T = tangents(pts), N = pts.length;
+  return pts.map((p, i) => {
+    const n = [-T[i][1], T[i][0]], a = T[Math.max(0, i - 1)], b = T[Math.min(N - 1, i + 1)], dT = [b[0] - a[0], b[1] - a[1]], pa = pts[Math.max(0, i - 1)], pb = pts[Math.min(N - 1, i + 1)];
+    const ds = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) || 1, kap = Math.hypot(dT[0], dT[1]) / ds, inner = Math.sign(dT[0] * n[0] + dT[1] * n[1]) === e;
+    const w = inner && kap > 1e-4 ? Math.min(ws[i], 0.8 / kap) : ws[i], ex = extra ? extra(i) : [0, 0];
+    return [p[0] + n[0] * e * w + ex[0], p[1] + n[1] * e * w + ex[1]];
+  });
+}
+// TRAIN: below the knees the robe turns into broad fog lobes (fogS body, fog pushed up, fogL lit top: flat steps, no alpha), each a fat teardrop that
+// streams back behind the lean and tapers to a curled tip; the lit top edge billows. Roots sit behind the robe's hem. Returns { svg, d } (d = outline for the ink underlay)
+const LOBE_L = [1.0, 0.58, 0.84, 0.44, 0.72, 0.5, 0.64];
+function lobeSvg(B, st, i, NT, t, pal, R) {
+  const seed = (st.seed ?? 0) * 11 + i, L = (st.trainLen ?? 420) * LOBE_L[i % 7] * (0.9 + 0.2 * hh(seed * 7.3 + 1)), ph = t * TAU * 0.5 * (st.flow ?? 1) * 0.33 + i * 0.9;
+  const u = NT > 1 ? i / (NT - 1) : 0.5, xs0 = lerp(-1, 1, u) * R.half * 0.72, h0 = R.h0 + 6 + hh(seed + 5) * 22, z0 = R.z0 + (hh(seed + 8) - 0.5) * R.depth * 0.6;
+  const hEnd = 10 + hh(seed + 2) * 42, Wr = 34 + hh(seed + 9) * 16, N = 14, C = [];
+  for (let j = 0; j <= N; j++) {
+    const s = j / N, drop = 1 - (1 - s) ** 2, curl = Math.max(0, s - 0.8);
+    const p = B.P(xs0 * (1 + 0.7 * s) + Math.sin(TAU * 0.9 * s - ph) * 4 * s + (st.drift ?? 0) * s * 40, lerp(h0, hEnd, drop) + Math.sin(TAU * 1.4 * s - ph) * 9 * s + curl * curl * 140, z0 - L * s ** 1.15);
+    C.push([p[0], p[1]]);
+  }
+  const wf = (s) => (Wr * (0.8 + 0.55 * Math.sin(Math.PI * Math.min(1, s * 1.3))) * (1 - s) ** 0.55 + 5) * (0.3 + 0.7 * sm(s / 0.14));   // round root, fat belly, blunt tip
+  const shape = (wk, lift, s1 = 1, bump = 0) => {
+    const n2 = Math.max(2, Math.round(N * s1)), cl2 = C.slice(0, n2 + 1).map((p, j) => [p[0], p[1] - lift * wf(j / N)]), T = tangents(cl2), top = [], bot = [];
+    const tm = T[Math.floor(cl2.length / 3)], up = -tm[0] < 0 ? -1 : 1;   // n = [-ty, tx]: its y is tx; the top side is fixed once per lobe
+    cl2.forEach((p, j) => { const s = j / N, w = wf(s) * wk / 2, n = [-T[j][1], T[j][0]], b = bump * Math.abs(Math.sin(s * Math.PI * 3.2 + ph * 0.8 + i)) * (1 - s);
+      top.push([p[0] + n[0] * up * (w + b), p[1] + n[1] * up * (w + b)]); bot.push([p[0] - n[0] * up * w, p[1] - n[1] * up * w]); });
+    return LK.smoothPath(top.concat(bot.reverse()), true, 0.45);
+  };
+  const d = shape(1, 0, 1, 3.2);
+  const svg = `<path d="${d}" fill="${pal.fogS}"/><path d="${shape(0.86, 0.1, 0.97, 2.6)}" fill="${pal.fog}"/><path d="${shape(0.5, 0.24, 0.72, 1.8)}" fill="${pal.fogL}"/>` + LK.ink(d, 0.6, seed + 40, 0.3);
+  return { svg, d, z: z0 - L * 0.3, L };
 }
 
 const PRESET = {   // wrist targets: b = torso frame [xs offset sign * v, h, z]
@@ -464,65 +492,87 @@ function solveArm(B, st, sd, spec, x0, y0, k) {
   const C3 = v3.add(E, v3.mul(fa, 44));   // v3: the sleeve covers the forearm to 12 u from the wrist (director fix 1)
   return { S, E, W, C: C3, fs, ang: baseAng + roll, flip: spec.flip ?? (fs[0] >= -0.05 ? 1 : -1), pose: poseName, spec, depth: S[2] };
 }
-// the arm: bare forearm (behind), the trumpet sleeve S -> E -> cuff and its hanging drape as ONE inked union (swelling ink underlay, fills on top), folds
-// painted inside, the drape's hem frays into fog tongues, the cuff mouth shows the violet lining ringed in gold, the bare forearm comes out of it.
-function armSvg(B, st, A, sd, pal, side, who, t) {
-  const { S, E, W, C } = A, rimW = 0.9 * (st.rimW ?? 1), P2 = (p) => [p[0], p[1]], mixp = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], seed = who === "R" ? 31 : 57;
-  let s = paint(ribbon([E, mixp(E, W, 0.5), W].map(P2), [4.4, 3.8, 3.0]), { fill: pal.skin, shade: pal.skinS, side, off: 1.0, rim: pal.rim, rimW: rimW * 0.6, ink: 0.7, seed });
-  const Sp = P2(S), Ep = P2(E), Cp = P2(C), u = v2.nrm([Cp[0] - Ep[0], Cp[1] - Ep[1]]), n0 = [-u[1], u[0]], nLow = n0[1] > 0 ? n0 : (Math.abs(n0[1]) < 0.15 ? [Math.abs(n0[0]), 0] : [-n0[0], -n0[1]]);
-  const cw = 10.5, Cl = [Cp[0] + nLow[0] * cw, Cp[1] + nLow[1] * cw], Cu = [Cp[0] - nLow[0] * cw, Cp[1] - nLow[1] * cw];
-  const hang = Math.max(30, (st.hang ?? 50) * (1 - 0.3 * Math.abs(u[1]))), Q = [lerp(Ep[0], Cp[0], 0.3) + nLow[0] * 4.6, lerp(Ep[1], Cp[1], 0.3) + nLow[1] * 4.6];
-  const sw = Math.sin(t * TAU * 0.5 * (st.flow ?? 1) * 0.33 + seed) * 2.5, D0 = [Cl[0] + u[0] * 2 + 2.5 + sw, Cl[1] + hang];
-  const dCtl = [lerp(Q[0], D0[0], 0.5) + nLow[0] * -3 + (Cl[0] - Q[0]) * 0.12, lerp(Q[1], D0[1], 0.5) - 1 + (Cl[1] - Q[1]) * 0.12];
-  const drape0 = [Q, mixp(Q, Cl, 0.5), Cl, [lerp(Cl[0], D0[0], 0.5) + 1.2, lerp(Cl[1], D0[1], 0.5)], D0, [D0[0] - 4, D0[1] - 2], [D0[0] - 7, D0[1] - 6], dCtl], drape = LK.wob(drape0, seed + 31, 0.5, 6).map((p) => [p.x, p.y]);
-  const cl0 = [Sp, mixp(Sp, Ep, 0.5), Ep, mixp(Ep, Cp, 0.5), Cp], sleeve = LK.wob(ribbon(cl0, [9.5, 11.5, 13.5, 17, cw * 2.1], 0), seed + 30, 0.5, 5).map((p) => [p.x, p.y]);
-  [[D0, 18, 0], [mixp(D0, Q, 0.4), 13, 1], [mixp(D0, Cl, 0.35), 11, 2], [mixp(D0, dCtl, 0.5), 9, 3]].forEach(([p, L, j]) => { s += frayTongue([p[0], p[1] - 1], v2.nrm([-0.3 - 0.2 * j, 1]), L + hh(j * 2.1 + (who === "R" ? 1 : 2)) * 6, j + seed, t, pal); });
-  s += LK.ink(smoothD(drape, true, 0.4), 2.5, seed + 1, 0.25) + LK.ink(smoothD(sleeve, true, 0.3), 2.5, seed + 2, 0.25);
-  const dfold = [0.3, 0.62].map((q, j) => LK.ink(smoothD(sampleQ(mixp(Q, Cl, q), mixp(mixp(Q, Cl, q), D0, 0.5), mixp(D0, dCtl, 0.25 + 0.3 * j), 5), false, 0.5), 0.5, seed + 5 + j, 0.3, pal.robeD)).join("");
-  s += paint(drape, { fill: pal.robe, shade: pal.robeS, side, off: 2, rim: pal.rim, rimW, cols: [pal.robeS, pal.fogL], seed: seed + 3, extra: dfold, ink: 0, ten: 0.4 });
-  const hemG = sampleQ(Cl, [lerp(Cl[0], D0[0], 0.5) + 1.2, lerp(Cl[1], D0[1], 0.5)], D0, 6);
-  const along_ = (k, w0, w1, col, sd2, op) => brush(cl0.map((p, j) => [p[0] + n0[0] * k * [2.4, 2.9, 3.3, 5, 6.5][j], p[1] + n0[1] * k * [2.4, 2.9, 3.3, 5, 6.5][j]]), w0, w1, col, 0.4, sd2, `opacity="${op}"`);
-  s += paint(sleeve, { fill: pal.robe, shade: pal.robeS, side, off: 2.2, rim: pal.rim, rimW, cols: [pal.robeS, pal.robeL], seed: seed + 4, extra: [-0.45, 0.4].map((kk, q) => LK.ink(smoothD([mixp(Sp, Ep, 0.7), [Ep[0] + n0[0] * kk * 3, Ep[1] + n0[1] * kk * 3], [Cp[0] + n0[0] * kk * cw * 1.4, Cp[1] + n0[1] * kk * cw * 1.4]], false, 0.5), 0.5, seed + 9 + q, 0.3, pal.robeD)).join(""), ink: 0, ten: 0.3 });
-  s += brush(hemG.map((p) => [p[0] + 0.3, p[1] + 0.3]), 2.0, 1.2, pal.goldS, 0.2, seed + 15) + brush(hemG, 1.3, 0.7, pal.gold, 0.3, seed + 16);
-  // the cuff mouth: violet lining + gold trim ring with a dark under-edge and a lit tick; then the bare forearm over the lining
-  const mouth = []; for (let q = 0; q < 16; q++) { const th = (q / 16) * TAU; mouth.push([Cp[0] + nLow[0] * cw * Math.cos(th) + u[0] * 2.4 * Math.sin(th), Cp[1] + nLow[1] * cw * Math.cos(th) + u[1] * 2.4 * Math.sin(th)]); }
-  const md = smoothD(mouth, true, 0.5);
-  s += `<path d="${md}" fill="${pal.lining}"/>` + clipG(md, LK.patches(bbox(mouth), [pal.liningL], seed + 12, 2, 0.5)) + "";
-  s += paint(ribbon([Cp, mixp(Cp, P2(W), 0.5), P2(W)], [4.0, 3.5, 3.0]), { fill: pal.skin, shade: pal.skinS, side, off: 1.0, rim: pal.rim, rimW: rimW * 0.6, ink: 0.7, seed: seed + 14 });
-  return s;
+// SLEEVE (v4): ONE bell sleeve along a smooth curve shoulder -> rig elbow -> cuff (12 u before the wrist), 18 u wide at the shoulder to 34 u at the cuff;
+// the lower edge sags with gravity (up to 30 u under a level forearm) and hangs as a drape; an open wavy cuff hem with the violet lining inside and gold
+// trim; the bare forearm (the last 12 u) and the hand come out of it. Fill robe, a shade band along the drape, a moon-lit stroke on the top edge, 2 folds
+// that follow the curve into the sag. No ink at the shoulder root (the sleeve grows out of the robe). Returns { svg, d } (d = fill outline for the underlay)
+function sleeveSvg(B, st, A, sd, pal, side, who, t, cx0) {
+  const { S, E, C, W } = A, seed = who === "R" ? 31 : 57, ph = t * TAU * 0.5 * (st.flow ?? 1) * 0.33 + seed, rimW = st.rimW ?? 1;
+  const cl0 = crSample([S, E, C].map((p) => [p[0], p[1]]), 7), s = arcS(cl0), N = cl0.length, T = tangents(cl0), fa = T[N - 1];
+  const nE = [-fa[1], fa[0]]; let sg = nE[1] >= 0 ? 1 : -1;
+  if (Math.abs(nE[1]) < 0.3) sg = Math.sign(nE[0] * (C[0] - cx0)) || 1;   // a hanging arm: the bell opens away from the body
+  const hz = cl(1.1 - Math.abs(fa[1]) * 1.15), sagMax = (st.sleeveSag ?? 30) * hz * (1 + 0.12 * Math.sin(ph)), sag = (q) => sagMax * sm((q - 0.25) / 0.75);
+  const ws = s.map((q) => lerp(9, 17, q ** 2));
+  const flare = (q) => (1 - hz) * 11 * sm((q - 0.35) / 0.65), nOut = [nE[0] * sg, nE[1] * sg];   // a hanging arm: the bell flares out (trumpet), no sag
+  const UP = offEdge(cl0, ws, -sg), LO = offEdge(cl0, ws, sg, (i) => [Math.sin(ph + s[i] * 4) * 0.8 * s[i] + nOut[0] * flare(s[i]), sag(s[i]) + nOut[1] * flare(s[i])]);
+  const Ue = UP[N - 1], Le = LO[N - 1], hem = [];
+  for (let j = 0; j <= 8; j++) { const u = j / 8, bw = 2.6 * Math.sin(Math.PI * u) + 2.2 * Math.sin(u * 3 * Math.PI + ph * 0.7) * Math.sin(Math.PI * u); hem.push([lerp(Ue[0], Le[0], u) + fa[0] * bw, lerp(Ue[1], Le[1], u) + fa[1] * bw]); }
+  const t0 = T[0], cap = [S[0] - t0[0] * ws[0] * 0.85, S[1] - t0[1] * ws[0] * 0.85];
+  const outline = [...UP, ...hem.slice(1, -1), ...LO.slice().reverse(), cap], d = LK.smoothPath(outline, true, 0.5);
+  const k0 = Math.max(1, Math.round(N * 0.22)), inkD = LK.smoothPath([...UP.slice(k0), ...hem.slice(1, -1), ...LO.slice(k0).reverse()], false, 0.5);
+  // inside the clip: shade band along the drape, moon-lit stroke along the top, 2 folds into the sag, the lining at the mouth
+  const shadeIn = offEdge(cl0, ws.map((w) => w * 0.15), sg, (i) => [0, sag(s[i]) * 0.55]);
+  let inner = `<path d="${LK.smoothPath([...LO.slice(k0 - 1), ...shadeIn.slice(k0 - 1).reverse()], true, 0.4)}" fill="${mix(pal.robe, pal.robeS, side * sg * fa[0] > 0 ? 0.55 : 0.8)}"/>`;
+  inner += `<path d="${LK.taper(offEdge(cl0, ws.map((w) => w - 2), -sg).slice(1, N - 1), 3.2, 1.0, 0.8, seed + 3)}" fill="${pal.robeL}"/>`;
+  [0.42, 0.78].forEach((f, q) => { const fl2 = offEdge(cl0, ws.map((w) => w * f), sg, (i) => [0, sag(s[i]) * f * 0.85]).slice(Math.round(N * (0.35 + 0.1 * q)), N - 1); if (fl2.length > 2) inner += LK.ink(LK.smoothPath(fl2, false, 0.5), 0.55, seed + 5 + q, 0.3, pal.robeD); });
+  const lin = hem.map((p) => [p[0] - fa[0] * 7, p[1] - fa[1] * 7]), linD = LK.smoothPath([...hem, ...lin.slice().reverse()], true, 0.4);
+  inner += `<path d="${linD}" fill="${pal.lining}"/><path d="${LK.taper(lin.slice(1, 6).map((p) => [p[0] + fa[0] * 2.5, p[1] + fa[1] * 2.5]), 2.4, 1.2, 0.5, seed + 7)}" fill="${pal.liningL}"/>`;
+  let svg = `<path d="${d}" fill="${pal.robe}"/>` + clipG(d, inner) + LK.ink(inkD, 0.85, seed + 1, 0.3);
+  // the bare forearm (12 u) out of the cuff, then the gold trim on the hem over its root
+  const Cp = [C[0] - fa[0] * 3, C[1] - fa[1] * 3], Wp = [W[0], W[1]];
+  svg += paint(ribbon([Cp, [lerp(Cp[0], Wp[0], 0.5), lerp(Cp[1], Wp[1], 0.5)], Wp], [4.2, 3.7, 3.1]), { fill: pal.skin, shade: pal.skinS, side, off: 1.0, rim: pal.rim, rimW: rimW * 0.6, ink: 0.7, seed: seed + 14 });
+  svg += brush(hem.map((p) => [p[0] + 0.3, p[1] + 0.4]), 2.6, 1.8, pal.goldS, 0.3, seed + 15) + brush(hem, 1.7, 1.2, pal.gold, 0.4, seed + 16) + brush(hem.slice(0, 4).map((p) => [p[0] - 0.3, p[1] - 0.3]), 0.5, 0.2, pal.goldL, 0.1, seed + 17);
+  return { svg, d };
 }
 
-// the robe: ONE mass from the shoulders to the hem, the convex hull of the torso ellipses (tipped with the lean) and the gown ellipses (sweeping back),
-// so it reads as a tall bell that follows the lean. Solid moon-white fill, a shade crescent away from the moon, 2-3 tone patches, 6 swelling fold lines
-// (LK.ink, robeD), the lower third stepping down in wavy flat bands to fog (robe -> 40 % -> 75 % -> fog), a heavy outer ink so he separates from the sky.
-// Front: the violet lining V, the gold-trimmed opening, gold leaves, the moonstone clasp; the gold sash at the mist line.
-const TORSO = [[209.5, 5.2, 4], [206, 10.5, 5.2], [202.5, 16.8, 6.4], [192, 17.2, 7.2], [176, 18, 7.6], [160, 19, 8], [150, 20, 8.4]];
-const GOWN = [[150, 20, 8.4, 0], [128, 21.5, 9, -3], [105, 23, 10, -8], [82, 24, 11, -15], [60, 24, 11.5, -26], [44, 21, 10.5, -38]];   // [h, half-width, half-depth, z centre]
-const gownAt = (h) => { let i = 0; while (i < GOWN.length - 2 && GOWN[i + 1][0] > h) i++; const a = GOWN[i], b = GOWN[i + 1], u = cl((a[0] - h) / (a[0] - b[0]), 0, 1.4); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)]; };
-const profAt = (h) => { if (h <= PH) return gownAt(h); let i = 0; while (i < TORSO.length - 2 && TORSO[i + 1][0] > h) i++; const a = TORSO[i], b = TORSO[i + 1], u = cl((a[0] - h) / (a[0] - b[0])); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u), 0]; };
-function robeSvg(B, pal, st, side, t) {
-  const pts = [], ph = t * TAU * 0.5 * (st.flow ?? 1) * 0.33;
-  for (const [h, w, b] of TORSO.slice(2)) for (let j = 0; j < 20; j++) { const a = (j / 20) * TAU, p = B.P(Math.cos(a) * w, h, Math.sin(a) * b); pts.push([p[0], p[1]]); }
-  for (const [h, w, b, c] of GOWN) for (let j = 0; j < 24; j++) { const a = (j / 24) * TAU, sw = Math.sin(ph + h * 0.05) * 2.2 * (1 - h / 150), p = B.P(Math.cos(a) * w + sw, h, c + Math.sin(a) * b); pts.push([p[0], p[1]]); }
-  const hull = LK.wob(resampleHull(hull2(pts), 48), 157, 0.7, 8).map((p) => [p.x, p.y]), bx = bbox(hull), sy = (h) => B.P(0, h, gownAt(h)[2])[1];
-  const wavy = (h, col, seed) => { const y0 = sy(h), q = []; for (let i = 0; i <= 10; i++) { const x = lerp(bx[0] - 4, bx[2] + 4, i / 10); q.push([x, y0 + Math.sin(i * 1.3 + seed + ph) * 3.2 + (hh(seed + i) - 0.5) * 2.5]); } q.push([bx[2] + 4, bx[3] + 9], [bx[0] - 4, bx[3] + 9]); return `<path d="${smoothD(q, true, 0.3)}" fill="${col}"/>` + brush(q.slice(0, 11).map((p) => [p[0], p[1] + 0.8]), 1.2, 1.2, pal.fogL, 0.6, seed + 5); };
-  let extra = wavy(112, mix(pal.robe, pal.fog, 0.4), 3) + wavy(92, mix(pal.robe, pal.fog, 0.75), 7) + wavy(74, pal.fog, 11);
-  [[-0.78, 196, 70], [-0.42, 176, 96], [-0.1, 145, 60], [0.22, 188, 84], [0.5, 166, 64], [0.8, 192, 100]].forEach(([uu, h0, h1], q) => {
-    const line = Array.from({ length: 7 }, (_, j) => { const h = lerp(h0, h1, j / 6), [w, b, c] = profAt(h), u2 = uu * lerp(0.75, 1, j / 6) + Math.sin(j * 1.3 + q) * 0.03, p = B.P(u2 * w, h, c + b * 0.85 * Math.sqrt(Math.max(0, 1 - u2 * u2))); return [p[0], p[1]]; });
-    extra += LK.ink(smoothD(line, false, 0.5), 0.55, 190 + q, 0.3, pal.robeD);
+// ROBE (v4): ONE closed smooth path round a SPINE CURVE (neck -> chest -> waist -> hips -> knees, the torso tipped with the lean, the skirt sweeping back
+// behind it) with a width profile (shoulders 70 u, waist 52, knees 112; the side view sees the depth column). The trailing edge billows (seeded, slow with t);
+// the hem is scalloped. Inside: a hand-cut kRobeS shade shape on the side away from the moon, a pale moon-lit leaf on the lit side, one mid-tone leaf low,
+// 5 swelling fold lines that follow the spine, a moon rim; the bottom steps down to fog (2 wavy flat bands). Gold only on the sash (and collar, sleeve hems).
+// Front views: the violet lining V and the moonstone clasp at the collar. Returns { svg, d, root } (root = where the train lobes start)
+const WP = [[216, 12, 10], [206, 44, 30], [197, 70, 42], [180, 62, 40], [150, 52, 38], [118, 72, 58], [88, 98, 84], [62, 112, 100]];   // [h, width, depth] u
+const wpAt = (h) => { if (h >= WP[0][0]) return WP[0]; let i = 0; while (i < WP.length - 2 && WP[i + 1][0] > h) i++; const a = WP[i], b = WP[i + 1], u = cl((a[0] - h) / (a[0] - b[0])); return [h, lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; };
+const SPINE_H = [216, 204, 190, 172, 150, 124, 100, 80, 62];
+function robeSvg(B, pal, st, side, t, sgn) {
+  const ph = t * TAU * 0.5 * (st.flow ?? 1) * 0.33, lk = cl((st.lean ?? 0) / 28), back = 20 + 30 * lk, zc = (h) => h >= PH ? 0 : -back * ((PH - h) / (PH - 62)) ** 1.5;
+  const sp = crSample(SPINE_H.map((h) => { const p = B.P(0, h, zc(h)); return [p[0], p[1], h]; }), 3), s = arcS(sp), N = sp.length, T = tangents(sp);
+  const hw = sp.map((p) => { const [, w, dd] = wpAt(p[2]); return 0.5 * Math.hypot(w * B.cy, dd * B.sy); });
+  const bill = (e) => (i) => { const q = s[i], n = [-T[i][1], T[i][0]], b = e === sgn ? (1.5 + 9 * q ** 1.6) * (0.55 + 0.45 * Math.sin(ph + q * 4.2 + 1.3)) + 2.2 * Math.sin(q * 11 + ph * 1.4) * q : 1.2 * Math.sin(q * 7 + ph + 2) * q; return [n[0] * e * b, n[1] * e * b]; };
+  const EP = offEdge(sp, hw, 1, bill(1)), EM = offEdge(sp, hw, -1, bill(-1)), tE = T[N - 1], hem = [];
+  for (let j = 1; j < 12; j++) { const u = j / 12, a = lerp(EP[N - 1][0], EM[N - 1][0], u), b = lerp(EP[N - 1][1], EM[N - 1][1], u), dn = 4 + 6 * Math.abs(Math.sin(u * 3 * Math.PI + 0.4 + ph * 0.5)); hem.push([a + tE[0] * dn, b + tE[1] * dn]); }
+  const outline = [...EP, ...hem, ...EM.slice().reverse()], d = LK.smoothPath(outline, true, 0.5), bx = bbox(outline);
+  const at = (h) => { let i = 0; while (i < N - 1 && sp[i + 1][2] > h) i++; return i; }, eS = side >= 0 ? 1 : -1, eL = -eS;
+  // tone shapes (hand-cut, following the spine): shade on the side away from the moon, lit leaf on the moon side, a mid leaf low in the skirt
+  const band = (e, i0, i1, fr, out = 6, col) => { const o = [], inn = []; for (let i = i0; i <= i1; i++) { const n = [-T[i][1], T[i][0]], q = (i - i0) / Math.max(1, i1 - i0), f = fr(q, i); o.push([sp[i][0] + n[0] * e * (hw[i] + out), sp[i][1] + n[1] * e * (hw[i] + out)]); inn.push([sp[i][0] + n[0] * e * hw[i] * (1 - 2 * f), sp[i][1] + n[1] * e * hw[i] * (1 - 2 * f)]); } return `<path d="${LK.smoothPath(o.concat(inn.reverse()), true, 0.45)}" fill="${col}"/>`; };
+  let inner = band(eS, 0, N - 1, (q, i) => 0.26 + 0.12 * q + 0.05 * Math.sin(i * 1.7 + 1), 8, mix(pal.robe, pal.robeS, 0.72));
+  inner += band(eS, at(170), N - 1, (q) => 0.09 * Math.sin(Math.PI * q) + 0.02, 8, pal.robeS);
+  inner += band(eL, 1, at(110), (q) => 0.02 + 0.2 * Math.sin(Math.PI * q) ** 0.8, 2, pal.robeL);
+  { const i0 = at(128), i1 = N - 1, o = [], inn = []; for (let i = i0; i <= i1; i++) { const n = [-T[i][1], T[i][0]], q = (i - i0) / (i1 - i0), w = hw[i] * (0.05 + 0.22 * Math.sin(Math.PI * Math.min(1, q * 1.1))); o.push([sp[i][0] + n[0] * (w + hw[i] * 0.1), sp[i][1] + n[1] * (w + hw[i] * 0.1)]); inn.push([sp[i][0] - n[0] * (w - hw[i] * 0.1), sp[i][1] - n[1] * (w - hw[i] * 0.1)]); } inner += `<path d="${LK.smoothPath(o.concat(inn.reverse()), true, 0.45)}" fill="${mix(pal.robe, pal.robeS, 0.3)}"/>`; }
+  // folds: swelling ink lines that follow the spine (2 from the shoulder over the chest, 3 from the sash into the skirt, spreading)
+  [[-0.35, -0.5, 172, 200], [0.32, 0.45, 174, 202], [-0.08, -0.62, 66, 146], [0.1, 0.12, 74, 144], [0.2, 0.66, 64, 146]].forEach(([u0, u1, hLo, hHi], q) => {
+    const i0 = at(hHi), i1 = at(hLo), L = []; for (let i = i0; i <= i1; i++) { const n = [-T[i][1], T[i][0]], f = lerp(u0, u1, (i - i0) / Math.max(1, i1 - i0)) * sgn, b = bill(Math.sign(f) || 1)(i), bk = Math.abs(f); L.push([sp[i][0] + n[0] * hw[i] * f + b[0] * bk, sp[i][1] + n[1] * hw[i] * f + b[1] * bk]); }
+    if (L.length > 2) inner += LK.ink(LK.smoothPath(L, false, 0.5), q < 2 ? 0.6 : 0.75, 190 + q, 0.3, pal.robeD);
   });
-  let s = paint(hull, { fill: pal.robe, shade: pal.robeS, side, off: 3.2, rim: pal.rim, rimW: 1.4 * (st.rimW ?? 1), cols: [pal.robeL, pal.robeS], np: 3, pa: 0.22, seed: 155, extra, ink: 1.25, kd: 0.3, ten: 0.4 });
+  // the bottom steps down to fog: two wavy flat bands across the skirt (robe -> lit fog -> fog), then the moon rim inside the lit edge
+  const step = (h, col, sd) => { const i = at(h), n = [-T[i][1], T[i][0]], t2 = T[i], q = []; for (let j = 0; j <= 10; j++) { const u = lerp(-1.4, 1.4, j / 10) * hw[i]; q.push([sp[i][0] + n[0] * u + t2[0] * (Math.sin(j * 1.3 + sd + ph) * 3 + (hh(sd + j) - 0.5) * 2.5), sp[i][1] + n[1] * u + t2[1] * (Math.sin(j * 1.3 + sd + ph) * 3 + (hh(sd + j) - 0.5) * 2.5)]); } const fwd = (p) => [p[0] + t2[0] * 140, p[1] + t2[1] * 140]; return `<path d="${LK.smoothPath([...q, fwd(q[10]), fwd(q[0])], true, 0.3)}" fill="${col}"/>`; };
+  inner += step(92, mix(pal.robe, pal.fogL, 0.55), 3) + step(75, mix(pal.fogL, pal.fog, 0.3), 7);
+  inner += `<path fill-rule="evenodd" d="M${F(bx[0] - 60)},${F(bx[1] - 60)}H${F(bx[2] + 60)}V${F(bx[3] + 60)}H${F(bx[0] - 60)}Z ${LK.smoothPath(outline.map((p) => [p[0] - side * 1.4, p[1] + 0.5]), true, 0.5)}" fill="${pal.rim}" opacity="${F(0.8 * (st.rimW ?? 1))}"/>`;
+  // the sash at the mist line: a gold band round the waist (clipped to the robe) and one tail hanging at the front
+  const iw = at(PH), nw = [-T[iw][1], T[iw][0]], tw = T[iw], sash = [];
+  for (let j = 0; j <= 8; j++) { const u = lerp(-1.15, 1.15, j / 8), dip = 3.2 * Math.cos(u * Math.PI / 2.3) * Math.abs(B.cy); sash.push([sp[iw][0] + nw[0] * hw[iw] * u + tw[0] * dip, sp[iw][1] + nw[1] * hw[iw] * u + tw[1] * dip]); }
+  inner += brush(sash.map((p) => [p[0] + tw[0] * 0.8, p[1] + tw[1] * 0.8]), 6.2, 6.2, pal.goldS, 0.6, 180) + brush(sash, 4.4, 4.4, pal.gold, 0.6, 181) + brush(sash.slice(2, 6).map((p) => [p[0] - tw[0] * 1.2, p[1] - tw[1] * 1.2]), 0.9, 0.5, pal.goldL, 0.2, 182);
+  const uf = -sgn * (0.25 + 0.5 * Math.abs(B.sy)), tr0 = [sp[iw][0] + nw[0] * hw[iw] * uf, sp[iw][1] + nw[1] * hw[iw] * uf], sw = Math.sin(ph * 1.2 + 0.7) * 2.5;
+  const tail = [tr0, [tr0[0] + tw[0] * 10 + sw * 0.5, tr0[1] + tw[1] * 10], [tr0[0] + tw[0] * 22 + sw - sgn * 3, tr0[1] + tw[1] * 22]];
+  if (Math.abs(B.cy) > 0.6) inner += brush(tail.map((p) => [p[0] + 0.5, p[1] + 0.3]), 5.2, 3.4, pal.goldS, 0.6, 183) + brush(tail, 3.8, 2.4, pal.gold, 0.5, 184);
+  let svg = `<path d="${d}" fill="${pal.robe}"/>` + clipG(d, inner) + LK.ink(d, 0.9, 157, 0.3);
   if (B.cy > 0.25) {
-    const fz = (h) => B.P(0, h, profAt(h)[1] * 0.92), c0 = fz(206), tip = fz(168), wv = 5.6 * B.cy, Lv = [c0[0] - wv, c0[1] + 1], Rv = [c0[0] + wv, c0[1] + 1];
-    s += `<path d="${smoothD([Lv, Rv, [tip[0], tip[1]]], true, 0.1)}" fill="${pal.lining}"/>`;
-    const seam = [Lv, [tip[0], tip[1]], ...[160, 152].map((h) => { const p = fz(h); return [p[0], p[1]]; })], seam2 = [Rv, [tip[0], tip[1]]];
-    for (const sm2 of [seam, seam2]) s += brush(sm2.map((p) => [p[0] + 0.25, p[1] + 0.3]), 1.9, 1.9, pal.goldS, 0.2, 251) + brush(sm2, 1.3, 1.3, pal.gold, 0.25, 252);
-    for (let q = 1; q < 6; q++) { const p = [lerp(Lv[0], tip[0], q / 6), lerp(Lv[1], tip[1], q / 6)], dd = q % 2 ? 1 : -1; s += `<path d="${lozD(p[0] + dd * 1.3, p[1], 1.1, 0.5, dd * 35)}" fill="${pal.gold}" stroke="${pal.goldS}" stroke-width="0.2"/>`; }
-    s += `<path d="${lozD(c0[0], c0[1] + 3.2, 2.0, 2.6, 0)}" fill="${pal.gold}" stroke="${INK}" stroke-width="0.4"/><path d="${lozD(c0[0], c0[1] + 3.2, 1.1, 1.5, 0)}" fill="${pal.eye}"/><path d="${lozD(c0[0] + side * 0.35, c0[1] + 2.6, 0.35, 0.5, 0)}" fill="${pal.teeth}"/>`;
+    const fz = (h) => B.P(0, h, wpAt(h)[2] * 0.45), c0 = fz(206), tip = fz(176), wv = 6.5 * B.cy, Lv = [c0[0] - wv, c0[1] + 1], Rv = [c0[0] + wv, c0[1] + 1];
+    const vd = LK.smoothPath([Lv, Rv, [tip[0], tip[1]]], true, 0.1);
+    svg += `<path d="${vd}" fill="${pal.lining}"/>` + LK.ink(vd, 0.55, 251, 0.2);
+    svg += `<path d="${lozD(c0[0], c0[1] + 3.2, 2.0, 2.6, 0)}" fill="${pal.gold}" stroke="${INK}" stroke-width="0.4"/><path d="${lozD(c0[0], c0[1] + 3.2, 1.1, 1.5, 0)}" fill="${pal.eye}"/><path d="${lozD(c0[0] + side * 0.35, c0[1] + 2.6, 0.35, 0.5, 0)}" fill="${pal.teeth}"/>`;
   }
-  const arc = []; for (let j = 0; j <= 12; j++) { const a = (j / 12) * Math.PI, p = B.P(-Math.cos(a) * 20.3, 149 - Math.sin(a) * 1.2, Math.sin(a) * 8.8); if (p[2] > -2) arc.push([p[0], p[1]]); }
-  if (arc.length > 2) s += brush(arc.map((p) => [p[0], p[1] + 0.6]), 3.2, 3.2, pal.goldS, 0.5, 180) + brush(arc, 2.2, 2.2, pal.gold, 0.6, 181) + brush(arc.slice(1, Math.ceil(arc.length / 2)).map((p) => [p[0], p[1] - 0.6]), 0.6, 0.3, pal.goldL, 0.2, 182);
-  return s;
+  const [, wH, dH] = wpAt(70);
+  return { svg, d, root: { h0: 68, z0: zc(70), half: wH / 2, depth: dH } };
 }
 // the stand collar behind the head, flaring to h 231: violet lining inside (seen from the front), robe outside (seen from behind), a gold edge that swells
 function collarSvg(B, pal, st, side) {
@@ -530,11 +580,15 @@ function collarSvg(B, pal, st, side) {
   for (let q = 0; q <= 12; q++) { const th = (q / 12) * Math.PI; top.push(B.P(-13.6 * Math.cos(th), 231 - 2.5 * Math.sin(th) ** 2, -7 * Math.sin(th) + 1.2)); bot.push(B.P(-8.4 * Math.cos(th), 206.5, -4.3 * Math.sin(th) + 0.8)); }
   const T2 = top.map((p) => [p[0], p[1]]), B2 = bot.map((p) => [p[0], p[1]]), outline = T2.concat(B2.slice().reverse()), inside = B.cy > -0.05;
   const ribs = inside ? [0.2, 0.4, 0.6, 0.8].map((uu, j) => { const i = Math.round(uu * 12); return brush([B2[i], T2[i]], 0.2, 0.7, pal.liningL, 0.3, 120 + j, `opacity="0.7"`); }).join("") : "";
-  return paint(outline, { fill: inside ? pal.lining : pal.robe, shade: inside ? mix(pal.lining, INK, 0.35) : pal.robeS, side, off: 2.4, rim: pal.rim, rimW: inside ? 0 : 1.2, cols: inside ? [pal.liningL] : [pal.robeS, pal.robeL], seed: 110, extra: ribs, ink: 0.9, ten: 0.3 })
+  const svg = paint(outline, { fill: inside ? pal.lining : pal.robe, shade: inside ? mix(pal.lining, INK, 0.35) : pal.robeS, side, off: 2.4, rim: pal.rim, rimW: inside ? 0 : 1.2, cols: inside ? [pal.liningL] : [pal.robeS, pal.robeL], seed: 110, extra: ribs, ink: 0.9, ten: 0.3 })
     + brush(T2.map((p) => [p[0], p[1] + 0.5]), 2.2, 1.6, pal.goldS, 0.4, 112) + brush(T2, 1.5, 1.1, pal.gold, 0.5, 113) + brush(T2.slice(1, 6).map((p) => [p[0], p[1] - 0.3]), 0.45, 0.2, pal.goldL, 0.2, 114);
+  return { svg, d: smoothD(outline, true, 0.3) };
 }
 
 // ================================================================ EK.king
+// v4 layers, back to front: halo, ONE heavy ink underlay round the whole figure (robe + sleeves + collar + head heavy, train lobes lighter: the union's
+// outer contour gets the heavy line, every inner overlap only its own thin ink), back fog lobes, far sleeve, back hair, collar, robe, front lobes, neck,
+// front hair, near sleeve + hand, head.
 export function king(st = {}, t = 0) {
   const x = st.x ?? 540, y = st.y ?? 1700, k = st.k ?? 3, pal = palette(st), B = bodyFrame(st), side = st.rim ?? 1;
   const crane = st.crane ?? cl((st.lean ?? 0) / 28), tilt = st.tilt ?? 0, S3 = { ...st, rim: side };
@@ -542,25 +596,25 @@ export function king(st = {}, t = 0) {
   const HC = B.P(0, hc.h, hc.z), Hd = [HC[0], HC[1]];
   const hyaw = (st.yaw ?? 40) + (st.headYaw ?? 0), pitch = st.pitch ?? 45 * crane;
   const hst = { ...S3, hyaw, yaw: hyaw, pitch, tilt, cold: pal.cold, night: pal.night };
-  const H = headLocal(hst, pal, t), F_ = H.F_, cr = crownParts(F_, pal, { night: pal.night, side, seed: st.seed ?? 0, t, flow: st.flow });
+  const H = headLocal(hst, pal, t), F_ = H.F_, cr = crownParts(F_, pal, { night: pal.night, side, seed: st.seed ?? 0, t, flow: st.flow, lite: st.crownLite ?? (k < 6) });
   const waistY = -PH, sgn = B.sy >= 0 ? 1 : -1;
   const locks = hairLocks({ ...hst, hairDrift: (st.hairDrift ?? 5) * -sgn, trainSign: -sgn, flow: st.flow ?? 1, tilt }, pal, F_, Hd, waistY + (st.hairEndDy ?? 6), t);
   const lockBack = locks.filter((L) => L.depth < 0.1).map((L) => lockSvg(L, pal, side)).join(""), lockFront = locks.filter((L) => L.depth >= 0.1).map((L) => lockSvg(L, pal, side)).join("");
-  // arms
-  const sdR = -1, sdL = 1, aR = solveArm(B, st, sdR, st.armR ?? {}, x, y, k), aL = solveArm(B, st, sdL, st.armL ?? { pose: "hang" }, x, y, k);
+  // arms (the rig is unchanged: same shoulder, elbow, wrist; the sleeve is a curve through them)
+  const sdR = -1, sdL = 1, aR = solveArm(B, st, sdR, st.armR ?? {}, x, y, k), aL = solveArm(B, st, sdL, st.armL ?? { pose: "hang" }, x, y, k), cx0 = B.P(0, PH, 0)[0];
   const arms = [[aR, sdR, "R"], [aL, sdL, "L"]].map(([A, sd, who]) => {
     const pose = A.pose, [lx, ly] = moonLocal(A.ang, side), hpar = { pose, gripR: A.spec.gripR ?? 4, flip: A.flip, side, rim: st.rimW ?? 1.0, rimCol: st.rimCol, ink: 1, tipCol: A.spec.tipCol, lx, ly };
     const hs = handShape(hpar), a = A.ang * D, at = (p) => [A.W[0] + p[0] * Math.cos(a) - p[1] * Math.sin(a), A.W[1] + p[0] * Math.sin(a) + p[1] * Math.cos(a)];
     const hcn = at([0, -14]), halo = st.halo === 0 ? "" : LK.lightBlobs(hcn[0], hcn[1], [16, 11], pal.halo, [0.06, 0.07], who === "R" ? 21 : 23, 1);
     const hand = `<g transform="translate(${F(A.W[0])} ${F(A.W[1])}) rotate(${F(A.ang)})">${handSvg(hs, hpar, pal)}</g>`;
-    const arm = halo + armSvg(B, st, A, sd, pal, side, who, t) + hand, px = (p) => [x + p[0] * k, y + p[1] * k];
+    const sl = sleeveSvg(B, st, A, sd, pal, side, who, t, cx0), px = (p) => [x + p[0] * k, y + p[1] * k];
     A.tip = at(hs.tip); A.grip = at(hs.grip);
     if (st.log !== 0) {
       const midX = x + B.P(0, SH_H, 0)[0] * k;
       logArm({ owner: "king." + who, shoulder: px(A.S), elbow: px(A.E), wrist: px(A.W), k: 1, headH: 28 * k, headW: 19 * k, handLen: 30 * k, sleeveW: 9 * k, cuff: px(A.W), glove: px(A.W), midX, side: Math.abs(B.sy) > 0.7, fore: 1 });
       logHand({ owner: "king." + who, wrist: px(A.W), tip: px(A.tip), grip: px(A.grip), pose, k: 1, o: [0, 0], headH: 28 * k, arm: true, holds: A.spec.holds, reach: A.spec.reach, touch: A.spec.touch });
     }
-    return { A, svg: arm, who };
+    return { A, svg: halo + sl.svg + hand, d: sl.d, who };
   });
   const far = arms.filter((a) => a.A.depth < -0.3), near = arms.filter((a) => a.A.depth >= -0.3);
   // neck: base at the collar to the chin, too long, two tendons and a shade down the far side
@@ -570,40 +624,47 @@ export function king(st = {}, t = 0) {
   const np = neckPoints({ base: { x: base[0], y: base[1] }, head: headO, rot: tilt, scale: 1, jaw: 13 });
   const tendons = [-1, 1].map((q) => brush([[base[0] + q * 1.4, base[1]], [lerp(base[0], np.tx, 0.5) + q * 0.9, lerp(base[1], np.ty, 0.5)], [np.tx + q * 1.1, np.ty]], 0.7, 0.25, pal.hollow, 0.3, 140 + q)).join("") + brush([[base[0] - side * 2.6, base[1]], [np.tx - side * 1.9, np.ty]], 1.2, 0.8, pal.skinS, 0.3, 143, `opacity="0.8"`);
   if (st.log !== 0) logHead({ owner: "king", head: [x + Hd[0] * k, y + Hd[1] * k], rot: tilt, headH: 28 * k, headW: 19 * k, jaw: [x + chin[0] * k, y + chin[1] * k], neckTop: [x + np.tx * k, y + np.ty * k], neckBase: [x + base[0] * k, y + base[1] * k], k: 1, view: Math.abs(F_.sy) > 0.7 ? "side" : F_.cy < -0.5 ? "back" : "front", hidden: false });
-  const hcap = hairCap(F_, pal, hst);
-  const headG = `<g transform="translate(${F(Hd[0])} ${F(Hd[1])}) rotate(${F(tilt)})">${cr.back}${H.skin}${hcap}${H.outline}${H.feat}${cr.front}</g>`;
-  // the fog column under the robe (behind the tongues), the train: tongues behind the robe, then the robe, then the tongues that ARE its lower body
-  const skirtUnused = (() => { const L1 = [], R1 = []; for (let q = 0; q <= 8; q++) { const h = PH - q * (PH - 24) / 8, w = lerp(14, 8, (q / 8) ** 0.8) + Math.sin(q * 1.7 + t) * 0.8; L1.push(B.P(-w, h, 0)); R1.push(B.P(w, h, 0)); } const pts = L1.map((p) => [p[0], p[1]]).concat(R1.reverse().map((p) => [p[0], p[1]])); return paint(pts, { fill: pal.fog, shade: pal.fogS, side, off: 3, cols: [pal.fogL, pal.fogS], seed: 150, ink: 0, ten: 0.4 }); })();
-  const NT = 7, order = Array.from({ length: NT }, (_, i) => i), tz = (i) => B.P(lerp(-18, 18, i / (NT - 1)), 90, -15)[2];
-  const backT = [], frontT = order.filter((i) => !backT.includes(i)).sort((p, q) => tz(p) - tz(q));
+  const hcap = hairCap(F_, pal, hst), hT = `translate(${F(Hd[0])} ${F(Hd[1])}) rotate(${F(tilt)})`;
+  const headG = `<g transform="${hT}">${cr.back}${H.skin}${hcap}${H.outline}${H.feat}${cr.front}</g>`;
+  // robe, collar, train lobes (sorted back to front by depth; the two nearest short ones lap over the robe's hem)
+  const robe = robeSvg(B, pal, st, side, t, sgn), collar = collarSvg(B, pal, st, side), NT = st.lobes ?? 6;
+  const lobes = Array.from({ length: NT }, (_, i) => lobeSvg(B, st, i, NT, t, pal, robe.root)).map((l, i) => ({ ...l, i })).sort((p, q) => p.z - q.z);
+  const frontL = lobes.slice().sort((p, q) => p.L - q.L).slice(0, 2).map((l) => l.i), lobesBack = lobes.filter((l) => !frontL.includes(l.i)), lobesFront = lobes.filter((l) => frontL.includes(l.i));
+  const UW = st.inkW ?? 2.6, underlay = lobes.map((l, i) => LK.ink(l.d, UW * 0.7, 320 + i, 0.4)).join("") + [robe.d, collar.d, ...arms.map((r) => r.d)].map((d, i) => LK.ink(d, UW, 300 + i, 0.4)).join("") + `<g transform="${hT}">${LK.ink(H.skinD, UW * 0.9, 311, 0.3)}</g>`;
   const halo = st.halo === 0 ? "" : LK.lightBlobs(Hd[0], Hd[1], [30, 22, 15], pal.halo, [0.06, 0.07, 0.09], 17, 1.15);
-  let backS = halo + backT.map((i) => tongueSvg(B, st, i, t, pal, NT)).join("");
-  let body = far.map((a) => a.svg).join("") + lockBack + collarSvg(B, pal, st, side) + robeSvg(B, pal, st, side, t) + frontT.map((i) => tongueSvg(B, st, i, t, pal, NT)).join("") + neck + tendons + lockFront + near.map((a) => a.svg).join("");
   const bandsK = cl(st.bands ?? 0);
+  let backS = halo + (bandsK > 0 ? "" : underlay + lobesBack.map((l) => l.svg).join(""));
+  let body = (bandsK > 0 ? underlay + lobesBack.map((l) => l.svg).join("") : "") + far.map((a) => a.svg).join("") + lockBack + collar.svg + robe.svg + lobesFront.map((l) => l.svg).join("") + neck + tendons + lockFront + near.map((a) => a.svg).join("");
   if (bandsK > 0) {
-    // shot 35 / 38: the solid zone parts into 5 horizontal fog bands (the face stays whole); band i slides sideways, gaps get fog
+    // shot 35 / 38: the solid zone parts into 5 horizontal fog bands (the face stays whole); band i slides sideways, gaps get fog; the mist zone stays
     const ys = [-262, -222, -192, -172, -158, -145], dx = (st.bandsDx ?? 18) * bandsK, pieces = [], fogs = [pal.fogS, pal.fog, pal.fogL];
     for (let i = 0; i < 5; i++) {
       const id = nid(), y0 = ys[i] + (i === 0 ? -80 : 0), y1 = ys[i + 1] - bandsK * 7 * (i < 4 ? 1 : 0), off = (i % 2 ? 1 : -1) * dx * (0.5 + 0.2 * i);
-      pieces.push(`<clipPath id="${id}"><rect x="-400" y="${F(y0)}" width="800" height="${F(Math.max(1, y1 - y0))}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${F(off)} 0)">${body}</g></g>`);
+      pieces.push(`<clipPath id="${id}"><rect x="-800" y="${F(y0)}" width="1600" height="${F(Math.max(1, y1 - y0))}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${F(off)} 0)">${body}</g></g>`);
       if (i < 4) pieces.push(`<path d="${smoothD([[-26 + off, y1], [26 + off, y1], [32 + off, y1 + bandsK * 7], [-20 + off, y1 + bandsK * 7]], true, 0.3)}" fill="${fogs[i % 3]}"/>`);
     }
+    const id = nid(); pieces.push(`<clipPath id="${id}"><rect x="-800" y="${ys[5]}" width="1600" height="800"/></clipPath><g clip-path="url(#${id})">${body}</g>`);
     body = pieces.join("");
   }
-  const svg = `<g transform="translate(${F(x)} ${F(y)}) scale(${F(k)})">${backS}${body}${headG}</g>`;
+  const dec = k <= 5 ? 1 : 2, cp = (str) => LK.compact(str, { dec, id: nid() });   // weight only: 1 decimal in u is < 0.25 px below k 5
+  backS = cp(backS); body = cp(body); const headC = cp(headG);
+  const svg = `<g transform="translate(${F(x)} ${F(y)}) scale(${F(k)})">${backS}${body}${headC}</g>`;
   const toPx = (p) => [F(x + p[0] * k), F(y + p[1] * k)];
   const crownTop = Hd[1] - (14 + 40 * lerp(1, 58 / 40, pal.night)) * Math.cos(pitch * D);
   const m = { head: toPx(Hd), chin: toPx(chin), crownTip: [F(x + Hd[0] * k), F(y + crownTop * k)], shR: toPx(aR.S), shL: toPx(aL.S), elbowR: toPx(aR.E), elbowL: toPx(aL.E), wristR: toPx(aR.W), wristL: toPx(aL.W), tipR: toPx(aR.tip), tipL: toPx(aL.tip), gripR: toPx(aR.grip), gripL: toPx(aL.grip), hem: toPx(B.P(0, 20, 0)), ground: [x, y], waist: toPx(B.P(0, PH, 0)), k };
-  return { svg, m, parts: { back: backS, body, head: headG }, A: { R: aR, L: aL } };
+  return { svg, m, parts: { back: backS, body, head: headC }, A: { R: aR, L: aL } };
 }
 export const king_ = king;
 
 // ================================================================ frame 0 (section 8) and small helpers
 // shot 1: scale 3.0 -> 3.4 by 2.6 s about (540, 900); waist axis x 150 -> 225 by 1.8 s; head (336, 912) -> (411, 912); fingertips (445, 860) -> (625, 852)
+// v5 (director fix round, 3 Dec, overrides section 8 for the pose): torso 22 deg, head UP and 3/4 to the riders (body yaw 60, head 40), face 92 px (k 3.3),
+// the head on the lower-right edge of the forest side view's moon (130, 530); the near arm reaches level at shoulder height, palm down over the boy's slot (465, 741),
+// the far arm trails back low; he gains 30 px and the fingertips sink 15 px toward the hood by 1.8 s; camera push 3.3 -> 3.6 about (540, 900).
 export function frame0(t = 0) {
-  const g = sm(t / 1.8), kk = lerp(3.0, 3.4, sm(t / 2.6)), f = kk / 3.0, M = (p) => [540 + (p[0] - 540) * f, 900 + (p[1] - 900) * f];
-  const [x, y] = M([lerp(150, 225, g), 1500]);
-  return { x, y, k: kk, yaw: 90, lean: 28, crane: 1, tilt: 12, night: 0, cold: 0, trainLen: 520, armR: { pose: "reach", tipPx: M([lerp(445, 625, g), lerp(860, 852, g)]) }, armL: { pose: "hang" }, rim: 1 };
+  const g = sm(t / 1.8), kk = lerp(3.3, 3.6, sm(t / 2.6)), f = kk / 3.3, M = (p) => [540 + (p[0] - 540) * f, 900 + (p[1] - 900) * f];
+  const [x, y] = M([lerp(100, 130, g), 1390]);
+  return { x, y, k: kk, yaw: 60, lean: 22, crane: 0.2, pitch: 0, tilt: 4, headYaw: -20, hairDrift: 14, night: 0, cold: 0, trainLen: 520, armR: { pose: "reach", tipPx: M([lerp(510, 525, g), lerp(700, 715, g)]), pole: "out" }, armL: { pose: "hang", w: [-18, 92, -25], pole: "back" }, rim: 1 };
 }
 // sweet -> cold over 6 frames starting at t0 (s)
 export const coldAt = (t, t0) => sm(cl((t - t0) * 30 / 6));
