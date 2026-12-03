@@ -2,8 +2,13 @@
 
 ## BUILD STATE (build thread, 3 Dec 2026 ~14:50 Berlin) - read first after a compaction
 
-- Step (~15:45 Berlin): Fable check = FIX 15 (FABLE-CHECK.md, defaults taken). Fix round running: Opus senior = F1-F3 + P1-P5
+- Step (~15:45-16:40 Berlin): Fable check = FIX 15 (FABLE-CHECK.md, defaults taken). Fix round running: Opus senior = F1-F3 + P1-P5
   (people lib + new scene tools/svg2d/scenes/bodom-frame0.mjs), Sonnet = S1-S7 (sets lib). Voices DONE: 32 lines, 109.2 s spoken.
+- 16:40 Berlin: frame 0 composite good (tools/svg2d/scenes/bodom-frame0.mjs; /mnt/project-files/videos/old-cartoon/crime-bodom/design/frame0-v1.png).
+  OPEN people: F3 shadow shape/blade (752,822), F2 Maila arm short (hand 0.44 head), P1 seated/astride/prone + moves M1-M11, P2-P5 not started.
+  OPEN sets: T4b running (S3 shots 18/33/12/32/34 + collapse strip, S1 shots 11/19/25/29, S4 12/28, shot 3); then S5-S7.
+  Lesson: Sonnet builders hit the 120k cap after ~3 items of a 30 KB spec -> give each builder 3-4 items max.
+  Thread cost $30.5 at 16:40 (design still open). Hand-off: a fresh build thread starts from this block.
 - Earlier: DESIGN running. Fable 5.2 -> DESIGN-PEOPLE.md, Opus -> DESIGN-SETS.md (parallel, written once). Next: Sonnet builders code
   libs `tools/svg2d/lib/crime-bodom-people.mjs` + `crime-bodom-sets.mjs` + sheets `out/bodom/design/` -> ONE Fable check -> shot spec by part.
 - Voices: `out/bodom/vo/` (read-lines.py, logs out/bodom/vo-*.log). S (Nils L21) = teo-ref, soft/flat direction (build pick).
