@@ -1,5 +1,5 @@
 {
- "_about": "Legend: Krampus (Alps, night of 5 Dec). Chains = St Nicholas keeps the devil bound; basket carries bad children off; golden book. Starred K1 loose chain + O1 + E1 (options-v1.md), Jonny 3 Dec 01:32 Berlin 'i like your picks'. Speakers: N narrator, K Nikolaus (old, warm, theatrical), L Leni (9), P Papa, M Mama-voice (the Krampus mimics her). Story v1 = STORY.md. v2 3 Dec ~02:00 Berlin: swipe pass per Jonny (third Krampus planted in the visit, no hook re-run, voice-trick test in the long night).",
+ "_about": "Legend: Krampus (Alps, night of 5 Dec). Chains = St Nicholas keeps the devil bound; basket carries bad children off; golden book. Starred K1 loose chain + O1 + E1 (options-v1.md), Jonny 3 Dec 01:32 Berlin 'i like your picks'. Speakers: N narrator, K Nikolaus (old, warm, theatrical), L Resi (9), P Papa, M Mama-voice (the Krampus mimics her). Story v1 = STORY.md. v2 3 Dec ~02:00 Berlin: swipe pass per Jonny (third Krampus planted in the visit, no hook re-run, voice-trick test in the long night).",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -53,7 +53,7 @@
   [
    "L05",
    "N",
-   "And tonight, it wasn't coming for Leni.",
+   "And tonight, it wasn't coming for Resi.",
    "low, ominous"
   ],
   [
@@ -95,7 +95,7 @@
   [
    "L12",
    "N",
-   "But Leni had broken it. And she said nothing.",
+   "But Resi had broken it. And she said nothing.",
    "low, heavy"
   ],
   [
@@ -167,7 +167,7 @@
   [
    "L24",
    "N",
-   "Leni could have closed her door.",
+   "Resi could have closed her door.",
    "quiet, tense"
   ],
   [
@@ -185,7 +185,7 @@
   [
    "L27",
    "N",
-   "Leni grabbed the end of its chain...",
+   "Resi grabbed the end of its chain...",
    "fast, tense"
   ],
   [
@@ -209,7 +209,7 @@
   [
    "L31",
    "M",
-   "Leni? Come inside, sweetheart. You'll freeze.",
+   "Resi? Come inside, sweetheart. You'll freeze.",
    "warm, soft, too sweet, calling from a door"
   ],
   [

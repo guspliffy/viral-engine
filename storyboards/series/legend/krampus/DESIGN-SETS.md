@@ -28,15 +28,15 @@ Krampus always against a paler patch (moon, lamp-lit plaster, snow) with a 3-4 p
 ## SET 1: CUTAWAY farmhouse (FRAME 0, shot 1)
 A dollhouse section through a two-storey Alpine farmhouse under a big moon (moon upper left, 160 px, behind the snowy roof).
 - Top 12 %: night sky + snowy roof in section (40 cm snow cap, icicles 8, seeded lengths).
-- Upper floor (frame Y 14-48 %): LEFT half = Leni's room (bed against the left wall, Leni lying with face toward camera, lamp
+- Upper floor (frame Y 14-48 %): LEFT half = Resi's room (bed against the left wall, Resi lying with face toward camera, lamp
   pool on the plaster wall, a small window with frost, a crucifix corner shelf), her door on the right wall of the room with a
   bright light strip under it; RIGHT half = the stair landing.
 - Stairwell (frame Y 30-82 %, right half): a steep open wooden staircase rising from lower right to the upper landing, 13 steps,
   the cowbell hung on the newel post. The Krampus climbs it on all fours (Fable's pose), its silhouette >= 30 % of frame
   height, horns against the lamp-lit plaster of the stairwell wall (pale patch), the chain trailing down 6 steps behind it.
 - Lower floor (82-94 %): the stube ceiling beams and the top of the tiled stove glowing; ground + snow at the bottom 6 %.
-- Camera: centred on the line between the Krampus's head and Leni's door; push in 6 % over 2.4 s (ease inOut). Motion
-  onsets: one step 0.4 s (hoof lands, chain slides one step), Leni's eyes 0.4 s, lamp flicker always.
+- Camera: centred on the line between the Krampus's head and Resi's door; push in 6 % over 2.4 s (ease inOut). Motion
+  onsets: one step 0.4 s (hoof lands, chain slides one step), Resi's eyes 0.4 s, lamp flicker always.
 
 ## SET 2: LENI'S ROOM + DOOR GAP (shots 2, 4, 5, and 20 from her doorway)
 Room 3.6 x 3.0 m, sloped ceiling with 4 dark beams; bed with a red-check feather duvet (#c8283a / #fff0dc, 6 cm checks) and a
@@ -52,10 +52,10 @@ left, the cowbell on the newel. The chain end slithers up the steps link by link
 steps, catching on each edge with a small hop), nobody holding it. Lamp light from the landing above (pool at the top).
 
 ## SET 4: UPSTAIRS HALL (shots 20-31)
-Long narrow hall, 5.5 m deep, camera from Leni's door looking along it: low ceiling with a thick crossbeam at 2.25 m (the
+Long narrow hall, 5.5 m deep, camera from Resi's door looking along it: low ceiling with a thick crossbeam at 2.25 m (the
 Krampus's horns scrape it: params `scrape` adds 6 wood-dust flecks + a pale scratch line), plaster walls between dark timber
 posts, a runner rug (red/blue stripes) on the floorboards, a small holy-water font by the parents' door, a window at the end
-(moonlight square on the floor, the cold patch the Krampus stands against). Three doors: Leni's (camera side), Fini's (middle
+(moonlight square on the floor, the cold patch the Krampus stands against). Three doors: Resi's (camera side), Fini's (middle
 right, his crayon drawing pinned on it: a yellow sun, a stick family of 4, a brown dog), the parents' (far end, closed).
 Light: one hall night-light (small amber wall lamp, pool 200 px) + the moon square. Lights states: `night` (threat 0.6),
 `attack` (threat 1, ember rim), `held` (shot 31: the two faces in the lamp pool, everything else dark violet).
@@ -74,7 +74,7 @@ it (plant for the lie). Shot 9 (viewer sees first): through the open door over N
 pine edge at Z 25; between two trunks a tall horned outline (60 px) and two pinpoint eyes (#ffd0a0 glow 6 px) for 1.2 s.
 
 ## SET 7: WINDOW + LANE (shots 13-19)
-Inside view: Leni's frosted window (frost pattern on the panes, `wipe` 0..1 opens a clear circle 40 % of the pane), and the
+Inside view: Resi's frosted window (frost pattern on the panes, `wipe` 0..1 opens a clear circle 40 % of the pane), and the
 outside through it: the village lane in snow, 4 lantern posts (#ffb040 pools), the procession small in mid-distance
 (Nikolaus + 2 chained costume Krampuses, 90-120 px tall), the pine edge behind; the third Krampus (160 px) steps out of the
 pines where the eyes were (same X as shot 9), its chain drawing a line in the snow (param `trail` 0..1, the line is a 4 px
@@ -83,7 +83,7 @@ dented groove with a shade edge). Shot 16: it turns its head too far toward came
 (the door seen from above at frame bottom).
 
 ## SET 8: FRONT STEP + YARD (shots 32-39)
-The house front at night from the yard side: the front door open (warm light spilling), 3 stone steps with snow, Leni on the
+The house front at night from the yard side: the front door open (warm light spilling), 3 stone steps with snow, Resi on the
 top step in a blanket; the chain runs down the steps and 3 m across the snow to the Krampus crouched by a woodpile; beyond,
 the pine forest edge and the moon (param `moon` 0..1 sinks behind the pines for shot 37). Light: door spill (warm, 2:1) +
 moon; the Krampus's steam catches the door light. MORNING version (shots 38-39, MORN table): same set, pink-gold, Papa in
@@ -106,12 +106,12 @@ the chains (dark iron #3a3440, rust #8a4a2a highlights, oval links 6 x 4 cm, sag
 Nikolaus's golden book (red leather, gold corners, gold page edges) and staff (crozier: gold spiral top); the costume cowbells
 (brass) vs the real Krampus's rusty bells (black-green); the wicker basket (Kraxe: woven willow, two leather straps, mitten
 snagged red #e03a3a with a white snowflake knit); birch rod with red ribbon (costume) and the gold-painted Rute on the wall;
-the glued vase shards in a bowl; Leni's plaster (beige #f0c8a0 with 2 dots); the open empty iron collar (rusted, hinge,
+the glued vase shards in a bowl; Resi's plaster (beige #f0c8a0 with 2 dots); the open empty iron collar (rusted, hinge,
 broken pin) in snow; hoofprints.
 
 ## Sheets for the self-check (render, then look before anyone else does)
 set sheet (every set in each light state, 360x640 phone cells), frame0-set full size, props sheet, cast-in-sets after Fable's
-people exist (Leni in bed set 1; Krampus in hall set 4; step set 8). Measure and write next to each: mean luminance, near-black
+people exist (Resi in bed set 1; Krampus in hall set 4; step set 8). Measure and write next to each: mean luminance, near-black
 %, subject height % of frame.
 
 ## Three details out of love
