@@ -31,6 +31,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Models: director Opus 5.5 xhigh; Fable 5.2 xhigh only for people/creature design and its check; Sonnet 5.5 high builders, max 3 at once; never spawn an agent without a model [W Roles; IN FORCE]
 - Builders write all the code (board, rigs, sets, sound, fixes) from a filled spec; the director decides and reviews; a builder that would guess asks [C; SPEC; ON TRIAL since 2 Dec: the next new video]
 - A fresh small context per phase; the director keeps decisions and reads sheets, not code; NOTES.md is the hand-over [C rule 1; ON TRIAL since 2 Dec: thread mostly under ~180k per step]
+- Agents hand back at 120k (hook), never wait over 270 s in the foreground (hook), are not resumed after 5 min idle; phase helpers are `helper`, Fable `creative-director` (1-hour cache), Opus specs and Sonnet codes; foreground spawn when the next step waits on the agent [C "Common waste"; ON TRIAL since 3 Dec: the next new video]
 - No fixed budget; trial mark ~$40 per posted minute with Sol round 1 and Jonny's verdict no worse [C; ON TRIAL since 2 Dec]
 - Four videos may run side by side; one heavy job at a time inside a thread and on Jonny's PC; Sol sessions run in parallel [W "Several videos overnight"; m:sol-runs-parallel; IN FORCE]
 - Never trade quality for a count or skip a check to improve one [W loop; IN FORCE]
