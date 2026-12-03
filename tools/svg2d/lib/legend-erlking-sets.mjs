@@ -647,8 +647,15 @@ function lantern_(flame = "on", swing = 0, k = 1) {
 }
 export const lantern = (x, y, k, st = {}) => P(x, y, k, lantern_(st.flame ?? "on", st.swing ?? 0, k));
 // saddle + horn: origin = seat centre on the back. blanket M.blanket (two stripes) hangs both sides, saddle M.leather, horn 12 u with a brass cap M.brass, worn bare on top
-export const saddle = (x, y, k, st = {}) => { const bl = M.blanket, bd = mk(M.blanket, INK, 0.35), le = M.leather, ld = mk(M.leather, INK, 0.4), wo = mk(M.leather, M.lining, 0.35); return P(x, y, k,
-  (st.hornOnly ? "" : pp([[-38, 0], [38, 0], [42, 20], [34, 24], [-34, 24], [-42, 20]], bl, k) + pp([[-38, 14], [38, 14], [40, 20], [34, 24], [-34, 24], [-40, 20]], bd, k, `opacity="0.6"`) + ln([[-40, 18], [40, 18]], M.lining, 1.6 / k) + ln([[-39, 9], [39, 9]], mk(M.lining, bl, 0.4), 1.4 / k) + pp([[-26, -2], [26, -2], [30, -9], [24, -13], [-18, -13], [-30, -8]], le, k) + ln([[-24, -11], [20, -11]], wo, 1.6 / k) + ln([[-22, -4], [22, -4]], ld, 1.6 / k)) +
+export const saddle = (x, y, k, st = {}) => { const bl = mk(mk(M.blanket, M.barkS, 0.4), M.leather, 0.15), bd = mk(bl, INK, 0.38), le = M.leather, ld = mk(M.leather, INK, 0.4), wo = mk(M.leather, M.lining, 0.35); return P(x, y, k,
+  // FABLE-CHECK item 16 (3 Dec): the blanket is CLOTH 3 u thick, folded over the back and hanging 30 u down the near flank (face 27 u + a 3 u doubled hem), a sagging lower edge, the thickness
+  // shown by the rolled edge at both ends and the hem; not a box.
+  (st.hornOnly ? "" : pp([[-37, -1], [37, -1], [39, 8], [40, 16], [38.5, 23], [34, 26.5], [24, 28], [12, 26.4], [0, 27.8], [-12, 26.6], [-24, 28], [-34, 26.5], [-38.5, 23], [-40, 16], [-39, 8]], bl, k) +
+    pp([[-34, 26.5], [-24, 28], [-12, 26.6], [0, 27.8], [12, 26.4], [24, 28], [34, 26.5], [33, 29.4], [24, 30.9], [12, 29.3], [0, 30.6], [-12, 29.4], [-24, 30.9], [-33, 29.4]], bd, k) +
+    ln([[-37.5, -0.5], [-39.6, 8], [-40.6, 16], [-39.2, 23]], bd, 3) + ln([[37.5, -0.5], [39.6, 8], [40.6, 16], [39.2, 23]], bd, 3) +
+    ln([[-39.5, 14], [-20, 14.8], [0, 14.2], [20, 14.8], [39.5, 14]], M.lining, 1.5) + ln([[-39, 20], [0, 20.4], [39, 20]], mk(M.lining, bl, 0.4), 1.1) +
+    ln([[-15, 2], [-17, 11], [-15.5, 21]], bd, 0.9, { op: 0.55 }) + ln([[9, 3], [11, 12], [9.5, 22]], bd, 0.8, { op: 0.45 }) + ln([[27, 4], [28.5, 12]], bd, 0.7, { op: 0.4 }) +
+    pp([[-26, -2], [26, -2], [30, -9], [24, -13], [-18, -13], [-30, -8]], le, k) + ln([[-24, -11], [20, -11]], wo, 1.6 / k) + ln([[-22, -4], [22, -4]], ld, 1.6 / k)) +
   pp([[18, -12], [22, -24], [28, -24], [30, -12]], le, k) + pp([[19.5, -23], [20.5, -26], [29.5, -26], [29, -23]], wo, k) + pp([[21, -26], [22, -29], [27.5, -29], [28.5, -26]], M.brass, k) + ln([[22.5, -28], [26, -28.4]], M.flame, 0.8 / k)); };
 // ---- T-L2 prop helpers (3 Dec 2026): every prop is painted like the forest: tone patches inside the shape, grain / lenticel dabs, a moon-side rim, swelling ink. Colours from M only.
 const wd = () => ({ body: mk(M.timber, M.bark, 0.5), dark: mk(M.barkS, M.timber, 0.55), lit: mk(M.bark, M.barkL, 0.4) });

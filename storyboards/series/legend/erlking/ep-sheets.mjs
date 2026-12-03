@@ -1,5 +1,5 @@
 // Erlking: design sheets for the three people (father, Lukas, mother), drawn the legend.mjs way (tools/svg2d/lib/legend-erlking-people.mjs, prefix EP).
-// Pick the sheet with SHEET = turn | poses | phone | ride (one rider cell + two faces, for the comparison); one still per render:
+// Pick the sheet with SHEET = turn | poses | phone | ride (one rider cell + two faces, for the comparison) | gift (I10 close-up: the boy's bare hand, 300 px, on the father's forearm); one still per render:
 //   SHEET=turn node tools/svg2d/render.mjs storyboards/series/legend/erlking/ep-sheets.mjs /tmp/ep.mp4 --stills 0.5 --dir /home/user/erlking-look/people
 // Background #2a2466 (cells take the light state's night tone), no lettering. Checks (TIMELINE = one shot per sheet; SHEET=poses is the full set):
 //   SHEET=poses node tools/svg2d/armcheck.mjs <this file> --lib tools/svg2d/lib/legend-erlking-people.mjs   (and handcheck.mjs, contactcheck.mjs)
@@ -8,8 +8,10 @@
 import * as EP from "../../../../tools/svg2d/lib/legend-erlking-people.mjs";
 import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
 import { surface, logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
+import * as E from "../../../../tools/svg2d/lib/legend-erlking-sets.mjs";   // the set's saddle prop (blanket 3 u cloth, item 16), read-only
+import * as ED from "../../../../tools/svg2d/lib/legend-erlking-daughters.mjs";   // flower() for the gift sheet, read-only
 const SHEET = process.env.SHEET || "turn";
-const SIZES = { turn: [2600, 1900], poses: [3600, 5300], phone: [360, 640], ride: [1800, 900] };
+const SIZES = { turn: [2600, 1900], poses: [3600, 5300], phone: [360, 640], ride: [1800, 900], gift: [1080, 1920] };
 export const [W, H] = SIZES[SHEET];
 export const FPS = 30, DUR = 1;
 export const TIMELINE = [{ id: SHEET, at: 0, end: 1, cut: "time" }];
@@ -41,7 +43,7 @@ function riders(o) {
   const carry = o.carry ?? "A", atL = EP.rideAt(atF, carry, null, o.at ?? {});
   const fp = EP.ride("father", { carry, bounce: 0, ...(o.father ?? {}) }), lp = EP.ride("lukas", { carry, ...(o.lukas ?? {}) });
   logProp({ id: `seat${o.id}`, at: [o.x, o.y], free: "sheet saddle placeholder" });
-  return `<g transform="rotate(${o.rot ?? 0} ${o.x} ${o.y})">${EP.saddleLine(o.x, o.y, ku)}</g>` + EP.drawFigure(fa, fp, atF) + EP.drawFigure(lu, lp, atL) + (o.after ? o.after(atF) : "");
+  return `<g transform="rotate(${o.rot ?? 0} ${o.x} ${o.y})">${E.saddle(o.x - 5 * ku, o.y + 2 * ku, ku, {})}</g>` + EP.drawFigure(fa, fp, atF) + EP.drawFigure(lu, lp, atL) + (o.after ? o.after(atF) : "");
 }
 export const RIDERS = [
   // F1 frame 0: gallop lean 18, eyes on the road, jaw set; Lukas chin on the shoulder, looking back, bare right hand gripping the cloak
@@ -138,5 +140,11 @@ function ride() {   // comparison cells: frame-0 riders (900x900) + father face 
   return cell(0, 0, 900, 900, "lantern", () => riders({ ...RIDERS[0], id: "R", x: 470, y: 600, s: 3.4 })) +
     cell(900, 0, 900, 900, "lantern", () => face("father", "lantern", { hat: true }, { open: 1.1, brow: 0.5 }, 900, 0, 900, 900, "RF")) ;
 }
-const SHEETS = { turn, poses, phone, ride };
+function gift() {   // I10: FC 0.95 (the coldest frame); the boy's bare hand 300 px (14.5 u), the bloom in the palm (ED.flower, placeholder if it fails)
+  LK.mood(0.95); const bg = LK.mix(LK.M.sky1, LK.M.sky0, 0.35), k = 300 / 14.5;
+  const bloom = (x, y, kk) => { try { return ED.flower(x, y + 1.2 * kk, kk * 0.7, { open: 1, glow: 1, frost: 0.5, t: 1.2, stem: 1.5 }).svg; } catch (e) { return `<circle cx="${x}" cy="${y}" r="${3 * kk}" fill="${LK.M.flower}" opacity="0.9"/>`; } };
+  const g = EP.giftHand(470, 900, k, { cold: 0.85, light: "dark", bloom, id: "G" });
+  return `<rect width="${W}" height="${H}" fill="${bg}"/>` + g.svg;
+}
+const SHEETS = { turn, poses, phone, ride, gift };
 export function draw(t) { EP.resetIds(); CID = 0; const b = SHEETS[SHEET](t); LK.mood(0.1); return svg(b); }
