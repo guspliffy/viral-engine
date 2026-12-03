@@ -5,7 +5,7 @@ STORY.md (locked 3 Dec 01:41 Berlin). Builder types this in; nothing here is opt
 New lib: `tools/svg2d/lib/legend-banshee-sets.mjs` (prefix BS), on the pattern of `tools/svg2d/lib/legend-tiktik-sets.mjs`
 (branch legend-tiktik; on main once #438 merges) and `legend-mexico.mjs`: `mood(threat)` blends a MOODS table, `sky()`,
 `room()` returning `{ back, light, front }`, `grade()`, `vignette()`, `resetIds()`. Import `P, n, ns, mix, lerp, clamp, ease,
-tr, hash, INK, W, H` from `legend.mjs`. World units = metres. Look up names in `docs/API.md` / `tools/vocab.mjs` before grepping.
+tr, hash, INK, W, H` from `legend.mjs`. World units = metres. Look up names in `tools/svg2d/API.md` before grepping.
 Ink outlines 3 px, flat fill + one shade, seeded wobble on long edges (hash), gradients only in light pools, sky and mist.
 
 ## Light and colour (one MOODS table, threat -1..1)
