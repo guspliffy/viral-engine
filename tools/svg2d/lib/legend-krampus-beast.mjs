@@ -10,6 +10,7 @@
 // PLACEMENT  x, y = floor point px (default 540, 1700) | k = px per cm (4) | view "front"(yaw 0) | "3q"(40, its RIGHT side near, faces screen-right)
 //   | "side"(90) | "back"(180) | "3qL"(-40) | "sideL"(-90) | "3qB"(140) | "3qBL"(-140) | yaw = any degrees (overrides view)
 //   light "hall" (amber rim from lower right, default) | "moon" (#6fc6ea from upper right) | "snow" (moon only: ONE rim colour per shot)
+//   rimCol "#rrggbb" (none) overrides the rim colour of the chosen light, everywhere the rim is drawn (silhouette, horns, locks, basket, limbs); shots 27, 28, 30 pass K.mood(1).rim (ember #ff4a5a)
 //   | "none" (#40265a) ; key = [kx, ky] screen vector toward the light (overrides the default direction)
 //   detail 1|0 (auto: 0 under 500 px tall: silhouette, rim, eyes, tongue, ribs, chain, basket only)
 // STANCE (one body; `rear` fits the height, never the body): pose = preset from POSES ("stalk" "run" "stoop" "lane" "tall" "climb" "crouch")
@@ -443,6 +444,7 @@ function build(st0, t, headOnly) {
   if (light === "moon" || light === "snow") { rimC = C.moon; key = st.key || [0.6, -0.8]; }
   else if (light === "none") { rimC = C.lock; key = st.key || [0.6, -0.8]; }
   else { rimC = C.lamp; key = st.key || [0.6, 0.8]; }
+  if (st.rimCol) rimC = st.rimCol;   // MISSING API 6: one rim colour override for the whole figure (the attack shots: K.mood(1).rim ember #ff4a5a); the key direction stays the chosen light's
   key = n2(key);
   const R = { rims: [rimC], key, rw: cl(3.2 / k, 0.4, 1.3), fwd: Math.sign(sy) || 1, rimN: (nx, ny) => { const nn = n2([nx, ny]); return nn[0] * key[0] + nn[1] * key[1] > 0.45 ? rimC : null; } };
   R.rim = R.rimN;

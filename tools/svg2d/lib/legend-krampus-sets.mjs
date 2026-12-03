@@ -28,6 +28,13 @@
 //   frontStep SET 8  st { view "wide"|"reverse"|"close"|"collar", morning 1|0, moon 0..1 (1 up, 0 behind the pines), steam 0..1, resi 1|0, papa 1|0, prints 0..1 }
 //             wide = shots 33, 38; reverse = 34, 36, 37; close = 35, 36; collar = 39 (morning).
 //   parentsRoom SET 9 st { moon 0..1 }  (shot 35: pillow height, 3/4, Mama's head placeholder 330 px)     yourDoor SET 10 st { view "door"|"peep"|"gap", chainIn 0..1 }
+//  MISSING APIs 1-5, 10, 11 (4 Dec, SHOT-SPEC "MISSING APIs"; defaults leave every old output unchanged):
+//   1 windowLane st { ph 1|0 (0 drops the grey procession + third Krampus), chain 1|0 (= ph), eyes 1|0 (= ph) }; slots (pane AND through, set px): nikolaus, costumeA, costumeB {x,y feet, h px, k}, krampus3 (through), chainAFist / chainACollar /
+//     chainBFist / chainBCollar {x,y} (A = Nikolaus -> costume on the left, B = right); screen = the same through camPt.   2 yourDoor st { view "peep", ph 0 (also chain) }: the same slot names after the fisheye map (+ lens {x,y,r}).
+//   3 stube st { door 0..1 } the leaf swings from closed (0) to the drawn open state (1, default); snow + wind streaks burst in while 0 < door < 1.   4 hall st { crack 0..1 }: Resi's door leaf, near left (timber, lever, amber rim): the hall shows only
+//     in a gap right of the leaf edge, 120 px at 0, 560 px at 1; slots resiLeafEdge {x, y 1000}, resiHandle, resiGap {x, w}.   5 hall st { finiHandle 0..1 }: a brass 20 cm lever on his door rose turns DOWN 40 deg; slots finiHandle (grip point, rot), finiHandleRose.
+//   10 windowLane pane: the cuff hook is wired to KP.cuffSvg (hand wipes r 180 px about the clear circle's centre, drawn over the window frame); slots.cuff = the hand.   11 frontStep view "wide" also returns layers { back, door, front } (each framed):
+//     back = sky, house, windows, snow ground + spill; door = lit doorway; front = jambs, lintel, the three step slabs; composite back + door + figure + front (svg = old order, jambs now above the door glow).
 //  PROPS (x, y, k, st) local cm. SETS-owned only:
 //   goldRute {}  gold-painted birch rod on the wall, red ribbon; origin = the tied end (low), up = -y     vaseShards {ring 1|0}  glued shards in a bowl (+ the pale dust ring on a shelf); origin = bowl base centre
 //   wreath {flame 0..1, t}  Advent wreath, ONE candle lit; origin = centre on the table     newelBell {}  the cowbell on the newel, 12 cm, hangs down from the strap loop (origin)
@@ -214,6 +221,7 @@ export const WIRED = {   // the wired hooks themselves (a board that wraps one, 
   hoof: (cx, y, w) => KB.hoofGapSvg({ x: cx, y, k: w * 20.7 / 216 }),
   stoop: stoopHook,
   lightChain: (pts, w = 7) => pts.slice(1).map((p, i) => KP.chainBetween(pts[i][0], pts[i][1], p[0], p[1], w / 2.6, { sag: 1.5, ring: 0 })).join(""),
+  cuff: (x, y, k, o = {}) => KP.cuffSvg({ x: o.cx ?? x, y: o.cy ?? y, k, wipe: o.wipe ?? 0, t: o.t ?? 0 }),   // MISSING API 10: Resi's cuff + hand wiping one circle (r 180 px) about (cx, cy)
 };
 useProps(WIRED);
 
@@ -583,6 +591,9 @@ export function hall(cam = CAM.hall, t = 0, st = {}) {
     const k0 = q(0.88, 0.86); s += `<path d="M${n(k0[0])},${n(k0[1])} l${n(-sc * 0.014)},${n(-sc * 0.03)} M${n(k0[0])},${n(k0[1])} l${n(sc * 0.014)},${n(-sc * 0.03)} M${n(k0[0] - sc * 0.01)},${n(k0[1])} l0,${n(sc * 0.07)} l${n(sc * 0.02)},0" stroke="#1a1620" stroke-width="${n3(2.6 / ZK)}" fill="none" stroke-linecap="round"/>`;   // the scribbled black horned figure in the corner, second watch only
     s += `<circle cx="${n(q(0.5, 0.97)[0])}" cy="${n(q(0.5, 0.97)[1])}" r="3" fill="#c8283a"/>`;
   }
+  // MISSING API 5: st.finiHandle 0..1 draws a short lever on Fini's door rose (z 3.1, 1.5 m; 20 cm, pointing along the wall) that turns DOWN 40 deg at 1; slots.finiHandle = the grip point (85 % along the lever), finiHandleRose = the pivot
+  const fh = st.finiHandle == null ? null : clamp(st.finiHandle), fhA = (fh ?? 0) * 40 * Math.PI / 180, FZ = 3.1, FLV = 0.2, fhTip = wp(1, FZ + FLV * Math.cos(fhA), 1.5 - FLV * Math.sin(fhA)), fhGrip = wp(1, FZ + FLV * 0.85 * Math.cos(fhA), 1.5 - FLV * 0.85 * Math.sin(fhA)), fhRose = wp(1, FZ, 1.5);
+  if (fh != null) s += `<path d="M${pt(fhRose)} L${pt(fhTip)}" stroke="${INK}" stroke-width="${n3(11 / ZK)}" stroke-linecap="round"/><path d="M${pt(fhRose)} L${pt(fhTip)}" stroke="${OBJ.brass}" stroke-width="${n3(6 / ZK)}" stroke-linecap="round"/><circle cx="${n(fhRose[0])}" cy="${n(fhRose[1])}" r="${n(f / FZ * 0.04)}" fill="${OBJ.brass}" stroke="${INK}" stroke-width="${n3(2 / ZK)}"/>`;
   // the end: a window (moonlight), the cold patch on the floor, a holy-water font by the parents' door
   const wq = [pr(-0.3, 1.0, ZE), pr(0.3, 1.0, ZE), pr(0.3, 2.0, ZE), pr(-0.3, 2.0, ZE)];
   s += poly(wq, mix(M.moon, M.sky[2], 0.45), ik(3)) + `<path d="M${pt(pr(0, 1.0, ZE))} L${pt(pr(0, 2.0, ZE))} M${pt(pr(-0.3, 1.5, ZE))} L${pt(pr(0.3, 1.5, ZE))}" stroke="${M.timber}" stroke-width="${n3(5 / ZK)}"/>`;
@@ -610,7 +621,22 @@ export function hall(cam = CAM.hall, t = 0, st = {}) {
   const heldAt = st.heldAt || { x: 540, y: 880 };
   if (state === "held") { const id = uid("ksh"); s += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${heldAt.x}" cy="${heldAt.y}" r="620"><stop offset="0" stop-color="#2a1850" stop-opacity="0"/><stop offset="0.45" stop-color="#2a1850" stop-opacity="0"/><stop offset="1" stop-color="#2a1850" stop-opacity="0.7"/></radialGradient>` + `<rect x="-2400" y="-2400" width="6000" height="7000" fill="url(#${id})"/>` + pool(heldAt.x, heldAt.y, 340, M.lamp, 0.55 * M.lampK, 1); }
   if (state === "attack") s += pool(540, 960, 700, "#ff4a5a", 0.12);
+  // MISSING API 4: st.crack 0..1 = Resi's own door leaf in the near-left foreground (timber, a lever handle, an amber rim on its free edge): the hall is seen only through the gap between the leaf edge and the right jamb (x 860 + a dark reveal),
+  // 0 = a 120 px slit, 1 = open 560 px (edge x = 860 - gap). slots.resiLeafEdge = the edge at hand height (y 1000), resiHandle = the lever rose (70 px in from the edge)
+  const ck = st.crack == null ? null : clamp(st.crack), JX = 860, gapPx = ck == null ? 0 : 120 + 440 * ck, edgeX = JX - gapPx, HY = 1000;
+  if (ck != null) {
+    const dk = mix(M.timberS, "#000000", 0.55), lf = mix(M.timber, M.timberS, 0.25);
+    s += rect(JX, -2400, 1700, 7000, dk) + rect(JX, -2400, 14, 7000, M.timberS, ik(3)) + `<path d="M${JX},-2400 V4600" stroke="${INK}" stroke-width="${n3(5 / ZK)}"/>`;
+    s += rect(-1200, -2400, 1200 + edgeX, 7000, lf, ik(3.6));
+    for (let x = edgeX - 90, i = 0; x > -400; x -= 90, i++) s += `<path d="M${n(x)},-2400 V4600" stroke="${M.timberS}" stroke-width="${n3(4 / ZK)}"/>`;
+    s += rect(-1200, 240, 1200 + edgeX, 26, M.timberS, ik(2.6)) + rect(-1200, 1560, 1200 + edgeX, 26, M.timberS, ik(2.6)) + rect(-1200, 640, 1200 + edgeX, 18, M.timber, "opacity=\"0.5\"");
+    const hg = uid("ksrim"); s += `<linearGradient id="${hg}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${M.lamp}" stop-opacity="${op(0.55 * M.lampK)}"/><stop offset="1" stop-color="${M.lamp}" stop-opacity="0"/></linearGradient><rect x="${n(edgeX - 260)}" y="-2400" width="260" height="7000" fill="url(#${hg})" ${SCR}/>`;
+    s += rect(edgeX - 12, -2400, 12, 7000, M.lamp, `opacity="${op(0.95 * M.lampK + 0.05)}"`) + `<path d="M${n(edgeX)},-2400 V4600" stroke="${INK}" stroke-width="${n3(3 / ZK)}"/>`;
+    const rx = edgeX - 70; s += `<path d="M${n(rx)},${HY} H${n(rx - 120)}" stroke="${INK}" stroke-width="${n3(26 / ZK)}" stroke-linecap="round"/><path d="M${n(rx)},${HY} H${n(rx - 120)}" stroke="${mix(M.timber, "#ffffff", 0.3)}" stroke-width="${n3(16 / ZK)}" stroke-linecap="round"/><circle cx="${n(rx)}" cy="${HY}" r="30" fill="${mix(M.timber, "#ffffff", 0.18)}" stroke="${INK}" stroke-width="${n3(3.4 / ZK)}"/><circle cx="${n(rx)}" cy="${HY}" r="12" fill="${mix(M.timber, "#ffffff", 0.34)}"/>`;
+  }
   const slots = { krampus: { x: ft[0], y: ft[1], k: 1, h: kh, note: "standing under the crossbeam, 2.3 m: horns touch the beam (scrape)" }, resiDoor: { x: wp(-1, 1.1, 0)[0], y: wp(-1, 1.1, 0)[1] }, finiDoor: { x: wp(1, 3.1, 0)[0], y: wp(1, 3.1, 0)[1] }, parentsDoor: { x: wp(1, 5.35, 0)[0], y: wp(1, 5.35, 0)[1] }, heldFaces: heldAt };
+  if (ck != null) Object.assign(slots, { resiLeafEdge: { x: edgeX, y: HY, note: "the leaf's free edge at hand height; her hand H3 holds it" }, resiHandle: { x: edgeX - 70, y: HY }, resiGap: { x: edgeX, w: gapPx, y: 960 } });
+  if (fh != null) Object.assign(slots, { finiHandle: { x: fhGrip[0], y: fhGrip[1], rot: fh * 40, note: "the claw grip point, lever rotated down 40 deg * finiHandle" }, finiHandleRose: { x: fhRose[0], y: fhRose[1] } });
   return { svg: frame(cam, s), slots, screen: Object.fromEntries(Object.entries(slots).map(([a, v]) => [a, camPt(cam, v)])) };
 }
 
@@ -669,9 +695,17 @@ export function stube(cam = CAM.stube, t = 0, st = {}) {
   s += full(M.timberS) + timberWall(0, 120, 1080, 1310, M, 41, 70, 0.12) + rect(0, 0, 1080, 130, M.timberS, ik(3)) + [90, 400, 700, 990].map((x) => rect(x - 28, 0, 56, 136, M.timber, ik(3)) + `<path d="M${x - 20},0 v130" stroke="${mix(M.timber, "#ffffff", 0.14)}" stroke-width="3"/>`).join("") + rect(0, 120, 1080, 22, M.timber, ik(3));
   // the front door opening (left): the night lane outside, snow blowing in, the leaf swung back
   s += rect(30, 560, 330, 870, Mo.sky[1], ik(3.4)) + `<clipPath id="ksdo"><rect x="32" y="562" width="326" height="866"/></clipPath><g clip-path="url(#ksdo)">` + sky(Mo, 560, 1250) + stars(30, 360, 570, 900, 14, 9) + moonAt(Mo, 250, 700, 56) + pines(30, 360, 1180, 120, 200, 55, Mo.pines, Mo.snow, 40) + lane(Mo, 1180, 1430, 190, 15) + `</g>`;
+  // MISSING API 3: st.door 0..1 swings the front-door leaf from closed (0: flat across the opening, hinged at the right jamb x 368) to the drawn wide-open state (1): free edge x = 368 - 338 cos(a), a = 113 deg * door; its top and bottom shrink with sin(a) / sin(113 deg). Snow + wind burst in while 0 < door < 1.
+  const dr = clamp(st.door ?? 1);
+  { const ao = 113 * Math.PI / 180, a = dr * ao, sc = Math.sin(a) / Math.sin(ao), xf = 368 - 338 * Math.cos(a);
+    const LX = (u) => 368 + (xf - 368) * u, YT = (u, c) => 566 + 44 * c * u, YB = (u, c) => 1430 - 34 * c * u, LY = (u, y0, c) => YT(u, c) + (y0 - 566) / 864 * (YB(u, c) - YT(u, c));
+    const LYc = (u, y0) => LY(u, y0, sc) + sc * (y0 - LY(u, y0, 1));   // the drawn-open art position at door 1 exactly
+    s += poly([[368, 566], [LX(1), YT(1, sc)], [LX(1), YB(1, sc)], [368, 1430]], M.timber, ik(3.4)) + [0, 1, 2, 3].map((i) => `<path d="M${n(LX(i / 4))},${n(YT(i / 4, sc))} L${n(LX(i / 4))},${n(YB(i / 4, sc))}" stroke="${M.timberS}" stroke-width="${n3(3 / ZK)}"/>`).join("");
+    s += [0, 1, 2].flatMap(() => [0, 1, 2, 3, 4, 5]).map((j, q) => { const u = (16 + (q % 3) * 40) / 132; return `<circle cx="${n(LX(u))}" cy="${n(LYc(u, 650 + Math.floor(q / 3) * 120 + (q % 3) * 10))}" r="5" fill="#4a4458" stroke="${INK}" stroke-width="1.6"/>`; }).join("");
+    const hu = 28 / 132; s += `<circle cx="${n(LX(hu))}" cy="${n(LYc(hu, 980))}" r="26" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="${n(LX(hu))}" cy="${n(LYc(hu, 980))}" r="26" fill="none" stroke="#4a4458" stroke-width="5"/>`; }
   s += rect(24, 548, 344, 24, M.timber, ik(3.2)) + rect(24, 560, 12, 880, M.timber, ik(3)) + rect(352, 560, 16, 880, M.timber, ik(3));
-  s += poly([[368, 566], [500, 610], [500, 1396], [368, 1430]], M.timber, ik(3.4)) + [0, 1, 2, 3].map((i) => `<path d="M${368 + i * 33},${n(566 + i * 11)} L${368 + i * 33},${n(1430 - i * 8)}" stroke="${M.timberS}" stroke-width="${n3(3 / ZK)}"/>`).join("") + [0, 1, 2].flatMap((i) => [0, 1, 2, 3, 4, 5]).map((j, q) => `<circle cx="${n(384 + (q % 3) * 40)}" cy="${n(650 + Math.floor(q / 3) * 120 + (q % 3) * 10)}" r="5" fill="#4a4458" stroke="${INK}" stroke-width="1.6"/>`).join("") + `<circle cx="396" cy="980" r="26" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="396" cy="980" r="26" fill="none" stroke="#4a4458" stroke-width="5"/>`;
-  const sn = clamp(st.snow ?? 0); if (sn > 0) s += flakes(t, sn, 1, 4, 30) + `<path d="M30,1430 Q220,1380 520,1440 L520,1470 L30,1470 Z" fill="${Mo.snow}" opacity="${op(0.8 * sn)}"/>`;
+  const burst = dr > 0 && dr < 1 ? clamp(dr * 6) * Math.sqrt(1 - dr) : 0, sn = Math.max(clamp(st.snow ?? 0), burst);   // the door burst: flakes + wind streaks blown in at the opening while 0 < door < 1
+  if (sn > 0) s += flakes(t, sn, 1, 4, burst > clamp(st.snow ?? 0) ? 60 : 30) + `<path d="M30,1430 Q220,1380 520,1440 L520,1470 L30,1470 Z" fill="${Mo.snow}" opacity="${op(0.8 * sn)}"/>` + (burst > 0 ? Array.from({ length: 7 }, (_, i) => { const y = 700 + hash(i * 3 + 2) * 640, x0 = 40 + hash(i * 5 + 1) * 160 + ((t * 700 + i * 90) % 420), L = 90 + hash(i + 8) * 120; return `<path d="M${n(x0)},${n(y)} l${n(L)},${n(8 + hash(i) * 14)}" stroke="#ffffff" stroke-width="${n3(3 / ZK)}" stroke-linecap="round" opacity="${op(0.5 * burst)}"/>`; }).join("") : "");
   // the Rute (gold-painted birch rod, red ribbon) on the wall by the door, a coat rack with small boots
   s += `<path d="M562,300 L562,372" stroke="${OBJ.ribbon}" stroke-width="5"/>` + `<g transform="translate(562,372) rotate(180)">${goldRute(0, 0, 4.2, {})}</g>`;
   s += rect(520, 760, 130, 14, M.timberS, ik(3)) + [0, 1, 2].map((i) => `<path d="M${548 + i * 38},774 l0,22 q0,10 -12,6" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${548 + i * 38},774 l0,22 q0,10 -12,6" stroke="#4a4458" stroke-width="4" fill="none" stroke-linecap="round"/>`).join("") + path("M552,796 Q528,860 534,960 L600,960 Q604,860 584,796 Z", "#3a5aa8", ik(3)) + path("M600,796 Q612,860 620,950 L650,950 Q640,860 626,796 Z", "#c8283a", ik(3));
@@ -720,7 +754,7 @@ const grooveSvg = (pts, Mo, w = 4) => pts.length < 2 ? "" : `<path d="${wobD(pts
 const frostHaze = (id, x, y, w, h) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x}" y1="${y}" x2="${x + w}" y2="${y + h}"><stop offset="0" stop-color="#c8b8f0"/><stop offset="1" stop-color="#9a86d0"/></linearGradient><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
 // the world outside, authored for the `through` frame (the camera inside the circle): horizon y 1000, lane to the bottom, the pine edge with the gap at EYES.x
 function laneWorld(Mo, o) {
-  const { empty = 0, k3 = 0, k3h = 640, turn = 0, trail = 1, fl = 1 } = o, HZ = 1000;
+  const { empty = 0, k3 = 0, k3h = 640, turn = 0, trail = 1, fl = 1, ph = 1 } = o, chain = o.chain ?? ph, eyes = o.eyes ?? ph, HZ = 1000;
   let s = sky(Mo, -400, HZ) + stars(0, 1080, 0, 820, 36, 33) + moonAt(Mo, 800, 430, 90) + pines(-60, 1140, HZ, 200, 430, 71, Mo.pines, Mo.snow, 46);
   s += rect(EYES.x - 60, 840, 120, 160, mix(Mo.pines, "#000000", 0.45));
   for (const [hx, hh] of [[60, 150], [880, 140]]) s += rect(hx, HZ + 12 - hh, 130, hh, mix(Mo.timber, Mo.pines, 0.5), ik(2.4)) + poly([[hx - 12, HZ + 12 - hh], [hx + 65, HZ + 12 - hh - 60], [hx + 142, HZ + 12 - hh]], Mo.snow, ik(2.4)) + rect(hx + 40, HZ + 12 - hh * 0.6, 26, 28, Mo.lamp, "");
@@ -728,22 +762,27 @@ function laneWorld(Mo, o) {
   for (const [x, y, sc] of [[170, 1190, 0.9], [920, 1130, 0.8], [90, 1520, 1.5], [1000, 1450, 1.4]]) s += rect(x - 3 * sc, y - 120 * sc, 6 * sc, 120 * sc, "#2a2630", ik(2)) + rect(x - 10 * sc, y - 144 * sc, 20 * sc, 26 * sc, Mo.lamp, ik(2)) + pool(x, y - 130 * sc, 130 * sc * fl, "#ffb040", 0.7 * Mo.lampK, 1);
   if (!empty) {   // the procession: Nikolaus + 2 chained costume Krampuses, 300 px, their two chains bright 7 px lines
     const base = 1440;
-    s += phKrampus(330, base + 5, 300, Mo, {}) + phKrampus(610, base + 5, 300, Mo, { dir: -1 }) + phPerson(470, base, 300, {});
-    s += HK("lightChain", [[456, base - 150], [420, base - 120], [380, base - 114], [340, base - 168]], 7) + HK("lightChain", [[484, base - 150], [520, base - 118], [570, base - 112], [606, base - 168]], 7);
+    if (ph) s += phKrampus(330, base + 5, 300, Mo, {}) + phKrampus(610, base + 5, 300, Mo, { dir: -1 }) + phPerson(470, base, 300, {});
+    if (chain) s += HK("lightChain", [[456, base - 150], [420, base - 120], [380, base - 114], [340, base - 168]], 7) + HK("lightChain", [[484, base - 150], [520, base - 118], [570, base - 112], [606, base - 168]], 7);
     if (k3 > 0) {   // the third steps out of the pines at EYES.x; its groove behind it
       const h = k3h * (0.25 + 0.75 * k3), by = lerp(1008, 1000 + k3h * 0.2, k3);
       s += grooveSvg([[EYES.x + 5, 1006], [EYES.x - 3, lerp(1006, by, 0.5)], [EYES.x + 2, by - 6]], Mo, 9 * clamp(trail * 1.4));
-      s += phKrampus(EYES.x, by, h, Mo, { dir: -1, hs: 1.26 });
-      const ey = by - h * 0.86; s += `<g opacity="${op(clamp(k3 * 1.4 - 0.2))}"><circle cx="${EYES.x - 15}" cy="${n(ey)}" r="5" fill="#ffd0a0"/><circle cx="${EYES.x + 15}" cy="${n(ey)}" r="5" fill="#ffd0a0"/>${turn > 0 ? pool(EYES.x, ey, 26, "#ffd0a0", 0.9 * turn) : ""}</g>`;
+      if (ph) s += phKrampus(EYES.x, by, h, Mo, { dir: -1, hs: 1.26 });
+      const ey = by - h * 0.86; if (eyes) s += `<g opacity="${op(clamp(k3 * 1.4 - 0.2))}"><circle cx="${EYES.x - 15}" cy="${n(ey)}" r="5" fill="#ffd0a0"/><circle cx="${EYES.x + 15}" cy="${n(ey)}" r="5" fill="#ffd0a0"/>${turn > 0 ? pool(EYES.x, ey, 26, "#ffd0a0", 0.9 * turn) : ""}</g>`;
     }
   }
   return s;
 }
+// MISSING API 1: where the procession figures stand in laneWorld (set px, through view); the pane view maps them through its 0.5 window (about (540,1040) <- (540,960)). feet = x,y; h = height px.
+const laneFigs = (map = (x, y, h) => ({ x, y, k: 1, h }), base = 1440) => ({
+  nikolaus: map(470, base, 300), costumeA: map(330, base + 5, 300), costumeB: map(610, base + 5, 300),
+  chainAFist: map(456, base - 150, 0), chainACollar: map(340, base - 168, 0), chainBFist: map(484, base - 150, 0), chainBCollar: map(606, base - 168, 0),
+});
 export function windowLane(cam = CAM.windowLane, t = 0, st = {}) {
   ZK = Math.max(0.7, cam.z ?? 1);
   const th = st.threat ?? 0.3, M = mood(th), Mo = M, wipe = clamp(st.wipe ?? 0), k3 = clamp(st.k3 ?? 0), empty = st.empty ?? 0, fl = flick(t, st.flicker ?? 1), view = st.view || "pane";
   if (view === "down") return laneDown(cam, t, st, M);
-  const o = { empty, k3, k3h: st.k3h ?? 640, turn: clamp(st.turn ?? 0), trail: clamp(st.trail ?? (k3 > 0 ? 1 : 0)), fl };
+  const ph = st.ph ?? 1, o = { empty, k3, k3h: st.k3h ?? 640, turn: clamp(st.turn ?? 0), trail: clamp(st.trail ?? (k3 > 0 ? 1 : 0)), fl, ph, chain: st.chain ?? ph, eyes: st.eyes ?? ph };
   if (view === "through") {   // the camera is inside the clear circle (R 890 about the frame centre): frost only in the corners (13 %)
     const R = 890, mid = uid("ksfm"), gid = uid("ksfg"), hid = uid("ksfh");
     let s = laneWorld(Mo, o);
@@ -751,7 +790,8 @@ export function windowLane(cam = CAM.windowLane, t = 0, st = {}) {
     s += `<g mask="url(#${mid})">${frostHaze(hid, -100, -100, 1280, 2120)}`;
     [[0, 0, 1], [1080, 0, 2], [0, 1920, 3], [1080, 1920, 4]].forEach(([cx, cy, q], qi) => { const base = Math.atan2(960 - cy, 540 - cx); for (let i = 0; i < 4; i++) s += frostBranch(cx, cy, base + jit(qi * 9 + i, 0.55), 150 + hash(qi * 5 + i) * 90, 3, qi * 31 + i * 7 + 5, 9, 6); });
     s += `</g>` + pool(540, 1500, 700, M.lamp, 0.05 * M.lampK);
-    return { svg: frame(cam, s), slots: { procession: { x: 470, y: 1440, k: 1, h: 300 }, krampus3: { x: EYES.x, y: 1000 + o.k3h * 0.2, k: 1, h: o.k3h, note: "head 170 px at 900, eye dots 10 px" }, pines: { x: EYES.x, y: 1000 } }, screen: {} };
+    const sl = { procession: { x: 470, y: 1440, k: 1, h: 300 }, ...(empty ? {} : laneFigs()), krampus3: { x: EYES.x, y: 1000 + o.k3h * 0.2, k: 1, h: o.k3h, note: "head 170 px at 900, eye dots 10 px" }, pines: { x: EYES.x, y: 1000 } };
+    return { svg: frame(cam, s), slots: sl, screen: Object.fromEntries(Object.entries(sl).map(([a, v]) => [a, camPt(cam, v)])) };
   }
   // pane: the wall, the window, the lane through it, frost with the wiped circle
   let s = full(M.timberS) + timberWall(0, 0, 1080, 1920, M, 77, 74, 0.1);
@@ -763,14 +803,16 @@ export function windowLane(cam = CAM.windowLane, t = 0, st = {}) {
   for (let i = 0; i < 10; i++) s += frostBranch(WX + hash(i * 3) * WW, WY + (i % 2 ? WH : 0), (i % 2 ? -1 : 1) * (Math.PI / 2) + jit(i, 0.7), 130 + hash(i + 8) * 130, 3, 5 + i * 7, 9, 6);
   for (let i = 0; i < 6; i++) s += frostBranch(WX + (i % 2 ? WW : 0), WY + hash(i * 5) * WH, (i % 2 ? Math.PI : 0) + jit(i + 20, 0.6), 150 + hash(i) * 110, 3, 77 + i * 7, 9, 6);
   s += `</g>`;
-  if (wipe > 0) s += `<circle cx="${wc[0]}" cy="${wc[1]}" r="${n(RC)}" fill="none" stroke="#ffffff" stroke-width="${n3(5 / ZK)}" opacity="0.7"/><path d="M${n(wc[0] - RC * 0.7)},${n(wc[1] + RC * 0.7)} q${n(-30)},40 ${n(-14)},70" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.6"/>` + HK("cuff", 300, 1470, 1.3);
+  if (wipe > 0) s += `<circle cx="${wc[0]}" cy="${wc[1]}" r="${n(RC)}" fill="none" stroke="#ffffff" stroke-width="${n3(5 / ZK)}" opacity="0.7"/><path d="M${n(wc[0] - RC * 0.7)},${n(wc[1] + RC * 0.7)} q${n(-30)},40 ${n(-14)},70" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.6"/>`;
   s += rect(WX - 26, WY - 26, WW + 52, WH + 52, "none", `stroke="${M.timber}" stroke-width="${n3(52 / ZK)}"`) + rect(WX - 2, WY - 2, WW + 4, WH + 4, "none", ik(3.4)) + rect(WX - 52, WY - 52, WW + 104, WH + 104, "none", ik(3.4));
   s += `<path d="M${WX + WW / 2},${WY} v${WH} M${WX},${WY + WH / 3} h${WW} M${WX},${WY + 2 * WH / 3} h${WW}" stroke="${INK}" stroke-width="${n3(22 / ZK)}"/><path d="M${WX + WW / 2},${WY} v${WH} M${WX},${WY + WH / 3} h${WW} M${WX},${WY + 2 * WH / 3} h${WW}" stroke="${M.timber}" stroke-width="${n3(16 / ZK)}"/>`;
   s += rect(WX - 70, WY + WH + 26, WW + 140, 40, M.timber, ik(3.2)) + rect(WX - 70, WY + WH + 26, WW + 140, 8, mix(M.timber, "#ffffff", 0.14));
   s += `<g transform="translate(0,${WY + WH + 26})">` + [[170, "#c8283a"], [260, "#e8c25a"]].map(([x, c]) => `<path d="M${x},0 q${jit(x, 6)},-60 ${jit(x + 3, 10)},-110" stroke="#6a8a4a" stroke-width="4" fill="none"/><circle cx="${x + jit(x + 3, 10)}" cy="-112" r="10" fill="${c}"/>`).join("") + `</g>`;
+  if (wipe > 0) s += HK("cuff", 300, 1470, 16, { wipe, t, cx: wc[0], cy: wc[1] });   // MISSING API 10: Resi's cuff + hand on the glass (in front of the frame: she is inside, nearer the camera), wiping r 180 px about the clear circle's centre
   s += pool(540, 1500, 700, M.lamp, 0.08 * M.lampK);
   s += rect(0, 1500, 1080, 420, mix(M.timber, M.timberS, 0.5)) + `<path d="${wobD(wob(0, 1500, 1080, 1500, 6, 2, 120))}" stroke="${INK}" stroke-width="${n3(3 / ZK)}" fill="none"/>`;
-  const slots = { procession: { x: 540, y: 1100, k: 0.5, h: 150 }, circle: { x: wc[0], y: wc[1], r: 280 }, cuff: { x: 300, y: 1470 } };
+  const pm = (x, y, h) => ({ x: wc[0] + (x - 540) * 0.5, y: wc[1] + (y - 960) * 0.5, k: 0.5, h: h * 0.5 });   // laneWorld inside the 0.5 window
+  const slots = { procession: { x: 540, y: 1100, k: 0.5, h: 150 }, ...(empty ? {} : laneFigs(pm)), circle: { x: wc[0], y: wc[1], r: 280 }, cuff: KP.cuffAt(wc[0], wc[1], wipe) };
   return { svg: frame(cam, s), slots, screen: Object.fromEntries(Object.entries(slots).map(([a, v]) => [a, camPt(cam, v)])) };
 }
 // shot 19: from the window 4 m up, pitched 55 deg: the snow yard #c8b8f0, the porch roof edge and the lit front step across y 1500-1800 (warm spill #ffb040), one lantern, the groove (9-12 px, a shade edge) from the lane at the top right to the step. Nothing else.
@@ -809,7 +851,7 @@ export function frontStep(cam = CAM.frontStep, t = 0, st = {}) {
   const view = st.view || "wide", morning = !!st.morning || view === "collar", th = st.threat ?? 0.4, M = morning ? MORN : mood(th), fl = flick(t, st.flicker ?? 1), ph = st.ph ?? 1, moon = clamp(st.moon ?? 1);
   const skyG = (y0, y1) => { const id = uid("kssk"); return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${M.sky.map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join("")}</linearGradient><rect x="-2400" y="${y0}" width="6000" height="${y1 - y0}" fill="url(#${id})"/>`; };
   const stone = mix(M.timber, M.snow, 0.5), stoneHi = mix(stone, "#ffffff", 0.25), slots = {};
-  let s = "";
+  let s = "", layers = null;
   const door = { x: 690, w: 216, top: 800, bot: 1260 }, DC = door.x + door.w / 2;
   if (view === "wide") {
     s += skyG(-1200, 1040);
@@ -823,10 +865,15 @@ export function frontStep(cam = CAM.frontStep, t = 0, st = {}) {
     for (let i = 0; i <= 9; i++) { const u = i / 9; s += `<path d="M${n(lerp(380, 1280, u))},700 L${n(lerp(300, 1340, u))},380" stroke="${M.timber}" stroke-width="${n3(9 / ZK)}"/>`; }
     s += rect(296, 300, 1060, 84, M.timber, ik(3.4)) + rect(296, 300, 1060, 10, mix(M.timber, "#ffffff", 0.14)) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => rosette(350 + i * 130, 346, 30, mix(M.timber, "#ffffff", 0.08), M.timberS, "edel")).join("");
     for (const wx of [440, 990]) s += rect(wx, 860, 110, 160, mix(morning ? "#ffb4a0" : M.lamp, "#000000", morning ? 0.25 : 0.55), ik(3)) + `<path d="M${wx + 55},860 v160 M${wx},940 h110" stroke="${M.timber}" stroke-width="8"/>`;
-    s += rect(door.x, door.top, door.w, door.bot - door.top, morning ? "#5a3a34" : mix(M.lamp, "#ffe8b0", 0.25), ik(3.6)) + rect(door.x - 12, door.top - 12, door.w + 24, 20, M.timber, ik(3)) + rect(door.x - 12, door.top, 14, door.bot - door.top + 2, M.timber, ik(3)) + rect(door.x + door.w - 2, door.top, 14, door.bot - door.top + 2, M.timber, ik(3));
-    s += poly([[door.x, door.top], [door.x + 70, door.top + 20], [door.x + 70, door.bot - 20], [door.x, door.bot + 2]], M.timberS, ik(3)) + pool(DC + 20, 1000, 250, "#ffcf80", 0.7, 1.5);
+    // MISSING API 11: layers { back, door, front }: back = sky, house, windows, snow ground + spill; door = the lit doorway (leaf, reveal, glow); front = the jambs + lintel + the three step slabs (nosing) so a figure can stand IN the doorway: back + door + figure + front.
     s += snowGround(M, 1290, 1990, 7) + `<path d="M${door.x},1262 L${door.x + door.w},1262 L${DC + 330},1920 L${DC - 330},1920 Z" fill="${M.lamp}" opacity="${op((morning ? 0.1 : 0.3) * M.lampK)}" ${SCR}/>`;
+    const LB = s.length;
+    s += rect(door.x, door.top, door.w, door.bot - door.top, morning ? "#5a3a34" : mix(M.lamp, "#ffe8b0", 0.25), ik(3.6));
+    s += poly([[door.x, door.top], [door.x + 70, door.top + 20], [door.x + 70, door.bot - 20], [door.x, door.bot + 2]], M.timberS, ik(3)) + pool(DC + 20, 1000, 250, "#ffcf80", 0.7, 1.5);
+    const LD = s.length;
+    s += rect(door.x - 12, door.top - 12, door.w + 24, 20, M.timber, ik(3)) + rect(door.x - 12, door.top, 14, door.bot - door.top + 2, M.timber, ik(3)) + rect(door.x + door.w - 2, door.top, 14, door.bot - door.top + 2, M.timber, ik(3));
     for (let i = 0; i < 3; i++) { const y = 1262 + i * 54, w = 250 + i * 70, x = DC - w / 2; s += rect(x, y, w, 54, stone, ik(3.4)) + rect(x, y, w, 12, stoneHi) + path(`${wobD(wob(x - 4, y - 4, x + w + 4, y - 4, 70 + i, 3, 40))} L${x + w + 4},${y + 14} L${x - 4},${y + 14} Z`, M.snow, ik(2.4)); }
+    layers = { back: s.slice(0, LB), door: s.slice(LB, LD), front: s.slice(LD) };
     s += woodpile(40, 1480, 440, 4, M);
     const cp = [[DC - 40, 1330], [DC - 110, 1440], [520, 1580], [420, 1650]];
     if (!morning) {
@@ -871,7 +918,7 @@ export function frontStep(cam = CAM.frontStep, t = 0, st = {}) {
     s += HK("chain", [[430, 1290], [330, 1450], [220, 1700], [100, 1960]], 3.4, { ring: 0 }) + HK("collar", 540, 1250, 240);
     Object.assign(slots, { collar: { x: 540, y: 1250, w: 240 } });
   }
-  return { svg: frame(cam, s), slots, screen: Object.fromEntries(Object.entries(slots).map(([a, v]) => [a, camPt(cam, v)])) };
+  return { svg: frame(cam, s), ...(layers ? { layers: { back: frame(cam, layers.back), door: frame(cam, layers.door), front: frame(cam, layers.front) } } : {}), slots, screen: Object.fromEntries(Object.entries(slots).map(([a, v]) => [a, camPt(cam, v)])) };
 }
 
 // ================================================================ SET 9: PARENTS' ROOM (shot 35)  (item 27)
@@ -935,14 +982,18 @@ function peephole(cam, t, st, M, ph) {
   for (const [x0, w, h, c] of [[-1.5, 0.7, 0.55, M.timber], [-0.7, 0.6, 0.7, mix(M.timber, M.plaster, 0.2)], [0.5, 0.8, 0.6, mix(M.timber, M.plaster, 0.1)], [1.1, 0.6, 0.8, M.timber]]) s += Q([[x0, 0.1], [x0 + w, 0.1], [x0 + w, 0.1 - h], [x0 + w / 2, 0.1 - h - 0.2], [x0, 0.1 - h]], c, ik(2.6)) + Q([[x0 + 0.1, 0.0 - h * 0.3], [x0 + 0.26, 0.0 - h * 0.3], [x0 + 0.26, -h * 0.55], [x0 + 0.1, -h * 0.55]], M.lamp);
   // the lamp post + its pool, then Nikolaus with TWO chains and THREE Krampuses (placeholders), as a group
   const lp = f([0.7, -0.1]); s += rect(lp[0] - 4, lp[1] - 190, 8, 190, "#2a2630", "") + pool(lp[0], lp[1] - 190, 170, "#ffb040", 0.7, 1) + `<circle cx="${n(lp[0])}" cy="${n(lp[1] - 196)}" r="12" fill="${M.lamp}"/>`;
-  if (ph) { const fy = (y) => f([0, y])[1];
-    s += phKrampus(f([-0.62, 0.42])[0], fy(0.42), 240, M, { dir: 1 }) + phKrampus(f([0.5, 0.45])[0], fy(0.45), 250, M, { dir: -1 }) + phKrampus(f([0.0, 0.7])[0] + 30, fy(0.7), 340, M, { dir: 1 }) + phPerson(f([-0.22, 0.5])[0], fy(0.5), 300, {});
-    const nx = f([-0.22, 0.5])[0], ny = fy(0.5) - 170, k1 = [f([-0.62, 0.42])[0] + 30, fy(0.42) - 90], k2 = [f([0.5, 0.45])[0] - 30, fy(0.45) - 100];
+  const fy = (y) => f([0, y])[1], nx = f([-0.22, 0.5])[0], ny = fy(0.5) - 170, k1 = [f([-0.62, 0.42])[0] + 30, fy(0.42) - 90], k2 = [f([0.5, 0.45])[0] - 30, fy(0.45) - 100];
+  if (ph) s += phKrampus(f([-0.62, 0.42])[0], fy(0.42), 240, M, { dir: 1 }) + phKrampus(f([0.5, 0.45])[0], fy(0.45), 250, M, { dir: -1 }) + phKrampus(f([0.0, 0.7])[0] + 30, fy(0.7), 340, M, { dir: 1 }) + phPerson(f([-0.22, 0.5])[0], fy(0.5), 300, {});
+  if (st.chain ?? ph) {
     s += HK("lightChain", [[nx - 20, ny], [(nx - 20 + k1[0]) / 2, (ny + k1[1]) / 2 + 26], k1], 3) + HK("lightChain", [[nx + 20, ny], [(nx + 20 + k2[0]) / 2, (ny + k2[1]) / 2 + 26], k2], 3); }
   s += Array.from({ length: 28 }, (_, i) => `<circle cx="${n(C[0] + (hash(i * 3) - 0.5) * 2 * R)}" cy="${n(C[1] + (hash(i * 5 + 1) - 0.5) * 2 * R + ((t * 40 + i * 30) % 120))}" r="${n(1.6 + hash(i) * 2)}" fill="#ffffff" opacity="0.7"/>`).join("") + `</g>`;
   s += `<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="none" stroke="#1a1620" stroke-width="${n3(18 / ZK)}"/><circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="url(#ksvig)" opacity="0.7"/>` + `<path d="M${C[0] - R * 0.7},${C[1] - R * 0.55} A${R * 0.9},${R * 0.9} 0 0 1 ${C[0] - R * 0.1},${C[1] - R * 0.9}" stroke="#ffffff" stroke-width="10" fill="none" opacity="0.16" stroke-linecap="round"/>`;
   s += `<circle cx="${C[0]}" cy="${C[1]}" r="${R + 24}" fill="none" stroke="#9a98cc" stroke-width="${n3(18 / ZK)}" opacity="0.8"/>`;
-  return { svg: frame(cam, s), slots: { street: { x: 540, y: 1100, note: "the street in the lens: Nikolaus + 2 chains + 3 Krampuses (placeholders)" } }, screen: {} };
+  // MISSING API 2: the figures' feet + heights as drawn after the fisheye map (px), and the two chain ends (fist on Nikolaus, collar on the costume)
+  const sl = { street: { x: 540, y: 1100, note: "the street in the lens: Nikolaus + 2 chains + 3 Krampuses (placeholders, st.ph 0 drops them)" },
+    nikolaus: { x: nx, y: fy(0.5), k: 1, h: 300 }, costumeA: { x: f([-0.62, 0.42])[0], y: fy(0.42), k: 1, h: 240, dir: 1 }, costumeB: { x: f([0.5, 0.45])[0], y: fy(0.45), k: 1, h: 250, dir: -1 }, krampus3: { x: f([0.0, 0.7])[0] + 30, y: fy(0.7), k: 1, h: 340, dir: 1 },
+    chainAFist: { x: nx - 20, y: ny }, chainACollar: { x: k1[0], y: k1[1] }, chainBFist: { x: nx + 20, y: ny }, chainBCollar: { x: k2[0], y: k2[1] }, lens: { x: C[0], y: C[1], r: R } };
+  return { svg: frame(cam, s), slots: sl, screen: Object.fromEntries(Object.entries(sl).map(([a, v]) => [a, camPt(cam, v)])) };
 }
 // shot 42 (item 29): floor level, KEEPS shot 4's framing (door bottom at Y 46 %, y 883, strip 90 px) so the two rhyme: door #5c5a9a, floor #34305a, the strip under the door #cfe6ff.
 // A free chain end slides in toward camera (chainIn 0..1): the CREATURE chain (hook) in an S at ~35 deg to the view axis, the END RING nearest and biggest (16 cm, 300 px across at chainIn 0.9), then cut.

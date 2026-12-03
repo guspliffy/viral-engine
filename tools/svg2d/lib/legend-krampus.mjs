@@ -24,6 +24,11 @@
 //   POSES: stand, lunge (6), tug (8), shake (11 B), maskUp (13 A).   anchors: collar (the chain end), maskCentre, eyeL, eyeR, fist.
 // Sizes follow the spec table to the cm (height = skull top; mask costume: mask 34 x 27, standing 3 off the face). Colours: spec tables; NIGHT costume = 35 % toward #3a2466.
 // A hand holding a prop: the prop is drawn BEFORE the arm, the arm's hand is attachedArm (look "simple") clipped at the wrist so a cm-sized tube arm joins it. logArm / logHead are called for every arm / head.
+// MISSING APIs 7-10 (4 Dec; defaults leave every old output unchanged):
+//   7 walk: { phase (default t / (2 * step time): 0.55 s per step, Resi 0.45), stride cm per step (hip * 0.34), lift cm (hip * 0.07), back 0|1 }  any person / costume, any view (stance stand): feet alternate (stance foot constant speed: move the body at
+//     stride per half cycle and it does not slide), arms swing 10 deg against the same-side leg, body bob 1.5 cm (lowered more only for a long stride).  walkFoot(ph, s, lift, back) exported.   8 fistOpen 0..1 (resi; also per arm armL / armR { fistOpen }):
+//     chain fists (poses H2 / Hc / Hw): 0 closed, 0.4 fingers + thumb 1.5 cm off the chain, 0.6 index straight, 1 hand open; the chain stays across the palm.   9 wrap 0..2 continuous: 0..1 the two tabs slide to the outline, 1..2 the chain's
+//     band links wind in round the little-finger edge (exactly the old drawing at 1 and 2).   10 cuffSvg({ x, y, k 16, wipe 0..1, t, r 180, root { edge "left", at 0.78 } }): Resi's sleeve + flat hand on the glass, one clockwise turn of radius r about (x, y); cuffAt(x, y, wipe, r) = the hand point.
 // V2 (3 Dec 2026, Fable check items 10-15, 21-23):
 //   view: true 3/4 for yaw 20-65 / 115-160 (far shoulder 70 % of the near).  Stances (pose key stance): stand (weight shift), seat, seatKnees, bench, kneelR, yank, lunge.
 //   Arm target keys: to (upper-body frame, old), toW [lateral, y, z] (world frame, preferred), centre:true = the target is the FIST centre.  Hooks: behind (before the legs), preBody (after legs, before torso).
@@ -268,6 +273,22 @@ function handSvg(E, W, o) {
   const cid = uid("hc");
   return `<g transform="scale(${1 / U})"><clipPath id="${cid}"><rect transform="translate(${n(W[0] * U)},${n(W[1] * U)}) rotate(${n(ang)})" x="-500" y="-800" width="1000" height="${n(800 + cut)}"/></clipPath><g clip-path="url(#${cid})">${ar}</g></g>`;
 }
+// MISSING API 8: fistOpen 0..1 = the chain fist opening, continuously, in the same simple hand look (palm + four joined lobes + thumb), same silhouette as the closed grip at 0.
+//   0 closed | 0..0.4 the fingers + thumb lift 1.5 cm off the chain | 0.4..0.6 the index straightens (0.6 = straight) | 0.6..1 the other fingers + thumb open (the index stays out).
+//   The chain stays across the palm (3 links, fading in over 0..0.15 so a closed fist hides it). Drawn only for hands in pose H2 without a prop bar.
+const FIST_G = [20, 28, 24, 14], FIST_O = [130, 112, 106, 88];
+function fistHandSvg(E, W, o) {
+  const dx = W[0] - E[0], dy = W[1] - E[1], ang = Math.atan2(dx, -dy) / D, sc = o.w / 190, f = clamp(o.open), t1 = clamp(f / 0.4), ix = clamp((f - 0.4) / 0.2), op = clamp((f - 0.6) / 0.4), L0 = 1.5 / sc, FW = 46;
+  const lens = FIST_G.map((g, i) => { let L = g + t1 * L0; if (i === 0) L = lerp(L, 158, ix); return lerp(L, FIST_O[i], op); }), fan = [-8, -2, 3, 9].map((v, i) => v * op + [-3, -1, 1, 3][i] * t1);
+  const ut = t1 * 0.25 + ix * 0.15 + op * 0.6, A = [-74, -34, -106, -116, -52, -120, -6, -114], B = [-62, -36, -122, -58, -161.6, -130.8, -161.6, -130.8], q = A.map((v, i) => n(lerp(v, B[i], ut)));
+  const thumb = [`M${q[0]},${q[1]} Q${q[2]},${q[3]} ${q[4]},${q[5]} L${q[6]},${q[7]}`, lerp(42, 46, ut)], palm = `M-88,6 Q-102,-80 -89,-170 L89,-170 Q104,-80 86,6 Q0,34 -88,6 Z`;
+  const fing = [-66, -22, 22, 66].map((fx, i) => [`M${fx},-160 L${n(fx + fan[i])},${n(-170 - lens[i])}`, FW]);
+  const ink = ([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(w + 6)}" stroke-linecap="round" stroke-linejoin="round"/>`, fillP = ([d, w]) => `<path d="${d}" fill="none" stroke="${o.skin}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let g = `<g transform="translate(${n(W[0])},${n(W[1])}) rotate(${n(ang)})"><g transform="scale(${n(sc)})">` + `<path d="${palm}" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` + fing.map(ink).join("") + ink(thumb) + `<path d="${palm}" fill="${o.skin}"/>` + fing.map(fillP).join("");
+  g += `<path d="M-30,-164 Q24,-150 80,-166" fill="none" stroke="${o.skinS}" stroke-width="4" stroke-linecap="round" opacity="${n(0.55 * (1 - op))}"/><path d="M-56,-30 Q-4,-6 48,-28" fill="none" stroke="${o.skinS}" stroke-width="3" stroke-linecap="round" opacity="${n(0.6 * op)}"/></g>`;
+  if (o.chain !== false && f > 0) g += `<g opacity="${n(clamp(f / 0.15))}">${ironRun([-10.7, -88 * sc], [10.7, -88 * sc], { seed: 61 })}</g>`;
+  return g + `<g transform="scale(${n(sc)})">${ink(thumb)}${fillP(thumb)}</g></g>`;
+}
 // where a 'hold' fist's bar centre lands: 120 hand units beyond the wrist along the forearm
 const FISTC = 0.45;   // the fist centre sits 0.45 hand widths beyond the wrist
 const holdOff = (w) => 120 * (w * U / 190) / U;
@@ -285,7 +306,7 @@ function arm(o) {
   // cuff band at the wrist
   const dx = W[0] - E[0], dy = W[1] - E[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy, ny = ux, cw = wr + 0.5, c0 = [W[0] - ux * 2.6, W[1] - uy * 2.6];
   if (o.cuff !== false) s += `<path d="M${n(c0[0] + nx * cw)},${n(c0[1] + ny * cw)} L${n(W[0] + nx * cw)},${n(W[1] + ny * cw)} L${n(W[0] - nx * cw)},${n(W[1] - ny * cw)} L${n(c0[0] - nx * cw)},${n(c0[1] - ny * cw)} Z" fill="${o.cuffCol ?? mix(sl[0], "#ffffff", 0.18)}" stroke="${INK}" stroke-width="${IW}" stroke-linejoin="round"/>`;
-  s += handSvg(E, W, { pose: hold ? "hold" : o.pose, w: o.w, skin: sk[0], sleeve: sl[0], bar: o.bar });
+  s += o.fistOpen > 0 && (o.pose === "H2" || o.pose === "Hc" || o.pose === "Hw") && !hold ? fistHandSvg(E, W, { open: o.fistOpen, w: o.w, skin: sk[0], skinS: sk[1], chain: o.fistChain }) : handSvg(E, W, { pose: hold ? "hold" : o.pose, w: o.w, skin: sk[0], sleeve: sl[0], bar: o.bar });
   const u = [ux, uy], tip = [W[0] + ux * o.w * 1.15, W[1] + uy * o.w * 1.15];
   const e = logArm({ owner: o.owner, shoulder: [o.sh[0], o.sh[1]], elbow: [E[0], E[1]], wrist: [W[0], W[1]], k: o.k, headH: o.headH, headW: o.headW, handLen: o.w * 1.4, sleeveW: 2 * wu, cuff: [W[0], W[1]], glove: [W[0], W[1]], midX: o.midX, side: o.side, holding: !!(o.holding || o.bar), fore: 1 });
   if (e && o.under) e.under = true;
@@ -358,6 +379,14 @@ export const standInChain = (a, b, k = 8, o = {}) => `<g transform="scale(${k})"
 
 // ---------------------------------------------------------------- the generic figure
 const VIEWS = { front: 0, "3q": 40, side: 90, back: 180 };
+// MISSING API 7: the walk cycle. walkFoot(ph, s, lift, back) = one foot relative to the hips along the facing direction (cm) + its lift (cm): swing (half the cycle: back -> front, smoothed, lifted) then stance (front -> back at constant speed,
+// so a board that moves the body at stride / (half cycle) keeps the planted foot still). ph = the foot's own cycle phase 0..1 (two steps per cycle); back mirrors x (walking backward).
+const smooth01 = (u) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u));
+export function walkFoot(ph, s, lift, back = 0) {
+  const u = ((ph % 1) + 1) % 1; let x, l = 0;
+  if (u < 0.5) { const v = u / 0.5; x = -s / 2 + s * smooth01(v); l = lift * Math.sin(Math.PI * v); } else x = s / 2 - s * (u - 0.5) / 0.5;
+  return { x: back ? -x : x, lift: l };
+}
 function figure(C, st = {}, t = 0) {
   const pose = st.pose ?? "stand", base = C.poses?.[pose] ? C.poses[pose](st, t, C) : {}, S = { ...C.defaults, ...base, ...st };
   const k = S.k ?? 8, flip = S.flip ?? 1, X0 = S.x ?? 0, Y0 = S.y ?? 0;
@@ -368,15 +397,23 @@ function figure(C, st = {}, t = 0) {
   const nearSg = sn === 0 ? 0 : sn > 0 ? -1 : 1;
   TQ = { on: (ay > 20 && ay <= 65) || (ay > 115 && ay < 160), kN: 1.176, kF: 0.824, nearLeft: nearSg * cl < 0 };
   // standing (Fable 11): weight on one leg, hips shifted, free knee bent 8 deg, shoulders tilted 3 deg the other way, head turned 15-30 deg
-  const relax = pose === "stand" && S.relax !== 0 && !C.noRelax, wt = relax ? (S.weight ?? C.wt ?? 1) : 0, shiftX = wt * (S.shift ?? C.shift ?? 0);
+  const relax = pose === "stand" && S.relax !== 0 && !C.noRelax && !S.walk, wt = relax ? (S.weight ?? C.wt ?? 1) : 0, shiftX = wt * (S.shift ?? C.shift ?? 0);
   const ht = S.headTurn ?? (relax ? C.ht ?? 0 : 0);
   const fx = kind === "front" || kind === "3q" ? clamp(sn + Math.sin(ht * D) * (kind === "front" ? 1 : 0.8), -1, 1) : 0;
   const V = { kind, fx, facing, key, yaw: yawDeg };
   if (S.bed) return bedFigure(C, S, t, V, k);
   const hip = C.hip, per = S.breathT ?? C.breathT ?? 3.2, br = (S.breathe ?? 1) * (C.breathAmp ?? 0.6) * (S.hold ? 0 : Math.sin(2 * Math.PI * t / per)), wsc = Math.max(0.52, Math.abs(cl));
   let stance = S.stance ?? "stand"; if (stance === "sit") stance = "seat";
+  if (S.walk && stance === "stand") stance = "walk";
   const ankle = C.ankle ?? 8, hx = C.hipX, ry = C.ry, rx = C.rx, L1 = hip * 0.5, L2 = hip * 0.5 - ankle, sgn = sn >= 0 ? 1 : -1;
-  let pelvisY = -hip, yk = null;
+  let pelvisY = -hip, yk = null, WK = null;
+  if (stance === "walk") {   // walk: { phase (default t / (2 * step time): 0.55 s per step, Resi 0.45), stride cm per step (hip * 0.34), lift cm (hip * 0.07), back 0|1 }
+    const W = S.walk === true ? {} : S.walk, sT = C.id === "resi" ? 0.45 : 0.55, phs = W.phase ?? t / (2 * sT), str = W.stride ?? hip * 0.34, lft = W.lift ?? hip * 0.07, bk = W.back ? 1 : 0, R = L1 + Math.max(L2, 1);
+    const foot = (sg) => walkFoot(phs + (sg > 0 ? 0 : 0.5), str, lft, bk), fs = [foot(1), foot(-1)];
+    // body bob 1.5 cm (lowest at double support, ph 0 / 0.5), lowered further only when a long stride would pull a planted foot off the ground
+    const reachH = Math.min(...fs.map((f) => ankle + f.lift + Math.sqrt(Math.max(1, R * R - f.x * f.x)))) * 0.999, want = hip - 1.5 * 0.5 * (1 + Math.cos(4 * Math.PI * phs));
+    pelvisY = -Math.min(want, reachH); WK = { foot, str, phs, bk };
+  }
   if (stance === "kneel1") pelvisY = -(hip * 0.5 + 6);
   else if (stance === "seat") pelvisY = -(S.seatH ?? C.seatH ?? hip * 0.35);
   else if (stance === "seatKnees") pelvisY = -(S.seatH ?? 7);
@@ -406,6 +443,7 @@ function figure(C, st = {}, t = 0) {
     else if (stance === "bench") { const bh = S.benchH ?? 40; hp = [lx, pelvisY]; kn = [lx, -(bh + 3)]; an = [lx - (L2 + 2) * sn, -(bh + 3.5)]; mode = "sole"; }
     else if (stance === "kneelR") { hp = [lx, pelvisY]; if (sg === (S.kneelSide ?? -1)) { kn = [lx + 3 * sn, -3.5]; an = [lx - (L2 + 4) * sn, -4.5]; mode = "lying"; } else { an = [lx + 27 * sn, -ankle]; kn = ikK(hp, an, [sgn, -0.8]); } }
     else if (stance === "yank") { hp = [lx, pelvisY]; const front = sg === (S.frontSide ?? -1); an = [lx + (front ? yk.a : -yk.b) * sn, -ankle]; kn = ikK(hp, an, [sgn, 0]); }
+    else if (stance === "walk") { const f = WK.foot(sg), fxs = f.x * facing * Math.abs(sn), fyd = f.x * 0.1 * cl * (1 - Math.abs(sn)); hp = [lx, pelvisY]; an = [lx + fxs, -ankle - f.lift + fyd]; kn = ikK(hp, an, [Math.abs(sn) > 0.35 ? sgn : sg, 0]); }
     else if (wt) { const standing = sg === wt; kn = [lx * 1.02 + shiftX * 0.45 + fwd + (standing ? 0 : sg * 0.9), -hip * 0.5 + (standing ? 0 : 0.5)]; an = [lx + strd, -ankle]; }
     else { kn = [lx * 1.02 + fwd + strd * 0.5, -hip * 0.5]; an = [lx + strd, -ankle]; }
     if (stance === "stand" && !wt) an = [lx + strd, -ankle];
@@ -426,9 +464,9 @@ function figure(C, st = {}, t = 0) {
     let to;
     if (sp.toW) to = toFrame([sp.toW[0] * cl + (sp.toW[2] ?? 0) * sn, sp.toW[1]]);
     else if (sp.to) to = [sp.to[0] * cl + (sp.to[2] ?? 0) * sn, sp.to[1]];
-    else to = [shx + sg * Math.sin(relaxAng * D) * (C.ua + C.fa) * 0.97 + (sp.dz ?? 0) * sn, shY + (C.ua + C.fa) * 0.97 * Math.cos(relaxAng * D)];
+    else to = [shx + sg * Math.sin(relaxAng * D) * (C.ua + C.fa) * 0.97 + ((sp.dz ?? 0) + (WK ? (C.ua + C.fa) * 0.97 * Math.sin(10 * D) * (-WK.foot(sg).x / (WK.str / 2 || 1)) : 0)) * sn, shY + (C.ua + C.fa) * 0.97 * Math.cos(relaxAng * D)];   // walk: the arm swings 10 deg against the same-side leg
     const pole = sp.pole ?? [sg * cl * 0.3 - sn * 0.5, 1], near = nearSg === sg, behind = sp.behind ?? (kind !== "front" && !near);
-    const a = arm({ sh, to, ua: C.ua, fa: C.fa, wU: C.armW[0], wF: C.armW[1], wW: C.armW[2], sleeve: C.sleeve(ctx, sg), skin: C.handSkin ? C.handSkin(ctx) : [skF, skS], pose: sp.pose ?? "H1", w: C.hw, pole, bar: sp.bar, key, owner: `${C.id}.${sg > 0 ? "L" : "R"}`, headH: 2.05 * ry, headW: 2 * rx, k, midX: 0, side: kind === "side", holding: sp.holding, under: behind, cuffCol: C.cuffCol?.(ctx), cuff: C.cuff, centre: sp.centre, fur: C.fur, furSeed: sg > 0 ? 3 : 8 });
+    const a = arm({ sh, to, ua: C.ua, fa: C.fa, wU: C.armW[0], wF: C.armW[1], wW: C.armW[2], sleeve: C.sleeve(ctx, sg), skin: C.handSkin ? C.handSkin(ctx) : [skF, skS], pose: sp.pose ?? "H1", w: C.hw, pole, bar: sp.bar, key, owner: `${C.id}.${sg > 0 ? "L" : "R"}`, headH: 2.05 * ry, headW: 2 * rx, k, midX: 0, side: kind === "side", holding: sp.holding, under: behind, cuffCol: C.cuffCol?.(ctx), cuff: C.cuff, centre: sp.centre, fistOpen: sp.fistOpen ?? S.fistOpen ?? 0, fistChain: !(sp.pose === "Hc") && !(C.id === "resi" && sg === -1 && (S.wrap ?? 0) > 1), fur: C.fur, furSeed: sg > 0 ? 3 : 8 });
     if (C.armOver) a.svg += C.armOver(ctx, sg, a, sp);
     return { ...a, sg, behind, spec: sp };
   };
@@ -624,20 +662,30 @@ function floorRing(ctx) { const z = (ctx.S.ringZ ?? 40) * ctx.sn; return `<g tra
 
 // Resi hand overlays: the plaster (blue, X of two strips on the right palm), the wrapped fist (two tabs ON the outline), the chain
 const handPt = (W, u, lx, ly) => [W[0] + u[0] * ly - u[1] * lx, W[1] + u[1] * ly + u[0] * lx];   // lx across (+ = little-finger side), ly along the fingers
-function plasterOn(W, u, w, mode, show) {
+function plasterOn(W, u, w, mode, show, prog = 1) {
   if (show <= 0.02) return "";
   const [pf, ps] = col("plaster"), [pad] = col("pad"), c = [W[0] + u[0] * 0.42 * w, W[1] + u[1] * 0.42 * w], ang = Math.atan2(u[0], -u[1]) / D, strip = (a) => `<g transform="rotate(${a})"><rect x="-3.75" y="-1" width="7.5" height="2" rx="0.5" fill="${pf}" stroke="${INK}" stroke-width="0.8"/><path d="M-3.4,-0.4 H3.4" stroke="${ps}" stroke-width="0.4"/></g>`;
-  if (mode === "tabs") return `<g opacity="${n(show)}" transform="translate(${n(c[0])},${n(c[1])}) rotate(${n(ang)})">` + [-1, 1].map((e) => `<rect x="${n(e * w * 0.465 - 1)}" y="-1" width="2" height="2" fill="${pf}"/><path d="M${n(e * w * 0.465)},-1.9 L${n(e * w * 0.465)},1.9" stroke="${INK}" stroke-width="0.45" stroke-linecap="round"/>`).join("") + `</g>`;   // 2 x 2 tabs centred ON the outline, cut by it
+  if (mode === "tabs") { const xs = w * 0.465 * Math.sin((20 + 70 * clamp(prog)) * D);   // MISSING API 9: wrap 0..1 the two tabs slide in from the face of the fist to the outline (x 0.465 w at wrap 1), fading in over the first third
+    return `<g opacity="${n(show * clamp(prog * 3))}" transform="translate(${n(c[0])},${n(c[1])}) rotate(${n(ang)})">` + [-1, 1].map((e) => `<rect x="${n(e * xs - 1)}" y="-1" width="2" height="2" fill="${pf}"/><path d="M${n(e * xs)},-1.9 L${n(e * xs)},1.9" stroke="${INK}" stroke-width="0.45" stroke-linecap="round"/>`).join("") + `</g>`; }   // 2 x 2 tabs centred ON the outline, cut by it
   return `<g opacity="${n(show)}" transform="translate(${n(c[0])},${n(c[1])}) rotate(${n(ang)})">${strip(40)}${strip(-40)}<rect x="-1" y="-1" width="2" height="2" fill="${pad}" stroke="${INK}" stroke-width="0.4"/></g>`;
 }
 // Hw: the fist closed ON the chain: 2 parallel diagonal bands of 3 links across the back of the hand; the chain enters under the little finger; the ring end hangs 2 links below the thumb side
-function chainWrap(W, u, w) {
-  let g = "";
-  for (const ly of [0.36, 0.7]) { const a = handPt(W, u, -0.5 * w, w * (ly - 0.12)), b = handPt(W, u, 0.5 * w, w * (ly + 0.12)), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) / D; for (let i = 0; i < 3; i++) { const q = [lerp(a[0], b[0], 0.2 + i * 0.3), lerp(a[1], b[1], 0.2 + i * 0.3)]; g += ironLink(q[0], q[1], ang, i % 2 === 0, 5 + i); } }
+// MISSING API 9: s 0..1 (= wrap - 1) winds the chain on continuously: every band link sits on the fist's cylinder at angle phi (lateral x = 0.5 w sin phi, along-hand y on the band's diagonal) and travels from behind round the little-finger
+// edge across the back to its drawn place (phi = phi_i + 180 deg * (1 - s)); a link is hidden while cos(phi) < 0.05 and squashed across the fist near the edge. At s = 1 this is exactly the old wrap-2 drawing; the stubs grow with s.
+function chainWrap(W, u, w, s = 1) {
+  s = clamp(s); let g = "";
+  const hand = Math.atan2(u[0], -u[1]) / D;
+  for (const ly of [0.36, 0.7]) { const a = handPt(W, u, -0.5 * w, w * (ly - 0.12)), b = handPt(W, u, 0.5 * w, w * (ly + 0.12)), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) / D;
+    for (let i = 0; i < 3; i++) {
+      const phi = Math.asin(((0.2 + i * 0.3) - 0.5) / 0.5) + Math.PI * (1 - s), cs = Math.cos(phi); if (cs < 0.05) continue;
+      const lx = 0.5 * w * Math.sin(phi), q = handPt(W, u, lx, w * ly + 0.24 * lx), sq = clamp(cs / 0.8, 0.25, 1), lk = ironLink(q[0], q[1], ang, i % 2 === 0, 5 + i);
+      g += s >= 1 || sq >= 1 ? lk : `<g transform="translate(${n(q[0])},${n(q[1])}) rotate(${n(hand)}) scale(${n(sq)},1) rotate(${n(-hand)}) translate(${n(-q[0])},${n(-q[1])})">${lk}</g>`;
+    } }
+  if (s <= 0) return g;
   const e0 = handPt(W, u, 0.42 * w, 0.5 * w), dirOut = [-u[1], u[0]];   // the little-finger side
-  g = ironRun([e0[0] + dirOut[0] * 3, e0[1] + dirOut[1] * 3], [e0[0] + dirOut[0] * 24, e0[1] + dirOut[1] * 24], { phase: 1, seed: 9 }) + g;
+  g = ironRun([e0[0] + dirOut[0] * 3, e0[1] + dirOut[1] * 3], [e0[0] + dirOut[0] * (3 + 21 * s), e0[1] + dirOut[1] * (3 + 21 * s)], { phase: 1, seed: 9 }) + g;
   const t0 = handPt(W, u, -0.4 * w, 0.32 * w);
-  g += ironRun(t0, [t0[0], t0[1] + 14 + 16], { ring: "b", seed: 20 });   // 2 links below the thumb side, then the 16 ring
+  g += s >= 1 ? ironRun(t0, [t0[0], t0[1] + 14 + 16], { ring: "b", seed: 20 }) : `<g opacity="${n(clamp(s * 2))}">${ironRun(t0, [t0[0], t0[1] + (14 + 16) * s], { ring: "b", seed: 20 })}</g>`;   // 2 links below the thumb side, then the 16 ring
   return g;
 }
 function chainAcross(W, u, w) {   // 32 close: 3 links across the blue X
@@ -647,9 +695,12 @@ function chainAcross(W, u, w) {   // 32 close: 3 links across the blue X
 }
 RESI.armOver = (ctx, sg, a, sp) => {
   const S = ctx.S; let g = "";
-  if (sg === -1) { const pose = sp.pose ?? "H1", mode = pose === "H4" || pose === "H6" ? "palm" : (S.wrap ?? 0) >= 1 ? "tabs" : "off"; if (mode !== "off") g += plasterOn(a.W, a.u, RESI.hw, mode, S.plasterShow ?? 1); }
-  if (sg === -1 && (S.wrap ?? 0) >= 2) g += chainWrap(a.W, a.u, RESI.hw);
+  if (sg === -1) { const pose = sp.pose ?? "H1", mode = pose === "H4" || pose === "H6" ? "palm" : (S.wrap ?? 0) > 0 ? "tabs" : "off"; if (mode !== "off") g += plasterOn(a.W, a.u, RESI.hw, mode, S.plasterShow ?? 1, clamp(S.wrap ?? 0)); }
+  if (sg === -1 && (S.wrap ?? 0) > 1) g += chainWrap(a.W, a.u, RESI.hw, (S.wrap ?? 0) - 1);
   if (sg === -1 && S.chainAcross) g += chainAcross(a.W, a.u, RESI.hw);
+  { const fo = sp.fistOpen ?? S.fistOpen ?? 0;   // MISSING API 8, Hc: the chain through the stacked fists stays across the opened palm (3 links along the fist-to-fist line, fading in over 0..0.15)
+    if (S.gripKind === "Hc" && fo > 0 && S.armR?.to && S.armL?.to) { const pw = (to) => [to[0] * ctx.cl + (to[2] ?? 0) * ctx.sn, to[1]], pR = pw(S.armR.to), pL = pw(S.armL.to), d = Math.hypot(pR[0] - pL[0], pR[1] - pL[1]) || 1, v = [(pR[0] - pL[0]) / d, (pR[1] - pL[1]) / d], c = fistC(a, RESI.hw);
+      g += `<g opacity="${n(clamp(fo / 0.15))}">${ironRun([c[0] - v[0] * 10.7, c[1] - v[1] * 10.7], [c[0] + v[0] * 10.7, c[1] + v[1] * 10.7], { seed: 61 })}</g>`; } }
   return g;
 };
 // Hc: two fists stacked on the chain, 1 link between them, 1 link and the 16 ring under the lower fist, the chain leaving the upper fist in a straight line to the creature (stand-in chain)
@@ -667,7 +718,7 @@ RESI.anchors = (ctx, toPx) => {
     const p = fistC(A.R, w), q = fistC(A.L, w), up = p[1] <= q[1] ? p : q, lo = up === p ? q : p, d = Math.hypot(up[0] - lo[0], up[1] - lo[1]) || 1, dir = [(up[0] - lo[0]) / d, (up[1] - lo[1]) / d], U = toPx(up), Lw = toPx(lo), r0 = toPx([lo[0] - dir[0] * 19 * (S.linkScale ?? 1), lo[1] - dir[1] * 19 * (S.linkScale ?? 1)]);
     const dpx = Math.hypot(U[0] - Lw[0], U[1] - Lw[1]) || 1;
     o.chainGrip = { kind: "Hc", from: U, dir: [(U[0] - Lw[0]) / dpx, (U[1] - Lw[1]) / dpx], hold: [U, Lw], ring: r0, linkPx: 11 * ctx.k };
-  } else if ((S.wrap ?? 0) >= 2) {   // Hw: the chain enters under the little finger of the right fist and leaves 24 out; the ring end hangs from the thumb side
+  } else if ((S.wrap ?? 0) > 1) {   // Hw: the chain enters under the little finger of the right fist and leaves 24 out; the ring end hangs from the thumb side
     const a = A.R, e0 = handPt(a.W, a.u, 0.42 * w, 0.5 * w), dirOut = [-a.u[1], a.u[0]], from = toPx([e0[0] + dirOut[0] * 3, e0[1] + dirOut[1] * 3]), far = toPx([e0[0] + dirOut[0] * 24, e0[1] + dirOut[1] * 24]), dpx = Math.hypot(far[0] - from[0], far[1] - from[1]) || 1;
     o.chainGrip = { kind: "Hw", from: far, dir: [(far[0] - from[0]) / dpx, (far[1] - from[1]) / dpx], hold: [toPx(fistC(a, w))], linkPx: 11 * ctx.k };
   }
@@ -1035,4 +1086,12 @@ function maskSvg(C, c, my, up) {
 const CA = mkCostume("A"), CB = mkCostume("B");
 export const costumeA = (st = {}, t = 0) => figure(CA, st, t);
 export const costumeB = (st = {}, t = 0) => figure(CB, st, t);
+// MISSING API 10: Resi's sleeve cuff + her simple flat hand on the window glass, palm toward the pane (the camera sees the open hand from inside), wiping ONE circle: wipe 0 -> 1 = one clockwise turn of radius r (180 px) about (x, y),
+// starting at the top. The arm enters from the left frame edge (root { edge, at }) as ONE tapering sleeve with its cuff band at the wrist (limbs.attachedArm, look "simple", logArm logged by it). k = px per cm (hand 7 cm wide).
+// cuffAt(x, y, wipe, r) = where the hand is.  t only adds a 1.5 px pressure wobble.
+export const cuffAt = (x, y, wipe = 0, r = 180) => { const a = -Math.PI / 2 + 2 * Math.PI * clamp(wipe, 0, 1); return { x: x + r * Math.cos(a), y: y + r * Math.sin(a) }; };
+export function cuffSvg({ x = 540, y = 1040, k = 16, wipe = 0, t = 0, r = 180, root = { edge: "left", at: 0.78 }, night = 1 } = {}) {
+  const h = cuffAt(x, y, wipe, r), c = night ? 2 : 0;
+  return attachedArm({ root, hand: { x: h.x + 1.5 * Math.sin(t * 9), y: h.y + 1.5 * Math.cos(t * 7) }, scale: 7 * k / 190, sleeve: T.pjR[c], skin: T.skin[c], pose: "palm", look: "simple", owner: "resi.cuff" });
+}
 export const CAST = { resi, fini, papa, mama, nikolaus, costumeA, costumeB };
