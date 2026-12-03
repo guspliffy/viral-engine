@@ -68,6 +68,10 @@ folklore video looks like La Lechuza (ep02) and Night Marchers. Refs: project fi
   panel images for potatobrawl"): a hero character, the creature and the hero scenery (frame 0, the image-ladder
   images) get Sol reference images before any code; builders and Fable's check lean on them like Jonny's PotatoBrawl
   panels (images.md). Ordinary sets and props keep the code-first path.
+- **Sol paints in OUR style** (Jonny, 3 Dec 2026, on realistic Erlking sheets: "i think we would need images in our
+  style right but still rich in detail"): every Sol design prompt attaches a grid of our own best frames of that
+  channel's look as "STYLE, match exactly"; detail comes through pattern (embroidery, leaves, catkins, grass rows),
+  never through realistic rendering. The Erlking round with a Lechuza / Night Marchers style grid hit the look first try.
 - **Big in frame:** close and medium shots carry the film; a wide shot only to place the threat.
 - **Two channels, two looks, never mixed** (Jonny, 3 Dec 2026: "the crime video should have their own style its the first
   style we figured out with the dancing plague. and the folklore should have the paintery style ... since we started both
