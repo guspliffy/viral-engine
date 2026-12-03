@@ -33,9 +33,12 @@
 //     ONE glint 30 px (screen) at 0.9 s (+-0.15 s). Dew bead: o.dewAt [470, 150] runs down (stick-slip, ~20 px/s) with a wet trail.
 //   o.plateCam = the xf plate25 passes to a slot fn (xf.s = frame px per plate px; [1.2625 = shot 1 frame 0]): screen-px sizes (glint, ink) use it.
 //   o.t0 [0] shifts the whole timeline (shots 4 / 15 / 16 pass their own); o.light ["DAWN"]; o.region [p01 canvas].
+//   fix r1: o.sil {d (plate px), foot [0, 1000], armY [540, 440], armX [300, 322], push [-20, 90]} = a traced silhouette instead of killerOutline (sway 6 px
+//     0.5 Hz, lean +6 % 0.3-0.4 s, the arm points down-in by push from 0.4 s); o.knife (knife blade + long slit), o.bladeW [6], o.slitLen [22] plate px.
 // fx2d (flat hard-edged shapes, palette = LIGHT.<o.light ["DAWN"]>, any px space: give coords in the space of the slot you put them in):
 //   mistBands(t, o)  o.y [1000] band centre, x0 [0], x1 [1080], h [70], n [2] (stacked downwards, gap 0.9 h, each smaller), speed [14 px/s] drift +x,
-//                    col [mist.col], op [[0.30 edge, 0.55 core] x mist.low / 0.55], seed; in {t0, dur, from "left"|"right"}: rolls in (lead edge).
+//                    col [mist.col], op [[-, 0.55 core] x mist.low / 0.55] (only the core is used), steps [4] flat layers per band (each 1-(1-core)^(1/steps),
+//                    wavy tops, no caps / circles), seed; in {t0, dur, from "left"|"right"}: rolls in (lead edge = a flat tongue, ramp 1.8 h).
 //   birds(t, o)      from [[-40, 300]], to [[1120, 220]], t0 [0], dur [3], n [5], size [28] span px, flap [4.5 Hz], col [LIGHT.dark], seed.
 //   ripples(t, o)    kind "rings": at [x, y], t0 [0], every [0.9 s], life [1.8], r0 [6], v [40 px/s], flat [0.28], w [3], col [water.glit];
 //                    kind "dashes": rect [x0, y0, x1, y1], n [14], len [36], speed [10 px/s], col [water.rip], col2 [water.glit], seed.
@@ -188,28 +191,44 @@ export function canvasFx(t, o = {}) {
   const tt = t - (o.t0 ?? 0), s = o.plateCam?.s ?? 1.2625, px = (v) => v / s, L = LIGHT[o.light || "DAWN"], sh = L.shadow || { col: "#2a3050", op: 0.4 };
   const region = o.region || loadPlate("p01").regions.canvas, cid = "t2dcv";
   let out = `<defs><clipPath id="${cid}"><path d="${polyD(region)}"/></clipPath></defs><g clip-path="url(#${cid})">`;
-  if (o.shadow !== false) {
+  if (o.shadow !== false && o.sil) {   // fix r1: a traced silhouette (o.sil.d, plate px, Sol hero 01's shadow) as ONE flat hard-edged shape. Moves (KILLER_OUT /
+    // push timing): sway 6 px at 0.5 Hz, lean-in 0.3-0.4 s (+6 % about o.sil.foot), from 0.4 s the knife arm (points above o.sil.armY, right of o.sil.armX,
+    // smooth weights) goes down-in by o.sil.push px, ease-out over 2.2 s
+    const S = o.sil, F = S.foot || [0, 1000], sw = 6 * sin(TAU * 0.5 * tt), g = 1 + 0.06 * ease((tt - 0.3) / 0.1);
+    const xv = clamp((tt - 0.4) / 2.2), v = 1 - (1 - xv) * (1 - xv), [ay0, ay1] = S.armY || [540, 440], [ax0, ax1] = S.armX || [300, 322], pu = S.push || [-20, 90];
+    const fn = (x, y) => { const w = v * ease((ay0 - y) / (ay0 - ay1)) * ease((x - ax0) / (ax1 - ax0)), X = x + pu[0] * w, Y = y + pu[1] * w; return [F[0] + (X - F[0]) * g + sw, F[1] + (Y - F[1]) * g]; };
+    out += `<path d="${warp([{ d: S.d }], fn)[0].d}" fill="${sh.col}" opacity="${o.op ?? sh.op}"/>`;
+  } else if (o.shadow !== false) {
     const at = o.at || [120, 950];
     const k = killerOutline("push", tt, { x: at[0], y: at[1], scale: o.scale ?? 0.85, side: o.side ?? 1, fill: sh.col, edge: 0 })
       .replace(/<filter[^>]*>[\s\S]*?<\/filter>/g, "").replace(/ filter="url\(#[^)]*\)"/g, "");
     out += `<g opacity="${o.op ?? sh.op}">${k}</g>`;
   }
-  // slit + blade tip (never more than 0.18 m), one glint
+  // slit + blade tip (never more than 0.18 m), one glint. o.bladeW [6] root half-width, o.slitLen [22] slit half-length (plate px); o.knife: a knife
+  // blade (straight dark spine, curved steel edge to the tip) and a long slit running up from the blade root (Sol hero 01) instead of the sliver
   const S0 = o.slitAt || [300, 560], dir0 = o.dir || [-0.28, 0.96], dl = Math.hypot(dir0[0], dir0[1]), dir = [dir0[0] / dl, dir0[1] / dl], nr = [-dir[1], dir[0]];
-  const dark = mix(sh.col, "#000000", 0.45), crease = mix(sh.col, "#000000", 0.15);
+  const dark = mix(sh.col, "#000000", 0.45), crease = mix(sh.col, "#000000", 0.15), BW = o.bladeW ?? 6, SL = o.slitLen ?? 22;
   if (tt >= 0.25) {
     const dent = tt < 0.4 ? ease((tt - 0.25) / 0.15) : Math.max(0.35, 1 - ease((tt - 0.4) / 0.3));
-    for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2 + 0.3, len = 30 * dent, w = 2.2; const e = [S0[0] + cos(a) * len, S0[1] + sin(a) * len], m = [-sin(a) * w, cos(a) * w];
+    for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2 + 0.3, len = 30 * (SL / 22) ** 0.5 * dent, w = 2.2; const e = [S0[0] + cos(a) * len, S0[1] + sin(a) * len], m = [-sin(a) * w, cos(a) * w];
       if (len > 1) out += `<path d="M${n(S0[0] + m[0])},${n(S0[1] + m[1])}L${n(e[0])},${n(e[1])}L${n(S0[0] - m[0])},${n(S0[1] - m[1])}Z" fill="${crease}" opacity="0.55"/>`; }
   }
   if (tt >= 0.4) {
-    const op = ease((tt - 0.4) / 0.12), hl = 22, hw = 1.2 + 3.5 * op;
-    out += `<path d="M${n(S0[0] - dir[0] * hl)},${n(S0[1] - dir[1] * hl)}Q${n(S0[0] + nr[0] * hw * 2)},${n(S0[1] + nr[1] * hw * 2)} ${n(S0[0] + dir[0] * hl)},${n(S0[1] + dir[1] * hl)}Q${n(S0[0] - nr[0] * hw * 2)},${n(S0[1] - nr[1] * hw * 2)} ${n(S0[0] - dir[0] * hl)},${n(S0[1] - dir[1] * hl)}Z" fill="${dark}"/>`;
+    const op = ease((tt - 0.4) / 0.12), hw = 1.2 + 3.5 * op, a0 = o.knife ? 1.7 * SL * ease((tt - 0.4) / 0.4) : SL, a1 = o.knife ? 0.3 * SL : SL;
+    const P0 = [S0[0] - dir[0] * a0, S0[1] - dir[1] * a0], P1 = [S0[0] + dir[0] * a1, S0[1] + dir[1] * a1], Mx = [(P0[0] + P1[0]) / 2, (P0[1] + P1[1]) / 2];
+    out += `<path d="M${n(P0[0])},${n(P0[1])}Q${n(Mx[0] + nr[0] * hw * 2)},${n(Mx[1] + nr[1] * hw * 2)} ${n(P1[0])},${n(P1[1])}Q${n(Mx[0] - nr[0] * hw * 2)},${n(Mx[1] - nr[1] * hw * 2)} ${n(P0[0])},${n(P0[1])}Z" fill="${dark}"/>`;
     const Lb = 0.18 * (o.pxm ?? 600) * ease((tt - 0.4) / 0.5);
     if (Lb > 1) {
-      const tip = [S0[0] + dir[0] * Lb, S0[1] + dir[1] * Lb], w = 6, ink = "#1c1a28";
-      out += `<path d="M${n(S0[0] + nr[0] * w)},${n(S0[1] + nr[1] * w)}L${n(tip[0])},${n(tip[1])}L${n(S0[0] - nr[0] * w * 0.5)},${n(S0[1] - nr[1] * w * 0.5)}Z" fill="#e4ecf6" stroke="${ink}" stroke-width="${n(px(3.5))}" stroke-linejoin="round"/>`
-        + `<path d="M${n(S0[0] - nr[0] * w * 0.15)},${n(S0[1] - nr[1] * w * 0.15)}L${n(S0[0] + dir[0] * Lb * 0.8)},${n(S0[1] + dir[1] * Lb * 0.8)}" stroke="#5a6478" stroke-width="${n(px(4))}" stroke-linecap="round"/>`;
+      const tip = [S0[0] + dir[0] * Lb, S0[1] + dir[1] * Lb], w = BW, ink = "#1c1a28";
+      if (o.knife) {   // spine on the -nr side (straight), edge on the +nr side bowing out, the dark spine band, a pale bevel line
+        const sp = [S0[0] - nr[0] * w * 0.55, S0[1] - nr[1] * w * 0.55], ed = [S0[0] + nr[0] * w, S0[1] + nr[1] * w], q = [S0[0] + dir[0] * Lb * 0.55 + nr[0] * w * 1.05, S0[1] + dir[1] * Lb * 0.55 + nr[1] * w * 1.05];
+        out += `<path d="M${n(sp[0])},${n(sp[1])}L${n(tip[0])},${n(tip[1])}Q${n(q[0])},${n(q[1])} ${n(ed[0])},${n(ed[1])}Z" fill="#e4ecf6" stroke="${ink}" stroke-width="${n(px(3.5))}" stroke-linejoin="round"/>`
+          + `<path d="M${n(sp[0] + nr[0] * w * 0.3)},${n(sp[1] + nr[1] * w * 0.3)}L${n(S0[0] + dir[0] * Lb * 0.86 - nr[0] * w * 0.1)},${n(S0[1] + dir[1] * Lb * 0.86 - nr[1] * w * 0.1)}" stroke="#5a6478" stroke-width="${n(px(6))}" stroke-linecap="round"/>`
+          + `<path d="M${n(S0[0] + dir[0] * Lb * 0.12 + nr[0] * w * 0.55)},${n(S0[1] + dir[1] * Lb * 0.12 + nr[1] * w * 0.55)}L${n(S0[0] + dir[0] * Lb * 0.7 + nr[0] * w * 0.3)},${n(S0[1] + dir[1] * Lb * 0.7 + nr[1] * w * 0.3)}" stroke="#ffffff" stroke-width="${n(px(2.5))}" stroke-linecap="round" opacity="0.8"/>`;
+      } else {
+        out += `<path d="M${n(S0[0] + nr[0] * w)},${n(S0[1] + nr[1] * w)}L${n(tip[0])},${n(tip[1])}L${n(S0[0] - nr[0] * w * 0.5)},${n(S0[1] - nr[1] * w * 0.5)}Z" fill="#e4ecf6" stroke="${ink}" stroke-width="${n(px(3.5))}" stroke-linejoin="round"/>`
+          + `<path d="M${n(S0[0] - nr[0] * w * 0.15)},${n(S0[1] - nr[1] * w * 0.15)}L${n(S0[0] + dir[0] * Lb * 0.8)},${n(S0[1] + dir[1] * Lb * 0.8)}" stroke="#5a6478" stroke-width="${n(px(4))}" stroke-linecap="round"/>`;
+      }
       const gt = Math.abs(tt - 0.9); if (gt < 0.15) { const g = [S0[0] + dir[0] * Lb * 0.7, S0[1] + dir[1] * Lb * 0.7]; out += glint(g[0], g[1], px(30) * (1 - gt / 0.15), "#ffffff"); }
     }
   }
@@ -225,27 +244,32 @@ export function canvasFx(t, o = {}) {
 
 // ================================================================ fx2d: mist bands, birds, ripples, glints (flat, hard-edged, deterministic)
 const LS = (o) => LIGHT[o.light || "DAWN"] || LIGHT.DAWN;
-export function mistBands(t, o = {}) {
-  const L = LS(o), col = o.col || L.mist?.col || "#d0dcec", base = (L.mist?.low ?? 0.55) / 0.55, [opE, opC] = o.op || [0.30 * base, 0.55 * base];
-  const x0 = o.x0 ?? 0, x1 = o.x1 ?? 1080, nB = o.n ?? 2, speed = o.speed ?? 14, R = rng(o.seed ?? 7);
+export function mistBands(t, o = {}) {   // fix r1: no caps / blobs. Each band = o.steps flat hard-edged layers stacked (equal low opacities that add up to
+  // the core op), each with its own long wavy top (2 sines, drifting), the top of each inner layer lower and its bottom higher: the edges read soft
+  // from hard steps. Rolling in: behind the lead edge every layer's top comes down to the bottom over a ramp (inner layers longer) = a flat tongue.
+  const L = LS(o), col = o.col || L.mist?.col || "#d0dcec", base = (L.mist?.low ?? 0.55) / 0.55, opC = (o.op || [0.30 * base, 0.55 * base])[1];
+  const x0 = o.x0 ?? 0, x1 = o.x1 ?? 1080, nB = o.n ?? 2, speed = o.speed ?? 14, K = o.steps ?? 4, R = rng(o.seed ?? 7), opK = 1 - Math.pow(1 - clamp(opC), 1 / K);
   let lead = null, fromL = true;
-  if (o.in) { const u = ease((t - (o.in.t0 ?? 0)) / (o.in.dur ?? 1.5)); fromL = (o.in.from || "left") === "left"; lead = fromL ? lerp(x0 - 120, x1 + 40, u) : lerp(x1 + 120, x0 - 40, u); }
+  if (o.in) { const u = ease((t - (o.in.t0 ?? 0)) / (o.in.dur ?? 1.5)); fromL = (o.in.from || "left") === "left"; lead = fromL ? lerp(x0 - 60, x1 + 320, u) : lerp(x1 + 60, x0 - 320, u); }
   let s = "";
   for (let b = 0; b < nB; b++) {
-    const h = (o.h ?? 70) * (1 - 0.25 * b), yc = (o.y ?? 1000) + b * (o.h ?? 70) * 0.9, ph = R() * TAU, ph2 = R() * TAU, wl = 260 + 120 * R();
-    const top = [], bot = [], step = 30;
-    let xa = x0 - step, xb = x1 + step;
-    if (lead != null) { if (fromL) xb = Math.min(xb, lead); else xa = Math.max(xa, lead); }
-    if (xb - xa < 10) continue;
-    const xs = []; for (let x = xa; x < xb; x += step) xs.push(x); xs.push(xb);
-    for (const x of xs) {
-      const X = x - speed * t;
-      top.push([x, yc - h / 2 + h * 0.18 * (sin(TAU * (X / wl + 0.15 * t) + ph) + 0.5 * sin(TAU * (X / (wl * 0.43) - 0.1 * t) + ph2))]);
-      bot.push([x, yc + h / 2 + h * 0.08 * sin(TAU * X / (wl * 0.7) + ph2)]);
+    const h = (o.h ?? 70) * (1 - 0.25 * b), yc = (o.y ?? 1000) + b * (o.h ?? 70) * 0.9, wl = 300 + 140 * R(), ph2 = R() * TAU, ramp0 = 1.8 * h;
+    for (let k = 0; k < K; k++) {
+      const ph = R() * TAU, ins = k / K, step = 16, xs = [], amp = Math.min(0.16 * h, 18);
+      let xa = x0 - step, xb = x1 + step;
+      if (lead != null) { if (fromL) xb = Math.min(xb, lead); else xa = Math.max(xa, lead); }
+      if (xb - xa < 8) continue;
+      for (let x = xa; x < xb; x += step) xs.push(x); xs.push(xb);
+      const ramp = ramp0 * (1 + 0.8 * ins), top = [], bot = [];
+      for (const x of xs) {
+        const X = x - speed * t, by = yc + h / 2 - ins * 0.22 * h + h * 0.05 * sin(TAU * X / (wl * 0.7) + ph2);
+        let ty = yc - h / 2 + ins * 0.42 * h + amp * (sin(TAU * (X / wl + 0.12 * t) + ph) + 0.45 * sin(TAU * (X / (wl * 0.41) - 0.08 * t) + ph2 + k));
+        if (lead != null) { const dlt = fromL ? lead - x : x - lead, f = ease(dlt / ramp); ty = by - (by - ty) * f; }
+        top.push([x, Math.min(ty, by - 1)]); bot.push([x, by]);
+      }
+      const pts = [...top, ...bot.reverse()];
+      s += `<path d="M${pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}Z" fill="${col}" opacity="${n(opK * 1000) / 1000}"/>`;
     }
-    const capPts = (pts1, pts2) => { const L1 = pts1[pts1.length - 1], L2 = pts2[pts2.length - 1], cap = []; if (lead != null) { const c = [(L1[0] + L2[0]) / 2, (L1[1] + L2[1]) / 2], r = (L2[1] - L1[1]) / 2; for (let i = 1; i < 6; i++) { const a = -PI / 2 + i * PI / 6; cap.push([c[0] + (fromL ? 1 : -1) * r * 0.8 * cos(a), c[1] + r * sin(a)]); } } return cap; };
-    const ring = (inset) => { const T2 = top.map(([x, y]) => [x, y + inset * h]), B2 = bot.map(([x, y]) => [x, y - inset * h * 0.6]); const pts = fromL || lead == null ? [...T2, ...capPts(T2, B2), ...B2.reverse()] : [...T2.reverse(), ...capPts(T2, B2.slice().reverse()), ...B2]; return "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z"; };
-    s += `<path d="${ring(0)}" fill="${col}" opacity="${n(opE * 100) / 100}"/><path d="${ring(0.28)}" fill="${col}" opacity="${n(opC * 100) / 100}"/>`;
   }
   return s;
 }

@@ -1,29 +1,25 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
-## HAND-OFF for build thread 4 (written 3 Dec 2026 ~19:55 Berlin; head after this commit)
-- ROUTE (Jonny 18:48 Berlin: "near sols quality", "shouldnt look like imported images", "shouldnt be still frames"): EVERY shot =
-  Sol-painted EMPTY set plates traced to vector (tools/svg2d/plate-trace.py, needs pip vtracer; JSON gitignored, sources
-  assets/plates/bodom/src/, layers storyboards/series/crime/bodom/plates/*.layers.json) + 2.5D parallax (tools/svg2d/lib/plate25.mjs,
-  selftest tools/svg2d/plate25-selftest.mjs) + code motion on top; oldcel finish. Plan: PLATES-PLAN.md (14 plates, shot rows, chunks
-  T1-T9); Sol prompt SOL-PLATES-PROMPT.md (p04-p14 + k2 still to paint).
-- DONE: T1 trace kit, T2 plate25, T3 bodom-tent2d.mjs (traced tent pieces k1a/k1b: shake/bulge/collapse, canvasFx shadow+blade,
-  mist/birds/ripples/glints), T4 proof bodom-p25-shots.mjs + scenes/bodom-proof.mjs -> /mnt/project-files/videos/old-cartoon/
-  crime-bodom/proof/bodom-proof.mp4 + proof-vs-sol.jpg (sent 19:50 Berlin).
-- Director read of proof: plates at Sol level, camera depth good. Weak = code people/bags look pasted, shot 1 killer shadow a blob
-  (Sol's: hat + knife in hand), shot 18 mist renders as white circles, blade small/far from Maila, 11 Nils half-open eyes read as glasses,
-  18 pole break ~100 px. Card to Jonny 19:50: "Sol paints people pieces too (sleepers in bags, Maila+Nils pair, killer shadow, blade)
-  on green, traced like the tent, code animates*" / "keep code people + fix list". ANSWER PENDING.
+## HAND-OFF for build thread 4 (rewritten 3 Dec 2026 ~20:10 Berlin; head after this commit)
+- ROUTE (final, Jonny 19:55 Berlin "sol should just be used for strong images", card "six hero shots only"): shots 1, 3, 11, 18,
+  21, 33 = Sol-painted EMPTY plates traced to vector (tools/svg2d/plate-trace.py, pip vtracer; JSON gitignored; sources
+  assets/plates/bodom/src/; layers storyboards/series/crime/bodom/plates/*.layers.json) + 2.5D parallax (tools/svg2d/lib/plate25.mjs)
+  + code people/motion on top + oldcel finish. Plates: p01 (shots 1, also 4/15/16), p02 (11), p03 (2, 18, 33), p06 (3, 21: src in,
+  NEEDS p06.layers.json + trace), tent pieces k1a/k1b (tools/svg2d/lib/bodom-tent2d.mjs). ALL OTHER SHOTS = code sets3 libs (cdf4c2a)
+  with the same people + oldcel finish. PLATES-PLAN.md rows p04/p05/p07-p14/k2 are DROPPED; its T-chunk plan holds for the six only.
+- Jonny 18:48: images near Sol's quality, must not look imported, never still. 19:51 on proof v1: "bodies cut off [11] ... the rest
+  is good" -> KEEP CODE PEOPLE.
+- PROOF v2 (shots 1, 11, 18; tools/svg2d/lib/bodom-p25-shots.mjs + scenes/bodom-proof.mjs; run out/bodom/proof/run-v2.sh + pack-v2.sh)
+  -> /mnt/project-files/videos/old-cartoon/crime-bodom/proof/bodom-proof-v2.mp4 + proof-vs-sol-v2.jpg (sent ~20:10 Berlin).
+  Fixed: 11 one olive blanket over all four (no cut-off bags), Nils eyes closed; 1 Sol's shadow traced (hat, shoulders, raised knife),
+  arm push 60 px, blade ~150 px above Maila; 18 mist = flat stepped bands, pole break ~150 px.
+  STILL WEAK (fix in the board): 1 big round glow left of the blade looks odd, shadow lighter than Sol (opacity 0.4); 18 mist a
+  striped wedge, faint, grey bands at frame top, tent jumps at the cut to flat (~1.1 s), Sol's 18 shows the tent MID-collapse.
 - Sol on PC: RC + codex exec (gpt-6.2-sol medium, full paths, -C, prompt before -i, no leading cd). Folder tools do NOT come back
-  after an RC stops: open the folder with RC (explorer.exe /select,...) and ask Jonny to drag the PNGs into the thread. Sol files on PC:
-  D:\viral engine\out\sol-bodom-hero\. Copies: /mnt/project-files/videos/old-cartoon/crime-bodom/sol-hero/.
-- Sol hero frames (Jonny liked): sol-hero/bodom-hero-01/03/11/18/21/33.png = composition targets (01 fix: no boots on sleepers).
-- ROUTE CHANGE (Jonny 19:55 Berlin): "sol should just be used for strong images" -> card picked SIX HERO SHOTS ONLY (1, 3, 11, 18,
-  21, 33): Sol plates p01 (1, also 4/15/16), p02 (11), p03 (2, 18, 33), p06 (3, 21; src added, needs layers.json + trace). ALL
-  OTHER SHOTS = the code sets3 libs (cdf4c2a fixes) with the same people + oldcel finish; PLATES-PLAN rows for p04/p05/p07-p14/k2
-  are DROPPED (Sol run stopped; nothing else painted). Jonny on proof 19:51: "bodies cut off [11] ... the rest is good" -> keep
-  code people (card). Proof fix r1 (11 bodies under one blanket, 1 Sol-like shadow + bigger blade, 18 mist bands) -> bodom-proof-v2.
-- Still open: Jonny's OK on the teens' look (old HK teens may be replaced by traced Sol pieces), Fable check, board, Sol per part,
-  draft, cover (no weapon), post pack, loop. Thread 3 cost: see session usage (weekly limit at WARNING).
+  after an RC stops: RC opens Explorer (explorer.exe /select,...) and Jonny drags the PNGs in. PC: D:\viral engine\out\sol-bodom-hero\.
+  Copies: /mnt/project-files/videos/old-cartoon/crime-bodom/sol-hero/ (hero 01/03/11/18/21/33 = composition targets; 01: no boots).
+- NEXT: Jonny's view of proof v2 -> trace p06 + build 3/21 -> one Fable check -> board (all shots) -> Sol check per part ->
+  draft = final -> cover (no weapon) -> post pack -> improvement loop. Still open: Jonny's OK on the teens' look.
 
 ## BUILD STATE part 3 (build thread 3, 3 Dec 2026 from 17:45 Berlin)
 - Cast fix r1 DONE (c1: adult profile faces, HK mitt close hands, far-arm shade, judges stand; c2: K5 one outline, K4 sunk head +
