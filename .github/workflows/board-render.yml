@@ -32,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      # the svg2d renderers require('playwright') (the cloud sessions have it globally); same version as playwright-core
+      - run: npm i --no-save --no-audit --no-fund playwright@$(node -p "require('playwright-core/package.json').version")
       - name: Render chunk ${{ matrix.c.i }} (${{ matrix.c.from }}-${{ matrix.c.to }} s)
         run: |
           B=$(node -p 'require("./render-job.json").board')
