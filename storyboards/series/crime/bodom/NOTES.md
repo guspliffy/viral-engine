@@ -10,7 +10,12 @@
   p03 2/17/18/19/33, p06 3/5/20/21/22/26 + p06 relit GOLD 8a/8b/8c/9 and DAWN 13/14. No new Sol painting. Code sets only for 6, 7, 12, 23, 24, 25a/b,
   27-32, 34 (people swap still to do there).
 - Row modules (own files, import H from bodom-p25-shots.mjs read-only): bodom-p25-tent (4,10,15,16), -shore (2,17,19,33), -site (5,20,22,26),
-  -gold (relight + 8a-c). Then: 9/13/14, board dispatch, people swap in code shots, one Fable check, Sol check, draft.
+  -gold (relight + 8a-c, 9, 13, 14); 12 on p03 too (cold dawn). Board dispatch: PLATE_MODS in scenes/bodom.mjs.
+- Fable check 2 (FABLE-CHECK-2.md) fixed in 3 builder rounds. Mix: bd-mix.mjs (vo from /mnt/project-files/.../crime-bodom/vo, 95 cues).
+- Jonny 21:38 Berlin card: SKIP the Sol check, send the draft. DRAFT 1 = /mnt/project-files/videos/old-cartoon/crime-bodom/final/bodom-final.mp4
+  (108.6 s at 1.05x; board1 render 3 parallel board-render --live chunks; --live needed: the snapshot can't find gitignored plate JSON).
+  Known weak: 31 old Nils back of head = flat grey disc; 6 black gavel pillar; 14 ignition insert looks like a clock.
+- NEXT: Jonny's view of the draft -> fixes he names (shot cache) -> cover (Codex on his PC, no weapon) -> post pack (written: crime-bodom/post-pack.md) -> loop.
 
 ## HAND-OFF for build thread 4 (rewritten 3 Dec 2026 ~20:10 Berlin; head after this commit)
 - ROUTE (final, Jonny 19:55 Berlin "sol should just be used for strong images", card "six hero shots only"): shots 1, 3, 11, 18,
