@@ -39,6 +39,7 @@
 //   Every hand calls logHand once, every arm logArm once (own units = px, k 1).
 import { hash, INK } from "./legend.mjs";
 import * as LK from "./legend-erlking-look.mjs";
+import * as EKP from "./legend-erlking-puppet.mjs";   // look "trace": the cut-out puppet from Sol's traced parts (Jonny 3 Dec)
 import { logArm, logHand, logHead, attachedNeck, neckPoints } from "./limbs.mjs";
 
 const D = Math.PI / 180, TAU = Math.PI * 2;
@@ -631,6 +632,7 @@ function collarSvg(B, pal, st, side) {
 // outer contour gets the heavy line, every inner overlap only its own thin ink), back fog lobes, far sleeve, back hair, collar, robe, front lobes, neck,
 // front hair, near sleeve + hand, head.
 export function king(st = {}, t = 0) {
+  if (st.look === "trace") return EKP.king({ ...st, t: st.t ?? t });   // opts: legend-erlking-puppet.mjs header
   if (st.look === "sol") return solKing(st, t);
   const x = st.x ?? 540, y = st.y ?? 1700, k = st.k ?? 3, pal = palette(st), B = bodyFrame(st), side = st.rim ?? 1;
   const crane = st.crane ?? cl((st.lean ?? 0) / 28), tilt = st.tilt ?? 0, S3 = { ...st, rim: side };
@@ -706,7 +708,8 @@ function headCentre(st, crane) { return { z: lerp(0, st.headAhead ?? 33.5, crane
 // (259, 710), level with Lukas's hood (508, 730); spine 28 deg at the waist + 17 at the chest; zero bob. The clawed reach hand lifts out of the fog by 0.5 s
 // (fingertips from 40 u under to level, 25 u short of the hood), then closes to 8 u by 1.8 s; the far arm hangs, fingertips at -95 u. He gains 20 px by
 // 1.8 s: the fog flows first (st.fogDx), the body follows 6 frames later. A creeping tongue reaches for the hind hooves (st.creep, px) every 0.8 s.
-export function frame0(t = 0) {
+export function frame0(t = 0, o = {}) {
+  if (o.look === "trace") return { look: "trace", ...EKP.frame0(t) };
   const k = 4.6, st = { k, yaw: 70, lean: 28, hook: 17, crane: 1, tilt: 8, night: 0, cold: 0, trainLen: 520, rim: 1 };
   const B = bodyFrame(st), hc = headCentre(st, 1), HC = B.P(0, hc.h, hc.z), gain = (tt) => 20 * sm(tt / 1.8), x = 259 + gain(t - 0.2) - HC[0] * k, y = 710 - HC[1] * k;
   const hood = [508, 730], u1 = sm((t - 0.5) / 1.3), lift = sm(t / 0.5), tip = [lerp(hood[0] - 25 * k, hood[0] - 8 * k, u1), lerp(hood[1] + 40 * k, hood[1], lift)];

@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import * as EK from "../../../../tools/svg2d/lib/legend-erlking-king.mjs";
 import * as LK from "../../../../tools/svg2d/lib/legend-erlking-look.mjs";
+import * as EKP from "../../../../tools/svg2d/lib/legend-erlking-puppet.mjs";
 // the look: every cell sets the beat colour first (st.threat; default 0 calm night, 0.85 for cold cells), then draws
 const K = (st, t) => { LK.mood(st.threat ?? (st.cold > 0.5 ? 0.85 : 0)); return EK.king(st, t); };
 const KH = (st, t) => { LK.mood(st.threat ?? (st.cold > 0.5 ? 0.85 : 0)); return EK.head(st, t); };
@@ -86,15 +87,71 @@ const solFaces = () => { EK.resetIds(); LK.mood(0); let b = "";
   STAGES.forEach((s, i) => { const cx = (i % 2) * 1100, cy = Math.floor(i / 2) * 1300, k = 15, r0 = EK.king({ ...SOL, ...s, x: 0, y: 0, k, log: 0, armR: { pose: "offer" } }, 1), dx = 560 - r0.m.head[0], dy = 600 - r0.m.head[1];
     b += `<svg x="${cx}" y="${cy}" width="1100" height="1300" viewBox="0 0 1100 1300" overflow="hidden"><rect width="1100" height="1300" fill="${BG}"/>${EK.king({ ...SOL, ...s, x: dx, y: dy, k, log: 0, armR: { pose: "offer" } }, 1).svg}</svg>`; });
   return svgOf(2200, 2600, b); };
+// 10. TRACE (the cut-out puppet from Sol's traced parts, tools/svg2d/lib/legend-erlking-puppet.mjs; Jonny 3 Dec): SHEET=trace node ek-sheets.mjs
+//     trace-model (like Sol's sheet 1), trace-heads (8 heads on the necks), trace-hands (arm-reach + 6 hands), trace-poses (the STORY-v4 king shots),
+//     trace-ribbons-strip (t 0..2.2 s), trace-compare (trace-model | erlking-style-1-king.jpg, main block).
+const cellAt = (x, y, w, h, body, bg = BG) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
+// a king whose point `key` of m lands on (px, py) in the cell
+const KT = (o, key, px, py) => { const m0 = EKP.king({ ...o, x: 0, y: 0 }).m; return EKP.king({ ...o, x: px - m0[key][0], y: py - m0[key][1] }); };
+const traceModel = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  b += EKP.king({ view: "34", head: "lure", arm: "reach", hand: "offer", x: 373, y: 1500, k: 1.4, t: 0 }).svg;
+  b += EKP.king({ view: "front", head: "front", arm: "hang", hand: "rest", arm2: "hang", hand2: "rest", x: 640, y: 2060, k: 0.62, t: 0.7 }).svg;
+  b += EKP.king({ view: "side", head: "profile", arm: "hang", hand: "rest", x: 1000, y: 2060, k: 0.62, t: 1.3 }).svg;
+  return svgOf(1350, 2400, b); };
+const HEADS8 = ["lure", "profile", "whisper", "crack", "cold", "turn", "end", "front"];
+const traceHeads = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  HEADS8.forEach((h, i) => { const v = h === "front" ? "front" : "34", r = KT({ view: v, head: h, arm: null, arm2: null, ribbons: false, k: 1.25 }, "neck", 350, 560);
+    b += cellAt((i % 4) * 700, Math.floor(i / 4) * 800, 700, 800, r.svg); });
+  return svgOf(2800, 1600, b); };
+const HANDS6 = ["offer", "reach", "grip", "rest", "frost", "cover"];
+const traceHands = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  HANDS6.forEach((h, i) => b += cellAt((i % 3) * 900, Math.floor(i / 3) * 460, 900, 460, EKP.arm({ arm: "reach", hand: h, x: 50, y: 200, k: 1.2 }).svg));
+  return svgOf(2700, 920, b); };
+// the story poses (STORY-v4 king shots); cells 800 x 1000. Shot 2 headRot range: -6 (road) .. +10 (to the boy), both ends shown.
+export const TRACE_POSES = [
+  { id: "f0" }, { id: "s2" },
+  { id: "s3", arm: { arm: "reach", hand: "frost", k: 2.2, armRot: 0 }, at: [300, 500] },
+  { id: "s5", arm: { arm: "reach", hand: "rest", k: 2.2, armRot: 0 }, at: [280, 500] },
+  { id: "s9", o: { view: "side", head: "whisper", headRot: 25, arm: "hang", hand: "rest", k: 0.85 }, key: "neck", at: [520, 330] },
+  { id: "s31", o: { view: "front", head: "front", arm: "hang", hand: "rest", arm2: "hang", hand2: "rest", k: 0.8 }, key: "neck", at: [400, 300] },
+  { id: "s32", o: { view: "front", head: "front", arm: "reach", armRot: 12, hand: "offer", arm2: "hang", hand2: "rest", k: 0.8 }, key: "neck", at: [330, 300] },
+  { id: "s39", o: { view: "34", head: "cold", arm: null, arm2: null, ribbons: false, k: 2.2 }, key: "head", at: [400, 520] },
+  { id: "s40", o: { view: "34", head: "turn", arm: "reach", armRot: 22, hand: "grip", arm2: null, ribbons: false, glow: true, k: 1.5 }, key: "head", at: [330, 330] },
+  { id: "s50", arm: { arm: "reach", hand: "cover", k: 2.0, armRot: 25 }, at: [300, 420] },
+  { id: "end", o: { view: "34", head: "end", arm: null, arm2: null, ribbons: false, glow: true, k: 2.2 }, key: "head", at: [400, 520] },
+  { id: "ice" },
+];
+const tracePoses = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  TRACE_POSES.forEach((P, i) => { const cx = (i % 4) * 800, cy = Math.floor(i / 4) * 1000; let c = "";
+    if (P.id === "f0") { const f = EKP.frame0(0.9), r = EKP.king(f); c = `<svg x="119" y="0" width="562" height="1000" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#3a2f7a"/>${r.svg}<circle cx="${f.tipTarget[0]}" cy="${f.tipTarget[1]}" r="8" fill="none" stroke="#ff4040" stroke-width="3"/><circle cx="508" cy="730" r="10" fill="none" stroke="#40ff40" stroke-width="3"/></svg>`; }
+    else if (P.id === "s2") [-6, 10].forEach((hr, j) => { c += cellAt(j * 400, 0, 400, 1000, KT({ view: "34", head: "profile", headRot: hr, arm: "reach", hand: "reach", ribbons: false, k: 1.5 }, "head", 170, 450).svg); });
+    else if (P.id === "ice") { ["frost1", "frost2", "frost3", "frost4"].forEach((n, j) => c += EKP.frost(n, 110 + j * 190, 420, 1)); ["ice1", "ice2", "ice3", "ice4", "ice5", "ice6"].forEach((n, j) => c += EKP.ice(n, 80 + j * 125, 560, 1)); }
+    else if (P.arm) { const w0 = EKP.arm({ ...P.arm, x: 0, y: 0 }).wrist; c = EKP.arm({ ...P.arm, x: P.at[0] - w0[0], y: P.at[1] - w0[1] }).svg; }   // at = the wrist
+    else c = KT(P.o, P.key, P.at[0], P.at[1]).svg;
+    b += cellAt(cx, cy, 800, 1000, c); });
+  return svgOf(3200, 3000, b); };
+const traceRibbons = () => { EKP.resetIds(); LK.mood(0); let b = "";
+  for (let i = 0; i < 12; i++) b += cellAt(i * 300, 0, 300, 640, EKP.king({ view: "34", head: "lure", arm: "reach", hand: "offer", x: 150, y: 330, k: 0.5, t: i * 0.2 }).svg);
+  return svgOf(3600, 640, b); };
+// the puppet in the forest frame-0 set (the set call of inFrame0 above, t moving), placed by EKP.frame0 (v6 frame-0 numbers), moon rim from the set's moon
+const TRACE_MOON = [259, 585];   // combined-sheets F0.moon
+const traceScene = (t) => { if (!ES) return ""; ES.resetIds(); const r = ES.forest(ES.CAM.side, t, { light: "LF", ph: 0 });   // EKP ids: reset once per sheet (12 cells share a page)
+  LK.mood(LK.STATE.LF); const kg = EKP.king({ ...EKP.frame0(t), moon: TRACE_MOON }).svg; LK.mood(LK.STATE.LF);
+  return `${r.layers.back}${kg}${r.layers.front}${ES.grade()}${ES.vignette()}${ES.defs()}`; };
+const traceInScene = () => { EKP.resetIds(); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${traceScene(0.9)}</svg>`; };
+const traceMotion = () => { EKP.resetIds(); let b = ""; for (let i = 0; i < 12; i++) b += `<svg x="${i * 310}" y="0" width="300" height="420" viewBox="0 300 750 1050" overflow="hidden">${traceScene(i * 0.2)}</svg>`; return svgOf(3720, 420, b); };
 export const SHEETS = [
   { file: "creature-turnaround-v6", w: 2700, h: 1200, svg: turnaround }, { file: "king-heads-v6", w: 2280, h: 3260, svg: heads },
   { file: "king-hands-v6", w: 2000, h: 560, svg: hands }, { file: "king-poses-v6", w: 4480, h: 3060, svg: poses }, { file: "king-phone-v6", w: 1800, h: 640, svg: phone }, { file: "king-hero-v6", w: 1600, h: 1100, svg: hero },
   { file: "king-in-frame0-v6", w: 1080, h: 1920, svg: () => inFrame0() }, { file: "king-turn-v6", w: 2280, h: 640, svg: turn },
   { file: "king-sol-fit-model", w: 1350, h: 2700, svg: solModel }, { file: "king-sol-fit-faces", w: 2200, h: 2600, svg: solFaces },
+  { file: "trace-model", w: 1350, h: 2400, svg: traceModel }, { file: "trace-heads", w: 2800, h: 1600, svg: traceHeads }, { file: "trace-hands", w: 2700, h: 920, svg: traceHands },
+  { file: "trace-poses", w: 3200, h: 3000, svg: tracePoses }, { file: "trace-ribbons-strip", w: 3600, h: 640, svg: traceRibbons },
+  { file: "trace-in-scene", w: 1080, h: 1920, svg: traceInScene }, { file: "trace-motion-strip", w: 3720, h: 420, svg: traceMotion },
   // ---- SLOT: daughters / flower sheets (other builder): add { file, w, h, svg } entries here ----
 ];
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null, write = args.includes("--write");
+  const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : (process.env.SHEET === "trace" ? "trace-" : null), write = args.includes("--write");
   const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--only"), WORK = pos[0] || "/home/user/erlking-look/king/";
   mkdirSync(WORK, { recursive: true });
   ES = await import("../../../../tools/svg2d/lib/legend-erlking-sets.mjs").catch((e) => { console.log("sets lib not loadable:", e.message); return null; });
@@ -108,5 +165,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (!only || "king-sol-fit".includes(only) || only.includes("sol-fit")) {   // side by side: Sol 1, Sol 2 | ours: model, faces (all scaled to 1600 px high)
     const D_ = "/mnt/project-files/videos/folklore-legend/erlking/design/", L = [`${D_}erlking-style-1-king.jpg`, `${D_}erlking-style-2-faces.jpg`, `${WORK}king-sol-fit-model.png`, `${WORK}king-sol-fit-faces.png`];
     execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1],quality=88)`, `${WORK}king-sol-fit-compare.jpg`, ...L]); console.log("rendered king-sol-fit-compare"); }
+  if (only && only.startsWith("trace")) {   // trace-model | Sol's sheet 1, both 1600 px high
+    const L = [`${WORK}trace-model.png`, "/mnt/project-files/videos/folklore-legend/erlking/design/erlking-style-1-king.jpg"];
+    execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1])`, `${WORK}trace-compare.png`, ...L]); console.log("rendered trace-compare"); }
   if (write) for (const S of SHEETS) { if (only && !S.file.includes(only)) continue; execFileSync("cp", [`${WORK}${S.file}.jpg`, `/mnt/project-files/videos/folklore-legend/erlking/design/${S.file}.jpg`]); console.log("wrote", S.file); }
 }
