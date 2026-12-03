@@ -118,12 +118,15 @@ fluorescent panel OFF and one night panel ON at 25 % (cold #d8e8ff) at [-1.5, 2.
     #9a9a94 with a vent grille on top, two small knobs; on a riser box (x -0.62..-0.28, y 0.76..0.86). Screen face at z 4.20,
     x -0.575..-0.325, y 0.905..1.095, rounded corners, a bulge sheen. Feed: see `cctvFeed` below.
   - **Buzzer panel** in FRONT of the monitor: a sloped grey steel box x -0.62..-0.28, z 4.22..4.38, top y 0.80 (front) -> 0.84 (back).
-    On it: the **bell light**, a red glass dome r 0.025 in a chrome bezel r 0.032 at [-0.53, 0.845, 4.29] (one tiny chip in the
-    dome); the **door buzzer**, a black square bezel 0.07 with a cream mushroom button r 0.02, 0.015 high, at [-0.37, 0.835, 4.30]
-    (BUTTON TOP = the thumb's contact point); two small black toggles at x -0.31. In frame 0 the panel lands below the screen (y ~1280).
+    On it (F1, camera looks toward -z so screen right = world -x): the **door buzzer**, a black square bezel 0.069 (190 px) with a cream mushroom
+    button r 0.0185 (105 px), 0.015 high, at [-0.53, 0.835, 4.30] (BUTTON TOP = the thumb's contact point, screen ~x 640, y 1385); the **bell LAMP**, a faceted
+    red jewel dome 80 px in a 100 px chrome bezel raised 0.02 m at [-0.36, 0.845, 4.26] (screen ~x 200, y 1250; a 6 px pale nick, no arrow; glow r 90 px + a red wash
+    on the monitor's lower bezel when on); two small black toggles at x -0.305. In frame 0 the panel lands below the screen (y ~1280).
   - **Phone**: beige push-button desk phone (blank keys, a coiled cord to the wall) at [-0.95, 0.76, 4.15].
-  - **Gooseneck lamp** (THE warm practical): base [0.55, 0.76, 4.00], head (cone shade, warm rim) at [0.32, 1.12, 4.18] pointing
-    down; light point [0.32, 1.08, 4.18], col #ffcf7a, R 1.2. Its pool covers the logbook and the work surface's guard edge, and spills
+  - **Gooseneck lamp** (THE warm practical, F1: on the hand side): base [-0.90, 0.76, 4.05], head (cone shade, warm rim) at [-0.72, 1.03, 4.22] pointing
+    down, its shade entering at the right edge (y ~930-1130); light point [-0.70, 0.93, 4.22], col #ffcf7a; a warm desk pool centred at screen (800, 1520) on the buzzer and the hand.
+    In frame 1 also: a mug rim + steam lower left [-0.32, 0.76, 4.42], the logbook corner + coffee ring + pen along the bottom edge [-0.63, 0.765, 4.55], a key ring on the riser's
+    hand-side ledge [-0.65, 0.866, 4.10], a paper cup on the monitor [-0.48, 1.13, 3.98], 2 toggles. Its pool covers the logbook and the work surface's guard edge, and spills
     onto the floor behind the chair (z 4.5-5.2), which is what lights shots 6 and 7 from behind.
   - **Logbook** (open ledger, ruled pale-blue lines, handwriting as slanted pen strokes per A10, a coffee-ring stain) at
     [0.20, 0.765, 4.22], 0.42 x 0.30, turned 8 deg, a ballpoint pen across it.
@@ -153,7 +156,8 @@ fluorescent panel OFF and one night panel ON at 25 % (cold #d8e8ff) at [-1.5, 2.
 
 **CCTV feed (`cctvFeed(t, o)`, the frame 0 screen)**: a high, fixed camera over the outside of the side door, looking down 40 deg:
 the wet brick sidewalk, the green door's hood, the Boston lamp post top-left on screen with a white glare blob, and the two
-cops (Fable's cards, from above: cap crowns, peaks with badge glints, moustaches under the peaks; the shorter one's moustache
+cops (the people lib's monitor card, handed in as `o.feedCard` and CLIPPED with the feed, scanlines and rolling bar to the screen quad: both men head and shoulders,
+front view from 15 degrees above, COP_T right and a head higher with the crook; the set draws the BACKGROUND only; old text: cap crowns, peaks with badge glints, moustaches under the peaks; the shorter one's moustache
 sits 4 deg crooked and 3 px low on one side; caps fill the middle third of the screen, each cap >= 110 px wide on the final
 frame). Treatment: desaturate to grey-green (#2e3a34 .. #c8d4c0), 4 px scanlines op 0.18, grain (walls `tvScreen` dots), a
 60 px rolling bar moving down at 0.35 screen-heights/s, a 1 px blur, a vignette, and the picture updated every 3rd frame
@@ -205,9 +209,9 @@ whitewash flaking to y 1.2; concrete floor #6a6660 with a floor drain at [0.4, 0
   (param `topDoor` 0..1; 33a: open, warm daylight #ffd890 spills down the treads as a crisp shaft, motes in it).
 - Out of love: a stack of five old EMPTY picture frames leaning against the right wall behind the stairs (x 2.95, z 3.4-4.0,
   gilt gone dull), a coiled hose on a nail, a calendar-less nail with a hanging rag.
-- **Marks**: guard 1 (young) sits on the floor, back to the bench's front-left leg: hips [1.15, 0, 4.30], legs toward -z
-  (heels ~[1.2, 0, 3.45]), wrists cuffed round the leg behind him at [1.05, 0.38, 4.27]. Guard 2 sits against the back wall:
-  hips [-0.30, 0, 4.55], legs toward -z, wrists cuffed round the low pipe behind him at [-0.30, 0.42, 4.84]. The cuffs: chrome
+- **Marks** (Q1, FABLE-CHECK v2, Sol's sheet): guard 1 (young) sits against the back wall at the LOW RETURN PIPE beside the red valve wheel:
+  hips [0.35, 0, 4.55], legs toward -z, wrists cuffed round the pipe behind him at [0.35, 0.42, 4.84]. Guard 2 sits back to the bench's
+  front-left leg: hips [1.25, 0, 4.10], legs along +x (side-on to every camera), wrists cuffed round the leg at [1.15, 0.38, 4.07]. The bulb hangs at [0.80, 2.10, 4.20] between them (the warm pool #b07a58 sits on the taped heads; shadow brick #3a3f66). The cuffs: chrome
   #c8ccd4, 3 chain links, a glint; prop `cuffs`, hero size 0.20 m across.
 - **Light states**: `bulb` (on, the default in every basement shot; nobody turns it off), `bulb+torch` (30: the thieves' cold beam
   from the stairs), `morning` (33a: bulb still on, the top door open with warm daylight, the guard's warm torch).
