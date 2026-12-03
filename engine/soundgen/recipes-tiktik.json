@@ -1,0 +1,456 @@
+{
+ "_note": "Tiktik (2 Dec 2026): music pieces from Sol's cue map (storyboards/series/legend/tiktik/SOL-MUSIC.md, ids 01-14) + effects. Orchestral, acoustic, no synth/drone (Jonny 30 Nov + 2 Dec).",
+ "sfx": [
+  {
+   "id": "tk-tik",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.5
+   ],
+   "duration": 10,
+   "tags": [
+    "tap",
+    "roof"
+   ],
+   "prompts": [
+    "a single dry tap of a fingernail on a palm-leaf thatched roof, close, quiet night, realistic, no music"
+   ],
+   "seeds": [
+    7801,
+    7802,
+    7803
+   ],
+   "gain": 0.5,
+   "label": "one dry fingernail tap on dry palm thatch, realistic, no music"
+  },
+  {
+   "id": "tk-thatch-tear",
+   "kind": "oneshot",
+   "len": [
+    1,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "thatch",
+    "tear"
+   ],
+   "prompts": [
+    "dry palm leaves of a thatched roof being torn apart by hands, crackling, realistic, no music"
+   ],
+   "seeds": [
+    7811,
+    7812,
+    7813
+   ],
+   "gain": 0.5,
+   "label": "dry thatch torn open, crackle, realistic, no music"
+  },
+  {
+   "id": "tk-wet-slide",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "wet"
+   ],
+   "prompts": [
+    "a slow wet slimy sound, something long and wet sliding, close, realistic, no music"
+   ],
+   "seeds": [
+    7821,
+    7822,
+    7823
+   ],
+   "gain": 0.5,
+   "label": "slow wet slimy slide, realistic, no music"
+  },
+  {
+   "id": "tk-bolo-swing",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "whoosh",
+    "blade"
+   ],
+   "prompts": [
+    "a heavy machete swung fast through the air and chopping into dry palm leaves, realistic, no music"
+   ],
+   "seeds": [
+    7831,
+    7832,
+    7833
+   ],
+   "gain": 0.5,
+   "label": "machete whoosh and chop into thatch, realistic, no music"
+  },
+  {
+   "id": "tk-shriek",
+   "kind": "oneshot",
+   "len": [
+    1,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "scream",
+    "creature"
+   ],
+   "prompts": [
+    "an inhuman shrill creature shriek, a bird-like scream of pain, night, realistic, no music"
+   ],
+   "seeds": [
+    7841,
+    7842,
+    7843
+   ],
+   "gain": 0.5,
+   "label": "inhuman shrill creature shriek, realistic, no music"
+  },
+  {
+   "id": "tk-wings",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.2
+   ],
+   "duration": 10,
+   "tags": [
+    "wings",
+    "flap"
+   ],
+   "prompts": [
+    "large leathery wings flapping heavily, a big bat flying away, realistic, no music"
+   ],
+   "seeds": [
+    7851,
+    7852,
+    7853
+   ],
+   "gain": 0.5,
+   "label": "heavy leathery wing flaps, realistic, no music"
+  },
+  {
+   "id": "tk-salt",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "salt",
+    "hiss"
+   ],
+   "prompts": [
+    "a handful of coarse salt thrown, grains scattering and hissing, realistic, no music"
+   ],
+   "seeds": [
+    7861,
+    7862,
+    7863
+   ],
+   "gain": 0.5,
+   "label": "coarse salt grains thrown, scatter and hiss, realistic, no music"
+  },
+  {
+   "id": "tk-crickets",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "night",
+    "ambience"
+   ],
+   "prompts": [
+    "tropical night ambience, crickets and frogs, quiet village, no wind, realistic, no music"
+   ],
+   "seeds": [
+    7871,
+    7872,
+    7873
+   ],
+   "gain": 0.3,
+   "label": "tropical night crickets and frogs, quiet, realistic, no music"
+  },
+  {
+   "id": "tk-rooster",
+   "kind": "oneshot",
+   "len": [
+    1,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "rooster"
+   ],
+   "prompts": [
+    "a single rooster crowing in the morning, distant village, realistic, no music"
+   ],
+   "seeds": [
+    7881,
+    7882,
+    7883
+   ],
+   "gain": 0.5,
+   "label": "one rooster crow, morning, realistic, no music"
+  },
+  {
+   "id": "tk-dogs",
+   "kind": "oneshot",
+   "len": [
+    2,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "dogs"
+   ],
+   "prompts": [
+    "several village dogs barking in the distance at night, realistic, no music"
+   ],
+   "seeds": [
+    7891,
+    7892,
+    7893
+   ],
+   "gain": 0.5,
+   "label": "distant dogs barking at night, realistic, no music"
+  },
+  {
+   "id": "tk-drop",
+   "kind": "split",
+   "len": [
+    0.2,
+    0.8
+   ],
+   "duration": 10,
+   "tags": [
+    "drip"
+   ],
+   "prompts": [
+    "a single water drop falling onto cloth, close, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7901,
+    7902,
+    7903
+   ],
+   "gain": 0.5,
+   "label": "one water drop falling on a blanket, realistic, no music"
+  }
+ ],
+ "music": [
+  {
+   "id": "tk-01-roof",
+   "bpm": 120,
+   "bars": 8,
+   "mood": "horror",
+   "prompts": [
+    "Horror film underscore, 120 BPM, D Phrygian, dry viola pizzicato pairs like ticking, a bamboo jaw harp twang on each pair, divisi violins climbing in measured tremolo mezzo-forte to forte over moving cello eighth notes, tense and creeping Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror score, Philippine kubing jaw harp plucks doubled by plucked violas, rising string tremolo, cellos moving underneath, 120 BPM, D Phrygian, something on the roof Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7601,
+    7602
+   ]
+  },
+  {
+   "id": "tk-02-porch",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "warm",
+   "prompts": [
+    "Gentle lullaby in F major, 6/8, 60 BPM, Filipino bandurria picking a simple tender melody, warm cello and soft viola, sunny afternoon, intimate Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender folk lullaby, bandurria mandolin-like melody over warm cello, 6/8, F major, slow and loving, slightly uneasy at the end Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7611,
+    7612
+   ]
+  },
+  {
+   "id": "tk-03-reflection",
+   "bpm": 60,
+   "bars": 6,
+   "mood": "horror",
+   "prompts": [
+    "Unsettling string underscore, 6/8, slow, muted viola tremolo rising chromatically over spaced cello pizzicato, bass clarinet descending, a lullaby melody turned upside down on a muted violin, F minor to D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror reveal, muted solo violin plays a twisted lullaby over low strings and bass clarinet, quiet and wrong, slow 6/8, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7621,
+    7622
+   ],
+   "free": true
+  },
+  {
+   "id": "tk-04-vigil",
+   "bpm": 84,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "Night watch underscore, 84 BPM, D minor, rocking cello and viola pizzicato, a bowed violin line climbing slowly, quiet suspense, a cradle swaying Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet suspense, pizzicato low strings rocking, a lonely violin line rising, 84 BPM, D minor, waiting in the dark Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7631,
+    7632
+   ]
+  },
+  {
+   "id": "tk-05-far-call",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "One loud horror motif statement, 120 BPM, D Phrygian, bamboo jaw harp and plucked violas in paired attacks, cellos climbing, a horn answering, a creature calling from far away Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror sting, kubing jaw harp twang pairs, viola pizzicato, horn call, cellos rising, 120 BPM Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7641,
+    7642
+   ]
+  },
+  {
+   "id": "tk-06-breath",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "warm",
+   "prompts": [
+    "Warm release, bassoon and soft bandurria sing a short tender lullaby over legato strings, F major, 6/8, 60 BPM, relief Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Brief warm cadence, bassoon melody, soft strings, gentle and safe, F major Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7651,
+    7652
+   ]
+  },
+  {
+   "id": "tk-07-closer",
+   "bpm": 72,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "Receding tension, quiet, one soft pair of plucked viola notes then a single slurred string phrase falling, bass clarinet descending, getting quieter to almost nothing, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very quiet suspense, strings fading out, bass clarinet low line, something is very close, pianissimo Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7661,
+    7662
+   ],
+   "free": true
+  },
+  {
+   "id": "tk-08-claw",
+   "bpm": 144,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Violent horror cue, 144 BPM, sforzando viola stab with bassoon, staggered string tremolo climbing fast, cellos sliding down in even eighths, D Phrygian, a claw tearing through a roof Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Aggressive horror strings, sharp stabs, rising tremolo, contrary motion, 144 BPM, intense and scary Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7671,
+    7672
+   ]
+  },
+  {
+   "id": "tk-09-bolo",
+   "bpm": 144,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Climactic horror hit, timpani and bass trombone strike on a sword swing, hard string downbows, cellos racing upward into a violin scrape, then falling release, 144 BPM, D minor Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Action horror cue, timpani hits, low brass, frantic strings, then strings fall away in F minor Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7681,
+    7682
+   ]
+  },
+  {
+   "id": "tk-10-wait",
+   "bpm": 72,
+   "bars": 8,
+   "mood": "tense",
+   "prompts": [
+    "Slow dread, D Phrygian, cello and bassoon exchanging drooping three-note phrases, muted violins with soft rising tremolo, long night, rubato, pianissimo Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very slow suspense underscore, muted strings, bassoon and bass clarinet, waiting all night for something that never comes Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7691,
+    7692
+   ],
+   "free": true
+  },
+  {
+   "id": "tk-11-face",
+   "bpm": 120,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Horror reveal, violins sul ponticello tremolo climbing, a pinched high string stab, then a soft low cello slur, then violent violin sixteenths and timpani on a throw, D Phrygian Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Jump scare strings, eerie ponticello tremolo, sharp stab, timpani hits, frantic violins, 120 to 144 BPM Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7701,
+    7702
+   ]
+  },
+  {
+   "id": "tk-12-waking",
+   "bpm": 96,
+   "bars": 2,
+   "mood": "warm",
+   "prompts": [
+    "Release after a scream, cellos and bassoon descending, viola settling, D minor opening to C major, village lights coming on Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Calming string cadence after horror, descending cellos, resolving to major Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7711,
+    7712
+   ]
+  },
+  {
+   "id": "tk-13-morning",
+   "bpm": 60,
+   "bars": 5,
+   "mood": "warm",
+   "prompts": [
+    "Morning lullaby, bandurria and warm strings, F major, 6/8, 60 BPM, safe and sunny, with one cold plucked note in the middle Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender folk lullaby on bandurria with strings, gentle, newborn baby, a short uneasy turn at the end Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7721,
+    7722
+   ]
+  },
+  {
+   "id": "tk-14-ceiling",
+   "bpm": 72,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "Quiet final dread, muted cello and viola bowed phrase falling, D Phrygian, pianissimo, fading Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Soft ominous strings fading to nothing, night, bedroom Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    7731,
+    7732
+   ],
+   "free": true
+  }
+ ]
+}

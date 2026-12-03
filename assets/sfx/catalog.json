@@ -7081,6 +7081,145 @@
     "far"
    ]
   },
+  "ai/tk-thatch-tear": {
+   "family": "unsorted",
+   "says": "dry thatch torn open, crackle, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-thatch-tear/tk-thatch-tear-01.wav",
+    "ai/tk-thatch-tear/tk-thatch-tear-02.wav",
+    "ai/tk-thatch-tear/tk-thatch-tear-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "thatch",
+    "tear"
+   ]
+  },
+  "ai/tk-wet-slide": {
+   "family": "unsorted",
+   "says": "slow wet slimy slide, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-wet-slide/tk-wet-slide-01.wav",
+    "ai/tk-wet-slide/tk-wet-slide-02.wav",
+    "ai/tk-wet-slide/tk-wet-slide-03.wav",
+    "ai/tk-wet-slide/tk-wet-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wet"
+   ]
+  },
+  "ai/tk-shriek": {
+   "family": "unsorted",
+   "says": "inhuman shrill creature shriek, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-shriek/tk-shriek-01.wav",
+    "ai/tk-shriek/tk-shriek-02.wav",
+    "ai/tk-shriek/tk-shriek-03.wav",
+    "ai/tk-shriek/tk-shriek-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "creature"
+   ]
+  },
+  "ai/tk-wings": {
+   "family": "unsorted",
+   "says": "heavy leathery wing flaps, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-wings/tk-wings-01.wav",
+    "ai/tk-wings/tk-wings-02.wav",
+    "ai/tk-wings/tk-wings-03.wav",
+    "ai/tk-wings/tk-wings-04.wav",
+    "ai/tk-wings/tk-wings-05.wav",
+    "ai/tk-wings/tk-wings-06.wav",
+    "ai/tk-wings/tk-wings-07.wav",
+    "ai/tk-wings/tk-wings-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "wings",
+    "flap"
+   ]
+  },
+  "ai/tk-salt": {
+   "family": "unsorted",
+   "says": "coarse salt grains thrown, scatter and hiss, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-salt/tk-salt-01.wav",
+    "ai/tk-salt/tk-salt-02.wav",
+    "ai/tk-salt/tk-salt-03.wav",
+    "ai/tk-salt/tk-salt-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "salt",
+    "hiss"
+   ]
+  },
+  "ai/tk-rooster": {
+   "family": "unsorted",
+   "says": "one rooster crow, morning, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-rooster/tk-rooster-01.wav",
+    "ai/tk-rooster/tk-rooster-02.wav",
+    "ai/tk-rooster/tk-rooster-03.wav",
+    "ai/tk-rooster/tk-rooster-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rooster"
+   ]
+  },
+  "ai/tk-dogs": {
+   "family": "unsorted",
+   "says": "distant dogs barking at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-dogs/tk-dogs-01.wav",
+    "ai/tk-dogs/tk-dogs-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "dogs"
+   ]
+  },
+  "ai/tk-tik": {
+   "family": "unsorted",
+   "says": "a sharp dry tick of a claw on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-tik/tk-tik-01.wav",
+    "ai/tk-tik/tk-tik-02.wav",
+    "ai/tk-tik/tk-tik-03.wav",
+    "ai/tk-tik/tk-tik-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tick",
+    "tap"
+   ]
+  },
+  "ai/tk-bolo-swing": {
+   "family": "unsorted",
+   "says": "a fast blade swish through the air (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tk-bolo-swing/tk-bolo-swing-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whoosh",
+    "blade"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
