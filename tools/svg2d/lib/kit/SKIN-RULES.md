@@ -24,7 +24,9 @@ The two series look different on purpose, so their design rules are kept apart; 
 
 ### Folklore (legend look, `look: "legend"`)
 
-(none yet: the first kit folklore video adds them)
+- The first look (Lechuza, Night Marchers, ep01): slim bodies, longer limbs, smaller heads, almond eyes with small
+  pupils, thin dark outlines, flat fills + one shade tone, bold saturated colour; never big-headed round-eyed cartoon
+  kids. Use the slim proportion sets for folklore people. [1 Dec, Bloody Mary draft 1b, Jonny]
 
 ### Crime (old hand-inked cel look, `look: "oldcel"`)
 
