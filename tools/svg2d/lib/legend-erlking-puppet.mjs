@@ -6,14 +6,19 @@
 //     view "34" | "front" | "side"   ("34")      body-34 / body-front / body-side
 //     head "head-lure" ("head-lure"; "head-front" for view front) any of head-lure, head-profile, head-whisper, head-crack, head-cold, head-turn,
 //                                                head-end, head-front ("lure" without the prefix works too)
-//     headRot 0 (deg about the neck point, + = clockwise = the face tips forward/down for a king facing right; default per view HEADROT below)
+//     headRot (deg about the head's neck point, + = clockwise = the face tips forward/down for a king facing right; default NECK[view].rot with a neck
+//                                                (34: 20 = the face ~20 deg down), HEADROT[view] without one)
+//     neckLen (34 / side 0.55, front 0)          the bare neck tube, x the head part's height; 0 = the head sits on the body's ring as before
+//     neckAngle (34: 10, side: 45, front: -)     deg BELOW horizontal toward the facing side (side = shot 9: bending to the ear); see NECK below
 //     arm "reach" | "hang" | null ("reach")      the PRIMARY arm: view 34 = the near shoulder (drawn over the head), front = the viewer's right
 //                                                shoulder, side = the one shoulder. armRot 0 (deg about the shoulder, + = clockwise)
 //     hand <hand name> ("hand-offer")            hand-offer, hand-reach, hand-grip, hand-rest, hand-frost, hand-cover (or without "hand-"), null = none;
-//                                                the cuff follows the forearm; handRot 0 (deg about the wrist, extra)
-//     arm2 "hang" (34 + front; side: none), arm2Rot 0, hand2 "hand-rest", hand2Rot 0: the SECOND arm (34: the far shoulder, drawn under the head;
+//                                                the bare hand (its cuff clipped away at the cuff/skin edge) sits on the end of the bare forearm;
+//                                                handRot 0 (deg about the wrist, extra); gripObject false (true keeps hand-grip's pale stick)
+//     arm2 "hang" (34 + front; side: none), arm2Rot 0, hand2 "hand-rest", hand2Rot 0: the SECOND arm (34: the far shoulder, drawn BEHIND the body;
 //                                                front: the viewer's left shoulder, mirrored)
-//     ribbons true    9 fog ribbons hang from the hem in a fan and sway (4 deg, 2.6 s) + slow drift; fog true: ground fog at the ribbon tips (+-20 px, 6 s)
+//     ribbons true    9 fog ribbons stream back and down from under the robe (fan 60..20 deg, front view -35..+35, see RIB), alternately behind and in
+//                     front of the hem, and sway (4 deg, 2.6 s) + slow drift; fog true: ground fog under the ribbon tips (+-20 px, 6 s)
 //     LIFE (always, from t): drift x +-6 / y +-4 px (5.3 / 4.1 s), head +-1.5 deg (4.3 s), arms +-2, hands +-3 deg, eye glow pulse 0.12-0.22 (3 s),
 //                     a frost drop (M.flowerL, 4 x 6 px at k 1) from a hair tip every 1.2 s, falling 60 px
 //     mood true, tint 0.25: the whole puppet pulled toward the night LK.M.sky1 (feColorMatrix, luminance kept so the face stays lightest); moon rim on the
@@ -21,13 +26,13 @@
 //                     silhouette (the sets' grain); a fog band (lightBlobs M.fog / fogL) over the lowest 25 % of the ribbons
 //     glow false      pale ice-blue LK.lightBlobs round the face (alpha 0.18 at the centre); head-turn always gets an underlight blob (under 0 = off)
 //     t 0 (s)  x 540, y 1700 (px: the ORIGIN = the hem's centre on its lowest point; the ribbons hang below it)  k 1 (px per body-sheet px)
-//   m (px): head (face centre), neck, shoulder (primary), wrist, tip (hand's far end), shoulder2, wrist2, hem, ground, k
+//   m (px): head (face centre), neck (the body's collar point = the tube's root), shoulder (primary), wrist, tip (hand's far end), shoulder2, wrist2, hem, ground, k
 //   EKP.frost(name, x, y, k, rot)  frost1-4, origin = the stem's foot (bottom centre).  EKP.ice(name, x, y, k, rot)  ice1-6, origin = the top centre.
-//   EKP.arm(o) -> { svg, wrist, tip }  one arm + hand alone: o.arm, x, y (= the shoulder point), k, armRot, hand, handRot, mirror.
+//   EKP.arm(o) -> { svg, wrist, tip }  one arm + hand alone: o.arm, x, y (= the shoulder point), k, armRot, hand, handRot, mirror, gripObject.
 //   EKP.frame0(t) -> king opts for frame 0 (the hook behind the horse: lure head level, reach arm, hand-reach; placed like EK.frame0 v6).
 //   EKP.part(name) -> { inner, w, h, paths }   EKP.resetIds()  once per page (mask / clip ids).
 // SIZES (k 1): body-34 546 x 771, head ~ 340 x 365 incl. crown (face hairline->chin ~140), arm-reach 503 long at SHEET.arm 0.6, ribbons ~395 long.
-// Whole king (34, reach + hang, hand, 9 ribbons, fog) is ~1.3 MB of SVG text. Deterministic: phases from a hash of the part name, no clock, no random.
+// SIZES (k 1) neck tube 0.55 x 364 x 0.88 = 176 px. Whole king (34, reach + hang, hand, 9 ribbons, fog) is ~1.44 MB of SVG text. Deterministic: phases from a hash of the part name, no clock, no random.
 // Light: none baked in; the scene's LK.grade()/vignette do the mood. Colours of the optional blobs come from LK.M (call LK.mood first).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -62,39 +67,54 @@ const sheetOf = (n) => n.startsWith("body") ? "body" : n.startsWith("head") ? "h
 // numpy on the alpha / gold pixels, plus 3x zoom grids of each tab read by eye):
 //   heads  ring = bbox of the gold pixels (R>200, G>140, B<110) in the bottom 20 % rows; neck = centre of the ring's BOTTOM edge. The pale stub under
 //          the ring is cut by the head mask (neck column below the ring = 0).
-//   bodies neck = centre of the gold ring's TOP edge (= where the neck tab meets the ring; 3x grid). Pivot rule of the brief was "tab top": moved to the ring
+//   bodies (fix round 2: no tab relies on covering) EVERY tab (neck + all shoulders) is clipped out by a clipPath, arm or not; a tab inside the robe
+//          (body-34 near, body-side one; tab = its box incl. the ink outline, getBBox of its paths + 1-2 px) gets S.patch under the hole: 8 px rows of the
+//          robe colour left / right of the box (mode of the 7 px beside it, leaf / ink pixels replaced by the nearest robe colour by hand).
+//          neck = centre of the gold ring's TOP edge (= where the neck tab meets the ring; 3x grid). Pivot rule of the brief was "tab top": moved to the ring
 //          top so the head's ring sits ON the body's ring and the tab (clipped away by tabNeck, it sticks out beyond the robe) leaves no gap.
 //          neckAxis = the ring's tilt (deg, the neck leans that much right of vertical). sh.c = shoulder tab centre (rect paths with area/bbox = 1:
 //          body-34 #36, body-front #33/#35, body-side #22; the tilted body-34 far tab from the 3x grid); sh.top = tab top centre 4 px higher (arm-hang
-//          hangs from there so its leaves overlap the tab top). sh.tab = the tab polygon (always clipped: it sticks out of the robe), sh.fill =
-//          the tab's fill + outline path indices (near.mjs bbox scan; always dropped instead when the tab lies inside the robe: the robe colour under it shows). hem = lowest opaque y every 20 px (alpha scan), x0..x1 = the hem span.
+//          hangs from there so its leaves overlap the tab top). sh.tab = the tab polygon (always clipped). hem = lowest opaque y every 20 px (alpha scan), x0..x1 = the hem span.
 //   arms   sh = centre of the pale shoulder tab (arm-reach: x 8-95 y 70-203; arm-hang: rect path #27 68-168 x 11-22); the tab paths are dropped (drop) and
 //          the dark under-shape left of / above the leaves cut (cut); inside tabBox only the light (leaf) paths + a 5 px rim (their ink) are kept, so no tab block shows; wrist = centre of the bare forearm's cut end (alpha scan
 //          of the last column / row); axis = the forearm's direction (centres 60 px apart: reach -5.7 deg, hang 90).
-//   hands  open = centre of the cuff's open end (alpha scan 4 px in; tilted cuffs grip / cover from the 3x grid), axis = the cuff's axis (normal of the
-//          open edge); wrist = open + 30 px along the axis (inside the cuff, so the forearm's cut end is covered: cuff 94-110 px tall vs forearm 50).
+//   hands  open = centre of the cuff's open end, axis = the cuff's axis (normal of the open edge; the hand's direction along the forearm). Fix round 2:
+//          edge = the cuff/skin boundary every 8 rows (gold band's right edge per row + 7 px; rows outside the wrist's skin span + 26 px so the cuff's
+//          corners go too); everything left of it is clipped away. wrist = that edge's x at the middle of the wrist's skin rows (the bare hand's cut end,
+//          ~48-64 px tall vs the forearm's 48); it sits HAND_OVERLAP px back over the forearm's cut end. hand-grip stick = 2 polygons (3x grid) clipped
+//          unless gripObject.
 //   ribbons top = centre of the first opaque rows (alpha scan); they are tucked 95 px under the hem (the pale chevron band at the top stays under the robe).
 export const PIVOTS = {
   "body-34": { neck: [458, 108], neckAxis: 25.7, tabNeck: [[414, 86.7], [511, 133], [532.7, 88], [435.7, 41.7]],
-    sh: { near: { c: [259.5, 193.5], top: [259.5, 137], tab: [[241, 139], [278, 139], [278, 248], [241, 248]], fill: [36, 122, 202, 354, 597], inside: true },
+    sh: { near: { c: [259.5, 193.5], top: [259.5, 137], tab: [[237, 131], [282, 131], [282, 254], [237, 254]],
+            patch: [[131, "#d9c9cd", "#7067aa"], [139, "#d9c9cd", "#7067aa"], [147, "#d9c9cd", "#9e8ac8"], [155, "#d9c9cd", "#9e8ac8"], [163, "#d9c9cd", "#9e8ac8"], [171, "#d9c9cd", "#9e8ac8"],
+              [179, "#a295c1", "#9e8ac8"], [187, "#978bbf", "#9e8ac8"], [195, "#a697c2", "#8e7dbd"], [203, "#7970b5", "#8e7dbd"], [211, "#7970b5", "#8e7dbd"], [219, "#7970b5", "#9887c0"],
+              [227, "#7970b5", "#9887c0"], [235, "#7970b5", "#9887c0"], [243, "#7970b5", "#9887c0"], [251, "#9181c3", "#9887c0"]] },
           far: { c: [519, 233], top: [520, 183], tab: [[503, 184], [538, 184], [528, 285], [494, 285]] } },
     hem: { x0: 8, x1: 470, prof: [[8, 753], [28, 761], [48, 762], [68, 755], [88, 746], [108, 740], [128, 743], [148, 752], [168, 758], [188, 756], [208, 749], [228, 741], [248, 742], [268, 750], [288, 760], [308, 762], [328, 757], [348, 746], [368, 740], [388, 744], [408, 753], [428, 757], [448, 750], [468, 742]] } },
   "body-front": { neck: [192, 37.5], neckAxis: 0, tabNeck: [[148, 37], [236, 37], [236, -2], [148, -2]],
     sh: { R: { c: [319, 141.5], top: [319, 92], tab: [[303, 94], [335, 94], [335, 189], [303, 189]] }, L: { c: [57, 142], top: [57, 92], tab: [[40, 94], [74, 94], [74, 190], [40, 190]] } },
     hem: { x0: 8, x1: 348, prof: [[8, 660], [28, 666], [48, 665], [68, 660], [88, 660], [108, 667], [128, 674], [148, 673], [168, 666], [188, 660], [208, 662], [228, 670], [248, 674], [268, 671], [288, 663], [308, 661], [328, 665], [348, 666]] } },
   "body-side": { neck: [332.2, 54.3], neckAxis: 52, tabNeck: [[305, 19.6], [359.4, 89], [406.6, 52], [352.2, -17.4]],
-    sh: { one: { c: [272.5, 143.5], top: [272.5, 91], tab: [[256, 93], [289, 93], [289, 194], [256, 194]], fill: [22, 102, 253], inside: true } },
+    sh: { one: { c: [272.5, 143.5], top: [272.5, 91], tab: [[253, 93], [290, 93], [290, 203], [253, 203]],
+            patch: [[93, "#7f7b90", "#7f7b90"], [101, "#887fb5", "#887fb5"], [109, "#887fb5", "#887fb5"], [117, "#9288bf", "#9288bf"], [125, "#9a90c7", "#9a90c7"], [133, "#9784c5", "#9784c5"],
+              [141, "#9784c5", "#3f3674"], [149, "#8b7bbd", "#3f3674"], [157, "#8b7bbd", "#3f3674"], [165, "#8b7bbd", "#3f3674"], [173, "#8b7bbd", "#3f3674"], [181, "#8b7bbd", "#3f3674"],
+              [189, "#4b4c81", null], [197, "#4b4c81", null]] } },
     hem: { x0: 8, x1: 268, prof: [[8, 651], [28, 658], [48, 657], [68, 650], [88, 648], [108, 655], [128, 660], [148, 657], [168, 651], [188, 653], [208, 660], [228, 659], [248, 653], [268, 652]] } },
   "arm-reach": { sh: [51.5, 136.5], wrist: [830, 155], axis: -5.7, anchor: "c", drop: [14, 30, 61], cut: [[-1, -1], [20, -1], [20, 440], [-1, 440]], tabBox: [8, 68, 96, 205] },
   "arm-hang": { sh: [118, 16], wrist: [119, 575], axis: 90, anchor: "top", drop: [27, 70, 110], cut: [[-1, -1], [223, -1], [223, 22], [-1, 22]] },
-  "hand-offer": { open: [7, 107], axis: 0 }, "hand-reach": { open: [8, 134], axis: 0 }, "hand-grip": { open: [18, 162], axis: 9 },
-  "hand-rest": { open: [7, 55], axis: 0 }, "hand-frost": { open: [8, 125], axis: 0 }, "hand-cover": { open: [22, 85], axis: 11.8 },
+  "hand-offer": { open: [7, 107], axis: 0, wrist: [80.7, 90], edge: [[109, 54], [104, 62], [88, 66], [84, 74], [82, 82], [80, 90], [78, 98], [77, 106], [76, 114], [101, 118], [101, 126], [100, 134], [100, 142], [100, 150], [100, 155]] },
+  "hand-reach": { open: [8, 134], axis: 0, wrist: [74.5, 114.5], edge: [[107, 77], [111, 81], [98, 85], [81, 89], [79, 97], [76, 105], [74, 113], [72, 121], [71, 129], [71, 137], [70, 141], [96, 145], [95, 153], [94, 161], [94, 169], [94, 177], [94, 186]] },
+  "hand-grip": { open: [18, 162], axis: 9, wrist: [74.3, 153], edge: [[108, 115], [102, 123], [85, 127], [81, 135], [77, 143], [74, 151], [71, 159], [70, 167], [68, 175], [68, 179], [93, 183], [93, 191], [92, 199], [92, 207], [90, 215]],
+    stick: [[[204, 0], [285, 0], [285, 62], [252, 62], [235, 50], [214, 45], [195, 45]], [[80, 270], [205, 270], [190, 205], [186, 170], [143, 167], [100, 190]]] },
+  "hand-rest": { open: [7, 55], axis: 0, wrist: [61.9, 56.5], edge: [[89, 23], [96, 27], [83, 31], [71, 35], [67, 43], [63, 51], [60, 59], [58, 67], [56, 75], [56, 79], [81, 83], [81, 91], [81, 98]] },
+  "hand-frost": { open: [8, 125], axis: 0, wrist: [64.6, 113.5], edge: [[93, 74], [76, 78], [73, 82], [66, 86], [65, 90], [69, 94], [67, 102], [65, 110], [62, 118], [61, 126], [60, 134], [58, 142], [58, 150], [83, 154], [82, 162], [82, 170], [82, 178]] },
+  "hand-cover": { open: [22, 85], axis: 11.8, wrist: [77.5, 59], edge: [[102, 24], [89, 28], [86, 32], [82, 40], [79, 48], [77, 56], [75, 64], [73, 72], [73, 80], [71, 88], [97, 92], [96, 100], [96, 108], [94, 116], [94, 124], [94, 132], [94, 140], [95, 143]] },
   "head-lure": { ring: [142, 321, 179, 333] }, "head-profile": { ring: [150, 322, 182, 333] }, "head-whisper": { ring: [137, 318, 165, 331] },
   "head-crack": { ring: [150, 319, 189, 333] }, "head-cold": { ring: [146, 317, 186, 330] }, "head-turn": { ring: [157, 327, 190, 330] },
   "head-end": { ring: [153, 328, 187, 341] }, "head-front": { ring: [158, 325, 216, 340] },
   rib: { rib1: [62, 8], rib2: [57.5, 8], rib3: [54.5, 8], rib4: [59.5, 8], rib5: [55, 8], rib6: [57.5, 8], rib7: [60.5, 8], rib8: [56, 8], rib9: [54.5, 8] },
 };
-for (const [n, p] of Object.entries(PIVOTS)) if (n.startsWith("hand-")) { const a = p.axis * D; p.wrist = [p.open[0] + 30 * Math.cos(a), p.open[1] + 30 * Math.sin(a)]; }
 for (const [n, p] of Object.entries(PIVOTS)) if (n.startsWith("head-")) p.neck = [(p.ring[0] + p.ring[2]) / 2, p.ring[3]];
 // LIFE (Jonny 3 Dec 18:48 "not still frames"): eyes = the cyan eye pixels' centre (B>190, G>150, R<140, B-R>80, middle band; ice false hits removed by eye;
 // head-cold has none: its eyes are dark); tips = local lowest points of the alpha in the bottom 20 % (hair / drip ends) where the frost drops leave.
@@ -122,7 +142,12 @@ const lum = (pp) => { const m = pp.match(/fill="#([0-9A-Fa-f]{6})"/); if (!m) re
 const inner = (name, drop = []) => { const p = part(name); if (!drop.length) return p.inner; const S = new Set(drop); return p.paths.filter((_, i) => !S.has(i)).join(""); };
 
 // one arm (+ hand) with its shoulder pivot at `at` (page px), arm scale ka (page px per arm-sheet px)
-function armAt(armName, at, rot, mirror, ka, handName, handRot) {
+export const HAND_OVERLAP = 10;   // arm-sheet px: the bare hand's cut edge sits this far back over the forearm's cut end (hides its ink cap)
+// the cuff (and hand-grip's stick unless gripObject) clipped out of a hand part: everything left of the measured cuff/skin edge
+const handClip = (Hp, hp, gripObject) => { const E = Hp.edge, L = E[E.length - 1];
+  const P = [[[-5, -5], [E[0][0], -5], ...E, [L[0] + 12, L[1]], [L[0] + 12, hp.h + 5], [-5, hp.h + 5]]];
+  if (Hp.stick && !gripObject) P.push(...Hp.stick); return holes(P); };
+function armAt(armName, at, rot, mirror, ka, handName, handRot, gripObject) {
   const A = PIVOTS[armName], mx = mirror ? -1 : 1, P = place(at, rot, mx * ka, ka, A.sh), cut = holes([A.cut]);
   let body = inner(armName, A.drop), defs = cut.def;
   if (A.tabBox) { const [x0, y0, x1, y1] = A.tabBox, ap = part(armName), id = nid(), S = new Set(A.drop);
@@ -133,33 +158,69 @@ function armAt(armName, at, rot, mirror, ka, handName, handRot) {
   const wrist = P.map(A.wrist), th = rot + Math.atan2(Math.sin(A.axis * D), mx * Math.cos(A.axis * D)) / D;
   let tip = wrist;
   if (handName) { const Hp = PIVOTS[handName], hp = part(handName), phi = Math.atan2(Math.sin(Hp.axis * D), mx * Math.cos(Hp.axis * D)) / D, hr = th - phi + (handRot ?? 0);
-    const Q = place(wrist, hr, mx * ka, ka, Hp.wrist); svg += `<g transform="${Q.tf}">${hp.inner}</g>`; tip = Q.map([hp.w - 10, Hp.wrist[1]]); }
+    const hc = handClip(Hp, hp, gripObject), ha = [wrist[0] - HAND_OVERLAP * ka * Math.cos(th * D), wrist[1] - HAND_OVERLAP * ka * Math.sin(th * D)];
+    const Q = place(ha, hr, mx * ka, ka, Hp.wrist); svg += `<g transform="${Q.tf}">${hc.def}<g clip-path="url(#${hc.id})">${hp.inner}</g></g>`; tip = Q.map([hp.w - 10, Hp.wrist[1]]); }
   return { svg, wrist, tip, dir: th };
 }
-export function arm(o = {}) { const r = armAt(nm("arm-", o.arm ?? "reach"), [o.x ?? 0, o.y ?? 0], o.armRot ?? 0, !!o.mirror, (o.k ?? 1) * SHEET.arm, nm("hand-", o.hand === undefined ? "offer" : o.hand), o.handRot ?? 0);
+export function arm(o = {}) { const r = armAt(nm("arm-", o.arm ?? "reach"), [o.x ?? 0, o.y ?? 0], o.armRot ?? 0, !!o.mirror, (o.k ?? 1) * SHEET.arm, nm("hand-", o.hand === undefined ? "offer" : o.hand), o.handRot ?? 0, !!o.gripObject);
   return { svg: `<g>${r.svg}</g>`, wrist: r.wrist.map(F), tip: r.tip.map(F) }; }
 
 const hemY = (H, x) => { const P = H.prof; if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[P.length - 1][1]; };
 
-// ribbons: the top RIB.cut rib px (the pale chevron band) is clipped off; the cut line sits RIB.tuck body px above the hem (behind the robe); scaled
-// sx 0.9 / sy 1.5 so the visible length (~380) matches Sol's ribbons (~400 under the robe) without fattening them.
-export const RIB = { cut: 120, tuck: 20, sx: 0.9, sy: 1.5 };
-// ribbons + ground fog, in body px through the body placement Bp (scale sB)
+// ribbons: the top RIB.cut rib px (the pale chevron band) is clipped off; the cut line sits behind the robe (tuck: RIB.tuck body px + half the ribbon's
+// width x sin(rot), so a tilted cut edge never pokes out under the hem). Fix round 2 (director, 3 Dec): they STREAM like Sol's: a fan of 9 trailing back
+// (away from the facing side = left for 34 / side) and down, rot RIB.fan[0] -> [1] (deg, + = the tip swings back) from the back of the robe to the front,
+// staggered lengths sy RIB.sy[0]..[1] (golden-ratio steps), even ribbons behind the robe, odd ones in front of the hem (clipped to below the hem line
+// and beyond its ends, so their cut edge never shows on the robe); the first two start from the robe's back edge (RIB.backStart, body px above the hem).
+// Front view: a symmetric fan RIB.fanFront (-35..+35) along the hem. Sway 4 deg (2.6 s) + drift 1.5 deg (11 s) as before.
+export const RIB = { cut: 120, tuck: 20, sx: 0.9, sy: [1.2, 1.9], fan: [60, 20], fanFront: [35, -35], backStart: [[45, 150], [55, 75]] };
+const frac = (v) => v - Math.floor(v);
+// ribbons + ground fog, in body px through the body placement Bp (scale sB) -> { back, front, fog (over all ribbons), tips (body px) }
 function ribbonsSvg(view, Bv, Bp, sB, t, fog) {
-  const H = Bv.hem, names = Object.keys(PIVOTS.rib).slice().sort((a, b) => hash(a + view) - hash(b + view)), fk = SHEET.fog / SHEET.body;
-  let s = "";
-  names.forEach((rn, i) => { const u = i / 8, bx = lerp(H.x0 + 25, H.x1 - 25, u), top = [bx, hemY(H, bx) - RIB.tuck], ph = hash(rn), sc = 0.85 + 0.3 * hash(rn + "s"), fl = hash(rn + "f") < 0.5 ? -1 : 1;
-    const rot = lerp(14, -14, u) + 4 * Math.sin(TAU * (t / 2.6 + ph)) + 1.5 * Math.sin(TAU * (t / 11 + hash(rn + "d")));
-    const rp = part(rn), cid = nid(), P = place(Bp.map(top), rot, fl * sc * RIB.sx * fk * sB, sc * RIB.sy * fk * sB, [PIVOTS.rib[rn][0], RIB.cut]);
-    s += `<g transform="${P.tf}"><clipPath id="${cid}"><rect x="-5" y="${RIB.cut}" width="${rp.w + 10}" height="${rp.h}"/></clipPath><g clip-path="url(#${cid})">${rp.inner}</g></g>`; });
-  if (fog) { const g = GFOG[view], gp = part(g), cx = (H.x0 + H.x1) / 2 + 20 * Math.sin(TAU * (t / 6 + hash(g))), cy = Math.max(...H.prof.map((p) => p[1])) + 360;
-    const P = place(Bp.map([cx, cy]), 0, fk * sB, fk * sB, [gp.w / 2, gp.h / 2]); s += `<g transform="${P.tf}" opacity="0.9">${gp.inner}</g>`; }
-  return s;
+  const H = Bv.hem, names = Object.keys(PIVOTS.rib).slice().sort((a, b) => hash(a + view) - hash(b + view)), fk = SHEET.fog / SHEET.body, facing = view !== "front";
+  const hemMax = Math.max(...H.prof.map((p) => p[1])), tips = [];
+  let back = "", front = "", gfog = "";
+  names.forEach((rn, i) => { const u = i / 8, rp = part(rn), ph = hash(rn), fl = hash(rn + "f") < 0.5 ? -1 : 1, sy = lerp(RIB.sy[0], RIB.sy[1], frac(0.5 + i * 0.618));
+    const r0 = facing ? lerp(RIB.fan[0], RIB.fan[1], u) : lerp(RIB.fanFront[0], RIB.fanFront[1], u), rot = r0 + 4 * Math.sin(TAU * (t / 2.6 + ph)) + 1.5 * Math.sin(TAU * (t / 11 + hash(rn + "d")));
+    const tuck = RIB.tuck + 0.5 * rp.w * RIB.sx * fk * Math.sin(Math.min(90, Math.abs(r0) + 6) * D);
+    let top;
+    if (facing && i < RIB.backStart.length) { const [dx, up] = RIB.backStart[i]; top = [H.x0 + dx, hemMax - up]; }
+    else { const v = facing ? (i - RIB.backStart.length) / (8 - RIB.backStart.length) : u, bx = facing ? lerp(H.x0 + 70, H.x1 - 30, v) : lerp(H.x0 + 25, H.x1 - 25, v); top = [bx, hemY(H, bx) - tuck]; }
+    const pv = [PIVOTS.rib[rn][0], RIB.cut], cid = nid(), P = place(Bp.map(top), rot, fl * RIB.sx * fk * sB, sy * fk * sB, pv);
+    tips.push(place(top, rot, fl * RIB.sx * fk, sy * fk, pv).map([PIVOTS.rib[rn][0], rp.h - 12]));
+    const g = `<g transform="${P.tf}"><clipPath id="${cid}"><rect x="-5" y="${RIB.cut}" width="${rp.w + 10}" height="${rp.h}"/></clipPath><g clip-path="url(#${cid})">${rp.inner}</g></g>`;
+    if (i % 2) front += g; else back += g; });
+  // in-front ribbons: only below the hem line (2 px under it, the hem's ink stays on top) or beyond the hem's ends
+  const fc = nid(), B = 4000, R = [[H.x0 - B, -B], [H.x0, -B], [H.x0, hemY(H, H.x0) + 2], ...H.prof.map((p) => [p[0], p[1] + 2]), [H.x1, hemY(H, H.x1) + 2], [H.x1, -B], [H.x1 + B, -B], [H.x1 + B, hemMax + B], [H.x0 - B, hemMax + B]];
+  front = `<clipPath id="${fc}"><path d="${polyD(R.map(Bp.map))}"/></clipPath><g clip-path="url(#${fc})">${front}</g>`;
+  if (fog) { const g = GFOG[view], gp = part(g), mx = tips.reduce((a, p) => a + p[0], 0) / tips.length, cx = mx + 20 * Math.sin(TAU * (t / 6 + hash(g))), cy = hemMax + 360;
+    const P = place(Bp.map([cx, cy]), 0, fk * sB, fk * sB, [gp.w / 2, gp.h / 2]); gfog = `<g transform="${P.tf}" opacity="0.9">${gp.inner}</g>`; }
+  return { back, front, fog: gfog, tips };
+}
+
+// NECK (fix round 2, director 3 Dec "the hook"): a bare neck reaching FORWARD out of the leaf collar, the head hanging at its end. A tapered tube from the
+// body's neck point toward the facing side: len x the head part's height (head px x SHEET.head), angle deg BELOW horizontal; collar end NECK.w0 x the
+// head's ring width, far end NECK.w1 x it (round cap, under the head's ring); skin / shade / ink / gold sampled from head-lure.svg (face skin, the
+// neck column's shade, the outline ink, the ring gold); two thin tendon lines; a gold ring at the collar end. rot = the default headRot with a neck
+// (+20 = the face tilts ~20 deg down). Front view: no tube (len 0, the head sits on the ring as before, HEADROT).
+export const NECK = { 34: { len: 0.55, angle: 10, rot: 20 }, side: { len: 0.55, angle: 45, rot: 52 }, front: { len: 0, angle: 90, rot: 0 }, w0: 1.15, w1: 0.9,
+  skin: "#ddc2bf", shade: "#a791aa", tendon: "#7b6b8e", ink: "#0e1112", gold: "#edbf51", goldL: "#face60" };
+function neckTube(a, b, w0, w1, kh) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], at = (p, s, q) => [p[0] + u[0] * s + n[0] * q, p[1] + u[1] * s + n[1] * q];
+  const gw = 0.3 * w1, a0 = at(a, -0.4 * gw, 0), r1 = w1 / 2, cap = (q) => `A${F(r1)},${F(r1)} 0 0 1 ${q.map(F).join(",")}`;
+  const outline = `M${at(a0, 0, -w0 / 2).map(F).join(",")}L${at(b, 0, -r1).map(F).join(",")}${cap(at(b, 0, r1))}L${at(a0, 0, w0 / 2).map(F).join(",")}Z`;
+  const shade = `M${at(a0, 0, 0.12 * w0).map(F).join(",")}L${at(b, 0, 0.12 * w1).map(F).join(",")}L${at(b, 0, r1).map(F).join(",")}L${at(a0, 0, w0 / 2).map(F).join(",")}Z`;
+  const ten = [-0.2, 0.05].map((q) => `M${at(a, 0.15 * L, q * w0).map(F).join(",")}Q${at(a, 0.5 * L, q * 0.85 * (w0 + w1) / 2).map(F).join(",")} ${at(b, -0.12 * L, q * w1).map(F).join(",")}`).join("");
+  const ring = () => `M${at(a, -gw * 0.5, -w0 / 2 - 2 * kh).map(F).join(",")}L${at(a, gw * 0.5, -w0 / 2 - 2 * kh).map(F).join(",")}L${at(a, gw * 0.5, w0 / 2 + 2 * kh).map(F).join(",")}L${at(a, -gw * 0.5, w0 / 2 + 2 * kh).map(F).join(",")}Z`;
+  const hi = `M${at(a, -gw * 0.15, -w0 / 2).map(F).join(",")}L${at(a, -gw * 0.15, w0 / 2).map(F).join(",")}`;
+  return `<g stroke-linejoin="round"><path d="${outline}" fill="${NECK.skin}"/><path d="${shade}" fill="${NECK.shade}"/><path d="${ten}" fill="none" stroke="${NECK.tendon}" stroke-width="${F(1.6 * kh)}" stroke-linecap="round"/>`
+    + `<path d="${outline}" fill="none" stroke="${NECK.ink}" stroke-width="${F(3.5 * kh)}"/><path d="${ring()}" fill="${NECK.gold}" stroke="${NECK.ink}" stroke-width="${F(3 * kh)}"/>`
+    + `<path d="${hi}" stroke="${NECK.goldL}" stroke-width="${F(gw * 0.3)}" stroke-linecap="round"/></g>`;
 }
 
 // the head on the neck point `at`: bottom 18 % faded (linear alpha mask), the neck column stays solid down to the ring bottom, nothing under the ring
-function headAt(headName, at, rot, kh) {
-  const hp = part(headName), Hp = PIVOTS[headName], P = place(at, rot, kh, kh, Hp.neck), id = nid(), gid = nid(), y0 = hp.h * 0.82, [rx0, , rx1, rb] = Hp.ring;
+function headAt(headName, at, rot, kh, solid) {
+  const hp = part(headName), Hp = PIVOTS[headName], P = place(at, rot, kh, kh, Hp.neck), id = nid(), gid = nid(), y0 = hp.h * (solid ? 0.9 : 0.82), [rx0, , rx1, rb] = Hp.ring;
   const mask = `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${F(y0)}" x2="0" y2="${hp.h}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`
     + `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${hp.w + 20}" height="${hp.h + 20}"><rect x="-10" y="-10" width="${hp.w + 20}" height="${F(y0 + 10)}" fill="#fff"/>`
     + `<rect x="-10" y="${F(y0)}" width="${hp.w + 20}" height="${F(hp.h - y0 + 10)}" fill="url(#${gid})"/><rect x="${rx0 - 3}" y="${F(y0)}" width="${rx1 - rx0 + 6}" height="${F(rb - y0)}" fill="#fff"/>`
@@ -172,16 +233,22 @@ export function king(o = {}) {
   const x = (o.x ?? 540) + 6 * wav(t, 5.3, 0.13) * Math.max(0.5, k), y = (o.y ?? 1700) + 4 * wav(t, 4.1, 0.71) * Math.max(0.5, k), org = [(Bv.hem.x0 + Bv.hem.x1) / 2, Math.max(...Bv.hem.prof.map((p) => p[1]))], Bp = place([x, y], 0, sB, sB, org);
   const [s1, s2] = SLOTS[view], a1 = nm("arm-", o.arm === undefined ? "reach" : o.arm), a2 = s2 ? nm("arm-", o.arm2 === undefined ? "hang" : o.arm2) : null;
   const h1 = nm("hand-", o.hand === undefined ? "offer" : o.hand), h2 = nm("hand-", o.hand2 === undefined ? "rest" : o.hand2);
-  // body: neck tab always cut; every shoulder tab cut (sticks out) or its fill path dropped (inside the robe), covered by an arm or not
-  const cuts = [Bv.tabNeck], drop = [];
-  [s1, s2].forEach((sl) => { if (!sl) return; const S = Bv.sh[sl]; if (S.inside) drop.push(...S.fill); else cuts.push(S.tab); });
+  // body (fix round 2: never rely on covering): the neck tab and EVERY shoulder tab of the body are clipped out, arm or not; a tab inside the robe gets
+  // a patch of the robe colours around it (S.patch rows: y, left colour, right colour; 8 px rows) under the hole
+  const cuts = [Bv.tabNeck]; let patch = "";
+  Object.values(Bv.sh).forEach((S) => { cuts.push(S.tab); if (!S.patch) return; const xs = S.tab.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), xm = (x0 + x1) / 2;
+    S.patch.forEach(([py, cl, cr]) => { if (cl) patch += `<rect x="${x0}" y="${py}" width="${F(xm - x0 + 0.5)}" height="8.5" fill="${cl}"/>`; if (cr) patch += `<rect x="${xm}" y="${py}" width="${F(x1 - xm)}" height="8.5" fill="${cr}"/>`; }); });
   const bc = holes(cuts);
-  let back = o.ribbons === false ? "" : ribbonsSvg(view, Bv, Bp, sB, t, o.fog !== false);
-  const body = `<g transform="${Bp.tf}">${bc.def}<g clip-path="url(#${bc.id})">${inner(bn, drop)}</g></g>`;
-  const armIn = (sl, an, rot, hn, hr, mirror) => { const S = Bv.sh[sl], A = PIVOTS[an]; return armAt(an, Bp.map(S[A.anchor]), rot, mirror, ka, hn, hr); };
+  const RB = o.ribbons === false ? null : ribbonsSvg(view, Bv, Bp, sB, t, o.fog !== false), back = RB ? RB.back : "";
+  const body = `<g transform="${Bp.tf}">${patch}${bc.def}<g clip-path="url(#${bc.id})">${inner(bn)}</g></g>`;
+  const armIn = (sl, an, rot, hn, hr, mirror) => { const S = Bv.sh[sl], A = PIVOTS[an]; return armAt(an, Bp.map(S[A.anchor]), rot, mirror, ka, hn, hr, !!o.gripObject); };
   const A2 = a2 ? armIn(s2, a2, (o.arm2Rot ?? 0) + 2 * wav(t, 3.9, 0.55), h2, (o.hand2Rot ?? 0) + 3 * wav(t, 3.1, 0.2), view === "front") : null;
   const A1 = a1 ? armIn(s1, a1, (o.armRot ?? 0) + 2 * wav(t, 3.7, 0.3), h1, (o.handRot ?? 0) + 3 * wav(t, 2.9, 0.6), false) : null;
-  const hn = nm("head-", o.head ?? (view === "front" ? "front" : "lure")), neck = Bp.map(Bv.neck), Hd = headAt(hn, neck, (o.headRot ?? HEADROT[view]) + 1.5 * wav(t, 4.3, hash(hn)), kh);
+  const hn = nm("head-", o.head ?? (view === "front" ? "front" : "lure")), neck = Bp.map(Bv.neck), NK = NECK[view] ?? NECK[34];
+  const nLen = (o.neckLen ?? NK.len) * part(hn).h * kh, nA = (o.neckAngle ?? NK.angle) * D, nEnd = [neck[0] + nLen * Math.cos(nA), neck[1] + nLen * Math.sin(nA)], rw1 = (PIVOTS[hn].ring[2] - PIVOTS[hn].ring[0]) * kh;
+  const tube = nLen > 0 ? neckTube(neck, nEnd, NECK.w0 * rw1, NECK.w1 * rw1, kh) : "";
+  const hr = (o.headRot ?? (nLen > 0 ? NK.rot : HEADROT[view])) + 1.5 * wav(t, 4.3, hash(hn)), rh = (PIVOTS[hn].ring[3] - PIVOTS[hn].ring[1]) * kh / 2;   // with a neck: the ring's CENTRE on the tube's end
+  const Hd = headAt(hn, nLen > 0 ? [nEnd[0] - rh * Math.sin(hr * D), nEnd[1] + rh * Math.cos(hr * D)] : neck, hr, kh, nLen > 0);
   const M = LK.M; let glow = "", under = "";
   if (o.glow) glow = LK.lightBlobs(Hd.face[0], Hd.face[1], [0.42, 0.3, 0.2].map((r) => r * Hd.kh), M.frost, [0.06, 0.06, 0.06], 7, 1.1);
   if (hn === "head-turn" && o.under !== 0) under = LK.lightBlobs(Hd.chin[0], Hd.chin[1], [0.2, 0.12].map((r) => r * Hd.kh), M.moon ?? M.frost, [0.12, 0.12], 9, 0.8);
@@ -193,8 +260,8 @@ export function king(o = {}) {
     drops += `<ellipse cx="${F(p[0])}" cy="${F(p[1] + 60 * k * u * u)}" rx="${F(2 * k)}" ry="${F(3 * k)}" fill="${M.flowerL ?? M.frost}" opacity="${F(0.9 * (1 - u))}"/>`; }
   // fog band over the lowest 25 % of the ribbons (LK fog colours), drifting
   let band = "";
-  if (o.ribbons !== false) { const Lr = (part("rib1").h - RIB.cut) * RIB.sy * SHEET.fog * sB, H = Bv.hem, yb = Bp.map([0, org[1] - RIB.tuck])[1] + 0.85 * Lr;
-    for (let i = 0; i < 5; i++) { const bx = Bp.map([lerp(H.x0 - 40, H.x1 + 40, i / 4), 0])[0] + 12 * k * wav(t, 6.5, i * 0.21);
+  if (RB) { const Lr = (part("rib1").h - RIB.cut) * 1.5 * SHEET.fog * sB, T = RB.tips, tx = T.map((p) => p[0]), yb = Bp.map([0, T.reduce((a, p) => a + p[1], 0) / T.length])[1];
+    for (let i = 0; i < 5; i++) { const bx = Bp.map([lerp(Math.min(...tx) - 40, Math.max(...tx) + 40, i / 4), 0])[0] + 12 * k * wav(t, 6.5, i * 0.21);
       band += LK.lightBlobs(bx, yb, [0.5 * Lr, 0.32 * Lr], i % 2 ? M.fogL ?? M.fog : M.fog, [0.32, 0.3], 31 + i, 0.32); } }
   const kid = nid(), fid = nid(), wid = nid(), gm = nid(), sN = o.tint ?? 0.25, N = rgbOf(M.night ?? M.sky1), nmx = Math.max(...N, 1), Nn = N.map((c) => c / nmx);
   const mrow = (i) => [0, 1, 2].map((j) => F((i === j ? 1 - sN : 0) + sN * Nn[i] * [0.3, 0.59, 0.11][j] * 1.15)).join(" ") + " 0 0";
@@ -207,7 +274,7 @@ export function king(o = {}) {
     + `<filter id="${wid}"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>`
     + `<mask id="${gm}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><use href="#${kid}" filter="url(#${wid})"/></mask>`;
   const gs = Math.max(1, k), grain = o.grain === false ? "" : `<g mask="url(#${gm})"><g transform="translate(${F(x)} ${F(y)}) scale(${F(gs)}) translate(-540 -1300)">${LK.grain(7, 0.045)}</g></g>`;
-  const svg = `<g>${filt}<g filter="url(#${fid})"><g id="${kid}">${back}${body}${band}${A2 ? A2.svg : ""}${glow}${Hd.svg}${under}${A1 ? A1.svg : ""}</g></g>${grain}${eyes}${drops}</g>`;
+  const svg = `<g>${filt}<g filter="url(#${fid})"><g id="${kid}">${back}${A2 ? A2.svg : ""}${body}${RB ? RB.front + RB.fog : ""}${band}${tube}${glow}${Hd.svg}${under}${A1 ? A1.svg : ""}</g></g>${grain}${eyes}${drops}</g>`;
   const P2 = (p) => p ? p.map(F) : null;
   const m = { head: P2(Hd.face), neck: P2(neck), shoulder: A1 ? P2(Bp.map(Bv.sh[s1][PIVOTS[a1].anchor])) : null, wrist: A1 ? P2(A1.wrist) : null, tip: A1 ? P2(A1.tip) : null,
     shoulder2: A2 ? P2(Bp.map(Bv.sh[s2][PIVOTS[a2].anchor])) : null, wrist2: A2 ? P2(A2.wrist) : null, hem: [F(x), F(y)], ground: [F(x), F(y)], k };

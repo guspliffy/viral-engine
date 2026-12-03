@@ -1,5 +1,5 @@
 // Erlking legend: design sheets for the creature lib (tools/svg2d/lib/legend-erlking-king.mjs), KING sheets (DESIGN-PEOPLE section 9, 10.2).
-//   node storyboards/series/legend/erlking/ek-sheets.mjs [--only file-stem] [--write] [workDir] [version]
+//   node storyboards/series/legend/erlking/ek-sheets.mjs [--only file-stem] [--write] [workDir] [version]   (env SUFFIX=-r2: every output file name gets it)
 // Renders every sheet in SHEETS to <workDir>/<file>.jpg (default /home/user/erlking-look/king/); --write copies each JPG ONCE to
 // /mnt/project-files/videos/folklore-legend/erlking/design/ (network mount, trailing slash, nothing searched). Background #2a2466, no lettering.
 // Also exports draw(t) (the poses sheet, kings logged) so armcheck / handcheck / precheck can read the arms: node tools/svg2d/armcheck.mjs <this file> --lib <lib>
@@ -112,7 +112,7 @@ export const TRACE_POSES = [
   { id: "f0" }, { id: "s2" },
   { id: "s3", arm: { arm: "reach", hand: "frost", k: 2.2, armRot: 0 }, at: [300, 500] },
   { id: "s5", arm: { arm: "reach", hand: "rest", k: 2.2, armRot: 0 }, at: [280, 500] },
-  { id: "s9", o: { view: "side", head: "whisper", headRot: 25, arm: "hang", hand: "rest", k: 0.85 }, key: "neck", at: [520, 330] },
+  { id: "s9", o: { view: "side", head: "whisper", headRot: 25, neckAngle: 45, arm: "hang", hand: "rest", k: 0.85 }, key: "neck", at: [520, 330] },
   { id: "s31", o: { view: "front", head: "front", arm: "hang", hand: "rest", arm2: "hang", hand2: "rest", k: 0.8 }, key: "neck", at: [400, 300] },
   { id: "s32", o: { view: "front", head: "front", arm: "reach", armRot: 12, hand: "offer", arm2: "hang", hand2: "rest", k: 0.8 }, key: "neck", at: [330, 300] },
   { id: "s39", o: { view: "34", head: "cold", arm: null, arm2: null, ribbons: false, k: 2.2 }, key: "head", at: [400, 520] },
@@ -153,20 +153,20 @@ export const SHEETS = [
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2), only = args.includes("--only") ? args[args.indexOf("--only") + 1] : (process.env.SHEET === "trace" ? "trace-" : null), write = args.includes("--write");
   const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--only"), WORK = pos[0] || "/home/user/erlking-look/king/";
-  mkdirSync(WORK, { recursive: true });
+  const SUF = process.env.SUFFIX ?? ""; mkdirSync(WORK, { recursive: true });
   ES = await import("../../../../tools/svg2d/lib/legend-erlking-sets.mjs").catch((e) => { console.log("sets lib not loadable:", e.message); return null; });
   const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch();
   for (const S of SHEETS) { if (only && !S.file.includes(only)) continue;
     const pg = await br.newPage({ viewport: { width: S.w, height: S.h } }); await pg.setContent(`<body style="margin:0">${S.svg()}</body>`);
-    writeFileSync(`${WORK}${S.file}.png`, await pg.screenshot({ clip: { x: 0, y: 0, width: S.w, height: S.h } })); await pg.close();
-    execFileSync("python3", ["-I", "-c", `from PIL import Image; Image.open("${WORK}${S.file}.png").convert("RGB").save("${WORK}${S.file}.jpg", quality=90)`]);
-    console.log("rendered", S.file); }
+    writeFileSync(`${WORK}${S.file}${SUF}.png`, await pg.screenshot({ clip: { x: 0, y: 0, width: S.w, height: S.h } })); await pg.close();
+    execFileSync("python3", ["-I", "-c", `from PIL import Image; Image.open("${WORK}${S.file}${SUF}.png").convert("RGB").save("${WORK}${S.file}${SUF}.jpg", quality=90)`]);
+    console.log("rendered", S.file + SUF); }
   await br.close();
   if (!only || "king-sol-fit".includes(only) || only.includes("sol-fit")) {   // side by side: Sol 1, Sol 2 | ours: model, faces (all scaled to 1600 px high)
     const D_ = "/mnt/project-files/videos/folklore-legend/erlking/design/", L = [`${D_}erlking-style-1-king.jpg`, `${D_}erlking-style-2-faces.jpg`, `${WORK}king-sol-fit-model.png`, `${WORK}king-sol-fit-faces.png`];
     execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1],quality=88)`, `${WORK}king-sol-fit-compare.jpg`, ...L]); console.log("rendered king-sol-fit-compare"); }
   if (only && only.startsWith("trace")) {   // trace-model | Sol's sheet 1, both 1600 px high
-    const L = [`${WORK}trace-model.png`, "/mnt/project-files/videos/folklore-legend/erlking/design/erlking-style-1-king.jpg"];
-    execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1])`, `${WORK}trace-compare.png`, ...L]); console.log("rendered trace-compare"); }
-  if (write) for (const S of SHEETS) { if (only && !S.file.includes(only)) continue; execFileSync("cp", [`${WORK}${S.file}.jpg`, `/mnt/project-files/videos/folklore-legend/erlking/design/${S.file}.jpg`]); console.log("wrote", S.file); }
+    const L = [`${WORK}trace-model${SUF}.png`, "/mnt/project-files/videos/folklore-legend/erlking/design/erlking-style-1-king.jpg"];
+    execFileSync("python3", ["-I", "-c", `import sys\nfrom PIL import Image\nims=[Image.open(p).convert("RGB") for p in sys.argv[2:]]\nims=[i.resize((round(i.width*1600/i.height),1600)) for i in ims]\nW=sum(i.width for i in ims)+30*(len(ims)-1)\nc=Image.new("RGB",(W,1600),(20,16,40))\nx=0\nfor i in ims:\n  c.paste(i,(x,0)); x+=i.width+30\nc.save(sys.argv[1])`, `${WORK}trace-compare${SUF}.png`, ...L]); console.log("rendered trace-compare" + SUF); }
+  if (write) for (const S of SHEETS) { if (only && !S.file.includes(only)) continue; execFileSync("cp", [`${WORK}${S.file}${SUF}.jpg`, `/mnt/project-files/videos/folklore-legend/erlking/design/${S.file}${SUF}.jpg`]); console.log("wrote", S.file); }
 }
