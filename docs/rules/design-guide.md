@@ -37,6 +37,37 @@ design work is split. The paper stays the living how-to for the Opus set work an
 | Frame 0 = a strong, slightly weird image, the threat big | A11 |
 | Readable on a phone | A1, A2, A3 |
 
+## The folklore look (Jonny, 3 Dec 2026: "the style should be again in the la lechuza or night marchers style")
+
+Jonny, 3 Dec 2026: "we lost a lot of the old design and love to the detail and beauty of each image we show ... their
+style was way better than what we have now"; "the style should look like designed from a human a bit more paintery and
+artistic with love to the video, detail and each image well fittet with the coloring and vibe of the video". Every
+folklore video looks like La Lechuza (ep02) and Night Marchers. Refs: project files
+`videos/folklore-legend/ep02/ep02-lechuza-final-sheet.jpg`, `videos/folklore-legend/night-marchers/final/night-marchers-final-sheet.jpg`.
+- **Start from the old code, not from zero:** sets, light and people copy their construction from
+  `tools/svg2d/lib/legend.mjs`, `legend-mexico.mjs` (Lechuza) and `legend-hawaii.mjs` (Night Marchers); a builder
+  reads those functions before drawing anything new.
+- **Painterly, by a human hand:** colour varies inside a shape (2-3 hand-cut tone patches, a seeded paper or brush
+  grain), line weight swells and thins, edges wobble; never a flat vector block, a straight tube or a perfect circle.
+- **Colour by the beat:** one MOODS table where every colour has relief / calm / threat values, set per frame by
+  `mood(threat)` along the tension curve, plus `grade()` and the vignette over the whole picture (legend-mexico.mjs).
+  Hot magenta-orange horizons, teal, a big moon with halo; warm relief drains to cold threat. Every image sits in the
+  film's palette and mood; never one flat tint, never a colour that belongs to another film.
+- **Painted light:** nested hand-cut flat shapes in screen blend (`lightBlobs`), warm windows and lamp pools.
+- **Love in every frame:** hand-placed pattern and story detail, each mark seeded (tiles, garlands, chipped paint,
+  wood grain, grass of single blades, papel picado); no frame is an empty dark field.
+- **People** are drawn the legend.mjs way (`limb`, `headPath`, `eye`; woman / kid / keeper as the base); kit skins
+  are for crime (`oldcel`), not folklore. **Creatures** reach the Lechuza owl's detail (feather by feather) and
+  look like real danger.
+- **Big in frame:** close and medium shots carry the film; a wide shot only to place the threat.
+- **Two channels, two looks, never mixed** (Jonny, 3 Dec 2026: "the crime video should have their own style its the first
+  style we figured out with the dancing plague. and the folklore should have the paintery style ... since we started both
+  chanels their style kind of merged but took only the bad looking parts"): folklore never borrows from the crime look
+  (the dancing plague / Hinterkaifeck old-cartoon code look: `oldcel`, kit skins, its inks, its flat fills, its palette),
+  and crime never borrows from this one. A shared lib or helper is fine only if it carries no look; a sheet that mixes
+  the two is a FIX.
+- Design check: Fable compares the combined sheets with the two ref sheets side by side; "below Lechuza" is a FIX.
+
 ## A0. The order of work (most fixes came from skipping steps 1-5)
 
 Most of the 45 fixes were about the view, the size, the body build or the light. Only a handful asked for more detail,
