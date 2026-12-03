@@ -72,8 +72,8 @@ phase, which comes after this money is spent.
   nothing else. Board build: one builder per ~15 shots with the `SHOT-SPEC.md` line range of those shots
   (the Krampus and Banshee specs are 84-86 KB; no builder reads the whole file).
 - **Effort:** the Fable designer runs at high (was xhigh); builders stay at high (Jonny, 3 Dec).
-- **Director thread compacts near ~190k** (environment setting `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, set by Jonny;
-  was 384k). `NOTES.md` is the hand-over, so keep it current at each phase end as rule 1 says.
+- **The compact point is still 384k:** `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` is not active (all 10 Bodom and Erlking
+  threads showed a 384k threshold on 3 Dec). The line that counts is the 200k hand-over in "Lock the look" rule 3.
 
 ## The four rules
 
@@ -90,7 +90,7 @@ phase, which comes after this money is spent.
 3. **Builders fix the Sol lists.** The director reads each Sol round, decides how every item is fixed (acting,
    camera and story items included) and sends the builder a numbered fix list with the how. The builder fixes in
    its own context with `NOTES.md`, the files and design-guide Part B; the director checks its strips and precheck,
-   then drafts. Max 2 Sol rounds stays.
+   then drafts. Since 3 Dec Sol checks each part once (`workflow.md` "The Sol check" top box).
 4. **Read only what the phase needs.** Not whole rule files at the start; each phase reads `docs/rules/playbook.md` (section 0 + its own section), then its card below, and a
    full section only when a step needs it. Open sheets and images only when a decision needs them. Merges, covers
    and post packs stay short.
@@ -118,8 +118,8 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
   next step. Written at each phase end and whenever the context guard fires. Builders and helpers read it, not the
   thread.
 - **The context guard:** `.claude/hooks/context-size.mjs` (UserPromptSubmit) prints the thread's size every turn from
-  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment's compact point (40 %, ~190k) is only
-  the safety net.
+  150k (`CONTEXT_REPORT_AT`) and tells it to write the report. The environment still compacts at 384k, so the 200k
+  hand-over ("Lock the look" rule 3) is the real line.
 - **Judged on the next new video:** director thread under ~150k for the whole video, and the per-phase cost lines.
 
 ## Phase cards (read the card, then only the sections named)
@@ -128,7 +128,7 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
 |---|---|---|
 | Story | `story.md` 1 and 2, `workflow.md` "First 10 seconds", the topic check | options picked, script passes hookcheck, full story locked shot by shot (SHOT-SPEC per shot) with the swipe-risk pass, Jonny's OK on it before any design or build (2 Dec), voices read |
 | Design | `design-brief.md` (the process + checklist), `design-guide.md` A0 + the sections the subjects need | one Fable check passed; look frozen from the rough draft on |
-| Board + rough draft (builder, from the director's shot spec) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | rough draft rendered, strips cut, sent for the story check |
+| Board by part + draft (builders, from the director's shot spec; Sol per part, draft = final) | the board brief, `NOTES.md`, design-guide Part B, `clip-lessons.md` | every part Sol-checked and fixed (one pass, rest OPEN), draft rendered on the farm, sent to Jonny as the final |
 | Sol round (builder, from the director's fix list) | the Sol list, `NOTES.md`, design-guide Part B, `workflow.md` "The Sol check" | every item fixed or named open, precheck clean |
 | Delivery | `workflow.md` "Delivery" + "The improvement loop", `posting.md` | final at 1.05x, cover, post pack, ledger row with the thread's cost |
 
@@ -234,6 +234,34 @@ The four rules:
 Expected per video (estimate, judged on the next new video's cost lines): look lock with Sol references + build
 prompt $60-90 and 3-5 h less, hand-over
 at 200k ~$30-40 less, farm ~2 h less. Judged on: no design thrown away, no PNG dragged by Jonny, no thread past 220k, render under 20 min.
+
+## Typed agents and the model per role (3 Dec 2026 late read, ON TRIAL)
+
+Measured on Erlking ($206) + Bodom ($212), 10 threads, each thread's own per-model usage (list price):
+Opus $258 (62 %), Sonnet $122 (29 %), Fable $35 (8 %). Opus alone: cache re-reads ~$169, output ~$58, cache writes
+~$51. Restyle Erlking + Finish Bodom spawned 34 builders, 12 of them with `model: opus`, and 7 more agents as
+`claude`/general-purpose on Opus, because the typed agents were missing.
+
+1. **The typed agents load in every thread.** Threads start in `/home/user` with the repo beside it, so Claude Code
+   never reads `.claude/agents` at start; `register_repo_root` does not add them later (tested 3 Dec: "Agent type
+   'clerk' not found" after it). The environment's Setup script installs them in `~/.claude/agents` before the
+   thread starts: `curl -fsSL https://raw.githubusercontent.com/guspliffy/viral-engine/main/tools/setup/cloud-setup.sh | bash`
+   (`tools/setup/cloud-setup.sh`; `tools/hooks/selftest.mjs` checks it lists every agent file).
+2. **The model per role is enforced** by `.claude/hooks/agent-model.mjs` (PreToolUse on Agent): builder and clerk
+   never on Opus or Fable; a `claude`/general-purpose agent must name its model (it would inherit Opus), and Sonnet
+   when its prompt gives it the builder or clerk role. Opus stays for helpers, Fable for creative-director.
+   `opus-ok: <Jonny's words>` in the prompt only when Jonny asked for a bigger model.
+
+3. **The thread never waits in a loop** (Jonny's pick, 3 Dec late): `.claude/hooks/no-long-wait.mjs` now also
+   refuses, in the thread itself, a foreground `while`/`until` loop with `sleep` or a `sleep` of 60 s or more
+   (Finish Bodom: 10 polls at ~300k+). Background jobs and the farm run wake the thread when done.
+4. **Overview looks at half size** (Jonny's pick, 3 Dec late): `node tools/preview.mjs <img>` writes
+   `<name>.half.jpg` (~0.7k tokens instead of ~1.8k for a 1080x1920 sheet; Restyle Erlking read 45 images in its own
+   thread). Use it to see what a sheet shows and pick the cells; open the full image for every cell you judge, so
+   judging keeps full detail.
+
+Expected per video (estimate): ~$8-10 from typed agents starting at 8-10k instead of 40-48k, ~$6 from no Opus
+builders, ~$3-5 from no polls and half-size overviews. Judged on the next new video: no "Agent type not found", no Opus builder in the cost lines.
 
 ## The trial
 

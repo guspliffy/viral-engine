@@ -368,6 +368,10 @@ not scripts or plans. Audience numbers decide packaging, not his score (`docs/ru
   big turns: "the viewer must feel the calm so the calm creates tension"; cut boring parts, never calm ones.
 - **Swipe review** (29 Nov): once a story is written, go through it second by second, mark every moment a viewer
   would swipe, then shorten it or rebuild it so tension builds before the event (Sol can be asked the same question).
+  **Fresh eyes (Jonny 3 Dec 2026, ON TRIAL):** the review is done by a NEW agent that did not write the story, with
+  `docs/templates/SWIPE-REVIEW.md` (open question every 5 s, viewer ahead of the character, stake said by ~30 %,
+  real doubt in each hope, logic and time, repeats), before the story goes to Jonny. The writer's own pass found a
+  fix for every spot; on the Changeling a fresh read found 4 more (fake hope, no stake until 84 s, iron too slow).
 - **Realistic sounds only** (12 Nov): no blings, chimes, squeaks, boings or whooshes that only mark movement. A blast
   gets an explosion; zombies sound like zombies (`ai/zombie-groan`, `ai/zombie-horde`); a magic moment stays silent or
   uses a real sound (a heartbeat).
