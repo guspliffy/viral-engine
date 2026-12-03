@@ -13,6 +13,9 @@
 // bigger diff is a planned hard cut to a new picture) are listed at the top of PRECHECK.md, each with a burst sheet
 // (solcheck.mjs, frames before / at / after) in <out>/look-first/. On Perchta draft 4 they sat among 51 SNAP warns and
 // went to Sol unseen; 7 of the top 10 were in Sol's round-1 list (incl. the blocking jump to the window, FIX 1).
+// SOUND (2 Dec 2026, from the Tiktik): the board renders silent pictures and the mix is joined by hand, so two drafts
+// (1c and 2) went out with no sound track and the final nearly did. FAIL NO_AUDIO when the draft has no audio stream,
+// FAIL SILENT when its loudest second is below -50 dBFS: what Jonny, Sol's story and the final judge must be heard.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -25,8 +28,16 @@ const speed = +(o.speed || 1), POSTED = 1.05;
 const run = (name, cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
   const text = ((r.stdout || "") + (r.stderr || "")).trim();
-  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|headcheck)\b/.test(l)).length };
+  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|headcheck|soundcheck)\b/.test(l)).length };
 };
+// sound: an audio stream that is not silent (ffprobe + ffmpeg volumedetect; no audio = FAIL)
+function soundcheck(video) {
+  const p = spawnSync("ffprobe", ["-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type", "-of", "csv=p=0", video], { encoding: "utf8" });
+  if (!(p.stdout || "").includes("audio")) return { name: "soundcheck", code: 1, text: "FAIL NO_AUDIO  the draft has no sound track (join the mix: ffmpeg -i pic.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac)", n: 1 };
+  const v = spawnSync("ffmpeg", ["-v", "info", "-i", video, "-map", "0:a", "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" });
+  const max = +(((v.stderr || "").match(/max_volume:\s*(-?[\d.]+) dB/) || [])[1] ?? -99);
+  return max < -50 ? { name: "soundcheck", code: 1, text: `FAIL SILENT  the sound track peaks at ${max} dBFS`, n: 1 } : { name: "soundcheck", code: 0, text: `sound ok, peak ${max} dBFS`, n: 0 };
+}
 // the board's cut times in the file's own seconds, so openingcheck also sees cuts between shots of one palette
 const { TIMELINE = [] } = await import(pathToFileURL(resolve(o.scene)).href);
 const cuts = TIMELINE.map((s) => +(s.at / speed).toFixed(3)).filter((t) => t > 0).join(",");
@@ -39,6 +50,7 @@ const steps = [
   run("headcheck", "node", [join(here, "headcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   run("motioncheck", "node", [join(here, "motioncheck.mjs"), o.video, "--board", o.scene, "--speed", String(speed)]),
   // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
+  soundcheck(o.video),
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
 ];
 const fail = steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
