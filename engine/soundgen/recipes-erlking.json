@@ -1,0 +1,381 @@
+{
+ "_note": "The Erlking legend (3 Dec 2026): score pieces er-m01..er-m14 (storyboards/series/legend/erlking/SOL-MUSIC.md, SHOT-SPEC.md Music table) as whole free-time takes (free: true; trim each to its 1x window in erl-mix.mjs) + the NEW sfx (er-gallop-loop, er-horse-walk, er-horse-rear, er-ford-plunge, er-river, er-lantern-creak; prompt 1 = take 2 where the spec says 'take 2'). Orchestral, acoustic, no synth, pad, drone or hum. er-daughters-hum = er-m05.",
+ "sfx": [
+  {
+   "id": "er-gallop-loop",
+   "kind": "oneshot",
+   "len": [
+    4,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "horse",
+    "gallop",
+    "forest"
+   ],
+   "prompts": [
+    "a single horse at full gallop on a soft forest road at night, close, steady hoofbeats thudding on soft earth and leaves, a little leather and breath, no music, realistic",
+    "a horse at an easy canter on a soft dirt road, close, lighter even hoofbeats, steady three-beat rhythm, quiet night forest, no music, realistic"
+   ],
+   "seeds": [
+    9301,
+    9302,
+    9303
+   ],
+   "gain": 0.5,
+   "label": "a horse galloping steadily on a soft forest road, close, no music"
+  },
+  {
+   "id": "er-horse-walk",
+   "kind": "oneshot",
+   "len": [
+    3,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "horse",
+    "walk",
+    "mud"
+   ],
+   "prompts": [
+    "a horse walking slowly on soft ground and mud, slow heavy hoofsteps squelching, then one slide and slip and a stop, close, quiet night, no music, realistic",
+    "slow hooves of a tired horse on wet muddy earth, a long squelching walk, a slide, then it halts and blows out, realistic, no music"
+   ],
+   "seeds": [
+    9311,
+    9312,
+    9313
+   ],
+   "gain": 0.5,
+   "label": "a horse walking slowly on soft mud, a slide and a stop"
+  },
+  {
+   "id": "er-horse-rear",
+   "kind": "oneshot",
+   "len": [
+    0.6,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "horse",
+    "whinny",
+    "rear"
+   ],
+   "prompts": [
+    "a frightened horse whinnying loudly and rearing up, front hooves pawing the air and coming down on wet ground, snorting, close, night, realistic, no music",
+    "a short sharp horse snort and nervous blow of breath, one quick snort, close, realistic, no music"
+   ],
+   "seeds": [
+    9321,
+    9322,
+    9323
+   ],
+   "gain": 0.5,
+   "label": "a frightened horse whinny and rear (take 1), a short snort (take 2)"
+  },
+  {
+   "id": "er-ford-plunge",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "horse",
+    "water",
+    "splash"
+   ],
+   "prompts": [
+    "a horse plunging into knee-deep river water at a gallop, heavy splashes and wading, hooves in water, then scrambling up a stony bank, dripping, close, realistic, no music",
+    "one small quick splash of a horse's hooves through shallow water, short wet splash, close, realistic, no music"
+   ],
+   "seeds": [
+    9331,
+    9332,
+    9333
+   ],
+   "gain": 0.5,
+   "label": "a horse plunging into river water (take 1), a small splash (take 2)"
+  },
+  {
+   "id": "er-river",
+   "kind": "oneshot",
+   "len": [
+    4,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "river",
+    "water",
+    "night"
+   ],
+   "prompts": [
+    "a dark river ford at night, low steady rushing water over stones, close, no voices, no music, realistic",
+    "a faint distant river rushing far away at night, soft low water noise, no music, realistic"
+   ],
+   "seeds": [
+    9341,
+    9342,
+    9343
+   ],
+   "gain": 0.4,
+   "label": "a dark river ford at night, low rushing water (take 1), far faint (take 2)"
+  },
+  {
+   "id": "er-lantern-creak",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "lantern",
+    "creak",
+    "iron"
+   ],
+   "prompts": [
+    "an old iron lantern swinging on a saddle hook, a slow squeak and creak of the metal wire handle, soft chime of the iron, close, realistic, no music",
+    "a single rusty iron lantern handle creaking as it swings, close, quiet, realistic, no music"
+   ],
+   "seeds": [
+    9351,
+    9352,
+    9353
+   ],
+   "gain": 0.5,
+   "label": "an iron lantern creaking as it swings on a saddle hook"
+  }
+ ],
+ "music": [
+  {
+   "id": "er-m01",
+   "bpm": 120,
+   "bars": 8,
+   "mood": "tense",
+   "prompts": [
+    "Close-miked acoustic grand piano playing broken eighth-note triplets in D minor at 120 BPM, accent on the first note of each beat: bar one D3 A3 F3, E3 G3, rest; bar two D3 F3 A3, C4 Bb3 G3. Galloping night ride, mezzo-piano, little pedal. A cello plays a first low D3 under it, then short D3 to Bb3 strokes on some downbeats, a muted viola answer, and a short French horn call at the end, piano to mezzo-piano, rising slightly. Folk horror, a father riding hard. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Urgent night gallop for solo piano in D minor, 120 BPM, close-miked piano playing triplet eighth notes D A F, E G, rest, D F A, C Bb G, with soft cello strokes on the low D and a quiet short horn call near the end, piano dynamics building from piano to mezzo-piano, dry acoustic room. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9101,
+    9102
+   ],
+   "free": true,
+   "label": "window 0.00-15.08 (15.08 s) on the 1x timeline (take = 8 bars at 120 BPM = 16.0 s + 6 s; trim to the window); ride motif from frame 1, first D3 under L01; horn short at 12.6-15"
+  },
+  {
+   "id": "er-m02",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "calm",
+   "prompts": [
+    "A music-box-like acoustic celesta plays a gentle lullaby in F major, 3/4 at 60 BPM, legato: A4 quarter, G4 eighth, F4 eighth, C5 quarter; Bb4 quarter, A4 quarter, F4 eighth, eighth rest; a light F3 cello note under it, a soft flute doubling the melody, and a very faint piano triplet ride in D minor fading to pianissimo in the background. One isolated bright celesta F5 note about seven seconds in, then a held quiet A4 near the end. Sweet, uncanny, an invitation. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Eerie sweet lullaby, celesta and soft flute, F major, waltz time 60 BPM, simple melody A G F C, Bb A F, light low cello F, far-away quiet piano ride receding, one high celesta F5 note ringing and fading, then one long held quiet A4. Folk lullaby, a ghost singing to a child. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9111,
+    9112
+   ],
+   "free": true,
+   "label": "window 15.08-25.19 (10.11 s) on the 1x timeline (take = 3 bars at 60 BPM = 12.0 s + 6 s; trim to the window); celesta lullaby (Invitation version), ride recedes to pp, F5 at 7.3 s, held A4 from 8.5 s"
+  },
+  {
+   "id": "er-m03",
+   "bpm": 120,
+   "bars": 3,
+   "mood": "tense",
+   "prompts": [
+    "A short tense sting: one hard cello pulled tug on D3, a quiet thin piano triplet ride in D minor behind it (D3 A3 F3, E3 G3) thinning out, then a single soft celesta F5 note pianissimo at about three seconds that rings and decays, then near silence. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Cello pulls a short sharp low D stroke, then a thin sparse piano triplet figure in D minor fading away, then one quiet bright celesta F5 note ringing and dying out, close and dry. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9121,
+    9122
+   ],
+   "free": true,
+   "label": "window 25.19-29.46 (4.27 s) on the 1x timeline (take = 3 bars at 120 BPM = 6.0 s + 6 s; trim to the window); cello tug at 0.25 s; thin piano; celesta F5 pp at 2.7 s, decay"
+  },
+  {
+   "id": "er-m04",
+   "bpm": 100,
+   "bars": 3,
+   "mood": "calm",
+   "prompts": [
+    "Gentle relief after danger: the piano ride resolves into a few sparse notes and falls near silence, then two warm piano notes Bb4 and D5 played slowly as a hope figure, then a quiet cello and a warm Bb clarinet play a soft broken Bb major phrase, pianissimo, tender, moonlit clearing. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Warm tender chamber music, solo cello and Bb clarinet, quiet broken Bb major phrase, two warm slow piano notes first, piano very soft, pianissimo, hopeful, calm, relieved. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9131,
+    9132
+   ],
+   "free": true,
+   "label": "window 29.46-36.28 (6.82 s) on the 1x timeline (take = 3 bars at 100 BPM = 7.2 s + 6 s; trim to the window); ride resolves to near silence by 1.4 s; two warm piano notes (Bb) at 1.6 s; cello + clarinet pp"
+  },
+  {
+   "id": "er-m05",
+   "bpm": 90,
+   "bars": 5,
+   "mood": "calm",
+   "prompts": [
+    "Three to five young girls' treble voices singing a wordless lullaby, oo and ah vowels only, no words, in F major, 3/4 at 60 BPM, slow three-beat swing. One single distant child voice begins alone and clear, the others join staggered one after another, a soft swell and a slowing ritardando at the end, with a low quiet cello rise at the very end. Pure real a cappella children's choir, short outdoor reflection, ghostly. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Unaccompanied girls' choir, young treble voices, wordless oo-ah, slow waltz, F major melody A G F C Bb A F, first one voice alone then more voices entering one by one, gentle swell, slow down, a low cello note at the end. Real human voices, not synthesized, not a hum. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9141,
+    9142
+   ],
+   "free": true,
+   "label": "window 36.28-47.99 (11.71 s) on the 1x timeline (take = 5 bars at 90 BPM = 13.3 s + 6 s; trim to the window); daughters = er-daughters-hum; one voice first, staggered, swell; low cello build at the end"
+  },
+  {
+   "id": "er-m06",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "A soft short sting: one muted cello D3 stroke and one muted viola answer, piano dynamic, then silence. Dry, close, quiet. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "A short quiet string sting, a low cello stroke then a single muted viola note answering, pianissimo, ending in silence. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9151,
+    9152
+   ],
+   "free": true,
+   "label": "window 50.08-52.22 (2.14 s) on the 1x timeline (take = 2 bars at 120 BPM = 4.0 s + 6 s; trim to the window); soft sting + one muted viola answer"
+  },
+  {
+   "id": "er-m07",
+   "bpm": 120,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "A slow descending cello line in D minor from A3 down to D3 begins at once; after about one second two warm slow piano notes Bb4 and D5 return softly; then two short distant French horn calls on A3 and D3, piano to mezzo-piano, and at the end a low cello hold. River reveal, fear mixed with hope, acoustic chamber orchestra. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Slow descending solo cello starts immediately, about one second in two warm quiet piano notes, then two distant short horn calls, then one long low cello note, D minor, close dry, river at night. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9161,
+    9162
+   ],
+   "free": true,
+   "label": "window 52.22-59.03 (6.81 s) on the 1x timeline (take = 4 bars at 120 BPM = 8.0 s + 6 s; trim to the window); descending cello from 0; the two warm notes at ~1.2 s (WD(L15,running) 53.38); 2 horn calls ~2.5-5 s; low hold at the end"
+  },
+  {
+   "id": "er-m08",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "One damped timpani stroke tuned D3 and one mezzo-piano cello low D note together, short, with a dry stop. Dry small room. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "A damped timpani hit on D3 with a cello D3 stroke, short dry sting, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9171,
+    9172
+   ],
+   "free": true,
+   "label": "window 59.33-60.43 (1.10 s) on the 1x timeline (take = 2 bars at 120 BPM = 4.0 s + 6 s; trim to the window); damped timpani D3 + cello mp on the rear"
+  },
+  {
+   "id": "er-m09",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "A fast piano triplet rush in D minor, mezzo-forte, D3 A3 F3 E3 G3 D3 F3 A3 C4 Bb3 G3 rapidly, two cellos playing mezzo-forte hard strokes on D3, dramatic crash of the ride motif, abrupt stop. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Piano eighth-note triplets rushing upward in D minor, loud cello strokes, a hard sudden crash of the gallop motif, then a dry cut. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9181,
+    9182
+   ],
+   "free": true,
+   "label": "window 60.43-62.00 (1.57 s) on the 1x timeline (take = 2 bars at 120 BPM = 4.0 s + 6 s; trim to the window); piano triplet rush, cellos mf"
+  },
+  {
+   "id": "er-m10",
+   "bpm": 100,
+   "bars": 3,
+   "mood": "tense",
+   "prompts": [
+    "Cold, sparse: a cello pizzicato D3 and then two dry short viola notes, pianissimo, a long silence between them, frost-cold, tense, room tone only. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "One cello pizzicato then two short dry viola notes, very quiet, sparse and cold, acoustic. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9191,
+    9192
+   ],
+   "free": true,
+   "label": "window 63.90-67.37 (3.47 s) on the 1x timeline (take = 3 bars at 100 BPM = 7.2 s + 6 s; trim to the window); cello pizz + two dry viola notes pp"
+  },
+  {
+   "id": "er-m11",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "A celesta plays the first bar of a lullaby in F major, A4 quarter, G4 eighth, F4 eighth, C5 quarter, over a cello that moves from D3 to Ab3, piano, affectionate but the harmony turns cold. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Soft celesta lullaby fragment A G F C over a slow cello moving D3 to Ab3, quiet, sweet but uneasy. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9201,
+    9202
+   ],
+   "free": true,
+   "label": "window 67.37-69.33 (1.96 s) on the 1x timeline (take = 2 bars at 120 BPM = 4.0 s + 6 s; trim to the window); celesta over cello D3 -> Ab3"
+  },
+  {
+   "id": "er-m12",
+   "bpm": 120,
+   "bars": 10,
+   "mood": "tense",
+   "prompts": [
+    "A dry close solo viola plays A4 to C#5 as a threat, then a hard damped timpani D3 stroke with a hard cello stroke, then a cold lullaby on viola, A4 quarter, G4 eighth, F4 eighth, C#5 quarter, Bb4 quarter, Ab4 quarter, over sparse cello pianissimo; then the ride restarts, close piano triplets in D minor at 132 BPM, two cellos, French horns and timpani, pressing faster toward 150 BPM, a peak with horns and timpani, then thinning to piano and cello only, no horn, no upper strings, piano. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Cold folk horror chase score: solo viola A C#, hard timpani and cello strokes, a cold viola lullaby in F with a raised C sharp, sparse cello, then a piano triplet gallop in D minor at 132 BPM speeding to 150 BPM with cellos, horns and timpani at the peak, then thinning to just piano and low cello at the end. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9211,
+    9212
+   ],
+   "free": true,
+   "label": "window 70.76-90.08 (19.32 s) on the 1x timeline (take = 10 bars at 120 BPM = 20.0 s + 6 s; trim to the window); cold turn, grab, cold lullaby ~4 s, ride 132 at ~7.2 s, 150 peak ~15 s, thins at the end"
+  },
+  {
+   "id": "er-m13",
+   "bpm": 100,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "Warm and sad: two warm slow piano notes Bb4 and D5 played full, then a warm sustained F major string chord held by violins, viola and cellos, then a single celesta F5 note ringing at the end; tender, resolved, acoustic. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Tender slow F major: warm piano notes, then strings holding a warm chord, a clear celesta F5 high note ringing, quiet, heart-breaking, acoustic chamber orchestra. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9221,
+    9222
+   ],
+   "free": true,
+   "label": "window 90.08-97.80 (7.72 s) on the 1x timeline (take = 4 bars at 100 BPM = 9.6 s + 6 s; trim to the window); two warm notes full, warm chord held, celesta F5 at ~5.9 s; cut at 7.72 s"
+  },
+  {
+   "id": "er-m14",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "calm",
+   "prompts": [
+    "One single low cello note D3, bowed, quiet, held with a slow decay, nothing else, dry room. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "A lone bowed low string note, cello D3, pianissimo, long single note, nothing else. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seeds": [
+    9231,
+    9232
+   ],
+   "free": true,
+   "label": "window 101.86-105.89 (4.03 s) on the 1x timeline (take = 2 bars at 120 BPM = 4.0 s + 6 s; trim to the window); one low string note, cut with the picture"
+  }
+ ]
+}

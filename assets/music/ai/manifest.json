@@ -12623,7 +12623,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8511,
@@ -12831,7 +12831,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8551,
@@ -15368,6 +15368,748 @@
      "durationSec": 10.0,
      "generatedSec": 10.0,
      "clap": -0.039,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m01",
+   "kind": "music",
+   "files": [
+    "er-m01/er-m01-01.ogg",
+    "er-m01/er-m01-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "Close-miked acoustic grand piano playing broken eighth-note triplets in D minor at 120 BPM, accent on the first note of each beat: bar one D3 A3 F3, E3 G3, rest; bar two D3 F3 A3, C4 Bb3 G3. Galloping night ride, mezzo-piano, little pedal. A cello plays a first low D3 under it, then short D3 to Bb3 strokes on some downbeats, a muted viola answer, and a short French horn call at the end, piano to mezzo-piano, rising slightly. Folk horror, a father riding hard. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Urgent night gallop for solo piano in D minor, 120 BPM, close-miked piano playing triplet eighth notes D A F, E G, rest, D F A, C Bb G, with soft cello strokes on the low D and a quiet short horn call near the end, piano dynamics building from piano to mezzo-piano, dry acoustic room. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9102,
+    9102
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m01/er-m01-01.ogg",
+     "seed": 9102,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.078,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m01/er-m01-02.ogg",
+     "seed": 9102,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.139,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m02",
+   "kind": "music",
+   "files": [
+    "er-m02/er-m02-01.ogg",
+    "er-m02/er-m02-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "A music-box-like acoustic celesta plays a gentle lullaby in F major, 3/4 at 60 BPM, legato: A4 quarter, G4 eighth, F4 eighth, C5 quarter; Bb4 quarter, A4 quarter, F4 eighth, eighth rest; a light F3 cello note under it, a soft flute doubling the melody, and a very faint piano triplet ride in D minor fading to pianissimo in the background. One isolated bright celesta F5 note about seven seconds in, then a held quiet A4 near the end. Sweet, uncanny, an invitation. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Eerie sweet lullaby, celesta and soft flute, F major, waltz time 60 BPM, simple melody A G F C, Bb A F, light low cello F, far-away quiet piano ride receding, one high celesta F5 note ringing and fading, then one long held quiet A4. Folk lullaby, a ghost singing to a child. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9111,
+    9112
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m02/er-m02-01.ogg",
+     "seed": 9111,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.134,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m02/er-m02-02.ogg",
+     "seed": 9112,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.016,
+     "loudnessLUFS": -16.5
+    }
+   ]
+  },
+  {
+   "id": "er-m03",
+   "kind": "music",
+   "files": [
+    "er-m03/er-m03-01.ogg",
+    "er-m03/er-m03-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "A short tense sting: one hard cello pulled tug on D3, a quiet thin piano triplet ride in D minor behind it (D3 A3 F3, E3 G3) thinning out, then a single soft celesta F5 note pianissimo at about three seconds that rings and decays, then near silence. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Cello pulls a short sharp low D stroke, then a thin sparse piano triplet figure in D minor fading away, then one quiet bright celesta F5 note ringing and dying out, close and dry. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9122,
+    9121
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m03/er-m03-01.ogg",
+     "seed": 9122,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.087,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m03/er-m03-02.ogg",
+     "seed": 9121,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.092,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m04",
+   "kind": "music",
+   "files": [
+    "er-m04/er-m04-01.ogg",
+    "er-m04/er-m04-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 13.2,
+   "prompt": [
+    "Gentle relief after danger: the piano ride resolves into a few sparse notes and falls near silence, then two warm piano notes Bb4 and D5 played slowly as a hope figure, then a quiet cello and a warm Bb clarinet play a soft broken Bb major phrase, pianissimo, tender, moonlit clearing. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Warm tender chamber music, solo cello and Bb clarinet, quiet broken Bb major phrase, two warm slow piano notes first, piano very soft, pianissimo, hopeful, calm, relieved. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9131,
+    9132
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m04/er-m04-01.ogg",
+     "seed": 9131,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.09,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "er-m04/er-m04-02.ogg",
+     "seed": 9132,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.064,
+     "loudnessLUFS": -16.1
+    }
+   ]
+  },
+  {
+   "id": "er-m05",
+   "kind": "music",
+   "files": [
+    "er-m05/er-m05-01.ogg",
+    "er-m05/er-m05-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 90.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 90,
+   "loopable": false,
+   "durationSec": 19.333,
+   "prompt": [
+    "Three to five young girls' treble voices singing a wordless lullaby, oo and ah vowels only, no words, in F major, 3/4 at 60 BPM, slow three-beat swing. One single distant child voice begins alone and clear, the others join staggered one after another, a soft swell and a slowing ritardando at the end, with a low quiet cello rise at the very end. Pure real a cappella children's choir, short outdoor reflection, ghostly. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Unaccompanied girls' choir, young treble voices, wordless oo-ah, slow waltz, F major melody A G F C Bb A F, first one voice alone then more voices entering one by one, gentle swell, slow down, a low cello note at the end. Real human voices, not synthesized, not a hum. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9141,
+    9142
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m05/er-m05-01.ogg",
+     "seed": 9141,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 90.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.074,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m05/er-m05-02.ogg",
+     "seed": 9142,
+     "durationSec": 19.333,
+     "bars": 0,
+     "bpm": 90.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.158,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m06",
+   "kind": "music",
+   "files": [
+    "er-m06/er-m06-01.ogg",
+    "er-m06/er-m06-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A soft short sting: one muted cello D3 stroke and one muted viola answer, piano dynamic, then silence. Dry, close, quiet. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "A short quiet string sting, a low cello stroke then a single muted viola note answering, pianissimo, ending in silence. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9152,
+    9152
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m06/er-m06-01.ogg",
+     "seed": 9152,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.004,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "er-m06/er-m06-02.ogg",
+     "seed": 9152,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.012,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m07",
+   "kind": "music",
+   "files": [
+    "er-m07/er-m07-01.ogg",
+    "er-m07/er-m07-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A slow descending cello line in D minor from A3 down to D3 begins at once; after about one second two warm slow piano notes Bb4 and D5 return softly; then two short distant French horn calls on A3 and D3, piano to mezzo-piano, and at the end a low cello hold. River reveal, fear mixed with hope, acoustic chamber orchestra. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Slow descending solo cello starts immediately, about one second in two warm quiet piano notes, then two distant short horn calls, then one long low cello note, D minor, close dry, river at night. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9162,
+    9161
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m07/er-m07-01.ogg",
+     "seed": 9162,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.025,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m07/er-m07-02.ogg",
+     "seed": 9161,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.022,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m08",
+   "kind": "music",
+   "files": [
+    "er-m08/er-m08-01.ogg",
+    "er-m08/er-m08-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "One damped timpani stroke tuned D3 and one mezzo-piano cello low D note together, short, with a dry stop. Dry small room. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "A damped timpani hit on D3 with a cello D3 stroke, short dry sting, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9171,
+    9171
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m08/er-m08-01.ogg",
+     "seed": 9171,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.078,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m08/er-m08-02.ogg",
+     "seed": 9171,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.026,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m09",
+   "kind": "music",
+   "files": [
+    "er-m09/er-m09-01.ogg",
+    "er-m09/er-m09-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A fast piano triplet rush in D minor, mezzo-forte, D3 A3 F3 E3 G3 D3 F3 A3 C4 Bb3 G3 rapidly, two cellos playing mezzo-forte hard strokes on D3, dramatic crash of the ride motif, abrupt stop. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Piano eighth-note triplets rushing upward in D minor, loud cello strokes, a hard sudden crash of the gallop motif, then a dry cut. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9182,
+    9182
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m09/er-m09-01.ogg",
+     "seed": 9182,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.122,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m09/er-m09-02.ogg",
+     "seed": 9182,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.166,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m10",
+   "kind": "music",
+   "files": [
+    "er-m10/er-m10-01.ogg",
+    "er-m10/er-m10-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 13.2,
+   "prompt": [
+    "Cold, sparse: a cello pizzicato D3 and then two dry short viola notes, pianissimo, a long silence between them, frost-cold, tense, room tone only. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "One cello pizzicato then two short dry viola notes, very quiet, sparse and cold, acoustic. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9191,
+    9192
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m10/er-m10-01.ogg",
+     "seed": 9191,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.022,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m10/er-m10-02.ogg",
+     "seed": 9192,
+     "durationSec": 13.2,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.034,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m11",
+   "kind": "music",
+   "files": [
+    "er-m11/er-m11-01.ogg",
+    "er-m11/er-m11-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A celesta plays the first bar of a lullaby in F major, A4 quarter, G4 eighth, F4 eighth, C5 quarter, over a cello that moves from D3 to Ab3, piano, affectionate but the harmony turns cold. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Soft celesta lullaby fragment A G F C over a slow cello moving D3 to Ab3, quiet, sweet but uneasy. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9202,
+    9202
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m11/er-m11-01.ogg",
+     "seed": 9202,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.088,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "er-m11/er-m11-02.ogg",
+     "seed": 9202,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.09,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m12",
+   "kind": "music",
+   "files": [
+    "er-m12/er-m12-01.ogg",
+    "er-m12/er-m12-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "A dry close solo viola plays A4 to C#5 as a threat, then a hard damped timpani D3 stroke with a hard cello stroke, then a cold lullaby on viola, A4 quarter, G4 eighth, F4 eighth, C#5 quarter, Bb4 quarter, Ab4 quarter, over sparse cello pianissimo; then the ride restarts, close piano triplets in D minor at 132 BPM, two cellos, French horns and timpani, pressing faster toward 150 BPM, a peak with horns and timpani, then thinning to piano and cello only, no horn, no upper strings, piano. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Cold folk horror chase score: solo viola A C#, hard timpani and cello strokes, a cold viola lullaby in F with a raised C sharp, sparse cello, then a piano triplet gallop in D minor at 132 BPM speeding to 150 BPM with cellos, horns and timpani at the peak, then thinning to just piano and low cello at the end. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9211,
+    9211
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m12/er-m12-01.ogg",
+     "seed": 9211,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.13,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m12/er-m12-02.ogg",
+     "seed": 9211,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.155,
+     "loudnessLUFS": -17.3
+    }
+   ]
+  },
+  {
+   "id": "er-m13",
+   "kind": "music",
+   "files": [
+    "er-m13/er-m13-01.ogg",
+    "er-m13/er-m13-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 100.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 100,
+   "loopable": false,
+   "durationSec": 15.6,
+   "prompt": [
+    "Warm and sad: two warm slow piano notes Bb4 and D5 played full, then a warm sustained F major string chord held by violins, viola and cellos, then a single celesta F5 note ringing at the end; tender, resolved, acoustic. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "Tender slow F major: warm piano notes, then strings holding a warm chord, a clear celesta F5 high note ringing, quiet, heart-breaking, acoustic chamber orchestra. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9221,
+    9221
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m13/er-m13-01.ogg",
+     "seed": 9221,
+     "durationSec": 15.6,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.007,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m13/er-m13-02.ogg",
+     "seed": 9221,
+     "durationSec": 15.6,
+     "bars": 0,
+     "bpm": 100.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.004,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "er-m14",
+   "kind": "music",
+   "files": [
+    "er-m14/er-m14-01.ogg",
+    "er-m14/er-m14-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 120.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "One single low cello note D3, bowed, quiet, held with a slow decay, nothing else, dry room. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps.",
+    "A lone bowed low string note, cello D3, pianissimo, long single note, nothing else. Recorded acoustic chamber orchestra, close mics, dry small room, natural attacks, no synth, no electronic sounds, no drone, no pad, no hum, no beeps."
+   ],
+   "seed": [
+    9231,
+    9231
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "er-m14/er-m14-01.ogg",
+     "seed": 9231,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.051,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-m14/er-m14-02.ogg",
+     "seed": 9231,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 120.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.02,
      "loudnessLUFS": -16.0
     }
    ]

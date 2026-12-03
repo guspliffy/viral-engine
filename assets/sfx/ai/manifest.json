@@ -27313,6 +27313,514 @@
      "loudnessLUFS": -25.6
     }
    ]
+  },
+  {
+   "id": "er-horse-walk",
+   "kind": "sfx",
+   "files": [
+    "er-horse-walk/er-horse-walk-01.wav",
+    "er-horse-walk/er-horse-walk-02.wav",
+    "er-horse-walk/er-horse-walk-03.wav",
+    "er-horse-walk/er-horse-walk-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "horse",
+    "walk",
+    "mud"
+   ],
+   "durationSec": 6.76,
+   "prompt": [
+    "a horse walking slowly on soft ground and mud, slow heavy hoofsteps squelching, then one slide and slip and a stop, close, quiet night, no music, realistic",
+    "slow hooves of a tired horse on wet muddy earth, a long squelching walk, a slide, then it halts and blows out, realistic, no music"
+   ],
+   "seed": [
+    9312,
+    9313,
+    9311,
+    9312
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -29.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "er-horse-walk/er-horse-walk-01.wav",
+     "take": "p1-s9312",
+     "prompt": "slow hooves of a tired horse on wet muddy earth, a long squelching walk, a slide, then it halts and blows out, realistic, no music",
+     "seed": 9312,
+     "startSec": 0.029,
+     "durationSec": 9.12,
+     "clap": 0.077,
+     "snrDb": 35.2,
+     "loudnessLUFS": -28.5
+    },
+    {
+     "file": "er-horse-walk/er-horse-walk-02.wav",
+     "take": "p1-s9313",
+     "prompt": "slow hooves of a tired horse on wet muddy earth, a long squelching walk, a slide, then it halts and blows out, realistic, no music",
+     "seed": 9313,
+     "startSec": 0.0,
+     "durationSec": 7.506,
+     "clap": 0.027,
+     "snrDb": 35.7,
+     "loudnessLUFS": -30.0
+    },
+    {
+     "file": "er-horse-walk/er-horse-walk-03.wav",
+     "take": "p1-s9311",
+     "prompt": "slow hooves of a tired horse on wet muddy earth, a long squelching walk, a slide, then it halts and blows out, realistic, no music",
+     "seed": 9311,
+     "startSec": 0.0,
+     "durationSec": 6.014,
+     "clap": 0.005,
+     "snrDb": 37.4,
+     "loudnessLUFS": -31.6
+    },
+    {
+     "file": "er-horse-walk/er-horse-walk-04.wav",
+     "take": "p0-s9312",
+     "prompt": "a horse walking slowly on soft ground and mud, slow heavy hoofsteps squelching, then one slide and slip and a stop, close, quiet night, no music, realistic",
+     "seed": 9312,
+     "startSec": 5.126,
+     "durationSec": 3.03,
+     "clap": 0.01,
+     "snrDb": 25.2,
+     "loudnessLUFS": -25.1
+    }
+   ]
+  },
+  {
+   "id": "er-horse-rear",
+   "kind": "sfx",
+   "files": [
+    "er-horse-rear/er-horse-rear-01.wav",
+    "er-horse-rear/er-horse-rear-02.wav",
+    "er-horse-rear/er-horse-rear-03.wav",
+    "er-horse-rear/er-horse-rear-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "horse",
+    "whinny",
+    "rear"
+   ],
+   "durationSec": 1.199,
+   "prompt": [
+    "a frightened horse whinnying loudly and rearing up, front hooves pawing the air and coming down on wet ground, snorting, close, night, realistic, no music",
+    "a short sharp horse snort and nervous blow of breath, one quick snort, close, realistic, no music"
+   ],
+   "seed": [
+    9322,
+    9321,
+    9322,
+    9323
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "er-horse-rear/er-horse-rear-01.wav",
+     "take": "p1-s9322",
+     "prompt": "a short sharp horse snort and nervous blow of breath, one quick snort, close, realistic, no music",
+     "seed": 9322,
+     "startSec": 0.621,
+     "durationSec": 1.152,
+     "clap": 0.152,
+     "snrDb": 50.3,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "er-horse-rear/er-horse-rear-02.wav",
+     "take": "p0-s9321",
+     "prompt": "a frightened horse whinnying loudly and rearing up, front hooves pawing the air and coming down on wet ground, snorting, close, night, realistic, no music",
+     "seed": 9321,
+     "startSec": 4.357,
+     "durationSec": 1.245,
+     "clap": 0.129,
+     "snrDb": 49.4,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "er-horse-rear/er-horse-rear-03.wav",
+     "take": "p0-s9322",
+     "prompt": "a frightened horse whinnying loudly and rearing up, front hooves pawing the air and coming down on wet ground, snorting, close, night, realistic, no music",
+     "seed": 9322,
+     "startSec": 0.434,
+     "durationSec": 1.145,
+     "clap": 0.118,
+     "snrDb": 46.2,
+     "loudnessLUFS": -17.8
+    },
+    {
+     "file": "er-horse-rear/er-horse-rear-04.wav",
+     "take": "p0-s9323",
+     "prompt": "a frightened horse whinnying loudly and rearing up, front hooves pawing the air and coming down on wet ground, snorting, close, night, realistic, no music",
+     "seed": 9323,
+     "startSec": 0.368,
+     "durationSec": 5.0,
+     "clap": 0.115,
+     "snrDb": 69.5,
+     "loudnessLUFS": -17.7
+    }
+   ]
+  },
+  {
+   "id": "er-ford-plunge",
+   "kind": "sfx",
+   "files": [
+    "er-ford-plunge/er-ford-plunge-01.wav",
+    "er-ford-plunge/er-ford-plunge-02.wav",
+    "er-ford-plunge/er-ford-plunge-03.wav",
+    "er-ford-plunge/er-ford-plunge-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "horse",
+    "water",
+    "splash"
+   ],
+   "durationSec": 2.205,
+   "prompt": [
+    "a horse plunging into knee-deep river water at a gallop, heavy splashes and wading, hooves in water, then scrambling up a stony bank, dripping, close, realistic, no music",
+    "one small quick splash of a horse's hooves through shallow water, short wet splash, close, realistic, no music"
+   ],
+   "seed": [
+    9332,
+    9332,
+    9332,
+    9331
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "er-ford-plunge/er-ford-plunge-01.wav",
+     "take": "p1-s9332",
+     "prompt": "one small quick splash of a horse's hooves through shallow water, short wet splash, close, realistic, no music",
+     "seed": 9332,
+     "startSec": 5.889,
+     "durationSec": 1.974,
+     "clap": 0.05,
+     "snrDb": 45.1,
+     "loudnessLUFS": -27.1
+    },
+    {
+     "file": "er-ford-plunge/er-ford-plunge-02.wav",
+     "take": "p0-s9332",
+     "prompt": "a horse plunging into knee-deep river water at a gallop, heavy splashes and wading, hooves in water, then scrambling up a stony bank, dripping, close, realistic, no music",
+     "seed": 9332,
+     "startSec": 1.425,
+     "durationSec": 5.608,
+     "clap": 0.044,
+     "snrDb": 36.7,
+     "loudnessLUFS": -23.1
+    },
+    {
+     "file": "er-ford-plunge/er-ford-plunge-03.wav",
+     "take": "p1-s9332",
+     "prompt": "one small quick splash of a horse's hooves through shallow water, short wet splash, close, realistic, no music",
+     "seed": 9332,
+     "startSec": 2.074,
+     "durationSec": 1.31,
+     "clap": 0.039,
+     "snrDb": 51.5,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "er-ford-plunge/er-ford-plunge-04.wav",
+     "take": "p1-s9331",
+     "prompt": "one small quick splash of a horse's hooves through shallow water, short wet splash, close, realistic, no music",
+     "seed": 9331,
+     "startSec": 5.706,
+     "durationSec": 2.436,
+     "clap": -0.013,
+     "snrDb": 41.8,
+     "loudnessLUFS": -26.7
+    }
+   ]
+  },
+  {
+   "id": "er-river",
+   "kind": "sfx",
+   "files": [
+    "er-river/er-river-01.wav",
+    "er-river/er-river-02.wav",
+    "er-river/er-river-03.wav",
+    "er-river/er-river-04.wav",
+    "er-river/er-river-05.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "river",
+    "water",
+    "night"
+   ],
+   "durationSec": 6.908,
+   "prompt": [
+    "a dark river ford at night, low steady rushing water over stones, close, no voices, no music, realistic",
+    "a faint distant river rushing far away at night, soft low water noise, no music, realistic"
+   ],
+   "seed": [
+    9341,
+    9342,
+    9343,
+    9341,
+    9342
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "er-river/er-river-01.wav",
+     "take": "p1-s9341",
+     "prompt": "a faint distant river rushing far away at night, soft low water noise, no music, realistic",
+     "seed": 9341,
+     "startSec": 1.257,
+     "durationSec": 7.204,
+     "clap": -0.13,
+     "snrDb": 25.4,
+     "loudnessLUFS": -14.2
+    },
+    {
+     "file": "er-river/er-river-02.wav",
+     "take": "p1-s9342",
+     "prompt": "a faint distant river rushing far away at night, soft low water noise, no music, realistic",
+     "seed": 9342,
+     "startSec": 2.084,
+     "durationSec": 6.882,
+     "clap": -0.137,
+     "snrDb": 18.9,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "er-river/er-river-03.wav",
+     "take": "p1-s9343",
+     "prompt": "a faint distant river rushing far away at night, soft low water noise, no music, realistic",
+     "seed": 9343,
+     "startSec": 1.936,
+     "durationSec": 6.908,
+     "clap": -0.142,
+     "snrDb": 19.3,
+     "loudnessLUFS": -12.4
+    },
+    {
+     "file": "er-river/er-river-04.wav",
+     "take": "p0-s9341",
+     "prompt": "a dark river ford at night, low steady rushing water over stones, close, no voices, no music, realistic",
+     "seed": 9341,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    },
+    {
+     "file": "er-river/er-river-05.wav",
+     "take": "p0-s9342",
+     "prompt": "a dark river ford at night, low steady rushing water over stones, close, no voices, no music, realistic",
+     "seed": 9342,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    }
+   ]
+  },
+  {
+   "id": "er-lantern-creak",
+   "kind": "sfx",
+   "files": [
+    "er-lantern-creak/er-lantern-creak-01.wav",
+    "er-lantern-creak/er-lantern-creak-02.wav",
+    "er-lantern-creak/er-lantern-creak-03.wav",
+    "er-lantern-creak/er-lantern-creak-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lantern",
+    "creak",
+    "iron"
+   ],
+   "durationSec": 1.51,
+   "prompt": [
+    "an old iron lantern swinging on a saddle hook, a slow squeak and creak of the metal wire handle, soft chime of the iron, close, realistic, no music",
+    "a single rusty iron lantern handle creaking as it swings, close, quiet, realistic, no music"
+   ],
+   "seed": [
+    9351,
+    9352,
+    9352,
+    9351
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "er-lantern-creak/er-lantern-creak-01.wav",
+     "take": "p0-s9351",
+     "prompt": "an old iron lantern swinging on a saddle hook, a slow squeak and creak of the metal wire handle, soft chime of the iron, close, realistic, no music",
+     "seed": 9351,
+     "startSec": 3.388,
+     "durationSec": 3.787,
+     "clap": 0.166,
+     "snrDb": 60.9,
+     "loudnessLUFS": -24.6
+    },
+    {
+     "file": "er-lantern-creak/er-lantern-creak-02.wav",
+     "take": "p0-s9352",
+     "prompt": "an old iron lantern swinging on a saddle hook, a slow squeak and creak of the metal wire handle, soft chime of the iron, close, realistic, no music",
+     "seed": 9352,
+     "startSec": 1.551,
+     "durationSec": 1.174,
+     "clap": 0.062,
+     "snrDb": 69.7,
+     "loudnessLUFS": -26.3
+    },
+    {
+     "file": "er-lantern-creak/er-lantern-creak-03.wav",
+     "take": "p0-s9352",
+     "prompt": "an old iron lantern swinging on a saddle hook, a slow squeak and creak of the metal wire handle, soft chime of the iron, close, realistic, no music",
+     "seed": 9352,
+     "startSec": 0.176,
+     "durationSec": 1.113,
+     "clap": 0.058,
+     "snrDb": 66.3,
+     "loudnessLUFS": -24.6
+    },
+    {
+     "file": "er-lantern-creak/er-lantern-creak-04.wav",
+     "take": "p0-s9351",
+     "prompt": "an old iron lantern swinging on a saddle hook, a slow squeak and creak of the metal wire handle, soft chime of the iron, close, realistic, no music",
+     "seed": 9351,
+     "startSec": 0.959,
+     "durationSec": 1.847,
+     "clap": 0.032,
+     "snrDb": 61.5,
+     "loudnessLUFS": -25.0
+    }
+   ]
+  },
+  {
+   "id": "er-gallop-loop",
+   "kind": "sfx",
+   "files": [
+    "er-gallop-loop/er-gallop-loop-01.wav",
+    "er-gallop-loop/er-gallop-loop-02.wav",
+    "er-gallop-loop/er-gallop-loop-03.wav",
+    "er-gallop-loop/er-gallop-loop-04.wav",
+    "er-gallop-loop/er-gallop-loop-05.wav",
+    "er-gallop-loop/er-gallop-loop-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "horse",
+    "gallop"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "a single horse at full gallop on a soft forest road at night, close, steady hoofbeats thudding on soft earth and leaves, a little leather and breath, no music, realistic",
+    "a horse at an easy canter on a soft dirt road, close, lighter even hoofbeats, steady three-beat rhythm, quiet night forest, no music, realistic"
+   ],
+   "seed": [
+    9301,
+    9302,
+    9303,
+    9301,
+    9302,
+    9303
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "er-gallop-loop/er-gallop-loop-01.wav",
+     "take": "p0-s9301",
+     "prompt": "a single horse at full gallop on a soft forest road at night, close, steady hoofbeats thudding on soft earth and leaves, a little leather and breath, no music, realistic",
+     "seed": 9301,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    },
+    {
+     "file": "er-gallop-loop/er-gallop-loop-02.wav",
+     "take": "p0-s9302",
+     "prompt": "a single horse at full gallop on a soft forest road at night, close, steady hoofbeats thudding on soft earth and leaves, a little leather and breath, no music, realistic",
+     "seed": 9302,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    },
+    {
+     "file": "er-gallop-loop/er-gallop-loop-03.wav",
+     "take": "p0-s9303",
+     "prompt": "a single horse at full gallop on a soft forest road at night, close, steady hoofbeats thudding on soft earth and leaves, a little leather and breath, no music, realistic",
+     "seed": 9303,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    },
+    {
+     "file": "er-gallop-loop/er-gallop-loop-04.wav",
+     "take": "p1-s9301",
+     "prompt": "a horse at an easy canter on a soft dirt road, close, lighter even hoofbeats, steady three-beat rhythm, quiet night forest, no music, realistic",
+     "seed": 9301,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    },
+    {
+     "file": "er-gallop-loop/er-gallop-loop-05.wav",
+     "take": "p1-s9302",
+     "prompt": "a horse at an easy canter on a soft dirt road, close, lighter even hoofbeats, steady three-beat rhythm, quiet night forest, no music, realistic",
+     "seed": 9302,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    },
+    {
+     "file": "er-gallop-loop/er-gallop-loop-06.wav",
+     "take": "p1-s9303",
+     "prompt": "a horse at an easy canter on a soft dirt road, close, lighter even hoofbeats, steady three-beat rhythm, quiet night forest, no music, realistic",
+     "seed": 9303,
+     "startSec": 0,
+     "durationSec": 8.0,
+     "clap": null,
+     "snrDb": null,
+     "loudnessLUFS": -22.0,
+     "note": "whole-take 8 s loop (0.25 s crossfaded seam), made by hand: pick.py cuts a gallop into single hoofbeats"
+    }
+   ]
   }
  ]
 }
