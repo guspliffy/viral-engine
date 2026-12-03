@@ -1,0 +1,24 @@
+# NOTES: legend-changeling (The Changeling, Irish folklore)
+
+## STATE (director thread "Make Changeling folklore video", 4 Dec ~00:50 Berlin; builders and helpers read THIS first)
+- Phase: DESIGN CODE (look module, then sets / people / creature libs + sheets), then one Fable check, then shot spec by part.
+- Route = the Adze route (branch origin/legend-adze NOTES.md): look module from legend-erlking-look.mjs, people = PORT of the
+  approved Erlking people rig (legend-erlking-people.mjs; a fresh stick-figure pass was rejected on Adze), creature by an
+  OPUS senior builder from Sol's prompt (Sonnet coded the Adze creature far from Sol).
+- Jonny's decisions (3 Dec, Berlin):
+  - 23:16 hook = L01 "Fairies were never cute. In Ireland, they took your baby... and left this. A changeling." (mix O2+O3,
+    card pick), ending E1 (the real baby hums the fairy pipe tune). 23:17-23:31 weak-spot fixes + fresh-eyes swipe review
+    -> STORY.md v3 LOCKED 23:31 ("sounds good go").
+  - 23:19 Sol is a helper only: refs + build prompts for the changeling sheet and 4 hero images; it designs no props/sets.
+  - 23:30 (Adze thread, applies here) "use the colors sol uses. its coloring is well done": EVERY colour (sets, light,
+    people's clothes, creature) from Sol: SOL-BUILD-PROMPTS.md hex, gaps sampled from ref/*.jpg. No invented palette.
+  - 23:40 LOOK OK on Sol's 5 refs (ref/changeling-1..5.jpg).
+- Care: the real baby is never hurt; the hot iron never touches anything living; no gore; no lettering anywhere.
+- Files: STORY.md (v3 shot list), SWIPE-REVIEW-1.md, DESIGN-BRIEF.md (Fable: changeling, fairy shadows, people short;
+  its palettes yield to Sol where they differ; bonnet = the mother's own lace, real baby wears it in shot 4),
+  SOL-BUILD-PROMPTS.md (Sol: layers, px, hex, motion per ref image), ref/*.jpg (Sol refs, 941x1672 -> scale x1.1477 to 1080x1920),
+  DESIGN-SETS.md (Opus helper, coming).
+- Libs (prefix): tools/svg2d/lib/legend-changeling-look.mjs (LK), legend-changeling-sets.mjs (CS),
+  legend-changeling-people.mjs (CP), legend-changeling-creature.mjs (CC). Sheets: storyboards/series/legend/changeling/*-sheets.mjs
+  -> out/legend-changeling/sheets/. Base files copied from legend-erlking (look, people) for porting.
+- Builder rule (Adze lesson): hand back at 120k with a report; 3-4 build items per builder.
