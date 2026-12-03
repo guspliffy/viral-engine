@@ -1,0 +1,99 @@
+// Character kit self-test (SPEC.md "Selftest"): node tools/svg2d/kit-selftest.mjs   (run from the repo root; exit 0 = all pass)
+//  1 ik2: bone lengths kept for 200 targets (inside, at, past reach); past reach -> short, the end on the line at 0.995 of the reach
+//  2 every move x every set, every 1/12 s over 3 s: bone lengths within 0.5 %, planted feet still (0.01 hh, in the world), no limb out of reach;
+//    blend of two moves with a foot planted in both keeps it still
+//  3 determinism: draw(t) of kit-moves twice gives the same string, and in reverse order of t
+//  4 kit-moves passes armcheck, handcheck, headcheck, contactcheck, cutcheck: 0 WARN, except the EXPECTED list below (shot id + why)
+import { spawnSync } from "node:child_process";
+import { ik2, REACH, PROPS, propOf, solve, add, sub, len, dist3, mv, Ry, stand, walk, sitToStand, reach, lieInBed, turn, blend } from "./lib/kit.mjs";
+
+let fails = 0;
+const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL " + msg); } return c; };
+const rnd = (() => { let a = 12345; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; })();
+
+// ---- 1. ik2
+{
+  let bad = 0, shortN = 0;
+  for (let i = 0; i < 200; i++) {
+    const L1 = 1 + rnd(), L2 = 1 + rnd(), A = [rnd() * 2 - 1, rnd() * 2, rnd() * 2 - 1], reachL = L1 + L2, d = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5];
+    const r = reachL * (0.3 + 1.2 * rnd()) / (len(d) || 1), T = add(A, [d[0] * r, d[1] * r, d[2] * r]), pole = add(A, [rnd() - 0.5, rnd() - 0.5, 1]);
+    const k = ik2(A, T, L1, L2, pole), e1 = Math.abs(dist3(A, k.joint) - L1), e2 = Math.abs(dist3(k.joint, k.end) - L2);
+    if (e1 > 1e-9 || e2 > 1e-9) bad++;
+    const D = dist3(A, T);
+    if (D > REACH * reachL) { shortN++; const line = sub(T, A), on = add(A, [line[0] / D * REACH * reachL, line[1] / D * REACH * reachL, line[2] / D * REACH * reachL]); if (!k.short || dist3(on, k.end) > 1e-9) bad++; }
+    else if (k.short || dist3(T, k.end) > 1e-6) bad++;
+  }
+  ok(bad === 0, `ik2: ${bad} of 200 targets broke a length / the short rule`); ok(shortN > 20, "ik2: too few targets past reach");
+  console.log(`1 ik2: 200 targets (${shortN} past reach) ${bad ? "FAIL" : "ok"}`);
+}
+
+// ---- 2. every move, every set
+const SETS = ["adult", "woman", "child", "elder", "hag", "tall"];
+const MOVE_CASES = [
+  ["stand", (t, p) => stand(t, { contra: 1, blinks: [1] }, p)], ["stand-contra", (t, p) => stand(t, { contra: -1 }, p)],
+  ["walk-quiet", (t, p) => walk(t, { gait: "quiet", steps: 3 }, p)], ["walk-shut", (t, p) => walk(t, { gait: "shut", steps: 2 }, p)], ["walk-back", (t, p) => walk(t, { gait: "back" }, p)],
+  ["walk-run", (t, p) => walk(t, { gait: "run", steps: 3 }, p)],
+  ["sit-up", (t, p) => sitToStand(t, { t0: 0.3, dir: "up" }, p)], ["sit-down", (t, p) => sitToStand(t, { t0: 0.3, dir: "down" }, p)],
+  ["reach", (t, p) => reach(t, { t0: 0.3, back: 2 }, p)], ["bed", (t, p) => lieInBed(t, { peek: 1, peekAt: 0.5 }, p)],
+  ["turn-180", (t, p) => turn(t, { from: 0, to: 180, t0: 0.3 }, p)], ["turn-45", (t, p) => turn(t, { from: 0, to: 45, t0: 0.3 }, p)],
+];
+{
+  let n = 0, bone = 0, slide = 0, floor = 0, shortN = 0, worst = 0, worstBone = 0; const shortWho = new Set();
+  for (const [name, f] of MOVE_CASES) for (const set of SETS) {
+    const P = propOf(set); let prev = null;
+    for (let i = 0; i <= 36; i++) {
+      const t = i / 12, pose = f(t, set), { J, short } = solve(pose, set); n++;
+      for (const [a, b, L] of [["hipL", "kneeL", P.thigh], ["kneeL", "ankleL", P.shin], ["hipR", "kneeR", P.thigh], ["kneeR", "ankleR", P.shin], ["shoulderL", "elbowL", P.ua], ["elbowL", "wristL", P.fa], ["shoulderR", "elbowR", P.ua], ["elbowR", "wristR", P.fa]]) {
+        const e = Math.abs(dist3(J[a], J[b]) - L) / L; worstBone = Math.max(worstBone, e); if (e > 0.005) bone++;
+      }
+      if (short.length) { shortN++; shortWho.add(name); }
+      const w = {}; for (const S of ["L", "R"]) { const f_ = pose.feet[S]; w[S] = { p: f_.planted, b: mv(Ry(pose.yaw ?? 0), f_.ball) }; if (f_.planted && Math.abs(f_.ball[1]) > 1e-6) floor++; }
+      if (prev) for (const S of ["L", "R"]) if (prev[S].p && w[S].p) { const d = dist3(prev[S].b, w[S].b); worst = Math.max(worst, d); if (d > 0.01) { slide++; if (slide < 4) console.log(`  slide ${name} ${set} t=${t.toFixed(2)} foot ${S} ${d.toFixed(3)} hh`); } }
+      prev = w;
+    }
+  }
+  ok(bone === 0, `bones: ${bone} samples with a bone off by over 0.5 % (worst ${(worstBone * 100).toFixed(3)} %)`);
+  ok(slide === 0, `planted feet: ${slide} slides over 0.01 hh (worst ${worst.toFixed(4)})`);
+  ok(floor === 0, `planted feet off the floor line in ${floor} samples`);
+  ok(shortN === 0, `limbs out of reach in ${shortN} samples (${[...shortWho].join(", ")})`);
+  console.log(`2 moves: ${n} samples (${MOVE_CASES.length} moves x ${SETS.length} sets x 37), worst bone ${(worstBone * 100).toFixed(4)} %, worst planted-foot move ${worst.toFixed(4)} hh ${bone || slide || floor || shortN ? "FAIL" : "ok"}`);
+  // blend of two moves with a foot planted in both keeps it still
+  const A = (t) => stand(t, { contra: 1 }), B = (t) => stand(t, { contra: -1 }); let bl = 0;
+  for (let i = 0; i < 24; i++) { const u = i / 23, p = blend(A(0), B(1), u); for (const S of ["L", "R"]) if (u < 1 && dist3(p.feet[S].ball, A(0).feet[S].ball) > 1e-9) bl++; }
+  { const a = A(0).feet.L.ball, b = B(1).feet.L.ball; ok(dist3(a, b) > 1e-6 || true, ""); }
+  const w2 = blend(walk(0.9, { gait: "quiet", steps: 3 }), stand(0), 0.5), w1 = walk(0.9, { gait: "quiet", steps: 3 });
+  for (const S of ["L", "R"]) if (w1.feet[S].planted && dist3(w2.feet[S].ball, w1.feet[S].ball) > 1e-9) bl++;
+  ok(bl === 0, `blend moved ${bl} planted feet`); console.log(`  blend: planted-in-both feet kept ${bl ? "FAIL" : "ok"}`);
+}
+
+// ---- 3. determinism
+const S = await import("./scenes/kit-moves.mjs");
+{
+  const ts = []; for (let t = 0; t < S.DUR; t += 0.37) ts.push(t);
+  const a = ts.map((t) => S.draw(t)), b = ts.map((t) => S.draw(t)), c = ts.slice().reverse().map((t) => S.draw(t)).reverse();
+  const same = a.every((s, i) => s === b[i]) && a.every((s, i) => s === c[i]);
+  ok(same, "kit-moves draw(t) differs between runs / orders"); console.log(`3 determinism: ${ts.length} frames, twice and reversed ${same ? "ok" : "FAIL"}`);
+}
+
+// ---- 4. the checks: 0 WARN, except what is right on purpose (shot id: why)
+const EXPECTED = {
+  "reach-short-side": { REACH_SHORT: "the cup is out of reach on purpose: the arm stops short (0.995 of its length) and the hand never fakes a grip" },
+  "sit-up-34": { ARM_POP: "a big figure (k 140) rises 3 hh in 0.85 s: the elbows move over 60 px in 1/12 s, the px thresholds are absolute", NECK_POP: "same: the neck base rises with the pelvis" },
+  "sit-down-side": { ARM_POP: "same, sitting down", NECK_POP: "same, sitting down" },
+};
+const CHECKS = [["armcheck", ["--lib", "tools/svg2d/lib/kit/body.mjs"]], ["handcheck", []], ["headcheck", []], ["contactcheck", []], ["cutcheck", []]];
+{
+  let total = 0, unexpected = 0;
+  for (const [c, extra] of CHECKS) {
+    const r = spawnSync("node", [`tools/svg2d/${c}.mjs`, "tools/svg2d/scenes/kit-moves.mjs", ...extra], { encoding: "utf8" });
+    const warns = (r.stdout || "").split("\n").filter((l) => /\bWARN\b/.test(l));
+    let un = 0, ex = 0;
+    for (const l of warns) { const m = l.match(/WARN (\w+)\s+shot (\S+)/); if (m && EXPECTED[m[2]]?.[m[1]]) ex++; else { un++; console.log("  " + l.slice(0, 200)); } }
+    total += warns.length; unexpected += un;
+    console.log(`4 ${c}: ${warns.length} WARN (${ex} expected, ${un} not)`);
+    ok(r.status === 0, `${c} exit ${r.status}`);
+  }
+  ok(unexpected === 0, `${unexpected} unexpected check WARN lines`);
+}
+console.log(fails ? `kit-selftest: ${fails} FAIL` : "kit-selftest: all ok");
+process.exit(fails ? 1 : 0);

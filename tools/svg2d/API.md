@@ -36,21 +36,21 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 
 ### lib/limbs.mjs (24 KB)
 ```
-27 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
-38 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
-58 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
-69 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
-74 local logLimbsHand(owner, w, ang, k, pose, extra = {})
-80 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
-90 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
-96 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
-115 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
-145 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
-156 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
-161 fn attachedArm(o = {})
-202 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
-214 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
-221 fn attachedNeck(o = {})
+28 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
+39 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
+59 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
+70 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
+75 local logLimbsHand(owner, w, ang, k, pose, extra = {})
+81 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
+91 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
+97 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
+116 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
+146 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
+157 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
+162 fn attachedArm(o = {})
+203 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
+215 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
+222 fn attachedNeck(o = {})
 ```
 
 ### lib/legend.mjs (58 KB)
@@ -170,6 +170,11 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 36 fn card(K, pos, mpp, build, o = {}) // a flat card (character / prop drawn in design px) standing at world point pos. mpp = metres per design px.
 ```
 
+### lib/kit.mjs (0 KB)
+```
+
+```
+
 ## Tools (tools/svg2d/*.mjs)
 
 - apiindex.mjs: node tools/svg2d/apiindex.mjs --write regenerate tools/svg2d/API.md (commit it; --check fails when it is stale)
@@ -210,6 +215,8 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-auf.mjs: 94 KB, 17 exports. Legend "The Aufhocker" (Rhineland, near Dueren; deep winter, midnight): the cast, code-drawn, prefix AU.
 - lib/legend-baltic-title.mjs: 16 KB, 5 exports. Legend "The Fisherman and his Wife": the opening story banner, three styles for Jonny to pick from.
 - lib/legend-baltic.mjs: 70 KB, 30 exports. Legend "The Fisherman and his Wife" (Grimm KHM 19): the Baltic shore of Pomerania, Grandma's tar-black hut and its
+- lib/legend-banshee-people.mjs: 266 KB, 42 exports. Legend "The Banshee": the PEOPLE (Nora, Granny, the viewer's feet, the people's props), code-drawn SVG, prefix BP.
+- lib/legend-banshee-sets.mjs: 166 KB, 48 exports. Legend channel, The Banshee (Irish folklore): the SETS, PROPS and LIGHT (prefix BS). Typed from
 - lib/legend-coco.mjs: 142 KB, 28 exports. Legend channel, "El Coco" (Spain; the lullaby "Duermete nino ... que viene el Coco", Goya 1799): the designs, code-draw…
 - lib/legend-drude.mjs: 141 KB, 32 exports. Legend "The Drude" (Bavaria / Austria): the night spirit that comes through the keyhole and sits on your chest; by day
 - lib/legend-golem.mjs: 181 KB, 38 exports. Legend channel, "The Golem of Prague" (27 Nov 2026): moods, five sets, the cast and props, and the clay TITLE CARD.
@@ -223,6 +230,9 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-hesse.mjs: 93 KB, 34 exports. Legend channel, Hansel and Gretel (Grimm KHM 15, Hesse 1812): the designs, code-drawn. All in the legend.mjs projection
 - lib/legend-hide.mjs: 118 KB, 42 exports. Legend channel, "The Hidebehind" (USA lumberjack lore; a log house at the edge of the Wisconsin pine woods, winter
 - lib/legend-korea.mjs: 132 KB, 29 exports. Legend (The Tiger at the Door, Korea: the brother and sister who became the sun and the moon): the thatched house and
+- lib/legend-krampus-beast.mjs: 122 KB, 17 exports. Krampus legend: THE KRAMPUS (the real creature) v2, code-drawn SVG, prefix KB. Spec: storyboards/series/legend/krampus/…
+- lib/legend-krampus-sets.mjs: 145 KB, 37 exports. Krampus legend: SETS, PROPS and LIGHT as a code-drawn SVG library (prefix KS; spec storyboards/series/legend/krampus/DE…
+- lib/legend-krampus.mjs: 142 KB, 16 exports. Krampus legend: the PEOPLE as a code-drawn SVG library, prefix KP (Sonnet 5.5 build of Fable's spec, 3 Dec 2026).
 - lib/legend-llorona.mjs: 299 KB, 66 exports. Legend (La Llorona, "the baby monitor"): a Mexican-American home in the US Southwest at Christmas, by a concrete
 - lib/legend-mano.mjs: 198 KB, 54 exports. Legend (La Mano Peluda, Mexico: the hairy hand under the bed): a tiled bedroom in Puebla at night (two beds, a window
 - lib/legend-mary.mjs: 199 KB, 76 exports. Legend channel, "Bloody Mary" (US/UK sleepover mirror dare; a modern family house, winter night): the designs,
@@ -240,4 +250,6 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-sea.mjs: 149 KB, 44 exports. Legend ep 03 (Urashima Taro): the Tango coast, the dive, the Dragon Palace, the village 300 years on, the cast
 - lib/legend-strigoi.mjs: 294 KB, 54 exports. Legend "Strigoi" (Romania, Transylvania / Maramures): the dead grandmother who comes home and must count every seed
 - lib/legend-taiwan.mjs: 117 KB, 27 exports. Legend (Ghost Month night, Taiwan): the old lane in the seventh month (qilou arcades, tangled wires, red lanterns,
+- lib/legend-tiktik-people.mjs: 153 KB, 50 exports. Tiktik folklore video: PEOPLE drawing lib (Lia, Ben, Lola, Sela day form, the newborn, Sela's eye close-up).
+- lib/legend-tiktik-sets.mjs: 129 KB, 44 exports. Legend channel, Tiktik (Philippine folklore): the SETS, PROPS and LIGHT (prefix TS). Typed from
 - lib/legend-yuki.mjs: 173 KB, 42 exports. Legend channel, "Yuki-onna" (Japan; Lafcadio Hearn, Kwaidan 1904): the designs, code-drawn, prefix YO.

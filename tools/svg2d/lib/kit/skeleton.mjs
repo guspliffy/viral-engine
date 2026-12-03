@@ -1,0 +1,135 @@
+// Character kit: skeleton (3 Dec 2026, SPEC.md). Proportion sets, bone lengths, 3D two-bone IK, solve(pose, prop) -> joints, projection.
+// Figure space: unit = one head height (hh); origin = floor point under the pelvis at rest; +y up, +z the figure's forward,
+// +x the figure's LEFT. Pure functions: no Math.random, no wall clock.
+export const D2R = Math.PI / 180;
+export const n = (v) => Math.round(v * 10) / 10;
+export const lerp = (a, b, u) => a + (b - a) * u;
+export const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
+export const smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+
+// joint heights at rest (hh) and the bone lengths they give. Bone lengths are FIXED per set.
+const mk = (H, hip, knee, ankle, shoulder, neck, head, sw, hw, ua, fa, hand, foot, hunch) => ({ H, hip, knee, ankle, shoulder, neck, head, sw, hw, ua, fa, hand, foot, hunch });
+export const PROPS = {
+  adult: mk(7.0, 3.6, 1.95, 0.28, 5.75, 5.9, 6.5, 0.95, 0.6, 1.35, 1.2, 0.75, 1.0, 0),
+  woman: mk(6.8, 3.5, 1.9, 0.27, 5.6, 5.75, 6.3, 0.82, 0.62, 1.3, 1.15, 0.7, 0.92, 0),
+  child: mk(5.6, 2.75, 1.5, 0.24, 4.5, 4.6, 5.1, 0.7, 0.48, 1.0, 0.92, 0.6, 0.8, 0),
+  elder: mk(6.8, 3.5, 1.9, 0.27, 5.55, 5.7, 6.25, 0.88, 0.6, 1.3, 1.15, 0.72, 0.95, 14),
+  hag: mk(6.4, 3.3, 1.8, 0.26, 5.2, 5.3, 5.75, 0.8, 0.58, 1.3, 1.15, 0.75, 1.0, 34),
+  tall: mk(9.5, 5.0, 2.7, 0.36, 7.9, 8.05, 8.75, 1.1, 0.7, 1.95, 1.75, 1.0, 1.3, 0),
+};
+const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55 };
+// a set by name, or a board's own object with the same fields; defaults for the drawing widths; derived bones
+export function propOf(prop = "adult") {
+  const P = typeof prop === "string" ? PROPS[prop] : prop;
+  if (!P) throw new Error(`kit: unknown proportion set ${prop}`);
+  if (P._d) return P;
+  const Q = { ...DEF, ...P };
+  Q.thigh = Q.hip - Q.knee; Q.shin = Q.knee - Q.ankle; Q.waistH = Q.hip + 0.7; Q.upper = Q.shoulder - Q.waistH;
+  Object.defineProperty(Q, "_d", { value: true });
+  return Q;
+}
+
+// ---- small 3D vector helpers (arrays [x, y, z])
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const len = (a) => Math.hypot(a[0], a[1], a[2]);
+export const dist3 = (a, b) => len(sub(a, b));
+export const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const mix3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// rotations as 3x3 row arrays; Ry(a) is the same turn the projection uses (+ turns +z toward +x)
+const mat = (...r) => r;
+export const Rx = (d) => { const c = Math.cos(d * D2R), s = Math.sin(d * D2R); return mat([1, 0, 0], [0, c, -s], [0, s, c]); };
+export const Ry = (d) => { const c = Math.cos(d * D2R), s = Math.sin(d * D2R); return mat([c, 0, s], [0, 1, 0], [-s, 0, c]); };
+export const Rz = (d) => { const c = Math.cos(d * D2R), s = Math.sin(d * D2R); return mat([c, -s, 0], [s, c, 0], [0, 0, 1]); };
+export const mm = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+export const mv = (A, v) => [dot(A[0], v), dot(A[1], v), dot(A[2], v)];
+
+// ---- IK: two bones of fixed length (the Villisca rule: a reaching arm is as long as the hanging one).
+// A = start (shoulder / hip), T = target, pole = a point the middle joint bends toward. -> { joint, end, short }
+// Past 0.995 (L1 + L2) the end stops on the line to the target at 0.995 (L1 + L2) and short = true; bones never stretch or shrink.
+export const REACH = 0.995;
+export function ik2(A, T, L1, L2, pole) {
+  let d = sub(T, A), D = len(d), short = false;
+  const max = REACH * (L1 + L2), min = Math.abs(L1 - L2) + 1e-3;
+  if (D < 1e-9) { d = [0, -1, 0]; D = 1e-9; }
+  let u = [d[0] / D, d[1] / D, d[2] / D];
+  if (D > max) { D = max; short = true; } else if (D < min) D = min;
+  const end = add(A, mul(u, D)), a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  let pv = sub(pole ?? [0, 0, 1], A); pv = sub(pv, mul(u, dot(pv, u)));
+  if (len(pv) < 1e-6) { pv = cross(u, [1, 0, 0]); if (len(pv) < 1e-6) pv = cross(u, [0, 0, 1]); }
+  const joint = add(add(A, mul(u, a)), mul(unit(pv), h));
+  return { joint, end, short };
+}
+
+// ---- foot frame: ankle from the ball. heel-to-ball = 0.72 foot, ball-to-toe = 0.28 foot, ankle 0.25 foot ahead of the heel at
+// ankle height. foot = { ball, pitch (heel up about the ball, deg), planted, yaw (deg, default 0) }
+export function footFrame(foot, P) {
+  const F = P.foot, p = (foot.pitch ?? 0) * D2R, c = Math.cos(p), s = Math.sin(p), yw = (foot.yaw ?? 0) * D2R;
+  const f = [Math.sin(yw), 0, Math.cos(yw)];
+  let ball = foot.ball.slice();
+  // local (forward, up) offsets from the ball; the heel rises about the ball
+  const loc = (a, b) => [a * c + b * s, -a * s + b * c];
+  let heel = loc(-0.72 * F, 0), ank = loc(-0.47 * F, P.ankle), toe = loc(0.28 * F, 0);
+  if (foot.planted !== false) toe = [0.28 * F, 0];                      // a planted foot keeps ball and toe on the floor
+  else if (toe[1] + 0 < 0) { const lift = -toe[1]; ball[1] += lift; }  // a free foot never sinks its toe
+  const at = (q) => [ball[0] + f[0] * q[0], ball[1] + q[1], ball[2] + f[2] * q[0]];
+  return { ball, heel: at(heel), ankle: at(ank), toe: at(toe), f };
+}
+
+// ---- the torso: spine, shoulders, neck, head from the pose (no limbs). Returns the frames too.
+export function torso(pose, prop) {
+  const P = propOf(prop), root = pose.root ?? [0, P.hip, 0], br = (pose.breath ?? 0) * 0.03;
+  const bend = (pose.bend ?? 0) + P.hunch, Rl = mm(Rz(-(pose.side ?? 0)), Rx(pose.pitch ?? 0));
+  const Ru = mm(mm(Rl, Rx(bend)), Ry(pose.twist ?? 0));
+  const waist = add(root, mv(Rl, [0, 0.7, 0])), chest = add(add(waist, mv(Ru, [0, P.upper, 0])), [0, br, 0]);
+  const neck = add(chest, mv(Ru, [0, P.neck - P.shoulder, 0]));
+  const hd = pose.head ?? {}, hy = clamp(hd.yaw ?? 0, -80, 80), hn = clamp(hd.nod ?? 0, -40, 50);
+  const Rh = mm(mm(mm(Ru, Rx(-0.6 * bend)), Ry(hy)), mm(Rz(-(hd.tilt ?? 0)), Rx(hn)));
+  const head = add(neck, mv(Rh, [0, P.head - P.neck, 0]));
+  const sL = add(chest, mv(Ru, [P.sw, 0, 0])), sR = add(chest, mv(Ru, [-P.sw, 0, 0]));
+  return { P, root, waist, chest, neck, head, sL, sR, Ru, Rl, Rh };
+}
+
+// ---- solve(pose, prop) -> { J, short }. J = named joints (figure space), short = limbs whose target was out of reach.
+export function solve(pose, prop) {
+  const T = torso(pose, prop), P = T.P, J = { pelvis: T.root, waist: T.waist, chest: T.chest, neck: T.neck, head: T.head, shoulderL: T.sL, shoulderR: T.sR }, short = [];
+  const feet = pose.feet ?? {}, hands = pose.hands ?? {};
+  for (const [S, sd] of [["L", 1], ["R", -1]]) {
+    // leg
+    const hip = add(T.root, [sd * P.hw, 0, 0]), ft = footFrame(feet[S] ?? { ball: [sd * 0.3, 0, 0], planted: true }, P);
+    const k = ik2(hip, ft.ankle, P.thigh, P.shin, add(hip, [sd * 0.2, -0.4, 1]));
+    if (k.short) short.push("leg" + S);
+    // the ankle that came out of the IK may be short of the target: the foot follows the ankle, so the shoe never floats off the leg
+    const dA = sub(k.end, ft.ankle);
+    J["hip" + S] = hip; J["knee" + S] = k.joint; J["ankle" + S] = k.end; J["heel" + S] = add(ft.heel, dA); J["ball" + S] = add(ft.ball, dA); J["toe" + S] = add(ft.toe, dA);
+    if (feet[S]?.planted !== false && k.short) { J["heel" + S] = ft.heel; J["ball" + S] = ft.ball; J["toe" + S] = ft.toe; }
+    // arm
+    const sh = S === "L" ? T.sL : T.sR, h = hands[S] ?? {}, tgt = h.at ?? add(sh, [sd * 0.05, -(P.ua + P.fa) * 0.985, 0]);
+    const e = ik2(sh, tgt, P.ua, P.fa, h.elbow ?? add(sh, [sd * 0.4, -1, -0.6]));
+    if (e.short) short.push("arm" + S);
+    J["elbow" + S] = e.joint; J["wrist" + S] = e.end;
+  }
+  return { J, short, T };
+}
+
+// ---- projection. p = [x, y, z] figure space; Y = at.yaw + pose.yaw (deg). -> [sx, sy, depth]. depth = cz (bigger = nearer).
+// pivot = the figure point the whole-body roll at.rot turns about (the pelvis); default the origin.
+export function project(p, at, Y = 0, pivot = null) {
+  const c = Math.cos(Y * D2R), s = Math.sin(Y * D2R), k = at.k, dz = at.dz ?? 0;
+  const one = (q) => { const cx = q[0] * c + q[2] * s, cz = -q[0] * s + q[2] * c; return [at.x + cx * k, at.y - q[1] * k + cz * k * dz, cz]; };
+  const r = one(p);
+  if (!at.rot) return r;
+  const o = one(pivot ?? [0, 0, 0]), a = at.rot * D2R, ca = Math.cos(a), sa = Math.sin(a), dx = r[0] - o[0], dy = r[1] - o[1];
+  return [o[0] + dx * ca - dy * sa, o[1] + dx * sa + dy * ca, r[2]];
+}
+// the inverse at a given depth cz (no roll): screen px -> figure point
+export function unproject(px, at, Y, cz, y = null) {
+  const c = Math.cos(Y * D2R), s = Math.sin(Y * D2R), k = at.k, dz = at.dz ?? 0, cx = (px[0] - at.x) / k;
+  const yy = (at.y - px[1] + cz * k * dz) / k;
+  return [cx * c - cz * s, y ?? yy, cx * s + cz * c];
+}
+// a figure point in WORLD (the frame of at.yaw = 0): used to compare planted feet while the figure turns
+export const world = (p, Ytot) => mv(Ry(Ytot), p);
