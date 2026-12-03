@@ -6,7 +6,9 @@
   (people lib + new scene tools/svg2d/scenes/bodom-frame0.mjs), Sonnet = S1-S7 (sets lib). Voices DONE: 32 lines, 109.2 s spoken.
 - 16:40 Berlin: frame 0 composite good (tools/svg2d/scenes/bodom-frame0.mjs; /mnt/project-files/videos/old-cartoon/crime-bodom/design/frame0-v1.png).
   OPEN people: F3 shadow shape/blade (752,822), F2 Maila arm short (hand 0.44 head), P1 seated/astride/prone + moves M1-M11, P2-P5 not started.
-  OPEN sets: T4b running (S3 shots 18/33/12/32/34 + collapse strip, S1 shots 11/19/25/29, S4 12/28, shot 3); then S5-S7.
+  Sets T4b DONE (S3 18/33/12/32/34 + 30 deg spit swing, shots 3/28/12/29 means OK). OPEN sets: 28 rings (sheet ts 0.5+2.0),
+  11 shoes at y~950 not 1250, 25 shoes only ~80 px peek (need ~300), 18 mist faint + collapse snap frame unseen, 12 hummock
+  invisible; S5 forest floor, S6 bikes, S7 rooms not started.
   Lesson: Sonnet builders hit the 120k cap after ~3 items of a 30 KB spec -> give each builder 3-4 items max.
   Thread cost $30.5 at 16:40 (design still open). Hand-off: a fresh build thread starts from this block.
 - Earlier: DESIGN running. Fable 5.2 -> DESIGN-PEOPLE.md, Opus -> DESIGN-SETS.md (parallel, written once). Next: Sonnet builders code
