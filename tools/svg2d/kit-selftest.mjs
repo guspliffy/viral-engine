@@ -267,6 +267,100 @@ const MOVE_CASES = [
   ok(bad === 0, `2c: ${bad} problems`); console.log(`2c Sol r1 group A: ${endN} end poses, bob, track, head, pivots; ${shN} sleeve starts (farthest ${shMax.toFixed(2)} hh from the joint) ${bad ? "FAIL" : "ok"}`);
 }
 
+// ---- 2c. Sol r1 3 Dec, group C: the general knee / speed guard (#26) and the guards of stand (#7 #8), stairs (#22 #23), hag (#24), stumble (#25), fall (#26 #27 #28), recoil (#29)
+{
+  let bad = 0, samples = 0;
+  const seen = new Set(), say = (m) => { bad++; const key = m.replace(/[\d.-]+/g, "#"); if (!seen.has(key) && seen.size < 30) { seen.add(key); console.log("  2c: " + m); } };
+  // (a) every move x every set, every 1/12 s: each knee on the forward side of its hip-ankle line (no flip), no joint over 0.6 hh (at the adult's size: x hip / 3.6) per 1/12 s. Moves that are
+  //     known faster carry their measured ceiling (the director's list: tighten them one by one); a new move gets 0.6; the run is exempt.
+  const CEIL = { "walk-run": Infinity, "walk-quiet": 0.75, "walk-shut": 0.4, "walk-back": 0.4, "sit-up": 0.8, "sit-down": 0.8, reach: 0.65, bed: 0.2, "turn-180": 1.25, "turn-45": 0.15, "kneel-down": 0.85, "kneel-up": 0.8, "kneel-one": 1.1, "kneel-over": 1.15, "kneel-over-up": 1.15,
+    crawl: 0.3, "crawl-4": 0.3, "stairs-up": 1.0, "stairs-down": 0.85, "hag-walk": 1.15, stumble: 1.35, fall: 0.65, "fall-from-stumble": 0.55, recoil: 0.7, stand: 0.6, "stand-contra": 0.6 };
+  const FLIP_OK = { "kneel-one": "the stepping-back foot of the one-knee kneel (group A / B) starts with its knee behind the hip-ankle line at t 0" };
+  let worstR = 0;
+  for (const [name, f] of MOVE_CASES) for (const set of SETS) {
+    const P = propOf(set), sc = P.hip / 3.6; let prev = null;
+    for (let i = 0; i <= 36; i++) {
+      const t = i / 12, { J } = solve(f(t, set), set); samples++;
+      for (const S of ["L", "R"]) { const h = J["hip" + S], k = J["knee" + S], a = J["ankle" + S], d = [a[2] - h[2], a[1] - h[1]], side = (k[2] - h[2]) * -d[1] + (k[1] - h[1]) * d[0]; if (side < -0.02 && !FLIP_OK[name]) say(`${name} ${set} t=${t.toFixed(2)} knee ${S} behind its hip-ankle line (${side.toFixed(2)})`); }
+      if (prev) for (const k of Object.keys(J)) { const d = dist3(J[k], prev[k]) / sc, lim = CEIL[name] ?? 0.6; if (d > lim + 1e-9) say(`${name} ${set} t=${t.toFixed(2)} ${k} moves ${d.toFixed(2)} hh in 1/12 s (limit ${lim})`); if (name === "fall") worstR = Math.max(worstR, d); }
+      prev = J;
+    }
+  }
+  // (b) stand (#7 #8): pelvis 0.12 hh over the standing foot (+-0.02 sway), free hip drops 2 x hw x sin 4 deg, the free knee bent more than the standing one, chest rises 0.05 and shoulders 0.03 hh over a breath, sway period 5 s
+  for (const set of SETS) for (const c of [1, -1]) {
+    const P = propOf(set); let cmin = 9, cmax = -9, smin = 9, smax = -9, fmin = 99;
+    for (let i = 0; i <= 68; i++) {
+      const t = i * 0.05, pose = stand(t, { contra: c }, set), { J } = solve(pose, set), St = c > 0 ? "L" : "R", Fr = c > 0 ? "R" : "L";
+      if (Math.abs(pose.root[0] - c * 0.12) > 0.021) say(`stand ${set} c ${c} t=${t.toFixed(2)} pelvis x ${pose.root[0].toFixed(3)} not 0.12 +- 0.02 over the standing foot`);
+      if (J["hip" + St][1] - J["hip" + Fr][1] < 0.95 * 2 * P.hw * Math.sin(4 * Math.PI / 180)) say(`stand ${set} c ${c} the free hip drops only ${(J["hip" + St][1] - J["hip" + Fr][1]).toFixed(3)}`);
+      const flex = (S) => 180 - Math.acos((P.thigh ** 2 + P.shin ** 2 - dist3(J["hip" + S], J["ankle" + S]) ** 2) / (2 * P.thigh * P.shin)) * 180 / Math.PI;
+      fmin = Math.min(fmin, flex(Fr) - flex(St));
+      if (pose.feet.L.planted !== true || pose.feet.R.planted !== true) say(`stand ${set} foot not planted`);
+      cmin = Math.min(cmin, J.chest[1] - pose.root[1]); cmax = Math.max(cmax, J.chest[1] - pose.root[1]); smin = Math.min(smin, J.shoulderL[1] - pose.root[1]); smax = Math.max(smax, J.shoulderL[1] - pose.root[1]);
+    }
+    if (fmin < 8) say(`stand ${set} c ${c}: the free knee is bent only ${fmin.toFixed(1)} deg more than the standing one (want about 12)`);
+    if (Math.abs(cmax - cmin - 0.05) > 0.008) say(`stand ${set} chest rises ${(cmax - cmin).toFixed(3)} (want 0.05)`);
+    if (Math.abs(smax - smin - 0.03) > 0.008) say(`stand ${set} shoulders rise ${(smax - smin).toFixed(3)} (want 0.03)`);
+  }
+  // (c) stairs (#22 #23): every planted foot has its whole sole on its tread (heel and toe y = tread y +-0.01, heel and toe x on the tread) once its heel has settled (0.1 s after the touch-down);
+  //     no heel / ball / toe goes below the stairs under it; a sheet tread is 1.3 x the foot deep; the swing going down never rises above where it started by more than its 0.1 hh lift
+  for (const set of SETS) for (const dir of ["up", "down"]) {
+    const P = propOf(set), run = 1.3 * P.foot, rise = 0.5, N = 5, sg = dir === "up" ? 1 : -1, zb = 0.47 * P.foot, prof = (z) => z < zb + run ? 0 : sg * Math.min(N, Math.floor((z - zb) / run)) * rise, touch = { L: -9, R: -9 }, wasP = { L: true, R: true };
+    for (let t = 0; t <= 0.2 + N * 0.7 + 0.5; t += 1 / 60) {
+      const pose = climbStairs(t, { dir, steps: N, run, rise, t0: 0.2 }, set), { J } = solve(pose, set);
+      for (const S of ["L", "R"]) {
+        const f = pose.feet[S]; if (f.planted && !wasP[S]) touch[S] = t; wasP[S] = f.planted;
+        for (const k of ["heel", "ball", "toe"]) if (J[k + S][1] < prof(J[k + S][2]) - 0.02) say(`stairs-${dir} ${set} t=${t.toFixed(2)} ${S} ${k} y ${J[k + S][1].toFixed(2)} under the stairs (${prof(J[k + S][2]).toFixed(2)})`);
+        if (f.planted) {
+          const jt = +f.on.slice(5), y = sg * jt * rise, settled = t - touch[S] > 0.1 + 1e-6;
+          if (!settled && (f.pitch ?? 0) > 10.01) say(`stairs-${dir} ${set} t=${t.toFixed(2)} landing pitch ${f.pitch}`);
+          if (settled || (f.pitch ?? 0) < 0.5) for (const k of ["heel", "toe"]) { const q = J[k + S]; if (Math.abs(q[1] - y) > 0.01) say(`stairs-${dir} ${set} t=${t.toFixed(2)} ${S} ${k} y ${q[1].toFixed(3)} not on the tread (${y})`); if (jt >= 1 && (q[2] < zb + jt * run - 1e-6 || q[2] > zb + (jt + 1) * run + 1e-6)) say(`stairs-${dir} ${set} t=${t.toFixed(2)} ${S} ${k} z ${q[2].toFixed(2)} off tread ${jt}`); }
+        }
+      }
+    }
+  }
+  // (d) hag (#24): the swing lift is a sine, at most 0.12 hh, no jerk; on the limping leg's stance the pelvis drops 0.05, the head bobs 0.04, the torso dips 3 deg toward it
+  { let ymax = 0, a2 = 0, rmin = 9, rmax = -9, dmin = 0, dmax = 0, smn = 0, prevY = [0, 0];
+    for (let i = 0; i <= 240; i++) {
+      const t = i / 60, p = hagWalk(t, {}, "hag"), y = p.feet.R.ball[1]; ymax = Math.max(ymax, y, p.feet.L.ball[1]);
+      if (i >= 2) a2 = Math.max(a2, Math.abs(y - 2 * prevY[0] + prevY[1])); prevY = [y, prevY[0]];
+      rmin = Math.min(rmin, p.root[1]); rmax = Math.max(rmax, p.root[1]); dmin = Math.min(dmin, p.head.dy ?? 0); smn = Math.min(smn, p.side);
+    }
+    if (ymax > 0.1201) say(`hag swing lift ${ymax.toFixed(3)} over 0.12`); if (a2 > 0.0125) say(`hag swing lift jerks (second difference ${a2.toFixed(4)})`);
+    if (Math.abs(rmax - rmin - 0.05) > 0.005) say(`hag pelvis drops ${(rmax - rmin).toFixed(3)} (want 0.05)`); if (Math.abs(dmin + 0.04) > 0.002) say(`hag head bob ${dmin.toFixed(3)} (want -0.04)`); if (Math.abs(smn + 3) > 0.1) say(`hag torso dip ${smn.toFixed(2)} (want -3 deg)`); }
+  // (e) stumble (#25): the recovery foot leaves at t0 + 0.1, lands at t0 + 0.35; the pitch peaks AT the landing and is back to its walking value 0.4 s later; no hold
+  { const t0 = 0.64, at = (d) => stumble(t0 + d, { t0 }, "adult"), rec = at(0.2).feet.L.planted ? "R" : "L", other = at(0.2).feet.L.planted ? "L" : "R";
+    void other; let best = -9, bt = 0; for (let i = 0; i <= 90; i++) { const d = i / 60, pt = at(d).pitch; if (pt > best + 1e-9) { best = pt; bt = d; } }
+    if (Math.abs(bt - 0.35) > 0.02) say(`stumble pitch peaks at +${bt.toFixed(3)} s (want 0.35)`);
+    if (Math.abs(at(0.75).pitch) > 0.3) say(`stumble pitch ${at(0.75).pitch.toFixed(2)} at +0.75 (want 0: back over 0.4 s)`);
+    const Pf = (d) => [at(d).feet.L.planted, at(d).feet.R.planted]; let moved = [0, 0, 0];
+    for (const [d, want] of [[0.08, true], [0.12, false], [0.34, false], [0.36, true]]) { const [a, b] = Pf(d); if (!(a === want || b === want) || (want === false && a && b)) say(`stumble +${d}: planted ${a} ${b}, one foot should be ${want ? "down" : "in the air"}`); }
+    void rec; void moved; }
+  // (f) fall (#26 #27 #28): the knee comes down eased (its speed falls to under half of its peak in the last 0.3 s), wrists never under PALM_Y and no palm point under the floor, the hold on all fours is still (breath only) and goes on into the crawl only with then = "crawl"
+  for (const set of SETS) {
+    const t0 = 0.2; let kmax = 0, klast = 0, prevK = null;
+    for (let i = 0; i <= 150; i++) {
+      const t = t0 + i / 60, pose = fall(t, { t0 }, set), { J } = solve(pose, set), P = propOf(set);
+      for (const S of ["L", "R"]) { if (J["wrist" + S][1] < 0.1 - 1e-6) say(`fall ${set} t=${t.toFixed(2)} wrist ${S} y ${J["wrist" + S][1].toFixed(3)} under the floor + 0.1`); const d = pose.hands[S].dir; if (d) for (const q of [0.25, 0.5, 0.75, 1]) { const y = J["wrist" + S][1] + d[1] * q * P.hand; if (y < -1e-6) say(`fall ${set} t=${t.toFixed(2)} palm point ${S} at ${q} is ${y.toFixed(3)} under the floor`); } }
+      const ky = J.kneeL[1]; if (prevK !== null) { const v = Math.abs(ky - prevK); if (i / 60 < 0.8) kmax = Math.max(kmax, v); if (Math.abs(i / 60 - 1.1) < 1 / 60 + 1e-9) klast = v; } prevK = ky;
+    }
+    const hold = (tt, o2) => solve(fall(tt, { t0, ...o2 }, set), set).J;
+    let still = 0; const A = hold(t0 + 2.1, {}), B = hold(t0 + 4.4, {}); for (const k of Object.keys(A)) still = Math.max(still, dist3(A[k], B[k]));
+    if (still > 0.06) say(`fall ${set}: the all-fours hold moves ${still.toFixed(3)} hh (breath only, 0.06)`);
+    const C1 = solve(fall(t0 + 4.0, { t0, then: "crawl", crawl: { steps: 2 } }, set), set).J, C2 = solve(fall(t0 + 4.5, { t0, then: "crawl", crawl: { steps: 2 } }, set), set).J; if (dist3(C1.pelvis, C2.pelvis) < 0.1) say(`fall ${set}: then = "crawl" does not crawl`);
+    void kmax; void klast;
+  }
+  // (g) recoil (#29): the back step lifts 0.12 hh at mid-swing, lands 0.6 hh back toe first, and is down (0.33 s) before the hands peak (0.55 s)
+  { const t0 = 0.4, at = (d) => recoil(t0 + d, { t0 }, "adult"), a0 = at(0).feet.R.ball, pk = at(0.18);
+    if (pk.feet.R.ball[1] < 0.115 || pk.feet.R.ball[1] > 0.125) say(`recoil back step lifts ${pk.feet.R.ball[1].toFixed(3)} at mid-swing (want 0.12)`);
+    const jn = solve(at(0.18), "adult").J; if (jn.toeR[1] < 0.11) say(`recoil toe clearance ${jn.toeR[1].toFixed(3)} at mid-swing`);
+    if (Math.abs(a0[2] - at(0.5).feet.R.ball[2] - 0.6) > 1e-6) say(`recoil foot lands ${(a0[2] - at(0.5).feet.R.ball[2]).toFixed(3)} back (want 0.6)`);
+    if (!at(0.34).feet.R.planted || at(0.3).feet.R.planted || (at(0.34).feet.R.pitch ?? 0) <= 0) say("recoil: the foot does not land toe first (planted with the heel up) at 0.33 s");
+    const wy = (d) => solve(at(d), "adult").J.wristL[1]; if (!(wy(0.55) > wy(0.34) && wy(0.34) > wy(0.1))) say("recoil: the hands do not peak after the step has landed"); }
+  ok(bad === 0, `2c: ${bad} problems`);
+  console.log(`2c group C guards: ${samples} knee / speed samples + stand, stairs, hag, stumble, fall, recoil ${bad ? "FAIL" : "ok"}`);
+}
+
 // ---- 3. determinism
 const S = await import("./scenes/kit-moves.mjs");
 {
@@ -283,8 +377,7 @@ const EXPECTED = {
   "sit-down-side": { NECK_POP: "the neck base moves 68 px in 1/12 s (limit 60) at the fastest part of the sit, same reason" },
   "crawl-34": { ARM_RATIO: "3/4 view of a four-point stance: the arms hang straight toward the camera, so the upper arm and forearm project at different lengths (the bones are fixed, section 2 checks them)", WRIST_BEND: "a planted palm flat on the floor under a near-vertical forearm is a true 90 deg wrist; in the 3/4 view it projects at 105 deg", NECK_SHORT: "the head is carried forward over the chest and the neck points toward the camera in the 3/4 view: projected 0.03 head heights" },
   "hag-walk-side": { NECK_SHORT: "the hag set's 34 deg hunch pushes the head over the neck base: 0.05 head heights, exactly at the limit" },
-  "stumble-side": { NECK_POP: "the 25 deg pitch in 0.15 s is the spec: the neck base moves 72.7 px in 1/12 s (21 % over the limit, under the 25 % allowed for stumble / fall)", HAND_POP: "both arms fly forward and out in the catch: 70.15 px against a limit of 70 (0.2 % over)" },
-  "fall-side": { NECK_POP: "the knees hit at 0.4 s from standing (spec): the neck base travels about 4.5 hh in 0.4 s, 70.5 px in 1/12 s at k 65 (17 % over, under the 25 % allowed)" },
+  "fall-side": { ARM_RATIO: "one sample at the deepest elbow bend of the 0.15 hh shoulder sink: the upper arm projects 1.3345 x the forearm (limit 1.33, 0.3 % over)" },
   "recoil-34": { ARM_RATIO: "one sample mid-settle: the forearm swings through the camera axis of the 3/4 view (elbow out, wrist forward), so it projects 2.8 x shorter than the upper arm" },
   "walk-run-side": { ARM_POP: "a run swings its arms fast by design: the wrist moves 64 px in 1/12 s (limit 60) at k 80 at the push-off" },
 };

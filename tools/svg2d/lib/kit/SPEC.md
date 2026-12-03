@@ -68,7 +68,7 @@ under the hip): ball z = 0 made every stand lean with bent knees. A child has a 
   head: { yaw: 0, tilt: 0, nod: 0 },   // relative to the chest (deg); clamp yaw to +-80, nod to -40..50
   feet: { L: { ball: [x, y, z], pitch: 0, planted: true }, R: {...} },   // pitch = heel up about the ball (deg)
   hands: { L: { at: [x, y, z], elbow: [x, y, z] | null, pose: "open", ang: null, holds, reach, touch }, R: {...} },
-  breath: 0..1, blink: 0..1, expr: "calm", talk: 0..1,
+  breath: 0..1, blink: 0..1, expr: "calm", talk: 0..1,   // breathAmp (chest rise in hh, default 0.03), breathSh (shoulders, default = breathAmp); head.dy (the head bobs on the neck, hh, default 0)
   // optional, added in PR 2 (a move that does not use them leaves them out):
   roll: 0,                   // pelvis roll about the forward axis (deg, + = the left hip down); the shoulders roll with `side`, so a crawl rolls them opposite
   legPoles: { L, R },        // per leg: the point (offset from that hip, NOT mirrored) its knee bends toward; a knee that must land on a floor spot points at it
@@ -144,8 +144,8 @@ slide a foot).
 
 PR 1 moves (sources: read only the named ranges; find lines with `node tools/svg2d/apiindex.mjs --find <name>`):
 
-1. `stand(t, o)`: idle breath (period 3.4 s, chest + shoulders 0.03 hh), blink at `o.blinks` times, weight on one leg
-   (`o.contra` -1 / 1: hips 0.08 hh over the standing foot, the free knee 6 deg bent, `side` 2 deg), feet planted
+1. `stand(t, o)`: idle breath (period 3.4 s, chest 0.05 hh, shoulders 0.03 hh), a pelvis sway 0.02 hh (period 5 s), blink at `o.blinks` times, weight on one leg
+   (`o.contra` -1 / 1: hips 0.12 hh over the standing foot, `roll` 4 deg so the free hip drops, the free knee about 12 deg more bent than the standing one, `side` 2 deg the other way), feet planted
    0.25 hh apart (0.12 for a woman's / child's set), arms hanging with the elbows bent 8 deg and the hands at the thighs.
    Source: crime-walls.mjs `person` (the order: shoes on the floor line first, then legs, hips, torso).
 2. `walk(t, o)`: PORT legend-mary.mjs `GAITS` and `gaitAt` exactly (numbers and comments, incl. the Sol r2 fixes) with
