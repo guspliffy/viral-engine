@@ -1,5 +1,17 @@
 # NOTES: crime-bodom (Lake Bodom murders, Espoo, Finland, 5 June 1960)
 
+## BUILD STATE part 4 (build thread 4 "Draft Lake Bodom true crime video", 3 Dec 2026 from 20:07 Berlin)
+- Plate JSONs are gitignored: retrace in every new container: `python3 tools/svg2d/plate-trace.py assets/plates/bodom/src/bodom-plate-<p>.png --id <p>`
+  for p01 p02 p03 p06; pieces: `--id standingA --box 0,0,1086,724` / `standingB --box 0,724,1086,1448` on k1a, `flatHigh` / `flatLow` same boxes on k1b,
+  all with `--key "#00b140"` (sizes match the tent2d PIECES table). pip install vtracer first.
+- p06.layers.json (22ccf96); shots 3 + 21 on p06 (485ba8d, fix r1: tent scale 0.78, open hands, carpenter rebuilt). Board v0
+  tools/svg2d/scenes/bodom.mjs (bae5266, 114.03 s, framecheck 0 FAIL; sheet /mnt/project-files/videos/old-cartoon/crime-bodom/board/board-v0-sheet.jpg).
+- JONNY PICKED 20:18 Berlin (card) "Reuse the six sets": every shot at the same place moves onto the painted plates: p01 1/4/15/16, p02 10/11,
+  p03 2/17/18/19/33, p06 3/5/20/21/22/26 + p06 relit GOLD 8a/8b/8c/9 and DAWN 13/14. No new Sol painting. Code sets only for 6, 7, 12, 23, 24, 25a/b,
+  27-32, 34 (people swap still to do there).
+- Row modules (own files, import H from bodom-p25-shots.mjs read-only): bodom-p25-tent (4,10,15,16), -shore (2,17,19,33), -site (5,20,22,26),
+  -gold (relight + 8a-c). Then: 9/13/14, board dispatch, people swap in code shots, one Fable check, Sol check, draft.
+
 ## HAND-OFF for build thread 4 (rewritten 3 Dec 2026 ~20:10 Berlin; head after this commit)
 - ROUTE (final, Jonny 19:55 Berlin "sol should just be used for strong images", card "six hero shots only"): shots 1, 3, 11, 18,
   21, 33 = Sol-painted EMPTY plates traced to vector (tools/svg2d/plate-trace.py, pip vtracer; JSON gitignored; sources
