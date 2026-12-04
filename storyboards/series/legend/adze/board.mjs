@@ -33,7 +33,7 @@ const FB = {
   X12: { v: "net", s: 36, p: [45, 60, 0], to: [742, 1250] },
 };
 const HAVE_VIEW = (() => { try { AS.resetIds(); AS.room({}, 0, { view: V.B6, light: "GLOW" }); return true; } catch { return false; } })();
-export const HAVE = { view: HAVE_VIEW, frozen: false, keyRibbon: false, print: false, doorOpen: false, lookLamp: false };
+export const HAVE = { view: HAVE_VIEW, frozen: !!AP.POSES?.boy?.frozen, keyRibbon: true, print: false, doorOpen: false, lookLamp: false };
 
 const VO = "out/legend-adze/vo", SPEC = JSON.parse(readFileSync("storyboards/series/legend/adze/lines.json", "utf8"));
 const KEY = /adze|light|drinks|oil|red|hole|neck|never|caught|trapped|fire|still|didn't|hungry|lamp|spark/i;
@@ -120,6 +120,8 @@ function lie(ch, pose, r, head3, soles3, o = {}) {
   let best = o.rot ?? pose.at?.rot ?? 0, be = 1e9;
   if (o.rot == null) { for (let rot = -180; rot < 180; rot += 6) { const e = err(rot); if (e < be) { be = e; best = rot; } } for (let rot = best - 6; rot <= best + 6; rot += 0.5) { const e = err(rot); if (e < be) { be = e; best = rot; } } }
   const at = { x: sp.x, y: sp.y, u, yaw, rot: best, owner: o.owner ?? ch.name };
+  // ASSUMPTION: a bent-legged body is shorter than the soles-to-head distance of the plan, so the head would miss its px (B3B: 600 px off): the figure slides along so the HEAD lands on its px (the soles follow the body, not the plan)
+  if (be > 15 && o.anchor !== "soles") { const j = quiet(() => AP.joints(ch, pose, at).Jp.head); at.x += hp.x - j[0]; at.y += hp.y - j[1]; }
   return { svg: AP.drawFigure(ch, pose, at), at, head: quiet(() => AP.joints(ch, pose, at).Jp.head), err: be };
 }
 // the REAL prop at a hand's grip (AP.joints R.arms[hand].ang), hung by heldProp (logged, contactcheck)
