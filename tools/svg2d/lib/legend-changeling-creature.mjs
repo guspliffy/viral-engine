@@ -201,10 +201,10 @@ function mouth(face, fx, o, iw) {
       + path(`M${f1(fx - hw)},${f1(top + h - 9 * jaw - 1)} H${f1(fx + hw)} V${f1(top + h + 4)} H${f1(fx - hw)}Z`, M.chGum, { op: jaw })
       + teethRow(fx - tw * 3.5 - 3, fx + tw * 3.5 + 3, top + 4, 7, tw * 0.88, th, 1, iw) + teethRow(fx - tw * 3.5 - 3, fx + tw * 3.5 + 3, top + h - 9 * jaw + 1, 7, tw * 0.88, lerp(3, 19, jaw), -1, iw) + `</g>` + line(arch, INK, iw);
   }
-  if (face === "scream") { // M1: the cackle D, 100 wide x 68 high (0.35 head), flat top lip, NO teeth: dark mouth, gum along the top, a tongue in the bottom, grey lips
-    const d = `M${f1(fx - 50)},52 Q${f1(fx)},47 ${f1(fx + 50)},52 C${f1(fx + 54)},92 ${f1(fx + 30)},120 ${f1(fx)},120 C${f1(fx - 30)},120 ${f1(fx - 54)},92 ${f1(fx - 50)},52Z`, id = nid();
+  if (face === "scream") { // M1: the cackle D, 100 wide x 68 high (0.35 head), flat top lip, NO teeth: dark mouth, gum along the top, a tongue in the bottom, grey lips. o.mouth 0.15..1 (Sol fix 21) = how far it is open
+    const mo = clamp(o.mouth ?? 1, 0.15, 1), Y = (v) => 52 + (v - 52) * mo, d = `M${f1(fx - 50)},52 Q${f1(fx)},47 ${f1(fx + 50)},52 C${f1(fx + 54)},${f1(Y(92))} ${f1(fx + 30)},${f1(Y(120))} ${f1(fx)},${f1(Y(120))} C${f1(fx - 30)},${f1(Y(120))} ${f1(fx - 54)},${f1(Y(92))} ${f1(fx - 50)},52Z`, id = nid();
     return line(d, M.chSkinS, iw * 2.4) + `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + path(`M${f1(fx - 50)},46 H${f1(fx + 50)} V57 Q${f1(fx)},62 ${f1(fx - 50)},57Z`, M.chGum)
-      + path(sm(ell([fx, 118], 34, 20, 14)), M.chGum) + `</g>` + line(d, INK, iw); }
+      + path(sm(ell([fx, Y(118)], 34, 20 * mo + 2, 14)), M.chGum) + `</g>` + line(d, INK, iw); }
   if ((face === "grin" || face === "cackle") && o.talk != null && o.talk > 0.001 || (face === "cackle" && o.talk != null)) return talkMouth(face, fx, clamp(o.talk, 0, 1), gr, iw);
   if (face === "cackle") { const d = `M${f1(fx - 46)},50 Q${f1(fx)},44 ${f1(fx + 46)},50 Q${f1(fx + 40)},104 ${f1(fx)},106 Q${f1(fx - 40)},104 ${f1(fx - 46)},50Z`, id = nid();
     return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + teethRow(fx - 40, fx + 40, 46, 6, 9, 12, 1, iw) + teethRow(fx - 30, fx + 30, 108, 5, 8, 10, -1, iw) + `</g>` + line(d, INK, iw); }
@@ -229,10 +229,15 @@ function face(o, iw) {
   if (o.porridge) ex += path(sm(ell([fx - 18, 96 + jaw * 60], 16, 6, 8)), M.porridge, { op: 0.9 });
   let s = ear(-1, iw, turn > 0 ? 1 - turn * 0.4 : 1) + ear(1, iw, turn < 0 ? 1 + turn * 0.4 : 1);
   s += painted(faceOutline(jaw), M.chSkin, M.chSkinS, side, 18, iw, 61, ex);
-  s += wrinkles(fc, fx, iw, jaw) + `<g transform="translate(0 ${f1(-5 * jaw)})">${nose(fx, iw)}</g>`;
+  if (fc === "stare" && o.grinMix != null && o.grinMix > 0) { const m = clamp(o.grinMix, 0, 1); s += `<g opacity="${f1((1 - m) * 100) / 100}">${wrinkles("stare", fx, iw, jaw)}</g><g opacity="${f1(m * 100) / 100}">${wrinkles("grin", fx, iw, jaw)}</g>`; }   // Sol fix 1: frown -> grin eased
+  else s += wrinkles(fc, fx, iw, jaw);
+  s += `<g transform="translate(0 ${f1(-5 * jaw)})">${nose(fx, iw)}</g>`;
   const ey = -9 + (fc === "jaw" ? -14 * jaw : 0) + (fc === "cackle" ? -4 : 0), blink = o.blink ?? 0;
-  for (const sx of [-1, 1]) s += eye([fx + sx * EYE_DX, ey], blink > 0.5 ? EYES.sleep : st, o, iw, sx);
-  s += mouth(fc, fx, o, iw);
+  const stE = o.eyes && EYES[o.eyes] ? EYES[o.eyes] : st;   // Sol fix 20: o.eyes = another face's eyes on this face (e.g. the sleeping face with the yellow flash eyes)
+  for (const sx of [-1, 1]) s += eye([fx + sx * EYE_DX, ey], blink > 0.5 ? EYES.sleep : stE, o, iw, sx);
+  if (fc === "stare" && o.grinMix != null && o.grinMix > 0) { const m = clamp(o.grinMix, 0, 1), c = 59 - lerp(0, 0, m), x0 = lerp(27, 63, m), y0 = lerp(69, c, m), yc = lerp(62, 75, m);   // the stare mouth line widens + corners lift to the grin line
+    s += `<g opacity="${f1((1 - m) * 100) / 100}">${mouth(fc, fx, { ...o, grinMix: 0 }, iw)}</g>` + line(`M${f1(fx - x0)},${f1(y0)} Q${f1(fx)},${f1(yc)} ${f1(fx + x0)},${f1(y0)}`, INK, iw * 0.8) + [-1, 1].map((sx) => line(`M${f1(fx + sx * x0)},${f1(y0)} q${f1(sx * 5)},-1 ${f1(sx * 7)},${f1(-8 * m)}`, INK, iw * 0.55, m)).join(""); }
+  else s += mouth(fc, fx, o, iw);
   return s;
 }
 function head(o, iw, parts = { back: 1, face: 1, front: 1 }) {
@@ -240,6 +245,7 @@ function head(o, iw, parts = { back: 1, face: 1, front: 1 }) {
   if (parts.back) s += frill(iw, { side }) + cap(iw, side);
   if (parts.face) s += face(o, iw);
   if (parts.front) s += bow(iw, Math.max(0, FBOT * (1 + JDROP * (o.face === "jaw" ? (o.jaw ?? 1) : (o.jaw ?? 0))) + 26 - 135));
+  if (parts.face && (o.frillFront ?? 0) > 0.5) s += `<g transform="translate(0 6)">${path(sm(ell([0, 0], 128, 128, 28)), M.lace, { s: INK, w: iw })}${frill(iw, { side: lightSide(o) })}${cap(iw, lightSide(o))}</g>`;   // Sol fix 17: the bonnet seen from the side it faces away: the frill + cap over the whole face
   return s;
 }
 
@@ -379,8 +385,10 @@ function poseSpec(o) {
   if (p === "lunge_air") { S.bodyRot = 62; S.headAt = [30, 60]; const reach = [[150, 180], [250, 150]], ph = o.armPhase ?? 0;
     S.arms = [{ sh: [-30, 200], wr: add(reach[0], [ph * 30, 0]), ang: -95, sx: -1, front: 0, world: 1, len: 152 }, { sh: [40, 200], wr: add(reach[1], [-ph * 30, 0]), ang: -100, sx: 1, front: 1, world: 1, len: 152 }]; }
   if (o.fists === "up" && (p === "sit_up" || p === "lie")) { // M1: both fists up at ear height outside the frill, beating down 3x per second (fast down stroke, slower return)
-    const ph = ((o.t ?? 0) * 3) % 1, dn = (o.fistBeat ?? 1) * 46 * (ph < 0.3 ? ease(ph / 0.3) : ease(1 - (ph - 0.3) / 0.7));
-    S.arms = [-1, 1].map((sx, i) => ({ sh: [sx * 125, 190], fore: [sx * 246, 200 + dn * 0.55], wr: [sx * 206, 62 + dn], ang: 180 - sx * 10, sx: i ? -1 : 1, fist: 1, front: 1, len: 125 }));
+    // Sol fix 21: o.fistLag [sL, sR] seconds each fist lags the beat (default 0: lockstep), o.fistAmp [aL, aR] stroke scales, o.fistH [hL, hR] model px each fist sits lower
+    const lag = o.fistLag ?? [0, 0], amp = o.fistAmp ?? [1, 1], hh = o.fistH ?? [0, 0];
+    S.arms = [-1, 1].map((sx, i) => { const ph = ((((o.t ?? 0) - lag[i]) * 3) % 1 + 1) % 1, dn = (o.fistBeat ?? 1) * amp[i] * 46 * (ph < 0.3 ? ease(ph / 0.3) : ease(1 - (ph - 0.3) / 0.7)) + hh[i];
+      return { sh: [sx * 125, 190], fore: [sx * 246, 200 + dn * 0.55], wr: [sx * 206, 62 + dn], ang: 180 - sx * 10, sx: i ? -1 : 1, fist: 1, front: 1, len: 125 }; });
   }
   return S;
 }
@@ -495,15 +503,16 @@ export function fairyFingers(o = {}) {
   let s = "", frost = "";
   lens.forEach((L0, i) => {
     const p = clamp(over[i], 0, 1); if (p <= 0) return;
-    const sway = Math.sin(t * 1.1 + i * 1.3) * 1.5, L = L0 * k, rx = x + i * gap * k, w0 = (15 + i % 2 * 2 + (i === 2 ? 2 : 0)) * k;
+    const sway = Math.sin(t * 1.1 + i * 1.3) * 1.5, L = L0 * k, rx = x + i * gap * k, w0 = (15 + i % 2 * 2 + (i === 2 ? 2 : 0)) * k, sl = o.slide == null ? 1 : clamp(o.slide, 0, 1), cu = (o.curl ?? 0) * (0.55 + 0.45 * Math.sin(t * 1.7 + i * 1.9)) * 16 * k;
     const pts = []; // root behind the sill, rises 22 px, then 3 soft bends hanging down over the edge
     const P = [[0, 8], [3, -14], [12, -22], [20, -6], [19, 0.35 * L], [24, 0.62 * L + sway], [21, 0.9 * L + sway]];
-    const n = Math.max(2, Math.round(P.length * p)); for (let j = 0; j < n; j++) pts.push([rx + P[j][0] * k * (j > 3 ? 1 : 1), y + (j > 3 ? P[j][1] * Math.min(1, p * 1.3) : P[j][1] * k)]);
+    const n = Math.max(2, Math.round(P.length * p)), up = (1 - sl) * (0.9 * L + 44 * k); for (let j = 0; j < n; j++) pts.push([rx + P[j][0] * k * (j > 3 ? 1 : 1) + (j > 4 ? cu * (j - 4) / 2 : 0), y + (j > 3 ? P[j][1] * Math.min(1, p * 1.3) : P[j][1] * k) - up]);   // Sol fix 4: o.slide 0..1 lifts the whole finger up behind the sill (clipped there) and lets it down tips first; o.curl = the small creeping curl of the tips
     const d = LK.taper(pts, w0, w0 * 0.62, 1, 90 + i);
     s += line(d, INK, 3.4 * k) + path(d, M.chTeeth) + path(LK.taper(pts.map((q) => [q[0] + 3 * k, q[1]]), w0 * 0.45, w0 * 0.25, 0, 95 + i), M.ironColdS, { op: 0.55 })
       + path(LK.taper(pts.slice(0, 4).map((q) => [q[0] - w0 * 0.3, q[1] - 1]), w0 * 0.25, w0 * 0.2, 0, 99 + i), M.moonRim, { op: 0.85 });
     if (o.frost !== 0) frost += line(`M${f1(rx - 16 * k)},${f1(y - 1)} H${f1(rx - 6 * k)} M${f1(rx + 26 * k)},${f1(y - 1)} H${f1(rx + 36 * k)}`, M.frost, 2 * k, f1(p) );
   });
+  if (o.slide != null && o.slide < 1) { const id = nid(), top = y - 26 * k * clamp(o.slide, 0, 1); return `<clipPath id="${id}"><rect x="${f1(x - 80 * k)}" y="${f1(top)}" width="${f1(300 * k)}" height="${f1(900 * k)}"/></clipPath><g clip-path="url(#${id})">${frost}${s}</g>`; }
   return `<g>${frost}${s}</g>`;
 }
 function shadowFig(x, y, h, bendY, sway, seed) {
