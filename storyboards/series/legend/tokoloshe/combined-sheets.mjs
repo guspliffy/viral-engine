@@ -67,9 +67,11 @@ FRAMES.hHero = { label: "shot 17 HERO MOON .8: creature hiss 55 % (k 24, front);
   const r = lay(TG, "HERO"), HK = Number(process.env.HK ?? 24), HY = Number(process.env.HY ?? 1500), HV = process.env.HV ?? "front";
   return page(r.back + r.moon + TC.body("hiss", { x: 540, y: HY, k: HK, facing: -1, view: HV, wet: 1, mouth: 0.3 }, T) + r.front + r.light + fin()); } };
 FRAMES.hGogo = { label: "shot 25-27 GOGO DARK: gogo asleep, creature climbs on the blanket, gape", ref: "tokoloshe-look-4-gogo-bed-r2.jpg", f: () => {
-  const r = lay(TG, "GOGO", { bricksOut: 2 });
-  return page(r.back + r.moon + gogo("asleep", "DARK", { x: 60, y: r.A.top, u: 4.4, at: { rot: 90 } }) + r.front
-    + TC.body("crouch", { x: 300, y: r.A.top, k: 4.4, facing: 1, view: "side", mouth: 1, wet: 1 }, T) + r.light + fin()); } };
+  // R2-S12 (FIX-ROUND-1 item 12): the creature is the hero of the cell: k 7.8 (jaw gap ~189 px, body ~580 px on screen + tail off-frame), head thrown up 35 deg (look dy -35), tilt -7 + GDY 60 so the feet
+  // sit ON the tilted blanket line (bricksOut 2), snout over her chest. Gogo is drawn LAMP-lit (amber pool on face + shoulder), raised 25 px and rot 85 so her face clears the blanket flap.
+  const r = lay(TG, "GOGO", { bricksOut: 2 }), GK = Number(process.env.GK ?? 7.8), GX = Number(process.env.GX ?? 430), GDY = Number(process.env.GDY ?? 60), GL = Number(process.env.GL ?? -35), GT = Number(process.env.GT ?? -7), GLI = process.env.GLI ?? "LAMP", GY = Number(process.env.GY ?? -25), GR = Number(process.env.GR ?? 85);
+  return page(r.back + r.moon + gogo("asleep", GLI, { x: 60, y: r.A.top + GY, u: 4.4, at: { rot: GR } }) + r.front
+    + TC.body("crouch", { x: GX, y: r.A.top + GDY, k: GK, facing: 1, view: "side", mouth: 1, look: [0, GL], tilt: GT, wet: 1 }, T) + r.light + fin()); } };
 FRAMES.hNest = { label: "shot 34b-35 NEST .4: girl feet + gogo's hem in the view's gaps (u 15)", ref: "tokoloshe-look-5-nest.jpg", f: () => nestFrame() };
 // ---- states
 FRAMES.sNight = { label: "shot 2 NIGHT", f: () => { const r = lay(TS, "UNDER", { state: "NIGHT" });

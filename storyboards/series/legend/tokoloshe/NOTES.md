@@ -1,6 +1,7 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
 ## STATE part 6 (thread "Finish Tokoloshe board and render", 4 Dec from 15:43 Berlin; builders append R2-*/B-* bullets here)
+- R2-S S12 PASS (combined-sheets.mjs hGogo): creature crouch side k 7.8, look dy -35 (head thrown up), tilt -7 + dy 60 so the feet sit on the tilted blanket; jaw gap 189 px (TC.measure), body 562 px on screen (tail off-frame left), snout over her chest; gogo drawn LAMP-lit, rot 85, 25 px up so her face clears the blanket flap (face region L 33 %, cell 26.8 %). Env knobs GK GX GDY GL GT GY GR GLI. S3 (frame 0) waits for "S3 go" after R2-P P1.
 - DIRECTOR part 6: SHOT-SPEC.md joined (A+B, decisions D1-D7 on top, no trims: 96.20 s 1x = 89.07 posted). Fix round 2 = FIX-ROUND-2.md (R2-P people leg curl + items 7/8, R2-S item 12 then S3 frame 0 on go, R2-C items 4/10). Board = BOARD-BRIEF.md (tk.mjs infra + P2, P1, P3, mix). Max 3 builders at once.
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
