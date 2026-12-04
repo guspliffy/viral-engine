@@ -2,7 +2,7 @@
 // Spec: SHOT-SPEC-P3.md S51b-S54 + notes. Contract: BOARD-CONTRACT.md. One owner: this file. No lib edits.
 // Local helpers (lib gaps): wallShadows (the four back-wall shadows, projected onto the z 0.03 wall plane, as a barSet actor), pxShadows (S53, screen px),
 // figAct (a kit figure as a barSet actor, dark-backed for the foreground four), slump (local copy of slumpPose for the stool at 0.76 m),
-// shoes (S54 shoes + trouser cuffs + their shadows), gasLampAt (set A draws no gas lamp: propGasLamp card at the spec pixel), stairSteps (lit steps 4-9 in the doorway),
+// menAt (S54: the four men as whole dark figures walking in), gasLampAt (set A draws no gas lamp: propGasLamp card at the spec pixel), stairSteps (lit steps 4-9 in the doorway),
 // crutchLean (crutch leaned on the bar).
 // Captions: SHOT-SPEC-P3 has no CAP lines; y 330 (above the 640 face line), phrases from section 0. Mike is lifted 0.27 m on the stool (kit seat pose rests the pelvis 0.55 m up).
 import { barSet, mkCam } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
@@ -136,7 +136,7 @@ const S52 = {
   fn: (u, x) => {
     const K = dolly(aimAt([0.2, 1.45, 4.4], [2.2, 1.7, 0.0], 950, MIKEHEAD, 760, 1020), 0.08 * E(u / 1.66), [2.2, 1.7, 0.0]);   // spec: A7 with T [2.2, 1.7, 0.0], re-aimed so his head lands at (760, 1020)
     const lift = ramp(u, 0.12, 0.92), step = ramp(u, 0.27, 0.47), lh = mix(0.8, 1.9, lift);
-    const pos = [[40, 1.75], [290, 1.7], [540, 1.7], [1030, 1.8]].map(([sx, d]) => { const p = placeAt(K, sx, d - 0.12 * step); return [p[0], p[2]]; });   // Tony, Red, Undertaker, Fruit Man (left to right)
+    const pos = [[-40, 1.75], [220, 1.7], [450, 1.7], [1130, 1.8]].map(([sx, d]) => { const p = placeAt(K, sx, d - 0.12 * step); return [p[0], p[2]]; });   // Tony, Red, Undertaker, Fruit Man (left to right)
     const fid = ["tony", "red", "undertaker", "fruit"], chs = [TONY, RED, UT, FRUIT];
     const men = chs.map((ch, i) => figAct(ch, fid[i], stand(u + i, { contra: i % 2 }, fid[i]), [pos[i][0], 0, pos[i][1]], yawFor(K, 0.12, -1), "m52" + i, 0.3));
     // shadows climb the back wall; the fourth joins on "four" (u 0.81)
@@ -154,18 +154,20 @@ const S52 = {
 const S53 = {
   id: "53", at: 102.34, end: 103.97,
   fn: (u, x) => {
-    const K = dolly(aimAt([1.2, 1.5, 3.4], [2.1, 1.5, 0.0], 1000, MIKEHEAD, 700, 1050), 0.08 * E(u / 1.63), [2.1, 1.5, 0.0]);   // A7c re-aimed so his head lands at (700, 1050)
+    const K = dolly(aimAt([1.2, 1.5, 5.0], [2.1, 1.5, 0.0], 1000, MIKEHEAD, 700, 1050), 0.08 * E(u / 1.63), [2.1, 1.5, 0.0]);   // A7c re-aimed so his head lands at (700, 1050)
     const close = ramp(u, 0.06, 0.56), raise = ramp(u, 0.86, 1.1) * (1 - ramp(u, 1.3, 1.6) * 0), sip = ramp(u, 1.36, 1.5);
     const gl = { at: [0.46, mix(1.28, 2.15, raise) - 0.25 * sip, mix(-0.2, 0.62, raise)], elbow: [0.7, mix(1.0, 1.55, raise), mix(-0.3, 0.1, raise)] };
     const pose = { ...handsAt(seated(), { ...gl, pose: "grip", glass: GLASS }, null), expr: raise > 0.5 ? { s: "proud", a: 0.6 } : "tired" };
-    const mike = mikeAct(K, x, pose, yawFor(K, 0.12, -1), "53");
+    const mike = mikeAct(K, x, pose, 180, "53");   // pure back view (fix B6 #3)
     const yb = (proj(K, [2.1, 0, 0.03]) || [0, 1000])[1];
     const H = 900, base = Math.min(yb, 1100);
     // his own small shadow on the back-bar wall (560, 760), then the four close over it from the frame edges
     const own = { i: 1, x: 560, y0: 905, H: 330, lean: 0 };
     const fin = [[225, 14], [420, 10], [660, -10], [855, -14]], o = (1 - close) * 380, dirn = [-1, -1, 1, 1];
     const who = [0, 1, 2, 3];
-    const fours = fin.map(([fx, lean], i) => ({ i: who[i], x: fx + dirn[i] * o, y0: base + 120, H, lean }));
+    // fix B6 #5: while they close in, each shadow rocks (head/shoulder sway, step bob, a breath of scale) instead of gliding rigid
+    const mv = Math.sin(Math.PI * cl((close - 0.0) / 1.0)) ** 0.5 * (close > 0.001 && close < 0.999 ? 1 : 0.25), ph = (i) => u * 13 + i * 1.7;
+    const fours = fin.map(([fx, lean], i) => ({ i: who[i], x: fx + dirn[i] * o + 9 * mv * Math.sin(ph(i) * 0.5), y0: base + 120 - 9 * mv * Math.abs(Math.sin(ph(i))), H: H * (1 + 0.012 * Math.sin(u * 4 + i)), lean: lean + 26 * mv * Math.sin(ph(i) * 0.5 + 0.8) }));
     const shadow = { at: [1.4, 1.2, 0.5], sort: [1.4, 1.2, 0.5], draw: () => pxShadows([own], 0.72) + pxShadows(fours, 0.9)
       + `<defs><linearGradient id="arch53" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f0b" stop-opacity="0.8"/><stop offset="1" stop-color="#1a0f0b" stop-opacity="0"/></linearGradient></defs><rect x="200" y="0" width="680" height="${n(760)}" fill="url(#arch53)" opacity="${n(0.7 * close)}"/>` };
     return barSet(K, u, { light: "L", exposure: 2.0, actors: [shadow, mike] });
