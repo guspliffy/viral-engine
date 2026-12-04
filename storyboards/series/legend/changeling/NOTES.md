@@ -1,5 +1,27 @@
 # NOTES: legend-changeling (The Changeling, Irish folklore)
 
+## HAND-OFF to part 3 (4 Dec ~02:55 Berlin; part 2 thread "Finish Changeling folklore video" near 200k context)
+Branch legend-changeling (HEAD 52a20a1 + this note). Everything below is committed and pushed.
+DONE in part 2: sets rebuilt as FLAT screen-space paintings from Sol refs (CS rooms; CSH legend-changeling-sets-hearth.mjs = kitchenSlit,
+hearthIron, hearthCradle, flue; CS.view dispatches); people + dog fixes, mother short neck, I9 `seated_hob` = dedicated drawn figure,
+I10 slim hand + reaching baby; creature M1-M4 + bonnetOnFloor; sets M5-M7, M10; the ONE Fable check (FABLE-CHECK.md) + its fix round;
+voices out/legend-changeling/voice (lines.json; read in the container with VoxCPM; L01 re-read brisk 4.5 s) -> the farm takes them via
+--extra; SHOT-SPEC.md (109.84 s at 1x = 101.70 s posted at 1.08x; director decisions D1-D3 + LIB STATUS at top); board cg.mjs +
+cg-p1/p2/p3.mjs (+ P1-FIX.md, P2-FIX.md done); music + sfx (SOUND.md lists every NEW sound with times for Jonny's ear; cg-mix.mjs ->
+out/legend-changeling/mix.wav, -14 LUFS, 28/29 lines >= 6 dB over music, L22 5.2 dB at 82.12 s).
+RUNNING at hand-off: draft 1 on the board farm, branch render/changeling-d1-52a20a1 (workflow "Board render"). Voices + mix.wav are NOT
+in git (out/ ignored): a new container must re-read voices (engine/voice/setup.mjs --vox, then tools/svg2d/read-lines.py lines.json
+out/legend-changeling/voice; L01 uses the "say" map) and re-run cg-mix.mjs, or fetch them from the farm branch (voices are committed there).
+NEXT, in order: 1 fetch the farm artifact (board.mp4 with captions), mux mix.wav (-c:v copy); 2 precheck per part
+(`node tools/svg2d/precheck.mjs --scene storyboards/series/legend/changeling/cg.mjs --video <mp4> --lib tools/svg2d/lib/legend-changeling-people.mjs`);
+3 Sol check per part on Jonny's PC (RC; the Adze threads are done with the PC as of 02:50 Berlin; coordinate with them anyway), one fix round
+per part; 4 final on the farm, speed.mjs (1.08x), ONE subtitled version; 5 show Jonny with post pack (#folklore #animation #changeling)
++ the timestamps of new sounds; 6 improvement loop.
+OPEN (known, for the fix round): 22b mother's limb stretched; 29a pop at u~0.17 (seated_hob -> skeleton lunge); I10 baby face less turned
+than ref 5; bonnet spot in 30 (430,1770) is a builder guess; jig arms stiff vs ref 3; dog hackles saw-like; cg-cry-far weak; fire bed
+barely audible (-62 dBFS at 0.06); cradle creak times vs the rock swing; ARM_POP warns in 5, 10a/b, 11a, 17, 22a/b, 27, 28b.
+Part 2 cost: see get_session for this thread.
+
 ## HAND-OFF to part 2 (4 Dec ~01:45 Berlin; part 1 thread hit 306k context, rule = hand over at 200k)
 Part 2 thread "Finish Changeling folklore video" does, in order:
 1. T2a again (Sonnet, fresh) from DESIGN-SETS.md section 7 T2a, STARTING from the WIP lib: fix the list in the T2a WIP line
