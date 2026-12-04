@@ -15,7 +15,7 @@ const n = (v) => Math.round(v * 100) / 100;
 const E = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
 const ramp = (u, a, b) => E((u - a) / (b - a));
 const kf = (k, v) => { if (v <= k[0][0]) return k[0][1]; for (let i = 0; i < k.length - 1; i++) if (v <= k[i + 1][0]) return k[i][1] + (k[i + 1][1] - k[i][1]) * (v - k[i][0]) / (k[i + 1][0] - k[i][0]); return k[k.length - 1][1]; };
-const cap = (ph) => ({ x: 540, y: 420, width: 940, ph });
+const cap = (ph) => ({ x: 540, y: 220, width: 940, ph });   // B6 #4: y 220 = above the card players' faces and Mike's eyes through the whole push
 
 // ---- S01 + S02: one continuous take. Lib push keys (frames) [[0,0],[36,.038],[84,.075]] played to frame 54 = 0.0519 at 1.80 s.
 const G = [535, 960];                        // aim: just left of the glass centre (597, 960) so the nose (410, 846) stays in frame for the sniff
@@ -29,16 +29,19 @@ function take(t, x) {
   const gx = FOCUS[0] + k * (G[0] - FOCUS[0]), gy = FOCUS[1] + k * (G[1] - FOCUS[1]);
   const D = [w * (C0[0] - gx), w * (C0[1] - gy)];
   const L = Object.fromEntries(b1Layers(t).map((l) => [l.id, l.svg]));
+  // B6 #3: the lib draws the chin spill (puddle + green haze, group with an opacity) at x 498 under Mike's mouth; move it +99 to sit under the glass (cx 597) that takes the pour
+  L["b1-glass"] = L["b1-glass"].replace(/<g opacity="/, '<g transform="translate(99 0)" opacity="');
   // Mike's bubble phase shifted so one bubble swells and pops at 3.20 (lib loop pops at frame 39 of 48)
   const M = b1Layers(t + 39 / 30).find((l) => l.id === "b1-mike").svg;
-  // Tony's can + stream: stream retracts upward 2.30-2.55 (clip strip x 595-630), then the arm lifts out the top right 2.40-2.90
-  const cut = t >= 2.55 ? -2000 : 945 - 150 * ramp(t, 2.3, 2.55), lift = ramp(t, 2.4, 2.9);
+  // Tony's can + stream: the stream retracts along its own path into the can 2.30-2.55 (dash length 1 -> 0; B6 #5: no stub left), the arm lifts out the top right 2.40-2.90
+  const lift = ramp(t, 2.4, 2.9), Lr = t >= 2.3 ? 1 - ramp(t, 2.3, 2.55) : 1;
   const drip = t > 2.4 && t < 2.62 ? `<ellipse cx="612" cy="${n(930 + (t - 2.4) * 120)}" rx="${n(7 * (1 - (t - 2.4) / 0.3))}" ry="${n(10 * (1 - (t - 2.4) / 0.3))}" fill="#B9EA7F" stroke="#2B1B16" stroke-width="2"/>` : "";
+  let P = L["b1-pour"];
+  if (Lr < 1) P = Lr < 0.03 ? P.replace(/<path d="[^"]*" pathLength="1"[^>]*stroke-dasharray="1 2"[^>]*\/>/g, "") : P.replaceAll('stroke-dasharray="1 2"', `stroke-dasharray="${n(Lr)} 2"`);
   // sniff 2.80-3.10: nose 1.0 -> 1.12 -> 1.0 (a copy of the lib's tomato nose scaled about its centre; lib has no nose twitch)
   const sn = t > 2.8 && t < 3.1 ? 1 + 0.12 * Math.sin((t - 2.8) / 0.3 * Math.PI) : 1;
   const nose = sn > 1.002 ? `<g transform="rotate(-12 410 846)"><ellipse cx="410" cy="846" rx="${n(56 * sn)}" ry="${n(50 * sn)}" fill="#CA503F" stroke="#2B1B16" stroke-width="5.2"/><ellipse cx="${n(398 - 4 * (sn - 1))}" cy="831" rx="${n(22 * sn)}" ry="${n(11 * sn)}" fill="#E3706A" transform="rotate(-14 398 831)"/></g>` : "";
-  const cid = "p1cp" + Math.round(t * 1000);
-  const pour = `<clipPath id="${cid}"><path d="M-2000,-2000H598V3000H-2000Z M626,-2000H3000V3000H626Z M598,-2000H626V${n(cut)}H595Z"/></clipPath><g transform="translate(${n(260 * lift)} ${n(-620 * lift)})"><g clip-path="url(#${cid})">${L["b1-pour"]}</g></g>` + drip;
+  const pour = `<g transform="translate(${n(260 * lift)} ${n(-620 * lift)})">${P}</g>` + drip;
   const body = ["b1-wall", "b1-fixtures", "b1-stove", "b1-flakes", "b1-table", "b1-stools", "b1-bar"].map((i) => `<g id="${i}">${L[i]}</g>`).join("")
     + `<g id="b1-mike">${M}${nose}</g><g id="b1-glass">${L["b1-glass"]}</g>` + pour;
   return `<g transform="scale(${SOL})"><g transform="translate(${n(D[0])} ${n(D[1])}) translate(${FOCUS[0]} ${FOCUS[1]}) scale(${n(k * 1000) / 1000}) translate(${-FOCUS[0]} ${-FOCUS[1]})">${body}</g></g>`;
