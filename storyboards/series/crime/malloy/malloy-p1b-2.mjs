@@ -205,7 +205,7 @@ shots.push({
 
 // ================================================================ S18 33.79-36.52 the warmest place he had (A7 aimed on the end stool, dolly 0 -> 0.07)
 // A7 eye with the aim moved so the end stool sits left of centre and the other stools stay in frame; +x of the room runs to the screen LEFT here.
-const C18 = [0.2, 1.45, 4.4], T18 = [1.0, 1.3, 1.6], F18 = 950, K18 = mkCam(C18, T18, F18);
+const C18 = [0.2, 1.45, 4.4], F18 = 950, T18 = aimAt(C18, [1.0, 1.3, 1.6], F18, [2.2, 0.76, 2.15], [300, 1150]), K18 = mkCam(C18, T18, F18);   // FIX B6: the end stool seat lands at (300, 1150), not at the screen edge
 const D18 = Math.hypot(2.2 - C18[0], 1.0 - C18[1], 1.5 - C18[2]);
 shots.push({
   id: "18", at: 33.79, end: 36.52, cap: undefined,
@@ -213,7 +213,7 @@ shots.push({
     const f = 0.07 * E(u / 2.73), fw = [K18.f[0], K18.f[1], K18.f[2]], K = { ...K18, C: [C18[0] + fw[0] * f * D18, C18[1] + fw[1] * f * D18, C18[2] + fw[2] * f * D18] };
     const SEAT = 1.55, wk = ramp(u, 0.11, 1.2), climb = u - 1.21;
     const mikeActor = {
-      at: [lerp(-0.5, 2.2, wk), 0, 3.0 - 0.0 * wk], sort: [lerp(-0.5, 2.2, wk), 0, lerp(3.0, 2.2, wk)], bias: -0.05,
+      at: [lerp(-0.5, 2.2, wk), 0, lerp(3.0, 2.05, wk)], sort: [lerp(-0.5, 2.2, wk), 0, lerp(3.0, 2.2, wk)], bias: -0.05,   // FIX B6: the figure origin ends 0.1 m in front of the stool so the seated pelvis lands on it
       draw: ({ S, k }) => {
         const kk = k * HM.mike, yaw = u < 0.11 ? 270 - 180 * 0 : 270 - 90 * ramp(u, 1.0, 1.3);
         let p;
