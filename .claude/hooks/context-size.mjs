@@ -40,9 +40,10 @@ try {
     const k = Math.round(ctx / 1000);
     console.log(
       `CONTEXT ${k}k (report line ${Math.round(LINE / 1000)}k, docs/rules/cost.md "The report"): every step now re-reads ${k}k. ` +
-      `Before more work: write the report (NOTES.md STATE block: decisions, open items, files + line ranges, cost so far ` +
-      `from get_session), then run the rest of the phase from the report as cost.md says, not from this conversation. ` +
-      `At 200k this thread may not start new agents (agent-context.mjs), so write the report before then.`
+      `Launch nothing new now. Let running agents land, push, then write the ONE hand-off block (replaces the NOTES.md ` +
+      `STATE block, old one under ## HISTORY; < 8 KB: decisions, files + line ranges, OPEN list, next 3 steps, nothing ` +
+      `running) and ask for the next thread at the phase boundary (cost.md "Write first, read slices, small images" 5-6). ` +
+      `At 200k this thread may not start new agents (agent-context.mjs).`
     );
   }
 } catch { /* never block a turn */ }

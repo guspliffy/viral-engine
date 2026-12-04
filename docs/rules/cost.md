@@ -115,7 +115,8 @@ alone saves nothing, because the thread still re-reads its chat; the saving come
   each Sol round's fix list, the delivery pack. The helper starts from the report + the phase card below and the
   files it names, never the conversation. It writes the spec, list or pack to files and returns under 40 lines. The
   director spawns the builders and Fable with what the helper wrote, and a fresh helper reviews their sheets.
-- **The report** is the `STATE` block at the top of the clip's `NOTES.md`, at most ~60 lines: phase, Jonny's
+- **The report** is the `STATE` block at the top of the clip's `NOTES.md` (one block, replaced, not appended: "Write
+  first, read slices, small images" rule 6), at most ~60 lines: phase, Jonny's
   decisions (with time), open items, files with line ranges, cost so far (`get_session` cost_usd + context size),
   next step. Written at each phase end and whenever the context guard fires. Builders and helpers read it, not the
   thread.
@@ -329,8 +330,26 @@ The rules (`.claude/hooks/agent-context.mjs` enforces them; `tools/hooks/selftes
    Jonny then finds; +~10k per check), 512 px sheets (too small for hands and faces), computed checks only
    (luminance, size, position already exist in precheck; they don't see a wrong pose).
 
-Judge on the next two videos: no builder ends without a commit, thread first replies under ~60k, threads per video
-4-5, cost per video at or below Adze/Changeling ($91-94).
+5. **Hand off only at a phase boundary, with nothing running.** A hand-off pays only when the new thread starts much
+   smaller than the old one ends (start 140k: ~60 steps to pay back the restart; start 50k: ~10;
+   `/mnt/project-files/cost/report-2026-12-04-rule-cause-effect.md`). Today's mid-phase hand-offs left builders
+   running in the old container: the old thread was woken by each of them at 165-220k, the new one polled git and
+   relaunched, two directors ran at once. So: past 150k launch nothing new; let running agents land; push; write ONE
+   hand-off; then ask for the next thread. Working threads a video: story -> design (look lock, designs, one Fable
+   check, one fix round) -> board + render + delivery; covers and the loop in a small thread.
+6. **One hand-off block, written once.** The 150k note means "write the hand-off now", not a report plus a later
+   hand-off plus an update. It REPLACES the previous `## STATE` block (move the old one under `## HISTORY` at the
+   bottom; never read at a thread start), stays under 8 KB / ~60 lines and holds: decisions with time, files + line
+   ranges, OPEN list, the next 3 steps, and "nothing running" (or the exact agents still running and where they push).
+7. **Builders in one foreground batch.** Launch the 3-4 builders of a batch in ONE message with
+   `run_in_background: false`: they run in parallel and the director gets one wake with all reports, instead of two
+   wakes per builder (most after the 5-minute cache expired, each re-writing 150-200k).
+8. **Design ends at the fix round.** Fix items still OPEN after the one fix round go into the board brief as known
+   issues, not a second design round in the next thread, unless Jonny asks (Tokoloshe ran design fixes in threads 4-7,
+   Malloy Mike r1-r5 over 3 threads).
+
+Judge on the next two videos: no builder ends without a commit, thread first replies under ~60k, 4 threads a video
+(story, design, board + delivery, covers), cost per video at or below Adze/Changeling ($91-94), aiming at $55-70.
 
 ## The trial
 
