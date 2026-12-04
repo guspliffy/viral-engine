@@ -38,3 +38,9 @@ Next builders: read BOARD-CONTRACT.md, this file, your spec slice, then WRITE. L
 - Set heights in hh: mike 3.45, tony 3.7, red 4.6, undertaker 5.0, fruit 3.5, plain 3.9. True heights m: Mike 1.62, Tony 1.70, Red 1.85, Undertaker 1.92, Fruit 1.66. k_px_per_hh = (K.f3 / depth) * trueHeight_m / setHH.
 - Mike's mitten glass: hands.R = {pose: "grip", glass: {w, h, fill}}, drawn at hand*k/280*1.55; w 130 h 170 ~ 0.34 hh. Seat 0.76 m, bar top 1.07 m. Slump = local copy of slumpPose (scenes/malloy-mike-sheet.mjs 100-108).
 - Faces: Red grin|off|cold|freeze (cold takes look [x,y]); Undertaker "lit"; Tony glare|grim|scheme. PROP_INFO has w, h, hero, grip (propPolicy hero 520 px, propWhiskey 420, propTurpentine 260). Contacts: heldProp / gripTarget (lib/contacts.mjs), handOf(ch, pose, at, "R") in kit/body.mjs.
+
+## Bar P2a + park S31 (from builder p2a)
+- Cameras: S22 camFor("A7m"), S23 A13s23, S24 A1m, S25 A13s25, S26 A1n, S28 A2c, S29 A4L, S30 BARCAM.A12 (dolly 0.08 = {...K, C: C + f*0.08*d0}); S27 has no id: mkCam([1.6, 1.40, 0.45], [1.4, 1.30, 3.5], 900) (bar lib exports mkCam). barSet draws its own background + vignette and depth-sorts actors.
+- S31: snowPark(CAM.D0, t, {drawMikeAt: ctx => svg, bucket: {tip: 0}, drawBowlerGround}); ctx {K, head, boots, hat, t}; parkMikeFlat is local to the out lib -> local helper for the falling Mike.
+- Figure scale: head+hat ~ 1.32 k px (k ~ head px / 1.32). Yaw 90 faces screen right. Hands: solve hands.X.at against Jp.wristX px by finite-difference Newton. Props: translate(x y) scale(target px / PROP_INFO[name].w), anchored at the base. propTapeMeasure lies flat: the 3 cm hanging strip is a local helper. Eye lines: pose.expr = {s, look: [dx, dy]}.
+- P2a S22-S31 also TO REDO (builder died reading).
