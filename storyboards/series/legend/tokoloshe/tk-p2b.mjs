@@ -70,7 +70,7 @@ const s19 = (u, x) => {
   { const gj = TP.joints(gogoCh, TP.pose("gogo", "catch", T, { seatY: 99 }), info.gogoAt).Jp; K.face(gj.head[0], gj.head[1], 80); }
   return K.page(K.compose(r, people + cre, ""));
 };
-push({ id: "19", at: 51.30, end: 54.30, fn: s19, cap: cap(300, "She jumped to gogo's bed.|The one it couldn't climb."),
+push({ id: "19", at: 51.30, end: 54.30, fn: s19, cap: cap(690, "She jumped to gogo's bed.|The one it couldn't climb."),
   cam: (u, x) => camBox([0, 0, 1080, 1920], [120, 200, 1020, 1800], x.K.E(u / 3)) });
 
 // ====================================================================== SHOTS 20-22, 24: GOGO-LOW (floor level, bed side, k 7): the pair "hold" seated mid-bed, the creature in front
@@ -112,7 +112,7 @@ const s21 = (u, x) => {
   const gj = K.TP.joints(K.TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), K.TP.pose("gogo", "hold", T, { seatY: 99 }), pi.gogoAt).Jp; K.face(gj.head[0], gj.head[1], 90);
   return K.page(K.compose(r, pi.svg + pi.stone + cre, ""));
 };
-push({ id: "21", at: 57.90, end: 59.50, fn: s21, cap: cap(420, "Then it stopped|jumping."),
+push({ id: "21", at: 57.90, end: 59.50, fn: s21, cap: cap(240, "Then it stopped|jumping."),
   cam: (u, x) => camBox([0, 0, 1080, 1920], [80, 280, 1000, 1916], x.K.lin(u / 1.6)) });
 
 // ====================================================================== SHOT 22   59.50-61.90  (L21; the creature drags a brick out from under gogo's bed; the corner sinks)
@@ -215,6 +215,6 @@ const s24 = (u, x) => {
   K.face(gj.head[0], gj.head[1], 90);
   return K.page(K.compose(r, pair + brick + cre, ""));
 };
-push({ id: "24", at: 63.10, end: 65.30, fn: s24, cap: cap(420, "One... then|another."),
+push({ id: "24", at: 63.10, end: 65.30, fn: s24, cap: cap(350, "One... then|another."),
   cam: (u, x) => { const b = camBox([6.4, 11.2, 1073.6, 1908.8], [100, 180, 1000, 1780], x.K.E((u - 1.5) / 0.7));
     return { z: b.z, cx: b.cx, cy: b.cy - jolt(u, [[1.30, 16, 0.18]], [[1.48, 5, 0.30]]) }; } });
