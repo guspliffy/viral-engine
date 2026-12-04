@@ -28,6 +28,7 @@
 //                       · at.arm {x0,x1 at y 150} the mother's sleeve comes in from the top edge. o.slots = true draws the slot boxes (sheet only).
 //                       returns { back, front, light, at }
 import * as LK from "./legend-changeling-look.mjs";
+import * as CS from "./legend-changeling-sets.mjs";
 const { M, W, H, n, lerp, clamp, hash, mix, INK } = LK;
 
 let ID = 0;
@@ -36,6 +37,8 @@ const nid = (p) => `cso${p}${ID++}`;
 const f1 = (v) => n(v);
 const D = (pts) => "M" + pts.map((p) => `${f1(p[0])},${f1(p[1])}`).join("L") + "Z";
 const cut = (pts, seed, amp = 3, per = 50) => LK.wob(pts, seed, amp, per).map((p) => [p.x, p.y]);
+// the interior cradle IS the CS wicker cradle (one design in every shot), seen dark in the lower foreground: no callback = CS.prop("cradle"); o.cradle === false = the flat placeholder
+const csCradle = (box, k0, topY) => { const cx = (box[0] + box[2]) / 2, id = nid("cb"); return `<clipPath id="${id}"><rect x="${box[0]}" y="${box[1]}" width="${box[2] - box[0]}" height="${box[3] - box[1]}"/></clipPath><g clip-path="url(#${id})">` + CS.prop("cradle", cx, topY + 86 * k0, k0, { thread: false }, 0) + `<rect x="${box[0]}" y="${box[1]}" width="${box[2] - box[0]}" height="${box[3] - box[1]}" fill="${M.cradleSh}" opacity=".5"/></g>`; };
 const RECT = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 // a colour key at another stop of the mood scale (a light of the film is never re-coloured, only read at another beat)
 const stopOf = (key, th) => { const old = LK.threat(); LK.mood(th); const v = M[key]; LK.mood(old); return v; };
@@ -182,6 +185,7 @@ export function ratWindow(c, t, o = {}) {
   // the foreground: the cradle hood, dark, from CS (callback) or a flat placeholder
   let F = "";
   if (typeof o.cradle === "function") F += o.cradle(cradleBox);
+  else if (o.cradle !== false) F += csCradle(cradleBox, 12, 1380);
   else F += shape([[0, 1920], [0, 1700], [90, 1480], [270, 1370], [470, 1400], [600, 1560], [660, 1920]], M.cradleSh, { seed: sd + 40, ink: 5, ten: 0.5, shade: M.wickerS, off: 12, extra: LK.dabs([0, 1370, 660, 1920], 50, sd + 41, [M.wickerS, M.cradleSh], 60, 8, 0.4) });
   L += rw.light + LK.lightBlobs((vx0 + vx1) / 2, vy1 + 60, [420, 280], M.moonsq, [0.05 * cold, 0.08 * cold], sd + 45, 0.35) + LK.lightBlobs(150, 1500, [320, 200], M.fireGlow, [0.07, 0.09], sd + 46, 0.8);
   return { back: B + Fr, front: F, light: L, at: { view: VB, opening: IB, sillY: vy1, latch: { x: f1(lx - 70), y: f1(ly) }, cradle: cradleBox, k, lights: rw.at.lights } };
@@ -239,6 +243,7 @@ export function halfDoor(c, t, o = {}) {
   // the cradle at lower left (CS callback; a flat dark hood otherwise)
   const cradleBox = [0, 1380, 420, 1920];
   if (typeof o.cradle === "function") F += o.cradle(cradleBox);
+  else if (o.cradle !== false) F += csCradle(cradleBox, 8, 1430);
   else F += shape([[0, 1930], [0, 1640], [60, 1480], [200, 1400], [340, 1440], [400, 1580], [420, 1930]], M.cradleSh, { seed: sd + 25, ink: 5, ten: 0.5, shade: M.wickerS, off: 10, extra: LK.dabs([0, 1400, 420, 1930], 40, sd + 26, [M.wickerS, M.cradleSh], 50, 8, 0.4) });
   // light: day through the opening onto the leaf rail + the floor, the relit fire (250 px, behind camera) warm at the left
   L += LK.lightBlobs((ox0 + ox1) / 2, oy1 + 90, [420, 280], M.moon, [0.05, 0.07], sd + 30, 0.25);

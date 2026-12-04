@@ -114,44 +114,45 @@ export function ironState(step = 0, tl = 0) {
 // ------------------------------------------------------------------ PROPS (local u, origin per header; strokes in px)
 const PR = {};
 const P2 = (x, y, k) => (a, b) => [x + a * k, y + b * k];
-// ---- the wicker cradle on rockers (ONE design in every shot): ref 2 hood on two rockers
+// ---- the WICKER HOODED cradle on rockers (ONE design in every shot): ref 2. Tall egg hood, dark diamond-lattice inner back, thick orange rim tube with binding bands every 4.4 u,
+//      bedding in the bowl, herringbone front panel, two rockers. Origin = bottom centre of the rockers, 52 wide x 86 tall.
 PR.cradle = (x, y, k, st = {}, t = 0) => {
-  const part = st.part ?? "all", seed = st.seed ?? 3, rock = (st.rock ?? 0) * Math.PI / 180, P0 = P2(0, 0, k), ink = inkW(6, k), hoodOn = st.hood !== false;
+  const part = st.part ?? "all", seed = st.seed ?? 3, rock = (st.rock ?? 0) * Math.PI / 180, ink = inkW(6, k), hoodOn = st.hood !== false;
   const rot = (a, b) => { const c = Math.cos(rock), s = Math.sin(rock); return [x + (a * c - b * s) * k, y + (a * s + b * c) * k]; };   // rock about the rocker contact
   const PL = (arr) => arr.map(([a, b]) => rot(a, b));
-  const hoodPts = [[-17, -12], [-25, -20], [-26.5, -38], [-24, -60], [-15, -79], [0, -86], [15, -79], [24, -60], [26.5, -38], [25, -20], [17, -12], [0, -10]];
-  const bodyOut = PL(hoodPts), lat = [];
+  const egg = (sx, sy, N = 40) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, sn = Math.sin(a), wf = 1 - 0.2 * Math.max(0, -sn) + 0.05 * Math.max(0, sn); return [26 * sx * Math.cos(a) * wf, -49 + 37 * sy * sn]; });
+  const outer = egg(1, 1), inner = egg(0.83, 0.9), tube = (pts, w, col, a = 1) => `<path d="${smooth(PL(pts), 0.5)}" fill="none" stroke="${col}" stroke-width="${n(w * k)}" stroke-linejoin="round" opacity="${a}"/>`;
   let s = "";
   if (part !== "front") {
-    // rockers: two curved feet under the bowl (front elevation: two blocks with a swept bottom)
-    [-1, 1].forEach((sx, i) => { s += shape(PL([[sx * 22 - 3.4, -11], [sx * 22 + 3.4, -11], [sx * 22 + 3.4, -2], [sx * 22 + 2.2, 0], [sx * 22 - 2.2, 0], [sx * 22 - 3.4, -2]]), M.wickerS, M.wickerBack, INK, seed + i, { raw: true, ink: inkW(4, k), np: 1 }); });
-    s += line(PL([[-27, -9.5], [0, -7], [27, -9.5]]), M.wickerS, 2.4 * k, 1) + line(PL([[-27, -9.5], [0, -7], [27, -9.5]]), INK, 0.7);
-    // the hood: outside shape, inner back (dark cane) with the diamond weave, bedding in the bowl
-    let w = "";
-    const sp = Math.max(5, 1.5 * k);
-    for (let i = -30; i < 32; i++) { const a = rot(i * 3.2 - 40, -4), b = rot(i * 3.2 + 40, -92); w += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.wickerBack}" stroke-width="${n(Math.max(0.8, 0.28 * k))}" opacity=".62"/>`; const c = rot(i * 3.2 + 40, -4), d = rot(i * 3.2 - 40, -92); w += `<path d="M${n(c[0])},${n(c[1])} L${n(d[0])},${n(d[1])}" stroke="${M.wickerBack}" stroke-width="${n(Math.max(0.8, 0.28 * k))}" opacity=".62"/>`; }
-    w += LK.dabs(bbox(bodyOut), 20, seed + 11, [M.wickerS, M.wicker], 4 * k, 0.9 * k, 0.28);
-    s += shape(bodyOut, M.wickerS, M.wickerBack, INK, seed, { raw: true, smooth: true, ink, np: 3, pa: 0.5, in: w });
-    // bedding in the bowl (the changeling / baby sits on it)
-    s += shape(PL([[-21, -22], [-24, -30], [-22, -44], [-8, -52], [8, -52], [22, -44], [24, -30], [21, -22], [0, -18]]), M.pad, M.cradleSh, INK, seed + 5, { raw: true, smooth: true, ink: inkW(3, k), np: 2 });
-    // hood rim: thick wicker tube over the hood outline + bindings
-    const rim = PL([[-24.5, -42], [-25.2, -60], [-15, -79], [0, -85], [15, -79], [25.2, -60], [24.5, -42]]);
-    s += `<path d="${smooth(rim, 0.45).replace(/Z$/, "")}" fill="none" stroke="${INK}" stroke-width="${n(4.3 * k + 2 * ink / 2)}" stroke-linecap="round"/><path d="${smooth(rim, 0.45).replace(/Z$/, "")}" fill="none" stroke="${M.wicker}" stroke-width="${n(4 * k)}" stroke-linecap="round"/><path d="${smooth(rim.map((p) => [p[0] - k * 0.5, p[1] - k * 0.2]), 0.45).replace(/Z$/, "")}" fill="none" stroke="${M.wickerS}" stroke-width="${n(1.1 * k)}" stroke-linecap="round" opacity=".7"/>`;
-    for (const [a, b, r] of [[-25, -50, 0], [-23, -68, 0.5], [-9, -83, 1], [9, -83, -1], [23, -68, -0.5], [25, -50, 0]]) { const c = rot(a, b); s += shape(ell(c[0], c[1], 2 * k, 3.6 * k, seed + a, 10, 0.04, (r * 0.5) - rock), M.wickerS, M.wicker, INK, seed + b, { raw: true, smooth: true, ink: inkW(3, k), np: 1, pa: 0.6 }); }
+    // rockers: two curved feet under the bowl, swept bottom
+    s += shape(PL([[-26, -9], [26, -9], [27, -4], [20, 0], [-20, 0], [-27, -4]]), M.wickerS, M.wickerBack, INK, seed, { raw: true, smooth: true, ink: inkW(4, k), np: 1 });
+    // the hood: shell, then the inner back = dark cane with the diamond lattice (23 px weave at X)
+    const cl = uid("cl"); let lat = "";
+    const step = 3.2; for (let i = -14; i <= 14; i++) { const a = rot(i * step - 30, -10), b = rot(i * step + 30, -90), c = rot(i * step + 30, -10), d = rot(i * step - 30, -90);
+      lat += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}M${n(c[0])},${n(c[1])}L${n(d[0])},${n(d[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.9, 0.34 * k))}" opacity=".85"/>`; }
+    lat += LK.dabs(bbox(PL(inner)), 26, seed + 11, [M.wickerBack, M.wickerS], 5 * k, 1.2 * k, 0.4);
+    s += tube(outer, 3.2, M.wickerS) + `<clipPath id="${cl}"><path d="${smooth(PL(inner), 0.5)}"/></clipPath><path d="${smooth(PL(inner), 0.5)}" fill="${M.wickerBack}"/><g clip-path="url(#${cl})">${lat}<path d="${smooth(PL(inner.map(([a, b]) => [a + 5, b - 2])), 0.5)}" fill="none" stroke="${INK}" stroke-width="${n(4 * k)}" opacity=".28"/></g>`;
+    // bedding in the bowl
+    s += shape(PL([[-21, -20], [-22, -29], [-19, -40], [-8, -45], [8, -45], [19, -40], [22, -29], [21, -20], [0, -17]]), M.pad, M.cradleSh, INK, seed + 5, { raw: true, smooth: true, ink: inkW(3, k), np: 2 });
+    // the rim tube round the whole hood: ink edge, orange body, lit stripe, binding bands every 4.4 u
+    s += tube(outer.map(([a, b]) => [a * 0.915, -49 + (b + 49) * 0.95]), 4.7, INK) + tube(outer.map(([a, b]) => [a * 0.915, -49 + (b + 49) * 0.95]), 4.0, M.wicker);
+    s += tube(outer.map(([a, b]) => [a * 0.915 - 0.9, -49 + (b + 49) * 0.95 - 0.5]), 1.0, M.wickerS, 0.55);
+    const N = 22; for (let i = 0; i < N; i++) { const a = (i + 0.5) / N * Math.PI * 2, sn = Math.sin(a), wf = 1 - 0.2 * Math.max(0, -sn) + 0.05 * Math.max(0, sn), px = 26 * 0.915 * Math.cos(a) * wf, py = -49 + 37 * 0.95 * sn;
+      if (py > -28) continue; const c = rot(px, py), tx = -Math.sin(a) * 26 * 0.915, ty = Math.cos(a) * 37 * 0.95, tl = Math.hypot(tx, ty), nx = ty / tl, ny = -tx / tl, w = 2.9, p0 = rot(px + nx * w, py + ny * w), p1 = rot(px - nx * w, py - ny * w);
+      s += `<path d="M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}" stroke="${INK}" stroke-width="${n(2 * k * 0.9 + 1.5)}" stroke-linecap="round"/><path d="M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}" stroke="${M.wicker}" stroke-width="${n(1.9 * k * 0.9)}" stroke-linecap="round"/><path d="M${n(c[0] - 0.4 * k)},${n(c[1])}l${n(0.3 * k)},${n(0.3 * k)}" stroke="${M.wickerS}" stroke-width="${n(0.7 * k)}"/>`; }
     // thread + scissors (hinge at the top of the hood)
-    if (st.thread !== false && hoodOn) { const h = rot(0, -85.5); s += PR.thread(h[0], h[1], k, { len: st.threadLen ?? 6.5, knot: st.knot ?? 0, sway: st.turn ?? 0 }, t); const hr = (st.threadLen ?? 6.5); s += PR.scissors(h[0], h[1] + (hr + 9) * k, k, { turn: st.turn ?? 0, heat: st.heat ?? 0, hang: true, open: 38, tl: st.tl ?? 0 }, t); }
+    if (st.thread !== false && hoodOn) { const h = rot(0, -86); s += PR.thread(h[0], h[1], k, { len: st.threadLen ?? 5.5, knot: st.knot ?? 0, sway: st.turn ?? 0 }, t); const hr = (st.threadLen ?? 5.5); s += PR.scissors(h[0], h[1] + (hr + 6) * k, k, { turn: st.turn ?? 0, heat: st.heat ?? 0, hang: true, open: 38, tl: st.tl ?? 0 }, t); }
   }
   if (part !== "back") {
-    // front of the bowl: the sweeping front panel, the front rim (one tube), the herringbone strip along the bottom
-    const front = PL([[-25.5, -26], [-26.5, -32], [-25, -38], [-12, -42], [0, -43], [12, -42], [25, -38], [26.5, -32], [25.5, -26], [24, -12], [17, -11], [0, -9.5], [-17, -11], [-24, -12]]);
-    let w = "";
-    for (let i = -12; i <= 12; i++) { const a = rot(i * 4.2, -39), b = rot(i * 4.2 + 3, -13); w += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.8, 0.5 * k))}" opacity=".6"/>`; }
-    for (let r = 0; r < 4; r++) for (let i = -11; i <= 11; i++) { const a = rot(i * 2.3, -11.6 - r * 1.35 * 0), c = rot(i * 2.3 - 1.1, -13.2 + 0), d = rot(i * 2.3 + (i % 2 ? 1.1 : -1.1), -10.6); if (r === 0) w += `<path d="M${n(c[0])},${n(c[1])} L${n(d[0])},${n(d[1])}" stroke="${INK}" stroke-width="${n(Math.max(0.8, 0.35 * k))}" opacity=".5"/>`; }
+    // front of the bowl: the sloping front panel with the herringbone strip (ref 2 foot), over the baby's lower edge
+    const front = PL([[-24, -22], [-25.5, -27], [-18, -31], [0, -33], [18, -31], [25.5, -27], [24, -22], [22, -12], [14, -10], [0, -9.4], [-14, -10], [-22, -12]]);
+    let w = ""; for (let r = 0; r < 2; r++) for (let i = -12; i <= 12; i++) { const c = [i * 1.95, -16.5 - r * 4.6], dir = (i + r) % 2 ? 1 : -1, a = rot(c[0] - 0.8, c[1] + 2 * dir), b = rot(c[0] + 0.8, c[1] - 2 * dir);
+      w += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.9, 0.5 * k))}" stroke-linecap="round" opacity=".85"/>`; }
     s += shape(front, M.wicker, M.wickerS, INK, seed + 20, { raw: true, smooth: true, ink, np: 3, pa: 0.5, in: w });
-    const fr = PL([[-26, -36], [-18, -40.5], [0, -42.5], [18, -40.5], [26, -36]]);
-    s += `<path d="${smooth(fr, 0.45).replace(/Z$/, "")}" fill="none" stroke="${INK}" stroke-width="${n(4.5 * k)}" stroke-linecap="round"/><path d="${smooth(fr, 0.45).replace(/Z$/, "")}" fill="none" stroke="${M.wicker}" stroke-width="${n(3.8 * k)}" stroke-linecap="round"/>`;
-    for (const a of [-18, -6, 6, 18]) { const c = rot(a, -41 + (Math.abs(a) > 10 ? 1 : 0)); s += shape(ell(c[0], c[1], 1.7 * k, 3 * k, seed + a, 10, 0.04, -rock), M.wickerS, M.wicker, INK, seed + a * 3, { raw: true, smooth: true, ink: inkW(3, k), np: 1 }); }
-    if (st.warm) { const q = PL([[-26.5, -32], [-24, -50], [-18, -42], [-18, -22]]); s += `<path d="${D(q)}" fill="${M.wallWarm}" opacity="${n(0.4 * st.warm)}"/>`; }   // the fire cut on the hearth side
+    const lip = [[-25.5, -27], [-16, -31.2], [0, -33], [16, -31.2], [25.5, -27]];
+    s += tube(lip, 4.6, INK) + tube(lip, 3.9, M.wicker) + tube(lip.map(([a, b]) => [a, b - 1]), 1.0, M.wickerS, 0.5);
+    for (const a of [-18, -6, 6, 18]) { const c = rot(a, -30.5 + Math.abs(a) * 0.1); s += `<path d="M${n(c[0])},${n(c[1] - 2.8 * k)}v${n(5.6 * k)}" stroke="${INK}" stroke-width="${n(2.1 * k + 1.5)}" stroke-linecap="round"/><path d="M${n(c[0])},${n(c[1] - 2.8 * k)}v${n(5.6 * k)}" stroke="${M.wicker}" stroke-width="${n(2.0 * k)}" stroke-linecap="round"/>`; }
+    if (st.warm) { const q = PL([[-26, -27], [-23, -33], [-17, -31], [-18, -14]]); s += `<path d="${D(q)}" fill="${M.wallWarm}" opacity="${n(0.4 * st.warm)}"/>`; }   // the fire cut on the hearth side
   }
   return s;
 };
@@ -315,9 +316,9 @@ export const PROPS = Object.keys(PR);
 // plan planes: (u, v) -> [x, y, h]
 const PLN = { front: (u, v) => [u, 0, v], back: (u, v) => [u, 420, v], gable: (u, v) => [0, u, v], part: (u, v) => [600, u, v], end: (u, v) => [860, u, v], floor: (u, v) => [u, v, 0], sideF: (u, v) => [u, 0, v] };
 const VIEWS = {
-  cradleNight: { C: [230, 300, 105], T: [112, 100, 64], F: 760, cx: 560, cy: 1010, light: "NF", cradleK: 1 },
-  chairWide: { C: [360, 340, 100], T: [60, 110, 66], F: 660, cx: 540, cy: 1000, light: "NF" },
-  latch: { C: [226, 36, 128], T: [226, -60, 112], F: 1250, cx: 540, cy: 960, light: "EM" },
+  cradleNight: { C: [232, 215, 66], T: [150, 120, 54], F: 1250, cx: 560, cy: 1080, light: "NF", cradleK: 1 },
+  chairWide: { C: [430, 330, 100], T: [40, 130, 70], F: 760, cx: 540, cy: 1000, light: "NF" },
+  latch: { C: [232, 100, 126], T: [232, 0, 128], F: 1500, cx: 540, cy: 960, light: "EM" },
   dogCorner: { C: [190, 345, 60], T: [400, 235, 45], F: 520, cx: 540, cy: 1000, light: "FH" },
   bedroom: { C: [830, 175, 100], T: [600, 150, 82], F: 620, cx: 540, cy: 1000, light: "MK", room: "bedroom" },
   kitchenSlit: { C: [625, 135, 95], T: [100, 330, 78], F: 800, cx: 540, cy: 1000, light: "MK", slit: true },
@@ -537,7 +538,7 @@ export function view(name, t = 0, opts = {}) {
         for (const sg of [-1, 1]) { const ar = [[bx + sw * 1.2, 112], [bx + sg * 9 + sw, 118 - sg * 2], [bx + sg * 19 + sw * 2, 128 + sg]].map(([u, v]) => { const p = cam.project(G(u, v)); return [p.x, p.y]; }); extra += `<path d="${LK.taper(ar, 2.6 * s0, 0.8 * s0, 0, 60 + f)}" fill="${M.wallS}" opacity=".92"/>`; } }
       extra += `</g>`; } } }
   const fingers = opts.fingers ?? (name === "cradleNight" || name === "latch" ? 1 : 0);
-  let fg = ""; if (fingers > 0) { const G = (u, v, w) => cam.project([u, v, w]), xs = [203, 212, 221, 231], hs = [1, 1.15, 1.2, 0.95]; xs.forEach((x, i) => { const sp = [[x, -58, 101], [x - 1, -46, 112 * 1 + hs[i] * 3], [x, -30, 119 + hs[i] * 2], [x, -12, 118 + hs[i]], [x + 0.6, -3, 108], [x + 0.8, 1.5, 96], [x + 0.6, 2.5, 88 - hs[i] * 2]].map(([a, b, c]) => { const p = G(a, b, c); return [p.x, p.y]; }), ks = G(x, -30, 118).s;
+  let fg = ""; if (fingers > 0) { const G = (u, v, w) => cam.project([u, v, w]), xs = [203, 212, 221, 231], hs = [1, 1.15, 1.2, 0.95]; xs.forEach((x, i) => { const sp = [[x, -58, 101], [x - 1, -46, 112 * 1 + hs[i] * 3], [x, -30, 119 + hs[i] * 2], [x, -12, 118 + hs[i]], [x + 0.6, -6, 105], [x + 0.7, -3.2, 101.6]].map(([a, b, c]) => { const p = G(a, b, c); return [p.x, p.y]; }), ks = G(x, -30, 118).s;
       fg += `<path d="${LK.taper(sp, 3.6 * ks, 1.8 * ks, 0.8 * ks, 90 + i)}" fill="${M.fingers}" stroke="${INK}" stroke-width="${n(inkW(3, ks))}" stroke-linejoin="round"/>` + `<path d="${LK.taper(sp.map(([a, b]) => [a + 1.1 * ks, b + 0.2 * ks]), 1.2 * ks, 0.8 * ks, 0, 95 + i)}" fill="${M.fingersS}" opacity=".7"/>` + `<path d="${LK.taper(sp.map(([a, b]) => [a - 1.4 * ks, b - 0.2 * ks]), 0.8 * ks, 0.5 * ks, 0, 99 + i)}" fill="${M.moonRim}" opacity=".8"/>`; }); }
   // ---- compose
   const cbp = back;

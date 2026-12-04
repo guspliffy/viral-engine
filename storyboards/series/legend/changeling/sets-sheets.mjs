@@ -77,6 +77,15 @@ x = 6
 for lab, f, box in refs:
     im = Image.open("${REF}" + f).convert("RGB").crop(box); s = min(260 / im.width, 380 / im.height) if im.height > im.width else min(260 / im.width, 380 / im.height); im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s)))); sh.paste(im, (x, 2010)); d.text((x, 2400), lab, fill=(236, 228, 242)); x += 270
 sh.save(O + "props.png")
+# side by side with Sol: ours (left) / ref (right), same size 360 x 640
+pairs = [("cradleNight NF", "changeling-2-frame0.jpg"), ("kitchenSlit MK", "changeling-3-jig.jpg"), ("hearthIron IR", "changeling-4-iron.jpg")]
+vs = Image.new("RGB", (8 + 3 * (720 + 16), 640 + 16), (236, 228, 242))
+for i, (nm, rf) in enumerate(pairs):
+    m = [m for m in meta if m["name"] == nm and not m.get("skipped")]
+    if not m: continue
+    vs.paste(Image.open(m[0]["file"]).convert("RGB").resize((360, 640), Image.LANCZOS), (8 + i * 736, 8))
+    vs.paste(Image.open("${REF}" + rf).convert("RGB").resize((360, 640), Image.LANCZOS), (8 + i * 736 + 360, 8))
+vs.save(O + "sets-vs-sol.png")
 `;
 writeFileSync(`${WORK}compose.py`, py);
 console.log(execFileSync("python3", ["-I", `${WORK}compose.py`], { encoding: "utf8" }));
