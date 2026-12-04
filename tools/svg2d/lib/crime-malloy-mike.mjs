@@ -1,0 +1,335 @@
+// Iron Mike Malloy, crime look (oldcel): the kit skin for Mike (4 Dec 2026). Design: storyboards/series/crime/malloy/DESIGN-PEOPLE.md s3 + design/sol/malloy-1-sheet.png.
+//
+// USAGE
+//   import { mikeCh, mikeSkin, MIKE_FACES } from "./crime-malloy-mike.mjs";
+//   const ch = mikeCh("A");                                  // { name, prop, skin, look: "oldcel" } for drawFigure(ch, pose, at)
+//   drawFigure(ch, { ...stand(t, {}, ch.prop), expr: "sleep" }, { x, y, k: 164, yaw: 45 })
+//   costume   "A" bar coat (default) | "B" charity coat + scarf (set mikeBig) | "C" crushed taped hat + plaster right arm + crutch | "D" bed (C without hat and crutch)
+//   mikeCh(costume, { open: 0..1 (coat parted to the belt, S32-S35), frost: 0..1 (S34-S35), hat: false (no hat), crutch: false, plaster: false, tuck: true })
+//   Set: "mike" (3.45 hh tall, hip 1.2, shoulder 2.28; "mikeBig" for B). One k for everyone; at k 164 Mike is 566 px (615 with hat). Units hh = one bare head height.
+//   Feet: a boot 0.52 hh wide. Hands: the kit mitten (kit/mitten.mjs): poses relax | open | grip | hold | thumbup (+ point, pinch); `hands.X.pose`.
+//   Glass in the hand: hands.X = { pose: "grip", glass: { w: 0.26 hh in px..., h, fill } }  (see mitten.mjs; or heldProp and draw it yourself).
+//   Crutch (C): figure-space, the board puts the wrist on the peg: pad (0.62, 2.12, 0.0), tip (0.97, 0, 0.0) (0.5 hh outside the left foot at stand), peg at 1.45 hh = 0.42 of the way up
+//   (`CRUTCH.peg()` gives the point; hands.L.pose "hold" with at = that point).
+//   Plaster arm (C, D): HIS right forearm, hand R fixed at `o: [0, -0.5, 0.4]` from the shoulder (the board sets hands.R.at = shoulder + that).
+//
+// FACE STATES   pose.expr = "calm" (default) | "sleep" | "sniff" | "wake" | "gulp" | "beam" | "sing" | "shiver" | "chew" | "proud" | "tired"
+//   or an object { s: <state>, a: 0..1 (phase of the state: sniff 0..1 one sniff, shiver 0..1 (< 0.55 squeezed, then beam), chew 0..1 one chew cycle, gulp 0..1 one bob, sleep bubble size),
+//   bubble: 0..1 (sleep: the snore bubble at the nose), bar: true (sleep on the bar: bottom of the cheek flat), dx, dy (px, the hat rattle) }.
+//   pose.talk 0..1 opens the mouth in three shapes (closed, mid, wide); talk is ignored for the closed-mouth states (sleep, gulp, sing, chew). Never pain, fear, anger, a frown.
+//   The kit moves the head (pose.head: yaw, tilt, nod); sleep / slump / nods are pose values, never skin offsets.
+//
+// NOT MIRRORED: button, patches, frayed cuff, plaster keep their body side at any yaw (they hang on HIS left / right, mapped through the yaw).
+import { shape, ink, fine, ell, ticks, dashRow, smooth, n, PAL } from "./oldcel.mjs";
+import { kitEye } from "./kit/face.mjs";
+import { mitten } from "./kit/mitten.mjs";
+
+export const MIKE = {
+  ink: "#2A1B16", skin: "#E78772", skinS: "#BD6057", nose: "#CA503F", noseS: "#A63E32", tuft: "#F0DDC1", cream: "#F4E3C9", pupil: "#38261F",
+  coat: "#754C31", coatS: "#543423", trou: "#594742", trouS: "#3D302F", boot: "#684432", bootS: "#473027", hat: "#744A33", hatS: "#4E3124", band: "#3D2821",
+  shirt: "#90806C", brass: "#D4A45C", patch1: "#90806C", patch2: "#916248", lining: "#F0DDC1", wood: "#B8894A", toggle: "#A47547",
+  coatB: "#6F5E50", coatBS: "#54463C", scarf: "#BA843A", scarfS: "#8D6228", plaster: "#EEE6DB", plasterS: "#C9BFB4", mouth: "#42101A",
+};
+export const MIKE_FACES = ["calm", "sleep", "sniff", "wake", "gulp", "beam", "sing", "shiver", "chew", "proud", "tired"];
+const D2R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u;
+const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
+const hashStr = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 997; };
+const poly = (pts) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
+const lerpP = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+const clipped = (id, pts, inner) => `<clipPath id="${id}"><path d="${poly(smooth(pts, true, 10))}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+const normYaw = (y) => { y = ((y % 360) + 360) % 360; return y > 180 ? y - 360 : y; };
+
+// the crutch in figure space (hh): pad under HIS left armpit, tip 0.5 hh outside the left foot; the peg (the hand) at 1.45 hh
+export const CRUTCH = { pad: [0.62, 2.12, 0], tip: [0.97, 0, 0], len: 2.4, peg(h = 1.45) { const u = h / this.pad[1]; return [this.tip[0] + (this.pad[0] - this.tip[0]) * u, h, 0]; } };
+
+// ================================================================ the head
+function head(c, st) {
+  const k = c.k, ψ = normYaw(c.yaw) * D2R, S = Math.sin(ψ), C = Math.cos(ψ), W = k / 164, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), INK = MIKE.ink;
+  const E = typeof c.expr === "object" && c.expr ? c.expr : { s: c.expr ?? "calm" }, face = MIKE_FACES.includes(E.s) ? E.s : "calm", a = E.a ?? 0, seed0 = 300 + hashStr(c.owner);
+  const nodY = Math.sin((c.nod ?? 0) * D2R) * 0.22 * k, X = c.x, Y = c.y + nodY * 0.4, id = "mk" + String(c.owner).replace(/[^A-Za-z0-9]/g, "_");
+  const sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed: seed0 + (o.seed ?? 0), w, col: INK, ...o });
+  const ln = (pts, w = iw, o = {}) => ink(pts, { w, col: INK, seed: seed0 + 50, ...o });
+  // the skull is an ellipsoid 1.07 x 1.0 x 1.0 hh; a face point = longitude th (0 = straight ahead, + = HIS left), latitude v (hh above the head centre)
+  const Rv = (v) => 0.535 * Math.sqrt(Math.max(0, 1 - (v / 0.5) ** 2));
+  const sp = (th, v, r = 0) => { const t = th * D2R + ψ; return [X + (Rv(v) + r) * Math.sin(t) * k, Y - v * k, Math.cos(t)]; };
+  const fu = (u, v, r = 0) => sp(Math.asin(clamp(u / Math.max(0.05, Rv(v)), -1, 1)) / D2R, v, r);   // a face point by lateral offset u (hh)
+  const vis = (p) => p[2] > 0.08, xy = (p) => [p[0], p[1]];
+  // an item at lateral u: [near-side half-width factor, visible]
+  const wf = (p) => Math.pow(Math.max(0.001, p[2]), 0.25);
+  const sil = { rx: Math.sqrt((0.535 * C) ** 2 + (0.5 * S) ** 2) * k, ry: 0.5 * k };
+  const skullPts = ell(X, Y, sil.rx, sil.ry, 22);
+  const lift = face === "proud" ? 0.04 : 0, up = (v) => v + lift;
+  let s = "";
+  // ---- ears (round, at eye height): far ears behind the skull, a facing ear over it
+  const ears = [];
+  for (const sd of [1, -1]) {
+    const t = sd * 90 * D2R + ψ, f = Math.cos(t), ex = X + 0.565 * Math.sin(t) * k, ey = Y + 0.02 * k, rx = (0.045 + 0.075 * Math.abs(f)) * k, ry = 0.125 * k;
+    if (f < -0.25 && Math.abs(Math.sin(t)) < 0.55) continue;   // wholly behind the skull
+    ears.push({ over: f > 0.45, svg: sh(ell(ex, ey, rx, ry, 12), MIKE.skin, ow * 0.8, { seed: 5 + sd }) + (f > 0.45 ? ln([[ex - rx * 0.3, ey - ry * 0.4], [ex + rx * 0.25, ey], [ex - rx * 0.3, ey + ry * 0.45]], iw * 0.8) : "") });
+  }
+  s += ears.filter((e) => !e.over).map((e) => e.svg).join("");
+  // ---- skull: fill, one hard shade patch away from the lamp (the screen right), outline
+  const shadeP = [];
+  for (let i = 0; i <= 10; i++) { const t = (-0.95 + 2.1 * i / 10); shadeP.push([X + Math.cos(t) * sil.rx, Y + Math.sin(t) * sil.ry]); }
+  for (let i = 10; i >= 0; i--) { const t = (-0.95 + 2.1 * i / 10); shadeP.push([X + Math.cos(t) * sil.rx * 0.8 - sil.rx * 0.12, Y + Math.sin(t) * sil.ry * 0.97]); }
+  s += shape(skullPts, MIKE.skin, { seed: seed0, line: false }) + clipped(id + "s", skullPts, shape(shadeP, MIKE.skinS, { line: false })) + ink(smooth(skullPts, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 });
+  // cheek blush: two round patches, always (the Sol sheet's pink cheeks)
+  for (const sd of [1, -1]) { const p = fu(sd * 0.3, up(-0.13)); if (vis(p)) s += clipped(id + "b" + sd, skullPts, shape(ell(p[0], p[1], 0.1 * k * wf(p), 0.085 * k, 10), mixc(MIKE.skin, "#E85A55", 0.45), { line: false })); }
+  // ---- the chin: ONE off-white mass with 9-12 stubble cuts (frost adds white ticks)
+  {
+    const top = [], bot = [];
+    for (let i = 0; i <= 12; i++) { const th = -66 + 132 * i / 12, v = up(-0.17 + 0.07 * Math.abs(th) / 66 - 0.025 * Math.cos(th * D2R)); top.push(sp(th, v)); bot.push(sp(th, -0.58)); }
+    const pts = [...top, ...bot.reverse()].filter((p) => p[2] > -0.05).map(xy);
+    if (pts.length > 4) {
+      let m = shape(pts, MIKE.tuft, { line: false, seed: seed0 });
+      const cuts = [[-30, -0.27], [-18, -0.35], [-6, -0.31], [8, -0.38], [20, -0.29], [32, -0.34], [-40, -0.36], [42, -0.26], [0, -0.44], [-24, -0.43], [26, -0.43], [12, -0.22]];
+      let d = "";
+      for (const [th, v] of cuts) { const p = sp(th, up(v)), q = sp(th + 3, up(v) - 0.05); if (p[2] > 0.2) d += `M${n(p[0])},${n(p[1])}L${n(q[0] + 0.0)},${n(q[1])}`; }
+      m += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.6, 2.2 * W))}" stroke-linecap="round"/>`;
+      if (E.frost || st.frost) { let f = ""; for (const [th, v] of cuts.slice(0, 7)) { const p = sp(th + 5, up(v) + 0.03); if (p[2] > 0.2) f += `M${n(p[0] - 3)},${n(p[1])}l6,-5`; } m += `<path d="${f}" stroke="#FFFFFF" stroke-width="${n(2.4 * W)}" stroke-linecap="round" fill="none"/>`; }
+      s += clipped(id + "c", skullPts, m);
+    }
+  }
+  // ---- temple tufts under the brim (sparse white, scalloped), then the brows
+  for (const sd of [1, -1]) {
+    const pts = [];
+    for (let i = 0; i <= 5; i++) { const th = sd * (50 + 16 * i / 5 + 6), v = up(0.2 - 0.05 * Math.abs(Math.sin(i * 1.7))); pts.push(sp(th, v, 0.02)); }
+    for (let i = 5; i >= 0; i--) { const th = sd * (48 + 16 * i / 5), v = up(-0.02 + 0.05 * (i % 2)); pts.push(sp(th, v, 0.03)); }
+    if (pts.every((p) => p[2] > 0.0)) s += sh(pts.map(xy), MIKE.tuft, iw, { seed: 11 + sd });
+  }
+  // ---- eyes
+  const lidOf = { calm: 0.42, tired: 0.7, proud: 0.62, sniff: 0.42, chew: 0.42, wake: 0.06 }[face] ?? 0.42, blink = c.blink ?? 0;
+  const eyeW = 0.26 * k, eyeH = 0.24 * k;
+  const shutEyes = ["sleep", "gulp", "sing", "beam", "shiver"].includes(face) || blink > 0.7;
+  const shiverSq = face === "shiver" && a < 0.55;
+  const shutDir = (face === "beam" || face === "sing" || (face === "shiver" && !shiverSq)) ? "up" : "down";
+  const brows = [];
+  for (const sd of [1, -1]) {
+    const p = fu(sd * 0.235, up(-0.035));
+    const bp = fu(sd * 0.25, up(0.115 + (face === "wake" ? 0.08 : 0) + (face === "tired" ? -0.02 : 0)));
+    if (vis(p)) {
+      const w = wf(p);
+      s += kitEye(p[0], p[1], eyeW * w * (face === "wake" ? 1.02 : 1), eyeH * (face === "wake" ? 1.02 : 1), { lid: lidOf, look: face === "wake" ? [0, 0.1] : [sd * 0.1, 0.4], pupil: face === "wake" ? 0.17 : 0.3, skin: MIKE.skin, col: INK, line: iw, seed: 20 + sd, round: face === "wake", shut: shutEyes ? shutDir : false });
+      if (E.frost || st.frost) s += `<path d="M${n(p[0] - 6)},${n(p[1] + 8)}l4,-4M${n(p[0] + 4)},${n(p[1] + 9)}l4,-4" stroke="#FFFFFF" stroke-width="${n(2.2 * W)}" stroke-linecap="round"/>`;
+    }
+    if (vis(bp)) brows.push({ p: bp, sd });
+  }
+  // ---- the nose: ball 0.40 x 0.33 hh, over the far cheek in 3/4, the sniff swells it
+  const nS = face === "sniff" ? 1 + 0.12 * Math.sin(Math.PI * clamp(a)) : 1;
+  const nc = [X + 0.52 * Math.sin(ψ) * k, Y - up(-0.05) * k];
+  const nW = Math.sqrt((0.2 * C) ** 2 + (0.2 * S) ** 2) * k * nS, nH = 0.165 * k * nS;
+  const noseVis = C > -0.55;
+  const mouthV = up(-0.235);
+  // mouth first (the nose may cover its top in the side view)
+  {
+    const m = (u, v, r = 0.01) => fu(u, up(v), r), tk = clamp(c.talk ?? 0), closedState = ["sleep", "gulp", "sing", "chew", "shiver"].includes(face);
+    const mouthOpen = face === "beam" || (face === "shiver" && !shiverSq) ? 1 : face === "sing" ? 0.9 : face === "sleep" ? 0.5 : face === "wake" ? 0.45 : (!closedState && tk > 0.2 ? (tk > 0.6 ? 0.8 : 0.4) : 0);
+    const half = (face === "tired" ? 0.085 : face === "beam" ? 0.17 : 0.13) * (face === "sing" ? 0.7 : 1);
+    const chew = face === "chew" ? Math.abs(Math.sin(a * Math.PI)) * 4 * W : 0, gulp = face === "gulp" ? Math.abs(Math.sin(a * Math.PI)) * 3 * W : 0;
+    const pm = m(0, -0.23);
+    if (vis(pm)) {
+      const w = wf(pm);
+      if (mouthOpen === 0) {
+        const L = m(-half, -0.2), M = m(0, -0.26 - (face === "tired" ? 0 : 0.01)), R = m(half, -0.2);
+        s += ln([[L[0], L[1] + chew], [M[0], M[1] + chew * 1.5 + gulp], [R[0], R[1] + chew]], iw * 1.1, { taper: 0.3 });
+      } else if (face === "sing") {
+        s += sh(ell(pm[0], pm[1] + 2, 0.075 * k * w, 0.085 * k, 12), MIKE.mouth, iw);
+      } else if (face === "sleep") {
+        s += sh(ell(pm[0], pm[1] + 0.03 * k, 0.07 * k * w, 0.06 * k, 12), MIKE.mouth, iw) + sh(ell(pm[0], pm[1] + 0.07 * k, 0.04 * k * w, 0.02 * k, 8), "#D36A62", 0, { line: false });
+      } else {
+        const hw = half * k * w * (face === "beam" || (face === "shiver" && !shiverSq) ? 1.05 : 0.8), hh2 = (face === "beam" || (face === "shiver" && !shiverSq) ? 0.14 : 0.04 + 0.075 * mouthOpen) * k;
+        const D = [[pm[0] - hw, pm[1] - 0.02 * k], [pm[0] - hw * 0.6, pm[1] + hh2 * 0.8], [pm[0], pm[1] + hh2 * 1.05], [pm[0] + hw * 0.6, pm[1] + hh2 * 0.8], [pm[0] + hw, pm[1] - 0.02 * k], [pm[0], pm[1] - 0.03 * k]];
+        s += sh(D, MIKE.mouth, iw);
+        if (mouthOpen > 0.9) s += clipped(id + "m", D, sh([[pm[0] - hw, pm[1] - 0.04 * k], [pm[0] + hw, pm[1] - 0.04 * k], [pm[0] + hw * 0.9, pm[1] + 0.035 * k], [pm[0] - hw * 0.9, pm[1] + 0.035 * k]], MIKE.cream, iw * 0.7)) + clipped(id + "t", D, shape(ell(pm[0], pm[1] + hh2 * 0.8, hw * 0.55, hh2 * 0.4, 8), "#D4605A", { line: false }));
+        else s += clipped(id + "t", D, shape(ell(pm[0], pm[1] + hh2 * 0.75, hw * 0.5, hh2 * 0.4, 8), "#D4605A", { line: false }));
+      }
+      if (face === "beam" || face === "calm" || face === "proud") for (const sd of [1, -1]) { const q = m(sd * (half + 0.03), -0.17); if (vis(q)) s += ln([[q[0] - sd * 3, q[1] - 5], [q[0] + sd * 2, q[1]], [q[0] - sd * 3, q[1] + 5]], iw * 0.8); }
+    }
+  }
+  if (noseVis) {
+    const NR = [nc[0], nc[1]];
+    s += sh(ell(NR[0], NR[1], nW, nH, 14), MIKE.nose, ow * 0.8, { seed: 31 });
+    s += clipped(id + "n", ell(NR[0], NR[1], nW, nH, 14), shape([[NR[0] + nW * 0.45, NR[1] - nH * 0.9], [NR[0] + nW * 1.1, NR[1] - nH * 0.9], [NR[0] + nW * 1.1, NR[1] + nH * 1.1], [NR[0] - nW * 0.2, NR[1] + nH * 1.1]], MIKE.noseS, { line: false }));
+    s += ink(smooth(ell(NR[0], NR[1], nW, nH, 14), true), { closed: true, raw: true, w: ow * 0.8, col: INK, seed: seed0 + 31 });
+    s += shape(ell(NR[0] - nW * 0.35, NR[1] - nH * 0.4, nW * 0.18, nH * 0.14, 6), "#F4A092", { line: false });
+  }
+  // snore bubble: a round bubble at the nose (sleep.bubble 0..1)
+  if (face === "sleep" && (E.bubble ?? 0) > 0.02 && noseVis) { const b = E.bubble, bx = nc[0] + (nW + 0.05 * k) * (Math.sign(S) || 1) * 0.9 + 0.02 * k * Math.sign(S || 1), r = (0.04 + 0.14 * b) * k; s += sh(ell(bx + r * 0.6 * Math.sign(S || 1), nc[1] + nH * 0.2, r, r, 14), "#F8E6DA", iw, { seed: 40 }) + shape(ell(bx + r * 0.2 * Math.sign(S || 1), nc[1] + nH * 0.2 - r * 0.4, r * 0.18, r * 0.12, 6), "#FFFFFF", { line: false }); }
+  // brows over the nose side, bushy, tips rounded
+  for (const { p, sd } of brows) {
+    const w = wf(p), bw = 0.30 * k * w * 0.5, bh = 0.05 * k, tilt = (face === "tired" ? 0.05 : face === "wake" ? -0.03 : 0.0) * k * sd;
+    const pts = [[p[0] - bw, p[1] + bh * 0.4 + tilt], [p[0] - bw * 0.7, p[1] - bh * 0.9], [p[0] - bw * 0.2, p[1] - bh * 1.35], [p[0] + bw * 0.4, p[1] - bh * 1.1], [p[0] + bw, p[1] - bh * 0.2 - tilt], [p[0] + bw * 0.85, p[1] + bh * 0.9 - tilt], [p[0] + bw * 0.2, p[1] + bh * 0.7], [p[0] - bw * 0.5, p[1] + bh * 1.0]];
+    s += sh(pts, MIKE.tuft, iw, { seed: 60 + sd });
+    s += `<path d="M${n(p[0] - bw * 0.2)},${n(p[1] - bh * 0.2)}l${n(bw * 0.3)},${n(bh * 0.8)}M${n(p[0] + bw * 0.3)},${n(p[1] - bh * 0.4)}l${n(bw * 0.2)},${n(bh * 0.9)}" stroke="${INK}" stroke-width="${n(Math.max(1.6, 2 * W))}" stroke-linecap="round" opacity="0.6"/>`;
+    if (E.frost || st.frost) s += `<path d="M${n(p[0] - bw * 0.5)},${n(p[1] - bh)}l5,-4M${n(p[0] + bw * 0.1)},${n(p[1] - bh * 1.3)}l5,-4" stroke="#FFFFFF" stroke-width="${n(2.4 * W)}" stroke-linecap="round"/>`;
+  }
+  s += ears.filter((e) => e.over).map((e) => e.svg).join("");
+  // ---- back view / no hat: the bald pink crown and a white fringe round the back of the skull
+  if (C < -0.25 || !st.hat) {
+    const fr = [], fb = [];
+    for (let i = 0; i <= 18; i++) { const th = 95 + 170 * i / 18; fr.push(sp(th, -0.05 + 0.03 * Math.sin(i * 2.3), 0.015)); }
+    for (let i = 18; i >= 0; i--) { const th = 95 + 170 * i / 18; fb.push(sp(th, -0.3 - 0.07 * (i % 2), 0.015)); }
+    const pts = [...fr, ...fb].filter((p) => p[2] > 0.0).map(xy);
+    if (pts.length > 6) s += sh(pts, MIKE.tuft, iw, { seed: 70 });
+    if (!st.hat) for (const sd of [1, -1]) { const q = fu(sd * 0.5, 0.05); if (q[2] > 0.1) s += sh(ell(q[0], q[1], 0.05 * k * wf(q), 0.12 * k, 8), MIKE.tuft, iw, { seed: 71 }); }
+  }
+  // ---- the hat: dented dome 0.46 hh over the brim, short brim 1.25 hh wide, band; crushed = crown at 55 % with two crossed tape strips
+  if (st.hat) {
+    const hx = X + (E.dx ?? 0), hy = Y + (E.dy ?? 0) + nodY * 0.6, vb = 0.34 + lift, crown = (st.crush ? 0.55 : 1) * 0.46, bt = 0.1;
+    const brim = [], ringA = (al, R, vOff = 0, ry = bt) => [hx + R * Math.sin(al + ψ) * k, hy - (vb + vOff) * k + (ry * Math.cos(al + ψ) - 0.03 * Math.cos(al)) * k];
+    for (let i = 0; i < 28; i++) { const al = i / 28 * 2 * Math.PI; brim.push(ringA(al, 0.58 + 0.07 * Math.max(0, Math.cos(al)) + 0.0)); }
+    s += sh(brim, MIKE.hat, ow, { seed: 80 });
+    // brim underside shade (the screen right), one patch
+    s += clipped(id + "h1", brim, shape([[hx + 0.15 * k, hy - (vb + 0.15) * k], [hx + 0.8 * k, hy - (vb + 0.15) * k], [hx + 0.8 * k, hy - (vb - 0.2) * k], [hx + 0.1 * k, hy - (vb - 0.2) * k]], MIKE.hatS, { line: false }));
+    s += ink(smooth(brim, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 + 80 });
+    // crown: base ring radius 0.47, top ring radius 0.37, top squashed / dented
+    const base = [], topP = [];
+    for (let i = 0; i <= 14; i++) { const al = (-90 + 180 * i / 14) * D2R; base.push(ringA(al + ψ * 0, 0.47, 0, bt * 0.8)); }
+    // the visible crown outline: left side up, over the top, right side down, front lower curve along the brim
+    const L0 = [hx - 0.47 * k, hy - vb * k], R0 = [hx + 0.47 * k, hy - vb * k], topY = hy - (vb + crown) * k, rt = 0.36 * k * (st.crush ? 1.12 : 1);
+    const dent = (st.crush ? 0.07 : 0.045) * k;
+    const crownPts = [L0, [hx - 0.5 * k, hy - (vb + crown * 0.4) * k], [hx - rt * 1.02, topY + 0.05 * k], [hx - rt * 0.5, topY - 0.01 * k], [hx - 0.04 * k, topY + dent], [hx + rt * 0.45, topY - 0.015 * k], [hx + rt * 1.02, topY + 0.05 * k + (st.crush ? 0.03 * k : 0)], [hx + 0.5 * k, hy - (vb + crown * 0.4) * k], R0, [hx + 0.2 * k, hy - (vb - 0.075) * k], [hx - 0.2 * k, hy - (vb - 0.075) * k]];
+    s += sh(crownPts, MIKE.hat, ow, { seed: 81 });
+    s += clipped(id + "h2", crownPts, shape([[hx + 0.18 * k, topY - 8], [hx + 0.7 * k, topY - 8], [hx + 0.7 * k, hy - (vb - 0.2) * k], [hx + 0.2 * k, hy - (vb - 0.2) * k]], MIKE.hatS, { line: false }) + ink([[hx - 0.04 * k, topY + dent], [hx - 0.02 * k + (st.crush ? 8 : 0), topY + dent + 0.15 * k * (st.crush ? 0.6 : 1)]], { w: iw * 1.2, col: INK, seed: seed0 + 82 }));
+    // band
+    const bandH = 0.075 * k;
+    s += clipped(id + "h3", crownPts, shape([[hx - 0.6 * k, hy - (vb + 0.065) * k - 4], [hx + 0.6 * k, hy - (vb + 0.065) * k - 4], [hx + 0.6 * k, hy - vb * k + 6], [hx - 0.6 * k, hy - vb * k + 6]], MIKE.band, { line: false }) + ink([[hx - 0.55 * k, hy - (vb + 0.07) * k], [hx, hy - (vb + 0.065) * k + 3], [hx + 0.55 * k, hy - (vb + 0.07) * k]], { w: iw * 0.8, col: INK, seed: seed0 + 83 }));
+    s += ink(smooth(crownPts, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 + 81 });
+    if (st.tape) {
+      const strip = (ang) => { const cx = hx + 0.02 * k, cy = topY + 0.12 * k, ca = Math.cos(ang), sa = Math.sin(ang), w = 0.07 * k, l = 0.55 * k; return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([x, y]) => [cx + x * ca - y * sa, cy + x * sa + y * ca]); };
+      s += clipped(id + "h4", crownPts, sh(strip(0.62), MIKE.plaster, iw, { seed: 84 }) + sh(strip(-0.5), MIKE.plaster, iw, { seed: 85 }));
+    }
+  }
+  return `<g transform="rotate(${n(c.tilt ?? 0)} ${n(c.x)} ${n(c.y)})">${s}</g>`;
+}
+
+// ================================================================ the scarf (B): wound twice at the neck, drawn behind the head
+function scarf(c) {
+  const k = c.k, W = k / 164, INK = MIKE.ink, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), ψ = normYaw(c.yaw) * D2R, C = Math.cos(ψ), seed = 400 + hashStr(c.owner);
+  const x = c.x, y = c.y + 0.6 * k, sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed, w, col: INK, ...o });
+  let s = "";
+  const ring = (dy, rx, ry, sd) => sh(ell(x + 0.02 * k, y + dy * k, rx * k, ry * k, 16), MIKE.scarf, ow * 0.9, { seed: seed + sd });
+  s += ring(0.1, 0.56, 0.2, 1) + ring(0.02, 0.5, 0.17, 2);
+  s += dashRow([[x - 0.42 * k, y + 0.14 * k], [x, y + 0.2 * k], [x + 0.42 * k, y + 0.14 * k]], { col: MIKE.scarfS, seed: seed + 3, tw: iw, len: 0.06 * k, gap: 0.07 * k });
+  if (C > -0.2) {   // the one fringed tail, 0.42 hh, on HIS left front
+    const tx = x + (0.22 * C + 0.1 * Math.sin(ψ)) * k, t0 = y + 0.12 * k, tl = 0.42 * k, tw = 0.15 * k;
+    s += sh([[tx - tw / 2, t0], [tx + tw / 2, t0], [tx + tw / 2 + 2, t0 + tl], [tx - tw / 2 - 2, t0 + tl]], MIKE.scarf, ow * 0.9, { seed: seed + 5 });
+    s += dashRow([[tx - tw * 0.3, t0 + 0.05 * k], [tx - tw * 0.3, t0 + tl - 0.04 * k]], { col: MIKE.scarfS, seed: seed + 6, tw: iw, len: 0.05 * k, gap: 0.06 * k });
+    let f = ""; for (let i = 0; i < 5; i++) f += `M${n(tx - tw / 2 + (i + 0.5) * tw / 5)},${n(t0 + tl)}l${i % 2 ? 1 : -1},${n(0.07 * k)}`;
+    s += `<path d="${f}" stroke="${MIKE.scarf}" stroke-width="${n(3 * W + 1)}" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+
+// ================================================================ the coat details (over hook) and the costume parts
+function over(c, st) {
+  const { J, k, P } = c, W = k / 164, INK = MIKE.ink, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), Y = normYaw(c.yaw) * D2R, cy = Math.cos(Y), sy = Math.sin(Y), owner = String(c.owner).replace(/[^A-Za-z0-9]/g, "_");
+  const seed = 500 + hashStr(c.owner), sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed: seed + (o.seed ?? 0), w, col: INK, ...o }), ln = (pts, w = iw, o = {}) => ink(pts, { w, col: INK, seed: seed + 9, ...o });
+  const coatCol = st.big ? MIKE.coatB : MIKE.coat, coatS = st.big ? MIKE.coatBS : MIKE.coatS;
+  const wH = P.hip + P.waistUp, shH = P.shoulder, hipH = P.hip;
+  const up_ = (a, b) => { const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / m, (b[1] - a[1]) / m]; };
+  const segU = up_(J.waist, J.chest), segL = up_(J.pelvis, J.waist), rt = (u) => [-u[1], u[0]];
+  // a point on the coat front: lx (hh, + = HIS left), h (height above the floor at rest, hh), dz (depth in front of the spine, hh)
+  const fr = (lx, h, dz = 0.3) => {
+    let S_, R;
+    if (h >= wH) { S_ = lerpP(J.waist, J.chest, (h - wH) / (shH - wH)); R = rt(segU); } else { S_ = lerpP(J.pelvis, J.waist, (h - hipH) / (wH - hipH)); R = rt(segL); }
+    const o = (lx * cy + dz * sy) * k; return [S_[0] + R[0] * o, S_[1] + R[1] * o, dz * cy - lx * sy];
+  };
+  const front = cy > -0.25 || Math.abs(sy) > 0.6, xy = (p) => [p[0], p[1]];
+  const out = [];
+  // (1) the shade patch: the screen-right third of the torso and of the coat skirt, one hard patch (clipped to the outlines)
+  let under = "";
+  const shadeOn = (pts, id) => { const xs = pts.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), ys = pts.map((p) => p[1]), y0 = Math.min(...ys) - 9, y1 = Math.max(...ys) + 9, cut = mix(x0, x1, 0.68); return clipped(id, pts, shape([[cut + 0.08 * k, y0], [x1 + 9, y0], [x1 + 9, y1], [cut - 0.04 * k, y1]], coatS, { line: false })); };
+  if (c.torso) under += shadeOn(c.torso, "ct" + owner);
+  if (c.skirt) under += shadeOn(c.skirt, "cs" + owner);
+  // coat seam: the front edge from the chest to the hem (open: the two halves part to the belt)
+  const open = clamp(st.open ?? 0);
+  if (front) {
+    const hem = st.big ? 0.3 : 0.75;
+    // (2) open coat: flat pink chest between the parted halves
+    if (open > 0.02) {
+      const hw = 0.19 * open + 0.02, pts = [fr(-hw, shH - 0.05, 0.34), fr(hw, shH - 0.05, 0.34), fr(hw + 0.05, wH - 0.2, 0.34), fr(0, wH - 0.35, 0.34), fr(-hw - 0.05, wH - 0.2, 0.34)].map(xy);
+      under += sh(pts, MIKE.skin, ow * 0.8, { seed: 3 }) + clipped("op" + owner, pts, shape([[pts[1][0] - 0.05 * k, pts[0][1]], [pts[1][0] + 9, pts[0][1]], [pts[1][0] + 9, pts[3][1] + 9], [pts[1][0] - 0.05 * k, pts[3][1] + 9]], MIKE.skinS, { line: false }));
+    } else {
+      // shirt in the V (grey), then the wide notched lapels over it
+      const V = [fr(-0.17, shH + 0.04, 0.32), fr(0.17, shH + 0.04, 0.32), fr(0.02, wH + 0.12, 0.34)].map(xy);
+      under += sh(V, MIKE.shirt, iw, { seed: 4 });
+      const lap = (sd) => [fr(sd * 0.16, shH + 0.06, 0.32), fr(sd * 0.36, shH - 0.02, 0.28), fr(sd * 0.3, shH - 0.12, 0.3), fr(sd * 0.4, shH - 0.2, 0.28), fr(sd * 0.15, wH + 0.0, 0.34), fr(sd * 0.025, wH + 0.12, 0.34)].map(xy);
+      under += sh(lap(1), coatCol, iw * 1.1, { seed: 5 }) + sh(lap(-1), coatCol, iw * 1.1, { seed: 6 });
+    }
+    // seam line down the front edge (centre), from the waist to the hem
+    if (open <= 0.02) under += ln([xy(fr(0.02, wH + 0.12, 0.34)), xy(fr(0.02, hipH, 0.36)), xy(fr(0.02, hem + 0.1, 0.34))], iw * 0.9);
+    else { for (const sd of [1, -1]) under += ln([xy(fr(sd * (0.19 * open + 0.07), wH - 0.2, 0.34)), xy(fr(sd * (0.19 * open + 0.08), hipH, 0.36)), xy(fr(sd * (0.19 * open + 0.08), hem + 0.1, 0.34))], iw * 0.9); }
+    // (3) patches: HIS right lower front 0.37 x 0.34 hh, HIS left hem 0.24 x 0.26 hh; 5 stitches each. NOT mirrored: lx keeps its body side at any yaw
+    const patch = (lx, h, w, hh2, fill, sd) => {
+      const q = (a, b) => xy(fr(lx + a * w / 2, h + b * hh2 / 2, 0.36)), pts = [q(-1, -1), q(1, -1), q(1, 1), q(-1, 1)];
+      const p0 = fr(lx, h, 0.36); if (p0[2] < 0.05) return "";
+      let r = sh(pts, fill, iw, { seed: sd, jit: 1 }), d = "";
+      for (let i = 0; i < 5; i++) { const u = -0.7 + 1.4 * i / 4, a = q(u, 0.78), b = q(u, 0.96); d += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`; }
+      return r + `<path d="${d}" stroke="${INK}" stroke-width="${n(Math.max(1.6, 2 * W))}" stroke-linecap="round" fill="none"/>`;
+    };
+    if (st.big) { under += patch(-0.3, 1.0, 0.34, 0.3, "#7C6B5B", 7) + patch(0.32, 0.72, 0.26, 0.24, "#85705A", 8); }
+    else if (open <= 0.02 || true) { under += patch(-0.3, 1.13, 0.37, 0.34, MIKE.patch1, 7) + patch(0.4, 0.95, 0.24, 0.26, MIKE.patch2, 8); }
+    // (4) toggle at the chest centre, brass button on HIS left chest; the charity coat has 3 dark buttons instead
+    if (open <= 0.02) {
+      if (st.big) { for (const h of [1.95, 1.62, 1.3]) { const p = fr(0.04, h, 0.38); if (p[2] > 0.1) under += sh(ell(p[0], p[1], 0.05 * k, 0.05 * k, 8), "#3D2E26", iw, { seed: 12 }); } }
+      else {
+        const tg = fr(0.0, 1.86, 0.38), bt = fr(0.27, 1.9, 0.36);
+        if (tg[2] > 0.1) under += sh([[tg[0] - 0.1 * k * cy, tg[1] - 0.03 * k], [tg[0] + 0.1 * k * cy, tg[1] - 0.035 * k], [tg[0] + 0.11 * k * cy, tg[1] + 0.03 * k], [tg[0] - 0.1 * k * cy, tg[1] + 0.035 * k]], MIKE.toggle, iw, { seed: 13 });
+        if (bt[2] > 0.1) {
+          const r = 0.075 * k, w = Math.max(0.35, Math.abs(cy)) * r;
+          under += sh(ell(bt[0], bt[1], w, r, 14), MIKE.brass, iw * 1.1, { seed: 14 });
+          // ladder-and-flame pictogram: two rails, three rungs, a flame on top
+          if (Math.abs(cy) > 0.5) under += `<path d="M${n(bt[0] - w * 0.3)},${n(bt[1] + r * 0.5)}V${n(bt[1] - r * 0.2)}M${n(bt[0] + w * 0.3)},${n(bt[1] + r * 0.5)}V${n(bt[1] - r * 0.2)}M${n(bt[0] - w * 0.3)},${n(bt[1] + r * 0.3)}H${n(bt[0] + w * 0.3)}M${n(bt[0] - w * 0.3)},${n(bt[1] + r * 0.05)}H${n(bt[0] + w * 0.3)}M${n(bt[0])},${n(bt[1] - r * 0.25)}q${n(-r * 0.2)},${n(-r * 0.2)} 0,${n(-r * 0.5)}q${n(r * 0.2)},${n(r * 0.3)} 0,${n(r * 0.5)}" stroke="${INK}" stroke-width="${n(Math.max(1.4, 1.8 * W))}" stroke-linecap="round" fill="none"/>`;
+        }
+      }
+    }
+  }
+  out.push({ svg: under });
+  // (5) HIS left cuff frayed: 4 nicks, cream lining; drawn AFTER the arm
+  const armDep = (S_) => (J["shoulder" + S_][2] + J["elbow" + S_][2] + J["wrist" + S_][2]) / 3 + 0.35;
+  {
+    const el = J.elbowL, wr = J.wristL, u = up_(el, wr), nrm = [-u[1], u[0]], aw = P.armW * k * 0.7 / 2, e = [wr[0] - u[0] * 0.04 * k, wr[1] - u[1] * 0.04 * k];
+    const pts = [[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw]]; for (let i = 0; i <= 4; i++) { const t = -1 + 2 * i / 4, d = (i % 2 ? 1 : 0.35) * 0.075 * k; pts.push([e[0] + nrm[0] * aw * t + u[0] * d, e[1] + nrm[1] * aw * t + u[1] * d]); } pts.push([e[0] + nrm[0] * aw, e[1] + nrm[1] * aw]);
+    const lining = [[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw], ...pts.slice(1, -1), [e[0] + nrm[0] * aw, e[1] + nrm[1] * aw], [e[0] + nrm[0] * aw - u[0] * 0.07 * k, e[1] + nrm[1] * aw - u[1] * 0.07 * k], [e[0] - nrm[0] * aw - u[0] * 0.07 * k, e[1] - nrm[1] * aw - u[1] * 0.07 * k]];
+    if (!st.big) out.push({ depth: armDep("L") + 0.001, svg: sh(lining, MIKE.lining, iw, { seed: 15, line: true }) });
+    else out.push({ depth: armDep("L") + 0.001, svg: ln([[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw], [e[0] + nrm[0] * aw, e[1] + nrm[1] * aw]], iw) });
+  }
+  // (6) C / D: plaster on HIS right forearm in a sling, thumb peeking
+  if (st.plaster) {
+    const el = J.elbowR, wr = J.wristR, u = up_(el, wr), nrm = [-u[1], u[0]], w = P.armW * k * 0.62, a0 = lerpP(el, wr, 0.05), a1 = lerpP(wr, el, 0.2);
+    const dp = armDep("R") + 0.002, drop = 0.08 * k;
+    let sv = sh([[el[0] - nrm[0] * w, el[1] - nrm[1] * w + 0.02 * k], [wr[0] - u[0] * 0.06 * k - nrm[0] * w, wr[1] + drop], [wr[0] - u[0] * 0.06 * k + nrm[0] * w, wr[1] + drop], [el[0] + nrm[0] * w, el[1] + nrm[1] * w + 0.02 * k]], "#E3D8C8", iw, { seed: 20 });
+    const cast = [[a0[0] - nrm[0] * w, a0[1] - nrm[1] * w], [a1[0] - nrm[0] * w * 0.92, a1[1] - nrm[1] * w * 0.92], [a1[0] + nrm[0] * w * 0.92, a1[1] + nrm[1] * w * 0.92], [a0[0] + nrm[0] * w, a0[1] + nrm[1] * w]];
+    sv += sh(cast, MIKE.plaster, ow * 0.8, { seed: 21 });
+    sv += clipped("pl" + owner, cast, shape([[a0[0] + nrm[0] * w * 0.25, a0[1] + nrm[1] * w * 0.25], [a1[0] + nrm[0] * w * 0.25, a1[1] + nrm[1] * w * 0.25], [a1[0] + nrm[0] * w * 1.3, a1[1] + nrm[1] * w * 1.3], [a0[0] + nrm[0] * w * 1.3, a0[1] + nrm[1] * w * 1.3]], MIKE.plasterS, { line: false }));
+    // the sling strap: from the shoulder opposite the cast over the neck to the elbow
+    const nk = J.neck, strap = [[nk[0] - nrm[0] * 0.0 + 0.1 * k, nk[1] - 0.02 * k], [J.shoulderL[0] + 0.0 * k, J.shoulderL[1] - 0.02 * k], [lerpP(J.shoulderR, el, 0.5)[0], lerpP(J.shoulderR, el, 0.5)[1] - 0.15 * k], [el[0] - 0.05 * k, el[1] + 0.03 * k]];
+    out.push({ depth: dp, svg: sv });
+  }
+  // (7) the crutch (C): pad under HIS left armpit, tip 0.5 hh outside the left foot; wood #B8894A, one pad + one peg; behind the left arm so the fist closes over it
+  if (st.crutch) {
+    const pd = c.proj(CRUTCH.pad), tp = c.proj(CRUTCH.tip), u = up_(tp, pd), nrm = [-u[1], u[0]], wd = 0.06 * k, pg = c.proj(CRUTCH.peg());
+    let cr = sh([[tp[0] - nrm[0] * wd * 0.8, tp[1] - nrm[1] * wd * 0.8], [pd[0] - nrm[0] * wd, pd[1] - nrm[1] * wd], [pd[0] + nrm[0] * wd, pd[1] + nrm[1] * wd], [tp[0] + nrm[0] * wd * 0.8, tp[1] + nrm[1] * wd * 0.8]], MIKE.wood, iw * 1.2, { seed: 25 });
+    cr += sh([[pd[0] - nrm[0] * 0.17 * k - u[0] * 0.03 * k, pd[1] - nrm[1] * 0.17 * k - u[1] * 0.03 * k], [pd[0] + nrm[0] * 0.17 * k - u[0] * 0.03 * k, pd[1] + nrm[1] * 0.17 * k - u[1] * 0.03 * k], [pd[0] + nrm[0] * 0.17 * k + u[0] * 0.05 * k, pd[1] + nrm[1] * 0.17 * k + u[1] * 0.05 * k], [pd[0] - nrm[0] * 0.17 * k + u[0] * 0.05 * k, pd[1] - nrm[1] * 0.17 * k + u[1] * 0.05 * k]], "#9A6E39", iw, { seed: 26 });
+    cr += ln([[pg[0] - 0.09 * k, pg[1]], [pg[0] + 0.09 * k, pg[1]]], iw * 1.6, { taper: 0.1 });
+    out.push({ depth: armDep("L") - 0.01, svg: cr });
+  }
+  return out;
+}
+
+// ================================================================ the skin
+export function mikeSkin(o = {}) {
+  const costume = o.costume ?? "A", big = costume === "B", C = costume === "C" || costume === "D";
+  const st = { big, hat: o.hat ?? costume !== "D", crush: costume === "C" || costume === "D" ? costume === "C" : false, tape: costume === "C", plaster: o.plaster ?? C, crutch: o.crutch ?? costume === "C", open: o.open ?? 0, frost: o.frost ?? 0 };
+  return {
+    skinCol: MIKE.skin, line: MIKE.ink, lineW: 6 / 164,
+    top: { col: big ? MIKE.coatB : MIKE.coat, sleeve: 1 },
+    bottom: { kind: "skirt", col: big ? MIKE.coatB : MIKE.coat, hem: big ? 0.3 : 0.75, legCol: MIKE.trou },
+    shoe: { col: MIKE.boot, kind: "boot" },
+    over: (c) => over(c, st),
+    head: (c) => (big ? scarf(c) : "") + head(c, st),
+    hand: (c) => mitten({ ...c, skin: MIKE.skin, skinS: MIKE.skinS, line: MIKE.ink, w: Math.max(2, 5 * c.k / 164), glass: c.hand?.glass, bar: c.hand?.bar, k: c.k, holds: c.hand?.holds, reach: c.hand?.reach, touch: c.hand?.touch }),
+  };
+}
+export function mikeCh(costume = "A", o = {}) { return { name: "mike", prop: costume === "B" ? "mikeBig" : "mike", skin: mikeSkin({ ...o, costume }), look: "oldcel" }; }

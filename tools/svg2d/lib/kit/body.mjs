@@ -61,16 +61,25 @@ export function handOf(ch, pose, at, S) {
   return { wrist: { x: wr[0], y: wr[1] }, ang: h.ang ?? ang(el, wr), scale: P.hand * at.k / 280, pose: h.pose ?? "open" };
 }
 
+// 4 Dec (Mike): skin.line = ink colour, skin.lineW = outer line width in hh (e.g. 6 / 164); a call that names its own col / w keeps it. Inner lines are 0.5 of it, never under 2 px.
+function inked(look, sk, k) {
+  if (!sk.line && !sk.lineW) return look;
+  const w = sk.lineW ? Math.max(2, sk.lineW * k) : null, col = sk.line;
+  const o = (q = {}, f = 1) => ({ ...(col ? { col } : {}), ...(w ? { w: Math.max(2, w * f) } : {}), ...q });
+  return { ...look, ink: col ?? look.ink, lw: w ? w * 0.5 : look.lw, tube: (a, ws, f, q) => look.tube(a, ws, f, o(q)), shape: (p, f, q) => look.shape(p, f, o(q)), line: (p, lw, c, q) => look.line(p, lw, c ?? col, q) };
+}
 export function drawFigure(ch, pose, at) {
   SHOULDERS.length = 0; JOINTS.hips.length = 0; JOINTS.elbows.length = 0; JOINTS.pelvis.length = 0;
-  const { J, Jp, T, Y, P } = joints(ch, pose, at), sk = ch.skin ?? MANNEQUIN, look = LOOKS[ch.look ?? "legend"], k = at.k, rot = at.rot ?? 0;
+  const { J, Jp, T, Y, P } = joints(ch, pose, at), sk = ch.skin ?? MANNEQUIN, k = at.k, rot = at.rot ?? 0, look = inked(LOOKS[ch.look ?? "legend"], sk, k);
   const owner = at.owner ?? ch.name ?? "fig", sd0 = 100 + hashStr(owner), skin = sk.skinCol ?? "#c48a5e", skinS = mixHex(skin, "#3a1a10", 0.38);
   const top = sk.top ?? { col: "#8a2e3a", sleeve: 1 }, bot = sk.bottom ?? { kind: "trousers", col: "#4a4a6a" }, shoeS = sk.shoe ?? { col: "#2a2020", kind: "shoe" };
   const sY = Math.sin(Y * D2R), cY = Math.cos(Y * D2R), xy = (p) => [p[0], p[1]], parts = []; let order = 0;
   const put = (depth, svg) => { if (svg) parts.push({ d: depth, o: order++, s: svg }); };
   const rotv = (dx, dy) => { const r = rot * D2R; return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)]; };
-  const hookCtx = { J: Jp, k, yaw: Y, owner, look, P, depth: Jp.pelvis[2] };
-  const hook = (name, c, depth) => { const r = sk[name]?.(c); if (!r) return; if (typeof r === "string") put(depth, r); else put(r.depth ?? depth, r.svg); };
+  // 4 Dec: hookCtx also carries at, pose and proj(p) (a figure-space point -> [sx, sy, depth]) so a skin can hang a prop (crutch, sling) on figure-space points
+  const hookCtx = { J: Jp, k, yaw: Y, owner, look, P, depth: Jp.pelvis[2], at, pose, proj: (p) => project(p, at, Y, J.pelvis) };
+  // a hook returns a string, { svg, depth } or (4 Dec) an array of them: a skin puts a cuff AFTER the arm and a patch before it from one hook
+  const hook = (name, c, depth) => { const r = sk[name]?.(c); if (!r) return; if (typeof r === "string") put(depth, r); else if (Array.isArray(r)) for (const q of r) { if (typeof q === "string") put(depth, q); else if (q) put(q.depth ?? depth, q.svg); } else put(r.depth ?? depth, r.svg); };
 
   // ---- the spine in px: the perpendicular of each segment is the screen "across" direction at that level
   const pel = xy(Jp.pelvis), wai = xy(Jp.waist), che = xy(Jp.chest), upv = (a, b) => { const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / m, (b[1] - a[1]) / m]; };
@@ -142,10 +151,12 @@ export function drawFigure(ch, pose, at) {
     const hemY = bot.kind === "robe" ? P.ankle : bot.hem ?? 1.2, h3 = project([J.pelvis[0], hemY, J.pelvis[2]], at, Y, J.pelvis), kx = [Jp.kneeL[0], Jp.kneeR[0]];
     const x0 = Math.min(hl[0], hr[0], ...kx) - 0.3 * k, x1 = Math.max(hl[0], hr[0], ...kx) + 0.3 * k, hy = h3[1];
     const hem = [0, 0.25, 0.5, 0.75, 1].map((u) => [x0 + (x1 - x0) * u, hy + Math.sin(u * Math.PI) * 0.05 * k]);
+    hookCtx.skirt = [hl, hr, ...hem.slice().reverse()];   // 4 Dec: the skirt outline for a skin's shade patch (over hook)
     put(Jp.pelvis[2] - 0.2, look.shape([hl, hr, ...hem.slice().reverse()], bot.col, { seed: sd0 + 20 }));
   }
   put(Math.min(Jp.pelvis[2] - 0.5, Jp.kneeL[2], Jp.kneeR[2]) - 0.01, look.shape(pelv.pts, pelCol, { seed: sd0 + 21 }));   // UNDER both legs: each leg group lays the bean fill-only (inset) over its own root, so only the outer contour of pelvis + thighs is inked (no line across the thighs)
   put(Jp.waist[2], look.shape(torsoPts, top.col, { seed: sd0 + 22 }));
+  hookCtx.torso = torsoPts;   // 4 Dec: the torso outline for a skin's shade patch / clip (over hook)
   hook("over", hookCtx, Jp.waist[2] + 0.001);
 
   // ---- arms: ONE continuous sleeve tube shoulder -> elbow -> wrist, the hand under it

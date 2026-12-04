@@ -557,6 +557,34 @@ const S = await import("./scenes/kit-moves.mjs");
   ok(bad === 0, `2e motion r2: ${bad} problems`); console.log(`2e motion r2: ${notes.join(", ")} ${bad ? "FAIL" : "ok"}`);
 }
 
+// ---- 5. crime sets, mitten, face, waist rule (4 Dec 2026, Mike's kit skin; DESIGN-PEOPLE s0 / s1)
+{
+  const { CRIME_SETS, waistUp } = await import("./lib/kit/skeleton.mjs"), { mitten } = await import("./lib/kit/mitten.mjs"), { kitEye, EYE_WHITE } = await import("./lib/kit/face.mjs"), { mikeCh } = await import("./lib/crime-malloy-mike.mjs");
+  const TAB = { mike: [3.45, 1.2, 0.68, 0.16, 2.28, 2.35, 2.95, 0.55, 0.42, 0.46, 0.42, 0.36, 0.52, 10], tony: [3.7, 1.3, 0.72, 0.16, 2.52, 2.6, 3.2, 0.8, 0.58, 0.52, 0.48, 0.44, 0.55, 0], red: [4.6, 1.95, 1.05, 0.18, 3.28, 3.35, 4.1, 0.5, 0.36, 0.75, 0.7, 0.38, 0.62, 6], undertaker: [5.0, 2.1, 1.12, 0.18, 3.72, 3.8, 4.45, 0.42, 0.36, 0.8, 0.75, 0.4, 0.6, 12], fruit: [3.5, 1.1, 0.6, 0.15, 2.34, 2.4, 3.0, 0.5, 0.72, 0.44, 0.4, 0.38, 0.5, 0], plain: [3.9, 1.5, 0.82, 0.16, 2.72, 2.8, 3.4, 0.45, 0.38, 0.55, 0.5, 0.34, 0.48, 0] };
+  let bad = 0; const keys = ["H", "hip", "knee", "ankle", "shoulder", "neck", "head", "sw", "hw", "ua", "fa", "hand", "foot", "hunch"];
+  for (const [nm, row] of Object.entries(TAB)) { const P = PROPS[nm]; if (!P || keys.some((q, i) => P[q] !== row[i])) { bad++; console.log("  crime set " + nm + " differs from DESIGN-PEOPLE s1"); } }
+  ok(CRIME_SETS.length === 7 && PROPS.mikeBig.sw === 0.78 && PROPS.mikeBig.armW === 0.48 && PROPS.mikeBig.torsoDepth === 0.85 && PROPS.mikeBig.hip === PROPS.mike.hip, "mikeBig = mike with sw 0.78, armW 0.48, torsoDepth 0.85");
+  // waist rule: every older set keeps exactly hip + 0.7, the 3.5-head sets keep >= 0.45 of the hip-to-shoulder run as chest
+  for (const nm of ["adult", "woman", "child", "elder", "hag", "tall", "slim", "slimWoman", "slimChild"]) if (Math.abs(propOf(nm).waistUp - 0.7) > 1e-9) { bad++; console.log("  waist moved on " + nm); }
+  for (const nm of CRIME_SETS) { const P = propOf(nm), chest = P.shoulder - P.hip - P.waistUp; if (!(P.waistUp > 0.3 && chest >= 0.45 * (P.shoulder - P.hip) - 1e-9)) { bad++; console.log("  waist rule " + nm); } }
+  // the crime sets run the moves a stool scene needs: bones fixed, planted feet still
+  for (const nm of CRIME_SETS) { const P = propOf(nm); let worst = 0; for (let i = 0; i <= 36; i++) { const t = i / 12; for (const [f, p0] of [[stand(t, { contra: 1 }, nm), 0], [sitToStand(t, { seat: P.knee * 0.8, dir: "down", dur: 2 }, nm), 0], [walk(t, { gait: "quiet", steps: 4 }, nm), 0]]) { const { J } = solve(f, nm); for (const [a, b, L] of [["hipL", "kneeL", P.thigh], ["kneeL", "ankleL", P.shin], ["shoulderL", "elbowL", P.ua], ["elbowL", "wristL", P.fa]]) worst = Math.max(worst, Math.abs(dist3(J[a], J[b]) / L - 1)); } } if (worst > 0.005) { bad++; console.log("  bones moved on " + nm + " " + worst); } }
+  // the mitten: ONE thumb lobe, no knuckles / nails / finger ticks: a fused bean palm + one thumb = at most 2 ink shapes for relax / open (3 for the fist band), no skin-shade ticks, logs itself
+  globalThis.__HANDLOG = [];
+  const mt = (p) => mitten({ x: 100, y: 100, ang: 0, scale: 0.4, pose: p, skin: "#E78772", owner: "t.L", w: 4 });
+  for (const p of ["relax", "open", "grip", "hold", "thumbup", "point"]) { const svg = mt(p), paths = (svg.match(/<path/g) || []).length; if (paths > 14 || /stroke-linecap/.test(svg)) { bad++; console.log("  mitten " + p + " has " + paths + " paths"); } }
+  ok(globalThis.__HANDLOG.length === 6 && globalThis.__HANDLOG.every((h) => h.tip && h.grip && h.wrist), "mitten logs one hand per call"); globalThis.__HANDLOG = undefined;
+  ok(mt("thumbup") !== mt("hold") && mt("relax") !== mt("open") && mt("grip") !== mt("hold"), "mitten states differ");
+  // eye(): cream sclera, no bags, no lilac
+  const e = kitEye(50, 50, 40, 36, {}), e0 = kitEye(50, 50, 40, 36, { shut: "down" });
+  ok(!e.includes("#d3caf0") && EYE_WHITE === "#F4E3C9" && e.includes(EYE_WHITE) && e.includes("#38261F") && !/opacity="0\.8"/.test(e), "kitEye: cream sclera #F4E3C9, pupil #38261F, no bags");
+  ok(!e0.includes(EYE_WHITE), "kitEye shut = a lash curve only");
+  // Mike's skin draws all four costumes at three yaws and every face state without a throw, in a stable string
+  let drew = 0;
+  for (const co of ["A", "B", "C", "D"]) for (const yaw of [0, 45, 90, 180]) for (const ex of ["calm", "sleep", "wake", "gulp", "beam", "sing", "shiver", "chew", "proud", "tired", "sniff"]) { const ch = mikeCh(co, { open: co === "A" ? 1 : 0 }), p = { ...stand(0.3, {}, ch.prop), expr: ex }; const a = drawFigure(ch, p, { x: 300, y: 900, k: 164, yaw }), b = drawFigure(ch, p, { x: 300, y: 900, k: 164, yaw }); if (a !== b || a.includes("NaN")) { bad++; console.log("  mike skin " + co + " " + yaw + " " + ex); } drew++; }
+  console.log(`5 crime kit: 7 sets vs the DESIGN-PEOPLE table, waist rule, bones on 3 moves, mitten (6 poses), kitEye, ${drew} Mike draws ${bad ? "FAIL" : "ok"}`); ok(bad === 0, "crime kit guards");
+}
+
 // ---- 4. the checks: 0 WARN, except what is right on purpose (shot id: why)
 const EXPECTED = {
   "reach-short-side": { REACH_SHORT: "the cup is out of reach on purpose: the arm stops short (0.995 of its length) and the hand never fakes a grip" },
