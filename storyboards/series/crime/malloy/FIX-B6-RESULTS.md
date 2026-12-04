@@ -16,3 +16,5 @@
 - p3a-2 90ebb12: items 1-5 PASS (S47 towel off -> one sleeve; tumbler fixed overlay 654,1240 + S46 glass 700,1520; S48 3-step walk; mitten stays on crutch, hat tap -> nod (director: accepted); S46 eased exit + door 0.35 s). S48 judged from crops, not a strip.
 - p1b-1 5e58528: items 1-5 PASS (S11-S13 Mike overlay 820,660; S14 Mike + stool on top of set, Undertaker hat clear; policy/bottle on table via zoom; S12 rim clip + elbow; S13 Red elbow). OPEN armcheck S14 mikeA ARM_POP/ARM_RATIO 26.37.
 - p3b-2 da648fd: items 1-5 PASS (S55 Mike overlay above carriers, camera tracks climb, cap y 1700; S57 hose into mouth; S58 hose on nozzle; S56 bed + Mike in frame, OPEN Murphy's hand at tap barely shows; S55 feet by construction).
+- p1a-2 f2746dd: items 1-5 PASS (S06 kit Tony from behind with elbow; S07 Mike seated on end stool; glass at mouth; S05 Fruit Man on stool + table, apple rolls; S04/S05 arm blend, no snap); debug exports removed. OPEN: S04 5.9-6.1 slumped glass at cheek/eye; S07 extras E1/E3 off-screen.
+- ALL 18 SLICES DONE (4 Dec ~16:40 Berlin).
