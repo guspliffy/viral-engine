@@ -16,14 +16,15 @@ last night, Mike someone we like (cheerful, harmless, grateful for a coat).
    Name first, Rasputin-style legend; strong, but says less about what we see in frame 0 (no antifreeze named).
 
 ## Attention anchor (said by ~7 s posted)
-- A ★ (D, spoil the end, hide the how): "They'll get him. But not with this." then "Not with poison. Not with ice.
-  Not even with a taxi." Says they finally kill him (crime rule) and promises three set pieces; paid off by the gas.
+- A ★ (D, spoil the end, hide the how): "They'll get him. But not with this." then (v2, swipe review) "And they
+  were only getting started." Says they finally kill him (crime rule) without saying which tries fail; paid off by the
+  gas. (v1 had "Not with poison. Not with ice. Not even with a taxi.": cut, it spoiled every try.)
 - B (C, someone broke it): "He'll beat every plan they have. Except the last one." Shorter, but vaguer.
 - C (B, name it): "The papers called him Mike the Durable. He earned it." Good name, but no danger aimed forward.
 
 ## Ending (inside the last night; one consequence line at ~84 %: "The night that sent four of them to the electric chair.")
 - E1 ★ Gas tap turns, hiss; Mike's hand on the blanket still curled round his bar glass (the frame 0 glass) slowly
-  lets go, the glass rolls and stops. N: "Gas. The one thing Mike couldn't drink." Pays the free-drink rule, dark,
+  lets go, the glass slips off the bed edge (soft clunk), rolls and stops against the hose (v2). N: "Gas. The one thing Mike couldn't drink." Pays the free-drink rule, dark,
   a little surprising, stays in the room.
 - E2 The brother: Red Murphy alone by the hissing tap, the policy in his hand, Mike's empty glass on the bed.
   N: "He'd played Murphy's brother. For one free whiskey." Pays the L09 plant; colder, less of a button.
