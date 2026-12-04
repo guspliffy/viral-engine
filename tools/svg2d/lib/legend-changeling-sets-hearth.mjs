@@ -26,6 +26,8 @@
 //                 griddle (eggshell row centre), candle, iron (the hot scissors, glow centre), cradle (off page right unless opts.cradle), table, chair, w1 (shutter window centre)
 //   hearthCradle: cradle (base centre of the rockers), hood (thread hinge), hearth (glow centre), hob1 / griddle (plate centre), candle, w1, stool (a stool at the hob, off page left)
 //   Anything a view does not have is parked off page (x -600, y 2200) so callbacks never crash.
+// 4 Dec Fable 4-5: coals = coalMound() (two rows of 10-12 lumps, ember body, fireIR tops, 4 fireCore specks); hearthIron floor = flagstones below ref y 1263 (page 1450), hob right x 627-941 y 1026-1263 (page 720-1080 x 1175-1450; at.seat = its top, 785,1030),
+// hearth front = slab + 2 courses of rough stones, no brick stair; hearthCradle rafter ends at the thatch line; the stray "x" mark on the kitchenSlit plate is gone.
 // A8: every view prints its mean lum / near-black share in the sheet (sets-hearth-sheets.mjs); DESIGN-SETS 3: IR 28-34 / <= 12 %, MK 24-28 / <= 28 %.
 import * as CS from "./legend-changeling-sets.mjs";
 import * as LK from "./legend-changeling-look.mjs";
@@ -91,6 +93,22 @@ function compose(name, o) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${back}${cb(opts.behind)}${cradleBack}${cb(opts.cradleIn)}${cradleFront}${cb(opts.people)}${cb(opts.over)}${light}${front}${LK.grade()}${LK.vignette()}${LK.grain(seed + 5)}</svg>`;
   return { svg, back, cradleFront, light, cam: stubCam, at, k: o.k ?? at.table?.k ?? 9.5, name };
 }
+// Fable 4 (ref 4): a low mound of coal lumps on the firebox floor. cx = centre, by = floor y, w x h = the mound (kitchenSlit scales it down). Two overlapping rows of lumps
+// (back row higher and darker), body M.ember, hard top edge M.fireIR, 4 specks M.fireCore that pulse with t. Pure function of its numbers + t.
+function coalMound(cx, by, w, h, seed, fire, t, hot = 0) {
+  let s = "", sp = "";
+  const rows = [{ n: 5, dy: -h * 0.4, wf: 1.0, c: mix(M.ember, M.hearthS, 0.38) }, { n: 6, dy: 0, wf: 1.0, c: mix(M.ember, M.fireIR, 0.08 * fire + 0.1 * hot) }];
+  rows.forEach((r, ri) => {
+    for (let i = 0; i < r.n; i++) {
+      const u = (i + 0.5) / r.n, taper = Math.pow(Math.sin(Math.PI * u), 0.55), x = cx - w / 2 + w * (ri ? u : 0.1 + 0.8 * u) + jit(seed + i * 5 + ri * 17, w * 0.012), lw = (w / r.n) * r.wf * (0.9 + 0.2 * hash(seed + i * 7 + ri)), lh = h * (ri ? 0.68 : 0.66) * (0.6 + 0.4 * taper) * (0.92 + 0.16 * hash(seed + i * 3 + ri));
+      const y = by + r.dy - (ri ? 0 : h * 0.05) - (1 - taper) * h * 0.1, pts = ell(x, y - lh * 0.5, lw / 2, lh / 2, seed + i * 11 + ri * 31, 14, 0.07);
+      s += sh(pts, r.c, { raw: true, smooth: true, ink: 3.2, np: 0, seed: seed + i + ri * 9 });
+      s += `<path d="M${n(x - lw * 0.36)},${n(y - lh * 0.62)} Q${n(x)},${n(y - lh * 1.02)} ${n(x + lw * 0.36)},${n(y - lh * 0.62)}" fill="none" stroke="${M.fireIR}" stroke-width="${n(Math.max(4, h * 0.09))}" stroke-linecap="round" opacity="${n(0.55 + 0.4 * fire + 0.05 * Math.sin(t * 5 + i + ri * 2))}"/>`;
+    }
+  });
+  for (let i = 0; i < 4; i++) sp += `<ellipse cx="${n(cx + (hash(seed + i * 9 + 3) - 0.5) * w * 0.7)}" cy="${n(by - h * (0.25 + 0.5 * hash(seed + i * 9 + 4)))}" rx="${n(h * 0.07)}" ry="${n(h * 0.05)}" fill="${M.fireCore}" opacity="${n(0.5 + 0.35 * fire + 0.15 * Math.sin(t * 6 + i * 2))}"/>`;
+  return s + sp;
+}
 const wobt = (t) => 1 + Math.sin(t * 7 + 1) * 0.015 + Math.sin(t * 11) * 0.01;
 
 // =====================================================================================================  KITCHEN SLIT (ref 3, Sol px 941 x 1672)
@@ -124,7 +142,7 @@ function kitchenSlit(t = 0, opts = {}) {
   const ht = [[214, 292], [292, 372], [372, 470]]; ht.forEach(([a, b], r) => { s += course(672 - (r % 2) * 14, SX1 + 6, a, b, 300 + r * 17, { fill: stone, tone: stoneT, tone2: M.wallS, hi: M.moonS, w: [70, 120], ink: 3.6, off: r * 22 }); });
   s += `<path d="M768,472 V368 Q768,336 800,336 H${SX1 + 6} V472 Z" fill="${M.hearthS}" stroke="${INK}" stroke-width="4"/>`;
   s += rect(768, 454, SX1 - 768 + 6, 18, M.hearth, `opacity=".9"`);
-  const fw = wobt(t); if (fire > 0) { for (let i = 0; i < 7; i++) { const cx = 784 + i * 14 + jit(i, 3), cy = 452 + jit(i + 5, 3); s += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(12 * fw)}" ry="${n(8 * fw)}" fill="${M.ember}" stroke="${INK}" stroke-width="2.2"/><ellipse cx="${n(cx + 2)}" cy="${n(cy - 2)}" rx="5" ry="3" fill="${M.fireCore}" opacity="${n(0.55 + 0.35 * Math.sin(t * 6 + i))}"/>`; } }
+  const fw = wobt(t); if (fire > 0) s += coalMound(828, 470, 112, 28, 301, fire, t);
   s += `<path d="M828,330 v52" stroke="${INK}" stroke-width="4"/>`;
   s += sh(ell(830, 404, 33, 23, 85, 16, 0.015), M.potIron, { raw: true, smooth: true, ink: 3.6, np: 0, seed: 85 }) + `<path d="M798,392 Q830,372 862,392" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="830" cy="387" rx="30" ry="6" fill="${M.moonS}" opacity=".55" stroke="${INK}" stroke-width="2.4"/>`;
   s += `<path d="M738,214 H${SX1 + 6}" stroke="${INK}" stroke-width="3.5"/>`;
@@ -137,8 +155,6 @@ function kitchenSlit(t = 0, opts = {}) {
   s += `<path d="M${SX0},440 H662 V604 H${SX0} Z" fill="${M.dresser}" stroke="${INK}" stroke-width="4"/>`;
   for (const [x0, x1] of [[411, 525], [538, 651]]) { s += rect(x0, 452, x1 - x0, 62, M.doorS, `stroke="${INK}" stroke-width="3.5"`) + rect(x0 + 4, 456, x1 - x0 - 8, 5, M.plateB, `opacity=".6"`) + circ((x0 + x1) / 2, 484, 7, M.plate, 2.6) + rect(x0, 526, x1 - x0, 72, M.doorS, `stroke="${INK}" stroke-width="3.5" opacity=".95"`); }
   s += rect(SX0, 596, 258, 8, INK, `opacity=".35"`);
-  // the stapled plate (detail of love): two dark staples on the lower-right plate
-  s += `<path d="M571,386 l8,10 M579,388 l-8,10" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
   // ---- súgán chair, three-quarter, back to the left (cut by the door)
   const rushT = (x0, y0, x1, y1, rows, sd) => { let r = `<path d="${D([[x0, y0], [x1, y0 + 2], [x1, y1], [x0, y1 + 3]])}" fill="${M.rush}" stroke="${INK}" stroke-width="3.5"/>`; for (let i = 1; i < rows; i++) { const y = lerp(y0, y1, i / rows); r += `<path d="M${x0 + 2},${y} L${x1 - 2},${y + 1}" stroke="${INK}" stroke-width="2.6" opacity=".7"/><path d="M${x0 + 2},${y + 3} L${x1 - 2},${y + 4}" stroke="${M.thatchTip}" stroke-width="2.6" opacity=".55"/>`; } return r; };
   const post = mix(M.rush, M.woodS, 0.55);
@@ -242,7 +258,7 @@ function hearthIron(t = 0, opts = {}) {
   for (const [x, y] of [[196, 392], [262, 384], [214, 440], [250, 452], [180, 440], [276, 436], [228, 490], [200, 474]]) for (let j = 0; j < 3; j++) { const sd = x, bx = x + (j - 1) * 11 + jit(sd + j, 3), by = y + (j % 2) * 9 + jit(sd + j + 5, 3); s += `<path d="M${x},${y - 18} L${n(bx)},${n(by)}" stroke="${INK}" stroke-width="2.4" opacity=".7"/>` + circ(bx, by, 9.5, M.rowan, 2.6) + circ(bx - 3, by - 3, 2.6, M.shelfLace, 0, 0.5); }
   // ---- hearth: lintel + ledge, jambs, opening, coals, steam
   const liPts = [[295, 412], [815, 408], [815, 474], [297, 474]];
-  const inner = mix(M.hearthS, M.ember, 0.42), innerD = mix(M.hearthS, M.ember, 0.28);
+  const inner = mix(M.hearthS, M.ember, 0.22), innerD = mix(M.hearthS, M.ember, 0.14);   // dark maroon (ref 4 firebox #45254b)
   s += sh([[345, 470], [806, 462], [806, 698], [345, 700]], inner, { seed: 41, ink: 5, np: 2, tone: innerD, pa: 0.5, amp: 1 });
   s += `<path d="${D([[345, 470], [806, 462], [806, 500], [345, 508]])}" fill="${INK}" opacity=".22"/>`;
   s += course(290, 818, 412, 474, 51, { fill: slab, tone: slabT, hi: slabHi, lo: slabT, w: [100, 140], ink: 4.4, j: 2 });
@@ -250,23 +266,26 @@ function hearthIron(t = 0, opts = {}) {
   for (let r = 0; r < 3; r++) s += course(288, 348, 474 + r * 82, 556 + r * 82, 60 + r * 4, { fill: slab, tone: slabT, hi: slabHi, lo: slabT, w: [50, 62], ink: 4.2, j: 2 });
   s += course(796, 941, 474, 700, 70, { fill: slab, tone: slabT, w: [80, 120], ink: 4.2 });
   // coals
-  for (let i = 0; i < 9; i++) { const cx = 378 + i * 31 + jit(i, 3), cy = 676 + jit(i + 6, 3) - (i % 2) * 6, rx = 32, ry = 22 + (i % 3) * 3; s += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${rx}" ry="${n(ry * (0.8 + 0.4 * fire))}" fill="${mix(M.ember, M.fireIR, 0.04 * fire + 0.1 * hot)}" stroke="${INK}" stroke-width="3.4"/><path d="M${n(cx - 16)},${n(cy - 4)} q16,-14 32,0" fill="none" stroke="${M.fireCore}" stroke-width="3.4" opacity="${n(0.35 + 0.45 * fire + 0.15 * Math.sin(t * 5 + i * 2))}"/>`; }
+  s += coalMound(520, 696, 331, 61, 311, fire, t, hot);
   // steam: two flat ribbons that drift (rise ~38 px in a 16-frame loop)
   const ribbon = (base, dx, sd, a) => { const pts = []; for (let i = 0; i <= 7; i++) { const u = i / 7; pts.push([base[0] + dx * u + Math.sin(u * 5 + sd + t * 2.4) * (10 + 18 * u), base[1] - 190 * u - ((t * 2.2) % 1) * 38 * (u > 0 ? 1 : 0)]); } return `<path d="${LK.taper(pts, 22, 4, 8, sd)}" fill="${M.steam}" opacity="${a}"/>`; };
   s += ribbon([418, 660], 70, 1, 0.8) + ribbon([528, 640], 100, 4, 0.7);
-  // ---- hearth platform + its stone stack (left), the stone seat (right)
+  // ---- hearth platform + its front (left): the slab and TWO courses of rough stones 130-226 px (ref 150-260 px of the 1080 page), no brick stair below (Fable 5)
   s += sh([[190, 700], [640, 704], [660, 752], [186, 752]], slabHi, { seed: 81, ink: 5, np: 1, tone: slab, amp: 1 });
-  s += course(186, 662, 752, 790, 83, { fill: slab, tone: slabT, w: [110, 160], ink: 4.4, j: 1.5, lo: slabT });
-  for (let r = 0; r < 2; r++) s += course(190, 422, 790 + r * 90, 880 + r * 90, 90 + r * 5, { fill: slab, tone: slabT, hi: slabHi, lo: slabT, w: [90, 150], ink: 4.4, off: r * 24 });
-  const seatTop = [[398, 980], [941, 972], [941, 1040], [398, 1046]];
-  s += sh(seatTop, slabHi, { seed: 95, ink: 5, np: 1, tone: slab, amp: 1.2 });
-  for (let r = 0; r < 4; r++) s += course(398, 945, 1046 + r * 62, 1108 + r * 62, 100 + r * 9, { fill: slab, tone: slabT, tone2: M.wallS, hi: slabHi, lo: slabT, w: [100, 190], ink: 4.6, off: r * 37 });
-  // ---- flagstone floor (4 stepped courses, blocks alternating ~210 / 283 px)
-  const fl = [[1296, 1390], [1390, 1476], [1476, 1566], [1566, 1676]];
-  s += `<path d="M-4,1296 H945 V1680 H-4 Z" fill="${flag}"/>`;
-  fl.forEach(([a, b], r) => { s += course(-4, 945, a, b, 120 + r * 11, { fill: flag, tone: flagT, tone2: M.floorS, hi: M.wallHi, lo: M.floorS, w: [r % 2 ? 283 : 210, r % 2 ? 283 : 240], ink: 4.6, j: 3, off: -r * 90 }); });
-  s += `<path d="M-4,1296 H945" stroke="${INK}" stroke-width="5"/>`;
-  s += LK.patches([0, 1296, 941, 1672], [M.floorS, M.wallHi], 55, 4, 0.16);
+  s += course(186, 662, 752, 826, 83, { fill: slab, tone: slabT, hi: slabHi, lo: slabT, w: [130, 226], ink: 4.6, j: 2.5 });
+  s += course(186, 662, 826, 898, 88, { fill: slab, tone: slabT, tone2: M.wallS, hi: slabHi, lo: slabT, w: [130, 226], ink: 4.6, j: 2.5, off: 70 });
+  // ---- the stone hob at right (the mother sits on it): x 627-941, y 1024-1263 (ref px; 720-1080 x 1175-1450 on the page). Top face + two courses of rough stones, standing on the floor line.
+  const HX = 627, HT = 1026, HF = 1263;
+  s += sh([[HX, HT + 6], [941 + 6, HT - 2], [941 + 6, HT + 52], [HX, HT + 58]], slabHi, { seed: 95, ink: 5, np: 1, tone: slab, amp: 1.2 });
+  s += course(HX, 947, HT + 58, 1160, 100, { fill: slab, tone: slabT, tone2: M.wallS, hi: slabHi, lo: slabT, w: [130, 226], ink: 4.6, j: 2.5 });
+  s += course(HX, 947, 1160, HF, 109, { fill: slab, tone: slabT, tone2: M.wallS, hi: slabHi, lo: slabT, w: [130, 226], ink: 4.6, j: 2.5, off: 60 });
+  s += rect(HX, HF - 5, 947 - HX, 8, INK, `opacity=".32"`);
+  // ---- flat flagstone floor below y 1263 (ref) = 1450 on the page: slabs 261-436 px, 4 courses, joints widening toward the camera; one colour M.floor
+  const FY = 1263, fl = [[FY, 1340], [1340, 1440], [1440, 1555], [1555, 1680]];
+  s += `<path d="M-4,${FY} H945 V1680 H-4 Z" fill="${flag}"/>`;
+  fl.forEach(([a, b], r) => { s += course(-4, 945, a, b, 120 + r * 11, { fill: flag, tone: flagT, tone2: M.floorS, hi: M.wallHi, lo: M.floorS, w: [261 + r * 25, 400 + r * 20], ink: 4.6, j: 3, off: -r * 110 }); });
+  s += `<path d="M-4,${FY} H945" stroke="${INK}" stroke-width="5"/>`;
+  s += LK.patches([0, FY, 941, 1672], [M.floorS, M.wallHi], 55, 4, 0.16);
   // ---- the eggshells: front row on the lintel ledge (ref 4), second row peeking behind; candle at the left end
   let eg = "";
   if (opts.shells !== false) {
@@ -283,7 +302,7 @@ function hearthIron(t = 0, opts = {}) {
   let L = LK.lightBlobs(hx, hy, [260, 170, 95].map((r) => r * fw / S), M.fireIR, [0.06, 0.1, 0.16].map((a) => a * (0.7 + 0.5 * fire)), 5, 0.9);
   if (opts.candle !== false) L += LK.lightBlobs(330, 250, [90, 55, 30].map((r) => r * fw / S), M.fireSpill, [0.08, 0.12, 0.2], 6, 1);
   if (is.halo > 0) L += LK.lightBlobs(ic.x, ic.y, [0.3, 0.19, 0.1].map((r) => r * is.halo / S * fw), M.ironGlow, [0.1, 0.16, 0.26], 8, 0.85);
-  const at = mkAt({ hearth: P(hx, hy, 9.5), hob1: P(420, 728, 9.5), hob2: P(580, 410, 9.5), stool: P(770, 1004, 9.5), seat: P(770, 1004, 9.5), floorL: P(215, 1340, 9.5), griddle: P(580, 412, 9.5), candle: P(328, 410, 9.5), iron: { x: ic.x * S, y: ic.y * S, k: 15 }, cradle: P(cradleAt.x, cradleAt.y, 9.5), w1: P(80, 500, 9.5), table: P(770, 1004, 9.5), chair: P(770, 1004, 9.5) });
+  const at = mkAt({ hearth: P(hx, hy, 9.5), hob1: P(420, 728, 9.5), hob2: P(580, 410, 9.5), stool: P(785, 1030, 9.5), seat: P(785, 1030, 9.5), floorL: P(215, 1340, 9.5), griddle: P(580, 412, 9.5), candle: P(328, 410, 9.5), iron: { x: ic.x * S, y: ic.y * S, k: 15 }, cradle: P(cradleAt.x, cradleAt.y, 9.5), w1: P(80, 500, 9.5), table: P(785, 1030, 9.5), chair: P(785, 1030, 9.5) });
   return compose("hearthIron", { at, opts, back: gS(s + eg + cdl), cradleBack: gS(cr[0]), cradleFront: gS(cr[1]), light: gS(L), seed });
 }
 // =====================================================================================================  HEARTH CRADLE (I8, page px; changeling sits up in the cradle, shells big in front)
@@ -299,7 +318,7 @@ function hearthCradle(t = 0, opts = {}) {
   const edge = [[-4, -4], [W + 4, -4], [W + 4, 130], [900, 110], [760, 176], [600, 150], [440, 190], [300, 140], [140, 176], [-4, 130]];
   s += thatch(edge, 12, { count: 360, len: 120, ang: 0.12, angJ: 0.12 });
   for (let i = 0; i < 18; i++) { const x = i * 62 + jit(i, 10), y = 150 + 24 * Math.sin(i * 1.3); s += `<path d="M${n(x)},${n(y - 14)} l${n(jit(i + 3, 6))},${n(34 + 14 * hash(i))}" stroke="${M.thatchTip}" stroke-width="6" stroke-linecap="round"/>`; }
-  s += `<path d="${D(edge)}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round" opacity=".7"/>` + sh([[160, -4], [250, -4], [330, 190], [250, 200]], M.thatchS, { seed: 13, ink: 5, np: 0, amp: 1 });
+  s += `<path d="${D(edge)}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round" opacity=".7"/>` + sh([[160, -4], [250, -4], [316, 146], [236, 160]], M.thatchS, { seed: 13, ink: 5, np: 0, amp: 1 });
   // W1: splayed reveal, sky, moon, mullions, sill + frost (the moon's source; fairy shadows only)
   const wx = 720, wy = 240, ww = 300, wh = 270;
   s += sh([[wx - 62, wy - 56], [wx + ww + 62, wy - 56], [wx + ww + 62, wy + wh + 40], [wx - 62, wy + wh + 40]], M.reveal, { seed: 15, ink: 6, np: 1, tone: M.revealS, pa: 0.35, amp: 1.5 });
@@ -315,7 +334,7 @@ function hearthCradle(t = 0, opts = {}) {
   // hearth gable at the left edge: stone, the dark opening, coals
   for (let r = -3; r < 9; r++) s += course(-4, 240 + (r % 2) * 22, 420 + r * 100, 520 + r * 100, 30 + r * 3, { fill: slab, tone: slabT, tone2: M.wallS, hi: slabHi, lo: slabT, w: [110, 190], ink: 5, off: -r * 30 });
   s += sh([[-8, 840], [150, 830], [190, 900], [188, 1240], [-8, 1240]], mix(M.hearthS, M.ember, 0.42), { seed: 31, ink: 6, np: 2, tone: mix(M.hearthS, M.ember, 0.28), pa: 0.5, amp: 1.2 });
-  for (let i = 0; i < 5; i++) { const cx = 10 + i * 40, cy = 1214 + jit(i, 4); s += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(36)}" ry="${n(24 * (0.9 + 0.1 * Math.sin(t * 5 + i)))}" fill="${M.ember}" stroke="${INK}" stroke-width="4.4"/><path d="M${n(cx - 18)},${n(cy - 6)} q18,-14 36,0" fill="none" stroke="${M.fireCore}" stroke-width="4" opacity=".6"/>`; }
+  s += coalMound(20, 1236, 380, 70, 321, 0.5, t, 0.3);
   // floor + rug under the cradle
   s += rect(-4, FL, W + 8, H - FL + 4, M.floor) + `<path d="M-4,${FL} H${W + 4}" stroke="${INK}" stroke-width="6"/>`;
   [[FL, 1500], [1500, 1600], [1600, 1730]].forEach(([a, b], r) => { s += course(-4, W + 4, a, b, 140 + r * 9, { fill: M.floor, tone: mix(M.floor, M.floorS, 0.5), tone2: M.floorS, hi: M.wallHi, lo: M.floorS, w: [r % 2 ? 330 : 260, r % 2 ? 380 : 320], ink: 5.4, j: 3, off: -r * 110 }); });

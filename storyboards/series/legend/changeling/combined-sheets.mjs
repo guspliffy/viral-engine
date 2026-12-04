@@ -21,8 +21,8 @@ const T = 0.9;                                   // seconds into each shot (fixe
 const ccK = (pxPerU) => pxPerU * 0.1046;         // changeling scale from the view's px per u
 
 // ---- people helpers: a figure at page px (x, y = ground under it, u = px per cm)
-const mom = (name, light, { x, y, u, yaw, po = {}, at = {}, t = T, held = true, co = {} }) => {
-  const ch = CP.mother({ light, t, ...co }), p = CP.pose("mother", name, t, po), a = { x, y, u, owner: `mother-${name}`, ...(yaw != null ? { yaw } : {}), ...at };
+const mom = (name, light, { x, y, u, yaw, po = {}, at = {}, t = T, held = true, co = {}, ph = null }) => {
+  const ch = CP.mother({ light, t, ...co }), p = { ...CP.pose("mother", name, t, po), ...(ph ?? {}) }, a = { x, y, u, owner: `mother-${name}`, ...(yaw != null ? { yaw } : {}), ...at };
   return CP.drawFigure(ch, p, a) + (held && p.hold ? CP.held(ch, p, a) : "");
 };
 // seated figure: shift x so the pelvis lands on the seat anchor x (the pose's own yaw offsets the pelvis from the figure's x)
@@ -45,22 +45,19 @@ const outView = (fn, o, { behind = () => "", people = () => "", opts = {} } = {}
 // ============================================================ the frames
 const FRAMES = {};
 // ---- heroes
-FRAMES.heroFrame0 = { label: "I1 frame 0: cradleNight NF .3, changeling grin to camera", ref: "changeling-2-frame0.jpg", f: () => {
-  const c = { x: 508, y: 1862, k: 17.4 };
-  return CS.view("cradleNight", T, { threat: 0.3, cradleIn: () => clipY("clh", 1640, CC.changeling({ x: 540, y: 835, k: CK, pose: "sit_up", face: "grin", headTurn: 0, light: "fire", t: T })) }).svg; } };
+FRAMES.heroFrame0 = { label: "I1 frame 0: cradleNight threat 0, changeling grin to camera (Fable 18)", ref: "changeling-2-frame0.jpg", f: () =>
+  CS.view("cradleNight", T, { threat: 0, cradleIn: () => clipY("clh", 1730, CC.changeling({ x: 540, y: 935, k: CK, pose: "sit_up", face: "grin", headTurn: 0, light: "fire", t: T })) }).svg };   // face centre 100 px lower (eyes y 921), k 1.5, clip at the rim y 1730
 FRAMES.heroJig = { label: "I7 jig: kitchenSlit MK, changeling dances with pipes on the table", ref: "changeling-3-jig.jpg", f: () => {
   const tb = CS.view("kitchenSlit", T, {}).at.table, k = 0.92, d = CC.jig(T);
   return CS.view("kitchenSlit", T, { people: () => CC.changeling({ x: tb.x + 20, y: tb.y - 630 * k, k, pose: "stand", face: "grin", pipes: true, light: "moon", t: T, ...d }) }).svg; } };
-FRAMES.heroIron = { label: "I9 iron: hearthIron IR heat 28, mother + red-hot scissors, changeling crawls jaw open", ref: "changeling-4-iron.jpg", f: () => {
-  const probe = CS.view("hearthIron", T, { heat: 28 }).at, s = probe.seat, u = 9.5, gy = s.y + 26 * u, mx = s.x - 120;
-  const ch0 = CP.mother({ light: "IR", t: T }), p0 = CP.pose("mother", "fallen_back", T, {}), j = CP.joints(ch0, p0, { x: mx, y: gy, u, owner: "probe" }).Jp;
-  const iron = { x: j.gripR[0], y: j.gripR[1] }, cr = CC.crawl(T);
-  return CS.view("hearthIron", T, { heat: 28, threat: 0.95, candle: 0.9, ironAt: iron,
-    people: () => mom("fallen_back", "IR", { x: mx, y: gy, u })
-      + CC.changeling({ x: 300, y: 1500, k: ccK(u), pose: "crawl", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: T, ...cr }) }).svg; } };
-FRAMES.heroStep = { label: "I10 step: doorstep DS dawn, real baby, the mother's hand to its hand", ref: "changeling-5-step.jpg", f: () =>
-  outView(CSO.doorstep, {}, { people: (r) => CP.baby({ x: 237, y: 1250, k: 3, rot: -90, wrap: "loose", reach: 1, eyes: "open", look: [0.4, -0.8], bonnet: false, light: "dawn", t: T })
-    + CP.handDown({ x: 420, y: 905, k: 9, from: [815, -40], light: "DS" }) }) };
+FRAMES.heroIron = { label: "I9 iron: hearthIron IR heat 28, mother seated on the hob (u 6.6), changeling crawls jaw open (Fable 19)", ref: "changeling-4-iron.jpg", f: () => {
+  const u = 6.6, cr = CC.crawl(T);
+  return CS.view("hearthIron", T, { heat: 28, threat: 0.95, candle: 0.9, ironAt: { x: 520, y: 965 },
+    people: () => mom("seated_hob", "IR", { x: 880, y: 1470, u })
+      + CC.changeling({ x: 150, y: 1195, k: ccK(u), pose: "crawl", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: T, ...cr }) }).svg; } };
+FRAMES.heroStep = { label: "I10 step: doorstep DS dawn, real baby on a pillow, the mother's hand to its hand", ref: "changeling-5-step.jpg", f: () =>
+  outView(CSO.doorstep, {}, { people: (r) => CP.pillow() + CP.baby({ x: 237, y: 1250, k: 3, rot: -90, wrap: "loose", reach: 1, reachTo: [512, 1085], faceTurn: [0.5, -0.8], eyes: "open", look: [0.4, -0.8], bonnet: false, light: "dawn", t: T })
+    + CP.handDown({ light: "DS" }) }) };
 // ---- states (8 story frames)
 FRAMES.s04 = { label: "shot 4 chairWide EM: mother mends, real baby in cradle", f: () => {
   const at = CS.view("chairWide", T, { light: "EM" }).at, ch = at.chair, c = at.cradle;
@@ -68,28 +65,31 @@ FRAMES.s04 = { label: "shot 4 chairWide EM: mother mends, real baby in cradle", 
 FRAMES.s08 = { label: "shot 8 chairWide EM: mother asleep, cradle rocks, fairy shadows", f: () => {
   const at = CS.view("chairWide", T, { light: "EM" }).at, ch = at.chair, c = at.cradle;
   return CS.view("chairWide", T, { light: "EM", shadows: 1, rock: 6, cradleIn: () => clipY("clb", c.y - 12 * c.k, babyIn(c)), people: () => seated("doze", "NF", { x: ch.x, y: ch.y + 42 * ch.k, u: ch.k }) }).svg; } };
-FRAMES.s11 = { label: "shot 11 cradleNight NF: mother leans over the cradle", f: () => {
-  const c = { x: 508, y: 1862, k: 17.4 };
-  return CS.view("cradleNight", T, { cradleIn: () => clipY("cl11", 1640, CC.changeling({ x: 540, y: 1000, k: CK, pose: "lie", face: "sleep", light: "fire", t: T })),
-    people: () => mom("lean_cradle", "NF", { x: 150, y: 1700, u: 9.5 }) }).svg; } };
-FRAMES.s12 = { label: "shot 12 morning, threat .3: screaming changeling", f: () => {
-  const c = { x: 508, y: 1862, k: 17.4 };
-  return CS.view("morning", T, { threat: 0.3, cradleIn: () => clipY("cl12", 1640, CC.changeling({ x: 540, y: 835, k: CK, pose: "sit_up", face: "jaw", jaw: 1, light: "fire", t: T })) }).svg; } };
-FRAMES.s14 = { label: "shot 14 ratWindow FH: mother at the window, rath lights", f: () =>
-  outView(CSO.ratWindow, {}, { behind: (r) => mom("window_look", "FH", { x: 540, y: r.at.sillY + 100 * r.at.k, u: r.at.k }) }) };
-FRAMES.s15 = { label: "shot 15 dogCorner FH: dog cowers, hackles up", f: () => {
-  const d = CS.view("dogCorner", T, {}).at.dog;
-  return CS.view("dogCorner", T, { people: () => CP.dog({ x: 590, y: d.y, k: d.k, flip: -1, pose: "cower", light: "moon", t: T }) }).svg; } };
-FRAMES.s20 = { label: "shot 20 halfDoor WW: wise woman at the half door, mother, cradle", f: () =>
+FRAMES.s11 = { label: "shot 11 hearthCradle NF: mother (u = cradle k) leans over the cradle (Fable 20)", f: () => {
+  const at = CS.view("hearthCradle", T, { threat: 0.1 }).at, c = at.cradle;
+  return CS.view("hearthCradle", T, { threat: 0.1, cradleIn: () => clipY("cl11", c.y - 14 * c.k, CC.changeling({ x: c.x, y: c.y - 62 * c.k, k: ccK(c.k), pose: "lie", face: "sleep", light: "fire", t: T })),
+    people: () => mom("lean_cradle", "NF", { x: 130, y: 1700, u: c.k }) }).svg; } };
+FRAMES.s11b = { label: "shot 11 cut (3 frames): cradleNight close view, changeling alone, yellow eyes", f: () =>
+  CS.view("cradleNight", T, { threat: 0, cradleIn: () => clipY("cl11b", 1730, CC.changeling({ x: 540, y: 935, k: CK, pose: "sit_up", face: "stare", headTurn: 0, light: "fire", t: T })) }).svg };
+FRAMES.s12 = { label: "shot 12 morning, threat 0: scream (cackle mouth, eyes shut, fists up, cheek flush .35)", f: () => {
+  const k = CK, X = 540, Y = 935, flush = [-1, 1].map((sx) => `<ellipse cx="${X + sx * 72 * k}" cy="${Y + 38 * k}" rx="${26 * k}" ry="${20 * k}" fill="${LK.M.chCheek}" opacity=".35"/>`).join("");
+  return CS.view("morning", T, { threat: 0, cradleIn: () => clipY("cl12", 1730, CC.changeling({ x: X, y: Y, k, pose: "cower", ...CC.cackle(T), fingers: "fist", light: "fire", t: T }) + flush) }).svg; } };
+FRAMES.s14 = { label: "shot 14 ratWindow FH: mother 3/4 back at x 300, right 60 % of the window clear", f: () =>
+  outView(CSO.ratWindow, {}, { behind: (r) => mom("window_look", "FH", { x: 300, y: r.at.sillY + 100 * r.at.k, u: r.at.k }) }) };
+FRAMES.s15 = { label: "shot 15 dogCorner FH: dog growls at the cradle (moon patch on the hood)", f: () => {
+  const d = CS.view("dogCorner", T, {}).at.dog, c = CS.view("dogCorner", T, {}).at.cradle;
+  return CS.view("dogCorner", T, { cradleIn: () => `<g style="mix-blend-mode:screen">${LK.lightBlobs(c.x + 150, 1180, [260, 170], LK.M.moonsq, [0.14, 0.24], 7, 1.1)}</g>`,
+    people: () => CP.dog({ x: 600, y: d.y - 40, k: 6.5, flip: -1, pose: "growl", light: "moon", t: T }) }).svg; } };
+FRAMES.s20 = { label: "shot 20 halfDoor WW: wise woman at the half door, mother at x 820 in profile, hand at chest", f: () =>
   outView(CSO.halfDoor, {}, { behind: (r) => wise("lean_halfdoor", "WW", { x: 420, y: r.at.edgeY + CP.LEAN_DOOR_Y * r.at.k, u: r.at.k }),
-    people: (r) => mom("stand", "WW", { x: 760, y: 1900, u: r.at.k, yaw: -40 }),
+    people: (r) => mom("stand", "WW", { x: 820, y: 1900, u: r.at.k, yaw: -90, ph: { hands: { R: { o: [0.12, -0.16, 0.08], pose: "open", elbow: -1 } } } }),
     opts: { cradle: (box) => CS.prop("cradle", 210, 1900, 8.5, {}, T) } }) };
-FRAMES.s30 = { label: "shot 30 hearthCradle NF .2: empty cradle + bonnet, mother with the scissors", f: () => {
+FRAMES.s30 = { label: "shot 30 hearthCradle NF .2: empty cradle + bonnet, mother x 150, scissors at the hip", f: () => {
   const at = CS.view("hearthCradle", T, { light: "NF", threat: 0.2 }).at, c = at.cradle;
   return CS.view("hearthCradle", T, { light: "NF", threat: 0.2, cradleIn: () => clipY("cl30", c.y - 14 * c.k, CC.changeling({ x: c.x, y: c.y - 62 * c.k, k: ccK(c.k), pose: "sit_up", smoke: 1, smokeTo: [-3000, -3000], light: "fire", t: T })),
-    people: () => mom("stand_shaking", "NF", { x: 190, y: 1700, u: 9.5, yaw: 45 }) }).svg; } };
+    people: () => mom("stand_shaking", "NF", { x: 150, y: 1700, u: 9.5, yaw: 45, ph: { hands: { R: { o: [0.10, -0.45, 0.25], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [14, 96, 8], pose: "open", elbow: -1 } } } }) }).svg; } };
 
-const HEROES = ["heroFrame0", "heroJig", "heroIron", "heroStep"], STATES = ["s04", "s08", "s11", "s12", "s14", "s15", "s20", "s30"];
+const HEROES = ["heroFrame0", "heroJig", "heroIron", "heroStep"], STATES = ["s04", "s08", "s11", "s11b", "s12", "s14", "s15", "s20", "s30"];
 
 const browser = await chromium.launch();
 const meta = {};

@@ -80,6 +80,8 @@ const SRC = {
   chWrinkle: K("#3a2a24", "#3a2a24", "#1b1f3a", "#1b1f3a"), chMouth: K("#4a1024", "#4a1024", "#2a0f2e", "#2a0f2e"), chTeeth: K("#9a9a92", "#9a9a92", "#8a90a0", "#8a90a0"), chGum: K("#6a2a3a", "#6a2a3a", "#4a2a4a", "#4a2a4a"),
   chCheek: "#b7464f",
   linen: K("#f1e3c4", "#f1e3c4", "#b9c6de", "#b9c6de"), linenS: K("#c99a6a", "#c99a6a", "#6f7fb0", "#6f7fb0"), lace: K("#fff6dc", "#fff6dc", "#e6eeff", "#e6eeff"),
+  // 4 Dec Fable 15-16: the creature lit by the red-hot iron (ref 4) is khaki skin + cream gown, NOT moon blue; cream teeth (ref 4 teeth, #9a9a92 read as a grey comb). One value at every stop.
+  chSkinIR: "#a89a74", chSkinSIR: "#7a7458", linenIR: "#eadfc6", linenSIR: "#b8a98a", laceIR: "#f4ead2", chTeethC: "#d8cfb8",
   patchRed: K("#a8433d", "#a8433d", "#a64149", "#a64149"),
   bag: K("#5a7a3a", "#5a7a3a", "#3a5a5a", "#3a5a5a"), reed: K("#b98a3e", "#b98a3e", "#8a8a9a", "#8a8a9a"), ring: K("#e4d7b6", "#e4d7b6", "#e6dec4", "#e6dec4"), pipeBow: "#e4d7b6",
   // ---- PEOPLE (ref4 + ref5 only: mother, baby; one value at every stop)
@@ -87,6 +89,7 @@ const SRC = {
   shawl: "#4f6a4a", shawlS: "#314a41", cuff: "#4f6a4a", cuffS: "#354c38", bodice: "#2c3a66", sleeve: "#2c3a66", petticoat: "#a8402c", apron: "#e6d8b8", apronS: "#a89e91", eye: "#20182d",
   bSkin: "#f4c4a8", bCheek: "#ee9a8a", bCurl: "#8a3a22", bEye: "#20182d", blanket: "#d8c8a0", blanketS: "#ab9a84", blanketStripe: "#4a6aa0",
   needle: "#e4d7b6", thread: "#b7373d",
+  shawlO: "#877628", shawlOS: "#5e4e1e",                                                                            // 4 Dec Fable 8/10: the olive shawl + sleeve, sampled from ref 4 (the people lib reads these)
   // ---- SETS (T2a, 4 Dec 2026): hex of DESIGN-SETS section 0, one value at every stop (the grade tints it). Sampled from ref/changeling-N-*.jpg 5x5 medians where marked.
   dadoStrip: "#c09380", dadoBand: "#2d578e", dadoGround: "#1c4978", dadoScallop: "#c67e36", dadoDrop: "#c77a3c",   // ref2 dado band (sampled 710,373 710,381 735,432 791,397 762,428)
   rug: "#98315c", rugS: "#8c324f",                                                                              // ref2 hearth rug (sampled 866,1560 900,1530)

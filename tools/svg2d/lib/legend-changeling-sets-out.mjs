@@ -27,6 +27,8 @@
 //                       SLOTS (px of the 1080 page, empty here): at.baby [x0,y0,x1,y1] the swaddle bundle (head left) · at.babyHead [83,1100,308,300 as x,y,w,h] · at.contact {x:532,y:1118} · at.hand [516,690,792,1125]
 //                       · at.arm {x0,x1 at y 150} the mother's sleeve comes in from the top edge. o.slots = true draws the slot boxes (sheet only).
 //                       returns { back, front, light, at }
+// 4 Dec Fable 6-7: doorstep sky = flat M.skyDawn0 (colKeep() pre-compensates the relief grade's warm screen so it lands as the key) + 4 rose M.skyDawn1 bands, step M.stoneTread, spill = two soft blurred steps (M.spill, M.fireSpill)
+// painted into BACK (the baby lies in it), thatch = a fringe of single strands (no icicles). ratWindow: view 660 x 770 (>= 560 x 620), lights = 14 px core + ~60 px halo, ferns only in the lower corners (<= 180 px).
 import * as LK from "./legend-changeling-look.mjs";
 import * as CS from "./legend-changeling-sets.mjs";
 const { M, W, H, n, lerp, clamp, hash, mix, INK } = LK;
@@ -42,6 +44,10 @@ const csCradle = (box, k0, topY) => { const cx = (box[0] + box[2]) / 2, id = nid
 const RECT = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 // a colour key at another stop of the mood scale (a light of the film is never re-coloured, only read at another beat)
 const stopOf = (key, th) => { const old = LK.threat(); LK.mood(th); const v = M[key]; LK.mood(old); return v; };
+// LK.grade() at a relief mood screens M.spill over the whole picture at alpha -threat * .2: that lightens the sky. A colour drawn through colKeep() lands on the grade as exactly its own key.
+const hex2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const colKeep = (hex) => { const th = LK.threat(); if (th > -0.02) return hex; const a = -th * 0.2, sp = hex2(M.spill), c = hex2(hex);
+  return "#" + c.map((v, i) => { const as = a * sp[i], o = clamp((v - as) / (1 - as), 0, 1); return Math.round(o * 255).toString(16).padStart(2, "0"); }).join(""); };
 const ease = (u) => u * u * (3 - 2 * u);
 const wave = (t, per, ph = 0) => Math.sin((t / per + ph) * Math.PI * 2);
 // painted flat form: wobbled outline, shade offset, tone patches, swelling ink (LK.paint). o { fill shade rim side off rimW cols np pa ink wob per ten seed extra }
@@ -78,7 +84,7 @@ const prep = (c, o, st) => { LK.mood(o.threat ?? LK.STATE[st]); return { sd: o.s
 // ================================================================ the rath (field at night, cold lights)
 // design for any box (w x h local px, origin 0,0): everything in fractions so rath() and rathInWindow() are the same picture
 function rathScene(w, h, t, sd) {
-  const k = w / 1080, hz = h * 0.5, cx = w * 0.47, base = hz + h * 0.07, top = hz - h * 0.085, hw = w * 0.42;
+  const k = w / 1080, lk = w / 660, hz = h * 0.5, cx = w * 0.47, base = hz + h * 0.07, top = hz - h * 0.085, hw = w * 0.42;
   let B = "", B2 = "", L = "";
   // night sky: flat bands, each lighter toward the horizon (hand-cut edges)
   for (let i = 0; i < 7; i++) { const y0 = i === 0 ? -20 : lerp(0, hz, i / 7); B += `<path d="${D(cut(RECT(-20, y0, w + 20, hz + h * 0.12), sd + i, 4 * k + 1, 120 * k + 20))}" fill="${mix(M.skyNight, M.skyDawn0, 0.02 + 0.3 * (i / 6) ** 1.6)}"/>`; }
@@ -101,7 +107,7 @@ function rathScene(w, h, t, sd) {
     ring.push({ x: cx + rx * Math.cos(ang), y: by + ry * s - bob + (s < 0 ? -h * 0.016 : 0), front: s >= 0, r: (s >= 0 ? 44 : 32) * k + 4, a: clamp(0.62 + 0.38 * wave(t, 1.3 + 0.4 * hash(sd + i * 2), hash(sd + i * 6))) });
   }
   const bl = ring.filter((l) => !l.front);
-  for (const l of bl) { B += `<circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(l.r * 0.55)}" fill="${M.moon}" opacity="${n(l.a * 0.8)}"/>`; L += LK.lightBlobs(l.x, l.y, [l.r * 4, l.r * 2.4], M.moonsq, [0.07 * l.a, 0.13 * l.a], sd + 77, 0.8); }
+  for (const l of bl) { B += `<circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(5 * lk)}" fill="${M.moon}" opacity="${n(l.a * 0.8)}"/>`; L += LK.lightBlobs(l.x, l.y, [22 * lk, 13 * lk], M.moonsq, [0.1 * l.a, 0.2 * l.a], sd + 77, 0.8); }
   B += shape(mound, M.skyDawn2, { shade: mix(M.skyDawn2, M.skyNight, 0.5), side: 1, off: hw * 0.22, rim: mix(M.skyDawn2, M.moonS, 0.4), rimW: 3 * k + 1, ink: 2.4 * k + 0.8, seed: sd + 21, ten: 0.5, cols: [mix(M.wallS, M.skyDawn2, 0.5), M.skyDawn2], np: 3, pa: 0.3, extra: LK.dabs([cx - hw, top, cx + hw, base], 30, sd + 22, [mix(M.skyDawn2, M.skyNight, 0.4), mix(M.skyDawn2, M.moonsq, 0.15)], 40 * k + 6, 5 * k + 1, 0.3) });
   // the lone wind-bent hawthorn on the crown (bent right, away from the sea wind): trunk, two limbs, a flat-topped crown of dabs
   const hx = cx + hw * 0.02, hy = top + h * 0.006, hh = h * 0.115, ph = M.woodS, pl = mix(M.woodS, M.skyDawn2, 0.45);
@@ -119,7 +125,7 @@ function rathScene(w, h, t, sd) {
   B2 += `<path d="${D(RECT(0, wy0 - 3 * k, gap0, wy0))}" fill="${M.moonS}" opacity=".18"/><path d="${D(RECT(gap1, wy0 - 3 * k, w, wy0))}" fill="${M.moonS}" opacity=".18"/>`;
   // the front blades + a few big ones at the foot of the frame
   B2 += LK.blades(0, w, h + 4, h * 0.05, 40, sd + 50, [M.grassS, mix(M.grassS, M.skyDawn3, 0.5), M.grass], 0.02 * wave(t, 4.3));
-  for (const l of ring.filter((l) => l.front)) { B2 += `<circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(l.r * 0.55)}" fill="${M.moon}" opacity="${n(l.a)}"/><circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(l.r * 0.26)}" fill="#ffffff" opacity="${n(l.a * 0.55)}"/>`; L += LK.lightBlobs(l.x, l.y, [l.r * 5, l.r * 3, l.r * 1.7], M.moonsq, [0.07 * l.a, 0.12 * l.a, 0.2 * l.a], sd + 99, 0.8); }
+  for (const l of ring.filter((l) => l.front)) { B2 += `<circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(7 * lk)}" fill="${M.moon}" opacity="${n(l.a)}"/><circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(3 * lk)}" fill="#ffffff" opacity="${n(l.a * 0.55)}"/>`; L += LK.lightBlobs(l.x, l.y, [30 * lk, 19 * lk, 11 * lk], M.moonsq, [0.1 * l.a, 0.18 * l.a, 0.28 * l.a], sd + 99, 0.8); }
   // the lights graze the mound foot (screen): one wide cold wash that breathes with the average
   const av = ring.reduce((s, l) => s + l.a, 0) / NL; L += LK.lightBlobs(cx, base - h * 0.01, [hw * 1.0, hw * 0.7], M.moonsq, [0.05 * av, 0.08 * av], sd + 8, 0.12);
   return { back: B + B2, light: L, at: { rath: [cx - hw, top - hh, cx + hw, base], hawthorn: { x: hx + lean(1), y: hy - hh }, horizon: hz, gap: [gap0, gap1], lights: ring.map((l) => ({ x: f1(l.x), y: f1(l.y), r: f1(l.r) })) } };
@@ -180,8 +186,8 @@ export function ratWindow(c, t, o = {}) {
   Fr += `<path d="${leaf(lx - 36, ly + 5, 40, Math.PI * 0.45, 8)}" fill="${M.ironCold}" stroke="${INK}" stroke-width="2.2"/>`;
   // frost ferns on the casement corners + the wall left and right of the opening (ref 2)
   const fcol = M.fern, fhi = mix(M.fern, M.frost, 0.45);
-  Fr += fernRow([vx0 + 40, vx0 + 100, vx1 - 130, vx1 - 56], vy1 - 6, 190, sd + 25, t, fcol, fhi, M.frost, 0.0);
-  B += fernRow([ix0 - 70, ix1 + 74, ix1 + 148], iy1 + 4 - 40, 200, sd + 30, t, fcol, fhi, M.frost, 0.05);
+  Fr += fernRow([vx0 + 34, vx1 - 40], vy1 - 6, 150, sd + 25, t, fcol, fhi, M.frost, 0.0);
+  B += fernRow([ix0 - 70, ix1 + 74], iy1 + 4 - 40, 140, sd + 30, t, fcol, fhi, M.frost, 0.05);
   // the foreground: the cradle hood, dark, from CS (callback) or a flat placeholder
   let F = "";
   if (typeof o.cradle === "function") F += o.cradle(cradleBox);
@@ -259,10 +265,9 @@ export function doorstep(c, t, o = {}) {
   const R = (x0, y0, x1, y1) => RECT(x0, y0, x1, y1);
   // ---- sky (x 170-900): deep indigo up top, bands lighter toward the hill, rose streaks that warm with t, a thin warm band at the horizon
   const sk = R(170, 100, 900, 640);
-  let sky = ""; for (let i = 0; i < 6; i++) sky += `<path d="${D(cut(R(160, lerp(100, 560, i / 6), 910, 640), sd + i, 3, 90))}" fill="${mix(M.skyNight, M.skyDawn0, 0.0 + 0.3 * (i / 5) ** 1.2)}"/>`;
-  const rose = M.skyDawn1, ra = 0.8 + warm * 0.9;
-  [[175, 340, 180, 14, 0], [175, 392, 255, 20, 1], [260, 524, 340, 24, 2], [750, 452, 140, 14, 3], [420, 412, 160, 12, 4], [520, 480, 220, 16, 5]].forEach(([x, y, w, h, i]) => { sky += cloudStreak(x + 6 * Math.sin(t * 0.25 + i), y, w, h, rose, Math.min(1, ra * (0.75 + 0.05 * (i % 3)))); });
-  sky += `<path d="${D(cut(R(160, 556, 910, 600), sd + 9, 3, 80))}" fill="${mix(M.skyDawn0, M.skyDawn1, 0.35 + warm * 1.2)}" opacity="${n(0.5 + warm)}"/>`;
+  let sky = `<path d="${D(R(160, 100, 910, 650))}" fill="${colKeep(M.skyDawn0)}"/>`;
+  const rose = colKeep(M.skyDawn1);
+  [[205, 438, 420, 26, 0], [560, 478, 330, 30, 1], [235, 524, 505, 34, 2], [430, 396, 270, 24, 3]].forEach(([x, y, w, h, i]) => { sky += cloudStreak(x + 6 * Math.sin(t * 0.25 + i), y, w, h, rose, 1); });   // 4 flat rose bands, 26-39 ref px thick, 261-523 long (Fable 6)
   // far hill (the rath) + a neighbour's chimney with a thin smoke line, ground, grass
   sky += `<path d="${D(cut([[160, 612], [330, 566], [470, 584], [610, 560], [760, 580], [910, 590], [910, 650], [160, 650]], sd + 10, 3, 80))}" fill="${M.skyDawn2}"/>`;
   const smx = 330; let sm = `M${smx},572`; for (let i = 1; i <= 14; i++) sm += `L${f1(smx + 3 * i + 6 * Math.sin(i * 0.6 + t * 0.8) * (i / 14) + warm * 10)},${572 - 13 * i}`;
@@ -277,8 +282,14 @@ export function doorstep(c, t, o = {}) {
   const seams = [[868, 170, 900, 0], [1000, 120, 900, 0.5], [1240, 0, 941, 0], [1405, 0, 941, -0.012], [1512, 150, 941, 0]]; // y, x0, x1, sag
   seams.forEach(([y, x0, x1, sg]) => { st += `<path d="M${x0},${y}Q${(x0 + x1) / 2},${y + (sg || 0) * 120} ${x1},${y + (sg || 0) * 30}" fill="none" stroke="${INK}" stroke-width="4" opacity=".95"/>`; });
   [[790, 868, 1000], [330, 1000, 1240], [610, 1240, 1405], [495, 1405, 1512], [770, 1340, 1405], [255, 1512, 1620], [715, 1512, 1620]].forEach(([x, y0, y1]) => { st += `<path d="M${x},${y0}V${y1}" stroke="${INK}" stroke-width="3.6" opacity=".9"/>`; });
-  B += shape(R(-10, 868, 951, 1690), mix(M.floor, M.floorS, 0.4), { seed: sd + 23, extra: st });
+  B += shape(R(-10, 868, 951, 1690), M.stoneTread, { seed: sd + 23, extra: st });
   B += `<path d="${D(R(-10, 1616, 951, 1690))}" fill="${M.floorS}" opacity=".7"/>`;
+  // ---- warm spill ON the step (two soft steps, painted into the back so the baby lies in it): hugs the door foot, reaches the baby's head + pillow
+  const dr0 = drift;
+  const sid1 = nid("sf"), sid2 = nid("sf");
+  B += `<filter id="${sid1}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="${sid2}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>`;
+  B += `<path d="${LK.smoothPath([[-10, 950], [176 + dr0, 940], [292 + dr0, 1010], [352 + dr0, 1120], [336 + dr0, 1250], [250 + dr0, 1335], [-10, 1360]], true, 0.4)}" fill="${M.spill}" opacity="${n(0.82 + 0.03 * wave(t, 2.3))}" filter="url(#${sid1})"/>`;   // step 1: M.spill, to the baby's head + pillow
+  B += `<path d="${LK.smoothPath([[-10, 990], [120 + dr0, 985], [200 + dr0, 1048], [244 + dr0, 1140], [214 + dr0, 1220], [-10, 1250]], true, 0.4)}" fill="${M.fireSpill}" opacity="${n(0.8 + 0.03 * wave(t, 1.9))}" filter="url(#${sid2})"/>`;   // step 2: M.fireSpill core hugging the door foot
   B += fernRow([60, 255, 430, 640, 790, 920], 1655, 230, sd + 24, t, M.fern, mix(M.fern, M.frost, 0.5), M.frost, 0.0);
   B += LK.blades(20, 940, 1672, 70, 24, sd + 25, [M.grass, M.grassS], 0.02 * wave(t, 3.9));
   // ---- the pale stone wall on the right (ref 5): cracked limewash top, grey ashlar blocks below
@@ -292,18 +303,19 @@ export function doorstep(c, t, o = {}) {
   dp += `<path d="${D(R(52, 454, 196, 496))}" fill="${M.bolt}" stroke="${INK}" stroke-width="3.6"/><path d="${D(R(52, 454, 196, 466))}" fill="${mix(M.bolt, M.moonS, 0.25)}" opacity=".6"/>`;
   B += shape(dl, dc, { seed: sd + 34, ink: 4.2, shade: dcS, off: 16, side: -1, cols: [dcS, dc], np: 3, pa: 0.3, extra: dp });
   B += `<path d="${LK.smoothPath([[172, 130], [180, 520], [178, 930]], false, 0.4)}" fill="none" stroke="${INK}" stroke-width="5"/>`;
-  // thatch lip: straw dabs hanging from y 0 to a ragged edge at ~110-140, frost icicle tips along the bottom
-  const tl = [[-10, -10], [951, -10], [951, 100]]; for (let x = 930; x > -10; x -= 38) tl.push([x, 108 + 28 * hash(sd + x) + (x > 170 && x < 880 ? 6 : 0)]); tl.push([-10, 100]);
-  let th = LK.dabs([0, 0, 941, 150], 150, sd + 40, [M.thatchS, M.thatchTip, M.thatch, M.thatchTip], 70, 11, 0.95) + `<path d="${D(R(0, 70, 941, 112))}" fill="${M.thatchS}" opacity=".45"/>`;
-  for (let i = 0; i < 20; i++) { const x = 20 + i * 47 + hash(sd + i) * 18; th += `<path d="M${f1(x)},0V${f1(100 + 30 * hash(sd + i * 3))}" stroke="${i % 3 ? M.thatchTip : M.thatchS}" stroke-width="7" stroke-linecap="butt" opacity=".9"/>`; }
-  F += shape(tl, M.thatch, { seed: sd + 41, ink: 3.6, shade: M.thatchS, off: 14, side: 1, extra: th });
-  for (let i = 0; i < 6; i++) { const x = 200 + i * 118 + hash(sd + i * 5) * 30, y = 112 + 28 * hash(sd + Math.round(x)), g = Math.max(0, wave(t, 3.1, hash(sd + i))); F += `<path d="M${f1(x - 6)},${f1(y)}L${f1(x + 6)},${f1(y)}L${f1(x)},${f1(y + 20 + 10 * hash(sd + i * 7))}Z" fill="${M.frostG}" opacity="${n(0.85 + 0.1 * g)}"/>`; }
+  // thatch lip (Fable 6): a thin eave band + a fringe of SINGLE hanging straw strands, 10-17 ref px wide (12-20 px of the page), 78-148 long (90-170), uneven, dark gaps between; no icicles
+  const gap = mix(M.thatchS, INK, 0.55), tl = [[-10, -10], [951, -10], [951, 52]]; for (let x = 930; x > -10; x -= 40) tl.push([x, 60 + 50 * hash(sd + x * 3)]); tl.push([-10, 52]);
+  F += shape(tl, gap, { seed: sd + 41, ink: 0 });
+  F += `<path d="${D(R(-10, -10, 951, 36))}" fill="${M.thatch}"/>` + LK.dabs([0, 0, 941, 40], 70, sd + 40, [M.thatchS, M.thatchTip, M.thatch], 60, 9, 0.7);
+  const cols = [M.straw, M.thatch, M.thatchTip, M.straw, M.thatchS];
+  for (let x = -6, i = 0; x < 950; i++) { const w = 10 + 7 * hash(sd + i * 3), L = 78 + 70 * Math.pow(hash(sd + i * 7 + 1), 0.8) * (x > 170 && x < 880 ? 1 : 0.85), y0 = 22, y1 = y0 + L, lean = (hash(sd + i * 5 + 2) - 0.5) * 8, c = cols[Math.floor(hash(sd + i * 11) * 5)];
+    F += `<path d="M${f1(x)},${y0}L${f1(x + w)},${y0}L${f1(x + w * 0.86 + lean)},${f1(y1 - 6)}L${f1(x + w / 2 + lean)},${f1(y1)}L${f1(x + w * 0.14 + lean)},${f1(y1 - 6)}Z" fill="${c}" stroke="${INK}" stroke-width="1.6" stroke-opacity=".45"/><path d="M${f1(x + w * 0.3)},${y0 + 6}L${f1(x + w * 0.3 + lean * 0.7)},${f1(y1 - 10)}" stroke="${M.thatchS}" stroke-width="1.8" opacity=".5"/>`;
+    x += w + 1 + 5 * hash(sd + i * 13 + 4); }
+  F += `<path d="M-10,36H951" stroke="${INK}" stroke-width="3.6" opacity=".6"/>`;
   // ---- warm spill from the open door (screen): a yellow strip on the door, the orange wedge on the step, edge drifts <= 7 px, breathes
   const dr = drift;
-  L += `<path d="${D([[-10, 360], [58 + dr, 400], [66 + dr, 960], [-10, 1004]])}" fill="${M.spill}" opacity=".4" style="mix-blend-mode:screen"/>`;
-  L += `<path d="${D([[-10, 984], [140 + dr, 960], [392 + dr, 1425], [-10, 1425]])}" fill="${M.spill}" opacity="${n(0.72 + 0.04 * wave(t, 2.3))}" style="mix-blend-mode:screen"/>`;
-  L += `<path d="${D([[-10, 1030], [120 + dr, 1020], [300 + dr, 1425], [-10, 1425]])}" fill="${M.fireSpill}" opacity=".3" style="mix-blend-mode:screen"/>`;
-  L += LK.lightBlobs(40, 1200, [380, 260, 140], M.fireSpill, [0.04, 0.06, 0.08], sd + 50, 1.1);
+  L += `<path d="${D([[-10, 790], [58 + dr, 820], [66 + dr, 950], [-10, 1004]])}" fill="${M.fireSpill}" opacity=".32"/>`;   // the strip on the door foot
+  L += LK.lightBlobs(40, 1200, [380, 260, 140], M.fireSpill, [0.03, 0.05, 0.06], sd + 50, 1.1);
   // ---- slots: the baby bundle (head left, lying on the step) and the mother's hand + sleeve from the top-right. Nothing drawn unless o.slots (sheet check).
   const px = (v) => v * S, at = { baby: [px(20), px(1000), px(910), px(1340)].map(f1), babyHead: [83, 1100, 308, 300], contact: { x: 532, y: 1118 }, hand: [516, 690, 792, 1125], arm: { x0: f1(px(590)), x1: f1(px(830)), y: 150 }, spillEdgeDx: f1(dr), S };
   const slots = o.slots ? `<g fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 7"><rect x="${at.baby[0]}" y="${at.baby[1]}" width="${f1(at.baby[2] - at.baby[0])}" height="${f1(at.baby[3] - at.baby[1])}"/><rect x="${at.hand[0]}" y="${at.hand[1]}" width="${at.hand[2] - at.hand[0]}" height="${at.hand[3] - at.hand[1]}"/><rect x="${at.babyHead[0]}" y="${at.babyHead[1]}" width="${at.babyHead[2]}" height="${at.babyHead[3]}"/><circle cx="532" cy="1118" r="9" fill="#fff"/></g>` : "";
