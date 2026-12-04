@@ -34,81 +34,97 @@ export function shots(K) {
     const { tt, light, u, bx, by } = o, pt = (x, h) => [bx + x * u, by - h * u];
     const si = AP.sister({ light, skinCool: o.cool ?? 0.7, mark: 1, t: tt }), bo = AP.boy({ light, lampSide: o.lampSide ?? 1, t: tt });
     const sp0 = P("sister", "reach", tt, { noBlink: true }), w = J(si, sp0, { x: 0, y: 0, u }).pelvis, want = pt(3, 29), sat = { x: want[0] - w[0], y: want[1] - w[1], u, owner: "sister" };
-    const bp = P("boy", "sit_hold", tt, { L: pt(34, 48), R: pt(-16, 30), head: o.head ?? {}, rootY: o.rootY, ...(o.bExpr ? { expr: o.bExpr } : {}) }); if (o.blink != null) bp.blink = o.blink;
-    const bat = { x: bx, y: by, u, owner: "boy" }, bj = J(bo, bp, bat), c0 = AP.faceAt(bo, bp, bat).cheek, cheek = [c0[0] + 2.5 * u, c0[1] + 3 * u];
     const sp = P("sister", "reach", tt, { noBlink: o.sBlink ?? true, ...(o.reach ? { L: o.reach } : {}), expr: o.sExpr ?? { shut: true, part: 0.8 } }), sj = J(si, sp, sat);
+    const bp = P("boy", "sit_hold", tt, { L: o.bL ? o.bL(sj) : pt(34, 48), R: o.bR ? o.bR(sj) : pt(-16, 30), head: o.head ?? {}, rootY: o.rootY, ...(o.bExpr ? { expr: o.bExpr } : {}) }); if (o.blink != null) bp.blink = o.blink;
+    const bat = { x: bx, y: by, u, owner: "boy" }, bj = J(bo, bp, bat), c0 = AP.faceAt(bo, bp, bat).cheek, cheek = [c0[0] + 2.5 * u, c0[1] + 3 * u];
     const bd = (only) => AP.drawFigure(bo, bp, { ...bat, only }), sd = (only) => AP.drawFigure(si, sp, { ...sat, only });
     const svg = bd(["far"]) + bd(["core"]) + sd(o.reach ? ["far", "core"] : ["far", "core", "near"]) + bd(["near"]) + (o.reach ? sd(["near"]) : "");
     return { svg, boy: bj.head, sis: sj.head, bj, sj, cheek, si, bo, bp, sp, bat, sat };
   };
 
+  // ---- floor shots 25-29 (FIX-P3-1 item 1): the children small on the frame-left third (boy 8.4 u, ~35 % of the frame height), the Adze + the oil centre/right, nothing in front of its head, mouth or chest.
+  // All pre-wrap px (the room wrap adds c.dx -180): boy seat (FB.x, FB.y); the lamp breaks 12 u ahead of his knees at (FB.ox, FB.oy); the oil runs right and toward the camera to the Adze's mouth (RUN of the full 74 u run).
+  const FB = { x: 270, y: 1290, u: 7.6, ox: 440, oy: 1232, kl: 7.5 }, RUN = 0.6, DXF = -180;
+  const mouthEnd = [FB.ox + 74 * FB.kl * RUN, FB.oy + 8 * FB.kl * RUN];   // where the oil ends = the crouched Adze's mouth
+  const fitMouth = (st, tgt, tt) => { let c = { x: 0, y: tgt[1] }; for (let i = 0; i < 3; i++) { const m = AC.measure(c, st, tt).mouth; c = { x: c.x + tgt[0] - m[0], y: c.y + tgt[1] - m[1] }; } return [c.x, c.y]; };
+  const CROUCH = (tt) => { const st = { pose: "crouchDrink", k: 0.8, ceilingY: -115, light: "FEED", mouth: 1 }; return { st, ap: fitMouth(st, mouthEnd, tt) }; };
+  // the lying sister (shot 25/26), shifted so her wrist sits at the boy's L hand; A = her soles (the Adze's near hand takes the ankle there)
+  const lying = (r, tt, light, dx = 0) => {
+    const si = AP.sister({ light, skinCool: 0.7, mark: 1, t: tt }), sp = P("sister", "lying_back", tt, { noBlink: true }), l0 = K.lie(si, sp, r, [305, 242, 8], [245, 282, 0]), j0 = J(si, sp, l0.at);
+    const tx = FB.x + 5 * FB.u - j0.wristL[0] + dx, at = { ...l0.at, x: l0.at.x + tx }, soles = K.P(r, [245, 282, 0]);
+    return { si, sp, at, svg: AP.drawFigure(si, sp, at), sj: J(si, sp, at), A: [soles.x + tx, soles.y + 7], tx };
+  };
+  const dragSt = (A) => { const k = 1.05, ap = [A[0] + 140, A[1] - 7]; return { ap, st: { pose: "dragAnkle", target: [405 + (A[0] - ap[0]) / k, 912 + (A[1] - ap[1]) / k], k, ceilingY: 14, light: "LAMP" } }; };
+
   // ================================================================ 25  he smashes the lamp (floor view, dx -180)
   add("25", () => LN("L22").at - 0.2, (u, x) => {
     const tt = x.tt, a = u * 1.5 / x.d, jolt = a >= 0.55 ? 8 * (1 - E01((a - 0.55) / 0.15)) : 0;
-    const r = K.room("floor", tt, { light: "LAMP", threat: 0.55, lamp: "none" }, { zoom: 1, dx: -180, dy: jolt });
-    const si = AP.sister({ light: "LAMP", skinCool: 0.7, mark: 1, t: tt }), sp = P("sister", "lying_back", tt, { noBlink: true });
-    const sis = K.lie(si, sp, r, [305, 242, 8], [245, 282, 0]), sj = J(si, sp, sis.at);
-    const bo = AP.boy({ light: "LAMP", lampSide: 1, t: tt }), kk = seg(a, 0.35, 0.55);
-    const bat = { x: 418, y: 1312, u: 12.1, owner: "boy" }, sit = { seated: true, legs: HEELS, root: [0, 4, 0] };
-    const wp = Object.assign(P("boy", "smash_wind", tt), sit), wind = J(bo, wp, bat).gripR;   // the lamp raised behind the R shoulder (pose), then the R grip travels to the lamp's hold point on the floor (407,1221): grip (-7,-8) x 8.4
-    const bp = blend(wp, Object.assign(P("boy", "smash", tt), sit), kk), tgt = [407 - 7 * 8.4, 1221 - 8 * 8.4];
+    const r = K.room("floor", tt, { light: "LAMP", threat: 0.55, lamp: "none" }, { zoom: 1, dx: DXF, dy: jolt });
+    const ly = lying(r, tt, "LAMP"), sj = ly.sj, bo = AP.boy({ light: "LAMP", lampSide: 1, t: tt }), kk = seg(a, 0.35, 0.55);
+    const bat = { x: FB.x, y: FB.y, u: FB.u, owner: "boy" }, sit = { seated: true, legs: HEELS, root: [0, 4, 0] };
+    const wp = Object.assign(P("boy", "smash_wind", tt), sit), wind = J(bo, wp, bat).gripR;   // the lamp raised behind the R shoulder (pose), then the R grip travels to the lamp's hold point on the floor
+    const bp = blend(wp, Object.assign(P("boy", "smash", tt), sit), kk), tgt = [FB.ox - 7 * FB.kl, FB.oy - 8 * FB.kl];
     bp.hands = { ...bp.hands, R: { px: [lerp(wind[0], tgt[0], kk), lerp(wind[1], tgt[1], kk)], pose: "hold", holds: "lamp" }, L: { px: sj.wristL, pose: "grip", elbow: -1 } };
     const bj = J(bo, bp, bat);
-    const lamp = a < 0.55 ? K.hold("lamp", bo, bp, bat, "R", { flame: 0.8 }) : "";
-    const run = 0.7 * seg(a, 0.55, 1.45), smash = a >= 0.55 ? AS.prop("lampSmash", 407, 1221, 8.4, { run, flame: 0.08, dir: 1, rise: 8, t: tt }, tt) : "";
-    const ad = K.adze(r, [215, 285, 0], { pose: "dragAnkle", target: [405 + (828 - 967), 912 + (1148 - 1141)], mouth: 0.8, k: 1.29, ceilingY: 14, light: "LAMP", wave: tent(a, 0, 1.5) * 0.2 });
+    // the lamp rides the hand until the hit frame (k = the shards' scale, so the bowl does not jump); the fast swing 0.35-0.55 is drawn unlogged (contactcheck: the swing is not a pop, it is the arm)
+    const hold = () => K.hold("lamp", bo, bp, bat, "R", { flame: 0.8, k: FB.kl }), lamp = a < 0.55 ? (a < 0.35 ? hold() : K.quiet(hold)) : "";
+    const run = 0.7 * RUN * seg(a, 0.55, 1.45), splash = a >= 0.55 && a < 0.8 ? gl(FB.ox, FB.oy - 30, [150], LK.M.firePool, [0.4 * (1 - seg(a, 0.55, 0.8))], 4) : "";
+    const smash = a >= 0.55 ? AS.prop("lampSmash", FB.ox, FB.oy, FB.kl, { run, flame: 0.08, dir: 1, rise: 8, t: tt }, tt) : "";
+    const d = dragSt(ly.A), ad = K.adze(r, [d.ap[0], d.ap[1]], { ...d.st, mouth: 0.8, wave: tent(a, 0, 1.5) * 0.2 });
     K.face(r, bj.head, 60); K.face(r, sj.head, 50);
-    return r.back + r.wrap(smash + sis.svg + AP.drawFigure(bo, bp, bat) + lamp + ad) + r.front + r.light;
+    return r.back + r.wrap(ly.svg + AP.drawFigure(bo, bp, bat) + smash + lamp + ad + splash) + r.front + r.light;
 }, { capY: 290 });
 
   // ================================================================ 26  I6: it drops to the oil and drinks
   add("26", () => LN("L23").at - 0.2, (u, x) => {
-    const tt = x.tt, a = u * 3.0 / x.d, c = cam(1, 1.1, a, 3.0, [760, 1100], [-180, 0], 0.6);
+    const tt = x.tt, a = u * 3.0 / x.d, c = cam(1, 1.04, a, 3.0, [560, 1250], [DXF, 0], 0.6);
     const r = K.room("floor", tt, { light: "FEED", lamp: "none", threat: 1 }, c);
-    const si = AP.sister({ light: "FEED", skinCool: 0.7, mark: 1, t: tt }), sp = P("sister", "lying_back", tt, { noBlink: true });
-    const sis = K.lie(si, sp, r, [305, 242, 8], [245, 282, 0]), slide = -30 * seg(a, 0.5, 1.4), gk = seg(a, 1.4, 2.0);
-    const sj = J(si, sp, sis.at), bo = AP.boy({ light: "FEED", lampSide: 1, t: tt });
-    const bat = { x: 418, y: 1312, u: 12.1, owner: "boy" };
-    let sisSvg = `<g transform="translate(${slide.toFixed(1)},0)">${sis.svg}</g>`, bp = P("boy", "wrists", tt, { L: [sj.wristL[0] + slide, sj.wristL[1]], R: [sj.wristR[0] + slide, sj.wristR[1]] }); bp.root = [0, 4, 0];
-    if (gk > 0) { var kd = kids({ tt, light: "FEED", u: 12.1, bx: 418, by: 1312, rootY: 4 }); sisSvg = ""; bp = null; }
-    const smash = AS.prop("lampSmash", 407, 1221, 8.4, { run: lerp(0.7, 1, seg(a, 0, 0.8)) - 0.1 * seg(a, 0.8, 3), flame: 0.08, dir: 1, rise: 8, t: tt }, tt);
-    const pu = seg(a, 0.3, 0.55), ap = [lerp(967, 940, pu), lerp(1141, 1158, pu)], gulp = Math.max(...[0.7, 1.2, 1.7, 2.2, 2.7].map((g) => tent(a, g, 0.5)));
-    const ad = K.adze(r, ap, { pose: "dragAnkle", poseTo: "crouchDrink", poseU: pu, target: [405 + (828 - 967), 912 + 7], k: 1.29, ceilingY: -115, light: "FEED", mouth: 0.9, feed: seg(a, 0.55, 1.0), glow: 0.7 + 0.3 * gulp, wave: tent(a, 0.3, 0.6) });
+    const slide = -25 * seg(a, 0.5, 1.4), gk = seg(a, 1.4, 2.0), ly = lying(r, tt, "FEED"), sj = ly.sj, bo = AP.boy({ light: "FEED", lampSide: 1, t: tt });
+    const bat = { x: FB.x, y: FB.y, u: FB.u, owner: "boy" };
+    let sisSvg = `<g transform="translate(${slide.toFixed(1)},0)">${ly.svg}</g>`, bp = P("boy", "wrists", tt, { L: [sj.wristL[0] + slide, sj.wristL[1]], R: [sj.wristR[0] + slide, sj.wristR[1]] }); bp.root = [0, 4, 0];
+    if (gk > 0) { var kd = kids({ tt, light: "FEED", u: FB.u, bx: FB.x, by: FB.y, rootY: 4 }); sisSvg = ""; bp = null; }
+    const run = (lerp(0.7, 1, seg(a, 0, 0.8)) - 0.1 * seg(a, 0.8, 3)) * RUN, smash = AS.prop("lampSmash", FB.ox, FB.oy, FB.kl, { run, flame: 0.08, dir: 1, rise: 8, t: tt }, tt);
+    const pu = seg(a, 0.3, 0.55), d = dragSt(ly.A), cr = CROUCH(tt), ap = [lerp(d.ap[0], cr.ap[0], pu), lerp(d.ap[1], cr.ap[1], pu)], gulp = Math.max(...[0.7, 1.2, 1.7, 2.2, 2.7].map((g) => tent(a, g, 0.5)));
+    const bob = Math.max(tent(a, 0.9, 0.8), tent(a, 1.9, 0.8)), k = lerp(d.st.k, cr.st.k, pu);   // head bobs twice (burn pose lifts the head), the oil pool shrinks
+    const ad = K.adze(r, ap, { pose: "dragAnkle", poseTo: pu < 1 ? "crouchDrink" : "crouchDrink", poseU: pu, ...(a > 0.6 ? { pose: "crouchDrink", poseTo: "burn", poseU: 0.3 * bob } : {}), target: d.st.target, k, ceilingY: -115, light: "FEED", mouth: 0.9, feed: seg(a, 0.55, 1.0), glow: 0.7 + 0.3 * gulp, wave: tent(a, 0.3, 0.6) });
     const ppl = kd ? kd.svg : sisSvg + AP.drawFigure(bo, bp, bat);
-    K.face(r, kd ? kd.boy : [418, 560], 60);
+    K.face(r, kd ? kd.boy : [FB.x, FB.y - 480], 60);
     return r.back + r.wrap(smash + ppl + ad) + r.front + r.light;
 }, { capY: 290 });
 
   // ================================================================ 27  the fire runs along the oil into its mouth
   add("27", () => LN("L24").at - 0.2, (u, x) => {
-    const tt = x.tt, a = u * 2.0 / x.d, c = cam(1.1, 1.14, a, 2.0, [760, 1100], [-180, 0]);
+    const tt = x.tt, a = u * 2.0 / x.d, c = cam(1.04, 1.07, a, 2.0, [560, 1250], [DXF, 0]);
     const r = K.room("floor", tt, { light: "FIRE", lamp: "none", ash: 0 }, c);
-    const kd = kids({ tt, light: "FIRE", u: 12.1, bx: 418, by: 1312, rootY: 4 });
-    const fl = Math.pow(clamp((a - 0.25) / 0.95), 2), smash = AS.prop("lampSmash", 407, 1221, 8.4, { run: 1, flame: fl, dir: 1, rise: 8, t: tt }, tt);
-    const pu = seg(a, 1.2, 1.5), b = 0.35 * seg(a, 1.2, 2.0);
-    const ad = K.adze(r, [940, 1158], { pose: "crouchDrink", poseTo: "burn", poseU: pu, ...(a >= 1.2 ? { burn: b } : {}), oil: false, k: 1.29, ceilingY: -115, light: "FIRE", mouth: 1, feed: 1 });
+    const kd = kids({ tt, light: "FIRE", u: FB.u, bx: FB.x, by: FB.y, rootY: 4 });
+    const fl = Math.pow(clamp((a - 0.25) / 0.95), 2), smash = AS.prop("lampSmash", FB.ox, FB.oy, FB.kl, { run: RUN * 0.9, flame: fl, dir: 1, rise: 8, t: tt }, tt);
+    const pu = seg(a, 1.2, 1.5), b = 0.35 * seg(a, 1.0, 2.0), cr = CROUCH(tt);
+    const ad = K.adze(r, cr.ap, { ...cr.st, pose: "crouchDrink", poseTo: "burn", poseU: pu, ...(a >= 1.0 ? { burn: b } : {}), oil: false, light: "FIRE", mouth: 1, feed: 1, glow: 1 });
     K.face(r, kd.boy, 60);
     return r.back + r.wrap(smash + ad + kd.svg) + r.front + r.light;
 }, { capY: 290 });
 
   // ================================================================ 28  I7: it bursts into a thousand sparks
   add("28", () => LN("L25").at - 0.2, (u, x) => {
-    const tt = x.tt, a = u * 3.5 / x.d, tilt = 240 * seg(a, 0.9, 2.6), c = cam(1.14, 1.14, a, 3.5, [760, 1100], [-180, tilt]);
+    const tt = x.tt, a = u * 3.5 / x.d, tilt = 240 * seg(a, 0.9, 2.6), c = cam(1.07, 1.07, a, 3.5, [560, 1250], [DXF, tilt]);
     const th = lerp(0.7, 0.6, seg(a, 0, 3.5)), r = K.room("floor", tt, { light: "FIRE", lamp: "none", threat: th, ash: 0.4 * seg(a, 1.5, 3.5) }, c);
-    const fl = lerp(1, 0.3, seg(a, 0.3, 2.2)), smash = AS.prop("lampSmash", 407, 1221, 8.4, { run: 1, flame: fl, dir: 1, rise: 8, t: tt }, tt);
-    const fl6 = 6 * tent(a, 0.9, 0.3), kd = kids({ tt, light: "FIRE", u: 12.1, bx: 418, by: 1312 + fl6, rootY: 4, head: { nod: -8 } });
-    const b = lerp(0.35, 1, a / 3.5), fade = 1 - seg(a, 2.9, 3.5);
-    const ad = `<g opacity="${fade.toFixed(2)}">` + K.adze(r, [940, 1158], { pose: "burn", burn: Math.min(1, b), oil: false, k: 1.29, ceilingY: -115, light: "FIRE", mouth: 1 }) + "</g>";
+    const fl = lerp(1, 0.3, seg(a, 0.3, 2.2)), smash = AS.prop("lampSmash", FB.ox, FB.oy, FB.kl, { run: RUN * 0.9, flame: fl, dir: 1, rise: 8, t: tt }, tt);
+    const fl6 = 6 * tent(a, 0.9, 0.3), kd = kids({ tt, light: "FIRE", u: FB.u, bx: FB.x, by: FB.y + fl6, rootY: 4, head: { nod: -8 } });
+    const b = a < 0.9 ? lerp(0.35, 0.6, a / 0.9) : lerp(0.6, 1, seg(a, 0.9, 2.6)), fade = 1 - seg(a, 2.9, 3.5), cr = CROUCH(tt);
+    const adSt = { ...cr.st, pose: "burn", burn: Math.min(1, b), oil: false, light: "FIRE", mouth: 1 }, mc = AC.measure({ x: cr.ap[0], y: cr.ap[1] }, adSt, tt).chest;
+    const ad = `<g opacity="${fade.toFixed(2)}">` + K.adze(r, cr.ap, adSt) + "</g>";
+    const t0 = x.at + 0.9 * x.d / 3.5, sk = 1.3, sp = a >= 0.85 ? AC.sparks({ x: mc[0], y: mc[1] }, { t0, count: 1000, k: sk, ox: -558, oy: -894 }, tt) + AC.sparks({ x: mc[0] - 40, y: mc[1] }, { t0: t0 + 0.12, count: 1000, k: sk * 0.9, ox: -558, oy: -894, span: 1.3 }, tt) : "";   // the spiral starts at the chest and swirls up under the thatch
+    const flash = gl(mc[0], mc[1], [420], LK.M.spark2, [0.5 * tent(a, 0.85, 0.5)], 14) + gl(mc[0], mc[1], [200], LK.M.spark4, [0.9 * tent(a, 0.9, 0.3)], 15);
     K.face(r, kd.boy, 60);
-    return r.back + r.wrap(smash + ad + kd.svg) + r.front + r.light;
+    return r.back + r.wrap(smash + ad + kd.svg + sp + flash) + r.front + r.light;
 }, { capY: 290 });
 
   // ================================================================ 29  silent: smoke, falling sparks, the green spark in the ash
   add("29", () => LN("L25").end + 1.3, (u, x) => {
-    const tt = x.tt, a = u * 2.0 / x.d, c = cam(1.0, 1.04, a, 2.0, [520, 1250], [-180, 0]);
+    const tt = x.tt, a = u * 2.0 / x.d, c = cam(1.0, 1.04, a, 2.0, [520, 1250], [DXF, 0]);
     const land = 1.0, sp = a >= land ? 0.9 * seg(a, land, land + 0.3) : 0;
     const r = K.room("floor", tt, { light: "SMOKE", lamp: "smashed", ash: 1, spark: sp, sparkHalo: 90 }, c);
-    const kd = kids({ tt, light: "SMOKE", u: 13.6, bx: 478, by: 1350, rootY: 4, blink: tent(a, 1.4, 0.16), head: { nod: 26 } });
+    const kd = kids({ tt, light: "SMOKE", u: FB.u, bx: FB.x, by: FB.y, rootY: 4, blink: tent(a, 1.4, 0.16), head: { nod: 26 } });
     const g = K.P(r, [285, 237, 0]), tgt = [g.x + 0.2 * 46 * g.s, g.y - 7 * g.s];
     let fx = "";
     for (let i = 0; i < 30; i++) {   // 30 seeded dots drifting down like snow, each fading
@@ -141,14 +157,18 @@ export function shots(K) {
     const r = K.room("R30B", tt, { light: "TORCH", torch: { x: -60, y: 1700, k: 18, rot: -90 }, lamp: "smashed", ash: 1 }, c);
     const cool = 0.7 * (1 - seg(a, 0.5, 2.0)), cry = seg(a, 1.2, 1.6), mo = AP.mother({ light: "TORCH", t: tt });
     const bE = { brow: lerp(0.7, 0.2, cry), part: lerp(0, 0.6, cry), ...(a >= 1.6 && a < 2.0 ? { shut: true } : {}) }, sE = { open: lerp(0, 0.5, seg(a, 0, 0.4)), brow: 0.4, part: 0.5 };
-    const k0 = kids({ tt, light: "TORCH", u: 18, bx: 570, by: 2160, bExpr: bE, sExpr: sE, cool, head: { nod: 21 } }), bx = 570 + 570 - k0.boy[0], by = 2160 + 1046 - k0.boy[1];
-    const k1 = kids({ tt, light: "TORCH", u: 18, bx, by, bExpr: bE, sExpr: sE, cool, head: { nod: 21 } }), s0 = [k1.sj.shoulderL[0] + 60, k1.sj.shoulderL[1] + 80];
+    const U = 18, hold = { bL: (sj) => sj.shoulderL, bR: (sj) => sj.kneeL };   // his L arm behind her shoulders, his R on her knees (FIX-P3-1 item 2)
+    const k0 = kids({ tt, light: "TORCH", u: U, bx: 570, by: 2160, bExpr: bE, sExpr: sE, cool, head: { nod: 21 }, ...hold }), bx = 570 + 570 - k0.boy[0], by = 2160 + 1046 - k0.boy[1];
+    const k1 = kids({ tt, light: "TORCH", u: U, bx, by, bExpr: bE, sExpr: sE, cool, head: { nod: 21 }, ...hold }), s0 = [k1.sj.shoulderL[0] + 60, k1.sj.shoulderL[1] + 80];
     const hp = [lerp(s0[0], k1.cheek[0], seg(a, 0.5, 1.2)), lerp(s0[1], k1.cheek[1], seg(a, 0.5, 1.2))];
-    const kd = kids({ tt, light: "TORCH", u: 18, bx, by, bExpr: bE, sExpr: sE, cool, head: { nod: 21 }, reach: hp, sBlink: true }), bj = kd.bj, sj = kd.sj, w = seg(a, 0.8, 1.8);
-    const mp0 = P("mother", "wrap", tt), mat0 = fit(mo, mp0, { x: 330, y: 2000, u: 17, yaw: 40, owner: "mother" }, [301, 639]);
-    const mp = P("mother", "wrap", tt, { L: [lerp(bj.shoulderR[0] + 90, bj.chest[0] + 20, w), lerp(bj.shoulderR[1] + 80, bj.chest[1], w)], R: [lerp(sj.shoulderR[0] - 60, sj.shoulderR[0], w), lerp(sj.shoulderR[1] + 90, sj.shoulderR[1], w)], nod: lerp(14, 24, seg(a, 1.2, 1.8)) });
+    const kd = kids({ tt, light: "TORCH", u: U, bx, by, bExpr: bE, sExpr: sE, cool, head: { nod: 21 }, reach: hp, sBlink: true, ...hold }), bj = kd.bj, sj = kd.sj, w = seg(a, 0.8, 1.8);
+    // the mother as in people-sheets cell 14: pelvis 22 u behind the boy, R hand on the sister's waist, L round the boy's shoulder (eased from open arms 0.8-1.8)
+    const ma0 = { x: 0, y: 0, u: U, owner: "mother" }, w0 = J(mo, P("mother", "wrap", tt, {}), ma0).pelvis, ma = { ...ma0, x: bx - 22 * U - w0[0], y: by };
+    const waist = [bx + 14 * U, by - 40 * U], sh = [bj.chest[0] - 4 * U, bj.chest[1] + 9 * U];   // round his back, low: never across his face
+    const mp = P("mother", "wrap", tt, { L: [lerp(waist[0] - 90, waist[0], w), lerp(waist[1] + 60, waist[1], w)], eL: -1, R: [lerp(sh[0] - 90, sh[0], w), lerp(sh[1] + 60, sh[1], w)], eR: 1, nod: lerp(14, 24, seg(a, 1.2, 1.8)) });
+    const mf = (only) => AP.drawFigure(mo, mp, { ...ma, only });
     K.face(r, bj.head, 120); K.face(r, sj.head, 110);
-    return r.back + r.wrap(AP.drawFigure(mo, mp, mat0) + kd.svg) + r.front + r.light;
+    return r.back + r.wrap(mf(["far", "core"]) + kd.svg + mf(["near"])) + r.front + r.light;
   }, { capY: 1750 });
 
   // ================================================================ 31  dawn: she sweeps the ash into the basket (view S31)
@@ -181,7 +201,7 @@ export function shots(K) {
   add("32", () => LN("L28").at - 0.2, (u, x) => {
     const tt = x.tt, a = u * 2.0 / x.d, d = 0.55 * seg(a, 0, 1.2), c = cam(1, 1.06, a, 2.0, [540, 1000]);
     const r = K.room("D32", tt, { light: "DAWN", threat: lerp(0.3, 0.45, seg(a, 0, 1.2)), door: d, lamp: "smashed", ash: 0 }, c);
-    const mo = AP.mother({ light: "DAWN", t: tt }), edge = [lerp(380, 640, d / 0.55), 1180], mp = P("mother", "door", tt, { L: edge });
+    const mo = AP.mother({ light: "DAWN", t: tt }), edge = [lerp(705, 420, d / 0.55), 930], mp = P("mother", "door", tt, { L: edge });
     const tip = a >= 1.5 ? 5 * seg(a, 1.5, 1.8) : 0, mat = { x: 508, y: 1776, u: 7, owner: "mother" }, mj = J(mo, mp, mat);
     const bsk = basketHold(mo, mp, mat, "R", { rot: tip });
     const th = K.P(r, [340, 180, 0]), glow = gl(th.x, th.y - 60, [300, 180], LK.M.glow, [0.12, 0.1], 9, 1.2, 0.22 / 0.12 * (d / 0.55));
@@ -192,9 +212,9 @@ export function shots(K) {
   // ================================================================ 33  I9: the yard full of fireflies, every face on the door
   const MBOX = [70, 403, 470, 1863];
   add("33", () => WE("L28", "door") + 0.3, (u, x) => {
-    const tt = x.tt, a = u * 4.0 / x.d, c = cam(1, 1.1, a, 4.0, [580, 1100]);
+    const tt = x.tt, a = u * 4.0 / x.d, c = cam(1, 1.08, a, 4.0, [580, 1100]);
     const r = AS.yard(c, tt, { view: "fromDoor", light: "DAWN" });
-    const sw = AC.swarm({}, { box: [0, 140, 1080, 1760], n: { far: 190, mid: 56, near: 8 }, focus: [560, 1200], wallY: 906, canopyY: 560, avoid: [MBOX], boost: a >= 3.7 ? 0.09 : 0 }, tt);
+    const sw = AC.swarm({}, { box: [0, 140, 1080, 1760], n: { far: 300, mid: 84, near: 8 }, focus: [560, 1200], wallY: 906, canopyY: 560, avoid: [MBOX], boost: a >= 3.7 ? 0.09 : 0 }, tt);
     const mo = AP.mother({ light: "DAWN", t: tt }), sh = a < 2 ? 4 * seg(a, 0, 2) : lerp(4, 2, seg(a, 2, 4)), mp = P("mother", "door", tt, { noBlink: true });
     const m = r.at.mother, mat = { x: m.x, y: m.y + 0, u: m.k, owner: "mother" }, mj = J(mo, mp, mat), lag = 0.15;
     const bsk = basketHold(mo, mp, mat, "R", { rot: 5 }), fleck = a >= 0.8 ? `<circle cx="${(mj.gripR[0] + 4).toFixed(1)}" cy="${(mj.gripR[1] + 30 + 140 * (a - 0.8)).toFixed(1)}" r="3" fill="${LK.M.ash}" opacity="${(1 - clamp((a - 0.8) / 1.4)).toFixed(2)}"/>` : "";
@@ -204,15 +224,16 @@ export function shots(K) {
 
   // ================================================================ 34  close on her face lit green; every glow pulses red once; cut
   add("34", () => LN("L29").at - 0.3, (u, x) => {
-    const tt = x.tt, a = u * 4.0 / x.d, c = cam(1, 1.04, a, 4.0, [540, 960]), tred = LN("L29").end + 0.8, red = tt >= tred && tt < tred + 0.5, blackout = tt >= tred + 0.5;
+    // the red pulse (FIX-P3-1 item 5): every glow turns #F04E40 over 0.3 s from L29.end + 0.55, holds 0.6 s, then black (0.15 s before DUR)
+    const tt = x.tt, a = u * 4.0 / x.d, c = cam(1, 1.04, a, 4.0, [540, 960]), tred = LN("L29").end + 0.55, q = E01((tt - tred) / 0.3), blackout = tt >= tred + 0.9;
     if (blackout) return `<rect width="1080" height="1920" fill="#000"/>`;
-    const r = AS.doorOutside(c, tt, { view: "medium", keyGlow: 0, threat: 0.3, open: 1 }), light = red ? "FEED" : "YARD";
+    const r = AS.doorOutside(c, tt, { view: "medium", keyGlow: 0, threat: 0.3, open: 1 }), light = q >= 0.5 ? "FEED" : "YARD";
     const mo = AP.mother({ light, t: tt }), mp = P("mother", "freeze", tt, { noBlink: true });
     const mat = fit(mo, mp, { x: 540, y: 1900, u: 40, yaw: 150, owner: "mother" }, [540, 960]), mj = J(mo, mp, mat);
     const mpp = AP.drawFigure(mo, mp, mat), M = LK.M;
-    const fl = [[90, 520], [1000, 760], [140, 1500], [960, 1640]].map(([fx, fy]) => K.fly(null, [fx, fy], { size: 110, face: "watch", feed: red ? 1 : 0, look: mj.head, wing: 0 })).join("");
-    const rim = red ? gl(mj.head[0], mj.head[1], [420, 240], M.feed, [0.18, 0.22], 12, 1.2) : gl(mj.head[0], mj.head[1], [420, 240], M.glow, [0.1, 0.14], 12, 1.2);
-    const bsk = AS.prop("ashBasket", 540, 1930, 30, { ash: 0.8 }, tt);
+    const fl = [[90, 520], [1000, 760], [140, 1500], [960, 1640]].map(([fx, fy]) => K.fly(null, [fx, fy], { size: 110, face: "watch", feed: q, look: mj.head, wing: 0 }) + (q > 0 ? gl(fx, fy + 20, [130], M.feed, [0.5 * q], fx) : "")).join("");
+    const rim = gl(mj.head[0], mj.head[1], [420, 240], M.glow, [0.1 * (1 - q), 0.14 * (1 - q)], 12, 1.2) + (q > 0 ? gl(mj.head[0], mj.head[1], [420, 240], M.feed, [0.28 * q, 0.34 * q], 13, 1.2) : "");
+    const bsk = AS.prop("ashBasket", 540, 2040, 30, { ash: 0.8 }, tt);   // rim at y ~1710: under her chin
     K.face(null, mj.head, 280);
     return r.back + K.wrapC(c, mpp + bsk) + r.front + K.wrapC(c, fl + rim) + r.light;
   }, { capY: 300 });
