@@ -24,6 +24,15 @@
   people-poses.png. armcheck 8 WARN ARM_SHORT (girl arms 1.67 head heights from DESIGN-PEOPLE proportions: Fable check decides);
   handcheck 0. OPEN: seated poses sit at root y 22 (builder says a mattress ~17 u up: CHECK against the 84 u bed top on the board);
   asleep_foot foot and fan knee not looked at. NEXT: T3b (items 3-4 + pair poses).
+- T4 round 2 PARTIAL a9aab36 (pushed): TC.body(pose,{view q3|side|front|back,k,facing,vis,wet},t) 2D, TC.hand/arm0/eyes/head/hands/
+  measure; sheets creature-turn.png + creature-poses.png (shots 1, 2, 4, 25, 26). Its own OPEN list: (1) open-mouth/gape teeth missing,
+  lower jaw reads as a blade; (2) side/3/4 body reads as a LIZARD, not Sol's hook: head small vs hump, near arm + hind leg thin sticks,
+  crude tail fin; (3) frame-0 arm thin + stiff, not measured (480 px arm, 252 px hand); (4) shot-26 gogo fingers brown blobs, claws not
+  resting on them; hero 55 % cell + items 3-5 not done; (5) arm/hand/contact checks not run.
+  THAT IS 2 SONNET ROUNDS on the creature. Playbook: next = Opus senior builder, but agent-model.mjs blocks a builder on Opus without
+  `opus-ok: <Jonny's words>`. PART 4: ask Jonny once with a decision card ("Opus senior builder for the creature" recommended: it is the
+  scary hero he asked to be scarier / a 3rd Sonnet round from a numbered fix list / Fable redraws the proportions first), and run a
+  3rd Sonnet round on the numbered list above meanwhile only if he is away long.
 - PART 4 THREAD starts with: git pull; launch T2b + T2c now (they import T2a props, which exist); when T3a lands -> T3b; when T4 r2
   lands -> T4 round 3 (items 3-5, same ROUND 2 context rules). Max 3 builders at once (3 already running at hand-off).
 - NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
