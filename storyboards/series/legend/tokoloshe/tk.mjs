@@ -25,7 +25,7 @@
 //   K.frame0Parts(o) / K.frame0(o)    shot 1 / 4b / 13a frame 0 = combined-sheets hFrame0 (D3): girl asleep_foot placed from the pose's own joints (head (900,680)), arm0 claws 45 px under the toes.
 //        o { light "NIGHT", threat, r (view opts), HX 900, HY 680, GU 9.3, ROT 0, CG 45, pose {k:0, curl:1}, arm { st overrides of {k 21, still true} + t }, noArm, quiet }.
 //        K.frame0Parts -> { r, ch, p, at, ac, toe, heel, sole, G() girl svg, arm() arm0 svg, hang() the hanging leg clipped over the hem }; K.frame0 -> one page (back, moon, arm, girl, front, hang, light).
-//   K.hero(o)   shot 17 = hHero: TG HERO + TC.body("hiss", { x 540, y 1500, k 24, facing -1, view "front", wet 1, mouth .3, ...o.body }); o { pose "hiss", r (view opts), body }.
+//   K.hero(o)   shot 17 = hHero (D2): TG HERO + TC.body("hiss", F1 hero: view front, yaw 62, pitch 9, persp 70, rim lamp, 940 px wide, claws at y 1560); o { pose "hiss", r (view opts), body (TC.body opts, e.g. mouth), HW 940, HY 1560 }.
 //   K.gogoBed(o) shots 25-27 = hGogo: TG GOGO bricksOut 2 + gogo asleep (DARK, u 4.4, rot 90) + creature crouch side k 4.4 mouth 1; o { r, gogo { po, at, x, y }, body (TC.body opts), pose "crouch", noCreature }.
 //   K.nest(o)   shots 34b-35 = hNest: TM NEST (broom, feet at NU 22 px/u); o { NU, NK, noPeople, r }.
 //   K.face(x, y, r)   register a face circle in PAGE px (the board maps it through the camera) for probe(): FAILS when a caption box comes within 30 px of it.
@@ -123,9 +123,10 @@ const frame0Parts = (o = {}) => {
   return { r, ch, p, at, ac, st, toe, heel, sole, G, arm: () => TC.arm0(ac, st, o.arm?.t ?? T), hang: () => clip("clhang", [0, 960, 1080, 1500], G()) };
 };
 const frame0 = (o = {}) => { const f = frame0Parts(o); return page(f.r.back + f.r.moon + (o.noArm ? "" : f.arm()) + f.G() + f.r.front + f.hang() + f.r.light + fin()); };
-const hero = (o = {}) => {
-  const r = lay(TG, "HERO", o.r ?? {});
-  return page(r.back + r.moon + TC.body(o.pose ?? "hiss", { x: 540, y: 1500, k: 24, facing: -1, view: "front", wet: 1, mouth: 0.3, ...(o.body ?? {}) }, T) + r.front + r.light + fin());
+const hero = (o = {}) => {   // = combined-sheets hHero (D2): F1 hero yaw 62, pitch 9, persp 70, rim lamp, sized by WIDTH HW (940 px), centred on x 540, claws at y HY (1560)
+  const r = lay(TG, "HERO", o.r ?? {}), HW = o.HW ?? 940, HY = o.HY ?? 1560, v = { view: "front", yaw: 62, pitch: 9, persp: 70, rim: "lamp", light: -1, lamp: 0.4, facing: -1, wet: 1, x: 0, y: 0, ...(o.body ?? {}) }, pose = o.pose ?? "hiss";
+  TC.resetIds(); const m1 = TC.measure(pose, { ...v, k: 1 }, 1.0), k = HW / (m1.box[2] - m1.box[0]), m = TC.measure(pose, { ...v, k }, 1.0);
+  TC.resetIds(); return page(r.back + r.moon + TC.body(pose, { ...v, k, x: 540 - (m.box[0] + m.box[2]) / 2, y: HY - m.low }, T) + r.front + r.light + fin());
 };
 const gogoBed = (o = {}) => {
   const r = lay(TG, "GOGO", { bricksOut: 2, ...(o.r ?? {}) }), g = o.gogo ?? {};
