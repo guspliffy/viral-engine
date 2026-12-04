@@ -48,12 +48,12 @@ const ink = "#2A1B16";
 // the glass in a mitten
 const glass = (fill = AMBER) => ({ w: 130, h: 170, fill });
 // Tony's sleeve + mitten entering from the left edge and putting a whiskey down (S15): hand at (hx, hy)
-function tonyHand(hx, hy, vis) {
+function tonyHand(hx, hy, vis, withGlass = true) {
   if (vis < 0.01) return "";
   return `<g opacity="${n(vis)}"><path d="M-40,${n(hy - 70)} L${n(hx - 40)},${n(hy - 58)} L${n(hx - 40)},${n(hy + 58)} L-40,${n(hy + 84)}Z" fill="#DED0AC" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`
     + `<path d="M${n(hx - 50)},${n(hy - 50)} Q${n(hx - 40)},${n(hy - 62)} ${n(hx + 6)},${n(hy - 54)} Q${n(hx + 44)},${n(hy - 40)} ${n(hx + 42)},${n(hy + 4)} Q${n(hx + 34)},${n(hy + 44)} ${n(hx - 4)},${n(hy + 54)} L${n(hx - 50)},${n(hy + 52)}Z" fill="#E78772" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`
     + `<path d="M${n(hx - 4)},${n(hy - 50)} Q${n(hx + 20)},${n(hy - 78)} ${n(hx + 36)},${n(hy - 58)}" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
-    + `<g transform="translate(${n(hx + 46)} ${n(hy + 6)})"><path d="M-30,60 L-34,-70 L34,-70 L30,60Z" fill="#E3A53C" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-30 L30,-30" stroke="#F4D48A" stroke-width="5"/></g></g>`;
+    + `${withGlass ? `<g transform="translate(${n(hx + 46)} ${n(hy + 6)})"><path d="M-30,60 L-34,-70 L34,-70 L30,60Z" fill="#E3A53C" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-30 L30,-30" stroke="#F4D48A" stroke-width="5"/></g>` : ""}</g>`;
 }
 // a pen (S15): body + nib, tilted along the stroke
 const pen = (x, y, a) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)})"><path d="M0,0 L-10,-70 L10,-70Z" fill="#E7D9B8" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M-10,-70 L-9,-160 L9,-160 L10,-70Z" fill="#26323F" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/></g>`;
@@ -119,7 +119,7 @@ shots.push({
     s += drawFigure(MIKE, mp, mat);
     // Tony's hand puts the whiskey in Mike's right hand (28.40 = u 1.10), enters from the left edge and leaves
     const tIn = ramp(u, 0.75, 1.1) * (1 - ramp(u, 1.25, 1.6));
-    s += tonyHand(lerp(120, 262, tIn), 1215, tIn * (u < 1.3 ? 1 : 1));
+    s += tonyHand(lerp(120, 262, tIn), 1215, tIn, u < 1.25);   // FIX B6: the glass leaves the sleeve the frame Mike's hand takes it (one glass, handed over)
     x.K.face(440, 900, 120); x.K.face(620, 700, 120);
     return s;
   },
