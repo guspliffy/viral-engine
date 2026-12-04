@@ -48,3 +48,98 @@ const s13b = (u, x) => {
 };
 push({ id: "13b", at: 37.10, end: 38.70, fn: s13b, cap: null,
   cam: (u) => { const w = Math.max(0, Math.min(1, u / 1.6)); return { z: 1 + 0.06 * w, cx: 520 + 40 * w, cy: 1300 - 20 * w }; } });
+
+// ====================================================================== SHOT 14a  38.70-40.40  (the prints all lead in; the push stops on her corner at 40.05)
+const s14a = (u, x) => {
+  const { K } = x, r = K.lay(K.TS, "FLOOR", { state: "LAMP", threat: 0.5, prints: 9, t: u / 1.7 });
+  return K.page(r.back + r.moon + r.front + r.light + K.fin());
+};
+push({ id: "14a", at: 38.70, end: 40.40, fn: s14a, cap: cap(520, "But none of the|footprints led away."),
+  cam: (u, x) => { const w = x.K.E(u / 1.35); return { z: x.K.lerp(1.0, 1.25, w), cx: x.K.lerp(900, 250, w), cy: x.K.lerp(1300, 1250, w) }; } });
+
+// ====================================================================== SHOT 14b  40.40-41.60  (she sees the dent inches from her face)
+const FACE14 = [543.7, 988.2];
+const s14b = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, r = K.lay(K.TS, "PILLOW", { state: "LAMP", threat: 0.6, dentN: 0, t: u / 1.2 });
+  const DENT = [280, 1121], turn = E((T - 40.70) / 0.40), lead = E((T - 40.61) / 0.30), wide = E((T - 41.10) / 0.10);
+  const ch = K.TP.girl({ light: "LAMP", lampSide: 1, t: T }), p = K.TP.pose("girl", "sees_dent", T, { expr: { open: K.lerp(1.0, 1.3, wide), brow: K.lerp(0.25, 1, wide) } });
+  p.head = { ...p.head, yaw: K.lerp(0, -60, turn) };
+  if (T >= 40.61) p.lookAt = [K.lerp(FACE14[0], DENT[0], lead), K.lerp(FACE14[1], DENT[1], lead)];
+  const a0 = { u: 15, yaw: 45, owner: "girl-sees" }, at = placeJoint(K, ch, p, a0, "head", FACE14);
+  K.face(FACE14[0], FACE14[1], 125);
+  const dent = K.TC.dent({ x: 280, y: 1121, k: 15, squash: 0.55, t0: 37.95, fists: true }, T);
+  return K.page(r.back + r.moon + dent + K.TP.drawFigure(ch, p, at) + r.front + r.light + K.fin());
+};
+push({ id: "14b", at: 40.40, end: 41.60, fn: s14b, cap: null, cam: (u) => ({ z: 1 + 0.08 * u / 1.2, cx: 420 - 10 * u / 1.2, cy: 1050 + 10 * u / 1.2 }) });
+
+// ====================================================================== SHOT 15  41.60-43.40  (three kicks; the dent is thrown off the edge)
+// kick k: 0 knees up -> 1 heels out in 4 frames from the kick time, back over 0.3 s (E) after contact (director ruling)
+const KICKS = [41.98, 42.40, 42.88], KDUR = 4 / 30, KBACK = 0.3;
+const kickK = (K, T) => { let k = 0; for (const t0 of KICKS) { const a = K.lin((T - t0) / KDUR), b = K.E((T - t0 - KDUR) / KBACK); if (T >= t0) k = Math.max(k * 0, a * (1 - b)); } return k; };
+const DENT2 = [600, 1250];   // the second dent (spec); NOTE it lands on the headboard side of the BEDTOP wall: see NOTES
+const s15 = (u, x) => {
+  const { K } = x, T = x.t, E = K.E;
+  const spring = T < 43.10 ? 0 : -8 * Math.max(0, 1 - K.E((T - 43.10) / 0.3));   // the bed springs up 8 px, settles
+  const dx = 30 * E((T - 41.98 - KDUR) / 0.08) + 70 * E((T - 42.40 - 0.05) / 0.3) * 1 - 30 * 0;   // kick 1: +30 px; kick 2 slides it to the edge (700)
+  const dpos = [DENT2[0] + Math.min(100, dx), DENT2[1] - 10 * E((T - 42.40 - 0.05) / 0.3)];
+  const dep = 1 - K.lin((T - 43.10) / (3 / 30));
+  const r = K.lay(K.TS, "BEDTOP", { state: "LAMP", threat: K.lerp(0.6, 0.65, K.lin((T - 41.6) / 1.8)), dentN: 0, t: u / 1.8 });
+  const ch = K.TP.girl({ light: "LAMP", lampSide: -1, t: T }), p = K.TP.pose("girl", "kick", T, { k: kickK(K, T), expr: { brow: -1 } });
+  p.lookAt = dpos;
+  if (T >= 42.40 && T < 42.85) { const sh = E((T - 42.40) / 0.1) * (1 - E((T - 42.62) / 0.2)); p.hands = { ...p.hands, R: { px: [dpos[0] - 18, dpos[1] - 6], pose: "palm", elbow: -1 }, L: { px: [dpos[0] + 14, dpos[1] + 6], pose: "palm", elbow: 1 } }; if (sh <= 0) delete p.hands.R.px; }
+  const at = { x: 476, y: 1810, u: 6, yaw: 60, owner: "girl-kick" };
+  K.face(K.TP.joints(ch, p, at).Jp.head[0], K.TP.joints(ch, p, at).Jp.head[1], 90);
+  let spray = "";
+  if (T >= 43.10) { const e = T - 43.10; for (let i = 0; i < 6; i++) { const vx = 40 + 22 * i, vy = -170 + 14 * i; spray += `<circle cx="${R2(720 + vx * e)}" cy="${R2(1240 + vy * e + 520 * e * e)}" r="${R2(5 - 0.4 * i)}" fill="${K.LK.M.moonCut ?? "#cfe"}" opacity="${R2(0.85 - e * 0.5)}"/>`; } }
+  const g = `<g transform="translate(0 ${R2(spring)})">${r.back + r.moon + dentG(K, { x: dpos[0], y: dpos[1], k: 8, squash: 0.55, t0: 37.95, fists: true }, T, dep) + K.TP.drawFigure(ch, p, at) + r.front}</g>`;
+  return K.page(g + spray + r.light + K.fin());
+};
+push({ id: "15", at: 41.60, end: 43.40, fn: s15, cap: cap(1580, "She kicked as hard|as she could."),
+  cam: (u) => { let sx = 0, sy = 0; for (const t0 of KICKS) { const s = shake(u, t0 - 41.60 + 0.1); sx += s[0]; sy += s[1]; } return { z: 1, cx: 560 + sx, cy: 1300 + sy }; } });
+
+// ====================================================================== SHOT 16a  43.40-44.20  (it hits the floor: only the splash and drops show)
+const s16a = (u, x) => {
+  const { K } = x, T = x.t, e = T - 43.64, r = K.lay(K.TS, "FLOOR", { state: "LAMP", threat: 0.7, prints: 9, t: u / 0.8 });
+  const body = K.TC.body("drip", { x: 560, y: 1380, k: 11, view: "q3", facing: -1, vis: 0, wet: 1 }, T);
+  let ring = "";
+  if (e >= 0) {   // the splash ring bursts on the floor + 10 drops out 120 px (arcs, deterministic)
+    const q = K.clamp(e / 0.45), rr = 20 + 150 * K.E(q), M = K.LK.M;
+    ring += `<ellipse cx="560" cy="1385" rx="${R2(rr)}" ry="${R2(rr * 0.3)}" fill="none" stroke="${M.moonCut}" stroke-width="${R2(7 * (1 - q) + 1)}" opacity="${R2(0.9 * (1 - q))}"/>`;
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * PI * 2 + 0.3, d = 120 * K.E(e / 0.5), hh = 70 * Math.sin(PI * K.clamp(e / 0.5)) * (0.6 + 0.4 * ((i * 7) % 5) / 4);
+      ring += `<circle cx="${R2(560 + Math.cos(a) * d)}" cy="${R2(1385 + Math.sin(a) * d * 0.3 - hh)}" r="${R2(6 - 0.3 * i)}" fill="${M.moonCut}" opacity="${R2(0.85 * (1 - K.clamp(e / 0.6)))}"/>`; } }
+  return K.page(r.back + r.moon + body + ring + r.front + r.light + K.fin());
+};
+push({ id: "16a", at: 43.40, end: 44.20, fn: s16a, cap: cap(520, "It hit the floor...|and spat out its stone."),
+  cam: (u) => { const k = Math.floor((u - 0.24) * 30); const j = k >= 0 && k < 6 ? (k % 2 ? -1 : 1) * 16 * (1 - k / 6) : 0; return { z: 1, cx: 560, cy: 1300 + j }; } });
+
+// ====================================================================== SHOT 16b  44.20-44.90  (gogo jolts awake; crop [500,760,1080,1791])
+const CROP16 = [500, 760, 1080, 1791];
+const JA = { rot: 90, yaw: -90 };   // head to the right, lying on her back/side, right way up (tried the 3 combinations)
+const s16b = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, r = K.lay(K.TG, "GOGO", { state: "LAMP", threat: 0.7, crop: CROP16, t: u / 0.7 });
+  const ch = K.TP.gogo({ light: "LAMP", lampSide: 1, slip: u > 0.1 ? 1 : 0, t: T }), j = E(u / 0.3);
+  const p = K.mixPose(K.TP.pose("gogo", "asleep", T, {}), K.TP.pose("gogo", "jolt", T, {}), j);
+  p.expr = { ...(p.expr ?? {}), open: K.lerp(0.8, 1.2, E(u / 0.12)) };
+  const a0 = { x: 0, y: r.A.top, u: 4.4, ...JA, owner: "gogo-jolt" }, h0 = K.TP.joints(ch, p, a0).Jp.head, at = { ...a0, x: 800 - h0[0] };
+  const hh = K.TP.joints(ch, p, at).Jp.head; K.face((hh[0] - CROP16[0]) * (1080 / 580) * 0 + hh[0], hh[1], 70);
+  return K.page(r.back + r.moon + zoomG(CROP16, K.TP.drawFigure(ch, p, at)) + r.front + r.light + K.fin());
+};
+push({ id: "16b", at: 44.20, end: 44.90, fn: s16b, cap: null });
+
+// ====================================================================== SHOT 16c  44.90-46.70  (the stone is spat out; the creature FLICKERS into sight)
+const FLICK = [[45.20, 0.3], [45.27, 0], [45.37, 0.6], [45.43, 0.2], [45.53, 0.8], [45.60, 0.4], [45.83, 1]];
+const flick = (T) => { let v = 0; for (const [t, q] of FLICK) if (T >= t) v = q; return v; };
+const s16c = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, r = K.lay(K.TS, "FLOOR", { state: "LAMP", threat: 0.7, prints: 9, t: u / 1.8 });
+  const lookUp = E((T - 46.20) / 0.25), look = [K.lerp(-20, -10, lookUp), K.lerp(0, -20, lookUp)];
+  const mouth = K.lerp(0.3, 0, E((T - 45.10) / 0.2));
+  const body = K.TC.body("drip", { x: 600, y: 1420, k: 11, view: "q3", facing: -1, vis: flick(T), wet: 1, rim: "lamp", lamp: 0.6, light: -1, shadow: true, mouth, look }, T);
+  let st = "";
+  if (T >= 45.10) {   // 45.10-45.70 ease-out left along the floor, 2 bounces of 12 px
+    const q = K.clamp((T - 45.10) / 0.6), pe = eo(q), bq = q < 0.5 ? 0 : q < 0.75 ? (q - 0.5) / 0.25 : (q - 0.75) / 0.25, b = q < 0.5 ? 0 : -12 * Math.sin(PI * bq) * (q < 0.75 ? 1 : 1);
+    st = K.TS.prop("stone", K.lerp(560, 230, pe), K.lerp(1360, 1265, pe) + b, 14, { wet: 1, glint: 1, state: "night" }); }
+  K.face(520, 1250, 110);
+  return K.page(r.back + r.moon + body + st + r.front + r.light + K.fin());
+};
+push({ id: "16c", at: 44.90, end: 46.70, fn: s16c, cap: null,
+  cam: (u) => ({ z: 1 + 0.10 * u / 1.8, cx: 520, cy: 1300 - 20 * u / 1.8 }) });
