@@ -1,13 +1,14 @@
 // The Changeling: PEOPLE sheets (T3, the Erlking rig ported the Adze way). SHEET=turn | poses | phone (default: by t, 0-1 turn, 1-2 poses, 2-3 phone). One still per render:
 //   SHEET=poses node tools/svg2d/render.mjs storyboards/series/legend/changeling/people-sheets.mjs /tmp/x.mp4 --stills 1.5 --dir out/legend-changeling/sheets   (then rename the png to people-<sheet>.png)
 // SHEET=step: the I10 frame at full size (1080 x 1920): flat dawn ground, the real baby on its pillow, the mother's hand down from the top edge (the fix-10 numbers, the same calls the combined sheet makes).
+// SHEET=heat (M9): the scissors cooling in her hand, heat 30, tl 0 | 0.5 | 1 | 1.5 (4 cells of 360 x 640, close, light IR).
 // SHEET=babydog (T5): the real baby + the farm dog, 3 x 2 cells of 640 x 720 (sleeping in the bonnet by the fire | bare + reaching at dawn beside a crop of Sol ref 5 | humming in the moon | dog lie | cower | growl).
 // Cells 360 x 640 px, 3.35 px per u (tall / wide poses smaller). Grade + grain on, mid-indigo ground (LK.M.wall). No lettering. Light NF unless the pose needs IR / DS / WW.
 import fs from "node:fs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 const SHEET = process.env.SHEET || null;
-const SIZES = { turn: [1800, 1280], poses: [1800, 3200], phone: [1080, 640], babydog: [1920, 1440], step: [1080, 1920] };
+const SIZES = { turn: [1800, 1280], poses: [1800, 3200], phone: [1080, 640], babydog: [1920, 1440], step: [1080, 1920], heat: [1440, 640] };
 const pick = (t) => SHEET ?? (t < 1 ? "turn" : t < 2 ? "poses" : "phone");
 export const [W, H] = SIZES[SHEET ?? "poses"];
 export const FPS = 30, DUR = 3;
@@ -65,10 +66,14 @@ function poseCells() {
   L("WW", () => { const a = { x: 180, y: GY, u: 3.4, owner: "wise-lean_halfdoor" }, ey = CP.doorEdgeY(a); return rect(10, ey, 340, 640 - ey, M().door) + `<path d="M10,${ey} H350" stroke="${M().doorS}" stroke-width="4"/>` + `<clipPath id="ldc"><rect x="0" y="0" width="360" height="${ey + 12}"/></clipPath><g clip-path="url(#ldc)">${draw1("wise", "WW", "lean_halfdoor", {}, a)}</g>`; });   // the door behind, the body clipped just under the edge: the forearms lie ON it
   L("WW", () => { const a = { x: 130, y: GY, u: 3.4, owner: "wise-tap_egg" }; return draw1("wise", "WW", "tap_egg", {}, a) + rect(180, GY - 66 * 3.4, 150, 8, M().wood) + `<ellipse cx="${130 + 8 * 3.4 + 18}" cy="${GY - 76 * 3.4 + 10}" rx="9" ry="12" fill="${M().apron}" stroke="${LK.INK}" stroke-width="2"/>`; });
   L("NF", () => draw1("mother", "NF", "stand_shaking", { tremble: 0 }, { yaw: 28, u: 3.3 }));
+  L("NF", () => { const u = 1.9, yM = GY - 28 * u; return rect(8, GY - 40 * u, 344, 40 * u, M().wood) + rect(20, yM - 20 * u, 70, 14 * u, M().apron) + draw1("mother", "NF", "bed_lie", {}, { u, x: 165, y: yM }) + rect(190, yM - 30 * u, 162, 30 * u + (GY - yM) - 4, M().pad); });   // bed_lie: box bed 40 u, mattress 28 u, the bolster at the head end, the quilt over the legs (no feet)
 }
 function phone() {
   let s = ""; [["mother", "NF", 30], ["mother", "IR", -30], ["wise", "WW", 30]].forEach(([who, light, yaw], j) => { s += cell(j, 3, light, () => draw1(who, light, "stand", {}, { yaw, owner: who, u: who === "wise" ? 3.7 : K })); });
   return s;
+}
+function heat() {
+  return [0, 0.5, 1, 1.5].map((tl, i) => cell(i, 4, "IR", () => { const a = place({ x: 345, y: 835, u: 4.2, owner: "mother-heat" }), ch = F.mother({ light: "IR" }), p = CP.pose("mother", "stand_shaking", T0, { tremble: 0 }); return un(CP.drawFigure(ch, p, a) + CP.held(ch, p, a, { heat: 30, tl })); })).join("");
 }
 function babydog() {
   const CWb = 640, CHb = 720, cellB = (i, light, body) => { const x0 = (i % 3) * CWb, y0 = Math.floor(i / 3) * CHb; LK.mood(LK.STATE[light] ?? 0); const id = `cb${i}`;
@@ -89,4 +94,4 @@ function step() {
   const bg = `<rect width="1080" height="1920" fill="${LK.M.skyDawn0}"/><rect y="1000" width="1080" height="920" fill="${LK.M.stoneTread ?? LK.M.floor}"/>`;
   return bg + CP.pillow({}) + CP.baby({ x: 237, y: 1250, k: 3, rot: -90, wrap: "loose", reach: 1, reachTo: [512, 1085], eyes: "open", look: [0.8, -0.9], faceTurn: [0.8, -0.8], bonnet: false, light: "dawn", t: 0.8 }) + CP.handDown({ light: "DS" });
 }
-export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog, step }[w]()); }
+export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog, step, heat }[w]()); }

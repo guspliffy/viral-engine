@@ -14,7 +14,7 @@
 //        pose = CP.pose(who, name, t, o) | CP.stand(t, o, who) | your own table: { root [X,Y,Z] u (pelvis; figure space Y up, X = the figure's LEFT = screen right at yaw 0, Z forward),
 //        pitch, bend, side, twist (deg), head { yaw, tilt, nod }, legs { L|R: { hip, knee, splay, foot } } deg, hands { L|R: { at [X,Y,Z] u: where the GRIP lands | px [x,y] screen
 //        target, pose "open"|"palm"|"grip"|"hold"|"point"|"pinch", ang, elbow 1|-1, holds, wrap 1 (apron-wrapped hand), crook 1 (the wise woman's crooked index), hide } }, expr, blink,
-//        talk, breath, t, seated, airFeet, hold { kind, hand, rot, open, hot }, at: { yaw, rot } the staging hint the named pose carries (your `at` wins) }.
+//        talk, breath, t, seated, airFeet, hold { kind, hand, rot, open, hot, heat, tl }, at: { yaw, rot } the staging hint the named pose carries (your `at` wins) }.
 //   o (factory): light "NF"|"MK"|"MO"|"WW"|"FH"|"IR"|"DS" (rim + tint of the state; the board sets LK.mood(LK.STATE[light]) itself; IR adds the hard red cheek + chin patch Sol paints),
 //        lampSide +1|-1 (light on screen-right | left; defaults per state), t.
 //   EXPR (pose.expr): { open 0..1 (lids), brow (-1 anger .. +1 fear/worry, inner ends up; mother default .25), smile, look, lookY, talk 0..1, part (mouth open 0..2), shut, scream,
@@ -29,7 +29,7 @@
 //        (both hands at chest height, pinch; the thread is the line between CP.joints(...).Jp.gripL / gripR).
 //   wise: stand, lean_halfdoor (both forearms on the half-door edge: CP.LEAN_DOOR_Y u above the ground; CP.doorEdgeY(at) -> px), tap_egg (R crooked index down onto an egg at o.egg [X,Y,Z] u,
 //        default [-8, 76, 34]).
-// PROPS (hung from the hand grip by contacts.mjs heldProp, logged): CP.held(ch, pose, at, { kind: "sock"|"scissors", hand, rot, open deg 39, hot 0|1, grip }) -> svg; a pose's `hold` field gives
+// PROPS (hung from the hand grip by contacts.mjs heldProp, logged): CP.held(ch, pose, at, { kind: "sock"|"scissors", hand, rot, open deg 39, hot 0|1, heat step, tl seconds, grip }) -> svg; a pose's `hold` field gives
 //   the default kind / hand / rot (CP.held(ch, pose, at) alone is enough). CP.prop(kind, x, y, k, o) draws one at its grip point. scissors: 23 u long, blades toward -y at rot 0 (rot -90 =
 //   blades point screen-left), cold iron grey (LK.M.ironCold) or red-hot (hot 1: LK.M.ironHot + core facet + glow); sock: 18 u, darning needle with red thread.
 // CP.handDown(o) -> svg: the mother's forearm + hand reaching down into frame from the top edge (Sol ref 5): o { x, y (px: the contact point = the hand grip), k (px per u, default 9), from
@@ -39,13 +39,19 @@
 //   else the two sampled hex in shawlCol()); near sleeves come out from UNDER the shawl. hands: { o: [out, up, fwd] } METRES from the shoulder (out positive) is a new target form next to `at` / `px`.
 //   EXPR oh 1 = a small round "o" mouth. POSE fallen_back = "seated on the hob" (alias seated_hob; pose.bell 1 = ONE skirt bell lap -> ankle, the apron to the shin; pelvis 46 u up = a hob 40 u high; scissors
 //   arm o [0.10, -0.10, 0.45], free palm on the hob o [0.25, -0.45, 0]). lean_cradle nod 35 (R palm on the hood rim, L on the thigh); window_look palm flat on the sill (grip y 102.5 for a 100 u sill);
-//   wise lean_halfdoor = forearms crossed on the door edge (lighter sleeves, mitten hands). CP.handDown({}) = the I10 numbers in FRAME PX (sleeve top x 710-985, cuff centre 745,760, cuff 170 x 60, tip 540,1060;
+//   wise lean_halfdoor = forearms crossed on the door edge (lighter sleeves, mitten hands). CP.handDown({}) = the I10 numbers in FRAME PX, halved 4 Dec M-CP (sleeve top x 820-950, cuff centre 704,852, cuff 100 x 36, hand 250 px long, tip 540,1060;
 //   every one an option: cuff, tip, top, cuffW, cuffLen, light); x / y / k / from are no longer read. CP.baby: faceTurn [tx, ty] -1..1 (3/4 turn, up = negative ty), reachTo [x, y] px (the hand centre meets it;
 //   the arm is 50 u from the chin edge of the swaddle), look now moves the pupil 2.7 u; CP.pillow({ x0, y0, x1, y1 }) = the folded blanket (default x 18-271, y 1280-1452). CP.dog: growl re-drawn (collie, body 80 cm,
 //   shoulder 50, head low + level, 4 teeth, 9 fur tufts shoulder -> mid-back), eyes 4 % of the head with a white crescent on the front side, same hackle rule for cower.
+// 4 DEC M-CP (SHOT-SPEC M8 / M9 + FABLE 12): mother pose `bed_lie` (on her back in the box bed, torso 84 deg back, head on a bolster, face up in profile, eyes shut, legs flat under the quilt: the BOARD draws bolster + quilt; at yaw 88,
+//   root y 12 u = the mattress top, pelvis x = the figure x, head 61 u left of it at u 1.9; hands "palm" on the quilt line). CP.held(ch, pose, at, { kind: "scissors", heat: 30, tl }) = the CS.ironState(heat, tl) ladder
+//   (shot 30: heat 30, tl = seconds in the shot: red-hot -> dull (0.75 s) -> cold grey (1.5 s), glow + core facet fade with state.hot); without `heat` the old hot 0|1. Pose field head.down 0..1 (lean_cradle sets 1) = the face tipped DOWN:
+//   a hair dome shows the top of the head, ONE cheek below its edge on the side away from the nose; pose.neckShort u = the head sits that much lower on the neck (fallen_back / seated_hob 5). seated_hob: apron = a narrow panel over the lap
+//   (red skirt shows under + beside it) hanging over the knees to mid-shin; pitch -16. handDown defaults halved (see above).
 // ANCHORS: CP.joints(ch, pose, at) -> { J, Jp, R } (px joints: pelvis head neck chest waist shoulderL/R elbowL/R wristL/R gripL/R kneeL/R ankleL/R hipL/R), CP.anchors, CP.project, CP.faceAt.
 // LOGS: every arm logArm, every hand logHand, every head logHead (limbs.mjs), standing feet logFoot, held props logProp (contacts.mjs): armcheck / handcheck / contactcheck see them.
 import * as LK from "./legend-changeling-look.mjs";
+import { ironState } from "./legend-changeling-sets.mjs";   // M9: the iron glow ladder for the held scissors
 import { headPath, talkMouth, resetIds as resetLegend } from "./legend.mjs";
 import { logArm, logHand, logHead } from "./limbs.mjs";
 import { heldProp, logFoot } from "./contacts.mjs";
@@ -159,7 +165,7 @@ function rig(ch, pose, at) {
   });
   const lat = (h, x) => { const p = spine(h), y = yawAt(h); return [p[0] + x * Math.cos(y - th) * 0 + x, p[1], p[2]]; };
   const neck3 = spine(Ls + 1.5 + (F.nu ?? 0) + br * 0.4), a_h = (pitch + bend) * 0.35, nod = (pose.head?.nod ?? 0);
-  const headC3 = [neck3[0], neck3[1] + Math.cos(a_h) * (F.headY - F.shY - 1.5 - (F.nu ?? 0)), neck3[2] + Math.sin(a_h) * (F.headY - F.shY - 1.5 - (F.nu ?? 0))];
+  const hUp = F.headY - F.shY - 1.5 - (F.nu ?? 0) - (pose.neckShort ?? 0), headC3 = [neck3[0], neck3[1] + Math.cos(a_h) * hUp, neck3[2] + Math.sin(a_h) * hUp];   // pose.neckShort u: the head sits that much lower on the neck (a nodded head hides the neck)
   const headC = proj(headC3, tw), neckB = proj(neck3, tw);
   const fy = tw + (pose.head?.yaw ?? 0) * D2R, fyc = fy;
   const fx = cl(Math.sin(fyc), -0.82, 0.82), hback = Math.cos(fyc) < -0.3, fsg = Math.sign(Math.sin(fyc)) || 0;
@@ -366,8 +372,23 @@ function wiseHead(R, E, Lt) {
   [-1, 1].forEach((sg) => { s += paint([[hx + sg * rx * 1.5, 9], [hx + sg * rx * 1.58, -4], [hx + sg * rx * 1.24, -ry * 1.2], [hx + sg * rx * 0.74, -ry * 1.0], [hx + sg * rx * 0.99, -2], [hx + sg * rx * 0.92, 12]], X.cloak, X.cloakS, Lt, { seed: 304 + sg, tones: false, inkW: 0.9, rim: false }); s += qline([hx + sg * rx * 0.96, -3], [hx + sg * rx * 1.0, 3], [hx + sg * rx * 0.94, 11], 1.3, X.lining, 0.95); });   // the drapes + a sliver of lining
   return s;
 }
+// 4 Dec M-CP fix 12: pose.head.down 0..1 = the face tipped DOWN into the cradle: the face is foreshortened and shifted to the lower edge of the head, a smooth hair dome (the crown seen
+// from above) covers the eyes and brow, and only ONE cheek (the one toward the camera) + a sliver of nose / chin shows below it.
+function downHead(R, E, Lt, inner, d) {
+  const F = R.F, rx = F.rx, ry = F.ry, fx = R.fx, sg = Math.sign(fx) || 1, hx = fx * 2, hair = M.mHair, hairS = M.mHairS;
+  const sy = 1 - 0.3 * d, ty = ry * 0.5 * d, cheekY = ry * 0.62;
+  const face = `<g transform="translate(0,${f(ty)}) scale(1,${f(sy)})">${inner}</g>`;
+  // the crown dome: a round cap over the top; its lower edge dips over the eyes / nose / mouth on the face side and rises on the cheek side (the back of the face, toward the ear), so ONE cheek shows
+  const ch = -sg, cx = hx, cy = -ry * 0.3, up = Array.from({ length: 11 }, (_, i) => { const a = Math.PI + Math.PI * i / 10; return [cx + Math.cos(a) * rx * 1.12, cy + Math.sin(a) * ry * 1.02 + ry * 0.1 * (i === 0 || i === 10 ? 1 : 0)]; });
+  const dome = [...(ch > 0 ? up.slice().reverse() : up), [hx - ch * rx * 1.2, ry * 0.45], [hx - ch * rx * 0.75, ry * 0.82], [hx - ch * rx * 0.1, ry * 0.9], [hx + ch * rx * 0.2, ry * 0.5], [hx + ch * rx * 0.14, ry * 0.1]];
+  const near = -ch;
+  const part = qline([hx + 0.2, -ry * 1.25], [hx + near * 1.2, -ry * 0.7], [hx + near * 2.4, ry * 0.2], 0.55, hairS, 0.9);
+  const strand = (a) => qline([hx + ch * rx * a, -ry * 0.9], [hx + ch * rx * (a + 0.15), -ry * 0.1], [hx + ch * rx * (a - 0.1), ry * 0.3], 0.5, hairS, 0.4);
+  return face + paint(dome, hair, hairS, Lt, { seed: 257, amp: 0.2, per: 4, tones: [mix(hair, M.fire, 0.12), mix(hair, hairS, 0.5)], pa: 0.22, inkW: 1, shX: 0.18, extra: part + strand(0.55) + strand(0.9) });
+}
 function headSvg(R, E, Lt) {
-  const inner = R.ch.name === "wise" ? wiseHead(R, E, Lt) : motherHead(R, E, Lt);
+  let inner = R.ch.name === "wise" ? wiseHead(R, E, Lt) : motherHead(R, E, Lt);
+  const dn = R.pose.head?.down ?? 0; if (dn > 0 && !R.hback && R.ch.name !== "wise") inner = downHead(R, E, Lt, inner, dn);
   return `<g transform="translate(${P(R.headC)}) rotate(${f(R.tilt)})">${inner}</g>`;
 }
 function neckSvg(R, Lt) {
@@ -473,7 +494,7 @@ function motherBody(R) {
   }
   if (!R.back) {   // the half-apron: ~62 u from the waist to just under the knee, about as wide as the hips, following the thighs; scalloped hem, eyelets
     const g = R.legs, mK = [(g.L.K[0] + g.R.K[0]) / 2, (g.L.K[1] + g.R.K[1]) / 2], mA = [(g.L.A[0] + g.R.A[0]) / 2, (g.L.A[1] + g.R.A[1]) / 2], mT = [(lp(g.L.H, g.L.K, 0.55)[0] + lp(g.R.H, g.R.K, 0.55)[0]) / 2, (lp(g.L.H, g.L.K, 0.55)[1] + lp(g.R.H, g.R.K, 0.55)[1]) / 2];
-    const tip = add(mK, mul(unit(sub(mA, mK)), R.pose.bell ? 21 : 7)), wT = wa.w * 1.84, wH = hp.w * 1.62, ap = ribbon([add(wa.c, [0, -0.5]), add(lp(wa.c, hp.c, 1), [0, 1.5]), mT, mK, tip], [wT, wH, wH * 1.02, wH * 1.04, wH * 1.06], 5), ab = bboxOf(ap);
+    const bl = !!R.pose.bell, tip = add(mK, mul(unit(sub(mA, mK)), bl ? 27 : 7)), wT = wa.w * 1.84, wH = hp.w * 1.62, ap = ribbon([add(wa.c, [0, -0.5]), add(lp(wa.c, hp.c, 1), [0, 1.5]), mT, mK, tip], bl ? [wT * 0.9, wH * 0.7, wH * 0.56, wH * 0.8, wH * 1.2] : [wT, wH, wH * 1.02, wH * 1.04, wH * 1.06], 5), ab = bboxOf(ap);   // M-CP: on the hob the apron is a narrower panel over the lap (the red skirt shows under + beside it) that hangs over the knees to mid-shin
     s += paint(ap, M.apron, M.apronS, Lt, { seed: 163, dabs: 4, dabCols: [M.apronS], dabLen: 4, dabW: 0.7, inkW: 1, per: 10, pa: 0.2 });
     const ue = unit(sub(tip, mK)), nE = perp(ue), hl = [-0.46, -0.3, -0.15, 0, 0.15, 0.3, 0.46].map((u) => add(tip, mul(nE, u * wH * 1.06))); let ey = "";
     hl.forEach((p, i) => { ey += `<path d="M${P(add(p, mul(nE, -1.6)))} q${f(ue[0] * 2.8 + nE[0] * 1.6)},${f(ue[1] * 2.8 + nE[1] * 1.6)} ${f(nE[0] * 3.2)},${f(nE[1] * 3.2)}" stroke="${M.apronS}" stroke-width="0.5" fill="none"/>`; if (i % 2 === 0) ey += `<circle cx="${f(p[0] - ue[0] * 3.8)}" cy="${f(p[1] - ue[1] * 3.8)}" r="0.6" fill="${bodS}"/>`; });
@@ -608,15 +629,17 @@ export const POSES = {
     reach_up: (t, o) => { const k = o.k ?? 1; return M0(t, o, { at: { yaw: 25 }, pitch: -3, side: sw(0, -5, k), legs: { L: { hip: -4, knee: 3, foot: sw(0, -22, k) }, R: { hip: 4, knee: 4 } }, head: { yaw: 0, tilt: 0, nod: sw(0, -10, k) }, hands: { R: { at: [-8, sw(118, 184, k), sw(20, 18, k)], pose: "pinch", elbow: 1 }, L: { at: [14, 100, 12], pose: "open" } }, expr: { lookY: -0.8, brow: 0.2 } }); },
     doze: (t, o) => { const n = o.nod ?? 0.6; return M0(t, o, { at: { yaw: 40 }, root: [0, 46, -4], pitch: sw(10, 20, n), bend: 8, seated: true, legs: SIT(), head: { yaw: 0, tilt: sw(0, 10, n), nod: sw(8, 26, n) }, hands: { L: { at: [6, 56, 22], pose: "open", elbow: -1 }, R: { at: [-6, 52, 18], pose: "open", elbow: -1 } }, expr: { shut: true, brow: 0.3 } }); },
     run: (t, o) => { const k = o.k ?? 0; return M0(t, o, { at: { yaw: 75 }, root: [0, 79, 0], pitch: 16, twist: sw(10, -10, k), legs: { L: { hip: sw(42, -30, k), knee: sw(10, 58, k) }, R: { hip: sw(-30, 42, k), knee: sw(58, 10, k) } }, airFeet: true, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { L: { at: [12, 118, sw(38, -20, k)], pose: "open", elbow: 1 }, R: { at: [-12, 118, sw(-20, 38, k)], pose: "open", elbow: 1 } }, expr: { brow: 0.9, part: 0.8 } }); },
-    lean_cradle: (t, o) => M0(t, o, { at: { yaw: 62 }, root: [0, 82, -8], pitch: 52, bend: 14, legs: { L: { hip: 6, knee: 4 }, R: { hip: -2, knee: 6 } }, head: { yaw: 0, tilt: 0, nod: 35 }, hands: { R: { at: [-7, 64, 50], pose: "palm", elbow: -1 }, L: { at: [10, 58, 12], pose: "palm", elbow: -1 } }, expr: { brow: 0.7, lookY: 1 } }),   // 4 Dec fix 12: face DOWN into the cradle (nod +35), the R hand on the hood rim, the L on her thigh; never on the baby's face
+    lean_cradle: (t, o) => M0(t, o, { at: { yaw: 62 }, root: [0, 82, -8], pitch: 52, bend: 14, legs: { L: { hip: 6, knee: 4 }, R: { hip: -2, knee: 6 } }, head: { yaw: 0, tilt: 22, nod: 35, down: 1 }, hands: { R: { at: [-7, 64, 50], pose: "palm", elbow: -1 }, L: { at: [10, 58, 12], pose: "palm", elbow: -1 } }, expr: { brow: 0.7, lookY: 1 } }),   // 4 Dec fix 12: face DOWN into the cradle (nod +35), the R hand on the hood rim, the L on her thigh; never on the baby's face
     hang_scissors: (t, o) => M0(t, o, { at: { yaw: 28 }, pitch: -2, legs: { L: { hip: 2, knee: 3 }, R: { hip: -2, knee: 5 } }, head: { yaw: 0, tilt: 0, nod: -4 }, hands: { L: { at: [6, 166, 26], pose: "pinch", elbow: 1 }, R: { at: [-7, 170, 24], pose: "pinch", elbow: 1 } }, expr: { brow: 0.4 } }),
     window_look: (t, o) => M0(t, o, { at: { yaw: 150 }, pitch: 5, legs: { L: { hip: 3, knee: 3 }, R: { hip: -2, knee: 6 } }, head: { yaw: -42, tilt: 0, nod: 0 }, hands: { R: { at: [-16, 102.5, 34], pose: "palm", elbow: -1, ang: 8 } }, expr: { brow: 0.45 } }),   // 4 Dec fix 12: the palm flat ON the sill (sill top 100 u)
     bed_sit_up: (t, o) => M0(t, o, { at: { yaw: 25 }, root: [0, 14, 0], pitch: -8, seated: true, legs: { L: { hip: 86, knee: 4 }, R: { hip: 86, knee: 4 } }, head: { yaw: 0, tilt: 0, nod: -4 }, hands: { L: { at: [12, 40, 22], pose: "grip", elbow: -1 }, R: { at: [-9, 60, 24], pose: "grip", elbow: 1 } }, expr: { open: 1.15, brow: 0.8, look: 0.6, part: 0.4 } }),
+    // 4 Dec M8 (shot 16): lying on her back in the box bed, torso 84 deg back, head on a bolster (face up, profile to camera), legs flat under the quilt (no feet drawn by the board), hands on the quilt
+    bed_lie: (t, o) => M0(t, o, { at: { yaw: 88 }, root: [0, 12, 0], pitch: -84, seated: true, legs: { L: { hip: 88, knee: 2 }, R: { hip: 88, knee: 2 } }, head: { yaw: 0, tilt: -62, nod: 0 }, hands: { L: { at: [12, 18, 30], pose: "palm", elbow: -1 }, R: { at: [-9, 18, 34], pose: "palm", elbow: 1 } }, expr: { open: 0, brow: 0.1 } }),
     creep: (t, o) => M0(t, o, { at: { yaw: 82 }, root: [0, 56, 4], pitch: 38, bend: 10, legs: { L: { hip: 60, knee: 100 }, R: { hip: 50, knee: 95 } }, head: { yaw: 0, tilt: 0, nod: -26 }, hands: { R: { at: [-10, 96, 34], pose: "palm", elbow: 1 }, L: { at: [9, 58, 22], pose: "open", elbow: -1 } }, expr: { brow: 0.7, look: 0.8, open: 0.9 } }),
     crack_egg: (t, o) => M0(t, o, { at: { yaw: 16 }, pitch: 10, legs: { L: { hip: 3, knee: 3 }, R: { hip: -3, knee: 7 } }, head: { yaw: 0, tilt: 0, nod: 10 }, hands: { L: { at: [8, 92, 30], pose: "hold", holds: "egg", elbow: -1 }, R: { at: [-6, 96, 32], pose: "pinch", elbow: 1 } }, expr: { lookY: 0.9, brow: 0.2 } }),
     lay_in_coals: (t, o) => { const k = o.k ?? 1; return M0(t, o, { at: { yaw: 80 }, root: [0, 40, 0], pitch: 22, bend: 8, legs: KNEEL, head: { yaw: 0, tilt: 0, nod: 8 }, hands: { R: { at: [-8, sw(40, 16, k), sw(34, 62, k)], pose: "grip", elbow: -1 }, L: { at: [8, 36, 26], pose: "palm", elbow: -1 } }, expr: { brow: 0.55, lookY: 0.5 } }); },
     // 4 Dec fix 9: seated on the hob (pelvis 46 u up, knees bent 90, shins down, both feet on the floor), torso 12 degrees back, ONE bell of skirt, the apron over the lap to the shin; head turned + tipped down, small "o" mouth
-    fallen_back: (t, o) => M0(t, o, { at: { yaw: -62 }, root: [0, 46, 0], pitch: -12, seated: true, bell: true, legs: { L: { hip: 90, knee: 90 }, R: { hip: 88, knee: 92 } }, head: { yaw: -14, tilt: 0, nod: 24 }, hands: { R: { o: [0.10, -0.10, 0.45], pose: "hold", holds: "scissors", wrap: 1, elbow: 1 }, L: { o: [0.25, -0.45, 0.0], pose: "palm", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { open: 1.1, brow: 0.8, oh: 1, lookY: 0.9 } }),
+    fallen_back: (t, o) => M0(t, o, { at: { yaw: -62 }, root: [0, 46, 0], pitch: -16, neckShort: 5, seated: true, bell: true, legs: { L: { hip: 90, knee: 90 }, R: { hip: 88, knee: 92 } }, head: { yaw: -14, tilt: 0, nod: 24 }, hands: { R: { o: [0.10, -0.10, 0.45], pose: "hold", holds: "scissors", wrap: 1, elbow: 1 }, L: { o: [0.25, -0.45, 0.0], pose: "palm", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { open: 1.1, brow: 0.8, oh: 1, lookY: 0.9 } }),
     lunge: (t, o) => M0(t, o, { at: { yaw: -70 }, root: [0, 68, 0], pitch: 22, twist: -8, legs: { L: { hip: 52, knee: 18 }, R: { hip: -20, knee: 28, foot: 18 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-8, 114, 62], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [10, 100, -22], pose: "open", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { brow: -0.2, part: 0.4 } }),
     stand_shaking: (t, o) => { const tr = o.tremble ?? 1.2, a = Math.sin(t * 53 + 1), b = Math.cos(t * 41); return M0(t, o, { at: { yaw: -45 }, side: tr * 0.5 * a, legs: { L: { hip: 3, knee: 4 }, R: { hip: -3, knee: 8 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-8 + tr * a, 124 + tr * b, 56], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [14, 96, 8], pose: "open", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { brow: 0.9, part: 0.5, open: 1.1 } }); },
     open_door: (t, o) => M0(t, o, { at: { yaw: 140 }, pitch: -8, legs: { L: { hip: 18, knee: 8 }, R: { hip: -16, knee: 18 } }, head: { yaw: -35, tilt: 0, nod: 0 }, hands: { R: { at: [-18, 104, 36], pose: "grip", elbow: -1 } }, expr: { brow: 0.4 } }),
@@ -654,24 +677,26 @@ export function prop(kind, x, y, k, o = {}) {
   const T = (inner) => `<g transform="translate(${f(x)},${f(y)}) rotate(${f(o.rot ?? 0)}) scale(${f(k)})">${inner}</g>`;
   if (kind === "sock") return T(`<path d="M-4,-8 L4.4,-8 L4.4,6 Q4.6,12 10,13 Q12,16 6,17 L-2,17 Q-6,16 -4.6,9 Z" fill="${M.apron}" stroke="${INK}" stroke-width="0.7"/><path d="M-4,-8 L4.4,-8" stroke="${M.apronS}" stroke-width="1.4"/><path d="M-3,-3 L3.4,-3 M-3,0 L3.4,0" stroke="${M.apronS}" stroke-width="0.4"/><ellipse cx="1" cy="8.6" rx="2.6" ry="2" fill="${M.shawlS}" opacity="0.8"/><path d="M5,4 L9,10" stroke="${M.needle}" stroke-width="0.6"/><path d="M9,10 q1.4,2 -0.4,3.4 q-1.6,1.2 0.6,2.6" stroke="${M.thread}" stroke-width="0.45" fill="none"/>`);
   if (kind === "scissors") {
-    const hot = o.hot ?? 0, op = (o.open ?? 39) / 2, bl = hot ? M.ironHot : M.ironCold, bs = hot ? M.ironHot : M.ironColdS, hd = hot ? M.ironHandle : M.ironColdS, ink = 0.6;
-    const blade = (sg) => `<g transform="translate(0,-6) rotate(${f(sg * op)})"><path d="M-1.5,0 L1.5,0 L0.5,-17 L-1.4,-17 Z" fill="${bl}" stroke="${INK}" stroke-width="${ink}" stroke-linejoin="round"/>${hot ? `<path d="M0,-1 L0.6,-16 L-0.4,-16 Z" fill="${M.ironHotCore}"/>` : `<path d="M${sg * 0.4},-1 L${sg * 0.4},-16" stroke="${M.ironFacet}" stroke-width="0.4"/>`}</g>`;
+    // M9: o.heat = a CS.ironState step (22..33) + o.tl (seconds in the shot): colours, glow and core follow the ladder; step 30 (shot 30) cools red -> dull (tl 0.75) -> cold grey (tl 1.5). o.hot 0|1 = the old two states.
+    let st = null; if (o.heat != null) { st = { ...ironState(o.heat, o.tl ?? 0) }; if (o.heat === 30) { const g = cl(((o.tl ?? 0) - 0.75) / 0.75, 0, 1); st.body = mix(st.body, M.ironCold, g); st.tip = mix(st.tip, M.ironCold, g); } }
+    const hotv = st ? st.hot : (o.hot ?? 0), hot = hotv > 0.02, op = (o.open ?? 39) / 2, bl = st ? st.body : hot ? M.ironHot : M.ironCold, bs = st ? st.body : hot ? M.ironHot : M.ironColdS, hd = st ? st.tip : hot ? M.ironHandle : M.ironColdS, ink = 0.6;
+    const blade = (sg) => `<g transform="translate(0,-6) rotate(${f(sg * op)})"><path d="M-1.5,0 L1.5,0 L0.5,-17 L-1.4,-17 Z" fill="${bl}" stroke="${INK}" stroke-width="${ink}" stroke-linejoin="round"/>${hot ? `<path d="M0,-1 L0.6,-16 L-0.4,-16 Z" fill="${st ? mix(bl, M.ironHotCore, hotv) : M.ironHotCore}"/>` : `<path d="M${sg * 0.4},-1 L${sg * 0.4},-16" stroke="${M.ironFacet}" stroke-width="0.4"/>`}</g>`;
     const ringS = (sg) => `<g transform="translate(0,-6) rotate(${f(-sg * op)})"><path d="M${f(-sg * 0.4)},0 L${f(sg * 0.6)},0 L${f(sg * 2.4)},9 L${f(sg * 1.2)},9 Z" fill="${hd}" stroke="${INK}" stroke-width="${ink}"/><ellipse cx="${f(sg * 2.4)}" cy="11" rx="2.5" ry="3" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(sg * 2.4)}" cy="11" rx="2.5" ry="3" fill="none" stroke="${hd}" stroke-width="1.4"/></g>`;
-    return T((hot ? LK.lightBlobs(0, -14, [16, 9], M.ironHot, [0.1, 0.18], 5, 1.1) : "") + ringS(-1) + ringS(1) + blade(-1) + blade(1) + `<circle cx="0" cy="-6" r="1" fill="${bs}" stroke="${INK}" stroke-width="0.4"/>`);
+    return T((hot ? LK.lightBlobs(0, -14, [16, 9], M.ironHot, st ? [0.1 * hotv, 0.18 * hotv] : [0.1, 0.18], 5, 1.1) : "") + ringS(-1) + ringS(1) + blade(-1) + blade(1) + `<circle cx="0" cy="-6" r="1" fill="${bs}" stroke="${INK}" stroke-width="0.4"/>`);
   }
   return "";
 }
 export function held(ch, pose, at, o = {}) {   // a prop hung from a hand's grip (heldProp, logged); o falls back on pose.hold
   const R = setup(ch, pose, at), h = { ...(pose.hold ?? {}), ...o }, Sd = h.hand ?? "R", A = R.arms[Sd]; if (!A || !h.kind) return "";
   const k = R.ku, g = { ...(PROP[h.kind] ?? { grip: [0, 0] }), ...(h.grip ? { grip: h.grip } : {}) }, p = heldProp({ id: h.id ?? h.kind, hand: { grip: R.px(A.grip), ang: (R.at.rot ?? 0) + A.ang }, by: `${R.at.owner ?? ch.name}.${Sd}`, grip: g.grip, k, turn: false, rot0: h.rot ?? 0 });
-  return prop(h.kind, p.x, p.y, k, { rot: h.rot ?? 0, open: h.open, hot: h.hot });
+  return prop(h.kind, p.x, p.y, k, { rot: h.rot ?? 0, open: h.open, hot: h.hot, heat: h.heat, tl: h.tl });
 }
 // =====================================================================================================================================================
 // hand_down (Sol ref 5): only the sleeve (moss) + the scalloped cream cuff + the open hand entering from above; the grip (palm middle) lands on o.x, o.y
 export function handDown(o = {}) {
   // 4 Dec fix 10 (Fable, ref 5): frame px (1080 x 1920). Sleeve entering the top edge at x 710-985, 240 px wide, tapering to 170 px at the cuff (cuff centre 745, 760), olive (the resampled shawl hex) with one lighter fold stripe;
   // cream lace cuff 60 px long with 5 scallops + eyelets; the open hand (thumb + 3 slit lobes, no knuckles) 360 px long, fingertips at (540, 1060). Every one of these is an option; the defaults ARE the spec.
-  const cuffC = o.cuff ?? [745, 760], tip = o.tip ?? [540, 1060], topX = o.top ?? [710, 985], cuffW = o.cuffW ?? 170, cuffL = o.cuffLen ?? 60, F = FIG.mother;
+  const cuffC = o.cuff ?? [704, 852], tip = o.tip ?? [540, 1060], topX = o.top ?? [820, 950], cuffW = o.cuffW ?? 100, cuffL = o.cuffLen ?? 36, F = FIG.mother;   // 4 Dec M-CP: half the first size (sleeve 130 px at the top, cuff 100, the hand 250 px long, tips unchanged)
   const topC = [(topX[0] + topX[1]) / 2, 0], dS = unit(sub(cuffC, topC));   // sleeve axis dS
   const nn = [dS[1], -dS[0]], W = add(cuffC, mul(dS, cuffL / 2)), dH = unit(sub(tip, W)), k = len(sub(tip, W)) / F.hand;
   IS = inkScale(k); const Lt = lightOf({ light: o.light ?? "DS", ...(o.lit ? { lit: o.lit } : {}) }), S = { sk: M.mSkin, skS: M.mSkinS }, C = shawlCol();
@@ -813,7 +838,7 @@ function bdFace(o, iw, lit, t) {
   s += bdLn(`M-2.4,15.6 Q0,17.6 2.4,15.6`, INK, iw * 0.55, 0.75);   // a tiny nose line
   if (hum > 0.02) { const ry = 3.6 + 1.2 * hum + 0.8 * hum * pulse, rx = 2.5 + 1.4 * hum; s += `<ellipse cx="0" cy="${bdr(29)}" rx="${bdr(rx)}" ry="${bdr(ry)}" fill="${mix(INK, M.bCheek, 0.45)}" stroke="${INK}" stroke-width="${bdr(iw * 0.8 * 100) / 100}"/>`; }
   else s += bdLn(`M-6.2,27.4 Q-2.8,31.2 0,30 Q2.8,31.2 6.2,27.4`, INK, iw * 0.95);
-  return turn[0] || turn[1] ? `<g transform="translate(${bdr(turn[0] * 13)} ${bdr(turn[1] * 8)})">${s}</g>` : s;
+  return turn[0] || turn[1] ? `<g transform="translate(${bdr(turn[0] * 17)} ${bdr(turn[1] * 9)}) scale(${bdr(1 - 0.24 * Math.abs(turn[0]))} ${bdr(1 - 0.1 * Math.abs(turn[1]))})">${s}</g>` : s;   // 3/4: shifted toward the turn and the whole face narrowed (the far cheek turns away)
 }
 export function baby(o = {}) {
   const k = o.k ?? 3, iw = 5 / k, lit = bdLit(o.light), t = o.t ?? 0, br = Math.sin(t * Math.PI * 2 / 3.2), bonnet = !!o.bonnet, tap = o.fingerTap;
