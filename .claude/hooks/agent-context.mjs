@@ -10,6 +10,39 @@ import { dirname, basename, join } from "node:path";
 import { tmpdir } from "node:os";
 
 const LINE = Number(process.env.AGENT_REPORT_AT || 120000), STEP = 40000;
+// Hard stop (4 Dec 2026 read, cost.md "Make the caps real"): the note above only advises, and Adze builders read it and
+// ran on to 194-220k (Sonnet re-reads ~56 % of builder cost). PreToolUse, subagents only: from AGENT_STOP_AT (default
+// 160000, the 40k after the note is room to finish the item) every tool call is denied except `git` in Bash (so the
+// agent can commit what it built), and the agent's only move left is to answer with its report.
+const STOP = Number(process.env.AGENT_STOP_AT || 160000);
+
+// Thread hand-off (4 Dec 2026): the cloud runtime keeps autocompact at 384k whatever the environment saves, and
+// threads read the 200k note and ran on to 262-338k. PreToolUse on the thread itself (no agent_id): past
+// CONTEXT_HANDOFF_AT (200k) it may not spawn a new agent, so it writes the report and asks for a fresh thread.
+// Escape `handoff-ok:` in the agent prompt, only for a step Jonny asked for in this turn.
+const HAND = Number(process.env.CONTEXT_HANDOFF_AT || 200000);
+export function threadStop(ctx, toolName = "", prompt = "") {
+  if (ctx < HAND || !/^(Agent|Task)$/.test(toolName) || prompt.includes("handoff-ok:")) return "";
+  const k = Math.round(ctx / 1000);
+  return (
+    `CONTEXT ${k}k, PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Make the caps real"). ` +
+    `No new agents from this thread: every step here re-reads ${k}k. Write the report (NOTES.md STATE block: decisions, ` +
+    `open items, files + line ranges, cost so far), push, and ask the coordinator for a fresh thread from it.`
+  );
+}
+
+// the deny reason for a tool call at this context size, or "" when the call may run
+export function stop(ctx, toolName = "", command = "") {
+  if (ctx < STOP) return "";
+  if (toolName === "Bash" && /^\s*git\s/.test(command) && !/[;&|]/.test(command)) return "";
+  const k = Math.round(ctx / 1000);
+  return (
+    `AGENT CONTEXT ${k}k, PAST THE HARD STOP (${Math.round(STOP / 1000)}k, docs/rules/cost.md "Make the caps real"). ` +
+    `No more tool calls except a plain \`git add\`/\`git commit\` of your work. Answer NOW with your report: each item ` +
+    `PASS or OPEN, files touched with line ranges, what is uncommitted, what is left. The director gives the rest to a ` +
+    `fresh builder.`
+  );
+}
 
 export function agentTranscript(transcriptPath, agentId) {
   if (!transcriptPath || !agentId) return null;
@@ -53,9 +86,21 @@ async function main() {
   let raw = "";
   for await (const c of process.stdin) raw += c;
   const input = JSON.parse(raw || "{}");
-  if (!input.agent_id) return; // the thread itself: context-size.mjs covers it
+  if (!input.agent_id) {
+    // the thread itself: context-size.mjs speaks at turn start; here only the hard hand-off on new agents
+    if (input.hook_event_name !== "PreToolUse" || !/^(Agent|Task)$/.test(input.tool_name || "")) return;
+    if (!input.transcript_path || !existsSync(input.transcript_path)) return;
+    const why = threadStop(lastContext(input.transcript_path), input.tool_name, input.tool_input?.prompt || "");
+    if (why) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: why } }));
+    return;
+  }
   const path = agentTranscript(input.transcript_path, input.agent_id);
   if (!path || !existsSync(path)) return;
+  if (input.hook_event_name === "PreToolUse") {
+    const why = stop(lastContext(path), input.tool_name, input.tool_input?.command || "");
+    if (why) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: why } }));
+    return;
+  }
   const text = note(lastContext(path), input.agent_id);
   if (text) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
 }

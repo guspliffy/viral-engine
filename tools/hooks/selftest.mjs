@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { verdict } from "../../.claude/hooks/no-long-wait.mjs";
-import { agentTranscript, lastContext, note } from "../../.claude/hooks/agent-context.mjs";
+import { agentTranscript, lastContext, note, stop, threadStop } from "../../.claude/hooks/agent-context.mjs";
 import { verdict as modelVerdict } from "../../.claude/hooks/agent-model.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -40,6 +40,15 @@ ok("silent under the cap", note(100000, "t1", dir) === "");
 ok("speaks at the cap", note(131502, "t1", dir).startsWith("AGENT CONTEXT 132k"));
 ok("once per level", note(140000, "t1", dir) === "");
 ok("again 40k higher", note(161000, "t1", dir).startsWith("AGENT CONTEXT 161k"));
+ok("hard stop: runs under 160k", stop(159000, "Bash", "node board.mjs") === "");
+ok("hard stop: denies a tool at 160k", stop(160500, "Read").startsWith("AGENT CONTEXT 161k, PAST THE HARD STOP"));
+ok("hard stop: denies Bash work", stop(200000, "Bash", "node board.mjs") !== "");
+ok("hard stop: lets git commit through", stop(200000, "Bash", "git commit -am 'p2 items 1-4'") === "");
+ok("thread hand-off: spawns under 200k", threadStop(199000, "Agent", "build shot 3") === "");
+ok("thread hand-off: no new agent past 200k", threadStop(230000, "Agent", "build shot 3").startsWith("CONTEXT 230k, PAST THE 200k"));
+ok("thread hand-off: other tools still run", threadStop(230000, "Write") === "");
+ok("thread hand-off: handoff-ok escape", threadStop(230000, "Task", "handoff-ok: Jonny asked") === "");
+ok("hard stop: no chained work behind git", stop(200000, "Bash", "git add -A && node board.mjs") !== "");
 
 // agent-model.mjs: the right model per role
 const spawn = (subagent_type, model, prompt = "build shot 12") => ({ tool_name: "Agent", tool_input: { subagent_type, model, prompt } });

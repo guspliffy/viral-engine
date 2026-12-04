@@ -4,7 +4,10 @@
 A line may have a spoken spelling in the spec's "say" map (the subtitle keeps the written words).
 A voice may set "pitch" (semitones, rubberband) for a younger read of the same voice, and "af" (an ffmpeg filter
 chain run before the tempo, e.g. a brightening EQ). Every take is measured by qa/voicebright.py: MUFFLED = fix first.
-Deterministic: each line's seed is fixed; a take Whisper hears wrong is retried with the next seed (up to 4)."""
+Deterministic: each line's seed is fixed; a take Whisper hears wrong is retried with the next seed (up to 4).
+LENGTH GUARD (4 Dec 2026, from the Adze: L29's first take ran 24 s of noise after 7 words and Whisper still passed it):
+a take whose sound runs on more than JUNK_S past its last heard word, and more than as long again as the words, is
+retried with the next seed; if every seed runs on, the best one is cut at the first quiet point after its last word."""
 import json, os, re, subprocess, sys
 import numpy as np, soundfile as sf, torch
 from voxcpm import VoxCPM
@@ -16,6 +19,19 @@ TEMPO = spec.get("tempo", 1.15)
 os.makedirs(out, exist_ok=True)
 m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False, device="cpu"); sr = m.tts_model.sample_rate
 asr = WhisperModel("small", device="cpu", compute_type="int8")
+JUNK_S = 1.5   # seconds of sound after the last heard word that count as a run-on take
+def sound_end(w, sr, floor_db=-50.0):
+    """seconds: the end of the last 20 ms block louder than floor_db (trailing silence is not a run-on)"""
+    h = max(1, sr // 50); n = len(w) // h
+    if not n: return 0.0
+    rms = np.sqrt((np.asarray(w[: n * h], np.float64).reshape(n, h) ** 2).mean(1)) + 1e-9
+    loud = np.nonzero(20 * np.log10(rms) > floor_db)[0]
+    return float((loud[-1] + 1) * h / sr) if len(loud) else 0.0
+def run_on(words, dur):
+    """seconds of sound after the last heard word when the take runs on (more than JUNK_S and more than the words' own length), else 0"""
+    end = words[-1][2] if words else 0.0
+    tail = dur - end
+    return tail if tail > JUNK_S and tail > end else 0.0
 norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("1979", "nineteen seventy nine")).split()
 def hear(w):
     a = np.interp(np.arange(0, len(w) * 16000 // sr) * sr / 16000, np.arange(len(w)), w).astype(np.float32)
@@ -35,10 +51,17 @@ for lid, who, text, tone in spec["lines"]:
         words = hear(w)
         want, got = norm(said), norm(" ".join(x[0] for x in words))
         miss = len(set(want) ^ set(got))
-        if best is None or miss < best[0]: best = (miss, w, words, seed)
-        if miss <= 1 and abs(len(want) - len(got)) <= 1: break
-    miss, w, words, seed = best
+        junk = run_on(words, sound_end(w, sr))
+        if junk: print(f"  LONG: {lid} seed {seed} runs {junk:.1f} s past its last word; next seed", flush=True)
+        score = miss + (100 if junk else 0)   # a run-on take is picked only when every seed runs on
+        if best is None or score < best[0]: best = (score, w, words, seed)
+        if not junk and miss <= 1 and abs(len(want) - len(got)) <= 1: break
+    score, w, words, seed = best; miss = score % 100
     raw = f"{out}/{lid}.raw.wav"; sf.write(raw, w, sr)
+    if score >= 100 and words:   # every seed ran on: keep the words, cut at the first quiet point after the last one
+        cut = voicecut.quiet_after(raw, words[-1][2]) or words[-1][2] + 0.4
+        w = w[: int(cut * sr)]; sf.write(raw, w, sr)
+        print(f"  LONG: {lid} every seed ran on; cut at {cut:.2f} s (after the last word); listen to its tail", flush=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", (v["af"] + "," if v.get("af") else "") + (f"rubberband=pitch={2 ** (v['pitch'] / 12):.5f}," if v.get("pitch") else "") + f"atempo={TEMPO},loudnorm=I=-16:TP=-2," + (f"volume={v['gain_db']}dB,alimiter=limit=0.95," if v.get("gain_db") else "") + "silenceremove=start_periods=1:start_threshold=-50dB",
                     "-ar", "44100", "-ac", "1", f"{out}/{lid}.wav"], check=True)
     os.remove(raw)
