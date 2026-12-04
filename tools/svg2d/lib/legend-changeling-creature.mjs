@@ -26,6 +26,20 @@
 // FAIRIES: CC.fairyFingers(o) {x (first = little finger root x), y (sill top), k, gap 41, lens [92,111,121,105], over [p0..p3] 0..1 (default 1), t, frost 1}
 //   CC.fingersOver(t) -> over[] (little finger first at frames 0,4,8,12, 4-frame ease) | CC.fairyShadows(o) {x, y (base), h 620, bendY, t, n 3, gap 150}
 //   CC.shadowHands(o) {x, y (bundle centre at u 1), k, u 0..1 lower (0 = lifted 420 px up), t, bundle true}
+// 4 Dec M-CC additions (SHOT-SPEC MISSING M1-M4, decision D1):
+//   M1 face "scream" (shot 12): the cackle D mouth 100 wide x 68 high (0.35 head), NO teeth (gum + tongue only), eyes squeezed shut (two down-bowed creases), threat-0 grey skin.
+//      o.flush 0..1 = M.chCheek on both cheeks at that opacity (any face; shot 12 passes 0.35) | o.fists "up" (sit_up/lie): both fists up at ear height outside the frill, beating DOWN 3x per
+//      second from o.t (fast down stroke 46 model px, slower return), forearms follow; o.fistBeat 0..1 scales the stroke (default 1; 0 = fists held up still)
+//   M2 o.talk 0..1 (faces "grin" + "cackle"): the mouth opens on a syllable: grin = thin line opens to 0.25 head (48 model px) at 1, cackle = D mouth from a slit (8) at 0 to its full 56 at 1; lips stay
+//      grey (skin shade), small teeth, tongue. talk undefined = the old mouths unchanged. Feed it from the word times: talk = env(t - wordStart) (0 -> 1 -> 0).
+//   M3 o.droneTip true (pose limp, pipes false; shot 19b): ONE drone tip, dark wood M.woodS + 2 bone rings, 27 model px long (40 px at k 1.5), poking up out of the blanket edge by the changeling's RIGHT
+//      hand (screen left); the lower end is square: the blanket must be drawn over it. o.droneAt [x,y] model px of its base (default [-150,398]) | o.droneDeg lean from vertical (default -20 = up-left)
+//   M4 CC.fairyReach({ from:[x,y], to:[x,y], k, ext 0..1, curl 0..1, t, curlSide 1|-1 }) -> svg <g>: ONE long grey forearm + hand (palm + 4 fingers 1.6x human length 135-166 px at k 1, no thumb, no nails,
+//      flat, the fairy grey of fairyFingers). from = FINGERTIP position at ext 0 (put it OFF the frame edge), to = fingertip at ext 1 (open hand); ext slides along from->to; the forearm runs
+//      back along the line 1400 px so it always leaves the frame; curl 0..1 snaps the 4 fingers shut toward curlSide (default +90 deg of the from->to direction, i.e. clockwise on screen); t = sway.
+//   D1 CC.bonnetOnFloor(x, y, k, { rot deg, flip, shadow }) -> svg <g>: the bonnet lying flat on the hearth floor (shot 30), viewed from above-front: frill + cap squashed to 0.42, ties out, soft shadow.
+//      (x,y) = the centre of the bonnet on the floor, k 1 = 330 px wide. Smoke (shot 29) already drops the bonnet last from smoke .85; o.bonnetDrop (model px, default 330) sets how far it falls
+//      so the board can drop it to the floor and then cut to bonnetOnFloor at the same spot.
 // CC.measure(o) -> key screen points { eyeL, eyeR, mouth, bow, tipL, tipR, bonnetTop, hem } for the compare overlay.
 import * as LK from "./legend-changeling-look.mjs";
 import { tr, ease } from "./legend.mjs";
@@ -97,6 +111,11 @@ function bow(iw, dy = 0) {
 }
 function eye(c, st, o, iw, seed) {
   const look = o.eyeLook || [0, 0], id = nid(), W = st.w, Hh = st.h;
+  if (st.squeeze) { // M1: eyes squeezed shut: a deep down-bowed crease, a second one above it, two short lines fanning to the temple
+    const sx = seed;
+    return line(`M${P2(add(c, [-W / 2, -5]))} Q${P2(add(c, [0, 15]))} ${P2(add(c, [W / 2, -5]))}`, INK, iw * 1.15) + line(`M${P2(add(c, [-W / 2 + 6, -15]))} Q${P2(add(c, [0, 1]))} ${P2(add(c, [W / 2 - 6, -15]))}`, M.chWrinkle, iw * 0.7, 0.9)
+      + line(`M${P2(add(c, [sx * (W / 2 + 4), -6]))} l${f1(sx * 10)},-7 M${P2(add(c, [sx * (W / 2 + 3), 0]))} l${f1(sx * 11)},1`, M.chWrinkle, iw * 0.55, 0.85);
+  }
   if (st.closed) return line(`M${P2(add(c, [-W / 2, -2]))} Q${P2(add(c, [0, st.closed * 9]))} ${P2(add(c, [W / 2, -2]))}`, INK, iw * 0.8);
   if (st.slit) return line(`M${P2(add(c, [-W / 2, 3]))} Q${P2(add(c, [0, -9]))} ${P2(add(c, [W / 2, 3]))}`, INK, iw * 0.9) + line(`M${P2(add(c, [-W / 2 + 6, 1]))} Q${P2(add(c, [0, -5]))} ${P2(add(c, [W / 2 - 6, 1]))}`, M.chEye, iw * 0.5);
   if (st.lid) { // Sol's heavy-lidded almond: straight upper lid (7 px at k 1.5) cutting the top third, ALL the visible eye yellow, ROUND pupil tucked under the lid toward the nose
@@ -116,7 +135,7 @@ function eye(c, st, o, iw, seed) {
   if (!st.round) s += line(`M${P2(add(c, [-W / 2 - 3, 1]))} Q${P2(add(c, [-2, -Hh * 0.95]))} ${P2(add(c, [W / 2 + 3, -2]))}`, INK, iw * 1.05);
   return s;
 }
-const EYES = { stare: { w: 63, h: 16, pr: 5.3, lid: 1 }, grin: { w: 63, h: 16, pr: 5.3, lid: 1 }, sleep: { w: 46, closed: 1 }, cackle: { w: 50, slit: 1 },
+const EYES = { scream: { w: 58, squeeze: 1 }, stare: { w: 63, h: 16, pr: 5.3, lid: 1 }, grin: { w: 63, h: 16, pr: 5.3, lid: 1 }, sleep: { w: 46, closed: 1 }, cackle: { w: 50, slit: 1 },
   jaw: { w: 36, h: 36, pr: 3.4, round: 1, socket: 1 }, cower: { w: 38, h: 38, pr: 9.5, round: 1, wet: 1 }, wide_eyes_flash: { w: 36, h: 36, pr: 2.4, round: 1 } };
 const EYE_DX = 55;   // eye centres +-55: inner corners 47 model px = 70 px apart at k 1.5
 function wrinkles(face, fx, iw, jaw = 0) {
@@ -152,8 +171,25 @@ function nose(fx, iw) { // two teardrop slits, 6.7 x 14.7 model px (10 x 22 px a
 }
 function teethRow(x0, x1, y, n, w, h, dir, iw) { // blunt flat teeth, gaps between
   let s = ""; const pitch = (x1 - x0) / n;
-  for (let i = 0; i < n; i++) { const cx = x0 + pitch * (i + 0.5); s += `<rect x="${f1(cx - w / 2)}" y="${f1(dir > 0 ? y : y - h)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(w * 0.3)}" fill="${M.chTeeth}" stroke="${INK}" stroke-width="${f1(iw * 0.3)}"/>`; }
+  for (let i = 0; i < n; i++) { const cx = x0 + pitch * (i + 0.5); s += `<rect x="${f1(cx - w / 2)}" y="${f1(dir > 0 ? y : y - h)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(w * 0.3)}" fill="${M.chTeethC}" stroke="${INK}" stroke-width="${f1(iw * 0.3)}"/>`; }
   return s;
+}
+// M2: the speaking mouth. grin: the thin grin line opens downward (0.25 head = 48 model px at talk 1); cackle: the D mouth from a slit to its full 56. Grey lips, small teeth, tongue.
+function talkMouth(face, fx, tk, gr, iw) {
+  const id = nid(); let d, topY, hw, hh, n;
+  if (face === "grin") { // top edge = the grin curve (corners (+-63, 59-gr), centre sag 75): the opening is a lens between 7 px in from the corners
+    const c = 59 - gr, y = (u) => c * (1 - 2 * u * (1 - u)) + 150 * u * (1 - u), hhT = 48 * tk, top = [], bot = [];
+    for (let i = 0; i <= 16; i++) { const u = 0.1 + 0.8 * i / 16, x = fx - 63 + 126 * u, dep = hhT * Math.sin(Math.PI * i / 16) ** 0.8; top.push([x, y(u)]); bot.push([x, y(u) + dep]); }
+    d = poly(top.concat(bot.reverse())); topY = y(0.5); hw = 50; hh = hhT; n = 7;
+    const corners = line(`M${f1(fx - 63)},${f1(c)} Q${f1(fx)},75 ${f1(fx + 63)},${f1(c)}`, INK, iw * 0.8)
+      + [-1, 1].map((sx) => line(`M${f1(fx + sx * 63)},${f1(c)} q${f1(sx * 5)},-1 ${f1(sx * 7)},-8`, INK, iw * 0.55)).join("");
+    return corners + line(d, M.chSkinS, iw * 1.6) + `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + teethRow(fx - 36, fx + 36, topY - 4, 7, 7.5, Math.min(9, hh * 0.45 + 2), 1, iw)
+      + path(sm(ell([fx, topY + hh + 2], 30, Math.max(1, hh * 0.55), 12)), M.chGum) + `</g>` + line(d, INK, iw * 0.75);
+  }
+  hh = lerp(8, 56, tk); hw = 46;   // cackle: the D mouth scaled by talk
+  d = `M${f1(fx - hw)},50 Q${f1(fx)},44 ${f1(fx + hw)},50 Q${f1(fx + 40)},${f1(50 + hh * 0.964)} ${f1(fx)},${f1(50 + hh)} Q${f1(fx - 40)},${f1(50 + hh * 0.964)} ${f1(fx - hw)},50Z`;
+  return line(d, M.chSkinS, iw * 1.6) + `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + teethRow(fx - 36, fx + 36, 46, 6, 8, Math.min(10, hh * 0.35 + 1), 1, iw)
+    + path(sm(ell([fx, 50 + hh], 28, hh * 0.38, 12)), M.chGum) + `</g>` + line(d, INK, iw * 0.9);
 }
 function mouth(face, fx, o, iw) {
   const jaw = o.jaw ?? (face === "jaw" ? 1 : 0), gr = o.grinUp ?? 0;
@@ -165,6 +201,11 @@ function mouth(face, fx, o, iw) {
       + path(`M${f1(fx - hw)},${f1(top + h - 9 * jaw - 1)} H${f1(fx + hw)} V${f1(top + h + 4)} H${f1(fx - hw)}Z`, M.chGum, { op: jaw })
       + teethRow(fx - tw * 3.5 - 3, fx + tw * 3.5 + 3, top + 4, 7, tw * 0.88, th, 1, iw) + teethRow(fx - tw * 3.5 - 3, fx + tw * 3.5 + 3, top + h - 9 * jaw + 1, 7, tw * 0.88, lerp(3, 19, jaw), -1, iw) + `</g>` + line(arch, INK, iw);
   }
+  if (face === "scream") { // M1: the cackle D, 100 wide x 68 high (0.35 head), flat top lip, NO teeth: dark mouth, gum along the top, a tongue in the bottom, grey lips
+    const d = `M${f1(fx - 50)},52 Q${f1(fx)},47 ${f1(fx + 50)},52 C${f1(fx + 54)},92 ${f1(fx + 30)},120 ${f1(fx)},120 C${f1(fx - 30)},120 ${f1(fx - 54)},92 ${f1(fx - 50)},52Z`, id = nid();
+    return line(d, M.chSkinS, iw * 2.4) + `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + path(`M${f1(fx - 50)},46 H${f1(fx + 50)} V57 Q${f1(fx)},62 ${f1(fx - 50)},57Z`, M.chGum)
+      + path(sm(ell([fx, 118], 34, 20, 14)), M.chGum) + `</g>` + line(d, INK, iw); }
+  if ((face === "grin" || face === "cackle") && o.talk != null && o.talk > 0.001 || (face === "cackle" && o.talk != null)) return talkMouth(face, fx, clamp(o.talk, 0, 1), gr, iw);
   if (face === "cackle") { const d = `M${f1(fx - 46)},50 Q${f1(fx)},44 ${f1(fx + 46)},50 Q${f1(fx + 40)},104 ${f1(fx)},106 Q${f1(fx - 40)},104 ${f1(fx - 46)},50Z`, id = nid();
     return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + teethRow(fx - 40, fx + 40, 46, 6, 9, 12, 1, iw) + teethRow(fx - 30, fx + 30, 108, 5, 8, 10, -1, iw) + `</g>` + line(d, INK, iw); }
   if (face === "grin") { // Sol frame 0: a thin line 127 model px (190 px) wide, nearly flat, corners up 8 (12 px), each ending in a short crease
@@ -183,6 +224,7 @@ function face(o, iw) {
   if (o.light === "fire" || !o.light) ex += path(poly([[-130, -120], [-40, -120], [-62, 30], [-30, 140], [-130, 140]]), M.fireGlow, { op: 0.22 });
   if (o.light === "moon") ex += path(poly([[60, -120], [130, -120], [130, 140], [70, 140], [92, 20]]), M.moonRim, { op: 0.16 });
   if (o.light === "iron") { const sx = o.ironSide ?? 1; ex += path(sm([[sx * 74, -52], [sx * 98, -34], [sx * 106, 22], [sx * 92, 60], [sx * 80, 26]], true, 0.35), M.chCheek, { op: 1 }); }   // the iron-red cheek patch on the side toward the scissors
+  if ((o.flush ?? 0) > 0) for (const sx of [-1, 1]) ex += path(sm(ell([fx + sx * 72, 44], 36, 27, 14)), M.chCheek, { op: clamp(o.flush, 0, 1) });   // M1: flush on both cheeks
   if (fc === "cower") ex += path(poly([[78, 10], [104, -6], [110, 46], [86, 66], [70, 40]]), M.chCheek, { op: 0.9 });
   if (o.porridge) ex += path(sm(ell([fx - 18, 96 + jaw * 60], 16, 6, 8)), M.porridge, { op: 0.9 });
   let s = ear(-1, iw, turn > 0 ? 1 - turn * 0.4 : 1) + ear(1, iw, turn < 0 ? 1 + turn * 0.4 : 1);
@@ -289,6 +331,13 @@ function pipesBack(iw, bagScale = 1) {
     path(sm(ell([bc[0] + 36, bc[1] + 30], 70, 62, 12)), INK, { op: 0.18 })) + `</g>`;
   return s;
 }
+// M3: one drone tip poking up out of the blanket edge (dark wood, 2 bone rings, 27 model px = 40 px at k 1.5); the lower end is square, the blanket covers it
+function droneTip(o, iw) {
+  const b = o.droneAt || [-150, 398], deg = o.droneDeg ?? -20, T = (p) => add(b, rot2(p, deg)), a = T([0, 0]), z = T([0, -27]);
+  let s = sil([LK.taper([a, T([0, -13]), z], 16, 14, 0, 29)], M.woodS, iw * 0.5);
+  for (const u of [0.36, 0.74]) { const p = add(a, mul(sub(z, a), u)); s += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="9.5" ry="4.6" transform="rotate(${f1(deg)} ${f1(p[0])} ${f1(p[1])})" fill="${M.ring}" stroke="${INK}" stroke-width="${f1(iw * 0.4)}"/>`; }
+  return s;
+}
 function pipesChanter(iw) {
   let s = sil([LK.taper([CHA, CHB], 26, 32, 0, 24)], M.ring, iw * 0.5) + sil([sm(ell(CHB, 20, 12, 10))], M.ring, iw * 0.5);
   for (let i = 0; i < 6; i++) { const p = add(CHA, mul(sub(CHB, CHA), 0.12 + i * 0.07)); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3.6" fill="${INK}"/>`; }
@@ -329,10 +378,21 @@ function poseSpec(o) {
     S.arms = [{ sh: [-12, 266], el: [-96, 350], wr: add([-78, 376], [ph * 30, 0]), ang: -48, sx: 1, front: 1, len: 110 }, { sh: [56, 262], el: [150, 346], wr: add([148, 382], [-ph * 30, 0]), ang: -66, sx: -1, front: 0, len: 110 }]; }
   if (p === "lunge_air") { S.bodyRot = 62; S.headAt = [30, 60]; const reach = [[150, 180], [250, 150]], ph = o.armPhase ?? 0;
     S.arms = [{ sh: [-30, 200], wr: add(reach[0], [ph * 30, 0]), ang: -95, sx: -1, front: 0, world: 1, len: 152 }, { sh: [40, 200], wr: add(reach[1], [-ph * 30, 0]), ang: -100, sx: 1, front: 1, world: 1, len: 152 }]; }
+  if (o.fists === "up" && (p === "sit_up" || p === "lie")) { // M1: both fists up at ear height outside the frill, beating down 3x per second (fast down stroke, slower return)
+    const ph = ((o.t ?? 0) * 3) % 1, dn = (o.fistBeat ?? 1) * 46 * (ph < 0.3 ? ease(ph / 0.3) : ease(1 - (ph - 0.3) / 0.7));
+    S.arms = [-1, 1].map((sx, i) => ({ sh: [sx * 125, 190], fore: [sx * 246, 200 + dn * 0.55], wr: [sx * 206, 62 + dn], ang: 180 - sx * 10, sx: i ? -1 : 1, fist: 1, front: 1, len: 125 }));
+  }
   return S;
 }
 
+// Fable 15-16: under the hot iron (light "iron" or heat > 0) skin, shade, gown and lace take ref 4's khaki + cream (LK keys *IR), not the moon-blue stop. Colour only.
+const IRK = [["chSkin", "chSkinIR"], ["chSkinS", "chSkinSIR"], ["linen", "linenIR"], ["linenS", "linenSIR"], ["lace", "laceIR"]];
 export function changeling(o = {}) {
+  if (!(o.light === "iron" || (o.heat ?? 0) > 0)) return changelingRaw(o);
+  const sv = {}; for (const [a, b] of IRK) { sv[a] = M[a]; M[a] = M[b]; }
+  try { return changelingRaw(o); } finally { for (const [a] of IRK) M[a] = sv[a]; }
+}
+function changelingRaw(o = {}) {
   const k = o.k ?? 1, X0 = o.x ?? 540, Y0 = o.y ?? 960, fl = o.flip ?? 1, iw = o.iw ?? 5, side = lightSide(o), sp = poseSpec(o), sm1 = clamp(o.smoke ?? 0, 0, 1);
   const off = [o.dx ?? 0, o.dy ?? 0], tip = o.tip ?? 0, shake = o.shake ?? 0, owner = o.owner || "changeling";
   const X = (p) => [X0 + fl * (p[0] + off[0]) * k, Y0 + (p[1] + off[1]) * k];             // model -> screen (no body rotation)
@@ -363,7 +423,7 @@ export function changeling(o = {}) {
   body += `<g transform="rotate(${f1(sp.bodyRot)} ${NECK[0]} ${NECK[1]})">${g}</g>`;
   // shoulder shake (cackle) moves the arms and the gown together
   const shk = shake ? Math.sin((o.t ?? 0) * 40) * 3 * shake : 0, pp = o.pipes && o.pose !== "limp";
-  body = `<g transform="translate(0 ${f1(shk)})">${body}${backArms}${pp ? pipesBack(iw, o.bagScale ?? 1) + pipesChanter(iw) : ""}${frontArms}</g>`;
+  body = `<g transform="translate(0 ${f1(shk)})">${body}${o.droneTip && !pp ? droneTip(o, iw) : ""}${backArms}${pp ? pipesBack(iw, o.bagScale ?? 1) + pipesChanter(iw) : ""}${frontArms}</g>`;
   // smoke phase A: the colour drains from the hem up (desaturate the body below a rising line)
   if (sm1 > 0) { const cut = lerp(600, -110, clamp(sm1 / 0.5, 0, 1)), id = nid();
     body += `<clipPath id="${id}"><rect x="-700" y="${f1(cut)}" width="1400" height="1400"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:color"><g transform="rotate(${f1(sp.bodyRot)} 0 105)">${path(sm(gownPts(o), true, 0.4), M.chTeeth)}</g>${sp.arms.map((a) => path(sm(ell(a.world ? bodyR(a.sh) : a.sh, 60, 56, 12)), M.chTeeth) + path(sm(ell(a.wr, 50, 90, 12).map((p) => add(a.wr, rot2(sub(p, a.wr), a.ang)).map((v, j) => v + (j ? 70 : 0)))), M.chTeeth)).join("")}</g>`; }
@@ -375,7 +435,7 @@ export function changeling(o = {}) {
   if (sm1 >= 0.5) { // phase B: the rope pulls out of the gown toward smokeTo, eyes at its head; bonnet + bow drop last
     const to = o.smokeTo || [-420, 260], u = clamp((sm1 - 0.5) / 0.5, 0, 1), headP = [lerp(headC[0], to[0], ease(u)), lerp(headC[1], to[1], ease(u)) - Math.sin(u * Math.PI) * 120];
     const pts = []; for (let i = 0; i <= 10; i++) { const v = i / 10; pts.push([lerp(headP[0], lerp(0, to[0], u), v) + Math.sin(v * 7 + (o.t ?? 0) * 3) * 22 * (1 - v), lerp(headP[1], lerp(380, to[1] + 80, u), v)]); }
-    const drop = sm1 < 0.85 ? 0 : ease((sm1 - 0.85) / 0.15) * 330;
+    const drop = sm1 < 0.85 ? 0 : ease((sm1 - 0.85) / 0.15) * (o.bonnetDrop ?? 330);
     fig += `<g transform="translate(${f1(headC[0])} ${f1(headC[1] + drop)}) rotate(${f1(hRot + drop * 0.04)})">${path(sm(ell([0, 0], 116, 104, 16)), M.linenS)}${head(o, iw, { back: 1, face: 0, front: 1 })}</g>`;
     fig += path(LK.taper(pts, 80 * (1 - u * 0.4), 150 * (1 - u), 20, 3), M.ironColdS, { op: 0.9 }) + path(LK.taper(pts, 46 * (1 - u * 0.4), 70 * (1 - u), 10, 4), M.chTeeth, { op: 0.9 })
       + path(LK.taper(pts.slice(0, 6), 18, 4, 0, 5), M.frostG, { op: 0.6 });
@@ -471,6 +531,37 @@ export function shadowHands(o = {}) {
   }
   if (o.bundle !== false) s += path(sm(ell([x, y + 30 * k], 110 * k, 70 * k, 14)), M.wallS, { op: 0.95 }) + path(sm(ell([x - 40 * k, y + 12 * k], 34 * k, 32 * k, 10)), M.vig, { op: 0.6 });
   return `<g>${s}</g>`;
+}
+
+// D1: the bonnet lying on the hearth floor (shot 30): seen from above-front (squashed 0.42), the frill ring + cap, the opening toward the camera, ties lying out; (x,y) = its centre, k 1 = 330 px wide
+export function bonnetOnFloor(x = 540, y = 1700, k = 1, o = {}) {
+  const iw = o.iw ?? 5, sq = 0.42, rot = o.rot ?? -6, fl = o.flip ?? 1;
+  const tie = (sx, dy, bend) => LK.taper([[sx * 10, 56], [sx * 40, 64 + dy * 0.3 + bend * 0.4], [sx * 86, 70 + dy * 0.6], [sx * 130, 66 + dy]], 15, 11, 0, 5 + sx);   // ties lying on the floor in front of the ring (screen px, already squashed)
+  let s = o.shadow === false ? "" : path(sm(ell([0, 22], 196, 64, 20)), INK, { op: 0.34 });
+  s += `<g transform="skewX(-7) scale(1 ${sq})">`;
+  s += frill(iw, { side: -1 }) + cap(iw, -1);
+  s += path(sm(ell([0, 4], 100, 96, 22)), M.linenS) + path(sm(ell([4, 14], 92, 84, 22)), INK, { op: 0.38 }) + line(sm(ell([0, 4], 100, 96, 22)), INK, iw * 0.7);   // the dark inside of the bowl
+  s += `</g>` + sil([tie(-1, 30, 8), tie(1, 14, -6)], M.lace, iw * 0.4) + `<ellipse cx="0" cy="58" rx="13" ry="8" fill="${M.lace}" stroke="${INK}" stroke-width="${f1(iw * 0.6)}"/>`;
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${f1(k * fl * 1000) / 1000} ${f1(k * 1000) / 1000})">${s}</g>`;
+}
+
+// M4: the fairy reach (shot 2): ONE long grey forearm + hand sliding in along from -> to; from/to = the FINGERTIP position at ext 0 / 1; 4 fingers (no thumb) 1.6x human, flat grey, no nails
+export function fairyReach(o = {}) {
+  const k = o.k ?? 1, from = o.from || [1300, 260], to = o.to || [900, 480], ext = clamp(o.ext ?? 0, 0, 1), curl = clamp(o.curl ?? 0, 0, 1), t = o.t ?? 0, cs = o.curlSide ?? 1;
+  const dl = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, dir = [(to[0] - from[0]) / dl, (to[1] - from[1]) / dl], nrm = [-dir[1], dir[0]];
+  const PL = 105 * k, lens = [135, 158, 166, 142].map((v) => v * k), roots = [-27, -9, 9, 27].map((v) => v * k), spread = [-9, -3, 3, 9];
+  const tip = [lerp(from[0], to[0], ext), lerp(from[1], to[1], ext)], reach = PL + lens[2];            // open length: the wrist stays put while the fingers curl
+  const W = [tip[0] - dir[0] * reach, tip[1] - dir[1] * reach], P = (u, v) => [W[0] + dir[0] * u + nrm[0] * v, W[1] + dir[1] * u + nrm[1] * v];
+  const ang0 = Math.atan2(dir[1], dir[0]) / D2R, parts = [], shade = [];
+  parts.push(LK.taper([P(-1400 * k, 6 * k), P(-700 * k, 2 * k), P(-120 * k, 0), P(0, 0)], 62 * k, 40 * k, 0, 61));   // forearm, off the frame edge
+  parts.push(LK.taper([P(-10 * k, 0), P(PL * 0.5, 0), P(PL + 6 * k, 0)], 66 * k, 84 * k, 0, 62));                        // palm
+  shade.push(LK.taper([P(-1300 * k, 20 * k), P(-120 * k, 14 * k), P(PL * 0.7, 18 * k)], 20 * k, 12 * k, 0, 63));
+  lens.forEach((L, i) => {
+    const pts = [P(PL, roots[i])]; let a = ang0 + spread[i] * (1 - curl * 0.6);
+    for (let j = 0; j < 4; j++) { a += cs * (j === 0 ? 0 : (4 + curl * 62) + Math.sin(t * 1.1 + i * 1.3) * 1.2); const q = pts[pts.length - 1]; pts.push([q[0] + Math.cos(a * D2R) * L / 4, q[1] + Math.sin(a * D2R) * L / 4]); }
+    parts.push(LK.taper(pts, 25 * k, 14 * k, 0, 70 + i)); shade.push(LK.taper(pts.map((q) => [q[0] + nrm[0] * 5 * k, q[1] + nrm[1] * 5 * k]), 8 * k, 4 * k, 0, 80 + i));
+  });
+  return `<g>${sil(parts, M.chTeeth, 1.7 * k + 1)}${shade.map((d) => path(d, M.ironColdS, { op: 0.45 })).join("")}</g>`;
 }
 
 // ================================================================ MEASURE (key points, screen px) for the compare overlay

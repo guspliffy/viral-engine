@@ -3,6 +3,7 @@
 // -> creature-motion.png   12 fps strips: jig, crawl, lunge, smoke-out, fingersOver (+ fairy shadows / shadow hands cell)
 // -> creature-compare.png  model sheet beside ref/changeling-1-sheet.jpg (same size) with Sol's key points (red) and ours (yellow) + px distances;
 //                          below: our frame-0 face crop beside Sol's frame-0 crop (ref/changeling-2-frame0.jpg scaled x1.1477)
+// node .../creature-sheets.mjs missing -> creature-missing.png  M1 scream+flush+fists up (3 phases), M2 talk 0/.5/1 on grin + cackle, M3 droneTip (blanket stand-in), M4 fairyReach ext 0/.5/1 + curl 1, bonnetOnFloor
 // The cradle drawn here is only a stage for the sheet (the cradle prop is the sets lib's). Deterministic: hash seeds only.
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
@@ -106,6 +107,22 @@ async function fix() {
   await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${W * 4}" height="${H + H2}" viewBox="0 0 ${W * 4} ${H + H2}">${LK.defs()}${s}</svg></body>`);
   await p.screenshot({ path: `${OUT}/creature-fix.png` }); await bb.close(); console.log("wrote", `${OUT}/creature-fix.png`);
 }
+// M-CC sheet (SHOT-SPEC MISSING M1-M4 + decision D1): see the header
+async function missing() {
+  CC.resetIds(); const W = 360; let s = `<rect width="1080" height="1800" fill="#17142E"/>`;
+  const cell = (x, y, w, h, vb, fn, th = LK.STATE.NF) => { LK.mood(th); return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb.join(" ")}" overflow="hidden"><rect x="-2000" y="-2000" width="5000" height="5000" fill="${M.wall}"/>${fn()}</svg>`; };
+  // M1: scream, flush .35, fists up; phases t = 0 (fists up), .1 (down stroke at its lowest), .2 (halfway back up)
+  [0, 0.1, 0.2].forEach((t, i) => { s += cell(i * W, 0, W, 470, [0, 0, 540, 705], () => CC.changeling({ x: 270, y: 330, k: 1.1, pose: "sit_up", face: "scream", flush: 0.35, fists: "up", light: "fire", t }) + label(10, 20, `M1 scream t ${t}`)); });
+  // M2: talk 0 / .5 / 1 on grin (row 2) and cackle (row 3)
+  ["grin", "cackle"].forEach((fc, r) => [0, 0.5, 1].forEach((tk, i) => { s += cell(i * W, 470 + r * 300, W, 300, [-200, -190, 400, 333], () => CC.head1({ x: 0, y: 0, k: 1, face: fc, talk: tk, light: "fire", iw: 5 }) + label(-190, 130, `M2 ${fc} talk ${tk}`)); }));
+  // M3: limp changeling, blanket stand-in over the lower body, drone tip by its right hand (screen left) | bonnet on the floor
+  s += cell(0, 1070, W, 360, [-260, 120, 400, 400], () => CC.changeling({ x: 0, y: 0, k: 1, pose: "limp", face: "sleep", light: "moon", droneTip: true, pipes: false }) + `<path d="M-300,404 Q-150,398 0,400 Q150,394 300,408 V560 H-300Z" fill="${M.linenS}" stroke="${INK}" stroke-width="5"/>` + label(-250, 140, "M3 droneTip (blanket stand-in)"), LK.STATE.MK);
+  s += cell(W, 1070, W * 2, 360, [-330, -90, 1080, 360], () => `<rect x="-400" y="0" width="1500" height="400" fill="${M.floor}"/>` + CC.bonnetOnFloor(0, 120, 1) + CC.bonnetOnFloor(520, 120, 0.7, { rot: 12 }) + label(-320, -60, "D1 bonnetOnFloor k1 | k.7 rot 12"));
+  // M4: fairyReach ext 0, .5, 1 + curl 1 (from the upper right, off the frame)
+  [[0, 0], [0.5, 0], [1, 0], [1, 1]].forEach(([ext, curl], i) => { s += cell(i * 270, 1430, 270, 370, [0, 0, 540, 740], () => `<rect x="0" y="660" width="540" height="40" fill="${M.sill}"/>` + CC.fairyReach({ from: [800, 10], to: [210, 440], k: 1.2, ext, curl, t: 0.5 }) + label(10, 30, `M4 ext ${ext} curl ${curl}`)); });
+  await shot("creature-missing", 1080, 1800, s);
+}
+if (which === "missing") await missing();
 if (which === "fix") await fix();
 if (which === "model" || which === "all") await model();
 if (which === "motion" || which === "all") await motion();
