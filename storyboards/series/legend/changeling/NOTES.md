@@ -25,7 +25,7 @@
 - 4 Dec ~01:25 Berlin: T3 people DONE ff0cd00 (mother 18 poses + wise woman 3; OPEN: shawl blocky/straps, skirt wedges in
   sit/run/lunge, apron too big, lean_cradle/window_look/open_door arms, IR cheek patch round; armcheck 39 WARN, handcheck 36,
   mostly sheet overlap). T4 creature DONE f495f4b (key points within 2-18 px of Sol; OPEN: jig legs/kick weak, crawl/lunge gown
-  flat, smoke rope thin, drones should be dark wood; LK lacks smoke + finger keys). RUNNING: T2a interior, T2b outside, T5 baby+dog.
+  flat, smoke rope thin, drones should be dark wood; LK lacks smoke + finger keys). T5 baby+dog DONE 154c0df (baby good, matches ref 5; OPEN dog weak: growl hyena-like, thin legs, ruff muddy, stiff collar; baby rim light weak). RUNNING: T2a interior, T2b outside.
   NEXT: combined sheets (people IN the room per light state, frame 0, I7 jig, I9 iron, I10 step) -> ONE Fable check -> one fix
   round per lib -> voices (lines.json; Adze/Erlking route) -> shot spec by part (helper) -> board by part -> checks -> Sol per part.
 - Builder rule (Adze lesson): hand back at 120k with a report; 3-4 build items per builder.
