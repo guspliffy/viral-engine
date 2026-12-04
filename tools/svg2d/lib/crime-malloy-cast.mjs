@@ -37,7 +37,7 @@ export const CAST = {
   hairT: INK, shineT: "#6B5A60", noseT: "#EE9A8C", noseTS: "#C9706A", jawT: "#B77A72", paleT: "#E3A898", trouT: "#3D302F",
   utCoat: "#302623", utCoatS: "#1F1917", utSkin: "#DCC6AD", utSkinS: "#B39C8E", utCollar: "#E6DCC8", utNose: "#C98F86", tape: "#D9B44A", brow: "#8A8580",
   frCoat: "#6B4A34", frCoatS: "#4E3124", apron: "#D9CBA8", apronS: "#B5A583", frCap: "#66593C", frCapS: "#4C422C", frShoe: "#5A4A3C", stain: "#916248", apple: "#BA4835", leaf: "#6F8A45", frBrow: "#4A3224",
-  jacket: "#A07E4E", jacketS: "#7A5F3A", band: "#6B4A34", plaidB: "#C4A56F", hairR: "#AC4B2D", hairRS: "#8C3B22", bow: "#4E6B45", bowS: "#3A5234", shoeR: "#9A6B3F", trouR: "#594742", freckle: "#BD6057", mouth: "#42101A", tongue: "#D4605A", garter: "#1F1A1A",
+  jacket: "#A07E4E", jacketS: "#7A5F3A", band: "#6B4A34", plaidB: "#C4A56F", hairR: "#AC4B2D", hairRS: "#8C3B22", hairRL: "#D07A4C", scarfG: "#3F5A48", bow: "#4E6B45", bowS: "#3A5234", shoeR: "#9A6B3F", trouR: "#594742", freckle: "#BD6057", mouth: "#42101A", tongue: "#D4605A", garter: "#1F1A1A",
 };
 const D2R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u, lerpP = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 export const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
@@ -50,7 +50,7 @@ const up_ = (a, b) => { const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; ret
 
 // ================================================================ the frame: skull maths for a head ctx
 export function frame(c, seed = 300, ink0 = INK) {
-  const k = c.k, psi = normYaw(c.yaw) * D2R, S = Math.sin(psi), C = Math.cos(psi), W = k / 164, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), seed0 = seed + hashStr(c.owner);
+  const k = c.k, psi = normYaw(c.yaw) * D2R, S = Math.sin(psi), C = Math.cos(psi), W = c.inkK ?? k / 164, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), seed0 = seed + hashStr(c.owner);
   const E = typeof c.expr === "object" && c.expr ? c.expr : { s: c.expr ?? "calm" }, nodY = Math.sin((c.nod ?? 0) * D2R) * 0.22 * k, X = c.x, Y = c.y + nodY * 0.4;
   const Rv = (v) => 0.535 * Math.sqrt(Math.max(0, 1 - (v / 0.5) ** 2));
   const sp = (th, v, r = 0) => { const t = th * D2R + psi; return [X + (Rv(v) + r) * Math.sin(t) * k, Y - v * k, Math.cos(t)]; };
@@ -266,7 +266,7 @@ export const tonyCh = (o = {}) => personCh("tony", "tony", tonySkin(o));
 export const RED_FACES = ["grin", "off", "cold", "freeze"];
 function redHead(c) {
   return headOf(c, {
-    pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, seed: 340, eye: { w: 0.2, h: 0.17, u: 0.19, v: 0.09 }, ears: { out: 0.64, rx0: 0.05, rx1: 0.11, ry: 0.15 },
+    pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, seed: 340, eye: { w: 0.2, h: 0.17, u: 0.19, v: 0.09 }, ears: { out: 0.63, rx0: 0.125, rx1: 0.035, ry: 0.15 },
     state: (E) => {
       const s = RED_FACES.includes(E.s) ? E.s : "grin", off = s !== "grin", a = E.a ?? 0;
       return { grin: !off, round: s === "freeze", lid: s === "freeze" ? 0.05 : off ? 0.55 : 0.42, pupil: s === "freeze" ? 0.22 : 0.3, look: E.look ?? (s === "cold" ? (a < 0.5 ? [0.9, 0.1] : [0.2, -0.95]) : [0.1, 0.25]) };
@@ -316,8 +316,12 @@ function redHead(c) {
       const w0 = [[-0.38, -0.2], [-0.24, -0.4], [0.02, -0.55], [0.3, -0.58], [0.46, -0.5], [0.34, -0.44], [0.2, -0.46], [0.36, -0.34], [0.34, -0.12]].map(([x, y]) => [bx + x * k * d, y0 + y * k * 0.92]), base = [-0.34, -0.2, 0, 0.2, 0.3].map((x) => { const ax = bx + x * k * d; return [ax, top(ax)]; });
       const wave = [base[0], ...w0, base[4], base[3], base[2], base[1]];
       let s = sh(wave, CAST.hairR, f.ow, { seed: 71 }) + clipped(f.id + "w", wave, shape([[bx + 0.1 * k * d, y0 - 1 * k], [bx + 0.6 * k * d, y0 - 1 * k], [bx + 0.6 * k * d, y0 + 0.1 * k], [bx + 0.1 * k * d, y0 + 0.1 * k]], CAST.hairRS, { line: false }));
-      s += hairBand(f, { col: CAST.hairR, shade: CAST.hairRS, vh: vline([[0, 0.3], [30, 0.3], [55, 0.26], [75, 0.17], [95, 0.1], [130, -0.02], [170, -0.12], [180, -0.14]]) });
-      for (const sd of [1, -1]) { const q = [[72, 0.2], [86, 0.2], [88, 0.0], [76, -0.03]].map(([th, v]) => f.sp(sd * th, v, 0.012)); if (q.every((p_) => p_[2] > 0.1)) s += sh(q.map(f.xy), CAST.hairR, f.iw, { seed: 70 + sd }); }
+      // the hairline: 3 scallops across the forehead (each 38 deg wide, 0.07 hh deep, the skin shows in the notches between), then the old curve round the side (C2)
+      const hbase = vline([[0, 0.36], [30, 0.36], [55, 0.3], [75, 0.17], [95, 0.1], [130, -0.02], [170, -0.12], [180, -0.14]]), SC = 38, scal = (th) => { const a = Math.abs(th); if (a >= 57) return 0; const x = ((th + 57) % SC) / (SC / 2) - 1; return 0.07 * Math.sqrt(Math.max(0, 1 - x * x)) * (a > 40 ? (57 - a) / 17 : 1); };
+      s += hairBand(f, { col: CAST.hairR, shade: CAST.hairRS, vh: (th) => hbase(th) - scal(th) });
+      const sw = [[-0.2, -0.36], [0.0, -0.47], [0.22, -0.49], [0.36, -0.42]].map(([x, y]) => [bx + x * k * d, y0 + y * k * 0.92]);   // one shine stripe on the wave
+      s += ink(sw, { w: f.iw * 1.1, col: CAST.hairRL, seed: f.seed0 + 63, taper: 0.5 });
+      for (const sd of [1, -1]) { const q = [[72, 0.2], [86, 0.2], [88, -0.02], [76, -0.05]].map(([th, v]) => f.sp(sd * th, v, 0.012)); if (q.every((p_) => p_[2] > 0.1)) s += sh(q.map(f.xy), CAST.hairR, f.iw, { seed: 70 + sd }); }
       return s;
     },
   });
@@ -379,9 +383,9 @@ const glints = (f, p, col = "#F4E3C9") => { let s = ""; const e = f.c; void e; f
 // ================================================================ THE UNDERTAKER
 export const UT_FACES = ["mourn", "smile", "lit", "measure", "fall"];
 function utHead(c0) {
-  const K = c0.k, c = { ...c0, k: K * 0.7, y: c0.y - 0.17 * K }, kk = 0.7;   // the skull is 0.72 hh wide; a chin ellipse lengthens it to ~1.1 hh
+  const K = c0.k, c = { ...c0, k: K * 0.7, y: c0.y - 0.17 * K, inkK: K / 164 }, kk = 0.7;   // inkK: head ink 6 px at the figure's k, not at the 0.7 k skull (Fable C4)   // the skull is 0.72 hh wide; a chin ellipse lengthens it to ~1.1 hh
   return headOf(c, {
-    pal: { skin: CAST.utSkin, skinS: CAST.utSkinS, ink: INK }, seed: 360, eye: { w: 0.2, h: 0.15, u: 0.2, v: 0.04 }, ears: { out: 0.57, rx0: 0.04, rx1: 0.06, ry: 0.12 },
+    pal: { skin: CAST.utSkin, skinS: CAST.utSkinS, ink: CAST.utCoatS }, seed: 360, eye: { w: 0.2, h: 0.15, u: 0.2, v: 0.04 }, ears: { out: 0.57, rx0: 0.04, rx1: 0.06, ry: 0.12 },
     state: (E) => {
       const s = UT_FACES.includes(E.s) ? E.s : "mourn", a = E.a ?? 0;
       return { st: s, a, lid: s === "lit" ? 0.04 : s === "fall" ? 0.9 : 0.8, round: s === "lit", pupil: 0.26, look: E.look ?? (s === "measure" ? [0, 0.9 - 1.9 * a] : [0, 0.1]), slope: (s === "fall" ? 15 : 0) };
@@ -458,10 +462,16 @@ function frHead(c) {
 function frOver(c) {
   const { J, k, P } = c, W = k / 164, iw = Math.max(2, 3 * W), seed = 900 + hashStr(c.owner), { fr, front, cy } = fmap(c), xy = (p) => [p[0], p[1]], sh = (pts, fill, w = iw, o = {}) => shape(pts, fill, { seed: seed + (o.seed ?? 0), w, col: INK, ...o });
   let s = "";
-  if (front) {   // apron bib over the jacket: one pocket, two old fruit stains
-    s += sh([fr(-0.26, P.shoulder - 0.2, 0.34), fr(0.26, P.shoulder - 0.2, 0.34), fr(0.34, P.hip + 0.5, 0.42), fr(0.42, P.hip - 0.1, 0.46), fr(-0.42, P.hip - 0.1, 0.46), fr(-0.34, P.hip + 0.5, 0.42)].map(xy), CAST.apron, iw * 1.3, { seed: 1 });
-    s += sh([fr(-0.2, P.hip + 0.4, 0.46), fr(0.2, P.hip + 0.4, 0.46), fr(0.2, P.hip + 0.05, 0.47), fr(-0.2, P.hip + 0.05, 0.47)].map(xy), CAST.apronS, iw, { seed: 2 });   // the pocket
-    for (const [i, [x, h, r]] of [[0.2, P.shoulder - 0.45, 0.07], [-0.3, P.hip + 0.75, 0.05]].entries()) { const q = fr(x, h, 0.4); s += sh(ell(q[0], q[1], r * k * Math.max(0.4, Math.abs(cy)), r * k * 0.8, 9), CAST.stain, 0, { seed: 3 + i, line: false }); }
+  if (front) {   // the apron (C1): a bib over the jacket + a CONE that hangs from the waist (0.5 heads half-width) to a hem 1.5 heads wide, 0.66 hh lower; the trousers show straight below it; one pocket, two old fruit stains
+    const wH = fmap(c).wH, hem = wH - 0.66, hx = 0.75, hl = (x, dz = 0.5) => xy(fr(x, hem - 0.04 * (1 - (x / hx) ** 2), dz));   // the hem sags 0.04 hh in the middle
+    const cone = [fr(-0.5, wH, 0.46), fr(0.5, wH, 0.46)].map(xy);
+    for (const x of [0.75, 0.375, 0, -0.375, -0.75]) cone.push(hl(x));
+    s += sh(cone, CAST.apron, iw * 1.3, { seed: 4 });
+    s += clipped("fa" + idOf(c.owner), cone, shape([fr(0.2, wH + 0.05, 0.46), fr(0.9, wH + 0.05, 0.46), fr(0.9, hem - 0.3, 0.5), fr(0.45, hem - 0.3, 0.5)].map(xy), CAST.apronS, { line: false }));   // one shade patch on HIS left
+    for (const x of [-0.28, 0.2]) s += ink([xy(fr(x * 0.5, wH - 0.08, 0.47)), xy(fr(x * 1.6, wH - 0.35, 0.5)), hl(x * 1.9)], { w: iw * 0.8, col: INK, seed: seed + 10 + (x > 0 ? 1 : 0), taper: 0.3 });   // two hanging folds
+    s += sh([fr(-0.26, P.shoulder - 0.2, 0.34), fr(0.26, P.shoulder - 0.2, 0.34), fr(0.36, wH - 0.15, 0.42), fr(0.5, wH + 0.02, 0.46), fr(-0.5, wH + 0.02, 0.46), fr(-0.36, wH - 0.15, 0.42)].map(xy), CAST.apron, iw * 1.3, { seed: 1 });   // the bib, on top of the cone
+    s += sh([fr(-0.22, wH - 0.2, 0.5), fr(0.22, wH - 0.2, 0.5), fr(0.2, wH - 0.5, 0.51), fr(-0.2, wH - 0.5, 0.51)].map(xy), CAST.apronS, iw, { seed: 2 });   // the pocket, on the cone just under the bib
+    for (const [i, [x, h, r]] of [[0.2, P.shoulder - 0.45, 0.07], [-0.4, wH - 0.62, 0.05]].entries()) { const q = fr(x, h, 0.5); s += sh(ell(q[0], q[1], r * k * Math.max(0.4, Math.abs(cy)), r * k * 0.8, 9), CAST.stain, 0, { seed: 3 + i, line: false }); }
   } else {   // the tie bow at the back of the waist
     const w = fr(0, P.hip + 0.5, -0.4), A = xy(w), l = 0.17 * k;
     s += sh([[A[0] - 2, A[1]], [A[0] - l, A[1] - 0.09 * k], [A[0] - l * 1.05, A[1] + 0.1 * k]], CAST.apron, iw, { seed: 5 }) + sh([[A[0] + 2, A[1]], [A[0] + l, A[1] - 0.09 * k], [A[0] + l * 1.05, A[1] + 0.1 * k]], CAST.apron, iw, { seed: 6 }) + sh(ell(A[0], A[1], 0.04 * k, 0.045 * k, 8), CAST.apronS, iw, { seed: 7 });
@@ -470,7 +480,7 @@ function frOver(c) {
   return [{ depth: Math.max(J.waist[2], J.kneeL[2], J.kneeR[2]) + 0.001, svg: s }];
 }
 export function fruitSkin() {
-  return makeSkin({ pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, top: { col: CAST.frCoat, sleeve: 1, taper: [1, 0.85, 0.75], cap: 0.45 }, bottom: { kind: "skirt", col: CAST.apron, hem: 0.55, legCol: CAST.trouR }, shoe: { col: CAST.frShoe, kind: "boot" }, over: frOver, head: frHead });
+  return makeSkin({ pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, top: { col: CAST.frCoat, sleeve: 1, taper: [1, 0.85, 0.75], cap: 0.45 }, bottom: { kind: "trousers", col: CAST.trouR }, shoe: { col: CAST.frShoe, kind: "boot" }, over: frOver, head: frHead });
 }
 export const fruitCh = () => personCh("fruit", "fruit", fruitSkin());
 
@@ -480,10 +490,31 @@ const plainSkin = (o) => makeSkin({ pal: { skin: o.skin ?? CAST.skin, skinS: o.s
 export const HERSHEY_FACES = ["mirror", "road"];
 function hersheyHead(c) {
   return headOf(c, {
-    pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, seed: 420, eye: { w: 0.2, h: 0.14, u: 0.2, v: 0.08 },
+    pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, seed: 420, eye: { w: 0.21, h: 0.12, u: 0.2, v: 0.095 },
     state: (E) => { const s = E.s === "road" ? "road" : "mirror", a = E.a ?? 0; return { lid: 0.72, pupil: 0.28, look: E.look ?? (s === "mirror" ? [0.8, -0.6] : [-0.7, 0.4]), a }; },
-    hair: (f, p) => wrapLow(f, { v: 0.05, w: 0.56, w2: 0.5, col: "#3F5A48" }) + cap(f, { col: "#2F2A2C", colS: "#1F1B1C", top: 0.24, lift: -0.06 - 0.12 * clamp(p.a ?? 0), flat: true }),
+    features: (f) => bar(f, { u0: -0.38, u1: 0.38, v: 0.185, th: 0.024, col: INK, tilt: (u) => -0.02 * Math.abs(u) }),   // the brow line over both eyes (C3: a skin band 0.2 hh tall between the brim (v 0.22) and the scarf (v 0.02))
+    hair: (f, p) => wrapLow(f, { v: 0.02, w: 0.56, w2: 0.5, col: "#3F5A48" }) + cap(f, { col: "#2F2A2C", colS: "#1F1B1C", top: 0.24, lift: 0.09 - 0.12 * clamp(p.a ?? 0), flat: true }),
   });
+}
+// the mirror card (S42): the rear-view mirror seen from the rear seat, Green's eyes only: o { h (px, default 0.34 w), a 0..1 = pupils slide mirror -> road AND the brim drops 0.12 hh over the brows (lerp, a hard 0.2 s / 0.3 s is the board's), glint }
+//   mirrorCard(x, y, w, o) -> svg, (x, y) = the centre; w >= 300 px at its hero size. Brim #2F2A2C with one glint, the brow line, two heavy-lidded eyes, the scarf #3F5A48 along the bottom; never a nose, a mouth or a full face.
+export function mirrorCard(x, y, w, o = {}) {
+  const h = o.h ?? w * 0.34, a = clamp(o.a ?? 0), W = w / 340, ow = Math.max(2, 5 * W), iw = Math.max(2, 3 * W), x0 = x - w / 2, y0 = y - h / 2, uu = h * 2.2, seed = 1100;
+  const R = (px, py, pw, ph) => [[px, py], [px + pw, py], [px + pw, py + ph], [px, py + ph]];
+  let s = shape(R(x0 - 9 * W, y0 - 9 * W, w + 18 * W, h + 18 * W), "#5A626C", { seed, w: ow, col: INK }) + shape(R(x0 - 3 * W, y0 - 3 * W, w + 6 * W, h + 6 * W), "#9AA3AD", { seed: seed + 1, line: false });
+  const face = R(x0, y0, w, h);
+  s += shape(face, "#1B1A1E", { seed: seed + 2, line: false });
+  const inner = clipped("mc" + Math.round(x + y), face, (() => {
+    let t = shape(R(x0, y0 + h * 0.2, w, h * 0.8), CAST.skin, { line: false, seed: seed + 3 }) + shape(R(x0 + w * 0.62, y0 + h * 0.2, w * 0.4, h * 0.8), CAST.skinS, { line: false, seed: seed + 4 });
+    t += shape(R(x0, y0 + h * 0.8, w, h * 0.3), CAST.scarfG, { line: false, seed: seed + 5 });
+    for (const sd of [-1, 1]) t += kitEye(x + sd * w * 0.2, y0 + h * 0.6, w * 0.21, h * 0.3, { lid: 0.7, look: [mix(sd * 0.1 + 0.8, -0.7, a), mix(-0.6, 0.4, a)], pupil: 0.3, skin: CAST.skin, col: INK, line: iw, seed: seed + 6 + sd });
+    t += shape([[x0 + w * 0.1, y0 + h * 0.4], [x0 + w * 0.9, y0 + h * 0.4], [x0 + w * 0.9, y0 + h * 0.4 + iw * 1.6], [x0 + w * 0.1, y0 + h * 0.4 + iw * 1.6]], INK, { line: false, seed: seed + 9 });   // the brow line
+    const bd = y0 + h * 0.27 + 0.12 * uu * a;
+    t += shape([[x0, y0 - 4], [x0 + w, y0 - 4], [x0 + w, bd], [x + w * 0.1, bd + h * 0.06], [x - w * 0.1, bd + h * 0.06], [x0, bd]], "#2F2A2C", { seed: seed + 10, w: ow, col: INK });
+    t += ink([[x0 + w * 0.2, y0 + h * 0.06], [x0 + w * 0.34, y0 + h * 0.04]], { w: iw * 1.3, col: "#F4E3C9", seed: seed + 11, taper: 0.5 });
+    return t;
+  })());
+  return s + inner + ink([...R(x0, y0, w, h), [x0, y0]], { w: ow, col: INK, seed: seed + 12 });
 }
 export const hersheyCh = () => personCh("hershey", "plain", plainSkin({ coat: "#4A3C34", glove: "#9A6B3F", gloveS: "#7A5230", bottom: { kind: "trousers", col: "#3D302F" }, head: hersheyHead, over: shellOver({ col: "#4A3C34", colS: "#38302A", hemH: 1.3, id: "hg" }) }));
 // ---- Insurance man (S15, S46): bald egg, grey fringe, round glasses (two cream discs hide the eyes), tiny nose, prim mouth; cool-grey suit
@@ -504,7 +535,19 @@ function insHead(c) {
   });
 }
 const SUIT = "#8A8C93", SUITS = "#63656D";
-export const insuranceCh = () => personCh("insurance", "plain", plainSkin({ coat: SUIT, bottom: { kind: "trousers", col: SUITS }, head: insHead, over: shellOver({ col: SUIT, colS: SUITS, hemH: 1.45, id: "in" }) }));
+// the case (S15, S46): #6B4A34, 0.9 hh long, two brass catches #D4A45C, ink 6 px, under HIS left arm (drawn just behind the left sleeve, in front of the coat); opts.noCase false drops it
+function insCase(c) {
+  const { J, k, P } = c, { fr, front } = fmap(c), W = k / 164, ow = Math.max(2, 6 * W), xy = (q) => [q[0], q[1]];
+  if (!front || c.opts?.noCase) return [];
+  const cx = P.sw * 0.95, cy = P.shoulder - 1.12, hl = 0.45, hv = 0.25, dz = 0.4, q = (x, y) => xy(fr(cx + x, cy + y, dz)), seed = 1000 + hashStr(c.owner);
+  const body = [q(-hl, hv), q(hl, hv), q(hl, -hv), q(-hl, -hv)];
+  let s = shape(body, "#6B4A34", { seed, w: ow, col: INK }) + clipped("ic" + idOf(c.owner), body, shape([q(-hl - 0.1, hv * 0.15), q(hl + 0.1, hv * 0.15), q(hl + 0.1, -hv - 0.1), q(-hl - 0.1, -hv - 0.1)], "#4E3124", { line: false }));
+  s += ink([q(-hl, hv * 0.15), q(hl, hv * 0.15)], { w: Math.max(2, 3 * W), col: INK, seed: seed + 2 });
+  for (const sx of [-0.27, 0.27]) s += shape([q(sx - 0.05, hv * 0.3), q(sx + 0.05, hv * 0.3), q(sx + 0.05, hv * 0.3 - 0.1), q(sx - 0.05, hv * 0.3 - 0.1)], "#D4A45C", { seed: seed + 3, w: Math.max(2, 3 * W), col: INK });
+  return [{ depth: (J.shoulderL[2] + J.elbowL[2] + J.wristL[2]) / 3 + 0.34, svg: s }];
+}
+const insShell = shellOver({ col: SUIT, colS: SUITS, hemH: 1.45, id: "in" });
+export const insuranceCh = (o = {}) => personCh("insurance", "plain", plainSkin({ coat: SUIT, bottom: { kind: "trousers", col: SUITS }, head: insHead, over: (c) => [...insShell(c), ...insCase({ ...c, opts: o })] }));
 // ---- Police (S38, far back): no faces; coat #2B3350 skirt hem 0.5; eight-point peaked cap with two brass dots
 const copHead = (c) => blankHead(c, { seed: 460, after: (f) => { const { k, X, Y } = f; return cap(f, { col: "#2B3350", colS: "#1E2540", top: 0.26, lift: 0.02, flat: true }) + [-1, 1].map((sd) => `<circle cx="${n(X + sd * 0.13 * k + f.S * 0.3 * k)}" cy="${n(Y - 0.42 * k)}" r="${n(Math.max(2, 0.03 * k))}" fill="#C9A24A"/>`).join(""); } });
 export const policeCh = (set = "plain") => personCh("cop" + (set === "tony" ? "A" : "B"), set, plainSkin({ lineW: 4, coat: "#2B3350", bottom: { kind: "skirt", col: "#2B3350", hem: 0.5, legCol: "#1E2540" }, head: copHead, over: shellOver({ col: "#2B3350", colS: "#1E2540", hemH: 0.56, id: "cp" }) }));
