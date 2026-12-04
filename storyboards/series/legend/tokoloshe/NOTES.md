@@ -45,7 +45,8 @@
   (ref/*-r2.jpg; project design/). Image 5 (nest) stays round 1. Bed in r2 image 4 is level (fixed).
   Sol's own misses: sheet hands show 4 claws (spec: 3 lobes + thumb), frame 0 arm short of 1/4 height + lamp brighter
   than the hand, hero creature 42 % of height (spec 55 %): BUILD from the spec numbers, not the image sizes.
-- LOOK CARD r2 posted 4 Dec ~14:05 Berlin. NO sets/builders started yet (nothing spent past design).
+- LOOK CARD r2 posted 4 Dec ~14:05 Berlin. LOOK LOCKED: Jonny tapped "Use these" 4 Dec 14:21 Berlin (r2 images 1-4 + round-1
+  nest 5). NO sets/builders started yet. HANDED OVER at 165k to a part-3 thread: start at NEXT 2 below.
 - COST so far this thread: Fable creature v2 ~78k subagent tokens; thread at ~160k at card time.
 - ON LOOK OK (same turn, from THIS report, not the conversation): if this thread is past ~170k, hand off to a fresh
   part-3 thread at once; else NEXT 2 below (sets helper) + NEXT 3 builders. T4 creature builder works from
