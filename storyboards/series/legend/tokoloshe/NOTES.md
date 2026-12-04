@@ -22,6 +22,9 @@
   weights not installed here); each has `file` (future path) + `alt` library stand-in, mix uses the stand-in until the file exists, unheard.
   Hook music -54 dBFS in the first 0.5 s with the stand-in. Not placed (no times in SOUND lines): vl-drip in 4b, drips 14/16, gh-wetstep 8a/10.
   Builder chose music in/out times the spec omits (SOUND.md); sfx duck 0.6 under speech, voice gain 1.4.
+- B-P1b (Sonnet, done): tk-p1b.mjs shots 7-12 typed; captions vs faces 0 FAIL over 21.45-36.00. PASS 8a 8b 10 12b. OPEN: 7 foot+eyes drawn
+  in front of the rail, eyes faint (vis .15); 9 ladle M3 crossfade, no 120 px rise; 11/12a/12c no hump jerk or blanket dip (no API), dent faint,
+  legs point up-right not under the blanket; no exhale at 34.80. Draft/precheck NOT run (its render showed the P1 placeholder; re-run on the board).
 - DIRECTOR part 7 REPORT (~16:08 Berlin, at 153k): RUNNING: B-P1a (tk-p1a 1-6), B-P1b (tk-p1b 7-12), B-P2c (tk-p2a 13-18 + decisions),
   B-P2d (tk-p2b 22 fix, 23, 24), B-P3b (tk-p3b 31-36), R2-C (creature 4+10, Sonnet), R2-P2 (asleep_foot k). Builders commit locally, NEVER
   push: director pushes (git fetch; git rebase --autostash origin/legend-tokoloshe; push HEAD:legend-tokoloshe). Glue files tk-p1/p2/p3.mjs.
