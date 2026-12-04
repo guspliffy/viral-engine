@@ -43,7 +43,8 @@
 import * as LK from "./legend-tokoloshe-look.mjs";
 import { logArm, logHand } from "./limbs.mjs";
 
-const { M, hash, lerp, clamp, mix } = LK;
+const { M, hash, lerp, mix } = LK;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));   // LK.clamp is 0..1 only (one argument): r4 fix, r3 collapsed every secAt to the neck
 const TAU = Math.PI * 2, D = Math.PI / 180;
 const f1 = (v) => Math.round(v * 10) / 10;
 let CID = 0;
@@ -215,12 +216,27 @@ export function eyes(c = {}, st = {}, t = 0) {
 
 // =====================================================================  THE RIG: body sections, head, limbs per pose
 // spine sections in body u: [x, y centre, half width (z), up, down]; then the tail is laid in floor space from the root
-const SPINE = [[-2.5, 26, 4.6, 4.2, 4.2], [1.5, 28.5, 5.4, 4.8, 5.6], [6, 30, 8.4, 7.4, 8.6], [13, 31.5, 6.4, 7.6, 7.4], [21, 33, 4.2, 8, 6.2], [29, 33.8, 3.8, 8.6, 6.2], [37, 33.2, 5.8, 10.8, 8], [45, 29.5, 5.2, 8.2, 8.6], [53.5, 22, 3.4, 4.2, 4.4]];
+// r4: chest deep, belly sagging between the legs (down 9-11 u mid-body), spine arching to the hips, flank tapering into a slim tail root
+const SPINE = [[-2.5, 26, 4.2, 4.0, 4.0], [1.5, 28.5, 5.0, 4.8, 5.4], [6, 30, 7.8, 7.4, 8.0], [13, 31.5, 6.6, 7.8, 9.6], [21, 33, 5.0, 8.2, 11], [29, 33.8, 4.6, 8.8, 10.6], [37, 33.2, 5.4, 10.4, 8.4], [45, 29.5, 4.6, 7.8, 6.6], [53.5, 21.5, 2.8, 3.4, 3.4]];
 const TAIL = [[7, -9, 2], [16, -15.5, 5.5], [26, -18.2, 9.5], [35, -18.6, 11.5]];   // from the tail root, floor space (u); tail tip ~3 u up
-// head sections, hinge-local: [a (toward the snout), half width, top, bottom]; jaw sections [a, half width, depth]
-const HEADS = [[-3.6, 5.4, 4.6, -2.4], [-0.6, 7.6, 6.0, -0.5], [3.2, 8.5, 6.3, -0.3], [6.8, 7.4, 4.8, -0.3], [10, 5.4, 3.1, -0.3], [12.6, 3.3, 1.7, -0.2], [13.8, 1.6, 0.9, 0]];
-const JAWS = [[-0.8, 6.6, 3.3], [3, 7.3, 3.0], [7, 6.2, 2.3], [10.3, 4.5, 1.6], [12.8, 2.6, 1.0], [13.6, 1.3, 0.6]];
-const EYE_A = 3.4, EYE_B = 4.4, EYE_C = 6.5;
+// head sections, hinge-local: [a (toward the snout), half width, top, bottom]; jaw sections [a, half width, depth]. r4: long slender pike snout, upper jaw overbites
+const HEADS = [[-3.6, 4.8, 4.4, -2.2], [-0.6, 5.8, 5.4, -0.5], [3.0, 6.0, 5.6, -0.3], [6.5, 4.9, 4.0, -0.3], [10, 3.7, 2.9, -0.3], [13, 2.9, 2.2, -0.2], [15.6, 2.2, 1.6, -0.1], [17.2, 1.3, 1.0, 0], [17.8, 0.5, 0.5, 0.1]];
+const JAWS = [[-0.8, 5.0, 3.0], [3, 5.2, 2.7], [7, 4.4, 2.1], [10.5, 3.3, 1.6], [13.5, 2.4, 1.2], [15.6, 1.5, 0.8], [16.3, 0.7, 0.5]];
+const MW = [[-0.8, 5.2], [3, 5.5], [7, 4.6], [10.5, 3.5], [13.5, 2.6], [15.6, 1.8], [16.8, 0.9], [17.4, 0.4]];   // mouth-line half width along a
+const mw = (a) => { for (let i = 0; i < MW.length - 1; i++) if (a <= MW[i + 1][0]) return lerp(MW[i][1], MW[i + 1][1], clamp((a - MW[i][0]) / (MW[i + 1][0] - MW[i][0]))); return MW[MW.length - 1][1]; };
+const EYE_A = 3.0, EYE_B = 3.6, EYE_C = 5.5;
+// Catmull-Rom densified sections (4 per span): the torso outline becomes one curved tube instead of straight hull planes
+const cr = (p0, p1, p2, p3, u) => 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+function fine(S, per = 4) {
+  const out = [];
+  for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < per; j++) {
+    const u = j / per, A = S[Math.max(0, i - 1)], B = S[i], C2 = S[i + 1], E = S[Math.min(S.length - 1, i + 2)];
+    const c = [0, 1, 2].map((d) => cr(A.c[d], B.c[d], C2.c[d], E.c[d], u)), c2 = [0, 1, 2].map((d) => cr(A.c[d], B.c[d], C2.c[d], E.c[d], u + 0.02));
+    const sc = (key) => Math.max(0.3, cr(A[key], B[key], C2[key], E[key], u));
+    out.push({ c, tan: n3(s3(c2, c)), hw: sc("hw"), up: sc("up"), dn: sc("dn") });
+  }
+  out.push(S[S.length - 1]); return out;
+}
 function base() {
   return {
     tilt: 0, pivot: [0, 0, 0], lift: 0, dx: 0, spine: SPINE.map((r) => r.slice()), tail: TAIL.map((r) => r.slice()),
@@ -325,62 +341,73 @@ function headSvg(h, cam, o, t, out) {
   const shell = (R) => R.slice(0, -1).map((r, i) => hull(r.concat(R[i + 1])));
   let s = "";
   // throat pouch: slack sac under the jaw back, pulses with breath, pulls taut on a wide gape; the stone lump travels down it
-  const sag = lerp(2.6 + 0.5 * h.br, 0.5, ss(0.2, 0.9, mo)), pc = mix(mix(C("slate"), M.eye, 0.32), M.amberRim, LAMP * 0.5);
-  const pouch = [W(-2.5, -2.6, 0, false), W(1, -3.2 - sag, 0, false), W(5, -3.4 - sag * 0.8, 0, false), W(8.5, -2.4, 0, false)];
-  const pouchP = hull(pouch.flatMap((q, i) => circ(pr(q), (i === 0 ? 3.6 : i === 3 ? 2.2 : 3.4) * K * pr(q)[3], 10)));
+  const sag = lerp(1.2 + 0.35 * h.br, 0.4, ss(0.2, 0.9, mo)), pc = mix(mix(C("slate"), M.eye, 0.16), M.amberRim, LAMP * 0.5);
+  const pouch = [W(-2.5, -2.2, 0, false), W(1, -2.8 - sag, 0, false), W(5, -2.8 - sag * 0.8, 0, false), W(9, -1.8, 0, false)];
+  const pouchP = hull(pouch.flatMap((q, i) => circ(pr(q), (i === 0 ? 2.6 : i === 3 ? 1.6 : 2.2) * K * pr(q)[3], 10)));
+  out.drips.push({ p: W(12, -1.3, 0, false), d: 0.4 }, { p: W(3, -3.2 - sag, 0, false), d: 0.5 });   // r4: jaw drips
   s += grp([pouchP], { fill: pc, shade: mix(pc, M.slateT, 0.45), seed: 61, rimA: 0.5, extra: () => [0, 1, 2].map((i) => lineS([pr(W(-1 + i * 2.5, -2.4, (i - 1) * 2, false)), pr(W(1.5 + i * 2.2, -3.2 - sag * 0.6, (i - 1) * 2.4, false)), pr(W(4 + i * 1.6, -3.4 - sag * 0.5, (i - 1) * 2, false))], M.bruise, Math.max(1, K * 0.12), { a: 0.75 })).join("")
     + (o.gulp != null && o.gulp >= 0 ? fillS(circ(pr(W(lerp(7, -3, o.gulp), -3 - sag * 0.6, 0, false)), K * 1.6, 10), M.stoneMT, { a: 0.85 }) : "") });
   // gill frills behind the hinge (3 a side), flared = dark red membranes fanned back
+  // r4: one pink fin frill a side behind the jaw hinge (Sol): 6 bony rays fanned back, scalloped web between; folded narrow at rest, fanned wide on flare
   const gillSvg = (front) => { let g = ""; for (const cs of [-1, 1]) { if (!vis(cs) || (cs === sideN) !== front) continue;
-    for (let i = 0; i < 3; i++) { const a0 = -1.6 - i * 1.15, b0 = 2.6 - i * 1.6, base0 = W(a0, b0, cs * 6.6), base1 = W(a0 - 0.2, b0 - 1.7, cs * 6.4);
-      if (h.flare > 0.05) { const fl = h.flare * (3.2 - i * 0.4), tip = W(a0 - fl * 0.9, b0 - 0.8 + (1 - i) * 1.4, cs * (6.9 + fl * 0.9)), tip2 = W(a0 - fl * 0.8, b0 - 2.0 + (1 - i) * 1.2, cs * (6.7 + fl * 0.8));
-        const P = [pr(base0), pr(tip), pr(lp3(tip, tip2, 0.5)), pr(tip2), pr(base1)].map((q) => q.slice(0, 2));
-        g += fillS(P, DK ? M.peltT : mix(M.gills, M.brickT, 0.45), { ten: 0.2, ink: Math.max(1.2, IW * 0.6) }) + (DK ? "" : [0.3, 0.6].map((u) => lineS([lp2(lp2(P[0], P[4], 0.5), P[0], 0), lp2(P[1], P[3], u)], M.gillsT, Math.max(0.8, K * 0.08))).join(""));
-      } else g += lineS([pr(base0), pr(W(a0 - 0.5, b0 - 0.9, cs * 6.7)), pr(base1)].map((q) => q.slice(0, 2)), M.ink, Math.max(1.2, IW * 0.55));
-    } } return g; };
+    const fl = h.flare, n = 6, base = [], tips = [];
+    for (let i = 0; i < n; i++) { const u = i / (n - 1), b0 = lerp(3.0, -2.4, u), a0 = -1.0 - 0.5 * Math.sin(u * Math.PI), th = lerp(lerp(28, 58, fl), lerp(-22, -48, fl), u) * D, Lr = (2.2 + 3.2 * fl) * (1 - 0.25 * Math.abs(u - 0.4));
+      base.push(W(a0, b0, cs * (4.9 - 0.4 * u))); tips.push(W(a0 - Math.cos(th) * Lr, b0 + Math.sin(th) * Lr, cs * (5.2 + fl * 1.6))); }
+    const B = base.map((q) => pr(q).slice(0, 2)), T = tips.map((q) => pr(q).slice(0, 2)), edge = [];
+    T.forEach((q, i) => { edge.push(q); if (i < n - 1) edge.push(lp2(lp2(q, T[i + 1], 0.5), lp2(B[i], B[i + 1], 0.5), 0.28)); });
+    const P = [...edge, ...B.slice().reverse()];
+    g += fillS(P, DK ? M.peltT : mix(mix(M.gills, M.flank, 0.4), M.eye, 0.12), { ten: 0.25, ink: Math.max(1.2, IW * 0.6) });
+    if (!DK) { g += fillS([...B.slice().reverse(), ...B.map((q, i) => lp2(q, T[i], 0.35))], mix(M.gills, M.gillsT, 0.5), { a: 0.6, ten: 0.3 });
+      T.forEach((q, i) => { g += lineS([B[i], lp2(B[i], q, 0.55), q], M.gillsT, Math.max(0.8, K * 0.14)); }); }
+  } return g; };
   s += gillSvg(false);
   // lower jaw shell
   s += grp(shell(jawRings), { fill: C("slate"), shade: C("slateT"), seed: 62, pat: [M.bruise], np: 2, pa: 0.4, ten: 0.3 });
   // mouth interior (any opening): rims hull, dark wine throat, black gums, jaw-corner skin stretched and veined
-  const upRim = (cs) => [-0.5, 2, 5, 8, 11, 13.2].map((a) => W(a, -0.2, cs * (a > 11 ? 2.4 : a > 8 ? 4.6 : 6.6))), loRim = (cs) => [-0.5, 2, 5, 8, 11, 13.2].map((a) => W(a, 0.1, cs * (a > 11 ? 2.2 : a > 8 ? 4.4 : 6.3), false));
+  const RA = [-0.5, 2, 5, 8, 11, 13.5, 15.8], upRim = (cs) => RA.map((a) => W(a, -0.2, cs * mw(a) * 1.02)), loRim = (cs) => RA.map((a) => W(Math.min(a, 15.6), 0.1, cs * mw(a) * 0.94, false));
   if (mo > 0.02) {
     const inn = hull([...upRim(1), ...upRim(-1), ...loRim(1), ...loRim(-1)].map((q) => pr(q).slice(0, 2)));
     s += fillS(inn, M.gape, { ten: 0.2, ink: IW * 0.7 }) + fillS(hull([W(-0.5, -0.5, 2.5), W(-0.5, -0.5, -2.5), W(4, -1, 0, false), W(1, 0.6, 0)].map((q) => pr(q).slice(0, 2))), mix(M.gapeT, M.gills, 0.35), { a: 0.9 });
     for (const cs of [-1, 1]) { if (!vis(cs)) continue; const g1 = upRim(cs).map((q) => pr(q).slice(0, 2)), g2 = loRim(cs).map((q) => pr(q).slice(0, 2)); s += lineS(g1, M.gums, K * 0.7) + lineS(g2, M.gums, K * 0.7); }
-    if (mo > 0.5) for (const cs of [-1, 1]) { if (!vis(cs)) continue; const cn = [pr(W(-0.6, 0, cs * 6.5)), pr(W(2.8, -0.2, cs * 7.1)), pr(W(2.6, 0.2, cs * 6.9, false))].map((q) => q.slice(0, 2));
+    if (mo > 0.5) for (const cs of [-1, 1]) { if (!vis(cs)) continue; const cn = [pr(W(-0.6, 0, cs * 5.2)), pr(W(2.8, -0.2, cs * 5.9)), pr(W(2.6, 0.2, cs * 5.7, false))].map((q) => q.slice(0, 2));
       s += fillS(cn, DK ? M.pelt : mix(mix(M.hinge, M.amberRim, LAMP * 0.6), M.hingeT, 0.2), { ten: 0.2, ink: IW * 0.5 }) + (DK ? "" : lineS([cn[0], lp2(cn[1], cn[2], 0.5)], M.hingeT, K * 0.1) + lineS([lp2(cn[0], cn[1], 0.4), lp2(cn[0], cn[2], 0.7)], M.hingeT, K * 0.08)); }
     if (mo > 0.6) [3, 6.5, 9.5].forEach((a, i) => { s += lineS([pr(W(a, -0.2, (i - 1) * 3)), pr(W(a + 0.4, 0.1, (i - 1) * 3, false))].map((q) => q.slice(0, 2)), M.beadT, Math.max(1, K * 0.09), { a: 0.55 }); });
   }
   // upper head shell (skull + snout), bony brow ridges, sockets, nostrils, mouth line
-  const brow = (cs) => [pr(W(EYE_A - 2, EYE_B + 1.2, cs * 5.2)), pr(W(EYE_A + 1.8, EYE_B + 1.4, cs * 6.0)), pr(W(EYE_A + 2.4, EYE_B + 0.9, cs * 6.6)), pr(W(EYE_A - 2.2, EYE_B + 0.5, cs * 6.4))].map((q) => q.slice(0, 2));
+  const brow = (cs) => [pr(W(EYE_A - 1.6, EYE_B + 1.0, cs * 4.4)), pr(W(EYE_A + 1.4, EYE_B + 1.15, cs * 4.9)), pr(W(EYE_A + 1.9, EYE_B + 0.8, cs * 5.4)), pr(W(EYE_A - 1.8, EYE_B + 0.5, cs * 5.3))].map((q) => q.slice(0, 2));
   s += grp(shell(upRings), { fill: C("slate"), shade: C("slateT"), seed: 63, pat: [M.bruise, M.heroShade], np: 3, pa: 0.45, ten: 0.3, extra: () => {
     let e = "";
     // bruise blotches on the skull and a hard shade wedge on the far half (lit as a rim)
-    e += fillS(blob(pr(W(5, 5.2, -2.5)).slice(0, 2), K * 3.2, K * 2.0, 10, 64), M.bruise, { a: 0.85 }) + fillS(blob(pr(W(-1.5, 4.8, 3)).slice(0, 2), K * 2.4, K * 1.7, -10, 65), M.bruise, { a: 0.8 });
-    e += fillS(hull([W(-3.6, 5, -sideN * 5.4), W(12, 1.5, -sideN * 3), W(13.6, 0.6, -sideN * 1.4), W(-3.6, -2, -sideN * 5.4), W(6, -0.3, -sideN * 7.4)].map((q) => pr(q).slice(0, 2))), M.heroShade, { a: 0.55 });
+    e += fillS(blob(pr(W(7, 3.6, -1.8)).slice(0, 2), K * 2.8, K * 1.6, 10, 64), M.bruise, { a: 0.85 }) + fillS(blob(pr(W(-1.5, 4.4, 2.6)).slice(0, 2), K * 2.2, K * 1.5, -10, 65), M.bruise, { a: 0.8 }) + fillS(blob(pr(W(12.5, 2.0, 1.2)).slice(0, 2), K * 1.4, K * 0.9, 5, 67), M.bruise, { a: 0.75 });
+    e += fillS(hull([W(-3.6, 4.6, -sideN * 4.8), W(15, 1.3, -sideN * 2.2), W(17.4, 0.5, -sideN * 0.9), W(-3.6, -2, -sideN * 4.8), W(6, -0.3, -sideN * 5.6)].map((q) => pr(q).slice(0, 2))), M.heroShade, { a: 0.32 });
     return e; } });
-  for (const cs of [-1, 1]) if (vis(cs)) s += fillS(blob(pr(W(EYE_A, EYE_B - 0.2, cs * EYE_C)).slice(0, 2), K * 2.0, K * 1.4, 0, 66 + cs, 9, 0.15), C("socket"));
-  for (const cs of [-1, 1]) if (vis(cs)) s += fillS(brow(cs), C("slateT"), { ten: 0.2, ink: IW * 0.6 });
-  for (const cs of [-1, 1]) s += lineS([pr(W(12.6, 1.45, cs * 1.2)), pr(W(13.2, 1.1, cs * 1.0))].map((q) => q.slice(0, 2)), M.ink, Math.max(1.2, K * 0.18));
-  if (mo <= 0.02) for (const cs of [-1, 1]) if (vis(cs)) s += lineS([[13.6, 0, 0.9], [11, -0.1, 2.6], [8, -0.1, 4.8], [4, -0.2, 6.9], [0, -0.3, 6.9], [-1.4, 0.3, 6.6]].map(([a, b, c]) => pr(W(a, b, cs * c)).slice(0, 2)), M.ink, IW * 0.8, { ten: 0.3 });
+  for (const cs of [-1, 1]) if (vis(cs)) s += fillS(blob(pr(W(EYE_A, EYE_B - 0.1, cs * EYE_C)).slice(0, 2), K * 1.25, K * 0.95, 0, 66 + cs, 9, 0.15), C("socket"));
+  // r4: no brow ridge (care rule: never a brow); the socket alone sets the eye
+  for (const cs of [-1, 1]) s += lineS([pr(W(16.4, 1.15, cs * 0.9)), pr(W(17.0, 0.9, cs * 0.7))].map((q) => q.slice(0, 2)), M.ink, Math.max(1.2, K * 0.18));
+  if (mo <= 0.02) for (const cs of [-1, 1]) if (vis(cs)) s += lineS([17.6, 15.6, 13, 10, 7, 4, 1, -1.4].map((a) => pr(W(a, a < -1 ? 0.3 : -0.1, cs * (a < -1 ? mw(-0.8) * 0.98 : mw(a) * 1.02))).slice(0, 2)), M.ink, IW * 0.8, { ten: 0.3 });
+  // r4: the mane starts on the skull: 5 black spikes along the crown, lying back toward the neck
+  for (let i = 0; i < 5; i++) { const a = 1.8 - i * 1.3, tp = lerp(5.5, 4.4, i / 4), L = 1.8 + i * 0.55 + 0.6 * hash(i * 9 + 4) + h.flare * 0.8, b0 = W(a, tp * 0.96, (i % 2 ? 0.5 : -0.5)), tip = W(a - L * 0.85, tp + L * 0.55, (i % 2 ? 0.7 : -0.7));
+    s += fillS(LK.taperPts([b0, lp3(b0, tip, 0.5), tip].map((q) => pr(q).slice(0, 2)), K * 0.9, K * 0.1, K * 0.15, 6 + i), i % 2 ? C("peltT") : C("pelt"), { ink: Math.max(1, IW * 0.5), ten: 0.45 }); }
   s += gillSvg(true);
   // needle teeth: lower row stands outside the shut mouth; open: both rows, thin, uneven, a little hooked inward, front lower ones longest
   const tooth = (b0, dir, len, w, seed) => { const tip = add(b0, mul(dir, len)), n = [-dir[1], dir[0]], hk = mul(n, len * 0.12 * (hash(seed) > 0.5 ? 1 : -1));
     return fillS([add(b0, mul(n, w / 2)), add(lp2(b0, tip, 0.6), add(mul(n, w * 0.22), hk)), add(tip, hk), add(lp2(b0, tip, 0.6), add(mul(n, -w * 0.22), hk)), add(b0, mul(n, -w / 2))], hash(seed + 1) > 0.4 ? M.teeth : M.teethT, { ten: 0.15, ink: Math.max(0.8, IW * 0.4) }); };
-  const rowSvg = (up, cs) => { let r = ""; const n = mo > 0.02 ? 9 : 6;
-    for (let i = 0; i < n; i++) { const a = lerp(mo > 0.02 ? 0.8 : 3.2, 12.8, i / (n - 1)) + jit(i * 7 + (up ? 3 : 9), 0.35), cc = a > 11 ? 2.3 : a > 8 ? 4.5 : 6.6;
-      const L = (mo > 0.02 ? (up ? 1.5 : 1.8) : 1.9) * (0.7 + 0.5 * hash(i * 5 + cs + (up ? 2 : 0))) * (up ? 1 : lerp(0.8, 1.25, i / n));
+  // r4: teeth along the WHOLE mouth line (hinge -> snout tip); shut: the upper row hangs over the lower jaw (overbite), the lower row stands up between
+  const rowSvg = (up, cs) => { let r = ""; const n = up ? 14 : 12, shut = mo <= 0.02;
+    for (let i = 0; i < n; i++) { const a = lerp(up ? 0.2 : 0.6, up ? 16.6 : 15.4, i / (n - 1)) + jit(i * 7 + (up ? 3 : 9), 0.3) + (up ? 0 : 0.6), cc = mw(a) * (up ? 1.0 : 0.92);
+      const L = (shut ? (up ? 1.7 : 1.3) : (up ? 1.6 : 1.8)) * (0.65 + 0.55 * hash(i * 5 + cs + (up ? 2 : 0))) * (up ? lerp(0.85, 1.15, Math.sin(i / (n - 1) * Math.PI)) : lerp(0.8, 1.25, i / n));
       const b0 = up ? W(a, -0.3, cs * cc * 0.96) : W(a, -0.1, cs * cc * 0.96, false), b1 = up ? W(a, -1.3, cs * cc * 0.9) : W(a, 1, cs * cc * 0.9, false);
       const P0 = pr(b0), P1 = pr(b1), dv = sub(P1, P0), dl = Math.hypot(...dv) || 1, ww = K * (0.42 + 0.2 * hash(i * 3 + cs)) * P0[3];
       r += tooth(P0.slice(0, 2), mul(dv, 1 / dl), L * K * P0[3], ww, i * 13 + cs * 5 + (up ? 1 : 0)); }
     return r; };
-  for (const cs of [-sideN, sideN]) { if (!vis(cs)) continue; if (mo > 0.02) s += rowSvg(true, cs); s += rowSvg(false, cs); }
+  for (const cs of [-sideN, sideN]) { if (!vis(cs)) continue; if (mo > 0.02) s += rowSvg(true, cs) + rowSvg(false, cs); else s += rowSvg(false, cs) + rowSvg(true, cs); }
   // eyes: small round lidless discs, pinpoint pupils, faint halo; never slant
   const blink = ((t + 0.7) % 3.5) < 0.1;
   for (const cs of [-1, 1]) { if (!vis(cs) || o.eye === false) continue; const E = pr(W(EYE_A, EYE_B, cs * EYE_C)), r = 0.95 * K * E[3], e2 = E.slice(0, 2); out.eyes.push(e2);
-    s += `<circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="${f1(r * 1.55)}" fill="${M.eye}" opacity=".22"/><circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="${f1(r)}" fill="${M.eye}" stroke="${M.ink}" stroke-width="${f1(Math.max(1, IW * 0.45))}"/><circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="${f1(Math.max(1.2, r * lerp(0.17, 0.6, h.pupil)))}" fill="${M.pupil}"/>`;
+    // r4 (Sol): small, a thin pale ring round a pinpoint black pupil; the glinting discs are TC.eyes (2, 7, 27) only
+    s += `<circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="${f1(r * 0.62)}" fill="${mix(M.eye, M.socket, 0.25)}" stroke="${M.ink}" stroke-width="${f1(Math.max(1, IW * 0.4))}"/><circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="${f1(r * 0.5)}" fill="none" stroke="${M.eye}" stroke-width="${f1(Math.max(0.8, r * 0.14))}"/><circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="${f1(Math.max(1.2, r * lerp(0.17, 0.45, h.pupil)))}" fill="${M.pupil}"/>`;
     if (blink) s += `<ellipse cx="${f1(E[0])}" cy="${f1(E[1])}" rx="${f1(r * 1.05)}" ry="${f1(r * 1.05)}" fill="${C("slateT")}"/>`; }
-  out.chin = pr(W(11, -1.6, 0, false)); out.headW = dist(pr(W(EYE_A, 0, 8.5)), pr(W(EYE_A, 0, -8.5)));
+  out.chin = pr(W(13, -1.4, 0, false)); out.headW = dist(pr(W(EYE_A, 0, 6.2)), pr(W(EYE_A, 0, -6.2)));
   return s;
 }
 
@@ -423,7 +450,7 @@ function figure(pose, o, t) {
   const { secs, tailS, head } = R, all = [...secs, ...tailS];
   const nearZ = ry([0, 0, 1], yaw * D)[2] >= 0 ? 1 : -1;   // which flank faces the viewer: 1 = its left
   // torso + neck + tail: union of section hulls, blades as bony wedges
-  const rings = all.map((s, i) => ring(s.c, s.tan, s.hw, s.up, s.dn, cam, 14, i < 3 ? 2.2 : 2));
+  const rings = fine(all).map((s) => ring(s.c, s.tan, s.hw, s.up, s.dn, cam, 16, 2));
   const tpolys = rings.slice(0, -1).map((r, i) => hull(r.concat(rings[i + 1]).map((q) => q.slice(0, 2))));
   const blade = (cs) => { const s2 = secs[2]; return hull([[-2.5, 0.9, 0.55], [4.5, 0.95, 0.55], [1.5, 0.92, 0.95], [2.2, 1.0 + 3.4 / s2.up, 0.62]].map(([dx, fu, fz]) => cam.P(a3(a3(s2.c, m3(s2.tan, dx)), a3(m3([0, 1, 0], s2.up * fu * (fu > 1 ? 1 : 0.98)), m3([0, 0, 1], cs * s2.hw * fz))))).map((q) => q.slice(0, 2))); };
   tpolys.push(blade(1), blade(-1));
@@ -431,12 +458,13 @@ function figure(pose, o, t) {
   const torsoExtra = () => {
     let e = "";
     // bruise blotches (5-7, large, on the back and flanks), the near flank only
-    [[1.6, 1.1, 3.6, 2.4], [2.6, 0.9, 3.4, 2.2], [4.2, 1.1, 3, 2], [5.6, 0.7, 3.6, 2.6], [6.6, 0.95, 4, 2.6], [8.3, 0.6, 2.4, 1.6], [9.6, 0.6, 1.6, 1]].forEach(([u, ang, rx, ry2], i) => {
+    Array.from({ length: 11 }, (_, i) => { const u = 1.0 + i * 0.8 + jit(i * 17 + 2, 0.25), sz = u > 8 ? 0.55 : 1;   // r4: seeded dark purple blotches, back + flank + tail
+      return [u, 0.25 + 1.0 * hash(i * 13 + 5), (2.0 + 2.2 * hash(i * 7 + 1)) * sz, (1.3 + 1.2 * hash(i * 11 + 3)) * sz]; }).forEach(([u, ang, rx, ry2], i) => {
       const s = secAt(all, u), q = cam.P(secPt(s, ang, 0.96 + 0.0 * i)), q2 = cam.P(secPt(s, Math.PI - ang, 0.96)), pick = depth(secPt(s, ang)) > depth(secPt(s, Math.PI - ang)) ? q : q2;
       e += fillS(blob(pick.slice(0, 2), rx * K * pick[3], ry2 * K * pick[3], i * 23, 80 + i, 10, 0.25), M.bruise, { a: 0.82 });
     });
     // ribs: 6 arcs a side on the sunken waist, the near side; shade line + lit line behind
-    for (let i = 0; i < 6; i++) { const u = 2.55 + i * 0.42, s = secAt(all, u), angs = [1.15, 0.55, 0, -0.6, -1.05], sideA = nearZ > 0 ? 1 : -1;
+    for (let i = 0; i < 7; i++) { const u = 2.4 + i * 0.36, s = secAt(all, u), angs = [0.85, 0.4, -0.05, -0.45, -0.75].map((a, j) => a + (j - 2) * 0.04 * i), sideA = nearZ > 0 ? 1 : -1;
       const pts = angs.map((a) => cam.P(secPt(s, sideA > 0 ? a : Math.PI - a, 1.0)).slice(0, 2)), bpts = angs.map((a) => cam.P(secPt({ ...s, c: a3(s.c, m3(s.tan, 0.7)) }, sideA > 0 ? a : Math.PI - a, 1.0)).slice(0, 2));
       e += lineS(pts, M.heroShade, K * (0.7 - i * 0.04), { a: 0.9 }) + lineS(bpts.slice(0, 4), mix(C("slate"), M.moonCut, 0.25), K * 0.3, { a: 0.55 }); }
     // the rotted flank patch on the LEFT flank (9 x 5 u), bare mottled skin with holes, 3 limp strips hanging straight
@@ -444,7 +472,8 @@ function figure(pose, o, t) {
     if (fv) { const P = cam.P(fc3), ax = cam.V(fc3, fs.tan), ay = cam.V(fc3, [0, 1, 0]); const pt = (a, b) => add(P, add(mul(ax, a), mul(ay, b)));
       const patch = Array.from({ length: 11 }, (_, i) => { const an = i / 11 * TAU, r = 1 + jit(91 + i, 0.25); return pt(Math.cos(an) * 4.5 * r, Math.sin(an) * 2.6 * r); });
       e += fillS(patch, M.flank, { ink: IW * 0.6, ten: 0.3 }) + fillS(patch.map((q) => lp2(q, P, 0.35)).map((q, i) => add(q, [jit(i, K * 0.3), jit(i + 9, K * 0.3)])), M.flankT, { a: 0.5 });
-      [[-2, 0.6, 0.7], [1.2, -0.4, 0.55], [2.6, 0.9, 0.4], [-0.6, -1.1, 0.5]].forEach(([a, b, r], i) => { e += fillS(blob(pt(a, b), r * K * 1.3, r * K, 0, 95 + i), M.flankT, { a: 0.95 }); });
+      [[-2, 0.6, 0.7], [1.2, -0.4, 0.55], [2.6, 0.9, 0.4], [-0.6, -1.1, 0.5]].forEach(([a, b, r], i) => { const hc = blob(pt(a, b), r * K * 1.3, r * K, 0, 95 + i);   // r4: 4 holes, dark, with a pale torn lip
+        e += fillS(hc.map((q) => add(q, [0, -K * 0.15])), mix(M.flank, M.eye, 0.35), { a: 0.8 }) + fillS(hc, mix(M.flankT, M.socket, 0.55), { ink: Math.max(0.8, IW * 0.35) }); });
       [-2.6, 0, 2.4].forEach((a, i) => { const b0 = pt(a, -2.2), L = (3 + i % 2 * 1.5) * K; e += taperS([b0, add(b0, [0, L * 0.5]), add(b0, [jit(i, K * 0.3), L])], K * 0.9, K * 0.3, M.flankT, { ink: IW * 0.4 }); });
     }
     // belly shade + pale veined belly sliver along the bottom
@@ -460,13 +489,13 @@ function figure(pose, o, t) {
     let e = ""; const lift = R.p.spikes;
     const strip = []; for (let u = 0; u <= 7.2; u += 0.4) { const s = secAt(all, u); strip.push(hull([secPt(s, Math.PI / 2, 1.04), secPt(s, Math.PI / 2 - 0.5, 0.97), secPt(s, Math.PI / 2 + 0.5, 0.97), secPt(secAt(all, u + 0.4), Math.PI / 2, 1.04), secPt(secAt(all, u + 0.4), Math.PI / 2 - 0.5, 0.97), secPt(secAt(all, u + 0.4), Math.PI / 2 + 0.5, 0.97)].map((q) => cam.P(q).slice(0, 2)))); }
     const locks = [];
-    for (let row = 0; row < 2; row++) for (let i = 0; i < 20; i++) {
-      const u = 0.1 + i * 0.36 + row * 0.18, s = secAt(all, u), zz = (row ? -1 : 1) * 0.35 * (hash(i * 3 + row) - 0.2), b = secPt(s, Math.PI / 2 + zz, 0.97);
-      const bell = 1 + 0.8 * Math.exp(-((u - 2) ** 2) / 1.2) + 0.6 * Math.exp(-((u - 6) ** 2) / 1.5), L = (2.6 + 2.2 * hash(i * 7 + row * 3)) * bell * (row ? 0.85 : 1) + lift * 1.2;
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 27; i++) {   // r4: skull to hip (u 0 -> 7.4), long wet black spikes, tallest over the shoulders
+      const u = 0.05 + i * 0.27 + row * 0.13, s = secAt(all, u), zz = (row ? -1 : 1) * 0.35 * (hash(i * 3 + row) - 0.2), b = secPt(s, Math.PI / 2 + zz, 0.97);
+      const bell = 1 + 1.0 * Math.exp(-((u - 1.8) ** 2) / 1.4) + 0.45 * Math.exp(-((u - 6) ** 2) / 1.5), L = (3.0 + 2.8 * hash(i * 7 + row * 3)) * bell * (row ? 0.8 : 1) * (u > 7 ? 0.6 : 1) + lift * 1.2;
       let N = x3(x3(s.tan, [0, 1, 0]), s.tan); N = n3(l3(N) < 0.1 ? [0, 1, 0] : N); if (N[1] < 0) N = m3(N, -1);
-      const d = n3(a3(m3(s.tan, 1), m3(N, 0.55 + 0.35 * hash(i + 31) + lift * 0.35))), side = m3(x3(s.tan, N), (hash(i * 5 + row) - 0.5) * 0.6);
-      const m1 = a3(b, m3(a3(d, side), L * 0.55)), tip = a3(m1, m3(n3(a3(d, m3(N, -0.55))), L * 0.5));
-      locks.push({ z: depth(b) + row * -0.01, row, P: [b, m1, tip].map((q) => cam.P(q).slice(0, 2)), w: (1.5 + 0.8 * hash(i * 11)) * K, tip });
+      const d = n3(a3(m3(s.tan, 1), m3(N, 0.85 + 0.5 * hash(i + 31) + lift * 0.35))), side = m3(x3(s.tan, N), (hash(i * 5 + row) - 0.5) * 0.7);
+      const m1 = a3(b, m3(a3(d, side), L * 0.55)), tip = a3(m1, m3(n3(a3(d, m3(N, -0.45))), L * 0.5));
+      locks.push({ z: depth(b) + row * -0.01, row, P: [b, m1, tip].map((q) => cam.P(q).slice(0, 2)), w: (0.75 + 0.55 * hash(i * 11)) * K, tip });
     }
     locks.sort((a, b) => a.z - b.z);
     e += grp(strip, { fill: C("pelt"), shade: C("peltT"), seed: 87, rimA: 0.5, ink: IW });
@@ -484,8 +513,8 @@ function figure(pose, o, t) {
     if (!DK) e += lineS([lp2(RB, RT, 0.1), lp2(RB, RT, 0.95)].map((q) => add(q, mul(n, K * 0.22))), M.creatureReedT, K * 0.25) + [0.3, 0.62].map((u) => lineS([add(lp2(RB, RT, u), mul(n, -K * 0.5)), add(lp2(RB, RT, u), mul(n, K * 0.5))], M.creatureReedT, K * 0.2)).join("");
     e += fillS([add(RT, mul(n, K * 0.5)), add(add(RT, mul(dv, 0.06)), mul(n, K * 0.1)), add(add(RT, mul(dv, 0.035)), mul(n, -K * 0.2)), add(add(RT, mul(dv, 0.07)), mul(n, -K * 0.45)), add(RT, mul(n, -K * 0.5))], C("creatureReedT"), { ten: 0, ink: IW * 0.5 });
     const sw = Math.sin((t - 0.13) * TAU * 1.4) * 0.35;
-    [[1.6, 9], [2.3, 13], [3.0, 8], [5.4, 10]].forEach(([u, L], i) => { const s = secAt(all, u), b = secPt(s, Math.PI / 2 - 0.6, 1.0), B = cam.P(b), E = cam.P(a3(b, [sw * (i + 1) * 0.3, -L, 0]));
-      e += taperS([B, lp2(B, E, 0.5), E].map((q) => q.slice(0, 2)), K * (1.0 + hash(i) * 0.4), K * 0.35, i % 2 ? C("creatureWeedT") : C("creatureWeed"), { ink: Math.max(1, IW * 0.5), seed: i }); out.drips.push({ p: a3(b, [0, -L, 0]), d: 0.5 }); });
+    [[0.9, 7], [1.6, 10], [2.3, 13], [3.0, 8], [4.3, 11], [5.4, 9], [6.5, 7]].forEach(([u, L], i) => { const s = secAt(all, u), b = secPt(s, Math.PI / 2 - 0.4, 1.02), B = cam.P(b), E = cam.P(a3(b, [sw * (i + 1) * 0.3, -L, 0]));
+      e += taperS([B, add(lp2(B, E, 0.35), [K * 0.5 * (i % 2 ? 1 : -1), 0]), add(lp2(B, E, 0.7), [-K * 0.45 * (i % 2 ? 1 : -1), 0]), E].map((q) => q.slice(0, 2)), K * (1.0 + hash(i) * 0.4), K * 0.35, i % 2 ? C("creatureWeedT") : C("creatureWeed"), { ink: Math.max(1, IW * 0.5), seed: i }); out.drips.push({ p: a3(b, [0, -L, 0]), d: 0.5 }); });
     return e;
   };
   const leftZ = depth(secPt(secAt(all, 2.5), 0, 1)) - depth(secAt(all, 2.5).c);
@@ -498,7 +527,8 @@ function figure(pose, o, t) {
   // contact shadow on the floor
   let sh = "";
   if (o.shadow !== false && R.p.lift < 6 && R.p.tilt < 30) { const c1 = cam.P([20 + R.p.dx, o.floor ?? 0, 0]); sh = `<ellipse cx="${f1(c1[0])}" cy="${f1(c1[1])}" rx="${f1(42 * K * Math.max(0.45, Math.abs(Math.cos(yaw * D))) + 14 * K)}" ry="${f1(8 * K * Math.max(0.35, Math.sin(cam.pitch ?? 0.2)))}" fill="${M.ink}" opacity=".35"/>`; }
-  out.drips.push({ p: tailS[tailS.length - 1].c, d: 0.6 });
+  out.drips.push({ p: tailS[tailS.length - 1].c, d: 0.6 }, { p: secPt(tailS[1], -Math.PI / 2, 1), d: 0.5 });
+  [2.6, 3.6, 4.6, 5.6].forEach((u) => out.drips.push({ p: secPt(secAt(all, u), -Math.PI / 2, 0.98), d: 0.5 }));   // r4: the belly drips
   return { cam, parts, out, sh, R };
 }
 // drips: one drop every .4-.7 s per source, falling to the floor below it; a 1 u dark dot where it lands. Still: 8-12 drops.
