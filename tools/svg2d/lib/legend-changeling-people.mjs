@@ -231,7 +231,8 @@ function headBase(R, sk, skS, Lt, o = {}) {
   if (Math.abs(fx) > 0.25 && !R.hback) { const ex = hx - fx * F.rx * 0.93; s += `<path d="M${f(ex)},${f(-3)} q${f(-fx * 4.2)},-0.4 ${f(-fx * 3.6)},5 q${f(fx * 0.6)},3.4 ${f(fx * 3.6)},2.8 Z" fill="${sk}" stroke="${INK}" stroke-width="0.8"/><path d="M${f(ex - fx * 1.6)},-0.6 q${f(-fx * 1.2)},0.8 ${f(-fx * 0.6)},2.6" stroke="${skS}" stroke-width="0.6" fill="none"/>`; }
   s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${skS}"/><g clip-path="url(#${id})"><path d="${d}" fill="${sk}" transform="translate(${f(2.6 * sd)},-0.8)"/>`;
   if (Lt.warm > 0 && !o.cold) s += `<ellipse cx="${f(sd * F.rx)}" cy="${f(F.ry * 0.4)}" rx="${f(F.rx * 0.6)}" ry="${f(F.ry * 0.8)}" fill="${Lt.tint ?? PAL.warm}" opacity="${f(0.3 * Lt.warm)}" style="mix-blend-mode:screen"/>`;
-  if (Lt.red && !o.noRed) { const q = [[sd * F.rx * 1.2, 1.5], [sd * F.rx * 0.8, 3], [sd * F.rx * 0.64, F.ry * 0.5], [sd * F.rx * 0.82, F.ry * 0.95], [sd * F.rx * 1.25, F.ry * 1.1]]; s += `<path d="${smooth(q)}" fill="${M.ironGlow}" opacity="0.92"/>`; }   // Sol ref 4: the hard red reflected cheek + chin patch, no blur
+  if (Lt.red && !o.noRed) { const rid2 = uid("hg"), x0 = sd > 0 ? -F.rx * 0.2 : -F.rx * 1.5; s += `<clipPath id="${rid2}"><rect x="${f(x0)}" y="${f(-F.ry * 1.4)}" width="${f(F.rx * 1.7)}" height="${f(F.ry * 2.6)}"/></clipPath><g clip-path="url(#${rid2})">`
+    + `<path d="${d}" fill="none" stroke="${M.ironGlow}" stroke-width="8.4" opacity="0.28"/><path d="${d}" fill="none" stroke="${M.ironGlow}" stroke-width="5" opacity="0.5"/><path d="${d}" fill="none" stroke="${mix(M.ironGlow, M.ironHot, 0.5)}" stroke-width="2.2" opacity="0.9"/></g>`; }   // the iron's red as a soft warm rim along the cheek edge (stepped, flat), not a blob
   if (!o.noRim) { const rid = uid("hr"), x0 = sd > 0 ? -F.rx - 3 : F.rx * 0.45; s += `<clipPath id="${rid}"><rect x="${f(x0)}" y="${f(-F.ry * 1.4)}" width="${f(F.rx * 0.55 + 3)}" height="${f(F.ry * 2.6)}"/></clipPath><g clip-path="url(#${rid})"><path d="${d}" fill="none" stroke="${(Lt.rimCol ?? PAL.rim)}" stroke-width="2" opacity="${f(0.9 * Lt.rim)}"/></g>`; }
   s += `</g>`;
   return { s, d, id, hx, ex: hx + fx * 4.5 };
@@ -405,33 +406,71 @@ function skirtHull(R, o = {}) {   // o { top (level index to start from 0..2), t
 }
 const vees = (b, step, col, op) => { let s = ""; for (let y = b[1]; y < b[3]; y += step) for (let x = b[0] + ((Math.round((y - b[1]) / step) % 2) ? step / 2 : 0); x < b[2]; x += step) s += `<path d="M${f(x)},${f(y)} l${f(step * 0.25)},${f(step * 0.36)} l${f(step * 0.25)},${f(-step * 0.36)}" stroke="${col}" stroke-width="0.4" fill="none" opacity="${op}"/>`; return s; };
 const bboxOf = (pts) => bbox(pts);
-// ---- THE MOTHER: cream collar, indigo bodice + sleeves, rust petticoat, cream apron with eyelets, moss shawl crossed and tucked, needle + red thread at the shoulder
+// an open Catmull-Rom curve through pts (per samples a segment) and a tapered ribbon along it (widths ws spread over the curve): the cloth that follows a limb
+function curveThru(pts, per = 6) {
+  const out = [], g = (i) => pts[cl(i, 0, pts.length - 1)];
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < per; j++) { const t = j / per, t2 = t * t, t3 = t2 * t, p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); out.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3))); }
+  out.push(pts[pts.length - 1]); return out;
+}
+function ribbon(pts, ws, per = 6) {
+  const c = curveThru(pts, per), n = c.length, Lf = [], Rt = [];
+  for (let i = 0; i < n; i++) { const u = unit(sub(c[Math.min(n - 1, i + 1)], c[Math.max(0, i - 1)])), nn = perp(u), g = i / (n - 1) * (ws.length - 1), i0 = Math.min(ws.length - 2, Math.floor(g)), w = lerp(ws[i0], ws[i0 + 1], g - i0); Lf.push(add(c[i], mul(nn, w / 2))); Rt.push(add(c[i], mul(nn, -w / 2))); }
+  return [...Lf, ...Rt.reverse()];
+}
+// several overlapping pieces painted as ONE cloth: all the ink first (so no seams inside), then the fills
+function paintMulti(list, col, colS, L, o = {}) {
+  const sd = o.seed ?? 1, ws = list.map((p, i) => wobP(p, sd + i, o.amp ?? 0.35, o.per ?? 7));
+  let s = ws.map((w) => `<path d="${smooth(w)}" fill="${INK}" stroke="${INK}" stroke-width="${f(2 * (o.inkW ?? 1) * IS)}" stroke-linejoin="round"/>`).join("");
+  ws.forEach((w, i) => { s += paint(w, col, colS, L, { ...o, wob: false, ink: false, seed: sd + i * 3, ...(i > 0 ? { tones: false, dabs: 0 } : {}) }); });
+  return s;
+}
+// a skirt that follows bent or striding legs: a lap (hull of waist, hip, mid-thigh, knees) + one hanging drape per leg from the thigh to the hem at the ankle; true when the pose is not a plain stand
+const skirtBent = (R) => R.pose.seated || ["L", "R"].some((S) => Math.abs(R.pose.legs?.[S]?.knee ?? 0) > 28 || Math.abs(R.pose.legs?.[S]?.hip ?? 0) > 28) || Math.hypot(R.legs.L.A[0] - R.legs.R.A[0], R.legs.L.A[1] - R.legs.R.A[1]) > 26;
+function skirtFollow(R) {
+  const lv = R.levels, wa = lv[2], hp = lv[3], g = R.legs, w = R.F.legW, Sd = ["L", "R"];
+  const lap = hull([...ring(add(wa.c, [-wa.w * 1.05, 0]), 1.2, 4), ...ring(add(wa.c, [wa.w * 1.05, 0]), 1.2, 4), ...ring(add(hp.c, [-(hp.w + 1.4), 1]), 1.8, 5), ...ring(add(hp.c, [hp.w + 1.4, 1]), 1.8, 5),
+    ...Sd.flatMap((S) => [...ring(lp(g[S].H, g[S].K, 0.5), w[0] * 0.62 + 1.8, 6), ...ring(g[S].K, w[1] * 0.7 + 1.4, 6)])]);
+  const drape = Sd.map((S) => ribbon([lp(g[S].H, g[S].K, 0.6), g[S].K, lp(g[S].K, g[S].A, 0.55), add(lp(g[S].K, g[S].A, 0.96), [0, -0.5])], [w[0] + 3.2, w[1] + 4.6, w[1] * 0.9 + 7.5, w[2] + 10.5], 5));
+  const gap = Math.hypot(g.L.A[0] - g.R.A[0], g.L.A[1] - g.R.A[1]), web = [];
+  if (gap > 14) { const hL = lp(g.L.K, g.L.A, 0.94), hR = lp(g.R.K, g.R.A, 0.94), mid = lp(lp(hL, hR, 0.5), lp(g.L.K, g.R.K, 0.5), 0.34); web.push([g.L.K, lp(g.L.K, g.R.K, 0.5), g.R.K, hR, mid, hL]); }   // stretched between the legs, the hem a soft arc
+  return { pieces: [lap, ...web, ...drape], folds: Sd.flatMap((S) => [-0.5, 0.42].map((off) => { const a = lp(g[S].H, g[S].K, 0.3), b = lp(g[S].K, g[S].A, 0.88), n1 = perp(unit(sub(g[S].K, g[S].H))), n2 = perp(unit(sub(g[S].A, g[S].K))); return [add(a, mul(n1, off * w[1])), add(g[S].K, mul(add(n1, n2), off * w[1] * 0.55)), add(b, mul(n2, off * w[1] * 1.15))]; })) };
+}
+// ---- THE MOTHER: cream collar, indigo bodice + sleeves, rust petticoat, a small cream half-apron with eyelets, a soft moss wool shawl draped over both shoulders to a point at the chest (needle + red thread at the shoulder)
 const motherCols = () => ({ sleeve: M.bodice, sleeveS: mix(M.bodice, INK, 0.45), sleeveEnd: 1.92, stripes: [M.apronS], dabs: 3 });
 function motherBody(R) {
-  const Lt = R.Lt, lv = R.levels, fs = R.face || 1, wa = lv[2], hp = lv[3], T = torsoPts(R, 0, 2), petS = mix(M.petticoat, INK, 0.38), bodS = mix(M.bodice, INK, 0.45);
-  const sk = skirtHull(R, { hw: hp.w + 9, drop: -3 }), bk = bboxOf(sk);
-  let s = paint(sk, M.petticoat, petS, Lt, { seed: 161, dabs: 10, dabCols: [petS], dabLen: 6, dabW: 0.8, inkW: 1, per: 10, pa: 0.3 });
-  [0.25, 0.5, 0.78].forEach((u) => { s += qline([lerp(bk[0], bk[2], u) * 0.5 + hp.c[0] * 0.5, hp.c[1] + 4], [lerp(bk[0], bk[2], u), (hp.c[1] + bk[3]) / 2], [lerp(bk[0], bk[2], u) * 1.02 - 0.4, bk[3] - 2], 0.8, petS, 0.7); });
-  if (!R.back) {   // the apron: waist to ~9 u above the hem, scalloped hem, 5 eyelets
-    const ap = skirtHull(R, { hw: hp.w * 0.78, drop: -10, tw: 0.78, kr: R.F.legW[1] * 0.7, mean: 1 }), ab = bboxOf(ap);
-    s += paint(ap, M.apron, M.apronS, Lt, { seed: 163, dabs: 5, dabCols: [M.apronS], dabLen: 5, dabW: 0.7, inkW: 1, per: 10, pa: 0.2 });
-    const n = Math.max(3, Math.round((ab[2] - ab[0]) / 4.4)); let ey = "";
-    for (let i = 0; i < n; i++) { const x = lerp(ab[0] + 1.5, ab[2] - 1.5, (i + 0.5) / n); ey += `<path d="M${f(x - 1.9)},${f(ab[3] - 1.6)} q1.9,3.2 3.8,0" stroke="${M.apronS}" stroke-width="0.5" fill="none"/>`; if (i % 2 === 0) ey += `<circle cx="${f(x)}" cy="${f(ab[3] - 5.2)}" r="0.6" fill="${bodS}"/>`; }
-    s += ey;
+  const Lt = R.Lt, lv = R.levels, fs = R.face || 1, wa = lv[2], hp = lv[3], T = torsoPts(R, 0, 2), petS = mix(M.petticoat, INK, 0.38), bodS = mix(M.bodice, INK, 0.45), bent = skirtBent(R);
+  let s, bk;
+  if (bent) {
+    const sf = skirtFollow(R); bk = bboxOf(sf.pieces.flat());
+    s = paintMulti(sf.pieces, M.petticoat, petS, Lt, { seed: 161, dabs: 8, dabCols: [petS], dabLen: 5, dabW: 0.8, inkW: 1, per: 10, pa: 0.3 });
+    sf.folds.forEach(([a, c, b]) => { s += qline(a, c, b, 0.8, petS, 0.75); });
+  } else {
+    const sk = skirtHull(R, { hw: hp.w + 9, drop: -3 }); bk = bboxOf(sk);
+    s = paint(sk, M.petticoat, petS, Lt, { seed: 161, dabs: 10, dabCols: [petS], dabLen: 6, dabW: 0.8, inkW: 1, per: 10, pa: 0.3 });
+    [0.25, 0.5, 0.78].forEach((u) => { s += qline([lerp(bk[0], bk[2], u) * 0.5 + hp.c[0] * 0.5, hp.c[1] + 4], [lerp(bk[0], bk[2], u), (hp.c[1] + bk[3]) / 2], [lerp(bk[0], bk[2], u) * 1.02 - 0.4, bk[3] - 2], 0.8, petS, 0.7); });
+  }
+  if (!R.back) {   // the half-apron: ~62 u from the waist to just under the knee, about as wide as the hips, following the thighs; scalloped hem, eyelets
+    const g = R.legs, mK = [(g.L.K[0] + g.R.K[0]) / 2, (g.L.K[1] + g.R.K[1]) / 2], mA = [(g.L.A[0] + g.R.A[0]) / 2, (g.L.A[1] + g.R.A[1]) / 2], mT = [(lp(g.L.H, g.L.K, 0.55)[0] + lp(g.R.H, g.R.K, 0.55)[0]) / 2, (lp(g.L.H, g.L.K, 0.55)[1] + lp(g.R.H, g.R.K, 0.55)[1]) / 2];
+    const tip = add(mK, mul(unit(sub(mA, mK)), 7)), wT = wa.w * 1.84, wH = hp.w * 1.62, ap = ribbon([add(wa.c, [0, -0.5]), add(lp(wa.c, hp.c, 1), [0, 1.5]), mT, mK, tip], [wT, wH, wH * 1.02, wH * 1.04, wH * 1.06], 5), ab = bboxOf(ap);
+    s += paint(ap, M.apron, M.apronS, Lt, { seed: 163, dabs: 4, dabCols: [M.apronS], dabLen: 4, dabW: 0.7, inkW: 1, per: 10, pa: 0.2 });
+    const ue = unit(sub(tip, mK)), nE = perp(ue), hl = [-0.46, -0.3, -0.15, 0, 0.15, 0.3, 0.46].map((u) => add(tip, mul(nE, u * wH * 1.06))); let ey = "";
+    hl.forEach((p, i) => { ey += `<path d="M${P(add(p, mul(nE, -1.6)))} q${f(ue[0] * 2.8 + nE[0] * 1.6)},${f(ue[1] * 2.8 + nE[1] * 1.6)} ${f(nE[0] * 3.2)},${f(nE[1] * 3.2)}" stroke="${M.apronS}" stroke-width="0.5" fill="none"/>`; if (i % 2 === 0) ey += `<circle cx="${f(p[0] - ue[0] * 3.8)}" cy="${f(p[1] - ue[1] * 3.8)}" r="0.6" fill="${bodS}"/>`; });
+    s += ey + qline(add(wa.c, [-wa.w * 0.9, 1.2]), add(wa.c, [0, 2.4]), add(wa.c, [wa.w * 0.9, 1.2]), 0.6, M.apronS, 0.9);   // the waistband
   } else s += qline(add(wa.c, [-wa.w - 1, 2]), add(wa.c, [0, 0]), add(wa.c, [wa.w + 1, 2]), 0.8, M.apronS, 0.9) + paint([add(wa.c, [-2, 1]), add(wa.c, [2.4, 1]), add(wa.c, [3.4, 9]), add(wa.c, [-3.2, 9])], M.apron, M.apronS, Lt, { seed: 168, tones: false, inkW: 0.7, rim: false });   // the apron strings' bow
   s += paint(T.pts, M.bodice, bodS, Lt, { seed: 165, dabs: 4, dabCols: [bodS], inkW: 1 });
   if (!R.back) s += paint([add(R.neckB, [-4.8, -1]), add(R.neckB, [-4.2, 2.2]), add(R.neckB, [0, 4.4]), add(R.neckB, [4.2, 2.2]), add(R.neckB, [4.8, -1]), add(R.neckB, [0, 1.2])], M.apron, M.apronS, Lt, { seed: 167, tones: false, inkW: 0.8, rim: false });   // the small cream collar
-  // the shawl: a back cape over both shoulders, two bands crossed on the chest and tucked at the waist; herringbone V pairs
-  const top = lv[0], l1 = lv[1], capeP = [add(top.c, [-top.w - 1.8, 0.6]), add(top.c, [0, -2.4]), add(top.c, [top.w + 1.8, 0.6]), add(l1.c, [l1.w + 2.4, 7]), add(wa.c, [wa.w + 1.6, 6]), add(wa.c, [-wa.w - 1.6, 6]), add(l1.c, [-l1.w - 2.4, 7])];
-  s += paint(capeP, M.shawl, M.shawlS, Lt, { seed: 171, tones: [mix(M.shawl, M.fire, 0.1)], inkW: 1, extra: vees(bboxOf(capeP), 3.2, M.shawlS, 0.55) });
+  // the shawl: ONE soft wrap, no straps: round over both shoulders, a V open at the chest on the bodice, falling to a soft point below the waist; curved wool folds + a short fringe; herringbone kept faint
+  const top = lv[0], l1 = lv[1], SL = add(top.c, [-top.w - 3.6, 1.6]), SR = add(top.c, [top.w + 3.6, 1.6]), OL = add(l1.c, [-l1.w - 4.4, 7]), OR = add(l1.c, [l1.w + 4.4, 7]);
+  const HL = add(wa.c, [-wa.w - 2.4, 8.5]), HR = add(wa.c, [wa.w + 2.6, 9.5]), HM = add(wa.c, [-fs * 1.4, 16]), shape = R.back ? [SL, add(top.c, [0, -2.4]), SR, OR, HR, add(wa.c, [0, 14]), HL, OL]
+    : [SL, add(R.neckB, [-5.6, 0.2]), add(wa.c, [fs * 0.4, -9]), add(R.neckB, [5.6, 0.2]), SR, OR, HR, HM, HL, OL];
+  s += paint(shape, M.shawl, M.shawlS, Lt, { seed: 171, amp: 0.3, per: 9, tones: [mix(M.shawl, M.fire, 0.1), mix(M.shawl, M.shawlS, 0.5)], pa: 0.3, inkW: 1, extra: vees(bboxOf(shape), 3.4, M.shawlS, 0.3) });
+  const fold = (a, c, b, w = 0.8, op = 0.8) => qline(a, c, b, w, M.shawlS, op), hm = R.back ? add(wa.c, [0, 14]) : HM;
+  s += fold(add(SL, [4, 3]), add(l1.c, [-l1.w * 0.4, 8]), add(hm, [-3, -1])) + fold(add(SR, [-4, 3]), add(l1.c, [l1.w * 0.5, 9]), add(hm, [3.4, -1.4])) + fold(add(OL, [3, 1]), add(wa.c, [-wa.w * 0.8, 3]), add(HL, [2.6, -1]), 0.65, 0.6) + fold(add(OR, [-3, 1]), add(wa.c, [wa.w * 0.8, 4]), add(HR, [-2.6, -1]), 0.65, 0.6);
+  [[HL, hm], [hm, HR]].forEach(([a, b]) => { for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, p = lp(a, b, u); s += line(p, add(p, [(i % 2 ? 0.5 : -0.5), 2.4]), 0.55, M.shawlS, 0.95); } });   // the fringe
   if (!R.back) {
-    const band = (sh, tg, seed) => { const d = unit(sub(tg, sh)), n = perp(d), a = add(sh, [0, -1.2]), w0 = 7.6, w1 = 5.6, pts = [add(a, mul(n, -w0 / 2)), add(a, mul(n, w0 / 2)), add(tg, mul(n, w1 / 2)), add(tg, mul(n, -w1 / 2))]; return paint(pts, M.shawl, M.shawlS, Lt, { seed, amp: 0.25, tones: false, inkW: 1, extra: vees(bboxOf(pts), 3.0, M.shawlS, 0.6) }); };
-    const tL = add(wa.c, [-wa.w * 0.5, 4.5]), tR = add(wa.c, [wa.w * 0.5, 4.5]);
-    s += band(R.shR, tR, 173) + band(R.shL, tL, 175);   // each shoulder to the opposite side of the waist: they cross on the chest
-    s += paint([add(wa.c, [-4.4, 1.8]), add(wa.c, [0, 0.6]), add(wa.c, [4.4, 1.8]), add(wa.c, [3.4, 7.6]), add(wa.c, [-3.4, 7.6])], M.shawl, M.shawlS, Lt, { seed: 177, tones: false, inkW: 0.9, rim: false, extra: vees([wa.c[0] - 5, wa.c[1], wa.c[0] + 5, wa.c[1] + 8], 2.6, M.shawlS, 0.6) });   // the tuck
     const near = R.depthOf("L") >= R.depthOf("R") ? R.shL : R.shR, nd = near[0] >= R.mid[0] ? 1 : -1, n0 = add(near, [-nd * 2.2, 5.8]);   // needle + red thread at the near shoulder
     s += line(n0, add(n0, [nd * 1.6, 4.6]), 0.7, M.needle, 1) + `<circle cx="${f(n0[0])}" cy="${f(n0[1])}" r="0.4" fill="${INK}"/>` + `<path d="M${P(add(n0, [nd * 1.6, 4.6]))} q${f(-nd * 1.6)},2 ${f(nd * 0.4)},3.6 q${f(nd * 1.8)},1.4 ${f(-nd * 0.8)},3.4" stroke="${M.thread}" stroke-width="0.55" fill="none" stroke-linecap="round"/>`;
-  } else s += qline(add(top.c, [-3, 4]), add(l1.c, [2, 2]), add(wa.c, [-1, 3]), 0.6, M.shawlS, 0.6);
+  }
   return s;
 }
 // ---- THE WISE WOMAN: a black hooded cloak, plum lining at the open front edge + hem + cuffs, a rowan sprig pinned at the collar
@@ -519,9 +558,9 @@ export const POSES = {
     reach_up: (t, o) => { const k = o.k ?? 1; return M0(t, o, { at: { yaw: 25 }, pitch: -3, side: sw(0, -5, k), legs: { L: { hip: -4, knee: 3, foot: sw(0, -22, k) }, R: { hip: 4, knee: 4 } }, head: { yaw: 0, tilt: 0, nod: sw(0, -10, k) }, hands: { R: { at: [-8, sw(118, 184, k), sw(20, 18, k)], pose: "pinch", elbow: 1 }, L: { at: [14, 100, 12], pose: "open" } }, expr: { lookY: -0.8, brow: 0.2 } }); },
     doze: (t, o) => { const n = o.nod ?? 0.6; return M0(t, o, { at: { yaw: 40 }, root: [0, 46, -4], pitch: sw(10, 20, n), bend: 8, seated: true, legs: SIT(), head: { yaw: 0, tilt: sw(0, 10, n), nod: sw(8, 26, n) }, hands: { L: { at: [6, 56, 22], pose: "open", elbow: -1 }, R: { at: [-6, 52, 18], pose: "open", elbow: -1 } }, expr: { shut: true, brow: 0.3 } }); },
     run: (t, o) => { const k = o.k ?? 0; return M0(t, o, { at: { yaw: 75 }, root: [0, 79, 0], pitch: 16, twist: sw(10, -10, k), legs: { L: { hip: sw(42, -30, k), knee: sw(10, 58, k) }, R: { hip: sw(-30, 42, k), knee: sw(58, 10, k) } }, airFeet: true, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { L: { at: [12, 118, sw(38, -20, k)], pose: "open", elbow: 1 }, R: { at: [-12, 118, sw(-20, 38, k)], pose: "open", elbow: 1 } }, expr: { brow: 0.9, part: 0.8 } }); },
-    lean_cradle: (t, o) => M0(t, o, { at: { yaw: 62 }, root: [0, 82, -8], pitch: 52, bend: 14, legs: { L: { hip: 6, knee: 4 }, R: { hip: -2, knee: 6 } }, head: { yaw: 0, tilt: 0, nod: -22 }, hands: { R: { at: [-7, 62, 56], pose: "open", elbow: 1 }, L: { at: [9, 66, 14], pose: "open", elbow: -1 } }, expr: { brow: 0.7, lookY: 0.6 } }),
+    lean_cradle: (t, o) => M0(t, o, { at: { yaw: 62 }, root: [0, 82, -8], pitch: 52, bend: 14, legs: { L: { hip: 6, knee: 4 }, R: { hip: -2, knee: 6 } }, head: { yaw: 0, tilt: 0, nod: -22 }, hands: { R: { at: [-7, 64, 50], pose: "open", elbow: -1 }, L: { at: [9, 70, 40], pose: "open", elbow: -1 } }, expr: { brow: 0.7, lookY: 0.6 } }),
     hang_scissors: (t, o) => M0(t, o, { at: { yaw: 28 }, pitch: -2, legs: { L: { hip: 2, knee: 3 }, R: { hip: -2, knee: 5 } }, head: { yaw: 0, tilt: 0, nod: -4 }, hands: { L: { at: [6, 166, 26], pose: "pinch", elbow: 1 }, R: { at: [-7, 170, 24], pose: "pinch", elbow: 1 } }, expr: { brow: 0.4 } }),
-    window_look: (t, o) => M0(t, o, { at: { yaw: 150 }, pitch: 5, legs: { L: { hip: 3, knee: 3 }, R: { hip: -2, knee: 6 } }, head: { yaw: -42, tilt: 0, nod: 0 }, hands: { R: { at: [-20, 100, 26], pose: "palm", elbow: -1 }, L: { at: [16, 88, 8], pose: "open" } }, expr: { brow: 0.45 } }),
+    window_look: (t, o) => M0(t, o, { at: { yaw: 150 }, pitch: 5, legs: { L: { hip: 3, knee: 3 }, R: { hip: -2, knee: 6 } }, head: { yaw: -42, tilt: 0, nod: 0 }, hands: { R: { at: [-20, 100, 26], pose: "palm", elbow: -1 }, } , expr: { brow: 0.45 } }),
     bed_sit_up: (t, o) => M0(t, o, { at: { yaw: 25 }, root: [0, 14, 0], pitch: -8, seated: true, legs: { L: { hip: 86, knee: 4 }, R: { hip: 86, knee: 4 } }, head: { yaw: 0, tilt: 0, nod: -4 }, hands: { L: { at: [12, 40, 22], pose: "grip", elbow: -1 }, R: { at: [-9, 60, 24], pose: "grip", elbow: 1 } }, expr: { open: 1.15, brow: 0.8, look: 0.6, part: 0.4 } }),
     creep: (t, o) => M0(t, o, { at: { yaw: 82 }, root: [0, 56, 4], pitch: 38, bend: 10, legs: { L: { hip: 60, knee: 100 }, R: { hip: 50, knee: 95 } }, head: { yaw: 0, tilt: 0, nod: -26 }, hands: { R: { at: [-10, 96, 34], pose: "palm", elbow: 1 }, L: { at: [9, 58, 22], pose: "open", elbow: -1 } }, expr: { brow: 0.7, look: 0.8, open: 0.9 } }),
     crack_egg: (t, o) => M0(t, o, { at: { yaw: 16 }, pitch: 10, legs: { L: { hip: 3, knee: 3 }, R: { hip: -3, knee: 7 } }, head: { yaw: 0, tilt: 0, nod: 10 }, hands: { L: { at: [8, 92, 30], pose: "hold", holds: "egg", elbow: -1 }, R: { at: [-6, 96, 32], pose: "pinch", elbow: 1 } }, expr: { lookY: 0.9, brow: 0.2 } }),
@@ -529,7 +568,7 @@ export const POSES = {
     fallen_back: (t, o) => M0(t, o, { at: { yaw: -62 }, root: [0, 27, -5], pitch: -24, bend: -4, seated: true, legs: { L: { hip: 76, knee: 0 }, R: { hip: 70, knee: 14 } }, head: { yaw: 0, tilt: -4, nod: -6 }, hands: { R: { at: [-9, 76, 54], pose: "hold", holds: "scissors", wrap: 1, elbow: 1 }, L: { at: [12, 26, -14], pose: "palm", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { open: 1.1, brow: 0.8, part: 0.6, lookY: 0.2 } }),
     lunge: (t, o) => M0(t, o, { at: { yaw: -70 }, root: [0, 68, 0], pitch: 22, twist: -8, legs: { L: { hip: 52, knee: 18 }, R: { hip: -20, knee: 28, foot: 18 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-8, 114, 62], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [10, 100, -22], pose: "open", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { brow: -0.2, part: 0.4 } }),
     stand_shaking: (t, o) => { const tr = o.tremble ?? 1.2, a = Math.sin(t * 53 + 1), b = Math.cos(t * 41); return M0(t, o, { at: { yaw: -45 }, side: tr * 0.5 * a, legs: { L: { hip: 3, knee: 4 }, R: { hip: -3, knee: 8 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-8 + tr * a, 124 + tr * b, 56], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [14, 96, 8], pose: "open", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { brow: 0.9, part: 0.5, open: 1.1 } }); },
-    open_door: (t, o) => M0(t, o, { at: { yaw: 140 }, pitch: -8, legs: { L: { hip: 18, knee: 8 }, R: { hip: -16, knee: 18 } }, head: { yaw: -35, tilt: 0, nod: 0 }, hands: { R: { at: [-18, 104, 36], pose: "grip", elbow: -1 }, L: { at: [16, 92, 6], pose: "open" } }, expr: { brow: 0.4 } }),
+    open_door: (t, o) => M0(t, o, { at: { yaw: 140 }, pitch: -8, legs: { L: { hip: 18, knee: 8 }, R: { hip: -16, knee: 18 } }, head: { yaw: -35, tilt: 0, nod: 0 }, hands: { R: { at: [-18, 104, 36], pose: "grip", elbow: -1 } }, expr: { brow: 0.4 } }),
     tie_thread: (t, o) => M0(t, o, { at: { yaw: 22 }, pitch: 6, legs: { L: { hip: 2, knee: 3 }, R: { hip: -2, knee: 6 } }, head: { yaw: 0, tilt: 0, nod: 12 }, hands: { L: { at: [7, 112, 26], pose: "pinch", elbow: -1 }, R: { at: [-7, 114, 24], pose: "pinch", elbow: 1 } }, expr: { lookY: 0.8, brow: 0.2 } }),
   },
   wise: {
@@ -627,8 +666,15 @@ const bdLn = (d, col, w, op) => `<path d="${d}" fill="none" stroke="${col}" stro
 const bdFill = (d, col, op) => `<path d="${d}" fill="${col}"${op != null ? ` opacity="${op}"` : ""}/>`;
 const bdEll = (c, rx, ry, N = 24, a0 = 0, a1 = 360) => Array.from({ length: N }, (_, i) => { const a = (a0 + (a1 - a0) * i / N) * D2R; return [c[0] + Math.cos(a) * rx, c[1] + Math.sin(a) * ry]; });
 const bdSil = (ds, fill, iw) => ds.map((d) => bdLn(d, INK, iw * 2)).join("") + ds.map((d) => bdFill(d, fill)).join("");   // one silhouette: all ink first, then all fills
-const bdLit = (light) => ({ fire: { side: -1, rim: () => M.fireSpill, tint: () => M.fire, ta: 0.16 }, moon: { side: 1, rim: () => M.moonRim, tint: () => M.moon, ta: 0.1 },
-  dawn: { side: -1, rim: () => M.spill, tint: () => M.spill, ta: 0.12 } }[light] ?? { side: -1, rim: () => M.fireSpill, tint: () => M.fire, ta: 0.16 });
+const bdLit = (light) => ({ fire: { side: -1, rim: () => M.fireSpill, tint: () => M.fire, ta: 0.16, rw: 1, wash: 0.6 }, moon: { side: 1, rim: () => M.moonRim, tint: () => M.moon, ta: 0.1, rw: 0.5, wash: 0.1 },
+  dawn: { side: -1, rim: () => M.spill, tint: () => M.spill, ta: 0.12, rw: 0.85, wash: 0.5 } }[light] ?? { side: -1, rim: () => M.fireSpill, tint: () => M.fire, ta: 0.16, rw: 1, wash: 0.6 });
+// the fire side of a round form (ref 5): L = unit vector from the form toward the light, in the form's own space. A warm wash over the lit third (screen blend, flat, hand-cut) + a two-step rim crescent
+// (a wide soft one, a narrow bright one) = the form minus itself shifted away from the light; the ink is re-struck over it.
+const bdWash = (lit, L, c, r) => `<circle cx="${bdr(c[0] + L[0] * r * 0.95)}" cy="${bdr(c[1] + L[1] * r * 0.95)}" r="${bdr(r)}" fill="${lit.tint()}" opacity="${lit.wash}" style="mix-blend-mode:screen"/><circle cx="${bdr(c[0] + L[0] * r * 1.25)}" cy="${bdr(c[1] + L[1] * r * 1.25)}" r="${bdr(r * 0.62)}" fill="${lit.rim()}" opacity="${bdr(lit.wash * 0.75)}" style="mix-blend-mode:screen"/>`;
+function bdRimDir(d, lit, L, wOut, wIn, iw) {
+  const big = `x="-700" y="-400" width="1600" height="1400"`, one = (w, op) => { const id = uid("m"); return `<mask id="${id}" maskUnits="userSpaceOnUse" ${big}><rect ${big} fill="#fff"/><path d="${d}" fill="#000" transform="translate(${bdr(-L[0] * w)},${bdr(-L[1] * w)})"/></mask><path d="${d}" fill="${lit.rim()}" opacity="${op}" mask="url(#${id})"/>`; };
+  return one(wOut, 0.5) + one(wIn, 0.95) + bdLn(d, INK, iw);
+}
 const bdW = (o, inner) => {
   const k = o.k ?? 3, fl = o.flip === -1 ? -1 : 1;
   return toneSvg(`<g transform="translate(${f(o.x ?? 540)},${f(o.y ?? 960)}) rotate(${f(o.rot ?? 0)}) scale(${f(k * fl)},${f(k)})">${inner}</g>`);
@@ -712,6 +758,8 @@ function bdFace(o, iw, lit, t) {
 }
 export function baby(o = {}) {
   const k = o.k ?? 3, iw = 5 / k, lit = bdLit(o.light), t = o.t ?? 0, br = Math.sin(t * Math.PI * 2 / 3.2), bonnet = !!o.bonnet, tap = o.fingerTap;
+  const th0 = (o.rot ?? 0) * D2R, fl0 = o.flip === -1 ? -1 : 1, Lm = [lit.side * Math.cos(th0) / fl0, -lit.side * Math.sin(th0)];   // toward the light, in the baby's own space (lying: the light is on the model's top)
+  const hr = o.headRot ?? (o.rot ? -o.rot * 0.85 : 0), Lh = [Lm[0] * Math.cos(hr * D2R) + Lm[1] * Math.sin(hr * D2R), -Lm[0] * Math.sin(hr * D2R) + Lm[1] * Math.cos(hr * D2R)];
   const reach = cl(o.reach ?? 0, 0, 1), loose = o.wrap === "loose" || reach > 0 || !!tap;
   let s = "";
   // ---- the bundle (blanket): breathes on t
@@ -722,8 +770,8 @@ export function baby(o = {}) {
     + bdFill(bdSm([[-62, 56], [-10, 98], [40, 160], [70, 250], [76, 150], [60, 90], [20, 56]], true, 0.4), M.blanketS, 0.26)       // the wrap flap: one shade patch over the lap
     + bdLn(`M-72,120 Q-30,170 -22,250`, M.blanketS, iw * 0.9, 0.55);
   s += `<g transform="translate(0 ${bdr(-0.5 * br)}) translate(0,40) scale(${bdr(1 + 0.008 * br)},${bdr(1 + 0.018 * br)}) translate(0,-40)">`
-    + LK.paint(B, { id: bid, fill: M.blanket, shade: M.blanketS, side: lit.side, off: 9, ink: iw, seed: 61, kd: 0.3, ten: 0.42, cols: [M.blanketS], np: 2, pa: 0.14, rim: M.fireSpill === lit.rim() ? undefined : lit.rim(), rimW: 2.2,
-      extra: stripe + folds + (o.light === "dawn" || !o.light || o.light === "fire" ? `<path d="${bdSm([[-90, 250], [-90, 400], [-30, 400], [-50, 300], [-72, 250]], true, 0.4)}" fill="${lit.tint()}" opacity="${lit.ta}"/>` : "") }) + `</g>`;
+    + LK.paint(B, { id: bid, fill: M.blanket, shade: M.blanketS, side: lit.side, off: 9, ink: iw, seed: 61, kd: 0.3, ten: 0.42, cols: [M.blanketS], np: 2, pa: 0.14, 
+      extra: stripe + folds + bdWash(lit, Lm, [0, 190], 120) + (o.light === "dawn" || !o.light || o.light === "fire" ? `<path d="${bdSm([[-90, 250], [-90, 400], [-30, 400], [-50, 300], [-72, 250]], true, 0.4)}" fill="${lit.tint()}" opacity="${lit.ta}"/>` : "") }) + bdRimDir(bd, lit, Lm, 5 + 8 * lit.rw, 2.4 + 2.4 * lit.rw, iw) + `</g>`;
   // ---- the free arm + hand (screen-right), drawn over the bundle
   const arm = () => {
     const S = [50, 86], wr = tap ? [32, 134] : [lerp(34, 86, reach) + 0, lerp(128, 54, reach)], elb = tap ? [60, 122] : [lerp(66, 80, reach), lerp(112, 78, reach)];
@@ -743,9 +791,9 @@ export function baby(o = {}) {
   const hid = uid("h"), ears = [-1, 1].map((sx) => LK.paint(bdEll([sx * 49.5, 7], 6.5, 8.6, 12), { id: uid("r"), fill: M.bSkin, shade: M.bCheek, side: -sx, off: 1.6, ink: iw * 0.8, seed: 71 + sx, kd: 0.3 })).join("");
   const rim = lit.rim();
   const face = bdFace(o, iw, lit, t);
-  let h = (bonnet ? "" : ears) + LK.paint(head, { id: hid, fill: M.bSkin, shade: mix(M.bSkin, M.bCheek, 0.55), side: lit.side, off: 6, ink: iw * 1.1, seed: 31, kd: 0.3, rim, rimW: 1.8, cols: [M.bCheek], np: 1, pa: 0.12, extra: face });
+  let h = (bonnet ? "" : ears) + LK.paint(head, { id: hid, fill: M.bSkin, shade: mix(M.bSkin, M.bCheek, 0.55), side: lit.side, off: 6, ink: iw * 1.1, seed: 31, kd: 0.3, cols: [M.bCheek], np: 1, pa: 0.12, extra: face + bdWash(lit, Lh, [0, 4], 58) }) + bdRimDir(bdSm(head, true, 0.5), lit, Lh, 4 + 5 * lit.rw, 2 + 1.8 * lit.rw, iw * 1.1);
   const curl = bonnet ? bdCurl([-15, -29], 0.62, iw) : bdCurl([-21, -38], 1.0, iw);
-  const hr = o.headRot ?? (o.rot ? -o.rot * 0.85 : 0), hg = (x) => hr ? `<g transform="rotate(${f(hr)})">${x}</g>` : x;   // lying (rot -90): the head stays near upright, as in ref 5
+  const hg = (x) => hr ? `<g transform="rotate(${f(hr)})">${x}</g>` : x;   // lying (rot -90): the head stays near upright, as in ref 5
   s = s + (loose ? arm() : "")                                                                      // bundle then arm, then the collar/head
     + (bonnet ? hg(bdBonnetBack(iw, lit)) : bdLn(`M-44,50 Q0,64 44,50`, M.blanketS, 12, 0.9) + bdLn(`M-46,46 Q0,66 46,46`, INK, iw * 1.0, 0.9))
     + hg(h + (bonnet ? curl + bdBonnetFront(iw, lit) + bdBow(iw) : curl));
@@ -754,108 +802,139 @@ export function baby(o = {}) {
 
 // ---------------------------------------------------------------- dog (cm, y up in the tables, converted to svg y down by dY)
 const dY = (pts) => pts.map(([x, y]) => [x, -y]);
-const bdDogCol = () => ({ blk: mix(INK, M.wallS, 0.1), blkS: mix(INK, M.wallS, 0.04), blkL: mix(INK, M.wallS, 0.34), wht: mix(M.frost, M.linen, 0.45), whtS: mix(M.frost, M.linenS, 0.5), rope: M.blanket, ropeS: M.blanketS });
-function bdSpikes(base, iw, col, seed) {   // 9 SEPARATE hackle spikes: each [x, y, lean deg, height] with its own base and ink
-  return base.map(([x, y, lean, h], i) => { const a = lean * D2R, tip = [x + Math.sin(a) * h, -y - Math.cos(a) * h], w = 1.7 + hash(seed + i) * 0.6;
-    const d = `M${bdr(x - w)},${bdr(-y + 1)} Q${bdr(x - w * 0.2 + Math.sin(a) * h * 0.5)},${bdr(-y - h * 0.5)} ${bdP(tip)} Q${bdr(x + w * 0.5 + Math.sin(a) * h * 0.4)},${bdr(-y - h * 0.3)} ${bdr(x + w)},${bdr(-y + 1)}Z`;
+const bdDogCol = () => ({ blk: mix(INK, M.wallS, 0.1), blkS: mix(INK, M.wallS, 0.04), blkL: mix(INK, M.wallS, 0.34), wht: mix(M.lace, M.linen, 0.45), whtS: mix(M.linenS, M.linen, 0.4), rope: M.blanket, ropeS: M.blanketS, gum: mix(INK, M.bCheek, 0.55) });
+function bdSpikes(base, iw, col, seed) {   // 9 SEPARATE raised hackle tufts: each [x, y, lean deg, height] with its own base, a slight curve and its own ink
+  return base.map(([x, y, lean, h], i) => { const a = lean * D2R, sx = Math.sin(a), tip = [x + sx * h, -y - Math.cos(a) * h], w = 2.3 + hash(seed + i) * 0.7;
+    const d = `M${bdr(x - w)},${bdr(-y + 1.2)} Q${bdr(x - w * 0.3 + sx * h * 0.45)},${bdr(-y - h * 0.55)} ${bdP(tip)} Q${bdr(x + w * 0.6 + sx * h * 0.3)},${bdr(-y - h * 0.25)} ${bdr(x + w)},${bdr(-y + 1.2)}Z`;
     return bdLn(d, INK, iw * 1.6) + bdFill(d, col); }).join("");
 }
 function bdTeeth(pts, iw, col) { return pts.map(([x, y, w, h]) => `<path d="M${bdr(x - w / 2)},${bdr(y)} L${bdr(x + w / 2)},${bdr(y)} L${bdr(x + w * 0.1)},${bdr(y + h)}Z" fill="${col}" stroke="${INK}" stroke-width="${bdr(iw * 0.55 * 100) / 100}" stroke-linejoin="round"/>`).join(""); }
+// a closed polygon (y up) resampled every `step` cm with every other point pushed out along the normal: a fur edge of soft tufts
+function dgFringe(pts, step, depth, seed) {
+  const n = pts.length, L = pts.map((a, i) => Math.hypot(pts[(i + 1) % n][0] - a[0], pts[(i + 1) % n][1] - a[1])), per = L.reduce((m, v) => m + v, 0), N = Math.max(8, Math.round(per / step));
+  const cx = pts.reduce((m, p) => m + p[0], 0) / n, cy = pts.reduce((m, p) => m + p[1], 0) / n, out = []; let i = 0, acc = 0;
+  for (let k = 0; k < N; k++) {
+    const s = per * k / N; while (acc + L[i] < s) { acc += L[i]; i = (i + 1) % n; }
+    const a = pts[i], b = pts[(i + 1) % n], u = (s - acc) / (L[i] || 1), p = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], tl = L[i] || 1;
+    let nx = (b[1] - a[1]) / tl, ny = -(b[0] - a[0]) / tl; if (nx * (p[0] - cx) + ny * (p[1] - cy) < 0) { nx = -nx; ny = -ny; }
+    const d = k % 2 ? depth * (0.75 + 0.5 * hash(seed + k)) : -depth * 0.3; out.push([p[0] + nx * d, p[1] + ny * d]);
+  }
+  return out;
+}
+const dgInset = (pts, s, dx = 0, dy = 0) => { const cx = pts.reduce((m, p) => m + p[0], 0) / pts.length, cy = pts.reduce((m, p) => m + p[1], 0) / pts.length; return pts.map(([x, y]) => [cx + (x - cx) * s + dx, cy + (y - cy) * s + dy]); };
+const dgSock = (x0, x1, yt, n = 3) => { const pts = [[x0, -1], [x0, yt]]; for (let i = 0; i < n; i++) { pts.push([lerp(x0, x1, (i + 0.5) / n), yt + 2.4]); if (i < n - 1) pts.push([lerp(x0, x1, (i + 1) / n), yt - 0.2]); } pts.push([x1, yt], [x1, -1]); return pts; };
+// the white ruff: a fringed back layer in the shade tone, a lighter front layer pushed toward the light, a few combed strokes; drawn over the body, outside its clip
+function dgRuff(poly, iw, C, lit, seed) {
+  const back = bdSm(dY(dgFringe(poly, 5.2, 2.2, seed)), true, 0.4), front = bdSm(dY(dgFringe(dgInset(poly, 0.8, lit.side * 1.4, 0.8), 4.6, 1.8, seed + 40)), true, 0.4);
+  let s = bdLn(back, INK, iw * 1.7) + bdFill(back, C.whtS) + bdFill(front, C.wht) + bdFill(front, lit.tint(), lit.ta * 0.5);
+  const inner = dgInset(poly, 0.7), cx = inner.reduce((m, p) => m + p[0], 0) / inner.length, cy = inner.reduce((m, p) => m + p[1], 0) / inner.length;
+  inner.forEach(([x, y], i) => { if (i % 2) return; const tx = lerp(x, cx, 0.3), ty = lerp(y, cy, 0.3); s += bdLn(`M${bdP([x, -y])} Q${bdP([(x + tx) / 2 + 0.8, -(y + ty) / 2])} ${bdP([tx, -ty])}`, C.whtS, iw * 0.65, 0.7); });
+  return s;
+}
 export function dog(o = {}) {
-  const k = o.k ?? 4, iw = 5 / k, pose = o.pose ?? "lie", lit = bdLit(o.light), t = o.t ?? 0, C = bdDogCol(), br = Math.sin(t * Math.PI * 2 / 3.0);
+  const k = o.k ?? 4, iw = 5 / k, pose = o.pose === "stand" ? "growl" : (o.pose ?? "lie"), lit = bdLit(o.light), t = o.t ?? 0, C = bdDogCol(), br = Math.sin(t * Math.PI * 2 / 3.0);
   const tr = pose === "cower" ? { x: 0.32 * Math.sin(t * 61), y: 0.22 * Math.sin(t * 47 + 1) } : { x: 0, y: 0 };
   const P = {};   // pose tables (cm, y up): body parts as point lists; white patches; head details
-  if (pose === "stand" || pose === "growl") {
-    P.torso = [[26, 50], [14, 51], [-4, 49], [-22, 47], [-34, 44], [-41, 36], [-39, 28], [-28, 26], [-14, 29], [0, 27], [14, 24], [24, 25], [29, 33], [30, 44]];
-    P.neck = [[8, 54], [26, 58], [44, 50], [49, 35], [37, 22], [18, 27]];
-    P.head = [[41, 49], [50, 51], [59, 44], [67, 39.5], [70, 36], [67, 32.5], [58, 32.5], [49, 32], [41, 37]];
-    P.legs = [[[14, 33], [24, 33], [23, 15], [24.5, 5], [26, 0], [16, 0], [14.5, 5], [15.5, 15]], [[-27, 31], [-40, 33], [-42, 18], [-38, 12], [-38, 3], [-40, 0], [-30, 0], [-30, 4], [-31, 13], [-27, 20]]];
-    P.far = [[[22, 33], [31, 31], [30, 15], [31, 5], [32.5, 0], [24, 0], [22.5, 5], [23.5, 15]].map(([x, y]) => [x - 1, y]), [[-18, 31], [-30, 33], [-31, 18], [-27, 12], [-27, 3], [-29, 0], [-20, 0], [-19, 4], [-20, 13], [-18, 20]]];
-    P.tail = [[-39, 40], [-47, 33], [-52, 21], [-53, 9], [-51, 5]];
-    P.ear = [[46, 49], [38, 58], [41, 60], [44, 57], [47, 59], [50, 51]];     // torn: a bite out of the tip
-    P.earFar = [[43, 50], [36, 56], [41, 54]];
-    P.eye = [53.5, 43.5]; P.nose = [68.5, 37]; P.collar = [[30, 51], [42, 46]]; P.ruff = [[33, 47], [45, 44], [47, 33], [37, 27], [27, 29], [22, 38]]; P.blaze = [[48, 51], [60, 43], [68, 39], [66, 41], [57, 46], [50, 51]];
-    P.socks = [[[14, 13], [25, 13], [26, 0], [14, 0]], [[-43, 12], [-29, 12], [-29, 0], [-42, 0]], [[22, 13], [33, 13], [33, 0], [22, 0]], [[-32, 12], [-18, 12], [-18, 0], [-32, 0]]];
-    P.tip = [[-56, 12], [-48, 12], [-47, 0], [-56, 0]];
-    P.spikes = Array.from({ length: 9 }, (_, i) => [24 - i * 5.6, 52 - Math.abs(i - 2) * 0.5 - (i > 3 ? (i - 3) * 0.5 : 0), 18 - i * 2.5, 4.4 + hash(70 + i) * 2.4]);
-    P.lipUp = pose === "growl";
+  if (pose === "growl") {   // a Kerry farm collie stalking: back level, shoulders braced, head carried LOW and forward, ears flat back, upper lip hauled up off the teeth, a short tail hung low
+    const hs = (x) => 16 * cl((14 - x) / 28, 0, 1), H = (pts) => pts.map(([x, y]) => [x + hs(x), y]);   // the hind end pulled in: a 58 cm body, not a dachshund
+    P.torso = H([[30, 49], [16, 50.5], [0, 50], [-16, 48.5], [-30, 46.5], [-41, 42], [-47, 34], [-45, 29], [-34, 29], [-20, 30], [-6, 28.5], [8, 26], [22, 25], [32, 28], [37, 34], [36, 43]]);
+    P.neck = [[22, 50], [36, 49], [47, 41], [53, 32], [51, 26], [44, 24], [36, 26], [28, 32]];
+    P.head = [[48, 36], [53, 40.5], [59, 41.5], [63.5, 37.5], [69, 33], [75, 29.5], [78.5, 27.5], [78.5, 25.2], [75, 24.4], [69, 25.4], [63, 26.2], [57, 26.6], [51, 27.5], [47.5, 30]];
+    P.jaw = [[50, 26], [58, 24.5], [66, 22.5], [72.5, 20.5], [73, 18.5], [67.5, 17.5], [60, 18], [53, 20], [48.5, 23]];
+    P.mouth = [[51, 27.4], [57, 26.6], [63, 26.2], [69, 25.4], [75, 24.4], [77, 22.4], [73, 20.8], [66, 22.6], [58, 24.6], [51, 26.2]];
+    const fore = [[22, 36], [35, 37], [36, 24], [35, 13], [36.5, 6], [40, 2], [39, 0], [27, 0], [27, 3], [28.5, 7], [26.5, 14], [25.5, 25]];
+    P.legs = [fore, H([[-22, 38], [-40, 39], [-47, 30], [-44, 19], [-46, 10], [-44, 3], [-39, 0], [-30, 0], [-30, 2.5], [-37, 5], [-37, 12], [-34, 21], [-27, 28]])];
+    P.far = [fore.map(([x, y]) => [x + 9, y - (y > 30 ? 2 : 0)]), P.legs[1].map(([x, y]) => [x + 8, y - (y > 30 ? 2 : 0)])];
+    P.tail = H([[-46, 41], [-53, 38], [-58, 30], [-60, 20], [-57, 11]]);
+    P.ear = [[53, 40.5], [48, 45.5], [41, 46.5], [36, 45], [38.5, 43], [35, 41.6], [41, 38.8], [47, 38.6]];     // laid flat back along the neck, torn: a bite out of its tip
+    P.earFar = [[50, 37], [44, 40.5], [40, 38.5]];
+    P.eye = [58.6, 34.6]; P.nose = [78, 27.2]; P.collar = [[46.5, 41.6], [45.2, 24.4]];
+    P.ruff = [[30, 50], [40, 49], [47, 42], [51, 32], [49, 24], [44, 16], [38, 12], [34, 16], [29, 12], [25, 19], [22, 30], [24, 42]];
+    P.blaze = [[57, 41], [63.5, 38.4], [69, 34.3], [76, 30.4], [79, 28.8], [78, 28], [72, 30.6], [67, 33.8], [62, 36.4], [56, 38.2]];
+    P.socks = [dgSock(26.5, 41, 12.5), dgSock(-31, -13, 10.5), dgSock(35.5, 50, 12.5), dgSock(-23, -5, 10.5)];
+    P.tip = H([[-64, 15], [-53, 15], [-53, 4], [-64, 4]]);
+    P.spikes = Array.from({ length: 9 }, (_, i) => [36 - i * 4.2, 49.4 + (i < 2 ? -0.4 : 0.4), 30 - i * 3, 2.4 + hash(70 + i) * 1.6]);
   } else if (pose === "cower") {
     P.torso = [[22, 27], [10, 29], [-6, 28], [-22, 25], [-34, 20], [-40, 11], [-34, 2], [-12, 0], [8, 0], [22, 3], [30, 11], [30, 20]];
     P.neck = [[14, 28], [30, 30], [42, 24], [44, 12], [34, 5], [20, 10]];
     P.head = [[36, 24], [45, 25], [53, 18], [60, 11], [62, 6], [59, 2.5], [50, 2], [42, 3], [35, 9]];
-    P.legs = [[[16, 12], [46, 9], [50, 4], [50, 0], [18, 0]], [[-28, 18], [-40, 14], [-36, 2], [-30, 0], [-16, 0], [-14, 6], [-22, 14]]];
-    P.far = [[[22, 9], [52, 7], [56, 3], [56, 0], [24, 0]].map(([x, y]) => [x + 2, y]), [[-14, 14], [-24, 12], [-22, 2], [-14, 0], [-4, 0], [-4, 6]]];
+    P.legs = [[[16, 12], [46, 11], [50, 6], [50, 0], [18, 0]], [[-28, 18], [-40, 14], [-36, 2], [-30, 0], [-16, 0], [-14, 6], [-22, 14]]];
+    P.far = [[[24, 11], [52, 9], [56, 4], [56, 0], [26, 0]], [[-14, 14], [-24, 12], [-22, 2], [-14, 0], [-4, 0], [-4, 6]]];
     P.tail = [[-39, 8], [-36, 3], [-27, 0], [-20, 1]];
     P.ear = [[38, 26], [28, 27], [24, 23], [29, 20], [33, 18], [37, 19]];     // pinned flat back, torn at the end
     P.earFar = [[34, 22], [26, 22], [30, 18]];
-    P.eye = [45, 17.5]; P.nose = [60.5, 6.5]; P.collar = [[27, 31], [38, 23]]; P.ruff = [[30, 28], [40, 24], [43, 12], [34, 6], [24, 8], [20, 18]]; P.blaze = [[43, 25], [53, 18], [61, 10], [58, 13], [50, 20], [44, 25]];
-    P.socks = [[[34, 8], [50, 8], [52, 0], [34, 0]], [[-30, 6], [-14, 6], [-14, 0], [-30, 0]], [[40, 7], [58, 7], [58, 0], [40, 0]], [[-12, 6], [-3, 6], [-3, 0], [-12, 0]]];
+    P.eye = [45, 17.5]; P.nose = [60.5, 6.5]; P.collar = [[27, 29], [36, 20]]; P.ruff = [[30, 28], [40, 24], [43, 12], [38, 7], [32, 11], [26, 8], [20, 18]]; P.blaze = [[43, 25], [53, 18], [61, 10], [58, 13], [50, 20], [44, 25]];
+    P.socks = [dgSock(34, 52, 8, 3), dgSock(-30, -14, 6, 3), dgSock(40, 58, 7, 3), dgSock(-12, -3, 6, 2)];
     P.tip = [[-26, 4], [-18, 4], [-18, -1], [-26, -1]];
-    P.spikes = Array.from({ length: 9 }, (_, i) => [26 - i * 6.2, 29 - i * 0.55 - (i > 5 ? (i - 5) * 0.6 : 0), 22 - i * 5, 4 + hash(90 + i) * 2.4]);
+    P.spikes = Array.from({ length: 9 }, (_, i) => [26 - i * 6.2, 29 - i * 0.55 - (i > 5 ? (i - 5) * 0.6 : 0), 22 - i * 5, 2.6 + hash(90 + i) * 1.6]);
   } else {   // lie
     P.torso = [[20, 33], [4, 33], [-14, 31], [-28, 28], [-38, 20], [-41, 10], [-35, 2], [-12, 0], [10, 0], [22, 5], [27, 16], [26, 27]];
     P.neck = [[12, 35], [28, 35], [47, 27], [48, 12], [30, 8], [16, 14]];
     P.head = [[40, 24], [50, 26], [58, 18], [65, 12.5], [68, 9], [65, 5.5], [56, 4.5], [48, 5], [41, 10]];
-    P.legs = [[[12, 12], [50, 9], [56, 5], [56, 0], [14, 0]], [[-25, 22], [-38, 14], [-34, 2], [-22, 0], [-8, 0], [-6, 6], [-18, 16]]];
-    P.far = [[[16, 9], [54, 7], [60, 3], [60, 0], [18, 0]]];
+    P.legs = [[[12, 12], [50, 10], [56, 6], [56, 0], [14, 0]], [[-25, 22], [-38, 14], [-34, 2], [-22, 0], [-8, 0], [-6, 6], [-18, 16]]];
+    P.far = [[[16, 10], [54, 8], [60, 4], [60, 0], [18, 0]]];
     P.tail = [[-40, 12], [-49, 7], [-51, 1], [-44, -2], [-34, 0]];
     P.ear = [[41, 25], [32, 27], [28, 21], [31, 17], [35, 20], [37, 17], [41, 18]];   // relaxed, down-back; the torn tip
     P.earFar = [[38, 23], [31, 22], [33, 17]];
-    P.eye = [52, 17]; P.nose = [66.5, 10.5]; P.collar = [[27, 36], [40, 22]]; P.ruff = [[29, 33], [42, 26], [44, 12], [33, 8], [22, 12], [20, 26]]; P.blaze = [[50, 26], [58, 18], [66, 12], [63, 15], [55, 21], [50, 26]];
-    P.socks = [[[34, 8], [58, 8], [58, 0], [34, 0]], [[-30, 6], [-8, 6], [-8, 0], [-30, 0]], [[40, 8], [62, 8], [62, 0], [40, 0]]];
+    P.eye = [52, 17]; P.nose = [66.5, 10.5]; P.collar = [[30, 34], [38, 21]]; P.ruff = [[29, 33], [42, 27], [45, 15], [40, 8], [34, 12], [28, 7], [21, 14], [20, 26]]; P.blaze = [[50, 26], [58, 18], [66, 12], [63, 15], [55, 21], [50, 26]];
+    P.socks = [dgSock(34, 58, 8, 4), dgSock(-30, -8, 6, 3), dgSock(40, 62, 8, 4)];
     P.tip = [[-52, 4], [-44, 4], [-44, -3], [-52, -3]];
     P.spikes = [];
   }
   const sm = (pts, closed = true, ten = 0.4) => bdSm(dY(pts), closed, ten);
-  const tailD = bdSm(LK.taperPts(dY(P.tail), 3.5, pose === "cower" ? 4.2 : 6.6, pose === "cower" ? 0.6 : 2.2, 21), true, 0.4);
-  const frontParts = [sm(P.torso, true, 0.45), sm(P.neck, true, 0.45), sm(P.head, true, 0.4), ...P.legs.map((l) => sm(l, true, 0.28)), tailD];
-  const backParts = [...P.far.map((l) => sm(l, true, 0.28)), sm(P.earFar, true, 0.4)];
-  const earD = sm(P.ear, true, 0.3), cid = uid("d"), side = lit.side;
+  const tailD = pose === "growl" ? bdSm(dY(dgFringe(LK.taperPts(P.tail, 4.4, 8.2, 2.6, 21), 3.6, 1.7, 33)), true, 0.35) : bdSm(LK.taperPts(dY(P.tail), 3.5, pose === "cower" ? 4.2 : 6.6, pose === "cower" ? 0.6 : 2.2, 21), true, 0.4);
+  const legT = (l) => sm(l, true, 0.32);
+  const mouthD = P.mouth ? sm(P.mouth, true, 0.3) : null;
+  const frontParts = [sm(P.torso, true, 0.45), sm(P.neck, true, 0.45), sm(P.head, true, 0.4), ...(P.jaw ? [sm(P.jaw, true, 0.4)] : []), ...(mouthD ? [mouthD] : []), ...P.legs.map(legT), tailD];
+  const backParts = [...P.far.map(legT), sm(P.earFar, true, 0.4)];
+  const earD = sm(P.ear, true, 0.3), cid = uid("d"), side = lit.side, ns = P.socks.slice(0, 2), fs = P.socks.slice(2);
   const clip = `<clipPath id="${cid}">${frontParts.map((d) => `<path d="${d}"/>`).join("")}</clipPath>`;
-  const whites = [sm(P.ruff, true, 0.45), sm(P.blaze, true, 0.3), ...P.socks.map((p) => sm(p, true, 0.2)), sm(P.tip, true, 0.2)];
+  const whites = [sm(P.blaze, true, 0.3), ...(P.jaw ? [sm(P.jaw, true, 0.4)] : []), ...ns.map((p) => sm(p, true, 0.2)), sm(P.tip, true, 0.2)];
   const breathY = pose === "lie" ? 0.28 * br : pose === "growl" ? 0.18 * br : 0;
   let s = "";
   // far legs + far ear first (a touch darker), then ONE silhouette of the near parts
   const cid2 = uid("d");
-  s += bdSil(backParts, C.blkS, iw) + `<clipPath id="${cid2}">${backParts.slice(0, -1).map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${cid2})">${P.socks.slice(P.far.length === 2 ? 2 : 2).map((p) => bdFill(sm(p, true, 0.2), C.whtS)).join("")}</g>`;
+  s += bdSil(backParts, C.blkS, iw) + `<clipPath id="${cid2}">${backParts.slice(0, -1).map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${cid2})">${fs.map((p) => bdFill(sm(p, true, 0.2), C.whtS)).join("")}</g>`;
   s += `<g transform="translate(${bdr(tr.x)} ${bdr(tr.y + breathY)})">`;
   s += bdSil(frontParts, C.blk, iw) + clip;
   s += `<g clip-path="url(#${cid})">` + frontParts.map((d) => bdFill(d, C.blkL)).join("").replace(/<path /g, `<path transform="translate(${side * 2.2} ${-0.8})" `);
-  // shade: redraw the union in the shade colour on the far side, then the lit shape pushed toward the light
   s += whites.map((d) => bdFill(d, C.wht)).join("") + whites.map((d) => bdFill(d, C.whtS, 0.5)).join("").replace(/<path /g, `<path transform="translate(${-side * 2.6} 1)" `);
   s += frontParts.map((d) => bdFill(d, lit.tint(), lit.ta * 0.7)).join("").replace(/<path /g, `<path transform="translate(${side * 2.2} ${-0.8})" `);
   s += `</g>`;
-  // coat marks: a few hair strokes on the flank, the white ruff's scalloped edge, ink on the white patches
-  let mk = ""; for (let i = 0; i < 5; i++) { const x = -26 + i * 9 + hash(110 + i) * 3, y = -(pose === "lie" ? 18 : pose === "cower" ? 14 : 38) + hash(120 + i) * 6; mk += bdLn(`M${bdr(x)},${bdr(y)} q2.4,${bdr(2.4 + hash(130 + i) * 2)} ${bdr(0.6)},4.6`, C.blkL, iw * 0.7, 0.55); }
+  // coat marks: a few hair strokes on the flank
+  let mk = ""; for (let i = 0; i < 5; i++) { const x = -26 + i * 9 + hash(110 + i) * 3, y = -(pose === "lie" ? 18 : pose === "cower" ? 14 : 36) + hash(120 + i) * 6; mk += bdLn(`M${bdr(x)},${bdr(y)} q2.4,${bdr(2.4 + hash(130 + i) * 2)} ${bdr(0.6)},4.6`, C.blkL, iw * 0.7, 0.55); }
   s += `<g clip-path="url(#${cid})">${mk}</g>`;
-  s += whites.slice(0, 1).map((d) => bdLn(d, C.whtS, iw * 0.8, 0.5)).join("");
-  // rope collar: a band across the neck with twisted-rope ticks and a knot with two ends
-  const [ca, cb] = P.collar, cd = [cb[0] - ca[0], cb[1] - ca[1]], cl2 = Math.hypot(cd[0], cd[1]), cn = [cd[1] / cl2, cd[0] / cl2];
-  const band = [[ca[0] - 1.2, -ca[1] + 0.6], [cb[0] - 1.2, -cb[1] - 0.2], [cb[0] + 1.4, -cb[1] - 0.4], [ca[0] + 1.4, -ca[1] + 0.4]];
-  s += bdLn(bdPoly(band), INK, iw * 2.2) + bdFill(bdPoly(band), C.rope);
-  for (let i = 1; i < 6; i++) { const u = i / 6, x = lerp(ca[0], cb[0], u), y = -lerp(ca[1], cb[1], u); s += bdLn(`M${bdr(x - 0.5)},${bdr(y + 1.2)} l1.8,-2.4`, INK, iw * 0.6, 0.8); }
-  const kn = [lerp(ca[0], cb[0], 0.28) + 0.5, -lerp(ca[1], cb[1], 0.28) + 2.4];
-  s += bdLn(`M${bdP(kn)} q-1,5 -3,7 M${bdP(kn)} q1.4,4.6 2.4,6.4`, INK, iw * 1.7) + bdLn(`M${bdP(kn)} q-1,5 -3,7 M${bdP(kn)} q1.4,4.6 2.4,6.4`, C.rope, iw * 0.9)
-    + `<circle cx="${bdr(kn[0])}" cy="${bdr(kn[1])}" r="1.8" fill="${C.rope}" stroke="${INK}" stroke-width="${bdr(iw * 0.9 * 100) / 100}"/>`;
+  if (mouthD) s += bdFill(mouthD, mix(INK, M.chMouth, 0.55));
+  // the white ruff: fringed layers over the neck and chest
+  s += dgRuff(P.ruff, iw, C, lit, pose === "growl" ? 11 : pose === "cower" ? 13 : 15);
+  // soft rope collar: a thin rope bowed round the neck over the ruff, twist ticks, a loose knot with two short ends
+  { const [ca, cb] = P.collar, mid = [(ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2], dx = cb[0] - ca[0], dy = cb[1] - ca[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx < 0) { nx = -nx; ny = -ny; }
+    const cc = [mid[0] + nx * 3.4, mid[1] + ny * 3.4], B = (u) => [(1 - u) ** 2 * ca[0] + 2 * (1 - u) * u * cc[0] + u * u * cb[0], (1 - u) ** 2 * ca[1] + 2 * (1 - u) * u * cc[1] + u * u * cb[1]], dd = `M${bdP([ca[0], -ca[1]])} Q${bdP([cc[0], -cc[1]])} ${bdP([cb[0], -cb[1]])}`;
+    s += bdLn(dd, INK, 2.4 + iw * 1.8) + bdLn(dd, C.rope, 2.4);
+    for (let i = 1; i < 7; i++) { const p = B(i / 7); s += bdLn(`M${bdr(p[0] - 0.7)},${bdr(-p[1] + 1.1)} l1.4,-2.2`, C.ropeS, iw * 0.55, 0.9); }
+    const kn = B(0.8), kd = `M${bdP([kn[0], -kn[1]])} q-0.6,3.4 -2.2,5.2 M${bdP([kn[0], -kn[1]])} q1.4,3.2 1.6,5.6`;
+    s += bdLn(kd, INK, 1.2 + iw * 1.6) + bdLn(kd, C.rope, 1.2) + `<circle cx="${bdr(kn[0])}" cy="${bdr(-kn[1])}" r="1.7" fill="${C.rope}" stroke="${INK}" stroke-width="${bdr(iw * 0.9 * 100) / 100}"/>`; }
   // torn ear (near): over the head silhouette
-  s += bdLn(earD, INK, iw * 2) + bdFill(earD, C.blk) + bdFill(earD, lit.tint(), lit.ta * 0.7) + bdLn(bdSm(dY([P.ear[1], lerp2(P.ear[1], P.ear[4], 0.5, 0.3), P.ear[4]]), false, 0.5), C.blkL, iw * 0.8, 0.6);
+  s += bdLn(earD, INK, iw * 2) + bdFill(earD, mix(C.blk, C.blkL, 0.45)) + bdFill(earD, lit.tint(), lit.ta * 0.7) + bdLn(bdSm(dY([P.ear[1], lerp2(P.ear[1], P.ear[4], 0.5, 0.3), P.ear[4]]), false, 0.5), C.blkL, iw * 0.8, 0.6);
   // hackles
-  if (P.spikes.length) { const jx = pose === "cower" ? 0.22 * Math.sin(t * 53) : 0; s += bdSpikes(P.spikes.map(([x, y, l, h], i) => [x + (i % 2 ? jx : -jx), y, l, h]), iw, C.blk, 150); }
+  if (P.spikes.length) { const jx = pose === "cower" ? 0.22 * Math.sin(t * 53) : 0; s += bdSpikes(P.spikes.map(([x, y, l, h], i) => [x + (i % 2 ? jx : -jx), y, l, h]), iw, C.blkL, 150); }
   // face: eye, nose, mouth
   const e = P.eye, ey = -e[1];
   if (pose === "cower") {   // the white of the eye: a wide eye, the dark iris pulled to the lower-front corner
     s += `<ellipse cx="${bdr(e[0])}" cy="${bdr(ey)}" rx="3.6" ry="2.9" fill="${C.wht}" stroke="${INK}" stroke-width="${bdr(iw * 0.9 * 100) / 100}"/><ellipse cx="${bdr(e[0] + 1.3)}" cy="${bdr(ey + 0.7)}" rx="1.7" ry="1.9" fill="${M.bEye}"/><circle cx="${bdr(e[0] + 2)}" cy="${bdr(ey + 0.1)}" r="0.7" fill="${M.lace}"/>`;
   } else if (pose === "lie") {
     s += `<path d="M${bdr(e[0] - 3.2)},${bdr(ey + 0.2)} Q${bdr(e[0])},${bdr(ey + 2.6)} ${bdr(e[0] + 3.2)},${bdr(ey - 0.2)}" fill="none" stroke="${M.bEye}" stroke-width="${bdr(iw * 1.1 * 100) / 100}" stroke-linecap="round"/><path d="M${bdr(e[0] - 3.2)},${bdr(ey + 0.2)} Q${bdr(e[0])},${bdr(ey + 2.6)} ${bdr(e[0] + 3.2)},${bdr(ey - 0.2)}" fill="none" stroke="${C.wht}" stroke-width="${bdr(iw * 0.35 * 100) / 100}" opacity="0.5" transform="translate(0 0.9)"/>`;
-  } else {
-    s += `<ellipse cx="${bdr(e[0])}" cy="${bdr(ey)}" rx="3.3" ry="2.1" fill="${M.bEye}" stroke="${INK}" stroke-width="${bdr(iw * 0.7 * 100) / 100}"/><circle cx="${bdr(e[0] + 0.9)}" cy="${bdr(ey - 0.6)}" r="0.65" fill="${M.lace}"/><path d="M${bdr(e[0] - 4)},${bdr(ey - 3.8)} Q${bdr(e[0])},${bdr(ey - 1.6)} ${bdr(e[0] + 4.4)},${bdr(ey - 3)}" fill="none" stroke="${INK}" stroke-width="${bdr(iw * 1.2 * 100) / 100}" stroke-linecap="round"/>`;
+  } else {   // growl: a narrowed almond under a hard brow, the glint low
+    s += `<path d="M${bdr(e[0] - 3.4)},${bdr(ey + 0.9)} Q${bdr(e[0])},${bdr(ey - 2.1)} ${bdr(e[0] + 3.8)},${bdr(ey + 0.3)} Q${bdr(e[0] + 0.4)},${bdr(ey + 1.7)} ${bdr(e[0] - 3.4)},${bdr(ey + 0.9)}Z" fill="${M.bEye}" stroke="${INK}" stroke-width="${bdr(iw * 0.8 * 100) / 100}" stroke-linejoin="round"/><circle cx="${bdr(e[0] + 1.2)}" cy="${bdr(ey - 0.1)}" r="0.7" fill="${M.lace}"/>`
+      + bdLn(`M${bdr(e[0] - 4.2)},${bdr(ey - 3.4)} Q${bdr(e[0])},${bdr(ey - 2.8)} ${bdr(e[0] + 4.8)},${bdr(ey - 0.4)}`, INK, iw * 1.5);
   }
-  s += `<ellipse cx="${bdr(P.nose[0])}" cy="${bdr(-P.nose[1])}" rx="2.6" ry="2.1" fill="${INK}"/><circle cx="${bdr(P.nose[0] + 0.5)}" cy="${bdr(-P.nose[1] - 0.7)}" r="0.6" fill="${C.whtS}" opacity="0.7"/>`;
-  if (pose === "growl") {   // the lip hauled up: the upper lip a wavy line back from the nose, a row of 5 teeth under it, the dark of the mouth between
-    s += `<path d="M62,-33.5 Q58,-31.5 54,-33 L50,-32.6 L55,-35.4 Q60,-36.4 65,-35.2Z" fill="${mix(INK, M.bCheek, 0.5)}"/>`
-      + bdTeeth([[64, -35.1, 2.4, 3.2], [61.2, -35.5, 1.7, 2.2], [58.6, -35.2, 1.7, 2.2], [56.2, -34.9, 1.7, 2.2], [53.4, -34.7, 1.9, 2.4]], iw, C.wht)
-      + bdLn(`M69.5,-35.2 Q66,-37.6 61,-37.2 Q56,-36.6 50.6,-34.4`, INK, iw * 1.1) + bdLn(`M68,-39.5 q-3,1.4 -5.6,1.2 M63.6,-40.6 q-2.4,1.6 -4.4,1.8`, C.blkL, iw * 0.7, 0.7)   // the muzzle wrinkled over the nose
-      + bdLn(`M69,-33.2 Q61,-31.2 50,-32.4`, INK, iw * 1.0);
+  s += `<ellipse cx="${bdr(P.nose[0])}" cy="${bdr(-P.nose[1])}" rx="2.8" ry="2.3" fill="${INK}"/><circle cx="${bdr(P.nose[0] + 0.6)}" cy="${bdr(-P.nose[1] - 0.8)}" r="0.7" fill="${C.whtS}" opacity="0.7"/>`;
+  if (pose === "growl") {   // the lip hauled up: a gum strip along the upper jaw, 3 cheek teeth, the long canine, 2 front teeth, lower teeth, the muzzle wrinkled over the nose
+    s += `<path d="M56.5,-27.6 Q63,-28.4 70,-26.6 Q75,-25.6 77.4,-25.4 L77.4,-24.2 Q70,-24.8 63,-26 Q59,-26.4 56.5,-26.6Z" fill="${C.gum}"/>`
+      + bdTeeth([[58, -26.4, 2.6, 2.4], [61.2, -26.2, 2.6, 2.7], [64.6, -25.8, 2.6, 2.9], [70.4, -25.2, 3.2, 4.2], [74.6, -24.6, 1.9, 2.1], [76.6, -24.4, 1.8, 2]], iw, C.wht)
+      + bdTeeth([[62.4, -23.6, 2.2, -2], [65.2, -22.9, 2.2, -2.2], [68.6, -21.9, 2.4, -2.7], [71.7, -21.1, 1.8, -1.9]], iw, C.wht)
+      + bdLn(`M56.6,-26.8 Q64,-27.4 70.6,-25.8 Q75,-24.6 78,-24.6`, INK, iw * 1.0) + bdLn(`M68.6,-31.6 q3.4,-1.8 6.2,-0.2 M65.8,-34.2 q3,-1.6 5.4,-0.4 M62.8,-36.4 q2.4,-1.2 4.2,-0.2`, INK, iw * 0.8, 0.75)
+      + bdLn(`M50,-27.2 Q56,-26.4 57,-26.2`, INK, iw * 0.9);
   } else if (pose === "cower") s += bdLn(`M60.5,-4.2 Q55,-2.6 48,-3.6`, INK, iw * 1.0);
   else s += bdLn(`M66,-8 Q60,-6.2 52,-7.2`, INK, iw * 0.95);
   s += `</g>`;

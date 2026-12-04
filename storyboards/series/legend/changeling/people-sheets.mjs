@@ -6,14 +6,17 @@ import fs from "node:fs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 const SHEET = process.env.SHEET || null;
-const SIZES = { turn: [1800, 1280], poses: [1800, 2560], phone: [1080, 640], babydog: [1920, 1440] };
+const SIZES = { turn: [1800, 1280], poses: [1800, 3200], phone: [1080, 640], babydog: [1920, 1440] };
 const pick = (t) => SHEET ?? (t < 1 ? "turn" : t < 2 ? "poses" : "phone");
 export const [W, H] = SIZES[SHEET ?? "poses"];
 export const FPS = 30, DUR = 3;
 export const TIMELINE = [{ id: "turn", at: 0, end: 1 }, { id: "poses", at: 1, end: 2 }, { id: "phone", at: 2, end: 3 }];
 const K = 3.35, GY = 580, CW = 360, CH = 640, T0 = 0.9;
+// Every figure is placed in PAGE coordinates (OFF = the cell's corner) and drawn in a group that undoes the cell's translate, so armcheck / handcheck read each cell's own arms and heads (cells no longer pile up at the same logged px).
+let OFF = [0, 0];
+const place = (at) => ({ ...at, x: (at.x ?? 180) + OFF[0], y: (at.y ?? GY) + OFF[1] }), un = (svg) => `<g transform="translate(${-OFF[0]},${-OFF[1]})">${svg}</g>`;
 const cell = (i, cols, light, body) => {
-  const x0 = (i % cols) * CW, y0 = Math.floor(i / cols) * CH; LK.mood(LK.STATE[light] ?? 0);
+  const x0 = (i % cols) * CW, y0 = Math.floor(i / cols) * CH; OFF = [x0, y0]; LK.mood(LK.STATE[light] ?? 0);
   const bg = `<rect width="${CW}" height="${CH}" fill="${LK.M.wall}"/><path d="M0,${GY - 6} Q180,${GY - 14} 360,${GY - 4} L360,${CH} L0,${CH} Z" fill="${LK.M.floor}"/><path d="M0,${GY - 6} Q180,${GY - 14} 360,${GY - 4}" stroke="${LK.M.floorS}" stroke-width="2" fill="none"/>`;
   const id = `cc${i}`;
   return `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${CW}" height="${CH}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${x0},${y0})">${bg}${body()}</g></g>`;
@@ -21,7 +24,7 @@ const cell = (i, cols, light, body) => {
 const F = { mother: CP.mother, wise: CP.wise };
 const wrap = (svg) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${LK.defs()}</defs>${svg}${LK.grade()}${LK.vignette()}${LK.grain(5)}</svg>`;
 const HEADC = { mother: 151.2, wise: 132 };
-const draw1 = (who, light, name, o = {}, at = {}, co = {}) => { const ch = F[who]({ light, ...co }), p = CP.pose(who, name, T0, o); return CP.drawFigure(ch, p, { x: 180, y: GY, u: K, ...at }); };
+const draw1 = (who, light, name, o = {}, at = {}, co = {}) => { const ch = F[who]({ light, ...co }), p = CP.pose(who, name, T0, o); return un(CP.drawFigure(ch, p, place({ x: 180, y: GY, u: K, owner: `${who}-${name}`, ...at }))); };
 const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${LK.INK}" stroke-width="3"/>`;
 
 function turn() {
@@ -33,11 +36,11 @@ function turn() {
   return s;
 }
 const POSE_CELLS = [];
-export const poseBody = (i) => { CP.resetIds(); if (!POSE_CELLS.length) poseCells(); const [light, fn] = POSE_CELLS[i]; LK.mood(LK.STATE[light] ?? 0); return fn(); };
+export const poseBody = (i) => { OFF = [0, 0]; CP.resetIds(); if (!POSE_CELLS.length) poseCells(); const [light, fn] = POSE_CELLS[i]; LK.mood(LK.STATE[light] ?? 0); return fn(); };
 function poses() { if (!POSE_CELLS.length) poseCells(); return POSE_CELLS.map(([light, fn], i) => cell(i, 5, light, fn)).join(""); }
 function poseCells() {
   const L = (light, fn) => { POSE_CELLS.push([light, fn]); };
-  const withProp = (who, light, name, o, at, co) => { const a = { x: 180, y: GY, u: K, ...at }, ch = F[who]({ light, ...co }), p = CP.pose(who, name, T0, o); return CP.drawFigure(ch, p, a) + CP.held(ch, p, a); };
+  const withProp = (who, light, name, o, at, co) => { const a = place({ x: 180, y: GY, u: K, owner: `${who}-${name}`, ...at }), ch = F[who]({ light, ...co }), p = CP.pose(who, name, T0, o); return un(CP.drawFigure(ch, p, a) + CP.held(ch, p, a)); };
   const M = () => LK.M, floorLine = (y, c) => `<path d="M0,${y} H360" stroke="${c}" stroke-width="3"/>`;
   L("NF", () => draw1("mother", "NF", "stand"));
   L("NF", () => rect(190, GY - 46 * 2.6, 70, 46 * 2.6, M().wood) + rect(100, GY - 46 * 2.6 - 6, 120, 8, M().wood) + withProp("mother", "NF", "sit_mend", {}, { u: 2.6, x: 150 }));
@@ -56,10 +59,10 @@ function poseCells() {
   L("IR", () => withProp("mother", "IR", "stand_shaking", {}, { u: 2.8, x: 220 }));
   L("NF", () => rect(250, GY - 120 * 2.8, 14, 120 * 2.8, M().door) + draw1("mother", "NF", "open_door", {}, { u: 2.8, x: 150 }));
   L("DS", () => CP.handDown({ x: 200, y: 360, k: 9, from: [260, -40], light: "DS" }) + `<ellipse cx="140" cy="440" rx="44" ry="14" fill="${M().blanket}" stroke="${LK.INK}" stroke-width="3"/>`);
-  L("NF", () => { const a = { x: 180, y: GY, u: K }, ch = F.mother({ light: "NF" }), p = CP.pose("mother", "tie_thread", T0, {}), J = CP.joints(ch, p, a).Jp; return CP.drawFigure(ch, p, a) + `<path d="M${J.gripL} Q${(J.gripL[0] + J.gripR[0]) / 2},${J.gripL[1] + 16} ${J.gripR}" stroke="${M().thread}" stroke-width="2" fill="none"/>`; });
+  L("NF", () => { const a = place({ x: 180, y: GY, u: K, owner: "mother-tie_thread" }), ch = F.mother({ light: "NF" }), p = CP.pose("mother", "tie_thread", T0, {}), J = CP.joints(ch, p, a).Jp; return un(CP.drawFigure(ch, p, a) + `<path d="M${J.gripL} Q${(J.gripL[0] + J.gripR[0]) / 2},${J.gripL[1] + 16} ${J.gripR}" stroke="${M().thread}" stroke-width="2" fill="none"/>`); });
   L("WW", () => draw1("wise", "WW", "stand", {}, { u: 3.6 }));
-  L("WW", () => { const a = { x: 180, y: GY, u: 3.4 }, ey = CP.doorEdgeY(a); return draw1("wise", "WW", "lean_halfdoor", {}, a) + rect(10, ey, 340, 640 - ey, M().door) + `<path d="M10,${ey} H350" stroke="${M().doorS}" stroke-width="4"/>`; });
-  L("WW", () => { const a = { x: 130, y: GY, u: 3.4 }; return draw1("wise", "WW", "tap_egg", {}, a) + rect(180, GY - 66 * 3.4, 150, 8, M().wood) + `<ellipse cx="${130 + 8 * 3.4 + 18}" cy="${GY - 76 * 3.4 + 10}" rx="9" ry="12" fill="${M().apron}" stroke="${LK.INK}" stroke-width="2"/>`; });
+  L("WW", () => { const a = { x: 180, y: GY, u: 3.4, owner: "wise-lean_halfdoor" }, ey = CP.doorEdgeY(a); return draw1("wise", "WW", "lean_halfdoor", {}, a) + rect(10, ey, 340, 640 - ey, M().door) + `<path d="M10,${ey} H350" stroke="${M().doorS}" stroke-width="4"/>`; });
+  L("WW", () => { const a = { x: 130, y: GY, u: 3.4, owner: "wise-tap_egg" }; return draw1("wise", "WW", "tap_egg", {}, a) + rect(180, GY - 66 * 3.4, 150, 8, M().wood) + `<ellipse cx="${130 + 8 * 3.4 + 18}" cy="${GY - 76 * 3.4 + 10}" rx="9" ry="12" fill="${M().apron}" stroke="${LK.INK}" stroke-width="2"/>`; });
   L("NF", () => draw1("mother", "NF", "stand_shaking", { tremble: 0 }, { yaw: 28, u: 3.3 }));
 }
 function phone() {
@@ -77,7 +80,7 @@ function babydog() {
   s += cellB(2, "MK", () => CP.baby({ x: 320, y: 220, k: 1.45, wrap: "loose", fingerTap: true, hum: 1, eyes: "closed", light: "moon", t: 0.35 }));
   s += cellB(3, "NF", () => CP.dog({ x: 330, y: CHb - 220, k: 4.6, pose: "lie", light: "fire", t: 0.8 }));
   s += cellB(4, "MK", () => CP.dog({ x: 330, y: CHb - 220, k: 4.6, pose: "cower", light: "moon", t: 0.8 }));
-  s += cellB(5, "MK", () => CP.dog({ x: 310, y: CHb - 220, k: 4.6, pose: "growl", light: "moon", t: 0.8 }));
+  s += cellB(5, "MK", () => CP.dog({ x: 235, y: CHb - 220, k: 4.2, pose: "growl", light: "moon", t: 0.8 }));
   return s;
 }
 export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog }[w]()); }
