@@ -1,12 +1,13 @@
 // The Changeling: PEOPLE sheets (T3, the Erlking rig ported the Adze way). SHEET=turn | poses | phone (default: by t, 0-1 turn, 1-2 poses, 2-3 phone). One still per render:
 //   SHEET=poses node tools/svg2d/render.mjs storyboards/series/legend/changeling/people-sheets.mjs /tmp/x.mp4 --stills 1.5 --dir out/legend-changeling/sheets   (then rename the png to people-<sheet>.png)
+// SHEET=step: the I10 frame at full size (1080 x 1920): flat dawn ground, the real baby on its pillow, the mother's hand down from the top edge (the fix-10 numbers, the same calls the combined sheet makes).
 // SHEET=babydog (T5): the real baby + the farm dog, 3 x 2 cells of 640 x 720 (sleeping in the bonnet by the fire | bare + reaching at dawn beside a crop of Sol ref 5 | humming in the moon | dog lie | cower | growl).
 // Cells 360 x 640 px, 3.35 px per u (tall / wide poses smaller). Grade + grain on, mid-indigo ground (LK.M.wall). No lettering. Light NF unless the pose needs IR / DS / WW.
 import fs from "node:fs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 const SHEET = process.env.SHEET || null;
-const SIZES = { turn: [1800, 1280], poses: [1800, 3200], phone: [1080, 640], babydog: [1920, 1440] };
+const SIZES = { turn: [1800, 1280], poses: [1800, 3200], phone: [1080, 640], babydog: [1920, 1440], step: [1080, 1920] };
 const pick = (t) => SHEET ?? (t < 1 ? "turn" : t < 2 ? "poses" : "phone");
 export const [W, H] = SIZES[SHEET ?? "poses"];
 export const FPS = 30, DUR = 3;
@@ -49,19 +50,19 @@ function poseCells() {
   L("NF", () => draw1("mother", "NF", "run", { k: 0.2 }, { u: 2.8, y: GY - 6 }));
   L("NF", () => draw1("mother", "NF", "lean_cradle", {}, { u: 2.8, x: 140 }));
   L("NF", () => draw1("mother", "NF", "hang_scissors", {}, { u: 2.8 }));
-  L("MK", () => rect(230, GY - 100 * 2.8, 120, 8, M().sill) + draw1("mother", "MK", "window_look", {}, { u: 2.8 }));
+  L("MK", () => rect(210, GY - 100 * 2.8, 140, 16, M().sill) + draw1("mother", "MK", "window_look", {}, { u: 2.8 }));
   L("NF", () => rect(20, GY - 40 * 2.6, 320, 40 * 2.6, M().wood) + draw1("mother", "NF", "bed_sit_up", {}, { u: 2.6, x: 130 }) + rect(100, GY - 40 * 2.6 + 70, 240, 40 * 2.6 - 70, M().pad));
   L("MK", () => draw1("mother", "MK", "creep", {}, { u: 2.8, x: 140 }) + rect(250, GY - 120 * 2.8, 10, 120 * 2.8, M().door));
   L("NF", () => rect(40, GY - 90 * 2.8, 280, 8, M().wood) + draw1("mother", "NF", "crack_egg", {}, { u: 2.8, x: 150 }));
   L("NF", () => rect(230, GY - 20 * 2.8, 110, 20 * 2.8, M().hearthS) + draw1("mother", "NF", "lay_in_coals", {}, { u: 2.8, x: 140 }));
-  L("IR", () => rect(210, GY - 26 * 2.8, 140, 26 * 2.8, M().hearth) + withProp("mother", "IR", "fallen_back", {}, { u: 2.8, x: 270 }));
+  L("IR", () => rect(110, GY - 40 * 2.8, 190, 40 * 2.8, M().hearth) + withProp("mother", "IR", "fallen_back", {}, { u: 2.8, x: 215 }));   // the hob: 40 u high
   L("IR", () => withProp("mother", "IR", "lunge", {}, { u: 2.8, x: 220 }));
   L("IR", () => withProp("mother", "IR", "stand_shaking", {}, { u: 2.8, x: 220 }));
   L("NF", () => rect(250, GY - 120 * 2.8, 14, 120 * 2.8, M().door) + draw1("mother", "NF", "open_door", {}, { u: 2.8, x: 150 }));
-  L("DS", () => CP.handDown({ x: 200, y: 360, k: 9, from: [260, -40], light: "DS" }) + `<ellipse cx="140" cy="440" rx="44" ry="14" fill="${M().blanket}" stroke="${LK.INK}" stroke-width="3"/>`);
+  L("DS", () => `<g transform="scale(0.3333)">${CP.handDown({ light: "DS" })}</g>`);   // the I10 sleeve + hand at 1/3 of the frame (px numbers of Fable fix 10)
   L("NF", () => { const a = place({ x: 180, y: GY, u: K, owner: "mother-tie_thread" }), ch = F.mother({ light: "NF" }), p = CP.pose("mother", "tie_thread", T0, {}), J = CP.joints(ch, p, a).Jp; return un(CP.drawFigure(ch, p, a) + `<path d="M${J.gripL} Q${(J.gripL[0] + J.gripR[0]) / 2},${J.gripL[1] + 16} ${J.gripR}" stroke="${M().thread}" stroke-width="2" fill="none"/>`); });
   L("WW", () => draw1("wise", "WW", "stand", {}, { u: 3.6 }));
-  L("WW", () => { const a = { x: 180, y: GY, u: 3.4, owner: "wise-lean_halfdoor" }, ey = CP.doorEdgeY(a); return draw1("wise", "WW", "lean_halfdoor", {}, a) + rect(10, ey, 340, 640 - ey, M().door) + `<path d="M10,${ey} H350" stroke="${M().doorS}" stroke-width="4"/>`; });
+  L("WW", () => { const a = { x: 180, y: GY, u: 3.4, owner: "wise-lean_halfdoor" }, ey = CP.doorEdgeY(a); return rect(10, ey, 340, 640 - ey, M().door) + `<path d="M10,${ey} H350" stroke="${M().doorS}" stroke-width="4"/>` + `<clipPath id="ldc"><rect x="0" y="0" width="360" height="${ey + 12}"/></clipPath><g clip-path="url(#ldc)">${draw1("wise", "WW", "lean_halfdoor", {}, a)}</g>`; });   // the door behind, the body clipped just under the edge: the forearms lie ON it
   L("WW", () => { const a = { x: 130, y: GY, u: 3.4, owner: "wise-tap_egg" }; return draw1("wise", "WW", "tap_egg", {}, a) + rect(180, GY - 66 * 3.4, 150, 8, M().wood) + `<ellipse cx="${130 + 8 * 3.4 + 18}" cy="${GY - 76 * 3.4 + 10}" rx="9" ry="12" fill="${M().apron}" stroke="${LK.INK}" stroke-width="2"/>`; });
   L("NF", () => draw1("mother", "NF", "stand_shaking", { tremble: 0 }, { yaw: 28, u: 3.3 }));
 }
@@ -83,4 +84,9 @@ function babydog() {
   s += cellB(5, "MK", () => CP.dog({ x: 235, y: CHb - 220, k: 4.2, pose: "growl", light: "moon", t: 0.8 }));
   return s;
 }
-export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog }[w]()); }
+function step() {
+  LK.mood(LK.STATE.DS ?? -0.6);
+  const bg = `<rect width="1080" height="1920" fill="${LK.M.skyDawn0}"/><rect y="1000" width="1080" height="920" fill="${LK.M.stoneTread ?? LK.M.floor}"/>`;
+  return bg + CP.pillow({}) + CP.baby({ x: 237, y: 1250, k: 3, rot: -90, wrap: "loose", reach: 1, reachTo: [512, 1085], eyes: "open", look: [0.8, -0.9], faceTurn: [0.8, -0.8], bonnet: false, light: "dawn", t: 0.8 }) + CP.handDown({ light: "DS" });
+}
+export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog, step }[w]()); }
