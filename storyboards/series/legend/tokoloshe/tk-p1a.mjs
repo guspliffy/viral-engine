@@ -18,11 +18,8 @@ const eyesLid = (K, c, st, bl) => {
     s += `<ellipse cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="${(disc * 0.62).toFixed(1)}" ry="${Math.max(1.5, disc * 0.62 * bl).toFixed(1)}" fill="${M.socket}"/>`; });
   return s;
 };
-// the hanging foot of the UNDER views: asleep_foot {k, curl 1}; the lib's curl 1 ignores k, so "foot pulled up" = the R leg lerped to the L leg's curled tuck (k 0 hang -> k 1 up)
-const footPose = (K, k, t) => {
-  const hang = K.TP.pose("girl", "asleep_foot", t, { k: 0, curl: 1 }), up = { ...hang, legs: { ...hang.legs, R: hang.legs.L } };
-  return K.mixPose(hang, up, k);
-};
+// the hanging foot of the UNDER views: asleep_foot {k, curl 1}; k 0 hang -> k 1 pulled up
+const footPose = (K, k, t) => K.TP.pose("girl", "asleep_foot", t, { k, curl: 1 });   // the lib's curl 1 now honours k (3fc4579): 0 = hanging, 1 = tucked
 // place the figure so a joint lands on a page point (D3's method: from the pose's own joints, never by eye)
 const putFoot = (K, ch, p, a0, where) => {
   const j0 = K.TP.joints(ch, p, { ...a0, x: 0, y: 0 }), LG = j0.R.legs.R, q = where.toe ? j0.R.px(LG.toe) : j0.Jp[where.joint ?? "ankleR"];
@@ -63,7 +60,8 @@ const s2 = (u, x) => {
   const st0 = { k: 20, rot: -90, hk: 1, glint: 1, vis: 1, owner: "tok" };
   const w2a = [640, K.lerp(900, 820, E((T - 2.30) / 1.70))], se = E((T - 4.00) / 0.90), spread = K.lerp(0.4, 0.8, se);
   const curl = T < 5.30 ? K.lerp(0.3, 0.1, se) : K.lerp(0.1, 0.9, K.lin((T - 5.30) / 0.10));
-  const tip820 = TC.handTip({ x: 640, y: 820 }, { ...st0, spread: 0.8, curl: 0.1 }), wEnd = [640 + (toe[0] - tip820[0]), 820 + (toe[1] + 30 - tip820[1])];
+  const jh = K.TP.joints(ch, footPose(K, 0, T), at), toeH = jh.R.px(jh.R.legs.R.toe);   // the HANGING toe: the claws aim at it even after the foot has been pulled up
+  const tip820 = TC.handTip({ x: 640, y: 820 }, { ...st0, spread: 0.8, curl: 0.1 }), wEnd = [640 + (toeH[0] - tip820[0]), 820 + (toeH[1] + 30 - tip820[1])];
   const w = T < 4.00 ? w2a : [K.lerp(640, wEnd[0], se), K.lerp(820, wEnd[1], se)];
   const hand = TC.hand({ x: w[0], y: w[1] }, { ...st0, spread, curl }, T);
   faceOf(K, ch, p, at);
@@ -129,3 +127,26 @@ const s4b = (u, x) => {
 push({ id: "4b", at: 10.80, end: 13.80, fn: s4b, cap: cap(1690),
   cam: (u, x) => u < 2.40 ? { z: 1.60 - 0.15 * x.K.lin(u / 2.40), cx: 330 + 490 * x.K.lin(u / 2.40), cy: 1000 - 120 * x.K.lin(u / 2.40) }
     : { z: 1.45 + 0.07 * (u - 2.40) / 0.60, cx: 820, cy: 880 } });
+
+// ====================================================================== SHOT 5a   13.80-16.40  (TS WIDE NIGHT .1: she cannot sleep, fans her face; gogo asleep)
+// M2 fallback (lying seen along the bed): the lying figure is drawn in its own side view, then mapped by ONE affine onto the bed's axis (soles -> head, projected with the WIDE camera copied from the lib),
+// so the body foreshortens along the bed instead of a flat scale(1,.5). WIDE camera = sets lib mkCam({ x 232, y 440, h 140, aim [182,0], f 700, y0 900 }).
+const wideP = (X, Y, Z) => { const c = { x: 232, y: 440, h: 140, aim: [182, 0], f: 700, y0: 900 }, dx = c.aim[0] - c.x, dy = c.aim[1] - c.y, L = Math.hypot(dx, dy), F = [dx / L, dy / L], R = [-F[1], F[0]];
+  const a = X - c.x, b = Y - c.y, d = Math.max(a * F[0] + b * F[1], 4), l = a * R[0] + b * R[1], s = c.f / d; return [540 + l * s, c.y0 - (Z - c.h) * s, s]; };
+const laid = (svgOf, from, to, len, u) => { const A = wideP(...from), B = wideP(...to), sm = (A[2] + B[2]) / 2, ax = (B[0] - A[0]) / (len * u), ay = (B[1] - A[1]) / (len * u);
+  return `<g transform="matrix(${ax.toFixed(5)} ${ay.toFixed(5)} 0 ${(sm / u).toFixed(5)} ${A[0].toFixed(1)} ${A[1].toFixed(1)})">${svgOf()}</g>`; };
+const s5a = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TP = K.TP;
+  const r = K.lay(K.TS, "WIDE", { state: "NIGHT", threat: 0.1, shutter: "shut", lampWick: "low" });
+  K.LK.mood(0.1); TP.resetIds();
+  const turn = E((T - 13.80) / 0.40), U = 2.8;
+  const chG = TP.girl({ light: "NIGHT", t: T }), pG = TP.pose("girl", "fan", T, { t: T });
+  pG.expr = { ...(pG.expr ?? {}), lookY: -0.6 };
+  const aG = { x: 0, y: 0, u: U, owner: "girl-fan", rot: 90, yaw: K.lerp(0, 90, turn) };
+  const chO = TP.gogo({ light: "NIGHT", t: T }), pO = TP.pose("gogo", "asleep", T, {}), aO = { x: 0, y: 0, u: U, owner: "gogo-asleep", rot: 90, yaw: 90 };
+  const girl = laid(() => TP.drawFigure(chG, pG, aG), [75, 272, 86], [75, 140, 86], 132, U);   // soles at the bed's foot (near the lens), head at the pillow (far)
+  const O = r.A.gogoBed, gogo = `<g transform="matrix(0.45 0 0 0.5 ${(O[0] - 90).toFixed(1)} ${(O[1] - 6).toFixed(1)})">${TP.drawFigure(chO, pO, aO)}</g>`;   // her bed runs into the lens: the exact axis collapses her to a sliver, so the spec's flat fallback (scale .5 about the soles, shortened .45 across) at A.gogoBed
+  return K.page(r.back + r.moon + girl + gogo + r.front + r.light + K.fin());
+};
+push({ id: "5a", at: 13.80, end: 16.40, fn: s5a, cap: cap(1690, "One hot night,|a girl could not sleep."),
+  cam: (u) => ({ z: 1.00 + 0.06 * u / 2.60, cx: 540 - 90 * u / 2.60, cy: 1000 + 20 * u / 2.60 }) });
