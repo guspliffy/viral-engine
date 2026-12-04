@@ -47,7 +47,7 @@ push({ id: "26a", at: 67.50, end: 68.20, cap: null,
     const { K } = x, T = x.t, { E } = K, { TG, TC } = K;
     const r = K.lay(TG, "GOGO-X", { state: "DARK", threat: 1 });
     // gogo's hand: MISSING 1 fallback = TC.hands as is (its three finger lobes under the claws); fingers go slack u 0.45-0.7 = the claws' curl stays 1
-    const h = TC.hands({ x: 700, y: 1330 }, { k: 20, view: "top", rot: 139, curl: 0.3 + 0.7 * E((u - 0.1) / 0.3), spread: 0.5, glint: 1, vis: 1, lamp: 0.3 }, T);
+    const h = TC.hands({ x: 700, y: 1330 }, { k: 30, view: "top", rot: 139, curl: 0.3 + 0.7 * E((u - 0.1) / 0.3), spread: 0.5, glint: 1, vis: 1, lamp: 0.3 }, T);
     return K.page(K.compose(r, h, ""));
   } });
 push({ id: "26b", at: 68.20, end: 69.50, cap: cap(540, 430, 940, "Gogo!"),
