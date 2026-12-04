@@ -11,6 +11,7 @@
 //   Glass in the hand: hands.X = { pose: "grip", glass: { w: 0.26 hh in px..., h, fill } }  (see mitten.mjs; or heldProp and draw it yourself).
 //   Crutch (C): figure-space, the board puts the wrist on the peg: pad (0.62, 2.12, 0.0), tip (0.97, 0, 0.0) (0.5 hh outside the left foot at stand), peg at 1.45 hh = 0.42 of the way up
 //   (`CRUTCH.peg()` gives the point; hands.L.pose "hold" with at = that point).
+//   S34: mikeLyingSol(ctx) -> svg (1080 x 1920 design px) for parkSol(t, { mike: mikeLyingSol }); ctx = { head: [245,1090], boots: [840,1760], hat: [160,1745], t }. On his back head upper-left, boots lower-right, coat open, frost 1, mittens at the sides, hat fallen at ctx.hat; slow breath (3 s). The breath puff stays the caller's (PARKLIPS).
 //   Plaster arm (C, D): HIS right forearm, hand R fixed at `o: [0, -0.5, 0.4]` from the shoulder (the board sets hands.R.at = shoulder + that).
 //
 // FACE STATES   pose.expr = "calm" (default) | "sleep" | "sniff" | "wake" | "gulp" | "beam" | "sing" | "shiver" | "chew" | "proud" | "tired"
@@ -23,6 +24,7 @@
 import { shape, ink, fine, ell, ticks, dashRow, smooth, n, PAL } from "./oldcel.mjs";
 import { kitEye } from "./kit/face.mjs";
 import { mitten } from "./kit/mitten.mjs";
+import { drawFigure, stand, propOf } from "./kit.mjs";
 
 export const MIKE = {
   ink: "#2A1B16", skin: "#E78772", skinS: "#BD6057", nose: "#CA503F", noseS: "#B04435", tuft: "#F0DDC1", brow: "#D5C8B8", cream: "#F4E3C9", pupil: "#38261F",
@@ -34,7 +36,9 @@ export const MIKE_FACES = ["calm", "sleep", "sniff", "wake", "gulp", "beam", "si
 const D2R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u;
 const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
 const hashStr = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 997; };
-const PEAR = [[0.5, 0], [0.46, 0.2], [0.4, 0.29], [0.28, 0.375], [0.12, 0.43], [-0.05, 0.46], [-0.2, 0.47], [-0.33, 0.43], [-0.43, 0.33], [-0.485, 0.2], [-0.5, 0]];
+// r4 (4 Dec): a pear with real jowls: the half width at the mouth line (v -0.235) is 0.50 hh against 0.435 at the cheekbones (v +0.06): jaw / cheek 1.15; the whole head is drawn HEAD_S x the kit head so head + hat is 0.355 of the figure (Sol 1: 0.357)
+const PEAR = [[0.5, 0], [0.46, 0.2], [0.4, 0.28], [0.28, 0.36], [0.12, 0.41], [-0.05, 0.45], [-0.2, 0.5], [-0.33, 0.49], [-0.43, 0.39], [-0.485, 0.22], [-0.5, 0]];
+export const HEAD_S = 1.11;
 const poly = (pts) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
 const lerpP = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 const clipped = (id, pts, inner) => `<clipPath id="${id}"><path d="${poly(smooth(pts, true, 10))}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
@@ -45,7 +49,7 @@ export const CRUTCH = { pad: [0.62, 2.12, 0], tip: [0.97, 0, 0], len: 2.4, peg(h
 
 // ================================================================ the head
 function head(c, st) {
-  const k = c.k, ψ = normYaw(c.yaw) * D2R, S = Math.sin(ψ), C = Math.cos(ψ), W = k / 164, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), INK = MIKE.ink;
+  const k = c.k * HEAD_S, ψ = normYaw(c.yaw) * D2R, S = Math.sin(ψ), C = Math.cos(ψ), W = c.k / 164, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), INK = MIKE.ink;
   const E = typeof c.expr === "object" && c.expr ? c.expr : { s: c.expr ?? "calm" }, face = MIKE_FACES.includes(E.s) ? E.s : "calm", a = E.a ?? 0, seed0 = 300 + hashStr(c.owner);
   const nodY = Math.sin((c.nod ?? 0) * D2R) * 0.22 * k, X = c.x, Y = c.y + nodY * 0.4, id = "mk" + String(c.owner).replace(/[^A-Za-z0-9]/g, "_");
   const sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed: seed0 + (o.seed ?? 0), w, col: INK, ...o });
@@ -227,18 +231,21 @@ function head(c, st) {
 
 // ================================================================ the scarf (B): wound twice at the neck, drawn behind the head
 function scarf(c) {
-  const k = c.k, W = k / 164, INK = MIKE.ink, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), ψ = normYaw(c.yaw) * D2R, C = Math.cos(ψ), seed = 400 + hashStr(c.owner);
-  const x = c.x, y = c.y + 0.6 * k, sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed, w, col: INK, ...o });
+  // r4 (4 Dec): wound twice: a lower roll 1.5 hh wide and an upper roll under the chin, both with knit dashes, one fringed tail 0.42 hh on HIS left front (screen right in front view)
+  const k = c.k, W = k / 164, INK = MIKE.ink, ow = Math.max(2, 6 * W), iw = Math.max(2, 3 * W), ψ = normYaw(c.yaw) * D2R, C = Math.cos(ψ), Sn = Math.sin(ψ), seed = 400 + hashStr(c.owner);
+  const wc = Math.max(0.55, Math.abs(C)), x = c.x, y = c.y + 0.62 * k, sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed, w, col: INK, ...o });
   let s = "";
-  const ring = (dy, rx, ry, sd) => sh(ell(x + 0.02 * k, y + dy * k, rx * k, ry * k, 16), MIKE.scarf, ow * 0.9, { seed: seed + sd });
-  s += ring(0.1, 0.56, 0.2, 1) + ring(0.02, 0.5, 0.17, 2);
-  s += dashRow([[x - 0.42 * k, y + 0.14 * k], [x, y + 0.2 * k], [x + 0.42 * k, y + 0.14 * k]], { col: MIKE.scarfS, seed: seed + 3, tw: iw, len: 0.06 * k, gap: 0.07 * k });
-  if (C > -0.2) {   // the one fringed tail, 0.42 hh, on HIS left front
-    const tx = x + (0.22 * C + 0.1 * Math.sin(ψ)) * k, t0 = y + 0.12 * k, tl = 0.42 * k, tw = 0.15 * k;
-    s += sh([[tx - tw / 2, t0], [tx + tw / 2, t0], [tx + tw / 2 + 2, t0 + tl], [tx - tw / 2 - 2, t0 + tl]], MIKE.scarf, ow * 0.9, { seed: seed + 5 });
-    s += dashRow([[tx - tw * 0.3, t0 + 0.05 * k], [tx - tw * 0.3, t0 + tl - 0.04 * k]], { col: MIKE.scarfS, seed: seed + 6, tw: iw, len: 0.05 * k, gap: 0.06 * k });
-    let f = ""; for (let i = 0; i < 5; i++) f += `M${n(tx - tw / 2 + (i + 0.5) * tw / 5)},${n(t0 + tl)}l${i % 2 ? 1 : -1},${n(0.07 * k)}`;
-    s += `<path d="${f}" stroke="${MIKE.scarf}" stroke-width="${n(3 * W + 1)}" stroke-linecap="round"/>`;
+  const ring = (dy, rx, ry, sd) => sh(ell(x + 0.02 * k, y + dy * k, rx * k * wc, ry * k, 18), MIKE.scarf, ow * 0.9, { seed: seed + sd });
+  const knit = (dy, rx, sd) => dashRow([[x - rx * k * wc, y + (dy + 0.03) * k], [x, y + (dy + 0.1) * k], [x + rx * k * wc, y + (dy + 0.03) * k]], { col: MIKE.scarfS, seed: seed + sd, tw: iw, len: 0.06 * k, gap: 0.07 * k });
+  s += ring(0.12, 0.78, 0.25, 1) + knit(0.1, 0.62, 3) + ring(-0.03, 0.62, 0.2, 2) + knit(-0.06, 0.48, 4);
+  // the shade side of the lower roll
+  s += clipped("scs" + String(c.owner).replace(/[^A-Za-z0-9]/g, "_"), ell(x + 0.02 * k, y + 0.12 * k, 0.78 * k * wc, 0.25 * k, 18), shape([[x + 0.42 * k * wc, y - 0.2 * k], [x + 0.9 * k, y - 0.2 * k], [x + 0.9 * k, y + 0.5 * k], [x + 0.3 * k * wc, y + 0.5 * k]], MIKE.scarfS, { line: false }));
+  if (C > -0.2) {   // the one fringed tail, 0.42 hh, hanging from the lower roll on HIS left front
+    const tx = x + (0.3 * C + 0.28 * Sn) * k, t0 = y + 0.2 * k, tl = 0.42 * k, tw = 0.2 * k;
+    s += sh([[tx - tw / 2, t0 - 0.03 * k], [tx + tw / 2, t0 - 0.03 * k], [tx + tw / 2 + 2, t0 + tl], [tx - tw / 2 - 2, t0 + tl]], MIKE.scarf, ow * 0.9, { seed: seed + 5 });
+    s += dashRow([[tx - tw * 0.25, t0 + 0.04 * k], [tx - tw * 0.25, t0 + tl - 0.04 * k]], { col: MIKE.scarfS, seed: seed + 6, tw: iw, len: 0.05 * k, gap: 0.06 * k }) + dashRow([[tx + tw * 0.2, t0 + 0.06 * k], [tx + tw * 0.2, t0 + tl - 0.05 * k]], { col: MIKE.scarfS, seed: seed + 7, tw: iw, len: 0.05 * k, gap: 0.06 * k });
+    let f = ""; for (let i = 0; i < 6; i++) f += `M${n(tx - tw / 2 + (i + 0.5) * tw / 6)},${n(t0 + tl)}l${i % 2 ? 1 : -1},${n(0.07 * k)}`;
+    s += `<path d="${f}" stroke="${MIKE.scarf}" stroke-width="${n(3.4 * W + 1)}" stroke-linecap="round"/>`;
   }
   return s;
 }
@@ -270,8 +277,8 @@ function over(c, st) {
   const rowAt = (ctr, R, a, dy = 0, bel = 0) => { const [l, r] = wid(a, bel), c0 = [ctr[0] + segU[0] * dy * k, ctr[1] + segU[1] * dy * k]; return [[c0[0] - R[0] * l, c0[1] - R[1] * l], [c0[0] + R[0] * r, c0[1] + R[1] * r]]; };
   const R2 = rt(segU), R1 = rt(segL), big = st.big ? 0.08 : 0, sw = P.sw;
   // r3 (4 Dec): shoulder width 1.25 fw (half 0.5875 hh), hem 1.55 fw (half 0.7285 hh) at knee height, a belly 0.056 hh past the chest-to-hem line in side view (waist bel 0.10 against a line of 0.045); fw = 0.94 hh
-  const CW = st.big ? null : { r3: 0.53, r4: 0.5875, w: 0.63, p: 0.67, h: 0.7285, bw: 0.10, bp: 0.085 };
-  const rows = [rowAt(J.chest, R2, 0.27, 0.27), rowAt(J.chest, R2, 0.43, 0.15), rowAt(J.chest, R2, CW?.r3 ?? sw + 0.08, 0.05), rowAt(J.chest, R2, CW?.r4 ?? sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, CW?.w ?? sw + 0.13 + big, 0, CW?.bw ?? 0.13), rowAt(J.pelvis, R1, CW?.p ?? sw + 0.16 + big, 0, CW?.bp ?? 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
+  const CW = st.big ? { r3: 0.72, r4: 0.93, w: 1.0, p: 1.06, h: 1.17, bw: 0.08, bp: 0.06 } : { r3: 0.53, r4: 0.5875, w: 0.63, p: 0.67, h: 0.7285, bw: 0.10, bp: 0.085 };
+  const rows = [rowAt(J.chest, R2, 0.27, 0.27), rowAt(J.chest, R2, st.big ? 0.52 : 0.43, 0.15), rowAt(J.chest, R2, CW?.r3 ?? sw + 0.08, 0.05), rowAt(J.chest, R2, CW?.r4 ?? sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, CW?.w ?? sw + 0.13 + big, 0, CW?.bw ?? 0.13), rowAt(J.pelvis, R1, CW?.p ?? sw + 0.16 + big, 0, CW?.bp ?? 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
   // hem centre: straight under the pelvis (world vertical), or down the spine when the figure is rolled (bed)
   const rootY = c.pose?.root?.[1] ?? P.hip, rolled = !!(c.at?.rot), dd = (rootY - hemH) * k;
   // seated: the hem follows the thighs (blend to the knee line as the thighs come up)
@@ -280,7 +287,7 @@ function over(c, st) {
   const hc = lerpP(hc0, kneeMid, tSit);
   const [hl_, hr_] = rowAt(hc, rolled ? R1 : [1, 0], CW?.h ?? sw + 0.18 + big, 0, 0.06).map((q) => q), shellPts = [];
   const L = rows.map((r) => r[0]), Rr = rows.map((r) => r[1]);
-  shellPts.push(...L, [L[5][0] + (hl_[0] - L[5][0]) * 0.5, L[5][1] + (hl_[1] - L[5][1]) * 0.5], hl_, [hl_[0] + 0.02 * k, hl_[1] + 0.012 * k], [(hl_[0] + hr_[0]) / 2, (hl_[1] + hr_[1]) / 2 + 0.014 * k], [hr_[0] - 0.02 * k, hr_[1] + 0.012 * k], hr_, [Rr[5][0] + (hr_[0] - Rr[5][0]) * 0.5, Rr[5][1] + (hr_[1] - Rr[5][1]) * 0.5], ...Rr.slice().reverse());
+  shellPts.push(...L, [L[5][0] + (hl_[0] - L[5][0]) * 0.5, L[5][1] + (hl_[1] - L[5][1]) * 0.5], hl_, ...(st.big ? Array.from({ length: 15 }, (_, i) => lerpP(hl_, hr_, (i + 1) / 16)).map((q, i) => [q[0], q[1] + (i % 2 ? 0.035 : 0.005) * k * (1 + (i % 3) * 0.3)]) : [[hl_[0] + 0.02 * k, hl_[1] + 0.012 * k], [(hl_[0] + hr_[0]) / 2, (hl_[1] + hr_[1]) / 2 + 0.014 * k], [hr_[0] - 0.02 * k, hr_[1] + 0.012 * k]]), hr_, [Rr[5][0] + (hr_[0] - Rr[5][0]) * 0.5, Rr[5][1] + (hr_[1] - Rr[5][1]) * 0.5], ...Rr.slice().reverse());
   const shell = shellPts.map(xy);
   void ysq;
   under += shape(shell, coatCol, { line: false, seed: seed + 1 }) + shadeOn(shell, "ct" + owner) + ink(smooth(shell, true), { closed: true, raw: true, w: ow, col: INK, seed: seed + 1 });
@@ -312,7 +319,11 @@ function over(c, st) {
       for (let i = 0; i < 5; i++) { const u = -0.7 + 1.4 * i / 4, a = q(u, 0.78), b = q(u, 0.96); d += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`; }
       return r + `<path d="${d}" stroke="${INK}" stroke-width="${n(Math.max(1.6, 2 * W))}" stroke-linecap="round" fill="none"/>`;
     };
-    if (st.big) { under += patch(-0.3, 1.0, 0.34, 0.3, "#7C6B5B", 7) + patch(0.32, 0.72, 0.26, 0.24, "#85705A", 8); }
+    if (st.big) {
+      under += patch(-0.3, 1.0, 0.34, 0.3, "#7C6B5B", 7) + patch(0.32, 0.72, 0.26, 0.24, "#85705A", 8);
+      // r4: three slack folds and the ragged hem's nicks (a hand-me-down coat, too big)
+      for (const [lx, h0, h1, d] of [[-0.62, 1.55, 0.7, -0.08], [0.58, 1.45, 0.75, 0.07], [0.18, 0.55, 0.38, 0.05]]) under += ln([xy(fr(lx, h0, 0.3)), xy(fr(lx + d, (h0 + h1) / 2, 0.3)), xy(fr(lx + d * 0.4, h1, 0.3))], iw * 0.8, { taper: 0.5 });
+    }
     else if (open <= 0.02 || true) { under += patch(-0.3, 1.13, 0.37, 0.34, MIKE.patch1, 7) + patch(0.4, 0.95, 0.24, 0.26, MIKE.patch2, 8); }
     // (4) toggle at the chest centre, brass button on HIS left chest; the charity coat has 3 dark buttons instead
     if (open <= 0.02) {
@@ -337,7 +348,7 @@ function over(c, st) {
     const pts = [[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw]]; for (let i = 0; i <= 4; i++) { const t = -1 + 2 * i / 4, d = (i % 2 ? 1 : 0.35) * 0.075 * k; pts.push([e[0] + nrm[0] * aw * t + u[0] * d, e[1] + nrm[1] * aw * t + u[1] * d]); } pts.push([e[0] + nrm[0] * aw, e[1] + nrm[1] * aw]);
     const lining = [[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw], ...pts.slice(1, -1), [e[0] + nrm[0] * aw, e[1] + nrm[1] * aw], [e[0] + nrm[0] * aw - u[0] * 0.07 * k, e[1] + nrm[1] * aw - u[1] * 0.07 * k], [e[0] - nrm[0] * aw - u[0] * 0.07 * k, e[1] - nrm[1] * aw - u[1] * 0.07 * k]];
     if (!st.big) out.push({ depth: armDep(S_) + 0.001, svg: sh(lining, MIKE.lining, iw, { seed: 15, line: true }) });
-    else out.push({ depth: armDep(S_) + 0.001, svg: ln([[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw], [e[0] + nrm[0] * aw, e[1] + nrm[1] * aw]], iw) });
+    else { const aw2 = P.armW * k * 0.5, e2 = [wr[0] + u[0] * 0.2 * k, wr[1] + u[1] * 0.2 * k], cuff = [[e[0] - nrm[0] * aw2, e[1] - nrm[1] * aw2], [e2[0] - nrm[0] * aw2 * 1.05, e2[1] - nrm[1] * aw2 * 1.05], [e2[0] + nrm[0] * aw2 * 1.05, e2[1] + nrm[1] * aw2 * 1.05], [e[0] + nrm[0] * aw2, e[1] + nrm[1] * aw2]]; out.push({ depth: armDep(S_) + 0.5, svg: sh(cuff, coatCol, iw * 1.1, { seed: 16 }) + ln([[e[0] - nrm[0] * aw2, e[1] - nrm[1] * aw2 + 0.0], [e[0] + nrm[0] * aw2, e[1] + nrm[1] * aw2]], iw * 0.8) }); }   // r4: the cuff reaches the thumb (a roll over the hand's base)
   }
   // (6) C / D: plaster on HIS right forearm in a sling, thumb peeking
   if (st.plaster) {
@@ -377,3 +388,35 @@ export function mikeSkin(o = {}) {
   };
 }
 export function mikeCh(costume = "A", o = {}) { return { name: "mike", prop: costume === "B" ? "mikeBig" : "mike", skin: mikeSkin({ ...o, costume }), look: "oldcel" }; }
+
+// ================================================================ S34: Mike on his back in the snow (Sol malloy-3-snow.png), a hook for parkSol(t, { mike })
+// The kit figure stands upright (coat open, frost 1, sleep face, no hat), then the whole group is placed: the head centre on ctx.head, the head-to-sole axis pointing at ctx.boots, scaled to reach them.
+export const LYING = { tilt: -50, breathPeriod: 3, across: 1.25, headS: 0.82 };   // tilt = the head's rotation on screen (deg, - = counter-clockwise: forehead to the upper left); across = the body drawn 1.25 x wider (Sol's lying coat is broad); headS = the head's scale against the body
+export function mikeLyingSol(ctx) {
+  const t = ctx.t ?? 0, K = 300, ch = mikeCh("A", { open: 0.55, frost: 1, hat: false }), P = propOf(ch.prop);
+  const v = [ctx.boots[0] - ctx.head[0], ctx.boots[1] - ctx.head[1]], th = -Math.atan2(v[0], v[1]) / D2R;
+  const b = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / LYING.breathPeriod);
+  let cap = [0, 0], headSvg = ""; const base = ch.skin.head; const chc = { ...ch, skin: { ...ch.skin, head: (c) => { cap = [c.x, c.y]; headSvg = base(c); return ""; } } };   // the head is drawn on its own (own scale and tilt)
+  const nz = (a) => { const m = Math.hypot(...a); return a.map((q) => q / m); }, u = nz([0.015, -1, -0.05]), w = nz([0.07, -1, 0.1]), hands = {};
+  for (const [S, sd] of [["L", 1], ["R", -1]]) { const e = [sd * (P.sw + u[0] * P.ua), P.shoulder + u[1] * P.ua, u[2] * P.ua]; hands[S] = { at: [e[0] + sd * w[0] * P.fa, e[1] + w[1] * P.fa, e[2] + w[2] * P.fa], elbow: e, pose: "relax" }; }
+  const at = { x: 540, y: 1000, k: K, yaw: 0, owner: "s34" };
+  const pose = { ...stand(0.4, { contra: 0 }, ch.prop), expr: { s: "sleep", bubble: 0 }, hands, breath: b, head: { yaw: 0, tilt: LYING.tilt, nod: 0 } };
+  const fig = drawFigure(chc, pose, at);
+  const D = at.y - cap[1], sc = Math.hypot(...v) / D, bodyS = 1 + 0.004 * b, pel = [at.x, at.y - P.hip * K];
+  const body = `<g transform="translate(${n(ctx.head[0])} ${n(ctx.head[1])}) rotate(${n(th)}) scale(${n(sc * LYING.across)} ${n(sc)}) translate(${n(-cap[0])} ${n(-cap[1])})"><g transform="translate(${n(pel[0])} ${n(pel[1])}) scale(${n(bodyS)}) translate(${n(-pel[0])} ${n(-pel[1])})">${fig}</g></g>`;
+  const head = `<g transform="translate(${n(ctx.head[0])} ${n(ctx.head[1])}) scale(${n(sc * LYING.headS)}) translate(${n(-cap[0])} ${n(-cap[1])})">${headSvg}</g>`;
+  // snow caps on the coat (Sol: a few soft white drifts on the shoulders, arm and knee), placed along the axis
+  const ax = nz(v), pn = [-ax[1], ax[0]], at_ = (d, o) => [ctx.head[0] + ax[0] * d + pn[0] * o, ctx.head[1] + ax[1] * d + pn[1] * o];
+  let snow = ""; [[330, -190, 55, 16, -32], [360, 215, 60, 17, -35], [620, 60, 60, 17, -38], [740, 230, 44, 14, -30]].forEach(([d, o, rx, ry, rot], i) => {
+    const [x, y] = at_(d, o);
+    snow += `<g transform="rotate(${rot} ${n(x)} ${n(y)})">` + shape(ell(x, y + ry * 0.35, rx, ry * 0.8, 12), "#8EA4C8", { seed: 7000 + i, line: false }) + shape(ell(x, y, rx, ry, 12), "#EEF3FB", { seed: 7010 + i, w: 3, col: "#6F86AC", jit: 0.8 }) + `</g>`;
+  });
+  // the fallen hat at ctx.hat: crown up, brim tipped toward the viewer, a cap of snow
+  const [hx, hy] = ctx.hat, I = MIKE.ink, hatS = (pts, f, o = {}) => shape(pts, f, { w: 6, col: I, ...o });
+  const hat = `<g transform="rotate(-14 ${hx} ${hy})">` + hatS(ell(hx, hy + 14, 150, 50, 20), MIKE.hatS, { seed: 7100 })
+    + hatS([[hx - 80, hy - 4], [hx - 72, hy - 62], [hx - 42, hy - 100], [hx + 8, hy - 112], [hx + 50, hy - 96], [hx + 76, hy - 56], [hx + 84, hy - 4]], MIKE.hat, { seed: 7102 })
+    + shape([[hx - 79, hy - 30], [hx + 83, hy - 30], [hx + 84, hy - 4], [hx - 80, hy - 4]], MIKE.band, { seed: 7103, line: false })
+    + hatS([[hx - 150, hy + 10], [hx - 100, hy + 40], [hx, hy + 52], [hx + 100, hy + 40], [hx + 150, hy + 10], [hx + 80, hy - 6], [hx, hy + 6], [hx - 80, hy - 6]], MIKE.hat, { seed: 7101 })
+    + ink([[hx - 10, hy - 110], [hx - 14, hy - 76]], { w: 5, col: I, seed: 7104 }) + shape(ell(hx + 10, hy - 106, 56, 13, 10), "#EEF3FB", { seed: 7105, w: 3, col: "#6F86AC" }) + `</g>`;
+  return body + snow + head + hat;
+}
