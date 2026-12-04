@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
     }
    ]
   },
@@ -27311,6 +27311,495 @@
      "clap": -0.053,
      "snrDb": 81.8,
      "loudnessLUFS": -25.6
+    }
+   ]
+  },
+  {
+   "id": "cg-cry-far",
+   "kind": "sfx",
+   "files": [
+    "cg-cry-far/cg-cry-far-01.wav",
+    "cg-cry-far/cg-cry-far-02.wav",
+    "cg-cry-far/cg-cry-far-03.wav",
+    "cg-cry-far/cg-cry-far-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cry",
+    "baby",
+    "far"
+   ],
+   "durationSec": 3.017,
+   "prompt": [
+    "a newborn baby's thin cry heard outside across a dark field at night, far away, faint, wavering, a hungry infant wail breaking and fading, windy, realistic, no music",
+    "far away infant crying outdoors at night, thin and distant, a few weak cries, realistic, no music"
+   ],
+   "seed": [
+    9302,
+    9301,
+    9302,
+    9301
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-cry-far/cg-cry-far-01.wav",
+     "take": "p0-s9302",
+     "prompt": "a newborn baby's thin cry heard outside across a dark field at night, far away, faint, wavering, a hungry infant wail breaking and fading, windy, realistic, no music",
+     "seed": 9302,
+     "startSec": 1.181,
+     "durationSec": 3.788,
+     "clap": -0.126,
+     "snrDb": 25.6,
+     "loudnessLUFS": -13.4
+    },
+    {
+     "file": "cg-cry-far/cg-cry-far-02.wav",
+     "take": "p0-s9301",
+     "prompt": "a newborn baby's thin cry heard outside across a dark field at night, far away, faint, wavering, a hungry infant wail breaking and fading, windy, realistic, no music",
+     "seed": 9301,
+     "startSec": 1.231,
+     "durationSec": 3.306,
+     "clap": -0.157,
+     "snrDb": 26.6,
+     "loudnessLUFS": -12.6
+    },
+    {
+     "file": "cg-cry-far/cg-cry-far-03.wav",
+     "take": "p1-s9302",
+     "prompt": "far away infant crying outdoors at night, thin and distant, a few weak cries, realistic, no music",
+     "seed": 9302,
+     "startSec": 6.267,
+     "durationSec": 2.728,
+     "clap": -0.186,
+     "snrDb": 62.0,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "cg-cry-far/cg-cry-far-04.wav",
+     "take": "p1-s9301",
+     "prompt": "far away infant crying outdoors at night, thin and distant, a few weak cries, realistic, no music",
+     "seed": 9301,
+     "startSec": 0.733,
+     "durationSec": 2.527,
+     "clap": -0.193,
+     "snrDb": 67.0,
+     "loudnessLUFS": -12.4
+    }
+   ]
+  },
+  {
+   "id": "cg-scream",
+   "kind": "sfx",
+   "files": [
+    "cg-scream/cg-scream-01.wav",
+    "cg-scream/cg-scream-02.wav",
+    "cg-scream/cg-scream-03.wav",
+    "cg-scream/cg-scream-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "baby",
+    "voice"
+   ],
+   "durationSec": 1.992,
+   "prompt": [
+    "a hoarse loud infant screaming without stopping, raw rasping baby scream, close, one long furious scream with ragged breaths, realistic, no music",
+    "a baby screaming and screeching hoarsely in a stone cottage, close, relentless, realistic, no music"
+   ],
+   "seed": [
+    9311,
+    9311,
+    9311,
+    9312
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-scream/cg-scream-01.wav",
+     "take": "p1-s9311",
+     "prompt": "a baby screaming and screeching hoarsely in a stone cottage, close, relentless, realistic, no music",
+     "seed": 9311,
+     "startSec": 2.18,
+     "durationSec": 3.004,
+     "clap": 0.15,
+     "snrDb": 81.0,
+     "loudnessLUFS": -13.1
+    },
+    {
+     "file": "cg-scream/cg-scream-02.wav",
+     "take": "p0-s9311",
+     "prompt": "a hoarse loud infant screaming without stopping, raw rasping baby scream, close, one long furious scream with ragged breaths, realistic, no music",
+     "seed": 9311,
+     "startSec": 6.911,
+     "durationSec": 1.575,
+     "clap": 0.133,
+     "snrDb": 91.8,
+     "loudnessLUFS": -10.7
+    },
+    {
+     "file": "cg-scream/cg-scream-03.wav",
+     "take": "p0-s9311",
+     "prompt": "a hoarse loud infant screaming without stopping, raw rasping baby scream, close, one long furious scream with ragged breaths, realistic, no music",
+     "seed": 9311,
+     "startSec": 2.732,
+     "durationSec": 1.836,
+     "clap": 0.106,
+     "snrDb": 85.8,
+     "loudnessLUFS": -13.1
+    },
+    {
+     "file": "cg-scream/cg-scream-04.wav",
+     "take": "p0-s9312",
+     "prompt": "a hoarse loud infant screaming without stopping, raw rasping baby scream, close, one long furious scream with ragged breaths, realistic, no music",
+     "seed": 9312,
+     "startSec": 6.368,
+     "durationSec": 2.148,
+     "clap": 0.106,
+     "snrDb": 87.7,
+     "loudnessLUFS": -15.3
+    }
+   ]
+  },
+  {
+   "id": "cg-egg-crack",
+   "kind": "sfx",
+   "files": [
+    "cg-egg-crack/cg-egg-crack-01.wav",
+    "cg-egg-crack/cg-egg-crack-02.wav",
+    "cg-egg-crack/cg-egg-crack-03.wav",
+    "cg-egg-crack/cg-egg-crack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "egg",
+    "crack",
+    "shell"
+   ],
+   "durationSec": 0.392,
+   "prompt": [
+    "one hen's egg cracked sharply against the rim of a wooden bowl, a dry crack then a soft wet plop, close, quiet, realistic, no music",
+    "a single eggshell cracking open on a kitchen table, a dry brittle crack, close, realistic, no music"
+   ],
+   "seed": [
+    9321,
+    9321,
+    9322,
+    9322
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-egg-crack/cg-egg-crack-01.wav",
+     "take": "p0-s9321",
+     "prompt": "one hen's egg cracked sharply against the rim of a wooden bowl, a dry crack then a soft wet plop, close, quiet, realistic, no music",
+     "seed": 9321,
+     "startSec": 2.279,
+     "durationSec": 0.466,
+     "clap": 0.199,
+     "snrDb": 79.4,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "cg-egg-crack/cg-egg-crack-02.wav",
+     "take": "p0-s9321",
+     "prompt": "one hen's egg cracked sharply against the rim of a wooden bowl, a dry crack then a soft wet plop, close, quiet, realistic, no music",
+     "seed": 9321,
+     "startSec": 1.595,
+     "durationSec": 0.37,
+     "clap": 0.149,
+     "snrDb": 83.9,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "cg-egg-crack/cg-egg-crack-03.wav",
+     "take": "p0-s9322",
+     "prompt": "one hen's egg cracked sharply against the rim of a wooden bowl, a dry crack then a soft wet plop, close, quiet, realistic, no music",
+     "seed": 9322,
+     "startSec": 1.694,
+     "durationSec": 0.414,
+     "clap": 0.134,
+     "snrDb": 78.4,
+     "loudnessLUFS": -26.3
+    },
+    {
+     "file": "cg-egg-crack/cg-egg-crack-04.wav",
+     "take": "p0-s9322",
+     "prompt": "one hen's egg cracked sharply against the rim of a wooden bowl, a dry crack then a soft wet plop, close, quiet, realistic, no music",
+     "seed": 9322,
+     "startSec": 3.995,
+     "durationSec": 0.341,
+     "clap": 0.069,
+     "snrDb": 71.3,
+     "loudnessLUFS": -29.2
+    }
+   ]
+  },
+  {
+   "id": "cg-bubble",
+   "kind": "sfx",
+   "files": [
+    "cg-bubble/cg-bubble-01.wav",
+    "cg-bubble/cg-bubble-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bubble",
+    "water",
+    "simmer",
+    "ambience"
+   ],
+   "durationSec": 7.63,
+   "prompt": [
+    "many small pots of water gently bubbling and simmering over a hearth fire, soft low plops and bubbles, steady, quiet, indoors, no voices, realistic, no music",
+    "a dozen tiny pots simmering softly, small water bubbles popping, close, steady, realistic, no music"
+   ],
+   "seed": [
+    9332,
+    9331
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-bubble/cg-bubble-01.wav",
+     "take": "p0-s9332",
+     "prompt": "many small pots of water gently bubbling and simmering over a hearth fire, soft low plops and bubbles, steady, quiet, indoors, no voices, realistic, no music",
+     "seed": 9332,
+     "startSec": 0.311,
+     "durationSec": 8.274,
+     "clap": 0.145,
+     "snrDb": 43.5,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "cg-bubble/cg-bubble-02.wav",
+     "take": "p0-s9331",
+     "prompt": "many small pots of water gently bubbling and simmering over a hearth fire, soft low plops and bubbles, steady, quiet, indoors, no voices, realistic, no music",
+     "seed": 9331,
+     "startSec": 1.382,
+     "durationSec": 6.986,
+     "clap": 0.13,
+     "snrDb": 36.1,
+     "loudnessLUFS": -21.3
+    }
+   ]
+  },
+  {
+   "id": "cg-iron-hiss",
+   "kind": "sfx",
+   "files": [
+    "cg-iron-hiss/cg-iron-hiss-01.wav",
+    "cg-iron-hiss/cg-iron-hiss-02.wav",
+    "cg-iron-hiss/cg-iron-hiss-03.wav",
+    "cg-iron-hiss/cg-iron-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "iron",
+    "hiss",
+    "hot",
+    "steam"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "a red-hot iron bar hissing and sizzling as it is plunged into water, a short burst of steam hiss then a steady fading sizzle, close, realistic, no music",
+    "hot glowing iron scissors hissing in cold water with a steady steam sizzle, close, realistic, no music"
+   ],
+   "seed": [
+    9342,
+    9342,
+    9341,
+    9341
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-iron-hiss/cg-iron-hiss-01.wav",
+     "take": "p0-s9342",
+     "prompt": "a red-hot iron bar hissing and sizzling as it is plunged into water, a short burst of steam hiss then a steady fading sizzle, close, realistic, no music",
+     "seed": 9342,
+     "startSec": 0.136,
+     "durationSec": 5.0,
+     "clap": 0.233,
+     "snrDb": 39.6,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "cg-iron-hiss/cg-iron-hiss-02.wav",
+     "take": "p1-s9342",
+     "prompt": "hot glowing iron scissors hissing in cold water with a steady steam sizzle, close, realistic, no music",
+     "seed": 9342,
+     "startSec": 0.158,
+     "durationSec": 5.0,
+     "clap": 0.167,
+     "snrDb": 69.2,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "cg-iron-hiss/cg-iron-hiss-03.wav",
+     "take": "p0-s9341",
+     "prompt": "a red-hot iron bar hissing and sizzling as it is plunged into water, a short burst of steam hiss then a steady fading sizzle, close, realistic, no music",
+     "seed": 9341,
+     "startSec": 0.139,
+     "durationSec": 5.0,
+     "clap": 0.108,
+     "snrDb": 40.9,
+     "loudnessLUFS": -15.7
+    },
+    {
+     "file": "cg-iron-hiss/cg-iron-hiss-04.wav",
+     "take": "p1-s9341",
+     "prompt": "hot glowing iron scissors hissing in cold water with a steady steam sizzle, close, realistic, no music",
+     "seed": 9341,
+     "startSec": 0.066,
+     "durationSec": 5.0,
+     "clap": 0.046,
+     "snrDb": 51.3,
+     "loudnessLUFS": -16.3
+    }
+   ]
+  },
+  {
+   "id": "cg-cackle",
+   "kind": "sfx",
+   "files": [
+    "cg-cackle/cg-cackle-01.wav",
+    "cg-cackle/cg-cackle-02.wav",
+    "cg-cackle/cg-cackle-03.wav",
+    "cg-cackle/cg-cackle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "laugh",
+    "cackle",
+    "old"
+   ],
+   "durationSec": 2.636,
+   "prompt": [
+    "a dry cracked old man's cackle, a short wheezing sneering laugh, hoarse and thin, close, realistic, no music",
+    "an old man laughing a dry rasping evil chuckle, three short wheezy ha-ha-ha, close, realistic, no music"
+   ],
+   "seed": [
+    9352,
+    9352,
+    9351,
+    9352
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-cackle/cg-cackle-01.wav",
+     "take": "p1-s9352",
+     "prompt": "an old man laughing a dry rasping evil chuckle, three short wheezy ha-ha-ha, close, realistic, no music",
+     "seed": 9352,
+     "startSec": 5.188,
+     "durationSec": 2.379,
+     "clap": 0.211,
+     "snrDb": 77.9,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "cg-cackle/cg-cackle-02.wav",
+     "take": "p1-s9352",
+     "prompt": "an old man laughing a dry rasping evil chuckle, three short wheezy ha-ha-ha, close, realistic, no music",
+     "seed": 9352,
+     "startSec": 0.153,
+     "durationSec": 3.429,
+     "clap": 0.147,
+     "snrDb": 77.6,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "cg-cackle/cg-cackle-03.wav",
+     "take": "p1-s9351",
+     "prompt": "an old man laughing a dry rasping evil chuckle, three short wheezy ha-ha-ha, close, realistic, no music",
+     "seed": 9351,
+     "startSec": 4.982,
+     "durationSec": 2.893,
+     "clap": 0.141,
+     "snrDb": 92.0,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "cg-cackle/cg-cackle-04.wav",
+     "take": "p0-s9352",
+     "prompt": "a dry cracked old man's cackle, a short wheezing sneering laugh, hoarse and thin, close, realistic, no music",
+     "seed": 9352,
+     "startSec": 0.198,
+     "durationSec": 1.573,
+     "clap": 0.14,
+     "snrDb": 83.2,
+     "loudnessLUFS": -19.2
+    }
+   ]
+  },
+  {
+   "id": "cg-iron-ting",
+   "kind": "sfx",
+   "files": [
+    "cg-iron-ting/cg-iron-ting-01.wav",
+    "cg-iron-ting/cg-iron-ting-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "iron",
+    "ting",
+    "scissors"
+   ],
+   "durationSec": 2.155,
+   "prompt": [
+    "one tiny cold iron scissors ringing with a short thin metallic ting when flicked with a fingernail, close, dry, quiet, realistic, no music",
+    "a small iron blade struck once, a clear small metallic ring that fades, close, realistic, no music"
+   ],
+   "seed": [
+    9362,
+    9361
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "cg-iron-ting/cg-iron-ting-01.wav",
+     "take": "p1-s9362",
+     "prompt": "a small iron blade struck once, a clear small metallic ring that fades, close, realistic, no music",
+     "seed": 9362,
+     "startSec": 0.021,
+     "durationSec": 2.248,
+     "clap": 0.307,
+     "snrDb": 58.6,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "cg-iron-ting/cg-iron-ting-02.wav",
+     "take": "p1-s9361",
+     "prompt": "a small iron blade struck once, a clear small metallic ring that fades, close, realistic, no music",
+     "seed": 9361,
+     "startSec": 0.019,
+     "durationSec": 2.062,
+     "clap": 0.295,
+     "snrDb": 58.5,
+     "loudnessLUFS": -25.4
     }
    ]
   }
