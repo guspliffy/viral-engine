@@ -76,6 +76,19 @@ function stairThrough(K, t, id, lampLean = null) {
   return s + "</g>";
 }
 
+// FIX B6 (S17): a rigid stovepipe. The lib rod() inks with a wobble that re-rolls as the dolly moves the polyline (the pipe changed width);
+// this one is two straight-edged polygons (outline + fill) of the same metres and colours, drawn as an actor at the lib pipe's depth.
+function pipeRigid(K, col = "#51423C") {
+  const rod = (a, b, wm, ow, fill) => {
+    const A = proj(K, a), B = proj(K, b); if (!A || !B) return "";
+    const z = Math.max(0.3, toCam(K, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2])[2]), w = K.f3 * wm / z, dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2;
+    const d = `M${n(A[0] + nx)},${n(A[1] + ny)}L${n(B[0] + nx)},${n(B[1] + ny)}L${n(B[0] - nx)},${n(B[1] - ny)}L${n(A[0] - nx)},${n(A[1] - ny)}Z`;
+    return `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${n(ow)}" stroke-linejoin="round"/>`;
+  };
+  const b = [-2.6, 1.0, 5.8];
+  return rod([b[0], 2.5, b[2]], [b[0], 1.0, b[2]], 0.15, 6, col) + rod([b[0], 2.5, b[2]], [-3.4, 2.5, b[2]], 0.15, 6, col) + rod([-2.6, 2.28, 5.7], [-2.6, 2.4, 5.7], 0.17, 4, "#2E2622");
+}
+
 export const shots = [];
 
 // ================================================================ S15 27.30-30.65 Mike plays Red's brother (A9, push 1.00 -> 1.08 about (530, 820))
@@ -164,10 +177,10 @@ shots.push({
   fn: (u, x) => {
     const f = 0.06 * E(u / 1.75), K = { ...K10, C: [K10.C[0] + K10.f[0] * f * D10, K10.C[1] + K10.f[1] * f * D10, K10.C[2] + K10.f[2] * f * D10] };
     const z = 1 + 0.06 * E(u / 1.75);   // overlay figures follow the dolly (screen-space about the centre)
-    const gx = 700, gy = 985;           // Mike's glass on the bar, beside Tony (see NOTES)
+    const gx = 565, gy = 985;           // Mike's glass on the bar, beside Tony; FIX B6: Tony + glass moved left of the stovepipe (they were hidden behind it)
     const pour = ramp(u, 1.25, 1.4) * (1 - ramp(u, 1.7, 1.75)), take = ramp(u, 0.86, 1.2);
     const tony = {
-      at: [-1.5, 0, 0.5],
+      at: [-0.6, 0, 0.5],
       draw: ({ S, k, shadow: sd }) => {
         const kk = k * HM.tony, base = { ...stand(u, { contra: 1 }, "tony"), expr: "grim", talk: 0 };
         base.head = { yaw: 0, tilt: 0, nod: 8 * pour };
@@ -179,13 +192,14 @@ shots.push({
       },
     };
     const barGlass = { at: [-1.5, 1.07, 1.45], draw: ({ S, k }) => `<g transform="translate(${n(gx - S[0] + S[0])} ${n(gy)})"><g transform="scale(${n(k * 0.085 / 143)})">${R.propTumbler({ fill: 1 })}</g></g>` };
-    let s = barSet(K, x.t, { light: "N", actors: [tony] });
+    const pipeA = { at: [-2.6, 1.5, 5.8], draw: ({ K: kk }) => pipeRigid(kk) };
+    let s = barSet(K, x.t, { light: "N", hide: ["pipe"], actors: [tony, pipeA] });
     // the stream (in focus): from the bottle mouth down into the glass, u 1.25-1.75
     if (pour > 0.01) {
-      const sx = gx - 6, len = 78 * pour;
-      s += `<path d="M${n(sx)},${n(gy - 92)} L${n(sx + 1.5 * Math.sin(u * 40))},${n(gy - 92 + len)}" stroke="#F1E2A0" stroke-width="5" stroke-linecap="round" opacity="0.95"/>`;
+      const sx = gx + 12, len = 46 * pour;
+      s += `<path d="M${n(sx)},${n(gy - 80)} L${n(sx + 1.5 * Math.sin(u * 40))},${n(gy - 80 + len)}" stroke="#F1E2A0" stroke-width="5" stroke-linecap="round" opacity="0.95"/>`;
     }
-    s += `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(1)})" ><g transform="scale(0.34)">${R.propTumbler({})}</g></g>`;
+    s += `<g transform="translate(${n(gx + 12)} ${n(gy)}) scale(${n(1)})" ><g transform="scale(0.22)">${R.propTumbler({})}</g></g>`;
     // overlay: Mike, k from the spec head 340 px, 3/4 front toward the stove (screen right), warm stove glow
     const kM = 262, rub = u > 0.16 && u < 0.6 ? Math.sin((u - 0.16) / 0.44 * Math.PI * 4) : 0;
     const mb = { ...stand(u, { contra: 1 }, "mike"), expr: u > 0.76 ? "calm" : "calm", talk: 0 };
