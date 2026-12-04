@@ -1,6 +1,27 @@
 # NOTES: crime malloy (Iron Mike Malloy, Bronx 1933). Director working memory
 
-## STATE (hand-off report, 4 Dec 2026 ~13:45 Berlin)
+## STATE (build thread 1 hand-off, 4 Dec 2026 ~14:35 Berlin)
+- Build thread 1 "Build Iron Mike Malloy crime video" handed over at 210k context, cost $18.0 (thread incl. agents so far).
+- LOOK LOCKED: Jonny 14:20 Berlin "Use these five" (card). Refs + Sol build prompts: design/sol/malloy-{1-sheet,2-frame0,3-snow,4-hat,5-gas}.png + design/sol/BUILD-PROMPTS.md (section n = image n). Look brief design/LOOK-BRIEF.md. Copies + overview: /mnt/project-files/videos/old-cartoon/crime-malloy/sol-look/.
+- VOICES DONE (section "Voices" at the end). out/ is gitignored: copy /mnt/project-files/videos/old-cartoon/crime-malloy/vo/*.wav + *.words.json into out/malloy/vo/ in a new container.
+- DESIGN SPECS DONE: DESIGN-PEOPLE.md (Fable; kit oldcel skins, sections 0-8, open items all taken as default), DESIGN-SETS.md (Opus; sets A bar, B stair, C street + cab, D park, E room, PROPS table, builder split; "Director's answers" at the end WIN).
+- ROUTE (director 14:30): the Sol hero stills (S01 frame 0, S34 park, S44 street, S61 room) are FLAT screen-space compositions at Sol's pixel coordinates (BUILD-PROMPTS gives them), in separate layers so the movers work; push-in = uniform scale about the focus. 3D sets only for other cameras where they already read (Changeling lesson: 3D fitting burns ~120k). Heavy dark ink on every shape (the oldcel look).
+- KIT TRIAL: kit additions in tools/svg2d/lib/kit/ (mitten.mjs mitten({pose: relax|open|grip|hold|thumbup|point|pinch}), face.mjs kitEye(), PROPS.mike/mikeBig/tony/red/undertaker/fruit/plain + CRIME_SETS, waistUp). Guards in tools/svg2d/kit-selftest.mjs section 5.
+- BUILT (v0, all far below Sol, fix round 1 running at hand-off; reports in their commits):
+  - Mike: tools/svg2d/lib/crime-malloy-mike.mjs + scenes/malloy-mike-sheet.mjs. v0 8302187: faded fills, white face blocks, maroon nose, squint eyes, puffed coat. Fix r1 (5 items) running -> design/mike-kit-sheet-r1.png, mike-kit-compare-r1.jpg.
+  - Street/cab/park: lib/crime-malloy-out.mjs + scenes/malloy-out-sheet.mjs (7a19439). Fix r1 running (trees as snow-ridged branches, S34/S44 at Sol pixels, store front, cobbles) -> out-compare-S34-r1.jpg, out-compare-S44-r1.jpg.
+  - Stair/room/props: lib/crime-malloy-room.mjs + scenes/malloy-room-sheet.mjs (49f842a; 36 props propXxx(o) + PROP_INFO, stair OK). Fix r1 running (E4 flat at Sol pixels, luminance 22-40 %, ink, hand strip) -> malloy-E4-compare-r1.jpg.
+  - All sheets: /mnt/project-files/videos/old-cartoon/crime-malloy/design/.
+- NEXT (build thread 2):
+  1. Read the three r1 compares; a second fix round only for items still OPEN (max 2 builder rounds per item, then Opus senior builder).
+  2. Bar builder: lib/crime-malloy-bar.mjs = DESIGN-SETS section A + split B1 (frame 0 flat at Sol pixels from BUILD-PROMPTS 2; imports room props).
+  3. Cast builder: Tony, Red, undertaker, fruit man, small parts as kit oldcel skins (DESIGN-PEOPLE 4-8) in lib/crime-malloy-cast.mjs.
+  4. Combined sheets -> ONE Fable check (creative-director, design-brief "Fable's check prompt") -> one builder fix round.
+  5. Shot spec by part (helper, ~20 shots each, from STORY.md shot lines) -> board by part (builders) -> Sol per part on the PC -> farm render (draft = final) at 1.08x -> delivery (post pack, loop; cover in its own thread).
+- Cost hooks are NOT installed in cloud threads started without the Setup script: every builder brief carries "stop at 160k". Builders v0 ran to 187-215k anyway: give each at most 3-4 items.
+- PC: a thread that starts Remote Control loses its folder tools; Sol results were fetched by another thread (Tokoloshe) on the coordinator's ask.
+
+## Story hand-off (4 Dec 2026 ~13:45 Berlin, kept for reference)
 - Story thread: "Make Iron Mike Malloy crime video" (coordinator spawn 4 Dec 12:55 Berlin). Case picked by Jonny 13:02 from the Weird Crimes podcast list (card).
 - Files (branch crime-malloy): FACTS.md (sources, conflicts, kept out), OPTIONS.md (4 hooks, 3 anchors, 3 endings, music mood), STORY.md v2 (62 shots, SHOT-SPEC columns, ladders, curiosity chain, boredom table, "Review applied"), lines.json L01-L34 (N reaper-ref, M wizard-ref), SWIPE-REVIEW-v1.md (fresh reviewer, all 20 rows applied). Jonny copy: /mnt/project-files/videos/old-cartoon/crime-malloy/story-v2.md.
 - hookcheck PASS; ~111 s posted at 1.08x (276 words, 3.1 s silent beats).
