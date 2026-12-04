@@ -1,0 +1,67 @@
+// The Changeling: PEOPLE sheets (T3, the Erlking rig ported the Adze way). SHEET=turn | poses | phone (default: by t, 0-1 turn, 1-2 poses, 2-3 phone). One still per render:
+//   SHEET=poses node tools/svg2d/render.mjs storyboards/series/legend/changeling/people-sheets.mjs /tmp/x.mp4 --stills 1.5 --dir out/legend-changeling/sheets   (then rename the png to people-<sheet>.png)
+// Cells 360 x 640 px, 3.35 px per u (tall / wide poses smaller). Grade + grain on, mid-indigo ground (LK.M.wall). No lettering. Light NF unless the pose needs IR / DS / WW.
+import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
+import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
+const SHEET = process.env.SHEET || null;
+const SIZES = { turn: [1800, 1280], poses: [1800, 2560], phone: [1080, 640] };
+const pick = (t) => SHEET ?? (t < 1 ? "turn" : t < 2 ? "poses" : "phone");
+export const [W, H] = SIZES[SHEET ?? "poses"];
+export const FPS = 30, DUR = 3;
+export const TIMELINE = [{ id: "turn", at: 0, end: 1 }, { id: "poses", at: 1, end: 2 }, { id: "phone", at: 2, end: 3 }];
+const K = 3.35, GY = 580, CW = 360, CH = 640, T0 = 0.9;
+const cell = (i, cols, light, body) => {
+  const x0 = (i % cols) * CW, y0 = Math.floor(i / cols) * CH; LK.mood(LK.STATE[light] ?? 0);
+  const bg = `<rect width="${CW}" height="${CH}" fill="${LK.M.wall}"/><path d="M0,${GY - 6} Q180,${GY - 14} 360,${GY - 4} L360,${CH} L0,${CH} Z" fill="${LK.M.floor}"/><path d="M0,${GY - 6} Q180,${GY - 14} 360,${GY - 4}" stroke="${LK.M.floorS}" stroke-width="2" fill="none"/>`;
+  const id = `cc${i}`;
+  return `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${CW}" height="${CH}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${x0},${y0})">${bg}${body()}</g></g>`;
+};
+const F = { mother: CP.mother, wise: CP.wise };
+const wrap = (svg) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${LK.defs()}</defs>${svg}${LK.grade()}${LK.vignette()}${LK.grain(5)}</svg>`;
+const HEADC = { mother: 151.2, wise: 132 };
+const draw1 = (who, light, name, o = {}, at = {}, co = {}) => { const ch = F[who]({ light, ...co }), p = CP.pose(who, name, T0, o); return CP.drawFigure(ch, p, { x: 180, y: GY, u: K, ...at }); };
+const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${LK.INK}" stroke-width="3"/>`;
+
+function turn() {
+  let s = ""; const views = [0, 38, 90, 180];
+  ["mother", "wise"].forEach((who, r) => {
+    views.forEach((yaw, j) => { s += cell(r * 5 + j, 5, "NF", () => draw1(who, "NF", "stand", {}, { yaw, owner: who })); });
+    s += cell(r * 5 + 4, 5, "NF", () => draw1(who, "NF", "stand", {}, { yaw: 28, u: 9, y: 330 + HEADC[who] * 9, owner: who }));
+  });
+  return s;
+}
+const POSE_CELLS = [];
+export const poseBody = (i) => { CP.resetIds(); if (!POSE_CELLS.length) poseCells(); const [light, fn] = POSE_CELLS[i]; LK.mood(LK.STATE[light] ?? 0); return fn(); };
+function poses() { if (!POSE_CELLS.length) poseCells(); return POSE_CELLS.map(([light, fn], i) => cell(i, 5, light, fn)).join(""); }
+function poseCells() {
+  const L = (light, fn) => { POSE_CELLS.push([light, fn]); };
+  const withProp = (who, light, name, o, at, co) => { const a = { x: 180, y: GY, u: K, ...at }, ch = F[who]({ light, ...co }), p = CP.pose(who, name, T0, o); return CP.drawFigure(ch, p, a) + CP.held(ch, p, a); };
+  const M = () => LK.M, floorLine = (y, c) => `<path d="M0,${y} H360" stroke="${c}" stroke-width="3"/>`;
+  L("NF", () => draw1("mother", "NF", "stand"));
+  L("NF", () => rect(190, GY - 46 * 2.6, 70, 46 * 2.6, M().wood) + rect(100, GY - 46 * 2.6 - 6, 120, 8, M().wood) + withProp("mother", "NF", "sit_mend", {}, { u: 2.6, x: 150 }));
+  L("NF", () => withProp("mother", "NF", "reach_up", {}, { u: 2.8 }));
+  L("NF", () => rect(190, GY - 46 * 2.6, 70, 46 * 2.6, M().wood) + draw1("mother", "NF", "doze", {}, { u: 2.6, x: 150 }));
+  L("NF", () => draw1("mother", "NF", "run", { k: 0.2 }, { u: 2.8, y: GY - 6 }));
+  L("NF", () => draw1("mother", "NF", "lean_cradle", {}, { u: 2.8, x: 140 }));
+  L("NF", () => draw1("mother", "NF", "hang_scissors", {}, { u: 2.8 }));
+  L("MK", () => rect(230, GY - 100 * 2.8, 120, 8, M().sill) + draw1("mother", "MK", "window_look", {}, { u: 2.8 }));
+  L("NF", () => rect(20, GY - 40 * 2.6, 320, 40 * 2.6, M().wood) + draw1("mother", "NF", "bed_sit_up", {}, { u: 2.6, x: 130 }) + rect(100, GY - 40 * 2.6 + 70, 240, 40 * 2.6 - 70, M().pad));
+  L("MK", () => draw1("mother", "MK", "creep", {}, { u: 2.8, x: 140 }) + rect(250, GY - 120 * 2.8, 10, 120 * 2.8, M().door));
+  L("NF", () => rect(40, GY - 90 * 2.8, 280, 8, M().wood) + draw1("mother", "NF", "crack_egg", {}, { u: 2.8, x: 150 }));
+  L("NF", () => rect(230, GY - 20 * 2.8, 110, 20 * 2.8, M().hearthS) + draw1("mother", "NF", "lay_in_coals", {}, { u: 2.8, x: 140 }));
+  L("IR", () => rect(210, GY - 26 * 2.8, 140, 26 * 2.8, M().hearth) + withProp("mother", "IR", "fallen_back", {}, { u: 2.8, x: 270 }));
+  L("IR", () => withProp("mother", "IR", "lunge", {}, { u: 2.8, x: 220 }));
+  L("IR", () => withProp("mother", "IR", "stand_shaking", {}, { u: 2.8, x: 220 }));
+  L("NF", () => rect(250, GY - 120 * 2.8, 14, 120 * 2.8, M().door) + draw1("mother", "NF", "open_door", {}, { u: 2.8, x: 150 }));
+  L("DS", () => CP.handDown({ x: 200, y: 360, k: 9, from: [260, -40], light: "DS" }) + `<ellipse cx="140" cy="440" rx="44" ry="14" fill="${M().blanket}" stroke="${LK.INK}" stroke-width="3"/>`);
+  L("NF", () => { const a = { x: 180, y: GY, u: K }, ch = F.mother({ light: "NF" }), p = CP.pose("mother", "tie_thread", T0, {}), J = CP.joints(ch, p, a).Jp; return CP.drawFigure(ch, p, a) + `<path d="M${J.gripL} Q${(J.gripL[0] + J.gripR[0]) / 2},${J.gripL[1] + 16} ${J.gripR}" stroke="${M().thread}" stroke-width="2" fill="none"/>`; });
+  L("WW", () => draw1("wise", "WW", "stand", {}, { u: 3.6 }));
+  L("WW", () => { const a = { x: 180, y: GY, u: 3.4 }, ey = CP.doorEdgeY(a); return draw1("wise", "WW", "lean_halfdoor", {}, a) + rect(10, ey, 340, 640 - ey, M().door) + `<path d="M10,${ey} H350" stroke="${M().doorS}" stroke-width="4"/>`; });
+  L("WW", () => { const a = { x: 130, y: GY, u: 3.4 }; return draw1("wise", "WW", "tap_egg", {}, a) + rect(180, GY - 66 * 3.4, 150, 8, M().wood) + `<ellipse cx="${130 + 8 * 3.4 + 18}" cy="${GY - 76 * 3.4 + 10}" rx="9" ry="12" fill="${M().apron}" stroke="${LK.INK}" stroke-width="2"/>`; });
+  L("NF", () => draw1("mother", "NF", "stand_shaking", { tremble: 0 }, { yaw: 28, u: 3.3 }));
+}
+function phone() {
+  let s = ""; [["mother", "NF", 30], ["mother", "IR", -30], ["wise", "WW", 30]].forEach(([who, light, yaw], j) => { s += cell(j, 3, light, () => draw1(who, light, "stand", {}, { yaw, owner: who, u: who === "wise" ? 3.7 : K })); });
+  return s;
+}
+export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone }[w]()); }
