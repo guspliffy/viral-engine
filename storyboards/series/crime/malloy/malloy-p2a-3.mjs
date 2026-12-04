@@ -8,7 +8,7 @@ import { barSet } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
 import { camFor } from "../../../../tools/svg2d/lib/crime-malloy-barcams.mjs";
 import * as R from "../../../../tools/svg2d/lib/crime-malloy-room.mjs";
 import { drawFigure, stand, walk, sitToStand, reach, layer, propOf, joints } from "../../../../tools/svg2d/lib/kit.mjs";
-import { mikeCh } from "../../../../tools/svg2d/lib/crime-malloy-mike.mjs";
+import { mikeCh, mikeLyingSol } from "../../../../tools/svg2d/lib/crime-malloy-mike.mjs";
 import { tonyCh, redCh, fruitCh, undertakerCh, bucketCh } from "../../../../tools/svg2d/lib/crime-malloy-cast.mjs";
 import { BARCAM, mkCam } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
 
@@ -160,12 +160,17 @@ shots.push({
     const landed = u >= 0.54;                           // drop 62.26 (u 0.30) + 0.25 s
     const hat = (a) => (u >= 0.54 ? undefined : () => "");
     const bkt = { tip: 0 };
-    const mikeHook = (ctx) => landed ? O.parkMikeFlat?.(ctx) ?? "" : "";
-    let s = O.snowPark(K, u, { drawMikeAt: landed ? undefined : () => "", bucket: bkt, drawBowlerGround: u >= 0.54 ? undefined : () => "" });
+    // the landed Mike is the real kit lying Mike (mikeLyingSol, S32's pose), scaled and turned so his head and boots sit on the park's head / boots points
+    const lying = (ctx) => {
+      const h = proj(ctx.K, ctx.head), b = proj(ctx.K, ctx.boots); if (!h || !b) return "";
+      const dx = 840 - 245, dy = 1760 - 1090, sc = Math.hypot(b[0] - h[0], b[1] - h[1]) / Math.hypot(dx, dy), rot = (Math.atan2(b[1] - h[1], b[0] - h[0]) - Math.atan2(dy, dx)) * 180 / Math.PI;
+      return `<g transform="translate(${n(h[0])} ${n(h[1])}) rotate(${n(rot)}) scale(${n(sc)}) translate(-245 -1090)">${mikeLyingSol({ head: [245, 1090], boots: [840, 1760], hat: [-3000, -3000], t: u })}</g>`;
+    };
+    let s = O.snowPark(K, u, { drawMikeAt: landed ? lying : () => "", bucket: bkt, drawBowlerGround: u >= 0.54 ? undefined : () => "" });
     // the drop: Mike held at the left of the drift, falls into it (u 0.30 -> 0.54), snow puff 12 flakes over 0.4 s
     if (!landed) {
       const q = ramp(u, 0.30, 0.54), mp = { ...stand(u, { contra: 0 }, "mike"), expr: { s: "sleep" }, head: { yaw: 0, tilt: 20, nod: 6 } };
-      const hx = lerp(330, 378, q), hy = lerp(800, 1000, q * q), rot = lerp(-12, -80, q);
+      const hx = lerp(330, 378, q), hy = lerp(800, 1022, q * q), rot = lerp(-12, -80, q);
       const at = headAt(MA, mp, 70, 0, 0, 0, "mikeS31");
       s += `<g transform="translate(${n(hx)} ${n(hy)}) rotate(${n(rot)})">${drawFigure(MA, mp, at)}</g>`;
       const hq = ramp(u, 0.30, 0.54), hatx = lerp(340, 192, hq), haty = lerp(760, 1200, hq * hq);
@@ -178,11 +183,17 @@ shots.push({
     }
     // the three men stand in the park world (feet on the snow, backs to the lens) so they sit where the drift and the bucket sit in D0
     const man = (ch, prop, w, yaw, pose, owner) => { const q = proj(K, w), d = toCam(K, w)[2], k = K.f3 / d * HM[prop]; return drawFigure(ch, pose, { x: q[0], y: q[1], k, yaw, owner }); };
+    // the throw: wind back (62.0-62.14), heave forward (to 62.28, release 62.26), settle (62.5-62.8); a visible swing of both carriers
+    const swing = -8 * ramp(u, 0.0, 0.18) + 34 * ramp(u, 0.18, 0.32) - 26 * ramp(u, 0.5, 0.85), hop = -10 * Math.sin(Math.PI * cl((u - 0.18) / 0.3));
+    // arms: carrying (hands forward at the waist), back-swing, heave up and forward at release (u 0.30), open, then hang again
+    const aw = ramp(u, 0.0, 0.18), af = ramp(u, 0.18, 0.31), ar = ramp(u, 0.5, 0.85);
+    const dY = 0.35 - 0.6 * aw + 1.5 * af - 1.25 * ar, dZ = 0.55 - 0.7 * aw + 1.9 * af - 1.75 * ar;
+    const arms = (p) => { const h = {}; for (const S of ["L", "R"]) { const o = p.hands[S]; h[S] = { ...o, at: [o.at[0], o.at[1] + dY, o.at[2] + dZ], elbow: [o.elbow[0], o.elbow[1] + dY * 0.5, o.elbow[2] + dZ * 0.6], pose: u > 0.31 ? "open" : "hold" }; } p.hands = h; return p; };
     const turnQ = u < 1.10 ? 0 : ramp(u, 1.10, 1.45);   // 63.06: Fruit Man and Murphy look round (left-right, 0.35 s)
-    const rp = { ...stand(u, { contra: 1 }, "red"), expr: "cold" }; rp.head = { ...(rp.head || {}), yaw: lerp(-35, 25, turnQ), nod: 12 };
-    s += man(RED, "red", [-2.2, 0, 3.2], 165, rp, "redS31");
-    const fp = { ...stand(u, { contra: 0 }, "fruit"), expr: "dart" }; fp.head = { ...(fp.head || {}), yaw: lerp(-45, 45, turnQ) };
-    s += man(FRUIT, "fruit", [-2.9, 0, 3.8], 185, fp, "frS31");
+    const rp = { ...stand(u, { contra: 1 }, "red"), expr: "cold" }; rp.head = { ...(rp.head || {}), yaw: lerp(-35, 25, turnQ), nod: 12 }; rp.pitch = (rp.pitch || 0) + swing; arms(rp);
+    s += `<g transform="translate(0 ${n(hop)})">${man(RED, "red", [-2.2, 0, 3.2], 165, rp, "redS31")}</g>`;
+    const fp = { ...stand(u, { contra: 0 }, "fruit"), expr: "dart" }; fp.head = { ...(fp.head || {}), yaw: lerp(-45, 45, turnQ) }; fp.pitch = (fp.pitch || 0) + swing; arms(fp);
+    s += `<g transform="translate(0 ${n(hop)})">${man(FRUIT, "fruit", [-2.9, 0, 3.8], 185, fp, "frS31")}</g>`;
     { const q = proj(K, [-2.9, 0, 3.8]), d = toCam(K, [-2.9, 0, 3.8])[2]; x.K.face(q[0], q[1] - K.f3 / d * 1.45, 55); }
     const bp = { ...stand(u, { contra: 1 }, "plain"), expr: "dull" };
     const bt = u < 0.70 ? 0 : ramp(u, 0.70, 0.8);   // sets the bucket down at 62.66 (u 0.70)
