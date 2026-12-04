@@ -1,0 +1,17 @@
+0.00-2.99 | shot 1a | N: "Fairies were never cute. In Ireland, they took your baby... and left this. A changeling." | picture: -
+2.99-4.75 | shot 1b | N: "Fairies were never cute. In Ireland, they took your baby... and left this. A changeling." | picture: -
+4.75-7.59 | shot 2 | N: "Never take the iron scissors off a cradle." | picture: -
+7.59-9.84 | shot 3a | N: "And if it stays... the real baby stays with the fairies. Forever." | picture: -
+9.84-13.31 | shot 3b | N: "And if it stays... the real baby stays with the fairies. Forever." | picture: -
+13.31-16.54 | shot 4 | N: "That night, a mother was so tired..." | picture: -
+16.54-19.84 | shot 5 | N: "she took the scissors down. Just to cut one thread." | picture: -
+19.84-23.14 | shot 6 | N: "The fire burned low. Her eyes closed." | picture: -
+23.14-24.64 | shot 7 | - | picture: -
+24.64-27.80 | shot 8 | N: "The cradle rocked. Nobody touched it." | picture: -
+27.80-28.80 | shot 9 | - | picture: -
+28.80-30.05 | shot 10a | N: "She woke. Her baby was right there." | picture: -
+30.05-31.46 | shot 10b | N: "She woke. Her baby was right there." | picture: -
+31.46-33.66 | shot 11a | N: "Asleep." | picture: -
+33.66-34.06 | shot 11b | - | picture: -
+34.06-36.74 | shot 12 | N: "But by morning, it would not stop screaming." | picture: -
+36.74-40.79 | shot 14 | N: "And out there, on the fairy hill... was her real baby." | picture: -
