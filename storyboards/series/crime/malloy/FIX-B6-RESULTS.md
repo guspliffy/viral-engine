@@ -9,3 +9,4 @@
 - p3b-1 25c0aca + cd1199e: items 1-5 PASS (S54 slump onto bar + whole dark men, S53 back view 215 px, S52 Mike in the gap, S53 shadows sway). armcheck not run.
 - p2b-3 74163c9 + 0eb932e: items 1-5 PASS (S40 no spin, arms-out sway; boots on floor; bottle in grip; S39 camera panned 13 deg, door behind Mike, light crossfade 76.60-76.90; trail from puddle). OPEN: armcheck WARN ARM_SHORT mikeB40.R 78.97; small dark rectangle at bar edge ~79.8.
 - p3b-3 6ed5e7a: items 1-5 PASS (S59 whole men back out, tap stays turned, S60-S61 glass in mitten till 118.6, S61->S62 continuous fall + roll, S62 one hose). armcheck not run.
+- p1b-2 cd20fd2: items 1-5 PASS (S18 Mike from screen right sits on end stool, back view; S15 one glass; S17 Tony + bottle left of stovepipe, stream into glass; rigid pipe; case hack removed).
