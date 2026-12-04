@@ -4,6 +4,7 @@
 //   node tools/svg2d/scenes/malloy-out-sheet.mjs --build [--out <dir>]     -> <dir>/{street-sheet,park-sheet,hat-strip,snow-strip}.png, compare-S34.jpg, compare-S44.jpg, measures.json
 // Cameras are DESIGN-SETS C and D; C4 and D3 are solved to the Sol pins (lib CAMNOTE). Mike and the bowler are flat placeholders (hooks drawMikeAt / drawBowler).
 import * as M from "../lib/crime-malloy-out.mjs";
+import { mikeLyingSol } from "../lib/crime-malloy-mike.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -30,7 +31,7 @@ export const SHOTS = [
   { id: "D0", name: "D0 drop (S31)", ts: [0.5], f: (t) => park(CAM.D0, t, breath(t, lipsD3(CAM.D0))) },
   { id: "D1", name: "D1 chest (S32)", ts: [0.5], f: (t) => park(CAM.D1, t) },
   { id: "D2", name: "D2 low bucket (S33)", ts: [0.3, 1.6], f: (t) => park(CAM.D2, t, "", { bucket: { tip: keyed([[0, 0.2], [0.8, 1]], t), ice: keyed([[0.8, 0.05], [1.6, 1]], t) } }) },
-  { id: "D3", name: "D3 Sol 3 (S34, flat Sol composition)", ts: [0, 0.6, 1.2, 1.9], f: (t) => parkSol(t, { push: keyed([[0, 0], [45, 0.012], [90, 0.026]], f30(t)) }) + snowAll(t) + breath(t, PARKLIPS, { k: 0.7 }) },
+  { id: "D3", name: "D3 Sol 3 (S34, flat Sol composition)", ts: [0, 0.6, 1.2, 1.9], f: (t) => parkSol(t, { push: keyed([[0, 0], [45, 0.012], [90, 0.026]], f30(t)), mike: mikeLyingSol, drawBowlerGround: () => "" }) + snowAll(t) + breath(t, PARKLIPS, { k: 0.7 }) },
   { id: "D4", name: "D4 lashes (S35)", ts: [0.5], f: (t) => park(CAM.D4, t, breath(t, lipsD3(CAM.D4), { k: 0.45 })) },
 ];
 export const draw = (t) => { const i = Math.floor(t / 100 + 1e-6), sh = SHOTS[i]; return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#25304f"/>${sh.f(t - i * 100)}</svg>`; };
