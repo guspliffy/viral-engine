@@ -8404,6 +8404,641 @@
     "torch"
    ]
   },
+  "ai/cg-cry-far": {
+   "family": "unsorted",
+   "says": "a distant newborn baby crying outdoors at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-cry-far/cg-cry-far-01.wav",
+    "ai/cg-cry-far/cg-cry-far-02.wav",
+    "ai/cg-cry-far/cg-cry-far-03.wav",
+    "ai/cg-cry-far/cg-cry-far-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cry",
+    "baby",
+    "far"
+   ]
+  },
+  "ai/cg-scream": {
+   "family": "unsorted",
+   "says": "a hoarse screaming baby, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-scream/cg-scream-01.wav",
+    "ai/cg-scream/cg-scream-02.wav",
+    "ai/cg-scream/cg-scream-03.wav",
+    "ai/cg-scream/cg-scream-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "baby",
+    "voice"
+   ]
+  },
+  "ai/cg-egg-crack": {
+   "family": "unsorted",
+   "says": "one egg cracking on a wooden bowl, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-egg-crack/cg-egg-crack-01.wav",
+    "ai/cg-egg-crack/cg-egg-crack-02.wav",
+    "ai/cg-egg-crack/cg-egg-crack-03.wav",
+    "ai/cg-egg-crack/cg-egg-crack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "egg",
+    "crack",
+    "shell"
+   ]
+  },
+  "ai/cg-bubble": {
+   "family": "unsorted",
+   "says": "water simmering and bubbling softly in small pots, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-bubble/cg-bubble-01.wav",
+    "ai/cg-bubble/cg-bubble-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bubble",
+    "water",
+    "simmer",
+    "ambience"
+   ]
+  },
+  "ai/cg-iron-hiss": {
+   "family": "unsorted",
+   "says": "red-hot iron hissing and sizzling in steam, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-iron-hiss/cg-iron-hiss-01.wav",
+    "ai/cg-iron-hiss/cg-iron-hiss-02.wav",
+    "ai/cg-iron-hiss/cg-iron-hiss-03.wav",
+    "ai/cg-iron-hiss/cg-iron-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "iron",
+    "hiss",
+    "hot",
+    "steam"
+   ]
+  },
+  "ai/cg-cackle": {
+   "family": "unsorted",
+   "says": "a dry old man's wheezing cackle, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-cackle/cg-cackle-01.wav",
+    "ai/cg-cackle/cg-cackle-02.wav",
+    "ai/cg-cackle/cg-cackle-03.wav",
+    "ai/cg-cackle/cg-cackle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "laugh",
+    "cackle",
+    "old"
+   ]
+  },
+  "ai/cg-iron-ting": {
+   "family": "unsorted",
+   "says": "one small cold iron ting, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-iron-ting/cg-iron-ting-01.wav",
+    "ai/cg-iron-ting/cg-iron-ting-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "iron",
+    "ting",
+    "scissors"
+   ]
+  },
+  "ai/mal-card-riffle": {
+   "family": "unsorted",
+   "says": "a deck of playing cards riffled and shuffled quickly with a flutter, close, quiet bar table, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-card-riffle/mal-card-riffle-01.wav",
+    "ai/mal-card-riffle/mal-card-riffle-02.wav",
+    "ai/mal-card-riffle/mal-card-riffle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cards",
+    "riffle"
+   ]
+  },
+  "ai/mal-glug": {
+   "family": "unsorted",
+   "says": "whiskey glugging slowly out of a bottle into a glass, gurgling glug glug, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-glug/mal-glug-01.wav",
+    "ai/mal-glug/mal-glug-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pour",
+    "glug"
+   ]
+  },
+  "ai/mal-trickle": {
+   "family": "unsorted",
+   "says": "a thin clear trickle of liquid pouring from a bottle into a glass, soft splashing, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-trickle/mal-trickle-01.wav",
+    "ai/mal-trickle/mal-trickle-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pour",
+    "trickle"
+   ]
+  },
+  "ai/mal-gulp": {
+   "family": "unsorted",
+   "says": "a man swallowing a big loud gulp of drink, a single throat gulp, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-gulp/mal-gulp-01.wav",
+    "ai/mal-gulp/mal-gulp-02.wav",
+    "ai/mal-gulp/mal-gulp-03.wav",
+    "ai/mal-gulp/mal-gulp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gulp",
+    "swallow"
+   ]
+  },
+  "ai/mal-hum": {
+   "family": "unsorted",
+   "says": "an old drunk man humming three slow slurred low notes to himself, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-hum/mal-hum-01.wav",
+    "ai/mal-hum/mal-hum-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hum",
+    "voice"
+   ]
+  },
+  "ai/mal-song-far": {
+   "family": "unsorted",
+   "says": "an old drunk man singing two slurred wavering notes far away outdoors at night, muffled, faint, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-song-far/mal-song-far-01.wav",
+    "ai/mal-song-far/mal-song-far-02.wav",
+    "ai/mal-song-far/mal-song-far-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "song",
+    "drunk",
+    "far"
+   ]
+  },
+  "ai/mal-bubble-pop": {
+   "family": "unsorted",
+   "says": "one soft bubble popping in a glass of liquid, a tiny wet pop, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-bubble-pop/mal-bubble-pop-01.wav",
+    "ai/mal-bubble-pop/mal-bubble-pop-02.wav",
+    "ai/mal-bubble-pop/mal-bubble-pop-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bubble",
+    "pop"
+   ]
+  },
+  "ai/mal-glass-scrape": {
+   "family": "unsorted",
+   "says": "a thick glass tumbler slid and scraped slowly across a wooden bar top, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-glass-scrape/mal-glass-scrape-01.wav",
+    "ai/mal-glass-scrape/mal-glass-scrape-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "scrape"
+   ]
+  },
+  "ai/mal-tin-rattle": {
+   "family": "unsorted",
+   "says": "an old tin can shaken with small loose pieces rattling inside, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-tin-rattle/mal-tin-rattle-01.wav",
+    "ai/mal-tin-rattle/mal-tin-rattle-02.wav",
+    "ai/mal-tin-rattle/mal-tin-rattle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tin",
+    "rattle"
+   ]
+  },
+  "ai/mal-tin-wood": {
+   "family": "unsorted",
+   "says": "a tin can scraped along a wooden shelf and set down with a small metal knock, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-tin-wood/mal-tin-wood-01.wav",
+    "ai/mal-tin-wood/mal-tin-wood-02.wav",
+    "ai/mal-tin-wood/mal-tin-wood-03.wav",
+    "ai/mal-tin-wood/mal-tin-wood-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tin",
+    "scrape",
+    "wood"
+   ]
+  },
+  "ai/mal-fish-flop": {
+   "family": "unsorted",
+   "says": "a wet slimy piece of fish slapped down on a plate, a wet flop, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-fish-flop/mal-fish-flop-01.wav",
+    "ai/mal-fish-flop/mal-fish-flop-02.wav",
+    "ai/mal-fish-flop/mal-fish-flop-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fish",
+    "wet",
+    "flop"
+   ]
+  },
+  "ai/mal-slurp": {
+   "family": "unsorted",
+   "says": "a man slurping a raw oyster out of its shell, a wet slurp, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-slurp/mal-slurp-01.wav",
+    "ai/mal-slurp/mal-slurp-02.wav",
+    "ai/mal-slurp/mal-slurp-03.wav",
+    "ai/mal-slurp/mal-slurp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "slurp",
+    "wet"
+   ]
+  },
+  "ai/mal-chew": {
+   "family": "unsorted",
+   "says": "a man chewing wet food with his mouth open, contented wet chewing, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-chew/mal-chew-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chew",
+    "wet"
+   ]
+  },
+  "ai/mal-smack": {
+   "family": "unsorted",
+   "says": "lips smacking softly after eating, a small wet lip smack, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-smack/mal-smack-01.wav",
+    "ai/mal-smack/mal-smack-02.wav",
+    "ai/mal-smack/mal-smack-03.wav",
+    "ai/mal-smack/mal-smack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "smack",
+    "lips"
+   ]
+  },
+  "ai/mal-paper-slap": {
+   "family": "unsorted",
+   "says": "a folded paper document slapped flat down on a wooden table, a dry slap, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-paper-slap/mal-paper-slap-01.wav",
+    "ai/mal-paper-slap/mal-paper-slap-02.wav",
+    "ai/mal-paper-slap/mal-paper-slap-03.wav",
+    "ai/mal-paper-slap/mal-paper-slap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "slap"
+   ]
+  },
+  "ai/mal-slosh": {
+   "family": "unsorted",
+   "says": "water sloshing in a metal bucket as it is carried, slow slosh, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-slosh/mal-slosh-01.wav",
+    "ai/mal-slosh/mal-slosh-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "slosh",
+    "water",
+    "bucket"
+   ]
+  },
+  "ai/mal-snow-thump": {
+   "family": "unsorted",
+   "says": "a body dropped heavily onto deep soft snow, a muffled whump, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-snow-thump/mal-snow-thump-01.wav",
+    "ai/mal-snow-thump/mal-snow-thump-02.wav",
+    "ai/mal-snow-thump/mal-snow-thump-03.wav",
+    "ai/mal-snow-thump/mal-snow-thump-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snow",
+    "thump"
+   ]
+  },
+  "ai/mal-ice": {
+   "family": "unsorted",
+   "says": "thin ice cracking and crackling quickly across a frozen puddle, tiny tinkling crackles spreading, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-ice/mal-ice-01.wav",
+    "ai/mal-ice/mal-ice-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "crackle"
+   ]
+  },
+  "ai/mal-tumbler-clink": {
+   "family": "unsorted",
+   "says": "two heavy thick-bottomed whiskey tumblers clinked together once, a dull thick glass clink, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-tumbler-clink/mal-tumbler-clink-01.wav",
+    "ai/mal-tumbler-clink/mal-tumbler-clink-02.wav",
+    "ai/mal-tumbler-clink/mal-tumbler-clink-03.wav",
+    "ai/mal-tumbler-clink/mal-tumbler-clink-04.wav",
+    "ai/mal-tumbler-clink/mal-tumbler-clink-05.wav",
+    "ai/mal-tumbler-clink/mal-tumbler-clink-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "clink"
+   ]
+  },
+  "ai/mal-crutch": {
+   "family": "unsorted",
+   "says": "a wooden crutch with a rubber tip tapping on wooden floorboards, a single dull tap, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-crutch/mal-crutch-01.wav",
+    "ai/mal-crutch/mal-crutch-02.wav",
+    "ai/mal-crutch/mal-crutch-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crutch",
+    "wood",
+    "tap"
+   ]
+  },
+  "ai/mal-gas-hiss": {
+   "family": "unsorted",
+   "says": "steady low hissing of gas escaping from an open pipe in a small closed room, soft constant hiss, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-gas-hiss/mal-gas-hiss-01.wav",
+    "ai/mal-gas-hiss/mal-gas-hiss-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gas",
+    "hiss"
+   ]
+  },
+  "ai/mal-lamp-hiss": {
+   "family": "unsorted",
+   "says": "an old gas lamp on a wall hissing very softly, a faint steady hiss with a tiny flutter, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-lamp-hiss/mal-lamp-hiss-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lamp",
+    "hiss"
+   ]
+  },
+  "ai/mal-hose-push": {
+   "family": "unsorted",
+   "says": "a rubber hose pushed onto a brass pipe nozzle with a short rubber squeak, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-hose-push/mal-hose-push-01.wav",
+    "ai/mal-hose-push/mal-hose-push-02.wav",
+    "ai/mal-hose-push/mal-hose-push-03.wav",
+    "ai/mal-hose-push/mal-hose-push-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hose",
+    "rubber",
+    "squeak"
+   ]
+  },
+  "ai/mal-hose-drag": {
+   "family": "unsorted",
+   "says": "a rubber hose dragged slowly along wooden floorboards, a dull scraping slide, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-hose-drag/mal-hose-drag-01.wav",
+    "ai/mal-hose-drag/mal-hose-drag-02.wav",
+    "ai/mal-hose-drag/mal-hose-drag-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hose",
+    "drag"
+   ]
+  },
+  "ai/mal-hose-slap": {
+   "family": "unsorted",
+   "says": "a rubber hose dropped on wooden boards with a soft slap, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-hose-slap/mal-hose-slap-01.wav",
+    "ai/mal-hose-slap/mal-hose-slap-02.wav",
+    "ai/mal-hose-slap/mal-hose-slap-03.wav",
+    "ai/mal-hose-slap/mal-hose-slap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hose",
+    "slap"
+   ]
+  },
+  "ai/mal-tap-turn": {
+   "family": "unsorted",
+   "says": "an old brass gas tap turned with a short dry metallic squeak, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-tap-turn/mal-tap-turn-01.wav",
+    "ai/mal-tap-turn/mal-tap-turn-02.wav",
+    "ai/mal-tap-turn/mal-tap-turn-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brass",
+    "tap",
+    "squeak"
+   ]
+  },
+  "ai/mal-glass-roll": {
+   "family": "unsorted",
+   "says": "a heavy glass tumbler dropping onto wooden planks with a clunk, then rolling a short way and stopping, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-glass-roll/mal-glass-roll-01.wav",
+    "ai/mal-glass-roll/mal-glass-roll-02.wav",
+    "ai/mal-glass-roll/mal-glass-roll-03.wav",
+    "ai/mal-glass-roll/mal-glass-roll-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "roll",
+    "wood"
+   ]
+  },
+  "ai/mal-rubber-bump": {
+   "family": "unsorted",
+   "says": "a glass rolling gently into a rubber hose, one soft dull bump, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-rubber-bump/mal-rubber-bump-01.wav",
+    "ai/mal-rubber-bump/mal-rubber-bump-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rubber",
+    "bump"
+   ]
+  },
+  "ai/mal-hat-spin": {
+   "family": "unsorted",
+   "says": "a felt hat scraping and spinning on snow, a soft brushing rotation, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-hat-spin/mal-hat-spin-01.wav",
+    "ai/mal-hat-spin/mal-hat-spin-02.wav",
+    "ai/mal-hat-spin/mal-hat-spin-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hat",
+    "felt",
+    "spin"
+   ]
+  },
+  "ai/mal-car-idle": {
+   "family": "unsorted",
+   "says": "an old 1930s car engine idling roughly, a low steady chugging putter of a flathead engine, outdoors on a winter night, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-car-idle/mal-car-idle-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "idle",
+    "1930s"
+   ]
+  },
+  "ai/mal-car-pass": {
+   "family": "unsorted",
+   "says": "an old 1930s car passing by fast on a street, the engine roar rising, passing and fading away with doppler, outdoors at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-car-pass/mal-car-pass-01.wav",
+    "ai/mal-car-pass/mal-car-pass-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "pass",
+    "1930s"
+   ]
+  },
+  "ai/mal-stove": {
+   "family": "unsorted",
+   "says": "a cast-iron coal stove crackling softly, small pops and ticks of embers, quiet room, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-stove/mal-stove-01.wav",
+    "ai/mal-stove/mal-stove-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "stove",
+    "crackle"
+   ]
+  },
+  "ai/mal-rat": {
+   "family": "unsorted",
+   "says": "a small rat squeaking twice and scurrying away across a wooden floor, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-rat/mal-rat-01.wav",
+    "ai/mal-rat/mal-rat-02.wav",
+    "ai/mal-rat/mal-rat-03.wav",
+    "ai/mal-rat/mal-rat-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rat",
+    "squeak"
+   ]
+  },
+  "ai/mal-bar-room": {
+   "family": "unsorted",
+   "says": "the low room tone of a basement bar at night, faint muffled glass clinks and a very soft distant murmur, no clear words, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/mal-bar-room/mal-bar-room-01.wav",
+    "ai/mal-bar-room/mal-bar-room-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bar",
+    "room",
+    "tone"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

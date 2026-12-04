@@ -27802,6 +27802,2108 @@
      "loudnessLUFS": -25.4
     }
    ]
+  },
+  {
+   "id": "mal-card-riffle",
+   "kind": "sfx",
+   "files": [
+    "mal-card-riffle/mal-card-riffle-01.wav",
+    "mal-card-riffle/mal-card-riffle-02.wav",
+    "mal-card-riffle/mal-card-riffle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cards",
+    "riffle"
+   ],
+   "durationSec": 2.2,
+   "prompt": [
+    "a deck of playing cards riffled and shuffled quickly with a flutter, close, quiet bar table, realistic, no music",
+    "a gambler shuffling a deck of cards, a fast riffle and a soft slap on felt, realistic, no music"
+   ],
+   "seed": [
+    8010,
+    8010,
+    8010
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-card-riffle/mal-card-riffle-01.wav",
+     "take": "p0-s8010",
+     "prompt": "a deck of playing cards riffled and shuffled quickly with a flutter, close, quiet bar table, realistic, no music",
+     "seed": 8010,
+     "startSec": 3.699,
+     "durationSec": 2.2,
+     "clap": 0.296,
+     "snrDb": 53.0,
+     "loudnessLUFS": -27.7
+    },
+    {
+     "file": "mal-card-riffle/mal-card-riffle-02.wav",
+     "take": "p0-s8010",
+     "prompt": "a deck of playing cards riffled and shuffled quickly with a flutter, close, quiet bar table, realistic, no music",
+     "seed": 8010,
+     "startSec": 0.259,
+     "durationSec": 2.2,
+     "clap": 0.254,
+     "snrDb": 60.0,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "mal-card-riffle/mal-card-riffle-03.wav",
+     "take": "p1-s8010",
+     "prompt": "a gambler shuffling a deck of cards, a fast riffle and a soft slap on felt, realistic, no music",
+     "seed": 8010,
+     "startSec": 0.273,
+     "durationSec": 2.2,
+     "clap": 0.133,
+     "snrDb": 57.6,
+     "loudnessLUFS": -26.7
+    }
+   ]
+  },
+  {
+   "id": "mal-glug",
+   "kind": "sfx",
+   "files": [
+    "mal-glug/mal-glug-01.wav",
+    "mal-glug/mal-glug-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pour",
+    "glug"
+   ],
+   "durationSec": 3.5,
+   "prompt": [
+    "whiskey glugging slowly out of a bottle into a glass, gurgling glug glug, close, realistic, no music",
+    "a bottle tipped and pouring liquor into a tumbler in slow glugs, close, realistic, no music"
+   ],
+   "seed": [
+    8020,
+    8020
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-glug/mal-glug-01.wav",
+     "take": "p0-s8020",
+     "prompt": "whiskey glugging slowly out of a bottle into a glass, gurgling glug glug, close, realistic, no music",
+     "seed": 8020,
+     "startSec": 0.457,
+     "durationSec": 3.5,
+     "clap": -0.044,
+     "snrDb": 57.5,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "mal-glug/mal-glug-02.wav",
+     "take": "p1-s8020",
+     "prompt": "a bottle tipped and pouring liquor into a tumbler in slow glugs, close, realistic, no music",
+     "seed": 8020,
+     "startSec": 1.125,
+     "durationSec": 3.5,
+     "clap": -0.131,
+     "snrDb": 48.1,
+     "loudnessLUFS": -21.0
+    }
+   ]
+  },
+  {
+   "id": "mal-trickle",
+   "kind": "sfx",
+   "files": [
+    "mal-trickle/mal-trickle-01.wav",
+    "mal-trickle/mal-trickle-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pour",
+    "trickle"
+   ],
+   "durationSec": 3.5,
+   "prompt": [
+    "a thin clear trickle of liquid pouring from a bottle into a glass, soft splashing, close, realistic, no music",
+    "a thin steady stream of water poured into a glass, quiet, realistic, no music"
+   ],
+   "seed": [
+    8030,
+    8030
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-trickle/mal-trickle-01.wav",
+     "take": "p1-s8030",
+     "prompt": "a thin steady stream of water poured into a glass, quiet, realistic, no music",
+     "seed": 8030,
+     "startSec": 0.567,
+     "durationSec": 3.5,
+     "clap": -0.108,
+     "snrDb": 58.4,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "mal-trickle/mal-trickle-02.wav",
+     "take": "p0-s8030",
+     "prompt": "a thin clear trickle of liquid pouring from a bottle into a glass, soft splashing, close, realistic, no music",
+     "seed": 8030,
+     "startSec": 0.815,
+     "durationSec": 3.5,
+     "clap": -0.113,
+     "snrDb": 64.3,
+     "loudnessLUFS": -23.1
+    }
+   ]
+  },
+  {
+   "id": "mal-gulp",
+   "kind": "sfx",
+   "files": [
+    "mal-gulp/mal-gulp-01.wav",
+    "mal-gulp/mal-gulp-02.wav",
+    "mal-gulp/mal-gulp-03.wav",
+    "mal-gulp/mal-gulp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gulp",
+    "swallow"
+   ],
+   "durationSec": 0.269,
+   "prompt": [
+    "a man swallowing a big loud gulp of drink, a single throat gulp, close, realistic, no music",
+    "a single big gulp of liquid swallowed, close, bar, realistic, no music"
+   ],
+   "seed": [
+    8040,
+    8040,
+    8040,
+    8040
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-gulp/mal-gulp-01.wav",
+     "take": "p1-s8040",
+     "prompt": "a single big gulp of liquid swallowed, close, bar, realistic, no music",
+     "seed": 8040,
+     "startSec": 1.793,
+     "durationSec": 0.236,
+     "clap": 0.02,
+     "snrDb": 63.8,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "mal-gulp/mal-gulp-02.wav",
+     "take": "p0-s8040",
+     "prompt": "a man swallowing a big loud gulp of drink, a single throat gulp, close, realistic, no music",
+     "seed": 8040,
+     "startSec": 0.716,
+     "durationSec": 0.567,
+     "clap": -0.063,
+     "snrDb": 52.4,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "mal-gulp/mal-gulp-03.wav",
+     "take": "p0-s8040",
+     "prompt": "a man swallowing a big loud gulp of drink, a single throat gulp, close, realistic, no music",
+     "seed": 8040,
+     "startSec": 1.722,
+     "durationSec": 0.303,
+     "clap": -0.072,
+     "snrDb": 59.7,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "mal-gulp/mal-gulp-04.wav",
+     "take": "p0-s8040",
+     "prompt": "a man swallowing a big loud gulp of drink, a single throat gulp, close, realistic, no music",
+     "seed": 8040,
+     "startSec": 2.889,
+     "durationSec": 0.202,
+     "clap": -0.077,
+     "snrDb": 52.2,
+     "loudnessLUFS": -22.3
+    }
+   ]
+  },
+  {
+   "id": "mal-hum",
+   "kind": "sfx",
+   "files": [
+    "mal-hum/mal-hum-01.wav",
+    "mal-hum/mal-hum-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hum",
+    "voice"
+   ],
+   "durationSec": 3.5,
+   "prompt": [
+    "an old drunk man humming three slow slurred low notes to himself, close, realistic, no music",
+    "a tipsy man hums a lazy slow tune, a few low notes, close, realistic, no music"
+   ],
+   "seed": [
+    8050,
+    8050
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-hum/mal-hum-01.wav",
+     "take": "p0-s8050",
+     "prompt": "an old drunk man humming three slow slurred low notes to himself, close, realistic, no music",
+     "seed": 8050,
+     "startSec": 0.44,
+     "durationSec": 3.5,
+     "clap": 0.106,
+     "snrDb": 56.4,
+     "loudnessLUFS": -10.3
+    },
+    {
+     "file": "mal-hum/mal-hum-02.wav",
+     "take": "p1-s8050",
+     "prompt": "a tipsy man hums a lazy slow tune, a few low notes, close, realistic, no music",
+     "seed": 8050,
+     "startSec": 0.31,
+     "durationSec": 3.5,
+     "clap": 0.007,
+     "snrDb": 54.3,
+     "loudnessLUFS": -10.8
+    }
+   ]
+  },
+  {
+   "id": "mal-song-far",
+   "kind": "sfx",
+   "files": [
+    "mal-song-far/mal-song-far-01.wav",
+    "mal-song-far/mal-song-far-02.wav",
+    "mal-song-far/mal-song-far-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "song",
+    "drunk",
+    "far"
+   ],
+   "durationSec": 3.511,
+   "prompt": [
+    "an old drunk man singing two slurred wavering notes far away outdoors at night, muffled, faint, realistic, no music",
+    "a distant tipsy man humming a slow song in a car, muffled, faint, two notes, realistic, no music"
+   ],
+   "seed": [
+    8060,
+    8060,
+    8060
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-song-far/mal-song-far-01.wav",
+     "take": "p0-s8060",
+     "prompt": "an old drunk man singing two slurred wavering notes far away outdoors at night, muffled, faint, realistic, no music",
+     "seed": 8060,
+     "startSec": 0.361,
+     "durationSec": 2.71,
+     "clap": -0.092,
+     "snrDb": 55.2,
+     "loudnessLUFS": -14.0
+    },
+    {
+     "file": "mal-song-far/mal-song-far-02.wav",
+     "take": "p1-s8060",
+     "prompt": "a distant tipsy man humming a slow song in a car, muffled, faint, two notes, realistic, no music",
+     "seed": 8060,
+     "startSec": 0.02,
+     "durationSec": 4.0,
+     "clap": -0.174,
+     "snrDb": 37.2,
+     "loudnessLUFS": -11.5
+    },
+    {
+     "file": "mal-song-far/mal-song-far-03.wav",
+     "take": "p0-s8060",
+     "prompt": "an old drunk man singing two slurred wavering notes far away outdoors at night, muffled, faint, realistic, no music",
+     "seed": 8060,
+     "startSec": 3.502,
+     "durationSec": 3.511,
+     "clap": -0.203,
+     "snrDb": 55.8,
+     "loudnessLUFS": -17.0
+    }
+   ]
+  },
+  {
+   "id": "mal-bubble-pop",
+   "kind": "sfx",
+   "files": [
+    "mal-bubble-pop/mal-bubble-pop-01.wav",
+    "mal-bubble-pop/mal-bubble-pop-02.wav",
+    "mal-bubble-pop/mal-bubble-pop-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bubble",
+    "pop"
+   ],
+   "durationSec": 1.2,
+   "prompt": [
+    "one soft bubble popping in a glass of liquid, a tiny wet pop, realistic, no music",
+    "a small bubble burst on the surface of a drink, soft, realistic, no music"
+   ],
+   "seed": [
+    8070,
+    8070,
+    8070
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-bubble-pop/mal-bubble-pop-01.wav",
+     "take": "p0-s8070",
+     "prompt": "one soft bubble popping in a glass of liquid, a tiny wet pop, realistic, no music",
+     "seed": 8070,
+     "startSec": 1.427,
+     "durationSec": 1.2,
+     "clap": 0.053,
+     "snrDb": 71.7,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "mal-bubble-pop/mal-bubble-pop-02.wav",
+     "take": "p0-s8070",
+     "prompt": "one soft bubble popping in a glass of liquid, a tiny wet pop, realistic, no music",
+     "seed": 8070,
+     "startSec": 5.136,
+     "durationSec": 0.225,
+     "clap": -0.071,
+     "snrDb": 53.5,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "mal-bubble-pop/mal-bubble-pop-03.wav",
+     "take": "p1-s8070",
+     "prompt": "a small bubble burst on the surface of a drink, soft, realistic, no music",
+     "seed": 8070,
+     "startSec": 0.649,
+     "durationSec": 1.2,
+     "clap": -0.169,
+     "snrDb": 69.0,
+     "loudnessLUFS": -17.1
+    }
+   ]
+  },
+  {
+   "id": "mal-glass-scrape",
+   "kind": "sfx",
+   "files": [
+    "mal-glass-scrape/mal-glass-scrape-01.wav",
+    "mal-glass-scrape/mal-glass-scrape-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "scrape"
+   ],
+   "durationSec": 1.8,
+   "prompt": [
+    "a thick glass tumbler slid and scraped slowly across a wooden bar top, close, realistic, no music",
+    "a glass dragged over a rough wooden counter, short scrape, realistic, no music"
+   ],
+   "seed": [
+    8080,
+    8080
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-glass-scrape/mal-glass-scrape-01.wav",
+     "take": "p1-s8080",
+     "prompt": "a glass dragged over a rough wooden counter, short scrape, realistic, no music",
+     "seed": 8080,
+     "startSec": 0.03,
+     "durationSec": 1.8,
+     "clap": 0.092,
+     "snrDb": 49.5,
+     "loudnessLUFS": -12.5
+    },
+    {
+     "file": "mal-glass-scrape/mal-glass-scrape-02.wav",
+     "take": "p0-s8080",
+     "prompt": "a thick glass tumbler slid and scraped slowly across a wooden bar top, close, realistic, no music",
+     "seed": 8080,
+     "startSec": 0.839,
+     "durationSec": 1.8,
+     "clap": -0.008,
+     "snrDb": 78.2,
+     "loudnessLUFS": -26.3
+    }
+   ]
+  },
+  {
+   "id": "mal-tin-rattle",
+   "kind": "sfx",
+   "files": [
+    "mal-tin-rattle/mal-tin-rattle-01.wav",
+    "mal-tin-rattle/mal-tin-rattle-02.wav",
+    "mal-tin-rattle/mal-tin-rattle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tin",
+    "rattle"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "an old tin can shaken with small loose pieces rattling inside, close, realistic, no music",
+    "a metal tin shaken, a dry rattle of loose bits, close, realistic, no music"
+   ],
+   "seed": [
+    8090,
+    8090,
+    8090
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-tin-rattle/mal-tin-rattle-01.wav",
+     "take": "p0-s8090",
+     "prompt": "an old tin can shaken with small loose pieces rattling inside, close, realistic, no music",
+     "seed": 8090,
+     "startSec": 0.083,
+     "durationSec": 2.5,
+     "clap": 0.088,
+     "snrDb": 43.1,
+     "loudnessLUFS": -22.4
+    },
+    {
+     "file": "mal-tin-rattle/mal-tin-rattle-02.wav",
+     "take": "p0-s8090",
+     "prompt": "an old tin can shaken with small loose pieces rattling inside, close, realistic, no music",
+     "seed": 8090,
+     "startSec": 3.187,
+     "durationSec": 2.5,
+     "clap": 0.033,
+     "snrDb": 44.0,
+     "loudnessLUFS": -23.4
+    },
+    {
+     "file": "mal-tin-rattle/mal-tin-rattle-03.wav",
+     "take": "p1-s8090",
+     "prompt": "a metal tin shaken, a dry rattle of loose bits, close, realistic, no music",
+     "seed": 8090,
+     "startSec": 0.065,
+     "durationSec": 2.5,
+     "clap": -0.2,
+     "snrDb": 47.4,
+     "loudnessLUFS": -25.4
+    }
+   ]
+  },
+  {
+   "id": "mal-tin-wood",
+   "kind": "sfx",
+   "files": [
+    "mal-tin-wood/mal-tin-wood-01.wav",
+    "mal-tin-wood/mal-tin-wood-02.wav",
+    "mal-tin-wood/mal-tin-wood-03.wav",
+    "mal-tin-wood/mal-tin-wood-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "tin",
+    "scrape",
+    "wood"
+   ],
+   "durationSec": 0.873,
+   "prompt": [
+    "a tin can scraped along a wooden shelf and set down with a small metal knock, close, realistic, no music",
+    "a tin can dragged across a wooden shelf then set down, short, realistic, no music"
+   ],
+   "seed": [
+    8100,
+    8100,
+    8100,
+    8100
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-tin-wood/mal-tin-wood-01.wav",
+     "take": "p0-s8100",
+     "prompt": "a tin can scraped along a wooden shelf and set down with a small metal knock, close, realistic, no music",
+     "seed": 8100,
+     "startSec": 0.663,
+     "durationSec": 0.379,
+     "clap": -0.086,
+     "snrDb": 61.9,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "mal-tin-wood/mal-tin-wood-02.wav",
+     "take": "p1-s8100",
+     "prompt": "a tin can dragged across a wooden shelf then set down, short, realistic, no music",
+     "seed": 8100,
+     "startSec": 1.861,
+     "durationSec": 0.4,
+     "clap": -0.096,
+     "snrDb": 73.6,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "mal-tin-wood/mal-tin-wood-03.wav",
+     "take": "p0-s8100",
+     "prompt": "a tin can scraped along a wooden shelf and set down with a small metal knock, close, realistic, no music",
+     "seed": 8100,
+     "startSec": 3.283,
+     "durationSec": 1.346,
+     "clap": -0.134,
+     "snrDb": 72.7,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "mal-tin-wood/mal-tin-wood-04.wav",
+     "take": "p1-s8100",
+     "prompt": "a tin can dragged across a wooden shelf then set down, short, realistic, no music",
+     "seed": 8100,
+     "startSec": 2.961,
+     "durationSec": 2.0,
+     "clap": -0.245,
+     "snrDb": 76.7,
+     "loudnessLUFS": -25.8
+    }
+   ]
+  },
+  {
+   "id": "mal-fish-flop",
+   "kind": "sfx",
+   "files": [
+    "mal-fish-flop/mal-fish-flop-01.wav",
+    "mal-fish-flop/mal-fish-flop-02.wav",
+    "mal-fish-flop/mal-fish-flop-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "fish",
+    "wet",
+    "flop"
+   ],
+   "durationSec": 0.221,
+   "prompt": [
+    "a wet slimy piece of fish slapped down on a plate, a wet flop, close, realistic, no music",
+    "wet sardines flopped onto a table one by one, soft wet slaps, realistic, no music"
+   ],
+   "seed": [
+    8110,
+    8110,
+    8110
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-fish-flop/mal-fish-flop-01.wav",
+     "take": "p1-s8110",
+     "prompt": "wet sardines flopped onto a table one by one, soft wet slaps, realistic, no music",
+     "seed": 8110,
+     "startSec": 6.031,
+     "durationSec": 0.221,
+     "clap": 0.023,
+     "snrDb": 55.8,
+     "loudnessLUFS": -23.1
+    },
+    {
+     "file": "mal-fish-flop/mal-fish-flop-02.wav",
+     "take": "p1-s8110",
+     "prompt": "wet sardines flopped onto a table one by one, soft wet slaps, realistic, no music",
+     "seed": 8110,
+     "startSec": 5.045,
+     "durationSec": 0.189,
+     "clap": -0.07,
+     "snrDb": 62.6,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "mal-fish-flop/mal-fish-flop-03.wav",
+     "take": "p1-s8110",
+     "prompt": "wet sardines flopped onto a table one by one, soft wet slaps, realistic, no music",
+     "seed": 8110,
+     "startSec": 4.098,
+     "durationSec": 0.291,
+     "clap": -0.117,
+     "snrDb": 50.4,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "mal-slurp",
+   "kind": "sfx",
+   "files": [
+    "mal-slurp/mal-slurp-01.wav",
+    "mal-slurp/mal-slurp-02.wav",
+    "mal-slurp/mal-slurp-03.wav",
+    "mal-slurp/mal-slurp-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "slurp",
+    "wet"
+   ],
+   "durationSec": 1.657,
+   "prompt": [
+    "a man slurping a raw oyster out of its shell, a wet slurp, close, realistic, no music",
+    "a loud wet slurp of food from a shell, realistic, no music"
+   ],
+   "seed": [
+    8120,
+    8120,
+    8120,
+    8120
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-slurp/mal-slurp-01.wav",
+     "take": "p1-s8120",
+     "prompt": "a loud wet slurp of food from a shell, realistic, no music",
+     "seed": 8120,
+     "startSec": 0.67,
+     "durationSec": 1.8,
+     "clap": -0.05,
+     "snrDb": 63.5,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "mal-slurp/mal-slurp-02.wav",
+     "take": "p0-s8120",
+     "prompt": "a man slurping a raw oyster out of its shell, a wet slurp, close, realistic, no music",
+     "seed": 8120,
+     "startSec": 0.379,
+     "durationSec": 1.8,
+     "clap": -0.066,
+     "snrDb": 69.8,
+     "loudnessLUFS": -17.0
+    },
+    {
+     "file": "mal-slurp/mal-slurp-03.wav",
+     "take": "p0-s8120",
+     "prompt": "a man slurping a raw oyster out of its shell, a wet slurp, close, realistic, no music",
+     "seed": 8120,
+     "startSec": 5.419,
+     "durationSec": 1.515,
+     "clap": -0.068,
+     "snrDb": 68.9,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "mal-slurp/mal-slurp-04.wav",
+     "take": "p1-s8120",
+     "prompt": "a loud wet slurp of food from a shell, realistic, no music",
+     "seed": 8120,
+     "startSec": 6.451,
+     "durationSec": 0.692,
+     "clap": -0.254,
+     "snrDb": 48.4,
+     "loudnessLUFS": -25.3
+    }
+   ]
+  },
+  {
+   "id": "mal-chew",
+   "kind": "sfx",
+   "files": [
+    "mal-chew/mal-chew-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "chew",
+    "wet"
+   ],
+   "durationSec": 1.942,
+   "prompt": [
+    "a man chewing wet food with his mouth open, contented wet chewing, close, realistic, no music",
+    "a happy man chewing slowly, wet chewing and swallowing, close, realistic, no music"
+   ],
+   "seed": [
+    8130
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-chew/mal-chew-01.wav",
+     "take": "p1-s8130",
+     "prompt": "a happy man chewing slowly, wet chewing and swallowing, close, realistic, no music",
+     "seed": 8130,
+     "startSec": 2.295,
+     "durationSec": 1.942,
+     "clap": 0.039,
+     "snrDb": 51.2,
+     "loudnessLUFS": -25.9
+    }
+   ]
+  },
+  {
+   "id": "mal-smack",
+   "kind": "sfx",
+   "files": [
+    "mal-smack/mal-smack-01.wav",
+    "mal-smack/mal-smack-02.wav",
+    "mal-smack/mal-smack-03.wav",
+    "mal-smack/mal-smack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "smack",
+    "lips"
+   ],
+   "durationSec": 0.596,
+   "prompt": [
+    "lips smacking softly after eating, a small wet lip smack, close, realistic, no music",
+    "a satisfied lip smack and a soft sigh, close, realistic, no music"
+   ],
+   "seed": [
+    8140,
+    8140,
+    8140,
+    8140
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-smack/mal-smack-01.wav",
+     "take": "p0-s8140",
+     "prompt": "lips smacking softly after eating, a small wet lip smack, close, realistic, no music",
+     "seed": 8140,
+     "startSec": 6.581,
+     "durationSec": 0.112,
+     "clap": -0.331,
+     "snrDb": 66.3,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "mal-smack/mal-smack-02.wav",
+     "take": "p1-s8140",
+     "prompt": "a satisfied lip smack and a soft sigh, close, realistic, no music",
+     "seed": 8140,
+     "startSec": 0.427,
+     "durationSec": 0.9,
+     "clap": -0.332,
+     "snrDb": 56.3,
+     "loudnessLUFS": -24.0
+    },
+    {
+     "file": "mal-smack/mal-smack-03.wav",
+     "take": "p0-s8140",
+     "prompt": "lips smacking softly after eating, a small wet lip smack, close, realistic, no music",
+     "seed": 8140,
+     "startSec": 3.487,
+     "durationSec": 0.292,
+     "clap": -0.335,
+     "snrDb": 55.2,
+     "loudnessLUFS": -28.4
+    },
+    {
+     "file": "mal-smack/mal-smack-04.wav",
+     "take": "p1-s8140",
+     "prompt": "a satisfied lip smack and a soft sigh, close, realistic, no music",
+     "seed": 8140,
+     "startSec": 5.106,
+     "durationSec": 0.9,
+     "clap": -0.452,
+     "snrDb": 56.0,
+     "loudnessLUFS": -9.3
+    }
+   ]
+  },
+  {
+   "id": "mal-paper-slap",
+   "kind": "sfx",
+   "files": [
+    "mal-paper-slap/mal-paper-slap-01.wav",
+    "mal-paper-slap/mal-paper-slap-02.wav",
+    "mal-paper-slap/mal-paper-slap-03.wav",
+    "mal-paper-slap/mal-paper-slap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "slap"
+   ],
+   "durationSec": 0.148,
+   "prompt": [
+    "a folded paper document slapped flat down on a wooden table, a dry slap, close, realistic, no music",
+    "a thick sheaf of paper slapped on a wooden bar top, one dry smack, realistic, no music"
+   ],
+   "seed": [
+    8150,
+    8150,
+    8150,
+    8150
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-paper-slap/mal-paper-slap-01.wav",
+     "take": "p1-s8150",
+     "prompt": "a thick sheaf of paper slapped on a wooden bar top, one dry smack, realistic, no music",
+     "seed": 8150,
+     "startSec": 7.0,
+     "durationSec": 0.155,
+     "clap": 0.012,
+     "snrDb": 50.1,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "mal-paper-slap/mal-paper-slap-02.wav",
+     "take": "p1-s8150",
+     "prompt": "a thick sheaf of paper slapped on a wooden bar top, one dry smack, realistic, no music",
+     "seed": 8150,
+     "startSec": 1.142,
+     "durationSec": 0.14,
+     "clap": -0.043,
+     "snrDb": 49.5,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "mal-paper-slap/mal-paper-slap-03.wav",
+     "take": "p0-s8150",
+     "prompt": "a folded paper document slapped flat down on a wooden table, a dry slap, close, realistic, no music",
+     "seed": 8150,
+     "startSec": 2.1,
+     "durationSec": 0.161,
+     "clap": -0.058,
+     "snrDb": 92.5,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "mal-paper-slap/mal-paper-slap-04.wav",
+     "take": "p0-s8150",
+     "prompt": "a folded paper document slapped flat down on a wooden table, a dry slap, close, realistic, no music",
+     "seed": 8150,
+     "startSec": 3.001,
+     "durationSec": 0.142,
+     "clap": -0.075,
+     "snrDb": 91.4,
+     "loudnessLUFS": -25.7
+    }
+   ]
+  },
+  {
+   "id": "mal-slosh",
+   "kind": "sfx",
+   "files": [
+    "mal-slosh/mal-slosh-01.wav",
+    "mal-slosh/mal-slosh-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "slosh",
+    "water",
+    "bucket"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "water sloshing in a metal bucket as it is carried, slow slosh, close, realistic, no music",
+    "a bucket of water swung and sloshing, splashes against the tin sides, close, realistic, no music"
+   ],
+   "seed": [
+    8160,
+    8160
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-slosh/mal-slosh-01.wav",
+     "take": "p0-s8160",
+     "prompt": "water sloshing in a metal bucket as it is carried, slow slosh, close, realistic, no music",
+     "seed": 8160,
+     "startSec": 0.451,
+     "durationSec": 3.0,
+     "clap": -0.132,
+     "snrDb": 63.3,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "mal-slosh/mal-slosh-02.wav",
+     "take": "p1-s8160",
+     "prompt": "a bucket of water swung and sloshing, splashes against the tin sides, close, realistic, no music",
+     "seed": 8160,
+     "startSec": 0.453,
+     "durationSec": 3.0,
+     "clap": -0.177,
+     "snrDb": 56.7,
+     "loudnessLUFS": -14.7
+    }
+   ]
+  },
+  {
+   "id": "mal-snow-thump",
+   "kind": "sfx",
+   "files": [
+    "mal-snow-thump/mal-snow-thump-01.wav",
+    "mal-snow-thump/mal-snow-thump-02.wav",
+    "mal-snow-thump/mal-snow-thump-03.wav",
+    "mal-snow-thump/mal-snow-thump-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snow",
+    "thump"
+   ],
+   "durationSec": 0.284,
+   "prompt": [
+    "a body dropped heavily onto deep soft snow, a muffled whump, close, realistic, no music",
+    "a soft heavy bundle dropped in a snowdrift, a dull muffled thump with a crunch, realistic, no music"
+   ],
+   "seed": [
+    8170,
+    8170,
+    8170,
+    8170
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-snow-thump/mal-snow-thump-01.wav",
+     "take": "p1-s8170",
+     "prompt": "a soft heavy bundle dropped in a snowdrift, a dull muffled thump with a crunch, realistic, no music",
+     "seed": 8170,
+     "startSec": 3.324,
+     "durationSec": 0.202,
+     "clap": -0.073,
+     "snrDb": 68.4,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "mal-snow-thump/mal-snow-thump-02.wav",
+     "take": "p0-s8170",
+     "prompt": "a body dropped heavily onto deep soft snow, a muffled whump, close, realistic, no music",
+     "seed": 8170,
+     "startSec": 3.935,
+     "durationSec": 0.671,
+     "clap": -0.092,
+     "snrDb": 67.2,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "mal-snow-thump/mal-snow-thump-03.wav",
+     "take": "p0-s8170",
+     "prompt": "a body dropped heavily onto deep soft snow, a muffled whump, close, realistic, no music",
+     "seed": 8170,
+     "startSec": 2.849,
+     "durationSec": 0.304,
+     "clap": -0.097,
+     "snrDb": 68.3,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "mal-snow-thump/mal-snow-thump-04.wav",
+     "take": "p1-s8170",
+     "prompt": "a soft heavy bundle dropped in a snowdrift, a dull muffled thump with a crunch, realistic, no music",
+     "seed": 8170,
+     "startSec": 4.933,
+     "durationSec": 0.265,
+     "clap": -0.098,
+     "snrDb": 63.8,
+     "loudnessLUFS": -21.4
+    }
+   ]
+  },
+  {
+   "id": "mal-ice",
+   "kind": "sfx",
+   "files": [
+    "mal-ice/mal-ice-01.wav",
+    "mal-ice/mal-ice-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ice",
+    "crackle"
+   ],
+   "durationSec": 1.764,
+   "prompt": [
+    "thin ice cracking and crackling quickly across a frozen puddle, tiny tinkling crackles spreading, close, realistic, no music",
+    "water freezing and ice crackling and ticking, small sharp cracks, close, quiet, realistic, no music"
+   ],
+   "seed": [
+    8180,
+    8180
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-ice/mal-ice-01.wav",
+     "take": "p1-s8180",
+     "prompt": "water freezing and ice crackling and ticking, small sharp cracks, close, quiet, realistic, no music",
+     "seed": 8180,
+     "startSec": 0.859,
+     "durationSec": 1.634,
+     "clap": 0.055,
+     "snrDb": 64.2,
+     "loudnessLUFS": -29.6
+    },
+    {
+     "file": "mal-ice/mal-ice-02.wav",
+     "take": "p1-s8180",
+     "prompt": "water freezing and ice crackling and ticking, small sharp cracks, close, quiet, realistic, no music",
+     "seed": 8180,
+     "startSec": 4.956,
+     "durationSec": 1.894,
+     "clap": -0.174,
+     "snrDb": 61.9,
+     "loudnessLUFS": -27.3
+    }
+   ]
+  },
+  {
+   "id": "mal-tumbler-clink",
+   "kind": "sfx",
+   "files": [
+    "mal-tumbler-clink/mal-tumbler-clink-01.wav",
+    "mal-tumbler-clink/mal-tumbler-clink-02.wav",
+    "mal-tumbler-clink/mal-tumbler-clink-03.wav",
+    "mal-tumbler-clink/mal-tumbler-clink-04.wav",
+    "mal-tumbler-clink/mal-tumbler-clink-05.wav",
+    "mal-tumbler-clink/mal-tumbler-clink-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "clink"
+   ],
+   "durationSec": 0.261,
+   "prompt": [
+    "two heavy thick-bottomed whiskey tumblers clinked together once, a dull thick glass clink, close, realistic, no music",
+    "one dull glass clink of two short bar tumblers touching, close, realistic, no music"
+   ],
+   "seed": [
+    8190,
+    8190,
+    8190,
+    8190,
+    8190,
+    8190
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-tumbler-clink/mal-tumbler-clink-01.wav",
+     "take": "p1-s8190",
+     "prompt": "one dull glass clink of two short bar tumblers touching, close, realistic, no music",
+     "seed": 8190,
+     "startSec": 2.116,
+     "durationSec": 0.316,
+     "clap": 0.115,
+     "snrDb": 69.4,
+     "loudnessLUFS": -19.3
+    },
+    {
+     "file": "mal-tumbler-clink/mal-tumbler-clink-02.wav",
+     "take": "p1-s8190",
+     "prompt": "one dull glass clink of two short bar tumblers touching, close, realistic, no music",
+     "seed": 8190,
+     "startSec": 0.741,
+     "durationSec": 0.55,
+     "clap": 0.101,
+     "snrDb": 66.3,
+     "loudnessLUFS": -18.5
+    },
+    {
+     "file": "mal-tumbler-clink/mal-tumbler-clink-03.wav",
+     "take": "p0-s8190",
+     "prompt": "two heavy thick-bottomed whiskey tumblers clinked together once, a dull thick glass clink, close, realistic, no music",
+     "seed": 8190,
+     "startSec": 1.967,
+     "durationSec": 0.126,
+     "clap": 0.087,
+     "snrDb": 60.8,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "mal-tumbler-clink/mal-tumbler-clink-04.wav",
+     "take": "p0-s8190",
+     "prompt": "two heavy thick-bottomed whiskey tumblers clinked together once, a dull thick glass clink, close, realistic, no music",
+     "seed": 8190,
+     "startSec": 4.834,
+     "durationSec": 0.118,
+     "clap": 0.039,
+     "snrDb": 60.3,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "mal-tumbler-clink/mal-tumbler-clink-05.wav",
+     "take": "p1-s8190",
+     "prompt": "one dull glass clink of two short bar tumblers touching, close, realistic, no music",
+     "seed": 8190,
+     "startSec": 4.806,
+     "durationSec": 0.734,
+     "clap": 0.036,
+     "snrDb": 71.1,
+     "loudnessLUFS": -23.6
+    },
+    {
+     "file": "mal-tumbler-clink/mal-tumbler-clink-06.wav",
+     "take": "p0-s8190",
+     "prompt": "two heavy thick-bottomed whiskey tumblers clinked together once, a dull thick glass clink, close, realistic, no music",
+     "seed": 8190,
+     "startSec": 0.346,
+     "durationSec": 0.205,
+     "clap": 0.021,
+     "snrDb": 60.8,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "mal-crutch",
+   "kind": "sfx",
+   "files": [
+    "mal-crutch/mal-crutch-01.wav",
+    "mal-crutch/mal-crutch-02.wav",
+    "mal-crutch/mal-crutch-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "crutch",
+    "wood",
+    "tap"
+   ],
+   "durationSec": 0.388,
+   "prompt": [
+    "a wooden crutch with a rubber tip tapping on wooden floorboards, a single dull tap, close, realistic, no music",
+    "slow crutch taps on old wooden boards, one tap at a time, close, realistic, no music"
+   ],
+   "seed": [
+    8200,
+    8200,
+    8200
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-crutch/mal-crutch-01.wav",
+     "take": "p1-s8200",
+     "prompt": "slow crutch taps on old wooden boards, one tap at a time, close, realistic, no music",
+     "seed": 8200,
+     "startSec": 4.641,
+     "durationSec": 0.336,
+     "clap": 0.013,
+     "snrDb": 52.3,
+     "loudnessLUFS": -23.4
+    },
+    {
+     "file": "mal-crutch/mal-crutch-02.wav",
+     "take": "p1-s8200",
+     "prompt": "slow crutch taps on old wooden boards, one tap at a time, close, realistic, no music",
+     "seed": 8200,
+     "startSec": 1.692,
+     "durationSec": 0.388,
+     "clap": 0.013,
+     "snrDb": 53.5,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "mal-crutch/mal-crutch-03.wav",
+     "take": "p1-s8200",
+     "prompt": "slow crutch taps on old wooden boards, one tap at a time, close, realistic, no music",
+     "seed": 8200,
+     "startSec": 3.765,
+     "durationSec": 0.409,
+     "clap": 0.009,
+     "snrDb": 46.1,
+     "loudnessLUFS": -23.3
+    }
+   ]
+  },
+  {
+   "id": "mal-gas-hiss",
+   "kind": "sfx",
+   "files": [
+    "mal-gas-hiss/mal-gas-hiss-01.wav",
+    "mal-gas-hiss/mal-gas-hiss-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gas",
+    "hiss"
+   ],
+   "durationSec": 5.753,
+   "prompt": [
+    "steady low hissing of gas escaping from an open pipe in a small closed room, soft constant hiss, close, realistic, no music",
+    "a quiet steady gas leak hiss, soft and even, in a still small room, realistic, no music"
+   ],
+   "seed": [
+    8210,
+    8210
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -10.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-gas-hiss/mal-gas-hiss-01.wav",
+     "take": "p1-s8210",
+     "prompt": "a quiet steady gas leak hiss, soft and even, in a still small room, realistic, no music",
+     "seed": 8210,
+     "startSec": 3.434,
+     "durationSec": 4.435,
+     "clap": 0.152,
+     "snrDb": 45.3,
+     "loudnessLUFS": -10.9
+    },
+    {
+     "file": "mal-gas-hiss/mal-gas-hiss-02.wav",
+     "take": "p0-s8210",
+     "prompt": "steady low hissing of gas escaping from an open pipe in a small closed room, soft constant hiss, close, realistic, no music",
+     "seed": 8210,
+     "startSec": 0.18,
+     "durationSec": 7.071,
+     "clap": 0.139,
+     "snrDb": 46.9,
+     "loudnessLUFS": -9.6
+    }
+   ]
+  },
+  {
+   "id": "mal-lamp-hiss",
+   "kind": "sfx",
+   "files": [
+    "mal-lamp-hiss/mal-lamp-hiss-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lamp",
+    "hiss"
+   ],
+   "durationSec": 3.648,
+   "prompt": [
+    "an old gas lamp on a wall hissing very softly, a faint steady hiss with a tiny flutter, close, realistic, no music",
+    "a faint hiss of a gas wall lamp burning in a quiet room, realistic, no music"
+   ],
+   "seed": [
+    8220
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -8.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-lamp-hiss/mal-lamp-hiss-01.wav",
+     "take": "p0-s8220",
+     "prompt": "an old gas lamp on a wall hissing very softly, a faint steady hiss with a tiny flutter, close, realistic, no music",
+     "seed": 8220,
+     "startSec": 1.73,
+     "durationSec": 3.648,
+     "clap": -0.133,
+     "snrDb": 18.3,
+     "loudnessLUFS": -8.9
+    }
+   ]
+  },
+  {
+   "id": "mal-hose-push",
+   "kind": "sfx",
+   "files": [
+    "mal-hose-push/mal-hose-push-01.wav",
+    "mal-hose-push/mal-hose-push-02.wav",
+    "mal-hose-push/mal-hose-push-03.wav",
+    "mal-hose-push/mal-hose-push-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hose",
+    "rubber",
+    "squeak"
+   ],
+   "durationSec": 1.125,
+   "prompt": [
+    "a rubber hose pushed onto a brass pipe nozzle with a short rubber squeak, close, realistic, no music",
+    "rubber squeaking on a brass fitting, a short twisting squeak, close, realistic, no music"
+   ],
+   "seed": [
+    8230,
+    8230,
+    8230,
+    8230
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-hose-push/mal-hose-push-01.wav",
+     "take": "p1-s8230",
+     "prompt": "rubber squeaking on a brass fitting, a short twisting squeak, close, realistic, no music",
+     "seed": 8230,
+     "startSec": 3.22,
+     "durationSec": 1.5,
+     "clap": 0.083,
+     "snrDb": 46.6,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "mal-hose-push/mal-hose-push-02.wav",
+     "take": "p1-s8230",
+     "prompt": "rubber squeaking on a brass fitting, a short twisting squeak, close, realistic, no music",
+     "seed": 8230,
+     "startSec": 1.351,
+     "durationSec": 1.5,
+     "clap": 0.052,
+     "snrDb": 47.3,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "mal-hose-push/mal-hose-push-03.wav",
+     "take": "p0-s8230",
+     "prompt": "a rubber hose pushed onto a brass pipe nozzle with a short rubber squeak, close, realistic, no music",
+     "seed": 8230,
+     "startSec": 6.408,
+     "durationSec": 0.706,
+     "clap": -0.049,
+     "snrDb": 72.8,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "mal-hose-push/mal-hose-push-04.wav",
+     "take": "p0-s8230",
+     "prompt": "a rubber hose pushed onto a brass pipe nozzle with a short rubber squeak, close, realistic, no music",
+     "seed": 8230,
+     "startSec": 3.523,
+     "durationSec": 0.749,
+     "clap": -0.054,
+     "snrDb": 67.0,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "mal-hose-drag",
+   "kind": "sfx",
+   "files": [
+    "mal-hose-drag/mal-hose-drag-01.wav",
+    "mal-hose-drag/mal-hose-drag-02.wav",
+    "mal-hose-drag/mal-hose-drag-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hose",
+    "drag"
+   ],
+   "durationSec": 1.777,
+   "prompt": [
+    "a rubber hose dragged slowly along wooden floorboards, a dull scraping slide, close, realistic, no music",
+    "a long rubber tube pulled over a wooden floor, soft slithering drag, realistic, no music"
+   ],
+   "seed": [
+    8240,
+    8240,
+    8240
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-hose-drag/mal-hose-drag-01.wav",
+     "take": "p1-s8240",
+     "prompt": "a long rubber tube pulled over a wooden floor, soft slithering drag, realistic, no music",
+     "seed": 8240,
+     "startSec": 0.645,
+     "durationSec": 3.0,
+     "clap": 0.142,
+     "snrDb": 68.8,
+     "loudnessLUFS": -19.7
+    },
+    {
+     "file": "mal-hose-drag/mal-hose-drag-02.wav",
+     "take": "p0-s8240",
+     "prompt": "a rubber hose dragged slowly along wooden floorboards, a dull scraping slide, close, realistic, no music",
+     "seed": 8240,
+     "startSec": 0.822,
+     "durationSec": 1.584,
+     "clap": 0.014,
+     "snrDb": 74.2,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "mal-hose-drag/mal-hose-drag-03.wav",
+     "take": "p0-s8240",
+     "prompt": "a rubber hose dragged slowly along wooden floorboards, a dull scraping slide, close, realistic, no music",
+     "seed": 8240,
+     "startSec": 3.656,
+     "durationSec": 1.777,
+     "clap": -0.034,
+     "snrDb": 73.8,
+     "loudnessLUFS": -21.8
+    }
+   ]
+  },
+  {
+   "id": "mal-hose-slap",
+   "kind": "sfx",
+   "files": [
+    "mal-hose-slap/mal-hose-slap-01.wav",
+    "mal-hose-slap/mal-hose-slap-02.wav",
+    "mal-hose-slap/mal-hose-slap-03.wav",
+    "mal-hose-slap/mal-hose-slap-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hose",
+    "slap"
+   ],
+   "durationSec": 0.171,
+   "prompt": [
+    "a rubber hose dropped on wooden boards with a soft slap, close, realistic, no music",
+    "a rubber tube flopping onto a wooden floor, one soft slap, realistic, no music"
+   ],
+   "seed": [
+    8250,
+    8250,
+    8250,
+    8250
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-hose-slap/mal-hose-slap-01.wav",
+     "take": "p1-s8250",
+     "prompt": "a rubber tube flopping onto a wooden floor, one soft slap, realistic, no music",
+     "seed": 8250,
+     "startSec": 0.535,
+     "durationSec": 0.167,
+     "clap": -0.203,
+     "snrDb": 79.2,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "mal-hose-slap/mal-hose-slap-02.wav",
+     "take": "p0-s8250",
+     "prompt": "a rubber hose dropped on wooden boards with a soft slap, close, realistic, no music",
+     "seed": 8250,
+     "startSec": 6.581,
+     "durationSec": 0.324,
+     "clap": -0.204,
+     "snrDb": 74.3,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "mal-hose-slap/mal-hose-slap-03.wav",
+     "take": "p0-s8250",
+     "prompt": "a rubber hose dropped on wooden boards with a soft slap, close, realistic, no music",
+     "seed": 8250,
+     "startSec": 0.224,
+     "durationSec": 0.147,
+     "clap": -0.232,
+     "snrDb": 74.8,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "mal-hose-slap/mal-hose-slap-04.wav",
+     "take": "p1-s8250",
+     "prompt": "a rubber tube flopping onto a wooden floor, one soft slap, realistic, no music",
+     "seed": 8250,
+     "startSec": 3.597,
+     "durationSec": 0.176,
+     "clap": -0.288,
+     "snrDb": 77.2,
+     "loudnessLUFS": -26.5
+    }
+   ]
+  },
+  {
+   "id": "mal-tap-turn",
+   "kind": "sfx",
+   "files": [
+    "mal-tap-turn/mal-tap-turn-01.wav",
+    "mal-tap-turn/mal-tap-turn-02.wav",
+    "mal-tap-turn/mal-tap-turn-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brass",
+    "tap",
+    "squeak"
+   ],
+   "durationSec": 0.35,
+   "prompt": [
+    "an old brass gas tap turned with a short dry metallic squeak, close, realistic, no music",
+    "a stiff brass valve handle turned a quarter turn, one small squeak and a click, realistic, no music"
+   ],
+   "seed": [
+    8260,
+    8260,
+    8260
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-tap-turn/mal-tap-turn-01.wav",
+     "take": "p1-s8260",
+     "prompt": "a stiff brass valve handle turned a quarter turn, one small squeak and a click, realistic, no music",
+     "seed": 8260,
+     "startSec": 6.183,
+     "durationSec": 0.35,
+     "clap": 0.027,
+     "snrDb": 78.0,
+     "loudnessLUFS": -13.6
+    },
+    {
+     "file": "mal-tap-turn/mal-tap-turn-02.wav",
+     "take": "p0-s8260",
+     "prompt": "an old brass gas tap turned with a short dry metallic squeak, close, realistic, no music",
+     "seed": 8260,
+     "startSec": 0.853,
+     "durationSec": 1.5,
+     "clap": -0.005,
+     "snrDb": 73.5,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "mal-tap-turn/mal-tap-turn-03.wav",
+     "take": "p1-s8260",
+     "prompt": "a stiff brass valve handle turned a quarter turn, one small squeak and a click, realistic, no music",
+     "seed": 8260,
+     "startSec": 2.961,
+     "durationSec": 0.345,
+     "clap": -0.022,
+     "snrDb": 70.9,
+     "loudnessLUFS": -14.7
+    }
+   ]
+  },
+  {
+   "id": "mal-glass-roll",
+   "kind": "sfx",
+   "files": [
+    "mal-glass-roll/mal-glass-roll-01.wav",
+    "mal-glass-roll/mal-glass-roll-02.wav",
+    "mal-glass-roll/mal-glass-roll-03.wav",
+    "mal-glass-roll/mal-glass-roll-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "roll",
+    "wood"
+   ],
+   "durationSec": 1.655,
+   "prompt": [
+    "a heavy glass tumbler dropping onto wooden planks with a clunk, then rolling a short way and stopping, close, realistic, no music",
+    "a thick glass tumbler set down hard on a wooden floor, a clunk and a slow roll, realistic, no music"
+   ],
+   "seed": [
+    8270,
+    8270,
+    8270,
+    8270
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-glass-roll/mal-glass-roll-01.wav",
+     "take": "p0-s8270",
+     "prompt": "a heavy glass tumbler dropping onto wooden planks with a clunk, then rolling a short way and stopping, close, realistic, no music",
+     "seed": 8270,
+     "startSec": 0.956,
+     "durationSec": 1.639,
+     "clap": 0.045,
+     "snrDb": 96.6,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "mal-glass-roll/mal-glass-roll-02.wav",
+     "take": "p1-s8270",
+     "prompt": "a thick glass tumbler set down hard on a wooden floor, a clunk and a slow roll, realistic, no music",
+     "seed": 8270,
+     "startSec": 0.95,
+     "durationSec": 1.671,
+     "clap": 0.013,
+     "snrDb": 66.0,
+     "loudnessLUFS": -28.7
+    },
+    {
+     "file": "mal-glass-roll/mal-glass-roll-03.wav",
+     "take": "p0-s8270",
+     "prompt": "a heavy glass tumbler dropping onto wooden planks with a clunk, then rolling a short way and stopping, close, realistic, no music",
+     "seed": 8270,
+     "startSec": 4.168,
+     "durationSec": 1.533,
+     "clap": -0.076,
+     "snrDb": 81.1,
+     "loudnessLUFS": -22.6
+    },
+    {
+     "file": "mal-glass-roll/mal-glass-roll-04.wav",
+     "take": "p1-s8270",
+     "prompt": "a thick glass tumbler set down hard on a wooden floor, a clunk and a slow roll, realistic, no music",
+     "seed": 8270,
+     "startSec": 4.562,
+     "durationSec": 2.122,
+     "clap": -0.118,
+     "snrDb": 65.8,
+     "loudnessLUFS": -22.6
+    }
+   ]
+  },
+  {
+   "id": "mal-rubber-bump",
+   "kind": "sfx",
+   "files": [
+    "mal-rubber-bump/mal-rubber-bump-01.wav",
+    "mal-rubber-bump/mal-rubber-bump-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rubber",
+    "bump"
+   ],
+   "durationSec": 0.887,
+   "prompt": [
+    "a glass rolling gently into a rubber hose, one soft dull bump, close, realistic, no music",
+    "a soft dull bump of glass on rubber, quiet, realistic, no music"
+   ],
+   "seed": [
+    8280,
+    8280
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-rubber-bump/mal-rubber-bump-01.wav",
+     "take": "p0-s8280",
+     "prompt": "a glass rolling gently into a rubber hose, one soft dull bump, close, realistic, no music",
+     "seed": 8280,
+     "startSec": 0.27,
+     "durationSec": 1.0,
+     "clap": -0.232,
+     "snrDb": 70.6,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "mal-rubber-bump/mal-rubber-bump-02.wav",
+     "take": "p1-s8280",
+     "prompt": "a soft dull bump of glass on rubber, quiet, realistic, no music",
+     "seed": 8280,
+     "startSec": 0.022,
+     "durationSec": 0.773,
+     "clap": -0.255,
+     "snrDb": 54.5,
+     "loudnessLUFS": -25.4
+    }
+   ]
+  },
+  {
+   "id": "mal-hat-spin",
+   "kind": "sfx",
+   "files": [
+    "mal-hat-spin/mal-hat-spin-01.wav",
+    "mal-hat-spin/mal-hat-spin-02.wav",
+    "mal-hat-spin/mal-hat-spin-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hat",
+    "felt",
+    "spin"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "a felt hat scraping and spinning on snow, a soft brushing rotation, close, realistic, no music",
+    "a bowler hat rolling and spinning slowly on crunchy snow, soft brush and crunch, realistic, no music"
+   ],
+   "seed": [
+    8290,
+    8290,
+    8290
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-hat-spin/mal-hat-spin-01.wav",
+     "take": "p1-s8290",
+     "prompt": "a bowler hat rolling and spinning slowly on crunchy snow, soft brush and crunch, realistic, no music",
+     "seed": 8290,
+     "startSec": 1.337,
+     "durationSec": 2.0,
+     "clap": -0.073,
+     "snrDb": 54.8,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "mal-hat-spin/mal-hat-spin-02.wav",
+     "take": "p0-s8290",
+     "prompt": "a felt hat scraping and spinning on snow, a soft brushing rotation, close, realistic, no music",
+     "seed": 8290,
+     "startSec": 2.535,
+     "durationSec": 2.0,
+     "clap": -0.201,
+     "snrDb": 44.6,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "mal-hat-spin/mal-hat-spin-03.wav",
+     "take": "p0-s8290",
+     "prompt": "a felt hat scraping and spinning on snow, a soft brushing rotation, close, realistic, no music",
+     "seed": 8290,
+     "startSec": 1.071,
+     "durationSec": 0.58,
+     "clap": -0.221,
+     "snrDb": 35.9,
+     "loudnessLUFS": -18.0
+    }
+   ]
+  },
+  {
+   "id": "mal-car-idle",
+   "kind": "sfx",
+   "files": [
+    "mal-car-idle/mal-car-idle-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "idle",
+    "1930s"
+   ],
+   "durationSec": 7.062,
+   "prompt": [
+    "an old 1930s car engine idling roughly, a low steady chugging putter of a flathead engine, outdoors on a winter night, close, realistic, no music",
+    "a vintage car engine idling, low rough chug, slight vibration rattle, outside, realistic, no music"
+   ],
+   "seed": [
+    8300
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-car-idle/mal-car-idle-01.wav",
+     "take": "p1-s8300",
+     "prompt": "a vintage car engine idling, low rough chug, slight vibration rattle, outside, realistic, no music",
+     "seed": 8300,
+     "startSec": 0.0,
+     "durationSec": 7.062,
+     "clap": 0.043,
+     "snrDb": 70.2,
+     "loudnessLUFS": -14.5
+    }
+   ]
+  },
+  {
+   "id": "mal-car-pass",
+   "kind": "sfx",
+   "files": [
+    "mal-car-pass/mal-car-pass-01.wav",
+    "mal-car-pass/mal-car-pass-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "car",
+    "pass",
+    "1930s"
+   ],
+   "durationSec": 5.49,
+   "prompt": [
+    "an old 1930s car passing by fast on a street, the engine roar rising, passing and fading away with doppler, outdoors at night, realistic, no music",
+    "a vintage car speeding past close, loud engine whoosh then fading into the distance, realistic, no music"
+   ],
+   "seed": [
+    8310,
+    8310
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-car-pass/mal-car-pass-01.wav",
+     "take": "p0-s8310",
+     "prompt": "an old 1930s car passing by fast on a street, the engine roar rising, passing and fading away with doppler, outdoors at night, realistic, no music",
+     "seed": 8310,
+     "startSec": 1.379,
+     "durationSec": 4.981,
+     "clap": 0.084,
+     "snrDb": 29.5,
+     "loudnessLUFS": -15.4
+    },
+    {
+     "file": "mal-car-pass/mal-car-pass-02.wav",
+     "take": "p1-s8310",
+     "prompt": "a vintage car speeding past close, loud engine whoosh then fading into the distance, realistic, no music",
+     "seed": 8310,
+     "startSec": 0.0,
+     "durationSec": 6.0,
+     "clap": -0.01,
+     "snrDb": 78.8,
+     "loudnessLUFS": -16.6
+    }
+   ]
+  },
+  {
+   "id": "mal-stove",
+   "kind": "sfx",
+   "files": [
+    "mal-stove/mal-stove-01.wav",
+    "mal-stove/mal-stove-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "stove",
+    "crackle"
+   ],
+   "durationSec": 5.213,
+   "prompt": [
+    "a cast-iron coal stove crackling softly, small pops and ticks of embers, quiet room, realistic, no music",
+    "a pot-belly stove with a low fire, soft crackles and ticks, close, realistic, no music"
+   ],
+   "seed": [
+    8320,
+    8320
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-stove/mal-stove-01.wav",
+     "take": "p1-s8320",
+     "prompt": "a pot-belly stove with a low fire, soft crackles and ticks, close, realistic, no music",
+     "seed": 8320,
+     "startSec": 0.735,
+     "durationSec": 6.179,
+     "clap": 0.098,
+     "snrDb": 55.0,
+     "loudnessLUFS": -29.9
+    },
+    {
+     "file": "mal-stove/mal-stove-02.wav",
+     "take": "p0-s8320",
+     "prompt": "a cast-iron coal stove crackling softly, small pops and ticks of embers, quiet room, realistic, no music",
+     "seed": 8320,
+     "startSec": 0.122,
+     "durationSec": 4.246,
+     "clap": -0.073,
+     "snrDb": 64.0,
+     "loudnessLUFS": -26.4
+    }
+   ]
+  },
+  {
+   "id": "mal-rat",
+   "kind": "sfx",
+   "files": [
+    "mal-rat/mal-rat-01.wav",
+    "mal-rat/mal-rat-02.wav",
+    "mal-rat/mal-rat-03.wav",
+    "mal-rat/mal-rat-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "rat",
+    "squeak"
+   ],
+   "durationSec": 0.862,
+   "prompt": [
+    "a small rat squeaking twice and scurrying away across a wooden floor, close, realistic, no music",
+    "a mouse squeaking and scampering on wood, tiny claws, close, realistic, no music"
+   ],
+   "seed": [
+    8330,
+    8330,
+    8330,
+    8330
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-rat/mal-rat-01.wav",
+     "take": "p1-s8330",
+     "prompt": "a mouse squeaking and scampering on wood, tiny claws, close, realistic, no music",
+     "seed": 8330,
+     "startSec": 1.913,
+     "durationSec": 0.932,
+     "clap": -0.078,
+     "snrDb": 66.1,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "mal-rat/mal-rat-02.wav",
+     "take": "p0-s8330",
+     "prompt": "a small rat squeaking twice and scurrying away across a wooden floor, close, realistic, no music",
+     "seed": 8330,
+     "startSec": 5.899,
+     "durationSec": 0.792,
+     "clap": -0.089,
+     "snrDb": 63.8,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "mal-rat/mal-rat-03.wav",
+     "take": "p0-s8330",
+     "prompt": "a small rat squeaking twice and scurrying away across a wooden floor, close, realistic, no music",
+     "seed": 8330,
+     "startSec": 4.49,
+     "durationSec": 1.19,
+     "clap": -0.106,
+     "snrDb": 66.2,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "mal-rat/mal-rat-04.wav",
+     "take": "p1-s8330",
+     "prompt": "a mouse squeaking and scampering on wood, tiny claws, close, realistic, no music",
+     "seed": 8330,
+     "startSec": 1.172,
+     "durationSec": 0.526,
+     "clap": -0.117,
+     "snrDb": 65.2,
+     "loudnessLUFS": -19.2
+    }
+   ]
+  },
+  {
+   "id": "mal-bar-room",
+   "kind": "sfx",
+   "files": [
+    "mal-bar-room/mal-bar-room-01.wav",
+    "mal-bar-room/mal-bar-room-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bar",
+    "room",
+    "tone"
+   ],
+   "durationSec": 7.215,
+   "prompt": [
+    "the low room tone of a basement bar at night, faint muffled glass clinks and a very soft distant murmur, no clear words, realistic, no music",
+    "a quiet cellar tavern ambience, soft glasses and low far-off hum of people, no speech, realistic, no music"
+   ],
+   "seed": [
+    8340,
+    8340
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "mal-bar-room/mal-bar-room-01.wav",
+     "take": "p1-s8340",
+     "prompt": "a quiet cellar tavern ambience, soft glasses and low far-off hum of people, no speech, realistic, no music",
+     "seed": 8340,
+     "startSec": 0.0,
+     "durationSec": 7.184,
+     "clap": -0.084,
+     "snrDb": 28.7,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "mal-bar-room/mal-bar-room-02.wav",
+     "take": "p0-s8340",
+     "prompt": "the low room tone of a basement bar at night, faint muffled glass clinks and a very soft distant murmur, no clear words, realistic, no music",
+     "seed": 8340,
+     "startSec": 0.0,
+     "durationSec": 7.245,
+     "clap": -0.193,
+     "snrDb": 32.1,
+     "loudnessLUFS": -27.1
+    }
+   ]
   }
  ]
 }
