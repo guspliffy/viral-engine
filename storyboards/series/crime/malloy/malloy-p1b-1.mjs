@@ -139,7 +139,7 @@ shots.push({
       [TONY, 660, 770, -8, "tony", brow(2) > 0.5 ? "scheme" : "grim"],
       [FRUIT, 900, 835, -14, "fruit", brow(3) > 0.5 ? "eager" : "dull"],
     ];
-    s += `<clipPath id="c12"><rect x="-200" y="0" width="1500" height="1215"/></clipPath><g clip-path="url(#c12)">`;
+    s += `<clipPath id="c12"><path d="M-300,0 H1500 V1215 H330 L0,1560 L-300,1900 Z"/></clipPath><g clip-path="url(#c12)">`;
     F.forEach(([ch, hx, hy, yaw, pr, ex], i) => {
       const dir = hx < 540 ? 1 : -1, px = hx + dir * lean, py = hy + lean * 0.5 + 6 * Math.sin(u * 2 + i);
       const pose = layer({ ...stand(u, { contra: i % 2 ? -1 : 1, blinks: [0.4 + i * 0.1] }, pr), expr: { s: ex, look: [dir * 0.1, 0.8] } }, { head: { nod: 22, yaw: 0 } }, 1);
@@ -153,7 +153,7 @@ shots.push({
     // Tony's thumb riffles the 12 pages at 22.40 (u 0.18), 0.4 s
     const fq = cl((u - 0.18) / 0.4);
     if (fq > 0 && fq < 1) s += pageFlip(ax + 143 * sc * 0.15, ay, sc, fq);
-    s += armAt(ax + 175 * sc, ay + 80, 330, { pose: "pinch", owner: "tonyS12.R", scale: 0.7, w: 70 });
+    s += armElbow([ax + 175 * sc, ay + 80], 322, 300, 1, 0.6, 420, { pose: "pinch", owner: "tonyS12.R", scale: 0.7, w: 70 });   // forearm up from the elbow near the bottom-right corner, upper arm off-screen
     // seal flash on "thousand" (22.95 = u 0.73, 0.2 s)
     const fl = u > 0.73 && u < 0.93 ? Math.sin((u - 0.73) / 0.2 * Math.PI) : 0;
     if (fl > 0.02) s += `<g opacity="${n(fl)}"><circle cx="${SEAL12[0]}" cy="${SEAL12[1]}" r="${n(130 * fl + 60)}" fill="#FFF0B8" opacity="0.5"/><path d="M${SEAL12[0] - 34},${SEAL12[1] - 40} l10,22 l24,-8 l-12,26 l22,10 l-26,6 l4,26 l-24,-18 l-18,16 l4,-26 l-24,-4 l20,-12 l-14,-24 l24,8z" fill="#FFFAE0" stroke="#D4A45C" stroke-width="3"/></g>`;
