@@ -50,11 +50,19 @@ blanket patterns, wet drops as small flat shapes; never through realistic render
 ## Image 1: the Tokoloshe, model sheet
 
 ```
-@@CREATURE@@
+Model sheet of a small river creature from Zulu folklore, the Tokoloshe, in the style above, flat deep indigo background, no text. Big full figure, three-quarter view: knee-high, wiry, crouched
+on all fours like a frog, its humped back higher than its head, soaking wet and dripping. Grey-green wet skin, a dark
+matted otter-like pelt down the back with one broken pale reed and green river weed tangled in it. Wide flat head, no
+neck, no nose, small round yellow fish eyes set far apart, a lipless mouth from edge to edge, loose pale folds under
+the jaw. Long thin arms; simple webbed hands, three long lobes and a thumb, no nails. Beside it three heads: watching
+with the mouth shut; hissing; jaw dropped far too wide with rows of small needle teeth. Two hands: reaching up;
+gripping a red brick. Below: wet fan-shaped footprints on a smooth earth floor and a wet dent in a blanket. A frightening
+animal, never cute, not a person.
 ```
 
 The people (images 2, 4, 5), keep them exactly like this:
-@@PEOPLE@@
+- GIRL: A ten-year-old Zulu girl from rural KwaZulu-Natal, South Africa, slim and strong, warm deep brown skin, short natural black hair cropped close with a soft round hairline, wide-set almond eyes, level brave brows, a small gap between her front teeth. She wears a knee-length cream cotton nightdress with short sleeves; its neck binding and one patch pocket are indigo cloth printed with tiny rings of white dots, the pocket sewn on with big red stitches. Bare feet. Five heads tall, simple hands.
+- GOGO: A Zulu grandmother of about seventy from rural KwaZulu-Natal, South Africa, warm and strong, broad in the hips, shoulders a little stooped, deep brown skin, kind heavy-lidded eyes, fine lines at the eyes and mouth, grey hair at the temples. She wears an indigo headscarf (doek) printed with tiny rings of white dots, tied low with two short tails, and a long loose faded-rose cotton nightdress with sleeves to the forearm, a small safety pin at the collar. Bare feet. About six and a half heads tall, broad simple hands.
 Paste the matching person line(s) into the image's prompt after the code block.
 
 ## Image 2: frame 0 (the first frame of the video, must stop a thumb)
