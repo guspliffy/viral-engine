@@ -32,6 +32,7 @@
   UPDATE ~16:25 Berlin: R2-P DONE (cc5f512: items 7 + 8 + leg). B-P2 CAPPED exploring (nothing built): part 2 SPLIT into tk-p2a.mjs (13-18) +
   tk-p2b.mjs (19-24), glued by director-owned tk-p2.mjs (placeholders for a missing half); findings + anchor scripts in wip-p2/FINDINGS.md.
   RUNNING here now: B-P1, B-P2a, B-P2b (each commits every ~3 framings). Part 7 does NOT build part 2 or part 1 unless these bullets say capped.
+  PAUSE (Jonny 15:55 Berlin via coordinator): keep running builders going, launch NOTHING new until the builder-brief fix PR is merged.
   Lesson: part builders cap at ~130k on 12 shots; give ~6 shots per builder with a findings file.
   Lesson: a PreToolUse hook refuses any bash command containing the text "sleep N", even inside a heredoc brief: write briefs with Write.
 
