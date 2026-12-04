@@ -241,13 +241,15 @@ export function b1Flat(t, o = {}) {
 //        at that depth, t, light, scale: k }. `at` = feet (or the point the figure is anchored to); `sort` overrides the depth point; bias adds metres
 //        of depth (positive = drawn earlier = further). The set draws no contact shadow for actors (draw it yourself or use ctx.shadow()).
 //   Origins: every prop sits on its base point; set sizes are the DESIGN-SETS plan metres (DIM below); stool seat 0.76 / bar 1.07 (see NOTES in the report).
-const SINK = "#2B1B16", DIM = { seat: 0.76, bar: 1.07, back: 0.95, table: 0.76 };
+const SINK = "#1c120c", DIM = { seat: 0.76, bar: 1.07, back: 0.95, table: 0.76 };
 export { mkCam };
 export const BARCAM = {
-  A1: mkCam([1.6, 1.40, 0.45], [1.6, 1.30, 3.5], 900), A2: mkCam([1.5, 1.30, 0.30], [0.5, 1.95, 7.3], 1500),
+  A1: mkCam([1.6, 1.40, 0.45], [1.6, 1.30, 3.5], 900), A2: mkCam([2.2, 1.30, 0.30], [0.5, 1.95, 7.3], 2000),
   A4: mkCam([-0.3, 1.30, 6.2], [1.9, 1.20, 2.1], 1000), A7: mkCam([0.2, 1.45, 4.4], [1.4, 1.20, 1.5], 950), A12: mkCam([1.2, 1.35, 3.6], [2.65, 1.10, 7.4], 1000),
 };
 const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), toHex = (v) => "#" + v.map((x) => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, "0")).join("");
+// per-camera exposure / ambient lift so every set camera's N frame lands at 28-34 % mean luminance (o.exposure overrides); cameras not listed: 1 / 0
+const TONE = new Map([[BARCAM.A1, { ex: 1.06 }], [BARCAM.A2, { ex: 1.04 }], [BARCAM.A4, { ex: 1.35, lift: 0.14 }], [BARCAM.A7, { ex: 1.5, lift: 0.24 }], [BARCAM.A12, { ex: 1.8, lift: 0.4 }]]);
 let LS = null, KK = null;   // light state + camera of the frame in progress
 const lc = (base, p, nr) => {   // lit colour of a base colour at world point p with face normal nr
   const b = hx(base); let r = LS.amb[0], gg = LS.amb[1], bl = LS.amb[2];
@@ -261,34 +263,39 @@ function lightState(o, t) {
   L.push({ p: [-2.35, 1.6, 7.0], c: st === "D" ? [0.62, 0.69, 0.79] : [0.23, 0.26, 0.4], I: st === "D" ? 1.2 : 0.9, r: 2.4 });
   if (st === "L") L.push({ p: barL, c: W, I: 0.4, r: 1.7 }, { p: o.lantern ? [o.lantern[0], o.lantern[1] + 0.25, o.lantern[2]] : [-0.3, 1.05, 4.5], c: [1, 0.7, 0.34], I: 0.9, r: 1.5 });
   else L.push({ p: pend, c: W, I: 1.15, r: 1.9 }, { p: barL, c: W, I: 1.0, r: 1.7 });
-  if (st === "O") L.push({ p: [2.65, 1.0, 7.0], c: [0.56, 0.64, 0.78], I: 1.4, r: 2.6 });
-  return { st, L, amb: [0.42, 0.37, 0.42], ex: o.exposure ?? 1, pend, barL };
+  if (st === "O") L.push({ p: [2.65, 1.0, 7.0], c: [0.56, 0.64, 0.78], I: 1.9, r: 3.0 });
+  return { st, L, amb: [0.42, 0.37, 0.42].map((a) => a + (TONE.get(KK)?.lift ?? 0)), ex: o.exposure ?? TONE.get(KK)?.ex ?? 1, pend, barL };
 }
 // ---- small drawing kit
 const fp = (P, fill, extra = "") => (P ? `<path d="${pth(P)}Z" fill="${fill}" stroke="${fill}" stroke-width="0.8" ${extra}/>` : "");
 const cenW = (P) => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length, a[2] + p[2] / P.length], [0, 0, 0]);
-function lface(P, base, nr, seed, o = {}) {   // inked world polygon, lit; o.nr cull; o.w ink
+// ink width in px at world point c: o.w is the relative weight (3.4 = a normal edge); ~5-6 px near (<= 2 m), falling with depth, never under 2
+const dz = (c) => Math.max(0.5, toCam(KK, c)[2]), dw = (c, w = 3.4) => clamp((w / 3.4) * 17 / dz(c), 2.6, 8);
+function lface(P, base, nr, seed, o = {}) {   // inked world polygon, lit; o.nr cull; o.w ink weight
   const c = cenW(P); if (o.cull && vdot(nr, vsub(KK.C, c)) <= 0) return ""; const q = P3(KK, P); if (!q || !onScr(q, 150)) return "";
-  const col = o.raw ? base : lc(base, c, nr); return poly(q, col, { seed, w: o.w ?? 3.4, over: 2, line: o.line !== false });
+  const col = o.raw ? base : lc(base, c, nr); return poly(q, col, { seed, w: dw(c, o.w ?? 3.4), over: 2, line: o.line !== false });
 }
 function grid(A, U, V, nu, nv, colFn, nr, o = {}) {   // lit cells over a parallelogram A + u*U + v*V
   let s = ""; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = (u, v) => [A[0] + U[0] * u + V[0] * v, A[1] + U[1] * u + V[1] * v, A[2] + U[2] * u + V[2] * v], u0 = i / nu, u1 = (i + 1) / nu, v0 = j / nv, v1 = (j + 1) / nv, W4 = [q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)], P = P3(KK, W4); if (!P || !onScr(P, 120)) continue; s += fp(P, lc(colFn(i, j), q((u0 + u1) / 2, (v0 + v1) / 2), nr)); }
   return s;
 }
-const lines = (arr, col, w, op) => { let d = ""; for (const [a, b] of arr) { const l = L3(KK, a, b); if (l) d += `M${n(l[0][0])},${n(l[0][1])}L${n(l[1][0])},${n(l[1][1])}`; } return d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-linecap="round"/>` : ""; };
-function line3d(a, b, o = {}) { const l = L3(KK, a, b); return l ? ink([l[0], [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2], l[1]], { taper: 0.1, w: 3, col: SINK, ...o }) : ""; }
+let LSEED = 0;
+const lines = (arr, col, w, op) => { let d = ""; for (const [a, b] of arr) { const l = L3(KK, a, b); if (!l) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; if (!onScr(l, 40)) continue;
+    d += ink([l[0], [(l[0][0] * 2 + l[1][0]) / 3, (l[0][1] * 2 + l[1][1]) / 3], [(l[0][0] + l[1][0] * 2) / 3, (l[0][1] + l[1][1] * 2) / 3], l[1]], { w: dw(m, w * 2.6), col, op: Math.min(1, op + 0.4), seed: 9000 + (LSEED++ % 4000), taper: 0.12, wob: 1.0 }); } return d; };
+function line3d(a, b, o = {}) { const l = L3(KK, a, b); if (!l) return ""; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  return ink([l[0], [(l[0][0] * 2 + l[1][0]) / 3, (l[0][1] * 2 + l[1][1]) / 3], [(l[0][0] + l[1][0] * 2) / 3, (l[0][1] + l[1][1] * 2) / 3], l[1]], { taper: 0.1, col: SINK, ...o, w: dw(m, o.w ?? 3) }); }
 function rod(a, b, wm, col, seed, o = {}) {   // thick inked rod of width wm metres
-  const l = L3(KK, a, b); if (!l) return ""; const z = Math.max(0.3, toCam(KK, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2])[2]), wpx = Math.max(2.5, KK.f3 * wm / z), m = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2];
+  const l = L3(KK, a, b); if (!l) return ""; const z = Math.max(0.3, toCam(KK, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2])[2]), wpx = Math.max(2.5, KK.f3 * wm / z), owp = Math.max(2.5, (o.ow ?? 4) * clamp(3.2 / z, 0.7, 1.8)), m = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2];
   const c = o.lit === false ? col : lc(col, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], null);
-  return ink([l[0], m, l[1]], { w: wpx + (o.ow ?? 4), col: SINK, seed, taper: 0.03 }) + ink([l[0], m, l[1]], { w: wpx, col: c, seed: seed + 1, taper: 0.03, wob: 0.3 });
+  return ink([l[0], m, l[1]], { w: wpx + owp, col: SINK, seed, taper: 0.03 }) + ink([l[0], m, l[1]], { w: wpx, col: c, seed: seed + 1, taper: 0.03, wob: 0.3 });
 }
 function hull(pts) { const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (const p of P.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); }
 const ringW = (c, y, r, N = 18) => Array.from({ length: N }, (_, i) => [c[0] + Math.cos(i / N * 6.2832) * r, y, c[2] + Math.sin(i / N * 6.2832) * r]);
-function disc(c, y, r, col, seed, o = {}) { const P = P3(KK, ringW(c, y, r, 20)); if (!P || !onScr(P, 100)) return ""; return shape(P, o.raw ? col : lc(col, [c[0], y, c[2]], [0, 1, 0]), { seed, w: o.w ?? 3.2, col: SINK, line: o.line !== false }); }
+function disc(c, y, r, col, seed, o = {}) { const P = P3(KK, ringW(c, y, r, 20)); if (!P || !onScr(P, 100)) return ""; return shape(P, o.raw ? col : lc(col, [c[0], y, c[2]], [0, 1, 0]), { seed, w: dw([c[0], y, c[2]], o.w ?? 3.2), col: SINK, line: o.line !== false }); }
 function cyl(c, y0, r0, r1, h, col, seed, o = {}) {   // truncated cone / cylinder; shaded two-tone
   const A = ringW(c, y0, r0).map((p) => proj(KK, p)).filter(Boolean), B = ringW(c, y0 + h, r1).map((p) => proj(KK, p)).filter(Boolean); if (A.length + B.length < 6) return "";
   const hh = hull(A.concat(B)), id = uid("cy"), xs = hh.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), ys = hh.map((p) => p[1]), mid = [c[0], y0 + h / 2, c[2]], cc = o.raw ? col : lc(col, mid, null);
-  return `<path d="${pth(hh)}Z" fill="${cc}"/><clipPath id="${id}"><path d="${pth(hh)}Z"/></clipPath><rect x="${n(x0 + (x1 - x0) * (o.lit ?? 0.55))}" y="${n(Math.min(...ys))}" width="${n(x1 - x0)}" height="${n(Math.max(...ys) - Math.min(...ys))}" fill="#1a0f0a" opacity="0.38" clip-path="url(#${id})"/>` + ink(hh, { w: o.w ?? 3.6, closed: true, seed, col: SINK, raw: false });
+  return `<path d="${pth(hh)}Z" fill="${cc}"/><clipPath id="${id}"><path d="${pth(hh)}Z"/></clipPath><rect x="${n(x0 + (x1 - x0) * (o.lit ?? 0.55))}" y="${n(Math.min(...ys))}" width="${n(x1 - x0)}" height="${n(Math.max(...ys) - Math.min(...ys))}" fill="#1a0f0a" opacity="0.38" clip-path="url(#${id})"/>` + ink(hh, { w: dw(mid, o.w ?? 3.6), closed: true, seed, col: SINK, raw: false });
 }
 function beam(a, b, wv, hv, col, seed, o = {}) {   // box from end-centres a, b with cross-section vectors wv, hv (full sizes)
   const ctr = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], E = (p, sx, sy) => [p[0] + wv[0] * sx / 2 + hv[0] * sy / 2, p[1] + wv[1] * sx / 2 + hv[1] * sy / 2, p[2] + wv[2] * sx / 2 + hv[2] * sy / 2];
@@ -318,7 +325,7 @@ function plankWall(map, w, ylev, topf, nr, seed, o = {}) {   // vertical planks 
     seams.push([map(u0, ylev[0]), map(u0, Math.max(ylev[0] + 0.05, t0))]);
     if (h2(i, seed, 9) > 0.55) { const ug = u0 + 0.05 + 0.1 * h2(i, seed, 3), y0 = ylev[0] + 0.3 + h2(i, seed, 4) * 0.9; seams.push([map(ug, y0), map(ug + 0.01, y0 + 0.4 + h2(i, seed, 6) * 0.6)]); }
   }
-  s += lines(seams.filter((_, i) => true), SINK, 1.7, 0.6); const hand = []; for (let i = 0; i < N; i += 3) hand.push(line3d(map(i * 0.2, ylev[0]), map(i * 0.2, Math.max(ylev[0] + 0.05, topf(i * 0.2))), { w: 2.6, seed: seed * 100 + i, col: SINK })); return s + hand.join("");
+  s += lines(seams.filter((_, i) => true), SINK, 1.7, 0.6); const hand = []; for (let i = 0; i < N; i += 3) hand.push(line3d(map(i * 0.2, ylev[0]), map(i * 0.2, Math.max(ylev[0] + 0.05, topf(i * 0.2))), { w: 3.4, seed: seed * 100 + i, col: SINK })); return s + hand.join("");
 }
 function shell(o, hide) {
   let s = "", H = (nm) => hide.includes(nm);
@@ -326,10 +333,13 @@ function shell(o, hide) {
   // floor cells + boards
   if (!H("floor")) { s += grid([-3.4, 0, 0], [6.8, 0, 0], [0, 0, 7.4], 10, 10, (i, j) => "#4b2f20", [0, 1, 0]);
     let ov = ""; for (let i = 0; i < 49; i += 1) if (h2(i, 40) > 0.6) { const P = P3(KK, [[-3.4 + i * 0.14, 0.003, 0], [-3.4 + (i + 1) * 0.14, 0.003, 0], [-3.4 + (i + 1) * 0.14, 0.003, 7.4], [-3.4 + i * 0.14, 0.003, 7.4]]); if (P) ov += fp(P, "#2e1c14", `opacity="0.4"`); }
-    const sm = []; for (let i = 0; i <= 49; i++) sm.push([[-3.4 + i * 0.14, 0.004, 0], [-3.4 + i * 0.14, 0.004, 7.4]]); s += ov + lines(sm, SINK, 1.6, 0.55);
-    const cr = []; for (let i = 0; i < 49; i++) if (h2(i, 41) > 0.7) { const z = 0.5 + h2(i, 42) * 6.5; cr.push([[-3.4 + i * 0.14, 0.004, z], [-3.4 + (i + 1) * 0.14, 0.004, z]]); } s += lines(cr, SINK, 1.6, 0.5); }
+    const sm = []; for (let i = 0; i <= 49; i++) sm.push([[-3.4 + i * 0.14, 0.004, 0], [-3.4 + i * 0.14, 0.004, 7.4]]); s += ov + lines(sm, SINK, 0.95, 0.5);
+    const cr = []; for (let i = 0; i < 49; i++) if (h2(i, 41) > 0.7) { const z = 0.5 + h2(i, 42) * 6.5; cr.push([[-3.4 + i * 0.14, 0.004, z], [-3.4 + (i + 1) * 0.14, 0.004, z]]); } s += lines(cr, SINK, 1.0, 0.45);
+    const E = [[[-3.4, 0, 0], [3.4, 0, 0]], [[-3.4, 0, 7.4], [3.4, 0, 7.4]], [[-3.4, 0, 0], [-3.4, 0, 7.4]], [[3.4, 0, 0], [3.4, 0, 7.4]]]; E.forEach(([a, b], i) => { s += line3d(a, b, { w: 5, seed: 7000 + i }); }); }
   // roof (dark deck), rafters, tie beams, ridge
   if (!H("shell")) {
+    const E2 = [[[-3.4, 0, 0], [-3.4, 2.7, 0]], [[3.4, 0, 0], [3.4, 2.7, 0]], [[-3.4, 0, 7.4], [-3.4, 2.7, 7.4]], [[3.4, 0, 7.4], [3.4, 2.7, 7.4]], [[-3.4, 2.7, 0], [-3.4, 2.7, 7.4]], [[3.4, 2.7, 0], [3.4, 2.7, 7.4]],
+      [[-3.4, 2.7, 0], [0, 3.7, 0]], [[0, 3.7, 0], [3.4, 2.7, 0]], [[-3.4, 2.7, 7.4], [0, 3.7, 7.4]], [[0, 3.7, 7.4], [3.4, 2.7, 7.4]], [[0, 3.7, 0], [0, 3.7, 7.4]]]; E2.forEach(([a, b], i) => { s += line3d(a, b, { w: 5.5, seed: 7100 + i }); });
     for (const sg of [-1, 1]) s += grid([sg * 3.4, 2.7, 0], [-sg * 3.4, 1.0, 0], [0, 0, 7.4], 3, 8, (i, j) => "#3b2418", [-sg * 0.28, -0.96, 0]);
     const ri = [0.6, 1.8, 3.0, 4.2, 5.4, 6.6]; s += `<g/>`;
     // gable planks + side walls + street wall + back wall upper
@@ -406,12 +416,23 @@ function backbar() {
 function lanternBB() { const p = [-1.75, 0.95, 0.25], q = proj(KK, [p[0], p[1] + 0.2, p[2]]); return wcard("propHandLantern", {}, p, 0.0009, null) + (q ? halo(q[0], q[1], KK.f3 * 0.5 / Math.max(0.5, toCam(KK, p)[2]), "#f2b45a", LS.st === "L" ? 0.14 : 0.3) : ""); }
 function barSvg() {
   const c = "#5a3420", fc = "#6a432c"; let s = cshadow([0.3, 0, 1.7], 2.5, 0.4, 0.4);
-  s += abox([-2.0, 0, 1.15], [2.6, 1.03, 1.72], c, 920, { w: 4, cols: [c, c, "#3a2418", "#6a4a34", "#46291a", "#46291a"] });
+  s += abox([-2.0, 0, 1.15], [2.6, 1.03, 1.72], c, 920, { w: 4, cols: [c, c, "#6a4a34", "#6a4a34", "#46291a", "#46291a"] });
   s += abox([-2.04, 1.03, 1.15], [2.64, 1.07, 1.80], "#7a4a2a", 930, { w: 4 });
-  const sm = []; for (let i = 1; i <= 4; i++) sm.push([[-2.0 + i * 0.92, 0.04, 1.725], [-2.0 + i * 0.92, 1.0, 1.725]]); for (let i = 0; i < 12; i++) { const x = -1.9 + h2(i, 77) * 4.4, y = 0.15 + h2(i, 78) * 0.7; sm.push([[x, y, 1.725], [x + 0.2 + h2(i, 79) * 0.3, y + (h2(i, 80) - 0.5) * 0.05, 1.725]]); }
-  s += lines(sm, SINK, 1.8, 0.55); const tl = []; for (let i = 1; i < 15; i++) tl.push([[-2.04 + i * 0.3, 1.071, 1.15], [-2.04 + i * 0.3, 1.071, 1.8]]); s += lines(tl, SINK, 1.6, 0.5);
-  s += rod([-2.0, 0.2, 1.92], [2.6, 0.2, 1.92], 0.04, "#b98a3a", 940, { ow: 3 }); for (const x of [-1.8, -0.4, 1.0, 2.4]) s += rod([x, 0.2, 1.92], [x, 0.2, 1.72], 0.025, "#8a6a2a", 945 + Math.round(x * 10), { ow: 2 });
+  const FZ = KK.C[2] < 1.45 ? 1.146 : 1.725;   // the bar face the camera sees: bartender side (z 1.15) from behind the bar, customer side otherwise
+  const sm = []; for (let i = 1; i <= 4; i++) sm.push([[-2.0 + i * 0.92, 0.04, FZ], [-2.0 + i * 0.92, 1.0, FZ]]); for (let i = 0; i < 12; i++) { const x = -1.9 + h2(i, 77) * 4.4, y = 0.15 + h2(i, 78) * 0.7; sm.push([[x, y, FZ], [x + 0.2 + h2(i, 79) * 0.3, y + (h2(i, 80) - 0.5) * 0.05, FZ]]); }
+  s += lines(sm, SINK, 1.8, 0.55);
+  // fascia grain: long wobbling strokes + a rail line; bar top: grain along the length, dark inked near lip
+  for (let i = 0; i < 34; i++) { const x = -1.95 + h2(i, 181) * 4.5, y = 0.08 + h2(i, 182) * 0.88, l = 0.25 + h2(i, 183) * 0.6; s += line3d([x, y, FZ], [x + l, y + (h2(i, 184) - 0.5) * 0.04, FZ], { w: 1.1, seed: 8100 + i, op: 0.75, taper: 0.3 }); }
+  s += line3d([-2.0, 0.93, FZ], [2.6, 0.93, FZ], { w: 2.2, seed: 8160 }) + line3d([-2.0, 0.07, FZ], [2.6, 0.07, FZ], { w: 2.2, seed: 8161 });
+  for (let i = 0; i < 30; i++) { const x = -2.0 + h2(i, 191) * 4.5, z = 1.17 + h2(i, 192) * 0.6, l = 0.4 + h2(i, 193) * 0.9; s += line3d([x, 1.0715, z], [Math.min(2.6, x + l), 1.0715, z + (h2(i, 194) - 0.5) * 0.02], { w: 1.1, seed: 8200 + i, op: 0.7, taper: 0.3 }); }
+  s += line3d([-2.04, 1.07, 1.15], [2.64, 1.07, 1.15], { w: 6.5, seed: 8260 }) + line3d([-2.04, 1.03, 1.15], [2.64, 1.03, 1.15], { w: 3.6, seed: 8261 }) + line3d([-2.04, 1.07, 1.8], [2.64, 1.07, 1.8], { w: 4.2, seed: 8262 });
+  const tl = []; for (let i = 1; i < 15; i++) tl.push([[-2.04 + i * 0.3, 1.071, 1.15], [-2.04 + i * 0.3, 1.071, 1.8]]); s += lines(tl, SINK, 1.6, 0.5);
+  if (KK.C[2] > 1.72) { s += rod([-2.0, 0.2, 1.92], [2.6, 0.2, 1.92], 0.04, "#b98a3a", 940, { ow: 3 }); for (const x of [-1.8, -0.4, 1.0, 2.4]) s += rod([x, 0.2, 1.92], [x, 0.2, 1.72], 0.025, "#8a6a2a", 945 + Math.round(x * 10), { ow: 2 }); }
   if (!ghide("glasses")) for (const [x, z, r] of [[2.15, 1.5, 0.035], [1.95, 1.62, 0.03], [2.3, 1.36, 0.03], [1.78, 1.3, 0.035], [2.05, 1.7, 0.03], [1.5, 1.42, 0.03]]) { const P = P3(KK, ringW([x, 0, z], 1.073, r, 14)); if (P) s += ink(P, { w: 1.8, closed: true, seed: Math.round(x * 100 + z * 10), col: SINK, op: 0.55 }); }
+  if (!ghide("barprops")) { const BT = 1.0725;   // props on the bar near the end stool (x 2.2, z 2.15): glass, bottle, second glass, rag
+    s += cshadow([2.15, 0, 1.5], 0.07, 0.04, 0.4, BT) + cshadow([1.95, 0, 1.66], 0.07, 0.04, 0.4, BT) + cshadow([1.72, 0, 1.3], 0.07, 0.04, 0.4, BT);
+    const rg = [[1.9, 1.24], [2.02, 1.2], [2.12, 1.25], [2.13, 1.35], [2.05, 1.4], [1.93, 1.37]].map(([x, z]) => [x, BT, z]); s += lface(rg, "#b9ad8c", [0, 1, 0], 8300, { w: 2.6 }) + line3d([1.94, BT, 1.3], [2.08, BT, 1.28], { w: 1.2, seed: 8301, op: 0.8 }) + line3d([1.97, BT, 1.36], [2.1, BT, 1.33], { w: 1.2, seed: 8302, op: 0.8 });
+    s += wcard("propWhiskey", {}, [1.95, BT, 1.66], 0.0008, null) + wcard("propTumbler", { level: 0.35 }, [1.72, BT, 1.3], 0.0006, null) + wcard("propTumbler", { level: 0.5 }, [2.15, BT, 1.5], 0.0006, null); }
   if (LS.st !== "L") s += pool([1.9, 0, 1.5], 0.9, "#f2b45a", 0.34, 1.075); else s += pool([1.9, 0, 1.5], 0.9, "#f2b45a", 0.14, 1.075); return s;
 }
 let ghide = () => false;
