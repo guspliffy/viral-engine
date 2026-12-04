@@ -69,37 +69,48 @@ function pageFlip(x, y, s, q) {
 }
 const shadowEll = (x, y, rx, ry, op) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="#1a100a" opacity="${n(op)}"/>`;
 const prop = (name, o, x, y, sc, rot = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${n(sc)})">${R[name](o)}</g>`;
-const POL = 1.333, POLH = 390 * POL;   // the policy at hero 520 px long side
+// Fix B6 items 1+3: the table is zoomed (cam z 1.5-1.66 about the table centre TC) so the policy and the bottle rest on the tabletop (the spec's 520 px policy
+// was wider than the 450 px table); Mike is a screen overlay at (820,660) (director), converted to page px for the zoom.
+const TC = [690, 1278], POLS = 0.62;
+const pg = (sx, sy, z) => [TC[0] + (sx - TC[0]) / z, TC[1] + (sy - TC[1]) / z];
+const z11 = (u) => mix(1.5, 1.58, E(u / 2.38)), z13 = (u) => mix(1.58, 1.66, E(u / 1.3));
+// Mike seated beyond the table: the figure is cut by the tabletop ellipse (screen rx 367 ry 322 about (650,1312)) so his legs go behind it, not onto it
+function mikeOv(pose, z, id) {
+  const [px, py] = pg(820, 660, z), ex = (sx, sy) => pg(sx, sy, z), c = ex(650, 1312), rx = 367 / z, ry = 322 / z;
+  const clip = `<clipPath id="mk${id}"><path clip-rule="evenodd" d="M-3000,-3000 H5000 V5000 H-3000Z M${n(c[0] - rx)},${n(c[1])} a${n(rx)},${n(ry)} 0 1 0 ${n(2 * rx)},0 a${n(rx)},${n(ry)} 0 1 0 ${n(-2 * rx)},0Z"/></clipPath>`;
+  return clip + `<g clip-path="url(#mk${id})">${headFig(MIKE, pose, px, py, 125 / z, 150, "mikeOv" + id)}</g>`;
+}
 
 // ================================================================ S11 19.84-22.22 the policy beside the empty cash box (A5 top-down)
-const PC = [700, 1300];   // policy centre
 export const shots = [];
 shots.push({
   id: "11", at: 19.84, end: 22.22, cap: cap(CY, "Insure him|for over a thousand dollars.|Drink him to death.|It had to look like an accident."),
   fn: (u, x) => {
-    const K = A5M, t = x.t;
+    const K = A5M, t = x.t, z = z11(u);
     const sleep = mikePose(1, { s: "sleep", bar: true, bubble: 0.3 + 0.3 * Math.sin(u * 2.2) });
-    let s = barSet(K, t, { light: "N", actors: [{ at: [2.2, 0, 2.15], bias: -0.05, draw: seatMike(sleep, 180) }] });
-    // cash box, open and empty
-    s += shadowEll(330, 1250 + 78, 190, 30, 0.35) + prop("propCashBox", { coins: [] }, 330, 1250 + 76, 0.9);
-    // policy: drops in from the top at 20.15 (u 0.31), lands at 20.40, 2 px bounce
+    let s = barSet(K, t, { light: "N", actors: [] });
+    s += mikeOv(sleep, z, "11");
+    // cash box, open and empty (on the floor left of the table)
+    s += shadowEll(330, 1250 + 78, 120, 20, 0.35) + prop("propCashBox", { coins: [] }, 330, 1250 + 76, 0.55);
+    // policy: drops in from the top at 20.15 (u 0.31), lands at 20.40, 2 px bounce, rests on the tabletop
     const d = ramp(u, 0.31, 0.56), land = u >= 0.56, bounce = land ? 2 * Math.sin(cl((u - 0.56) / 0.12) * Math.PI) * (1 - cl((u - 0.56) / 0.12)) : 0;
+    const base = TC[1] + 195 * POLS;
     if (u >= 0.31) {
-      const py = PC[1] + 195 * POL - (1 - d * d) * 1400 - bounce;
-      s += shadowEll(PC[0] + 6, PC[1] + 195 * POL + 8, 150 * (0.5 + 0.5 * d), 20 * (0.4 + 0.6 * d), 0.4 * d);
-      s += prop("propPolicy", { steam: 0 }, PC[0], py, POL, -4);
+      const py = base - (1 - d * d) * 1400 - bounce;
+      s += shadowEll(TC[0] + 4, base + 5, 100 * (0.5 + 0.5 * d), 14 * (0.4 + 0.6 * d), 0.4 * d);
+      s += prop("propPolicy", { steam: 0 }, TC[0], py, POLS, -4);
     }
-    // Tony's point finger: enters from the bottom at 21.00 above the box, slides to the policy by 21.70, rests on the seal at 21.90
-    const seal = [PC[0] + 6, PC[1] + 195 * POL - 118 * POL];
+    // Tony's point finger: enters from the bottom at 21.00, slides to the policy by 21.70, rests on the seal at 21.90
+    const seal = [TC[0] + 4, base - 118 * POLS];
     const mv = ramp(u, 1.16, 1.86), en = ramp(u, 1.0, 1.16);
     if (u > 0.95) {
-      const tip = 330 * 0.8, tx = mix(380, seal[0], mv), ty = mix(1330, seal[1], mv) + (1 - en) * 700;
+      const tip = 330 * 0.55, tx = mix(450, seal[0], mv), ty = mix(1400, seal[1], mv) + (1 - en) * 700;
       const dir = mix(-8, 14, mv), a = dir * Math.PI / 180;
-      s += armAt(tx - Math.sin(a) * tip, ty + Math.cos(a) * tip, dir, { pose: "point", owner: "tonyS11.R", scale: 0.8 });
+      s += armAt(tx - Math.sin(a) * tip, ty + Math.cos(a) * tip, dir, { pose: "point", owner: "tonyS11.R", scale: 0.55, w: 56 });
     }
     return s;
   },
-  cam: (u) => pushAbout(mix(1.0, 1.07, E(u / 2.38)), PC),
+  cam: (u) => pushAbout(z11(u), TC),
 });
 
 // ================================================================ S12 22.22-24.17 the seal and four leaning faces (A6)
@@ -146,34 +157,36 @@ shots.push({
 shots.push({
   id: "13", at: 24.17, end: 25.47,
   fn: (u, x) => {
-    const K = A5M, t = x.t;
+    const K = A5M, t = x.t, z = z13(u);
     const roll = ramp(u, 0.93, 1.1);   // 25.10 Mike rolls his head (25 deg), bubble pops
     const sleep = mikePose(1, { s: "sleep", bar: true, bubble: u < 0.95 ? 0.5 : Math.max(0, 0.5 - (u - 0.95) * 6) }, { tilt: 25 * roll });
-    let s = barSet(K, t, { light: "N", actors: [{ at: [2.2, 0, 2.15], bias: -0.05, draw: seatMike(sleep, 180) }] });
-    s += shadowEll(330, 1250 + 78, 190, 30, 0.35) + prop("propCashBox", { coins: [] }, 330, 1250 + 76, 0.9);
-    s += shadowEll(PC[0] + 6, PC[1] + 195 * POL + 8, 150, 20, 0.4) + prop("propPolicy", { steam: 0 }, PC[0], PC[1] + 195 * POL, POL, -4);
-    // bottle thuds down on the policy at 24.35 (u 0.18): 3 px squash, contact shadow
-    const BX = 560, BY = 1150 + 0, sc = 420 / 390, dr = ramp(u, 0.0, 0.18), sq = u > 0.18 ? 0.03 * Math.sin(cl((u - 0.18) / 0.1) * Math.PI) : 0;
-    const by = 1350 - (1 - dr * dr) * 900;
-    s += shadowEll(BX + 10, 1355, 80 * (0.4 + 0.6 * dr), 16 * dr, 0.45 * dr);
-    s += `<g transform="translate(${BX} ${n(by)}) scale(${n(1 + sq)} ${n(1 - sq)}) scale(${n(sc)})">${R.propWhiskey({ level: 1 })}</g>`;
-    // four hands reach in from four edges from 24.80 (u 0.63), palms on the glass (done by 25.30)
-    const r = ramp(u, 0.63, 1.1);
-    const arms = [   // wrist targets so the fingertips reach the bottle's edge (body x 497-623, shoulder y ~1010, base y 1350)
-      { to: [270, 1200], from: [-300, 1330], dir: 90, sleeve: CAST.sleeveT, cuffCol: CAST.cream, o: "tonyS13.R" },      // Tony: left edge, cream cuff
-      { to: [560, 790], from: [560, -300], dir: 180, sleeve: CAST.jacket, cuffCol: CAST.jacketS, o: "redS13.L" },        // Red: top edge, tan cuff
-      { to: [850, 1170], from: [1400, 1300], dir: 270, sleeve: CAST.utCoat, cuffCol: "#14100E", o: "utS13.L" },          // Undertaker: right edge, black cuff
-      { to: [610, 1590], from: [760, 2300], dir: 0, sleeve: CAST.frCoat, cuffCol: CAST.apron, o: "fruitS13.R" },         // Fruit: bottom edge, apron edge
+    let s = barSet(K, t, { light: "N", actors: [] });
+    s += mikeOv(sleep, z, "13");
+    s += shadowEll(330, 1250 + 78, 120, 20, 0.35) + prop("propCashBox", { coins: [] }, 330, 1250 + 76, 0.55);
+    const base = TC[1] + 195 * POLS;
+    s += shadowEll(TC[0] + 4, base + 5, 100, 14, 0.4) + prop("propPolicy", { steam: 0 }, TC[0], base, POLS, -4);
+    // bottle thuds down on the policy at 24.35 (u 0.18): 3 px squash, contact shadow; its base sits on the policy (on the tabletop)
+    const BX = TC[0] - 6, BB = base - 52, sc = 0.75, dr = ramp(u, 0.0, 0.18), sq = u > 0.18 ? 0.03 * Math.sin(cl((u - 0.18) / 0.1) * Math.PI) : 0;
+    const by = BB - (1 - dr * dr) * 900;
+    s += shadowEll(BX + 6, BB + 4, 60 * (0.4 + 0.6 * dr), 11 * dr, 0.45 * dr);
+    s += `<g transform="translate(${BX} ${n(by)}) scale(${n(1 + sq)} ${n(1 - sq)}) scale(${sc})">${R.propWhiskey({ level: 1 })}</g>`;
+    // four hands reach in from four edges from 24.80 (u 0.63), palms on the glass (done by 25.30). Wrist targets from the bottle (half width 44, shoulder BB-237)
+    const r = ramp(u, 0.63, 1.1), hw = 44, sh = BB - 237;
+    const arms = [
+      { to: [BX - hw - 199, BB - 105], from: [BX - 1100, BB], dir: 90, sleeve: CAST.sleeveT, cuffCol: CAST.cream, o: "tonyS13.R" },      // Tony: left edge, cream cuff
+      { to: [BX - 72, sh + 44 - 194], from: [BX - 72 - 520, sh + 44 - 194 - 1100], dir: 155, sleeve: CAST.jacket, cuffCol: CAST.jacketS, o: "redS13.L" },            // Red: top edge, tan cuff
+      { to: [BX + hw + 199, BB - 110], from: [BX + 1100, BB + 100], dir: 270, sleeve: CAST.utCoat, cuffCol: "#14100E", o: "utS13.L" },    // Undertaker: right edge, black cuff
+      { to: [BX + 35, BB + 197], from: [BX + 120, BB + 1400], dir: 0, sleeve: CAST.frCoat, cuffCol: CAST.apron, o: "fruitS13.R" },       // Fruit: bottom edge, apron edge
     ];
-    arms.forEach((a, i) => {
+    arms.forEach((a) => {
       const e = E(r), wx = mix(a.from[0], a.to[0], e), wy = mix(a.from[1], a.to[1], e);
-      s += armAt(wx, wy, a.dir, { pose: "open", owner: a.o, sleeve: a.sleeve, cuffCol: a.cuffCol, w: 70, scale: 0.8 });
+      s += armAt(wx, wy, a.dir, { pose: "open", owner: a.o, sleeve: a.sleeve, cuffCol: a.cuffCol, w: 56, scale: 0.65 });
     });
     // Fruit Man's apple in the other hand (bottom right)
-    s += shadowEll(960, 1792, 70, 14, 0.35) + prop("propApple", {}, 960, 1790, 1.3);
+    s += shadowEll(850, 1560, 40, 9, 0.35) + prop("propApple", {}, 850, 1558, 0.9);
     return s;
   },
-  cam: (u) => pushAbout(mix(1.07, 1.14, E(u / 1.3)), [560, 1250]),
+  cam: (u) => pushAbout(z13(u), TC),
 });
 
 // ================================================================ S14 25.47-27.30 the huddle, Mike and the wedge (A4 OTS)
