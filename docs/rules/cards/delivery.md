@@ -17,8 +17,8 @@ A small thread: it starts from `HANDOFF.md` + this card and stays small. Chores 
    (Posting rules, `docs/rules/posting.md`).
 4. Gate report to Jonny, at most 200 words (WATCH, CHANGED, BROKEN/UNKNOWN, DECIDED, QUESTIONS with defaults, POST
    PACK); the rest in `DELIVERY.md`, incl. the departures named on the draft card.
-5. Ledger row: `node tools/ledger.mjs add` with the cost per thread (`get_session` cost_usd) and the clip's cost log
-   (`/mnt/project-files/cost/logs/`).
+5. Ledger row: `node tools/ledger.mjs add` with the cost per thread (`get_session` cost_usd) and the cost-log lines
+   of the video's thread sessions (`/mnt/project-files/cost/logs/<session>.jsonl`).
 6. Improvement loop: one next fix (a fault Jonny saw first, else the biggest waste), built deep, one small PR on the
    clip's go. Merge only on Jonny's "merge it" with every check on the head green.
 

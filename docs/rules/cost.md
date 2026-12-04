@@ -79,7 +79,7 @@ text: `docs/rules/cost-history.md` (history, never read at a thread start; a car
   starts with "TASK T". Fable gets its own context lines. The read rules are a nudge (a Read with a limit passes):
   never book them as enforced.
 - **h6** Cost log: first-reply size, each cold re-write (cache write over 50k on one step) and the end size, one
-  JSON line each, in `/mnt/project-files/cost/logs/`.
+  JSON line each, in `/mnt/project-files/cost/logs/<session>.jsonl`.
 - Older guards: the model per role (Sonnet for `builder` and `clerk`; escape `opus-ok: <Jonny's words>`); no
   foreground wait over 280 s inside agents and no sleep loop in the thread.
 
