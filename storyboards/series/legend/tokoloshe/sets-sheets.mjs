@@ -28,6 +28,9 @@ const CELLS = [
   ["bucket-moon", "BUCKET", { state: "MOON", pour: 1, prints: 2 }, "BUCKET MOON pour (9)"],
   ["floor-moon", "FLOOR", { state: "MOON", prints: 4 }, "FLOOR MOON prints (8b, 10)"],
   ["floor-lamp", "FLOOR", { state: "LAMP", prints: 6 }, "FLOOR LAMP (14a, 16)"],
+  ["bedtop-moon", "BEDTOP", { state: "MOON" }, "BEDTOP MOON dent (11, 12)"],
+  ["bedtop-lamp", "BEDTOP", { state: "LAMP", dent: 0.9 }, "BEDTOP LAMP (13, 15)"],
+  ["pillow-lamp", "PILLOW", { state: "LAMP" }, "PILLOW LAMP (14b)"],
 ];
 const full = (inner, seed, threat) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${inner}${LK.grade()}${LK.vignette()}${LK.grain(seed)}</svg>`;
 function viewSvg(view, opts, seed) { const r = TS.layers(view, opts); return full(r.back + r.front + r.light, seed); }

@@ -452,7 +452,7 @@ const arcPts = (cam, z, a0, a1, step = 3, r = CR) => { const o = []; for (let a 
 const ext = (pts, e = 3200) => [[pts[0][0] - e, pts[0][1]], ...pts, [pts[pts.length - 1][0] + e, pts[pts.length - 1][1]]];
 // the round room seen from inside: thatch cone, eave gap, wall with painted band, earth floor. returns { back, topY, baseY }
 function shell(cam, seed, o = {}) {
-  const A = o.arc ?? 150, top = arcPts(cam, 175, -A, A), base = arcPts(cam, 0, -A, A), gap = arcPts(cam, 183, -A, A), apex = cam.S(CX, CY, 400);
+  const A0 = o.a0 ?? -150, A1 = o.a1 ?? 150, top = arcPts(cam, 175, A0, A1), base = arcPts(cam, 0, A0, A1), gap = arcPts(cam, 183, A0, A1), apex = cam.S(CX, CY, 400);
   const yAt = (pts, f) => f(...pts.map((p) => p[1])), maxGap = Math.min(1500, yAt(gap, Math.max)), minBase = Math.max(0, yAt(base, Math.min)), maxBase = Math.min(H, yAt(base, Math.max));
   const thatchD = D([...ext(gap), [gap[gap.length - 1][0] + 3200, -3000], [gap[0][0] - 3200, -3000]].reverse().reverse());
   const floorD = D([...ext(base), [base[base.length - 1][0] + 3200, 4000], [base[0][0] - 3200, 4000]]);
@@ -467,12 +467,12 @@ function shell(cam, seed, o = {}) {
   s += clipG(floorD, earth([0, Math.max(0, minBase - 20), W, H], seed + 4, { arcs: 12, seams: 5 }));
   s += clipG(wallD, plaster([0, Math.max(0, yAt(top, Math.min) - 10), W, maxBase + 10], seed + 7, { cracks: [[200, 600, 120], [880, 760, 110]], n: 40 }));
   // the painted band, 150-170 u, per 7.5 deg of the wall
-  let bd = ""; for (let a = -A; a < A; a += 7.5) {
+  let bd = ""; for (let a = A0; a < A1; a += 7.5) {
     const t0 = a * Math.PI / 180, t1 = (a + 7.5) * Math.PI / 180, q = [cam.S(CX + CR * Math.sin(t0), CY - CR * Math.cos(t0), 170), cam.S(CX + CR * Math.sin(t1), CY - CR * Math.cos(t1), 170), cam.S(CX + CR * Math.sin(t1), CY - CR * Math.cos(t1), 150), cam.S(CX + CR * Math.sin(t0), CY - CR * Math.cos(t0), 150)];
     bd += `<path d="${D(q)}" fill="${M.bandT}"/><path d="${D([[0, 0.82], [0.5, 0.3], [1, 0.82], [0.8, 0.82], [0.5, 0.46], [0.18, 0.82]].map(([u, v]) => bil(q, u, v)))}" fill="${M.band}"/><path d="${D([[0.5, 0.52], [0.58, 0.66], [0.5, 0.8], [0.42, 0.66]].map(([u, v]) => bil(q, u, v)))}" fill="${M.matBands}"/>`;
     for (const v of [0.1, 0.93]) { const p = bil(q, 0.5, v); bd += dot(p[0], p[1], Math.max(1.5, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * 0.05), M.band, 0.95); }
   }
-  s += clipG(wallD, bd + line(arcPts(cam, 170, -A, A), M.ink, 3) + line(arcPts(cam, 150, -A, A), M.ink, 3));
+  s += clipG(wallD, bd + line(arcPts(cam, 170, A0, A1), M.ink, 3) + line(arcPts(cam, 150, A0, A1), M.ink, 3));
   s += line(base, M.ink, 4);
   return { back: s, top, base, gap };
 }
@@ -562,7 +562,31 @@ VIEWS.FLOOR = (o) => {   // k ~14 near, h .25 from the gap mouth looking N along
   light += moonPoly(worldQuad(cam, slot), o.slotA ?? (st === "LAMP" ? 0.35 : 0.5), 153);
   return { back, front: "", light, A: { lowCorner: cam.S(120, 285, 0), prints: [134, 300] } };
 };
-const DEFAULT_STATE = { FRAME0: "NIGHT", UNDER: "NIGHT", LEGS: "NIGHT", MOUTH: "NIGHT", WIDE: "NIGHT", BUCKET: "NIGHT", FLOOR: "MOON" };
+
+VIEWS.BEDTOP = (o) => {   // from her bed foot (camera (140, 405) h 150, telephoto) looking N-NW along her bed: dent near, pillow far (her face goes there), lamp bottom-left, gogo's bed at the right edge
+  const st = o.state, cam = mkCam({ x: 140, y: 405, h: 150, aim: [85, 100], f: 1500, y0: 960 }); let back = "", light = "";
+  const sh = shell(cam, 33, { a0: -110, a1: 60 }); back += sh.back;
+  const sc = (X, Y) => cam.P(X, Y, 0); let p = sc(85, 60); back += PR.cupboard(p[0], p[1], p[2], {});
+  const wp = cam.P(170, 1.2, 105); back += PR.window(wp[0], wp[1], wp[2], { open: o.shutter === "shut" ? 0 : 1, t: o.t ?? 0 });
+  back += PR.mat(0, 0, 1, { quad: worldQuad(cam, [[130, 100], [215, 100], [215, 285], [130, 285]]), seed: 17 });
+  back += bed3(cam, "girl", { bricksOut: o.bricksOut ?? 1 }) + bed3(cam, "gogo", {});
+  const dp = cam.P(76, 232, 97); back += `<g transform="translate(${n(dp[0])} ${n(dp[1])}) scale(1 .5) translate(${n(-dp[0])} ${n(-dp[1])})">${PR.dent(dp[0], dp[1], dp[2], { wet: o.dent ?? 0.5, n: o.dentN ?? 1 })}</g>`;
+  back += PR.lamp(150, 1900, 12, { wick: st === "LAMP" ? "up" : "low", t: o.t ?? 0, close: true });
+  const lampA = poolA(st, o); light += LK.lightBlobs(150, 1700, [620, 400, 230], M.lampPool, [lampA * 0.5, lampA * 0.45, lampA * 0.35], 161, 0.9);
+  light += moonPoly(worldQuad(cam, [[148, 215], [212, 215], [236, 356], [128, 356]]), o.slotA ?? (st === "LAMP" ? 0.35 : 0.5), 163);
+  return { back, front: "", light, A: { dent: dp.slice(0, 2), pillow: cam.S(75, 116, 96), lamp: [150, 1900], gogoHead: cam.S(275, 270, 100) } };
+};
+
+VIEWS.PILLOW = (o) => {   // k 15 from the gap at her pillow (camera (215, 128) h 112 looking W): the pillow far right, the dent inches from where her face goes
+  const st = o.state, cam = mkCam({ x: 215, y: 128, h: 112, aim: [70, 118], f: 1500, y0: 860 }); let back = "", light = "";
+  const sh = shell(cam, 43, { a0: -140, a1: -40 }); back += sh.back;
+  back += bed3(cam, "girl", { bricksOut: o.bricksOut ?? 1 });
+  const dp = cam.P(70, 143, 87); back += `<g transform="translate(${n(dp[0])} ${n(dp[1])}) scale(1 .45) translate(${n(-dp[0])} ${n(-dp[1])})">${PR.dent(dp[0], dp[1], dp[2], { wet: o.dent ?? 0.8, n: o.dentN ?? 1 })}</g>`;
+  const lampA = poolA(st, o); light += LK.lightBlobs(1180, 1300, [700, 450, 260], M.lampPool, [lampA * 0.5, lampA * 0.45, lampA * 0.35], 171, 0.9);
+  light += moonPoly([[-10, 1500], [500, 1560], [420, 1920], [-10, 1920]], o.slotA ?? 0.3, 173);
+  return { back, front: "", light, A: { pillow: cam.S(75, 116, 96), dent: dp.slice(0, 2), faceSpot: cam.S(75, 118, 100) } };
+};
+const DEFAULT_STATE = { FRAME0: "NIGHT", UNDER: "NIGHT", LEGS: "NIGHT", MOUTH: "NIGHT", WIDE: "NIGHT", BUCKET: "NIGHT", FLOOR: "MOON", BEDTOP: "MOON", PILLOW: "LAMP" };
 export function layers(name, opts = {}) {
   const f = VIEWS[name]; if (!f) throw new Error("TS.layers: no view " + name);
   const state = opts.state ?? DEFAULT_STATE[name] ?? "NIGHT", threat = opts.threat ?? (name === "FRAME0" && !opts.state ? 0.45 : LK.STATE[state] ?? 0.2);
