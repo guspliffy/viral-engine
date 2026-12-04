@@ -73,3 +73,21 @@ push({ id: "2a", at: 2.30, end: 4.00, fn: s2, cap: cap(1690, "In South Africa...
   cam: (u) => ({ z: 1.00 + 0.08 * u / 1.70, cx: 540 + 20 * u / 1.70, cy: 900 - 40 * u / 1.70 }) });
 push({ id: "2b", at: 4.00, end: 5.60, fn: s2, cap: cap(1690),
   cam: (u) => ({ z: 1.30 + 0.08 * u / 1.60, cx: 620, cy: 700 - 40 * u / 1.60 }) });
+
+// ====================================================================== SHOT 3   5.60-8.10  (TS LEGS NIGHT .45; the creature jumps once at the mattress edge, silhouette vis .5)
+const jolt = (u, t0, px, fr = 4) => (u >= t0 && u < t0 + fr / 30 ? px * (1 - (u - t0) * 30 / fr) : 0);   // n-frame decaying jolt (px down on screen)
+const JUMP = { x: 760, y: 1800, k: 19, view: "side", facing: -1, vis: 0.5, wet: 1, rim: "moon", light: 1, shadow: true };
+const s3 = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TC = K.TC;
+  const r = K.lay(K.TS, "LEGS", { state: "NIGHT", threat: 0.45, bricksOut: 0 });
+  K.LK.mood(0.45); TC.resetIds();
+  // 6.10 springs: lift 0 -> max (the pose's own 10 u) 6.10-6.45 ease-out; hangs to 6.75; falls back to 7.20 (ease-in); crouched beside the stack 7.20-8.10
+  const up = eo((T - 6.10) / 0.35), down = ei((T - 6.75) / 0.45), lift = 10 * up * (1 - down);
+  const air = T >= 6.10 && T < 7.20, slap = K.lin((T - 6.45) / 0.1);
+  const hands = air ? { n: { spread: T < 6.75 ? slap : 1 - 0.4 * K.lin((T - 6.75) / 0.2), curl: T >= 6.75 ? 0.6 : 0.3 }, f: { curl: T >= 6.75 ? 0.6 : 0.3 } } : undefined;
+  const body = air ? TC.body("jump", { ...JUMP, lift, look: [0, -15], hands }, T)
+    : TC.body("crouch", { ...JUMP, look: [0, T < 6.10 ? -15 : -20] }, T);
+  return K.page(r.back + r.moon + r.front + body + r.light + K.fin());
+};
+push({ id: "3", at: 5.60, end: 8.10, fn: s3, cap: cap(1690, "That's why they put|their beds on bricks."),
+  cam: (u, x) => ({ z: 1.00, cx: 540, cy: 600 + 500 * x.K.E(u / 0.50) - jolt(u, 0.85, 10) }) });
