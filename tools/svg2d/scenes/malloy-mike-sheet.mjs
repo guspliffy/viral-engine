@@ -20,7 +20,7 @@ const bust = (id, x0, y0, w, h, inner) => `<clipPath id="${id}"><rect x="${x0}" 
 // the arms hang close to the coat: wrists 0.86 hh under the shoulders and a little forward, elbows pointing back (a builder setting for "relaxed hang", not a pose of the director's)
 // r3 (4 Dec): the sleeves bend 10 deg at the elbow (upper arm 2 deg back, forearm 8 deg forward), the arm leans out a little so the hands clear the coat
 const hang = (ch) => {
-  const P = propOf(ch.prop), h = {}, nz = (v) => { const m = Math.hypot(...v); return v.map((q) => q / m); }, u = nz([0.015, -1, -0.05]), w = nz([0.045, -1, 0.12]);
+  const P = propOf(ch.prop), h = {}, nz = (v) => { const m = Math.hypot(...v); return v.map((q) => q / m); }, u = nz([0.0, -1, -0.05]), w = nz([-0.03, -0.7, 0.7]);
   for (const [S, sd] of [["L", 1], ["R", -1]]) { const e = [sd * (P.sw + u[0] * P.ua), P.shoulder + u[1] * P.ua, u[2] * P.ua]; h[S] = { at: [e[0] + sd * w[0] * P.fa, e[1] + w[1] * P.fa, e[2] + w[2] * P.fa], elbow: e, pose: "relax" }; }
   return h;
 };
@@ -51,7 +51,7 @@ function sheet() {
 }
 function slumpCard(x0, y0, w, h) {
   // r3 (4 Dec): the head at k 195 on its side (tilt 70), hat tipped back (E.back), no collar; the cheek on a pile of two crossed coat sleeves lying on the bar top, eyes shut, mouth open, the tumbler at screen right
-  const by = y0 + 282, K2 = 195, hx = x0 + 280, hy = y0 + 112;
+  const by = y0 + 282, K2 = 195, hx = x0 + 290, hy = y0 + 118;
   const wood = `<rect x="${x0}" y="${by}" width="${w}" height="${y0 + h - by}" fill="#8A5A3A"/><path d="M${x0},${by} H${x0 + w}" stroke="${INK}" stroke-width="4"/><path d="M${x0 + 30},${by + 20} h110 M${x0 + 220},${by + 30} h90 M${x0 + 380},${by + 18} h120" stroke="#5A3A24" stroke-width="3" stroke-linecap="round"/>`;
   const back = shape([[x0 - 10, by], [x0 + 10, by - 70], [x0 + 70, by - 120], [x0 + 160, by - 140], [x0 + 200, by - 100], [x0 + 200, by]], MIKE.coat, { seed: 3, w: 6, col: INK }) + shape([[x0 + 110, by - 136], [x0 + 160, by - 140], [x0 + 200, by - 100], [x0 + 200, by], [x0 + 140, by]], MIKE.coatS, { seed: 4, line: false });
   // a sleeve: a tube from the shoulder end (a) to the cuff end (b), rounded, with the lining ring at the cuff
@@ -62,9 +62,11 @@ function slumpCard(x0, y0, w, h) {
     return shape(body, MIKE.coat, { seed, w: 6, col: INK }) + shape([P(0.1, -0.2, wa / 2), P(0.5, -0.2, wAt(0.5)), P(0.9, -0.2, wb / 2), P(0.9, -1, wb / 2), P(0.5, -1, wAt(0.5)), P(0.1, -1, wa / 2)], shade, { seed: seed + 1, line: false }) + shape(cuff, MIKE.lining, { seed: seed + 2, w: 4, col: INK });
   };
   const pile = sleeve([x0 + 70, by - 60], [x0 + 470, by - 26], 66, 56, 5, MIKE.coatS) + sleeve([x0 + 90, by - 22], [x0 + 462, by - 74], 62, 54, 8, MIKE.coatS) + ink([[x0 + 190, by - 54], [x0 + 250, by - 66], [x0 + 330, by - 48]], { w: 3, col: INK, seed: 9 });
-  const hd = A.skin.head({ x: hx, y: hy, k: K2, yaw: 8, tilt: 70, nod: 0, expr: { s: "sleep", bar: true, bubble: 0, back: 0.7, noCollar: true }, blink: 0, talk: 0, owner: "slump" });
+  // M4 (r5): the spec pose's head: tilt 25 (the face within 30 degrees of upright), hat on the crown (back 0), slack open mouth (bar), snore bubble at the nostril, the cheek on the right mitten
+  const mt = mitten({ x: hx - 20, y: by - 62, ang: 90, scale: 0.62, pose: "relax", skin: MIKE.skin, skinS: MIKE.skinS, line: INK, w: 5, owner: "slump.R", cover: "sleeve pile drawn beside" });
+  const hd = A.skin.head({ x: hx, y: hy, k: K2, yaw: 8, tilt: 25, nod: 0, expr: { s: "sleep", bar: true, bubble: 0.6, back: 0, noCollar: true }, blink: 0, talk: 0, owner: "slump" });
   const glass = `<path d="M${x0 + 490},${by - 100} L${x0 + 548},${by - 100} L${x0 + 542},${by} L${x0 + 496},${by}Z" fill="#F4E3C933" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x0 + 497},${by - 8} H${x0 + 541}" stroke="${INK}" stroke-width="3" opacity="0.5"/>`;
-  return `<clipPath id="cslump"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cslump)">${wood}${back}${pile}${hd}${glass}</g>`;
+  return `<clipPath id="cslump"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cslump)">${wood}${back}${pile}${mt}${hd}${glass}</g>`;
 }
 const barPlane = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="26" fill="#8A5A3A"/><path d="M${x},${y} H${x + w}" stroke="${INK}" stroke-width="3"/><path d="M${x},${y + 26} H${x + w}" stroke="${INK}" stroke-width="4"/><path d="M${x + 40},${y + 13} h70 M${x + 190},${y + 9} h60 M${x + 330},${y + 16} h90" stroke="#5A3A24" stroke-width="3" stroke-linecap="round"/>` +
   `<rect x="${x + w - 110}" y="${y - 66}" width="43" height="66" fill="#E9B67655" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;

@@ -37,7 +37,7 @@ const D2R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, 
 const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
 const hashStr = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 997; };
 // r4 (4 Dec): a pear with real jowls: the half width at the mouth line (v -0.235) is 0.50 hh against 0.435 at the cheekbones (v +0.06): jaw / cheek 1.15; the whole head is drawn HEAD_S x the kit head so head + hat is 0.355 of the figure (Sol 1: 0.357)
-const PEAR = [[0.5, 0], [0.46, 0.2], [0.4, 0.28], [0.28, 0.36], [0.12, 0.41], [-0.05, 0.45], [-0.2, 0.5], [-0.33, 0.49], [-0.43, 0.39], [-0.485, 0.22], [-0.5, 0]];
+const HALF_W = 0.535;   // M1 (r5): skull 1.07 hh wide, a round ellipse (cranium and jowls), no straight edge
 export const HEAD_S = 1.11;
 const poly = (pts) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
 const lerpP = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
@@ -56,15 +56,15 @@ function head(c, st) {
   const ln = (pts, w = iw, o = {}) => ink(pts, { w, col: INK, seed: seed0 + 50, ...o });
   // r3: the head is a PEAR (fw = face width at the jowls = 0.94 hh): cranium 0.80 fw at the brow (v +0.28), widening to 1.0 fw at the jowls (v -0.2), a rounded chin at v -0.5.
   // a face point = longitude th (0 = straight ahead, + = HIS left), latitude v (hh above the head centre); Rv(v) = the half width at that height
-  const Rv = (v) => { v = clamp(v, -0.5, 0.5); for (let i = 1; i < PEAR.length; i++) if (v >= PEAR[i][0]) { const a = PEAR[i - 1], b = PEAR[i], u = (v - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return 0; };
+  const Rv = (v) => { v = clamp(v, -0.5, 0.5); const t = Math.abs(v / 0.5); return HALF_W * Math.sqrt(Math.max(0, 1 - t * t)) * (v < 0 ? 1 + 0.03 * Math.sin(t * Math.PI) : 1); };
   const sp = (th, v, r = 0) => { const t = th * D2R + ψ; return [X + (Rv(v) + r) * Math.sin(t) * k, Y - v * k, Math.cos(t)]; };
   const fu = (u, v, r = 0) => sp(Math.asin(clamp(u / Math.max(0.05, Rv(v)), -1, 1)) / D2R, v, r);   // a face point by lateral offset u (hh)
   const vis = (p) => p[2] > 0.08, xy = (p) => [p[0], p[1]];
   // an item at lateral u: [near-side half-width factor, visible]
   const wf = (p) => Math.pow(Math.max(0.001, p[2]), 0.25);
-  const sil = { rx: Math.sqrt((0.46 * C) ** 2 + (0.43 * S) ** 2) * k, ry: 0.5 * k };
+  const sil = { rx: Math.sqrt((0.5 * C) ** 2 + (0.47 * S) ** 2) * k, ry: 0.5 * k };
   const wid = Math.sqrt(C * C + 0.874 * S * S), skR = [], skL = [];
-  for (let i = 0; i <= 26; i++) { const v = 0.5 - i / 26, h = Rv(v) * wid * k; skR.push([X + h, Y - v * k]); skL.unshift([X - h, Y - v * k]); }
+  for (let i = 0; i <= 36; i++) { const v = 0.5 * Math.cos(Math.PI * i / 36), h = Rv(v) * wid * k; skR.push([X + h, Y - v * k]); skL.unshift([X - h, Y - v * k]); }
   const skullPts = [...skR, ...skL.slice(1, -1)];
   const lift = face === "proud" ? 0.04 : 0, up = (v) => v + lift;
   let s = "";
@@ -80,16 +80,22 @@ function head(c, st) {
   const shadeP = [];
   for (let i = 0; i <= 10; i++) { const t = (-0.95 + 2.1 * i / 10); shadeP.push([X + Math.cos(t) * sil.rx, Y + Math.sin(t) * sil.ry]); }
   for (let i = 10; i >= 0; i--) { const t = (-0.95 + 2.1 * i / 10); shadeP.push([X + Math.cos(t) * sil.rx * 0.8 - sil.rx * 0.12, Y + Math.sin(t) * sil.ry * 0.97]); }
-  s += shape(skullPts, MIKE.skin, { seed: seed0, line: false }) + clipped(id + "s", skullPts, shape(shadeP, MIKE.skinS, { line: false })) + ink(smooth(skullPts, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 });
+  s += shape(skullPts, MIKE.skin, { seed: seed0, line: false }) + clipped(id + "s", skullPts, shape(shadeP, MIKE.skinS, { line: false }));
+  const skullLine = ink(smooth(skullPts, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 });
   // cheek blush: two round patches, always (the Sol sheet's pink cheeks)
   for (const sd of [1, -1]) { const p = fu(sd * 0.3, up(-0.13)); if (vis(p)) s += clipped(id + "b" + sd, skullPts, shape(ell(p[0], p[1], 0.1 * k * wf(p), 0.085 * k, 10), mixc(MIKE.skin, "#E85A55", 0.45), { line: false })); }
-  // ---- stubble (r2): ~46 short dark ticks on the skin-coloured lower face (Sol: dark dots, no pale blocks); frost adds white ticks
+  // ---- M1 chin: ONE off-white mass (#F0DDC1) over the lower face, its top edge a soft curve from the cheeks (v -0.05) to under the nose (v -0.14), with 11 stubble cuts on it; frost adds white ticks
   {
-    const pts = []; for (let i = 0; i < 90 && pts.length < 60; i++) { const th = (((i * 0.6180339) % 1) - 0.5) * 124, v = -0.17 - (((i * 0.7548777 + 0.31) % 1)) * 0.3; if (Math.abs(th) < 21 && v > -0.31) continue; if (Math.abs(th) < 24 && v > -0.24) continue; pts.push([th, v, i]); }
+    const edge = []; for (const [th, v] of [[-68, -0.2], [-52, -0.14], [-30, -0.17], [0, -0.18], [30, -0.17], [52, -0.14], [68, -0.2]]) { const p = sp(th, up(v)); if (p[2] > 0.0) edge.push(xy(p)); }
+    edge.sort((a, b) => a[0] - b[0]);
+    if (!edge.length) edge.push([X - 0.3 * k, Y + 0.2 * k], [X + 0.3 * k, Y + 0.2 * k]);   // back view: no face, the mass is hidden
+    const mass = [[edge[0][0] - 8, edge[0][1]], ...edge, [edge[edge.length - 1][0] + 8, edge[edge.length - 1][1]], [edge[edge.length - 1][0] + 8, Y + 0.7 * k], [edge[0][0] - 8, Y + 0.7 * k]];
+    const CUTS = [[-52, -0.15], [-38, -0.31], [-24, -0.4], [-9, -0.37], [9, -0.4], [24, -0.35], [38, -0.28], [52, -0.17], [-62, -0.28], [62, -0.3], [0, -0.45]];   // 11 cuts (th, v)
     let d = "", f = "";
-    for (const [th, v, i] of pts) { const p = sp(th, up(v)); if (p[2] < 0.34) continue; const an = (((i * 0.37) % 1) - 0.5) * 1.6, L = (0.016 + 0.01 * ((i * 0.53) % 1)) * k; d += `M${n(p[0])},${n(p[1])}l${n(Math.sin(an) * L)},${n(Math.cos(an) * L)}`; if ((E.frost || st.frost) && i % 5 === 0) f += `M${n(p[0] - 3)},${n(p[1])}l6,-5`; }
-    s += clipped(id + "c", skullPts, `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.8, 2.3 * W))}" stroke-linecap="round" opacity="0.9"/>` + (f ? `<path d="${f}" stroke="#FFFFFF" stroke-width="${n(2.4 * W)}" stroke-linecap="round" fill="none"/>` : ""));
+    CUTS.forEach(([th, v], i) => { const p = sp(th, up(v)); if (p[2] < 0.25) return; const an = (i % 2 ? 0.45 : -0.4), L = 0.04 * k; d += `M${n(p[0])},${n(p[1])}l${n(Math.sin(an) * L)},${n(Math.cos(an) * L)}`; if ((E.frost || st.frost) && i % 3 === 0) f += `M${n(p[0] - 3)},${n(p[1] - 6)}l6,-5`; });
+    s += clipped(id + "c", skullPts, shape(mass, MIKE.tuft, { line: false }) + `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(2, 2.6 * W))}" stroke-linecap="round" opacity="0.92"/>` + (f ? `<path d="${f}" stroke="#FFFFFF" stroke-width="${n(2.4 * W)}" stroke-linecap="round" fill="none"/>` : ""));
   }
+  s += skullLine;
   // ---- temple tufts under the brim: ONE scalloped cloud per temple (round bumps, never a block); the hat covers its top
   for (const sd of [1, -1]) {
     const pts = [], c0 = sp(sd * 74, up(0.15), 0.02);
@@ -99,19 +105,24 @@ function head(c, st) {
     }
   }
   // ---- eyes
-  const lidOf = { calm: 0.36, tired: 0.62, proud: 0.55, sniff: 0.36, chew: 0.36, wake: 0.04 }[face] ?? 0.36, blink = c.blink ?? 0;
-  const eyeW = (face === "wake" ? 0.31 : 0.26) * k, eyeH = (face === "wake" ? 0.31 : 0.25) * k;
+  const lidOf = { calm: 0.42, tired: 0.62, proud: 0.55, sniff: 0.42, chew: 0.42, wake: 0.04 }[face] ?? 0.42, blink = c.blink ?? 0;
+  const eyeW = (face === "wake" ? 0.31 : 0.26) * k, eyeH = (face === "wake" ? 0.31 : 0.24) * k;
   const shutEyes = ["sleep", "gulp", "sing", "beam", "shiver"].includes(face) || blink > 0.7;
   const shiverSq = face === "shiver" && a < 0.55;
   const shutDir = (face === "beam" || face === "sing" || (face === "shiver" && !shiverSq)) ? "up" : "down";
   const brows = [], sideV = clamp((Math.abs(S) - 0.6) / 0.3), lateEyes = [];   // profile: one eye, higher and further back, drawn over the nose bridge
   for (const sd of [1, -1]) {
-    const ev = 0.06 + 0.055 * sideV, p = sideV > 0.5 ? sp(sd * 40, up(ev)) : fu(sd * 0.26, up(ev));
-    const bp = fu(sd * 0.25, up(0.19 + 0.04 * sideV + (face === "wake" ? 0.08 : 0) + (face === "tired" ? -0.02 : 0)));
+    const ev = -0.01 + 0.05 * sideV, p = sideV > 0.5 ? sp(sd * 40, up(ev)) : fu(sd * 0.29, up(ev));
+    const bp = fu(sd * 0.27, up(0.235 + 0.04 * sideV + (face === "wake" ? 0.06 : 0) + (face === "tired" ? -0.02 : 0)));
     if (vis(p)) {
       const w = wf(p), sEye0 = s; s = "";
-      s += kitEye(p[0], p[1], eyeW * w, eyeH, { lid: lidOf, look: face === "wake" ? [0.45, -0.45] : [sd * 0.1, 0.3], pupil: face === "wake" ? 0.15 : 0.3, skin: MIKE.skin, col: INK, line: iw, seed: 20 + sd, round: face === "wake", shut: shutEyes ? shutDir : false });
-      if (!shutEyes && face !== "wake") s += ln([[p[0] - eyeW * w * 0.42, p[1] + eyeH * 0.6], [p[0], p[1] + eyeH * 0.72], [p[0] + eyeW * w * 0.42, p[1] + eyeH * 0.6]], iw * 0.7, { taper: 0.4 });   // the soft bag under a heavy lid
+      if (shutEyes || face === "wake") s += kitEye(p[0], p[1], eyeW * w, eyeH, { lid: lidOf, look: face === "wake" ? [0.45, -0.45] : [sd * 0.1, 0.3], pupil: face === "wake" ? 0.15 : 0.3, skin: MIKE.skin, col: INK, line: iw, seed: 20 + sd, round: face === "wake", shut: shutEyes ? shutDir : false });
+      else {   // M1: off-white eye 0.26 x 0.24 hh, the skin lid covers the top 0.10 hh (lid share 0.42), one small low pupil (r 0.07 hh), thin lash line, NO bag, no dark rim
+        const ex = p[0], ey = p[1], rx = eyeW * w / 2, ry = eyeH / 2, ring = ell(ex, ey, rx, ry, 16), yl = ey - ry + 2 * ry * lidOf;
+        s += shape(ring, MIKE.cream, { seed: seed0 + 20 + sd, w: iw, col: INK });
+        s += clipped(id + "e" + sd, ring, `<circle cx="${n(ex + (sd * 0.1) * rx * 0.4)}" cy="${n(ey + ry * 0.3)}" r="${n(0.07 * k)}" fill="${MIKE.pupil}"/>` + shape([[ex - rx * 1.2, ey - ry * 1.3], [ex + rx * 1.2, ey - ry * 1.3], [ex + rx * 1.2, yl - 0.02 * ry], [ex, yl + 0.1 * ry], [ex - rx * 1.2, yl - 0.02 * ry]], MIKE.skin, { line: false }));
+        s += ink([[ex - rx * 0.95, yl - 0.03 * ry], [ex, yl + 0.1 * ry], [ex + rx * 0.95, yl - 0.03 * ry]], { w: iw * 1.1, seed: seed0 + 25 + sd, col: INK, taper: 0.3 });
+      }
       if (E.frost || st.frost) s += `<path d="M${n(p[0] - 6)},${n(p[1] + 8)}l4,-4M${n(p[0] + 4)},${n(p[1] + 9)}l4,-4" stroke="#FFFFFF" stroke-width="${n(2.2 * W)}" stroke-linecap="round"/>`;
       if (sideV > 0.5) { lateEyes.push(s); s = sEye0; } else s = sEye0 + s;
     }
@@ -138,7 +149,7 @@ function head(c, st) {
       } else if (face === "sing") {
         s += sh(ell(pm[0], pm[1] + 2, 0.075 * k * w, 0.085 * k, 12), MIKE.mouth, iw);
       } else if (face === "sleep") {
-        s += sh(ell(pm[0], pm[1] + 0.03 * k, 0.07 * k * w, 0.06 * k, 12), MIKE.mouth, iw) + sh(ell(pm[0], pm[1] + 0.07 * k, 0.04 * k * w, 0.02 * k, 8), "#D36A62", 0, { line: false });
+        s += sh(ell(pm[0], pm[1] + 0.03 * k, (E.bar ? 0.1 : 0.07) * k * w, (E.bar ? 0.07 : 0.06) * k, 12), MIKE.mouth, iw) + sh(ell(pm[0], pm[1] + 0.07 * k, 0.04 * k * w, 0.02 * k, 8), "#D36A62", 0, { line: false });
       } else {
         const hw = half * k * w * (face === "beam" || (face === "shiver" && !shiverSq) ? 1.05 : 0.8), hh2 = (face === "beam" || (face === "shiver" && !shiverSq) ? 0.14 : 0.04 + 0.075 * mouthOpen) * k;
         const D = [[pm[0] - hw, pm[1] - 0.02 * k], [pm[0] - hw * 0.6, pm[1] + hh2 * 0.8], [pm[0], pm[1] + hh2 * 1.05], [pm[0] + hw * 0.6, pm[1] + hh2 * 0.8], [pm[0] + hw, pm[1] - 0.02 * k], [pm[0], pm[1] - 0.03 * k]];
@@ -167,10 +178,10 @@ function head(c, st) {
     // two small cream arcs 49 x 17 px at the front (k 164): thin rounded tips, the outer end droops (kind, sleepy), no hair strokes
     const w = wf(p), bw = 0.15 * k * w, o = Math.sign(p[0] - X) || sd, top = [], bot = [], droop = (face === "tired" ? 0.05 : face === "wake" ? -0.03 : 0.02) * k;
     for (let i = 0; i <= 8; i++) {
-      const u = -1 + 2 * i / 8, c = p[1] + 0.05 * k * u * u - 0.02 * k + (u * o > 0 ? (0.03 * k + droop) * u * o : 0) + (face === "wake" ? -0.02 * k : 0), t = (0.062 * k) * Math.pow(Math.max(0, 1 - u ** 4), 0.5) * (1 + 0.1 * Math.cos(u * 11)) + 3;
+      const u = -1 + 2 * i / 8, c = p[1] + 0.035 * k * u * u - 0.01 * k + (u * o > 0 ? (0.02 * k + droop) * u * o : 0) + (face === "wake" ? -0.02 * k : 0), t = (0.094 * k) * Math.pow(Math.max(0, 1 - u ** 4), 0.5) + 3;
       top.push([p[0] + u * bw, c - t * 0.55]); bot.push([p[0] + u * bw, c + t * 0.45]);
     }
-    s += sh([...top, ...bot.reverse()], MIKE.brow, iw, { seed: 60 + sd });
+    s += sh([...top, ...bot.reverse()], MIKE.tuft, iw, { seed: 60 + sd });
     if (E.frost || st.frost) s += `<path d="M${n(p[0] - bw * 0.5)},${n(p[1] - 0.06 * k)}l5,-4M${n(p[0] + bw * 0.1)},${n(p[1] - 0.07 * k)}l5,-4" stroke="#FFFFFF" stroke-width="${n(2.4 * W)}" stroke-linecap="round"/>`;
   }
   s += ears.filter((e) => e.over).map((e) => e.svg).join("");
@@ -194,36 +205,35 @@ function head(c, st) {
       s += ln([cp(sd * 0.3, -0.48), cp(sd * 0.2, -0.53), cp(sd * 0.14, -0.58)], iw * 0.8);
     }
   }
-  // ---- the hat (r3): brim 1.35 fw wide AT the brows, edges curled up 0.06 fw at the sides and dipped 0.04 fw at the front centre; crown 0.85 fw at the band narrowing to 0.70 fw, 0.45 fw high,
-  // centre dent and two front pinches (concave notches); band 0.10 fw dark. E.back 0..1 tips the hat back on the head (rides up, the brim opens).
+  // ---- the hat (M2, r5): a dented dome 0.46 hh above the brim line, ONE centre dent, round shoulders; brim 1.25 head widths (half 0.67 hh), sagging 0.05 hh at both ends; band 0.094 hh #3D2821.
+  // State C (crush): the crown squashed to 55 %, two tape strips 0.08 hh wide (#EEE6DB) that leave over 60 % of the crown brown. E.back 0..1 tips the hat back on the head (rides up, the brim opens).
   if (st.hat) {
-    const back = clamp(E.back ?? 0), hx = X + (E.dx ?? 0), hy = Y + (E.dy ?? 0) + nodY * 0.6 - back * 0.13 * k, vb = 0.30 + lift, bt = 0.1 * (1 - 2.2 * back), CH = 0.42 * (st.crush ? 0.62 : 1);
-    const feat = (al) => 0.056 * Math.sin(al) ** 2 - 0.0375 * Math.max(0, Math.cos(al)) ** 2;   // brim edge: up at the sides, down at the front centre (hh)
+    const back = clamp(E.back ?? 0), hx = X + (E.dx ?? 0), hy = Y + (E.dy ?? 0) + nodY * 0.6 - back * 0.13 * k, vb = 0.32 + lift, bt = 0.06 * (1 - 2.2 * back), CH = 0.46 * (st.crush ? 0.55 : 1);
+    const feat = (al) => -0.05 * Math.sin(al) ** 2;   // brim edge: sags 0.05 hh at both ends (the sides), level at the front and back
     const ring = (al, R, ry, f = 1) => [hx + R * Math.sin(al + ψ) * k, hy - (vb + f * feat(al)) * k + ry * Math.cos(al + ψ) * k];
     const brim = [];
-    for (let i = 0; i < 32; i++) { const al = i / 32 * 2 * Math.PI; brim.push(ring(al, 0.635 + 0.03 * Math.max(0, Math.cos(al)), bt)); }
+    for (let i = 0; i < 32; i++) { const al = i / 32 * 2 * Math.PI; brim.push(ring(al, 0.67, bt)); }
     s += sh(brim, MIKE.hat, ow, { seed: 80 });
     s += clipped(id + "h1", brim, shape([[hx + 0.15 * k, hy - (vb + 0.2) * k], [hx + 0.8 * k, hy - (vb + 0.2) * k], [hx + 0.8 * k, hy - (vb - 0.25) * k], [hx + 0.1 * k, hy - (vb - 0.25) * k]], MIKE.hatS, { line: false }));
     s += ink(smooth(brim, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 + 80 });
-    // crown outline in view coords: left side up, the top (two lobes and the centre dent), right side down, the front base curve along the brim
-    const topY = hy - (vb + CH) * k, by0 = hy - vb * k, dent = (st.crush ? 0.1 : 0.085) * k, pdx = Math.sin(ψ) * 0.17 * k;
-    const SIDE = [[0, 0.4], [0.22, 0.39], [0.4, 0.375], [0.55, 0.322], [0.7, 0.335], [0.88, 0.335]];   // [share of the crown height, half width hh]: the notch at 0.55 is the pinch
+    // crown outline in view coords: left side up (rounded shoulders), the top with ONE centre dent, right side down, the front base curve along the brim
+    const topY = hy - (vb + CH) * k, by0 = hy - vb * k, dent = (st.crush ? 0.05 : 0.075) * k, pdx = Math.sin(ψ) * 0.17 * k;
+    const SIDE = [[0, 0.46], [0.2, 0.465], [0.45, 0.45], [0.65, 0.42], [0.8, 0.385], [0.9, 0.33], [0.97, 0.22]];   // [share of the crown height, half width hh]
     const lft = SIDE.map(([t, w]) => [hx - w * k, by0 - t * CH * k]), rgt = SIDE.map(([t, w]) => [hx + w * k, by0 - t * CH * k]).reverse();
-    const lobe = (sd) => [[sd * 0.315, 0.04], [sd * 0.23, 0.0], [sd * 0.12, 0.018]].map(([x, d]) => [hx + x * k + pdx * 0.4, topY + d * k + (st.crush && sd > 0 ? 0.03 * k : 0)]);
-    const frontC = []; for (let b = 75; b >= -75; b -= 15) frontC.push(ring(b * D2R - ψ, 0.4, bt * 0.8, 0));
-    const crownPts = [...lft, ...lobe(-1), [hx + pdx, topY + dent], ...lobe(1).reverse(), ...rgt, ...frontC];
+    const top = (sd) => [[sd * 0.14, 0.004], [sd * 0.08, 0.016], [sd * 0.04, 0.035]].map(([x, d]) => [hx + x * k + pdx * 0.4, topY + d * k + (st.crush && sd > 0 ? 0.02 * k : 0)]);
+    const frontC = []; for (let b = 75; b >= -75; b -= 15) frontC.push(ring(b * D2R - ψ, 0.46, bt * 0.8, 0));
+    const crownPts = [...lft, ...top(-1), [hx + pdx, topY + dent], ...top(1).reverse(), ...rgt, ...frontC];
     s += sh(crownPts, MIKE.hat, ow, { seed: 81 });
     s += clipped(id + "h2", crownPts, shape([[hx + 0.3 * k, topY - 8], [hx + 0.7 * k, topY - 8], [hx + 0.7 * k, by0 + 0.2 * k], [hx + 0.32 * k, by0 + 0.2 * k]], MIKE.hatS, { line: false })
-      + ink([[hx + pdx, topY + dent], [hx + pdx - 0.015 * k, topY + dent + 0.17 * k * (st.crush ? 0.6 : 1)]], { w: iw * 1.2, col: INK, seed: seed0 + 82 })
-      + [-1, 1].map((sd) => ink([[hx + sd * 0.17 * C + pdx * 0.7, topY + 0.02 * k], [hx + sd * 0.105 * C + pdx * 0.9, topY + 0.11 * k], [hx + sd * 0.1 * C + pdx, topY + 0.2 * k * (st.crush ? 0.6 : 1)]], { w: iw, col: INK, seed: seed0 + 86 + sd })).join(""));
-    // band 0.10 fw = 0.094 hh, dark, following the brim's front curve
-    const bandB = [], bandT = []; for (let b = -100; b <= 100; b += 10) { bandB.push(ring(b * D2R - ψ, 0.43, bt * 0.8, 0)); bandT.push(ring(b * D2R - ψ, 0.43, bt * 0.8, 0)); }
+      + ink([[hx + pdx, topY + dent], [hx + pdx - 0.01 * k, topY + dent + 0.14 * k * (st.crush ? 0.55 : 1)]], { w: iw * 1.2, col: INK, seed: seed0 + 82 }));
+    // band 0.094 hh, dark, following the brim's front curve
+    const bandB = [], bandT = []; for (let b = -100; b <= 100; b += 10) { bandB.push(ring(b * D2R - ψ, 0.47, bt * 0.8, 0)); bandT.push(ring(b * D2R - ψ, 0.47, bt * 0.8, 0)); }
     const bandPoly = [...bandT.map((q) => [q[0], q[1] - 0.094 * k]), ...bandB.slice().reverse().map((q) => [q[0], q[1] + 0.03 * k])];
     s += clipped(id + "h3", crownPts, shape(bandPoly, MIKE.band, { line: false }) + ink(bandT.map((q) => [q[0], q[1] - 0.094 * k]), { w: iw * 0.8, col: INK, seed: seed0 + 83 }));
     s += ink(smooth(crownPts, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 + 81 });
     if (st.tape) {
-      const strip = (ang) => { const cx = hx + 0.02 * k, cy = topY + 0.12 * k, ca = Math.cos(ang), sa = Math.sin(ang), w = 0.07 * k, l = 0.55 * k; return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([x, y]) => [cx + x * ca - y * sa, cy + x * sa + y * ca]); };
-      s += clipped(id + "h4", crownPts, sh(strip(0.62), MIKE.plaster, iw, { seed: 84 }) + sh(strip(-0.5), MIKE.plaster, iw, { seed: 85 }));
+      const strip = (ang) => { const cx = hx + 0.02 * k, cy = topY + 0.5 * CH * k, ca = Math.cos(ang), sa = Math.sin(ang), w = 0.04 * k, l = 0.4 * k; return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([x, y]) => [cx + x * ca - y * sa, cy + x * sa + y * ca]); };
+      s += clipped(id + "h4", crownPts, sh(strip(0.7), MIKE.plaster, iw, { seed: 84 }) + sh(strip(-0.7), MIKE.plaster, iw, { seed: 85 }));
     }
   }
   return `<g transform="rotate(${n(c.tilt ?? 0)} ${n(c.x)} ${n(c.y)})">${s}</g>`;
@@ -277,8 +287,8 @@ function over(c, st) {
   const rowAt = (ctr, R, a, dy = 0, bel = 0) => { const [l, r] = wid(a, bel), c0 = [ctr[0] + segU[0] * dy * k, ctr[1] + segU[1] * dy * k]; return [[c0[0] - R[0] * l, c0[1] - R[1] * l], [c0[0] + R[0] * r, c0[1] + R[1] * r]]; };
   const R2 = rt(segU), R1 = rt(segL), big = st.big ? 0.08 : 0, sw = P.sw;
   // r3 (4 Dec): shoulder width 1.25 fw (half 0.5875 hh), hem 1.55 fw (half 0.7285 hh) at knee height, a belly 0.056 hh past the chest-to-hem line in side view (waist bel 0.10 against a line of 0.045); fw = 0.94 hh
-  const CW = st.big ? { r3: 0.72, r4: 0.93, w: 1.0, p: 1.06, h: 1.17, bw: 0.08, bp: 0.06 } : { r3: 0.53, r4: 0.5875, w: 0.63, p: 0.67, h: 0.7285, bw: 0.10, bp: 0.085 };
-  const rows = [rowAt(J.chest, R2, 0.27, 0.27), rowAt(J.chest, R2, st.big ? 0.52 : 0.43, 0.15), rowAt(J.chest, R2, CW?.r3 ?? sw + 0.08, 0.05), rowAt(J.chest, R2, CW?.r4 ?? sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, CW?.w ?? sw + 0.13 + big, 0, CW?.bw ?? 0.13), rowAt(J.pelvis, R1, CW?.p ?? sw + 0.16 + big, 0, CW?.bp ?? 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
+  const CW = st.big ? { r3: 0.72, r4: 0.93, w: 1.0, p: 1.06, h: 1.17, bw: 0.08, bp: 0.06 } : { r3: 0.59, r4: 0.665, w: 0.69, p: 0.73, h: 0.78, bw: 0.10, bp: 0.085 };
+  const rows = [rowAt(J.chest, R2, 0.28, 0.27), rowAt(J.chest, R2, st.big ? 0.52 : 0.47, 0.15), rowAt(J.chest, R2, CW?.r3 ?? sw + 0.08, 0.05), rowAt(J.chest, R2, CW?.r4 ?? sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, CW?.w ?? sw + 0.13 + big, 0, CW?.bw ?? 0.13), rowAt(J.pelvis, R1, CW?.p ?? sw + 0.16 + big, 0, CW?.bp ?? 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
   // hem centre: straight under the pelvis (world vertical), or down the spine when the figure is rolled (bed)
   const rootY = c.pose?.root?.[1] ?? P.hip, rolled = !!(c.at?.rot), dd = (rootY - hemH) * k;
   // seated: the hem follows the thighs (blend to the knee line as the thighs come up)
@@ -324,7 +334,7 @@ function over(c, st) {
       // r4: three slack folds and the ragged hem's nicks (a hand-me-down coat, too big)
       for (const [lx, h0, h1, d] of [[-0.62, 1.55, 0.7, -0.08], [0.58, 1.45, 0.75, 0.07], [0.18, 0.55, 0.38, 0.05]]) under += ln([xy(fr(lx, h0, 0.3)), xy(fr(lx + d, (h0 + h1) / 2, 0.3)), xy(fr(lx + d * 0.4, h1, 0.3))], iw * 0.8, { taper: 0.5 });
     }
-    else if (open <= 0.02 || true) { under += patch(-0.3, 1.13, 0.37, 0.34, MIKE.patch1, 7) + patch(0.4, 0.95, 0.24, 0.26, MIKE.patch2, 8); }
+    else if (open <= 0.02 || true) { under += patch(-0.02, 0.98, 0.37, 0.34, MIKE.patch1, 7) + patch(0.4, 0.84, 0.24, 0.26, MIKE.patch2, 8); }
     // (4) toggle at the chest centre, brass button on HIS left chest; the charity coat has 3 dark buttons instead
     if (open <= 0.02) {
       if (st.big) { for (const h of [1.95, 1.62, 1.3]) { const p = fr(0.04, h, 0.38); if (p[2] > 0.1) under += sh(ell(p[0], p[1], 0.05 * k, 0.05 * k, 8), "#3D2E26", iw, { seed: 12 }); } }
@@ -340,15 +350,30 @@ function over(c, st) {
       }
     }
   }
+  // legs (M3): each at least 0.4 hh wide and parallel. The kit's tubes are 0.39 / 0.35 / 0.24 hh and lean in, so the visible part is drawn here: a straight drop from the hip to the ankle when the leg stands, along the joints when it moves
+  {
+    const legW = [0.44, 0.42, 0.4].map((v) => v * k);
+    for (const S_ of ["L", "R"]) {
+      const hp = J["hip" + S_], kn = J["knee" + S_], an = J["ankle" + S_], upright = Math.abs(hp[1] - an[1]) > 0.8 * k && Math.abs(kn[0] - an[0]) < 0.25 * k, ax = an[0];
+      const pts = upright ? [[ax, hp[1] + 0.2 * k], [ax, (hp[1] + an[1]) / 2], [ax, an[1]]] : [[hp[0], hp[1]], [kn[0], kn[1]], [an[0], an[1]]];
+      const sd2 = [], sd1 = [];
+      pts.forEach((q, i) => { const a0 = pts[Math.max(0, i - 1)], b0 = pts[Math.min(2, i + 1)], d = up_(a0, b0), nm = [-d[1], d[0]]; sd1.push([q[0] + nm[0] * legW[i] / 2, q[1] + nm[1] * legW[i] / 2]); sd2.push([q[0] - nm[0] * legW[i] / 2, q[1] - nm[1] * legW[i] / 2]); });
+      const body = [...sd1, ...sd2.slice().reverse()];
+      out.push({ depth: shellY - 0.0004, svg: shape(body, MIKE.trou, { line: false, seed: seed + 40 }) + ln(sd1, ow * 0.8, { seed: 41 }) + ln(sd2, ow * 0.8, { seed: 42 }) });
+    }
+  }
   out.push({ depth: shellY, svg: under });
-  // (5) HIS left cuff frayed: 4 nicks, cream lining; drawn AFTER the arm
+  // (5) M3: the sleeve ROUNDS into the mitten (a coat-brown cuff cap, no square); only HIS left cuff (S_ L) is frayed: 4 nicks, lining #F0DDC1. The right cuff is plain coat brown; coat B: plain rounded cuffs on both.
   const armDep = (S_) => (J["shoulder" + S_][2] + J["elbow" + S_][2] + J["wrist" + S_][2]) / 3 + 0.35;
   for (const S_ of st.plaster ? ["L"] : ["L", "R"]) {
-    const el = J["elbow" + S_], wr = J["wrist" + S_], u = up_(el, wr), nrm = [-u[1], u[0]], aw = P.armW * k * 0.62 / 2, e = [wr[0] - u[0] * 0.04 * k, wr[1] - u[1] * 0.04 * k];
-    const pts = [[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw]]; for (let i = 0; i <= 4; i++) { const t = -1 + 2 * i / 4, d = (i % 2 ? 1 : 0.35) * 0.075 * k; pts.push([e[0] + nrm[0] * aw * t + u[0] * d, e[1] + nrm[1] * aw * t + u[1] * d]); } pts.push([e[0] + nrm[0] * aw, e[1] + nrm[1] * aw]);
-    const lining = [[e[0] - nrm[0] * aw, e[1] - nrm[1] * aw], ...pts.slice(1, -1), [e[0] + nrm[0] * aw, e[1] + nrm[1] * aw], [e[0] + nrm[0] * aw - u[0] * 0.07 * k, e[1] + nrm[1] * aw - u[1] * 0.07 * k], [e[0] - nrm[0] * aw - u[0] * 0.07 * k, e[1] - nrm[1] * aw - u[1] * 0.07 * k]];
-    if (!st.big) out.push({ depth: armDep(S_) + 0.001, svg: sh(lining, MIKE.lining, iw, { seed: 15, line: true }) });
-    else { const aw2 = P.armW * k * 0.5, e2 = [wr[0] + u[0] * 0.2 * k, wr[1] + u[1] * 0.2 * k], cuff = [[e[0] - nrm[0] * aw2, e[1] - nrm[1] * aw2], [e2[0] - nrm[0] * aw2 * 1.05, e2[1] - nrm[1] * aw2 * 1.05], [e2[0] + nrm[0] * aw2 * 1.05, e2[1] + nrm[1] * aw2 * 1.05], [e[0] + nrm[0] * aw2, e[1] + nrm[1] * aw2]]; out.push({ depth: armDep(S_) + 0.5, svg: sh(cuff, coatCol, iw * 1.1, { seed: 16 }) + ln([[e[0] - nrm[0] * aw2, e[1] - nrm[1] * aw2 + 0.0], [e[0] + nrm[0] * aw2, e[1] + nrm[1] * aw2]], iw * 0.8) }); }   // r4: the cuff reaches the thumb (a roll over the hand's base)
+    const el = J["elbow" + S_], wr = J["wrist" + S_], u = up_(el, wr), nrm = [-u[1], u[0]], aw = P.armW * k * (st.big ? 0.62 : 0.8) / 2 * 1.02, e = [wr[0] - u[0] * 0.03 * k, wr[1] - u[1] * 0.03 * k], dep = 0.075 * k;
+    const at2 = (a, b) => [e[0] + nrm[0] * a + u[0] * b, e[1] + nrm[1] * a + u[1] * b];
+    const arc = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * i / 8; return at2(-aw * Math.cos(a), dep * Math.sin(a)); });
+    if (S_ === "L" && !st.big) {
+      const fray = arc.map((q, i) => { const d = (i % 2 ? 0.05 : 0.016) * k; return [q[0] + u[0] * d, q[1] + u[1] * d]; }).map((q, i) => (i === 0 || i === 8) ? at2(i === 0 ? -aw : aw, 0.012 * k) : q);
+      out.push({ depth: armDep(S_) + 0.0005, svg: sh([...fray, ...arc.slice().reverse()], MIKE.lining, iw, { seed: 15 }) });
+    }
+    out.push({ depth: armDep(S_) + 0.001, svg: sh([at2(-aw, -0.1 * k), ...arc, at2(aw, -0.1 * k)], coatCol, ow * 0.8, { seed: 16 }) });
   }
   // (6) C / D: plaster on HIS right forearm in a sling, thumb peeking
   if (st.plaster) {
@@ -379,7 +404,7 @@ export function mikeSkin(o = {}) {
   const st = { big, hat: o.hat ?? costume !== "D", crush: costume === "C" || costume === "D" ? costume === "C" : false, tape: costume === "C", plaster: o.plaster ?? C, crutch: o.crutch ?? costume === "C", open: o.open ?? 0, frost: o.frost ?? 0 };
   return {
     skinCol: MIKE.skin, line: MIKE.ink, lineW: 6 / 164,
-    top: { col: big ? MIKE.coatB : MIKE.coat, sleeve: 1, taper: big ? [1, 0.8, 0.62] : [0.72, 0.78, 0.62], cap: big ? 0.3 : 0.25 },   // r2: the sleeve tapers to the cuff, a small shoulder cap (no puffed ball)
+    top: { col: big ? MIKE.coatB : MIKE.coat, sleeve: 1, taper: big ? [1, 0.8, 0.62] : [1.1, 1.0, 0.8], cap: big ? 0.3 : 0.3 },   // r2: the sleeve tapers to the cuff, a small shoulder cap (no puffed ball)
     bottom: { kind: "trousers", col: MIKE.trou },   // the coat is drawn whole by the over hook (the kit's skirt flares)
     shoe: { col: MIKE.boot, kind: "boot" },
     over: (c) => over(c, st),
