@@ -147,12 +147,13 @@ function handParts(W, ex, ey, ez, o = {}) {
   const palm = [[0, -1.25, 0], [0, 1.25, 0], [base - 0.6, 2.0 * (0.85 + sp * 0.2), 0], [base + 0.3, 0.4, 0.2], [base + 0.3, -0.4, 0.2], [base - 0.6, -2.0 * (0.85 + sp * 0.2), 0]].map(S);
   // web: palm -> each lobe to 2/3 of its body, free edge sagging toward the palm with 2 torn notches
   const at = (lb, u) => { const p = lb.c, n = p.length - 1, x = u * n, i = Math.min(n - 1, Math.floor(x)); return lp3(p[i], p[i + 1], x - i); };
+  const wu = o.arm0 ? 0.6 : 0.68;   // R2-C C4: arm0 web = 60 % of the finger
   const w = [], ctr = [base * 0.75, 0, 0], sag = (p, s) => lp3(p, ctr, s);
-  w.push(at(lobes[0], 0.05), at(lobes[0], 0.68));
-  const m01 = lp3(at(lobes[0], 0.68), at(lobes[1], 0.68), 0.5), m12 = lp3(at(lobes[1], 0.68), at(lobes[2], 0.68), 0.5);
-  w.push(sag(lp3(at(lobes[0], 0.68), m01, 0.5), 0.12), sag(m01, 0.22), sag(m01, 0.36), sag(lp3(m01, at(lobes[1], 0.68), 0.45), 0.15));
-  w.push(at(lobes[1], 0.7), sag(lp3(at(lobes[1], 0.68), m12, 0.4), 0.12), sag(m12, 0.18), sag(lp3(m12, at(lobes[2], 0.68), 0.35), 0.3), sag(lp3(m12, at(lobes[2], 0.68), 0.6), 0.12));
-  w.push(at(lobes[2], 0.68), at(lobes[2], 0.05));
+  w.push(at(lobes[0], 0.05), at(lobes[0], wu));
+  const m01 = lp3(at(lobes[0], wu), at(lobes[1], wu), 0.5), m12 = lp3(at(lobes[1], wu), at(lobes[2], wu), 0.5);
+  w.push(sag(lp3(at(lobes[0], wu), m01, 0.5), 0.12), sag(m01, 0.22), sag(m01, 0.36), sag(lp3(m01, at(lobes[1], wu), 0.45), 0.15));
+  w.push(at(lobes[1], wu + 0.02), sag(lp3(at(lobes[1], wu), m12, 0.4), 0.12), sag(m12, 0.18), sag(lp3(m12, at(lobes[2], wu), 0.35), 0.3), sag(lp3(m12, at(lobes[2], wu), 0.6), 0.12));
+  w.push(at(lobes[2], wu), at(lobes[2], 0.05));
   return { S, kk, lobes, thumb, palm, web: w.map(S), tip: lobes[1].Sc[3], knuckle: S([base, 0, 0]) };
 }
 function handSvg(W, ex, ey, ez, o = {}) {
@@ -164,7 +165,7 @@ function handSvg(W, ex, ey, ez, o = {}) {
   let s = "";
   // web (behind the lobes), thin and dark-veined; amber when the lamp is behind it
   if (!DK) {
-    const wc = mix(C(webC), M.amberRim, LAMP * 0.55);
+    const wc = armK ? mix(mix(M.hinge, M.amberRim, 0.4), M.amberRim, LAMP * 0.3) : mix(C(webC), M.amberRim, LAMP * 0.55);   // R2-C C4: frame-0 web = lamp key (#b5572a ~ hinge + amberRim), no new hex
     s += fillS(g.web, wc, { ten: 0.25, ink: Math.max(1.2, IW * 0.6) });
     s += g.lobes.slice(0, 2).map((lb, i) => lineS([lp2(lb.S[0], g.lobes[i + 1].S[0], 0.5), lp2(lb.S[1], g.lobes[i + 1].S[1], 0.5), lp2(lb.S[2], g.lobes[i + 1].S[2], 0.45)], mix(C(webT), M.ink, 0.3), Math.max(1, kk * 0.12), { a: 0.7 })).join("");
   } else s += fillS(g.web, M.peltT, { ten: 0.25 });
@@ -176,6 +177,9 @@ function handSvg(W, ex, ey, ez, o = {}) {
     s += fillS(LK.taperPts(cl, w0, 0.06 * kk, 0, 3 + i), M.claws, { ten: 0.45, ink: Math.max(1, IW * 0.5) });
     if ((o.glint ?? 0.8) > 0) s += lineS(cl.slice(0, 3).map((p, j) => add(p, mul(sub(cl[1], cl[0]), 0).map((v) => v - (j ? 0 : 0)))).map((p) => add(p, [-0.12 * kk, -0.12 * kk])), RIM.col === M.amberRim ? M.amberRim : M.moonCut, Math.max(0.8, kk * 0.09), { a: f1((o.glint ?? 0.8) * 0.8 * 10) / 10 });
   });
+  // R2-C C4: 3 drips off the claw tips of the frame-0 hand (bead colours), one cycle .55 s each, staggered
+  if (armK && !DK) g.lobes.forEach((lb, i) => { const ph = ((o.t ?? 0) / 0.55 + i * 0.33) % 1, y = ph * ph * kk * 3.2, q = lb.Sc[3], r = Math.max(2, kk * 0.17);
+    s += `<ellipse cx="${f1(q[0])}" cy="${f1(q[1] + kk * 0.5 + y)}" rx="${f1(r * 0.75)}" ry="${f1(r * 1.6)}" fill="${M.bead}" opacity="${f1(0.9 * (1 - ph ** 3))}"/><ellipse cx="${f1(q[0] - r * 0.2)}" cy="${f1(q[1] + kk * 0.35 + y)}" rx="${f1(r * 0.22)}" ry="${f1(r * 0.5)}" fill="${M.beadT}" opacity="${f1(1 - ph ** 3)}"/>`; });
   return { s, g };
 }
 const handAxes = (k, rot, th, view) => { const a = rot * D; const ex = [Math.cos(a) * k, Math.sin(a) * k], ey = [-Math.sin(a) * k * th, Math.cos(a) * k * th]; return { ex: view === "top" ? mul(ex, 0.92) : ex, ey, ez: view === "top" ? [0, 0] : [Math.sin(a) * k * 0.25 * th, -Math.cos(a) * k * 0.25 * th] }; };
@@ -184,7 +188,7 @@ export function hand(c = {}, st = {}, t = 0) {
   const k = st.k ?? 21; K = k; IW = clamp(k * 0.2, 2.5, 4.5); setLight(st); LAMP = st.lamp ?? 0;
   const A = handAxes(k, st.rot ?? 0, st.th ?? 1, st.view), W = [c.x, c.y], vis = st.vis ?? 1;
   if (vis <= 0) return "";
-  DK = vis < 0.55; const r = handSvg(W, A.ex, A.ey, A.ez, { ...st, seed: 5 }); DK = false;
+  DK = vis < 0.55; const r = handSvg(W, A.ex, A.ey, A.ez, { ...st, seed: 5, t }); DK = false;
   let s = r.s;
   if (vis < 0.2) s = `<g opacity="${f1(vis / 0.2 * 10) / 10}">${s}</g>`;
   if (st.reveal != null && st.reveal < 1) {   // shot 4 fade: the hand goes from the wrist to the claw tips; the wet glints hang a moment as a cluster
