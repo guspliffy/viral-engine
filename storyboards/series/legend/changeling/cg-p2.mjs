@@ -156,8 +156,10 @@ const s21 = (u, x) => {
   const { K } = x, T = x.t, E = K.E, us = T - 59.56, l = lift21(us), nodW = E((T - 61.97 - 0.3) / 0.4);
   const p = CP.pose("wise", "tap_egg", T); p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) - 30 * nodW, nod: (p.head?.nod ?? 0) + 18 * nodW };
   // Sol 9: the finger LIFTS and TAPS: the grip target is walked (2 passes) until the fingertip itself is on the shell top at l = 0
-  const ch = CP.wise({ light: "WW", t: T }); let g = [470, EGG_TOP - l];
-  for (let i = 0; i < 3; i++) { setPx(p, "R", g, { pose: "point", crook: 1 }); const J = CP.joints(ch, p, WISE), tip = J.R.px(J.R.arms.R.tip); g = [g[0] + 470 - tip[0], g[1] + (EGG_TOP - l) - tip[1]]; }
+  // FIX-D2 6: the grip is solved ONCE at the resting height (l = 25, where the walk converges) and then only slides down with the finger (it was re-walked every frame and the elbow oscillated 220 px at each tap)
+  const ch = CP.wise({ light: "WW", t: T }); let g = [470, EGG_TOP - 25];
+  for (let i = 0; i < 3; i++) { setPx(p, "R", g, { pose: "point", crook: 1 }); const J = CP.joints(ch, p, WISE), tip = J.R.px(J.R.arms.R.tip); g = [g[0] + 470 - tip[0], g[1] + (EGG_TOP - 25) - tip[1]]; }
+  g = [g[0], g[1] + 25 - l];
   setPx(p, "R", g, { pose: "point", crook: 1 });
   return K.outView(CSO.halfDoor, {}, {
     behind: () => person(K, "wise", "tap_egg", "WW", WISE, { pose: p }),
@@ -184,9 +186,9 @@ push({ id: "22a", at: 63.82, end: 65.94, cap: cap(540, 170, 900, "She set|twelve
     const jb = headOf("mother", "IR", CP.pose("mother", "crack_egg", T), { ...a, owner: "probe" }, T), apart = 3 * k * E((u - 0.3) / 0.15);   // hands apart 0 -> 6 u (3 u each)
     const mx = (jb.gripL[0] + jb.gripR[0]) / 2, my = (jb.gripL[1] + jb.gripR[1]) / 2, sg = Math.sign(jb.gripL[0] - jb.gripR[0]) || 1, L0 = [mx + sg * (8 + apart), my], R0 = [mx - sg * (8 + apart), my]   /* Sol 10: the egg sits between the hands (8 px each side), no 45 px gap */, tri = (v) => E(1 - Math.abs(2 * K.clamp(v) - 1));   // out and back
     const to = (p0, p1, s) => [p0[0] + (p1[0] - p0[0]) * s, p0[1] + (p1[1] - p0[1]) * s];
-    const R = u >= 1.0 && u < 1.6 ? to(R0, GRID, tri((u - 1.0) / 0.6)) : R0, L = u >= 1.6 && u < 2.0 ? to(L0, GRID2, tri((u - 1.6) / 0.4)) : L0;
+    const R = u >= 0.8 && u < 1.8 ? to(R0, GRID, tri((u - 0.8) / 1.0)) : R0,   /* FIX-D2 6: out-and-back over 1.0 s (was 0.6 s) around the same turning point u 1.3 */ L = u >= 1.6 && u < 2.0 ? to(L0, GRID2, tri((u - 1.6) / 0.4)) : L0;
     const rHalf = u < 1.3, lHalf = u < 1.8;   // each half is let go at the turning point of its hand
-    const pose = CP.pose("mother", "crack_egg", T); setPx(pose, "L", L); setPx(pose, "R", R); pose.head = { ...pose.head, nod: (pose.head?.nod ?? 0) + 20 * E((u - 0.2) / 0.4) };   // head turned down to her hands
+    const pose = CP.pose("mother", "crack_egg", T); setPx(pose, "L", L); setPx(pose, "R", R, { elbow: -1 }); pose.head = { ...pose.head, nod: (pose.head?.nod ?? 0) + 20 * E((u - 0.2) / 0.4) };   // head turned down to her hands
     // Sol 11: from u 1.6 (her right hand is free) the scissors are already in it, so the cut to 22b is a new framing, not a new prop
     const body = person(K, "mother", "crack_egg", "IR", a, { pose, held: false, holds: u >= 1.6 ? [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] : [] });
     let hold = "";
@@ -200,11 +202,14 @@ push({ id: "22b", at: 65.94, end: 67.52, cap: cap(540, 420, 900),
   cam: (u) => { const w = u / 1.58; return { z: 1.65 + 0.10 * w, cx: 640 - 20 * w, cy: 1060 + 10 * w }; },   // Sol 11: closer + lower than 22a (her hands + the coals), a real cut
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, at = CS.view("hearthIron", T, {}).at, C0 = [at.coals.x, at.coals.y], a = { x: 960, y: 1640, u: 6.6, yaw: -80 };
-    const kk = E(u / 1.2), p = CP.pose("mother", "lay_in_coals", T, { k: kk }), j0 = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).gripR, w = E((u - 0.2) / 1.0), rel = u >= 1.25;
+    const kk = E(u / 1.2), p = CP.pose("mother", "lay_in_coals", T, { k: kk }), j0 = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).gripR, w = K.clamp(u / 1.25), rel = u >= 1.25;   // FIX-D2 5: w is linear now (it was eased twice = a 221 px one-frame snap up to the coals); the hand arrives at u 1.25 = the release
     // Sol 12: the hand travels LOW (it dips 70 px below the straight line, well under her chin) and lets go at u 1.25 above the bed; the open scissors then lie in the coals (the view's iron)
-    const hd = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).head, lowY = Math.max(j0[1], hd[1] + 190), s1 = E(w / 0.65), s2 = E((w - 0.55) / 0.45);   // low leg first (x toward the coals at lowY, 190 px under the head centre), then up to C0 left of her face
-    setPx(p, "R", [j0[0] + (C0[0] - j0[0]) * s1, (j0[1] + (lowY - j0[1]) * E(w / 0.3)) + (C0[1] - lowY) * s2]);
-    return CS.view("hearthIron", T, { ...HI, ...(rel ? { heat: 22, ironAt: { x: C0[0], y: C0[1] } } : {}), people: () => person(K, "mother", "lay_in_coals", "IR", a, { pose: p, held: false, holds: rel ? [] : [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] }), behind: () => shells22(12, T) }).svg;   // plate behind her (her head must not be crossed)
+    const hd = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).head, lowY = Math.max(j0[1], hd[1] + 190), s1 = E(w / 0.65), s2 = E((w - 0.3) / 0.7), dn = E((u - 1.25) / 0.4);   // the rise starts right after the dip (u 0.5) and is eased once; after the release the hand eases back down over 0.4 s   // low leg first (x toward the coals at lowY, 190 px under the head centre), then up to C0 left of her face
+    { const hx = j0[0] + (C0[0] - j0[0]) * s1, hy = (j0[1] + (lowY - j0[1]) * E(w / 0.3)) + (C0[1] - lowY) * s2; setPx(p, "R", [hx + (j0[0] - hx) * 0.5 * dn, hy + (lowY - hy) * 0.5 * dn]); }   // eases half-way back toward the low rest
+    // FIX-D2 5: after the release the open scissors LIE in the coals where the hand let go (the held prop's own origin at the hand's C0 pose, read from CP.held; no log)
+    let lie = ""; if (rel) { const q = CP.pose("mother", "lay_in_coals", T, { k: 1 }); setPx(q, "R", C0); const sv = globalThis.__PROPLOG; globalThis.__PROPLOG = null;
+      const hs = CP.held(CP.mother({ light: "IR", t: T }), q, { ...a, owner: "probe" }, { kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }); globalThis.__PROPLOG = sv; const m = /translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(hs); lie = m ? CP.prop("scissors", +m[1], +m[2], a.u, { rot: -90, open: 39, heat: 22, tl: 0 }) : ""; }
+    return CS.view("hearthIron", T, { ...HI, ...(rel ? { heat: 22, ironAt: { x: C0[0], y: C0[1] } } : {}), people: () => lie + person(K, "mother", "lay_in_coals", "IR", a, { pose: p, held: false, holds: rel ? [] : [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] }), behind: () => shells22(12, T) }).svg;   // plate behind her (her head must not be crossed)
   } });
 
 // ====================================================================== 22c / 23: the cradle (hoodOpen is passed; hearthCradle must read it, see the report), steam over the shells in every shot (Sol 14)

@@ -205,10 +205,10 @@ push({ id: "9", at: 27.80, end: 28.80, cap: null,
 // ====================================================================== SHOT 10a   (fixes 11, 13, P5: the sock stays in her lap, falls when she jumps up; sit -> half-rise -> stand in 0.3 s; scissors stay in the L hand, lap -> carried low, small arm swing)
 const P10 = "She woke.|Her baby|was right there.";
 push({ id: "10a", at: 28.80, end: 30.05, cap: cap(1480, P10),
-  cam: (u) => { const w = u / 1.25; return { z: 1 + 0.10 * w, cx: 540 + 40 * w, cy: 960 + 40 * w }; },
+  cam: (u) => { const w = u / 1.25; return { z: 1 + 0.10 * w, cx: 540 + 40 * w, cy: 960 - 20 * w }; },   // FIX-D2 2: cy up so her head stays in frame when she jumps up
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, nod = 1 - E((u - 0.5) / 0.2), open = E((u - 0.55) / 0.1), headYaw = 30 * E((u - 0.5) / 0.2);
-    const w1 = E((u - 0.78) / 0.15), w2 = E((u - 0.93) / 0.15);
+    const w1 = E((u - 0.62) / 0.30), w2 = E((u - 0.80) / 0.30);   // FIX-D2 6: the rise eased over ~0.5 s (was 0.3 s)
     const base = { x: 300, y: 1745, u: 11 }, sp = seatPose(K, "doze", "NF", { ...base, po: { nod: 1 } }), a = { x: sp.X, y: 1745, u: 11 }, lap = LAP(K, sp.Jp, 11);
     const doze = CP.pose("mother", "doze", T, { nod }); dozeFix(doze, nod); doze.expr = { ...doze.expr, shut: false, open, brow: u >= 0.5 ? 0.8 : doze.expr.brow }; doze.head = { ...doze.head, yaw: headYaw };
     const run0 = CP.pose("mother", "run", T, { k: 0 }); run0.hands.L = { ...run0.hands.L, at: [10, 92, 14], pose: "grip" }; run0.hands.R = { ...run0.hands.R, at: [-10, 100, 6] };   // small arm swing, scissors carried low in the L hand
@@ -216,7 +216,7 @@ push({ id: "10a", at: 28.80, end: 30.05, cap: cap(1480, P10),
     const pose = w2 > 0 ? K.mixPose(half, run0, w2) : w1 > 0 ? K.mixPose(doze, half, w1) : doze;
     const J = CP.joints(CP.mother({ light: "NF", t: T }), pose, a).Jp, pick = E((u - 0.55) / 0.2), rotS = -90 + (-90) * E((u - 0.6) / 0.5);
     const sci = [lap[0] + (J.gripL[0] - lap[0]) * pick, lap[1] + (J.gripL[1] - lap[1]) * pick];
-    const fall = Math.max(0, u - 0.86), sy = Math.min(1740 - 5 * 11, sp.Jp.kneeL[1] - 2 * 11 + 0.5 * 10780 * fall * fall), sock = CP.prop("sock", sp.Jp.kneeL[0] - 30 * fall, sy, 11, { rot: 80 * E(fall / 0.3) });
+    const fall = Math.max(0, u - 0.76), sy = Math.min(1740 - 5 * 11, sp.Jp.kneeL[1] - 2 * 11 + 0.5 * 10780 * fall * fall), sock = CP.prop("sock", sp.Jp.kneeL[0] - 30 * fall, sy, 11, { rot: 80 * E(fall / 0.3) });
     const rk = Math.sin(T * 2.1) * 3 * Math.exp(-u * 2.5);
     return CS.view("chairWide", T, { light: "EM", ember: 1, shadows: 0, rock: 3 * Math.exp(-u * 2.5), thread: false,
       cradleIn: (at) => rotG(rk, at.cradle, K.clipY("cl10a", at.cradle.y - 12 * at.cradle.k, CHL(K, T))),
@@ -228,7 +228,7 @@ push({ id: "10a", at: 28.80, end: 30.05, cap: cap(1480, P10),
 push({ id: "10b", at: 30.05, end: 31.46, cap: cap(1480),
   cam: (u) => { const w = u / 1.41; return { z: 1 + 0.08 * w, cx: 540 - 40 * w, cy: 960 + 20 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, STR = 200, X0 = -250, XE = X0 + stopAt(440, { stride: STR, d0: 0 }), d = (XE - X0) * E(u / 0.95), X = X0 + d, w = E((u - 0.95) / 0.45);
+    const { K } = x, T = x.t, E = K.E, STR = 200, X0 = -40, XE = X0 + stopAt(270, { stride: STR, d0: 0 }), d = (XE - X0) * E(u / 0.95), X = X0 + d, w = E((u - 0.95) / 0.45);
     const a = { x: X, y: 1700, u: 9.5, yaw: 75 }, flr = surface("floor10b", [-400, 1700], [1500, 1700]);
     plantFeet({ owner: "mother", on: flr, d: X, d0: X0, stride: STR, sep: [0, 0] });
     const kk = 0.5 - 0.5 * Math.cos(Math.PI * d / STR);
@@ -252,10 +252,11 @@ push({ id: "10b", at: 30.05, end: 31.46, cap: cap(1480),
 //   the scissors travel in her L hand to the ring of the hanging pose, she lets go (u 1.7) and they swing gently on the red thread.
 const HANGC = {};
 push({ id: "11a", at: 31.46, end: 33.66, cap: cap(650, "Asleep."),
-  cam: (u) => { const w = u / 2.2; return { z: 1 + 0.08 * w, cx: 540 + 20 * w, cy: 960 - 20 * w }; },
+  cam: (u) => { const w = u / 2.2, z = 1 + 0.08 * w; return { z, cx: 540 + 20 * w, cy: 960 / z }; },   // FIX-D2 2: cy hugs the page top so her whole head stays in frame
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, c = { x: 640, y: 1408, k: 11.5 };
-    const a = { x: 340, y: 1468, u: 10 }, yawF = (v) => 28 + (-60 - 28) * E((v - 1.7) / 0.5), headLead = yawF(u + 0.1) - yawF(u);
+    const a = { x: 340, y: 1468, u: 10 - 0.8 * E((u - 1.0) / 0.7) };   // FIX-D2 2: she straightens up a little smaller (u 10 -> 9.2) so her head clears the page top
+    const yawF = (v) => 28 + (-60 - 28) * E((v - 1.7) / 0.5), headLead = yawF(u + 0.1) - yawF(u);
     const hood = hoodOf("hearthCradle"), gH = SCI(hood, 33.16, 0, 7), tgt = gH.ring;
     const lean = CP.pose("mother", "lean_cradle", T, { expr: { smile: 0.6 * E((u - 0.4) / 0.3) } }); lean.head = { ...lean.head, down: 0, yaw: -30, nod: 24 };
     lean.hands.R = { px: [640 - 26 * 11.5, 1408 - 40 * 11.5], pose: "palm", elbow: -1 };
@@ -269,8 +270,8 @@ push({ id: "11a", at: 31.46, end: 33.66, cap: cap(650, "Asleep."),
     const dt = u - 1.7, swing = dt > 0 ? 16 * Math.exp(-dt * 2.2) * Math.sin(dt * 8) : 0;
     { const j = J; K.face(j.head[0], j.head[1], 13 * a.u); }
     return CS.view("hearthCradle", T, { light: "NF", shells: false, thread: !held, turn: swing,
-      cradleIn: () => K.clipY("cl11", 1408 - 14 * 11.5, CC.changeling({ x: 640, y: 1408 - 48 * 11.5, k: K.ccK(11.5), pose: "lie", face: "sleep", frillFront: 1, headTurn: -0.8, headRot: 18, light: "fire", t: T })),
-      people: () => person(K, "lean_cradle", "NF", ax, { pose, held: false, face: false }) + (held && u > 0.9 ? CS.prop("scissors", hpz.x, hpz.y, gH.ks, { hang: true, open: 60, rot: rotS }, T) : "") + (held && u <= 0.9 ? CP.held(CP.mother({ light: "NF", t: T }), pose, ax, { kind: "scissors", hand: "L", open: 39, rot: 180 }) : "") }).svg;
+      cradleIn: () => K.clipY("cl11", 1408 - 14 * 11.5, CC.changeling({ x: 640, y: 1408 - 48 * 11.5, k: K.ccK(11.5), pose: "lie", face: "sleep", headTurn: -0.8, headRot: 18, light: "fire", t: T })),
+      people: () => person(K, "lean_cradle", "NF", ax, { pose, held: false, face: false }) + (held && u > 0.9 ? CS.prop("scissors", hpz.x, hpz.y, gH.ks, { hang: true, open: 60, rot: rotS }, T) : "") + (held && u <= 0.9 ? CP.held(CP.mother({ light: "NF", t: T }), pose, { ...ax, owner: "mother-lean_cradle" }, { kind: "scissors", hand: "L", open: 39, rot: 180 }) : "") }).svg;
   } });
 // 11b (fix 20): ONLY the eyes open yellow for 3 frames (0.1 s), the face stays the smooth sleeping face
 push({ id: "11b", at: 33.66, end: 34.06, cap: null, cam: () => ({ z: 2.0, cx: 540, cy: 1100 }),

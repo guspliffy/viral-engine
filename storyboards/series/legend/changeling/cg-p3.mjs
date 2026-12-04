@@ -52,16 +52,16 @@ push({ id: "26", at: 80.40, end: 83.30, cap: cap(540, 1650, 900, P26),
   cam: (u, x) => { const E = x.K.E, w = E(u / 1.6); return { z: 1.20 + 0.15 * w, cx: 630 + 10 * w, cy: 800 - 20 * w + (u >= 1.77 && u < 1.77 + 4 / 30 ? 12 : 0) }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, jaw = E((u - 0.1) / 1.2), base = { x: 640, y: 695, flip: -1, eyeLook: [0.7, 0], light: "fire", t: T };
-    const cr = E((u - 1.55) / 0.2), s = Math.min(1, Math.max(0, (u - 1.75) / 1.0)), es = E(s), inCradle = u < 1.75;
+    const cr = E((u - 1.45) / 0.3), s = Math.min(1, Math.max(0, (u - 1.75) / 1.0)), es = E(s), inCradle = u < 2.0, out = u >= 1.75, fade = E((u - 1.75) / 0.25);   // FIX-D2 3: crouch 0.3 s, rise (leap blend) 0.3 s, and the cradle-clipped copy fades into the free one over 0.25 s (no one-frame swap)
     let o;
-    if (u < 1.75) o = { ...base, k: 1.2, pose: "sit_up", face: "jaw", jaw, crouch: cr, dy: 34 * cr };
-    else { const lw = E((u - 1.75) / 0.22); o = { ...base, k: 1.2 + 0.9 * es, pose: "lunge_air", leap: lw, face: "jaw", jaw: 1, fingers: "fan", fan: E((u - 1.8) / 0.2), dx: 34 + 470 * es ** 2.2, dy: 34 - 34 * lw - 300 * Math.sin(Math.PI * Math.min(1, s * 1.15)) * 0.4 + 120 * es * es, hem: -10 * lw }; }
+    if (!out) o = { ...base, k: 1.2, pose: "sit_up", face: "jaw", jaw, crouch: cr, dy: 34 * cr };
+    else { const lw = E((u - 1.75) / 0.30); o = { ...base, k: 1.2 + 0.9 * es, pose: "lunge_air", leap: lw, face: "jaw", jaw: 1, fingers: "fan", fan: E((u - 1.8) / 0.2), dx: 34 + 470 * es ** 2.2, dy: 34 - 34 * lw - 300 * Math.sin(Math.PI * Math.min(1, s * 1.15)) * 0.4 + 120 * es * es, hem: -10 * lw }; }
     const k = o.k, fx = base.x - (o.dx ?? 0) * k, fy = base.y + (o.dy ?? 0) * k;
     K.face(fx - 30, fy + (o.pose === "lunge_air" ? 40 : 0), 125);
     const ch = CC.changeling(o);
     return CS.view("hearthCradle", T, { light: "IR", threat: 0.9, candle: 0.6, thread: false,
       cradleIn: () => (inCradle ? K.clipY("cl26", 1247, ch) : ""),
-      people: () => (inCradle ? "" : ch) }).svg;
+      people: () => (out ? (fade < 1 ? `<g opacity="${fade.toFixed(3)}">${ch}</g>` : ch) : "") }).svg;
   } });
 
 // ====================================================================== SHOTS 27 / 28 / 29a: the mother on the hob, the crawler, the iron
@@ -95,7 +95,7 @@ function hobMother(K, u, cfg = {}) {
   const g0 = gripOf(ch, mk({}), a), lap = gripOf(ch, mk({ reach: 0 }), a);
   let g = g0;
   if (u >= 0.5) g = lerp2(g0, lap, E((u - 0.5) / 0.5));
-  if (u >= 1.8) g = lerp2(lap, C0, E((u - 1.8) / 0.4));
+  if (u >= 1.8) g = lerp2(lap, C0, E((u - 1.8) / 0.6));   // FIX-D2 6: 0.6 s (was 0.4 s) so the hand does not snap to the coals
   if (u >= 2.45) g = lerp2(C0, IRONP, E((u - 2.45) / 0.55));
   let p = mk({});
   if (u >= 0.5) {   // solve the wrist (u, figure space) so the grip lands on g
@@ -235,7 +235,7 @@ push({ id: "31", at: 96.24, end: 99.92, cap: cap(540, 300, 900, "Then,|from the 
     const hang = { L: [26, 66, 5 * sw], R: [-26, 66, -5 * sw] };
     p.hands = { L: { at: hang.L, pose: "open", elbow: -1 }, R: { at: hang.R, pose: "open", elbow: 1 } };
     const hl = CP.joints(ch, p, a).Jp.gripL, rail = leafRail(L), rr = E((u - 2.0) / 0.6);
-    p.hands.L = { px: [hl[0] + (rail[0] - hl[0]) * rr, hl[1] + (rail[1] - hl[1]) * rr], pose: rr > 0.5 ? "grip" : "open", elbow: rr > 0.02 ? 1 : -1 };
+    p.hands.L = { px: [hl[0] + (rail[0] - hl[0]) * rr, hl[1] + (rail[1] - hl[1]) * rr], pose: rr > 0.5 ? "grip" : "open", elbow: -1 };   // FIX-D2 4: elbow down and out on the door side (was 1 = the elbow swung across her back)
     return K.outView(CSO.halfDoor, {}, {
       opts: { threat: TH, lower: L, cradle: () => CS.prop("cradle", 210, 1900, 8.5, { thread: false }, T) },
       people: () => { const Jh = CP.joints(ch, p, a).Jp.head; K.face(Jh[0], Jh[1], 13 * 8.5); return CP.drawFigure(ch, p, a); } }); } });
