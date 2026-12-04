@@ -132,7 +132,7 @@ const S51b = {
 
 // ================================================================ S52 100.68-102.34 the four close in (A7, T [2.2,1.7,0.0], L)
 const S52 = {
-  id: "52", at: 100.68, end: 102.34, cap: cap(CY, "That night sent four of them to the|electric chair."),
+  id: "52", at: 100.68, end: 102.34, cap: cap(CY, "That night sent four of them|to the electric chair."),
   fn: (u, x) => {
     const K = dolly(aimAt([0.2, 1.45, 4.4], [2.2, 1.7, 0.0], 950, MIKEHEAD, 760, 1020), 0.08 * E(u / 1.66), [2.2, 1.7, 0.0]);   // spec: A7 with T [2.2, 1.7, 0.0], re-aimed so his head lands at (760, 1020)
     const lift = ramp(u, 0.12, 0.92), step = ramp(u, 0.27, 0.47), lh = mix(0.8, 1.9, lift);

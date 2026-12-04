@@ -89,7 +89,10 @@ export const TIMELINE = SHOTS;
 const shotAt = (time) => { let s = SHOTS[0]; for (const q of SHOTS) if (time >= q.at - 1e-9) s = q; return s; };
 
 // the line a framing belongs to: biggest overlap with [at, end]
-const lineOfShot = (s) => { let best = null, bo = 0; for (const id of ORDER) { const ln = LINE[id], o = Math.min(s.end, ln.end + 0.25) - Math.max(s.at, ln.at - 0.04); if (o > bo) { bo = o; best = ln; } } return best; };
+const capKey = (t) => (t || "").replace(/\|/g, " ").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().split(/\s+/).slice(0, 3).join(" ");
+// a framing with its own cap belongs to the line whose text holds that cap (thread 6: S11 overlaps L07 more but shows L08's words)
+const lineOfCap = (s) => { const k = s.cap?.ph && capKey(s.cap.ph); if (!k) return null; for (const id of ORDER) if (LINE[id].at < s.end + 1 && LINE[id].end > s.at - 1 && LINE[id].text.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").includes(k)) return LINE[id]; return null; };
+const lineOfShot = (s) => { const lc = lineOfCap(s); if (lc) return lc; let best = null, bo = 0; for (const id of ORDER) { const ln = LINE[id], o = Math.min(s.end, ln.end + 0.25) - Math.max(s.at, ln.at - 0.04); if (o > bo) { bo = o; best = ln; } } return best; };
 {
   const last = {};   // line id -> the last cap given
   for (const s of SHOTS) {
@@ -98,6 +101,8 @@ const lineOfShot = (s) => { let best = null, bo = 0; for (const id of ORDER) { c
     if (s.cap !== undefined && ln) last[ln.id] = s.cap;
     s.capEff = s.cap !== undefined ? s.cap : (ln ? last[ln.id] ?? null : null);
     if (ln && s.capEff?.ph && !ln.cap) ln.cap = s.capEff.ph;
+    if (ln && s.cap?.ph && !(ln.caps ??= []).includes(s.cap.ph)) ln.caps.push(s.cap.ph);   // every distinct cap of a line, in order (thread 6: L29 lost "Time was nearly up.")
+    if (ln?.caps?.length) ln.cap = ln.caps.join("|");
   }
   for (const ln of Object.values(LINE)) { ln.phrases = phrases(ln.rel, ln.text, ln.cap); ln.lastCap = last[ln.id] ?? null; }
 }
