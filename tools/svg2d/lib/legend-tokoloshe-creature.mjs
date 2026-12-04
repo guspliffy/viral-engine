@@ -130,7 +130,7 @@ function handParts(W, ex, ey, ez, o = {}) {
   const sp = o.spread ?? 0.5, cu = o.curl ?? 0.3, sz = o.size ?? 1, th = o.th ?? 1, foot = o.foot;
   const S = (p) => [W[0] + (ex[0] * p[0] + ey[0] * p[1] + ez[0] * p[2]) * sz, W[1] + (ex[1] * p[0] + ey[1] * p[1] + ez[1] * p[2]) * sz];
   const kk = Math.max(Math.hypot(...ex), Math.hypot(...ey), Math.hypot(...ez) * 0.7) * sz;
-  const LL = foot ? [4.6, 5.6, 4.8] : [7.2, 8, 7], base = foot ? 2.6 : 3.6, lobes = [];
+  const LL = foot ? [6.8, 7.8, 6.8] : [7.2, 8, 7], base = foot ? 3.4 : 3.6, lobes = [];   // fix 1: feet as big as the hand (12 u)
   for (let i = 0; i < 3; i++) {
     const ang = (i - 1) * (0.13 + sp * 0.36) * th + jit(o.seed ?? 3 + i, 0.03), dp = [Math.cos(ang), Math.sin(ang), 0], body = LL[i] - (foot ? 1.1 : 1.5);
     const segs = [0.42, 0.33, 0.25].map((f) => f * body), pts = [[base, (i - 1) * 1.45 * th * (0.7 + sp * 0.3), 0]]; let Phi = 0, P = pts[0];
@@ -217,8 +217,9 @@ export function eyes(c = {}, st = {}, t = 0) {
 // =====================================================================  THE RIG: body sections, head, limbs per pose
 // spine sections in body u: [x, y centre, half width (z), up, down]; then the tail is laid in floor space from the root
 // r4: chest deep, belly sagging between the legs (down 9-11 u mid-body), spine arching to the hips, flank tapering into a slim tail root
-const SPINE = [[-2.5, 26, 4.2, 4.0, 4.0], [1.5, 28.5, 5.0, 4.8, 5.4], [6, 30, 7.8, 7.4, 8.0], [13, 31.5, 6.6, 7.8, 9.6], [21, 33, 5.0, 8.2, 11], [29, 33.8, 4.6, 8.8, 10.6], [37, 33.2, 5.4, 10.4, 8.4], [45, 29.5, 4.6, 7.8, 6.6], [53.5, 21.5, 2.8, 3.4, 3.4]];
-const TAIL = [[7, -9, 2], [16, -15.5, 5.5], [26, -18.2, 9.5], [35, -18.6, 11.5]];   // from the tail root, floor space (u); tail tip ~3 u up
+// fix 1 (Fable 5): the standing body sits LOW: belly 8-10 u off the floor (was ~22), shoulders hunched above a low neck, a wide flat croc body
+const SPINE = [[-2.5, 14.5, 4.4, 4.0, 4.0], [1.5, 17, 5.4, 4.8, 5.0], [6, 19.5, 8.4, 7.4, 8.0], [13, 19.8, 7.6, 7.6, 9.6], [21, 20.2, 6.4, 8.0, 10.6], [29, 20.6, 5.8, 8.4, 10.6], [37, 20.4, 6.2, 9.8, 8.6], [45, 17.8, 5.0, 7.4, 6.4], [53.5, 11.5, 2.8, 3.4, 3.4]];
+const TAIL = [[7, -7, 2], [16, -9.5, 5.5], [26, -10, 9.5], [35, -10.2, 11.5]];   // from the tail root, floor space (u); tail tip ~3 u up
 // head sections, hinge-local: [a (toward the snout), half width, top, bottom]; jaw sections [a, half width, depth]. r4: long slender pike snout, upper jaw overbites
 const HEADS = [[-3.6, 4.8, 4.4, -2.2], [-0.6, 5.8, 5.4, -0.5], [3.0, 6.0, 5.6, -0.3], [6.5, 4.9, 4.0, -0.3], [10, 3.7, 2.9, -0.3], [13, 2.9, 2.2, -0.2], [15.6, 2.2, 1.6, -0.1], [17.2, 1.3, 1.0, 0], [17.8, 0.5, 0.5, 0.1]];
 const JAWS = [[-0.8, 5.0, 3.0], [3, 5.2, 2.7], [7, 4.4, 2.1], [10.5, 3.3, 1.6], [13.5, 2.4, 1.2], [15.6, 1.5, 0.8], [16.3, 0.7, 0.5]];
@@ -240,19 +241,22 @@ function fine(S, per = 4) {
 function base() {
   return {
     tilt: 0, pivot: [0, 0, 0], lift: 0, dx: 0, spine: SPINE.map((r) => r.slice()), tail: TAIL.map((r) => r.slice()),
-    head: { pitch: 33, yaw: 0, drop: 0, push: 0 }, mouth: 0, flare: 0, spikes: 0, pupil: 0, breath: 1,
-    // r4: crocodile limbs: shoulders high, elbows bent OUT and back, knees out and forward, wrists / ankles well inside full reach so every joint bends
-    arms: { n: { root: [6.5, 25, 6.6], w: [-0.5, 2.4, 11.5], pole: [0.95, 0.5, 0.95], dir: [-1, -0.1, -0.25], spread: 0.55, curl: 0.4 },
-            f: { root: [6.5, 25, -6.6], w: [1.5, 2.4, -11.5], pole: [0.95, 0.5, -0.95], dir: [-1, -0.1, 0.25], spread: 0.5, curl: 0.4 } },
-    legs: { n: { root: [44, 25.5, 5.2], w: [51, 2.2, 10.5], pole: [-1, 0.2, 0.85], dir: [-0.9, -0.08, 0.42], spread: 0.85, curl: 0.25 },
-            f: { root: [44, 25.5, -5.2], w: [50, 2.2, -10.5], pole: [-1, 0.2, -0.85], dir: [-0.9, -0.08, -0.42], spread: 0.8, curl: 0.25 } },
+    head: { pitch: 20, yaw: 0, drop: 0, push: 0 }, mouth: 0, flare: 0, spikes: 0, pupil: 0, breath: 1,
+    // fix 1: roots low on the flank, hands / feet planted far out to the side so elbows and knees stick OUT (sprawl, not stilts)
+    arms: { n: { root: [6.5, 18, 8], w: [-4, 2.2, 19], pole: [0.5, 0, 1], dir: [-1, -0.1, -0.35], spread: 0.65, curl: 0.35 },
+            f: { root: [6.5, 18, -8], w: [-2, 2.2, -19], pole: [0.5, 0, -1], dir: [-1, -0.1, 0.35], spread: 0.6, curl: 0.35 } },
+    legs: { n: { root: [43, 14, 6.5], w: [51, 2.0, 18], pole: [-0.5, -0.3, 1], dir: [-0.85, -0.08, 0.5], spread: 0.9, curl: 0.2 },
+            f: { root: [43, 14, -6.5], w: [50, 2.0, -18], pole: [-0.5, -0.3, -1], dir: [-0.85, -0.08, -0.5], spread: 0.85, curl: 0.2 } },
   };
 }
 const POSES = {
   crouch: (p) => p,
   drip: (p) => { p.head.pitch = 36; p.head.drop = 0.5; return p; },
-  hiss: (p) => { p.head.drop = 2; p.head.push = 3; p.head.pitch = 26; p.mouth = 0.3; p.flare = 1; p.spikes = 1;
-    p.arms.n.w = [-3, 2.4, 13]; p.arms.f.w = [-1, 2.4, -13]; p.arms.n.spread = p.arms.f.spread = 0.85; p.arms.n.curl = p.arms.f.curl = 0.55; p.spine[2][1] += 1; return p; },
+  // fix 1 (Fable 1): the hero as look-3: chest 6-8 u off the floor, shoulders hunched over it, head the lowest + nearest point, mouth open, elbows wide
+  hiss: (p) => { p.head.drop = -1.5; p.head.push = 4; p.head.pitch = -12; p.head.yaw = 24; p.mouth = 0.5; p.flare = 1; p.spikes = 1;
+    [[0, -5.5], [1, -4.5], [2, -4], [3, -3], [4, -1.5]].forEach(([i, d]) => { p.spine[i][1] += d; });
+    p.arms.n.root[1] -= 3; p.arms.f.root[1] -= 3; p.arms.n.w = [-8, 2, 21]; p.arms.f.w = [-6, 2, -21]; p.arms.n.spread = p.arms.f.spread = 0.9; p.arms.n.curl = p.arms.f.curl = 0.5;
+    p.tail = [[4, -7, 6], [9, -9.5, 14], [13, -10, 23], [16, -10.2, 32]]; return p; },
   reach: (p) => { p.head.pitch = 28; p.head.push = 2; p.arms.n.w = [-22, 3, 5]; p.arms.n.pole = [0.3, 1, 0.4]; p.arms.n.dir = [-1, -0.08, -0.05]; p.arms.n.spread = 0.08; p.arms.n.curl = 0.15;
     p.arms.f.w = [-1, 2.4, -9.5]; p.spine[2][1] -= 1.5; p.spine[1][1] -= 1.5; p.spine[0][1] -= 2; return p; },
   stareup: (p) => { p.head.pitch = -18; p.head.drop = -3; p.spine[0][1] += 5; p.spine[0][0] += 1.5; p.spine[1][1] += 3; return p; },
@@ -367,7 +371,7 @@ function headSvg(h, cam, o, t, out) {
   // mouth interior (any opening): rims hull, dark wine throat, black gums, jaw-corner skin stretched and veined
   const RA = [-0.5, 2, 5, 8, 11, 13.5, 15.8], upRim = (cs) => RA.map((a) => W(a, -0.2, cs * mw(a) * 1.02)), loRim = (cs) => RA.map((a) => W(Math.min(a, 15.6), 0.1, cs * mw(a) * 0.94, false));
   if (mo > 0.02) {
-    const inn = hull([...upRim(1), ...upRim(-1), ...loRim(1), ...loRim(-1)].map((q) => pr(q).slice(0, 2)));
+    const inn = hull([...upRim(1), ...upRim(-1), ...loRim(1), ...loRim(-1)].map((q) => pr(q).slice(0, 2))); out.mouthH = Math.max(...inn.map((q) => q[1])) - Math.min(...inn.map((q) => q[1]));
     s += fillS(inn, M.gape, { ten: 0.2, ink: IW * 0.7 }) + fillS(hull([W(-0.5, -0.5, 2.5), W(-0.5, -0.5, -2.5), W(4, -1, 0, false), W(1, 0.6, 0)].map((q) => pr(q).slice(0, 2))), mix(M.gapeT, M.gills, 0.35), { a: 0.9 });
     for (const cs of [-1, 1]) { if (!vis(cs)) continue; const g1 = upRim(cs).map((q) => pr(q).slice(0, 2)), g2 = loRim(cs).map((q) => pr(q).slice(0, 2)); s += lineS(g1, M.gums, K * 0.7) + lineS(g2, M.gums, K * 0.7); }
     if (mo > 0.5) for (const cs of [-1, 1]) { if (!vis(cs)) continue; const cn = [pr(W(-0.6, 0, cs * 5.2)), pr(W(2.8, -0.2, cs * 5.9)), pr(W(2.6, 0.2, cs * 5.7, false))].map((q) => q.slice(0, 2));
@@ -417,7 +421,7 @@ function limbSvg(L, cam, o, out, owner) {
   const arm = L.kind === "arms", far = L.sd === "f", R = cam.P(L.root), J = cam.P(L.j), E = cam.P(L.end), k = K;
   // r4: muscular limb = ONE curved outline per segment pair: thick upper arm / thigh, a bony elbow / knee point on the outside of the bend (no cap),
   // a crease inside, the forearm / shin swelling below the joint and tapering to a thin wrist / ankle
-  const r0 = (arm ? 2.4 : 3.1) * k * R[3], w1 = (arm ? 1.95 : 2.5) * k * lerp(R[3], J[3], 0.4), rj = (arm ? 1.05 : 1.35) * k * J[3], wf = (arm ? 1.35 : 1.55) * k * lerp(J[3], E[3], 0.22), re = (arm ? 0.62 : 0.8) * k * E[3];
+  const r0 = (arm ? 3.1 : 3.9) * k * R[3], w1 = (arm ? 2.55 : 3.2) * k * lerp(R[3], J[3], 0.4), rj = (arm ? 1.35 : 1.7) * k * J[3], wf = (arm ? 1.75 : 2.0) * k * lerp(J[3], E[3], 0.22), re = (arm ? 0.8 : 1.0) * k * E[3];   // fix 1: muscular, ~1.3x r4
   const u2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; }, d1 = u2(sub(J, R)), d2 = u2(sub(E, J)), n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]], nj = u2(add(n1, n2));
   const bend = add(sub(J, R), sub(J, E)), bl = Math.hypot(...bend), bo = bl > 0.15 * k ? mul(bend, 1 / bl) : nj, outer = (nj[0] * bo[0] + nj[1] * bo[1]) >= 0 ? 1 : -1;
   const sideP = (s) => { const o1 = s === outer, P = [add(R, mul(n1, s * r0)), add(lp2(R, J, 0.4), mul(n1, s * w1 * (o1 ? 1.06 : 0.96))), add(lp2(R, J, 0.78), mul(n1, s * lerp(w1, rj, 0.6)))];
@@ -438,7 +442,7 @@ function limbSvg(L, cam, o, out, owner) {
       + fillS([add(J, mul(bo, -rj * 0.62)), add(lp2(J, E, 0.2), mul(n2, -ow * wf * 0.9)), add(lp2(J, E, 0.3), mul(n2, -ow * wf * 0.4)), add(J, mul(bo, rj * 0.2)), add(lp2(R, J, 0.75), mul(n1, -ow * w1 * 0.4))], M.heroShade, { a: 0.45 }); };
   let s = fr + grp(polys, { fill, shade, seed: arm ? 71 : 72, pat: [M.bruise, shade], np: 2, pa: far ? 0.2 : 0.42, rimA: far ? 0.4 : 1, ten: 0.38, extra: () => far ? "" : fillS(blob(lp2(R, J, 0.35), w1 * 0.8, w1 * 0.5, 30, 73 + (arm ? 1 : 0)), M.bruise, { a: 0.8 }) + muscle() });
   // the fan
-  const dir = L.dir, sz = arm ? 1 : 0.95;   // r4: feet = splayed webbed fans about 8 u long
+  const dir = L.dir, sz = 1;   // fix 1: feet = splayed webbed fans 12 u, flat
   const ex = cam.V(L.end, dir), ey = cam.V(L.end, L.sideAx), ez = cam.V(L.end, L.back);
   DK = DK || far && false;
   const h = handSvg(E.slice(0, 2), ex, ey, ez, { spread: L.spread, curl: L.curl, th: L.th, size: sz, foot: !arm, glint: far ? 0.3 : 0.9, seed: arm ? 5 : 9, lamp: LAMP });
@@ -569,7 +573,7 @@ export function body(pose = "crouch", o = {}, t = 0) {
     s += F.out.hands.flatMap((h) => h.claws).map((c) => `<path d="M${f1(c[0] - K * 0.6)},${f1(c[1] - K * 0.8)} q${f1(K * 0.7)},${f1(K * 0.2)} ${f1(K * 0.6)},${f1(K * 0.9)}" stroke="${M.moonCut}" stroke-width="${f1(Math.max(1, K * 0.15))}" fill="none" opacity="${a}"/>`).join("");
   }
   if (wet > 0) s += dripSvg(F.cam, F.out.drips.filter((d, i) => i % (wet < 0.5 ? 2 : 1) === 0), t, o.floor ?? 0);
-  LAST = { box: BOX.slice(), reedTip: F.out.reedTip, low: Math.max(...F.out.hands.map((h) => h.low)), headW: F.out.headW, eyes: F.out.eyes, hands: F.out.hands.map((h) => h.tip), chin: F.out.chin };
+  LAST = { box: BOX.slice(), mouthH: F.out.mouthH ?? 0, reedTip: F.out.reedTip, low: Math.max(...F.out.hands.map((h) => h.low)), headW: F.out.headW, eyes: F.out.eyes, hands: F.out.hands.map((h) => h.tip), chin: F.out.chin };
   LAST.hero = LAST.reedTip ? LAST.low - LAST.reedTip[1] : 0; BOX = null;
   return s;
 }

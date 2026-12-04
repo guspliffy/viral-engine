@@ -35,7 +35,8 @@ function turn() {
   const V = [["front", 450, 560, 9.5], ["q3", 470, 560, 8.4], ["side", 300, 560, 7.2], ["back", 450, 560, 9.5]];
   V.forEach(([v, ox, oy, k], i) => {
     const x = (i % 2) * cw, y = Math.floor(i / 2) * ch;
-    const body = stage(cw, ch, oy - 20, { puddle: [ox + (v === "side" ? 250 : 0), oy + 6, 330, 22] }) + TC.body("crouch", { view: v, x: ox, y: oy, k, facing: -1 }, 1.2);
+    // fix 1: the front cell gets the hero's low hunched read (hiss rig, head low + turned, mouth shut), never a dead-front standing figure
+    const body = stage(cw, ch, oy - 20, { puddle: [ox + (v === "side" ? 250 : 0), oy + 6, 330, 22] }) + TC.body(v === "front" ? "hiss" : "crouch", { view: v, x: ox, y: oy, k, facing: -1, ...(v === "front" ? { mouth: 0, flare: 0.3 } : {}) }, 1.2);
     const m = TC.last();
     s += `<svg x="${x}" y="${y}" width="${cw}" height="${ch}" viewBox="0 0 ${cw} ${ch}" overflow="hidden">${body}</svg>` + label(x + 10, y + 24, `${v}  k ${k} px/u  hump ${f((oy - m.box[1]) / k)} u  box ${f((m.box[2] - m.box[0]) / k)} u wide`);
   });
@@ -66,7 +67,7 @@ function poses() {
   C("26 claws resting on gogo's hand", 1, () => gogoHand() + TC.hands({ x: 430, y: 560 }, { k: 22, rot: 72, spread: 0.45, th: -1, owner: "tok.on" }, 1) + clawDents(430, 560, 22, 72));
   // --- item 3: floor poses
   C("16 crouched, dripping", 0.6, () => stage(1080, 1920, 1250, { puddle: [520, 1500, 420, 36] }) + TC.body("drip", { view: "q3", x: 470, y: 1480, k: 11 }, 1.3));
-  C("17 HERO hiss: 1056 px reed -> web", 0.6, hero);
+  C("17 HERO hiss: width 900-980 px", 0.6, hero);
   C("18 long fingers to the stone", 0.6, () => stage(1080, 1920, 1250, { puddle: [560, 1520, 420, 36] }) + `<ellipse cx="180" cy="1540" rx="40" ry="26" fill="${M.stoneM}" stroke="${M.ink}" stroke-width="3"/>` + TC.body("reach", { view: "side", x: 560, y: 1500, k: 10.5 }, 1.0));
   C("21 staring up at the bed", 0.7, () => stage(1080, 1920, 1100, { puddle: [520, 1560, 420, 36] }) + mattress(0, 1080, 300, 120, { blanket: true }) + TC.body("stareup", { view: "q3", x: 500, y: 1540, k: 11 }, 0.8));
   C("22 gripping the brick", 0.7, () => { const k = 10.5, ox = 600, oy = 1500; return stage(1080, 1920, 1250) + brick(ox - 22 * k, oy - 9.5 * k, 20 * k, 9.5 * k) + TC.body("grip", { view: "side", x: ox, y: oy, k }, 1.0); });
@@ -87,13 +88,14 @@ function poses() {
   cells.forEach(([nm, th, build], i) => { const x = (i % 5) * cw, y = Math.floor(i / 5) * chh; s += frame(x, y, cw, th, build) + label(x + 8, y + 20, nm); });
   return s;
 }
+// fix 1 (Fable 1): the hero is sized by WIDTH (940 px, 900-980), 28 deg off front (yaw 62), a low sprawl as look-3; never the dead-front standing view
+export const HERO = { view: "front", yaw: 62, pitch: 9, persp: 70, k: 1, x: 0, y: 0, rim: "lamp", light: -1, lamp: 0.4 };
 function hero() {
-  const o = { view: "front", yaw: 72, pitch: 4, persp: 70, k: 1, x: 0, y: 0, rim: "lamp", light: -1, lamp: 0.4 };
-  const m1 = TC.measure("hiss", o, 1.0), k = 1056 / m1.hero, m = TC.measure("hiss", { ...o, k }, 1.0);
-  const x = 560 - (m.box[0] + m.box[2]) / 2, y = 540 - m.reedTip[1];
-  const s = stage(1080, 1920, 1000, { puddle: [560, 1560, 520, 80] }) + TC.body("hiss", { ...o, k, x, y }, 1.0);
-  const L = TC.last();
-  return s + `<line x1="40" x2="40" y1="${f(L.reedTip[1])}" y2="${f(L.low)}" stroke="#e8dcc8" stroke-width="4"/>` + label(60, 1880, `k ${f(k)}  reed->web ${Math.round(L.hero)} px (${f(L.hero / 19.2)} %)  head ${Math.round(L.headW)} px`, 34);
+  const o = HERO, m1 = TC.measure("hiss", o, 1.0), k = 940 / (m1.box[2] - m1.box[0]), m = TC.measure("hiss", { ...o, k }, 1.0);
+  const x = 540 - (m.box[0] + m.box[2]) / 2, y = 1560 - m.low;
+  const s = stage(1080, 1920, 1080, { puddle: [560, 1580, 520, 80] }) + TC.body("hiss", { ...o, k, x, y }, 1.0);
+  const L = TC.last(), bw = L.box[2] - L.box[0], bh = L.box[3] - L.box[1];
+  return s + `<line x1="${f(L.box[0])}" x2="${f(L.box[2])}" y1="1640" y2="1640" stroke="#e8dcc8" stroke-width="4"/>` + label(40, 1720, `k ${f(k)}  width ${Math.round(bw)} px  box ${f(bw / bh)}:1`, 34) + label(40, 1770, `mouth ${Math.round(L.mouthH)} px  head ${Math.round(L.headW)} px`, 34);
 }
 function gogoHand() {
   // her hand from above (DESIGN-PEOPLE colours via LK.M): wrist to the right, three finger lobes to the left
