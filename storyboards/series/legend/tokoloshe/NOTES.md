@@ -19,7 +19,7 @@
   UPDATE ~16:15 Berlin: R2-S S3 + D2 DONE (frame 0: head 900,680, shin x 484-532, sole 1270, claw tip 45 px under the toe; hHero = F1 hero yaw 62
   pitch 9 persp 70, 940 px; all 12 combined frames L 23-42 %). OPEN from R2-S: hanging foot dark on the dark NIGHT floor (people lib, give R2-P's
   successor or B-P1 a skin-lift). B-P1 LAUNCHED (tk-p1.mjs + owns the tk.mjs K.hero fix to the hHero opts + re-copy hFrame0). So RUNNING at
-  hand-off: R2-P, B-P2, B-P1. PART 7 launches B-P3, R2-C, B-MIX as these finish (max 3 at once).
+  hand-off: R2-P, B-P2, B-P1. PART 7 runs on its own machine: launch B-P3, R2-C, B-MIX right away (max 3 there), pull often.
   Lesson: a PreToolUse hook refuses any bash command containing the text "sleep N", even inside a heredoc brief: write briefs with Write.
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
