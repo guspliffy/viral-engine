@@ -25,6 +25,12 @@ function person(K, who, name, light, a, { po = {}, edit, holds = [], pose, held 
 const seatX = (who, light, p, a, t) => { const j = headOf(who, light, p, { ...a, owner: "probe" }, t); return a.x + (a.x - j.pelvis[0]); };
 const setPx = (p, side, px, extra = {}) => { p.hands[side] = { ...p.hands[side], ...extra, px }; delete p.hands[side].at; delete p.hands[side].o; return p; };
 
+// steam ribbons (own copy of the hearth's two ribbons, for views that have none); alpha 0..1
+const steamAt = (T, xs, y, sc, a) => a <= 0 ? "" : xs.map((x, j) => { const pts = []; for (let i = 0; i <= 7; i++) { const u = i / 7; pts.push([x + 70 * sc * u + Math.sin(u * 5 + j * 3 + T * 2.4) * (10 + 18 * u) * sc, y - 190 * sc * u - ((T * 2.2) % 1) * 38 * sc * (u > 0 ? 1 : 0)]); }
+  return `<path d="${LK.taper(pts, 22 * sc, 4 * sc, 8 * sc, 1 + j)}" fill="${LK.M.steam}" opacity="${(0.75 * a).toFixed(2)}"/>`; }).join("");
+// scale the hearthIron view's own two steam ribbons by a (Sol 10: no steam until the shells are on the fire)
+const steamK = (svg, a) => { const c = LK.M.steam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return svg.replace(new RegExp(`(<path d="[^"]*" fill="${c}" opacity=")([0-9.]+)("/>)`, "g"), (m, p1, o, p3) => a <= 0 ? "" : p1 + (+o * a).toFixed(2) + p3); };
+
 export const shots = [];
 const push = (s) => shots.push(s);
 
@@ -62,7 +68,7 @@ push({ id: "16", at: 43.53, end: 46.50, cap: cap(680, 170, 680, "Then one night|
     const lie = CP.pose("mother", "bed_lie", T), sit = CP.pose("mother", "bed_sit_up", T); lie.legs = LEGS16; sit.legs = LEGS16;
     const p = K.mixPose(lie, sit, w);
     p.expr = { ...p.expr, open: E((u - 1.9) / 0.1) };
-    p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) + 40 * E((u - 2.1) / 0.5) };
+    p.head = { ...p.head, tilt: (p.head?.tilt ?? 0) + 12 * (1 - w), yaw: (p.head?.yaw ?? 0) + 40 * E((u - 2.1) / 0.5) };
     const a0 = { x: PEL, y: BED.y, u: BED.u }, jj = headOf("mother", "MK", p, { ...a0, owner: "probe" }, T), a = { ...a0, y: BED.y + (BED.y - jj.pelvis[1]) };   // pelvis ON the quilt top y 800 (spec contacts line)
     const J = headOf("mother", "MK", p, { ...a, owner: "probe" }, T), top = BED.y - 36, hl = headOf("mother", "MK", lie, { ...a, owner: "probe" }, T).head, hs = U16 / 6;
     const hd = 60 * hs;
@@ -124,7 +130,8 @@ push({ id: "19b", at: 54.35, end: 55.88, cap: cap(540, 420, 900),
   } });
 
 // ====================================================================== SHOT 20 (L16): halfDoor, the wise woman: make it talk
-const cradle20 = () => CS.prop("cradle", 210, 1900, 8.5, {}, 0);
+// Sol 8: the changeling asleep in the cradle (back, the clipped bonnet + face + collar, front); breathing comes from t
+const cradle20 = (K, T) => CS.prop("cradle", 210, 1900, 8.5, { part: "back" }, T) + K.clipY("cl20", 1738, CC.changeling({ x: 210, y: 1900 - 40 * 8.5, k: 0.89, pose: "lie", face: "sleep", light: "moon", t: T })) + CS.prop("cradle", 210, 1900, 8.5, { part: "front" }, T);
 const WISE = { x: 420, y: 1805, u: 8.5 };
 push({ id: "20", at: 55.88, end: 59.56, cap: cap(540, 320, 900, "The wise woman said:|you can't be sure.|Make it talk."),
   cam: (u) => { const w = u / 3.68; return { z: 1 + 0.10 * w, cx: 540 + 20 * w, cy: 960 - 60 * w }; },
@@ -136,7 +143,7 @@ push({ id: "20", at: 55.88, end: 59.56, cap: cap(540, 320, 900, "The wise woman 
       people: () => person(K, "mother", "stand", "WW", { x: 820, y: 1900, u: 8.5, yaw: -90 }, { edit: (p) => {
         p.hands.R = { ...p.hands.R, at: [-4, 128, 14], pose: "palm" }; delete p.hands.R.px;
         p.expr = { ...p.expr, brow: 0.5 }; p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 8 * nodW }; } }),
-      opts: { cradle: () => CS.prop("cradle", 210, 1900, 8.5, {}, T) } });
+      opts: { cradle: () => cradle20(K, T) } });
   } });
 
 // ====================================================================== SHOT 21a / 21b (L17): the egg test
@@ -168,61 +175,84 @@ const HOB = CS.view("hearthIron", 0, {}).at.hob1, PLATE = [HOB.x, HOB.y - 9 * 9.
 const shells22 = (n, T) => CS.prop("eggshells", PLATE[0], PLATE[1], 9.5, { count: n }, T);
 // an eggshell half: its centre on a hand grip (rot 180 = the upper half, rim to rim)
 const half = (g, k, rot, T) => `<g transform="translate(${g[0].toFixed(1)} ${g[1].toFixed(1)}) rotate(${rot})">${CS.prop("eggshell", 0, 1.8 * k, k, {}, T)}</g>`;
+// Sol 10: the plate starts EMPTY; she cracks one egg and sets its halves down (u 1.3, 1.8); then the row fills to 12 (a clip that grows from the middle out, u 1.85-2.1). Steam only once a half is on the fire (u 1.3 -> 2.1).
+const row22 = (n, T, f) => { const w = 700 * f, c = PLATE[0]; return n <= 0 ? shells22(0, T) : `<clipPath id="cl22r"><rect x="${(c - w).toFixed(0)}" y="0" width="${(2 * w).toFixed(0)}" height="1920"/></clipPath>` + shells22(0, T) + `<g clip-path="url(#cl22r)">${shells22(12, T)}</g>`; };
 push({ id: "22a", at: 63.82, end: 65.94, cap: cap(540, 170, 900, "She set|twelve eggshells|on the fire...|and the open scissors|in the coals."),
   cam: (u) => { const w = u / 2.12; return { z: 1.15 + 0.10 * w, cx: 610 + 30 * w, cy: 900 - 20 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, k = 6.6, a = { x: 760, y: 1452, u: k }, n = u < 1.6 ? 10 : u < 2.0 ? 11 : 12;
+    const { K } = x, T = x.t, E = K.E, k = 6.6, a = { x: 760, y: 1452, u: k }, fill = E((u - 1.85) / 0.25);
     const jb = headOf("mother", "IR", CP.pose("mother", "crack_egg", T), { ...a, owner: "probe" }, T), apart = 3 * k * E((u - 0.3) / 0.15);   // hands apart 0 -> 6 u (3 u each)
-    const L0 = [jb.gripL[0] + apart, jb.gripL[1]], R0 = [jb.gripR[0] - apart, jb.gripR[1]], tri = (v) => E(1 - Math.abs(2 * K.clamp(v) - 1));   // out and back
+    const mx = (jb.gripL[0] + jb.gripR[0]) / 2, my = (jb.gripL[1] + jb.gripR[1]) / 2, sg = Math.sign(jb.gripL[0] - jb.gripR[0]) || 1, L0 = [mx + sg * (8 + apart), my], R0 = [mx - sg * (8 + apart), my]   /* Sol 10: the egg sits between the hands (8 px each side), no 45 px gap */, tri = (v) => E(1 - Math.abs(2 * K.clamp(v) - 1));   // out and back
     const to = (p0, p1, s) => [p0[0] + (p1[0] - p0[0]) * s, p0[1] + (p1[1] - p0[1]) * s];
     const R = u >= 1.0 && u < 1.6 ? to(R0, GRID, tri((u - 1.0) / 0.6)) : R0, L = u >= 1.6 && u < 2.0 ? to(L0, GRID2, tri((u - 1.6) / 0.4)) : L0;
     const rHalf = u < 1.3, lHalf = u < 1.8;   // each half is let go at the turning point of its hand
     const pose = CP.pose("mother", "crack_egg", T); setPx(pose, "L", L); setPx(pose, "R", R); pose.head = { ...pose.head, nod: (pose.head?.nod ?? 0) + 20 * E((u - 0.2) / 0.4) };   // head turned down to her hands
-    const body = person(K, "mother", "crack_egg", "IR", a, { pose, held: false });
+    // Sol 11: from u 1.6 (her right hand is free) the scissors are already in it, so the cut to 22b is a new framing, not a new prop
+    const body = person(K, "mother", "crack_egg", "IR", a, { pose, held: false, holds: u >= 1.6 ? [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] : [] });
     let hold = "";
     if (u < 0.3) { const q = heldProp({ id: "egg", hand: { grip: [(L[0] + R[0]) / 2, (L[1] + R[1]) / 2], ang: 0 }, by: ["mother-crack_egg.L", "mother-crack_egg.R"], grip: [0, -2.15], k, turn: false }); hold = CS.prop("egg", q.x, q.y, k, {}, T); }
     else { if (lHalf) hold += half(L, k, 0, T); if (rHalf) hold += half(R, k, 180, T);
-      if (!rHalf && u < 1.6) hold += half(GRID, 9.5, 0, T); if (!lHalf && u < 2.0) hold += half(GRID2, 9.5, 0, T); }
-    return CS.view("hearthIron", T, { ...HI, people: () => body, over: () => hold + shells22(n, T) }).svg;
+      if (!rHalf) hold += half(GRID, 9.5, 0, T); if (!lHalf) hold += half(GRID2, 9.5, 0, T); }
+    return steamK(CS.view("hearthIron", T, { ...HI, people: () => body, over: () => hold + row22(fill > 0 ? 12 : 0, T, fill) }).svg, E((u - 1.3) / 0.8));
   } });
 
 push({ id: "22b", at: 65.94, end: 67.52, cap: cap(540, 420, 900),
-  cam: (u) => { const w = u / 1.58; return { z: 1 + 0.12 * w, cx: 540 + 20 * w, cy: 960 + 20 * w }; },
+  cam: (u) => { const w = u / 1.58; return { z: 1.65 + 0.10 * w, cx: 640 - 20 * w, cy: 1060 + 10 * w }; },   // Sol 11: closer + lower than 22a (her hands + the coals), a real cut
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, at = CS.view("hearthIron", T, {}).at, C0 = [at.coals.x, at.coals.y], a = { x: 820, y: 1452, u: 6.6, yaw: -80 };
-    const kk = E(u / 1.2), p = CP.pose("mother", "lay_in_coals", T, { k: kk }), j0 = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).gripR, w = E((u - 0.6) / 0.6);
-    setPx(p, "R", [j0[0] + (C0[0] - j0[0]) * w, j0[1] + (C0[1] - j0[1]) * w]);
-    return CS.view("hearthIron", T, { ...HI, people: () => person(K, "mother", "lay_in_coals", "IR", a, { pose: p, held: false, holds: [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] }), behind: () => shells22(12, T) }).svg;   // plate behind her (her head must not be crossed)
+    const { K } = x, T = x.t, E = K.E, at = CS.view("hearthIron", T, {}).at, C0 = [at.coals.x, at.coals.y], a = { x: 960, y: 1640, u: 6.6, yaw: -80 };
+    const kk = E(u / 1.2), p = CP.pose("mother", "lay_in_coals", T, { k: kk }), j0 = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).gripR, w = E((u - 0.2) / 1.0), rel = u >= 1.25;
+    // Sol 12: the hand travels LOW (it dips 70 px below the straight line, well under her chin) and lets go at u 1.25 above the bed; the open scissors then lie in the coals (the view's iron)
+    const hd = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).head, lowY = Math.max(j0[1], hd[1] + 190), s1 = E(w / 0.65), s2 = E((w - 0.55) / 0.45);   // low leg first (x toward the coals at lowY, 190 px under the head centre), then up to C0 left of her face
+    setPx(p, "R", [j0[0] + (C0[0] - j0[0]) * s1, (j0[1] + (lowY - j0[1]) * E(w / 0.3)) + (C0[1] - lowY) * s2]);
+    return CS.view("hearthIron", T, { ...HI, ...(rel ? { heat: 22, ironAt: { x: C0[0], y: C0[1] } } : {}), people: () => person(K, "mother", "lay_in_coals", "IR", a, { pose: p, held: false, holds: rel ? [] : [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] }), behind: () => shells22(12, T) }).svg;   // plate behind her (her head must not be crossed)
   } });
 
+// ====================================================================== 22c / 23: the cradle (hoodOpen is passed; hearthCradle must read it, see the report), steam over the shells in every shot (Sol 14)
+const STEAM_X = [330, 560, 790], steamC = (T) => steamAt(T, STEAM_X, 1590, 2.2, 1);
 push({ id: "22c", at: 67.52, end: 68.25, cap: cap(540, 420, 900), cam: () => ({ z: 1.25, cx: 640, cy: 1100 }),
   fn: (u, x) => {
     const { K } = x, T = x.t, rock = u < 0.6 ? 3 * Math.sin(Math.PI * u / 0.6) : 0;
-    return CS.view("hearthCradle", T, { threat: 0.7, candle: 0.3, thread: false, rock,
+    return CS.view("hearthCradle", T, { threat: 0.7, candle: 0.3, thread: false, rock, hoodOpen: 8 / 8 * K.E((u - 0.2) / 0.5),   // Sol 13: 0 -> 8 deg, eased, from 0.2 s in
+      over: () => steamC(T),
       cradleIn: () => K.clipY("cl22", 1247, CC.changeling({ x: 640, y: 1408 - 40 * 11.5, k: 1.20, pose: "lie", face: "sleep", headTurn: -0.8, light: "fire", t: T })) }).svg;
   } });
 
 // ====================================================================== SHOT 23 (L19): the baby sat up
+// Sol 15: starts on 22c's last frame (sleeping face, same height, headTurn -0.8); u 0.15-0.65 the eyes open and the glare grows; Sol 16: from u 0.8 a real sit-up over 1.3 s:
+// the hands push on the rim first (crouch 1 -> 0), the torso pivots up from the hips (the whole figure turns about the hips, an arc), the head lags (turns back) and then leads.
 push({ id: "23", at: 68.25, end: 70.91, cap: cap(540, 330, 900, "The baby sat up."),
   cam: (u, x) => { const w = x.K.E(u / 2.66); return { z: 1 + 0.15 * w, cx: 540 + 60 * w, cy: 960 - 100 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, Y = 1060 + (695 - 1060) * E((u - 0.3) / 1.7);
-    K.face(640, Y, 125);
-    return CS.view("hearthCradle", T, { threat: 0.7, candle: 0.5, thread: false,
-      cradleIn: () => K.clipY("cl23", 1247, CC.changeling({ x: 640, y: Y, k: 1.20, pose: "sit_up", face: "stare", eyeLook: [0.3, 0.7], light: "fire", t: T })) }).svg;
+    const { K } = x, T = x.t, E = K.E, wk = E((u - 0.15) / 0.5), r = K.clamp((u - 0.8) / 1.3), w = E(r), Y = 948 + (695 - 948) * w, HIP = [640, 1330];
+    const al = 16 * Math.sin(Math.PI * w) * (1 - 0.25 * w), sn = (v) => Math.sin(Math.PI * K.clamp(v));
+    const hr = -16 * sn(r / 0.6) + 9 * sn((r - 0.45) / 0.55), cr = 1 - E((u - 0.8) / 0.45) * 0.0 - E((r - 0.15) / 0.7);   // head lag then lead; the hands let go of the rim over r 0.15-0.85
+    const hx = HIP[0] - (Y - HIP[1]) * Math.sin(al * Math.PI / 180), hy = HIP[1] + (Y - HIP[1]) * Math.cos(al * Math.PI / 180);
+    K.face(hx, hy, 125);
+    const up = u >= 0.65, cc = CC.changeling({ x: 640, y: Y, k: 1.20, pose: "sit_up", face: up ? "stare" : "sleep", wake: up ? 0 : wk, crouch: Math.max(0, cr), headTurn: -0.8 * (1 - E((u - 0.15) / 0.6)), headRot: hr, eyeLook: [0.3, 0.7], light: "fire", t: T });
+    return CS.view("hearthCradle", T, { threat: 0.7, candle: 0.5, thread: false, hoodOpen: 1, over: () => steamC(T),
+      cradleIn: () => K.clipY("cl23", 1247, `<g transform="rotate(${al.toFixed(2)} ${HIP[0]} ${HIP[1]})">${cc}</g>`) }).svg;
   } });
 
 // ====================================================================== SHOT 24a / 24b (L20): the changeling talks and cackles
-const talkAt = (K, T) => {   // M2: the mouth opens on each spoken word of L20 (word times + 0.15, 0.6 x the word's length), full from u 4.91 (the cackle)
-  const us = T - 70.91; if (us >= 4.91) return 1;
-  for (const [, s0, s1] of K.LINE.L20.words) { const a = s0 + 0.15, b = a + 0.6 * (s1 - s0); if (T >= a && T < b) return Math.sin(Math.PI * (T - a) / (b - a)); }
-  return 0;
+// Sol 18: the mouth follows the voice (L20 words json): each word = syllable pulses (vowel groups of the word, a word-hashed height 0.55-1), laugh bursts (uneven) between and after the words
+// shake the shoulders (each side its own phase), clutch the hands and tip the head back; non-repeating. Sol 19: the last 0.3 s the laugh closes to a grin (24b's last frame = shot 25's first).
+const BURSTS = [[72.38, 0.34, 0.7], [73.43, 0.46, 1], [74.52, 0.2, 0.55], [74.72, 0.16, 0.6], [75.02, 0.3, 0.8], [75.83, 0.62, 1]];   // [start, length, strength] T (1x): the pauses and the end
+const hsh = (i) => { const q = Math.sin(i * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); };
+const sylls = (w) => Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, "").replace(/e$/, "").match(/[aeiouy]+/g) || []).length);
+const burst = (T) => { let b = 0; for (const [s0, d, a] of BURSTS) if (T >= s0 && T < s0 + d) b = Math.max(b, a * Math.sin(Math.PI * (T - s0) / d) ** 0.7); return b; };
+const talkAt = (K, T) => {
+  if (T >= 75.83) { const q = (T - 75.83) / 0.19; return 0.55 + 0.45 * Math.abs(Math.sin(q * 5.3 + 0.4)) * (1 - 0.3 * Math.sin(q * 11)); }   // the laugh itself: open wide, uneven
+  let v = 0;
+  K.LINE.L20.words.forEach(([wd, s0, s1], i) => { const a = s0 + 0.12, b = Math.min(s1 + 0.1, s0 + 0.12 + 0.16 * sylls(wd) + 0.2), n = sylls(wd); if (T >= a && T < b) { const q = (T - a) / (b - a) * n, f = q - Math.floor(q); v = Math.max(v, (0.55 + 0.45 * hsh(i * 3 + Math.floor(q))) * Math.sin(Math.PI * f) ** 0.8); } });
+  return Math.max(v, 0.35 * burst(T) * (0.6 + 0.4 * Math.sin(T * 31)));
 };
 const s24 = (u, x) => {
-  const { K } = x, T = x.t, us = T - 70.91, look = T < 73.89 ? [-0.5, 0] : [0, 0];
+  const { K } = x, T = x.t, us = T - 70.91, look = T < 73.89 ? [-0.5, 0] : [0, 0], b = burst(T), end = K.E((T - 76.02) / 0.26);   // end 0 -> 1 over the last 0.3 s
+  const sh = [(0.5 + 0.5 * Math.sin(T * 47 + 0.7)) * 9 * b, (0.5 + 0.5 * Math.sin(T * 41 + 2.4)) * 9 * b];
   K.face(540, 935, 150);
-  return CS.view("cradleNight", T, { light: "IR", threat: 0.7, fire: 0.15, thread: false, fingers: 0,
-    cradleIn: () => K.clipY("cl24", 1730, CC.changeling({ x: 540, y: 935, k: 1.5, pose: "sit_up", light: "fire", t: T, eyeLook: look, ...CC.cackle(us), talk: talkAt(K, T) })) }).svg;
+  const tip = (0.25 + 0.75 * b) * (1 - end), grin = end > 0.55;
+  const cc = CC.changeling({ x: 540, y: 935, k: 1.5, pose: "sit_up", light: "fire", t: T, eyeLook: look, face: end > 0 ? "grin" : "cackle", eyes: end > 0 && end < 0.85 ? "cackle" : undefined, tip, shake: 0, neck: true, shoulderDy: sh, clutch: 0.35 + 0.6 * b, curl: 0.3 + 0.6 * b, talk: end > 0 ? talkAt(K, T) * (1 - end) : talkAt(K, T) });
+  return CS.view("cradleNight", T, { light: "IR", threat: 0.7, fire: 0.15, thread: false, fingers: 0, cradleIn: () => K.clipY("cl24", 1730, cc) }).svg;
 };
 push({ id: "24a", at: 70.91, end: 73.89, fn: s24, cap: cap(540, 330, 900, "Fifteen hundred years|I've been in this world...|and I never saw|a brewery of eggshells!"),
   cam: (u) => { const w = u / 2.98; return { z: 1.50 + 0.10 * w, cx: 540, cy: 935 - 10 * w }; } });

@@ -350,7 +350,7 @@ function hearthCradle(t = 0, opts = {}) {
   let eg = ""; if (opts.shells !== false) { for (let i = 0; i < 5; i++) eg += shell(300 + i * 200, 1612, 130, 90, 20 + i); for (let i = 0; i < 5; i++) eg += shell(398 + i * 200, 1678, 134, 94, 30 + i); }
   const candle = opts.candle === false ? "" : CS.prop("candle", 82, 1596, 13.5, { burn: opts.candle ?? 0.5, flame: 1 }, t);
   // cradle (one design everywhere), the thread + iron if asked
-  const cst = { thread: !!opts.thread, turn: opts.turn ?? 0, heat: opts.heat ?? 0, rock: Math.sin(t * 2.1) * (opts.rock ?? 0), warm: 0.5, hood: true, tl: opts.tl ?? 0, knot: opts.knot ?? 0 };
+  const cst = { thread: !!opts.thread, turn: opts.turn ?? 0, heat: opts.heat ?? 0, rock: Math.sin(t * 2.1) * (opts.rock ?? 0), warm: 0.5, hood: true, tl: opts.tl ?? 0, knot: opts.knot ?? 0, hoodOpen: opts.hoodOpen ?? 0 };
   const cb = CS.prop("cradle", CR.x, CR.y, CR.k, { ...cst, part: "back" }, t), cf = CS.prop("cradle", CR.x, CR.y, CR.k, { ...cst, part: "front" }, t);
   // light (screen): the fire off page left, the candle, the moon from W1
   let L = LK.lightBlobs(0, 1100, [520, 340, 200].map((r) => r * fw), M.fireIR, [0.07, 0.11, 0.17], 5, 1);

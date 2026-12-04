@@ -53,6 +53,7 @@ const sm = (pts, closed = true, ten = 0.5) => LK.smoothPath(pts, closed, ten);
 const poly = (pts) => "M" + pts.map(P2).join("L") + "Z";
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, s) => [a[0] * s, a[1] * s];
 const rot2 = (p, deg) => { const a = deg * D2R, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+const unit2 = (a) => { const m = Math.hypot(a[0], a[1]) || 1; return [a[0] / m, a[1] / m]; };
 const sstep = (a, b, x) => ease(clamp((x - a) / (b - a || 1e-6), 0, 1));
 let CID = 0;
 export const resetIds = () => { CID = 0; };
@@ -230,13 +231,16 @@ function face(o, iw) {
   let s = ear(-1, iw, turn > 0 ? 1 - turn * 0.4 : 1) + ear(1, iw, turn < 0 ? 1 + turn * 0.4 : 1);
   s += painted(faceOutline(jaw), M.chSkin, M.chSkinS, side, 18, iw, 61, ex);
   if (fc === "stare" && o.grinMix != null && o.grinMix > 0) { const m = clamp(o.grinMix, 0, 1); s += `<g opacity="${f1((1 - m) * 100) / 100}">${wrinkles("stare", fx, iw, jaw)}</g><g opacity="${f1(m * 100) / 100}">${wrinkles("grin", fx, iw, jaw)}</g>`; }   // Sol fix 1: frown -> grin eased
+  else if (fc === "sleep" && (o.wake ?? 0) > 0) { const m = clamp(o.wake, 0, 1); s += `<g opacity="${f1((1 - m) * 100) / 100}">${wrinkles("sleep", fx, iw, jaw)}</g><g opacity="${f1(m * 100) / 100}">${wrinkles("stare", fx, iw, jaw)}</g>`; }   // Sol P2 item 15 (opt-in): o.wake 0..1 = the sleeping face wakes into the glare
   else s += wrinkles(fc, fx, iw, jaw);
   s += `<g transform="translate(0 ${f1(-5 * jaw)})">${nose(fx, iw)}</g>`;
   const ey = -9 + (fc === "jaw" ? -14 * jaw : 0) + (fc === "cackle" ? -4 : 0), blink = o.blink ?? 0;
   const stE = o.eyes && EYES[o.eyes] ? EYES[o.eyes] : st;   // Sol fix 20: o.eyes = another face's eyes on this face (e.g. the sleeping face with the yellow flash eyes)
-  for (const sx of [-1, 1]) s += eye([fx + sx * EYE_DX, ey], blink > 0.5 ? EYES.sleep : stE, o, iw, sx);
+  const ew = fc === "sleep" && (o.wake ?? 0) > 0 ? clamp((o.wake - 0.15) / 0.7, 0, 1) : -1, wkE = ew > 0.04 ? { ...EYES.stare, h: 2 + 14 * ew, pr: 5.3 * (0.5 + 0.5 * ew) } : null;
+  for (const sx of [-1, 1]) s += eye([fx + sx * EYE_DX, ey], blink > 0.5 ? EYES.sleep : wkE ?? stE, o, iw, sx);
   if (fc === "stare" && o.grinMix != null && o.grinMix > 0) { const m = clamp(o.grinMix, 0, 1), c = 59 - lerp(0, 0, m), x0 = lerp(27, 63, m), y0 = lerp(69, c, m), yc = lerp(62, 75, m);   // the stare mouth line widens + corners lift to the grin line
     s += `<g opacity="${f1((1 - m) * 100) / 100}">${mouth(fc, fx, { ...o, grinMix: 0 }, iw)}</g>` + line(`M${f1(fx - x0)},${f1(y0)} Q${f1(fx)},${f1(yc)} ${f1(fx + x0)},${f1(y0)}`, INK, iw * 0.8) + [-1, 1].map((sx) => line(`M${f1(fx + sx * x0)},${f1(y0)} q${f1(sx * 5)},-1 ${f1(sx * 7)},${f1(-8 * m)}`, INK, iw * 0.55, m)).join(""); }
+  else if (fc === "sleep" && (o.wake ?? 0) > 0) { const m = clamp(o.wake, 0, 1); s += `<g opacity="${f1((1 - m) * 100) / 100}">${mouth("sleep", fx, o, iw)}</g><g opacity="${f1(m * 100) / 100}">${mouth("stare", fx, o, iw)}</g>`; }
   else s += mouth(fc, fx, o, iw);
   return s;
 }
@@ -396,6 +400,8 @@ function poseSpec(o) {
     S.arms = [-1, 1].map((sx, i) => { const ph = ((((o.t ?? 0) - lag[i]) * 3) % 1 + 1) % 1, dn = (o.fistBeat ?? 1) * amp[i] * 46 * (ph < 0.3 ? ease(ph / 0.3) : ease(1 - (ph - 0.3) / 0.7)) + hh[i];
       return { sh: [sx * 125, 190], fore: [sx * 246, 200 + dn * 0.55], wr: [sx * 206, 62 + dn], ang: 180 - sx * 10, sx: i ? -1 : 1, fist: 1, front: 1, len: 125 }; });
   }
+  if (o.shoulderDy || o.clutch) { const dy = o.shoulderDy ?? [0, 0], cl = clamp(o.clutch ?? 0, 0, 1);   // Sol P2 item 18 (opt-in): each shoulder bobs dy[i] model px (the sleeve + hand follow, hands bounce 1.5x), clutch 0..1 pulls the hands in and up
+    S.arms = S.arms.map((a, i) => { const sx = i ? 1 : -1; return { ...a, sh: [a.sh[0], a.sh[1] + dy[i]], wr: [a.wr[0] - sx * 26 * cl, a.wr[1] + dy[i] * 1.5 - 18 * cl] }; }); }
   return S;
 }
 
@@ -411,13 +417,14 @@ function changelingRaw(o = {}) {
   const off = [o.dx ?? 0, o.dy ?? 0], tip = o.tip ?? 0, shake = o.shake ?? 0, owner = o.owner || "changeling";
   const X = (p) => [X0 + fl * (p[0] + off[0]) * k, Y0 + (p[1] + off[1]) * k];             // model -> screen (no body rotation)
   const NECK = [0, 105], bodyR = (p) => add(NECK, rot2(sub(p, NECK), sp.bodyRot));       // body-frame point after the body rotation
-  const headC = add(sp.headAt, [0, -tip * 14 + sp.breath * 0.4]), hRot = sp.headRot - tip * 14 * fl;
+  const headC = add(sp.headAt, [0, -tip * 14 + sp.breath * 0.4 + (o.neck ? 10 + tip * 14 : 0)]), hRot = sp.headRot - tip * 14 * fl;
   const hu = sm1 < 0.5 ? 0 : clamp((sm1 - 0.5) / 0.35, 0, 1);                              // body fade-out in phase B
   const oh = sp.crawl ? { ...o, headTurn: o.headTurn ?? 1 } : o;                           // the crawler's head is 3/4 toward its target
   let body = "";
   let g = "";
   const hx = o.hipDx ?? 0, hy = o.hipDy ?? 0; let legsOnly = "";   // hipDx / hipDy (Sol P2 fix 6, opt-in): the body (gown, arms, head) shifts over the standing foot and bobs down on a landing while the legs stay planted
   if (sp.legs) { const L2 = (o.shadow === false ? "" : path(sm(ell([14, 624], 150, 20, 18)), M.cradleSh, { op: 0.75 })) + leg(1, o.liftL ?? 0, o.toeL ?? 0, iw) + leg(-1, o.liftR ?? 0, o.toeR ?? 0, iw); if (hx || hy) legsOnly = `<g transform="rotate(${f1(sp.bodyRot)} ${NECK[0]} ${NECK[1]})">${L2}</g>`; else g += L2; }   // dancer's left leg = screen right
+  if (o.neck && !sp.crawl) g += path(poly([[-40, 56], [40, 56], [50, 120], [-50, 120]]), M.chSkinS, { s: INK, w: iw });   // the neck behind the collar (opt-in)
   g += sp.crawl ? crawlBody(o, iw, side) : `<g transform="translate(0 105) scale(${f1(1000 + sp.breath * 4) / 1000} ${f1(1000 + sp.breath * 5) / 1000}) translate(0 -105)">` + gown({ ...o, hem: o.hem ?? 0 }, iw, side) + `</g>`;
   // arms: sleeves in the body frame; forearms + hands in model space (hands are logged)
   const armSvg = sp.arms.map((a, i) => {
@@ -444,6 +451,24 @@ function changelingRaw(o = {}) {
     body += `<clipPath id="${id}"><rect x="-700" y="${f1(cut)}" width="1400" height="1400"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:color"><g transform="rotate(${f1(sp.bodyRot)} 0 105)">${path(sm(gownPts(o), true, 0.4), M.chTeeth)}</g>${sp.arms.map((a) => path(sm(ell(a.world ? bodyR(a.sh) : a.sh, 60, 56, 12)), M.chTeeth) + path(sm(ell(a.wr, 50, 90, 12).map((p) => add(a.wr, rot2(sub(p, a.wr), a.ang)).map((v, j) => v + (j ? 70 : 0)))), M.chTeeth)).join("")}</g>`; }
   // head group
   const hg = (parts, extraY = 0) => `<g transform="translate(${f1(headC[0])} ${f1(headC[1] + extraY)}) rotate(${f1(hRot)})">${head(oh, iw, parts)}</g>`;
+  const dsv = clamp(o.dissolve ?? 0, 0, 1);
+  if (dsv > 0) {   // Sol P3 item 7: o.dissolve 0..1 = the whole body turns to smoke from the EDGES IN (a radial mask shrinks on the face centre); the face features stay until the mask reaches them
+    // (jaw stays open), the smoke streams out of the body toward o.smokeTo in ONE piece (no separate strip), the bonnet stays solid and drops last (o.bonnetDrop, o.bonnetDropX model px, from dissolve .78)
+    const id = nid(), mk = nid(), to = o.smokeTo || [-420, 260], Cc = [0, 60], R = lerp(640, 0, ease(clamp(dsv / 0.8, 0, 1))), dr = ease(clamp((dsv - 0.78) / 0.22, 0, 1));
+    const tf2 = `translate(${f1(X0 + fl * off[0] * k)} ${f1(Y0 + off[1] * k)}) scale(${f1(fl * k * 1000) / 1000} ${f1(k * 1000) / 1000})`;
+    const defs = `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${Cc[0]}" cy="${Cc[1]}" r="${f1(Math.max(R, 1))}"><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${mk}" maskUnits="userSpaceOnUse" x="-900" y="-500" width="1800" height="1500"><rect x="-900" y="-500" width="1800" height="1500" fill="url(#${id})"/></mask>`;
+    const dir = unit2(sub(to, Cc)), nrm = [-dir[1], dir[0]], dist = Math.hypot(to[0] - Cc[0], to[1] - Cc[1]), t0 = o.t ?? 0, sp0 = ease(clamp(dsv * 1.1, 0, 1)), reach = (0.25 + 0.75 * sp0) * dist * 0.55;
+    const strm = []; for (let i = 0; i <= 12; i++) { const v = i / 12, w = Math.sin(v * 6 + t0 * 3 + dsv * 4) * 26 * (0.3 + v); strm.push([Cc[0] + dir[0] * reach * v + nrm[0] * w, Cc[1] + dir[1] * reach * v + nrm[1] * w - Math.sin(v * Math.PI) * 40 * sp0]); }
+    let smk = path(LK.taper(strm, 230 * Math.min(1, dsv * 2.2) + 20, 40, 20, 3), M.ironColdS, { op: 0.85 * Math.min(1, dsv * 3) }) + path(LK.taper(strm, 140 * Math.min(1, dsv * 2.2), 26, 14, 4), M.chTeeth, { op: 0.8 * Math.min(1, dsv * 3) });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.4, rr = R * (0.8 + 0.25 * Math.sin(i * 2.1)), v = 0.35 + 0.65 * ((i * 0.37 + dsv * 0.9) % 1), px = Cc[0] + Math.cos(a) * rr + dir[0] * reach * v * 0.5, py = Cc[1] + Math.sin(a) * rr * 0.9 + dir[1] * reach * v * 0.5 - 40 * dsv;
+      smk += path(sm(ell([px, py], 34 + 22 * Math.sin(i * 1.7 + 1), 30, 10)), i % 2 ? M.chTeeth : M.ironColdS, { op: 0.55 * clamp(dsv * 4, 0, 1) * (1 - 0.5 * v) }); }
+    const hd = (parts) => `<g transform="translate(${f1(headC[0])} ${f1(headC[1])}) rotate(${f1(hRot)})">${head(oh, iw, parts)}</g>`;
+    const bon = (parts) => `<g transform="translate(${f1((o.bonnetDropX ?? 0) * dr)} ${f1(dr * (o.bonnetDrop ?? 330))}) rotate(${f1(dr * 18)} ${f1(headC[0])} ${f1(headC[1])})">${hd(parts)}</g>`;
+    const hp = [lerp(headC[0], strm[Math.min(12, Math.round(12 * clamp((dsv - 0.7) / 0.3, 0, 1) * 0.5))][0], clamp((dsv - 0.7) / 0.3, 0, 1)), lerp(headC[1] - 9, strm[Math.min(12, Math.round(12 * clamp((dsv - 0.7) / 0.3, 0, 1) * 0.5))][1], clamp((dsv - 0.7) / 0.3, 0, 1))];
+    let eyes = ""; if (dsv > 0.55) for (const sx of [-1, 1]) eyes += `<ellipse cx="${f1(hp[0] + sx * 55 * (1 - 0.6 * clamp((dsv - 0.7) / 0.3, 0, 1)))}" cy="${f1(hp[1])}" rx="${f1(lerp(30, 15, clamp((dsv - 0.7) / 0.3, 0, 1)))}" ry="${f1(lerp(14, 6, clamp((dsv - 0.7) / 0.3, 0, 1)))}" fill="${M.chEye}" opacity="${f1(clamp((dsv - 0.55) * 6, 0, 1) * 100) / 100}"/>`;
+    const fig2 = `<defs>${defs}</defs><g mask="url(#${mk})">${body}</g>${bon({ back: 1, face: 0, front: 0 })}<g mask="url(#${mk})">${hd({ back: 0, face: 1, front: 0 })}</g>${bon({ back: 0, face: 0, front: 1 })}${smk}${dsv > 0.7 ? eyes : ""}`;
+    return `<g transform="${tf2}">${fig2}</g>`;
+  }
   let fig = "";
   if (hu < 1) { fig += `<g opacity="${f1((1 - hu) * 100) / 100}">${body}${hg({ back: 1, face: 1, front: 0 })}${sm1 < 0.5 ? hg({ back: 0, face: 0, front: 1 }) : ""}</g>`;
     if (sm1 > 0.15) { const id = nid(), cut = lerp(600, -110, clamp(sm1 / 0.5, 0, 1)); fig += `<clipPath id="${id}"><rect x="-700" y="${f1(cut)}" width="1400" height="1400"/></clipPath>`; } }
@@ -451,7 +476,7 @@ function changelingRaw(o = {}) {
     const to = o.smokeTo || [-420, 260], u = clamp((sm1 - 0.5) / 0.5, 0, 1), headP = [lerp(headC[0], to[0], ease(u)), lerp(headC[1], to[1], ease(u)) - Math.sin(u * Math.PI) * 120];
     const pts = []; for (let i = 0; i <= 10; i++) { const v = i / 10; pts.push([lerp(headP[0], lerp(0, to[0], u), v) + Math.sin(v * 7 + (o.t ?? 0) * 3) * 22 * (1 - v), lerp(headP[1], lerp(380, to[1] + 80, u), v)]); }
     const drop = sm1 < 0.85 ? 0 : ease((sm1 - 0.85) / 0.15) * (o.bonnetDrop ?? 330);
-    fig += `<g transform="translate(${f1(headC[0])} ${f1(headC[1] + drop)}) rotate(${f1(hRot + drop * 0.04)})">${path(sm(ell([0, 0], 116, 104, 16)), M.linenS)}${head(o, iw, { back: 1, face: 0, front: 1 })}</g>`;
+        if (!o.bonnetGone) fig += `<g transform="translate(${f1(headC[0])} ${f1(headC[1] + drop)}) rotate(${f1(hRot + drop * 0.04)})">${path(sm(ell([0, 0], 116, 104, 16)), M.linenS)}${head(o, iw, { back: 1, face: 0, front: 1 })}</g>`;
     fig += path(LK.taper(pts, 80 * (1 - u * 0.4), 150 * (1 - u), 20, 3), M.ironColdS, { op: 0.9 }) + path(LK.taper(pts, 46 * (1 - u * 0.4), 70 * (1 - u), 10, 4), M.chTeeth, { op: 0.9 })
       + path(LK.taper(pts.slice(0, 6), 18, 4, 0, 5), M.frostG, { op: 0.6 });
     for (const sx of [-1, 1]) fig += `<ellipse cx="${f1(headP[0] + sx * 22)}" cy="${f1(headP[1])}" rx="15" ry="6" fill="${M.chEye}"/><circle cx="${f1(headP[0] + sx * 22)}" cy="${f1(headP[1] + 1)}" r="2.6" fill="${M.chPupil}"/>`;
