@@ -25,7 +25,7 @@ for (const k of ["slim", "slimWoman", "slimChild"]) Object.assign(PROPS[k], { ar
 // the crime look (4 Dec 2026, storyboards/series/crime/malloy/DESIGN-PEOPLE.md s1): 3.5 to 5 head people, one k for everyone. mk args + hunch, then the drawing widths armW, legW, neckW, torsoDepth.
 // mikeBig = the charity coat (shoulders 0.78 half-w, armW 0.48, torsoDepth 0.85). Feet and hands are the sets' own (hand = wrist to fingertip in hh).
 const mkc = (a, w) => ({ ...mk(...a), armW: w[0], legW: w[1], neckW: w[2], torsoDepth: w[3] });
-PROPS.mike = mkc([3.45, 1.2, 0.68, 0.16, 2.28, 2.35, 2.95, 0.55, 0.42, 0.46, 0.42, 0.36, 0.52, 10], [0.36, 0.44, 0.42, 0.7]);
+PROPS.mike = mkc([3.45, 1.2, 0.68, 0.16, 2.14, 2.35, 2.95, 0.48, 0.42, 0.46, 0.42, 0.36, 0.52, 10], [0.33, 0.44, 0.42, 0.78]);   // r2 4 Dec: shoulders sloped (joint 0.21 hh under the neck), narrower, deeper belly
 PROPS.mikeBig = { ...PROPS.mike, sw: 0.78, armW: 0.48, torsoDepth: 0.85 };
 PROPS.tony = mkc([3.7, 1.3, 0.72, 0.16, 2.52, 2.6, 3.2, 0.8, 0.58, 0.52, 0.48, 0.44, 0.55, 0], [0.46, 0.48, 0.52, 0.9]);
 PROPS.red = mkc([4.6, 1.95, 1.05, 0.18, 3.28, 3.35, 4.1, 0.5, 0.36, 0.75, 0.7, 0.38, 0.62, 6], [0.26, 0.32, 0.26, 0.45]);

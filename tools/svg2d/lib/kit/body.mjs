@@ -167,12 +167,13 @@ export function drawFigure(ch, pose, at) {
     let s = "";
     if (sk.hand) s += sk.hand({ ...hookCtx, x: wr_[0], y: wr_[1], ang: hang, scale: handScale, pose: h.pose ?? "open", owner: own, hand: h });
     else s += mittHand({ hand: { x: wr_[0], y: wr_[1] }, ang: hang, scale: handScale, skin: handSkin, pose: h.pose ?? "open", owner: own, headH: k, holds: h.holds, reach: h.reach, touch: h.touch, bar: h.bar });
-    const widthAt = (len) => { const u = len / tot, e = l1 / tot; return u <= e ? aw * (1 + (0.85 - 1) * (u / e)) : aw * (0.85 + (0.7 - 0.85) * ((u - e) / (1 - e))); };
+    const tp = top.taper ?? [1, 0.85, 0.7];   // 4 Dec (Mike r2): a skin may name the sleeve width at the shoulder / elbow / cuff as shares of armW (default 1, 0.85, 0.7) and the shoulder cap radius as a share of armW (top.cap, default 0.6)
+    const widthAt = (len) => { const u = len / tot, e = l1 / tot; return u <= e ? aw * (tp[0] + (tp[1] - tp[0]) * (u / e)) : aw * (tp[1] + (tp[2] - tp[1]) * ((u - e) / (1 - e))); };
     // the sleeve starts 0.15 hh inside the torso toward the neck (marched toward the torso's centre until it is inside the outline), and a cap of radius 0.6 armW sits on the joint: no yaw, twist or roll can open a gap
     const nk = xy(Jp.neck), dn = upv(sh, nk), chestEdge = (q) => (d2(q, sl) <= d2(q, sr) ? sl : sr), cen = [torsoPts.reduce((a, q) => a + q[0], 0) / torsoPts.length, torsoPts.reduce((a, q) => a + q[1], 0) / torsoPts.length];
     let s0 = at2(sh, dn, 0.15 * k); for (let i = 0; i < 12 && !inPoly(s0, torsoPts); i++) s0 = mid(s0, cen, 0.25);
     SHOULDERS.push({ owner: own, p: s0, joint: sh, poly: torsoPts, edge: chestEdge(sh), across: R2, spine: [u1, u2], straight: straight0, k });
-    const capR = aw * 0.6, cap = (col, sd_) => look.shape(Array.from({ length: 12 }, (_, i) => [sh[0] + capR * Math.cos(i * Math.PI / 6), sh[1] + capR * Math.sin(i * Math.PI / 6)]), col, { seed: sd_ });
+    const capR = aw * (top.cap ?? 0.6), cap = (col, sd_) => look.shape(Array.from({ length: 12 }, (_, i) => [sh[0] + capR * Math.cos(i * Math.PI / 6), sh[1] + capR * Math.sin(i * Math.PI / 6)]), col, { seed: sd_ });
     // Sol r2 #38 #40: the sleeve tube starts ON the shoulder joint (inside the cap, no flat end hooks into the chest) and a fill-only disc over its start hides the tube's end edge; s0 stays the logged point inside the torso
     const capFill = (col, sd_) => look.shape(Array.from({ length: 12 }, (_, i) => [sh[0] + capR * 0.97 * Math.cos(i * Math.PI / 6), sh[1] + capR * 0.97 * Math.sin(i * Math.PI / 6)]), col, { seed: sd_, line: false });
     // Sol r2 #45 #47: the elbow is a real hinge: the axis turns TIGHT around the elbow (a point 0.22 of a bone either side of it, so a shallow bend reads as an angle, not a bow) and a round elbow disc (outlined under the tube, fill-only over it) keeps the outer contour round at any bend, even a forearm doubled back along the upper arm

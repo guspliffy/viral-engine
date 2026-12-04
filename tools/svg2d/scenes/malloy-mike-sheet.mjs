@@ -30,11 +30,11 @@ function sheet() {
   // row 2/3: four expression cards (head 195 px: k 195), bust crops
   const KB = 195, card = (id, cx, cy, ch, pose, yaw, extra = {}) => bust("c" + id, cx - 215, cy - 150, 430, 300, fig(ch, pose, cx, cy + 2.95 * KB, KB, yaw, { id }));
   s += card("beam", 251, 870, A, pose0(A, { expr: "beam", head: { yaw: 18, tilt: 4, nod: 8 } }), 25);
-  const pg = pose0(A, { expr: "wake" }); pg.hands = { ...pg.hands, L: { at: [0.62, 2.35, 0.6], elbow: [0.9, 1.95, -0.1], pose: "grip", glass: { w: 72, h: 83, fill: "none" } } };   // the empty tumbler 83 px (Sol), held up at the screen right
+  const pg = pose0(A, { expr: "wake" }); pg.hands = { ...pg.hands, L: { at: [0.52, 2.55, 0.75], elbow: [0.85, 2.0, -0.1], pose: "grip", glass: { w: 150, h: 200, fill: "#F4E3C966" } } };   // the empty tumbler 83 px (Sol), held up at the screen right
   s += card("delight", 720, 870, A, pg, 25);
   s += card("sleep", 251, 1160, A, pose0(A, { expr: { s: "sleep", bubble: 0.8 }, head: { yaw: 10, tilt: 6, nod: 10 } }), 25);
-  // slumped on the bar: head tilted 25 deg, cheek on the bar; the small bar plane at y 1310
-  s += `<clipPath id="cbar"><rect x="470" y="1000" width="560" height="330"/></clipPath><g clip-path="url(#cbar)"><g transform="translate(232 131) scale(0.9)">${stoolShot(7.4, true)}</g></g>`;
+  // slumped on the bar (r2): the head at the standing size (k 195) resting on his crossed arm, hat tipped, the tumbler beside; composed on the card (the kit stool strip keeps the full body)
+  s += slumpCard(470, 1020, 560, 310);
   // lower row: three costumes, boots on y 1855, 425 px tall
   const KC = 113;
   s += sdw(405, 1855, 70, KC) + fig(B, pose0(B), 405, 1855, KC, 0, { id: "cb" });
@@ -43,6 +43,16 @@ function sheet() {
   // mitten studies at x 150: relaxed + open, tumbler grip
   s += mittStudy(150, 1560, "open", null) + mittStudy(150, 1720, "grip", { w: 92, h: 118, fill: "#E9B676" });
   return s;
+}
+function slumpCard(x0, y0, w, h) {
+  const by = y0 + 225, K2 = 195, hx = x0 + 305, hy = y0 + 150;
+  const wood = `<rect x="${x0}" y="${by}" width="${w}" height="${y0 + h - by}" fill="#8A5A3A"/><path d="M${x0},${by} H${x0 + w}" stroke="${INK}" stroke-width="4"/><path d="M${x0 + 30},${by + 26} h110 M${x0 + 220},${by + 40} h90 M${x0 + 380},${by + 22} h120" stroke="#5A3A24" stroke-width="3" stroke-linecap="round"/>`;
+  const back = shape([[x0 - 10, by], [x0 + 20, by - 90], [x0 + 110, by - 150], [x0 + 230, by - 140], [x0 + 300, by - 90], [x0 + 300, by]], MIKE.coat, { seed: 3, w: 6, col: INK }) + shape([[x0 + 150, by - 142], [x0 + 230, by - 140], [x0 + 300, by - 90], [x0 + 300, by], [x0 + 190, by]], MIKE.coatS, { seed: 4, line: false });
+  const arm = shape([[x0 + 150, by - 8], [x0 + 150, by - 78], [x0 + 260, by - 92], [x0 + 400, by - 80], [x0 + 410, by - 8]], MIKE.coat, { seed: 5, w: 6, col: INK }) + shape([[x0 + 400, by - 78], [x0 + 440, by - 70], [x0 + 450, by - 10], [x0 + 410, by - 8]], MIKE.lining, { seed: 6, w: 4, col: INK });
+  const hd = A.skin.head({ x: hx, y: hy, k: K2, yaw: 12, tilt: 78, nod: 0, expr: { s: "sleep", bar: true, bubble: 0 }, blink: 0, talk: 0, owner: "slump" });
+  const mit = mitten({ x: x0 + 238, y: by - 100, ang: -20, scale: 0.4, pose: "relax", skin: MIKE.skin, skinS: MIKE.skinS, line: INK, w: 5, owner: "slump.R" });
+  const glass = `<path d="M${x0 + 490},${by - 82} L${x0 + 546},${by - 82} L${x0 + 540},${by} L${x0 + 496},${by}Z" fill="#F4E3C933" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x0 + 497},${by - 8} H${x0 + 539}" stroke="${INK}" stroke-width="3" opacity="0.5"/>`;
+  return `<clipPath id="cslump"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cslump)">${wood}${back}${arm}${mit}${hd}${glass}</g>`;
 }
 const barPlane = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="26" fill="#8A5A3A"/><path d="M${x},${y} H${x + w}" stroke="${INK}" stroke-width="3"/><path d="M${x},${y + 26} H${x + w}" stroke="${INK}" stroke-width="4"/><path d="M${x + 40},${y + 13} h70 M${x + 190},${y + 9} h60 M${x + 330},${y + 16} h90" stroke="#5A3A24" stroke-width="3" stroke-linecap="round"/>` +
   `<rect x="${x + w - 110}" y="${y - 66}" width="43" height="66" fill="#E9B67655" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
