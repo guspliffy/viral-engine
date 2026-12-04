@@ -1,5 +1,6 @@
 // The Tokoloshe board, PART 3a: shots 25-30 (65.30-80.90 at 1x). Typed from SHOT-SPEC.md PART 3; numbers are the spec's, nothing chosen here. Contract: header of tk.mjs.
 // The spec's `crop` boxes are done by the board camera (z = 1080 / box width, centre = box centre), so figures drawn in uncropped px stay aligned with the view.
+import { logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 export const shots = [];
 const push = (s) => shots.push(s);
 const cap = (x, y, width, ph) => ({ x, y, width, ...(ph ? { ph } : {}) });
@@ -98,7 +99,10 @@ push({ id: "28a", at: 71.30, end: 72.05, cap: cap(540, 340, 940, "And threw it|a
     const kk = u < 0.31 ? lin(u / 0.30) : 1, hp = mir(TP.pose("girl", "throw", T, { k: kk, ground: 0 })), at = { x: 420, y: 1205, u: 4.4, yaw: -70, owner: "girl-throw" };
     const grip = TP.joints(hch, mir(TP.pose("girl", "throw", T, { k: 1, ground: 0 })), at).Jp.gripR;   // release point (k 1)
     let girl = TP.drawFigure(hch, hp, at), stone = "";
-    if (u < 0.31) girl += TP.held(hch, hp, at, { kind: "stone", hand: "R" });
+    if (u < 0.31) {
+      logProp({ id: "stone", at: grip, grip, free: "thrown: the throw swing (k 0 -> 1 in 0.30 s) flings the stone more than 80 px per 1/12 s", state: "full" });   // logged first, so PROP_POP reads it as free
+      girl += TP.held(hch, hp, at, { kind: "stone", hand: "R" });
+    }
     else { const w = lin((u - 0.31) / 0.24), p = mid(grip, [230, 660], w); stone = TP.prop("stone", p[0], p[1], 4.4 * (1 - 0.3 * w), {}); }
     const co = { x: 560, y: 1205, k: 4.4, view: "q3", facing: -1, wet: 1, rim: "lamp", lamp: 0.6, light: 1 };
     const sp = u < 0.31 ? grip : mid(grip, [230, 660], lin((u - 0.31) / 0.24)), w2 = u >= 0.32 ? Math.min(1, (u - 0.32) / 0.28) : 0;
@@ -126,7 +130,9 @@ push({ id: "29a", at: 73.70, end: 75.50, cap: cap(540, 430, 940, "It went after 
     // girl kneeling on gogo's bed, back to camera (throw k 1) at gapPx(40,96,150)
     const ga = TG.gapPx(40, 96, 150), hch = TP.girl({ light: "MOON", t: T });
     const gp = TP.pose("girl", "throw", T, { k: 1 }), gat = { x: ga[0], y: ga[1], u: 7.8, yaw: 160, owner: "girl-gap" }, girl = TP.drawFigure(hch, gp, gat);
-    K.face(TP.joints(hch, gp, gat).Jp.head[0], TP.joints(hch, gp, gat).Jp.head[1], 86);   // back of her head (registered for the captions)
+    // back of her head, registered for the captions (r 50 = the head); not while the frame edge cuts through it (precheck FACE_EDGE: it is fully in, or fully out)
+    const hd = TP.joints(hch, gp, gat).Jp.head, cm = x.s.cam(u, x), hy = (hd[1] - cm.cy) * cm.z + 960, hr = 50 * cm.z;
+    if (!(hy - hr < 0 && hy + hr > 0)) K.face(hd[0], hd[1], 50);
     // creature leap: box centre (800,900) k 5.4 -> (540,800) k 3.4 over u 0.15-0.70 (E-in), then k 3.4 -> 2.6 clipped to the window opening, gone at u 0.90
     const e = E((u - 0.15) / 0.55), ein = e * e;
     const c0 = [800, 900], c1 = [540, 800], c = mid(c0, c1, ein);

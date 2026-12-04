@@ -42,7 +42,7 @@ push({ id: "31", at: 80.90, end: 82.50, cap: null,
     const k = E((u - 0.35) / 0.85), grey = 1 - E(u / 0.8);   // k 0 gasp u 0-0.35, 0 -> 1 u 0.35-1.2; grey 1 -> 0 u 0-0.8
     const sh = u >= 0.5 && u < 1.6 ? 3 * Math.sin(u * 3 * 2 * Math.PI) : 0;   // both shake 3 Hz, 3 px
     const pair = TP.pair("hug", { x: GO.x, y: GO.y, u: 4.4, light: "RELIEF", lampSide: 1, bedY: 96, slip: 1, k, grey, t: T });
-    return K.page(K.compose(r, `<g transform="translate(${sh.toFixed(2)} 0)">${pair}</g>`, ""));
+    return K.page(K.compose(r, `<g transform="translate(${(sh - 90 * k).toFixed(2)} 0)">${pair}</g>`, ""));   // X-P3: the pair eases 90 px left as the hug closes (k 0-1) so the bed post stays off her face
   } });
 
 // ====================================================================== SHOT 32
@@ -94,7 +94,7 @@ push({ id: "35", at: 91.30, end: 94.10, cap: cap(540, 430, 940, "And in the nest
 
 // ====================================================================== SHOT 36 (+ black tail 95.40-96.20)
 push({ id: "36", at: 94.10, end: 95.40, cap: cap(540, 430, 940, "Still wet."),
-  cam: (u, x) => box([140, 250, 940, 1672], [190, 339, 890, 1583], x.K.lin(u / 1.3)),
+  cam: (u, x) => box([140, 498, 940, 1920], [190, 676, 890, 1920], x.K.lin(u / 1.3)),   // X-P3: moved DOWN to the page bottom (1920) so runoff, puddle (y 1899) and the falling drop are in frame; same widths as the spec
   fn: (u, x) => {
     // drop 0 -> .2 u 0-0.45, .2 -> .85 u 0.45-1.05, .85 -> 1 u 1.05-1.25 (E each); cut at u 1.30 (the next framing is black)
     const d = u < 0.45 ? 0.2 * x.K.E(u / 0.45) : u < 1.05 ? 0.2 + 0.65 * x.K.E((u - 0.45) / 0.6) : 0.85 + 0.15 * x.K.E((u - 1.05) / 0.2);
