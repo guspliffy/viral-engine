@@ -108,13 +108,17 @@ shots.push({
       { at: [CH.ut[0], 0.8, CH.ut[1]], sort: [-0.3, 0.8, 5.7], draw: () => seatedAt(UT, "undertaker", U_.x, U_.y, 165 * U_.s, 0, { owner: "utT", expr: { s: u > 0.45 ? "smile" : "mourn", a: smile }, headYaw: 62 * turn(0.93), t: u }) },
       { at: [CH.fruit[0], 0.8, CH.fruit[1]], sort: [0.25, 0.8, 5.6], draw: () => seatedAt(FRUIT, "fruit", F_.x, F_.y, 150 * F_.s, -22, { owner: "frT", expr: "eager", headYaw: 20 + 50 * turn(0.98), t: u }) },
       { at: [CH.tony[0], 0.8, CH.tony[1]], sort: [-0.3, 0.8, 2.6], draw: () => seatedAt(TONY, "tony", T_.x, T_.y, 300 * T_.s, 138, { owner: "tonyT", expr: "scheme", headYaw: 20 + 30 * turn(0.9), glass: bump(gT), t: u }) },
+      { at: [CH.tony[0], 0.3, CH.tony[1]], sort: [-0.3, 0.8, 2.7], draw: () => { const sx = T_.x + 6 * T_.s, sy = T_.y + 650 * T_.s, fy = T_.y + 805 * T_.s, rx = 260 * T_.s, ry = 62 * T_.s, lw = 30 * T_.s;
+        const leg = (x0, x1) => `<path d="M${n(x0)} ${n(sy)} L${n(x1)} ${n(fy)}" stroke="#241714" stroke-width="${n(lw + 8)}" stroke-linecap="round"/><path d="M${n(x0)} ${n(sy)} L${n(x1)} ${n(fy)}" stroke="#6b4630" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
+        return leg(sx - rx * 0.7, sx - rx * 0.95) + leg(sx + rx * 0.7, sx + rx * 0.95) + leg(sx, sx - rx * 0.1)
+          + `<ellipse cx="${n(sx)}" cy="${n(sy + 40 * T_.s)}" rx="${n(rx)}" ry="${n(ry)}" fill="#3a2418" stroke="#241714" stroke-width="5"/><ellipse cx="${n(sx)}" cy="${n(sy)}" rx="${n(rx)}" ry="${n(ry)}" fill="#7a5233" stroke="#241714" stroke-width="5"/>`; } },
       { at: [-0.3, 0.8, 4.4], sort: [-0.3, 0.9, 3.6], draw: () => { const p = fol([-0.3, 4.5], [560, 1180]); return `<g transform="translate(${n(p.x)} ${n(p.y)}) scale(${n(300 * p.s / 390)} ${n(150 * p.s / 390)})">${R.propPolicy({})}</g><g transform="translate(${n(p.x + 150 * p.s)} ${n(p.y - 6)}) scale(${n(0.45 * p.s)})">${R.propCards({ n: 5, spread: 8 })}</g>`; } },
     ];
     // the three toasting arms: sleeve from the shoulder + mitten with the glass, drawn after the table (the table edge would hide a hand at the figure's depth)
     const arm = (f, kk, sd, g, sleeve, ow) => { const gp = bump(g), sc = 0.38 * kk * f.s / 280 * 1.15, wx = gp[0], wy = gp[1] + 120 * sc, sx = f.x + sd * 0.42 * kk * f.s, sy = f.y + 0.85 * kk * f.s, w = 0.3 * kk * f.s;
       return `<path d="M${n(sx)} ${n(sy)} L${n(wx)} ${n(wy)}" stroke="#241714" stroke-width="${n(w + 8)}" stroke-linecap="round"/><path d="M${n(sx)} ${n(sy)} L${n(wx)} ${n(wy)}" stroke="${sleeve}" stroke-width="${n(w)}" stroke-linecap="round"/>` + mitten({ x: wx, y: wy, ang: 0, scale: sc, pose: "grip", skin: "#E78772", glass: GLASS, owner: ow, line: "#2A1B16", w: 5, k: 1 }); };
     actors.push({ at: [-0.3, 0.9, 4.6], sort: [-0.3, 0.9, 3.0], draw: () => arm(R_, 160, -1, gR, "#8a6a3a", "toR.R") + arm(U_, 165, -1, gU, "#2a2226", "toU.R") + arm(F_, 150, -1, gF, "#5a4636", "toF.R") });
-    return barSet(K, u, { light: "N", exposure: 1.8, actors, hide: ["chairs"] }) + doorStrip(K, ramp(u, 0.6, 1.19));
+    return barSet(K, u, { light: "N", exposure: 1.8, actors, hide: ["chairs"], door: 0.12 * ramp(u, 0.6, 1.19) }) + doorStrip(K, ramp(u, 0.6, 1.19));
   },
 });
 
