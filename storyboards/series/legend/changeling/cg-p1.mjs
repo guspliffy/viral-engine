@@ -1,7 +1,7 @@
 // The Changeling board, PART 1: shots 1-12 (0.00-36.74 at 1x; posted 0.00-34.02). Typed from SHOT-SPEC.md part 1; numbers are the spec's, nothing chosen here.
 // Shot object contract + the kit K: header of cg.mjs. Every shot fn gets (u, x), u = seconds into the framing, x.K = kit, x.t = T (1x time).
-// MISSING items (SHOT-SPEC) = one helper each below: mScream (M1, lib has it now -> real API), mFairyReach (M4: the spec's fallback is typed; the real
-// CC.fairyReach needs from/to fingertip points the spec does not give, so it is NOT used until the director names them: swap in mFairyReach).
+// MISSING items (SHOT-SPEC) = one helper each below: mScream (M1, lib has it now -> real API), mFairyReach (M4: the real CC.fairyReach; from/to are
+// derived from the spec: the fingertip stops 110 px short of the near ring, on the fallback's approach axis (down-left, 60 deg), coming from off the frame).
 import { readFileSync } from "node:fs";
 import * as CS from "../../../../tools/svg2d/lib/legend-changeling-sets.mjs";
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
@@ -13,8 +13,16 @@ const HAS_M1 = /face === "scream"/.test(CCSRC);
 const mScream = (K, u, o) => HAS_M1
   ? CC.changeling({ ...o, face: "scream", flush: 0.35, fists: "up" })
   : CC.changeling({ ...o, y: o.y + 8 * Math.abs(Math.sin(u * Math.PI * 3)), face: "cackle", fingers: "fist", headRot: 6 * Math.sin(u * Math.PI * 6), eyeLook: [-0.3, -0.6] });
-// ---- M4 (shot 2): the fairy hand; fallback = CC.fairyFingers in a rotate(-60) group, translated -260 * ext along its own axis
-const mFairyReach = (T, ext) => `<g transform="rotate(-60 1080 300) translate(${(-260 * ext).toFixed(2)} 0)">${CC.fairyFingers({ x: 980, y: 300, k: 1.0, over: [1, 1, 1, 1], t: T })}</g>`;
+// ---- the hanging scissors' near ring: pivot from the lib's own hang formula (thread 8.2 u, sci 0.58, open 60, rot -27) + (-3, -6) u at 17.4 px per u (spec grip)
+const HOODK = 17.4;   // spec: scissors ring offset (-3, -6) u at 17.4 px per u
+const ringOf = (hood, k) => { const ro = -27 * Math.PI / 180, op = 30 * Math.PI / 180, rt = [Math.sin(op * 0.9) * 5.5, -Math.cos(op * 0.9) * 5.6 - 3.4], tx = rt[0] * Math.cos(ro) - rt[1] * Math.sin(ro), ty = rt[0] * Math.sin(ro) + rt[1] * Math.cos(ro), ks = k * 0.58;
+  const ex = hood.x, ey = hood.y + 8.2 * k, px = ex - tx * ks, py = ey - ty * ks; return [px - 3 * HOODK, py - 6 * HOODK]; };
+// ---- M4 (shot 2): CC.fairyReach, tip path from -> to along the 60 deg approach axis (down-left); `to` = 110 px short of the ring; registers iron (ring) + alive (fingertip)
+const mFairyReach = (K, T, ext, curl, ring) => {
+  const d = [-Math.cos(Math.PI / 3), Math.sin(Math.PI / 3)], to = [ring[0] - d[0] * 110, ring[1] - d[1] * 110], from = [to[0] - d[0] * 700, to[1] - d[1] * 700];
+  K.iron(ring[0], ring[1]); K.alive(from[0] + (to[0] - from[0]) * ext, from[1] + (to[1] - from[1]) * ext);
+  return CC.fairyReach({ from, to, k: 1.0, ext, curl, t: T });
+};
 
 const BC = { x: 508, y: 1862, k: 17.4 };   // spec: c = at.cradle for the cradleNight shots (combined-sheets literal)
 const cap = (y, ph, o = {}) => ({ x: 540, y, width: 900, ph, ...o });
@@ -64,12 +72,12 @@ push({ id: "2", at: 4.75, end: 7.59, cap: cap(330, "Never take|the iron scissors
   cam: (u) => { const w = Math.min(1, u / 2.84); return { z: 1.45 + 0.10 * w, cx: 520, cy: 700 + 20 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, c = BC;
-    let ext = E((u - 0.3) / 0.85); if (u >= 1.15) ext = 1 - eo((u - 1.15) / 0.2); if (u >= 1.35) ext = 0;
+    let ext = E((u - 0.3) / 0.85), curl = 0; if (u >= 1.15) { ext = 1 - eo((u - 1.15) / 0.2); curl = eo((u - 1.15) / 0.1); } if (u >= 1.35) ext = 0;
     const turn = 40 * u + (u >= 1.2 ? 18 * Math.exp(-(u - 1.2) * 3) * Math.sin((u - 1.2) * 14) : 0);
     babyFace(K, c);
     return CS.view("cradleNight", T, { thread: true, turn, fingers: 0,
       cradleIn: () => K.clipY("cl2", c.y - 12 * c.k, K.babyIn(c)),
-      over: () => (u >= 0.3 && u < 1.45 ? mFairyReach(T, ext) : "") }).svg;
+      over: (at) => (u >= 0.3 && u < 1.45 ? mFairyReach(K, T, ext, curl, ringOf(at.hood, at.hood.k)) : "") }).svg;
   } });
 
 // ====================================================================== SHOT 3a / 3b
@@ -83,11 +91,11 @@ const s3 = (u3, x) => {
 const P3 = "And if it stays...|the real baby|stays with the fairies.|Forever.";
 push({ id: "3a", at: 7.59, end: 9.84, fn: s3, cap: cap(260, P3),
   cam: (u, x) => { const w = x.K.E(u / 2.25); return { z: 1.25 + 0.15 * w, cx: 640 + 50 * w, cy: 770 - 70 * w }; } });
-push({ id: "3b", at: 9.84, end: 13.31, fn: s3, cap: cap(330),
+push({ id: "3b", at: 9.84, end: 13.31, fn: s3, cap: cap(170),
   cam: (u, x) => { const w = u / 3.47; return { z: 1.90 + 0.15 * w, cx: 520, cy: 1040 + 20 * w }; } });
 
 // ====================================================================== SHOT 4
-push({ id: "4", at: 13.31, end: 16.54, cap: cap(620, "That night,|a mother|was so tired..."),
+push({ id: "4", at: 13.31, end: 16.54, cap: cap(170, "That night,|a mother|was so tired..."),
   cam: (u) => { const w = Math.min(1, u / 3.23); return { z: 1 + 0.10 * w, cx: 540 - 40 * w, cy: 960 + 40 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E;
@@ -104,15 +112,11 @@ push({ id: "4", at: 13.31, end: 16.54, cap: cap(620, "That night,|a mother|was s
   } });
 
 // ====================================================================== SHOT 5
-const HOODK = 17.4;   // spec: scissors ring offset (-3, -6) u at 17.4 px per u
 push({ id: "5", at: 16.54, end: 19.84, cap: cap(300, "she took|the scissors down.|Just to cut|one thread."),
   cam: (u) => { const w = Math.min(1, u / 3.3); return { z: 1.60 + 0.10 * w, cx: 560 + 40 * w, cy: 640 - 40 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, f = 0.3 + 0.15 * E((u - 1.2) / 2.1);
     let hoodAt = null;
-    // the hanging scissors' near ring: pivot from the lib's own hang formula (thread 8.2 u, sci 0.58, open 60, rot -27) + (-3, -6) u
-    const ringOf = (hood, k) => { const ro = -27 * Math.PI / 180, op = 30 * Math.PI / 180, rt = [Math.sin(op * 0.9) * 5.5, -Math.cos(op * 0.9) * 5.6 - 3.4], tx = rt[0] * Math.cos(ro) - rt[1] * Math.sin(ro), ty = rt[0] * Math.sin(ro) + rt[1] * Math.cos(ro), ks = k * 0.58;
-      const ex = hood.x, ey = hood.y + 8.2 * k, px = ex - tx * ks, py = ey - ty * ks; return [px - 3 * HOODK, py - 6 * HOODK]; };
     const hood = CS.view("cradleNight", T, {}).at.hood, ring = ringOf(hood, hood.k);
     let rk = 0.4 + 0.4 * E(u / 0.6), px, hp = "open", scissorsHeld = u >= 0.95;
     if (u >= 0.6) {
@@ -140,7 +144,7 @@ function lapMother(K, light, po, openExpr, o = {}) {
 }
 
 // ====================================================================== SHOT 6
-push({ id: "6", at: 19.84, end: 23.14, cap: cap(620, "The fire burned low.|Her eyes closed."),
+push({ id: "6", at: 19.84, end: 23.14, cap: cap(170, "The fire burned low.|Her eyes closed."),
   cam: (u, x) => { const w = x.K.E((u - 0.3) / 3.0); return { z: 1 + 0.45 * w, cx: 540 - 168 * w, cy: 960 + 290 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E;
@@ -158,7 +162,7 @@ push({ id: "7", at: 23.14, end: 24.64, cap: null,
 
 // ====================================================================== SHOT 8
 const rotG = (deg, c, body) => `<g transform="rotate(${deg.toFixed(3)} ${c.x} ${c.y})">${body}</g>`;
-push({ id: "8", at: 24.64, end: 27.80, cap: { x: 540, y: 640, width: 700, ph: "The cradle rocked.|Nobody touched it." },
+push({ id: "8", at: 24.64, end: 27.80, cap: { x: 540, y: 170, width: 700, ph: "The cradle rocked.|Nobody touched it." },
   cam: (u) => { const w = u / 3.16; return { z: 1 + 0.08 * w, cx: 540 + 20 * w, cy: 960 }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, rock = 6 * E((u - 0.3) / 0.5), sh = E(u / 0.8);
@@ -183,7 +187,7 @@ push({ id: "9", at: 27.80, end: 28.80, cap: null,
 
 // ====================================================================== SHOT 10a / 10b
 const P10 = "She woke.|Her baby|was right there.";
-push({ id: "10a", at: 28.80, end: 30.05, cap: cap(640, P10),
+push({ id: "10a", at: 28.80, end: 30.05, cap: cap(170, P10),
   cam: (u) => { const w = u / 1.25; return { z: 1 + 0.10 * w, cx: 540 + 40 * w, cy: 960 + 40 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E;
@@ -199,7 +203,7 @@ push({ id: "10a", at: 28.80, end: 30.05, cap: cap(640, P10),
         + (u < 1.05 ? CS.prop("scissors", lap[0], lap[1], 11, { hang: false, open: 38, rot: -90 }, T) : ""),
       over: (at) => emptyThread(K, at.hood, 0, 9.5) }).svg;
   } });
-push({ id: "10b", at: 30.05, end: 31.46, cap: cap(620),
+push({ id: "10b", at: 30.05, end: 31.46, cap: cap(170),
   cam: (u) => { const w = u / 1.41; return { z: 1 + 0.08 * w, cx: 540 - 40 * w, cy: 960 + 20 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, X = -250 + 450 * E(u / 0.95), kk = (u * 1.6) % 1, w = E((u - 0.95) / 0.45);
@@ -209,6 +213,7 @@ push({ id: "10b", at: 30.05, end: 31.46, cap: cap(620),
     let pose = run;
     if (w > 0) { const r2 = toPx(K, run, "NF", a), l2 = toPx(K, lean, "NF", a); pose = K.mixPose(r2, l2, w); }
     pose.expr = { ...pose.expr, brow: 0.8 - 0.6 * E((u - 1.1) / 0.3) };
+    { const Jp = CP.joints(CP.mother({ light: "NF", t: T }), pose, a).Jp; K.iron(Jp.gripL[0], Jp.gripL[1]); K.alive(540, 1100); }   // iron-distance register: scissors in her L hand vs the changeling in the cradle
     return CS.view("cradleNight", T, { light: "EM", ember: 1, thread: false, fingers: 0,
       cradleIn: () => K.clipY("cl10", 1730, CC.changeling({ x: 540, y: 1100, k: 1.5, pose: "lie", face: "sleep", headTurn: -0.8, light: "fire", t: T })),
       people: (at) => person(K, "run", "NF", a, { pose, holds: [{ kind: "scissors", hand: "L", open: 39, rot: 180 }] }),
@@ -229,7 +234,7 @@ push({ id: "11a", at: 31.46, end: 33.66, cap: cap(650, "Asleep."),
     if (u >= 1.7) pose = hang;
     pose = { ...pose, head: { ...pose.head, yaw: (pose.head?.yaw ?? 0) + (u >= 1.7 ? headLead : 0) } };
     const ay = u >= 1.7 ? { yaw: yawF(u) } : {};
-    return CS.view("hearthCradle", T, { light: "NF", thread: u >= 1.7, turn: 0,
+    return CS.view("hearthCradle", T, { light: "NF", shells: false, thread: u >= 1.7, turn: 0,
       cradleIn: () => K.clipY("cl11", 1408 - 14 * 11.5, CC.changeling({ x: 640, y: 1408 - 48 * 11.5, k: K.ccK(11.5), pose: "lie", face: "sleep", headTurn: -0.8, light: "fire", t: T })),
       people: () => person(K, "lean_cradle", "NF", { ...a, ...ay }, { pose, held: false, holds: u < 1.7 ? [{ kind: "scissors", hand: "L", open: 39, rot: 180 }] : [] }) }).svg;
   } });
