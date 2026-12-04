@@ -58,6 +58,7 @@ function slumpPose(base, e) {
 const woodBar = (y0, y1) => `<rect x="-20" y="${y0}" width="1120" height="${y1 - y0}" fill="#4A2C1A" stroke="#2B1B16" stroke-width="7"/><rect x="-20" y="${y0 - 26}" width="1120" height="30" fill="#7A4E30" stroke="#2B1B16" stroke-width="7"/><path d="M0,${y0 + 60} H1080 M0,${y0 + 150} H1080" stroke="#2B1B16" stroke-width="3" opacity="0.5"/>`;
 const pool = (cx, cy, r, op) => `<defs><radialGradient id="pl${Math.round(cx)}"><stop offset="0" stop-color="#FFD890" stop-opacity="${op}"/><stop offset="1" stop-color="#FFD890" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#pl${Math.round(cx)})"/>`;
 const K4 = { x: 560, y: 980 }, KM4 = 345;   // S04 head target + hh px (head + hat ~1.22 hh = 420 px)
+const MOUTH = [-0.2, 0.68];   // wrist offset from the head joint at the mouth, in hh (x toward the glass hand's side)
 const GLASS = (fill) => ({ w: 130, h: 170, fill });
 
 // ---------------------------------------------------------------- shared Mike-at-the-bar frame (S04, S05): the kit draws the head LAST, so the right hand + glass is
@@ -193,7 +194,8 @@ shots.push({
 });
 
 // ================================================================ S07 13.00-14.56 cab headlights slide over Mike singing
-const A7 = { C: [0.2, 1.45, 4.4], T: [1.4, 1.20, 1.5], f3: 950 };
+// A7 truck: the rendered camera is mirrored (+x = screen left), so the end stool (x 2.2) sits at the far left in the spec's A7; the same lens + aim shifted +0.7 m in x puts it near the mirror of the spec's x 700 (fix B6 item 2)
+const A7 = { C: [0.9, 1.45, 4.4], T: [2.1, 1.20, 1.5], f3: 950 };
 const beamPatch = (cx, cy, w, h, op) => {   // 2 x 2 panes, skewed like a window light thrown on a wall
   const g = 16, pw = (w - g) / 2, ph = (h - g) / 2; let s = "";
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) s += `<rect x="${n(i * (pw + g))}" y="${n(j * (ph + g))}" width="${n(pw)}" height="${n(ph)}" fill="#FFE7A0" opacity="${op}" stroke="#FFE7A0" stroke-opacity="${n(op * 0.5)}" stroke-width="3"/>`;
@@ -203,27 +205,30 @@ shots.push({
   id: "07", at: 13.00, end: 14.56,
   fn: (u, x) => {
     const t = x.t, K = dollyK(A7.C, A7.T, A7.f3, 0.06 * ramp(u, 0, 1.56));
-    const seatFig = (ch, yaw, k, own) => ({ draw: () => "" });
     const actors = [[E1, -1.3, "e1"], [E3, -0.4, "e3"]].map(([ch, ax, own]) => ({ at: [ax, 0, 1.6], draw: (c) => {
-      const kk = c.k * 0.5 / 1.0 * 0.5; let p = { ...sitToStand(1 + t, { seat: SEAT, dir: "down", t0: 0, dur: 1 }, ch.prop), expr: "calm" };
+      let p = { ...sitToStand(1 + t, { seat: SEAT, dir: "down", t0: 0, dur: 1 }, ch.prop), expr: "calm" };
       if (own === "e3") p = { ...p, hands: { ...p.hands, R: { ...p.hands.R, pose: "grip", glass: { w: 110, h: 130, fill: "#D9A441" } } } };
       return drawFigure(ch, p, { x: c.S[0], y: c.S[1], k: c.k * (own === "e1" ? 0.5 : 0.48), yaw: 180, owner: own });
     } }));
-    let s = barSet(K, t, { light: "N", exposure: 1.2, hide: ["stool4"], actors });
-    // Mike: end stool, seated full figure ~620 px, 3/4 left, eyes shut (sing), sway 3 deg at 0.5 Hz, glass rises to chin from 13.90
-    const mk = 186, yaw = -35, up = ramp(t, 13.9, 14.3);
-    let pose = { ...baseSeated(t), expr: { s: "sing" } };
-    const poff = rootFor(MIKE, pose, "pelvis", 700, 1140, mk, yaw);
+    // only the end stool stays: Mike sits on it (the set's stool 3 would stand empty beside him)
+    let s = barSet(K, t, { light: "N", exposure: 1.2, hide: ["stool0", "stool1", "stool2", "stool3"], actors });
+    // Mike on the END stool: pelvis on the seat, boots on the rung (kit default seat = knee height, the thighs lie flat), k from the stool's own pixel height, eyes shut (sing), sway 3 deg at 0.5 Hz, glass rises to the mouth from 13.90
+    const seatP = proj(K, [2.2, 0.76, 2.15]), rungP = proj(K, [2.2, 0.28, 2.15]), yaw = -35, up = ramp(t, 13.9, 14.3);
+    const mk = 230;   // a touch under the stool-true size so the figure is ~620 px (spec); the boots are set on the rung below
+    let pose = { ...sitToStand(1 + t, { dir: "down", t0: 0, dur: 1 }, "mike"), expr: { s: "sing" } };
+    const poff = rootFor(MIKE, pose, "pelvis", seatP[0], rungP[1] - 0.73 * mk, mk, yaw);
     const hd = joints(MIKE, pose, { x: poff.x, y: poff.y, k: mk, yaw }).Jp.head;
-    const rest = [hd[0] + 0.05 * mk, hd[1] + 2.0 * mk], chin = [hd[0] + 0.5 * mk, hd[1] + 0.95 * mk];
-    pose = { ...pose, hands: { ...pose.hands, R: { ...pose.hands.R, pose: "grip", glass: GLASS("#F2B45ACC"), ang: 0 } } };
+    const HS = "L", sd = HS === "L" ? 1 : -1, gs = mk / 345;   // the near hand (Mike turns 3/4 left, his left side is to the camera)
+    const rest = [hd[0] + 0.1 * mk, hd[1] + 1.3 * mk], chin = [hd[0] + MOUTH[0] * mk, hd[1] + MOUTH[1] * mk];
+    pose = { ...pose, hands: { ...pose.hands, [HS]: { ...pose.hands[HS], pose: "grip", glass: { w: 130 * gs, h: 170 * gs, fill: "#F2B45ACC" }, ang: 0 } } };
     const wrist = [lerp(rest[0], chin[0], up), lerp(rest[1], chin[1], up)];
-    const at = wristTo(MIKE, pose, "R", pose.hands.R.at.slice(), wrist, poff, mk, yaw);
-    pose = { ...pose, hands: { ...pose.hands, R: { ...pose.hands.R, at, elbow: [at[0] - 0.25, Math.min(at[1] - 0.6, 1.4), 0.3] } } };
-    // end stool under him (local: the set's stool is hidden because the spec pixel wins)
-    s += `<g stroke="#2B1B16" stroke-width="7" stroke-linecap="round"><path d="M${700 - 50},1180 L${700 - 62},1360 M${700 + 50},1180 L${700 + 62},1360 M${700 - 58},1300 H${700 + 58}" fill="none" stroke="#3A2416"/></g><ellipse cx="700" cy="1172" rx="86" ry="18" fill="#6B4630" stroke="#2B1B16" stroke-width="6"/>`;
-    s += `<ellipse cx="700" cy="1366" rx="120" ry="16" fill="#120d0b" opacity="0.5"/>`;
-    s += drawFigure(MIKE, pose, { x: poff.x, y: poff.y, k: mk, yaw, rot: 3 * Math.sin(2 * Math.PI * 0.5 * (t - 13.6)) * ramp(t, 13.4, 13.7), owner: "mike7" });
+    const at = wristTo(MIKE, pose, HS, pose.hands[HS].at.slice(), wrist, poff, mk, yaw);
+    pose = { ...pose, hands: { ...pose.hands, [HS]: { ...pose.hands[HS], at, elbow: [at[0] + sd * 0.35, Math.min(at[1] - 0.5, 1.2), at[2] - 0.2] } } };
+    s += `<ellipse cx="${n(seatP[0])}" cy="${n(rungP[1] + 40)}" rx="${n(0.4 * mk)}" ry="14" fill="#120d0b" opacity="0.4"/>`;
+    const rot7 = 3 * Math.sin(2 * Math.PI * 0.5 * (t - 13.6)) * ramp(t, 13.4, 13.7), J7 = joints(MIKE, pose, { x: poff.x, y: poff.y, k: mk, yaw, rot: rot7 }).Jp;
+    s += drawFigure(MIKE, pose, { x: poff.x, y: poff.y, k: mk, yaw, rot: rot7, owner: "mike7" });
+    // the kit draws the head last: the near mitten + glass again after the figure so the glass stays in front of the face (as S04)
+    s += MIKE.skin.hand({ x: J7["wrist" + HS][0], y: J7["wrist" + HS][1], ang: 0, scale: PM.hand * mk / 280, pose: "grip", owner: "mike7." + HS, hand: pose.hands[HS], k: mk });
     // two window-shaped patches slide L -> R across floor, fascia and Mike (13.10-14.10)
     for (const [d, op] of [[0, 0.45], [0.16, 0.4]]) { const q = ramp(t, 13.1 + d, 14.1 + d * 0.5); if (q > 0 && q < 1) s += beamPatch(lerp(-380, 1480, q), 1060 + 60 * q, 430, 520, op * Math.sin(Math.PI * Math.min(1, q * 1.1 + 0.05)) ** 0.5); }
     x.K.face(hd[0], hd[1], 90);
