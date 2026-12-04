@@ -47,6 +47,7 @@ function take(t, x) {
 // ---- S03: OTS from the card table. Camera A4 (eye z 6.2 already in the lib), dolly 0 -> 0.08 of d0 toward Mike (O.dolly keeps the lens, loses TONE -> exposure 1.35).
 // Spec px win: Mike head ~110 px at (560, 880), Tony (430, 840) are drawn at those px (+ the set's own dolly drift of their world anchors);
 // Red, Undertaker and the Fruit Man hand are screen-space foreground overlays after the set (dark rim shapes, lost profiles).
+const MIKE_Y = 1160, WS = 1.3, WC = [540, 1000];
 const MIKE = mikeCh("A"), TONY = tonyCh(), RED = redCh(), UT = undertakerCh();
 const ink = "#1C1210";
 // dark silhouette: the figure through a brightness filter (near-black, lamp rim stays from the warm gradient on top)
@@ -61,18 +62,20 @@ function s03(u, x) {
   const dm = dr(MW), dt = dr(TW);
   const slump = (() => { const p = sitToStand(2, { seat: 1.55, dir: "down", t0: 0, dur: 1 }, MIKE.prop); return layer(p, { pitch: 40, bend: 15, head: { nod: -40, tilt: 15, yaw: 0 } }, 1); })();
   const mpose = { ...slump, expr: { s: "sleep", bar: true, a: 0.5, bubble: 0.5 + 0.5 * Math.sin(t * 2.0) } };
-  const km = 90, kt = 85;
-  const mikeA = { at: [1.35, 0, 2.15], bias: -0.05, draw: () => `<g>${drawFigure(MIKE, mpose, { x: 560 + dm[0], y: 880 + dm[1] + 2.4 * km, k: km, yaw: 20, owner: "p1m3" })}</g>` };
+  const km = 90, kt = 95;
+  // fix B6 #2: Mike sits ON the near stool (world x 1.35: screen 646, seat y 1062 in the A4 projection, mirrored camera), not beside it
+  const mikeA = { at: [1.35, 0, 2.15], bias: -0.05, draw: () => `<g>${drawFigure(MIKE, mpose, { x: 646 + dm[0], y: MIKE_Y + dm[1], k: km, yaw: 20, owner: "p1m3" })}</g>` };
   const tpose = { ...stand(t, { contra: 1 }, TONY.prop), expr: "scheme" };
-  const tonyA = { at: [0.7, 0, 0.7], draw: () => `<g>${drawFigure(TONY, tpose, { x: 430 + dt[0], y: 840 + dt[1] + 2.95 * kt, k: kt, yaw: 30, owner: "p1t3" })}<g transform="translate(${n(485 + dt[0])} ${n(965 + dt[1])}) rotate(35) scale(0.26)">${R.propAntifreezeCan({})}</g></g>` };
-  let svg = barSet(K, x.t, { light: "N", exposure: 1.35, actors: [mikeA, tonyA] });
+  const tonyA = { at: [0.7, 0, 0.7], draw: () => `<g>${drawFigure(TONY, tpose, { x: 430 + dt[0], y: 840 + dt[1] + 2.95 * kt, k: kt, yaw: 30, owner: "p1t3" })}<g transform="translate(${n(490 + dt[0])} ${n(985 + dt[1])}) rotate(35) scale(0.36)">${R.propAntifreezeCan({})}</g></g>` };
+  // fix B6 #1: the whole set is pushed in 1.3x about (540,1000) = less ceiling, Tony + can + Mike bigger
+  let svg = `<g transform="translate(${WC[0]} ${WC[1]}) scale(${WS}) translate(${-WC[0]} ${-WC[1]})">${barSet(K, x.t, { light: "N", exposure: 1.35, actors: [mikeA, tonyA] })}</g>`;
   // foreground. Red (frame left, lost profile facing right): head 330 px at (110, 1010), shoulder below, clipped at the table edge y 1500
   const lower = E((t - 3.8) / 0.4), look = 0.2 * E((t - 5.1) / 0.3);
   const rp = { ...stand(t, { contra: 0 }, RED.prop), expr: { s: "cold", look: [0.6, 0.1], a: 1 - look } };
-  svg += `<clipPath id="p1cr"><rect x="0" y="780" width="360" height="760"/></clipPath><g clip-path="url(#p1cr)">${(() => { const fg = drawFigure(RED, rp, { x: 120, y: 1000 + 3.05 * 330, k: 330, yaw: 92, owner: "p1r3" }); return dark("p1dr", fg, 0.22) + litEdge("p1lr", fg, 50, 210); })()}</g>`;
+  svg += `<clipPath id="p1cr"><rect x="0" y="700" width="400" height="800"/></clipPath><g clip-path="url(#p1cr)">${(() => { const fg = drawFigure(RED, rp, { x: 150, y: 1985, k: 250, yaw: 70, owner: "p1r3" }); return dark("p1dr", fg, 0.5) + litEdge("p1lr", fg, 40, 260); })()}</g>`;
   // Undertaker (frame right): tall hat + shoulder, lost profile to 3/4 back, facing left; smile 4.70-5.20 (mouth corner + cheek line)
   const up = { ...stand(t, { contra: 0 }, UT.prop), expr: { s: "lit", a: E((t - 4.7) / 0.5) } };
-  svg += `<clipPath id="p1cu"><rect x="690" y="540" width="390" height="960"/></clipPath><g clip-path="url(#p1cu)">${(() => { const fg = drawFigure(UT, up, { x: 930, y: 900 + 3.2 * 300, k: 300, yaw: -98, owner: "p1u3" }); return dark("p1du", fg, 0.2) + litEdge("p1lu", fg, 900, 770); })()}</g>`;
+  svg += `<clipPath id="p1cu"><rect x="650" y="600" width="430" height="900"/></clipPath><g clip-path="url(#p1cu)">${(() => { const fg = drawFigure(UT, up, { x: 945, y: 1871, k: 230, yaw: -72, owner: "p1u3" }); return dark("p1du", fg, 0.5) + litEdge("p1lu", fg, 1040, 820); })()}</g>`;
   // card fans lowering onto the felt 3.80-4.20 (Red + Undertaker, near the table edge), Fruit Man's hand + apple low right (still)
   const cy = 1330 + 90 * lower;
   svg += cards(330, cy, 0.9, -8 + 8 * lower) + mitten({ x: 340, y: cy + 30, scale: 0.34, pose: "hold", skin: "#3A2620", line: ink, w: 5 });
