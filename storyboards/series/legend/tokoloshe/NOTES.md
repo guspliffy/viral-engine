@@ -32,6 +32,13 @@
   /mnt/project-files/videos/folklore-legend/tokoloshe/design/ + storyboards/series/legend/tokoloshe/ref/ (jpg) ->
   look card to Jonny (1* use these / 2 repaint one / 3 more). Stop RC after the fetch.
 
+## PART 2 (build thread part 2 "Finish Tokoloshe folklore video", 4 Dec ~13:40 Berlin)
+- NEXT 1 DONE: 5 PNG + build prompts fetched -> /mnt/project-files/videos/folklore-legend/tokoloshe/design/, ref/*.jpg,
+  SOL-BUILD-PROMPTS.md; voices copied to out/legend-tokoloshe/voice; cost hooks installed (cloud-setup.sh).
+- Look card posted (1* use these). Watch-outs: ref 4 bed tilts like a ramp -> build gogo's bed FLAT on its bricks,
+  tip only when the bricks are pulled; creature reads as toad (webbed feet, reed mane, jaw folds).
+- DESIGN-SETS.md (Opus helper) started while the card waits; builders wait for the OK.
+
 ## NEXT (in order)
 2. On look OK (same turn): DESIGN-SETS.md (Opus helper): round thatched house interior (two iron beds on bricks, enamel
    bucket + ladle, paraffin lamp, wooden shutter window, grass mat), moonlit yard + river reeds, morning light state.
