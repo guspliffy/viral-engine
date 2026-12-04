@@ -19,6 +19,11 @@
   Director looked: painterly, Sol colours, reads as the room; Fable check judges detail. RUNNING at hand-off (~15:35 Berlin), each
   commits AND pushes itself: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW + tilt/ladle/shoes fixes), T3a round 2 (people splice),
   T4 round 2 (creature items 1-2). The part-3 thread relays their reports into this block when they land.
+- T3a round 2 DONE (pushed): people lib spliced (flip, free legs, arm aim, wet streaks), stone/brick/broom props, girl 9 poses
+  (stand, bare_feet, asleep_foot, fan, whisper, wick, blanket_fling, sees_dent, kick) + gogo stand; sheets people-turn.png +
+  people-poses.png. armcheck 8 WARN ARM_SHORT (girl arms 1.67 head heights from DESIGN-PEOPLE proportions: Fable check decides);
+  handcheck 0. OPEN: seated poses sit at root y 22 (builder says a mattress ~17 u up: CHECK against the 84 u bed top on the board);
+  asleep_foot foot and fan knee not looked at. NEXT: T3b (items 3-4 + pair poses).
 - PART 4 THREAD starts with: git pull; launch T2b + T2c now (they import T2a props, which exist); when T3a lands -> T3b; when T4 r2
   lands -> T4 round 3 (items 3-5, same ROUND 2 context rules). Max 3 builders at once (3 already running at hand-off).
 - NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
