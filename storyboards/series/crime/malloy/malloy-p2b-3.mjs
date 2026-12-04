@@ -5,6 +5,7 @@
 // Captions: the P2 spec has no CAP line, so y 330 (faces stay below 640); phrases from lines.json.
 import { barSet } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
 import { camFor } from "../../../../tools/svg2d/lib/crime-malloy-barcams.mjs";
+import { mkCam } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
 import * as R from "../../../../tools/svg2d/lib/crime-malloy-room.mjs";
 import { drawFigure, stand, sitToStand, reach } from "../../../../tools/svg2d/lib/kit.mjs";
 import { joints, handOf } from "../../../../tools/svg2d/lib/kit/body.mjs";
@@ -36,18 +37,24 @@ shots.push({
   id: "39", at: 76.09, end: 77.90, cap: cap(330, "Police found him.|A charity gave him new clothes."),
   cam: (u) => pushAbout(1 + 0.05 * E(u / 1.81), 600, 860),
   fn: (u, x) => {
-    const t = x.t, K = camFor("A12e");
-    // door blows shut 76.26-76.56 (0.3 s); light O -> N at 76.60
-    const door = 0.85 * (1 - ramp(t, 76.26, 76.56)), light = t < 76.60 ? "O" : "N";
-    let s = barSet(K, t, { light, door });
+    const t = x.t, K0 = camFor("A12e");
+    // FIX-B6 4 Dec: the door rendered at x ~290, left of Mike. Same camera position, panned PAN deg to the left, so the door falls behind Mike (set only; the figures are pixel overlays)
+    const PAN = +(process.env.PAN39 ?? 13) * Math.PI / 180, fx = K0.f[0], fz = K0.f[2], c = Math.cos(PAN), sn = Math.sin(PAN);
+    const K = mkCam(K0.C, [K0.C[0] + (fx * c - fz * sn) * 4, K0.C[1] + K0.f[1] * 4, K0.C[2] + (fx * sn + fz * c) * 4], K0.f3);
+    // door blows shut 76.26-76.56 (0.3 s); light O -> N crossfade 76.60-76.90
+    const door = 0.85 * (1 - ramp(t, 76.26, 76.56));
+    // light O -> N: a 0.3 s crossfade 76.60-76.90 (was a hard switch at 76.60)
+    const lf = ramp(t, 76.60, 76.90);
+    let s = barSet(K, t, { light: "O", door });
+    if (lf > 0.004) s += `<g opacity="${n(lf)}">${barSet(K, t, { light: "N", door })}</g>`;
     // ---- Mike, standing inside the door, 3/4 front: head 220 px at (720, 800) (k 165), figure x 540-900
-    const mk = 165, mHead = [720, 800], yawM = -18;
+    const mk = 165, mHead = [600, 800], yawM = -18;
     const baseM = { ...stand(u, { contra: 0 }, "mikeBig") };
     const atM = placeHead(MB, baseM, mk, yawM, mHead[0], mHead[1], "mikeB39");
     // hand targets (page px): coat front (down strokes x2 from 76.40, u 0.31) then the scarf (pats from 77.05, u 0.96)
     const strokes = ramp(u, 0.28, 0.42) * (1 - ramp(u, 0.92, 1.02));
     const ph = cl((u - 0.31) / 0.64), sy = 0.5 - 0.5 * Math.cos(ph * Math.PI * 4);   // two down-up cycles over 0.64 s
-    const coatY = 955 + 105 * sy, scarf = [718, 905], pat = ramp(u, 0.96, 1.05), patY = 14 * Math.sin(Math.max(0, u - 1.0) * Math.PI * 2 / 0.4) * (u < 1.4 ? 1 : 0);
+    const coatY = 955 + 105 * sy, scarf = [mHead[0] - 2, 905], pat = ramp(u, 0.96, 1.05), patY = 14 * Math.sin(Math.max(0, u - 1.0) * Math.PI * 2 / 0.4) * (u < 1.4 ? 1 : 0);
     const tgtL = [mHead[0] + 62, coatY], tgtR = u < 0.95 ? [mHead[0] - 62, coatY] : [mHead[0] - 62 + (scarf[0] + 20 - (mHead[0] - 62)) * pat, coatY + (scarf[1] + patY - coatY) * pat];
     const hl = reach(u, { hand: "L", grip: { px: tgtL, at: atM }, t0: 0.2, dur: 0.15, back: 0.95, pose: "open", base: baseM }, "mikeBig");
     const pm = reach(u, { hand: "R", grip: { px: tgtR, at: atM }, t0: 0.2, dur: 0.15, back: 1.8, pose: "open", base: hl }, "mikeBig");
@@ -115,6 +122,7 @@ shots.push({
     pt.expr = { s: u < 1.7 ? "scheme" : "grim", look: [-0.9, 0.1] };
     const hand = handOf(TONY, pt, atT, "R"), hp = heldProp({ id: "whiskeyS40", by: "tonyS40.R", hand, grip: R.PROP_INFO.propWhiskey.grip, k: bs, turn: false, rot0: tilt });
     const jT = joints(TONY, pt, atT), shL = jT.Jp.shoulderL;
+    if (process.env.DBG40) console.error("DBG", t.toFixed(2), JSON.stringify({ grip, hand, hp, shR: jT.Jp.shoulderR }));
     // bar lamp pool over the glass and Tony's hand = the brightest
     s += `<defs><radialGradient id="lampS40"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.34"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><clipPath id="tonyClip40"><rect x="0" y="0" width="1080" height="1085"/></clipPath></defs><ellipse cx="760" cy="1000" rx="330" ry="260" fill="url(#lampS40)" style="mix-blend-mode:screen"/>`;
     s += `<g clip-path="url(#tonyClip40)">${drawFigure(TONY, pt, atT)}${towel(shL[0] + 4, shL[1] - 22, -12)}`
