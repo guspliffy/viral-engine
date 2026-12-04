@@ -35,6 +35,12 @@
   (set bricks stay to 18.85); 6b NOT looked at (sill brick, moon slot opacity, lookAt, TG WINDOW opts). Learned: `|` caption split on the first
   framing only; TC.prints not time-gated (pass born marks only); at z 1.00 the camera cannot move.
   DIRECTOR rule for the fix round: any spec move the clamp kills runs at z >= 1.06 (same as B-P2c item 5).
+- B-P2d (Sonnet, 5 commits): tk-p2b.mjs 19-24 built; 22 brick fix PASS (clip hole), K_E tidy PASS, captions moved off faces (19/21/24), framecheck
+  0 in 51-65. OPEN 23: face (830,1000) vs fist (620,1380) anchors incompatible; OPEN 24: creature "reach" tip tops at (250,1602) vs spec (330,1330),
+  ends ~300 px short of gogo's hand_edge tip (514,1287); small gogo arm pop at u 1.30; girl eyes to the hand not done. WARNs (ARM_SHORT/RATIO,
+  ELBOW_UP, PROP_POP stone 51.32-52.07) not fixed. Learned: board-render --cache <own dir> (shared .shotcache ENOENT); probe(t) lists faces.
+  DIRECTOR: 23 face wins (fist where it lands, in frame). 24 the creature must reach her hand: use the "climb" pose / bigger k so its claw tip
+  ends within 30 px of gogo's hand_edge fingertip where that lands (514,1287).
 - DIRECTOR part 7 REPORT (~16:08 Berlin, at 153k): RUNNING: B-P1a (tk-p1a 1-6), B-P1b (tk-p1b 7-12), B-P2c (tk-p2a 13-18 + decisions),
   B-P2d (tk-p2b 22 fix, 23, 24), B-P3b (tk-p3b 31-36), R2-C (creature 4+10, Sonnet), R2-P2 (asleep_foot k). Builders commit locally, NEVER
   push: director pushes (git fetch; git rebase --autostash origin/legend-tokoloshe; push HEAD:legend-tokoloshe). Glue files tk-p1/p2/p3.mjs.
