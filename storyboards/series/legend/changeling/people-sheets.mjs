@@ -56,7 +56,7 @@ function poseCells() {
   L("MK", () => draw1("mother", "MK", "creep", {}, { u: 2.8, x: 140 }) + rect(250, GY - 120 * 2.8, 10, 120 * 2.8, M().door));
   L("NF", () => rect(40, GY - 90 * 2.8, 280, 8, M().wood) + draw1("mother", "NF", "crack_egg", {}, { u: 2.8, x: 150 }));
   L("NF", () => rect(230, GY - 20 * 2.8, 110, 20 * 2.8, M().hearthS) + draw1("mother", "NF", "lay_in_coals", {}, { u: 2.8, x: 140 }));
-  L("IR", () => rect(110, GY - 40 * 2.8, 190, 40 * 2.8, M().hearth) + withProp("mother", "IR", "fallen_back", {}, { u: 2.8, x: 215 }));   // the hob: 40 u high
+  L("IR", () => rect(110, GY - 40 * 2.8, 190, 40 * 2.8, M().hearth) + withProp("mother", "IR", "seated_hob", { seat: 40 }, { u: 2.8, x: 215 }));   // the hob: 40 u high; pose option seat = its height
   L("IR", () => withProp("mother", "IR", "lunge", {}, { u: 2.8, x: 220 }));
   L("IR", () => withProp("mother", "IR", "stand_shaking", {}, { u: 2.8, x: 220 }));
   L("NF", () => rect(250, GY - 120 * 2.8, 14, 120 * 2.8, M().door) + draw1("mother", "NF", "open_door", {}, { u: 2.8, x: 150 }));
@@ -92,6 +92,7 @@ function babydog() {
 function step() {
   LK.mood(LK.STATE.DS ?? -0.6);
   const bg = `<rect width="1080" height="1920" fill="${LK.M.skyDawn0}"/><rect y="1000" width="1080" height="920" fill="${LK.M.stoneTread ?? LK.M.floor}"/>`;
-  return bg + CP.pillow({}) + CP.baby({ x: 237, y: 1250, k: 3, rot: -90, wrap: "loose", reach: 1, reachTo: [512, 1085], eyes: "open", look: [0.8, -0.9], faceTurn: [0.8, -0.8], bonnet: false, light: "dawn", t: 0.8 }) + CP.handDown({ light: "DS" });
+  return bg + CP.pillow({ x0: 18, y0: 1290, x1: 285, y1: 1490 }) + CP.baby({ x: 262, y: 1252, k: 3.3, rot: -90, headRot: 42, wrap: "loose", reach: 1, reachTo: [526, 1098], armW: 1.25, handS: 1.05, collar: false, bw: 0.67, bl: 0.67, bx: -30, stripeY: 141, armS: [-6, 52], faceTurn: [1, -0.9], eyes: "open", look: [0.9, -1], bonnet: false, light: "dawn", t: 0.8 })
+    + CP.handDown({ light: "DS", top: [845, 955], cuff: [735, 722], cuffW: 100, cuffLen: 38, tip: [572, 1124], slim: 0.7 });
 }
 export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog, step, heat }[w]()); }

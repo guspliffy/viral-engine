@@ -48,6 +48,20 @@
 //   (shot 30: heat 30, tl = seconds in the shot: red-hot -> dull (0.75 s) -> cold grey (1.5 s), glow + core facet fade with state.hot); without `heat` the old hot 0|1. Pose field head.down 0..1 (lean_cradle sets 1) = the face tipped DOWN:
 //   a hair dome shows the top of the head, ONE cheek below its edge on the side away from the nose; pose.neckShort u = the head sits that much lower on the neck (fallen_back / seated_hob 5). seated_hob: apron = a narrow panel over the lap
 //   (red skirt shows under + beside it) hanging over the knees to mid-shin; pitch -16. handDown defaults halved (see above).
+// 4 DEC H-I9I10 (hero frames I9 / I10 vs Sol refs 4 / 5): EXACT API THE BOARD USES.
+//   I9: mother pose "seated_hob" (alias fallen_back) is now a DEDICATED DRAWN figure (hobMother; the skeleton rig draws only her head): facing screen-LEFT, red skirt bell over the seat edge to the ankles, cream scalloped apron
+//        with eyelet flowers over the lap, two shoes + stockings, olive shawl crossed over both shoulders (needle + red thread), short neck, scissors arm out, free hand on the seat. Measured from ref 4 at 6.8 px per u.
+//        const ch = CP.mother({ light: "IR", t }), p = CP.pose("mother", "seated_hob", t, { reach, seat, wrist, tremble }), a = { x, y, u: 6.8, owner };
+//        svg = CP.drawFigure(ch, p, a) + CP.held(ch, p, a);      at.x = the HIP x (the seat), at.y = the FLOOR under the feet, u = px per u (6.8 = ref 4: head ~ 200 px).
+//        pose options: reach 0..1.2 (0 = scissors hand back at the lap, 1 = Sol's reach: wrist 28 u from the shoulder, 1.2 = a little more; default 1; animate this), wrist [x, y] (u, figure space, y down from the floor; overrides reach),
+//        seat u = the stone seat's height (default 47.3 = ref 4; the hearthIron hob is 38), tremble u of hand shake from sin(t). Scissors: CP.held(...) takes the usual { heat, tl, hot } overrides; the hand is BARE (as ref 4).
+//        Expression via o.expr as for every pose (default scared: wide eyes, lifted brows, small "o"). Combined board: x 960, y 1470, u 6.8, po { seat: 38 }; changeling k = ccK(6.8) * 1.2 at x 170, y 1160.
+//        armcheck WARNs ARM_SHORT on both arms (1.3 head heights, limit 1.9): the arms are drawn foreshortened as in ref 4 on purpose.
+//   I10: CP.pillow({ x0: 18, y0: 1290, x1: 285, y1: 1490 }) + CP.baby({ x: 262, y: 1252, k: 3.3, rot: -90, headRot: 42, wrap: "loose", reach: 1, reachTo: [526, 1098], armW: 1.25, handS: 1.05, collar: false, bw: 0.67, bl: 0.67,
+//        bx: -30, stripeY: 141, armS: [-6, 52], faceTurn: [1, -0.9], eyes: "open", look: [0.9, -1], bonnet: false, light: "dawn", t })  + CP.handDown({ light: "DS", top: [845, 955], cuff: [735, 722], cuffW: 100, cuffLen: 38,
+//        tip: [572, 1124], slim: 0.7 }). New baby options: bw / bl = bundle width / length scale (0.67 = Sol's flat swaddle), bx = bundle offset across (model x, px / k), stripeY = the blue stripe's start along the bundle, headRot = deg the
+//        head turns on its own (net head tilt = rot + headRot), armS [x, y] model = the arm's shoulder, armW = arm thickness scale, handS = hand scale, collar false = no collar roll under a bare head.
+//        handDown new option slim (default 0.8) = hand width scale; the sleeve enters the top edge at x 845-955 (110 px) and reaches the cuff at (735, 722); the touch point (baby's hand meets the fingers) is about (545, 1110).
 // ANCHORS: CP.joints(ch, pose, at) -> { J, Jp, R } (px joints: pelvis head neck chest waist shoulderL/R elbowL/R wristL/R gripL/R kneeL/R ankleL/R hipL/R), CP.anchors, CP.project, CP.faceAt.
 // LOGS: every arm logArm, every hand logHand, every head logHead (limbs.mjs), standing feet logFoot, held props logProp (contacts.mjs): armcheck / handcheck / contactcheck see them.
 import * as LK from "./legend-changeling-look.mjs";
@@ -284,7 +298,7 @@ function eyesE(R, ex, ey, w, h, iris, E, extra = {}) {
 // =====================================================================================================================================================
 // HANDS: simple mitten shapes in hand space (wrist 0,0, fingers to -y), L = open length; th = thumb side (+1 / -1). Open hand = thumb lobe + 4 finger lobes (3 slits), NO knuckles / nails.
 function handSvg(A, L, col, colS, Lt, o = {}) {
-  const pose = A.pose, th = o.thumb ?? 1, X = (q) => add(A.W, rot2([q[0] * L * th, q[1] * L], A.ang)), seed = o.seed ?? 3;
+  const pose = A.pose, th = o.thumb ?? 1, X = (q) => add(A.W, rot2([q[0] * L * th * (o.slim ?? 1), q[1] * L], A.ang)), seed = o.seed ?? 3;
   const pp = { seed, amp: 0.12, per: 3, tones: false, inkW: 1, shX: 0.16, rimW: 1.2 };
   let s = "";
   const fist = pose === "grip" || pose === "hold" || pose === "point" || pose === "pinch";
@@ -605,7 +619,78 @@ function toneSvg(svg) {
     const r = hex2(k).map((v, i) => v + (amb[i] - v) * amt); return (memo[k] = "#" + r.map((v) => Math.round(cl(v, 0, 255)).toString(16).padStart(2, "0")).join(""));
   });
 }
-export function drawFigure(ch, pose = {}, at = {}) { return toneSvg(drawFigureRaw(ch, pose, at)); }
+// =====================================================================================================================================================
+// SEATED_HOB (4 Dec H-I9I10): the mother seated on the stone hob, a DEDICATED drawn figure (the skeleton rig only draws her head), after Sol ref 4. Facing screen-LEFT.
+// Local space = u (1 u = at.u px), y down, origin = the floor under the hips (x 0 = the hip). Every outline is measured from ref 4 (941 x 1672 px) with Q(): ref px -> local u at the nominal 6.8 px per u.
+const HOB_K = 1.1477 / 6.8, HOB_SEAT_REF = 1010;
+function hobGeom(pose, at) {
+  const o = pose.hob ?? {}, u = at.u ?? 6.8, seat = o.seat ?? 47.3, dy = 47.3 - seat;
+  const Q = (rx, ry) => [(rx - 840) * HOB_K, (ry - 1290) * HOB_K + (ry < HOB_SEAT_REF ? dy : ry < 1100 ? dy * (1100 - ry) / (1100 - HOB_SEAT_REF) : 0)];
+  const px = (p) => [(at.x ?? 0) + p[0] * u, (at.y ?? 0) + p[1] * u];
+  const S = Q(745, 792), full = Q(592, 846), rest = Q(690, 930), k = cl(o.reach ?? 1, 0, 1.2), Wt = o.wrist ?? [lerp(rest[0], full[0], k), lerp(rest[1], full[1], k)];
+  const sol = ik(S, Wt, 17, 16, (e) => e[1]), dir = unit(sub(sol.W, sol.E)), Lh = 16 * 0.42, ang = Math.atan2(dir[0], -dir[1]) / D2R;
+  const tr = (o.tremble ?? 0) * Math.sin((pose.t ?? 0) * 31) * 0.25, W = add(sol.W, [0, tr]), grip = add(W, mul(dir, Lh));
+  return { u, o, Q, px, S, E: sol.E, W, dir, ang, grip, head: Q(768, 634), S2: Q(890, 800), seat };
+}
+function hobMother(ch, pose, at) {
+  const G = hobGeom(pose, at), { Q, o, u } = G, rg = { ...at, x: 0, y: 0, u, rot: 0 };
+  const R = setup(ch, pose, rg), Lt = R.Lt, S = { sk: M.mSkin, skS: M.mSkinS }, C = shawlCol(), petS = mix(M.petticoat, INK, 0.38), bodS = mix(M.bodice, INK, 0.45), shoe = mix(INK, M.mHairS, 0.35);
+  const Qs = (list) => list.map(([x, y]) => Q(x, y)), pp = (pts, col, colS, op = {}) => paint(pts, col, colS, Lt, op);
+  let s = "";
+  // 1. the skirt: ONE red bell from the hips over the seat edge and down to the ankles (hem scalloped nowhere: a plain curve)
+  const skirt = Qs([[880, 900], [905, 960], [850, 1010], [846, 1100], [842, 1190], [790, 1232], [700, 1258], [610, 1262], [520, 1250], [452, 1236], [418, 1196], [440, 1120], [500, 1020], [560, 940], [600, 905], [700, 890]]);
+  s += pp(skirt, M.petticoat, petS, { seed: 161, dabs: 8, dabCols: [petS], dabLen: 5, dabW: 0.8, per: 10, pa: 0.3 });
+  [[470, 1210, 540, 1150, 575, 1000], [760, 1215, 800, 1130, 835, 1030], [520, 1240, 500, 1160, 520, 1060], [800, 1225, 820, 1160, 842, 1090]].forEach(([a, b, c, d, e, g]) => { s += qline(Q(a, b), Q(c, d), Q(e, g), 0.8, petS, 0.7); });
+  // 2. the stockings + two shoes (toes to the left), the near foot in front
+  const shoeP = (x0, x1, y0) => Qs([[x1, y0 + 10], [x1 + 4, y0 - 6], [x1 - 40, y0 - 14], [x0 + 30, y0 - 14], [x0 + 6, y0 - 6], [x0 - 4, y0 + 10], [x0 + 6, y0 + 24], [x1 - 8, y0 + 26]]);
+  s += pp(Qs([[560, 1238], [546, 1214], [488, 1206], [470, 1240], [500, 1252], [552, 1252]]), M.apron, M.apronS, { seed: 171, tones: false, rim: false });
+  s += pp(Qs([[640, 1250], [630, 1220], [585, 1224], [572, 1256], [600, 1266], [640, 1264]]), M.apron, M.apronS, { seed: 173, tones: false, rim: false });
+  s += pp(shoeP(548, 650, 1262), shoe, INK, { seed: 177, tones: false });
+  s += pp(shoeP(440, 560, 1250), shoe, INK, { seed: 175, tones: false });
+  // 3. the torso (bodice), the apron over the lap, the free arm (hangs down the back, its hand flat on the seat), the reaching arm
+  s += pp(Qs([[704, 772], [782, 738], [862, 748], [932, 790], [920, 900], [884, 960], [790, 952], [738, 904], [700, 836]]), M.bodice, bodS, { seed: 165, dabs: 4, dabCols: [bodS] });
+  const hemX = (i) => 738 - i * 44.8, hem = [];   // five scallops along the hem (x 738 -> 514), each bulging down 24 ref px
+  for (let i = 0; i < 5; i++) for (let j = 0; j <= 6; j++) { const a = Math.PI * j / 6; hem.push([hemX(i) - 22.4 + Math.cos(a) * 21.6, 1178 + Math.sin(a) * 26]); }
+  const apron = Qs([[846, 880], [836, 960], [800, 1070], [772, 1130], ...hem, [522, 1120], [546, 1030], [572, 960], [586, 906], [700, 888]]);
+  s += pp(apron, mix(M.apron, M.fireGlow, 0.3), M.apronS, { seed: 163, tones: false, rim: false, warm: false });
+  for (let i = 0; i < 5; i++) { const c = Q(hemX(i) - 22.4, 1170), r = 0.62; [[0, -1.35], [1.35, 0], [0, 1.35], [-1.35, 0]].forEach(([dx, dy]) => { s += `<circle cx="${f(c[0] + dx)}" cy="${f(c[1] + dy)}" r="${r}" fill="${bodS}"/>`; }); s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="0.4" fill="${bodS}"/>`; }
+  s += qline(Q(650, 905), Q(640, 1040), Q(590, 1150), 0.6, M.apronS, 0.7) + qline(Q(700, 905), Q(690, 1040), Q(650, 1150), 0.6, M.apronS, 0.6) + qline(Q(760, 905), Q(740, 1040), Q(710, 1150), 0.6, M.apronS, 0.55) + qline(Q(586, 906), Q(716, 874), Q(846, 880), 0.7, M.apronS, 0.9);
+  const armW = [7.2, 6.4, 5.4], skin = (pts, sd) => pp(pts, S.sk, S.skS, { seed: sd, tones: false, shX: 0.28 }), cuffAt = (E, Wr, sd) => { const uF = unit(sub(Wr, E)), n = perp(uF), c = lp(E, Wr, 0.88); return pp([add(add(c, mul(n, -3.5)), mul(uF, -1.3)), add(add(c, mul(n, 3.5)), mul(uF, -1.3)), add(add(c, mul(n, 3.4)), mul(uF, 1.7)), add(add(c, mul(n, -3.4)), mul(uF, 1.7))], M.apron, M.apronS, { seed: sd, tones: false, rim: false, wob: false }); };
+  const S2 = G.S2, E2 = Q(902, 905), W2 = Q(896, 990), d2 = unit(sub(W2, E2)), rest2 = { W: W2, ang: Math.atan2(-0.55, -0.83) / D2R, pose: "palm" };
+  s += pp(limbPts([S2, E2, W2], [armW[0] * 1.6, armW[1] * 1.5, armW[2] * 1.4]), M.bodice, bodS, { seed: 181, dabs: 3, dabCols: [bodS], dabLen: 2.2, dabW: 0.6 }) + cuffAt(E2, W2, 183);
+  s += handSvg({ ...rest2, ang: -112 }, 14, S.sk, S.skS, Lt, { thumb: 1, seed: 95 });
+  s += pp(limbPts([G.S, G.E, G.W], [armW[0] * 1.5, armW[1] * 1.4, armW[2] * 1.3]), M.bodice, bodS, { seed: 185, dabs: 3, dabCols: [bodS], dabLen: 2.2, dabW: 0.6 }) + cuffAt(G.E, G.W, 187);
+  s += handSvg({ W: G.W, ang: G.ang, pose: "hold" }, 15, S.sk, S.skS, Lt, { thumb: -1, seed: 97 });
+  // 4. the shawl: olive wool wrapped round both shoulders, a crossed band over the chest, herringbone, the needle + red thread at the near shoulder
+  const hb = (pts, hw) => `<g stroke="${C.s}" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round" opacity="0.9">${herring(pts, hw, 2.1)}</g>`;
+  s += pp(Qs([[668, 758], [722, 716], [790, 700], [850, 668], [912, 676], [942, 720], [940, 800], [900, 846], [850, 880], [800, 852], [745, 826], [694, 800]]), C.c, C.s, { seed: 171, amp: 0.3, per: 9, tones: [mix(C.c, M.fire, 0.1), mix(C.c, C.s, 0.5)], pa: 0.25, extra: hb(Qs([[700, 745], [790, 735], [880, 735], [925, 780]]), 4.4) });
+  const band = [Q(680, 770), Q(780, 806), Q(852, 868)], bandPts = limbPts(band, [11, 12, 9]);
+  s += pp(bandPts, C.c, C.s, { seed: 173, amp: 0.3, per: 8, tones: [mix(C.c, M.fire, 0.1)], pa: 0.2, extra: hb(band, 4.2) });
+  const nd = Q(906, 780); s += line(nd, add(nd, [1.8, 5.2]), 0.7, M.needle, 1) + `<path d="M${P(add(nd, [1.8, 5.2]))} q-1.8,2 0.4,3.6 q2,1.4 -0.8,3.6" stroke="${M.thread}" stroke-width="0.55" fill="none" stroke-linecap="round"/>`;
+  // 5. neck + head (the rig's own head: hair, bun, almond eyes, the scared brow, the IR cheek patch), moved to the measured head centre
+  const E = exprOf(pose), hc = G.head, sh = sub(hc, R.headC), neckB = add(R.neckB, [0, 0]), base = Q(790, 722);
+  const jaw = add(R.headC, rot2([R.fx * 1.5, R.F.ry * 0.55], R.tilt));
+  s += paint(tube(add(base, [0, -2]), add(jaw, sh), R.F.neckW * 1.3, R.F.neckW), S.sk, S.skS, Lt, { seed: 61, tones: false, shX: 0.3 });
+  s += `<g transform="translate(${P(sh)})">${headSvg(R, E, Lt)}</g>`;
+  // logs (screen px): both arms, both hands, the head
+  const k = u, P2 = G.px, hh = R.F.hh * k;
+  [["R", G.S, G.E, G.W, G.grip, "hold", "scissors"], ["L", G.S2, E2, W2, add(W2, mul(d2, 5)), "palm", undefined]].forEach(([sd, sS, sE, sW, sG, hp, holds]) => {
+    const owner = `${at.owner ?? "mother"}.${sd}`;
+    logArm({ owner, shoulder: P2(sS), elbow: P2(sE), wrist: P2(sW), k: 1, headH: hh, headW: R.F.rx * 2 * k, handLen: R.F.hand * k, sleeveW: R.F.armW[0] * k, cuff: P2(sW), glove: P2(sW), midX: P2(Q(800, 800))[0], side: false, holding: holds });
+    logHand({ owner, wrist: P2(sW), tip: P2(add(sW, mul(unit(sub(sW, sE)), R.F.hand * 0.8))), grip: P2(sG), pose: hp, k: 1, headH: hh, holds });
+  });
+  const hp2 = P2(hc);
+  logHead({ owner: at.owner ?? "mother", head: hp2, rot: R.tilt, headH: R.F.hh * k, headW: R.F.rx * 2 * k, jaw: P2(add(jaw, sh)), neckTop: P2(add(jaw, sh)), neckBase: P2(base), k: 1, view: "side", hidden: false });
+  return `<g transform="translate(${f(at.x ?? 0)},${f(at.y ?? 0)}) rotate(${f(at.rot ?? 0)}) scale(${f(u)})">${s}</g>`;
+}
+function hobHeld(ch, pose, at, o = {}) {
+  const G = hobGeom(pose, at), h = { ...(pose.hold ?? {}), ...o }; if (!h.kind) return "";
+  const g = { ...(PROP[h.kind] ?? { grip: [0, 0] }), ...(h.grip ? { grip: h.grip } : {}) };
+  const p = heldProp({ id: h.id ?? h.kind, hand: { grip: G.px(G.grip), ang: (at.rot ?? 0) + G.ang }, by: `${at.owner ?? ch.name}.R`, grip: g.grip, k: G.u, turn: false, rot0: h.rot ?? 0 });
+  return prop(h.kind, p.x, p.y, G.u, { rot: h.rot ?? 0, open: h.open, hot: h.hot, heat: h.heat, tl: h.tl });
+}
+
+export function drawFigure(ch, pose = {}, at = {}) { return toneSvg(pose.hob ? hobMother(ch, pose, at) : drawFigureRaw(ch, pose, at)); }
 
 // =====================================================================================================================================================
 // FACTORIES, POSES
@@ -639,7 +724,7 @@ export const POSES = {
     crack_egg: (t, o) => M0(t, o, { at: { yaw: 16 }, pitch: 10, legs: { L: { hip: 3, knee: 3 }, R: { hip: -3, knee: 7 } }, head: { yaw: 0, tilt: 0, nod: 10 }, hands: { L: { at: [8, 92, 30], pose: "hold", holds: "egg", elbow: -1 }, R: { at: [-6, 96, 32], pose: "pinch", elbow: 1 } }, expr: { lookY: 0.9, brow: 0.2 } }),
     lay_in_coals: (t, o) => { const k = o.k ?? 1; return M0(t, o, { at: { yaw: 80 }, root: [0, 40, 0], pitch: 22, bend: 8, legs: KNEEL, head: { yaw: 0, tilt: 0, nod: 8 }, hands: { R: { at: [-8, sw(40, 16, k), sw(34, 62, k)], pose: "grip", elbow: -1 }, L: { at: [8, 36, 26], pose: "palm", elbow: -1 } }, expr: { brow: 0.55, lookY: 0.5 } }); },
     // 4 Dec fix 9: seated on the hob (pelvis 46 u up, knees bent 90, shins down, both feet on the floor), torso 12 degrees back, ONE bell of skirt, the apron over the lap to the shin; head turned + tipped down, small "o" mouth
-    fallen_back: (t, o) => M0(t, o, { at: { yaw: -62 }, root: [0, 46, 0], pitch: -16, neckShort: 5, seated: true, bell: true, legs: { L: { hip: 90, knee: 90 }, R: { hip: 88, knee: 92 } }, head: { yaw: -14, tilt: 0, nod: 24 }, hands: { R: { o: [0.10, -0.10, 0.45], pose: "hold", holds: "scissors", wrap: 1, elbow: 1 }, L: { o: [0.25, -0.45, 0.0], pose: "palm", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { open: 1.1, brow: 0.8, oh: 1, lookY: 0.9 } }),
+    seated_hob: (t, o) => M0(t, o, { hob: { reach: o.reach, wrist: o.wrist, seat: o.seat, tremble: o.tremble }, at: { yaw: -62 }, root: [0, 46, 0], pitch: -16, neckShort: 5, seated: true, bell: true, legs: { L: { hip: 90, knee: 90 }, R: { hip: 88, knee: 92 } }, head: { yaw: -14, tilt: 0, nod: 24 }, hands: { R: { o: [0.10, -0.10, 0.45], pose: "hold", holds: "scissors", wrap: 1, elbow: 1 }, L: { o: [0.25, -0.45, 0.0], pose: "palm", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { open: 1.1, brow: 0.8, oh: 1, lookY: 0.9 } }),
     lunge: (t, o) => M0(t, o, { at: { yaw: -70 }, root: [0, 68, 0], pitch: 22, twist: -8, legs: { L: { hip: 52, knee: 18 }, R: { hip: -20, knee: 28, foot: 18 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-8, 114, 62], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [10, 100, -22], pose: "open", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { brow: -0.2, part: 0.4 } }),
     stand_shaking: (t, o) => { const tr = o.tremble ?? 1.2, a = Math.sin(t * 53 + 1), b = Math.cos(t * 41); return M0(t, o, { at: { yaw: -45 }, side: tr * 0.5 * a, legs: { L: { hip: 3, knee: 4 }, R: { hip: -3, knee: 8 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-8 + tr * a, 124 + tr * b, 56], pose: "hold", holds: "scissors", elbow: 1 }, L: { at: [14, 96, 8], pose: "open", elbow: -1 } }, hold: { kind: "scissors", hand: "R", rot: -90, hot: 1 }, expr: { brow: 0.9, part: 0.5, open: 1.1 } }); },
     open_door: (t, o) => M0(t, o, { at: { yaw: 140 }, pitch: -8, legs: { L: { hip: 18, knee: 8 }, R: { hip: -16, knee: 18 } }, head: { yaw: -35, tilt: 0, nod: 0 }, hands: { R: { at: [-18, 104, 36], pose: "grip", elbow: -1 } }, expr: { brow: 0.4 } }),
@@ -651,7 +736,7 @@ export const POSES = {
     tap_egg: (t, o) => { const e = o.egg ?? [-8, 76, 34]; return W0(t, o, { at: { yaw: 30 }, pitch: 20, hands: { R: { at: e, pose: "point", crook: 1, elbow: 1, ang: -8 }, L: { at: [14, 80, 14], pose: "open", elbow: -1 } }, expr: { lookY: 0.7 } }); },
   },
 };
-POSES.mother.seated_hob = POSES.mother.fallen_back;   // the new name; fallen_back stays as an alias (the shot spec uses it)
+POSES.mother.fallen_back = POSES.mother.seated_hob;   // the old name stays as an alias (the shot spec uses it)
 export const POSE_NAMES = Object.fromEntries(Object.entries(POSES).map(([k, v]) => [k, Object.keys(v)]));
 export function pose(who, name, t = 0, o = {}) { const g = POSES[who]?.[name]; if (!g) throw new Error(`CP.pose: no pose ${who}.${name} (have ${POSE_NAMES[who]?.join(", ")})`); return g(t, o); }
 export const doorEdgeY = (at) => at.y - LEAN_DOOR_Y * (at.u ?? (at.k ?? 24 * 3) / 24);
@@ -687,6 +772,7 @@ export function prop(kind, x, y, k, o = {}) {
   return "";
 }
 export function held(ch, pose, at, o = {}) {   // a prop hung from a hand's grip (heldProp, logged); o falls back on pose.hold
+  if (pose.hob) return hobHeld(ch, pose, at, o);
   const R = setup(ch, pose, at), h = { ...(pose.hold ?? {}), ...o }, Sd = h.hand ?? "R", A = R.arms[Sd]; if (!A || !h.kind) return "";
   const k = R.ku, g = { ...(PROP[h.kind] ?? { grip: [0, 0] }), ...(h.grip ? { grip: h.grip } : {}) }, p = heldProp({ id: h.id ?? h.kind, hand: { grip: R.px(A.grip), ang: (R.at.rot ?? 0) + A.ang }, by: `${R.at.owner ?? ch.name}.${Sd}`, grip: g.grip, k, turn: false, rot0: h.rot ?? 0 });
   return prop(h.kind, p.x, p.y, k, { rot: h.rot ?? 0, open: h.open, hot: h.hot, heat: h.heat, tl: h.tl });
@@ -702,7 +788,7 @@ export function handDown(o = {}) {
   IS = inkScale(k); const Lt = lightOf({ light: o.light ?? "DS", ...(o.lit ? { lit: o.lit } : {}) }), S = { sk: M.mSkin, skS: M.mSkinS }, C = shawlCol();
   const U = (p) => [p[0] / k, p[1] / k], cw = (x, y) => U(add(add(cuffC, mul(nn, x)), mul(dS, y)));   // px -> u; cuff-local px (x across, y along toward the hand)
   const A = { W: U(W), ang: Math.atan2(dH[0], -dH[1]) / D2R, pose: "open", dir: dH, side: "R", h: {} };
-  let s = handSvg(A, F.hand, S.sk, S.skS, Lt, { thumb: o.thumb ?? 1, seed: 97 });
+  let s = handSvg(A, F.hand, S.sk, S.skS, Lt, { thumb: o.thumb ?? 1, seed: 97, slim: o.slim ?? 0.8 });
   // the sleeve: from the top edge (x 710-985, run on above the frame) to the cuff start, tapering to cuffW; one lighter fold stripe
   const eL = add(add(cuffC, mul(dS, -cuffL / 2)), mul(nn, -cuffW / 2)), eR = add(add(cuffC, mul(dS, -cuffL / 2)), mul(nn, cuffW / 2));
   const at = (x0, e) => { const u = (-40) / (e[1] - 0); return [x0 + (e[0] - x0) * u, -40]; };   // the edge from (x0, 0) to the cuff corner, run back to y = -40
@@ -847,25 +933,26 @@ export function baby(o = {}) {
   const reach = cl(o.reach ?? 0, 0, 1), loose = o.wrap === "loose" || reach > 0 || !!tap;
   let s = "";
   // ---- the bundle (blanket): breathes on t
-  const B = [[-34, 40], [-62, 52], [-74, 86], [-78, 150], [-74, 230], [-60, 300], [-30, 332], [0, 338], [30, 332], [60, 300], [74, 230], [78, 150], [74, 86], [62, 52], [34, 40], [0, 38]];
+  const bw = o.bw ?? 1, bl = o.bl ?? 1, bx = o.bx ?? 0, sy = (y) => 38 + (y - 38) * bl, stripeY = o.stripeY ?? 196;   // 4 Dec I10: bundle width / length scales + model-x offset (a flatter swaddle that sits lower than the head centre)
+  const B = [[-34, 40], [-62, 52], [-74, 86], [-78, 150], [-74, 230], [-60, 300], [-30, 332], [0, 338], [30, 332], [60, 300], [74, 230], [78, 150], [74, 86], [62, 52], [34, 40], [0, 38]].map(([x, y]) => [bx + x * bw, sy(y)]);
   const bid = uid("b"), bd = bdSm(B, true, 0.42);
-  const stripe = `<path d="M-90,196 Q0,208 90,196 L90,233 Q0,246 -90,233Z" fill="${M.blanketStripe}"/><path d="M-90,196 Q0,208 90,196" stroke="${INK}" stroke-width="${bdr(iw * 0.55 * 100) / 100}" fill="none" opacity="0.8"/><path d="M-90,233 Q0,246 90,233" stroke="${INK}" stroke-width="${bdr(iw * 0.55 * 100) / 100}" fill="none" opacity="0.8"/>`;
+  const stripe = `<g transform="translate(${bx} 0) scale(${bw} 1)"><path d="M-90,${stripeY} Q0,${stripeY + 12} 90,${stripeY} L90,${stripeY + 37} Q0,${stripeY + 50} -90,${stripeY + 37}Z" fill="${M.blanketStripe}"/><path d="M-90,${stripeY} Q0,${stripeY + 12} 90,${stripeY}" stroke="${INK}" stroke-width="${bdr(iw * 0.55 * 100) / 100}" fill="none" opacity="0.8"/><path d="M-90,${stripeY + 37} Q0,${stripeY + 50} 90,${stripeY + 37}" stroke="${INK}" stroke-width="${bdr(iw * 0.55 * 100) / 100}" fill="none" opacity="0.8"/></g>`;
   const folds = bdLn(`M-62,56 Q-10,98 40,160 Q62,196 70,250`, INK, iw * 0.8, 0.85) + bdLn(`M-70,300 Q-20,284 40,292 Q62,296 72,280`, INK, iw * 0.7, 0.8)
     + bdFill(bdSm([[-62, 56], [-10, 98], [40, 160], [70, 250], [76, 150], [60, 90], [20, 56]], true, 0.4), M.blanketS, 0.26)       // the wrap flap: one shade patch over the lap
     + bdLn(`M-72,120 Q-30,170 -22,250`, M.blanketS, iw * 0.9, 0.55);
   s += `<g transform="translate(0 ${bdr(-0.5 * br)}) translate(0,40) scale(${bdr(1 + 0.008 * br)},${bdr(1 + 0.018 * br)}) translate(0,-40)">`
     + LK.paint(B, { id: bid, fill: M.blanket, shade: M.blanketS, side: lit.side, off: 9, ink: iw, seed: 61, kd: 0.3, ten: 0.42, cols: [M.blanketS], np: 2, pa: 0.14, 
-      extra: stripe + folds + bdWash(lit, Lm, [0, 190], 120) + (o.light === "dawn" || !o.light || o.light === "fire" ? `<path d="${bdSm([[-90, 250], [-90, 400], [-30, 400], [-50, 300], [-72, 250]], true, 0.4)}" fill="${lit.tint()}" opacity="${lit.ta}"/>` : "") }) + bdRimDir(bd, lit, Lm, 5 + 8 * lit.rw, 2.4 + 2.4 * lit.rw, iw) + `</g>`;
+      extra: stripe + `<g transform="translate(${bx} 38) scale(${bw} ${bl}) translate(0 -38)">${folds}</g>` + bdWash(lit, Lm, [bx, 38 + 152 * bl], 120 * Math.max(bw, bl * 0.8)) + (o.light === "dawn" || !o.light || o.light === "fire" ? `<path d="${bdSm([[-90, 250], [-90, 400], [-30, 400], [-50, 300], [-72, 250]], true, 0.4)}" fill="${lit.tint()}" opacity="${lit.ta}"/>` : "") }) + bdRimDir(bd, lit, Lm, 5 + 8 * lit.rw, 2.4 + 2.4 * lit.rw, iw) + `</g>`;
   // ---- the free arm + hand (screen-right), drawn over the bundle
   const arm = () => {
     if (reach > 0 && !tap) {   // 4 Dec fix 10: ONE tapered arm from the swaddle's upper edge by the chin, 50 u (150 px at k 3) long, 20 -> 14 u thick, a hand of 25 u (75 px) with thumb + 3 stub lobes
-      const S = [56, 36], hs = 0.83, hc0 = 6.5 * hs; let dir, L = 50;
+      const S = o.armS ?? [bx + 56 * bw, 36], hs = o.handS ?? 0.83, aw = o.armW ?? 1, hc0 = 6.5 * hs; let dir, L = 50;
       if (o.reachTo) {   // the screen point the hand centre must meet: into the model's space
         const fl = o.flip === -1 ? -1 : 1, r = (o.rot ?? 0) * D2R, dx = o.reachTo[0] - (o.x ?? 540), dy = o.reachTo[1] - (o.y ?? 960), T = [(dx * Math.cos(r) + dy * Math.sin(r)) / (k * fl), (-dx * Math.sin(r) + dy * Math.cos(r)) / k];
         const v = [T[0] - S[0], T[1] - S[1]], D = Math.hypot(v[0], v[1]) || 1; dir = [v[0] / D, v[1] / D]; L = cl(D - hc0, 24, 58);
       } else { const ph = reach * 150 * D2R; dir = [Math.sin(ph), Math.cos(ph)]; L = lerp(40, 50, reach); }
       const wr = [S[0] + dir[0] * L, S[1] + dir[1] * L], elb = [S[0] + dir[0] * L * 0.5 + dir[1] * 0.8, S[1] + dir[1] * L * 0.5 - dir[0] * 0.8];
-      const slv = bdSm(LK.taperPts([S, elb, wr], 20, 14, 1.5, 9), true, 0.45);
+      const slv = bdSm(LK.taperPts([S, elb, wr], 20 * aw, 14 * aw, 1.5, 9), true, 0.45);
       let a = `<path d="${slv}" fill="none" stroke="${INK}" stroke-width="${bdr(iw * 2 * 100) / 100}" stroke-linejoin="round"/>` + bdFill(slv, M.blanket)
         + bdFill(bdSm(LK.taperPts([[S[0] + dir[1] * -4, S[1] + dir[0] * 4], [elb[0] + dir[1] * -3, elb[1] + dir[0] * 3], [wr[0] + dir[1] * -3, wr[1] + dir[0] * 3]], 6, 4, 0, 4), true, 0.45), M.blanketS, 0.6);
       a += bdLn(`M${bdP([wr[0] - dir[1] * 7, wr[1] + dir[0] * 7])} Q${bdP([wr[0] + dir[0] * 1.6, wr[1] + dir[1] * 1.6])} ${bdP([wr[0] + dir[1] * 7, wr[1] - dir[0] * 7])}`, INK, iw * 0.7, 0.8);
@@ -892,7 +979,7 @@ export function baby(o = {}) {
   const curl = bonnet ? bdCurl([-15, -29], 0.62, iw) : bdCurl([-21, -38], 1.0, iw);
   const hg = (x) => hr ? `<g transform="rotate(${f(hr)})">${x}</g>` : x;   // lying (rot -90): the head stays near upright, as in ref 5
   s = s + (loose ? arm() : "")                                                                      // bundle then arm, then the collar/head
-    + (bonnet ? hg(bdBonnetBack(iw, lit)) : bdLn(`M-44,50 Q0,64 44,50`, M.blanketS, 12, 0.9) + bdLn(`M-46,46 Q0,66 46,46`, INK, iw * 1.0, 0.9))
+    + (bonnet ? hg(bdBonnetBack(iw, lit)) : o.collar === false ? "" : bdLn(`M-44,50 Q0,64 44,50`, M.blanketS, 12, 0.9) + bdLn(`M-46,46 Q0,66 46,46`, INK, iw * 1.0, 0.9))
     + hg(h + (bonnet ? curl + bdBonnetFront(iw, lit) + bdBow(iw) : curl));
   return bdW(o, `<g>${s}</g>`);
 }

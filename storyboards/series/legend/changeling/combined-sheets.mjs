@@ -50,15 +50,15 @@ FRAMES.heroFrame0 = { label: "I1 frame 0: cradleNight threat 0, changeling grin 
 FRAMES.heroJig = { label: "I7 jig: kitchenSlit MK, changeling dances with pipes on the table", ref: "changeling-3-jig.jpg", f: () => {
   const tb = CS.view("kitchenSlit", T, {}).at.table, k = 0.92, d = CC.jig(T);
   return CS.view("kitchenSlit", T, { people: () => CC.changeling({ x: tb.x + 20, y: tb.y - 630 * k, k, pose: "stand", face: "grin", pipes: true, light: "moon", t: T, ...d }) }).svg; } };
-FRAMES.heroIron = { label: "I9 iron: hearthIron IR heat 28, mother seated on the hob (u 6.6), changeling crawls jaw open (Fable 19)", ref: "changeling-4-iron.jpg", f: () => {
-  const u = 6.6, cr = CC.crawl(T);
+FRAMES.heroIron = { label: "I9 iron: hearthIron IR heat 28, mother seated_hob (u 6.8, seat 38), changeling crawls jaw open (Fable 19)", ref: "changeling-4-iron.jpg", f: () => {
+  const u = 6.8, cr = CC.crawl(T);
   return CS.view("hearthIron", T, { heat: 28, threat: 0.95, candle: 0.9, ironAt: { x: 520, y: 965 },
-    people: () => mom("seated_hob", "IR", { x: 880, y: 1470, u })
-      + CC.changeling({ x: 150, y: 1195, k: ccK(u), pose: "crawl", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: T, ...cr }) }).svg; } };
+    people: () => mom("seated_hob", "IR", { x: 960, y: 1470, u, po: { seat: 38 } })
+      + CC.changeling({ x: 170, y: 1160, k: ccK(u) * 1.2, pose: "crawl", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: T, ...cr }) }).svg; } };
 FRAMES.heroStep = { label: "I10 step: doorstep DS dawn, real baby on a pillow, the mother's hand to its hand", ref: "changeling-5-step.jpg", f: () =>
   outView(CSO.doorstep, {}, { people: (r) => CP.pillow({ x0: 18, y0: 1290, x1: 285, y1: 1490 })
-    + CP.baby({ x: 262, y: 1252, k: 3.3, rot: -90, headRot: 55, wrap: "loose", reach: 1, reachTo: [546, 1104], bw: 0.67, bl: 0.67, bx: -30, stripeY: 141, armS: [-6, 52], faceTurn: [0.5, -0.6], eyes: "open", look: [0.5, -0.7], bonnet: false, light: "dawn", t: T })
-    + CP.handDown({ light: "DS", top: [845, 955], cuff: [735, 722], cuffW: 100, cuffLen: 38, tip: [528, 1100] }) }) };
+    + CP.baby({ x: 262, y: 1252, k: 3.3, rot: -90, headRot: 42, wrap: "loose", reach: 1, reachTo: [526, 1098], collar: false, armW: 1.25, handS: 1.05, bw: 0.67, bl: 0.67, bx: -30, stripeY: 141, armS: [-6, 52], faceTurn: [1, -0.9], eyes: "open", look: [0.9, -1], bonnet: false, light: "dawn", t: T })
+    + CP.handDown({ light: "DS", top: [845, 955], cuff: [735, 722], cuffW: 100, cuffLen: 38, tip: [572, 1124], slim: 0.7 }) }) };
 // ---- states (8 story frames)
 FRAMES.s04 = { label: "shot 4 chairWide EM: mother mends, real baby in cradle", f: () => {
   const at = CS.view("chairWide", T, { light: "EM" }).at, ch = at.chair, c = at.cradle;
