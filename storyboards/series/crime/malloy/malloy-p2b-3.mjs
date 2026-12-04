@@ -88,8 +88,9 @@ function glassBrim(bx, by, gh, fill, ov, edge, tn, barEdgeY) {
     s += `<ellipse cx="${n(bx)}" cy="${n(by + 4)}" rx="${n(pw)}" ry="${n(10 + 14 * ov)}" fill="#ba651f" stroke="${INK}" stroke-width="3" opacity="0.9"/>`;
   }
   if (edge > 0.01) {
-    const ey = by + (barEdgeY - by) * edge;
-    s += `<path d="M${n(bx + 6)},${n(by + 8)} L${n(bx + 14)},${n(ey)}" stroke="#ba651f" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M${n(bx + 6)},${n(by + 8)} L${n(bx + 14)},${n(ey)}" stroke="#f4b053" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>`;
+    // FIX-B6 4 Dec: the trail came out of the glass base; it now runs from the front edge of the spreading puddle to the bar edge
+    const y0 = by + 4 + (10 + 14 * ov) * 0.9, ey = y0 + (barEdgeY - y0) * edge;
+    s += `<path d="M${n(bx + 10)},${n(y0)} L${n(bx + 14)},${n(ey)}" stroke="#ba651f" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M${n(bx + 10)},${n(y0)} L${n(bx + 14)},${n(ey)}" stroke="#f4b053" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>`;
     if (edge >= 1) {   // the stream falls over the bar edge: a sheet down the front, drops falling
       const fy = barEdgeY + 90;
       s += `<path d="M${n(bx + 6)},${n(barEdgeY - 4)} L${n(bx + 22)},${n(barEdgeY)} L${n(bx + 22)},${n(barEdgeY + 60 + 16 * Math.sin(tn * 5))} L${n(bx + 6)},${n(barEdgeY + 60)} Z" fill="#ba651f" stroke="${INK}" stroke-width="3"/>`;
@@ -122,11 +123,12 @@ shots.push({
     pt.expr = { s: u < 1.7 ? "scheme" : "grim", look: [-0.9, 0.1] };
     const hand = handOf(TONY, pt, atT, "R"), hp = heldProp({ id: "whiskeyS40", by: "tonyS40.R", hand, grip: R.PROP_INFO.propWhiskey.grip, k: bs, turn: false, rot0: tilt });
     const jT = joints(TONY, pt, atT), shL = jT.Jp.shoulderL;
-    if (process.env.DBG40) console.error("DBG", t.toFixed(2), JSON.stringify({ grip, hand, hp, shR: jT.Jp.shoulderR }));
     // bar lamp pool over the glass and Tony's hand = the brightest
     s += `<defs><radialGradient id="lampS40"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.34"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><clipPath id="tonyClip40"><rect x="0" y="0" width="1080" height="1085"/></clipPath></defs><ellipse cx="760" cy="1000" rx="330" ry="260" fill="url(#lampS40)" style="mix-blend-mode:screen"/>`;
     s += `<g clip-path="url(#tonyClip40)">${drawFigure(TONY, pt, atT)}${towel(shL[0] + 4, shL[1] - 22, -12)}`
-      + `<g transform="translate(${n(hp.x)} ${n(hp.y)}) rotate(${n(hp.rot)}) scale(${bs})">${R.propWhiskey({ level: 1 })}</g></g>`;
+      + `<g transform="translate(${n(hp.x)} ${n(hp.y)}) rotate(${n(hp.rot)}) scale(${bs})">${R.propWhiskey({ level: 1 })}</g>`
+      // FIX-B6 4 Dec: the bottle covered his mitten, so it read as hanging apart from the hand: the grip mitten is drawn again over the bottle, at the same wrist
+      + TONY.skin.hand({ k: tk, x: hand.wrist.x, y: hand.wrist.y, ang: hand.ang, scale: hand.scale, pose: "grip", owner: "tonyS40.R", hand: {} }) + `</g>`;
     x.K.face(tHead[0], tHead[1], 125);
     // the stream from the bottle mouth to the glass rim while pouring (till the lift)
     const mr = (() => { const r = hp.rot * Math.PI / 180; return [hp.x + 392 * bs * Math.sin(r), hp.y - 392 * bs * Math.cos(r)]; })();
@@ -135,18 +137,22 @@ shots.push({
     const fill = 0.45 + 0.5 * ramp(u, 0, 0.8), ov = ramp(u, 0.8, 1.5) * (u < 1.9 ? 1 : 1), edge = ramp(u, 1.2, 1.7);
     s += glassBrim(gx, gby, gh, Math.min(0.97, fill), ov, edge, u, 1200);
     if (flow > 0.02) s += `<path d="M${n(mr[0])},${n(mr[1])} Q${n(mr[0] - 4)},${n((mr[1] + rimY) / 2)} ${n(gx - 2)},${n(rimY + 8)}" stroke="#ba651f" stroke-width="${n(11 * flow)}" stroke-linecap="round" fill="none"/><path d="M${n(mr[0])},${n(mr[1])} Q${n(mr[0] - 4)},${n((mr[1] + rimY) / 2)} ${n(gx - 2)},${n(rimY + 8)}" stroke="#f4b053" stroke-width="${n(3.5 * flow)}" stroke-linecap="round" fill="none" opacity="0.85"/>`;
-    // ---- Mike in front of the bar, camera-left: head 280 px at (300, 820), twirl 78.10-78.60 (u 0.2-0.7), then to the gang on "lads", then to Tony
-    const mk = 210, yawM = (() => { const pts = [[0, 20], [0.2, 20], [0.7, -430], [0.95, -430], [1.35, -430], [1.7, -300]]; for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * E((u - a[0]) / (b[0] - a[0] || 1)); } return -300; })();
-    const baseM = stand(u, { contra: 0 }, "mikeBig"), tw = ramp(u, 0.2, 0.45) * (1 - ramp(u, 0.45, 0.7));
-    baseM.hands = { ...baseM.hands };
+    // ---- Mike in front of the bar, camera-left, boots on the FLOOR (FIX-B6 4 Dec: they perched at stool-seat height). Floor y 1720 at the stool legs' foot, x 300.
+    // No spin (FIX-B6: the kit's 450 deg yaw snapped through front/back/side with the boots fixed): 78.10-78.60 (u 0.2-0.7) an arms-out show-off with a small eased
+    // sway of the whole figure (yaw 20 -> -25), then he turns to the gang on "lads" (-70) and to Tony (60); yaw is a smooth view change, the boots turn with the figure.
+    const mk = 230, FLOOR = 1720, yawM = (() => { const pts = [[0, 20], [0.2, 20], [0.7, -25], [0.95, -70], [1.35, -70], [1.7, 60]]; for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * E((u - a[0]) / (b[0] - a[0] || 1)); } return 60; })();
+    const baseM0 = stand(u, { contra: 0 }, "mikeBig"), ty = FLOOR - placeHead(MB, baseM0, mk, 20, 300, 0).y, hdY = ty;
+    const hdX = 300, sh = 0.2, shw = 250;   // arms-out targets: wrists at the shoulder line +-250 px, a little below the head
+    const hl = reach(u, { hand: "L", grip: { px: [hdX + shw, hdY + 190], at: { x: 0, y: FLOOR, k: mk, yaw: yawM } }, t0: 0.12, dur: 0.22, back: 0.78, lean: 0, pose: "open", base: baseM0 }, "mikeBig");
+    const baseM = reach(u, { hand: "R", grip: { px: [hdX - shw, hdY + 190], at: { x: 0, y: FLOOR, k: mk, yaw: yawM } }, t0: 0.12, dur: 0.22, back: 0.78, lean: 0, pose: "open", base: hl }, "mikeBig");
+    const tw = ramp(u, 0.2, 0.45) * (1 - ramp(u, 0.45, 0.7));
     const pm = { ...baseM, expr: u < 0.7 ? "beam" : "proud", head: { ...(baseM.head || {}), nod: 0 } };
     const w0 = W.map(([, a, b]) => [a - 77.90, b - 77.90]);
     let talk = 0; if (t >= 78.29 && t <= 79.57) for (const [a, b] of w0) if (u >= a && u <= b) talk = 0.35 + 0.65 * Math.abs(Math.sin((u - a) / (b - a) * Math.PI * 1.5 + 0.4));
     pm.talk = talk;
-    const atM = placeHead(MB, pm, mk, yawM, 300, 820, "mikeB40");
-    const flare = 1 + 0.25 * tw;   // coat flare is not a kit option: a skirt-wide dark spread under the figure while he twirls
-    s += `<ellipse cx="300" cy="${n(atM.y + 10)}" rx="${n(1.0 * mk * flare)}" ry="${n(0.2 * mk)}" fill="#120d0b" opacity="0.45"/>` + drawFigure(MB, pm, atM);
-    x.K.face(300, 820, 140);
+    const atM = { ...placeHead(MB, pm, mk, yawM, hdX, hdY, "mikeB40"), y: FLOOR };
+    s += `<ellipse cx="300" cy="${FLOOR + 14}" rx="${n(1.0 * mk)}" ry="${n(0.2 * mk)}" fill="#120d0b" opacity="0.45"/>` + drawFigure(MB, pm, atM);
+    x.K.face(hdX, hdY, 140);
     return s;
   },
 });
