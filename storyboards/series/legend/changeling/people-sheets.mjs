@@ -1,10 +1,12 @@
 // The Changeling: PEOPLE sheets (T3, the Erlking rig ported the Adze way). SHEET=turn | poses | phone (default: by t, 0-1 turn, 1-2 poses, 2-3 phone). One still per render:
 //   SHEET=poses node tools/svg2d/render.mjs storyboards/series/legend/changeling/people-sheets.mjs /tmp/x.mp4 --stills 1.5 --dir out/legend-changeling/sheets   (then rename the png to people-<sheet>.png)
+// SHEET=babydog (T5): the real baby + the farm dog, 3 x 2 cells of 640 x 720 (sleeping in the bonnet by the fire | bare + reaching at dawn beside a crop of Sol ref 5 | humming in the moon | dog lie | cower | growl).
 // Cells 360 x 640 px, 3.35 px per u (tall / wide poses smaller). Grade + grain on, mid-indigo ground (LK.M.wall). No lettering. Light NF unless the pose needs IR / DS / WW.
+import fs from "node:fs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 const SHEET = process.env.SHEET || null;
-const SIZES = { turn: [1800, 1280], poses: [1800, 2560], phone: [1080, 640] };
+const SIZES = { turn: [1800, 1280], poses: [1800, 2560], phone: [1080, 640], babydog: [1920, 1440] };
 const pick = (t) => SHEET ?? (t < 1 ? "turn" : t < 2 ? "poses" : "phone");
 export const [W, H] = SIZES[SHEET ?? "poses"];
 export const FPS = 30, DUR = 3;
@@ -64,4 +66,18 @@ function phone() {
   let s = ""; [["mother", "NF", 30], ["mother", "IR", -30], ["wise", "WW", 30]].forEach(([who, light, yaw], j) => { s += cell(j, 3, light, () => draw1(who, light, "stand", {}, { yaw, owner: who, u: who === "wise" ? 3.7 : K })); });
   return s;
 }
-export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone }[w]()); }
+function babydog() {
+  const CWb = 640, CHb = 720, cellB = (i, light, body) => { const x0 = (i % 3) * CWb, y0 = Math.floor(i / 3) * CHb; LK.mood(LK.STATE[light] ?? 0); const id = `cb${i}`;
+    return `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${CWb}" height="${CHb}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${x0},${y0})"><rect width="${CWb}" height="${CHb}" fill="${LK.M.wall}"/><path d="M0,${CHb - 110} Q320,${CHb - 122} 640,${CHb - 108} L640,${CHb} L0,${CHb} Z" fill="${LK.M.floor}"/>${body()}</g></g>`; };
+  const ref = fs.readFileSync(new URL("./ref/changeling-5-step.jpg", import.meta.url)).toString("base64");
+  const refCrop = () => `<svg x="20" y="20" width="600" height="293" viewBox="0 900 941 460" preserveAspectRatio="xMidYMid slice"><image href="data:image/jpeg;base64,${ref}" width="941" height="1672"/></svg><rect x="20" y="20" width="600" height="293" fill="none" stroke="${LK.INK}" stroke-width="3"/>`;
+  let s = "";
+  s += cellB(0, "NF", () => CP.baby({ x: 320, y: 220, k: 1.35, bonnet: true, eyes: "closed", light: "fire", t: 0.8 }));
+  s += cellB(1, "DS", () => refCrop() + CP.baby({ x: 190, y: 480, k: 1.25, rot: -90, wrap: "loose", reach: 1, eyes: "open", look: [0.4, -0.8], light: "dawn", t: 0.8 }) );
+  s += cellB(2, "MK", () => CP.baby({ x: 320, y: 220, k: 1.45, wrap: "loose", fingerTap: true, hum: 1, eyes: "closed", light: "moon", t: 0.35 }));
+  s += cellB(3, "NF", () => CP.dog({ x: 330, y: CHb - 220, k: 4.6, pose: "lie", light: "fire", t: 0.8 }));
+  s += cellB(4, "MK", () => CP.dog({ x: 330, y: CHb - 220, k: 4.6, pose: "cower", light: "moon", t: 0.8 }));
+  s += cellB(5, "MK", () => CP.dog({ x: 310, y: CHb - 220, k: 4.6, pose: "growl", light: "moon", t: 0.8 }));
+  return s;
+}
+export function draw(t) { CP.resetIds(); const w = pick(t); return wrap({ turn, poses, phone, babydog }[w]()); }
