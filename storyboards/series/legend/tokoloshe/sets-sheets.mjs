@@ -2,7 +2,7 @@
 // Each cell = one view in one light state, rendered FULL SIZE (1080 x 1920: lib back -> front -> light, then LK.grade, LK.vignette, LK.grain) to
 // <out dir>/sets-a/<cell>.png, measured there (mean L = Rec.709 luma of sRGB 0-100 %, near-black = luma < 10 % of the pixels; guide A8: L >= 22, near-black <= 30),
 // then laid out on one sheet with labels (sheet labels are not art). The big left cell is the PROPS cell (every prop at C / M scale on a plaster wall).
-// Round 2a: FRAME0, UNDER (3 states), LEGS (3 states), MOUTH. Round 2b adds WIDE, BUCKET, FLOOR, BEDTOP, PILLOW to CELLS below. Deterministic: hash seeds only.
+// Round 2a: FRAME0, UNDER (3 states), LEGS (3 states), MOUTH. Round 2b adds WIDE, BUCKET, FLOOR, BEDTOP, PILLOW. Deterministic: hash seeds only.
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -23,6 +23,11 @@ const CELLS = [
   ["legs-moon", "LEGS", { state: "MOON", bricksOut: 1 }, "LEGS MOON brick out (6a)"],
   ["legs-lamp", "LEGS", { state: "LAMP" }, "LEGS LAMP (30b)"],
   ["mouth-night", "MOUTH", { state: "NIGHT" }, "MOUTH NIGHT (4)"],
+  ["wide-night", "WIDE", { state: "NIGHT" }, "WIDE NIGHT (5)"],
+  ["bucket-night", "BUCKET", { state: "NIGHT", rings: 1, prints: 1 }, "BUCKET NIGHT rings (5 insert)"],
+  ["bucket-moon", "BUCKET", { state: "MOON", pour: 1, prints: 2 }, "BUCKET MOON pour (9)"],
+  ["floor-moon", "FLOOR", { state: "MOON", prints: 4 }, "FLOOR MOON prints (8b, 10)"],
+  ["floor-lamp", "FLOOR", { state: "LAMP", prints: 6 }, "FLOOR LAMP (14a, 16)"],
 ];
 const full = (inner, seed, threat) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${inner}${LK.grade()}${LK.vignette()}${LK.grain(seed)}</svg>`;
 function viewSvg(view, opts, seed) { const r = TS.layers(view, opts); return full(r.back + r.front + r.light, seed); }
@@ -53,7 +58,7 @@ for (const [file, view, opts, label] of CELLS) { TS.resetIds(); out.push({ file,
 const CW = 270, CH = 480, LBL = 34, big = out[0], small = out.slice(1); let s = "", ymax = 0;
 const place = (c, x, y, w, h) => { s += `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/png;base64,${c.png.toString("base64")}"/><text x="${x + 5}" y="${y + h + 14}" font-size="13" ${FONT} fill="#ffffff">${c.label}</text><text x="${x + 5}" y="${y + h + 28}" font-size="13" ${FONT} fill="${c.L >= 22 && c.nb <= 30 ? "#9fe09f" : "#ff8080"}">L ${c.L.toFixed(1)} %  near-black ${c.nb.toFixed(1)} %</text>`; ymax = Math.max(ymax, y + h + LBL); };
 place(big, 0, 0, 540, 960);
-small.forEach((c, i) => { const x = i < 4 ? 540 + (i % 2) * CW : (i - 4) * CW, y = i < 4 ? Math.floor(i / 2) * (CH + LBL) : 2 * (CH + LBL); place(c, x, y, CW, CH); });
+small.forEach((c, i) => { const x = i < 4 ? 540 + (i % 2) * CW : ((i - 4) % 4) * CW, y = i < 4 ? Math.floor(i / 2) * (CH + LBL) : (2 + Math.floor((i - 4) / 4)) * (CH + LBL); place(c, x, y, CW, CH); });
 const HT = Math.ceil(ymax + 4), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}"><rect width="${W}" height="${HT}" fill="#15152B"/>${s}</svg>`;
 await pg.setViewportSize({ width: W, height: HT }); await pg.setContent(`<body style="margin:0">${svg}</body>`); await pg.waitForTimeout(300);
 writeFileSync(OUT, await pg.screenshot({ clip: { x: 0, y: 0, width: W, height: HT } })); await browser.close();

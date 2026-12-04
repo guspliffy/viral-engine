@@ -425,7 +425,144 @@ VIEWS.MOUTH = (o) => {   // k 25 macro: under-bed dark, her left brick stack, mo
   light += moonPoly([[1080, 960], [1080, 1900], [520, 1900], [610, 1640], [820, 1300]], o.slotA ?? 0.55, 101);
   return { back, front: bed.front, light, A: { railBottom: bed.A.railBot, floor: fy, puddle: [560, 1520, 360, 62] } };
 };
-const DEFAULT_STATE = { FRAME0: "NIGHT", UNDER: "NIGHT", LEGS: "NIGHT", MOUTH: "NIGHT" };
+// ================================================================ ROUND 2b: a projected camera, the room shell, boxed beds (WIDE, FLOOR, BEDTOP, PILLOW) + BUCKET
+const CX = 190, CY = 190, CR = 190;       // the room circle (plan units)
+// pinhole camera on plan coords: { x, y, h (eye, u), aim [X, Y], f, y0 (horizon px), cx } -> P(X, Y, Z) = [sx, sy, px per u]
+function mkCam(c) {
+  const dx = c.aim[0] - c.x, dy = c.aim[1] - c.y, L = Math.hypot(dx, dy), F = [dx / L, dy / L], R = [-F[1], F[0]];
+  const P = (X, Y, Z) => { const a = X - c.x, b = Y - c.y, d = Math.max(a * F[0] + b * F[1], 4), l = a * R[0] + b * R[1], s = c.f / d; return [(c.cx ?? 540) + l * s, c.y0 - (Z - c.h) * s, s]; };
+  return { ...c, P, S: (X, Y, Z) => P(X, Y, Z).slice(0, 2) };
+}
+const sh2 = (a, t) => lite(a, M.ink, t);
+// a box seen from the camera: only the faces that face it, drawn flat with ink edges. b [x0,x1,y0,y1,z0,z1]; st { top, side, end, bot: [fill, tone], pat(q) -> inner svg for the top, zf(x,y) -> z shift, seed, ink }
+function solid(cam, b, st = {}) {
+  const [x0, x1, y0, y1, z0, z1] = b, zf = st.zf ?? (() => 0), V = (x, y, z) => cam.S(x, y, z + zf(x, y)), seed = st.seed ?? 3, ink = st.ink ?? 3; let s = "";
+  const face = (pts, c, inn) => shape(pts, c[0], c[1], M.ink, seed + Math.round(pts[0][0]), { raw: true, ink, np: 1, in: inn ?? "" });
+  const side = st.side ?? st.top, end = st.end ?? [sh2(side[0], 0.18), sh2(side[1], 0.18)];
+  if (cam.h < z0) s += face([V(x0, y0, z0), V(x1, y0, z0), V(x1, y1, z0), V(x0, y1, z0)], st.bot ?? end);
+  if (cam.y < y0) s += face([V(x0, y0, z1), V(x1, y0, z1), V(x1, y0, z0), V(x0, y0, z0)], end);
+  if (cam.x < x0) s += face([V(x0, y0, z1), V(x0, y1, z1), V(x0, y1, z0), V(x0, y0, z0)], side);
+  if (cam.x > x1) s += face([V(x1, y1, z1), V(x1, y0, z1), V(x1, y0, z0), V(x1, y1, z0)], side);
+  if (cam.y > y1) s += face([V(x0, y1, z1), V(x1, y1, z1), V(x1, y1, z0), V(x0, y1, z0)], end);
+  if (cam.h > z1) { const q = [V(x0, y1, z1), V(x0, y0, z1), V(x1, y0, z1), V(x1, y1, z1)]; s += face(q, st.top, st.pat ? st.pat(q) : ""); }
+  return s;
+}
+const quadD = (cam, pts) => D(pts.map(([X, Y, Z]) => cam.S(X, Y, Z ?? 0)));
+const arcPts = (cam, z, a0, a1, step = 3, r = CR) => { const o = []; for (let a = a0; a <= a1 + 1e-6; a += step) { const t = a * Math.PI / 180; o.push(cam.S(CX + r * Math.sin(t), CY - r * Math.cos(t), z)); } return o; };
+const ext = (pts, e = 3200) => [[pts[0][0] - e, pts[0][1]], ...pts, [pts[pts.length - 1][0] + e, pts[pts.length - 1][1]]];
+// the round room seen from inside: thatch cone, eave gap, wall with painted band, earth floor. returns { back, topY, baseY }
+function shell(cam, seed, o = {}) {
+  const A = o.arc ?? 150, top = arcPts(cam, 175, -A, A), base = arcPts(cam, 0, -A, A), gap = arcPts(cam, 183, -A, A), apex = cam.S(CX, CY, 400);
+  const yAt = (pts, f) => f(...pts.map((p) => p[1])), maxGap = Math.min(1500, yAt(gap, Math.max)), minBase = Math.max(0, yAt(base, Math.min)), maxBase = Math.min(H, yAt(base, Math.max));
+  const thatchD = D([...ext(gap), [gap[gap.length - 1][0] + 3200, -3000], [gap[0][0] - 3200, -3000]].reverse().reverse());
+  const floorD = D([...ext(base), [base[base.length - 1][0] + 3200, 4000], [base[0][0] - 3200, 4000]]);
+  const wallD = D([...ext(top), ...ext(base).reverse()]);
+  const gapD = D([...gap, ...top.slice().reverse()]);
+  let s = "";
+  const poles = []; for (let a = -157.5; a <= 157.5; a += 22.5) { const t = a * Math.PI / 180, e = cam.S(CX + CR * Math.sin(t), CY - CR * Math.cos(t), 183); poles.push([apex[0], apex[1], e[0], e[1]]); }
+  s += clipG(thatchD, thatch([0, 0, W, Math.max(300, maxGap + 20)], seed, { ragged: 0, poles }));
+  let rings = ""; for (const z of [255, 325]) { const r = CR * (400 - z) / 217; let pts = []; for (let a = -180; a <= 180; a += 6) { const t = a * Math.PI / 180, p = cam.P(CX + r * Math.sin(t), CY - r * Math.cos(t), z); if (p[2] < cam.f / 25) pts.push(p); else if (pts.length > 1) { rings += line(pts, M.thatchT, 5, 0.8); pts.forEach((p2, i) => { if (i % 2 === 0) rings += dot(p2[0], p2[1], 4, M.band, 0.85); }); pts = []; } else pts = []; } if (pts.length > 1) { rings += line(pts, M.thatchT, 5, 0.8); pts.forEach((p2, i) => { if (i % 2 === 0) rings += dot(p2[0], p2[1], 4, M.band, 0.85); }); } }
+  s += clipG(thatchD, rings);
+  s += `<path d="${gapD}" fill="${M.skyT}"/>` + line(gap, M.ink, 3) + line(top, M.ink, 3);
+  s += clipG(floorD, earth([0, Math.max(0, minBase - 20), W, H], seed + 4, { arcs: 12, seams: 5 }));
+  s += clipG(wallD, plaster([0, Math.max(0, yAt(top, Math.min) - 10), W, maxBase + 10], seed + 7, { cracks: [[200, 600, 120], [880, 760, 110]], n: 40 }));
+  // the painted band, 150-170 u, per 7.5 deg of the wall
+  let bd = ""; for (let a = -A; a < A; a += 7.5) {
+    const t0 = a * Math.PI / 180, t1 = (a + 7.5) * Math.PI / 180, q = [cam.S(CX + CR * Math.sin(t0), CY - CR * Math.cos(t0), 170), cam.S(CX + CR * Math.sin(t1), CY - CR * Math.cos(t1), 170), cam.S(CX + CR * Math.sin(t1), CY - CR * Math.cos(t1), 150), cam.S(CX + CR * Math.sin(t0), CY - CR * Math.cos(t0), 150)];
+    bd += `<path d="${D(q)}" fill="${M.bandT}"/><path d="${D([[0, 0.82], [0.5, 0.3], [1, 0.82], [0.8, 0.82], [0.5, 0.46], [0.18, 0.82]].map(([u, v]) => bil(q, u, v)))}" fill="${M.band}"/><path d="${D([[0.5, 0.52], [0.58, 0.66], [0.5, 0.8], [0.42, 0.66]].map(([u, v]) => bil(q, u, v)))}" fill="${M.matBands}"/>`;
+    for (const v of [0.1, 0.93]) { const p = bil(q, 0.5, v); bd += dot(p[0], p[1], Math.max(1.5, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * 0.05), M.band, 0.95); }
+  }
+  s += clipG(wallD, bd + line(arcPts(cam, 170, -A, A), M.ink, 3) + line(arcPts(cam, 150, -A, A), M.ink, 3));
+  s += line(base, M.ink, 4);
+  return { back: s, top, base, gap };
+}
+// a girl's / gogo's bed as boxes (plan coords, camera aware). o { bricksOut, blanket: true, seed, who }. Draws far -> near.
+function bed3(cam, who, o = {}) {
+  const G = who === "girl", x0 = G ? 30 : 225, x1 = G ? 120 : 325, y0 = 95, y1 = G ? 285 : 290, top = G ? 84 : 96, mt = G ? 14 : 20, r1 = top - mt - 4, r0 = r1 - 7, seed = o.seed ?? (G ? 5 : 6);
+  const C = G ? [M.ironG, M.ironGT] : [M.ironO, M.ironOT], out = G ? (o.bricksOut ?? 0) : 0, drop = out * 10.5, zf = out ? (x, y) => -drop * ((x - x0) / (x1 - x0) + (y - y0) / (y1 - y0)) / 2 : undefined;
+  const footY = G ? y1 : y0, headY = G ? y0 : y1, footTop = G ? 104 : 115, headTop = G ? 124 : 140, mC = [M.mattress, M.mattressT], pC = G ? mC : [M.pillowO, M.pillowOT], bC = G ? [M.blanketG, M.blanketGT] : [M.blanketO, M.blanketOT];
+  let s = "";
+  s += `<path d="${quadD(cam, [[x0 + 4, y0 + 4], [x1 - 4, y0 + 4], [x1 - 4, y1 - 4], [x0 + 4, y1 - 4]])}" fill="${M.underBedT}" opacity=".5"/>`;
+  const posts = []; for (const px_ of [x0 + 3, x1 - 3]) for (const py of [y0 + 3, y1 - 3]) posts.push([px_, py, cam.P(px_, py, 0)[2]]);
+  posts.sort((a, b) => a[2] - b[2]);
+  const drawPost = ([px_, py]) => {
+    const low = out && G && px_ > x0 + 10 && py > y0 + 10, isFoot = Math.abs(py - footY) < 6, zt = isFoot ? footTop : headTop, p0 = cam.P(px_, py, 0), courses = low ? 1 : 2; let t = "";
+    for (let c = 0; c < courses; c++) t += PR.brick(p0[0], p0[1] - c * 10.5 * p0[2], p0[2], { pose: "edge", seed: seed + c + Math.round(px_), moon: 0 });
+    t += solid(cam, [px_ - 2.5, px_ + 2.5, py - 2.5, py + 2.5, courses * 10.5, zt], { top: C, side: C, seed: seed + 60, zf: low ? zf : undefined, ink: 2.5 });
+    const fp = cam.P(px_, py, zt + (low && zf ? zf(px_, py) : 0)), fin = !G && (isFoot || Math.abs(py - headY) < 6); t += `<ellipse cx="${n(fp[0])}" cy="${n(fp[1])}" rx="${n(3.2 * fp[2])}" ry="${n(3.2 * fp[2])}" fill="${fin ? M.ironOFinial : C[0]}" stroke="${M.ink}" stroke-width="2.5"/>`;
+    return t;
+  };
+  posts.filter((p) => p[1] < (y0 + y1) / 2).forEach((p) => { s += drawPost(p); });                     // the far pair
+  s += solid(cam, [x0 + 3, x1 - 3, headY - (G ? 0.5 : -0.5) - 2.5, headY - (G ? 0.5 : -0.5) + 2.5, headTop - 6, headTop - 1], { top: C, side: C, seed: seed + 70, zf, ink: 2.5 });
+  for (const sx of [x0, x1 - 2.5]) s += solid(cam, [sx, sx + 2.5, y0, y1, r0, r1], { top: C, side: C, seed: seed + 71, zf, ink: 2.5 });
+  s += solid(cam, [x0, x1, y0, y1, top - mt, top], { top: mC, side: mC, bot: [lite(M.underBed, M.wallT, 0.55), M.underBedT], seed: seed + 80, zf, pat: (q) => `<path d="${D(q)}" fill="${mC[1]}" opacity=".3"/>` + dotRow(q, 0.5, 14, 2.2, M.mattressDots, 0.6) });
+  if (G) s += solid(cam, [x0 + 12, x1 - 12, 97, 134, top, top + 11], { top: mC, side: mC, seed: seed + 85, zf, pat: (q) => dotRow(q, 0.5, 12, 2, M.mattressDots, 0.7) });
+  else s += solid(cam, [x0 + 12, x1 - 12, 250, 286, top, top + 12], { top: pC, side: pC, seed: seed + 85, zf, pat: (q) => dotRow(q, 0.5, 12, 2, M.pillowODots, 0.8) });
+  if (o.blanket !== false) {
+    const by0 = G ? 138 : 120, by1 = G ? 288 : 248, tw = G ? [M.blanketG, M.blanketGT] : [M.blanketO, M.blanketOT];
+    s += solid(cam, [x0 - 1.5, x1 + 1.5, by0, by1, G ? 76 : 88, top + 2], { top: tw, side: tw, bot: [lite(M.underBed, M.wallT, 0.5), M.underBedT], seed: seed + 90, zf, pat: (q) => { const qq = [q[3], q[0], q[1], q[2]]; return G ? blanketGirl(qq, cam.P(75, 200, 86)[2], seed) : blanketGogo(qq, cam.P(275, 200, 98)[2], seed); } });
+    s += solid(cam, [x0 + 20, x1 - 20, by0 + 12, by1 - 22, top + 2, top + 11], { top: tw, side: tw, bot: [lite(M.underBed, M.wallT, 0.5), M.underBedT], seed: seed + 91, zf, pat: (q) => { const qq = [q[3], q[0], q[1], q[2]]; return G ? blanketGirl(qq, cam.P(75, 200, 96)[2], seed + 3) : blanketGogo(qq, cam.P(275, 200, 98)[2], seed + 3); } });
+  }
+  if (out && G) { const lb = cam.P(x1 + 17, y1 - 4, 0); s += PR.brick(lb[0], lb[1], lb[2], { pose: "flat", seed: seed + 11 }); }          // the loose brick she slid out
+  posts.filter((p) => p[1] >= (y0 + y1) / 2).forEach((p) => { s += drawPost(p); });                     // the near pair
+  s += solid(cam, [x0 + 3, x1 - 3, footY - 2.5, footY + 2.5, footTop - 6, footTop - 1], { top: C, side: C, seed: seed + 72, zf, ink: 2.5 });
+  return s;
+}
+const worldQuad = (cam, pts, z = 0) => pts.map(([X, Y]) => cam.S(X, Y, z));
+const flameW = (cam, X, Y) => cam.S(X, Y, 63 + 8.2 + 4);
+
+VIEWS.WIDE = (o) => {   // from the door (camera outside the circle at (232, 440), h 140) looking N-NW: her bed left, gogo's right, mat + gap, shut window, crate + lamp near left, bucket right, thatch cone
+  const st = o.state, t = o.t ?? 0, cam = mkCam({ x: 232, y: 440, h: 140, aim: [182, 0], f: 700, y0: 900 }); let back = "", light = "";
+  const sh = shell(cam, 13, {}); back += sh.back;
+  const sc = (X, Y) => cam.P(X, Y, 0);
+  let p = sc(85, 60); back += PR.cupboard(p[0], p[1], p[2], {});
+  p = cam.P(9.7, 130, 140); if (p[0] > -120 && p[0] < W + 120) back += PR.beadHang(p[0], p[1], p[2], {});
+  p = sc(170, 1.2); const wp = cam.P(170, 1.2, 105); back += PR.window(wp[0], wp[1], wp[2], { open: o.shutter === "open" ? 1 : 0, t });
+  const mq = worldQuad(cam, [[130, 100], [215, 100], [215, 285], [130, 285]]); back += PR.mat(0, 0, 1, { quad: mq, seed: 17 });
+  back += bed3(cam, "girl", { bricksOut: o.bricksOut ?? 0 }) + bed3(cam, "gogo", {});
+  p = sc(295, 325); back += PR.bucket(p[0], p[1], p[2], { ladle: "hung", rings: o.rings ?? 0 });
+  p = sc(167.5, 342); back += PR.crate(p[0], p[1], p[2], { lamp: o.lampWick === "up" ? "up" : "low", t, close: false });
+  const fl = flameW(cam, 170, 342), lampA = poolA(st, o);
+  light += LK.lightBlobs(fl[0], fl[1], [420, 270, 150], M.lampPool, [lampA * 0.45, lampA * 0.4, lampA * 0.3], 71, 0.85);
+  const bars = [[[162, 226], [167, 226], [176, 352], [170, 352]], [[182, 226], [187, 226], [197, 352], [191, 352]]];
+  light += bars.map((b, i) => moonPoly(worldQuad(cam, b), 0.34, 90 + i)).join("");
+  const eaveN = [...arcPts(cam, 183, -14, 14, 3), ...arcPts(cam, 175, -14, 14, 3).reverse()]; light += moonPoly(eaveN, 0.5, 95);
+  return { back, front: "", light, A: { window: wp.slice(0, 2), crate: sc(167.5, 342).slice(0, 2), flame: fl, girlBed: cam.S(75, 190, 84), gogoBed: cam.S(275, 190, 96) } };
+};
+
+VIEWS.BUCKET = (o) => {   // k 19, floor level by the door: bucket + ladle, the rim, prints arriving (o.prints 0..3 near ones), rings, pour
+  const k = 19, fy = 1560, st = o.state, bx = 640; let back = "", light = "";
+  back += plaster([0, 0, W, 1330], 121, { n: 40, cracks: [[960, 260, 130]] });
+  back += `<circle cx="-40" cy="860" r="500" fill="${M.wallWarm}" opacity="${st === "NIGHT" ? 0.22 : 0.3}"/>`;
+  back += earth([0, 1296, W, H], 123, { arcs: 12, seams: 5 });
+  back += `<path d="${D(cut([[-10, 1292], [W + 10, 1288], [W + 10, 1310], [-10, 1314]], 9, 2, 100))}" fill="${M.underBedT}" opacity=".6"/>`;
+  const pr = [[300, 1720, 0.5, 12], [-60, 1790, 0.55, 18], [880, 1790, 0.5, -10]].slice(0, o.prints ?? 0);
+  if (o.puddle !== false) back += puddle(bx - 40, 1660, 380, 62, 131) + puddle(220, 1820, 130, 22, 133);
+  pr.forEach(([x, y, sq, r], i) => { back += PR.print(x, y, 17, { rot: r, squash: sq, wet: 1, seed: 5 + i }); });
+  back += `<ellipse cx="${bx}" cy="${fy + 2}" rx="${15 * k}" ry="${2.2 * k}" fill="${M.underBedT}" opacity=".6"/>`;
+  back += PR.bucket(bx, fy, k, { ladle: o.pour ? "pour" : (o.ladle ?? "hung"), rings: o.rings ?? 0, pour: o.pour ? 1 : 0 });
+  const lampA = poolA(st, o); light += LK.lightBlobs(-120, 1250, [560, 370, 210], M.lampPool, [lampA * 0.4, lampA * 0.35, lampA * 0.3], 135, 1.1);
+  light += st === "MOON" ? moonPoly([[1080, 1330], [1080, 1920], [700, 1920], [760, 1700], [900, 1480]], o.slotA ?? 0.45, 137) : moonPoly(rect(520, 0, W + 10, 9), 0.4, 139);
+  return { back, front: "", light, A: { bucket: [bx, fy], rim: [bx, fy - 28 * k], ladle: [bx + 17 * k, fy - 18 * k], waterTop: fy - 27.6 * k } };
+};
+
+VIEWS.FLOOR = (o) => {   // k ~14 near, h .25 from the gap mouth looking N along the gap: lamp pool, moon slot, her low corner (bricksOut 1), the prints (o.prints 0..9)
+  const st = o.state, cam = mkCam({ x: 160, y: 372, h: 28, aim: [168, 0], f: 760, y0: 1000 }); let back = "", light = "";
+  const sh = shell(cam, 23, {}); back += sh.back;
+  const sc = (X, Y) => cam.P(X, Y, 0); let p = sc(85, 60); back += PR.cupboard(p[0], p[1], p[2], {});
+  const wp = cam.P(170, 1.2, 105); back += PR.window(wp[0], wp[1], wp[2], { open: o.shutter === "shut" ? 0 : 1, t: o.t ?? 0 });
+  back += PR.mat(0, 0, 1, { quad: worldQuad(cam, [[130, 100], [215, 100], [215, 285], [130, 285]]), seed: 17 });
+  const slot = [[148, 215], [212, 215], [236, 356], [128, 356]];
+  back += puddle(...[...sc(168, 318).slice(0, 2), 4.6 * cam.P(168, 318, 0)[2], 1.4 * cam.P(168, 318, 0)[2] * 0.4], 41);
+  back += bed3(cam, "girl", { bricksOut: o.bricksOut ?? 1 }) + bed3(cam, "gogo", {});
+  p = sc(295, 325); back += PR.bucket(p[0], p[1], p[2], { ladle: "hung" });
+  const np = o.prints ?? 0;
+  for (let i = 0; i < np; i++) { const X = 134 + i * 22, Y = 300 + (i % 2 ? 6 : -4), q = cam.P(X, Y, 0), dd = cam.f / q[2]; back += PR.print(q[0], q[1], q[2], { rot: 0, squash: clamp(28 / dd * 1.0, 0.3, 0.7), wet: 1, seed: 5 + i }); }
+  const lampA = poolA(st, o); light += LK.lightBlobs(80, 1760, [640, 430, 240], M.lampPool, [lampA * 0.55, lampA * 0.45, lampA * 0.35], 151, 0.8);
+  light += moonPoly(worldQuad(cam, slot), o.slotA ?? (st === "LAMP" ? 0.35 : 0.5), 153);
+  return { back, front: "", light, A: { lowCorner: cam.S(120, 285, 0), prints: [134, 300] } };
+};
+const DEFAULT_STATE = { FRAME0: "NIGHT", UNDER: "NIGHT", LEGS: "NIGHT", MOUTH: "NIGHT", WIDE: "NIGHT", BUCKET: "NIGHT", FLOOR: "MOON" };
 export function layers(name, opts = {}) {
   const f = VIEWS[name]; if (!f) throw new Error("TS.layers: no view " + name);
   const state = opts.state ?? DEFAULT_STATE[name] ?? "NIGHT", threat = opts.threat ?? (name === "FRAME0" && !opts.state ? 0.45 : LK.STATE[state] ?? 0.2);
