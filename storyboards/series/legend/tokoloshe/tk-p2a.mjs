@@ -26,7 +26,7 @@ const s13a = (u, x) => {
   const r = K.lay(K.TS, "FRAME0", { state: "LAMP", threat: -0.3, wick: up ? "up" : "low", pool, crop: CROP13, t: u / 1.1 });
   // hand to the wheel 36.10-36.70 (E), then one turn at 36.73 (the hand dips 14 px)
   const e = E((T - 36.10) / 0.60), turn = Math.sin(PI * K.clamp((T - 36.73) / 0.3)) * 14;
-  const R = [K.lerp(WHEEL[0] + 120, WHEEL[0], e), K.lerp(WHEEL[1] + 220, WHEEL[1], e) + turn];
+  const R = [K.lerp(WHEEL[0] + 132, WHEEL[0] + 12, e), K.lerp(WHEEL[1] + 220, WHEEL[1], e) + turn];
   const look = T < 36.73 ? WHEEL : [K.lerp(WHEEL[0], 330, E((T - 36.73) / 0.3)), K.lerp(WHEEL[1], 900, E((T - 36.73) / 0.3))];
   const ch = K.TP.girl({ light: "LAMP", lampSide: -1, t: T }), p = K.TP.pose("girl", "wick", T, { R }), at = { x: 620, y: 1500, u: 9.3, yaw: -60, owner: "girl-wick" };
   p.lookAt = look;
@@ -165,7 +165,8 @@ push({ id: "17", at: 46.70, end: 48.90, fn: s17, cap: cap(300, "Now she could|se
 // ====================================================================== SHOT 18  48.90-51.30  (UNDER: she snatches the stone; its claws close on nothing)
 // Builder choices the spec leaves to numbers: the fist's rise (49.30-49.70 to y 780, then out of the top by 50.80), claw tip x 735 (the fist measures out to x ~705 on the still; +30 px = "30 px behind the fist"),
 // the claw tips trail the wrist 30 px below it while it is lower than y 1250 (the arm's reach), then drop back to the floor; LAMP threat .2 -> .4 over the grab 49.24-49.70.
-const STONE18 = [600, 1480], GRAB = 49.24, TIP18 = [735, 1492];
+// X-P2a: the arm (shoulder to grip 52.6 px per u) must put the shoulder at the hem line y ~90 with the fist on the stone at y 1480: (1480 - 90) / 52.6 = u 26.4 (the arm length is fixed by the figure; the lib has no arm stretch)
+const U18 = 26.4, STONE18 = [600, 1480], GRAB = 49.24, TIP18 = [735, 1492];
 const fistPath = (K, T) => {   // the fist (gripR) page point over time
   if (T < 49.30) return [STONE18[0], STONE18[1] - 1150 * (1 - K.E((T - 48.90) / 0.30))];
   if (T < 49.70) return [STONE18[0], K.lerp(1480, 780, K.E((T - 49.30) / 0.40))];
@@ -178,7 +179,7 @@ const s18 = (u, x) => {
   const ch = K.TP.girl({ light: "LAMP", lampSide: -1, t: T }), p = K.TP.pose("girl", "snatch", T, { fist: grabbed ? 1 : 0 });
   p.lookAt = STONE18; if (T >= 49.70) p.lookAt = [STONE18[0], STONE18[1]];
   p.hands = { ...p.hands, R: { ...p.hands.R, wet: T >= 49.40 ? 1 : 0 } };
-  const a0 = { u: 20, flip: true, rot: 90, owner: "girl-snatch" }, at = placeJoint(K, ch, p, a0, "gripR", fistPath(K, T));
+  const a0 = { u: U18, flip: true, rot: 90, owner: "girl-snatch" }, at = placeJoint(K, ch, p, a0, "gripR", fistPath(K, T));
   const J = K.TP.joints(ch, p, at).Jp;
   K.face(J.head[0], J.head[1], 90);
   const wr = J.wristR;
@@ -196,4 +197,4 @@ const s18 = (u, x) => {
   return K.page(r.back + r.moon + body + K.TP.drawFigure(ch, p, at) + hold + r.front + r.light + K.fin());
 };
 push({ id: "18", at: 48.90, end: 51.30, fn: s18, cap: cap(1720, "And she grabbed|the one thing it wanted."),
-  cam: (u) => { const s = shake(u, 49.40 - 48.90, 6, 3), w = Math.max(0, Math.min(1, (u - 0.80) / 1.60)); return { z: 1 + 0.05 * w, cx: 640 + s[0], cy: 1200 + s[1] }; } });
+  cam: (u) => { const s = shake(u, 49.40 - 48.90, 6, 3), w = Math.max(0, Math.min(1, (u - 0.80) / 1.60)); return { z: 1.06 + 0.05 * w, cx: 640 + s[0], cy: 1200 + s[1] }; } });
