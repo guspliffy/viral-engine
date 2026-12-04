@@ -11,3 +11,4 @@
 - p3b-3 6ed5e7a: items 1-5 PASS (S59 whole men back out, tap stays turned, S60-S61 glass in mitten till 118.6, S61->S62 continuous fall + roll, S62 one hose). armcheck not run.
 - p1b-2 cd20fd2: items 1-5 PASS (S18 Mike from screen right sits on end stool, back view; S15 one glass; S17 Tony + bottle left of stovepipe, stream into glass; rigid pipe; case hack removed).
 - p2a-1 b5712fe: items 1-5 PASS (S23 sleeve past frame edge, Mike sleeve from wrist, S24 one arc into mouth, S22 feet fixed + eased lean, tin 80-115 deg, shell heap). S22 after 44.9 not re-shot.
+- p1b-3 72749a1: items 1-5 PASS (S21 carry + drop, men solid; S20 kit bodies, Red kneels; slump head->shoulders->body; S19a-c cup over mouth + Tony pour visible (handOf().wrist is {x,y}); hat stays on). OPEN armcheck WARNs S20 mikeLie ARM_RATIO, S21 fruitS21.R 2.64 / redS21.R CROSS. Director: amber sip glass OK (poison is in the whiskey).
