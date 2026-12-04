@@ -42,8 +42,7 @@ function mikePose(t, o) {
 function seatMike(t, pose, jit = [0, 0]) {
   let ctx = null;
   const svg = barSet(KA1, t, { light: "N", exposure: 1.06, hide: ["barprops"], actors: [{ at: MIKE_AT, draw: (c) => { ctx = c; return `<g transform="translate(${n(jit[0])} ${n(jit[1])})">${drawFigure(MA, pose, { x: c.S[0], y: c.S[1], k: HM_MIKE * c.k, yaw: 0, owner: "mikeA" })}</g>`; } }] });
-  const at = { x: ctx.S[0], y: ctx.S[1], k: HM_MIKE * ctx.k, yaw: 0 }, wr = handOf(MA, pose, at, "R").wrist;
-  return { svg, hk: at.k, wr, head: joints(MA, pose, at).Jp.head };
+  const at = { x: ctx.S[0], y: ctx.S[1], k: HM_MIKE * ctx.k, yaw: 0 }, W = handOf(MA, pose, at, "R").wrist, wr = [W.x, W.y];   return { svg, hk: at.k, wr, head: joints(MA, pose, at).Jp.head };
 }
 // Tony's forearm from `from` (a screen point off the frame) to the fist at G; a held prop turned by `rot` about its grip; sleeve cream, fist skin
 function tonyArm(G, from, rot, prop, info, scale, opts = {}) {
@@ -61,7 +60,7 @@ function pourOverlay(t, m, P, kindFn, info, fill) {
   const a = P.in[0], b = P.in[1], c = P.pour[0], d = P.pour[1], e = P.out;
   const app = ramp(t, a, b) * (1 - ramp(t, d, e)); if (app < 0.01) return "";
   const sc = (info.hero / info.h) * (P.k ?? 1), th = 55 + 52 * ramp(t, a, c) + 6 * Math.sin((t - c) * 9) * (t > c && t < d ? 1 : 0), dir = dirOf(th);
-  const GT = [m.wr[0] - 6, m.wr[1] - 0.62 * m.hk], L = (info.h * 0.93 + info.grip[1]) * sc;   // neck tip over the glass top
+  const GT = [m.wr[0] - 6, m.wr[1] - 0.17 * m.hk], L = (info.h * 0.93 + info.grip[1]) * sc;   // neck tip over the glass top
   const tip = [GT[0] - 22 + (-480) * (1 - app), GT[1] - 70 + (-560) * (1 - app)], G = [tip[0] - dir[0] * L, tip[1] - dir[1] * L];
   let s = "";
   if (t > c && t < d) { const w = ramp(t, c, c + 0.08) * (1 - ramp(t, d - 0.06, d)); s += `<path d="M${n(tip[0])},${n(tip[1])} Q${n(tip[0] + 6)},${n((tip[1] + GT[1] + 30) / 2)} ${n(GT[0] + 4)},${n(GT[1] + 34)}" stroke="${INK}" stroke-width="${n(18 * w + 2)}" stroke-linecap="round" fill="none"/><path d="M${n(tip[0])},${n(tip[1])} Q${n(tip[0] + 6)},${n((tip[1] + GT[1] + 30) / 2)} ${n(GT[0] + 4)},${n(GT[1] + 34)}" stroke="${fill}" stroke-width="${n(11 * w + 1)}" stroke-linecap="round" fill="none"/>`; }
@@ -92,9 +91,16 @@ const SC = {
     return { h, expr, jit: [0, 0], fill: FIL.rat };
   },
 };
+// the sip: the head is drawn last, so the glass and the hand would vanish behind the beard; draw them again OVER the face at the wrist (glass tipped toward the mouth, mitten in front)
+function sipOverlay(m, h, fill) {
+  if (h < 0.05 || m.wr[1] > 1235) return "";
+  const [x, y] = m.wr, sc = 1.05 * m.hk / 365, rot = 30 * h;
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${n(sc)}) translate(0 84)">${R.propTumbler({ level: 0.35 + 0.45 * (1 - h) })}</g>`
+    + `<g transform="translate(${n(x + 6 * sc)} ${n(y + 6)}) rotate(${n(rot)})"><ellipse cx="0" cy="0" rx="${n(58 * sc)}" ry="${n(50 * sc)}" fill="#E78772" stroke="${INK}" stroke-width="6"/><path d="M${n(-40 * sc)},${n(-6 * sc)} Q0,${n(-22 * sc)} ${n(40 * sc)},${n(-6 * sc)}" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+}
 function s19(t, key, P, kindFn, info) {
   const sc = SC[key](t), pose = mikePose(t, { hand: sc.h, expr: sc.expr, talk: sc.talk, fill: sc.fill }), m = seatMike(t, pose, sc.jit);
-  return m.svg + (P ? pourOverlay(t, m, P, kindFn, info, sc.fill) : "");
+  return m.svg + sipOverlay(m, sc.h, sc.fill) + (P ? pourOverlay(t, m, P, kindFn, info, sc.fill) : "");
 }
 
 export const shots = [];
