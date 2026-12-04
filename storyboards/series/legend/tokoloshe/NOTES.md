@@ -1,6 +1,24 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
+- DIRECTOR part 5 (thread "Board and render Tokoloshe video", 4 Dec 15:19-~16:10 Berlin; report at 157k; PART 6 starts HERE):
+  DONE: T4 r4 Opus (ba140ce body, ef9deae limbs; root bug LK.clamp is 1-arg), T7 frame-0 bed [0,170] + girl u 9.3 curl (194bbdb),
+  ONE Fable check FABLE-CHECK.md (e58604b): build-ready after 12 fixes. Fable keeps the snout ~2x the locked r2 length (kills the
+  face read) = a departure from Jonny's "Use these": NAME IT in the delivery. SHOT-SPEC-A.md (fa5061e, shots 1-18, 30 blocks timed
+  from the real voice files: shot 18 ends 51.30 s at 1x, not 46.4; total ~95 s 1x / ~88 s posted). Parts P1 1-12, P2 13-24, P3 25-36.
+  RUNNING at hand-off (they append their own bullets here + push): F1 creature (Opus, Jonny's 15:02 pick) FABLE items 1,5,9,4,10;
+  F2 people items 6,7,8; F3 sets+combined items 2,3,11,12 (re-runs combined-sheets last); spec-B = SHOT-SPEC-B.md shots 19-end from 51.30.
+  RULINGS: shot 17 hero = q3 25-30 deg off front, never dead-front; frame-0 girl stays u 9.3 (D3 settled); D4 shot 3 full jump
+  silhouette at k 19 only if F1 item 9 lands, else arm + hand fallback. SHOT-SPEC-A MISSING M1-M6 use its listed fallbacks
+  (M2 lying pose: F2 item 6 curl may cover it; builders check).
+  PART 6 THREAD: git pull; read the four bullets F1/F2/F3/spec-B below; if any is missing, check git log for its commits (do not
+  wait more than ~20 min). Concatenate SHOT-SPEC-A + -B into SHOT-SPEC.md (no rewrite). Glance at combined-heroes/-states half size
+  (make .half.jpg first: tools/preview.mjs). Then board by part: 3 Sonnet builders (P1/P2/P3, brief = docs/templates/BRIEF.md + the
+  SHOT-SPEC line ranges, pattern storyboards/series/legend/changeling/cg-p1..p3.mjs + cg.mjs), precheck each part, then farm render
+  (node tools/svg2d/farm.mjs <board> --name tokoloshe) at 1x + speed.mjs 1.08x, then delivery: folklore post pack (folklore tags,
+  one subtitled version only), improvement loop (docs/rules/workflow.md: ledger row, verdict, one fix PR waiting "add them"); covers
+  in a separate short thread. Voices: copy project files videos/folklore-legend/tokoloshe/voice/ into out/legend-tokoloshe/voice/.
+  Lesson: the Fable creative-director agent has no shell: make previews before launching it and commit its file yourself.
 - ROOT BUG found + fixed: LK.clamp takes ONE argument (0..1). The r3 creature lib called clamp(v, lo, hi), so every secAt() collapsed to the neck
   (mane, ribs, blotches, rotted patch all piled on the shoulders) and the ink width was capped at 1 px. A local 3-argument clamp now sits in TC.
 - Item 1 PASS, ba140ce: Catmull-Rom tube torso (no straight planes), belly sags, spine arches to the hips, slim tail root; 7 rib arcs; 11 seeded
