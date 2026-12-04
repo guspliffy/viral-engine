@@ -9,7 +9,7 @@ import { barSet, mkCam } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs"
 import { camFor, CAM_INFO } from "../../../../tools/svg2d/lib/crime-malloy-barcams.mjs";
 import * as R from "../../../../tools/svg2d/lib/crime-malloy-room.mjs";
 import { dolly } from "../../../../tools/svg2d/lib/crime-malloy-out.mjs";
-import { drawFigure, stand, sitToStand, layer } from "../../../../tools/svg2d/lib/kit.mjs";
+import { drawFigure, stand, walk, sitToStand, layer } from "../../../../tools/svg2d/lib/kit.mjs";
 import { joints } from "../../../../tools/svg2d/lib/kit/body.mjs";
 import { proj, P3 } from "../../../../tools/svg2d/lib/oldcel3d.mjs";
 import { mikeCh } from "../../../../tools/svg2d/lib/crime-malloy-mike.mjs";
@@ -179,26 +179,16 @@ function crutchLean(K, dx) {
   return `<g transform="translate(${n(dx)} 0)"><path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="#2A1B16" stroke-width="${w + 6}" stroke-linecap="round"/><path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="#B8894A" stroke-width="${w}" stroke-linecap="round"/>`
     + `<path d="M${n(b[0] - nrm[0] / l * 26)},${n(b[1] - nrm[1] / l * 26)} L${n(b[0] + nrm[0] / l * 26)},${n(b[1] + nrm[1] / l * 26)}" stroke="#2A1B16" stroke-width="16" stroke-linecap="round"/></g>`;
 }
-function shoesAt(K, u) {
-  // four pairs, left, bottom, right, bottom-right of the stool (2.2, 2.15); each steps in over 0.12 s, 0.1 s apart from u 1.58
-  const goal = [[1.35, 2.0], [2.15, 3.05], [3.05, 2.35], [2.85, 3.1]], from = [[0.2, 2.0], [2.15, 5.4], [5.2, 2.35], [5.2, 3.9]];
-  let s = "";
-  goal.forEach(([gx, gz], i) => {
-    const q = E((u - (1.58 + 0.1 * i)) / 0.14); if (q <= 0) return;
-    const px = mix(from[i][0], gx, q), pz = mix(from[i][1], gz, q), lift = Math.sin(q * Math.PI) * 0.06;
-    const fx = 0.16 * (i % 2 ? 1 : -1);
-    for (const sd of [-1, 1]) {
-      const fp = [px + sd * 0.11, 0, pz], sh = [fp[0] + (2.2 - fp[0]) * 0.55, 0.004, fp[2] + (2.15 - fp[2]) * 0.55];
-      const f0 = proj(K, [fp[0], lift, fp[2] - 0.12]), f1 = proj(K, [fp[0], lift, fp[2] + 0.17]), c0 = proj(K, [fp[0], lift + 0.5, fp[2] + 0.0]), s0 = proj(K, [sh[0], 0.004, sh[2]]), s1 = proj(K, fp);
-      if (!f0 || !f1 || !c0) continue;
-      const wd = Math.abs(f1[1] - f0[1]) * 0.38 + 14;
-      if (s0 && s1) s += `<path d="M${n(s1[0])},${n(s1[1])} L${n(s0[0] - 12)},${n(s0[1])} L${n(s0[0] + 12)},${n(s0[1])}Z" fill="#241610" opacity="0.45"/>`;
-      s += `<path d="M${n(f1[0] - wd * 0.42)},${n(f1[1] - 6)} L${n(c0[0] - wd * 0.4)},${n(c0[1])} L${n(c0[0] + wd * 0.4)},${n(c0[1])} L${n(f1[0] + wd * 0.42)},${n(f1[1] - 6)}Z" fill="#3A3A4A" stroke="#2A1B16" stroke-width="6" stroke-linejoin="round"/>`;
-      s += `<ellipse cx="${n((f0[0] + f1[0]) / 2)}" cy="${n((f0[1] + f1[1]) / 2)}" rx="${n(wd * 0.55)}" ry="${n(Math.abs(f1[1] - f0[1]) * 0.55 + 6)}" fill="#1E1614" stroke="#2A1B16" stroke-width="6"/>`;
-      void fx;
-    }
-  });
-  return s;
+// S54: the four men step in as whole dark figures (walk in from the frame edges, ease into stand), no loose shoes
+const MEN = [[TONY, "tony"], [RED, "red"], [UT, "undertaker"], [FRUIT, "fruit"]];
+const GOAL54 = [[1.0, 1.9], [0.55, 2.4], [3.9, 1.8], [1.5, 3.0]], FROM54 = [[-0.8, 1.9], [-1.0, 2.4], [5.6, 1.8], [0.0, 3.3]];
+function menAt(K, u) {
+  return MEN.map(([ch, prop], i) => {
+    const t0 = 1.42 + 0.1 * i, q = E((u - t0) / 0.5); if (u < t0 - 0.02) return null;
+    const px = mix(FROM54[i][0], GOAL54[i][0], q), pz = mix(FROM54[i][1], GOAL54[i][1], q);
+    const pose = { ...(q < 1 ? walk(u * 1.3 + i, { gait: "quiet" }, prop) : stand(u + i, { contra: i % 2 }, prop)), expr: "calm" };
+    return figAct(ch, prop, pose, [px, 0, pz], yawFor(K, 2.2 - px, 2.15 - pz), "m54" + i, 0.3, { at: [px, 0, pz] });
+  }).filter(Boolean);
 }
 const S54 = {
   id: "54", at: 103.97, end: 105.95, cap: cap(CY, "Mike passed out at the bar.|They carried him to Murphy's room."),
@@ -207,9 +197,9 @@ const S54 = {
     const e = ramp(u, 0.13, 0.53), bub = u < 0.93 ? 0 : u < 1.28 ? 1.2 * E((u - 0.93) / 0.35) : 0;
     const pose = slump(e, bub, u < 0.4 ? "tired" : "sleep");
     x.faceR = 0.75;
-    const mike = mikeAct(K, x, pose, yawFor(K, 0, -1) + 0, "54");
+    const mike = mikeAct(K, x, pose, yawFor(K, 0, -1) - 70 * e, "54");
     const slide = u > 1.62 && u < 1.9 ? 2 * E((u - 1.62) / 0.12) : u >= 1.9 ? 2 : 0;
-    return barSet(K, u, { light: "L", exposure: 2.0, actors: [mike] }) + crutchLean(K, slide) + shoesAt(K, u);
+    return barSet(K, u, { light: "L", exposure: 2.0, actors: [mike, ...menAt(K, u)] }) + crutchLean(K, slide);
   },
 };
 
