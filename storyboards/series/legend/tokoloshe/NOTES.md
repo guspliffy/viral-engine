@@ -44,6 +44,8 @@
 - B-P3b (Sonnet, done): tk-p3b.mjs 31-36; precheck 0 FAIL in 80.90-96.20. PASS 31-35 (31 bed post crosses her face; 32 broom k/tip x, 35 drops
   = builder overlays). OPEN 36: runoff/puddle below the crop, drop leaves frame before u 1.25 -> FIX-ROUND-3 X-P3. Learned: snapshot renders
   skip variable imports, use tk-render --live; --no-cache; TP.faceAt returns {cheek,hair,top,chin}.
+- X-P2 (Sonnet) PASS 3/3 in tk-p2b: 24 climb k 8.5 claw tip (513,1281) 6 px from gogo's fingertip, girl eyes follow it; 19 stone PROP_POP gone.
+  Precheck 0 FAIL in 51.30-65.30. Left elsewhere: FACE_EDGE 4b + 29a, PROP_POP 18 (tk-p2a) + 28a.
 - DIRECTOR part 7 HAND-OFF PLAN (~16:30 Berlin, 184k; this thread cannot start agents past 200k): RUNNING in the part-7 container (part 7
   pushes their commits + writes their bullets as they report): B-P2c (tk-p2a 13-18), B-P3b (tk-p3b 31-36), F-CHECK1 (checks P1 + P3a, edits
   nothing), fix round FIX-ROUND-3.md X-P1 / X-P2 / X-P3, B-SND (sa3 servers up, recipes-tokoloshe.json committed, 33 takes generating
