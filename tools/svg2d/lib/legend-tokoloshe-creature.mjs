@@ -148,7 +148,7 @@ function handParts(W, ex, ey, ez, o = {}) {
   // web: palm -> each lobe to 2/3 of its body, free edge sagging toward the palm with 2 torn notches
   const at = (lb, u) => { const p = lb.c, n = p.length - 1, x = u * n, i = Math.min(n - 1, Math.floor(x)); return lp3(p[i], p[i + 1], x - i); };
   const wu = o.arm0 ? 0.6 : 0.68;   // R2-C C4: arm0 web = 60 % of the finger
-  const w = [], ctr = [base * 0.75, 0, 0], sag = (p, s) => lp3(p, ctr, s);
+  const w = [], ctr = [base * 0.75, 0, 0], sag = (p, s) => lp3(p, ctr, o.arm0 ? s * 0.2 : s);   // arm0: the free edge hangs only a little, so the web stays visible between the fingers
   w.push(at(lobes[0], 0.05), at(lobes[0], wu));
   const m01 = lp3(at(lobes[0], wu), at(lobes[1], wu), 0.5), m12 = lp3(at(lobes[1], wu), at(lobes[2], wu), 0.5);
   w.push(sag(lp3(at(lobes[0], wu), m01, 0.5), 0.12), sag(m01, 0.22), sag(m01, 0.36), sag(lp3(m01, at(lobes[1], wu), 0.45), 0.15));
