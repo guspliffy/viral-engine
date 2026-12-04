@@ -390,33 +390,77 @@ export function mikeSkin(o = {}) {
 export function mikeCh(costume = "A", o = {}) { return { name: "mike", prop: costume === "B" ? "mikeBig" : "mike", skin: mikeSkin({ ...o, costume }), look: "oldcel" }; }
 
 // ================================================================ S34: Mike on his back in the snow (Sol malloy-3-snow.png), a hook for parkSol(t, { mike })
-// The kit figure stands upright (coat open, frost 1, sleep face, no hat), then the whole group is placed: the head centre on ctx.head, the head-to-sole axis pointing at ctx.boots, scaled to reach them.
-export const LYING = { tilt: -50, breathPeriod: 3, across: 1.25, headS: 0.82 };   // tilt = the head's rotation on screen (deg, - = counter-clockwise: forehead to the upper left); across = the body drawn 1.25 x wider (Sol's lying coat is broad); headS = the head's scale against the body
+// r5 (4 Dec): FLAT layered figure at Sol's design px (1080 x 1920), no rotated standing rig. Every number below was read off malloy-3-snow.png (x, y in design px):
+//   head (kit head, sleep face, tilted -50, drawn HEAD_S x kit) centre (245,1090) with dark hair behind it up to (60,965); coat outline x 30..850, y 1205..1750; collar / lapels (205,1270)-(540,1290),
+//   toggle (455,1462), patches (435,1595) and (770,1545); left (viewer) arm out to the left: elbow (30,1425), cuff (215,1600), mitten (290,1600); right arm on the belly side: cuff (700,1420), mitten (700,1465);
+//   two legs splayed to boots (635,1790) and (885,1735), soles toward the viewer. Footprint x 30..985, y 960..1910: clear of the bucket (720..945 x 1160..1365) and the ice star (830..1020 x 1395..1530).
+export const LYING = { tilt: -50, breathPeriod: 3, rise: 1.6, headS: 0.74 };   // tilt = the head's rotation on screen (deg, - = counter-clockwise); rise = chest rise in px; headS = head scale against the old rig scale (tuned to Sol's 300 x 285 head)
 export function mikeLyingSol(ctx) {
-  const t = ctx.t ?? 0, K = 300, ch = mikeCh("A", { open: 0.55, frost: 1, hat: false }), P = propOf(ch.prop);
-  const v = [ctx.boots[0] - ctx.head[0], ctx.boots[1] - ctx.head[1]], th = -Math.atan2(v[0], v[1]) / D2R;
-  const b = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / LYING.breathPeriod);
-  let cap = [0, 0], headSvg = ""; const base = ch.skin.head; const chc = { ...ch, skin: { ...ch.skin, head: (c) => { cap = [c.x, c.y]; headSvg = base(c); return ""; } } };   // the head is drawn on its own (own scale and tilt)
-  const nz = (a) => { const m = Math.hypot(...a); return a.map((q) => q / m); }, u = nz([0.015, -1, -0.05]), w = nz([0.07, -1, 0.1]), hands = {};
-  for (const [S, sd] of [["L", 1], ["R", -1]]) { const e = [sd * (P.sw + u[0] * P.ua), P.shoulder + u[1] * P.ua, u[2] * P.ua]; hands[S] = { at: [e[0] + sd * w[0] * P.fa, e[1] + w[1] * P.fa, e[2] + w[2] * P.fa], elbow: e, pose: "relax" }; }
+  const t = ctx.t ?? 0, K = 300, ch = mikeCh("A", { open: 0.55, frost: 1, hat: false }), P = propOf(ch.prop), I = MIKE.ink, SN = "#EEF3FB", SNS = "#8EA4C8", SNI = "#3B4A70";
+  const b = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / LYING.breathPeriod), up = -LYING.rise * b;
+  // the head: the kit head on its own, tilted, at ctx.head
+  let cap = [0, 0], headSvg = ""; const base = ch.skin.head; const chc = { ...ch, skin: { ...ch.skin, head: (c) => { cap = [c.x, c.y]; headSvg = base(c); return ""; } } };
   const at = { x: 540, y: 1000, k: K, yaw: 0, owner: "s34" };
-  const pose = { ...stand(0.4, { contra: 0 }, ch.prop), expr: { s: "sleep", bubble: 0 }, hands, breath: b, head: { yaw: 0, tilt: LYING.tilt, nod: 0 } };
-  const fig = drawFigure(chc, pose, at);
-  const D = at.y - cap[1], sc = Math.hypot(...v) / D, bodyS = 1 + 0.004 * b, pel = [at.x, at.y - P.hip * K];
-  const body = `<g transform="translate(${n(ctx.head[0])} ${n(ctx.head[1])}) rotate(${n(th)}) scale(${n(sc * LYING.across)} ${n(sc)}) translate(${n(-cap[0])} ${n(-cap[1])})"><g transform="translate(${n(pel[0])} ${n(pel[1])}) scale(${n(bodyS)}) translate(${n(-pel[0])} ${n(-pel[1])})">${fig}</g></g>`;
-  const head = `<g transform="translate(${n(ctx.head[0])} ${n(ctx.head[1])}) scale(${n(sc * LYING.headS)}) translate(${n(-cap[0])} ${n(-cap[1])})">${headSvg}</g>`;
-  // snow caps on the coat (Sol: a few soft white drifts on the shoulders, arm and knee), placed along the axis
-  const ax = nz(v), pn = [-ax[1], ax[0]], at_ = (d, o) => [ctx.head[0] + ax[0] * d + pn[0] * o, ctx.head[1] + ax[1] * d + pn[1] * o];
-  let snow = ""; [[330, -190, 55, 16, -32], [360, 215, 60, 17, -35], [620, 60, 60, 17, -38], [740, 230, 44, 14, -30]].forEach(([d, o, rx, ry, rot], i) => {
-    const [x, y] = at_(d, o);
-    snow += `<g transform="rotate(${rot} ${n(x)} ${n(y)})">` + shape(ell(x, y + ry * 0.35, rx, ry * 0.8, 12), "#8EA4C8", { seed: 7000 + i, line: false }) + shape(ell(x, y, rx, ry, 12), "#EEF3FB", { seed: 7010 + i, w: 3, col: "#6F86AC", jit: 0.8 }) + `</g>`;
-  });
-  // the fallen hat at ctx.hat: crown up, brim tipped toward the viewer, a cap of snow
-  const [hx, hy] = ctx.hat, I = MIKE.ink, hatS = (pts, f, o = {}) => shape(pts, f, { w: 6, col: I, ...o });
-  const hat = `<g transform="rotate(-14 ${hx} ${hy})">` + hatS(ell(hx, hy + 14, 150, 50, 20), MIKE.hatS, { seed: 7100 })
-    + hatS([[hx - 80, hy - 4], [hx - 72, hy - 62], [hx - 42, hy - 100], [hx + 8, hy - 112], [hx + 50, hy - 96], [hx + 76, hy - 56], [hx + 84, hy - 4]], MIKE.hat, { seed: 7102 })
-    + shape([[hx - 79, hy - 30], [hx + 83, hy - 30], [hx + 84, hy - 4], [hx - 80, hy - 4]], MIKE.band, { seed: 7103, line: false })
-    + hatS([[hx - 150, hy + 10], [hx - 100, hy + 40], [hx, hy + 52], [hx + 100, hy + 40], [hx + 150, hy + 10], [hx + 80, hy - 6], [hx, hy + 6], [hx - 80, hy - 6]], MIKE.hat, { seed: 7101 })
-    + ink([[hx - 10, hy - 110], [hx - 14, hy - 76]], { w: 5, col: I, seed: 7104 }) + shape(ell(hx + 10, hy - 106, 56, 13, 10), "#EEF3FB", { seed: 7105, w: 3, col: "#6F86AC" }) + `</g>`;
-  return body + snow + head + hat;
+  drawFigure(chc, { ...stand(0.4, { contra: 0 }, ch.prop), expr: { s: "sleep", bubble: 0, noCollar: true }, breath: 0, head: { yaw: 0, tilt: LYING.tilt, nod: 0 } }, at);
+  const hs = (Math.hypot(ctx.boots[0] - ctx.head[0], ctx.boots[1] - ctx.head[1]) / (at.y - cap[1])) * LYING.headS;
+  const G = (x, y, r, s) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(r)})">${s}</g>;`.slice(0, -1);   // local frame: origin (x,y), rotated r deg
+  const Sh = (pts, f, o = {}) => shape(pts, f, { w: 6, col: I, ...o });
+  const lump = (x, y, w, h, r, seed) => G(x, y, r,
+    Sh([[-w / 2, 4], [-w * 0.42, -h * 0.65], [-w * 0.2, -h], [w * 0.06, -h * 0.78], [w * 0.3, -h * 0.95], [w * 0.5, -h * 0.35], [w * 0.47, 6], [w * 0.27, h * 0.22], [0, 3], [-w * 0.26, h * 0.24]], SN, { seed, w: 3.5, col: SNI })
+    + shape([[-w * 0.4, 0], [-w * 0.1, h * 0.12], [w * 0.2, h * 0.1], [w * 0.44, 2], [w * 0.27, h * 0.22], [0, 3], [-w * 0.26, h * 0.24]], SNS, { line: false }));
+  // ---- legs (behind the coat): trousers to the boots, soles toward the viewer
+  const leg = (pts, seed) => Sh(pts, MIKE.trou, { seed });
+  let s = leg([[470, 1700], [560, 1690], [640, 1740], [700, 1790], [600, 1810], [500, 1760]], 7201)
+    + leg([[690, 1680], [790, 1640], [850, 1670], [880, 1740], [790, 1790], [720, 1760]], 7202)
+    + shape([[560, 1700], [640, 1740], [690, 1780], [660, 1740], [610, 1700]], MIKE.trouS, { line: false });
+  const boot = (cx, cy, rx, ry, r, seed) => G(cx, cy, r, Sh(ell(0, 0, rx, ry, 14), MIKE.boot, { seed }) + shape(ell(rx * 0.1, ry * 0.12, rx * 0.72, ry * 0.76, 12), MIKE.bootS, { seed: seed + 1, w: 3.5, col: I }) + Sh([[-rx * 0.5, ry * 0.62], [0, ry * 0.8], [rx * 0.5, ry * 0.62]], "none", { seed: seed + 2, w: 3 }).replace(/<path d="[^"]*" fill="none"\/>/, ""));
+  s += boot(635, 1795, 88, 108, -8, 7210) + boot(885, 1735, 92, 112, 14, 7220);
+  // ---- chest group (rises with the breath)
+  let c = "";
+  // coat body
+  c += Sh([[205, 1262], [120, 1292], [62, 1358], [32, 1425], [70, 1492], [150, 1562], [225, 1650], [330, 1706], [432, 1752], [520, 1706], [620, 1696], [760, 1654], [852, 1652], [812, 1562], [752, 1472], [692, 1402], [612, 1352], [542, 1286], [470, 1236], [392, 1204], [300, 1262]], MIKE.coat, { seed: 7230 });
+  c += shape([[330, 1706], [432, 1752], [520, 1706], [620, 1696], [760, 1654], [852, 1652], [830, 1620], [700, 1630], [560, 1650], [440, 1690]], MIKE.coatS, { line: false, seed: 7231 });   // hem shade
+  c += shape([[470, 1450], [560, 1520], [640, 1600], [700, 1640], [600, 1690], [480, 1600]], MIKE.coatS, { line: false, seed: 7232 });   // fold between the arm and the skirt
+  // shirt + chest V under the lapels
+  c += Sh([[298, 1268], [372, 1250], [420, 1316], [432, 1400], [372, 1388], [330, 1330]], MIKE.cream, { seed: 7240, w: 4 });
+  c += Sh([[342, 1296], [386, 1298], [400, 1352], [374, 1380], [346, 1338]], MIKE.skin, { seed: 7241, w: 3.5 });
+  c += ink([[300, 1345], [318, 1330], [338, 1345], [322, 1360], [304, 1352]], { w: 3, col: I, seed: 7242 });   // shirt collar tab
+  // lapels
+  c += Sh([[212, 1272], [204, 1372], [270, 1405], [345, 1425], [446, 1462], [430, 1420], [392, 1350], [338, 1292], [296, 1262]], mix2(MIKE.coat, MIKE.coatS, 0.3), { seed: 7250 });
+  c += Sh([[404, 1226], [470, 1246], [545, 1292], [526, 1336], [478, 1404], [450, 1462], [440, 1392], [430, 1316], [412, 1262]], mix2(MIKE.coat, MIKE.coatS, 0.3), { seed: 7251 });
+  c += ink([[212, 1300], [214, 1385], [275, 1412], [436, 1462]], { w: 5, col: I, seed: 7252 });
+  // left sleeve (viewer's left): shoulder to the cuff at the mitten
+  c += Sh([[122, 1296], [64, 1360], [32, 1425], [72, 1492], [152, 1564], [215, 1606], [318, 1560], [336, 1520], [276, 1462], [214, 1392], [196, 1330]], mix2(MIKE.coat, MIKE.coatS, 0.12), { seed: 7260 });
+  c += ink([[204, 1380], [262, 1470], [332, 1530]], { w: 5, col: I, seed: 7261 });   // the arm's inner edge
+  // right sleeve: from the shoulder over the side to the cuff
+  c += Sh([[540, 1288], [600, 1352], [690, 1396], [748, 1440], [746, 1508], [690, 1520], [650, 1470], [596, 1418], [540, 1372]], mix2(MIKE.coat, MIKE.coatS, 0.12), { seed: 7270 });
+  // toggle
+  c += G(455, 1462, -12, Sh([[-34, -12], [34, -16], [40, 6], [-30, 14]], MIKE.brass, { seed: 7280, w: 4 }) + Sh(ell(-34, 0, 13, 13, 8), MIKE.brass, { seed: 7281, w: 4 }) + ink([[-8, -11], [-8, 10]], { w: 3, col: I, seed: 7282 }));
+  // patches
+  c += G(435, 1597, -10, Sh([[-56, -68], [58, -72], [62, 70], [-52, 74]], MIKE.patch1, { seed: 7290, w: 4 }) + [-40, -10, 20, 50].map((yy, i) => ink([[-66, yy], [-44, yy]], { w: 3, col: I, seed: 7291 + i })).join("") + [-30, 4, 36].map((xx, i) => ink([[xx, 62], [xx, 86]], { w: 3, col: I, seed: 7296 + i })).join(""));
+  c += G(772, 1548, 24, Sh([[-56, -38], [54, -40], [56, 40], [-54, 42]], MIKE.patch2, { seed: 7300, w: 4 }) + [-24, 0, 24].map((xx, i) => ink([[xx, 34], [xx, 56]], { w: 3, col: I, seed: 7301 + i })).join("") + [-20, 8].map((yy, i) => ink([[-66, yy], [-44, yy]], { w: 3, col: I, seed: 7305 + i })).join(""));
+  // mittens with a fur cuff
+  const mitt = (x, y, r, seed, flip) => G(x, y, r, `<g transform="scale(${flip} 1)">` + Sh(ell(-54, -38, 18, 32, 8), "#E5776E", { seed: seed + 1, w: 4 }) + Sh(ell(2, -52, 58, 68, 12), "#E5776E", { seed, w: 5 }) + shape(ell(22, -48, 30, 52, 10), "#C9605E", { line: false })
+    + Sh(ell(-4, 4, 60, 22, 10), MIKE.cream, { seed: seed + 2, w: 4 }) + ink([[-30, 12], [-12, 20]], { w: 3, col: I, seed: seed + 3 }) + `</g>`);
+  c += mitt(265, 1556, 150, 7320, 1);   // left (viewer's left) mitten, cuff up-left, fingers down-right
+  c += mitt(655, 1425, 140, 7340, -1);   // right mitten on the belly side
+  // snow caps hugging the coat edges
+  [[150, 1308, 120, 44, -22], [262, 1272, 88, 36, -24], [108, 1410, 150, 50, -12], [242, 1490, 160, 48, -20], [452, 1232, 100, 34, 12], [630, 1362, 100, 34, -10], [418, 1548, 96, 30, -8], [135, 1655, 80, 26, -20]]
+    .forEach(([x, y, w, h, r], i) => { c += lump(x, y, w, h, r, 7400 + i * 3); });
+  s += `<g transform="translate(0 ${n(up)})">${c}</g>`;
+  // boot caps
+  s += lump(628, 1722, 150, 52, -6, 7500) + lump(884, 1656, 128, 52, 18, 7503);
+  // ---- head: hair mass behind, then the kit head
+  const hx = ctx.head[0], hy = ctx.head[1];
+  const hair = G(hx - 36, hy - 30, -45, Sh(ell(0, 0, 138, 150, 14), "#5C3E33", { seed: 7600 }));
+  s += `<g transform="translate(0 ${n(up * 0.6)})">${hair}<g transform="translate(${n(hx)} ${n(hy)}) scale(${n(hs)}) translate(${n(-cap[0])} ${n(-cap[1])})">${headSvg}</g>` + lump(210, 1262, 96, 38, -20, 7610) + `</g>`;
+  // ---- the fallen hat at ctx.hat: soft fedora on its brim, a dent in the crown, a snow cap
+  const [px, py] = ctx.hat, H = (x, y) => [px + x, py + y - 48], hp = (a) => a.map(([x, y]) => H(x, y));
+  const hat = G(px + 10, py - 18, 10, Sh(ell(0, 22, 168, 40, 18), MIKE.hat, { seed: 7700 }) + shape(ell(0, 34, 150, 22, 16), MIKE.hatS, { line: false, seed: 7701 })
+    + Sh([[-92, 20], [-94, -22], [-72, -56], [-20, -72], [30, -64], [72, -50], [100, -18], [104, 20], [0, 40]], MIKE.hat, { seed: 7702 })
+    + shape([[-93, -2], [0, 14], [102, -2], [104, 20], [0, 40], [-92, 20]], MIKE.band, { line: false, seed: 7703 })
+    + ink([[-93, -2], [0, 14], [102, -2]], { w: 4, col: I, seed: 7704 }) + ink([[-62, -42], [-24, -56], [14, -48]], { w: 4, col: I, seed: 7705 }))
+    + lump(px - 18, py - 96, 130, 44, -8, 7710) + lump(px + 70, py + 42, 110, 22, -8, 7714);
+  return s + hat;
 }
+const mix2 = (a, b, u) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - u) + parseInt(b.slice(i, i + 2), 16) * u).toString(16).padStart(2, "0")).join("");
