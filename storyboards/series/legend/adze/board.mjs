@@ -33,7 +33,7 @@ const FB = {
   X12: { v: "net", s: 36, p: [45, 60, 0], to: [742, 1250] },
 };
 const HAVE_VIEW = (() => { try { AS.resetIds(); AS.room({}, 0, { view: V.B6, light: "GLOW" }); return true; } catch { return false; } })();
-export const HAVE = { view: HAVE_VIEW, frozen: !!AP.POSES?.boy?.frozen, keyRibbon: true, print: false, doorOpen: false, lookLamp: false };
+export const HAVE = { view: HAVE_VIEW, frozen: !!AP.POSES?.boy?.frozen, keyRibbon: true, print: true, doorOpen: true, lookLamp: true };
 
 const VO = "out/legend-adze/vo", SPEC = JSON.parse(readFileSync("storyboards/series/legend/adze/lines.json", "utf8"));
 const KEY = /adze|light|drinks|oil|red|hole|neck|never|caught|trapped|fire|still|didn't|hungry|lamp|spark/i;
@@ -72,8 +72,8 @@ const nw = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
 const findW = (ln, w, k) => { const a = nw(w); let xs = ln.words.filter((q) => nw(q[0]) === a); if (xs.length <= k) xs = ln.words.filter((q) => nw(q[0]).startsWith(a)); const x = xs[k]; if (!x) throw new Error("no word " + w + " in " + ln.id); return x; };
 export const ORDER = Object.keys(LINE).sort();
 // s after the previous line's end. L07 1.7 = the silent shot 7 (1.2 s) + 0.3 + 0.2; L11 0.95 = the 0.8 s silence after L10 + 0.15. Lines from L12 on are PROVISIONAL (P2 / P3 specs confirm).
-const GAP = { L01: 0.2, L02: 0.8, L03: 0.4, L04: 0.4, L05: 0.45, L06: 0.5, L07: 1.7, L08: 0.5, L09: 0.5, L10: 0.6, L11: 0.95, L12: 0.35, L13: 0.4, L14: 0.6, L15: 0.6, L16: 1.6, L17: 0.9, L18: 0.6, L19: 0.5,
-  L20: 1.3, L21: 0.5, L22: 0.5, L23: 0.5, L24: 0.4, L25: 0.5, L26: 3.5, L27: 0.6, L28: 0.6, L29: 3.0 };
+const GAP = { L01: 0.2, L02: 0.8, L03: 0.4, L04: 0.4, L05: 0.45, L06: 0.5, L07: 1.7, L08: 0.5, L09: 0.5, L10: 0.6, L11: 0.95, L12: 0.35, L13: 0.94, L14: 0.6, L15: 0.6, L16: 3.1, L17: 1.67, L18: 1.83, L19: 1.47,
+  L20: 2.45, L21: 0.75, L22: 0.5, L23: 0.5, L24: 0.4, L25: 0.5, L26: 3.5, L27: 0.6, L28: 0.6, L29: 3.0 };
 { let prev = null; for (const id of ORDER) { const ln = LINE[id]; ln.at = prev ? prev.end + GAP[id] : GAP[id]; ln.end = ln.at + ln.len; prev = ln; } }
 for (let i = 1; i < ORDER.length; i++) if (LINE[ORDER[i]].at < LINE[ORDER[i - 1]].end) throw new Error("voices overlap at " + ORDER[i]);
 export const DUR = +(LINE.L29.end + 1.6).toFixed(2);
