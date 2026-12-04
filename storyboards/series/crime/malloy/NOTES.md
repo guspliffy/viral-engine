@@ -1,5 +1,18 @@
 # NOTES: crime malloy (Iron Mike Malloy, Bronx 1933). Director working memory
 
+## STATE (build thread 3 report, 4 Dec 2026 ~15:55 Berlin; read this first)
+- Thread 3 "Board and render Malloy crime video" hit the 150k report line early (image reads); this block is the hand-off source.
+- OUT r4 f779c95: S44 slush = slushBank cloud-lobe banks (cream, ink), cobbles warm (road lum 40.9 = Sol), S34 twigs depth 3-4, far trees F G H, lamp foot in a mound; S34 lum 44.4 (Sol 46.2). Director: out set DONE for the Fable check (slush a bit sausage-like, sill snow reads as blocks: Fable may flag). Compares design/out-compare-S44-r4.jpg, -S34-r4.jpg (project files).
+- MIKE r4 a2d873a: head HEAD_S 1.11 (head+hat/figure 0.353 vs Sol 0.357), jowl pear ratio 1.14 PASS; costume B (mikeBig: sloped shoulders, A-line ragged hem, scarf) mostly, OPEN: B coat less round than Sol, boxy kit sleeves. armcheck 3 WARN unchanged (delight.L 2.27, cc.R 3.62, t2.R 0.88), kit-selftest not run.
+- MIKE r5 941ca0b: mikeLyingSol(ctx) rebuilt FLAT at Sol 3 pixels (no bucket/ice overlap), sleep face, chest rise. BOARD MUST pass parkSol(t,{mike: mikeLyingSol, drawBowlerGround: () => ""}) or parkSol's own bowler draws a dark block over Mike's hat. OPEN: head pear not Sol-round; front snow bank (150,1860) covers the hat brim (hat raised 28 px). Compare mike-S34-compare-r5.jpg (not yet judged by the director).
+- BAR part 1 689f923: barSet(K,t,o) 3D set A + lightState N/D/O/L + BARCAM A1 A2 A4 A7 A12 (sheet bar-cams-sheet-r1.png). Actors hook o.actors=[{at,draw(ctx),sort?,bias?}], ctx={K,pos,S,k,scale,t,light,shadow(rx,rz,op)}; o.hide names in the file header. r1 had NO ink (low-poly look), A4/A7/A12 too dark, blank bar-top slab in A1/A2, clock 133 px. Director decision: keep plan metres (seat 0.76, bar 1.07, people true height); the "hh" furniture numbers in Director's answer 1 are void.
+- RUNNING at hand-off (results come back to thread 3 if it is still alive; else read their commits): BAR r2 (ink on every edge, lum 28-34, bar-top props + grain, A2 clock >= 170 px -> bar-cams-sheet-r2.png, bar-compare-A1-r2.jpg); BAR CAMS 2 (new lib/crime-malloy-barcams.mjs: BARCAM2 A0 A3 A5 A6 A8 A9 A10 A11 A13 + spec cams A1D A1E A2L A7c A9b A11h A12b A12c A14, CAM_ALL, camFor(id); barcams-sheet-r1.png; propTapeMeasure appended to room lib).
+- NEXT (build thread 4), in order:
+  1. Read bar r2 + cams 2 sheets; one more bar round only if ink/light still OPEN.
+  2. Combined sheets (mike r4/r5, cast A+B, bar r2 + barcams, out r4, room r1, frame 0 r1) -> ONE Fable check (creative-director, design-brief "Fable's check prompt") -> one builder fix round (cast OPEN items + armcheck WARNs + Mike B coat).
+  3. Board by part from SHOT-SPEC-P1/P2/P3 (Sonnet builders, one part each, max 3-4 items per brief, exact line ranges), Sol per part on Jonny's PC, farm render (draft = final) at 1.08x, delivery (post pack, loop; cover in its own thread).
+- LESSON: reading compare JPGs in the director thread costs ~5-10k each; let builders judge numbers and read only the one image a decision needs.
+
 ## STATE (build thread 2 report, 4 Dec 2026 ~15:35 Berlin; read this first)
 - Thread 2 "Finish Iron Mike Malloy crime video". Hooks are LIVE here (cloud-setup.sh ran at start): builders/helpers stop at 120k (hook), the director gets the 150k report note, no new agents at 200k. agent-model hook REFUSES builder model opus without `opus-ok: <Jonny's words>`, which blocks playbook "2 rounds then Opus senior builder" -> Mike r3 went to Sonnet with a numbered fix list (fw units). Improvement-loop candidate.
 - Briefs that worked under the 120k cap: list exact files + line ranges, at most 3-4 items, numbered FIX/WRONG/DO/DONE WHEN with numbers.
