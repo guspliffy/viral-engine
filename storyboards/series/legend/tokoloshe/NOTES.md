@@ -42,6 +42,12 @@
   the floor; update the header pour hand-hold (+14,-52). (5) school shoes toes to the wall: FRAME0 ~(260-340,1440), LEGS ~(800-900,1325).
 - ALL part-3 builders finished; nothing is running. Cost note: every Sonnet builder this thread stopped at 106-150k with work half done;
   briefs of 5 items are still too big for these libs: give 2-3 items per builder.
+- T2b PARTIAL 3d21f9e (pushed): tools/svg2d/lib/legend-tokoloshe-sets-gogo.mjs (TG: HERO, GAP, GOGO, GOGO-LOW, GOGO-X, WINDOW shut/open/slammed, YARD + TG.stoneArc(t); usage header on top)
+  + sets-gogo-sheets.mjs -> out/legend-tokoloshe/sheets/sets-b.png (15 cells). Items 1-4 built, all render; no hex outside LK.M; near-black <= 8.5 % everywhere.
+  Mean L >= 22 %: PASS hero, gap, gogo, gogo-relief, window, yard; FAIL (still dark) gogo crop 27 (21.6), GOGO-LOW (20.6), GOGO-X (19.2): lift lamp pool / floor patches.
+  OPEN (not looked at full size, one sheet glance only): hero moon polys read as flat glass (Sol's do too, alpha .42-.5), gogo blanket is thin (bedSide 'flat'; people lib adds the body),
+  YARD wall is a dark column, window only 190 px, stone arc not seen at t other than .55; WINDOW slammed brick on the floor not checked. GAP lowers the whole far end for bricksOut (not one corner).
+  armcheck/handcheck/contactcheck n/a (sets only). Next: fix the 3 dark cells, Fable look at sets-b.png.
 - PART 4 THREAD starts with: git pull; launch T2a items 3-5 (plan above), T2b, T2c (2-3 items per builder); T3b; the creature decision card (above). Max 3 builders at once.
 - NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
   (people IN the room per light state, frame 0, hero 17, gogo-bed 25-27, nest 35) -> ONE Fable check (creative-director, Fable 5.2)
