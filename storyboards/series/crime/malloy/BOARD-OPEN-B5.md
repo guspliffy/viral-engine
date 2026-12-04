@@ -1,3 +1,4 @@
 # Board open items after build 5 slices (for the Sol fix round)
 - p3a-fix S41-S43: armcheck/handcheck not run (Tony reach, glove); S42 mirror at (405,831) not spec (560,700); Tony gaze slide barely visible.
 - p1a-3 S08-S10: S08 Tony shoulders wide; S10 Tony half off left edge (spec x 200), Mike partly behind Undertaker's hat; Fruit Man apple + cards not drawn.
+- p1a-1 S01-S03: caption y 420 overlaps watchers' hats/faces in S01-early S02 (lib table at y 420-520) -> move cap; S03 Red + Undertaker faces do not read (Undertaker flat grey head), Tony + can small, too much ceiling; green stream stub near the can until 2.9 s.
