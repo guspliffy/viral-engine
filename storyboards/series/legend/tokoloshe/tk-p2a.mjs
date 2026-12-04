@@ -143,3 +143,17 @@ const s16c = (u, x) => {
 };
 push({ id: "16c", at: 44.90, end: 46.70, fn: s16c, cap: null,
   cam: (u) => ({ z: 1 + 0.10 * u / 1.8, cx: 520, cy: 1300 - 20 * u / 1.8 }) });
+
+// ====================================================================== SHOT 17  46.70-48.90  (HERO: the hiss, D2 = combined-sheets hHero: view front, yaw 62, pitch 9, persp 70, rim lamp, 940 px wide, claws at y 1560)
+// K.hero measures the box of the CURRENT frame (the box would jitter with the head lift): the placement here is measured ONCE from the final hold state, then the
+// body animates in place (head lift 0 -> 3 u, look [0,-10] -> [0,0], gills 0 -> 1 from 47.48, mouth 0 -> .3 at 47.90).
+const s17 = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, r = K.lay(K.TG, "HERO", { state: "LAMP", threat: 0.8, shutter: "open", wick: "up", t: u / 2.2 });
+  const v = { view: "front", yaw: 62, pitch: 9, persp: 70, rim: "lamp", light: -1, lamp: 0.7, facing: -1, wet: 1, x: 0, y: 0 }, fin = { mouth: 0.3, flare: 1, lift: 3, look: [0, 0] };
+  K.TC.resetIds(); const m1 = K.TC.measure("hiss", { ...v, ...fin, k: 1 }, 1.0), k = 940 / (m1.box[2] - m1.box[0]), m = K.TC.measure("hiss", { ...v, ...fin, k }, 1.0);
+  const rise = E((T - 46.70) / 0.70), cur = { mouth: K.lerp(0, 0.3, K.lin((T - 47.90) / (4 / 30))), flare: E((T - 47.48) / 0.5), lift: 3 * rise, look: [0, K.lerp(-10, 0, rise)] };
+  K.TC.resetIds();
+  return K.page(r.back + r.moon + K.TC.body("hiss", { ...v, k, ...cur, x: 540 - (m.box[0] + m.box[2]) / 2, y: 1560 - m.low }, T) + r.front + r.light + K.fin());
+};
+push({ id: "17", at: 46.70, end: 48.90, fn: s17, cap: cap(300, "Now she could|see it."),
+  cam: (u) => { const w = u / 2.2; return { z: 1 + 0.12 * w, cx: 540, cy: 900 - 40 * w }; } });
