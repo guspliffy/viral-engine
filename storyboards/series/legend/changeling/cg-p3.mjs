@@ -6,6 +6,7 @@ import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 import * as CC from "../../../../tools/svg2d/lib/legend-changeling-creature.mjs";
 import * as CSO from "../../../../tools/svg2d/lib/legend-changeling-sets-out.mjs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
+import { surface, plantFeet, stopAt } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 export const shots = [];
 const push = (s) => shots.push(s);
@@ -202,54 +203,85 @@ push({ id: "30", at: 93.77, end: 96.24, cap: cap(640, 560, 760, "The cradle was 
 const BONNET30 = { x: 430, y: 1770, k: 0.7 };   // Sol P3 item 9: the SAME page spot the bonnet lands on in 29a (bonnetDrop / bonnetDropX of the dissolve)   // hearth floor spot of the dropped bonnet: NOT in the spec (see NOTES)
 
 // ====================================================================== SHOT 31
+// Sol P3 items 10-13: a REAL walk (the legs are solved from plantFeet's foot spots, the end of each stride is stopAt), arms hanging (no raised sleeves through the shawl),
+// the LEFT hand (the near one when she faces left-back) goes to the lower leaf's rail and moves WITH the leaf while it swings 0.5 s (u 2.8-3.3) to the edge-on strip that shot 32's open door continues.
+// DEPARTURE from the spec: yaw 215-200 (facing LEFT-back, the way she walks and the door she pulls) instead of 140 (facing right-back = a moonwalk and a hand across her body).
+const S31 = 240, D31A = stopAt(0.95 * S31 * 1.5, { stride: S31, d0: 0 }), D31B = stopAt(D31A + 0.5 * S31, { stride: S31, d0: 0 });   // walk to the door; one more step with the pull
+const RAILF = 0.35;   // the pull point on the leaf: share of the leaf's width from the hinge (the leaf's top rail)
+const leafRail = (lo) => { const th = lo * 84.1 * D2R, xh = 200 - 4 * lo, xf = 200 + 680 * Math.cos(th); return [xh + (xf - xh) * RAILF, 972 + 34 * lo * RAILF - 4]; };   // = sets-out leafG P(RAILF, 0)
+const bisect = (f, a, b, tgt) => { const fa = f(a) - tgt, up = (f(b) - tgt) > fa; for (let i = 0; i < 14; i++) { const m = (a + b) / 2, v = f(m) - tgt; if ((v > 0) === up) b = m; else a = m; } return (a + b) / 2; };
 push({ id: "31", at: 96.24, end: 99.92, cap: cap(540, 300, 900, "Then,|from the door...|a cry."),
   cam: (u) => { const w = u / 3.68; return { z: 1 + 0.10 * w, cx: 540, cy: 960 - 60 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, TH = u < 2.8 ? -0.5 : -0.5 - 0.3 * E((u - 2.8) / 0.5), L = E((u - 2.8) / 0.3);
+    const { K } = x, T = x.t, E = K.E, TH = u < 2.8 ? -0.5 : -0.5 - 0.3 * E((u - 2.8) / 0.5), L = E((u - 2.8) / 0.5);
+    const FLR31 = surface("floor31", [0, 1822], [1300, 1822]);
+    const X0 = 900, d = D31A * E((u - 0.6) / 1.1) + (D31B - D31A) * E((u - 2.8) / 0.5), X = X0 - d;
+    const yaw = u < 0.6 ? 60 + 190 * E(u / 0.6) : 250 - 20 * E((u - 1.7) / 0.7), turnH = 0;
+    const ch = CP.mother({ light: "DS", t: T }), a = { x: X, y: 1822, u: 8.5, yaw, owner: "mother-walk31", on: "floor31" };
+    const wk = E((u - 1.9) / 0.6), gait = 0.5 - 0.5 * Math.cos(2 * Math.PI * d / S31), sw = Math.sin(2 * Math.PI * d / S31);
+    const p = CP.pose("mother", "open_door", T, {}); p.pitch = 6 - 14 * wk; p.airFeet = true;
+    p.head = { ...p.head, yaw: -10, nod: 4 };
+    p.expr = { ...p.expr, brow: 0.5 };
+    // legs: each foot to its plantFeet spot (screen x relative to its hip), the swing foot lifted by knee bend
+    const Jst = CP.joints(ch, { ...p, legs: { L: { hip: 0, knee: 0 }, R: { hip: 0, knee: 0 } } }, { ...a, yaw: 250 }).Jp;
+    const feet = plantFeet({ owner: "mother", on: FLR31, d: X, d0: X0, stride: S31, sep: [Jst.hipL[0] - X, Jst.hipR[0] - X] });
+    p.legs = { L: { hip: 2, knee: 2 }, R: { hip: -3, knee: 7 } };
+    if (u >= 0.6) ["L", "R"].forEach((S, i) => {
+      const kn = 3 + 0.8 * feet[i].lift;
+      const hipAt = (h) => CP.joints(ch, { ...p, legs: { ...p.legs, [S]: { hip: h, knee: kn } } }, a).Jp["ankle" + S][0];
+      p.legs[S] = { hip: bisect(hipAt, -35, 35, feet[i].at[0]), knee: kn };
+    });
+    // arms: hanging and swinging a little; the right hand goes to the leaf rail (eased), then rides it
+    const hang = { L: [26, 66, 5 * sw], R: [-26, 66, -5 * sw] };
+    p.hands = { L: { at: hang.L, pose: "open", elbow: -1 }, R: { at: hang.R, pose: "open", elbow: 1 } };
+    const hl = CP.joints(ch, p, a).Jp.gripL, rail = leafRail(L), rr = E((u - 2.0) / 0.6);
+    p.hands.L = { px: [hl[0] + (rail[0] - hl[0]) * rr, hl[1] + (rail[1] - hl[1]) * rr], pose: rr > 0.5 ? "grip" : "open", elbow: rr > 0.02 ? 1 : -1 };
     return K.outView(CSO.halfDoor, {}, {
       opts: { threat: TH, lower: L, cradle: () => CS.prop("cradle", 210, 1900, 8.5, { thread: false }, T) },
-      people: () => {
-        if (u < 1.6) {
-          const w = E((u - 0.6) / 1.0), yaw = 60 + 80 * E(u / 0.6), lead = (60 + 80 * E((u + 0.1) / 0.6)) - yaw;
-          return person(K, "run", "DS", { x: 900 + (620 - 900) * w, y: 1900 + (1822 - 1900) * w, u: 8.5, yaw }, { po: { k: u < 0.6 ? 0 : (u * 1.4) % 1 }, edit: (p) => { p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) + (u < 0.7 ? lead : 0) }; } });
-        }
-        return person(K, "open_door", "DS", { x: 620 - 20 * E((u - 2.8) / 0.3), y: 1822, u: 8.5 });
-      } }); } });
+      people: () => { const Jh = CP.joints(ch, p, a).Jp.head; K.face(Jh[0], Jh[1], 13 * 8.5); return CP.drawFigure(ch, p, a); } }); } });
 
+// Sol P3 item 14: reach R starts at 0.65 (the arm already up and joined at the shoulder on the first frame), then reaches the last 35 % (eased) to her hand
 // ====================================================================== SHOT 32 (doorstep: see NOTES, staged from the people USAGE header + combined heroStep)
 push({ id: "32", at: 99.92, end: 102.85, cap: cap(540, 420, 900, "Her real baby."),
   cam: (u) => { const w = u / 2.93; return { z: 1 + 0.10 * w, cx: 540 - 40 * w, cy: 960 + 87 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, R = E((u - 0.3) / 0.6), contact = [526, 1098];
+    const { K } = x, T = x.t, E = K.E, R = 0.65 + 0.35 * E(u / 0.9), contact = [526, 1098];
     const Yh = 760 + (1085 - 760) * E(u / 0.9) + (u >= 0.9 ? 3 * Math.sin((u - 0.9) * 3) : 0);
     return K.outView(CSO.doorstep, {}, { people: () => CP.pillow({ x0: 18, y0: 1290, x1: 285, y1: 1490 })
       + CP.baby({ x: 262, y: 1252, k: 3.3, rot: -90, headRot: 55, wrap: "loose", reach: R, reachTo: contact, collar: false, armW: 1.25, handS: 1.05, bw: 0.67, bl: 0.67, bx: -30, stripeY: 141, armS: [-6, 52], faceTurn: [0.8, -0.8], eyes: "open", look: [0.9, -1], bonnet: false, light: "dawn", t: T })
       + CP.handDown({ light: "DS", top: [845, 955], cuff: [735, 722 + (Yh - 1085)], cuffW: 100, cuffLen: 38, tip: [572, Yh + 39], slim: 0.7 }) }); } });
 
 // ====================================================================== SHOT 33
+// Sol P3 item 15: she stands left of the frame (her head and sleeves clear of the picture: no sleeve across her eyes), the frame is hands + thread + scissors + baby. Two tie loops: the hands approach, CROSS (L passes R),
+// pull apart (eased) = knot 1 at u 0.65, the same again = knot 2 at u 1.30; then 1.30-1.5 both hands let go (open, drift apart) and the scissors swing gently. The thread ends stay between the pinches.
 push({ id: "33", at: 102.85, end: 104.35, cap: null,
   cam: (u) => { const w = u / 1.5; return { z: 1.60 + 0.10 * w, cx: 520, cy: 640 - 20 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, dx = 30 + 25 * Math.abs(Math.sin(u * Math.PI * 1.33)), knot = u < 0.75 ? 0 : u < 1.4 ? 1 : 2;
-    const a = { x: 250, y: 1700, u: 9.5 }, ch = CP.mother({ light: "MO", t: T });
+    const { K } = x, T = x.t, E = K.E, loop = (v) => { const w = (v % 0.65) / 0.65; return w < 0.5 ? 95 + (-35 - 95) * E(w / 0.5) : -35 + 130 * E((w - 0.5) / 0.5); };
+    const rel = E((u - 1.30) / 0.2), dx = u < 1.30 ? loop(u) : 95 + 35 * rel, knot = u < 0.65 ? 0 : u < 1.30 ? 1 : 2, free = u > 1.32;
+    const a = { x: 70, y: 1700, u: 9.5 }, ch = CP.mother({ light: "MO", t: T });
     const pose = CP.pose("mother", "tie_thread", T, {});
-    pose.hands.L = { px: [508 - dx, 440], pose: "pinch", elbow: pose.hands.L.elbow }; pose.hands.R = { px: [508 + dx, 440], pose: "pinch", elbow: pose.hands.R.elbow };
-    const Jp = CP.joints(ch, pose, { ...a, owner: "mother-tie_thread" }).Jp, gl = Jp.gripL, gr = Jp.gripR;
+    pose.hands.L = { px: [508 + dx, 440 + 40 * rel], pose: free ? "open" : "pinch", elbow: pose.hands.L.elbow }; pose.hands.R = { px: [508 - dx, 440 + 40 * rel], pose: free ? "open" : "pinch", elbow: pose.hands.R.elbow };
+    const Jp = CP.joints(ch, pose, { ...a, owner: "mother-tie_thread" }).Jp, gl = Jp.gripL, gr = Jp.gripR, sg = u < 1.30 ? 10 * Math.sin(u * 2) : 10 * Math.sin(2.6) + 0 ;
     return CS.view("morning", T, { thread: false,
       cradleIn: () => K.clipY("cl33", BC.y - 12 * BC.k, K.babyIn(BC, { baby: { bonnet: false, light: "dawn" } })),
       people: () => person(K, "tie_thread", "MO", a, { pose, face: false }),
       over: () => CS.prop("thread", 508, 400, 17.4, { len: 12, knot }, T)
-        + `<path d="M${gl[0].toFixed(1)},${gl[1].toFixed(1)} L${gr[0].toFixed(1)},${gr[1].toFixed(1)}" stroke="${LK.M.thread}" stroke-width="4" stroke-linecap="round" fill="none"/>`
-        + CS.prop("scissors", 508, 609, 17.4, { hang: true, open: 38, turn: 10 * Math.sin(u * 2) }, T) }).svg; } });
+        + (free ? "" : `<path d="M${gl[0].toFixed(1)},${gl[1].toFixed(1)} L${gr[0].toFixed(1)},${gr[1].toFixed(1)}" stroke="${LK.M.thread}" stroke-width="4" stroke-linecap="round" fill="none"/>`)
+        + CS.prop("scissors", 508, 609, 17.4, { hang: true, open: 38, turn: u < 1.30 ? 10 * Math.sin(u * 2) : 10 * Math.sin(2.6) + 6 * Math.sin((u - 1.30) * 9) * Math.exp(-(u - 1.30) * 3) }, T) }).svg; } });
 
 // ====================================================================== SHOTS 34 / 35
 const P34 = "But some nights|her baby hums a tune...|nobody ever taught it.";
 const lastBaby = (K, o) => { const c = BC; babyFaceBC(K, c); return K.clipY("cl34", c.y - 12 * c.k, K.babyIn(c, { baby: { bonnet: false, eyes: "closed", wrap: "loose", ...o } })); };
+// Sol P3 item 16: 2-3 fingers tap the blanket, uneven rhythm about every 0.35 s (onsets in shot seconds, lobe 0/1/2 per tap), each lift ~0.22 s up and down, amplitude 2 (about 6 px on the page at the baby's scale)
+const TAPON = [0.12, 0.45, 0.88, 1.2, 1.62, 1.97, 2.35, 2.7], TAPLOBE = [1, 0, 2, 1, 0, 1, 2, 0];
+const tapArr = (u) => { const r = [0, 0, 0]; TAPON.forEach((o, i) => { const w = (u - o) / 0.22; if (w >= 0 && w <= 1) r[TAPLOBE[i]] = Math.max(r[TAPLOBE[i]], 2.6 * Math.sin(Math.PI * w) ** 1.5); }); return r; };
 push({ id: "34", at: 104.35, end: 107.25, cap: cap(540, 650, 900, P34),
   cam: (u) => { const w = u / 2.9; return { z: 1.45 + 0.15 * w, cx: 508, cy: 1030 + 30 * w }; },
   fn: (u, x) => { const { K } = x, T = x.t;
-    return CS.view("cradleNight", T, { thread: true, turn: 15 * Math.sin(T * 0.8), fingers: 0, cradleIn: () => lastBaby(K, { hum: 1, fingerTap: true }) }).svg; } });
-push({ id: "35", at: 107.25, end: 109.84, cap: cap(540, 580, 900),
-  cam: (u) => { const w = u / 2.59; return { z: 2.20 + 0.10 * w, cx: 508, cy: 1000 + 10 * w }; },
+    return CS.view("cradleNight", T, { thread: true, turn: 15 * Math.sin(T * 0.8), fingers: 0, cradleIn: () => lastBaby(K, { hum: 1, fingerTap: tapArr(u) }) }).svg; } });
+// Sol P3 item 17: frame y ~390-1260 (z 2.20 -> 2.30, cy 826 -> 832): the whole open scissors in frame >= 80 px below the top, the face still big; the turn 0 -> 30 deg about the thread; the caption moves down into the gap between blades and face (was 580 = on the blade tips now)
+push({ id: "35", at: 107.25, end: 109.84, cap: cap(540, 820, 900),
+  cam: (u) => { const w = u / 2.59; return { z: 2.20 + 0.10 * w, cx: 508, cy: 826 + 6 * w }; },
   fn: (u, x) => { const { K } = x, T = x.t;
-    return CS.view("cradleNight", T, { thread: true, turn: 40 * u / 2.59, fingers: 0, cradleIn: () => lastBaby(K, { hum: u < 2.3 ? 1 : 0, fingerTap: false }) }).svg; } });
+    return CS.view("cradleNight", T, { thread: true, turn: 30 * u / 2.59, fingers: 0, cradleIn: () => lastBaby(K, { hum: u < 2.3 ? 1 : 0, fingerTap: false }) }).svg; } });
