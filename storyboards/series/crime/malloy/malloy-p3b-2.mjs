@@ -159,7 +159,8 @@ const dollyK = (name, f) => dollyCam(name, f);
 shots.push({
   id: "56", at: 108.10, end: 109.90, cap: cap(CY, "A hose from the gas pipe|into his mouth,|they turned the tap."),
   fn: (u, x) => {
-    const K = dollyK("E0", 0.12 * E(u / 1.8));
+    const e0 = { ...R.CAMS.E0, C: [1.0, 1.15, 0.3], T: [0.2, 0.85, 2.6], f3: 700 }, nz = [1.4, 0.77, 2.6], dz = 0.12 * E(u / 1.8);   // wider E0 from the room's right-front: the tap right, the bed + Mike far left (FIX-B6 p3b-2 #4)
+    const K = R.cam3("E0", { C: e0.C.map((v, i) => v + (nz[i] - v) * dz), T: e0.T, f3: e0.f3 });
     const push = ramp(u, 0.30, 0.60), tw = Math.sin(push * Math.PI * 2) * 14;
     const hz = lerp(2.52, 2.6, push), hy = lerp(0.50, 0.77, push), hx = lerp(1.37, 1.40, push);
     const held = u < 0.70, sw = u > 0.80 ? 0.16 * Math.exp(-(u - 0.80) * 4.2) * Math.cos((u - 0.80) * Math.PI * 2 / 0.55) : 0;
@@ -171,7 +172,7 @@ shots.push({
     const q = W(K, [hx, hy - 0.06, hz]); if (q) {
       const away = ramp(u, 0.70, 1.15), come = 1 - ramp(u, 0.0, 0.30);
       const px0 = q.x + 80 + 520 * away + 520 * come, py0 = q.y + 50 - 40 * away + 60 * come;
-      if (away < 0.98) s += handAt(px0, py0, 1.5, { rot: tw - 8 });
+      if (away < 0.98) s += handAt(px0, py0, 1.0, { rot: tw - 8 });
     }
     return s;
   },
