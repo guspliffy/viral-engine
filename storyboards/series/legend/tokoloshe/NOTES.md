@@ -1,6 +1,13 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
+- F1 creature (Opus, fix round 1, stopped at the 120k cap after 3 of 5 items): 3920a11 items 5 + 1 (one commit: shared rig): body low (belly 9.6-10.2 u,
+  chest 7.5 u in the hero), limbs 1.3x thicker, elbows/knees out, feet 12 u fans; hero hiss = yaw 62 (28 deg off front), head turned to camera, width 940 px,
+  box 1.8:1, mouth 298 px, head 227 px across the eyes; turn "front" cell drawn with the hiss rig, mouth shut. 0af48e2 item 9: climb/jump tilt sign was
+  wrong (head went DOWN); now -42/-44 deg about the hips, bed edge placed by new TC.project + TC.EDGE_X, hind feet on the floor. OPEN: 9 hands hide
+  behind the head at the edge (jump slap hand not readable), jaw dips a little under the hand line in the hero, front view tail sticks out flat right,
+  armcheck 32 ARM_RATIO + 3 ELBOW_UP WARN (poses sheet), handcheck 2 WRIST_BEND (tok.arm#6). NOT DONE: items 4 (arm0 web/colours: the 4 Fable hexes
+  are not LK.M keys, needs a ruling: mix of M keys or new look keys) and 10 (flank patch: drop the 4 holes, 3 rib lines).
 - DIRECTOR part 5 (thread "Board and render Tokoloshe video", 4 Dec 15:19-~16:10 Berlin; report at 157k; PART 6 starts HERE):
   DONE: T4 r4 Opus (ba140ce body, ef9deae limbs; root bug LK.clamp is 1-arg), T7 frame-0 bed [0,170] + girl u 9.3 curl (194bbdb),
   ONE Fable check FABLE-CHECK.md (e58604b): build-ready after 12 fixes. Fable keeps the snout ~2x the locked r2 length (kills the
