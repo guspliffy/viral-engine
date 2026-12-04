@@ -71,7 +71,7 @@ const s19 = (u, x) => {
   return K.page(K.compose(r, people + cre, ""));
 };
 push({ id: "19", at: 51.30, end: 54.30, fn: s19, cap: cap(300, "She jumped to gogo's bed.|The one it couldn't climb."),
-  cam: (u) => camBox([0, 0, 1080, 1920], [120, 200, 1020, 1800], K_E(u / 3)) });
+  cam: (u, x) => camBox([0, 0, 1080, 1920], [120, 200, 1020, 1800], x.K.E(u / 3)) });
 
 // ====================================================================== SHOTS 20-22, 24: GOGO-LOW (floor level, bed side, k 7): the pair "hold" seated mid-bed, the creature in front
 const HOLD = { x: 640, y: 1800, u: 7, light: "LAMP", lampSide: 1, bedY: 96, slip: 1, flip: true };   // flip: both faces toward screen-left (spec: "if the pair draws them facing away, set flip:true")
@@ -145,4 +145,29 @@ const s22 = (u, x) => {
 push({ id: "22", at: 59.50, end: 61.90, fn: s22, cap: cap(420, "And started pulling|out the bricks."),
   cam: (u, x) => { const b = camBox([0, 0, 1080, 1920], [60, 107, 1020, 1813], x.K.E((u - 1.9) / 0.5)), z = Math.max(1.02, b.z);
     return { z, cx: b.cx, cy: b.cy - jolt(u, [[1.60, 10, 0.15]], [[1.75, 4, 0.25]]) }; } });
-function K_E(v) { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); }
+
+// ====================================================================== SHOT 23   61.90-63.10  (silent; GOGO-X macro: the girl's eyes go from the stone to the window; the claw still hooked on the blanket)
+// girl "eyes_stone" {k}: 0 eyes on the fist .. 1 on the window; placed (yaw -40, u 20) so her head centre (mean of faceAt top + chin, k 0) = (830, 1000); the R fist then lands where the pose puts it
+// (printed by SHOT23=1 against the spec's (620, 1380)); one placement for the whole shot (k only moves the head and eyes)
+const FACE23 = [830, 1000];
+const place23 = (K, T) => {
+  const ch = K.TP.girl({ light: "LAMP", lampSide: 1, t: T }), a0 = { x: 0, y: 0, u: 20, yaw: -40, owner: "girl" }, p0 = K.TP.pose("girl", "eyes_stone", T, { k: 0 }), f = K.TP.faceAt(ch, p0, a0);
+  const c = [(f.top[0] + f.chin[0]) / 2, (f.top[1] + f.chin[1]) / 2], at = { ...a0, x: FACE23[0] - c[0], y: FACE23[1] - c[1] };
+  return { ch, at, fist: K.TP.joints(ch, p0, at).Jp.gripR };
+};
+const s23 = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TP = K.TP, TC = K.TC, k = E((u - 0.5) / 0.3);
+  const r = K.lay(K.TG, "GOGO-X", { state: "DARK", threat: 0.9 });
+  const { ch, at, fist } = place23(K, T);
+  if (process.env.SHOT23) console.log("shot23 fist", fist.map(Math.round), "target 620,1380; at", at.x.toFixed(1), at.y.toFixed(1));
+  const pose = { ...TP.pose("girl", "eyes_stone", T, { k }), breath: 0.5 + 0.5 * Math.sin(2 * PI * 2.5 * u) };   // breath fast, 2.5 Hz
+  const g = TP.joints(ch, pose, at).Jp.gripR, tight = 1 - 0.03 * K.clamp((u - 0.1) / 0.1);                         // the fist tightens at u 0.1 (0.97, 0.1 s)
+  const stone = `<g transform="translate(${g[0].toFixed(1)} ${g[1].toFixed(1)}) scale(${tight.toFixed(3)}) translate(${(-g[0]).toFixed(1)} ${(-g[1]).toFixed(1)})">${TP.held(ch, pose, at, { kind: "stone", hand: "R" })}</g>`;
+  const girl = TP.drawFigure(ch, pose, at) + stone;
+  const fc = TP.faceAt(ch, pose, at); K.face((fc.top[0] + fc.chin[0]) / 2, (fc.top[1] + fc.chin[1]) / 2, 120);
+  // the claw hooked on the blanket edge at the lower left: curl .8 -> 1 at u 0.6 (the next brick coming)
+  const claw = TC.hand({ x: 120, y: 1500 }, { k: 20, rot: -80, spread: 0.3, curl: K.lerp(0.8, 1, E((u - 0.6) / 0.15)), vis: 1, glint: 1, wet: 1, lamp: 0.4, light: 1, owner: "tok" }, T);
+  return K.page(K.compose(r, girl + claw, ""));
+};
+push({ id: "23", at: 61.90, end: 63.10, fn: s23, cap: null,
+  cam: (u, x) => ({ z: x.K.lerp(1, 1.03, x.K.lin(u / 1.2)), cx: 540, cy: 960 - 28 * x.K.lin(u / 1.2) }) });
