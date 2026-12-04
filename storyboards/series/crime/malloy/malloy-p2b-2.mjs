@@ -129,13 +129,14 @@ shots.push({
   fn: (u, x) => {
     const K = CAM37;
     const swing = u < 0.30 ? 0.12 : u < 0.65 ? lerp(0.12, 0.88, 1 - Math.pow(1 - (u - 0.30) / 0.35, 3)) : 0.88 - 0.05 * Math.exp(-Math.pow((u - 0.72) / 0.08, 2));
-    const step = ramp(u, 1.10, 1.40);
-    const show = ramp(u, 0.36, 0.5);
-    const mk = (pose) => drawFigure(MB, pose, { x: 545 + 10 * step, y: 1450 + 30 * step, k: 230 * (1 + 0.05 * step), yaw: 0, owner: "mikeB37" });
-    const pose = blend(stand(u, { contra: 0 }, "mikeBig"), walk(u * 1.3, { gait: "quiet" }, "mikeBig"), ramp(u, 1.10, 1.22));
-    const actors = [{ at: [2.65, 0, 6.9], bias: -0.4, draw: () => (show > 0.01 ? `<g opacity="${n(show)}">${silhouette(mk({ ...pose, expr: "calm" }))}</g>` : "") }];
+    const grow = ramp(u, 1.10, 1.40), enter = ramp(u, 0.36, 0.74), show = ramp(u, 0.36, 0.62);   // he steps over the threshold in 11 frames (u 0.36-0.74), then stands planted
+    const mx = lerp(545, 556, enter), my = lerp(1405, 1480, enter), mkk = 200 * lerp(0.9, 1, enter) * (1 + 0.05 * grow);   // grow = scale about the planted feet
+    const mk = (pose) => drawFigure(MB, pose, { x: mx, y: my, k: mkk, yaw: -14 * enter, owner: "mikeB37" });
+    const pose = blend(walk(u * 1.3, { gait: "quiet" }, "mikeBig"), stand(u, { contra: 0 }, "mikeBig"), ramp(u, 0.62, 0.78));
+    const lit = 0.5 * ramp(u, 1.15, 1.53);   // the street light starts to reach him at the end, so the cut to the lit shot is not a pop
+    const actors = [{ at: [2.65, 0, 6.9], bias: -0.4, draw: () => (show > 0.01 ? `<g opacity="${n(show)}">${silhouette(mk({ ...pose, expr: "calm" }))}</g>` + (lit > 0.01 ? `<g opacity="${n(lit)}">${mk({ ...pose, expr: "calm" })}</g>` : "") : "") }];
     let s = barSet(K, u, { light: "O", exposure: 1.5, door: swing, actors });
-    s += `<ellipse cx="${n(560 + 10 * step)}" cy="${n(1500 + 30 * step)}" rx="${n(190 + 40 * step)}" ry="40" fill="#0c0a12" opacity="${n(0.5 * ramp(u, 1.08, 1.4) * show)}"/>`;
+    s += `<ellipse cx="${n(mx + 10)}" cy="${n(my + 20)}" rx="${n(190 * mkk / 200)}" ry="40" fill="#0c0a12" opacity="${n(0.5 * ramp(u, 0.5, 0.8) * show)}"/>`;
     s += snowBurst(u, 0.80, 545, 900, 1480);
     // the three gang mittens + glasses, frozen (lower left); one drip from Murphy's glass at 74.10 (u 1.28)
     s += frozenHands([{ x: 110, y: 1610, ang: 12, s: 1.0, sleeve: "#5a463a", owner: "g1.R" }, { x: 250, y: 1560, ang: 18, s: 0.95, sleeve: "#3f4a5a", owner: "g2.R" }, { x: 350, y: 1640, ang: 10, s: 0.92, sleeve: "#4e3a46", owner: "g3.R" }]);
@@ -151,12 +152,12 @@ shots.push({
   cam: (u) => ({ z: 1 + 0.06 * E(u / 1.74), cx: 600, cy: 950 }),
   fn: (u, x) => {
     const K = CAM38;
-    const step = ramp(u, 0.30, 0.60), proud = ramp(u, 1.30, 1.55);
-    const standP = stand(u, { contra: 0 }, "mikeBig"), wp = walk(u * 1.2, { gait: "quiet" }, "mikeBig");
-    let pose = u < 0.30 ? standP : blend(blend(standP, wp, ramp(u, 0.30, 0.42)), standP, ramp(u, 0.58, 0.9));
+    const proud = ramp(u, 1.30, 1.55);
+    const standP = stand(u, { contra: 0 }, "mikeBig");
+    let pose = standP;   // planted: feet fixed the whole shot (the walk blend slid the boots)
     pose = { ...pose, expr: proud > 0.5 ? "beam" : "proud", talk: 0, head: { ...pose.head, yaw: -22, tilt: 0, nod: -4 * proud } };
     if (proud > 0.01) { const op = { ...pose.hands }; for (const S of ["L", "R"]) { const h = op[S]; if (h) op[S] = { ...h, at: [h.at[0] + (S === "L" ? 0.35 : -0.35) * proud, h.at[1] + 0.25 * proud, h.at[2]], pose: "open" }; } pose.hands = op; }
-    const mx = 620 - 40 * (1 - step), mk = () => `<ellipse cx="${n(mx)}" cy="1565" rx="170" ry="28" fill="#0c0a12" opacity="0.45"/>` + drawFigure(MB, pose, { x: mx, y: 1560, k: 197, yaw: -32, owner: "mikeB38" });
+    const mx = 616, mk = () => `<ellipse cx="${n(mx)}" cy="1580" rx="185" ry="28" fill="#0c0a12" opacity="0.45"/>` + drawFigure(MB, pose, { x: mx, y: 1576, k: 220, yaw: lerp(-14, -32, ramp(u, 0.2, 0.8)), owner: "mikeB38" });
     const actors = [{ at: [2.3, 0, 6.7], bias: -0.4, draw: mk }];
     let s = barSet(K, u, { light: "O", exposure: 1.5, door: 0.88, actors });
     // the policeman far down the street through the gap right of Mike, lantern swings away right and is gone behind the jamb by 75.60 (u 1.25)
