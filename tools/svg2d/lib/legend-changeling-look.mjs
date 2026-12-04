@@ -61,7 +61,7 @@ const SRC = {
   window: K(null, null, "#304d9a", null),
   plate: K(null, null, "#b9c6de", null), plateB: K(null, null, "#3b649e", null), dresser: K(null, null, "#255070", null), rush: K(null, null, "#96713b", null),
   jug: K(null, null, "#d0c9d5", null), pot: K(null, null, "#82515b", null), porridge: K(null, null, "#ddd5b9", null),
-  shell: K(null, null, null, "#e8d0a6"), shellS: K(null, null, null, "#a99386"), steam: K(null, null, null, "#a189af"),
+  eggshell: "#ebc8a0", shell: K(null, null, null, "#e8d0a6"), shellS: K(null, null, null, "#a99386"), steam: K(null, null, null, "#a189af"),
   grass: K("#345e6a", null, null, null), grassS: K("#477687", null, null, null), stoneTread: K("#7a759d", null, null, null), jamb: K("#9b838a", null, null, null),
   // ---- CRADLE (ref1 sheet #be7c37/#714329, ref2 #bc782e/#75452e)
   wicker: K("#bc782e", "#bc782e", "#403561", "#bc782e"), wickerS: K("#75452e", "#75452e", "#232359", "#75452e"), wickerBack: K(null, "#381f29", null, null),

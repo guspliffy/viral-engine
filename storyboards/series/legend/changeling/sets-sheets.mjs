@@ -2,12 +2,16 @@
 // sets-interior.png  the 10 interior views, one 360x640 cell each, grade + vignette + grain ON, mean luminance + near-black % (A8) under each
 // props.png          the section 4 props at M / X scale on a mid-indigo ground, beside ref crops (ref 2, 3, 4)
 // light.png          cradleNight at NF EM MO FH MK + the iron strip 22-30 (hearthIron, scissors + candle burn per shot)
+// sets-missing.png   (4 Dec, M5 M6 M7 M10) egg lying + at grip size (k 9.5 / 10.5 beside two eggshell halves) | hearthIron + hearthCradle with a MARKER dot at at.coals (marker on this sheet only; cold iron lying there)
+//                    | cradle hoodOpen 0 / .5 / 1 + the full cradleNight view at 1 | halfDoor dawn (threat -.8) lower 0 / .5 / 1 + the legacy day halfDoor. Always rendered (about 12 stills).
 // ONLY=name1,name2 renders only those cells (prints the A8 line of every cell it renders). Deterministic: hash seeds + fixed t. One browser, stills only.
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import * as CS from "../../../../tools/svg2d/lib/legend-changeling-sets.mjs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
+import * as CSO from "../../../../tools/svg2d/lib/legend-changeling-sets-out.mjs";
+import * as CSH from "../../../../tools/svg2d/lib/legend-changeling-sets-hearth.mjs";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("/opt/node-tools/node_modules/playwright")); }
 const OUT = process.argv[2] || "out/legend-changeling/sheets/", WORK = `${OUT}work/`; mkdirSync(WORK, { recursive: true });
@@ -50,6 +54,24 @@ for (let i = 0; i < CELLS.length; i++) {
   await shot(svg, `${WORK}c${i}.png`); meta.push({ name: CELLS[i].name, sheet: CELLS[i].sheet, file: `${WORK}c${i}.png` });
 }
 await shot(propSheet(), `${WORK}props-raw.png`, 2160, 2000);
+// ---- sets-missing.png: M5 egg, M6 hoodOpen, M7 halfDoor lower/upper, M10 at.coals (marker dot only here)
+{
+  const pg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LK.defs()}${body}</svg>`;
+  const fin = () => LK.grade() + LK.vignette() + LK.grain(5);
+  const marker = (at) => `<circle cx="${at.coals.x}" cy="${at.coals.y}" r="14" fill="#00ff66" stroke="#000" stroke-width="4"/><path d="M${at.coals.x - 40},${at.coals.y}H${at.coals.x + 40}M${at.coals.x},${at.coals.y - 40}V${at.coals.y + 40}" stroke="#00ff66" stroke-width="3"/>`;
+  const hv = (v, o) => () => { const r = CSH.views[v](0.4, { ...o, over: (at) => CS.prop("scissors", at.coals.x, at.coals.y, at.coals.k, { heat: 22, hang: false, rot: 70 }, 0.4) + marker(at) }); return r.svg; };
+  const door = (o) => () => { CSO.resetIds(); const r = CSO.halfDoor({}, 1, o); return pg(r.back + r.front + r.light + fin()); };
+  const prop = (kind, st, k, ox, oy, extra = "", th = 0.3) => () => { CS.resetIds(); LK.mood(th); const M = LK.M; return pg(`<rect width="1080" height="1920" fill="${M.floor}"/><rect x="40" y="40" width="1000" height="1840" fill="${M.wall}" stroke="${M.wallS}" stroke-width="6"/>` + CS.prop(kind, ox, oy, k, st, 0.4) + extra); };
+  const eggRow = () => { CS.resetIds(); LK.mood(0.3); const M = LK.M; const half = (x, y, k, r) => `<g transform="rotate(${r} ${x} ${y - 1.8 * k})">${CS.prop("eggshell", x, y, k, { seed: 3 })}</g>`;
+    return pg(`<rect width="1080" height="1920" fill="${M.floor}"/><rect x="40" y="40" width="1000" height="1840" fill="${M.wall}" stroke="${M.wallS}" stroke-width="6"/>` + CS.prop("egg", 300, 700, 9.5, {}, 0.4) + CS.prop("egg", 700, 700, 10.5, { rot: 25 }, 0.4) + half(300, 1000, 9.5, 0) + half(300 + 5.2 * 9.5, 1000, 9.5, 180) + CS.prop("egg", 300, 1300, 9.5, { seed: 4 }, 0.4) + CS.prop("egg", 460, 1300, 9.5, { seed: 5, rot: -15 }, 0.4)); };
+  const MC = [["egg lying k40", prop("egg", {}, 40, 540, 1000)], ["egg k9.5 / 10.5 + shell halves", eggRow],
+    ["hearthIron coals marker", hv("hearthIron", { threat: 0.8, candle: 0.5 })], ["hearthCradle coals marker", hv("hearthCradle", {})],
+    ["cradle hoodOpen 0", prop("cradle", { hoodOpen: 0 }, 9, 540, 1500, "", 0.3)], ["cradle hoodOpen .5", prop("cradle", { hoodOpen: 0.5 }, 9, 540, 1500)], ["cradle hoodOpen 1", prop("cradle", { hoodOpen: 1 }, 9, 540, 1500)], ["cradleNight hoodOpen 1", V("cradleNight", { hoodOpen: 1, fingers: 0 })],
+    ["halfDoor dawn lower 0", door({ threat: -0.8, lower: 0 })], ["halfDoor dawn lower .5", door({ threat: -0.8, lower: 0.5 })], ["halfDoor dawn lower 1", door({ threat: -0.8, lower: 1 })], ["halfDoor day (as is)", door({})]];
+  const mm = [];
+  for (let i = 0; i < MC.length; i++) { let svg; try { svg = MC[i][1](); } catch (e) { console.log(`missing cell ${MC[i][0]} BLOCKED: ${e.stack.split("\n").slice(0, 3).join(" | ")}`); svg = ""; } await shot(svg, `${WORK}m${i}.png`); mm.push({ name: MC[i][0], file: `${WORK}m${i}.png` }); }
+  writeFileSync(`${WORK}meta-missing.json`, JSON.stringify(mm));
+}
 await browser.close();
 writeFileSync(`${WORK}meta.json`, JSON.stringify(meta));
 const REF = "storyboards/series/legend/changeling/ref/";
@@ -70,6 +92,11 @@ def sheet(name, cols, rows, out):
         sh.paste(im.resize((360, 640), Image.LANCZOS), (x, y)); d.text((x, y + 642), "%s  L %.0f%% nb %.1f%%" % (m["name"], mean, sum(h[:int(0.16*255)]) / n * 100), fill=(40, 30, 60))
     sh.save(O + out)
 sheet("interior", 5, 2, "sets-interior.png"); sheet("light", 7, 2, "light.png")
+mm = json.load(open("${WORK}meta-missing.json")); ms = Image.new("RGB", (8 + 4 * 368, 8 + 3 * 664), (236, 228, 242)); md = ImageDraw.Draw(ms)
+for i, m in enumerate(mm):
+    x, y = 8 + (i % 4) * 368, 8 + (i // 4) * 664
+    ms.paste(Image.open(m["file"]).convert("RGB").resize((360, 640), Image.LANCZOS), (x, y)); md.text((x, y + 644), m["name"], fill=(40, 30, 60))
+ms.save(O + "sets-missing.png")
 pr = Image.open("${WORK}props-raw.png").convert("RGB")
 refs = [("ref2 cradle", "changeling-2-frame0.jpg", (60, 280, 880, 1650)), ("ref2 scissors", "changeling-2-frame0.jpg", (360, 390, 600, 580)), ("ref4 shells", "changeling-4-iron.jpg", (390, 350, 790, 430)), ("ref4 iron", "changeling-4-iron.jpg", (320, 780, 570, 900)), ("ref3 dresser", "changeling-3-jig.jpg", (400, 230, 670, 460)), ("ref3 table", "changeling-3-jig.jpg", (400, 1230, 870, 1380)), ("ref4 shelf", "changeling-4-iron.jpg", (0, 0, 360, 260)), ("ref2 window", "changeling-2-frame0.jpg", (540, 0, 941, 360))]
 W2 = 2160; sh = Image.new("RGB", (W2, 2000 + 420), (40, 36, 80)); sh.paste(pr, (0, 0)); d = ImageDraw.Draw(sh)

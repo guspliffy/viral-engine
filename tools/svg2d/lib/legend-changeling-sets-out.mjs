@@ -21,6 +21,10 @@
 //                       on the worn pale rail). Horseshoe points-up on the lintel (12 u, #707086), Brigid's rush cross to its right. returns { back, front, light, at: { edgeY, rail [x0,y0,x1,y1],
 //                       opening [..], lintelY, horseshoe {x,y,r}, cross {x,y}, cradle [box], k } }.  Paint order: back -> WISE WOMAN (behind the lower leaf) -> front (lower leaf, upper leaf strip, cradle) -> light.
 //                       o.cradle same callback as ratWindow (box [0,1380,420,1920]).
+//                       M7 (4 Dec, shot 31): o.lower 0..1, o.upper 0..1 (0 = closed, 1 = swung INWARD to the edge-on strip, 70 px wide, on the hearth side, camera-left, hinge on the left jamb). Neither given =
+//                       as before (upper 1, lower 0). Only `lower` given = upper 0 (both leaves start closed: planks, two straps, bolt on the upper leaf at 86 % height, bolt on the lower).
+//                       At o.threat < -0.3 (use -0.8) the leaves are DARK planks (room side in shade) and the picture beyond is the DAWN field: M.skyDawn0 sky, indigo top, rose bands, hill, frosted field + blades,
+//                       the picture reaches the floor; opening the lower leaf also spills M.spill over the floor. at as before.
 // doorstep(c, t, o)     shots 31-32, state DS (-.8): Sol ref 5, drawn in ref px (941 x 1672) and scaled x1.1477 to 1080. Thatch lip, dawn sky (deep indigo up to rose bands, hill, grass), frost ferns in two rows,
 //                       flagstone step, teal plank door with straps + bolt on the left, pale stone wall right, warm spill (#e5a060) from the open door on the door strip + the step (edge drift <= 7 px).
 //                       Life: rose bands warm with t, spill edge breathes, frost glints, a thin smoke line from a far chimney on the hill, thatch icicle tips.
@@ -200,28 +204,33 @@ export function ratWindow(c, t, o = {}) {
 // ================================================================ halfDoor: shots 20-21 (WW, day)
 export function halfDoor(c, t, o = {}) {
   const { sd } = prep(c, o, "WW"), k = 8.5, ox0 = 200, ox1 = 880, oy0 = 250, oy1 = 1822, edgeY = oy1 - 100 * k;
+  // M7 (shot 31): o.lower / o.upper 0..1 (0 = closed, 1 = swung inward = the edge-on strip on the hearth side). Neither given = as before (upper open, lower closed). Only `lower` given = upper closed.
+  // At threat < -0.3 the view is the DAWN one: dark leaf planks, dawn sky + frosted field beyond.
+  const dw = LK.threat() < -0.3, legacy = o.lower == null && o.upper == null, lo = clamp(o.lower ?? 0, 0, 1), up = clamp(o.upper ?? (legacy ? 1 : 0), 0, 1);
   const dc = stopOf("door", -1), dcS = stopOf("doorS", -1), tipc = stopOf("thatchTip", -1);   // day teal door (Sol's ref 5 leaf), read at the relief stop
   let B = "", F = "", L = "";
   // the wall: limewash, the plank-and-stone jambs, the lintel (timber) above the opening
   B += shape(RECT(-20, -20, W + 20, H + 20), M.wall, { seed: sd + 2, extra: LK.patches([0, 0, W, H], [M.wallS, M.wallHi, M.wall], sd + 3, 6, 0.3) + LK.dabs([0, 0, W, H], 90, sd + 4, [M.wallS, M.wallHi], 70, 8, 0.25) });
   // the day outside, seen through the opened upper leaf: sky (Sol reveal blue) with soft streaks, far ridge, the rath with its hawthorn, a field of grass, the drystone wall
   const VB = [ox0, oy0, ox1, edgeY + 60], vw = ox1 - ox0, vh = VB[3] - oy0, hz = oy0 + vh * 0.55;
-  let V = `<path d="${D(RECT(ox0 - 4, oy0 - 4, ox1 + 4, VB[3] + 4))}" fill="${M.reveal}"/>`;
-  V += `<path d="${D(cut(RECT(ox0, oy0, ox1, oy0 + vh * 0.3), sd + 5, 4, 90))}" fill="${mix(M.reveal, M.moonS, 0.1)}" opacity=".7"/>`;
-  [[0.1, 0.18, 0.5, 6], [0.5, 0.3, 0.42, 9], [0.2, 0.42, 0.34, 7]].forEach(([fx, fy, fw, sp], i) => { const span = vw * 1.5, x = ox0 + ((fx * vw + t * sp) % span + span) % span - vw * 0.3; V += cloudStreak(x, oy0 + vh * fy, vw * fw, 14, mix(M.reveal, M.moonS, 0.72), 0.85); });
-  V += `<path d="${D(cut([[ox0 - 4, hz + 6], [ox0 + vw * 0.3, hz - 24], [ox0 + vw * 0.7, hz - 14], [ox1 + 4, hz - 34], [ox1 + 4, hz + 80], [ox0 - 4, hz + 80]], sd + 6, 3, 70))}" fill="${mix(M.grass, M.reveal, 0.55)}"/>`;
+  const VBc = legacy ? VB[3] : oy1;   // the picture reaches the floor when the lower leaf can open
+  let V = `<path d="${D(RECT(ox0 - 4, oy0 - 4, ox1 + 4, VBc + 4))}" fill="${dw ? colKeep(M.skyDawn0) : M.reveal}"/>`;
+  V += `<path d="${D(cut(RECT(ox0, oy0, ox1, oy0 + vh * 0.3), sd + 5, 4, 90))}" fill="${dw ? mix(M.skyDawn0, M.skyDawn3, 0.55) : mix(M.reveal, M.moonS, 0.1)}" opacity="${dw ? 0.9 : 0.7}"/>`;
+  if (dw) for (const [a0, a1, al] of [[0.34, 0.2, 0.5], [0.2, 0.08, 0.8]]) V += `<path d="${D(cut(RECT(ox0, hz - vh * a0, ox1, hz + 10), sd + 60 + a1 * 50, 4, 90))}" fill="${colKeep(M.skyDawn1)}" opacity="${al}"/>`;
+  [[0.1, 0.18, 0.5, 6], [0.5, 0.3, 0.42, 9], [0.2, 0.42, 0.34, 7]].forEach(([fx, fy, fw, sp], i) => { const span = vw * 1.5, x = ox0 + ((fx * vw + t * sp) % span + span) % span - vw * 0.3; V += cloudStreak(x, oy0 + vh * fy, vw * fw, 14, dw ? mix(M.skyDawn1, M.skyDawn0, 0.45) : mix(M.reveal, M.moonS, 0.72), dw ? 0.7 : 0.85); });
+  V += `<path d="${D(cut([[ox0 - 4, hz + 6], [ox0 + vw * 0.3, hz - 24], [ox0 + vw * 0.7, hz - 14], [ox1 + 4, hz - 34], [ox1 + 4, hz + 80], [ox0 - 4, hz + 80]], sd + 6, 3, 70))}" fill="${dw ? M.skyDawn2 : mix(M.grass, M.reveal, 0.55)}"/>`;
   const rcx = ox0 + vw * 0.62, rtop = hz - 76;
-  V += shape([[rcx - 230, hz + 40], [rcx - 120, hz - 30], [rcx, rtop], [rcx + 140, hz - 28], [rcx + 250, hz + 40]], mix(M.grassS, M.reveal, 0.3), { seed: sd + 7, ink: 2.4, ten: 0.5, shade: mix(M.grass, M.revealS, 0.4), off: -30, side: 1, extra: LK.dabs([rcx - 230, rtop, rcx + 250, hz + 40], 20, sd + 8, [M.grass, mix(M.grass, M.reveal, 0.4)], 30, 5, 0.35) });
+  V += shape([[rcx - 230, hz + 40], [rcx - 120, hz - 30], [rcx, rtop], [rcx + 140, hz - 28], [rcx + 250, hz + 40]], dw ? mix(M.skyDawn2, M.skyDawn3, 0.5) : mix(M.grassS, M.reveal, 0.3), { seed: sd + 7, ink: 2.4, ten: 0.5, shade: mix(M.grass, M.revealS, 0.4), off: -30, side: 1, extra: LK.dabs([rcx - 230, rtop, rcx + 250, hz + 40], 20, sd + 8, [M.grass, mix(M.grass, M.reveal, 0.4)], 30, 5, 0.35) });
   V += `<path d="${LK.taper([[rcx + 20, rtop + 4], [rcx + 34, rtop - 26], [rcx + 56, rtop - 48]], 9, 4, 1, sd + 9)}" fill="${M.woodS}"/>` + [0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${f1(rcx + 52 + (hash(sd + i) - 0.4) * 56)}" cy="${f1(rtop - 50 + (hash(sd + i + 3) - 0.5) * 12)}" rx="${f1(22 + 12 * hash(sd + i + 5))}" ry="${f1(12 + 6 * hash(sd + i + 6))}" fill="${i % 3 ? M.woodS : mix(M.woodS, M.grass, 0.35)}"/>`).join("");
   // a neighbour's chimney smoke over the ridge: a thin grey line, a slow sway (t)
   const sx = ox0 + vw * 0.2; let sm = `M${f1(sx)},${f1(hz - 20)}`; for (let i = 1; i <= 12; i++) sm += `L${f1(sx + 5 * i + 9 * Math.sin(i * 0.7 + t * 0.9) * (i / 12))},${f1(hz - 20 - 22 * i)}`;
   V += `<path d="${sm}" fill="none" stroke="${mix(M.moonS, M.reveal, 0.3)}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`;
-  V += shape(cut(RECT(ox0 - 4, hz + 40, ox1 + 4, VB[3] + 4), sd + 10, 4, 100), M.grass, { seed: sd + 10, cols: [M.grassS, mix(M.grass, M.reveal, 0.3)], np: 4, pa: 0.4, extra: LK.dabs([ox0, hz + 40, ox1, VB[3]], 70, sd + 11, [M.grassS, mix(M.grassS, M.reveal, 0.35)], 36, 6, 0.4) });
+  V += shape(cut(RECT(ox0 - 4, hz + 40, ox1 + 4, VBc + 4), sd + 10, 4, 100), dw ? M.skyDawn3 : M.grass, { seed: sd + 10, cols: dw ? [M.skyDawn2, mix(M.skyDawn3, M.frostG, 0.2)] : [M.grassS, mix(M.grass, M.reveal, 0.3)], np: 4, pa: 0.4, extra: LK.dabs([ox0, hz + 40, ox1, VBc], 70, sd + 11, dw ? [M.skyDawn2, mix(M.skyDawn3, M.frostG, 0.3)] : [M.grassS, mix(M.grassS, M.reveal, 0.35)], 36, 6, 0.4) + (dw ? LK.dabs([ox0, hz + 50, ox1, VBc], 160, sd + 61, [M.frost, M.frostG], 12, 3, 0.4) : "") });
   const wy = hz + vh * 0.2; let ws = "";
   for (let r = 0; r < 2; r++) { let x = ox0 - 10; while (x < ox1 + 10) { const sw = 40 + 60 * hash(sd + r * 91 + x), x1 = Math.min(x + sw, ox1 + 10); if (!(x1 > ox0 + vw * 0.45 && x < ox0 + vw * 0.52)) ws += shape(RECT(x + 1, wy + r * 34, x1 - 1, wy + r * 34 + 33), r ? M.wallStone : mix(M.wallStone, M.moonS, 0.2), { seed: sd + r * 17 + Math.floor(x), wob: 1.4, per: 20, ink: 2.2, shade: mix(M.wallStone, M.wallS, 0.5), off: 5, ten: 0.25 }); x = x1; } }
-  V += ws + LK.blades(ox0, ox1, VB[3] + 6, 90, 60, sd + 12, [M.grassS, M.grass, mix(M.grass, M.reveal, 0.35)], 0.05 * wave(t, 3.7));
-  V += LK.blades(ox0, ox1, wy + 4, 38, 30, sd + 13, [M.grass, M.grassS], 0.06 * wave(t, 3.2, 0.3));
-  B += clipG(RECT(ox0, oy0, ox1, VB[3]), V);
+  V += ws + LK.blades(ox0, ox1, VBc + 6, 90, 60, sd + 12, dw ? [M.skyDawn2, M.frostG, mix(M.skyDawn3, M.frost, 0.4)] : [M.grassS, M.grass, mix(M.grass, M.reveal, 0.35)], 0.05 * wave(t, 3.7));
+  V += LK.blades(ox0, ox1, wy + 4, 38, 30, sd + 13, dw ? [M.skyDawn2, M.frostG] : [M.grass, M.grassS], 0.06 * wave(t, 3.2, 0.3));
+  B += clipG(RECT(ox0, oy0, ox1, VBc), V);
   // jamb stones (both sides), lintel timber, worn sill step at the floor
   const jw = 46; B += shape(RECT(ox0 - jw, oy0 - 70, ox0, oy1), M.jamb, { seed: sd + 14, ink: 3.4, wob: 1.4, per: 90, shade: M.wallS, off: 8, cols: [M.wallStone, M.stoneTread], np: 3, pa: 0.3 }) + shape(RECT(ox1, oy0 - 70, ox1 + jw, oy1), M.jamb, { seed: sd + 15, ink: 3.4, wob: 1.4, per: 90, shade: M.wallS, off: -8, cols: [M.wallStone, M.stoneTread], np: 3, pa: 0.3 });
   for (let i = 0; i < 9; i++) { const y = lerp(oy0 - 40, oy1 - 40, i / 9); B += `<path d="M${ox0 - jw},${f1(y)}H${ox0}M${ox1},${f1(y + 40)}H${ox1 + jw}" stroke="${INK}" stroke-width="3" opacity=".55"/>`; }
@@ -235,6 +244,7 @@ export function halfDoor(c, t, o = {}) {
   B += hs;
   const cxr = 780, cyr = oy0 - 36; let cr = ""; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + 0.2; cr += `<path d="M${f1(cxr - Math.cos(a) * 42)},${f1(cyr - Math.sin(a) * 42)}L${f1(cxr + Math.cos(a) * 42)},${f1(cyr + Math.sin(a) * 42)}" stroke="${M.rush}" stroke-width="9" stroke-linecap="round"/>`; }
   B += `<circle cx="${cxr}" cy="${cyr}" r="8" fill="${M.rush}" stroke="${INK}" stroke-width="2"/>` + cr + `<circle cx="${cxr}" cy="${cyr}" r="6" fill="${M.wood}"/>`;
+  if (legacy) {
   // the upper leaf swung open INWARD: seen nearly edge-on on the hearth side (left), in front of the jamb
   const ul = [[ox0 - 4, oy0 - 6], [ox0 + 70, oy0 + 34], [ox0 + 70, edgeY - 36], [ox0 - 4, edgeY - 6]];
   F += shape(ul, dc, { seed: sd + 20, ink: 4, wob: 1.2, per: 90, shade: dcS, off: 14, side: 1, cols: [dcS, dc], np: 3, pa: 0.3, extra: [0.25, 0.5, 0.75].map((u) => `<path d="M${f1(lerp(ox0 - 4, ox0 + 70, u))},${oy0 + 30 * u}V${f1(lerp(edgeY - 6, edgeY - 36, u))}" stroke="${dcS}" stroke-width="4"/>`).join("") + [oy0 + 120, edgeY - 120].map((y, i) => `<path d="${D(RECT(ox0 - 4, y - 14, ox0 + 70, y + 14))}" fill="${M.bolt}"/>`).join("") });
@@ -246,6 +256,25 @@ export function halfDoor(c, t, o = {}) {
   F += shape(ll, dc, { seed: sd + 22, ink: 4.2, shade: dcS, off: 16, side: -1, cols: [dcS, dc], np: 4, pa: 0.3, extra: pl });
   F += `<path d="${D(RECT(ox0 + 4, edgeY - 3, ox1 - 4, edgeY + 22))}" fill="${mix(dc, M.moonS, 0.55)}"/>` + LK.ink(`M${ox0},${edgeY}H${ox1}`, 3.6, sd + 23, 0.3) + LK.dabs([ox0 + 120, edgeY, ox1 - 120, edgeY + 18], 14, sd + 24, [M.moonS], 50, 4, 0.5);
   F += `<path d="${D(RECT(ox1 - 160, edgeY + 340, ox1 - 70, edgeY + 360))}" fill="${M.bolt}" stroke="${INK}" stroke-width="2.4"/><circle cx="${ox1 - 80}" cy="${edgeY + 350}" r="12" fill="${M.bolt}" stroke="${INK}" stroke-width="2.4"/>`;
+  } else {
+    // M7: two leaves on hinges at the hearth side (left). u 0 = closed (full opening width), 1 = swung inward = an edge-on strip 70 px wide with the free edge shrunk like the legacy upper leaf.
+    // Dark planks at dawn (the room side of the door is in shade), the day teal otherwise. (f, g) = fraction across (hinge -> free edge) and down the leaf.
+    const lc = dw ? mix(dcS, INK, 0.38) : dc, lcS = dw ? mix(dcS, INK, 0.62) : dcS, lcH = dw ? mix(dcS, M.moonS, 0.12) : mix(dc, M.moonS, 0.2), strapC = dw ? mix(M.doorRing, INK, 0.4) : M.doorRing;
+    const leafG = (yT, yB, u, tT, tB, id, straps, bolt) => {
+      const th = u * 84.1 * Math.PI / 180, xh = ox0 - 4 * u, xf = ox0 + (ox1 - ox0) * Math.cos(th), top = (f) => yT + tT * u * f, bot = (f) => yB - tB * u * f;
+      const P = (f, g) => [lerp(xh, xf, f), lerp(top(f), bot(f), g)], hh = yB - yT;
+      const quad = (f0, f1_, g0, g1) => [P(f0, g0), P(f1_, g0), P(f1_, g1), P(f0, g1)];
+      let ex = ""; for (let i = 1; i < 6; i++) { const a0 = P(i / 6, 0), a1 = P(i / 6, 1); ex += `<path d="M${f1(a0[0])},${f1(a0[1])}L${f1(a1[0])},${f1(a1[1])}" stroke="${INK}" stroke-width="${n(Math.max(1.6, 3.4 * Math.min(1, (xf - xh) / 300)))}" opacity=".8"/>`; }
+      ex += LK.dabs([Math.min(xh, xf), Math.min(yT, yB), Math.max(xh, xf), Math.max(yT, yB)], 60, sd + id, [lcS, lcH], 90 * Math.max(0.2, 1 - 0.8 * u), 6, 0.4);
+      for (const off of straps) { const g = (off < 0 ? hh + off : off) / hh, dg = 30 / hh; ex += `<path d="${D(quad(0, 1, g - dg, g + dg))}" fill="${strapC}" stroke="${INK}" stroke-width="3.4"/>`; for (const f of [0.08, 0.3, 0.5, 0.7, 0.92]) { const c = P(f, g); ex += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${n(7 * Math.max(0.35, 1 - 0.65 * u))}" fill="${dw ? mix(M.shutterDot, INK, 0.35) : M.shutterDot}"/>`; } }
+      if (bolt) { ex += `<path d="${D(quad(0.765, 0.897, bolt - 10 / hh, bolt + 10 / hh))}" fill="${M.bolt}" stroke="${INK}" stroke-width="2.4"/>`; const c = P(0.882, bolt); ex += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${n(12 * Math.max(0.35, 1 - 0.65 * u))}" fill="${M.bolt}" stroke="${INK}" stroke-width="2.4"/>`; }
+      return { svg: shape([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], lc, { seed: sd + id, ink: 4.2, wob: 1.2, per: 90, shade: lcS, off: 14, side: u > 0.5 ? 1 : -1, cols: [lcS, lc], np: 4, pa: 0.3, extra: ex }), P, quad };
+    };
+    const UL = leafG(oy0 - 6, edgeY - 6, up, 40, 30, 20, [120, -120], 0.86), LL = leafG(edgeY, oy1, lo, 34, 30, 22, [150, -190], 0.41);
+    F += UL.svg + LL.svg;
+    // the worn pale top rail of the lower leaf (the wise woman's rail) follows its top edge
+    F += `<path d="${D(LL.quad(0.006, 0.994, -0.004, 25 / (oy1 - edgeY)))}" fill="${mix(lc, M.moonS, 0.55)}"/>` + LK.dabs([ox0 + 120, edgeY, ox1 - 120, edgeY + 18], Math.round(14 * (1 - lo)), sd + 24, [M.moonS], 50, 4, 0.5);
+  }
   // the cradle at lower left (CS callback; a flat dark hood otherwise)
   const cradleBox = [0, 1380, 420, 1920];
   if (typeof o.cradle === "function") F += o.cradle(cradleBox);
@@ -254,6 +283,7 @@ export function halfDoor(c, t, o = {}) {
   // light: day through the opening onto the leaf rail + the floor, the relit fire (250 px, behind camera) warm at the left
   L += LK.lightBlobs((ox0 + ox1) / 2, oy1 + 90, [420, 280], M.moon, [0.05, 0.07], sd + 30, 0.25);
   L += LK.lightBlobs(60, 1700, [380, 260, 150], M.fireGlow, [0.08, 0.1, 0.12 + 0.02 * wave(t, 1.9)], sd + 31, 0.9);
+  if (!legacy && lo > 0) L += LK.lightBlobs((ox0 + ox1) / 2, oy1 + 40, [560, 380, 220], M.spill, [0.06 * lo, 0.1 * lo, 0.14 * lo], sd + 32, 0.5);   // M7: the dawn spills in over the floor as the lower leaf opens
   return { back: B, front: F, light: L, at: { edgeY, rail: [ox0, edgeY - 3, ox1, edgeY + 22], opening: [ox0, oy0, ox1, oy1], lintelY: oy0, horseshoe: { x: hx, y: f1((he + hb) / 2), r: f1(hr) }, cross: { x: cxr, y: cyr }, cradle: cradleBox, k } };
 }
 

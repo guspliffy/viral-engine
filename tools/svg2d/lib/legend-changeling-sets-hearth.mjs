@@ -22,9 +22,12 @@
 //   flue         (shot 29, IR .8): up the chimney throat in perspective, soot, crane arm + chain, smoke curls, sky square with one star. Near-black only here.
 // at = screen anchors {x, y, k} in PAGE px (k = px per u at that spot, y = ground unless noted):
 //   kitchenSlit : table (top centre, dancer support foot), tableTop, hearth (fire centre), hob1, hob2 (hearth ledge), cradle (base centre), chair (seat centre), door (slit centre floor), dog, w1, latch, step, stool, griddle, candle
-//   hearthIron  : hearth (fire centre), hob1 (front stone slab top centre), hob2 (mantel ledge), stool (stone seat top centre where the mother sits, y = seat), seat (same), floorL (the changeling's belly spot),
+//   hearthIron  : coals (M10, see below), hearth (fire centre), hob1 (front stone slab top centre), hob2 (mantel ledge), stool (stone seat top centre where the mother sits, y = seat), seat (same), floorL (the changeling's belly spot),
 //                 griddle (eggshell row centre), candle, iron (the hot scissors, glow centre), cradle (off page right unless opts.cradle), table, chair, w1 (shutter window centre)
 //   hearthCradle: cradle (base centre of the rockers), hood (thread hinge), hearth (glow centre), hob1 / griddle (plate centre), candle, w1, stool (a stool at the hob, off page left)
+//   M10 (4 Dec) at.coals {x, y, k}: the point ON the coal bed where the open scissors lie in the coals (ref 4: the pivot-side of the open blades), k 15 = the scissors scale of at.iron.
+//                 hearthIron: page (574, 774) (Sol px 500, 674 = the middle of the front row of lumps, x 355-685, y 636-696); hearthCradle: (110, 1204) on the visible part of the bed (x < 210).
+//                 Use it as opts.ironAt for the iron's halo and as the hands.R target C0 of shots 22b + 27 (the spec's C0 = hearth - (60, -60) lies BELOW the coal bed: the bed ends at y 799).
 //   Anything a view does not have is parked off page (x -600, y 2200) so callbacks never crash.
 // 4 Dec Fable 4-5: coals = coalMound() (two rows of 10-12 lumps, ember body, fireIR tops, 4 fireCore specks); hearthIron floor = flagstones below ref y 1263 (page 1450), hob right x 627-941 y 1026-1263 (page 720-1080 x 1175-1450; at.seat = its top, 785,1030),
 // hearth front = slab + 2 courses of rough stones, no brick stair; hearthCradle rafter ends at the thatch line; the stray "x" mark on the kitchenSlit plate is gone.
@@ -84,7 +87,7 @@ function shell(x, y, w, h, seed = 1) {
   return sh(pts, M.shell, { raw: true, seed: seed + 50, ink: 3.6, np: 0, in: `<path d="${LK.smoothPath(inner, true, 0.5)}" fill="${M.shellS}" opacity=".9"/><path d="M${n(x + a * 0.5)},${n(y - h * 0.5)} Q${n(x + a * 0.6)},${n(y - h * 0.2)} ${n(x + a * 0.2)},${n(y - h * 0.08)}" stroke="${M.shellS}" stroke-width="5" fill="none" opacity=".7"/>` });
 }
 // a fixed set of anchor names, all parked off page until a view fills them
-const NAMES = ["table", "tableTop", "hearth", "hob1", "hob2", "cradle", "chair", "door", "dog", "w1", "latch", "step", "stool", "griddle", "candle", "seat", "iron", "floorL", "hood", "mantel", "w2", "bed", "shadow"];
+const NAMES = ["table", "tableTop", "hearth", "hob1", "hob2", "cradle", "chair", "door", "dog", "w1", "latch", "step", "stool", "griddle", "candle", "seat", "iron", "floorL", "coals", "hood", "mantel", "w2", "bed", "shadow"];
 const mkAt = (o) => { const at = {}; for (const k of NAMES) at[k] = { x: -600, y: 2200, k: 9.5 }; return Object.assign(at, o); };
 const P = (x, y, k) => ({ x: x * S, y: y * S, k });
 const stubCam = { flat: true, project: ([x, y]) => ({ x, y, s: 9.5, z: 100 }), depth: () => 100, poly: (p) => p.map(([x, y]) => [x, y]) };
@@ -302,7 +305,7 @@ function hearthIron(t = 0, opts = {}) {
   let L = LK.lightBlobs(hx, hy, [260, 170, 95].map((r) => r * fw / S), M.fireIR, [0.06, 0.1, 0.16].map((a) => a * (0.7 + 0.5 * fire)), 5, 0.9);
   if (opts.candle !== false) L += LK.lightBlobs(330, 250, [90, 55, 30].map((r) => r * fw / S), M.fireSpill, [0.08, 0.12, 0.2], 6, 1);
   if (is.halo > 0) L += LK.lightBlobs(ic.x, ic.y, [0.3, 0.19, 0.1].map((r) => r * is.halo / S * fw), M.ironGlow, [0.1, 0.16, 0.26], 8, 0.85);
-  const at = mkAt({ hearth: P(hx, hy, 9.5), hob1: P(420, 728, 9.5), hob2: P(580, 410, 9.5), stool: P(785, 1030, 9.5), seat: P(785, 1030, 9.5), floorL: P(215, 1340, 9.5), griddle: P(580, 412, 9.5), candle: P(328, 410, 9.5), iron: { x: ic.x * S, y: ic.y * S, k: 15 }, cradle: P(cradleAt.x, cradleAt.y, 9.5), w1: P(80, 500, 9.5), table: P(785, 1030, 9.5), chair: P(785, 1030, 9.5) });
+  const at = mkAt({ hearth: P(hx, hy, 9.5), hob1: P(420, 728, 9.5), hob2: P(580, 410, 9.5), stool: P(785, 1030, 9.5), seat: P(785, 1030, 9.5), floorL: P(215, 1340, 9.5), griddle: P(580, 412, 9.5), candle: P(328, 410, 9.5), iron: { x: ic.x * S, y: ic.y * S, k: 15 }, coals: P(500, 674, 15), cradle: P(cradleAt.x, cradleAt.y, 9.5), w1: P(80, 500, 9.5), table: P(785, 1030, 9.5), chair: P(785, 1030, 9.5) });
   return compose("hearthIron", { at, opts, back: gS(s + eg + cdl), cradleBack: gS(cr[0]), cradleFront: gS(cr[1]), light: gS(L), seed });
 }
 // =====================================================================================================  HEARTH CRADLE (I8, page px; changeling sits up in the cradle, shells big in front)
@@ -354,7 +357,7 @@ function hearthCradle(t = 0, opts = {}) {
   if (opts.candle !== false) L += LK.lightBlobs(88, 1440, [200, 130, 70].map((r) => r * fw), M.fireSpill, [0.08, 0.13, 0.22], 6, 1);
   L += LK.lightBlobs(wx + 150, wy + 140, [260, 160], M.moonsq, [0.07, 0.12], 9, 1);
   if (is.halo > 0) L += LK.lightBlobs(CR.x, CR.y - 560, [0.5, 0.3].map((r) => r * is.halo), M.ironGlow, [0.1, 0.18], 8, 1);
-  const at = mkAt({ cradle: { x: CR.x, y: CR.y, k: CR.k }, hood: { x: CR.x, y: CR.y - 84 * CR.k, k: CR.k }, hearth: { x: 0, y: 1100, k: 9.5 }, hob1: { x: 800, y: 1560, k: 24 }, griddle: { x: 800, y: 1620, k: 24 }, candle: { x: 82, y: 1596, k: 13.5 }, w1: { x: wx + ww / 2, y: wy + wh / 2, k: 5 }, table: { x: 800, y: 1560, k: 24 } });
+  const at = mkAt({ cradle: { x: CR.x, y: CR.y, k: CR.k }, hood: { x: CR.x, y: CR.y - 84 * CR.k, k: CR.k }, hearth: { x: 0, y: 1100, k: 9.5 }, coals: { x: 110, y: 1204, k: 15 }, hob1: { x: 800, y: 1560, k: 24 }, griddle: { x: 800, y: 1620, k: 24 }, candle: { x: 82, y: 1596, k: 13.5 }, w1: { x: wx + ww / 2, y: wy + wh / 2, k: 5 }, table: { x: 800, y: 1560, k: 24 } });
   return compose("hearthCradle", { at, opts, back: s + eg + candle, cradleBack: cb, cradleFront: cf, light: L, seed, k: CR.k });
 }
 // =====================================================================================================  FLUE (shot 29): up the chimney throat, page px

@@ -21,7 +21,7 @@ import * as CSH from "./legend-changeling-sets-hearth.mjs";   // kitchenSlit hea
 //   opts.thread true (red thread + scissors hang from the hood hinge; default true in cradleNight), opts.turn deg (scissors turning about the thread), opts.heat iron step 22..33 (default 0 = cold)
 //   opts.shadows 0..1 (fairy shadows on the gable moon patch; default 0, chairWide 1 when shot 8-9), opts.fingers 0..1 (four fingers on the sill; default 1 in cradleNight, latch, 0 else)
 //   opts.latch 0..1 (the window latch bar lifts), opts.candle burn 0..1 or false (IR views), opts.shells true (12 eggshells on the griddle), opts.table {crock, jug "tipped"} (kitchenSlit),
-//   opts.avoid [[x0, y0, x1, y1]] screen boxes kept free of wall marks. opts.ember 0..1 (EM only: how far the fire has sunk, 0 = .45 state start, 1 = end).
+//   opts.hoodOpen 0..1 (M6: the cradle hood tips back up to 8 deg on its side pivots, 1 = 8 deg; also st.hoodOpen in CS.prop("cradle") + CS.cradleOutlineD) opts.avoid [[x0, y0, x1, y1]] screen boxes kept free of wall marks. opts.ember 0..1 (EM only: how far the fire has sunk, 0 = .45 state start, 1 = end).
 // ironState(step, tl)   the glow ladder for shots 22-33 {body, tip, facet, halo, patches, hot}; tl = seconds in the shot (30 cools in 1.5 s).  Used by prop("scissors").
 // PROPS: CS.prop(kind, x, y, k, st, t) -> svg.  x, y = ORIGIN in screen px, k = px per u (W 5, M 9.5, J 10.5, C 20, X 16), +y down, local units u, y up is negative.
 //   kind       origin (0, 0)                  size (u)                            st (default)                                              where a hand holds it
@@ -34,6 +34,7 @@ import * as CSH from "./legend-changeling-sets-hearth.mjs";   // kitchenSlit hea
 //   thread     the hinge (top of the hood)    .4 thick, len 12                     len 12, knot 0..2, sway 0                                  -
 //   eggshells  centre of the griddle          55 x 18 iron plate, 12 shells        count 12, rows 2, t                                        plate handle at (+30, 0); shell 5.2 x 3.6
 //   eggshell   bottom centre                  5.2 x 3.6                            -                                                          -
+//   egg        bottom centre                  5.5 x 4.3 whole hen's egg (M.eggshell), blunt end left       rot deg 0 (about its centre (0, -2.15)), seed 1              lying on its side at origin; held: grip at the centre (0, -2.15), thumb on top (0, -4.3), fingers under (0, 0)
 //   candle     bottom centre of the tin dish  20 / dish 10 / flame 4               burn 0..1 (0 = 20 u, .5 = 10 u + drip, 1 = 4 u stub), flame 1, t                     the dish rim (+-5, -1)
 //   tongs      the rivet                      60 long                              open 12 deg, hang true (on the front jamb)               grip the two arms at (+-2, +28)
 //   turf       bottom centre of the sod       25 x 12 (st.count sods in a pile)    count 1 (9 = X pile), seed                                two hands under, at (+-12, 0)
@@ -132,13 +133,15 @@ const cradleGeom = (st = {}) => {
   return { H, hw, tw, rim, ryl, lean, R, hwc, yTop, yRim, cyW, ryU, dWall, pt, arc, hinge: [lean, yTop] };
 };
 // the silhouette (outer egg + the wall) as a screen path d: for clips (dogCorner dark mask, callers)
-export const cradleOutlineD = (x, y, k, st = {}) => { const G = cradleGeom(st), q = (p) => [x + p[0] * k, y + p[1] * k];
+export const cradleOutlineD = (x, y, k, st = {}) => { const G = cradleGeom(st), hph = clamp(st.hoodOpen ?? 0, 0, 1) * 8 * Math.PI / 180, HK = Math.cos(hph) - 0.45 * Math.sin(hph), q = (p) => [x + p[0] * k, y + (p[1] < G.cyW ? G.cyW + (p[1] - G.cyW) * HK : p[1]) * k];
   const up = G.arc(Math.PI, Math.PI * 2, 40, -G.tw / 2), lo = G.arc(0, Math.PI, 30).map(([a, b]) => [a * 0.97, b + G.dWall]);
   return D([...up, ...lo].map(q)); };
 PR.cradle = (x, y, k, st = {}, t = 0) => {
   const part = st.part ?? "all", seed = st.seed ?? 3, rock = (st.rock ?? 0) * Math.PI / 180, ink = inkW(6, k), hoodOn = st.hood !== false;
   const G = cradleGeom(st), { tw, pt, arc, R, cyW, dWall } = G, PI = Math.PI, bind = st.bind ?? 6.9;
-  const rot = (a, b) => { const c = Math.cos(rock), s = Math.sin(rock); return [x + (a * c - b * s) * k, y + (a * s + b * c) * k]; };   // rock about the rocker contact
+  // M6 st.hoodOpen 0..1: the hood tips BACK up to 8 deg on its side pivots (the widest points, y = cyW): the part above the pivots drops by cos - .45 sin of 8 deg (camera looks down a little)
+  const hph = clamp(st.hoodOpen ?? 0, 0, 1) * 8 * PI / 180, HK = Math.cos(hph) - 0.45 * Math.sin(hph), hy = (b) => (b < cyW ? cyW + (b - cyW) * HK : b);
+  const rot = (a, b0) => { const b = hy(b0), c = Math.cos(rock), s = Math.sin(rock); return [x + (a * c - b * s) * k, y + (a * s + b * c) * k]; };   // rock about the rocker contact
   const PL = (arr) => arr.map(([a, b]) => rot(a, b));
   const tube = (pts, w, col, a = 1, cap = "round") => `<path d="${LK.smoothPath(PL(pts), false, 0.5)}" fill="none" stroke="${col}" stroke-width="${n(w * k)}" stroke-linejoin="round" stroke-linecap="${cap}" opacity="${a}"/>`;
   // wrapped bindings every `bind` u of arc length, from the apex both ways (symmetric); each is a short bar across the tube
@@ -233,6 +236,17 @@ PR.eggshell = (x, y, k, st = {}) => {
   const body = [...rim.map(([p, q]) => P(p, q)), ...[[a * 0.92, -h * 0.1], [a * 0.5, 0], [0, 0.1], [-a * 0.5, 0], [-a * 0.92, -h * 0.1]].map(([p, q]) => P(p, q))];
   const inner = [P(-a * 0.7, -h * 0.4), P(-a * 0.2, -h * 0.9), P(a * 0.25, -h * 0.55), P(a * 0.6, -h * 0.85), P(a * 0.75, -h * 0.3), P(0, -h * 0.15)];
   return shape(body, M.shell, M.shellS, INK, seed, { raw: true, ink: inkW(3, k), np: 0, in: `<path d="${D(inner)}" fill="${M.shellS}" opacity=".85"/>` });
+};
+// ---- M5 a whole hen's egg (5.5 x 4.3 u, pointed end right), lying on its side: origin bottom centre. st.rot deg turns it about its centre (0, -2.15); st.seed
+PR.egg = (x, y, k, st = {}) => {
+  const seed = st.seed ?? 1, A = 2.75, B = 2.15, rt = (st.rot ?? 0) * Math.PI / 180, cr = Math.cos(rt), sr = Math.sin(rt);
+  const raw = Array.from({ length: 28 }, (_, i) => { const th = i / 28 * Math.PI * 2; return [A * Math.cos(th), Math.sin(th) * (1 - 0.13 * Math.cos(th))]; }), my = Math.max(...raw.map((p) => Math.abs(p[1])));
+  const T = (a, b) => { const X = a, Y = b + B; return [x + (X * cr - Y * sr) * k, y + (X * sr + Y * cr - B) * k]; };   // (a, b) in u from the egg centre
+  const body = raw.map(([a, b]) => T(a, b * B / my));
+  const shade = ell(0.55, 0.75, 2.6, 1.6, seed + 3, 16, 0.02).map(([a, b]) => T(a, b)), lit = ell(-0.9, -1.0, 0.9, 0.42, seed + 5, 12, 0.03, -0.35).map(([a, b]) => T(a, b));
+  const clipOnly = `<path d="${D(body)}" fill="${mix(M.eggshell, M.shellS, 0.5)}"/><path d="${D(shade)}" fill="${M.eggshell}"/>`;
+  const dots = [[-1.4, 0.7], [0.2, 1.1], [1.3, -0.3], [-0.2, -0.2], [0.9, 1.0]].map(([a, b], i) => { const p = T(a + jit(seed + i, 0.15), b + jit(seed + i + 9, 0.15)); return `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(Math.max(0.8, 0.14 * k))}" fill="${M.shellS}" opacity=".55"/>`; }).join("");
+  return shape(body, M.eggshell, null, INK, seed, { raw: true, smooth: true, ink: inkW(3, k), np: 0, in: clipOnly + dots + `<path d="${D(lit)}" fill="${M.lace}" opacity=".55"/>` });
 };
 PR.eggshells = (x, y, k, st = {}, t = 0) => {
   const rows = st.rows ?? 2, cnt = st.count ?? 12, per = Math.ceil(cnt / rows), P = P2(x, y, k);
@@ -546,7 +560,7 @@ function view3d(name, t = 0, opts = {}) {
   if (!bedroom) { const c = cam.project([250, 200, 0]); add(zOf(250, 200, 0), PR.chair(c.x, c.y, c.s * 1, {}) + (() => { const b = cam.project([268, 228, 0]); return PR.basket(b.x, b.y, b.s); })()); at.chair = fx(250, 200, 42); }
   // the cradle: back, cradleIn callback, front (one design in every shot); billboard at the open end
   { const cb = cam.project([170, 150, 0]); at.cradle = { x: cb.x, y: cb.y, k: cb.s }; const hinge = cam.project([170, 150, 85]); at.hood = { x: hinge.x, y: hinge.y, k: cb.s };
-    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0 };
+    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0, hoodOpen: opts.hoodOpen ?? 0 };
     if (!bedroom) { const zc = zOf(170, 150, 0); add(zc, PR.cradle(cb.x, cb.y, cb.s, { ...cst, part: "back" }, t)); if (opts.cradleIn) add(zc - 0.01, opts.cradleIn(at, cam, M)); add(zc - 0.02, PR.cradle(cb.x, cb.y, cb.s, { ...cst, part: "front" }, t)); } }
   // special props per view: griddle + candle + eggshells; table crock / jug
   if (name === "hearthIron" || name === "hearthCradle") { const onMantel = name === "hearthIron", gp = cam.project(onMantel ? [14, 205, 152] : [30, 285, 45]), cd = cam.project(onMantel ? [14, 295, 152] : [34, 303, 45]); at.griddle = { x: gp.x, y: gp.y, k: gp.s }; at.candle = { x: cd.x, y: cd.y, k: cd.s };
@@ -795,7 +809,7 @@ export function view(name, t = 0, opts = {}) {
   const at = c.at, cr = R.cr; let items = R.room + (R.behind ?? "");
   const Lb = cr ? ((R.Lback ?? "") + (R.Lback == null ? (R.L ?? "") : "")) : "", Lt = cr ? (R.Lback == null ? "" : (R.L ?? "")) : (R.L ?? "");
   if (cr) { const cg = cradleGeom(cr.st ?? {}); at.cradle = { x: cr.x, y: cr.y, k: cr.k }; at.hood = { x: cr.x + cg.hinge[0] * cr.k, y: cr.y + cg.hinge[1] * cr.k, k: cr.k };
-    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: cr.warm ?? (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0, ...(cr.st ?? {}) };
+    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: cr.warm ?? (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0, hoodOpen: opts.hoodOpen ?? 0, ...(cr.st ?? {}) };
     const dark = cr.dark ? (b) => `<g>${b}<rect x="0" y="0" width="${W}" height="${H}" fill="${M.cradleSh}" opacity="${cr.dark}" style="mix-blend-mode:multiply" clip-path="url(#${c.darkClip})"/></g>` : (b) => b;
     if (cr.dark) { c.darkClip = uid("dk"); items += `<clipPath id="${c.darkClip}"><path d="${cradleOutlineD(cr.x, cr.y, cr.k, cr.st ?? {})}"/></clipPath>`; }
     items += dark(PR.cradle(cr.x, cr.y, cr.k, { ...cst, part: "back" }, t)) + Lb;   // light goes UNDER the cradle's figure and the people: no light edge can cut a face or a bonnet (Fable 4 Dec, item 3b)
