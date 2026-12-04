@@ -22,7 +22,22 @@ push({ id: "31", at: 80.90, end: 82.50, cap: null,
 // ====================================================================== SHOT 32
 push({ id: "32", at: 82.50, end: 85.10, cap: cap(540, 430, 940, "In the morning,|gogo swept|under the bed."),
   cam: (u, x) => box(FULL, [80, 200, 1000, 1836], x.K.lin(u / 2.6)),
-  fn: (u, x) => x.K.hold("32 TODO") });
+  fn: (u, x) => {
+    const { K } = x, T = x.t, { E, lin } = K, { TM, TP } = K, D2R = Math.PI / 180;
+    const r = K.lay(TM, "MORNING", { state: "MORNING", threat: -0.3 + 0.2 * lin(u / 2.6) });
+    // sweep k: two strokes (0 reach -> 1 drag, then back), then the pull that snags at u 1.75 (k .55), then a second pull .55 -> .6
+    const stroke = (v) => v < 0.6 ? E(v / 0.6) : 1 - E((v - 0.6) / 0.2);
+    const k = u < 0.8 ? stroke(u) : u < 1.3 ? E((u - 0.8) / 0.5) : u < 1.5 ? 1 - E((u - 1.3) / 0.2) : u < 1.75 ? 0.55 * E((u - 1.5) / 0.25) : u < 1.9 ? 0.55 : 0.55 + 0.05 * E((u - 1.9) / 0.7);
+    const jerk = u >= 1.75 && u < 1.85 ? 6 * Math.sin(Math.PI * (u - 1.75) / 0.1) : 0, trem = u >= 1.9 && u < 2.6 ? 2 * Math.sin((u - 1.9) * 40) : 0, bend = 8 * E((u - 1.9) / 0.7);
+    const go = TP.gogo({ light: "MORNING", waist: 1, slip: 0, t: T }), p = TP.pose("gogo", "sweep", T, { k, flip: true });
+    p.pitch = (p.pitch ?? 0) + bend; if (u >= 1.9) p.expr = { ...(p.expr ?? {}), look: 0.9, lookY: 1 };
+    const at = { x: 880 - jerk, y: 1760, u: 6.5, flip: true, owner: "gogo" };
+    // broom: grip on the hand, bristle tip at the target under the bed (the tip x follows the stroke: 600 + 100 k = ~650 at the snag), grip slid along the handle to fit
+    const gr = TP.joints(go, p, at).Jp.gripR, tip = [600 + 100 * k + trem, 1640], d = [tip[0] - gr[0], tip[1] - gr[1]], dist = Math.hypot(d[0], d[1]), th = Math.atan2(-d[0], d[1]) / D2R, g = 105 - dist / 6.5;
+    const broom = `<g transform="translate(${gr[0].toFixed(1)},${gr[1].toFixed(1)}) rotate(${th.toFixed(2)})">${TP.prop("broom", 0, -g * 6.5, 6.5, {})}</g>`;
+    { const f = TP.faceAt(go, p, at).cheek; K.face(f[0], f[1], 70); }
+    return K.page(K.compose(r, broom, TP.drawFigure(go, p, at)));
+  } });
 
 // ====================================================================== SHOT 33
 push({ id: "33", at: 85.10, end: 87.90, cap: cap(540, 430, 940, "Her broom pulled|out a nest|of river reeds."),
