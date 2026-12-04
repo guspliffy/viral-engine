@@ -19,7 +19,7 @@ const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const n = (v) => Math.round(v * 100) / 100;
 const cap = (y, ph) => ({ x: 540, y, width: 940, ph });
 const CY = 330;
-const MB = mikeCh("B"), MC = mikeCh("C"), TONY = tonyCh(), RED = redCh(), UT = undertakerCh(), FRUIT = fruitCh(), INS = insuranceCh(), GREEN = hersheyCh();
+const MB = mikeCh("B"), MBnh = mikeCh("B", { hat: false }), MC = mikeCh("C"), TONY = tonyCh(), RED = redCh(), UT = undertakerCh(), FRUIT = fruitCh(), INS = insuranceCh(), GREEN = hersheyCh();
 const HM = { mike: 0.47, mikeBig: 0.47, tony: 1.72 / 3.2, red: 1.85 / 4.1, undertaker: 2.0 / 4.45, fruit: 1.62 / 3.0, plain: 1.7 / 3.4 };   // metres per head height (hh) per kit prop
 
 // ---------------------------------------------------------------- street helpers
@@ -42,6 +42,20 @@ function gloveHand(x, y, s, grip = 1, rot = 0, len = 1.3) {   // grip 0 = finger
 const billsAt = (x, y, s, rot = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${n(s)})">${R.propBills({})}</g>`;
 const glowDisc = (x, y, r, op, col = "#FFE7A0") => `<defs><radialGradient id="gd${Math.round(x)}${Math.round(y)}"><stop offset="0" stop-color="#FFF6D2" stop-opacity="${op}"/><stop offset="0.35" stop-color="${col}" stop-opacity="${n(op * 0.8)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 2.4)}" fill="url(#gd${Math.round(x)}${Math.round(y)})"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#FFF3C8" stroke="#3A2C22" stroke-width="3"/>`;
 const swayX = (u, per, amp) => amp * Math.sin(u * Math.PI * 2 / per);
+
+// The cab's nose seen head-on (S43): hood block, windshield, grille and bumper around two lamps at (cx -/+ d, y0); q = size; drawn BEFORE the lamp discs.
+function cabFront(cx, y0, d, q) {
+  const ink = "#2A1E18", W = d + 95 * q, f = (v) => n(v), top = y0 - 70 * q, bot = y0 + 85 * q;
+  let g = `<path d="M${f(cx - W * 0.9)},${f(top)} L${f(cx - W * 0.78)},${f(top - 150 * q)} L${f(cx + W * 0.78)},${f(top - 150 * q)} L${f(cx + W * 0.9)},${f(top)} Z" fill="#2c3556" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  g += `<path d="M${f(cx - W * 0.7)},${f(top - 20 * q)} L${f(cx - W * 0.55)},${f(top - 130 * q)} L${f(cx - W * 0.35)},${f(top - 130 * q)} L${f(cx - W * 0.5)},${f(top - 20 * q)} Z" fill="#46527f" opacity="0.7"/>`;
+  g += `<rect x="${f(cx - W * 0.82)}" y="${f(top - 190 * q)}" width="${f(W * 1.64)}" height="${f(46 * q)}" rx="${f(14 * q)}" fill="#604733" stroke="${ink}" stroke-width="6"/>`;
+  g += `<rect x="${f(cx - W)}" y="${f(top)}" width="${f(2 * W)}" height="${f(bot - top)}" rx="${f(34 * q)}" fill="#94703b" stroke="${ink}" stroke-width="7"/>`;
+  g += `<rect x="${f(cx - W)}" y="${f(top + (bot - top) * 0.62)}" width="${f(2 * W)}" height="${f((bot - top) * 0.38)}" rx="${f(26 * q)}" fill="#604733" opacity="0.55"/>`;
+  g += `<rect x="${f(cx - d + 40 * q)}" y="${f(y0 - 25 * q)}" width="${f(2 * d - 80 * q)}" height="${f(95 * q)}" rx="${f(10 * q)}" fill="#3a3040" stroke="${ink}" stroke-width="5"/>`;
+  for (let i = 1; i < 6; i++) g += `<path d="M${f(cx - d + 40 * q + (2 * d - 80 * q) * i / 6)},${f(y0 - 20 * q)} v${f(85 * q)}" stroke="#9aa3ad" stroke-width="4" opacity="0.8"/>`;
+  g += `<rect x="${f(cx - W - 22 * q)}" y="${f(bot + 6 * q)}" width="${f(2 * W + 44 * q)}" height="${f(30 * q)}" rx="${f(12 * q)}" fill="#9aa3ad" stroke="${ink}" stroke-width="6"/>`;
+  return g;
+}
 
 export const shots = [];
 
@@ -115,10 +129,16 @@ shots.push({
     // his shadow runs toward camera, longer and darker as the beams grow (0.83-1.2 s into the shot = 83.5-84.4)
     const sd = ramp(u, 0.3, 1.2);
     s += `<path d="M${n(mx - 60)},${n(my)} L${n(mx - 150 * sd - 40)},1900 L${n(mx + 160 * sd + 40)},1900 L${n(mx + 60)},${n(my)}Z" fill="#1C2640" opacity="${n(0.22 + 0.4 * sd)}"/>`;
-    const r = 18 + 52 * grow; s += glowDisc(mx - 95 - 110 * grow, 1010, r, 0.95) + glowDisc(mx + 95 + 110 * grow, 1010, r, 0.95);   // spec (505, 590) sits wholly behind his 400 px coat: spread so the lamps peek out at his shoulders
+    const r = 18 + 52 * grow; s += cabFront(mx, 1010, 95 + 110 * grow, 0.75 + 0.7 * grow);   // cab nose / hood / windshield around the lamps
+    s += glowDisc(mx - 95 - 110 * grow, 1010, r, 0.95) + glowDisc(mx + 95 + 110 * grow, 1010, r, 0.95);   // spec (505, 590) sits wholly behind his 400 px coat: spread so the lamps peek out at his shoulders
     s += `<defs><radialGradient id="fl43" cx="0.5" cy="1" r="0.75"><stop offset="0" stop-color="#FFE7A0" stop-opacity="${n(g)}"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient></defs><rect x="0" y="1000" width="1080" height="920" fill="url(#fl43)" opacity="${n(gl)}"/>`;
-    s += drawFigure(MB, mpose, { x: mx, y: my, k: mk, yaw: 0, owner: "mikeB43" });
+    // impact, last four frames (u 1.17-1.30): flash at his hips, Mike knocked (tilts, lifts, grows toward camera), the hat leaves his head
+    const imp = cl((u - 1.165) / 0.13), ie = E(imp), hh = mk / 160;
+    if (imp > 0) s += `<g transform="translate(${n(mx)} ${n(my - 250 * hh)})" opacity="${n(Math.min(1, imp * 2))}">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, r1 = (i % 2 ? 150 : 250) * (0.5 + imp); return `<path d="M0,0 L${n(Math.cos(a - 0.14) * r1 * 0.45)},${n(Math.sin(a - 0.14) * r1 * 0.45)} L${n(Math.cos(a) * r1)},${n(Math.sin(a) * r1)} L${n(Math.cos(a + 0.14) * r1 * 0.45)},${n(Math.sin(a + 0.14) * r1 * 0.45)} Z" fill="#FFF3C8" stroke="#3A2C22" stroke-width="4"/>`; }).join("")}</g>`;
+    s += `<g transform="translate(${n(25 * ie)} ${n(-50 * ie)}) rotate(${n(14 * ie)} ${n(mx)} ${n(my)})">${drawFigure(imp > 0 ? MBnh : MB, mpose, { x: mx, y: my, k: mk * (1 + 0.08 * ie), yaw: 0, owner: "mikeB43" })}</g>`;
+    if (imp > 0) s += `<g transform="translate(${n(mx - 120 * ie)} ${n(my - 540 * hh - 190 * ie)}) rotate(${n(-30 * ie)}) scale(0.6)">${R.propBowler({})}</g>`;
     s += `<rect x="0" y="1000" width="1080" height="920" fill="url(#fl43)" opacity="${n(0.35 * gl)}"/>`;
+    if (imp > 0.5) s += `<rect x="0" y="0" width="1080" height="1920" fill="#FFF6D8" opacity="${n(0.45 * (imp - 0.5) * 2)}"/>`;
     s += snowAll(u, { drift: [-45, 165], period: 1.8 });
     x.K.face(mx, my - 470 * (mk / 160), 95);
     return s;
@@ -129,8 +149,8 @@ shots.push({
 shots.push({
   id: "44", at: 84.50, end: 86.00,
   fn: (u) => {
-    const f = 54 * u / 1.5, t = f / 30, dx = keyed([[0, 0], [7, 49], [14, 145]], f), bm = headBeams(f);
-    return streetSol(f, { dx, push: keyed([[0, 0], [27, 0.012], [54, 0.028]], f) }) + snowFall(t, "far", { drift: [-45, 165], period: 1.8 }) + snowFall(t, "mid", { drift: [-45, 165], period: 1.8, lit: bm.polys }) + bm.svg + drawHat(f) + travelStreaks(f) + snowFall(t, "near", { drift: [-45, 165], period: 1.8, lit: bm.polys });
+    const f = 54 * u / 1.5, t = f / 30, dx = keyed([[0, 0], [7, 49], [14, 145]], f), bm = headBeams(f, { k: keyed([[0, 1], [10, 0.9], [18, 0.25], [24, 0]], f) }), litP = f < 22 ? bm.polys : [];
+    return streetSol(f, { dx, push: keyed([[0, 0], [27, 0.012], [54, 0.028]], f) }) + snowFall(t, "far", { drift: [-45, 165], period: 1.8 }) + snowFall(t, "mid", { drift: [-45, 165], period: 1.8, lit: litP }) + bm.svg + drawHat(f) + travelStreaks(f) + snowFall(t, "near", { drift: [-45, 165], period: 1.8, lit: litP });
   },
   cam: (u) => { const d = u < 0.3 ? 6 * Math.sin(u * Math.PI * 2 * 12) * (1 - u / 0.3) : 0; return { z: 1, cx: 540 - d, cy: 960 - d * 0.5 }; },
 });
