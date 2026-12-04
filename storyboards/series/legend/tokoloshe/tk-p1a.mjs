@@ -194,6 +194,7 @@ const s6b = (u, x) => {
   K.LK.mood(0); TP.resetIds();
   const ch = TP.girl({ light: "MOON", t: T }), p = TP.pose("girl", "brick_sill", T, {});
   p.expr = { ...(p.expr ?? {}), smile: K.lin((T - 20.80) / 0.30), lookAt: [540, 700] };
+  p.hands = { ...p.hands, R: { ...p.hands?.R, elbow: 1 }, L: { ...p.hands?.L, elbow: 1 } };   // X-P1b: the elbows drop (was up: both forearms crossed her face)
   const a = { x: 820, y: 1840, u: 8, yaw: -70, owner: "girl-brick_sill" }, onSill = T >= 20.19;
   faceOf(K, ch, p, a);
   const brick = onSill ? K.TS.prop("brick", 480, 1000, 8, { pose: "edge" }) : TP.held(ch, p, a, { kind: "brick", hand: "R" });   // the set's own sill brick is not readable (cut out before 20.19, dark after): this prop is the wedge
