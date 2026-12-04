@@ -6,6 +6,7 @@
 //
 // ============================== USAGE ==============================
 // import * as CS from "./legend-changeling-sets.mjs"; import * as LK from "./legend-changeling-look.mjs";
+import * as CSH from "./legend-changeling-sets-hearth.mjs";   // kitchenSlit hearthIron hearthCradle flue (flat, Sol refs 3-4)
 // CALL ORDER PER FRAME:  CS.resetIds(); const r = CS.view("cradleNight", t, opts);   (view() calls LK.mood itself; call LK.mood(x) again before CP / CC if the spec overrides)
 //   r.svg = the whole page in one <svg> (defs, back, behind, cradle back, cradleIn, cradle front, people, over, light, grade, vignette, grain). Or compose yourself:
 //   r.back (room + furniture + cradle back) | r.cradleFront | r.light (screen blend) | r.cam | r.at | r.k.   Callbacks (each (at, cam, M) -> svg string, all optional):
@@ -732,6 +733,7 @@ const skirt = (x0, x1, y) => `<path d="M${n(x0)},${n(y)}H${n(x1)}" stroke="${INK
 // ---- the shared composer: room paintings give { room, fg, L, extra, cr:{x,y,k,dark}, at }; the cradle (back / cradleIn / front), the callbacks and the page are put together here
 const FLAT = { cradleNight: { light: "NF" }, morning: { light: "MO" }, latch: { light: "EM" }, chairWide: { light: "NF" }, dogCorner: { light: "FH" }, bedroom: { light: "MK" } };
 export function view(name, t = 0, opts = {}) {
+  if (CSH.views[name]) return CSH.views[name](t, opts);
   const F = FLAT[name]; if (!F) return view3d(name, t, opts);
   const light = opts.light ?? F.light, thr = opts.threat ?? F.threat ?? LK.STATE[light] ?? 0; LK.mood(thr);
   const seed = opts.seed ?? 1, day = light === "MO" || light === "WW" || light === "DS", fire = opts.fire ?? ({ NF: 1, EM: lerp(0.6, 0.35, opts.ember ?? 0), MO: 0.8, IR: 0.15, FH: 0.45, MK: 0.4 }[light] ?? 0.6);
