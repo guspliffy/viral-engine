@@ -378,12 +378,18 @@ function poseSpec(o) {
   if (p === "limp") { S.arms[1] = { sh: [125, 190], wr: [150, 238], ang: -18 + (o.armSwing ?? 0), sx: -1 }; S.arms[0].ang = -10; S.headRot = (o.headRot ?? 0) + 10; S.headAt = [8, 6]; }
   if (p === "cower") { S.arms = [{ sh: [-125, 190], fore: [-80, 200], wr: [-66, 178], ang: 170, sx: -1, front: 1, len: 140 }, { sh: [125, 190], fore: [80, 200], wr: [66, 178], ang: -170, sx: 1, front: 1, len: 140 }]; S.headAt = [0, 12]; }
   if (p === "stand") { S.legs = true; const w1 = add(chP(0.3), mul(chD, -38)), w2 = add(chP(0.68), mul(chD, -38));
-    S.arms = o.pipes ? [{ sh: [-128, 196], fore: [-96, 322], wr: w2, ang: chAng, sx: 1, fist: 1, front: 1, len: 112 }, { sh: [128, 196], fore: [160, 330], wr: w1, ang: chAng, sx: 1, fist: 1, front: 1, len: 112 }]
+    const pm = o.armPump ?? 0, eo = o.elbowOut ?? 0;   // opt-in (Sol P2 fix 6): the elbows pump up/down with the bag and stand further out (the hands stay on the chanter)
+    S.arms = o.pipes ? [{ sh: [-128, 196], fore: [-96 - eo - 10 * pm, 322 - 30 * pm], wr: w2, ang: chAng, sx: 1, fist: 1, front: 1, len: 112 }, { sh: [128, 196], fore: [160 + eo + 10 * pm, 330 + 30 * pm], wr: w1, ang: chAng, sx: 1, fist: 1, front: 1, len: 112 }]
       : [{ sh: [-128, 196], wr: [-132, 250], ang: -14, sx: 1 }, { sh: [128, 196], wr: [132, 250], ang: 14, sx: -1 }]; }
   if (p === "crawl") { S.crawl = true; S.headAt = [40, 110]; S.headRot = o.headRot ?? -3; const ph = o.armPhase ?? 0;   // near arm screen left, far arm screen right: elbows out, hands flat on the floor ahead of the chest
     S.arms = [{ sh: [-12, 266], el: [-96, 350], wr: add([-78, 376], [ph * 30, 0]), ang: -48, sx: 1, front: 1, len: 110 }, { sh: [56, 262], el: [150, 346], wr: add([148, 382], [-ph * 30, 0]), ang: -66, sx: -1, front: 0, len: 110 }]; }
-  if (p === "lunge_air") { S.bodyRot = 62; S.headAt = [30, 60]; const reach = [[150, 180], [250, 150]], ph = o.armPhase ?? 0;
-    S.arms = [{ sh: [-30, 200], wr: add(reach[0], [ph * 30, 0]), ang: -95, sx: -1, front: 0, world: 1, len: 152 }, { sh: [40, 200], wr: add(reach[1], [-ph * 30, 0]), ang: -100, sx: 1, front: 1, world: 1, len: 152 }]; }
+  if (p === "crawl" && o.shield) { const w = clamp(o.shield, 0, 1), L2 = (a, b) => [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];   // Sol P3 item 4: o.shield 0..1 = it sits back on its haunches, hands up at the face
+    S.bodyRot = -26 * w; S.headAt = L2([40, 110], [20, 30]);
+    S.arms[0] = { ...S.arms[0], el: L2(S.arms[0].el, [-60, 300]), wr: L2(S.arms[0].wr, [-10, 170]), ang: -48 + 78 * w, front: 1 }; S.arms[1] = { ...S.arms[1], el: L2(S.arms[1].el, [90, 300]), wr: L2(S.arms[1].wr, [40, 160]), ang: -66 + 100 * w, front: 1 }; }
+  if (p === "lunge_air") { const lw = o.leap ?? 1, L = (a, b) => a + (b - a) * lw, L2 = (a, b) => [L(a[0], b[0]), L(a[1], b[1])];   // 4 Dec Sol P3 item 2: o.leap 0..1 (default 1 = the old pose) eases the crouch into the leap
+    S.bodyRot = 62 * lw; S.headAt = L2([0, 30], [30, 60]); const reach = [[150, 180], [250, 150]], ph = o.armPhase ?? 0;
+    S.arms = [{ sh: L2([-125, 190], [-30, 200]), wr: L2([-170, 300], add(reach[0], [ph * 30, 0])), ang: L(-48, -95), sx: -1, front: 0, world: 1, len: 152 }, { sh: L2([125, 190], [40, 200]), wr: L2([170, 300], add(reach[1], [-ph * 30, 0])), ang: L(48, -100), sx: 1, front: 1, world: 1, len: 152 }]; }
+  if (o.crouch && (p === "sit_up" || p === "lie")) { const c = clamp(o.crouch, 0, 1); S.headAt = [0, 30 * c]; S.arms[0].wr = [-100 - 70 * c, 236 + 64 * c]; S.arms[1].wr = [100 + 70 * c, 236 + 64 * c]; S.arms[0].ang = -8 - 40 * c; S.arms[1].ang = 8 + 40 * c; }   // Sol P3 item 2: it sinks, hands out to the rim
   if (o.fists === "up" && (p === "sit_up" || p === "lie")) { // M1: both fists up at ear height outside the frill, beating down 3x per second (fast down stroke, slower return)
     // Sol fix 21: o.fistLag [sL, sR] seconds each fist lags the beat (default 0: lockstep), o.fistAmp [aL, aR] stroke scales, o.fistH [hL, hR] model px each fist sits lower
     const lag = o.fistLag ?? [0, 0], amp = o.fistAmp ?? [1, 1], hh = o.fistH ?? [0, 0];
@@ -410,7 +416,8 @@ function changelingRaw(o = {}) {
   const oh = sp.crawl ? { ...o, headTurn: o.headTurn ?? 1 } : o;                           // the crawler's head is 3/4 toward its target
   let body = "";
   let g = "";
-  if (sp.legs) { g += (o.shadow === false ? "" : path(sm(ell([14, 624], 150, 20, 18)), M.cradleSh, { op: 0.75 })) + leg(1, o.liftL ?? 0, o.toeL ?? 0, iw) + leg(-1, o.liftR ?? 0, o.toeR ?? 0, iw); }   // dancer's left leg = screen right
+  const hx = o.hipDx ?? 0, hy = o.hipDy ?? 0; let legsOnly = "";   // hipDx / hipDy (Sol P2 fix 6, opt-in): the body (gown, arms, head) shifts over the standing foot and bobs down on a landing while the legs stay planted
+  if (sp.legs) { const L2 = (o.shadow === false ? "" : path(sm(ell([14, 624], 150, 20, 18)), M.cradleSh, { op: 0.75 })) + leg(1, o.liftL ?? 0, o.toeL ?? 0, iw) + leg(-1, o.liftR ?? 0, o.toeR ?? 0, iw); if (hx || hy) legsOnly = `<g transform="rotate(${f1(sp.bodyRot)} ${NECK[0]} ${NECK[1]})">${L2}</g>`; else g += L2; }   // dancer's left leg = screen right
   g += sp.crawl ? crawlBody(o, iw, side) : `<g transform="translate(0 105) scale(${f1(1000 + sp.breath * 4) / 1000} ${f1(1000 + sp.breath * 5) / 1000}) translate(0 -105)">` + gown({ ...o, hem: o.hem ?? 0 }, iw, side) + `</g>`;
   // arms: sleeves in the body frame; forearms + hands in model space (hands are logged)
   const armSvg = sp.arms.map((a, i) => {
@@ -451,7 +458,7 @@ function changelingRaw(o = {}) {
   } 
   // a front bow over the gown collar (phase A or no smoke)
   const tf = `translate(${f1(X0 + fl * off[0] * k)} ${f1(Y0 + off[1] * k)}) scale(${f1(fl * k * 1000) / 1000} ${f1(k * 1000) / 1000})`;
-  return `<g transform="${tf}">${fig}</g>`;
+  return `<g transform="${tf}">${legsOnly}${hx || hy ? `<g transform="translate(${f1(hx)} ${f1(hy)})">${fig}</g>` : fig}</g>`;
 }
 
 // head study (Sol's face row): bonnet + face + bow, cower adds the two raised hands; o as changeling(o)
@@ -474,6 +481,13 @@ export function jig(t) { // Sol: 12-frame heel-toe loop, hem swing, bag pump; he
   return { pose: "stand", face: "grin", pipes: true, liftL: fT([[0, 0], [3, 28], [6, 0], [9, 0], [12, 0]]), liftR: fT([[0, 0], [3, 0], [6, 0], [9, 32], [12, 0]]),
     toeL: fT([[0, -12], [3, 18], [6, -8], [9, 9], [12, -12]]), toeR: tr([[0, -12], [3, 18], [6, -8], [9, 9], [12, -12]], (f + 6) % 12),
     hem: fT([[0, 0], [2, -7], [5, 3], [8, 8], [11, -4], [12, 0]]), bagScale: fT([[0, 1], [3, 0.92], [6, 1], [9, 0.92], [12, 1]]) };
+}
+// 4 Dec Sol P2 fix 6: the same 12-frame loop with EASED legs (no snap between raised-foot poses), the hips over the standing foot (9 model px), a bob down on each landing, the elbows pumping with the bag. Opt-in: shots call jigEased, jig stays as it was.
+export function jigEased(t) {
+  const f = fr(t) % 12, sq = (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, v))) ** 2, lL = f < 6 ? sq(f / 6) : 0, lR = f >= 6 ? sq((f - 6) / 6) : 0;
+  const K = [[0, -12], [3, 18], [6, -8], [9, 9], [12, -12]], toe = (ff) => { const q = ((ff % 12) + 12) % 12; for (let i = 0; i < 4; i++) if (q <= K[i + 1][0]) { const v = (q - K[i][0]) / 3, e = v * v * (3 - 2 * v); return K[i][1] + (K[i + 1][1] - K[i][1]) * e; } return K[4][1]; };
+  const b = jig(t);
+  return { ...b, liftL: 28 * lL, liftR: 32 * lR, toeL: toe(f), toeR: toe(f + 6), hipDx: 9 * (lR - lL), hipDy: 8 * (0.5 + 0.5 * Math.cos(2 * Math.PI * f / 6)), armPump: 0.5 + 0.5 * Math.cos(2 * Math.PI * f / 6 + 0.6), elbowOut: 26 };
 }
 export function crawl(t) { // bursts of 4 frames, then dead still 4; Sol's iron keys for the first 12 frames, then continues; head level
   const f = fr(t), cyc = Math.floor(f / 8), ph = f % 8, step = 37;

@@ -8,7 +8,7 @@ import * as CSO from "../../../../tools/svg2d/lib/legend-changeling-sets-out.mjs
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 import * as CC from "../../../../tools/svg2d/lib/legend-changeling-creature.mjs";
 import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
-import { heldProp } from "../../../../tools/svg2d/lib/contacts.mjs";
+import { heldProp, surface, plantFeet, stopAt } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const cap = (x, y, width, ph) => ({ x, y, width, ...(ph ? { ph } : {}) });
 const hit = (T, tt, n, fps = 30) => { const d = (T - tt) * fps; return d >= 0 && d < n ? d : -1; };
@@ -38,7 +38,7 @@ push({ id: "14", at: 36.74, end: 40.79, cap: cap(700, 170, 620, "And out there,|
     const lean = 4 * E((u - 3.0) / 0.3), tilt = 6 * E((u - 1.5) / 0.6);
     return K.outView(CSO.ratWindow, {}, { behind: (r) => person(K, "mother", "window_look", "FH", MOM14, { edit: (p) => {
       p.pitch = (p.pitch ?? 0) + lean; p.head = { ...p.head, tilt: (p.head?.tilt ?? 0) + tilt };
-      setPx(p, "R", [430, r.at.sillY], { pose: grip ? "grip" : "palm" }); } }) });
+      setPx(p, "R", [430, r.at.sillY], { pose: grip ? "grip" : "palm", elbow: 1, fore: 0.5 }); } }) });   // elbow 1 = the elbow bends out, not across her back; fore 0.5 = the forearm points forward at the sill, foreshortened (Sol 1)
   } });
 
 // ====================================================================== SHOT 15 (L12): dogCorner, the dog cowers at the cradle
@@ -46,43 +46,58 @@ push({ id: "15", at: 40.79, end: 43.53, cap: cap(540, 420, 900, "The dog|would n
   cam: (u, x) => { const w = x.K.E((u - 0.6) / 2.14); return { z: 1 + 0.2 * w, cx: 540 - 90 * w, cy: 960 - 30 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, d = CS.view("dogCorner", T, {}).at.dog, press = 4 * E((u - 1.5) / 0.2);
-    return CS.view("dogCorner", T, { people: () => CP.dog({ x: 890, y: d.y + press, k: d.k, flip: -1, pose: "cower", light: "moon", t: T }) }).svg;
+    // Sol 2: ribcage breath 2 % (0.5 Hz), a stronger shiver, the near ear flicks once (u 1.1-1.4), the lip curls on the growl (u 0.3-2.6, three pulses), soft tufted ruff + hackles
+    const us = T - 40.79, ear = Math.sin(Math.PI * K.clamp((us - 1.1) / 0.3)), lip = us >= 0.3 && us < 2.6 ? E((us - 0.3) / 0.3) * E((2.6 - us) / 0.3) * (0.55 + 0.45 * Math.sin(us * 9.0) ** 2) : 0;
+    return CS.view("dogCorner", T, { people: () => CP.dog({ x: 890, y: d.y + press, k: d.k, flip: -1, pose: "cower", light: "moon", t: T, soft: true, breath: 0.02, breathHz: 0.5, tremble: 1.8, ear, lip }) }).svg;
   } });
 
 // ====================================================================== SHOT 16 (L13): bedroom, she wakes to the music
-const BED = { x: 230, y: 800, u: 6.0 };
-const PLIE = 650;   // pelvis x while lying: the head (61 u = 366 px left of it) lands in the bed at x ~ 284; she sits up to the spec pelvis x 230
+const U16 = 4.0, PEL = 300;   // Sol 3: the box bed is 520 px long, she is 108 u head to feet: at u 6.0 she hangs 300 px past the footboard (x 480), so she is drawn at u 4.0 (near shot 17's door scale 4.6) with the knees drawn up under the quilt; the pelvis stays put on the quilt (x 300), the torso pivots up from the hips
+const BED = { x: PEL, y: 800, u: U16 };
+const LEGS16 = { L: { hip: 150, knee: 136 }, R: { hip: 147, knee: 134 } };   // knees up under the quilt, shins back down: the toes end ~ 180 px right of the pelvis (x 481), under the quilt that ends at the footboard (x 488)
 push({ id: "16", at: 43.53, end: 46.50, cap: cap(680, 170, 680, "Then one night|she heard music|in the kitchen."),
   cam: (u) => { const w = u / 2.97; return { z: 1 + 0.12 * w, cx: 540 - 58 * w, cy: 960 - 60 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, w = E((u - 1.5) / 0.7), M = LK.M, ink = LK.INK;
-    const lie = CP.pose("mother", "bed_lie", T), sit = CP.pose("mother", "bed_sit_up", T), p = K.mixPose(lie, sit, w);
+    const { K } = x, T = x.t, E = K.E, w = E((u - 1.5) / 0.7), M = LK.M, ink = LK.INK, FOOT = 488;
+    const lie = CP.pose("mother", "bed_lie", T), sit = CP.pose("mother", "bed_sit_up", T); lie.legs = LEGS16; sit.legs = LEGS16;
+    const p = K.mixPose(lie, sit, w);
     p.expr = { ...p.expr, open: E((u - 1.9) / 0.1) };
     p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) + 40 * E((u - 2.1) / 0.5) };
-    const Xp = PLIE + (BED.x - PLIE) * w, a0 = { x: Xp, y: BED.y, u: BED.u }, X = seatX("mother", "MK", p, a0, T), jj = headOf("mother", "MK", p, { ...a0, x: X, owner: "probe" }, T);
-    const a = { ...a0, x: X, y: BED.y + (BED.y - jj.pelvis[1]) };   // pelvis ON the quilt top y 800 (spec contacts line)
-    const J = headOf("mother", "MK", p, { ...a, owner: "probe" }, T), top = BED.y - 36;
-    setPx(p, "L", [J.pelvis[0] + 60, top], { pose: "palm" }); setPx(p, "R", [J.pelvis[0] - 60, top], { pose: "palm" });
-    // the board draws the bolster (head) and the quilt (legs) in the view's keys
-    const bol = `<g><ellipse cx="${(PLIE - 366 + 30).toFixed(0)}" cy="690" rx="135" ry="62" fill="${M.linenS}" stroke="${ink}" stroke-width="5"/><ellipse cx="${(PLIE - 366 + 20).toFixed(0)}" cy="676" rx="118" ry="46" fill="${M.linen}"/></g>`;
-    const kx = J.kneeL[0], ky = J.kneeL[1], ax = J.ankleL[0], ay = J.ankleL[1], x0 = J.pelvis[0] + 14;
-    const qd = `M${x0},900 L${x0},${top + 22} Q${x0 + 20},${top - 4} ${x0 + 70},${top} L${kx},${ky - 52} L${ax},${ay - 46} Q${ax + 70},${ay - 40} ${ax + 70},${ay + 10} L${ax + 70},900 Z`;
-    const quilt = `<path d="${qd}" fill="${M.blanket}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${x0},${top + 60} L${ax + 70},${ay + 6}" stroke="${M.blanketStripe}" stroke-width="14" opacity=".8"/><path d="M${x0},900 L${x0},${top + 90} L${ax + 70},${ay + 40} L${ax + 70},900 Z" fill="${M.blanketS}" opacity=".55"/>`;
+    const a0 = { x: PEL, y: BED.y, u: BED.u }, jj = headOf("mother", "MK", p, { ...a0, owner: "probe" }, T), a = { ...a0, y: BED.y + (BED.y - jj.pelvis[1]) };   // pelvis ON the quilt top y 800 (spec contacts line)
+    const J = headOf("mother", "MK", p, { ...a, owner: "probe" }, T), top = BED.y - 36, hl = headOf("mother", "MK", lie, { ...a, owner: "probe" }, T).head, hs = U16 / 6;
+    const hd = 60 * hs;
+    setPx(p, "L", [J.pelvis[0] + hd, top], { pose: "palm" }); setPx(p, "R", [J.pelvis[0] - hd, top], { pose: "palm" });
+    // the board draws the bolster (head, FIXED where her head lay: it never moves when she sits up) and the quilt (legs) in the view's keys
+    const bol = `<g><ellipse cx="${(hl[0] + 24).toFixed(0)}" cy="${(hl[1] + 6).toFixed(0)}" rx="${(135 * hs * 1.3).toFixed(0)}" ry="${(62 * hs * 1.3).toFixed(0)}" fill="${M.linenS}" stroke="${ink}" stroke-width="5"/><ellipse cx="${(hl[0] + 16).toFixed(0)}" cy="${(hl[1] - 4).toFixed(0)}" rx="${(118 * hs * 1.3).toFixed(0)}" ry="${(46 * hs * 1.3).toFixed(0)}" fill="${M.linen}"/></g>`;
+    const kx = J.kneeL[0], ky = J.kneeL[1], ax = J.ankleL[0], ay = J.ankleL[1], x0 = J.pelvis[0] + 14, xe = Math.min(FOOT, ax + 76);
+    const qd = `M${x0},900 L${x0},${top + 22} Q${x0 + 20},${top - 4} ${x0 + 70 * hs},${top} C${x0 + 70 * hs + (kx - x0) * 0.4},${top - 26 * hs} ${kx - 70 * hs},${ky - 66 * hs} ${kx},${ky - 66 * hs} Q${kx + (xe - kx) * 0.65},${ky - 66 * hs} ${xe},${Math.max(ay - 20, ky - 30)} L${xe},900 Z`;
+    const quilt = `<path d="${qd}" fill="${M.blanket}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${x0 + 20},${top + 50} Q${kx},${ky - 30} ${xe},${ay + 6}" stroke="${M.blanketStripe}" stroke-width="14" fill="none" opacity=".8"/><path d="M${x0},900 L${x0},${top + 90} L${xe},${ay + 40} L${xe},900 Z" fill="${M.blanketS}" opacity=".55"/>`;
     const fg = person(K, "mother", "bed_sit_up", "MK", a, { pose: p, face: true });
     // the hands stay on top of the quilt: a second copy of the figure shows only through two discs at the grips
-    const hc = ["L", "R"].map((sd, i) => { const g = [J.pelvis[0] + (i ? -60 : 60), top]; return `<circle cx="${g[0].toFixed(0)}" cy="${g[1].toFixed(0)}" r="50"/>`; }).join("");
+    const hc = ["L", "R"].map((sd, i) => { const g = [J.pelvis[0] + (i ? -hd : hd), top]; return `<circle cx="${g[0].toFixed(0)}" cy="${g[1].toFixed(0)}" r="${(50 * hs).toFixed(0)}"/>`; }).join("");
     const again = K.fig("mother", "bed_sit_up", "MK", { x: a.x, y: a.y, u: a.u, pose: p, held: false });
     return CS.view("bedroom", T, { people: () => bol + fg + quilt + `<clipPath id="cl16h">${hc}</clipPath><g clip-path="url(#cl16h)">${again}</g>` }).svg;
   } });
 
 // ====================================================================== SHOT 17 (silent): she creeps to the door crack
+const FLR17 = surface("floor17", [0, 1250], [1200, 1250]);
 push({ id: "17", at: 46.50, end: 48.00, cap: null,
   cam: (u, x) => { const w = x.K.E(u / 1.5); return { z: 1 + 0.35 * w, cx: 540 + 110 * w, cy: 960 - 160 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, X = 314 + 160 * E(u / 1.0), lean = 6 * E((u - 1.0) / 0.5);
-    const a = { x: X, y: 1250, u: 4.6, yaw: 82 };
-    return CS.view("bedroom", T, { people: () => person(K, "mother", "creep", "MK", a, { edit: (p) => {
-      p.pitch = (p.pitch ?? 0) + lean; if (u >= 0.8) setPx(p, "R", [690, 820], { pose: "palm" }); } }) }).svg;
+    // Sol 4/5: she starts clear of the bed (rear foot x 520 > the footboard 480), 3 real creeping steps (plantFeet, stride 24, ends on stopAt), the root bobs per step; the head leans in so the eye lands on the crack (x 688);
+    // one hand eases up to her mouth (u 0.45-0.85), the other eases onto the door frame (u 0.7-1.1): no snap
+    const { K } = x, T = x.t, E = K.E, STR = 24, X0 = 500, DD = stopAt(66, { stride: STR, d0: 0 }), XE = X0 + DD, d = DD * E(u / 1.0), X = X0 + d;
+    const pitch = 10 + (686 - XE - 80) / 3.4 * E(u / 1.0), a = { x: X, y: 1250, u: 4.6, yaw: 82 };   // head offset ~ 80 px at pitch 10, +3.4 px per degree (probed)
+    plantFeet({ owner: "mother", on: FLR17, d: X, d0: X0, stride: STR, sep: [0, 0] });
+    const kk = 0.5 - 0.5 * Math.cos(Math.PI * d / STR), bob = 2.4 * Math.sin(Math.PI * d / STR) ** 2;
+    const p = CP.pose("mother", "creep", T); p.pitch = pitch; p.root = [0, 56 - bob, 4]; p.head = { ...p.head, nod: -4 };   // nod -26 was for pitch 38; at pitch 10-22 it tipped the face up
+    p.legs = { L: { hip: 62 - 12 * kk, knee: 100 - 8 * kk }, R: { hip: 50 + 12 * kk, knee: 92 + 8 * kk } };
+    const ch = CP.mother({ light: "MK", t: T }), J0 = CP.joints(ch, p, a), fa = CP.faceAt(ch, p, a), mouth = [fa.cheek[0] + 14, (fa.cheek[1] + fa.chin[1]) / 2 + 6];
+    const g0 = (S) => J0.Jp["grip" + S], wm = E((u - 0.45) / 0.4), wd = E((u - 0.7) / 0.4), mix2 = (A, B, w) => [A[0] + (B[0] - A[0]) * w, A[1] + (B[1] - A[1]) * w];
+    const pr = CP.pose("mother", "creep", T); pr.pitch = pitch; pr.root = p.root; pr.legs = p.legs; pr.head = p.head;   // the same body with the arms at rest: where each rest hand is
+    const rest = CP.joints(ch, pr, a).Jp;
+    setPx(p, "L", mix2(rest.gripL, mouth, wm), { pose: "open", elbow: 1 }); setPx(p, "R", mix2(rest.gripR, [690, 820], wd), { pose: "palm" });
+    return CS.view("bedroom", T, { people: () => person(K, "mother", "creep", "MK", a, { pose: p }) }).svg;
   } });
 
 // ====================================================================== SHOT 18 (L14): kitchenSlit, THE JIG (signature)
@@ -90,13 +105,14 @@ const JIG = (K, T, tb, d) => CC.changeling({ x: tb.x + 20, y: tb.y - 630 * 0.92,
 const slit = (K, T, d, extra = {}) => { const tb = CS.view("kitchenSlit", T, {}).at.table; K.face(tb.x + 20, tb.y - 630 * 0.92, 100); return CS.view("kitchenSlit", T, { people: () => JIG(K, T, tb, d), ...extra }).svg; };
 push({ id: "18", at: 48.00, end: 52.70, cap: cap(540, 400, 900, "Her baby|stood on the table,|playing the pipes...|and dancing."),
   cam: (u) => { const w = u / 4.7; return { z: 1 + 0.15 * w, cx: 540 + 70 * w, cy: 960 + 40 * w }; },
-  fn: (u, x) => slit(x.K, x.t, CC.jig(u)) });
+  fn: (u, x) => slit(x.K, x.t, CC.jigEased(u)) });   // Sol 6: eased legs, hips over the standing foot, landing bob, pumping elbows (CC.jigEased)
 
 // ====================================================================== SHOT 19a / 19b (L15): it sees her; limp in the cradle
 push({ id: "19a", at: 52.70, end: 54.35, cap: cap(540, 400, 900, "It saw her.|And went limp|in a blink."),
   cam: () => ({ z: 1.15, cx: 610, cy: 1000 }),
   fn: (u, x) => {
-    const d = u < 0.2 ? CC.jig(4.7 + u) : { ...CC.jig(4.7 + 0.2), ...CC.limpBlink(Math.min(u - 0.2, 7 / 30)), face: "stare", pose: "stand", pipes: true };
+    // Sol 7: on the stop the head SNAPS to the door (3 frames, eased, a 3/4 turn), the kicking foot comes down first (its lift eases to 0 in the same 3 frames), then hold
+    const b = CC.jigEased(4.7 + Math.min(u, 0.2)), k = x.K.E((u - 0.2) / 0.1), d = u < 0.2 ? b : { ...b, liftL: b.liftL * (1 - k), liftR: b.liftR * (1 - k), hipDx: b.hipDx * (1 - k), hipDy: b.hipDy * (1 - k), toeL: b.toeL * (1 - k) - 12 * k, toeR: b.toeR * (1 - k) - 12 * k, face: k > 0.3 ? "stare" : "grin", headTurn: k, eyeLook: [k, 0] };
     return slit(x.K, x.t, d);
   } });
 push({ id: "19b", at: 54.35, end: 55.88, cap: cap(540, 420, 900),
@@ -126,12 +142,19 @@ push({ id: "20", at: 55.88, end: 59.56, cap: cap(540, 320, 900, "The wise woman 
 // ====================================================================== SHOT 21a / 21b (L17): the egg test
 const TAPS = [0.15, 1.05, 2.53, 3.71];   // shot u (from 59.56): "Boil", "eggshells", "changeling", "tongue"
 const lift21 = (us) => { let l = 25; for (const s of TAPS) { const d = (us - s) * 30; if (d >= 0 && d < 4) l = 25 * (1 - d / 4); else if (d >= 4 && d < 8) l = 25 * ((d - 4) / 4); } return l; };
+// the egg rocks 2 deg on each tap (contact frame = 4 frames after the tap word, damped swing for 8 frames)
+const rock21 = (us) => { let r = 0; TAPS.forEach((s, i) => { const d = (us - s) * 30 - 4; if (d >= 0 && d < 9) r += (i % 2 ? -1 : 1) * 2 * Math.sin(Math.PI * d / 4.5) * (1 - d / 9); }); return r; };
+const EGG = [470, 972, 8.5], EGG_TOP = 937;   // the egg's bottom centre, and the shell top the fingertip touches (egg 4.3 u x 8.5 = 36 px tall)
 const s21 = (u, x) => {
   const { K } = x, T = x.t, E = K.E, us = T - 59.56, l = lift21(us), nodW = E((T - 61.97 - 0.3) / 0.4);
+  const p = CP.pose("wise", "tap_egg", T); p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) - 30 * nodW, nod: (p.head?.nod ?? 0) + 18 * nodW };
+  // Sol 9: the finger LIFTS and TAPS: the grip target is walked (2 passes) until the fingertip itself is on the shell top at l = 0
+  const ch = CP.wise({ light: "WW", t: T }); let g = [470, EGG_TOP - l];
+  for (let i = 0; i < 3; i++) { setPx(p, "R", g, { pose: "point", crook: 1 }); const J = CP.joints(ch, p, WISE), tip = J.R.px(J.R.arms.R.tip); g = [g[0] + 470 - tip[0], g[1] + (EGG_TOP - l) - tip[1]]; }
+  setPx(p, "R", g, { pose: "point", crook: 1 });
   return K.outView(CSO.halfDoor, {}, {
-    behind: () => person(K, "wise", "tap_egg", "WW", WISE, { edit: (p) => { setPx(p, "R", [470, 935 - l], { pose: "point", crook: 1 });
-      p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) - 30 * nodW, nod: (p.head?.nod ?? 0) + 18 * nodW }; } }),
-    people: () => CS.prop("egg", 470, 972, 8.5, {}, T),
+    behind: () => person(K, "wise", "tap_egg", "WW", WISE, { pose: p }),
+    people: () => CS.prop("egg", EGG[0], EGG[1], EGG[2], { rot: rock21(us) }, T),
     opts: { cradle: () => CS.prop("cradle", 210, 1900, 8.5, {}, T) } });
 };
 push({ id: "21a", at: 59.56, end: 61.97, fn: s21, cap: cap(540, 1480, 900, "Boil water|in eggshells.|A changeling|can't hold its tongue."),

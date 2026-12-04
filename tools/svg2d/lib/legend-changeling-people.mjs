@@ -140,6 +140,16 @@ function limbPts(pts, ws) {
   for (let i = 0; i < n; i++) {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], u = unit(sub(b, a)), nn = perp(u);
     let m = 1; if (i > 0 && i < n - 1) { const u1 = unit(sub(pts[i], pts[i - 1])), u2 = unit(sub(pts[i + 1], pts[i])); m = Math.min(1.35, 1 / Math.max(0.3, Math.sqrt((1 + u1[0] * u2[0] + u1[1] * u2[1]) / 2))); }
+    if (i > 0 && i < n - 1) {   // 4 Dec Sol P2 fix 1: a bend is ROUND on its outer side (an arc of the limb's own radius), never a miter point; the inner side keeps the clamped miter
+      const u1 = unit(sub(pts[i], pts[i - 1])), u2 = unit(sub(pts[i + 1], pts[i])), cz = u1[0] * u2[1] - u1[1] * u2[0], n1 = perp(u1), n2 = perp(u2), r = ws[i] / 2;
+      if (Math.abs(cz) > 0.02) {
+        const a1 = Math.atan2(n1[1], n1[0]); let da = Math.atan2(n2[1], n2[0]) - a1; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+        const arc = (sg) => Array.from({ length: 5 }, (_, q) => { const t = a1 + da * q / 4; return add(pts[i], [Math.cos(t) * r * sg, Math.sin(t) * r * sg]); });
+        const mi = (sg) => add(pts[i], mul(nn, r * m * sg));
+        if (cz < 0) { L.push(...arc(1)); Rr.push(mi(-1)); } else { L.push(mi(1)); Rr.push(...arc(-1)); }
+        continue;
+      }
+    }
     L.push(add(pts[i], mul(nn, ws[i] / 2 * m))); Rr.push(add(pts[i], mul(nn, -ws[i] / 2 * m)));
   }
   const cap = (c, u, w, from) => { const out = [], a0 = Math.atan2(u[1], u[0]); for (let k = 1; k < 4; k++) { const t = a0 + from + Math.PI * k / 4; out.push(add(c, [Math.cos(t) * w / 2, Math.sin(t) * w / 2])); } return out; };
@@ -209,9 +219,9 @@ function solveArm(R, S, T, h = {}) {
   const F = R.F, Sh = S === "L" ? R.shL : R.shR, pose = h.pose ?? "open", Lh = F.hand * (HP[pose]?.grip ?? 0.5), bendH = (h.ang ?? 0);
   const outw = Math.sign(Sh[0] - R.mid[0]) || 0;
   const pick = h.elbow ? (e, W) => h.elbow * ((e[0] - Sh[0]) * (W[1] - Sh[1]) - (e[1] - Sh[1]) * (W[0] - Sh[0])) : (e) => e[1] - R.face * e[0] * 0.8 + outw * e[0] * (R.face ? 0.15 : 0.6);
-  let W = T, sol = null;
-  for (let i = 0; i < (h.wrist ? 1 : 6); i++) { sol = ik(Sh, W, F.ua, F.fa, pick); if (h.wrist) break; const dir = rot2(unit(sub(sol.W, sol.E)), bendH); W = sub(T, mul(dir, Lh)); }
-  sol = ik(Sh, W, F.ua, F.fa, pick);
+  let W = T, sol = null; const FA = F.fa * (h.fore ?? 1);   // h.fore (0.3-1, opt-in, default 1): the forearm points away from the camera, so it is drawn shorter (foreshortened)
+  for (let i = 0; i < (h.wrist ? 1 : 6); i++) { sol = ik(Sh, W, F.ua, FA, pick); if (h.wrist) break; const dir = rot2(unit(sub(sol.W, sol.E)), bendH); W = sub(T, mul(dir, Lh)); }
+  sol = ik(Sh, W, F.ua, FA, pick);
   const dir = rot2(unit(sub(sol.W, sol.E)), bendH), ang = Math.atan2(dir[0], -dir[1]) / D2R;
   return { S: Sh, E: sol.E, W: sol.W, dir, ang, pose, grip: add(sol.W, mul(dir, Lh)), tip: add(sol.W, mul(dir, F.hand * (HP[pose]?.tip ?? 1))), reach: sol.reach, h, side: S };
 }
@@ -994,29 +1004,29 @@ export function pillow(o = {}) {
 // ---------------------------------------------------------------- dog (cm, y up in the tables, converted to svg y down by dY)
 const dY = (pts) => pts.map(([x, y]) => [x, -y]);
 const bdDogCol = () => ({ blk: mix(INK, M.wallS, 0.1), blkS: mix(INK, M.wallS, 0.04), blkL: mix(INK, M.wallS, 0.34), wht: mix(M.lace, M.linen, 0.45), whtS: mix(M.linenS, M.linen, 0.4), rope: M.blanket, ropeS: M.blanketS, gum: mix(INK, M.bCheek, 0.55) });
-function bdSpikes(base, iw, col, seed) {   // 9 short FUR TUFTS (not saw teeth): each [x, y, lean deg, height] a curled, overlapping lock with its own ink, wider at the root than the tip
-  return base.map(([x, y, lean, h], i) => { const a = lean * D2R, sx = Math.sin(a), w = 1.9 + hash(seed + i) * 0.6, tip = [x + sx * h * 1.1 + 0.5, -y - Math.cos(a) * h];
+function bdSpikes(base, iw, col, seed, wS = 1) {   // 9 short FUR TUFTS (not saw teeth): each [x, y, lean deg, height] a curled, overlapping lock with its own ink, wider at the root than the tip
+  return base.map(([x, y, lean, h], i) => { const a = lean * D2R, sx = Math.sin(a), w = (1.9 + hash(seed + i) * 0.6) * wS, tip = [x + sx * h * 1.1 + 0.5, -y - Math.cos(a) * h];
     const d = `M${bdr(x - w)},${bdr(-y + 1.6)} Q${bdr(x - w * 0.8 + sx * h * 0.3)},${bdr(-y - h * 0.5)} ${bdP(tip)} Q${bdr(x + w * 0.5 + sx * h * 0.9)},${bdr(-y - h * 0.3)} ${bdr(x + w * 0.2 + sx * h * 0.6)},${bdr(-y - h * 0.1)} Q${bdr(x + w * 0.9)},${bdr(-y + 0.4)} ${bdr(x + w * 1.1)},${bdr(-y + 1.6)}Z`;
     return bdLn(d, INK, iw * 1.5) + bdFill(d, col); }).join("");
 }
 function bdTeeth(pts, iw, col) { return pts.map(([x, y, w, h]) => `<path d="M${bdr(x - w / 2)},${bdr(y)} L${bdr(x + w / 2)},${bdr(y)} L${bdr(x + w * 0.1)},${bdr(y + h)}Z" fill="${col}" stroke="${INK}" stroke-width="${bdr(iw * 0.55 * 100) / 100}" stroke-linejoin="round"/>`).join(""); }
 // a closed polygon (y up) resampled every `step` cm with every other point pushed out along the normal: a fur edge of soft tufts
-function dgFringe(pts, step, depth, seed) {
+function dgFringe(pts, step, depth, seed, soft = false) {   // soft (opt-in, Sol P2 fix 2): a few UNEVEN rounded tufts (every 3rd point, depth 0.4-1.5 x), the points between stay on the edge: no zigzag
   const n = pts.length, L = pts.map((a, i) => Math.hypot(pts[(i + 1) % n][0] - a[0], pts[(i + 1) % n][1] - a[1])), per = L.reduce((m, v) => m + v, 0), N = Math.max(8, Math.round(per / step));
   const cx = pts.reduce((m, p) => m + p[0], 0) / n, cy = pts.reduce((m, p) => m + p[1], 0) / n, out = []; let i = 0, acc = 0;
   for (let k = 0; k < N; k++) {
     const s = per * k / N; while (acc + L[i] < s) { acc += L[i]; i = (i + 1) % n; }
     const a = pts[i], b = pts[(i + 1) % n], u = (s - acc) / (L[i] || 1), p = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], tl = L[i] || 1;
     let nx = (b[1] - a[1]) / tl, ny = -(b[0] - a[0]) / tl; if (nx * (p[0] - cx) + ny * (p[1] - cy) < 0) { nx = -nx; ny = -ny; }
-    const d = k % 2 ? depth * (0.75 + 0.5 * hash(seed + k)) : -depth * 0.3; out.push([p[0] + nx * d, p[1] + ny * d]);
+    const d = soft ? (k % 3 === 1 ? depth * (0.4 + 1.1 * hash(seed + k)) : k % 3 === 0 ? -depth * 0.15 : depth * 0.12 * hash(seed + k + 7)) : k % 2 ? depth * (0.75 + 0.5 * hash(seed + k)) : -depth * 0.3; out.push([p[0] + nx * d, p[1] + ny * d]);
   }
   return out;
 }
 const dgInset = (pts, s, dx = 0, dy = 0) => { const cx = pts.reduce((m, p) => m + p[0], 0) / pts.length, cy = pts.reduce((m, p) => m + p[1], 0) / pts.length; return pts.map(([x, y]) => [cx + (x - cx) * s + dx, cy + (y - cy) * s + dy]); };
 const dgSock = (x0, x1, yt, n = 3) => { const pts = [[x0, -1], [x0, yt]]; for (let i = 0; i < n; i++) { pts.push([lerp(x0, x1, (i + 0.5) / n), yt + 2.4]); if (i < n - 1) pts.push([lerp(x0, x1, (i + 1) / n), yt - 0.2]); } pts.push([x1, yt], [x1, -1]); return pts; };
 // the white ruff: a fringed back layer in the shade tone, a lighter front layer pushed toward the light, a few combed strokes; drawn over the body, outside its clip
-function dgRuff(poly, iw, C, lit, seed) {
-  const back = bdSm(dY(dgFringe(poly, 5.2, 2.2, seed)), true, 0.4), front = bdSm(dY(dgFringe(dgInset(poly, 0.8, lit.side * 1.4, 0.8), 4.6, 1.8, seed + 40)), true, 0.4);
+function dgRuff(poly, iw, C, lit, seed, soft = false) {
+  const back = bdSm(dY(dgFringe(poly, soft ? 3.4 : 5.2, soft ? 2.6 : 2.2, seed, soft)), true, soft ? 0.5 : 0.4), front = bdSm(dY(dgFringe(dgInset(poly, 0.8, lit.side * 1.4, 0.8), soft ? 3.2 : 4.6, soft ? 2.2 : 1.8, seed + 40, soft)), true, soft ? 0.5 : 0.4);
   let s = bdLn(back, INK, iw * 1.7) + bdFill(back, C.whtS) + bdFill(front, C.wht) + bdFill(front, lit.tint(), lit.ta * 0.5);
   const inner = dgInset(poly, 0.7), cx = inner.reduce((m, p) => m + p[0], 0) / inner.length, cy = inner.reduce((m, p) => m + p[1], 0) / inner.length;
   inner.forEach(([x, y], i) => { if (i % 2) return; const tx = lerp(x, cx, 0.3), ty = lerp(y, cy, 0.3); s += bdLn(`M${bdP([x, -y])} Q${bdP([(x + tx) / 2 + 0.8, -(y + ty) / 2])} ${bdP([tx, -ty])}`, C.whtS, iw * 0.65, 0.7); });
@@ -1024,7 +1034,8 @@ function dgRuff(poly, iw, C, lit, seed) {
 }
 export function dog(o = {}) {
   const k = o.k ?? 4, iw = 5 / k, pose = o.pose === "stand" ? "growl" : (o.pose ?? "lie"), lit = bdLit(o.light), t = o.t ?? 0, C = bdDogCol(), br = Math.sin(t * Math.PI * 2 / 3.0);
-  const tr = pose === "cower" ? { x: 0.32 * Math.sin(t * 61), y: 0.22 * Math.sin(t * 47 + 1) } : { x: 0, y: 0 };
+  const tm = o.tremble ?? 1, tr = pose === "cower" ? { x: 0.32 * tm * Math.sin(t * 61), y: 0.22 * tm * Math.sin(t * 47 + 1) } : { x: 0, y: 0 };   // o.tremble scales the cower shiver (default 1)
+  const brAmp = o.breath ?? 0, brS = 1 + brAmp * Math.sin(t * Math.PI * 2 * (o.breathHz ?? 0.5));   // o.breath (opt-in, e.g. 0.02): the whole body rises + falls from the floor (ribcage), o.breathHz default 0.5
   const P = {};   // pose tables (cm, y up): body parts as point lists; white patches; head details
   if (pose === "growl") {   // 4 Dec fix 11: a collie braced to attack: body 80 cm (x -43..38), shoulder 50 cm, chest low and deep, legs straight under the body, head LOW and LEVEL (skull 22 cm, muzzle a third of it, pointed), ears laid back (one torn), tail tucked
     P.torso = [[28, 50], [12, 50.5], [-6, 49.5], [-22, 48.5], [-34, 47], [-41, 42], [-43, 34], [-38, 29.5], [-28, 29], [-16, 27], [-4, 24], [10, 21.5], [24, 21], [33, 24], [38, 32], [38, 42], [34, 48]];
@@ -1085,7 +1096,7 @@ export function dog(o = {}) {
   // far legs + far ear first (a touch darker), then ONE silhouette of the near parts
   const cid2 = uid("d");
   s += bdSil(backParts, C.blkS, iw) + `<clipPath id="${cid2}">${backParts.slice(0, -1).map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${cid2})">${fs.map((p) => bdFill(sm(p, true, 0.2), C.whtS)).join("")}</g>`;
-  s += `<g transform="translate(${bdr(tr.x)} ${bdr(tr.y + breathY)})">`;
+  s += `<g transform="translate(${bdr(tr.x)} ${bdr(tr.y + breathY)})${brAmp ? ` scale(${bdr(1 + (brS - 1) * 0.4)} ${bdr(brS)})` : ""}">`;
   s += bdSil(frontParts, C.blk, iw) + clip;
   s += `<g clip-path="url(#${cid})">` + frontParts.map((d) => bdFill(d, C.blkL)).join("").replace(/<path /g, `<path transform="translate(${side * 2.2} ${-0.8})" `);
   s += whites.map((d) => bdFill(d, C.wht)).join("") + whites.map((d) => bdFill(d, C.whtS, 0.5)).join("").replace(/<path /g, `<path transform="translate(${-side * 2.6} 1)" `);
@@ -1096,7 +1107,7 @@ export function dog(o = {}) {
   s += `<g clip-path="url(#${cid})">${mk}</g>`;
   if (mouthD) s += bdFill(mouthD, mix(INK, M.chMouth, 0.55));
   // the white ruff: fringed layers over the neck and chest
-  s += dgRuff(P.ruff, iw, C, lit, pose === "growl" ? 11 : pose === "cower" ? 13 : 15);
+  s += dgRuff(P.ruff, iw, C, lit, pose === "growl" ? 11 : pose === "cower" ? 13 : 15, !!o.soft);
   // soft rope collar: a thin rope bowed round the neck over the ruff, twist ticks, a loose knot with two short ends
   { const [ca, cb] = P.collar, mid = [(ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2], dx = cb[0] - ca[0], dy = cb[1] - ca[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx < 0) { nx = -nx; ny = -ny; }
     const cc = [mid[0] + nx * 3.4, mid[1] + ny * 3.4], B = (u) => [(1 - u) ** 2 * ca[0] + 2 * (1 - u) * u * cc[0] + u * u * cb[0], (1 - u) ** 2 * ca[1] + 2 * (1 - u) * u * cc[1] + u * u * cb[1]], dd = `M${bdP([ca[0], -ca[1]])} Q${bdP([cc[0], -cc[1]])} ${bdP([cb[0], -cb[1]])}`;
@@ -1105,9 +1116,12 @@ export function dog(o = {}) {
     const kn = B(0.8), kd = `M${bdP([kn[0], -kn[1]])} q-0.6,3.4 -2.2,5.2 M${bdP([kn[0], -kn[1]])} q1.4,3.2 1.6,5.6`;
     s += bdLn(kd, INK, 1.2 + iw * 1.6) + bdLn(kd, C.rope, 1.2) + `<circle cx="${bdr(kn[0])}" cy="${bdr(-kn[1])}" r="1.7" fill="${C.rope}" stroke="${INK}" stroke-width="${bdr(iw * 0.9 * 100) / 100}"/>`; }
   // torn ear (near): over the head silhouette
-  s += bdLn(earD, INK, iw * 2) + bdFill(earD, mix(C.blk, C.blkL, 0.45)) + bdFill(earD, lit.tint(), lit.ta * 0.7) + bdLn(bdSm(dY([P.ear[1], lerp2(P.ear[1], P.ear[4], 0.5, 0.3), P.ear[4]]), false, 0.5), C.blkL, iw * 0.8, 0.6);
+  const twA = (o.ear ?? 0) * 16;   // o.ear 0..1 (opt-in): the near ear flicks up about its root (twitch)
+  s += `<g${twA ? ` transform="rotate(${bdr(-twA)} ${bdr(P.ear[0][0] - 2)} ${bdr(-P.ear[0][1] + 1)})"` : ""}>` + bdLn(earD, INK, iw * 2) + bdFill(earD, mix(C.blk, C.blkL, 0.45)) + bdFill(earD, lit.tint(), lit.ta * 0.7) + bdLn(bdSm(dY([P.ear[1], lerp2(P.ear[1], P.ear[4], 0.5, 0.3), P.ear[4]]), false, 0.5), C.blkL, iw * 0.8, 0.6) + `</g>`;
   // hackles
-  if (P.spikes.length) { const jx = pose === "cower" ? 0.22 * Math.sin(t * 53) : 0; s += bdSpikes(P.spikes.map(([x, y, l, h], i) => [x + (i % 2 ? jx : -jx), y, l, h]), iw, C.blkL, 150); }
+  if (P.spikes.length) { const jx = pose === "cower" ? 0.22 * tm * Math.sin(t * 53) : 0;
+    if (o.soft) { const sp = [[28, 29.4, 14, 2.6], [23.2, 29.3, -5, 3.4], [18.5, 29.1, 10, 2.1], [13, 28.9, -9, 3.1], [8.4, 28.5, 4, 2.4], [2.5, 28.2, -4, 2.9]]; s += bdSpikes(sp.map(([x, y, l, h], i) => [x + (i % 2 ? jx : -jx), y, l, h]), iw, C.blkL, 150, 1.45); }   // Sol P2 fix 2: six uneven rounded tufts
+    else s += bdSpikes(P.spikes.map(([x, y, l, h], i) => [x + (i % 2 ? jx : -jx), y, l, h]), iw, C.blkL, 150); }
   // face: eye, nose, mouth
   const e = P.eye, ey = -e[1];
   // the eye: 4 % of the head length, a dark iris tucked back with a thin white crescent on the cradle (front) side
@@ -1122,7 +1136,10 @@ export function dog(o = {}) {
       + bdTeeth([[65.6, -29.9, 2.4, 2.5], [70.4, -29.7, 2.8, 4.0]], iw, C.wht) + bdTeeth([[66.6, -28.5, 2.1, -2.3], [71.6, -28.2, 2.3, -3.4]], iw, C.wht)
       + bdLn(`M57,-30.4 Q65,-31.3 73,-31.2`, INK, iw * 1.0) + bdLn(`M69.4,-35.6 q2.6,-1.4 4.4,0.2 M66.2,-37.4 q2.4,-1.2 4,0 M63,-39 q2,-1 3.4,0`, INK, iw * 0.8, 0.7)
       + bdLn(`M50,-28 Q55,-27.2 57,-27`, INK, iw * 0.9);
-  } else if (pose === "cower") s += bdLn(`M60.5,-4.2 Q55,-2.6 48,-3.6`, INK, iw * 1.0);
+  } else if (pose === "cower") {
+    const lp_ = o.lip ?? 0;   // o.lip 0..1 (opt-in): the upper lip curls up over one fang on the growl
+    if (lp_ > 0.02) s += `<path d="M60.5,${bdr(-4.2 - 1.2 * lp_)} Q57,${bdr(-4.4 - 1.8 * lp_)} 51.5,${bdr(-3.6 - 0.9 * lp_)} L52,-3.4 Q57,-3.6 60.4,-4Z" fill="${C.gum}" opacity="${bdr(lp_)}"/>` + bdTeeth([[57.2, -4.1 - 1.1 * lp_, 1.8 * lp_ + 0.2, 2.3 * lp_]], iw, C.wht) + bdLn(`M60.5,${bdr(-4.2 - 1.2 * lp_)} Q57,${bdr(-4.4 - 1.8 * lp_)} 51.5,${bdr(-3.6 - 0.9 * lp_)}`, INK, iw * 1.0) + bdLn(`M60.5,-4.2 Q55,-2.6 48,-3.6`, INK, iw * 0.6, 1 - lp_);
+    else s += bdLn(`M60.5,-4.2 Q55,-2.6 48,-3.6`, INK, iw * 1.0); }
   else s += bdLn(`M66,-8 Q60,-6.2 52,-7.2`, INK, iw * 0.95);
   s += `</g>`;
   return bdW({ ...o, k, y: o.y ?? 960 }, s);
