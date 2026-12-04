@@ -171,3 +171,50 @@ const s23 = (u, x) => {
 };
 push({ id: "23", at: 61.90, end: 63.10, fn: s23, cap: null,
   cam: (u, x) => ({ z: x.K.lerp(1, 1.03, x.K.lin(u / 1.2)), cx: 540, cy: 960 - 28 * x.K.lin(u / 1.2) }) });
+
+// ====================================================================== SHOT 24   63.10-65.30  (L22; the second brick, the corner drops to 6 deg, gogo's hand slips over the edge, the claw reaches for it)
+// view bricksOut 1 -> 2 at u 1.30; the pair "hold" (rotated with the bed, 3 deg) u 0-1.30, then gogo hand_edge + the girl "held" (bed 6 deg); creature "drag" 0-1.40 at (370, 1880), "reach" 1.40-2.2 at (470, 1880)
+// creature near hand = measure().hands[2]. OPEN: the spec's reach path (520,1500) -> (330,1330) from origin (470,1880) is 61 u up; the "reach" pose's near arm tops out near y 1600 at k 9
+// (probed: w [-22,40,5] -> tip (250,1601)), so the near-arm wrist target w goes from the pose default [-22,3,5] to [-22,40,5] (E, u 1.40-2.20): the highest the rig reaches.
+const s24 = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TC = K.TC, TS = K.TS, TP = K.TP, lin = K.lin, two = u >= 1.30;
+  const r = gogoLow(K, { threat: 0.95, state: "DARK", bricksOut: two ? 2 : 1 }, T);
+  // before the drop the view's last painted course under the foot leg is cut out (clip hole, plain wall/earth from 170 px right): brick 2 is the creature's prop
+  const HX = 170, HY = 1800 - 10.5 * 7, holeD = `M${HX - 90} ${HY - 4}H${HX + 90}V1804H${HX - 90}Z`, rb = r.back;
+  if (!two) r.back = `<defs><clipPath id="hole24o"><path clip-rule="evenodd" d="M-3000 -3000H5000V5000H-3000Z ${holeD}"/></clipPath><clipPath id="hole24i"><path d="${holeD}"/></clipPath></defs><g clip-path="url(#hole24o)">${rb}</g><g clip-path="url(#hole24i)"><g transform="translate(-170 0)">${rb}</g></g>`;
+  // the people, rotated with the bed: 3 deg (bricksOut 1) -> 6 deg at the drop (ease-out 0.25 s)
+  const pi = pairStone(K, "hold", { ...HOLD, t: T, drop: 31 }), lw = lurch(u, 1.30), ang = bedAng(1) + (bedAng(2) - bedAng(1)) * lw;
+  let people;
+  if (!two) people = pi.svg + pi.stone;
+  else {
+    const gch = TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), w = E((u - 1.30) / 0.25), hold = TP.pose("gogo", "hold", T, { seatY: 99 }), edge = TP.pose("gogo", "hand_edge", T, { seatY: 99 });
+    const gp = K.mixPose(hold, edge, w); gp.expr = { ...(gp.expr ?? {}), open: 1.1, brow: 1 };
+    people = TP.drawFigure(gch, gp, { ...pi.gogoAt, only: ["far", "core"] }) + TP.drawFigure(pi.ch, pi.p, pi.girlAt) + pi.stone + TP.drawFigure(gch, gp, { ...pi.gogoAt, only: ["near"] });
+  }
+  const pair = `<g transform="rotate(${ang.toFixed(2)} ${BED_PIV[0]} ${BED_PIV[1]})">${people}</g>`;
+  const gj = TP.joints(TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), TP.pose("gogo", "hand_edge", T, { seatY: 99 }), pi.gogoAt).Jp;
+  // gogo's hand px (rotated with the bed by the angle at the end of the lurch)
+  const rr = (p, a) => { const c = Math.cos(a * PI / 180), s = Math.sin(a * PI / 180), dx = p[0] - BED_PIV[0], dy = p[1] - BED_PIV[1]; return [BED_PIV[0] + dx * c - dy * s, BED_PIV[1] + dx * s + dy * c]; };
+  const gHand = rr(gj.gripR, ang);
+  // creature
+  let cre, bxy = [170, 1800], kk = 7, brick = "";
+  const stick = u < 0.10 ? 0 : u < 0.36 ? 0.40 * lin((u - 0.10) / 0.26) : u < 0.44 ? 0.40 : 0.40 + 0.60 * lin((u - 0.44) / 0.86), back = 100 * Math.min(1, stick);
+  if (u < 1.40) {
+    const pose = u < 0.10 ? "grip" : "drag", ob = { x: 370 + back, y: 1880, k: 9, view: "side", facing: -1, wet: 1, rim: "lamp", lamp: 0.4, light: 1, owner: "tok", shadow: true };
+    const mh = TC.measure(pose, ob, T).hands, hm = [(mh[1][0] + mh[2][0]) / 2, (mh[1][1] + mh[2][1]) / 2], w = pose === "grip" ? lin(u / 0.10) : 1, rel = E((u - 1.10) / 0.2);
+    kk = K.lerp(7, 8.5, E(w)) * (1 - rel) + 7 * rel; bxy = [K.lerp(K.lerp(170, hm[0], E(w)), 688, rel), K.lerp(K.lerp(1800, hm[1] + 6, E(w)), 1800, rel)];
+    cre = TC.body(pose, { ...ob, mouth: 0, look: aim(K, pose, ob, [bxy[0], bxy[1] - 40], T) }, T);
+    brick = u < 1.30 ? TS.prop("brick", bxy[0], bxy[1], kk, { pose: rel >= 1 ? "flat" : "edge" }) : TS.prop("brick", 688, 1800, 7, { pose: "flat" });
+  } else {
+    const e = E((u - 1.40) / 0.80), ob = { x: 470, y: 1880, k: 9, view: "side", facing: -1, wet: 1, rim: "lamp", lamp: 0.4, light: 1, owner: "tok", shadow: true };
+    const w = [-22, K.lerp(3, 40, e), 5], o2 = { ...ob, mouth: 0, hands: { n: { w } } };
+    cre = TC.body("reach", { ...o2, look: aim(K, "reach", o2, gHand, T) }, T);
+    brick = TS.prop("brick", 688, 1800, 7, { pose: "flat" });
+    if (process.env.SHOT24 && u > 2.15) console.log("shot24 tip", TC.measure("reach", o2, T).hands[2].map(Math.round), "gogo hand", gHand.map(Math.round));
+  }
+  K.face(gj.head[0], gj.head[1], 90);
+  return K.page(K.compose(r, pair + brick + cre, ""));
+};
+push({ id: "24", at: 63.10, end: 65.30, fn: s24, cap: cap(420, "One... then|another."),
+  cam: (u, x) => { const b = camBox([6.4, 11.2, 1073.6, 1908.8], [100, 180, 1000, 1780], x.K.E((u - 1.5) / 0.7));
+    return { z: b.z, cx: b.cx, cy: b.cy - jolt(u, [[1.30, 16, 0.18]], [[1.48, 5, 0.30]]) }; } });
