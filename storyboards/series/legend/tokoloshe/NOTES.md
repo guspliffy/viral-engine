@@ -32,6 +32,12 @@
   and contactcheck not run. Hiss arm targets moved to [-3, 2.4, 13] / [-1, 2.4, -13]; other pose targets unchanged.
 - Still off: front view, the snout points at the lens and reads as a long face with two eyes; the head close-ups are dark (shade wedge);
   limb root ends show as round shoulder masses over the torso.
+- spec-B: SHOT-SPEC-B.md = shots 19-36 (18 story shots, 24 framings: 25, 26, 28, 29, 30, 34 split a/b), timed from the real
+  L*.words.json from 51.30; P2 19-24 = 51.30-65.30, P3 25-36 = 65.30-96.20 at 1x (89.07 posted, 1.2 s over the ~95 target:
+  4 trim candidates in its header, no story cut). MISSING: (1) gogo close hand k 20 for 26a; (2) girl seated on the bed
+  edge, feet hanging (32-34b, fallback: omit her); (3) NEST opts.stone false so the stone is not seen before 35;
+  (4-6) fallbacks noted (slap via jump, bricksOut snaps 0|1|2, pair has only flip); (7) NEW tl-* sound cues; (8) L24
+  "Gogo!" word times are an ASR miss: listen once. Not done: the helper hit the 120k cap before a re-read of the whole file.
 
 ## STATE part 4 (thread "Finish Tokoloshe sets and board", 4 Dec ~15:00-15:40 Berlin; report at 150k; PART 5 starts HERE)
 - Jonny 15:02 Berlin, card "Who should rebuild the Tokoloshe creature after two weak Sonnet rounds?" -> "Opus senior builder".
