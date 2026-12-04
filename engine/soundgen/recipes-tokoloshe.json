@@ -269,8 +269,8 @@
    "id": "tl-whoosh",
    "kind": "oneshot",
    "len": [
-    0.15,
-    1.2
+    0.1,
+    1.5
    ],
    "duration": 8,
    "tags": [
@@ -279,10 +279,11 @@
     "air"
    ],
    "prompts": [
-    "a small stone thrown fast through the air, one short air whoosh, dry, realistic, no music, no speech"
+    "a whoosh of air, a fast swish as something small is thrown past the microphone, several quick air swishes, realistic, no music, no speech"
    ],
    "seeds": [
-    9413
+    9413,
+    9441
    ],
    "gain": 0.5,
    "label": "a short air whoosh of a thrown stone"
