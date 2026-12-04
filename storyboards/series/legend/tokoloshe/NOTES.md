@@ -16,9 +16,23 @@
   eyes under the bed), no cut away. Length est. ~93 s posted.
 - Voices: read in the container (VoxCPM) -> out/legend-tokoloshe/voice (not in git; farm takes them via --extra).
 
+## HAND-OFF (build thread part 1, 4 Dec ~13:45 Berlin, context 175k: next thread starts from HERE)
+- DONE: hookcheck; voices read (33 takes, EXIT 0) -> copied to /mnt/project-files/videos/folklore-legend/tokoloshe/voice/
+  (+ READ-LOG.txt); a new container copies them to out/legend-tokoloshe/voice (no re-read). OPEN voices: Whisper misheard
+  short "Gogo" lines (L10 "Coco", L11, L24 garbage; L02 "Tokoloche"): Jonny's ear decides; if bad, re-read with a "say"
+  map ("Go-go") for L10/L11/L24 only.
+- DONE: Fable CREATURE-BRIEF.md (frog/otter/fish animal; STORY's "old wrinkled face" = toad folds under the jaw, never a
+  human face; reach 62 u toes / 72 u hop -> mattress edge 84 u on full bricks, 73 u with one brick out; beds <=110 u apart)
+  + DESIGN-PEOPLE.md (girl 138 u 1:5 cream nightdress, indigo dot pocket; gogo 158 u stooped, indigo dot doek, rose
+  nightdress, limp = greyer + one slow breath). Fable defaults: no tail, cropped hair.
+- DONE: Sol look lock round 1 on 6JGB9 (RC from this thread, pack orphan tmp-sol-tokoloshe c44a3f1) ->
+  D:\viral engine\out\sol-tokoloshe\ 5 PNG + tokoloshe-build-prompts.md. Re-run asked for images 3 + 4 in 9:16 (4 staged
+  wrong: creature mid-bed, girl at foot) -> RC may still be running; its report lands in the thread.
+- NEXT 1: fetch the 6 files (from a thread that did NOT start RC = coordinator, device_stage_files) into
+  /mnt/project-files/videos/folklore-legend/tokoloshe/design/ + storyboards/series/legend/tokoloshe/ref/ (jpg) ->
+  look card to Jonny (1* use these / 2 repaint one / 3 more). Stop RC after the fetch.
+
 ## NEXT (in order)
-1. Fable brief done -> fill SOL-LOOK-PROMPT.md -> orphan branch tmp-sol-tokoloshe -> Sol on Jonny's PC (RC, codex exec,
-   full paths + -C, no leading cd) into D:\viral engine\out\sol-tokoloshe\ -> fetch -> look card to Jonny.
 2. On look OK (same turn): DESIGN-SETS.md (Opus helper): round thatched house interior (two iron beds on bricks, enamel
    bucket + ladle, paraffin lamp, wooden shutter window, grass mat), moonlit yard + river reeds, morning light state.
 3. Builders: T1 look module, T2 sets, T3 people port (girl ~10, gogo), T4 creature (Opus senior). Max 3 at once.
