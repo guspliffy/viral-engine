@@ -1,0 +1,27 @@
+{
+ "_doc": "Cue list for cg-mix.mjs (SHOT-SPEC music + SFX plan). PART 1 sfx only so far (P2 / P3 cues: add when those parts are built). t = 1x timeline second where the sound STARTS; g = gain (1 = file peak -1 dBFS x g); loop+from/to = a bed looped between from and to. id = library id (assets/sfx/ai/<id>/<id>-01.wav, or the catalog's first file). NEW ids have no library match: file null = silent placeholder, listed by the mix.",
+ "music": [
+  { "id": "cg-m01-hook", "from": 0.00, "to": 13.31, "g": 0.45, "file": null },
+  { "id": "cg-m02-calm1", "from": 13.31, "to": 23.14, "g": 0.40, "file": null },
+  { "id": "cg-m03-swap", "from": 23.14, "to": 28.80, "g": 0.50, "file": null },
+  { "id": "cg-m04-false-hope", "from": 31.86, "to": 34.06, "g": 0.45, "file": null },
+  { "id": "cg-m05-scream", "from": 34.06, "to": 36.74, "g": 0.50, "file": null }
+ ],
+ "sfx": [
+  { "id": "campfire-crackle", "from": 0.00, "to": 36.74, "g": 0.06, "loop": true },
+  { "id": "winter-wind", "from": 7.59, "to": 9.84, "g": 0.05, "loop": true },
+  { "id": "cg-iron-ting", "t": 5.95, "g": 0.4, "file": null, "note": "NEW: a cold small iron ring, shot 2 u 1.2" },
+  { "id": "cg-cry-far", "t": 28.80, "g": 0.5, "file": null, "note": "NEW: thin infant cry outside, fades to 0.05 by 30.00 (10, 31)" },
+  { "id": "cg-scream", "t": 34.06, "g": 0.5, "file": null, "note": "NEW: hoarse infant scream 34.06-36.51, cut on the m05 HIT" },
+  { "id": "latch-click", "t": 17.54, "g": 0.3 },
+  { "id": "snuff", "t": 21.14, "g": 0.3 },
+  { "id": "bs-latch", "t": 23.44, "g": 0.7 },
+  { "id": "winter-wind", "from": 23.49, "to": 24.64, "g": 0.12, "loop": true },
+  { "id": "sit", "t": 25.14, "g": 0.5 }, { "id": "sit", "t": 25.54, "g": 0.5 }, { "id": "sit", "t": 27.04, "g": 0.5 },
+  { "id": "slowmo-air", "from": 27.80, "to": 28.80, "g": 0.5 },
+  { "id": "sit", "t": 29.80, "g": 0.3 },
+  { "id": "step-concrete", "t": 30.30, "g": 0.15 }, { "id": "step-concrete", "t": 30.55, "g": 0.15 }, { "id": "step-concrete", "t": 30.80, "g": 0.15 },
+  { "id": "latch-click", "t": 33.16, "g": 0.25 }
+ ],
+ "voiceGain": 1.0
+}

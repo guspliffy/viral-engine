@@ -22,6 +22,8 @@ with the fallback the board uses until it lands.
 | M9 | CP `held(..., { heat: step, tl })` cooling ladder | 30 | the hot scissors in her hand cool over 1.5 s by `CS.ironState(33, tl)` (red -> dull -> grey) | `hot: 1` u < 1.5, `hot: 0` after |
 | M10 | CSH hearthIron `at.coals` | 22b, 27 | screen point on the coal bed where the open scissors lie in the coals (ref 4), with `k` | `C0 = (at.hearth.x - 60, at.hearth.y + 60)`; CHECK on the still that C0 sits on the coal bed, else take the coal-bed centre |
 
+**LIB STATUS (4 Dec ~02:20 Berlin): M1-M10 ALL LANDED** (read each lib's USAGE header for the exact API; use the real API, not the fallback; M10: use `at.coals`, the C0 fallback lies below the coal bed). `fallen_back` = alias of `seated_hob`.
+
 **DIRECTOR DECISIONS (4 Dec ~02:10 Berlin):** D1 = the bonnet on the HEARTH FLOOR in 30 (CC smoke drops it there as it goes up
 the flue in 29); the cradle bedding in 30 is empty, no bonnet on it. D2 = accepted (bed u 6.0, door u 4.6). D3 = L21 true end
 2.89 s; shot 25 keeps its length (held chord tail), nothing moves. Part files: the board is split so parts build in parallel:

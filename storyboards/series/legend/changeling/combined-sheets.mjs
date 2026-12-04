@@ -56,8 +56,9 @@ FRAMES.heroIron = { label: "I9 iron: hearthIron IR heat 28, mother seated on the
     people: () => mom("seated_hob", "IR", { x: 880, y: 1470, u })
       + CC.changeling({ x: 150, y: 1195, k: ccK(u), pose: "crawl", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: T, ...cr }) }).svg; } };
 FRAMES.heroStep = { label: "I10 step: doorstep DS dawn, real baby on a pillow, the mother's hand to its hand", ref: "changeling-5-step.jpg", f: () =>
-  outView(CSO.doorstep, {}, { people: (r) => CP.pillow() + CP.baby({ x: 237, y: 1250, k: 3, rot: -90, wrap: "loose", reach: 1, reachTo: [512, 1085], faceTurn: [0.5, -0.8], eyes: "open", look: [0.4, -0.8], bonnet: false, light: "dawn", t: T })
-    + CP.handDown({ light: "DS" }) }) };
+  outView(CSO.doorstep, {}, { people: (r) => CP.pillow({ x0: 18, y0: 1290, x1: 285, y1: 1490 })
+    + CP.baby({ x: 262, y: 1252, k: 3.3, rot: -90, headRot: 55, wrap: "loose", reach: 1, reachTo: [546, 1104], bw: 0.67, bl: 0.67, bx: -30, stripeY: 141, armS: [-6, 52], faceTurn: [0.5, -0.6], eyes: "open", look: [0.5, -0.7], bonnet: false, light: "dawn", t: T })
+    + CP.handDown({ light: "DS", top: [845, 955], cuff: [735, 722], cuffW: 100, cuffLen: 38, tip: [528, 1100] }) }) };
 // ---- states (8 story frames)
 FRAMES.s04 = { label: "shot 4 chairWide EM: mother mends, real baby in cradle", f: () => {
   const at = CS.view("chairWide", T, { light: "EM" }).at, ch = at.chair, c = at.cradle;
