@@ -109,5 +109,23 @@ const s4a = (u, x) => {
   const hand = vis > 0 ? TC.hand(w, hst, T) : "";
   return K.page(r.back + r.moon + head + stone + hand + r.front + r.light + K.fin());
 };
-push({ id: "4a", at: 8.10, end: 10.80, fn: s4a, cap: cap(1690, "It swallows a stone|and vanishes."),
+push({ id: "4a", at: 8.10, end: 10.80, fn: s4a, cap: cap(1690, "It swallows a stone|and vanishes.|Whoever it reaches...|never wakes up."),
   cam: (u) => ({ z: 1.00 + 0.10 * u / 2.70, cx: 640, cy: 900 + 60 * u / 2.70 }) });
+
+// ====================================================================== SHOT 4b   10.80-13.80  (TS FRAME0 NIGHT .6: foot pulled up; drops from empty air; wet marks climb toward her)
+const MARK0 = [330, 1000], MARK1 = [820, 860];   // spec: 6 marks, one per 0.45 s from 10.80, (330,1000) -> (820,860); M1 fallback = TC.prints rotated -90 (claws up), squash 1, k 9.3
+const s4b = (u, x) => {
+  const { K } = x, T = x.t, TC = K.TC;
+  const f = K.frame0Parts({ threat: 0.6, noArm: true, quiet: true }), p = footPose(K, 1, T);
+  K.LK.mood(0.6); TC.resetIds();
+  const G = K.TP.drawFigure(f.ch, p, f.at);
+  const drops = TC.body("crouch", { x: 330, y: 1700, k: 9.3, view: "side", facing: 1, vis: 0, wet: 1 }, T);
+  const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.45 * i), n = born.filter((b) => b <= T).length;
+  const pts = born.map((_, i) => [K.lerp(MARK0[0], MARK1[0], i / 5), K.lerp(MARK0[1], MARK1[1], i / 5), -90]);
+  const marks = n ? TC.prints({ pts: pts.slice(0, n), k: 9.3, squash: 1, born: born.slice(0, n), drag: false }, T) : "";
+  faceOf(K, f.ch, p, f.at);
+  return K.page(f.r.back + f.r.moon + G + f.r.front + K.clip("clhang4", [0, 960, 1080, 1500], G) + marks + drops + f.r.light + K.fin());
+};
+push({ id: "4b", at: 10.80, end: 13.80, fn: s4b, cap: cap(1690),
+  cam: (u, x) => u < 2.40 ? { z: 1.60 - 0.15 * x.K.lin(u / 2.40), cx: 330 + 490 * x.K.lin(u / 2.40), cy: 1000 - 120 * x.K.lin(u / 2.40) }
+    : { z: 1.45 + 0.07 * (u - 2.40) / 0.60, cx: 820, cy: 880 } });
