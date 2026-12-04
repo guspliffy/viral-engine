@@ -48,6 +48,8 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   `no-long-wait` hook refuses it.
 - Context cap: when the agent-context note says you passed 120k, finish the item you are on and report (each item
   PASS or OPEN, how far you got). The director gives the rest to a fresh builder with your report.
+  At 160k every tool call is denied except a plain `git add`/`git commit` (cost.md "Make the caps real"): commit,
+  then answer with the report.
 - Images: open each sheet or strip once per batch; after a fix, open only the sheet of the item that changed.
 - Fix lists (Changeling, 4 Dec 2026): after each item, `node tools/svg2d/solcheck.mjs <list.md> --board <board.mjs> <dir>
   --before <the draft Sol saw> --only <n>` and open that one sheet (WAS row over NOW row, NOW from your edit). PASS only
