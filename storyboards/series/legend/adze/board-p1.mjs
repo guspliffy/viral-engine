@@ -26,16 +26,21 @@ export function shots(K) {
     const tail = L.tr([[0, 1], [0.85, 1.05], [2.05, 0.96], [3.4, 1]], uu), press = uu >= 0.5;
     const mw = press ? lerp(215, 170, seg(uu, 0.85, 1.4)) : 170, sz = mw / (49 / 220) / (press ? 1.16 : 1), fc = lerp(1032, 892, seg(uu, 0, 0.5)), sc = lerp(0.95, 1, seg(uu, 0, 0.5));   // Director: maskW 170 at rest, 215 pressed (0.5-0.85 s), halo 0 (the glow is the saturated disc inside the glass)
     const jar = (part) => AS.prop("jar", jo[0], jo[1], jk, { state: "clear", glow: 1, grass: true, cord: true, part }, tt);
-    K.face(r, r.px([540, 892]), 60 / r.base.z);
+    K.face(r, r.px([540, 953]), 51 / r.base.z);
     const f = K.fly(r, [540, fc - 61 * (sz * sc / 220)], { size: sz * sc, maskW: mw * sc * tail, face: press ? "press" : "watch", wings: 1, halo: 0, pulse, wing: 0.1, drift: [[0, 0, 0, 0], [0.85, 2, -4, 1.2], [1.7, -2, 3, -1.2], [2.55, 2, -3, 1], [3.4, 0, 0, 0]] });
     const gc = r.px([540, fc - 30]), gw = r.sz(1) , M = LK.M;   // the glow inside the glass: ONE saturated #A3BD45 disc + a wider ring, on the glass, behind the mask
     const glowD = `<g style="mix-blend-mode:normal"><circle cx="${gc[0].toFixed(1)}" cy="${gc[1].toFixed(1)}" r="${(300 * gw).toFixed(1)}" fill="${M.glowDisk}" opacity=".28"/><circle cx="${gc[0].toFixed(1)}" cy="${gc[1].toFixed(1)}" r="${(215 * gw).toFixed(1)}" fill="${M.glowDisk}" opacity=".9"/><circle cx="${gc[0].toFixed(1)}" cy="${gc[1].toFixed(1)}" r="${(150 * gw).toFixed(1)}" fill="${M.glow}" opacity=".6"/></g>`;
-    // the child's hand + sleeve at the lower left: the hand is the readable thing, the rest of her is out of frame
-    const cp = r.px([660, 1770]), kid = AP.drawFigure(AP.sister({ light: "GLOW", t: tt }), P("sister", "lying_asleep", tt), { x: cp[0], y: cp[1], u: r.sz(8), yaw: 10, rot: -90, owner: "sister" });
+    // SOL-P1 item 1: the child's hand is NEARER the camera than the jar (u 1.25 x the jar's, lower left, the sleeve runs off the frame edge); the jar + all that is in it is drawn 15 % smaller about its base
+    const kch = AP.sister({ light: "GLOW", t: tt }), kpose = P("sister", "lying_asleep", tt), ku = r.sz(54), g0 = K.quiet(() => AP.joints(kch, kpose, { x: 0, y: 0, u: ku, yaw: 10, rot: -90, owner: "sister" }).Jp.gripL), gt = r.px([230, 1760]);
+    const kid = AP.drawFigure(kch, kpose, { x: gt[0] - g0[0], y: gt[1] - g0[1], u: ku, yaw: 10, rot: -90, owner: "sister" });
+    const sj = (svg) => `<g transform="translate(${jo[0].toFixed(1)},${jo[1].toFixed(1)}) scale(0.85) translate(${(-jo[0]).toFixed(1)},${(-jo[1]).toFixed(1)})">${svg}</g>`;
+    // SOL-P1 item 2: the fly (legs, wings, antennae) is clipped to the inner glass: nothing crosses the glass edge
+    const gP = [[-6.1, -15.4], [6.1, -15.4], [6.4, -12.5], [6.4, -3], [5.3, -0.9], [-5.3, -0.9], [-6.4, -3], [-6.4, -12.5]].map(([a, b]) => `${(jo[0] + a * jk).toFixed(1)},${(jo[1] + b * jk).toFixed(1)}`).join("L");
+    const glass = `<clipPath id="f0glass"><path d="M${gP}Z"/></clipPath>`;
     let seam = ""; if (!close) { const o = 0.1 * (1 + 0.0 * uu), sx = 30 + 4 * Math.sin(Math.PI * clamp(tt / T)); seam = `<path d="M0,0 L${sx.toFixed(1)},0 C${(sx + 6).toFixed(1)},600 ${(sx - 8).toFixed(1)},1300 ${(sx - 2).toFixed(1)},1920 L0,1920Z" fill="${M.net}" opacity="${o}"/><path d="M${sx.toFixed(1)},0 C${(sx + 6).toFixed(1)},600 ${(sx - 8).toFixed(1)},1300 ${(sx - 2).toFixed(1)},1920" fill="none" stroke="${M.netFold}" stroke-width="2" opacity=".2"/>`; }
     let refl = ""; if (close) { const A = (x0, y0, w, h, a) => `<path d="M${x0},${y0} l${w},0 l${-w * 0.35},${h} l${-w},0Z" fill="${M.jarChip}" opacity="${a}"/>`; refl = A(150, 330, 64, 760, 0.34) + A(238, 420, 20, 620, 0.3) + A(860, 560, 44, 540, 0.26); }
     const pc = r.px([540, 1318]), pw = r.sz(1), pool = `<ellipse cx="${pc[0].toFixed(1)}" cy="${pc[1].toFixed(1)}" rx="${(560 * pw * (1 + 0.04 * pulse)).toFixed(1)}" ry="${(150 * pw * (1 + 0.04 * pulse)).toFixed(1)}" fill="${M.glowMacro}" opacity=".62"/><ellipse cx="${pc[0].toFixed(1)}" cy="${pc[1].toFixed(1)}" rx="${(380 * pw).toFixed(1)}" ry="${(100 * pw).toFixed(1)}" fill="${M.glow}" opacity=".35"/>`;   // the flat green-gold pool on the clay round the jar base (the lib's screen-blend pool went grey on the violet floor)
-    return r.back + r.wrap(pool + kid + jar("back") + glowD + f + jar("front")) + refl + seam + r.front + r.light;
+    return r.back + r.wrap(sj(pool + jar("back") + glowD + glass + `<g clip-path="url(#f0glass)">${f}</g>` + jar("front")) + kid) + refl + seam + r.front + r.light;
   };
   add("1", () => 0, (u, x) => f0(u, x, false));
   add("1b", () => 1.6, (u, x) => f0(u, x, true));
@@ -88,18 +93,21 @@ export function shots(K) {
     const pose = P("boy", "lying_eyes", tt, { noBlink: true, expr: uu < 0.4 ? { shut: true } : { open: seg(uu, 0.4, 0.7), brow: 0.55, look: lerp(0.5, -0.3, seg(uu, 0.7, 1.6)), part: 0.3 } });
     if (uu >= 0.7) pose.breath = 0.5;
     pose.hands = { ...pose.hands, L: { ...pose.hands.L, elbow: 1 } };   // FIX-P1-1 item 9: armcheck ELBOW_UP: the elbow bends down over the cloth (not up past the shoulder)
-    const b = K.lie(AP.boy({ light: "GLOW", lampSide: 1, t: tt }), pose, r, [35, 45, 12], [35, 180, 4]);
+    // SOL-P1 item 3: the figure lies rot -90, so the lit edge (lampSide -1) is the screen TOP, the side the glow is on (it sits above him all through the shot); the rim + tint fade in with the glow's nearness (its x against his head x): an unlit twin underneath, the lit one over it at alpha
+    const b = K.lie(AP.boy({ light: "NIGHT", lampSide: -1, t: tt }), pose, r, [35, 45, 12], [35, 180, 4]);
+    const lit = AP.drawFigure(AP.boy({ light: "GLOW", lampSide: -1, t: tt }), pose, b.at), near = 1 - clamp(Math.abs(gx - b.head[0]) / 800), la = lerp(0.25, 1, E01(near));
     K.face(r, b.head, 7 * b.at.u);
-    return r.back + r.wrap(b.svg) + r.front + r.light;
+    return r.back + r.wrap(b.svg + `<g opacity="${la.toFixed(3)}">${lit}</g>`) + r.front + r.light;
   }, { capY: 1700 });
 
   // ================================================================ 4  his view: the fly crosses the room to the bowl
   add("4", () => LN("L04").at - 0.2, (u, x) => {
     const tt = x.tt, k = x.d / 3.0, uu = u / k, Z = K.push(1.0, 1.08, u, x.d, [334, 1300]);
-    const fp = L.tr([[0, [200, 620], "inOut"], [1.2, [90, 1180], "inOut"], [2.4, [334, 1240], "inOut"]], uu);
+    // SOL-P1 item 4: one continuous path 4 -> 5 -> 6: here it drifts toward the bowl (334, 1311) and stops ~150 px short (190, 1235), hovering; no settle over the oil
+    const fp0 = L.tr([[0, [200, 620], "inOut"], [1.2, [100, 1000], "inOut"], [2.6, [190, 1235], "inOut"]], uu), hv = seg(uu, 2.2, 2.8), fp = [fp0[0] + 7 * Math.sin(TAU * 0.9 * uu) * hv, fp0[1] + 9 * Math.sin(TAU * 0.7 * uu) * hv];
     const bp = Math.max(...[0, 1, 2, 3, 4, 5].map((i) => tent(tt, x.at + i * 0.75, 0.25)));   // calm bell clock: the glow swells with each tick
     const r = K.room("wide", tt, { light: "LAMP", threat: -0.25, flame: 0.45, glow: { x: fp[0], y: fp[1], r: 50 * (1 + 0.3 * bp) }, net: "whole", bowl: 1, coconut: "whole" }, Z);
-    const f = K.fly(r, fp, { size: 50, pulse: bp, face: "watch", look: uu >= 1.6 ? [334, 1335] : undefined, wing: uu < 2.4 ? 0.6 : 0 });
+    const f = K.fly(r, fp, { size: 50, pulse: bp, face: "watch", look: uu >= 1.6 ? [334, 1311] : undefined, wing: uu < 2.6 ? 0.6 : 0.25 });
     return r.back + r.wrap(f) + r.front + r.light;
   });
 
@@ -110,10 +118,10 @@ export function shots(K) {
     const jg = 0.4 * tent(uu, 0.9, 1.0);
     const r = K.room("J5", tt, { light: "LAMP", threat: -0.2, flame: 0.45, glow: { x: fp[0], y: fp[1], r: 220 }, net: "whole" }, Z);
     mood(-0.2);
-    const jp = K.P(r, [45, 60, 0]), curl = u >= nv ? 4 : 0;
+    const jp = K.P(r, [45, 60, 0]), curl = u >= nv ? 4 : 0, L5 = [250, 1790];
     const pose = P("boy", "lying_eyes", tt, { noBlink: true, expr: { open: 1, brow: 0.55, look: u >= nv ? -0.7 : lerp(0.4, -0.4, seg(uu, 0.6, 2.4)), lookY: u >= nv ? 0.6 : 0, part: 0.3 } });
     pose.blink = tent(uu, 0.3, 0.12); pose.breath = 0.5 + 0.2 * Math.sin(TAU * tt * 0.25);
-    pose.hands = { ...pose.hands, L: { ...pose.hands.L, elbow: 1 }, R: { px: [jp.x + 9 * jp.s - curl, jp.y - 5 * jp.s], pose: "open" } };
+    pose.hands = { ...pose.hands, L: { px: r.px([L5[0], L5[1]]), pose: "open", elbow: 1 }, R: { px: [jp.x + 9 * jp.s - curl, jp.y - 5 * jp.s], pose: "open" } };   // SOL-P1 item 5: the near arm relaxed along the mat, the hand open inside the frame (lower left of the jar), not the stiff right angle out of frame
     const b = K.lie(AP.boy({ light: "LAMP", lampSide: 1, t: tt }), pose, r, [35, 45, 12], [35, 180, 4]);
     const jar = AS.prop("jar", jp.x - 75, jp.y + 10, jp.s, { state: "clear", glow: jg, grass: true, cord: true }, tt);   // FIX-P1-1 item 6: the jar 75 px left of the plan point so it clears his chin; his open hand stays at the plan point, visible right of it
     K.face(r, b.head, 7 * b.at.u);
@@ -124,11 +132,15 @@ export function shots(K) {
   // ================================================================ 6  HOPE: it drinks the oil
   add("6", () => LN("L06").at - 0.2, (u, x) => {
     const tt = x.tt, k = x.d / 1.7, uu = u / k, Z = K.push(1.0, 1.04, u, x.d, [300, 1150]);
-    const drop = E01(uu / 0.5), fp = px([300, 980], [270, 1150], drop), oil = lerp(1, 0.85, seg(uu, 0.5, 1.7));
+    const drop = E01(uu / 0.5), oil = lerp(1, 0.85, seg(uu, 0.5, 1.7)), size = 140, dr = 25 * seg(uu, 0.7, 1.0);
     const sip = Math.max(...[0.6, 1.0, 1.4].map((a) => tent(uu, a, 0.4)));
+    // SOL-P1 item 6: it lands ON the oil: the tail's lowest point (98/220 of the box below its centre) rests on the oil surface (= the rim ellipse centre - 2 px, sinking with the oil), over the bowl's centre; the bowl's FRONT half is drawn again over it, so the fly stands behind the front rim
+    const r0 = K.room("B6", tt, { light: "LAMP", threat: -0.3, flame: 0.45, bowl: oil, coconut: "whole" }, Z), bw = r0.at.bowl;
+    const ys = bw.y - 7.3 * bw.k - 2 + (1 - oil) * 0.6 * bw.k, land = [bw.x, ys - 98 * (size / 220) * Math.cos(dr * Math.PI / 180)], fp = px(r0.px([300, 980]), land, drop);
     const r = K.room("B6", tt, { light: "LAMP", threat: -0.3, flame: 0.45, glow: { x: fp[0], y: fp[1], r: 140 }, bowl: oil, coconut: "whole" }, Z);
-    const f = K.fly(r, fp, { size: 140, face: "watch", wing: uu < 0.5 ? 0.3 : 0.1, pulse: sip, drift: [[0, 0, 0, 0], [0.5, 0, 0, 0], [0.9, 0, 6, 40], [1.7, 0, 6, 40]].map((q) => q) });
-    return r.back + r.wrap(f) + r.front + r.light;
+    const f = K.fly(r, fp, { size, face: "watch", wing: uu < 0.5 ? 0.3 : 0.1, pulse: sip, drift: [[0, 0, 0, 0], [0.7, 0, 0, 0], [1.0, 0, 0, dr], [1.7, 0, 0, dr]] });
+    const front = `<clipPath id="b6front"><rect x="${(bw.x - 14 * bw.k).toFixed(1)}" y="${(bw.y - 7.3 * bw.k).toFixed(1)}" width="${(28 * bw.k).toFixed(1)}" height="${(9 * bw.k).toFixed(1)}"/></clipPath><g clip-path="url(#b6front)">${AS.prop("bowl", bw.x, bw.y, bw.k, { oil }, tt)}</g>`;
+    return r.back + r.wrap(f + front) + r.front + r.light;
   });
 
   // ================================================================ 6b  relief
@@ -149,8 +161,10 @@ export function shots(K) {
     const tt = x.tt, Z = K.push(1.0, 1.06, u, x.d, [380, 1073]);
     const r = K.room("H7", tt, { light: "LAMP", threat: 0, flame: 0.45, net: "whole", hole: 1 }, Z);
     mood(0);
-    const h = r.at.hole, curl = 3 * tent(u, 0.3, 0.4);
-    const pose = P("sister", "lying_finger", tt, { noBlink: true }); pose.hands = { ...pose.hands, L: { px: [h.x + 4 + curl, h.y + curl], pose: "point", elbow: 1 } };
+    // SOL-P1 item 7: she breathes (the chest rises ~1 u at 0.25 Hz: pose.breath 0..5 drives the chest width + neck rise), her finger tip wiggles ONCE in the hole (u 0.35-0.85), the other hand twitches once (u 0.8-1.0); no blink (asleep)
+    const h = r.at.hole, wig = tent(u, 0.35, 0.5) * Math.sin(TAU * (u - 0.35) / 0.5), tw = tent(u, 0.8, 0.2);
+    const pose = P("sister", "lying_finger", tt, { noBlink: true }); pose.hands = { ...pose.hands, R: { ...pose.hands.R, at: [pose.hands.R.at[0] + 1.5 * tw, pose.hands.R.at[1] + 1.0 * tw, pose.hands.R.at[2]] }, L: { px: [h.x + 4 + 3 * wig, h.y + 1.5 * Math.abs(wig)], pose: "point", elbow: 1 } };
+    pose.breath = 2.5 + 2.5 * Math.sin(TAU * 0.25 * tt);
     const s = K.lie(AP.sister({ light: "LAMP", lampSide: 1, t: tt }), pose, r, [100, 108, 10], [98, 212, 4]);
     K.face(r, s.head, 7 * s.at.u);
     return r.back + r.wrap(s.svg) + r.front + r.light;
@@ -161,24 +175,43 @@ export function shots(K) {
     const tt = x.tt, all = WD("L07", "all") - x.at, br = WD("L07", "breath") - x.at, brE = WE("L07", "breath") - x.at;
     const g = seg(u, all, all + 1.0), Z = K.push(1.0, 1.12, u - all, 1.0, [270, 1100]), z0 = u < all ? { zoom: 1, dx: 0, dy: 0 } : Z;
     const size = lerp(140, 280, g), oil = lerp(0.85, 0, g), fl = lerp(0.45, 0.35, g), fp = [270, lerp(1090, 1010, g)], turn = seg(u, brE, brE + 0.8);
-    const r = K.room("B6", tt, { light: "GLOW", threat: 0.35, flame: fl, glow: { x: fp[0], y: fp[1], r: lerp(140, 280, g) }, bowl: oil, coconut: u >= br ? "cracked" : "whole" }, z0);
+    // SOL-P1 item 8: the coconut cracks over 0.25 s (a crack line grows on the whole nut), then the halves part 0 -> 6 px and tip 8 deg, eased (0.4 s), then the lib's cracked nut fades in over 0.2 s (no one-frame pop)
+    const co = { zoom: 1, dx: 0, dy: 0 }, ro = { light: "GLOW", threat: 0.35, flame: fl, glow: { x: fp[0], y: fp[1], r: lerp(140, 280, g) }, bowl: oil }, cu = u - br;
+    const r = K.room("B6", tt, { ...ro, coconut: cu >= 0 ? false : "whole" }, z0);
+    let nut = "";
+    if (cu >= 0) {
+      const cb = K.room("B6", tt, { ...ro, coconut: "whole" }, co).at.coconut, cx = cb.x, k = cb.k, M = LK.M, ap = seg(cu, 0.25, 0.65), cr = seg(cu, 0, 0.25), cf = seg(cu, 0.45, 0.65);
+      const whole = AS.prop("coconut", cx, cb.y, k, { state: "whole" }, tt), cracked = AS.prop("coconut", cx, cb.y, k, { state: "cracked" }, tt);
+      const half = (sg, id) => `<clipPath id="${id}"><rect x="${(sg < 0 ? cx - 14 * k : cx).toFixed(1)}" y="${(cb.y - 14 * k).toFixed(1)}" width="${(14 * k).toFixed(1)}" height="${(16 * k).toFixed(1)}"/></clipPath><g transform="rotate(${(sg * 8 * ap).toFixed(2)} ${(cx + sg * 5 * k).toFixed(1)} ${cb.y.toFixed(1)}) translate(${(sg * 3 * ap).toFixed(2)},0)"><g clip-path="url(#${id})">${whole}</g></g>`;
+      const zig = [[0, -11.2], [-0.8, -8.6], [0.9, -6.4], [-0.7, -4.2], [0.5, -2.2], [0, -0.2]].map(([a, b]) => [cx + a * k, cb.y + b * k]), nz = Math.max(1, Math.ceil(cr * (zig.length - 1)));
+      const pts = zig.slice(0, nz + 1).map((q, i) => (i === nz ? [zig[nz - 1][0] + (q[0] - zig[nz - 1][0]) * (cr * (zig.length - 1) - (nz - 1)), zig[nz - 1][1] + (q[1] - zig[nz - 1][1]) * (cr * (zig.length - 1) - (nz - 1))] : q));
+      const crack = `<path d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}" fill="none" stroke="${M.huskL}" stroke-width="${Math.max(2, 0.3 * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const gap = `<rect x="${(cx - 1.5 * ap * 3).toFixed(1)}" y="${(cb.y - 11 * k).toFixed(1)}" width="${(6 * ap).toFixed(1)}" height="${(11 * k).toFixed(1)}" fill="${M.meatT}"/>`;
+      nut = cu < 0.25 ? whole + crack : (cf < 1 ? `<g opacity="${(1 - cf).toFixed(2)}">${gap + half(-1, "cwl") + half(1, "cwr")}</g>` : "") + (cf > 0 ? `<g opacity="${cf.toFixed(2)}">${cracked}</g>` : "");
+      const bw = r.at.bowl; nut += AS.prop("bowl", bw.x, bw.y, bw.k, { oil }, tt);   // the bowl stands in front of the nut
+    }
     const f = K.fly(r, fp, { size, face: "watch", look: turn > 0.05 ? px([270, 1090], [0, 900], 1) : undefined, wing: u < all ? 0.1 : 0.5, halo: 1 });
-    return r.back + r.wrap(f) + r.front + r.light;
+    return r.back + r.wrap(nut + f) + r.front + r.light;
   });
 
   // ================================================================ 9  it finds the hole and squeezes in
   add("9", () => LN("L08").at - 0.2, (u, x) => {
     const tt = x.tt, k = x.d / 3.0, uu = u / k, Z = K.push(1.0, 1.08, u, x.d, [380, 1073]);
-    const hole = [380, 1073], sq = seg(uu, 1.4, 2.3);
-    const fp = uu < 0.6 ? px([1140, 760], [430, 1000], E01(uu / 0.6)) : uu < 1.4 ? [430, 1000] : uu < 2.3 ? px([430, 1000], hole, sq) : px(hole, [760, 1300], seg(uu, 2.3, 3.0));
-    const size = uu < 1.4 ? 280 : lerp(280, 160, sq), sx = uu >= 1.4 && uu < 2.3 ? lerp(1, 0.5, Math.sin(Math.PI * sq)) : 1;
-    const r = K.room("H7", tt, { light: "GLOW", threat: 0.45, glow: { x: fp[0], y: fp[1], r: uu > 1.85 ? 300 : 300 }, net: "whole", hole: 1, vo: { F: 1100 } }, Z);
+    const o9 = { light: "GLOW", threat: 0.45, net: "whole", hole: 1, vo: { F: 1100 } }, h = K.room("H7", tt, o9, Z).at.hole, hole = [h.x, h.y];   // SOL-P1 item 9: the fly's path ends AT the net's own hole (r.at.hole), not a spec px
+    const sch = AP.sister({ light: "GLOW", lampSide: 1, t: tt }), pf = P("sister", "lying_finger", tt, { noBlink: true });
+    const s0 = K.lie(sch, pf, K.room("H7", tt, o9, Z), [100, 108, 10], [98, 212, 4], {}), J0 = K.quiet(() => AP.joints(sch, pf, s0.at).Jp), gd = J0.gripL, neck = J0.neck;
+    // SOL-P1 item 10: the shot ends with the fly through the hole, 40 px above her neck (shot 10 starts there); item 11: her hand ends in the lying_finger pose's own place, the pose shot 10 keeps
+    const sq = seg(uu, 1.4, 2.3), out = seg(uu, 2.3, 3.0), end = [neck[0], neck[1] - 40];
+    const fp = uu < 0.6 ? px([1140, 760], [430, 1000], E01(uu / 0.6)) : uu < 1.4 ? [430, 1000] : uu < 2.3 ? px([430, 1000], hole, sq) : px(hole, end, out);
+    const size = uu < 1.4 ? 280 : uu < 2.3 ? lerp(280, 70, sq) : lerp(70, 150, out), sx = uu >= 1.4 && uu < 2.3 ? lerp(1, 0.5, Math.sin(Math.PI * sq)) : 1;
+    const r = K.room("H7", tt, { ...o9, glow: { x: fp[0], y: fp[1], r: Math.max(90, size * 1.1) } }, Z);
     mood(0.45);
-    const h = r.at.hole, sink = seg(u, 0.8 * k, 1.2 * k);
-    const pose = P("sister", "lying_finger", tt, { noBlink: true }); pose.hands = { ...pose.hands, L: { px: [h.x + 4, h.y + 28 * sink], pose: "point", elbow: 1 } };
-    const s = K.lie(AP.sister({ light: "GLOW", lampSide: 1, t: tt }), pose, r, [100, 108, 10], [98, 212, 4], {});
+    const sink = seg(u, 0.8 * k, 1.2 * k);
+    const pose = P("sister", "lying_finger", tt, { noBlink: true }); pose.hands = { ...pose.hands, L: { px: px([h.x + 4, h.y], gd, sink), pose: "point", elbow: 1 } };
+    const sv = AP.drawFigure(sch, pose, s0.at);
     const c = r.px(fp), f = `<g transform="translate(${c[0].toFixed(1)},${c[1].toFixed(1)}) scale(${sx.toFixed(2)},1) translate(${(-c[0]).toFixed(1)},${(-c[1]).toFixed(1)})">${K.fly(r, fp, { size, face: "watch", wing: 0.3 })}</g>`;
-    return r.back + r.wrap(uu < 1.85 ? s.svg : s.svg + f) + r.front + (uu < 1.85 ? r.wrap(f) : "") + r.light;
+    const ring = `<ellipse cx="${r.px(hole)[0].toFixed(1)}" cy="${r.px(hole)[1].toFixed(1)}" rx="${r.sz(34).toFixed(1)}" ry="${r.sz(30).toFixed(1)}" fill="${LK.M.wallBack}" fill-opacity=".35" stroke="${LK.M.netFold}" stroke-width="${r.sz(3).toFixed(1)}" stroke-dasharray="${r.sz(9).toFixed(1)} ${r.sz(4).toFixed(1)}"/>`;   // item 9: the hole as a torn, readable ring on the veil
+    return r.back + r.wrap(uu < 1.85 ? sv : sv + f) + r.front + r.wrap(ring) + (uu < 1.85 ? r.wrap(f) : "") + r.light;
   });
 
   // ================================================================ 10  I3: it lands on her neck and glows red
@@ -186,25 +219,34 @@ export function shots(K) {
     const tt = x.tt, k = x.d / 3.0, uu = u / k, red = WD("L09", "red"), landed = 1.0 * k, Z = K.push(1.0, 1.10, u, x.d, [593, 970]);
     // FIX-P1-1 item 7: skinCool 0 -> .7 over the whole line (L09 30.4-33.2: grey before the shot ends), the ONE round mark from red + .15 s, the mood ramps over the 0.4 s of the red (no 32.83 s pop), the red pool is the flat #F04E40 disc (glowAt)
     const sRed = Math.max(0, tt - red), feed = seg(sRed, 0, 0.4), isRed = sRed > 0.2, sc = 0.7 * seg(tt, LN("L09").at, LN("L09").end), mk = tt >= red + 0.15 ? 1 : 0;
-    const light = isRed ? "FEED" : "GLOW", neck = [593, 970];
+    // SOL-P1 item 12: the GLOW -> FEED light switch (it popped at red + .2 s: wall + floor brighter and bluer in one frame) is a cross-fade over 0.5 s (red + .1 .. red + .6) of the room, the figure and its rim; the floor shadow is in both states, so it stays
+    const a12 = seg(tt, red + 0.1, red + 0.6), neck = [593, 970];
     const fp = px([700, 700], [neck[0], neck[1] - 30], E01(u / landed));
-    const r = K.room("K10", tt, { light, glow: { x: fp[0], y: fp[1], r: 220 }, pool: false, net: false }, Z);
+    const ro = { glow: { x: fp[0], y: fp[1], r: 220 }, pool: false, net: false };
+    const rG = K.room("K10", tt, { light: "GLOW", ...ro }, Z), rF = a12 > 0 ? K.room("K10", tt, { light: "FEED", ...ro }, Z) : null, r = a12 >= 1 ? rF : rG;
+    const sfx = (svg) => { const ids = new Set([...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])); return svg.replace(/ id="([^"]+)"/g, (m, i) => ` id="${i}_F"`).replace(/url\(#([^)]+)\)/g, (m, i) => ids.has(i) ? `url(#${i}_F)` : m); };
+    const roomBack = a12 > 0 && a12 < 1 ? rG.back + `<g opacity="${a12.toFixed(3)}">${sfx(rF.back)}</g>` : r.back, roomLight = a12 >= 0.5 ? rF.light : rG.light;
     mood(lerp(0.1, 1, feed));
-    const s = K.lie(AP.sister({ light, skinCool: sc, mark: mk, t: tt }), P("sister", "lying_cool", tt), r, [100, 108, 10], [98, 212, 4]);
-    const nk = K.quiet(() => AP.joints(AP.sister({ light, skinCool: sc, mark: mk, t: tt }), P("sister", "lying_cool", tt), s.at).Jp.neck), nkS = [nk[0] * r.base.z + r.base.tx - 15, nk[1] * r.base.z + r.base.ty - 50], fp2 = px([700, 700], nkS, E01(u / landed));
+    const p10 = P("sister", "lying_finger", tt, { noBlink: true });   // SOL-P1 item 11: the same pose as shot 9 (lying_finger: the hand by her forehead), not the lying_cool chest hand
+    const light = a12 >= 1 ? "FEED" : "GLOW", s = K.lie(AP.sister({ light, skinCool: sc, mark: mk, t: tt }), p10, r, [100, 108, 10], [98, 212, 4]);
+    const sFeed = a12 > 0 && a12 < 1 ? `<g opacity="${a12.toFixed(3)}">${AP.drawFigure(AP.sister({ light: "FEED", skinCool: sc, mark: mk, t: tt }), p10, s.at)}</g>` : "";
+    const nk = K.quiet(() => AP.joints(AP.sister({ light, skinCool: sc, mark: mk, t: tt }), p10, s.at).Jp.neck), nkS = [nk[0] * r.base.z + r.base.tx - 15, nk[1] * r.base.z + r.base.ty - 50], fp2 = px([nkS[0], nkS[1] - 40], nkS, E01(u / landed));   // SOL-P1 item 10: it starts 40 px above where it lands (where shot 9 left it)
+    const mq = [[5, 90, 1], [125, 90, 1], [125, 220, 1], [5, 220, 1]].map((q) => { const o = r.cam.project([q[0], q[1], 0]); return [o.x, o.y]; }), mat = AS.mat(mq, { far: false, seed: 9 });   // item 11: the same mat under her as in shot 9 (the lib drops it when a corner is behind the lens: only the visible part is drawn)
     K.face(r, s.head, 7 * s.at.u);
     const pl = isRed && sRed > 0.4 ? 0.9 + 0.1 * Math.sin(TAU * 1.2 * tt) : 1;
     const f = K.fly(r, fp2, { size: 220, face: "watch", feed, wing: u < landed ? 0.3 : 0, wings: u < landed ? 1 : 0.35, pulse: pl - 0.9 });
-    return r.back + r.wrap(s.svg + glowAt(r, fp2, 190, feed) + f) + r.front + r.light;
+    return roomBack + r.wrap(mat + s.svg + sFeed + glowAt(r, fp2, 190, feed) + f) + r.front + roomLight;
   });
 
   // ================================================================ 11  frozen (lib pose boy.frozen). FIX-P1-1 item 8: the jar fully in frame under his free R hand (its lid 10 u below the hand), the hand trembles 1 u at 8 Hz (lib), his eyes on the red glow at her neck (screen-left-down)
   add("11", () => LN("L10").at - 0.2, (u, x) => {
-    const tt = x.tt, Z = K.push(1.0, 1.04, u, x.d, [755, 1112]);
+    const tt = x.tt, Z = K.push(1.0, 1.04, u, x.d, [755, 1112]), HT = 30;
     const r = K.room("K11", tt, { light: "FEED", threat: 1, net: false, vo: { F: 820, cx: 900 } }, Z);   // the lib pose frozen puts his free R hand ~ 1000 px left of the head: the lens backs off (F 1300 -> 820, cx 860 -> 900) so hand + jar + face are all in frame
     mood(1);
     const jp = K.P(r, [45, 60, 0]), pose = P("boy", HAVE.frozen ? "frozen" : "lying_eyes", tt, { noBlink: true, k: 1, expr: { look: -0.8, lookY: 0.5 } });
-    pose.blink = 0; pose.breath = 0.5;
+    // SOL-P1 items 13 + 14: the head tilt carries side * 0.6 (= -55 deg of the frozen pose's side -92): a tilt of +HT cancels most of it so the neck continues the torso line; fear breathing (chest 1.5 u at ~1.2 Hz: pose.breath 0..7.5), the eyes dart twice (look / lookY jumps at u 0.5 and 1.1), the hand trembles (the lib's 8 Hz, k 1)
+    pose.head = { ...pose.head, tilt: HT }; pose.blink = 0; pose.breath = 3.75 + 3.75 * Math.sin(TAU * 1.2 * tt);
+    pose.expr = { ...pose.expr, look: u < 0.5 ? -0.8 : u < 0.75 ? -0.2 : u < 1.1 ? -0.8 : 0.3, lookY: u < 0.5 ? 0.5 : u < 0.75 ? -0.2 : u < 1.1 ? 0.5 : 0.1 };
     const bo = AP.boy({ light: "FEED", lampSide: -1, t: tt }), b = K.lie(bo, pose, r, [35, 45, 12], [35, 180, 4]);
     const g0 = K.quiet(() => AP.joints(bo, P("boy", "frozen", 0, { k: 1 }), b.at).Jp.gripR), jk = jp.s, jx = g0[0], jy = g0[1] + 30 * jk;   // the jar stands on the mat under the hand's REST position (not the shaking one): lid top 10 u below the hand
     const jar = AS.prop("jar", jx, jy, jk, { state: "clear", glow: 0, grass: true, cord: true }, tt);
@@ -217,12 +259,12 @@ export function shots(K) {
     const tt = x.tt, Z = K.push(1.0, 1.0 + 2 / 1000, u, x.d, [742, 1250]), dd = WD("L11", "didn't") - x.at, g = seg(u, dd, dd + 0.4);
     const r = K.room("X12", tt, { light: "FEED", threat: 1, net: false }, Z);
     mood(1);
-    const jp = K.P(r, [45, 60, 0]), gp = [jp.x, jp.y - 9 * jp.s]; const h0 = [gp[0] - 7.5 * jp.s, gp[1] + 6 * jp.s], hp = px(h0, gp, g);
+    const jp = K.P(r, [45, 60, 0]), gp = [jp.x, jp.y - 9 * jp.s]; const h0 = [jp.x - 2 * jp.s, jp.y - 30 * jp.s], hp = px(h0, gp, g);   // SOL-P1 item 15: it starts where shot 11 ends (the hand ~10 u above the lid, as 11 puts it over the jar) and closes onto the jar over 0.4 s
     const pose = P("boy", "lying_eyes", tt, { noBlink: true, expr: { open: 1, brow: 0.8, part: 0.3 } });
     pose.blink = 0; pose.hands = { ...pose.hands, R: { px: hp, pose: g < 0.5 ? "open" : "palm" } };
     const b = K.lie(AP.boy({ light: "FEED", lampSide: -1, t: tt }), pose, r, [35, 45, 12], [35, 180, 4]);
     const jr = `<g transform="rotate(${(-3 * g).toFixed(2)} ${jp.x.toFixed(1)} ${jp.y.toFixed(1)})">${AS.prop("jar", jp.x, jp.y, jp.s, { state: "clear", glow: 0, grass: true, cord: true }, tt)}</g>`;
-    return r.back + r.wrap(b.svg + jr + (g > 0.15 ? handOver("hov12", b.svg, hp, 6 * jp.s) : "")) + r.front + r.light;
+    return r.back + r.wrap(b.svg + jr + handOver("hov12", b.svg, hp, 7 * jp.s) /* SOL-P1 item 16: the hand is over the jar from frame 1 */) + r.front + r.light;
   });
   return S;
 }
