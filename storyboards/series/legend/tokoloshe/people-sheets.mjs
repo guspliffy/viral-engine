@@ -41,6 +41,7 @@ function poses() {
   L("MOON", "bare_feet (33)", () => draw1("girl", "MOON", "bare_feet"));
   // lying cells: the mattress top (front edge) sits under the body: asleep_foot seen from above = 20 u under the body line, fan (side view) 14 u; only the hanging leg (k0) goes past the front edge
   L("MOON", "asleep_foot k0 curl 1 (1, 7)", () => bed(420 + 20 * lying.u) + draw1("girl", "MOON", "asleep_foot", { k: 0, curl: 1 }, lying));
+  L("MOON", "asleep_foot k.5 curl 1 (R leg hang -> tuck)", () => bed(420 + 20 * lying.u) + draw1("girl", "MOON", "asleep_foot", { k: 0.5, curl: 1 }, lying));
   L("MOON", "asleep_foot k1 curl 1 eyes (2, 11)", () => bed(420 + 20 * lying.u) + draw1("girl", "MOON", "asleep_foot", { k: 1, curl: 1, eyes: true }, lying));
   L("MOON", "fan (5)", () => bed(420 + 14 * lying.u) + draw1("girl", "MOON", "fan", {}, lying));
   L("MOON", "whisper (12)", () => mat(430) + draw1("girl", "MOON", "whisper", {}, { x: 230, y: 520, u: 2.9 }));
