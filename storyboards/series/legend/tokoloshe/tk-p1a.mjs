@@ -185,13 +185,16 @@ push({ id: "6a", at: 17.10, end: 19.30, fn: s6a, cap: cap(1690, "So she took one
 // ====================================================================== SHOT 6b   19.30-21.40  (TG WINDOW MOON 0: tiptoe, the leaves swing in at 19.83, brick wedged 20.19-20.40, smile 20.80)   FIRST PASS, NOT LOOKED AT
 const s6b = (u, x) => {
   const { K } = x, T = x.t, TP = K.TP;
-  const r = K.lay(K.TG, "WINDOW", { state: "MOON", threat: 0, shutter: T >= 19.83 ? "open" : "shut", t: K.lin((T - 19.83) / 0.40) });
+  const r = K.lay(K.TG, "WINDOW", { state: "MOON", threat: 0, shutter: T >= 19.83 ? "open" : "shut", t: K.lin((T - 19.83) / 0.40), slotA: K.lerp(0.35, 0.57, K.lin((T - 20.43) / 0.30)) });   // the moon slot .35 -> .57 over 0.3 s from 20.43 (spec)
+  // the set draws its wedge brick on the sill the moment the leaves are open; she still holds hers until 20.19: cut the set's brick out (clip hole) and fill with the sky 110 px above
+  if (T >= 19.83 && T < 20.19) { const hd = "M440 900H640V1000H440Z", rb = r.back;
+    r.back = `<defs><clipPath id="hole6bo"><path clip-rule="evenodd" d="M-3000 -3000H5000V5000H-3000Z ${hd}"/></clipPath><clipPath id="hole6bi"><path d="${hd}"/></clipPath></defs><g clip-path="url(#hole6bo)">${rb}</g><g clip-path="url(#hole6bi)"><g transform="translate(0 110)">${rb}</g></g>`; }
   K.LK.mood(0); TP.resetIds();
   const ch = TP.girl({ light: "MOON", t: T }), p = TP.pose("girl", "brick_sill", T, {});
   p.expr = { ...(p.expr ?? {}), smile: K.lin((T - 20.80) / 0.30), lookAt: [540, 700] };
   const a = { x: 820, y: 1840, u: 8, yaw: -70, owner: "girl-brick_sill" }, onSill = T >= 20.19;
   faceOf(K, ch, p, a);
-  const brick = onSill ? K.TS.prop("brick", 480, 1000, 8, { pose: "edge" }) : TP.held(ch, p, a, { kind: "brick", hand: "R" });
+  const brick = onSill ? K.TS.prop("brick", 480, 1000, 8, { pose: "edge" }) : TP.held(ch, p, a, { kind: "brick", hand: "R" });   // the set's own sill brick is not readable (cut out before 20.19, dark after): this prop is the wedge
   return K.page(r.back + r.moon + TP.drawFigure(ch, p, a) + brick + r.front + r.light + K.fin());
 };
 push({ id: "6b", at: 19.30, end: 21.40, fn: s6b, cap: cap(1690),
