@@ -10,6 +10,7 @@
 // opts: state 'MORNING'|'NEST' (default per view)   threat (default LK.STATE[state]: MORNING -.3, NEST .4; shot 36 .5)   t 0..1 (flame sway)
 //   pull 0..1   the nest dragged out by the broom: slides toward the camera + left by 6 / 5 u, a smeared mud trail + loose reeds stay behind   (MORNING, NEST)
 //   drop 0..1   the water drop on the stone: 0 at the top of the cap, .55 at the foot, 1 in the puddle (a ripple from .85)   (MORNING small, NEST, NEST-X)
+//   stoneScale 1 (NEST, MORNING)  multiplies the stone only: Sol look-5 paints it ~23 u wide, the design says 7 u; try 1.6-2.5 if the stone does not read at shots 33 / 34b
 //   broom true  NEST only: Sol's broom (handle enters (1080,415), bristles at (554,981); moves with the nest when pull > 0). Default false: the board / people lib draws gogo's broom.
 //   crop [x0,y0,x1,y1] screen px (a 9:16 box zoomed to fill the frame)   wick 'low'|'up' (default low: they kept the lamp on)
 // VIEWS  name -> default state; shots; scale; A anchors
@@ -73,8 +74,9 @@ export const PR = {};
 function reed(b, t, w, i, seed, k) {
   const dx = t[0] - b[0], dy = t[1] - b[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, bend = jit(seed + 5, 0.12) * L, m = [(b[0] + t[0]) / 2 + nx * bend, (b[1] + t[1]) / 2 + ny * bend];
   const fam = [[M.nestReed1, M.nestReed1T], [M.nestReed2, M.nestReed2T], [M.nestReed3, M.nestReed3T]][i % 3], hw = w / 2;
-  const d = `M${n(b[0] + nx * hw)},${n(b[1] + ny * hw)} Q${n(m[0] + nx * hw * 0.9)},${n(m[1] + ny * hw * 0.9)} ${n(t[0])},${n(t[1])} Q${n(m[0] - nx * hw * 0.9)},${n(m[1] - ny * hw * 0.9)} ${n(b[0] - nx * hw)},${n(b[1] - ny * hw)}Z`;
-  return `<path d="${d}" fill="${fam[0]}" stroke="${M.ink}" stroke-width="${n(Math.max(2, 0.12 * k))}" stroke-linejoin="round"/><path d="M${n(b[0])},${n(b[1])} Q${n(m[0] + nx * hw * 0.3)},${n(m[1] + ny * hw * 0.3)} ${n(lerp(b[0], t[0], 0.92))},${n(lerp(b[1], t[1], 0.92))}" fill="none" stroke="${fam[1]}" stroke-width="${n(Math.max(1.5, w * 0.3))}" stroke-linecap="round"/>`;
+  const at = (u, wv) => [lerp(b[0], t[0], u) + nx * hw * wv + (m[0] - (b[0] + t[0]) / 2) * 4 * u * (1 - u), lerp(b[1], t[1], u) + ny * hw * wv + (m[1] - (b[1] + t[1]) / 2) * 4 * u * (1 - u)], f2 = (a) => `${n(a[0])},${n(a[1])}`;
+  const d = `M${f2(at(0, 1))} L${f2(at(0.5, 0.95))} Q${f2(at(0.86, 0.7))} ${f2(t)} Q${f2(at(0.86, -0.7))} ${f2(at(0.5, -0.95))} L${f2(at(0, -1))}Z`;
+  return `<path d="${d}" fill="${fam[0]}" stroke="${M.ink}" stroke-width="${n(Math.max(2, 0.12 * k))}" stroke-linejoin="round"/><path d="M${f2(at(0, 0.1))} L${f2(at(0.5, 0.15))} L${f2(at(0.9, 0))}" fill="none" stroke="${fam[1]}" stroke-width="${n(Math.max(1.5, w * 0.3))}" stroke-linecap="round"/>`;
 }
 // lobed weed blade: a curved stem with 3 pairs of lobes
 function weed(b, ang, len, seed, k) {
@@ -88,24 +90,24 @@ const water = (x, y, r, a = 1) => dot(x, y, r, M.stoneMRunoff, a) + dot(x - r * 
 PR.stoneWet = (x, y, k, st = {}) => {
   const p = (a, b) => [x + a * k, y + b * k], drop = st.drop ?? 0, seed = st.seed ?? 12;
   let s = TPR.stone(x, y, k, { state: "morning", glint: 0, wet: 0, seed });
-  const cap = [p(-2.9, -2.5), p(-2.2, -3.6), p(-0.4, -5.1), p(1.9, -4.6), p(3.0, -2.8), p(1.4, -3.4), p(-0.8, -3.1), p(-2.2, -2.7)];
+  const cap = [p(-2.9, -2.5), p(-2.2, -3.6), p(-0.4, -5.1), p(1.9, -4.6), p(3.0, -2.8), p(1.4, -3.5), p(-0.8, -3.4), p(-2.2, -3.0)];
   s += `<path d="${blobD(cap)}" fill="${M.stoneMCap}"/><path d="${blobD([p(-2.5, -2.6), p(-0.5, -3.2), p(2.2, -3.2), p(2.8, -2.8), p(0.6, -2.6)])}" fill="${M.stoneMCapT}"/>`;
   s += `<ellipse cx="${n(x - 0.8 * k)}" cy="${n(y - 4.3 * k)}" rx="${n(Math.max(5, 0.8 * k))}" ry="${n(Math.max(1.7, 0.2 * k))}" fill="${M.stoneMGlint}" transform="rotate(-6 ${n(x - 0.8 * k)} ${n(y - 4.3 * k)})"/>`;
-  for (const [a, b, c, d2] of [[-1.2, -3.2, -1.5, -0.6], [1.0, -3.0, 1.3, -0.3], [2.6, -2.4, 3.0, -0.4]]) s += line([p(a, b), p(lerp(a, c, 0.5) + 0.15, lerp(b, d2, 0.5)), p(c, d2)], M.stoneMRunoff, px(k, 0.26, 2), 0.9);
+  for (const [a, b, c, d2] of [[-1.4, -3.1, -1.5, -2.2], [2.1, -3.0, 2.3, -1.6]]) s += line([p(a, b), p(c, d2)], M.stoneMRunoff, px(k, 0.22, 2), 0.9);   // two short runs under the cap edge
   // the drop travels: cap top -> foot (0..0.55), then down the runoff (0.55..1, drawn by the nest, here only the part on the stone)
   if (drop > 0 && drop < 0.6) { const t = drop / 0.55, q = p(lerp(-0.4, 0.2, t), lerp(-4.9, -0.4, t)), r = px(k, 0.34, 3); s += `<path d="M${n(q[0])},${n(q[1] - r * 2.2)} Q${n(q[0] + r)},${n(q[1] - r * 0.3)} ${n(q[0])},${n(q[1] + r)} Q${n(q[0] - r)},${n(q[1] - r * 0.3)} ${n(q[0])},${n(q[1] - r * 2.2)}Z" fill="${M.bead}" stroke="${M.beadT}" stroke-width="1.5"/>` + dot(q[0] - r * 0.3, q[1] - r * 0.4, Math.max(1.2, r * 0.28), M.stoneMGlint, 0.95); }
   return s;
 };
 // runoff ribbon along local-u points -> from the stone foot through the rim gap to the puddle; 3 widening pools, 7 satellite drops, the drop (t >= .55), a ripple (t >= .85)
-function runoff(P, pts, k, seed, drop = 0) {
-  const q = pts.map(([a, b]) => P(a, b)), ws = [0.55, 0.8, 1.1, 1.35, 1.5]; let s = "";
-  for (let i = 0; i < q.length - 1; i++) s += line([q[i], q[i + 1]], M.stoneMRunoffT, px(k, ws[i] + 0.55, 4));
-  for (let i = 0; i < q.length - 1; i++) s += line([q[i], q[i + 1]], M.stoneMRunoff, px(k, ws[i], 3));
-  for (let i = 0; i < q.length - 1; i++) s += line([[q[i][0] - 0.2 * k, q[i][1]], [q[i + 1][0] - 0.2 * k, q[i + 1][1]]], M.stoneMGlint, px(k, 0.13, 1.5), 0.7);
-  return s;
+function runoff(P, pts, k, seed, drop = 0) {   // a tapered ribbon (0.55 -> 1.5 u wide) along a Catmull-Rom curve through the points
+  const q = pts.map(([a, b]) => P(a, b)), S = []; for (let i = 0; i < q.length - 1; i++) for (let j = 0; j < 8; j++) { const t = j / 8, p0 = q[Math.max(0, i - 1)], p1 = q[i], p2 = q[i + 1], p3 = q[Math.min(q.length - 1, i + 2)];
+    S.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t * t * t))); }
+  S.push(q[q.length - 1]);
+  const ribbon = (w0, w1, dx = 0) => { const L = [], R = []; S.forEach((p, i) => { const a = S[Math.max(0, i - 1)], c = S[Math.min(S.length - 1, i + 1)], dx_ = c[0] - a[0], dy_ = c[1] - a[1], l = Math.hypot(dx_, dy_) || 1, w = lerp(w0, w1, i / (S.length - 1)) * k / 2; L.push([p[0] - dy_ / l * w + dx, p[1] + dx_ / l * w]); R.push([p[0] + dy_ / l * w + dx, p[1] - dx_ / l * w]); }); return D([...L, ...R.reverse()]); };
+  return `<path d="${ribbon(1.1, 2.1)}" fill="${M.stoneMRunoffT}" stroke="${M.ink}" stroke-width="2.5"/><path d="${ribbon(0.55, 1.5)}" fill="${M.stoneMRunoff}"/><path d="${ribbon(0.12, 0.3, -0.25 * k)}" fill="${M.stoneMGlint}" opacity=".7"/>`;
 }
 PR.nest = (x, y, k, st = {}) => {
-  const seed = st.seed ?? 12, sq = st.sq ?? 1, pull = st.pull ?? 0, drop = st.drop ?? 0, ox = -6 * pull, oy = 5 * pull * sq;
+  const seed = st.seed ?? 12, sq = st.sq ?? 1, SS = st.stoneScale ?? 1, pull = st.pull ?? 0, drop = st.drop ?? 0, ox = -6 * pull, oy = 5 * pull * sq;
   const P0 = (a, b) => [x + a * k, y + b * sq * k], P = (a, b) => [x + (a + ox + b * 0.07 * pull) * k, y + (b * sq + oy) * k];
   let s = "";
   // the trail the broom dragged it along: a smeared mud tongue, scratches, 4 loose reeds left behind
@@ -121,27 +123,29 @@ PR.nest = (x, y, k, st = {}) => {
   const hol = [[-27, -1], [-24, -6.5], [-15, -9.5], [-1, -10.4], [11, -8.6], [21, -4], [27.5, 1.5], [33, 7.5], [27, 5.2], [19, 5.6], [10, 8.2], [-4, 9], [-16, 8], [-24.5, 5]].map(([a, b]) => P(a, b));
   s += shp(hol, M.nestHollow, M.nestHollowT, seed + 2, { smooth: true, raw: true, ink: 3, np: 3, pa: 0.7 });
   s += `<path d="${blobD([P(-22, 4), P(-10, 6), P(2, 7.4), P(-9, 3.4)])}" fill="${M.stoneMRunoffT}" opacity=".35"/><path d="${blobD([P(8, -4), P(18, -2.4), P(22, 1), P(12, -1.2)])}" fill="${M.stoneMRunoffT}" opacity=".3"/>`;   // wet sheen in the hollow
+  for (let i = 0; i < 7; i++) { const b = P(-20 + i * 6.5 + jit(seed + 170 + i, 2), -5 + (i % 3) * 5 + jit(seed + 175 + i, 1.5)); s += line([b, [b[0] + (6 + 3 * hash(seed + i)) * k, b[1] + jit(seed + 180 + i, 1.4) * k]], M.nestReed2T, px(k, 0.5, 3), 0.8); }   // dry lining in the hollow
   // 12 mud clumps
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + jit(seed + i, 0.2), f = 0.88 + jit(seed + i + 9, 0.1), c = P(Math.cos(a) * 35 * f, Math.sin(a) * 18.7 * f), r = (0.9 + 0.8 * hash(seed + i + 3)) * k;
     s += `<path d="${blobD(ell(c[0], c[1], r, r * 0.62, seed + i * 5, 8, 0.12))}" fill="${i % 2 ? M.nestRim : M.nestRimT}" stroke="${M.ink}" stroke-width="3"/>`; }
   const GAP = Math.PI / 2 + 0.05;   // runoff gap angle (down)
   const strips = [];
   for (let i = 0; i < 36; i++) {
-    const a = (i + 0.5 + jit(seed + i, 0.35)) / 36 * Math.PI * 2, f = 0.5 + 0.48 * hash(seed + i * 3), base = [Math.cos(a) * 35 * f, Math.sin(a) * 18.7 * f], tang = a + Math.PI / 2 + jit(seed + i + 40, 1.0), L = 7.5 + 8 * hash(seed + i + 7), w = (0.5 + 1.1 * hash(seed + i + 11));
+    const a = (i + 0.5 + jit(seed + i, 0.35)) / 36 * Math.PI * 2, f = 0.4 + 0.58 * hash(seed + i * 3), base = [Math.cos(a) * 35 * f, Math.sin(a) * 18.7 * f], tang = a + Math.PI / 2 + jit(seed + i + 40, 1.0), L = 9 + 9 * hash(seed + i + 7), w = (1.0 + 1.5 * hash(seed + i + 11));
     if (Math.abs(((a - GAP + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.28) continue;
-    strips.push({ a, i, b: P(base[0], base[1]), t: P(base[0] + Math.cos(tang) * L, base[1] + Math.sin(tang) * L * 0.55), w: w * k });
+    strips.push({ a, i, b: P(base[0], base[1]), t: P(base[0] + Math.cos(tang) * L, base[1] + Math.sin(tang) * L * 0.62), w: w * k });
   }
   const drawStrips = (back) => strips.filter((r) => (Math.sin(r.a) < 0) === back).map((r) => reed(r.b, r.t, r.w, r.i, seed + r.i, k)).join("");
   s += drawStrips(true);
-  for (let i = 0; i < 8; i++) { const a = (i + 0.3) / 8 * Math.PI * 2 + 0.2, b = P(Math.cos(a) * 33, Math.sin(a) * 17); s += weed(b, a + Math.PI / 2 + jit(seed + 90 + i, 0.8), 5.5 + 3.5 * hash(seed + i), seed + 90 + i, k); }
+  for (let i = 0; i < 8; i++) { const a = (i + 0.3) / 8 * Math.PI * 2 + 0.2, b = P(Math.cos(a) * 33, Math.sin(a) * 17); s += weed(b, a + Math.PI / 2 + jit(seed + 90 + i, 0.8), 7 + 4 * hash(seed + i), seed + 90 + i, k); }
   // the stone + runoff
   const sx = 5.9, sy = 6.5, fx = P(sx, sy);
   if (st.stone !== false) {
-    s += runoff(P, [[sx - 0.5, sy - 0.1], [sx - 2.0, sy + 3.2], [sx - 3.6, sy + 7.2], [sx - 6.4, sy + 12.5], [sx - 9.5, sy + 14.8]], k, seed, drop);
+    s += `<path d="${blobD(ell(fx[0], fx[1] - 0.3 * k, 6.5 * k * SS, 2.0 * sq * k * SS, seed + 71, 14, 0.06))}" fill="${M.stoneMRunoffT}" opacity=".55"/>`;
+    s += runoff(P, [[sx + 2.2 * SS, sy - 0.3 * SS], [sx + 1.0 * SS, sy + 2.6], [sx - 1.2, sy + 6.4], [sx - 5.0, sy + 11.5], [sx - 9.5, sy + 14.8]], k, seed, drop);
     s += `<path d="${blobD(ell(...P(-3.6, 19.8), 4.4 * k, 1.2 * sq * k, seed + 61, 12, 0.08))}" fill="${M.puddle}" stroke="${M.ink}" stroke-width="2.5"/><path d="${blobD(ell(...P(-3.8, 19.8), 2.6 * k, 0.6 * sq * k, seed + 63, 12, 0.08))}" fill="${M.puddleT}"/>`;
     s += `<path d="${blobD(ell(...P(-10.5, 21.6), 12 * k * 0.5, 2.1 * sq * k, seed + 65, 16, 0.08))}" fill="${M.puddle}" stroke="${M.ink}" stroke-width="2.5"/><path d="${blobD(ell(...P(-11, 21.5), 5.2 * k, 1.1 * sq * k, seed + 66, 12, 0.08))}" fill="${M.puddleT}"/>` + line([P(-14.5, 20.6), P(-10, 20.4)], M.moonCut, px(k, 0.18, 2), 0.7);
-    s += PR.stoneWet(fx[0], fx[1], k, { drop, seed });
-    if (drop > 0.55) { const t = (drop - 0.55) / 0.45, path = [[sx - 0.5, sy - 0.1], [sx - 2.0, sy + 3.2], [sx - 3.6, sy + 7.2], [sx - 6.4, sy + 12.5], [sx - 9.5, sy + 14.8]], f = t * (path.length - 1), j = Math.min(path.length - 2, Math.floor(f)), c = P(lerp(path[j][0], path[j + 1][0], f - j), lerp(path[j][1], path[j + 1][1], f - j));
+    s += PR.stoneWet(fx[0], fx[1], k * SS, { drop, seed });
+    if (drop > 0.55) { const t = (drop - 0.55) / 0.45, path = [[sx + 2.2 * SS, sy - 0.3 * SS], [sx + 1.0 * SS, sy + 2.6], [sx - 1.2, sy + 6.4], [sx - 5.0, sy + 11.5], [sx - 9.5, sy + 14.8]], f = t * (path.length - 1), j = Math.min(path.length - 2, Math.floor(f)), c = P(lerp(path[j][0], path[j + 1][0], f - j), lerp(path[j][1], path[j + 1][1], f - j));
       s += water(c[0], c[1], px(k, 0.45, 3)); }
     if (drop >= 0.85) { const rp = P(-9.5, sy + 14.8), g = (drop - 0.85) / 0.15; for (let i = 1; i <= 2; i++) s += `<ellipse cx="${n(rp[0])}" cy="${n(rp[1])}" rx="${n((0.9 + i * 0.9 + g) * k)}" ry="${n((0.25 + i * 0.22 + g * 0.2) * sq * k)}" fill="none" stroke="${M.moonCut}" stroke-width="${n(px(k, 0.14, 1.5))}" opacity="${n(0.7 / i)}"/>`; }
     for (let i = 0; i < 7; i++) { const c = P(-14 + jit(seed + 120 + i, 9) + i * 1.3, 17 + jit(seed + 130 + i, 4) + (i % 3) * 1.2); s += `<path d="${blobD(ell(c[0], c[1], px(k, 0.33, 2.5), px(k, 0.2, 1.6) * sq, seed + i, 8, 0.1))}" fill="${M.stoneMRunoff}" stroke="${M.stoneMRunoffT}" stroke-width="1.5"/>`; }
@@ -207,10 +211,10 @@ VIEWS.NEST = (o) => {
   back += TPR.mat(0, 0, 1, { quad: [[0, 1580], [250, 1690], [440, 1920], [0, 1920]], seed: 19 }).replaceAll(M.mat, M.mornMat).replaceAll(M.matT, M.mornMatT);
   front += nestNear(230);
   if (o.broom) front += PR.broom(554 - 6 * pull * k, 981 + 5 * pull * k, 15, { seed: 14 });
-  front += PR.nest(cx, cy, k, { pull, drop, seed: 12, sq: 1 });
+  front += PR.nest(cx, cy, k, { pull, drop, seed: 12, sq: 1, stoneScale: o.stoneScale ?? 1 });
   light += lampLight(175, 640, 1, 0.2, 31);
   light += sunPoly([[565, 835], [441, 903], [874, 1013], [1000, 952]], o.sun ?? 0.3, 233);
-  light += LK.lightBlobs(700, 720, [330, 210], M.mornSun, [0.12, 0.1], 41, 0.9);
+  light += LK.lightBlobs(700, 720, [330, 210], M.mornSun, [0.06, 0.05], 41, 0.9);
   const sx = cx + (5.9 - 6 * pull) * k, sy = cy + (6.5 + 5 * pull) * k;
   return { back, front, light, A: { nest: [cx - 6 * pull * k, cy + 5 * pull * k, k], stone: [sx, sy], door: [567, 514, 825, 835], lamp: [175, 640], girlFeet: [274, 850, 473, 942], girlHemY: 681, gogoHem: [788, 0, 1080, 914], broomGrip: [1080, 415], broomHead: [554, 981], rail: [[0, 397], [1080, 140]] } };
 };
@@ -227,7 +231,7 @@ VIEWS.MORNING = (o) => {   // FRAME0's framing by day: bed k 9.3, floor y 1676, 
   back += underDark([0, 1127, W, 1470], 13, { lift: 0.72 });
   back += TPR.mat(0, 0, 1, { quad: [[1010, 1690], [1250, 1632], [1250, 2010], [430, 2010]], seed: 17 }).replaceAll(M.mat, M.mornMat).replaceAll(M.matT, M.mornMatT);
   const nx = 480, ny = 1612;
-  back += PR.nest(nx, ny, k * 0.62, { pull, drop: o.drop ?? 0, seed: 12, sq: 0.5 });
+  back += PR.nest(nx, ny, k * 0.62, { pull, drop: o.drop ?? 0, seed: 12, sq: 0.5, stoneScale: o.stoneScale ?? 1 });
   const bed = bedSide({ who: "girl", x: 125, fy, k, legs: [0, 91.6], bricksOut: 0, moon: 0, blanket: "mound", pillow: [53, 88], seed: 5 });
   back += bed.back;
   light += lampLight(172, 520, 1, 0.2, 31);
@@ -243,12 +247,12 @@ VIEWS.FACE_M = (o) => {   // NEST's wall + thatch + open door, soft (blur), 1.45
 };
 VIEWS.NEST_X = (o) => {   // k 48: the stone 336 x 264 px, base centre (540,1150), dark hollow, mud rim + big reeds crossing, runoff to a puddle, wet glint brightest
   const k = 48, sx = 540, sy = 1150, drop = o.drop ?? 0, seed = 12; let back = "", light = "";
-  back += `<rect width="${W}" height="${H}" fill="${M.nestRim}"/>` + LK.patches([0, 0, W, H], [M.nestRimT, lite(M.nestRim, M.mornEarth, 0.4), M.nestHollowT], 301, 8, 0.45);
+  back += `<rect width="${W}" height="${H}" fill="${lite(M.nestRim, M.mornWall, 0.3)}"/>` + LK.patches([0, 0, W, H], [lite(M.nestRimT, M.mornWallT, 0.5), lite(M.nestRim, M.mornWall, 0.8), lite(M.nestRim, M.mornEarth, 0.5)], 301, 8, 0.45);
   back += shp(ell(540, 1130, 560, 420, seed + 7, 20, 0.05), M.nestHollow, M.nestHollowT, seed + 8, { smooth: true, raw: true, ink: 3, np: 4, pa: 0.65 });
-  back += shp(ell(560, 1190, 440, 310, seed + 9, 18, 0.05), lite(M.nestHollow, M.nestHollowT, 0.5), M.nestHollowT, seed + 10, { smooth: true, raw: true, ink: 0, np: 2, pa: 0.4 });
+  back += shp(ell(560, 1190, 440, 310, seed + 9, 18, 0.05), lite(M.nestHollow, M.nestRimT, 0.3), M.nestHollowT, seed + 10, { smooth: true, raw: true, ink: 0, np: 2, pa: 0.4 });
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, c = [540 + Math.cos(a) * 560 * (0.9 + jit(i, 0.08)), 1130 + Math.sin(a) * 440 * (0.9 + jit(i + 3, 0.08))]; back += `<path d="${blobD(ell(c[0], c[1], 60 + 40 * hash(seed + i), 38 + 20 * hash(seed + i + 3), seed + i * 5, 9, 0.14))}" fill="${i % 2 ? M.nestRim : M.nestRimT}" stroke="${M.ink}" stroke-width="3"/>`; }
   const P = (a, b) => [sx + a * k, sy + b * k];
-  const path = [[-0.5, -0.2], [-1.0, 3.0], [-0.8, 7.0], [-2.4, 11.0], [-2.4, 15.2]];
+  const path = [[2.2, -0.3], [1.6, 3.0], [0.4, 7.0], [-1.6, 11.0], [-2.4, 15.2]];
   back += `<path d="${blobD(ell(...P(-2.2, 15.6), 4.4 * k, 0.9 * k, seed + 61, 14, 0.06))}" fill="${M.puddle}" stroke="${M.ink}" stroke-width="3"/><path d="${blobD(ell(...P(-2.4, 15.6), 3 * k, 0.5 * k, seed + 62, 12, 0.06))}" fill="${M.puddleT}"/>` + line([P(-5.2, 15.2), P(-1.2, 15.0)], M.moonCut, 4, 0.7);
   back += runoff(P, path, k, seed, drop).replace(/stroke-width="[\d.]+"/g, (m) => m);
   back += PR.stoneWet(sx, sy, k, { drop, seed });
@@ -259,7 +263,7 @@ VIEWS.NEST_X = (o) => {   // k 48: the stone 336 x 264 px, base centre (540,1150
     if (top || i % 2) back += r;
   }
   for (let i = 0; i < 12; i++) back += water(120 + hash(seed + 200 + i) * 840, 260 + hash(seed + 210 + i) * 1500, 8 + 8 * hash(seed + i), 0.9);
-  light += LK.lightBlobs(560, 940, [420, 260], M.mornSun, [0.2, 0.18], 71, 0.8) + `<ellipse cx="${n(sx - 0.8 * k)}" cy="${n(sy - 4.3 * k)}" rx="${n(0.8 * k)}" ry="${n(0.2 * k)}" fill="${M.stoneMGlint}" opacity=".5" style="mix-blend-mode:screen"/>`;
+  light += `<ellipse cx="${n(sx - 0.8 * k)}" cy="${n(sy - 4.3 * k)}" rx="${n(0.8 * k)}" ry="${n(0.2 * k)}" fill="${M.stoneMGlint}" opacity=".5" style="mix-blend-mode:screen"/>`;
   return { back, front: "", light, A: { stone: [sx, sy, k], stoneBox: [372, 886, 708, 1150], glint: [sx - 0.8 * k, sy - 4.3 * k], drop: [sx, sy] } };
 };
 const DEFAULT_STATE = { MORNING: "MORNING", NEST: "NEST", FACE_M: "MORNING", NEST_X: "NEST" };
