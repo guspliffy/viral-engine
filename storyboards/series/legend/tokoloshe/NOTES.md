@@ -51,6 +51,10 @@
   glass ~10 px; 18 shoulder at y ~428 not the hem line; 18's 49.40 shake clamped at z 1.00. Creature hands.n.w is in body units (20 px).
 - X-P1 (Sonnet): PASS shot 3 tilt z 1.06, 4b 6 marks end 12.04 + FACE_EDGE fixed, 6a z 1.70 hands/knee + brick clip, 6b moon slot + sill clip,
   11/12 legs under a red blanket mound (flat shape). Precheck 0-36: 0 FAIL. OPEN -> FIX-ROUND-3 X-P1b (part 8): 7 eyes, 6b leaves pop + arms over face.
+- X-P3 (Sonnet, 588ec4b) PASS: 30a arms mirrored, 26a gogo hand 1.5x, captions off faces (28a y 340, 29a face r 50 + skip at the edge = workaround),
+  30b bed corner tilts 30 px (modest), 26b scream + stone 2x glow, 31 pair slides 90 px left (post off her face), 36 camera to the page bottom
+  (drop/runoff/puddle in frame at 95.30), 28a stone logged free ('thrown': DIRECTOR OK). Precheck 65.30-96.20: 0 FAIL.
+  FIX ROUND DONE + PUSHED ~16:55 Berlin. Whole board: only NO_AUDIO (silent drafts) + openingcheck FAIL left -> part 8 F-CHECK reads openingcheck first.
 - DIRECTOR part 7 HAND-OFF PLAN (~16:30 Berlin, 184k; this thread cannot start agents past 200k): RUNNING in the part-7 container (part 7
   pushes their commits + writes their bullets as they report): B-P2c (tk-p2a 13-18), B-P3b (tk-p3b 31-36), F-CHECK1 (checks P1 + P3a, edits
   nothing), fix round FIX-ROUND-3.md X-P1 / X-P2 / X-P3, B-SND (sa3 servers up, recipes-tokoloshe.json committed, 33 takes generating
