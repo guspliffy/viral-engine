@@ -68,29 +68,30 @@ function fixtures() {
   s += ln(pp(800, 335, 820, 355), { w: 3, seed: 44, col: "#4a2f1f" }) + ln(pp(820, 335, 800, 355), { w: 3, seed: 45, col: "#4a2f1f" }) + ln(pp(810, 330, 810, 360), { w: 3, seed: 46, col: "#4a2f1f" });
   s += sh(pp(850, 372, 850, 312, 941, 308, 941, 370), "#8a6a46", { w: 3, seed: 47 }) + prop("propRatTin", {}, 896, 368, 0.4);
   // pendant lamp (cord, socket, cone, bright mouth) + light cone
-  s += rg(430, 470, 250, 300, "#F2B45A", [[0, 0.16], [0.6, 0.08], [1, 0]]) + `<path d="M335,248L520,248L610,560L255,560Z" fill="#F2B45A" opacity="0.1" style="mix-blend-mode:screen"/>`;
+  s += rg(430, 470, 250, 300, "#F2B45A", [[0, 0.12], [0.6, 0.06], [1, 0]]) + `<path d="M335,248L520,248L610,560L255,560Z" fill="#F2B45A" opacity="0.1" style="mix-blend-mode:screen"/>`;
   s += sh(pp(424, 0, 436, 0, 437, 138, 423, 138), "#6b5a48", { w: 3, seed: 48 }) + sh(pp(408, 138, 452, 138, 456, 168, 404, 168), "#3a2c24", { w: 4, seed: 49 });
-  s += sh(pp(400, 168, 460, 168, 520, 244, 334, 244), "#4a3c36", { w: 5, seed: 50 }) + sh(pp(440, 168, 460, 168, 520, 244, 470, 244), "#2e2420", { w: 1, seed: 51, line: false });
-  s += sh(ell(427, 240, 92, 16, 14), "#F2B45A", { w: 4, seed: 52 }) + sh(ell(427, 241, 56, 9, 12), "#FFD68A", { w: 1, seed: 53, line: false });
+  s += sh(pp(400, 168, 460, 168, 520, 244, 334, 244), "#D9772A", { w: 6, seed: 50 }) + sh(pp(440, 168, 460, 168, 520, 244, 470, 244), "#A8531A", { w: 1, seed: 51, line: false }) + sh(pp(404, 176, 424, 176, 400, 240, 350, 240), "#EE9A44", { w: 1, seed: 54, line: false });
+  s += sh(ell(427, 240, 92, 16, 14), "#F2B45A", { w: 5, seed: 52 }) + sh(ell(427, 241, 56, 9, 12), "#FFD68A", { w: 1, seed: 53, line: false }) + rg(427, 250, 150, 70, "#FFD68A", [[0, 0.7], [0.4, 0.3], [1, 0]]);
   return s;
 }
 // ------------------------------------------------------------ stove + kettle
 function stove(f) {
-  let s = sh(pp(22, 520, 162, 520, 176, 560, 178, 640, 160, 690, 176, 722, 150, 752, 40, 752, 14, 722, 28, 690, 8, 640, 10, 560), "#4a3d38", { w: 5, seed: 60 });
-  s += clipG(pp(22, 520, 162, 520, 176, 560, 178, 640, 160, 690, 176, 722, 150, 752, 40, 752, 14, 722, 28, 690, 8, 640, 10, 560), `<rect x="110" y="500" width="100" height="270" fill="#2e2622"/>`);
-  s += sh(pp(10, 500, 172, 500, 172, 522, 10, 524), "#5a4a42", { w: 4, seed: 61 }) + sh(pp(14, 700, 176, 700, 180, 722, 10, 722), "#3a2f2a", { w: 4, seed: 62 });
-  s += sh(pp(88, 574, 168, 574, 168, 650, 88, 650), "#2a201c", { w: 4, seed: 63 });
+  let s = rg(90, 640, 150, 170, "#E8742A", [[0, 0.32], [0.6, 0.12], [1, 0]]) + sh(pp(22, 520, 162, 520, 176, 560, 178, 640, 160, 690, 176, 722, 150, 752, 40, 752, 14, 722, 28, 690, 8, 640, 10, 560), "#2A1D18", { w: 6, seed: 60 });
+  s += clipG(pp(22, 520, 162, 520, 176, 560, 178, 640, 160, 690, 176, 722, 150, 752, 40, 752, 14, 722, 28, 690, 8, 640, 10, 560), `<rect x="110" y="500" width="100" height="270" fill="#170F0C"/>`);
+  s += sh(pp(10, 500, 172, 500, 172, 522, 10, 524), "#4a3a32", { w: 6, seed: 61 }) + sh(pp(14, 700, 176, 700, 180, 722, 10, 722), "#33261f", { w: 6, seed: 62 });
+  s += sh(pp(88, 574, 168, 574, 168, 650, 88, 650), "#1a1210", { w: 6, seed: 63 });
   const br = 1 + 0.08 * Math.sin(f * 0.3) + 0.04 * (noise1(5, 8)(f / 40) - 0.5);
-  for (let i = 0; i < 4; i++) s += sh(pp(98 + i * 19, 586, 108 + i * 19, 586, 108 + i * 19, 640, 98 + i * 19, 640), i % 2 ? "#F2A33A" : "#F5B04A", { w: 2.5, seed: 64 + i, col: "#7a3a14" });
+  for (let i = 0; i < 5; i++) s += sh(pp(93 + i * 15, 586, 103 + i * 15, 586, 103 + i * 15, 640, 93 + i * 15, 640), "#F08A2A", { w: 2.5, seed: 64 + i, col: "#7a3a14" });
   s += rg(128, 612, 110, 100, "#E06A2A", [[0, 0.5 * br], [0.5, 0.25 * br], [1, 0]]);
-  s += prop("propKettle", { t: f / 30 }, 24, 505, 0.46);
+  s += sh(pp(150, 530, 170, 560, 172, 640, 160, 690, 148, 690, 160, 640, 158, 560), "#6a4630", { w: 1, seed: 66, line: false }) + ln(pp(18, 540, 12, 600, 16, 680), { w: 3, col: "#6a4630", seed: 67, op: 0.8 });
+  s += prop("propKettle", { t: f / 30 }, 24, 505, 0.46) + rg(70, 500, 90, 60, "#F2A33A", [[0, 0.3], [1, 0]]);
   return s;
 }
 // ------------------------------------------------------------ the card table + three watchers (Sol px; lighter ink 3 so they sit behind Mike)
 const SK = "#3a2418";
 const mit = (cx, cy, r, sd) => sh(ell(cx, cy, r * 1.08, r, 10), "#E78772", { w: 2.5, seed: sd, col: SK }) + sh(ell(cx - r * 0.55, cy - r * 0.55, r * 0.5, r * 0.42, 8), "#E78772", { w: 2, seed: sd + 1, col: SK });
 const fan = (cx, cy, rot, k, sd) => { let q = `<g transform="translate(${cx} ${cy}) rotate(${n(rot)})">`; for (let i = 0; i < k; i++) { const a = (i - (k - 1) / 2) * 13; q += `<g transform="rotate(${a} 0 30)">` + sh(pp(-12, -12, 12, -12, 12, 30, -12, 30), "#E8D3A8", { w: 2, seed: sd + i, col: SK }) + `<rect x="-8" y="-8" width="16" height="34" fill="#7a4326"/><path d="M-8,-8L8,26M8,-8L-8,26" stroke="#B9824F" stroke-width="1.4"/></g>`; } return q + "</g>"; };
-const eye = (x, y, rx, sd, dir = 0) => sh(ell(x, y + 1, rx, rx * 0.55, 8), "#F4E3C9", { w: 1.5, seed: sd, col: SK }) + `<circle cx="${x + dir}" cy="${y + 2 + dir * 0.7}" r="${rx * 0.38}" fill="#2a1a14"/>` + ln(pp(x - rx - 2, y - 2, x, y - rx * 0.62, x + rx + 2, y - 1), { w: 3.4, seed: sd + 1, taper: 0.1 }) + sh(pp(x - rx - 1, y - 5, x, y - 1, x + rx + 1, y - 5, x, y - 7 - rx * 0.4), "#D87762", { w: 0.1, line: false });
+const eye = (x, y, rx, sd, dir = 0, lid = "#D87762") => sh(ell(x, y + 1, rx, rx * 0.55, 8), "#F4E3C9", { w: 1.5, seed: sd, col: SK }) + `<circle cx="${x + dir}" cy="${y + 4.2}" r="${rx * 0.36}" fill="#2a1a14"/>` + sh(pp(x - rx - 1.5, y - rx * 0.6 - 3, x, y - rx * 0.75 - 3, x + rx + 1.5, y - rx * 0.6 - 3, x + rx + 1.5, y + 1.5, x + rx * 0.5, y + 2.6, x, y + 3, x - rx * 0.5, y + 2.6, x - rx - 1.5, y + 1.5), lid, { w: 0.1, line: false }) + ln(pp(x - rx - 1.5, y + 1.5, x - rx * 0.5, y + 2.6, x, y + 3, x + rx * 0.5, y + 2.6, x + rx + 1.5, y + 1.5), { w: 3.2, seed: sd + 1, taper: 0.1 });
 function table(f) {
   const sw = f < 36 ? kf([[0, 0], [9, 9], [17, -3], [26, 7], [35, 2], [36, 0]], f) : 0, hold = f >= 36 ? 2 : 4;
   let s = "";
@@ -104,18 +105,18 @@ function table(f) {
   s += sh(bodyR, "#7a5a40", { w: 3, seed: 306, col: SK }) + clipG(bodyR, `<rect x="600" y="420" width="120" height="160" fill="#523a28"/>`);
   // left watcher: red hair, flat cap, freckles
   s += sh(pp(226, 402, 246, 392, 252, 432, 240, 444, 228, 428), "#AC4B2D", { w: 2.5, seed: 310, col: SK }) + sh(pp(308, 402, 322, 404, 321, 432, 310, 428), "#AC4B2D", { w: 2.5, seed: 311, col: SK });
-  s += sh(ell(280, 416, 35, 40, 16), "#E8967C", { w: 3, seed: 312, col: SK }) + eye(270, 414, 10, 320, hold - 2) + eye(298, 414, 10, 322, hold - 2) + sh(ell(292, 432, 8, 9, 8), "#E0735A", { w: 2, seed: 324, col: SK }) + ln(pp(268, 455, 281, 450, 296, 455), { w: 3, seed: 325 });
+  s += sh(ell(280, 416, 35, 40, 16), "#E8967C", { w: 3, seed: 312, col: SK }) + eye(270, 414, 10, 320, hold - 2, "#D8806A") + eye(298, 414, 10, 322, hold - 2, "#D8806A") + sh(ell(292, 432, 8, 9, 8), "#E0735A", { w: 2, seed: 324, col: SK }) + ln(pp(268, 455, 281, 450, 296, 455), { w: 3, seed: 325 });
   for (const [px, py] of [[260, 428], [266, 436], [301, 432], [307, 424], [256, 421]]) s += `<circle cx="${px}" cy="${py}" r="1.5" fill="#AC4B2D"/>`;
   s += sh(pp(222, 392, 232, 366, 275, 349, 330, 354, 348, 382, 322, 396, 284, 388, 248, 396), "#8a6a48", { w: 3, seed: 313, col: SK }) + sh(pp(222, 392, 248, 396, 284, 388, 322, 396, 340, 388, 336, 376), "#6b5238", { w: 1, seed: 314, line: false }) + `<circle cx="273" cy="349" r="3.5" fill="#6b5238"/>`;
   // middle watcher: tall black hat, white moustache, long nose
   s += sh(ell(428, 400, 27, 40, 16), "#D9A58E", { w: 3, seed: 330, col: SK }) + sh(pp(416, 436, 440, 436, 442, 452, 416, 452), "#D9A58E", { w: 2, seed: 331, col: SK });
-  s += eye(417, 382, 8, 332, hold - 2) + eye(441, 382, 8, 334, hold - 2) + ln(pp(406, 371, 417, 372, 426, 376), { w: 4, col: "#C9C2B8", seed: 336 }) + ln(pp(436, 376, 446, 372, 456, 370), { w: 4, col: "#C9C2B8", seed: 337 });
+  s += eye(417, 382, 8, 332, hold - 2, "#C88F78") + eye(441, 382, 8, 334, hold - 2, "#C88F78") + ln(pp(406, 371, 417, 372, 426, 376), { w: 4, col: "#C9C2B8", seed: 336 }) + ln(pp(436, 376, 446, 372, 456, 370), { w: 4, col: "#C9C2B8", seed: 337 });
   s += ln(pp(430, 384, 428, 400, 424, 410, 434, 412), { w: 3, seed: 338, col: "#8a5a48" });
   s += sh(pp(408, 438, 412, 424, 428, 414, 446, 420, 464, 434, 462, 441, 446, 432, 428, 437, 412, 445), "#EFEADF", { w: 2.5, seed: 339, col: SK });
   s += sh(pp(374, 347, 402, 340, 456, 340, 484, 348, 456, 360, 400, 360), "#2e231d", { w: 3, seed: 340, col: SK }) + sh(pp(402, 342, 406, 294, 428, 288, 452, 295, 456, 342), "#3e2c24", { w: 3, seed: 341, col: SK }) + sh(pp(403, 340, 404, 326, 455, 326, 456, 340), "#6b5a48", { w: 1, seed: 342, line: false });
   // right watcher: flat cap, round face, big nose, apple
   s += sh(ell(626, 419, 10, 12, 8), "#E78772", { w: 2.5, seed: 350, col: SK }) + sh(ell(573, 435, 47, 38, 16), "#E78772", { w: 3, seed: 351, col: SK }) + sh(ell(547, 449, 14, 9, 8), "#F0937E", { w: 0.1, seed: 352, line: false }) + sh(ell(598, 446, 16, 10, 8), "#D8715E", { w: 0.1, line: false });
-  s += eye(550, 430, 11, 353, hold - 2) + eye(584, 433, 11, 355, hold - 2) + sh(ell(562, 446, 12, 10, 10), "#CA503F", { w: 2.5, seed: 357, col: SK }) + ln(pp(566, 462, 578, 458, 590, 462), { w: 3, seed: 358 });
+  s += eye(550, 430, 11, 353, hold - 2, "#D2705D") + eye(584, 433, 11, 355, hold - 2, "#D2705D") + sh(ell(562, 446, 12, 10, 10), "#CA503F", { w: 2.5, seed: 357, col: SK }) + ln(pp(566, 462, 578, 458, 590, 462), { w: 3, seed: 358 });
   s += sh(pp(512, 408, 522, 386, 560, 369, 612, 371, 638, 391, 628, 410, 586, 402, 546, 412), "#55503f", { w: 3, seed: 359, col: SK }) + sh(pp(512, 408, 546, 412, 586, 402, 628, 410, 622, 398), "#3f3b30", { w: 1, seed: 360, line: false }) + `<circle cx="600" cy="369" r="3.5" fill="#3f3b30"/>`;
   // table top + apron
   s += sh(pp(257, 548, 262, 568, 445, 582, 628, 568, 634, 548), "#5a3420", { w: 3, seed: 80 });
@@ -163,20 +164,22 @@ function mike(f) {
   let s = ""; const br = kf([[0, 0], [12, 1], [24, -1], [36, -2], [48, 0]], f % 48);
   // coat (Sol): shoulder mass rising to the hat brim, forearm laid along the bar under the cheek, jagged white cuff, mitten
   const back = pp(-20, 1046, -20, 884, 40, 832, 110, 790, 190, 768, 262, 784, 318, 826, 290, 884, 250, 930, 262, 1046);
-  s += sh(back, "#6E452C", { w: 7, seed: 140 }) + clipG(back, `<path d="${path(pp(-20, 1046, -20, 990, 90, 960, 180, 980, 250, 1046))}" fill="#4f301f"/><path d="${path(pp(60, 800, 190, 768, 262, 784, 160, 880, 80, 860))}" fill="#8a5a3c" opacity="0.5"/>`);
+  s += sh(back, "#5A3A24", { w: 6, seed: 140 }) + clipG(back, `<path d="${path(pp(-20, 1046, -20, 990, 90, 960, 180, 980, 250, 1046))}" fill="#3f2616"/><path d="${path(pp(60, 800, 190, 768, 262, 784, 160, 880, 80, 860))}" fill="#7a5034" opacity="0.5"/>`);
   const arm = pp(-20, 1046, -20, 990, 22, 940, 86, 906, 160, 896, 232, 916, 266, 948, 262, 1040);
-  s += sh(arm, "#7C5034", { w: 6, seed: 141 }) + clipG(arm, `<path d="${path(pp(-20, 1046, -20, 1010, 120, 1000, 262, 1046))}" fill="#5c3a26"/><path d="${path(pp(70, 912, 160, 898, 232, 916, 130, 950))}" fill="#94643f" opacity="0.6"/>`) + ln(pp(20, 1000, 90, 962, 170, 940), { w: 3, seed: 142 });
+  s += sh(arm, "#5A3A24", { w: 6, seed: 141 }) + clipG(arm, `<path d="${path(pp(-20, 1046, -20, 1010, 120, 1000, 262, 1046))}" fill="#442a1a"/><path d="${path(pp(70, 912, 160, 898, 232, 916, 130, 950))}" fill="#7a5034" opacity="0.6"/>`) + ln(pp(20, 1000, 90, 962, 170, 940), { w: 3, seed: 142 });
   let cuffHand = "";
-  cuffHand += sh(pp(268, 925, 286, 938, 264, 952, 284, 968, 252, 988, 270, 1002, 238, 1022, 252, 1036, 206, 1048, 214, 1000, 244, 950), "#F0DDC1", { w: 4, seed: 143 }) + ln(pp(206, 1048, 268, 925), { w: 3, seed: 144 });
-  cuffHand += sh(pp(250, 968, 290, 950, 340, 950, 366, 976, 362, 1020, 330, 1042, 270, 1042, 244, 1030), "#E78772", { w: 7, seed: 145 }) + clipG(pp(250, 968, 290, 950, 340, 950, 366, 976, 362, 1020, 330, 1042, 270, 1042, 244, 1030), `<path d="${path(pp(250, 1010, 366, 1000, 366, 1050, 244, 1050))}" fill="#BD6057"/>`);
+  cuffHand += sh(pp(292, 934, 280, 950, 294, 964, 274, 976, 286, 990, 262, 1002, 274, 1016, 246, 1026, 256, 1040, 214, 1046, 206, 1040, 226, 1022, 214, 1006, 236, 990, 226, 974, 246, 958, 238, 942, 262, 930), "#F0DDC1", { w: 6, seed: 143 });
+  const fx = (q) => q.map(([x, y]) => [366 - (366 - x) * 0.78, y]), fist = fx([[250, 968], [290, 950], [340, 950], [366, 976], [362, 1020], [330, 1042], [270, 1042], [244, 1030]]);
+  cuffHand += sh(fist, "#E78772", { w: 6, seed: 145 }) + clipG(fist, `<path d="${path(pp(250, 1010, 366, 1000, 366, 1050, 244, 1050))}" fill="#BD6057"/>`);
   const ch = mikeCh("A"), pose = { ...stand(0.4, { contra: 0 }, ch.prop), expr: { s: "sleep", bar: true, a: 0.5, bubble: 0 } };
-  const hx = 372, hy = 872 + br * 0.4;
+  const hx = 372, hy = 815 + br * 0.4;
   const fig = drawFigure(ch, pose, { x: hx, y: hy + 2.95 * 285, k: 285, yaw: 8, owner: "b1m" }), id = uid("bm");
   s += `<clipPath id="${id}"><path d="${path(pp(hx - 300, hy - 340, hx + 300, hy - 340, hx + 300, 1036, 500, 1032, hx - 300, 1040))}"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(-22 ${hx} ${hy})">${fig}</g></g>`;
+  s += `<g transform="translate(427 952) rotate(-24)">` + sh(pp(-48, -6, -30, -30, 6, -36, 40, -22, 48, 6, 30, 30, -6, 36, -36, 24), "#7B2B2A", { w: 5, seed: 146, col: INK }) + `<ellipse cx="2" cy="17" rx="24" ry="9" fill="#E07A72"/></g>`;
   s += cuffHand;
   s += `<g style="mix-blend-mode:multiply" opacity="0.55"><ellipse cx="420" cy="1034" rx="250" ry="14" fill="#1a0f0a"/></g>`;
   const bs = kf([[0, 0], [8, 0.2], [24, 1], [34, 0.85], [39, 0], [48, 0]], f % 48);
-  if (bs > 0.02) s += sh(ell(511 + 4 * bs, 828, 26 * bs, 26 * bs, 14), "#F4E3C9", { w: 4, seed: 150 }) + `<ellipse cx="${n(503 + 4 * bs)}" cy="${n(820)}" rx="${n(7 * bs)}" ry="${n(5 * bs)}" fill="#fff8e8"/>`;
+  if (bs > 0.02) s += sh(ell(503 + 4 * bs, 853, 26 * bs, 26 * bs, 14), "#F4E3C9", { w: 5, seed: 150 }) + `<ellipse cx="${n(495 + 4 * bs)}" cy="${n(845)}" rx="${n(7 * bs)}" ry="${n(5 * bs)}" fill="#fff8e8"/>`;
   return s;
 }
 // ------------------------------------------------------------ glass (rear rim / liquid / eddy / front rim), contact shadow, chin spill
@@ -241,8 +244,9 @@ export function b1Flat(t, o = {}) {
 //        at that depth, t, light, scale: k }. `at` = feet (or the point the figure is anchored to); `sort` overrides the depth point; bias adds metres
 //        of depth (positive = drawn earlier = further). The set draws no contact shadow for actors (draw it yourself or use ctx.shadow()).
 //   Origins: every prop sits on its base point; set sizes are the DESIGN-SETS plan metres (DIM below); stool seat 0.76 / bar 1.07 (see NOTES in the report).
-const SINK = "#1c120c", DIM = { seat: 0.76, bar: 1.07, back: 0.95, table: 0.76 };
+const SINK = "#2A1B16", DIM = { seat: 0.76, bar: 1.07, back: 0.95, table: 0.76 };
 export { mkCam };
+const VIG = [0.52, 0.92];
 export const BARCAM = {
   A1: mkCam([1.6, 1.40, 0.45], [1.6, 1.30, 3.5], 900), A2: mkCam([2.2, 1.30, 0.30], [0.5, 1.95, 7.3], 2000),
   A4: mkCam([-0.3, 1.30, 6.2], [1.9, 1.20, 2.1], 1000), A7: mkCam([0.2, 1.45, 4.4], [1.4, 1.20, 1.5], 950), A12: mkCam([1.2, 1.35, 3.6], [2.65, 1.10, 7.4], 1000),
@@ -254,7 +258,9 @@ let LS = null, KK = null;   // light state + camera of the frame in progress
 const lc = (base, p, nr) => {   // lit colour of a base colour at world point p with face normal nr
   const b = hx(base); let r = LS.amb[0], gg = LS.amb[1], bl = LS.amb[2];
   for (const L of LS.L) { if (L.I <= 0) continue; const dx = L.p[0] - p[0], dy = L.p[1] - p[1], dz = L.p[2] - p[2], d = Math.hypot(dx, dy, dz) || 1e-3, fc = nr ? Math.max(0.3, (nr[0] * dx + nr[1] * dy + nr[2] * dz) / d) : 0.7, f = L.I * fc / (1 + (d / L.r) ** 2); r += L.c[0] * f; gg += L.c[1] * f; bl += L.c[2] * f; }
-  return toHex([b[0] * r * LS.ex, b[1] * gg * LS.ex, b[2] * bl * LS.ex]);
+  // one palette for every camera (B2): the light only moves the base colour by a bounded gain (relative to this camera's ambient) and 40 % of its tint
+  const L = 0.2126 * r + 0.7152 * gg + 0.0722 * bl, gain = clamp(Math.pow(L / LS.g0, 0.55), 0.5, 1.4), T = (v) => 1 + (v / L - 1) * 0.4;
+  return toHex([b[0] * gain * T(r), b[1] * gain * T(gg), b[2] * gain * T(bl)]);
 };
 function lightState(o, t) {
   const st = o.light || "N", W = [1, 0.74, 0.4], sw = 1.5 * Math.PI / 180 * Math.sin(t * Math.PI / 2), L = [];
@@ -264,13 +270,14 @@ function lightState(o, t) {
   if (st === "L") L.push({ p: barL, c: W, I: 0.4, r: 1.7 }, { p: o.lantern ? [o.lantern[0], o.lantern[1] + 0.25, o.lantern[2]] : [-0.3, 1.05, 4.5], c: [1, 0.7, 0.34], I: 0.9, r: 1.5 });
   else L.push({ p: pend, c: W, I: 1.15, r: 1.9 }, { p: barL, c: W, I: 1.0, r: 1.7 });
   if (st === "O") L.push({ p: [2.65, 1.0, 7.0], c: [0.56, 0.64, 0.78], I: 1.9, r: 3.0 });
-  return { st, L, amb: [0.42, 0.37, 0.42].map((a) => a + (TONE.get(KK)?.lift ?? 0)), ex: o.exposure ?? TONE.get(KK)?.ex ?? 1, pend, barL };
+  const amb = [0.42, 0.37, 0.42].map((a) => a + (TONE.get(KK)?.lift ?? 0));
+  return { st, L, amb, ex: o.exposure ?? TONE.get(KK)?.ex ?? 1, g0: 0.2126 * amb[0] + 0.7152 * amb[1] + 0.0722 * amb[2], pend, barL };
 }
 // ---- small drawing kit
 const fp = (P, fill, extra = "") => (P ? `<path d="${pth(P)}Z" fill="${fill}" stroke="${fill}" stroke-width="0.8" ${extra}/>` : "");
 const cenW = (P) => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length, a[2] + p[2] / P.length], [0, 0, 0]);
 // ink width in px at world point c: o.w is the relative weight (3.4 = a normal edge); ~5-6 px near (<= 2 m), falling with depth, never under 2
-const dz = (c) => Math.max(0.5, toCam(KK, c)[2]), dw = (c, w = 3.4) => clamp((w / 3.4) * 17 / dz(c), 2.6, 8);
+const dz = (c) => Math.max(0.5, toCam(KK, c)[2]), dw = (c, w = 3.4, tex = false) => (tex || w < 2.6 ? clamp((w / 3.4) * 17 / dz(c), 2.6, 8) : clamp((w / 3.4) * 17 / dz(c), 5, 6.5));
 function lface(P, base, nr, seed, o = {}) {   // inked world polygon, lit; o.nr cull; o.w ink weight
   const c = cenW(P); if (o.cull && vdot(nr, vsub(KK.C, c)) <= 0) return ""; const q = P3(KK, P); if (!q || !onScr(q, 150)) return "";
   const col = o.raw ? base : lc(base, c, nr); return poly(q, col, { seed, w: dw(c, o.w ?? 3.4), over: 2, line: o.line !== false });
@@ -281,7 +288,7 @@ function grid(A, U, V, nu, nv, colFn, nr, o = {}) {   // lit cells over a parall
 }
 let LSEED = 0;
 const lines = (arr, col, w, op) => { let d = ""; for (const [a, b] of arr) { const l = L3(KK, a, b); if (!l) continue; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; if (!onScr(l, 40)) continue;
-    d += ink([l[0], [(l[0][0] * 2 + l[1][0]) / 3, (l[0][1] * 2 + l[1][1]) / 3], [(l[0][0] + l[1][0] * 2) / 3, (l[0][1] + l[1][1] * 2) / 3], l[1]], { w: dw(m, w * 2.6), col, op: Math.min(1, op + 0.4), seed: 9000 + (LSEED++ % 4000), taper: 0.12, wob: 1.0 }); } return d; };
+    d += ink([l[0], [(l[0][0] * 2 + l[1][0]) / 3, (l[0][1] * 2 + l[1][1]) / 3], [(l[0][0] + l[1][0] * 2) / 3, (l[0][1] + l[1][1] * 2) / 3], l[1]], { w: dw(m, w * 2.6, true), col, op: Math.min(1, op + 0.4), seed: 9000 + (LSEED++ % 4000), taper: 0.12, wob: 1.0 }); } return d; };
 function line3d(a, b, o = {}) { const l = L3(KK, a, b); if (!l) return ""; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
   return ink([l[0], [(l[0][0] * 2 + l[1][0]) / 3, (l[0][1] * 2 + l[1][1]) / 3], [(l[0][0] + l[1][0] * 2) / 3, (l[0][1] + l[1][1] * 2) / 3], l[1]], { taper: 0.1, col: SINK, ...o, w: dw(m, o.w ?? 3) }); }
 function rod(a, b, wm, col, seed, o = {}) {   // thick inked rod of width wm metres
@@ -305,8 +312,8 @@ function beam(a, b, wv, hv, col, seed, o = {}) {   // box from end-centres a, b 
 }
 function obox(c, s, yaw, col, seed, o = {}) { const cs = Math.cos(yaw), sn = Math.sin(yaw); return beam([c[0], c[1], c[2]], [c[0], c[1] + s[1], c[2]], [s[0] * cs, 0, -s[0] * sn], [s[2] * sn, 0, s[2] * cs], col, seed, o); }
 const abox = (A, B, col, seed, o = {}) => obox([(A[0] + B[0]) / 2, A[1], (A[2] + B[2]) / 2], [B[0] - A[0], B[1] - A[1], B[2] - A[2]], 0, col, seed, o);
-function halo(x, y, r, col, op) { const id = uid("hl"); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="0.3" stop-color="${col}" stop-opacity="${n(op * 0.65)}"/><stop offset="0.6" stop-color="${col}" stop-opacity="${n(op * 0.25)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; }
-function pool(c, r, col, op, gy = 0.01) {   // soft light pool on a horizontal surface
+function halo(x, y, r, col, op) { const id = uid("hl"); r = Math.min(r, 340); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="0.3" stop-color="${col}" stop-opacity="${n(op * 0.65)}"/><stop offset="0.6" stop-color="${col}" stop-opacity="${n(op * 0.25)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; }
+function pool(c, r, col, op, gy = 0.01) { op *= 0.7;   // soft light pool on a horizontal surface
   const P = P3(KK, ringW(c, gy, r, 28)), q = proj(KK, [c[0], gy, c[2]]); if (!P || !q) return ""; const rr = Math.max(...P.map((p) => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.6))), id = uid("pl");
   return `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(q[0])}" cy="${n(q[1])}" r="${n(rr)}" gradientTransform="translate(${n(q[0])} ${n(q[1])}) scale(1 0.62) translate(${n(-q[0])} ${n(-q[1])})"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="0.3" stop-color="${col}" stop-opacity="${n(op * 0.72)}"/><stop offset="0.6" stop-color="${col}" stop-opacity="${n(op * 0.34)}"/><stop offset="0.85" stop-color="${col}" stop-opacity="${n(op * 0.1)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><path d="${pth(P)}Z" fill="url(#${id})" style="mix-blend-mode:screen"/>`;
 }
@@ -315,13 +322,13 @@ function wcard(fn, o, pos, mpp, nr) {   // a wall / shelf prop (design px, base 
   setInk(clamp(1 / k, 0.3, 5)); const inner = R[fn](o); setInk(1); return `<g transform="translate(${n(S[0])} ${n(S[1])}) scale(${n(k * f * 1000) / 1000} ${n(k * 1000) / 1000})">${inner}</g>`;
 }
 // ---- shell
-const PL = ["#5a3420", "#4a2c1b", "#5f3a24", "#3f2517"];
+const PL = ["#6A3B20", "#5C3319", "#703F24", "#4E2A16"];
 function plankWall(map, w, ylev, topf, nr, seed, o = {}) {   // vertical planks 0.2 wide; map(u,y) -> world; u 0..w
   const N = Math.round(w / 0.2); let s = "", seams = [];
   for (let i = 0; i < N; i++) {
     const u0 = i * 0.2, u1 = u0 + 0.2, t0 = topf(u0), t1 = topf(u1), base = mix(PL[0], PL[1], h2(i, seed) * 0.9), dk = h2(i, seed, 5) > 0.82 ? 0.45 : 0;
     for (let j = 0; j + 1 < ylev.length; j++) { const ya = ylev[j], yb = ylev[j + 1]; if (ya >= Math.min(t0, t1) - 1e-6 && ya >= Math.max(t0, t1)) continue; const q = [[u0, ya], [u1, ya], [u1, Math.min(yb, t1)], [u0, Math.min(yb, t0)]]; if (q[2][1] <= ya + 1e-6 && q[3][1] <= ya + 1e-6) continue;
-      const W4 = q.map(([u, y]) => map(u, y)), P = P3(KK, W4); if (!P || !onScr(P, 120)) continue; s += fp(P, lc(dk ? mix(base, "#2e1c14", dk) : base, cenW(W4), nr)); }
+      const W4 = q.map(([u, y]) => map(u, y)), P = P3(KK, W4); if (!P || !onScr(P, 120)) continue; s += fp(P, lc(dk ? mix(base, "#2A150C", dk) : base, cenW(W4), nr)); }
     seams.push([map(u0, ylev[0]), map(u0, Math.max(ylev[0] + 0.05, t0))]);
     if (h2(i, seed, 9) > 0.55) { const ug = u0 + 0.05 + 0.1 * h2(i, seed, 3), y0 = ylev[0] + 0.3 + h2(i, seed, 4) * 0.9; seams.push([map(ug, y0), map(ug + 0.01, y0 + 0.4 + h2(i, seed, 6) * 0.6)]); }
   }
@@ -417,7 +424,7 @@ function lanternBB() { const p = [-1.75, 0.95, 0.25], q = proj(KK, [p[0], p[1] +
 function barSvg() {
   const c = "#5a3420", fc = "#6a432c"; let s = cshadow([0.3, 0, 1.7], 2.5, 0.4, 0.4);
   s += abox([-2.0, 0, 1.15], [2.6, 1.03, 1.72], c, 920, { w: 4, cols: [c, c, "#6a4a34", "#6a4a34", "#46291a", "#46291a"] });
-  s += abox([-2.04, 1.03, 1.15], [2.64, 1.07, 1.80], "#7a4a2a", 930, { w: 4 });
+  s += abox([-2.04, 1.03, 1.15], [2.64, 1.07, 1.80], "#8A4E26", 930, { w: 4 });
   const FZ = KK.C[2] < 1.45 ? 1.146 : 1.725;   // the bar face the camera sees: bartender side (z 1.15) from behind the bar, customer side otherwise
   const sm = []; for (let i = 1; i <= 4; i++) sm.push([[-2.0 + i * 0.92, 0.04, FZ], [-2.0 + i * 0.92, 1.0, FZ]]); for (let i = 0; i < 12; i++) { const x = -1.9 + h2(i, 77) * 4.4, y = 0.15 + h2(i, 78) * 0.7; sm.push([[x, y, FZ], [x + 0.2 + h2(i, 79) * 0.3, y + (h2(i, 80) - 0.5) * 0.05, FZ]]); }
   s += lines(sm, SINK, 1.8, 0.55);
@@ -503,7 +510,8 @@ export function barSet(K, t = 0, o = {}) {
     items.sort((a, b) => b[0] - a[0]); s += items.map((i) => i[1]).join("");
     // light cones (screen blend), dust-free
     const cone = (c, rb, rf, op) => { const A = P3(K, ringW(c, c[1], rb, 14)), B = P3(K, ringW([c[0], 0, c[2]], 0.02, rf, 18)), a = proj(K, c), b = proj(K, [c[0], 0.02, c[2]]); if (!A || !B || !a || !b) return ""; const id = uid("lc"); return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}"><stop offset="0" stop-color="#f2b45a" stop-opacity="${op}"/><stop offset="1" stop-color="#f2b45a" stop-opacity="${n(op * 0.3)}"/></linearGradient></defs><path d="${pth(hull(A.concat(B)))}Z" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
-    if (!H("lamp")) s += cone([1.6, 2.1, 1.5], 0.2, 1.0, 0.14 * bl); if (!H("pendant") && st !== "L") s += cone([-0.3, 1.95, 4.5], 0.25, 1.3, 0.14);
+    if (!H("lamp")) s += cone([1.6, 2.1, 1.5], 0.2, 1.0, 0.1 * bl); if (!H("pendant") && st !== "L") s += cone([-0.3, 1.95, 4.5], 0.25, 1.3, 0.1);
+    { const id = uid("vg"); s += `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="540" cy="900" r="1250" gradientTransform="translate(540 900) scale(0.62 1) translate(-540 -900)"><stop offset="0.35" stop-color="#0c0604" stop-opacity="0"/><stop offset="0.75" stop-color="#0c0604" stop-opacity="${VIG[0]}"/><stop offset="1" stop-color="#0c0604" stop-opacity="${VIG[1]}"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#${id})"/>`; }   // dark corners as in the flat
     return s;
   } finally { PAL.ink = ink0; }
 }

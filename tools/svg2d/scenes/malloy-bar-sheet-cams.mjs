@@ -1,5 +1,5 @@
 // Malloy bar set A part 1: one still per set camera (A1 A2 A4 A7 A12 light N; A12 also light O), contact sheet with mean luminance per frame.
-//   node tools/svg2d/scenes/malloy-bar-sheet-cams.mjs --build   -> $MALLOY_OUT/bar-cams-sheet-r2.png (default /mnt/project-files/videos/old-cartoon/crime-malloy/design)
+//   node tools/svg2d/scenes/malloy-bar-sheet-cams.mjs --build   -> $MALLOY_OUT/bar-cams-sheet-r3.png (default /mnt/project-files/videos/old-cartoon/crime-malloy/design)
 //   Stills are rendered by tools/svg2d/render.mjs (t = index * 100), finished with the oldcel finish, measured on the finished frame.
 import { barSet, BARCAM } from "../lib/crime-malloy-bar.mjs";
 import { DEPTH_DEFS } from "../lib/oldcel.mjs";
@@ -26,10 +26,10 @@ cfg = json.load(open(sys.argv[1])); F = lambda s: ImageFont.truetype("/usr/share
 def meas(p):
     a = np.asarray(Image.open(p).convert("RGB")).astype(np.float32) / 255; y = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
     return round(float(y.mean() * 100), 1), round(float((y < 0.08).mean() * 100), 1)
-items = cfg["items"]; M = {k: meas(p) for p, k in items}; json.dump(M, open(cfg["out"] + "/bar-cams-measures-r2.json", "w"), indent=1); print(json.dumps(M))
+items = cfg["items"]; M = {k: meas(p) for p, k in items}; json.dump(M, open(cfg["out"] + "/bar-cams-measures-r3.json", "w"), indent=1); print(json.dumps(M))
 im = Image.new("RGB", (len(items) * 330 + 12, 636), (236, 232, 224)); d = ImageDraw.Draw(im)
 for i, (p, k) in enumerate(items): im.paste(Image.open(p).convert("RGB").resize((320, 569), Image.LANCZOS), (12 + i * 330, 6)); d.text((12 + i * 330, 580), "%s mean %.1f%% black %.1f%%" % (k, M[k][0], M[k][1]), fill=(20, 20, 30), font=F(15))
-im.save(cfg["out"] + "/bar-cams-sheet-r2.png")
+im.save(cfg["out"] + "/bar-cams-sheet-r3.png")
 `;
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url && process.argv.includes("--build")) {
   mkdirSync(OUT, { recursive: true }); mkdirSync(`${WORK}/raw`, { recursive: true }); mkdirSync(`${WORK}/fin`, { recursive: true });

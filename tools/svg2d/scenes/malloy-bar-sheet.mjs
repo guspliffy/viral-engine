@@ -1,5 +1,5 @@
 // Malloy speakeasy sheet (builder B1, 4 Dec 2026). t = index * 100 + seconds. Done: frame 0 (S01) flat at Sol px. OPEN: the 3D bar set + 4 set cameras.
-//   node tools/svg2d/scenes/malloy-bar-sheet.mjs --build  -> <OUT>/bar-compare-S01-r1.jpg (Sol left, mine right, mean luminance in the caption), bar-sheet-r1.png
+//   node tools/svg2d/scenes/malloy-bar-sheet.mjs --build  -> <OUT>/bar-compare-S01-r2.jpg (Sol left, mine right, mean luminance in the caption), bar-sheet-r2.png
 import * as B from "../lib/crime-malloy-bar.mjs";
 import { DEPTH_DEFS } from "../lib/oldcel.mjs";
 import { spawnSync } from "node:child_process";
@@ -27,10 +27,10 @@ M = {k: meas(p) for k, p in cfg["meas"].items()}; sol = meas(cfg["sol"]); json.d
 a = Image.open(cfg["mine"]).convert("RGB"); b = Image.open(cfg["sol"]).convert("RGB"); b = b.resize((int(b.width * 1920 / b.height), 1920), Image.LANCZOS)
 c = Image.new("RGB", (a.width + b.width + 30, 1980), (236, 232, 224)); c.paste(b, (10, 50)); c.paste(a, (b.width + 20, 50)); d = ImageDraw.Draw(c)
 d.text((10, 14), "LEFT: malloy-2-frame0.png (Sol) mean %.1f%%   RIGHT: my b1Flat at frame 20, oldcel finish, mean %.1f%% (near-black %.1f%%)" % (sol[0], M["B1_20"][0], M["B1_20"][1]), fill=(30, 30, 40), font=F(22))
-c.resize((c.width // 2, c.height // 2), Image.LANCZOS).save(cfg["out"] + "/bar-compare-S01-r1.jpg", quality=88)
+c.resize((c.width // 2, c.height // 2), Image.LANCZOS).save(cfg["out"] + "/bar-compare-S01-r2.jpg", quality=88)
 items = [(cfg["meas"][k], k) for k in cfg["meas"]]; im = Image.new("RGB", (len(items) * 300 + 12, 560), (236, 232, 224)); d = ImageDraw.Draw(im)
 for i, (p, k) in enumerate(items): im.paste(Image.open(p).convert("RGB").resize((288, 512), Image.LANCZOS), (12 + i * 300, 6)); d.text((12 + i * 300, 522), "%s mean %.1f%%" % (k, M[k][0]), fill=(20, 20, 30), font=F(14))
-im.save(cfg["out"] + "/bar-sheet-r1.png")
+im.save(cfg["out"] + "/bar-sheet-r2.png")
 `;
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url && process.argv.includes("--build")) {
   mkdirSync(OUT, { recursive: true }); mkdirSync(`${WORK}/raw`, { recursive: true }); mkdirSync(`${WORK}/fin`, { recursive: true });
