@@ -18,7 +18,7 @@
    "L01",
    "N",
    "Fairies were never cute. In Ireland, they took your baby... and left this. A changeling.",
-   "low, close, a warning; slow on 'and left this'"
+   "low, close, a warning, brisk and gripping, no long pauses"
   ],
   [
    "L02",
@@ -188,5 +188,8 @@
    "But some nights her baby hums a tune... nobody ever taught it.",
    "soft, slow, eerie at the end"
   ]
- ]
+ ],
+ "say": {
+  "L01": "Fairies were never cute. In Ireland, they took your baby, and left this. A changeling."
+ }
 }
