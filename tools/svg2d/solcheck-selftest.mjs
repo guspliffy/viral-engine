@@ -26,6 +26,15 @@ t("before: left of the pair is the old draft, right the new", r1 > 150 && g1 < 8
 t("before: index asks PASS / STILL per item", (readFileSync(join(d, "ba/index.md"), "utf8").match(/PASS \/ STILL/g) || []).length === 2);
 const sol = parseItems("1. **7.60–7.93 s** — `strips/shot-3b.jpg` — elbow flips at 1.05x **VISIBLE**\n7. **31.80–33.35 s and 78.72–79.33 s** — rail\n2 NOT FIXED Shot 2 (4.2-8.4): caption\n3 FIXED Shot 4 (12.5-13.0)\n", 1);
 t("Sol numbered + NOT FIXED lines (keys, ranges, speeds ignored)", JSON.stringify(sol.map((i) => [i.key, i.ranges])) === JSON.stringify([["R1-1", [[7.6, 7.93]]], ["R1-7", [[31.8, 33.35], [78.72, 79.33]]], ["2", [[4.2, 8.4]]]]));
+t("times after DO: are the fix's numbers, not the glitch's", JSON.stringify(parseItems("5. MINOR 9.84-13.31 3b: frozen. DO: breathing 1.5 % at 0.35 Hz over 0.5 s\n").map((i) => i.ranges)) === JSON.stringify([[[9.84, 13.31]]]));
+// --board: NOW drawn from a board module (live tree), --only picks one item
+writeFileSync(join(d, "board.mjs"), "export const W = 72, H = 128, FPS = 12, DUR = 3, HEAD = '', TIMELINE = [{ id: '1', at: 0, end: 3 }];\n" +
+  "export const draw = (t) => `<svg xmlns='http://www.w3.org/2000/svg' width='72' height='128'><rect width='72' height='128' fill='${t < 1.5 ? \"blue\" : \"yellow\"}'/></svg>`;\n");
+execFileSync("node", [new URL("./solcheck.mjs", import.meta.url).pathname, join(d, "answer.md"), "--board", join(d, "board.mjs"), join(d, "bd"), "--w", "72", "--before", old, "--only", "1"]);
+t("board: --only 1 renders FIX1 alone", existsSync(join(d, "bd/item-FIX1.jpg")) && !existsSync(join(d, "bd/item-FIX2.jpg")));
+t("board: WAS row above NOW row", size(join(d, "bd/item-FIX1.jpg")) === "504,256");
+const [r3, g3, b3] = px(join(d, "bd/item-FIX1.jpg"), 36, 230), [r4, , b4] = px(join(d, "bd/item-FIX1.jpg"), 36, 100);
+t("board: NOW frames come from the board (blue at 0.3 s), WAS from the old draft (red)", b3 > 150 && r3 < 80 && g3 < 80 && r4 > 150 && b4 < 80);
 rmSync(d, { recursive: true, force: true });
 console.log(bad ? `${bad} selftest(s) FAILED` : "all selftests passed");
 process.exit(bad ? 1 : 0);
