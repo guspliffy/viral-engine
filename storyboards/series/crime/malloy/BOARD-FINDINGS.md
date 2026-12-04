@@ -31,3 +31,10 @@ Next builders: read BOARD-CONTRACT.md, this file, your spec slice, then WRITE. L
 - S55 `stair(K, t, {carry})` with `cam3("B0")`. Room: `room(K, t, {strip, lever, lean, mike, glass, hand})` with `cam3("E0".."E5")`.
 - room() always draws the fixed hose and a placeholder Mike in bed; no option to hide/animate. DIRECTOR DECISION: draw the hose motion (S56/S57) and the real Mike (costume D via kit) as local overlays on top; the placeholder must be covered fully (bed blanket patch) -> report for a lib option later.
 - S60-S62: `e4Flat(t, {push, lean, hand: {thumb, glass: [dx, dy], tilt}})` + `setMittenHook`; `handStrip(t)` and `e5Pose(u)` give the spec keys. Costume D keeps the hat on in bed (P3 director answer); glass in Mike's LEFT hand from S49 (plaster right arm); keep the fading breath in S60.
+
+## Bar P1 (from builder p1b)
+- `barSet(camFor("A5"), t, {light: "N", actors: [{at: [x, 0, z], draw: ({S, k, shadow}) => svg}]})` (bar lib header lines 232-247). Cameras by id: A5 A6 A4 A9 A10 A7 A1 A3 A11s20. resetIds() per frame (the board does it).
+- Stair (S16): clip R.stair(R.mapCam(K), t) to R.doorwayQuad(K) as scenes/malloy-room-sheet.mjs line 13; o.lean for propGasLamp.
+- Set heights in hh: mike 3.45, tony 3.7, red 4.6, undertaker 5.0, fruit 3.5, plain 3.9. True heights m: Mike 1.62, Tony 1.70, Red 1.85, Undertaker 1.92, Fruit 1.66. k_px_per_hh = (K.f3 / depth) * trueHeight_m / setHH.
+- Mike's mitten glass: hands.R = {pose: "grip", glass: {w, h, fill}}, drawn at hand*k/280*1.55; w 130 h 170 ~ 0.34 hh. Seat 0.76 m, bar top 1.07 m. Slump = local copy of slumpPose (scenes/malloy-mike-sheet.mjs 100-108).
+- Faces: Red grin|off|cold|freeze (cold takes look [x,y]); Undertaker "lit"; Tony glare|grim|scheme. PROP_INFO has w, h, hero, grip (propPolicy hero 520 px, propWhiskey 420, propTurpentine 260). Contacts: heldProp / gripTarget (lib/contacts.mjs), handOf(ch, pose, at, "R") in kit/body.mjs.
