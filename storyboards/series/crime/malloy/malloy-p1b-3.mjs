@@ -188,20 +188,30 @@ shots.push({
   fn: (u, x) => {
     const t = x.t, shut = ramp(t, 42.95, 43.15), dr = 1 - shut;
     let s = O.street(KC0, t, { cab: null, door: dr, slab: dr }) + O.snowAll(t, { drift: [-45, 165], period: 1.8 });
-    // Mike: carried (heels dragging) from the threshold, set down at 42.90 at (500, 1350)
-    const mv = ramp(t, 42.55, 42.90), lift = 46 * (1 - ramp(t, 42.78, 42.92));
+    // Mike: carried by Red (under the arms) and Fruit Man (the ankles) out of the door, dropped on the snow at 42.80-42.92 (a thump), men let go and stay solid
+    const mv = ramp(t, 42.55, 42.90), du = cl((t - 42.80) / 0.12), lift = 130 * (1 - du * du), carry = 1 - ramp(t, 42.80, 42.92), thump = t > 42.90 && t < 43.10 ? Math.sin((t - 42.90) / 0.2 * Math.PI) : 0;
     const pose = lieInBed(t, { roll: 10 }, "mike"); pose.expr = { s: "sleep", bubble: ramp(t, 43.2, 43.5), bar: false };
-    const kM = 138, px = 540 + 60 * mv + 0, py = 1350 - lift;   // pelvis; the head lies to the left, toward the door
+    pose.head = { ...(pose.head || {}), nod: (pose.head?.nod ?? 0) + 12 * carry };   // the head hangs while he is carried
+    const kM = 138, px = 540 + 60 * mv - 90 * 0, py = 1350 - lift + 5 * thump;
     const at = { x: px, y: py, k: kM, yaw: 0, rot: -90, owner: "mikeS21" };
+    const J = joints(MA, pose, at).Jp, hd = J.head;
     s += drawFigure(MA, pose, at);
-    const hd = joints(MA, pose, at).Jp.head;
     x.K.face(hd[0], hd[1], 80);
     const snow = ramp(t, 43.15, 43.55); if (snow > 0.02) s += `<ellipse cx="${n(hd[0] - 18)}" cy="${n(hd[1] - 70)}" rx="${n(26 * snow)}" ry="${n(9 * snow)}" fill="#EAF1FF" opacity="0.9"/>`;
-    // Red (his left arm) and Fruit Man (right arm): lean over him, set him down, look down, then step back into the doorway and fade with the shut
-    const back = ramp(t, 42.92, 43.14), a = 1 - ramp(t, 43.0, 43.15);
-    const rP = { ...stand(t, { contra: 1 }, "red"), pitch: 18, expr: { s: "cold", look: [0, 0.5] } }, fP = { ...stand(t, { contra: -1 }, "fruit"), pitch: 18, expr: { s: "dull" } };
-    const kR = 294 * (1.85 / 4.6), kF = 294 * (1.66 / 3.5), dxm = 40 * mv - 50 * back;
-    if (a > 0.02) s += `<g opacity="${n(a)}">${drawFigure(FRUIT, fP, { x: 560 + dxm, y: 1300, k: kF, yaw: 0, owner: "frS21" })}${drawFigure(RED, rP, { x: 400 + dxm, y: 1285, k: kR, yaw: 0, owner: "reS21" })}</g>`;
+    // Red (left, head end) and Fruit Man (right, feet end): mittens on his shoulders / ankles while he is up; then they look down and Red steps back toward the door, both solid to the end
+    const back = ramp(t, 43.0, 43.30), kR = 294 * (1.85 / 4.6), kF = 294 * (1.66 / 3.5);
+    const man = (ch, id, kk, bx, by, tgL, tgR, expr, dir) => {
+      const p0 = stand(t, { contra: dir }, id), p = { ...p0, pitch: 12 + 8 * (1 - carry), expr };
+      const toF = (q) => [(q[0] - bx) / kk, (by - q[1]) / kk, 0.15];
+      p.hands = { L: { ...p0.hands.L }, R: { ...p0.hands.R } };
+      if (carry > 0.02) for (const [S, tg] of [["L", tgL], ["R", tgR]]) {
+        const h0 = p0.hands[S], f = toF(tg), el = [(f[0] + h0.elbow[0]) / 2, (f[1] + h0.elbow[1]) / 2, 0.3];
+        p.hands[S] = { at: mixv(h0.at, f, carry), elbow: mixv(h0.elbow, el, carry), pose: "grip" };
+      }
+      return drawFigure(ch, p, { x: bx, y: by, k: kk, yaw: 0, owner: id + "S21" });
+    };
+    s += man(RED, "red", kR, J.shoulderL[0] - 180 - 70 * back, 1285, [J.shoulderL[0] - 10, J.shoulderL[1] + 6], [J.shoulderR[0] - 10, J.shoulderR[1] - 6], { s: "cold", look: [0, 0.5] }, 1);
+    s += man(FRUIT, "fruit", kF, J.ankleL[0] + 110 + 20 * back, 1300, [J.ankleL[0] + 8, J.ankleL[1]], [J.ankleR[0] + 8, J.ankleR[1]], { s: "dull" }, -1);
     return s;
   },
   cam: (u) => pushAbout(1 + 0.04 * (u / 1.01), 500, 1350),
