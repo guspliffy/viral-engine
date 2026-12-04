@@ -189,22 +189,26 @@ shots.push({
     const rHand = { at: [-0.45, 0.3, 0.55], elbow: [-0.6, 1.2, 0.0], pose: "grip" };
     const mp = mikePose(slump, u < 0.83 ? { s: "sleep", bar: true, bubble: 0.2 } : "calm", { pitch: 38 * dn, nod: 25 * dn, rHand: dn > 0.05 ? { at: [mix(-0.26, rHand.at[0], dn), mix(2.3, rHand.at[1], dn), mix(0.95, rHand.at[2], dn)], elbow: rHand.elbow, pose: "grip" } : undefined });
     const tiltDeg = -12 * tip;
+    // Fix B6 item 2: Mike + his stool are drawn on top of the set (the bar counter hid his neck and torso), 45 px along the bar so the Undertaker's hat is clear
+    let MC = null;
+    const DX14 = 45;
     let s = barSet(K, t, {
       light: "N", hide: ["stool4", "wedge"],
-      actors: [{ at: [2.2, 0, 2.15], bias: -0.06, draw: (ctx) => {
-        const [fx, fy] = ctx.S, k = ctx.k, seat = 0.76 * k, legs = [-0.17, 0.17].map((d) => [fx + d * k, fy]);
+      actors: [{ at: [2.2, 0, 2.15], bias: -0.06, draw: (ctx) => { MC = ctx; return ""; } }],
+    });
+    if (MC) s += ((ctx) => {
+        const [fx, fy] = [ctx.S[0] + DX14, ctx.S[1]], k = ctx.k, seat = 0.76 * k, legs = [-0.17, 0.17].map((d) => [fx + d * k, fy]);
         let g = `<g transform="rotate(${n(tiltDeg)} ${n(fx + 0.17 * k)} ${n(fy)})">`;
         // local stool: four legs, rung, seat disc (set colours)
         for (const d of [[-0.12, -1], [0.12, -1], [-0.12, 1], [0.12, 1]]) g += `<path d="M${n(fx + d[0] * k)},${n(fy - seat + 0.04 * k)} L${n(fx + d[0] * 1.4 * k)},${n(fy + d[1] * 0.05 * k)}" stroke="${INK}" stroke-width="${n(0.04 * k + 5)}" stroke-linecap="round"/><path d="M${n(fx + d[0] * k)},${n(fy - seat + 0.04 * k)} L${n(fx + d[0] * 1.4 * k)},${n(fy + d[1] * 0.05 * k)}" stroke="#7a4a2a" stroke-width="${n(0.04 * k)}" stroke-linecap="round"/>`;
         g += `<ellipse cx="${n(fx)}" cy="${n(fy - seat)}" rx="${n(0.2 * k)}" ry="${n(0.06 * k)}" fill="#9a6840" stroke="${INK}" stroke-width="5"/>`;
-        g += seatMike(mp, 180)(ctx);
+        g += seatMike(mp, 180, { dx: DX14 })(ctx);
         return g + `</g>`;
-      } }],
-    });
+    })(MC);
     // the wedge (3x the set's, so it reads at phone size): by the +x front leg; Mike's hand pushes it under 26.8-26.95
     const foot = O.proj(K, [2.37, 0, 2.0]);
     if (foot) {
-      const push = ramp(u, 1.33, 1.48), wx = foot[0] + 26 - 26 * push, wy = foot[1] + 10 - 0 * push;
+      const push = ramp(u, 1.33, 1.48), wx = foot[0] + DX14 + 26 - 26 * push, wy = foot[1] + 10 - 0 * push;
       s += shadowEll(wx, wy + 4, 40, 8, 0.4) + `<g transform="translate(${n(wx)} ${n(wy)}) scale(0.9)">${R.propWedge({})}</g>`;
     }
     // the gang: four huddled backs / lost profiles in the lower foreground (y 1100-1900), heads ~200 px
@@ -213,7 +217,7 @@ shots.push({
     const kk = 200;
     const G = [
       [RED, 170, 1330, 150, "red", "off"],
-      [UT, 450, 1250, 150, "undertaker", u > 0.93 && u < 1.2 ? "lit" : "measure"],
+      [UT, 410, 1250, 150, "undertaker", u > 0.93 && u < 1.2 ? "lit" : "measure"],
       [TONY, 760, 1260, 215, "tony", "grim"],
       [FRUIT, 980, 1350, 210, "fruit", "dull"],
     ];
