@@ -1,5 +1,21 @@
 # NOTES: legend-changeling (The Changeling, Irish folklore)
 
+## HAND-OFF to part 2 (4 Dec ~01:45 Berlin; part 1 thread hit 306k context, rule = hand over at 200k)
+Part 2 thread "Finish Changeling folklore video" does, in order:
+1. T2a again (Sonnet, fresh) from DESIGN-SETS.md section 7 T2a, STARTING from the WIP lib: fix the list in the T2a WIP line
+   below, match ref 2 (frame 0 room + wicker cradle), ref 3 (kitchen through the crack), ref 4 (hearth); then wire CSO views'
+   cradle callbacks to CS.
+2. One people fix round (Sonnet): T3 OPEN + dog OPEN (lines below).
+3. Combined sheets (people + changeling IN the room per light state; frame 0 I1, I7 jig, I9 iron, I10 step) -> ONE Fable check
+   (creative-director, model fable) -> one fix round per lib.
+4. Voices (lines.json from STORY.md v3; narrator = calm older Irish storyteller, changeling old-man voice for L20 only; Adze/Erlking
+   route, read-lines.py; posted speed now 1.12x on main after PR #481: check tools/svg2d/posted-speed.mjs).
+5. Shot spec by part (helper; 3 parts ~ shots 1-12, 13-24, 25-35; captions LOW in I1 + I9; shot 12 threat 0.3; L20 Croker line).
+6. Board by part (builders), arm/hand/contact/cut checks, Sol check per part on Jonny's PC (RC; fetch with connect_device read +
+   device_stage_files from D:\viral engine\out\sol-changeling-p<n>; coordinate PC with the Adze thread), draft = final on the
+   board farm, posted speed, post pack (#folklore #animation #changeling), improvement loop.
+Sheets for viewing: /mnt/project-files/videos/folklore-legend/changeling/design/sheets/. Part 1 cost: thread $19+ (get_session).
+
 ## STATE (director thread "Make Changeling folklore video", 4 Dec ~00:50 Berlin; builders and helpers read THIS first)
 - Phase: DESIGN CODE (look module, then sets / people / creature libs + sheets), then one Fable check, then shot spec by part.
 - Route = the Adze route (branch origin/legend-adze NOTES.md): look module from legend-erlking-look.mjs, people = PORT of the
@@ -25,7 +41,7 @@
 - 4 Dec ~01:25 Berlin: T3 people DONE ff0cd00 (mother 18 poses + wise woman 3; OPEN: shawl blocky/straps, skirt wedges in
   sit/run/lunge, apron too big, lean_cradle/window_look/open_door arms, IR cheek patch round; armcheck 39 WARN, handcheck 36,
   mostly sheet overlap). T4 creature DONE f495f4b (key points within 2-18 px of Sol; OPEN: jig legs/kick weak, crawl/lunge gown
-  flat, smoke rope thin, drones should be dark wood; LK lacks smoke + finger keys). T5 baby+dog DONE 154c0df (baby good, matches ref 5; OPEN dog weak: growl hyena-like, thin legs, ruff muddy, stiff collar; baby rim light weak). T2b outside DONE 877a0b4 (rath, ratWindow, halfDoor edgeY 972, doorstep slots; A8 26-47 %; OPEN: doorstep paler/flatter than ref 5 (grade wash lifts sky+floor, rose bands thin, spill hard edge), ratWindow window small, halfDoor bricks crude, frost ferns big over the rath view). RUNNING: T2a interior.
+  flat, smoke rope thin, drones should be dark wood; LK lacks smoke + finger keys). T5 baby+dog DONE 154c0df (baby good, matches ref 5; OPEN dog weak: growl hyena-like, thin legs, ruff muddy, stiff collar; baby rim light weak). T2b outside DONE 877a0b4 (rath, ratWindow, halfDoor edgeY 972, doorstep slots; A8 26-47 %; OPEN: doorstep paler/flatter than ref 5 (grade wash lifts sky+floor, rose bands thin, spill hard edge), ratWindow window small, halfDoor bricks crude, frost ferns big over the rath view). T2a interior = WIP (container restart killed the builder; its partial files committed as WIP): 10 views exist on sets-interior.png but are rough and FAR from Sol refs 2-4: chairWide is broken (big flat shape), latch is a close-up of bars not a latch, flue reads as a tunnel, rooms are bare (Sol's dense detail missing: dado band, shelves, plates, crock, rowan, turf stacks), thatch is flat stripes, cradle is a boxy chair not the wicker hood of ref 2. Look-module edits from T2a (sampled hex + EM) are in this commit too.
   NEXT: combined sheets (people IN the room per light state, frame 0, I7 jig, I9 iron, I10 step) -> ONE Fable check -> one fix
   round per lib -> voices (lines.json; Adze/Erlking route) -> shot spec by part (helper) -> board by part -> checks -> Sol per part.
 - Builder rule (Adze lesson): hand back at 120k with a report; 3-4 build items per builder.

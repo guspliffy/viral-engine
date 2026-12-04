@@ -29,7 +29,7 @@
 //   LK.defs()           <defs> once per page (sky gradient: dawn bands at threat < -0.3, else the night sky; vignette in Sol's indigo, max .17)
 //   ... set, people, creature ...  then  LK.grade() + LK.vignette() + LK.grain(seed)
 //   LK.STATE[light]     default threat of each light state; a shot may override from the shot spec's tension curve:
-//                       NF night fire-lit (cottage, cradle) 0.1 · MK moonlit kitchen (changeling awake, the jig) 0.55 · MO morning (real baby back) -0.2 ·
+//                       NF night fire-lit (cottage, cradle) 0.1 · EM dying fire (embers, shots 6-10) 0.45 · MK moonlit kitchen (changeling awake, the jig) 0.55 · MO morning (real baby back) -0.2 ·
 //                       WW wise woman day 0.0 · FH fairy hill night 0.7 · IR iron peak 0.95 · DS dawn doorstep -0.8
 // PAINTERLY HELPERS (screen px)
 //   LK.lightBlobs(x, y, radii[], col, alphas[], seed, squash)   painted light: nested hand-cut flat shapes, screen blend (fire pool, window, moon glow, iron glow)
@@ -87,6 +87,18 @@ const SRC = {
   shawl: "#4f6a4a", shawlS: "#314a41", cuff: "#4f6a4a", cuffS: "#354c38", bodice: "#2c3a66", sleeve: "#2c3a66", petticoat: "#a8402c", apron: "#e6d8b8", apronS: "#a89e91", eye: "#20182d",
   bSkin: "#f4c4a8", bCheek: "#ee9a8a", bCurl: "#8a3a22", bEye: "#20182d", blanket: "#d8c8a0", blanketS: "#ab9a84", blanketStripe: "#4a6aa0",
   needle: "#e4d7b6", thread: "#b7373d",
+  // ---- SETS (T2a, 4 Dec 2026): hex of DESIGN-SETS section 0, one value at every stop (the grade tints it). Sampled from ref/changeling-N-*.jpg 5x5 medians where marked.
+  dadoStrip: "#c09380", dadoBand: "#2d578e", dadoGround: "#1c4978", dadoScallop: "#c67e36", dadoDrop: "#c77a3c",   // ref2 dado band (sampled 710,373 710,381 735,432 791,397 762,428)
+  rug: "#98315c", rugS: "#8c324f",                                                                              // ref2 hearth rug (sampled 866,1560 900,1530)
+  shelf: "#91698c", shelfLace: "#e3b99d", shelfBr: "#734049",                                                     // ref4 shelf, lace trim, bracket (sampled 150,180 60,225 285,270)
+  crock: "#df9c4e", crockDot: "#a93c43", jugPink: "#b84677",                                                      // ref4 shelf crock, its dots, pink jug (sampled 40,110 65,103 200,110)
+  straw: "#ca884c", rowan: "#cf5c55",                                                                             // ref4 straw + rowan bunch (sampled 224,360 205,455)
+  shutterBand: "#dfa33e", shutterDot: "#088c91",                                                                  // ref4 shutter band + dot (sampled 40,640 110,635)
+  potIron: "#0c0f2f",                                                                                             // ref3 crane pot (sampled 830,405)
+  reveal: "#428be0", revealS: "#2f3c8e", fern: "#707fc4",                                                         // ref2 window reveal lit/shade (625,150 730,150), frost ferns (825,352)
+  tableLeg: "#884b4f", doorRing: "#3f487f", bolt: "#774d61", wallStone: "#9e8491",                                // ref3 table leg (770,1530), door ring + nails (126,790), ref5 bolt (120,470), wall stone (900,700)
+  fingers: "#8c93a6", fingersS: "#565c78",                                                                        // ref2 sill fingers (section 2)
+  fireIR: "#dc7136",                                                                                              // iron-peak fire blob (section 3: 380 px #dc7136)
   // ---- INK / light
   vig: "#242365",                                                                                    // ref1 indigo field, the vignette colour (max .17)
 };
@@ -111,7 +123,7 @@ export function mood(threat = 0) {
 mood(0);
 export const threat = () => TH;
 // default threat per light state. The shot spec's tension curve may override per shot.
-export const STATE = { NF: 0.1, MK: 0.55, MO: -0.2, WW: 0.0, FH: 0.7, IR: 0.95, DS: -0.8 };
+export const STATE = { NF: 0.1, EM: 0.45, MK: 0.55, MO: -0.2, WW: 0.0, FH: 0.7, IR: 0.95, DS: -0.8 };
 // <defs> in this frame's palette; the legend.mjs vignette (black .7) is replaced by Sol's indigo vignette, max .17
 export const defs = () => baseDefs("changeling").replace(/<radialGradient id="vig"[^]*?<\/radialGradient>/, `<radialGradient id="vig" cx="0.5" cy="0.5" r="0.78"><stop offset="0.5" stop-color="${M.vig}" stop-opacity="0"/><stop offset="1" stop-color="${M.vig}" stop-opacity="0.17"/></radialGradient>`);
 // the beat tint over the whole picture (cast included), last layer before the vignette. Cold = multiply with Sol's moon lace blue, warm = screen with the doorstep fire spill.
