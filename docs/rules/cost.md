@@ -47,8 +47,10 @@ Measured on Axeman, Mano Peluda, Villisca and the Watcher (builder context grew 
   Monitor; `gh pr checks --watch`), never a sleep-and-check loop or retry timers.
 - **The brief names the tools:** exact commands and paths for stills, strips (`tools/svg2d/strips.mjs`), precheck and
   the make script; builders do not write their own sheet or debug scripts. One sheet per fix batch, not per edit.
-- **Every fix is confirmed per item:** the builder's report lists each Sol or fix item with its burst-sheet path
-  (`tools/svg2d/solcheck.mjs --before <old draft>`) and PASS or OPEN; the director checks all of proof.jpg. Rounds 1-2 left 26-35 of ~60 items open
+- **Every fix is confirmed per item, in motion, by the fixer:** at most 5 items per fixer; after each item it runs
+  `solcheck.mjs <list> --board <board> <dir> --before <the draft Sol saw> --only <n>` (NOW drawn from the live tree, ~4 s
+  an item, no render) and reports PASS or OPEN with that sheet; the director checks all of proof.jpg on the next draft.
+  Changeling: 7 fixers at 8-9 items ran to 150-250k each and rarely checked in motion. Rounds 1-2 left 26-35 of ~60 items open
   on earlier videos because items were called fixed without this; it is also what makes one Sol round safe.
 - **Before a wait on Jonny of over an hour:** bring `NOTES.md` up to date and close the phase, so his reply starts a
   small context instead of rewriting a 300k cache. Load the device and timer tools once at thread start.

@@ -49,6 +49,9 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
 - Context cap: when the agent-context note says you passed 120k, finish the item you are on and report (each item
   PASS or OPEN, how far you got). The director gives the rest to a fresh builder with your report.
 - Images: open each sheet or strip once per batch; after a fix, open only the sheet of the item that changed.
+- Fix lists (Changeling, 4 Dec 2026): after each item, `node tools/svg2d/solcheck.mjs <list.md> --board <board.mjs> <dir>
+  --before <the draft Sol saw> --only <n>` and open that one sheet (WAS row over NOW row, NOW from your edit). PASS only
+  when the NOW row shows the fix in every frame; else OPEN. The report lists each item with its sheet path.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.
 - Don't refactor, rename or "improve" anything outside the brief. Don't commit or push.
 
