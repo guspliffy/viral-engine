@@ -17,3 +17,4 @@ the creature's hand. 3 shot 19: PROP_POP stone 51.32-52.07. + any F-CHECK FAIL i
 (translate the bed corner, not only r.front). 5 shot 26b: scream + stone in the R fist read at half size. + any F-CHECK FAIL below.
 
 ## F-CHECK FAILs to add (director appends here)
+- X-P3 now also owns tk-p3b.mjs (B-P3b done): shot 36 move the crop/camera DOWN (smallest move) so the drop, runoff and puddle are in frame and the drop is visible at u 1.25 (spec CHECK). Shot 31: bed post across the girl's face = move her or the crop slightly so the face is clear.

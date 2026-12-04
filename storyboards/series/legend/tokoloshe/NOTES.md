@@ -41,6 +41,9 @@
   ELBOW_UP, PROP_POP stone 51.32-52.07) not fixed. Learned: board-render --cache <own dir> (shared .shotcache ENOENT); probe(t) lists faces.
   DIRECTOR: 23 face wins (fist where it lands, in frame). 24 the creature must reach her hand: use the "climb" pose / bigger k so its claw tip
   ends within 30 px of gogo's hand_edge fingertip where that lands (514,1287).
+- B-P3b (Sonnet, done): tk-p3b.mjs 31-36; precheck 0 FAIL in 80.90-96.20. PASS 31-35 (31 bed post crosses her face; 32 broom k/tip x, 35 drops
+  = builder overlays). OPEN 36: runoff/puddle below the crop, drop leaves frame before u 1.25 -> FIX-ROUND-3 X-P3. Learned: snapshot renders
+  skip variable imports, use tk-render --live; --no-cache; TP.faceAt returns {cheek,hair,top,chin}.
 - DIRECTOR part 7 HAND-OFF PLAN (~16:30 Berlin, 184k; this thread cannot start agents past 200k): RUNNING in the part-7 container (part 7
   pushes their commits + writes their bullets as they report): B-P2c (tk-p2a 13-18), B-P3b (tk-p3b 31-36), F-CHECK1 (checks P1 + P3a, edits
   nothing), fix round FIX-ROUND-3.md X-P1 / X-P2 / X-P3, B-SND (sa3 servers up, recipes-tokoloshe.json committed, 33 takes generating
