@@ -8,7 +8,7 @@
 import { barSet, mkCam, BARCAM } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
 import { camFor, CAM_INFO } from "../../../../tools/svg2d/lib/crime-malloy-barcams.mjs";
 import * as R from "../../../../tools/svg2d/lib/crime-malloy-room.mjs";
-import { drawFigure, stand, sitToStand, layer, propOf, joints } from "../../../../tools/svg2d/lib/kit.mjs";
+import { drawFigure, stand, sitToStand, layer, propOf, joints, solve } from "../../../../tools/svg2d/lib/kit.mjs";
 import { mikeCh } from "../../../../tools/svg2d/lib/crime-malloy-mike.mjs";
 import { tonyCh, fruitCh, extraCh } from "../../../../tools/svg2d/lib/crime-malloy-cast.mjs";
 import { proj } from "../../../../tools/svg2d/lib/crime-malloy-out.mjs";
@@ -176,10 +176,15 @@ shots.push({
     if (ts < T0) { const p0 = tip(0, 15); tgt = [p0[0], lerp(1500, p0[1], ramp(ts, 11.95, T0))]; }
     else { let i = 0; while (i < seg.length - 2 && ts > seg[i + 1][0]) i++; const [ta, ia] = seg[i], [tb, ib] = seg[i + 1], a = tip(ia, 15), b = tip(ib, 15), q = ta === tb ? 1 : ramp(ts, ta, tb); tgt = [lerp(a[0], b[0], q), lerp(a[1], b[1], q)]; }
     if (ts > 12.75) { const p3 = tip(3, 0), rec = 3 * Math.exp(-(ts - 12.75) * 20) * Math.cos((ts - 12.75) * 40); const g = ramp(ts, 12.7, 12.75); const q = tip(3, 15); tgt = [p3[0], lerp(q[1], p3[1], g) - Math.max(0, rec) - (ts > 12.78 ? 3 * Math.exp(-(ts - 12.78) * 14) : 0)]; }
-    // sleeve + hand from the bottom edge: Tony's forearm (cream sleeve, local tube) + the kit mitten, `point`
+    // Tony from behind (kit figure, k 300): his body stands low in the frame, the right arm reaches up the shelf with a real shoulder + elbow (fix B6 item 1)
     const k = 300, sc = propOf("tony").hand * k / 280, tipOff = 330 * sc, wr = [tgt[0], tgt[1] + tipOff];
-    s += `<path d="M${n(wr[0] - 85)},1960 L${n(wr[0] - 70)},${n(wr[1] + 20)} L${n(wr[0] + 70)},${n(wr[1] + 20)} L${n(wr[0] + 90)},1960 Z" fill="#E9DFC4" stroke="#2B1B16" stroke-width="7" stroke-linejoin="round"/><path d="M${n(wr[0] - 75)},${n(wr[1] + 40)} H${n(wr[0] + 75)}" stroke="#2B1B16" stroke-width="5"/>`;
-    s += TONY.skin.hand({ x: wr[0], y: wr[1], ang: 0, scale: sc, pose: "point", owner: "tony6.R", hand: { pose: "point" }, k });
+    let tp = { ...stand(ts, { contra: 0 }, "tony"), expr: "grim" };
+    const bx = 540 + 0.55 * (wr[0] - 540);   // the body follows the reach part way
+    const sh0 = rootFor(TONY, tp, "shoulderR", bx + 40, wr[1] + 300, k, 180);
+    const sR = solve(tp, "tony").J.shoulderR, shp = joints(TONY, tp, { ...sh0, k, yaw: 180 }).Jp.shoulderR;   // shoulder in figure space + on screen
+    const at6 = [sR[0] - (wr[0] - shp[0]) / k, sR[1] - (wr[1] - shp[1]) / k, sR[2] + 0.35];   // the wrist target in figure space (yaw 180 mirrors x)
+    tp = { ...tp, hands: { ...tp.hands, R: { at: at6, elbow: [at6[0] - 0.5, at6[1] - 0.45, sR[2] - 0.1], pose: "point" } } };
+    s += drawFigure(TONY, tp, { ...sh0, k, yaw: 180, owner: "tony6" });
     // a glint walks across the bottles with the track
     const gx = lerp(80, 1000, ramp(u, 0.1, 1.0));
     s += `<path d="M${n(gx)},760 l30,-12 l-8,120 l-30,10 Z" fill="#FFF3C8" opacity="0.18"/>`;
