@@ -7,7 +7,8 @@ a file that isn't there sends the director looking for it. On 9 Nov 28 of 200 me
 exist, and workflow.md named qa/handcause.mjs, which is only in an open PR. Nothing here judges whether a note is true:
 it checks that what is written can be found and read.
 
-  python3 tools/lint-notes.py docs                 rule docs: paths they name exist, CLAUDE.md <= 60 lines, STATE.md <= 40
+  python3 tools/lint-notes.py docs                 rule docs: paths they name exist, CLAUDE.md <= 60 lines, STATE.md <= 40,
+                                                   each run card (docs/rules/cards) <= 4096 bytes, HANDOFF template <= 3000
   python3 tools/lint-notes.py memory [<dir>]       project memory (default: $CLAUDE_COWORK_MEMORY_PATH_OVERRIDE/team/*)
   python3 tools/lint-notes.py memory --brief       one summary line and the first 5 problems, nothing when clean
                                                    (the session-start hook runs this)
@@ -81,6 +82,7 @@ def memory(d):
 def docs():
     errs = []
     paths = ["CLAUDE.md", "qa/REVIEW.md", *sorted(glob.glob("docs/rules/*.md", root_dir=ROOT)),
+             *sorted(glob.glob("docs/rules/cards/*.md", root_dir=ROOT)),
              *sorted(glob.glob("docs/templates/*.md", root_dir=ROOT)), *sorted(glob.glob(".claude/agents/*.md", root_dir=ROOT))]
     ref = re.compile(r"(?<![\w/.-])((?:qa|engine|storyboards|tools|docs|assets|characters|puppet)/[A-Za-z0-9_./-]+\.(?:json|mjs|js|py|md|sh|yml))(?![A-Za-z0-9])")
     for f in paths:
@@ -105,6 +107,13 @@ def docs():
             n = len(p.read_text().splitlines())
             if n > cap:
                 errs.append(f"{f}: {n} lines, the cap is {cap} (workflow.md)")
+    # A thread starts from HANDOFF.md + its run card only (4 Dec 2026, option 2): both must stay small.
+    caps = [(f, 4096) for f in sorted(glob.glob("docs/rules/cards/*.md", root_dir=ROOT))]
+    caps.append(("docs/templates/HANDOFF.md", 3000))
+    for f, cap in caps:
+        p = ROOT / f
+        if p.exists() and len(p.read_bytes()) > cap:
+            errs.append(f"{f}: {len(p.read_bytes())} bytes, the cap is {cap} (docs/rules/cards/README.md)")
     return errs
 
 
