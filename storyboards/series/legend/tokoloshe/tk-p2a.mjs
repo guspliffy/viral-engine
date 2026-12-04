@@ -159,9 +159,9 @@ push({ id: "17", at: 46.70, end: 48.90, fn: s17, cap: cap(300, "Now she could|se
   cam: (u) => { const w = u / 2.2; return { z: 1 + 0.12 * w, cx: 540, cy: 900 - 40 * w }; } });
 
 // ====================================================================== SHOT 18  48.90-51.30  (UNDER: she snatches the stone; its claws close on nothing)
-// Builder choices the spec leaves to numbers: the fist's rise (49.30-49.70 to y 780, then out of the top by 50.80), claw tip x 700 (= the stone's right edge 670 + 30 px, "30 px behind the fist"),
+// Builder choices the spec leaves to numbers: the fist's rise (49.30-49.70 to y 780, then out of the top by 50.80), claw tip x 735 (the fist measures out to x ~705 on the still; +30 px = "30 px behind the fist"),
 // the claw tips trail the wrist 30 px below it while it is lower than y 1250 (the arm's reach), then drop back to the floor; LAMP threat .2 -> .4 over the grab 49.24-49.70.
-const STONE18 = [600, 1480], GRAB = 49.24, TIP18 = [700, 1492];
+const STONE18 = [600, 1480], GRAB = 49.24, TIP18 = [735, 1492];
 const fistPath = (K, T) => {   // the fist (gripR) page point over time
   if (T < 49.30) return [STONE18[0], STONE18[1] - 1150 * (1 - K.E((T - 48.90) / 0.30))];
   if (T < 49.70) return [STONE18[0], K.lerp(1480, 780, K.E((T - 49.30) / 0.40))];
@@ -184,9 +184,10 @@ const s18 = (u, x) => {
   if (T < 49.20) tip = [K.lerp(1100, TIP18[0], eo((T - 48.90) / 0.30)), TIP18[1]];
   else if (T >= 49.40 && T < 49.60) tip = [TIP18[0], Math.max(1250, Math.min(TIP18[1], wr[1] + 30))];
   else if (T >= 49.60) tip = [K.lerp(TIP18[0], 660, E((T - 49.90) / 0.5)), K.lerp(Math.max(1250, Math.min(TIP18[1], wr[1] + 30)), TIP18[1], E((T - 49.60) / 0.30))];
-  const o0 = K.TC.handTip({ x: 0, y: 0 }, { k: 20, rot: 0, spread: 0.3, curl }), w = [tip[0] - o0[0], tip[1] - o0[1]];
+  // hands.n.w is [x toward the tail, y up, z] in body units (20 px each, world false); the default reach pose puts the tip at (713, 1495) for w [-22, 3, 5]
+  const w = [-22 + (tip[0] - 713) / 20, 3 + (1495 - tip[1]) / 20, 5];
   const look = T < 49.30 ? [-15, 10] : T < 49.70 ? [K.lerp(-15, -8, E((T - 49.30) / 0.2)), K.lerp(10, -10, E((T - 49.30) / 0.2))] : [0, K.lerp(-10, -25, E((T - 49.70) / 0.4))];
-  const body = K.TC.body("reach", { x: 1250, y: 1560, k: 20, view: "side", facing: -1, vis: 1, wet: 1, rim: "lamp", lamp: 0.5, light: -1, look, hands: { n: { w, world: false, spread: 0.3, curl } } }, T);
+  const body = K.TC.body("reach", { x: 1250, y: 1560, k: 20, view: "side", facing: -1, vis: 1, wet: 1, rim: "lamp", lamp: 0.5, light: -1, look, hands: { n: { w, world: false, spread: 0.08, curl } } }, T);
   const hold = grabbed ? K.TP.held(ch, p, at, { kind: "stone", hand: "R" }) : "";
   return K.page(r.back + r.moon + body + K.TP.drawFigure(ch, p, at) + hold + r.front + r.light + K.fin());
 };
