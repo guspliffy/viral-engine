@@ -498,12 +498,24 @@ const LEG0 = { L: { hip: 0, knee: 0 }, R: { hip: 0, knee: 0 } };
 export function stand(t = 0, o = {}, who = "girl") { const bl = (o.blinks ?? []).reduce((m, b) => Math.max(m, 1 - Math.abs(t - b - 0.06) / 0.06), 0); return { t, blink: Math.max(0, bl, o.blinks ? 0 : blinkOf(t, SEED[who], o.noBlink)), legs: LEG0, hands: {}, head: { yaw: 0, tilt: 0, nod: 0 }, expr: o.expr ?? {} }; }
 const base = (who, t, o, p) => ({ t, blink: blinkOf(t, SEED[who], o.noBlink), legs: LEG0, hands: {}, head: { yaw: 0, tilt: 0, nod: 0, ...(o.head ?? {}) }, ...p, expr: { ...(p.expr ?? {}), ...(o.expr ?? {}) }, ...(o.at || o.flip ? { at: { ...(p.at ?? {}), ...(o.at ?? {}), ...(o.flip ? { flip: true } : {}) } } : {}) });
 const sw = (a, b, k) => a + (b - a) * k;   // blend
+// a SCREEN direction (sx right, sy down) -> a figure-space vector for a figure lying with rot -90 at yaw `yaw` (free legs: thighDir / shinDir / footDir / soleDir)
+const scr = (sx, sy, yaw) => { const th = yaw * D2R; return [-sy * Math.cos(th), -sx, -sy * Math.sin(th)]; };
+const ang = (deg) => [Math.cos(deg * D2R), Math.sin(deg * D2R)];   // screen angle: 0 right, 90 down
 export const POSES = {
   girl: {
     stand: (t, o) => base("girl", t, o, { at: { yaw: 40 }, expr: { brow: 0 } }),
+    bare_feet: (t, o) => base("girl", t, o, { at: { yaw: 25 }, legs: { L: { hip: 0, knee: 0, splay: 3 }, R: { hip: 0, knee: 0, splay: 3 } }, head: { yaw: 0, tilt: 0, nod: 12 }, hands: { L: { aim: [95, 0.95] }, R: { aim: [85, 0.95] } }, expr: { lookY: 0.7, brow: 0.1 } }),
+    asleep_foot: (t, o) => { const k = o.k ?? 0, Y = -15, dn = sw(92, 172, k), th = ang(sw(8, 4, k)), sh = ang(dn), ft = ang(dn + sw(35, 20, k)), so = ang(dn + sw(35, 20, k) + 90);
+      return base("girl", t, o, { at: { yaw: Y, rot: -90 }, pitch: 4, bend: 8, legs: { L: { hip: 52, knee: 84 }, R: { thighDir: scr(th[0], th[1], Y), shinDir: scr(sh[0], sh[1], Y), footDir: scr(ft[0], ft[1], Y), soleDir: scr(so[0], so[1], Y) } }, head: { yaw: 0, tilt: 8, nod: 0 }, hands: { R: { at: [-12, 89, 12], pose: "palm", elbow: -1 }, L: { at: [9, 56, 16], pose: "open", elbow: -1 } }, expr: o.eyes ? { open: 1, brow: 0.2, part: 0.3 } : { shut: true, part: 0.6 } }); },
+    fan: (t, o) => { const w = 2 * Math.PI * 3 * (o.t ?? t), d = 3 * Math.sin(w); return base("girl", t, o, { at: { yaw: 90, rot: -90 }, head: { yaw: -35, tilt: 6, nod: 0 }, legs: { L: { hip: 2, knee: 4, foot: 25 }, R: { hip: 62, knee: 108, foot: 20 } }, hands: { R: { at: [-7 + d * 0.3, 107 + d, 10], pose: "open", elbow: -1 }, L: { at: [12, 70, 4], pose: "open" } }, expr: { wet: 1, open: 0.9, brow: 0.3, part: 0.5 } }); },
+    whisper: (t, o) => base("girl", t, o, { at: { yaw: 55, rot: -40 }, pitch: 6, legs: { L: { hip: 50, knee: 8 }, R: { hip: 54, knee: 12 } }, head: { yaw: -30, tilt: 0, nod: -8 }, hands: { R: { aim: [95, 0.9], pose: "palm" }, L: o.L ? { px: o.L, pose: "palm", elbow: 1 } : { at: [4, 113, 17], pose: "palm", elbow: 1, ang: 30 } }, expr: { open: 1.05, brow: 0.7, part: 0.3, look: 0.6 } }),
+    wick: (t, o) => base("girl", t, o, { at: { yaw: 70 }, root: [0, 22, 0], pitch: 6, seated: true, legs: { L: { hip: 88, knee: 10 }, R: { hip: 90, knee: 8 } }, head: { yaw: 10, tilt: 0, nod: 6 }, hands: { R: o.R ? { px: o.R, pose: "pinch", elbow: -1 } : { at: [-8, 84, 34], pose: "pinch", elbow: -1 }, L: { at: [12, 30, 30], pose: "palm", elbow: -1 } }, expr: { open: 1, brow: 0.2, part: 0.2, look: 0.8 } }),
+    blanket_fling: (t, o) => { const k = o.k ?? 0; return base("girl", t, o, { at: { yaw: 70 }, root: [0, 22, 0], pitch: sw(8, -12, k), seated: true, legs: { L: { hip: 88, knee: 10 }, R: { hip: 90, knee: 8 } }, head: { yaw: 0, tilt: 0, nod: 4 }, hands: { R: { at: [-14, sw(70, 112, k), sw(38, -18, k)], pose: "grip", elbow: -1 }, L: { at: [14, sw(70, 112, k), sw(38, -18, k)], pose: "grip", elbow: -1 } }, expr: { open: 1, brow: 0.6, part: 0.6 } }); },
+    sees_dent: (t, o) => base("girl", t, o, { at: { yaw: 45 }, root: [0, 22, 0], pitch: 14, seated: true, legs: { L: { hip: 88, knee: 10 }, R: { hip: 90, knee: 8 } }, head: { yaw: -60, tilt: 0, nod: 22 }, hands: { R: { at: [-10, 52, 24], pose: "grip", elbow: 1 }, L: { at: [12, 22, 28], pose: "palm", elbow: -1 } }, noBlink: true, expr: { open: 1.1, brow: 0.25, part: 0, lookY: 0.7 } }),
+    kick: (t, o) => { const k = o.k ?? 0; return base("girl", t, o, { at: { yaw: 90 }, root: [0, 22, -4], pitch: sw(-24, -30, k), seated: true, legs: { L: { hip: sw(120, 84, k), knee: sw(135, 10, k) }, R: { hip: sw(116, 80, k), knee: sw(130, 8, k) } }, head: { yaw: -30, tilt: 0, nod: 6 }, hands: { R: { at: [-9, 28, -24], pose: "palm" }, L: { at: [9, 28, -24], pose: "palm" } }, expr: { open: 1, brow: -0.5, part: sw(0.3, 0.9, k) } }); },
   },
   gogo: {
-    stand: (t, o) => base("gogo", t, o, { at: { yaw: 40 }, pitch: 8, expr: { brow: 0 } }),
+    stand: (t, o) => base("gogo", t, o, { at: { yaw: 40 }, pitch: 6, bend: 4, head: { yaw: 0, tilt: 0, nod: -6 }, expr: { brow: 0 } }),
   },
 };
 export const POSE_NAMES = Object.fromEntries(Object.entries(POSES).map(([k, v]) => [k, Object.keys(v)]));
