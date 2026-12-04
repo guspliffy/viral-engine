@@ -241,17 +241,18 @@ function base() {
   return {
     tilt: 0, pivot: [0, 0, 0], lift: 0, dx: 0, spine: SPINE.map((r) => r.slice()), tail: TAIL.map((r) => r.slice()),
     head: { pitch: 33, yaw: 0, drop: 0, push: 0 }, mouth: 0, flare: 0, spikes: 0, pupil: 0, breath: 1,
-    arms: { n: { root: [6.5, 25.5, 6.2], w: [-4.5, 2.4, 10], pole: [1, 0.35, 0.8], dir: [-1, -0.1, -0.2], spread: 0.55, curl: 0.4 },
-            f: { root: [6.5, 25.5, -6.2], w: [-2.5, 2.4, -10], pole: [1, 0.35, -0.8], dir: [-1, -0.1, 0.2], spread: 0.5, curl: 0.4 } },
-    legs: { n: { root: [44, 27, 5.4], w: [54, 6, 8.5], pole: [-1, 0.15, 0.6], dir: [-1, -0.5, 0.25], spread: 0.6, curl: 0.3 },
-            f: { root: [44, 27, -5.4], w: [53, 6, -8.5], pole: [-1, 0.15, -0.6], dir: [-1, -0.5, -0.25], spread: 0.55, curl: 0.3 } },
+    // r4: crocodile limbs: shoulders high, elbows bent OUT and back, knees out and forward, wrists / ankles well inside full reach so every joint bends
+    arms: { n: { root: [6.5, 25, 6.6], w: [-0.5, 2.4, 11.5], pole: [0.95, 0.5, 0.95], dir: [-1, -0.1, -0.25], spread: 0.55, curl: 0.4 },
+            f: { root: [6.5, 25, -6.6], w: [1.5, 2.4, -11.5], pole: [0.95, 0.5, -0.95], dir: [-1, -0.1, 0.25], spread: 0.5, curl: 0.4 } },
+    legs: { n: { root: [44, 25.5, 5.2], w: [51, 2.2, 10.5], pole: [-1, 0.2, 0.85], dir: [-0.9, -0.08, 0.42], spread: 0.85, curl: 0.25 },
+            f: { root: [44, 25.5, -5.2], w: [50, 2.2, -10.5], pole: [-1, 0.2, -0.85], dir: [-0.9, -0.08, -0.42], spread: 0.8, curl: 0.25 } },
   };
 }
 const POSES = {
   crouch: (p) => p,
   drip: (p) => { p.head.pitch = 36; p.head.drop = 0.5; return p; },
   hiss: (p) => { p.head.drop = 2; p.head.push = 3; p.head.pitch = 26; p.mouth = 0.3; p.flare = 1; p.spikes = 1;
-    p.arms.n.w = [-6, 2.4, 11.5]; p.arms.f.w = [-4, 2.4, -11.5]; p.arms.n.spread = p.arms.f.spread = 0.85; p.arms.n.curl = p.arms.f.curl = 0.55; p.spine[2][1] += 1; return p; },
+    p.arms.n.w = [-3, 2.4, 13]; p.arms.f.w = [-1, 2.4, -13]; p.arms.n.spread = p.arms.f.spread = 0.85; p.arms.n.curl = p.arms.f.curl = 0.55; p.spine[2][1] += 1; return p; },
   reach: (p) => { p.head.pitch = 28; p.head.push = 2; p.arms.n.w = [-22, 3, 5]; p.arms.n.pole = [0.3, 1, 0.4]; p.arms.n.dir = [-1, -0.08, -0.05]; p.arms.n.spread = 0.08; p.arms.n.curl = 0.15;
     p.arms.f.w = [-1, 2.4, -9.5]; p.spine[2][1] -= 1.5; p.spine[1][1] -= 1.5; p.spine[0][1] -= 2; return p; },
   stareup: (p) => { p.head.pitch = -18; p.head.drop = -3; p.spine[0][1] += 5; p.spine[0][0] += 1.5; p.spine[1][1] += 3; return p; },
@@ -314,7 +315,7 @@ function rig(pose, o, t) {
     const dirW = n3(L0.world ? L0.dir : Tv(L0.dir)), side = sd === "n" ? 1 : -1;
     // the fan plane: forward dir, side axis across it tilted up so the spread reads, back of the hand up
     let sideAx = n3(x3([0, 1, 0], dirW)); if (l3(x3([0, 1, 0], dirW)) < 0.2) sideAx = [0, 0, 1];
-    sideAx = n3(a3(sideAx, [0, 0.55 * side, 0])); const back = n3(x3(dirW, sideAx));
+    sideAx = n3(a3(sideAx, [0, (grpK === "legs" && !L0.world && L0.w[1] < 4 ? 0.12 : 0.55) * side, 0])); const back = n3(x3(dirW, sideAx));   // r4: feet planted flat
     limbs.push({ kind: grpK, sd, root: T(rootB), j: T(s.j), end: T(s.end), dir: dirW, sideAx: m3(sideAx, side), back: d3(back, [0, 1, 0]) < 0 ? m3(back, -1) : back, spread: L0.spread, curl: L0.curl, th: -side });
   }
   return { p, secs, tailS, head, limbs, T, br };
@@ -414,19 +415,30 @@ function headSvg(h, cam, o, t, out) {
 // ---- limb drawing: bony tapered segments, an angular knob at the elbow / knee, forearm fringe, the fan at the end
 function limbSvg(L, cam, o, out, owner) {
   const arm = L.kind === "arms", far = L.sd === "f", R = cam.P(L.root), J = cam.P(L.j), E = cam.P(L.end), k = K;
-  const r0 = (arm ? 1.5 : 2.2) * k * R[3], rj = (arm ? 0.95 : 1.15) * k * J[3], re = (arm ? 0.75 : 0.95) * k * E[3];
-  const mid1 = lp2(R, J, 0.45), mid2 = lp2(J, E, 0.4), bend = sub(add(sub(J, R), sub(J, E)), [0, 0]), bl = Math.hypot(...bend) || 1, bo = mul(bend, 1 / bl);
-  const polys = [hull(circ(R, r0).concat(circ(mid1, r0 * 0.78), circ(J, rj))), hull(circ(J, rj).concat(circ(mid2, rj * 0.92), circ(E, re))),
-    hull(circ(add(J, mul(bo, rj * 0.55)), rj * 1.05, 8).concat([add(J, mul(bo, rj * 1.9))])), circ(E, re * 1.2, 9)];
+  // r4: muscular limb = ONE curved outline per segment pair: thick upper arm / thigh, a bony elbow / knee point on the outside of the bend (no cap),
+  // a crease inside, the forearm / shin swelling below the joint and tapering to a thin wrist / ankle
+  const r0 = (arm ? 2.4 : 3.1) * k * R[3], w1 = (arm ? 1.95 : 2.5) * k * lerp(R[3], J[3], 0.4), rj = (arm ? 1.05 : 1.35) * k * J[3], wf = (arm ? 1.35 : 1.55) * k * lerp(J[3], E[3], 0.22), re = (arm ? 0.62 : 0.8) * k * E[3];
+  const u2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; }, d1 = u2(sub(J, R)), d2 = u2(sub(E, J)), n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]], nj = u2(add(n1, n2));
+  const bend = add(sub(J, R), sub(J, E)), bl = Math.hypot(...bend), bo = bl > 0.15 * k ? mul(bend, 1 / bl) : nj, outer = (nj[0] * bo[0] + nj[1] * bo[1]) >= 0 ? 1 : -1;
+  const sideP = (s) => { const o1 = s === outer, P = [add(R, mul(n1, s * r0)), add(lp2(R, J, 0.4), mul(n1, s * w1 * (o1 ? 1.06 : 0.96))), add(lp2(R, J, 0.78), mul(n1, s * lerp(w1, rj, 0.6)))];
+    if (o1) P.push(add(J, mul(nj, s * rj * 1.05)), add(J, mul(bo, rj * 1.55)), add(lp2(J, E, 0.08), mul(n2, s * rj * 1.1)));
+    else P.push(add(J, mul(bo, -rj * 0.62)));
+    P.push(add(lp2(J, E, 0.24), mul(n2, s * wf * (o1 ? 1.05 : 0.95))), add(lp2(J, E, 0.62), mul(n2, s * lerp(wf, re, 0.55))), add(E, mul(n2, s * re))); return P; };
+  const outline = [...sideP(1), add(E, mul(d2, re * 0.5)), ...sideP(-1).reverse(), add(R, mul(d1, -r0 * 0.75))];
+  const polys = [outline];
   let fr = "";
   if (arm && !DK) {   // a short wet fringe off the back of the forearm
     const nrm = [-(E[1] - J[1]), E[0] - J[0]], nl = Math.hypot(...nrm) || 1, side = d3([nrm[0], nrm[1], 0], [bo[0], bo[1], 0]) > 0 ? 1 : -1, nn = mul(nrm, side / nl);
     for (let i = 0; i < 4; i++) { const b = lp2(J, E, 0.15 + i * 0.17), tip = add(add(b, mul(nn, k * (1.6 - i * 0.2))), mul(sub(E, J), 0.12)); fr += fillS([add(b, mul(sub(E, J), -0.04)), tip, add(b, mul(sub(E, J), 0.07))], M.pelt, { ten: 0, ink: Math.max(1, IW * 0.4) }); }
   }
   const fill = far ? C("farLimb") : C("slate"), shade = far ? C("farLimbT") : C("slateT");
-  let s = fr + grp(polys, { fill, shade, seed: arm ? 71 : 72, pat: [M.bruise, shade], np: 2, pa: far ? 0.2 : 0.42, rimA: far ? 0.4 : 1, extra: () => far ? "" : fillS(blob(lp2(R, J, 0.35), r0 * 0.9, r0 * 0.55, 30, 73 + (arm ? 1 : 0)), M.bruise, { a: 0.8 }) + lineS([add(J, mul(bo, -rj * 0.3)), add(J, mul(bo, rj * 0.9))], M.ink, IW * 0.6) });
+  const muscle = () => { const ow = outer;   // r4: muscle contours: the biceps / thigh split, the forearm / shin swell line, a shade under the joint
+    return lineS([add(lp2(R, J, 0.18), mul(n1, ow * w1 * 0.35)), add(lp2(R, J, 0.5), mul(n1, -ow * w1 * 0.05)), add(lp2(R, J, 0.82), mul(n1, -ow * rj * 0.45))], M.heroShade, Math.max(1, K * 0.22), { a: 0.7 })
+      + lineS([add(lp2(J, E, 0.12), mul(n2, -ow * wf * 0.5)), add(lp2(J, E, 0.35), mul(n2, -ow * wf * 0.15)), add(lp2(J, E, 0.6), mul(n2, ow * re * 0.2))], M.heroShade, Math.max(0.8, K * 0.16), { a: 0.6 })
+      + fillS([add(J, mul(bo, -rj * 0.62)), add(lp2(J, E, 0.2), mul(n2, -ow * wf * 0.9)), add(lp2(J, E, 0.3), mul(n2, -ow * wf * 0.4)), add(J, mul(bo, rj * 0.2)), add(lp2(R, J, 0.75), mul(n1, -ow * w1 * 0.4))], M.heroShade, { a: 0.45 }); };
+  let s = fr + grp(polys, { fill, shade, seed: arm ? 71 : 72, pat: [M.bruise, shade], np: 2, pa: far ? 0.2 : 0.42, rimA: far ? 0.4 : 1, ten: 0.38, extra: () => far ? "" : fillS(blob(lp2(R, J, 0.35), w1 * 0.8, w1 * 0.5, 30, 73 + (arm ? 1 : 0)), M.bruise, { a: 0.8 }) + muscle() });
   // the fan
-  const dir = L.dir, sz = arm ? 1 : 0.72;
+  const dir = L.dir, sz = arm ? 1 : 0.95;   // r4: feet = splayed webbed fans about 8 u long
   const ex = cam.V(L.end, dir), ey = cam.V(L.end, L.sideAx), ez = cam.V(L.end, L.back);
   DK = DK || far && false;
   const h = handSvg(E.slice(0, 2), ex, ey, ez, { spread: L.spread, curl: L.curl, th: L.th, size: sz, foot: !arm, glint: far ? 0.3 : 0.9, seed: arm ? 5 : 9, lamp: LAMP });
