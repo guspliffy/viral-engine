@@ -114,4 +114,32 @@ const s21 = (u, x) => {
 };
 push({ id: "21", at: 57.90, end: 59.50, fn: s21, cap: cap(420, "Then it stopped|jumping."),
   cam: (u, x) => camBox([0, 0, 1080, 1920], [80, 280, 1000, 1916], x.K.lin(u / 1.6)) });
+
+// ====================================================================== SHOT 22   59.50-61.90  (L21; the creature drags a brick out from under gogo's bed; the corner sinks)
+// bricksOut 1 = the bed rotates by -atan(10.5 u / 195 u) about (X0 + 195 k, 1800 - 21 k) = (1535, 1653); the pair + the held things rotate with it (the lurch)
+const BED_PIV = [1535, 1653], bedAng = (n) => -Math.atan2(n * 10.5, 195) * 180 / PI;
+const lurch = (u, u0, w = 0.25) => { const q = Math.max(0, (u - u0) / w); return q >= 1 ? 1 : 1 - (1 - q) * (1 - q); };   // 0 -> 1 ease-out, a drop (no overshoot)
+const s22 = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TC = K.TC, TS = K.TS, lin = K.lin, down = u >= 1.60;
+  const r = gogoLow(K, { threat: 0.85, state: "DARK", bricksOut: down ? 1 : 0 }, T);
+  // the pair, thrown sideways at the lurch: rotated with the bed (3 deg) + a 14 px shove away from the foot corner that settles over 0.4 s
+  const pi = pairStone(K, "hold", { ...HOLD, t: T, drop: 31, talk: talkAt(K, "L21", T) }), lw = down ? lurch(u, 1.60) : 0, shove = down ? 14 * (1 - E((u - 1.60) / 0.4)) : 0;
+  const pair = `<g transform="translate(${(shove).toFixed(1)} 0) rotate(${(bedAng(1) * lw).toFixed(2)} ${BED_PIV[0]} ${BED_PIV[1]})">${pi.svg + pi.stone}</g>`;
+  // the creature: grip 0-0.6, drag 0.6-2.4 (origin backs 100 px to the right 0.6-1.6: the hands drag the brick out), stumbles 15 u back 1.6-1.9
+  const stick = u < 1.0 ? lin((u - 0.6) / 0.4) * 0.40 : u < 1.08 ? 0.40 : 0.40 + 0.60 * lin((u - 1.08) / 0.52), back = down ? 100 + 15 * 9 * E((u - 1.6) / 0.3) : 100 * stick;
+  const pose = u < 0.6 ? "grip" : "drag", ob = { x: 370 + back, y: 1880, k: 9, view: "side", facing: -1, wet: 1, rim: "lamp", lamp: 0.4, light: 1, owner: "tok", shadow: true };
+  const mh = TC.measure(pose, ob, T).hands, hm = [(mh[1][0] + mh[2][0]) / 2, (mh[1][1] + mh[2][1]) / 2];
+  // brick: starts exactly on the painted top course of the foot leg (k 7, base (162, 1742): a patch hides the painted one), then follows the hooked near hands
+  // (computed from measure().hands; k grows 7 -> 8.5 as it comes toward the lens), is released at u 1.3 and lands flat where the view paints its loose brick (520, 1800) at u 1.6
+  const w = pose === "grip" ? lin(u / 0.6) : 1, rel = E((u - 1.3) / 0.3), kk = K.lerp(7, 8.5, E(w)) * (1 - rel) + 7 * rel;
+  const bx = K.lerp(K.lerp(162, hm[0], E(w)), 520, rel), by = K.lerp(K.lerp(1742, hm[1] + 6, E(w)), 1800, rel);
+  const brick = (down ? "" : `<rect x="78" y="1655" width="170" height="48" fill="url(#pg22a)"/><rect x="78" y="1702" width="170" height="46" fill="url(#pg22b)"/>`) + TS.prop("brick", down ? 520 : bx, down ? 1800 : by, down ? 7 : kk, { pose: down ? "flat" : "edge" });
+  const fist = pi.fist, look = u < 1.7 ? aim(K, pose, ob, [bx, by - 40], T) : aim(K, pose, ob, [fist[0], fist[1]], T);
+  const cre = TC.body(pose, { ...ob, mouth: 0, look }, T);
+  const gj = K.TP.joints(K.TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), K.TP.pose("gogo", "hold", T, { seatY: 99 }), pi.gogoAt).Jp; K.face(gj.head[0], gj.head[1], 90);
+  return K.page(`<defs><linearGradient id="pg22a" x1="0" x2="1"><stop offset="0" stop-color="#442D4A"/><stop offset="1" stop-color="#5A2D38"/></linearGradient><linearGradient id="pg22b" x1="0" x2="1"><stop offset="0" stop-color="#1B1E41"/><stop offset="1" stop-color="#4D2535"/></linearGradient></defs>` + K.compose(r, pair + brick + cre, ""));
+};
+push({ id: "22", at: 59.50, end: 61.90, fn: s22, cap: cap(420, "And started pulling|out the bricks."),
+  cam: (u, x) => { const b = camBox([0, 0, 1080, 1920], [60, 107, 1020, 1813], x.K.E((u - 1.9) / 0.5)), z = Math.max(1.02, b.z);
+    return { z, cx: b.cx, cy: b.cy - jolt(u, [[1.60, 10, 0.15]], [[1.75, 4, 0.25]]) }; } });
 function K_E(v) { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); }
