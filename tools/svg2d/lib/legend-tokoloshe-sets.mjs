@@ -346,11 +346,17 @@ export function underDark(box, seed, o = {}) {
     s += `<path d="M${n(x)},${n(y)} q${n(L * 0.5)},${n(jit(seed + i, 30))} ${n(L)},${n(jit(seed + i + 1, 12))}" fill="none" stroke="${lite(M.wallT, M.wallMoon, 0.5)}" stroke-width="${n(8 + 8 * hash(seed + i * 7))}" stroke-linecap="round" opacity=".3"/>`; }
   return clipG(rectD(box), `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${base}"/>` + s);
 }
-// a hard-edged slash / slot / bar of moon (screen blend, cut edge, crisp moonCut rim)
+// a SOFT shaft / slash / slot / bar of moon (Fable 2, 4 Dec: alpha capped at MOON_MAX = 12 %, blurred edge, no hard rim; screen blend). Wrapped in <g class="mshaft">
+// so layers(name, { split: true }) can hand it back as `moon`, drawn BEHIND the people and the creature (back + moon + people + front + light).
+export const MOON_MAX = 0.12, MOON_AMB = 0.10;
 export function moonPoly(pts, a, seed = 1) {
-  const q = cut(pts, seed, 3, 90), d = D(q);
-  return `<path d="${d}" fill="${M.moon}" opacity="${n(a)}" style="mix-blend-mode:screen"/><path d="${d}" fill="none" stroke="${M.moonCut}" stroke-width="3.5" opacity="${n(Math.min(0.6, a))}" style="mix-blend-mode:screen"/>`;
+  const q = cut(pts, seed, 3, 90), d = D(q), al = Math.min(a, MOON_MAX);
+  let A2 = 0, cx = 0, cy = 0; for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length], c = x0 * y1 - x1 * y0; A2 += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c; }
+  const ar = Math.abs(A2) / 2, pool = ar > 1 ? LK.lightBlobs(cx / (3 * A2), cy / (3 * A2), [0.55, 0.38, 0.22].map((f) => f * Math.sqrt(ar) * 0.8), M.moon, [0.1, 0.09, 0.08].map((f) => f * a / 0.5), seed + 7, 0.8) : "";
+  return `<g class="mshaft" style="mix-blend-mode:screen;filter:blur(14px)">${pool}<path d="${d}" fill="${M.moon}" opacity="${n(al)}"/><path d="${d}" fill="none" stroke="${M.moonCut}" stroke-width="10" stroke-linejoin="round" opacity="${n(al * 0.7)}"/></g>`;
 }
+// layers() helper: pull the moon shafts out of a light string
+export const splitMoon = (light) => { const m = []; const rest = light.replace(/<g class="mshaft"[^>]*>[\s\S]*?<\/g>/g, (x) => { m.push(x); return ""; }); return { rest, moon: m.join("") }; };
 const barPolys = (sx, sy, dx, dy, w, len, gap, count) => { const l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, px_ = -uy, py = ux; return Array.from({ length: count }, (_, i) => { const cx = sx + px_ * gap * i, cy = sy + py * gap * i; return [[cx - px_ * w / 2, cy - py * w / 2], [cx + px_ * w / 2, cy + py * w / 2], [cx + px_ * w / 2 + ux * len, cy + py * w / 2 + uy * len], [cx - px_ * w / 2 + ux * len, cy - py * w / 2 + uy * len]]; }); };
 // a wet puddle: cold body, lower tone, rim + glint in the moon colours
 export function puddle(cx, cy, rx, ry, seed = 1) {
@@ -592,7 +598,9 @@ export function layers(name, opts = {}) {
   const state = opts.state ?? DEFAULT_STATE[name] ?? "NIGHT", threat = opts.threat ?? (name === "FRAME0" && !opts.state ? 0.45 : LK.STATE[state] ?? 0.2);
   LK.mood(threat);
   const r = f({ ...opts, state, threat }), c = opts.crop;
-  return { back: zoom(r.back, c), front: zoom(r.front, c), light: zoom(r.light, c), A: r.A };
+  const amb = r.light.includes('class="mshaft"') ? `<rect width="${W}" height="${H}" fill="${M.moon}" opacity="${opts.ambient ?? (state === "DARK" ? MOON_AMB + 0.06 : MOON_AMB)}" style="mix-blend-mode:screen"/>` : "";   // the shafts are soft now: the room keeps its moon level as an even cold fill (behind the people when split)
+  if (opts.split) { const sp = splitMoon(r.light); return { back: zoom(r.back, c), front: zoom(r.front, c), moon: zoom(sp.moon + amb, c), light: zoom(sp.rest, c), A: r.A }; }
+  return { back: zoom(r.back, c), front: zoom(r.front, c), light: zoom(r.light + amb, c), A: r.A };
 }
 export const view = (name, opts = {}) => { const r = layers(name, opts); return r.back + r.front + r.light; };
 export const VIEW_NAMES = Object.keys(VIEWS);

@@ -26,7 +26,7 @@ const fin = () => LK.grade() + LK.vignette() + LK.grain(5);
 const page = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${body}</svg>`;
 const reset = () => { TS.resetIds(); TG.resetIds(); TP.resetIds(); TC.resetIds(); TM?.resetIds?.(); };
 // a room view as layers { back, front, light, A }; mood is set by the view; call LK.mood(threat) again to override before people
-const lay = (lib, name, o = {}) => lib.layers(name, o);
+const lay = (lib, name, o = {}) => lib.layers(name, { split: true, ...o });   // split: the moon shafts come back as r.moon, drawn BEHIND the people and the creature (Fable 2)
 // people helpers: a figure at page px (x, y = ground / soles, u = px per cm)
 const girl = (name, light, { x, y, u, po = {}, at = {}, co = {}, held = null }) => {
   const ch = TP.girl({ light, t: T, ...co }), p = TP.pose("girl", name, T, po), a = { x, y, u, owner: `girl-${name}`, ...at };
@@ -39,7 +39,7 @@ const gogo = (name, light, { x, y, u, po = {}, at = {}, co = {} }) => {
 // a grey labelled placeholder when a view is not built yet
 const hold = (label) => page(`<rect width="${W}" height="${H}" fill="#707070"/><text x="540" y="900" font-size="64" text-anchor="middle" font-family="sans-serif" fill="#ffffff">PLACEHOLDER</text><text x="540" y="990" font-size="48" text-anchor="middle" font-family="sans-serif" fill="#ffffff">${label}</text>`);
 const tmView = (name, o = {}, people = () => "") => { if (!TM?.layers) return hold(`TM ${name} (sets-morning not built)`);
-  try { const r = TM.layers(name, o); return page(r.back + people(r) + r.front + r.light + fin()); } catch (e) { return hold(`TM ${name} missing: ${String(e.message).slice(0, 60)}`); } };
+  try { const r = TM.layers(name, o); return page(r.back + r.moon + people(r) + r.front + r.light + fin()); } catch (e) { return hold(`TM ${name} missing: ${String(e.message).slice(0, 60)}`); } };
 const clip = (id, box, body) => `<clipPath id="${id}"><rect x="${box[0]}" y="${box[1]}" width="${box[2] - box[0]}" height="${box[3] - box[1]}"/></clipPath><g clip-path="url(#${id})">${body}</g>`;
 
 // ============================================================ the frames
@@ -52,29 +52,29 @@ FRAMES.hFrame0 = { label: "shot 1 FRAME0 NIGHT .45: girl asleep_foot curled on h
   const r = lay(TS, "FRAME0"), GX = Number(process.env.GX ?? -100), GY = Number(process.env.GY ?? 769), GU = Number(process.env.GU ?? 9.3);
   const G = () => girl("asleep_foot", "NIGHT", { x: GX, y: GY, u: GU, po: { k: 0, curl: 1 }, at: { flip: true } });
   // the blanket covers her curled upper leg; the hanging leg + foot are redrawn over the hem (clip below the mattress edge)
-  return page(r.back + TC.arm0({ x: r.A.arm[0] + Number(process.env.ADX ?? -100), y: r.A.arm[1] + Number(process.env.ADY ?? 60) }, { k: 21 }, T) + G() + r.front + clip("clhang", [0, 960, 380, 1500], G()) + r.light + fin()); } };
+  return page(r.back + r.moon + TC.arm0({ x: r.A.arm[0] + Number(process.env.ADX ?? -100), y: r.A.arm[1] + Number(process.env.ADY ?? 60) }, { k: 21 }, T) + G() + r.front + clip("clhang", [0, 960, 380, 1500], G()) + r.light + fin()); } };
 FRAMES.hHero = { label: "shot 17 HERO MOON .8: creature hiss 55 % (k 24, front); girl is behind the camera (her POV)", ref: "tokoloshe-look-3-hero-r2.jpg", f: () => {
   const r = lay(TG, "HERO"), HK = Number(process.env.HK ?? 24), HY = Number(process.env.HY ?? 1500), HV = process.env.HV ?? "front";
-  return page(r.back + TC.body("hiss", { x: 540, y: HY, k: HK, facing: -1, view: HV, wet: 1, mouth: 0.3 }, T) + r.front + r.light + fin()); } };
+  return page(r.back + r.moon + TC.body("hiss", { x: 540, y: HY, k: HK, facing: -1, view: HV, wet: 1, mouth: 0.3 }, T) + r.front + r.light + fin()); } };
 FRAMES.hGogo = { label: "shot 25-27 GOGO DARK: gogo asleep, creature climbs on the blanket, gape", ref: "tokoloshe-look-4-gogo-bed-r2.jpg", f: () => {
   const r = lay(TG, "GOGO", { bricksOut: 2 });
-  return page(r.back + gogo("asleep", "DARK", { x: 60, y: r.A.top, u: 4.4, at: { rot: 90 } }) + r.front
+  return page(r.back + r.moon + gogo("asleep", "DARK", { x: 60, y: r.A.top, u: 4.4, at: { rot: 90 } }) + r.front
     + TC.body("crouch", { x: 300, y: r.A.top, k: 4.4, facing: 1, view: "side", mouth: 1, wet: 1 }, T) + r.light + fin()); } };
 FRAMES.hNest = { label: "shot 34b-35 NEST .4: girl feet + gogo's hem in the view's gaps (u 15)", ref: "tokoloshe-look-5-nest.jpg", f: () => nestFrame() };
 // ---- states
 FRAMES.sNight = { label: "shot 2 NIGHT", f: () => { const r = lay(TS, "UNDER", { state: "NIGHT" });
-  return page(r.back + TC.eyes({ x: 540, y: 1180 }, {}, T) + TC.hand({ x: 700, y: 1500 }, { k: 20, rot: -80, spread: 0.4, wet: 1 }, T) + r.front + r.light + fin()); } };
+  return page(r.back + r.moon + TC.eyes({ x: 540, y: 1180 }, {}, T) + TC.hand({ x: 700, y: 1500 }, { k: 20, rot: -80, spread: 0.4, wet: 1 }, T) + r.front + r.light + fin()); } };
 FRAMES.sMoon = { label: "shot 6 MOON", f: () => { const r = lay(TG, "WINDOW", { shutter: "open" }), k = 8;
-  return page(r.back + girl("brick_sill", "MOON", { x: 440, y: 1840, u: k }) + r.front + r.light + fin()); } };
+  return page(r.back + r.moon + girl("brick_sill", "MOON", { x: 440, y: 1840, u: k }) + r.front + r.light + fin()); } };
 FRAMES.sLamp = { label: "shot 20 LAMP", f: () => { const r = lay(TG, "GOGO-LOW", { state: "LAMP" });
-  return page(r.back + TP.pair("hold", { x: 540, y: 1800, u: 7, light: "LAMP", t: T, bedY: 96 }) + TC.body("crouch", { x: 430, y: 1800, k: 7, facing: 1, view: "side", wet: 1 }, T) + r.front + r.light + fin()); } };
+  return page(r.back + r.moon + TP.pair("hold", { x: 540, y: 1800, u: 7, light: "LAMP", t: T, bedY: 96 }) + TC.body("crouch", { x: 430, y: 1800, k: 7, facing: 1, view: "side", wet: 1 }, T) + r.front + r.light + fin()); } };
 FRAMES.sDark = { label: "shot 22 DARK", f: () => { const r = lay(TG, "GOGO-LOW", { state: "DARK", bricksOut: 1 });
-  return page(r.back + TP.pair("hold", { x: 540, y: 1800, u: 7, light: "DARK", t: T, bedY: 96 }) + TC.body("crouch", { x: 430, y: 1800, k: 7, facing: 1, view: "side", wet: 1 }, T) + r.front + r.light + fin()); } };
+  return page(r.back + r.moon + TP.pair("hold", { x: 540, y: 1800, u: 7, light: "DARK", t: T, bedY: 96 }) + TC.body("crouch", { x: 430, y: 1800, k: 7, facing: 1, view: "side", wet: 1 }, T) + r.front + r.light + fin()); } };
 const CLB = process.env.CLB ? process.env.CLB.split(",").map(Number) : [55, 900, 245, 1090];
 FRAMES.sYard = { label: "shot 28 YARD", f: () => { const r = lay(TG, "YARD", { stone: 0.35 });
-  return page(r.back + r.front + clip("cly", CLB, girl("throw", "YARD", { x: 150, y: 1104 + 105 * 3.2, u: 3.2, po: { k: 1, ground: 55 } })) + r.light + fin()); } };
+  return page(r.back + r.moon + r.front + clip("cly", CLB, girl("throw", "YARD", { x: 150, y: 1104 + 105 * 3.2, u: 3.2, po: { k: 1, ground: 55 } })) + r.light + fin()); } };
 FRAMES.sRelief = { label: "shot 31 RELIEF", f: () => { const r = lay(TG, "GOGO", { state: "RELIEF" });
-  return page(r.back + TP.pair("hug", { x: 480, y: 1580, u: 4.4, light: "RELIEF", t: T, bedY: 96 }) + r.front + r.light + fin()); } };
+  return page(r.back + r.moon + TP.pair("hug", { x: 480, y: 1580, u: 4.4, light: "RELIEF", t: T, bedY: 96 }) + r.front + r.light + fin()); } };
 FRAMES.sMorning = { label: "shot 33 MORNING: gogo sweeps, the broom drags the nest out (pull 1)", f: () => tmView("MORNING", { pull: 1 }, (r) => {
   const ch = TP.gogo({ light: "MORNING", waist: 1, t: T }), po = TP.pose("gogo", "sweep", T, { k: 1 }), at = { x: MX, y: 1676, u: 9.3, owner: "gogo-sweep", flip: true };
   return TP.drawFigure(ch, po, at) + TP.held(ch, po, at, { kind: "broom", hand: "R", rot: Number(process.env.BR ?? 35) }); }) };

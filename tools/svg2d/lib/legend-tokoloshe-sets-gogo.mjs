@@ -30,6 +30,7 @@
 import * as LK from "./legend-tokoloshe-look.mjs";
 import * as TS from "./legend-tokoloshe-sets.mjs";
 import { W, H, n, lerp, hash, mix } from "./legend-tokoloshe-look.mjs";
+const MOON_AMB = 0.10;
 const M = LK.M, { PR, bedSide, plaster, thatch, band, earth, underDark, moonPoly, puddle } = TS;
 let UID = 0;
 export const resetIds = () => { UID = 0; TS.resetIds(); };
@@ -280,7 +281,9 @@ export function layers(name, opts = {}) {
   const state = opts.state ?? DEFAULT_STATE[nm] ?? "NIGHT", threat = opts.threat ?? DEFAULT_THREAT[nm] ?? LK.STATE[state] ?? 0.2;
   LK.mood(threat);
   const r = f({ ...opts, state, threat }), c = opts.crop;
-  return { back: zoom(r.back, c), front: zoom(r.front, c), light: zoom(r.light, c), A: r.A };
+  const amb = r.light.includes('class="mshaft"') ? `<rect width="${W}" height="${H}" fill="${M.moon}" opacity="${opts.ambient ?? (state === "DARK" ? MOON_AMB + 0.06 : MOON_AMB)}" style="mix-blend-mode:screen"/>` : "";   // the shafts are soft now: the room keeps its moon level as an even cold fill (behind the people when split)
+  if (opts.split) { const sp = TS.splitMoon(r.light); return { back: zoom(r.back, c), front: zoom(r.front, c), moon: zoom(sp.moon + amb, c), light: zoom(sp.rest, c), A: r.A }; }
+  return { back: zoom(r.back, c), front: zoom(r.front, c), light: zoom(r.light + amb, c), A: r.A };
 }
 export const view = (name, opts = {}) => { const r = layers(name, opts); return r.back + r.front + r.light; };
 export const VIEW_NAMES = Object.keys(VIEWS).map((v) => v.replace(/_/g, "-"));
