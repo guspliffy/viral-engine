@@ -37,7 +37,19 @@
   SOL-BUILD-PROMPTS.md; voices copied to out/legend-tokoloshe/voice; cost hooks installed (cloud-setup.sh).
 - Look card posted (1* use these). Watch-outs: ref 4 bed tilts like a ramp -> build gogo's bed FLAT on its bricks,
   tip only when the bricks are pulled; creature reads as toad (webbed feet, reed mane, jaw folds).
-- DESIGN-SETS.md (Opus helper) started while the card waits; builders wait for the OK.
+- Jonny 13:41 Berlin on round 1: "the tokoloshe could look even scarier and more dangerous" -> Fable creature v2
+  (CREATURE-BRIEF.md v2 + SOL-ROUND2-CREATURE.md: gaunt drowned eel-otter on all fours, head below shoulders, slate-grey
+  corpse skin #66777a, ribs, pinpoint glowing eyes, jaw hinged behind the eyes, needle teeth, black gums, red gills,
+  hooked black claws (3 lobes + thumb), flat eel tail 36 u, rotted flank patch; reach numbers unchanged).
+- Sol round 2 (SOL-LOOK-PROMPT-R2.md, RC on 6JGB9, 13:47-13:59 PC time) -> images 1-4 *-r2.png + SOL-BUILD-PROMPTS-R2.md
+  (ref/*-r2.jpg; project design/). Image 5 (nest) stays round 1. Bed in r2 image 4 is level (fixed).
+  Sol's own misses: sheet hands show 4 claws (spec: 3 lobes + thumb), frame 0 arm short of 1/4 height + lamp brighter
+  than the hand, hero creature 42 % of height (spec 55 %): BUILD from the spec numbers, not the image sizes.
+- LOOK CARD r2 posted 4 Dec ~14:05 Berlin. NO sets/builders started yet (nothing spent past design).
+- COST so far this thread: Fable creature v2 ~78k subagent tokens; thread at ~160k at card time.
+- ON LOOK OK (same turn, from THIS report, not the conversation): if this thread is past ~170k, hand off to a fresh
+  part-3 thread at once; else NEXT 2 below (sets helper) + NEXT 3 builders. T4 creature builder works from
+  CREATURE-BRIEF v2 + SOL-BUILD-PROMPTS-R2.md + ref/*-r2.jpg (round-1 creature refs are OUT).
 
 ## NEXT (in order)
 2. On look OK (same turn): DESIGN-SETS.md (Opus helper): round thatched house interior (two iron beds on bricks, enamel
