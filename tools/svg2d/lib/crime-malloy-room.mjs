@@ -575,21 +575,21 @@ function e4Wall() {
   s += lg(0, 0, 0, 1000, "#1a1210", [[0, 0.5], [0.45, 0.14], [1, 0]], 1240, 1100);
   s += lg(0, 0, 420, 0, "#1a1210", [[0, 0.3], [1, 0]], 440, 1100);
   s += rg(880, 250, 820, 760, "#C07A3C", [[0, 0.26], [0.5, 0.14], [1, 0]]);                      // wall bounce of the lamp
-  s += rg(880, 230, 235, 190, "#BC873F", [[0, 0.62], [0.6, 0.5], [0.93, 0.34], [1, 0]]);       // halo
+  s += rg(880, 230, 200, 200, "#D9822E", [[0, 0.62], [0.3, 0.42], [0.62, 0.17], [0.85, 0.05], [1, 0]]);   // halo: soft round glow, nothing at r 200, no edge
   s += ln(pp(560, 660, 600, 770, 640, 800, 700, 905, 735, 1060), { w: 2, col: "#382F2B", seed: 5 });
   for (const [x, y, rx, ry, o] of [[820, 560, 110, 60, 0.12], [930, 880, 90, 70, 0.1], [610, 420, 120, 50, 0.1]]) s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#382F2B" opacity="${o}"/>`;
   s += pl([[735, 984], [1500, 990], [1500, 1070], [735, 1068]], "#3A3430", { w: 3, seed: 6 });  // skirting
   return s;
 }
 function e4Lamp(lean, fl) {
-  let s = rg(875, 205, 95, 120, "#FFD58A", [[0, 0.5], [0.5, 0.25], [1, 0]]);
+  let s = rg(875, 235, 110, 120, "#FFB060", [[0, 0.55], [0.5, 0.24], [1, 0]]);
   s += sh(ell(955, 315, 30, 50, 14), "#D9A94A", { w: 3, seed: 1 }) + sh(ell(962, 320, 17, 33, 12), "#8D693A", { w: 2, line: false, seed: 2 }) + sh(ell(955, 315, 9, 9, 8), "#8D693A", { w: 2, seed: 3 });
   s += tw(pp(952, 312, 915, 312, 880, 312), [17, 15, 15], "#D9A94A", "#8D693A", 3, 4) + tw(pp(881, 312, 868, 308, 866, 290), [14, 12, 12], "#D9A94A", "#8D693A", 3, 5);
   s += `<path d="${pathOf(smooth(pp(843, 246, 822, 205, 818, 160, 836, 118, 856, 98, 898, 98, 916, 125, 932, 175, 926, 215, 906, 246), true))}" fill="#E6D8B8" opacity="0.12"/>`;
   s += ink(pp(843, 246, 822, 205, 818, 160, 836, 118, 856, 98, 898, 98, 916, 125, 932, 175, 926, 215, 906, 246), { w: 3, col: INK, op: 0.75, seed: 6, taper: 0.1 }) + ln(pp(850, 130, 842, 175, 846, 210), { w: 3, col: "#FFF0B7", seed: 7 }).replace("<path", "<path opacity='0.5'");
   s += pl([[842, 246], [908, 246], [902, 268], [886, 283], [864, 283], [848, 268]], "#D9A94A", { w: 3, seed: 8 }) + pl([[880, 246], [908, 246], [902, 268], [886, 283], [880, 283]], "#8D693A", { w: 1, seed: 9, line: false }) + ln(pp(842, 246, 876, 250, 908, 246), { w: 3, seed: 10 });
   const a = lean * Math.PI / 180, fh = 48 * (0.94 + 0.06 * fl), tx = 875 + Math.sin(a) * fh, ty = 240 - Math.cos(a) * fh;
-  s += sh(pp(875, 241, 861, 224, 865, 207, tx, ty, 885, 208, 889, 225), "#F2B45A", { w: 2, seed: 11, col: "#7A4A1A" }) + sh(pp(875, 239, 869, 227, 874, 214, 880, 227), "#FFF0B7", { w: 1, line: false });
+  s += sh(pp(875, 241, 861, 224, 865, 207, tx, ty, 885, 208, 889, 225), "#FFC86A", { w: 2, seed: 11, col: "#7A4A1A" }) + sh(pp(875, 239, 869, 227, 874, 214, 880, 227), "#FFF0B7", { w: 1, line: false });
   return s;
 }
 function e4Tap() {
@@ -599,7 +599,7 @@ function e4Tap() {
   return s;
 }
 function e4Bed() {
-  const ir = IRON, farW = 2.5; let s = "";
+  const ir = IRON, farW = 6.5; let s = "";
   // far headboard: top rail with the corner bend, corner post, three uprights
   s += tw(pp(712, 1090, 714, 800, 712, 560, 690, 490, 640, 440, 560, 424, 300, 424, -40, 424), [36, 36, 36, 44, 44, 44, 44, 44], ir[0], ir[1], farW, 20, -1);
   for (const [x, y0, y1, w] of [[72, 440, 700, 24], [385, 440, 560, 22], [545, 440, 700, 24]]) s += tw(pp(x, y0, x, (y0 + y1) / 2, x, y1), [w, w, w], ir[0], ir[1], farW, 21 + x);
@@ -614,7 +614,7 @@ function e4Bed() {
   s += shape(crown, "#744A33", { w: 5, seed: 36 }) + clipG(crown, `<path d="${pathOf(pp(270, 480, 360, 480, 340, 600, 270, 600))}" fill="#4E3124"/><path d="${pathOf(pp(270, 556, 520, 556, 520, 596, 270, 596))}" fill="#3D2821"/>`) + ink(smooth(crown, true), { closed: true, raw: true, w: 5, col: INK, seed: 37 });
   // blanket (grey, drapes ~590 px over the near side) + ONE broad fold shade
   const bl = pp(-60, 676, 110, 690, 226, 730, 330, 800, 410, 900, 452, 1000, 472, 1100, 484, 1260, 506, 1326, 534, 1334, 232, 1478, -60, 1500);
-  s += shape(bl, "#827673", { w: 3, seed: 38 }) + clipG(bl, `<path d="${pathOf(pp(300, 770, 420, 890, 462, 1020, 480, 1100, 492, 1290, 420, 1300, 392, 1100, 350, 960, 318, 860))}" fill="#645857"/>`) + ink(smooth(bl, true), { closed: true, raw: true, w: 3, col: INK, seed: 39 });
+  s += shape(bl, "#5E5258", { w: 3, seed: 38 }) + clipG(bl, `<path d="${pathOf(pp(300, 770, 420, 890, 462, 1020, 480, 1100, 492, 1290, 420, 1300, 392, 1100, 350, 960, 318, 860))}" fill="#4A4048"/>`) + ink(smooth(bl, true), { closed: true, raw: true, w: 3, col: INK, seed: 39 });
   // coat (Mike's back) + sleeve to the cuff, one hard shade, collar fold, the 71 x 67 patch with five stitches
   const coat = pp(226, 692, 305, 676, 420, 692, 520, 742, 600, 822, 655, 905, 695, 990, 716, 1075, 724, 1138, 600, 1215, 500, 1284, 488, 1180, 470, 1100, 440, 990, 400, 885, 330, 792);
   s += shape(coat, "#754C31", { w: 7, seed: 40 }) + clipG(coat, `<path d="${pathOf(pp(326, 790, 402, 884, 442, 990, 472, 1100, 490, 1184, 502, 1288, 546, 1262, 530, 1160, 498, 1040, 452, 930, 392, 836))}" fill="#503225"/><path d="${pathOf(pp(350, 782, 412, 776, 402, 832, 372, 806))}" fill="#503225"/>`) + ink(smooth(coat, true), { closed: true, raw: true, w: 7, col: INK, seed: 41 });
@@ -637,8 +637,8 @@ function e4Floor() {
   pl_ += farR + `<rect x="-80" y="${YB - 1}" width="1600" height="400" fill="#4b352b"/>`;
   const r = rng(91); for (let k = 0; k < 14; k++) { const y = 1110 + k * 62 + r() * 20, p = Math.floor(r() * 7), x0 = (seamX(p, y) + seamX(p + 1, y)) / 2 + (r() - 0.5) * 30, ln_ = 26 + r() * 30, dx = (VP[0] - x0) / (y - VP[1]) * -1; pl_ += ink([[x0, y], [x0 + dx * ln_ * 0.4, y - ln_ * 0.4], [x0 + dx * ln_, y - ln_]], { w: 2.5, col: INK, seed: 120 + k, op: 0.7 }); }
   s += clipG(fl, pl_);
-  s += rg(700, 1630, 580, 135, "#D9A94A", [[0, 0.58], [0.55, 0.46], [0.9, 0.34], [1, 0]]);              // the lamp's floor ellipse
-  s += rg(820, 1300, 560, 380, "#BC873F", [[0, 0.22], [1, 0]]);
+  s += rg(700, 1630, 580, 135, "#B8752E", [[0, 0.5], [0.4, 0.34], [0.75, 0.13], [1, 0]]);              // the lamp's floor ellipse
+  s += rg(820, 1300, 560, 380, "#B8752E", [[0, 0.22], [1, 0]]);
   s += lg(0, 1068, 0, 1960, "#150f0c", [[0, 0.12], [1, 0.5]], 1240, 900, -80, 1068);
   return s;
 }
@@ -664,10 +664,10 @@ function e4Glass(C, tilt, lvl = 0.3) {
   const liq = [hp(-400, 0), hp(400, 0), hp(400, 400), hp(-400, 400)], liqTop = [hp(-400, 0), hp(400, 0), hp(400, 7), hp(-400, 7)];
   const id = uid("gl");
   let s = `<g transform="translate(${n(C[0])} ${n(C[1])}) rotate(${n(tilt)})">`;
-  s += `<path d="${pathOf(body)}" fill="#E6CFA0" opacity="0.2"/><clipPath id="${id}"><path d="${pathOf(body)}"/></clipPath><g clip-path="url(#${id})"><path d="${pathOf(liq)}" fill="#AE591F"/><path d="${pathOf(liqTop)}" fill="#D98A3A"/></g>`;
-  s += ink(pp(-rt, top, -rb, bot, rb, bot, rt, top), { w: 5, col: INK, seed: 80, taper: 0.1 }) + ink(ell(0, bot - 2, rb, 10, 14), { w: 5, col: INK, closed: true, raw: true, seed: 81 });
-  s += `<path d="${pathOf(smooth(ell(0, top, rt, ry, 16), true))}" fill="#FFE4A5" fill-opacity="0.22"/>` + ink(ell(0, top, rt, ry, 16), { w: 5, col: INK, closed: true, raw: true, seed: 83 }) + ink(ell(0, top + 1, rt - 8, ry - 4, 16), { w: 3, col: "#FFE4A5", closed: true, raw: true, seed: 84, op: 0.9 });
-  s += `<path d="M${n(rt * 0.52)},${n(top + 30)}L${n(rb * 0.46)},${n(bot - 26)}" stroke="#FFE4A5" stroke-width="11" stroke-linecap="round" opacity="0.95"/>`;
+  s += `<path d="${pathOf(body)}" fill="#E6CFA0" opacity="0.2"/><clipPath id="${id}"><path d="${pathOf(body)}"/></clipPath><g clip-path="url(#${id})"><path d="${pathOf(liq)}" fill="#C96A1E"/><path d="${pathOf(liqTop)}" fill="#F0A24A"/></g>`;
+  s += ink(pp(-rt, top, -rb, bot, rb, bot, rt, top), { w: 6, col: "#2A1B16", seed: 80, taper: 0.1 }) + ink(ell(0, bot - 2, rb, 10, 14), { w: 6, col: "#2A1B16", col: INK, closed: true, raw: true, seed: 81 });
+  s += `<path d="${pathOf(smooth(ell(0, top, rt, ry, 16), true))}" fill="#FFE4A5" fill-opacity="0.22"/>` + ink(ell(0, top, rt, ry, 16), { w: 6, col: "#2A1B16", closed: true, raw: true, seed: 83 }) + ink(ell(0, top + 1, rt - 8, ry - 4, 16), { w: 5, col: "#FFD9A0", closed: true, raw: true, seed: 84, op: 0.9 });
+  s += `<path d="M${-n(rt - 9)},${n(top + 14)}L${-n(rb - 9)},${n(bot - 8)}M${n(rt - 9)},${n(top + 14)}L${n(rb - 9)},${n(bot - 8)}" stroke="#FFD9A0" stroke-width="5" stroke-linecap="round" opacity="0.9" fill="none"/><path d="M${n(rt * 0.52)},${n(top + 30)}L${n(rb * 0.46)},${n(bot - 26)}" stroke="#FFE4A5" stroke-width="11" stroke-linecap="round" opacity="0.95"/>`;
   return s + `</g>`;
 }
 function e4Post() {
@@ -678,13 +678,14 @@ function e4Post() {
   s += poly(rail, "#53443C", { w: 5, seed: 90, over: 2 }) + clipG(rail, `<path d="${pathOf(pp(228, 1560, 560, 1372, 560, 1400, 228, 1620))}" fill="#322923"/>`) + ln(pp(228, 1476, 532, 1330), { w: 5, seed: 91 });
   for (const f of [0.34, 0.68]) { const x = lerp(228, 548, f), yt = lerp(1476, 1330, f), yb = lerp(1606, 1378, f); s += ln(pp(x, yt + 4, x - 3, yb - 4), { w: 4, seed: 92 + f * 10, taper: 0.1 }); }
   // arch + shaft + clamp + foot block
-  s += tw(pp(xL, 1760, xL, 1100, xL, 420, xL - 12, 320, xL - 50, 230, xL - 130, 168, xL - 260, 140), [w, w, w, w, w, 96, 90], ir[0], ir[1], 5, 95, -1);
+  s += tw(pp(xL, 1760, xL, 1100, xL, 420, xL - 12, 320, xL - 50, 230, xL - 130, 168, xL - 260, 140), [w, w, w, w, w, 96, 90], ir[0], ir[1], 6.5, 95, -1);
   s += pl([[xL - 52, 1738], [xL + 62, 1738], [xL + 74, 1846], [xL - 52, 1846]], "#53443C", { w: 5, seed: 96, over: 2 }) + pl([[xL + 20, 1738], [xL + 62, 1738], [xL + 74, 1846], [xL + 20, 1846]], "#322923", { w: 1, seed: 97, line: false });
-  s += tw(pp(-60, 1150, 40, 1150, 118, 1150), [84, 84, 84], ir[0], ir[1], 5, 98) + shape(rr(100, 1086, 248, 1176, 22), "#53443C", { w: 5, seed: 99 }) + `<path d="${pathOf(rr(200, 1090, 244, 1172, 18))}" fill="#322923" opacity="0.7"/>` + ln(pp(104, 1100, 170, 1096, 236, 1100), { w: 3, col: "#6a584c", seed: 100 });
+  s += tw(pp(-60, 1150, 40, 1150, 118, 1150), [84, 84, 84], ir[0], ir[1], 6.5, 98) + shape(rr(100, 1086, 248, 1176, 22), "#53443C", { w: 5, seed: 99 }) + `<path d="${pathOf(rr(200, 1090, 244, 1172, 18))}" fill="#322923" opacity="0.7"/>` + ln(pp(104, 1100, 170, 1096, 236, 1100), { w: 3, col: "#6a584c", seed: 100 });
   // paint chips: 4 high on the arch + shaft, 2 low; 3 on the near rail
   const chips = [[xL - 112, 170, 12, 20, 40], [xL + 24, 232, 10, 22, 20], [xL + 46, 330, 9, 26, 5], [xL + 48, 420, 9, 22, 0], [xL + 44, 1310, 10, 24, 0], [xL + 46, 1600, 9, 28, 0]];
-  for (const [x, y, rw, rh, ang] of chips) s += `<g transform="translate(${x} ${y}) rotate(${ang})">${sh(ell(0, 0, rw * 0.75, rh * 0.75, 8), "#C99A62", { w: 2, seed: x, col: INK })}</g>`;
-  for (const [x, y] of [[300, 1450], [346, 1500], [470, 1385]]) s += sh(pp(x - 12, y, x + 6, y - 9, x + 14, y + 3, x + 2, y + 12), "#C99A62", { w: 2, seed: x, col: INK });
+  const flake = (x, y, k, ang, sd) => { const r = rng(sd), pts = []; for (let q = 0; q < 6; q++) { const a = q / 6 * 6.283 + (r() - 0.5) * 0.5, rr = (0.55 + 0.7 * r()) * k; pts.push([Math.cos(a) * rr * (q % 2 ? 0.6 : 1.1), Math.sin(a) * rr]); } return `<g transform="translate(${n(x)} ${n(y)}) rotate(${ang})">${sh(pts, "#B8763A", { w: 1.5, seed: sd, col: INK })}</g>`; };
+  for (const [x, y, rw, rh, ang] of chips) s += flake(x, y, rh * 0.4, ang, 200 + x);   // irregular flakes, 60 % smaller than the old pills
+  for (const [x, y] of [[300, 1450], [346, 1500], [470, 1385]]) s += flake(x, y, 6, 30, 300 + x);
   return s;
 }
 const IRON = ["#53443C", "#322923"];
@@ -698,7 +699,7 @@ export function e4Flat(t, o = {}) {
   if (o.e5) {   // S62 crop of the same layers: the glass has landed on the lit planks and rolls 0.3 m toward the hose
     const e = o.e5, k = e.k ?? 1;
     s += L("glass", `<ellipse cx="${n(e.x - 4)}" cy="${n(e.y + 44 * k)}" rx="${n(78 * k)}" ry="${n(15 * k)}" fill="#150f0c" opacity="0.55"/>` + `<g transform="translate(${n(e.x)} ${n(e.y)}) scale(${n(k)}) translate(${-n(e.x)} ${-n(e.y)})">` + e4Glass([e.x, e.y], e.rot, 0.2) + `</g>`);
-  } else s += L("glass", `<ellipse cx="${n(740 + go[0] * 0.5)}" cy="1612" rx="${n(34 + 36 * drop)}" ry="${n(8 + 6 * drop)}" fill="#150f0c" opacity="${n(0.1 + 0.4 * drop)}"/>` + rg(gC[0], gC[1], 130, 150, "#FFC66E", [[0, 0.28], [1, 0]]) + e4Glass(gC, tilt));
+  } else s += L("glass", `<ellipse cx="${n(740 + go[0] * 0.5)}" cy="1612" rx="${n(34 + 36 * drop)}" ry="${n(8 + 6 * drop)}" fill="#150f0c" opacity="${n(0.1 + 0.4 * drop)}"/>` + rg(gC[0], gC[1], 130, 150, "#FFB060", [[0, 0.7], [0.5, 0.42], [1, 0]]) + e4Glass(gC, tilt));
   s += L("post", e4Post());
   return `<g transform="${o.e5 ? "translate(540 1190) scale(1.35) translate(-800 -1520)" : `translate(${E4_PIV[0]} ${E4_PIV[1]}) scale(${n(1 / (1 - push))}) translate(${-E4_PIV[0]} ${-E4_PIV[1]})`}">${s}</g>`;
 }
