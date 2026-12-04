@@ -83,7 +83,7 @@ function place(B, c, kind) {
   const sc = unit.peak !== undefined ? lin(unit.peak) / pk : Math.min(lin(unit.rms) / (gatedRms(seg, 0, seg[0].length) || 1e-6), lin(unit.cap) / pk);
   const lead = c.align === "onset" ? onsetOf(seg, c.thr ?? 0.15, 0, Math.min(seg[0].length, Math.round(2.0 * SR))) : 0;
   const start = Math.round(at * SR) - lead, n = seg[0].length, fi = Math.round((c.fi ?? 0.01) * SR), fo = Math.round((c.fo ?? 0.05) * SR);
-  const gain = kind === "bed" ? c.g : c.g, k = kind === "bed" ? (c.gv ?? c.g) / c.g : (c.k ?? (kind === "music" ? 0.5 : 1)), key = kind === "bed" ? dBed : dKey;
+  const gain = kind === "bed" ? c.g : c.g, k = kind === "bed" ? (c.gv ?? c.g) / c.g : (c.k ?? (kind === "music" ? 0.5 : 0.6)), key = kind === "bed" ? dBed : dKey;
   for (let i = 0; i < n; i++) {
     const p = start + i; if (p < 0 || p >= TOTAL) continue;
     const t = p / SR; let g = gain * sc;
