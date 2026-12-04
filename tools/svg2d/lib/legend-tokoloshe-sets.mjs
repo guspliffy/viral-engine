@@ -295,3 +295,143 @@ export function bedSide(o) {
 PR.girlBed = (x, y, k, st = {}) => { const r = bedSide({ ...st, x, fy: y, k, who: "girl" }); return r.back + r.front; };
 PR.gogoBed = (x, y, k, st = {}) => { const r = bedSide({ ...st, x, fy: y, k, who: "gogo" }); return r.back + r.front; };
 export const prop = (kind, x, y, k, st = {}) => PR[kind](x, y, k, st);
+
+// ================================================================ ROUND 2a: room helpers + layers/view (FRAME0, UNDER, LEGS, MOUTH)
+const rectD = (b) => D(rect(b[0], b[1], b[2], b[3]));
+const lite = (a, b, t) => mix(a, b, t);            // a tone between two M colours (never a literal hex)
+// finger-smoothed plaster: base, tone patches, curved finger strokes, hairline cracks (opts: base tone n np pa cracks [[x,y,len]..])
+export function plaster(box, seed, o = {}) {
+  const [x0, y0, x1, y1] = box, base = o.base ?? M.wall, tone = o.tone ?? M.wallT, cnt = o.n ?? Math.round((x1 - x0) * (y1 - y0) / 38000) + 18; let s = "";
+  s += LK.patches(box, [tone, M.wallMoon, base, lite(base, M.wallWarm, 0.3)], seed, o.np ?? 5, o.pa ?? 0.4);
+  for (let i = 0; i < cnt; i++) {
+    const x = lerp(x0, x1, hash(seed + i * 3)), y = lerp(y0, y1, hash(seed + i * 3 + 1)), L = 70 + 130 * hash(seed + i * 3 + 2), bend = jit(seed + i * 5, 45), w = 8 + 9 * hash(seed + i * 7);
+    s += `<path d="M${n(x)},${n(y)} q${n(L * 0.5)},${n(bend)} ${n(L)},${n(bend * 0.3)}" fill="none" stroke="${i % 3 ? tone : lite(base, M.wallWarm, 0.4)}" stroke-width="${n(w)}" stroke-linecap="round" opacity="${n(i % 3 ? 0.3 : 0.2)}"/>`;
+  }
+  for (const [cx, cy, len] of o.cracks ?? []) { const pts = [[cx, cy]]; for (let j = 1; j <= 5; j++) pts.push([cx + jit(seed + cx + j, 26) * j * 0.5, cy + (len / 5) * j]); s += line(pts, M.ink, 2, 0.5); }
+  return clipG(rectD(box), `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${base}"/>` + s);
+}
+// thatch: straw strokes along a fan, radial poles, dotted tie rings, ragged eave edge on the bottom (box [x0,y0,x1,y1]; o.poles [[xa,ya,xb,yb]], o.rings [y..], o.ragged px)
+export function thatch(box, seed, o = {}) {
+  const [x0, y0, x1, y1] = box, rg = o.ragged ?? 10, bot = []; for (let x = x1; x >= x0 - 1; x -= 38) bot.push([x, y1 + jit(seed + x * 0.1, rg) + (Math.floor(x / 38) % 2 ? 6 : -4)]);
+  const d = D([[x0, y0], [x1, y0], ...bot]); let s = LK.patches(box, [M.thatchT, lite(M.thatch, M.band, 0.3), M.thatch], seed, 6, 0.45);
+  const cnt = Math.round((x1 - x0) * (y1 - y0) / 450);
+  for (let i = 0; i < cnt; i++) { const x = lerp(x0, x1, hash(seed + i * 3)), y = lerp(y0, y1, hash(seed + i * 3 + 1)), L = 36 + 60 * hash(seed + i * 3 + 2), a = Math.PI / 2 + jit(seed + i * 5, 0.28);
+    s += `<path d="M${n(x)},${n(y)} l${n(L * Math.cos(a))},${n(L * Math.sin(a))}" stroke="${i % 2 ? M.thatchT : lite(M.thatch, M.band, 0.35)}" stroke-width="${n(3 + 3.5 * hash(seed + i))}" stroke-linecap="round" opacity="${i % 2 ? 0.75 : 0.7}"/>`; }
+  for (const r of o.rings ?? []) { for (let x = x0; x <= x1; x += 26) s += dot(x, r + Math.sin(x * 0.011 + seed) * 12, 4.2, M.band, 0.85); s += line([[x0, r - 11], [x1, r - 11]], M.thatchT, 3, 0.7) + line([[x0, r + 11], [x1, r + 11]], M.thatchT, 3, 0.7); }
+  for (const [xa, ya, xb, yb] of o.poles ?? []) s += line([[xa, ya], [xb, yb]], M.ink, 36, 0.9) + line([[xa, ya], [xb, yb]], M.thatchT, 27) + line([[xa - 7, ya], [xb - 7, yb]], lite(M.thatch, M.band, 0.3), 6, 0.8);
+  return `<path d="${d}" fill="${M.thatch}"/>` + clipG(d, s) + LK.ink(D(bot, false), 3, seed, 0.3);
+}
+// painted band: wall-dark ground, chevron zigzag in band + raspberry accents, two dotted rows, ink edges
+export function band(box, seed) {
+  const [x0, y0, x1, y1] = box, h = y1 - y0; let s = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${h}" fill="${M.bandT}"/>`;
+  const pitch = h * 0.78; for (let x = x0 - pitch; x < x1 + pitch; x += pitch) {
+    s += `<path d="${D([[x, y1 - h * 0.18], [x + pitch / 2, y0 + h * 0.3], [x + pitch, y1 - h * 0.18], [x + pitch * 0.82, y1 - h * 0.18], [x + pitch / 2, y0 + h * 0.46], [x + pitch * 0.18, y1 - h * 0.18]])}" fill="${M.band}"/>`;
+    s += `<path d="${D([[x + pitch / 2, y0 + h * 0.52], [x + pitch * 0.58, y0 + h * 0.66], [x + pitch / 2, y0 + h * 0.8], [x + pitch * 0.42, y0 + h * 0.66]])}" fill="${M.matBands}"/>`; }
+  for (const yy of [y0 + h * 0.1, y1 - h * 0.07]) for (let x = x0 + 8; x < x1; x += 24) s += dot(x, yy + Math.sin(x * 0.02 + seed) * 2, 4, M.band, 0.95);
+  return clipG(rectD(box), s) + line([[x0, y0], [x1, y0 + jit(seed, 3)]], M.ink, 3) + line([[x0, y1], [x1, y1 + jit(seed + 1, 3)]], M.ink, 3);
+}
+// earth floor: polished dung-and-earth, tone patches, 4 angular seams, swept arcs
+export function earth(box, seed, o = {}) {
+  const [x0, y0, x1, y1] = box; let s = LK.patches(box, [M.earthT, lite(M.earth, M.wallMoon, 0.28), lite(M.earth, M.wallMoon, 0.14)], seed, o.np ?? 6, o.pa ?? 0.5);
+  for (let i = 0; i < (o.arcs ?? 9); i++) { const x = lerp(x0, x1, hash(seed + i * 3)), y = lerp(y0, y1, hash(seed + i * 3 + 1)), L = 120 + 220 * hash(seed + i * 3 + 2);
+    s += `<path d="M${n(x)},${n(y)} q${n(L * 0.5)},${n(-30 - 40 * hash(seed + i))} ${n(L)},${n(jit(seed + i * 5, 14))}" fill="none" stroke="${lite(M.earth, M.wallMoon, 0.4)}" stroke-width="${n(6 + 6 * hash(seed + i * 7))}" stroke-linecap="round" opacity=".32"/>`; }
+  for (let i = 0; i < (o.seams ?? 4); i++) { let x = lerp(x0, x1, hash(seed + 50 + i * 3)), y = lerp(y0, y1, hash(seed + 51 + i * 3)); const pts = [[x, y]];
+    for (let j = 0; j < 4; j++) { x += jit(seed + 60 + i * 9 + j, 140); y += 60 + 90 * hash(seed + 70 + i * 9 + j); pts.push([x, y]); } s += line(pts, M.ink, 3, 0.75) + line(pts.map(([a, b]) => [a + 3, b + 3]), lite(M.earth, M.wallMoon, 0.5), 2, 0.4); }
+  return clipG(rectD(box), `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${M.earth}"/>` + s);
+}
+// the dark under a bed, lifted off near-black with plaster / earth patches (never below ~12 % L)
+export function underDark(box, seed, o = {}) {
+  const [x0, y0, x1, y1] = box, base = lite(M.underBed, M.wallT, o.lift ?? 0.5); let s = LK.patches(box, [lite(M.underBed, M.wall, 0.55), M.underBedT, lite(M.underBed, M.wallMoon, 0.5)], seed, o.np ?? 7, o.pa ?? 0.55);
+  for (let i = 0; i < 16; i++) { const x = lerp(x0, x1, hash(seed + i * 3)), y = lerp(y0, y1, hash(seed + i * 3 + 1)), L = 80 + 120 * hash(seed + i * 3 + 2);
+    s += `<path d="M${n(x)},${n(y)} q${n(L * 0.5)},${n(jit(seed + i, 30))} ${n(L)},${n(jit(seed + i + 1, 12))}" fill="none" stroke="${lite(M.wallT, M.wallMoon, 0.5)}" stroke-width="${n(8 + 8 * hash(seed + i * 7))}" stroke-linecap="round" opacity=".3"/>`; }
+  return clipG(rectD(box), `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${base}"/>` + s);
+}
+// a hard-edged slash / slot / bar of moon (screen blend, cut edge, crisp moonCut rim)
+export function moonPoly(pts, a, seed = 1) {
+  const q = cut(pts, seed, 3, 90), d = D(q);
+  return `<path d="${d}" fill="${M.moon}" opacity="${n(a)}" style="mix-blend-mode:screen"/><path d="${d}" fill="none" stroke="${M.moonCut}" stroke-width="3.5" opacity="${n(Math.min(0.6, a))}" style="mix-blend-mode:screen"/>`;
+}
+const barPolys = (sx, sy, dx, dy, w, len, gap, count) => { const l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, px_ = -uy, py = ux; return Array.from({ length: count }, (_, i) => { const cx = sx + px_ * gap * i, cy = sy + py * gap * i; return [[cx - px_ * w / 2, cy - py * w / 2], [cx + px_ * w / 2, cy + py * w / 2], [cx + px_ * w / 2 + ux * len, cy + py * w / 2 + uy * len], [cx - px_ * w / 2 + ux * len, cy - py * w / 2 + uy * len]]; }); };
+// a wet puddle: cold body, lower tone, rim + glint in the moon colours
+export function puddle(cx, cy, rx, ry, seed = 1) {
+  const o = ell(cx, cy, rx, ry, seed, 18, 0.08), d = blobD(o);
+  return `<path d="${d}" fill="${M.puddle}"/>` + clipG(d, `<path d="${blobD(ell(cx + rx * 0.08, cy + ry * 0.32, rx * 0.9, ry * 0.68, seed + 4, 16, 0.08))}" fill="${M.puddleT}"/>`) +
+    `<path d="M${n(cx - rx * 0.82)},${n(cy - ry * 0.25)} Q${n(cx - rx * 0.45)},${n(cy - ry * 0.85)} ${n(cx + rx * 0.2)},${n(cy - ry * 0.8)}" fill="none" stroke="${M.printsRim}" stroke-width="${n(Math.max(2.5, ry * 0.09))}" stroke-linecap="round"/>` +
+    line([[cx + rx * 0.1, cy - ry * 0.3], [cx + rx * 0.5, cy - ry * 0.25]], M.moonCut, Math.max(2.5, ry * 0.07), 0.7) + LK.ink(d, 2, seed, 0.3);
+}
+const lampLight = (x, y, sc, a, seed) => LK.lightBlobs(x, y, [380 * sc, 250 * sc, 140 * sc], M.lampPool, [a * 0.4, a * 0.35, a * 0.3], seed, 0.85);
+const zoom = (s, crop) => crop ? `<g transform="scale(${n(W / (crop[2] - crop[0]))}) translate(${n(-crop[0])} ${n(-crop[1])})">${s}</g>` : s;
+const poolA = (state, o) => o.pool ?? POOLA[state] ?? 0.26;
+const moonFor = (state, polys, bars, o = {}) => (state === "NIGHT" || state === "DARK" ? bars.map((b, i) => moonPoly(b, o.barA ?? 0.35, 90 + i)).join("") : polys.map((p, i) => moonPoly(p, o.slotA ?? (state === "LAMP" ? 0.35 : 0.5), 80 + i)).join(""));
+
+// ---------------------------------------------------------------- the views.  each returns { back, front, light, A }
+const VIEWS = {};
+VIEWS.FRAME0 = (o) => {   // DESIGN-SETS 3 FRAME0 = Sol look-2: bed k 9.3, floor y 1676, foot post x 125, legs [0, 91.6], mattress top 895, rail 1062-1127
+  const k = 9.3, fy = 1676, st = o.state, t = o.t ?? 0; let back = "", light = "";
+  back += thatch([-20, -20, W + 20, 176], 3, { ragged: 9, rings: [70, 128], poles: [[-30, 0, 60, 330], [W + 30, 0, W - 70, 330]] });
+  back += `<rect x="0" y="176" width="${W}" height="12" fill="${M.ink}"/>` + band([0, 188, W, 312], 5);
+  back += plaster([0, 312, W, 1400], 7, { cracks: [[40, 700, 160], [1010, 1000, 120]], n: 52 });
+  back += `<circle cx="172" cy="520" r="290" fill="${M.wallWarm}" opacity=".5"/><circle cx="172" cy="520" r="205" fill="${M.wallWarm}" opacity=".3"/>`;                              // the lamp's hard halo on the plaster
+  back += earth([0, 1400, W, H], 11, { arcs: 11 });
+  back += `<path d="${D(cut([[-10, 1396], [W + 10, 1392], [W + 10, 1412], [-10, 1416]], 5, 2, 120))}" fill="${M.underBedT}" opacity=".55"/>`;
+  back += PR.beadHang(368, 345, 5.3, {}) + PR.cupboard(783, 985, 4.6, {}) + PR.crate(155, 1051, 7, { lamp: o.wick === "up" ? "up" : "low", t, close: false });
+  back += underDark([0, 1127, W, 1470], 13, { lift: 0.55 });
+  back += PR.mat(0, 0, 1, { quad: [[1010, 1690], [1250, 1632], [1250, 2010], [430, 2010]], seed: 17 });
+  back += [[260, 1780, 120, 26], [430, 1810, 66, 15], [150, 1868, 96, 20], [610, 1760, 44, 10]].map(([a, b, c, d], i) => puddle(a, b, c, d, 21 + i * 4)).join("");
+  const bed = bedSide({ who: "girl", x: 125, fy, k, legs: [0, 91.6], bricksOut: o.bricksOut ?? 0, moon: st === "NIGHT" ? 0.6 : 0.5, blanket: "mound", pillow: [53, 88], seed: 5 });
+  back += bed.back;
+  light += lampLight(172, 520, 1, poolA(st, o), 31) + (st === "LAMP" ? lampLight(172, 520, 1.25, 0.1, 33) : "");
+  const slash = [[1080, 1470], [1080, 1640], [720, 1790], [520, 1830], [610, 1740], [880, 1560]];
+  light += st === "NIGHT" ? moonPoly(slash, 0.57, 80) + moonPoly(rect(520, 180, W + 10, 189), 0.4, 85) : moonFor(st, [slash], barPolys(1160, 1430, -0.7, 0.7, 52, 900, 150, 2), { slotA: 0.57 });
+  return { back, front: bed.front, light, A: { mattressTop: 895, rail: [1062, 1127], lampFlame: [172, 520], footBlanketHem: bed.A.hem, arm: [228, 1698] } };
+};
+VIEWS.UNDER = (o) => {   // k 20, floor y 1560, brick stacks x 130 + 970 (legs [0, 42]), the gap x 350-750 stays free for the eyes
+  const k = 20, fy = 1560, st = o.state; let back = "", light = "";
+  back += plaster([0, 0, W, 900], 41, { n: 40, cracks: [[20, 420, 110]] });
+  back += earth([0, 860, W, H], 43, { arcs: 12, seams: 5 });
+  back += underDark([0, 380, W, 880], 47, { lift: 0.64 });
+  back += `<path d="${D(cut([[-10, 872], [W + 10, 866], [W + 10, 886], [-10, 892]], 8, 2, 100))}" fill="${M.underBedT}" opacity=".6"/>`;
+  back += LK.patches([350, 880, 750, 1500], [lite(M.earth, M.wallMoon, 0.3)], 51, 2, 0.25);
+  const bed = bedSide({ who: "girl", x: 130, fy, k, legs: [0, 42], bricksOut: o.bricksOut ?? 0, moon: 0.6, blanket: "flat", blanketU: [-8, 50], pillow: null, mattFrom: -6, mattTo: 1030, railTo: 970 + 2.5 * k, seed: 6 });
+  back += bed.back;
+  if (o.stone) back += PR.stone(o.stone[0], o.stone[1], o.stone[2] ?? 20, { state: "night" });
+  const lampA = poolA(st, o); light += LK.lightBlobs(-120, 1150, [520, 340, 190], M.lampPool, [lampA * 0.4, lampA * 0.35, lampA * 0.3], 55, 1.1);
+  light += moonFor(st, [[[900, 880], [1080, 880], [1080, 1560], [700, 1560], [770, 1400], [830, 1150]]], barPolys(1150, 900, -0.5, 0.86, 90, 780, 210, 2));
+  return { back, front: bed.front, light, A: { hemTop: 40, rail: [240, 380], gapX: [350, 750], stacks: [130, 970], floor: fy } };
+};
+VIEWS.LEGS = (o) => {    // k 19, floor y 1800, leg x 540, mattress edge y 204, her SE leg on its bricks (brick out for 6a)
+  const k = 19, fy = 1800, st = o.state; let back = "", light = "";
+  back += plaster([0, 0, W, 1380], 61, { n: 46, cracks: [[900, 380, 120]] });
+  back += `<circle cx="-60" cy="900" r="520" fill="${M.wallWarm}" opacity="${st === "LAMP" ? 0.32 : 0.16}"/>`;
+  back += earth([0, 1330, W, H], 63, { arcs: 12 });
+  back += `<path d="${D(cut([[-10, 1326], [W + 10, 1322], [W + 10, 1342], [-10, 1346]], 9, 2, 100))}" fill="${M.underBedT}" opacity=".6"/>`;
+  back += underDark([560, 680, W, 1336], 65, { lift: 0.64 });
+  const bed = bedSide({ who: "girl", x: 540, fy, k, legs: [0, 190], bricksOut: o.bricksOut ?? 0, blanket: "flat", blanketU: [-4, 200], pillow: null, darnAt: -1, seed: 6, looseAt: 18 });
+  back += bed.back;
+  const lampA = poolA(st, o); light += LK.lightBlobs(-160, 1150, [560, 370, 210], M.lampPool, [lampA * 0.4, lampA * 0.35, lampA * 0.3], 67, 1.1);
+  light += moonFor(st, [[[1080, 1480], [1080, 1920], [640, 1920], [700, 1760], [860, 1580]]], barPolys(1180, 1500, -0.6, 0.8, 90, 700, 200, 2));
+  return { back, front: bed.front, light, A: { mattressEdge: bed.A.top, hem: bed.A.hem, legX: 540, floor: fy, dropPx: bed.A.dropPx } };
+};
+VIEWS.MOUTH = (o) => {   // k 25 macro: under-bed dark, her left brick stack, moon rim, puddle (hand 300 px, mouth 380 px wide, pebble 175 px)
+  const k = 25, fy = 1700, st = o.state; let back = "", light = "";
+  back += plaster([0, 0, W, 830], 81, { n: 36, cracks: [[930, 300, 120]] });
+  back += earth([0, 810, W, H], 83, { arcs: 14, seams: 5, pa: 0.6 });
+  back += underDark([0, 225, W, 830], 85, { lift: 0.62 });
+  back += `<path d="${D(cut([[-10, 816], [W + 10, 810], [W + 10, 832], [-10, 838]], 9, 2, 100))}" fill="${M.underBedT}" opacity=".6"/>`;
+  back += puddle(580, 1500, 420, 84, 91) + puddle(880, 1790, 150, 28, 95) + puddle(220, 1840, 110, 20, 97);
+  const bed = bedSide({ who: "girl", x: 75, fy, k, legs: [0, 60], blanket: "none", pillow: null, moon: 0.6, seed: 8 });
+  back += bed.back;
+  const lampA = poolA(st, o); light += LK.lightBlobs(-140, 1100, [560, 370, 210], M.lampPool, [lampA * 0.4, lampA * 0.35, lampA * 0.3], 99, 1.1);
+  light += moonPoly([[1080, 960], [1080, 1900], [520, 1900], [610, 1640], [820, 1300]], o.slotA ?? 0.55, 101);
+  return { back, front: bed.front, light, A: { railBottom: bed.A.railBot, floor: fy, puddle: [560, 1520, 360, 62] } };
+};
+const DEFAULT_STATE = { FRAME0: "NIGHT", UNDER: "NIGHT", LEGS: "NIGHT", MOUTH: "NIGHT" };
+export function layers(name, opts = {}) {
+  const f = VIEWS[name]; if (!f) throw new Error("TS.layers: no view " + name);
+  const state = opts.state ?? DEFAULT_STATE[name] ?? "NIGHT", threat = opts.threat ?? (name === "FRAME0" && !opts.state ? 0.45 : LK.STATE[state] ?? 0.2);
+  LK.mood(threat);
+  const r = f({ ...opts, state, threat }), c = opts.crop;
+  return { back: zoom(r.back, c), front: zoom(r.front, c), light: zoom(r.light, c), A: r.A };
+}
+export const view = (name, opts = {}) => { const r = layers(name, opts); return r.back + r.front + r.light; };
+export const VIEW_NAMES = Object.keys(VIEWS);
