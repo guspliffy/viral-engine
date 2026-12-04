@@ -17,6 +17,15 @@
   adze burn pose draws its own oil (oil:false to switch off); AS.room takes opts.adze for the TRUE floor patch; boy brace
   takes pose.lookAt/turn; re-run armcheck + handcheck on the board (arms/hands changed). OPEN polish: burn .5-.8 L 26-28 %,
   chest core #D1DB4B (grade), ceiling head 65 u in front of chest (spec 45-50); sit pair cell 13 her hand on his cheek.
+- BOARD (4 Dec ~02:00 Berlin): board.mjs (K kit, TIMELINE, GAP, HAVE all true) + board-p1.mjs (16 shots incl 1b close
+  face, 0-36.47 s; FIX-P1-1 done a41f89b) + board-p2.mjs (13-24, 36.47-66.29 s, e1a0683) + board-p3.mjs (25-34 draft 4d756a5;
+  FIX-P3-1 builder running: kids hide I6/I7, I8 her hand on his cheek, 32 door hand, 33 swarm, 34 red pulse). DUR 93.24 s
+  1x (~86.3 s posted at 1.08x). Renders: out/legend-adze/draft1.mp4 (p1), p2/draft.mp4, p3/draft.mp4; strips p1-strips/,
+  p2/strips/, p3/strips/. Sound: ad-bell = clock-strike, ad-drum = cl-pulse stand-ins (sa3 servers absent); Jonny listens.
+- SOL per part: pack = orphan branch tmp-sol-adze-parts (a6af7db: p1/, p2/ strips + prompt.md). RC session on 6JGB9 started
+  ~01:55 Berlin clones it to D:\viral engine\out\sol-adze-parts, runs codex p1 then p2, reports both answer.md texts
+  back as messages. Changeling thread told to hold the PC until I say done. Part 3 Sol run after FIX-P3-1.
+  Then: one fixer builder per part for the Sol list (SOL-P<n>.md), whole-film precheck, farm render (farm.mjs), 1.08x.
 - Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
   its words' end.
 
