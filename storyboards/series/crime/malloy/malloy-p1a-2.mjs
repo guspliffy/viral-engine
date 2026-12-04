@@ -24,16 +24,16 @@ const MIKE = mikeCh("A"), TONY = tonyCh(), FRUIT = fruitCh(), E1 = extraCh("E1")
 const SEAT = 1.55, BARH = 1.6;   // hh: seat (BOARD-FINDINGS), bar top (1.07 m / 0.47)
 
 // ---------------------------------------------------------------- helpers
-export const baseSeated = (T) => sitToStand(1 + T, { seat: SEAT, dir: "down", t0: 0, dur: 1 }, "mike");
+const baseSeated = (T) => sitToStand(1 + T, { seat: SEAT, dir: "down", t0: 0, dur: 1 }, "mike");
 // a kit figure whose joint `jn` lands on pixel (tx, ty); returns the svg
 function placeKit(ch, pose, jn, tx, ty, k, yaw, owner) {
   const j = joints(ch, pose, { x: 0, y: 0, k, yaw, owner }).Jp[jn];
   return drawFigure(ch, pose, { x: tx - j[0], y: ty - j[1], k, yaw, owner });
 }
 // the root offset (x, y) that puts joint jn at (tx, ty)
-export const rootFor = (ch, pose, jn, tx, ty, k, yaw) => { const j = joints(ch, pose, { x: 0, y: 0, k, yaw }).Jp[jn]; return { x: tx - j[0], y: ty - j[1] }; };
+const rootFor = (ch, pose, jn, tx, ty, k, yaw) => { const j = joints(ch, pose, { x: 0, y: 0, k, yaw }).Jp[jn]; return { x: tx - j[0], y: ty - j[1] }; };
 // move hands.S.at (x, y in hh) with z fixed so wrist S lands on the pixel; 2x2 finite-difference Newton
-export function wristTo(ch, pose, S, at0, ptarget, ofs, k, yaw) {
+function wristTo(ch, pose, S, at0, ptarget, ofs, k, yaw) {
   const key = "wrist" + S, a = at0.slice(), mk = (q) => ({ ...pose, hands: { ...pose.hands, [S]: { ...pose.hands?.[S], at: q } } });
   const get = (q) => { const j = joints(ch, mk(q), { x: ofs.x, y: ofs.y, k, yaw }).Jp[key]; return [j[0], j[1]]; };
   for (let it = 0; it < 6; it++) {
@@ -48,7 +48,7 @@ export function wristTo(ch, pose, S, at0, ptarget, ofs, k, yaw) {
 const dollyK = (C, T, f3, frac) => { const d = [T[0] - C[0], T[1] - C[1], T[2] - C[2]], d0 = Math.hypot(...d); return mkCam([C[0] + d[0] * frac, C[1] + d[1] * frac, C[2] + d[2] * frac], T, f3); };
 const A1 = { C: [1.6, 1.40, 0.45], T: [1.6, 1.30, 3.5], f3: 900 };
 // Mike's slump copy (scenes/malloy-mike-sheet.mjs slumpPose): upright -> forearms on the bar, head down
-export function slumpPose(base, e) {
+function slumpPose(base, e) {
   const p = layer(base, { pitch: 55, bend: 20, head: { nod: -70 * e, tilt: 25 * e, yaw: 0 } }, e), y = BARH;
   const h = (S, z) => ({ at: [(S === "L" ? 1 : -1) * 0.26, y + 0.1, 0.95 - z], elbow: [(S === "L" ? 1 : -1) * 0.5, y + 0.14, 0.3], pose: S === "R" ? "relax" : "open" });
   const mix = (a, b, q) => ({ at: a.at.map((v, i) => v + (b.at[i] - v) * q), elbow: a.elbow ? a.elbow.map((v, i) => v + (b.elbow[i] - v) * q) : b.elbow, pose: q > 0.5 ? b.pose : a.pose });
@@ -71,7 +71,9 @@ function mikeBar(t, o) {   // o: head [x,y], k, yaw, slump 0..1, expr, talk, tip
   const off = rootFor(MIKE, pose, "head", o.head[0], o.head[1], k, yaw);
   const ang = o.tip * 82, rh0 = { ...pose.hands.R, pose: "grip", glass: GLASS(o.glass), ang };
   pose = { ...pose, hands: { ...pose.hands, R: rh0 } };
-  const at = wristTo(MIKE, pose, "R", pose.hands.R.at.slice(), o.wrist, off, k, yaw);
+  // blend: 0 = the pose's own slumped hand (Newton diverges there), 1 = the target; ramped so the arm never snaps (fix B6 item 5)
+  const nat = joints(MIKE, pose, { x: off.x, y: off.y, k, yaw }).Jp.wristR, wb = o.blend ?? 1;
+  const at = wristTo(MIKE, pose, "R", pose.hands.R.at.slice(), [lerp(nat[0], o.wrist[0], wb), lerp(nat[1], o.wrist[1], wb)], off, k, yaw);
   const sh = joints(MIKE, pose, { x: off.x, y: off.y, k, yaw }).Jp;
   pose = { ...pose, hands: { ...pose.hands, R: { ...rh0, at, elbow: [at[0] - 0.3, Math.min(at[1] - 0.7, 1.5), 0.45] } } };
   const J = joints(MIKE, pose, { x: off.x, y: off.y, k, yaw }).Jp;
@@ -96,7 +98,7 @@ shots.push({
   fn: (u, x) => {
     const t = x.t, frac = u < 0.7 ? 0.18 * (1 - Math.pow(1 - u / 0.7, 2)) : 0.18 + 0.03 * (u - 0.7) / 2.18;
     const K = dollyK(A1.C, A1.T, A1.f3, frac);
-    let s = process.env.P1A2_BARE ? `<rect width="1080" height="1920" fill="#555"/>` : barSet(K, t, { light: "N", exposure: 1.06 });
+    let s = barSet(K, t, { light: "N", exposure: 1.06 });
     // 5.95 wake, 6.40 grip + lift, 6.90-7.90 gulp, 7.95 Tony leans back
     const slump = 1 - ramp(t, 6.0, 6.6), tip = ramp(t, 6.75, 7.1) * (1 - ramp(t, 7.95, 8.25));
     const gulpA = cl((t - 6.9) / 1.0), bob = t > 6.9 && t < 7.9 ? 3 * Math.sin((t - 6.9) * 6 * 2 * Math.PI) : 0;
@@ -105,7 +107,7 @@ shots.push({
     const rest = [K4.x - 230, 1470], carry = [K4.x + 120, 1230], drink = [K4.x + 8, 1085];
     const w1 = [lerp(rest[0], carry[0], lift), lerp(rest[1], carry[1], lift)], wrist = [lerp(w1[0], drink[0], tip), lerp(w1[1], drink[1], tip)];
     const lvl = t < 6.9 ? "#F2B45AEE" : "#F2B45A" + (t > 7.9 ? "22" : "99");
-    const m = mikeBar(t, { head: [K4.x, K4.y + bob], k: KM4, yaw: 35, slump, expr, tip, wrist, glass: lvl, nod: -22 * tip, id: "4" });
+    const m = mikeBar(t, { head: [K4.x, K4.y + bob], k: KM4, yaw: 35, slump, expr, tip, wrist, blend: ramp(t, 6.0, 6.5), glass: lvl, nod: -22 * tip, id: "4" });
     s += pool(K4.x, K4.y + 40, 520, 0.28);
     s += tonyArm(t, [150 - ramp(t, 7.95, 8.3) * 60, 1030], "tony4");
     s += m.svg + m.over;
@@ -122,31 +124,33 @@ shots.push({
   fn: (u, x) => {
     const t = x.t, H = [580, 960], k = 311;
     const K = dollyK(A1.C, A1.T, A1.f3, 0.21);
-    let s = process.env.P1A2_BARE ? `<rect width="1080" height="1920" fill="#555"/>` : barSet(K, t, { light: "N", exposure: 1.06 });
-    // Fruit Man at the card table (out of focus, small), apple in the left hand until 10.90
-    const fk = 78, fb = baseSeated(t);
+    let s = barSet(K, t, { light: "N", exposure: 1.06 });
+    // Fruit Man on a stool at a small card table that stands on the floor (fix B6 item 4: grounded, legs + stool, apple rests on the felt)
+    const fk = 78, FX = 850, FY = 960, FLOOR = FY + 229, FELT = FY + 122, RA = 1050;   // head px, floor + felt y from the figure's joints
     let fp = { ...sitToStand(1 + t, { seat: SEAT, dir: "down", t0: 0, dur: 1 }, "fruit"), expr: t > 10.9 ? "gape" : "dull" };
-    const foff = rootFor(FRUIT, fp, "head", 880, 720, fk, 200);
-    const fhand0 = [865, 815];
+    const foff = rootFor(FRUIT, fp, "head", FX, FY, fk, 200);
+    const fhand0 = [FX - 15, FY + 95];
     const fAt = wristTo(FRUIT, fp, "L", fp.hands.L.at.slice(), fhand0, foff, fk, 200);
     fp = { ...fp, hands: { ...fp.hands, L: { ...fp.hands.L, at: fAt, pose: "grip" } } };
+    s += `<ellipse cx="${FX + 10}" cy="${FLOOR + 4}" rx="130" ry="14" fill="#120d0b" opacity="0.4"/>`;
+    s += `<g stroke="#2B1B16" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${FX - 20},${FY + 160} L${FX - 30},${FLOOR} M${FX + 40},${FY + 160} L${FX + 50},${FLOOR}" stroke="#3A2416"/></g><ellipse cx="${FX + 10}" cy="${FY + 158}" rx="46" ry="10" fill="#6B4630" stroke="#2B1B16" stroke-width="5"/>`;
     s += drawFigure(FRUIT, fp, { x: foff.x, y: foff.y, k: fk, yaw: 200, owner: "fruit5" });
-    s += `<ellipse cx="890" cy="842" rx="190" ry="34" fill="#2F5A3C" stroke="#2B1B16" stroke-width="5"/>`;
-    x.K.face(880, 720, 42);
-    // the apple: in the hand until 10.90, falls to the felt (842), bounces once, rolls off the right edge by 11.40
+    s += `<g stroke="#2B1B16" stroke-width="5" stroke-linecap="round"><path d="M${FX - 80},${FELT + 8} L${FX - 88},${FLOOR} M${FX + 100},${FELT + 8} L${FX + 108},${FLOOR}" fill="none" stroke="#3A2416"/></g><path d="M${FX - 98},${FELT + 4} h216 v14 h-216 Z" fill="#3A2416" stroke="#2B1B16" stroke-width="5"/><ellipse cx="${FX + 10}" cy="${FELT}" rx="112" ry="22" fill="#2F5A3C" stroke="#2B1B16" stroke-width="5"/>`;
+    x.K.face(FX, FY, 42);
+    // the apple: in the hand until 10.90, falls to the felt, bounces once, rolls off the table edge by 11.40 and lands on the floor
     const ap = (ax, ay, rot) => `<g transform="translate(${n(ax)} ${n(ay)}) rotate(${n(rot)})"><circle r="30" fill="#C2392B" stroke="#2B1B16" stroke-width="5"/><path d="M0,-28 q6,-12 14,-14" stroke="#2B1B16" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
     if (t < 10.9) s += ap(fhand0[0] - 8, fhand0[1] - 24, 0);
-    else if (t < 11.0) { const q = (t - 10.9) / 0.1; s += ap(fhand0[0] - 8, lerp(fhand0[1] - 24, 810, q * q), 20 * q); }
-    else if (t < 11.12) { const q = (t - 11.0) / 0.12; s += ap(fhand0[0] - 8 + 30 * q, 810 - 34 * Math.sin(q * Math.PI), 60 + 90 * q); }
-    else if (t < 11.40) { const q = (t - 11.12) / 0.28; s += ap(fhand0[0] + 22 + 200 * q, 810 + 4 * q, 150 + 400 * q); }
-    else { const q = (t - 11.4) / 0.47; s += ap(fhand0[0] + 222 + 80 * q, 810 + 700 * q * q, 550 + 200 * q); }
+    else if (t < 11.0) { const q = (t - 10.9) / 0.1; s += ap(fhand0[0] - 8, lerp(fhand0[1] - 24, RA, q * q), 20 * q); }
+    else if (t < 11.12) { const q = (t - 11.0) / 0.12; s += ap(fhand0[0] - 8 + 30 * q, RA - 34 * Math.sin(q * Math.PI), 60 + 90 * q); }
+    else if (t < 11.40) { const q = (t - 11.12) / 0.28; s += ap(fhand0[0] + 22 + 90 * q, RA + 4 * q, 150 + 400 * q); }
+    else { const q = cl((t - 11.4) / 0.3); s += ap(fhand0[0] + 112 + 30 * q, RA + 4 + (FLOOR - 34 - RA - 4) * q * q, 550 + 200 * q); }
     // Mike
-    const slam = ramp(t, 8.58, 8.70), bounce = t > 8.70 ? 4 * Math.exp(-(t - 8.7) * 25) * Math.sin((t - 8.7) * 60) : 0, out = ramp(t, 10.30, 10.65);
-    const rest = [K4.x - 230 + 30, 1470 + bounce], mouth = [K4.x + 8 + 0, 1085];
-    const w0 = [lerp(mouth[0], rest[0], slam), lerp(mouth[1] - 20, rest[1], slam)], wrist = [lerp(w0[0], 190, out), lerp(w0[1], 1120, out)];
-    const tipV = (1 - slam) * 0.9 + out * 0.18;
+    const bounce = t > 8.70 ? 4 * Math.exp(-(t - 8.7) * 25) * Math.sin((t - 8.7) * 60) : 0, out = ramp(t, 10.30, 10.65);
+    const rest = [K4.x - 230, 1470 + bounce];   // = S04's last wrist (glass down on the bar): S05 opens where S04 ends (fix B6 item 5)
+    const wrist = [lerp(rest[0], 190, out), lerp(rest[1], 1120, out)];
+    const tipV = out * 0.18;
     const talk = t < 9.0 ? 0.9 * Math.abs(Math.sin((t - 8.8) * 8)) : t < 10.0 ? 0.4 * Math.abs(Math.sin((t - 9.4) * Math.PI / 0.3)) : t > 10.45 && t < 11.4 ? 0.8 * Math.abs(Math.sin((t - 10.47) * 9)) : 0;
-    const m = mikeBar(t, { head: H, k, yaw: 35, slump: 0, expr: t < 10.3 ? { s: "beam" } : { s: "calm" }, talk, tip: tipV, wrist, glass: "#F4E3C955", headYaw: -30 * ramp(t, 10.3, 10.7), id: "5" });
+    const m = mikeBar(t, { head: H, k, yaw: 35, slump: 0, expr: t < 10.3 ? { s: "beam" } : { s: "calm" }, talk, tip: tipV, wrist, glass: "#F2B45A22", headYaw: -30 * ramp(t, 10.3, 10.7), id: "5" });
     s += pool(H[0], H[1] + 40, 520, 0.26);
     s += tonyArm(t, [90, 1030], "tony5");
     s += m.svg + m.over;
