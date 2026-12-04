@@ -121,7 +121,7 @@ const s4b = (u, x) => {
   const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.248 * i), n = born.filter((b) => b <= T).length;   // 6 marks, the last born at 12.04 (spec: stop at 12.04; 5 gaps of 0.248 s)
   const pts = born.map((_, i) => [K.lerp(MARK0[0], MARK1[0], i / 5), K.lerp(MARK0[1], MARK1[1], i / 5), -90]);
   const marks = n ? TC.prints({ pts: pts.slice(0, n), k: 9.3, squash: 1, born: born.slice(0, n), drag: false }, T) : "";
-  faceOf(K, f.ch, p, f.at);
+  if (T >= 12.2) faceOf(K, f.ch, p, f.at);   // the pan (z 1.6 -> 1.45) has her head off-screen until ~12.2: registered only while it is in view (FACE_EDGE)
   return K.page(f.r.back + f.r.moon + G + f.r.front + K.clip("clhang4", [0, 960, 1080, 1500], G) + marks + drops + f.r.light + K.fin());
 };
 push({ id: "4b", at: 10.80, end: 13.80, fn: s4b, cap: cap(1690),
