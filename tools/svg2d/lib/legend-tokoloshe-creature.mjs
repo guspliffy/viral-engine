@@ -249,6 +249,7 @@ function base() {
             f: { root: [43, 14, -6.5], w: [50, 2.0, -18], pole: [-0.5, -0.3, -1], dir: [-0.85, -0.08, -0.5], spread: 0.85, curl: 0.2 } },
   };
 }
+export const EDGE_X = -10;   // fix 9: world x of the bed edge for climb / jump (u, floor space)
 const POSES = {
   crouch: (p) => p,
   drip: (p) => { p.head.pitch = 36; p.head.drop = 0.5; return p; },
@@ -264,16 +265,21 @@ const POSES = {
     p.arms.n = { ...p.arms.n, w: [-16, 7, 5], world: true, dir: [-1, -0.9, -0.1], spread: 0.35, curl: 1, pole: [1, 0.6, 0.6] };
     p.arms.f = { ...p.arms.f, w: [-15, 7, -5], world: true, dir: [-1, -0.9, 0.1], spread: 0.35, curl: 1, pole: [1, 0.6, -0.6] }; p.legs.n.w = [50, 6, 10]; p.legs.f.w = [49, 6, -10]; return p; },
   drag: (p) => { p = POSES.grip(p); p.tilt = 14; p.dx = 4; p.head.pitch = 46; p.arms.n.w = [-13, 10, 6]; p.arms.n.curl = 0.5; p.arms.n.spread = 0.7; p.mouth = 0.15; p.legs.n.w = [57, 6, 11]; return p; },
-  climb: (p) => { p.tilt = 52; p.pivot = [48, 0, 0]; p.dx = -6; p.head.pitch = 10; p.mouth = 0.55; p.flare = 0.8; p.spikes = 1;
-    p.arms.n = { ...p.arms.n, w: [-6, 73.5, 4], world: true, dir: [-1, 0.2, -0.1], spread: 0.45, curl: 1, pole: [1, -0.3, 0.9] };
-    p.arms.f = { ...p.arms.f, w: [-5, 73.5, -6], world: true, dir: [-1, 0.2, 0.1], spread: 0.45, curl: 1, pole: [1, -0.3, -0.9] };
-    p.legs.n = { ...p.legs.n, w: [36, 6, 7], world: true }; p.legs.f = { ...p.legs.f, w: [32, 22, -7], world: true };
-    p.tail = [[3, -8, 2], [5, -15, 5], [10, -20, 9], [17, -21, 12]]; return p; },
-  jump: (p) => { p.tilt = 62; p.pivot = [46, 0, 0]; p.lift = 24; p.dx = -4; p.head.pitch = -8; p.mouth = 0.25; p.spikes = 1;
-    p.arms.n = { ...p.arms.n, w: [-28, 52, 9], dir: [-0.5, 1, 0.1], spread: 1, curl: 0.25, pole: [0.6, -1, 0.6] };
-    p.arms.f = { ...p.arms.f, w: [-26, 47, -10], dir: [-0.5, 1, -0.1], spread: 0.8, curl: 0.4, pole: [0.6, -1, -0.6] };
-    p.legs.n = { ...p.legs.n, w: [66, 12, 7], dir: [0.2, -1, 0.2] }; p.legs.f = { ...p.legs.f, w: [64, 16, -7], dir: [0.2, -1, -0.2] };
-    p.tail = [[6, -9, 2], [10, -18, 4], [13, -27, 7], [14, -35, 9]]; return p; },
+  // fix 9 (Fable 9): climb + jump read as one diagonal: body axis 42 deg up toward the bed edge (tilt < 0 = head UP), pivot at the hips, hind feet on the floor.
+  // The bed edge is at world x EDGE_X (the sheet places the mattress there with TC.project): climb = both hands hook the 73 u low-corner edge, head at the
+  // edge, shriek; jump = on its toes, the near hand slapped flat on the mattress side a hand short of the 84 u top, head straining up at the edge.
+  climb: (p) => { p.tilt = -42; p.pivot = [43, 14, 0]; p.lift = 12; p.dx = -25; p.head.pitch = 6; p.head.drop = -4; p.head.push = -1; p.mouth = 0.55; p.flare = 0.8; p.spikes = 1;
+    p.arms.n = { ...p.arms.n, w: [EDGE_X + 1.2, 66, 4], world: true, dir: [-0.45, 1, -0.05], spread: 0.55, curl: 1, pole: [0.6, -0.3, 1] };
+    p.arms.f = { ...p.arms.f, w: [EDGE_X + 1.2, 65, -5], world: true, dir: [-0.45, 1, 0.05], spread: 0.5, curl: 1, pole: [0.6, -0.3, -1] };
+    p.legs.n = { ...p.legs.n, w: [22, 1.5, 13], world: true, dir: [-0.8, -0.1, 0.5], spread: 0.9, curl: 0.2, pole: [-0.2, 0.3, 1] };
+    p.legs.f = { ...p.legs.f, w: [26, 1.5, -12], world: true, dir: [-0.8, -0.1, -0.5], spread: 0.85, curl: 0.2, pole: [-0.2, 0.3, -1] };
+    p.tail = [[5, -8, 2], [10, -14, 5], [17, -17, 9], [25, -18, 12]]; return p; },
+  jump: (p) => { p.tilt = -44; p.pivot = [43, 14, 0]; p.lift = 15; p.dx = -25; p.head.pitch = 2; p.head.drop = -4; p.head.push = -1; p.mouth = 0.3; p.spikes = 1;
+    p.arms.n = { ...p.arms.n, w: [EDGE_X + 1.5, 61, 5], world: true, dir: [-0.08, 1, 0], spread: 1, curl: 0.05, pole: [0.6, -0.4, 1] };
+    p.arms.f = { ...p.arms.f, w: [EDGE_X + 6, 46, -8], world: true, dir: [-0.6, 0.8, -0.1], spread: 0.7, curl: 0.4, pole: [0.6, -0.4, -1] };
+    p.legs.n = { ...p.legs.n, w: [21, 3.5, 12], world: true, dir: [-0.5, -0.85, 0.3], spread: 0.6, curl: 0.5, pole: [-0.3, 0.2, 1] };
+    p.legs.f = { ...p.legs.f, w: [25, 3.5, -11], world: true, dir: [-0.5, -0.85, -0.3], spread: 0.6, curl: 0.5, pole: [-0.3, 0.2, -1] };
+    p.tail = [[5, -8, 2], [10, -14, 5], [17, -17, 9], [25, -18, 12]]; return p; },
   bedclimb: (p) => { p.head.pitch = 26; p.head.push = 2; p.spine[2][1] -= 1; p.mouth = 0;
     p.arms.n = { ...p.arms.n, w: [-14, 2.6, 8], dir: [-1, -0.3, -0.1], curl: 0.9, spread: 0.4, pole: [1, 0.8, 0.6] }; p.arms.f.w = [-10, 2.6, -8]; p.arms.f.curl = 0.9;
     p.legs.n = { ...p.legs.n, w: [58, -14, 8], dir: [-0.2, -1, 0.2], spread: 0.5, curl: 0.8, pole: [-1, -0.2, 0.5] };
@@ -446,7 +452,7 @@ function limbSvg(L, cam, o, out, owner) {
   const ex = cam.V(L.end, dir), ey = cam.V(L.end, L.sideAx), ez = cam.V(L.end, L.back);
   DK = DK || far && false;
   const h = handSvg(E.slice(0, 2), ex, ey, ez, { spread: L.spread, curl: L.curl, th: L.th, size: sz, foot: !arm, glint: far ? 0.3 : 0.9, seed: arm ? 5 : 9, lamp: LAMP });
-  s += h.s; out.hands.push({ tip: h.g.tip, low: Math.max(...h.g.web.map((q) => q[1]), ...h.g.lobes.map((lb) => lb.Sc[3][1])), claws: h.g.lobes.map((lb) => lb.Sc[3]) });
+  s += h.s; out.hands.push({ id: `${L.kind}.${L.sd}`, tip: h.g.tip, low: Math.max(...h.g.web.map((q) => q[1]), ...h.g.lobes.map((lb) => lb.Sc[3][1])), claws: h.g.lobes.map((lb) => lb.Sc[3]) });
   out.drips.push({ p: L.j, d: 1 }, { p: L.end, d: 0.4, px: h.g.tip });
   if (arm) {
     const hh = 9 * k;
@@ -573,12 +579,15 @@ export function body(pose = "crouch", o = {}, t = 0) {
     s += F.out.hands.flatMap((h) => h.claws).map((c) => `<path d="M${f1(c[0] - K * 0.6)},${f1(c[1] - K * 0.8)} q${f1(K * 0.7)},${f1(K * 0.2)} ${f1(K * 0.6)},${f1(K * 0.9)}" stroke="${M.moonCut}" stroke-width="${f1(Math.max(1, K * 0.15))}" fill="none" opacity="${a}"/>`).join("");
   }
   if (wet > 0) s += dripSvg(F.cam, F.out.drips.filter((d, i) => i % (wet < 0.5 ? 2 : 1) === 0), t, o.floor ?? 0);
-  LAST = { box: BOX.slice(), mouthH: F.out.mouthH ?? 0, reedTip: F.out.reedTip, low: Math.max(...F.out.hands.map((h) => h.low)), headW: F.out.headW, eyes: F.out.eyes, hands: F.out.hands.map((h) => h.tip), chin: F.out.chin };
+  LAST = { box: BOX.slice(), mouthH: F.out.mouthH ?? 0, reedTip: F.out.reedTip, low: Math.max(...F.out.hands.map((h) => h.low)), headW: F.out.headW, eyes: F.out.eyes, hands: F.out.hands.map((h) => h.tip), tips: Object.fromEntries(F.out.hands.map((h) => [h.id, h.tip])), chin: F.out.chin };
   LAST.hero = LAST.reedTip ? LAST.low - LAST.reedTip[1] : 0; BOX = null;
   return s;
 }
 export function measure(pose = "crouch", o = {}, t = 0) { const save = CID; const g = globalThis.__ARMLOG, h = globalThis.__HANDLOG; globalThis.__ARMLOG = globalThis.__HANDLOG = undefined; body(pose, o, t); globalThis.__ARMLOG = g; globalThis.__HANDLOG = h; CID = save; return LAST; }
 export const last = () => LAST;
+// fix 9: a world point (u, floor space) -> screen px through the same camera body() uses (place a bed edge where the rig's hands reach)
+export function project(o, q) { const V0 = VIEW[o.view ?? "q3"] ?? VIEW.q3; let yaw = o.yaw ?? V0[0]; if ((o.facing ?? -1) > 0) yaw = 180 - yaw;
+  return camera({ x: o.x ?? 0, y: o.y ?? 0, k: o.k ?? 11, yaw, pitch: o.pitch ?? V0[1], persp: o.persp ?? 0, anchor: o.anchor }).P(q).slice(0, 2); }
 
 // =====================================================================  HEAD CLOSE-UP (the rig's own head + a neck stub, hinge at c)
 export function head(c = {}, st = {}, t = 0) {
