@@ -27,6 +27,8 @@
   legs point up-right not under the blanket; no exhale at 34.80. Draft/precheck NOT run (its render showed the P1 placeholder; re-run on the board).
 - R2-P2 (Sonnet, 3fc4579) PASS: asleep_foot curl 1 honours k (R leg lerps hanging -> L-leg tuck); k 0 unchanged (frame 0 safe); at FRAME0
   k 0.5 toe -43,1119, k 1 toe -194,729 (off-frame left). armcheck 0 FAIL. B-SND launched: sa3 setup + 33 NEW tl-* cues + re-mix.
+- R2-C (Sonnet, d2d4120 + a92ad0d) C4 PASS (arm0 web 60 % of finger, sag 20 %, LK.M mixes, 3 staggered claw drips), C10 PASS (patch 9x5 u,
+  3 rib lines, holes gone; snout untouched). Night-key web colour not done (out of scope). combined-sheets ONLY names = hFrame0,hHero.
 - DIRECTOR part 7 REPORT (~16:08 Berlin, at 153k): RUNNING: B-P1a (tk-p1a 1-6), B-P1b (tk-p1b 7-12), B-P2c (tk-p2a 13-18 + decisions),
   B-P2d (tk-p2b 22 fix, 23, 24), B-P3b (tk-p3b 31-36), R2-C (creature 4+10, Sonnet), R2-P2 (asleep_foot k). Builders commit locally, NEVER
   push: director pushes (git fetch; git rebase --autostash origin/legend-tokoloshe; push HEAD:legend-tokoloshe). Glue files tk-p1/p2/p3.mjs.
