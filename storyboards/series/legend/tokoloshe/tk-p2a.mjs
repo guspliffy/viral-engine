@@ -11,6 +11,9 @@ const R2 = (v) => Math.round(v * 100) / 100;
 const eo = (v) => 1 - (1 - Math.max(0, Math.min(1, v))) ** 2;
 // a 3-frame camera shake (px, page units) after time t0 (seconds into the framing), amplitude a
 const shake = (u, t0, a = 6, fr = 3) => { const k = Math.floor((u - t0) * 30); return k >= 0 && k < fr ? [(k % 2 ? -1 : 1) * a, (k % 2 ? 1 : -1) * a * 0.5] : [0, 0]; };
+// director part 7: the board clamps a camera to the page (cx in [540/z, 1080-540/z], cy in [960/z, 1920-960/z]), which flattened the spec's push-ins; lc() takes the nearest legal cx/cy (m = margin
+// for a shake) and the end z is raised +0.06 over the spec so the push still reads (13b, 14a, 17); shot 15 (a z-1.00 hold, so its shakes were clamped away) holds z 1.06.
+const lc = (z, cx, cy, m = 0) => ({ z, cx: Math.max(540 / z + m, Math.min(1080 - 540 / z - m, cx)), cy: Math.max(960 / z + m, Math.min(1920 - 960 / z - m, cy)) });
 const zoomG = (crop, body) => `<g transform="scale(${R2(1080 / (crop[2] - crop[0]))}) translate(${-crop[0]} ${-crop[1]})">${body}</g>`;
 // the figure placed so a joint lands on a page point (D3's method: from the pose's own joints)
 const placeJoint = (K, ch, p, a0, joint, where) => { const j0 = K.TP.joints(ch, p, { ...a0, x: 0, y: 0 }), q = j0.Jp[joint]; return { ...a0, x: where[0] - q[0], y: where[1] - q[1] }; };
@@ -47,7 +50,7 @@ const s13b = (u, x) => {
   return K.page(r.back + r.moon + stain(K) + dentG(K, { x: 600, y: 1318, k: 8, squash: 0.55, t0: 37.95, fists: true }, T, dep, 4) + g + r.front + r.light + K.fin());
 };
 push({ id: "13b", at: 37.10, end: 38.70, fn: s13b, cap: null,
-  cam: (u) => { const w = Math.max(0, Math.min(1, u / 1.6)); return { z: 1 + 0.06 * w, cx: 520 + 40 * w, cy: 1300 - 20 * w }; } });
+  cam: (u) => { const w = Math.max(0, Math.min(1, u / 1.6)); return lc(1 + 0.12 * w, 520 + 40 * w, 1300 - 20 * w); } });
 
 // ====================================================================== SHOT 14a  38.70-40.40  (the prints all lead in; the push stops on her corner at 40.05)
 const s14a = (u, x) => {
@@ -55,7 +58,7 @@ const s14a = (u, x) => {
   return K.page(r.back + r.moon + r.front + r.light + K.fin());
 };
 push({ id: "14a", at: 38.70, end: 40.40, fn: s14a, cap: cap(520, "But none of the|footprints led away."),
-  cam: (u, x) => { const w = x.K.E(u / 1.35); return { z: x.K.lerp(1.0, 1.25, w), cx: x.K.lerp(900, 250, w), cy: x.K.lerp(1300, 1250, w) }; } });
+  cam: (u, x) => { const w = x.K.E(u / 1.35); const z = x.K.lerp(1.0, 1.31, w); return lc(z, x.K.lerp(900, 250, w), x.K.lerp(1300, 1250, w)); } });
 
 // ====================================================================== SHOT 14b  40.40-41.60  (she sees the dent inches from her face)
 const FACE14 = [543.7, 988.2];
@@ -95,7 +98,7 @@ const s15 = (u, x) => {
   return K.page(g + spray + r.light + K.fin());
 };
 push({ id: "15", at: 41.60, end: 43.40, fn: s15, cap: cap(1580, "She kicked as hard|as she could."),
-  cam: (u) => { let sx = 0, sy = 0; for (const t0 of KICKS) { const s = shake(u, t0 - 41.60 + 0.1); sx += s[0]; sy += s[1]; } return { z: 1, cx: 560 + sx, cy: 1300 + sy }; } });
+  cam: (u) => { let sx = 0, sy = 0; for (const t0 of KICKS) { const s = shake(u, t0 - 41.60 + 0.1); sx += s[0]; sy += s[1]; } const c = lc(1.06, 560, 1300, 8); return { z: 1.06, cx: c.cx + sx, cy: c.cy + sy }; } });
 
 // ====================================================================== SHOT 16a  43.40-44.20  (it hits the floor: only the splash and drops show)
 const s16a = (u, x) => {
@@ -157,7 +160,7 @@ const s17 = (u, x) => {
   return K.page(r.back + r.moon + K.TC.body("hiss", { ...v, k, ...cur, x: 540 - (m.box[0] + m.box[2]) / 2, y: 1560 - m.low }, T) + r.front + r.light + K.fin());
 };
 push({ id: "17", at: 46.70, end: 48.90, fn: s17, cap: cap(300, "Now she could|see it."),
-  cam: (u) => { const w = u / 2.2; return { z: 1 + 0.12 * w, cx: 540, cy: 900 - 40 * w }; } });
+  cam: (u) => { const w = u / 2.2; return lc(1 + 0.18 * w, 540, 900 - 40 * w); } });
 
 // ====================================================================== SHOT 18  48.90-51.30  (UNDER: she snatches the stone; its claws close on nothing)
 // Builder choices the spec leaves to numbers: the fist's rise (49.30-49.70 to y 780, then out of the top by 50.80), claw tip x 735 (the fist measures out to x ~705 on the still; +30 px = "30 px behind the fist"),
