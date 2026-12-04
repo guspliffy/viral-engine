@@ -63,11 +63,11 @@ const s2 = (u, x) => {
   const st0 = { k: 20, rot: -90, hk: 1, glint: 1, vis: 1, owner: "tok" };
   const w2a = [640, K.lerp(900, 820, E((T - 2.30) / 1.70))], se = E((T - 4.00) / 0.90), spread = K.lerp(0.4, 0.8, se);
   const curl = T < 5.30 ? K.lerp(0.3, 0.1, se) : K.lerp(0.1, 0.9, K.lin((T - 5.30) / 0.10));
-  const tip820 = TC.handTip({ x: 640, y: 820 }, { ...st0, spread: 0.8, curl: 0.1 }), wEnd = [640 + (toe[0] - tip820[0]) * 0, 820 + (toe[1] + 30 - tip820[1])];
+  const tip820 = TC.handTip({ x: 640, y: 820 }, { ...st0, spread: 0.8, curl: 0.1 }), wEnd = [640 + (toe[0] - tip820[0]), 820 + (toe[1] + 30 - tip820[1])];
   const w = T < 4.00 ? w2a : [K.lerp(640, wEnd[0], se), K.lerp(820, wEnd[1], se)];
   const hand = TC.hand({ x: w[0], y: w[1] }, { ...st0, spread, curl }, T);
   faceOf(K, ch, p, at);
-  return K.page(r.back + r.moon + eyes + K.TP.drawFigure(ch, p, at) + hand + r.front + r.light + K.fin());
+  return K.page(r.back + r.moon + eyes + r.front + K.clip("clfoot2", [0, r.A.hemTop, 1080, 1920], K.TP.drawFigure(ch, p, at)) + hand + r.light + K.fin());   // the leg hangs in FRONT of the rail (spec CHECK: over the hem, not through the rail)
 };
 push({ id: "2a", at: 2.30, end: 4.00, fn: s2, cap: cap(1690, "In South Africa...|the Tokoloshe|is under it."),
   cam: (u) => ({ z: 1.00 + 0.08 * u / 1.70, cx: 540 + 20 * u / 1.70, cy: 900 - 40 * u / 1.70 }) });
