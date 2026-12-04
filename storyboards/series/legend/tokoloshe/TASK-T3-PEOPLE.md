@@ -1,4 +1,11 @@
 # TASK T3: the girl and gogo (builder, Sonnet): PORT of the approved people rig
+SPLIT after round 1 hit the context cap while reading: T3a = items 1, 2 and the sheet part of 5 (turn + girl bed poses); T3b = items 3, 4, 5.
+T3a/T3b: do NOT read the whole adze-people lib into context: `cp` it to the new file, then edit it in place with sed/Edit
+(rename AP->TP, id prefix tp, import legend-tokoloshe-look.mjs; boy/sister/mother -> girl/gogo; M.rimAmber->M.amberRim,
+M.backEdge->M.wallMoon; eye whites girlDots, lips mix girlStitch; girl head = boyHead cropped-hair code, gogo head = motherHead
+doek code with indigo dot rings; drop toneSvg and the FEED/GLOW rim states, rim = moonCut or amberRim by light state).
+Add: free leg directions (thighDir, shinDir, footDir, soleDir) so a shin hangs off a bed; arm `aim [screen deg, reach]`; `flip`.
+Broom = DESIGN-SETS: 110 u handle + 35 u bristles. Gogo stooped 152 u.
 Owns ONLY: tools/svg2d/lib/legend-tokoloshe-people.mjs (TP, new) + storyboards/series/legend/tokoloshe/people-sheets.mjs (new).
 Read: NOTES.md STATE, DESIGN-PEOPLE.md (all: the spec), ref/tokoloshe-look-2-frame0-r2.jpg + -4-gogo-bed-r2.jpg (how Sol painted them),
 tools/svg2d/lib/legend-adze-people.mjs (the rig to PORT: same construction, limbs.mjs arms/hands, contacts.mjs grips), docs/rules/
