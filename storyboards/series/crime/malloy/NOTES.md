@@ -1,6 +1,12 @@
 # NOTES: crime malloy (Iron Mike Malloy, Bronx 1933). Director working memory
 
-## STATE (build thread 6 report, 4 Dec 2026 ~16:40 Berlin; read this first)
+## STATE (build thread 7 report, 4 Dec 2026 ~17:15 Berlin: DELIVERED)
+- Final: /mnt/project-files/videos/old-cartoon/crime-malloy/final/malloy-final-1.08x.mp4 (111.9 s) + POST-PACK.md there. Mix r1 (89384f7): -14 LUFS, TP -1.4. Clip PR #490 (waits "merge it"), loop fix PR #489 farm preflight (waits "add them"), ledger row 101 (bc27b78).
+- Farm run 47366544485: chunks 18-19 failed (shot 57 blob centre behind camera; last chunk off by one frame), fixed (55ee835) and re-rendered locally. Precheck at 1.08x: framecheck 3 FACE_EDGE (whip pans), openingcheck shots 5+6 hold 2.6/3.1 s at 1x (left as locked).
+- Open: cover in its own short thread (Codex on the PC); branch render/malloy-87acdf0 + tmp-sol-malloy-r1 to delete (proxy refuses ref deletes).
+
+## HISTORY
+### build thread 6 report, 4 Dec 2026 ~16:40 Berlin; read this first)
 - Thread 6 "Fix and render Malloy video" hit the 200k hand-over line during the fix round; this block is the hand-off source. Start: `bash tools/setup/cloud-setup.sh`, copy vo (`cp /mnt/project-files/videos/old-cartoon/crime-malloy/vo/* out/malloy/vo/`).
 - MKCAM DECISION: shared oldcel3d mkCam stays (folklore + Fable-checked bar sheets use it). Builders trust the RENDERED set, not spec px; no new flipX; p3b-1 keeps its local flip. FIX-B6.md (fix brief + director decisions 1-6).
 - CAPTIONS FIXED by the director (0bc2942): malloy.mjs matches a shot's cap to the line whose text holds it (S11 = L08), joins all caps of a line (L29 shows "Time was nearly up."), lines.json capitals (Ahh. Another one, Tony! / Evenin', lads! The usual! / ...the usual, Tony.). Whole caption track checked 0-120.8 s: every line shows.
