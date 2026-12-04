@@ -20,7 +20,7 @@ const bust = (id, x0, y0, w, h, inner) => `<clipPath id="${id}"><rect x="${x0}" 
 // the arms hang close to the coat: wrists 0.86 hh under the shoulders and a little forward, elbows pointing back (a builder setting for "relaxed hang", not a pose of the director's)
 // r3 (4 Dec): the sleeves bend 10 deg at the elbow (upper arm 2 deg back, forearm 8 deg forward), the arm leans out a little so the hands clear the coat
 const hang = (ch) => {
-  const P = propOf(ch.prop), h = {}, nz = (v) => { const m = Math.hypot(...v); return v.map((q) => q / m); }, u = nz([0.0, -1, -0.05]), w = nz([-0.03, -0.7, 0.7]);
+  const P = propOf(ch.prop), h = {}, nz = (v) => { const m = Math.hypot(...v); return v.map((q) => q / m); }, u = nz([0.27, -1, -0.05]), w = nz([0.17, -1, 0.12]);
   for (const [S, sd] of [["L", 1], ["R", -1]]) { const e = [sd * (P.sw + u[0] * P.ua), P.shoulder + u[1] * P.ua, u[2] * P.ua]; h[S] = { at: [e[0] + sd * w[0] * P.fa, e[1] + w[1] * P.fa, e[2] + w[2] * P.fa], elbow: e, pose: "relax" }; }
   return h;
 };
@@ -50,23 +50,9 @@ function sheet() {
   return s;
 }
 function slumpCard(x0, y0, w, h) {
-  // r3 (4 Dec): the head at k 195 on its side (tilt 70), hat tipped back (E.back), no collar; the cheek on a pile of two crossed coat sleeves lying on the bar top, eyes shut, mouth open, the tumbler at screen right
-  const by = y0 + 282, K2 = 195, hx = x0 + 290, hy = y0 + 118;
-  const wood = `<rect x="${x0}" y="${by}" width="${w}" height="${y0 + h - by}" fill="#8A5A3A"/><path d="M${x0},${by} H${x0 + w}" stroke="${INK}" stroke-width="4"/><path d="M${x0 + 30},${by + 20} h110 M${x0 + 220},${by + 30} h90 M${x0 + 380},${by + 18} h120" stroke="#5A3A24" stroke-width="3" stroke-linecap="round"/>`;
-  const back = shape([[x0 - 10, by], [x0 + 10, by - 70], [x0 + 70, by - 120], [x0 + 160, by - 140], [x0 + 200, by - 100], [x0 + 200, by]], MIKE.coat, { seed: 3, w: 6, col: INK }) + shape([[x0 + 110, by - 136], [x0 + 160, by - 140], [x0 + 200, by - 100], [x0 + 200, by], [x0 + 140, by]], MIKE.coatS, { seed: 4, line: false });
-  // a sleeve: a tube from the shoulder end (a) to the cuff end (b), rounded, with the lining ring at the cuff
-  const sleeve = (a, b, wa, wb, seed, shade) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], nm = [-u[1], u[0]], P = (t, s2, wd) => [a[0] + dx * t + nm[0] * s2 * wd, a[1] + dy * t + nm[1] * s2 * wd], wAt = (t) => (wa + (wb - wa) * t) / 2;
-    const body = [P(-0.03, 0.55, wa / 2), P(0.02, 1, wa / 2), P(0.5, 1, wAt(0.5)), P(0.92, 1, wb / 2), P(0.92, -1, wb / 2), P(0.5, -1, wAt(0.5)), P(0.02, -1, wa / 2), P(-0.03, -0.55, wa / 2)];
-    const cuff = [P(0.9, 1, wb / 2 + 2), P(1.0, 0.8, wb / 2), P(1.03, 0, wb / 2), P(1.0, -0.8, wb / 2), P(0.9, -1, wb / 2 + 2)];
-    return shape(body, MIKE.coat, { seed, w: 6, col: INK }) + shape([P(0.1, -0.2, wa / 2), P(0.5, -0.2, wAt(0.5)), P(0.9, -0.2, wb / 2), P(0.9, -1, wb / 2), P(0.5, -1, wAt(0.5)), P(0.1, -1, wa / 2)], shade, { seed: seed + 1, line: false }) + shape(cuff, MIKE.lining, { seed: seed + 2, w: 4, col: INK });
-  };
-  const pile = sleeve([x0 + 70, by - 60], [x0 + 470, by - 26], 66, 56, 5, MIKE.coatS) + sleeve([x0 + 90, by - 22], [x0 + 462, by - 74], 62, 54, 8, MIKE.coatS) + ink([[x0 + 190, by - 54], [x0 + 250, by - 66], [x0 + 330, by - 48]], { w: 3, col: INK, seed: 9 });
-  // M4 (r5): the spec pose's head: tilt 25 (the face within 30 degrees of upright), hat on the crown (back 0), slack open mouth (bar), snore bubble at the nostril, the cheek on the right mitten
-  const mt = mitten({ x: hx - 20, y: by - 62, ang: 90, scale: 0.62, pose: "relax", skin: MIKE.skin, skinS: MIKE.skinS, line: INK, w: 5, owner: "slump.R", cover: "sleeve pile drawn beside" });
-  const hd = A.skin.head({ x: hx, y: hy, k: K2, yaw: 8, tilt: 25, nod: 0, expr: { s: "sleep", bar: true, bubble: 0.6, back: 0, noCollar: true }, blink: 0, talk: 0, owner: "slump" });
-  const glass = `<path d="M${x0 + 490},${by - 100} L${x0 + 548},${by - 100} L${x0 + 542},${by} L${x0 + 496},${by}Z" fill="#F4E3C933" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x0 + 497},${by - 8} H${x0 + 541}" stroke="${INK}" stroke-width="3" opacity="0.5"/>`;
-  return `<clipPath id="cslump"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cslump)">${wood}${back}${pile}${mt}${hd}${glass}</g>`;
+  // r6 (M4): the REAL slumped figure (slumpPose u 1: pitch 55, bend 20, head tilt 25, bent forearms on the bar, cheek on the right mitten) from the stool strip's last frame, scaled 0.62 into the card, the tumbler on the bar
+  const s = 0.62, ox = 175, oy = 828, by = y0 + (FLOOR - STOOL.bar * KS - oy) * s, gx = x0 + w - 70;
+  return `<clipPath id="cslump"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cslump)"><g transform="translate(${x0 - ox * s},${y0 - oy * s}) scale(${s})">${stoolShot(7, true)}</g><path d="M${gx},${by - 62} L${gx + 40},${by - 62} L${gx + 36},${by} L${gx + 4},${by}Z" fill="#F4E3C966" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
 }
 const barPlane = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="26" fill="#8A5A3A"/><path d="M${x},${y} H${x + w}" stroke="${INK}" stroke-width="3"/><path d="M${x},${y + 26} H${x + w}" stroke="${INK}" stroke-width="4"/><path d="M${x + 40},${y + 13} h70 M${x + 190},${y + 9} h60 M${x + 330},${y + 16} h90" stroke="#5A3A24" stroke-width="3" stroke-linecap="round"/>` +
   `<rect x="${x + w - 110}" y="${y - 66}" width="43" height="66" fill="#E9B67655" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -102,13 +88,14 @@ function states() {
   return s;
 }
 // ---------------------------------------------------------------- stool strip
-export const STOOL = { seat: 0.95, rung: 0.3, bar: 1.75 };
+export const STOOL = { seat: 0.95, rung: 0.3, bar: 1.26 };
+const NODV = 70;   // r6: the head cancels the 75 deg body lean (nod -70) so the face sits within 30 deg of upright
 const KS = 240, FLOOR = 1500, X0 = 360;
 export function slumpPose(u, ch = A) {   // u 0..1 from sitting upright to slumped on the bar: pitch 55, bend 20, both forearms on the bar, cheek on the right mitten
   const P = propOf(ch.prop), e = u * u * (3 - 2 * u), base = sitPose(2.2 + 1, ch);
-  const p = layer(base, { pitch: 55, bend: 20, head: { nod: 18, tilt: 25 * e, yaw: 0 } }, e);
+  const p = layer(base, { pitch: 55, bend: 20, head: { nod: -(NODV) * e, tilt: 25 * e, yaw: 0 } }, e);
   const barZ = 0.55, y = STOOL.bar + 0.0;
-  const h = (S, z) => ({ at: [(S === "L" ? 1 : -1) * 0.26, y + 0.06, 0.95 - z], elbow: [(S === "L" ? 1 : -1) * 0.5, y - 0.1, 0.4], pose: S === "R" ? "relax" : "open" });
+  const h = (S, z) => ({ at: [(S === "L" ? 1 : -1) * 0.26, y + 0.1, 0.95 - z], elbow: [(S === "L" ? 1 : -1) * 0.5, y + 0.14, 0.3], pose: S === "R" ? "relax" : "open" });
   p.hands = { L: { ...base.hands.L, ...mixHand(base.hands.L, h("L", 0.2), e) }, R: { ...base.hands.R, ...mixHand(base.hands.R, h("R", 0), e) } };
   return p;
 }

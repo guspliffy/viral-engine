@@ -287,7 +287,7 @@ function over(c, st) {
   const rowAt = (ctr, R, a, dy = 0, bel = 0) => { const [l, r] = wid(a, bel), c0 = [ctr[0] + segU[0] * dy * k, ctr[1] + segU[1] * dy * k]; return [[c0[0] - R[0] * l, c0[1] - R[1] * l], [c0[0] + R[0] * r, c0[1] + R[1] * r]]; };
   const R2 = rt(segU), R1 = rt(segL), big = st.big ? 0.08 : 0, sw = P.sw;
   // r3 (4 Dec): shoulder width 1.25 fw (half 0.5875 hh), hem 1.55 fw (half 0.7285 hh) at knee height, a belly 0.056 hh past the chest-to-hem line in side view (waist bel 0.10 against a line of 0.045); fw = 0.94 hh
-  const CW = st.big ? { r3: 0.72, r4: 0.93, w: 1.0, p: 1.06, h: 1.17, bw: 0.08, bp: 0.06 } : { r3: 0.59, r4: 0.665, w: 0.69, p: 0.73, h: 0.78, bw: 0.10, bp: 0.085 };
+  const CW = st.big ? { r3: 0.72, r4: 0.93, w: 1.0, p: 1.06, h: 1.17, bw: 0.08, bp: 0.06 } : { r3: 0.57, r4: 0.635, w: 0.68, p: 0.77, h: 0.86, bw: 0.10, bp: 0.085 };
   const rows = [rowAt(J.chest, R2, 0.28, 0.27), rowAt(J.chest, R2, st.big ? 0.52 : 0.47, 0.15), rowAt(J.chest, R2, CW?.r3 ?? sw + 0.08, 0.05), rowAt(J.chest, R2, CW?.r4 ?? sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, CW?.w ?? sw + 0.13 + big, 0, CW?.bw ?? 0.13), rowAt(J.pelvis, R1, CW?.p ?? sw + 0.16 + big, 0, CW?.bp ?? 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
   // hem centre: straight under the pelvis (world vertical), or down the spine when the figure is rolled (bed)
   const rootY = c.pose?.root?.[1] ?? P.hip, rolled = !!(c.at?.rot), dd = (rootY - hemH) * k;
@@ -334,7 +334,7 @@ function over(c, st) {
       // r4: three slack folds and the ragged hem's nicks (a hand-me-down coat, too big)
       for (const [lx, h0, h1, d] of [[-0.62, 1.55, 0.7, -0.08], [0.58, 1.45, 0.75, 0.07], [0.18, 0.55, 0.38, 0.05]]) under += ln([xy(fr(lx, h0, 0.3)), xy(fr(lx + d, (h0 + h1) / 2, 0.3)), xy(fr(lx + d * 0.4, h1, 0.3))], iw * 0.8, { taper: 0.5 });
     }
-    else if (open <= 0.02 || true) { under += patch(-0.02, 0.98, 0.37, 0.34, MIKE.patch1, 7) + patch(0.4, 0.84, 0.24, 0.26, MIKE.patch2, 8); }
+    else if (open <= 0.02 || true) { under += patch(-0.02, 1.06, 0.37, 0.34, MIKE.patch1, 7) + patch(0.42, 0.9, 0.24, 0.26, MIKE.patch2, 8); }
     // (4) toggle at the chest centre, brass button on HIS left chest; the charity coat has 3 dark buttons instead
     if (open <= 0.02) {
       if (st.big) { for (const h of [1.95, 1.62, 1.3]) { const p = fr(0.04, h, 0.38); if (p[2] > 0.1) under += sh(ell(p[0], p[1], 0.05 * k, 0.05 * k, 8), "#3D2E26", iw, { seed: 12 }); } }
@@ -369,7 +369,7 @@ function over(c, st) {
     const el = J["elbow" + S_], wr = J["wrist" + S_], u = up_(el, wr), nrm = [-u[1], u[0]], aw = P.armW * k * (st.big ? 0.62 : 0.8) / 2 * 1.02, e = [wr[0] - u[0] * 0.03 * k, wr[1] - u[1] * 0.03 * k], dep = 0.075 * k;
     const at2 = (a, b) => [e[0] + nrm[0] * a + u[0] * b, e[1] + nrm[1] * a + u[1] * b];
     const arc = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * i / 8; return at2(-aw * Math.cos(a), dep * Math.sin(a)); });
-    if (S_ === "L" && !st.big) {
+    if (!st.big) {
       const fray = arc.map((q, i) => { const d = (i % 2 ? 0.05 : 0.016) * k; return [q[0] + u[0] * d, q[1] + u[1] * d]; }).map((q, i) => (i === 0 || i === 8) ? at2(i === 0 ? -aw : aw, 0.012 * k) : q);
       out.push({ depth: armDep(S_) + 0.0005, svg: sh([...fray, ...arc.slice().reverse()], MIKE.lining, iw, { seed: 15 }) });
     }
