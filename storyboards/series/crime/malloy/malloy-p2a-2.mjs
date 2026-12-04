@@ -120,17 +120,17 @@ shots.push({
 
 // ================================================================ S26 52.13-53.85 Mike bites the tacks
 // bitten sandwich, front view: two slices + sardine filling, a bite scooped from the bottom-right, 5 tack heads in the bite
-function sandwichFront(cx, cy, w, glintT) {
+// b = bite size 0..1 (0 = intact sandwich); w = width px; the bite grows from the camera-facing bottom-right corner
+function sandwichFront(cx, cy, w, glintT, b = 1) {
   const h = w * 0.5;
   let s = `<g transform="translate(${n(cx)} ${n(cy)})"><path d="M${-w / 2},${-h * 0.42} Q${-w / 2},${-h * 0.5} ${-w * 0.4},${-h * 0.5} L${w * 0.4},${-h * 0.5} Q${w / 2},${-h * 0.5} ${w / 2},${-h * 0.42} L${w / 2},${-h * 0.08} L${-w / 2},${-h * 0.08} Z" fill="#E4BE7C" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
   s += `<path d="M${-w / 2 + 6},${-h * 0.08} L${w / 2 - 6},${-h * 0.08} L${w / 2 - 6},${h * 0.1} L${-w / 2 + 6},${h * 0.1} Z" fill="#9BA3AA" stroke="${INK}" stroke-width="6"/>`;
   for (let i = 0; i < 4; i++) s += `<path d="M${-w / 2 + 14 + i * w / 4},${h * 0.0} Q${-w / 2 + 40 + i * w / 4},${-h * 0.04} ${-w / 2 + 66 + i * w / 4},${h * 0.0}" stroke="#6E757C" stroke-width="4" fill="none"/>`;
   s += `<path d="M${-w / 2},${h * 0.1} L${w / 2},${h * 0.1} L${w / 2},${h * 0.44} Q${w / 2},${h * 0.5} ${w * 0.4},${h * 0.5} L${-w * 0.4},${h * 0.5} Q${-w / 2},${h * 0.5} ${-w / 2},${h * 0.42} Z" fill="#E4BE7C" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
   // the bite: a scalloped dark notch in the camera-facing edge (bottom-right), tacks inside
-  s += `<path d="M${w * 0.1},${h * 0.5} Q${w * 0.14},${h * 0.18} ${w * 0.24},${h * 0.3} Q${w * 0.3},${h * 0.04} ${w * 0.38},${h * 0.26} Q${w * 0.46},${h * 0.1} ${w * 0.5},${h * 0.5} Z" fill="#5A3E24" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
-  s += `<g transform="translate(${n(w * 0.3)} ${n(h * 0.34)}) scale(0.8)">${R.propTacks({})}</g>`;
+  if (b > 0.01) s += `<g transform="translate(${n(w * 0.3)} ${n(h * 0.5)}) scale(${n(b)}) translate(${n(-w * 0.3)} ${n(-h * 0.5)})"><path d="M${w * 0.1},${h * 0.5} Q${w * 0.14},${h * 0.18} ${w * 0.24},${h * 0.3} Q${w * 0.3},${h * 0.04} ${w * 0.38},${h * 0.26} Q${w * 0.46},${h * 0.1} ${w * 0.5},${h * 0.5} Z" fill="#5A3E24" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><g transform="translate(${n(w * 0.3)} ${n(h * 0.34)}) scale(0.8)">${R.propTacks({})}</g></g>`;
   const TK = [[-42, -8], [-6, -18], [33, -6], [-19, 6], [21, 8]];
-  TK.forEach(([tx, ty], i) => { const q = cl((glintT - i * 0.04) / 0.15), g = q > 0 && q < 1 ? Math.sin(q * Math.PI) : 0; if (g > 0.02) { const gx = w * 0.3 + tx * 0.8, gy = h * 0.34 + ty * 0.8, L = 30 * g; s += `<path d="M${n(gx - L)},${n(gy)} L${n(gx + L)},${n(gy)} M${n(gx)},${n(gy - L)} L${n(gx)},${n(gy + L)} M${n(gx - L * 0.6)},${n(gy - L * 0.6)} L${n(gx + L * 0.6)},${n(gy + L * 0.6)} M${n(gx - L * 0.6)},${n(gy + L * 0.6)} L${n(gx + L * 0.6)},${n(gy - L * 0.6)}" stroke="#FFF8E2" stroke-width="5" stroke-linecap="round"/><circle cx="${n(gx)}" cy="${n(gy)}" r="${n(8 * g)}" fill="#FFF8E2"/>`; } });
+  if (b > 0.99) TK.forEach(([tx, ty], i) => { const q = cl((glintT - i * 0.04) / 0.15), g = q > 0 && q < 1 ? Math.sin(q * Math.PI) : 0; if (g > 0.02) { const gx = w * 0.3 + tx * 0.8, gy = h * 0.34 + ty * 0.8, L = 30 * g; s += `<path d="M${n(gx - L)},${n(gy)} L${n(gx + L)},${n(gy)} M${n(gx)},${n(gy - L)} L${n(gx)},${n(gy + L)} M${n(gx - L * 0.6)},${n(gy - L * 0.6)} L${n(gx + L * 0.6)},${n(gy + L * 0.6)} M${n(gx - L * 0.6)},${n(gy + L * 0.6)} L${n(gx + L * 0.6)},${n(gy - L * 0.6)}" stroke="#FFF8E2" stroke-width="5" stroke-linecap="round"/><circle cx="${n(gx)}" cy="${n(gy)}" r="${n(8 * g)}" fill="#FFF8E2"/>`; } });
   return s + `</g>`;
 }
 
@@ -161,7 +161,7 @@ shots.push({
     s += drawFigure(MA, pose, at);
     // the sandwich in both mittens, bitten edge toward the camera; it lifts a little with the chomp
     const lift = -26 * bite * (1 - ramp(t, 52.5, 52.7)) + 0;
-    s += sandwichFront(560, 1240 + lift, 300, t - 52.63);
+    s += sandwichFront(560, 1235 + lift, 340, t - 52.63, ramp(t, 52.38, 52.46));
     return s;
   },
   cam: (u) => pushAbout([560, 1100], 1 + 0.10 * E(u / 1.72)),
@@ -187,7 +187,7 @@ shots.push({
     s += `<path d="M30,930 L50,1010 L70,1010 L82,950 Z M520,930 L506,1010 L528,1010 L548,950 Z M286,980 L290,1050 L322,1050 L324,980 Z" fill="#3A281A" stroke="${INK}" stroke-width="5"/><path d="M26,946 Q36,900 310,898 Q584,900 596,946 Q586,994 310,998 Q36,994 26,946Z" fill="#6E4A2C" stroke="${INK}" stroke-width="7"/><path d="M70,946 Q80,918 310,916 Q540,918 552,946 Q542,976 310,978 Q80,976 70,946Z" fill="#3E6A4A" stroke="#2A4A32" stroke-width="3"/><g transform="translate(230 960) scale(0.5)">${R.propCards({ n: 3, spread: 22 })}</g><g transform="translate(400 956) scale(0.42)">${R.propCards({ n: 2, spread: 16 })}</g>`;
     // Tony at chair S, back to us, head turned in lost profile
     { const pose = seated(TONY, 1.4); pose.expr = "narrow"; const at = headAt(TONY, pose, 110, 165, 300, 900, "tonyS27");
-      s += `<path d="M232,1060 L232,1240 L246,1240 L250,1090 L350,1090 L354,1240 L368,1240 L368,1060 Z" fill="#4A3220" stroke="${INK}" stroke-width="5"/>` + drawFigure(TONY, pose, at); x.K.face(300, 900, 60); }
+      s += `<path d="M236,1090 L236,1160 L250,1160 L252,1100 L348,1100 L350,1160 L364,1160 L364,1090 Z" fill="#4A3220" stroke="${INK}" stroke-width="5"/><clipPath id="c27t"><rect x="0" y="0" width="1080" height="1092"/></clipPath><g clip-path="url(#c27t)">${drawFigure(TONY, pose, at)}</g><path d="M226,1086 L374,1086 L370,1108 L230,1108 Z" fill="#5A4028" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; x.K.face(300, 900, 60); }
     // Mike on the end stool facing the camera
     const k = 250, pose = seated(MA, 1.55);
     const wipe = ramp(t, 54.05, 54.15) * (1 - ramp(t, 54.25, 54.35)), up = ramp(t, 54.45, 54.57), over = up > 0 ? 1 + 0.08 * Math.sin(Math.min(1, (t - 54.45) / 0.12) * Math.PI) : 1;
@@ -197,11 +197,14 @@ shots.push({
     // screen-right hand = the thumbs-up hand (spec: "right mitten" at (870, 1010)); the screen-left hand wipes the mouth
     const sr = joints(MA, pose, at).Jp.shoulderL[0] > joints(MA, pose, at).Jp.shoulderR[0] ? "L" : "R", sl = sr === "L" ? "R" : "L";
     const tu = [870, 1010 + 60 * (1 - up)];
-    pose.hands = { ...pose.hands, [sr]: { ...handPx(MA, pose, at, sr, tu, up > 0.5 ? "thumbup" : "relax", [sr === "L" ? 0.7 : -0.7, -0.9, 0.1]), pose: up > 0.4 ? "thumbup" : "relax" } };
+    const held = t < 54.40;
+    pose.hands = { ...pose.hands, [sr]: { ...handPx(MA, pose, at, sr, held ? [870, 1075] : tu, up > 0.5 ? "thumbup" : "relax", [sr === "L" ? 0.7 : -0.7, -0.9, 0.1]), pose: up > 0.4 ? "thumbup" : held ? "hold" : "relax" } };
     pose.hands[sl] = handPx(MA, pose, at, sl, [sl === "L" ? 850 : 590, 1235], "relax");
     const J = joints(MA, pose, at).Jp, wsr = J["wrist" + sr];
     x.K.face(720, 900, 140);
-    s += `<clipPath id="c27m"><path d="M0,0 H1080 V1238 L0,1196 Z"/></clipPath><g clip-path="url(#c27m)">${drawFigure(MA, pose, at)}</g>`;
+    s += `<clipPath id="c27m"><path d="M0,0 H1080 V1146 L0,1158 Z"/></clipPath><g clip-path="url(#c27m)">${drawFigure(MA, pose, at)}</g>`;
+    // the bitten sandwich (same bite + tacks as S26): in the screen-right hand until 54.40, then set down on the bar in front of him
+    { const sd = ramp(t, 54.36, 54.52); s += sandwichFront(n(wsr[0] - 10 + (850 - wsr[0] + 10) * sd), n(wsr[1] - 30 + (1232 - wsr[1] + 30) * sd), 200, 9, 1); }
     // the wipe (back of the left mitten across the mouth, 54.05-54.35) and the thumbs-up pop (54.45, 8 % overshoot) are drawn as kit mittens on top: the arm solve can't bend that close to the shoulder
     if (wipe > 0.02) { const wx = 610 + 54 * wipe + 20 * Math.sin((t - 54.05) * 30) * wipe, wy = 1200 - 168 * wipe; s += mitten({ x: wx, y: wy, ang: 60, scale: 0.5, pose: "relax", owner: "mikeS27wipe.R", skin: CAST.skin, w: 6, line: INK }); }
     if (up > 0) s += mitten({ x: wsr[0], y: wsr[1] + 30 * (1 - up), ang: 6, scale: 0.5 * over, pose: "thumbup", owner: "mikeS27up.L", skin: CAST.skin, w: 6, line: INK });
