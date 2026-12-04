@@ -63,9 +63,11 @@ FRAMES.hFrame0 = { label: "shot 1 FRAME0 NIGHT .45: girl asleep_foot curl 1 (u 9
   const G = () => TP.drawFigure(ch, p, at);
   // the blanket covers her curled upper leg; the hanging leg + foot are redrawn over the hem (clip below the mattress edge)
   return page(r.back + r.moon + TC.arm0(ac, st, T) + G() + r.front + clip("clhang", [0, 960, 1080, 1500], G()) + r.light + fin()); } };
-FRAMES.hHero = { label: "shot 17 HERO MOON .8: creature hiss 55 % (k 24, front); girl is behind the camera (her POV)", ref: "tokoloshe-look-3-hero-r2.jpg", f: () => {
-  const r = lay(TG, "HERO"), HK = Number(process.env.HK ?? 24), HY = Number(process.env.HY ?? 1500), HV = process.env.HV ?? "front";
-  return page(r.back + r.moon + TC.body("hiss", { x: 540, y: HY, k: HK, facing: -1, view: HV, wet: 1, mouth: 0.3 }, T) + r.front + r.light + fin()); } };
+FRAMES.hHero = { label: "shot 17 HERO MOON .8: creature hiss 28 deg off front (yaw 62, F1 hero), width 940 px; girl is behind the camera (her POV)", ref: "tokoloshe-look-3-hero-r2.jpg", f: () => {
+  // R2-S (director D2): the F1 hero pose of creature-sheets.mjs (HERO: view front, yaw 62, pitch 9, persp 70, rim lamp, lamp .4), sized by WIDTH (HW, default 940 px), centred on x 540, claws/webs at y HY.
+  const r = lay(TG, "HERO"), HW = Number(process.env.HW ?? 940), HY = Number(process.env.HY ?? 1560), o = { view: "front", yaw: 62, pitch: 9, persp: 70, rim: "lamp", light: -1, lamp: 0.4, facing: -1, wet: 1, x: 0, y: 0 };
+  TC.resetIds(); const m1 = TC.measure("hiss", { ...o, k: 1 }, 1.0), k = HW / (m1.box[2] - m1.box[0]), m = TC.measure("hiss", { ...o, k }, 1.0);
+  TC.resetIds(); return page(r.back + r.moon + TC.body("hiss", { ...o, k, x: 540 - (m.box[0] + m.box[2]) / 2, y: HY - m.low }, T) + r.front + r.light + fin()); } };
 FRAMES.hGogo = { label: "shot 25-27 GOGO DARK: gogo asleep, creature climbs on the blanket, gape", ref: "tokoloshe-look-4-gogo-bed-r2.jpg", f: () => {
   // R2-S12 (FIX-ROUND-1 item 12): the creature is the hero of the cell: k 7.8 (jaw gap ~189 px, body ~580 px on screen + tail off-frame), head thrown up 35 deg (look dy -35), tilt -7 + GDY 60 so the feet
   // sit ON the tilted blanket line (bricksOut 2), snout over her chest. Gogo is drawn LAMP-lit (amber pool on face + shoulder), raised 25 px and rot 85 so her face clears the blanket flap.
