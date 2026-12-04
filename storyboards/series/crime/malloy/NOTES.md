@@ -13,6 +13,7 @@
   - Stair/room/props: lib/crime-malloy-room.mjs + scenes/malloy-room-sheet.mjs (49f842a; 36 props propXxx(o) + PROP_INFO, stair OK). Fix r1 running (E4 flat at Sol pixels, luminance 22-40 %, ink, hand strip) -> malloy-E4-compare-r1.jpg.
   - All sheets: /mnt/project-files/videos/old-cartoon/crime-malloy/design/.
 - Mike r1 DONE 48b6521: hex/head/nose/eyes/standing coat PASS; OPEN: delight card tumbler clipped, slump head oversized + cropped, seated coat hem crude, shoulders slightly round. The oldcel finish darkens hat/coat (#744A33 -> #462819) and its 2 px colour shift ghosts the ink: director to judge the finish params on a full frame (Sol refs are not darkened).
+- Street/park r1 DONE 39e3836: parkSol(t,o) + streetSol(f,o) flat at Sol pixels (PARKLIPS for breath), sheet shot C4S = S44 compare frame; luminance S34 44.3 %, S44 30.8 %. OPEN: mid/far twigs sparse, bench back crude, footprints bunch, lamp base ~30 px low, awning + cab tail rough, cobbles flat (no wet sheen, slush like pancakes). Compares: out-compare-S34-r1.jpg / -S44-r1.jpg.
 - NEXT (build thread 2):
   1. Read the three r1 compares; a second fix round only for items still OPEN (max 2 builder rounds per item, then Opus senior builder).
   2. Bar builder: lib/crime-malloy-bar.mjs = DESIGN-SETS section A + split B1 (frame 0 flat at Sol pixels from BUILD-PROMPTS 2; imports room props).
