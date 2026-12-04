@@ -427,7 +427,7 @@ function blob(K, c, r, lit, dk, Lp, o = {}) {
   for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
   for (const p of pts.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   if (pts.length < 40) return { c2: [0, 0], hull: [], svg: "" };
-  const hull = lo.slice(0, -1).concat(up.slice(0, -1)), c2 = proj(K, c), l2 = proj(K, Lp) || [900, 200];
+  const hull = lo.slice(0, -1).concat(up.slice(0, -1)), c2 = proj(K, c) || [hull.reduce((a, q) => a + q[0], 0) / hull.length, hull.reduce((a, q) => a + q[1], 0) / hull.length], l2 = proj(K, Lp) || [900, 200];
   let dx = l2[0] - c2[0], dy = l2[1] - c2[1]; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; const id = uid("bl"), B = 4000, off = o.off ?? 0.15 * Math.hypot(hull[0][0] - c2[0], hull[0][1] - c2[1]);
   const sx = c2[0] - dx * off, sy = c2[1] - dy * off, px = -dy, py = dx, shp = [[sx + px * B, sy + py * B], [sx - px * B, sy - py * B], [sx - px * B - dx * B, sy - py * B - dy * B], [sx + px * B - dx * B, sy + py * B - dy * B]];
   const d = smooth(hull.filter((_, i) => i % 2 === 0), true);
