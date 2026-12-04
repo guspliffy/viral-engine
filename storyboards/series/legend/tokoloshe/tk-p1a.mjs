@@ -88,7 +88,7 @@ const s3 = (u, x) => {
   return K.page(r.back + r.moon + r.front + body + r.light + K.fin());
 };
 push({ id: "3", at: 5.60, end: 8.10, fn: s3, cap: cap(1690, "That's why they put|their beds on bricks."),
-  cam: (u, x) => ({ z: 1.00, cx: 540, cy: 600 + 500 * x.K.E(u / 0.50) - jolt(u, 0.85, 10) }) });
+  cam: (u, x) => ({ z: 1.06, cx: 540, cy: 600 + 500 * x.K.E(u / 0.50) - jolt(u, 0.85, 10) }) });   // z 1.06: the clamp's smallest z that still lets cy move (906 -> 1014)
 
 // ====================================================================== SHOT 4a   8.10-10.80  (TS MOUTH NIGHT .6: head + hand + stone; the stone is swallowed, then only drips)
 const s4a = (u, x) => {
@@ -118,7 +118,7 @@ const s4b = (u, x) => {
   K.LK.mood(0.6); TC.resetIds();
   const G = K.TP.drawFigure(f.ch, p, f.at);
   const drops = TC.body("crouch", { x: 330, y: 1700, k: 9.3, view: "side", facing: 1, vis: 0, wet: 1 }, T);
-  const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.45 * i), n = born.filter((b) => b <= T).length;
+  const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.248 * i)   // 6 marks: the last one is born at 12.04 (spec: stop at 12.04; 5 gaps of 0.248 s), n = born.filter((b) => b <= T).length;
   const pts = born.map((_, i) => [K.lerp(MARK0[0], MARK1[0], i / 5), K.lerp(MARK0[1], MARK1[1], i / 5), -90]);
   const marks = n ? TC.prints({ pts: pts.slice(0, n), k: 9.3, squash: 1, born: born.slice(0, n), drag: false }, T) : "";
   faceOf(K, f.ch, p, f.at);
