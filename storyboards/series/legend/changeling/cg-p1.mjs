@@ -144,7 +144,7 @@ function lapMother(K, light, po, openExpr, o = {}) {
 }
 
 // ====================================================================== SHOT 6
-push({ id: "6", at: 19.84, end: 23.14, cap: cap(170, "The fire burned low.|Her eyes closed."),
+push({ id: "6", at: 19.84, end: 23.14, cap: cap(1480, "The fire burned low.|Her eyes closed."),
   cam: (u, x) => { const w = x.K.E((u - 0.3) / 3.0); return { z: 1 + 0.45 * w, cx: 540 - 168 * w, cy: 960 + 290 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E;
@@ -180,14 +180,18 @@ push({ id: "9", at: 27.80, end: 28.80, cap: null,
     return CS.view("chairWide", T, { light: "EM", ember: 1, rock, shadows: 1, thread: false,
       cradleIn: (at) => rotG(Math.sin(T * 2.1) * rock, at.cradle, K.clipY("cl9", at.cradle.y - 12 * at.cradle.k,
         (u < 0.2 ? K.babyIn(at.cradle) : "") + (u >= 0.95 ? CC.changeling({ x: 790, y: 1010, k: K.ccK(9.5), pose: "lie", face: "sleep", headTurn: -0.8, light: "fire", t: T }) : ""))),
-      over: (at) => rotG(Math.sin(T * 2.1) * rock, at.cradle, emptyThread(K, at.hood, 0, 9.5))
-        + (u >= 0.2 && u < 0.5 ? CC.shadowHands({ x: 790, y: at.cradle.y - 46 * 9.5, k: 1.0, u: 1 - E((u - 0.2) / 0.25), t: T, bundle: true }) : "")
-        + (u >= 0.5 && u < 0.95 ? CC.shadowHands({ x: 790, y: at.cradle.y - 46 * 9.5, k: 1.0, u: E((u - 0.5) / 0.45), t: T, bundle: true }) : "") }).svg;
+      over: (at, cam, M) => {
+        // director 4 Dec: the swap falls INSIDE the moon patch (at.shadow box): a moon wash + the shadow hands + bundles clipped to the box, bundle lowered at the box bottom - 60, lifted 420 px above
+        const [bx, by, bw, bh] = at.shadow, hx = bx + bw / 2, hy = by + bh - 60;
+        const hands = (u >= 0.2 && u < 0.5 ? CC.shadowHands({ x: hx, y: hy, k: 1.0, u: 1 - E((u - 0.2) / 0.25), t: T, bundle: true }) : "")
+          + (u >= 0.5 && u < 0.95 ? CC.shadowHands({ x: hx, y: hy, k: 1.0, u: E((u - 0.5) / 0.45), t: T, bundle: true }) : "");
+        return rotG(Math.sin(T * 2.1) * rock, at.cradle, emptyThread(K, at.hood, 0, 9.5))
+          + (hands ? `<clipPath id="sh9c"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}"/></clipPath><g clip-path="url(#sh9c)"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${M.moonsq}" opacity="0.3" style="mix-blend-mode:screen"/>${hands}</g>` : ""); } }).svg;
   } });
 
 // ====================================================================== SHOT 10a / 10b
 const P10 = "She woke.|Her baby|was right there.";
-push({ id: "10a", at: 28.80, end: 30.05, cap: cap(170, P10),
+push({ id: "10a", at: 28.80, end: 30.05, cap: cap(1480, P10),
   cam: (u) => { const w = u / 1.25; return { z: 1 + 0.10 * w, cx: 540 + 40 * w, cy: 960 + 40 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E;
@@ -203,13 +207,15 @@ push({ id: "10a", at: 28.80, end: 30.05, cap: cap(170, P10),
         + (u < 1.05 ? CS.prop("scissors", lap[0], lap[1], 11, { hang: false, open: 38, rot: -90 }, T) : ""),
       over: (at) => emptyThread(K, at.hood, 0, 9.5) }).svg;
   } });
-push({ id: "10b", at: 30.05, end: 31.46, cap: cap(170),
+push({ id: "10b", at: 30.05, end: 31.46, cap: cap(1480),
   cam: (u) => { const w = u / 1.41; return { z: 1 + 0.08 * w, cx: 540 - 40 * w, cy: 960 + 20 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, X = -250 + 450 * E(u / 0.95), kk = (u * 1.6) % 1, w = E((u - 0.95) / 0.45);
     const a = { x: X, y: 1700, u: 9.5, yaw: 75 };
     const run = CP.pose("mother", "run", T, { k: kk });
     const lean = CP.pose("mother", "lean_cradle", T, { expr: { smile: 0.2 } });
+    const cr = CS.view("cradleNight", T, {}).at.cradle;   // R palm on the cradle's near rim: (+26, -40) u from the cradle origin at at.cradle's scale (computed, not by eye)
+    lean.hands.R = { px: [cr.x + 26 * cr.k, cr.y - 40 * cr.k], pose: "palm", elbow: -1 };
     let pose = run;
     if (w > 0) { const r2 = toPx(K, run, "NF", a), l2 = toPx(K, lean, "NF", a); pose = K.mixPose(r2, l2, w); }
     pose.expr = { ...pose.expr, brow: 0.8 - 0.6 * E((u - 1.1) / 0.3) };
@@ -225,7 +231,7 @@ push({ id: "11a", at: 31.46, end: 33.66, cap: cap(650, "Asleep."),
   cam: (u) => { const w = u / 2.2; return { z: 1 + 0.08 * w, cx: 540 + 20 * w, cy: 960 - 20 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, c = { x: 640, y: 1408, k: 11.5 };
-    const a = { x: 340, y: 1468, u: 11.5 }, yawF = (v) => 28 + (-60 - 28) * E((v - 1.7) / 0.5), headLead = yawF(u + 0.1) - yawF(u);
+    const a = { x: 340, y: 1468, u: 10 }, yawF = (v) => 28 + (-60 - 28) * E((v - 1.7) / 0.5), headLead = yawF(u + 0.1) - yawF(u);
     const lean = CP.pose("mother", "lean_cradle", T, { expr: { smile: 0.6 * E((u - 0.4) / 0.3) } });
     lean.hands.R = { px: [640 - 26 * 11.5, 1408 - 40 * 11.5], pose: "palm", elbow: -1 };
     const hang = CP.pose("mother", "hang_scissors", T, {}); hang.hands.L = { ...hang.hands.L, px: [610, 580] }; hang.hands.R = { ...hang.hands.R, px: [670, 580] }; delete hang.hands.L.at; delete hang.hands.R.at;
