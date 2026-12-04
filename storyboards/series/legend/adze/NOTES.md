@@ -12,6 +12,11 @@
   jar 35-55 % from top with the child's hand + net edge in frame, glow shots at C or closer).
 - Next: check the fixed sheets (director, no second Fable look) -> commit -> B-P2 + B-P3 in parallel -> part strips ->
   Sol check per part on Jonny's PC (coordinate with the Changeling thread) -> farm render -> 1.08x -> post pack -> loop.
+- Fable fix round DONE (4 Dec): S-FIX2 4c31bae, P-FIX2 b2fc89b, C-FIX2 next commit. BOARD CALL NOTES: frame-0 fly needs
+  fly({maskW:170 rest / 215 pressed, halo:0}); yard swarm: drop `near:`, pass wallY 906, canopyY 560, avoid = mother's rect;
+  adze burn pose draws its own oil (oil:false to switch off); AS.room takes opts.adze for the TRUE floor patch; boy brace
+  takes pose.lookAt/turn; re-run armcheck + handcheck on the board (arms/hands changed). OPEN polish: burn .5-.8 L 26-28 %,
+  chest core #D1DB4B (grade), ceiling head 65 u in front of chest (spec 45-50); sit pair cell 13 her hand on his cheek.
 - Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
   its words' end.
 

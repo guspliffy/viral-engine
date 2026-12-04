@@ -1,4 +1,5 @@
 // The Adze creature sheets (T4, 3 Dec 2026): node storyboards/series/legend/adze/creature-sheets.mjs [model|unfold|poses|phone|overlay|all]
+// -> creature-phone.png 4th cell: the yard swarm test (FABLE-CHECK-1 item 10, Sol §5 framing, mother stand-in)
 // -> creature-overlay.png (fix round 1): the coded silhouette outline (yellow) over Sol's ref scaled to 1080x1920, Sol's key points (red) with their distance to it
 // -> out/legend-adze/sheets/creature-model.png (Sol's layout), creature-unfold.png (12 fps strip of the 4.0 s unfold),
 //    creature-poses.png (every pose + burn at 0 .5 .8 1, each 360x640 = a 1080x1920 frame at 1/3, with grade + grain), creature-phone.png.
@@ -92,7 +93,12 @@ async function phone() {
   s += `<svg x="0" y="0" width="360" height="640" viewBox="0 0 360 640" overflow="hidden"><rect width="360" height="640" fill="${M.wall}"/>${LK.patches([0, 0, 360, 640], [M.wallT, M.wallBack], 3, 4, 0.5)}${AC.fly({ x: 110, y: 200 }, { size: 70, face: "watch", wing: 0.2 }, 1)}${AC.fly({ x: 250, y: 200 }, { size: 70, face: "smile", wing: 0.2 }, 1)}${AC.fly({ x: 180, y: 420 }, { size: 70, face: "smile", feed: 1, wing: 0.2 }, 1)}${LK.grade()}</svg>`;
   s += frame(360, 0, 360, "GLOW", () => room(1080, 1920, 1560, { beamY: 180, beamH: 96 }) + AC.fly({ x: 540, y: 900 }, { size: 70, face: "watch", wing: 0.2 }, 1) + AC.swarm({}, { box: [60, 700, 1020, 1500], focus: [540, 1100], n: { far: 120, mid: 30, near: 4 } }, 1));
   s += frame(720, 0, 360, "TRUE", () => room(1080, 1920, 1560, { beamY: 180, beamH: 96 }) + AC.adze({ x: 470, y: 1600 }, { k: 1.18, light: "TRUE", mouth: 0.6, ceilingY: 330 }, 1.4));
-  await shot("creature-phone", 1080, 640, s);
+  // yard swarm test (FABLE-CHECK-1 item 10) at Sol §5's framing: sky band, mango canopy line 560, mud wall top 906, a dark stand-in for the mother (avoid rect)
+  const MOTHER = [109, 403, 457, 1863];
+  s += frame(1080, 0, 360, "YARD", () => `<rect width="1080" height="1920" fill="${M.dawn2 ?? M.wall}"/><rect y="0" width="1080" height="560" fill="${M.skyD ?? M.wallT}"/><rect x="0" y="906" width="1080" height="284" fill="${M.wall}"/><rect x="0" y="1190" width="1080" height="730" fill="${M.floor}"/>`
+    + AC.swarm({}, { box: [166, 250, 1005, 1760], focus: [600, 1900], n: { far: 190, mid: 56, near: 8 }, wallY: 906, canopyY: 560, avoid: [MOTHER] }, 0.3)
+    + `<rect x="${MOTHER[0]}" y="${MOTHER[1]}" width="${MOTHER[2] - MOTHER[0]}" height="${MOTHER[3] - MOTHER[1]}" rx="120" fill="${M.bodyL}" opacity=".85"/><rect x="0" y="0" width="163" height="1920" fill="${M.wallT}"/><rect x="995" y="0" width="85" height="1920" fill="${M.wallT}"/>`);
+  await shot("creature-phone", 1440, 640, s);
 }
 if (which === "model" || which === "all") await model();
 if (which === "unfold" || which === "all") await unfold();
