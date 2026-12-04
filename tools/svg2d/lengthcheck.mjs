@@ -14,7 +14,8 @@ const probe = (f, args) => execFileSync("ffprobe", ["-v", "error", ...args, "-of
 // returns { fails: [], warns: [] }; S is the imported board module
 export function lengthcheck(S, video, { from = 0, to = 1e9, speed = 1 } = {}) {
   const fails = [], warns = [], FPS = S.FPS, DUR = S.DUR;
-  const t1 = Math.min(to, DUR), want = Math.round((t1 - from) * FPS / speed);
+  // speed 1: the same frame math as board-render.mjs (F1 - F0), so a last chunk ending on a half frame (DUR 120.85 at 30 fps) is not off by one
+  const t1 = Math.min(to, DUR), want = speed === 1 ? Math.min(Math.round(DUR * FPS), Math.round(to * FPS)) - Math.round(from * FPS) : Math.round((t1 - from) * FPS / speed);
   const n = +probe(video, ["-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets"]);
   if (n !== want) fails.push(`${video}: ${n} frames, expected ${want} (round((${t1} - ${from}) * ${FPS} / ${speed}))`);
   const vd = +probe(video, ["-select_streams", "v:0", "-show_entries", "stream=duration"]);

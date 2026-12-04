@@ -1,5 +1,5 @@
 // Render an svg2d board on the GitHub board farm (.github/workflows/board-render.yml) in ~10 min instead of hours.
-//   node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry]
+//   node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry] [--no-preflight]
 // Why (Jonny, 3 Dec 2026, Erlking: a 106 s board = ~2.6 h on one cloud machine, "thats also not acceptable"): the same
 // board on 20 runners took 10 min (each runner ~1 s/frame, ~5 min per 5 s chunk, plus ~3 min setup + join).
 // What it does: cuts [0, DUR) into ~n chunks at shot starts snapped to whole frames (so every chunk's frame count matches
@@ -15,13 +15,13 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdtempSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 
-const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false };
+const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false, pre: true };
 let board = null;
 for (let i = 0; i < a.length; i++) {
   if (a[i] === "--n") o.n = +a[++i]; else if (a[i] === "--name") o.name = a[++i]; else if (a[i] === "--extra") o.extra.push(a[++i]);
-  else if (a[i] === "--dry") o.dry = true; else board = a[i];
+  else if (a[i] === "--dry") o.dry = true; else if (a[i] === "--no-preflight") o.pre = false; else board = a[i];
 }
-if (!board || !o.name) { console.error("usage: farm.mjs <board.mjs> --name <video> [--n 20] [--extra <path>]... [--dry]"); process.exit(2); }
+if (!board || !o.name) { console.error("usage: farm.mjs <board.mjs> --name <video> [--n 20] [--extra <path>]... [--dry] [--no-preflight]"); process.exit(2); }
 const S = await import(pathToFileURL(resolve(board)).href), FPS = S.FPS, D = S.DUR, starts = S.TIMELINE.map((s) => s.at);
 const snap = (t) => Math.round(t * FPS) / FPS, chunks = [];
 let lo = 0;
@@ -32,6 +32,18 @@ for (let k = 1; k < o.n; k++) {
 chunks.push([+lo.toFixed(5), snap(D)]);
 const job = { board, chunks };
 console.log(`${chunks.length} chunks, longest ${Math.max(...chunks.map(([x, y]) => y - x)).toFixed(2)} s`);
+// Preflight (Malloy, 4 Dec 2026: a blob whose centre went behind the camera threw in shot 56 only on the farm, so 2 of 20
+// chunks failed after 6 min and were re-rendered by hand): build every frame's SVG here first (~20 ms a frame, ~75 s for a 2-minute board, no raster)
+// and refuse the push when any frame throws. --no-preflight skips it.
+if (o.pre) {
+  const t0 = Date.now(), N = Math.round(D * FPS), bad = [], shotAt = (t) => (S.TIMELINE.findLast((s) => s.at <= t + 1e-9) || {}).id;
+  for (let f = 0; f < N; f++) {
+    try { if (typeof S.parts === "function") S.parts(f / FPS); else S.draw(f / FPS); }
+    catch (e) { const t = f / FPS; if (!bad.length || bad[bad.length - 1].shot !== shotAt(t)) bad.push({ t: t.toFixed(2), shot: shotAt(t), err: String(e.message || e).slice(0, 160) }); }
+  }
+  console.log(`preflight: ${N} frames built in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${bad.length ? bad.length + " shot(s) throw" : "no errors"}`);
+  if (bad.length) { for (const b of bad) console.error(`  FAIL ${b.t} s shot ${b.shot}: ${b.err}`); console.error("preflight FAIL: fix these before the farm (or --no-preflight)"); process.exit(1); }
+}
 if (o.dry) { console.log(JSON.stringify(job)); process.exit(0); }
 
 const git = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
