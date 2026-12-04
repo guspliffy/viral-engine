@@ -16,7 +16,7 @@ const zoomG = (crop, body) => `<g transform="scale(${R2(1080 / (crop[2] - crop[0
 const placeJoint = (K, ch, p, a0, joint, where) => { const j0 = K.TP.joints(ch, p, { ...a0, x: 0, y: 0 }), q = j0.Jp[joint]; return { ...a0, x: where[0] - q[0], y: where[1] - q[1] }; };
 
 // ====================================================================== SHOT 13a  36.00-37.10  (lamp turned up at 36.73)
-const WHEEL = [226, 575], CROP13 = [0, 250, 540, 1210];
+const WHEEL = [226, 575], CROP13 = [0, 0, 720, 1280];
 const s13a = (u, x) => {
   const { K } = x, T = x.t, E = K.E, up = T >= 36.73, fl = T >= 36.73 && T < 36.77;
   const pool = up ? (fl ? 0.5 : K.lerp(0.5, 0.34, E((T - 36.77) / 0.26))) : 0.26;
@@ -44,7 +44,7 @@ const s13b = (u, x) => {
   p.shUp = -1 * br;   // shoulders drop 6 px at u 6 on "Nothing."
   const g = K.TP.drawFigure(ch, p, { x: 476, y: 1810, u: 6, yaw: 0, owner: "girl-fling" });
   K.face(...[K.TP.joints(ch, p, { x: 476, y: 1810, u: 6, yaw: 0 }).Jp.head].map((h) => h[0]), K.TP.joints(ch, p, { x: 476, y: 1810, u: 6, yaw: 0 }).Jp.head[1], 90);
-  return K.page(r.back + r.moon + stain(K) + dentG(K, { x: 600, y: 1250, k: 8, squash: 0.55, t0: 37.95, fists: true }, T, dep, 4) + g + r.front + r.light + K.fin());
+  return K.page(r.back + r.moon + stain(K) + dentG(K, { x: 600, y: 1318, k: 8, squash: 0.55, t0: 37.95, fists: true }, T, dep, 4) + g + r.front + r.light + K.fin());
 };
 push({ id: "13b", at: 37.10, end: 38.70, fn: s13b, cap: null,
   cam: (u) => { const w = Math.max(0, Math.min(1, u / 1.6)); return { z: 1 + 0.06 * w, cx: 520 + 40 * w, cy: 1300 - 20 * w }; } });
@@ -76,12 +76,12 @@ push({ id: "14b", at: 40.40, end: 41.60, fn: s14b, cap: null, cam: (u) => ({ z: 
 // kick k: 0 knees up -> 1 heels out in 4 frames from the kick time, back over 0.3 s (E) after contact (director ruling)
 const KICKS = [41.98, 42.40, 42.88], KDUR = 4 / 30, KBACK = 0.3;
 const kickK = (K, T) => { let k = 0; for (const t0 of KICKS) { const a = K.lin((T - t0) / KDUR), b = K.E((T - t0 - KDUR) / KBACK); if (T >= t0) k = Math.max(k * 0, a * (1 - b)); } return k; };
-const DENT2 = [600, 1250];   // the second dent (spec); NOTE it lands on the headboard side of the BEDTOP wall: see NOTES
+const DENT2 = [600, 1318], edgeY = (xx) => 1318 + 0.45 * (xx - 600);   // 2nd dent: director part 7 = ON the mattress top at the spec's x 600 (BEDTOP right-edge line y ~ 1310 there, dent 8 px onto the surface); the edge slopes 0.45 px/px
 const s15 = (u, x) => {
   const { K } = x, T = x.t, E = K.E;
   const spring = T < 43.10 ? 0 : -8 * Math.max(0, 1 - K.E((T - 43.10) / 0.3));   // the bed springs up 8 px, settles
   const dx = 30 * E((T - 41.98 - KDUR) / 0.08) + 70 * E((T - 42.40 - 0.05) / 0.3) * 1 - 30 * 0;   // kick 1: +30 px; kick 2 slides it to the edge (700)
-  const dpos = [DENT2[0] + Math.min(100, dx), DENT2[1] - 10 * E((T - 42.40 - 0.05) / 0.3)];
+  const dxx = Math.min(100, dx), dpos = [DENT2[0] + dxx, edgeY(DENT2[0] + dxx) - 10 * E((T - 42.40 - 0.05) / 0.3)];
   const dep = 1 - K.lin((T - 43.10) / (3 / 30));
   const r = K.lay(K.TS, "BEDTOP", { state: "LAMP", threat: K.lerp(0.6, 0.65, K.lin((T - 41.6) / 1.8)), dentN: 0, t: u / 1.8 });
   const ch = K.TP.girl({ light: "LAMP", lampSide: -1, t: T }), p = K.TP.pose("girl", "kick", T, { k: kickK(K, T), expr: { brow: -1 } });
@@ -90,7 +90,7 @@ const s15 = (u, x) => {
   const at = { x: 476, y: 1810, u: 6, yaw: 60, owner: "girl-kick" };
   K.face(K.TP.joints(ch, p, at).Jp.head[0], K.TP.joints(ch, p, at).Jp.head[1], 90);
   let spray = "";
-  if (T >= 43.10) { const e = T - 43.10; for (let i = 0; i < 6; i++) { const vx = 40 + 22 * i, vy = -170 + 14 * i; spray += `<circle cx="${R2(720 + vx * e)}" cy="${R2(1240 + vy * e + 520 * e * e)}" r="${R2(5 - 0.4 * i)}" fill="${K.LK.M.moonCut ?? "#cfe"}" opacity="${R2(0.85 - e * 0.5)}"/>`; } }
+  if (T >= 43.10) { const e = T - 43.10; for (let i = 0; i < 6; i++) { const vx = 40 + 22 * i, vy = -170 + 14 * i; spray += `<circle cx="${R2(700 + vx * e)}" cy="${R2(1345 + vy * e + 520 * e * e)}" r="${R2(5 - 0.4 * i)}" fill="${K.LK.M.moonCut ?? "#cfe"}" opacity="${R2(0.85 - e * 0.5)}"/>`; } }
   const g = `<g transform="translate(0 ${R2(spring)})">${r.back + r.moon + dentG(K, { x: dpos[0], y: dpos[1], k: 8, squash: 0.55, t0: 37.95, fists: true }, T, dep) + K.TP.drawFigure(ch, p, at) + r.front}</g>`;
   return K.page(g + spray + r.light + K.fin());
 };
@@ -144,13 +144,14 @@ const s16c = (u, x) => {
 push({ id: "16c", at: 44.90, end: 46.70, fn: s16c, cap: null,
   cam: (u) => ({ z: 1 + 0.10 * u / 1.8, cx: 520, cy: 1300 - 20 * u / 1.8 }) });
 
-// ====================================================================== SHOT 17  46.70-48.90  (HERO: the hiss, D2 = combined-sheets hHero: view front, yaw 62, pitch 9, persp 70, rim lamp, 940 px wide, claws at y 1560)
+// ====================================================================== SHOT 17  46.70-48.90  (HERO: the hiss, D2 view front, yaw 62, pitch 9, persp 70, rim lamp, claws at y 1560; part 7: sized 1050 px TALL)
 // K.hero measures the box of the CURRENT frame (the box would jitter with the head lift): the placement here is measured ONCE from the final hold state, then the
 // body animates in place (head lift 0 -> 3 u, look [0,-10] -> [0,0], gills 0 -> 1 from 47.48, mouth 0 -> .3 at 47.90).
 const s17 = (u, x) => {
   const { K } = x, T = x.t, E = K.E, r = K.lay(K.TG, "HERO", { state: "LAMP", threat: 0.8, shutter: "open", wick: "up", t: u / 2.2 });
   const v = { view: "front", yaw: 62, pitch: 9, persp: 70, rim: "lamp", light: -1, lamp: 0.7, facing: -1, wet: 1, x: 0, y: 0 }, fin = { mouth: 0.3, flare: 1, lift: 3, look: [0, 0] };
-  K.TC.resetIds(); const m1 = K.TC.measure("hiss", { ...v, ...fin, k: 1 }, 1.0), k = 940 / (m1.box[2] - m1.box[0]), m = K.TC.measure("hiss", { ...v, ...fin, k }, 1.0);
+  // director part 7: sized by HEIGHT 1050 px (reed tip to claws; CHECK 1000-1100 wins over the 940 px width); body and tail may run off the frame
+  K.TC.resetIds(); const m1 = K.TC.measure("hiss", { ...v, ...fin, k: 1 }, 1.0), k = 1050 / m1.hero, m = K.TC.measure("hiss", { ...v, ...fin, k }, 1.0);
   const rise = E((T - 46.70) / 0.70), cur = { mouth: K.lerp(0, 0.3, K.lin((T - 47.90) / (4 / 30))), flare: E((T - 47.48) / 0.5), lift: 3 * rise, look: [0, K.lerp(-10, 0, rise)] };
   K.TC.resetIds();
   return K.page(r.back + r.moon + K.TC.body("hiss", { ...v, k, ...cur, x: 540 - (m.box[0] + m.box[2]) / 2, y: 1560 - m.low }, T) + r.front + r.light + K.fin());
