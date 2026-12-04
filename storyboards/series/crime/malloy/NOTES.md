@@ -17,7 +17,15 @@
 - CAST (history): first builder died at 122k reading. Cast part A RUNNING: lib/crime-malloy-cast.mjs shared factory (head helper, frame, coat shell, makeSkin) + tonyCh/redCh + cast-sheet-A-r0.png. Part B after (undertaker, fruit man, small parts) reusing the factory; read pointers: mike.mjs 23-60 + 231-262, kit/body.mjs 71-212, face.mjs, mitten.mjs; PROPS tony/red/undertaker/fruit/plain exist.
 - SHOT SPEC: P1 DONE b3b0f7a (SHOT-SPEC-P1.md: header lines 1-60, S01-S21 incl. S19a-c 0.00-43.56 s, open questions lines 491-503). 1x total 120.85 s, posted 111.9 s. P2 (S22-S40, 43.56-80.06, S36 at 71.63) and P3 (S41-S62, 80.06-120.85, S44 at 84.50, S62 at 119.05) helpers RUNNING. Director answers: camera inside furniture -> pixel targets; no internal cut under 0.8 s (S19c: drop the extra cut, end on the rat); S20 high 3/4 OK. Sounds to make: card riffle, glug, gulp, sniff, gas hiss, cab whoosh, glass roll.
 - VOICES: copied to out/malloy/vo; out/malloy/vo/lengths.txt does NOT exist (helper used ffprobe).
-- NEXT: Mike r3 read -> lying pose; out r3; cast B; combined sheets -> ONE Fable check (creative-director) -> one fix round; bar cameras per spec; board by part (builders from SHOT-SPEC), Sol per part on the PC; farm render (draft = final) at 1.08x; delivery (post pack + loop; cover in own thread).
+- SHOT SPEC P3 DONE 4404028 (SHOT-SPEC-P3.md: section 0 lines 1-67 = measured speech + cut table + exports; shots from line 69; S41-S62 80.06-120.85). Director answers: S44 cut moves to the next word gap after "Mike" (not 0.04 s inside it); glass in Mike's LEFT hand from S49 (plaster right arm) OK; hat stays on in bed (Sol 5) OK; keep the fading breath in S60; S48 Tony lost profile OK; new cameras A12b A1D A1E A9b A7c A11h + S50/S53 changes accepted. Waiting exports now exist in cast: Green = hersheyCh, agent = insuranceCh, undertakerCh, fruitCh. Still missing: bar set A barSet/BARCAM (3D cameras named in P1-P3).
+- ALL thread-2 agents finished; everything pushed. Thread 2 handed over at ~188k.
+- NEXT (build thread 3), in order:
+  1. Out builder: S44 slush cloud-lobe edges + warm cobbles; S34 twigs/far trees/lamp base (see OUT r3 line).
+  2. Mike builder: S34 lying-in-snow pose into parkSol o.mike; costume B (mikeBig); head bigger + jowlier.
+  3. Bar builder: barSet/BARCAM for the cameras P1-P3 name (A4, A8, A12b, A12c, A14, A1D, A1E, A9b, A7c, A11h ...) or re-framed b1Layers where the spec allows; propTapeMeasure.
+  4. Combined sheets (mike r3, cast A + B, bar r1, out r3, room r1) -> ONE Fable check (creative-director, design-brief "Fable's check prompt") -> one builder fix round (incl. cast OPEN items + armcheck WARNs).
+  5. Board by part from SHOT-SPEC-P1/P2/P3 (builders), Sol per part on Jonny's PC, farm render (draft = final) at 1.08x, delivery (post pack, loop; cover in own thread). Sounds to make: see P1-P3 open lists.
+- NEXT (old list): Mike r3 read -> lying pose; out r3; cast B; combined sheets -> ONE Fable check (creative-director) -> one fix round; bar cameras per spec; board by part (builders from SHOT-SPEC), Sol per part on the PC; farm render (draft = final) at 1.08x; delivery (post pack + loop; cover in own thread).
 
 ## STATE (build thread 1 hand-off, 4 Dec 2026 ~14:35 Berlin)
 - Build thread 1 "Build Iron Mike Malloy crime video" handed over at 210k context, cost $18.0 (thread incl. agents so far).
