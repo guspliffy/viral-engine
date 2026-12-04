@@ -12623,7 +12623,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8511,
@@ -12831,7 +12831,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8551,
@@ -15369,6 +15369,579 @@
      "generatedSec": 10.0,
      "clap": -0.039,
      "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-pipetune",
+   "kind": "music",
+   "files": [
+    "cg-pipetune/cg-pipetune-01.ogg",
+    "cg-pipetune/cg-pipetune-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 96.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 96,
+   "loopable": false,
+   "durationSec": 15.0,
+   "prompt": [
+    "Solo Irish uilleann pipes playing one clear traditional-style jig tune in D Dorian, 6/8, dotted-quarter = 96, mezzo-piano. Chanter with a soft bodhran frame drum keeping the jig beat underneath. Start the tune on the first beat with a plain eight-bar melody of running eighth notes (D5 E5 F5 E5 D5 A4, then a rising answer), repeat the first phrase once at the same pitch. Dry uilleann chanter, light regulators, folk session sound, a little eerie. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics.",
+    "A single uilleann piper plays a simple haunting Irish jig melody in D Dorian, 6/8 at 96, with a quiet bodhran. The same short eight-bar tune is played twice, clearly phrased, steady tempo, from the first beat. Chanter tone, a little drone underneath, Irish folk. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9102,
+    9101
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-pipetune/cg-pipetune-01.ogg",
+     "seed": 9102,
+     "durationSec": 15.0,
+     "bars": 0,
+     "bpm": 96.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.09,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-pipetune/cg-pipetune-02.ogg",
+     "seed": 9101,
+     "durationSec": 15.0,
+     "bars": 0,
+     "bpm": 96.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.072,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-m01-low",
+   "kind": "music",
+   "files": [
+    "cg-m01-low/cg-m01-low-01.ogg",
+    "cg-m01-low/cg-m01-low-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "Close-recorded low cello and double bass in D Phrygian, ppp. Almost nothing at the start, one slow low bowed D2, then from about 3.0 s a slow swell of dark low strings that grows to mp by 8 s and holds. Unease, cold, a cottage at night. Dry, no melody. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9112,
+    9113
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-m01-low/cg-m01-low-01.ogg",
+     "seed": 9112,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.049,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-m01-low/cg-m01-low-02.ogg",
+     "seed": 9113,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.085,
+     "loudnessLUFS": -18.1
+    }
+   ]
+  },
+  {
+   "id": "cg-m02-fiddle",
+   "kind": "music",
+   "files": [
+    "cg-m02-fiddle/cg-m02-fiddle-01.ogg",
+    "cg-m02-fiddle/cg-m02-fiddle-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 11.25,
+   "prompt": [
+    "Solo acoustic Irish fiddle alone, a slow tired lullaby air in D Dorian, 3/4, quarter = 80, pp to p. Sparse unhurried notes with long rests: D5, F5, E5 held, then A4, G4 quarter, leaving clean space. Gentle, weary, a little sad, still warm. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9123,
+    9121
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-m02-fiddle/cg-m02-fiddle-01.ogg",
+     "seed": 9123,
+     "durationSec": 11.25,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.081,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-m02-fiddle/cg-m02-fiddle-02.ogg",
+     "seed": 9121,
+     "durationSec": 11.25,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.069,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-held-note",
+   "kind": "music",
+   "files": [
+    "cg-held-note/cg-held-note-01.ogg",
+    "cg-held-note/cg-held-note-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 7.0,
+   "prompt": [
+    "One single held acoustic viola note, A3, bowed softly from 0.3 s, held steady about 4 s and fading out, pp. Cold, lonely, nothing else. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9133,
+    9132
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-held-note/cg-held-note-01.ogg",
+     "seed": 9133,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.008,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-held-note/cg-held-note-02.ogg",
+     "seed": 9132,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.07,
+     "loudnessLUFS": -17.5
+    }
+   ]
+  },
+  {
+   "id": "cg-m03-build",
+   "kind": "music",
+   "files": [
+    "cg-m03-build/cg-m03-build-01.ogg",
+    "cg-m03-build/cg-m03-build-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "Slow rocking 3/4 figure on low cellos, violas and double basses in D Phrygian, a cradle rocking, starting ppp and building in a fast clean crescendo with timpani rolls and high tremolo violins to ff at 4.0 s, orchestra swelling as something unnatural happens. Dry hall. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9141,
+    9142
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-m03-build/cg-m03-build-01.ogg",
+     "seed": 9141,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.164,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-m03-build/cg-m03-build-02.ogg",
+     "seed": 9142,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.2,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-m06-bodhran",
+   "kind": "music",
+   "files": [
+    "cg-m06-bodhran/cg-m06-bodhran-01.ogg",
+    "cg-m06-bodhran/cg-m06-bodhran-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 66.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "Irish bodhran frame drum alone keeping a slow steady pulse, quarter = 66, one dull deep beat per beat, from the first beat, with low cello and viola long notes in D Phrygian underneath, pp to p, watchful dread. Dry small room, no melody, no pipes. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9161,
+    9162
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-m06-bodhran/cg-m06-bodhran-01.ogg",
+     "seed": 9161,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 66.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.119,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-m06-bodhran/cg-m06-bodhran-02.ogg",
+     "seed": 9162,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 66.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.086,
+     "loudnessLUFS": -18.6
+    }
+   ]
+  },
+  {
+   "id": "cg-pipe-squeal",
+   "kind": "music",
+   "files": [
+    "cg-pipe-squeal/cg-pipe-squeal-01.ogg",
+    "cg-pipe-squeal/cg-pipe-squeal-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 7.0,
+   "prompt": [
+    "A uilleann pipe chanter alone, one shrill sour squealing high note over-blown and cracking upward, about 0.8 s, then a clean stop and silence. Chanter only, drones off, regulators off, startling and wrong. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9173,
+    9171
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-pipe-squeal/cg-pipe-squeal-01.ogg",
+     "seed": 9173,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.152,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-pipe-squeal/cg-pipe-squeal-02.ogg",
+     "seed": 9171,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.087,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-pipe-note",
+   "kind": "music",
+   "files": [
+    "cg-pipe-note/cg-pipe-note-01.ogg",
+    "cg-pipe-note/cg-pipe-note-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 7.0,
+   "prompt": [
+    "A single soft D5 note on a uilleann pipe chanter, played from 0.3 s, held about 0.8 s with a clean cut off, pp, then silence. Chanter only, drones off, regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9183,
+    9182
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-pipe-note/cg-pipe-note-01.ogg",
+     "seed": 9183,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.03,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-pipe-note/cg-pipe-note-02.ogg",
+     "seed": 9182,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.052,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-fiddle-hope",
+   "kind": "music",
+   "files": [
+    "cg-fiddle-hope/cg-fiddle-hope-01.ogg",
+    "cg-fiddle-hope/cg-fiddle-hope-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "Solo acoustic Irish fiddle, 3/4, quarter = 80, D major, p. A light hopeful lilting melody, bright and relieved, with a gentle first note played against open D4: D5 eighth, E5 eighth, F-sharp5 quarter, A5 quarter, then B4 eighth, A4 eighth, D5 half note. Plain, warm, steady, nothing else. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9191,
+    9192
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-fiddle-hope/cg-fiddle-hope-01.ogg",
+     "seed": 9191,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.068,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-fiddle-hope/cg-fiddle-hope-02.ogg",
+     "seed": 9192,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.11,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-fiddle-note",
+   "kind": "music",
+   "files": [
+    "cg-fiddle-note/cg-fiddle-note-01.ogg",
+    "cg-fiddle-note/cg-fiddle-note-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 7.0,
+   "prompt": [
+    "A single high note on a solo acoustic Irish fiddle, D6, played softly from 0.3 s, held about 3 s with gentle vibrato and fading, pp. Lonely, tender, nothing else. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9203,
+    9202
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-fiddle-note/cg-fiddle-note-01.ogg",
+     "seed": 9203,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.191,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-fiddle-note/cg-fiddle-note-02.ogg",
+     "seed": 9202,
+     "durationSec": 7.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.197,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "cg-m10-chord",
+   "kind": "music",
+   "files": [
+    "cg-m10-chord/cg-m10-chord-01.ogg",
+    "cg-m10-chord/cg-m10-chord-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 80.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 80,
+   "loopable": false,
+   "durationSec": 8.0,
+   "prompt": [
+    "One single held orchestral chord, D minor with a flat second, played by low strings and low brass together, from the first beat at mp, swelling very slightly and held steady about 5 s, tense, dark, no melody, no drums. Recorded live orchestra. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    9212,
+    9213
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "cg-m10-chord/cg-m10-chord-01.ogg",
+     "seed": 9212,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.14,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "cg-m10-chord/cg-m10-chord-02.ogg",
+     "seed": 9213,
+     "durationSec": 8.0,
+     "bars": 0,
+     "bpm": 80.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.118,
+     "loudnessLUFS": -15.9
     }
    ]
   }
