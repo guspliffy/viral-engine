@@ -34,25 +34,29 @@ push({ id: "25", at: 76.32, end: 80.40, cap: cap(540, 300, 900, P25),
   cam: (u, x) => { const w = x.K.E(u / 4.08); return { z: 1 + 0.20 * w, cx: 540 - 20 * w, cy: 960 - 100 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, rise = E((u - 0.5) / 0.5);
-    const headRot = 8 * E((u - 1.71) / (2.2 - 1.71)), face = u >= 2.5 ? "grin" : "stare";
+    const headRot = 8 * E((u - 1.71) / (2.2 - 1.71)), g = E(u / 0.6);   // Sol P3 item 1: it OPENS on the grin (24b ends on one) and the grin widens into the knowing smirk over 0.6 s: no frown, no 1-frame change
     K.face(640, 695, 125);
     return CS.view("hearthCradle", T, { light: "IR", threat: 0.7, candle: 0.6, thread: false,
-      cradleIn: () => K.clipY("cl25", 1247, CC.changeling({ x: 640, y: 695, k: 1.20, pose: "sit_up", face, headRot, eyeLook: [-0.7, -0.1], light: "fire", t: T })),
-      people: () => person(K, "stand", "IR", { x: 150, y: 2500 - 4 * rise, u: 12.5, yaw: 135 }, { edit: (p) => { p.pitch = (p.pitch ?? 0) - 2 * rise; p.head = { ...p.head, yaw: HEAD25 }; } }) }).svg;
+      cradleIn: () => K.clipY("cl25", 1247, CC.changeling({ x: 640, y: 695, k: 1.20, pose: "sit_up", face: "grin", grinUp: 9 * g, talk: 0.16 * g, headRot, eyeLook: [-0.7, -0.1], light: "fire", t: T })),
+      people: () => person(K, "stand", "IR", { x: MOM25X, y: 2500 - 4 * rise, u: 12.5, yaw: 135 }, { edit: (p) => { p.pitch = (p.pitch ?? 0) - 2 * rise; p.head = { ...p.head, yaw: HEAD25 }; } }) }).svg;
   } });
+const MOM25X = 235;   // Sol P3 P1: her head fully in frame (was x 150: 24 % of the face circle left of the frame)
 const HEAD25 = 0;   // head yaw toward the cradle: set from the still (see NOTES)
 
 // ====================================================================== SHOT 26
 const P26 = "Its mouth opened|wider than|a baby's ever could.";
-const NEED26 = 1000;   // spec: if the lib's dx (206 model px) is shorter than the frame edge needs, scale dx x (needed / given)
+// Sol P3 items 2 + 3: crouch (u 1.55-1.75: it sinks, hands out to the rim), then ONE eased leap arc u 1.75-2.75 (body rotates into the stretched pose, hands first, limbs trailing,
+// growing toward the camera) out of the left frame edge: the cradle is empty for 0.15 s only (u 2.75-2.90); shot 27 opens on her falling back.
 push({ id: "26", at: 80.40, end: 83.30, cap: cap(540, 1650, 900, P26),
   cam: (u, x) => { const E = x.K.E, w = E(u / 1.6); return { z: 1.20 + 0.15 * w, cx: 630 + 10 * w, cy: 800 - 20 * w + (u >= 1.77 && u < 1.77 + 4 / 30 ? 12 : 0) }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, jaw = E((u - 0.1) / 1.2), base = { x: 640, y: 695, k: 1.20, flip: -1, eyeLook: [0.7, 0], light: "fire", t: T };
-    let o, inCradle = u < 1.77;
-    if (u < 1.6) o = { ...base, pose: "sit_up", face: "jaw", jaw };
-    else { const lg = CC.lunge(u - 1.6), g = 1 + (NEED26 / 206 - 1) * E((u - 1.77) / (2.3 - 1.77)); o = { ...base, ...lg, jaw: 1, ...(lg.dx != null ? { dx: lg.dx * g } : {}) }; }
-    K.face(640 - (o.dx ?? 0) * 1.2 - 30, 695 + (o.dy ?? 0) * 1.2 + (o.pose === "lunge_air" ? 60 : 0), 125);
+    const { K } = x, T = x.t, E = K.E, jaw = E((u - 0.1) / 1.2), base = { x: 640, y: 695, flip: -1, eyeLook: [0.7, 0], light: "fire", t: T };
+    const cr = E((u - 1.55) / 0.2), s = Math.min(1, Math.max(0, (u - 1.75) / 1.0)), es = E(s), inCradle = u < 1.75;
+    let o;
+    if (u < 1.75) o = { ...base, k: 1.2, pose: "sit_up", face: "jaw", jaw, crouch: cr, dy: 34 * cr };
+    else { const lw = E((u - 1.75) / 0.22); o = { ...base, k: 1.2 + 0.9 * es, pose: "lunge_air", leap: lw, face: "jaw", jaw: 1, fingers: "fan", fan: E((u - 1.8) / 0.2), dx: 34 + 470 * es ** 2.2, dy: 34 - 34 * lw - 300 * Math.sin(Math.PI * Math.min(1, s * 1.15)) * 0.4 + 120 * es * es, hem: -10 * lw }; }
+    const k = o.k, fx = base.x - (o.dx ?? 0) * k, fy = base.y + (o.dy ?? 0) * k;
+    K.face(fx - 30, fy + (o.pose === "lunge_air" ? 40 : 0), 125);
     const ch = CC.changeling(o);
     return CS.view("hearthCradle", T, { light: "IR", threat: 0.9, candle: 0.6, thread: false,
       cradleIn: () => (inCradle ? K.clipY("cl26", 1247, ch) : ""),
@@ -70,10 +74,12 @@ const gripOf = (ch, p, a) => { const sv = globalThis.__PROPLOG; globalThis.__PRO
 // the iron's key points (pivot + two tips): blades point screen-left at rot -90, open 39 deg, 17 u + 6 u offset
 const ironTips = (g, u) => { const c = Math.cos(19.5 * D2R), s = Math.sin(19.5 * D2R), L = (6 + 17 * c) * u, V = 17 * s * u; return [[g[0], g[1]], [g[0] - L, g[1] - V], [g[0] - L, g[1] + V]]; };
 // crawler: position X (burst-shaped travel 150 -> 245 over u 0-0.9) and its pose keys (u in shot-27 time)
+// Sol P3 item 4: a real crawl cycle (period 1.1 s: the near / far arm alternate, the head rolls, the body bobs) while it advances 150 -> 245 over shot 27 + 0.35 s of 28a; it stops MID-STRIDE (arm phase 0.6) and holds.
+const CRAWL_END = 4.23;   // shot-27 time at which it stops (28a u 0.35)
 function crawler(K, u27, o = {}) {
-  const T = K.T, d0 = CC.crawl(0).dx, d9 = CC.crawl(0.9).dx, tr9 = (CC.crawl(Math.min(u27, 0.9)).dx - d0) / (d9 - d0), X = 150 + 95 * tr9;
-  const cr = { ...CC.crawl(o.freeze ?? u27), dx: 0 };
-  return { x: X, y: 1166, k: 0.69, flip: -1, jaw: 0.8, light: "iron", ironSide: 1, t: T, ...cr, ...(o.over ?? {}) };
+  const T = K.T, tm = Math.min(u27, CRAWL_END), r = tm / CRAWL_END, X = 150 + 95 * (1 - (1 - r) ** 1.4), c = Math.sin(2 * Math.PI * tm / 1.1);
+  const stop = u27 > CRAWL_END ? K.E((u27 - CRAWL_END) / 0.15) : 0, ph = c * (1 - stop) + 0.6 * stop;
+  return { x: X, y: 1166, k: 0.69, flip: -1, pose: "crawl", face: "jaw", jaw: 0.8, fingers: "open", fan: 0.3, armPhase: ph, headRot: -3 + 4 * ph * (1 - stop), dy: -9 * Math.abs(Math.sin(Math.PI * tm / 1.1)) * (1 - stop), light: "iron", ironSide: 1, t: T };
 }
 const aliveCrawler = (K, c) => {   // living-body points of the crawler (head, belly, both hands), page px
   const X = (px, py) => [c.x - px * c.k, c.y + py * c.k];
@@ -82,8 +88,9 @@ const aliveCrawler = (K, c) => {   // living-body points of the crawler (head, b
 // the mother on the hob at shot-27 time u (shot 28 = 3.88 + u28): { p, a, ch, g (R grip), held }
 function hobMother(K, u, cfg = {}) {
   const T = K.T, E = K.E, ch = CP.mother({ light: "IR", t: T }), C = COALS(), C0 = [C.x, C.y];
-  const a = { x: cfg.x ?? HOB.x, y: HOB.y - 4 * HOB.u * (1 - E(u / 0.3)), u: HOB.u, owner: "mother-hob" };   // u 0-0.3 she lands: 4 u above the seat -> 0
-  const mk = (o) => CP.pose("mother", "seated_hob", T, { seat: HOB.seat, tremble: cfg.tremble ? 1.2 : 0, expr: cfg.expr ? cfg.expr(u) : {}, ...o });
+  const fl = 1 - E(u / 0.4), a = { x: cfg.x ?? HOB.x, y: HOB.y - 9 * HOB.u * fl, u: HOB.u, owner: "mother-hob", rot: 12 * fl };   // Sol P3 item 3: u 0-0.4 she is still falling back into the hob (drops 9 u, leans back 12 deg, eased)
+  const wr = u < 1.0 ? 0 : 1.15 * E((u - 1.0) / 0.6);   // Sol P3 item 5: u 1.0-1.6 the apron is bunched and wrapped round the right fist (kept in every later shot)
+  const mk = (o) => { const q = CP.pose("mother", "seated_hob", T, { seat: HOB.seat, tremble: cfg.tremble ? 1.2 : 0, expr: cfg.expr ? cfg.expr(u) : {}, ...o }); if (wr > 0.02) q.hob.wrap = wr; return q; };
   const g0 = gripOf(ch, mk({}), a), lap = gripOf(ch, mk({ reach: 0 }), a);
   let g = g0;
   if (u >= 0.5) g = lerp2(g0, lap, E((u - 0.5) / 0.5));
@@ -123,17 +130,21 @@ push({ id: "27", at: 83.30, end: 87.18, cap: cap(540, 1720, 900, P27),
     return hobView(K, T, 28, d.ironAt, () => d.svg + CC.changeling(cr)); } });
 
 // 28: u28 = seconds in the shot; shot-27 time = 3.88 + u28 (28a 0-1.75, 28b 1.75-3.84)
+// 28b: over 0.5 s it sits back on its haunches, hands up to shield the face (crawl + shield), then a 0.3 s cross-fade to the front-view cower pose (shot 29a's pose) at the same place
 const cower28 = (K, u28) => {
-  const T = K.T, E = K.E, w = E((u28 - 1.85) / 0.30), tremble = u28 >= 1.75 ? 2 * Math.sin(T * 2 * Math.PI * 12) : 0;
-  if (u28 < 1.85) return crawler(K, 3.88 + u28, { freeze: u28 >= 1.75 ? 3.88 + 1.75 : undefined });
-  return { x: 245 - 40 * w + tremble, y: 1166 + 14 * w, k: 0.69, flip: -1, pose: "cower", face: "cower", light: "iron", ironSide: 1, t: T };
+  const T = K.T, E = K.E, w = E((u28 - 1.75) / 0.5), cf = E((u28 - 2.3) / 0.3), tremble = u28 >= 2.25 ? 2 * Math.sin(T * 2 * Math.PI * 12) : 0;
+  const c0 = crawler(K, 3.88 + u28);
+  if (u28 < 1.75) return [{ o: c0, a: 1 }];
+  const base = { ...c0, x: 245 - 40 * w + tremble, y: 1166 + 14 * w, shield: w, headRot: -3, dy: 0, armPhase: 0.6 * (1 - w) };
+  const cw = { x: 205 + tremble, y: 1180, k: 0.69, flip: -1, pose: "cower", face: "cower", light: "iron", ironSide: 1, t: T };
+  return cf <= 0 ? [{ o: base, a: 1 }] : [{ o: base, a: 1 - cf }, { o: cw, a: cf }];
 };
 const expr28 = (K, u28) => () => ({ brow: -0.6, part: 0.4, oh: 0, open: 1 - 0.3 * K.E((u28 - 0.8) / 0.3) });
 const s28 = (K, T, u28) => {
   const u = 3.88 + u28, heat = u28 >= 1.75 ? 31 : 30;
   const d = hobDraw(K, u, { heat, tl: 0, tremble: u28 < 1.75, expr: expr28(K, u28) });
-  const cr = cower28(K, u28); K.face(cr.x - 27, cr.y + 76, 75); aliveCrawler(K, { ...cr, k: 0.69 });
-  return hobView(K, T, heat, d.ironAt, () => d.svg + CC.changeling(cr));
+  const crs = cower28(K, u28), cr = crs[0].o; K.face(cr.x - 27, cr.y + 76, 75); aliveCrawler(K, { ...cr, k: 0.69 });
+  return hobView(K, T, heat, d.ironAt, () => d.svg + crs.map((q) => (q.a >= 1 ? CC.changeling(q.o) : `<g opacity="${q.a.toFixed(2)}">${CC.changeling(q.o)}</g>`)).join(""));
 };
 const P28 = "Cold iron|keeps them out.|Red-hot iron|drives them out.";
 push({ id: "28a", at: 87.18, end: 88.93, cap: cap(540, 1650, 900, P28),
@@ -149,41 +160,46 @@ const P29 = "It shrieked...|and went up the chimney|like smoke.";
 push({ id: "29a", at: 91.02, end: 92.07, cap: cap(400, 260, 640, P29),
   cam: (u) => { const w = u / 1.05; return { z: 1 + 0.06 * w, cx: 540 - 20 * w, cy: 960 }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, w = E(u / 0.35), gx = HOB.x + (760 - HOB.x) * w, hold = { kind: "scissors", hand: "R", open: 39, rot: -90, heat: 28, tl: 0 };   // spec says step 33 "hottest", but CS.ironState(33) = cold grey (hot 0): the ladder step 28 (hot 1) is used, see NOTES
-    const m = hobMother(K, 3.88 + 3.84, { x: gx, expr: expr28(K, 3.84) }), a = { x: gx, y: 1452, u: HOB.u, owner: "mother-lunge" };
-    let svg, g;
-    if (w < 0.5) { const hh = hobHead(m.a, HOB.seat); K.face(hh[0], hh[1], 13 * HOB.u); svg = CP.drawFigure(m.ch, m.p, m.a) + CP.held(m.ch, m.p, m.a, hold); g = m.g; }
-    else {
-      const sk = JSON.parse(JSON.stringify(m.p)); delete sk.hob; sk.seated = true;
-      const lunge = CP.pose("mother", "lunge", T, {}), aS = { x: HOB.x, y: HOB.y, u: HOB.u }, aL = { x: 760, y: 1452, u: HOB.u };
-      const pose = K.mixPose(toPx(K, sk, "IR", aS), toPx(K, lunge, "IR", aL), w);
-      headFace(K, "mother", "IR", pose, a);
-      svg = K.fig("mother", "lunge", "IR", { ...a, pose, held: false, holds: [hold] }); g = CP.joints(m.ch, pose, a).Jp.gripR;
-    }
+    // Sol P3 items 6-8: rise u 0-0.25 (x 880 -> 840), then a forward LUNGE u 0.25-0.6 (x 840 -> 760 = 80 px toward it, front knee bends, the wrapped fist thrusts the iron left, never up); the dedicated seated figure
+    // cross-fades into the skeleton pose at u 0.1-0.2 (no pop). The changeling's body turns to smoke from the edges in (u 0.5-1.05), jaw open until gone, the bonnet drops last onto the floor spot of shot 30.
+    const { K } = x, T = x.t, E = K.E, rise = E(u / 0.25), lw = E((u - 0.25) / 0.35), gx = 880 - 40 * rise - 80 * lw, hold = { kind: "scissors", hand: "R", open: 39, rot: -90, heat: 28, tl: 0 };
+    const m = hobMother(K, 3.88 + 3.84, { x: HOB.x, expr: expr28(K, 3.84) }), a = { x: gx, y: 1452, u: HOB.u, owner: "mother-lunge" }, cf = E((u - 0.1) / 0.1);
+    const sk = JSON.parse(JSON.stringify(m.p)); delete sk.hob; sk.seated = true; sk.hands.R = { ...sk.hands.R, wrap: 1.15 };
+    const lunge = CP.pose("mother", "lunge", T, {}); lunge.hands.R = { ...lunge.hands.R, wrap: 1.15 };
+    const aS = { x: HOB.x, y: HOB.y, u: HOB.u }, aL = { x: 760, y: 1452, u: HOB.u };
+    const pose = K.mixPose(toPx(K, sk, "IR", aS), toPx(K, lunge, "IR", aL), Math.max(0.0001, rise * 0.4 + lw * 0.6));
+    const S0 = m.g, S1 = [430, 1050], tg = lerp2(S0, S1, lw); pose.hands.R = { ...pose.hands.R, px: [tg[0] - (880 - gx), tg[1]], wrap: 1.15 }; delete pose.hands.R.at; delete pose.hands.R.o;
+    const hobA = { ...a, x: gx }, hh = hobHead(hobA, HOB.seat);
+    let svg = "", g;
+    const dedicated = cf < 1 ? CP.drawFigure(m.ch, m.p, hobA) + CP.held(m.ch, m.p, hobA, hold) : "";
+    const skel = cf > 0 ? K.fig("mother", "lunge", "IR", { ...a, pose, held: false, holds: [hold] }) : "";
+    headFace(K, "mother", "IR", pose, a);
+    svg = cf <= 0 ? dedicated : cf >= 1 ? skel : `<g opacity="${(1 - cf).toFixed(2)}">${dedicated}</g><g opacity="${cf.toFixed(2)}">${skel}</g>`;
+    g = cf < 0.5 ? m.g : CP.joints(m.ch, pose, a).Jp.gripR;
     ironTips(g, HOB.u).forEach((q) => K.iron(q[0], q[1]));
-    const jawOn = u >= 0.1 && u < 0.6, sm = 0.8 * E((u - 0.1) / 0.95);
-    const cr = { x: 205, y: 1180, k: 0.69, flip: -1, pose: "cower", face: jawOn ? "jaw" : "cower", ...(jawOn ? { jaw: 1 } : {}), light: "iron", ironSide: 1, t: T, smoke: sm, smokeTo: [-568, -696] };
-    K.face(205 - 27, 1180 + 76, 75); aliveCrawler(K, cr);
+    const d = E((u - 0.5) / 0.55), jawOn = d < 1;
+    const cr = { x: 205, y: 1180, k: 0.69, flip: -1, pose: "cower", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: T, dissolve: d, smokeTo: [-568, -696], bonnetDrop: (BONNET30.y - 1180) / 0.69 - 100, bonnetDropX: -(BONNET30.x - 205) / 0.69 };
+    K.face(205 - 27, 1180 + 76, 75); if (d < 0.6) aliveCrawler(K, cr);
     return hobView(K, T, 28, { x: g[0], y: g[1] }, () => svg + CC.changeling(cr)); } });
 // ====================================================================== SHOT 29b
 push({ id: "29b", at: 92.07, end: 93.77, cap: cap(540, 330, 900),
   cam: (u) => { const w = u / 1.70; return { z: 1.00 + 0.10 * w, cx: 540 + 20 * w, cy: 960 - 60 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, Y = 2100 + (1500 - 2100) * K.E(u / 1.4);
+    const { K } = x, T = x.t, Y = 2250 + (1500 - 2250) * K.E(u / 1.6);   // Sol P3 item 8: the smoke + eyes start LOW in the flue (eyes below the frame bottom third) and rise, exit at the end; no bonnet here
     return CS.view("flue", T, { light: "IR", threat: 0.8,
-      people: () => CC.changeling({ x: 540, y: Y, k: 1.0, pose: "sit_up", smoke: 1, smokeTo: [(590 - 540) / 1.0, (614 - Y) / 1.0], light: "fire", t: T }) }).svg; } });
+      people: () => CC.changeling({ x: 540, y: Y, k: 1.0, pose: "sit_up", smoke: 1, smokeTo: [(590 - 540) / 1.0, (614 - Y) / 1.0], light: "fire", t: T, bonnetDrop: 0, bonnetGone: true }) }).svg; } });
 
 // ====================================================================== SHOT 30
 push({ id: "30", at: 93.77, end: 96.24, cap: cap(640, 560, 760, "The cradle was empty."),
   cam: (u) => { const w = u / 2.47; return { z: 1 + 0.10 * w, cx: 540 + 49 * w, cy: 960 + 40 * w }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, E = K.E, ex = E((u - 1.2) / 0.3);
-    const a = { x: 150, y: 1700, u: 9.5, yaw: 45 };
-    return CS.view("hearthCradle", T, { light: "NF", threat: 0.2, rock: 4 * Math.exp(-u / 1.5), thread: false,
+    const a = { x: 215, y: 1700, u: 9.5, yaw: 45 }, sh = [1.6 * Math.sin(T * 72), 1.3 * Math.cos(T * 91)];   // Sol P3 P1 (face fully in frame: x 215) + item 9 (1-2 px fast hand shake)
+    return CS.view("hearthCradle", T, { light: "NF", threat: 0.2, rock: 2 * Math.max(0, 1 - u / 2.2) * Math.cos(u * 2.6), thread: false,
       cradleIn: () => "",
-      people: () => CC.bonnetOnFloor(BONNET30.x, BONNET30.y, BONNET30.k, {}) + person(K, "stand_shaking", "NF", a, { held: false, edit: (p) => { p.hands.R = { ...p.hands.R, px: [300, 798] }; delete p.hands.R.at; p.expr = { ...p.expr, part: 0.5 * ex, brow: 0.25 + (0.9 - 0.25) * ex }; },
+      people: () => CC.bonnetOnFloor(BONNET30.x, BONNET30.y, BONNET30.k, {}) + person(K, "stand_shaking", "NF", a, { held: false, edit: (p) => { p.hands.R = { ...p.hands.R, px: [300 + sh[0], 798 + sh[1]], wrap: 1.15 }; delete p.hands.R.at; p.expr = { ...p.expr, part: 0.5 * ex, brow: 0.25 + (0.9 - 0.25) * ex }; },
         holds: [{ kind: "scissors", hand: "R", open: 39, rot: -150, heat: 30, tl: u }] }) }).svg; } });
-const BONNET30 = { x: 430, y: 1770, k: 0.7 };   // hearth floor spot of the dropped bonnet: NOT in the spec (see NOTES)
+const BONNET30 = { x: 430, y: 1770, k: 0.7 };   // Sol P3 item 9: the SAME page spot the bonnet lands on in 29a (bonnetDrop / bonnetDropX of the dissolve)   // hearth floor spot of the dropped bonnet: NOT in the spec (see NOTES)
 
 // ====================================================================== SHOT 31
 push({ id: "31", at: 96.24, end: 99.92, cap: cap(540, 300, 900, "Then,|from the door...|a cry."),
