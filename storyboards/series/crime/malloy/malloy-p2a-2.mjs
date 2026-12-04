@@ -51,7 +51,19 @@ function tin(x, y) {
     + sardine(-6, -22, 4, 0.9) + sardine(4, 22, -3, 0.9) + `<path d="M104,-60 Q170,-96 150,-30 Q136,6 118,-18 Q108,-34 126,-40" stroke="${INK}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M104,-60 Q170,-96 150,-30 Q136,6 118,-18 Q108,-34 126,-40" stroke="#D8D8C6" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
 }
 const fly = (x, y, sc, a) => `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)}) rotate(${n(a)})"><ellipse cx="0" cy="0" rx="10" ry="7" fill="#2A2420" stroke="${INK}" stroke-width="2.5"/><path d="M-3,-6 L-12,-17 M3,-6 L10,-18" stroke="#2A2420" stroke-width="3" stroke-linecap="round"/></g>`;
-const sleeve = (x0, y0, x1, y1, w = 78) => `<path d="M${n(x0 - w)},-30 L${n(x0 + w)},-30 L${n(x1 + w * 0.62)},${n(y1)} L${n(x1 - w * 0.62)},${n(y1)} Z" fill="#A07E4E" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M${n(x1 - w * 0.62)},${n(y1 - 16)} L${n(x1 + w * 0.62)},${n(y1 - 16)}" stroke="#7A5F3A" stroke-width="10"/>`;
+// jacket sleeve from the top edge to the cuff (x0 = top centre, x1 = cuff centre, y1 = cuff bottom, w = top half width, hw = cuff half width): curved sides,
+// fabric folds, a shirt cuff band and a button; drawn AFTER the mitten so the cuff covers the wrist (no gap)
+const sleeve = (x0, x1, y1, w = 76, hw = 54) => {
+  const m = (a, b, u) => a + (b - a) * u, yc = y1 - 30, bw = hw + 7;
+  const L = (u) => [n(m(x0 - w, x1 - hw, u) - 7 * Math.sin(u * Math.PI)), n(m(-30, yc, u))], Rr = (u) => [n(m(x0 + w, x1 + hw, u) + 7 * Math.sin(u * Math.PI)), n(m(-30, yc, u))];
+  const us = [0, 0.25, 0.5, 0.75, 1], pl = us.map((u) => L(u).join(",")), pr = us.map((u) => Rr(u).join(",")).reverse();
+  let s = `<path d="M${pl.join(" L")} L${pr.join(" L")} Z" fill="#A07E4E" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M${n(x0 - w * 0.55)},-30 Q${n(m(x0 - w * 0.55, x1 - hw * 0.5, 0.5))},${n(yc * 0.5)} ${n(x1 - hw * 0.5)},${n(yc - 6)} L${n(x1 - hw * 0.1)},${n(yc - 6)} Q${n(m(x0 - w * 0.2, x1, 0.5))},${n(yc * 0.5)} ${n(x0 - w * 0.15)},-30 Z" fill="#B99562" opacity="0.7"/>`;
+  s += `<path d="M${n(x1 + hw * 0.2)},-30 L${n(x1 + hw * 0.55)},${n(yc - 4)} L${n(x1 + hw)},${n(yc - 4)} L${n(x0 + w)},-30 Z" fill="#7A5F3A" opacity="0.45"/>`;
+  for (const [u, d] of [[0.3, 1], [0.52, -1], [0.72, 1]]) { const yy = m(-30, yc, u), xa = m(x0 - w, x1 - hw, u) + 10, xb = m(x0 + w, x1 + hw, u) - 10; s += `<path d="M${n(xa)},${n(yy)} Q${n((xa + xb) / 2)},${n(yy + 14 * d)} ${n(xb)},${n(yy - 4 * d)}" stroke="#6A4F2E" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+  s += `<rect x="${n(x1 - bw)}" y="${n(yc - 4)}" width="${n(bw * 2)}" height="38" rx="12" fill="#E9DEC4" stroke="${INK}" stroke-width="6"/><path d="M${n(x1 - bw + 8)},${n(yc + 22)} L${n(x1 + bw - 8)},${n(yc + 22)}" stroke="#CDBE9C" stroke-width="5"/><circle cx="${n(x1 + bw * 0.55)}" cy="${n(yc + 15)}" r="5" fill="#5A4A32" stroke="${INK}" stroke-width="2.5"/>`;
+  return s;
+};
 const mit = (x, y, ang, sc, pose, owner) => mitten({ x, y, ang, scale: sc, pose, owner, skin: CAST.skin, w: 6, line: INK });
 
 export const shots = [];
@@ -86,9 +98,8 @@ shots.push({
     const dIn = ramp(t, 50.60, 50.90), dOut = ramp(t, 51.45, 51.75), dy0 = -420 * (1 - dIn) - 420 * dOut, wob = 3 * Math.sin(t * 9) * dIn * (1 - dOut);
     if (dIn > 0 && dOut < 1) {
       const bx = 600 + wob, by = 560 + dy0;
-      s += sleeve(bx + 20, 0, bx, by - 54, 70);
       s += `<g transform="translate(${n(bx)} ${n(by)})"><path d="M-30,0 L-30,110 L-18,150 L-8,198 L8,198 L18,150 L30,110 L30,0 Z" fill="#2F4C86" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-30,0 L-30,110 L-18,150 L-8,198" fill="none" stroke="#1D3058" stroke-width="12" opacity="0.5"/><rect x="-22" y="-34" width="44" height="40" rx="14" fill="#2A2420" stroke="${INK}" stroke-width="5"/><path d="M0,40 C10,62 10,82 0,92 C-10,82 -10,62 0,40Z" fill="#E6D8B4" stroke="${INK}" stroke-width="3"/><rect x="-7" y="198" width="14" height="10" fill="#2A2420"/></g>`;
-      s += mit(bx, by - 40, 180, 0.52, "pinch", "murphy.R");
+      s += mit(bx, by - 40, 180, 0.52, "pinch", "murphy.R") + sleeve(bx + 20, bx, by - 34, 70, 42);
       for (const [td, dx, dy] of DT) { const q = (t - td) / 0.12; if (q > 0 && q < 1) { const yy = by + 214 + (dy - by - 214) * q; s += `<path d="M${n(dx + (bx - dx) * (1 - q))},${n(yy - 22)} C${n(dx + (bx - dx) * (1 - q) + 9)},${n(yy)} ${n(dx + (bx - dx) * (1 - q) + 8)},${n(yy + 10)} ${n(dx + (bx - dx) * (1 - q))},${n(yy + 12)} C${n(dx + (bx - dx) * (1 - q) - 8)},${n(yy + 10)} ${n(dx + (bx - dx) * (1 - q) - 9)},${n(yy)} ${n(dx + (bx - dx) * (1 - q))},${n(yy - 22)}Z" fill="#2F4C86" stroke="${INK}" stroke-width="3"/>`; } }
     }
     // the top slice in Murphy's left mitten: raised at the left, then over the bread (51.30-51.60), pressed 15 % (51.65-51.85)
@@ -98,8 +109,8 @@ shots.push({
     if (pr > 0.2) s += `<g transform="translate(${n(tx + 190 * sX)} ${n(ty + 30)}) rotate(-14)"><path d="M0,-6 L36,-14 L40,6 L0,10Z" fill="#8A9096" stroke="${INK}" stroke-width="5" opacity="${n(cl((pr - 0.2) * 2))}" stroke-linejoin="round"/></g>`;
     s += bread(tx, ty, 360, 330, sX * (1 + 0.04 * lift), sY * (1 + 0.04 * lift), 1);
     const hy = ty - 165 * sY - 66, press = pr;
-    s += sleeve(tx - 20, 0, tx, hy - 40, 76);
-    s += mit(tx, hy - (press > 0.02 ? 0 : 0) + 16 * press, 180, press > 0 || t > 51.62 ? 0.74 : 0.66, t > 51.6 ? "open" : "hold", "murphy.L");
+    const wl = hy + 16 * press;
+    s += mit(tx, wl, 180, press > 0 || t > 51.62 ? 0.74 : 0.66, t > 51.6 ? "open" : "hold", "murphy.L") + sleeve(tx - 20, tx, wl + 8, 76, 52);
     // flies circle from 50.55 (r 110 about (540, 960), 1.5 turns per s, depth wobble)
     if (t > 50.55) for (let i = 0; i < 3; i++) { const a = (t - 50.55) * 1.5 * Math.PI * 2 + i * 2.094, r = 110 * (1 + 0.12 * Math.sin(t * 7 + i * 2)), sc = 1.7 * (1 + 0.35 * Math.sin(t * 5.5 + i * 1.7)); s += fly(540 + r * Math.cos(a), 960 + r * Math.sin(a) * 0.9, sc, a * 57.3 * 1.5 + t * 900 % 40); }
     return s;
