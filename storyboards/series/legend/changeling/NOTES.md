@@ -5,7 +5,10 @@
   (not in git). precheck: 158 findings, FAIL = FACE_EDGE in 6, 10b, 11a, 25, 30 + openingcheck holds (1a 2.78 s, shot 2 2.63 s posted).
 - Sol per part DONE on Jonny's PC (pack orphan branch tmp-sol-changeling-parts d9f2dce, RC stopped, Adze told PC free):
   SOL-P1.md 21, SOL-P2.md 19, SOL-P3.md 17 items (6 BLOCKING), each with a DO line + the part's precheck items.
-- RUNNING: 3 fixer builders (p1: cg-p1 + creature lib; p2: cg-p2 + people lib; p3: cg-p3, libs additive only). NEXT: commit,
+- DONE 4 Dec ~04:35 Berlin: fixers (p1, p2 A+B, p3 A+B), draft 2 (farm 497f662) checked WAS/NOW vs Sol lists, FIX-D2.md last pass,
+  FINAL farm render 868178b -> /mnt/project-files/videos/folklore-legend/changeling/final/changeling-final-1.08x.mp4 (101.7 s) + POST-PACK.md.
+  Final precheck: 1 FAIL = FACE_EDGE 26 82.70-82.80, intended (it leaps past the lens, 0.1 s). Delivered to Jonny; loop in its own thread.
+- (was) RUNNING: 3 fixer builders (p1: cg-p1 + creature lib; p2: cg-p2 + people lib; p3: cg-p3, libs additive only). NEXT: commit,
   whole-film precheck, farm.mjs --extra out/legend-changeling/voice, mux mix.wav, speed.mjs 1.08x, deliver + post pack, loop.
 
 ## HAND-OFF to part 3 (4 Dec ~02:55 Berlin; part 2 thread "Finish Changeling folklore video" near 200k context)
