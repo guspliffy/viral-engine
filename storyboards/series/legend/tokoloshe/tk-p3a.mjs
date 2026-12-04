@@ -172,10 +172,20 @@ push({ id: "30b", at: 78.60, end: 80.90, cap: cap(540, 430, 940),
     const { K } = x, T = x.t, { E, lin } = K, { TS, TP } = K;
     const out = u >= 0.85 ? 0 : 1;
     const r = K.lay(TS, "LEGS", { state: "LAMP", threat: 0.3, bricksOut: out });
-    const lift = u < 0.85 ? 30 * E(u / 0.4) * (1 - E((u - 0.8) / 0.05)) : 0;
+    const lift = u < 0.85 ? 30 * E(u / 0.4) * (1 - E((u - 0.8) / 0.05)) : 0;   // the corner rises 30 px
+    // the bed corner: the lib's bed (mattress + springs in r.back, rail + posts in r.front) is tilted about its head-end pivot; lift = that tilt eased up by atan(lift / bed length), the floor bricks stay put
+    let back = r.back, front = r.front;
+    if (lift > 0) {
+      const bo = { who: "girl", x: 540, fy: 1800, k: 19, legs: [0, 190], bricksOut: out, blanket: "flat", blanketU: [-4, 200], pillow: null, darnAt: -1, seed: 6, looseAt: 18 }, bed = TS.bedSide(bo);
+      const re = new RegExp(bed.back.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\b(ts[a-z]*)\d+/g, "$1\\d+")), cut = bed.back.indexOf('<g transform="rotate(');
+      if (cut > 0 && re.test(r.back)) {
+        const da = Math.atan(lift / (190 * 19)) * DEG, rot = (g) => `<g transform="rotate(${da.toFixed(3)} ${540 + 190 * 19} ${1800 - 21 * 19})">${g}</g>`;
+        back = r.back.replace(re, "") + bed.back.slice(0, cut) + rot(bed.back.slice(cut)); front = rot(bed.front);
+      } else front = `<g transform="translate(0 ${-lift})">${r.front}</g>`;
+    }
     const gi = TP.girl({ light: "LAMP", t: T }), p = TP.pose("girl", "shove_brick", T, { ground: 0 });
     const w = E((u - 0.15) / 0.65), slide = u < 0.9 ? 0 : E((u - 0.9) / 1.4), at = { x: 980 + 200 * slide, y: 1800, u: 19, yaw: -90, owner: "girl-30b", only: ["armL", "armR"] };
     const brick = TS.prop("brick", 1000 - 460 * w, 1800, 19, { pose: "edge" });
-    return K.page(r.back + (r.moon ?? "") + `<g transform="translate(0 ${-lift})">${r.front}</g>` + brick + TP.drawFigure(gi, p, at) + r.light + K.fin());
+    return K.page(back + (r.moon ?? "") + front + brick + TP.drawFigure(gi, p, at) + r.light + K.fin());
   } });
 function LK_(K, th) { K.LK.mood(th); }
