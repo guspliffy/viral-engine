@@ -14,6 +14,8 @@
   - All sheets: /mnt/project-files/videos/old-cartoon/crime-malloy/design/.
 - Mike r1 DONE 48b6521: hex/head/nose/eyes/standing coat PASS; OPEN: delight card tumbler clipped, slump head oversized + cropped, seated coat hem crude, shoulders slightly round. The oldcel finish darkens hat/coat (#744A33 -> #462819) and its 2 px colour shift ghosts the ink: director to judge the finish params on a full frame (Sol refs are not darkened).
 - Street/park r1 DONE 39e3836: parkSol(t,o) + streetSol(f,o) flat at Sol pixels (PARKLIPS for breath), sheet shot C4S = S44 compare frame; luminance S34 44.3 %, S44 30.8 %. OPEN: mid/far twigs sparse, bench back crude, footprints bunch, lamp base ~30 px low, awning + cab tail rough, cobbles flat (no wet sheen, slush like pancakes). Compares: out-compare-S34-r1.jpg / -S44-r1.jpg.
+- Room/props r1 DONE 60240e6: e4Flat (S61 flat layers, Mike mitten hook setMittenHook), tap3/lamp3 on their wall, props ink >= 4 px, hand strip S60-S62 on E4 layers; luminance E0-E5 22.8-25.0 %. OPEN: B0 stair 20.4 % (<22), E1 still 3D with a crude placeholder Mike, pillow smaller + floor cooler than Sol. CHECK: builder said 'traced from Sol' for E4: confirm it is coded shapes at Sol positions, not a vector trace (no tracing rule). Compare: malloy-E4-compare-r1.jpg.
+- All three r1 fixers finished; nothing is running in build thread 1.
 - NEXT (build thread 2):
   1. Read the three r1 compares; a second fix round only for items still OPEN (max 2 builder rounds per item, then Opus senior builder).
   2. Bar builder: lib/crime-malloy-bar.mjs = DESIGN-SETS section A + split B1 (frame 0 flat at Sol pixels from BUILD-PROMPTS 2; imports room props).
