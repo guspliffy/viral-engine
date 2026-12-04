@@ -18,7 +18,7 @@ const fig = (ch, pose, x, y, k, yaw = 0, extra = {}) => drawFigure(ch, pose, { x
 const sdw = (x, y, rx, k = 164) => `<ellipse cx="${x}" cy="${y + 4}" rx="${rx}" ry="${k * 0.06}" fill="#3A2416" opacity="0.38"/>`;
 const bust = (id, x0, y0, w, h, inner) => `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
 // the arms hang close to the coat: wrists 0.86 hh under the shoulders and a little forward, elbows pointing back (a builder setting for "relaxed hang", not a pose of the director's)
-const hang = (ch) => { const P = propOf(ch.prop), h = {}; for (const [S, sd] of [["L", 1], ["R", -1]]) h[S] = { at: [sd * (P.sw + 0.02), P.shoulder - 0.86, 0.06], elbow: [sd * (P.sw + 0.05), P.shoulder - 0.45, -0.5], pose: "relax" }; return h; };
+const hang = (ch) => { const P = propOf(ch.prop), h = {}; for (const [S, sd] of [["L", 1], ["R", -1]]) h[S] = { at: [sd * (P.sw + 0.02), P.shoulder - 0.86, 0.06], elbow: [sd * (P.sw + 0.04), P.shoulder - 0.44, -0.2], pose: "relax" }; return h; };
 const pose0 = (ch, o = {}) => ({ ...stand(0.4, { contra: 0 }, ch.prop), expr: "calm", hands: hang(ch), ...o });
 const poseGlass = (ch, expr, extra = {}) => { const p = pose0(ch, { expr }); return { ...p, hands: { ...p.hands, ...extra } }; };
 
@@ -30,11 +30,11 @@ function sheet() {
   // row 2/3: four expression cards (head 195 px: k 195), bust crops
   const KB = 195, card = (id, cx, cy, ch, pose, yaw, extra = {}) => bust("c" + id, cx - 215, cy - 150, 430, 300, fig(ch, pose, cx, cy + 2.95 * KB, KB, yaw, { id }));
   s += card("beam", 251, 870, A, pose0(A, { expr: "beam", head: { yaw: 18, tilt: 4, nod: 8 } }), 25);
-  const pg = pose0(A, { expr: "wake" }); pg.hands = { ...pg.hands, R: { at: [-0.55, 1.9, 0.5], elbow: [-0.9, 1.9, 0], pose: "grip", glass: { w: 92, h: 118, fill: "#E9B676" } } };
+  const pg = pose0(A, { expr: "wake" }); pg.hands = { ...pg.hands, L: { at: [0.62, 2.35, 0.6], elbow: [0.9, 1.95, -0.1], pose: "grip", glass: { w: 72, h: 83, fill: "none" } } };   // the empty tumbler 83 px (Sol), held up at the screen right
   s += card("delight", 720, 870, A, pg, 25);
   s += card("sleep", 251, 1160, A, pose0(A, { expr: { s: "sleep", bubble: 0.8 }, head: { yaw: 10, tilt: 6, nod: 10 } }), 25);
   // slumped on the bar: head tilted 25 deg, cheek on the bar; the small bar plane at y 1310
-  s += `<clipPath id="cbar"><rect x="470" y="1000" width="560" height="330"/></clipPath><g clip-path="url(#cbar)"><g transform="translate(232 326) scale(0.9)">${stoolShot(7.4, true)}</g></g>`;
+  s += `<clipPath id="cbar"><rect x="470" y="1000" width="560" height="330"/></clipPath><g clip-path="url(#cbar)"><g transform="translate(232 131) scale(0.9)">${stoolShot(7.4, true)}</g></g>`;
   // lower row: three costumes, boots on y 1855, 425 px tall
   const KC = 113;
   s += sdw(405, 1855, 70, KC) + fig(B, pose0(B), 405, 1855, KC, 0, { id: "cb" });
