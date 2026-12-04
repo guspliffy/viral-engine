@@ -22,7 +22,7 @@ const n = (v) => Math.round(v * 100) / 100;
 const lerp = (a, b, q) => a + (b - a) * q;
 const cap = (y, ph) => ({ x: 540, y, width: 940, ph });
 const CY = 330;
-const MC = mikeCh("C"), TONY = tonyCh(), RED = redCh(), UT = undertakerCh(), FRUIT = fruitCh(), INS = insuranceCh();
+const MC = mikeCh("C"), TONY = tonyCh(), TONY47 = tonyCh({ towel: false }), RED = redCh(), UT = undertakerCh(), FRUIT = fruitCh(), INS = insuranceCh();
 const HM = { mike: 0.47, tony: 1.72 / 3.2, red: 1.85 / 4.1, undertaker: 2.0 / 4.45, fruit: 1.62 / 3.0, plain: 1.7 / 3.4 };   // metres per hh
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const yawFor = (K, fx, fz) => Math.atan2(dot([fx, 0, fz], K.r), -dot([fx, 0, fz], K.f)) * 180 / Math.PI;   // 0 faces the camera, 90 screen right
@@ -145,7 +145,9 @@ shots.push({
     if (u > 0.58) actors.push({ at: [2.62, 0, 7.12], draw: ({ K: K2 }) => { const p = [lerp(2.78, 2.55, tipIn), 0.16 * (1 - plant), lerp(7.5, 7.12, tipIn)]; return card(K2, p, 0.001, () => R.propCrutch({}), { ay: 0 }) || ""; } });
     // the crushed hat brim peeks round the door edge at 91.60
     if (u > 1.4) actors.push({ at: [2.45, 1.6, 7.2], draw: ({ K: K2 }) => card(K2, [lerp(2.62, 2.38, ramp(u, 1.45, 1.75)), 1.55, 7.2], 0.0009, () => R.propBowler({ crumple: 0.6 }), { ay: 0 }) || "" });
-    let s = barSet(K, x.t, { light, door: dv, actors, exposure: 1.3 });
+    let s = barSet(K, x.t, { light, door: dv, actors, hide: ["barprops"], exposure: 1.3 });
+    // the untouched tumbler: a fixed screen overlay (the set's one slid toward the lens with the dolly and clipped away)
+    s += `<ellipse cx="654" cy="1246" rx="78" ry="15" fill="#0C0806" opacity="0.4"/><g transform="translate(654 1240) scale(0.95)">${R.propTumbler({ level: 0.5, glint: 1 })}</g>`;
     s += doorSnow(K, ramp(u, 0.35, 0.7) * (1 - ramp(u, 1.7, 1.95) * 0.5), (u - 0.3) * 1.5);
     // Tony foreground: shoulder, forearm, hand on the whiskey bottle (screen overlay, so the dolly does not run through him)
     const TK = 330, tat = { x: 1095, y: 1662, k: TK, yaw: 180, owner: "tony47" };
@@ -161,7 +163,7 @@ shots.push({
     s += `<g transform="translate(540 960) scale(${n(push)}) translate(-540 -960)">`;
     s += `<ellipse cx="${n(bottle.x)}" cy="1334" rx="70" ry="14" fill="#0C0806" opacity="0.4"/>`;
     s += `<g transform="translate(${n(bottle.x)} ${n(bottle.y)}) scale(${kb})">${R.propWhiskey({ level: 1 })}</g>`;
-    s += drawFigure(TONY, pose, tat);
+    s += drawFigure(TONY47, pose, tat);   // TONY47: no shoulder towel here (its red-striped tube read as a second cream sleeve over the forearm)
     s += `</g>`;
     return s;
   },
@@ -175,16 +177,17 @@ shots.push({
     const dv = u < 0.5 ? 0.85 : 0.85 * (1 - ramp(u, 0.5, 0.9));     // the door swings shut 92.60-93.00
     const light = u < 0.9 ? "O" : "N";
     // Mike: world path door -> (2.6, 0, 3.13), crutch step cadence 0.45 s, dip on the crutch
-    const arrive = ramp(u, 0.05, 1.1), mz = lerp(6.9, 3.13, arrive), mx = lerp(2.68, 2.6, arrive);
-    const walking = arrive > 0 && arrive < 1;
-    const stepPh = (u - 0.05) / 0.45, dip = walking ? 0.5 * (1 - Math.cos(stepPh * 2 * Math.PI)) : 0;
+    const hop = [0.05, 0.40, 0.75].reduce((a, w0) => a + E((u - w0) / 0.30) / 3, 0);   // three crutch hops: body surges while the foot swings, pauses at each plant (0.35 s beat)
+    const arrive = hop, mz = lerp(6.9, 3.13, arrive), mx = lerp(2.68, 2.6, arrive);
+    const walking = u < 1.05 + 0.5;
+    const dip = u > 0.05 && u < 1.05 ? 0.5 * (1 + Math.cos(u / 0.35 * 2 * Math.PI)) : 0;
     const beam = u >= 0.7;
-    const mpose = { ...(walking ? walk(u, { gait: "quiet" }, "mike") : stand(u, { contra: 0, blinks: [1.3] }, "mike")), expr: beam ? "beam" : "calm" };
+    const mpose = { ...(walking ? walk(u, { gait: "quiet", steps: 3, tune: { T: 0.7, stance: 0.4, step: 0.5, clear: 0.12 } }, "mike") : stand(u, { contra: 0, blinks: [1.3] }, "mike")), expr: beam ? "beam" : "calm" };
     const sh = [-0.74, 2.35, 0], peg = CRUTCH.peg();
-    const tap = ramp(u, 0.70, 0.95) * (1 - ramp(u, 1.05, 1.1));    // 92.80 left mitten taps the hat, back on the peg by 93.20
-    const pegH = [peg[0], peg[1], peg[2]], hatPt = [0.55, 3.05, 0.35];
-    const lat = pegH.map((v, i) => lerp(v, hatPt[i], tap));
-    mpose.hands = { ...mpose.hands, R: { at: [-0.88, 1.5, 0.45], elbow: [-1.1, 1.3, -0.1], pose: "relax" }, L: { at: lat, elbow: [lat[0] + 0.25, lat[1] - 0.5, -0.3], pose: tap > 0.5 ? "open" : "hold" } };
+    const nod = ramp(u, 0.70, 0.90) * (1 - ramp(u, 0.95, 1.15));    // 92.80 hat-tip nod (the mitten stays on the crutch peg, no hand pops to the hat)
+    mpose.head = { ...(mpose.head || {}), nod: 12 * nod };
+    const lat = [peg[0], peg[1], peg[2]];
+    mpose.hands = { ...mpose.hands, R: { at: [-0.88, 1.5, 0.45], elbow: [-1.1, 1.3, -0.1], pose: "relax" }, L: { at: lat, elbow: [lat[0] + 0.25, lat[1] - 0.5, -0.3], pose: "hold" } };
     void sh;
     const actors = [{ at: [mx, 0, mz], bias: -0.05, draw: ({ K: K2, S, k }) => {
       const kf = k * HM.mike * 1.15, bob = dip * 0.045 * kf;
