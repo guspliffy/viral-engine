@@ -6,7 +6,7 @@
 import { openSync, readSync, fstatSync, closeSync, existsSync, mkdirSync, appendFileSync } from "node:fs";
 
 const LINE = Number(process.env.CONTEXT_REPORT_AT || 150000);
-// Hard line (cost.md "Lock the look", 3 Dec 2026): Bodom and Erlking threads read the 150k note and ran on to 380k.
+// Hard line (cost-history.md "Lock the look", 3 Dec 2026): Bodom and Erlking threads read the 150k note and ran on to 380k.
 // 4 Dec 2026 (process redesign h2/h6): the same text as agent-context.mjs's mid-turn note, and a cost log line per turn
 // ({t, session, ctx, write} to <COST_LOG_ROOT>/cost/logs/<session>.jsonl when /mnt/project-files exists; a line with
 // write > 50000 is a cold re-write).
@@ -43,7 +43,7 @@ try {
   if (ctx >= HAND) {
     const k = Math.round(ctx / 1000);
     console.log(
-      `CONTEXT ${k}k: PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Lock the look" rule 3). ` +
+      `CONTEXT ${k}k: PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Hooks"). ` +
       `Start no new work in this thread. Write HANDOFF.md now (docs/templates/HANDOFF.md, max 8 KB, overwrite: decisions, ` +
       `open items, files + line ranges, next steps) and ask the coordinator for a fresh thread from it; only finish a ` +
       `step that is already running.`

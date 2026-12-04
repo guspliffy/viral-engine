@@ -4,7 +4,7 @@ Adopted from Jonny's motion studio kit on 8 Nov 2026 (copy: `/mnt/project-files/
 adapted to this engine. Files are the shared memory: every agent starts empty, so anything not in a file is
 re-explained and re-paid. Keep CLAUDE.md <= 60 lines and docs/STATE.md <= 40 lines.
 
-**Cost per video (Jonny, 2 Dec 2026, ON TRIAL): read `docs/rules/cost.md` first.** Builders build all the code while Opus and Fable instruct and review, a fresh, small context per phase, design once and freeze the look after the rough draft, and phase cards instead of whole rule files. Where this file says otherwise, cost.md wins for the trial.
+**Cost per video (Jonny, 2 Dec 2026, ON TRIAL): read `docs/rules/cost.md` first.** Builders build all the code while Opus and Fable instruct and review, a fresh, small context per phase, design once and freeze the look after the rough draft, and run cards (`docs/rules/cards/README.md`, 4 threads a video, HANDOFF.md) instead of whole rule files. Where this file says otherwise, the cards and cost.md win.
 
 ## The eight rules: every video cheaper or better than the last (Jonny, 10 Nov 2026)
 
@@ -393,8 +393,8 @@ at least 35 % at 10 s and 60 % of 3 s viewers to 10 s.
 > every post-draft round paid fresh builders to reload the board and libs. The order now:
 > 1. **Per part (~15 shots):** the part's builder runs armcheck, headcheck and precheck on its shots, renders the
 >    part's strips (`tools/svg2d/strips.mjs`, shot cache) including the cut into the next part's first shot, and a
->    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). The same
->    builder fixes the list in the same context, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
+>    Sol run checks them with `docs/templates/SOL-PROMPT.md` (scope: these shots + Jonny's watch list). A fresh
+>    fix batch (builders with the LEARNED bullets, `docs/rules/cards/board.md`) fixes the list, each item PASS/OPEN with its burst sheet (`tools/svg2d/solcheck.mjs`).
 >    One go from Jonny, asked with the story lock, covers every part check of the video.
 > 2. **The draft:** `board-render.mjs` (the same crf 17 as any full render), the final mix, the posted speed (1.08x), precheck clean
 >    over the whole film (CUT_POP and the other cross-shot checks). It goes to Jonny as the video, not as a rough cut.

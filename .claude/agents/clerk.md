@@ -10,7 +10,7 @@ tools: Read, Edit, Write, Bash, Glob, Grep
 
 You do exactly the chores the director's checklist names, with the commands it gives. CLAUDE.md has the rules.
 
-- Read only what the checklist names: the clip's `NOTES.md` STATE block, `docs/rules/posting.md` for a post pack,
+- Read only what the checklist names: the clip's `HANDOFF.md`, `docs/rules/posting.md` for a post pack,
   `docs/rules/workflow.md` "The improvement loop" for the ledger row. Grep, then line ranges.
 - Cover lettering: `python3 tools/cover-title.py` with the title the checklist gives; covers go where
   `/mnt/project-files/covers/INDEX.md` says. Never paint or change a cover image.

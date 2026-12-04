@@ -76,7 +76,7 @@ ok("sliced read passes", wholeRead("Read", { file_path: big, offset: 10, limit: 
 ok("cat of a whole lib refused", wholeRead("Bash", { command: `cat ${big}` }) !== "");
 const md = join(dir, "NOTES.md"); writeFileSync(md, ("- a long STATE bullet " + "x".repeat(200) + "\n").repeat(80));
 ok("small file passes", wholeRead("Read", { file_path: small }) === "");
-ok("whole read of a 17 KB NOTES.md refused", wholeRead("Read", { file_path: md }).includes("top STATE block"));
+ok("whole read of a 17 KB NOTES.md refused", wholeRead("Read", { file_path: md }).includes("HANDOFF.md"));
 ok("NOTES.md top block with a limit passes", wholeRead("Read", { file_path: md, offset: 1, limit: 40 }) === "");
 const png = join(dir, "sheet.png"), jpg = join(dir, "half.jpg");
 execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=red:s=1668x1036", "-frames:v", "1", "-y", png]);

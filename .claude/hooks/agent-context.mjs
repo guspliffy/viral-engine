@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Agent context cap (3 Dec 2026, docs/rules/cost.md "Common waste"). The thread's own guard (context-size.mjs) only
+// Agent context cap (3 Dec 2026, docs/rules/cost-history.md "Common waste"). The thread's own guard (context-size.mjs) only
 // runs on the thread's turns; builders, helpers and Fable never see it and ran on to 300-385k (6 videos measured:
 // ~$19 a video is subagents re-reading the part of their context above 120k, every step). PostToolUse, fires inside
 // subagents only (agent_id is set there): reads the agent's own transcript and, when its context crosses
@@ -10,7 +10,7 @@ import { dirname, basename, join, resolve, relative } from "node:path";
 import { tmpdir } from "node:os";
 
 const LINE = Number(process.env.AGENT_REPORT_AT || 120000), STEP = 40000;
-// Hard stop (4 Dec 2026 read, cost.md "Make the caps real"): the note above only advises, and Adze builders read it and
+// Hard stop (4 Dec 2026 read, cost-history.md "Make the caps real"): the note above only advises, and Adze builders read it and
 // ran on to 194-220k (Sonnet re-reads ~56 % of builder cost). PreToolUse, subagents only: from AGENT_STOP_AT (default
 // 160000, the 40k after the note is room to finish the item) every tool call is denied except `git` in Bash (so the
 // agent can commit what it built), and the agent's only move left is to answer with its report.
@@ -168,7 +168,7 @@ export function wholeRead(name, input = {}, cwd = "", who = {}) {
   return (
     `SLICE READS ONLY (docs/rules/cost.md "Write first, read slices, small images"): ${file} is ` +
     `${n > WHOLE_LINES ? `${n} lines` : `${Math.round(bytes / 1000)} KB`}; a whole read stays in context for every later step. ` +
-    `A NOTES.md: Read only the top STATE block (offset + limit). A rule file: grep -n the section, then Read it. ` +
+    `A new thread reads its HANDOFF.md + run card (docs/rules/cards/README.md); NOTES.md is the log: grep it. A rule file: grep -n the section, then Read it. ` +
     `Never read a whole lib or sheet scene: \`grep -n <name> ${file}\` (or \`node tools/svg2d/apiindex.mjs --find <name>\`), ` +
     `then Read with offset + limit (<= 60 lines around the hit). To change a big file, cp it and edit in place.`
   );
@@ -211,9 +211,9 @@ export function threadStop(ctx, toolName = "", prompt = "") {
   if (ctx < HAND || !/^(Agent|Task)$/.test(toolName) || prompt.includes("handoff-ok:")) return "";
   const k = Math.round(ctx / 1000);
   return (
-    `CONTEXT ${k}k, PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Make the caps real"). ` +
-    `No new agents from this thread: every step here re-reads ${k}k. Write the report (NOTES.md STATE block: decisions, ` +
-    `open items, files + line ranges, cost so far), push, and ask the coordinator for a fresh thread from it.`
+    `CONTEXT ${k}k, PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Hooks"). ` +
+    `No new agents from this thread: every step here re-reads ${k}k. Let running agents land, push, write HANDOFF.md ` +
+    `(docs/templates/HANDOFF.md, max 8 KB, overwrite) and ask the coordinator for the next thread (docs/rules/cards/README.md).`
   );
 }
 
@@ -303,7 +303,7 @@ export function stop(ctx, toolName = "", command = "", role = "builder") {
   if (toolName === "Bash" && /^\s*git\s/.test(command) && !/[;&|]/.test(command)) return "";
   const k = Math.round(ctx / 1000);
   return (
-    `AGENT CONTEXT ${k}k, PAST THE HARD STOP (${Math.round(lim / 1000)}k, docs/rules/cost.md "Make the caps real"). ` +
+    `AGENT CONTEXT ${k}k, PAST THE HARD STOP (${Math.round(lim / 1000)}k, docs/rules/cost.md "Hooks"). ` +
     `No more tool calls except a plain \`git add\`/\`git commit\` of your work. Answer NOW with your report: each item ` +
     `PASS or OPEN, files touched with line ranges, what is uncommitted, what is left. The director gives the rest to a ` +
     `fresh builder.`

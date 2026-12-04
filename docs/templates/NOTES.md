@@ -1,7 +1,7 @@
 # NOTES: <clip id> (the director's working memory)
 
 Copy next to the generator as `NOTES.md` at the start of a clip. Update it at every step, in numbers, not prose.
-After a compaction read it (and `node tools/vocab.mjs --index`, on trial) before anything else: it holds what the summary loses, so nothing
+NOTES.md is the log; the hand-off is `HANDOFF.md` (docs/templates/HANDOFF.md), read first at a thread start and after a compaction. After a compaction also read this log (and `node tools/vocab.mjs --index`, on trial) before anything else: it holds what the summary loses, so nothing
 is looked up or tried twice. Keep it under 80 lines; it is not the delivery and not for Jonny.
 
 ## Where the build stands
