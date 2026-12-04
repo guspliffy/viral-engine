@@ -114,7 +114,7 @@ shots.push({
     s += shadow(iat.x, 1500, 170, 0.3) + shadow(rat.x, 1420, 190, 0.3) + shadow(mat.x, 1500, 200, 0.3);
     s += drawFigure(INS, ipose, iat);
     // policy against the case + pen (agent's pen moves 29.0-30.4 = u 1.7-3.1)
-    s += `<g transform="translate(900 1255) rotate(-6)">${R.propBriefcase({})}</g>`.replace(/scale\([^)]*\)/, "");
+    s += `<g transform="translate(900 1255) rotate(-6)">${R.propBriefcase({})}</g>`;
     s += drawFigure(RED, rpose, rat);
     s += drawFigure(MIKE, mp, mat);
     // Tony's hand puts the whiskey in Mike's right hand (28.40 = u 1.10), enters from the left edge and leaves
