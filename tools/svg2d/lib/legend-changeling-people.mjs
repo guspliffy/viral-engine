@@ -87,8 +87,8 @@ const wwPal = () => ({ cloak: mix(INK, M.wallS, 0.16), cloakS: INK, lining: mix(
 
 // ---- figures (u = cm; Y up from the ground; torso levels [Y, half width, half depth, forward shift in profile])
 const FIG = {
-  mother: { hh: 25.6, rx: 11.6, ry: 12.8, chin: 1.02, ear: 2.2, headY: 151.2, shY: 122.5, shX: 12.4, nu: 7.5, hipY: 84, hipX: 7.5, thigh: 38, shin: 39, ankle: 7, foot: 22, ua: 30, fa: 25.5, hand: 16,   // 4 Dec fix 8: head 0.9 wide:high, neck 0.3 head (nu = the neck base sits 4 u above the shoulder joints), sloped shoulders
-    torso: [[126, 12, 8, 0], [116, 12.8, 9.2, 1.5], [103, 10.4, 8, 0.5], [87, 14.4, 9.6, -1]], armW: [6.2, 5.6, 4.5], legW: [10, 8, 6.4], neckW: 8.2 },
+  mother: { hh: 25.6, rx: 11.6, ry: 12.8, chin: 1.02, ear: 2.2, headY: 151.2, shY: 122.5, shX: 12.4, nu: 9.5, neckS: 4.5, hipY: 84, hipX: 7.5, thigh: 38, shin: 39, ankle: 7, foot: 22, ua: 30, fa: 25.5, hand: 16,   // 4 Dec fix 8: head 0.9 wide:high, neck 0.3 head (nu = the neck base sits 4 u above the shoulder joints), sloped shoulders
+    torso: [[126, 12, 8, 0], [116, 12.8, 9.2, 1.5], [103, 10.4, 8, 0.5], [87, 14.4, 9.6, -1]], armW: [6.2, 5.6, 4.5], legW: [10, 8, 6.4], neckW: 9.6 },
   wise: { hh: 24, rx: 9.6, ry: 12, chin: 1.0, ear: 2.4, headY: 132, shY: 114, hipY: 77, shX: 12, hipX: 7, thigh: 34, shin: 36, ankle: 7, foot: 20, ua: 25, fa: 22, hand: 15,
     torso: [[117, 12.6, 8, 0], [104, 13, 9.4, 1], [91, 11, 8, 0.5], [79, 13.6, 9, -1]], armW: [6.6, 5.8, 4.6], legW: [9, 7.4, 6], neckW: 6 },
 };
@@ -179,7 +179,7 @@ function rig(ch, pose, at) {
   });
   const lat = (h, x) => { const p = spine(h), y = yawAt(h); return [p[0] + x * Math.cos(y - th) * 0 + x, p[1], p[2]]; };
   const neck3 = spine(Ls + 1.5 + (F.nu ?? 0) + br * 0.4), a_h = (pitch + bend) * 0.35, nod = (pose.head?.nod ?? 0);
-  const hUp = F.headY - F.shY - 1.5 - (F.nu ?? 0) - (pose.neckShort ?? 0), headC3 = [neck3[0], neck3[1] + Math.cos(a_h) * hUp, neck3[2] + Math.sin(a_h) * hUp];   // pose.neckShort u: the head sits that much lower on the neck (a nodded head hides the neck)
+  const hUp = F.headY - F.shY - 1.5 - (F.nu ?? 0) - (pose.neckShort ?? F.neckS ?? 0), headC3 = [neck3[0], neck3[1] + Math.cos(a_h) * hUp, neck3[2] + Math.sin(a_h) * hUp];   // pose.neckShort u: the head sits that much lower on the neck (a nodded head hides the neck)
   const headC = proj(headC3, tw), neckB = proj(neck3, tw);
   const fy = tw + (pose.head?.yaw ?? 0) * D2R, fyc = fy;
   const fx = cl(Math.sin(fyc), -0.82, 0.82), hback = Math.cos(fyc) < -0.3, fsg = Math.sign(Math.sin(fyc)) || 0;
