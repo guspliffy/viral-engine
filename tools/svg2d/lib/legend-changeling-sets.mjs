@@ -328,7 +328,7 @@ const VIEWS = {
   flue: { flat: true, light: "IR", threat: 0.8 },
 };
 export const VIEW_NAMES = Object.keys(VIEWS);
-export function view(name, t = 0, opts = {}) {
+function view3d(name, t = 0, opts = {}) {
   const V = VIEWS[name]; if (!V) throw new Error(`CS.view: unknown view ${name}`);
   const light = opts.light ?? V.light, thr = opts.threat ?? V.threat ?? LK.STATE[light] ?? 0;
   LK.mood(thr);
@@ -581,5 +581,325 @@ function flue(t, opts, light, thr) {
   for (let i = 0; i < 4; i++) { const ph = (t * 0.22 + i * 0.25) % 1, y = 1500 - ph * 900, x = cx + Math.sin(ph * 6 + i) * (60 + ph * 50) + (i - 1.5) * 50; s += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(70 + ph * 70)}" ry="${n(34 + ph * 40)}" fill="${M.steam}" opacity="${n(0.32 * (1 - ph))}"/>`; }
   s += LK.lightBlobs(cx, cy, [260, 170, 100], M.moonsq, [0.1, 0.14, 0.2], 3, 1);
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${s}${LK.grade()}${LK.vignette()}${LK.grain(seed + 5)}</svg>`, back: s, light: "", cam: null, at: {}, name: "flue" };
+}
+
+// ====================================================================== FLAT PAINTED ROOMS (T2a-r3, 4 Dec 2026)
+// cradleNight latch chairWide dogCorner bedroom morning are PAINTINGS in screen px (no 3D projection): layer by layer after Sol's ref 2 (941x1672 -> x1.1477).
+// Assets are drawn in ref px inside a <g transform> (XF) so one asset serves several views at other scales. The 4 hearth / kitchen views (kitchenSlit hearthIron hearthCradle flue)
+// stay in view3d() below, untouched.
+const FS = 1.1477;
+const XF = (tx, ty, s, body) => `<g transform="translate(${n(tx)},${n(ty)}) scale(${(+s).toFixed(4)})">${body}</g>`;
+const rectP = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const fillP = (pts, fill, a = 1) => `<path d="${D(pts)}" fill="${fill}"${a < 1 ? ` opacity="${a}"` : ""}/>`;
+const blk = (x, y, w, h, fill, tone, seed, o = {}) => { const j = o.j ?? 2.5, c = Math.min(o.c ?? 6, w / 3, h / 3);
+  const pts = [[x + c, y], [x + w - c, y + jit(seed, j)], [x + w, y + c], [x + w + jit(seed + 1, j), y + h - c], [x + w - c, y + h], [x + c, y + h + jit(seed + 2, j)], [x, y + h - c], [x + jit(seed + 3, j), y + c]];
+  return shape(pts, fill, tone, INK, seed, { amp: 1.6, per: 40, ink: o.ink ?? 3, np: o.np ?? 1, pa: o.pa ?? 0.4, in: o.in }); };
+// limewash: flat fill, soft tone cuts, brush dabs
+function lime(x0, y0, x1, y1, seed, fill, o = {}) {
+  const cid = uid("lw"), w = x1 - x0, h = y1 - y0;
+  return `<clipPath id="${cid}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(w)}" height="${n(h)}"/></clipPath><rect x="${n(x0)}" y="${n(y0)}" width="${n(w)}" height="${n(h)}" fill="${fill}"/><g clip-path="url(#${cid})">`
+    + LK.patches([x0, y0, x1, y1], o.cols ?? [M.wallS, M.wallHi, M.wall], seed, o.np ?? 8, o.pa ?? 0.26) + LK.dabs([x0, y0, x1, y1], Math.round(w * h / 2000), seed + 7, o.dcols ?? [M.wallHi, M.wallS, M.wall], 52, 8, 0.16) + (o.in ?? "") + `</g>`;
+}
+const crackP = (x, y, len, seed, dx = 0, w = 3.4) => { const pts = [[x, y]]; let cx = x, cy = y; for (let i = 0; i < 9; i++) { cx += dx * 6 + jit(seed + i * 3, 13); cy += len / 9 * (0.65 + 0.7 * hash(seed + i)); pts.push([cx, cy]); }
+  const bi = 3 + Math.floor(hash(seed) * 3), [bx, by] = pts[bi], sg = hash(seed + 5) > 0.5 ? 1 : -1, br = [[bx, by], [bx + 22 * sg, by + 9], [bx + 44 * sg, by + 8 + jit(seed, 6)], [bx + 60 * sg, by + 24]];
+  return line(pts, INK, w, 0.85) + line(pts.map(([a, b]) => [a + 3.4, b]), M.wallHi, w * 0.45, 0.4) + line(br, INK, w * 0.7, 0.8); };
+// the dado band (ref 2): blue band, tan strips, hanging scallop discs (orange / cream / dark) and the orange drop between; local px, top edge at y
+function dado(x0, x1, y, seed, o = {}) {
+  const h = o.h ?? 74, per = o.per ?? 56, cid = uid("dd"); let s = `<clipPath id="${cid}"><rect x="${n(x0)}" y="${n(y)}" width="${n(x1 - x0)}" height="${n(h)}"/></clipPath><rect x="${n(x0)}" y="${n(y)}" width="${n(x1 - x0)}" height="${n(h)}" fill="${M.dadoBand}"/><g clip-path="url(#${cid})">`;
+  s += LK.patches([x0, y, x1, y + h], [M.dadoGround, M.dadoBand], seed, 4, 0.3);
+  s += `<rect x="${n(x0)}" y="${n(y)}" width="${n(x1 - x0)}" height="10" fill="${M.dadoStrip}"/><rect x="${n(x0)}" y="${n(y + h - 9)}" width="${n(x1 - x0)}" height="9" fill="${M.dadoStrip}"/>`;
+  const half = (cx, r) => { const pts = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10; pts.push([cx - Math.cos(a) * r, y + 10 + Math.sin(a) * r * 0.95]); } return pts; };
+  for (let cx = x0 + per / 2 + (o.off ?? 0); cx < x1 + per; cx += per) {
+    s += fillP(half(cx, 25), M.dadoScallop) + fillP(half(cx, 17.5), M.dadoStrip) + fillP(half(cx, 10.5), M.dadoGround);
+    s += line(half(cx, 25), INK, 2.2, 0.55);
+    const dx = cx + per / 2; s += fillP([[dx - 7, y + h - 9], [dx - 6, y + h - 22], [dx, y + h - 38], [dx + 6, y + h - 22], [dx + 7, y + h - 9]], M.dadoDrop) + line([[dx - 7, y + h - 9], [dx - 6, y + h - 22], [dx, y + h - 38], [dx + 6, y + h - 22], [dx + 7, y + h - 9]], INK, 2, 0.5);
+  }
+  s += `</g>` + `<path d="M${n(x0)},${n(y)}H${n(x1)}M${n(x0)},${n(y + h)}H${n(x1)}" stroke="${INK}" stroke-width="3.4" opacity=".85"/>`;
+  if (o.chip) { const [cx, cw] = o.chip; s += fillP([[cx, y + 4], [cx + cw * 0.5, y + 12], [cx + cw, y + 3], [cx + cw * 0.8, y + h * 0.45], [cx + cw * 0.3, y + h * 0.5]], M.wallHi, 0.9) + line([[cx, y + 4], [cx + cw * 0.5, y + 12], [cx + cw, y + 3], [cx + cw * 0.8, y + h * 0.45], [cx + cw * 0.3, y + h * 0.5], [cx, y + 4]], INK, 1.8, 0.6); }
+  return s;
+}
+// flagstones in courses fanning to a vanishing point (vx, y0 - depth); rows grow toward the camera
+function flags(x0, y0, x1, y1, seed, vx, o = {}) {
+  const cid = uid("fl"), depth = o.depth ?? 620, vy = y0 - depth; let s = `<clipPath id="${cid}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}"/></clipPath><rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}" fill="${o.fill ?? M.floor}"/><g clip-path="url(#${cid})">`;
+  s += LK.patches([x0, y0, x1, y1], [M.floorS, M.wallHi, M.floor], seed, 8, 0.22);
+  let y = y0, r = 0; const X = (u, yy) => vx + (u - vx) * (yy - vy) / (y0 - vy);
+  while (y < y1) { const h = (o.h0 ?? 60) * (1 + (y - y0) / (o.grow ?? 620)), y2 = y + h; let u = vx - 1700 + jit(seed + r * 5, 40) - (r % 2) * 55;
+    while (u < vx + 1700) { const w = (o.w0 ?? 112) * (0.8 + 0.5 * hash(seed + r * 29 + u)), q = [[X(u, y), y], [X(u + w, y), y + jit(seed + u, 2)], [X(u + w, y2), y2], [X(u, y2), y2]];
+      const mx = Math.max(q[0][0], q[3][0]), mn = Math.min(q[1][0], q[2][0]);
+      if (Math.max(q[1][0], q[2][0]) > x0 && Math.min(q[0][0], q[3][0]) < x1) { const hv = hash(seed + r * 41 + u * 0.37); s += `<path d="${D(q)}" fill="${hv < 0.38 ? M.floorS : hv > 0.82 ? M.wallHi : M.floor}" opacity="${n(0.5 + 0.45 * hash(u + r))}" stroke="${INK}" stroke-width="3.2" stroke-opacity=".6" stroke-linejoin="round"/>`;
+        if (hv > 0.5) s += `<path d="${D([q[0], q[1], [q[1][0] - (q[1][0] - q[0][0]) * 0.1, y + h * 0.16], [q[0][0] + (q[1][0] - q[0][0]) * 0.1, y + h * 0.16]])}" fill="${M.wallHi}" opacity=".16"/>`; }
+      u += w; }
+    y = y2; r++; }
+  s += LK.dabs([x0, y0, x1, y1], Math.round((x1 - x0) * (y1 - y0) / 4200), seed + 3, [M.wallHi, M.floorS, M.wall], 40, 6, 0.1) + `</g>`;
+  return s;
+}
+// frost fern growing up from (x, y), leaning
+function fernP(x, y, len, lean, seed, w = 3.2) {
+  const N = 9, stem = [[x, y]]; for (let i = 1; i <= N; i++) { const t = i / N; stem.push([x + lean * len * t * t + jit(seed + i, 1.6), y - len * t]); }
+  let s = line(stem, M.fern, w); for (let i = 2; i <= N; i++) { const [sx, sy] = stem[i], L = len * 0.22 * (1 - i / (N + 2)) + 6;
+    for (const sg of [-1, 1]) { const tip = [sx + sg * L * 0.95, sy - L * 0.85]; s += line([[sx, sy], [sx + sg * L * 0.5, sy - L * 0.4], tip], M.fern, w * 0.72 * (1 - i / 16)); if (i % 2 === 0) s += `<circle cx="${n(tip[0])}" cy="${n(tip[1])}" r="${n(w * 0.55)}" fill="${M.frost}" opacity=".85"/>`; } }
+  return s + `<circle cx="${n(stem[N][0])}" cy="${n(stem[N][1])}" r="${n(w * 0.8)}" fill="${M.frost}"/>`;
+}
+// ---- W1 in ref 2: blue splayed reveal, sky + moon (or dawn), sill with a broken frost line, ferns beside; local px = ref px, frame x 604-892, sill y 232-262
+function windowAsset(seed, o = {}) {
+  const day = o.day; let s = "";
+  s += blk(600, -40, 296, 214, M.reveal, M.revealS, seed, { ink: 3.6, np: 0, c: 4, in: `<rect x="868" y="-40" width="40" height="220" fill="${M.revealS}"/><rect x="600" y="148" width="300" height="30" fill="${M.revealS}" opacity=".6"/>` });
+  const sk = (body) => { const cid = uid("sk"); return `<clipPath id="${cid}"><rect x="640" y="-40" width="228" height="190"/></clipPath><rect x="640" y="-40" width="228" height="190" fill="${day ? M.skyDawn0 : M.skyNight}"/><g clip-path="url(#${cid})">${body}</g>` + `<rect x="640" y="-40" width="228" height="190" fill="none" stroke="${INK}" stroke-width="3.4"/>`; };
+  let sb = "";
+  if (day) sb += `<rect x="640" y="70" width="228" height="50" fill="${M.skyDawn1}" opacity=".7"/><rect x="640" y="108" width="228" height="20" fill="${M.skyDawn1}"/>` + fillP([[640, 150], [640, 128], [700, 118], [760, 128], [820, 114], [868, 124], [868, 150]], M.skyDawn2);
+  else { for (const [x, y, w] of [[664, 98, 86], [700, 120, 66], [676, 142, 60]]) sb += line([[x, y], [x + w, y + 1]], M.moonS, 3, 0.3);
+    sb += shape(ell(822, 80, 45, 45, 33, 24, 0.01), M.moon, M.moonS, INK, 33, { raw: true, smooth: true, ink: 3, np: 0, in: [[806, 98, 12], [838, 66, 9], [830, 100, 7], [796, 74, 7]].map(([a, b, r]) => `<path d="${smooth(ell(a, b, r, r * 0.9, a, 9, 0.1))}" fill="${M.moonS}" opacity=".5"/>`).join("") }); }
+  s += sk(sb);
+  s += blk(560, 232, 380, 32, M.sill, M.revealS, seed + 9, { ink: 3.4, np: 2, pa: 0.3, c: 5 });
+  s += fillP([[566, 242], [936, 244], [930, 262], [566, 262]], M.revealS, 0.45);
+  return s;
+}
+function windowFrost(seed, fingerXs = []) {
+  let s = ""; const gaps = fingerXs.map((x) => [x - 4, x + 40]); let x = 574;
+  while (x < 930) { const w = 20 + 16 * hash(seed + x), hit = gaps.some(([a, b]) => x + w > a && x < b); if (!hit) s += fillP([[x, 234], [x + w, 232], [x + w - 3, 244], [x + 2, 246]], M.frost, 0.95); x += w + 5 + 6 * hash(seed + x + 1); }
+  return s;
+}
+function fingersP(seed, xs, tips, a = 1) {
+  let s = ""; xs.forEach((x, i) => { const tip = tips[i], sp = [[x + 34, 244], [x + 36, 220], [x + 20, 206], [x + 3, 226], [x - 1, 284], [x + 3, tip]];
+    const wB = 16 + (i % 3), wT = 12;
+    s += `<path d="${LK.taper(sp, wB, wT, 2, seed + i)}" fill="${M.fingers}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`
+      + `<path d="${LK.taper(sp.map(([p, q]) => [p + 5.5, q + 1]), 4, 3, 0, seed + 9 + i)}" fill="${M.fingersS}" opacity=".75"/>`
+      + `<path d="${LK.taper(sp.slice(0, 4).map(([p, q]) => [p - 4.5, q - 1.5]), 3, 2, 0, seed + 19 + i)}" fill="${M.moonRim}" opacity=".9"/>`; });
+  return a < 1 ? `<g opacity="${n(a)}">${s}</g>` : s;
+}
+// ---- the hearth (ref 2, x 0-275, y 108-870): mantel slab, turf stack of 9 sods, ashlar pillar, the fire opening with logs + flames, the hob step
+function hearthAsset(seed, o = {}) {
+  const fire = o.fire ?? 1, t = o.t ?? 0; let s = "";
+  // the opening: dark soot behind the fire
+  s += shape([[-30, 428], [152, 432], [160, 700], [-30, 700]], M.hearthS, INK, INK, seed, { raw: true, ink: 0, np: 2, pa: 0.5, in: `<rect x="-30" y="430" width="190" height="270" fill="${INK}" opacity=".5"/>` });
+  for (let i = 0; i < 6; i++) s += line([[10 + i * 24, 470 + hash(i) * 40], [14 + i * 24, 440 + hash(i + 3) * 30]], INK, 3, 0.35);
+  // fire: broad orange mass, tongues, core, logs, coals
+  const fh = 240 * fire + 30, by = 690;
+  s += fillP([[-30, by], [-30, by - fh * 0.5], [20, by - fh * 0.78], [38, by - fh * 0.52], [72, by - fh * 0.9], [104, by - fh * 0.56], [128, by - fh * 0.62], [154, by - fh * 0.3], [158, by]], M.ember, 0.9);
+  for (let i = 0; i < 7; i++) { const fx = -8 + i * 26, hh = fh * (0.5 + 0.5 * hash(seed + i * 3)) * (i === 0 || i === 6 ? 0.6 : 1) * (1 + 0.08 * Math.sin(t * 9 + i * 1.7)), w = hh * 0.2 + 12, lean = Math.sin(t * 7 + i * 2.3) * hh * 0.07 + (i - 3) * 3;
+    for (const [col, sc] of [[M.fire, 1], [M.fireGlow, 0.7], [M.fireCore, 0.4]]) s += `<path d="M${n(fx - w * sc)},${n(by - 12)} C${n(fx - w * sc * 1.25)},${n(by - hh * sc * 0.5)} ${n(fx + lean * sc - w * 0.2 * sc)},${n(by - hh * sc * 0.78)} ${n(fx + lean * sc)},${n(by - hh * sc)} C${n(fx + w * 0.4 * sc)},${n(by - hh * sc * 0.65)} ${n(fx + w * 1.3 * sc)},${n(by - hh * sc * 0.4)} ${n(fx + w * sc)},${n(by - 12)}Z" fill="${col}"/>`; }
+  s += fillP([[-30, by], [-30, by - fh * 0.2], [30, by - fh * 0.32], [70, by - fh * 0.26], [120, by - fh * 0.3], [158, by - fh * 0.16], [158, by]], M.fireCore, 0.9);
+  for (const [lx, ly, lw, lh, a] of [[-24, 628, 150, 36, -0.04], [-10, 655, 164, 34, 0.03], [16, 604, 118, 32, 0.09]]) {
+    const lg = [[lx, ly + 6], [lx + 10, ly], [lx + lw - 10, ly + lw * 0.0 + a * lw * 0.5], [lx + lw, ly + 12 + a * lw * 0.5], [lx + lw - 6, ly + lh + a * lw * 0.5], [lx + 12, ly + lh]];
+    s += shape(lg, M.turfS, M.ember, INK, seed + lx, { raw: true, smooth: true, ink: 3.4, np: 1, pa: 0.5, in: `<path d="${D([[lx + 6, ly + lh - 8], [lx + lw * 0.5, ly + lh - 14], [lx + lw - 8, ly + lh - 8 + a * lw * 0.5]])}" stroke="${M.ember}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>` }); }
+  s += LK.dabs([-20, 640, 150, 690], 14, seed + 5, [M.ember, M.fireCore, M.fire], 12, 3, 0.9);
+  // ashlar pillar right of the opening + the hob below
+  const st = [[140, 248, 84, 62], [146, 312, 78, 58], [140, 372, 84, 60], [150, 434, 74, 76], [144, 512, 80, 90], [150, 604, 74, 92]];
+  st.forEach(([x, y, w, h], i) => { s += blk(x, y, w, h, M.hearth, M.hearthS, seed + 20 + i, { ink: 3.4, np: 2, pa: 0.4, in: `<path d="M${x + 5},${y + 6} l${w * 0.5},-1" stroke="${M.wallWarm}" stroke-width="3" opacity=".5"/>` }); });
+  // turf stack: three courses of big sods, staggered, with fibre strokes
+  let sod = 0; for (let r = 0; r < 3; r++) { const y = 252 + r * 60, cuts = r === 1 ? [-20, 48, 112] : [-20, 14, 76, 140];
+    for (let i = 0; i < cuts.length - 1; i++) { const x = cuts[i] + 3, w = cuts[i + 1] - cuts[i] - 5; if (x + w < 0) continue; let fb = ""; for (let j = 0; j < 8; j++) fb += `<path d="M${n(x + 5 + hash(seed + sod * 9 + j) * (w - 10))},${n(y + 8 + hash(seed + sod * 7 + j) * 30)} q${n(jit(j + sod, 6))},${n(8)} ${n(jit(j + sod * 3, 9))},${n(17)}" stroke="${M.turfS}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>`;
+      s += blk(x, y, w, 54, M.turf, M.turfS, seed + 60 + sod, { c: 11, ink: 3.6, np: 2, pa: 0.5, in: fb + `<path d="M${x + 6},${y + 8} q${w * 0.3},-5 ${w * 0.6},-1" stroke="${M.wallWarm}" stroke-width="3" fill="none" opacity=".5"/>` }); sod++; } }
+  // mantel slab: heavy, top lit by the fire
+  s += shape([[-30, 118], [244, 128], [268, 150], [276, 196], [270, 238], [248, 248], [-30, 244]], M.hearth, M.hearthS, INK, seed + 90, { ink: 4, np: 3, pa: 0.4, in: `<path d="M-30,120 L244,130 L266,150 L-30,152Z" fill="${M.wallWarm}" opacity=".5"/><path d="M-30,226 L250,232 L246,246 L-30,244Z" fill="${INK}" opacity=".25"/><path d="M262,158 L274,196 L268,238 L256,240Z" fill="${M.hearthS}" opacity=".7"/>` });
+  // hearthstone ledge (the hob step) in front, x 0-222
+  s += shape([[-30, 694], [214, 690], [236, 716], [238, 776], [-30, 780]], M.hearth, M.hearthS, INK, seed + 95, { ink: 4, np: 2, pa: 0.4, in: `<path d="M-30,696 L214,692 L236,716 L-30,722Z" fill="${M.wallWarm}" opacity=".45"/>` });
+  s += blk(-30, 780, 170, 100, M.hearth, M.hearthS, seed + 96, { ink: 4, np: 2, pa: 0.45 }) + blk(150, 782, 98, 96, M.hearthS, M.hearth, seed + 97, { ink: 4, np: 1, pa: 0.4 });
+  return s;
+}
+// ---- the rug of ref 2: pink, tilted, fringed, with orange diamonds
+function rugAsset(seed) {
+  const c = [[-40, 120], [180, -10], [286, 160], [60, 296]]; let s = fillP(c, M.rug) + shape(c, M.rug, M.rugS, INK, seed, { raw: true, ink: 3.4, np: 3, pa: 0.5 });
+  for (let i = 0; i < 18; i++) { const u = i / 17; const a = [c[0][0] + (c[1][0] - c[0][0]) * u, c[0][1] + (c[1][1] - c[0][1]) * u]; s += line([a, [a[0] - 9, a[1] - 14]], M.rugS, 3.4); }
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const u = (i + 0.5) / 6, v = 0.2 + j * 0.2, p = [c[0][0] + (c[1][0] - c[0][0]) * u + (c[3][0] - c[0][0]) * v, c[0][1] + (c[1][1] - c[0][1]) * u + (c[3][1] - c[0][1]) * v]; s += fillP([[p[0], p[1] - 13], [p[0] + 11, p[1]], [p[0], p[1] + 13], [p[0] - 11, p[1]]], (i + j) % 2 ? M.dadoScallop : M.dadoStrip, 0.95); }
+  return s;
+}
+// ---- straw bundles on rafters: rows of fat slanted bundles, shade band under each row, ragged tips along the eave
+function thatchPaint(x0, y0, x1, y1, seed, o = {}) {
+  const cid = uid("th"), rh = o.rh ?? 56; let s = `<clipPath id="${cid}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}"/></clipPath><rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}" fill="${M.thatchS}"/><g clip-path="url(#${cid})">`;
+  let r = 0; for (let y = y0 - 10; y < y1; y += rh, r++) { let x = x0 - 30 + jit(seed + r, 20);
+    while (x < x1) { const bw = 40 + 26 * hash(seed + r * 13 + x), lean = jit(seed + x + r, 10), c = [M.thatch, M.straw, M.thatchTip, M.thatch][Math.floor(hash(seed + r * 7 + x) * 4)];
+      s += fillP([[x, y + 4], [x + bw * 0.5, y], [x + bw, y + 4], [x + bw + lean, y + rh + 6], [x + lean, y + rh + 6]], c, 0.95);
+      for (let j = 0; j < 5; j++) { const sx = x + 4 + j * (bw - 8) / 4; s += line([[sx, y + 6], [sx + lean * 0.8, y + rh + 2]], M.thatchS, 2.6, 0.5); }
+      s += line([[x + bw + lean, y + 6], [x + bw + lean * 1.1, y + rh + 4]], INK, 2.4, 0.35); x += bw - 2; }
+    s += `<path d="M${n(x0)},${n(y + rh + 4)}H${n(x1)}" stroke="${INK}" stroke-width="4" opacity=".4"/><rect x="${n(x0)}" y="${n(y + rh + 4)}" width="${n(x1 - x0)}" height="${n(rh * 0.2)}" fill="${INK}" opacity=".16"/>`; }
+  s += LK.dabs([x0, y0, x1, y1], Math.round((x1 - x0) * (y1 - y0) / 1500), seed + 4, [M.thatchS, M.straw, M.thatchTip], 30, 3, 0.35) + `</g>`;
+  if (o.eave) { let x = x0 + 8, i = 0; while (x < x1) { const L = 22 + 14 * hash(seed + i); s += fillP([[x - 8, y1 - 4], [x + jit(seed + i + 3, 4), y1 + L], [x + 9, y1 - 4]], M.thatch) + line([[x - 8, y1 - 4], [x + jit(seed + i + 3, 4), y1 + L], [x + 9, y1 - 4]], INK, 2.4, 0.7); x += 24; i++; } }
+  return s;
+}
+const beam = (x0, y0, x1, y1, w, seed) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * w / 2, ny = dx / L * w / 2; return shape([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], M.wood, M.woodS, INK, seed, { ink: 4, np: 2, pa: 0.5, amp: 1.5, in: `<path d="M${n(x0 - nx * 0.5)},${n(y0 - ny * 0.5)} L${n(x1 - nx * 0.5)},${n(y1 - ny * 0.5)}" stroke="${M.woodS}" stroke-width="${n(w * 0.28)}" opacity=".7"/>` }); };
+// plank wall (partition / shutter), vertical boards with nail rows
+function planks(x0, y0, x1, y1, seed, o = {}) {
+  const cid = uid("pk"), pw = o.pw ?? 74; let s = `<clipPath id="${cid}"><rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}"/></clipPath><rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}" fill="${M.doorS}"/><g clip-path="url(#${cid})">`;
+  let i = 0; for (let x = x0; x < x1; x += pw, i++) { const w = pw - 2; s += fillP([[x + 2, y0], [x + w, y0], [x + w + jit(seed + i, 2), y1], [x + 2, y1]], i % 2 ? M.door : M.doorS, 0.95) + line([[x, y0], [x + jit(seed + i, 2), y1]], INK, 3.2, 0.8) + line([[x + pw * 0.3 + jit(seed + i + 4, 5), y0], [x + pw * 0.34 + jit(seed + i + 4, 6), y1]], M.doorS, 3, 0.45);
+    for (const yy of o.nails ?? []) s += `<circle cx="${n(x + pw * 0.5)}" cy="${n(yy)}" r="4.4" fill="${M.doorRing}" stroke="${INK}" stroke-width="1.6"/>`; }
+  s += LK.dabs([x0, y0, x1, y1], Math.round((x1 - x0) * (y1 - y0) / 3000), seed + 3, [M.doorS, M.door], 60, 5, 0.25) + `</g>`;
+  return s;
+}
+// the wall-floor junction: skirting shadow
+const skirt = (x0, x1, y) => `<path d="M${n(x0)},${n(y)}H${n(x1)}" stroke="${INK}" stroke-width="4" opacity=".8"/><rect x="${n(x0)}" y="${n(y - 12)}" width="${n(x1 - x0)}" height="12" fill="${INK}" opacity=".22"/>`;
+
+// ---- the shared composer: room paintings give { room, fg, L, extra, cr:{x,y,k,dark}, at }; the cradle (back / cradleIn / front), the callbacks and the page are put together here
+const FLAT = { cradleNight: { light: "NF" }, morning: { light: "MO" }, latch: { light: "EM" }, chairWide: { light: "NF" }, dogCorner: { light: "FH" }, bedroom: { light: "MK" } };
+export function view(name, t = 0, opts = {}) {
+  const F = FLAT[name]; if (!F) return view3d(name, t, opts);
+  const light = opts.light ?? F.light, thr = opts.threat ?? F.threat ?? LK.STATE[light] ?? 0; LK.mood(thr);
+  const seed = opts.seed ?? 1, day = light === "MO" || light === "WW" || light === "DS", fire = opts.fire ?? ({ NF: 1, EM: lerp(0.6, 0.35, opts.ember ?? 0), MO: 0.8, IR: 0.15, FH: 0.45, MK: 0.4 }[light] ?? 0.6);
+  const c = { name, seed, t, opts, light, day, fire, thr, at: {} };
+  const R = { cradleNight: roomOne, morning: roomOne, latch: roomLatch, chairWide: roomChair, dogCorner: roomDog, bedroom: roomBed }[name](c);
+  const at = c.at, cr = R.cr; let items = R.room;
+  if (cr) { at.cradle = { x: cr.x, y: cr.y, k: cr.k }; at.hood = { x: cr.x, y: cr.y - 84 * cr.k, k: cr.k };
+    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: cr.warm ?? (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0 };
+    const dark = cr.dark ? (b) => `<g>${b}<rect x="0" y="0" width="${W}" height="${H}" fill="${M.cradleSh}" opacity="${cr.dark}" style="mix-blend-mode:multiply" clip-path="url(#${c.darkClip})"/></g>` : (b) => b;
+    if (cr.dark) { c.darkClip = uid("dk"); items += `<clipPath id="${c.darkClip}"><ellipse cx="${n(cr.x)}" cy="${n(cr.y - 49 * cr.k)}" rx="${n(27.5 * cr.k)}" ry="${n(38.5 * cr.k)}"/><path d="${D([[cr.x - 26 * cr.k, cr.y - 36 * cr.k], [cr.x + 26 * cr.k, cr.y - 36 * cr.k], [cr.x + 21 * cr.k, cr.y - 11 * cr.k], [cr.x - 21 * cr.k, cr.y - 11 * cr.k]])}"/></clipPath>`; }
+    items += dark(PR.cradle(cr.x, cr.y, cr.k, { ...cst, part: "back" }, t));
+    if (opts.cradleIn) items += opts.cradleIn(at, c.cam, M);
+    items += dark(PR.cradle(cr.x, cr.y, cr.k, { ...cst, part: "front" }, t)); }
+  const cam = { flat: true, project: ([x, y]) => ({ x, y, s: 1, z: 1 }), depth: () => 1 }; c.cam = cam;
+  const body = items + (R.after ?? "") + (R.fg ?? "") + (opts.behind ? opts.behind(at, cam, M) : "") + (opts.people ? opts.people(at, cam, M) : "") + (opts.over ? opts.over(at, cam, M) : "");
+  const svg = body + (R.L ?? "") + (R.extra ?? "");
+  const page = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${svg}${LK.grade()}${LK.vignette()}${LK.grain(seed + 5)}</svg>`;
+  return { svg: page, back: items, light: (R.L ?? "") + (R.extra ?? ""), cam, at, k: at.cradle?.k, name };
+}
+// ------------------------------------------------------------------ cradleNight + morning = ref 2: fire left, window top right, cradle big in front
+function roomOne(c) {
+  const { seed, t, opts, day, light, fire, at, name } = c; let r = "";
+  r += lime(0, 0, 941, 730, seed, M.wall, { np: 12 });
+  r += fillP([[222, 230], [318, 190], [350, 440], [318, 700], [222, 700]], M.wallWarm, day ? 0.16 : 0.34);
+  r += crackP(34, -6, 96, seed + 1, 0.4) + crackP(418, 60, 170, seed + 2, -0.55) + crackP(786, 590, 118, seed + 3, 0.2);
+  r += lime(222, 430, 941, 710, seed + 5, M.wallHi, { cols: [M.dadoGround, M.wall, M.wallHi], np: 7, pa: 0.2 });
+  r += crackP(850, 470, 120, seed + 4, 0.3, 3);
+  r += dado(222, 941, 352, seed + 6, { off: 8 });
+  // W1 (sky, moon, sill, frost, ferns) and the fingers
+  const fingers = opts.fingers ?? (name === "cradleNight" ? 1 : 0), fxs = [640, 686, 730, 774], tips = [322, 308, 332, 312];
+  r += windowAsset(seed + 10, { day });
+  r += windowFrost(seed + 11, fingers > 0 ? fxs : []);
+  r += fernP(584, 236, 84, -0.32, seed + 12) + fernP(918, 226, 92, 0.32, seed + 13) + fernP(896, 384, 112, 0.34, seed + 14) + fernP(838, 370, 60, 0.3, seed + 15, 2.6);
+  if (fingers > 0) r += fingersP(seed + 20, fxs, tips, fingers);
+  // the rowan sprig on a thread by the mantel (detail of love)
+  { const nx = 304, ny = 150; let rs = `<circle cx="${nx}" cy="${ny}" r="3.4" fill="${M.ironColdS}" stroke="${INK}" stroke-width="1.6"/>` + line([[nx, ny], [nx + 2, ny + 24]], M.thread, 2.4); rs += line([[nx + 2, ny + 22], [nx - 3, ny + 70]], M.straw, 4) + line([[nx + 2, ny + 22], [nx + 12, ny + 62]], M.straw, 3.4) + line([[nx + 2, ny + 22], [nx + 22, ny + 52]], M.straw, 3);
+    for (const [a, b] of [[-5, 74], [-9, 64], [2, 70], [9, 66], [14, 58], [20, 54], [-1, 60], [6, 78], [12, 72]]) rs += `<circle cx="${nx + a}" cy="${ny + b}" r="5" fill="${M.rowan}" stroke="${INK}" stroke-width="1.8"/>`; r += rs; }
+  // floor, rug, skirting, hearth
+  r += flags(0, 700, 941, 1700, seed + 8, 470, { depth: 700 }) + skirt(222, 941, 700);
+  if (day) { let sl = ""; for (let i = 0; i < 3; i++) { const x0 = 520 + i * 105; sl += fillP([[x0, 700], [x0 + 78, 700], [x0 - 260, 1672], [x0 - 338, 1672]], M.skyDawn1, 0.35); } r += sl; }
+  r += XF(668, 1396, 1, rugAsset(seed + 30));
+  r += hearthAsset(seed + 40, { fire, t });
+  const fx = (x, y, k) => ({ x: x * FS, y: y * FS, k });
+  at.w1 = fx(748, 80, 6.4); at.sill = fx(748, 240, 6.4); at.latch = fx(872, 120, 10); at.hearth = fx(58, 640, 9.5); at.hob1 = fx(100, 700, 9.5); at.fingers = fxs.map((x, i) => fx(x + 20, tips[i], 8));
+  at.shadow = null;
+  const hr = at.hearth; let L = "", extra = "";
+  const wob = 1 + Math.sin(t * 7 + 1) * 0.015 + Math.sin(t * 11) * 0.01, RR = (a) => a.map((q) => q * wob);
+  L += LK.lightBlobs(hr.x + 40, hr.y - 30, RR(day ? [250, 170, 100] : light === "EM" ? [300, 220, 130] : [420, 300, 180]), M.fireGlow, [0.1, 0.14, 0.2], 5, 0.9);
+  L += day ? LK.lightBlobs(820 * FS, 80 * FS, [260, 150], M.skyDawn1, [0.1, 0.14], 9, 1) : LK.lightBlobs(800 * FS, 90 * FS, [190, 110], M.moonsq, [0.07, 0.12], 9, 1);
+  return { room: XF(0, 0, FS, r), L, extra, cr: { x: 508, y: 1862, k: 17.4 } };
+}
+// ---- dresser (front elevation, 120 x 200 u, origin bottom centre): dark rack with plates 3 over 2, cupboard doors, knobs, a stapled plate
+function dresserP(x, y, k, seed = 1) {
+  const P = P2(x, y, k); let s = shape([P(-61, -202), P(61, -202), P(61, 0), P(-61, 0)], M.dresser, M.doorS, INK, seed, { raw: true, ink: 4, np: 2, pa: 0.4 });
+  s += shape([P(-56, -194), P(56, -194), P(56, -98), P(-56, -98)], M.window, M.hearthS, INK, seed + 1, { raw: true, ink: 3, np: 2, pa: 0.5 });
+  for (const yy of [-148, -100]) s += shape([P(-58, yy), P(58, yy), P(58, yy + 5), P(-58, yy + 5)], M.dresser, M.doorS, INK, seed + 2, { raw: true, ink: 3, np: 0 });
+  for (let i = 0; i < 3; i++) s += PR.plate(x + (i - 1) * 26 * k, y - 160 * k, k, { seed: 20 + i });
+  for (let i = 0; i < 2; i++) s += PR.plate(x + (i - 0.5) * 26 * k, y - 112 * k, k, { seed: 30 + i });
+  s += shape([P(-61, -98), P(61, -98), P(61, -88), P(-61, -88)], M.dresser, M.doorS, INK, seed + 3, { raw: true, ink: 3.4, np: 0 });
+  for (const sg of [-1, 1]) { s += shape([P(sg * 2 + (sg < 0 ? -56 : 2), -84), P(sg * 2 + (sg < 0 ? -2 : 56), -84), P(sg * 2 + (sg < 0 ? -2 : 56), -6), P(sg * 2 + (sg < 0 ? -56 : 2), -6)], M.dresser, M.doorS, INK, seed + 4 + sg, { raw: true, ink: 3, np: 1 });
+    const kp = P(sg * 12, -46); s += `<circle cx="${n(kp[0])}" cy="${n(kp[1])}" r="${n(Math.max(3, 1.6 * k))}" fill="${M.shelf}" stroke="${INK}" stroke-width="2"/>`; }
+  return s;
+}
+// ---- shelf (ref 4): lace-trimmed board on brackets, orange crock with red dots, pink jug, rowan + straw bunch; local px, board top-left (0,0) 330 wide
+function shelfP(seed = 1) {
+  let s = shape([[0, 0], [330, 0], [334, 22], [-4, 22]], M.shelf, M.shelfBr, INK, seed, { raw: true, ink: 3.4, np: 1 });
+  let lace = []; for (let i = 0; i <= 11; i++) lace.push([i * 30, 22], [i * 30 + 15, 40]); lace.push([330, 22]); s += fillP(lace, M.shelfLace) + line(lace, INK, 2, 0.6);
+  for (const x of [26, 290]) s += shape([[x - 8, 22], [x + 8, 22], [x + 8, 84], [x - 8, 56]], M.shelfBr, null, INK, seed + 2, { raw: true, ink: 3, np: 0 });
+  s += shape(ell(70, -44, 44, 46, seed + 3, 16, 0.03), M.crock, M.crockDot, INK, seed + 3, { raw: true, smooth: true, ink: 3.6, np: 1, in: [[-16, -50], [16, -50], [0, -24], [-26, -30], [26, -30]].map(([a, b]) => `<circle cx="${70 + a}" cy="${-44 + b + 8}" r="5" fill="${M.crockDot}"/>`).join("") });
+  s += shape(ell(190, -38, 32, 40, seed + 4, 14, 0.03), M.jugPink, M.shelfBr, INK, seed + 4, { raw: true, smooth: true, ink: 3.6, np: 1 }) + shape([[180, -74], [200, -74], [196, -62], [184, -62]], M.jugPink, null, INK, seed + 5, { raw: true, ink: 3, np: 0 });
+  return s;
+}
+const rowanBunch = (x, y, seed) => { let s = `<circle cx="${x}" cy="${y}" r="4" fill="${M.ironColdS}" stroke="${INK}" stroke-width="1.8"/>` + line([[x, y], [x, y + 20]], M.thread, 2.6);
+  for (let i = 0; i < 12; i++) s += line([[x, y + 20], [x + jit(seed + i, 20), y + 20 + 70 + hash(seed + i + 3) * 36]], M.straw, 3.6);
+  for (let i = 0; i < 9; i++) s += `<circle cx="${n(x + jit(seed + i + 9, 16))}" cy="${n(y + 60 + hash(seed + i + 4) * 60)}" r="6.4" fill="${M.rowan}" stroke="${INK}" stroke-width="2"/>`; return s; };
+const strawNest = (cx, cy, rx, ry, seed, N = 130) => { let s = shape(ell(cx, cy, rx, ry, seed, 18, 0.05), M.thatchS, null, INK, seed, { raw: true, smooth: true, ink: 3.4, np: 0 }); for (let i = 0; i < N; i++) { const a = hash(seed + i * 3) * Math.PI * 2, rr = Math.sqrt(hash(seed + i * 3 + 1)), x = cx + Math.cos(a) * rx * rr, y = cy + Math.sin(a) * ry * rr, L = 24 + 30 * hash(seed + i); s += line([[x - L * 0.5, y + jit(seed + i, 5)], [x + L * 0.5, y + jit(seed + i + 7, 5)]], [M.straw, M.thatch, M.thatchTip, M.thatchS][i % 4], 4.4, 0.95); } return s; };
+const contact = (x, y, rx, ry) => `<path d="${smooth(ell(x, y, rx, ry, 5, 18, 0.03))}" fill="${INK}" opacity=".32"/>`;
+const finishLight = (c, fx, fy, rr, col = M.fireGlow, al = [0.1, 0.14, 0.2]) => { const wob = 1 + Math.sin(c.t * 7 + 1) * 0.015 + Math.sin(c.t * 11) * 0.01; return LK.lightBlobs(fx, fy, rr.map((q) => q * wob), col, al, 5, 0.9); };
+// ------------------------------------------------------------------ latch: W1 from inside, close; the latch bar lifts, four grey fingers on the outer sill behind the panes
+function roomLatch(c) {
+  const { seed, opts, t, at } = c; let r = lime(0, 0, 1080, 1920, seed, M.wall, { np: 16 });
+  r += crackP(70, -10, 240, seed + 1, 0.3, 5) + crackP(990, 1470, 320, seed + 2, -0.3, 5) + crackP(120, 1560, 300, seed + 3, 0.2, 5);
+  const O = [[60, 330], [1020, 330], [1020, 1580], [60, 1580]], I = [[190, 470], [890, 470], [890, 1400], [190, 1400]], q = (a, b, cc, d, f, tn, sd) => shape([a, b, cc, d], f, tn, INK, seed + sd, { raw: true, ink: 4.4, np: 1, pa: 0.3 });
+  r += q(O[0], O[1], I[1], I[0], M.reveal, M.revealS, 4) + q(O[0], I[0], I[3], O[3], M.reveal, M.revealS, 5) + q(O[1], I[1], I[2], O[2], M.revealS, M.reveal, 6);
+  // the sky square with the moon
+  const cid = uid("lt"); r += `<clipPath id="${cid}"><rect x="190" y="470" width="700" height="930"/></clipPath><rect x="190" y="470" width="700" height="930" fill="${M.skyNight}"/><g clip-path="url(#${cid})">` + [[230, 640, 240], [330, 700, 160], [260, 1060, 200]].map(([x, y, w]) => line([[x, y], [x + w, y + 3]], M.moonS, 7, 0.28)).join("");
+  r += shape(ell(740, 640, 88, 88, 33, 26, 0.01), M.moon, M.moonS, INK, 33, { raw: true, smooth: true, ink: 4, np: 0, in: [[704, 676, 22], [770, 600, 16], [756, 680, 12], [690, 610, 12]].map(([a, b, rr]) => `<path d="${smooth(ell(a, b, rr, rr * 0.9, a, 9, 0.1))}" fill="${M.moonS}" opacity=".5"/>`).join("") });
+  // outer sill and the fingers hooked over it
+  r += blk(150, 1330, 780, 80, M.sill, M.revealS, seed + 7, { ink: 4, np: 2 });
+  const fxs = [640, 686, 730, 774], tips = [326, 312, 336, 316];
+  r += `<clipPath id="${cid}f"><rect x="190" y="1100" width="700" height="300"/></clipPath><g clip-path="url(#${cid}f)">` + XF(-1212, 754, 2.4, fingersP(seed + 20, fxs, tips, opts.fingers ?? 1)) + `</g>`;
+  r += XF(-1212, 754, 2.4, windowFrost(seed + 11, fxs).replace(/<path/g, "<path"));
+  r += `</g>`;
+  // casement: stiles, rails, mullion; frost ferns on the glass corners
+  const bars = [[190, 470, 54, 930], [836, 470, 54, 930], [190, 470, 700, 54], [190, 1346, 700, 54], [540, 470, 56, 930], [190, 920, 700, 44]];
+  r += `<g clip-path="url(#${cid})">` + XF(0, 0, 1, [[250, 1330, 190, -0.3], [840, 1340, 210, 0.25], [250, 900, 120, -0.2], [840, 915, 150, 0.3], [610, 1330, 140, 0.2], [630, 900, 110, -0.25]].map(([x, y, l, ln], i) => fernP(x, y, l, ln, seed + 40 + i, 5.5)).join("")) + `</g>`;
+  bars.forEach(([x, y, w, h], i) => { r += blk(x, y, w, h, M.sill, M.revealS, seed + 50 + i, { ink: 4.4, np: 2, pa: 0.3, c: 5 }); });
+  for (let i = 0; i < 5; i++) r += `<circle cx="${n(36 + (i % 2) * 8)}" cy="${n(520 + i * 62)}" r="4" fill="${INK}" opacity=".7"/>`;
+  const lift = opts.latch ?? 0; r += PR.latch(240, 942, 22, { lift });
+  at.w1 = { x: 540, y: 935, k: 25 }; at.latch = { x: 240, y: 942, k: 22 }; at.sill = { x: 540, y: 1340, k: 25 }; at.hearth = { x: -200, y: 1500, k: 9.5 };
+  const L = LK.lightBlobs(560, 880, [440, 280], M.moonsq, [0.1, 0.16], 9, 1) + finishLight(c, -60, 1700, c.light === "EM" ? [300, 220, 130].map((q) => q * (1 - 0.3 * (opts.ember ?? 0))) : [420, 300, 180]);
+  return { room: r, L, cr: null };
+}
+// ------------------------------------------------------------------ chairWide: the gable wall in the moon patch, the dying fire left, her chair foreground left, the cradle behind right
+function roomChair(c) {
+  const { seed, t, opts, day, fire, at } = c, S = 0.85, tx = -30, ty = 237; let r = "";
+  const wall = lime(0, 0, 1340, 700, seed, M.wall, { np: 12 }) + fillP([[222, 230], [330, 190], [380, 440], [330, 700], [222, 700]], M.wallWarm, 0.36)
+    + crackP(500, 30, 200, seed + 2, -0.4) + crackP(980, 80, 220, seed + 3, 0.3) + lime(222, 430, 1340, 710, seed + 5, M.wallHi, { cols: [M.dadoGround, M.wall, M.wallHi], np: 8, pa: 0.2 }) + dado(222, 1340, 352, seed + 6, { off: 8 })
+    + flags(0, 700, 1340, 1990, seed + 8, 560, { depth: 700 }) + skirt(222, 1340, 700) + XF(210, 1500, 1.4, rugAsset(seed + 30)) + hearthAsset(seed + 40, { fire, t });
+  r += XF(tx, ty, S, wall);
+  r = XF(tx, ty, S, wall) + thatchPaint(0, 0, 1080, 215, seed + 50, { eave: true, rh: 52 }) + beam(-10, 238, 1090, 246, 34, seed + 51) + [260, 640, 960].map((x, i) => beam(x, 40, x + 36, 240, 28, seed + 52 + i)).join("");
+  // moon patch on the gable (the light of W1) and the fairy shadows
+  const sh = opts.shadows ?? 0, patch = [[520, 330], [980, 300], [1010, 800], [500, 840]]; let extra = "";
+  at.shadow = [500, 300, 510, 540];
+  { const cid = uid("sp"); extra += `<clipPath id="${cid}"><path d="${D(patch)}"/></clipPath><path d="${D(patch)}" fill="${M.moonsq}" opacity="${n(0.2 + 0.14 * sh)}" style="mix-blend-mode:screen"/><g clip-path="url(#${cid})" opacity="${n(sh)}">`;
+    for (let f = 0; f < 3; f++) { const bx = 590 + f * 150, sw = Math.sin(t * 1.1 + f * 2.1) * 8, sp = [[bx, 300], [bx + 8 + sw * 0.4, 440], [bx - 4 + sw, 580], [bx + 14 + sw * 1.5, 700], [bx + 6 + sw * 2, 800]];
+      extra += `<path d="${LK.taper(sp, 40, 16, 12, 40 + f)}" fill="${M.wallS}" opacity=".92"/>` + `<path d="${smooth(ell(bx + 8 + sw * 2, 770, 26, 40, 50 + f, 10, 0.05, 0.2))}" fill="${M.wallS}" opacity=".92"/>`;
+      for (const sg of [-1, 1]) extra += `<path d="${LK.taper([[bx + sw, 560], [bx + sg * 50 + sw, 590 - sg * 8], [bx + sg * 100 + sw * 2, 640 + sg * 6]], 14, 4, 0, 60 + f)}" fill="${M.wallS}" opacity=".92"/>`; }
+    extra += `</g>`; }
+  // furniture and the cradle behind
+  r += contact(790, 1420, 300, 36);
+  r += PR.basket(430, 1745, 11);
+  c.chairSvg = contact(300, 1745, 190, 30) + PR.chair(300, 1745, 11, {});
+  at.chair = { x: 300, y: 1745 - 42 * 11, k: 11 }; at.hearth = { x: (58 + 0) * S + tx + 30, y: 640 * S + ty, k: 8 }; at.hob1 = { x: 100 * S + tx, y: 700 * S + ty, k: 8 };
+  const L = finishLight(c, at.hearth.x + 40, at.hearth.y - 30, c.light === "EM" ? [300 - 120 * (opts.ember ?? 0), 220 - 90 * (opts.ember ?? 0), 130 - 50 * (opts.ember ?? 0)] : [420, 300, 180]);
+  return { room: r, fg: "", chairOver: true, L, extra, cr: { x: 790, y: 1430, k: 9.5, warm: 0.35 }, after: c.chairSvg };
+}
+// ------------------------------------------------------------------ dogCorner: dresser end + straw bed at right, the cradle hood dark far left by the ember
+function roomDog(c) {
+  const { seed, t, opts, at } = c; let r = lime(0, 0, 1080, 1300, seed, M.wall, { np: 12 });
+  r += crackP(120, 240, 240, seed + 2, 0.3) + crackP(560, 230, 200, seed + 3, -0.3);
+  r += XF(0, 770, 1.25, dado(0, 900, 0, seed + 6, { off: 10 })) + lime(0, 860, 1080, 1300, seed + 5, M.wallHi, { cols: [M.dadoGround, M.wall, M.wallHi], np: 8, pa: 0.2 });
+  r += flags(0, 1250, 1080, 1960, seed + 8, 560, { depth: 560, h0: 80, w0: 150 }) + skirt(0, 1080, 1250);
+  r += thatchPaint(0, 0, 1080, 230, seed + 50, { eave: true, rh: 60 }) + beam(-10, 252, 1090, 262, 36, seed + 51) + [200, 700].map((x, i) => beam(x, 30, x + 30, 252, 26, seed + 52 + i)).join("");
+  // shelf with crock + jug, rowan under it (W3 side)
+  r += XF(40, 520, 1, shelfP(seed + 60) + rowanBunch(250, 40, seed + 61));
+  r += `<ellipse cx="560" cy="1290" rx="520" ry="30" fill="${INK}" opacity=".18"/>`;
+  r += contact(720, 1290, 330, 30) + dresserP(720, 1290, 6.2, seed + 70);
+  r += strawNest(780, 1620, 270, 120, seed + 80); at.dog = { x: 780, y: 1620, k: 9 };
+  at.hearth = { x: -150, y: 1400, k: 9.5 };
+  const L = LK.lightBlobs(10, 1340, [300, 200, 110], M.ember, [0.1, 0.16, 0.24], 5, 0.9) + LK.lightBlobs(940, 520, [260, 170], M.moonsq, [0.06, 0.1], 9, 1);
+  return { room: r, L, cr: { x: 230, y: 1450, k: 8.4, dark: 0.55, warm: 0.3 } };
+}
+// ------------------------------------------------------------------ bedroom: plank partition with the door crack of moon, the box bed (left), the end wall + W2 (right)
+function roomBed(c) {
+  const { seed, t, opts, at } = c; let r = thatchPaint(0, 0, 1080, 250, seed + 50, { eave: true, rh: 60 }) + beam(-10, 270, 1090, 280, 38, seed + 51) + [150, 520, 900].map((x, i) => beam(x, 30, x + 34, 270, 28, seed + 52 + i)).join("");
+  r += planks(0, 290, 1080, 1250, seed + 3, { pw: 92, nails: [420, 1080] });
+  r += lime(800, 290, 1080, 1250, seed + 4, M.wall, { np: 8 }) + `<path d="M800,290V1250" stroke="${INK}" stroke-width="6"/>`;
+  r += XF(800, 700, 1.3, dado(0, 300, 0, seed + 6, { h: 74 }));
+  // W2 on the end wall: reveal, night sky, moon bar
+  r += blk(830, 450, 250, 330, M.reveal, M.revealS, seed + 7, { ink: 4, np: 0 }) + `<rect x="870" y="490" width="210" height="250" fill="${M.skyNight}" stroke="${INK}" stroke-width="4"/>` + line([[890, 560], [1000, 562]], M.moonS, 5, 0.3) + shape(ell(1020, 540, 24, 24, 3, 14, 0.02), M.moon, M.moonS, INK, 3, { raw: true, smooth: true, ink: 3, np: 0 });
+  r += blk(810, 770, 280, 28, M.sill, M.revealS, seed + 8, { ink: 4, np: 1 });
+  // the door in the partition, crack of moon along its right edge
+  r += blk(420, 430, 270, 820, M.door, M.doorS, seed + 9, { ink: 5, np: 3, c: 8, in: [0, 1, 2].map((i) => line([[420 + 90 * (i + 1), 430], [420 + 90 * (i + 1), 1250]], INK, 3, 0.7)).join("") });
+  for (const y of [520, 780, 1080]) r += blk(420, y, 190, 36, M.door, M.doorS, seed + 10 + y, { ink: 3.6, np: 0 }) + `<circle cx="446" cy="${y + 18}" r="6" fill="${M.doorRing}" stroke="${INK}" stroke-width="1.6"/>`;
+  r += `<circle cx="640" cy="860" r="34" fill="none" stroke="${INK}" stroke-width="12"/><circle cx="640" cy="860" r="34" fill="none" stroke="${M.doorRing}" stroke-width="7"/>`;
+  r += `<path d="M694,444 V1250" stroke="${M.moonsq}" stroke-width="12"/><path d="M688,440 V1252M700,440 V1252" stroke="${INK}" stroke-width="3.6"/>`;
+  // floor (planks) + the moon spill through the crack
+  r += flags(0, 1250, 1080, 1960, seed + 8, 560, { depth: 640, h0: 80, w0: 150 }) + skirt(0, 1080, 1250);
+  r += fillP([[696, 1250], [716, 1250], [760, 1920], [620, 1920]], M.moonsq, 0.34);
+  // the box bed: panel with arched cut-outs, patchwork quilt over the top
+  const qc = [M.rug, M.rugS, M.dadoBand, M.shelf, M.crock, M.dadoGround];
+  r += contact(210, 1560, 300, 34) + blk(-40, 920, 520, 640, M.wood, M.woodS, seed + 20, { ink: 5, np: 3, c: 10 });
+  for (let i = 0; i < 3; i++) r += shape([[-10 + i * 160, 1500], [-10 + i * 160, 1160], [10 + i * 160, 1100], [60 + i * 160, 1080], [110 + i * 160, 1100], [130 + i * 160, 1160], [130 + i * 160, 1500]], M.woodS, M.wood, INK, seed + 21 + i, { raw: true, ink: 4, np: 1 });
+  r += shape([[-40, 920], [480, 920], [470, 800], [-40, 790]], M.rug, M.rugS, INK, seed + 25, { raw: true, ink: 4, np: 1 });
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) r += fillP([[-34 + i * 88, 800 + j * 62 + 4], [-34 + i * 88 + 82, 800 + j * 62 + 2], [-34 + i * 88 + 82, 800 + j * 62 + 58], [-34 + i * 88, 800 + j * 62 + 60]], qc[(i * 2 + j * 3) % 6], 0.95);
+  at.door = { x: 555, y: 1250, k: 9.5 }; at.bed = { x: 210, y: 800, k: 9.5 }; at.hearth = { x: -300, y: 1000, k: 9.5 };
+  const L = LK.lightBlobs(955, 600, [330, 200], M.moonsq, [0.1, 0.16], 9, 1) + LK.lightBlobs(700, 1000, [220, 130], M.moonsq, [0.06, 0.1], 9, 1) + LK.lightBlobs(-60, 1500, [260, 150], M.ember, [0.1, 0.18], 5, 0.9);
+  return { room: r, L, cr: null };
 }
 export const page = (r) => r.svg;
