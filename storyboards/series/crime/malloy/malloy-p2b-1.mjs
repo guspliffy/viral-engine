@@ -123,6 +123,22 @@ function iceCrust(c, sp) {   // crust over the chest at c, white edges first
     s += shape([[bx - Math.sin(a) * w, by + Math.cos(a) * w * 0.5], [tx, ty], [bx + Math.sin(a) * w, by - Math.cos(a) * w * 0.5]], i % 2 ? PM.ice : "#f4faff", { seed: 3420 + i, w: 3, col: "#3b4a70" }); }
   return s + `</g>`;
 }
+// wet dark patch on the coat (stays after the splash is gone), ellipse (cx,cy) rx,ry rotated rot degrees, grown by k 0..1
+function wetPatch(cx, cy, rx, ry, rot, k, seed) {
+  if (k < 0.02) return "";
+  const pts = ell(0, 0, rx * k, ry * k, 14).map((p) => rot2(p, rot));
+  return `<g transform="translate(${n(cx)} ${n(cy)})" opacity="0.82">` + shape(pts, "#2f2a3c", { seed, w: 0, line: false }) + `</g>`
+    + `<g transform="translate(${n(cx)} ${n(cy)})" opacity="0.5">` + shape(ell(-rx * 0.15, -ry * 0.2, rx * 0.55 * k, ry * 0.4 * k, 12).map((p) => rot2(p, rot)), "#3d3a52", { seed: seed + 1, line: false }) + `</g>`;
+}
+const rot2 = (p, deg) => { const a = deg * Math.PI / 180; return [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)]; };
+// Mike's shirt opened wide over the chest (matches S32's V: skin V, cream flaps), axis from the neck T down to the tip A
+function openShirt() {
+  const T = [322, 1198], d = [0.6, 0.8], q = [0.8, -0.6], A = [T[0] + d[0] * 150, T[1] + d[1] * 150];
+  const at = (b, k, e) => [b[0] + q[0] * k + d[0] * e, b[1] + q[1] * k + d[1] * e];
+  return shape([at(T, -84, 0), at(T, 84, 0), at(A, 40, 28), at(A, -40, 28)], MIKE.cream, { seed: 3350, w: 5, col: INK })
+    + shape([at(T, -56, 4), at(T, 56, 4), at(A, 0, 10)], MIKE.skin, { seed: 3351, w: 4, col: INK })
+    + shape([at(T, -20, 10), at(T, 56, 4), at(A, 0, 10)], MIKE.skinS, { line: false });
+}
 function bucketMan(u, hands) {   // faceless silhouette looming from the top edge
   const C = "#2f2b3b", CS = "#24212e"; let s = "";
   s += shape([[250, -20], [980, -20], [960, 250], [880, 420], [440, 440], [310, 300]], C, { seed: 3501, w: 7, col: INK });
@@ -141,12 +157,20 @@ shots.push({
     const tip = ramp(u, 0.3, 0.6), tipDeg = 100 * tip, held = u < 2.6, fall = ramp(u, 2.6, 2.75), landed = u >= 2.75;
     const rollT = ramp(u, 2.75, 3.05);
     const ice = ramp(u, 0.8, 1.6);
-    let s = snowPark(K, u, { drawMikeAt: () => `<g transform="translate(88.5 317) scale(0.7)">${mikeLyingSol({ head: [245, 1090], boots: [840, 1760], hat: [-3000, -3000], t: u })}</g>`, bucket: { tip: landed ? lerp(0.78, 1, rollT) : 1, ice } }) + snowAll(u);
-    // cover the lib's ground bucket until the man's bucket lands on it
-    if (!landed && gq) s += `<g><ellipse cx="${n(gq[0])}" cy="${n(gq[1] - 40 * sg * 1.2)}" rx="${n(150 * sg * 1.25)}" ry="${n(110 * sg * 1.1)}" fill="#cad6e7"/><ellipse cx="${n(gq[0] + 6)}" cy="${n(gq[1] + 4)}" rx="${n(120 * sg * 1.2)}" ry="${n(26 * sg * 1.2)}" fill="#e4ecf5" stroke="#26314d" stroke-width="3" opacity="0.9"/></g>`;
+    const MIKE33 = `<g transform="translate(88.5 317) scale(0.7)">${mikeLyingSol({ head: [245, 1090], boots: [840, 1760], hat: [-3000, -3000], t: u })}</g>`;
+    let s = snowPark(K, u, { drawMikeAt: () => MIKE33, bucket: { tip: landed ? lerp(0.78, 1, rollT) : 1, ice } }) + snowAll(u);
+    // cover the lib's ground bucket (it sits across Mike's legs) until the man's bucket lands on it; Mike's legs are redrawn over the patch
+    if (!landed) {
+      const cc = [575, 1385];
+      s += `<defs><filter id="p2b33blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><clipPath id="p2b33cut"><ellipse cx="${cc[0]}" cy="${cc[1]}" rx="205" ry="165"/></clipPath></defs>`
+        + `<ellipse cx="${cc[0]}" cy="${cc[1]}" rx="178" ry="138" fill="#cad6e7" filter="url(#p2b33blur)"/><g clip-path="url(#p2b33cut)">${MIKE33}</g>`;
+    }
     const C = [380, 1240];   // chest (the Sol lying figure scaled 0.7 puts the open coat here)
     x.K.face(260, 1080, 100);
-    s += iceCrust(C, ice);
+    s += openShirt();
+    const wetK = ramp(u, 0.9, 1.7), crust = ice * (1 - ramp(u, 2.3, 3.0));
+    s += wetPatch(395, 1328, 125, 62, 40, wetK, 3360);
+    s += iceCrust(C, crust);
     // water sheet from the lip, 66.00-66.50 on, then the tail runs out
     const lip = heldPt([0, -230], HELD[0], HELD[1], SC_HELD, tipDeg), sh0 = 0.8, shHead = ramp(u, sh0, sh0 + 0.25), shTail = ramp(u, 1.35, 1.65);
     if (u > sh0 && shTail < 1) {
@@ -163,8 +187,8 @@ shots.push({
     if (u > 1.5 && u < 2.9) s += `<g transform="translate(346 1094) scale(0.6) translate(-346 -1094)">${breath((u - 1.5) * 1.1, [346, 1094], { k: 1 })}</g>`;
     // the bucket man's silhouette + held bucket (tipping 65.50-65.80, released 67.80)
     let bx = HELD[0], by = HELD[1], bs = SC_HELD, bdeg = tipDeg;
-    if (u >= 2.6) { const fq = fall; bx = lerp(HELD[0], gq ? gq[0] : 780, fq); by = lerp(HELD[1], gq ? gq[1] - 60 * sg * 1.2 : 1500, fq * fq); bs = lerp(SC_HELD, sg, fq); bdeg = lerp(100, 78, fq); }
-    const gripP = heldPt([0, -300], bx, by, bs, bdeg), underP = heldPt([0, 40], bx, by, bs, bdeg), open = held ? 0 : 1, up = held ? 0 : ramp(u, 2.6, 2.9) * 70;
+    if (u >= 2.6) { const fq = fall; bx = lerp(HELD[0], 585, fq); by = lerp(HELD[1], 1390, fq * fq); bs = lerp(SC_HELD, 1.0, fq); bdeg = lerp(100, 58, fq); }
+    const gripP = heldPt([0, -300], HELD[0], HELD[1], SC_HELD, tipDeg), underP = heldPt([0, 40], HELD[0], HELD[1], SC_HELD, tipDeg)   /* hands stay where the grip was: arms keep their length while the bucket drops */, open = held ? 0 : 1, up = held ? 0 : ramp(u, 2.6, 2.9) * 70;
     const hnd = (p, a, pose, id) => mitten({ x: p[0], y: p[1], ang: a, scale: 0.8, pose, skin: "#3a3340", skinS: "#262230", line: INK, w: 5, owner: id });
     let hands = "";
     const SLV = (a, b) => `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${INK}" stroke-width="100" stroke-linecap="round"/><path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="#2f2b3b" stroke-width="86" stroke-linecap="round"/>`;
@@ -187,6 +211,7 @@ shots.push({
   fn: (u, x) => {
     const f = Math.min(41, Math.round(u * 30)), push = keyed([[0, 0], [45, 0.012], [90, 0.026]], f);
     let s = parkSol(u, { push, mike: mikeLyingSol, drawBowlerGround: () => "" }) + snowAll(u);
+    s += wetPatch(392, 1385, 160, 88, 42, 1, 3361);   // the splash is gone, the coat stays wet (patch grown in S33)
     const bt = u - 0.27;   // cycle starts 68.52, peak on 69.05
     if (bt > 0 && u < 1.05) s += breath(bt, PARKLIPS, { k: 0.7 * (1 - ramp(u, 0.82, 1.02)) });
     // 69.45 a little snow slides off the near tree's lowest fork: 6 flakes, 0.3 s
@@ -215,6 +240,17 @@ shots.push({
     s += `<rect x="-40" y="-40" width="1160" height="2000" fill="#3a4c78" opacity="0.55"/>`;
     s += shape([[-40, 1500], [200, 1380], [560, 1430], [900, 1360], [1120, 1440], [1120, 1960], [-40, 1960]], "#a9bddb", { seed: 3601, w: 3, col: "#4b5f8c" });
     s += `<ellipse cx="540" cy="1000" rx="520" ry="610" fill="#d9a09a" opacity="0"/>`;
+    // neck, collar and coat shoulders under the head (the head sits on a body), the near drift lapping over the lowest coat
+    s += shape([[40, 1960], [60, 1620], [190, 1430], [380, 1340], [700, 1340], [890, 1430], [1030, 1620], [1060, 1960]], MIKE.coat, { seed: 3620, w: 7, col: INK });
+    s += shape([[700, 1340], [890, 1430], [1030, 1620], [1060, 1960], [800, 1960], [860, 1600]], MIKE.coatS, { line: false, seed: 3621 });
+    s += shape([[420, 1230], [660, 1230], [680, 1400], [540, 1470], [400, 1400]], MIKE.skin, { seed: 3622, w: 6, col: INK });   // neck
+    s += shape([[420, 1230], [660, 1230], [670, 1330], [410, 1330]], MIKE.skinS, { line: false, seed: 3623 });
+    s += shape([[400, 1320], [330, 1420], [370, 1560], [540, 1500], [470, 1380]], MIKE.cream, { seed: 3624, w: 6, col: INK });   // open collar flaps
+    s += shape([[680, 1320], [750, 1420], [710, 1560], [540, 1500], [610, 1380]], MIKE.cream, { seed: 3625, w: 6, col: INK });
+    s += shape([[300, 1360], [400, 1330], [470, 1420], [380, 1580], [240, 1560]], MIKE.coatS, { seed: 3626, w: 6, col: INK });   // lapels
+    s += shape([[780, 1360], [680, 1330], [610, 1420], [700, 1580], [840, 1560]], MIKE.coatS, { seed: 3627, w: 6, col: INK });
+    for (const [bx, by, w] of [[190, 1470, 150], [880, 1480, 160], [520, 1540, 110]]) s += shape([[bx - w, by + 30], [bx - w * 0.6, by - 26], [bx, by - 36], [bx + w * 0.6, by - 20], [bx + w, by + 30], [bx, by + 48]], "#eaf1fa", { seed: 3630 + bx, w: 4, col: "#8ea4c8" });   // snow on the shoulders
+    s += shape([[-40, 1780], [220, 1690], [560, 1740], [900, 1670], [1120, 1760], [1120, 1960], [-40, 1960]], "#a9bddb", { seed: 3640, w: 3, col: "#4b5f8c" });
     s += mikeHead(fi, { ...HEAD35, owner: "p2b1s35" });
     x.K.face(540, 960, 330);
     // 3 frost flecks on the lashes (left eye centre ~ (415, 975))
