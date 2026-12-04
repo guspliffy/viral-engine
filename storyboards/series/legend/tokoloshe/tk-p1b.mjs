@@ -32,7 +32,7 @@ const s7 = (u, x) => {
   const ch = K.TP.girl({ light: "MOON", t: T }), up = 1 - E((T - 23.80) / 0.80), p = footPose(K, up, T);
   const a0 = { u: 20, owner: "girl-asleep_foot", flip: true, rot: -90 }, at = putFoot(K, ch, footPose(K, 0, 0), a0, FOOT7);
   const bl = T < 24.90 ? 1 : 1 - K.lin((T - 24.90) / 0.10), pu = 0.6 * (1 - K.lin((T - 24.90) / 0.40));   // blink 1 -> 0 in 3 frames; the pupils narrow by 25.30
-  const eyes = eyesLid(K, { x: 760, y: 1000 }, { gap: 300, disc: 40, socket: 80, vis: 0.5, halo: 0.25, look: [-10, -20], pupil: pu }, bl);
+  const eyes = eyesLid(K, { x: 760, y: 1000 }, { gap: 300, disc: 52, socket: 100, vis: 0.9, halo: 0.45, look: [-10, -20], pupil: pu }, bl);
   return K.page(r.back + r.moon + r.front + eyes + K.TP.drawFigure(ch, p, at) + r.light + K.fin());   // foot + eyes in front of the rail: the foot hangs over the near side of the mattress edge, so both eyes stay readable
 };
 push({ id: "7", at: 21.40, end: 25.40, fn: s7, cap: cap(430, "Now one corner stood low...|and her foot slid over the edge."),

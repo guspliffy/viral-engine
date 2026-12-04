@@ -120,7 +120,7 @@ const s4b = (u, x) => {
   const drops = TC.body("crouch", { x: 330, y: 1700, k: 9.3, view: "side", facing: 1, vis: 0, wet: 1 }, T);
   const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.248 * i), n = born.filter((b) => b <= T).length;   // 6 marks, the last born at 12.04 (spec: stop at 12.04; 5 gaps of 0.248 s)
   const pts = born.map((_, i) => [K.lerp(MARK0[0], MARK1[0], i / 5), K.lerp(MARK0[1], MARK1[1], i / 5), -90]);
-  const marks = n ? TC.prints({ pts: pts.slice(0, n), k: 9.3, squash: 1, born: born.slice(0, n), drag: false }, T) : "";
+  const marks = n ? TC.prints({ pts: pts.slice(0, n), k: 9.3, squash: 1, born: born.slice(0, n), drag: false }, T).replaceAll(K.LK.M.prints, K.LK.M.underBedT).replaceAll(K.LK.M.printsT, K.LK.M.underBed) : "";   // X-P1b: the print blue read as blue blobs on the cream sheet: the look's dark wet (underBed) colour instead
   if (T >= 12.3) faceOf(K, f.ch, p, f.at);   // the pan (z 1.6 -> 1.45) has her head off-screen until ~12.3: registered only while it is in view (FACE_EDGE)
   return K.page(f.r.back + f.r.moon + G + f.r.front + K.clip("clhang4", [0, 960, 1080, 1500], G) + marks + drops + f.r.light + K.fin());
 };
