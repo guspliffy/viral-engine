@@ -47,7 +47,7 @@ push({ id: "26a", at: 67.50, end: 68.20, cap: null,
     const { K } = x, T = x.t, { E } = K, { TG, TC } = K;
     const r = K.lay(TG, "GOGO-X", { state: "DARK", threat: 1 });
     // gogo's hand: MISSING 1 fallback = TC.hands as is (its three finger lobes under the claws); fingers go slack u 0.45-0.7 = the claws' curl stays 1
-    const h = TC.hands({ x: 700, y: 1330 }, { k: 20, view: "top", curl: 0.3 + 0.7 * E((u - 0.1) / 0.3), spread: 0.5, glint: 1, vis: 1, lamp: 0.3 }, T);
+    const h = TC.hands({ x: 700, y: 1330 }, { k: 20, view: "top", rot: 139, curl: 0.3 + 0.7 * E((u - 0.1) / 0.3), spread: 0.5, glint: 1, vis: 1, lamp: 0.3 }, T);
     return K.page(K.compose(r, h, ""));
   } });
 push({ id: "26b", at: 68.20, end: 69.50, cap: cap(540, 430, 940, "Gogo!"),
@@ -93,8 +93,9 @@ push({ id: "28a", at: 71.30, end: 72.05, cap: cap(540, 430, 940, "And threw it|a
     const { K } = x, T = x.t, { lin } = K, { TG, TP, TC } = K;
     const r = K.lay(TG, "GOGO", { state: "LAMP", threat: 0.6, bricksOut: 2 });
     const G = limpGogo(K, T, 1, 1), hch = TP.girl({ light: "LAMP", lampSide: 1, t: T });
-    const kk = u < 0.31 ? lin(u / 0.30) : 1, hp = TP.pose("girl", "throw", T, { k: kk, ground: 96 }), at = { x: 420, y: 1205, u: 4.4, yaw: -70, owner: "girl-throw" };
-    const grip = TP.joints(hch, TP.pose("girl", "throw", T, { k: 1, ground: 96 }), at).Jp.gripR;   // release point (k 1)
+    const mir = (p) => { for (const h of ["R", "L"]) if (p.hands[h].aim) p.hands[h].aim = [180 - p.hands[h].aim[0], p.hands[h].aim[1]]; return p; };   // the pose is authored facing right (aim = screen deg): mirrored for the window on her left
+    const kk = u < 0.31 ? lin(u / 0.30) : 1, hp = mir(TP.pose("girl", "throw", T, { k: kk, ground: 0 })), at = { x: 420, y: 1205, u: 4.4, yaw: -70, owner: "girl-throw" };
+    const grip = TP.joints(hch, mir(TP.pose("girl", "throw", T, { k: 1, ground: 0 })), at).Jp.gripR;   // release point (k 1)
     let girl = TP.drawFigure(hch, hp, at), stone = "";
     if (u < 0.31) girl += TP.held(hch, hp, at, { kind: "stone", hand: "R" });
     else { const w = lin((u - 0.31) / 0.24), p = mid(grip, [230, 660], w); stone = TP.prop("stone", p[0], p[1], 4.4 * (1 - 0.3 * w), {}); }
@@ -146,7 +147,7 @@ push({ id: "29b", at: 75.50, end: 77.20, cap: cap(540, 430, 940),
       p.hands.R = { px: mid([1080, 1500], [620, 1000], w), pose: "grip", elbow: -1 };
       hand = TP.drawFigure(gi, p, { x: 620, y: 1840, u: 8, yaw: 180, owner: "girl-hand29b", only: ["armR"] });
     }
-    return K.page(K.compose(r, pr + hand, ""));
+    return K.page(K.compose(r, hand, pr));
   } });
 
 // ====================================================================== SHOT 30
@@ -171,7 +172,7 @@ push({ id: "30b", at: 78.60, end: 80.90, cap: cap(540, 430, 940),
     const r = K.lay(TS, "LEGS", { state: "LAMP", threat: 0.3, bricksOut: out });
     const lift = u < 0.85 ? 30 * E(u / 0.4) * (1 - E((u - 0.8) / 0.05)) : 0;
     const gi = TP.girl({ light: "LAMP", t: T }), p = TP.pose("girl", "shove_brick", T, { ground: 0 });
-    const w = E((u - 0.15) / 0.65), slide = u < 0.9 ? 0 : E((u - 0.9) / 1.4), at = { x: 980 + 200 * slide, y: 1800, u: 19, yaw: -90, owner: "girl-30b" };
+    const w = E((u - 0.15) / 0.65), slide = u < 0.9 ? 0 : E((u - 0.9) / 1.4), at = { x: 980 + 200 * slide, y: 1800, u: 19, yaw: -90, owner: "girl-30b", only: ["armL", "armR"] };
     const brick = TS.prop("brick", 1000 - 460 * w, 1800, 19, { pose: "edge" });
     return K.page(r.back + (r.moon ?? "") + `<g transform="translate(0 ${-lift})">${r.front}</g>` + brick + TP.drawFigure(gi, p, at) + r.light + K.fin());
   } });
