@@ -10,6 +10,27 @@
   RESUMED ~15:57 Berlin on the fix = BUILDER-RULES.md (write first, slice reads, commit own files, NEVER push: director pushes; at 120k write
   + report). B-P1 capped after shot 2 -> part 7 owns P1: tk-p1.mjs glue (p1a 1-6 / p1b 7-12), PART7-BRIEFS.md. RUNNING: B-P3a, B-MIX, B-P1a,
   B-P1b (4 cores). QUEUED: B-P3b (31-36, PART7-BRIEFS), R2-C (Sonnet, FIX-ROUND-2). Builders do not edit NOTES; director writes their bullets.
+- B-P3a (Sonnet, capped ~126k; 2d2d079): tk-p3a.mjs shots 25a-30b all typed + wip-p3/FINDINGS.md. PASS by own stills: 25a 25b 27 28b 29a 29b.
+  OPEN: 26a gogo hand (MISSING 1 fallback, rot 139 builder's choice, claws small); 26b scream + stone fist unchecked; 30a slam_shutter arms
+  point right at yaw 180 (pose aims are screen angles) = T-pose, director decision; 30b girl arms only, corner lift unchecked; faces not
+  registered 27/29a/30a; caption y 430 default. Assumed: 25a tilt -6, 28a ground 0, 27 no 4 u lift. NOT RUN: sheet, draft, precheck, arm/hand/contact.
+- DIRECTOR part 7 ~16:03 Berlin: part 6 finished (1745a79), part 7 owns ALL parts. Director decisions on P2 questions in PART7-BRIEFS.md B-P2c
+  (dent 2 on the mattress top at x 600; shot 17 hero by height 1000-1100; 13a smallest crop move; clamped push-ins +0.06 end z).
+  RUNNING: B-MIX, B-P1a, B-P1b, B-P3b, B-P2c (13-18 fixes + 18), B-P2d (22 fix, 23, 24). QUEUED: R2-C (Sonnet), R2-P2 (asleep_foot k fix).
+- B-MIX (Sonnet, 23e5c01): tk-mix.mjs + tk-cues.json + SOUND.md -> out/legend-tokoloshe/mix.wav 96.20 s, I -14.0 LUFS, TP -1.6, LRA 4.3;
+  32/33 lines >= 6 dB over the bed (L22 5.5 dB at 63.35, ngoma hits 63.51/64.40). OPEN: the 33 NEW tl-* cues are NOT generated (sa3.cpp +
+  weights not installed here); each has `file` (future path) + `alt` library stand-in, mix uses the stand-in until the file exists, unheard.
+  Hook music -54 dBFS in the first 0.5 s with the stand-in. Not placed (no times in SOUND lines): vl-drip in 4b, drips 14/16, gh-wetstep 8a/10.
+  Builder chose music in/out times the spec omits (SOUND.md); sfx duck 0.6 under speech, voice gain 1.4.
+- DIRECTOR part 7 REPORT (~16:08 Berlin, at 153k): RUNNING: B-P1a (tk-p1a 1-6), B-P1b (tk-p1b 7-12), B-P2c (tk-p2a 13-18 + decisions),
+  B-P2d (tk-p2b 22 fix, 23, 24), B-P3b (tk-p3b 31-36), R2-C (creature 4+10, Sonnet), R2-P2 (asleep_foot k). Builders commit locally, NEVER
+  push: director pushes (git fetch; git rebase --autostash origin/legend-tokoloshe; push HEAD:legend-tokoloshe). Glue files tk-p1/p2/p3.mjs.
+  NEXT: as each reports, write its bullet + push. Then ONE fix round from the OPENs (B-P3a list above: 30a slam_shutter T-pose = aim arms
+  left for yaw 180; 26a gogo hand; faces unregistered; captions) with ~6 items per builder, then full-board half-size sheet, precheck +
+  armcheck on the whole board, farm render 1x (node tools/svg2d/farm.mjs storyboards/series/legend/tokoloshe/tk.mjs --name tokoloshe
+  --extra out/legend-tokoloshe/voice), mux mix.wav, speed.mjs 1.08x. Sound: NEW cues need sa3 (Jonny's PC via RC, or install here) or ship
+  stand-ins and say so; Jonny judges sound at SOUND.md times. Delivery: folklore post pack, one subtitled version, snout note, L24 listen,
+  improvement loop; covers = separate short thread.
 
 ## STATE part 6 (thread "Finish Tokoloshe board and render", 4 Dec from 15:43 Berlin; builders append R2-*/B-* bullets here)
 - R2-P people PASS (people lib): P1 asleep_foot curl 1 = hanging R leg (thigh toward head + viewer, shin straight down; page hip 349,793 knee 484,868 ankle 484,1129 toe 532,1270 at FRAME0 x -228 y 745 u 9.3). P2 caught/held legs hip 150 / knee 165 / foot 45 (o.lh/lk/lf) so shin + foot sit on the mattress line, gogo catch hands = px round the girl's ribs (pair), gogo asleep hand on the chest. P3 moon/dark limbs: one 1 u crescent rim on the lit side (mask, dimmer on far limbs), girl legW 8/7/5.8, armW 7/6/5. armcheck + handcheck 0 FAIL (poses, gogo).
