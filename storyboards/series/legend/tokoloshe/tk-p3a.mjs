@@ -87,7 +87,7 @@ push({ id: "27", at: 69.50, end: 71.30, cap: cap(540, 430, 940, "She held up|its
   } });
 
 // ====================================================================== SHOT 28
-push({ id: "28a", at: 71.30, end: 72.05, cap: cap(540, 430, 940, "And threw it|as far as|she could."),
+push({ id: "28a", at: 71.30, end: 72.05, cap: cap(540, 340, 940, "And threw it|as far as|she could."),
   cam: (u, x) => { const c = box([60, 380, 620, 1376]); return { ...c, z: c.z * (1 + 0.03 * x.K.lin(u / 0.75)) }; },
   fn: (u, x) => {
     const { K } = x, T = x.t, { lin } = K, { TG, TP, TC } = K;
@@ -124,7 +124,8 @@ push({ id: "29a", at: 73.70, end: 75.50, cap: cap(540, 430, 940, "It went after 
     const r = K.lay(TG, "GAP", { state: "MOON", threat: 0.6, bricksOut: 2, shutter: "open", wet: true });
     // girl kneeling on gogo's bed, back to camera (throw k 1) at gapPx(40,96,150)
     const ga = TG.gapPx(40, 96, 150), hch = TP.girl({ light: "MOON", t: T });
-    const girl = TP.drawFigure(hch, TP.pose("girl", "throw", T, { k: 1 }), { x: ga[0], y: ga[1], u: 7.8, yaw: 160, owner: "girl-gap" });
+    const gp = TP.pose("girl", "throw", T, { k: 1 }), gat = { x: ga[0], y: ga[1], u: 7.8, yaw: 160, owner: "girl-gap" }, girl = TP.drawFigure(hch, gp, gat);
+    K.face(TP.joints(hch, gp, gat).Jp.head[0], TP.joints(hch, gp, gat).Jp.head[1], 86);   // back of her head (registered for the captions)
     // creature leap: box centre (800,900) k 5.4 -> (540,800) k 3.4 over u 0.15-0.70 (E-in), then k 3.4 -> 2.6 clipped to the window opening, gone at u 0.90
     const e = E((u - 0.15) / 0.55), ein = e * e;
     const c0 = [800, 900], c1 = [540, 800], c = mid(c0, c1, ein);
