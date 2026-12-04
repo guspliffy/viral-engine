@@ -1,0 +1,33 @@
+L01 N 2.08s seed 1007 miss 0 hi 0.81% | Never let your foot hang off the bed.
+L02 N 3.41s seed 1014 miss 2 hi 5.70% | In South Africa, the Tokoloche is under it.
+L03 N 2.21s seed 1021 miss 0 hi 4.35% | That's why they put their beds on bricks.
+L04 N 5.53s seed 1028 miss 0 hi 10.91% | It swallows a stone and vanishes, whoever it reaches never wakes up.
+L05 N 3.29s seed 1035 miss 0 hi 2.82% | One hot night a girl could not sleep
+L06 N 3.89s seed 1042 miss 0 hi 1.31% | so she took one brick from under her bed to hold the window open.
+L07 N 3.86s seed 1049 miss 0 hi 9.28% | Now one corner stood low and her foot slid over the edge.
+L08 N 2.33s seed 1056 miss 0 hi 11.25% | First, it drank.
+L09 N 1.62s seed 1063 miss 0 hi 0.87% | Then it came back for her.
+L10 K 0.96s seed 1373 miss 2 hi 2.21% | Coco
+L11 N 2.02s seed 1178 miss 2 hi 0.94% | Her go -go didn't move.
+L12 N 1.92s seed 1084 miss 0 hi 3.04% | She turned up the lamp. Nothing.
+L13 N 2.26s seed 1091 miss 0 hi 2.34% | but none of the footprints led away.
+L14 N 1.75s seed 1098 miss 0 hi 4.77% | She kicked as hard as she could.
+L15 N 3.05s seed 1105 miss 0 hi 8.81% | It hit the floor and spat out its stone.
+L16 N 2.03s seed 1112 miss 0 hi 14.18% | Now she could see it.
+L17 N 2.06s seed 1119 miss 0 hi 2.39% | and she grabbed the one thing it wanted.
+L18 N 2.87s seed 1126 miss 0 hi 3.23% | She jumped to Gogo's bed, the one it couldn't climb.
+L19 G 3.41s seed 1133 miss 0 hi 2.28% | Hold that stone, child. It will do anything to get it back.
+L20 N 1.63s seed 1140 miss 0 hi 5.71% | Then it stopped jumping.
+L21 N 3.18s seed 1147 miss 0 hi 12.16% | and started pulling out the bricks.
+L22 N 2.46s seed 1154 miss 0 hi 0.36% | One. Then another.
+L23 N 1.43s seed 1161 miss 0 hi 1.78% | It was on the bed
+L24 K 1.53s seed 1168 miss 1 hi 1.92% | コ ー コ ー
+L25 N 2.11s seed 1175 miss 0 hi 9.80% | She held up its stone.
+L26 N 1.53s seed 1384 miss 0 hi 3.03% | and threw it as far as she could.
+L27 N 3.88s seed 1189 miss 0 hi 5.21% | It went after it into the dark.
+L28 N 3.72s seed 1196 miss 0 hi 4.60% | She slammed the window and put the brick back where it belonged.
+L29 N 2.28s seed 1203 miss 0 hi 3.12% | In the morning, Gogo swept under the bed.
+L30 N 2.94s seed 1210 miss 0 hi 2.17% | Her broom pulled out a nest of river reeds.
+L31 N 3.56s seed 1217 miss 0 hi 0.30% | It had been living under her bed, all along.
+L32 N 2.47s seed 1224 miss 0 hi 5.13% | and in the nest lay the stone she threw.
+L33 N 2.25s seed 1231 miss 0 hi 11.70% | Still wet
