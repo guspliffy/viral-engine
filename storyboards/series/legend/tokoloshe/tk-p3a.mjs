@@ -158,7 +158,8 @@ push({ id: "30a", at: 77.20, end: 78.60, cap: cap(540, 430, 940, "She slammed th
     const slammed = u >= 0.62;
     const r = K.lay(TG, "WINDOW", { state: "MOON", threat: 0.4, shutter: slammed ? "slammed" : "open", t: T });
     const gi = TP.girl({ light: "MOON", t: T }), at = { x: 620, y: 1840, u: 8, yaw: 180, owner: "girl-30a" };
-    const p = u < 0.30 ? TP.pose("girl", "yank_brick", T, { k: 0 }) : TP.pose("girl", "slam_shutter", T, { t: T });
+    const mirA = (q) => { for (const h of ["R", "L"]) if (q.hands[h].aim) q.hands[h].aim = [180 - q.hands[h].aim[0], q.hands[h].aim[1]]; return q; };   // slam_shutter's aims are screen angles authored pointing right: at yaw 180 they aim LEFT (mirror)
+    const p = u < 0.30 ? TP.pose("girl", "yank_brick", T, { k: 0 }) : mirA(TP.pose("girl", "slam_shutter", T, { t: T }));
     let girl = TP.drawFigure(gi, p, at);
     if (u >= 0.05 && u < 0.30) girl += TP.held(gi, p, at, { kind: "brick", hand: "R" });
     K.face(620, 1840 - 120 * 8, 90);
