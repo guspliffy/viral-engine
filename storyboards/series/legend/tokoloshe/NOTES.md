@@ -1,5 +1,26 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
+## STATE part 4 (thread "Finish Tokoloshe sets and board", 4 Dec ~15:00-15:40 Berlin; report at 150k; PART 5 starts HERE)
+- Jonny 15:02 Berlin, card "Who should rebuild the Tokoloshe creature after two weak Sonnet rounds?" -> "Opus senior builder".
+  Director's read of T4 r2 vs ref/tokoloshe-look-1-creature-r2.jpg: tube limbs with round joint caps, small flat head + pink tongue
+  (front view reads cute/bug), crude tail fin, no mane / ribs / needle-teeth row / drips. T4 r3 ON OPUS (builder, model opus,
+  `opus-ok:` line with Jonny's words) RUNNING at hand-off: redraws body side/q3/front/back to Sol's silhouette (long low eel body,
+  head below shoulders, black spike mane + weed + reed, ribs, needle teeth shut too, hooked black claws), then head gape, arm0
+  measured, hands 26, hero 55 %, items 3-5. Same API. Its report lands in "STATE part 3" above the PART 4 line (pull first).
+  It works uncommitted in /home/user/viral-engine of the part-4 container: its pushes are the source of truth.
+- DONE this thread (reports in STATE part 3): T2b 3d21f9e (gogo views, sets-b), T3b 38f97cd (people action poses + pairs),
+  T6 combined 2402fac (combined-heroes/-states; RE-RUN after T4 r3), T2c 117c73a (morning + nest, sets-c).
+- Director glance (half size): sets-b painterly + Sol colours, OK for the Fable check; people poses fine standing, lying poses
+  (asleep_foot, fan, snatch) stiff; T6 flags a SCALE CONFLICT: FRAME0 bed only 91.6 u long at k 9.3 so a 138 u girl drew at u 5.4:
+  the Fable check must settle bed length vs girl (DESIGN-SETS floor plan) before any board.
+- PART 5 THREAD starts with: git pull; wait for / read the T4 r3 report; re-run combined-sheets.mjs; ONE Fable check
+  (creative-director, Fable 5.2) on combined-heroes + combined-states + creature-turn/poses + people-poses/gogo + sets-a/b/c
+  (half-size previews, judged against ref/*-r2.jpg + look-5; output FABLE-CHECK.md numbered); then ONE fix round as small builders
+  (2-3 items each, max 3 at once): Fable items + the OPEN lists above (T2a items 3-5 tilt/ladle/shoes, T2b 3 dark cells,
+  T2c stone mushroom/nest fullness/NEST-X L, T3b pairs + lying poses). Then shot spec by part (2 helpers, ~18 shots each,
+  docs/templates/SHOT-SPEC.md, cost.md "locked story is the skeleton") -> board by part -> farm render 1.08x -> delivery.
+- Cost note: Sonnet builders this thread used 124-129k each for 4-5 items; keep briefs to 2-3 items.
+
 ## STATE part 3 (thread "Build Tokoloshe sets and board", 4 Dec ~14:25-15:10 Berlin; next thread starts HERE)
 - Look LOCKED (Jonny 14:21 Berlin, r2 images 1-4 + round-1 nest 5). Nothing new from Jonny in this thread.
 - DONE: DESIGN-SETS.md (Opus helper, 126f137): palette from Sol (section 0), floor plan, light states NIGHT/MOON/LAMP/DARK/
