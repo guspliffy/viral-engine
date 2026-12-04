@@ -176,6 +176,8 @@ push({ id: "23", at: 61.90, end: 63.10, fn: s23, cap: null,
 // view bricksOut 1 -> 2 at u 1.30; the pair "hold" (rotated with the bed, 3 deg) u 0-1.30, then gogo hand_edge + the girl "held" (bed 6 deg); creature "drag" 0-1.40 at (370, 1880), "reach" 1.40-2.2 at (470, 1880)
 // creature near hand = measure().hands[2]. OPEN: the spec's reach path (520,1500) -> (330,1330) from origin (470,1880) is 61 u up; the "reach" pose's near arm tops out near y 1600 at k 9
 // (probed: w [-22,40,5] -> tip (250,1601)), so the near-arm wrist target w goes from the pose default [-22,3,5] to [-22,40,5] (E, u 1.40-2.20): the highest the rig reaches.
+const climb24 = (K, u) => { const e = K.E((u - 1.40) / 0.80), ky = K.lerp(40, 66, e);
+  return { x: K.lerp(470, 646, e), y: 1880, k: K.lerp(9, 8.5, e), view: "side", facing: -1, wet: 1, rim: "lamp", lamp: 0.4, light: 1, owner: "tok", shadow: true, mouth: 0, hands: { n: { w: [-8.8, ky, 4] }, f: { w: [-8.8, ky - 1, -5] } } }; };
 const s24 = (u, x) => {
   const { K } = x, E = K.E, T = x.t, TC = K.TC, TS = K.TS, TP = K.TP, lin = K.lin, two = u >= 1.30;
   const r = gogoLow(K, { threat: 0.95, state: "DARK", bricksOut: two ? 2 : 1 }, T);
@@ -184,18 +186,22 @@ const s24 = (u, x) => {
   if (!two) r.back = `<defs><clipPath id="hole24o"><path clip-rule="evenodd" d="M-3000 -3000H5000V5000H-3000Z ${holeD}"/></clipPath><clipPath id="hole24i"><path d="${holeD}"/></clipPath></defs><g clip-path="url(#hole24o)">${rb}</g><g clip-path="url(#hole24i)"><g transform="translate(-170 0)">${rb}</g></g>`;
   // the people, rotated with the bed: 3 deg (bricksOut 1) -> 6 deg at the drop (ease-out 0.25 s)
   const pi = pairStone(K, "hold", { ...HOLD, t: T, drop: 31 }), lw = lurch(u, 1.30), ang = bedAng(1) + (bedAng(2) - bedAng(1)) * lw;
+  const gj = TP.joints(TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), TP.pose("gogo", "hand_edge", T, { seatY: 99 }), pi.gogoAt).Jp;
+  // gogo's hand px (rotated with the bed by the angle at the end of the lurch)
+  const rr = (p, a) => { const c = Math.cos(a * PI / 180), s = Math.sin(a * PI / 180), dx = p[0] - BED_PIV[0], dy = p[1] - BED_PIV[1]; return [BED_PIV[0] + dx * c - dy * s, BED_PIV[1] + dx * s + dy * c]; };
+  const gHand = rr(gj.gripR, ang);
+  const creTip = u >= 1.40 ? K.TC.measure("climb", climb24(K, u), T).hands[1] : null;   // the creature's near claw tip (page px)
   let people;
   if (!two) people = pi.svg + pi.stone;
   else {
     const gch = TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), w = E((u - 1.30) / 0.25), hold = TP.pose("gogo", "hold", T, { seatY: 99 }), edge = TP.pose("gogo", "hand_edge", T, { seatY: 99 });
     const gp = K.mixPose(hold, edge, w); gp.expr = { ...(gp.expr ?? {}), open: 1.1, brow: 1 };
-    people = TP.drawFigure(gch, gp, { ...pi.gogoAt, only: ["far", "core"] }) + TP.drawFigure(pi.ch, pi.p, pi.girlAt) + pi.stone + TP.drawFigure(gch, gp, { ...pi.gogoAt, only: ["near"] });
+    // item 2: from u 1.40 the girl's head + eyes follow the creature's claw tip (the group is drawn rotated by ang, so the target is rotated back by -ang)
+    let gl = pi.p;
+    if (creTip) { const t0 = rr(creTip, -ang), hd = [pi.girlAt.x, pi.girlAt.y - 250]; gl = { ...pi.p, lookAt: t0, expr: { ...(pi.p.expr ?? {}), look: K.clamp((t0[0] - hd[0]) / 400, -1, 1) * -1, lookY: K.clamp((t0[1] - hd[1]) / 400, -1, 1) } }; }
+    people = TP.drawFigure(gch, gp, { ...pi.gogoAt, only: ["far", "core"] }) + TP.drawFigure(pi.ch, gl, pi.girlAt) + pi.stone + TP.drawFigure(gch, gp, { ...pi.gogoAt, only: ["near"] });
   }
   const pair = `<g transform="rotate(${ang.toFixed(2)} ${BED_PIV[0]} ${BED_PIV[1]})">${people}</g>`;
-  const gj = TP.joints(TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), TP.pose("gogo", "hand_edge", T, { seatY: 99 }), pi.gogoAt).Jp;
-  // gogo's hand px (rotated with the bed by the angle at the end of the lurch)
-  const rr = (p, a) => { const c = Math.cos(a * PI / 180), s = Math.sin(a * PI / 180), dx = p[0] - BED_PIV[0], dy = p[1] - BED_PIV[1]; return [BED_PIV[0] + dx * c - dy * s, BED_PIV[1] + dx * s + dy * c]; };
-  const gHand = rr(gj.gripR, ang);
   // creature
   let cre, bxy = [170, 1800], kk = 7, brick = "";
   const stick = u < 0.10 ? 0 : u < 0.36 ? 0.40 * lin((u - 0.10) / 0.26) : u < 0.44 ? 0.40 : 0.40 + 0.60 * lin((u - 0.44) / 0.86), back = 100 * Math.min(1, stick);
@@ -206,11 +212,14 @@ const s24 = (u, x) => {
     cre = TC.body(pose, { ...ob, mouth: 0, look: aim(K, pose, ob, [bxy[0], bxy[1] - 40], T) }, T);
     brick = u < 1.30 ? TS.prop("brick", bxy[0], bxy[1], kk, { pose: rel >= 1 ? "flat" : "edge" }) : TS.prop("brick", 688, 1800, 7, { pose: "flat" });
   } else {
-    const e = E((u - 1.40) / 0.80), ob = { x: 470, y: 1880, k: 9, view: "side", facing: -1, wet: 1, rim: "lamp", lamp: 0.4, light: 1, owner: "tok", shadow: true };
-    const w = [-22, K.lerp(3, 40, e), 5], o2 = { ...ob, mouth: 0, hands: { n: { w } } };
-    cre = TC.body("reach", { ...o2, look: aim(K, "reach", o2, gHand, T) }, T);
+    // FIX-ROUND-3 item 1 (director): the "reach" pose tops out ~300 px short, so from u 1.40 the creature is the "climb" pose (both hands hooked high, view side, facing -1) at k 8.5,
+    // origin x 470 -> 646 (E) so its near claw tip ends at (513, 1281) = within 6 px of gogo's hand_edge fingertip (514, 1287); the hook rises w y 40 -> 66 (tip ~1500 -> 1281, the spec's start height).
+    // The drag pose is cross-faded into it over u 1.40-1.55.
+    const cf = E((u - 1.40) / 0.15), o2 = climb24(K, u), oc = { ...o2, hands: undefined };
+    const od = { ...oc, x: 470, k: 9 };
+    cre = (cf < 1 ? `<g opacity="${(1 - cf).toFixed(2)}">` + TC.body("drag", { ...od, look: aim(K, "drag", od, gHand, T) }, T) + "</g>" : "") + `<g opacity="${cf.toFixed(2)}">` + TC.body("climb", { ...o2, look: aim(K, "climb", o2, gHand, T) }, T) + "</g>";
     brick = TS.prop("brick", 688, 1800, 7, { pose: "flat" });
-    if (process.env.SHOT24 && u > 2.15) console.log("shot24 tip", TC.measure("reach", o2, T).hands[2].map(Math.round), "gogo hand", gHand.map(Math.round));
+    if (process.env.SHOT24 && u > 2.15) console.log("shot24 tip", creTip.map(Math.round), "gogo hand", gHand.map(Math.round));
   }
   K.face(gj.head[0], gj.head[1], 90);
   return K.page(K.compose(r, pair + brick + cre, ""));
