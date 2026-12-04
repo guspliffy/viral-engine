@@ -16,3 +16,17 @@ Then shot 2 OPENs from FINDINGS (foot reads as a thin brown strip, eyes low, han
 names in wip-p1/tk-p1-wip.mjs (faceOf, eyesLid, footPose, putFoot: copy them, max 60 lines read).
 ## B-P3b: tk-p3b.mjs = shots 31-36 (80.90-96.20), SHOT-SPEC lines 581-647 (B header: grep only the anchors you use) + 996-1127.
 Read wip-p3/FINDINGS.md first if it exists (B-P3a writes it) and copy helpers from tk-p3a.mjs by grep.
+
+## B-P2c: owns tk-p2a.mjs (shots 13-18, 36.00-51.30). Read wip-p2/FINDINGS-P2a.md (7 lines) + wip-p2/sn.mjs first. Items, in order:
+1 shot 18 (48.90-51.30, SHOT-SPEC: grep -n "^SHOT 18", read its block): solve x/y so gripR lands on (600,1480), claw tip 30 px behind the fist.
+2 DIRECTOR (part 7): 2nd dent goes ON the mattress top in BEDTOP at the spec's x 600 (y = mattress top line there), in 13b and DENT2 of 15.
+3 DIRECTOR: shot 17 hero is sized by HEIGHT 1000-1100 px (CHECK wins over the 940 px width); body/tail may run off-frame.
+4 DIRECTOR: 13a shift the crop/camera so the whole face is in frame and the mitten clears the lamp glass (smallest move).
+5 DIRECTOR: push-ins the clamp flattens (14a/13b/15/17): take the nearest legal cx/cy and raise end z by +0.06 so the push still reads.
+## B-P2d: owns tk-p2b.mjs (shots 19-24, 51.30-65.30). Read wip-p2/FINDINGS-P2b.md (8 lines) first. Items, in order:
+1 fix 22: draw the view with bricksOut 1 clipped (no painted top brick under the foot leg, no banded patch); grep the sets lib for bricksOut.
+2 shot 23 (GOGO-X, girl eyes_stone + the hand), 3 shot 24 (second brick, hand_edge, reach): grep -n "^SHOT 2[34]" SHOT-SPEC.md, read those blocks.
+4 tidy the leftover K_E. Then the half-size sheet + draft 51.30-65.30 + precheck.
+## R2-P2 people k fix: owns tools/svg2d/lib/legend-tokoloshe-people.mjs + people-sheets.mjs. asleep_foot curl 1 ignores k: make k 0->1
+lerp the hanging R leg (curl 1 pose) to the pulled-up tuck (the L leg's tuck), k 0 = today's exact pose (frame 0 must not move). Print
+hip/knee/ankle/toe at k 0, 0.5, 1 for the FRAME0 placement in the commit message. armcheck 0 FAIL.
