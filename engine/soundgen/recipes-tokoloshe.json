@@ -1,0 +1,598 @@
+{
+ "_note": "The Tokoloshe (4 Dec 2026): the 33 NEW tl-* cues of storyboards/series/legend/tokoloshe/tk-cues.json (text: SOUND.md). Recorded acoustic orchestra: bow, low choir, ngoma, never synth. One take each. 33 file ids = 18 sfx + 15 music (the table lists tl-motif, tl-bow, tl-m-choir once).",
+ "sfx": [
+  {
+   "id": "tl-motif",
+   "kind": "oneshot",
+   "len": [
+    2.5,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "drip",
+    "bow",
+    "motif"
+   ],
+   "prompts": [
+    "one single slow water drip falling into a stone basin with a clear ring, then a moment later one low warm bowed note of an African umakhweyana musical bow, long and ringing, nothing else, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9401
+   ],
+   "gain": 0.5,
+   "label": "a single water drip into a stone basin followed by one low bowed musical-bow note, realistic, no music beat"
+  },
+  {
+   "id": "tl-claw-brick",
+   "kind": "oneshot",
+   "len": [
+    0.15,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "claw",
+    "brick",
+    "scrape"
+   ],
+   "prompts": [
+    "sharp dry animal claws scraping across rough brick, one short quick scrape, dry, close, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9402
+   ],
+   "gain": 0.5,
+   "label": "claws scraping on brick, short, dry"
+  },
+  {
+   "id": "tl-gulp",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "gulp",
+    "throat",
+    "wet"
+   ],
+   "prompts": [
+    "a single wet animal gulp deep in a throat, close, one swallow, wet and low, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9403
+   ],
+   "gain": 0.5,
+   "label": "a wet animal gulp in a throat"
+  },
+  {
+   "id": "tl-brick-scrape-soft",
+   "kind": "oneshot",
+   "len": [
+    0.6,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "brick",
+    "scrape",
+    "soft"
+   ],
+   "prompts": [
+    "a brick being slid slowly across packed earth floor, quiet, gritty, a long soft drag, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9404
+   ],
+   "gain": 0.5,
+   "label": "a brick slid slowly on a packed earth floor, quiet"
+  },
+  {
+   "id": "tl-ladle-pour",
+   "kind": "oneshot",
+   "len": [
+    0.6,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "ladle",
+    "pour",
+    "water"
+   ],
+   "prompts": [
+    "a thin stream of water poured from a ladle into a clay pot, about one second, trickling, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9405
+   ],
+   "gain": 0.5,
+   "label": "a thin stream of water poured from a ladle"
+  },
+  {
+   "id": "tl-hiss",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "hiss",
+    "animal",
+    "wet"
+   ],
+   "prompts": [
+    "a wet low hiss of a small angry animal, one short hiss, throaty and close, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9406
+   ],
+   "gain": 0.5,
+   "label": "a wet low animal hiss, short"
+  },
+  {
+   "id": "tl-gogo-gasp-small",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "gasp",
+    "old woman",
+    "breath"
+   ],
+   "prompts": [
+    "an old woman's small sharp breath in, a tiny gasp of fright, no word, close, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9407
+   ],
+   "gain": 0.5,
+   "label": "an old woman's small gasp, breath in"
+  },
+  {
+   "id": "tl-stone-skitter",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "stone",
+    "skitter",
+    "floor"
+   ],
+   "prompts": [
+    "one small stone skittering and rolling across a hard packed earth floor, short, dry, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9408
+   ],
+   "gain": 0.5,
+   "label": "a small stone skittering on a packed floor"
+  },
+  {
+   "id": "tl-slap",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "slap",
+    "hand",
+    "cloth"
+   ],
+   "prompts": [
+    "a wet open hand slapping hard on wet cloth, one single slap, close, 0.3 seconds, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9409
+   ],
+   "gain": 0.5,
+   "label": "a wet hand slapping cloth"
+  },
+  {
+   "id": "tl-brick-scrape",
+   "kind": "oneshot",
+   "len": [
+    0.6,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "brick",
+    "scrape",
+    "drag"
+   ],
+   "prompts": [
+    "a heavy brick dragged across packed earth ground, one single drag lasting about one second, gritty, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9410
+   ],
+   "gain": 0.5,
+   "label": "a brick dragged on packed earth"
+  },
+  {
+   "id": "tl-ngoma-hit",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "ngoma",
+    "drum",
+    "hit"
+   ],
+   "prompts": [
+    "one single deep hit on a large African ngoma drum, low and booming, rings out and decays, close mic, no other hits, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9411
+   ],
+   "gain": 0.5,
+   "label": "one deep ngoma drum hit that rings"
+  },
+  {
+   "id": "tl-bow",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "bow",
+    "umakhweyana",
+    "note"
+   ],
+   "prompts": [
+    "one single low warm note of an African umakhweyana musical bow, plucked and bowed, rings and slowly decays, 2.5 seconds, nothing else, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9412
+   ],
+   "gain": 0.5,
+   "label": "one low umakhweyana musical bow note that rings"
+  },
+  {
+   "id": "tl-whoosh",
+   "kind": "oneshot",
+   "len": [
+    0.15,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "whoosh",
+    "throw",
+    "air"
+   ],
+   "prompts": [
+    "a small stone thrown fast through the air, one short air whoosh, dry, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9413
+   ],
+   "gain": 0.5,
+   "label": "a short air whoosh of a thrown stone"
+  },
+  {
+   "id": "tl-brick-thunk",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "brick",
+    "thunk",
+    "impact"
+   ],
+   "prompts": [
+    "a heavy brick seating down under an iron bed leg on a packed earth floor, one dull thunk, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9414
+   ],
+   "gain": 0.5,
+   "label": "one dull heavy thunk of a brick settling"
+  },
+  {
+   "id": "tl-gogo-gasp",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "gasp",
+    "old woman",
+    "relief"
+   ],
+   "prompts": [
+    "an old woman's long breath out and gasp of relief, no word, close, soft, no splash, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9415
+   ],
+   "gain": 0.5,
+   "label": "an old woman gasping with relief"
+  },
+  {
+   "id": "tl-snag",
+   "kind": "oneshot",
+   "len": [
+    0.15,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "snag",
+    "straw",
+    "reeds"
+   ],
+   "prompts": [
+    "straw bristles catching and snagging on wet reeds, one short rustle, dry and wet, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9416
+   ],
+   "gain": 0.5,
+   "label": "straw bristles catching on wet reeds, short"
+  },
+  {
+   "id": "tl-wet-drag",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "drag",
+    "reeds",
+    "mud"
+   ],
+   "prompts": [
+    "wet reeds and mud dragged across packed earth, one drag about one second, soggy and gritty, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9417
+   ],
+   "gain": 0.5,
+   "label": "wet reeds and mud dragged on the ground"
+  },
+  {
+   "id": "tl-drip-last",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "drip",
+    "water",
+    "stone"
+   ],
+   "prompts": [
+    "one single slow water drip falling into a stone basin with a clear ring and a short tail, nothing else, realistic, no music, no speech"
+   ],
+   "seeds": [
+    9418
+   ],
+   "gain": 0.5,
+   "label": "a single water drip into a stone basin"
+  }
+ ],
+ "music": [
+  {
+   "id": "tl-m01-hook",
+   "bpm": 60,
+   "bars": 5,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close-recorded low bowed double bass and cello, playing at mp from the very first instant (no fade in, no silent start): one slow low bowed D2 held on beat one, a dark low drone. From 2.4 seconds a soft low male choir chord (ooh, no words) joins on top, quiet but present. Folk horror, a African township at night, unease, cold, dry. No melody, no rhythm. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9419
+   ]
+  },
+  {
+   "id": "tl-m02-heat",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "One single warm note of an African umakhweyana musical bow, plucked and bowed, held and ringing, warm hot night, soft, from the first instant, alone, nothing else. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9420
+   ]
+  },
+  {
+   "id": "tl-m03-pulse",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A slow deep ngoma drum pulse, one low hit every second, on the first beat, with a low male choir humming a held low note under it, building slowly in volume, tense, folk horror, from the first instant. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9421
+   ]
+  },
+  {
+   "id": "tl-m04-hope",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A short warm chord of soft strings and a low choir, hopeful, held for about two seconds from the first instant, then the last half second one string slides to a flat sour bowed note, uneasy. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9422
+   ]
+  },
+  {
+   "id": "tl-m05-reveal",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A sudden single hit of a dark low male choir stab together with one brass hit (low horns), loud at the first instant, short, then rings out and decays, horror reveal. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9423
+   ]
+  },
+  {
+   "id": "tl-m06-hope",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Strings rising gently and hopefully, a warm legato violin and viola line climbing for two seconds from the first instant, tender, hopeful, building. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9424
+   ]
+  },
+  {
+   "id": "tl-m-hope",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Warm strings continuing to rise, hopeful legato climb from the first instant, then a low male choir (ooh) enters underneath after two seconds, tender and building. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9425
+   ]
+  },
+  {
+   "id": "tl-m-choir",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A low male choir holding one long low chord, ooh vowel, no words, solemn, steady, sustained from the first instant, close recorded, dark and warm. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9426
+   ]
+  },
+  {
+   "id": "tl-m-hit",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A dark hit of low brass and a low male choir together, loud on the first instant, short, then rings out, horror sting. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9427
+   ]
+  },
+  {
+   "id": "tl-m-string",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "One thin high bowed violin note, held, fragile and tense, trembling slightly, quiet, from the first instant, alone. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9428
+   ]
+  },
+  {
+   "id": "tl-m-hold",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "One held orchestral chord, strings and low choir, dark and suspended, sustained for two seconds from the first instant, no movement, tense. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9429
+   ]
+  },
+  {
+   "id": "tl-m-hope2",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Strings rising, a hopeful tender legato climb from the first instant, warm violins and violas, growing for two and a half seconds. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9430
+   ]
+  },
+  {
+   "id": "tl-m-release",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Strings releasing and settling, a long warm exhale of cellos and violins, tension letting go over three seconds, relief, from the first instant. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9431
+   ]
+  },
+  {
+   "id": "tl-m-warm",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A first warm major chord of soft strings and a gentle low choir, held for one and a half seconds from the first instant, hopeful and tender, dawn. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9432
+   ]
+  },
+  {
+   "id": "tl-m-rise",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Strings rising slowly and warmly, a long hopeful legato climb of violins, violas and cellos with a soft low choir joining, growing over four and a half seconds from the first instant, comforting, resolving. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seeds": [
+    9433
+   ]
+  }
+ ]
+}
