@@ -28,10 +28,10 @@ function mikeOnStreet(pose, yaw = 0, ex = {}) {
   return (ctx) => { const k = HM.mikeBig * ctx.k; return `<g>${drawFigure(MB, pose, { x: ctx.S[0] + (ctx.sway || 0) * ctx.k, y: ctx.S[1], k, yaw, owner: "mikeB" + (ex.id ?? "") })}</g>`; };
 }
 // Green's gloved hand (S41): a dark mitt rising from inside the cab, fingers closed on the bills. (x, y) = wrist, s = size px.
-function gloveHand(x, y, s, grip = 1) {   // grip 0 = fingers open and stretched, 1 = fist closed over the bills; sleeve runs down out of frame
+function gloveHand(x, y, s, grip = 1, rot = 0, len = 1.3) {   // grip 0 = fingers open and stretched, 1 = fist closed over the bills; sleeve runs down out of frame
   const ink = "#1E1519", fill = "#33262B", hi = "#5A4448", sl = "#2A2430", cu = "#4A3D44", fy = 0.09 + 0.1 * (1 - grip);
-  let g = `<g transform="translate(${n(x)} ${n(y)})">`;
-  g += `<path d="M${n(-0.3 * s)},${n(0.3 * s)} L${n(-0.4 * s)},${n(1.3 * s)} L${n(0.4 * s)},${n(1.3 * s)} L${n(0.3 * s)},${n(0.3 * s)} Z" fill="${sl}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  let g = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)})">`;   // rot -90 = fingers point screen-left, sleeve runs right; len = sleeve length in s
+  g += `<path d="M${n(-0.3 * s)},${n(0.3 * s)} L${n(-0.42 * s)},${n(len * s)} L${n(0.42 * s)},${n(len * s)} L${n(0.3 * s)},${n(0.3 * s)} Z" fill="${sl}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
   g += `<rect x="${n(-0.36 * s)}" y="${n(0.18 * s)}" width="${n(0.72 * s)}" height="${n(0.16 * s)}" rx="${n(0.05 * s)}" fill="${cu}" stroke="${ink}" stroke-width="5"/>`;
   g += `<path d="M${n(-0.32 * s)},${n(0.2 * s)} L${n(-0.34 * s)},${n(-0.2 * s)} Q${n(-0.34 * s)},${n(-0.4 * s)} ${n(-0.1 * s)},${n(-0.42 * s)} L${n(0.2 * s)},${n(-0.42 * s)} Q${n(0.38 * s)},${n(-0.4 * s)} ${n(0.36 * s)},${n(-0.2 * s)} L${n(0.32 * s)},${n(0.2 * s)} Z" fill="${fill}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
   g += [-0.24, -0.08, 0.08, 0.24].map((fx) => `<rect x="${n((fx - 0.075) * s)}" y="${n((-0.42 - fy * 2) * s)}" width="${n(0.15 * s)}" height="${n((fy * 2 + 0.14) * s)}" rx="${n(0.075 * s)}" fill="${fill}" stroke="${ink}" stroke-width="5"/>`).join("");
@@ -67,13 +67,13 @@ shots.push({
     pose.expr = eyes;
     x.K.face(230, 760, 78);
     s += drawFigure(TONY, pose, at);
-    // the bills: in Tony's pinch until Green's glove takes them, then withdrawn with the glove
+    // the bills: in Tony's pinch until Green's glove closes on them (both hold 0.89-0.95), then in the glove all the way out
     const hx = 230 + (gap[0] - 230) * out, hy = 960 + (gap[1] - 960) * out;
     if (u < 0.95 && out > 0.02) s += billsAt(hx + 18, hy - 6, 0.34, -80);
-    // Green's glove rises from inside the cab 80.68-80.95, closes on the bills (fist by 81.0), withdraws with them 81.00-81.30
-    if (u > 0.6) {
-      const rise = ramp(u, 0.62, 0.89), wd = ramp(u, 0.95, 1.24), gx = gap[0] + 30 - 15 * rise + 95 * wd, gy = gap[1] + 330 - 250 * rise + 180 * wd, vis = 1 - ramp(u, 1.2, 1.26);
-      if (vis > 0.02) s += `<g opacity="${n(vis)}">${u >= 0.95 ? billsAt(gx - 6, gy - 62, 0.3, -80) : ""}${gloveHand(gx, gy, 130, ramp(u, 0.8, 0.95))}</g>`;
+    // Green's arm comes in from the cab interior at the right (dark sleeve, fingers pointing left): 80.68-80.95 reaches the bills at the pinch, fist by 81.0, draws them back out right 81.00-81.30; one arm throughout, the sleeve never ends in frame
+    if (u > 0.55) {
+      const rise = ramp(u, 0.62, 0.89), wd = ramp(u, 0.95, 1.24), gx = 700 + 600 * (1 - rise) + 620 * wd, gy = 1030 - 10 * (1 - rise) + 40 * wd;
+      s += `${u >= 0.95 ? billsAt(gx - 74, gy - 4, 0.3, -80) : ""}${gloveHand(gx, gy, 130, ramp(u, 0.8, 0.95), -90, 7)}`;
     }
     // exhaust is in street(); Tony's breath at 80.6 (u 0.54)
     if (u > 0.54 && u < 1.3) s += O.breath(u - 0.54, [330, 800], { k: 0.5 });
