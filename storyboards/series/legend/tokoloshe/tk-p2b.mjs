@@ -132,12 +132,15 @@ const s22 = (u, x) => {
   // brick: starts exactly on the painted top course of the foot leg (k 7, base (162, 1742): a patch hides the painted one), then follows the hooked near hands
   // (computed from measure().hands; k grows 7 -> 8.5 as it comes toward the lens), is released at u 1.3 and lands flat where the view paints its loose brick (520, 1800) at u 1.6
   const w = pose === "grip" ? lin(u / 0.6) : 1, rel = E((u - 1.3) / 0.3), kk = K.lerp(7, 8.5, E(w)) * (1 - rel) + 7 * rel;
-  const bx = K.lerp(K.lerp(162, hm[0], E(w)), 520, rel), by = K.lerp(K.lerp(1742, hm[1] + 6, E(w)), 1800, rel);
-  const brick = (down ? "" : `<rect x="78" y="1655" width="170" height="48" fill="url(#pg22a)"/><rect x="78" y="1702" width="170" height="46" fill="url(#pg22b)"/>`) + TS.prop("brick", down ? 520 : bx, down ? 1800 : by, down ? 7 : kk, { pose: down ? "flat" : "edge" });
+  const bx = K.lerp(K.lerp(170, hm[0], E(w)), 520, rel), by = K.lerp(K.lerp(1726.5, hm[1] + 6, E(w)), 1800, rel);
+  // before the lurch the view's painted top brick under the foot leg is cut out of r.back (clip hole) and filled with the same plain wall/earth taken 190 px to the right (no patch)
+  const HX = 170, HY = 1800 - 21 * 7, holeD = `M${HX - 100} ${HY - 4}H${HX + 100}V${HY + 76}H${HX - 100}Z`, rb = r.back;
+  if (!down) r.back = `<defs><clipPath id="hole22o"><path clip-rule="evenodd" d="M-3000 -3000H5000V5000H-3000Z ${holeD}"/></clipPath><clipPath id="hole22i"><path d="${holeD}"/></clipPath></defs><g clip-path="url(#hole22o)">${rb}</g><g clip-path="url(#hole22i)"><g transform="translate(-190 0)">${rb}</g></g>`;
+  const brick = TS.prop("brick", down ? 520 : bx, down ? 1800 : by, down ? 7 : kk, { pose: down ? "flat" : "edge" });
   const fist = pi.fist, look = u < 1.7 ? aim(K, pose, ob, [bx, by - 40], T) : aim(K, pose, ob, [fist[0], fist[1]], T);
   const cre = TC.body(pose, { ...ob, mouth: 0, look }, T);
   const gj = K.TP.joints(K.TP.gogo({ light: "LAMP", lampSide: 1, slip: 1, t: T }), K.TP.pose("gogo", "hold", T, { seatY: 99 }), pi.gogoAt).Jp; K.face(gj.head[0], gj.head[1], 90);
-  return K.page(`<defs><linearGradient id="pg22a" x1="0" x2="1"><stop offset="0" stop-color="#442D4A"/><stop offset="1" stop-color="#5A2D38"/></linearGradient><linearGradient id="pg22b" x1="0" x2="1"><stop offset="0" stop-color="#1B1E41"/><stop offset="1" stop-color="#4D2535"/></linearGradient></defs>` + K.compose(r, pair + brick + cre, ""));
+  return K.page(`` + K.compose(r, pair + brick + cre, ""));
 };
 push({ id: "22", at: 59.50, end: 61.90, fn: s22, cap: cap(420, "And started pulling|out the bricks."),
   cam: (u, x) => { const b = camBox([0, 0, 1080, 1920], [60, 107, 1020, 1813], x.K.E((u - 1.9) / 0.5)), z = Math.max(1.02, b.z);
