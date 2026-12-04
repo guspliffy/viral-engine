@@ -26,6 +26,10 @@
   ~01:55 Berlin clones it to D:\viral engine\out\sol-adze-parts, runs codex p1 then p2, reports both answer.md texts
   back as messages. Changeling thread told to hold the PC until I say done. Part 3 Sol run after FIX-P3-1.
   Then: one fixer builder per part for the Sol list (SOL-P<n>.md), whole-film precheck, farm render (farm.mjs), 1.08x.
+- SOL P1+P2 DONE (4 Dec ~02:30 Berlin): SOL-P1.md 16 items, SOL-P2.md 13 (2 BLOCKING: 20 drag feet/glide, 21 boy torso);
+  fixer builders running (board.mjs+board-p1 / board-p2). RC stopped; Changeling told the PC is free; my part-3 Sol run
+  still to do (pack: add p3/ strips + prompt.md to a new orphan branch tmp-sol-adze-p3 the same way; RC instructions as
+  for p1/p2: clone to D:\viral engine\out\sol-adze-p3, one codex command per part with full paths and -C, report answer).
 - Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
   its words' end.
 
