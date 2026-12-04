@@ -91,3 +91,23 @@ const s3 = (u, x) => {
 };
 push({ id: "3", at: 5.60, end: 8.10, fn: s3, cap: cap(1690, "That's why they put|their beds on bricks."),
   cam: (u, x) => ({ z: 1.00, cx: 540, cy: 600 + 500 * x.K.E(u / 0.50) - jolt(u, 0.85, 10) }) });
+
+// ====================================================================== SHOT 4a   8.10-10.80  (TS MOUTH NIGHT .6: head + hand + stone; the stone is swallowed, then only drips)
+const s4a = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TC = K.TC, lin = K.lin;
+  const r = K.lay(K.TS, "MOUTH", { state: "NIGHT", threat: 0.6 });
+  K.LK.mood(0.6); TC.resetIds();
+  // hand: wrist (760,520) -> (700,760) over 8.10-8.60 (E); 8.91 the claws open (spread .2 -> .7, curl .5 -> .1 in 4 frames); 9.63-10.30 reveal 1 -> 0 (wrist first)
+  const we = E((T - 8.10) / 0.50), w = { x: K.lerp(760, 700, we), y: K.lerp(520, 760, we) }, op = lin((T - 8.91) / (4 / 30));
+  const hst = { k: 25, rot: 100, spread: K.lerp(0.2, 0.7, op), curl: K.lerp(0.5, 0.1, op), glint: 1, reveal: 1 - E((T - 9.63) / 0.67), owner: "tok" };
+  const tip = TC.handTip(w, { ...hst, reveal: 1 });
+  // the stone (175 px, 25 px/u) rides the claws (palm (0,-2.7) u at the claw tip), then falls 180 px in 4 frames from 8.91 and is gone when the mouth shuts at 9.05
+  const fall = lin((T - 8.91) / (4 / 30)) * 180, stone = T < 9.05 ? K.TS.prop("stone", tip[0], tip[1] + 2.7 * 25 + fall, 25, { wet: 1, glint: 1, state: "night" }) : "";
+  const mouth = T < 9.05 ? 1 : 1 - lin((T - 9.05) / 0.10);
+  const gulp = T < 9.05 ? -1 : lin((T - 9.05) / 0.60), vis = 1 - E((T - 9.63) / 0.67);
+  const head = TC.head({ x: 600, y: 1150 }, { k: 28, yaw: 22, facing: -1, mouth, gulp, wet: 1, vis, owner: "tok" }, T);
+  const hand = vis > 0 ? TC.hand(w, hst, T) : "";
+  return K.page(r.back + r.moon + head + stone + hand + r.front + r.light + K.fin());
+};
+push({ id: "4a", at: 8.10, end: 10.80, fn: s4a, cap: cap(1690, "It swallows a stone|and vanishes."),
+  cam: (u) => ({ z: 1.00 + 0.10 * u / 2.70, cx: 640, cy: 900 + 60 * u / 2.70 }) });
