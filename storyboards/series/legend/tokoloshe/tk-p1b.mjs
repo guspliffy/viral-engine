@@ -72,12 +72,61 @@ const s9 = (u, x) => {
 };
 push({ id: "9", at: 28.00, end: 30.10, fn: s9, cap: cap(430, "First,|it drank."),
   cam: (u, x) => { const w = x.K.lin(u / 2.1); return { z: 1.00 + 0.10 * w, cx: 640 + 40 * w, cy: 1000 - 140 * w }; } });
-// shot 10
-push({ id: "10", at: 30.10, end: 31.90, fn: ph("10"), cap: cap(430, "Then it came|back for her."),
+// ====================================================================== SHOT 10   30.10-31.90  (TS FLOOR MOON .5; six fast prints to the low corner; the 8b prints stay)
+const P10 = { pts: [[1000, 1330, 180], [820, 1320, 180], [640, 1310, 180], [460, 1290, 180], [290, 1270, 180], [200, 1255, 180]], k: 14, squash: 0.5, born: [30.20, 30.42, 30.64, 30.86, 31.08, 31.30] };
+const s10 = (u, x) => {
+  const { K } = x, T = x.t;
+  const r = K.lay(K.TS, "FLOOR", { state: "MOON", threat: 0.5, prints: 0 });
+  return K.page(r.back + r.moon + printsAt(K, { ...P8B, born: [0, 0, 0, 0] }, T) + printsAt(K, P10, T) + r.front + r.light + K.fin());
+};
+push({ id: "10", at: 30.10, end: 31.90, fn: s10, cap: cap(430, "Then it came|back for her."),
   cam: (u, x) => { const w = x.K.lin(u / 1.8); return { z: 1.00 + 0.22 * w, cx: 700 - 440 * w, cy: 1280 - 50 * w }; } });
-// shot 11
-push({ id: "11", at: 31.90, end: 33.10, fn: ph("11"), cap: null, cam: (u, x) => ({ z: 1.00 + 0.03 * x.K.E((u - 0.70) / 0.50), cx: 420, cy: 1300 }) });
+
+// ====================================================================== SHOTS 11 / 12a / 12c   TS BEDTOP MOON .6: the dent (TC.dent) + the girl (M2 fallback: `whisper` seated at the pillow)
+// a TP figure whose head is registered as a face (page px) for the caption check
+const faceOf = (K, ch, p, at, r) => { const j = K.TP.joints(ch, p, at).Jp; K.face(j.head[0], j.head[1], r ?? 13.8 * at.u); };
+const bedtop = (x, o) => {
+  const { K } = x, T = x.t, E = K.E;
+  const r = K.lay(K.TS, "BEDTOP", { state: "MOON", threat: 0.6, t: K.clamp((T - 31.90) / 4) });
+  K.LK.mood(0.6); K.TP.resetIds?.();
+  const ch = K.TP.girl({ light: "MOON", t: T }), p = K.TP.pose("girl", "whisper", T, { expr: o.expr, ...(o.lookAt ? {} : {}) }); if (o.lookAt) p.lookAt = o.lookAt;
+  // the spec's {x 476, y 1810, u 6} = floor point under the hips (seatY 87 u -> pelvis y 1288, on the mattress at the pillow); the whisper pose carries rot -40, which swings the hips off that point,
+  // so the figure is placed from the pose's own joints: the PELVIS lands on (gx, gy - 87 * 6)
+  const a0 = { x: 0, y: 0, u: 6, yaw: o.yaw, owner: "girl-whisper" }, pv = K.TP.joints(ch, p, a0).Jp.pelvis, at = { ...a0, x: o.gx - pv[0], y: o.gy - 87 * 6 - pv[1] };
+  faceOf(K, ch, p, at);
+  const rock = o.rock ?? 0;
+  return K.page(`<g transform="translate(0 ${rock.toFixed(2)})">${r.back + r.moon}<g opacity="${(o.dentA ?? 1).toFixed(3)}">${K.TC.dent({ x: o.dx, y: o.dy, k: 11, squash: 0.55, t0: 31.95, fists: o.fists !== false, tail: false }, T)}</g>${K.TP.drawFigure(ch, p, at)}${r.front}</g>` + r.light + K.fin());
+};
+const s11 = (u, x) => {
+  const { K } = x, T = x.t, E = K.E;
+  const sink = E((T - 31.95) / 0.35), op = E((T - 32.60) / 0.20);   // the dent sinks 31.95-32.30; the eyes snap open 32.60-32.80 (open 0 -> 1.2), head lifts 8 px
+  const rock = T >= 31.95 && T < 32.30 ? 6 * Math.sin(Math.PI * (T - 31.95) / 0.35) * (1 - (T - 31.95) / 0.35) : 0;   // the bed rocks 6 px
+  return bedtop(x, { expr: { open: 1.2 * op, brow: 0.8 }, gx: 476, gy: 1810 - 8 * op, yaw: 0, dx: 273, dy: 1398, dentA: sink, rock });
+};
+push({ id: "11", at: 31.90, end: 33.10, fn: s11, cap: null, cam: (u, x) => ({ z: 1.00 + 0.03 * x.K.E((u - 0.70) / 0.50), cx: 420, cy: 1300 }) });
+const GOGO_LOOK = [2700, 1649];   // A.gogoHead, off-frame right
+const s12a = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, w = E(u / 1.10);
+  return bedtop(x, { expr: { open: 1.2, brow: 0.9, talk: T >= 33.20 && T < 33.51 ? 0.6 : 0 }, lookAt: GOGO_LOOK, gx: 476 + 6 * E((T - 33.20) / 0.30), gy: 1802, yaw: 40,
+    dx: K.lerp(273, 360, w), dy: K.lerp(1398, 1340, w) });
+};
+push({ id: "12a", at: 33.10, end: 34.20, fn: s12a, cap: cap(430, "Gogo..."), cam: (u) => ({ z: 1.10 + 0.022 * u / 1.1, cx: 450, cy: 1320 }) });
+// ====================================================================== SHOT 12b   34.20-35.20  (TG GOGO MOON .6 bricksOut 0, crop [500,760,1080,1791] by the camera; gogo asleep, head right at the pillow, u 4.4)
+const G12 = (x) => { const { K } = x, T = x.t, r = K.lay(K.TG, "GOGO", { state: "MOON", threat: 0.6, bricksOut: 0 });
+  const ch = K.TP.gogo({ light: "MOON", t: T }), p = K.TP.pose("gogo", "asleep", T, {}), a0 = { x: 0, y: r.A.top, u: 4.4, rot: 90, owner: "gogo-asleep" };
+  const h0 = K.TP.joints(ch, p, a0).Jp.head, at = { ...a0, x: (r.A.pillow[0] + r.A.pillow[1]) / 2 - h0[0] };   // head right, at the pillow centre (from the pose's own head joint)
+  return { r, ch, p, at, head: K.TP.joints(ch, p, at).Jp.head }; };
+const s12b = (u, x) => {
+  const { K } = x, g = G12(x);
+  K.face(g.head[0], g.head[1], 13.8 * 4.4);
+  return K.page(g.r.back + g.r.moon + K.TP.drawFigure(g.ch, g.p, g.at) + g.r.front + g.r.light + K.fin());
+};
+push({ id: "12b", at: 34.20, end: 35.20, fn: s12b, cap: cap(430, "Her gogo|didn't move."),
+  cam: (u, x) => { const w = x.K.lin(u / 1.0), c = { z: 1080 / 580, cx: 790, cy: 1275.5 }, h = G12(x).head;   // the crop box [500,760,1080,1791]; the push 1.00 -> 1.06 drifts the centre 40 % toward gogo's face
+    return { z: c.z * (1 + 0.06 * w), cx: c.cx + (h[0] - c.cx) * 0.4 * w, cy: c.cy + (h[1] - c.cy) * 0.4 * w }; } });
+const s12c = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, w = E(u / 0.80);
+  return bedtop(x, { expr: { open: 1.2, brow: 0.9, talk: T >= 35.30 && T < 35.70 ? 0.3 : 0 }, lookAt: GOGO_LOOK, gx: 482, gy: 1802, yaw: 40, dx: K.lerp(360, 430, w), dy: K.lerp(1340, 1290, w) });
+};
+push({ id: "12c", at: 35.20, end: 36.00, fn: s12c, cap: cap(430), cam: () => ({ z: 1.00, cx: 440, cy: 1300 }) });
 // shot 12
-push({ id: "12a", at: 33.10, end: 34.20, fn: ph("12a"), cap: cap(430, "Gogo..."), cam: (u) => ({ z: 1.10 + 0.022 * u / 1.1, cx: 450, cy: 1320 }) });
-push({ id: "12b", at: 34.20, end: 35.20, fn: ph("12b"), cap: cap(430, "Her gogo|didn't move."), cam: (u, x) => ({ z: 1.00 + 0.06 * x.K.lin(u / 1.0), cx: 540, cy: 960 }) });
-push({ id: "12c", at: 35.20, end: 36.00, fn: ph("12c"), cap: null, cam: () => ({ z: 1.00, cx: 440, cy: 1300 }) });
