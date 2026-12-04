@@ -167,6 +167,23 @@ writeFileSync(btr2, [JSON.stringify({ type: "user", message: { content: "TASK T1
 ok("hook binary: 5c builder agent writing NOTES.md denied", denied({ hook_event_name: "PreToolUse", tool_name: "Edit", agent_id: "a1", agent_type: "builder", transcript_path: btr2, cwd: hdir, tool_input: { file_path: join(hdir, "NOTES.md"), old_string: "a", new_string: "b" } }));
 ok("hook binary: fable agent may read a big lib whole", runHook({ hook_event_name: "PreToolUse", tool_name: "Read", agent_id: "a2", agent_type: "creative-director", transcript_path: btr2, cwd: hdir, tool_input: { file_path: big } }) === "");
 
+// 6/9. context-size.mjs at turn start: same text, HANDOFF.md at 200k, cost log line
+const csHook = new URL("../../.claude/hooks/context-size.mjs", import.meta.url).pathname;
+const logRoot = mkdtempSync(join(tmpdir(), "hooks-log-"));
+const turn = (cr, cc, session = "sess1", root = logRoot) => {
+  const f = join(dir, `cs-${session}-${cr}.jsonl`);
+  writeFileSync(f, JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 3, cache_read_input_tokens: cr, cache_creation_input_tokens: cc } } }) + "\n");
+  return execFileSync("node", [csHook], { input: JSON.stringify({ transcript_path: f, session_id: session }), encoding: "utf8", env: { ...process.env, COST_LOG_ROOT: root } });
+};
+ok("6 turn start: silent under 150k", turn(100000, 500) === "");
+ok("6 turn start: 150k text is the mid-turn text", turn(150000, 800).startsWith("CONTEXT 151k: finish the batch that is running, launch nothing new, push, write HANDOFF.md (docs/templates/HANDOFF.md, max 8 KB, overwrite)"));
+ok("6 turn start: 200k text points to HANDOFF.md", turn(205000, 800).includes("PAST THE 200k HAND-OVER LINE") && turn(205000, 800).includes("Write HANDOFF.md now (docs/templates/HANDOFF.md"));
+turn(60000, 70000);
+const logLines = readFileSync(join(logRoot, "cost/logs/sess1.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+ok("9 cost log: one line per turn {t, session, ctx, write}", logLines.length === 5 && logLines[0].session === "sess1" && logLines[0].ctx === 100503 && logLines[0].write === 500 && typeof logLines[0].t === "string");
+ok("9 cost log: a cold re-write has write > 50000", logLines[4].write === 70000 && logLines[4].write > 50000 && logLines[0].write <= 50000);
+ok("9 cost log: no log dir created when the root is absent, and never fails", turn(160000, 1, "sess2", join(logRoot, "missing")).startsWith("CONTEXT") && !existsSync(join(logRoot, "missing")));
+
 // agent-model.mjs: the right model per role
 const spawn = (subagent_type, model, prompt = "build shot 12") => ({ tool_name: "Agent", tool_input: { subagent_type, model, prompt } });
 ok("typed builder passes", modelVerdict(spawn("builder")) === null);
