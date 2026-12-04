@@ -21,3 +21,4 @@ the creature's hand. 3 shot 19: PROP_POP stone 51.32-52.07. + any F-CHECK FAIL i
 - X-P1: FACE_EDGE FAIL in shot 4b (precheck).
 - X-P3: FACE_EDGE FAIL in shot 29a; PROP_POP in 28a.
 - X-P2a (PART 8, owns tk-p2a.mjs; B-P2c done): 13a mitten hand target +12 px x to clear the lamp glass; shot 18 shoulder at the hem line y 60-120 (spec u 20 check) via arm length / placement.
+- X-P1b (PART 8, tk-p1a/p1b): shot 7 eyes not visible at 25.2 (vis .5 set); 6b leaves pop at 19.83 (WINDOW view ignores leaf-swing t) + raised arms cover her face; 4b marks colour (blue blobs) unchecked.
