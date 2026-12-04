@@ -1,5 +1,14 @@
 # NOTES: crime malloy (Iron Mike Malloy, Bronx 1933). Director working memory
 
+## STATE (build thread 4 report, 4 Dec 2026 ~16:05 Berlin; read this first)
+- Thread 4 "Build Malloy board and deliver" hit the 150k report line at the start (base context is large); this block is the hand-off source.
+- BOARD-CONTRACT.md (5b65da5) = the law: malloy.mjs infra + six part files malloy-p1a (S01-S10), p1b (S11-S21), p2a (S22-S31), p2b (S32-S40), p3a (S41-S50), p3b (S51a-S62); mal-still.mjs / mal-strip.mjs; MAL_PARTIAL=1 renders missing parts flat grey. Pattern = Changeling cg.mjs.
+- Voices: out/malloy/vo copied from the project folder (gitignored; copy again in a new container).
+- RUNNING in thread 4's container (builders commit locally; thread 4 pushes when they land): infra, p1a, p1b, p2a, p2b, p3b, p3a2, mix (malloy-mix.mjs -> out/malloy/mix.wav + project crime-malloy/sound/mix-v1.wav, library first via tools/sound/find.mjs). Sheets -> /mnt/project-files/videos/old-cartoon/crime-malloy/board/pXX-sheet-r0.jpg.
+- p3a builder 1 died at the 120k hook after 20 reads and wrote NO code (124k in 54 s): builder base context is big, so a brief must name exact slices and say "write early". Its findings are in the p3a2 brief: S44 = out sheet C4(t) with f = 54*u/1.5; S46 camera A12b = lib A12b46; bar dolly loses per-camera exposure (pass o.exposure); bowlerFlat has no crush (local helper); Mike on street via o.drawMikeAt(ctx), hh px ~ 0.47*ctx.k. Improvement-loop candidate: builder start context + 120k hook leaves ~40k of work.
+- Sol per part: asked Jonny in this thread 15:55 Berlin for "go sol for Malloy" (codex exec needs his go in the thread that starts the Remote Control; message_id = his reply). Pack = docs/templates/SOL-PROMPT.md filled per part + strips; workflow.md "The Sol check" lines 385-410.
+- NEXT: push builder commits -> per part armcheck/headcheck/precheck + strips -> Sol per part on the PC -> fix (same builder or a fresh one with the list) -> farm render (`node tools/svg2d/farm.mjs storyboards/series/crime/malloy/malloy.mjs --name malloy --extra out/malloy/vo`) -> `oldcel-finish.mjs --kit` -> mux mix.wav -> speed.mjs (1.08x) -> delivery (post pack: crime tags per posting.md, ledger row, loop) ; cover in its own short thread.
+
 ## STATE (build thread 3 report, 4 Dec 2026 ~15:55 Berlin; read this first)
 - Thread 3 "Board and render Malloy crime video" hit the 150k report line early (image reads); this block is the hand-off source.
 - OUT r4 f779c95: S44 slush = slushBank cloud-lobe banks (cream, ink), cobbles warm (road lum 40.9 = Sol), S34 twigs depth 3-4, far trees F G H, lamp foot in a mound; S34 lum 44.4 (Sol 46.2). Director: out set DONE for the Fable check (slush a bit sausage-like, sill snow reads as blocks: Fable may flag). Compares design/out-compare-S44-r4.jpg, -S34-r4.jpg (project files).
