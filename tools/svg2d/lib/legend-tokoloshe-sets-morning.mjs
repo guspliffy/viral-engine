@@ -76,7 +76,8 @@ function reed(b, t, w, i, seed, k) {
   const fam = [[M.nestReed1, M.nestReed1T], [M.nestReed2, M.nestReed2T], [M.nestReed3, M.nestReed3T]][i % 3], hw = w / 2;
   const at = (u, wv) => [lerp(b[0], t[0], u) + nx * hw * wv + (m[0] - (b[0] + t[0]) / 2) * 4 * u * (1 - u), lerp(b[1], t[1], u) + ny * hw * wv + (m[1] - (b[1] + t[1]) / 2) * 4 * u * (1 - u)], f2 = (a) => `${n(a[0])},${n(a[1])}`;
   const d = `M${f2(at(0, 1))} L${f2(at(0.5, 0.95))} Q${f2(at(0.86, 0.7))} ${f2(t)} Q${f2(at(0.86, -0.7))} ${f2(at(0.5, -0.95))} L${f2(at(0, -1))}Z`;
-  return `<path d="${d}" fill="${fam[0]}" stroke="${M.ink}" stroke-width="${n(Math.max(2, 0.12 * k))}" stroke-linejoin="round"/><path d="M${f2(at(0, 0.1))} L${f2(at(0.5, 0.15))} L${f2(at(0.9, 0))}" fill="none" stroke="${fam[1]}" stroke-width="${n(Math.max(1.5, w * 0.3))}" stroke-linecap="round"/>`;
+  // Fable 11: richer, yellower, wet (fill pulled toward the morning sun, a pale wet line down the lit edge)
+  return `<path d="${d}" fill="${mix(fam[0], M.mornSun, i % 3 === 2 ? 0.08 : 0.24)}" stroke="${M.ink}" stroke-width="${n(Math.max(2, 0.12 * k))}" stroke-linejoin="round"/><path d="M${f2(at(0, 0.1))} L${f2(at(0.5, 0.15))} L${f2(at(0.9, 0))}" fill="none" stroke="${fam[1]}" stroke-width="${n(Math.max(1.5, w * 0.3))}" stroke-linecap="round"/><path d="M${f2(at(0.05, -0.55))} L${f2(at(0.5, -0.6))} L${f2(at(0.8, -0.3))}" fill="none" stroke="${M.stoneMGlint}" stroke-width="${n(Math.max(1.2, w * 0.14))}" stroke-linecap="round" opacity=".55"/>`;
 }
 // lobed weed blade: a curved stem with 3 pairs of lobes
 function weed(b, ang, len, seed, k) {
@@ -104,7 +105,9 @@ function runoff(P, pts, k, seed, drop = 0) {   // a tapered ribbon (0.55 -> 1.5 
     S.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t * t * t))); }
   S.push(q[q.length - 1]);
   const ribbon = (w0, w1, dx = 0) => { const L = [], R = []; S.forEach((p, i) => { const a = S[Math.max(0, i - 1)], c = S[Math.min(S.length - 1, i + 1)], dx_ = c[0] - a[0], dy_ = c[1] - a[1], l = Math.hypot(dx_, dy_) || 1, w = lerp(w0, w1, i / (S.length - 1)) * k / 2; L.push([p[0] - dy_ / l * w + dx, p[1] + dx_ / l * w]); R.push([p[0] + dy_ / l * w + dx, p[1] - dx_ / l * w]); }); return D([...L, ...R.reverse()]); };
-  return `<path d="${ribbon(1.1, 2.1)}" fill="${M.stoneMRunoffT}" stroke="${M.ink}" stroke-width="2.5"/><path d="${ribbon(0.55, 1.5)}" fill="${M.stoneMRunoff}"/><path d="${ribbon(0.12, 0.3, -0.25 * k)}" fill="${M.stoneMGlint}" opacity=".7"/>`;
+  // Fable 11: a 4 px trickle at 40 % (it read as a ladle handle at 20 px solid) + a pale glint thread
+  const tw = 4 / k;
+  return `<path d="${ribbon(tw, tw)}" fill="${M.stoneMRunoff}" opacity=".4"/><path d="${ribbon(tw * 0.35, tw * 0.35, -0.12 * k)}" fill="${M.stoneMGlint}" opacity=".45"/>`;
 }
 PR.nest = (x, y, k, st = {}) => {
   const seed = st.seed ?? 12, sq = st.sq ?? 1, SS = st.stoneScale ?? 1, pull = st.pull ?? 0, drop = st.drop ?? 0, ox = -6 * pull, oy = 5 * pull * sq;
@@ -129,14 +132,14 @@ PR.nest = (x, y, k, st = {}) => {
     s += `<path d="${blobD(ell(c[0], c[1], r, r * 0.62, seed + i * 5, 8, 0.12))}" fill="${i % 2 ? M.nestRim : M.nestRimT}" stroke="${M.ink}" stroke-width="3"/>`; }
   const GAP = Math.PI / 2 + 0.05;   // runoff gap angle (down)
   const strips = [];
-  for (let i = 0; i < 36; i++) {
-    const a = (i + 0.5 + jit(seed + i, 0.35)) / 36 * Math.PI * 2, f = 0.4 + 0.58 * hash(seed + i * 3), base = [Math.cos(a) * 35 * f, Math.sin(a) * 18.7 * f], tang = a + Math.PI / 2 + jit(seed + i + 40, 1.0), L = 9 + 9 * hash(seed + i + 7), w = (1.0 + 1.5 * hash(seed + i + 11));
+  for (let i = 0; i < 84; i++) {
+    const a = (i + 0.5 + jit(seed + i, 0.35)) / 84 * Math.PI * 2, f = 0.3 + 0.7 * hash(seed + i * 3), base = [Math.cos(a) * 35 * f, Math.sin(a) * 18.7 * f], tang = a + Math.PI / 2 + jit(seed + i + 40, 1.0), L = 11 + 13 * hash(seed + i + 7), w = (1.2 + 1.8 * hash(seed + i + 11));
     if (Math.abs(((a - GAP + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.28) continue;
     strips.push({ a, i, b: P(base[0], base[1]), t: P(base[0] + Math.cos(tang) * L, base[1] + Math.sin(tang) * L * 0.62), w: w * k });
   }
   const drawStrips = (back) => strips.filter((r) => (Math.sin(r.a) < 0) === back).map((r) => reed(r.b, r.t, r.w, r.i, seed + r.i, k)).join("");
   s += drawStrips(true);
-  for (let i = 0; i < 8; i++) { const a = (i + 0.3) / 8 * Math.PI * 2 + 0.2, b = P(Math.cos(a) * 33, Math.sin(a) * 17); s += weed(b, a + Math.PI / 2 + jit(seed + 90 + i, 0.8), 7 + 4 * hash(seed + i), seed + 90 + i, k); }
+  for (let i = 0; i < 18; i++) { const a = (i + 0.3) / 18 * Math.PI * 2 + 0.2, b = P(Math.cos(a) * 33, Math.sin(a) * 17); s += weed(b, a + Math.PI / 2 + jit(seed + 90 + i, 0.8), 7 + 5 * hash(seed + i), seed + 90 + i, k); }
   // the stone + runoff
   const sx = 5.9, sy = 6.5, fx = P(sx, sy);
   if (st.stone !== false) {
@@ -210,8 +213,8 @@ VIEWS.NEST = (o) => {
   back += puddlesNest(220);
   back += TPR.mat(0, 0, 1, { quad: [[0, 1580], [250, 1690], [440, 1920], [0, 1920]], seed: 19 }).replaceAll(M.mat, M.mornMat).replaceAll(M.matT, M.mornMatT);
   front += nestNear(230);
-  if (o.broom) front += PR.broom(554 - 6 * pull * k, 981 + 5 * pull * k, 15, { seed: 14 });
-  front += PR.nest(cx, cy, k, { pull, drop, seed: 12, sq: 1, stoneScale: o.stoneScale ?? 1 });
+  if (o.broom) front += PR.broom(554 - 6 * pull * k, 981 + 5 * pull * k, o.broomK ?? 15, { seed: 14 });
+  front += PR.nest(cx, cy, k, { pull, drop, seed: 12, sq: 1, stoneScale: o.stoneScale ?? 4.6 });
   light += lampLight(175, 640, 1, 0.2, 31);
   light += sunPoly([[565, 835], [441, 903], [874, 1013], [1000, 952]], o.sun ?? 0.3, 233);
   light += LK.lightBlobs(700, 720, [330, 210], M.mornSun, [0.06, 0.05], 41, 0.9);
@@ -263,6 +266,7 @@ VIEWS.NEST_X = (o) => {   // k 48: the stone 336 x 264 px, base centre (540,1150
     if (top || i % 2) back += r;
   }
   for (let i = 0; i < 12; i++) back += water(120 + hash(seed + 200 + i) * 840, 260 + hash(seed + 210 + i) * 1500, 8 + 8 * hash(seed + i), 0.9);
+  light += LK.lightBlobs(560, 1000, [720, 470, 260], M.mornSun, [0.12, 0.1, 0.08], 305, 0.9);   // the door's morning on the dark hollow (keeps the cell above L 22)
   light += `<ellipse cx="${n(sx - 0.8 * k)}" cy="${n(sy - 4.3 * k)}" rx="${n(0.8 * k)}" ry="${n(0.2 * k)}" fill="${M.stoneMGlint}" opacity=".5" style="mix-blend-mode:screen"/>`;
   return { back, front: "", light, A: { stone: [sx, sy, k], stoneBox: [372, 886, 708, 1150], glint: [sx - 0.8 * k, sy - 4.3 * k], drop: [sx, sy] } };
 };

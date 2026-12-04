@@ -44,15 +44,25 @@ const clip = (id, box, body) => `<clipPath id="${id}"><rect x="${box[0]}" y="${b
 
 // ============================================================ the frames
 const FRAMES = {}, MX = Number(process.env.MX ?? 900);
-const nestFrame = () => tmView("NEST", {}, (r) => {
+// NEST (Fable 11): stone ~45 % of the width (TM stoneScale 4.6 default), Sol's broom drawn by the view at NK px per u, feet at NU px per u (look-5 feet are 25 % of the width)
+const NU = Number(process.env.NU ?? 22), NK = Number(process.env.NK ?? 22);
+const nestFrame = () => tmView("NEST", { broom: true, broomK: NK }, (r) => {
   const g = TP.girl({ light: "MORNING", t: T }), gp = TP.pose("girl", "bare_feet", T, {}), h = TP.gogo({ light: "MORNING", waist: 1, t: T }), hp = TP.pose("gogo", "stand", T, {});
-  return clip("cln1", [250, 600, 500, 960], TP.drawFigure(g, gp, { x: 374, y: 942, u: 15, owner: "girl-nest" })) + clip("cln2", [788, 0, 1080, 1000], TP.drawFigure(h, hp, { x: 934, y: 960, u: 15, owner: "gogo-nest" })); });
+  return clip("cln1", [200, 600, 540, 960], TP.drawFigure(g, gp, { x: 374, y: 942, u: NU, owner: "girl-nest" })) + clip("cln2", [700, 0, 1080, 1000], TP.drawFigure(h, hp, { x: 934, y: 960, u: NU, owner: "gogo-nest" })); });
 // ---- heroes
-FRAMES.hFrame0 = { label: "shot 1 FRAME0 NIGHT .45: girl asleep_foot curled on her bed (u 9.3), arm0 from the black", ref: "tokoloshe-look-2-frame0-r2.jpg", f: () => {
-  const r = lay(TS, "FRAME0"), GX = Number(process.env.GX ?? -100), GY = Number(process.env.GY ?? 769), GU = Number(process.env.GU ?? 9.3);
-  const G = () => girl("asleep_foot", "NIGHT", { x: GX, y: GY, u: GU, po: { k: 0, curl: 1 }, at: { flip: true } });
+FRAMES.hFrame0 = { label: "shot 1 FRAME0 NIGHT .45: girl asleep_foot curl 1 (u 9.3), head whole at (900,680), shin over the side rail, arm0 claws under the toes", ref: "tokoloshe-look-2-frame0-r2.jpg", f: () => {
+  // Fable 3: PLACED FROM THE POSE'S OWN JOINTS (TP.joints), never by eye: the figure is translated so the head centre lands at (HX,HY); the claws then
+  // hang CG px under the toe of the hanging foot on the same x (TC.handTip, arm0 st.still). ROT = a small turn of the whole figure on screen (default 0).
+  const r = lay(TS, "FRAME0"), GU = Number(process.env.GU ?? 9.3), HX = Number(process.env.HX ?? 900), HY = Number(process.env.HY ?? 680), ROT = Number(process.env.ROT ?? 0), CG = Number(process.env.CG ?? 45);
+  const ch = TP.girl({ light: "NIGHT", t: T }), p = TP.pose("girl", "asleep_foot", T, { k: 0, curl: 1 }), a0 = { u: GU, owner: "girl-asleep_foot", flip: true, rot: -90 + ROT };
+  const j0 = TP.joints(ch, p, { ...a0, x: 0, y: 0 }), at = { ...a0, x: HX - j0.Jp.head[0], y: HY - j0.Jp.head[1] };
+  const jj = TP.joints(ch, p, at), LG = jj.R.legs.R, toe = jj.R.px(LG.toe), heel = jj.R.px(LG.heel), sole = Math.max(toe[1], heel[1]);
+  const st = { k: 21, still: true }, t0 = TC.handTip({ x: 253, y: -296 }, { k: 21, rot: -62, spread: 0.5, curl: 0.3, th: 1 });
+  const ac = { x: toe[0] - t0[0], y: toe[1] + CG - t0[1] };
+  if (!process.env.QUIET) console.log(`frame0: head ${jj.Jp.head.map(Math.round)} ankleR ${jj.Jp.ankleR.map(Math.round)} toe ${toe.map(Math.round)} heel ${heel.map(Math.round)} sole y ${Math.round(sole)} claw tip ${Math.round(toe[0])},${Math.round(toe[1] + CG)} arm0 origin ${Math.round(ac.x)},${Math.round(ac.y)}`);
+  const G = () => TP.drawFigure(ch, p, at);
   // the blanket covers her curled upper leg; the hanging leg + foot are redrawn over the hem (clip below the mattress edge)
-  return page(r.back + r.moon + TC.arm0({ x: r.A.arm[0] + Number(process.env.ADX ?? -100), y: r.A.arm[1] + Number(process.env.ADY ?? 60) }, { k: 21 }, T) + G() + r.front + clip("clhang", [0, 960, 380, 1500], G()) + r.light + fin()); } };
+  return page(r.back + r.moon + TC.arm0(ac, st, T) + G() + r.front + clip("clhang", [0, 960, 1080, 1500], G()) + r.light + fin()); } };
 FRAMES.hHero = { label: "shot 17 HERO MOON .8: creature hiss 55 % (k 24, front); girl is behind the camera (her POV)", ref: "tokoloshe-look-3-hero-r2.jpg", f: () => {
   const r = lay(TG, "HERO"), HK = Number(process.env.HK ?? 24), HY = Number(process.env.HY ?? 1500), HV = process.env.HV ?? "front";
   return page(r.back + r.moon + TC.body("hiss", { x: 540, y: HY, k: HK, facing: -1, view: HV, wet: 1, mouth: 0.3 }, T) + r.front + r.light + fin()); } };
