@@ -34,6 +34,7 @@ export const MIKE_FACES = ["calm", "sleep", "sniff", "wake", "gulp", "beam", "si
 const D2R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u;
 const mixc = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
 const hashStr = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 997; };
+const PEAR = [[0.5, 0], [0.46, 0.2], [0.4, 0.29], [0.28, 0.375], [0.12, 0.43], [-0.05, 0.46], [-0.2, 0.47], [-0.33, 0.43], [-0.43, 0.33], [-0.485, 0.2], [-0.5, 0]];
 const poly = (pts) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
 const lerpP = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 const clipped = (id, pts, inner) => `<clipPath id="${id}"><path d="${poly(smooth(pts, true, 10))}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
@@ -49,21 +50,24 @@ function head(c, st) {
   const nodY = Math.sin((c.nod ?? 0) * D2R) * 0.22 * k, X = c.x, Y = c.y + nodY * 0.4, id = "mk" + String(c.owner).replace(/[^A-Za-z0-9]/g, "_");
   const sh = (pts, fill, w = ow, o = {}) => shape(pts, fill, { seed: seed0 + (o.seed ?? 0), w, col: INK, ...o });
   const ln = (pts, w = iw, o = {}) => ink(pts, { w, col: INK, seed: seed0 + 50, ...o });
-  // the skull is an ellipsoid 1.07 x 1.0 x 1.0 hh; a face point = longitude th (0 = straight ahead, + = HIS left), latitude v (hh above the head centre)
-  const Rv = (v) => 0.535 * Math.sqrt(Math.max(0, 1 - (v / 0.5) ** 2));
+  // r3: the head is a PEAR (fw = face width at the jowls = 0.94 hh): cranium 0.80 fw at the brow (v +0.28), widening to 1.0 fw at the jowls (v -0.2), a rounded chin at v -0.5.
+  // a face point = longitude th (0 = straight ahead, + = HIS left), latitude v (hh above the head centre); Rv(v) = the half width at that height
+  const Rv = (v) => { v = clamp(v, -0.5, 0.5); for (let i = 1; i < PEAR.length; i++) if (v >= PEAR[i][0]) { const a = PEAR[i - 1], b = PEAR[i], u = (v - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return 0; };
   const sp = (th, v, r = 0) => { const t = th * D2R + ψ; return [X + (Rv(v) + r) * Math.sin(t) * k, Y - v * k, Math.cos(t)]; };
   const fu = (u, v, r = 0) => sp(Math.asin(clamp(u / Math.max(0.05, Rv(v)), -1, 1)) / D2R, v, r);   // a face point by lateral offset u (hh)
   const vis = (p) => p[2] > 0.08, xy = (p) => [p[0], p[1]];
   // an item at lateral u: [near-side half-width factor, visible]
   const wf = (p) => Math.pow(Math.max(0.001, p[2]), 0.25);
-  const sil = { rx: Math.sqrt((0.535 * C) ** 2 + (0.5 * S) ** 2) * k, ry: 0.5 * k };
-  const skullPts = ell(X, Y, sil.rx, sil.ry, 22);
+  const sil = { rx: Math.sqrt((0.46 * C) ** 2 + (0.43 * S) ** 2) * k, ry: 0.5 * k };
+  const wid = Math.sqrt(C * C + 0.874 * S * S), skR = [], skL = [];
+  for (let i = 0; i <= 26; i++) { const v = 0.5 - i / 26, h = Rv(v) * wid * k; skR.push([X + h, Y - v * k]); skL.unshift([X - h, Y - v * k]); }
+  const skullPts = [...skR, ...skL.slice(1, -1)];
   const lift = face === "proud" ? 0.04 : 0, up = (v) => v + lift;
   let s = "";
   // ---- ears (round, at eye height): far ears behind the skull, a facing ear over it
   const ears = [];
   for (const sd of [1, -1]) {
-    const t = sd * 90 * D2R + ψ, f = Math.cos(t), ex = X + 0.565 * Math.sin(t) * k, ey = Y + 0.02 * k, rx = (0.045 + 0.075 * Math.abs(f)) * k, ry = 0.125 * k;
+    const t = sd * 90 * D2R + ψ, f = Math.cos(t), ex = X + (Rv(-0.22) + 0.02) * Math.sin(t) * k, ey = Y + 0.22 * k, rx = (0.035 + 0.06 * Math.abs(f)) * k, ry = 0.085 * k;   // r3: centred at mouth height, 0.18 fw tall
     if (f < -0.25 && Math.abs(Math.sin(t)) < 0.55) continue;   // wholly behind the skull
     ears.push({ over: f > 0.45, svg: sh(ell(ex, ey, rx, ry, 12), MIKE.skin, ow * 0.8, { seed: 5 + sd }) + (f > 0.45 ? ln([[ex - rx * 0.3, ey - ry * 0.4], [ex + rx * 0.25, ey], [ex - rx * 0.3, ey + ry * 0.45]], iw * 0.8) : "") });
   }
@@ -175,27 +179,43 @@ function head(c, st) {
     if (pts.length > 6) s += sh(pts, MIKE.tuft, iw, { seed: 70 });
     if (!st.hat) for (const sd of [1, -1]) { const q = fu(sd * 0.5, 0.05); if (q[2] > 0.1) s += sh(ell(q[0], q[1], 0.05 * k * wf(q), 0.12 * k, 8), MIKE.tuft, iw, { seed: 71 }); }
   }
-  // ---- the hat: dented dome 0.46 hh over the brim, short brim 1.25 hh wide, band; crushed = crown at 55 % with two crossed tape strips
+  // ---- r3 collar: a standing collar band over the chin (overlaps it 0.06 fw = 0.057 hh) and down over the neck, so no neck shows in front / 3/4 (not with the scarf B, not for E.noCollar)
+  if (!st.big && !E.noCollar) {
+    const cw = Math.sqrt(C * C + 0.8 * S * S), cp = (x, v) => [X + x * cw * k, Y - v * k], coatC = MIKE.coat;
+    // grey shirt under the chin (no bare neck), then two coat collar flaps whose inner ends overlap the chin 0.06 fw
+    s += shape([cp(-0.17, -0.485), cp(0.17, -0.485), cp(0.22, -0.7), cp(-0.22, -0.7)], MIKE.shirt, { line: false });
+    for (const sd of [-1, 1]) {
+      const fl = [[0.41, -0.33], [0.31, -0.395], [0.19, -0.43], [0.085, -0.445], [0.08, -0.56], [0.12, -0.665], [0.36, -0.66], [0.38, -0.5]].map(([x, v]) => cp(sd * x, v));
+      s += shape(fl, coatC, { seed: seed0 + 90 + sd, w: ow * 0.9, col: INK }) + clipped(id + "col" + sd, fl, shape([cp(sd * 0.2, -0.3), cp(sd * 0.5, -0.3), cp(sd * 0.5, -0.72), cp(sd * 0.1, -0.72)], sd > 0 ? MIKE.coatS : coatC, { line: false }));
+      s += ln([cp(sd * 0.33, -0.42), cp(sd * 0.2, -0.5), cp(sd * 0.13, -0.6)], iw * 0.8);
+    }
+  }
+  // ---- the hat (r3): brim 1.35 fw wide AT the brows, edges curled up 0.06 fw at the sides and dipped 0.04 fw at the front centre; crown 0.85 fw at the band narrowing to 0.70 fw, 0.45 fw high,
+  // centre dent and two front pinches (concave notches); band 0.10 fw dark. E.back 0..1 tips the hat back on the head (rides up, the brim opens).
   if (st.hat) {
-    const hx = X + (E.dx ?? 0), hy = Y + (E.dy ?? 0) + nodY * 0.6, vb = 0.34 + lift, crown = (st.crush ? 0.55 : 1) * 0.5, bt = 0.1;
-    const brim = [], ringA = (al, R, vOff = 0, ry = bt) => [hx + R * Math.sin(al + ψ) * k, hy - (vb + vOff) * k + (ry * Math.cos(al + ψ) - 0.03 * Math.cos(al)) * k];
-    for (let i = 0; i < 28; i++) { const al = i / 28 * 2 * Math.PI; brim.push(ringA(al, 0.58 + 0.07 * Math.max(0, Math.cos(al)) + 0.0)); }
+    const back = clamp(E.back ?? 0), hx = X + (E.dx ?? 0), hy = Y + (E.dy ?? 0) + nodY * 0.6 - back * 0.13 * k, vb = 0.30 + lift, bt = 0.1 * (1 - 2.2 * back), CH = 0.42 * (st.crush ? 0.62 : 1);
+    const feat = (al) => 0.056 * Math.sin(al) ** 2 - 0.0375 * Math.max(0, Math.cos(al)) ** 2;   // brim edge: up at the sides, down at the front centre (hh)
+    const ring = (al, R, ry, f = 1) => [hx + R * Math.sin(al + ψ) * k, hy - (vb + f * feat(al)) * k + ry * Math.cos(al + ψ) * k];
+    const brim = [];
+    for (let i = 0; i < 32; i++) { const al = i / 32 * 2 * Math.PI; brim.push(ring(al, 0.635 + 0.03 * Math.max(0, Math.cos(al)), bt)); }
     s += sh(brim, MIKE.hat, ow, { seed: 80 });
-    // brim underside shade (the screen right), one patch
-    s += clipped(id + "h1", brim, shape([[hx + 0.15 * k, hy - (vb + 0.15) * k], [hx + 0.8 * k, hy - (vb + 0.15) * k], [hx + 0.8 * k, hy - (vb - 0.2) * k], [hx + 0.1 * k, hy - (vb - 0.2) * k]], MIKE.hatS, { line: false }));
+    s += clipped(id + "h1", brim, shape([[hx + 0.15 * k, hy - (vb + 0.2) * k], [hx + 0.8 * k, hy - (vb + 0.2) * k], [hx + 0.8 * k, hy - (vb - 0.25) * k], [hx + 0.1 * k, hy - (vb - 0.25) * k]], MIKE.hatS, { line: false }));
     s += ink(smooth(brim, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 + 80 });
-    // crown: base ring radius 0.47, top ring radius 0.37, top squashed / dented
-    const base = [], topP = [];
-    for (let i = 0; i <= 14; i++) { const al = (-90 + 180 * i / 14) * D2R; base.push(ringA(al + ψ * 0, 0.47, 0, bt * 0.8)); }
-    // the visible crown outline: left side up, over the top, right side down, front lower curve along the brim
-    const L0 = [hx - 0.47 * k, hy - vb * k], R0 = [hx + 0.47 * k, hy - vb * k], topY = hy - (vb + crown) * k, rt = 0.3 * k * (st.crush ? 1.15 : 1);
-    const dent = (st.crush ? 0.1 : 0.085) * k, pdx = Math.sin(ψ) * 0.17 * k;   // pinched crown: a deep V between two soft lobes, the pinch moves to the front in profile
-    const crownPts = [L0, [hx - 0.465 * k, hy - (vb + crown * 0.4) * k], [hx - 0.4 * k, hy - (vb + crown * 0.82) * k], [hx - rt, topY + 0.035 * k], [hx - rt * 0.5 + pdx * 0.5, topY - 0.012 * k], [hx + pdx, topY + dent], [hx + rt * 0.5 + pdx * 0.5, topY - 0.012 * k], [hx + rt, topY + 0.035 * k + (st.crush ? 0.03 * k : 0)], [hx + 0.4 * k, hy - (vb + crown * 0.82) * k], [hx + 0.465 * k, hy - (vb + crown * 0.4) * k], R0, [hx + 0.2 * k, hy - (vb - 0.075) * k], [hx - 0.2 * k, hy - (vb - 0.075) * k]];
+    // crown outline in view coords: left side up, the top (two lobes and the centre dent), right side down, the front base curve along the brim
+    const topY = hy - (vb + CH) * k, by0 = hy - vb * k, dent = (st.crush ? 0.1 : 0.085) * k, pdx = Math.sin(ψ) * 0.17 * k;
+    const SIDE = [[0, 0.4], [0.22, 0.39], [0.4, 0.375], [0.55, 0.322], [0.7, 0.335], [0.88, 0.335]];   // [share of the crown height, half width hh]: the notch at 0.55 is the pinch
+    const lft = SIDE.map(([t, w]) => [hx - w * k, by0 - t * CH * k]), rgt = SIDE.map(([t, w]) => [hx + w * k, by0 - t * CH * k]).reverse();
+    const lobe = (sd) => [[sd * 0.315, 0.04], [sd * 0.23, 0.0], [sd * 0.12, 0.018]].map(([x, d]) => [hx + x * k + pdx * 0.4, topY + d * k + (st.crush && sd > 0 ? 0.03 * k : 0)]);
+    const frontC = []; for (let b = 75; b >= -75; b -= 15) frontC.push(ring(b * D2R - ψ, 0.4, bt * 0.8, 0));
+    const crownPts = [...lft, ...lobe(-1), [hx + pdx, topY + dent], ...lobe(1).reverse(), ...rgt, ...frontC];
     s += sh(crownPts, MIKE.hat, ow, { seed: 81 });
-    s += clipped(id + "h2", crownPts, shape([[hx + 0.3 * k, topY - 8], [hx + 0.7 * k, topY - 8], [hx + 0.7 * k, hy - (vb - 0.2) * k], [hx + 0.32 * k, hy - (vb - 0.2) * k]], MIKE.hatS, { line: false }) + ink([[hx + pdx, topY + dent], [hx + pdx - 0.02 * k + (st.crush ? 8 : 0), topY + dent + 0.17 * k * (st.crush ? 0.6 : 1)]], { w: iw * 1.2, col: INK, seed: seed0 + 82 }));
-    // band
-    const bandH = 0.075 * k;
-    s += clipped(id + "h3", crownPts, shape([[hx - 0.6 * k, hy - (vb + 0.065) * k - 4], [hx + 0.6 * k, hy - (vb + 0.065) * k - 4], [hx + 0.6 * k, hy - vb * k + 6], [hx - 0.6 * k, hy - vb * k + 6]], MIKE.band, { line: false }) + ink([[hx - 0.55 * k, hy - (vb + 0.07) * k], [hx, hy - (vb + 0.065) * k + 3], [hx + 0.55 * k, hy - (vb + 0.07) * k]], { w: iw * 0.8, col: INK, seed: seed0 + 83 }));
+    s += clipped(id + "h2", crownPts, shape([[hx + 0.3 * k, topY - 8], [hx + 0.7 * k, topY - 8], [hx + 0.7 * k, by0 + 0.2 * k], [hx + 0.32 * k, by0 + 0.2 * k]], MIKE.hatS, { line: false })
+      + ink([[hx + pdx, topY + dent], [hx + pdx - 0.015 * k, topY + dent + 0.17 * k * (st.crush ? 0.6 : 1)]], { w: iw * 1.2, col: INK, seed: seed0 + 82 })
+      + [-1, 1].map((sd) => ink([[hx + sd * 0.17 * C + pdx * 0.7, topY + 0.02 * k], [hx + sd * 0.105 * C + pdx * 0.9, topY + 0.11 * k], [hx + sd * 0.1 * C + pdx, topY + 0.2 * k * (st.crush ? 0.6 : 1)]], { w: iw, col: INK, seed: seed0 + 86 + sd })).join(""));
+    // band 0.10 fw = 0.094 hh, dark, following the brim's front curve
+    const bandB = [], bandT = []; for (let b = -100; b <= 100; b += 10) { bandB.push(ring(b * D2R - ψ, 0.43, bt * 0.8, 0)); bandT.push(ring(b * D2R - ψ, 0.43, bt * 0.8, 0)); }
+    const bandPoly = [...bandT.map((q) => [q[0], q[1] - 0.094 * k]), ...bandB.slice().reverse().map((q) => [q[0], q[1] + 0.03 * k])];
+    s += clipped(id + "h3", crownPts, shape(bandPoly, MIKE.band, { line: false }) + ink(bandT.map((q) => [q[0], q[1] - 0.094 * k]), { w: iw * 0.8, col: INK, seed: seed0 + 83 }));
     s += ink(smooth(crownPts, true), { closed: true, raw: true, w: ow, col: INK, seed: seed0 + 81 });
     if (st.tape) {
       const strip = (ang) => { const cx = hx + 0.02 * k, cy = topY + 0.12 * k, ca = Math.cos(ang), sa = Math.sin(ang), w = 0.07 * k, l = 0.55 * k; return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([x, y]) => [cx + x * ca - y * sa, cy + x * sa + y * ca]); };
@@ -249,14 +269,16 @@ function over(c, st) {
   const wid = (a, bel = 0) => { const e = Math.sqrt((a * cy) ** 2 + ((P.torsoDepth / 2 + 0.03) * sy) ** 2) * k, w2 = nearL ? [e * asy, e] : [e, e * asy]; if (bel) w2[sy > 0 ? 1 : 0] += bel * Math.abs(sy) * k; return w2; };   // [screen-left, screen-right] px; bel = belly in front (hh), side views only
   const rowAt = (ctr, R, a, dy = 0, bel = 0) => { const [l, r] = wid(a, bel), c0 = [ctr[0] + segU[0] * dy * k, ctr[1] + segU[1] * dy * k]; return [[c0[0] - R[0] * l, c0[1] - R[1] * l], [c0[0] + R[0] * r, c0[1] + R[1] * r]]; };
   const R2 = rt(segU), R1 = rt(segL), big = st.big ? 0.08 : 0, sw = P.sw;
-  const rows = [rowAt(J.chest, R2, 0.27, 0.27), rowAt(J.chest, R2, 0.43, 0.15), rowAt(J.chest, R2, sw + 0.08, 0.05), rowAt(J.chest, R2, sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, sw + 0.13 + big, 0, 0.13), rowAt(J.pelvis, R1, sw + 0.16 + big, 0, 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
+  // r3 (4 Dec): shoulder width 1.25 fw (half 0.5875 hh), hem 1.55 fw (half 0.7285 hh) at knee height, a belly 0.056 hh past the chest-to-hem line in side view (waist bel 0.10 against a line of 0.045); fw = 0.94 hh
+  const CW = st.big ? null : { r3: 0.53, r4: 0.5875, w: 0.63, p: 0.67, h: 0.7285, bw: 0.10, bp: 0.085 };
+  const rows = [rowAt(J.chest, R2, 0.27, 0.27), rowAt(J.chest, R2, 0.43, 0.15), rowAt(J.chest, R2, CW?.r3 ?? sw + 0.08, 0.05), rowAt(J.chest, R2, CW?.r4 ?? sw + 0.1 + big, 0.0, 0.03), rowAt(J.waist, R1, CW?.w ?? sw + 0.13 + big, 0, CW?.bw ?? 0.13), rowAt(J.pelvis, R1, CW?.p ?? sw + 0.16 + big, 0, CW?.bp ?? 0.11)];   // sloped shoulders (collar 0.27, 0.43, the joint), trapezoid to the hem, a belly at the front in profile
   // hem centre: straight under the pelvis (world vertical), or down the spine when the figure is rolled (bed)
   const rootY = c.pose?.root?.[1] ?? P.hip, rolled = !!(c.at?.rot), dd = (rootY - hemH) * k;
   // seated: the hem follows the thighs (blend to the knee line as the thighs come up)
   const thDown = Math.max(...["L", "R"].map((S_) => (J["knee" + S_][1] - J["hip" + S_][1]) / (Math.hypot(J["knee" + S_][0] - J["hip" + S_][0], J["knee" + S_][1] - J["hip" + S_][1]) || 1))), tSit = clamp((0.9 - thDown) / 0.5);
   const hc0 = rolled ? [J.pelvis[0] - segL[0] * dd, J.pelvis[1] - segL[1] * dd] : [J.pelvis[0], J.pelvis[1] + dd], kneeMid = [(J.kneeL[0] + J.kneeR[0]) / 2, (J.kneeL[1] + J.kneeR[1]) / 2 + 0.02 * k];
   const hc = lerpP(hc0, kneeMid, tSit);
-  const [hl_, hr_] = rowAt(hc, rolled ? R1 : [1, 0], sw + 0.18 + big, 0, 0.06).map((q) => q), shellPts = [];
+  const [hl_, hr_] = rowAt(hc, rolled ? R1 : [1, 0], CW?.h ?? sw + 0.18 + big, 0, 0.06).map((q) => q), shellPts = [];
   const L = rows.map((r) => r[0]), Rr = rows.map((r) => r[1]);
   shellPts.push(...L, [L[5][0] + (hl_[0] - L[5][0]) * 0.5, L[5][1] + (hl_[1] - L[5][1]) * 0.5], hl_, [hl_[0] + 0.02 * k, hl_[1] + 0.012 * k], [(hl_[0] + hr_[0]) / 2, (hl_[1] + hr_[1]) / 2 + 0.014 * k], [hr_[0] - 0.02 * k, hr_[1] + 0.012 * k], hr_, [Rr[5][0] + (hr_[0] - Rr[5][0]) * 0.5, Rr[5][1] + (hr_[1] - Rr[5][1]) * 0.5], ...Rr.slice().reverse());
   const shell = shellPts.map(xy);
@@ -273,9 +295,10 @@ function over(c, st) {
       under += sh(pts, MIKE.skin, ow * 0.8, { seed: 3 }) + clipped("op" + owner, pts, shape([[pts[1][0] - 0.05 * k, pts[0][1]], [pts[1][0] + 9, pts[0][1]], [pts[1][0] + 9, pts[3][1] + 9], [pts[1][0] - 0.05 * k, pts[3][1] + 9]], MIKE.skinS, { line: false }));
     } else {
       // shirt in the V (grey), then the wide notched lapels over it
-      const V = [fr(-0.17, shH + 0.04, 0.32), fr(0.17, shH + 0.04, 0.32), fr(0.02, wH + 0.12, 0.34)].map(xy);
+      // r3: the lapels reach 0.35 fw (0.33 hh) below the collar top (hC), the shirt V ends with them
+      const hC = shH + 0.27, hL = hC - 0.08, V = [fr(-0.14, hC, 0.32), fr(0.14, hC, 0.32), fr(0.02, hL - 0.33, 0.34)].map(xy);   // hL = the bottom of the drawn collar
       under += sh(V, MIKE.shirt, iw, { seed: 4 });
-      const lap = (sd) => [fr(sd * 0.16, shH + 0.06, 0.32), fr(sd * 0.36, shH - 0.02, 0.28), fr(sd * 0.3, shH - 0.12, 0.3), fr(sd * 0.4, shH - 0.2, 0.28), fr(sd * 0.15, wH + 0.0, 0.34), fr(sd * 0.025, wH + 0.12, 0.34)].map(xy);
+      const lap = (sd) => [fr(sd * 0.11, hC, 0.32), fr(sd * 0.3, hC - 0.02, 0.28), fr(sd * 0.39, hL - 0.03, 0.28), fr(sd * 0.33, hL - 0.08, 0.3), fr(sd * 0.4, hL - 0.17, 0.28), fr(sd * 0.15, hL - 0.33, 0.34), fr(sd * 0.03, hL - 0.28, 0.34)].map(xy);
       under += sh(lap(1), coatCol, iw * 1.1, { seed: 5 }) + sh(lap(-1), coatCol, iw * 1.1, { seed: 6 });
     }
     // seam line down the front edge (centre), from the waist to the hem
@@ -345,12 +368,12 @@ export function mikeSkin(o = {}) {
   const st = { big, hat: o.hat ?? costume !== "D", crush: costume === "C" || costume === "D" ? costume === "C" : false, tape: costume === "C", plaster: o.plaster ?? C, crutch: o.crutch ?? costume === "C", open: o.open ?? 0, frost: o.frost ?? 0 };
   return {
     skinCol: MIKE.skin, line: MIKE.ink, lineW: 6 / 164,
-    top: { col: big ? MIKE.coatB : MIKE.coat, sleeve: 1, taper: [1, 0.8, 0.62], cap: 0.3 },   // r2: the sleeve tapers to the cuff, a small shoulder cap (no puffed ball)
+    top: { col: big ? MIKE.coatB : MIKE.coat, sleeve: 1, taper: big ? [1, 0.8, 0.62] : [0.72, 0.78, 0.62], cap: big ? 0.3 : 0.25 },   // r2: the sleeve tapers to the cuff, a small shoulder cap (no puffed ball)
     bottom: { kind: "trousers", col: MIKE.trou },   // the coat is drawn whole by the over hook (the kit's skirt flares)
     shoe: { col: MIKE.boot, kind: "boot" },
     over: (c) => over(c, st),
     head: (c) => (big ? scarf(c) : "") + head(c, st),
-    hand: (c) => mitten({ ...c, skin: MIKE.skin, skinS: MIKE.skinS, line: MIKE.ink, w: Math.max(2, 5 * c.k / 164), glass: c.hand?.glass, bar: c.hand?.bar, k: c.k, holds: c.hand?.holds, reach: c.hand?.reach, touch: c.hand?.touch }),
+    hand: (c) => mitten({ ...c, thumbSep: true, flip: (/\.R$/.test(String(c.owner))) !== (Math.cos((c.ang ?? 0) * D2R) < -0.3), skin: MIKE.skin, skinS: MIKE.skinS, line: MIKE.ink, w: Math.max(2, 5 * c.k / 164), glass: c.hand?.glass, bar: c.hand?.bar, k: c.k, holds: c.hand?.holds, reach: c.hand?.reach, touch: c.hand?.touch }),
   };
 }
 export function mikeCh(costume = "A", o = {}) { return { name: "mike", prop: costume === "B" ? "mikeBig" : "mike", skin: mikeSkin({ ...o, costume }), look: "oldcel" }; }

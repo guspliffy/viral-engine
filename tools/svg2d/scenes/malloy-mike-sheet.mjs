@@ -18,7 +18,12 @@ const fig = (ch, pose, x, y, k, yaw = 0, extra = {}) => drawFigure(ch, pose, { x
 const sdw = (x, y, rx, k = 164) => `<ellipse cx="${x}" cy="${y + 4}" rx="${rx}" ry="${k * 0.06}" fill="#3A2416" opacity="0.38"/>`;
 const bust = (id, x0, y0, w, h, inner) => `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
 // the arms hang close to the coat: wrists 0.86 hh under the shoulders and a little forward, elbows pointing back (a builder setting for "relaxed hang", not a pose of the director's)
-const hang = (ch) => { const P = propOf(ch.prop), h = {}; for (const [S, sd] of [["L", 1], ["R", -1]]) h[S] = { at: [sd * (P.sw + 0.02), P.shoulder - 0.86, 0.06], elbow: [sd * (P.sw + 0.04), P.shoulder - 0.44, -0.2], pose: "relax" }; return h; };
+// r3 (4 Dec): the sleeves bend 10 deg at the elbow (upper arm 2 deg back, forearm 8 deg forward), the arm leans out a little so the hands clear the coat
+const hang = (ch) => {
+  const P = propOf(ch.prop), h = {}, nz = (v) => { const m = Math.hypot(...v); return v.map((q) => q / m); }, u = nz([0.015, -1, -0.05]), w = nz([0.045, -1, 0.12]);
+  for (const [S, sd] of [["L", 1], ["R", -1]]) { const e = [sd * (P.sw + u[0] * P.ua), P.shoulder + u[1] * P.ua, u[2] * P.ua]; h[S] = { at: [e[0] + sd * w[0] * P.fa, e[1] + w[1] * P.fa, e[2] + w[2] * P.fa], elbow: e, pose: "relax" }; }
+  return h;
+};
 const pose0 = (ch, o = {}) => ({ ...stand(0.4, { contra: 0 }, ch.prop), expr: "calm", hands: hang(ch), ...o });
 const poseGlass = (ch, expr, extra = {}) => { const p = pose0(ch, { expr }); return { ...p, hands: { ...p.hands, ...extra } }; };
 

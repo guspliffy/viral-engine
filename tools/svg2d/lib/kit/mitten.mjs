@@ -2,7 +2,7 @@
 // For the crime / oldcel look; a skin passes it as its `hand` hook:   hand: (c) => mitten({ ...c, skinCol, line, w })     (c = the hand ctx body.mjs gives the hook)
 //
 //   mitten({ x, y (the wrist, px), ang (deg, 0 = fingers up), scale (hand px / 280), pose, skin, owner, k (px per hh), line (ink colour), w (outer ink px),
-//            flip (mirror the thumb to the other side; default: owner ends with ".R"), glass: { w, h, fill, rim } | bar: { d, fill } (a prop IN the fist, drawn between palm and fingers) })
+//            thumbSep (5 Dec, Mike r3: the relax thumb splayed away from the palm with a clear gap), flip (mirror the thumb to the other side; default: owner ends with ".R"), glass: { w, h, fill, rim } | bar: { d, fill } (a prop IN the fist, drawn between palm and fingers) })
 //   poses: "relax" (hanging bean, thumb tucked) | "open" (flat bean, thumb out; "palm" = open) | "grip" (tumbler / apple / cards: fist, thumb across the front, hole at local 0,-120)
 //          | "hold" (fist round a bar or peg at local 0,-120; bar = { d, fill }) | "thumbup" (the hold fist, the thumb lobe straight up) | "point" (relax + one short index lobe)
 //          | "pinch" (relax, thumb tip meets a finger nub)      anything else = "relax"
@@ -23,6 +23,7 @@ const THUMB = {
   grip: [[-84, -30], [-130, -70], [-120, -128], [-70, -142], [-24, -138], [-30, -104], [-64, -90], [-70, -50]],
   thumbup: [[-96, -120], [-110, -200], [-96, -296], [-56, -304], [-34, -270], [-44, -190], [-40, -130]],
 };
+const THUMB_SEP = { relax: [[-92, -50], [-150, -66], [-206, -116], [-214, -176], [-178, -198], [-146, -154], [-106, -108]] };
 export function mitten(o = {}) {
   const pose = MITT_TIP[o.pose] ? o.pose : o.pose === "palm" ? "open" : "relax", k = o.scale ?? 1, skin = o.skin ?? o.skinCol ?? "#E78772", skinS = o.skinS ?? mixc(skin, "#3a1a10", 0.25);
   const line = o.line ?? PAL.ink, w = o.w ?? 4.2, owner = o.owner ?? "mitt", flip = (o.flip ?? /\.R$/.test(String(owner))) ? -1 : 1, a = (o.ang ?? 0) * D2R, ca = Math.cos(a), sa = Math.sin(a);
@@ -48,7 +49,8 @@ export function mitten(o = {}) {
     const top = pose === "grip" && g ? -92 : -176;   // a glass in the fist: the fingers wrap only its lower part
     s += sh([[-90, -46], [-96, (top + -46) / 2 - 10], [-72, top + 14], [-20, top], [40, top], [88, top + 24], [100, (top + -46) / 2], [88, -44], [40, -24], [-20, -22]], skin, iw);
   }
-  if (THUMB[pose]) s += sh(THUMB[pose], skin, iw);
+  const thumb = o.thumbSep && THUMB_SEP[pose] ? THUMB_SEP[pose] : THUMB[pose];
+  if (thumb) s += sh(thumb, skin, iw);
   const tip = T([0, -(MITT_TIP[pose])]), gp = T([0, -120]);
   logHand({ owner, wrist: [o.x ?? 0, o.y ?? 0], tip, grip: gp, pose: o.pose ?? "open", headH: o.k ?? null, holds: o.holds, reach: o.reach, touch: o.touch, cover: o.cover });
   return s;
