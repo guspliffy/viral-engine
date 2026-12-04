@@ -40,6 +40,15 @@ function armAt(x, y, dir, o = {}) {
   s += mitten({ x, y, ang: dir, scale: o.scale ?? 0.8, pose: o.pose ?? "open", skin: CAST.skin, skinS: CAST.skinS, line: INK, w: 6, owner: o.owner ?? "arm.R", glass: o.glass, hand: undefined });
   return s;
 }
+// Fix B6 item 5: an arm with an elbow (upper arm S -> E, round elbow, forearm E -> W via armAt): wrist W, forearm dir (deg, 0 = up, 180 = down), forearm length lf,
+// the upper arm leaves the elbow along (ux, uy) for lu px (off-screen).
+function armElbow(W, dir, lf, ux, uy, lu, o = {}) {
+  const a = dir * Math.PI / 180, E = [W[0] - Math.sin(a) * lf, W[1] + Math.cos(a) * lf], w = o.w ?? 70, m = Math.hypot(ux, uy), S = [E[0] + ux / m * lu, E[1] + uy / m * lu];
+  const nx = -uy / m, ny = ux / m, sl = o.sleeve ?? CAST.sleeveT;
+  let g = shape([[E[0] + nx * w * 0.5, E[1] + ny * w * 0.5], [S[0] + nx * w * 0.62, S[1] + ny * w * 0.62], [S[0] - nx * w * 0.62, S[1] - ny * w * 0.62], [E[0] - nx * w * 0.5, E[1] - ny * w * 0.5]], sl, { w: 6, col: INK, seed: 5 });
+  g += `<circle cx="${n(E[0])}" cy="${n(E[1])}" r="${n(w * 0.56)}" fill="${sl}" stroke="${INK}" stroke-width="6"/>`;
+  return g + armAt(W[0], W[1], dir, { ...o, len: lf + 10 });
+}
 // A kit figure placed by its head pixel (hx, hy); k px per hh.
 function headFig(ch, pose, hx, hy, k, yaw, owner) {
   const J = joints(ch, pose, { x: 0, y: 0, k, yaw, owner }).Jp.head;
@@ -174,12 +183,19 @@ shots.push({
     const r = ramp(u, 0.63, 1.1), hw = 44, sh = BB - 237;
     const arms = [
       { to: [BX - hw - 199, BB - 105], from: [BX - 1100, BB], dir: 90, sleeve: CAST.sleeveT, cuffCol: CAST.cream, o: "tonyS13.R" },      // Tony: left edge, cream cuff
-      { to: [BX - 72, sh + 44 - 194], from: [BX - 72 - 520, sh + 44 - 194 - 1100], dir: 155, sleeve: CAST.jacket, cuffCol: CAST.jacketS, o: "redS13.L" },            // Red: top edge, tan cuff
+      { red: true, o: "redS13.L" },   // Red: from the top, bent at the elbow (below)
       { to: [BX + hw + 199, BB - 110], from: [BX + 1100, BB + 100], dir: 270, sleeve: CAST.utCoat, cuffCol: "#14100E", o: "utS13.L" },    // Undertaker: right edge, black cuff
       { to: [BX + 35, BB + 197], from: [BX + 120, BB + 1400], dir: 0, sleeve: CAST.frCoat, cuffCol: CAST.apron, o: "fruitS13.R" },       // Fruit: bottom edge, apron edge
     ];
     arms.forEach((a) => {
-      const e = E(r), wx = mix(a.from[0], a.to[0], e), wy = mix(a.from[1], a.to[1], e);
+      const e = E(r);
+      if (a.red) {   // Red: forearm dir 170 (tip on the bottle top), elbow trails up-left, upper arm off-screen
+        const tip = [BX + 18, sh + 44], Wt = [tip[0] - 0.17 * 214, tip[1] - 0.985 * 214], Wf = [Wt[0] - 380, Wt[1] - 1000];
+        const W = [mix(Wf[0], Wt[0], e), mix(Wf[1], Wt[1], e)], dir = mix(140, 170, e);
+        s += armElbow(W, dir, 330, -450, -330, 560, { pose: "open", owner: a.o, sleeve: CAST.jacket, cuffCol: CAST.jacketS, w: 56, scale: 0.65 });
+        return;
+      }
+      const wx = mix(a.from[0], a.to[0], e), wy = mix(a.from[1], a.to[1], e);
       s += armAt(wx, wy, a.dir, { pose: "open", owner: a.o, sleeve: a.sleeve, cuffCol: a.cuffCol, w: 56, scale: 0.65 });
     });
     // Fruit Man's apple in the other hand (bottom right)
