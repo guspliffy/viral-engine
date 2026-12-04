@@ -34,3 +34,22 @@ Scope: items 1 and 2 only (+ the sheet for them). Items 3-5 go to round 3.
 - Hands = fans: 3 hooked lobes + thumb + one web polygon with 2 notches. vis stages: glints < .2, dark silhouette .2-.55, colour > .55.
 - M has no eye-core / tongue key: use M.teeth and mixes of M keys (no new hex).
 - Write the file within your first 40k tokens; commit after each item; push: git -c push.negotiate=true push origin legend-tokoloshe.
+
+## ROUND 4 (Opus, part 5; r3 at d6c9fe1 got the silhouette, mane, teeth and gape close to Sol but ended at 172k without a report)
+Director's read of r3 vs ref/tokoloshe-look-1-creature-r2.jpg: body = flat boxy planes, limbs = sticks with round joint caps, big
+yellow disc eyes (reads cute), mane only at the neck, no ribs / blotches / drips / gill frill, front view robotic. Same API, same files.
+Scope: THREE items, nothing else. Commit + push after EACH item (git -c push.negotiate=true push origin legend-tokoloshe).
+1. BODY SKIN + SHAPE (side, q3, front, back + the head close cells): organic curved eel body (spine arch, belly sag, flank tapering
+   into the tail, no straight-edged planes); 6-8 rib arcs on the flank; seeded dark purple blotches (LK.M creature keys); the rotted
+   flank patch pink with 3-5 holes as in Sol; the black spike mane runs the WHOLE spine from the skull to the hip (weed strands hang
+   from it); a pink fin frill behind the jaw hinge; 8+ drips (belly, jaw, elbows, tail) at vis > .55. Snout long and slender, needle
+   teeth along the WHOLE mouth line, overbite. EYES in full-figure + head cells: small, a thin pale ring round a pinpoint black pupil
+   (Sol); the glinting discs of shots 2, 7, 27 (dark) stay as specced.
+2. LIMBS: muscular, thick upper arm/thigh tapering to wrist/ankle, outline drawn as one curved path per segment pair, NO joint caps,
+   NO sticks. Elbows and knees bend out like a crocodile's (front view: elbows wide, shoulders hunched high, head hanging low between
+   them, which kills the robotic read). Feet = splayed webbed fans like the hands (3 hooked black toes + web), planted flat.
+3. RE-RENDER both sheets; walk every pose cell (half-size preview, never full size) and fix only cells the new body broke (limbs
+   detached, pose unreadable). Hero cell still measures 55 %, claws 3 + thumb everywhere.
+Budget: write code by your 30k; never read the lib whole (grep -n + sed -n ranges); stop at 150k and report anyway.
+REPORT: append 10-15 lines under "## STATE part 5" in NOTES.md (commit hash per item, what is still off) and push. That report is
+mandatory even if items are unfinished.
