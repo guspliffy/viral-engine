@@ -4,3 +4,4 @@
 - p1a-1 1de57aa + 401cba7: items 1-3, 5 PASS (S03 reframe 1.3x + Mike on stool, spill under glass, stream retracts); 4 caption cap.y 220 PASS, MINOR OPEN 2.3-2.55 touches top card players.
 - p2a-2 b0374a5 + 01d84d1: items 1-5 PASS (S25 cuffs + sleeves, S26/S27 bitten sandwich, S27 Tony seated, Mike clipped at bar far edge). Director: S27 sandwich set down at 54.40 accepted.
 - p2b-1 cc35a8c: items 1-5 PASS (S33 arms hold release pose, one bucket, shirt V matches S32, splash fades + wet patch, S35 neck/collar).
+- p1a-3 302dfc9: items 1-5 PASS (S09 Tony 290 px behind counter, S10 Mike 835,800 + Tony in frame, seam = barSet 1080 vignette widened, Fruit Man standing, S08 coins slide from box). armcheck 82 findings in 32 shots (board-wide; thread 7 reads).
