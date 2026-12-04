@@ -26,6 +26,8 @@
   (node tools/svg2d/farm.mjs <board> --name tokoloshe) at 1x + speed.mjs 1.08x, then delivery: folklore post pack (folklore tags,
   one subtitled version only), improvement loop (docs/rules/workflow.md: ledger row, verdict, one fix PR waiting "add them"); covers
   in a separate short thread. Voices: copy project files videos/folklore-legend/tokoloshe/voice/ into out/legend-tokoloshe/voice/.
+  RULING after F1/F3 reports: FABLE item 4 colours = mixes of existing LK.M keys, no new hex (T4 rule). Still open for part 6: F1 items
+  4 + 10, F3 items 3 (needs F2's hanging-leg curl toward the head) + 12; spec-B trims + L24 at 68.25 (Jonny listens once).
   Lesson: the Fable creative-director agent has no shell: make previews before launching it and commit its file yourself.
 - ROOT BUG found + fixed: LK.clamp takes ONE argument (0..1). The r3 creature lib called clamp(v, lo, hi), so every secAt() collapsed to the neck
   (mane, ribs, blotches, rotted patch all piled on the shoulders) and the ink width was capped at 1 px. A local 3-argument clamp now sits in TC.
