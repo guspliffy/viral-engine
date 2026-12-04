@@ -5,8 +5,11 @@ TASK T<id>: <one-line goal>
 WHY: <what the viewer should get from this shot / prop / set>
 DESIGN: BOARD §<n> (<path to BOARD.md>); panels <n> (<board.png>); Jonny's brief <path>
 RULES: docs/rules/<file>.md (only the ones this task needs)
-READ: <files>; nothing else unless blocked
+READ: <brief, the findings file, spec lines a-b, one working example lines a-b>; nothing else whole. Code files over
+  300 lines only as grep -n + <= 60-line slices (the hook refuses whole reads); no images unless named here
+WRITE FIRST: first Write/Edit of an OWN file within ~10 tool calls; reads stop after 12 with nothing written
 OWN: <files to create or change>; touch nothing else
+COMMIT: after the first write and each item: `git add <own>` then `git commit -m "wip T<id>" -- <own>`; never push
 CONTRACT: <prop/env ids, sizes from the staging proof, their API; what the director wires into the generator>
 MACHINE: <"yours for layout/preflight/render" or "no layout or render: benches only">
 DONE WHEN:
@@ -23,4 +26,7 @@ DONE WHEN:
 OUT OF SCOPE: <tempting extras to skip: new moves, engine changes, renders>
 ```
 
-Report back: STATUS / FILES / CHECKS / ASSUMPTIONS / NOTES, at most 150 words (`.claude/agents/builder.md`).
+Size: 2-4 shots or at most 5 items, so the job fits under 80k. A builder before this one stopped with items left?
+Paste its LEARNED bullets into the findings file and READ that instead of the libs.
+
+Report back: STATUS / FILES / CHECKS / ASSUMPTIONS / NOTES / COMMITS / LEARNED, at most 150 words (`.claude/agents/builder.md`).

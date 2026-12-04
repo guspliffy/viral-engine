@@ -10,7 +10,15 @@ tools: Read, Edit, Write, Bash, Glob, Grep
 
 You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has the commands and the rules.
 
-- Read only what READ lists, plus CLAUDE.md and the `docs/rules/` file the brief names. Grep, then line ranges.
+- WRITE FIRST, READ SLICES (4 Dec 2026, `docs/rules/cost.md` "Write first, read slices, small images"; the hook
+  enforces it): read only what READ lists (brief, findings file, your spec lines, one example), never a whole code
+  file over 300 lines (grep -n, then <= 60 lines around the hit; to change a big file, cp it and edit in place), no
+  reference images unless the brief names one. Your first Write/Edit of an OWN file comes within your first ~10 tool
+  calls; after 12 read calls with nothing written, reads are refused until you write. A lib gap = a local helper in
+  your file + one line in your report, not more reading.
+- COMMIT, NEVER LOSE: after your first write and after each item, commit only your OWN files, as two plain calls:
+  `git add <own files>` then `git commit -m "wip <task>" -- <own files>` (path-limited, safe in a shared checkout).
+  Never push (the director pushes).
 - Change only the OWN files. If another file must change (a shared lib, `stage.js`, the `props3d.js` registry, a
   template) or a design decision is missing, stop and report BLOCKED with the question.
 - Since 2 Dec 2026 (trial, `docs/rules/cost.md`) you write the board and the clip code too, but only from the
@@ -46,16 +54,17 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   `run_in_background: true`; check it in steps of at most 270 s (`timeout 270 bash -c 'until <done>; do sleep 15; done'`).
   A longer foreground wait lets your 5-min cache expire and the next step re-writes your whole context; the
   `no-long-wait` hook refuses it.
-- Context cap: when the agent-context note says you passed 120k, finish the item you are on and report (each item
-  PASS or OPEN, how far you got). The director gives the rest to a fresh builder with your report.
-  At 160k every tool call is denied except a plain `git add`/`git commit` (cost.md "Make the caps real"): commit,
-  then answer with the report.
-- Images: open each sheet or strip once per batch; after a fix, open only the sheet of the item that changed.
+- Context lines: at 80k commit what you have (nothing written yet: write now). At 120k no more reads: write the item
+  you are on from what you know, commit, then report with 3-6 LEARNED bullets (names, line numbers, numbers) that
+  the director pastes into the findings file, so the next builder writes at once. Never stop with nothing written.
+  At 160k every tool call is denied except a plain `git add`/`git commit` (cost.md "Make the caps real").
+- Images: open each sheet or strip once per batch, as a preview (long edge <= 1200 px; bigger is refused: `node
+  tools/preview.mjs <img> --max 1200`, or crop the one cell); after a fix, open only the sheet of the item that changed.
 - Fix lists (Changeling, 4 Dec 2026): after each item, `node tools/svg2d/solcheck.mjs <list.md> --board <board.mjs> <dir>
   --before <the draft Sol saw> --only <n>` and open that one sheet (WAS row over NOW row, NOW from your edit). PASS only
   when the NOW row shows the fix in every frame; else OPEN. The report lists each item with its sheet path.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.
-- Don't refactor, rename or "improve" anything outside the brief. Don't commit or push.
+- Don't refactor, rename or "improve" anything outside the brief. Commit only your OWN files; never push.
 
 Report, at most 150 words, no code:
 
@@ -65,6 +74,8 @@ FILES: <paths>
 CHECKS: <command -> last lines>; contact sheet: <path>
 ASSUMPTIONS: <each one>
 NOTES: <risks, follow-ups>
+COMMITS: <wip commit hashes; anything uncommitted>
+LEARNED: <only when items are left: 3-6 bullets for the findings file>
 ```
 
 Fixes arrive as a numbered list in a follow-up message while your context is under ~120k and was used in the

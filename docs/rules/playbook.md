@@ -1,7 +1,7 @@
 # Video playbook
 
 **How to use**
-1. A video thread reads this file plus the phase card for its current phase (`docs/rules/cost.md`, "Phase cards"); nothing else at the start.
+1. A video's first thread reads section 0 of this file (grep -n, then that range) plus the phase card for its phase (`docs/rules/cost.md`, "Phase cards"); a later thread of the same video reads only the top STATE block of its `NOTES.md` (under 8 KB) and its phase card row. Nothing else whole at the start; whole reads over 12 KB are refused (`cost.md` "Write first, read slices, small images").
 2. Read section 0 always, then only your phase's section.
 3. The detailed rule files stay as reference: open one only at the section a line names, when a step needs the detail.
 4. Brackets: source; status (IN FORCE, or ON TRIAL since <date>: what judges it). "(memory only)" = Jonny decided it, no repo file has it.

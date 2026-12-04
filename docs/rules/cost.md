@@ -295,6 +295,43 @@ and ran on to 194-220k. Waking a finished 260-300k delivery thread for a cover c
 
 Judge on the next video: thread end sizes (target under 200k), builder end sizes (under 165k), cost per thread.
 
+## Write first, read slices, small images (4 Dec 2026 read of Tokoloshe + Malloy; ON TRIAL)
+
+Jonny, 4 Dec: builders paid for and wrote nothing is "unacceptable"; "all of our fixes made the videos even more
+expensive". Measured (get_session `cost_usd`, agents included, 16:00 Berlin, both unfinished): Tokoloshe $72.4 in 8
+threads, Malloy $95.3 in 7 threads, at the board stage; Adze and Changeling were $91-94 delivered in 4 threads.
+Report: `/mnt/project-files/cost/report-2026-12-04-tokoloshe-malloy-waste.md`. Why the 4 Dec caps backfired:
+
+- **The 120k note killed builders mid-read.** It said "finish the item, then report"; 11 builders (Malloy 5 board +
+  1 mix, Tokoloshe T3, T4 r1, T2a r1, T3a r1 and more) were still reading whole libs (an 80 KB people lib, sheet
+  scenes, full-size refs) and handed back nothing, and briefs said "do not commit". The caps were right; there was
+  nothing that made the builder write before it.
+- **Threads start at 97-140k.** A new thread read `playbook.md`, `cost.md` and a 26-32 KB `NOTES.md` whole (all old
+  STATE parts) before its first step, so the 150k/200k lines left ~60-100k of work and the video took twice the threads.
+- **Full-size images stay in the director's context** and are re-read on every later step.
+
+The rules (`.claude/hooks/agent-context.mjs` enforces them; `tools/hooks/selftest.mjs`):
+1. **Write first.** A builder's first Write/Edit of its own file comes within ~10 tool calls; after 12 read calls with
+   nothing written its reads are refused until it writes (escape `read-ok:` in the prompt). Briefs are 2-4 shots or
+   at most 5 items, so a job fits under 80k (`docs/templates/BRIEF.md`).
+2. **Commit, never lose.** Builders commit only their own files after the first write and after each item
+   (`git add <own>`, then `git commit -m "wip <task>" -- <own>`); never push. At 80k the hook says commit now; at
+   120k: no more reads, write the item, commit, report with LEARNED bullets that go into the findings file, so the
+   next builder writes at once.
+3. **Slice reads, thread and agents.** No whole Read of a code file over 300 lines or of any text file over 12 KB:
+   grep -n, then offset + limit. A new thread reads only the top STATE block of `NOTES.md` (keep it under 8 KB; older
+   parts stay below it, unread) and its phase card row, not `playbook.md` or `cost.md` whole. Target: a thread's
+   first reply under ~60k.
+4. **Small images.** Any Read of an image whose long edge is over 1200 px is refused with the shrink command
+   (`node tools/preview.mjs <img> --max 1200`); for detail, crop the one cell. One compare sheet per fix round, not
+   per item; builders report each item PASS/OPEN in text and the director opens only the OPEN ones.
+   Other options weighed: a Sonnet checker that looks and returns text (saves more Opus context, but misses glitches
+   Jonny then finds; +~10k per check), 512 px sheets (too small for hands and faces), computed checks only
+   (luminance, size, position already exist in precheck; they don't see a wrong pose).
+
+Judge on the next two videos: no builder ends without a commit, thread first replies under ~60k, threads per video
+4-5, cost per video at or below Adze/Changeling ($91-94).
+
 ## The trial
 
 - Starts with the next new video; the five running on 2 Dec (Mano Peluda, Bloody Mary, Aufhocker, Villisca, Setagaya)
