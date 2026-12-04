@@ -1,5 +1,17 @@
 # NOTES: crime malloy (Iron Mike Malloy, Bronx 1933). Director working memory
 
+## STATE (build thread 6 report, 4 Dec 2026 ~16:40 Berlin; read this first)
+- Thread 6 "Fix and render Malloy video" hit the 200k hand-over line during the fix round; this block is the hand-off source. Start: `bash tools/setup/cloud-setup.sh`, copy vo (`cp /mnt/project-files/videos/old-cartoon/crime-malloy/vo/* out/malloy/vo/`).
+- MKCAM DECISION: shared oldcel3d mkCam stays (folklore + Fable-checked bar sheets use it). Builders trust the RENDERED set, not spec px; no new flipX; p3b-1 keeps its local flip. FIX-B6.md (fix brief + director decisions 1-6).
+- CAPTIONS FIXED by the director (0bc2942): malloy.mjs matches a shot's cap to the line whose text holds it (S11 = L08), joins all caps of a line (L29 shows "Time was nearly up."), lines.json capitals (Ahh. Another one, Tony! / Evenin', lads! The usual! / ...the usual, Tony.). Whole caption track checked 0-120.8 s: every line shows.
+- SOL R1 DONE (Jonny's "go sol", RC on PC 6JGB9, no refusals): 92 items, 14 BLOCKING. Answers on the PC: D:\viral engine\codex-image-trial\out\sol-malloy-r1\answer-p1a..p3b.md. Pack branch tmp-sol-malloy-r1 (delete when done).
+- FIX ROUND: FIX-B6-ITEMS.md = 5 items per slice (Sol + BOARD-OPEN-B5), 18 Sonnet fix builders launched ~16:30 Berlin in thread 6's container, path-limited local commits; thread 6 pushes them as they land. Strips per fixed shot: /mnt/project-files/videos/old-cartoon/crime-malloy/board/fix6-<id>.jpg.
+  - p3a DONE 960d345: S41 one arm takes the cash, S43 cab front + impact frames, S44 beams fade with the cab: PASS; S42 mirror left as rendered (OPEN, needs lib). Learned: street() ignores noCabBody; headBeams lit polys must be dropped by hand; 6 fps strips miss impacts (render single frames).
+  - Other 17 slices: read `git log --oneline 065fda4..origin/crime-malloy` (wip/fix commits per slice) and the fix6-*.jpg strips; a slice whose builder died keeps its OPEN items in FIX-B6-ITEMS.md.
+- Not done: Sol items beyond 5 per slice stay OPEN (cost first, Jonny); no Sol r2 (draft = final rule).
+- NEXT (build thread 7): (1) git pull; check every slice has a fix commit, quick whole-board stills sheet at half size (one image read); (2) mix: thread 4 ("Build Malloy board and deliver") generates music + sfx per SOUND.md; once mal-* assets are pushed, ONE lean mix builder for malloy-mix.mjs -> out/malloy/mix.wav; (3) farm render `node tools/svg2d/farm.mjs storyboards/series/crime/malloy/malloy.mjs --name malloy --extra out/malloy/vo` -> `node tools/svg2d/oldcel-finish.mjs in out --kit` -> mux mix -> `node tools/svg2d/speed.mjs` (1.08x) -> precheck over the whole film; (4) delivery: crime post pack per docs/rules/posting.md, ledger row + loop (docs/rules/workflow.md); cover in its own short thread.
+- COST: thread 6 = 1 Opus director to 200k + 18 Sonnet builders (p3a used 58k, 26 calls, 4 min). LOOP CANDIDATE: director base context again large (memory index + project instructions); the hand-over line came after ~40 tool calls.
+
 ## STATE (build thread 5 report, 4 Dec 2026 ~16:10 Berlin; read this first)
 - Thread 5 "Write Malloy board parts" hit the 150k report line early (base context is big again); this block is the hand-off source.
 - Board is now built from SLICES: malloy-p1a/p1b/p2a/p2b/p3b.mjs each assemble malloy-<part>-1..3.mjs (guarded imports); malloy-p3a.mjs keeps S41-S45 (fixed S41-S43 eeeb6a8) and imports malloy-p3a-2 (S46-S48) + malloy-p3a-3 (S49-S51a, one take with S50); malloy-p3b-1 starts at S51b. Brief = BRIEF-BUILD5.md.
