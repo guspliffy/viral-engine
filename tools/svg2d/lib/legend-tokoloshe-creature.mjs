@@ -493,13 +493,13 @@ function figure(pose, o, t) {
     for (let i = 0; i < 7; i++) { const u = 2.4 + i * 0.36, s = secAt(all, u), angs = [0.85, 0.4, -0.05, -0.45, -0.75].map((a, j) => a + (j - 2) * 0.04 * i), sideA = nearZ > 0 ? 1 : -1;
       const pts = angs.map((a) => cam.P(secPt(s, sideA > 0 ? a : Math.PI - a, 1.0)).slice(0, 2)), bpts = angs.map((a) => cam.P(secPt({ ...s, c: a3(s.c, m3(s.tan, 0.7)) }, sideA > 0 ? a : Math.PI - a, 1.0)).slice(0, 2));
       e += lineS(pts, M.heroShade, K * (0.7 - i * 0.04), { a: 0.9 }) + lineS(bpts.slice(0, 4), mix(C("slate"), M.moonCut, 0.25), K * 0.3, { a: 0.55 }); }
-    // the rotted flank patch on the LEFT flank (9 x 5 u), bare mottled skin with holes, 3 limp strips hanging straight
+    // the rotted flank patch on the LEFT flank (9 x 5 u), bare mottled skin with 3 rib lines, 3 limp strips hanging straight
     const fs = secAt(all, 5.9), fc3 = secPt(fs, 0.25, 1), fv = depth(fc3) > depth(fs.c) - 0.5;
     if (fv) { const P = cam.P(fc3), ax = cam.V(fc3, fs.tan), ay = cam.V(fc3, [0, 1, 0]); const pt = (a, b) => add(P, add(mul(ax, a), mul(ay, b)));
-      const patch = Array.from({ length: 11 }, (_, i) => { const an = i / 11 * TAU, r = 1 + jit(91 + i, 0.25); return pt(Math.cos(an) * 4.5 * r, Math.sin(an) * 2.6 * r); });
+      const patch = Array.from({ length: 11 }, (_, i) => { const an = i / 11 * TAU, r = 1 + jit(91 + i, 0.25); return pt(Math.cos(an) * 4.5 * r, Math.sin(an) * 2.5 * r); });
       e += fillS(patch, M.flank, { ink: IW * 0.6, ten: 0.3 }) + fillS(patch.map((q) => lp2(q, P, 0.35)).map((q, i) => add(q, [jit(i, K * 0.3), jit(i + 9, K * 0.3)])), M.flankT, { a: 0.5 });
-      [[-2, 0.6, 0.7], [1.2, -0.4, 0.55], [2.6, 0.9, 0.4], [-0.6, -1.1, 0.5]].forEach(([a, b, r], i) => { const hc = blob(pt(a, b), r * K * 1.3, r * K, 0, 95 + i);   // r4: 4 holes, dark, with a pale torn lip
-        e += fillS(hc.map((q) => add(q, [0, -K * 0.15])), mix(M.flank, M.eye, 0.35), { a: 0.8 }) + fillS(hc, mix(M.flankT, M.socket, 0.55), { ink: Math.max(0.8, IW * 0.35) }); });
+      [[-2.3, 2.0, 0.3], [-0.3, 2.3, -0.4], [1.9, 1.7, 0.35]].forEach(([a, hh, cv], i) => { const h = hh * 0.9;   // R2-C C10: 3 rib lines across the bare patch (replaces the 4 holes), uneven
+        e += lineS([pt(a - cv * 0.5, h), pt(a + cv, h * 0.1), pt(a - cv * 0.3, -h)], mix(M.flankT, M.socket, 0.45), Math.max(1.2, K * 0.16), { a: 0.75 }) + lineS([pt(a + 0.25, h * 0.9), pt(a + cv + 0.25, h * 0.1), pt(a - cv * 0.3 + 0.25, -h * 0.9)], mix(M.flank, M.eye, 0.3), Math.max(0.8, K * 0.08), { a: 0.5 }); });
       [-2.6, 0, 2.4].forEach((a, i) => { const b0 = pt(a, -2.2), L = (3 + i % 2 * 1.5) * K; e += taperS([b0, add(b0, [0, L * 0.5]), add(b0, [jit(i, K * 0.3), L])], K * 0.9, K * 0.3, M.flankT, { ink: IW * 0.4 }); });
     }
     // belly shade + pale veined belly sliver along the bottom
