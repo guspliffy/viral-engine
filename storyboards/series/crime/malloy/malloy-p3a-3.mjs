@@ -39,16 +39,18 @@ function plaster(p, prop) { const P = propOf(prop), sh = torso(p, P).sR; p.hands
 
 // ---------------------------------------------------------------- the local A2 camera (S50 + S51a take)
 // A2p (lib) puts the card table at x -70..-210 (off the left edge). Local camera: same family (eye behind the bar at the right end, high), aimed
-// so Mike (end stool) is low right and the four at the table sit left of him. Dolly 0 -> 0.08 of d0 over S50, then 0.08 -> 0.22 with the aim rising to the clock (S51a, 98.55-99.15).
-const TC = { C: [2.45, 2.0, 0.3], T: [-0.2, 0.13, 7.3], f3: 1168, TCL: [0.4, 0.35, 7.3], f3b: 1450 };
+// so Mike (end stool) is low right and the four at the table sit left of him. Dolly 0 -> 0.08 of d0 over S50, then held; S51a trucks + tilts to the clock (98.55-99.15), see takeCam.
+const TC = { C: [2.45, 2.0, 0.3], T: [-0.2, 0.13, 7.3], f3: 1168 };
 const D0 = Math.hypot(...TC.T.map((v, i) => v - TC.C[i]));
 function takeCam(T) {   // T = seconds into the take (t - 95.70)
+  // 4 Dec fix: the push stops at 0.08 of d0 (no more walking the eye past Mike); the tilt to the clock (98.55-99.15) also trucks the eye 1.1 m
+  // along the bar and aims at the clock (~190 px at (480, 620)), so Mike leaves the frame instead of a slice of his face at the right edge.
   const k = ramp(T, 2.85, 3.45);   // 98.55 .. 99.15
-  const frac = T < 2.8 ? 0.08 * (T / 2.8) : 0.08 + 0.14 * k;
-  const To = TC.T.map((v, i) => lerp(v, TC.TCL[i], k));
+  const frac = T < 2.8 ? 0.08 * (T / 2.8) : 0.08, END = { C: [1.32, 1.83, 0.24], To: [0.54, 0.85, 7.3], f3: 2325 };
+  const To = TC.T.map((v, i) => lerp(v, END.To[i], k));
   const f = mkCam(TC.C, TC.T, TC.f3).f;
-  const C = TC.C.map((v, i) => v + f[i] * frac * D0);
-  return mkCam(C, To, lerp(TC.f3, TC.f3b, k));
+  const C0 = TC.C.map((v, i) => v + f[i] * frac * D0), C = C0.map((v, i) => lerp(v, END.C[i], k));
+  return mkCam(C, To, lerp(TC.f3, END.f3, k));
 }
 
 // ================================================================ S49 93.88-95.70 "the usual, Tony": Mike hops on the stool, Tony's hand goes under the bar
