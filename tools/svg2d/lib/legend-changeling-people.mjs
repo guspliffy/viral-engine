@@ -327,8 +327,9 @@ function handSvg(A, L, col, colS, Lt, o = {}) {
     s += paint([[0.24, -0.16], [0.3, -0.36], [0.12, -0.5], [-0.06, -0.48], [0.02, -0.38], [0.2, -0.3]].map(X), col, colS, Lt, { ...pp, seed: seed + 5 });   // the thumb across the front
   }
   if (o.wrap) {   // the mother's apron round the wrist and heel of the hand (the hot iron's handles): ONE fold, at most 1.3 hand widths wide (4 Dec fix 9)
-    s += paint([[-0.3, 0.2], [-0.33, -0.08], [-0.28, -0.3], [0.02, -0.36], [0.3, -0.26], [0.34, -0.06], [0.3, 0.2]].map(X), M.apron, M.apronS, Lt, { ...pp, amp: 0.2, seed: seed + 11 });
-    s += qline(X([-0.3, -0.16]), X([0, -0.02]), X([0.32, -0.2]), 0.5, M.apronS, 0.9);
+    const ws = typeof o.wrap === "number" ? o.wrap : 1, XW = (q) => X([q[0] * ws, -0.1 + (q[1] + 0.1) * ws]);   // Sol P3 item 5: a number scales the fold (grows while she wraps)
+    s += paint([[-0.3, 0.2], [-0.33, -0.08], [-0.28, -0.3], [0.02, -0.36], [0.3, -0.26], [0.34, -0.06], [0.3, 0.2]].map(XW), M.apron, M.apronS, Lt, { ...pp, amp: 0.2, seed: seed + 11 });
+    s += qline(XW([-0.3, -0.16]), XW([0, -0.02]), XW([0.32, -0.2]), 0.5, M.apronS, 0.9);
   }
   return s;
 }
@@ -670,7 +671,7 @@ function hobMother(ch, pose, at) {
   s += pp(limbPts([S2, E2, W2], [armW[0] * 1.6, armW[1] * 1.5, armW[2] * 1.4]), M.bodice, bodS, { seed: 181, dabs: 3, dabCols: [bodS], dabLen: 2.2, dabW: 0.6 }) + cuffAt(E2, W2, 183);
   s += handSvg({ ...rest2, ang: -112 }, 14, S.sk, S.skS, Lt, { thumb: 1, seed: 95 });
   s += pp(limbPts([G.S, G.E, G.W], [armW[0] * 1.5, armW[1] * 1.4, armW[2] * 1.3]), M.bodice, bodS, { seed: 185, dabs: 3, dabCols: [bodS], dabLen: 2.2, dabW: 0.6 }) + cuffAt(G.E, G.W, 187);
-  s += handSvg({ W: G.W, ang: G.ang, pose: "hold" }, 15, S.sk, S.skS, Lt, { thumb: -1, seed: 97 });
+  s += handSvg({ W: G.W, ang: G.ang, pose: "hold" }, 15, S.sk, S.skS, Lt, { thumb: -1, seed: 97, wrap: o.wrap });   // Sol P3 item 5: pose.hob.wrap (number = how much apron is wrapped round the fist, 1 = the skeleton hand's fold; default none = bare as before)
   // 4. the shawl: olive wool wrapped round both shoulders, a crossed band over the chest, herringbone, the needle + red thread at the near shoulder
   const hb = (pts, hw) => `<g stroke="${C.s}" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round" opacity="0.9">${herring(pts, hw, 2.1)}</g>`;
   s += pp(Qs([[668, 758], [722, 716], [790, 700], [850, 668], [912, 676], [942, 720], [940, 800], [900, 846], [850, 880], [800, 852], [745, 826], [694, 800]]), C.c, C.s, { seed: 171, amp: 0.3, per: 9, tones: [mix(C.c, M.fire, 0.1), mix(C.c, C.s, 0.5)], pa: 0.25, extra: hb(Qs([[700, 745], [790, 735], [880, 735], [925, 780]]), 4.4) });
