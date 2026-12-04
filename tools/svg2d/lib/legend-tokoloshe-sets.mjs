@@ -366,7 +366,7 @@ const moonFor = (state, polys, bars, o = {}) => (state === "NIGHT" || state === 
 
 // ---------------------------------------------------------------- the views.  each returns { back, front, light, A }
 const VIEWS = {};
-VIEWS.FRAME0 = (o) => {   // DESIGN-SETS 3 FRAME0 = Sol look-2: bed k 9.3, floor y 1676, foot post x 125, legs [0, 91.6], mattress top 895, rail 1062-1127
+VIEWS.FRAME0 = (o) => {   // DESIGN-SETS 3 FRAME0 = Sol look-2: bed k 9.3, floor y 1676, foot post x 125, legs [0, 170] (head end off-frame right), mattress top 895, rail 1062-1127
   const k = 9.3, fy = 1676, st = o.state, t = o.t ?? 0; let back = "", light = "";
   back += thatch([-20, -20, W + 20, 176], 3, { ragged: 9, rings: [70, 128], poles: [[-30, 0, 60, 330], [W + 30, 0, W - 70, 330]] });
   back += `<rect x="0" y="176" width="${W}" height="12" fill="${M.ink}"/>` + band([0, 188, W, 312], 5);
@@ -378,7 +378,7 @@ VIEWS.FRAME0 = (o) => {   // DESIGN-SETS 3 FRAME0 = Sol look-2: bed k 9.3, floor
   back += underDark([0, 1127, W, 1470], 13, { lift: 0.55 });
   back += PR.mat(0, 0, 1, { quad: [[1010, 1690], [1250, 1632], [1250, 2010], [430, 2010]], seed: 17 });
   back += [[260, 1780, 120, 26], [430, 1810, 66, 15], [150, 1868, 96, 20], [610, 1760, 44, 10]].map(([a, b, c, d], i) => puddle(a, b, c, d, 21 + i * 4)).join("");
-  const bed = bedSide({ who: "girl", x: 125, fy, k, legs: [0, 91.6], bricksOut: o.bricksOut ?? 0, moon: st === "NIGHT" ? 0.6 : 0.5, blanket: "mound", pillow: [53, 88], seed: 5 });
+  const bed = bedSide({ who: "girl", x: 125, fy, k, legs: [0, 170], bricksOut: o.bricksOut ?? 0, moon: st === "NIGHT" ? 0.6 : 0.5, blanket: "mound", blanketU: [-30, 44], pillow: [88, 122], seed: 5 });
   back += bed.back;
   light += lampLight(172, 520, 1, poolA(st, o), 31) + (st === "LAMP" ? lampLight(172, 520, 1.25, 0.1, 33) : "");
   const slash = [[1080, 1470], [1080, 1640], [720, 1790], [520, 1830], [610, 1740], [880, 1560]];

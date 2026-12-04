@@ -48,9 +48,11 @@ const nestFrame = () => tmView("NEST", {}, (r) => {
   const g = TP.girl({ light: "MORNING", t: T }), gp = TP.pose("girl", "bare_feet", T, {}), h = TP.gogo({ light: "MORNING", waist: 1, t: T }), hp = TP.pose("gogo", "stand", T, {});
   return clip("cln1", [250, 600, 500, 960], TP.drawFigure(g, gp, { x: 374, y: 942, u: 15, owner: "girl-nest" })) + clip("cln2", [788, 0, 1080, 1000], TP.drawFigure(h, hp, { x: 934, y: 960, u: 15, owner: "gogo-nest" })); });
 // ---- heroes
-FRAMES.hFrame0 = { label: "shot 1 FRAME0 NIGHT .45: girl asleep_foot on her bed (k 9.3), arm0 from the black", ref: "tokoloshe-look-2-frame0-r2.jpg", f: () => {
-  const r = lay(TS, "FRAME0"), GX = Number(process.env.GX ?? 130), GY = Number(process.env.GY ?? 815), GU = Number(process.env.GU ?? 5.4);
-  return page(r.back + TC.arm0({ x: r.A.arm[0], y: r.A.arm[1] }, { k: 21 }, T) + r.front + girl("asleep_foot", "NIGHT", { x: GX, y: GY, u: GU, po: { k: 0 }, at: { flip: true } }) + r.light + fin()); } };
+FRAMES.hFrame0 = { label: "shot 1 FRAME0 NIGHT .45: girl asleep_foot curled on her bed (u 9.3), arm0 from the black", ref: "tokoloshe-look-2-frame0-r2.jpg", f: () => {
+  const r = lay(TS, "FRAME0"), GX = Number(process.env.GX ?? -100), GY = Number(process.env.GY ?? 769), GU = Number(process.env.GU ?? 9.3);
+  const G = () => girl("asleep_foot", "NIGHT", { x: GX, y: GY, u: GU, po: { k: 0, curl: 1 }, at: { flip: true } });
+  // the blanket covers her curled upper leg; the hanging leg + foot are redrawn over the hem (clip below the mattress edge)
+  return page(r.back + TC.arm0({ x: r.A.arm[0] + Number(process.env.ADX ?? -100), y: r.A.arm[1] + Number(process.env.ADY ?? 60) }, { k: 21 }, T) + G() + r.front + clip("clhang", [0, 960, 380, 1500], G()) + r.light + fin()); } };
 FRAMES.hHero = { label: "shot 17 HERO MOON .8: creature hiss 55 % (k 24, front); girl is behind the camera (her POV)", ref: "tokoloshe-look-3-hero-r2.jpg", f: () => {
   const r = lay(TG, "HERO"), HK = Number(process.env.HK ?? 24), HY = Number(process.env.HY ?? 1500), HV = process.env.HV ?? "front";
   return page(r.back + TC.body("hiss", { x: 540, y: HY, k: HK, facing: -1, view: HV, wet: 1, mouth: 0.3 }, T) + r.front + r.light + fin()); } };
