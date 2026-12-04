@@ -58,10 +58,11 @@ push({ id: "26b", at: 68.20, end: 69.50, cap: cap(540, 430, 940, "Gogo!"),
     const k = 0.3 + 0.7 * E(u / 0.35), grey = E(u / 0.6);
     const info = TP.pairInfo("shake", { x: GO.x, y: GO.y, u: 4.4, light: "DARK", lampSide: 1, slip: 1, grey, t: T });
     const G = limpGogo(K, T, k, grey), gJ = TP.joints(G.gch, G.gp, G.at).Jp;
-    const hch = TP.girl({ light: "DARK", lampSide: 1, t: T }), scream = u >= 0.05 && u < 0.8 ? 0.8 : 0;   // 68.25-69.00
+    const hch = TP.girl({ light: "DARK", lampSide: 1, t: T }), scream = u >= 0.05 && u < 0.8 ? 1 : 0;   // 68.25-69.00
     const hp = TP.pose("girl", "shake_gogo", T, { at: { yaw: -55 }, bend: 22, t: T, R: mid(gJ.shoulderR, gJ.elbowR, 0.4), L: mid(gJ.shoulderR, gJ.elbowR, 0.75), expr: { scream } });
-    const girl = TP.drawFigure(hch, hp, info.girlAt) + TP.held(hch, hp, info.girlAt, { kind: "stone", hand: "R" });
-    const gg = TP.drawFigure(G.gch, G.gp, { ...G.at, only: ["far", "core"] }) + girl + TP.drawFigure(G.gch, G.gp, { ...G.at, only: ["near"] });
+    const girl = TP.drawFigure(hch, hp, info.girlAt), fx = TP.joints(hch, hp, info.girlAt).Jp.gripR;
+    const stoneR = `<g style="filter:drop-shadow(0 0 3px #ffe9b0) drop-shadow(0 0 2px #ffe9b0)" transform="translate(${fx[0]} ${fx[1]}) scale(2) translate(${-fx[0]} ${-fx[1]})">${TP.held(hch, hp, info.girlAt, { kind: "stone", hand: "R" })}</g>`;   // the stone in her R fist: drawn over gogo's near arm and 2x about her grip so it reads at half size
+    const gg = TP.drawFigure(G.gch, G.gp, { ...G.at, only: ["far", "core"] }) + girl + TP.drawFigure(G.gch, G.gp, { ...G.at, only: ["near"] }) + stoneR;
     const cr = TC.body("crouch", { x: 560, y: 1205, k: 4.4, view: "side", facing: 1, wet: 1, rim: "moon", light: -1, lamp: 0.3, hands: { n: { curl: 1, spread: 0.3 } } }, T);
     K.face(gJ.head[0], gJ.head[1], 60);
     return K.page(K.compose(r, gg, cr));
