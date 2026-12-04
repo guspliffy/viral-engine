@@ -196,6 +196,11 @@ ok("claude + sonnet builder fallback passes", modelVerdict(spawn("claude", "sonn
 ok("claude + opus with builder role refused", !!modelVerdict(spawn("claude", "opus", "Read .claude/agents/builder.md first")));
 ok("claude + opus helper fallback passes", modelVerdict(spawn("claude", "opus", "Read .claude/agents/helper.md first")) === null);
 ok("opus-ok escape passes", modelVerdict(spawn("builder", "opus", "opus-ok: Jonny 3 Dec 'use opus for the king'")) === null);
+ok("builder opus-rule hero passes", modelVerdict(spawn("builder", "opus", "opus-rule: hero\nTASK T4 creature")) === null);
+ok("builder opus-rule lib-root passes", modelVerdict(spawn("builder", "opus", "opus-rule: lib-root mkCam")) === null);
+ok("builder opus-rule unknown reason refused", !!modelVerdict(spawn("builder", "opus", "opus-rule: faster")));
+ok("builder opus-rule on fable refused", !!modelVerdict(spawn("builder", "claude-fable-5-2", "opus-rule: hero")));
+ok("clerk opus-rule refused", !!modelVerdict(spawn("clerk", "opus", "opus-rule: hero")));
 ok("Explore untouched", modelVerdict(spawn("Explore")) === null);
 ok("other tools pass", modelVerdict({ tool_name: "Bash", tool_input: {} }) === null);
 

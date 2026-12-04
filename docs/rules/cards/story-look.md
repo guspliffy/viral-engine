@@ -18,15 +18,16 @@ grep -n + the lines a step names, `docs/rules/workflow.md` "First 10 seconds" (1
    no puppet parts, no tracing. MONSTER: in shadow or from Sol's design, never code-only.
 6. Fetch: Sol results come into the cloud with `device_stage_files` from a thread that did not start the Remote
    Control session (usually the coordinator). Jonny drags nothing. A failed fetch: say so once, ask the coordinator.
-7. One card to Jonny: the refs, the look OK, and ONE Sol go for every Sol run of this video (design compares and
-   every part check). Record his words, Berlin time and the message id in `HANDOFF.md`.
+7. One card to Jonny: the refs and the look OK. T1's Sol runs use the Sol go he gave in THIS thread; T2 and T3 ask
+   for their own (Remote Control starts only from his message in the same thread). Record his words, Berlin time
+   and the message id in `HANDOFF.md`.
 8. Write `HANDOFF.md`; in the same turn ask the coordinator for T2 (design).
 
 **Who:** the thread writes the story and the cards; a `reviewer` does the swipe pass; Sol (free, PC) paints; the
 `clerk` for file chores. No builders, no Fable in T1.
 
 **Done when:** `STORY.md` locked (his words + time); refs and build prompts in the clip's project-files design
-folder; look OK and the Sol go id in `HANDOFF.md`; nothing running; T2 asked for.
+folder; look OK in `HANDOFF.md`; nothing running; T2 asked for.
 
 **Hooks that apply** (`docs/rules/cost.md` "Hooks"): h1 `HANDOFF.md` max 8 KB; h2 the mid-turn context note (150k)
 and no new agent past 200k; h5 slice reads (whole reads over 12 KB refused except files on the prompt's READ line and

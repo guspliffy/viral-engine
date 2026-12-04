@@ -2,7 +2,7 @@
 
 These are the producer's standing creative rules (Jonny, Oct-Nov 2026), collected from his notes on finished videos.
 They apply to every new video, on this repo and on any fork. The engine rules (`docs/rules/output.md`, sound and checks)
-and the order of work (`docs/rules/workflow.md`) still apply; this file says what the video must BE. Where a brief or a
+and the order of work (folklore and crime: `docs/rules/cards/README.md`; 3D clips: `docs/rules/workflow-3d.md`) still apply; this file says what the video must BE. Where a brief or a
 series format says otherwise, the brief wins and the departure is named in the delivery. Series-only rules are in
 `docs/series/README.md`. A new standing rule from the producer is added here the same day (see "Keeping rules in the
 repo" in workflow.md).
