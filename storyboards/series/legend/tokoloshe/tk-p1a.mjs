@@ -150,3 +150,46 @@ const s5a = (u, x) => {
 };
 push({ id: "5a", at: 13.80, end: 16.40, fn: s5a, cap: cap(1690, "One hot night,|a girl could not sleep."),
   cam: (u) => ({ z: 1.00 + 0.06 * u / 2.60, cx: 540 - 90 * u / 2.60, cy: 1000 + 20 * u / 2.60 }) });
+
+// ====================================================================== SHOT 5b   16.40-17.10  (TS BUCKET NIGHT .3: rings spread in the bucket, nobody near it)
+const s5b = (u, x) => {
+  const { K } = x, T = x.t;
+  const r = K.lay(K.TS, "BUCKET", { state: "NIGHT", threat: 0.3, rings: K.lin((T - 16.40) / 0.70), ladle: "hung" });
+  return K.page(r.back + r.moon + r.front + r.light + K.fin());
+};
+push({ id: "5b", at: 16.40, end: 17.10, fn: s5b, cap: cap(1690),
+  cam: (u) => ({ z: 1.10 + 0.011 * u / 0.70, cx: 640, cy: 1100 }) });
+
+// ====================================================================== SHOT 6a   17.10-19.30  (TS LEGS NIGHT .2: she slides one brick out; the corner drops at 18.85)
+const BRICK_W = 418, BRICK_H = 200;   // 22 x 10.5 u at k 19
+const s6a = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TP = K.TP;
+  const out = T >= 18.85 ? 1 : 0;
+  const r = K.lay(K.TS, "LEGS", { state: "NIGHT", threat: 0.2, bricksOut: out });
+  K.LK.mood(0.2); TP.resetIds();
+  const slide = 300 * eo((T - 17.10) / 0.85);   // 17.10-17.95 the brick slides out to screen-right 0 -> 300 px (ease-out, under "brick")
+  const bx = 540 + slide, by = 1800;
+  const brick = K.TS.prop("brick", bx, by, 19, { pose: "edge" });
+  const ch = TP.girl({ light: "NIGHT", t: T }), p = TP.pose("girl", "brick_slide", T, { ground: 0 });
+  // hands hold the long sides: L (400,1700), R (720,1700) at the stack, riding with the brick
+  p.hands = { L: { px: [400 + slide, 1700], pose: "grip", elbow: -1 }, R: { px: [720 + slide, 1700], pose: "grip", elbow: -1 } };
+  const a = { x: 1180, y: 1800, u: 19, yaw: -90, owner: "girl-brick_slide" };
+  return K.page(r.back + r.moon + r.front + (slide > 0 || out ? brick : "") + TP.drawFigure(ch, p, a) + r.light + K.fin());
+};
+push({ id: "6a", at: 17.10, end: 19.30, fn: s6a, cap: cap(1690, "So she took one brick|from under her bed...|to hold the window open."),
+  cam: (u, x) => ({ z: 1.00 + 0.03 * u / 2.20, cx: 540, cy: 1500 - jolt(u, 1.75, 14) }) });
+
+// ====================================================================== SHOT 6b   19.30-21.40  (TG WINDOW MOON 0: tiptoe, the leaves swing in at 19.83, brick wedged 20.19-20.40, smile 20.80)   FIRST PASS, NOT LOOKED AT
+const s6b = (u, x) => {
+  const { K } = x, T = x.t, TP = K.TP;
+  const r = K.lay(K.TG, "WINDOW", { state: "MOON", threat: 0, shutter: T >= 19.83 ? "open" : "shut", t: K.lin((T - 19.83) / 0.40) });
+  K.LK.mood(0); TP.resetIds();
+  const ch = TP.girl({ light: "MOON", t: T }), p = TP.pose("girl", "brick_sill", T, {});
+  p.expr = { ...(p.expr ?? {}), smile: K.lin((T - 20.80) / 0.30), lookAt: [540, 700] };
+  const a = { x: 820, y: 1840, u: 8, yaw: -70, owner: "girl-brick_sill" }, onSill = T >= 20.19;
+  faceOf(K, ch, p, a);
+  const brick = onSill ? K.TS.prop("brick", 480, 1000, 8, { pose: "edge" }) : TP.held(ch, p, a, { kind: "brick", hand: "R" });
+  return K.page(r.back + r.moon + TP.drawFigure(ch, p, a) + brick + r.front + r.light + K.fin());
+};
+push({ id: "6b", at: 19.30, end: 21.40, fn: s6b, cap: cap(1690),
+  cam: (u) => ({ z: 1.00 + 0.08 * u / 2.10, cx: 600 + 20 * u / 2.10, cy: 900 - 40 * u / 2.10 }) });
